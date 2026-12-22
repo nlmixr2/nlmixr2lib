@@ -157,7 +157,7 @@ be_doses <- be_subjects |>
   mutate(evid = 1, amt = 150, cmt = "depot")
 be_obs <- be_subjects |>
   tidyr::crossing(time = be_obs_times) |>
-  mutate(evid = 0, amt = NA_real_, cmt = "Cc")
+  mutate(evid = 0, amt = NA_real_, cmt = "central", dvid = 1L)
 be_events <- bind_rows(be_doses, be_obs) |>
   arrange(id, time, desc(evid))
 
@@ -179,13 +179,13 @@ ph3_doses <- ph3_subjects |>
   mutate(evid = 1, amt = 300, cmt = "depot")
 ph3_obs <- ph3_subjects |>
   tidyr::crossing(time = ph3_obs_times) |>
-  mutate(evid = 0, amt = NA_real_, cmt = "Cc")
+  mutate(evid = 0, amt = NA_real_, cmt = "central", dvid = 1L)
 ph3_events <- bind_rows(ph3_doses, ph3_obs) |>
   arrange(id, time, desc(evid))
 
 # Merge.
 events <- bind_rows(be_events, ph3_events) |>
-  select(id, time, evid, amt, cmt, WT, IGE, cohort)
+  select(id, time, evid, amt, cmt, dvid, WT, IGE, cohort)
 
 stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
 ```

@@ -25,6 +25,7 @@ Lalagkas_2023_ganciclovir <- function() {
   )
   vignette <- "Yang_2023_ganciclovir_model_repository"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -131,9 +132,9 @@ Lalagkas_2023_ganciclovir <- function() {
     # is therefore an estimated effect; the body-weight exponents 0.75 (CL, Q) and
     # 1 (Vc, Vp) are the canonical allometric values imposed by the authors and
     # are encoded as fixed.
-    e_crcl_cl <- 0.817      ; label("Power exponent of CKD-EPI eGFR on CL (unitless; reference 55 mL/min/1.73 m^2)") # Yang 2023 Table 3 (Lalagkas 2023): (CKD-EPI/55)^0.817
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT on CL and Q (unitless; reference 70 kg)")             # Yang 2023 Table 3 (Lalagkas 2023): (BW/70)^0.75 on CL and Q
-    e_wt_vc_vp <- fixed(1)  ; label("Allometric exponent of WT on Vc and Vp (unitless; linear, reference 70 kg)")    # Yang 2023 Table 3 (Lalagkas 2023): (BW/70) on Vc and Vp
+    e_crcl_cl <- 0.817      ; label("Power exponent of CKD-EPI eGFR on CL; reference 55 mL/min/1.73 m^2 (unitless)") # Yang 2023 Table 3 (Lalagkas 2023): (CKD-EPI/55)^0.817
+    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT on CL and Q; reference 70 kg (unitless)")             # Yang 2023 Table 3 (Lalagkas 2023): (BW/70)^0.75 on CL and Q
+    e_wt_vc_vp <- fixed(1)  ; label("Allometric exponent of WT on Vc and Vp; linear, reference 70 kg (unitless)")    # Yang 2023 Table 3 (Lalagkas 2023): (BW/70) on Vc and Vp
 
     # Between-subject variability. Yang 2023 Methods define the reported
     # percentage as %CV = sqrt(omega^2) * 100%, i.e. omega equals the tabulated

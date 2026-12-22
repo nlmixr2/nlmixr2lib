@@ -7,6 +7,7 @@ Watt_2026_methadone <- function() {
     dosing = "mg",
     concentration = "mg/L"
   )
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Verified against Watt 2026 Methods (plasma methadone
@@ -196,10 +197,10 @@ Watt_2026_methadone <- function() {
     # exp(lcl) and exp(lvc) are the per-kg^0.75 and per-kg coefficients
     # and NOT clearances/volumes at a reference weight.
     # ------------------------------------------------------------------
-    lcl     <- log(0.325); label("Clearance coefficient, CL = exp(lcl) * WT^0.75 (L/h/kg^0.75; 7.87 L/h at 70 kg)")  # Watt 2026 Table 2 (CL 0.325 L/h/kg, %RSE 21.6, bootstrap 0.171-0.516) with Equation 5
-    lvc     <- log(5.22);  label("Central volume coefficient, V = exp(lvc) * WT (L/kg; 365 L at 70 kg)")              # Watt 2026 Table 2 (V 5.22 L/kg, %RSE 21.8, bootstrap 2.70-8.01) with Equation 4
-    lka     <- fixed(log(2.72)); label("First-order enteral absorption rate constant (ka, 1/h)")                      # Watt 2026 Table 2 (KA 2.72 FIX) and Equation 6; fixed at the base-model initial estimate because the data could not characterize absorption, and within the published 0.33-5.93 1/h range
-    lfdepot <- log(0.64);  label("Enteral bioavailability (F, fraction)")                                             # Watt 2026 Table 2 (F 0.64, %RSE 21.8, bootstrap 0.32-1.00) and Equation 7
+    lcl     <- log(0.325); label("Clearance coefficient, CL = exp(lcl) * WT^0.75; 7.87 L/h at 70 kg (L/h/kg^0.75)")  # Watt 2026 Table 2 (CL 0.325 L/h/kg, %RSE 21.6, bootstrap 0.171-0.516) with Equation 5
+    lvc     <- log(5.22);  label("Central volume coefficient, V = exp(lvc) * WT; 365 L at 70 kg (L/kg)")              # Watt 2026 Table 2 (V 5.22 L/kg, %RSE 21.8, bootstrap 2.70-8.01) with Equation 4
+    lka     <- fixed(log(2.72)); label("First-order enteral absorption rate constant; ka (1/h)")                      # Watt 2026 Table 2 (KA 2.72 FIX) and Equation 6; fixed at the base-model initial estimate because the data could not characterize absorption, and within the published 0.33-5.93 1/h range
+    lfdepot <- log(0.64);  label("Enteral bioavailability; F (fraction)")                                             # Watt 2026 Table 2 (F 0.64, %RSE 21.8, bootstrap 0.32-1.00) and Equation 7
 
     # Size exponents. Watt 2026 Methods: total body weight "was included
     # as a covariate for CL (allometric scaling - WT^0.75) and V (linear

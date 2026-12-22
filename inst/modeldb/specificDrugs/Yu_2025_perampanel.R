@@ -163,7 +163,7 @@ Yu_2025_perampanel <- function() {
     # Ther Drug Monit. 2023;45(5):653-659. The Discussion notes "There is
     # no absorption constant available for pediatric patients, and an
     # adult constant was applied in modeling."
-    lka <- fixed(log(3.37)); label("Perampanel first-order absorption rate constant ka (1/h), from the adult value of Fujita 2023")  # Yu 2025 Table 2 KA = 3.37 FIXED
+    lka <- fixed(log(3.37)); label("Perampanel first-order absorption rate constant ka; from the adult value of Fujita 2023 (1/h)")  # Yu 2025 Table 2 KA = 3.37 FIXED
 
     # 0.177 is the CL/F coefficient in Equation (1), i.e. the value CL/F
     # takes when ((AGE + 10)/8.8)^1.31 = 1 and no comedication is present.
@@ -171,14 +171,14 @@ Yu_2025_perampanel <- function() {
     # intercept rather than a typical value at any studied age. At the
     # sample median age of 9.00 years the model gives
     # 0.177 * ((9 + 10)/8.8)^1.31 = 0.485 L/h.
-    lcl <- log(0.177); label("Perampanel apparent clearance CL/F coefficient (L/h) at (AGE + 10)/8.8 = 1 with no comedication")  # Yu 2025 Table 2 CL/F = 0.177; Equation (1)
+    lcl <- log(0.177); label("Perampanel apparent clearance CL/F coefficient at (AGE + 10)/8.8 = 1 with no comedication (L/h)")  # Yu 2025 Table 2 CL/F = 0.177; Equation (1)
 
     # 227 is the V coefficient in Equation (2), V(L) = 227 * LGBW. The
     # published equation applies no normalisation to LGBW, so 227 has
     # units of L per log10 unit of body weight in kg -- it is not a volume
     # at a reference weight. At the sample median weight of 28.1 kg the
     # model gives 227 * log10(28.1) = 329 L.
-    lvc <- log(227); label("Perampanel apparent volume of distribution V/F coefficient (L per log10 unit of body weight in kg)")  # Yu 2025 Table 2 V = 227; Equation (2)
+    lvc <- log(227); label("Perampanel apparent volume of distribution V/F coefficient; per log10 unit of body weight in kg (L)")  # Yu 2025 Table 2 V = 227; Equation (2)
 
     # ------------------------------------------------------------------
     # Covariate effects on apparent clearance. Yu 2025 Equation (1):

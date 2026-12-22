@@ -3,6 +3,7 @@ Quartino_2016_trastuzumab <- function() {
   reference <- "Quartino AL, Hillenbach C, Li J, Li H, Wada DR, Visich J, Li C, Heinzmann D, Jin JY, Lum BL. Population pharmacokinetic and exposure-response analysis for trastuzumab administered using a subcutaneous 'manual syringe' injection or intravenously in women with HER2-positive early breast cancer. Cancer Chemother Pharmacol. 2016;77(1):77-88. doi:10.1007/s00280-015-2922-5"
   vignette <- "Quartino_2016_trastuzumab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -61,7 +62,7 @@ Quartino_2016_trastuzumab <- function() {
     lq      <- log(0.445); label("Intercompartmental clearance Q (L/day)")                        # Quartino 2016 Table 1
     lvp     <- log(3.06);  label("Peripheral volume of distribution Vp for the reference subject (L)") # Quartino 2016 Table 1
     lvmax   <- log(11.9);  label("Maximum nonlinear (Michaelis-Menten) elimination rate Vmax (mg/day)") # Quartino 2016 Table 1
-    lkm     <- log(33.9);  label("Michaelis-Menten constant Km (mg/L = ug/mL)")                   # Quartino 2016 Table 1
+    lkm     <- log(33.9);  label("Michaelis-Menten constant Km (mg/L)")                   # Quartino 2016 Table 1
     lka     <- log(0.404); label("First-order SC absorption rate Ka (1/day)")                     # Quartino 2016 Table 1
     lfdepot <- log(0.771); label("Subcutaneous bioavailability F (fraction)")                     # Quartino 2016 Table 1
 
@@ -71,10 +72,10 @@ Quartino_2016_trastuzumab <- function() {
     #   Vci = 2.91  * (WTi/68)^0.443
     #   Vpi = 3.06  * (WTi/68)^0.500
     # ). Reference WT = 68 kg, reference ALT = 19 IU/L.
-    e_wt_cl  <- 1.04;  label("Power exponent of WT on linear CL (unitless; reference 68 kg)")    # Quartino 2016 Table 1
-    e_wt_vc  <- 0.443; label("Power exponent of WT on Vc (unitless; reference 68 kg)")           # Quartino 2016 Table 1
-    e_wt_vp  <- 0.500; label("Power exponent of WT on Vp (unitless; reference 68 kg)")           # Quartino 2016 Table 1 ("Influence of body weight on Vp" 0.500, RSE 22.2%; bootstrap 0.481 [0.200, 0.735]). Estimated, not fixed -- the exact 0.500 is rounding, see issue #479.
-    e_alt_cl <- 0.144; label("Power exponent of ALT on linear CL (unitless; reference 19 IU/L)") # Quartino 2016 Table 1
+    e_wt_cl  <- 1.04;  label("Power exponent of WT on linear CL; reference 68 kg (unitless)")    # Quartino 2016 Table 1
+    e_wt_vc  <- 0.443; label("Power exponent of WT on Vc; reference 68 kg (unitless)")           # Quartino 2016 Table 1
+    e_wt_vp  <- 0.500; label("Power exponent of WT on Vp; reference 68 kg (unitless)")           # Quartino 2016 Table 1 ("Influence of body weight on Vp" 0.500, RSE 22.2%; bootstrap 0.481 [0.200, 0.735]). Estimated, not fixed -- the exact 0.500 is rounding, see issue #479.
+    e_alt_cl <- 0.144; label("Power exponent of ALT on linear CL; reference 19 IU/L (unitless)") # Quartino 2016 Table 1
 
     # Inter-individual variability. Quartino 2016 Table 1 reports omega as
     # %CV on log-normal parameters; convert via omega^2 = log(CV^2 + 1).

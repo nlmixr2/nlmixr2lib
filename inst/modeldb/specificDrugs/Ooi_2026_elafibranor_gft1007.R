@@ -320,7 +320,7 @@ Ooi_2026_elafibranor_gft1007 <- function() {
     lfdepot_f4 <- log(1.14)
     label("Relative bioavailability, formulation 4 (fraction)")     # Table S3 'Frel formulation 4' 1.14 [RSE 3.58%]
     lfdepot_f5 <- fixed(log(1.00))
-    label("Relative bioavailability, formulation 5 (fraction, reference)")  # Table S3 'Frel formulation 5' 1.00 (FIX)
+    label("Relative bioavailability, formulation 5; reference (fraction)")  # Table S3 'Frel formulation 5' 1.00 (FIX)
     lfdepot_f6 <- log(0.836)
     label("Relative bioavailability, formulation 6 (fraction)")     # Table S3 'Frel formulation 6' 0.836 [RSE 5.48%]
 
@@ -375,13 +375,13 @@ Ooi_2026_elafibranor_gft1007 <- function() {
     e_fed_fdepot <- 0.252
     label("Proportional increase in relative bioavailability in the fed state (fraction)")  # Table S3 'Food on Frel (proportional increase)' 0.252 [RSE 19.5%]
     e_age_vc <- 0.00487
-    label("Exponential coefficient of baseline age on Vc/F (per year)")       # Table S3 'Baseline age on Vc/F (exponential)' 0.00487 [RSE 41.2%]
+    label("Exponential coefficient of baseline age on Vc/F (1/year)")       # Table S3 'Baseline age on Vc/F (exponential)' 0.00487 [RSE 41.2%]
     e_bmi_cl <- -0.00982
-    label("Exponential coefficient of baseline BMI on CL/F (per kg/m^2)")     # Table S3 'Baseline BMI on CL/F (exponential)' -0.00982 [RSE 19.0%]
+    label("Exponential coefficient of baseline BMI on CL/F (1/(kg/m^2))")     # Table S3 'Baseline BMI on CL/F (exponential)' -0.00982 [RSE 19.0%]
     e_bmi_vp <- -0.0227
-    label("Exponential coefficient of baseline BMI on Vp/F (per kg/m^2)")     # Table S3 'Baseline BMI on Vp/F (exponential)' -0.0227 [RSE 21.8%]
+    label("Exponential coefficient of baseline BMI on Vp/F (1/(kg/m^2))")     # Table S3 'Baseline BMI on Vp/F (exponential)' -0.0227 [RSE 21.8%]
     e_crcl_cl <- 0.00313
-    label("Exponential coefficient of baseline CRCL on CL/F (per mL/min/1.73 m^2)")  # Table S3 'Baseline CRCL on CL/F (exponential)' 0.00313 [RSE 11.6%]
+    label("Exponential coefficient of baseline CRCL on CL/F (1/(mL/min/1.73 m^2))")  # Table S3 'Baseline CRCL on CL/F (exponential)' 0.00313 [RSE 11.6%]
     e_sexf_q <- 0.0923
     label("Proportional difference in Q/F for female sex (fraction)")         # Table S3 'Female sex on Q/F (proportional increase)' 0.0923 [RSE 47.5%]
     e_pbc_q <- 0.214
@@ -419,17 +419,17 @@ Ooi_2026_elafibranor_gft1007 <- function() {
     # 2.5 h split, versus 5 h for the parent.
     # ==================================================================
     expSdP1Late <- 0.251
-    label("Residual SD, phase I, >2.5 h since last dose (log scale)")     # Table S3 'RUV Phase I TSLD>2.5h (CV)' 0.251 [RSE 1.94%]
+    label("Residual SD, phase I, >2.5 h since last dose; log scale (unitless)")     # Table S3 'RUV Phase I TSLD>2.5h (CV)' 0.251 [RSE 1.94%]
     expSdP1Early <- 0.421
-    label("Residual SD, phase I, <=2.5 h since last dose (log scale)")    # Table S3 'RUV Phase I TSLD<=2.5h (CV)' 0.421 [RSE 2.82%]
+    label("Residual SD, phase I, <=2.5 h since last dose; log scale (unitless)")    # Table S3 'RUV Phase I TSLD<=2.5h (CV)' 0.421 [RSE 2.82%]
     expSdP2Late <- 0.429
-    label("Residual SD, phase II, >2.5 h since last dose (log scale)")    # Table S3 'RUV Phase II TSLD>2.5h (CV)' 0.429 [RSE 7.58%]
+    label("Residual SD, phase II, >2.5 h since last dose; log scale (unitless)")    # Table S3 'RUV Phase II TSLD>2.5h (CV)' 0.429 [RSE 7.58%]
     expSdP2Early <- 0.448
-    label("Residual SD, phase II, <=2.5 h since last dose (log scale)")   # Table S3 'RUV Phase II TSLD<=2.5h (CV)' 0.448 [RSE 7.22%]
+    label("Residual SD, phase II, <=2.5 h since last dose; log scale (unitless)")   # Table S3 'RUV Phase II TSLD<=2.5h (CV)' 0.448 [RSE 7.22%]
     expSdP3Late <- 0.496
-    label("Residual SD, phase III, >2.5 h since last dose (log scale)")   # Table S3 'RUV Phase III TSLD>2.5h (CV)' 0.496 [RSE 6.56%]
+    label("Residual SD, phase III, >2.5 h since last dose; log scale (unitless)")   # Table S3 'RUV Phase III TSLD>2.5h (CV)' 0.496 [RSE 6.56%]
     expSdP3Early <- 0.525
-    label("Residual SD, phase III, <=2.5 h since last dose (log scale)")  # Table S3 'RUV Phase III TSLD<=2.5h (CV)' 0.525 [RSE 3.14%]
+    label("Residual SD, phase III, <=2.5 h since last dose; log scale (unitless)")  # Table S3 'RUV Phase III TSLD<=2.5h (CV)' 0.525 [RSE 3.14%]
 
     # IIV on the residual error. The phase III early stratum is 0 (FIX) and
     # therefore carries no eta.

@@ -77,11 +77,11 @@ Luo_2016_efavirenz <- function() {
     # antiretroviral therapy (PART = 0), no concomitant protease inhibitor
     # (PINT = 0). Capsule / capsule-sprinkle formulation (F = 1).
     # =========================================================================
-    lcl <- log(4.8);   label("Apparent oral clearance CL/F (L/h) for a 20 kg reference pediatric subject")              # Luo 2016 Table 3 final 'CL_ref,ped = 4.8 +/- 0.33 L/h'
-    lvc <- log(84.9);  label("Apparent oral central volume Vc/F (L) for a 20 kg reference pediatric subject")           # Luo 2016 Table 3 final 'V_C ref,ped = 84.9 +/- 8.13 L'
+    lcl <- log(4.8);   label("Apparent oral clearance CL/F for a 20 kg reference pediatric subject (L/h)")              # Luo 2016 Table 3 final 'CL_ref,ped = 4.8 +/- 0.33 L/h'
+    lvc <- log(84.9);  label("Apparent oral central volume Vc/F for a 20 kg reference pediatric subject (L)")           # Luo 2016 Table 3 final 'V_C ref,ped = 84.9 +/- 8.13 L'
     lvp <- log(287);   label("Apparent oral peripheral volume Vp/F (L)")                                                # Luo 2016 Table 3 final 'V_P ref = 287 +/- 34.4 L' (shared between adult and pediatric per Luo 2016 Results 'Full-model development' final paragraph)
     lq  <- log(6.01);  label("Apparent oral intercompartmental clearance Q/F (L/h)")                                    # Luo 2016 Table 3 final 'Q_ref = 6.01 +/- 0.839 L/h' (shared between adult and pediatric per Luo 2016 Results 'Full-model development' final paragraph)
-    lka <- log(0.414); label("Absorption rate constant Ka (1/h) for a 20 kg reference pediatric subject")               # Luo 2016 Table 3 final 'K_a ref = 0.414 +/- 0.0387 1/h'
+    lka <- log(0.414); label("Absorption rate constant Ka for a 20 kg reference pediatric subject (1/h)")               # Luo 2016 Table 3 final 'K_a ref = 0.414 +/- 0.0387 1/h'
 
     # =========================================================================
     # Body-weight power exponents on pediatric typical values (final model
@@ -122,7 +122,7 @@ Luo_2016_efavirenz <- function() {
     # capsule-sprinkle is the formulation used in the Luo 2016 pediatric
     # dosing-recommendation simulations).
     # =========================================================================
-    expSd <- sqrt(0.461); label("Log-normal residual error SD (unitless; capsule / capsule-sprinkle pediatric)")  # Luo 2016 Table 3 final 'Capsule, pediatric studies = 0.461 +/- 0.0286' (log-scale variance; expSd = sqrt(0.461))
+    expSd <- sqrt(0.461); label("Log-normal residual error SD; capsule / capsule-sprinkle pediatric (unitless)")  # Luo 2016 Table 3 final 'Capsule, pediatric studies = 0.461 +/- 0.0286' (log-scale variance; expSd = sqrt(0.461))
   })
 
   model({

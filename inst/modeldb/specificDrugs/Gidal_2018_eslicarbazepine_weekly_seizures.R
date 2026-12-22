@@ -190,12 +190,12 @@ Gidal_2018_eslicarbazepine_weekly_seizures <- function() {
     e_age_rbase <- -0.0243 ; label("Change in the baseline weekly seizure count per year of age above 37 years (seizures/week/year)")  # Table S-9, 'Slope for age on baseline seizure frequency (seizures per week per year of age)' -0.0243, 20.6% SEM
 
     # ----- Maximum effect and its time / exposure split -----
-    emax <- 0.560 ; label("Maximum fractional reduction in the weekly seizure count attributable to time and eslicarbazepine exposure combined (unitless fraction)")  # Table S-9, 'Emax due to time and Cav-ss (maximum fractional reduction in weekly seizure frequency)' 0.560, 8.9% SEM. Matches the main text's 'maximum reduction from baseline of 56% during treatment with ESL'
-    f_time <- 0.390 ; label("Share of the maximum effect attributable to the time-driven placebo component; the remainder is attributable to eslicarbazepine exposure (unitless fraction)")  # Table S-9, 'Fraction of maximum effect due to time' 0.390, 10.7% SEM. Matches the main text's '39% ... and eslicarbazepine Cav-ss accounted for the remaining 61%'
+    emax <- 0.560 ; label("Maximum fractional reduction in the weekly seizure count attributable to time and eslicarbazepine exposure combined (fraction)")  # Table S-9, 'Emax due to time and Cav-ss (maximum fractional reduction in weekly seizure frequency)' 0.560, 8.9% SEM. Matches the main text's 'maximum reduction from baseline of 56% during treatment with ESL'
+    f_time <- 0.390 ; label("Share of the maximum effect attributable to the time-driven placebo component; the remainder is attributable to eslicarbazepine exposure (fraction)")  # Table S-9, 'Fraction of maximum effect due to time' 0.390, 10.7% SEM. Matches the main text's '39% ... and eslicarbazepine Cav-ss accounted for the remaining 61%'
     lec50 <- log(9450) ; label("Average steady-state eslicarbazepine concentration giving half the maximum drug component of the effect (ng/mL)")  # Table S-9, 'EC50 (ng/mL)' 9,450, 31.1% SEM; Eq. E-13. This is the value the main text quotes as 9.5 ug/mL -- NOT the 3,530 ng/mL EC50 of the companion standardized-seizure-frequency model
 
     # ----- Zero inflation -----
-    f_zeroinfl <- 0.0809 ; label("Probability that an observation is a structural zero, outside the Poisson count process (unitless fraction)")  # Table S-9, 'Zero-inflation factor' 0.0809, 3.5% SEM. Carried as a parameter because rxode2 has no zero-inflated Poisson likelihood; see model() and the vignette Errata item 5
+    f_zeroinfl <- 0.0809 ; label("Probability that an observation is a structural zero, outside the Poisson count process (fraction)")  # Table S-9, 'Zero-inflation factor' 0.0809, 3.5% SEM. Carried as a parameter because rxode2 has no zero-inflated Poisson likelihood; see model() and the vignette Errata item 5
 
     # ----- Interindividual variability -----
     # Table S-9 reports the baseline IIV as a VARIANCE (footnote a);
@@ -208,7 +208,7 @@ Gidal_2018_eslicarbazepine_weekly_seizures <- function() {
     # exists only so rxode2 has an error model to attach to the
     # typical-value count; it is NOT a published quantity. See the
     # vignette's Assumptions and deviations.
-    addSd_seizweek <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value weekly seizure count; the source likelihood is zero-inflated Poisson (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_seizweek <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value weekly seizure count; the source likelihood is zero-inflated Poisson; no source residual (seizures/week)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

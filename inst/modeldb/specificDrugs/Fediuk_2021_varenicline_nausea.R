@@ -37,10 +37,10 @@ Fediuk_2021_varenicline_nausea <- function() {
     ),
     SMOKE_TTFC_SCORE = list(
       description = "Fagerstrom Test for Nicotine Dependence item 1 ('How soon after you wake up do you smoke your first cigarette?') scored 0-3: >60 min (0); 31-60 min (1); 6-30 min (2); within 5 min (3)",
-      units = "(ordinal score 0-3)",
+      units = "(score)",
       type = "categorical",
       reference_category = "0 = first cigarette more than 60 min after waking (the model reference level; Methods 'zero was equal to >60 minutes')",
-      notes = "Text S2 decomposes FSQ1 into three indicators, 'IF(FSQ1.EQ.1) FQ2=1', 'IF(FSQ1.EQ.2) FQ3=1', 'IF(FSQ1.EQ.3) FQ4=1', each with its own multiplicative factor on the intercept; same 0-3 orientation as the canonical, so no value transformation. The model reference level (score 0) held only 5 of 238 subjects (Table 2), and all three non-reference factors are about 0.075-0.078, so the intercept -30.9 is effectively a scale term and the covariate-adjusted baseline logit of a typical subject is about -2.3 to -2.4. Figure 4 reports ratios against a representative subject with score 1 (31-60 min), not the model reference level.",
+      notes = "Text S2 decomposes FSQ1 into three indicators, 'IF(FSQ1.EQ.1) FQ2=1', 'IF(FSQ1.EQ.2) FQ3=1', 'IF(FSQ1.EQ.3) FQ4=1', each with its own multiplicative factor on the intercept; same 0-3 orientation as the canonical, so no value transformation. The model reference level (score 0) held only 5 of 238 subjects (Table 2), and all three non-reference factors are about 0.075-0.078, so the intercept -30.9 is effectively a scale term and the covariate-adjusted baseline logit of a typical subject is about -2.3 to -2.4. Figure 4 reports ratios against a representative subject with score 1 (31-60 min), not the model reference level. Units: ordinal score 0-3.",
       source_name = "FSQ1"
     ),
     AGE = list(
@@ -99,8 +99,8 @@ Fediuk_2021_varenicline_nausea <- function() {
     # the exposure term is additive on the logit (Methods equation; Text S2
     # 'LGT = LGT2*THETA(9)**RC3+THETA(2)*AUC+ETA(1)').
     # Reference: 16-year-old White male, FSQ1 score 0 (>60 min), AUC24 = 0.
-    base_logit <- -30.9; label("Baseline logit of the nausea-or-vomiting probability at the model reference covariates (unitless logit)") # Table S2 'Intercept (theta1)' = -30.9 (RSE 1.71%)
-    e_auc_varen_base_logit <- 0.00911; label("Slope of the logit on varenicline AUC(0-24) (logit units per ng*h/mL)") # Table S2 'Effect of AUC (theta2)' = 0.00911 (RSE 27.4%)
+    base_logit <- -30.9; label("Baseline logit of the nausea-or-vomiting probability at the model reference covariates (unitless)") # Table S2 'Intercept (theta1)' = -30.9 (RSE 1.71%)
+    e_auc_varen_base_logit <- 0.00911; label("Slope of the logit on varenicline AUC(0-24) (1/(ng*h/mL))") # Table S2 'Effect of AUC (theta2)' = 0.00911 (RSE 27.4%)
 
     e_smoke_ttfc_31_60_base_logit <- 0.0750; label("Multiplicative factor on the baseline logit for first cigarette 31-60 min after waking, vs >60 min (unitless)") # Table S2 'Effect of FSQ1 31-60 min (theta3)' = 0.0750 (RSE 29.7%)
     e_smoke_ttfc_6_30_base_logit <- 0.0773; label("Multiplicative factor on the baseline logit for first cigarette 6-30 min after waking, vs >60 min (unitless)") # Table S2 'Effect of FSQ1 6-30 min (theta4)' = 0.0773 (RSE 18.0%)
@@ -119,7 +119,7 @@ Fediuk_2021_varenicline_nausea <- function() {
     # Bernoulli (Text S2 'Y = P**DV*(1-P)**(1-DV)'), which has no residual-error
     # parameter; a tiny fixed additive SD lets the deterministic probability be
     # declared as the model output.
-    addSd <- fixed(0.001); label("Placeholder additive residual SD on prob_nausea_vomiting; not from the source (Bernoulli likelihood)") # not paper-derived; see vignette Assumptions and deviations
+    addSd <- fixed(0.001); label("Placeholder additive residual SD on prob_nausea_vomiting; not from the source; Bernoulli likelihood (fraction)") # not paper-derived; see vignette Assumptions and deviations
   })
 
   model({

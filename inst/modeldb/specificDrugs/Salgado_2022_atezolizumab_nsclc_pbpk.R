@@ -110,15 +110,15 @@ Salgado_2022_atezolizumab_nsclc_pbpk <- function() {
     l_aff <- fixed(0.004); label("Afferent lymph flow from the tumor to the TDLN Laff (L/h)") # Table 1 footnote: Laff = 0.004 L/h (ref 28)
     l_eff <- fixed(0.004); label("Efferent lymph flow from the TDLN to plasma Leff (L/h)") # Table 1 footnote: Leff = 0.004 L/h (ref 28)
     lv_lnode <- fixed(log(0.0000584)); label("TDLN interstitial fluid volume VISF,TDLN, 20% of an average lymph node (L)") # Table 1 footnote: VISF,TDLN = 0.0000584 L (ref 28)
-    fcrn <- fixed(40000); label("FcRn concentration in lymphatic endothelial cells (nM; 40 uM)") # Table 1 footnote: [FcRn] = 40 uM (ref 29)
+    fcrn <- fixed(40000); label("FcRn concentration in lymphatic endothelial cells; 40 uM (nM)") # Table 1 footnote: [FcRn] = 40 uM (ref 29)
     f_fcrn_base <- fixed(0.418); label("Fraction of antibody trafficked through the lymphatics independently of FcRn (unitless)") # Appendix B: baseline 0.418 added to Eq. A15 (ref 47, FcRn-knockout mice)
     kdeg <- fixed(0.01); label("Target degradation rate constant kdeg (1/h)") # Table 2 footnote: kdeg = 0.01 1/h
     kint <- fixed(0.01); label("Antibody-target complex internalization rate constant kint (1/h)") # Table 2 footnote: kint = 0.01 1/h
 
     # Residual error: SUV calibration only, no residual-error model reported
-    propSd <- fixed(0); label("Proportional residual error, plasma (fraction; not reported)") # Not reported in Salgado 2022; deterministic model
-    propSd_Ctumor <- fixed(0); label("Proportional residual error, primary tumor (fraction; not reported)") # Not reported in Salgado 2022; deterministic model
-    propSd_Clnode <- fixed(0); label("Proportional residual error, TDLN (fraction; not reported)") # Not reported in Salgado 2022; deterministic model
+    propSd <- fixed(0); label("Proportional residual error, plasma; not reported (fraction)") # Not reported in Salgado 2022; deterministic model
+    propSd_Ctumor <- fixed(0); label("Proportional residual error, primary tumor; not reported (fraction)") # Not reported in Salgado 2022; deterministic model
+    propSd_Clnode <- fixed(0); label("Proportional residual error, TDLN; not reported (fraction)") # Not reported in Salgado 2022; deterministic model
   })
 
   model({

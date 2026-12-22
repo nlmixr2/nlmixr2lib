@@ -1,0 +1,505 @@
+---
+title: "Peficitinib ACR20 and DAS28-CRP exposure-response (Toyoshima 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Peficitinib ACR20 and DAS28-CRP exposure-response (Toyoshima 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Toyoshima J, Shibata M, Kaibara A, Kaneko Y, Izutsu H, Nishimura T.
+  Exposure-response modeling of peficitinib efficacy in patients with
+  rheumatoid arthritis. *Pharmacol Res Perspect*. 2021;9(3):e00744.
+* Article: <https://doi.org/10.1002/prp2.744> (open access, PMC8085977).
+* Exposure driver: the individual steady-state AUC over 24 h from the companion
+  population PK analysis (Toyoshima et al., *Br J Clin Pharmacol*
+  2021;87(4):2014-2022, <https://doi.org/10.1111/bcp.14605>), packaged as
+  `Toyoshima_2021_peficitinib`.
+
+The paper fits two separate exposure-response models to the same three trials,
+and both are packaged:
+
+| Model | Endpoint | Structure |
+|-------|----------|-----------|
+| `Toyoshima_2021_peficitinib_acr20` | ACR20 response | two-state continuous-time Markov model |
+| `Toyoshima_2021_peficitinib_das28crp` | DAS28-CRP | indirect response with additive placebo effect |
+
+Neither model contains peficitinib PK. Each subject's exposure enters as the
+covariate `AUC_PEFICITINIB` (ng*h/mL, 0 on placebo). It can be computed from the
+PK model as `1000 * daily dose (mg) / CL/F (L/h)`.
+
+```{r load}
+mod_acr <- readModelDb("Toyoshima_2021_peficitinib_acr20")
+mod_das <- readModelDb("Toyoshima_2021_peficitinib_das28crp")
+ui_acr <- rxode2::rxode2(mod_acr)
+ui_das <- rxode2::rxode2(mod_das)
+```
+
+## Structure
+
+**ACR20 model (Equations 1-3, 15).** Patients start as non-responders (state 0)
+and move between non-response and response. The rates are per week, with time
+counted in weeks from the first dose:
+
+* `lambda01 = exp(alpha0 + eta + DE)` and `lambda10 = exp(alpha1 - DE)`
+* `DE = Emax * AUC^n / (EX50^n + AUC^n) * (1 - exp(-Keq * t))`
+* `EX50 = 693 * (DAS28-CRP_baseline / 5.3)^-1.09 * (bilirubin_baseline / 10)^-0.445`
+
+The paper writes the likelihood as transition probabilities between visits
+(Equations 4-7). These are the closed-form solution of the two-state chain over
+an interval of `delta` weeks with constant rates. The packaged model solves the
+same chain as occupancy ODEs (`s_noresp`, `s_acr20`), so `prob_acr20` is the
+probability that a patient with the given random effect is an ACR20 responder at
+time `t`.
+
+**DAS28-CRP model (Equations 8-10, 16).** With `BASE` the observed baseline
+score, the drug-driven score `X` follows
+`dX/dt = BASE * DKEQ * DE - DKEQ * X`, `X(0) = BASE`, with
+`DE = EX50 / (EX50 + AUC)` (Emax fixed to 1). A placebo effect
+`PEFF = PA * (1 - exp(-Kpl * t))` is added, and `EX50 = 3630 * (CRP/25)^-0.218 *
+0.653^MTX`. The packaged state `das28` is the observed sum `X + PEFF`; its ODE
+is `dX/dt + dPEFF/dt` with `X = das28 - PEFF`. The check below shows that this
+gives the same result as the paper's form.
+
+# Population
+
+The analysis pooled three placebo-controlled, double-blind trials in Asian
+patients with active rheumatoid arthritis (Table 1, Table 3). RAJ1 (phase 2b,
+n = 281) gave placebo or 25, 50, 100 or 150 mg peficitinib once daily for 12
+weeks without concomitant DMARDs. RAJ3 (phase 3, n = 307; Japan, Korea, Taiwan;
+inadequate response to DMARDs) and RAJ4 (phase 3, n = 518; Japan; inadequate
+response to methotrexate, on background methotrexate) gave placebo, 100 or
+150 mg for 52 weeks, with placebo patients switched to active treatment at week
+12 or 28. Patients were 70-81% female, with a mean age of 53-57 years and a mean
+weight of 57-59 kg. Mean baseline DAS28-CRP was 5.3 in every study. The ACR20
+dataset held 9912 responses from 1057 patients. The DAS28-CRP dataset held
+11732 measurements from 1078 patients.
+
+# Source trace
+
+| Quantity | Value | Source |
+|----------|-------|--------|
+| ACR20: `llambda01` (alpha0) | -3.02 | Table 4, Equation 1 |
+| ACR20: `llambda10` (alpha1) | -1.41 | Table 4, Equation 2 |
+| ACR20: `lemax` | log(2.56) | Table 4, Equation 3 |
+| ACR20: `lauc50` (EX50) | log(693) ng*h/mL | Table 4, Equation 15 |
+| ACR20: `lhill` | log(2.05) | Table 4, Equation 3 |
+| ACR20: `lkeq` | log(0.120) 1/week | Table 4, Equation 3 |
+| ACR20: `e_das28crp_auc50` | -1.09 (centre 5.3) | Table 4, Equation 15 |
+| ACR20: `e_tbili_auc50` | -0.445 (centre 10 umol/L) | Table 4, Equation 15 |
+| ACR20: `etallambda01` | omega^2 1.91 | Table 4 (IIV 239.9%) |
+| ACR20: baseline state | non-responder | Methods, ACR20 model |
+| DAS28: `pmax` (PA) | -0.782 | Table 5, Equation 10 |
+| DAS28: `lkpbo` (Kpl) | log(0.369) 1/week | Table 5, Equation 10 |
+| DAS28: `lauc50` (EX50) | log(3630) ng*h/mL | Table 5, Equation 16 |
+| DAS28: `lkout` (DKEQ) | log(0.0816) 1/week | Table 5, Equation 8 |
+| DAS28: `emax` | 1, fixed | Methods, DAS28-CRP model |
+| DAS28: `e_crp_auc50` | -0.218 (centre 25 mg/L) | Table 5, Equation 16 |
+| DAS28: `e_conmed_mtx_auc50` | 0.653 | Table 5, Equation 16 |
+| DAS28: `etapmax` | omega^2 1.04, additive | Table 5, Methods |
+| DAS28: `etalauc50` | omega^2 1.10, log-normal | Table 5, Methods |
+| DAS28: `addSd` | 0.538 | Table 5 (read as an SD; see below) |
+| Exposure `AUC_PEFICITINIB` | 0 / 251.9 / 507.4 / 1088 / 1702 mean | Results, Exposure parameters |
+
+# Checks against the paper's own predictions
+
+## DAS28-CRP at week 12
+
+The Results give the typical change from baseline at week 12 on 150 mg:
+-1.8 at the mean baseline CRP (25 mg/L), -1.9 at the mean + 1 SD (47.7 mg/L), and
+-1.8 / -2.2 without / with concomitant methotrexate. The paper does not give the
+AUC used; the mean 150 mg value (1702 ng*h/mL) and a baseline DAS28-CRP of 5.3
+are used here.
+
+```{r das-week12}
+das_typ <- rxode2::zeroRe(ui_das)
+scen_das <- data.frame(
+  scenario = c("CRP 25, no MTX", "CRP 47.7, no MTX", "CRP 25, MTX"),
+  CRP = c(25, 47.7, 25),
+  CONMED_MTX = c(0, 0, 1),
+  published = c(-1.8, -1.9, -2.2)
+)
+ev_das12 <- data.frame(
+  id = seq_len(nrow(scen_das)), time = 12, evid = 0, cmt = "das28",
+  AUC_PEFICITINIB = 1702, SCORE_DAS28CRP = 5.3,
+  CRP = scen_das$CRP, CONMED_MTX = scen_das$CONMED_MTX
+)
+sim_das12 <- rxode2::rxSolve(das_typ, ev_das12, returnType = "data.frame")
+scen_das$simulated <- round(sim_das12$das28 - 5.3, 3)
+knitr::kable(scen_das |>
+  dplyr::rename(
+    "Scenario" = scenario, "Published change" = published,
+    "Simulated change" = simulated
+  ))
+# The published values are rounded to one decimal, so a correct model is
+# within 0.05 of each.
+stopifnot(all(abs(scen_das$simulated - scen_das$published) <= 0.05))
+```
+
+All three match to the printed precision. This also confirms that the rates are
+per week and that the CRP and methotrexate effects act on EX50. Table 5 labels
+both covariate rows "on Emax", but Equation 16 and the text put them on EX50.
+
+## DAS28-CRP state against the paper's form
+
+For a constant AUC the paper's Equations 8-10 have a closed form:
+`BASE * (DE + (1 - DE) * exp(-DKEQ * t)) + PA * (1 - exp(-Kpl * t))`. Both sides
+use the same parameters, so the agreement is limited only by the ODE solver.
+
+```{r das-closed-form}
+tt <- c(0, 1, 2, 4, 8, 12, 24, 52)
+ev_cf <- data.frame(
+  id = rep(1:2, each = length(tt)), time = rep(tt, 2), evid = 0, cmt = "das28",
+  AUC_PEFICITINIB = rep(c(0, 1702), each = length(tt)),
+  SCORE_DAS28CRP = 5.3, CRP = 25, CONMED_MTX = 0
+)
+sim_cf <- rxode2::rxSolve(das_typ, ev_cf, returnType = "data.frame")
+p <- as.list(setNames(ui_das$iniDf$est, ui_das$iniDf$name))
+de_cf <- exp(p$lauc50) / (exp(p$lauc50) + ev_cf$AUC_PEFICITINIB)
+closed <- 5.3 * (de_cf + (1 - de_cf) * exp(-exp(p$lkout) * ev_cf$time)) +
+  p$pmax * (1 - exp(-exp(p$lkpbo) * ev_cf$time))
+max(abs(sim_cf$das28 - closed))
+stopifnot(max(abs(sim_cf$das28 - closed)) < 1e-4)
+```
+
+## ACR20 response rate at week 12
+
+The Results give model-predicted ACR20 response rates at week 12 on 150 mg of
+65.6% at the mean covariates (baseline DAS28-CRP 5.3, bilirubin 10 umol/L),
+68.4% at DAS28-CRP 6.29, and 67.4% at bilirubin 13.8 umol/L. A typical
+patient (`eta = 0`) is not the average patient here. The random effect has a
+variance of 1.91 on the log rate into response, so the population rate is the
+average over that distribution. Below it is computed from 200 evenly spaced
+normal quantiles, which is deterministic.
+
+```{r acr-week12}
+acr_typ <- rxode2::zeroRe(ui_acr)
+n_q <- 200
+eta_q <- qnorm((seq_len(n_q) - 0.5) / n_q) * sqrt(1.91)
+scen_acr <- data.frame(
+  scenario = c("Mean covariates", "DAS28-CRP 6.29", "Bilirubin 13.8 umol/L"),
+  SCORE_DAS28CRP = c(5.3, 6.29, 5.3),
+  TBILI = c(10, 10, 13.8),
+  published = c(65.6, 68.4, 67.4)
+)
+acr_rate <- function(das, tbili, auc = 1702, time = 12) {
+  ev <- data.frame(
+    id = seq_len(n_q), time = time, evid = 0, cmt = "s_acr20",
+    AUC_PEFICITINIB = auc, SCORE_DAS28CRP = das, TBILI = tbili,
+    etallambda01 = eta_q
+  )
+  s <- rxode2::rxSolve(acr_typ, ev, returnType = "data.frame")
+  100 * mean(s$prob_acr20)
+}
+scen_acr$typical <- NA_real_
+scen_acr$population <- NA_real_
+for (i in seq_len(nrow(scen_acr))) {
+  scen_acr$population[i] <- acr_rate(scen_acr$SCORE_DAS28CRP[i], scen_acr$TBILI[i])
+  ev1 <- data.frame(
+    id = 1L, time = 12, evid = 0, cmt = "s_acr20", AUC_PEFICITINIB = 1702,
+    SCORE_DAS28CRP = scen_acr$SCORE_DAS28CRP[i], TBILI = scen_acr$TBILI[i]
+  )
+  scen_acr$typical[i] <- 100 * rxode2::rxSolve(acr_typ, ev1, returnType = "data.frame")$prob_acr20
+}
+knitr::kable(
+  scen_acr |>
+    dplyr::mutate(typical = round(typical, 1), population = round(population, 1)) |>
+    dplyr::select(scenario, published, population, typical) |>
+    dplyr::rename(
+      "Scenario" = scenario, "Published (%)" = published,
+      "Simulated, averaged over IIV (%)" = population,
+      "Simulated, typical patient (%)" = typical
+    )
+)
+stopifnot(
+  all(abs(scen_acr$population - scen_acr$published) < 3),
+  # Both covariates lower EX50 and so raise the response.
+  scen_acr$population[2] > scen_acr$population[1],
+  scen_acr$population[3] > scen_acr$population[1]
+)
+```
+
+The IIV-averaged rates are within 2 percentage points of the published values,
+and the covariate effects point the same way. The published differences are
++2.8 and +1.8 points, against +1.6 and +1.3 points here. The paper does not say
+how its predictions were computed (exposure, visit schedule, IIV handling), so
+an exact match is not expected.
+
+## Residual error is a standard deviation
+
+Table 5 gives the additive residual error as 0.538 without saying whether it is
+a variance or an SD. The objective function value settles it. For a normal
+likelihood, NONMEM's OFV contains `sum(log(sigma^2) + res^2 / sigma^2)` over the
+observations. All other terms are non-negative, because with the Laplace
+approximation the random-effect part is `eta' Omega^-1 eta + log|I + Omega J'J /
+sigma^2|`. At the fitted `sigma`, the squared residual divided by `sigma^2` averages about 1 over the
+observations that are not baseline. The baseline observations have
+a residual of zero because the model starts at the observed baseline.
+
+```{r residual-reading}
+n_obs <- 11732
+n_base <- 1078
+resid_term <- function(sigma2) n_obs * log(sigma2) + (n_obs - n_base)
+c(
+  variance_reading = resid_term(0.538),
+  sd_reading = resid_term(0.538^2),
+  published_OFV = 1832.829
+)
+stopifnot(resid_term(0.538) > 1832.829)
+```
+
+Read as a variance, the residual term alone (about 3380) is larger than the
+published OFV (1832.8), and the remaining terms cannot make it smaller. Read as
+an SD it is about -3890. That leaves about 5.3 per patient for the random
+effects, which is plausible. The model therefore uses `addSd = 0.538`.
+
+# Virtual cohorts
+
+The cohorts follow the three trial designs (Table 1). Each arm has 150 patients.
+Baseline covariates are drawn from the per-study means and SDs in Table 3:
+DAS28-CRP normal, bilirubin and CRP log-normal. Values outside the printed range
+are redrawn, not clamped. Concomitant methotrexate is used at the Table 3 rate
+(0%, 59.3% and 99.0%). AUC is drawn log-normal from the per-dose mean and SD in
+the Results and redrawn outside the printed range. Placebo patients stay on
+placebo, and their visits end at week 12 (RAJ3) or week 28 (RAJ4), as in Figures
+2 and 3.
+
+```{r cohort}
+set.seed(20210430)
+rxode2::rxSetSeed(20210430)
+# rxode2 draws the random effects from its own stream, which is partitioned per
+# solver thread, so the cohort differs between machines. Every assertion below
+# is a centre check that holds for any cohort the model can produce.
+
+draw_bounded <- function(n, draw, lo, hi) {
+  x <- draw(n)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- draw(sum(bad))
+    bad <- x < lo | x > hi
+  }
+  x
+}
+rlnorm_ms <- function(n, m, s) {
+  sdlog <- sqrt(log(1 + (s / m)^2))
+  rlnorm(n, log(m) - sdlog^2 / 2, sdlog)
+}
+auc_tab <- data.frame(
+  dose = c(25, 50, 100, 150),
+  m = c(251.9, 507.4, 1088, 1702), s = c(43.26, 100.0, 264.6, 410.7),
+  lo = c(190.2, 342.9, 533.5, 752.8), hi = c(415.6, 828.1, 2002, 3418)
+)
+study_tab <- data.frame(
+  study = c("RAJ1", "RAJ3", "RAJ4"),
+  das_m = c(5.28, 5.37, 5.33), das_s = c(1.01, 0.99, 0.91),
+  das_lo = c(2.5, 2.6, 1.9), das_hi = c(8.5, 8.0, 7.8),
+  tb_m = c(10.4, 9.82, 10.5), tb_s = c(3.41, 3.59, 3.60),
+  tb_lo = c(3.42, 1.7, 3.4), tb_hi = c(22.2, 22.2, 27.4),
+  crp_m = c(24.12, 23.86, 25.3), crp_s = c(24.5, 24.73, 21.34),
+  crp_lo = c(0.1, 0.4, 0.1), crp_hi = c(126, 169.6, 118),
+  mtx = c(0, 0.593, 0.990)
+)
+arms <- dplyr::bind_rows(
+  data.frame(study = "RAJ1", dose = c(0, 25, 50, 100, 150), weeks = 12),
+  data.frame(study = "RAJ3", dose = c(0, 100, 150), weeks = c(12, 52, 52)),
+  data.frame(study = "RAJ4", dose = c(0, 100, 150), weeks = c(28, 52, 52))
+)
+n_arm <- 150
+subjects <- list()
+for (i in seq_len(nrow(arms))) {
+  st <- study_tab[study_tab$study == arms$study[i], ]
+  au <- auc_tab[auc_tab$dose == arms$dose[i], ]
+  subjects[[i]] <- data.frame(
+    id = (i - 1) * n_arm + seq_len(n_arm),
+    study = arms$study[i], dose = arms$dose[i], weeks = arms$weeks[i],
+    AUC_PEFICITINIB = if (arms$dose[i] == 0) {
+      0
+    } else {
+      draw_bounded(n_arm, function(n) rlnorm_ms(n, au$m, au$s), au$lo, au$hi)
+    },
+    SCORE_DAS28CRP = draw_bounded(n_arm, function(n) rnorm(n, st$das_m, st$das_s), st$das_lo, st$das_hi),
+    TBILI = draw_bounded(n_arm, function(n) rlnorm_ms(n, st$tb_m, st$tb_s), st$tb_lo, st$tb_hi),
+    CRP = draw_bounded(n_arm, function(n) rlnorm_ms(n, st$crp_m, st$crp_s), st$crp_lo, st$crp_hi),
+    CONMED_MTX = rbinom(n_arm, 1, st$mtx)
+  )
+}
+subjects <- dplyr::bind_rows(subjects)
+stopifnot(!anyDuplicated(subjects$id))
+
+visits <- function(study, weeks) {
+  v <- if (study == "RAJ1") c(0, 1, 2, 4, 8, 12) else seq(0, 52, by = 4)
+  v[v <= weeks]
+}
+make_events <- function(subj, cmt) {
+  out <- lapply(seq_len(nrow(subj)), function(j) {
+    data.frame(subj[j, ], time = visits(subj$study[j], subj$weeks[j]), row.names = NULL)
+  })
+  dplyr::bind_rows(out) |>
+    dplyr::mutate(evid = 0L, cmt = cmt) |>
+    dplyr::arrange(id, time)
+}
+ev_acr <- make_events(subjects, "s_acr20")
+ev_das <- make_events(subjects, "das28")
+keep_cols <- c("study", "dose", "SCORE_DAS28CRP")
+sim_acr <- rxode2::rxSolve(ui_acr, ev_acr, keep = keep_cols, returnType = "data.frame")
+sim_das <- rxode2::rxSolve(ui_das, ev_das, keep = keep_cols, returnType = "data.frame")
+```
+
+## Replicating Figure 2: ACR20 response rate
+
+The expected response rate in an arm is the mean of `prob_acr20` over its
+patients. Figure 2 plots the VPC median of simulated response rates, which
+estimates the same quantity.
+
+```{r fig2, fig.height = 5}
+acr_sum <- sim_acr |>
+  dplyr::group_by(study, dose, time) |>
+  dplyr::summarise(rate = 100 * mean(prob_acr20), .groups = "drop") |>
+  dplyr::mutate(arm = factor(ifelse(dose == 0, "placebo", paste(dose, "mg")),
+    levels = c("placebo", "25 mg", "50 mg", "100 mg", "150 mg")
+  ))
+ggplot(acr_sum, aes(time, rate)) +
+  geom_line() +
+  geom_point(size = 0.8) +
+  facet_grid(study ~ arm) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(
+    x = "Time after first administration (weeks)", y = "ACR20 response rate (%)",
+    caption = "Replicates Figure 2 of Toyoshima 2021 (model expectation, no observed data)."
+  )
+```
+
+```{r fig2-checks}
+rate_at <- function(st, d, t) acr_sum$rate[acr_sum$study == st & acr_sum$dose == d & acr_sum$time == t]
+fig2_chk <- data.frame(
+  arm = c("RAJ3 placebo, week 12", "RAJ4 placebo, week 12", "RAJ1 150 mg, week 12", "RAJ4 150 mg, week 52"),
+  simulated = round(c(rate_at("RAJ3", 0, 12), rate_at("RAJ4", 0, 12), rate_at("RAJ1", 150, 12), rate_at("RAJ4", 150, 52)), 1),
+  figure_2 = c("about 25", "about 25", "about 68", "about 85")
+)
+knitr::kable(fig2_chk |> dplyr::rename("Arm and visit" = arm, "Simulated (%)" = simulated, "Figure 2 median (%)" = figure_2))
+stopifnot(
+  fig2_chk$simulated[1] > 12, fig2_chk$simulated[1] < 38,
+  fig2_chk$simulated[2] > 12, fig2_chk$simulated[2] < 38,
+  fig2_chk$simulated[3] > 50, fig2_chk$simulated[3] < 82,
+  fig2_chk$simulated[4] > 75, fig2_chk$simulated[4] < 96
+)
+```
+
+The Figure 2 values are read by eye from the plot. The placebo plateau, the
+week-12 RAJ1 response and the late phase 3 response all match. At week 4 the
+phase 3 VPC medians (about 45% on 150 mg) are higher than this simulation. The
+reason is discussed under Assumptions and deviations.
+
+## Replicating Figure 3: DAS28-CRP change from baseline
+
+```{r fig3, fig.height = 5}
+das_sum <- sim_das |>
+  dplyr::mutate(cfb = sim - SCORE_DAS28CRP) |>
+  dplyr::group_by(study, dose, time) |>
+  dplyr::summarise(
+    med = median(cfb), lo = quantile(cfb, 0.025), hi = quantile(cfb, 0.975),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(arm = factor(ifelse(dose == 0, "placebo", paste(dose, "mg")),
+    levels = c("placebo", "25 mg", "50 mg", "100 mg", "150 mg")
+  ))
+ggplot(das_sum, aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "pink", alpha = 0.7) +
+  geom_line() +
+  facet_grid(study ~ arm) +
+  labs(
+    x = "Time after first administration (weeks)", y = "DAS28-CRP change from baseline",
+    caption = paste(
+      "Replicates Figure 3 of Toyoshima 2021: median and 2.5th-97.5th",
+      "percentiles of simulated observations (residual error included)."
+    )
+  )
+```
+
+```{r fig3-checks}
+med_at <- function(st, d, t) das_sum$med[das_sum$study == st & das_sum$dose == d & das_sum$time == t]
+fig3_chk <- data.frame(
+  arm = c("RAJ3 placebo, week 12", "RAJ1 150 mg, week 12", "RAJ3 150 mg, week 52", "RAJ4 150 mg, week 52"),
+  simulated = round(c(med_at("RAJ3", 0, 12), med_at("RAJ1", 150, 12), med_at("RAJ3", 150, 52), med_at("RAJ4", 150, 52)), 2),
+  figure_3 = c("about -0.8", "about -1.7", "about -2.7", "about -2.9")
+)
+knitr::kable(fig3_chk |> dplyr::rename("Arm and visit" = arm, "Simulated median" = simulated, "Figure 3 median" = figure_3))
+stopifnot(
+  fig3_chk$simulated[1] > -1.5, fig3_chk$simulated[1] < -0.2,
+  fig3_chk$simulated[2] > -2.5, fig3_chk$simulated[2] < -1.0,
+  fig3_chk$simulated[3] > -3.5, fig3_chk$simulated[3] < -2.0,
+  fig3_chk$simulated[4] > -3.7, fig3_chk$simulated[4] < -2.2
+)
+```
+
+# PKNCA
+
+Neither model contains drug concentrations: peficitinib exposure is an input
+covariate (the steady-state AUC from the companion PK model), so there is no
+concentration-time profile for NCA. The PK model and its NCA checks are in the
+vignette for `Toyoshima_2021_peficitinib`. The checks above take the place of
+NCA here: a closed-form solution, the paper's printed model predictions, and
+the paper's VPC figures.
+
+# Assumptions and deviations
+
+* **Covariates on EX50, not Emax.** Tables 4 and 5 label the covariate rows
+  "on Emax", but Equations 15 and 16 and the text put them on EX50. The
+  equations are followed. The printed DAS28-CRP predictions are reproduced
+  exactly only this way (see above).
+* **Transition-probability parentheses.** Equations 4 and 6 are printed as
+  `(1 - exp(-(lambda01 + lambda10)) x delta)`, with `delta` outside the
+  exponential. That form does not give zero transition probability at
+  `delta = 0`, so it is read as the standard
+  `1 - exp(-(lambda01 + lambda10) * delta)`. The occupancy ODEs are equivalent
+  to that form.
+* **Continuous solution instead of visit-to-visit steps.** The likelihood in
+  the paper evaluates the rates once per interval between visits; the article
+  does not say whether at the start or the end of the interval. The packaged
+  model lets the drug effect rise continuously within the interval. The two
+  agree once the onset (`1 - exp(-Keq * t)`, half-time about 6 weeks) has
+  finished. They differ most at the first phase 3 visit: on 150 mg at week 4,
+  evaluating the rates at the end of the interval gives about 37%, the
+  continuous solution about 31%, and the Figure 2 VPC median is about 45%. At
+  week 12 the continuous solution averaged over IIV (64.9%) is the closest
+  of these forms to the published 65.6%.
+* **Early-visit expectation term not included.** For the RAJ1 visits before
+  week 4, the paper sets the probability of becoming a responder (p01) equal to
+  the probability of staying one (p11), to reflect patients' expectations at
+  the start of a trial. Read literally, this gives a typical placebo patient a
+  79% chance of an ACR20 response at week 1
+  (`1 - lambda10 / (lambda01 + lambda10) * (1 - exp(-(lambda01 + lambda10)))`
+  with the placebo rates). The Figure 2 VPC shows about 18%. The exact form
+  cannot be recovered from the article. It affects only visits in the first 3
+  weeks of a trial, so it is left out.
+* **Additive IIV on lambda01.** The Methods describe "additive" IIV in
+  lambda01. It is placed on the log rate, `exp(alpha0 + eta + DE)`. An additive
+  eta with variance 1.91 on the rate itself (about 0.05 per week) would make most
+  rates negative. The paper's IIV formula, `sqrt(exp(omega^2) - 1)`, is also
+  the log-normal one.
+* **Residual error read as an SD.** Shown above from the objective function.
+* **Time origin of the drug-effect onset.** Equation 3 counts `t` from the first
+  dose of study drug. The packaged model uses the simulation time. For a patient
+  switched from placebo to peficitinib, the onset is therefore already
+  advanced at the switch. Whether the paper restarted `t` at the switch is not
+  stated. Start the simulation clock at the first active dose if that is the
+  intended reading.
+* **Placeholder residual for `prob_acr20`.** The ACR20 likelihood is
+  categorical and has no residual error. `addSd_prob_acr20` is fixed at 0.001
+  only so that the model has an observation statement.
+* **Cohort covariates.** The trial-level distributions are approximated from
+  the Table 3 means, SDs and ranges, without correlation between covariates.
+  The AUC distributions come from the per-dose summaries in the Results. Within
+  the cohort, AUC does not depend on the patient's covariates.

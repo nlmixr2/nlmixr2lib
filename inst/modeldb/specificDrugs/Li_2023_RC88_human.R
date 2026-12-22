@@ -62,7 +62,7 @@ Li_2023_RC88_human <- function() {
     lrbase_target <- fixed(log(109.8)); label("Initial (baseline) mesothelin concentration R in patients (ug/mL)") # Table 2 Human: R = 109.8 ug/mL (3 x monkey 36.6)
 
     # No variability is defined for the projection.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual error; not reported in the source (fraction)")
   })
   model({
     cl <- exp(lcl)

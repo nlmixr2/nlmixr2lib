@@ -3,6 +3,7 @@ Lommerse_2019_raltegravir <- function() {
   reference <- "Lommerse J, Clarke D, Kerbusch T, Merdjan H, Witjes H, Teppler H, Mirochnick M, Acosta EP, Wenning L, Nachman S, Chain A. Maternal-Neonatal Raltegravir Population Pharmacokinetics Modeling: Implications for Initial Neonatal Dosing. CPT Pharmacometrics Syst Pharmacol. 2019;8(9):643-653. doi:10.1002/psp4.12443"
   vignette <- "Lommerse_2019_raltegravir"
   units <- list(time = "h", dosing = "mg", concentration = "nM")
+  dosing <- c("depot_mother", "depot_neonate")
 
   paper_specific_compartments <- c(
     "depot_mother",
@@ -75,8 +76,8 @@ Lommerse_2019_raltegravir <- function() {
     lq_neonate   <- log(0.786);  label("Neonate intercompartmental clearance at 25 kg (L/h)")             # Table 2, Q = 0.786 L/h
     lka_max      <- log(0.43);   label("Neonate maximum absorption rate constant at full maturation (1/h)")    # Table 2, KA_max = 0.43 1/h
     lka_base     <- log(0.0915); label("Neonate absorption rate constant at birth (1/h)")           # Table 2, KA_base = 0.0915 1/h
-    cl_tau       <- 11.3;        label("Neonate CL maturation rate constant (1/year); 90% mature by ~11 weeks")        # Table 2, CL_tau = 11.3 1/year
-    ka_tau       <- 63.2;        label("Neonate KA maturation rate constant (1/year); 90% mature by ~12 days")         # Table 2, KA_tau = 63.2 1/year
+    cl_tau       <- 11.3;        label("Neonate CL maturation rate constant; 90% mature by ~11 weeks (1/year)")        # Table 2, CL_tau = 11.3 1/year
+    ka_tau       <- 63.2;        label("Neonate KA maturation rate constant; 90% mature by ~12 days (1/year)")         # Table 2, KA_tau = 63.2 1/year
     # CL_base (neonate CL at birth) is fixed at 0 in the paper (Table 2, CL_base = 0);
     # this is baked into the maturation kernel `cl_neonate = cl_max * (1 - exp(-cl_tau * PNA_years))`,
     # which evaluates to 0 at PNA=0 by construction. No explicit CL_base parameter is needed.
@@ -101,13 +102,13 @@ Lommerse_2019_raltegravir <- function() {
     # instantaneous maternal-fetal equilibrium during pregnancy; the
     # coupling is gated OFF at and after birth (t >= 0).
     # =====================================================================
-    q_link_pregnant <- fixed(1000); label("Placental intercompartmental clearance during pregnancy (L/h; instant equilibrium)") # Methods: "the intercompartmental CL linking the maternal and fetal central compartments was set to 1,000 L/h"
+    q_link_pregnant <- fixed(1000); label("Placental intercompartmental clearance during pregnancy; instant equilibrium (L/h)") # Methods: "the intercompartmental CL linking the maternal and fetal central compartments was set to 1,000 L/h"
 
     # =====================================================================
     # ALLOMETRIC EXPONENTS (all fixed per Methods)
     # =====================================================================
-    e_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless; Holford 1996)")  # Methods: fixed to 0.75
-    e_wt_vc_vp <- fixed(1.0);  label("Shared allometric exponent on Vc and Vp (unitless; isometric)")    # Methods: fixed to 1.0
+    e_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q; Holford 1996 (unitless)")  # Methods: fixed to 0.75
+    e_wt_vc_vp <- fixed(1.0);  label("Shared allometric exponent on Vc and Vp; isometric (unitless)")    # Methods: fixed to 1.0
 
     # =====================================================================
     # IIV -- paper reports the magnitudes as fractions in Table 2 (matching

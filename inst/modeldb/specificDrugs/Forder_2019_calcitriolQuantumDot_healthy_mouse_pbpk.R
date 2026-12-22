@@ -87,11 +87,11 @@ Forder_2019_calcitriolQuantumDot_healthy_mouse_pbpk <- function() {
     # Partition coefficients -- Table 3, No tumor, CalQD column
     # (relative residual sum of squares fit; no uncertainty reported)
     # ================================================================
-    lkp_kidney <- log(46.9); label("Log kidney:plasma partition coefficient (log unitless)") # Table 3, No tumor, CalQD
-    lkp_liver <- log(86.3); label("Log liver:plasma partition coefficient (log unitless)") # Table 3, No tumor, CalQD
-    lkp_spleen <- log(46.9); label("Log spleen:plasma partition coefficient (log unitless)") # Table 3, No tumor, CalQD
-    lkp_lung <- log(13.4); label("Log lung:plasma partition coefficient (log unitless)") # Table 3, No tumor, CalQD
-    lkp_other <- fixed(log(1)); label("Log other-tissue:plasma partition coefficient (log unitless)") # Results, Partition coefficients: assumed to be 1; code ro = 1
+    lkp_kidney <- log(46.9); label("Log kidney:plasma partition coefficient (unitless)") # Table 3, No tumor, CalQD
+    lkp_liver <- log(86.3); label("Log liver:plasma partition coefficient (unitless)") # Table 3, No tumor, CalQD
+    lkp_spleen <- log(46.9); label("Log spleen:plasma partition coefficient (unitless)") # Table 3, No tumor, CalQD
+    lkp_lung <- log(13.4); label("Log lung:plasma partition coefficient (unitless)") # Table 3, No tumor, CalQD
+    lkp_other <- fixed(log(1)); label("Log other-tissue:plasma partition coefficient (unitless)") # Results, Partition coefficients: assumed to be 1; code ro = 1
   })
   model({
     # States hold concentration (nM); each organ is flow limited:

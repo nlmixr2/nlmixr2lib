@@ -164,8 +164,8 @@ MartinCerezuela_2024_isavuconazole <- function() {
     # Residual unexplained variability is not reported anywhere in the paper
     # (main text or the Research Square preprint): no error model and no
     # magnitude. Carried as fixed(0) rather than invented; see vignette Errata.
-    propSd <- fixed(0); label("Proportional residual SD (fraction; 0 -- not reported in the source)")
-    addSd <- fixed(0); label("Additive residual SD (mg/L; 0 -- not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual SD; 0 -- not reported in the source (fraction)")
+    addSd <- fixed(0); label("Additive residual SD; 0 -- not reported in the source (mg/L)")
   })
   model({
     cl <- exp(lcl + etalcl)

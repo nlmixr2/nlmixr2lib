@@ -198,7 +198,7 @@ Kim_2023_pyrazinamide <- function() {
     # proportional term is retained here as fixed(0) to preserve that
     # provenance.
     addSd  <- 3.41;     label("Additive residual standard deviation (ug/mL)")                      # Kim 2023 Table 2 'Residual variability / Additive' = 3.41; = S1 THETA(4)
-    propSd <- fixed(0); label("Proportional residual standard deviation (fraction; zero)")  # Suppl. S1 $THETA (0 FIX) = S1 THETA(5); not reported in Table 2
+    propSd <- fixed(0); label("Proportional residual standard deviation; zero (fraction)")  # Suppl. S1 $THETA (0 FIX) = S1 THETA(5); not reported in Table 2
   })
 
   model({

@@ -43,11 +43,11 @@ Suggests:
     rmarkdown,
     scales,
     survival,
-    testthat (>= 3.0.0),
+    testthat (>= 3.1.7),
     tibble,
     tidyr,
     withr,
     yaml
 Config/testthat/edition: 3
 Config/testthat/parallel: true
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1

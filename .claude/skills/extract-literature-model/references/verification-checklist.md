@@ -28,6 +28,13 @@ Do not silently resolve ambiguity. Do not tune parameters to make a validation o
       `h` (not hour/hr), `min` (not minute), `ug` (not microgram/mcg), `day` (not days).
       `checkModelConventions()` errors and `buildModelDb()` aborts otherwise. Spelling
       only — keep the paper's actual unit; never convert min to h or vice versa.
+- [ ] **Every label ends in its unit alone in parentheses** -- `label("Clearance (L/h)")`,
+      with notes before the slot, `unitless` / `fraction` / `%` for dimensionless values and
+      `not stated` when the source gives no unit; a log-scale parameter takes the
+      back-transformed unit. `checkModelConventions()` errors otherwise (category
+      `parameter_units`; grammar in `inst/references/parameter-names.md` § "Parameter label
+      units"). For a value converted from the source table's unit, the label states the unit
+      of the stored value, not the table's.
 - [ ] **No label repeats `fixed()`.** If the value is wrapped in `fixed(...)`, the label must
       not also say "fixed" / "FIXED" — `checkModelConventions()` errors on it. Keep any
       provenance around the word (`from Rizk 2015`, `per SPR-Biacore measurement`,
@@ -38,7 +45,8 @@ Do not silently resolve ambiguity. Do not tune parameters to make a validation o
 ## B. Structural model
 
 - [ ] The number of compartments matches the source.
-- [ ] ODEs (or `linCmt()` shortcut) reproduce the equations shown in the paper.
+- [ ] ODEs (or `linCmt()` shortcut) reproduce the equations shown in the paper, or the authors' published model code where the two differ (SKILL.md Phase 1 step 7).
+- [ ] **Supplements and model code.** Every supplement or code deposit the article announces was obtained and read, or the vignette records why the model does not need it (SKILL.md Phase 1 Step 0). Each text-vs-code difference is listed in the vignette's Assumptions and deviations.
 - [ ] **Reference weight / age** for allometric and maturation terms matches the source (70 kg adult? 75 kg? 5 kg infant? 40 weeks PMA? term birth?).
 - [ ] **Allometric exponents** apply to the right parameters (usually 0.75 for CL/Q and 1.0 for volumes, but papers often fit custom exponents — use whatever the paper reports).
 - [ ] **Maturation form** matches the paper (sigmoidal asymptotic vs. Hill-type vs. exponential). The functional form determines whether `beta_cl` is "fraction mature at birth" or something else.

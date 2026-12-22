@@ -37,18 +37,19 @@ Xie_2025_aztreonam_avibactam <- function() {
   )
   vignette <- "Xie_2025_aztreonam_avibactam"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("central", "central_avi")
 
   # Aztreonam residual variability is stratified by study phase, so the
   # canonical propSd / addSd consumed by the error model are derived inside
   # model() from four phase-specific ini() magnitudes. Same construction as
   # Cammarata_2024_sulbactam_durlobactam and Valenzuela_2025_nipocalimab.
   paper_specific_residual_sds <- c(
-    "propSdPhase1",
-    "propSdPhase2",
-    "propSdPhase3",
-    "propSdPhase23",
-    "addSdPhase1",
-    "addSdPhase1_avi"
+    "propSd_Cc_phase1",
+    "propSd_Cc_phase2",
+    "propSd_Cc_phase3",
+    "propSd_Cc_phase23",
+    "addSd_Cc_phase1",
+    "addSd_avi_phase1"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -504,9 +505,9 @@ Xie_2025_aztreonam_avibactam <- function() {
     # Xie 2025 Table S3.
     # =====================================================================
     e_crcl_cl_lt80     <- 0.502;   label("Aztreonam nCrCL power exponent on CL for nCrCL < 80 mL/min/1.73 m^2 (unitless)")        # Table S3: nCrCL on CL_ATM (theta9) = 0.502 (RSE 7.11%)
-    e_crcl_cl_ge80     <- 0.00383; label("Aztreonam nCrCL linear slope on CL for nCrCL >= 80 (per mL/min/1.73 m^2)")              # Table S3: Slope nCrCL on CL_ATM (theta15) = 0.00383 (RSE 14.6%)
+    e_crcl_cl_ge80     <- 0.00383; label("Aztreonam nCrCL linear slope on CL for nCrCL >= 80 (1/(mL/min/1.73 m^2))")              # Table S3: Slope nCrCL on CL_ATM (theta15) = 0.00383 (RSE 14.6%)
     e_crcl_cl_lt80_avi <- 1.06;    label("Avibactam nCrCL power exponent on CL for nCrCL < 80 mL/min/1.73 m^2 (unitless)")        # Table S3: nCrCL on CL_AVI (theta10) = 1.06 (RSE 4.61%)
-    e_crcl_cl_ge80_avi <- 0.00313; label("Avibactam nCrCL linear slope on CL for nCrCL >= 80 (per mL/min/1.73 m^2)")              # Table S3: Slope nCrCL on CL_AVI (theta16) = 0.00313 (RSE 10.0%)
+    e_crcl_cl_ge80_avi <- 0.00313; label("Avibactam nCrCL linear slope on CL for nCrCL >= 80 (1/(mL/min/1.73 m^2))")              # Table S3: Slope nCrCL on CL_AVI (theta16) = 0.00313 (RSE 10.0%)
 
     e_renalimp_esrd_cl_avi <- -0.923; label("Proportional shift in avibactam CL for end-stage renal disease (fraction)")
     # Table S3: ESRD on CL_AVI (theta11) = -0.923 (RSE 1.95%), i.e. 7.7% of
@@ -586,14 +587,14 @@ Xie_2025_aztreonam_avibactam <- function() {
     # the proportional terms as percentages, so the fractions below are the
     # printed percentages divided by 100.
     # =====================================================================
-    propSdPhase1  <- 0.125; label("Aztreonam proportional residual SD, Phase 1 stratum (fraction)")   # Table S3: Prop RSV_ATM (theta18) = 12.5% (RSE 7.18%)
-    propSdPhase2  <- 0.224; label("Aztreonam proportional residual SD, Phase 2 stratum (fraction)")   # Table S3: Prop RSV_ATM phase 2 (theta21) = 22.4% (RSE 16.3%)
-    propSdPhase3  <- 0.403; label("Aztreonam proportional residual SD, Phase 3 stratum (fraction)")   # Table S3: Prop RSV_ATM phase 3 (theta22) = 40.3% (RSE 7.48%)
-    propSdPhase23 <- 0.533; label("Aztreonam proportional residual SD, pooled phase-2/3 stratum (fraction)") # Table S3: Prop RSV_ATM phase 2/3 (theta23) = 53.3% (RSE 3.05%)
-    addSdPhase1   <- 0.197; label("Aztreonam additive residual SD, Phase 1 stratum (mg/L)")           # Table S3: Additive RSV_ATM phase 1 (theta17) = 0.197 mg/L (RSE 31.8%)
+    propSd_Cc_phase1  <- 0.125; label("Aztreonam proportional residual SD, Phase 1 stratum (fraction)")   # Table S3: Prop RSV_ATM (theta18) = 12.5% (RSE 7.18%)
+    propSd_Cc_phase2  <- 0.224; label("Aztreonam proportional residual SD, Phase 2 stratum (fraction)")   # Table S3: Prop RSV_ATM phase 2 (theta21) = 22.4% (RSE 16.3%)
+    propSd_Cc_phase3  <- 0.403; label("Aztreonam proportional residual SD, Phase 3 stratum (fraction)")   # Table S3: Prop RSV_ATM phase 3 (theta22) = 40.3% (RSE 7.48%)
+    propSd_Cc_phase23 <- 0.533; label("Aztreonam proportional residual SD, pooled phase-2/3 stratum (fraction)") # Table S3: Prop RSV_ATM phase 2/3 (theta23) = 53.3% (RSE 3.05%)
+    addSd_Cc_phase1   <- 0.197; label("Aztreonam additive residual SD, Phase 1 stratum (mg/L)")           # Table S3: Additive RSV_ATM phase 1 (theta17) = 0.197 mg/L (RSE 31.8%)
 
     propSd_avi      <- 0.20;    label("Avibactam proportional residual SD (fraction)")                # Table S3: Prop RSV_AVI (theta20) = 20% (RSE 6.21%)
-    addSdPhase1_avi <- 0.00621; label("Avibactam additive residual SD, Phase 1 stratum (mg/L)")       # Table S3: Additive RSV_AVI phase 1 (theta19) = 0.00621 mg/L (RSE 11.1%)
+    addSd_avi_phase1 <- 0.00621; label("Avibactam additive residual SD, Phase 1 stratum (mg/L)")       # Table S3: Additive RSV_AVI phase 1 (theta19) = 0.00621 mg/L (RSE 11.1%)
   })
 
   model({
@@ -704,13 +705,13 @@ Xie_2025_aztreonam_avibactam <- function() {
 
     phase1 <- 1 - STUDY_AZTAVI_PHASE2 - STUDY_AZTAVI_PHASE3 - STUDY_AZTAVI_PHASE23
 
-    propSd <- propSdPhase1  * phase1 +
-              propSdPhase2  * STUDY_AZTAVI_PHASE2 +
-              propSdPhase3  * STUDY_AZTAVI_PHASE3 +
-              propSdPhase23 * STUDY_AZTAVI_PHASE23
-    addSd  <- addSdPhase1 * phase1
+    propSd <- propSd_Cc_phase1  * phase1 +
+              propSd_Cc_phase2  * STUDY_AZTAVI_PHASE2 +
+              propSd_Cc_phase3  * STUDY_AZTAVI_PHASE3 +
+              propSd_Cc_phase23 * STUDY_AZTAVI_PHASE23
+    addSd  <- addSd_Cc_phase1 * phase1
 
-    addSd_avi <- addSdPhase1_avi * phase1
+    addSd_avi <- addSd_avi_phase1 * phase1
 
     Cc     ~ add(addSd)     + prop(propSd)
     Cc_avi ~ add(addSd_avi) + prop(propSd_avi)

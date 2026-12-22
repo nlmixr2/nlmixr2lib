@@ -124,9 +124,9 @@ Ruhs_2012_methotrexate <- function() {
     #        proportional; the difference is < 2% in implied %CV at
     #        the reported sigma values).
     # ---------------------------------------------------------------
-    propSd     <- 0.235; label("MTX proportional residual SD (fraction; equivalent to NONMEM exponential error = 0.235 in the small-sigma limit)")  # Ruhs 2012 Table 2 PK exponential error = 0.235
+    propSd     <- 0.235; label("MTX proportional residual SD; equivalent to NONMEM exponential error = 0.235 in the small-sigma limit (fraction)")  # Ruhs 2012 Table 2 PK exponential error = 0.235
     addSd_HCY  <- 0.911; label("HCY additive residual SD (uM)")                              # Ruhs 2012 Table 2 PD additive error = 0.911
-    propSd_HCY <- 0.165; label("HCY proportional residual SD (fraction; equivalent to NONMEM exponential error = 0.165 in the small-sigma limit)")  # Ruhs 2012 Table 2 PD exponential error = 0.165
+    propSd_HCY <- 0.165; label("HCY proportional residual SD; equivalent to NONMEM exponential error = 0.165 in the small-sigma limit (fraction)")  # Ruhs 2012 Table 2 PD exponential error = 0.165
   })
 
   model({

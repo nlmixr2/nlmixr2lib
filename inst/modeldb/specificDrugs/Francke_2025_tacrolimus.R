@@ -48,7 +48,7 @@ Francke_2025_tacrolimus <- function() {
     ),
     HCT = list(
       description = "Hematocrit, expressed as a fraction of total blood volume (0-1, L/L)",
-      units = "fraction",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = "Time-varying post-transplant laboratory covariate. Francke 2025 reports hematocrit as a fraction (L/L), NOT as percent -- Table 1 gives a cohort median of 0.332 (IQR 0.300-0.370) and the Supplementary Data S3 control stream centres the effect at 0.33 L/L. The canonical-register HCT entry's units (%) are explicitly overridden here so the centring value 0.33 L/L reproduces the paper's equation directly; this follows the Andrews_2017_tacrolimus.R precedent, which makes the same override for the same reason. To use a dataset that records HCT in percent, multiply the column by 0.01 before passing it to this model. Enters CL/F as (HCT/0.33)^(-0.51): higher hematocrit lowers apparent whole-blood clearance because roughly 70-80% of whole-blood tacrolimus is bound to erythrocytes, so a larger erythrocyte mass reduces the unbound fraction available for clearance (Francke 2025 Discussion paragraph 4). Missing hematocrit is coded to a multiplier of 1 (i.e. treated as the 0.33 L/L median) per the control stream's IF(HCT.EQ.-999) branch. Unknown in 3 of 1180 recipients (Table 1). NOT a covariate in the companion starting-dose model, because pre-transplant hematocrit does not predict post-transplant hematocrit.",
@@ -80,10 +80,10 @@ Francke_2025_tacrolimus <- function() {
     ),
     STUDY_TACRO_FRANCKE = list(
       description = "Integer (1-7) per-observation code for the combination of transplant centre and tacrolimus bioanalytical method, used to select the residual-error magnitude.",
-      units = "(integer 1-7)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "None -- every observation belongs to exactly one of the seven strata and each stratum selects one of five estimated residual-error magnitudes.",
-      notes = "Per-observation (record-level) indicator. Francke 2025 Section 2.2.1 states that residual variability was modelled for the combination of transplant centre (Erasmus MC Rotterdam, LUMC Leiden, Bellvitge Barcelona, St. Luc Brussels) and measurement method (immunoassay vs LC-MS/MS), giving seven combinations, and that 'residual errors were combined where possible based on analytical method and fit of the model' -- collapsing the seven strata onto five estimated magnitudes. The Supplementary Data S3 $ERROR block gives the mapping exactly: codes 1 and 2 share ERR1 (Rotterdam immunoassays), codes 3 and 4 share ERR2 (Rotterdam and Leiden LC-MS/MS), code 5 is ERR3 (Barcelona immunoassay), code 6 is ERR4 (Barcelona LC-MS/MS), and code 7 is ERR5 (Brussels immunoassay). The source paper does NOT state what separates code 1 from code 2 or code 3 from code 4 (most plausibly two immunoassay platforms within Rotterdam, and the Rotterdam vs Leiden split of the shared LC-MS/MS magnitude); because each pair shares a single estimated magnitude, the distinction is immaterial to the model's predictions, and a user may code either member of a pair. The control stream refers to this column as DATA in $ERROR while $INPUT lists CENTER; the published stream does not reconcile the two names. For a new single-centre LC-MS/MS dataset, code 3 (or 4) is the closest analogue.",
+      notes = "Per-observation (record-level) indicator. Francke 2025 Section 2.2.1 states that residual variability was modelled for the combination of transplant centre (Erasmus MC Rotterdam, LUMC Leiden, Bellvitge Barcelona, St. Luc Brussels) and measurement method (immunoassay vs LC-MS/MS), giving seven combinations, and that 'residual errors were combined where possible based on analytical method and fit of the model' -- collapsing the seven strata onto five estimated magnitudes. The Supplementary Data S3 $ERROR block gives the mapping exactly: codes 1 and 2 share ERR1 (Rotterdam immunoassays), codes 3 and 4 share ERR2 (Rotterdam and Leiden LC-MS/MS), code 5 is ERR3 (Barcelona immunoassay), code 6 is ERR4 (Barcelona LC-MS/MS), and code 7 is ERR5 (Brussels immunoassay). The source paper does NOT state what separates code 1 from code 2 or code 3 from code 4 (most plausibly two immunoassay platforms within Rotterdam, and the Rotterdam vs Leiden split of the shared LC-MS/MS magnitude); because each pair shares a single estimated magnitude, the distinction is immaterial to the model's predictions, and a user may code either member of a pair. The control stream refers to this column as DATA in $ERROR while $INPUT lists CENTER; the published stream does not reconcile the two names. For a new single-centre LC-MS/MS dataset, code 3 (or 4) is the closest analogue. Units: integer 1-7.",
       source_name = "DATA (referred to as CENTER in $INPUT)"
     )
   )
@@ -146,9 +146,9 @@ Francke_2025_tacrolimus <- function() {
     # centring constants are hard-coded in model() below with the same source
     # citations, matching Supplementary Data S3 $PK.
     # ---------------------------------------------------------------------
-    e_cyp3a5_het_cl   <- 1.64   ; label("CYP3A5 *1/*3 multiplier on CL/F (vs the *3/*3 non-expresser reference)") # Table 2 final model: CYP3A5*1/*3 = 1.64 (RSE 3%; bootstrap 1.64, 95% CI 1.55-1.73); Supplementary Data S3 THETA(12)
-    e_cyp3a5_hom_cl   <- 1.93   ; label("CYP3A5 *1/*1 multiplier on CL/F (vs the *3/*3 non-expresser reference)") # Table 2 final model: CYP3A5*1/*1 = 1.93 (RSE 5%; bootstrap 1.94, 95% CI 1.74-2.12); Supplementary Data S3 THETA(13)
-    e_cyp3a4s22_cl    <- 0.836  ; label("CYP3A4*22 carrier multiplier on CL/F (vs the CYP3A4*1/*1 reference)")    # Table 2 final model: CYP3A4*22 = 0.836 (RSE 4%; bootstrap 0.838, 95% CI 0.77-0.90); Supplementary Data S3 THETA(18)
+    e_cyp3a5_het_cl   <- 1.64   ; label("CYP3A5 *1/*3 multiplier on CL/F; vs the *3/*3 non-expresser reference (unitless)") # Table 2 final model: CYP3A5*1/*3 = 1.64 (RSE 3%; bootstrap 1.64, 95% CI 1.55-1.73); Supplementary Data S3 THETA(12)
+    e_cyp3a5_hom_cl   <- 1.93   ; label("CYP3A5 *1/*1 multiplier on CL/F; vs the *3/*3 non-expresser reference (unitless)") # Table 2 final model: CYP3A5*1/*1 = 1.93 (RSE 5%; bootstrap 1.94, 95% CI 1.74-2.12); Supplementary Data S3 THETA(13)
+    e_cyp3a4s22_cl    <- 0.836  ; label("CYP3A4*22 carrier multiplier on CL/F; vs the CYP3A4*1/*1 reference (unitless)")    # Table 2 final model: CYP3A4*22 = 0.836 (RSE 4%; bootstrap 0.838, 95% CI 0.77-0.90); Supplementary Data S3 THETA(18)
     e_hct_cl          <- -0.51  ; label("Hematocrit power exponent on CL/F, centred at 0.33 L/L (unitless)")      # Table 2 final model: Hematocrit (L/L) = -0.51 (RSE 10%; bootstrap -0.51, 95% CI -0.61 to -0.41); Supplementary Data S3 THETA(14)
     e_age_cl          <- -0.309 ; label("Age power exponent on CL/F, centred at 57.5 years (unitless)")           # Table 2 final model: Age (years) = -0.309 (RSE 13%; bootstrap -0.308, 95% CI -0.385 to -0.323); Supplementary Data S3 THETA(15)
     e_creat_cl        <- -0.0905; label("Serum creatinine power exponent on CL/F, centred at 147 umol/L (unitless)") # Table 2 final model: Creatinine (umol/L) = -0.0905 (RSE 21%; bootstrap -0.0915, 95% CI -0.1285 to -0.0525); Supplementary Data S3 THETA(16)
@@ -208,11 +208,11 @@ Francke_2025_tacrolimus <- function() {
     # Five magnitudes, selected by transplant centre x bioanalytical method
     # (STUDY_TACRO_FRANCKE, see covariateData).
     # ---------------------------------------------------------------------
-    expSdRotterdamImmuno     <- 0.242; label("Log-scale residual SD, Rotterdam immunoassays")               # Table 2 final model: Rotterdam-immunoassays = 0.242 (RSE 3.4%; bootstrap 0.242, 95% CI 0.226-0.258); Supplementary Data S3 THETA(7)
-    expSdRotterdamLeidenLcms <- 0.281; label("Log-scale residual SD, Rotterdam and Leiden LC-MS/MS")        # Table 2 final model: Rotterdam and Leiden-LC-MS/MS = 0.281 (RSE 2.3%; bootstrap 0.281, 95% CI 0.268-0.293); Supplementary Data S3 THETA(8)
-    expSdBarcelonaImmuno     <- 0.376; label("Log-scale residual SD, Barcelona immunoassay")                # Table 2 final model: Barcelona-immunoassay = 0.376 (RSE 4.3%; bootstrap 0.374, 95% CI 0.344-0.407); Supplementary Data S3 THETA(9)
-    expSdBarcelonaLcms       <- 0.419; label("Log-scale residual SD, Barcelona LC-MS/MS")                   # Table 2 final model: Barcelona-LC-MS/MS = 0.419 (RSE 5.9%; bootstrap 0.418, 95% CI 0.371-0.467); Supplementary Data S3 THETA(10)
-    expSdBrusselsImmuno      <- 0.313; label("Log-scale residual SD, Brussels immunoassay")                 # Table 2 final model: Brussels-immunoassay = 0.313 (RSE 4%; bootstrap 0.312, 95% CI 0.288-0.338); Supplementary Data S3 THETA(11)
+    expSdRotterdamImmuno     <- 0.242; label("Log-scale residual SD, Rotterdam immunoassays (unitless)")               # Table 2 final model: Rotterdam-immunoassays = 0.242 (RSE 3.4%; bootstrap 0.242, 95% CI 0.226-0.258); Supplementary Data S3 THETA(7)
+    expSdRotterdamLeidenLcms <- 0.281; label("Log-scale residual SD, Rotterdam and Leiden LC-MS/MS (unitless)")        # Table 2 final model: Rotterdam and Leiden-LC-MS/MS = 0.281 (RSE 2.3%; bootstrap 0.281, 95% CI 0.268-0.293); Supplementary Data S3 THETA(8)
+    expSdBarcelonaImmuno     <- 0.376; label("Log-scale residual SD, Barcelona immunoassay (unitless)")                # Table 2 final model: Barcelona-immunoassay = 0.376 (RSE 4.3%; bootstrap 0.374, 95% CI 0.344-0.407); Supplementary Data S3 THETA(9)
+    expSdBarcelonaLcms       <- 0.419; label("Log-scale residual SD, Barcelona LC-MS/MS (unitless)")                   # Table 2 final model: Barcelona-LC-MS/MS = 0.419 (RSE 5.9%; bootstrap 0.418, 95% CI 0.371-0.467); Supplementary Data S3 THETA(10)
+    expSdBrusselsImmuno      <- 0.313; label("Log-scale residual SD, Brussels immunoassay (unitless)")                 # Table 2 final model: Brussels-immunoassay = 0.313 (RSE 4%; bootstrap 0.312, 95% CI 0.288-0.338); Supplementary Data S3 THETA(11)
   })
 
   model({

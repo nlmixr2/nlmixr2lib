@@ -73,171 +73,171 @@ Minichmayr_2025_nafld_histology <- function() {
 
     # Steatosis grade 0-3 (loads on LV1 only)
     a1_steatosis <- 1.287
-    label("Steatosis: discrimination on LV1 (logit per latent SD)") # Table SI, Steatosis a1 = 1.287
+    label("Steatosis: discrimination on LV1; logit per latent SD (unitless)") # Table SI, Steatosis a1 = 1.287
     d1_steatosis <- 3.026
-    label("Steatosis: intercept of logit P(grade >= 1) (logit)") # Table SI, Steatosis d1 = 3.026
+    label("Steatosis: intercept of logit P(grade >= 1) (unitless)") # Table SI, Steatosis d1 = 3.026
     d2_steatosis <- -0.051
-    label("Steatosis: intercept of logit P(grade >= 2) (logit)") # Table SI, Steatosis d2 = -0.051
+    label("Steatosis: intercept of logit P(grade >= 2) (unitless)") # Table SI, Steatosis d2 = -0.051
     d3_steatosis <- -1.887
-    label("Steatosis: intercept of logit P(grade >= 3) (logit)") # Table SI, Steatosis d3 = -1.887
+    label("Steatosis: intercept of logit P(grade >= 3) (unitless)") # Table SI, Steatosis d3 = -1.887
 
     # Lobular inflammation grade 0-3 (loads on LV2 only)
     a2_inflammation <- 2.707
-    label("Lobular inflammation: discrimination on LV2 (logit per latent SD)") # Table SI, Inflammation a2 = 2.707
+    label("Lobular inflammation: discrimination on LV2; logit per latent SD (unitless)") # Table SI, Inflammation a2 = 2.707
     d1_inflammation <- 8.413
-    label("Lobular inflammation: intercept of logit P(grade >= 1) (logit)") # Table SI, Inflammation d1 = 8.413
+    label("Lobular inflammation: intercept of logit P(grade >= 1) (unitless)") # Table SI, Inflammation d1 = 8.413
     d2_inflammation <- -0.863
-    label("Lobular inflammation: intercept of logit P(grade >= 2) (logit)") # Table SI, Inflammation d2 = -0.863
+    label("Lobular inflammation: intercept of logit P(grade >= 2) (unitless)") # Table SI, Inflammation d2 = -0.863
     d3_inflammation <- -4.212
-    label("Lobular inflammation: intercept of logit P(grade >= 3) (logit)") # Table SI, Inflammation d3 = -4.212
+    label("Lobular inflammation: intercept of logit P(grade >= 3) (unitless)") # Table SI, Inflammation d3 = -4.212
 
     # Hepatocellular ballooning grade 0-2 (loads on LV3 only)
     a3_ballooning <- 6.031
-    label("Ballooning: discrimination on LV3 (logit per latent SD)") # Table SI, Ballooning a3 = 6.031
+    label("Ballooning: discrimination on LV3; logit per latent SD (unitless)") # Table SI, Ballooning a3 = 6.031
     d1_ballooning <- 1.721
-    label("Ballooning: intercept of logit P(grade >= 1) (logit)") # Table SI, Ballooning d1 = 1.721
+    label("Ballooning: intercept of logit P(grade >= 1) (unitless)") # Table SI, Ballooning d1 = 1.721
     d2_ballooning <- -2.057
-    label("Ballooning: intercept of logit P(grade >= 2) (logit)") # Table SI, Ballooning d2 = -2.057
+    label("Ballooning: intercept of logit P(grade >= 2) (unitless)") # Table SI, Ballooning d2 = -2.057
 
     # Fibrosis stage 0-4 (loads on LV4 only)
     a4_fibrosis <- 3.161
-    label("Fibrosis: discrimination on LV4 (logit per latent SD)") # Table SI, Fibrosis a4 = 3.161
+    label("Fibrosis: discrimination on LV4; logit per latent SD (unitless)") # Table SI, Fibrosis a4 = 3.161
     d1_fibrosis <- 2.108
-    label("Fibrosis: intercept of logit P(stage >= 1) (logit)") # Table SI, Fibrosis d1 = 2.108
+    label("Fibrosis: intercept of logit P(stage >= 1) (unitless)") # Table SI, Fibrosis d1 = 2.108
     d2_fibrosis <- -0.090
-    label("Fibrosis: intercept of logit P(stage >= 2) (logit)") # Table SI, Fibrosis d2 = -0.090
+    label("Fibrosis: intercept of logit P(stage >= 2) (unitless)") # Table SI, Fibrosis d2 = -0.090
     d3_fibrosis <- -1.686
-    label("Fibrosis: intercept of logit P(stage >= 3) (logit)") # Table SI, Fibrosis d3 = -1.686
+    label("Fibrosis: intercept of logit P(stage >= 3) (unitless)") # Table SI, Fibrosis d3 = -1.686
     d4_fibrosis <- -4.046
-    label("Fibrosis: intercept of logit P(stage >= 4) (logit)") # Table SI, Fibrosis d4 = -4.046
+    label("Fibrosis: intercept of logit P(stage >= 4) (unitless)") # Table SI, Fibrosis d4 = -4.046
 
     # Portal chronic inflammation grade 0-2 (loads on all five latent variables)
     a1_portinfl <- -0.537
-    label("Portal chronic inflammation: discrimination on LV1 (logit per latent SD)") # Table SI, Portal chronic inflammation a1 = -0.537
+    label("Portal chronic inflammation: discrimination on LV1; logit per latent SD (unitless)") # Table SI, Portal chronic inflammation a1 = -0.537
     a2_portinfl <- 0.668
-    label("Portal chronic inflammation: discrimination on LV2 (logit per latent SD)") # Table SI, Portal chronic inflammation a2 = 0.668
+    label("Portal chronic inflammation: discrimination on LV2; logit per latent SD (unitless)") # Table SI, Portal chronic inflammation a2 = 0.668
     a3_portinfl <- -0.870
-    label("Portal chronic inflammation: discrimination on LV3 (logit per latent SD)") # Table SI, Portal chronic inflammation a3 = -0.870
+    label("Portal chronic inflammation: discrimination on LV3; logit per latent SD (unitless)") # Table SI, Portal chronic inflammation a3 = -0.870
     a4_portinfl <- 2.104
-    label("Portal chronic inflammation: discrimination on LV4 (logit per latent SD)") # Table SI, Portal chronic inflammation a4 = 2.104
+    label("Portal chronic inflammation: discrimination on LV4; logit per latent SD (unitless)") # Table SI, Portal chronic inflammation a4 = 2.104
     a5_portinfl <- 0.526
-    label("Portal chronic inflammation: discrimination on LV5 (logit per latent SD)") # Table SI, Portal chronic inflammation a5 = 0.526
+    label("Portal chronic inflammation: discrimination on LV5; logit per latent SD (unitless)") # Table SI, Portal chronic inflammation a5 = 0.526
     d1_portinfl <- 3.039
-    label("Portal chronic inflammation: intercept of logit P(grade >= 1) (logit)") # Table SI, Portal chronic inflammation d1 = 3.039
+    label("Portal chronic inflammation: intercept of logit P(grade >= 1) (unitless)") # Table SI, Portal chronic inflammation d1 = 3.039
     d2_portinfl <- -1.817
-    label("Portal chronic inflammation: intercept of logit P(grade >= 2) (logit)") # Table SI, Portal chronic inflammation d2 = -1.817
+    label("Portal chronic inflammation: intercept of logit P(grade >= 2) (unitless)") # Table SI, Portal chronic inflammation d2 = -1.817
 
     # Microvesicular steatosis, absent/present
     a1_microsteat <- 3.839
-    label("Microvesicular steatosis: discrimination on LV1 (logit per latent SD)") # Table SI, Microvesicular steatosis a1 = 3.839
+    label("Microvesicular steatosis: discrimination on LV1; logit per latent SD (unitless)") # Table SI, Microvesicular steatosis a1 = 3.839
     a2_microsteat <- -2.268
-    label("Microvesicular steatosis: discrimination on LV2 (logit per latent SD)") # Table SI, Microvesicular steatosis a2 = -2.268
+    label("Microvesicular steatosis: discrimination on LV2; logit per latent SD (unitless)") # Table SI, Microvesicular steatosis a2 = -2.268
     a3_microsteat <- -0.411
-    label("Microvesicular steatosis: discrimination on LV3 (logit per latent SD)") # Table SI, Microvesicular steatosis a3 = -0.411
+    label("Microvesicular steatosis: discrimination on LV3; logit per latent SD (unitless)") # Table SI, Microvesicular steatosis a3 = -0.411
     a4_microsteat <- 3.316
-    label("Microvesicular steatosis: discrimination on LV4 (logit per latent SD)") # Table SI, Microvesicular steatosis a4 = 3.316
+    label("Microvesicular steatosis: discrimination on LV4; logit per latent SD (unitless)") # Table SI, Microvesicular steatosis a4 = 3.316
     a5_microsteat <- 0.435
-    label("Microvesicular steatosis: discrimination on LV5 (logit per latent SD)") # Table SI, Microvesicular steatosis a5 = 0.435
+    label("Microvesicular steatosis: discrimination on LV5; logit per latent SD (unitless)") # Table SI, Microvesicular steatosis a5 = 0.435
     d_microsteat <- -5.031
-    label("Microvesicular steatosis: intercept of logit P(present) (logit)") # Table SI, Microvesicular steatosis d = -5.031
+    label("Microvesicular steatosis: intercept of logit P(present) (unitless)") # Table SI, Microvesicular steatosis d = -5.031
 
     # Microgranulomas, absent/present
     a1_microgran <- 1.201
-    label("Microgranulomas: discrimination on LV1 (logit per latent SD)") # Table SI, Microgranulomas a1 = 1.201
+    label("Microgranulomas: discrimination on LV1; logit per latent SD (unitless)") # Table SI, Microgranulomas a1 = 1.201
     a2_microgran <- 7.752
-    label("Microgranulomas: discrimination on LV2 (logit per latent SD)") # Table SI, Microgranulomas a2 = 7.752
+    label("Microgranulomas: discrimination on LV2; logit per latent SD (unitless)") # Table SI, Microgranulomas a2 = 7.752
     a3_microgran <- -2.456
-    label("Microgranulomas: discrimination on LV3 (logit per latent SD)") # Table SI, Microgranulomas a3 = -2.456
+    label("Microgranulomas: discrimination on LV3; logit per latent SD (unitless)") # Table SI, Microgranulomas a3 = -2.456
     a4_microgran <- -2.463
-    label("Microgranulomas: discrimination on LV4 (logit per latent SD)") # Table SI, Microgranulomas a4 = -2.463
+    label("Microgranulomas: discrimination on LV4; logit per latent SD (unitless)") # Table SI, Microgranulomas a4 = -2.463
     a5_microgran <- 3.009
-    label("Microgranulomas: discrimination on LV5 (logit per latent SD)") # Table SI, Microgranulomas a5 = 3.009
+    label("Microgranulomas: discrimination on LV5; logit per latent SD (unitless)") # Table SI, Microgranulomas a5 = 3.009
     d_microgran <- 5.922
-    label("Microgranulomas: intercept of logit P(present) (logit)") # Table SI, Microgranulomas d = 5.922
+    label("Microgranulomas: intercept of logit P(present) (unitless)") # Table SI, Microgranulomas d = 5.922
 
     # Large lipogranulomas, absent/present
     a1_lipogran <- -0.004
-    label("Large lipogranulomas: discrimination on LV1 (logit per latent SD)") # Table SI, Large lipogranulomas a1 = -0.004
+    label("Large lipogranulomas: discrimination on LV1; logit per latent SD (unitless)") # Table SI, Large lipogranulomas a1 = -0.004
     a2_lipogran <- 0.113
-    label("Large lipogranulomas: discrimination on LV2 (logit per latent SD)") # Table SI, Large lipogranulomas a2 = 0.113
+    label("Large lipogranulomas: discrimination on LV2; logit per latent SD (unitless)") # Table SI, Large lipogranulomas a2 = 0.113
     a3_lipogran <- -0.346
-    label("Large lipogranulomas: discrimination on LV3 (logit per latent SD)") # Table SI, Large lipogranulomas a3 = -0.346
+    label("Large lipogranulomas: discrimination on LV3; logit per latent SD (unitless)") # Table SI, Large lipogranulomas a3 = -0.346
     a4_lipogran <- 0.826
-    label("Large lipogranulomas: discrimination on LV4 (logit per latent SD)") # Table SI, Large lipogranulomas a4 = 0.826
+    label("Large lipogranulomas: discrimination on LV4; logit per latent SD (unitless)") # Table SI, Large lipogranulomas a4 = 0.826
     a5_lipogran <- 0.698
-    label("Large lipogranulomas: discrimination on LV5 (logit per latent SD)") # Table SI, Large lipogranulomas a5 = 0.698
+    label("Large lipogranulomas: discrimination on LV5; logit per latent SD (unitless)") # Table SI, Large lipogranulomas a5 = 0.698
     d_lipogran <- -0.411
-    label("Large lipogranulomas: intercept of logit P(present) (logit)") # Table SI, Large lipogranulomas d = -0.411
+    label("Large lipogranulomas: intercept of logit P(present) (unitless)") # Table SI, Large lipogranulomas d = -0.411
 
     # Acidophil bodies, absent/present
     a1_acidophil <- -0.180
-    label("Acidophil bodies: discrimination on LV1 (logit per latent SD)") # Table SI, Acidophil bodies a1 = -0.180
+    label("Acidophil bodies: discrimination on LV1; logit per latent SD (unitless)") # Table SI, Acidophil bodies a1 = -0.180
     a2_acidophil <- 1.156
-    label("Acidophil bodies: discrimination on LV2 (logit per latent SD)") # Table SI, Acidophil bodies a2 = 1.156
+    label("Acidophil bodies: discrimination on LV2; logit per latent SD (unitless)") # Table SI, Acidophil bodies a2 = 1.156
     a3_acidophil <- 0.037
-    label("Acidophil bodies: discrimination on LV3 (logit per latent SD)") # Table SI, Acidophil bodies a3 = 0.037
+    label("Acidophil bodies: discrimination on LV3; logit per latent SD (unitless)") # Table SI, Acidophil bodies a3 = 0.037
     a4_acidophil <- 0.051
-    label("Acidophil bodies: discrimination on LV4 (logit per latent SD)") # Table SI, Acidophil bodies a4 = 0.051
+    label("Acidophil bodies: discrimination on LV4; logit per latent SD (unitless)") # Table SI, Acidophil bodies a4 = 0.051
     a5_acidophil <- 0.544
-    label("Acidophil bodies: discrimination on LV5 (logit per latent SD)") # Table SI, Acidophil bodies a5 = 0.544
+    label("Acidophil bodies: discrimination on LV5; logit per latent SD (unitless)") # Table SI, Acidophil bodies a5 = 0.544
     d_acidophil <- -1.264
-    label("Acidophil bodies: intercept of logit P(present) (logit)") # Table SI, Acidophil bodies d = -1.264
+    label("Acidophil bodies: intercept of logit P(present) (unitless)") # Table SI, Acidophil bodies d = -1.264
 
     # Pigmented macrophages, absent/present
     a1_pigmac <- 0.142
-    label("Pigmented macrophages: discrimination on LV1 (logit per latent SD)") # Table SI, Pigmented macrophages a1 = 0.142
+    label("Pigmented macrophages: discrimination on LV1; logit per latent SD (unitless)") # Table SI, Pigmented macrophages a1 = 0.142
     a2_pigmac <- 3.076
-    label("Pigmented macrophages: discrimination on LV2 (logit per latent SD)") # Table SI, Pigmented macrophages a2 = 3.076
+    label("Pigmented macrophages: discrimination on LV2; logit per latent SD (unitless)") # Table SI, Pigmented macrophages a2 = 3.076
     a3_pigmac <- -1.238
-    label("Pigmented macrophages: discrimination on LV3 (logit per latent SD)") # Table SI, Pigmented macrophages a3 = -1.238
+    label("Pigmented macrophages: discrimination on LV3; logit per latent SD (unitless)") # Table SI, Pigmented macrophages a3 = -1.238
     a4_pigmac <- -1.098
-    label("Pigmented macrophages: discrimination on LV4 (logit per latent SD)") # Table SI, Pigmented macrophages a4 = -1.098
+    label("Pigmented macrophages: discrimination on LV4; logit per latent SD (unitless)") # Table SI, Pigmented macrophages a4 = -1.098
     a5_pigmac <- 2.892
-    label("Pigmented macrophages: discrimination on LV5 (logit per latent SD)") # Table SI, Pigmented macrophages a5 = 2.892
+    label("Pigmented macrophages: discrimination on LV5; logit per latent SD (unitless)") # Table SI, Pigmented macrophages a5 = 2.892
     d_pigmac <- 4.402
-    label("Pigmented macrophages: intercept of logit P(present) (logit)") # Table SI, Pigmented macrophages d = 4.402
+    label("Pigmented macrophages: intercept of logit P(present) (unitless)") # Table SI, Pigmented macrophages d = 4.402
 
     # Megamitochondria, absent/present
     a1_megamito <- 1.258
-    label("Megamitochondria: discrimination on LV1 (logit per latent SD)") # Table SI, Megamitochondria a1 = 1.258
+    label("Megamitochondria: discrimination on LV1; logit per latent SD (unitless)") # Table SI, Megamitochondria a1 = 1.258
     a2_megamito <- -1.063
-    label("Megamitochondria: discrimination on LV2 (logit per latent SD)") # Table SI, Megamitochondria a2 = -1.063
+    label("Megamitochondria: discrimination on LV2; logit per latent SD (unitless)") # Table SI, Megamitochondria a2 = -1.063
     a3_megamito <- 0.305
-    label("Megamitochondria: discrimination on LV3 (logit per latent SD)") # Table SI, Megamitochondria a3 = 0.305
+    label("Megamitochondria: discrimination on LV3; logit per latent SD (unitless)") # Table SI, Megamitochondria a3 = 0.305
     a4_megamito <- 1.274
-    label("Megamitochondria: discrimination on LV4 (logit per latent SD)") # Table SI, Megamitochondria a4 = 1.274
+    label("Megamitochondria: discrimination on LV4; logit per latent SD (unitless)") # Table SI, Megamitochondria a4 = 1.274
     a5_megamito <- 0.297
-    label("Megamitochondria: discrimination on LV5 (logit per latent SD)") # Table SI, Megamitochondria a5 = 0.297
+    label("Megamitochondria: discrimination on LV5; logit per latent SD (unitless)") # Table SI, Megamitochondria a5 = 0.297
     d_megamito <- -2.208
-    label("Megamitochondria: intercept of logit P(present) (logit)") # Table SI, Megamitochondria d = -2.208
+    label("Megamitochondria: intercept of logit P(present) (unitless)") # Table SI, Megamitochondria d = -2.208
 
     # Mallory's hyaline, absent/present
     a1_mallory <- -0.881
-    label("Mallory's hyaline: discrimination on LV1 (logit per latent SD)") # Table SI, Mallory's hyaline a1 = -0.881
+    label("Mallory's hyaline: discrimination on LV1; logit per latent SD (unitless)") # Table SI, Mallory's hyaline a1 = -0.881
     a2_mallory <- 1.379
-    label("Mallory's hyaline: discrimination on LV2 (logit per latent SD)") # Table SI, Mallory's hyaline a2 = 1.379
+    label("Mallory's hyaline: discrimination on LV2; logit per latent SD (unitless)") # Table SI, Mallory's hyaline a2 = 1.379
     a3_mallory <- 5.754
-    label("Mallory's hyaline: discrimination on LV3 (logit per latent SD)") # Table SI, Mallory's hyaline a3 = 5.754
+    label("Mallory's hyaline: discrimination on LV3; logit per latent SD (unitless)") # Table SI, Mallory's hyaline a3 = 5.754
     a4_mallory <- 0.621
-    label("Mallory's hyaline: discrimination on LV4 (logit per latent SD)") # Table SI, Mallory's hyaline a4 = 0.621
+    label("Mallory's hyaline: discrimination on LV4; logit per latent SD (unitless)") # Table SI, Mallory's hyaline a4 = 0.621
     a5_mallory <- -0.403
-    label("Mallory's hyaline: discrimination on LV5 (logit per latent SD)") # Table SI, Mallory's hyaline a5 = -0.403
+    label("Mallory's hyaline: discrimination on LV5; logit per latent SD (unitless)") # Table SI, Mallory's hyaline a5 = -0.403
     d_mallory <- -4.300
-    label("Mallory's hyaline: intercept of logit P(present) (logit)") # Table SI, Mallory's hyaline d = -4.300
+    label("Mallory's hyaline: intercept of logit P(present) (unitless)") # Table SI, Mallory's hyaline d = -4.300
 
     # Glycogen nuclei, absent/present
     a1_glycogen <- 0.098
-    label("Glycogen nuclei: discrimination on LV1 (logit per latent SD)") # Table SI, Glyogen nuclei a1 = 0.098
+    label("Glycogen nuclei: discrimination on LV1; logit per latent SD (unitless)") # Table SI, Glyogen nuclei a1 = 0.098
     a2_glycogen <- -0.201
-    label("Glycogen nuclei: discrimination on LV2 (logit per latent SD)") # Table SI, Glyogen nuclei a2 = -0.201
+    label("Glycogen nuclei: discrimination on LV2; logit per latent SD (unitless)") # Table SI, Glyogen nuclei a2 = -0.201
     a3_glycogen <- 0.350
-    label("Glycogen nuclei: discrimination on LV3 (logit per latent SD)") # Table SI, Glyogen nuclei a3 = 0.350
+    label("Glycogen nuclei: discrimination on LV3; logit per latent SD (unitless)") # Table SI, Glyogen nuclei a3 = 0.350
     a4_glycogen <- -0.321
-    label("Glycogen nuclei: discrimination on LV4 (logit per latent SD)") # Table SI, Glyogen nuclei a4 = -0.321
+    label("Glycogen nuclei: discrimination on LV4; logit per latent SD (unitless)") # Table SI, Glyogen nuclei a4 = -0.321
     a5_glycogen <- 0.029
-    label("Glycogen nuclei: discrimination on LV5 (logit per latent SD)") # Table SI, Glyogen nuclei a5 = 0.029
+    label("Glycogen nuclei: discrimination on LV5; logit per latent SD (unitless)") # Table SI, Glyogen nuclei a5 = 0.029
     d_glycogen <- 0.167
-    label("Glycogen nuclei: intercept of logit P(present) (logit)") # Table SI, Glyogen nuclei d = 0.167
+    label("Glycogen nuclei: intercept of logit P(present) (unitless)") # Table SI, Glyogen nuclei d = 0.167
 
     # Latent variables LV1 steatosis, LV2 inflammation, LV3 ballooning,
     # LV4 fibrosis, LV5 residual items only. Variances are 1 by the IRT

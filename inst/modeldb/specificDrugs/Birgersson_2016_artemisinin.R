@@ -99,7 +99,7 @@ Birgersson_2016_artemisinin <- function() {
     # the SD on the log scale is 0.516. Per the standing
     # convention 'NONMEM additive-on-log-scale == proportional in nlmixr2
     # linear space', propSd carries the SD on the log scale directly.
-    propSd <- 0.516 ; label("Proportional residual error SD (on log scale)")                                  # Birgersson 2016 Table 2: sigma = 51.6 % (RSE 5.84 %, 95 % CI 44.9-58.1)
+    propSd <- 0.516 ; label("Proportional residual error SD; on log scale (fraction)")                                  # Birgersson 2016 Table 2: sigma = 51.6 % (RSE 5.84 %, 95 % CI 44.9-58.1)
   })
 
   model({

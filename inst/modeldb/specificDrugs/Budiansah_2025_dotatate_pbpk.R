@@ -952,14 +952,14 @@ Budiansah_2025_dotatate_pbpk <- function() {
     koff       <- fixed(0.04)    ; label("sst2 dissociation rate (1/min)")                       # Table S1
     kdiss      <- fixed(0.4)     ; label("sst2 dissociation constant (nmol/L)")                  # Table S1, K_D; k_on = k_off / K_D
     lambda_phy <- fixed(1.71e-4) ; label("Physical decay rate of the radionuclide (1/min)")      # Table S1, 111In; set to 1.80e-4 to simulate 90Y
-    phi_gfr    <- fixed(0.66)    ; label("Ratio of sieving coefficients, DOTATATE to 51Cr-EDTA") # Table S1, phi
-    f_ex_frac  <- fixed(0.98)    ; label("Excreted fraction of the filtered load")               # Table S1, f_ex; the remaining 2 % re-enters the serum
+    phi_gfr    <- fixed(0.66)    ; label("Ratio of sieving coefficients, DOTATATE to 51Cr-EDTA (unitless)") # Table S1, phi
+    f_ex_frac  <- fixed(0.98)    ; label("Excreted fraction of the filtered load (fraction)")               # Table S1, f_ex; the remaining 2 % re-enters the serum
 
     # ---- Tumour-type-specific physiology (Table S1) ----------------------
-    vfrac_tu_int_net <- fixed(0.3)  ; label("Tumour interstitial volume fraction, NET")           # Table S1
-    vfrac_tu_int_men <- fixed(0.23) ; label("Tumour interstitial volume fraction, meningioma")    # Table S1
-    vfrac_tu_v_net   <- fixed(0.1)  ; label("Tumour vascular volume fraction, NET")               # Table S1
-    vfrac_tu_v_men   <- fixed(0.11) ; label("Tumour vascular volume fraction, meningioma")        # Table S1
+    vfrac_tu_int_net <- fixed(0.3)  ; label("Tumour interstitial volume fraction, NET (fraction)")           # Table S1
+    vfrac_tu_int_men <- fixed(0.23) ; label("Tumour interstitial volume fraction, meningioma (fraction)")    # Table S1
+    vfrac_tu_v_net   <- fixed(0.1)  ; label("Tumour vascular volume fraction, NET (fraction)")               # Table S1
+    vfrac_tu_v_men   <- fixed(0.11) ; label("Tumour vascular volume fraction, meningioma (fraction)")        # Table S1
     fperf_tu_net     <- fixed(1.0)  ; label("Tumour serum flow density, NET (mL/min/g)")          # Table S1; setting II prior knowledge
     fperf_tu_men     <- fixed(0.9)  ; label("Tumour serum flow density, meningioma (mL/min/g)")   # Table S1; setting II prior knowledge
     kps_tu_net       <- fixed(0.2)  ; label("Tumour permeability-surface density, NET (mL/min/g)")        # Table S1
@@ -976,24 +976,24 @@ Budiansah_2025_dotatate_pbpk <- function() {
 
     # ---- sst2 densities of the non-delineated organs, relative to the
     #      kidneys (Table S1; regional sst2 expression of Boy et al.) ------
-    rratio_prost  <- fixed(0.26)   ; label("sst2 density, prostate, relative to kidneys")    # Table S1
-    rratio_uterus <- fixed(0.092)  ; label("sst2 density, uterus, relative to kidneys")      # Table S1
-    rratio_adren  <- fixed(1.65)   ; label("sst2 density, adrenals, relative to kidneys")    # Table S1
-    rratio_muscle <- fixed(0.0056) ; label("sst2 density, muscle, relative to kidneys")      # Table S1
-    rratio_gi     <- fixed(0.16)   ; label("sst2 density, GI plus pancreas, relative to kidneys")  # Table S1
-    rratio_rm     <- fixed(0.028)  ; label("sst2 density, red marrow, relative to kidneys")  # Table S1
+    rratio_prost  <- fixed(0.26)   ; label("sst2 density, prostate, relative to kidneys (unitless)")    # Table S1
+    rratio_uterus <- fixed(0.092)  ; label("sst2 density, uterus, relative to kidneys (unitless)")      # Table S1
+    rratio_adren  <- fixed(1.65)   ; label("sst2 density, adrenals, relative to kidneys (unitless)")    # Table S1
+    rratio_muscle <- fixed(0.0056) ; label("sst2 density, muscle, relative to kidneys (unitless)")      # Table S1
+    rratio_gi     <- fixed(0.16)   ; label("sst2 density, GI plus pancreas, relative to kidneys (unitless)")  # Table S1
+    rratio_rm     <- fixed(0.028)  ; label("sst2 density, red marrow, relative to kidneys (unitless)")  # Table S1
 
     # =====================================================================
     # Residual error. Equation 2 is a purely proportional model, and setting
     # II gives each observed region its own error parameter a, reported in
     # Table 1 as a percent fractional standard deviation.
     # =====================================================================
-    propSd_Aserum      <- 0.23  ; label("Proportional residual error, blood serum")   # Table 1, a = 23 % (8 % RSE)
-    propSd_Abody  <- 0.088 ; label("Proportional residual error, whole body")    # Table 1, a = 8.8 % (14 % RSE)
-    propSd_Akidney     <- 0.053 ; label("Proportional residual error, kidneys")       # Table 1, a = 5.3 % (11 % RSE)
-    propSd_Aspleen     <- 0.067 ; label("Proportional residual error, spleen")        # Table 1, a = 6.7 % (14 % RSE)
-    propSd_Aliver      <- 0.10  ; label("Proportional residual error, liver")         # Table 1, a = 10 % (9 % RSE)
-    propSd_Atumor      <- 0.060 ; label("Proportional residual error, tumour")        # Table 1, a = 6.0 % (10 % RSE)
+    propSd_Aserum      <- 0.23  ; label("Proportional residual error, blood serum (fraction)")   # Table 1, a = 23 % (8 % RSE)
+    propSd_Abody  <- 0.088 ; label("Proportional residual error, whole body (fraction)")    # Table 1, a = 8.8 % (14 % RSE)
+    propSd_Akidney     <- 0.053 ; label("Proportional residual error, kidneys (fraction)")       # Table 1, a = 5.3 % (11 % RSE)
+    propSd_Aspleen     <- 0.067 ; label("Proportional residual error, spleen (fraction)")        # Table 1, a = 6.7 % (14 % RSE)
+    propSd_Aliver      <- 0.10  ; label("Proportional residual error, liver (fraction)")         # Table 1, a = 10 % (9 % RSE)
+    propSd_Atumor      <- 0.060 ; label("Proportional residual error, tumour (fraction)")        # Table 1, a = 6.0 % (10 % RSE)
   })
 
   model({

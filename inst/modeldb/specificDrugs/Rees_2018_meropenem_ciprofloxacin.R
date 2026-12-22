@@ -3,6 +3,7 @@ Rees_2018_meropenem_ciprofloxacin <- function() {
   reference <- "Rees VE, Yadav R, Rogers KE, Bulitta JB, Wirth V, Oliver A, Boyce JD, Peleg AY, Nation RL, Landersdorfer CB. Meropenem combined with ciprofloxacin combats hypermutable Pseudomonas aeruginosa from respiratory infections of cystic fibrosis patients. Antimicrob Agents Chemother. 2018 Oct 24;62(11):e01150-18. doi:10.1128/AAC.01150-18. Model differential equations (Eqs 1-4) and static-time-kill parameters (Table S1) are in the supplemental material."
   vignette <- "Rees_2018_meropenem_ciprofloxacin"
   units <- list(time = "h", dosing = "mg/L", concentration = "mg/L")
+  dosing <- c("cmem", "ccip")
 
   # No patient covariates: this is an in vitro mechanism-based model. The drug
   # exposures (meropenem and ciprofloxacin concentrations) are state variables
@@ -82,8 +83,8 @@ Rees_2018_meropenem_ciprofloxacin <- function() {
     mgt_ir <- 121;  label("Mean generation time, MEM-intermediate/CIP-resistant (min)")           # Table 2: k12,ir row = 121 (SE 5.82%)
 
     # Log10 mutation frequencies seeding the two pre-existing resistant subpopulations
-    log10mf_mem <- -7.70; label("Log10 meropenem mutation frequency (seeds MEM-resistant subpop)")  # Table 2: Log10MFMEM = -7.70 (SE 1.39%)
-    log10mf_cip <- -4.31; label("Log10 ciprofloxacin mutation frequency (seeds CIP-resistant subpop)") # Table 2: Log10MFCIP = -4.31 (SE 3.78%)
+    log10mf_mem <- -7.70; label("Log10 meropenem mutation frequency; seeds MEM-resistant subpop (unitless)")  # Table 2: Log10MFMEM = -7.70 (SE 1.39%)
+    log10mf_cip <- -4.31; label("Log10 ciprofloxacin mutation frequency; seeds CIP-resistant subpop (unitless)") # Table 2: Log10MFCIP = -4.31 (SE 3.78%)
 
     # --- Killing by meropenem (Table 2) ---
     kmax_mem    <- 0.975; label("Maximum meropenem killing rate constant (1/h)")                   # Table 2: Kmax,MEM = 0.975 (SE 12.1%)
@@ -136,11 +137,16 @@ Rees_2018_meropenem_ciprofloxacin <- function() {
 
     # 5. Subpopulation killing rates (Eq 2 killing term): Hill-type meropenem
     #    killing (with synergy on KC50,MEM) plus Emax ciprofloxacin killing.
-    kill_ss <- kmax_mem * cmem^hill_mem / (cmem^hill_mem + (syn * kc50_ss_mem)^hill_mem) +
+    #    max(x, 0): past washout, integration noise can take the meropenem
+    #    concentration slightly negative, where the non-integer Hill power is
+    #    NaN; the synergy factor in the KC50 base is guarded the same way.
+    cmem_pos <- max(cmem, 0)
+    syn_pos  <- max(syn, 0)
+    kill_ss <- kmax_mem * cmem_pos^hill_mem / (cmem_pos^hill_mem + (syn_pos * kc50_ss_mem)^hill_mem) +
       kmax_cip * ccip / (ccip + kc50_ss_cip)
-    kill_ri <- kmax_mem * cmem^hill_mem / (cmem^hill_mem + (syn * kc50_ri_mem)^hill_mem) +
+    kill_ri <- kmax_mem * cmem_pos^hill_mem / (cmem_pos^hill_mem + (syn_pos * kc50_ri_mem)^hill_mem) +
       kmax_cip * ccip / (ccip + kc50_ri_cip)
-    kill_ir <- kmax_mem * cmem^hill_mem / (cmem^hill_mem + (syn * kc50_ir_mem)^hill_mem) +
+    kill_ir <- kmax_mem * cmem_pos^hill_mem / (cmem_pos^hill_mem + (syn_pos * kc50_ir_mem)^hill_mem) +
       kmax_cip * ccip / (ccip + kc50_ir_cip)
 
     # 6. Plateau factor (logistic carrying-capacity limit on successful replication)

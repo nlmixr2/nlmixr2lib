@@ -145,13 +145,29 @@ serum):
 * Peripheral CFD baseline: equals serum baseline (27.08 nM).
 
 ```{r steady-state}
-# Multi-output residual-error model requires observation rows to route to a
-# specific residual-error stream (dvid). Using the observable name (CSER,
-# CVITR, etc.) is the canonical routing for multi-DV nlmixr2 models; the
-# residual-error slots are already committed by the model's `Cc ~ prop()`
-# declarations, so the event-table reference does not renumber compartments.
-ev_ss <- rxode2::et(amt = 0, cmt = "central", time = 0, evid = 1) |>
-  rxode2::et(time = seq(0, 30, by = 1), cmt = "CSER")
+# Observation rows name the ODE state each observable is computed from, and
+# carry dvid = the observable's position among the model's seven `~` lines;
+# a multi-endpoint model rejects a state-named observation row without dvid.
+endpoint_state <- c(CVITR = "depot", CAQ = "depot", CRET = "depot",
+                    CSER = "central", RVITR = "total_target",
+                    RAQ = "total_target", RSER = "total_target_central")
+obs_rows <- function(time, endpoint, id = NULL) {
+  out <- data.frame(time = time, evid = 0L, cmt = endpoint_state[[endpoint]],
+                    dvid = match(endpoint, names(endpoint_state)))
+  if (!is.null(id)) out <- cbind(id = id, out)
+  out
+}
+# Dose rows from et() plus observation rows, ordered the way et() orders them:
+# by time, observations before doses at a tie, insertion order otherwise.
+build_events <- function(doses, ...) {
+  dplyr::bind_rows(as.data.frame(doses), ...) |>
+    dplyr::arrange(time, evid)
+}
+
+ev_ss <- build_events(
+  rxode2::et(amt = 0, cmt = "central", time = 0, evid = 1),
+  obs_rows(seq(0, 30, by = 1), "CSER")
+)
 sim_ss <- rxode2::rxSolve(mod_typ, ev_ss)
 
 ss_table <- tibble(
@@ -182,9 +198,11 @@ CFD (because the drug-CFD complex clears more slowly than free CFD).
 iv_dose_nmol <- mg_to_nmol(20)
 
 obs_grid_iv <- c(0.083, 0.5, 1, 2, 3, 5, 8, 24, 34, 48, 96, 168) / 24
-ev_iv <- rxode2::et(amt = iv_dose_nmol, cmt = "central", time = 0, evid = 1) |>
-  rxode2::et(time = obs_grid_iv, cmt = "CSER") |>
-  rxode2::et(time = obs_grid_iv, cmt = "RSER")
+ev_iv <- build_events(
+  rxode2::et(amt = iv_dose_nmol, cmt = "central", time = 0, evid = 1),
+  obs_rows(obs_grid_iv, "CSER"),
+  obs_rows(obs_grid_iv, "RSER")
+)
 
 sim_iv <- rxode2::rxSolve(mod_typ, ev_iv) |>
   as.data.frame() |>
@@ -250,15 +268,17 @@ obs_days_serum   <- c(0, 0.75, 2, 6, 10, 24, 34, 48, 96, 120, 154, 192, 288, 384
 obs_days_ocular  <- c(10, 24, 34, 48, 96, 120, 154, 192, 288, 384) / 24
 obs_days_retina  <- c(24, 48, 120, 192, 384) / 24
 
-ev_itv <- rxode2::et(amt = per_eye_nmol,   cmt = "depot",   time = 0, evid = 1) |>
-  rxode2::et(amt = serum_leak_nmol,       cmt = "central", time = 0, evid = 1) |>
-  rxode2::et(time = obs_days_serum,  cmt = "CSER") |>
-  rxode2::et(time = obs_days_ocular, cmt = "CVITR") |>
-  rxode2::et(time = obs_days_ocular, cmt = "CAQ") |>
-  rxode2::et(time = obs_days_retina, cmt = "CRET") |>
-  rxode2::et(time = obs_days_serum,  cmt = "RSER") |>
-  rxode2::et(time = obs_days_ocular, cmt = "RVITR") |>
-  rxode2::et(time = obs_days_ocular, cmt = "RAQ")
+ev_itv <- build_events(
+  rxode2::et(amt = per_eye_nmol,   cmt = "depot",   time = 0, evid = 1) |>
+    rxode2::et(amt = serum_leak_nmol, cmt = "central", time = 0, evid = 1),
+  obs_rows(obs_days_serum,  "CSER"),
+  obs_rows(obs_days_ocular, "CVITR"),
+  obs_rows(obs_days_ocular, "CAQ"),
+  obs_rows(obs_days_retina, "CRET"),
+  obs_rows(obs_days_serum,  "RSER"),
+  obs_rows(obs_days_ocular, "RVITR"),
+  obs_rows(obs_days_ocular, "RAQ")
+)
 
 sim_itv <- rxode2::rxSolve(mod_typ, ev_itv) |> as.data.frame() |> filter(time > 0)
 ```
@@ -340,11 +360,12 @@ occupancy_arm <- function(per_eye_mg, id) {
   per_eye_nmol <- mg_to_nmol(per_eye_mg)
   leak_nmol    <- 2 * (1 - F1) * per_eye_nmol
   obs_grid <- seq(0, 60, by = 0.25)
-  ev <- rxode2::et(amt = per_eye_nmol,   cmt = "depot",   time = 0, evid = 1, id = id) |>
-    rxode2::et(amt = leak_nmol,          cmt = "central", time = 0, evid = 1, id = id) |>
-    rxode2::et(time = obs_grid, cmt = "CVITR", id = id) |>
-    rxode2::et(time = obs_grid, cmt = "CSER",  id = id)
-  ev
+  build_events(
+    rxode2::et(amt = per_eye_nmol,   cmt = "depot",   time = 0, evid = 1, id = id) |>
+      rxode2::et(amt = leak_nmol,    cmt = "central", time = 0, evid = 1, id = id),
+    obs_rows(obs_grid, "CVITR", id = id),
+    obs_rows(obs_grid, "CSER",  id = id)
+  )
 }
 
 ev_to <- bind_rows(
@@ -405,8 +426,10 @@ system is run forward without dosing, the baseline should re-emerge. This
 is the classic endogenous-turnover check for the target sub-model.
 
 ```{r perturbation}
-ev_pert <- rxode2::et(amt = 0, cmt = "central", time = 0, evid = 1) |>
-  rxode2::et(time = seq(0, 20, by = 0.1), cmt = "RSER")
+ev_pert <- build_events(
+  rxode2::et(amt = 0, cmt = "central", time = 0, evid = 1),
+  obs_rows(seq(0, 20, by = 0.1), "RSER")
+)
 
 ss_serum   <- 2.6 / 96
 ss_vitr    <- 0.00032 * ss_serum * 130 / (0.30 * 2.2)
@@ -471,12 +494,28 @@ by day 20.
   via a second event-table row targeting `central` with amount
   `2 * (1 - F1) * per_eye_dose`. IV bolus users target `central` directly
   with a single event (F = 1).
-* **Equation 2, first term.** The paper's Equation 2 uses `(K_ss + C_vu)`
-  in the denominator of the `k_SV` serum-to-vitreous CFD flux term
-  (rather than `(K_ss + C_su)`). This is transcribed as written; because
-  `K_ss` (1.17e-5 nmol/mL) is orders of magnitude smaller than either
-  `C_vu` or `C_su` at pharmacologic drug levels, the numerical
-  consequence is small, but the transcription is faithful to the paper.
+* **Equation 2, `k_outC` term.** The paper prints the `k_outC` complex-loss
+  term of Equation 2 (page 290) as
+  `k_outC * R_VITR * C_vu * V_VITR / (K_ss + C_vu)`. The `V_VITR` factor
+  turns a concentration rate into an amount rate, and the matching serum
+  gain in Equation 4, `2 * k_outC * R_VITR * C_vu * V_VITR / ((K_ss + C_vu) * V_C)`,
+  balances the term only without it. The model omits `V_VITR` from the
+  vitreous term.
+
+# Errata
+
+* **`k_SV` serum-to-vitreous CFD term (corrected 2026-12-01).** Equations 2
+  and 4 (page 290) both print the free serum CFD fraction
+  `R_SER * K_ss / (K_ss + C_su)` in the `k_SV` term: vitreous gains
+  `k_SV * R_SER * K_ss * V_C / ((K_ss + C_su) * V_VITR)` and serum loses
+  `2 * k_SV * R_SER * K_ss / (K_ss + C_su)`. Earlier versions of this model
+  used `C_vu`, the free vitreous drug concentration, in both terms, and this
+  section said the paper prints `C_vu`. The paper's equations were not
+  decoded in the text the model was built from. The rendered page shows `C_su`,
+  which is also the form that balances transfer between the two matrices.
+  The baseline (no drug) is unchanged. After an intravitreal dose, `C_vu`
+  far exceeds `C_su`, so the old form had almost no serum-to-vitreous CFD
+  transfer.
 * **No IIV.** The paper uses a naive-pool approach so no eta parameters
   are declared. `covariateData` is empty. Users may add IIV externally if
   running the model in a nlmixr2 estimation loop against new data.

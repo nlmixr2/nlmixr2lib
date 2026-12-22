@@ -125,84 +125,84 @@ Kudryashova_2024_nsclc_survival_mbma <- function() {
     # as parameters; they are recorded in the trailing comments.
 
     # Model 1: stage I, surgery with or without adjuvant therapy (2 internal knots)
-    rpg0_stage1 <- fixed(-6.19); label("Royston-Parmar intercept gamma0, stage I (log cumulative hazard)") # Table S2a model 1 gamma0 = -6.19 (RSE 3.2)
+    rpg0_stage1 <- fixed(-6.19); label("Royston-Parmar intercept gamma0, stage I; log cumulative hazard (unitless)") # Table S2a model 1 gamma0 = -6.19 (RSE 3.2)
     rpg1_stage1 <- fixed(1.26); label("Royston-Parmar log-time coefficient gamma1, stage I (unitless)") # Table S2a model 1 gamma1 = 1.26 (RSE 7.5)
     rpg2_stage1 <- fixed(0.24); label("Royston-Parmar first spline-basis coefficient gamma2, stage I (unitless)") # Table S2a model 1 gamma2 = 0.24 (RSE 22.2)
     rpg3_stage1 <- fixed(-0.62); label("Royston-Parmar second spline-basis coefficient gamma3, stage I (unitless)") # Table S2a model 1 gamma3 = -0.62 (RSE 20.3)
-    rpkmin_stage1 <- fixed(-0.43); label("Lower boundary knot, stage I (log month)") # Table S2a model 1 knots -0.43, 3.24, 3.90, 4.26
-    rpk1_stage1 <- fixed(3.24); label("First internal knot, stage I (log month)") # Table S2a model 1
-    rpk2_stage1 <- fixed(3.90); label("Second internal knot, stage I (log month)") # Table S2a model 1
-    rpkmax_stage1 <- fixed(4.26); label("Upper boundary knot, stage I (log month)") # Table S2a model 1
+    rpkmin_stage1 <- fixed(-0.43); label("Lower boundary knot, stage I; log month (month)") # Table S2a model 1 knots -0.43, 3.24, 3.90, 4.26
+    rpk1_stage1 <- fixed(3.24); label("First internal knot, stage I; log month (month)") # Table S2a model 1
+    rpk2_stage1 <- fixed(3.90); label("Second internal knot, stage I; log month (month)") # Table S2a model 1
+    rpkmax_stage1 <- fixed(4.26); label("Upper boundary knot, stage I; log month (month)") # Table S2a model 1
 
     # Model 2: stage II, surgery with or without adjuvant therapy (2 internal knots)
-    rpg0_stage2 <- fixed(-4.89); label("Royston-Parmar intercept gamma0, stage II (log cumulative hazard)") # Table S2a model 2 gamma0 = -4.89 (RSE 4.1)
+    rpg0_stage2 <- fixed(-4.89); label("Royston-Parmar intercept gamma0, stage II; log cumulative hazard (unitless)") # Table S2a model 2 gamma0 = -4.89 (RSE 4.1)
     rpg1_stage2 <- fixed(1.24); label("Royston-Parmar log-time coefficient gamma1, stage II (unitless)") # Table S2a model 2 gamma1 = 1.24 (RSE 11.9)
     rpg2_stage2 <- fixed(-0.09); label("Royston-Parmar first spline-basis coefficient gamma2, stage II (unitless)") # Table S2a model 2 gamma2 = -0.09 (RSE 42.1)
     rpg3_stage2 <- fixed(0.21); label("Royston-Parmar second spline-basis coefficient gamma3, stage II (unitless)") # Table S2a model 2 gamma3 = 0.21 (RSE 28.7)
-    rpkmin_stage2 <- fixed(-1.50); label("Lower boundary knot, stage II (log month)") # Table S2a model 2 knots -1.50, 2.69, 3.52, 4.26
-    rpk1_stage2 <- fixed(2.69); label("First internal knot, stage II (log month)") # Table S2a model 2
-    rpk2_stage2 <- fixed(3.52); label("Second internal knot, stage II (log month)") # Table S2a model 2
-    rpkmax_stage2 <- fixed(4.26); label("Upper boundary knot, stage II (log month)") # Table S2a model 2
+    rpkmin_stage2 <- fixed(-1.50); label("Lower boundary knot, stage II; log month (month)") # Table S2a model 2 knots -1.50, 2.69, 3.52, 4.26
+    rpk1_stage2 <- fixed(2.69); label("First internal knot, stage II; log month (month)") # Table S2a model 2
+    rpk2_stage2 <- fixed(3.52); label("Second internal knot, stage II; log month (month)") # Table S2a model 2
+    rpkmax_stage2 <- fixed(4.26); label("Upper boundary knot, stage II; log month (month)") # Table S2a model 2
 
     # Model 3: stage IIIa, surgery with or without adjuvant therapy (2 internal knots)
-    rpg0_stage3a <- fixed(-3.94); label("Royston-Parmar intercept gamma0, stage IIIa (log cumulative hazard)") # Table S2a model 3 gamma0 = -3.94 (RSE 2.5)
+    rpg0_stage3a <- fixed(-3.94); label("Royston-Parmar intercept gamma0, stage IIIa; log cumulative hazard (unitless)") # Table S2a model 3 gamma0 = -3.94 (RSE 2.5)
     rpg1_stage3a <- fixed(1.11); label("Royston-Parmar log-time coefficient gamma1, stage IIIa (unitless)") # Table S2a model 3 gamma1 = 1.11 (RSE 8.0)
     rpg2_stage3a <- fixed(-0.13); label("Royston-Parmar first spline-basis coefficient gamma2, stage IIIa (unitless)") # Table S2a model 3 gamma2 = -0.13 (RSE 14.9)
     rpg3_stage3a <- fixed(0.23); label("Royston-Parmar second spline-basis coefficient gamma3, stage IIIa (unitless)") # Table S2a model 3 gamma3 = 0.23 (RSE 11.1)
-    rpkmin_stage3a <- fixed(-1.98); label("Lower boundary knot, stage IIIa (log month)") # Table S2a model 3 knots -1.98, 2.29, 3.17, 4.23
-    rpk1_stage3a <- fixed(2.29); label("First internal knot, stage IIIa (log month)") # Table S2a model 3
-    rpk2_stage3a <- fixed(3.17); label("Second internal knot, stage IIIa (log month)") # Table S2a model 3
-    rpkmax_stage3a <- fixed(4.23); label("Upper boundary knot, stage IIIa (log month)") # Table S2a model 3
+    rpkmin_stage3a <- fixed(-1.98); label("Lower boundary knot, stage IIIa; log month (month)") # Table S2a model 3 knots -1.98, 2.29, 3.17, 4.23
+    rpk1_stage3a <- fixed(2.29); label("First internal knot, stage IIIa; log month (month)") # Table S2a model 3
+    rpk2_stage3a <- fixed(3.17); label("Second internal knot, stage IIIa; log month (month)") # Table S2a model 3
+    rpkmax_stage3a <- fixed(4.23); label("Upper boundary knot, stage IIIa; log month (month)") # Table S2a model 3
 
     # Model 4: stage IIIb/IV squamous, pembrolizumab + chemotherapy (Weibull)
-    rpg0_sq_immuno <- fixed(-3.66); label("Royston-Parmar intercept gamma0, squamous pembrolizumab + chemotherapy (log cumulative hazard)") # Table S2a model 4 gamma0 = -3.66 (RSE 6.7); boundary knots -1.15, 3.28
+    rpg0_sq_immuno <- fixed(-3.66); label("Royston-Parmar intercept gamma0, squamous pembrolizumab + chemotherapy; log cumulative hazard (unitless)") # Table S2a model 4 gamma0 = -3.66 (RSE 6.7); boundary knots -1.15, 3.28
     rpg1_sq_immuno <- fixed(1.16); label("Royston-Parmar log-time coefficient gamma1, squamous pembrolizumab + chemotherapy (unitless)") # Table S2a model 4 gamma1 = 1.16 (RSE 6.5)
 
     # Model 5: stage IIIb/IV squamous, chemotherapy (Weibull)
-    rpg0_sq_chemo <- fixed(-3.16); label("Royston-Parmar intercept gamma0, squamous chemotherapy (log cumulative hazard)") # Table S2a model 5 gamma0 = -3.16 (RSE 6.3); boundary knots -0.95, 3.38
+    rpg0_sq_chemo <- fixed(-3.16); label("Royston-Parmar intercept gamma0, squamous chemotherapy; log cumulative hazard (unitless)") # Table S2a model 5 gamma0 = -3.16 (RSE 6.3); boundary knots -0.95, 3.38
     rpg1_sq_chemo <- fixed(1.10); label("Royston-Parmar log-time coefficient gamma1, squamous chemotherapy (unitless)") # Table S2a model 5 gamma1 = 1.10 (RSE 5.6)
 
     # Model 6: stage IIIb/IV EGFR-mutated, gefitinib/erlotinib (Weibull)
-    rpg0_egfr_conv <- fixed(-4.83); label("Royston-Parmar intercept gamma0, EGFR-mutated gefitinib/erlotinib (log cumulative hazard)") # Table S2a model 6 gamma0 = -4.83 (RSE 6.5); boundary knots -0.80, 3.84
+    rpg0_egfr_conv <- fixed(-4.83); label("Royston-Parmar intercept gamma0, EGFR-mutated gefitinib/erlotinib; log cumulative hazard (unitless)") # Table S2a model 6 gamma0 = -4.83 (RSE 6.5); boundary knots -0.80, 3.84
     rpg1_egfr_conv <- fixed(1.29); label("Royston-Parmar log-time coefficient gamma1, EGFR-mutated gefitinib/erlotinib (unitless)") # Table S2a model 6 gamma1 = 1.29 (RSE 6.5)
 
     # Model 7: stage IIIb/IV EGFR-mutated, osimertinib (Weibull)
-    rpg0_egfr_osi <- fixed(-6.39); label("Royston-Parmar intercept gamma0, EGFR-mutated osimertinib (log cumulative hazard)") # Table S2a model 7 gamma0 = -6.39 (RSE 6.6); boundary knots 0.53, 3.87
+    rpg0_egfr_osi <- fixed(-6.39); label("Royston-Parmar intercept gamma0, EGFR-mutated osimertinib; log cumulative hazard (unitless)") # Table S2a model 7 gamma0 = -6.39 (RSE 6.6); boundary knots 0.53, 3.87
     rpg1_egfr_osi <- fixed(1.66); label("Royston-Parmar log-time coefficient gamma1, EGFR-mutated osimertinib (unitless)") # Table S2a model 7 gamma1 = 1.66 (RSE 6.8)
 
     # Model 8: stage IIIb/IV ALK-positive, crizotinib/alectinib (2 internal knots)
-    rpg0_alk <- fixed(-4.24); label("Royston-Parmar intercept gamma0, ALK-positive crizotinib/alectinib (log cumulative hazard)") # Table S2a model 8 gamma0 = -4.24 (RSE 8.2)
+    rpg0_alk <- fixed(-4.24); label("Royston-Parmar intercept gamma0, ALK-positive crizotinib/alectinib; log cumulative hazard (unitless)") # Table S2a model 8 gamma0 = -4.24 (RSE 8.2)
     rpg1_alk <- fixed(0.71); label("Royston-Parmar log-time coefficient gamma1, ALK-positive crizotinib/alectinib (unitless)") # Table S2a model 8 gamma1 = 0.71 (RSE 42.0)
     rpg2_alk <- fixed(-0.23); label("Royston-Parmar first spline-basis coefficient gamma2, ALK-positive crizotinib/alectinib (unitless)") # Table S2a model 8 gamma2 = -0.23 (RSE 40.1)
     rpg3_alk <- fixed(0.39); label("Royston-Parmar second spline-basis coefficient gamma3, ALK-positive crizotinib/alectinib (unitless)") # Table S2a model 8 gamma3 = 0.39 (RSE 0.4)
-    rpkmin_alk <- fixed(-2.74); label("Lower boundary knot, ALK-positive crizotinib/alectinib (log month)") # Table S2a model 8 knots -2.74, 2.34, 3.08, 3.90
-    rpk1_alk <- fixed(2.34); label("First internal knot, ALK-positive crizotinib/alectinib (log month)") # Table S2a model 8
-    rpk2_alk <- fixed(3.08); label("Second internal knot, ALK-positive crizotinib/alectinib (log month)") # Table S2a model 8
-    rpkmax_alk <- fixed(3.90); label("Upper boundary knot, ALK-positive crizotinib/alectinib (log month)") # Table S2a model 8
+    rpkmin_alk <- fixed(-2.74); label("Lower boundary knot, ALK-positive crizotinib/alectinib; log month (month)") # Table S2a model 8 knots -2.74, 2.34, 3.08, 3.90
+    rpk1_alk <- fixed(2.34); label("First internal knot, ALK-positive crizotinib/alectinib; log month (month)") # Table S2a model 8
+    rpk2_alk <- fixed(3.08); label("Second internal knot, ALK-positive crizotinib/alectinib; log month (month)") # Table S2a model 8
+    rpkmax_alk <- fixed(3.90); label("Upper boundary knot, ALK-positive crizotinib/alectinib; log month (month)") # Table S2a model 8
 
     # Model 9: stage IIIb/IV non-squamous, pembrolizumab + chemotherapy (Weibull)
-    rpg0_nsq_immuno <- fixed(-3.89); label("Royston-Parmar intercept gamma0, non-squamous pembrolizumab + chemotherapy (log cumulative hazard)") # Table S2a model 9 gamma0 = -3.89 (RSE 5.7); boundary knots -0.50, 3.29
+    rpg0_nsq_immuno <- fixed(-3.89); label("Royston-Parmar intercept gamma0, non-squamous pembrolizumab + chemotherapy; log cumulative hazard (unitless)") # Table S2a model 9 gamma0 = -3.89 (RSE 5.7); boundary knots -0.50, 3.29
     rpg1_nsq_immuno <- fixed(1.16); label("Royston-Parmar log-time coefficient gamma1, non-squamous pembrolizumab + chemotherapy (unitless)") # Table S2a model 9 gamma1 = 1.16 (RSE 5.7)
 
     # Model 10: stage IIIb/IV non-squamous, chemotherapy (1 internal knot)
-    rpg0_nsq_chemo <- fixed(-3.43); label("Royston-Parmar intercept gamma0, non-squamous chemotherapy (log cumulative hazard)") # Table S2a model 10 gamma0 = -3.43 (RSE 9.2)
+    rpg0_nsq_chemo <- fixed(-3.43); label("Royston-Parmar intercept gamma0, non-squamous chemotherapy; log cumulative hazard (unitless)") # Table S2a model 10 gamma0 = -3.43 (RSE 9.2)
     rpg1_nsq_chemo <- fixed(1.63); label("Royston-Parmar log-time coefficient gamma1, non-squamous chemotherapy (unitless)") # Table S2a model 10 gamma1 = 1.63 (RSE 15.9)
     rpg2_nsq_chemo <- fixed(0.06); label("Royston-Parmar first spline-basis coefficient gamma2, non-squamous chemotherapy (unitless)") # Table S2a model 10 gamma2 = 0.06 (RSE 38.3)
-    rpkmin_nsq_chemo <- fixed(-1.21); label("Lower boundary knot, non-squamous chemotherapy (log month)") # Table S2a model 10 knots -1.21, 2.01, 3.36
-    rpk1_nsq_chemo <- fixed(2.01); label("Internal knot, non-squamous chemotherapy (log month)") # Table S2a model 10
-    rpkmax_nsq_chemo <- fixed(3.36); label("Upper boundary knot, non-squamous chemotherapy (log month)") # Table S2a model 10
+    rpkmin_nsq_chemo <- fixed(-1.21); label("Lower boundary knot, non-squamous chemotherapy; log month (month)") # Table S2a model 10 knots -1.21, 2.01, 3.36
+    rpk1_nsq_chemo <- fixed(2.01); label("Internal knot, non-squamous chemotherapy; log month (month)") # Table S2a model 10
+    rpkmax_nsq_chemo <- fixed(3.36); label("Upper boundary knot, non-squamous chemotherapy; log month (month)") # Table S2a model 10
 
     # Model 11: stage IIIb/IV PD-L1 high, pembrolizumab monotherapy (Weibull)
-    rpg0_pdl1_immuno <- fixed(-3.40); label("Royston-Parmar intercept gamma0, PD-L1-high pembrolizumab monotherapy (log cumulative hazard)") # Table S2a model 11 gamma0 = -3.40 (RSE 9.8); boundary knots -3.08, 3.17
+    rpg0_pdl1_immuno <- fixed(-3.40); label("Royston-Parmar intercept gamma0, PD-L1-high pembrolizumab monotherapy; log cumulative hazard (unitless)") # Table S2a model 11 gamma0 = -3.40 (RSE 9.8); boundary knots -3.08, 3.17
     rpg1_pdl1_immuno <- fixed(0.94); label("Royston-Parmar log-time coefficient gamma1, PD-L1-high pembrolizumab monotherapy (unitless)") # Table S2a model 11 gamma1 = 0.94 (RSE 10.6)
 
     # Model 12: stage IIIb/IV PD-L1 high, chemotherapy (1 internal knot)
-    rpg0_pdl1_chemo <- fixed(-3.29); label("Royston-Parmar intercept gamma0, PD-L1-high chemotherapy (log cumulative hazard)") # Table S2a model 12 gamma0 = -3.29 (RSE 10.5)
+    rpg0_pdl1_chemo <- fixed(-3.29); label("Royston-Parmar intercept gamma0, PD-L1-high chemotherapy; log cumulative hazard (unitless)") # Table S2a model 12 gamma0 = -3.29 (RSE 10.5)
     rpg1_pdl1_chemo <- fixed(1.37); label("Royston-Parmar log-time coefficient gamma1, PD-L1-high chemotherapy (unitless)") # Table S2a model 12 gamma1 = 1.37 (RSE 19.3)
     rpg2_pdl1_chemo <- fixed(0.06); label("Royston-Parmar first spline-basis coefficient gamma2, PD-L1-high chemotherapy (unitless)") # Table S2a model 12 gamma2 = 0.06 (RSE 0.0 as printed)
-    rpkmin_pdl1_chemo <- fixed(-0.84); label("Lower boundary knot, PD-L1-high chemotherapy (log month)") # Table S2a model 12 knots -0.84, 2.04, 3.21
-    rpk1_pdl1_chemo <- fixed(2.04); label("Internal knot, PD-L1-high chemotherapy (log month)") # Table S2a model 12
-    rpkmax_pdl1_chemo <- fixed(3.21); label("Upper boundary knot, PD-L1-high chemotherapy (log month)") # Table S2a model 12
+    rpkmin_pdl1_chemo <- fixed(-0.84); label("Lower boundary knot, PD-L1-high chemotherapy; log month (month)") # Table S2a model 12 knots -0.84, 2.04, 3.21
+    rpk1_pdl1_chemo <- fixed(2.04); label("Internal knot, PD-L1-high chemotherapy; log month (month)") # Table S2a model 12
+    rpkmax_pdl1_chemo <- fixed(3.21); label("Upper boundary knot, PD-L1-high chemotherapy; log month (month)") # Table S2a model 12
 
     # Prevalence of each sub-group within stage IIIb/IV (Figure 2 ovals; sum to 1)
     frac_alk <- fixed(0.05); label("Proportion of stage IIIb/IV patients who are ALK-positive (fraction)") # Figure 2 oval '5%'

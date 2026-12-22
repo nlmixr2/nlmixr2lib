@@ -89,7 +89,7 @@ make_rat <- function(id, conmed_probenecid_value) {
     amt  = 0,
     evid = 0L,
     rate = 0,
-    cmt  = "Cbrain_csf",
+    cmt  = "brain_csf",  # ODE state Cbrain_csf is computed from
     CONMED_PROBENECID = conmed_probenecid_value
   )
   bind_rows(dose_row, obs_rows)

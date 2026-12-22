@@ -183,15 +183,15 @@ Pouzin_2022_tusamitamab <- function() {
     lkdec3    <- log(0.340);  label("Deconjugation rate DAR3 -> DAR2, kdec3 (1/day)")                             # Pouzin 2022 Table 4: kdec3 = 0.340/day
     lkdec4    <- log(0.525);  label("Deconjugation rate DAR4 -> DAR3, kdec4 (1/day)")                             # Pouzin 2022 Table 4: kdec4 = 0.525/day
     lkdec5    <- log(0.751);  label("Deconjugation rate DAR5 -> DAR4, kdec5 (1/day)")                             # Pouzin 2022 Table 4: kdec5 = 0.751/day
-    lkdec6    <- log(0.938);  label("Deconjugation rate DAR6 -> DAR5, kdec6 (1/day); also reused for kdec7, kdec8") # Pouzin 2022 Table 4: kdec6 = 0.938/day; kdec7 = kdec8 = kdec6 per Methods (DAR7/DAR8 not separately identifiable)
+    lkdec6    <- log(0.938);  label("Deconjugation rate DAR6 -> DAR5, kdec6; also reused for kdec7, kdec8 (1/day)") # Pouzin 2022 Table 4: kdec6 = 0.938/day; kdec7 = kdec8 = kdec6 per Methods (DAR7/DAR8 not separately identifiable)
 
     # ----- DM4 and MeDM4 disposition -----
     # Pouzin 2022: V_DM4 and V_MeDM4 are each fixed at 1 L because formation-
     # limited kinetics prevented simultaneous identification of V and FR_MeDM4.
     # CL_DM4 and CL_MeDM4 are therefore APPARENT clearances (CL/V = kel) with
     # V fixed to 1 L.
-    lcldm4    <- log(240);    label("Apparent DM4 clearance CL_DM4 (L/day; V_DM4 fixed to 1 L)")                 # Pouzin 2022 Table 4: CL_DM4 = 240 L/day
-    lclmedm4  <- log(0.256);  label("Apparent MeDM4 clearance CL_MeDM4 (L/day; V_MeDM4 fixed to 1 L)")           # Pouzin 2022 Table 4: CL_MeDM4 = 0.256 L/day
+    lcldm4    <- log(240);    label("Apparent DM4 clearance CL_DM4; V_DM4 fixed to 1 L (L/day)")                 # Pouzin 2022 Table 4: CL_DM4 = 240 L/day
+    lclmedm4  <- log(0.256);  label("Apparent MeDM4 clearance CL_MeDM4; V_MeDM4 fixed to 1 L (L/day)")           # Pouzin 2022 Table 4: CL_MeDM4 = 0.256 L/day
     lvdm4     <- fixed(log(1));   label("Apparent DM4 volume V_DM4 (L)")                                  # Pouzin 2022 Methods: V_DM4 fixed to 1 L
     lvmedm4   <- fixed(log(1));   label("Apparent MeDM4 volume V_MeDM4 (L)")                              # Pouzin 2022 Methods: V_MeDM4 fixed to 1 L
     lfrmedm4  <- log(0.0107); label("Apparent fraction of DM4 elimination producing MeDM4, FR_MeDM4 (unitless)") # Pouzin 2022 Table 4: FR_MeDM4 = 0.0107

@@ -99,7 +99,7 @@ Li_2026_alvespimycin_nep5 <- function() {
     # than `prop(propSd)`. The tabulated 0.214 is the NONMEM $SIGMA variance
     # (see the vignette Errata for the cross-check that fixes the scale), so
     # expSd = sqrt(0.214).
-    expSd <- 0.462601 ; label("Exponential (log-normal) residual error SD")  # Li 2026 Table S2 Model a: proportional error 0.214 (RSE 6); SD = sqrt(0.214)
+    expSd <- 0.462601 ; label("Exponential (log-normal) residual error SD (unitless)")  # Li 2026 Table S2 Model a: proportional error 0.214 (RSE 6); SD = sqrt(0.214)
   })
 
   model({

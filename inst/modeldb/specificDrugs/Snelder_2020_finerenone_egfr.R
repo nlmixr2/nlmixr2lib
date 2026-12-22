@@ -116,7 +116,7 @@ Snelder_2020_finerenone_egfr <- function() {
     # scale.
     rbase <- 66.6; label("Typical baseline eGFR-EPI (mL/min/1.73 m^2)") # ESM Table S4 final model 'Baseline eGFR-EPI, mL/min/1.73 m2' = 66.6
     lkout <- log(0.0023); label("First-order eGFR loss rate constant kout (1/h)") # ESM Table S4 final model 'Kout, 1/h' = 0.0023
-    lslope <- log(0.0359); label("Power-model drug-effect coefficient on kin ((ug/L)^-gamma)") # ESM Table S4 final model 'SlopeEFF' = 0.0359 (footnote a: effect = slope * concentration^power)
+    lslope <- log(0.0359); label("Power-model drug-effect coefficient on kin; (ug/L)^-gamma (not stated)") # ESM Table S4 final model 'SlopeEFF' = 0.0359 (footnote a: effect = slope * concentration^power)
     lgamma <- log(0.231); label("Power exponent of Cc in the drug effect on kin (unitless)") # ESM Table S4 final model 'Power drug effect' = 0.231
     e_japanese_etavar <- 0.647; label("Multiplicative factor on the baseline eGFR IIV variance for Japanese subjects (unitless)") # ESM Table S4 final model 'Ethnic effect on sigma2, %' = 64.7 (footnote b: 291 in Japanese = 0.647 * omega2 baseline 451)
     e_japanese_resvar <- 0.675; label("Multiplicative factor on the eGFR residual variance for Japanese subjects (unitless)") # ESM Table S4 final model 'Ethnic effect on sigma2prop, %' = 67.5 (footnote c: sigma2prop = 0.00637 in Japanese)

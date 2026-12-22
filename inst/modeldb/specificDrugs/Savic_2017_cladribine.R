@@ -121,7 +121,7 @@ Savic_2017_cladribine <- function() {
 
     # Non-renal clearance (Savic 2017 Table 4)
     lcl_nonrenal  <- log(23.4); label("Non-renal clearance, monotherapy (L/h)")              # Table 4: CLNR = 23.4 L/h (RSE 9.58%)
-    e_ifn_clnr    <- 0.21; label("Fractional increase in CLNR with concomitant IFN beta-1a") # Table 4: IFN beta-1a fold-increase in CLNR = 1.21
+    e_ifn_clnr    <- 0.21; label("Fractional increase in CLNR with concomitant IFN beta-1a (unitless)") # Table 4: IFN beta-1a fold-increase in CLNR = 1.21
     etalcl_nonrenal ~ 0.00574                                                                # Table 4: BSV(CLNR) = 0.00574 variance
 
     # Central volume (Savic 2017 Table 4)
@@ -141,7 +141,7 @@ Savic_2017_cladribine <- function() {
     etalq         ~ 0.0365                                                                    # Table 4: BSV(Q3,Q4,V3,V4) = 0.0365 variance (single shared eta on q/q2/vp/vp2)
 
     # Residual error (proportional; Savic 2017 Table 4)
-    propSd        <- 0.353; label("Proportional residual error, fraction")                    # Table 4: RUV plasma (oral; study 25643) = 35.3% (phase III, largest cohort)
+    propSd        <- 0.353; label("Proportional residual error, fraction (fraction)")                    # Table 4: RUV plasma (oral; study 25643) = 35.3% (phase III, largest cohort)
   })
   model({
     # Individual absorption parameters

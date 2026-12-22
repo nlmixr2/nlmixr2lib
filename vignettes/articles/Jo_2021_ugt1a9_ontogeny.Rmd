@@ -1,0 +1,449 @@
+---
+title: "UGT1A9 ontogeny for paediatric dapagliflozin dosing (Jo 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{UGT1A9 ontogeny for paediatric dapagliflozin dosing (Jo 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(readModelDb("Jo_2021_ugt1a9_ontogeny"))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Description: ", ui$description, "\n", sep = "")
+cat("* Article: <https://doi.org/10.1002/psp4.12577>\n")
+```
+
+Jo 2021 builds a Simcyp v18 minimal physiologically based pharmacokinetic
+(PBPK) model of oral dapagliflozin, verifies it against healthy-adult,
+hepatic- and renal-impairment and drug-interaction studies, re-optimises it
+against adolescents with type 2 diabetes, and then uses it to predict the
+single oral dose in each paediatric age group from 1 month to 18 years that
+matches the exposure after a 10-mg dose in adults. About 80% of
+dapagliflozin metabolism runs through UGT1A9, so the paediatric dose
+predictions depend mainly on how UGT1A9 activity matures. The authors
+therefore run every paediatric prediction twice: once with the Simcyp
+default UGT1A9 ontogeny (**scenario 1**) and once with a profile they
+built from more recent literature (**scenario 2**). Table 3 reports both
+sets of doses side by side.
+
+This article packages the part of that work that can be used outside
+Simcyp: the two UGT1A9 ontogeny functions. It is a **system-parameter
+model**. There is no drug, no dose, no compartment and no ODE; the rxode2
+time variable is postnatal age in years and the outputs are
+
+| Output | Meaning |
+|---|---|
+| `fugt1a9_s1` | fraction of adult UGT1A9 activity, scenario 1 (Simcyp default) |
+| `fugt1a9_s2` | fraction of adult UGT1A9 activity, scenario 2 (literature based) |
+| `fugt1a9_ratio_s2_s1` | scenario 2 divided by scenario 1 |
+
+In the Simcyp clearance cascade the ontogeny fraction multiplies the
+UGT1A9 intrinsic clearance of each virtual child. Why the dapagliflozin
+drug model itself is not packaged is set out under
+[What is not packaged](#what-is-not-packaged).
+
+# Population
+
+Neither ontogeny function carries a covariate: both depend on postnatal age
+alone. Scenario 1 is the Simcyp Sim-Pediatric default UGT1A9 profile,
+built from Strassburg 2002 and Leakey 1987 (references 26 and 27 of the
+paper). Scenario 2 is the authors' profile, based on Badee 2019
+(reference 22, cited in the Table 3 footnote and the Discussion) and
+compared in Figure 2 with Bhatt 2019 (reference 21). Neither source's donor
+count is restated in Jo 2021.
+
+Each paediatric dose prediction in Table 3 simulated 100 healthy virtual
+subjects (Simcyp "Sim-Pediatric", 0.5 female, fasted) in one of eight age
+groups: 12-18 years, 6-12 years, 2-6 years, 1.5-2 years, 1-1.5 years,
+0.5-1 year, 3-6 months and 1-3 months (Methods, "Simulation settings" and
+"UGT1A9 ontogeny model development").
+
+```{r population}
+str(readModelDb("Jo_2021_ugt1a9_ontogeny")()$population)
+```
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Eq. 1, sigmoidal maturation | `FBirth + (AdultMax - FBirth) * Age^n / (Age50^n + Age^n)` | Methods, Eq. 1 |
+| Eq. 2, exponential component | `C0 + C1 * exp(C2 * (Age - C3))` | Methods, Eq. 2 |
+| Branch rule | Eq. 2 replaces Eq. 1 above the Eq. 1 age cap and within the Eq. 2 age cap | Methods, text before Figure 2 |
+| `ugt1a9_s1_max` (AdultMax) | 1.041 | Table 1, scenario 1 |
+| `ugt1a9_s1_birth` (FBirth) | 0.086 | Table 1, scenario 1 |
+| `ugt1a9_s1_t50` (Age50) | 1.16 year | Table 1, scenario 1 |
+| `ugt1a9_s1_hill` (n) | 1.2 | Table 1, scenario 1 |
+| `ugt1a9_s1_agecap` | 15 year | Table 1, scenario 1, "Sigmoidal equation age cap" |
+| `ugt1a9_s2_max` (AdultMax) | 1.305 | Table 1, scenario 2 |
+| `ugt1a9_s2_birth` (FBirth) | 0 | Table 1, scenario 2 |
+| `ugt1a9_s2_t50` (Age50) | 0.086 year | Table 1, scenario 2 |
+| `ugt1a9_s2_hill` (n) | 1.1 | Table 1, scenario 2 |
+| `ugt1a9_s2_agecap` | 1 year | Table 1, scenario 2, "Sigmoidal equation age cap" |
+| `ugt1a9_s2_c0` (C0) | 1.243 | Table 1, scenario 2 |
+| `ugt1a9_s2_c1` (C1) | -0.833 | Table 1, scenario 2 |
+| `ugt1a9_s2_c2` (C2) | 0.2 per year | Table 1, scenario 2 |
+| `ugt1a9_s2_c3` (C3) | 25 year | Table 1, scenario 2 |
+| `ugt1a9_s2_agecap2` | 20 year | Table 1, scenario 2, "Exponential equation age cap" |
+
+All values are point values with no reported uncertainty and are encoded
+with `fixed()`.
+
+## Units
+
+Age is in years: Figure 2 is plotted against "Age (Years)", the paediatric
+age groups are stated in years and months, and Age50 = 1.16 for the
+Simcyp default sits where the Figure 2 scenario-1 curve passes half its
+range. C2 is therefore per year and C3 is in years. Every output is a
+unitless fraction of the adult value.
+
+# Parameter round-trip against Table 1
+
+```{r roundtrip}
+tab1 <- tibble::tribble(
+  ~param, ~table1,
+  "ugt1a9_s1_max", 1.041,
+  "ugt1a9_s1_birth", 0.086,
+  "ugt1a9_s1_t50", 1.16,
+  "ugt1a9_s1_hill", 1.2,
+  "ugt1a9_s1_agecap", 15,
+  "ugt1a9_s2_max", 1.305,
+  "ugt1a9_s2_birth", 0,
+  "ugt1a9_s2_t50", 0.086,
+  "ugt1a9_s2_hill", 1.1,
+  "ugt1a9_s2_agecap", 1,
+  "ugt1a9_s2_c0", 1.243,
+  "ugt1a9_s2_c1", -0.833,
+  "ugt1a9_s2_c2", 0.2,
+  "ugt1a9_s2_c3", 25,
+  "ugt1a9_s2_agecap2", 20
+)
+packaged <- ui$iniDf |>
+  dplyr::filter(!is.na(ntheta)) |>
+  dplyr::select(param = name, packaged = est, fixed = fix)
+rt <- dplyr::full_join(tab1, packaged, by = "param")
+knitr::kable(rt)
+stopifnot(
+  nrow(rt) == 15,
+  all(abs(rt$packaged - rt$table1) < 1e-12),
+  all(rt$fixed)
+)
+```
+
+# Simulation
+
+```{r simulate}
+age_grid <- sort(unique(c(seq(0, 2, by = 0.005), seq(2, 25, by = 0.05))))
+sim <- rxode2::rxSolve(ui, rxode2::et(age_grid)) |>
+  as.data.frame() |>
+  dplyr::select(age = time, fugt1a9_s1, fugt1a9_s2, fugt1a9_ratio_s2_s1)
+# Evaluate the model at arbitrary ages, returned in the order requested
+# (rxSolve sorts its output by time).
+at <- function(a) {
+  out <- rxode2::rxSolve(ui, rxode2::et(sort(unique(a)))) |> as.data.frame()
+  out[match(a, out$time), , drop = FALSE]
+}
+```
+
+# Structural identities
+
+These checks compare the packaged model with closed-form evaluations of the
+printed equations. Both sides use the same constants, so the tolerances are
+numerical.
+
+```{r identities}
+eq1 <- function(age, birth, amax, t50, n) {
+  birth + (amax - birth) * age^n / (t50^n + age^n)
+}
+eq2 <- function(age, c0, c1, c2, c3) c0 + c1 * exp(c2 * (age - c3))
+
+chk_ages <- c(1 / 12, 0.25, 0.5, 0.75, 1.5, 4, 9, 14, 17, 19.5)
+pts <- at(chk_ages)
+s1_closed <- eq1(pmin(chk_ages, 15), 0.086, 1.041, 1.16, 1.2)
+s2_closed <- ifelse(
+  chk_ages <= 1,
+  eq1(chk_ages, 0, 1.305, 0.086, 1.1),
+  eq2(pmin(chk_ages, 20), 1.243, -0.833, 0.2, 25)
+)
+stopifnot(
+  # 1. At birth each profile returns its FBirth exactly.
+  abs(at(0)$fugt1a9_s1 - 0.086) < 1e-12,
+  abs(at(0)$fugt1a9_s2 - 0) < 1e-12,
+  # 2. The packaged outputs equal Eq. 1 / Eq. 2 at every check age.
+  all(abs(pts$fugt1a9_s1 - s1_closed) < 1e-10),
+  all(abs(pts$fugt1a9_s2 - s2_closed) < 1e-10),
+  # 3. Scenario 1 is flat above its 15-year cap, at the adult value to 0.2%.
+  abs(at(15)$fugt1a9_s1 - at(19)$fugt1a9_s1) < 1e-12,
+  abs(at(15)$fugt1a9_s1 - 1) < 0.002,
+  # 4. Scenario 2 is flat above its 20-year exponential cap.
+  abs(at(20)$fugt1a9_s2 - at(25)$fugt1a9_s2) < 1e-12
+)
+```
+
+The hand-over of scenario 2 from Eq. 1 to Eq. 2 at 1 year is not exactly
+continuous: the two printed functions differ by about 1% there.
+
+```{r handover}
+c(
+  eq1_at_1y = eq1(1, 0, 1.305, 0.086, 1.1),
+  eq2_at_1y = eq2(1, 1.243, -0.833, 0.2, 25)
+)
+stopifnot(abs(eq2(1, 1.243, -0.833, 0.2, 25) / eq1(1, 0, 1.305, 0.086, 1.1) - 1) < 0.02)
+```
+
+# Replicate Figure 2 (UGT1A9 panels)
+
+```{r figure2, fig.width = 7, fig.height = 4.5}
+sim |>
+  dplyr::filter(age <= 20) |>
+  tidyr::pivot_longer(
+    c(fugt1a9_s1, fugt1a9_s2),
+    names_to = "scenario", values_to = "fraction"
+  ) |>
+  dplyr::mutate(scenario = dplyr::recode(
+    scenario,
+    fugt1a9_s1 = "Scenario 1 (Simcyp default)",
+    fugt1a9_s2 = "Scenario 2 (literature based)"
+  )) |>
+  ggplot(aes(age, fraction)) +
+  geom_line() +
+  facet_wrap(~scenario) +
+  scale_y_continuous(limits = c(0, 1.3)) +
+  labs(
+    x = "Age (years)", y = "Fraction of adult UGT1A9 activity",
+    caption = "Replicates the UGT1A9 column of Figure 2 of Jo 2021."
+  )
+```
+
+Values read by eye from the two UGT1A9 panels of Figure 2 (a 709 x 333
+pixel image, so read to about +/- 0.03) and the packaged model at the same
+ages:
+
+```{r figure2-check}
+fig2 <- tibble::tribble(
+  ~scenario, ~age, ~figure,
+  "s1", 2, 0.71,
+  "s1", 5, 0.90,
+  "s1", 10, 0.97,
+  "s1", 20, 1.00,
+  "s2", 2, 1.23,
+  "s2", 5, 1.23,
+  "s2", 10, 1.20,
+  "s2", 15, 1.13,
+  "s2", 20, 0.93
+)
+fig2_pts <- at(fig2$age)
+fig2$packaged <- ifelse(fig2$scenario == "s1", fig2_pts$fugt1a9_s1, fig2_pts$fugt1a9_s2)
+fig2 |>
+  dplyr::mutate(difference = packaged - figure) |>
+  dplyr::rename("Scenario" = scenario, "Age (y)" = age, "Figure 2 (read)" = figure,
+                "Packaged" = packaged, "Difference" = difference) |>
+  knitr::kable(digits = 3)
+stopifnot(all(abs(fig2$packaged - fig2$figure) < 0.05))
+```
+
+The Results state that scenario 2 reaches "the equivalent of that in
+adults at 4 months of age". The packaged scenario 2 crosses 1 at about
+3 months and is above 1 at 4 months, while scenario 1 is still about a
+quarter of adult:
+
+```{r four-months}
+four_m <- at(4 / 12)
+cross_1 <- min(sim$age[sim$fugt1a9_s2 >= 1])
+c(s1_at_4_months = four_m$fugt1a9_s1, s2_at_4_months = four_m$fugt1a9_s2,
+  s2_first_reaches_1_at_months = 12 * cross_1)
+stopifnot(four_m$fugt1a9_s2 >= 1, four_m$fugt1a9_s1 < 0.3)
+```
+
+# Validation against Table 3
+
+Table 3 reports, for each age group, the dose chosen under each scenario
+and the resulting geometric-mean AUCINF. The two simulation arms of an age
+group differ only in the UGT1A9 ontogeny. Dapagliflozin is linear over
+the dose range (Figure S3), so the dose-normalised AUC ratio
+`(AUC1 / dose1) / (AUC2 / dose2)` is the ratio of the scenario-2 to
+scenario-1 clearance, `CL2 / CL1`.
+
+UGT1A9 carries about 80% of metabolism (fm 0.80, Methods; 79.9%,
+Figure 1), and renal clearance and the CYP3A4 / UGT2B7 routes are the same
+in both arms. The clearance ratio is therefore the ontogeny ratio
+`fugt1a9_s2 / fugt1a9_s1` pulled toward 1 by the routes that do not
+change. Two bounds follow, with no further assumption:
+
+1. **Direction**: wherever scenario 2 has more UGT1A9 activity than
+   scenario 1, `CL2 / CL1 > 1`.
+2. **Ceiling**: `CL2 / CL1` cannot exceed the largest ontogeny ratio in
+   the age group.
+
+```{r table3}
+tab3 <- tibble::tribble(
+  ~group, ~age_lo, ~age_hi, ~dose_s1, ~auc_s1, ~dose_s2, ~auc_s2,
+  "12 to 18 years", 12, 18, 10, 512.49, 10, 567.95,
+  "6 to 12 years", 6, 12, 5, 510.92, 5, 427.04,
+  "2 to 6 years", 2, 6, 1.70, 339.05, 2.50, 374.18,
+  "1.5 to 2 years", 1.5, 2, 1.20, 392.25, 2.00, 407.47,
+  "1 to 1.5 years", 1, 1.5, 1.00, 411.80, 1.60, 365.36,
+  "0.5 to 1 year", 0.5, 1, 0.50, 316.71, 1.25, 360.51,
+  "3 to 6 months", 0.25, 0.5, 0.40, 427.00, 0.90, 377.30,
+  "1 to 3 months", 1 / 12, 0.25, 0.15, 363.62, 0.60, 402.28
+)
+ont_range <- function(lo, hi) {
+  r <- sim$fugt1a9_ratio_s2_s1[sim$age >= lo & sim$age <= hi]
+  c(min = min(r), max = max(r))
+}
+t3 <- tab3 |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    cl_ratio = (auc_s1 / dose_s1) / (auc_s2 / dose_s2),
+    ont_min = ont_range(age_lo, age_hi)[["min"]],
+    ont_max = ont_range(age_lo, age_hi)[["max"]]
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(
+    direction_ok = cl_ratio > 1,
+    ceiling_ok = cl_ratio <= ont_max
+  )
+t3 |>
+  dplyr::select(group, cl_ratio, ont_min, ont_max, direction_ok, ceiling_ok) |>
+  dplyr::rename(
+    "Age group" = group,
+    "CL2/CL1 from Table 3" = cl_ratio,
+    "Ontogeny ratio, min in group" = ont_min,
+    "Ontogeny ratio, max in group" = ont_max,
+    "CL2/CL1 > 1" = direction_ok,
+    "CL2/CL1 <= max ratio" = ceiling_ok
+  ) |>
+  knitr::kable(digits = 3)
+
+younger <- dplyr::filter(t3, group != "12 to 18 years")
+stopifnot(
+  # Every age group below 12 years satisfies both bounds.
+  all(younger$direction_ok),
+  all(younger$ceiling_ok),
+  # The clearance ratio and the ontogeny ratio rise together toward birth.
+  cor(younger$cl_ratio, (younger$ont_min + younger$ont_max) / 2,
+      method = "spearman") > 0.95,
+  # The 12-18-year row runs the wrong way; see Assumptions and deviations.
+  !t3$direction_ok[t3$group == "12 to 18 years"]
+)
+```
+
+```{r table3-figure, fig.width = 7, fig.height = 4.5}
+t3 |>
+  dplyr::mutate(group = factor(group, levels = rev(tab3$group))) |>
+  ggplot(aes(y = group)) +
+  geom_linerange(aes(xmin = ont_min, xmax = ont_max), linewidth = 3, colour = "grey70") +
+  geom_point(aes(x = cl_ratio), size = 2.5) +
+  geom_vline(xintercept = 1, linetype = 2) +
+  labs(
+    x = "Scenario 2 / scenario 1", y = NULL,
+    caption = paste(
+      "Grey bar: packaged UGT1A9 ontogeny ratio over the age group.",
+      "Point: clearance ratio implied by Jo 2021 Table 3."
+    )
+  )
+```
+
+The clearance ratio sits inside the ontogeny bar or below it in all seven
+groups under 12 years. It falls further below the bar in the youngest
+groups, where UGT1A9 activity is low under scenario 1 and the other routes
+carry a larger share of clearance.
+
+# What is not packaged
+
+The dapagliflozin PBPK model is not packaged. Table 1 prints its
+drug-specific inputs (fa 0.90, later 0.78; ka 1.98 /h; minimal PBPK with a
+single adjusting compartment, Q 10 L/h; Vss 1.19 L/kg; CLiv 12.4 L/h,
+later CLpo 15.2 L/h; renal clearance 0.79 L/h; per-pmol CLint for CYP3A4,
+UGT2B7 and UGT1A9). Three gaps keep it from being reproduced outside
+Simcyp:
+
+* **The volume of the single adjusting compartment is not printed.** Only
+  Q and Vss are given, so the central/peripheral split of the minimal
+  PBPK model is undetermined.
+* **First-pass and clearance terms are platform outputs.** The UGT1A9,
+  UGT2B7 and CYP3A4 intrinsic clearances are per pmol of enzyme and
+  become clearances only through the Simcyp enzyme abundances,
+  microsomal protein per gram of liver, liver weight, hepatic blood flow
+  and kidney UGT expression. None of these is printed, for adults or for
+  children.
+* **The paper's own adult prediction cannot be reached from its printed
+  inputs.** In any linear model `AUC = F * Dose / CL`. With CLiv
+  12.4 L/h, fa 0.90 and Fg = 1 (Figure 1), `F <= 0.90`, and with all
+  non-renal clearance hepatic (blood clearance
+  `(12.4 - 0.79) / 0.88 = 13.2 L/h`) and any adult hepatic blood flow
+  of at least 80 L/h, `Fh >= 0.83`. So `F >= 0.75` and AUCINF after
+  10 mg is between about 600 and 730 h*ng/mL. Table 2 predicts
+  411 h*ng/mL and Table 3 383 h*ng/mL. Matching those would need
+  `F ~ 0.5`, i.e. a hepatic blood clearance near 40 L/h, three times the
+  printed intravenous clearance.
+
+```{r reduction-bound}
+cl_iv <- 12.4
+cl_r <- 0.79
+bp <- 0.88
+fa <- 0.90
+cl_h_blood <- (cl_iv - cl_r) / bp
+f_low <- fa * (1 - cl_h_blood / 80)
+auc_bounds <- c(lower = f_low * 10000 / cl_iv, upper = fa * 10000 / cl_iv)
+round(c(cl_h_blood = cl_h_blood, f_low = f_low, auc_bounds), 2)
+stopifnot(auc_bounds[["lower"]] / 411.49 > 1.4)
+```
+
+The paediatric dose predictions in Table 3 additionally depend on the
+Sim-Pediatric growth and organ-maturation functions and on the default
+CYP3A4 and UGT2B7 ontogenies, which Figure 2 plots but the paper does not
+print as equations or coefficients. Other published hepatic CYP3A4
+ontogeny profiles are packaged as `Salem_2013_cyp_ontogeny` and
+`Codaccioni_2024_cyp3a4_hepatic_ontogeny`.
+
+# Assumptions and deviations
+
+* **Age caps.** Table 1 prints an age cap for each equation but the text
+  defines only the hand-over from Eq. 1 to Eq. 2. The model reads each cap
+  as the age at which the function is held at its capped value: scenario 1
+  is held at Eq. 1(15 y) = 0.9985 above 15 years, and scenario 2 at
+  Eq. 2(20 y) = 0.937 above 20 years. No result in the paper uses ages
+  above 18 years. Figure 2 plots scenario 1 to 20 years; uncapped, Eq. 1
+  would reach 1.011 at 20 years, which the figure cannot distinguish from
+  0.9985.
+* **Hand-over discontinuity.** Scenario 2 jumps from 1.223 (Eq. 1) to 1.236
+  (Eq. 2) at 1 year, a 1.1% step, because the printed coefficients do not
+  meet exactly. Both functions are used as printed.
+* **Scenario 2 falls below scenario 1 after about 18.7 years.** Eq. 2
+  declines to 0.937 at its 20-year cap. This follows from the printed
+  coefficients and matches the Figure 2 curve.
+* **Source of scenario 2.** The Table 3 footnote and Discussion cite
+  Badee 2019 (reference 22) for scenario 2, and the Figure 2 caption cites
+  Bhatt 2019 (reference 21) for the literature UGT1A9 curve. The
+  coefficients come from Jo 2021 Table 1 in both cases.
+* **The 12-18-year row of Table 3 runs the wrong way.** Scenario 2 has
+  4% to 20% more UGT1A9 activity than scenario 1 over 12 to 18 years, so
+  its AUC should be lower at the same 10-mg dose; Table 3 reports it 11%
+  higher (567.95 vs 512.49 h*ng/mL). The 95% intervals of the two rows
+  overlap (465-565 and 516-625), and the paper does not say that the two
+  arms shared a random seed, so the difference may be sampling between two
+  independent 100-subject cohorts. The row is reported here and not used.
+* **Other inconsistencies noted in the source, none of which enters the
+  model.** The Methods give Vss "of 1.19 L/hour"; Table 1 gives 1.19 L/kg.
+  Table 3 prints a 1-3-month scenario-1 AUCINF interval of
+  332.40-339.17 around a mean of 363.62. Table 2 prints a 100-mg observed
+  AUCINF interval of 3867-494 and moderate-hepatic-impairment observed
+  intervals that do not contain their means. Dose-normalised Table 2
+  predictions in healthy adults differ by 1.4-fold between the 5/100-mg and
+  the 10/20-mg arms, although the model is linear (Figure S3).
+* **No variability.** The paper reports no variability or uncertainty for
+  any ontogeny coefficient, so the model is deterministic.
+* **Errata.** No erratum or correction to Jo 2021 was found in the
+  article record.

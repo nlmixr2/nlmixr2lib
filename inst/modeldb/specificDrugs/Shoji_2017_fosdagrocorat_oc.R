@@ -3,6 +3,7 @@ Shoji_2017_fosdagrocorat_oc <- function() {
   reference <- "Shoji S, Suzuki A, Conrado DJ, Peterson MC, Hey-Hadavi J, McCabe D, Rojo R, Tammara BK. Dissociated Agonist of Glucocorticoid Receptor or Prednisone for Active Rheumatoid Arthritis: Effects on P1NP and Osteocalcin Pharmacodynamics. CPT Pharmacometrics Syst Pharmacol. 2017;6(7):439-448. doi:10.1002/psp4.12201"
   vignette <- "Shoji_2017_fosdagrocorat_oc"
   units <- list(time = "week", dosing = "mg", concentration = "ng/mL")
+  dosing <- "depot_kpd"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -71,7 +72,7 @@ Shoji_2017_fosdagrocorat_oc <- function() {
     # estimate was close to 1 in unconstrained OSTCALC fits (paper Discussion).
     # A single shared scalar imax (no drug switching needed because both
     # drugs share the value 1) and a per-drug EDK50 with log-ratio offset.
-    imax <- fixed(1); label("Maximum fractional inhibition Imax (unitless, 1 for both drugs)")  # Shoji 2017 Table 2 OSTCALC: Imax Fosdagrocorat = Imax Prednisone = 1 FIX
+    imax <- fixed(1); label("Maximum fractional inhibition Imax; 1 for both drugs (unitless)")  # Shoji 2017 Table 2 OSTCALC: Imax Fosdagrocorat = Imax Prednisone = 1 FIX
 
     ledk50       <- log(148);          label("Effect-compartment infusion rate IR producing 50% of Imax, fosdagrocorat (mg/week)") # Shoji 2017 Table 2 OSTCALC: EDK50 Fosdagrocorat = 148 mg/week (RSE 6.68%)
     dledk50_pred <- log(122 / 148);    label("Log-ratio offset for prednisone EDK50: log(EDK50_pred / EDK50_fos) (unitless)")      # Shoji 2017 Table 2 OSTCALC: EDK50 Prednisone   = 122 mg/week (RSE 11.3%)
@@ -81,10 +82,10 @@ Shoji_2017_fosdagrocorat_oc <- function() {
     # Empirical dose-and-time-dependent rebound multiplier on synthesis,
     # common for fosdagrocorat and prednisone at the same q.d. dose.
     lrbmax <- log(0.0276); label("Maximum rebound effect on synthesis rate (1/mg)")  # Shoji 2017 Table 2 OSTCALC: RBmax = 0.0276 /mg (RSE 21.5%)
-    lt50   <- log(2.24);   label("Time to 50% of maximum rebound effect (weeks)")    # Shoji 2017 Table 2 OSTCALC: T50   = 2.24 weeks (RSE 54.8%)
+    lt50   <- log(2.24);   label("Time to 50% of maximum rebound effect (week)")    # Shoji 2017 Table 2 OSTCALC: T50   = 2.24 weeks (RSE 54.8%)
 
     # Additive linear placebo-period slope (observation-level, additive to R(t))
-    slp <- 0.0675; label("Linear placebo-period slope for osteocalcin (ng/mL per week)")  # Shoji 2017 Table 2 OSTCALC: SLP = 0.0675 ng/mL/week (RSE 53.6%)
+    slp <- 0.0675; label("Linear placebo-period slope for osteocalcin (ng/mL/week)")  # Shoji 2017 Table 2 OSTCALC: SLP = 0.0675 ng/mL/week (RSE 53.6%)
 
     # ===================================================================
     # IIV -- Shoji 2017 Table 2 (OSTCALC). Independent (not block) IIVs were used

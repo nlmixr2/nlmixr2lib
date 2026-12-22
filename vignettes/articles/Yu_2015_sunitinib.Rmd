@@ -159,7 +159,8 @@ make_subject <- function(id, regimen, dose_mg, dose_times, wt) {
     time = obs_times,
     amt  = NA_real_,
     evid = 0L,
-    cmt  = "Cc",
+    cmt  = "central",  # dvid 1 = Cc (first `~` line); Cc_su12662 on the same rows
+    dvid = 1L,
     WT   = wt,
     regimen = regimen
   )

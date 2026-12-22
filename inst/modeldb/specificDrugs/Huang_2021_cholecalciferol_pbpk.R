@@ -160,15 +160,15 @@ Huang_2021_cholecalciferol_pbpk <- function() {
     # parameter values'.
     # ---------------------------------------------------------------
     lka <- log(0.19)
-    label("Vitamin D3 first-order absorption rate constant (log h^-1)") # Huang 2021 Table 1: Ka posterior 0.19 (0.05) h^-1; prior 0.20
+    label("Vitamin D3 first-order absorption rate constant (h^-1)") # Huang 2021 Table 1: Ka posterior 0.19 (0.05) h^-1; prior 0.20
     lkp_liver <- fixed(log(1))
     label("Vitamin D3 liver:plasma partition coefficient Kpl (unitless)") # Huang 2021 Table 1: Kpl = 1 (fixed)
     lkp_other <- log(0.09)
     label("Vitamin D3 rest-of-body:plasma partition coefficient Kprb (unitless)") # Huang 2021 Table 1: Kprb posterior 0.09 (0.02)
     lsclh <- log(0.32)
-    label("Vitamin D3 hepatic clearance after a single dose SCLH (log L/h)") # Huang 2021 Table 1: SCLH posterior 0.32 (0.06); table unit 'h-1', but the ODE multiplies it by a concentration (see vignette)
+    label("Vitamin D3 hepatic clearance after a single dose SCLH (L/h)") # Huang 2021 Table 1: SCLH posterior 0.32 (0.06); table unit 'h-1', but the ODE multiplies it by a concentration (see vignette)
     lmclh <- log(0.21)
-    label("Vitamin D3 hepatic clearance under repeated daily dosing MCLH (log L/h)") # Huang 2021 Table 1: MCLH posterior 0.21 (0.004); table unit 'h-1', see vignette
+    label("Vitamin D3 hepatic clearance under repeated daily dosing MCLH (L/h)") # Huang 2021 Table 1: MCLH posterior 0.21 (0.004); table unit 'h-1', see vignette
 
     # ---------------------------------------------------------------
     # 25(OH)D3 (model Run009b). Huang 2021 Table 1 posterior means; they
@@ -182,11 +182,11 @@ Huang_2021_cholecalciferol_pbpk <- function() {
     lkp_other_25d3 <- log(0.54)
     label("25(OH)D3 rest-of-body:plasma partition coefficient Kp25rb (unitless)") # Huang 2021 Table 1: Kp25rb posterior 0.54 (0.15); prior 0.19
     lc50 <- log(86.3)
-    label("25(OH)D3 concentration at half-maximal clearance C50 (log nmol/L)") # Huang 2021 Table 1: C50 posterior 86.3 (4.23) nmol/L
+    label("25(OH)D3 concentration at half-maximal clearance C50 (nmol/L)") # Huang 2021 Table 1: C50 posterior 86.3 (4.23) nmol/L
     lhill <- log(5.64)
     label("Hill exponent of the sigmoidal 25(OH)D3 clearance (unitless)") # Huang 2021 Table 1: gamma posterior 5.64 (1.28)
     lclmax <- log(0.033)
-    label("Maximum 25(OH)D3 clearance CLmax (log L/h)") # Huang 2021 Table 1: CLmax posterior 0.033 (0.0023) L/h
+    label("Maximum 25(OH)D3 clearance CLmax (L/h)") # Huang 2021 Table 1: CLmax posterior 0.033 (0.0023) L/h
   })
 
   model({

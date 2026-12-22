@@ -80,7 +80,7 @@ Reijers_2016_trastuzumab <- function() {
     lq    <- log(0.0698); label("Intercompartmental clearance Q1 to peripheral1 (L/day)")             # Reijers 2016 Table 2 (2.91e-3 L/h * 24)
     lq2   <- log(1.0416); label("Intercompartmental clearance Q2 to peripheral2 (L/day)")             # Reijers 2016 Table 2 (4.34e-2 L/h * 24)
     lvmax <- log(4.272);  label("Maximum nonlinear (Michaelis-Menten) elimination rate Vmax (mg/day)")# Reijers 2016 Table 2 (178 ug/h * 24/1000)
-    lkm   <- log(0.937);  label("Michaelis-Menten constant Km (ug/mL = mg/L)")                        # Reijers 2016 Table 2 (937 ug/L / 1000)
+    lkm   <- log(0.937);  label("Michaelis-Menten constant Km (ug/mL)")                        # Reijers 2016 Table 2 (937 ug/L / 1000)
     lkel  <- log(0.0528); label("Linear elimination rate constant ke for the reference subject (1/day)") # Reijers 2016 Table 2 (2.20e-3 1/h * 24)
 
     # Covariate effects (Reijers 2016 Online Resource Equation 1, Equation 2).
@@ -90,8 +90,8 @@ Reijers_2016_trastuzumab <- function() {
     # i.e. the covariate exponent is structurally 1 (linear in the
     # covariate ratio) rather than an estimated power. Encoded with
     # fixed(1) to document the slope-1 form explicitly.
-    e_lbm_vc  <- fixed(1); label("Power exponent of LBM on V1 (unitless, 1 by SI Eq. 1)")     # Reijers 2016 Online Resource Eq. 1
-    e_bmi_kel <- fixed(1); label("Power exponent of BMI on ke (unitless, 1 by SI Eq. 2)")    # Reijers 2016 Online Resource Eq. 2
+    e_lbm_vc  <- fixed(1); label("Power exponent of LBM on V1; 1 by SI Eq. 1 (unitless)")     # Reijers 2016 Online Resource Eq. 1
+    e_bmi_kel <- fixed(1); label("Power exponent of BMI on ke; 1 by SI Eq. 2 (unitless)")    # Reijers 2016 Online Resource Eq. 2
 
     # Inter-individual variability (Reijers 2016 Table 2 combined model).
     # Table 2 reports omega^2 directly; the CV% column is a derived

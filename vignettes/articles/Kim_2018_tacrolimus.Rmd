@@ -105,8 +105,9 @@ make_cohort <- function(n, arm, with_mmf, id_offset = 0L) {
   dplyr::bind_rows(lapply(seq_len(n), function(i) {
     ev <- rxode2::et(amt = 5, cmt = "depot", time = 0)
     if (with_mmf) ev <- rxode2::et(ev, amt = 1000, cmt = "depot_mpa", time = 0)
-    ev <- rxode2::et(ev, obs_times, cmt = "Cc")
+    ev <- rxode2::et(ev, obs_times, cmt = "central")
     df <- as.data.frame(ev)
+    df$dvid <- ifelse(df$evid == 0L, 1L, NA_integer_)
     df$id <- id_offset + i
     df$arm <- arm
     df$CYP3A5_EXPR <- cyp[i]

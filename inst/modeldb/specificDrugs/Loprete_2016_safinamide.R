@@ -204,15 +204,15 @@ Loprete_2016_safinamide <- function() {
     # 'The reference population for PK parameters CL/F and Vd/F is a 70 kg
     # patient').
     lka <- log(0.582)
-    label("Absorption rate constant (KA, 1/h)")
+    label("Absorption rate constant; KA (1/h)")
     # Table 3 row 'KA (h-1)': 0.582, %RSE 21.6, 95% CI 0.335-0.829. Bootstrap median 0.572.
 
     lcl <- log(3.59)
-    label("Apparent oral clearance, 70 kg patient in Study 015 (CL/F, L/h)")
+    label("Apparent oral clearance, 70 kg patient in Study 015; CL/F (L/h)")
     # Table 3 row 'CL/F (L/h)': 3.59, %RSE 2.67, 95% CI 3.40-3.78. Bootstrap median 3.58.
 
     lvc <- log(120)
-    label("Apparent volume of distribution, 70 kg patient in Study 015 (Vd/F, L)")
+    label("Apparent volume of distribution, 70 kg patient in Study 015; Vd/F (L)")
     # Table 3 row 'Vd/F (L)': 120, %RSE 4.38, 95% CI 110-130. Bootstrap median 120.
 
     # Relative bioavailability. Loprete 2016 Methods, Structural model:

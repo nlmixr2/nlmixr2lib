@@ -171,7 +171,7 @@ events_enox <- data.frame(
 obs_times <- c(seq(0, 6, by = 0.25), seq(6.5, 24, by = 0.5), seq(25, 72, by = 1))
 obs_enox <- expand.grid(id = seq_len(n_subj), time = obs_times) |>
   dplyr::arrange(id, time) |>
-  dplyr::mutate(amt = 0, evid = 0L, cmt = "Cc")
+  dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
 
 events_enox <- dplyr::bind_rows(events_enox, obs_enox)
 ```
@@ -267,7 +267,7 @@ sim_enox_typ <- rxode2::rxSolve(
     id = 1L, time = c(0, 0.001, obs_times[-1]),
     amt = c(dose_iu, rep(0, length(obs_times))),
     evid = c(1L, rep(0L, length(obs_times))),
-    cmt  = c("central", rep("Cc", length(obs_times)))
+    cmt  = c("central", rep("central", length(obs_times)))
   ),
   returnType = "data.frame"
 )
@@ -330,12 +330,12 @@ events_sc <- data.frame(
 obs_times_d <- c(seq(0, 8, by = 0.25), seq(8.5, 24, by = 0.5),
                  seq(25, 48, by = 1))
 
-# Observations for both Cc and APTT
+# Observations for both Cc (dvid 1) and APTT (dvid 2). Both endpoints are
+# computed from the central state, so both rows observe on it.
 make_obs <- function(ids, route_label) {
-  expand.grid(id = ids, time = obs_times_d, cmt = c("Cc", "APTT"),
-              stringsAsFactors = FALSE) |>
+  expand.grid(id = ids, time = obs_times_d, dvid = 1:2) |>
     dplyr::arrange(id, time) |>
-    dplyr::mutate(amt = 0, evid = 0L, route = route_label)
+    dplyr::mutate(cmt = "central", amt = 0, evid = 0L, route = route_label)
 }
 
 obs_iv <- make_obs(seq_len(n_subj_d), "IV")
@@ -345,7 +345,7 @@ events_iv$route <- "IV"
 events_sc$route <- "SC"
 
 events_dalt <- dplyr::bind_rows(events_iv, events_sc, obs_iv, obs_sc)
-stopifnot(!anyDuplicated(unique(events_dalt[, c("id", "time", "evid", "cmt")])))
+stopifnot(!anyDuplicated(unique(events_dalt[, c("id", "time", "evid", "cmt", "dvid")])))
 ```
 
 ```{r dalt-simulate}

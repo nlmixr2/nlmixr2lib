@@ -56,12 +56,12 @@ Chan_2020_fenebrutinib_das28 <- function() {
   ini({
     # Model S3 $PRED. THETA(3), THETA(4) and THETA(5) enter through EXP(),
     # so Table S5 prints them back-transformed (no RSE, CI only).
-    lrbase_das28 <- log(5.46); label("Log typical baseline DAS28 (CRP) score")  # Table S5, theta1 'Baseline DAS28 score' = 5.46 (RSE 0.9%); log-normal via C = TVC*EXP(ETA(1))
-    emax_pbo_das28 <- -1.36; label("Maximum placebo effect over time on DAS28 (score units)")  # Table S5, theta2 'Maximum placebo effect over time (DAS28)' = -1.36 (RSE 7.9%)
+    lrbase_das28 <- log(5.46); label("Log typical baseline DAS28 (CRP) score (unitless)")  # Table S5, theta1 'Baseline DAS28 score' = 5.46 (RSE 0.9%); log-normal via C = TVC*EXP(ETA(1))
+    emax_pbo_das28 <- -1.36; label("Maximum placebo effect over time on DAS28 (unitless)")  # Table S5, theta2 'Maximum placebo effect over time (DAS28)' = -1.36 (RSE 7.9%)
     lt50_pbo_das28 <- log(36.7); label("Log time of 50% of the maximum effect in placebo patients (day)")  # Table S5, theta3 'Time of 50% placebo effect (d)' = 36.7 (95% CI 25.7-52.4)
     lt50_das28 <- log(47); label("Log time of 50% of the maximum effect in fenebrutinib-treated patients (day)")  # Table S5, theta4 'Time of 50% drug effect (d)' = 47 (95% CI 39.2-56.3)
     lec50_das28 <- log(293); label("Log daily steady-state AUC giving 50% of the maximum drug effect (h*ng/mL)")  # Table S5, theta5 'Exposure at which 50% drug effect (AUC ng.hr/mL)' = 293 (95% CI 14.5-5920)
-    emax_das28 <- -0.964; label("Maximum fenebrutinib effect over time on DAS28 (score units)")  # Table S5, theta6 'Maximum drug effect over time (DAS28)' = -0.964 (RSE 19.4%)
+    emax_das28 <- -0.964; label("Maximum fenebrutinib effect over time on DAS28 (unitless)")  # Table S5, theta6 'Maximum drug effect over time (DAS28)' = -0.964 (RSE 19.4%)
 
     etalrbase_das28 ~ 0.0206 # Table S5, omega1.1 'omega2 Baseline' = 0.0206 (RSE 8.6%; shrinkage 8.63%)
     # Model S3 puts ETA(2) on the TOTAL maximum, TMAX = (THETA(2) +
@@ -72,7 +72,7 @@ Chan_2020_fenebrutinib_das28 <- function() {
     # Model S3 'Y = IPRED + EPS(1)'. Table S5 prints sigma = 0.3 with RSE
     # 2.2%, below the asymptotic floor sqrt(2/2676) = 2.7% for an estimated
     # VARIANCE but above the floor for an SD, so 0.3 is read as the SD.
-    addSd_das28 <- 0.3; label("Additive residual SD on DAS28 (score units)")  # Table S5, sigma 'Additive residual error in patients' = 0.3 (RSE 2.2%)
+    addSd_das28 <- 0.3; label("Additive residual SD on DAS28 (unitless)")  # Table S5, sigma 'Additive residual error in patients' = 0.3 (RSE 2.2%)
   })
 
   model({

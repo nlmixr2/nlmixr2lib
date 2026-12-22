@@ -77,14 +77,14 @@ Stricker_2015_aminocaproic_acid <- function() {
     # ~50% maturation at PNA = tm50_cl = 1.53 months and ~90% maturation by 15 months
     # (Stricker 2015 Results: "the model-estimated age at which 50% of full Cl was achieved was 1.53 months ...
     # 90% of full maturation Cl should occur at approximately 15 months").
-    tm50_cl <- 1.53; label("Postnatal age at 50% CL maturation (months)")  # Stricker 2015 Table 5 'Age Cl 50%, months'
+    tm50_cl <- 1.53; label("Postnatal age at 50% CL maturation (month)")  # Stricker 2015 Table 5 'Age Cl 50%, months'
 
     # Diagnosis / surgery-type cohort effect on CL: multiplicative-power form with the craniofacial cohort
     # as the implicit reference (both indicators = 0 -> factor = 1.0). Authors note the effect is not
     # clinically relevant but retain it in the final model for magnitude / precision reporting
     # (Stricker 2015 Results p.694; Table 5 caption).
-    e_dis_scol_idio_cl    <- 1.10; label("Multiplicative CL factor for idiopathic-scoliosis cohort (vs craniofacial reference)")    # Stricker 2015 Table 5 'Impact of idiopathic spines'
-    e_dis_scol_nonidio_cl <- 0.97; label("Multiplicative CL factor for non-idiopathic-scoliosis cohort (vs craniofacial reference)") # Stricker 2015 Table 5 'Impact of non-idiopathic spines'
+    e_dis_scol_idio_cl    <- 1.10; label("Multiplicative CL factor for idiopathic-scoliosis cohort; vs craniofacial reference (unitless)")    # Stricker 2015 Table 5 'Impact of idiopathic spines'
+    e_dis_scol_nonidio_cl <- 0.97; label("Multiplicative CL factor for non-idiopathic-scoliosis cohort; vs craniofacial reference (unitless)") # Stricker 2015 Table 5 'Impact of non-idiopathic spines'
 
     # IIV: block-correlated on CL, V1, V2. No IIV on Q (Stricker 2015 Results:
     # "addition of an interindividual variability estimate on Q resulted in less precise parameter

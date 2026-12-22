@@ -72,7 +72,7 @@ Hyland_2008_maraviroc_hlm <- function() {
     km_cyp3a4 <- 21
     label("Michaelis constant for maraviroc N-dealkylation to UK-408,027 (uM)") # Results, 'Kinetics of maraviroc N-dealkylation in human liver microsomes'; Abstract; Figure 2
     vmax_cyp3a4 <- 0.45
-    label("Maximum velocity of UK-408,027 formation (pmol/pmol total CYP/min)") # Results, 'Kinetics of maraviroc N-dealkylation in human liver microsomes'; Abstract; Figure 2
+    label("Maximum velocity of UK-408,027 formation; total CYP (pmol/pmol/min)") # Results, 'Kinetics of maraviroc N-dealkylation in human liver microsomes'; Abstract; Figure 2
 
     # The paper's fitted equation carries an additive impurity term C * [S] that
     # absorbs a concentration-dependent UK-408,027 contaminant in the substrate.
@@ -82,15 +82,15 @@ Hyland_2008_maraviroc_hlm <- function() {
     # so the published equation's structure is preserved and a user who obtains
     # C can set it; see the vignette's Assumptions and deviations section.
     c_impurity <- fixed(0)
-    label("Impurity proportionality constant of the substrate contaminant, value not published (pmol/pmol total CYP/min per uM)") # Results, 'Kinetics of maraviroc N-dealkylation in human liver microsomes' (equation only)
+    label("Impurity proportionality constant of the substrate contaminant, value not published; total CYP (pmol/pmol/min/uM)") # Results, 'Kinetics of maraviroc N-dealkylation in human liver microsomes' (equation only)
 
     # --- Substrate-depletion intrinsic clearance ---
     clint <- 0.106
-    label("Maraviroc depletion intrinsic clearance, not corrected for microsomal binding (uL/min/pmol total CYP)") # Results, 'CLint estimates from HLM and rCYP'; Table 1 ('CLint (rhCYP3A4)' row reports the recombinant value; this is the HLM value quoted in the same paragraph) and the Table 2 footnote
+    label("Maraviroc depletion intrinsic clearance, not corrected for microsomal binding; total CYP (uL/min/pmol)") # Results, 'CLint estimates from HLM and rCYP'; Table 1 ('CLint (rhCYP3A4)' row reports the recombinant value; this is the HLM value quoted in the same paragraph) and the Table 2 footnote
 
     # --- Measured properties of the microsomal batch and of the incubation ---
     cyp_total <- fixed(330)
-    label("Total CYP content of the human liver microsome pool (pmol/mg protein)") # Results, 'CLint estimates from HLM and rCYP'
+    label("Total CYP content of the human liver microsome pool; per mg protein (pmol/mg)") # Results, 'CLint estimates from HLM and rCYP'
     fumic <- fixed(0.72)
     label("Fraction of maraviroc unbound in human liver microsomes, measured at 1.5 mg/mL protein (unitless)") # Results, 'CLint estimates from HLM and rCYP'
     prot_inc <- fixed(0.1)

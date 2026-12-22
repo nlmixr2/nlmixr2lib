@@ -102,7 +102,7 @@ Suleiman_2018_risankizumab <- function() {
     # which reports 19% CV. Same authorship group, same drug, 2018 phase I-II
     # cohort is a strict subset of the 2019 pooled cohort. See vignette
     # Assumptions and deviations.
-    propSd <- 0.19;  label("Proportional residual error (SD, fraction); carried from Suleiman 2019")  # non-paper provenance: sibling Suleiman_2019_risankizumab
+    propSd <- 0.19;  label("Proportional residual error; carried from Suleiman 2019 (fraction)")  # non-paper provenance: sibling Suleiman_2019_risankizumab
   })
   model({
     # Individual PK parameters. Reference subject: 70 kg, ALB 40 g/L. Covariate

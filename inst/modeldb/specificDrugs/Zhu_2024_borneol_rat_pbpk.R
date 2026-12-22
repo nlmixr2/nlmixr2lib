@@ -210,7 +210,7 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     # PS_i = PS_rat * (W_i / W_rat), a LINEAR body-weight scaling (Equation 13
     # as printed carries no exponent). See the vignette Errata.
     # ------------------------------------------------------------------
-    PS <- fixed(0.5) ; label("Adipose permeability-surface product (mL/min) -- figure-derived")  # back-solved from Figure 4J (digitised); not reported in the paper
+    PS <- fixed(0.5) ; label("Adipose permeability-surface product; figure-derived (mL/min)")  # back-solved from Figure 4J (digitised); not reported in the paper
 
     # ------------------------------------------------------------------
     # Residual error. The paper performs SIMULATION only and never reports a
@@ -219,7 +219,7 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     # subjects whose parameter-variability magnitude is likewise never
     # reported, so no IIV is encoded either. See the vignette Errata.
     # ------------------------------------------------------------------
-    propSd <- fixed(0) ; label("Proportional residual error (fraction; ZERO - not reported in source)")
+    propSd <- fixed(0) ; label("Proportional residual error; ZERO - not reported in source (fraction)")
   })
 
   model({

@@ -604,8 +604,13 @@ knitr::kable(
 stopifnot(
   nrow(auc_chk) == 3L * n_per_arm,
   # Same drawn parameters on both sides: the difference is pure trapezoidal /
-  # extrapolation error, so a tight all() bound is the correct assertion.
-  all(abs(auc_chk$pct_diff) < 1)
+  # extrapolation error, so a tight all() bound is the correct assertion. Its
+  # size depends on the most extreme absorption draw (omega^2 = 0.92 on Ka):
+  # the fastest absorbers (Ka 3-16 /h against a median near 0.55) peak inside
+  # one 0.25 h step and come out up to 1.2% low, and a very slow absorber
+  # (flip-flop) came out 1.0% high. Over 21 seeds the worst subject ranged
+  # 0.52-1.18%; the median subject is within 0.05%.
+  all(abs(auc_chk$pct_diff) < 1.5)
 )
 ```
 

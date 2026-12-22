@@ -137,7 +137,7 @@ Cojutti_2022_dalbavancin <- function() {
     lvp <- log(9.52); label("Peripheral volume of distribution V2 (L)") # Cojutti 2022 Table 2 Final Model: V2 = 9.52 L (RSE 19.0%)
 
     # Covariate effect, applied as cl = exp(lcl) * exp(e_crcl_cl * CRCL).
-    e_crcl_cl <- 0.0043; label("Exponential coefficient of CRCL on CL (per mL/min/1.73 m^2; uncentered)") # Cojutti 2022 Table 2 Final Model: beta CLcr-CL = 0.0043 (RSE 28.9%)
+    e_crcl_cl <- 0.0043; label("Exponential coefficient of CRCL on CL; uncentered (1/(mL/min/1.73 m^2))") # Cojutti 2022 Table 2 Final Model: beta CLcr-CL = 0.0043 (RSE 28.9%)
 
     # Inter-individual variability. Table 2 heads this block 'Random Effects
     # (Inter-patient %CV)', so each value is a coefficient of variation of a

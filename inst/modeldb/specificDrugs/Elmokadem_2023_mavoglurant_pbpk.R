@@ -40,6 +40,7 @@ Elmokadem_2023_mavoglurant_pbpk <- function() {
   )
   vignette <- "Elmokadem_2023_mavoglurant_pbpk"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- "venous"
 
   covariateData <- list(
     WT = list(
@@ -134,43 +135,43 @@ Elmokadem_2023_mavoglurant_pbpk <- function() {
     fu <- fixed(0.028) ; label("Fraction unbound in plasma (unitless)")                            # supplement mavoPBPKGenODE.stan: fup = 0.028
 
     # ---- Cardiac output ---------------------------------------------------
-    qc_coef <- fixed(187)  ; label("Cardiac output coefficient (mL/min at 1 kg)")                  # supplement mavoPBPKGenODE.stan: CO = (187.00*WT^0.81)*60/1000, from White et al (1968)
+    qc_coef <- fixed(187)  ; label("Cardiac output coefficient; at 1 kg (mL/min)")                  # supplement mavoPBPKGenODE.stan: CO = (187.00*WT^0.81)*60/1000, from White et al (1968)
     e_wt_qc <- fixed(0.81) ; label("Body-weight exponent on cardiac output (unitless)")            # supplement mavoPBPKGenODE.stan: CO = (187.00*WT^0.81)*60/1000
 
     # ---- Fractional organ blood flows (fraction of cardiac output) --------
     # The supplement writes each as <pct>*CO/100; the fractions are recorded here.
-    fq_heart    <- fixed(0.040) ; label("Fractional blood flow, heart (fraction of cardiac output)")     # supplement: QHT = 4.0*CO/100
-    fq_brain    <- fixed(0.120) ; label("Fractional blood flow, brain (fraction of cardiac output)")     # supplement: QBR = 12.0*CO/100
-    fq_muscle   <- fixed(0.170) ; label("Fractional blood flow, muscle (fraction of cardiac output)")    # supplement: QMU = 17.0*CO/100
-    fq_adipose  <- fixed(0.050) ; label("Fractional blood flow, adipose (fraction of cardiac output)")   # supplement: QAD = 5.0*CO/100
-    fq_skin     <- fixed(0.050) ; label("Fractional blood flow, skin (fraction of cardiac output)")      # supplement: QSK = 5.0*CO/100
-    fq_spleen   <- fixed(0.030) ; label("Fractional blood flow, spleen (fraction of cardiac output)")    # supplement: QSP = 3.0*CO/100
-    fq_pancreas <- fixed(0.010) ; label("Fractional blood flow, pancreas (fraction of cardiac output)")  # supplement: QPA = 1.0*CO/100
-    fq_liver    <- fixed(0.255) ; label("Fractional blood flow, total liver (fraction of cardiac output)") # supplement: QLI = 25.5*CO/100
-    fq_stomach  <- fixed(0.010) ; label("Fractional blood flow, stomach (fraction of cardiac output)")   # supplement: QST = 1.0*CO/100
-    fq_gut      <- fixed(0.140) ; label("Fractional blood flow, gut (fraction of cardiac output)")       # supplement: QGU = 14.0*CO/100
-    fq_bone     <- fixed(0.050) ; label("Fractional blood flow, bone (fraction of cardiac output)")      # supplement: QBO = 5.0*CO/100
-    fq_kidney   <- fixed(0.190) ; label("Fractional blood flow, kidney (fraction of cardiac output)")    # supplement: QKI = 19.0*CO/100
+    fq_heart    <- fixed(0.040) ; label("Fractional blood flow, heart; fraction of cardiac output (fraction)")     # supplement: QHT = 4.0*CO/100
+    fq_brain    <- fixed(0.120) ; label("Fractional blood flow, brain; fraction of cardiac output (fraction)")     # supplement: QBR = 12.0*CO/100
+    fq_muscle   <- fixed(0.170) ; label("Fractional blood flow, muscle; fraction of cardiac output (fraction)")    # supplement: QMU = 17.0*CO/100
+    fq_adipose  <- fixed(0.050) ; label("Fractional blood flow, adipose; fraction of cardiac output (fraction)")   # supplement: QAD = 5.0*CO/100
+    fq_skin     <- fixed(0.050) ; label("Fractional blood flow, skin; fraction of cardiac output (fraction)")      # supplement: QSK = 5.0*CO/100
+    fq_spleen   <- fixed(0.030) ; label("Fractional blood flow, spleen; fraction of cardiac output (fraction)")    # supplement: QSP = 3.0*CO/100
+    fq_pancreas <- fixed(0.010) ; label("Fractional blood flow, pancreas; fraction of cardiac output (fraction)")  # supplement: QPA = 1.0*CO/100
+    fq_liver    <- fixed(0.255) ; label("Fractional blood flow, total liver; fraction of cardiac output (fraction)") # supplement: QLI = 25.5*CO/100
+    fq_stomach  <- fixed(0.010) ; label("Fractional blood flow, stomach; fraction of cardiac output (fraction)")   # supplement: QST = 1.0*CO/100
+    fq_gut      <- fixed(0.140) ; label("Fractional blood flow, gut; fraction of cardiac output (fraction)")       # supplement: QGU = 14.0*CO/100
+    fq_bone     <- fixed(0.050) ; label("Fractional blood flow, bone; fraction of cardiac output (fraction)")      # supplement: QBO = 5.0*CO/100
+    fq_kidney   <- fixed(0.190) ; label("Fractional blood flow, kidney; fraction of cardiac output (fraction)")    # supplement: QKI = 19.0*CO/100
 
     # ---- Fractional organ volumes (fraction of body weight) ---------------
     # The supplement writes each as (<pct>*WT/100)/<density>; the volume
     # fraction and the density are recorded separately so both are auditable.
-    fvol_lung     <- fixed(0.0076) ; label("Fractional volume, lung (kg per kg body weight)")            # supplement: VLU = (0.76*WT/100)/1.051
-    fvol_heart    <- fixed(0.0047) ; label("Fractional volume, heart (kg per kg body weight)")           # supplement: VHT = (0.47*WT/100)/1.030
-    fvol_brain    <- fixed(0.0200) ; label("Fractional volume, brain (kg per kg body weight)")           # supplement: VBR = (2.00*WT/100)/1.036
-    fvol_muscle   <- fixed(0.4000) ; label("Fractional volume, muscle (kg per kg body weight)")          # supplement: VMU = (40.00*WT/100)/1.041
-    fvol_adipose  <- fixed(0.2142) ; label("Fractional volume, adipose (kg per kg body weight)")         # supplement: VAD = (21.42*WT/100)/0.916
-    fvol_skin     <- fixed(0.0371) ; label("Fractional volume, skin (kg per kg body weight)")            # supplement: VSK = (3.71*WT/100)/1.116
-    fvol_spleen   <- fixed(0.0026) ; label("Fractional volume, spleen (kg per kg body weight)")          # supplement: VSP = (0.26*WT/100)/1.054
-    fvol_pancreas <- fixed(0.0014) ; label("Fractional volume, pancreas (kg per kg body weight)")        # supplement: VPA = (0.14*WT/100)/1.045
-    fvol_liver    <- fixed(0.0257) ; label("Fractional volume, liver (kg per kg body weight)")           # supplement: VLI = (2.57*WT/100)/1.040
-    fvol_stomach  <- fixed(0.0021) ; label("Fractional volume, stomach (kg per kg body weight)")         # supplement: VST = (0.21*WT/100)/1.050
-    fvol_gut      <- fixed(0.0144) ; label("Fractional volume, gut (kg per kg body weight)")             # supplement: VGU = (1.44*WT/100)/1.043
-    fvol_bone     <- fixed(0.1429) ; label("Fractional volume, bone (kg per kg body weight)")            # supplement: VBO = (14.29*WT/100)/1.990
-    fvol_kidney   <- fixed(0.0044) ; label("Fractional volume, kidney (kg per kg body weight)")          # supplement: VKI = (0.44*WT/100)/1.050
-    fvol_arterial <- fixed(0.0281) ; label("Fractional volume, arterial blood (kg per kg body weight)")  # supplement: VAB = (2.81*WT/100)/1.040
-    fvol_venous   <- fixed(0.0562) ; label("Fractional volume, venous blood (kg per kg body weight)")    # supplement: VVB = (5.62*WT/100)/1.040
-    fvol_other    <- fixed(0.0386) ; label("Fractional volume, rest of body (kg per kg body weight)")    # supplement: VRB = (3.86*WT/100)/1.040
+    fvol_lung     <- fixed(0.0076) ; label("Fractional volume, lung; per kg body weight (kg/kg)")            # supplement: VLU = (0.76*WT/100)/1.051
+    fvol_heart    <- fixed(0.0047) ; label("Fractional volume, heart; per kg body weight (kg/kg)")           # supplement: VHT = (0.47*WT/100)/1.030
+    fvol_brain    <- fixed(0.0200) ; label("Fractional volume, brain; per kg body weight (kg/kg)")           # supplement: VBR = (2.00*WT/100)/1.036
+    fvol_muscle   <- fixed(0.4000) ; label("Fractional volume, muscle; per kg body weight (kg/kg)")          # supplement: VMU = (40.00*WT/100)/1.041
+    fvol_adipose  <- fixed(0.2142) ; label("Fractional volume, adipose; per kg body weight (kg/kg)")         # supplement: VAD = (21.42*WT/100)/0.916
+    fvol_skin     <- fixed(0.0371) ; label("Fractional volume, skin; per kg body weight (kg/kg)")            # supplement: VSK = (3.71*WT/100)/1.116
+    fvol_spleen   <- fixed(0.0026) ; label("Fractional volume, spleen; per kg body weight (kg/kg)")          # supplement: VSP = (0.26*WT/100)/1.054
+    fvol_pancreas <- fixed(0.0014) ; label("Fractional volume, pancreas; per kg body weight (kg/kg)")        # supplement: VPA = (0.14*WT/100)/1.045
+    fvol_liver    <- fixed(0.0257) ; label("Fractional volume, liver; per kg body weight (kg/kg)")           # supplement: VLI = (2.57*WT/100)/1.040
+    fvol_stomach  <- fixed(0.0021) ; label("Fractional volume, stomach; per kg body weight (kg/kg)")         # supplement: VST = (0.21*WT/100)/1.050
+    fvol_gut      <- fixed(0.0144) ; label("Fractional volume, gut; per kg body weight (kg/kg)")             # supplement: VGU = (1.44*WT/100)/1.043
+    fvol_bone     <- fixed(0.1429) ; label("Fractional volume, bone; per kg body weight (kg/kg)")            # supplement: VBO = (14.29*WT/100)/1.990
+    fvol_kidney   <- fixed(0.0044) ; label("Fractional volume, kidney; per kg body weight (kg/kg)")          # supplement: VKI = (0.44*WT/100)/1.050
+    fvol_arterial <- fixed(0.0281) ; label("Fractional volume, arterial blood; per kg body weight (kg/kg)")  # supplement: VAB = (2.81*WT/100)/1.040
+    fvol_venous   <- fixed(0.0562) ; label("Fractional volume, venous blood; per kg body weight (kg/kg)")    # supplement: VVB = (5.62*WT/100)/1.040
+    fvol_other    <- fixed(0.0386) ; label("Fractional volume, rest of body; per kg body weight (kg/kg)")    # supplement: VRB = (3.86*WT/100)/1.040
 
     # ---- Organ densities --------------------------------------------------
     density_lung     <- fixed(1.051) ; label("Tissue density, lung (kg/L)")            # supplement: VLU = (0.76*WT/100)/1.051
@@ -200,7 +201,7 @@ Elmokadem_2023_mavoglurant_pbpk <- function() {
     # STATISTICAL MODEL section: observed concentrations are lognormally
     # distributed about the prediction with variance sigma^2 on the log scale
     # (supplement: logCObs ~ normal(log(cHatObs), sigma)).
-    expSd <- 0.32 ; label("Lognormal residual error, SD on the log scale")  # Table 1 sigma 0.32 (0.298, 0.345)
+    expSd <- 0.32 ; label("Lognormal residual error, SD on the log scale (unitless)")  # Table 1 sigma 0.32 (0.298, 0.345)
   })
 
   model({

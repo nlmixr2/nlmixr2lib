@@ -50,6 +50,7 @@ Mukherjee_2018_amlodipine <- function() {
   )
   vignette <- "Mukherjee_2018_amlodipine"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "central")
 
   covariateData <- list(
     WT = list(
@@ -197,7 +198,7 @@ Mukherjee_2018_amlodipine <- function() {
     # after 10 mg, i.e. 10 mg / 303 ng*h/mL = 33.0 L/h.
 
     lvc <- fixed(log(854.88))
-    label("Systemic compartment volume vc (L) at the 82.2 kg reference weight")
+    label("Systemic compartment volume vc at the 82.2 kg reference weight (L)")
     # Table 1: Vd = 21.4 L/kg and V_SAC = 11 L/kg. In the Simcyp minimal-PBPK
     # layout the systemic compartment holds the balance of the steady-state
     # volume, so vc = (21.4 - 11) L/kg * 82.2 kg = 854.88 L. The liver and
@@ -205,7 +206,7 @@ Mukherjee_2018_amlodipine <- function() {
     # subtracted; together they are under 0.3% of this volume.
 
     lvp <- fixed(log(904.2))
-    label("Single adjusting compartment volume vp (L) at the 82.2 kg reference weight")
+    label("Single adjusting compartment volume vp at the 82.2 kg reference weight (L)")
     # Table 1, 'Optimized parameters': V_SAC = 11 L/kg; 11 * 82.2 = 904.2 L.
 
     lq <- fixed(log(90))
@@ -245,7 +246,7 @@ Mukherjee_2018_amlodipine <- function() {
     # Figure S2 Lua script, 'A'; Table 3 prints 8.25 mmHg.
 
     lfcirc <- fixed(log(1.76))
-    label("Frequency of the baseline systolic blood pressure oscillation (cycles/day)")
+    label("Frequency of the baseline systolic blood pressure oscillation (1/day)")
     # Table 3: circadian frequency f = 1.76 1/day. Cross-checks against the
     # Lua script's angular frequency om = 0.463 1/h, since
     # 2 * pi * 1.76 / 24 = 0.4608 1/h.
@@ -255,7 +256,7 @@ Mukherjee_2018_amlodipine <- function() {
     # Table 3 and Figure S2 Lua script: keo = 0.049 1/h.
 
     slope_drug <- fixed(-3.145)
-    label("Linear effect of amlodipine on systolic blood pressure (mmHg per ng/mL)")
+    label("Linear effect of amlodipine on systolic blood pressure (mmHg/(ng/mL))")
     # Table 3: m = -3.145 mmHg*mL/ng. Cross-checks exactly against the Lua
     # script's molar form m = -1285.93 mmHg/uM, since
     # 3.145 * 408.88 g/mol = 1285.93.

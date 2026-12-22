@@ -1,8 +1,8 @@
 indirect_circ_1cpt_stim_kout_kin_t <- function() {
-  description <- "One compartment indirect response model with stimulation of kout and circadian kin_t.Parameterized using rate cosntants"
-  depends <- c("vc", "ic50")
+  description <- "One compartment indirect response model with stimulation of kout and circadian kin_t. Parameterized using rate constants."
   reference <- "nlmixr2lib template"
   units <- list(time = "time_unit", dosing = "dose_unit", concentration = "conc_unit/vol_unit")
+  dosing <- c("depot", "central")
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
@@ -14,18 +14,20 @@ indirect_circ_1cpt_stim_kout_kin_t <- function() {
   )
 
   ini({
-    lka  <- 0.45 ; label("Absorption rate (Ka)")
-    lkel <- 0.534; label("elimination rate (1/d)")
-    lrm  <- 0.62; label ("Mean Baseline for drug response (mesor)(Rm)")
-    lra  <- 0.62; label ("Amplitude of drug response (Ra)")
-    ltacro  <- 0.62; label ("peak time (Acrophase) (Tz)")
-    lec50 <- 0.67; label("Drug concentration producing 50% of maximum stimulation at effect site (ec50)")
-    lemax <- 0.85; label("Maximum effect attributed to drug (emax)")
-    lkout <- 0.34; label("First-order rate constant for loss of drug response")
-    lfdepot <- 0.4; label("Bioavailability (F)")
+    lka  <- 0.45 ; label("Absorption rate; Ka (1/time_unit)")
+    lvc  <- 3.45 ; label("Central volume of distribution; Vc (vol_unit)")
+    lkel <- 0.534; label("elimination rate (1/day)")
+    lrm  <- 0.62; label ("Mean Baseline for drug response; mesor; Rm (not stated)")
+    lra  <- log(0.46); label ("Amplitude of drug response; Ra (not stated)")
+    ltacro  <- 0.62; label ("peak time; Acrophase; Tz (time_unit)")
+    lec50 <- 0.67; label("Drug concentration producing 50% of maximum stimulation at effect site; ec50 (conc_unit/vol_unit)")
+    lemax <- 0.85; label("Maximum effect attributed to drug; emax (not stated)")
+    lkout <- 0.34; label("First-order rate constant for loss of drug response (1/time_unit)")
+    lfdepot <- 0.4; label("Bioavailability; F (fraction)")
     propSd <- 0.5 ; label("Proportional residual error (fraction)")
   })
   model({
+    vc  <- exp(lvc)
     ka  <- exp(lka)
     kel <- exp(lkel)
     rm <- exp(lrm)
@@ -42,7 +44,10 @@ indirect_circ_1cpt_stim_kout_kin_t <- function() {
     d/dt(depot)      <- -ka*depot
     f(depot)         <- fdepot
     d/dt(central)    <- ka*depot -kel*central
-    d/dt(effect) <- kin_t - kout*(1+emax*Cc/(Cc + ic50))*effect
+    # Baseline at t = 0, where rxode2 starts when record times are positive. A negative
+    # first time, or rxSetIni0(FALSE), starts at the first record, off the baseline phase.
+    effect(0) <- rm + ra*cos(0.2616*(0 - tacro))
+    d/dt(effect) <- kin_t - kout*(1+emax*Cc/(Cc + ec50))*effect
     
     Cc ~ prop(propSd)
   })

@@ -416,11 +416,15 @@ correctly the two *total* receptor pools must stay pinned at their baselines for
 all time, for any dose. This is a structural identity, so it is asserted tightly.
 
 ```{r qeconst-massbalance}
+# qeconst has three endpoints (Cc, RA, RB); observation rows sit on the central
+# state with dvid = 1 (Cc), and every endpoint is still returned as a column.
 tobs <- c(0.001, seq(0.05, 120, by = 0.05))
 qc <- rxode2::rxSolve(
   qeconst,
   rxode2::et(amt = 250 * MG_TO_NMOL, cmt = "depot_iv", time = 0) |>
-    rxode2::et(tobs, cmt = "Cc"),
+    rxode2::et(tobs, cmt = "central") |>
+    as.data.frame() |>
+    dplyr::mutate(dvid = ifelse(evid == 0, 1L, NA_integer_)),
   omega = NA, sigma = NA, returnType = "data.frame", atol = 1e-14, rtol = 1e-12
 ) |>
   distinct(time, .keep_all = TRUE) |>
@@ -485,7 +489,9 @@ for (k in 1:3) {
 # time-zero measurement slightly when an i.v. bolus is mimicked by a short
 # infusion (Methods, "Implementation of the QE approximation with an i.v.
 # administration").
-ev5 <- rxode2::et(ev5, c(0.001, seq(0.02, 4 * t_opt, by = 0.02)), cmt = "Cc")
+ev5 <- rxode2::et(ev5, c(0.001, seq(0.02, 4 * t_opt, by = 0.02)), cmt = "central") |>
+  as.data.frame() |>
+  dplyr::mutate(dvid = ifelse(evid == 0, 1L, NA_integer_))
 
 s5 <- rxode2::rxSolve(qeconst, ev5,
   omega = NA, sigma = NA,
@@ -644,7 +650,9 @@ set.seed(20260922)
 rxode2::rxSetSeed(20260922)
 N <- 200
 ev_iiv <- rxode2::et(amt = 250 * MG_TO_NMOL, cmt = "depot_iv", time = 0) |>
-  rxode2::et(c(0.001, seq(0.5, 40, by = 0.5)), cmt = "Cc")
+  rxode2::et(c(0.001, seq(0.5, 40, by = 0.5)), cmt = "central") |>
+  as.data.frame() |>
+  dplyr::mutate(dvid = ifelse(evid == 0, 1L, NA_integer_))
 
 s_iiv <- rxode2::rxSolve(qeconst, ev_iiv, nSub = N, returnType = "data.frame")
 

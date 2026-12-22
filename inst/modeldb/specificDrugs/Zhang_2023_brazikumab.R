@@ -3,6 +3,7 @@ Zhang_2023_brazikumab <- function() {
   reference <- "Zhang N, Chan ML, Li J, Brohawn PZ, Sun B, Vainshtein I, Roskos LK, Faggioni R, Savic RM. Combining pharmacometric models with predictive and prognostic biomarkers for precision therapy in Crohn's disease: A case study of brazikumab. CPT Pharmacometrics Syst Pharmacol. 2023;12(12):1945-1959. doi:10.1002/psp4.13044"
   vignette <- "Zhang_2023_brazikumab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -141,7 +142,7 @@ Zhang_2023_brazikumab <- function() {
 
     # Covariate effects (Zhang 2023 Table 2 with the parameterisation given in
     # footnotes a and b).
-    e_alb_cl         <- -1.32;  label("Power exponent of baseline albumin on CL (centred at 39 g/L)")  # Table 2: effect of baseline albumin on CL = -1.32 (RSE 40%)
+    e_alb_cl         <- -1.32;  label("Power exponent of baseline albumin on CL; centred at 39 g/L (unitless)")  # Table 2: effect of baseline albumin on CL = -1.32 (RSE 40%)
     e_dis_healthy_cl <- -0.362; label("Healthy-participant fractional change in CL (fraction)")                   # Table 2: effect of health status on CL = -0.362 (RSE 10%)
     e_male_vc        <-  0.214; label("Male fractional change in Vc vs. the female reference (fraction)")         # Table 2: effect of male gender on Vc = 0.214 (RSE 37%)
 

@@ -262,7 +262,7 @@ Assmus_2025_benznidazole <- function() {
     # Methods, Population pharmacokinetic analysis (i)). Table 2 reports
     # the VARIANCE, so the log-scale SD is sqrt(0.076) = 0.2757, i.e.
     # about 28% CV on the arithmetic scale.
-    expSd <- sqrt(0.076); label("Residual error SD on the log-transformed concentration scale (log-normal)")  # Assmus 2025 Table 2: "Variance of residual error, sigma 0.076" (RSE 9.3%; bootstrap 95% CI 0.051-0.106)
+    expSd <- sqrt(0.076); label("Residual error SD on the log-transformed concentration scale; log-normal (unitless)")  # Assmus 2025 Table 2: "Variance of residual error, sigma 0.076" (RSE 9.3%; bootstrap 95% CI 0.051-0.106)
   })
 
   model({

@@ -1,0 +1,515 @@
+---
+title: "Doxorubicin implant after thermal ablation (Al-Zu'bi 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Doxorubicin implant after thermal ablation (Al-Zu'bi 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Al-Zu'bi and Mohan (2020) model a combination treatment for solid tumours: a
+doxorubicin-loaded implant placed at the centre of a tumour after incomplete
+radiofrequency (thermal) ablation. Ablation destroys the vasculature and the
+tumour cells in a central zone but leaves a thin rim of viable tumour cells
+(the "risk region"). The implant then releases doxorubicin, which spreads
+through the ablated zone, where nothing removes it, and reaches the rim, where
+it kills the remaining tumour cells.
+
+The model couples:
+
+* the steady-state interstitial fluid pressure and velocity (Darcy's law with
+  Starling filtration from the microvessels and lymphatic drainage in normal
+  tissue);
+* diffusion-convection-reaction equations for free and albumin-bound
+  extracellular doxorubicin, with loss through the microvessels (and
+  lymphatics in normal tissue);
+* saturable uptake into tumour cells and an Emax kill of tumour cells driven by
+  the intracellular concentration, on top of logistic growth;
+* a biexponential (burst + sustained) release from the implant.
+
+The geometry is spherically symmetric: a 2-cm tumour with the implant
+(radius 1.5 mm) at its centre and a 5-mm shell of normal tissue around it. The
+authors solved the equations by finite elements in COMSOL Multiphysics. Because
+the problem depends only on the distance from the centre, the packaged model
+uses the method of lines: the radius is split into 133 spherical shells, each
+holding one ODE state per species.
+
+* Citation: `r readModelDb("AlZubi_2020_doxorubicin_implant_qsp")()$reference`
+* Article: <https://doi.org/10.1038/s41598-020-76123-0> (open access,
+  PMC7653950). The paper has no supplementary material. No correction notice
+  was found in Europe PMC or Crossref as of 2026-12-01.
+
+# Population
+
+This is a simulation model with no subjects. All parameter values are taken
+from the literature (Tables 2-5 of the paper, which cite mostly rodent and human
+tumour and tissue measurements). The authors compared the drug-transport part
+against published doxorubicin concentrations measured around polymer implants
+in ablated liver tumours (their Figure 4). That comparison used a reduced model
+with an apparent diffusivity and elimination rate, and is not reproduced here
+(see Assumptions and deviations). The paper simulates three tumours (90%
+ablated, 80% ablated, not ablated) and three sustained-release rate constants
+(1, 5 and 25 x 10^-6 1/s), each over 96 h.
+
+# Source trace
+
+| Element | Source | Value / form |
+|---|---|---|
+| Darcy's law and fluid mass balance | Eq. 1-7 | `-k lap(P) = 0` (ablated), `phi_v` (tumour), `phi_v - phi_l` (normal) |
+| Starling filtration, lymph drainage | Eq. 3-4 | `phi_v = L_v S/V (P_v - P - sigma (pi_v - pi_i))`, `phi_l = L_l S_l/V (P - P_l)` |
+| Pressure boundary conditions | Eq. 23-28 | no flux at the centre; continuity of `P` and `k dP/dr`; `P(r_n) = P_inf` |
+| Free doxorubicin transport | Eq. 8-12 | diffusion-convection-reaction, region-wise `D`, binding, cellular flux, loss `gamma` |
+| Loss rate `gamma` | Eq. 9-10, 17 | 0 (ablated), `P S/V` (tumour), `P S/V + phi_l` (normal) |
+| Bound doxorubicin transport | Eq. 16-17 | as free, minus binding, with bound-drug `D` and `P` |
+| Cellular influx / efflux | Eq. 12-15 | `V_max C_ex/(C_ex + k_e phi_e)`, `V_max C_c/(C_c + k_c)` |
+| Tumour-cell density | Eq. 18-19 | `(k_gr - k_dr) D_c - K D_c - k_m D_c^2`, `K = k_max C_c/(C_c + EC50)` |
+| Implant release | Eq. 20-21, 34 | `M(t) = M0 W_inf (1 - f e^(-k_f t) - (1 - f) e^(-k_s t))`, flux at `r_0` |
+| Flux / concentration continuity, outer no-flux | Eq. 29-33 | used at every shell face |
+| Geometry | Model geometry section | tumour radius 10 mm, normal shell 5 mm, implant radius 1.5 mm, ablated radius 0.8 or 0.9 x 10 mm |
+| `lfdepot`, `logitfrel`, `lka_fast`, `lka_slow` | Table 3 | `W_inf = 1`, `f = 0.1`, `k_f = 5e-4 1/s`, `k_s = 1-25e-6 1/s` (default 5e-6), `M0 = 5 mg` (dose) |
+| `dfree_*`, `dbound_*` | Table 5 | 5.34e-10 / 3.40e-10 / 1.58e-10 and 13.95e-12 / 8.89e-12 / 4.17e-12 m^2/s |
+| `kbind_alb`, `kunbind_alb` | Table 5 | 0.833 and 0.278 1/s |
+| `pfree_*`, `pbound_*` | Table 5 | 1e-6 / 3.33e-7 and 7.8e-9 / 2.6e-9 m/s |
+| `sv_*`, `lp_*`, `lsv_nor`, `khyd_*` | Table 4 | 10000 / 7000 1/m; 2.1e-11 / 2.7e-12 m/(Pa s); 4.17e-7 1/(Pa s); 3.1e-14 / 6.4e-15 m^2/(Pa s) |
+| `pv`, `pi_vas`, `pi_tum`, `pi_nor`, `sigma_*`, `plym` | Table 4 | 2080, 2666, 2000, 1333 Pa; 0.82 / 0.91; 0 Pa |
+| `pinf` | Eq. 28 | not printed; 0 Pa (see Assumptions) |
+| `vmax_cell`, `ke_cell`, `kc_cell`, `phie` | Table 2 | 4.67e-3 ng/(s 10^5 cells), 2.19e-4 kg/m^3, 1.37 ng/10^5 cells, 0.4 |
+| `dc0`, `kgrow`, `kdeath`, `kcrowd`, `kmax`, `ec50` | Table 2 | 1e10 10^5 cells/m^3, 5.78e-6, 2.78e-6 1/s, 3e-16 m^3/(s 10^5 cells), 1.67e-5 1/s, 0.5 ng/10^5 cells |
+
+# Discretisation
+
+The shells are graded: 0.05 mm wide next to the implant (1.5-2.5 mm) and across
+the 7.5-10.5 mm band that holds the ablation boundary and the tumour / normal
+interface, widening to 0.5 mm at the outer edge. The spatial profile has to be
+resolved: the free-drug penetration length into perfused tissue,
+`sqrt(D/gamma)`, is only about 0.2 mm (`sqrt(3.4e-10 / 0.01)` m in the
+tumour), while the drug crosses the 6-7 mm ablated zone over tens of hours.
+Pressure varies over a similar 0.1-0.4 mm layer at the tumour boundary. The
+ablation boundary must fall on a shell face, so `fabl` can be 0 or a multiple
+of 0.005 from 0.75 to 1.
+
+The steady-state pressure has a closed form in each region: `u = r (P - P_e)`
+satisfies `u'' = alpha^2 u`. The model evaluates it directly, so it does not
+need pressure states. Diffusion across a face uses the two half-shell
+resistances in series, which gives the flux- and concentration-continuity
+conditions (Eq. 29-32) at the region interfaces. Convection uses the
+interstitial velocity at the face.
+
+Convergence was checked by halving every shell width (266 shells), comparing
+the headline outputs for the nine simulated scenarios:
+
+| Output (worst case over the 9 scenarios) | 133 shells vs 266 shells |
+|---|---|
+| Tumour survival fraction at 96 h | within 0.5% |
+| Peak risk-region mean free / bound / intracellular doxorubicin | within 0.3% |
+| Peak normal-tissue mean doxorubicin (ablated tumours; Table 1) | within 3% |
+| Mean interstitial pressure, tumour / normal tissue | within 0.1% / 0.6% |
+
+```{r model}
+mod <- readModelDb("AlZubi_2020_doxorubicin_implant_qsp")
+mod_ui <- rxode2::rxode2(mod)
+
+# Shell faces (mm); the same grid as the model file.
+seg <- function(a, b, h) seq(a, b, by = h)
+faces <- unique(round(c(
+  seg(1.5, 2.5, 0.05), seg(2.5, 3.5, 0.1), seg(3.5, 6.5, 0.25),
+  seg(6.5, 7.5, 0.1), seg(7.5, 10.5, 0.05), seg(10.5, 11.5, 0.1),
+  seg(11.5, 13.5, 0.25), seg(13.5, 15, 0.5)
+), 6))
+n_shell <- length(faces) - 1
+r_mid <- (faces[-1] + faces[-length(faces)]) / 2
+stopifnot(n_shell == 133)
+```
+
+# Simulation
+
+Each scenario is one deterministic solve: 5 mg doxorubicin given as two
+simultaneous records into `depot` (burst fraction) and `depot2` (sustained
+fraction). Observations sit on the first tissue shell, `free_slab1`; every
+output column (risk-region means, survival, pressures) is returned on those
+rows.
+
+```{r simulate}
+obs_times <- sort(unique(c(seq(0, 96, by = 1), 0.25, 0.5)))
+ev <- rxode2::et(amt = 5, cmt = "depot") |>
+  rxode2::et(amt = 5, cmt = "depot2") |>
+  rxode2::et(time = obs_times, cmt = "free_slab1")
+
+scen <- expand.grid(fabl = c(0.9, 0.8, 0), ks = c(1e-6, 5e-6, 25e-6))
+scen$tumour <- factor(
+  c("0.9" = "90% ablated", "0.8" = "80% ablated", "0" = "Not ablated")[as.character(scen$fabl)],
+  levels = c("90% ablated", "80% ablated", "Not ablated")
+)
+scen$treatment <- sprintf("ks = %g 1/s", scen$ks)
+trt_levels <- sprintf("ks = %g 1/s", c(1e-6, 5e-6, 25e-6))
+
+sims <- lapply(seq_len(nrow(scen)), function(i) {
+  m_i <- mod_ui |>
+    rxode2::ini(fabl = scen$fabl[i], lka_slow = log(scen$ks[i] * 3600))
+  s <- as.data.frame(rxode2::rxSolve(m_i, ev, atol = 1e-12, rtol = 1e-8, maxsteps = 1e6))
+  s$tumour <- scen$tumour[i]
+  s$treatment <- scen$treatment[i]
+  s$scenario <- i
+  s
+})
+sim_wide <- dplyr::bind_rows(sims)
+
+sim <- sim_wide |>
+  dplyr::select(
+    scenario, tumour, treatment, time, released, cfree_risk, cbound_risk,
+    cintra_risk, surv_frac, cfree_normal, cbound_normal,
+    ifp_mean_tumor, ifp_mean_normal
+  )
+```
+
+## Mass balance of the implant
+
+The cumulative release must equal Eq. 20 exactly.
+
+```{r mass-balance}
+chk <- sim |>
+  dplyr::filter(tumour == "90% ablated") |>
+  dplyr::mutate(
+    ks = c(1e-6, 5e-6, 25e-6)[match(treatment, sprintf("ks = %g 1/s", c(1e-6, 5e-6, 25e-6)))],
+    closed = 5 * (1 - 0.1 * exp(-5e-4 * 3600 * time) - 0.9 * exp(-ks * 3600 * time))
+  )
+stopifnot(max(abs(chk$released - chk$closed)) < 1e-6)
+knitr::kable(
+  chk |>
+    dplyr::filter(time %in% c(1, 24, 96)) |>
+    dplyr::select(treatment, time, released, closed) |>
+    dplyr::rename("Time (h)" = time, "Released, model (mg)" = released, "Eq. 20 (mg)" = closed),
+  digits = 3, caption = "Cumulative doxorubicin released from the implant."
+)
+```
+
+# Replicate published figures
+
+## Interstitial fluid pressure and velocity (Figure 3)
+
+Figure 3 shows the non-ablated tumour. The text gives the mean and maximum
+tumour pressure (1466 and 1533 Pa) and the mean normal-tissue pressure (50 Pa).
+
+```{r fig3}
+s_na <- sim_wide |> dplyr::filter(scenario == 3, time == 0)
+prs <- unlist(s_na[1, paste0("prs", seq_len(n_shell))])
+vel <- unlist(s_na[1, paste0("vel", seq_len(n_shell - 1))])
+ifp <- data.frame(
+  quantity = c("Mean tumour IFP (Pa)", "Maximum tumour IFP (Pa)", "Mean normal-tissue IFP (Pa)", "Peak interstitial velocity (m/s)"),
+  paper = c(1466, 1533, 50, 4.6e-8),
+  model = c(s_na$ifp_mean_tumor, max(prs), s_na$ifp_mean_normal, max(vel))
+)
+stopifnot(
+  abs(ifp$model[1] / 1466 - 1) < 0.01,
+  abs(ifp$model[2] / 1533 - 1) < 0.01,
+  abs(ifp$model[3] / 50 - 1) < 0.05
+)
+knitr::kable(ifp, digits = 10, caption = "Interstitial fluid pressure (IFP) and velocity, non-ablated tumour. The peak velocity was digitised from Figure 3b.")
+
+pd <- dplyr::bind_rows(
+  data.frame(r = r_mid, value = prs, panel = "(a) Pressure (Pa)"),
+  data.frame(r = faces[2:n_shell], value = vel, panel = "(b) Velocity (m/s)")
+)
+ggplot(pd, aes(r, value)) +
+  geom_line() +
+  geom_vline(xintercept = 10, linetype = "dashed", colour = "red") +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(x = "Distance from tumour centre (mm)", y = NULL,
+       caption = "Replicates Figure 3 of Al-Zu'bi 2020 (non-ablated tumour).")
+```
+
+## Risk-region extracellular and intracellular doxorubicin (Figures 5 and 7a)
+
+```{r fig5}
+ts <- sim |>
+  dplyr::filter(tumour == "90% ablated") |>
+  dplyr::select(treatment, time, cfree_risk, cbound_risk, cintra_risk) |>
+  tidyr::pivot_longer(c(cfree_risk, cbound_risk, cintra_risk)) |>
+  dplyr::mutate(name = factor(name,
+    levels = c("cfree_risk", "cbound_risk", "cintra_risk"),
+    labels = c("Free, extracellular (kg/m^3)", "Bound, extracellular (kg/m^3)", "Intracellular (ng/10^5 cells)")
+  ))
+ggplot(ts, aes(time, value, colour = factor(treatment, trt_levels))) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y", ncol = 3) +
+  labs(x = "Time (h)", y = "Spatial mean in the risk region", colour = NULL,
+       caption = "Replicates Figures 5a, 5b and 7a of Al-Zu'bi 2020 (90% ablated tumour).") +
+  theme(legend.position = "bottom")
+```
+
+The bound / free ratio approaches `k_a/k_d = 3.0`, the "approximately
+three-fold higher amplitude" the text reports. In the published Figures 5 and
+7 the legend labels of the 1 and 25 x 10^-6 1/s curves appear to be swapped:
+the text says the faster implant gives the higher and earlier peak, and the
+curve labelled 1 x 10^-6 1/s is the highest and earliest. The comparison in the
+PKNCA section below reads the curves with the labels corrected.
+
+## Spatial profiles (Figures 6, 7b and 8)
+
+```{r profiles}
+prof_at <- function(scenarios, t, prefix) {
+  sim_wide |>
+    dplyr::filter(scenario %in% scenarios, time == t) |>
+    dplyr::select(tumour, treatment, dplyr::starts_with(prefix)) |>
+    tidyr::pivot_longer(dplyr::starts_with(prefix), names_to = "shell", values_to = "value") |>
+    dplyr::mutate(k = as.integer(sub(prefix, "", shell)), r = r_mid[k])
+}
+# Figure 6: free doxorubicin at 96 h; ks = 25e-6 1/s
+p6 <- prof_at(7:9, 96, "free_slab")
+ggplot(p6, aes(r - 1.5, value, linetype = tumour)) +
+  geom_line() +
+  coord_cartesian(xlim = c(0, 13.5), ylim = c(0, 0.01)) +
+  labs(x = "Distance from implant surface (mm)", y = "Free doxorubicin (kg/m^3)", linetype = NULL,
+       caption = "Replicates Figure 6 of Al-Zu'bi 2020 (t = 96 h; ks = 25e-6 1/s assumed).")
+```
+
+At 96 h with the fastest implant, the 80% ablated tumour has
+`r signif(p6$value[p6$tumour == "80% ablated" & p6$k == 1], 3)` kg/m^3 at the
+first shell, against about 8.4e-3 kg/m^3 at the implant surface in Figure 6. The
+profile falls almost linearly to near zero at the ablation boundary (6.5 mm from
+the implant surface), as in the figure. The other two release rates leave
+about 25-40 times more drug in the ablated zone at 96 h, so Figure 6 matches only the
+25 x 10^-6 1/s implant. The paper does not say which release rate the figure
+uses.
+
+```{r fig7b}
+p7 <- prof_at(c(1, 4, 7), 12, "intracell_slab") |>
+  dplyr::filter(r > 9, r < 10)
+ggplot(p7, aes(r - 9, value, colour = factor(treatment, trt_levels))) +
+  geom_line() +
+  labs(x = "Distance from inner boundary of risk region (mm)", y = "Intracellular doxorubicin (ng/10^5 cells)", colour = NULL,
+       caption = "Replicates Figure 7b of Al-Zu'bi 2020 (90% ablated tumour, t = 12 h).") +
+  theme(legend.position = "bottom")
+```
+
+```{r fig8}
+p8 <- dplyr::bind_rows(lapply(c(12, 24, 48, 96), function(t) {
+  prof_at(c(2, 5, 8), t, "tumor_slab") |> dplyr::mutate(time = t)
+})) |>
+  dplyr::filter(r > 8, r < 10)
+ggplot(p8, aes(r - 8, value, colour = factor(treatment, trt_levels), group = interaction(treatment, time))) +
+  geom_line() +
+  geom_text(data = p8 |> dplyr::filter(treatment == "ks = 1e-06 1/s", abs(r - 8.275) < 1e-9),
+            aes(label = paste0(time, " h")), colour = "black", nudge_y = 4e8, size = 3) +
+  labs(x = "Distance from inner boundary of risk region (mm)", y = "Tumour-cell density (10^5 cells/m^3)", colour = NULL,
+       caption = "Replicates Figure 8 of Al-Zu'bi 2020 (80% ablated tumour).") +
+  theme(legend.position = "bottom")
+```
+
+## Tumour survival (Figure 9)
+
+```{r fig9}
+ggplot(sim, aes(time, surv_frac, colour = factor(treatment, trt_levels), linetype = tumour)) +
+  geom_line() +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Time (h)", y = "Tumour survival fraction", colour = NULL, linetype = NULL,
+       caption = "Replicates Figure 9 of Al-Zu'bi 2020.") +
+  theme(legend.position = "bottom", legend.box = "vertical")
+
+# Figure 9 end points digitised by the maintainers (t = 96 h).
+fig9 <- tibble::tribble(
+  ~tumour, ~treatment, ~paper,
+  "90% ablated", "ks = 1e-06 1/s", 0.10,
+  "90% ablated", "ks = 5e-06 1/s", 0.045,
+  "90% ablated", "ks = 2.5e-05 1/s", 0.04,
+  "80% ablated", "ks = 1e-06 1/s", 0.50,
+  "80% ablated", "ks = 5e-06 1/s", 0.415,
+  "80% ablated", "ks = 2.5e-05 1/s", 0.42,
+  "Not ablated", "ks = 1e-06 1/s", 0.91,
+  "Not ablated", "ks = 5e-06 1/s", 0.91,
+  "Not ablated", "ks = 2.5e-05 1/s", 0.91
+)
+surv96 <- sim |>
+  dplyr::filter(time == 96) |>
+  dplyr::mutate(tumour = as.character(tumour)) |>
+  dplyr::select(tumour, treatment, model = surv_frac) |>
+  dplyr::left_join(fig9, by = c("tumour", "treatment"))
+abl <- surv96 |> dplyr::filter(tumour != "Not ablated")
+stopifnot(
+  nrow(surv96) == 9,
+  max(abs(abl$model - abl$paper)) < 0.05
+)
+knitr::kable(
+  surv96 |> dplyr::rename("Tumour" = tumour, "Release" = treatment, "Model" = model, "Figure 9" = paper),
+  digits = 3, caption = "Tumour survival fraction at 96 h."
+)
+```
+
+The ablated tumours reproduce Figure 9 to within 0.03 at 96 h, including the
+finding that the 5 and 25 x 10^-6 1/s implants end at the same survival. The
+non-ablated tumour ends at about 0.97 against 0.91 in Figure 9; see
+Assumptions and deviations.
+
+## Peak doxorubicin in normal tissue (Table 1)
+
+Table 1 lists the "maximum DOX concentration in the normal tissue". The model
+reproduces it as the peak over time of the volume-averaged concentration in the
+5-mm normal-tissue shell.
+
+```{r table1}
+tab1 <- tibble::tribble(
+  ~tumour, ~treatment, ~free_paper, ~bound_paper,
+  "90% ablated", "ks = 1e-06 1/s", 58.9e-8, 176e-8,
+  "90% ablated", "ks = 5e-06 1/s", 202e-8, 608e-8,
+  "90% ablated", "ks = 2.5e-05 1/s", 430e-8, 1280e-8,
+  "80% ablated", "ks = 1e-06 1/s", 0.28e-8, 0.85e-8,
+  "80% ablated", "ks = 5e-06 1/s", 0.99e-8, 2.98e-8,
+  "80% ablated", "ks = 2.5e-05 1/s", 2.04e-8, 6.13e-8,
+  "Not ablated", "ks = 1e-06 1/s", 0.72e-12, 2.16e-12,
+  "Not ablated", "ks = 5e-06 1/s", 0.74e-12, 2.21e-12,
+  "Not ablated", "ks = 2.5e-05 1/s", 1.10e-12, 3.32e-12
+)
+peak_n <- sim |>
+  dplyr::mutate(tumour = as.character(tumour)) |>
+  dplyr::group_by(tumour, treatment) |>
+  dplyr::summarise(free_model = max(cfree_normal), bound_model = max(cbound_normal), .groups = "drop") |>
+  dplyr::left_join(tab1, by = c("tumour", "treatment")) |>
+  dplyr::mutate(free_ratio = free_model / free_paper, bound_ratio = bound_model / bound_paper)
+abl_n <- peak_n |> dplyr::filter(tumour == "90% ablated")
+stopifnot(
+  nrow(peak_n) == 9,
+  all(abl_n$free_ratio > 0.8 & abl_n$free_ratio < 1.4),
+  all(abl_n$bound_ratio > 0.8 & abl_n$bound_ratio < 1.4)
+)
+sci3 <- function(x) formatC(x, digits = 3, format = "g")
+knitr::kable(
+  peak_n |>
+    dplyr::select(tumour, treatment, free_paper, free_model, free_ratio, bound_paper, bound_model, bound_ratio) |>
+    dplyr::mutate(dplyr::across(c(free_paper, free_model, bound_paper, bound_model), sci3)) |>
+    dplyr::rename(
+      "Tumour" = tumour, "Release" = treatment,
+      "Free, Table 1" = free_paper, "Free, model" = free_model, "Free ratio" = free_ratio,
+      "Bound, Table 1" = bound_paper, "Bound, model" = bound_model, "Bound ratio" = bound_ratio
+    ),
+  digits = 3,
+  caption = "Peak normal-tissue doxorubicin (kg/m^3): Table 1 vs model."
+)
+```
+
+For the 90% ablated tumour the model is within 6% of Table 1 at the two faster
+release rates and 27% above it at the slowest. For the 80% ablated tumour it is
+about 15-60% above, a small miss for a quantity that falls about 200-fold per extra
+millimetre of rim. The non-ablated rows of Table 1 (about 1e-12 kg/m^3,
+almost independent of the release rate) are at the numerical noise floor of
+the authors' solver; the model gives values near 1e-22 kg/m^3, effectively
+zero.
+
+# PKNCA validation
+
+PKNCA reads the peak (Cmax) and time of peak (Tmax) of the risk-region mean
+concentrations in the 90% ablated tumour. The reference values were digitised
+by the maintainers from Figures 5a, 5b and 7a, with the legend labels of the
+1 and 25 x 10^-6 1/s curves swapped (see above).
+
+```{r pknca}
+nca_in <- sim |>
+  dplyr::filter(tumour == "90% ablated") |>
+  dplyr::select(scenario, treatment, time, cfree_risk, cbound_risk, cintra_risk) |>
+  tidyr::pivot_longer(c(cfree_risk, cbound_risk, cintra_risk), names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(analyte = c(cfree_risk = "free", cbound_risk = "bound", cintra_risk = "intracellular")[analyte]) |>
+  dplyr::rename(id = scenario) |>
+  dplyr::filter(!is.na(conc))
+
+conc_obj <- PKNCA::PKNCAconc(nca_in, conc ~ time | analyte + treatment + id)
+dose_df <- nca_in |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = 5)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 96, cmax = TRUE, tmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~analyte, ~treatment, ~cmax, ~tmax,
+  "free", "ks = 2.5e-05 1/s", 2.68e-3, 25,
+  "free", "ks = 5e-06 1/s", 1.21e-3, 38,
+  "free", "ks = 1e-06 1/s", 0.35e-3, 55,
+  "bound", "ks = 2.5e-05 1/s", 8.05e-3, 25,
+  "bound", "ks = 5e-06 1/s", 3.6e-3, 39,
+  "bound", "ks = 1e-06 1/s", 1.03e-3, 55,
+  "intracellular", "ks = 2.5e-05 1/s", 15.2, 42,
+  "intracellular", "ks = 5e-06 1/s", 12.1, 61,
+  "intracellular", "ks = 1e-06 1/s", 5.2, 70
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = c("analyte", "treatment"),
+  units = c(cmax = "kg/m^3 or ng/10^5 cells", tmax = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Risk-region mean doxorubicin, 90% ablated tumour: model vs Figures 5 and 7a. * differs by more than 20%.")
+```
+
+At 5 and 25 x 10^-6 1/s the peaks are within about 10% of the figures, and
+the times of peak are within a few hours, except the 5 x 10^-6 1/s free and
+bound peaks, which come 6-7 h earlier. With the slowest implant
+(1 x 10^-6 1/s) the model peaks early (about 20 h) at about 0.5e-3 kg/m^3,
+from the 0.5-mg burst. The published curve instead rises slowly to a broad
+0.35e-3 kg/m^3 maximum near 55 h. The cause could not be identified from the
+paper; the parameters were not adjusted to close the gap.
+
+# Assumptions and deviations
+
+- **Method of lines instead of finite elements.** The spherically symmetric
+  PDEs are discretised into 133 graded shells (convergence table above). The
+  `<tissue>_slab<n>` convention describes equal-width slabs; graded shells are
+  used here because the steep layers are less than 0.5 mm thick, while the
+  domain spans 13.5 mm.
+- **Outer pressure `P_inf` (Eq. 28) is not printed.** It is set to 0 Pa, equal
+  to the printed lymphatic pressure. This reproduces the Figure 3 means (1466 and
+  50 Pa) and the drop in pressure at 15 mm seen in Figure 3a. The value affects
+  only a 0.1-mm layer at the outer edge.
+- **Steady-state pressure in closed form.** COMSOL solved the pressure
+  numerically. The model uses the exact radial solution, with the inner no-flux
+  condition at the ablation boundary (or at the implant surface without
+  ablation). In the ablated zone, which has no fluid source, the pressure is
+  constant and the velocity is zero.
+- **Bound-drug loss term.** Eq. 16 prints the loss of bound doxorubicin as
+  `gamma_i C_exi`, but the text defines that symbol as the bound concentration,
+  and Eq. 17 gives the bound-drug loss rate. The loss is applied to the bound
+  concentration, with Eq. 9's regional structure (zero in the ablated zone, plus
+  lymphatic drainage in normal tissue).
+- **Cells only in the viable tumour.** Cellular uptake and the cell-kill
+  equations apply only in the non-ablated tumour. The paper gives tumour-cell
+  parameters only, and treats normal-tissue exposure through the extracellular
+  concentration (Table 1, against an IC50).
+- **Concentration and flux units.** Extracellular concentrations are per tissue
+  volume in kg/m^3, matching the paper's tables and figures. Eq. 8 and Eq. 21
+  print g/m^3 and g/(s m^2), but the figures, Table 1 and the IC50 are in
+  kg/m^3. The cellular flux `D_c (zeta_eff - zeta_inf)`, in ng/(s m^3), is
+  converted to kg/(s m^3). With these units, the model reproduces the published
+  magnitudes (Figures 5, 6, 7 and 9, Table 1).
+- **Table 1 is a spatial mean.** The tabulated "maximum DOX concentration in
+  the normal tissue" agrees with the peak of the volume-averaged normal-tissue
+  concentration. The peak local concentration, at the tumour boundary, is
+  about 30 times higher.
+- **Figure 6 release rate.** The paper does not say which release rate Figure 6
+  uses; only 25 x 10^-6 1/s reproduces it.
+- **Legend swap in Figures 5 and 7.** The 1 and 25 x 10^-6 1/s labels are read
+  as swapped, consistent with the text.
+- **Non-ablated tumour survival.** The model ends at about 0.97, against 0.91
+  in Figure 9. The model's kill zone ends about 3 mm from the centre, as does
+  the blue ring in Figure 10c. Volume-weighted over the whole 10-mm tumour, a
+  zone that size cannot give a survival fraction of 0.91. Figure 9 also shows no
+  kill in the non-ablated tumour before about 8 h, while Figure 10c already shows
+  a depleted halo at 6 h. The two figures appear inconsistent, so the
+  difference was not pursued further.
+- **Not reproduced:** the comparison with experimental doxorubicin data around
+  implants in ablated liver tumours (Figure 4). It used a reduced model with an
+  apparent diffusivity and elimination rate, and implant parameters taken
+  from the cited experiment that the paper does not print.
+- Fluid density and viscosity (Table 4) are listed but do not enter the
+  equations (Darcy's law uses the hydraulic conductivity directly), so they are
+  not model parameters.

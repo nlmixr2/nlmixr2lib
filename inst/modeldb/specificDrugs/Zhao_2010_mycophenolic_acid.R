@@ -83,7 +83,7 @@ Zhao_2010_mycophenolic_acid <- function() {
     # reasonable agreement the reported values in transplant patients
     # ranging from 137 l to 496 l'.
     lvc     <- log(22.3);         label("Apparent central volume V1/F (L)")                                           # Table 3 V1/F = 22.3 L
-    lvp     <- fixed(log(250));   label("Apparent peripheral volume V2/F (L), 250 L")                        # Table 3 V2/F = 250 L (fixed)
+    lvp     <- fixed(log(250));   label("Apparent peripheral volume V2/F; 250 L (L)")                        # Table 3 V2/F = 250 L (fixed)
     lq      <- log(18.8);         label("Apparent inter-compartment clearance Q/F (L/h)")                             # Table 3 Q/F = 18.8 L/h
 
     # Apparent oral clearance. The paper writes
@@ -92,7 +92,7 @@ Zhao_2010_mycophenolic_acid <- function() {
     # log of q1 (the typical-CL anchor before the ALB factor multiplies in
     # 0.430 at reference ALB to give 22.5 * 0.430 = 9.675 L/h, matching the
     # abstract value 9.7 L/h).
-    lcl     <- log(22.5);         label("Apparent oral clearance anchor q1 (L/h); CL/F = q1 * (WT/23.5)^q2 * [1-q3*(ALB/38.6)]")  # Table 3 q1 = 22.5 L/h
+    lcl     <- log(22.5);         label("Apparent oral clearance anchor q1; CL/F = q1 * (WT/23.5)^q2 * [1-q3*(ALB/38.6)] (L/h)")  # Table 3 q1 = 22.5 L/h
 
     # Covariate effects. e_wt_cl is the power exponent (q2) of the WT/23.5
     # ratio on CL/F. e_alb_cl is the linear coefficient (q3) of the
@@ -120,7 +120,7 @@ Zhao_2010_mycophenolic_acid <- function() {
     # used for the residual random effects'; Table 3 reports 44.6% as the
     # 'Residual proportional' magnitude. Encoded as a proportional SD
     # (fractional) on the linear-space concentration.
-    propSd   <- 0.446;            label("Proportional residual SD (fraction of Cc)")                                  # Table 3 Residual proportional = 44.6%
+    propSd   <- 0.446;            label("Proportional residual SD; fraction of Cc (fraction)")                                  # Table 3 Residual proportional = 44.6%
   })
 
   model({

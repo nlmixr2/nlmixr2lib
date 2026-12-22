@@ -24,7 +24,7 @@ Areberg_2006_escitalopram <- function() {
     ),
     CYP2C19 = list(
       description = "CYP2C19 metabolic-activity proxy (urinary S/R-mephenytoin ratio after a single 100 mg dose of racemic mephenytoin; Methods 'CYP2C19 Phenotyping')",
-      units = "(unitless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = "Time-fixed per subject (one-time probe-substrate assay). Higher S/R ratio indicates LOWER CYP2C19 activity because high CYP2C19 activity selectively metabolizes S-mephenytoin and lowers the residual S enantiomer in urine; the model uses a linear-additive deviation form centered on the population mean ratio of 0.769, and a NEGATIVE coefficient on the (CYP2C19 - 0.769) deviation so that subjects with higher S/R ratio have lower apparent escitalopram clearance. This orientation is the OPPOSITE of the dextromethorphan-probe CYP2D6 / CYP3A4 columns (where higher value = higher activity); see covariate-columns.md CYP2C19 entry Notes.",
@@ -62,8 +62,8 @@ Areberg_2006_escitalopram <- function() {
 
     # Covariate-effect coefficients (linear-additive deviation form;
     # 'Mean normalized (centered) covariate values were used.', Methods p E16).
-    e_wt_vc       <-  12;  label("Weight effect on V/F (linear-additive coefficient, L per kg of (WT - 79))")     # Areberg 2006 Table 3 (theta_7, 12 L/kg, RSE 26%) / Eq. 1
-    e_cyp2c19_cl <- -17;  label("CYP2C19 effect on CL/F (linear-additive coefficient, L/h per unit of (CYP2C19 - 0.769); negative because higher S/R ratio = lower CYP2C19 activity)")  # Areberg 2006 Table 3 (theta_8 magnitude 17 L/h, RSE 23%) / Eq. 2; sign biologically inferred -- higher S/R-mephenytoin ratio indicates LOWER CYP2C19 activity, so a positive deviation in CYP2C19 lowers escitalopram clearance.
+    e_wt_vc       <-  12;  label("Weight effect on V/F; linear-additive coefficient, of (WT - 79) (L/kg)")     # Areberg 2006 Table 3 (theta_7, 12 L/kg, RSE 26%) / Eq. 1
+    e_cyp2c19_cl <- -17;  label("CYP2C19 effect on CL/F; linear-additive coefficient, per unit of (CYP2C19 - 0.769); negative because higher S/R ratio = lower CYP2C19 activity (L/h)")  # Areberg 2006 Table 3 (theta_8 magnitude 17 L/h, RSE 23%) / Eq. 2; sign biologically inferred -- higher S/R-mephenytoin ratio indicates LOWER CYP2C19 activity, so a positive deviation in CYP2C19 lowers escitalopram clearance.
 
     # Inter-individual variability (omega^2 = log(CV^2 + 1)).
     # Final-model CV%: V/F = 17, CL/F = 34, ka = 148; diagonal covariance

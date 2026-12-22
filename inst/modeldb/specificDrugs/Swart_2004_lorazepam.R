@@ -84,8 +84,8 @@ Swart_2004_lorazepam <- function() {
     lq        <- log(36.3);   label("Intercompartmental clearance Q (L/h)")               # Swart 2004 Table 4 Model-with-covariates: 36.3
 
     # Covariate effects (linear-scale slopes; Swart 2004 Table 4 Model-with-covariates).
-    e_peep_cl <- 0.417;   label("Additive linear slope of (PEEP - 5) on CL for no-alcohol stratum (L/h per mmHg, subtractive)")  # Swart 2004 Table 4: coefficient in CL = 4.13 - (PEEP - 5) * 0.417
-    e_age_vp  <- 2.07;    label("Additive linear slope of (AGE - 58) on Vss / V2 (L per year, subtractive)")                     # Swart 2004 Table 4: coefficient in Vss = 156 - (age - 58) * 2.07
+    e_peep_cl <- 0.417;   label("Additive linear slope of (PEEP - 5) on CL for no-alcohol stratum; subtractive (L/h/mmHg)")  # Swart 2004 Table 4: coefficient in CL = 4.13 - (PEEP - 5) * 0.417
+    e_age_vp  <- 2.07;    label("Additive linear slope of (AGE - 58) on Vss / V2; subtractive (L/year)")                     # Swart 2004 Table 4: coefficient in Vss = 156 - (age - 58) * 2.07
 
     # Inter-individual variability (Swart 2004 Table 4 Model-with-covariates CV %).
     # The paper assumes a proportional, log-normal distribution for IIV (Methods,

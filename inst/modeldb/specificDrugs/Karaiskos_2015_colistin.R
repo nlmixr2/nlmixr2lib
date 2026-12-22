@@ -71,10 +71,10 @@ Karaiskos_2015_colistin <- function() {
     # with lcl_nonren in model() (paper reports identical 16% IIV / 40% IOV on
     # both CL_NR and Sl_CRCL, consistent with a single shared eta on a common
     # CMS-clearance scale factor).
-    e_crcl_cl_renal <- 0.541;   label("CMS renal CL slope on CrCL (L/h per L/h; unitless)") # Karaiskos 2015 Table 2: Sl_CRCL = 0.541 (16% RSE); note Table 2 footnote also reports 0.510 when CrCL is not capped at 150 mL/min
+    e_crcl_cl_renal <- 0.541;   label("CMS renal CL slope on CrCL; unitless (L/h/(L/h))") # Karaiskos 2015 Table 2: Sl_CRCL = 0.541 (16% RSE); note Table 2 footnote also reports 0.510 when CrCL is not capped at 150 mL/min
 
-    lvc        <- log(1.42);    label("CMS central volume of distribution Vc (L; shared by CMS1 and CMS2)") # Karaiskos 2015 Table 2: V1 = 1.42 L (13% RSE)
-    lvp        <- log(12.5);    label("CMS peripheral volume of distribution Vp (L; shared by CMS1 and CMS2)") # Karaiskos 2015 Table 2: V2 = 12.5 L (10% RSE)
+    lvc        <- log(1.42);    label("CMS central volume of distribution Vc; shared by CMS1 and CMS2 (L)") # Karaiskos 2015 Table 2: V1 = 1.42 L (13% RSE)
+    lvp        <- log(12.5);    label("CMS peripheral volume of distribution Vp; shared by CMS1 and CMS2 (L)") # Karaiskos 2015 Table 2: V2 = 12.5 L (10% RSE)
     lq         <- log(550);     label("CMS1 inter-compartmental clearance Q1 (L/h)") # Karaiskos 2015 Table 2: Q1 = 550 L/h (31% RSE)
     lq_cms2    <- log(7.75);    label("CMS2 inter-compartmental clearance Q2 (L/h)") # Karaiskos 2015 Table 2: Q2 = 7.75 L/h (11% RSE)
 

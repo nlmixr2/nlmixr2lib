@@ -184,8 +184,8 @@ Bustinduy_2016_praziquantel <- function() {
     # supplemental item is Figure S1 (a side-effect frequency plot). Carried as
     # fixed(0) rather than invented -- see vignette Errata.
     # ------------------------------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual SD (fraction; 0 -- not reported in the source)")
-    addSd  <- fixed(0); label("Additive residual SD (mg/L; 0 -- not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual SD; 0 -- not reported in the source (fraction)")
+    addSd  <- fixed(0); label("Additive residual SD; 0 -- not reported in the source (mg/L)")
   })
 
   model({

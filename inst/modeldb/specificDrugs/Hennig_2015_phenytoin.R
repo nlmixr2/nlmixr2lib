@@ -3,6 +3,7 @@ Hennig_2015_phenytoin <- function() {
   reference <- "Hennig S, Norris R, Tu Q, van Breda K, Riney K, Foster K, Lister B, Charles B. Population Pharmacokinetics of Phenytoin in Critically Ill Children. J Clin Pharmacol. 2015;55(3):355-364. doi:10.1002/jcph.417"
   vignette <- "Hennig_2015_phenytoin"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -54,15 +55,15 @@ Hennig_2015_phenytoin <- function() {
     lvc  <- log(447);  label("Volume of distribution for unbound phenytoin at 70 kg (L)")  # Table 2: V2 = 447 L/70 kg
     lvp  <- fixed(log(2.8));        label("Volume of distribution for bound phenytoin at 70 kg, plasma albumin volume (L)")  # Table 2: V3 = 2.8 L/70 kg, fixed
     lka  <- fixed(log(0.225));      label("First-order oral absorption rate constant (1/h)")  # Methods p359 / Table 2: ka = 0.225 1/h, fixed after sensitivity analysis
-    lpub <- log(8.23); label("Unbound-bound partition coefficient at reference albumin 35 g/L (dimensionless)")  # Table 2: PUB = 8.23 at ALB = 35 g/L
+    lpub <- log(8.23); label("Unbound-bound partition coefficient at reference albumin 35 g/L (unitless)")  # Table 2: PUB = 8.23 at ALB = 35 g/L
     lteq <- fixed(log(1.1e-4));     label("Half-life of unbound-bound equilibration, 0.4 s (h)")  # Methods p358: Teq fixed to 0.4 s = 1.1e-4 h
-    logitfdepot <- log(0.63 / (1 - 0.63));  label("Logit-transformed oral bioavailability (logit-scale; F = 0.63)")  # Table 2: F1 = 63 percent (logit-transformed in NONMEM run186 to keep F in [0,1])
+    logitfdepot <- log(0.63 / (1 - 0.63));  label("Logit-transformed oral bioavailability; logit-scale; F = 0.63 (unitless)")  # Table 2: F1 = 63 percent (logit-transformed in NONMEM run186 to keep F in [0,1])
 
     # Covariate effects
     e_wt_cl   <- fixed(0.75); label("Allometric exponent on CL (unitless)")  # Methods p357 and p360 final equation: CL_i = CL * (WT/70)^0.75
     e_wt_vc   <- fixed(1);    label("Allometric exponent on V2 (unitless)")  # Methods p360: V2_i = V2 * (WT/70)
     e_wt_vp   <- fixed(1);    label("Allometric exponent on V3 (unitless)")  # Methods p360: V3_i = 2.8 * (WT/70)
-    e_alb_pub <- 0.00737;     label("Linear slope of PUB on (ALB - 35), per g/L")   # Table 2 and equation p360: PUB = 8.23 * (1 + 0.00737 * (ALB - 35))
+    e_alb_pub <- 0.00737;     label("Linear slope of PUB on (ALB - 35) (1/(g/L))")   # Table 2 and equation p360: PUB = 8.23 * (1 + 0.00737 * (ALB - 35))
 
     # IIV. Hennig 2015 reports CV percent equivalent to 100 * sqrt(omega^2) for
     # log-normal etas; values below are omega^2 derived from Table 2 final-model

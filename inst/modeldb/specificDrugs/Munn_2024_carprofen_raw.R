@@ -113,10 +113,10 @@ Munn_2024_carprofen_raw <- function() {
     # not the true terminal half-life of the two-compartment system, which
     # is 27.3 h for this parameter set.)
     # ------------------------------------------------------------------
-    lvc  <- log(0.045)   ; label("Central volume of distribution Vc (log L/kg)")            # Suppl Table S1 raw: Central Volume = 0.045 L/kg (SE 0.0021, RSE 4.69%)
-    lcl  <- log(0.0016)  ; label("Clearance from central CL (log L/h/kg)")                  # Suppl Table S1 raw: Clearance = 0.0016 L/h.kg (SE 0.000088, RSE 5.54%)
-    lk12 <- log(0.11)    ; label("Rate constant central -> peripheral1 k12 (log 1/h)")      # Suppl Table S1 raw: k12 = 0.11 /h (SE 0.044, RSE 40.7%)
-    lk21 <- log(0.30)    ; label("Rate constant peripheral1 -> central k21 (log 1/h)")      # Suppl Table S1 raw: k21 = 0.3 /h (SE 0.096, RSE 32.2%)
+    lvc  <- log(0.045)   ; label("Central volume of distribution Vc (L/kg)")            # Suppl Table S1 raw: Central Volume = 0.045 L/kg (SE 0.0021, RSE 4.69%)
+    lcl  <- log(0.0016)  ; label("Clearance from central CL (L/h/kg)")                  # Suppl Table S1 raw: Clearance = 0.0016 L/h.kg (SE 0.000088, RSE 5.54%)
+    lk12 <- log(0.11)    ; label("Rate constant central -> peripheral1 k12 (1/h)")      # Suppl Table S1 raw: k12 = 0.11 /h (SE 0.044, RSE 40.7%)
+    lk21 <- log(0.30)    ; label("Rate constant peripheral1 -> central k21 (1/h)")      # Suppl Table S1 raw: k21 = 0.3 /h (SE 0.096, RSE 32.2%)
 
     # ------------------------------------------------------------------
     # Tissue-cage rate constants. The 6 cm cage is the reference level:
@@ -124,8 +124,8 @@ Munn_2024_carprofen_raw <- function() {
     # and "... k31 for Cage Size 6 cm" as 0* (Monolix's fixed-reference
     # marker), with a single estimated offset for the 10 cm cage.
     # ------------------------------------------------------------------
-    lk13 <- log(0.052)   ; label("Rate constant central -> tissue cage k13, 6 cm cage (log 1/h)")   # Suppl Table S1 raw: k13 = 0.052 /h (SE 0.013, RSE 25.3%)
-    lk31 <- log(0.22)    ; label("Rate constant out of tissue cage k31, 6 cm cage (log 1/h)")       # Suppl Table S1 raw: k31 = 0.22 /h (SE 0.078, RSE 35.8%)
+    lk13 <- log(0.052)   ; label("Rate constant central -> tissue cage k13, 6 cm cage (1/h)")   # Suppl Table S1 raw: k13 = 0.052 /h (SE 0.013, RSE 25.3%)
+    lk31 <- log(0.22)    ; label("Rate constant out of tissue cage k31, 6 cm cage (1/h)")       # Suppl Table S1 raw: k31 = 0.22 /h (SE 0.078, RSE 35.8%)
 
     # ------------------------------------------------------------------
     # Cage-length effects on the cage rate constants, 10 cm vs the 6 cm
@@ -186,9 +186,9 @@ Munn_2024_carprofen_raw <- function() {
     # model a typical-value / IIV-only simulator. See the vignette
     # "Assumptions and deviations" section.
     # ------------------------------------------------------------------
-    propSd         <- fixed(0) ; label("Proportional residual error, plasma (fraction; not reported by the source)")        # Not reported; see note above
-    propSd_Ccage6  <- fixed(0) ; label("Proportional residual error, 6 cm tissue cage (fraction; not reported)")            # Not reported; see note above
-    propSd_Ccage10 <- fixed(0) ; label("Proportional residual error, 10 cm tissue cage (fraction; not reported)")           # Not reported; see note above
+    propSd         <- fixed(0) ; label("Proportional residual error, plasma; not reported by the source (fraction)")        # Not reported; see note above
+    propSd_Ccage6  <- fixed(0) ; label("Proportional residual error, 6 cm tissue cage; not reported (fraction)")            # Not reported; see note above
+    propSd_Ccage10 <- fixed(0) ; label("Proportional residual error, 10 cm tissue cage; not reported (fraction)")           # Not reported; see note above
   })
 
   model({

@@ -112,24 +112,24 @@ deVriesSchultink_2018_trastuzumab_LVEF <- function() {
     # Schultink 2018 used Bruno 2005's fixed effects without re-estimation.
     lcl  <- fixed(log(0.225));   label("Trastuzumab linear CL for the Bruno 2005 reference subject (L/day)") # Bruno 2005 Table 3, inherited
     lvc  <- fixed(log(2.95));    label("Trastuzumab central volume V1 for the Bruno 2005 reference subject (L)") # Bruno 2005 Table 3, inherited
-    lq   <- fixed(log(0.4838));  label("Trastuzumab inter-compartmental Q (L/day) = K12 * V1")              # Bruno 2005 Table 3, inherited; K12 = 0.164 /day, V1 = 2.95 L
-    lvp  <- fixed(log(4.7901));  label("Trastuzumab peripheral volume Vp (L) = K12 * V1 / K21")              # Bruno 2005 Table 3, inherited; K21 = 0.101 /day
+    lq   <- fixed(log(0.4838));  label("Trastuzumab inter-compartmental Q; = K12 * V1 (L/day)")              # Bruno 2005 Table 3, inherited; K12 = 0.164 /day, V1 = 2.95 L
+    lvp  <- fixed(log(4.7901));  label("Trastuzumab peripheral volume Vp; = K12 * V1 / K21 (L)")              # Bruno 2005 Table 3, inherited; K21 = 0.101 /day
 
     # Bruno 2005 covariate effects on trastuzumab PK (also inherited
     # fixed). These are kept so that the per-subject trastuzumab profile
     # is consistent with Bruno 2005 even when WT / HER2_ECD vary; for the
     # de Vries Schultink 2018 cohort MET_GE4 is effectively 0 throughout.
     e_met_ge4_cl  <- fixed(0.221); label("Bruno 2005 MET_GE4 multiplicative-additive on linear CL (unitless)") # Bruno 2005 Table 3, MET on CL
-    e_her2_ecd_cl <- fixed(0.041); label("Bruno 2005 HER2_ECD power exponent on linear CL (unitless; reference 8.23 ng/mL, ECD capped at 200 ng/mL)") # Bruno 2005 Table 3, ECD on CL
-    e_wt_vc       <- fixed(0.556); label("Bruno 2005 WT power exponent on central volume V (unitless; reference 70 kg)")          # Bruno 2005 Table 3, WT on V
-    e_her2_ecd_vc <- fixed(0.105); label("Bruno 2005 HER2_ECD power exponent on V (unitless; reference 8.23 ng/mL, ECD capped at 200 ng/mL)") # Bruno 2005 Table 3, ECD on V
+    e_her2_ecd_cl <- fixed(0.041); label("Bruno 2005 HER2_ECD power exponent on linear CL; reference 8.23 ng/mL, ECD capped at 200 ng/mL (unitless)") # Bruno 2005 Table 3, ECD on CL
+    e_wt_vc       <- fixed(0.556); label("Bruno 2005 WT power exponent on central volume V; reference 70 kg (unitless)")          # Bruno 2005 Table 3, WT on V
+    e_her2_ecd_vc <- fixed(0.105); label("Bruno 2005 HER2_ECD power exponent on V; reference 8.23 ng/mL, ECD capped at 200 ng/mL (unitless)") # Bruno 2005 Table 3, ECD on V
 
     # LVEF effect-compartment PD parameters (de Vries Schultink 2018
     # Table 2, trastuzumab-LVEF model rows). Equations from p. 438:
     #   dCeff/dt = Ctrastuzumab - log(2)/T1/2rec * Ceff
     #   LVEF = LVEF0 * (1 - Ceff / (Ceff + EC50))
     # The PD parameters are estimated, not fixed.
-    llvef0   <- log(0.599);   label("LVEF baseline (fraction; pre-trastuzumab)")                    # Table 2: LVEF0 = 0.599, RSE 0.6%
+    llvef0   <- log(0.599);   label("LVEF baseline; pre-trastuzumab (fraction)")                    # Table 2: LVEF0 = 0.599, RSE 0.6%
     lthalfrec <- log(67.9);   label("LVEF recovery half-life T1/2rec (day)")                         # Table 2: T1/2rec = 67.9 days, RSE 17.2%
     lec50    <- log(2.18e5);  label("Trastuzumab effect-compartment sensitivity EC50 (mg/L)")        # Table 2: EC50 = 2.18e5 mg/L, RSE 23.4%
 
@@ -137,7 +137,7 @@ deVriesSchultink_2018_trastuzumab_LVEF <- function() {
     # troponin T) on EC50: power covariate with median-centered
     # normalisation (median = 18 ng/L). The exponent -1.16 means higher
     # troponin T peaks lower EC50 (increase sensitivity).
-    e_troponin_t_max_ec50 <- -1.16; label("TROPONIN_T_MAX power exponent on EC50 (unitless; reference median 18 ng/L)") # Table 2: maximum troponin T effect on EC50 = -1.16, RSE 23.4%
+    e_troponin_t_max_ec50 <- -1.16; label("TROPONIN_T_MAX power exponent on EC50; reference median 18 ng/L (unitless)") # Table 2: maximum troponin T effect on EC50 = -1.16, RSE 23.4%
 
     # Inter-individual variability (de Vries Schultink 2018 Table 2;
     # CV%). Block correlation between LVEF0 and EC50 with r = 0.585.

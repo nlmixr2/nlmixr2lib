@@ -347,10 +347,10 @@ OlssonGisleskog_2025_ibrutinib <- function() {
     # estimates as the attempts to re-estimate these effects led to
     # minimization terminated due to rounding errors".
     # -----------------------------------------------------------------------
-    lfdepot                    <- fixed(log(1))     ; label("Relative bioavailability F1 in the reference (modified-fasting or fed) state")  # Table 2 "F1 mod fast/fed (fixed)" = 1 FIX
-    e_fasted_strict_fdepot     <- fixed(0.666)      ; label("Strict-fasting multiplicative effect on F1 (ratio)")                            # Table 2 "F1 fast" = 0.666 FIX -- a 33.4% lower relative bioavailability than the modified-fasting/fed reference
-    e_conmed_cyp3a4_inh_fdepot <- fixed(1.59)       ; label("Concomitant CYP3A inhibitor multiplicative effect on F1 (ratio)")                # Table 2 "Effect of CYP3A inhibitors (ratio)" = 1.59 FIX in the final model (1.59, %SEM 4.82, when estimated in the previous model); Discussion paragraph 8 restates it as "a 59% increase in bioavailability"
-    e_age_fdepot               <- fixed(0.699)      ; label("Power effect of age on F1 (unitless, reference 65 years)")                       # Table 2 "Effect of age (power)" = 0.699 FIX in the final model (0.699, %SEM 19.2, when estimated in the previous model). The 65-year centering is NOT reported and was back-solved -- see the vignette Errata
+    lfdepot                    <- fixed(log(1))     ; label("Relative bioavailability F1 in the reference (modified-fasting or fed) state (unitless)")  # Table 2 "F1 mod fast/fed (fixed)" = 1 FIX
+    e_fasted_strict_fdepot     <- fixed(0.666)      ; label("Strict-fasting multiplicative effect on F1 (unitless)")                            # Table 2 "F1 fast" = 0.666 FIX -- a 33.4% lower relative bioavailability than the modified-fasting/fed reference
+    e_conmed_cyp3a4_inh_fdepot <- fixed(1.59)       ; label("Concomitant CYP3A inhibitor multiplicative effect on F1 (unitless)")                # Table 2 "Effect of CYP3A inhibitors (ratio)" = 1.59 FIX in the final model (1.59, %SEM 4.82, when estimated in the previous model); Discussion paragraph 8 restates it as "a 59% increase in bioavailability"
+    e_age_fdepot               <- fixed(0.699)      ; label("Power effect of age on F1; reference 65 years (unitless)")                       # Table 2 "Effect of age (power)" = 0.699 FIX in the final model (0.699, %SEM 19.2, when estimated in the previous model). The 65-year centering is NOT reported and was back-solved -- see the vignette Errata
 
     # -----------------------------------------------------------------------
     # Between-subject variability. Table 2 reports BSV as "%CV" for exactly
@@ -407,7 +407,7 @@ OlssonGisleskog_2025_ibrutinib <- function() {
     # refinement step, so it is possible that the final model's RUV differs
     # from 81.3%; no such value is reported. Recorded in the vignette Errata.
     # -----------------------------------------------------------------------
-    expSd <- fixed(0.813) ; label("Exponential residual error, SD on the log-transformed concentration scale")  # Results 3.1 "a residual variability (RUV) of 81.3%, determined from previous studies [15], was selected"
+    expSd <- fixed(0.813) ; label("Exponential residual error, SD on the log-transformed concentration scale (unitless)")  # Results 3.1 "a residual variability (RUV) of 81.3%, determined from previous studies [15], was selected"
   })
 
   model({

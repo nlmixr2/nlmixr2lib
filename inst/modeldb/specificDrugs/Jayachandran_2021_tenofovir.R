@@ -123,7 +123,7 @@ Jayachandran_2021_tenofovir <- function() {
     lvc <- log(679); label("Apparent central volume of distribution V2/F (L)")        # Table 1 'V 2 /F' = 679 L (RSE 11%)
     lq <- log(7.90); label("Apparent intercompartmental clearance Q/F (L/h)")         # Table 1 'Q/F' = 7.90 L/h (RSE 14%)
     lvp <- log(399); label("Apparent peripheral volume of distribution V3/F (L)")     # Table 1 'V 3 /F' = 399 L (RSE 12%)
-    lfrectal <- log(0.102); label("Relative bioavailability of the rectal route (oral = 1)") # Table 1 'F rectal' = 0.102 (RSE 17%)
+    lfrectal <- log(0.102); label("Relative bioavailability of the rectal route; oral = 1 (unitless)") # Table 1 'F rectal' = 0.102 (RSE 17%)
 
     # ------------------------------------------------------------------
     # Biophase effect compartments (Methods Eqs 1-4):
@@ -138,25 +138,25 @@ Jayachandran_2021_tenofovir <- function() {
     # Rectal tissue, TFV
     lke0_rt_oral <- fixed(log(0.01)); label("Rectal-tissue TFV equilibration rate, oral (1/h)")     # Table 1 'k o_P-RT' = 0.01 (fixed)
     lke0_rt_rectal <- fixed(log(0.0001)); label("Rectal-tissue TFV equilibration rate, rectal (1/h)") # Table 1 'k r_P-RT' = 0.0001 (fixed)
-    lppc_rt_oral <- log(2.05); label("Rectal-tissue:plasma TFV ratio, oral ((ng/mg)/(mcg/L))")      # Table 1 'R o_P-RT' = 2.05 (RSE 19%)
-    lppc_rt_rectal <- log(171); label("Rectal-tissue:plasma TFV ratio, rectal ((ng/mg)/(mcg/L))")   # Table 1 'R r_P-RT' = 171 (RSE 95%)
+    lppc_rt_oral <- log(2.05); label("Rectal-tissue:plasma TFV ratio, oral ((ng/mg)/(ug/L))")      # Table 1 'R o_P-RT' = 2.05 (RSE 19%)
+    lppc_rt_rectal <- log(171); label("Rectal-tissue:plasma TFV ratio, rectal ((ng/mg)/(ug/L))")   # Table 1 'R r_P-RT' = 171 (RSE 95%)
 
     # Rectal tissue, TFVdp
     lke0_rtm_oral <- fixed(log(0.0001)); label("Rectal-tissue TFVdp equilibration rate, oral (1/h)")   # Table 1 'k o_P-RTm' = 0.0001 (fixed)
     lke0_rtm_rectal <- fixed(log(0.01)); label("Rectal-tissue TFVdp equilibration rate, rectal (1/h)") # Table 1 'k r_P-RTm' = 0.01 (fixed)
-    lppc_rtm_oral <- log(530); label("Rectal-tissue:plasma TFVdp ratio, oral ((fmol/mg)/(mcg/L))")     # Table 1 'R o_P-RTm' = 530 (RSE 51%)
-    lppc_rtm_rectal <- log(540); label("Rectal-tissue:plasma TFVdp ratio, rectal ((fmol/mg)/(mcg/L))") # Table 1 'R r_P-RTm' = 540 (RSE 2%)
+    lppc_rtm_oral <- log(530); label("Rectal-tissue:plasma TFVdp ratio, oral ((fmol/mg)/(ug/L))")     # Table 1 'R o_P-RTm' = 530 (RSE 51%)
+    lppc_rtm_rectal <- log(540); label("Rectal-tissue:plasma TFVdp ratio, rectal ((fmol/mg)/(ug/L))") # Table 1 'R r_P-RTm' = 540 (RSE 2%)
 
     # MMC (rectal mucosal mononuclear cells), TFVdp
     lke0_mmc_oral <- log(0.0102); label("MMC TFVdp equilibration rate, oral (1/h)")    # Table 1 'k o_P-MMC' = 0.0102 (RSE 13%)
     lke0_mmc_rectal <- log(0.0606); label("MMC TFVdp equilibration rate, rectal (1/h)") # Table 1 'k r_P-MMC' = 0.0606 (RSE 71%)
-    lppc_mmc_oral <- log(11.4); label("MMC:plasma TFVdp ratio, oral ((fmol/million cells)/(mcg/L))")    # Table 1 'R o_P-MMC' = 11.4 (RSE 16%)
-    lppc_mmc_rectal <- log(1530); label("MMC:plasma TFVdp ratio, rectal ((fmol/million cells)/(mcg/L))") # Table 1 'R r_P-MMC' = 1530 (RSE 24%)
+    lppc_mmc_oral <- log(11.4); label("MMC:plasma TFVdp ratio, oral; (fmol/million cells)/(mcg/L) (fmol/10^6 cells/(ug/L))")    # Table 1 'R o_P-MMC' = 11.4 (RSE 16%)
+    lppc_mmc_rectal <- log(1530); label("MMC:plasma TFVdp ratio, rectal; (fmol/million cells)/(mcg/L) (fmol/10^6 cells/(ug/L))") # Table 1 'R r_P-MMC' = 1530 (RSE 24%)
 
     # PBMC (peripheral blood mononuclear cells), TFVdp -- oral only; the
     # rectal rate and ratio were not estimable (all rectal PBMC data BLQ).
     lke0_pbmc_oral <- log(0.0320); label("PBMC TFVdp equilibration rate, oral (1/h)")  # Table 1 'k o_P-PBMC' = 0.0320 (RSE 49%)
-    lppc_pbmc_oral <- log(0.169); label("PBMC:plasma TFVdp ratio, oral ((fmol/million cells)/(mcg/L))") # Table 1 'R o_P-PBMC' = 0.169 (RSE 61%)
+    lppc_pbmc_oral <- log(0.169); label("PBMC:plasma TFVdp ratio, oral; (fmol/million cells)/(mcg/L) (fmol/10^6 cells/(ug/L))") # Table 1 'R o_P-PBMC' = 0.169 (RSE 61%)
 
     # ------------------------------------------------------------------
     # Between-subject variability. Table 1 reports IIV only on oral Ka and
@@ -172,9 +172,9 @@ Jayachandran_2021_tenofovir <- function() {
     # cellular matrix is proportional (Table 1). %CV entries are the
     # proportional SD as a fraction.
     # ------------------------------------------------------------------
-    propSd_oral <- 0.515; label("Proportional residual error, plasma TFV, oral (fraction)")   # Table 1 'Proportional error (oral)' 51.5% CV (RSE 8%)
-    propSd_rectal <- 0.520; label("Proportional residual error, plasma TFV, rectal (fraction)") # Table 1 'Proportional error (rectal)' 52.0% CV (RSE 17%)
-    addSd_rectal <- 3.71; label("Additive residual error, plasma TFV, rectal (ng/mL)")         # Table 1 'Additive error (rectal)' 3.71 mcg/L (RSE 18%)
+    propSd_Cc_oral <- 0.515; label("Proportional residual error, plasma TFV, oral (fraction)")   # Table 1 'Proportional error (oral)' 51.5% CV (RSE 8%)
+    propSd_Cc_rectal <- 0.520; label("Proportional residual error, plasma TFV, rectal (fraction)") # Table 1 'Proportional error (rectal)' 52.0% CV (RSE 17%)
+    addSd_Cc_rectal <- 3.71; label("Additive residual error, plasma TFV, rectal (ng/mL)")         # Table 1 'Additive error (rectal)' 3.71 mcg/L (RSE 18%)
     propSd_Crt_tfv <- 1.00; label("Proportional residual error, rectal-tissue TFV (fraction)")   # Table 1 'Proportional error' RT TFV 100% CV (RSE 14%)
     propSd_Crt_tfvdp <- 2.38; label("Proportional residual error, rectal-tissue TFVdp (fraction)") # Table 1 'Proportional error' RT TFVdp 238% CV (RSE 7%)
     propSd_Cmmc_tfvdp <- 1.33; label("Proportional residual error, MMC TFVdp (fraction)")        # Table 1 'Proportional error' MMC 133% CV (RSE 12%)
@@ -234,8 +234,8 @@ Jayachandran_2021_tenofovir <- function() {
 
     # Plasma residual error switches by route: proportional for oral,
     # combined additive + proportional for rectal.
-    ruvProp <- propSd_oral * ROUTE_ORAL + propSd_rectal * (1 - ROUTE_ORAL)
-    ruvAdd <- addSd_rectal * (1 - ROUTE_ORAL)
+    ruvProp <- propSd_Cc_oral * ROUTE_ORAL + propSd_Cc_rectal * (1 - ROUTE_ORAL)
+    ruvAdd <- addSd_Cc_rectal * (1 - ROUTE_ORAL)
     Cc ~ add(ruvAdd) + prop(ruvProp)
     Crt_tfv ~ prop(propSd_Crt_tfv)
     Crt_tfvdp ~ prop(propSd_Crt_tfvdp)

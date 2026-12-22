@@ -107,21 +107,21 @@ make_cohort <- function(group_row, n, id_offset) {
   ev_rows <- lapply(seq_len(n), function(j) {
     amt <- group_row$dose_mgkg * wt[j]
     dose_row <- data.frame(
-      id = ids[j], time = 0, amt = amt, evid = 1L, cmt = 1L,
+      id = ids[j], time = 0, amt = amt, evid = 1L, cmt = "depot",
       dvid = NA_integer_,
       DOSE = group_row$dose_mgkg,
       CARRAGEENAN = group_row$carrageenan,
       WT = wt[j], treatment = group_row$treatment
     )
     obs_pk <- data.frame(
-      id = ids[j], time = obs_times, amt = 0, evid = 0L, cmt = 0L,
+      id = ids[j], time = obs_times, amt = 0, evid = 0L, cmt = "central",
       dvid = 1L,
       DOSE = group_row$dose_mgkg,
       CARRAGEENAN = group_row$carrageenan,
       WT = wt[j], treatment = group_row$treatment
     )
     obs_pd <- data.frame(
-      id = ids[j], time = obs_times, amt = 0, evid = 0L, cmt = 0L,
+      id = ids[j], time = obs_times, amt = 0, evid = 0L, cmt = "cox2",
       dvid = 2L,
       DOSE = group_row$dose_mgkg,
       CARRAGEENAN = group_row$carrageenan,

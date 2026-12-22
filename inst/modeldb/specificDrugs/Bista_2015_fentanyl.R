@@ -55,8 +55,8 @@ Bista_2015_fentanyl <- function() {
     lvc  <- fix(log(350)); label("Apparent volume of distribution V/F at 70 kg (L)") # Bista 2015 Table 3 + Table 2 footnote: V/F fixed to 350 L/70kg (Janssen Durogesic Product Information, ref 26 of Bista 2015)
 
     # Allometric scaling exponents - fixed a priori per Bista 2015 Table 2 footnote
-    e_wt_cl <- fix(0.75); label("Body-weight allometric exponent on CL/F")     # Bista 2015 Table 2 footnote: CL/F = theta1 * (WT/70)^0.75 (a priori, theoretical allometric)
-    e_wt_vc <- fix(1);    label("Body-weight allometric exponent on V/F")      # Bista 2015 Table 2 footnote: V/F = theta2 * (WT/70) (a priori, linear weight)
+    e_wt_cl <- fix(0.75); label("Body-weight allometric exponent on CL/F (unitless)")     # Bista 2015 Table 2 footnote: CL/F = theta1 * (WT/70)^0.75 (a priori, theoretical allometric)
+    e_wt_vc <- fix(1);    label("Body-weight allometric exponent on V/F (unitless)")      # Bista 2015 Table 2 footnote: V/F = theta2 * (WT/70) (a priori, linear weight)
 
     # IIV - Bista 2015 Table 3 reports CV% on the log-normal scale
     # omega^2 = log(1 + CV^2) (per the standard log-normal CV-to-variance identity)

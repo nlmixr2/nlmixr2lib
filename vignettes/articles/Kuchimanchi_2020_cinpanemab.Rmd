@@ -1,0 +1,625 @@
+---
+title: "Cinpanemab (Kuchimanchi 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cinpanemab (Kuchimanchi 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse   = TRUE,
+  comment    = "#>",
+  fig.width  = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta}
+mod      <- readModelDb("Kuchimanchi_2020_cinpanemab")
+mod_meta <- rxode2::rxode(mod)$meta
+```
+
+* Citation: `r mod_meta$reference`
+* Description: `r mod_meta$description`
+* Article (DOI): <https://doi.org/10.1002/psp4.12538>
+
+Cinpanemab (BIIB054) is a human IgG1 antibody that binds aggregated
+alpha-synuclein. Kuchimanchi and colleagues fitted a population PK model to the
+serum and cerebrospinal-fluid (CSF) concentrations of the healthy-volunteer
+part of the phase I single-ascending-dose study, then used it to choose the
+phase II doses (250, 1,250 and 3,500 mg every 4 weeks) that keep the
+steady-state CSF trough above the in-vitro EC50 (0.0375 ug/mL) or EC90
+(0.315 ug/mL) for aggregated alpha-synuclein.
+
+The structure is a linear two-compartment serum model with a CSF compartment
+attached to the central compartment by two first-order rate constants (K13 in,
+K31 out). The supplementary NONMEM control stream (`final.ctl`) confirms the
+structure, the 70 kg reference weight of the power covariate model, and the
+proportional residual-error coding.
+
+# Population
+
+The model was fitted to part 1 of study NCT02459886: 34 healthy volunteers aged
+40-65 years (mean 50, SD 6.3), mean weight 76 kg (SD 10.5), 62% men, who each
+received one intravenous dose of 1, 5, 15, 45, 90 or 135 mg/kg. The dataset
+held 583 serum and 58 CSF concentrations after 8 CSF samples below the
+15 ng/mL limit of quantification were dropped (all from the 1 and 5 mg/kg
+groups). Part 2 (early Parkinson's disease) was still running and is not in the
+fit. Body weight was the only covariate tested.
+
+For the dose-selection simulations the authors drew body weights from the
+Parkinson's Progression Markers Initiative database (Figure S1: mean 81.67 kg,
+SD 17.09, median 80.7, range 40.8-135) and, for the Japanese first-in-human
+study, from Biogen in-house Japanese Parkinson's disease data (Figure S2: mean
+58.51 kg, SD 10.06, median 58.5, range 38.6-82.7).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: 2-cmt serum + CSF compartment, linear elimination from central | -- | Methods 'PopPK modeling', Figure 1; `final.ctl` `$DES` |
+| `lcl` (CL, 70 kg) | 0.00465 L/h | Table 1 tvCL |
+| `lvc` (V1, 70 kg) | 2.43 L | Table 1 tvV1 |
+| `lq` (Q) | 0.0183 L/h | Table 1 tvQ |
+| `lvp` (V2) | 2.21 L | Table 1 tvV2 |
+| `lvcsf` (V3), fixed | 0.175 L | Table 1 tvV3; Methods ('V3 was fixed to 0.175 L'); `final.ctl` |
+| `lk_central_csf` (K13) | 7.38e-7 1/h | Table 1 tvK13 |
+| `lk_csf_central` (K31) | 0.00732 1/h | Table 1 tvK31 |
+| `e_wt_cl` | 0.851 | Table 1; Results 'Model' |
+| `e_wt_vc` | 0.588 | Table 1; Results 'Model' |
+| WT reference 70 kg, power form | -- | Methods; `final.ctl` `(BW/70)**THETA` |
+| `etalcl`, `etalvc`, `etalq`, `etalvp`, `etalk_central_csf` | 0.0645, 0.0192, 0.0544, 0.0169, 0.2 | Table 1 'IIV' rows (variances; CV% in parentheses) |
+| No IIV on K31 or V3 | -- | Methods; `final.ctl` `$PK` |
+| `propSd` (serum) | 0.0975 | Table 1 serum proportional error; `final.ctl` `W = THETA(8)*IPRED`, `$SIGMA 1 FIX` |
+| `propSd_Ccsf` (CSF) | 0.296 | Table 1 CSF proportional error; `final.ctl` `W = THETA(9)*IPRED` |
+| Units: dose mg, volume L, Cc / Ccsf in ug/mL | -- | `final.ctl` scaling comment (`S1 = V1/1000` for ng/mL data) |
+
+# Virtual cohorts
+
+Two designs are simulated, each capped at 200 subjects per arm:
+
+* **Single-ascending-dose (SAD) cohort.** Six arms at 1, 5, 15, 45, 90 and
+  135 mg/kg, sampled for 16 weeks as in the phase I study. Weights are drawn
+  from a normal distribution with the healthy-volunteer mean and SD (76 and
+  10.5 kg), truncated at +/- 2.5 SD.
+* **Dose-selection cohort.** Every-4-week dosing to steady state for the three
+  phase II fixed doses (Parkinson's weight distribution), the two Japanese
+  fixed doses (Japanese weight distribution), and the 45 mg/kg weight-based
+  versus 3,375 mg fixed-dose comparison of Figure 2. Weights are drawn from a
+  normal distribution with the published mean and SD, truncated to the
+  published minimum and maximum.
+
+```{r cohort}
+set.seed(2020)
+rxode2::rxSetSeed(2020)
+
+n_arm <- 200
+infusion_h <- 1
+tau <- 672 # every 4 weeks, in hours
+n_dose <- 20 # dosing to week 80; the last interval is at steady state
+t_last <- (n_dose - 1) * tau
+
+rtruncnorm <- function(n, mean, sd, lower, upper) {
+  x <- numeric(0)
+  while (length(x) < n) {
+    y <- stats::rnorm(2 * n, mean, sd)
+    x <- c(x, y[y >= lower & y <= upper])
+  }
+  x[seq_len(n)]
+}
+
+make_events <- function(arm, dose_mg, wt, id_offset, dose_times, obs_times) {
+  dplyr::bind_rows(lapply(seq_along(wt), function(i) {
+    dose <- data.frame(
+      time = dose_times, evid = 1L, amt = dose_mg[i],
+      rate = dose_mg[i] / infusion_h, dvid = NA_integer_
+    )
+    # Observation rows sit on the ODE state `central` with dvid = 1; rxSolve
+    # returns both Cc and Ccsf on every observation row.
+    obs <- data.frame(
+      time = obs_times, evid = 0L, amt = NA_real_, rate = NA_real_, dvid = 1L
+    )
+    d <- dplyr::bind_rows(dose, obs) |>
+      dplyr::arrange(time, dplyr::desc(evid))
+    d$cmt <- "central"
+    d$id <- id_offset + i
+    d$WT <- wt[i]
+    d$arm <- arm
+    d
+  }))
+}
+
+# --- SAD design ---------------------------------------------------------
+sad_doses <- c(1, 5, 15, 45, 90, 135)
+sad_obs <- sort(unique(c(
+  0, 0.17, 0.5, 1, 1.5, 2, 4, 8, 12, 24, 48, 72,
+  seq(168, 16 * 168, by = 168)
+)))
+wt_hv <- rtruncnorm(n_arm, 76, 10.5, 76 - 2.5 * 10.5, 76 + 2.5 * 10.5)
+ev_sad <- dplyr::bind_rows(lapply(seq_along(sad_doses), function(j) {
+  make_events(
+    arm = paste(sad_doses[j], "mg/kg"),
+    dose_mg = sad_doses[j] * wt_hv,
+    wt = wt_hv,
+    id_offset = (j - 1) * n_arm,
+    dose_times = 0,
+    obs_times = sad_obs
+  )
+}))
+
+# --- Dose-selection design ---------------------------------------------
+wt_ppmi <- rtruncnorm(n_arm, 81.67, 17.09, 40.8, 135)
+wt_jpn <- rtruncnorm(n_arm, 58.51, 10.06, 38.6, 82.7)
+ms_obs <- sort(unique(c(
+  seq(0, 32 * 168, by = 12),
+  t_last + c(0, infusion_h, seq(6, tau, by = 6))
+)))
+ms_arms <- tibble::tribble(
+  ~arm,                  ~population,   ~dose_label,
+  "Phase II 250 mg",     "Parkinson's", "250 mg",
+  "Phase II 1,250 mg",   "Parkinson's", "1,250 mg",
+  "Phase II 3,500 mg",   "Parkinson's", "3,500 mg",
+  "Japanese 1,250 mg",   "Japanese",    "1,250 mg",
+  "Japanese 3,500 mg",   "Japanese",    "3,500 mg",
+  "Weight-based 45 mg/kg", "Parkinson's", "45 mg/kg",
+  "Fixed 3,375 mg",      "Parkinson's", "3,375 mg"
+)
+ms_dose <- function(dose_label, wt) {
+  switch(dose_label,
+    "250 mg" = rep(250, length(wt)),
+    "1,250 mg" = rep(1250, length(wt)),
+    "3,500 mg" = rep(3500, length(wt)),
+    "3,375 mg" = rep(3375, length(wt)),
+    "45 mg/kg" = 45 * wt
+  )
+}
+ev_ms <- dplyr::bind_rows(lapply(seq_len(nrow(ms_arms)), function(j) {
+  wt <- if (ms_arms$population[j] == "Japanese") wt_jpn else wt_ppmi
+  make_events(
+    arm = ms_arms$arm[j],
+    dose_mg = ms_dose(ms_arms$dose_label[j], wt),
+    wt = wt,
+    id_offset = 10000 + (j - 1) * n_arm,
+    dose_times = seq(0, by = tau, length.out = n_dose),
+    obs_times = ms_obs
+  )
+}))
+
+dplyr::bind_rows(
+  data.frame(cohort = "Healthy volunteers (SAD)", WT = wt_hv),
+  data.frame(cohort = "Parkinson's (PPMI)", WT = wt_ppmi),
+  data.frame(cohort = "Japanese Parkinson's", WT = wt_jpn)
+) |>
+  dplyr::group_by(cohort) |>
+  dplyr::summarise(
+    mean = mean(WT), sd = stats::sd(WT), min = min(WT),
+    median = stats::median(WT), max = max(WT)
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated body-weight distributions (kg).")
+```
+
+# Simulation
+
+```{r simulate}
+sim_sad <- rxode2::rxSolve(
+  mod, events = ev_sad, keep = c("arm", "WT"),
+  returnType = "data.frame", useLinCmt = FALSE
+)
+sim_ms <- rxode2::rxSolve(
+  mod, events = ev_ms, keep = c("arm", "WT"),
+  returnType = "data.frame", useLinCmt = FALSE
+)
+```
+
+# Structural identity checks
+
+The terminal half-life, steady-state volume and clearance of the typical
+70 kg subject follow in closed form from the Table 1 values. The phase I paper
+(cited in the Introduction of Kuchimanchi 2020) reported mean clearance
+0.00401-0.00542 L/h, Vss 4.34-5.25 L and serum half-life 28-35 days across the
+dose groups.
+
+```{r identities}
+th <- rxode2::rxode(mod)$theta
+typ <- function(wt) {
+  cl <- exp(th[["lcl"]]) * (wt / 70)^th[["e_wt_cl"]]
+  vc <- exp(th[["lvc"]]) * (wt / 70)^th[["e_wt_vc"]]
+  q <- exp(th[["lq"]])
+  vp <- exp(th[["lvp"]])
+  k13 <- exp(th[["lk_central_csf"]])
+  k31 <- exp(th[["lk_csf_central"]])
+  vcsf <- exp(th[["lvcsf"]])
+  kmat <- rbind(
+    c(-(cl / vc + q / vc + k13), q / vp, k31),
+    c(q / vc, -q / vp, 0),
+    c(k13, 0, -k31)
+  )
+  lz <- min(abs(Re(eigen(kmat)$values)))
+  data.frame(
+    WT = wt, CL = cl,
+    Vss = vc + vp + k13 * vc / k31,
+    t_half_days = log(2) / lz / 24,
+    csf_ratio_pct = 100 * k13 * vc / (vcsf * (k31 - lz))
+  )
+}
+ident <- do.call(rbind, lapply(c(70, 76), typ))
+knitr::kable(ident, digits = c(0, 5, 2, 1, 3),
+  caption = paste(
+    "Typical-subject clearance, steady-state volume, terminal half-life and",
+    "the pseudo-equilibrium CSF:serum concentration ratio of the terminal phase."
+  ))
+
+stopifnot(
+  # Closed-form consequences of the Table 1 parameters; a mis-transcribed CL,
+  # volume or transfer constant moves these well outside the phase I ranges.
+  ident$CL[2] > 0.00401, ident$CL[2] < 0.00542,
+  ident$Vss[2] > 4.34, ident$Vss[2] < 5.25,
+  ident$t_half_days[2] > 28, ident$t_half_days[2] < 35
+)
+```
+
+The CSF compartment contributes `k13 * vc / k31` (about 0.0006 L) to the
+steady-state volume, so Vss is effectively V1 + V2. The terminal-phase
+CSF:serum ratio of about 0.16% sits inside the 0.13-0.56% range the phase I
+study reported, at its lower end; the observed range is a set of
+dose-group means of individual ratios, and the 45% IIV on K13 skews the
+individual ratios to the right.
+
+# Replicate published figures
+
+## Figure 3 -- CSF concentration-time profiles for the phase II doses
+
+```{r fig3, fig.height = 4}
+ec50 <- 0.0375
+ec90 <- 0.315
+fig3 <- sim_ms |>
+  dplyr::filter(grepl("^Phase II", arm), time <= 32 * 168) |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    q05 = stats::quantile(Ccsf, 0.05),
+    q50 = stats::median(Ccsf),
+    q95 = stats::quantile(Ccsf, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    arm = factor(sub("Phase II ", "", arm), levels = c("250 mg", "1,250 mg", "3,500 mg")),
+    week = time / 168
+  )
+
+ggplot(fig3, aes(week, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95, fill = arm), alpha = 0.35) +
+  geom_line(aes(colour = arm), linewidth = 1) +
+  geom_hline(yintercept = c(ec50, ec90), linetype = "dashed") +
+  annotate("text", x = 29, y = ec50 * 0.7, label = "EC50", size = 3) +
+  annotate("text", x = 29, y = ec90 * 0.7, label = "EC90", size = 3) +
+  scale_y_log10(limits = c(0.001, 10)) +
+  facet_wrap(~arm) +
+  labs(
+    x = "Time (weeks)", y = "CSF cinpanemab (ug/mL)",
+    caption = "Replicates Figure 3 of Kuchimanchi 2020: median and 90% prediction interval."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+## Figure 2 -- weight-based 45 mg/kg versus fixed 3,375 mg
+
+```{r fig2-data}
+ss <- sim_ms |>
+  dplyr::filter(time >= t_last, time <= t_last + tau) |>
+  dplyr::select(id, arm, WT, time, Cc, Ccsf)
+
+ss_ind <- ss |>
+  dplyr::group_by(arm, id, WT) |>
+  dplyr::summarise(
+    auc_tau = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    cmax = max(Cc),
+    ctrough_csf = Ccsf[time == t_last + tau],
+    .groups = "drop"
+  )
+```
+
+```{r fig2, fig.height = 6}
+ss_ind |>
+  dplyr::filter(arm %in% c("Weight-based 45 mg/kg", "Fixed 3,375 mg")) |>
+  dplyr::mutate(arm = factor(arm, levels = c("Weight-based 45 mg/kg", "Fixed 3,375 mg"))) |>
+  tidyr::pivot_longer(c(auc_tau, cmax), names_to = "metric", values_to = "value") |>
+  dplyr::mutate(metric = ifelse(metric == "auc_tau", "AUCss (h*ug/mL)", "Cmax,ss (ug/mL)")) |>
+  ggplot(aes(WT, value)) +
+  geom_point(shape = 1, colour = "navy") +
+  facet_grid(metric ~ arm, scales = "free_y") +
+  labs(
+    x = "Weight (kg)", y = NULL,
+    caption = "Replicates Figure 2 of Kuchimanchi 2020."
+  ) +
+  theme_bw()
+```
+
+As in the source figure, exposure is roughly flat across weight under
+weight-based dosing and falls with weight under fixed dosing. The source draws
+the safety-margin lines at the rat no-observed-adverse-effect-level exposure
+divided by four (AUC, 1,395,000 h*ug/mL) and five (Cmax, 4,000 ug/mL); a few of
+the lightest subjects on the fixed dose cross the AUC line, as two do in the
+source Figure 2b, and the Cmax values stay below their line.
+
+```{r fig2-summary}
+ss_ind |>
+  dplyr::filter(arm %in% c("Weight-based 45 mg/kg", "Fixed 3,375 mg")) |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    `Median AUCss (h*ug/mL)` = stats::median(auc_tau),
+    `Max AUCss (h*ug/mL)` = max(auc_tau),
+    `Median Cmax,ss (ug/mL)` = stats::median(cmax),
+    `Max Cmax,ss (ug/mL)` = max(cmax)
+  ) |>
+  dplyr::rename("Regimen" = arm) |>
+  knitr::kable(digits = 0)
+```
+
+The source Figure 2 medians read off the plot are about 650,000 h*ug/mL and
+2,100 ug/mL for 45 mg/kg, and about 600,000 h*ug/mL and 1,950 ug/mL for
+3,375 mg.
+
+# PKNCA validation
+
+## Single-ascending-dose design
+
+```{r pknca-sad}
+sad_conc <- sim_sad |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, arm, time, Cc)
+sad_dose <- ev_sad |>
+  dplyr::filter(evid != 0L) |>
+  dplyr::select(id, arm, time, amt) |>
+  dplyr::mutate(duration = infusion_h)
+
+conc_obj <- PKNCA::PKNCAconc(sad_conc, Cc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(sad_dose, amt ~ time | arm + id,
+  route = "intravascular", duration = "duration")
+sad_int <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, half.life = TRUE, cl.obs = TRUE, vss.iv.obs = TRUE
+)
+nca_sad <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = sad_int))
+
+sad_summary <- as.data.frame(nca_sad) |>
+  dplyr::filter(PPTESTCD %in% c("cl.obs", "vss.iv.obs", "half.life")) |>
+  dplyr::group_by(arm, PPTESTCD) |>
+  dplyr::summarise(value = mean(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = value) |>
+  dplyr::mutate(
+    arm = factor(arm, levels = paste(sad_doses, "mg/kg")),
+    half.life = half.life / 24
+  ) |>
+  dplyr::arrange(arm)
+
+sad_summary |>
+  dplyr::rename(
+    "Dose" = arm,
+    "Mean CL (L/h)" = cl.obs,
+    "Mean Vss (L)" = vss.iv.obs,
+    "Mean t1/2 (days)" = half.life
+  ) |>
+  knitr::kable(digits = c(0, 5, 2, 1),
+    caption = paste(
+      "Simulated SAD NCA by dose group. Published phase I ranges across the",
+      "dose groups: CL 0.00401-0.00542 L/h, Vss 4.34-5.25 L, t1/2 28-35 days."
+    ))
+```
+
+```{r pknca-sad-check}
+stopifnot(
+  # Centre of each dose group, not its extremes. Linear PK means every group
+  # shares one distribution, so all six means must sit in the published ranges.
+  all(sad_summary$cl.obs > 0.00401 & sad_summary$cl.obs < 0.00542),
+  all(sad_summary$vss.iv.obs > 4.34 * 0.9 & sad_summary$vss.iv.obs < 5.25 * 1.1),
+  all(sad_summary$half.life > 28 * 0.85 & sad_summary$half.life < 35 * 1.15)
+)
+```
+
+The NCA estimates agree with the closed-form values above, and they are the
+same in every dose group, as linear PK requires.
+
+## Steady state, phase II and Japanese fixed doses
+
+```{r pknca-ss}
+ss_arms <- c("Phase II 250 mg", "Phase II 1,250 mg", "Phase II 3,500 mg",
+             "Japanese 1,250 mg", "Japanese 3,500 mg")
+ms_conc <- sim_ms |>
+  dplyr::filter(!is.na(Cc), arm %in% ss_arms) |>
+  dplyr::select(id, arm, time, Cc)
+ms_dose_df <- ev_ms |>
+  dplyr::filter(evid != 0L, arm %in% ss_arms) |>
+  dplyr::select(id, arm, time, amt) |>
+  dplyr::mutate(duration = infusion_h)
+
+conc_ms <- PKNCA::PKNCAconc(ms_conc, Cc ~ time | arm + id)
+dose_ms <- PKNCA::PKNCAdose(ms_dose_df, amt ~ time | arm + id,
+  route = "intravascular", duration = "duration")
+ss_int <- data.frame(start = t_last, end = t_last + tau, auclast = TRUE, cmax = TRUE)
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ms, dose_ms, intervals = ss_int))
+```
+
+# Comparison against published NCA
+
+Table 2 of the source reports the median steady-state AUCtau and Cmax for each
+fixed dose.
+
+```{r nca-compare}
+published_t2 <- tibble::tribble(
+  ~arm,                 ~auclast,  ~cmax,
+  "Phase II 250 mg",    42700,     175,
+  "Phase II 1,250 mg",  214000,    882,
+  "Phase II 3,500 mg",  612000,    2480,
+  "Japanese 1,250 mg",  371580,    1020,
+  "Japanese 3,500 mg",  1015600,   2840
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = as.data.frame(nca_ss),
+  reference = published_t2,
+  by = "arm",
+  units = c(auclast = "h*ug/mL", cmax = "ug/mL"),
+  tolerance_pct = 20
+)
+cmp |>
+  dplyr::rename("Arm" = arm) |>
+  knitr::kable(digits = 0)
+```
+
+`r attr(cmp, "footnote")`
+
+The simulated AUCtau medians sit 10-16% above the Table 2 medians for the
+phase II doses and 13-17% below them for the Japanese doses. Under linear PK
+the steady-state AUCtau median is dose / CL at the median weight, so with the
+Table 1 parameters a 250 mg dose at the Parkinson's median weight (80.7 kg)
+gives 47,600 h*ug/mL, and Table 2's 42,700 implies a clearance about 11%
+higher. The two populations' deviations go in opposite directions, so no single
+transcription error in CL or its weight exponent explains both.
+
+The simulated Cmax medians are 17-19% below the Table 2 values for the
+phase II doses, consistently across dose. They agree with the source's own
+Figure 2 instead: the simulated 3,375 mg median is about 1,880 ug/mL against
+about 1,950 ug/mL read off Figure 2d, whereas Table 2 gives 2,480 ug/mL for
+3,500 mg, which is 2,390 ug/mL after scaling to 3,375 mg. Table 2 and
+Figure 2 of the source disagree here, and the packaged model reproduces
+Figure 2. The parameters were not tuned toward either.
+
+```{r nca-compare-check}
+sim_med <- as.data.frame(nca_ss) |>
+  dplyr::group_by(arm, PPTESTCD) |>
+  dplyr::summarise(sim = stats::median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = sim) |>
+  dplyr::inner_join(published_t2, by = "arm", suffix = c("_sim", "_pub"))
+stopifnot(
+  # Group medians, not extremes. The bound sits outside the 10-20% offsets
+  # discussed above, and a mis-transcribed CL or V1 moves AUC or Cmax by far
+  # more than 30%.
+  all(abs(sim_med$auclast_sim / sim_med$auclast_pub - 1) < 0.3),
+  all(abs(sim_med$cmax_sim / sim_med$cmax_pub - 1) < 0.3)
+)
+```
+
+## Table 3 -- steady-state CSF troughs
+
+The source states that the dose-selection simulations included the residual
+variability, so the proportional CSF residual error (`propSd_Ccsf`) is applied
+to the simulated individual troughs before taking quantiles. Both versions are
+shown.
+
+```{r table3}
+prop_csf <- th[["propSd_Ccsf"]]
+csf_tr <- ss_ind |>
+  dplyr::filter(grepl("^Phase II", arm)) |>
+  dplyr::mutate(ctrough_obs = ctrough_csf * (1 + prop_csf * stats::rnorm(dplyr::n())))
+
+pub_t3 <- tibble::tribble(
+  ~arm,                 ~pub_q50, ~pub_q05, ~pub_q95,
+  "Phase II 250 mg",    0.076,    0.029,    0.191,
+  "Phase II 1,250 mg",  0.369,    0.128,    0.936,
+  "Phase II 3,500 mg",  1.07,     0.403,    2.79
+)
+t3 <- csf_tr |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    pred_q50 = stats::median(ctrough_csf),
+    pred_q05 = stats::quantile(ctrough_csf, 0.05),
+    pred_q95 = stats::quantile(ctrough_csf, 0.95),
+    obs_q50 = stats::median(ctrough_obs),
+    obs_q05 = stats::quantile(ctrough_obs, 0.05),
+    obs_q95 = stats::quantile(ctrough_obs, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::inner_join(pub_t3, by = "arm")
+
+t3 |>
+  dplyr::transmute(
+    Arm = arm,
+    `Published median (q5-q95)` = sprintf("%.3g (%.3g-%.3g)", pub_q50, pub_q05, pub_q95),
+    `Simulated, no residual` = sprintf("%.3g (%.3g-%.3g)", pred_q50, pred_q05, pred_q95),
+    `Simulated, with residual` = sprintf("%.3g (%.3g-%.3g)", obs_q50, obs_q05, obs_q95)
+  ) |>
+  knitr::kable(caption = "Steady-state trough CSF cinpanemab (ug/mL), Table 3 of Kuchimanchi 2020.")
+
+stopifnot(
+  # Centre of the distribution: a mis-transcribed K13, K31 or V3 shifts the
+  # CSF median by a factor.
+  all(abs(t3$pred_q50 / t3$pub_q50 - 1) < 0.25)
+)
+```
+
+The simulated CSF trough medians are within about 13% of Table 3, and the
+5th and 95th percentiles are close as well. The 1,250 and 3,500 mg medians sit
+about 12% high, the same offset as the serum AUCtau in the comparison above.
+
+The CSF residual error was checked separately. The Results text gives the
+residual variability as "~31% and ~54%", which are the square roots of the
+Table 1 values 0.0975 and 0.296. Read as SDs of 0.31 and 0.54, the error would
+put the 250 mg 5th percentile near 0.006 ug/mL, about five times below the
+published 0.029. With an SD of 0.296 the percentiles match Table 3.
+
+## Phase II dose-selection targets
+
+```{r targets}
+csf_tr |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    `% above EC50` = 100 * mean(ctrough_csf > ec50),
+    `% above EC90` = 100 * mean(ctrough_csf > ec90)
+  ) |>
+  dplyr::rename("Arm" = arm) |>
+  knitr::kable(digits = 0)
+```
+
+The dose-selection criteria hold. At 250 mg most subjects have a trough above
+EC50, and at 3,500 mg at least 95% stay above EC90. At 1,250 mg the source
+aimed for a trough at about EC90 in half of the subjects; this simulation puts
+somewhat more than half above EC90, in line with its 12% higher exposure.
+
+# Assumptions and deviations
+
+* **Residual error as an SD.** Table 1 reports the serum and CSF proportional
+  errors as 0.0975 and 0.296, and the Results text describes them as "~31% and
+  ~54%" (their square roots). The supplementary control stream codes
+  `W = THETA * IPRED` with `$SIGMA 1 FIX`, which makes the estimate the
+  proportional SD itself. The packaged model follows the control stream
+  (`propSd = 0.0975`, `propSd_Ccsf = 0.296`). Two further observations support
+  that reading: the tight serum observed-versus-individual-prediction plot
+  (Figure S4b), and the Table 3 CSF percentiles reproduced above.
+* **Table 1 RSE for the CSF residual error.** It is printed as
+  `4.04E-02 (1.37)`; 0.0404 / 0.296 is 13.7%.
+* **Infusion duration.** The source does not state it. Doses are given as
+  1-hour infusions. Cmax at steady state depends on this choice only slightly
+  for an antibody with a 30-day half-life.
+* **Weight distributions.** The source resampled weights from patient
+  databases. Here they are drawn from truncated normal distributions with the
+  summary statistics printed under Figures S1 and S2. For the healthy-volunteer
+  SAD cohort only the mean and SD are reported (76 and 10.5 kg), and the draw
+  is truncated at +/- 2.5 SD.
+* **Steady state.** The source does not say which dosing interval it took as
+  steady state. Here the 20th every-4-week interval (weeks 76-80) is used,
+  more than ten terminal half-lives after the first dose.
+* **Cohort size.** The source simulated 1,000 subjects per scenario. Here each
+  arm has 200 subjects, which is enough for medians and 5th/95th percentiles.
+* **Table 2 discrepancies.** The simulated steady-state serum AUCtau and Cmax
+  medians differ from Table 2 by 10-20% (see the comparison above). The
+  phase II Cmax values in Table 2 are inconsistent with the source's own
+  Figure 2, which this model reproduces. The parameters were not tuned.
+  The steady-state CSF trough medians inherit the same offset of about 12%
+  for the 1,250 and 3,500 mg doses.
+* **Japanese projections.** The Japanese weight distribution is reproduced
+  from Figure S2, but the source does not report any other Japanese-specific
+  assumption. Its Japanese AUCtau medians are 15-21% higher than this
+  simulation (the simulated values are 13-17% lower).
+* **Safety-margin columns of Table 2.** These are ratios to the rat
+  no-observed-adverse-effect-level exposure and are not model outputs, so they
+  are not reproduced.

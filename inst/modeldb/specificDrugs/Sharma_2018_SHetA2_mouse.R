@@ -26,6 +26,7 @@ Sharma_2018_SHetA2_mouse <- function() {
     dosing = "mg",
     concentration = "ng/mL"
   )
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -79,10 +80,10 @@ Sharma_2018_SHetA2_mouse <- function() {
     # fit with no IIV.
     # --------------------------------------------------------------
     lka     <- log(0.539)   ; label("First-order absorption rate constant kA (1/h)")                 # Table 3: kA = 0.539 (CV 19%)
-    lcl     <- log(0.0421)  ; label("Clearance CL (L/h) for typical 20-28 g mouse")                  # Table 3: CL = 0.0421 (CV 8%)
-    lvc     <- log(0.121)   ; label("Central volume of distribution V1 (L) for typical mouse")       # Table 3: V1 = 0.121 (CV 16%)
-    lq      <- log(0.0323)  ; label("Distributional clearance CLD (L/h) for typical mouse")          # Table 3: CLD = 0.0323 (CV 20%)
-    lvp     <- log(0.282)   ; label("Peripheral volume V2 (L) for typical mouse")                    # Table 3: V2 = 0.282 (CV 14%)
+    lcl     <- log(0.0421)  ; label("Clearance CL for typical 20-28 g mouse (L/h)")                  # Table 3: CL = 0.0421 (CV 8%)
+    lvc     <- log(0.121)   ; label("Central volume of distribution V1 for typical mouse (L)")       # Table 3: V1 = 0.121 (CV 16%)
+    lq      <- log(0.0323)  ; label("Distributional clearance CLD for typical mouse (L/h)")          # Table 3: CLD = 0.0323 (CV 20%)
+    lvp     <- log(0.282)   ; label("Peripheral volume V2 for typical mouse (L)")                    # Table 3: V2 = 0.282 (CV 14%)
 
     # --------------------------------------------------------------
     # Bioavailability. The paper estimated F separately at 20 and 60
@@ -92,7 +93,7 @@ Sharma_2018_SHetA2_mouse <- function() {
     # The dose-dependence (17.7-19.5%) is preserved in the vignette
     # Assumptions and deviations section.
     # --------------------------------------------------------------
-    lfdepot <- log(0.186)   ; label("Bioavailability F (fraction); typical value at doses <= 60 mg/kg") # Table 3 / Fig 4 caption: F = 17.7-19.5% (18.6% maximum extent)
+    lfdepot <- log(0.186)   ; label("Bioavailability F; typical value at doses <= 60 mg/kg (fraction)") # Table 3 / Fig 4 caption: F = 17.7-19.5% (18.6% maximum extent)
 
     # --------------------------------------------------------------
     # Residual error. The paper fit the model using Phoenix WinNonlin
@@ -102,7 +103,7 @@ Sharma_2018_SHetA2_mouse <- function() {
     # placeholder for downstream simulations; this is NOT a fitted
     # value. Documented in the vignette Assumptions section.
     # --------------------------------------------------------------
-    propSd  <- fixed(0.10)  ; label("Proportional residual error (fraction); placeholder, not from paper") # Materials and methods: 1/y^2 weighting (magnitude not reported)
+    propSd  <- fixed(0.10)  ; label("Proportional residual error; placeholder, not from paper (fraction)") # Materials and methods: 1/y^2 weighting (magnitude not reported)
   })
 
   model({

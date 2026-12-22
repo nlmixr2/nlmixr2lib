@@ -143,11 +143,11 @@ Padavia_2024_paracetamol <- function() {
     # two models are one file here.
     # -----------------------------------------------------------------
     lcl              <- fixed(log(0.0785))  ; label("Total paracetamol clearance at the median 0.8 kg body weight (L/h)")            # Table 2 CL = 0.0785 L/h (parent model RSE 8.49%, bootstrap 5th-95th 0.0656-0.0920); carried into the parent-metabolite model
-    e_wt_cl          <- fixed(1.81)         ; label("Power exponent of body weight on total paracetamol clearance")                  # Table 2 beta_Cl_W = 1.81 (parent model RSE 0.302%, bootstrap 1.21-3.40); centred on 800 g per the Table 2 footnote
+    e_wt_cl          <- fixed(1.81)         ; label("Power exponent of body weight on total paracetamol clearance (unitless)")                  # Table 2 beta_Cl_W = 1.81 (parent model RSE 0.302%, bootstrap 1.21-3.40); centred on 800 g per the Table 2 footnote
     lvc              <- fixed(log(0.124))   ; label("Paracetamol central volume of distribution (L)")                                # Table 2 V1 = 0.124 L (parent model RSE 1.11%, bootstrap 0.0181-0.575)
     lq               <- fixed(log(3.84))    ; label("Paracetamol inter-compartmental clearance (L/h)")                               # Table 2 Q = 3.84 L/h (parent model RSE 0.386%, bootstrap 0.616-32.4)
     lvp              <- fixed(log(0.672))   ; label("Paracetamol peripheral volume of distribution at the median 33 cm birth length (L)") # Table 2 V2 = 0.672 L (parent model RSE 10.8%, bootstrap 0.246-0.976)
-    e_ht_birth_vp    <- fixed(6.46)         ; label("Power exponent of birth length on the peripheral volume of distribution")       # Table 2 beta_V2_BL = 6.46 (parent model RSE 24.8%, bootstrap 1.90-10.6); centred on 33 cm per the Table 2 footnote
+    e_ht_birth_vp    <- fixed(6.46)         ; label("Power exponent of birth length on the peripheral volume of distribution (unitless)")       # Table 2 beta_V2_BL = 6.46 (parent model RSE 24.8%, bootstrap 1.90-10.6); centred on 33 cm per the Table 2 footnote
 
     # -----------------------------------------------------------------
     # Pathway partition. Methods 2.4 defines the metabolisation
@@ -184,7 +184,7 @@ Padavia_2024_paracetamol <- function() {
     # parameterisation, not an estimated value.
     # -----------------------------------------------------------------
     lclrat_gluc      <- log(7.53)     ; label("Glucuronidation clearance as a ratio to the unchanged-renal clearance at the median 25 weeks' gestational age (unitless)") # Table 2 t1 = 7.53 (RSE 19.4%, bootstrap 3.30-9.44)
-    e_ga_clrat_gluc  <- 6.88          ; label("Power exponent of gestational age on the glucuronidation clearance ratio")            # Table 2 beta_t1_GA = 6.88 (RSE 1.33%, bootstrap 2.64-12.2); centred on 25 weeks per the Table 2 footnote
+    e_ga_clrat_gluc  <- 6.88          ; label("Power exponent of gestational age on the glucuronidation clearance ratio (unitless)")            # Table 2 beta_t1_GA = 6.88 (RSE 1.33%, bootstrap 2.64-12.2); centred on 25 weeks per the Table 2 footnote
     lclrat_sulf      <- log(111)      ; label("Sulphation clearance as a ratio to the unchanged-renal clearance (unitless)")                    # Table 2 t2 = 111 (RSE 20.1%, bootstrap 36.8-128); no covariate retained
     lclrat_cysmer    <- log(4.56)     ; label("Oxidation clearance as a ratio to the unchanged-renal clearance (unitless)")                     # Table 2 t3 = 4.56 (RSE 2.13%, bootstrap 2.42-5.77); no covariate retained
 
@@ -202,7 +202,7 @@ Padavia_2024_paracetamol <- function() {
     # -----------------------------------------------------------------
     lcle_gluc        <- log(0.0324)   ; label("Paracetamol glucuronide elimination clearance (L/h)")                                 # Table 2 CL E gluc = 0.0324 L/h (RSE 26.3%, bootstrap 0.0168-0.0823)
     lcle_sulf        <- log(0.0173)   ; label("Paracetamol sulphate elimination clearance at the median 25 weeks' gestational age (L/h)") # Table 2 CL E sulf = 0.0173 L/h (RSE 7.66%, bootstrap 0.0132-0.0217)
-    e_ga_cle_sulf    <- 6.26          ; label("Power exponent of gestational age on the sulphate elimination clearance")             # Table 2 beta_CLE_sulf_GA = 6.26 (RSE 1.78%, bootstrap 2.22-10.8); centred on 25 weeks per the Table 2 footnote
+    e_ga_cle_sulf    <- 6.26          ; label("Power exponent of gestational age on the sulphate elimination clearance (unitless)")             # Table 2 beta_CLE_sulf_GA = 6.26 (RSE 1.78%, bootstrap 2.22-10.8); centred on 25 weeks per the Table 2 footnote
     lcle_cysmer      <- log(0.00445)  ; label("Paracetamol cysteine + mercapturate elimination clearance (L/h)")                     # Table 2 CL E ox = 0.00445 L/h (RSE 26.5%, bootstrap 0.00232-0.0162)
 
     # -----------------------------------------------------------------

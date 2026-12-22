@@ -115,7 +115,7 @@ Mensing_2017_paritaprevir <- function() {
     # log scale. NONMEM reports the variance estimate (sigma^2) = 1.14 in
     # Table 3 footnote b ("Additive error on log-transformed data RUV"),
     # so expSd = sqrt(1.14) = 1.068.
-    expSd <- 1.068    ; label("Log-scale (additive on log-transformed) residual error SD")  # Mensing 2017 Table 3 footnote b: variance = 1.14 (1.09, 1.20); SD = sqrt(1.14) = 1.068 on log scale
+    expSd <- 1.068    ; label("Log-scale (additive on log-transformed) residual error SD (unitless)")  # Mensing 2017 Table 3 footnote b: variance = 1.14 (1.09, 1.20); SD = sqrt(1.14) = 1.068 on log scale
   })
 
   model({

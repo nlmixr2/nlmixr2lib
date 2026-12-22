@@ -75,9 +75,9 @@ Nielsen_2011_cefuroxime <- function() {
     # subpop 1. The packaged file uses the mixture-mean fraction as
     # a single deterministic typical-value initial condition.
     fpers <- 0.0652
-    label("Fraction of bacteria in the resting stage at t = 0 (subpopulation 2; unitless)")  # Table 3 "Static and dynamic" column: fpers = 0.0652 (RSE 49%)
+    label("Fraction of bacteria in the resting stage at t = 0; subpopulation 2 (unitless)")  # Table 3 "Static and dynamic" column: fpers = 0.0652 (RSE 49%)
     fmix1 <- 0.880
-    label("Proportion of experiments in subpopulation 1 (no resting bacteria at t = 0; unitless)")  # Table 3 "Static and dynamic" column: fMix1 = 0.880 (RSE 7.5%)
+    label("Proportion of experiments in subpopulation 1; no resting bacteria at t = 0 (unitless)")  # Table 3 "Static and dynamic" column: fMix1 = 0.880 (RSE 7.5%)
 
     # =============================================================
     # Drug-specific PK parameters (cefuroxime)
@@ -89,7 +89,7 @@ Nielsen_2011_cefuroxime <- function() {
     # was set to zero. Encoded on the linear scale so the same
     # ini() shape works across the five Nielsen 2011 drug files.
     kdeg <- fixed(0.026)
-    label("Drug degradation rate kdeg in broth (1/h; per Methods 'Semimechanistic PKPD model')")  # Methods: "for these drugs the kdeg values were fixed to 0.020 and 0.026 h-1, respectively" (cefuroxime = 0.026)
+    label("Drug degradation rate kdeg in broth; per Methods 'Semimechanistic PKPD model' (1/h)")  # Methods: "for these drugs the kdeg values were fixed to 0.020 and 0.026 h-1, respectively" (cefuroxime = 0.026)
 
     # ke is the in vitro kinetic-system elimination rate (flow rate
     # / volume). For dynamic experiments it is set to ln(2) /
@@ -99,7 +99,7 @@ Nielsen_2011_cefuroxime <- function() {
     # params = list(lke = ...) for a different half-life or to ~ 0
     # (e.g., log(1e-9)) for a static-concentration simulation.
     lke <- fixed(log(log(2) / 1.7))
-    label("Log in vitro kinetic-system elimination rate ke (1/h; default ln(2)/1.7 = human half-life; override per experiment)")  # Table 1: simulated human half-life for cefuroxime = 1.7 h
+    label("Log in vitro kinetic-system elimination rate ke; default ln(2)/1.7 = human half-life; override per experiment (1/h)")  # Table 1: simulated human half-life for cefuroxime = 1.7 h
 
     # =============================================================
     # Drug-specific PD parameters (cefuroxime; Table 3)
@@ -111,13 +111,13 @@ Nielsen_2011_cefuroxime <- function() {
     lhill <- log(1.35)
     label("Log Hill (sigmoidicity) exponent gamma on the killing function (unitless)")    # Table 3 "Static and dynamic" column: gamma CXM = 1.35 (RSE 14%)
     lke0  <- fixed(log(100))
-    label("Log effect-compartment delay rate ke0 (1/h; per Table 3 'Static and dynamic' column)")  # Table 3 "Static and dynamic" column: ke0 CXM = 100 FIX (effectively instantaneous equilibrium)
+    label("Log effect-compartment delay rate ke0; per Table 3 'Static and dynamic' column (1/h)")  # Table 3 "Static and dynamic" column: ke0 CXM = 100 FIX (effectively instantaneous equilibrium)
 
     # =============================================================
     # Starting inoculum
     # =============================================================
     lcfu0 <- fixed(log(1e6))
-    label("Log starting bacterial inoculum (CFU/mL; per Methods)")  # Methods: "starting inoculum of 10^6 CFU/ml"
+    label("Log starting bacterial inoculum; per Methods (CFU/mL)")  # Methods: "starting inoculum of 10^6 CFU/ml"
 
     # =============================================================
     # Residual error
@@ -126,7 +126,7 @@ Nielsen_2011_cefuroxime <- function() {
     # paper reports common (eps = 1.40) and replicate (epsrepl =
     # 0.468) additive SDs on natural log; combined in quadrature.
     addSd <- 1.476
-    label("Additive residual SD on natural-log CFU/mL (combined common + replicate error)")  # Derived from Table 3 "Static and dynamic" column: sqrt(1.40^2 + 0.468^2)
+    label("Additive residual SD on natural-log CFU/mL; combined common + replicate error (unitless)")  # Derived from Table 3 "Static and dynamic" column: sqrt(1.40^2 + 0.468^2)
   })
 
   model({
@@ -145,7 +145,10 @@ Nielsen_2011_cefuroxime <- function() {
 
     btot <- bact_sensitive + bact_resting
     ksr <- (kgrowth - kdeath) / bmax * btot
-    drug_kill <- emax * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect
+    # compartment slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    drug_kill <- emax * effect_pos^hill / (ec50^hill + effect_pos^hill)
 
     d/dt(central) <- -ke * central - kdeg * central
     d/dt(effect) <- ke0 * central - ke0 * effect

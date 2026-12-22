@@ -96,13 +96,17 @@ mod_typical <- mod |> rxode2::zeroRe()
 
 times <- seq(0, 52, by = 0.5)
 
+# Observation rows name an ODE state behind FPG (FPG <- fpg_placebo + fpg_drug)
+# and select the FPG endpoint (first `~` line) with dvid, which this
+# two-endpoint model needs to route a state-named observation row.
 make_arm <- function(metric_c, label, id) {
   data.frame(
     id             = id,
     time           = times,
     evid           = 0L,
     amt            = NA_real_,
-    cmt            = "FPG",
+    cmt            = "fpg_placebo",
+    dvid           = 1L,
     METRIC_TASPO_C = metric_c,
     arm            = label,
     stringsAsFactors = FALSE

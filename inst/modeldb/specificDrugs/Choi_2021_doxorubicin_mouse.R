@@ -80,8 +80,8 @@ Choi_2021_doxorubicin_mouse <- function() {
     # it is derived as sqrt(MSE) of the reported fit (the MSE of a
     # least-squares fit on log residuals is the residual-variance estimate;
     # Table 2 confirms MSE = SSE / (n - p), e.g. 4.72 / 0.148 = 32 = 35 - 3).
-    expSd           <- sqrt(0.290); label("Exponential residual error on doxorubicin plasma concentration (SD, log scale)")  # derived: sqrt(Table 1 Dox (iv) MSE = 0.290)
-    expSd_tumor_vol <- sqrt(0.148); label("Exponential residual error on tumor volume (SD, log scale)")                      # derived: sqrt(Table 2 Dox MSE = 0.148)
+    expSd           <- sqrt(0.290); label("Exponential residual error on doxorubicin plasma concentration; SD, log scale (unitless)")  # derived: sqrt(Table 1 Dox (iv) MSE = 0.290)
+    expSd_tumor_vol <- sqrt(0.148); label("Exponential residual error on tumor volume; SD, log scale (unitless)")                      # derived: sqrt(Table 2 Dox MSE = 0.148)
   })
 
   model({

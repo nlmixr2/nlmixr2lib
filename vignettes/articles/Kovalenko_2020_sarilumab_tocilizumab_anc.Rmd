@@ -1,0 +1,492 @@
+---
+title: "Sarilumab and tocilizumab ANC margination-tolerance model (Kovalenko 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sarilumab and tocilizumab ANC margination-tolerance model (Kovalenko 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+```
+
+```{r setup}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(PKNCA)
+```
+
+# Model and source
+
+Kovalenko et al. (2020) describe the rapid, transient fall in absolute
+neutrophil count (ANC) after the interleukin-6 receptor (IL-6R) inhibitors
+sarilumab and tocilizumab with a *margination-tolerance* (MT) model.
+Circulating neutrophils (`circ`) exchange with a non-circulating marginated
+pool (`marginated`) at a common rate `k`. The drug multiplies the margination
+rate and divides the demargination rate by the same factor
+`(1 + Emax * C / (EC50 + C)) * A_T / ANC0`, where `A_T` is the last of two
+tolerance states (`moderator1`, `moderator2`) that follow the circulating ANC
+with rate `ktol`. Production `kin` and elimination `kout` (fixed from a 19-h
+neutrophil half-life) act on both pools, so the total neutrophil count does not
+change during treatment -- only its distribution between blood and the
+marginated pool.
+
+* Kovalenko P, Paccaly A, Boyapati A, et al. CPT Pharmacometrics Syst Pharmacol
+  2020;9(7):405-416. [doi:10.1002/psp4.12534](https://doi.org/10.1002/psp4.12534)
+
+The packaged model is the **final covariate MT model** (Table 2). The PD model
+was fitted sequentially: each patient's individual PK parameters were read from
+the dataset, so the drug concentration is an *input* to the PD model. The
+packaged model therefore takes the serum drug concentration `Cc` (mg/L) as a
+time-varying data column and has no dosing compartment. In this article the
+concentrations come from two PK models already in nlmixr2lib:
+`Xu_2019_sarilumab` (the sarilumab population PK model the paper cites for its
+PK structure), `Frey_2010_tocilizumab` (IV tocilizumab 4 and 8 mg/kg every 4
+weeks in rheumatoid arthritis) and `Abdallah_2017_tocilizumab` (SC tocilizumab
+in rheumatoid arthritis).
+
+```{r citation}
+mod <- readModelDb("Kovalenko_2020_sarilumab_tocilizumab_anc")
+mod_ui <- rxode2::rxode2(mod)
+cat(mod_ui$reference, sep = "\n")
+```
+
+# Population
+
+The PD analysis dataset held 4,592 ANC observations from 322 adults with
+rheumatoid arthritis in three studies: study 1309 (NCT02097524; single SC
+sarilumab 150 or 200 mg, or IV tocilizumab 4 or 8 mg/kg; 101 patients), study
+PDY14191 (NCT02404558; single SC sarilumab 150 mg or SC tocilizumab 162 mg in
+30 Japanese patients) and ASCERTAIN (NCT01768572; SC sarilumab 150 or 200 mg
+every 2 weeks or IV tocilizumab every 4 weeks for 24 weeks; 191 patients).
+Mean (SD) age was 53.4 (12.3) years, 81.4% were female, and mean baseline ANC
+was 5.13 (2.33) x 10^9/L (Results, "Patient population").
+
+```{r population}
+str(mod_ui$population)
+```
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Structure (blood, marginated, tolerance transit, tolerance) | 4 ODEs | Figure 1; Supplementary Section S3; Data S2 `$DES` |
+| `kin = ANC0 * kout * (2k + kout) / (k + kout)` | derived | Supplementary Section S3; Data S2 `KIN` (k_m = k_d) |
+| Drug multiplier on margination, inverse on demargination | `(1 + Emax C/(EC50 + C)) * A_T/ANC0` | Supplementary Section S3; Data S2 `mult`, `D89`, `D98` |
+| Initial conditions | `circ = ANC0`, `marginated = ANC0 k/(k + kout)`, tolerance states `= ANC0` | Data S2 `A_0(8)`-`A_0(11)` |
+| `lrbase` (ANC0) | 4.57 x 10^9/L | Table 2 |
+| `lkmarg` (k) | 1.31 1/day | Table 2 |
+| `lemax` (Emax) | 1.75 | Table 2 |
+| `lec50` (EC50, sarilumab) | 0.137 mg/L | Table 2 |
+| `lktol` (ktol) | 0.281 1/day | Table 2 |
+| `lkout` (kout, fixed) | 0.877 1/day | Table 1, Tables S1-S2, Data S2 `KOUT = 0.877` (Table 2 estimate column prints 0.887) |
+| `e_neut_rbase` | 0.887 | Table 2 (beta, ANCB on ANC0) |
+| `e_neut_emax` | 0.549 | Table 2 (beta, ANCB on Emax) |
+| `e_tocilizumab_ec50` | 2.56 | Table 2 (beta, drug on EC50); tocilizumab EC50 printed as 1.78 mg/L |
+| Covariate reference ANCB = 4.75 x 10^9/L | power form | Data S2 `DLOG(ANC/4.75)` |
+| `etalrbase` | 0.102^2 | Table 2 (omega, ANC0 = 0.102 SD) |
+| `etalemax` | 0.803^2 | Table 2 (omega, Emax = 0.803 SD) |
+| `expSd` (log-normal residual) | 0.249 | Table 2 (sigma exponential); Data S2 `$ERROR` |
+
+# Structural checks
+
+## Steady state, blood:marginated split and mass balance
+
+Without drug the model must stay at its baseline. The paper reports a
+blood:marginated split at baseline of 63%/37%, which follows from the
+equations as `(k + kout) / (2k + kout)`. Because production and elimination act
+on both pools, the total `circ + marginated` must stay constant under any drug
+exposure ("The total ANC ... remained constant (flat horizontal line) throughout
+the baseline and treatment periods").
+
+```{r structural}
+mod_typ <- rxode2::zeroRe(mod)
+
+# Constant 20 mg/L of sarilumab from day 1 (saturating; EC50 0.137 mg/L).
+chk_dat <- data.frame(
+  id = 1L,
+  time = seq(0, 60, by = 0.25),
+  evid = 0L,
+  cmt = "circ",
+  NEUT = 4.75,
+  TOCILIZUMAB = 0
+) |>
+  mutate(Cc = ifelse(time >= 1, 20, 0))
+chk <- rxSolve(mod_typ, chk_dat, covsInterpolation = "locf", returnType = "data.frame") |>
+  mutate(total = circ + marginated)
+
+pre <- filter(chk, time < 1)
+blood_frac <- pre$circ[1] / pre$total[1]
+k <- 1.31
+kout <- 0.877
+stopifnot(
+  # Steady state at ANC0 before any drug.
+  isTRUE(all.equal(range(pre$ANC), c(4.57, 4.57), tolerance = 1e-8)),
+  # Closed-form baseline split and the paper's rounded 63%.
+  isTRUE(all.equal(blood_frac, (k + kout) / (2 * k + kout), tolerance = 1e-8)),
+  round(100 * blood_frac) == 63,
+  # Total neutrophils conserved while the drug redistributes them.
+  diff(range(chk$total)) < 1e-6 * chk$total[1]
+)
+data.frame(
+  quantity = c("Blood fraction at baseline", "Total ANC (min)", "Total ANC (max)", "Blood ANC nadir"),
+  value = c(blood_frac, min(chk$total), max(chk$total), min(chk$ANC))
+) |>
+  knitr::kable(digits = 4)
+```
+
+```{r structural-plot}
+chk |>
+  select(time, circ, marginated, total, moderator2) |>
+  pivot_longer(-time, names_to = "state", values_to = "value") |>
+  ggplot(aes(time, value, colour = state)) +
+  geom_line() +
+  labs(
+    x = "Time (days)", y = "Neutrophils (x10^9/L)",
+    title = "Constant saturating sarilumab from day 1, typical patient",
+    caption = "Total neutrophils stay constant; the tolerance state lags the blood ANC."
+  )
+```
+
+# PK input
+
+Each regimen's typical concentration-time profile is simulated once with the
+corresponding PK model and supplied to the PD model on a 6-hour grid (with an
+extra point at the end of each 1-hour IV infusion), interpolated linearly. The
+sarilumab profile uses the Xu 2019 reference covariates (71 kg, albumin ratio
+0.78, CrCl 100 mL/min/1.73 m^2, CRP 14.2 mg/L, ADA-negative, commercial drug
+product, `SEXF = 0` so that the typical values equal Xu 2019 Table 3). IV
+tocilizumab uses the Frey 2010 reference covariates (BSA 1.8 m^2, male,
+HDL-C 54 mg/dL, rheumatoid factor 110 IU/mL, total protein 74 g/L, albumin
+38 g/L, CrCl 106 mL/min, non-smoker) and a 70-kg patient (the Frey 2010
+median weight), so 4 and 8 mg/kg are 280 and 560 mg infused over 1 hour. SC
+tocilizumab uses the Abdallah 2017 reference weight of 70 kg.
+
+```{r pk-helpers}
+pk_sar <- rxode2::zeroRe(readModelDb("Xu_2019_sarilumab"))
+pk_tcz_iv <- rxode2::zeroRe(readModelDb("Frey_2010_tocilizumab"))
+pk_tcz_sc <- readModelDb("Abdallah_2017_tocilizumab")
+sar_covs <- data.frame(WT = 71, ALBR = 0.78, CRCL = 100, CRP = 14.2, ADA_POS = 0, FORM_SAR_DP2 = 0, SEXF = 0)
+tcz_iv_covs <- data.frame(
+  BSA = 1.8, SEXF = 0, HDLC = 54, RHEUMATOID_FACTOR = 110, TPRO = 74, ALB = 38, CRCL = 106, SMOKE = 0
+)
+tcz_sc_covs <- data.frame(WT = 70)
+
+sim_pk <- function(model, covs, dose, cmt, tau, n, grid, dur = NULL) {
+  dose_times <- tau * (seq_len(n) - 1)
+  ev <- if (is.null(dur)) {
+    et(amt = dose, cmt = cmt, time = dose_times)
+  } else {
+    et(amt = dose, cmt = cmt, time = dose_times, dur = dur)
+  }
+  ev <- et(ev, grid)
+  s <- rxSolve(model, ev, params = covs, returnType = "data.frame")
+  data.frame(time = s$time, Cc = s$Cc)
+}
+
+regimen_pk <- function(regimen, grid) {
+  label <- regimen$label
+  tcz <- as.numeric(regimen$drug != "sar_sc")
+  switch(regimen$drug,
+    sar_sc = sim_pk(pk_sar, sar_covs, regimen$dose, "depot", regimen$tau, regimen$n, grid),
+    tcz_sc = sim_pk(pk_tcz_sc, tcz_sc_covs, regimen$dose, "depot", regimen$tau, regimen$n, grid),
+    tcz_iv = sim_pk(pk_tcz_iv, tcz_iv_covs, regimen$dose, "central", regimen$tau, regimen$n, grid, dur = 1 / 24)
+  ) |>
+    mutate(regimen = label, TOCILIZUMAB = tcz)
+}
+```
+
+# Replicating Figure 2a: multiple dosing (ASCERTAIN regimens)
+
+Figure 2a shows the median simulated ANC for SC sarilumab 150 and 200 mg every
+2 weeks (8 doses, the last at week 14) and IV tocilizumab 4 and 8 mg/kg every 4
+weeks (4 doses, the last at week 12), with the last trough at week 16.
+
+```{r fig2-pk}
+fig2_regimens <- list(
+  list(label = "Sarilumab 150 mg q2w SC", drug = "sar_sc", dose = 150, tau = 14, n = 8),
+  list(label = "Sarilumab 200 mg q2w SC", drug = "sar_sc", dose = 200, tau = 14, n = 8),
+  list(label = "Tocilizumab 4 mg/kg q4w IV", drug = "tcz_iv", dose = 280, tau = 28, n = 4),
+  list(label = "Tocilizumab 8 mg/kg q4w IV", drug = "tcz_iv", dose = 560, tau = 28, n = 4)
+)
+fig2_grid <- sort(unique(c(seq(0, 168, by = 0.25), seq(0, 84, by = 28) + 1 / 24)))
+fig2_pk <- bind_rows(lapply(fig2_regimens, regimen_pk, grid = fig2_grid))
+```
+
+## Typical patient
+
+```{r fig2-typical}
+# One typical-patient solve per regimen.
+solve_typical <- function(pk) {
+  dat <- mutate(pk, id = 1L, evid = 0L, cmt = "circ", NEUT = 4.75)
+  rxSolve(mod_typ, dat, covsInterpolation = "linear", returnType = "data.frame") |>
+    mutate(regimen = pk$regimen[1])
+}
+fig2_typ <- fig2_pk |>
+  group_split(regimen) |>
+  lapply(solve_typical) |>
+  bind_rows() |>
+  mutate(frac = ANC / 4.57)
+
+fig2_summary <- fig2_typ |>
+  group_by(regimen) |>
+  summarise(
+    nadir_frac = min(frac[time < 14]),
+    nadir_day = time[time < 14][which.min(frac[time < 14])],
+    week2_frac = frac[time == 14],
+    week4_frac = frac[time == 28],
+    week24_frac = frac[time == 168],
+    .groups = "drop"
+  )
+fig2_summary |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "First nadir (fraction of ANC0)" = nadir_frac,
+    "Day of first nadir" = nadir_day,
+    "Week 2 (fraction)" = week2_frac,
+    "Week 4 (fraction)" = week4_frac,
+    "Week 24 (fraction)" = week24_frac
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+Read from Figure 2a (median baseline about 5.2 x 10^9/L): the first-dose nadir
+is about 2.25 (0.43 of baseline) for every regimen around day 1-2; sarilumab
+sits at about 3.4-3.7 (0.65-0.71) by week 2, and tocilizumab 8 mg/kg at about
+3.7 (0.71) just before the week-4 dose. These features are governed by the PD
+layer (the drug effect is close to saturation) and the checks below assert
+them, together with the tocilizumab 4 mg/kg value just before the week-4 dose
+(about 4.65, 0.89 of baseline, in Figure 2a). The speed of the return to
+baseline after the last dose is governed by the tail of the PK profile, which
+differs between the PK models used here and the patients' own PK used by the
+authors (see Assumptions and deviations); it is shown but not asserted.
+
+```{r fig2-checks}
+stopifnot(
+  all(fig2_summary$nadir_frac > 0.38 & fig2_summary$nadir_frac < 0.50),
+  all(fig2_summary$nadir_day >= 0.5 & fig2_summary$nadir_day <= 3),
+  all(with(filter(fig2_summary, grepl("Sarilumab", regimen)), week2_frac > 0.60 & week2_frac < 0.80)),
+  with(filter(fig2_summary, regimen == "Tocilizumab 8 mg/kg q4w IV"), week4_frac > 0.60 & week4_frac < 0.85),
+  with(filter(fig2_summary, regimen == "Tocilizumab 4 mg/kg q4w IV"), week4_frac > 0.80 & week4_frac < 0.97)
+)
+```
+
+## Median of a simulated cohort
+
+The figure shows the median over simulated patients. Here 200 patients per
+regimen draw the PD random effects (ANC0 and Emax) and a baseline ANC from a
+log-normal distribution with the dataset's mean 5.13 and SD 2.33 x 10^9/L; the
+PK is the typical profile for each regimen.
+
+```{r fig2-cohort}
+n_per_arm <- 200
+set.seed(20200722)
+rxode2::rxSetSeed(20200722)
+anc_sdlog <- sqrt(log(1 + (2.33 / 5.13)^2))
+anc_meanlog <- log(5.13) - anc_sdlog^2 / 2
+
+fig2_ids <- data.frame(
+  regimen = rep(sapply(fig2_regimens, `[[`, "label"), each = n_per_arm),
+  id = seq_len(n_per_arm * length(fig2_regimens))
+) |>
+  mutate(NEUT = rlnorm(n(), anc_meanlog, anc_sdlog))
+
+fig2_cohort_dat <- fig2_ids |>
+  inner_join(fig2_pk, by = "regimen", relationship = "many-to-many") |>
+  mutate(evid = 0L, cmt = "circ") |>
+  arrange(id, time)
+
+fig2_cohort <- rxSolve(
+  mod, fig2_cohort_dat,
+  covsInterpolation = "linear", keep = "regimen", returnType = "data.frame"
+)
+
+fig2_median <- fig2_cohort |>
+  group_by(regimen, time) |>
+  summarise(ANC = median(ANC), .groups = "drop")
+
+ggplot(fig2_median, aes(time / 7, ANC, colour = regimen)) +
+  geom_line() +
+  geom_vline(xintercept = 16, linetype = "dotted") +
+  scale_x_continuous(breaks = seq(0, 24, by = 2)) +
+  coord_cartesian(ylim = c(0, 6)) +
+  labs(
+    x = "Time (weeks)", y = "ANC (x10^9/L)", colour = "Treatment",
+    title = "Median simulated ANC, multiple dosing",
+    caption = "Replicates Figure 2a of Kovalenko 2020 (PK from Xu 2019 / Frey 2010 typical profiles)."
+  )
+```
+
+```{r fig2-cohort-checks}
+fig2_cohort_rel <- fig2_cohort |>
+  group_by(id, regimen) |>
+  summarise(
+    nadir_rel = min(ANC[time < 14]) / ANC[time == 0],
+    .groups = "drop"
+  )
+# The relative first-dose nadir is set by Emax: centre and robust quantiles only.
+stopifnot(
+  median(fig2_cohort_rel$nadir_rel) > 0.35,
+  median(fig2_cohort_rel$nadir_rel) < 0.55,
+  quantile(fig2_cohort_rel$nadir_rel, 0.9) < 0.75
+)
+fig2_cohort_rel |>
+  group_by(regimen) |>
+  summarise(
+    "Median nadir / baseline" = median(nadir_rel),
+    "10th percentile" = quantile(nadir_rel, 0.1),
+    "90th percentile" = quantile(nadir_rel, 0.9),
+    .groups = "drop"
+  ) |>
+  dplyr::rename("Regimen" = regimen) |>
+  knitr::kable(digits = 2)
+```
+
+# Replicating Figure 4: single doses
+
+Figure 4 (panels a-e) shows the observed and predicted 10th, 50th and 90th
+percentiles of ANC after a single dose of SC sarilumab 150 or 200 mg, IV
+tocilizumab 4 or 8 mg/kg, or SC tocilizumab 162 mg. The simulated percentiles
+below use the same cohort construction as above (200 patients per regimen).
+
+```{r fig4}
+fig4_regimens <- list(
+  list(label = "Sarilumab 150 mg SC", drug = "sar_sc", dose = 150, tau = 1, n = 1),
+  list(label = "Sarilumab 200 mg SC", drug = "sar_sc", dose = 200, tau = 1, n = 1),
+  list(label = "Tocilizumab 4 mg/kg IV", drug = "tcz_iv", dose = 280, tau = 1, n = 1),
+  list(label = "Tocilizumab 8 mg/kg IV", drug = "tcz_iv", dose = 560, tau = 1, n = 1),
+  list(label = "Tocilizumab 162 mg SC", drug = "tcz_sc", dose = 162, tau = 1, n = 1)
+)
+fig4_grid <- sort(unique(c(seq(0, 43, by = 0.25), 1 / 24)))
+fig4_pk <- bind_rows(lapply(fig4_regimens, regimen_pk, grid = fig4_grid))
+
+fig4_ids <- data.frame(
+  regimen = rep(sapply(fig4_regimens, `[[`, "label"), each = n_per_arm),
+  id = seq_len(n_per_arm * length(fig4_regimens))
+) |>
+  mutate(NEUT = rlnorm(n(), anc_meanlog, anc_sdlog))
+
+fig4_dat <- fig4_ids |>
+  inner_join(fig4_pk, by = "regimen", relationship = "many-to-many") |>
+  mutate(evid = 0L, cmt = "circ") |>
+  arrange(id, time)
+
+fig4_sim <- rxSolve(
+  mod, fig4_dat,
+  covsInterpolation = "linear", keep = "regimen", returnType = "data.frame"
+)
+
+fig4_pct <- fig4_sim |>
+  group_by(regimen, time) |>
+  summarise(
+    p10 = quantile(ANC, 0.1),
+    p50 = median(ANC),
+    p90 = quantile(ANC, 0.9),
+    .groups = "drop"
+  ) |>
+  mutate(regimen = factor(regimen, levels = sapply(fig4_regimens, `[[`, "label")))
+
+ggplot(fig4_pct, aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "grey80") +
+  geom_line(aes(y = p50)) +
+  facet_wrap(~regimen, ncol = 3) +
+  labs(
+    x = "Time (days)", y = "ANC (x10^9/L)",
+    title = "Simulated ANC after a single dose (median and 10th-90th percentiles)",
+    caption = "Replicates the prediction percentiles of Figure 4a-e of Kovalenko 2020."
+  )
+```
+
+```{r fig4-checks}
+fig4_rel <- fig4_sim |>
+  group_by(id, regimen) |>
+  summarise(
+    nadir_rel = min(ANC) / ANC[time == 0],
+    nadir_day = time[which.min(ANC)],
+    day43_rel = ANC[time == 43] / ANC[time == 0],
+    .groups = "drop"
+  )
+fig4_tab <- fig4_rel |>
+  group_by(regimen) |>
+  summarise(
+    nadir_rel = median(nadir_rel),
+    nadir_day = median(nadir_day),
+    day43_rel = median(day43_rel),
+    .groups = "drop"
+  )
+fig4_tab |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Median nadir / baseline" = nadir_rel,
+    "Median day of nadir" = nadir_day,
+    "Median day-43 ANC / baseline" = day43_rel
+  ) |>
+  knitr::kable(digits = 2)
+
+# Figure 4: the median falls to roughly half of baseline within a few days and
+# returns toward baseline by day 43 (sarilumab 150 mg: about 3.7 -> 1.8 ->
+# 3.6 x 10^9/L).
+stopifnot(
+  all(fig4_tab$nadir_rel > 0.3 & fig4_tab$nadir_rel < 0.65),
+  all(fig4_tab$nadir_day < 7),
+  all(fig4_tab$day43_rel > 0.8)
+)
+```
+
+# NCA
+
+The output of this model is an endogenous cell count, not a drug
+concentration, so the PKNCA analysis used for PK models does not apply; the
+structural (steady-state, mass-balance) checks above take its place. The paper
+reports no NCA of ANC.
+
+# Assumptions and deviations
+
+* **PK input is substituted.** The authors fixed each patient's individual PK
+  parameters in the PD fit, using a two-compartment model with parallel linear
+  and Michaelis-Menten elimination; the control stream (Data S2) also contains a
+  three-transit-compartment SC absorption chain (`KTR = 4/MTT`) that is not
+  described in the text. No population PK values for that fit are reported,
+  and the paper cites no tocilizumab PK source. This article therefore drives
+  the PD model with typical profiles from `Xu_2019_sarilumab` (first-order
+  absorption), `Frey_2010_tocilizumab` (IV) and `Abdallah_2017_tocilizumab`
+  (SC). Frey 2010 was chosen for IV tocilizumab because it was fitted to the
+  same 4 and 8 mg/kg every-4-week regimens in rheumatoid arthritis. The PD
+  parameters are unchanged. Features governed by the tail of the PK profile
+  differ accordingly and are not asserted: the return to baseline after the
+  last sarilumab dose is slower here (about 0.8-0.9 of baseline at week 24,
+  against about 1.0 by week 22 in Figure 2a), and after a single SC
+  tocilizumab dose the Abdallah 2017 profile falls steeply near day 12 (its
+  Michaelis-Menten arm clears low concentrations quickly), which the model's
+  tolerance term turns into a transient overshoot above baseline that the
+  source figures do not show. That overshoot is a property of the published
+  equations when exposure stops abruptly: the tolerance state still holds the
+  lowered ANC, so the demargination rate briefly exceeds its baseline value.
+* **Covariate reference value.** Baseline ANC (ANCB) enters as `(NEUT/4.75)^beta`;
+  4.75 x 10^9/L is the centring value in the control stream (the text says only
+  "a median or predefined value").
+* **kout.** Table 2 prints the fixed neutrophil elimination rate as 0.887 1/day
+  in the estimate column but 0.877 in the bootstrap column; Table 1,
+  Tables S1-S2 and the control stream all use 0.877 (ln 2 / 19 h), which is used
+  here.
+* **Random effects.** Table 2 reports omega as the between-subject SD; the
+  variances are 0.102^2 and 0.803^2. Every other random effect in the control
+  stream is fixed to zero.
+* **Simulated cohorts.** The baseline-ANC distribution of the ASCERTAIN
+  population used for Figure 2a is not reported; the cohorts here draw it from
+  a log-normal with the analysis-dataset mean and SD, so absolute ANC levels are
+  compared with the figure as fractions of baseline.
+* **Models not packaged.** The base MT model (Table 1), the MT models with the
+  drug effect on the margination rate only (Tables S1-S2), and the exploratory
+  MIT, MIP and IRT models are not packaged: the paper names the Table 2 model
+  as the final model, and for the MIT and MIP models (Data S3-S4) only initial
+  estimates are published.

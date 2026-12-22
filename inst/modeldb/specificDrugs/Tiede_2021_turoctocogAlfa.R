@@ -59,8 +59,8 @@ Tiede_2021_turoctocogAlfa <- function() {
 
     # Methods: 'combined proportional and additive residual error model';
     # magnitudes are not reported in Tiede 2021, so both are fixed to 0.
-    propSd <- fixed(0) ; label("Proportional residual error (fraction; magnitude not reported)")   # Methods: combined proportional + additive; value not reported
-    addSd <- fixed(0) ; label("Additive residual error (IU/dL; magnitude not reported)")          # Methods: combined proportional + additive; value not reported
+    propSd <- fixed(0) ; label("Proportional residual error; magnitude not reported (fraction)")   # Methods: combined proportional + additive; value not reported
+    addSd <- fixed(0) ; label("Additive residual error; magnitude not reported (IU/dL)")          # Methods: combined proportional + additive; value not reported
   })
 
   model({

@@ -139,7 +139,7 @@ Hu_2025_tepotinib <- function() {
     # between-subject variance is reported anywhere in the paper or its
     # supplement. Encoded fixed(0) per the missing-value convention. Users
     # running stochastic simulations must supply their own magnitudes.
-    propSd <- fixed(0); label("Proportional residual error on plasma tepotinib concentration (fraction); not published")  # no residual-error model reported in the paper or Supplementary Table S1
+    propSd <- fixed(0); label("Proportional residual error on plasma tepotinib concentration; not published (fraction)")  # no residual-error model reported in the paper or Supplementary Table S1
   })
 
   model({

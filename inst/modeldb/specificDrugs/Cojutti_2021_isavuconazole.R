@@ -189,9 +189,9 @@ Cojutti_2021_isavuconazole <- function() {
     # sums the two parts linearly, which is nlmixr2's combined1(). Not fixed:
     # gamma is the estimated part of the Pmetrics error model.
     # ------------------------------------------------------------------------
-    addSd <- 0.012; label("Additive residual SD (mg/L); gamma 2 x C0 0.006")
+    addSd <- 0.012; label("Additive residual SD; gamma 2 x C0 0.006 (mg/L)")
     # Methods 2.2: C0 = 0.006, G = 2
-    propSd <- 0.378; label("Proportional residual SD (fraction); gamma 2 x C1 0.189")
+    propSd <- 0.378; label("Proportional residual SD; gamma 2 x C1 0.189 (fraction)")
     # Methods 2.2: C1 = 0.189, G = 2
   })
   model({

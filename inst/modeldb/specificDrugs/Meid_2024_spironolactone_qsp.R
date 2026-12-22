@@ -189,10 +189,10 @@ Meid_2024_spironolactone_qsp <- function() {
     ),
     CRCL = list(
       description = "Estimated glomerular filtration rate (CKD-EPI) as reported in the electronic health record. Meid 2024 Table A2 reports eGFR (CKD-EPI) in mL/min/1.73 m^2; pilot cohort mean 72 (SD 28), range 27-103. Appendix C sets `GFR = actual_GFR` and consumes it directly as an absolute filtration rate in mL/min without BSA de-normalization.",
-      units = "mL/min/1.73 m^2 (consumed by the model as mL/min)",
+      units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "CRCL does two things. (1) It sets the glomerular filtration rate. (2) Per Meid 2024 Section 2 ('The associated nephron number must be adjusted proportionally if GFR is used as a covariate from patient data'), it scales the nephron count: number_of_nephrons = nephrons_ref * CRCL / gfr_ref. That proportional scaling holds single-nephron GFR constant, which is why the source found that 'changing the GFR in the model alone did not meaningfully influence potassium predictions' -- the renal-function signal reaches plasma potassium through the nephron count, not through SNGFR. Last-observation-carried-forward was used for missing values in the source.",
+      notes = "CRCL does two things. (1) It sets the glomerular filtration rate. (2) Per Meid 2024 Section 2 ('The associated nephron number must be adjusted proportionally if GFR is used as a covariate from patient data'), it scales the nephron count: number_of_nephrons = nephrons_ref * CRCL / gfr_ref. That proportional scaling holds single-nephron GFR constant, which is why the source found that 'changing the GFR in the model alone did not meaningfully influence potassium predictions' -- the renal-function signal reaches plasma potassium through the nephron count, not through SNGFR. Last-observation-carried-forward was used for missing values in the source. Units: consumed by the model as mL/min.",
       source_name = "actual_GFR (and, via the proportional rule, actual_number_of_nephron)"
     )
   )
@@ -289,7 +289,7 @@ Meid_2024_spironolactone_qsp <- function() {
     # Appendix C prints MR_value_init = 1 and Section 4.3.2 gives the
     # global-SA range as "factors for mineral corticoid receptor
     # abundance [0.8; 1.2]" -- a multiplicative factor centred on 1.
-    lmr <- log(1); label("Mineralocorticoid-receptor abundance factor MR (unitless; 1 = normal)") # Meid 2024 Appendix C MR_value_init = 1; Section 4.3.2 range [0.8; 1.2] confirms the factor is centred on 1
+    lmr <- log(1); label("Mineralocorticoid-receptor abundance factor MR; 1 = normal (unitless)") # Meid 2024 Appendix C MR_value_init = 1; Section 4.3.2 range [0.8; 1.2] confirms the factor is centred on 1
 
     # Figure A4 caption: "The nominal (starting) value of the latter is
     # set to zero in case of no hyperaldosteronism (A) or set to 0.1 in
@@ -306,25 +306,25 @@ Meid_2024_spironolactone_qsp <- function() {
     # value of exactly 0 the 36% IIV below has no effect. That is a
     # faithful transcription of the published parameterisation, not an
     # encoding slip.
-    hyperaldo <- fixed(0); label("Hyperaldosteronism effect on aldosterone secretion (mEq-equivalent aldosterone offset; 0 = none)") # Meid 2024 Figure A4 caption (nominal 0; 0.1 = little hyperaldosteronism); Section 4.3.2 global-SA range [-0.5; 0.5]
+    hyperaldo <- fixed(0); label("Hyperaldosteronism effect on aldosterone secretion; mEq-equivalent aldosterone offset; 0 = none (not stated)") # Meid 2024 Figure A4 caption (nominal 0; 0.1 = little hyperaldosteronism); Section 4.3.2 global-SA range [-0.5; 0.5]
 
     # ===================================================================
     # PHYSICAL CONSTANTS (Meid 2024 Appendix C)
     # Renamed from the source's single letters F / R / T, which collide
     # with rxode2 / R reserved names; values are unchanged.
     # ===================================================================
-    faraday <- fixed(97); label("Faraday-type constant used in the Goldman-Hodgkin-Katz normalisation (source name F)")   # Meid 2024 Appendix C `F = 97`
-    rgas    <- fixed(8.3145); label("Universal gas constant (J/(mol*K); source name R)")                                  # Meid 2024 Appendix C `R = 8.3145`
-    tkelvin <- fixed(310.6); label("Body temperature (K; source name T)")                                                 # Meid 2024 Appendix C `T = 310.6`
+    faraday <- fixed(97); label("Faraday-type constant used in the Goldman-Hodgkin-Katz normalisation; source name F (not stated)")   # Meid 2024 Appendix C `F = 97`
+    rgas    <- fixed(8.3145); label("Universal gas constant; source name R (J/(mol*K))")                                  # Meid 2024 Appendix C `R = 8.3145`
+    tkelvin <- fixed(310.6); label("Body temperature; source name T (K)")                                                 # Meid 2024 Appendix C `T = 310.6`
 
     # ===================================================================
     # POTASSIUM SYSTEM REFERENCE VALUES (Meid 2024 Appendix C)
     # ===================================================================
     q_k_intracellular        <- fixed(465.87); label("Intracellular/extracellular potassium exchange rate constant (mL/min)")        # Meid 2024 Appendix C `Q_K_intracellular = 465.87`
-    kinfusion                <- fixed(0); label("Intravenous potassium infusion rate (mEq/min; 0 = none, as in the source)")         # Meid 2024 Appendix C `Kinfusion = 0`
-    norm_na_intake           <- fixed(0.0694444444444444); label("Reference sodium intake (mEq/min; 100 mEq/day)")                   # Meid 2024 Appendix C `norm_Na_intake = 0.0694444444444444`
-    norm_aldo                <- fixed(0.49); label("Reference plasma aldosterone concentration (units not stated in the source; the value is 0.49)")                            # Meid 2024 Appendix C `norm_Aldo = 0.49`
-    norm_plasma_k            <- fixed(0.0042); label("Reference plasma potassium concentration (mEq/mL; 4.2 mmol/L)")                # Meid 2024 Appendix C `norm_plasma_K = 0.0042`; Section 2 states this was FIXED to the population-typical value to reduce model complexity
+    kinfusion                <- fixed(0); label("Intravenous potassium infusion rate; 0 = none, as in the source (mEq/min)")         # Meid 2024 Appendix C `Kinfusion = 0`
+    norm_na_intake           <- fixed(0.0694444444444444); label("Reference sodium intake; 100 mEq/day (mEq/min)")                   # Meid 2024 Appendix C `norm_Na_intake = 0.0694444444444444`
+    norm_aldo                <- fixed(0.49); label("Reference plasma aldosterone concentration; units not stated in the source; the value is 0.49 (not stated)")                            # Meid 2024 Appendix C `norm_Aldo = 0.49`
+    norm_plasma_k            <- fixed(0.0042); label("Reference plasma potassium concentration; 4.2 mmol/L (mEq/mL)")                # Meid 2024 Appendix C `norm_plasma_K = 0.0042`; Section 2 states this was FIXED to the population-typical value to reduce model complexity
     nom_intracellular_k_conc <- fixed(150); label("Reference intracellular potassium concentration (mEq/L)")                         # Meid 2024 Appendix C `nom_intracellular_K_conc = 150`
     v_ic                     <- fixed(25000); label("Intracellular fluid volume (mL)")                                               # Meid 2024 Appendix C `V_ic = 25000`
     principal_cell_intracellular_na <- fixed(0.008); label("Principal-cell intracellular sodium concentration (mEq/mL)")             # Meid 2024 Appendix C `principal_cell_intracellular_Na = 0.008`
@@ -338,7 +338,7 @@ Meid_2024_spironolactone_qsp <- function() {
     # and a fourth cross-check, eta_MCD0 = K_reabsorption_MCD_rate0 /
     # CCD_K_out = 0.154214829433323, also reproduces exactly. 2e6 is the
     # classical adult total nephron count (about 1e6 per kidney).
-    nephrons_ref <- fixed(2000000); label("Reference total nephron count at gfr_ref (nephrons)")                                     # derived from Meid 2024 Appendix C Na_out_loH0 / norm_Na_reabsorption_MCD / potassium_in_MCD0 / eta_MCD0 (all reproduce exactly at 2e6)
+    nephrons_ref <- fixed(2000000); label("Reference total nephron count at gfr_ref; nephrons (count)")                                     # derived from Meid 2024 Appendix C Na_out_loH0 / norm_Na_reabsorption_MCD / potassium_in_MCD0 / eta_MCD0 (all reproduce exactly at 2e6)
 
     # Meid 2024 Section 2 mandates that nephron number be scaled
     # proportionally with the GFR covariate but never states the GFR that
@@ -381,10 +381,10 @@ Meid_2024_spironolactone_qsp <- function() {
     j_na_active_max                 <- fixed(0.0001466); label("Maximum Na/K-ATPase active sodium flux (mEq/(cm^2*min))")       # Meid 2024 Appendix C `J_Na_active_max = 0.0001466`
     luminal_potential_difference    <- fixed(-18.4); label("Luminal transmembrane potential difference (mV)")                   # Meid 2024 Appendix C `luminal_potential_difference = -18.4`
     basolateral_potential_difference <- fixed(-78.2); label("Basolateral transmembrane potential difference (mV)")              # Meid 2024 Appendix C `basolateral_potential_difference = -78.2`
-    m_k_aldo         <- fixed(951.2); label("Plasma potassium effect on plasma aldosterone (mL/mEq; exponential slope)")        # Meid 2024 Appendix C `m_K_ALDO = 951.2`
-    m_na_aldo        <- fixed(15.569); label("Sodium intake effect on plasma aldosterone (min/mEq; exponential slope)")         # Meid 2024 Appendix C `m_Na_ALDO = 15.569`
-    aldo_ksec_scale  <- fixed(103.5); label("Aldosterone effect on luminal potassium permeability (reciprocal of the aldosterone unit; linear scale)")      # Meid 2024 Appendix C `Aldo_KSec_scale = 103.5`
-    m_plasmak_mcd    <- fixed(0.000000883); label("Plasma potassium effect on medullary collecting duct potassium reabsorption (unitless exponential slope)") # Meid 2024 Appendix C `m_plasmaK_MCD = 0.000000883`
+    m_k_aldo         <- fixed(951.2); label("Plasma potassium effect on plasma aldosterone; exponential slope (mL/mEq)")        # Meid 2024 Appendix C `m_K_ALDO = 951.2`
+    m_na_aldo        <- fixed(15.569); label("Sodium intake effect on plasma aldosterone; exponential slope (min/mEq)")         # Meid 2024 Appendix C `m_Na_ALDO = 15.569`
+    aldo_ksec_scale  <- fixed(103.5); label("Aldosterone effect on luminal potassium permeability; reciprocal of the aldosterone unit; linear scale (not stated)")      # Meid 2024 Appendix C `Aldo_KSec_scale = 103.5`
+    m_plasmak_mcd    <- fixed(0.000000883); label("Plasma potassium effect on medullary collecting duct potassium reabsorption; unitless exponential slope (unitless)") # Meid 2024 Appendix C `m_plasmaK_MCD = 0.000000883`
     m_na_mcd         <- fixed(0.69775); label("Sodium-coupled potassium secretion factor in the medullary collecting duct (unitless)") # Meid 2024 Appendix C `m_Na_MCD = 0.69775`
 
     # ===================================================================
@@ -394,15 +394,15 @@ Meid_2024_spironolactone_qsp <- function() {
     # carried them unchanged from the upstream model.
     # ===================================================================
     emax_spiro   <- fixed(0.9978); label("Maximum fractional mineralocorticoid-receptor inhibition by canrenone (unitless)")  # Meid 2024 Appendix C `E_MAX_spiro = 0.9978`
-    ec50_spiro   <- fixed(1.8296); label("Canrenone concentration at half-maximal receptor inhibition (ng/mL; = 5.4 nmol/L at MW 340.5)")                # Meid 2024 Appendix C `EC50_spiro = 1.8296`
-    koff_mra     <- fixed(3.4035); label("Mineralocorticoid-receptor antagonist off-rate (1/min; kon is set equal to koff)")  # Meid 2024 Appendix C `Koff_MRA = 3.4035` and `Kon_MRA = Koff_MRA`
-    ka_spiro     <- fixed(0.01524458); label("Spironolactone transit/absorption rate constant (1/min; shared by all three transit steps)") # Meid 2024 Appendix C `Ka_spiro = 0.01524458`
+    ec50_spiro   <- fixed(1.8296); label("Canrenone concentration at half-maximal receptor inhibition; = 5.4 nmol/L at MW 340.5 (ng/mL)")                # Meid 2024 Appendix C `EC50_spiro = 1.8296`
+    koff_mra     <- fixed(3.4035); label("Mineralocorticoid-receptor antagonist off-rate; kon is set equal to koff (1/min)")  # Meid 2024 Appendix C `Koff_MRA = 3.4035` and `Kon_MRA = Koff_MRA`
+    ka_spiro     <- fixed(0.01524458); label("Spironolactone transit/absorption rate constant; shared by all three transit steps (1/min)") # Meid 2024 Appendix C `Ka_spiro = 0.01524458`
     v1_spiro     <- fixed(7.15696); label("Spironolactone central volume of distribution (L)")                                # Meid 2024 Appendix C `V1_spiro = 7.15696`
     cl_spiro     <- fixed(8.07626); label("Spironolactone total clearance (L/min)")                                          # Meid 2024 Appendix C `CL_spiro = 8.07626`
-    lcl_canrenone <- fixed(log(0.222487)); label("Canrenone clearance (L/min); log-transformed per the `cl`-parameter naming convention") # Meid 2024 Appendix C `CL_canrenone = 0.222487`
+    lcl_canrenone <- fixed(log(0.222487)); label("Canrenone clearance; log-transformed per the `cl`-parameter naming convention (L/min)") # Meid 2024 Appendix C `CL_canrenone = 0.222487`
     v_canrenone  <- fixed(70.47); label("Canrenone central volume of distribution (L)")                                       # Meid 2024 Appendix C `V_canrenone = 70.47`
     v2_canrenone <- fixed(8.021); label("Canrenone peripheral volume of distribution (L)")                                    # Meid 2024 Appendix C `V2_canrenone = 8.021`
-    lq_canrenone <- fixed(log(0.110275)); label("Canrenone inter-compartmental clearance (L/min); log-transformed per the `q`-parameter naming convention") # Meid 2024 Appendix C `Q_canrenone = 0.110275`
+    lq_canrenone <- fixed(log(0.110275)); label("Canrenone inter-compartmental clearance; log-transformed per the `q`-parameter naming convention (L/min)") # Meid 2024 Appendix C `Q_canrenone = 0.110275`
     spiro_fmetabolized   <- fixed(0.19311); label("Fraction of spironolactone clearance forming canrenone (unitless)")        # Meid 2024 Appendix C `Spiro_Fmetabolized = 0.19311`
     # `Spiro_bioavailability = 0.91097` is declared in Meid 2024 Appendix C
     # but never applied to the depot compartment anywhere in the printed

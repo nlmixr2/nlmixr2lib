@@ -249,12 +249,12 @@ Rich_2026_momelotinib <- function() {
   # checkModelConventions() does not read the stratum suffixes as deviant
   # residual-error names.
   paper_specific_residual_sds <- c(
-    "propSdPh3",
-    "propSdPh12",
-    "addSdPh12",
-    "propSdPh3_m21",
-    "propSdPh12_m21",
-    "addSdPh12_m21"
+    "propSd_Cc_phase3",
+    "propSd_Cc_phase12",
+    "addSd_Cc_phase12",
+    "propSd_m21_phase3",
+    "propSd_m21_phase12",
+    "addSd_m21_phase12"
   )
 
   ini({
@@ -362,13 +362,13 @@ Rich_2026_momelotinib <- function() {
     # term; phase I/II carried the rich profiles and a combined error.
     # ==================================================================
 
-    propSdPh3 <- 0.584
+    propSd_Cc_phase3 <- 0.584
     label("Momelotinib proportional residual SD in the phase III studies (fraction)")   # Table 1 'Proportional error phase III studies' = 58.4% (RSE 2.14%)
 
-    propSdPh12 <- 0.343
+    propSd_Cc_phase12 <- 0.343
     label("Momelotinib proportional residual SD in the phase I/II studies (fraction)")  # Table 1 'Proportional error phase I/II studies' = 34.3% (RSE 1.93%)
 
-    addSdPh12 <- 1.47
+    addSd_Cc_phase12 <- 1.47
     label("Momelotinib additive residual SD in the phase I/II studies (ng/mL)")         # Table 1 'Additive error phase I/II studies' = 1.47 ng/mL (RSE 11.0%)
 
     # ==================================================================
@@ -434,13 +434,13 @@ Rich_2026_momelotinib <- function() {
     # M21 RESIDUAL ERROR
     # ==================================================================
 
-    propSdPh3_m21 <- 0.517
+    propSd_m21_phase3 <- 0.517
     label("M21 proportional residual SD in the phase III studies (fraction)")   # Table 1 M21 'Proportional error phase III studies' = 51.7% (RSE 3.02%)
 
-    propSdPh12_m21 <- 0.337
+    propSd_m21_phase12 <- 0.337
     label("M21 proportional residual SD in the phase I/II studies (fraction)")  # Table 1 M21 'Proportional error phase I/II studies' = 33.7% (RSE 3.93%)
 
-    addSdPh12_m21 <- 1.86
+    addSd_m21_phase12 <- 1.86
     label("M21 additive residual SD in the phase I/II studies (ng/mL)")         # Table 1 (Continued) M21 'Additive error phase I/II studies' = 1.86 ng/mL (RSE 40.2%)
   })
 
@@ -586,10 +586,10 @@ Rich_2026_momelotinib <- function() {
     # Stratum-specific residual error selected by STUDY_PHASE3 (see the
     # covariateData entry). Phase III is proportional-only, so the additive
     # term is switched off there.
-    propSdCc     <- propSdPh3     * STUDY_PHASE3 + propSdPh12     * (1 - STUDY_PHASE3)
-    addSdCc      <- addSdPh12     * (1 - STUDY_PHASE3)
-    propSdCc_m21 <- propSdPh3_m21 * STUDY_PHASE3 + propSdPh12_m21 * (1 - STUDY_PHASE3)
-    addSdCc_m21  <- addSdPh12_m21 * (1 - STUDY_PHASE3)
+    propSdCc     <- propSd_Cc_phase3     * STUDY_PHASE3 + propSd_Cc_phase12     * (1 - STUDY_PHASE3)
+    addSdCc      <- addSd_Cc_phase12     * (1 - STUDY_PHASE3)
+    propSdCc_m21 <- propSd_m21_phase3 * STUDY_PHASE3 + propSd_m21_phase12 * (1 - STUDY_PHASE3)
+    addSdCc_m21  <- addSd_m21_phase12 * (1 - STUDY_PHASE3)
 
     Cc     ~ add(addSdCc)     + prop(propSdCc)
     Cc_m21 ~ add(addSdCc_m21) + prop(propSdCc_m21)

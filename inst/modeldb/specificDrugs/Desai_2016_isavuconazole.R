@@ -3,6 +3,7 @@ Desai_2016_isavuconazole <- function() {
   reference <- "Desai A, Schmitt-Hoffmann A-H, Mujais S, Townsend R. Population Pharmacokinetics of Isavuconazole in Subjects with Mild or Moderate Hepatic Impairment. Antimicrobial Agents and Chemotherapy. 2016;60(5):3025-3031. doi:10.1128/AAC.02942-15"
   vignette <- "Desai_2016_isavuconazole"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -61,9 +62,9 @@ Desai_2016_isavuconazole <- function() {
     # values in the table are in ml/h (CL, Q) and ml (V2, V3); converted to L/h
     # and L for nlmixr2lib unit consistency (time = h, concentration = mg/L).
     lcl <- log(2.54);    label("Isavuconazole clearance for the healthy reference subject (L/h)")  # Desai 2016 Table 4: theta_8 (CL, healthy) = 2540 mL/h
-    lvc <- log(51.4);    label("Isavuconazole central volume of distribution (V2 = Vc, L)")  # Desai 2016 Table 4: theta_2 (V2) = 51400 mL
+    lvc <- log(51.4);    label("Isavuconazole central volume of distribution; V2 = Vc (L)")  # Desai 2016 Table 4: theta_2 (V2) = 51400 mL
     lq  <- log(33.678);  label("Isavuconazole intercompartmental clearance for the healthy reference subject (L/h)")  # Desai 2016 Table 4: theta_10 (Q, healthy) = 33678 mL/h
-    lvp <- log(410);     label("Isavuconazole peripheral volume of distribution at reference BMI 27 (V3 = Vp, L)")  # Desai 2016 Table 4: theta_4 (V3) = 410000 mL (printed in the table as '41,0000' with the comma misplaced; bootstrap mean 410661 mL confirms 410 L)
+    lvp <- log(410);     label("Isavuconazole peripheral volume of distribution at reference BMI 27; V3 = Vp (L)")  # Desai 2016 Table 4: theta_4 (V3) = 410000 mL (printed in the table as '41,0000' with the comma misplaced; bootstrap mean 410661 mL confirms 410 L)
 
     # Weibull absorption parameters (Piotrovskij saturating-ka form, an
     # interpretation approved by the maintainers). The paper text
@@ -96,7 +97,7 @@ Desai_2016_isavuconazole <- function() {
 
     # Linear-deviation BMI effect on V3 (Vp). Desai 2016 best-covariate model on
     # p. 3028: V3 = theta_4 * [1 + theta_12 * (BMI - 27.00)].
-    e_bmi_vp <- 0.058; label("Linear-deviation effect of BMI on Vp, Vp = Vp_pop * (1 + e_bmi_vp * (BMI - 27)) (per kg/m^2)")  # Desai 2016 Table 4: theta_12 (BMI on V3) = 0.058 per kg/m^2
+    e_bmi_vp <- 0.058; label("Linear-deviation effect of BMI on Vp, Vp = Vp_pop * (1 + e_bmi_vp * (BMI - 27)) (1/(kg/m^2))")  # Desai 2016 Table 4: theta_12 (BMI on V3) = 0.058 per kg/m^2
 
     # Inter-individual variability. Desai 2016 Table 4 reports the IIVs as
     # percent CV (linear-space); the log-normal omega^2 is computed as

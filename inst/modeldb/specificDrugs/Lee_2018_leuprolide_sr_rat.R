@@ -192,7 +192,7 @@ Lee_2018_leuprolide_sr_rat <- function() {
     # 'h - 1'; that is right for kf,off but not for kf,on, which by Equation
     # (15) must carry ng/mL/h. See the vignette Errata.
     lkin_moderator1 <- log(0.40)
-    label("Feedback-pool onset rate constant kf,on (ng/mL/h; Table 4 prints 1/h)")
+    label("Feedback-pool onset rate constant kf,on; Table 4 prints 1/h (ng/mL/h)")
     # Table 4, column 'SR-SC (Group 4)', row 'k f,on (h - 1)' = 0.40 +/- 0.25 (SE, n = 5)
 
     lkout_moderator1 <- log(0.04)
@@ -204,10 +204,10 @@ Lee_2018_leuprolide_sr_rat <- function() {
     # RUV. Every '+/-' in the source tables is the standard error of the
     # estimate across n = 5 animals, not a variance component.
     propSd <- fixed(0)
-    label("Proportional residual SD on plasma leuprolide (fraction; 0 -- not reported in the source)")
+    label("Proportional residual SD on plasma leuprolide; 0 -- not reported in the source (fraction)")
 
     propSd_TT <- fixed(0)
-    label("Proportional residual SD on plasma testosterone (fraction; 0 -- not reported in the source)")
+    label("Proportional residual SD on plasma testosterone; 0 -- not reported in the source (fraction)")
   })
 
   model({

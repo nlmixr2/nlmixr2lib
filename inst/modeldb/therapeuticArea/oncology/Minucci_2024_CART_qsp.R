@@ -61,6 +61,7 @@ Minucci_2024_CART_qsp <- function() {
     dosing = "cells (CAR T-cells; input as amt on t_cd8_inf and t_cd4_inf compartments)",
     concentration = "cells/uL (CAR T-cell density in blood; matches Ying et al. 2021 Figure 2A units)"
   )
+  dosing <- c("t_cd8_inf", "t_cd4_inf")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -108,7 +109,7 @@ Minucci_2024_CART_qsp <- function() {
     ),
     FCD8TDP = list(
       description = "Fraction of the infused CAR T-cell drug product that is CD8+ (remainder is CD4+)",
-      units = "fraction",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = "Drug-product characterisation covariate specific to CAR T-cell therapy; per-patient CD4:CD8 ratio of the infused product from Ying et al. 2021 as reproduced in Table S1 of the source paper. Registered as a scope: specific canonical in inst/references/covariate-columns.md; a drug-product characterisation covariate rather than a patient covariate, since CAR T-cell product composition has no analogue in traditional small-molecule / mAb popPK. Used only to split the total infused CAR T-cell dose between the t_cd8_inf and t_cd4_inf depot compartments; the value flows via the dose amt (computed as FCD8TDP * WT * dose_per_kg for CD8+, (1 - FCD8TDP) * WT * dose_per_kg for CD4+).",
@@ -132,7 +133,7 @@ Minucci_2024_CART_qsp <- function() {
     ),
     FMEM = list(
       description = "Fraction of effector CAR T-cells that convert to memory cells upon effector death (remainder truly die)",
-      units = "fraction",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = "Per-patient fitted CAR T-cell persistence parameter. Values from Table S1 of Minucci 2024. Registered as a scope: specific canonical in inst/references/covariate-columns.md.",
@@ -237,12 +238,12 @@ Minucci_2024_CART_qsp <- function() {
     # Drug-product (infused) cell lifespan -- Methods 2.3.3 (fitted
     # globally). Enters as k_death_inf = 1 / CARTdpLifespan_d.
     lCARTdpLifespan_d <- fixed(log(9.606881))
-    label("Lifespan of infused CAR T-cells (day; fitted globally)")
+    label("Lifespan of infused CAR T-cells; fitted globally (day)")
     # Table S1 CARTdpLifespan_d = 9.606881
 
     # Effector-cell lifespan -- Methods 2.3.3 (fitted globally).
     lCARTeffLifespan_d <- fixed(log(3.101849))
-    label("Lifespan of effector CAR T-cells (day; fitted globally)")
+    label("Lifespan of effector CAR T-cells; fitted globally (day)")
     # Table S1 CARTeffLifespan_d = 3.101849
 
     # Memory-cell lifespans -- Methods 2.3.2 (Borghans 2018).
@@ -287,7 +288,7 @@ Minucci_2024_CART_qsp <- function() {
     # zeroRe(mod) at simulation time to zero this residual for a
     # deterministic typical-value trajectory.
     addSd <- fixed(0.1)
-    label("Nominal additive residual SD on log(CAR_perUL) (unitless; simulation placeholder)")
+    label("Nominal additive residual SD on log(CAR_perUL); simulation placeholder (unitless)")
     # Not published in Minucci 2024; see vignette Errata.
   })
 

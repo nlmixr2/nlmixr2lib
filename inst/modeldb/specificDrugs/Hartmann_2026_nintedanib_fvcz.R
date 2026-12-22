@@ -245,16 +245,16 @@ Hartmann_2026_nintedanib_fvcz <- function() {
   ini({
     # ----- Baseline (estimated from the pediatric data, without the adult prior) -----
     # Bare, NOT log-transformed: the typical baseline Z-score is negative.
-    rbase <- -3.49; label("Typical baseline FVC Z-score (Z-score)")  # Table 3 row 'Baseline' = -3.49 Z-score (RSE 7.29%). Section 3.5: baseline, RUV and IIV on baseline and RUV were estimated independently from the prior. Table 1 gives the observed cohort mean baseline as -3.48 (SD 1.82)
+    rbase <- -3.49; label("Typical baseline FVC Z-score (unitless)")  # Table 3 row 'Baseline' = -3.49 Z-score (RSE 7.29%). Section 3.5: baseline, RUV and IIV on baseline and RUV were estimated independently from the prior. Table 1 gives the observed cohort mean baseline as -3.48 (SD 1.82)
 
     # ----- Linear placebo disease-progression slope (supported by the adult prior) -----
-    slope_placebo <- -0.308; label("Typical adult annual rate of change in FVC Z-score under placebo (Z-score/year)")  # Table 3 row 'Slope' = -0.308 Z-score/year (RSE 4.71%), footnote b 'Supported by adult priors'. The Discussion quotes the adult rate as -0.309 Z-score/year
+    slope_placebo <- -0.308; label("Typical adult annual rate of change in FVC Z-score under placebo (1/year)")  # Table 3 row 'Slope' = -0.308 Z-score/year (RSE 4.71%), footnote b 'Supported by adult priors'. The Discussion quotes the adult rate as -0.309 Z-score/year
 
     # ----- Pediatric offset on the slope (released from the adult prior) -----
-    e_child_slope_placebo <- 0.133; label("Additive change in the annual rate of change in FVC Z-score for a pediatric patient (Z-score/year)")  # Table 3 row 'Pediatric change in slope' = 0.133 Z-score/year (RSE 49.7%), footnote a 'Translating into a slope of -0.174 Z-score/year for a pediatric patient'; -0.308 + 0.133 = -0.175. Section 3.5: with the covariate describing the difference in slope for pediatric patients, the pediatric slope was released from the adult prior
+    e_child_slope_placebo <- 0.133; label("Additive change in the annual rate of change in FVC Z-score for a pediatric patient (1/year)")  # Table 3 row 'Pediatric change in slope' = 0.133 Z-score/year (RSE 49.7%), footnote a 'Translating into a slope of -0.174 Z-score/year for a pediatric patient'; -0.308 + 0.133 = -0.175. Section 3.5: with the covariate describing the difference in slope for pediatric patients, the pediatric slope was released from the adult prior
 
     # ----- Emax drug effect (supported by the adult prior) -----
-    emax <- 0.292; label("Maximum improvement in the annual rate of change in FVC Z-score over placebo (Z-score/year)")  # Table 3 row 'Rate of change in FVC Z-score at maximum drug effect (Emax)' = 0.292 Z-score/year (RSE 30.7%), footnote b 'Supported by adult priors'. Section 3.5 repeats: the Emax was an improvement in the rate of decline of 0.292 Z-score/year (difference from placebo)
+    emax <- 0.292; label("Maximum improvement in the annual rate of change in FVC Z-score over placebo (1/year)")  # Table 3 row 'Rate of change in FVC Z-score at maximum drug effect (Emax)' = 0.292 Z-score/year (RSE 30.7%), footnote b 'Supported by adult priors'. Section 3.5 repeats: the Emax was an improvement in the rate of decline of 0.292 Z-score/year (difference from placebo)
     ec50 <- 8.12; label("Steady-state nintedanib trough concentration producing half the maximum effect on FVC Z-score (nM)")  # Table 3 row 'EC50' = 8.12 nM (RSE 102%), footnote b 'Supported by adult priors'. Section 3.5 repeats: The EC50 estimated for the final FVC Z-score model was 8.12 nM. The 102% RSE is the least precisely estimated parameter in either exposure-response model
 
     # ----- Inter-individual variability -----
@@ -266,7 +266,7 @@ Hartmann_2026_nintedanib_fvcz <- function() {
     etaaddSd_fvcz    ~ 0.215296   # Table 3 row 'IIV RUV' CV = 0.464 (RSE 12.7%, shrinkage 5.72%); 0.464^2 = 0.215296. Estimated without the adult prior
 
     # ----- Residual unexplained variability -----
-    addSd_fvcz <- 0.276; label("Typical additive residual SD on the FVC Z-score (Z-score)")  # Table 3 row 'Add. RUV' = 0.276 Z-score (RSE 7.74%, shrinkage 2.14%). Estimated without the adult prior
+    addSd_fvcz <- 0.276; label("Typical additive residual SD on the FVC Z-score (unitless)")  # Table 3 row 'Add. RUV' = 0.276 Z-score (RSE 7.74%, shrinkage 2.14%). Estimated without the adult prior
   })
   model({
     # ----- Individual baseline -----

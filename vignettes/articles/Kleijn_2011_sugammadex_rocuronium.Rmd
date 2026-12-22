@@ -162,7 +162,7 @@ make_events <- function(WT, AGE, CRCL, RACE_ASIAN, CONMED_SEVO,
   }
   obs_rows <- tibble::tibble(
     id = 1L, time = obs_times, evid = 0L, amt = 0,
-    cmt = "NMB"
+    cmt = "effect_roc", dvid = 3L
   )
   ev <- dplyr::bind_rows(dose_rows, obs_rows) |>
     dplyr::arrange(id, time, evid)
@@ -310,10 +310,10 @@ fig2 <- purrr::map_dfr(sug_doses_mgkg, function(d) {
   ev <- make_events(adult$WT, adult$AGE, adult$CRCL, adult$RACE_ASIAN, adult$CONMED_SEVO,
                     roc_mgkg = 0.6, sug_mgkg = d, t_sug = 15, t_end = 600,
                     dt = 1)
-  # Add observations for Cc as well (re-route to Cc cmt)
+  # Add observations for Cc as well (sugammadex central state, dvid 1)
   obs_cc <- tibble::tibble(id = 1L,
                           time = seq(15, 600, by = 1),
-                          evid = 0L, amt = 0, cmt = "Cc",
+                          evid = 0L, amt = 0, cmt = "central", dvid = 1L,
                           WT = adult$WT, AGE = adult$AGE, CRCL = adult$CRCL,
                           RACE_ASIAN = adult$RACE_ASIAN, CONMED_SEVO = adult$CONMED_SEVO)
   ev2 <- dplyr::bind_rows(ev, obs_cc) |> dplyr::arrange(id, time, evid)
@@ -356,7 +356,7 @@ times_sug <- c(0, seq(0.1, 1, by = 0.1), seq(2, 30, by = 1),
                seq(40, 240, by = 10), seq(300, 1440, by = 60))
 ev_sug <- dplyr::bind_rows(
   tibble::tibble(id = 1L, time = 0, evid = 1L, amt = amt_sug, cmt = "central"),
-  tibble::tibble(id = 1L, time = times_sug, evid = 0L, amt = 0, cmt = "Cc")
+  tibble::tibble(id = 1L, time = times_sug, evid = 0L, amt = 0, cmt = "central", dvid = 1L)
 )
 ev_sug$WT <- adult$WT; ev_sug$AGE <- adult$AGE
 ev_sug$CRCL <- adult$CRCL; ev_sug$RACE_ASIAN <- adult$RACE_ASIAN
@@ -390,7 +390,7 @@ times_roc <- c(0, seq(0.1, 1, by = 0.1), seq(2, 30, by = 1),
                seq(40, 240, by = 10))
 ev_roc <- dplyr::bind_rows(
   tibble::tibble(id = 1L, time = 0, evid = 1L, amt = amt_roc, cmt = "central_roc"),
-  tibble::tibble(id = 1L, time = times_roc, evid = 0L, amt = 0, cmt = "Cc_roc")
+  tibble::tibble(id = 1L, time = times_roc, evid = 0L, amt = 0, cmt = "central_roc", dvid = 2L)
 )
 ev_roc$WT <- adult$WT; ev_roc$AGE <- adult$AGE
 ev_roc$CRCL <- adult$CRCL; ev_roc$RACE_ASIAN <- adult$RACE_ASIAN

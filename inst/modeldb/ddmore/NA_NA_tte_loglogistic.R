@@ -55,8 +55,8 @@ NA_NA_tte_loglogistic <- function() {
     # /1000 rescaling on lambda only (`Lam1 = Lam/1000`); alpha is used
     # without rescaling (`alpha1 = alpha`). ini() values match the .lst
     # FINAL THETA values one-to-one.
-    llam_compev2   <- log(5.93); label("Competing Event 2 log-logistic lambda scale parameter (.mod TH1; rescaled to lam/1000 inside model())")  # Output_simulated_runCOMPEV2_005.res FINAL TH1 = 5.93E+00
-    lalpha_compev2 <- log(1.60); label("Competing Event 2 log-logistic alpha shape parameter (.mod TH2; unscaled)")                              # Output_simulated_runCOMPEV2_005.res FINAL TH2 = 1.60E+00
+    llam_compev2   <- log(5.93); label("Competing Event 2 log-logistic lambda scale parameter; .mod TH1; rescaled to lam/1000 inside model() (not stated)")  # Output_simulated_runCOMPEV2_005.res FINAL TH1 = 5.93E+00
+    lalpha_compev2 <- log(1.60); label("Competing Event 2 log-logistic alpha shape parameter; .mod TH2; unscaled (unitless)")                              # Output_simulated_runCOMPEV2_005.res FINAL TH2 = 1.60E+00
 
     # No IIV. Source NONMEM run wires ETA(1) on lambda with `$OMEGA 0 FIX`
     # (Output_simulated_runCOMPEV2_005.res FINAL OMEGA(1,1) = 0 FIXED).

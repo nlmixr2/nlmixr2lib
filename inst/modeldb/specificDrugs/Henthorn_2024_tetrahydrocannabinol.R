@@ -170,7 +170,7 @@ Henthorn_2024_tetrahydrocannabinol <- function() {
     # of this as "an approximate 5-fold difference" is loose;
     # exp(1.79) = 5.99.
     # ---------------------------------------------------------------
-    e_cannabis_daily_fdepot <- 1.79 ; label("Exponential effect of daily (vs occasional) cannabis use on the inhaled-dose fraction Fi (log scale)")  # Table 3: Covariate (daily user) = 1.79 +/- 0.29. The Discussion prints the same point estimate with a different SEE ("daily = 1.79 +/- 0.67"); only the point estimate is encoded. See vignette Errata.
+    e_cannabis_daily_fdepot <- 1.79 ; label("Exponential effect of daily (vs occasional) cannabis use on the inhaled-dose fraction Fi; log scale (unitless)")  # Table 3: Covariate (daily user) = 1.79 +/- 0.29. The Discussion prints the same point estimate with a different SEE ("daily = 1.79 +/- 0.67"); only the point estimate is encoded. See vignette Errata.
 
     # ---------------------------------------------------------------
     # Between-subject variability. Henthorn 2024 equation (1):

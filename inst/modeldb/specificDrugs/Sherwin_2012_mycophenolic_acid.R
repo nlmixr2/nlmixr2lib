@@ -177,14 +177,14 @@ Sherwin_2012_mycophenolic_acid <- function() {
     # Assumptions and deviations).
 
     # ---- Structural parameters (point estimates from Table 3) ----
-    lka      <- fixed(log(1.5));  label("Absorption rate constant Ka (1/h), gut -> central MPA")          # Table 3 K_A = 1.5 1/h (fixed)
+    lka      <- fixed(log(1.5));  label("Absorption rate constant Ka; gut -> central MPA (1/h)")          # Table 3 K_A = 1.5 1/h (fixed)
     lcl      <- log(25.3);        label("Apparent total clearance of MPA CL1/F (L/h)")                            # Table 3 CL1 MPA = 25.3 L/h
-    lvc      <- log(20.9);        label("Apparent central volume of MPA V3/F (L); also used as V_MPAG = V3 MPA") # Table 3 V3 MPA = 20.9 L
+    lvc      <- log(20.9);        label("Apparent central volume of MPA V3/F; also used as V_MPAG = V3 MPA (L)") # Table 3 V3 MPA = 20.9 L
     lq       <- log(19.8);        label("Apparent intercompartmental clearance of MPA CL2/F (L/h)")               # Table 3 CL2 MPA = 19.8 L/h
     lvp      <- log(234);         label("Apparent peripheral volume of MPA V4/F (L)")                             # Table 3 V4 MPA = 234 L
-    lcl_mpag <- log(2.5);         label("Apparent renal clearance of MPAG CLM/F (L/h); equals (1 - FMPAG) * total MPAG elimination") # Table 3 CLM MPAG = 2.5 L/h
+    lcl_mpag <- log(2.5);         label("Apparent renal clearance of MPAG CLM/F; equals (1 - FMPAG) * total MPAG elimination (L/h)") # Table 3 CLM MPAG = 2.5 L/h
     lmtt     <- log(1.1);         label("Mean transit time into the gut compartment MTT (h)")                     # Table 3 MTT = 1.1 h
-    lnn      <- log(8.2);         label("Number of transit compartments NN (unitless, non-integer in Savic 2007)")# Table 3 n = 8.2
+    lnn      <- log(8.2);         label("Number of transit compartments NN; non-integer in Savic 2007 (unitless)")# Table 3 n = 8.2
 
     # ---- Fixed metabolite-fraction and EHC parameters ----
     # FM (0.85), FMPAG (0.65), and EHC (0.35) were all reported as
@@ -194,9 +194,9 @@ Sherwin_2012_mycophenolic_acid <- function() {
     # data. See Sherwin 2012 Results: 'These elimination rates were
     # unidentifiable by the model due to a lack of data and estimations
     # were based on previously reported values in the literature [45].'
-    e_fm           <- fixed(0.85); label("Fraction of MPA elimination converted to MPAG (unitless,; remainder 0.15 is AcMPAG, not modelled)")      # Table 3 FM     fixed at 85%
-    e_fmpag        <- fixed(0.65); label("Fraction of MPAG total elimination via biliary pathway (unitless,; complement is renal)")             # Table 3 FMPAG  fixed at 65%
-    e_ehc          <- fixed(0.35); label("Fraction of gallbladder content reaching the gut during meal-time emptying (unitless,; complement is feces)") # Table 3 EHC    fixed at 35%
+    e_fm           <- fixed(0.85); label("Fraction of MPA elimination converted to MPAG; remainder 0.15 is AcMPAG, not modelled (unitless)")      # Table 3 FM     fixed at 85%
+    e_fmpag        <- fixed(0.65); label("Fraction of MPAG total elimination via biliary pathway; complement is renal (unitless)")             # Table 3 FMPAG  fixed at 65%
+    e_ehc          <- fixed(0.35); label("Fraction of gallbladder content reaching the gut during meal-time emptying; complement is feces (unitless)") # Table 3 EHC    fixed at 35%
 
     # ---- Inter-individual variability (Eq. 1; CV% per Table 3) ----
     # omega^2 = log(1 + CV^2):

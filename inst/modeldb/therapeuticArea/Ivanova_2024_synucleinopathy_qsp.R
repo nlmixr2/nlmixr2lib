@@ -248,7 +248,7 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     aSynO_BC_BL   <- fixed(0.04702547); label("Baseline oligomeric aSyn in neurons (nM)")       # Const!aSynO_BC_BL
     IM_BIF_BL     <- fixed(1.78);       label("Baseline whole-brain IM level (unitless)")       # Const!IM_BIF_BL
     IM_BIFstr_BL  <- fixed(0.9435);     label("Baseline striatal IM level (unitless)")          # Const!IM_BIFstr_BL
-    sol_aSyn_BL   <- fixed(98);         label("Baseline soluble brain aSyn normaliser")         # Const!sol_aSyn_BL; see vignette Errata (scale not reproducible)
+    sol_aSyn_BL   <- fixed(98);         label("Baseline soluble brain aSyn normaliser (not stated)")         # Const!sol_aSyn_BL; see vignette Errata (scale not reproducible)
     insol_aSyn_BL <- fixed(1.895e-06);  label("Baseline insoluble brain aSyn normaliser (nmol)")# Const!insol_aSyn_BL
 
     # ---------------- Antibody PK (MEDI1341; fitted to rat data, mouse-scaled) ----------------
@@ -277,23 +277,23 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     # only (sw_mAb_aggr = 1, rest 0); MoA4 = MoA3 + microglial uptake and
     # degradation. With no antibody dosed every switch is inert because the free
     # fractions all equal 1.
-    sw_mAb_BC_upt   <- fixed(1); label("Switch: antibody blocks aSyn uptake by neurons")          # Const!sw_mAb_BC_upt
-    sw_mAb_MG_upt   <- fixed(1); label("Switch: antibody enhances aSyn uptake by microglia")      # Const!sw_mAb_MG_upt
-    sw_mAb_MG_deg   <- fixed(1); label("Switch: antibody enhances aSyn degradation by microglia") # Const!sw_mAb_MG_deg
-    sw_mAb_aggr     <- fixed(1); label("Switch: antibody blocks intracellular aSyn aggregation")  # Const!sw_mAb_aggr
-    sw_mAb_IM       <- fixed(0); label("Switch: antibody dampens microglial activation")          # Const!sw_mAb_IM
-    sw_mAb_neurodeg <- fixed(0); label("Switch: antibody acts directly on neurodegeneration")     # Const!sw_mAb_neurodeg
+    sw_mAb_BC_upt   <- fixed(1); label("Switch: antibody blocks aSyn uptake by neurons (unitless)")          # Const!sw_mAb_BC_upt
+    sw_mAb_MG_upt   <- fixed(1); label("Switch: antibody enhances aSyn uptake by microglia (unitless)")      # Const!sw_mAb_MG_upt
+    sw_mAb_MG_deg   <- fixed(1); label("Switch: antibody enhances aSyn degradation by microglia (unitless)") # Const!sw_mAb_MG_deg
+    sw_mAb_aggr     <- fixed(1); label("Switch: antibody blocks intracellular aSyn aggregation (unitless)")  # Const!sw_mAb_aggr
+    sw_mAb_IM       <- fixed(0); label("Switch: antibody dampens microglial activation (unitless)")          # Const!sw_mAb_IM
+    sw_mAb_neurodeg <- fixed(0); label("Switch: antibody acts directly on neurodegeneration (unitless)")     # Const!sw_mAb_neurodeg
 
     # ---------------- PD-like-model scenario switches ----------------
     # The Heta export encodes each experimental arm as a TimeSwitcher whose
     # `active` flag is FALSE by default (wild-type mouse). Each SW_* below turns
     # the corresponding TimeSwitcher on; the switch itself is an encoding device
     # introduced here and is not a paper parameter.
-    SW_TG            <- fixed(0); label("Switch: transgenic aSyn overexpression from t = 0")    # TimeSwitcher!evt_Tg
-    SW_VIRUS         <- fixed(0); label("Switch: viral aSyn overexpression at virus_time")      # TimeSwitcher!evt_virus
-    SW_OVEREXPR_STR  <- fixed(0); label("Switch: striatal viral overexpression")                # TimeSwitcher!evt_overexpr_str
-    SW_PFF           <- fixed(0); label("Switch: intrastriatal PFF challenge")                  # TimeSwitcher!evt_PFFstr
-    SW_IM_INH        <- fixed(0); label("Switch: anti-inflammatory treatment")                  # TimeSwitcher!evt_IM_inh
+    SW_TG            <- fixed(0); label("Switch: transgenic aSyn overexpression from t = 0 (unitless)")    # TimeSwitcher!evt_Tg
+    SW_VIRUS         <- fixed(0); label("Switch: viral aSyn overexpression at virus_time (unitless)")      # TimeSwitcher!evt_virus
+    SW_OVEREXPR_STR  <- fixed(0); label("Switch: striatal viral overexpression (unitless)")                # TimeSwitcher!evt_overexpr_str
+    SW_PFF           <- fixed(0); label("Switch: intrastriatal PFF challenge (unitless)")                  # TimeSwitcher!evt_PFFstr
+    SW_IM_INH        <- fixed(0); label("Switch: anti-inflammatory treatment (unitless)")                  # TimeSwitcher!evt_IM_inh
 
     Tg_over            <- fixed(1.7);   label("Transgenic aSyn overexpression fold (unitless)")            # Const!Tg_over
     AAV                <- fixed(3);     label("Viral aSyn overexpression fold (unitless)")                 # Const!AAV
@@ -305,9 +305,9 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     coef_flow          <- fixed(4);     label("Fold increase in aggregate diffusion / clearance after PFF (unitless)") # Const!coef_flow
     time_IM_inh        <- fixed(2168);  label("Time of anti-inflammatory treatment start (h)")             # Const!time_IM_inh
     IM_inh_rate        <- fixed(0.5);   label("Residual fraction of IM synthesis under anti-inflammatory treatment (unitless)") # Const!IM_inh_rate; 0.5 = 50% inhibition, 0.1 = 90%
-    Dose_PFFstr        <- fixed(93984); label("Intrastriatal PFF challenge dose (nM into aSynO_BIFstr)")   # Const!Dose_PFFstr; 5 ug / (BIFstr * 14 ug/nmol)
+    Dose_PFFstr        <- fixed(93984); label("Intrastriatal PFF challenge dose; nM into aSynO_BIFstr (nM)")   # Const!Dose_PFFstr; 5 ug / (BIFstr * 14 ug/nmol)
     PFF_ug             <- fixed(5);     label("Mass of aSyn PFF injected into the striatum (ug)")          # Const!PFF_ug; 12.5 ug in the A53T + PFF arm
-    aSyn_MW            <- fixed(14);    label("aSyn monomer molar mass (ug/nmol, i.e. kDa)")               # Supp. methods, aSyn aggregation: 14 kDa monomer
+    aSyn_MW            <- fixed(14);    label("aSyn monomer molar mass; i.e. kDa (ug/nmol)")               # Supp. methods, aSyn aggregation: 14 kDa monomer
   })
 
   model({

@@ -255,8 +255,8 @@ Hayato_2022_lecanemab <- function() {
     # Model S1 $ERROR: W = F + 0.01; Y = W + W*ERR(k), with k chosen by
     # study. Table 1 'Residual variability (CV%)' is sqrt(sigma^2) x 100.
     propSd <- 0.303; label("Proportional residual error, study 201 (fraction)") # Table 1 'Proportional: study 201' = 30.3%
-    propSdStudy101 <- 0.140; label("Proportional residual error, study 101 (fraction)") # Table 1 'Proportional: study 101' = 14.0%
-    propSdStudy104 <- 0.197; label("Proportional residual error, study 104 (fraction)") # Table 1 'Proportional: study 104' = 19.7%
+    propSd_Cc_study101 <- 0.140; label("Proportional residual error, study 101 (fraction)") # Table 1 'Proportional: study 101' = 14.0%
+    propSd_Cc_study104 <- 0.197; label("Proportional residual error, study 104 (fraction)") # Table 1 'Proportional: study 104' = 19.7%
   })
 
   model({
@@ -287,7 +287,7 @@ Hayato_2022_lecanemab <- function() {
     # sigma_k * (Cc + 0.01), i.e. a combined1 error whose additive part is
     # 0.01 ug/mL times the study's proportional SD.
     propSdCc <- propSd * (1 - STUDY_LEC101 - STUDY_LEC104) +
-      propSdStudy101 * STUDY_LEC101 + propSdStudy104 * STUDY_LEC104
+      propSd_Cc_study101 * STUDY_LEC101 + propSd_Cc_study104 * STUDY_LEC104
     addSdCc <- 0.01 * propSdCc
     Cc ~ add(addSdCc) + prop(propSdCc) + combined1()
   })

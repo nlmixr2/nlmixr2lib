@@ -213,7 +213,7 @@ Iwama_2024_febuxostat <- function() {
     # ------------------------------------------------------------------
     e_wt_cl   <- 0.584; label("Power exponent of body weight on CL/F, centered at 60.6 kg (unitless)")                 # Table 2 row 'CLWGT' = 0.584 (RSE 20.4%, bootstrap 0.589, 95% CI 0.351-0.817); Section 3.3 equation
     e_crcl_cl <- 0.324; label("Power exponent of eGFR on CL/F, centered at 98.6 mL/min/1.73 m^2 (unitless)")           # Table 2 row 'CLEGFR' = 0.324 (RSE 17.3%, bootstrap 0.326, 95% CI 0.214-0.434); Section 3.3 equation
-    e_fed_fdepot <- 0.838; label("Fed-state multiplicative factor on relative bioavailability (power-form base)")      # Table 2 row 'F1 (FED)' = 0.838 (RSE 4.0%, bootstrap 0.838, 95% CI 0.773-0.903); Section 3.3 'F1 (FED) = 0.838'
+    e_fed_fdepot <- 0.838; label("Fed-state multiplicative factor on relative bioavailability; power-form base (unitless)")      # Table 2 row 'F1 (FED)' = 0.838 (RSE 4.0%, bootstrap 0.838, 95% CI 0.773-0.903); Section 3.3 'F1 (FED) = 0.838'
 
     # ------------------------------------------------------------------
     # Between-subject variability. Table 2 reports omega^2 VARIANCES on the
@@ -250,7 +250,7 @@ Iwama_2024_febuxostat <- function() {
     # table note 'CV (%) for residual variability = sigma x 100' confirms
     # the scale, since sqrt(0.136) = 0.369 reproduces the printed 36.9%.
     # ------------------------------------------------------------------
-    expSd <- sqrt(0.136); label("Exponential (log-normal) residual error, log-scale SD") # Table 2 row 'sigma^2 (exponential error)' = 0.136 (CV 36.9%, RSE 6.2%, shrinkage 6.5%) -> expSd = 0.369
+    expSd <- sqrt(0.136); label("Exponential (log-normal) residual error, log-scale SD (unitless)") # Table 2 row 'sigma^2 (exponential error)' = 0.136 (CV 36.9%, RSE 6.2%, shrinkage 6.5%) -> expSd = 0.369
   })
 
   model({

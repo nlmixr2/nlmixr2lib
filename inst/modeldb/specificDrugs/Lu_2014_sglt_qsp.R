@@ -245,9 +245,9 @@ Lu_2014_sglt_qsp <- function() {
     # noted in the labels and can be substituted by the user.
     # =====================================================================
 
-    lki1 <- log(400)     ; label("SGLT1 affinity Ki1 of inhibitor (nmol/L; dapagliflozin default = 400, canagliflozin = 200)")  # Lu 2014 Table 3 dapagliflozin from Hummel et al. 2011; canagliflozin from Grempler et al. 2012
-    lki2 <- log(0.3)     ; label("SGLT2 affinity Ki2 of inhibitor (nmol/L; dapagliflozin default = 0.3, canagliflozin = 0.6)")  # Lu 2014 Table 3 dapagliflozin calibrated (Hummel et al. 2011 starting point 6 nM); canagliflozin from Grempler et al. 2012
-    lfup <- log(0.07)    ; label("Unbound fraction in plasma fup of inhibitor (unitless; dapagliflozin default = 0.07, canagliflozin = 0.01)")  # Lu 2014 Table 3 dapagliflozin (asterisked literature value); canagliflozin from Devineni et al. 2013
+    lki1 <- log(400)     ; label("SGLT1 affinity Ki1 of inhibitor; dapagliflozin default = 400, canagliflozin = 200 (nmol/L)")  # Lu 2014 Table 3 dapagliflozin from Hummel et al. 2011; canagliflozin from Grempler et al. 2012
+    lki2 <- log(0.3)     ; label("SGLT2 affinity Ki2 of inhibitor; dapagliflozin default = 0.3, canagliflozin = 0.6 (nmol/L)")  # Lu 2014 Table 3 dapagliflozin calibrated (Hummel et al. 2011 starting point 6 nM); canagliflozin from Grempler et al. 2012
+    lfup <- log(0.07)    ; label("Unbound fraction in plasma fup of inhibitor; dapagliflozin default = 0.07, canagliflozin = 0.01 (unitless)")  # Lu 2014 Table 3 dapagliflozin (asterisked literature value); canagliflozin from Devineni et al. 2013
   })
 
   model({

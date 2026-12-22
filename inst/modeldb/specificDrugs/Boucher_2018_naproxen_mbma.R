@@ -58,32 +58,32 @@ Boucher_2018_naproxen_mbma <- function() {
 
     # ----- Baseline WOMAC pain E0 (Eq 2): E0 = E0nf + If * dE0f -----
     e0 <- 5.20
-    label("Baseline WOMAC pain, non-flare reference (E0 nonflare; 0-10 units)")  # Boucher 2018 Table 2 NONMEM, E0 (nonflare)
+    label("Baseline WOMAC pain, non-flare reference; E0 nonflare; 0-10 (unitless)")  # Boucher 2018 Table 2 NONMEM, E0 (nonflare)
 
     e_flare_e0 <- 0.96
-    label("Flare-design additive shift on baseline WOMAC pain (delta E0 flare; 0-10 units)")  # Boucher 2018 Table 2 NONMEM, dE0 (flare)
+    label("Flare-design additive shift on baseline WOMAC pain; delta E0 flare; 0-10 (unitless)")  # Boucher 2018 Table 2 NONMEM, dE0 (flare)
 
     # ----- Maximal change Emax (Eq 3, final additive model):
     #   Emax = Emax_p,nf + If * dEmax_pf + In * dEmax_n
     # The flare-by-treatment interaction on Emax (Eq 5) was tested and
     # not significant, so Table 2/Table 3 estimates exclude it.
     emax <- -1.16
-    label("Maximal change from baseline, placebo non-flare reference (Emax_p nonflare; 0-10 units, negative = pain reduction)")  # Boucher 2018 Table 2 NONMEM, Emax_p (nonflare)
+    label("Maximal change from baseline, placebo non-flare reference; Emax_p nonflare; 0-10, negative = pain reduction (unitless)")  # Boucher 2018 Table 2 NONMEM, Emax_p (nonflare)
 
     e_flare_emax <- -0.82
-    label("Flare-design additive shift on Emax (delta Emax_p flare; 0-10 units)")  # Boucher 2018 Table 2 NONMEM, dEmax_p (flare)
+    label("Flare-design additive shift on Emax; delta Emax_p flare; 0-10 (unitless)")  # Boucher 2018 Table 2 NONMEM, dEmax_p (flare)
 
     e_naproxen_emax <- -0.79
-    label("Naproxen additive shift on Emax (delta Emax naproxen; 0-10 units)")  # Boucher 2018 Table 2 NONMEM, dEmax_n
+    label("Naproxen additive shift on Emax; delta Emax naproxen; 0-10 (unitless)")  # Boucher 2018 Table 2 NONMEM, dEmax_n
 
     # ----- ET50 time to half-maximal effect (Eq 4, log scale):
     #   ln(ET50) = ln(ET50p) + In * ln(dET50n)
     # ET50 fitted in log space to keep it positive.
     let50 <- -0.37
-    label("Log time to half-maximal effect, placebo reference (Ln ET50p; ET50 = exp value = 0.69 week)")  # Boucher 2018 Table 2 NONMEM, Ln(ET50p); exp(-0.37) = 0.69 week
+    label("Log time to half-maximal effect, placebo reference; Ln ET50p; ET50 = exp value = 0.69 week (week)")  # Boucher 2018 Table 2 NONMEM, Ln(ET50p); exp(-0.37) = 0.69 week
 
     e_naproxen_et50 <- -1.17
-    label("Naproxen additive shift on log ET50 (Ln dET50n; naproxen ET50 = exp(-0.37-1.17) = 0.21 week)")  # Boucher 2018 Table 2 NONMEM, Ln(dET50n); naproxen ET50 = exp(let50 + this) = 0.21 week (faster onset than placebo)
+    label("Naproxen additive shift on log ET50; Ln dET50n; naproxen ET50 = exp(-0.37-1.17) = 0.21 week (unitless)")  # Boucher 2018 Table 2 NONMEM, Ln(dET50n); naproxen ET50 = exp(let50 + this) = 0.21 week (faster onset than placebo)
 
     # ============================================================
     # Between-study (study-arm-level) random effects on E0 and Emax
@@ -105,7 +105,7 @@ Boucher_2018_naproxen_mbma <- function() {
     # downstream simulation code (same pattern as Vargo_2014 MBMA).
     # ============================================================
     addSd <- fixed(1)
-    label("Residual error multiplier sigma; per study-arm-mean observation the residual SD is sigma * SE_ijk = SE_ijk (observed SD/sqrt(n))")  # Boucher 2018 Methods/Eq 1: "residuals ... variance SD_ijk^2/n_ijk ... sigma was fixed to 1"
+    label("Residual error multiplier sigma; per study-arm-mean observation the residual SD is sigma * SE_ijk = SE_ijk; observed SD/sqrt(n) (unitless)")  # Boucher 2018 Methods/Eq 1: "residuals ... variance SD_ijk^2/n_ijk ... sigma was fixed to 1"
   })
 
   model({

@@ -340,12 +340,12 @@ Kamp_2023_tacrolimus <- function() {
     # reference [20] is Benkali 2010 (once-daily tacrolimus in renal
     # transplant recipients, Clin Pharmacokinet 49:683-692; see
     # modellib('Benkali_2010_tacrolimus')).
-    lvp <- fixed(log(500)); label("Apparent peripheral volume of distribution at 70 kg (Vp/F, L); literature value taken from Martial 2021 and Benkali 2010") # Table 2 Vp/F = 500 (Fixed); S1 $THETA(10) 500 FIX
+    lvp <- fixed(log(500)); label("Apparent peripheral volume of distribution at 70 kg; literature value taken from Martial 2021 and Benkali 2010 (L)") # Table 2 Vp/F = 500 (Fixed); S1 $THETA(10) 500 FIX
 
     # Oral bioavailability was fixed to 1, which is what makes every
     # clearance and volume above an apparent (/F) quantity and what the
     # paper's reference AUC, AUCref = (F * D * 1000) / CL, assumes.
-    lfdepot <- fixed(log(1)); label("Oral bioavailability of the depot (F)")         # Table 2 F = 1 (Fixed); Sect. 2.3.1
+    lfdepot <- fixed(log(1)); label("Oral bioavailability of the depot; F (fraction)")         # Table 2 F = 1 (Fixed); Sect. 2.3.1
 
     # ---- Allometric scaling (a priori, not estimated) ---------------------
     # Sect. 2.3.2: "The flow parameters CL/F and Q/F were allometrically
@@ -392,7 +392,7 @@ Kamp_2023_tacrolimus <- function() {
     # The additive term was fixed at 1e-4 ug/L in S1 ($THETA(3) "0.0001 FIX")
     # purely to keep W away from zero; it is not reported in Table 2 and is
     # numerically negligible against a ug/L observation scale.
-    addSd <- fixed(1e-4); label("Additive residual error SD (ug/L); numerical stabiliser") # S1 $THETA(3) 0.0001 FIX
+    addSd <- fixed(1e-4); label("Additive residual error SD; numerical stabiliser (ug/L)") # S1 $THETA(3) 0.0001 FIX
   })
 
   model({

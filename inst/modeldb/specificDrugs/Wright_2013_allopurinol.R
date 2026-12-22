@@ -70,11 +70,11 @@ Wright_2013_allopurinol <- function() {
     #     allopurinol layer was held fixed while oxypurinol parameters were
     #     estimated).
     lka       <- fixed(log(1.6));  label("Allopurinol first-order absorption rate constant ka (1/h)")                          # Wright 2013 Table 2, ka = 1.6 (fixed)
-    lcl_allo  <- fixed(log(49.6)); label("Allopurinol clearance CL_allo (L/h) at FFM = 70 kg")                                 # Wright 2013 Table 2, CL_allo = 49.6 (fixed)
-    lvc_allo  <- fixed(log(11.4)); label("Allopurinol central volume V1_allo (L) at FFM = 70 kg")                              # Wright 2013 Table 2, V1_allo = 11.4 (fixed)
-    lq_allo   <- fixed(log(142));  label("Allopurinol inter-compartmental clearance Q_allo (L/h) at FFM = 70 kg")              # Wright 2013 Table 2, Q = 142 (fixed)
-    lvp_allo  <- fixed(log(90.7)); label("Allopurinol peripheral volume V2_allo (L) at FFM = 70 kg")                           # Wright 2013 Table 2, V2_allo = 90.7 (fixed)
-    lfdepot   <- fixed(log(0.85)); label("Oral bioavailability F of allopurinol (unitless; 0.85 per prior literature)")       # Wright 2013 Table 2, F = 0.85 (fixed)
+    lcl_allo  <- fixed(log(49.6)); label("Allopurinol clearance CL_allo at FFM = 70 kg (L/h)")                                 # Wright 2013 Table 2, CL_allo = 49.6 (fixed)
+    lvc_allo  <- fixed(log(11.4)); label("Allopurinol central volume V1_allo at FFM = 70 kg (L)")                              # Wright 2013 Table 2, V1_allo = 11.4 (fixed)
+    lq_allo   <- fixed(log(142));  label("Allopurinol inter-compartmental clearance Q_allo at FFM = 70 kg (L/h)")              # Wright 2013 Table 2, Q = 142 (fixed)
+    lvp_allo  <- fixed(log(90.7)); label("Allopurinol peripheral volume V2_allo at FFM = 70 kg (L)")                           # Wright 2013 Table 2, V2_allo = 90.7 (fixed)
+    lfdepot   <- fixed(log(0.85)); label("Oral bioavailability F of allopurinol; 0.85 per prior literature (unitless)")       # Wright 2013 Table 2, F = 0.85 (fixed)
 
     # --- Oxypurinol structural parameters (final sequential estimates from
     #     the Wright 2013 page-6 CL_oxy and V_oxy equations and Table 2
@@ -82,19 +82,19 @@ Wright_2013_allopurinol <- function() {
     #     decomposition and the diuretic fractional-effect multiplier are
     #     encoded on linear scale to preserve the additive form of the CL
     #     equation; log-normal IIV is applied multiplicatively to the total.
-    cl_oxy_nonren <- 0.178; label("Oxypurinol non-renal clearance CL_oxy,nonren (L/h) at FFM = 70 kg")                                   # Wright 2013 page 6 equation, "0.178"
-    cl_oxy_renref <- 0.777; label("Oxypurinol renal clearance CL_oxy,renal (L/h) at FFM = 70 kg and CLcr = 6 L/h reference")             # Wright 2013 page 6 equation, "0.777"
-    lv_oxy        <- log(41.4); label("Oxypurinol central volume V_oxy (L) at FFM = 70 kg")                                              # Wright 2013 Table 2, V_oxy = 41.4 (final)
+    cl_oxy_nonren <- 0.178; label("Oxypurinol non-renal clearance CL_oxy,nonren at FFM = 70 kg (L/h)")                                   # Wright 2013 page 6 equation, "0.178"
+    cl_oxy_renref <- 0.777; label("Oxypurinol renal clearance CL_oxy,renal at FFM = 70 kg and CLcr = 6 L/h reference (L/h)")             # Wright 2013 page 6 equation, "0.777"
+    lv_oxy        <- log(41.4); label("Oxypurinol central volume V_oxy at FFM = 70 kg (L)")                                              # Wright 2013 Table 2, V_oxy = 41.4 (final)
 
     # --- Allometric exponents and metabolic-fraction parameters (all FIXED).
-    e_ffm_cl <- fixed(0.75);       label("Allometric exponent on CL_allo, Q_allo, CL_oxy versus FFM / 70 kg")                    # Wright 2013 Methods, "Clearance was allometrically scaled to an exponent of 0.75"
-    e_ffm_vc <- fixed(1.0);        label("Allometric exponent on V1_allo, V2_allo, V_oxy versus FFM / 70 kg")                    # Wright 2013 Methods, "volume to an exponent of 1"
-    fmet_oxy <- fixed(0.80);       label("Molar fraction of allopurinol converted to oxypurinol (unitless; 0.80 per literature)")  # Wright 2013 Results, "fixed at 80% based on values previously reported [3, 14]"
+    e_ffm_cl <- fixed(0.75);       label("Allometric exponent on CL_allo, Q_allo, CL_oxy versus FFM / 70 kg (unitless)")                    # Wright 2013 Methods, "Clearance was allometrically scaled to an exponent of 0.75"
+    e_ffm_vc <- fixed(1.0);        label("Allometric exponent on V1_allo, V2_allo, V_oxy versus FFM / 70 kg (unitless)")                    # Wright 2013 Methods, "volume to an exponent of 1"
+    fmet_oxy <- fixed(0.80);       label("Molar fraction of allopurinol converted to oxypurinol; 0.80 per literature (unitless)")  # Wright 2013 Results, "fixed at 80% based on values previously reported [3, 14]"
 
     # --- Diuretic covariate effect on the RENAL component of oxypurinol
     #     clearance. Encoded as a fractional multiplier (0.61 = 39 percent
     #     reduction of CL_oxy,renal in diuretic users; reference = 1.0).
-    e_conmed_diuretic_cl_oxy_renal <- 0.61; label("Diuretic fractional-effect multiplier on renal CL_oxy (unitless; reference 1.0; diuretic user 0.61)")  # Wright 2013 Table 2, "Diuretic fractional effect 0.61"; page 6 equation
+    e_conmed_diuretic_cl_oxy_renal <- 0.61; label("Diuretic fractional-effect multiplier on renal CL_oxy; reference 1.0; diuretic user 0.61 (unitless)")  # Wright 2013 Table 2, "Diuretic fractional effect 0.61"; page 6 equation
 
     # --- Between-subject variability (log-normal on parameter scale). Wright
     #     2013 reports BSV as approximate CV percent; converted here to the
@@ -121,9 +121,9 @@ Wright_2013_allopurinol <- function() {
     #     as 0.20 = 20% CV under the identical Table-column heading style.
     #     See vignette Assumptions and deviations for the full rationale.
     addSd      <- fixed(0.0001);  label("Allopurinol additive residual SD (umol/L)")                                             # Wright 2013 Table 2, epsilon_add allo = 0.0001 (fixed)
-    propSd     <- fixed(0.74);    label("Allopurinol proportional residual SD (fraction; interpreted as 74% CV)")                # Wright 2013 Table 2, epsilon_prop allo = 0.74 (fixed)
+    propSd     <- fixed(0.74);    label("Allopurinol proportional residual SD; interpreted as 74% CV (fraction)")                # Wright 2013 Table 2, epsilon_prop allo = 0.74 (fixed)
     addSd_oxy  <- 0.21;           label("Oxypurinol additive residual SD (umol/L)")                                                     # Wright 2013 Table 2, epsilon_add oxy = 0.21
-    propSd_oxy <- 0.00004;        label("Oxypurinol proportional residual SD (fraction; near-zero after fit)")                          # Wright 2013 Table 2, epsilon_prop oxy = 0.00004
+    propSd_oxy <- 0.00004;        label("Oxypurinol proportional residual SD; near-zero after fit (fraction)")                          # Wright 2013 Table 2, epsilon_prop oxy = 0.00004
   })
 
   model({

@@ -1,0 +1,185 @@
+Hughes_2021_vancomycin_m1_350 <- function() {
+  description <- paste(
+    "One-compartment intravenous population PK model for vancomycin in children and young adults",
+    "(51 days to 21 years) in a paediatric intensive care unit.",
+    "This is the prespecified continuous-learning model M1-350, fitted in NONMEM to",
+    "the full 350-patient training set.",
+    "Clearance = theta * (WT/70)^0.75 * (1/SCR)^theta_SCR * (AGE/7)^theta_AGE times a fixed sigmoid",
+    "postmenstrual-age maturation (TM50 55.4 weeks, Hill 3.33); volume scales linearly on WT/70.",
+    "Correlated IIV on CL and V; combined additive and proportional residual error.",
+    "Fifteen sibling fits (M1/M2 x 350/200/100/50(A-E)) share this structure; see the vignette.",
+    sep = " "
+  )
+
+  reference <- paste(
+    "Hughes JH, Tong DMH, Lucas SS, Faldasz JD, Goswami S, Keizer RJ. Continuous learning in",
+    "model-informed precision dosing: a case study in pediatric dosing of vancomycin.",
+    "Clin Pharmacol Ther 2021;109(1):233-242. doi:10.1002/cpt.2088. Parameter estimates from Table 3",
+    "(M1-350 column); covariate equations from the Methods and the Supplementary Material S1 NONMEM",
+    "control stream ('Estimation of Pre-specified 1-cmt model'). The maturation constants are cited",
+    "to Rhodin MM et al. Pediatr Nephrol 2009;24:67-76.",
+    sep = " "
+  )
+
+  vignette <- "Hughes_2021_vancomycin"
+  units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+
+  compartmentData <- list(
+    central = list(analyte = "vancomycin", units = "mg", specimen = "serum", verified = TRUE)
+  )
+
+  covariateData <- list(
+    WT = list(
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
+      reference_category = NULL,
+      notes = paste(
+        "Total body weight, time-varying (Methods: 'All SCR and weight measurements collected during",
+        "the treatment course were included'; NONMEM handled time-varying covariates by next-observation",
+        "carried backward). Allometric reference 70 kg. Table 2, training population: median 12.25 kg",
+        "(range 2.1-110.6).",
+        sep = " "
+      ),
+      source_name = "WT"
+    ),
+    CREAT = list(
+      description = "Serum creatinine",
+      units = "mg/dL",
+      type = "continuous",
+      reference_category = NULL,
+      notes = paste(
+        "Time-varying serum creatinine in mg/dL (Methods: 'SCR (mg/dl) was selected as a covariate",
+        "acting on clearance'). Enters clearance as (1/SCR)^e_creat_cl, i.e. the reference value is",
+        "1 mg/dL. No floor or cap is applied (Supplementary Material S1 control stream:",
+        "(1/CR)**THETA(3)). Table 2, training population, SCR at treatment start: median 0.3 mg/dL",
+        "(range 0.1-9.4); the table prints the unit as 'years', a typesetting slip.",
+        sep = " "
+      ),
+      source_name = "CR"
+    ),
+    AGE = list(
+      description = "Age",
+      units = "years",
+      type = "continuous",
+      reference_category = NULL,
+      notes = paste(
+        "Postnatal age in years, recalculated at every dose and observation record (Methods). Enters",
+        "clearance as (AGE/7)^e_age_cl, so it must be strictly positive. Table 2, training population:",
+        "median 3.5 years (range 0.2-20.5); inclusion was 51 days to 21 years.",
+        sep = " "
+      ),
+      source_name = "AGE"
+    ),
+    PAGE = list(
+      description = "Postmenstrual age",
+      units = "weeks",
+      type = "continuous",
+      reference_category = NULL,
+      notes = paste(
+        "Postmenstrual age in WEEKS (Methods: 'a maturation factor based on postmenstrual age (weeks)'),",
+        "recalculated at every record. Drives the fixed sigmoid maturation",
+        "PMA^3.33 / (PMA^3.33 + 55.4^3.33) on clearance. The paper does not say how PMA was derived",
+        "for patients without a recorded gestational age; with no gestational-age data, PMA = 40 +",
+        "postnatal weeks (term birth) is the natural reading. The factor is above 0.98 from about",
+        "18 months of postnatal age onward, so the choice matters only for infants.",
+        sep = " "
+      ),
+      source_name = "PMA"
+    )
+  )
+
+  population <- list(
+    species = "human",
+    n_subjects = 350L,
+    n_studies = 1L,
+    n_concentrations = 1549L,
+    age_range = "0.2-20.5 years (inclusion 51 days to 21 years)",
+    age_median = "3.5 years",
+    weight_range = "2.1-110.6 kg",
+    weight_median = "12.25 kg",
+    sex_female_pct = 39.4,
+    race_ethnicity = "Not reported",
+    disease_state = paste(
+      "Children and young adults in the intensive care unit of UCSF Benioff Children's Hospital",
+      "treated with intravenous vancomycin under routine model-informed precision dosing",
+      "(InsightRX, using the Le 2014 model), with at least one vancomycin serum level. Indication",
+      "and severity of illness were not collected.",
+      sep = " "
+    ),
+    dose_range = paste(
+      "Intravenous vancomycin intermittent infusions as given in routine care (dose amounts, infusion",
+      "rates and times taken from the medication record; doses not summarised in the paper).",
+      sep = " "
+    ),
+    regions = "United States (single centre: UCSF Benioff Children's Hospital, San Francisco)",
+    renal_function = "Serum creatinine at treatment start median 0.3 mg/dL (range 0.1-9.4), Table 2",
+    sampling = paste(
+      "Routine therapeutic drug monitoring, predominantly troughs: about 1% of levels were peaks",
+      "(within 2 h after the end of infusion); median 2 levels per patient.",
+      sep = " "
+    ),
+    notes = paste(
+      "The full model-training population: 350 of the 673 eligible patients, randomly assigned",
+      "(Supplementary Material S2, set.seed(10) for the 323-patient evaluation hold-out); the",
+      "demographics above are this population's (Table 2).",
+      "Data collected March 2018 to May 2020. Percent male 60.6 in the training population (Table 2).",
+      sep = " "
+    )
+  )
+
+  ini({
+    # Structural parameters: Table 3, M1-350 column. Reference patient: WT 70 kg,
+    # SCR 1 mg/dL, AGE 7 years (the maturation factor is about 1 at that age).
+    lcl <- log(3.98); label("Clearance at WT 70 kg, SCR 1 mg/dL, AGE 7 years (L/h)")
+    # Table 3, M1-350 'thetaCL' = 3.98 L/hr (RSE 6.1%)
+    lvc <- log(87.7); label("Volume of distribution at WT 70 kg (L)")
+    # Table 3, M1-350 'thetaV' = 87.7 L (RSE 7.7%)
+
+    # Fixed covariate structure: Methods equations for TVCL / TVV
+    # and the Supplementary Material S1 control stream, which hard-codes the
+    # exponents and the maturation constants (HILL = 3.33, TM50 = 55.4).
+    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for CL (unitless)")
+    e_wt_vc <- fixed(1); label("Allometric exponent on (WT/70) for V (unitless)")
+    tmat50 <- fixed(55.4); label("Postmenstrual age at 50% clearance maturation (week)")
+    hill_mat <- fixed(3.33); label("Hill coefficient of clearance maturation (unitless)")
+
+    # Estimated covariate effects on CL.
+    e_creat_cl <- 0.648; label("Power exponent on (1/SCR) for CL (unitless)")
+    # Table 3, M1-350 'thetaSCR' = 0.648 (RSE 7.7%)
+    e_age_cl <- 0.0622; label("Power exponent on (AGE/7) for CL (unitless)")
+    # Table 3, M1-350 'thetaAGE' = 0.0622 (RSE 36%)
+
+    # IIV. The table prints the random effects on the NONMEM standard-deviation /
+    # correlation scale: diagonal rows are SD(eta), the 'etaCL~etaV' row is the
+    # correlation coefficient (see the vignette for why). Variances are SD^2 and
+    # the covariance is r * SD(etaCL) * SD(etaV).
+    etalcl + etalvc ~ c(0.147456, 0.133413, 0.308025)
+    # Table 3, M1-350 'etaCL' = 0.384 (RSE 4.3%); variance 0.384^2
+    # Table 3, M1-350 'etaCL~etaV' = 0.626 (RSE 3.5%); covariance 0.626 * 0.384 * 0.555
+    # Table 3, M1-350 'etaV' = 0.555 (RSE 11%); variance 0.555^2
+
+    # Residual error: Y = IPRED*(1+EPS(1)) + EPS(2) with two independent SIGMAs
+    # (Supplementary Material S1), i.e. variances add as in add() + prop().
+    addSd <- 1.68; label("Additive residual error (mg/L)")
+    # Table 3, M1-350 'Add.' = 1.68 mg/L (RSE 55%)
+    propSd <- 0.261; label("Proportional residual error (fraction)")
+    # Table 3, M1-350 'Prop.' = 0.261 (RSE 3.1%); printed under a '%' unit but as a fraction
+  })
+  model({
+    # Fixed sigmoid maturation of clearance on postmenstrual age (weeks).
+    fmat <- PAGE^hill_mat / (PAGE^hill_mat + tmat50^hill_mat)
+
+    # TVCL = thetaCL * (WT/70)^0.75 * (1/SCR)^thetaSCR * (AGE/7)^thetaAGE * Fmat
+    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (1 / CREAT)^e_creat_cl *
+      (AGE / 7)^e_age_cl * fmat
+    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+
+    kel <- cl / vc
+    d/dt(central) <- -kel * central
+
+    # S1 = V: dose in mg over volume in L gives mg/L.
+    Cc <- central / vc
+    Cc ~ add(addSd) + prop(propSd)
+  })
+}

@@ -178,9 +178,9 @@ stopifnot(
 )
 ```
 
-With five endpoints declared, observation records must carry `cmt =` an
-**endpoint name**, not an ODE state name; `rxSolve()` then returns every model
-variable as a column regardless of which endpoint was named.
+With five endpoints declared, observation records sit on the `central` ODE state
+and name their endpoint with `dvid` (here `dvid = 1`, `Cc`); `rxSolve()` then
+returns every model variable as a column regardless of which endpoint was named.
 
 ```{r typical-solve}
 mod_typ <- rxode2::zeroRe(ui)
@@ -191,8 +191,9 @@ solve_typ <- function(mg_per_m2, bsa, age, crcl, ugt_hom, n_cycles = 6, by = 0.2
     amt = ep_dose_nmol(mg_per_m2, bsa), dur = 1.5,
     ii = 504, addl = n_cycles - 1, cmt = "central"
   )
-  ev <- rxode2::et(ev, seq(0, tmax, by = by), cmt = "Cc")
+  ev <- rxode2::et(ev, seq(0, tmax, by = by), cmt = "central")
   ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0, 1L, NA_integer_)
   ev$AGE <- age
   ev$BSA <- bsa
   ev$CRCL <- crcl
@@ -259,9 +260,10 @@ tail_ev <- rxode2::et(
   # accurate, coarse later where every profile decays at EP's terminal rate
   sort(unique(c(seq(0, 12, by = 0.02), seq(12, 168, by = 0.5),
                 seq(168, 24 * 2000, by = 6)))),
-  cmt = "Cc"
+  cmt = "central"
 )
 tail_ev <- as.data.frame(tail_ev)
+tail_ev$dvid <- ifelse(tail_ev$evid == 0, 1L, NA_integer_)
 tail_ev$AGE <- 60
 tail_ev$BSA <- 1.86
 tail_ev$CRCL <- 84.1
@@ -527,8 +529,9 @@ grid <- sort(unique(c(
 )))
 ev_cohort <- lapply(seq_len(n_sub), function(i) {
   e <- rxode2::et(amt = ep_dose_nmol(145, cohort$BSA[i]), dur = 1.5, cmt = "central")
-  e <- rxode2::et(e, grid, cmt = "Cc")
+  e <- rxode2::et(e, grid, cmt = "central")
   e <- as.data.frame(e)
+  e$dvid <- ifelse(e$evid == 0, 1L, NA_integer_)
   e$id <- cohort$id[i]
   e$AGE <- cohort$AGE[i]
   e$BSA <- cohort$BSA[i]

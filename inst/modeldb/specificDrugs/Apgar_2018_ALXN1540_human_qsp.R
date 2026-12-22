@@ -22,6 +22,7 @@ Apgar_2018_ALXN1540_human_qsp <- function() {
     "bil_surge"
   )
   units <- list(time = "h", dosing = "mg/kg", concentration = "nM")
+  dosing <- "lnp_central"
 
   compartmentData <- list(
     lnp_central = list(
@@ -191,7 +192,7 @@ Apgar_2018_ALXN1540_human_qsp <- function() {
     # scales with plasma volume. The rat anchor digitized from Figure 2A
     # (0.31 nmol per mg/kg at vc = 0.0078 L) therefore becomes
     # 0.31 * 3.0 / 0.0078 = 119.2 nmol per mg/kg in the human model.
-    dose_scale <- fixed(119.2); label("LNP delivered per unit dose (nmol per mg/kg)") # Derived from the Figure 2A rat anchor by the deposited seed x volume convention - see vignette Errata
+    dose_scale <- fixed(119.2); label("LNP delivered per unit dose (nmol/(mg/kg))") # Derived from the Figure 2A rat anchor by the deposited seed x volume convention - see vignette Errata
   })
 
   model({

@@ -207,12 +207,12 @@ Chen_2021_lorlatinib_teae_grade3 <- function() {
     # ==================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -7.995     ; label("Logit of the any grade >= 3 TEAE probability at TCHOL = 0 mg/dL, TE = 0 days and CTROUGH = 1 ng/mL (unitless logit)")  # Chen 2021 Table 3, Intercept -7.995 (95% CI -12.2153, -4.0263), P = 0.0001; Eq. 4
+    logit_ref <- -7.995     ; label("Logit of the any grade >= 3 TEAE probability at TCHOL = 0 mg/dL, TE = 0 days and CTROUGH = 1 ng/mL (unitless)")  # Chen 2021 Table 3, Intercept -7.995 (95% CI -12.2153, -4.0263), P = 0.0001; Eq. 4
 
     # ----- Covariate effects on the logit -----
-    e_tchol_logit       <- 0.012  ; label("Log-odds of any grade >= 3 TEAE per 1 mg/dL increase in baseline total cholesterol (unitless logit)")  # Chen 2021 Table 3, Estimate 0.012 (0.0058, 0.0191), P = 0.0003; printed OR 1.012 = exp(0.012)
-    e_t_firstdose_logit <- 0.012  ; label("Log-odds of any grade >= 3 TEAE per additional day on study prior to the event (unitless logit)")  # Chen 2021 Table 3, Estimate 0.012 (0.0078, 0.0177), P < 0.0001; printed OR 1.012 = exp(0.012)
-    e_ctrough_logit     <- 1.167  ; label("Log-odds of any grade >= 3 TEAE per e-fold increase in lorlatinib steady-state trough concentration (unitless logit)")  # Chen 2021 Table 3, Estimate 1.167 (0.4012, 1.9725), P = 0.0035; printed OR 3.214, consistent with the Estimate under the interval test above (exp(1.167) = 3.212; the OR column carries the unrounded estimate)
+    e_tchol_logit       <- 0.012  ; label("Log-odds of any grade >= 3 TEAE per 1 mg/dL increase in baseline total cholesterol (unitless)")  # Chen 2021 Table 3, Estimate 0.012 (0.0058, 0.0191), P = 0.0003; printed OR 1.012 = exp(0.012)
+    e_t_firstdose_logit <- 0.012  ; label("Log-odds of any grade >= 3 TEAE per additional day on study prior to the event (unitless)")  # Chen 2021 Table 3, Estimate 0.012 (0.0078, 0.0177), P < 0.0001; printed OR 1.012 = exp(0.012)
+    e_ctrough_logit     <- 1.167  ; label("Log-odds of any grade >= 3 TEAE per e-fold increase in lorlatinib steady-state trough concentration (unitless)")  # Chen 2021 Table 3, Estimate 1.167 (0.4012, 1.9725), P = 0.0035; printed OR 3.214, consistent with the Estimate under the interval test above (exp(1.167) = 3.212; the OR column carries the unrounded estimate)
 
     # ----- No between-subject variability, no residual error -----
     # The source is a generalized binomial logistic regression fitted
@@ -221,7 +221,7 @@ Chen_2021_lorlatinib_teae_grade3 <- function() {
     # fixed additive residual below exists only so rxode2 has an error
     # model to attach to the typical-value probability; it is NOT a
     # published quantity. See the vignette's Assumptions and deviations.
-    addSd_prob_teae_grade3 <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_teae_grade3 <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual) (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

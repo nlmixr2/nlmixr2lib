@@ -149,7 +149,7 @@ make_events <- function(route   = c("ia", "gt"),
     dplyr::mutate(
       evid             = 0L,
       amt              = 0,
-      cmt              = "Cc",
+      cmt              = "central",
       CONMED_QPRL_ORAL = qprl
     )
   dose <- data.frame(

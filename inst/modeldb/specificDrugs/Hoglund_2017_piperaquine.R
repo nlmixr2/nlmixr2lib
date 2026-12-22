@@ -200,18 +200,18 @@ Hoglund_2017_piperaquine <- function() {
     # exponent did not significantly drop OFV (Results page 6), so the
     # fixed values are retained.
     e_wt_cl <- fixed(0.75)
-    label("Allometric WT exponent on all apparent clearance parameters (CL/F, Q1/F, Q2/F)")
+    label("Allometric WT exponent on all apparent clearance parameters; CL/F, Q1/F, Q2/F (unitless)")
     # Hoglund 2017 Methods page 5: clearance power = 0.75 (fixed)
 
     e_wt_vc <- fixed(1.00)
-    label("Allometric WT exponent on all apparent volume parameters (Vc/F, Vp1/F, Vp2/F)")
+    label("Allometric WT exponent on all apparent volume parameters; Vc/F, Vp1/F, Vp2/F (unitless)")
     # Hoglund 2017 Methods page 5: volume power = 1 (fixed)
 
     # Maturation function on CL (Hoglund 2017 Eq 3, Methods page 5,
     # Table 3 Covariate relationships): CL_i = theta_CL *
     # AGE^Hill / (AGE^Hill + MF50^Hill).
     mat_mf50 <- 0.575
-    label("Maturation half-time on CL: age at which CL reaches 50% of fully mature value (years)")
+    label("Maturation half-time on CL: age at which CL reaches 50% of fully mature value (year)")
     # Hoglund 2017 Table 3: MF50 = 0.575 y (RSE 13.6%; 95% CI 0.413-0.711)
 
     mat_hill <- 5.51
@@ -278,7 +278,7 @@ Hoglund_2017_piperaquine <- function() {
     # log-scale variance RUV = 0.115; the SD is sqrt(0.115) = 0.339116,
     # which equals the proportional CV to first order.
     propSd <- sqrt(0.115)
-    label("Proportional residual SD for piperaquine plasma concentration (SD on log scale)")
+    label("Proportional residual SD for piperaquine plasma concentration; SD on log scale (unitless)")
     # Hoglund 2017 Table 3: RUV = 0.115 (variance, RSE 3.43%; 95% CI 0.108-0.123; epsilon shrinkage 14.6%)
   })
 

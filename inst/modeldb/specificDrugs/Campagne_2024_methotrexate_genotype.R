@@ -132,7 +132,7 @@ Campagne_2024_methotrexate_genotype <- function() {
     # column. Every clearance and volume is per m^2 of BSA because the model
     # input was the BSA-normalized MTX dose (mg/m^2).
     lcl_nonmet <- log(4.9); label("MTX non-metabolic clearance CL (L/h/m^2)") # Table 2 'MTX non-metabolic clearance CL (L/h/m2)' = 4.9 (RSE 2.5%)
-    lvc <- log(20.8); label("MTX central volume V (L/m^2); also the 7OHMTX central volume") # Table 2 'MTX volume, V (L/m2)' = 20.8 (RSE 1.8%)
+    lvc <- log(20.8); label("MTX central volume V; also the 7OHMTX central volume (L/m^2)") # Table 2 'MTX volume, V (L/m2)' = 20.8 (RSE 1.8%)
     lq <- log(0.048); label("MTX intercompartmental clearance Q (L/h/m^2)") # Table 2 'MTX peripheral clearance, Q (L/h/m2)' = 0.048 (RSE 5.6%)
     lvp <- log(1.7); label("MTX peripheral volume Vp (L/m^2)") # Table 2 'MTX peripheral volume, Vp (L/m2)' = 1.7 (RSE 6.8%)
     lcl_met <- log(1.1); label("MTX metabolic clearance forming 7OHMTX, CLMET (L/h/m^2)") # Table 2 'MTX metabolic clearance, CLMET' = 1.1 (RSE 3.4%)
@@ -176,7 +176,9 @@ Campagne_2024_methotrexate_genotype <- function() {
     # SD in Table 2 and squared here. One variance per parameter is estimated;
     # occasions 2-4 share occasion 1's variance. Implemented by the
     # occasion-indicator expansion rather than rxode2's `eta ~ var | OCC`
-    # syntax, which parses but cannot be simulated from an rxUi.
+    # syntax, so the draws are per subject and occasion whatever the nesting
+    # shape of the data (the syntax shares one draw per occasion when no
+    # subject has two or more occasions).
     etaiov_cl_nonmet_1 ~ 0.0144 # Table 2 'IOV-CL' SD 0.12 -> 0.12^2
     etaiov_cl_nonmet_2 ~ fixed(0.0144) # same variance as occasion 1
     etaiov_cl_nonmet_3 ~ fixed(0.0144) # same variance as occasion 1

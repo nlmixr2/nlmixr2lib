@@ -33,6 +33,7 @@ Odongo_2015_sulfadoxinePyrimethamine <- function() {
     dosing = "mg",
     concentration = "mg/L (= ug/mL) for sulfadoxine plasma; ng/mL for pyrimethamine plasma"
   )
+  dosing <- c("depot", "depot_pyra")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -311,9 +312,9 @@ Odongo_2015_sulfadoxinePyrimethamine <- function() {
     # the approximate linear-space CV.
     # ============================================================
     expSd      <- 0.331
-    label("Sulfadoxine log-normal residual SD (unitless on log scale)")       # Table 2 sulfa: Residual = 33.1% CV (RSE 8.5%)
+    label("Sulfadoxine log-normal residual SD; unitless on log scale (unitless)")       # Table 2 sulfa: Residual = 33.1% CV (RSE 8.5%)
     expSd_pyra <- 0.272
-    label("Pyrimethamine log-normal residual SD (unitless on log scale)")     # Table 2 pyra: Residual = 27.2% CV (RSE 7.5%)
+    label("Pyrimethamine log-normal residual SD; unitless on log scale (unitless)")     # Table 2 pyra: Residual = 27.2% CV (RSE 7.5%)
   })
 
   model({

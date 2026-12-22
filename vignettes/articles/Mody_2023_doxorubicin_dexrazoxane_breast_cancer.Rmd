@@ -321,8 +321,9 @@ ggplot(combo, aes(time, viability, colour = arm)) +
 
 Layer C drives the same PD model with tumour-site concentrations obtained by
 scaling the simulated plasma profiles. The models declare three endpoints
-(plasma DOX, plasma DEX, viability), so observation records must name the
-compartment they belong to.
+(plasma DOX, plasma DEX, viability), so observation records sit on the ODE
+state the endpoint is computed from and carry a `dvid` naming the endpoint
+(its position in the model's `~` lines).
 
 ```{r layerC-helper}
 dose_ev <- function(with_dex, obs_cmt, tobs) {
@@ -330,7 +331,11 @@ dose_ev <- function(with_dex, obs_cmt, tobs) {
   if (with_dex) {
     e <- rxode2::et(e, amt = 900, cmt = "central_dexrazoxane", dur = 0.25, ii = 504, addl = 2)
   }
-  rxode2::et(e, tobs, cmt = obs_cmt)
+  e <- as.data.frame(rxode2::et(e, tobs, cmt = obs_cmt))
+  e$dvid <- ifelse(e$evid == 0L,
+                   match(e$cmt, c("central_dox", "central_dexrazoxane", "viability")),
+                   NA_integer_)
+  e
 }
 ```
 
@@ -345,10 +350,10 @@ pk_tobs <- sort(unique(c(seq(0, 2, by = 0.005), seq(2, 24, by = 0.05),
                          seq(24, 504, by = 1))))
 mC_typ  <- rxode2::zeroRe(mC$jimt1)
 
-pk_dox <- rxode2::rxSolve(mC_typ, dose_ev(TRUE, "Cc_dox", pk_tobs),
+pk_dox <- rxode2::rxSolve(mC_typ, dose_ev(TRUE, "central_dox", pk_tobs),
                           returnType = "data.frame") |>
   transmute(id = 1L, time, Cc = Cc_dox, treatment = "DOX 90 mg")
-pk_dex <- rxode2::rxSolve(mC_typ, dose_ev(TRUE, "Cc_dexrazoxane", pk_tobs),
+pk_dex <- rxode2::rxSolve(mC_typ, dose_ev(TRUE, "central_dexrazoxane", pk_tobs),
                           returnType = "data.frame") |>
   transmute(id = 1L, time, Cc = Cc_dexrazoxane, treatment = "DEX 900 mg")
 

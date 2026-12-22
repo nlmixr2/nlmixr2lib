@@ -116,8 +116,8 @@ AbdulAziz_2016_doripenem <- function() {
     # Exponential effect of Cockcroft-Gault CLCR on CL, centred at the
     # population mean 82.5 mL/min (Abdul-Aziz 2016 Equation 1, Table 2):
     #   CL = theta_CLpop * (WT/70)^0.75 * exp(theta_CLCR * (CLCR - 82.5))
-    e_crcl_cl   <- 0.014; label("Exponential coefficient on (CRCL - 82.5) for CL (per mL/min)")  # Abdul-Aziz 2016 Table 2 final model: theta_CLCR = 0.014 (bootstrap median 0.014, 95% CI 0.012-0.017)
-    crcl_ref_cl <- 82.5;  label("Reference Cockcroft-Gault CLCR for the exponential CL covariate (mL/min, population mean)")  # Abdul-Aziz 2016 Results, "normalized to the population mean value of 82.5 ml/min"
+    e_crcl_cl   <- 0.014; label("Exponential coefficient on (CRCL - 82.5) for CL (1/(mL/min))")  # Abdul-Aziz 2016 Table 2 final model: theta_CLCR = 0.014 (bootstrap median 0.014, 95% CI 0.012-0.017)
+    crcl_ref_cl <- 82.5;  label("Reference Cockcroft-Gault CLCR for the exponential CL covariate; population mean (mL/min)")  # Abdul-Aziz 2016 Results, "normalized to the population mean value of 82.5 ml/min"
 
     # ===== Inter-individual variability (Abdul-Aziz 2016 Table 2 final model) =====
     # Exponential (log-normal) IIV reported as %CV; omega^2 = log(1 + CV^2).

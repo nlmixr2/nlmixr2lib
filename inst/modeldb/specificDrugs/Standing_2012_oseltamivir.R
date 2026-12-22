@@ -74,24 +74,24 @@ Standing_2012_oseltamivir <- function() {
     # VD and VDM were fixed to literature values (He et al. 2008, Standing ref 11)
     # to stabilize the fit given sparse data and largely flat profiles. FQ is the
     # adult typical liver blood flow used in the well-stirred hepatic model.
-    lvc    <- fixed(log(91));    label("Volume of distribution of parent at 70 kg, VD (L) [from He 2008]")        # Standing 2012 Results: VD fixed to 91 L/70 kg (ref 11)
-    lvc_oselcarb <- fixed(log(25.6));  label("Volume of distribution of carboxylate at 70 kg, VDM (L) [from He 2008]")  # Standing 2012 Results: VDM fixed to 25.6 L/70 kg (ref 11)
-    lfq    <- fixed(log(75));    label("Liver blood flow at 70 kg, FQ (L/h) [ adult value]")                       # Standing 2012 Methods: FQ adult value 75 L/h/70 kg (ref 21)
+    lvc    <- fixed(log(91));    label("Volume of distribution of parent at 70 kg, VD; [from He 2008] (L)")        # Standing 2012 Results: VD fixed to 91 L/70 kg (ref 11)
+    lvc_oselcarb <- fixed(log(25.6));  label("Volume of distribution of carboxylate at 70 kg, VDM; [from He 2008] (L)")  # Standing 2012 Results: VDM fixed to 25.6 L/70 kg (ref 11)
+    lfq    <- fixed(log(75));    label("Liver blood flow at 70 kg, FQ; [ adult value] (L/h)")                       # Standing 2012 Methods: FQ adult value 75 L/h/70 kg (ref 21)
 
     # Fixed allometric exponents (Standing 2012 Methods, Tod et al. 2008 scaling).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on clearances (CLU, CLM, CLI, FQ)")                              # Standing 2012 Methods: 0.75 on clearance (Tod et al.)
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on volumes (VD, VDM)")                                           # Standing 2012 Methods: linear weight scaling on volumes (exponent 1.0)
+    e_wt_cl <- fixed(0.75); label("Allometric exponent on clearances; CLU, CLM, CLI, FQ (unitless)")                              # Standing 2012 Methods: 0.75 on clearance (Tod et al.)
+    e_wt_vc <- fixed(1.0);  label("Allometric exponent on volumes; VD, VDM (unitless)")                                           # Standing 2012 Methods: linear weight scaling on volumes (exponent 1.0)
 
     # HCE1 maturation Hill-sigmoid parameters fitted by Standing 2012 to the
     # Yang et al. 2009 HCE1 expression data (Standing 2012 Fig 2 caption).
-    pma50_hce1 <- fixed(86.1); label("PMA for 50% mature HCE1 expression (weeks)")                                      # Standing 2012 Fig 2 caption: PM50 = 86.1 weeks
-    hill_hce1  <- fixed(3.17); label("Hill coefficient for HCE1 maturation")                                            # Standing 2012 Fig 2 caption: Hill = 3.17
+    pma50_hce1 <- fixed(86.1); label("PMA for 50% mature HCE1 expression (week)")                                      # Standing 2012 Fig 2 caption: PM50 = 86.1 weeks
+    hill_hce1  <- fixed(3.17); label("Hill coefficient for HCE1 maturation (unitless)")                                            # Standing 2012 Fig 2 caption: Hill = 3.17
 
     # Renal maturation Hill-sigmoid parameters from Rhodin et al. 2009 (cited
     # in Standing 2012 as ref 23 but the TM50 / Hill values are not reproduced
     # in the Standing text; they come from Rhodin 2009 Table 1 directly).
-    pma50_renal <- fixed(47.7); label("PMA for 50% mature renal function (weeks) [Rhodin 2009]")                        # Rhodin et al. 2009 doi:10.1007/s00467-008-0997-5 Table 1; referenced by Standing 2012 ref 23 but values not in Standing text
-    hill_renal  <- fixed(3.4);  label("Hill coefficient for renal maturation [Rhodin 2009]")                            # Rhodin et al. 2009 doi:10.1007/s00467-008-0997-5 Table 1
+    pma50_renal <- fixed(47.7); label("PMA for 50% mature renal function; [Rhodin 2009] (week)")                        # Rhodin et al. 2009 doi:10.1007/s00467-008-0997-5 Table 1; referenced by Standing 2012 ref 23 but values not in Standing text
+    hill_renal  <- fixed(3.4);  label("Hill coefficient for renal maturation; Rhodin 2009 (unitless)")                            # Rhodin et al. 2009 doi:10.1007/s00467-008-0997-5 Table 1
 
     # IIV. Standing 2012 Table 2 reports BSV as %CV (log-normal). Convert via
     # omega^2 = log(1 + CV^2): 57.5% -> 0.2856, 59.4% -> 0.3022, 71.0% -> 0.4082.

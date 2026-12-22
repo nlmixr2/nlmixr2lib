@@ -86,14 +86,14 @@ Pastuszak_2021_testosteroneUndecanoate <- function() {
   )
 
   ini({
-    lka <- log(0.001); label("First-order absorption rate constant from the intramuscular depot at 101 kg (Ka, 1/h)") # Table 2, Ka 0.001 (units printed 'L/h')
-    lcl <- log(197); label("Apparent clearance of total testosterone at 101 kg and SHBG 20 nmol/L (CL/F, L/h)") # Table 2, CL/F 197 L/h
-    lvc <- log(12300); label("Apparent volume of distribution at 101 kg (V/F, L)") # Table 2, V/F 12 300 L
+    lka <- log(0.001); label("First-order absorption rate constant from the intramuscular depot at 101 kg; Ka (1/h)") # Table 2, Ka 0.001 (units printed 'L/h')
+    lcl <- log(197); label("Apparent clearance of total testosterone at 101 kg and SHBG 20 nmol/L; CL/F (L/h)") # Table 2, CL/F 197 L/h
+    lvc <- log(12300); label("Apparent volume of distribution at 101 kg; V/F (L)") # Table 2, V/F 12 300 L
 
-    lkin_te <- log(0.445); label("Apparent baseline (predose) endogenous testosterone production rate (Rb, mg/h)") # Table 2, Rb 0.445 mg/h
-    lkin_te_ss <- log(0.572); label("Apparent steady-state endogenous testosterone production rate (Rss, mg/h)") # Table 2, Rss 0.572 mg/h
-    lk_suppression_te <- fixed(log(10)); label("First-order rate constant for acute suppression of endogenous testosterone production (K1, 1/h)") # Table 2, K1 10 FIXED (units printed 'L/h')
-    lk_recovery_te <- log(0.000727); label("First-order rate constant for gradual recovery of endogenous testosterone production (K2, 1/h)") # Table 2, K2 0.000727 (units printed 'L/h')
+    lkin_te <- log(0.445); label("Apparent baseline (predose) endogenous testosterone production rate; Rb (mg/h)") # Table 2, Rb 0.445 mg/h
+    lkin_te_ss <- log(0.572); label("Apparent steady-state endogenous testosterone production rate; Rss (mg/h)") # Table 2, Rss 0.572 mg/h
+    lk_suppression_te <- fixed(log(10)); label("First-order rate constant for acute suppression of endogenous testosterone production; K1 (1/h)") # Table 2, K1 10 FIXED (units printed 'L/h')
+    lk_recovery_te <- log(0.000727); label("First-order rate constant for gradual recovery of endogenous testosterone production; K2 (1/h)") # Table 2, K2 0.000727 (units printed 'L/h')
 
     e_wt_cl <- fixed(0.75); label("Power exponent of (WT / 101 kg) on CL/F (unitless)") # Table 2, 'Weight, CL/F (power)' 0.75 FIXED
     e_sex_hormone_binding_globulin_cl <- -0.219; label("Power exponent of (SEX_HORMONE_BINDING_GLOBULIN / 20 nmol/L) on CL/F (unitless)") # Table 2, 'SHBG, CL/F (power)' -0.219

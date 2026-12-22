@@ -83,7 +83,7 @@ applied once in `model()` via `f(depot) <- 1000`.
 | `e_tbili_vp` | 0.3723 | Supplementary Table 1, `dV2dTBIL` (RSE 3.066%) |
 | `lemax` | 91.78 % | Supplementary Table 1, `tvEmax` (RSE 0.6484%) |
 | `lec50` | 5.120 ng/mL | Supplementary Table 1, `tvEC50` (RSE 3.850%) |
-| `lhill` | 1.008 | Supplementary Table 1, `tvGam` (RSE 4.296%) |
+| `hill` | 1.008 | Supplementary Table 1, `tvGam` (RSE 4.296%) |
 | `etalvc` | 0.8112 | Supplementary Table 1, `omega2 V` (shrinkage 18.24%) |
 | `etalvmax` | 0.0260 | Supplementary Table 1, `omega2 Vmax` (shrinkage 8.642%) |
 | `etalka` | 0.01462 | Supplementary Table 1, `omega2 Ka` (shrinkage 11.31%) |

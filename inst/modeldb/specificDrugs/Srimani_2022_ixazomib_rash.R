@@ -80,30 +80,30 @@ Srimani_2022_ixazomib_rash <- function() {
     # and b<i>3 are log-decrements, so logit(>= 2) = b<i>1 - exp(b<i>2) and
     # logit(>= 3) = logit(>= 2) - exp(b<i>3) (main-text Equation 14). With no
     # drug, time or covariate terms these reproduce Supplementary Equation 14.
-    b01 <- -7.37; label("Logit of moving from rash grade 0 to grade >= 1") # Suppl. Table 5 B01 = -7.37
-    b02 <- 0.269; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 0") # Suppl. Table 5 B02 = 0.269
-    b03 <- 0.436; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 0") # Suppl. Table 5 B03 = 0.436
-    b11 <- 0.402; label("Logit of moving from rash grade 1 to grade >= 1") # Suppl. Table 5 B11 = 0.402
-    b12 <- 1.87; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 1") # Suppl. Table 5 B12 = 1.87
-    b13 <- -0.527; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 1") # Suppl. Table 5 B13 = -0.527
-    b21 <- 1.48; label("Logit of moving from rash grade 2 to grade >= 1") # Suppl. Table 5 B21 = 1.48
-    b22 <- -2.52; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 2") # Suppl. Table 5 B22 = -2.52
-    b23 <- 1.99; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 2") # Suppl. Table 5 B23 = 1.99
-    b31 <- 1.85; label("Logit of moving from rash grade 3 to grade >= 1") # Suppl. Table 5 B31 = 1.85
-    b32 <- -2.82; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 3") # Suppl. Table 5 B32 = -2.82
-    b33 <- -2.19; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 3") # Suppl. Table 5 B33 = -2.19
+    b01 <- -7.37; label("Logit of moving from rash grade 0 to grade >= 1 (unitless)") # Suppl. Table 5 B01 = -7.37
+    b02 <- 0.269; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 0 (unitless)") # Suppl. Table 5 B02 = 0.269
+    b03 <- 0.436; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 0 (unitless)") # Suppl. Table 5 B03 = 0.436
+    b11 <- 0.402; label("Logit of moving from rash grade 1 to grade >= 1 (unitless)") # Suppl. Table 5 B11 = 0.402
+    b12 <- 1.87; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 1 (unitless)") # Suppl. Table 5 B12 = 1.87
+    b13 <- -0.527; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 1 (unitless)") # Suppl. Table 5 B13 = -0.527
+    b21 <- 1.48; label("Logit of moving from rash grade 2 to grade >= 1 (unitless)") # Suppl. Table 5 B21 = 1.48
+    b22 <- -2.52; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 2 (unitless)") # Suppl. Table 5 B22 = -2.52
+    b23 <- 1.99; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 2 (unitless)") # Suppl. Table 5 B23 = 1.99
+    b31 <- 1.85; label("Logit of moving from rash grade 3 to grade >= 1 (unitless)") # Suppl. Table 5 B31 = 1.85
+    b32 <- -2.82; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 3 (unitless)") # Suppl. Table 5 B32 = -2.82
+    b33 <- -2.19; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 3 (unitless)") # Suppl. Table 5 B33 = -2.19
 
     # Explicit time effects. The slow effect magnitude is printed on the log
     # scale (exp(0.921) = 2.51 log OR); rate constants are in log 1/h
     # (exp(-7.83) * 168 = 0.0667/week).
-    lemax_time_g10 <- 0.921; label("Log maximal slow time effect slowing recovery from grade 1 to grade 0 (log of log-odds units)") # Suppl. Table 5 P1|0T = 0.921 (2.51 log OR)
-    lk_time_g10 <- -7.83; label("Log rate constant of the slow time effect on recovery from grade 1 (log 1/h)") # Suppl. Table 5 K1|0T = -7.83 (0.0666/wk)
-    e_transient_g0 <- 3.81; label("Initial transient shift of the logits out of grade 0 (log-odds units)") # Suppl. Table 5 ETIME = 3.81
-    lk_transient_g0 <- -7.13; label("Log decay rate constant of the transient grade 0 term (log 1/h)") # Suppl. Table 5 KTIME = -7.13 (0.134/wk)
+    lemax_time_g10 <- 0.921; label("Log maximal slow time effect slowing recovery from grade 1 to grade 0; log of log-odds units (unitless)") # Suppl. Table 5 P1|0T = 0.921 (2.51 log OR)
+    lk_time_g10 <- -7.83; label("Log rate constant of the slow time effect on recovery from grade 1 (1/h)") # Suppl. Table 5 K1|0T = -7.83 (0.0666/wk)
+    e_transient_g0 <- 3.81; label("Initial transient shift of the logits out of grade 0 (unitless)") # Suppl. Table 5 ETIME = 3.81
+    lk_transient_g0 <- -7.13; label("Log decay rate constant of the transient grade 0 term (1/h)") # Suppl. Table 5 KTIME = -7.13 (0.134/wk)
 
     # Ixazomib exposure and covariate effects.
-    slp_aucwk_g0 <- 0.000929; label("Linear effect of weekly ixazomib AUC on the logits out of grade 0 (per ng*h/mL)") # Suppl. Table 5 SLP0 = 0.000929 (0.929 per ug*h/mL)
-    e_asian_b0 <- 1.19; label("Shift of the logits out of grade 0 for Asian patients (log-odds units)") # Suppl. Table 5 B0x (RACE) = 1.19
+    slp_aucwk_g0 <- 0.000929; label("Linear effect of weekly ixazomib AUC on the logits out of grade 0 (1/(ng*h/mL))") # Suppl. Table 5 SLP0 = 0.000929 (0.929 per ug*h/mL)
+    e_asian_b0 <- 1.19; label("Shift of the logits out of grade 0 for Asian patients (unitless)") # Suppl. Table 5 B0x (RACE) = 1.19
 
     # Random intercepts on b01, b11 and b21 (none on b31); Supplementary
     # Table 5 prints the variance (sqrt(1.80) = 1.342 -> 134%cv).

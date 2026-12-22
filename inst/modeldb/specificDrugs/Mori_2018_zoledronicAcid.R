@@ -22,6 +22,7 @@ Mori_2018_zoledronicAcid <- function() {
     # and the KD * A signal enters the inhibition factor in mg / day units
     # which match the published EKD50 of 5.776e-3 mg / day.
   )
+  dosing <- "depot_kpd"
 
   paper_specific_compartments <- c("bmd")
 
@@ -153,7 +154,7 @@ Mori_2018_zoledronicAcid <- function() {
 
     # Sigmoidal inhibition of marker synthesis by KD * A
     lhill  <- log(4.583e-1); label("Hill coefficient Gamma (unitless)")                                  # Mori 2018 Table 2: Gamma = 4.583e-1 (SE 2.626e-3)
-    lekd50 <- log(5.776e-3); label("Drug-effect signal at half-maximum inhibition EKD50 (mg/day; KD * A units)")  # Mori 2018 Table 2: EKD50 = 5.776e-3 mg/day (SE 3.800e-5)
+    lekd50 <- log(5.776e-3); label("Drug-effect signal at half-maximum inhibition EKD50; KD * A units (mg/day)")  # Mori 2018 Table 2: EKD50 = 5.776e-3 mg/day (SE 3.800e-5)
 
     # Marker indirect-response turnover (Kin computed from baseline; Kout estimated)
     lkout <- log(4.584e-1); label("TRACP-5b first-order elimination rate Kout (1/day)")                  # Mori 2018 Table 2: Kout = 4.584e-1 /day (SE 3.592e-3)
@@ -176,7 +177,7 @@ Mori_2018_zoledronicAcid <- function() {
     e_tracp5b_bl_ekd50 <- -1.534; label("Power exponent for TRACP5B_BL on EKD50 (unitless)")  # Mori 2018 Table 2: TRACP-5b baseline effect on EKD50 = -1.534 (SE 1.699e-2)
     e_tracp5b_bl_slope <- -1.350; label("Power exponent for TRACP5B_BL on Slope (unitless)")  # Mori 2018 Table 2: TRACP-5b baseline effect on Slope = -1.350 (SE 2.093e-2)
     e_tracp5b_bl_t50   <- -1.319; label("Power exponent for TRACP5B_BL on T50 (unitless)")    # Mori 2018 Table 2: TRACP-5b baseline effect on T50 = -1.319 (SE 2.974e-2)
-    e_tracp5b_bl_scale <- -1.112; label("Power exponent for TRACP5B_BL on Scale (active arm only, gated by ON_TREATMENT; unitless)")  # Mori 2018 Table 2: TRACP-5b baseline effect on Scale (ZOL arm only) = -1.112 (SE 2.635e-1)
+    e_tracp5b_bl_scale <- -1.112; label("Power exponent for TRACP5B_BL on Scale; active arm only, gated by ON_TREATMENT (unitless)")  # Mori 2018 Table 2: TRACP-5b baseline effect on Scale (ZOL arm only) = -1.112 (SE 2.635e-1)
 
     # ---------------------------------------------------------------
     # Inter-individual variability (Mori 2018 Table 2, variance scale).
@@ -219,7 +220,7 @@ Mori_2018_zoledronicAcid <- function() {
     # BMD: text confirms "BMD was modeled with absolute error" =>
     # additive on g / cm^2.
     # ---------------------------------------------------------------
-    addSd_TRACP5b <- 35.51;   label("Additive residual SD on TRACP-5b (mU/dL); paper text says 'relative' but the numeric value matches additive (35.51 / 401 = 8.85% ~ 8.9% Discussion CV)")  # Mori 2018 Table 2: sigma (TRACP-5b) = 3.551 x 10 = 35.51 mU/dL (SE 1.204e-1)
+    addSd_TRACP5b <- 35.51;   label("Additive residual SD on TRACP-5b; paper text says 'relative' but the numeric value matches additive (35.51 / 401 = 8.85% ~ 8.9% Discussion CV) (mU/dL)")  # Mori 2018 Table 2: sigma (TRACP-5b) = 3.551 x 10 = 35.51 mU/dL (SE 1.204e-1)
     addSd_BMD     <- 2.447e-2; label("Additive residual SD on BMD (g/cm^2)")                          # Mori 2018 Table 2: sigma (BMD) = 2.447e-2 g/cm^2 (SE 1.215e-3)
   })
 

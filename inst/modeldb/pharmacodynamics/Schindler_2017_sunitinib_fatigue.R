@@ -109,11 +109,11 @@ Schindler_2017_sunitinib_fatigue <- function() {
     # mCTMM structural parameters (Schindler 2017 Table II, Fatigue column).
     # Final estimates with %RSE parenthesised; source-trace per parameter.
     # ---------------------------------------------------------------------
-    alpha1     <- -1.85;   label("Baseline cumulative logit for score >= 1 (unitless, logit scale)")                            # Table II Fatigue: alpha_1 = -1.85 (RSE 7.5%)
-    b2         <- -1.08;   label("Increment b_2 such that alpha_2 = alpha_1 + b_2 (constrained negative)")                     # Table II Fatigue: b_2 = -1.08 (RSE 7.9%)
-    b3         <- -1.92;   label("Increment b_3 such that alpha_3 = alpha_2 + b_3 (constrained negative)")                     # Table II Fatigue: b_3 = -1.92 (RSE 10%)
-    lmet       <- log(909);  label("Log mean equilibration time (h) between two consecutive states; Eq. 7")                    # Table II Fatigue: MET = 909 h (= 37.9 days; RSE 11%)
-    theta_svegfr3 <- -1.87;  label("Slope of the linear effect of sVEGFR-3 relative change on the cumulative logits (Eq. 12)") # Table II Fatigue: theta_sVEGFR3 = -1.87 (RSE 15%)
+    alpha1     <- -1.85;   label("Baseline cumulative logit for score >= 1 (unitless)")                            # Table II Fatigue: alpha_1 = -1.85 (RSE 7.5%)
+    b2         <- -1.08;   label("Increment b_2 such that alpha_2 = alpha_1 + b_2; constrained negative (unitless)")                     # Table II Fatigue: b_2 = -1.08 (RSE 7.9%)
+    b3         <- -1.92;   label("Increment b_3 such that alpha_3 = alpha_2 + b_3; constrained negative (unitless)")                     # Table II Fatigue: b_3 = -1.92 (RSE 10%)
+    lmet       <- log(909);  label("Log mean equilibration time between two consecutive states; Eq. 7 (h)")                    # Table II Fatigue: MET = 909 h (= 37.9 days; RSE 11%)
+    theta_svegfr3 <- -1.87;  label("Slope of the linear effect of sVEGFR-3 relative change on the cumulative logits; Eq. 12 (unitless)") # Table II Fatigue: theta_sVEGFR3 = -1.87 (RSE 15%)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability (Table II footnote a: additive;
@@ -140,7 +140,7 @@ Schindler_2017_sunitinib_fatigue <- function() {
     # so nlmixr2 accepts the model. Not from the source -- see vignette.
     # ---------------------------------------------------------------------
     addSd_fatigue_grade <- 0.5
-    label("Placeholder additive residual error on the expected-grade output (grade units); not from the source paper -- see vignette Assumptions")
+    label("Placeholder additive residual error on the expected-grade output; not from the source paper -- see vignette Assumptions (unitless)")
   })
 
   model({

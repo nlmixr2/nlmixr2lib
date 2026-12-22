@@ -270,7 +270,7 @@ make_cohort <- function(arm, band, egfr_lo, egfr_hi, id_offset) {
   obs <- subj |>
     select(-amt) |>
     tidyr::crossing(time = obs_times) |>
-    mutate(amt = NA_real_, evid = 0L, cmt = "Cc")
+    mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
 
   bind_rows(dosing, obs) |> arrange(id, time, desc(evid))
 }
@@ -289,10 +289,10 @@ cat(sprintf("%d subjects across %d arms; %d event rows\n",
 
 # Simulation
 
-`Cc` and `uox` are both declared endpoints (two `~` residual lines), so rxode2
-assigns each an endpoint slot after the ten ODE states. Observation rows
-therefore address the endpoint by name (`cmt = "Cc"`), not an ODE state; every
-model variable is returned as a column regardless. `useLinCmt = FALSE` is
+`Cc` and `uox` are both declared endpoints (two `~` residual lines), so
+observation rows carry a `dvid`. They sit on the `central` ODE state with
+`dvid = 1` (`Cc`, the first `~` line); every model variable is returned as a
+column regardless. `useLinCmt = FALSE` is
 required because rxode2's automatic ODE-to-linCmt conversion corrupts the
 endpoint mapping for models of this size.
 
@@ -635,11 +635,9 @@ as.data.frame(nca_res) |>
   complete final parameter set and Figure 3 the complete structure, so nothing
   the model needs is missing; the gap affects baseline demographics, the
   covariate screening list, and the goodness-of-fit diagnostics only.
-* **`cmt = "Cc"` on observation rows is correct here.** The model declares two
-  endpoints, so rxode2 places endpoint slots after the ten ODE states and
-  observation rows must address an endpoint rather than an ODE state.
-  The maintainers' automated vignette checks flag this pattern as a possible
-  observable-name mistake; that warning is a known false positive for declared
-  multi-endpoint models, where `cmt = "central"` fails outright.
+* **Observation rows name an ODE state plus a `dvid`.** The model declares two
+  endpoints, so observation rows sit on the `central` ODE state with
+  `dvid = 1` (`Cc`). A state `cmt` without a `dvid` fails in a multi-endpoint
+  model, because rxSolve cannot tell which endpoint the row observes.
 * **All simulated participants are PH1 patients** (`DIS_PH1 = 1`), matching the
   populations of Figures 5 and 6 and of Table 3.

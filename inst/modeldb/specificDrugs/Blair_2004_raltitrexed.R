@@ -81,9 +81,9 @@ Blair_2004_raltitrexed <- function() {
     # added in linear (un-transformed) space inside model() to reproduce the
     # paper's regression equations CL = q1 + q2 * CRCL and
     # V = q3 + q4 * WT + q5 * ALB.
-    e_crcl_cl <- 0.02;  label("CRCL slope on CL (L/h per mL/min)")             # Blair 2004 Table 3 q2 = 0.02 +/- 0.003
-    e_wt_vc   <- 0.08;  label("WT slope on Vc (L per kg)")                     # Blair 2004 Table 3 q4 = 0.08 +/- 0.02
-    e_alb_vc  <- -0.16; label("ALB slope on Vc (L per g/L)")                   # Blair 2004 Table 3 q5 = -0.16 +/- 0.03
+    e_crcl_cl <- 0.02;  label("CRCL slope on CL (L/h/(mL/min))")             # Blair 2004 Table 3 q2 = 0.02 +/- 0.003
+    e_wt_vc   <- 0.08;  label("WT slope on Vc (L/kg)")                     # Blair 2004 Table 3 q4 = 0.08 +/- 0.02
+    e_alb_vc  <- -0.16; label("ALB slope on Vc (L/(g/L))")                   # Blair 2004 Table 3 q5 = -0.16 +/- 0.03
 
     # Inter-individual variability. Blair 2004 reports IIV as %CV on a
     # normal-distribution scale (P-Pharm software; paper Methods: "normal

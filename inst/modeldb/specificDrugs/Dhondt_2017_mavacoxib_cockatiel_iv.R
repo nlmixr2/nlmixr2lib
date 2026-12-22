@@ -116,8 +116,8 @@ Dhondt_2017_mavacoxib_cockatiel_iv <- function() {
     # reports 111238), Ke = Cl/Vd = 0.00328 /h (Table 2 reports 0.0033) and
     # T1/2el = 211 h (Table 2 reports 211.97).
     # ------------------------------------------------------------------
-    lvc <- log(10.99); label("Volume of distribution Vd (log L/kg)") # Table 2, IV STD: Vd = 10.99 L/kg (RSE 5.51%)
-    lcl <- log(0.036); label("Total body clearance Cl (log L/h/kg)") # Table 2, IV STD: Cl = 0.036 L/h.kg (RSE 12.16%)
+    lvc <- log(10.99); label("Volume of distribution Vd (L/kg)") # Table 2, IV STD: Vd = 10.99 L/kg (RSE 5.51%)
+    lcl <- log(0.036); label("Total body clearance Cl (L/h/kg)") # Table 2, IV STD: Cl = 0.036 L/h.kg (RSE 12.16%)
 
     # ------------------------------------------------------------------
     # IIV -- Dhondt 2017 Table 2, 'omega' column, read as the SD of eta on

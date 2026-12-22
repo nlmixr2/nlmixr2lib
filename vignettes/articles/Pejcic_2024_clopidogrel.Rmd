@@ -150,7 +150,7 @@ collects them in one place for review.
 | `etalogitfmStudy1` / `Study2` | 72.80% / 27.86% CV | Table 2 IIV(FR1_st1), IIV(FR1_st2) |
 | `etaiov_fdepot_*_Study1` / `Study2` | 8.83% / 23.24% CV | Table 2 IOV(F_st1), IOV(F_st2) |
 | `etaiov_mtt_*_Study1` / `Study2` | 25.44% / 27.48% CV | Table 2 IOV(MTT_st1), IOV(MTT_st2) |
-| `propSdStudy1` / `propSdStudy2` | 41.95% / 29.39% | Table 2 Wp(st1), Wp(st2) |
+| `propSd_Cc_study1` / `propSd_Cc_study2` | 41.95% / 29.39% | Table 2 Wp(st1), Wp(st2) |
 | Equations 1-3 (branch fractions) | n/a | Equations 1, 2, 3 on pages 3-4 |
 | `Ktr = 3 / MTT` | n/a | Methods 2.2 + Discussion (two transit compartments; Ktr 6.38 / 7.32 h^-1); Savic 2007 (reference 35) |
 | `mwRatio = 0.9565` | n/a | Methods 2.2 (307.80 / 321.82 molecular-weight correction) |

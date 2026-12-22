@@ -39,7 +39,7 @@ PK_1cmt_tmdd_qss <- function() {
     lkint   <- log(1);    label("Drug-target complex internalization rate (1/day)")     # Gibiansky 2008 Eq 9 (k_int)
 
     # Binding (QSS)
-    lkss    <- log(1.1);  label("Steady-state binding constant (Kss = (koff + kint)/kon, mg/L)")  # Gibiansky 2008 Eq 7 (Kss)
+    lkss    <- log(1.1);  label("Steady-state binding constant; Kss = (koff + kint)/kon (mg/L)")  # Gibiansky 2008 Eq 7 (Kss)
 
     # IIV (generic archetype; single eta on each of CL, Vc, Ka)
     etalcl ~ 0.09

@@ -25,6 +25,7 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
   # Tumor volume is in mm^3; radiosensitizer concentration (Cc) is in ug/mL;
   # radiation dose is in Gy; RS1 dose is in mg/kg.
   units <- list(time = "day", dosing = "mg/kg", concentration = "ug/mL")
+  dosing <- c("rad_depot", "central")
 
   # No patient covariates: this is a fixed-design xenograft experiment. The
   # radiation dose per fraction is encoded as the parameter `radDose` (Gy) so it
@@ -107,7 +108,7 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
     # Radiation dose per fraction (Gy). An experimental input, not a fitted
     # parameter: fixed to the primary-experiment value of 2 Gy and overridable
     # per scenario / subject (e.g. the TSE-curve doses 0.67 / 2.17 Gy).
-    radDose <- fixed(2) ; label("Radiation dose per fraction (Gy) - experimental input")  # Methods (2 Gy)
+    radDose <- fixed(2) ; label("Radiation dose per fraction; experimental input (Gy)")  # Methods (2 Gy)
 
     # --- Between-subject variability ---
     # Reported as BSV% = sqrt(omega^2) x 100 (Table 1 / Table SI footnotes), so

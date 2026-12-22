@@ -60,7 +60,7 @@ Wattanakul_2026_paracetamol_fctb <- function() {
     lgamma <- log(2.37)
     label("Shape parameter gamma of the log-logistic hazard (unitless)") # Table S1 Fever clearance time B: gamma = 2.37 (RSE 3.9%)
     e_auc_paracetamol_haz <- 0.00126
-    label("Linear effect of paracetamol AUC0-72h on the hazard (fractional increase per mg*h/L)") # Table S1 Fever clearance time B: theta_AUC72H = 0.126 per 100 mg*h/L (RSE 50.0%), divided by 100
+    label("Linear effect of paracetamol AUC0-72h on the hazard; fractional increase (1/(mg*h/L))") # Table S1 Fever clearance time B: theta_AUC72H = 0.126 per 100 mg*h/L (RSE 50.0%), divided by 100
     # No IIV ('$OMEGA 0 FIX ; IIV_BASELINE HAZARD') and no residual error:
     # the likelihood is carried by the survival / hazard density.
   })

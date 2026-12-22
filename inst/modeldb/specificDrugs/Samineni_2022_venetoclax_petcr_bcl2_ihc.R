@@ -86,16 +86,16 @@ Samineni_2022_venetoclax_petcr_bcl2_ihc <- function() {
     # Samineni 2022 Figure 4c fitted line(s), digitised by the maintainers from the
     # 300-dpi figure image and fitted logit-linear in AUC (residual RMSE
     # under 0.006 on the logit scale). The paper prints no coefficients.
-    logit_ref_bcl2_ihc_low <- 1.402; label("Logit of the PET-CR probability at zero venetoclax exposure, BCL-2 IHC low (unitless logit)") # Figure 4c blue (LOW) curve, digitised; p(0) = 0.803
-    e_auc_logit_bcl2_ihc_low <- -0.515; label("Log-odds of PET-CR per 1 ug*day/mL of venetoclax AUCss nominal, BCL-2 IHC low (unitless logit)") # Figure 4c blue (LOW) curve, digitised; figure p = 0.704
-    logit_ref_bcl2_ihc_high <- 0.837; label("Logit of the PET-CR probability at zero venetoclax exposure, BCL-2 IHC high (unitless logit)") # Figure 4c red (HIGH) curve, digitised; p(0) = 0.698
-    e_auc_logit_bcl2_ihc_high <- -0.422; label("Log-odds of PET-CR per 1 ug*day/mL of venetoclax AUCss nominal, BCL-2 IHC high (unitless logit)") # Figure 4c red (HIGH) curve, digitised; figure p = 0.622
+    logit_ref_bcl2_ihc_low <- 1.402; label("Logit of the PET-CR probability at zero venetoclax exposure, BCL-2 IHC low (unitless)") # Figure 4c blue (LOW) curve, digitised; p(0) = 0.803
+    e_auc_logit_bcl2_ihc_low <- -0.515; label("Log-odds of PET-CR per 1 ug*day/mL of venetoclax AUCss nominal, BCL-2 IHC low (unitless)") # Figure 4c blue (LOW) curve, digitised; figure p = 0.704
+    logit_ref_bcl2_ihc_high <- 0.837; label("Logit of the PET-CR probability at zero venetoclax exposure, BCL-2 IHC high (unitless)") # Figure 4c red (HIGH) curve, digitised; p(0) = 0.698
+    e_auc_logit_bcl2_ihc_high <- -0.422; label("Log-odds of PET-CR per 1 ug*day/mL of venetoclax AUCss nominal, BCL-2 IHC high (unitless)") # Figure 4c red (HIGH) curve, digitised; figure p = 0.622
 
     # Logistic regression (glm, logit link): Bernoulli likelihood, no random
     # effects and no residual error. The tiny additive residual below exists
     # only so rxode2 has an error model to attach to the probability; it is
     # not a published quantity.
-    addSd_prob_pet_cr <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_pet_cr <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

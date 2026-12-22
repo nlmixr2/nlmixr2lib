@@ -31,6 +31,7 @@ Yamamoto_2023_tominersen <- function() {
     dosing = "mg",
     concentration = "ng/mL"
   )
+  dosing <- "csf"
 
   # The two peripheral CSF compartments are named for CNS tissue rather than
   # peripheral1 / peripheral2 because those two canonical names are already
@@ -244,11 +245,11 @@ Yamamoto_2023_tominersen <- function() {
     # The bioavailabilities F1 (into CSF) and F2 (CSF to plasma) were both
     # fixed to 1 (Table 2), so neither carries a parameter.
     # ------------------------------------------------------------------
-    lcl_csf <- log(0.0176577)   ; label("CSF clearance CL_CSF (unidirectional CSF-to-plasma transfer; L/h)")   # Table 2 CL_CSF 0.0177 L/h (RSE 7.96%); Appendix S1 $THETA(3) 0.0176577 FIX
+    lcl_csf <- log(0.0176577)   ; label("CSF clearance CL_CSF; unidirectional CSF-to-plasma transfer (L/h)")   # Table 2 CL_CSF 0.0177 L/h (RSE 7.96%); Appendix S1 $THETA(3) 0.0176577 FIX
     lvcsf   <- log(0.0436042)   ; label("Central CSF volume V1_CSF (L)")                                       # Table 2 V1,CSF 0.0436 L (RSE 33.1%); Appendix S1 $THETA(4) 0.0436042 FIX
-    lqcsf   <- log(0.00982466)  ; label("CSF inter-compartmental clearance Q2_CSF (csf <-> cns_tissue1; L/h)")  # Table 2 Q2,CSF 0.00982 L/h (RSE 27.3%); Appendix S1 $THETA(5) 0.00982466 FIX
+    lqcsf   <- log(0.00982466)  ; label("CSF inter-compartmental clearance Q2_CSF; csf <-> cns_tissue1 (L/h)")  # Table 2 Q2,CSF 0.00982 L/h (RSE 27.3%); Appendix S1 $THETA(5) 0.00982466 FIX
     lvcns   <- log(0.0517384)   ; label("First peripheral CSF (CNS-tissue) volume V2_CSF (L)")                  # Table 2 V2,CSF 0.0517 L (RSE 11.8%); Appendix S1 $THETA(6) 0.0517384 FIX
-    lqcsf2  <- log(1.20953e-05) ; label("CSF inter-compartmental clearance Q3_CSF (csf <-> cns_tissue2; L/h)")  # Table 2 Q3,CSF 0.0000121 L/h (RSE 15.7%); Appendix S1 $THETA(7) 1.20953E-05 FIX
+    lqcsf2  <- log(1.20953e-05) ; label("CSF inter-compartmental clearance Q3_CSF; csf <-> cns_tissue2 (L/h)")  # Table 2 Q3,CSF 0.0000121 L/h (RSE 15.7%); Appendix S1 $THETA(7) 1.20953E-05 FIX
     lvcns2  <- log(0.0117556)   ; label("Second peripheral CSF (CNS-tissue) volume V3_CSF (L)")                 # Table 2 V3,CSF 0.0118 L (RSE 15.8%); Appendix S1 $THETA(8) 0.0117556 FIX
 
     # ------------------------------------------------------------------
@@ -273,9 +274,9 @@ Yamamoto_2023_tominersen <- function() {
     # structural parameters, and Table 2 reports an RSE for each, so they are
     # estimated and not wrapped in fixed().
     # ------------------------------------------------------------------
-    e_tpcsf_cl_csf <- -0.539797 ; label("Exponential coefficient of CSF total protein on CL_CSF (per g/L, centered at 0.35 g/L)")  # Table 2 Total protein_CL_CSF -0.540 (RSE 11.2%); Appendix S1 $THETA(15) -0.539797 FIX
+    e_tpcsf_cl_csf <- -0.539797 ; label("Exponential coefficient of CSF total protein on CL_CSF; centered at 0.35 g/L (1/(g/L))")  # Table 2 Total protein_CL_CSF -0.540 (RSE 11.2%); Appendix S1 $THETA(15) -0.539797 FIX
     e_ada_cl_csf   <- -0.100697 ; label("Fractional change in CL_CSF when ADA-positive (unitless)")                                # Table 2 ADA_CL_CSF -0.101 (RSE 6.89%); Appendix S1 $THETA(16) -0.100697 FIX
-    e_age_cl_csf   <- -0.005498 ; label("Exponential coefficient of age on CL_CSF (per year, centered at 49 years)")               # Table 2 Age_CL_CSF -0.00550 (RSE 12.8%); Appendix S1 $THETA(17) -0.005498 FIX
+    e_age_cl_csf   <- -0.005498 ; label("Exponential coefficient of age on CL_CSF; centered at 49 years (1/year)")               # Table 2 Age_CL_CSF -0.00550 (RSE 12.8%); Appendix S1 $THETA(17) -0.005498 FIX
 
     # ------------------------------------------------------------------
     # Covariate effects on the plasma subsystem. The two body-weight exponents
@@ -331,8 +332,8 @@ Yamamoto_2023_tominersen <- function() {
     # CSF $SIGMA in Appendix S1: sqrt(0.0975477) = 0.3123 against the
     # reported 31.2%.
     # ------------------------------------------------------------------
-    expSd_Ccsf <- sqrt(0.0975477); label("CSF log-scale residual SD (typical value before the per-subject exp(etaexpSd_Ccsf) modifier)") # Table 2 RUV CSF 31.2% (RSE 2.38%, shrinkage 1.61%); Appendix S1 $SIGMA(1) 0.0975477 FIX
-    expSd      <- 0.536          ; label("Plasma log-scale residual SD (typical value before the per-subject exp(etaexpSd) modifier)")   # Table 2 RUV plasma 53.6% (RSE 1.94%, shrinkage 7.97%); Appendix S1 $SIGMA(2) initial 0.291491
+    expSd_Ccsf <- sqrt(0.0975477); label("CSF log-scale residual SD; typical value before the per-subject exp(etaexpSd_Ccsf) modifier (unitless)") # Table 2 RUV CSF 31.2% (RSE 2.38%, shrinkage 1.61%); Appendix S1 $SIGMA(1) 0.0975477 FIX
+    expSd      <- 0.536          ; label("Plasma log-scale residual SD; typical value before the per-subject exp(etaexpSd) modifier (unitless)")   # Table 2 RUV plasma 53.6% (RSE 1.94%, shrinkage 7.97%); Appendix S1 $SIGMA(2) initial 0.291491
   })
 
   model({

@@ -202,13 +202,13 @@ make_cohort <- function(cohort, dose_amt_per_kg, dose_days, treatment, tau,
                             dose_days + 1)))
   ev_obs_cc <- coh |>
     tidyr::crossing(time = obs_days) |>
-    dplyr::mutate(amt = 0, cmt = "Cc",  evid = 0L, treatment = treatment)
+    dplyr::mutate(amt = 0, cmt = "central", dvid = 1L, evid = 0L, treatment = treatment)
   ev_obs_ldl <- coh |>
     tidyr::crossing(time = obs_days) |>
-    dplyr::mutate(amt = 0, cmt = "LDL", evid = 0L, treatment = treatment)
+    dplyr::mutate(amt = 0, cmt = "LDL", dvid = 2L, evid = 0L, treatment = treatment)
   dplyr::bind_rows(ev_dose, ev_obs_cc, ev_obs_ldl) |>
     dplyr::arrange(id, time, dplyr::desc(evid)) |>
-    dplyr::select(id, time, amt, cmt, evid, treatment,
+    dplyr::select(id, time, amt, cmt, dvid, evid, treatment,
                   WT, ANGPTL3, DIS_HOFH, LDLC, RACE_WHITE)
 }
 

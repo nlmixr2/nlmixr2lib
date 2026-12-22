@@ -84,7 +84,7 @@ Damle_2021_dalteparin <- function() {
     # eta(V/F) = theta5 * eta(CL/F): perfect correlation, SD ratio theta5.
     # Encoded as a structural scaling of etalcl (same form as Hirt 2009
     # efavirenz) because a correlation-1 OMEGA block is singular.
-    vc_eta_scale <- 1.73; label("Scaling factor relating eta V/F to eta CL/F (eta V/F = vc_eta_scale * etalcl)") # Table 2 Scaling of IIV for V/F theta5 = 1.73
+    vc_eta_scale <- 1.73; label("Scaling factor relating eta V/F to eta CL/F (eta V/F = vc_eta_scale * etalcl) (unitless)") # Table 2 Scaling of IIV for V/F theta5 = 1.73
 
     etalcl ~ 0.0369 # Table 2 omega2 CL/F = 0.0369 (19% CV)
 

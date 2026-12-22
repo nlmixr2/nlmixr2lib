@@ -148,7 +148,7 @@ Netterberg_2017_docetaxel <- function() {
     # with `W = THETA(5)` and `$SIGMA 1 FIX`. This is exactly nlmixr2's lnorm()
     # residual error: ANC ~ lnorm(addSd) with addSd = W on the log scale.
     # ------------------------------------------------------------------
-    addSd <- 0.424093;    label("Lognormal residual SD on log(ANC) (unitless on log scale)")                                          # .mod $THETA(5); .lst FINAL TH 5 = 0.424
+    addSd <- 0.424093;    label("Lognormal residual SD on log(ANC); unitless on log scale (unitless)")                                          # .mod $THETA(5); .lst FINAL TH 5 = 0.424
   })
 
   model({

@@ -130,16 +130,16 @@ Connarn_2023_idecabtageneVicleucel_orr <- function() {
     # floor anywhere on the axis. With exp(H), both models reproduce the
     # digitised Figure 3 curves to within about 1 percentage point and the
     # Table S1 dose-response predictions within about 3 points (vignette).
-    logite0 <- -2.83; label("Logit of the overall-response probability at zero drug effect, male (unitless logit)") # Figure 3a table E0 -2.83 (43.0 %RSE)
-    logitemax <- 2.29; label("Logit of the overall-response probability at maximal drug effect, male (unitless logit)") # Figure 3a table Emax 2.29 (37.0 %RSE)
+    logite0 <- -2.83; label("Logit of the overall-response probability at zero drug effect, male (unitless)") # Figure 3a table E0 -2.83 (43.0 %RSE)
+    logitemax <- 2.29; label("Logit of the overall-response probability at maximal drug effect, male (unitless)") # Figure 3a table Emax 2.29 (37.0 %RSE)
     lec50 <- 2.64; label("Natural log of the log(AUC0-28) at half-maximal effect, with AUC0-28 in day*copies/ug (unitless)") # Figure 3a table 'Log(EC50)' 2.64 (0.96 %RSE)
     lhill <- 3.25; label("Natural log of the Hill coefficient on log(AUC0-28) (unitless)") # Figure 3a table 'H' 3.25 (19.7 %RSE); log scale, see block comment above
-    e_sexf_logit <- 1.78; label("Shift in the overall-response logit for female vs male sex (unitless logit)") # Figure 3a table 'Sex (female vs male)' 1.78 (38.3 %RSE)
+    e_sexf_logit <- 1.78; label("Shift in the overall-response logit for female vs male sex (unitless)") # Figure 3a table 'Sex (female vs male)' 1.78 (38.3 %RSE)
 
     # Bernoulli likelihood in the source: no between-subject variability and
     # no residual error. The tiny fixed additive residual lets rxode2 attach
     # an error model to the probability; it is not a published quantity.
-    addSd_prob_orr_central <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_orr_central <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

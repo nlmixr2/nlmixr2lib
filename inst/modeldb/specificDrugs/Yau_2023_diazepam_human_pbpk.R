@@ -94,13 +94,13 @@ Yau_2023_diazepam_human_pbpk <- function() {
 
     # Tissue Kpu scaling factors -- Model 3D (four scalars,
     # k-means clustering). Estimated on the log scale in NONMEM.
-    lsf1 <- fixed(log(3.2)); label("Kpu scalar group 1 (bone, brain, muscle, pancreas, rest of body)")
+    lsf1 <- fixed(log(3.2)); label("Kpu scalar group 1; bone, brain, muscle, pancreas, rest of body (unitless)")
     # ^ Yau 2023 Table 2 Model 3D, estimated in rat and carried across species
-    lsf2 <- fixed(log(23.5)); label("Kpu scalar group 2 (kidney, spleen, liver)")
+    lsf2 <- fixed(log(23.5)); label("Kpu scalar group 2; kidney, spleen, liver (unitless)")
     # ^ Yau 2023 Table 2 Model 3D, estimated in rat and carried across species
-    lsf3 <- fixed(log(2.02)); label("Kpu scalar group 3 (skin, lung, gut, stomach, heart)")
+    lsf3 <- fixed(log(2.02)); label("Kpu scalar group 3; skin, lung, gut, stomach, heart (unitless)")
     # ^ Yau 2023 Table 2 Model 3D, estimated in rat and carried across species
-    lsf4 <- fixed(log(0.265)); label("Kpu scalar group 4 (adipose)")
+    lsf4 <- fixed(log(0.265)); label("Kpu scalar group 4; adipose (unitless)")
     # ^ Yau 2023 Table 2 Model 3D, estimated in rat and carried across species
 
     propSd <- fixed(0.1); label("Proportional residual error (fraction)")

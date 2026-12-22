@@ -317,15 +317,15 @@ Kengo_2025_atazanavir <- function() {
     # values used here; the control stream initials reproduce them
     # (1 + 2.08781 = 3.09, 1 + 1.01864 = 2.02, 1 - 0.784495 = 0.216).
     e_rif_qd_cl <- 3.05
-    label("Fold-change in CL when rifampicin is added to once-daily ATV/r (-fold)")                  # Table 2 fold-change in CL for ATV/r QD + RIF 3.05 (2.67-3.45); THETA 12
+    label("Fold-change in CL when rifampicin is added to once-daily ATV/r (unitless)")                  # Table 2 fold-change in CL for ATV/r QD + RIF 3.05 (2.67-3.45); THETA 12
     e_rif_bid_cl <- 2.03
-    label("Fold-change in CL when rifampicin is given with twice-daily ATV/r (-fold)")               # Table 2 fold-change in CL for ATV/r BID + RIF 2.03 (1.82-2.25); THETA 13
+    label("Fold-change in CL when rifampicin is given with twice-daily ATV/r (unitless)")               # Table 2 fold-change in CL for ATV/r BID + RIF 2.03 (1.82-2.25); THETA 13
     e_rif_qd_fdepot <- -0.525
     label("Change in bioavailability when rifampicin is added to once-daily ATV/r (fraction)")       # Table 2 change in F for ATV/r QD + RIF -52.5% (-62.5 to -41.4); THETA 14
     e_rif_ka <- -0.673
     label("Change in ka on rifampicin, both once- and twice-daily ATV/r (fraction)")                 # Table 2 change in ka due to RIF -67.3% (-76.2 to -53.2); THETA 16
     e_selfadmin_iov <- 1.63
-    label("Multiplier on the between-occasion etas of ka, MTT and F for a self-administered dose (-fold)")  # Table 2 scaling factor on BOV for unobserved dose 1.63 (1.26-2.10); THETA 10
+    label("Multiplier on the between-occasion etas of ka, MTT and F for a self-administered dose (unitless)")  # Table 2 scaling factor on BOV for unobserved dose 1.63 (1.26-2.10); THETA 10
 
     # --- Allometric exponents, fixed by the authors rather than estimated.
     e_ffm_cl <- fixed(0.75)

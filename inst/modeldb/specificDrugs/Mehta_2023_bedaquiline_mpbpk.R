@@ -28,6 +28,7 @@ Mehta_2023_bedaquiline_mpbpk <- function() {
     concentration = "ng/mL",
     weight = "kg"
   )
+  dosing <- c("depot1", "depot2")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -111,8 +112,8 @@ Mehta_2023_bedaquiline_mpbpk <- function() {
     # Both are the HUMAN column of Table 1 (mouse values 1.21 and 0.0119 L/h
     # were allometrically scaled and then calibrated to patient data).
     # ---------------------------------------------------------------------
-    lclint  <- log(60.3)     ; label("Intrinsic hepatic clearance of bedaquiline, CLint (L/h, 70 kg)") # Table 1 bedaquiline CLint human = 60.3 (RSE 16.7%)
-    lcl_m2  <- log(45.9)     ; label("Clearance of the M2 metabolite from blood (L/h, 70 kg)")       # Table 1 bedaquiline CLM2 human = 45.9 (RSE 13.6%)
+    lclint  <- log(60.3)     ; label("Intrinsic hepatic clearance of bedaquiline, CLint; 70 kg (L/h)") # Table 1 bedaquiline CLint human = 60.3 (RSE 16.7%)
+    lcl_m2  <- log(45.9)     ; label("Clearance of the M2 metabolite from blood; 70 kg (L/h)")       # Table 1 bedaquiline CLM2 human = 45.9 (RSE 13.6%)
 
     # ---------------------------------------------------------------------
     # Tissue:blood equilibrium concentration ratios. KpT / KpTM2 are the

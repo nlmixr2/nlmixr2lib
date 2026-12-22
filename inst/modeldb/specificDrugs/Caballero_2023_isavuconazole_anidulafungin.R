@@ -64,7 +64,7 @@ Caballero_2023_isavuconazole_anidulafungin <- function() {
     hill_anf <- fixed(1); label("Hill coefficient of anidulafungin killing (unitless)") # Table 1: h CANDIN = 1 (fixed); Data S1 $THETA (1.0)FIX ; HILL1
 
     # ---- Pharmacodynamic interaction (Table 1, Equation 3) -------------------
-    inter <- 0.55; label("Interaction exponent between the isavuconazole and anidulafungin kill rates (unitless; >0 synergy)") # Table 1: Int = 0.55 (RSE 13%, 95% CI 0.42-0.67)
+    inter <- 0.55; label("Interaction exponent between the isavuconazole and anidulafungin kill rates; >0 synergy (unitless)") # Table 1: Int = 0.55 (RSE 13%, 95% CI 0.42-0.67)
 
     # ---- Residual error (Table 1) --------------------------------------------
     addSd <- 0.30; label("Additive residual SD on the log10 fungal count (log10 CFU/mL)") # Table 1: sigma = 0.30 log CFU/mL (RSE 2%)

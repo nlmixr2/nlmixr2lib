@@ -33,6 +33,7 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
   )
   vignette <- "Chou_2021_pfos_pbpk"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- "stomach"
 
   paper_specific_compartments <- c(
     "kidney_blood",
@@ -141,10 +142,10 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     # ---------------------------------------------------------------------
     lfu <- fixed(log(0.0371512)); label("Free fraction of PFOS in maternal plasma (unitless)")  # LFit_H calibrated 'Free' = 0.0371512 (Table 2 human lactating 0.037)
 
-    lk0     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h per BW^-0.25)")           # HMod LHumanPBPK 'K0C' = 1
-    lkabs   <- fixed(log(2.120));   label("Small-intestine absorption rate constant KabsC (1/h per BW^-0.25)") # HMod LHumanPBPK 'KabsC' = 2.12
-    lkunabs <- fixed(log(7.05e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h per BW^-0.25)")     # HMod LHumanPBPK 'KunabsC' = 7.05e-5
-    lge     <- fixed(log(3.510));   label("Gastric emptying rate constant GEC (1/h per BW^0.25)")              # HMod LHumanPBPK 'GEC' = 3.510
+    lk0     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # HMod LHumanPBPK 'K0C' = 1
+    lkabs   <- fixed(log(2.120));   label("Small-intestine absorption rate constant KabsC (1/h/kg^-0.25)") # HMod LHumanPBPK 'KabsC' = 2.12
+    lkunabs <- fixed(log(7.05e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h/kg^-0.25)")     # HMod LHumanPBPK 'KunabsC' = 7.05e-5
+    lge     <- fixed(log(3.510));   label("Gastric emptying rate constant GEC (1/h/kg^0.25)")              # HMod LHumanPBPK 'GEC' = 3.510
 
     lkp_liver   <- fixed(log(2.03)); label("Maternal liver-to-plasma partition coefficient PL (unitless)")           # HMod LHumanPBPK 'PL' = 2.03
     lkp_kidney  <- fixed(log(1.26)); label("Maternal kidney-to-plasma partition coefficient PK (unitless)")          # HMod LHumanPBPK 'PK' = 1.26
@@ -153,29 +154,29 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     lkp_rest    <- fixed(log(0.20)); label("Maternal rest-of-body-to-plasma partition coefficient PRest (unitless)") # HMod LHumanPBPK 'PRest' = 0.20
 
     lpmilk_m <- fixed(log(1.9));       label("Milk-to-mammary-gland partition coefficient PMilkM (unitless)")   # HMod LHumanPBPK 'PMilkM' = 1.9
-    lpamilk  <- fixed(log(0.0028404)); label("Mammary-to-milk permeability-area product PAMilkC (L/h per kg)")  # LFit_H calibrated 'PAMilkC' = 0.0028404 (Table 2 human lactating 0.0028)
+    lpamilk  <- fixed(log(0.0028404)); label("Mammary-to-milk permeability-area product PAMilkC (L/h/kg)")  # LFit_H calibrated 'PAMilkC' = 0.0028404 (Table 2 human lactating 0.0028)
 
-    lkbile  <- fixed(log(1.3e-4)); label("Maternal biliary elimination rate constant KbileC (1/h per BW^-0.25)")  # HMod LHumanPBPK 'KbileC' = 1.3e-4
-    lkurine <- fixed(log(0.096));  label("Maternal urinary elimination rate constant KurineC (1/h per BW^-0.25)") # HMod LHumanPBPK 'KurineC' = 0.096
+    lkbile  <- fixed(log(1.3e-4)); label("Maternal biliary elimination rate constant KbileC (1/h/kg^-0.25)")  # HMod LHumanPBPK 'KbileC' = 1.3e-4
+    lkurine <- fixed(log(0.096));  label("Maternal urinary elimination rate constant KurineC (1/h/kg^-0.25)") # HMod LHumanPBPK 'KurineC' = 0.096
 
-    lvmax_baso_invitro   <- fixed(log(479));   label("Maternal in vitro Vmax, basolateral Oat1/Oat3 (pmol/mg protein/min)")  # HMod LHumanPBPK 'Vmax_baso_invitro' = 479
-    lvmax_apical_invitro <- fixed(log(51803)); label("Maternal in vitro Vmax, apical Oatp1a1 (pmol/mg protein/min)")         # HMod LHumanPBPK 'Vmax_apical_invitro' = 51803
+    lvmax_baso_invitro   <- fixed(log(479));   label("Maternal in vitro Vmax, basolateral Oat1/Oat3; per mg protein (pmol/mg/min)")  # HMod LHumanPBPK 'Vmax_baso_invitro' = 479
+    lvmax_apical_invitro <- fixed(log(51803)); label("Maternal in vitro Vmax, apical Oatp1a1; per mg protein (pmol/mg/min)")         # HMod LHumanPBPK 'Vmax_apical_invitro' = 51803
     lkm_baso             <- fixed(log(20.1));  label("Maternal Michaelis constant, basolateral transporters (mg/L)")         # HMod LHumanPBPK 'Km_baso' = 20.1
     lkm_apical           <- fixed(log(64.4));  label("Maternal Michaelis constant, apical transporters (mg/L)")              # HMod LHumanPBPK 'Km_apical' = 64.4
     lrafbaso             <- fixed(log(1));         label("Relative activity factor, basolateral transporters (unitless)")    # HMod LHumanPBPK 'RAFbaso' = 1
     lrafapi              <- fixed(log(0.525075));  label("Relative activity factor, apical transporters (unitless)")         # LFit_H calibrated 'RAFapi' = 0.525075 (Table 2 human lactating 0.525)
     lkdif                <- fixed(log(0.001));  label("Maternal diffusion rate, kidney blood to proximal tubule cells (L/h)") # HMod LHumanPBPK 'Kdif' = 0.001
-    lkefflux             <- fixed(log(0.150));  label("Maternal efflux rate constant, tubule cells to plasma KeffluxC (1/h per BW^-0.25)")  # HMod LHumanPBPK 'KeffluxC' = 0.150
+    lkefflux             <- fixed(log(0.150));  label("Maternal efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # HMod LHumanPBPK 'KeffluxC' = 0.150
 
     # ---- Breastfed-neonate chemical parameters ----
     lfu_neo       <- fixed(log(0.014));  label("Free fraction of PFOS in neonatal plasma (unitless)")             # HMod LHumanPBPK 'Free_neo' = 0.014
     lkp_liver_neo <- fixed(log(2.03));   label("Neonatal liver-to-plasma partition coefficient PL_neo (unitless)") # HMod LHumanPBPK 'PL_neo' = 2.03
     lkp_rest_neo  <- fixed(log(0.20));   label("Neonatal rest-of-body-to-plasma partition coefficient PRest_neo (unitless)") # HMod LHumanPBPK 'PRest_neo' = 0.20
-    lkabs_neo     <- fixed(log(2.120));  label("Neonatal small-intestine absorption rate constant KabsC_neo (1/h per BW^-0.25)") # HMod LHumanPBPK 'KabsC_neo' = 2.12
-    lkbile_neo    <- fixed(log(1.3e-4)); label("Neonatal biliary elimination rate constant KbileC_neo (1/h per BW^-0.25)")       # HMod LHumanPBPK 'KbileC_neo' = 1.3e-4
-    lkurine_neo   <- fixed(log(0.001));  label("Neonatal urinary elimination rate constant KurineC_neo (1/h per BW^-0.25)")      # HMod LHumanPBPK 'KurineC_neo' = 0.001
+    lkabs_neo     <- fixed(log(2.120));  label("Neonatal small-intestine absorption rate constant KabsC_neo (1/h/kg^-0.25)") # HMod LHumanPBPK 'KabsC_neo' = 2.12
+    lkbile_neo    <- fixed(log(1.3e-4)); label("Neonatal biliary elimination rate constant KbileC_neo (1/h/kg^-0.25)")       # HMod LHumanPBPK 'KbileC_neo' = 1.3e-4
+    lkurine_neo   <- fixed(log(0.001));  label("Neonatal urinary elimination rate constant KurineC_neo (1/h/kg^-0.25)")      # HMod LHumanPBPK 'KurineC_neo' = 0.001
     lkdif_neo     <- fixed(log(0.001));  label("Neonatal diffusion rate, kidney blood to proximal tubule cells (L/h)")           # HMod LHumanPBPK 'Kdif_neo' = 0.001
-    lkefflux_neo  <- fixed(log(0.150));  label("Neonatal efflux rate constant, tubule cells to plasma KeffluxC_neo (1/h per BW^-0.25)") # HMod LHumanPBPK 'KeffluxC_neo' = 0.150
+    lkefflux_neo  <- fixed(log(0.150));  label("Neonatal efflux rate constant, tubule cells to plasma KeffluxC_neo (1/h/kg^-0.25)") # HMod LHumanPBPK 'KeffluxC_neo' = 0.150
 
     # Residual error placeholder: no residual-error model is reported for
     # this deterministic PBPK. FIXED, carries no information. See Errata.

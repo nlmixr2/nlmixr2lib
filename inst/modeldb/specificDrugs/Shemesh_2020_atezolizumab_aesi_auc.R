@@ -114,14 +114,14 @@ Shemesh_2020_atezolizumab_aesi_auc <- function() {
     # differences in the linear predictor across the plotted range are
     # supported by the source.
     # ==================================================================
-    logit_ref <- -1.7908; label("Logit of the probability of an any-grade adverse event of special interest at AUC_ATEZO = 0 ug*day/mL (unitless logit)")  # digitised from Figure 3D (exact curve end points; see comment block above)
-    e_auc_atezo_logit <- 0.2994; label("Log-odds of an any-grade adverse event of special interest per 1000 ug*day/mL increase in Cycle-1 AUC (unitless logit)")  # digitised from Figure 3D; printed exploratory P = .280 (not significant)
+    logit_ref <- -1.7908; label("Logit of the probability of an any-grade adverse event of special interest at AUC_ATEZO = 0 ug*day/mL (unitless)")  # digitised from Figure 3D (exact curve end points; see comment block above)
+    e_auc_atezo_logit <- 0.2994; label("Log-odds of an any-grade adverse event of special interest per 1000 ug*day/mL increase in Cycle-1 AUC (unitless)")  # digitised from Figure 3D; printed exploratory P = .280 (not significant)
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive
     # term exists only because rxode2 requires an observation declaration;
     # see the vignette Assumptions and deviations.
-    addSd_prob_aesi <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_aesi <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual) (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

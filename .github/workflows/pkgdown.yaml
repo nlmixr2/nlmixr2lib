@@ -16,9 +16,13 @@
 on:
   push:
     branches: [main, master]
-  pull_request:
-    branches: [main, master]
-    types: [opened, synchronize, reopened, edited]
+  # PR checks run only when a reviewer approves with the phrase
+  # "ready to be merged" (pushes to a PR branch no longer start CI).
+  pull_request_review:
+    types: [submitted]
+  # Maintainers can also start PR checks by commenting "/ci" on the PR.
+  issue_comment:
+    types: [created]
   release:
     types: [published]
   workflow_dispatch:
@@ -37,8 +41,8 @@ permissions: read-all
 # gh-pages, and interrupting it half-way would publish a partial site. Those
 # runs queue behind each other instead.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && format('-{0}', github.run_id) || '' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.event.issue.number || github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && format('-{0}', github.run_id) || '' }}${{ ((github.event_name == 'pull_request_review' && !(github.event.review.state == 'approved' && contains(github.event.review.body, 'ready to be merged'))) || (github.event_name == 'issue_comment' && !(github.event.issue.pull_request && startsWith(github.event.comment.body, '/ci') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))) && format('-noop-{0}', github.run_id) || '' }}
+  cancel-in-progress: ${{ (github.event_name == 'pull_request' || github.event_name == 'pull_request_review' || github.event_name == 'issue_comment') }}
 
 env:
   # Number of runner jobs the article render fans out over. Keep the matrix
@@ -51,7 +55,21 @@ env:
 
 jobs:
   render:
-    if: github.event_name != 'pull_request' || github.event.action != 'edited' || github.event.changes.base
+    if: ((github.event_name != 'pull_request' && github.event_name != 'pull_request_review' && github.event_name != 'issue_comment') || github.event.action != 'edited' || github.event.changes.base) && ((github.event_name != 'pull_request_review' && github.event_name != 'issue_comment') || (github.event_name == 'pull_request_review' && github.event.review.state == 'approved' && contains(github.event.review.body, 'ready to be merged') && contains(fromJSON('["main","master"]'), github.event.pull_request.base.ref)) || (github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, '/ci') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
+    # statuses: write lets a /ci run report back to the PR
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      deployments: read
+      discussions: read
+      issues: read
+      packages: read
+      pages: read
+      pull-requests: read
+      repository-projects: read
+      security-events: read
+      statuses: write
     runs-on: ubuntu-latest
     strategy:
       # Surface EVERY failing shard in one round. With fail-fast the first
@@ -71,7 +89,22 @@ jobs:
       # PKGDOWN_SHARDS is inherited from the workflow-level env above.
       PKGDOWN_SHARD: ${{ matrix.shard }}
     steps:
+      - name: Report /ci run to the PR (pending)
+        if: github.event_name == 'issue_comment'
+        uses: actions/github-script@v7
+        env:
+          CI_CONTEXT: render (${{ join(matrix.*, ', ') }})
+        with:
+          script: |
+            const pr = await github.rest.pulls.get({ ...context.repo, pull_number: context.issue.number });
+            core.exportVariable('CI_PR_HEAD_SHA', pr.data.head.sha);
+            await github.rest.repos.createCommitStatus({ ...context.repo, sha: pr.data.head.sha,
+              state: 'pending', context: process.env.CI_CONTEXT, description: '/ci run in progress',
+              target_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}` });
+
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'issue_comment' && format('refs/pull/{0}/merge', github.event.issue.number) || '' }}
 
       - uses: r-lib/actions/setup-pandoc@v2
 
@@ -86,6 +119,23 @@ jobs:
           # repository is load-bearing until 5.1.8 reaches CRAN/RSPM.
           extra-repositories: https://nlmixr2.r-universe.dev
           use-public-rspm: true
+
+      # The site renders on the r-universe builds of the nlmixr2 family, the
+      # stack the macOS and Windows checks resolve: CRAN rxode2 5.1.8 lacks the
+      # lagged-dose covariate fix (rxode2 issue 1584) that
+      # Tsirizani_2025_ritonavir checks. r-universe serves Linux binaries from
+      # a separate path; listed first, it wins over RSPM for every package
+      # both carry, equal versions included. The PACKAGES fetch fails the step
+      # when r-universe has no binaries for this distro and R version.
+      - name: Prefer the r-universe binaries of the nlmixr2 family
+        shell: bash
+        run: |
+          codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+          rver=$(Rscript -e 'cat(R.version$major, sub("[.].*", "", R.version$minor), sep = ".")')
+          url="https://nlmixr2.r-universe.dev/bin/linux/${codename}-$(uname -m)/${rver}"
+          curl -fsSL --max-time 30 -o /dev/null "$url/src/contrib/PACKAGES"
+          echo "options(repos = c(nlmixr2bin = \"$url\", getOption(\"repos\")))" >> ~/.Rprofile
+          Rscript -e 'print(getOption("repos"))'
 
       # r-universe rebuilds rxode2 under a FIXED version string, and
       # setup-r-dependencies keys its cache on the resolved versions, so a
@@ -115,6 +165,15 @@ jobs:
       - name: Render article shard ${{ matrix.shard }}
         run: Rscript .github/scripts/pkgdown-parallel-build.R
 
+      - name: Upload the state of failed articles
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pkgdown-failure-state-${{ matrix.shard }}
+          path: pkgdown-failure-state
+          retention-days: 7
+          if-no-files-found: ignore
+
       # Only the rendered articles travel between jobs. Everything else in
       # docs/ is regenerated by the assemble job, so shipping it would just
       # cost upload/download time and invite shard-vs-shard conflicts.
@@ -126,8 +185,22 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+      - name: Report /ci run to the PR (result)
+        if: always() && github.event_name == 'issue_comment' && env.CI_PR_HEAD_SHA != ''
+        uses: actions/github-script@v7
+        env:
+          CI_CONTEXT: render (${{ join(matrix.*, ', ') }})
+          CI_JOB_STATUS: ${{ job.status }}
+        with:
+          script: |
+            const s = process.env.CI_JOB_STATUS;
+            const state = s === 'success' ? 'success' : s === 'failure' ? 'failure' : 'error';
+            await github.rest.repos.createCommitStatus({ ...context.repo, sha: process.env.CI_PR_HEAD_SHA,
+              state, context: process.env.CI_CONTEXT, description: `/ci run: ${s}`,
+              target_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}` });
+
   assemble:
-    if: github.event_name != 'pull_request' || github.event.action != 'edited' || github.event.changes.base
+    if: ((github.event_name != 'pull_request' && github.event_name != 'pull_request_review' && github.event_name != 'issue_comment') || github.event.action != 'edited' || github.event.changes.base) && ((github.event_name != 'pull_request_review' && github.event_name != 'issue_comment') || (github.event_name == 'pull_request_review' && github.event.review.state == 'approved' && contains(github.event.review.body, 'ready to be merged') && contains(fromJSON('["main","master"]'), github.event.pull_request.base.ref)) || (github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, '/ci') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
     needs: render
     runs-on: ubuntu-latest
     env:
@@ -144,9 +217,26 @@ jobs:
       # unsharded path re-renders all of them, throwing away the sharding.
       PKGDOWN_ASSEMBLE: "1"
     permissions:
+      statuses: write
+      pull-requests: read
       contents: write
     steps:
+      - name: Report /ci run to the PR (pending)
+        if: github.event_name == 'issue_comment'
+        uses: actions/github-script@v7
+        env:
+          CI_CONTEXT: assemble
+        with:
+          script: |
+            const pr = await github.rest.pulls.get({ ...context.repo, pull_number: context.issue.number });
+            core.exportVariable('CI_PR_HEAD_SHA', pr.data.head.sha);
+            await github.rest.repos.createCommitStatus({ ...context.repo, sha: pr.data.head.sha,
+              state: 'pending', context: process.env.CI_CONTEXT, description: '/ci run in progress',
+              target_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}` });
+
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'issue_comment' && format('refs/pull/{0}/merge', github.event.issue.number) || '' }}
 
       - uses: r-lib/actions/setup-pandoc@v2
 
@@ -158,6 +248,23 @@ jobs:
         with:
           extra-repositories: https://nlmixr2.r-universe.dev
           use-public-rspm: true
+
+      # The site renders on the r-universe builds of the nlmixr2 family, the
+      # stack the macOS and Windows checks resolve: CRAN rxode2 5.1.8 lacks the
+      # lagged-dose covariate fix (rxode2 issue 1584) that
+      # Tsirizani_2025_ritonavir checks. r-universe serves Linux binaries from
+      # a separate path; listed first, it wins over RSPM for every package
+      # both carry, equal versions included. The PACKAGES fetch fails the step
+      # when r-universe has no binaries for this distro and R version.
+      - name: Prefer the r-universe binaries of the nlmixr2 family
+        shell: bash
+        run: |
+          codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+          rver=$(Rscript -e 'cat(R.version$major, sub("[.].*", "", R.version$minor), sep = ".")')
+          url="https://nlmixr2.r-universe.dev/bin/linux/${codename}-$(uname -m)/${rver}"
+          curl -fsSL --max-time 30 -o /dev/null "$url/src/contrib/PACKAGES"
+          echo "options(repos = c(nlmixr2bin = \"$url\", getOption(\"repos\")))" >> ~/.Rprofile
+          Rscript -e 'print(getOption("repos"))'
 
       # r-universe rebuilds rxode2 under a FIXED version string, and
       # setup-r-dependencies keys its cache on the resolved versions, so a
@@ -214,9 +321,23 @@ jobs:
         run: Rscript .github/scripts/pkgdown-parallel-build.R
 
       - name: Deploy to GitHub pages 🚀
-        if: github.event_name != 'pull_request'
+        if: (github.event_name != 'pull_request' && github.event_name != 'pull_request_review' && github.event_name != 'issue_comment')
         uses: JamesIves/github-pages-deploy-action@d92aa235d04922e8f08b40ce78cc5442fcfbfa2f # v4.8.0
         with:
           clean: false
           branch: gh-pages
           folder: docs
+
+      - name: Report /ci run to the PR (result)
+        if: always() && github.event_name == 'issue_comment' && env.CI_PR_HEAD_SHA != ''
+        uses: actions/github-script@v7
+        env:
+          CI_CONTEXT: assemble
+          CI_JOB_STATUS: ${{ job.status }}
+        with:
+          script: |
+            const s = process.env.CI_JOB_STATUS;
+            const state = s === 'success' ? 'success' : s === 'failure' ? 'failure' : 'error';
+            await github.rest.repos.createCommitStatus({ ...context.repo, sha: process.env.CI_PR_HEAD_SHA,
+              state, context: process.env.CI_CONTEXT, description: `/ci run: ${s}`,
+              target_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}` });

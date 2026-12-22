@@ -35,6 +35,7 @@ Dhondt_2017_mavacoxib_cockatiel_oral_std <- function() {
     dosing = "ug",
     concentration = "ng/mL"
   )
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "mavacoxib", units = "ug", specimen = "administration site", verified = TRUE),
@@ -123,9 +124,9 @@ Dhondt_2017_mavacoxib_cockatiel_oral_std <- function() {
     # D/(Cl/F) = 4000/0.031 = 129032 ng.h/mL (Table 2 reports 126108, which
     # matches an unrounded Cl/F of 0.03172).
     # ------------------------------------------------------------------
-    lka <- log(0.20); label("First-order absorption rate constant Ka (log 1/h)") # Table 2, PO STD: Ka = 0.20 /h (RSE 14.80%)
-    lvc <- log(7.85); label("Apparent volume of distribution Vd/F (log L/kg)") # Table 2, PO STD: Vd/F = 7.85 L/kg (RSE 4.26%)
-    lcl <- log(0.031); label("Apparent total body clearance Cl/F (log L/h/kg)") # Table 2, PO STD: Cl/F = 0.031 L/h.kg (RSE 10.80%)
+    lka <- log(0.20); label("First-order absorption rate constant Ka (1/h)") # Table 2, PO STD: Ka = 0.20 /h (RSE 14.80%)
+    lvc <- log(7.85); label("Apparent volume of distribution Vd/F (L/kg)") # Table 2, PO STD: Vd/F = 7.85 L/kg (RSE 4.26%)
+    lcl <- log(0.031); label("Apparent total body clearance Cl/F (L/h/kg)") # Table 2, PO STD: Cl/F = 0.031 L/h.kg (RSE 10.80%)
 
     # ------------------------------------------------------------------
     # IIV -- Dhondt 2017 Table 2, 'omega' column, read as the SD of eta on

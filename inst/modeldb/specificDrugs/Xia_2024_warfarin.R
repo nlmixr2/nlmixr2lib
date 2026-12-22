@@ -14,6 +14,7 @@ Xia_2024_warfarin <- function() {
   paper_specific_compartments <- c("coag_s1", "coag_s2", "coag_s3", "coag_l1", "coag_l2", "coag_l3")
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- "depot_kpd"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -48,34 +49,34 @@ Xia_2024_warfarin <- function() {
     ),
     CYP2C9_S1_COUNT = list(
       description = "Count of CYP2C9*1 (wild-type) alleles per subject (0, 1, or 2)",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "CYP2C9_S1_COUNT + CYP2C9_S2_COUNT + CYP2C9_S3_COUNT = 2. Each *1 allele contributes 0.174 L/h to CL (Hamberg fixed value).",
+      notes = "CYP2C9_S1_COUNT + CYP2C9_S2_COUNT + CYP2C9_S3_COUNT = 2. Each *1 allele contributes 0.174 L/h to CL (Hamberg fixed value). Units: 0/1/2.",
       source_name = "CYP2C9 (genotype string mapped to per-allele counts)"
     ),
     CYP2C9_S2_COUNT = list(
       description = "Count of CYP2C9*2 alleles per subject (0, 1, or 2)",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Each *2 allele contributes 0.0879 L/h to CL (Hamberg fixed value). No *2 carriers were reported in the Xia 2024 Han cohort (Table 1) but the model retains the term for general use.",
+      notes = "Each *2 allele contributes 0.0879 L/h to CL (Hamberg fixed value). No *2 carriers were reported in the Xia 2024 Han cohort (Table 1) but the model retains the term for general use. Units: 0/1/2.",
       source_name = "CYP2C9 (genotype string mapped to per-allele counts)"
     ),
     CYP2C9_S3_COUNT = list(
       description = "Count of CYP2C9*3 alleles per subject (0, 1, or 2)",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Each *3 allele contributes 0.0422 L/h to CL (Hamberg fixed value). Xia 2024 reported 5.7% of subjects as *1/*3 heterozygous (Table 1).",
+      notes = "Each *3 allele contributes 0.0422 L/h to CL (Hamberg fixed value). Xia 2024 reported 5.7% of subjects as *1/*3 heterozygous (Table 1). Units: 0/1/2.",
       source_name = "CYP2C9 (genotype string mapped to per-allele counts)"
     ),
     VKORC1_1639G_COUNT = list(
       description = "Count of VKORC1 -1639G alleles per subject (0, 1, or 2). The complementary -1639A count is 2 - VKORC1_1639G_COUNT.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Each -1639G allele typical EC50 contribution is estimated at 4.3 mg/L; each -1639A allele contribution is 1.14 mg/L. Xia 2024 Han cohort distribution (Table 1): AA 80.3%, GA 18.7%, GG 0.9%.",
+      notes = "Each -1639G allele typical EC50 contribution is estimated at 4.3 mg/L; each -1639A allele contribution is 1.14 mg/L. Xia 2024 Han cohort distribution (Table 1): AA 80.3%, GA 18.7%, GG 0.9%. Units: 0/1/2.",
       source_name = "VKORC1 (genotype string mapped to G allele count)"
     ),
     CONMED_AMIO = list(
@@ -122,9 +123,9 @@ Xia_2024_warfarin <- function() {
     lcl_cyp2c9_s1 <- fixed(log(0.174))  ; label("CL per CYP2C9*1 allele (L/h)")              # Xia 2024 Table 3 (fixed, Hamberg literature value)
     lcl_cyp2c9_s2 <- fixed(log(0.0879)) ; label("CL per CYP2C9*2 allele (L/h)")              # Xia 2024 Table 3 (fixed, Hamberg literature value)
     lcl_cyp2c9_s3 <- fixed(log(0.0422)) ; label("CL per CYP2C9*3 allele (L/h)")              # Xia 2024 Table 3 (fixed, Hamberg literature value)
-    e_age_cl      <- fixed(-0.00571)    ; label("Age effect on CL (fractional change per year, reference age 71 y)")  # Xia 2024 Table 3 / supplement Eq 7 (fixed)
-    lvc           <- fixed(log(14.3))   ; label("Apparent volume of distribution V/F (L) at effect site")             # Xia 2024 Table 3 (fixed, Hamberg literature value)
-    lemax         <- fixed(log(1))      ; label("Maximum anticoagulant effect Emax (1 = 100%)")              # Xia 2024 supplement Section 1.1 (fixed)
+    e_age_cl      <- fixed(-0.00571)    ; label("Age effect on CL; reference age 71 y (1/year)")  # Xia 2024 Table 3 / supplement Eq 7 (fixed)
+    lvc           <- fixed(log(14.3))   ; label("Apparent volume of distribution V/F at effect site (L)")             # Xia 2024 Table 3 (fixed, Hamberg literature value)
+    lemax         <- fixed(log(1))      ; label("Maximum anticoagulant effect Emax; 1 = 100% (fraction)")              # Xia 2024 supplement Section 1.1 (fixed)
     lhill        <- fixed(log(1.39))   ; label("Hill coefficient gamma for the sigmoid Emax effect (unitless)")      # Xia 2024 Table 3 (fixed)
     lmtt1         <- fixed(log(27.2))   ; label("Mean transit time of fast coagulation-factor chain MTT1 (h)")        # Xia 2024 Table 3 (fixed)
     lmtt2         <- fixed(log(110.9))  ; label("Mean transit time of slow coagulation-factor chain MTT2 (h)")        # Xia 2024 Table 3 (fixed)
@@ -133,8 +134,8 @@ Xia_2024_warfarin <- function() {
     # ---- PD parameters (re-estimated for Han Chinese cohort) ----
     lec50_vkorc1_g <- log(4.3)          ; label("Typical EC50 per VKORC1 -1639G allele (mg/L)")    # Xia 2024 Table 3 (estimated, RSE 16.3%)
     lec50_vkorc1_a <- log(1.14)         ; label("Typical EC50 per VKORC1 -1639A allele (mg/L)")    # Xia 2024 Table 3 (estimated, RSE 7.7%)
-    e_wt_ec50      <- 1.34              ; label("Power exponent of body weight on EC50 (reference 60 kg)")  # Xia 2024 Table 3 (estimated, RSE 34.3%)
-    e_amio_ec50    <- -0.602            ; label("Fractional multiplicative effect of amiodarone on EC50")   # Xia 2024 Table 3 (estimated, RSE 46.7%); piecewise per supplement Eq 9
+    e_wt_ec50      <- 1.34              ; label("Power exponent of body weight on EC50; reference 60 kg (unitless)")  # Xia 2024 Table 3 (estimated, RSE 34.3%)
+    e_amio_ec50    <- -0.602            ; label("Fractional multiplicative effect of amiodarone on EC50 (unitless)")   # Xia 2024 Table 3 (estimated, RSE 46.7%); piecewise per supplement Eq 9
 
     # ---- IIV: only EC50 has IIV in the final Xia 2024 model (Table 3) ----
     # omega^2 = log(CV^2 + 1) with CV(EC50) = 55.8% from Table 3

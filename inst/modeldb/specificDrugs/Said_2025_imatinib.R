@@ -195,7 +195,7 @@ Said_2025_imatinib <- function() {
 
     # F1 was fixed to the 98% absolute bioavailability determined in a prior
     # dedicated bioavailability study (Said 2025 Methods 2.3.1, reference 44).
-    lfdepot <- fixed(log(0.98)) ; label("Oral bioavailability F1 (unitless fraction)")                    # Said 2025 Table 2 F1 = 0.98 (FIX)
+    lfdepot <- fixed(log(0.98)) ; label("Oral bioavailability F1 (fraction)")                    # Said 2025 Table 2 F1 = 0.98 (FIX)
 
     # ---- N-desmethyl imatinib (Said 2025 Table 2) ------------------------
     # Fm was fixed to 15% from literature data (Said 2025 Methods 2.3.1,
@@ -212,9 +212,9 @@ Said_2025_imatinib <- function() {
     # already exponentially transformed, as exp(COVcat x theta_parameter).
     # They are therefore log-additive shifts here, written as log(<Table 2
     # value>) so each ini() value reads directly against the printed table.
-    e_dis_covid19_vc         <- log(1.2)  ; label("Effect of COVID-19 (vs CML/GIST) on apparent central volume V1/F1 (log-scale shift)")            # Said 2025 Table 2 V1-COVID-19 = 1.2 (RSE 60%)
-    e_conmed_il6ri_kd        <- log(1.7)  ; label("Effect of IL-6R-inhibitor cotreatment on the imatinib-AAG Kd (log-scale shift)")                 # Said 2025 Table 2 Kd-IL6R inhibitor = 1.7 (RSE 20.3%)
-    e_conmed_il6ri_cl_ndmima <- log(0.46) ; label("Effect of IL-6R-inhibitor cotreatment on apparent DM-imatinib clearance (log-scale shift)")      # Said 2025 Table 2 CLm-IL6R inhibitor = 0.46 (RSE 13.1%)
+    e_dis_covid19_vc         <- log(1.2)  ; label("Effect of COVID-19 (vs CML/GIST) on apparent central volume V1/F1; log-scale shift (unitless)")            # Said 2025 Table 2 V1-COVID-19 = 1.2 (RSE 60%)
+    e_conmed_il6ri_kd        <- log(1.7)  ; label("Effect of IL-6R-inhibitor cotreatment on the imatinib-AAG Kd; log-scale shift (unitless)")                 # Said 2025 Table 2 Kd-IL6R inhibitor = 1.7 (RSE 20.3%)
+    e_conmed_il6ri_cl_ndmima <- log(0.46) ; label("Effect of IL-6R-inhibitor cotreatment on apparent DM-imatinib clearance; log-scale shift (unitless)")      # Said 2025 Table 2 CLm-IL6R inhibitor = 0.46 (RSE 13.1%)
 
     # ---- Inter-individual variability (Said 2025 Table 2) ----------------
     # IIV was modelled exponentially (Said 2025 Methods 2.3.1) and Table 2
@@ -252,9 +252,9 @@ Said_2025_imatinib <- function() {
     #   total imatinib      sigma^2 = 0.103  -> sqrt = 0.320936
     #   unbound imatinib    sigma^2 = 0.176  -> sqrt = 0.419524
     #   total DM-imatinib   sigma^2 = 0.0501 -> sqrt = 0.223830
-    expSd        <- 0.320936 ; label("Exponential (log-scale) residual SD for total imatinib Cc")            # Said 2025 Data S1 $SIGMA 0.103 ;CT
-    expSd_Cu     <- 0.419524 ; label("Exponential (log-scale) residual SD for unbound imatinib Cu")          # Said 2025 Data S1 $SIGMA 0.176 ;CF
-    expSd_ndmima <- 0.223830 ; label("Exponential (log-scale) residual SD for total DM-imatinib Cc_ndmima")  # Said 2025 Data S1 $SIGMA 0.0501 ;CM
+    expSd        <- 0.320936 ; label("Exponential (log-scale) residual SD for total imatinib Cc (unitless)")            # Said 2025 Data S1 $SIGMA 0.103 ;CT
+    expSd_Cu     <- 0.419524 ; label("Exponential (log-scale) residual SD for unbound imatinib Cu (unitless)")          # Said 2025 Data S1 $SIGMA 0.176 ;CF
+    expSd_ndmima <- 0.223830 ; label("Exponential (log-scale) residual SD for total DM-imatinib Cc_ndmima (unitless)")  # Said 2025 Data S1 $SIGMA 0.0501 ;CM
   })
 
   model({

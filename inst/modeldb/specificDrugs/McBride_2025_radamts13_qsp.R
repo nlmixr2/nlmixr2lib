@@ -229,7 +229,7 @@ McBride_2025_radamts13_qsp <- function() {
     kcat_ve_ag     <- fixed(0.0383); label("Cleavage rate of VWF-platelet aggregates by (r)ADAMTS13 (1/nM/h)")       # Table S1 kcatS_ag; the "/hour" in Table S1 omits the /nM (Data S2 L99)
     radam_ag_ec50  <- fixed(0.218);  label("ADAMTS13 activity giving half-maximal aggregate cleavage (IU/mL)")       # Table S1 rADAM_Ag_EC50
     k_ag           <- fixed(3.58e8); label("Platelet aggregate formation rate (1/nM^2/h)")                           # Table S1 k_ag
-    n_pl           <- fixed(2);      label("Aggregation-reaction order in the summed VWF:platelet species")          # Table S1 n_pl
+    n_pl           <- fixed(2);      label("Aggregation-reaction order in the summed VWF:platelet species (unitless)")          # Table S1 n_pl
     f_cat_platelet <- fixed(1);      label("Ratio of the (r)ADAMTS13 cleavage rate on platelet-bound vs free elongated VWF (unitless)")  # Methods S1 Eq 2d (kcat_VE:PLT = kcat_VE); Data S2 L85 adam_pl_cat_factor
 
     # ------------------------------------------------------------------

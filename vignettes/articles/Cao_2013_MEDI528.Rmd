@@ -46,7 +46,7 @@ The packaged metadata (`readModelDb("Cao_2013_MEDI528")$population`) records thi
 | `Vplasma` for 70 kg adult | 2.6 L | Cao 2013 Table 2 footnote |
 | `ISF` total interstitial fluid for 70 kg adult | 15.6 L | Cao 2013 Methods (refs 24-25) |
 | Total lymph flow for 70 kg adult | 2.9 L/day | Cao 2013 Methods (refs 24-25) |
-| `Vlymph` (assumed equal to plasma volume) | 2.6 L | Cao 2013 Methods, ref 21 |
+| `Vlymph` (assumed equal to blood volume) | 5.2 L | Cao 2013 p. 3 below Eqs 1-4, ref 21 (no number printed); value from Mavroudis 2019 Table 1 (p. 560) |
 
 # Virtual cohort
 
@@ -136,7 +136,12 @@ The terminal half-life predicted by the typical-value mPBPK fit corresponds to M
 
 - **No IIV, no residual error.** Cao 2013 fit the mPBPK model in ADAPT 5 to digitised mean profiles using a typical-value variance model `V_i = (intercept + slope * Y_hat)^2` (Eq 9). Cao 2013 does not report the values of `intercept` and `slope`. The packaged model is a structural typical-value fit; downstream users wanting between-subject variability must add their own IIV.
 - **Compartment names deviate from the nlmixr2lib canonical set** (`plasma`, `tight`, `leaky`, `lymph` instead of `central`, `peripheral1`, `peripheral2`, `effect`). The deviation is necessary because the four mPBPK compartments are mechanistically distinct (plasma vs. tight-tissue ISF vs. leaky-tissue ISF vs. lymph) and forcing them into the canonical PK-style names would obscure the physiology. `checkModelConventions()` raises this as four warnings (one per compartment) and no errors.
-- **Kp = 0.8 is hard-coded for native IgG1.** Siltuximab is a chimeric IgG1; native-IgG1 Kp is appropriate. Cao 2013 also uses Kp = 0.4 for native IgG4 elsewhere in the cohort, but the value is not estimated and is not modified subject-to-subject.
+- **Kp = 0.8 is hard-coded for native IgG1.** Cao 2013 gives Kp = 0.4 for native IgG4, but the value is not estimated and is not modified subject-to-subject.
 - **70 kg reference body weight.** Cao 2013 used a fixed 70 kg adult plasma volume, ISF volume, and lymph flow (Vplasma = 2.6 L, ISF = 15.6 L, L = 2.9 L/day). For paediatric or markedly under- or over-weight subjects, the user must rescale these constants.
-- **Model A (clearance from plasma) used by default.** Cao 2013 also reports Model B (clearance from interstitial fluid; CLi = 0.0182 L/hr for MEDI528); Model A is used here for consistency across the 12 nlmixr2lib entries from this paper. Cao 2013 reports a slightly lower objective-function value for Model B in 7 of 10 human mAbs but notes that Model A is more reasonable on the latent constraint sigma1 > sigma2.- **Drug-specific note.** The drug is referred to as MEDI-528 (with hyphen) in the source publications; the model file name uses MEDI528 because R identifiers cannot contain hyphens.
+- **Model A (clearance from plasma) used by default.** Cao 2013 also reports Model B (clearance from interstitial fluid; CLi = 0.0182 L/hr for MEDI528); Model A is used here for consistency across the 12 nlmixr2lib entries from this paper. Cao 2013 reports a slightly lower objective-function value for Model B in 7 of 10 human mAbs but notes that Model A is more reasonable on the latent constraint sigma1 > sigma2.
+- **Drug-specific note.** The drug is referred to as MEDI-528 (with hyphen) in the source publications; the model file name uses MEDI528 because R identifiers cannot contain hyphens.
+- **Lymph volume.** Cao 2013 (p. 3, below Eqs 1-4) says the lymph volume is "assumed equal to blood volume [21]" but prints no number, and its ref 21 (Warren 1940, *Annu Rev Physiol* 2:109) could not be obtained. The model uses 5.2 L, the 70 kg blood volume, which is the lymph volume `VL` that Mavroudis, Ayyar and Jusko list for this mPBPK model (*CPT Pharmacometrics Syst Pharmacol* 2019;8:557, Table 1, p. 560).
 
+# Errata
+
+- **Lymph volume (corrected 2026-12).** Earlier versions set `Vlymph` equal to the plasma volume (2.6 L) and described the paper as assuming that. The paper assumes the blood volume (see above); the model now uses 5.2 L. The lymph transit time `Vlymph / L` doubles from 0.9 to 1.8 days, and the lymph compartment holds twice as much drug, which raises the steady-state volume. After a single IV dose, plasma concentration is 9% lower at day 7 and 16% higher at day 100; the terminal half-life goes from 25.4 to 28.1 days, and AUC(0-100 day) is 2% lower. The model is linear, so these changes do not depend on the dose.

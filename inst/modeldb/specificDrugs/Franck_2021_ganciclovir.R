@@ -25,6 +25,7 @@ Franck_2021_ganciclovir <- function() {
   )
   vignette <- "Yang_2023_ganciclovir_model_repository"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -103,7 +104,7 @@ Franck_2021_ganciclovir <- function() {
     # volumes in L, ka in 1/h, lag time in h.
     lcl   <- log(6.9) ; label("Clearance at WT = 26.7 kg and CrCL = 149.8 mL/min/1.73 m^2 (L/h)") # Yang 2023 Table 3 (Franck 2021): CL = 6.9 * (BW/26.7)^0.75 * (CrCL/149.8)^0.88
     lvc   <- log(9.7) ; label("Central volume of distribution at WT = 26.7 kg (L)")               # Yang 2023 Table 3 (Franck 2021): Vc = 9.7 * (BW/26.7)
-    lq    <- log(10.9); label("Inter-compartmental clearance (L/h; not weight-scaled)")            # Yang 2023 Table 3 (Franck 2021): Q = 10.9
+    lq    <- log(10.9); label("Inter-compartmental clearance; not weight-scaled (L/h)")            # Yang 2023 Table 3 (Franck 2021): Q = 10.9
     lvp   <- log(7.6) ; label("Peripheral volume of distribution at WT = 26.7 kg (L)")            # Yang 2023 Table 3 (Franck 2021): Vp = 7.6 * (BW/26.7)
     lka   <- log(0.73); label("First-order oral absorption rate constant (1/h)")                  # Yang 2023 Table 3 (Franck 2021): Ka = 0.73
     ltlag <- log(0.33); label("Absorption lag time (h)")                                        # Yang 2023 Table 3 (Franck 2021): Tlag = 0.33
@@ -115,9 +116,9 @@ Franck_2021_ganciclovir <- function() {
     # Covariate effects. The CrCL exponent 0.88 is a non-canonical estimated
     # value; the body-weight exponents 0.75 (CL) and 1 (Vc, Vp) are the canonical
     # allometric values imposed by the authors and are encoded as fixed.
-    e_crcl_cl  <- 0.88      ; label("Power exponent of CrCL on CL (unitless; reference 149.8 mL/min/1.73 m^2)") # Yang 2023 Table 3 (Franck 2021): (CrCL/149.8)^0.88
-    e_wt_cl    <- fixed(0.75); label("Allometric exponent of WT on CL (unitless; reference 26.7 kg)")           # Yang 2023 Table 3 (Franck 2021): (BW/26.7)^0.75
-    e_wt_vc_vp <- fixed(1)   ; label("Allometric exponent of WT on Vc and Vp (unitless; linear, reference 26.7 kg)") # Yang 2023 Table 3 (Franck 2021): (BW/26.7) on Vc and Vp
+    e_crcl_cl  <- 0.88      ; label("Power exponent of CrCL on CL; reference 149.8 mL/min/1.73 m^2 (unitless)") # Yang 2023 Table 3 (Franck 2021): (CrCL/149.8)^0.88
+    e_wt_cl    <- fixed(0.75); label("Allometric exponent of WT on CL; reference 26.7 kg (unitless)")           # Yang 2023 Table 3 (Franck 2021): (BW/26.7)^0.75
+    e_wt_vc_vp <- fixed(1)   ; label("Allometric exponent of WT on Vc and Vp; linear, reference 26.7 kg (unitless)") # Yang 2023 Table 3 (Franck 2021): (BW/26.7) on Vc and Vp
 
     # Between-subject variability. Yang 2023 Methods: %CV = sqrt(omega^2) * 100%,
     # so variance = (BSV% / 100)^2. Q, Vp and Tlag carry no BSV in the source table.

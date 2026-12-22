@@ -7,6 +7,7 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     dosing = "pmol (convert mg via dose_pmol = dose_mg * 1e9 / 150000; 150 kDa IgG)",
     concentration = "nM"
   )
+  dosing <- c("depot", "plasma")
 
   # The two colon interstitial-fluid segments and their total-TNF pools are
   # paper-anatomical states of this model (Zheng 2020 Figure 3(b)-(d)). They
@@ -136,10 +137,10 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     lkss_colon <- log(1.32); label("Quasi-equilibrium binding constant of CNTO 5048 and TNF in colon ISF (nM)") # Table 2: Kss,colon = 1.32 nM (RSE 0.09%)
 
     # ---- Residual error (Methods, Model fitting): forms stated, magnitudes not reported ----
-    propSd <- fixed(0); label("Proportional residual error, serum total CNTO 5048 (fraction; not reported)") # Methods: proportional error for serum CNTO 5048; magnitude not reported
-    addSd_Ccolon <- fixed(0); label("Additive residual error, colon homogenate CNTO 5048 (nM; not reported)") # Methods: constant error for colon CNTO 5048; magnitude not reported
-    addSd_freeTnf <- fixed(0); label("Additive residual error, serum free TNF (nM; not reported)") # Methods: constant error for serum TNF; magnitude not reported
-    addSd_freeTnf_colon <- fixed(0); label("Additive residual error, colon homogenate free TNF (nM; not reported)") # Methods: constant error for colon TNF; magnitude not reported
+    propSd <- fixed(0); label("Proportional residual error, serum total CNTO 5048; not reported (fraction)") # Methods: proportional error for serum CNTO 5048; magnitude not reported
+    addSd_Ccolon <- fixed(0); label("Additive residual error, colon homogenate CNTO 5048; not reported (nM)") # Methods: constant error for colon CNTO 5048; magnitude not reported
+    addSd_freeTnf <- fixed(0); label("Additive residual error, serum free TNF; not reported (nM)") # Methods: constant error for serum TNF; magnitude not reported
+    addSd_freeTnf_colon <- fixed(0); label("Additive residual error, colon homogenate free TNF; not reported (nM)") # Methods: constant error for colon TNF; magnitude not reported
   })
 
   model({

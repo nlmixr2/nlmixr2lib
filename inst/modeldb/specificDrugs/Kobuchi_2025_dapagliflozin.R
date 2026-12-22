@@ -71,7 +71,7 @@ Kobuchi_2025_dapagliflozin <- function() {
     ),
     HBA1C = list(
       description = "Baseline (pre-treatment) glycated hemoglobin",
-      units = "% (NGSP)",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -85,7 +85,8 @@ Kobuchi_2025_dapagliflozin <- function() {
         "scaling factor (HBA1C - 5) / (8 - 5) of the drug effect in",
         "equation 3. Study baseline was 6.8% (SD 0.5, range 5.6-8.8;",
         "Kobuchi 2025 Table 1). NOT a covariate on a structural",
-        "parameter -- it is a structural input of the turnover model."
+        "parameter -- it is a structural input of the turnover model.",
+        "Units: NGSP."
       ),
       source_name = "HbA1c at baseline (Kobuchi 2025 equations 2-3, Table 1)"
     )
@@ -144,14 +145,14 @@ Kobuchi_2025_dapagliflozin <- function() {
     # -----------------------------------------------------------------
 
     lka <- fixed(log(57.4))
-    label("Absorption rate constant ka (log 1/day)")
+    label("Absorption rate constant ka (1/day)")
     # Kobuchi 2025 Table 2: ka = 57.4 1/day, CV% column reads "Fix".
     # PK model section: "ka and V/F were fixed based on the previous
     # report of population PK analysis [11]" (Melin 2024). Not
     # estimable here because all samples were troughs.
 
     lcl <- log(229.3)
-    label("Apparent clearance CL/F at 77.0 kg (log L/day)")
+    label("Apparent clearance CL/F at 77.0 kg (L/day)")
     # Kobuchi 2025 Table 2: theta_CL/F = 229.3 L/day (CV% 1.5;
     # bootstrap median 229.6, 2.5-97.5th 222.6-236.4). Results text:
     # "The estimated population mean CL/F was 229.3 L/day (1.5% CV)".
@@ -164,7 +165,7 @@ Kobuchi_2025_dapagliflozin <- function() {
     # Table 2 prints the model as CL/F = theta_CL/F * (BW/77.0)^theta_BW.
 
     lvc <- fixed(log(73.9))
-    label("Apparent volume of distribution V/F (log L)")
+    label("Apparent volume of distribution V/F (L)")
     # Kobuchi 2025 Table 2: V/F = 73.9 L, CV% column reads "Fix".
     # Fixed from Melin 2024 for the same reason as ka.
 
@@ -175,7 +176,7 @@ Kobuchi_2025_dapagliflozin <- function() {
     # -----------------------------------------------------------------
 
     lthalfrec <- log(16.1)
-    label("HbA1c half-life t1/2HbA1c (log day)")
+    label("HbA1c half-life t1/2HbA1c (day)")
     # Kobuchi 2025 Table 3: t1/2HbA1c = 16.1 day (CV% 4.1; bootstrap
     # median 16.0, 2.5-97.5th 15.3-16.5). Equation 5 defines the
     # turnover loss rate as kout = ln2 / t1/2HbA1c, so the estimated
@@ -183,7 +184,7 @@ Kobuchi_2025_dapagliflozin <- function() {
     # Discussion notes this is shorter than de Winter 2017's 28.2 day.
 
     lemax <- log(0.034)
-    label("Maximum HbA1c-lowering effect Emax (log HbA1c %/day)")
+    label("Maximum HbA1c-lowering effect Emax (%/day)")
     # Kobuchi 2025 Table 3: Emax = 0.034 HbA1c %/day (CV% 3.1;
     # bootstrap median 0.034, 2.5-97.5th 0.031-0.035). Table 3 footnote:
     # "Emax, maximum HbA1c-lowering effect of dapagliflozin for a
@@ -192,7 +193,7 @@ Kobuchi_2025_dapagliflozin <- function() {
     # (it is subtracted from kin in equation 2), not a concentration.
 
     lec50 <- log(23.7)
-    label("Dapagliflozin concentration at half-maximal effect EC50 (log ng/mL)")
+    label("Dapagliflozin concentration at half-maximal effect EC50 (ng/mL)")
     # Kobuchi 2025 Table 3: EC50 = 23.7 ng/mL (CV% 5.8; bootstrap
     # median 21.9, 2.5-97.5th 13.5-24.4). Table 3 footnote: "EC50,
     # dapagliflozin plasma exposure at which half-maximal effect is
@@ -236,7 +237,7 @@ Kobuchi_2025_dapagliflozin <- function() {
     # == proportional.
 
     addSd_hba1c <- 0.24
-    label("Additive residual error on HbA1c (HbA1c %)")
+    label("Additive residual error on HbA1c (%)")
     # Kobuchi 2025 Table 3: sigma = 0.24 HbA1c % (CV% 5.2; bootstrap
     # median 0.24, 2.5-97.5th 0.21-0.27). Results text: "described
     # using a previously reported turnover with the Emax model [8] with

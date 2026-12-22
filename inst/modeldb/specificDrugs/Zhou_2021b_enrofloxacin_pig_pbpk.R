@@ -183,9 +183,9 @@ Zhou_2021b_enrofloxacin_pig_pbpk <- function() {
     # code uses them as `CAfree = CA*(1-PB)`. Encoded on the canonical
     # unbound scale.
     fu <- fixed(0.54)
-    label("Fraction of enrofloxacin unbound in plasma (unitless) = 1 - PB")                           # Table S8 (PB = 0.46 bound); File S2 `PB = 0.46`; fu = 1 - 0.46
+    label("Fraction of enrofloxacin unbound in plasma; = 1 - PB (unitless)")                           # Table S8 (PB = 0.46 bound); File S2 `PB = 0.46`; fu = 1 - 0.46
     fu_cipro <- fixed(0.81)
-    label("Fraction of ciprofloxacin unbound in plasma (unitless) = 1 - PB1")                         # Table S8 (PB1 = 0.19 bound); File S2 `PB1 = 0.19`; fu = 1 - 0.19
+    label("Fraction of ciprofloxacin unbound in plasma; = 1 - PB1 (unitless)")                         # Table S8 (PB1 = 0.19 bound); File S2 `PB1 = 0.19`; fu = 1 - 0.19
     lcl_renal <- fixed(log(0.12))
     label("Urinary elimination rate constant of enrofloxacin KurineC (L/h/kg)")                       # Table S8 (KurineC = 0.12 L/h/kg); File S2 `KurineC = 0.12`
     lcl_renal_cipro <- log(0.35)

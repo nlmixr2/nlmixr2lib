@@ -130,7 +130,8 @@ make_cohort <- function(n, dose_mg, treatment, id_offset = 0L) {
     dplyr::mutate(
       amt       = 0,
       evid      = 0L,
-      cmt       = "Cc",
+      cmt       = "central",
+      dvid      = 1L,
       treatment = treatment
     )
   dplyr::bind_rows(dosing, obs) |>

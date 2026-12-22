@@ -82,8 +82,8 @@ collected here.
 | `e_race_black_cl`, `e_race_other_cl`, `e_sexf_cl` | 1.01, 1.12, 0.850 | Table 3 CL/F rows; Text S1 THETA(6)-THETA(8) |
 | `e_race_black_vc`, `e_race_other_vc`, `e_sexf_vc` | 0.757, 0.854, 0.861 | Table 3 V/F rows; Text S1 THETA(9)-THETA(11) |
 | `etalcl + etalvc + etalka` block | 0.102; -0.00162, 0.0182; -0.0582, 0.0307, 0.174 | Table 3 omega2 and COV rows |
-| `propSdPh1`, `addSdPh1` | 0.291, 0.240 ng/mL | Table 3 sigma2 0.0847, 0.0577 (0.240 ng/mL); Results '29.1%' |
-| `propSdPh4`, `addSdPh4` | 0.432, 0.580 ng/mL | Table 3 sigma2 0.187, 0.336 (0.580 ng/mL); Results '43.2%' |
+| `propSd_Cc_phase1`, `addSd_Cc_phase1` | 0.291, 0.240 ng/mL | Table 3 sigma2 0.0847, 0.0577 (0.240 ng/mL); Results '29.1%' |
+| `propSd_Cc_phase4`, `addSd_Cc_phase4` | 0.432, 0.580 ng/mL | Table 3 sigma2 0.187, 0.336 (0.580 ng/mL); Results '43.2%' |
 | Covariate equations | power on WT/70; theta^indicator | Methods equations; Text S1 $PK |
 | One-compartment first-order absorption | n/a | Methods; Text S1 `ADVAN2 TRANS2` |
 | `Cc = 1000 * central / vc` | n/a | Text S1 `S2 = V/1000` (mg dose, ng/mL) |

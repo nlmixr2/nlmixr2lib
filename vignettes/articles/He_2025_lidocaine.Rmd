@@ -279,6 +279,10 @@ N_ARM <- 100L
 LOADS <- c(1.0, 1.5, 2.0)
 RATES <- c(1.0, 1.5, 2.0, 3.0)
 GRID_HOURS <- 6
+# Every panel of the source's Figure 5 shows the concentration falling at about
+# 4 h, so the maintenance infusion runs for the Table 1 mean duration (3.9 h
+# after the 10 min load), not for the whole 6 h window.
+GRID_INF_HOURS <- INF_HOURS
 
 grid <- tidyr::crossing(load_mgkg = LOADS, rate_mgkgh = RATES) |>
   dplyr::mutate(arm = sprintf("Load %.1f mg/kg | Inf %.1f mg/kg/h",
@@ -295,7 +299,7 @@ events_grid <- do.call(dplyr::bind_rows, lapply(
     build_events(subj, seq(0, GRID_HOURS, by = 0.05),
                  load_mgkg = g$load_mgkg,
                  inf_mgh = g$rate_mgkgh * 60,
-                 inf_hours = GRID_HOURS) |>
+                 inf_hours = GRID_INF_HOURS) |>
       dplyr::mutate(arm = g$arm, load_mgkg = g$load_mgkg,
                     rate_mgkgh = g$rate_mgkgh)
   }))
@@ -332,8 +336,14 @@ sim_grid |>
   theme_bw() + theme(legend.position = "top")
 ```
 
-The source draws three quantitative conclusions from this grid. Each is scored
-against the simulation below.
+The source draws quantitative conclusions from this grid (Results, p. 6263, and
+Discussion, p. 6265). Each is scored against the simulation below. The source's
+Figure 5 draws the median as a line and the 95% range as a band. Its statement
+that at 3.0 mg/kg/h "plasma concentrations of lidocaine exceeding 5 ug/mL will
+last for 2 h" can only refer to the band: in Figure 5Biv the lidocaine median
+line peaks at about 4 ug/mL, below 5 ug/mL. The claims about the infusion are
+therefore scored on the 95th percentile, over the maintenance infusion (from
+0.5 h, once the loading dose has distributed; see "The loading peak" below).
 
 ```{r figure-5-check}
 arm_stat <- function(load, rate, analyte, fun) {
@@ -346,29 +356,44 @@ arm_stat <- function(load, rate, analyte, fun) {
 p95_max <- function(x, tm) {
   max(tapply(x, tm, quantile, probs = 0.95))
 }
-p50_max <- function(x, tm) max(tapply(x, tm, median))
+# The 95th percentile from 0.5 h on: the maintenance infusion, after the
+# loading dose has distributed (the model's distribution half-life is about
+# 5 min). The loading peak itself is scored separately below.
+MAINT_FROM <- 0.5
+p95_max_maint <- function(x, tm) p95_max(x[tm >= MAINT_FROM], tm[tm >= MAINT_FROM])
 
+# Ranges in the comments are over 20 random seeds at 100 subjects per arm.
 fig5_check <- tibble::tibble(
   Claim = c(
     "2.0 mg/kg load: lidocaine 95th percentile exceeds 5.5 ug/mL",
-    "1.5 mg/kg load, 3.0 mg/kg/h: lidocaine median exceeds 5 ug/mL",
-    "1.5 mg/kg load, 1.5 mg/kg/h: lidocaine median stays below 5 ug/mL",
-    "1.5 mg/kg load, 2.0 mg/kg/h: weighted median exceeds 5 ug/mL"
+    "1.5 mg/kg load, 3.0 mg/kg/h: lidocaine 95th percentile exceeds 5 ug/mL during the maintenance infusion",
+    "1.5 mg/kg load, 1.5 mg/kg/h: lidocaine 95th percentile stays below 5 ug/mL during the maintenance infusion",
+    "1.5 mg/kg load, 2.0 mg/kg/h: weighted 95th percentile reaches 5 ug/mL during the maintenance infusion"
   ),
-  `Source location` = c("Results, Figure 5Ci-iv", "Results, Figure 5Biv",
-                        "Conclusion / Abstract", "Results, Figure 5Biii"),
+  `Source location` = c("Results p. 6263, Figure 5Ci-iv",
+                        "Results p. 6263, Figure 5Biv",
+                        "Discussion p. 6265; Conclusion",
+                        "Results p. 6263, Figure 5Biii"),
   Simulated = c(
+    # 9.1-10.6 ug/mL; this one is the loading peak, see Errata.
     arm_stat(2.0, 1.0, "Lidocaine", p95_max),
-    arm_stat(1.5, 3.0, "Lidocaine", p50_max),
-    arm_stat(1.5, 1.5, "Lidocaine", p50_max),
-    arm_stat(1.5, 2.0, "Weighted",  p50_max)
+    # 5.4-6.3 ug/mL, above 5 ug/mL for 2.0-3.7 h (source: "will last for 2 h").
+    arm_stat(1.5, 3.0, "Lidocaine", p95_max_maint),
+    # 3.4-4.4 ug/mL.
+    arm_stat(1.5, 1.5, "Lidocaine", p95_max_maint),
+    # 4.5-5.5 ug/mL. The source's band only touches 5 ug/mL here, so the check
+    # is that the model reaches 5 ug/mL to within 15%, not that it exceeds it.
+    arm_stat(1.5, 2.0, "Weighted",  p95_max_maint)
   ),
   Threshold = c(5.5, 5, 5, 5),
-  Direction = c("above", "above", "below", "above")
+  Direction = c("above", "above", "below", "near")
 ) |>
   dplyr::mutate(
-    Agrees = ifelse(Direction == "above", Simulated > Threshold,
-                    Simulated < Threshold),
+    Agrees = dplyr::case_when(
+      Direction == "above" ~ Simulated > Threshold,
+      Direction == "below" ~ Simulated < Threshold,
+      Direction == "near"  ~ abs(Simulated / Threshold - 1) < 0.15
+    ),
     Simulated = round(Simulated, 2)
   )
 
@@ -382,8 +407,48 @@ fig5_check |>
     "He 2025 Figure 5 dosing conclusions scored against the packaged model."))
 ```
 
-All four hold, which supports the paper's headline recommendation: a loading
-dose no greater than 1.5 mg/kg and an infusion rate no greater than 1.5 mg/kg/h.
+All four hold. The third row is the paper's headline recommendation, a loading
+dose no greater than 1.5 mg/kg and an infusion rate no greater than 1.5 mg/kg/h,
+scored on the criterion the Discussion states for it (p. 6265): "To avoid the
+95th percentile of lidocaine concentrations exceeding 5 ug/mL". The median is
+well below 5 ug/mL over the maintenance infusion as well. The first row agrees
+with the source only in direction: it falls at the loading peak, which is the
+one part of the profile the packaged model and the paper's own simulations
+disagree on.
+
+### The loading peak
+
+The source prints one number for the loading peak: under the study regimen, "the
+median concentration of immediate bolus lidocaine obtained from the simulation
+was 2.58 (0.96-4.91) ug/mL" (Results, p. 6258; Figure 1Bii, column A). Its
+Figure 5 shows the same height, about 2.6 ug/mL at 0.2 h for a 1.5 mg/kg load.
+The packaged model, given the protocol's 10 min loading infusion, reaches about
+twice that:
+
+```{r loading-peak}
+at_load_end <- abs(sim_vpc$time - LOAD_HOURS) < 1e-9
+load_peak <- tibble::tibble(
+  Quantity = "Lidocaine at the end of the 1.5 mg/kg IBW loading infusion",
+  Published = "2.58 (0.96-4.91)",
+  Simulated = sprintf("%.2f (%.2f-%.2f)",
+                      median(sim_vpc$Cc[at_load_end]),
+                      quantile(sim_vpc$Cc[at_load_end], 0.05),
+                      quantile(sim_vpc$Cc[at_load_end], 0.95))
+)
+knitr::kable(load_peak, caption = paste(
+  "Median (5th-95th percentile, simulated) lidocaine concentration (ug/mL)",
+  "immediately after the loading dose, study regimen, versus He 2025 p. 6258."))
+
+# The peak is set by V1 = 8.73 L (Table 2) and the 10 min infusion, and it is
+# about twice the published median; see Errata. Over 20 random seeds the
+# simulated median ranged 5.1-5.6 ug/mL (200 subjects).
+stopifnot(median(sim_vpc$Cc[at_load_end]) > 4.5,
+          median(sim_vpc$Cc[at_load_end]) < 6.5)
+```
+
+The disagreement is confined to the first half hour: by 0.5 h the loading dose
+has distributed, and the loading-infusion duration no longer affects the
+profile (see Errata, "The loading peak cannot be reproduced from Table 2").
 
 ## Figure 6 - long postoperative infusion and MEGX accumulation
 
@@ -596,14 +661,25 @@ knitr::kable(cmp, caption = paste(
 ```
 
 ```{r pknca-identity}
-# Structural identity: for an intravenous dose the NCA clearance must recover
-# the model's typical CL of 26.1 L/h, since TUMSZ is held at its reference and
-# the IIV on CL is log-normal with a median of exp(0) = 1.
+# Structural identity: for an intravenous dose each subject's NCA clearance
+# must recover that subject's model clearance, and with TUMSZ held at its
+# reference the IIV on CL is log-normal with a population median of
+# exp(0) = 1, so the cohort median scatters around the typical 26.1 L/h.
 cl_nca <- nca_res |>
   as.data.frame() |>
   dplyr::filter(PPTESTCD == "cl.obs")
 
 stopifnot(nrow(cl_nca) == N_NCA)
+
+cl_ratio <- cl_nca |>
+  dplyr::select(id, PPORRES) |>
+  dplyr::inner_join(sim_nca_raw |> dplyr::distinct(id, cl), by = "id") |>
+  dplyr::mutate(ratio = PPORRES / cl)
+
+# Per subject, NCA clearance / model clearance. Over 20 random seeds every
+# ratio lay between 1.000 and 1.007: the NCA AUC of the sampled profile falls
+# slightly short of the exact dose / CL.
+stopifnot(nrow(cl_ratio) == N_NCA, all(abs(cl_ratio$ratio - 1) < 0.01))
 
 cl_summary <- tibble::tibble(
   Quantity = c("Model typical CL (Table 2)",
@@ -612,8 +688,10 @@ cl_summary <- tibble::tibble(
   `CL (L/h)` = c(26.1, round(median(cl_nca$PPORRES), 1), 30.8)
 )
 
-# The NCA median must land on the model's typical CL to within 5%.
-stopifnot(abs(median(cl_nca$PPORRES) - 26.1) / 26.1 < 0.05)
+# The cohort median of 100 log-normal clearances scatters with the random
+# draw: over 20 random seeds it ranged 24.5-27.5 L/h (-6.0% to +5.2% of
+# 26.1), centred on the typical value.
+stopifnot(abs(median(cl_nca$PPORRES) - 26.1) / 26.1 < 0.08)
 
 knitr::kable(cl_summary, caption = paste(
   "Non-compartmental clearance recovered from the packaged model against the",
@@ -711,6 +789,38 @@ at the paper's 1.5 mg/kg/h (`R` = 90 mg/h) has a lidocaine `Css` of
 Only the whole-episode reading reproduces both published claims, so 312 mg with
 `DOSE_LIDOCAINE_MG` as the whole-episode total is the interpretation the source's
 own simulations support.
+
+## The loading peak cannot be reproduced from Table 2
+
+The source's simulated loading peak is about half of what its own Table 2
+parameters give. Under the study regimen it prints a median of 2.58 ug/mL
+"immediately after bolus" (Results, p. 6258), and its Figure 5 shows about
+2.6 ug/mL at 0.2 h for a 1.5 mg/kg load in a 60 kg patient. With V1 = 8.73 L
+(Table 2; bootstrap median 8.38 L) and the protocol's loading infusion of
+"more than 10 min", the packaged model gives a median of about 5.4-5.6 ug/mL at
+the end of a 10 min load. The source does not state the loading-infusion
+duration of its simulations, and the peak is very sensitive to it, because the
+model's distribution half-life is about 5 min. But no single duration
+reproduces both of the source's statements about the peak:
+
+| Loading infusion | Median at end of a 1.5 mg/kg load | 95th percentile at 0.2 h, 2.0 mg/kg load |
+|---|---|---|
+| 10 min | 5.6 ug/mL | 9.1 ug/mL |
+| 20 min | 3.7 ug/mL | 5.8 ug/mL |
+| 30 min | 2.8 ug/mL | 3.9 ug/mL |
+| Source | 2.58 ug/mL (p. 6258) | "exceeded 5.5 ug/mL" (p. 6263) |
+
+(60 kg patient, 1000 simulated subjects, maintenance infusion 1.0 mg/kg/h.) A
+loading infusion long enough to bring the peak median down to 2.58 ug/mL
+leaves the 2.0 mg/kg 95th percentile at 0.2 h well below 5.5 ug/mL, and one
+short enough to put it above 5.5 ug/mL leaves the peak median well above
+2.58 ug/mL. The source also notes that "the blood concentration of lidocaine
+was not measured immediately after injection" (Limitations, p. 6266), so the
+data hardly inform the peak. The packaged model keeps the printed Table 2
+values and the protocol's 10 min load, and this article scores the paper's
+dosing recommendation over the maintenance infusion (from 0.5 h), where the
+loading duration no longer matters. The loading-peak check above pins the
+model's own value rather than the published one.
 
 ## The DOSE_LIDOCAINE_MG covariate is extrapolated far beyond the observed range
 

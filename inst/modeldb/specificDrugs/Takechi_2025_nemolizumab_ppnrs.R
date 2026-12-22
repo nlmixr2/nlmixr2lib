@@ -275,18 +275,18 @@ Takechi_2025_nemolizumab_ppnrs <- function() {
     # ========================================================================
 
     lpmax <- 0.618
-    label("Log maximum placebo effect Pmax, as a reduction in PP-NRS points (log points); back-transform Pmax = exp(0.618) = 1.855 points")
+    label("Log maximum placebo effect Pmax, as a reduction in PP-NRS points; back-transform Pmax = exp(0.618) = 1.855 points (unitless)")
     # Table 2 Pmax = 0.618 (%RSE 17.2; bootstrap median 0.610, 95% CI
     # 0.431-0.894). Already on the log scale - NOT wrapped in log(). See the
     # log-scale block above.
 
     lkp <- log(2.74e-3)
-    label("Log rate constant for the onset of the placebo effect (log 1/day); back-transform Kp = 0.00274 1/day, onset half-life 253 days")
+    label("Log rate constant for the onset of the placebo effect; back-transform Kp = 0.00274 1/day, onset half-life 253 days (1/day)")
     # Table 2 Kp = 2.74 x 10^-3 /day (%RSE 47.4; bootstrap median 2.75, 95% CI
     # 1.04-6.70). The column header carries the 10^-3 multiplier.
 
     lemax <- 1.41
-    label("Log maximum nemolizumab effect Edrug, as a reduction in PP-NRS points (log points); back-transform Edrug = exp(1.41) = 4.096 points")
+    label("Log maximum nemolizumab effect Edrug, as a reduction in PP-NRS points; back-transform Edrug = exp(1.41) = 4.096 points (unitless)")
     # Table 2 Edrug = 1.41 (%RSE 9.9; bootstrap median 1.41, 95% CI
     # 1.14-1.73). Already on the log scale - NOT wrapped in log(). See the
     # log-scale block above. exp(1.41) = 4.096 points is 2.2 times the typical
@@ -296,7 +296,7 @@ Takechi_2025_nemolizumab_ppnrs <- function() {
     # placebo expresses only about a quarter of its own.
 
     lkdrug <- log(28.7e-3)
-    label("Log rate constant for the onset of the nemolizumab effect (log 1/day); back-transform Kd = 0.0287 1/day, onset half-life 24.1 days")
+    label("Log rate constant for the onset of the nemolizumab effect; back-transform Kd = 0.0287 1/day, onset half-life 24.1 days (1/day)")
     # Table 2 Kd = 28.7 x 10^-3 /day (%RSE 13.8; bootstrap median 28.7, 95% CI
     # 21.8-37.6). The column header carries the 10^-3 multiplier. Kd / Kp =
     # 10.5, the source's basis for describing nemolizumab as having a rapid
@@ -322,7 +322,7 @@ Takechi_2025_nemolizumab_ppnrs <- function() {
 
     # ---- Residual error -----------------------------------------------------
     addSd <- 0.762889
-    label("Additive residual standard deviation on the weekly average PP-NRS score (points)")
+    label("Additive residual standard deviation on the weekly average PP-NRS score (unitless)")
     # Table 2 'Additive error' = 0.582 (%RSE 5.0; bootstrap median 0.580, 95%
     # CI 0.525-0.635), read as a VARIANCE, so the SD is sqrt(0.582) =
     # 0.762889.

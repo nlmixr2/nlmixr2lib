@@ -30,6 +30,7 @@ Cheng_2026_levamisole_mpbpk <- function() {
     concentration = "mg/L",
     weight = "kg"
   )
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. `central` is Cheng 2026's Blood compartment (Fig. 3):
@@ -273,8 +274,8 @@ Cheng_2026_levamisole_mpbpk <- function() {
     # its supplement. The FORM is therefore preserved and both magnitudes are
     # fixed at zero rather than invented; see the vignette Errata.
     # ---------------------------------------------------------------------
-    addSd  <- fixed(0) ; label("Additive residual error, sigma1 (mg/L; not published by Cheng 2026)")
-    propSd <- fixed(0) ; label("Proportional residual error, sigma2 (fraction; not published by Cheng 2026)")
+    addSd  <- fixed(0) ; label("Additive residual error, sigma1; not published by Cheng 2026 (mg/L)")
+    propSd <- fixed(0) ; label("Proportional residual error, sigma2; not published by Cheng 2026 (fraction)")
   })
 
   model({

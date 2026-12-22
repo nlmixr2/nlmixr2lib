@@ -114,7 +114,7 @@ Landersdorfer_2013_nisin_linezolid <- function() {
     # Replication rate constant k21 (state 2 -> 2*state 1 doubling step),
     # shared across subpopulations and fixed per Table 1.
     lk21 <- fixed(log(50))
-    label("Replication rate constant k21 (1/h; state 2 -> 2*state 1 doubling)")  # Landersdorfer 2013 Table 1, "k21 = 50 (fixed)"
+    label("Replication rate constant k21; state 2 -> 2*state 1 doubling (1/h)")  # Landersdorfer 2013 Table 1, "k21 = 50 (fixed)"
 
     # Mean generation time for the slow state 1 -> state 2 transition.
     # Table 1 row "Nis_s/Lin_s and Nis_i/Lin_s = 83.9 min" (the two
@@ -136,9 +136,9 @@ Landersdorfer_2013_nisin_linezolid <- function() {
     # and mutation frequency seeds each less-susceptible population at
     # t = 0; the Nis-S/Lin-S population is the remainder.
     log10mf_is <- -2.88
-    label("log10 mutation frequency for Nis-I/Lin-S subpopulation (log10 fraction; unitless)")  # Landersdorfer 2013 Table 1
+    label("log10 mutation frequency for Nis-I/Lin-S subpopulation; unitless (log10 fraction)")  # Landersdorfer 2013 Table 1
     log10mf_ri <- -4.15
-    label("log10 mutation frequency for Nis-R/Lin-I subpopulation (log10 fraction; unitless)")  # Landersdorfer 2013 Table 1
+    label("log10 mutation frequency for Nis-R/Lin-I subpopulation; unitless (log10 fraction)")  # Landersdorfer 2013 Table 1
 
     # =============================================================
     # Biofitness reduction factor (multiply k12_base) for Nis-R/Lin-I

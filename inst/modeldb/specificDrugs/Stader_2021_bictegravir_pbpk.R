@@ -37,6 +37,7 @@ Stader_2021_bictegravir_pbpk <- function() {
   )
   vignette <- "Stader_2021_bictegravir_pbpk"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- "stomach"
 
   covariateData <- list(
     AGE = list(
@@ -281,13 +282,13 @@ Stader_2021_bictegravir_pbpk <- function() {
     jin_liver <- fixed(2.0)
     label("Cellular influx:efflux scalar, liver-specific multiplier (unitless)") # bictegravir.m DRUG.JinScalar(liver) = 2.0; Table S1 'Tissue Scalar LI' 2.0 (optimized)
     clint_cyp3a4 <- fixed(0.114)
-    label("CYP3A4 intrinsic clearance (uL/min/pmol CYP3A4)") # bictegravir.m DRUG.CLint_CYP_1(CYP3A4) = 0.114; Table S1 'CYP3A4 CLint' 0.114 (retrograde)
+    label("CYP3A4 intrinsic clearance; CYP3A4 (uL/min/pmol)") # bictegravir.m DRUG.CLint_CYP_1(CYP3A4) = 0.114; Table S1 'CYP3A4 CLint' 0.114 (retrograde)
     clint_ugt1a1 <- fixed(0.292)
-    label("UGT1A1 intrinsic clearance (uL/min/pmol UGT1A1)") # bictegravir.m DRUG.CLint_UGT_1(UGT1A1) = 0.292; Table S1 'UGT1A1 CLint' 0.292 (retrograde)
+    label("UGT1A1 intrinsic clearance; UGT1A1 (uL/min/pmol)") # bictegravir.m DRUG.CLint_UGT_1(UGT1A1) = 0.292; Table S1 'UGT1A1 CLint' 0.292 (retrograde)
     clint_hep <- fixed(3.993)
-    label("Hepatic intrinsic clearance not assigned to an enzyme (uL/min/mg microsomal protein)") # bictegravir.m DRUG.CLint = 3.993; Table S1 'Unspecified' 3.993 (retrograde)
+    label("Hepatic intrinsic clearance not assigned to an enzyme; per mg microsomal protein (uL/min/mg)") # bictegravir.m DRUG.CLint = 3.993; Table S1 'Unspecified' 3.993 (retrograde)
     lcl_renal <- fixed(log(0.0043))
-    label("Log renal clearance at GFR 130 mL/min (men) or 120 mL/min (women) and reference albumin (log L/h)") # bictegravir.m DRUG.CLrenal = 0.0043 L/h; Table S1 'CLrenal' 0.004
+    label("Log renal clearance at GFR 130 mL/min (men) or 120 mL/min (women) and reference albumin (L/h)") # bictegravir.m DRUG.CLrenal = 0.0043 L/h; Table S1 'CLrenal' 0.004
 
     # ---------------------------------------------------------------------
     # Virtual-population random draws. The deposited generator draws each

@@ -195,7 +195,7 @@ vanSteeg_2007_atenolol_noniso_rat <- function() {
     # approximates the maximal drug effect" (43 beats/min).
     # ==================================================================
     e0    <- 362        ; label("Baseline resting heart rate E0 (beats/min)")                                            # Table 4 non-ISO E0 = 362 beats/min (RSE 5.5%); Results text 362 +/- 20
-    emax  <- -43.0      ; label("Maximum S(-)-atenolol effect on heart rate, Emax (beats/min; negative = reduction)")    # Table 4 non-ISO Emax = -43.0 beats/min (RSE 41.2%); Results text reports the Emax as a reduction of 43 +/- 17.7 b.p.m.
+    emax  <- -43.0      ; label("Maximum S(-)-atenolol effect on heart rate, Emax; negative = reduction (beats/min)")    # Table 4 non-ISO Emax = -43.0 beats/min (RSE 41.2%); Results text reports the Emax as a reduction of 43 +/- 17.7 b.p.m.
     lec50 <- log(27.9)  ; label("Plasma concentration at half-maximal effect, EC50 (ng/mL)")                             # Table 4 non-ISO EC50 = 27.9 ng/mL (RSE 97.1%); Results text 28 +/- 27
     lhill <- fixed(log(1)) ; label("Hill coefficient n of the S(-)-atenolol sigmoid (unitless)")                         # Table 4 non-ISO n = NE (fixed at n = 1) -- not estimable in this arm
 

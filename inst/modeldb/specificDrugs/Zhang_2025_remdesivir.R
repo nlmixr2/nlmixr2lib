@@ -171,25 +171,25 @@ Zhang_2025_remdesivir <- function() {
     # ------------------------------------------------------------------
 
     e_renalimp_k12_gs704277 <- log(12.33 / 12.53)
-    label("Renal impairment on the GS-704277 exchange rate constant (log ratio)")            # Zhang 2025 Table 1 row Q_IM: 12.53 /h healthy, 12.33 /h severe renal impairment
+    label("Renal impairment on the GS-704277 exchange rate constant; log ratio (unitless)")            # Zhang 2025 Table 1 row Q_IM: 12.53 /h healthy, 12.33 /h severe renal impairment
 
     e_renalimp_k12_gs441524 <- log(0.038 / 0.039)
-    label("Renal impairment on the GS-441524 exchange rate constant (log ratio)")            # Zhang 2025 Table 1 row Q_NUC: 0.039 /h healthy, 0.038 /h severe renal impairment
+    label("Renal impairment on the GS-441524 exchange rate constant; log ratio (unitless)")            # Zhang 2025 Table 1 row Q_NUC: 0.039 /h healthy, 0.038 /h severe renal impairment
 
     e_renalimp_kmet_gs704277_central <- log(0.19 / 0.22)
-    label("Renal impairment on central remdesivir-to-GS-704277 conversion (log ratio)")      # Zhang 2025 Table 1 row K_C,IM: 0.22 /h healthy, 0.19 /h severe renal impairment. Named in Results 3.1 as covariate-carrying.
+    label("Renal impairment on central remdesivir-to-GS-704277 conversion; log ratio (unitless)")      # Zhang 2025 Table 1 row K_C,IM: 0.22 /h healthy, 0.19 /h severe renal impairment. Named in Results 3.1 as covariate-carrying.
 
     e_renalimp_kmet_gs704277_peripheral1 <- log(0.19 / 0.31)
-    label("Renal impairment on peripheral remdesivir-to-GS-704277 conversion (log ratio)")   # Zhang 2025 Table 1 row K_P,IM: 0.31 /h healthy, 0.19 /h severe renal impairment. Named in Results 3.1 as covariate-carrying.
+    label("Renal impairment on peripheral remdesivir-to-GS-704277 conversion; log ratio (unitless)")   # Zhang 2025 Table 1 row K_P,IM: 0.31 /h healthy, 0.19 /h severe renal impairment. Named in Results 3.1 as covariate-carrying.
 
     e_renalimp_kmet_gs441524_central <- log(0.85 / 0.38)
-    label("Renal impairment on central GS-704277-to-GS-441524 conversion (log ratio)")       # Zhang 2025 Table 1 row K_C,NUC: 0.38 /h healthy, 0.85 /h severe renal impairment
+    label("Renal impairment on central GS-704277-to-GS-441524 conversion; log ratio (unitless)")       # Zhang 2025 Table 1 row K_C,NUC: 0.38 /h healthy, 0.85 /h severe renal impairment
 
     e_renalimp_kmet_gs441524_peripheral1 <- log(0.5 / 2.44)
-    label("Renal impairment on peripheral GS-704277-to-GS-441524 conversion (log ratio)")    # Zhang 2025 Table 1 row K_P,NUC: 2.44 /h healthy, 0.5 /h severe renal impairment. Named in Results 3.1 as covariate-carrying.
+    label("Renal impairment on peripheral GS-704277-to-GS-441524 conversion; log ratio (unitless)")    # Zhang 2025 Table 1 row K_P,NUC: 2.44 /h healthy, 0.5 /h severe renal impairment. Named in Results 3.1 as covariate-carrying.
 
     e_renalimp_kmet_gs443902_peripheral1 <- log(8.08e10 / 3.28e10)
-    label("Renal impairment on peripheral GS-441524-to-GS-443902 conversion (log ratio)")    # Zhang 2025 Table 1 row K_P,NTP: 3.28E10 /h healthy, 8.08E10 /h severe renal impairment. Both values act as an instantaneous sink, so the ratio has no discernible effect on the simulated profiles.
+    label("Renal impairment on peripheral GS-441524-to-GS-443902 conversion; log ratio (unitless)")    # Zhang 2025 Table 1 row K_P,NTP: 3.28E10 /h healthy, 8.08E10 /h severe renal impairment. Both values act as an instantaneous sink, so the ratio has no discernible effect on the simulated profiles.
 
     # ------------------------------------------------------------------
     # NO INTER-INDIVIDUAL VARIABILITY IS CARRIED.
@@ -220,19 +220,19 @@ Zhang_2025_remdesivir <- function() {
     # ------------------------------------------------------------------
 
     addSd <- fixed(0)
-    label("Additive residual SD on remdesivir (ng/mL); magnitude not reported")              # Zhang 2025 Equation 7 declares the combined error model but reports no value for a
+    label("Additive residual SD on remdesivir; magnitude not reported (ng/mL)")              # Zhang 2025 Equation 7 declares the combined error model but reports no value for a
     propSd <- fixed(0)
-    label("Proportional residual SD on remdesivir (fraction); magnitude not reported")       # Zhang 2025 Equation 7 declares the combined error model but reports no value for b
+    label("Proportional residual SD on remdesivir; magnitude not reported (fraction)")       # Zhang 2025 Equation 7 declares the combined error model but reports no value for b
 
     addSd_gs704277 <- fixed(0)
-    label("Additive residual SD on GS-704277 (ng/mL); magnitude not reported")               # Zhang 2025 Equation 7 declares the combined error model but reports no value for a
+    label("Additive residual SD on GS-704277; magnitude not reported (ng/mL)")               # Zhang 2025 Equation 7 declares the combined error model but reports no value for a
     propSd_gs704277 <- fixed(0)
-    label("Proportional residual SD on GS-704277 (fraction); magnitude not reported")        # Zhang 2025 Equation 7 declares the combined error model but reports no value for b
+    label("Proportional residual SD on GS-704277; magnitude not reported (fraction)")        # Zhang 2025 Equation 7 declares the combined error model but reports no value for b
 
     addSd_gs441524 <- fixed(0)
-    label("Additive residual SD on GS-441524 (ng/mL); magnitude not reported")               # Zhang 2025 Equation 7 declares the combined error model but reports no value for a
+    label("Additive residual SD on GS-441524; magnitude not reported (ng/mL)")               # Zhang 2025 Equation 7 declares the combined error model but reports no value for a
     propSd_gs441524 <- fixed(0)
-    label("Proportional residual SD on GS-441524 (fraction); magnitude not reported")        # Zhang 2025 Equation 7 declares the combined error model but reports no value for b
+    label("Proportional residual SD on GS-441524; magnitude not reported (fraction)")        # Zhang 2025 Equation 7 declares the combined error model but reports no value for b
   })
 
   model({

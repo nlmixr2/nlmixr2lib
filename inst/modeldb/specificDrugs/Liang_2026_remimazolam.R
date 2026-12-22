@@ -388,7 +388,7 @@ Liang_2026_remimazolam <- function() {
     # linear space. Encoding Equation 5 literally would give an additive SD of
     # 0.127 ng/mL against concentrations up to 5790 ng/mL, which the
     # goodness-of-fit plots (Figure S3, drawn on log axes) contradict.
-    expSd <- sqrt(0.0162) ; label("Log-scale residual SD (~CV 12.8%)")                                   # Table 4: sigma^2 (ADD) = 0.0162 (RSE 8.5%, shrinkage 11%)
+    expSd <- sqrt(0.0162) ; label("Log-scale residual SD; ~CV 12.8% (unitless)")                                   # Table 4: sigma^2 (ADD) = 0.0162 (RSE 8.5%, shrinkage 11%)
   })
 
   model({

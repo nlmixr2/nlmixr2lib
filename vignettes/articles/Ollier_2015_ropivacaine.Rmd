@@ -114,9 +114,8 @@ make_cohort <- function(n, liver_resect_major, id_offset = 0L) {
   cohort_label <- if (liver_resect_major == 0L) "Minor (2 segments)" else "Major (>=3 segments)"
 
   # Build the event table as a plain data.frame for speed (avoiding per-
-  # subject rxode2::et() overhead). Named `cmt` values ("depot", "Cc") are
-  # honoured by rxode2::rxSolve() when the model exposes those names as a
-  # state or an observation, respectively.
+  # subject rxode2::et() overhead). Observation rows sit on the `central`
+  # state with dvid 1 (Cc); rxSolve still returns Rtotal at the same times.
   ids <- id_offset + seq_len(n)
   dose_rows <- tibble::tibble(
     id   = rep(ids, each = length(tap_dose_times_h)),
@@ -130,7 +129,8 @@ make_cohort <- function(n, liver_resect_major, id_offset = 0L) {
     time = rep(obs_times_h, times = n),
     evid = 0L,
     amt  = NA_real_,
-    cmt  = "Cc"
+    cmt  = "central",
+    dvid = 1L
   )
   dplyr::bind_rows(dose_rows, obs_rows) |>
     dplyr::mutate(

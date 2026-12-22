@@ -105,7 +105,7 @@ Zou_2026_meropenem <- function() {
     # CL, centred at the cohort mean 47.7 mL/min (Zou 2026 Section 3.2):
     #   CL = 6.472 * (CrCL/47.7)^0.3834 * exp(eta_CL)
     e_crcl_cl   <- 0.3834;      label("Power exponent of postoperative CRCL on CL (unitless)")  # Zou 2026 Table 2 final model, "CRCL on CL" = 0.3834, RSE 16.54% (bootstrap median 0.396, 95% CI 0.254-0.545)
-    crcl_ref_cl <- fixed(47.7); label("Reference postoperative Cockcroft-Gault CRCL for the power CL covariate (mL/min, cohort mean)")  # Zou 2026 Section 3.2 covariate equation denominator; equals the Table 1 cohort mean creatinine clearance
+    crcl_ref_cl <- fixed(47.7); label("Reference postoperative Cockcroft-Gault CRCL for the power CL covariate; cohort mean (mL/min)")  # Zou 2026 Section 3.2 covariate equation denominator; equals the Table 1 cohort mean creatinine clearance
 
     # ===== Inter-individual variability (Zou 2026 Table 2 final model) =====
     # Table 2 reports omega as a percentage and its footnote defines it as

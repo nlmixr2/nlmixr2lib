@@ -110,12 +110,12 @@ BoerPerez_2026_piperacillin <- function() {
     e_creat_cl <- -0.635; label("Power exponent on (CREAT / 0.4) for CL (unitless)")  # Boer-Perez 2026 Table 2: theta_SCr = -0.635 (RSE 36%)
 
     # Maturation Hill function constants (Boer-Perez 2026 Methods, fixed from Rhodin 2009, ref 35)
-    pma50_cl <- 47.7; label("Postmenstrual age at half-maximal CL maturation (weeks)")  # Boer-Perez 2026 Methods + Discussion: TM50 = 47.7 weeks (Rhodin 2009)
+    pma50_cl <- 47.7; label("Postmenstrual age at half-maximal CL maturation (week)")  # Boer-Perez 2026 Methods + Discussion: TM50 = 47.7 weeks (Rhodin 2009)
     h_pma_cl <- 3.4;  label("Hill coefficient on PMA for CL maturation (unitless)")     # Boer-Perez 2026 Methods + Discussion: Hill = 3.4 (Rhodin 2009)
 
     # Reference covariate values (Boer-Perez 2026 Table 1 cohort medians, used in Table 2 covariate equation)
-    bw_ref    <- 1.76; label("Reference body weight (kg, cohort median)")
-    creat_ref <- 0.4;  label("Reference serum creatinine (mg/dL, cohort median)")
+    bw_ref    <- 1.76; label("Reference body weight; cohort median (kg)")
+    creat_ref <- 0.4;  label("Reference serum creatinine; cohort median (mg/dL)")
 
     # ===== IIV (Boer-Perez 2026 Table 2 final model) =====
     # Exponential (log-normal) IIV; CV%-to-variance: omega^2 = log(1 + CV^2)

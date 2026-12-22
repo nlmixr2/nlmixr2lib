@@ -190,9 +190,9 @@ Salem_2013_cyp_ontogeny <- function() {
     # the reference group were older") and is far outside the 1.05-1.074
     # range of every other AdultMax in Table S1.
     cyp1a2_max <- fixed(1.05)
-    label("CYP1A2 maximum adult relative expression AdultMax (fraction of adult)")  # Supplementary Table S1 CYP1A2 equation, numerator leading constant
+    label("CYP1A2 maximum adult relative expression AdultMax; fraction of adult (fraction)")  # Supplementary Table S1 CYP1A2 equation, numerator leading constant
     cyp1a2_birth <- fixed(0.08)
-    label("CYP1A2 relative expression at birth Fbirth (fraction of adult)")  # Supplementary Table S1 CYP1A2 equation, subtracted and added constant. The row's summary column reads "Negligible" and Figure 1 annotates "Birth level= 0"; see vignette Errata
+    label("CYP1A2 relative expression at birth Fbirth; fraction of adult (fraction)")  # Supplementary Table S1 CYP1A2 equation, subtracted and added constant. The row's summary column reads "Negligible" and Figure 1 annotates "Birth level= 0"; see vignette Errata
     cyp1a2_t50 <- fixed(1.69)
     label("CYP1A2 age at half-maximal maturation Agemid (year)")  # Supplementary Table S1 CYP1A2 equation denominator base
     cyp1a2_hill <- fixed(1.1)
@@ -219,9 +219,9 @@ Salem_2013_cyp_ontogeny <- function() {
     # so can never equal 1.2 y. That confirms the columns are
     # approximate annotation. See vignette "Errata".
     cyp2b6_max <- fixed(1)
-    label("CYP2B6 maximum adult relative expression AdultMax (fraction of adult)")  # Supplementary Table S1 CYP2B6 equation numerator leading constant
+    label("CYP2B6 maximum adult relative expression AdultMax; fraction of adult (fraction)")  # Supplementary Table S1 CYP2B6 equation numerator leading constant
     cyp2b6_birth <- fixed(0.1)
-    label("CYP2B6 relative expression at birth Fbirth (fraction of adult)")  # Supplementary Table S1 CYP2B6 equation, subtracted and added constant. The row's summary column reads 0.15; see vignette Errata
+    label("CYP2B6 relative expression at birth Fbirth; fraction of adult (fraction)")  # Supplementary Table S1 CYP2B6 equation, subtracted and added constant. The row's summary column reads 0.15; see vignette Errata
     cyp2b6_t50 <- fixed(1)
     label("CYP2B6 age at half-maximal maturation Agemid (year)")  # Supplementary Table S1 CYP2B6 equation denominator base. The row's summary column reads 1.2 y; see vignette Errata
     cyp2b6_hill <- fixed(1)
@@ -230,9 +230,9 @@ Salem_2013_cyp_ontogeny <- function() {
     # ---- Hepatic CYP2C8 ----
     # Supplementary Table S1: CYP2C8 = (1 - 0.3) * Age / (0.02 + Age) + 0.3
     cyp2c8_max <- fixed(1)
-    label("CYP2C8 maximum adult relative expression AdultMax (fraction of adult)")  # Supplementary Table S1 CYP2C8 equation
+    label("CYP2C8 maximum adult relative expression AdultMax; fraction of adult (fraction)")  # Supplementary Table S1 CYP2C8 equation
     cyp2c8_birth <- fixed(0.3)
-    label("CYP2C8 relative expression at birth Fbirth (fraction of adult)")  # Supplementary Table S1 CYP2C8 equation and column (0.3)
+    label("CYP2C8 relative expression at birth Fbirth; fraction of adult (fraction)")  # Supplementary Table S1 CYP2C8 equation and column (0.3)
     cyp2c8_t50 <- fixed(0.02)
     label("CYP2C8 age at half-maximal maturation Agemid (year)")  # Supplementary Table S1 CYP2C8 equation denominator
     cyp2c8_hill <- fixed(1)
@@ -242,9 +242,9 @@ Salem_2013_cyp_ontogeny <- function() {
     # Supplementary Table S1:
     #   CYP2C9 = (1 - 0.17) * Age^0.53 / (0.016^0.53 + Age^0.53) + 0.17
     cyp2c9_max <- fixed(1)
-    label("CYP2C9 maximum adult relative expression AdultMax (fraction of adult)")  # Supplementary Table S1 CYP2C9 equation
+    label("CYP2C9 maximum adult relative expression AdultMax; fraction of adult (fraction)")  # Supplementary Table S1 CYP2C9 equation
     cyp2c9_birth <- fixed(0.17)
-    label("CYP2C9 relative expression at birth Fbirth (fraction of adult)")  # Supplementary Table S1 CYP2C9 equation and column (0.17)
+    label("CYP2C9 relative expression at birth Fbirth; fraction of adult (fraction)")  # Supplementary Table S1 CYP2C9 equation and column (0.17)
     cyp2c9_t50 <- fixed(0.016)
     label("CYP2C9 age at half-maximal maturation Agemid (year)")  # Supplementary Table S1 CYP2C9 equation denominator
     cyp2c9_hill <- fixed(0.53)
@@ -256,9 +256,9 @@ Salem_2013_cyp_ontogeny <- function() {
     # The Table S1 row is labelled "CYP2C18/19"; the equation object is
     # labelled "CYP2C19". Parameters are named cyp2c19 here.
     cyp2c19_max <- fixed(1)
-    label("CYP2C18/19 maximum adult relative expression AdultMax (fraction of adult)")  # Supplementary Table S1 CYP2C18/19 equation
+    label("CYP2C18/19 maximum adult relative expression AdultMax; fraction of adult (fraction)")  # Supplementary Table S1 CYP2C18/19 equation
     cyp2c19_birth <- fixed(0.3)
-    label("CYP2C18/19 relative expression at birth Fbirth (fraction of adult)")  # Supplementary Table S1 CYP2C18/19 equation and column (0.3)
+    label("CYP2C18/19 relative expression at birth Fbirth; fraction of adult (fraction)")  # Supplementary Table S1 CYP2C18/19 equation and column (0.3)
     cyp2c19_t50 <- fixed(0.28)
     label("CYP2C18/19 age at half-maximal maturation Agemid (year)")  # Supplementary Table S1 CYP2C18/19 equation denominator
     cyp2c19_hill <- fixed(2.44)
@@ -267,9 +267,9 @@ Salem_2013_cyp_ontogeny <- function() {
     # ---- Hepatic CYP2D6 ----
     # Supplementary Table S1: CYP2D6 = (1.0 - 0.036) * Age / (0.1 + Age) + 0.036
     cyp2d6_max <- fixed(1)
-    label("CYP2D6 maximum adult relative expression AdultMax (fraction of adult)")  # Supplementary Table S1 CYP2D6 equation (printed 1.0)
+    label("CYP2D6 maximum adult relative expression AdultMax; fraction of adult (fraction)")  # Supplementary Table S1 CYP2D6 equation (printed 1.0)
     cyp2d6_birth <- fixed(0.036)
-    label("CYP2D6 relative expression at birth Fbirth (fraction of adult)")  # Supplementary Table S1 CYP2D6 equation and column (0.036); Figure 1 annotates "CYP2D6 Birth level= 0.04"
+    label("CYP2D6 relative expression at birth Fbirth; fraction of adult (fraction)")  # Supplementary Table S1 CYP2D6 equation and column (0.036); Figure 1 annotates "CYP2D6 Birth level= 0.04"
     cyp2d6_t50 <- fixed(0.1)
     label("CYP2D6 age at half-maximal maturation Agemid (year)")  # Supplementary Table S1 CYP2D6 equation denominator
     cyp2d6_hill <- fixed(1)
@@ -279,9 +279,9 @@ Salem_2013_cyp_ontogeny <- function() {
     # Supplementary Table S1:
     #   CYP2E1 = (1.074 - 0.086) * Age^0.496 / (0.226^0.496 + Age^0.496) + 0.086
     cyp2e1_max <- fixed(1.074)
-    label("CYP2E1 maximum adult relative expression AdultMax (fraction of adult)")  # Supplementary Table S1 CYP2E1 equation
+    label("CYP2E1 maximum adult relative expression AdultMax; fraction of adult (fraction)")  # Supplementary Table S1 CYP2E1 equation
     cyp2e1_birth <- fixed(0.086)
-    label("CYP2E1 relative expression at birth Fbirth (fraction of adult)")  # Supplementary Table S1 CYP2E1 equation and column (0.086)
+    label("CYP2E1 relative expression at birth Fbirth; fraction of adult (fraction)")  # Supplementary Table S1 CYP2E1 equation and column (0.086)
     cyp2e1_t50 <- fixed(0.226)
     label("CYP2E1 age at half-maximal maturation Agemid (year)")  # Supplementary Table S1 CYP2E1 equation denominator
     cyp2e1_hill <- fixed(0.496)
@@ -294,9 +294,9 @@ Salem_2013_cyp_ontogeny <- function() {
     # Table S1 column ("Negligible") and the Figure 1 annotation
     # "CYP3A4 Birth level= 0".
     cyp3a4_max <- fixed(1.061)
-    label("Hepatic CYP3A4/5 maximum adult relative expression AdultMax (fraction of adult)")  # Supplementary Table S1 hepatic CYP3A4/5 equation
+    label("Hepatic CYP3A4/5 maximum adult relative expression AdultMax; fraction of adult (fraction)")  # Supplementary Table S1 hepatic CYP3A4/5 equation
     cyp3a4_birth <- fixed(0)
-    label("Hepatic CYP3A4/5 relative expression at birth Fbirth (fraction of adult)")  # Supplementary Table S1 hepatic CYP3A4/5 equation has no additive term; column reads "Negligible"; Figure 1 annotates "CYP3A4 Birth level= 0"
+    label("Hepatic CYP3A4/5 relative expression at birth Fbirth; fraction of adult (fraction)")  # Supplementary Table S1 hepatic CYP3A4/5 equation has no additive term; column reads "Negligible"; Figure 1 annotates "CYP3A4 Birth level= 0"
     cyp3a4_t50 <- fixed(0.66)
     label("Hepatic CYP3A4/5 age at half-maximal maturation Agemid (year)")  # Supplementary Table S1 hepatic CYP3A4/5 equation denominator
     cyp3a4_hill <- fixed(0.78)
@@ -306,9 +306,9 @@ Salem_2013_cyp_ontogeny <- function() {
     # Supplementary Table S1:
     #   CYP3A4/5 (gut) = (1 - 0.42) * Age / (2.357 + Age) + 0.42
     cyp3a4gut_max <- fixed(1)
-    label("Gut CYP3A4/5 maximum adult relative expression AdultMax (fraction of adult)")  # Supplementary Table S1 gut CYP3A4/5 equation
+    label("Gut CYP3A4/5 maximum adult relative expression AdultMax; fraction of adult (fraction)")  # Supplementary Table S1 gut CYP3A4/5 equation
     cyp3a4gut_birth <- fixed(0.42)
-    label("Gut CYP3A4/5 relative expression at birth Fbirth (fraction of adult)")  # Supplementary Table S1 gut CYP3A4/5 equation and column (0.42)
+    label("Gut CYP3A4/5 relative expression at birth Fbirth; fraction of adult (fraction)")  # Supplementary Table S1 gut CYP3A4/5 equation and column (0.42)
     cyp3a4gut_t50 <- fixed(2.357)
     label("Gut CYP3A4/5 age at half-maximal maturation Agemid (year)")  # Supplementary Table S1 gut CYP3A4/5 equation denominator
     cyp3a4gut_hill <- fixed(1)
@@ -321,9 +321,9 @@ Salem_2013_cyp_ontogeny <- function() {
     # divided by the adult GFR of 120 mL/min to put it on the same
     # fraction-of-adult scale as the CYP pathways.
     renal_bsa2 <- fixed(-0.61604)
-    label("Quadratic coefficient of body surface area in the renal GFR polynomial (mL/min per m^4)")  # Supplementary Table S1 renal equation
+    label("Quadratic coefficient of body surface area in the renal GFR polynomial (mL/min/m^4)")  # Supplementary Table S1 renal equation
     renal_bsa1 <- fixed(99.054)
-    label("Linear coefficient of body surface area in the renal GFR polynomial (mL/min per m^2)")  # Supplementary Table S1 renal equation
+    label("Linear coefficient of body surface area in the renal GFR polynomial (mL/min/m^2)")  # Supplementary Table S1 renal equation
     renal_int <- fixed(-17.74)
     label("Intercept of the renal GFR polynomial (mL/min)")  # Supplementary Table S1 renal equation
     renal_adult <- fixed(120)

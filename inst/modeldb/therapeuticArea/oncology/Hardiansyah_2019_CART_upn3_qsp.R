@@ -60,6 +60,7 @@ Hardiansyah_2019_CART_upn3_qsp <- function() {
     dosing = "1e9 cells (anti-CD19 CART; input as amt on the carte_pb compartment)",
     concentration = "pg/mL (IL-6, IL-10, IFN-gamma); cell states are counts in units of 1e9 cells"
   )
+  dosing <- "carte_pb"
 
   compartmentData <- list(
     b_pb = list(
@@ -155,19 +156,19 @@ Hardiansyah_2019_CART_upn3_qsp <- function() {
     # (%RSE), not between-subject variability, so no IIV is encoded.
     # ------------------------------------------------------------------
     lpil6 <- log(0.6e-2)
-    label("CART-driven IL-6 production rate constant (pg/uL per 1e15 cell^2 per day)") # Table S2, P_IL6 UPN3 = 0.6e-2 (33% RSE)
+    label("CART-driven IL-6 production rate constant; pg/uL per 1e15 cell^2 per day (pg/uL/day/(10^15 cells^2))") # Table S2, P_IL6 UPN3 = 0.6e-2 (33% RSE)
     lpil10 <- log(1.7e-2)
-    label("CART-driven IL-10 production rate constant (pg/uL per 1e15 cell^2 per day)") # Table S2, P_IL10 UPN3 = 1.7e-2 (27% RSE)
+    label("CART-driven IL-10 production rate constant; pg/uL per 1e15 cell^2 per day (pg/uL/day/(10^15 cells^2))") # Table S2, P_IL10 UPN3 = 1.7e-2 (27% RSE)
     lpifng <- log(0.6e-2)
-    label("CART-driven IFN-gamma production rate constant (pg/uL per 1e15 cell^2 per day)") # Table S2, P_IFNgamma UPN3 = 0.6e-2 (31% RSE)
+    label("CART-driven IFN-gamma production rate constant; pg/uL per 1e15 cell^2 per day (pg/uL/day/(10^15 cells^2))") # Table S2, P_IFNgamma UPN3 = 0.6e-2 (31% RSE)
     lre <- log(14.40)
-    label("Effector CART replication rate constant (1 per 1e9 cells per day)") # Table S2, r_E UPN3 = 14.40 (5% RSE)
+    label("Effector CART replication rate constant; 1 per 1e9 cells per day (1/(10^9 cells*day))") # Table S2, r_E UPN3 = 14.40 (5% RSE)
     ldcarte <- log(1.44)
     label("Effector CART elimination rate constant (1/day)") # Table S2, d_CARTE UPN3 = 1.44 (27% RSE)
     lae <- log(1.2e-1)
     label("Activation rate constant, effector CART to memory CART (1/day)") # Table S2, a_E UPN3 = 1.2e-1 (11% RSE); see Errata on the printed unit
     lkbc <- log(2.21)
-    label("Effector-CART-mediated CLL B-cell killing rate constant (1 per 1e9 cells per day)") # Table S2, K_BC UPN3 = 2.21 (21% RSE)
+    label("Effector-CART-mediated CLL B-cell killing rate constant; 1 per 1e9 cells per day (1/(10^9 cells*day))") # Table S2, K_BC UPN3 = 2.21 (21% RSE)
 
     # ------------------------------------------------------------------
     # Not reported in Table S1, Table S2 or the main text.
@@ -177,11 +178,11 @@ Hardiansyah_2019_CART_upn3_qsp <- function() {
     # approximately +/- 30%. See the vignette Errata.
     # ------------------------------------------------------------------
     bl_il6 <- fixed(1)
-    label("Baseline IL-6 concentration (pg/mL) -- figure-derived") # Figure 1b, UPN3 IL-6 panel plateau
+    label("Baseline IL-6 concentration; figure-derived (pg/mL)") # Figure 1b, UPN3 IL-6 panel plateau
     bl_il10 <- fixed(0.5)
-    label("Baseline IL-10 concentration (pg/mL) -- figure-derived") # Figure 1b, UPN3 IL-10 panel plateau
+    label("Baseline IL-10 concentration; figure-derived (pg/mL)") # Figure 1b, UPN3 IL-10 panel plateau
     bl_ifng <- fixed(1.7)
-    label("Baseline IFN-gamma concentration (pg/mL) -- figure-derived") # Figure 1b, UPN3 IFN-gamma panel plateau
+    label("Baseline IFN-gamma concentration; figure-derived (pg/mL)") # Figure 1b, UPN3 IFN-gamma panel plateau
 
     lb0 <- fixed(log(0.93))
     label("Baseline CLL B-cell disease burden in peripheral blood (1e9 cells)") # Figure 2 caption, 'disease burden baseline in PB: ... 9.3 x 10^8 cells (UPN3)'

@@ -23,6 +23,7 @@ Na_2025_hosu53_mouse <- function() {
   )
   vignette <- "Na_2025_hosu53"
   units <- list(time = "h", dosing = "nmol", concentration = "umol/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Amount units are nmol because Na 2025 reports the
@@ -104,7 +105,7 @@ Na_2025_hosu53_mouse <- function() {
     # log(2) / beta = 24 h, consistent with the 30 h mean NCA half-life
     # reported for mice in Section 3.2.
     # ------------------------------------------------------------------
-    logitfdepot <- log(0.53 / (1 - 0.53)); label("Logit of oral bioavailability F (unitless; F = 0.53)")  # Table S3 (F = 0.53); logit scale per Section 2.5
+    logitfdepot <- log(0.53 / (1 - 0.53)); label("Logit of oral bioavailability F; F = 0.53 (unitless)")  # Table S3 (F = 0.53); logit scale per Section 2.5
     lka         <- log(1.0);               label("First-order absorption rate constant (1/h)")        # Table S3 (Ka = 1.0 /h)
     lcl         <- log(0.07);              label("Clearance (mL/h)")                                  # Table S3 (CL = 0.07 mL/h, RSE 5.0%)
     lvc         <- log(1.2);               label("Central volume of distribution (mL)")               # Table S3 (V1 = 1.2 mL, RSE 8.7%)
@@ -191,7 +192,10 @@ Na_2025_hosu53_mouse <- function() {
     imax  <- exp(limax)
 
     kin_dho <- rbase * kout
-    inh_dho <- imax * Cc^hill / (Cc^hill + ic50^hill)
+    # Past washout, integration noise can take Cc slightly negative, where the
+    # non-integer Hill power is NaN.
+    Cc_pos <- max(Cc, 0)
+    inh_dho <- imax * Cc_pos^hill / (Cc_pos^hill + ic50^hill)
 
     dho(0)    <- rbase
     d/dt(dho) <- kin_dho - kout * (1 - inh_dho) * dho

@@ -272,9 +272,9 @@ Schindler_2017_imatinib <- function() {
     # etas because nlmixr2 does not have a native Box-Cox transform on
     # random-effect realizations. See the vignette's Assumptions and
     # deviations section for the deviation note.
-    lD0              <- log(59.0);    label("Density baseline D0 (HU)")                                    # Table 3 row 'D0'
-    lkout_dens       <- log(0.0935);  label("Density loss rate kout (1/week); MRT = 1 / kout ~ 75 days")   # Table 3 row 'kout' (MRT = 75 d confirmed in Results)
-    lKdrug_dens      <- log(0.154);   label("Density drug-effect slope Kdrug,D per (DOSE / 400) (unitless multiplier on kout)") # Table 3 row 'Kdrug,D'
+    lD0              <- log(59.0);    label("Density baseline D0; HU (unitless)")                                    # Table 3 row 'D0'
+    lkout_dens       <- log(0.0935);  label("Density loss rate kout; MRT = 1 / kout ~ 75 days (1/week)")   # Table 3 row 'kout' (MRT = 75 d confirmed in Results)
+    lKdrug_dens      <- log(0.154);   label("Density drug-effect slope Kdrug,D per (DOSE / 400); multiplier on kout (unitless)") # Table 3 row 'Kdrug,D'
 
     # =====================================================================
     # Residual unexplained variability (LTBS in source -> proportional)

@@ -388,10 +388,10 @@ Li_2017_nhl_pfs_mbma <- function() {
     # ==================================================================
 
     lk <- log(0.79)
-    label("Weibull shape parameter k, the Weibull slope (log scale; unitless)") # Table S1 Final Model, row 'k' = 0.79 (RSE 4.3%, 95% CI 0.72, 0.85). Log-transformed here to keep k > 0; the source estimated it on the natural scale.
+    label("Weibull shape parameter k, the Weibull slope; log scale (unitless)") # Table S1 Final Model, row 'k' = 0.79 (RSE 4.3%, 95% CI 0.72, 0.85). Log-transformed here to keep k > 0; the source estimated it on the natural scale.
 
     llambda <- log(110)
-    label("Weibull scale parameter lambda for the reference cohort (log scale; log-months)") # Table S1 Final Model, row 'lambda' = 110 (RSE 26.5%, 95% CI 52.8, 167.2). Months, per the Figure 2 visual-predictive-check x-axis 'Time(month)'.
+    label("Weibull scale parameter lambda for the reference cohort; log scale (month)") # Table S1 Final Model, row 'lambda' = 110 (RSE 26.5%, 95% CI 52.8, 167.2). Months, per the Figure 2 visual-predictive-check x-axis 'Time(month)'.
 
     # ------------------------------------------------------------------
     # Covariate effects on log-lambda. All are log-linear (the
@@ -412,28 +412,28 @@ Li_2017_nhl_pfs_mbma <- function() {
     # ------------------------------------------------------------------
 
     e_norituximab_llambda <- -1.13
-    label("Effect on log-lambda of the cohort NOT receiving rituximab (log scale; unitless)") # Table S1 Final Model, row 'No rituximab on lambda' = -1.13 (RSE 9.4%, 95% CI -1.34, -0.92). Applies to (1 - CONMED_RITUX): exp(1.13) = 3.10-fold longer median PFS with rituximab, the 'Rituximab' point in Figure 3A.
+    label("Effect on log-lambda of the cohort NOT receiving rituximab; log scale (unitless)") # Table S1 Final Model, row 'No rituximab on lambda' = -1.13 (RSE 9.4%, 95% CI -1.34, -0.92). Applies to (1 - CONMED_RITUX): exp(1.13) = 3.10-fold longer median PFS with rituximab, the 'Rituximab' point in Figure 3A.
 
     e_chop_llambda <- 0.819
-    label("Effect on log-lambda of a CHOP or CHOP-like regimen (log scale; unitless)") # Table S1 Final Model, row 'CHOP/CHOP-like on lambda' = 0.819 (RSE 26.7%, 95% CI 0.39, 1.25); exp(0.819) = 2.27-fold, the 'CHOP/CHOP-like' point in Figure 3A.
+    label("Effect on log-lambda of a CHOP or CHOP-like regimen; log scale (unitless)") # Table S1 Final Model, row 'CHOP/CHOP-like on lambda' = 0.819 (RSE 26.7%, 95% CI 0.39, 1.25); exp(0.819) = 2.27-fold, the 'CHOP/CHOP-like' point in Figure 3A.
 
     e_nonchemoother_llambda <- 0.813
-    label("Effect on log-lambda of any other non-chemotherapy drug in the regimen (log scale; unitless)") # Table S1 Final Model, row 'Other drugs on lambda' = 0.813 (RSE 8%, 95% CI 0.69, 0.94); exp(0.813) = 2.25-fold, the 'Other drugs' point in Figure 3A.
+    label("Effect on log-lambda of any other non-chemotherapy drug in the regimen; log scale (unitless)") # Table S1 Final Model, row 'Other drugs on lambda' = 0.813 (RSE 8%, 95% CI 0.69, 0.94); exp(0.813) = 2.25-fold, the 'Other drugs' point in Figure 3A.
 
     e_bendamustine_llambda <- 1.39
-    label("Effect on log-lambda of bendamustine in the regimen (log scale; unitless)") # Table S1 Final Model, row 'Bendamustine on lambda' = 1.39 (RSE 15.7%, 95% CI 0.96, 1.82); exp(1.39) = 4.01-fold, the largest treatment effect and the 'Bendamustine' point in Figure 3A.
+    label("Effect on log-lambda of bendamustine in the regimen; log scale (unitless)") # Table S1 Final Model, row 'Bendamustine on lambda' = 1.39 (RSE 15.7%, 95% CI 0.96, 1.82); exp(1.39) = 4.01-fold, the largest treatment effect and the 'Bendamustine' point in Figure 3A.
 
     e_fl_llambda <- 0.46
-    label("Effect on log-lambda per unit fraction of follicular-lymphoma patients in the cohort (log scale; unitless)") # Table S1 Final Model, row 'Follicular lymphoma on lambda' = 0.46 (RSE 25%, 95% CI 0.23, 0.68); exp(0.46) = 1.58, the 60% longer median PFS versus MCL quoted in the Abstract and plotted in Figure 3B.
+    label("Effect on log-lambda per unit fraction of follicular-lymphoma patients in the cohort; log scale (unitless)") # Table S1 Final Model, row 'Follicular lymphoma on lambda' = 0.46 (RSE 25%, 95% CI 0.23, 0.68); exp(0.46) = 1.58, the 60% longer median PFS versus MCL quoted in the Abstract and plotted in Figure 3B.
 
     e_dlbcl_llambda <- -1.41
-    label("Effect on log-lambda per unit fraction of DLBCL patients in the cohort (log scale; unitless)") # Table S1 Final Model, row 'DLBCL on lambda' = -1.41 (RSE 8.5%, 95% CI -1.64, -1.18); exp(-1.41) = 0.244, the '25% of MCL' median PFS quoted in the Abstract and plotted in Figure 3B.
+    label("Effect on log-lambda per unit fraction of DLBCL patients in the cohort; log scale (unitless)") # Table S1 Final Model, row 'DLBCL on lambda' = -1.41 (RSE 8.5%, 95% CI -1.64, -1.18); exp(-1.41) = 0.244, the '25% of MCL' median PFS quoted in the Abstract and plotted in Figure 3B.
 
     e_othernhl_llambda <- -0.17
-    label("Effect on log-lambda per unit fraction of other-NHL patients in the cohort (log scale; unitless)") # Table S1 Final Model, row 'Other lymphomas on lambda' = -0.17 (RSE 113%, 95% CI -0.54, 0.21 -- brackets zero); exp(-0.17) = 0.84, reported as 'similar to the MCL patient population' (Figure 3B).
+    label("Effect on log-lambda per unit fraction of other-NHL patients in the cohort; log scale (unitless)") # Table S1 Final Model, row 'Other lymphomas on lambda' = -0.17 (RSE 113%, 95% CI -0.54, 0.21 -- brackets zero); exp(-0.17) = 0.84, reported as 'similar to the MCL patient population' (Figure 3B).
 
     e_experienced_llambda <- -1.85
-    label("Effect on log-lambda per unit fraction of treatment-experienced patients in the cohort (log scale; unitless)") # Table S1 Final Model, row '% experienced patients on lambda' = -1.85 (RSE 12.8%, 95% CI -2.32, -1.39). Applies to (100 - LINE_1L_PCT)/100; exp(-1.85) = 0.157, the 'All experienced patients' point in Figure 3C.
+    label("Effect on log-lambda per unit fraction of treatment-experienced patients in the cohort; log scale (unitless)") # Table S1 Final Model, row '% experienced patients on lambda' = -1.85 (RSE 12.8%, 95% CI -2.32, -1.39). Applies to (100 - LINE_1L_PCT)/100; exp(-1.85) = 0.157, the 'All experienced patients' point in Figure 3C.
 
     # ==================================================================
     # BETWEEN-STUDY variability. This is an MBMA: the random effects are
@@ -490,7 +490,7 @@ Li_2017_nhl_pfs_mbma <- function() {
     # ==================================================================
 
     expSd <- 1.0954451
-    label("Residual-error scalar, as an SD on the ln(-ln(PFS)) = ln(cumhaz) scale, for an observation whose own standard error is 1 (unitless); the per-observation SD is expSd * SE_i and the SE_i weighting is applied downstream, not here") # Table S1 Final Model, row 'sigma^2' (residual error scalar variance) = 1.2 (RSE 14.0%, shrinkage 3.4%); NONMEM variance -> SD = sqrt(1.2) = 1.0954451
+    label("Residual-error scalar, as an SD on the ln(-ln(PFS)) = ln(cumhaz) scale, for an observation whose own standard error is 1; the per-observation SD is expSd * SE_i and the SE_i weighting is applied downstream, not here (unitless)") # Table S1 Final Model, row 'sigma^2' (residual error scalar variance) = 1.2 (RSE 14.0%, shrinkage 3.4%); NONMEM variance -> SD = sqrt(1.2) = 1.0954451
   })
 
   model({

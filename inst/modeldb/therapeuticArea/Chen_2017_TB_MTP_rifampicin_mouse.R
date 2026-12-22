@@ -135,11 +135,11 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
 
     # ---- MTP natural growth (Table 1) ----
     lf0 <- log(331000)
-    label("Initial fast-multiplying bacteria F0 in rifampicin-treated mice (CFU/lungs)")
+    label("Initial fast-multiplying bacteria F0 in rifampicin-treated mice; per lungs (CFU)")
     # Table 1: F0 treated = 331000, RSE 54.1%.
 
     lf0_untreated <- log(8340)
-    label("Initial fast-multiplying bacteria F0 in untreated mice (CFU/lungs)")
+    label("Initial fast-multiplying bacteria F0 in untreated mice; per lungs (CFU)")
     # Table 1: F0 untreated = 8340, RSE 8.7%.
 
     lkg <- log(0.0333)
@@ -200,7 +200,7 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     # carried from the upstream mouse popPK; no PK was sampled in this study.
 
     addSd <- sqrt(0.217)
-    label("Additive residual SD on natural-log CFU/lungs")
+    label("Additive residual SD on natural-log CFU/lungs (unitless)")
     # Table 1: additive residual variance on log scale = 0.217, RSE 12.0%
     # (S2 second $SIGMA 0.216544). SD = sqrt(0.217). Log transformation on both
     # sides in NONMEM, so the additive error is on the natural-log CFU scale.
@@ -248,7 +248,10 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     sdk <- exp(lksd_rif)
 
     ifg <- fgimax * Cc / (fgic50 + Cc) # inhibition of F growth (Eq. 3)
-    efd <- fdemax * Cc^gamma_fd_r / (fdec50^gamma_fd_r + Cc^gamma_fd_r) # death of F (Eq. 4)
+    # max(Cc, 0): past washout, integration noise can take Cc slightly
+    # negative, where the non-integer Hill power is NaN.
+    Cc_pos <- max(Cc, 0)
+    efd <- fdemax * Cc_pos^gamma_fd_r / (fdec50^gamma_fd_r + Cc_pos^gamma_fd_r) # death of F (Eq. 4)
     esd <- sdk * Cc # death of S (Eq. 5)
 
     # ---- Three-state bacterial system (Eqs. 6-8) ----

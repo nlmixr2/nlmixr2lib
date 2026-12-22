@@ -110,7 +110,7 @@ Chen_2016_deoxypodophyllotoxin_human_allometric <- function() {
     # population fit to human data). Encoded as zero rather than invented;
     # see the vignette Errata.
     propSd <- fixed(0)
-    label("Proportional residual error (fraction; ZERO - magnitude not reported in source)")
+    label("Proportional residual error; ZERO - magnitude not reported in source (fraction)")
   })
 
   model({

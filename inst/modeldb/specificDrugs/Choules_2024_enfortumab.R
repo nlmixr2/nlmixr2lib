@@ -90,7 +90,7 @@ Choules_2024_enfortumab <- function() {
     # releases dar molecules of MMAE; Frel (deconjugation) and Frel (catabolic)
     # are both 1 in Choules 2024 Table 1, so the released fraction is 1 and the
     # mass conversion is purely stoichiometric.
-    dar     <- fixed(3.735);    label("Mean drug-antibody ratio (mol MMAE per mol conjugated antibody)") # Choules 2024 Table 1: mean DAR 3.735, automatically calculated by Simcyp from the discrete DAR distribution
+    dar     <- fixed(3.735);    label("Mean drug-antibody ratio; mol MMAE per mol conjugated antibody (unitless)") # Choules 2024 Table 1: mean DAR 3.735, automatically calculated by Simcyp from the discrete DAR distribution
     mw  <- fixed(146664.1); label("Enfortumab vedotin molecular weight (Da)")                        # Choules 2024 Table 1: 146,664.1 Da, from the investigational new drug application
     mw_mmae <- fixed(717.98);   label("MMAE molecular weight (Da)")                                      # Choules 2024 Table 2: 717.98 Da
 
@@ -108,8 +108,8 @@ Choules_2024_enfortumab <- function() {
     # between-subject spread of the simulated virtual population arising from
     # Simcyp physiological variability, not a residual-error estimate, so they
     # are not reused here.
-    propSd      <- fixed(0); label("Proportional residual error on Cc (fraction) -- not reported by the source")           # not reported in Choules 2024; see vignette Errata
-    propSd_mmae <- fixed(0); label("Proportional residual error on Cc_mmae (fraction) -- not reported by the source")      # not reported in Choules 2024; see vignette Errata
+    propSd      <- fixed(0); label("Proportional residual error on Cc; not reported by the source (fraction)")           # not reported in Choules 2024; see vignette Errata
+    propSd_mmae <- fixed(0); label("Proportional residual error on Cc_mmae; not reported by the source (fraction)")      # not reported in Choules 2024; see vignette Errata
   })
 
   model({

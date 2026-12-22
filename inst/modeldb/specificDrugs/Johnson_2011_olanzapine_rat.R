@@ -153,19 +153,19 @@ Johnson_2011_olanzapine_rat <- function() {
     #    plasma (fu_plasma) and brain (fu_brain) was fixed to the values
     #    obtained from literature: 0.23 and 0.034, respectively (19)."
     lvbv      <- fixed(log(0.00024))
-    label("Brain-vascular volume Vbv (L/kg; rat physiology)")          # Methods: Vbv = 0.00024 L/kg (ref. 18)
+    label("Brain-vascular volume Vbv; rat physiology (L/kg)")          # Methods: Vbv = 0.00024 L/kg (ref. 18)
 
     lvbev     <- fixed(log(0.00656))
-    label("Brain-extravascular volume Vbev (L/kg; rat physiology)")    # Methods: Vbev = 0.00656 L/kg (ref. 18)
+    label("Brain-extravascular volume Vbev; rat physiology (L/kg)")    # Methods: Vbev = 0.00656 L/kg (ref. 18)
 
     lcl_bv    <- fixed(log(0.312))
-    label("Brain-vascular clearance CLbv = cerebral blood flow (L/h/kg; rat physiology)") # Methods: CLbv = 0.312 L/h/kg (ref. 18)
+    label("Brain-vascular clearance CLbv = cerebral blood flow; rat physiology (L/h/kg)") # Methods: CLbv = 0.312 L/h/kg (ref. 18)
 
     fu_plasma <- fixed(0.23)
-    label("Unbound fraction of olanzapine in plasma fu_plasma (rat)")  # Methods: fu_plasma = 0.23 (ref. 19)
+    label("Unbound fraction of olanzapine in plasma fu_plasma; rat (fraction)")  # Methods: fu_plasma = 0.23 (ref. 19)
 
     fu_brain  <- fixed(0.034)
-    label("Unbound fraction of olanzapine in brain fu_brain (rat)")    # Methods: fu_brain = 0.034 (ref. 19)
+    label("Unbound fraction of olanzapine in brain fu_brain; rat (fraction)")    # Methods: fu_brain = 0.034 (ref. 19)
 
     # ----- IIV (Johnson 2011 Table III; Methods convention) -----
     # Methods: "Inter-animal variability is expressed as percent coefficient
@@ -198,13 +198,13 @@ Johnson_2011_olanzapine_rat <- function() {
     #   (48%) for the brain concentrations".
     # D2RO addSd_D2RO = 0.136 matches Table V "Additive Error (D2RO) 0.136".
     propSd        <- 0.141
-    label("Plasma olanzapine proportional residual SD (fraction; log-additive)")  # Table III: 0.141 (RSE 7%)
+    label("Plasma olanzapine proportional residual SD; log-additive (fraction)")  # Table III: 0.141 (RSE 7%)
 
     propSd_Cbrain <- 0.479
-    label("Brain olanzapine proportional residual SD (fraction; log-additive)")   # Table V:  0.479 (RSE 6%); Discussion confirms 48% residual variability
+    label("Brain olanzapine proportional residual SD; log-additive (fraction)")   # Table V:  0.479 (RSE 6%); Discussion confirms 48% residual variability
 
     addSd_D2RO    <- 0.136
-    label("D2 receptor occupancy additive residual SD (fraction, 0-1 scale)")     # Table V:  0.136 (RSE 5%)
+    label("D2 receptor occupancy additive residual SD; 0-1 scale (fraction)")     # Table V:  0.136 (RSE 5%)
   })
 
   model({

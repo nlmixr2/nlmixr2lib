@@ -30,6 +30,7 @@ SanchezDengra_2021_carbamazepine_rat_pbpk_hcmec <- function() {
   vignette <- "SanchezDengra_2021_neuro_pbpk_rat"
 
   units <- list(time = "s", dosing = "ng", concentration = "ng/mL")
+  dosing <- c("depot", "central")
 
   covariateData <- list()
 
@@ -76,8 +77,8 @@ SanchezDengra_2021_carbamazepine_rat_pbpk_hcmec <- function() {
     sc3 <- 0.44; label("Scaling factor SC3 on the in vitro unbound fraction in brain (unitless)") # Table 3 Carbamazepine row, hCMEC cell line, SC3 = 0.44
 
     # ---- hCMEC/D3 in vitro inputs, held fixed in the fit (Table 2) ----
-    papp_ab <- fixed(70.14); label("In vitro apparent permeability apical-to-basolateral, Papp A-B (x 1e-6 cm/s)") # Table 2 Carbamazepine row, hCMEC cell line: Papp A-B = 70.14 x 10^-6 cm/s (footnote b, previously published in ref 12)
-    papp_ba <- fixed(51.93); label("In vitro apparent permeability basolateral-to-apical, Papp B-A (x 1e-6 cm/s)") # Table 2 Carbamazepine row, hCMEC cell line: Papp B-A = 51.93 x 10^-6 cm/s (footnote b, previously published in ref 12)
+    papp_ab <- fixed(70.14); label("In vitro apparent permeability apical-to-basolateral, Papp A-B (1e-6 cm/s)") # Table 2 Carbamazepine row, hCMEC cell line: Papp A-B = 70.14 x 10^-6 cm/s (footnote b, previously published in ref 12)
+    papp_ba <- fixed(51.93); label("In vitro apparent permeability basolateral-to-apical, Papp B-A (1e-6 cm/s)") # Table 2 Carbamazepine row, hCMEC cell line: Papp B-A = 51.93 x 10^-6 cm/s (footnote b, previously published in ref 12)
     fu_brain <- fixed(0.386); label("In vitro unbound fraction in brain, fu,brain (unitless)") # Table 2 Carbamazepine row, hCMEC cell line: fu,brain = 0.386 (footnote b, previously published in ref 12)
     fu <- fixed(0.385); label("Unbound fraction in plasma, fu,plasma (unitless)") # Table 1 fu,plasma 0.385 (footnote b, ref 24)
 

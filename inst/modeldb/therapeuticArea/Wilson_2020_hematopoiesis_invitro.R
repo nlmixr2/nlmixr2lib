@@ -661,19 +661,19 @@ Wilson_2020_hematopoiesis_invitro <- function() {
     emaxt_eryth1 <- fixed(0); label("Total drug Emax on early erythroid cells (unitless)")                     # S1 Text: Emax_drug_ErythroidI = 0.0
     emaxt_eryth2 <- fixed(0); label("Total drug Emax on late erythroid cells (unitless)")                      # S1 Text: Emax_drug_ErythroidII = 0.0
 
-    lec50_hsc <- fixed(1); label("Natural log of the drug EC50 on HSC (log nM)")                               # S1 Text: log_EC50_HSC = 1.0 (placeholder; inert while EmaxT = 0)
-    lec50_mpp <- fixed(1); label("Natural log of the drug EC50 on MPP (log nM)")                               # S1 Text: log_EC50_MPP = 1.0
-    lec50_gmp <- fixed(1); label("Natural log of the drug EC50 on GMP (log nM)")                               # S1 Text: log_EC50_GMP = 1.0
-    lec50_mono_prog <- fixed(1); label("Natural log of the drug EC50 on monocyte progenitors (log nM)")        # S1 Text: log_EC50_MonoP = 1.0
-    lec50_mono <- fixed(1); label("Natural log of the drug EC50 on monocyte-lineage cells (log nM)")           # S1 Text: log_EC50_Mono = 1.0
-    lec50_gran_prog <- fixed(1); label("Natural log of the drug EC50 on granulocyte progenitors (log nM)")     # S1 Text: log_EC50_GranP = 1.0
-    lec50_gran <- fixed(1); label("Natural log of the drug EC50 on granulocyte-lineage cells (log nM)")        # S1 Text: log_EC50_Gran = 1.0
-    lec50_neut <- fixed(1); label("Natural log of the drug EC50 on neutrophils (log nM)")                      # S1 Text: log_EC50_Neut = 1.0
-    lec50_lym_prog <- fixed(1); label("Natural log of the drug EC50 on lymphoid progenitors (log nM)")         # S1 Text: log_EC50_LymP = 1.0
-    lec50_bcell <- fixed(1); label("Natural log of the drug EC50 on B-lineage cells (log nM)")                 # S1 Text: log_EC50_B = 1.0
-    lec50_mk <- fixed(1); label("Natural log of the drug EC50 on megakaryocyte-lineage cells (log nM)")        # S1 Text: log_EC50_MK = 1.0
-    lec50_eryth1 <- fixed(1); label("Natural log of the drug EC50 on early erythroid cells (log nM)")          # S1 Text: log_EC50_ErythroidI = 1.0
-    lec50_eryth2 <- fixed(1); label("Natural log of the drug EC50 on late erythroid cells (log nM)")           # S1 Text: log_EC50_ErythroidII = 1.0
+    lec50_hsc <- fixed(1); label("Natural log of the drug EC50 on HSC (nM)")                               # S1 Text: log_EC50_HSC = 1.0 (placeholder; inert while EmaxT = 0)
+    lec50_mpp <- fixed(1); label("Natural log of the drug EC50 on MPP (nM)")                               # S1 Text: log_EC50_MPP = 1.0
+    lec50_gmp <- fixed(1); label("Natural log of the drug EC50 on GMP (nM)")                               # S1 Text: log_EC50_GMP = 1.0
+    lec50_mono_prog <- fixed(1); label("Natural log of the drug EC50 on monocyte progenitors (nM)")        # S1 Text: log_EC50_MonoP = 1.0
+    lec50_mono <- fixed(1); label("Natural log of the drug EC50 on monocyte-lineage cells (nM)")           # S1 Text: log_EC50_Mono = 1.0
+    lec50_gran_prog <- fixed(1); label("Natural log of the drug EC50 on granulocyte progenitors (nM)")     # S1 Text: log_EC50_GranP = 1.0
+    lec50_gran <- fixed(1); label("Natural log of the drug EC50 on granulocyte-lineage cells (nM)")        # S1 Text: log_EC50_Gran = 1.0
+    lec50_neut <- fixed(1); label("Natural log of the drug EC50 on neutrophils (nM)")                      # S1 Text: log_EC50_Neut = 1.0
+    lec50_lym_prog <- fixed(1); label("Natural log of the drug EC50 on lymphoid progenitors (nM)")         # S1 Text: log_EC50_LymP = 1.0
+    lec50_bcell <- fixed(1); label("Natural log of the drug EC50 on B-lineage cells (nM)")                 # S1 Text: log_EC50_B = 1.0
+    lec50_mk <- fixed(1); label("Natural log of the drug EC50 on megakaryocyte-lineage cells (nM)")        # S1 Text: log_EC50_MK = 1.0
+    lec50_eryth1 <- fixed(1); label("Natural log of the drug EC50 on early erythroid cells (nM)")          # S1 Text: log_EC50_ErythroidI = 1.0
+    lec50_eryth2 <- fixed(1); label("Natural log of the drug EC50 on late erythroid cells (nM)")           # S1 Text: log_EC50_ErythroidII = 1.0
   })
 
   model({

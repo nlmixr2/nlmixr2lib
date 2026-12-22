@@ -84,7 +84,7 @@ here for review.
 | `e_cyp2c19_pm_fcl_noinh` | -0.44 | Table 3, "Effect on RCLF", poor metabolizer (RSE 42.3%) |
 | IIV (V2, CL, V3, Q2, Ka, F1, RCLF) | 40.2 / 21.4 / 20.6 / 28.8 / 87.8 / 84.4 / 54.4 %CV | Table 2, "Inter-individual variability"; converted with `omega^2 = log(CV^2 + 1)` |
 | OMEGA off-diagonals | 0.0116 / -0.0117 / -0.0734 / -0.0119 / 0.008 / 0.0345 | Table 2, "Correlation between ..." rows; footnote b identifies them as covariance estimates |
-| `addSdHealthy` / `addSdPatient` | 0.208 / 0.799 mg/L | Table 2, "Residual variability" (RSE 8.4% / 6.7%) |
+| `addSd_Cc_hv` / `addSd_Cc_patient` | 0.208 / 0.799 mg/L | Table 2, "Residual variability" (RSE 8.4% / 6.7%) |
 | `CL = CL0 * INH` | n/a | Equation 1 |
 | `INH = RCLF + (1 - RCLF) * (1 - Cinh/(IC50 + Cinh))` | n/a | Equation 2, and the Figure 1 caption |
 | `d/dt(effect) = KIC * Cc` | n/a | Figure 1 (a single `KIC` arrow into the inhibition compartment, no return or elimination arrow) and Table 2 (`KIC`, "rate constant into inhibition compartment"; no second rate constant reported) |

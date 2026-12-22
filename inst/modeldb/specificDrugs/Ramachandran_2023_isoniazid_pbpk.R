@@ -165,7 +165,7 @@ Ramachandran_2023_isoniazid_pbpk <- function() {
     # at 0 keeps the model a purely deterministic forward simulation rather
     # than inventing a variance the source does not report. See the vignette
     # Assumptions and deviations section.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported by the source)")
+    propSd <- fixed(0); label("Proportional residual error; not reported by the source (fraction)")
   })
 
   model({

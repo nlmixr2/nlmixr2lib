@@ -212,7 +212,7 @@ Zhang_2026_tebipenem <- function() {
     # Reproduced as the bracketed intercept of Zhang 2026 Equation (6).
 
     e_crcl_cl <- fixed(0.104)
-    label("Slope of weight-normalized creatinine clearance on weight-normalized CL/F ((L/h/kg) per (mL/min/kg))")
+    label("Slope of weight-normalized creatinine clearance on weight-normalized CL/F ((L/h/kg)/((mL/min/kg)))")
     # Sato 2008 Table 4 (same equation as lcl); Table 5 final estimate
     # theta3 = 0.104 +/- 0.0354. Deposited stream: the literal 0.104 in
     # "double CL = 0.7707*(TVCL + 0.104*1000/60*CCR) * exp(ECL) * WT;", where
@@ -239,7 +239,7 @@ Zhang_2026_tebipenem <- function() {
     # theta8 = 0.239 +/- 0.0377. Deposited stream: $PARAM TVALAG1 = 0.239.
 
     fu <- fixed(0.58)
-    label("Plasma unbound fraction of tebipenem")
+    label("Plasma unbound fraction of tebipenem (fraction)")
     # Zhang 2026 Methods 2.5: "The free tebipenem concentrations were
     # calculated from the total concentrations using a mean unbound plasma
     # fraction of 0.58", citing Rodvold 2022 (doi:10.1128/aac.00590-22).

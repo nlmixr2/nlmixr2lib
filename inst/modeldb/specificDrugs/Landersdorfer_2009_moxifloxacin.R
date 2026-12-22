@@ -119,9 +119,9 @@ Landersdorfer_2009_moxifloxacin <- function() {
     # propSd_Ccortical, and propSd_Ccancellous. See the validation
     # vignette 'Assumptions and deviations' section.
     # =========================================================================
-    propSd             <- fixed(0); label("Proportional residual error on serum Cc (fraction; placeholder)")
-    propSd_Ccortical   <- fixed(0); label("Proportional residual error on cortical bone Ccortical (fraction; placeholder)")
-    propSd_Ccancellous <- fixed(0); label("Proportional residual error on cancellous bone Ccancellous (fraction; placeholder)")
+    propSd             <- fixed(0); label("Proportional residual error on serum Cc; placeholder (fraction)")
+    propSd_Ccortical   <- fixed(0); label("Proportional residual error on cortical bone Ccortical; placeholder (fraction)")
+    propSd_Ccancellous <- fixed(0); label("Proportional residual error on cancellous bone Ccancellous; placeholder (fraction)")
   })
 
   model({

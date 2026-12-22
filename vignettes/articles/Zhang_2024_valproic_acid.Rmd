@@ -522,15 +522,18 @@ as.data.frame(nca_res$result) |>
 ```
 
 `Cav` provides an independent closed-form gate: at steady state
-`Cav = Dose / (CL * tau)`, so the reference arm's `Cav` must equal
-`800 / (CL * 24)` at that arm's median clearance.
+`Cav = Dose / (CL * tau)` for every subject, so the reference arm's median
+`Cav` must equal `800 / (CL * 24)` at that arm's median clearance. The
+clearances are the ones each subject was solved with (covariates and
+between-subject variability), so both sides use the same drawn parameters.
 
 ```{r cav-gate}
-ref_ids <- cohort |> filter(arm == "Reference")
-cl_i <- 0.430 * (ref_ids$WT / 60)^0.787 * (ref_ids$CREAT / 50.3)^-0.253 *
-  (ref_ids$ALB / 39)^-0.873 * exp(0.121 * ref_ids$SEXF)
+ref_cl <- sim |>
+  filter(arm == "Reference") |>
+  distinct(id, cl)
+stopifnot(nrow(ref_cl) == n_per_arm)
 
-cav_pred <- median(800 / (cl_i * tau))
+cav_pred <- median(800 / (ref_cl$cl * tau))
 cav_nca <- as.data.frame(nca_res$result) |>
   filter(start == 0, end == tau, PPTESTCD == "cav", arm == "Reference") |>
   pull(PPORRES) |>
@@ -544,6 +547,8 @@ tibble::tibble(
 ) |>
   knitr::kable(caption = "Steady-state mass-balance gate on the reference arm.")
 
+# Both sides use each subject's own clearance, so the difference is numerical
+# (NCA integration on the 1 h grid): over 21 seeds it was -0.9% to -1.3%.
 stopifnot(abs(cav_nca - cav_pred) / cav_pred < 0.02)
 ```
 

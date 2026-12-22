@@ -46,7 +46,7 @@ Laffont_2024_nalmefene <- function() {
     lvp     <- log(522);    label("Apparent peripheral volume of distribution (L)")            # Table 1: Vp/F = 522 L
     linka   <- log(0.497);  label("Intranasal first-order absorption rate constant (1/h)")     # Table 1: INKA = 0.497 1/h
     ld2     <- log(0.302);  label("Zero-order absorption duration (h)")                          # Table 1: D2 = 0.302 h
-    linfk0  <- log(0.0485); label("Fraction of intranasal dose absorbed via zero-order route (INFK0)")# Table 1: INFK0 = 0.0485
+    linfk0  <- log(0.0485); label("Fraction of intranasal dose absorbed via zero-order route; INFK0 (fraction)")# Table 1: INFK0 = 0.0485
     lalag1  <- log(0.0615); label("Lag time of first-order absorption (h)")                   # Table 1: ALAG1 = 0.0615 h
 
     # IIV -- Table 1 reports CV%; log-normal variance = log(1 + CV^2)

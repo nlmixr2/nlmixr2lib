@@ -147,7 +147,7 @@ make_cohort <- function(n, dose_miu, id_offset = 0L,
     rate = -2, dur = 0, dose_group = paste0(dose_miu, " MIU")
   )
   obs <- tidyr::expand_grid(id = ids, time = sort(unique(c(pk_times, pd_times)))) |>
-    dplyr::mutate(evid = 0L, amt = 0, cmt = "Cc", rate = 0, dur = 0,
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L, rate = 0, dur = 0,
                   dose_group = paste0(dose_miu, " MIU"))
   dplyr::bind_rows(dose_depot, dose_central, obs) |>
     dplyr::arrange(id, time, dplyr::desc(evid))

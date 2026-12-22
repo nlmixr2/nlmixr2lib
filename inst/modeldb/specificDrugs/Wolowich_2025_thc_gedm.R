@@ -253,7 +253,7 @@ Wolowich_2025_thc_gedm <- function() {
     label("Plasma 11-OH-THC concentration term of the interaction, EC50 (uM)")     # Table 5: EC50 THC-OH 0.12 (Value; bootstrap 0.13, boot CV 10%, boot 95% CI 0.1-0.15). Results 3.2.3 calls this 'EA50' in the prose describing the hyperparameters.
 
     lemax <- fixed(log(1))
-    label("Maximum fractional heart-rate increase, Emax (unitless fraction)")      # Table 5: Emax (f_hr) '1 (fixed)' in both the Value and the Boot value column
+    label("Maximum fractional heart-rate increase, Emax (fraction)")      # Table 5: Emax (f_hr) '1 (fixed)' in both the Value and the Boot value column
 
     # --- GEDM interaction hyperparameters --------------------------
     # Kept on the bare linear scale, not log-transformed: the paper's
@@ -323,7 +323,7 @@ Wolowich_2025_thc_gedm <- function() {
     label("Proportional residual error for 11-OH-THC (fraction)")                  # Table 5: epsilon (SD) THC-OH 0.21 (Value and Boot value both 0.21; boot CV 6.3%, boot 95% CI 0.18-0.23)
 
     addSd_f_hr <- 0.22
-    label("Additive residual error for f_hr (unitless fraction)")                   # Table 5: epsilon (SD) f_hr -- the 'Value' cell is BLANK in the published table; 0.22 is the 'Boot value' (boot CV 6.6%, boot 95% CI 0.20-0.26), the only number the paper gives for this row. See the vignette Errata.
+    label("Additive residual error for f_hr (fraction)")                   # Table 5: epsilon (SD) f_hr -- the 'Value' cell is BLANK in the published table; 0.22 is the 'Boot value' (boot CV 6.6%, boot 95% CI 0.20-0.26), the only number the paper gives for this row. See the vignette Errata.
   })
 
   model({

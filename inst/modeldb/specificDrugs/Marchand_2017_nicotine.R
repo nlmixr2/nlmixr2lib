@@ -206,7 +206,7 @@ Marchand_2017_nicotine <- function() {
     # large margin, which is a log-normal error in nlmixr2 terms. Phoenix NLME
     # reports this term in the fixed-effect estimate column, i.e. as a standard
     # deviation rather than a variance.
-    expSd <- 0.289; label("Residual standard deviation on the natural-log concentration scale (log ng/mL)") # Table 3 row Residual (log domain): 0.289, RSE 0.9
+    expSd <- 0.289; label("Residual standard deviation on the natural-log concentration scale; log ng/mL (unitless)") # Table 3 row Residual (log domain): 0.289, RSE 0.9
   })
 
   model({

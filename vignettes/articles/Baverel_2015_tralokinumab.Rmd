@@ -58,7 +58,7 @@ table below collects them in one place.
 | `lvp` (Vp)                   | log(3.357 L)     | Table 3, "V_p, ml" 3357 mL |
 | `lq`  (Q)                    | log(1.582 L/day) | Table 3, "Q, ml day-1" 1582 mL/day |
 | `lka` (Ka)                   | log(0.34 /day)   | Table 3, "Ka, day-1" 0.34 |
-| `ld0` (D0, zero-order duration) | log(5.7 day)  | Table 3, "D_0, day" 5.7 |
+| `ld1` (D0, zero-order duration) | log(5.7 day)  | Table 3, "D_0, day" 5.7 |
 | `ltlag` (Tlag)               | log(0.8 day)     | Table 3, "T_lag, day" 0.8 |
 | `lfdepot` (Fsc)              | log(0.8)         | Table 3, "F_sc" 0.8 |
 | `logitfr` (Fr first-order share, logit) | logit(0.7) | Table 3, "Fr" 0.7 (logit-transformed, Equations 2-3) |

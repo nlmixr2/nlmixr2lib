@@ -155,9 +155,9 @@ Tarning_2012_artemether <- function() {
     # The 23.1% CV IIV on sigma reported in Table 2 is not encoded here
     # (see vignette Assumptions and deviations).
     propSd     <- sqrt(0.166)
-    label("Proportional residual SD for artemether plasma concentration (SD on log scale; combined sigma shared with DHA per Table 2)")  # Tarning 2012 Table 2: sigma = 0.166 (variance, RSE 6.87%; 95% CI 0.130-0.221); combined additive-on-log residual for both species
+    label("Proportional residual SD for artemether plasma concentration; SD on log scale; combined sigma shared with DHA per Table 2 (unitless)")  # Tarning 2012 Table 2: sigma = 0.166 (variance, RSE 6.87%; 95% CI 0.130-0.221); combined additive-on-log residual for both species
     propSd_dihydroart <- sqrt(0.166)
-    label("Proportional residual SD for DHA plasma concentration (SD on log scale; combined sigma shared with artemether per Table 2)")  # Tarning 2012 Table 2: sigma = 0.166 (variance, RSE 6.87%; 95% CI 0.130-0.221); combined additive-on-log residual for both species
+    label("Proportional residual SD for DHA plasma concentration; SD on log scale; combined sigma shared with artemether per Table 2 (unitless)")  # Tarning 2012 Table 2: sigma = 0.166 (variance, RSE 6.87%; 95% CI 0.130-0.221); combined additive-on-log residual for both species
   })
 
   model({

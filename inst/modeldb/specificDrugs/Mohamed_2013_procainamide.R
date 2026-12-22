@@ -91,7 +91,7 @@ Mohamed_2013_procainamide <- function() {
     # metabolic)"). Encoded as `lcl_nonmet` per the parent-metabolite
     # canonical (parent's non-formation elimination arm; sibling of
     # `lcl_met`).
-    lcl_nonmet <- log(3.54)          ; label("Procainamide non-formation clearance Cl_other (L/h): CRRT + residual renal + non-NAPA-forming metabolic")           # Table 1: Cl_other = 3.54 L/h, RSE 44.3%
+    lcl_nonmet <- log(3.54)          ; label("Procainamide non-formation clearance Cl_other; CRRT + residual renal + non-NAPA-forming metabolic (L/h)")           # Table 1: Cl_other = 3.54 L/h, RSE 44.3%
 
     # Procainamide-to-NAPA formation clearance (paper Cl_f,napa) - the
     # metabolic-formation flux from parent to metabolite via hepatic
@@ -102,7 +102,7 @@ Mohamed_2013_procainamide <- function() {
     # NAPA total elimination clearance (paper Cl_napa) - combines CRRT
     # hemofiltration and residual renal excretion of NAPA. Encoded as
     # `lcl_napa` per the metabolite canonical (`lcl_<metabsuffix>`).
-    lcl_napa   <- log(2.96)          ; label("NAPA total elimination clearance Cl_napa (L/h): CRRT + residual renal")                                             # Table 1: Cl_napa = 2.96 L/h, RSE 32.1%
+    lcl_napa   <- log(2.96)          ; label("NAPA total elimination clearance Cl_napa; CRRT + residual renal (L/h)")                                             # Table 1: Cl_napa = 2.96 L/h, RSE 32.1%
 
     # Procainamide inter-compartmental (distribution) clearance between
     # its central and peripheral compartments (paper Cld).
@@ -124,7 +124,7 @@ Mohamed_2013_procainamide <- function() {
     # hemodialysis (paper reference 9). Fixing was required because the
     # fraction of procainamide elimination going through NAPA formation
     # could not be identified independently from the concentration data.
-    lvc_napa   <- fixed(log(100))    ; label("NAPA central volume (Vc)_N (L), 100 L (= 70 kg x 1.5 L/kg from paper reference 9)")                        # Table 1: (Vc)_N = 100 L FIXED
+    lvc_napa   <- fixed(log(100))    ; label("NAPA central volume (Vc)_N; 100 L (= 70 kg x 1.5 L/kg from paper reference 9) (L)")                        # Table 1: (Vc)_N = 100 L FIXED
 
     # Residual error - Mohamed 2013 equation 4 defines a proportional
     # error model (yi = yhat_i * (1 + eps_i)) on both procainamide and
@@ -134,8 +134,8 @@ Mohamed_2013_procainamide <- function() {
     # a typical-value fallback per the maintainers' standing "unreported
     # RUV -> typical-value" policy. See the vignette Assumptions and
     # deviations section.
-    propSd       <- 0.15             ; label("Procainamide proportional residual SD (fraction); nominal 15% CV - value not reported in Table 1")                  # not reported in Table 1; nominal 15% CV
-    propSd_napa  <- 0.15             ; label("NAPA proportional residual SD (fraction); nominal 15% CV - value not reported in Table 1")                          # not reported in Table 1; nominal 15% CV
+    propSd       <- 0.15             ; label("Procainamide proportional residual SD; nominal 15% CV - value not reported in Table 1 (fraction)")                  # not reported in Table 1; nominal 15% CV
+    propSd_napa  <- 0.15             ; label("NAPA proportional residual SD; nominal 15% CV - value not reported in Table 1 (fraction)")                          # not reported in Table 1; nominal 15% CV
   })
 
   model({

@@ -283,7 +283,7 @@ Song_2013_olmesartan_amlodipine_hydrochlorothiazide_sbp <- function() {
     e_sexf_aml <-  0.301 ; label("Fractional female effect on the amlodipine effect (unitless)")                # Table S7 'Effect of sex on Drug Effect of AML' (SE 20% CV)
 
     # ---- Hydrochlorothiazide monotherapy effect (linear, Eq. 4) --------
-    slope_hctz <- -9.38 ; label("Hydrochlorothiazide slope on dSBP (mmHg per 1000 ng*h/mL)")                    # Table S7 'Slope HCTZ' (SE 11% CV)
+    slope_hctz <- -9.38 ; label("Hydrochlorothiazide slope on dSBP; mmHg per 1000 ng*h/mL (mmHg/(1000 ng*h/mL))")                    # Table S7 'Slope HCTZ' (SE 11% CV)
     e_sbp_hctz <-  2.82 ; label("Power exponent for baseline SBP on the hydrochlorothiazide effect (unitless)") # Table S7 'Effect of baseline on Drug Effect of HCTZ' (SE 30% CV)
 
     # ---- Interaction terms (Eq. 3), proportional to the PRODUCT of the

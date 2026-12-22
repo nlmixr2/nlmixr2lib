@@ -123,9 +123,9 @@ Wang_2024_sugemalimab <- function() {
     # so CL(0) = exp(CL0) and CL(t -> inf) = exp(CL0 + cl_time_max). With
     # cl_time_max = -0.528, the asymptotic CL is exp(-0.528) = 0.590 of baseline,
     # i.e., a 41.0% reduction at full saturation.
-    cl_time_max     <-      -0.528;     label("Reference cl_time_max of time-varying CL (theta5; unitless, negative = CL decreases at full saturation)") # Wang 2024 Table 3: theta5 = -0.528
-    lcl_t50     <- log(53.6);       label("log T50 - time at which half of cl_time_max is reached (log days)") # Wang 2024 Table 3: theta6 = 53.6 day
-    lcl_time_hill  <- log(2.60);       label("log cl_time_hill - sigmoidicity (Hill coefficient) of the time-on-CL function (log unitless)") # Wang 2024 Table 3: theta7 = 2.60
+    cl_time_max     <-      -0.528;     label("Reference cl_time_max of time-varying CL; theta5; negative = CL decreases at full saturation (unitless)") # Wang 2024 Table 3: theta5 = -0.528
+    lcl_t50     <- log(53.6);       label("log T50 - time at which half of cl_time_max is reached (day)") # Wang 2024 Table 3: theta6 = 53.6 day
+    cl_time_hill  <- 2.60;       label("Sigmoidicity (Hill coefficient) of the time-on-CL function (unitless)") # Wang 2024 Table 3: theta7 = 2.60
 
     # Continuous covariate effects on CL and Vc - power form on log-transformed
     # covariates, equivalent to (cov / ref)^exponent in linear space (Wang 2024
@@ -139,19 +139,19 @@ Wang_2024_sugemalimab <- function() {
     # Categorical covariate effects on CL (exponential form: exp(theta * indicator)).
     # Wang 2024 Table 3 reports the back-transformed multiplicative factor exp(theta_k);
     # the natural-log of that factor is the additive coefficient on log(CL).
-    e_sexf_cl   <- log(0.865); label("Exponential coefficient of female sex on baseline CL (unitless; log(exp(theta12)))") # Wang 2024 Table 3: exp(theta12) = 0.865
-    e_ada_cl    <- log(1.11);  label("Exponential coefficient of ADA-positive on baseline CL (unitless; log(exp(theta14)))") # Wang 2024 Table 3: exp(theta14) = 1.11
-    e_lymph_cl  <- log(0.877); label("Exponential coefficient of lymphoma tumour type (TTYPE1) on baseline CL (unitless; log(exp(theta15)))") # Wang 2024 Table 3: exp(theta15) = 0.877
-    e_oth_cl    <- log(0.885); label("Exponential coefficient of 'other' tumour type (TTYPE3) on baseline CL (unitless; log(exp(theta16)))") # Wang 2024 Table 3: exp(theta16) = 0.885
-    e_gc_cl     <- log(1.13);  label("Exponential coefficient of GCGEJ tumour type (TTYPE4) on baseline CL (unitless; log(exp(theta17)))") # Wang 2024 Table 3: exp(theta17) = 1.13
-    e_escc_cl   <- log(0.99);  label("Exponential coefficient of ESCC tumour type (TTYPE5) on baseline CL (unitless; log(exp(theta18)))") # Wang 2024 Table 3: exp(theta18) = 0.99
+    e_sexf_cl   <- log(0.865); label("Exponential coefficient of female sex on baseline CL; log(exp(theta12)) (unitless)") # Wang 2024 Table 3: exp(theta12) = 0.865
+    e_ada_cl    <- log(1.11);  label("Exponential coefficient of ADA-positive on baseline CL; log(exp(theta14)) (unitless)") # Wang 2024 Table 3: exp(theta14) = 1.11
+    e_lymph_cl  <- log(0.877); label("Exponential coefficient of lymphoma tumour type (TTYPE1) on baseline CL; log(exp(theta15)) (unitless)") # Wang 2024 Table 3: exp(theta15) = 0.877
+    e_oth_cl    <- log(0.885); label("Exponential coefficient of 'other' tumour type (TTYPE3) on baseline CL; log(exp(theta16)) (unitless)") # Wang 2024 Table 3: exp(theta16) = 0.885
+    e_gc_cl     <- log(1.13);  label("Exponential coefficient of GCGEJ tumour type (TTYPE4) on baseline CL; log(exp(theta17)) (unitless)") # Wang 2024 Table 3: exp(theta17) = 1.13
+    e_escc_cl   <- log(0.99);  label("Exponential coefficient of ESCC tumour type (TTYPE5) on baseline CL; log(exp(theta18)) (unitless)") # Wang 2024 Table 3: exp(theta18) = 0.99
 
     # Categorical covariate effects on Vc (exponential form).
-    e_sexf_vc   <- log(0.866); label("Exponential coefficient of female sex on Vc (unitless; log(exp(theta13)))") # Wang 2024 Table 3: exp(theta13) = 0.866
-    e_lymph_vc  <- log(0.879); label("Exponential coefficient of lymphoma tumour type (TTYPE1) on Vc (unitless; log(exp(theta19)))") # Wang 2024 Table 3: exp(theta19) = 0.879
-    e_oth_vc    <- log(0.926); label("Exponential coefficient of 'other' tumour type (TTYPE3) on Vc (unitless; log(exp(theta20)))") # Wang 2024 Table 3: exp(theta20) = 0.926
-    e_gc_vc     <- log(1.14);  label("Exponential coefficient of GCGEJ tumour type (TTYPE4) on Vc (unitless; log(exp(theta21)))") # Wang 2024 Table 3: exp(theta21) = 1.14
-    e_escc_vc   <- log(1.08);  label("Exponential coefficient of ESCC tumour type (TTYPE5) on Vc (unitless; log(exp(theta22)))") # Wang 2024 Table 3: exp(theta22) = 1.08
+    e_sexf_vc   <- log(0.866); label("Exponential coefficient of female sex on Vc; log(exp(theta13)) (unitless)") # Wang 2024 Table 3: exp(theta13) = 0.866
+    e_lymph_vc  <- log(0.879); label("Exponential coefficient of lymphoma tumour type (TTYPE1) on Vc; log(exp(theta19)) (unitless)") # Wang 2024 Table 3: exp(theta19) = 0.879
+    e_oth_vc    <- log(0.926); label("Exponential coefficient of 'other' tumour type (TTYPE3) on Vc; log(exp(theta20)) (unitless)") # Wang 2024 Table 3: exp(theta20) = 0.926
+    e_gc_vc     <- log(1.14);  label("Exponential coefficient of GCGEJ tumour type (TTYPE4) on Vc; log(exp(theta21)) (unitless)") # Wang 2024 Table 3: exp(theta21) = 1.14
+    e_escc_vc   <- log(1.08);  label("Exponential coefficient of ESCC tumour type (TTYPE5) on Vc; log(exp(theta22)) (unitless)") # Wang 2024 Table 3: exp(theta22) = 1.08
 
     # ---- Inter-individual variability (Wang 2024 Table 3) ----
     # CL and Vc form a 2x2 log-normal block; Vp and T50 are independent
@@ -236,7 +236,6 @@ Wang_2024_sugemalimab <- function() {
 
     # Time-varying CL: sigmoidal cl_time_max function of time since first dose.
     cl_t50    <- exp(lcl_t50 + etalcl_t50)
-    cl_time_hill <- exp(lcl_time_hill)
     cl_time_max_i <- cl_time_max + etacl_time_max
     cl     <- cl0 * exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
 

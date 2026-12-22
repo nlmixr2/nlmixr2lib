@@ -40,7 +40,7 @@ Schropp_2019_bsab_tmdd_qeconst <- function() {
   )
 
   # An i.v. dose MUST be given into `depot_iv`, never into `central`.
-  dosing <- c("depot_iv", "depot_sc")
+  dosing <- c("depot_iv", "depot_sc", "central")
 
   covariateData <- list()
 
@@ -87,7 +87,7 @@ Schropp_2019_bsab_tmdd_qeconst <- function() {
     # ---- i.v. input-function device ------------------------------------------
     # See Schropp_2019_bsab_tmdd_qe.R for the full reasoning. 1 / TDUR with the
     # authors' own TDUR = 0.0001 day (S10).
-    kdum <- fixed(1e4); label("Rate constant of the dummy i.v. input compartment (1/day); numerical device, not a PK parameter")  # 1 / TDUR with TDUR = 0.0001 day (S10)
+    kdum <- fixed(1e4); label("Rate constant of the dummy i.v. input compartment; numerical device, not a PK parameter (1/day)")  # 1 / TDUR with TDUR = 0.0001 day (S10)
 
     # ---- Inter-individual variability (Table 2, 'True values' column) ----------
     # The paper states these are 'standard deviations of the lognormally

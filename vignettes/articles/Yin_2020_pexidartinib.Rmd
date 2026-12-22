@@ -98,8 +98,8 @@ table below collects them in one place for review.
 | IIV Q/F (Omega 4.4)   | 0.406 (70.8% CV) | Yin 2020 Table 2 final-model Omega matrix |
 | IIV KA (Omega 5.5)    | 1.31 (165% CV)   | Yin 2020 Table 2 final-model Omega matrix |
 | IIV Phase 1 F1 (Omega 6.6) | 0.101 (32.6% CV) | Yin 2020 Table 2 final-model Omega matrix; gated by FORM_PEX_PHASE1 |
-| `propSd_patient`      | sqrt(0.0883) = 0.297 | Yin 2020 Table 2 Sigma 1.1 prop pat (29.7% CV) |
-| `propSd_healthy`      | sqrt(0.0384) = 0.196 | Yin 2020 Table 2 Sigma 2.2 prop ht (19.6% CV) |
+| `propSd_Cc_patient`      | sqrt(0.0883) = 0.297 | Yin 2020 Table 2 Sigma 1.1 prop pat (29.7% CV) |
+| `propSd_Cc_hv`      | sqrt(0.0384) = 0.196 | Yin 2020 Table 2 Sigma 2.2 prop ht (19.6% CV) |
 | Reference body weight | 80 kg            | Yin 2020 Figure 2 caption (cohort median) |
 | Reference CRCL threshold | 90 mL/min     | Yin 2020 Table 2 row 2 piecewise denominator |
 | Reference AST threshold  | 80 U/L        | Yin 2020 Table 2 row 4 piecewise denominator |
@@ -371,6 +371,6 @@ median 3.5 (P5-P95 2.7-4.5) for the ENLIVEN 800 mg/day cohort.
   Yin 2020 Table 2 reports the proportional residual variability as
   Sigma 1.1 = 0.0883 (29.7% CV) for patient samples and Sigma 2.2 = 0.0384
   (19.6% CV) for healthy-subject samples. The model file uses the
-  corresponding SDs propSd_patient = sqrt(0.0883) = 0.297 and
-  propSd_healthy = sqrt(0.0384) = 0.196 to align with the nlmixr2 / rxode2
+  corresponding SDs propSd_Cc_patient = sqrt(0.0883) = 0.297 and
+  propSd_Cc_hv = sqrt(0.0384) = 0.196 to align with the nlmixr2 / rxode2
   `prop(propSd)` convention.

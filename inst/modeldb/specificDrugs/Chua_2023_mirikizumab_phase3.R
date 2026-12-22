@@ -3,6 +3,7 @@ Chua_2023_mirikizumab_phase3 <- function() {
   reference <- "Chua L, Friedrich S, Zhang XC. Mirikizumab Pharmacokinetics in Patients with Moderately to Severely Active Ulcerative Colitis: Results from Phase III LUCENT Studies. Clin Pharmacokinet. 2023;62(10):1479-1491. doi:10.1007/s40262-023-01281-z"
   vignette <- "Chua_2023_mirikizumab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "mirikizumab", units = "mg", specimen = "administration site", verified = TRUE),
@@ -76,7 +77,7 @@ Chua_2023_mirikizumab_phase3 <- function() {
     e_wt_cl_q <- 0.534; label("Power exponent of baseline weight on CL and Q (unitless)") # Table 2 LUCENT 1+2 and footnote c
     e_wt_vc_vp <- 0.525; label("Power exponent of baseline weight on Vc and Vp (unitless)") # Table 2 LUCENT 1+2 and footnote d
     e_alb_cl <- -0.981; label("Power exponent of albumin on CL (unitless)") # Table 2 LUCENT 1+2 and footnote c
-    e_bmi_fdepot <- -0.0474; label("Linear effect of baseline BMI on logit SC bioavailability (per kg/m^2)") # Table 2 LUCENT 1+2
+    e_bmi_fdepot <- -0.0474; label("Linear effect of baseline BMI on logit SC bioavailability (1/(kg/m^2))") # Table 2 LUCENT 1+2
 
     # IIV: Table 2 footnote b, CV% = 100 * sqrt(exp(OMEGA) - 1), so
     # OMEGA = log(1 + CV^2). Covariance CL-V1 printed directly as 0.0241.

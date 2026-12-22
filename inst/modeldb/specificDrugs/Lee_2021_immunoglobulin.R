@@ -76,7 +76,7 @@ Lee_2021_immunoglobulin <- function() {
     # of 0.7 g/L was used.' The dependent variable is therefore EXOGENOUS IgG,
     # and the correct baseline offset inside the model is exactly zero. Users
     # wanting total IgG must add their own endogenous concentration.
-    bl_igg  <- fixed(0); label("Endogenous IgG offset (g/L; ZERO - subtracted from the data before fitting)")  # van der Zeeuw 2026 section 3.2.1.6: endogenous IgG subtracted from the observations
+    bl_igg  <- fixed(0); label("Endogenous IgG offset; ZERO - subtracted from the data before fitting (g/L)")  # van der Zeeuw 2026 section 3.2.1.6: endogenous IgG subtracted from the observations
 
     # Inter-individual variability (apparent CV%, van der Zeeuw 2026 section
     # 2.3): omega^2 = log(1 + CV^2). The Vc value is confirmed twice in the

@@ -171,7 +171,7 @@ obs_times <- sort(unique(c(
 
 obs_rows <- tidyr::expand_grid(id = cohort$id, time = obs_times) |>
   dplyr::left_join(cohort |> dplyr::select(id, treatment), by = "id") |>
-  dplyr::mutate(evid = 0L, amt = 0, cmt = "Cc")
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
 
 events <- dplyr::bind_rows(dose_rows, obs_rows) |>
   dplyr::arrange(id, time, dplyr::desc(evid))

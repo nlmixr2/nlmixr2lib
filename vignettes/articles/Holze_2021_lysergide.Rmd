@@ -1,0 +1,467 @@
+---
+title: "Lysergide (LSD) microdose PK and subjective effects (Holze 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lysergide (LSD) microdose PK and subjective effects (Holze 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Lysergic acid diethylamide (LSD, INN lysergide) is a serotonin 5-HT2A agonist
+psychedelic. Holze 2021 gave healthy young adults single oral "microdoses" of
+5, 10 and 20 ug LSD base and placebo in a double-blind four-period crossover at
+Maastricht University, and measured plasma LSD and three subjective-effect
+visual analog scales (VAS) for 6 hours.
+
+The analysis is **two-stage**: every subject and dose was fitted on its own in
+Phoenix WinNonlin, first with a one-compartment PK model (first-order
+absorption, no lag time, first-order elimination) and then, with the predicted
+concentrations held fixed, with the classic PK/PD link model (an effect
+compartment with a first-order equilibration rate constant ke0 and a sigmoid
+Emax model). The paper reports summaries of the individual estimates
+separately for each dose: geometric means of the PK parameters (Table 1) and
+arithmetic means of the PD parameters (Supplementary Table S3). The PK-PD
+model was fitted to each VAS separately, so the paper contributes four model
+files. The covariate `DOSE_LYSERGIDE_UG` selects the 5, 10 or 20 ug row of
+Tables 1 and S3.
+
+```{r models}
+endpoints <- c(
+  Holze_2021_lysergide_anydrugeffect = "anydrugeffectvas",
+  Holze_2021_lysergide_gooddrugeffect = "gooddrugeffectvas",
+  Holze_2021_lysergide_baddrugeffect = "baddrugeffectvas"
+)
+endpoint_label <- c(
+  anydrugeffectvas = "Under the influence",
+  gooddrugeffectvas = "Good drug effect",
+  baddrugeffectvas = "Bad drug effect"
+)
+lsd_models <- c("Holze_2021_lysergide", names(endpoints))
+mods <- lapply(stats::setNames(lsd_models, lsd_models), function(m) {
+  rxode2::rxode(readModelDb(m))
+})
+```
+
+* Citation: `r mods[[1]]$reference`
+* Article: [Clin Pharmacol Ther 2021;109(3):658-666](https://doi.org/10.1002/cpt.2057) (open access)
+* Supplement: Supporting Information (Tables S1-S3 and Figures S1-S13). Table
+  S3 holds the PK-PD parameters; it is embedded in the Word file as a picture,
+  and its values were read from the text drawn in that picture.
+
+```{r description}
+cat(strwrap(mods[["Holze_2021_lysergide"]]$description, 76), sep = "\n")
+```
+
+# Population
+
+Twenty-three healthy adults completed the study (Results, Study sample): 12 men
+and 11 women, age 23 +/- 3 years (19-29), body weight 70 +/- 10 kg (55-87). All
+had used a hallucinogen at least once before. Complete plasma profiles were
+available for 13, 18 and 15 participants after 5, 10 and 20 ug, so the PK rows
+of Table 1 summarise partly different subjects. LSD was given as 0.2, 0.4 or
+0.8 mL of a 25 ug/mL solution of LSD base in ethanol, made up to 1 mL.
+
+```{r population}
+str(mods[["Holze_2021_lysergide"]]$population)
+```
+
+# Source trace
+
+Each `ini()` value carries its source location as an in-file comment. The PK
+layer is identical in all four files.
+
+| Parameter / equation | 5 ug | 10 ug | 20 ug | Source |
+|---|---|---|---|---|
+| `lka`, `lka_dose10`, `lka_dose20` (k01) | 1.9 1/h | 2.3 1/h | 2.2 1/h | Table 1 geometric mean |
+| `lcl`, `lcl_dose10`, `lcl_dose20` (CL/F) | 6.3 L/h | 6.5 L/h | 6.9 L/h | Table 1 geometric mean |
+| `lvc`, `lvc_dose10`, `lvc_dose20` (Vz/F) | 23 L | 25 L | 29 L | Table 1 geometric mean |
+| `emax`, `lec50`, `lhill`, `lke0` (each endpoint, each dose) | see below | see below | see below | Table S3 mean of individual estimates |
+| `propSd`, `addSd_<endpoint>` | 0 (fixed) | 0 (fixed) | 0 (fixed) | not reported |
+| One compartment, first-order absorption, no lag | | | | Methods 'Pharmacokinetic analyses and PK-PD modeling' |
+| `d/dt(effect) <- ke0 * (Cc - effect)`; `E = Emax Ce^gamma / (EC50^gamma + Ce^gamma)` | | | | Methods (classic PK/PD link model, sigmoid Emax) |
+| VAS 0-10 rating carried x 10 as percent of the line | | | | Methods 'Subjective effects' (10-cm lines, 0-10) |
+
+```{r pd-trace}
+dose_lab <- c("5 ug", "10 ug", "20 ug")
+sfx <- c("", "_dose10", "_dose20")
+pd_tab <- dplyr::bind_rows(lapply(names(endpoints), function(m) {
+  th <- mods[[m]]$theta
+  data.frame(
+    endpoint = endpoint_label[[endpoints[[m]]]],
+    dose = dose_lab,
+    Emax10 = th[paste0("emax", sfx)] / 10,
+    EC50 = exp(th[paste0("lec50", sfx)]),
+    gamma = exp(th[paste0("lhill", sfx)]),
+    ke0 = exp(th[paste0("lke0", sfx)])
+  )
+}))
+pd_tab |>
+  dplyr::rename(
+    "Endpoint" = endpoint, "Dose" = dose, "Emax (0-10)" = Emax10,
+    "EC50 (ng/mL)" = EC50, "gamma" = gamma, "ke0 (1/h)" = ke0
+  ) |>
+  knitr::kable(
+    digits = 2, row.names = FALSE,
+    caption = "PD parameters as packaged, Emax shown back on the 0-10 scale of Table S3."
+  )
+```
+
+The table above reproduces Table S3 exactly (EC50, Emax, keo, gamma):
+
+```{r pd-trace-gate}
+tabS3 <- data.frame(
+  Emax10 = c(3.0, 6.0, 8.1, 3.4, 5.6, 7.9, 1.6, 2.3, 3.2),
+  EC50 = c(1.1, 0.92, 0.49, 1.3, 0.86, 0.43, 1.9, 1.6, 1.1),
+  ke0 = c(3.4, 3.2, 4.0, 3.4, 3.2, 3.6, 3.6, 3.2, 4.0),
+  gamma = c(2.3, 2.0, 2.1, 2.1, 2.0, 1.6, 1.4, 2.2, 2.4)
+)
+stopifnot(all(abs(as.matrix(pd_tab[names(tabS3)]) - as.matrix(tabS3)) < 1e-9))
+```
+
+The PK layer is the same in every file:
+
+```{r pk-identical}
+pk_names <- c(
+  "lka", "lka_dose10", "lka_dose20", "lcl", "lcl_dose10", "lcl_dose20",
+  "lvc", "lvc_dose10", "lvc_dose20"
+)
+pk_vals <- sapply(mods, function(m) m$theta[pk_names])
+stopifnot(all(abs(pk_vals - pk_vals[, 1]) < 1e-12))
+exp(pk_vals[, 1])
+```
+
+# Dosing
+
+Doses are entered in ug of LSD base and plasma concentrations come out in
+ng/mL (ug / L); the paper reports pg/mL, so simulated values are multiplied by
+1000 for comparison. The models carry no between-subject variability (see
+Assumptions), so the simulations below are typical-value solves, one subject per
+dose.
+
+```{r doses}
+doses <- data.frame(
+  dose_group = factor(dose_lab, levels = dose_lab),
+  id = 1:3,
+  amt = c(5, 10, 20)
+)
+
+times <- sort(unique(c(seq(0, 1, by = 1 / 60), seq(1, 12, by = 1 / 12))))
+
+# Observation rows sit on the `central` state with dvid = 1: the PK-PD files
+# have two outputs (Cc and the effect), and rxode2 returns both at every
+# observation row.
+ev <- dplyr::bind_rows(lapply(seq_len(nrow(doses)), function(i) {
+  d <- doses[i, ]
+  dplyr::bind_rows(
+    data.frame(id = d$id, time = 0, amt = d$amt, evid = 1L, cmt = "depot", dvid = NA_integer_),
+    data.frame(id = d$id, time = times, amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+  ) |>
+    dplyr::mutate(DOSE_LYSERGIDE_UG = d$amt)
+}))
+
+# The models have no between-subject variability, so rxode2's warning about a
+# multi-subject solve without omega is expected and muffled here only.
+solve_model <- function(m) {
+  s <- withCallingHandlers(
+    rxode2::rxSolve(mods[[m]], ev, keep = "DOSE_LYSERGIDE_UG"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+  as.data.frame(s) |>
+    dplyr::mutate(dose_group = doses$dose_group[match(id, doses$id)])
+}
+```
+
+# Pharmacokinetics
+
+## Closed-form checks
+
+For a one-compartment model with first-order absorption, AUC = Dose / CL and
+t1/2 = ln 2 / (CL / V) exactly. Table 1 reports both, so a transcription error
+in CL/F, Vz/F or the dose units shows here directly.
+
+```{r closed-form}
+p <- exp(pk_vals[, 1])
+cf <- data.frame(
+  dose_group = doses$dose_group,
+  cl = p[c("lcl", "lcl_dose10", "lcl_dose20")],
+  vc = p[c("lvc", "lvc_dose10", "lvc_dose20")],
+  ka = p[c("lka", "lka_dose10", "lka_dose20")],
+  row.names = NULL
+) |>
+  dplyr::mutate(
+    kel = cl / vc,
+    auc_pg = 1000 * doses$amt / cl,
+    half.life = log(2) / kel,
+    tmax = log(ka / kel) / (ka - kel)
+  )
+cf
+# Table 1: lambda z 0.27 / 0.26 / 0.24 1/h, t1/2 2.5 / 2.7 / 2.9 h,
+# AUCinf 800 / 1544 / 2912 pg*h/mL.
+stopifnot(
+  all(abs(cf$kel - c(0.27, 0.26, 0.24)) < 0.006),
+  all(abs(cf$half.life / c(2.5, 2.7, 2.9) - 1) < 0.03),
+  all(abs(cf$auc_pg / c(800, 1544, 2912) - 1) < 0.01)
+)
+```
+
+## PKNCA against Table 1
+
+```{r pknca}
+sim_pk <- solve_model("Holze_2021_lysergide")
+
+conc <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc_pg = 1000 * Cc) |>
+  dplyr::select(id, time, Cc_pg, dose_group)
+conc <- dplyr::bind_rows(
+  conc,
+  conc |> dplyr::distinct(id, dose_group) |> dplyr::mutate(time = 0, Cc_pg = 0)
+) |>
+  dplyr::distinct(id, dose_group, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+dose_df <- doses |>
+  dplyr::mutate(time = 0) |>
+  dplyr::select(id, time, amt, dose_group)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc_pg ~ time | dose_group + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | dose_group + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+tab1 <- data.frame(
+  dose_group = dose_lab,
+  cmax = c(151, 279, 500),
+  tmax = c(1.1, 1.0, 1.1),
+  aucinf.obs = c(800, 1544, 2912),
+  half.life = c(2.5, 2.7, 2.9)
+)
+cmp_pk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca,
+  reference = tab1,
+  by = "dose_group",
+  units = c(cmax = "pg/mL", tmax = "h", aucinf.obs = "h*pg/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_pk,
+  caption = paste(
+    "Typical-value model vs Table 1 geometric means of the individual",
+    "compartmental estimates. * differs from the reference by more than 20%."
+  )
+)
+```
+
+```{r pknca-gate}
+nca_df <- as.data.frame(nca) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::mutate(dose_group = as.character(dose_group)) |>
+  dplyr::select(dose_group, PPTESTCD, PPORRES) |>
+  dplyr::left_join(
+    tidyr::pivot_longer(tab1, -dose_group, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("dose_group", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES / ref - 1))
+nca_df
+# AUC and t1/2 are exact functions of CL/F and Vz/F. Cmax and tmax depend on
+# k01, whose geometric mean does not commute with the Cmax / tmax formulas,
+# and the Table 1 values are geometric means of the individual Cmax / tmax.
+stopifnot(
+  all(abs(nca_df$pct_diff[nca_df$PPTESTCD == "aucinf.obs"]) < 2),
+  all(abs(nca_df$pct_diff[nca_df$PPTESTCD == "half.life"]) < 3),
+  all(abs(nca_df$pct_diff[nca_df$PPTESTCD %in% c("cmax", "tmax")]) < 15)
+)
+```
+
+The typical-value Cmax is 4-9% above the Table 1 geometric means (157 vs 151,
+303 vs 279 and 527 vs 500 pg/mL). That is the expected gap between the curve
+at the geometric-mean parameters and the geometric mean of individual Cmax
+values: k01 varies up to sixty-fold between subjects (0.41-27 1/h), and Cmax is
+concave in k01. The typical half-life follows the compartmental Table 1 values
+(2.5-2.9 h); the noncompartmental half-lives in Table S1 are longer (3.0, 3.3
+and 3.6 h), which the authors attribute to the terminal phase being better
+captured without the model (Discussion).
+
+## Concentration-time profiles (Figure 1a)
+
+```{r fig1a, fig.cap = "Replicates Figure 1a of Holze 2021: plasma LSD after 5, 10 and 20 ug orally, typical-value model. The published panel shows the mean of the individual model predictions and the mean +/- SEM of the observed concentrations (peaks about 160, 280 and 510 pg/mL)."}
+sim_pk |>
+  dplyr::filter(time <= 6) |>
+  ggplot(aes(time, 1000 * Cc, colour = dose_group)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "LSD (pg/mL)", colour = "Dose") +
+  theme_bw()
+```
+
+Plasma exposure is dose proportional, as the paper concludes:
+
+```{r dose-prop}
+dn <- nca_df |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::mutate(auc_per_ug = PPORRES / c(5, 10, 20)[match(dose_group, dose_lab)])
+dn
+stopifnot(diff(range(dn$auc_per_ug)) / mean(dn$auc_per_ug) < 0.15)
+```
+
+# Pharmacodynamics
+
+```{r pd-solve}
+sim_pd <- dplyr::bind_rows(lapply(names(endpoints), function(m) {
+  s <- solve_model(m)
+  data.frame(
+    id = s$id, time = s$time, Cc = s$Cc, Ce = s$effect,
+    value = s[[endpoints[[m]]]], endpoint = endpoints[[m]],
+    dose_group = s$dose_group
+  )
+}))
+```
+
+## Effect-time curves (Figures 2a, 3a and 4a)
+
+The VAS outputs are in percent of the line; the figure divides by 10 to show
+the 0-10 scale of the paper.
+
+```{r fig-effects, fig.height = 7, fig.cap = "Replicates panels a of Figures 2-4 of Holze 2021: typical-value predicted VAS rating by dose. The published panels show the mean of the individual model-predicted curves (peaks about 0.5, 1.25 and 3.4 for 'under the influence' at 5, 10 and 20 ug)."}
+sim_pd |>
+  dplyr::filter(time <= 6) |>
+  dplyr::mutate(endpoint = factor(endpoint_label[endpoint], levels = endpoint_label)) |>
+  ggplot(aes(time, value / 10, colour = dose_group)) +
+  geom_line() +
+  facet_wrap(~endpoint, ncol = 1) +
+  coord_cartesian(ylim = c(0, 10)) +
+  labs(x = "Time (h)", y = "VAS rating (0-10)", colour = "Dose") +
+  theme_bw()
+```
+
+## Peak effects against Table 2 and Table S2
+
+Table 2 gives the mean of the individual model-predicted 'under the influence'
+maxima (0.57, 1.4 and 3.6 on the 0-10 scale); Table S2 gives the mean observed
+peak ratings of all three scales.
+
+```{r peaks}
+peaks <- sim_pd |>
+  dplyr::group_by(endpoint, dose_group) |>
+  dplyr::summarise(
+    peak = max(value) / 10,
+    tpeak = time[which.max(value)],
+    .groups = "drop"
+  )
+ref_peaks <- data.frame(
+  endpoint = rep(names(endpoint_label), each = 3),
+  dose_group = factor(rep(dose_lab, 3), levels = dose_lab),
+  tableS2 = c(0.7, 1.7, 3.8, 0.9, 2.2, 4.2, 0.1, 0.3, 0.7),
+  table2 = c(0.57, 1.4, 3.6, rep(NA, 6))
+)
+peak_cmp <- dplyr::left_join(peaks, ref_peaks, by = c("endpoint", "dose_group"))
+peak_cmp |>
+  dplyr::mutate(endpoint = endpoint_label[endpoint]) |>
+  dplyr::rename(
+    "Endpoint" = endpoint, "Dose" = dose_group,
+    "Typical peak (0-10)" = peak, "Typical peak time (h)" = tpeak,
+    "Observed mean peak, Table S2" = tableS2,
+    "Mean predicted peak, Table 2" = table2
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value peak ratings vs the published means.")
+```
+
+At 20 ug, where most participants responded, the typical curve peaks close to
+the published means (4.3 vs 3.6 for 'under the influence', 4.5 vs 4.2 for
+'good drug effect'). At 5 and 10 ug, and for 'bad drug effect' at every dose,
+it lies far below them. The mean EC50 at those doses (0.9-1.9 ng/mL) is several
+times the typical effect-site concentration (at most 0.29 ng/mL at 10 ug),
+so the curve at the average parameters barely rises, while the
+published means are carried by the few participants with a low EC50 who rated
+an effect at all (Table 2 could define onset and offset in only 4 of 13
+subjects at 5 ug and 13 of 18 at 10 ug). The checks below test what the typical
+curves must reproduce: the 20 ug 'under the influence' and 'good drug effect'
+peaks within 30% of the published means, effects that rise with dose, and a
+peak delayed behind the plasma peak by the effect-site equilibration. The
+typical curve peaks at 1.5 h, earlier than the mean time to maximal effect of
+the individual curves in Table 2 (1.5, 2.5 and 2.3 h); as with the magnitude,
+a mean over individual curves with widely spread ke0 and EC50 is not the
+curve at the mean parameters.
+
+```{r effect-gates}
+pk20 <- peak_cmp$endpoint != "baddrugeffectvas" & peak_cmp$dose_group == "20 ug"
+stopifnot(
+  all(abs(peak_cmp$peak[pk20] / peak_cmp$tableS2[pk20] - 1) < 0.3),
+  abs(peak_cmp$peak[pk20 & peak_cmp$endpoint == "anydrugeffectvas"] / 3.6 - 1) < 0.3
+)
+for (ep in names(endpoint_label)) {
+  x <- peak_cmp[peak_cmp$endpoint == ep, ]
+  stopifnot(!is.unsorted(x$peak[order(x$dose_group)]))
+  stopifnot(all(x$tpeak[order(x$dose_group)] > cf$tmax))
+}
+```
+
+## Hysteresis
+
+```{r hysteresis, fig.cap = "'Under the influence' against plasma LSD at 20 ug, typical-value model. The loop runs counterclockwise because the effect site lags plasma (ke0 4.0 1/h)."}
+sim_pd |>
+  dplyr::filter(endpoint == "anydrugeffectvas", dose_group == "20 ug", time <= 6) |>
+  ggplot(aes(1000 * Cc, value / 10)) +
+  geom_path() +
+  labs(x = "LSD (pg/mL)", y = "Under the influence (0-10)") +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Two-stage source, typical values only.** Holze 2021 fitted each subject
+  and dose individually and reported summaries of the individual estimates,
+  so the models carry no between-subject variability. PK parameters are the
+  Table 1 geometric means and PD parameters the Table S3 arithmetic means. The
+  95% confidence intervals, ranges and standard deviations of the individual
+  estimates were not converted into between-subject variances: an
+  individual-fit spread mixes true variability with estimation error and is
+  not a population-model omega. Combining a mean PD parameter set with the
+  geometric-mean PK gives a typical curve, which differs systematically from
+  the mean of individual curves the paper plots, as the tables above show.
+* **Per-dose parameter sets.** The paper gives no pooled estimate, so
+  `DOSE_LYSERGIDE_UG` selects the published row for 5, 10 or 20 ug by exact
+  match, and any other value takes the 5 ug row. The authors concluded the PK
+  is dose proportional; the differences between the PK rows (CL/F 6.3-6.9 L/h,
+  Vz/F 23-29 L) lie within overlapping confidence intervals and are not a
+  modelled dose effect. The PD rows differ more (EC50 falls and Emax rises with
+  dose), which reflects the individual fits rather than a mechanism. Other
+  doses should not be simulated with these models.
+* **VAS scale.** The paper rates each VAS on a 10-cm line read 0-10 and bounds
+  Emax to 0-10. The library's VAS outputs are in percent of the line (0-100),
+  so the Table S3 Emax values are carried x 10; EC50, gamma and ke0 are
+  unchanged.
+* **Absolute ratings, zero baseline.** The methods describe the PK-PD fits on
+  the observed ratings, with no placebo subtraction (Figures 2-4 plot placebo
+  separately), and Table S3 has no baseline parameter, so each model has a zero
+  baseline. Placebo ratings were low (Table S2 peak means 0.1-0.6).
+* **EC50 units.** Table S3 prints EC50 in ng/mL while Table 1 reports plasma
+  LSD in pg/mL. The models use ng/mL throughout; with that reading the 20 ug
+  typical curve reproduces the published mean peak, which a 1000-fold unit
+  error could not.
+* **Residual errors fixed at zero.** The paper does not describe the residual
+  error models or report their magnitudes; `propSd` (PK) and
+  `addSd_<endpoint>` (PD) are fixed-at-zero placeholders.
+* **Dose units.** Doses are ug of LSD base. About 1.23-1.33 ug of LSD tartrate
+  corresponds to 1 ug of base (Methods, Study drugs); a tartrate dose must be
+  converted before use. Table 1 AUC equals the nominal dose divided by CL/F to
+  within 1%, so the nominal doses are the ones the analysis used.
+* **Sample sizes.** Table S1 lists 14 participants at 20 ug where Table 1 lists
+  15; the packaged PK uses Table 1.

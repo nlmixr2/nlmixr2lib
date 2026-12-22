@@ -36,6 +36,7 @@ vanRongen_2017_midazolam <- function() {
   )
   vignette <- "vanRongen_2017_midazolam"
   units <- list(time = "min", dosing = "ug", concentration = "microgram/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -157,7 +158,7 @@ vanRongen_2017_midazolam <- function() {
 
     # TBW power exponent on CL in obese adolescents.
     e_wt_cl_adol <- 1.2
-    label("Power exponent of (WT / 104.7) on CL in obese adolescents")       # Table 2 final W = 1.2 (RSE 31%)
+    label("Power exponent of (WT / 104.7) on CL in obese adolescents (unitless)")       # Table 2 final W = 1.2 (RSE 31%)
 
     # Clearance for morbidly obese adult cohort (no TBW dependency in Final
     # model; "No significant trend was found for TBW and clearance in the
@@ -191,7 +192,7 @@ vanRongen_2017_midazolam <- function() {
     # to adolescents; "Nor for TBW and peripheral volume of distribution of
     # midazolam in the obese adolescents (p > 0.05)" per Results 3.2).
     e_wt_vp_adult <- 3.3
-    label("Power exponent of (WT / 141.8) on Vp in morbidly obese adults")   # Table 2 final X = 3.3 (RSE 33%)
+    label("Power exponent of (WT / 141.8) on Vp in morbidly obese adults (unitless)")   # Table 2 final X = 3.3 (RSE 33%)
 
     # Inter-compartmental clearance (shared across cohorts).
     lq           <- log(1.14)

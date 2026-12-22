@@ -308,7 +308,7 @@ Li_2026_etranacogene <- function() {
     ),
     TRANSDUCED_FRAC = list(
       description = "Fraction of hepatocytes transduced by AAV at treatment (Table S2 initially_transduced_cells, 10-70%, as a fraction).",
-      units = "fraction",
+      units = "(fraction)",
       type = "continuous",
       source_name = "initially_transduced_cells"
     ),

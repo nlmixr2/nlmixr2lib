@@ -183,8 +183,8 @@ Downes_2023_vancomycin_full <- function() {
     # error. Pmetrics forms the SD as a LINEAR sum of the additive and
     # proportional parts, which is nlmixr2's combined1() error structure, not
     # the default quadrature combination.
-    addSd  <- fixed(1.5); label("Additive residual SD (ug/mL); assay C0, gamma assumed 1")           # Methods 2.3: C0 = 1.5 (half the 3.0 ug/mL LLOQ)
-    propSd <- fixed(0.1); label("Proportional residual SD (fraction); assay C1, gamma assumed 1")    # Methods 2.3: C1 = 0.1 (10% assay CV)
+    addSd  <- fixed(1.5); label("Additive residual SD; assay C0, gamma assumed 1 (ug/mL)")           # Methods 2.3: C0 = 1.5 (half the 3.0 ug/mL LLOQ)
+    propSd <- fixed(0.1); label("Proportional residual SD; assay C1, gamma assumed 1 (fraction)")    # Methods 2.3: C1 = 0.1 (10% assay CV)
   })
   model({
     # Individual PK parameters (Downes 2023 Table 2 footnote):

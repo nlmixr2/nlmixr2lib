@@ -271,7 +271,7 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     # to match the deposited code (e.g. PF = 0.05 / RGCDCA).
     # =====================================================================
     RGCDCA <- fixed(0.55)
-    label("GCDCA blood:plasma ratio (1 - Hct, assumption)") # Suppl. II, RGCDCA; Table 1
+    label("GCDCA blood:plasma ratio; 1 - Hct, assumption (unitless)") # Suppl. II, RGCDCA; Table 1
     PFnum <- fixed(0.05)
     label("GCDCA fat:plasma partition numerator (unitless)") # Suppl. II, PF = 0.05 / RGCDCA
     PLnum <- fixed(0.09)
@@ -289,27 +289,27 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     Ka <- fixed(1.047)
     label("GCDCA absorption rate, intestinal lumen to liver (1/h)") # Suppl. II, ka (fitted; Hepner 1977, De Leon 1978)
     KsPerH <- fixed(46.8)
-    label("GCDCA de novo hepatic synthesis rate (umol/h, before sens scaling)") # Suppl. II, Ks = 0.78 * 60 (Kullak-Ublick 2004)
+    label("GCDCA de novo hepatic synthesis rate; before sens scaling (umol/h)") # Suppl. II, Ks = 0.78 * 60 (Kullak-Ublick 2004)
     VmaxBSEPc <- fixed(5.848)
-    label("BSEP Vmax for GCDCA efflux (umol/min/mg BSEP)") # Suppl. II, VmaxBSEPc (Kis 2009, +cholesterol)
+    label("BSEP Vmax for GCDCA efflux; mg BSEP (umol/min/mg)") # Suppl. II, VmaxBSEPc (Kis 2009, +cholesterol)
     KmBSEP <- fixed(4.3)
     label("BSEP Michaelis constant for GCDCA efflux (umol/L)") # Suppl. II, KmBSEP (Kis 2009)
     aBSEP <- fixed(0.839)
-    label("BSEP protein abundance (pmol/10^6 hepatocytes; reference individual)") # Suppl. II, deterministic aBSEP = 0.839 (Burt 2016)
+    label("BSEP protein abundance; hepatocytes; reference individual (pmol/(10^6 cells))") # Suppl. II, deterministic aBSEP = 0.839 (Burt 2016)
     MWBSEP <- fixed(140000)
     label("BSEP molecular weight (g/mol)") # Suppl. II, 140 kDa
     Hep <- fixed(99)
-    label("Hepatocellularity (10^6 hepatocytes/g liver)") # Suppl. II, Hep (Barter 2007)
+    label("Hepatocellularity; hepatocytes, liver (10^6 cells/g)") # Suppl. II, Hep (Barter 2007)
     liverGPerKg <- fixed(20)
     label("Liver weight per kg body weight (g/kg)") # Suppl. II, WL = 20 * BW (Soars 2002)
     QIbfrac <- fixed(0.5)
     label("Fraction of biliary GCDCA going directly to intestinal lumen (unitless)") # Suppl. II, QIb (Molino 1986)
     CBfs0 <- fixed(2.4)
-    label("Fasting systemic plasma GCDCA concentration (umol/L, before sens scaling)") # Suppl. II, CBfs (Garcia-Canaveras 2012)
+    label("Fasting systemic plasma GCDCA concentration; before sens scaling (umol/L)") # Suppl. II, CBfs (Garcia-Canaveras 2012)
     Gdose0 <- fixed(3020)
-    label("Gall-bladder GCDCA content at start (umol, before sens scaling)") # Suppl. II, Gdose = 3020 (Sips 2018)
+    label("Gall-bladder GCDCA content at start; before sens scaling (umol)") # Suppl. II, Gdose = 3020 (Sips 2018)
     sens <- fixed(1)
-    label("Empirical total-BA-pool scaling factor (unitless; 0.5 / 1 / 1.5 scenarios)") # Suppl. II, sens (reference individual = 1)
+    label("Empirical total-BA-pool scaling factor; 0.5 / 1 / 1.5 scenarios (unitless)") # Suppl. II, sens (reference individual = 1)
 
     # =====================================================================
     # BSEP inhibition constants -- Suppl. II (Fattinger 2001; taurocholate
@@ -339,7 +339,7 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     # RO 47-8634 (desmethyl bosentan) physicochemical parameters -- Suppl. II.
     # =====================================================================
     RDES <- fixed(0.55)
-    label("RO 47-8634 blood:plasma ratio (1 - Hct, assumption)") # Suppl. II, RDES; Table 1
+    label("RO 47-8634 blood:plasma ratio; 1 - Hct, assumption (unitless)") # Suppl. II, RDES; Table 1
     PFdesNum <- fixed(0.06)
     label("RO 47-8634 fat:plasma partition numerator (unitless)") # Suppl. II, PFDES = 0.06 / RDES
     PLdesNum <- fixed(0.15)
@@ -365,17 +365,17 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     MPPGL <- fixed(32)
     label("Microsomal protein per gram of liver (mg/g)") # Suppl. II, MPPGL (Barter 2007)
     VmaxOHc <- fixed(16.4)
-    label("Unscaled Vmax, RO 48-5033 (hydroxy-bosentan) formation (pmol/min/mg microsomal protein)") # Suppl. II, VmaxOHc (Sato 2018)
+    label("Unscaled Vmax, RO 48-5033 (hydroxy-bosentan) formation; per mg microsomal protein (pmol/min/mg)") # Suppl. II, VmaxOHc (Sato 2018)
     VmaxDESc <- fixed(7.53)
-    label("Unscaled Vmax, RO 47-8634 (desmethyl-bosentan) formation (pmol/min/mg microsomal protein)") # Suppl. II, VmaxDESc (Sato 2018)
+    label("Unscaled Vmax, RO 47-8634 (desmethyl-bosentan) formation; per mg microsomal protein (pmol/min/mg)") # Suppl. II, VmaxDESc (Sato 2018)
     KmOH <- fixed(6.4)
     label("Km, RO 48-5033 formation (umol/L)") # Suppl. II, KmOH (Sato 2018)
     KmDES <- fixed(4.8)
     label("Km, RO 47-8634 formation (umol/L)") # Suppl. II, KmDES (Sato 2018)
     CLOHc <- fixed(0.158)
-    label("Unscaled non-saturable clearance, RO 48-5033 pathway (uL/min/mg microsomal protein)") # Suppl. II, CLOHc (Sato 2018)
+    label("Unscaled non-saturable clearance, RO 48-5033 pathway; per mg microsomal protein (uL/min/mg)") # Suppl. II, CLOHc (Sato 2018)
     CLDESc <- fixed(0.273)
-    label("Unscaled non-saturable clearance, RO 47-8634 pathway (uL/min/mg microsomal protein)") # Suppl. II, CLDESc (Sato 2018)
+    label("Unscaled non-saturable clearance, RO 47-8634 pathway; per mg microsomal protein (uL/min/mg)") # Suppl. II, CLDESc (Sato 2018)
   })
 
   model({

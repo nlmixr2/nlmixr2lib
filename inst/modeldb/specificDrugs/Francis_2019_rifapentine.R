@@ -234,7 +234,7 @@ Francis_2019_rifapentine <- function() {
     # closed form evaluates the gamma density at non-integer n.
 
     lfdepot <- fixed(log(1))
-    label("Rifapentine reference oral bioavailability F (unitless anchor of 1)")
+    label("Rifapentine reference oral bioavailability F; anchor of 1 (fraction)")
     # Francis 2019 Table 2 row 'F' = '1 (fixed)'. The reference is an
     # HIV-negative RIFAQUIN participant; the HIV and study effects below are
     # applied multiplicatively to this anchor.

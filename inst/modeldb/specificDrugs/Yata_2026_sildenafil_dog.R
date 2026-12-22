@@ -267,7 +267,7 @@ Yata_2026_sildenafil_dog <- function() {
     # model therefore return IPRED-level concentrations with between-subject
     # variability but no residual scatter. See the vignette Errata.
     # ========================================================================
-    propSd <- fixed(0); label("Proportional residual SD (fraction; 0 -- magnitude not reported in the source)")  # Yata 2026 Equation (3) gives the proportional form Cobs = Cpred * (1 + epsilon) but no value for sigma; Table 1 reports no residual-error row
+    propSd <- fixed(0); label("Proportional residual SD; 0 -- magnitude not reported in the source (fraction)")  # Yata 2026 Equation (3) gives the proportional form Cobs = Cpred * (1 + epsilon) but no value for sigma; Table 1 reports no residual-error row
   })
 
   model({

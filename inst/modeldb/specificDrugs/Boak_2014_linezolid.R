@@ -39,6 +39,7 @@ Boak_2014_linezolid <- function() {
     concentration = "mg/L",
     platelet = "10^9 cells/L"
   )
+  dosing <- "lat1"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -194,8 +195,8 @@ Boak_2014_linezolid <- function() {
     # Absorption chain: dose -> lat1 -> lat2 -> lat3 -> depot -> central.
     # k_lag = 3 / T_lag (per-compartment rate for the lat chain, so total mean
     # transit through the three lat compartments equals T_lag).
-    ltlag       <- log(69.2)   ; label("Mean absorption lag time (min); k_lag = 3/T_lag applied per lat compartment")   # Boak 2014 Table 2 (T_lag)
-    ltabs       <- log(10.3)   ; label("Absorption half-life (min); ka = ln(2)/Tabs applied to depot -> central")       # Boak 2014 Table 2 (T_abs1/2)
+    ltlag       <- log(69.2)   ; label("Mean absorption lag time; k_lag = 3/T_lag applied per lat compartment (min)")   # Boak 2014 Table 2 (T_lag)
+    ltabs       <- log(10.3)   ; label("Absorption half-life; ka = ln(2)/Tabs applied to depot -> central (min)")       # Boak 2014 Table 2 (T_abs1/2)
 
     # Composite total clearance CL = F_Size_CL * (CL_NR + CL_R * RF); CL_NR
     # and CL_R are reported separately in Table 2 at WT_STD = 65 kg and RF = 1.
@@ -211,15 +212,15 @@ Boak_2014_linezolid <- function() {
     # ---- PD (platelet-turnover) structural parameters (Boak 2014 Table 2) ----
     lrbase      <- log(252)    ; label("Steady-state platelet baseline Base_PL (10^9/L)")                                              # Boak 2014 Table 2 (Base_PL)
     lec50       <- log(8.06)   ; label("IC50 for inhibition of precursor synthesis (Imax fixed to 1) (mg/L)")                          # Boak 2014 Table 2 (IC50)
-    lmtt_pre    <- log(7.68)   ; label("Mean transit time for the 15-compartment precursor chain MTT_Pre (days); ktr = 15/MTT_Pre")    # Boak 2014 Table 2 (MTT_Pre)
-    lmtt_pl     <- log(6.80)   ; label("Mean life span for the 15-compartment platelet chain MTT_PL (days); kout = 15/MTT_PL")         # Boak 2014 Table 2 (MTT_PL)
+    lmtt_pre    <- log(7.68)   ; label("Mean transit time for the 15-compartment precursor chain MTT_Pre; ktr = 15/MTT_Pre (day)")    # Boak 2014 Table 2 (MTT_Pre)
+    lmtt_pl     <- log(6.80)   ; label("Mean life span for the 15-compartment platelet chain MTT_PL; kout = 15/MTT_PL (day)")         # Boak 2014 Table 2 (MTT_PL)
     lgamma      <- log(1.02)   ; label("Feedback exponent gamma in (Base_PL/PL)^gamma stimulation of precursor synthesis (unitless)")  # Boak 2014 Table 2 (gamma)
 
     # F_Ini_Pre and F_Ini_PL scale the initial precursor and platelet pools
     # away from steady state at time zero. Typical values are fixed at 1
     # (Boak 2014 Table 2 footnote d) with estimated BSV.
-    lfini_pre   <- fixed(log(1)) ; label("Initial-condition scale factor F_Ini_Pre for precursors (typical)")               # Boak 2014 Table 2 (F_Ini_Pre)
-    lfini_pl    <- fixed(log(1)) ; label("Initial-condition scale factor F_Ini_PL for platelets (typical)")                 # Boak 2014 Table 2 (F_Ini_PL)
+    lfini_pre   <- fixed(log(1)) ; label("Initial-condition scale factor F_Ini_Pre for precursors; typical (unitless)")               # Boak 2014 Table 2 (F_Ini_Pre)
+    lfini_pl    <- fixed(log(1)) ; label("Initial-condition scale factor F_Ini_PL for platelets; typical (unitless)")                 # Boak 2014 Table 2 (F_Ini_PL)
 
     # ---- Inter-individual variability ----
     # BSV values in Boak 2014 Table 2 are reported as decimal CV (confirmed

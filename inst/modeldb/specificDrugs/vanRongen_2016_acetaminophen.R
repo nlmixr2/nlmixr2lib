@@ -98,7 +98,7 @@ vanRongen_2016_acetaminophen <- function() {
     # central + peripheral volumes (5.66 L FIX per Methods page 836; cites
     # Liukas 2011 / ref [31]).
     lvc_sulf   <- fixed(log(5.66))  ; label("Sulphate central volume of distribution (L)")                          # Methods page 836: V_sulphate,central = V_sulphate,peripheral = 5.66 L FIX, citing Liukas 2011 (ref 31)
-    lvp_sulf   <- fixed(log(5.66))  ; label("Sulphate peripheral volume of distribution (L, equal to central)")      # Methods page 836: V_sulphate,central = V_sulphate,peripheral
+    lvp_sulf   <- fixed(log(5.66))  ; label("Sulphate peripheral volume of distribution; equal to central (L)")      # Methods page 836: V_sulphate,central = V_sulphate,peripheral
     lq_sulf    <- log(0.339) ; label("Sulphate inter-compartmental clearance Q (L/min)")                                   # Table 2 final Q = 0.339 L/min (RSE 19.6%)
     lcle_sulf  <- log(0.096) ; label("Sulphate elimination clearance (L/min)")                                             # Table 2 final CLE_{sulph} = 0.096 L/min (RSE 3.4%)
 
@@ -113,13 +113,13 @@ vanRongen_2016_acetaminophen <- function() {
     # rate constant, and glucuronide elimination CL); one is on TBW (the
     # glucuronide volume of distribution). All exponents are fitted with
     # RSE reported in Table 2, so they are estimated (no fixed()).
-    e_lbm_vc          <- 0.90  ; label("Power exponent of LBW on parent V")                                                # Table 2 final S = 0.90 (RSE 17.4%)
-    e_lbm_cl_gluc     <- 1.33  ; label("Power exponent of LBW on glucuronidation formation CL")                            # Table 2 final T = 1.33 (RSE 17%)
-    e_lbm_cl_sulf     <- 0.92  ; label("Power exponent of LBW on sulphation formation CL")                                 # Table 2 final U = 0.92 (RSE 19.9%)
-    e_lbm_cl_cysmer   <- 0.67  ; label("Power exponent of LBW on CYP2E1 formation CL")                                     # Table 2 final W = 0.67 (RSE 27.4%)
-    e_wt_vc_gluc      <- 0.55  ; label("Power exponent of TBW on glucuronide volume of distribution")                      # Table 2 final X = 0.55 (RSE 23.3%)
-    e_lbm_ktr_cysmer  <- 1.1   ; label("Power exponent of LBW on CYP2E1 transit rate constant")                            # Table 2 final Y = 1.1 (RSE 33%)
-    e_lbm_cle_gluc    <- 0.89  ; label("Power exponent of LBW on glucuronide elimination CL")                              # Table 2 final Z = 0.89 (RSE 31%)
+    e_lbm_vc          <- 0.90  ; label("Power exponent of LBW on parent V (unitless)")                                                # Table 2 final S = 0.90 (RSE 17.4%)
+    e_lbm_cl_gluc     <- 1.33  ; label("Power exponent of LBW on glucuronidation formation CL (unitless)")                            # Table 2 final T = 1.33 (RSE 17%)
+    e_lbm_cl_sulf     <- 0.92  ; label("Power exponent of LBW on sulphation formation CL (unitless)")                                 # Table 2 final U = 0.92 (RSE 19.9%)
+    e_lbm_cl_cysmer   <- 0.67  ; label("Power exponent of LBW on CYP2E1 formation CL (unitless)")                                     # Table 2 final W = 0.67 (RSE 27.4%)
+    e_wt_vc_gluc      <- 0.55  ; label("Power exponent of TBW on glucuronide volume of distribution (unitless)")                      # Table 2 final X = 0.55 (RSE 23.3%)
+    e_lbm_ktr_cysmer  <- 1.1   ; label("Power exponent of LBW on CYP2E1 transit rate constant (unitless)")                            # Table 2 final Y = 1.1 (RSE 33%)
+    e_lbm_cle_gluc    <- 0.89  ; label("Power exponent of LBW on glucuronide elimination CL (unitless)")                              # Table 2 final Z = 0.89 (RSE 31%)
 
     # Inter-individual variability. Table 2 reports IIV as CV% on the
     # log-normal scale; the internal variance is omega^2 = log(1 + CV^2).

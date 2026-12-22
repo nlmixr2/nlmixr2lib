@@ -46,7 +46,7 @@ Sten_2023_givosiran_che <- function() {
     lka <- log(0.0787); label("Absorption rate constant (1/h)") # Supplementary Table S4, 1st givosiran column: Ka = 0.0787 (SE 0.014) 1/h
     lcl <- log(45.5); label("Apparent clearance CL/F (L/h)") # Supplementary Table S4, 1st givosiran column: CL/F = 45.5 (SE 5.6) L/h
     lvc <- log(27.4); label("Apparent volume of distribution V/F (L)") # Supplementary Table S4, 1st givosiran column: V/F = 27.4 (SE 7.2) L
-    propSd <- fixed(0); label("Proportional residual error (fraction); not reported by Sten 2023")
+    propSd <- fixed(0); label("Proportional residual error; not reported by Sten 2023 (fraction)")
   })
 
   model({

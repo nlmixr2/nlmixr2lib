@@ -67,7 +67,7 @@ CarlssonPetri_2015_liraglutide <- function() {
     # adult liraglutide popPK model of ref [8] and re-fitted to the pooled
     # three-trial dataset (Methods Sect. 2.2).
     lka <- log(0.0657); label("Absorption rate constant (1/h)") # ESM Table 1 'KA', full model 0.0657, RSE 6 % (base model 0.0657, RSE 7 %). The table's unit column reads 'L/h', which is a typographical error: a first-order absorption rate constant is 1/h. Confirmed by magnitude, ln(2)/0.0657 = 10.6 h absorption half-life, consistent with liraglutide's ~8-12 h tmax and with the sibling Overgaard 2016 value of 0.0806 1/h.
-    lcl <- log(1.06); label("Apparent clearance CL/F (L/h) for the reference subject") # ESM Table 1 'CL/F', full model 1.06, RSE 10 % (base model 1.49, RSE 9 %). Table footnote: 'Reference value corresponding to an adult female subject weighing 90 kg.'
+    lcl <- log(1.06); label("Apparent clearance CL/F for the reference subject (L/h)") # ESM Table 1 'CL/F', full model 1.06, RSE 10 % (base model 1.49, RSE 9 %). Table footnote: 'Reference value corresponding to an adult female subject weighing 90 kg.'
     lvc <- log(15.3); label("Apparent volume of distribution V/F (L)") # ESM Table 1 'V/F', full model 15.3, RSE 19 % (base model 18.1, RSE 15 %). No covariate effects were estimated on V/F.
     lfdepot <- fixed(log(1)); label("Bioavailability of the subcutaneous depot (fraction)") # ESM Table 1 'F', reported as '1 (fixed)' in both the full and base models. CL/F and V/F are therefore apparent parameters and F carries no additional information; it is encoded explicitly to preserve the published fixed status.
 
@@ -78,8 +78,8 @@ CarlssonPetri_2015_liraglutide <- function() {
     # main text prints in Results (see the trailing comments and the vignette's
     # source-trace table).
     e_wt_cl <- 0.929; label("Body weight power exponent on CL/F (unitless)") # ESM Table 1 'Cov CL-BWT', 0.929, RSE 15 %; applied as (WT/90)^e_wt_cl. Falsified against Results: AUC24 ratio at 53 kg = (53/90)^-0.929 = 1.635 versus the printed '64 % higher', and at 216 kg = (216/90)^-0.929 = 0.443 versus the printed '56 % lower'.
-    e_male_cl <- 0.365; label("Log-scale male sex effect on CL/F") # ESM Table 1 'Cov CL-Gen', 0.365, RSE 29 %; applied as exp(e_male_cl * (1 - SEXF)) because female is the reference. Falsified against Results: male AUC24 ratio = exp(-0.365) = 0.694 versus the printed 'a 31 % lower drug exposure compared with the reference female subject of the same body weight'.
-    e_child_cl <- 0.107; label("Log-scale pediatric age-category effect on CL/F") # ESM Table 1 'Cov CL-AGEgr', 0.107, RSE 91 %; applied as exp(e_child_cl * CHILD) because adult is the reference. Falsified against Results: pediatric AUC24 ratio = exp(-0.107) = 0.899 versus the printed '10 % decrease in AUC24 compared with an adult subject of the same weight and gender'.
+    e_male_cl <- 0.365; label("Log-scale male sex effect on CL/F (unitless)") # ESM Table 1 'Cov CL-Gen', 0.365, RSE 29 %; applied as exp(e_male_cl * (1 - SEXF)) because female is the reference. Falsified against Results: male AUC24 ratio = exp(-0.365) = 0.694 versus the printed 'a 31 % lower drug exposure compared with the reference female subject of the same body weight'.
+    e_child_cl <- 0.107; label("Log-scale pediatric age-category effect on CL/F (unitless)") # ESM Table 1 'Cov CL-AGEgr', 0.107, RSE 91 %; applied as exp(e_child_cl * CHILD) because adult is the reference. Falsified against Results: pediatric AUC24 ratio = exp(-0.107) = 0.899 versus the printed '10 % decrease in AUC24 compared with an adult subject of the same weight and gender'.
 
     # Between-subject variability. ESM Table 1 reports BSV as a percent CV on
     # the NONMEM variance scale, i.e. omega^2 = (CV/100)^2, NOT the exact

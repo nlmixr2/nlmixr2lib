@@ -294,7 +294,7 @@ Ling_2025_ropivacaine <- function() {
     # f(central) = 1 - frel negative. The point estimate is preserved
     # exactly, since expit(log(0.726 / 0.274)) = 0.726.
     # ====================================================================
-    logitfrel <- log(0.726 / (1 - 0.726)); label("Logit of the fraction F1 of the dose absorbed by the first-order (depot) route (logit units)")  # Ling 2025 Table 3: F1 = 72.6%, RSE 8.0%; the Abstract gives the complement, "the proportion of zero-order absorption was 27.4%"; logit(0.726) = 0.9738
+    logitfrel <- log(0.726 / (1 - 0.726)); label("Logit of the fraction F1 of the dose absorbed by the first-order (depot) route (unitless)")  # Ling 2025 Table 3: F1 = 72.6%, RSE 8.0%; the Abstract gives the complement, "the proportion of zero-order absorption was 27.4%"; logit(0.726) = 0.9738
     ld2       <- log(0.015);                label("Duration D2 of the zero-order absorption input into the central compartment (h)")               # Ling 2025 Table 3: D2 = 0.015 h, RSE 12.5%
     ltlag     <- log(0.49);                 label("Lag time ALAG2 before the zero-order absorption input begins (h)")                              # Ling 2025 Table 3: ALAG2 = 0.49 h, RSE 0.4%
 

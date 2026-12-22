@@ -168,7 +168,7 @@ Serrano_2026_atopicDermatitis_placebo_mbma <- function() {
     # ========================================================================
 
     e0 <- -4.97
-    label("Baseline placebo effect at time zero, on the EASI-75 LOGIT scale (paper: E_base; unitless log-odds)")
+    label("Baseline placebo effect at time zero, on the EASI-75 LOGIT scale; paper: E_base (unitless)")
     # Serrano 2026 Table 4, 'Baseline response (E base)' = -4.97 (%RSE 5.0;
     # 95% CI -5.47, -4.45). expit(-4.97) = 0.687%, i.e. the model places a
     # near-zero EASI-75 rate at randomisation, as it must: EASI-75 is a 75%
@@ -176,14 +176,14 @@ Serrano_2026_atopicDermatitis_placebo_mbma <- function() {
     # t = 0 by construction.
 
     emax <- 3.21
-    label("Typical maximum placebo effect, i.e. the plateau increment on the EASI-75 LOGIT scale for a reference arm (paper: E_max; unitless log-odds)")
+    label("Typical maximum placebo effect, i.e. the plateau increment on the EASI-75 LOGIT scale for a reference arm; paper: E_max (unitless)")
     # Serrano 2026 Table 4, 'Maximum placebo effect (E max)' = 3.21 (%RSE 7.6;
     # 95% CI 2.71, 3.73). The reference arm is one with NO concomitant therapy
     # and a mean baseline EASI of exactly 29, because both covariates enter
     # centered / indicator-coded to vanish there.
 
     lkp_easi75 <- log(0.291)
-    label("Log of the typical placebo-response onset rate constant (paper: k; back-transform k = 0.291 /week)")
+    label("Log of the typical placebo-response onset rate constant; paper: k; back-transform k = 0.291 /week (1/week)")
     # Serrano 2026 Table 4, 'Rate constant (k)' = 0.291 (%RSE 11.0; 95% CI
     # 0.227, 0.353), stated in Methods 2.4 to have 'units of week -1'. Held in
     # log space here because the source's own random effect is EXPONENTIAL on
@@ -198,14 +198,14 @@ Serrano_2026_atopicDermatitis_placebo_mbma <- function() {
     # scale; neither acts on the onset rate.
     # ------------------------------------------------------------------------
     e_conmed_steroid_topical_emax <- 0.774
-    label("Additive shift in the maximum placebo effect for a trial arm permitting concomitant topical corticosteroids (paper: theta_TCS; logit units)")
+    label("Additive shift in the maximum placebo effect for a trial arm permitting concomitant topical corticosteroids; logit scale; paper: theta_TCS (unitless)")
     # Serrano 2026 Table 4, 'TCS therapy effect (theta TCS)' = 0.774 (%RSE
     # 13.7; 95% CI 0.567, 0.983). The strongest effect in the analysis:
     # Table 3 shows dropping it moves the log-likelihood from 395 to 381 and
     # AIC from -775 to -747, LRT p = 6.80e-8.
 
     e_score_easi_emax <- -0.0486
-    label("Additive shift in the maximum placebo effect per one-point increase in the arm's mean baseline EASI above 29 (paper: theta_EASI; logit units per EASI point)")
+    label("Additive shift in the maximum placebo effect per one-point increase in the arm's mean baseline EASI above 29; paper: theta_EASI; logit units per EASI point (unitless)")
     # Serrano 2026 Table 4, 'EASI baseline effect (theta EASI)' = -0.0486
     # (%RSE 25.3; 95% CI -0.0721, -0.0260). NEGATIVE: sicker arms respond LESS
     # to placebo. Table 3 backward elimination gives LRT p = 0.000509. Its
@@ -266,7 +266,7 @@ Serrano_2026_atopicDermatitis_placebo_mbma <- function() {
     # Chen_2021_lorlatinib_icorr.R.
     # ========================================================================
     addSd_prob_easi75 <- fixed(0.001)
-    label("Placeholder additive residual SD on the arm-level probability output prob_easi75 (unitless); NOT from the source, whose residual is the binomial sampling variance P*(1-P)/N")
+    label("Placeholder additive residual SD on the arm-level probability output prob_easi75; NOT from the source, whose residual is the binomial sampling variance P*(1-P)/N (unitless)")
   })
 
   model({

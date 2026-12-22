@@ -173,17 +173,17 @@ Desai_2024_crisprCas9_human <- function() {
     # ---------------------------------------------------------------
     # Drug-specific attributes held constant -- Table 2, Human column
     # ---------------------------------------------------------------
-    krelease <- fixed(0.0056); label("Rate of release of sgRNA and mRNA from LNP (1/h); literature value from Miyazawa 2024")  # Table 2, human
-    kdeg_sgrna <- fixed(2.01); label("Rate of degradation of sgRNA (1/h); taken from the step-1 mechanistic model")    # Table 2, human footnote c
-    kdeg_mrna <- fixed(0.1232); label("Rate of degradation of mRNA (1/h); literature value from Miyazawa 2024")        # Table 2, human
-    koff_rnp <- fixed(0.00188); label("Rate of dissociation of the RNP complex (1/h); taken from the step-1 mechanistic model")  # Table 2, human footnote c
-    kd <- fixed(0.49); label("Equilibrium dissociation constant for Cas9-sgRNA (nM); literature value from Sternberg 2014")      # Table 2
-    kint <- fixed(0.9063); label("Rate of phagocytosis into the mononuclear phagocyte system (1/h); literature value from Miyazawa 2024")  # Table 2
-    kon_lnp <- fixed(0.18); label("Rate of association of LNP with the LDL receptor (mL/ug/h); literature value from Harwood 1997")       # Table 2
-    koff_lnp <- fixed(33.12); label("Rate of dissociation of the LNP-LDL receptor complex (1/h); literature value from Harwood 1997")     # Table 2
-    fu_lnp <- fixed(0.002); label("Plasma free fraction of LNP (unitless); literature value from Mager 2012")   # Table 2
-    fu_rna <- fixed(0.15); label("Plasma free fraction of sgRNA and mRNA (unitless); literature value from Ayyar 2021")  # Table 2
-    ktrans <- fixed(0.36); label("Rate of translation from mRNA to Cas9 (1/h); taken from the step-1 mechanistic model")  # Table 2, human footnote c
+    krelease <- fixed(0.0056); label("Rate of release of sgRNA and mRNA from LNP; literature value from Miyazawa 2024 (1/h)")  # Table 2, human
+    kdeg_sgrna <- fixed(2.01); label("Rate of degradation of sgRNA; taken from the step-1 mechanistic model (1/h)")    # Table 2, human footnote c
+    kdeg_mrna <- fixed(0.1232); label("Rate of degradation of mRNA; literature value from Miyazawa 2024 (1/h)")        # Table 2, human
+    koff_rnp <- fixed(0.00188); label("Rate of dissociation of the RNP complex; taken from the step-1 mechanistic model (1/h)")  # Table 2, human footnote c
+    kd <- fixed(0.49); label("Equilibrium dissociation constant for Cas9-sgRNA; literature value from Sternberg 2014 (nM)")      # Table 2
+    kint <- fixed(0.9063); label("Rate of phagocytosis into the mononuclear phagocyte system; literature value from Miyazawa 2024 (1/h)")  # Table 2
+    kon_lnp <- fixed(0.18); label("Rate of association of LNP with the LDL receptor; literature value from Harwood 1997 (mL/ug/h)")       # Table 2
+    koff_lnp <- fixed(33.12); label("Rate of dissociation of the LNP-LDL receptor complex; literature value from Harwood 1997 (1/h)")     # Table 2
+    fu_lnp <- fixed(0.002); label("Plasma free fraction of LNP; literature value from Mager 2012 (unitless)")   # Table 2
+    fu_rna <- fixed(0.15); label("Plasma free fraction of sgRNA and mRNA; literature value from Ayyar 2021 (unitless)")  # Table 2
+    ktrans <- fixed(0.36); label("Rate of translation from mRNA to Cas9; taken from the step-1 mechanistic model (1/h)")  # Table 2, human footnote c
 
     # ---------------------------------------------------------------
     # TTR pharmacodynamics (NTLA-2001) -- Table 2, Human column.
@@ -191,7 +191,7 @@ Desai_2024_crisprCas9_human <- function() {
     # the inhibition function is the plain Imax form printed in
     # Supplementary Information S1.
     # ---------------------------------------------------------------
-    rbase_ttr <- fixed(100); label("Baseline serum TTR (% of baseline)")             # Table 2, human
+    rbase_ttr <- fixed(100); label("Baseline serum TTR; % of baseline (%)")             # Table 2, human
     lkout_ttr <- log(0.247); label("First-order degradation rate of TTR protein (1/day)")  # Table 2, human (17.5% RSE)
     limax_ttr <- log(0.959); label("Maximum inhibition of TTR production (unitless)")      # Table 2, human (6.55% RSE)
     lic50_ttr <- log(0.3); label("Liver RNP concentration at 50% inhibition of TTR production (ug/mL)")  # Table 2, human (0.02% RSE)
@@ -201,10 +201,10 @@ Desai_2024_crisprCas9_human <- function() {
     # Desai 2024 states a proportional error model was used for every
     # output but does not report any sigma_slope value.
     # ---------------------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual SD for LNP plasma concentration (fraction); not published")     # Methods, Software
-    propSd_Cc_sgrna <- fixed(0); label("Proportional residual SD for sgRNA plasma concentration (fraction); not published")  # Methods, Software
-    propSd_Cc_mrna <- fixed(0); label("Proportional residual SD for mRNA plasma concentration (fraction); not published")    # Methods, Software
-    propSd_TTR <- fixed(0); label("Proportional residual SD for serum TTR (fraction); not published")                # Methods, Software
+    propSd <- fixed(0); label("Proportional residual SD for LNP plasma concentration; not published (fraction)")     # Methods, Software
+    propSd_Cc_sgrna <- fixed(0); label("Proportional residual SD for sgRNA plasma concentration; not published (fraction)")  # Methods, Software
+    propSd_Cc_mrna <- fixed(0); label("Proportional residual SD for mRNA plasma concentration; not published (fraction)")    # Methods, Software
+    propSd_TTR <- fixed(0); label("Proportional residual SD for serum TTR; not published (fraction)")                # Methods, Software
   })
 
   model({

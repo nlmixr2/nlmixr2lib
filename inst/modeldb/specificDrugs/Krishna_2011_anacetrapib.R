@@ -242,7 +242,7 @@ Krishna_2011_anacetrapib <- function() {
     e_fed_patientselected_fdepot <- 3.3;  label("Bioavailability multiplier for a patient-selected meal (unitless)")     # Table I: theta_PB = 3.3 (SE 0.4; %CV 13.1)
 
     # ---- Dosage-unit-count effects on bioavailability (Eqs. 5 and 7) ----
-    e_ndoseunits_fdepot <- 0.07;  label("Exponential effect of dosage-unit count on bioavailability in fasted subjects (1/unit)")   # Table I: theta_Fast = 0.07 (SE 0.02; %CV 21.1)
+    e_ndoseunits_fdepot <- 0.07;  label("Exponential effect of dosage-unit count on bioavailability in fasted subjects; 1/unit (unitless)")   # Table I: theta_Fast = 0.07 (SE 0.02; %CV 21.1)
     ndoseunits_50       <- 0.67;  label("Dosage-unit count giving half-maximal effect on bioavailability (count)")                  # Table I: Cap50 = 0.67 (SE 0.14; %CV 20.4)
 
     # ---- IIV: correlated 2x2 block on CL and F1 (Table I) ----

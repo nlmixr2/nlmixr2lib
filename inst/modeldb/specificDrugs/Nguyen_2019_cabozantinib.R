@@ -13,6 +13,7 @@ Nguyen_2019_cabozantinib <- function() {
   )
   vignette <- "Nguyen_2019_cabozantinib"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot1", "central")
 
   compartmentData <- list(
     depot1 = list(analyte = "cabozantinib", units = "mg", specimen = "administration site", verified = TRUE),
@@ -195,7 +196,7 @@ Nguyen_2019_cabozantinib <- function() {
     # estimated THETA is on the logit scale and 0.83 is the back-transformed
     # proportion. logit(0.83) = log(0.83 / 0.17) = 1.5856.
     logitffo <- 1.5856
-    label("Logit of the fraction of dose absorbed via the first-order depot1 process (F1 = expit(logitffo))") # Nguyen 2019 Table 3 col 1 'Fraction of dose in first absorption depot F1' = 0.83 (90% CI 0.80, 0.87); logit(0.83) = 1.5856
+    label("Logit of the fraction of dose absorbed via the first-order depot1 process; F1 = expit(logitffo) (unitless)") # Nguyen 2019 Table 3 col 1 'Fraction of dose in first absorption depot F1' = 0.83 (90% CI 0.80, 0.87); logit(0.83) = 1.5856
 
     # Overall bioavailability at the tablet reference is fixed at 1: the paper
     # estimates only the capsule-relative availability covariate, never an
@@ -315,7 +316,7 @@ Nguyen_2019_cabozantinib <- function() {
     # concentration is equivalent to a proportional residual in the linear
     # concentration space nlmixr2 works in. sqrt(0.127) = 0.35637.
     propSd <- 0.35637
-    label("Proportional residual error (fraction; sqrt of the log-scale additive variance)") # Nguyen 2019 Table 3 col 1 sigma^2 = 0.127 (90% CI 0.123, 0.131)
+    label("Proportional residual error; sqrt of the log-scale additive variance (fraction)") # Nguyen 2019 Table 3 col 1 sigma^2 = 0.127 (90% CI 0.123, 0.131)
   })
 
   model({

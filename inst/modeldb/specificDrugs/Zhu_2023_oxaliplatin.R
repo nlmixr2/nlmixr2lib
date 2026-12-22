@@ -77,7 +77,7 @@ Zhu_2023_oxaliplatin <- function() {
 
     # Zhu 2023 reports no residual-error estimates, so the residual SD is held
     # at zero. See the vignette Errata.
-    propSd <- fixed(0); label("Proportional residual error on plasma ultrafilterable platinum (fraction; not reported in the source)")  # Zhu 2023 reports no residual-error model
+    propSd <- fixed(0); label("Proportional residual error on plasma ultrafilterable platinum; not reported in the source (fraction)")  # Zhu 2023 reports no residual-error model
   })
 
   model({

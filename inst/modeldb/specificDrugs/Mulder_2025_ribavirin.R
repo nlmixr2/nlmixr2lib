@@ -283,15 +283,15 @@ Mulder_2025_ribavirin <- function() {
     # vignette Assumptions and deviations section.
     # ================================================================
     ltdeg    <- fixed(log(6398));            label("Half-life of healthy hepatocytes TDEG (h)")  # Table 2 row 'TDEG (h)': 6398 (fixed) - Dahari 2007
-    lfactor  <- fixed(log(100));             label("Ratio kloss/kdeg (factor for infected hepatocyte half-life, unitless)")  # Table 2 row 'Factor (factor for half-life of infected hepatocytes)': 100 (fixed) - Dahari 2007
+    lfactor  <- fixed(log(100));             label("Ratio kloss/kdeg; factor for infected hepatocyte half-life (unitless)")  # Table 2 row 'Factor (factor for half-life of infected hepatocytes)': 100 (fixed) - Dahari 2007
     lelim    <- log(0.0123);                  label("Viral elimination rate elim (1/h)")           # Table 2 row 'Elimination rate of virions (h-1)': 0.0123 (RSE 7%, bootstrap median 0.0126, 95% CI 0.0090-0.0171)
-    lic50    <- fixed(log(1000 / 1e6));      label("IC50 of RBV on viral replication (mg/L; = 1000 ng/L)")  # Table 2 row 'IC50 (ng/L)': 1000 (fixed); inline conversion 1000 ng/L = 1 ug/L = 1e-3 mg/L (Cc units)
+    lic50    <- fixed(log(1000 / 1e6));      label("IC50 of RBV on viral replication; = 1000 ng/L (mg/L)")  # Table 2 row 'IC50 (ng/L)': 1000 (fixed); inline conversion 1000 ng/L = 1 ug/L = 1e-3 mg/L (Cc units)
     imax_vl  <- fixed(0.999);                label("Maximum inhibition of viral replication by RBV Imax (fraction)")  # Table 2 row 'Imax': 0.999 (fixed)
     rho      <- fixed(0.001);                label("Fraction of infected hepatocytes at baseline rho (unitless)")  # Table 2 row 'Rho': 0.001 (fixed)
 
     etalelim ~ log(0.717^2 + 1)              # Table 2 row 'IIV on elimination rate (%CV)': 71.7 -> omega^2 = log(0.5141 + 1) = 0.415 (shrinkage < 30%)
 
-    addSd_vload <- 2.01;        label("Additive residual error on log(viral load) (log-IU/mL)")  # Table 2 row 'Standard deviation additive error': 2.01 (RSE 16.8%); applied to log-transformed viral load via the lvload <- log(virus) output
+    addSd_vload <- 2.01;        label("Additive residual error on log(viral load) (unitless)")  # Table 2 row 'Standard deviation additive error': 2.01 (RSE 16.8%); applied to log-transformed viral load via the lvload <- log(virus) output
   })
 
   model({

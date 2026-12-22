@@ -549,10 +549,17 @@ stopifnot(
 # standard 1.3 g/m^2 whereas the real cohort only had to exceed 0.5 g/m^2, and
 # the realised dose distribution is never reported. That biases the simulated
 # distribution upwards.
+#
+# The envelope is tested on the 0.5th and 99.5th percentiles of the roughly
+# 760 pooled records rather than on their minimum and maximum. The minimum is
+# set by whichever draw has a proportional error closest to -1, so it can land
+# arbitrarily close to zero; over 21 seeds it ranged 0.0003-0.035 and the
+# maximum 33-59, while the 0.5th percentile stayed within 0.027-0.049 and the
+# 99.5th within 30-37.
 stopifnot(
   median(pooled) > 0.6, median(pooled) < 2.5,
-  max(pooled) < 55.80,
-  min(pooled) > 0.001
+  quantile(pooled, 0.995) < 55.80,
+  quantile(pooled, 0.005) > 0.01
 )
 
 knitr::kable(

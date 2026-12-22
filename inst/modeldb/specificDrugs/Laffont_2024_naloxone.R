@@ -40,7 +40,7 @@ Laffont_2024_naloxone <- function() {
     lvp    <- fixed(log(102));   label("Apparent peripheral volume of distribution (L)")    # Table 2: Vp/F = 102 (fixed to Yassen 2007 ref 30)
     lka    <- log(0.998);        label("First-order absorption rate constant (1/h)")          # Table 2: KA = 0.998 1/h
     ld2    <- log(0.689);        label("Zero-order absorption duration (h)")                  # Table 2: D2 = 0.689 h
-    lfk0   <- log(0.183);        label("Fraction of intranasal dose absorbed via zero-order route (FK0)")  # Table 2: FK0 = 0.183
+    lfk0   <- log(0.183);        label("Fraction of intranasal dose absorbed via zero-order route; FK0 (fraction)")  # Table 2: FK0 = 0.183
     lalag1 <- log(0.0717);       label("Lag time of first-order absorption (h)")            # Table 2: ALAG1 = 0.0717 h
 
     # IIV -- Table 2 reports CV%; log-normal variance = log(1 + CV^2)

@@ -86,19 +86,19 @@ Hazendonk_2016_factor_viii <- function() {
 
     # B-domain-deleted product multiplicative correction on the predicted
     # concentration (paper equation: C_pred,bdp = C_pred * (1 - theta_bdp)).
-    theta_bdp <- 0.34; label("Fractional under-prediction of plasma concentration for B-domain-deleted FVIII products (dimensionless)") # Hazendonk 2016 Table 4: theta B-domain deleted = 0.34 (RSE 13%)
+    theta_bdp <- 0.34; label("Fractional under-prediction of plasma concentration for B-domain-deleted FVIII products (unitless)") # Hazendonk 2016 Table 4: theta B-domain deleted = 0.34 (RSE 13%)
 
     # Covariate coefficients (estimated). Values encode the paper's Table 5
     # equation form; see model() for how they combine with the covariates.
-    e_age_cl   <- -0.17;  label("Power exponent of (AGE / 40) on CL (dimensionless)")                              # Hazendonk 2016 Table 4: theta5 CL-Age = -0.17 (RSE 22%)
-    e_age_vc   <- -0.09;  label("Power exponent of (AGE / 40) on V1 (dimensionless)")                              # Hazendonk 2016 Table 4: theta8 V1-Age = -0.09 (RSE 28%)
-    e_blood_cl <-  0.26;  label("Fractional effect of blood group O on CL (dimensionless; 1 + f * BLOOD_GROUP_O)") # Hazendonk 2016 Table 4: theta6 CL-Blood group O = 26% (RSE 7%)
-    e_surg_cl  <- -0.07;  label("Fractional effect of major surgery on CL (dimensionless; 1 + f * SURG_SEV_MAJOR)") # Hazendonk 2016 Table 4: theta7 CL-Major surgery = -7% (RSE 6%)
+    e_age_cl   <- -0.17;  label("Power exponent of (AGE / 40) on CL (unitless)")                              # Hazendonk 2016 Table 4: theta5 CL-Age = -0.17 (RSE 22%)
+    e_age_vc   <- -0.09;  label("Power exponent of (AGE / 40) on V1 (unitless)")                              # Hazendonk 2016 Table 4: theta8 V1-Age = -0.09 (RSE 28%)
+    e_blood_cl <-  0.26;  label("Fractional effect of blood group O on CL; 1 + f * BLOOD_GROUP_O (unitless)") # Hazendonk 2016 Table 4: theta6 CL-Blood group O = 26% (RSE 7%)
+    e_surg_cl  <- -0.07;  label("Fractional effect of major surgery on CL; 1 + f * SURG_SEV_MAJOR (unitless)") # Hazendonk 2016 Table 4: theta7 CL-Major surgery = -7% (RSE 6%)
 
     # Fixed allometric exponents (paper explicitly fixed these at theory-based
     # values; Hazendonk 2016 Structural model development and Table 3 footnote).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT / 68) on CL and Q")  # Hazendonk 2016 Structural model development: "power exponents fixed at 0.75 for clearances"
-    e_wt_vc <- fixed(1.00); label("Allometric exponent of (WT / 68) on V1 and V2") # Hazendonk 2016 Structural model development: "power exponents fixed at ... 1.0 for volumes of distribution"
+    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT / 68) on CL and Q (unitless)")  # Hazendonk 2016 Structural model development: "power exponents fixed at 0.75 for clearances"
+    e_wt_vc <- fixed(1.00); label("Allometric exponent of (WT / 68) on V1 and V2 (unitless)") # Hazendonk 2016 Structural model development: "power exponents fixed at ... 1.0 for volumes of distribution"
 
     # Inter-individual variability (exponential): omega^2 = CV^2 following the
     # convention of related FVIII popPK models (Chelle 2019, Nestorov 2014).
@@ -112,7 +112,7 @@ Hazendonk_2016_factor_viii <- function() {
     # Assumptions and deviations for the alternative "Center 4, 5" residual
     # error (add 0.05 IU/mL + prop 23%).
     addSd  <- 0.15; label("Additive residual error at centers 1, 2, 3 (IU/mL)")                          # Hazendonk 2016 Table 4: Additive residual error Center 1,2,3 = 0.15 IU/mL (RSE 12%)
-    propSd <- 0.18; label("Proportional residual error at centers 1, 2, 3 (fraction of predicted)")     # Hazendonk 2016 Table 4: Proportional residual error Center 1,2,3 = 0.18 (RSE 15%)
+    propSd <- 0.18; label("Proportional residual error at centers 1, 2, 3; fraction of predicted (fraction)")     # Hazendonk 2016 Table 4: Proportional residual error Center 1,2,3 = 0.18 (RSE 15%)
   })
   model({
     # Covariate multipliers on CL (paper Table 5):

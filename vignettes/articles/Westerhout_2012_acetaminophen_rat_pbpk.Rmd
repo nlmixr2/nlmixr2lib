@@ -134,21 +134,21 @@ rate_ng_min  <- dose_ng / infusion_min # zero-order infusion rate
 obs_times <- seq(0, 240, by = 2)
 
 # Multi-output observation pattern. The model declares four residual-
-# error outputs (Cc, Cbrain_ecf, Ccsf_lv, Ccsf_cm), each of which
-# rxode2 auto-injects as its own pseudo-compartment after the seven ODE
-# states. For rxSolve to fill the residual-perturbed sim column for
-# every output, each observation has to point at the matching output
-# name in its `cmt`. The algebraic concentration columns (Cc,
-# Cbrain_ecf, ...) are populated regardless of CMT, so plots that want
-# the deterministic algebraic outputs can filter to a single CMT slot
-# and read the C* columns directly.
-make_obs <- function(output_name) {
+# error outputs (Cc, Cbrain_ecf, Ccsf_lv, Ccsf_cm). Each observation row
+# sits on the ODE state its output is computed from, with `dvid` naming
+# the output in the order of the model's `~` lines, so rxSolve fills the
+# residual-perturbed sim column for that output. The algebraic
+# concentration columns (Cc, Cbrain_ecf, ...) are populated on every
+# row, so plots that want the deterministic algebraic outputs can filter
+# to a single output and read the C* columns directly.
+make_obs <- function(state, dvid) {
   tidyr::crossing(id = seq_len(n_rats), time = obs_times) |>
     dplyr::mutate(
       amt  = NA_real_,
       rate = NA_real_,
       evid = 0L,
-      cmt  = output_name,
+      cmt  = state,
+      dvid = dvid,
       DOSE = dose_ng,
       arm  = "rat 250 g, 15 mg/kg IV over 10 min"
     )
@@ -167,10 +167,10 @@ dose_rows <- tibble::tibble(
 
 events <- dplyr::bind_rows(
   dose_rows,
-  make_obs("Cc"),
-  make_obs("Cbrain_ecf"),
-  make_obs("Ccsf_lv"),
-  make_obs("Ccsf_cm")
+  make_obs("central",   1L),  # Cc
+  make_obs("brain_ecf", 2L),  # Cbrain_ecf
+  make_obs("csf_lv",    3L),  # Ccsf_lv
+  make_obs("csf_cm",    4L)   # Ccsf_cm
 ) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 
@@ -196,8 +196,9 @@ mod_typical <- rxode2::zeroRe(mod)
 sim_typical <- rxode2::rxSolve(mod_typical, events = events,
                                keep = c("arm"), returnType = "data.frame")
 
-# Map CMT slot -> output name so downstream chunks can filter / group
-# without remembering the auto-assigned 8 / 9 / 10 / 11 indices.
+# Map the output CMT slot (rxSolve reports the endpoint slots 8 / 9 / 10
+# / 11, after the seven ODE states) -> output name so downstream chunks
+# can filter / group by name.
 cmt_to_output <- c(`8` = "Cc", `9` = "Cbrain_ecf",
                    `10` = "Ccsf_lv", `11` = "Ccsf_cm")
 sim_vpc$output     <- unname(cmt_to_output[as.character(sim_vpc$CMT)])

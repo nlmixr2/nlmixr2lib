@@ -159,7 +159,7 @@ Downes_2022_tobramycin <- function() {
     # VAN): the factor multiplies CL when the indicator is 1 and is inert when
     # it is 0. 1 - 0.708 = 0.292 reproduces the 29.2% CL reduction quoted in
     # the Results text.
-    e_conmed_vancomycin_cl <- 0.708; label("Multiplicative factor on CL when CONMED_VANCOMYCIN = 1")  # Downes 2022 Table 2: theta VAN 0.708 (%RSE 19.1)
+    e_conmed_vancomycin_cl <- 0.708; label("Multiplicative factor on CL when CONMED_VANCOMYCIN = 1 (unitless)")  # Downes 2022 Table 2: theta VAN 0.708 (%RSE 19.1)
 
     # Between-subject variability. Downes 2022 Materials and Methods
     # ('Base model') specifies exponential BSV, and Table 2 footnote c states

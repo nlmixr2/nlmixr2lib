@@ -42,6 +42,7 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
     volume = "mm^3",
     concentration = "nM (anti-PD-1 serum concentration)"
   )
+  dosing <- c("virus", "mAbDep")
 
   covariateData <- list()
 
@@ -137,43 +138,43 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
     # ---- tumour growth and spontaneous death ----
     # r was fitted per experiment (Exp1-Exp4: 0.36, 0.284, 0.348, 0.394 1/day);
     # the Exp1 value is the default. Override r to reproduce Exp2-Exp4.
-    r <- fixed(0.36); label("Tumour-growth rate constant [1/day]")  # Table S2 (r = 0.36 0.284 0.348 0.394 1/day, Fitted; Exp1 value used)
-    d0 <- fixed(0.01); label("Spontaneous death rate of tumour cells [1/day]")  # Table S2 (d0 = 0.01 1/day, Ref3)
+    r <- fixed(0.36); label("Tumour-growth rate constant (1/day)")  # Table S2 (r = 0.36 0.284 0.348 0.394 1/day, Fitted; Exp1 value used)
+    d0 <- fixed(0.01); label("Spontaneous death rate of tumour cells (1/day)")  # Table S2 (d0 = 0.01 1/day, Ref3)
 
     # ---- T-cell influx, proliferation, differentiation, elimination ----
-    kLN <- fixed(279); label("Maximum influx rate of nTeff cells [cells/day]")  # Table S2 (kLN = 279 cells/day, Ref3)
-    SL <- fixed(2.76); label("Sensitivity of nTeff influx to systemic antigen [cells]")  # Table S2 (SL = 2.76 cells, Ref3)
-    kpro <- fixed(3.0); label("nTeff proliferation rate constant [1/day]")  # Table S2 (kpro = 3.0 1/day, Ref3)
-    kdif <- fixed(3.2); label("nTeff differentiation rate constant [1/day]")  # Table S2 (kdif = 3.2 1/day, Ref3)
-    kel_nTeff <- fixed(0.2); label("nTeff elimination rate constant [1/day]")  # Table S2 (kel = 0.2 1/day, Ref3)
-    kapo <- fixed(2.0); label("dTeff apoptosis rate constant [1/day]")  # Table S2 (kapo = 2.0 1/day, Ref3)
-    e <- fixed(0.0013); label("Rate of tumour-cell kill by dTeff [1/day/cell]")  # Table S2 (e = 0.0013 1/day/cell, Ref3)
+    kLN <- fixed(279); label("Maximum influx rate of nTeff cells (cells/day)")  # Table S2 (kLN = 279 cells/day, Ref3)
+    SL <- fixed(2.76); label("Sensitivity of nTeff influx to systemic antigen (cells)")  # Table S2 (SL = 2.76 cells, Ref3)
+    kpro <- fixed(3.0); label("nTeff proliferation rate constant (1/day)")  # Table S2 (kpro = 3.0 1/day, Ref3)
+    kdif <- fixed(3.2); label("nTeff differentiation rate constant (1/day)")  # Table S2 (kdif = 3.2 1/day, Ref3)
+    kel_nTeff <- fixed(0.2); label("nTeff elimination rate constant (1/day)")  # Table S2 (kel = 0.2 1/day, Ref3)
+    kapo <- fixed(2.0); label("dTeff apoptosis rate constant (1/day)")  # Table S2 (kapo = 2.0 1/day, Ref3)
+    e <- fixed(0.0013); label("Rate of tumour-cell kill by dTeff (1/day/cell)")  # Table S2 (e = 0.0013 1/day/cell, Ref3)
 
     # ---- PD-L1 immune-suppression module ----
-    K_pdl <- fixed(478); label("Sensitivity of PD-L1 up-regulation to dTeff count [cells]")  # Table S2 (K_pdl = 478 cells, Ref3)
-    kpdl <- fixed(1.0); label("PD-L1 up-regulation rate constant [1/day]")  # Table S2 (kpdl = 1.0 1/day, Ref3)
-    K_tcd <- fixed(0.2); label("Sensitivity of dendritic-cell maturation to tumour-cell death [1/day]")  # Table S2 (K_tcd = 0.2 1/day, Ref3)
-    SR <- fixed(20.3); label("Sensitivity of immune-suppressive-cell accumulation to systemic antigen [cells]")  # Table S2 (SR = 20.3 cells, Ref3)
+    K_pdl <- fixed(478); label("Sensitivity of PD-L1 up-regulation to dTeff count (cells)")  # Table S2 (K_pdl = 478 cells, Ref3)
+    kpdl <- fixed(1.0); label("PD-L1 up-regulation rate constant (1/day)")  # Table S2 (kpdl = 1.0 1/day, Ref3)
+    K_tcd <- fixed(0.2); label("Sensitivity of dendritic-cell maturation to tumour-cell death (1/day)")  # Table S2 (K_tcd = 0.2 1/day, Ref3)
+    SR <- fixed(20.3); label("Sensitivity of immune-suppressive-cell accumulation to systemic antigen (cells)")  # Table S2 (SR = 20.3 cells, Ref3)
 
     # ---- anti-PD-1 antibody PK and binding ----
-    kab <- fixed(8.0); label("Anti-PD-1 absorption rate constant from the depot compartment [1/day]")  # Table S2 (kab = 8.0 1/day, Ref3)
-    Vd <- fixed(0.003); label("Anti-PD-1 distribution volume [L]")  # Table S2 (Vd = 0.003 L, Ref3)
-    kel_mAb <- fixed(0.15); label("Anti-PD-1 elimination rate constant from the central compartment [1/day]")  # Table S2 (kel_mAb = 0.15 1/day, Ref3)
-    KD <- fixed(30); label("Anti-PD-1 binding affinity to PD-1 [nM]")  # Table S2 (KD = 30 nM, Ref3)
+    kab <- fixed(8.0); label("Anti-PD-1 absorption rate constant from the depot compartment (1/day)")  # Table S2 (kab = 8.0 1/day, Ref3)
+    Vd <- fixed(0.003); label("Anti-PD-1 distribution volume (L)")  # Table S2 (Vd = 0.003 L, Ref3)
+    kel_mAb <- fixed(0.15); label("Anti-PD-1 elimination rate constant from the central compartment (1/day)")  # Table S2 (kel_mAb = 0.15 1/day, Ref3)
+    KD <- fixed(30); label("Anti-PD-1 binding affinity to PD-1 (nM)")  # Table S2 (KD = 30 nM, Ref3)
 
     # ---- IL-7 / IL-12 immunostimulation (oncolytic-virus specific) ----
-    kIL7 <- fixed(2.09); label("Maximum activation rate constant for nTeff proliferation by IL-7 [1/day]")  # Table S2 (kIL7 = 2.09 1/day, Fitted)
-    kIL12 <- fixed(5.01); label("Maximum activation rate constant for nTeff differentiation by IL-12 [1/day]")  # Table S2 (kIL12 = 5.01 1/day, Fitted)
-    K_IL7 <- fixed(0.01); label("Michaelis-Menten constant for nTeff proliferation activation by IL-7 [cells]")  # Table S2 (K_IL7 = 0.01 cells, Fixed)
-    K_IL12 <- fixed(0.01); label("Michaelis-Menten constant for nTeff differentiation by IL-12 [cells]")  # Table S2 (K_IL12 = 0.01 cells, Fixed)
+    kIL7 <- fixed(2.09); label("Maximum activation rate constant for nTeff proliferation by IL-7 (1/day)")  # Table S2 (kIL7 = 2.09 1/day, Fitted)
+    kIL12 <- fixed(5.01); label("Maximum activation rate constant for nTeff differentiation by IL-12 (1/day)")  # Table S2 (kIL12 = 5.01 1/day, Fitted)
+    K_IL7 <- fixed(0.01); label("Michaelis-Menten constant for nTeff proliferation activation by IL-7 (cells)")  # Table S2 (K_IL7 = 0.01 cells, Fixed)
+    K_IL12 <- fixed(0.01); label("Michaelis-Menten constant for nTeff differentiation by IL-12 (cells)")  # Table S2 (K_IL12 = 0.01 cells, Fixed)
 
     # ---- oncolytic-virus kinetics ----
-    V_alpha <- fixed(8.6); label("Viral production size [dimensionless]")  # Table S2 (V_alpha = 8.6, Fitted)
-    V_beta <- fixed(0.271); label("Viral infection rate constant [1/day/cell]")  # Table S2 (V_beta = 0.271 1/day/cell, Fitted)
-    delta_i <- fixed(57.4); label("Infected-cell lysis rate constant [1/day]")  # Table S2 (delta_i = 57.4 1/day, Fitted)
-    delta_v <- fixed(2.39); label("Virus elimination rate constant [1/day]")  # Table S2 (delta_v = 2.39 1/day, Fitted)
-    IC50 <- fixed(30); label("Half-maximal anti-PD-1 serum concentration enhancing virus clearance [nM]")  # Table S2 (IC50 = 30 nM, Fitted)
-    Imax <- fixed(0.139); label("Maximum fold enhancement of virus clearance by anti-PD-1 [dimensionless]")  # Table S2 (Imax = 0.139, Fitted)
+    V_alpha <- fixed(8.6); label("Viral production size (unitless)")  # Table S2 (V_alpha = 8.6, Fitted)
+    V_beta <- fixed(0.271); label("Viral infection rate constant (1/day/cell)")  # Table S2 (V_beta = 0.271 1/day/cell, Fitted)
+    delta_i <- fixed(57.4); label("Infected-cell lysis rate constant (1/day)")  # Table S2 (delta_i = 57.4 1/day, Fitted)
+    delta_v <- fixed(2.39); label("Virus elimination rate constant (1/day)")  # Table S2 (delta_v = 2.39 1/day, Fitted)
+    IC50 <- fixed(30); label("Half-maximal anti-PD-1 serum concentration enhancing virus clearance (nM)")  # Table S2 (IC50 = 30 nM, Fitted)
+    Imax <- fixed(0.139); label("Maximum fold enhancement of virus clearance by anti-PD-1 (unitless)")  # Table S2 (Imax = 0.139, Fitted)
   })
   model({
     # Units: time in days; tumour volumes in mm^3; virus in pfu; anti-PD-1 in

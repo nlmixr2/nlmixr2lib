@@ -36,6 +36,7 @@ Chen_2016_deoxypodophyllotoxin_human_pbpk <- function() {
     concentration = "mg/L", # numerically identical to the paper's ug/mL
     weight = "kg"
   )
+  dosing <- "venous"
 
   # Issue #482: what each ODE state holds. Every state is an AMOUNT of DPT in
   # mg; the model() block divides by the Table 1 volume to obtain the tissue
@@ -193,22 +194,22 @@ Chen_2016_deoxypodophyllotoxin_human_pbpk <- function() {
     # auto-activating, hence the Hill form.
     # ----------------------------------------------------------------
     pbsf <- fixed(82472)
-    label("Total hepatic microsomal protein per body (mg protein)")
+    label("Total hepatic microsomal protein per body; per mg protein (mg)")
     # Table 2 row 'PBSF'; Table 2 footnote: microsomal protein yield x liver weight
     km1_m2 <- fixed(0.24)
     label("Michaelis constant of the first M2-formation site (uM)") # Table 2 row 'Km1,M2'
     vmax1_m2 <- fixed(0.32)
-    label("Vmax of the first M2-formation site (nmol/min/mg protein)") # Table 2 row 'Vmax1,M2'
+    label("Vmax of the first M2-formation site; per mg protein (nmol/min/mg)") # Table 2 row 'Vmax1,M2'
     km2_m2 <- fixed(1)
-    label("Michaelis constant of the second M2-formation site (uM); INACTIVE")
+    label("Michaelis constant of the second M2-formation site; INACTIVE (uM)")
     # Table 2 row 'Km2,M2' is printed as a backslash (not applicable) for the human: M2 formation needed only one site. Held at 1 so the second Michaelis-Menten term in model() is well defined; it contributes nothing because vmax2_m2 is 0.
     vmax2_m2 <- fixed(0)
-    label("Vmax of the second M2-formation site (nmol/min/mg protein); INACTIVE")
+    label("Vmax of the second M2-formation site; INACTIVE (nmol/min/mg)")
     # Table 2 row 'Vmax2,M2' is printed as a backslash (not applicable) for the human; setting it to 0 removes the second site.
     km_m7 <- fixed(1.53)
     label("Michaelis constant of M7 formation (uM)") # Table 2 row 'Km,M7'
     vmax_m7 <- fixed(24.38)
-    label("Vmax of M7 formation (pmol/min/mg protein)")
+    label("Vmax of M7 formation; per mg protein (pmol/min/mg)")
     # Table 2 row 'Vmax,M7'. NOTE the unit: Vmax,M7 is printed in pmol/min/mg protein while Vmax,M2 is printed in nmol/min/mg protein, so model() divides this by 1000 before adding the two pathways. Keeping the printed pmol value here preserves the source trace; the Discussion sanity-checks the conversion by stating CL_M2 is "at least fifty times larger than CL_M7".
     hill_m7 <- fixed(1.22)
     label("Hill coefficient of the auto-activating M7 formation (unitless)") # Table 2 row 'gamma'
@@ -224,7 +225,7 @@ Chen_2016_deoxypodophyllotoxin_human_pbpk <- function() {
     # deterministic typical-value simulations in any case.
     # ----------------------------------------------------------------
     propSd <- fixed(0)
-    label("Proportional residual error (fraction; ZERO - magnitude not reported in source)")
+    label("Proportional residual error; ZERO - magnitude not reported in source (fraction)")
   })
 
   model({
@@ -324,8 +325,11 @@ Chen_2016_deoxypodophyllotoxin_human_pbpk <- function() {
     cu_liver <- fu * (c_liver / kb_liver) * 1000 / mw
     cl_m2 <- vmax1_m2 * cu_liver / (km1_m2 + cu_liver) +
       vmax2_m2 * cu_liver / (km2_m2 + cu_liver)
-    cl_m7 <- (vmax_m7 / 1000) * cu_liver^hill_m7 /
-      (km_m7^hill_m7 + cu_liver^hill_m7)
+    # Past washout, integration noise can take cu_liver slightly negative,
+    # where the non-integer Hill power is NaN.
+    cu_liver_pos <- max(cu_liver, 0)
+    cl_m7 <- (vmax_m7 / 1000) * cu_liver_pos^hill_m7 /
+      (km_m7^hill_m7 + cu_liver_pos^hill_m7)
     rate_metabolism <- pbsf * (cl_m2 + cl_m7) * mw / 1e6
 
     # ----------------------------------------------------------------

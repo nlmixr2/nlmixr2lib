@@ -124,7 +124,8 @@ make_cohort <- function(n, crcl, sexf, amload, amliver,
   obs_rows$amt  <- 0
   obs_rows$rate <- 0
   obs_rows$evid <- 0L
-  obs_rows$cmt  <- "Cc"
+  obs_rows$cmt  <- "central"
+  obs_rows$dvid <- 1L   # Cc, the first of the two endpoints
   out <- dplyr::bind_rows(dose_rows, obs_rows)
   out$CRCL    <- crcl
   out$SEXF    <- sexf

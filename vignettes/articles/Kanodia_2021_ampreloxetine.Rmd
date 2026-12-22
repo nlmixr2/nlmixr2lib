@@ -1,0 +1,720 @@
+---
+title: "Ampreloxetine (Kanodia 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ampreloxetine (Kanodia 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Kanodia_2021_ampreloxetine"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Kanodia_2021_ampreloxetine"))$description`
+* Article: <https://doi.org/10.1007/s40262-020-00918-7> (open access, PMC7808980)
+* NET occupancy model: <https://doi.org/10.1093/ijnp/pyu027> (open access, PMC4368888)
+
+Ampreloxetine (TD-9855) is a once-daily norepinephrine reuptake inhibitor
+developed for symptomatic neurogenic orthostatic hypotension. No erratum or
+correction to the article was found in Europe PMC (searched 2026-12-02).
+
+# Population
+
+The population PK model was fitted to 2978 plasma concentrations from 499
+subjects pooled across four studies (Kanodia 2021 Methods and ESM Table 2):
+
+* a single-ascending-dose study in healthy adults (2, 4, 8, 20 or 50 mg,
+  6 active subjects per cohort) and a multiple-ascending-dose study in healthy
+  adults (4, 10 or 20 mg once daily for 14 days in 18-55-year-olds; 20 mg once
+  daily in 56-65-year-olds; 20 mg for 3 days then 40 mg for 14 days), with rich
+  sampling, 68 subjects in total (40 male, 28 female, no smokers);
+* a phase II study in 192 adults with attention-deficit/hyperactivity disorder
+  (ADHD; 119 male, 73 female, 36 smokers) on 5 mg once daily, or 10 mg once
+  daily for a week then 20 mg once daily;
+* a phase II study in 239 adults with fibromyalgia (16 male, 223 female,
+  46 smokers) on 2.5 then 5 mg, or 10 then 20 mg once daily.
+
+Mean (range) age was 38.7 years (18-65), weight 80.6 kg (43.1-157) and
+creatinine clearance 100.5 mL/min (45.2-201); 324 of 499 subjects (65%) were
+female and 82 (16%) were smokers. The same information is available
+programmatically: `readModelDb("Kanodia_2021_ampreloxetine")$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `ltlag` | log(1.74) | Table 5 'Dose lag (h)' 1.74 (RSE 1.52%) |
+| `lka` | log(0.2) | Table 5 'Ka' 0.2 (RSE 7.17%); printed unit 'L/h' read as 1/h |
+| `lcl` | log(47.2) | Table 5 'CL/F (L/h)' 47.2 (RSE 3.72%); male non-smoker |
+| `lvc` | log(2040) | Table 5 'V1/F (L)' 2040 (RSE 6.25%); male |
+| `lq` | log(15.4) | Table 5 'Q/F (L/h)' 15.4 (RSE 20.1%) |
+| `lvp` | log(357) | Table 5 'V2/F (L)' 357 (RSE 16.6%) |
+| `e_sexf_cl` | -16.9 | Table 5 'Sex effect on CL [if female] (L/h)' (RSE 11.6%) |
+| `e_smoke_cl` | 16.0 | Table 5 'Smoking effect on CL (L/h)' (RSE 16.1%) |
+| `e_sexf_vc` | -720 | Table 5 'Sex effect on V1 [if female] (L)' (RSE 18.1%) |
+| `etalcl` | log(1 + 0.504^2) = 0.2265 | Table 5 IIV CL/F 50.4% CV (RSE 10.9%) |
+| `etalvc` | log(1 + 0.384^2) = 0.1376 | Table 5 IIV V1/F 38.4% CV (RSE 31.9%) |
+| `etalka` | log(1 + 0.341^2) = 0.1101 | Table 5 IIV Ka 34.1% CV (RSE 48.1%) |
+| `propSd` | 0.247 | Table 5 proportional residual error 24.7% (RSE 8.7%) |
+| `addSd` | 0.199 ng/mL | Table 5 additive residual error (RSE 24.0%) |
+| `emax` | 100% (fixed) | Smith 2015 Methods 'Transporter Occupancy Projections': r max = 100% for projections |
+| `lec50` | log(1.2) (fixed) | Kanodia 2021 Methods 'Population Pharmacokinetic-Pharmacodynamic Simulation' (IC50 1.2 ng/mL); Smith 2015 PET estimate 1.21 ng/mL |
+| `tvcl <- exp(lcl) + e_sexf_cl * SEXF + e_smoke_cl * SMOKE` | n/a | Methods: categorical covariates on CL/F 'using an additive model'; Table 5 |
+| `tvvc <- exp(lvc) + e_sexf_vc * SEXF` | n/a | Methods and Table 5 |
+| `cl <- tvcl * exp(etalcl)` etc. | n/a | Methods: 'log-normal distribution of the individual PK parameters' |
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)`, `alag(depot)` | n/a | Results: two-compartment model with absorption lag, first-order absorption and elimination |
+| `Cc <- 1000 * central / vc` | n/a | dose in mg, volumes in L, concentrations in ng/mL (assay range 0.05-100 ng/mL) |
+| `occ <- emax * Cc / (ec50 + Cc)` | n/a | Introduction: NET occupancy 'well described by an Emax model'; Smith 2015 Methods equation r App = r max C / (C + EC50) |
+| `Cc ~ add(addSd) + prop(propSd)` | n/a | Methods: 'mixed residual error model'; Table 5 |
+
+# Typical-value checks against Figure 2a
+
+At steady state the AUC over a dosing interval is `F * Dose / CL`, so the
+typical AUC0-24 of each sex and smoking group follows from the additive
+clearance shifts. Figure 2a prints the typical steady-state AUC0-24 of a
+female non-smoker on 10 mg once daily as 326 ng\*h/mL, and the male and
+smoker groups as 33% and 32% lower.
+
+```{r typical}
+mod <- rxode2::rxode2(readModelDb("Kanodia_2021_ampreloxetine"))
+ini_est <- setNames(mod$iniDf$est, mod$iniDf$name)
+
+typ <- tidyr::expand_grid(SEXF = c(1L, 0L), SMOKE = c(0L, 1L)) |>
+  dplyr::mutate(
+    group = paste(ifelse(SEXF == 1, "Female", "Male"), ifelse(SMOKE == 1, "smoker", "non-smoker")),
+    cl = exp(ini_est[["lcl"]]) + ini_est[["e_sexf_cl"]] * SEXF + ini_est[["e_smoke_cl"]] * SMOKE,
+    vc = exp(ini_est[["lvc"]]) + ini_est[["e_sexf_vc"]] * SEXF,
+    auc_ss_10 = 1000 * 10 / cl,
+    pct_vs_base = 100 * (auc_ss_10 / auc_ss_10[1] - 1)
+  )
+
+# Base: typical female non-smoker, Figure 2a 326 ng*h/mL
+stopifnot(abs(typ$auc_ss_10[1] / 326 - 1) < 0.03)
+
+typ |>
+  dplyr::select(group, cl, vc, auc_ss_10, pct_vs_base) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) round(x, 1))) |>
+  dplyr::rename(
+    "Group" = group,
+    "Typical CL/F (L/h)" = cl,
+    "Typical V1/F (L)" = vc,
+    "AUC0-24,ss at 10 mg (ng*h/mL)" = auc_ss_10,
+    "Change vs female non-smoker (%)" = pct_vs_base
+  ) |>
+  knitr::kable(caption = "Typical clearance, volume and steady-state exposure by sex and smoking status.")
+```
+
+The typical female non-smoker AUC is within about 1% of the 326 ng\*h/mL in
+Figure 2a. The packaged model gives -36% for a male non-smoker and -35% for a
+female smoker, against the -33% and -32% printed in the figure (and
+"approximately 33%" and "approximately 32%" in the Results). The paper does
+not say how it computed those percentages; the additive Table 5 shifts imply
+the values in the table above.
+
+# Virtual cohorts
+
+Five virtual trials are simulated, each with at most 150 subjects per arm:
+
+* SAD: single 2, 4, 8, 20 and 50 mg doses in healthy non-smokers, 59% male
+  (the 40 male / 28 female split of the phase I studies);
+* MAD: 4, 10 and 20 mg once daily for 14 days, 20 mg once daily in an
+  all-female older cohort (the 56-65-year-old cohort was entirely female), and
+  20 mg for 3 days then 40 mg for 14 days, in healthy non-smokers;
+* ADHD: 5 mg once daily, and 10 mg once daily for a week then 20 mg once daily,
+  for 6 weeks, with the sex and smoking mix of the ADHD study;
+* fibromyalgia: 2.5 mg then 5 mg, and 10 mg then 20 mg, once daily (switching
+  after a week), with the sex and smoking mix of the fibromyalgia study;
+* steady state on 5 and 10 mg once daily, with the sex and smoking mix of the
+  pooled 499-subject analysis data set (Figure 3).
+
+Within each phase II study, sex and smoking status are drawn independently
+because the paper reports only their marginal counts.
+
+```{r cohort-helpers}
+set.seed(20210101)
+rxode2::rxSetSeed(20210101)
+
+n_arm <- 150L
+
+make_subjects <- function(arms, n, p_female, p_smoke, id_start = 0L) {
+  tidyr::expand_grid(arm = arms, rep = seq_len(n)) |>
+    dplyr::mutate(
+      id = id_start + dplyr::row_number(),
+      SEXF = stats::rbinom(dplyr::n(), 1, p_female),
+      SMOKE = stats::rbinom(dplyr::n(), 1, p_smoke)
+    ) |>
+    dplyr::select(-rep)
+}
+
+# Doses given once daily; `daily` is the dose (mg) for each study day in turn
+make_doses <- function(subjects, daily_by_arm) {
+  subjects |>
+    dplyr::select(id, arm) |>
+    dplyr::left_join(daily_by_arm, by = "arm", relationship = "many-to-many") |>
+    dplyr::transmute(id, time = (day - 1) * 24, amt, evid = 1L, cmt = "depot")
+}
+
+regimen <- function(arm, doses) {
+  tibble::tibble(arm = arm, day = seq_along(doses), amt = doses)
+}
+```
+
+```{r cohort-phase1}
+sad_arms <- c("2 mg", "4 mg", "8 mg", "20 mg", "50 mg")
+sad_subj <- make_subjects(sad_arms, n_arm, p_female = 28 / 68, p_smoke = 0)
+sad_doses <- sad_subj |>
+  dplyr::distinct(id, arm) |>
+  dplyr::transmute(id, time = 0, amt = as.numeric(sub(" mg", "", arm)), evid = 1L, cmt = "depot")
+sad_obs <- tidyr::expand_grid(
+  id = sad_subj$id,
+  time = sort(unique(c(seq(0, 24, by = 0.5), seq(26, 48, by = 2), seq(54, 144, by = 6))))
+) |>
+  dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+sad_events <- dplyr::bind_rows(sad_doses, sad_obs) |>
+  dplyr::left_join(sad_subj, by = "id") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+mad_regimens <- dplyr::bind_rows(
+  regimen("4 mg", rep(4, 14)),
+  regimen("10 mg", rep(10, 14)),
+  regimen("20 mg", rep(20, 14)),
+  regimen("20 mg (older, female)", rep(20, 14)),
+  regimen("40 mg", c(rep(20, 3), rep(40, 14)))
+)
+mad_subj <- make_subjects(unique(mad_regimens$arm), n_arm, p_female = 28 / 68, p_smoke = 0, id_start = 10000L) |>
+  dplyr::mutate(SEXF = ifelse(arm == "20 mg (older, female)", 1L, SEXF))
+mad_doses <- make_doses(mad_subj, mad_regimens)
+# Day 1 and the last (day-14) dose of each arm: 0-24 h dense; troughs on days 4-12
+mad_last <- mad_regimens |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(t_last = (max(day) - 1) * 24, t_first = (min(day[amt == max(amt)]) - 1) * 24)
+mad_obs <- mad_subj |>
+  dplyr::select(id, arm) |>
+  dplyr::left_join(mad_last, by = "arm") |>
+  tidyr::expand_grid(tad = seq(0, 24, by = 0.5), period = c("day1", "day14")) |>
+  dplyr::mutate(time = ifelse(period == "day1", t_first + tad, t_last + tad)) |>
+  dplyr::bind_rows(
+    tidyr::expand_grid(mad_subj |> dplyr::select(id, arm), time = (c(4, 6, 8, 10, 12) - 1) * 24) |>
+      dplyr::mutate(period = "trough")
+  ) |>
+  dplyr::distinct(id, arm, time) |>
+  dplyr::transmute(id, time, amt = 0, evid = 0L, cmt = "central")
+mad_events <- dplyr::bind_rows(mad_doses, mad_obs) |>
+  dplyr::left_join(mad_subj, by = "id") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+```
+
+```{r cohort-phase2}
+# ADHD: 119 M / 73 F, 36 / 192 smokers; fibromyalgia: 16 M / 223 F, 46 / 239 smokers
+p2_regimens <- dplyr::bind_rows(
+  regimen("ADHD 5 mg", rep(5, 42)),
+  regimen("ADHD 10 then 20 mg", c(rep(10, 7), rep(20, 35))),
+  regimen("FM 2.5 then 5 mg", c(rep(2.5, 7), rep(5, 35))),
+  regimen("FM 10 then 20 mg", c(rep(10, 7), rep(20, 35)))
+)
+adhd_subj <- make_subjects(c("ADHD 5 mg", "ADHD 10 then 20 mg"), n_arm, 73 / 192, 36 / 192, id_start = 20000L)
+fm_subj <- make_subjects(c("FM 2.5 then 5 mg", "FM 10 then 20 mg"), n_arm, 223 / 239, 46 / 239, id_start = 30000L)
+p2_subj <- dplyr::bind_rows(adhd_subj, fm_subj)
+p2_doses <- make_doses(p2_subj, p2_regimens)
+# One sample per study day: 2-10 h after that day's dose on days 15 and 43
+# (and days 8 and 29 in ADHD); pre-dose on days 8, 29 and 43 in fibromyalgia
+p2_obs <- tidyr::expand_grid(p2_subj |> dplyr::select(id, arm), day = c(8, 15, 29, 43)) |>
+  dplyr::mutate(
+    predose = grepl("^FM", arm) & day != 15,
+    tad = ifelse(predose, 0, stats::runif(dplyr::n(), 2, 10)),
+    time = (day - 1) * 24 + tad
+  )
+p2_events <- dplyr::bind_rows(
+  p2_doses,
+  p2_obs |> dplyr::transmute(id, time, amt = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::left_join(p2_subj, by = "id") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+```
+
+```{r cohort-steady-state}
+# Pooled analysis data set: 68 phase I, 192 ADHD, 239 fibromyalgia subjects
+study_mix <- tibble::tibble(
+  study = c("Phase I", "ADHD", "FM"),
+  n = c(68, 192, 239),
+  p_female = c(28 / 68, 73 / 192, 223 / 239),
+  p_smoke = c(0, 36 / 192, 46 / 239)
+)
+ss_subj <- tidyr::expand_grid(arm = c("5 mg", "10 mg"), rep = seq_len(200)) |>
+  dplyr::mutate(
+    id = 40000L + dplyr::row_number(),
+    study = sample(study_mix$study, dplyr::n(), replace = TRUE, prob = study_mix$n)
+  ) |>
+  dplyr::left_join(study_mix, by = "study") |>
+  dplyr::mutate(
+    SEXF = stats::rbinom(dplyr::n(), 1, p_female),
+    SMOKE = stats::rbinom(dplyr::n(), 1, p_smoke)
+  ) |>
+  dplyr::select(id, arm, study, SEXF, SMOKE)
+ss_doses <- ss_subj |>
+  dplyr::transmute(id, time = 0, amt = as.numeric(sub(" mg", "", arm)), ii = 24, addl = 29L, evid = 1L, cmt = "depot")
+ss_obs <- tidyr::expand_grid(id = ss_subj$id, time = 696 + seq(0, 24, by = 0.5)) |>
+  dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+ss_events <- dplyr::bind_rows(ss_doses, ss_obs) |>
+  dplyr::left_join(ss_subj, by = "id") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+```
+
+# Simulation
+
+```{r simulate}
+solve_arm <- function(events) {
+  rxode2::rxSolve(mod, events = events, keep = c("arm")) |>
+    as.data.frame()
+}
+sim_sad <- solve_arm(sad_events)
+sim_mad <- solve_arm(mad_events)
+sim_p2 <- solve_arm(p2_events)
+sim_ss <- solve_arm(ss_events) |>
+  dplyr::select(-dplyr::any_of(c("SEXF", "SMOKE"))) |>
+  dplyr::left_join(ss_subj |> dplyr::select(id, SEXF, SMOKE), by = "id")
+```
+
+# Replicate Figure 1a and 1b: mean concentrations in the phase I studies
+
+```{r figure-1, fig.width = 7, fig.height = 4.5}
+sim_sad |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(mean_cc = mean(Cc), .groups = "drop") |>
+  dplyr::mutate(arm = factor(arm, levels = sad_arms)) |>
+  ggplot(aes(time, mean_cc, colour = arm)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)",
+    y = "Mean ampreloxetine (ng/mL)",
+    colour = "Dose",
+    title = "Replicates Figure 1a of Kanodia 2021 (single dose)"
+  )
+
+mad_d14 <- sim_mad |>
+  dplyr::left_join(mad_last, by = "arm") |>
+  dplyr::mutate(tad = time - t_last) |>
+  dplyr::filter(tad >= 0, tad <= 24)
+
+mad_d14 |>
+  dplyr::group_by(arm, tad) |>
+  dplyr::summarise(mean_cc = mean(Cc), .groups = "drop") |>
+  ggplot(aes(tad, mean_cc, colour = arm)) +
+  geom_line() +
+  labs(
+    x = "Time after day-14 dose (h)",
+    y = "Mean ampreloxetine (ng/mL)",
+    colour = "Regimen",
+    title = "Replicates Figure 1b of Kanodia 2021 (day 14, once daily)"
+  )
+```
+
+# PKNCA validation
+
+Single-dose NCA (Table 1) uses the 0-144 h profile; the day-1 and day-14 NCA of
+the MAD study (ESM Table 1 and Table 2) use the 0-24 h interval after the first
+dose at the arm's top dose level and after the last dose. Each subject's
+profile has a time-zero record.
+
+```{r pknca-sad}
+sad_conc <- sim_sad |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id, time, Cc, treatment = arm)
+sad_dose <- sad_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::transmute(id, time, amt, treatment = arm)
+
+sad_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sad_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(sad_dose, amt ~ time | treatment + id, route = "extravascular"),
+  intervals = data.frame(
+    start = c(0, 0),
+    end = c(24, Inf),
+    cmax = c(FALSE, TRUE),
+    tmax = c(FALSE, TRUE),
+    auclast = c(TRUE, FALSE),
+    half.life = c(FALSE, TRUE)
+  )
+))
+sad_res <- as.data.frame(sad_nca$result)
+```
+
+```{r pknca-mad}
+mad_conc <- sim_mad |>
+  dplyr::left_join(mad_last, by = "arm") |>
+  dplyr::mutate(
+    period = dplyr::case_when(
+      time >= t_last & time <= t_last + 24 ~ "Day 14",
+      time >= t_first & time <= t_first + 24 ~ "Day 1",
+      TRUE ~ NA_character_
+    ),
+    tad = ifelse(period == "Day 14", time - t_last, time - t_first)
+  ) |>
+  dplyr::filter(!is.na(period), !is.na(Cc)) |>
+  dplyr::transmute(id, time = tad, Cc, treatment = arm, period)
+mad_dose <- mad_conc |>
+  dplyr::distinct(id, treatment, period) |>
+  dplyr::left_join(
+    mad_regimens |> dplyr::group_by(arm) |> dplyr::summarise(amt = max(amt)),
+    by = c(treatment = "arm")
+  ) |>
+  dplyr::mutate(time = 0)
+
+mad_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(mad_conc, Cc ~ time | treatment + period + id),
+  PKNCA::PKNCAdose(mad_dose, amt ~ time | treatment + period + id, route = "extravascular"),
+  intervals = data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+))
+mad_res <- as.data.frame(mad_nca$result)
+```
+
+## Comparison against the published NCA
+
+Tables 1 and 2 and ESM Table 1 report arithmetic means for Cmax, AUC0-24 and
+half-life and medians for Tmax. The simulated values are summarised the same
+way before they are passed to `ncaComparisonTable()`.
+
+```{r nca-summarise}
+summarise_like_paper <- function(res, by) {
+  res |>
+    dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+    dplyr::group_by(dplyr::across(dplyr::all_of(c(by, "PPTESTCD")))) |>
+    dplyr::summarise(
+      PPORRES = ifelse(PPTESTCD[1] == "tmax", stats::median(PPORRES, na.rm = TRUE), mean(PPORRES, na.rm = TRUE)),
+      .groups = "drop"
+    )
+}
+nca_units <- c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL", half.life = "h")
+```
+
+```{r nca-compare-sad}
+sad_ref <- data.frame(
+  treatment = sad_arms,
+  cmax = c(0.925, 2.09, 5.02, 8.59, 26.4),
+  tmax = c(12, 8, 12, 12, 12),
+  auclast = c(15.8, 32.8, 85.6, 142, 461),
+  half.life = c(29.5, 36.0, 34.5, 41.0, 40.9)
+)
+sad_sum <- summarise_like_paper(sad_res, "treatment")
+sad_cmp <- nlmixr2lib::ncaComparisonTable(sad_sum, sad_ref, by = "treatment", units = nca_units)
+knitr::kable(sad_cmp, caption = "Single dose: simulated versus Kanodia 2021 Table 1 (AUC is AUC0-24).")
+```
+
+```{r nca-compare-mad}
+mad_ref <- data.frame(
+  treatment = rep(c("4 mg", "10 mg", "20 mg", "20 mg (older, female)", "40 mg"), 2),
+  period = rep(c("Day 1", "Day 14"), each = 5),
+  cmax = c(2.54, 5.82, 9.57, 12.9, 31.9, 7.88, 18.2, 30.5, 52.5, 74.5),
+  tmax = c(10, 10, 11, 8, 8, 8, 6.01, 8, 7.03, 8),
+  auclast = c(40.4, 104, 167, 225, 573, 150, 336, 600, 1019, 1346)
+)
+mad_sum <- summarise_like_paper(mad_res, c("treatment", "period"))
+mad_cmp <- nlmixr2lib::ncaComparisonTable(mad_sum, mad_ref, by = c("treatment", "period"), units = nca_units)
+knitr::kable(mad_cmp, caption = "Multiple dose: simulated versus ESM Table 1 (day 1) and Table 2 (day 14); AUC is AUC0-24. The 40 mg day-1 row is the first 40 mg dose after 3 days at 20 mg.")
+```
+
+```{r nca-gates}
+# Structural check on the centre: the healthy-volunteer AUC0-24 across all SAD
+# and MAD arms (6 subjects per published arm) should agree on average.
+auc_ratio <- c(
+  sad_cmp |> dplyr::filter(grepl("AUC", `NCA parameter`)) |> dplyr::pull(`% diff`),
+  mad_cmp |> dplyr::filter(grepl("AUC", `NCA parameter`)) |> dplyr::pull(`% diff`)
+) |>
+  gsub(pattern = "[%*+]", replacement = "") |>
+  as.numeric()
+cmax_ratio <- c(
+  sad_cmp |> dplyr::filter(grepl("Cmax", `NCA parameter`)) |> dplyr::pull(`% diff`),
+  mad_cmp |> dplyr::filter(grepl("Cmax", `NCA parameter`)) |> dplyr::pull(`% diff`)
+) |>
+  gsub(pattern = "[%*+]", replacement = "") |>
+  as.numeric()
+stopifnot(!anyNA(auc_ratio), length(auc_ratio) == 15, abs(stats::median(auc_ratio)) < 25)
+
+older_vs_adult <- function(res) {
+  a <- res |>
+    dplyr::filter(PPTESTCD == "auclast", period == "Day 14", treatment %in% c("20 mg", "20 mg (older, female)")) |>
+    dplyr::group_by(treatment) |>
+    dplyr::summarise(m = mean(PPORRES))
+  100 * (a$m[a$treatment == "20 mg (older, female)"] / a$m[a$treatment == "20 mg"] - 1)
+}
+older_sim_pct <- older_vs_adult(mad_res)
+# Expected from the sex effect alone: ratio of mean 1/CL, all-female versus
+# a 41%-female cohort, with typical clearances
+cl_f <- typ$cl[typ$group == "Female non-smoker"]
+cl_m <- typ$cl[typ$group == "Male non-smoker"]
+older_expected_pct <- 100 * ((1 / cl_f) / ((28 / 68) / cl_f + (40 / 68) / cl_m) - 1)
+
+tmax_diff <- dplyr::bind_rows(
+  sad_sum |> dplyr::filter(PPTESTCD == "tmax") |> dplyr::left_join(sad_ref, by = "treatment"),
+  mad_sum |> dplyr::filter(PPTESTCD == "tmax") |> dplyr::left_join(mad_ref, by = c("treatment", "period"))
+) |>
+  dplyr::mutate(d = PPORRES - tmax) |>
+  dplyr::pull(d)
+```
+
+Across the 15 SAD and MAD arm-by-day rows, the simulated mean AUC0-24 is a
+median `r round(stats::median(auc_ratio))`% from the published mean (range
+`r round(min(auc_ratio))`% to `r round(max(auc_ratio))`%), and the simulated
+mean Cmax a median `r round(stats::median(cmax_ratio))`%. The simulated median
+Tmax is `r round(min(tmax_diff), 1)` to `r round(max(tmax_diff), 1)` h
+later than the observed one. The model was fitted to the
+pooled data set, of which the healthy volunteers were 68 of 499 subjects, and
+the observed phase I peaks are somewhat higher and earlier than the simulated
+ones. With six subjects per
+published arm the published means also carry a standard error of roughly
+15-20%, so single starred rows are expected.
+
+In the study the older all-female 20 mg cohort had a day-14 AUC0-24 70% above
+the mixed-sex 20 mg adult cohort. Age is not in the model, so the model can
+account for this only through the sex effect on CL/F, which predicts an
+all-female cohort to be about `r round(older_expected_pct)`% above a cohort
+with the phase I sex mix; in this simulated draw the difference between the
+two 150-subject arm means is `r round(older_sim_pct)`%, the shortfall being Monte
+Carlo error in arithmetic means of a log-normally distributed exposure. The paper notes that age and sex could not
+be separated in that cohort, and age was not a significant covariate in the
+pooled analysis.
+
+The simulated single-dose half-life (from the 0-144 h profile, as sampled in
+the study) is 45-49 h against published means of 29.5-41.0 h. The published
+values come from WinNonlin terminal-phase fits in which more than 20% of
+AUC0-inf was extrapolated for some subjects and, at 2 mg, only 3 of 6 subjects
+had an estimable half-life (Table 1); the steady-state half-lives of 34-43 h
+(Table 2) are closer.
+
+## Trough concentrations in the MAD study
+
+```{r mad-trough}
+mad_trough_ref <- tibble::tibble(
+  arm = rep(c("4 mg", "10 mg", "20 mg", "20 mg (older, female)"), each = 5),
+  day = rep(c(4, 6, 8, 10, 12), 4),
+  published = c(
+    3.4, 4.03, 4.16, 4.67, 4.47,
+    8.36, 12.3, 13.1, 12.1, 11.5,
+    14.6, 18.5, 20.2, 21.9, 20.8,
+    21.9, 28.5, 29.2, 29.5, 30.8
+  )
+)
+mad_trough <- sim_mad |>
+  dplyr::filter(arm != "40 mg", time %in% ((c(4, 6, 8, 10, 12) - 1) * 24)) |>
+  dplyr::mutate(day = time / 24 + 1) |>
+  dplyr::group_by(arm, day) |>
+  dplyr::summarise(simulated = mean(Cc), .groups = "drop") |>
+  dplyr::left_join(mad_trough_ref, by = c("arm", "day")) |>
+  dplyr::mutate(pct_diff = 100 * (simulated / published - 1))
+
+mad_trough |>
+  dplyr::mutate(dplyr::across(c(simulated, pct_diff), \(x) round(x, 1))) |>
+  dplyr::rename(
+    "Regimen" = arm, "Day" = day, "Simulated mean (ng/mL)" = simulated,
+    "Published mean (ng/mL)" = published, "% diff" = pct_diff
+  ) |>
+  knitr::kable(caption = "Pre-dose trough concentrations: simulated versus Kanodia 2021 Table 2.")
+```
+
+The simulated mean troughs are a median
+`r round(stats::median(mad_trough$pct_diff))`% from the published means, in
+line with the AUC0-24 comparison above.
+
+# Phase II concentrations (Tables 3 and 4)
+
+The phase II studies report the mean concentration on each sampling day. In
+the fibromyalgia study the day 8, 29 and 43 samples were pre-dose and the
+day 15 sample was 2-10 h post-dose; in the ADHD study the day 15 and 43 samples
+were 2-10 h post-dose and the timing of the day 8 and 29 samples is given only
+as "random prior to dosing, between 2 and 10 h", so they are simulated at
+2-10 h post-dose as well. ADHD Table 3 splits the 10-then-20 mg arm into the
+subjects who escalated to 20 mg (simulated here) and those who stayed on 10 mg.
+
+```{r phase2}
+p2_ref <- tibble::tibble(
+  arm = rep(c("ADHD 5 mg", "ADHD 10 then 20 mg", "FM 2.5 then 5 mg", "FM 10 then 20 mg"), each = 4),
+  day = rep(c(8, 15, 29, 43), 4),
+  published = c(
+    4.53, 5.11, 4.85, 4.91,
+    9.29, 20.1, 20.3, 18.2,
+    2.42, 6.32, 5.54, 5.31,
+    9.93, 28.0, 23.4, 21.0
+  )
+)
+p2_cmp <- sim_p2 |>
+  dplyr::mutate(day = floor(time / 24) + 1) |>
+  dplyr::group_by(arm, day) |>
+  dplyr::summarise(simulated = mean(Cc), .groups = "drop") |>
+  dplyr::inner_join(p2_ref, by = c("arm", "day")) |>
+  dplyr::mutate(pct_diff = 100 * (simulated / published - 1))
+
+p2_cmp |>
+  dplyr::mutate(dplyr::across(c(simulated, pct_diff), \(x) round(x, 1))) |>
+  dplyr::rename(
+    "Arm" = arm, "Study day" = day, "Simulated mean (ng/mL)" = simulated,
+    "Published mean (ng/mL)" = published, "% diff" = pct_diff
+  ) |>
+  knitr::kable(caption = "Phase II mean concentrations: simulated versus Kanodia 2021 Tables 3 (ADHD) and 4 (fibromyalgia).")
+
+stopifnot(abs(stats::median(p2_cmp$pct_diff)) < 25)
+```
+
+The simulated phase II means are a median
+`r round(stats::median(p2_cmp$pct_diff))`% from the published means. The one
+large difference is day 8 of the ADHD escalation arm: the published mean of
+9.29 ng/mL is below the 13.4 ng/mL of the subjects who stayed on 10 mg
+(Table 3), although both groups had taken the same 10 mg once daily for the
+first week, so the day-8 samples of the escalation arm were probably taken
+before or soon after the first 20 mg dose; the simulation samples them 2-10 h
+after it.
+
+The observed phase II means include samples below the quantification limit
+reported as 0 ng/mL (Tables 3 and 4 list minima of 0 from day 15 on), which
+points to missed doses; the simulation assumes full adherence, so it is
+expected to sit somewhat above the published means.
+
+# Replicate Figure 3: steady-state exposure and NET occupancy
+
+Figure 3 shows individual steady-state AUC0-24 (a) and NET occupancy at the
+average concentration (b) on 5 and 10 mg once daily, by sex and smoking
+status. The published boxes are built from the 499 subjects' empirical Bayes
+estimates; the simulation draws a new cohort with the same sex and smoking
+mix. The published medians in the table below were read from Figure 3 by the
+maintainers and are approximate.
+
+```{r figure-3, fig.width = 7, fig.height = 4.5}
+ss_ind <- sim_ss |>
+  dplyr::mutate(tad = time - 696) |>
+  dplyr::group_by(id, arm, SEXF, SMOKE) |>
+  dplyr::summarise(
+    auc = sum(diff(tad) * (utils::head(Cc, -1) + utils::tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    cavg = auc / 24,
+    occ_cavg = 100 * cavg / (exp(ini_est[["lec50"]]) + cavg),
+    group = paste(ifelse(SEXF == 1, "Female", "Male"), ifelse(SMOKE == 1, "smoker", "non-smoker"))
+  )
+
+ss_ind |>
+  dplyr::bind_rows(ss_ind |> dplyr::mutate(group = "All")) |>
+  ggplot(aes(group, auc, fill = arm)) +
+  geom_boxplot(outlier.shape = NA) +
+  labs(x = NULL, y = "AUC0-24,ss (ng*h/mL)", fill = "Dose", title = "Replicates Figure 3a of Kanodia 2021")
+
+ss_ind |>
+  dplyr::bind_rows(ss_ind |> dplyr::mutate(group = "All")) |>
+  ggplot(aes(group, occ_cavg, fill = arm)) +
+  geom_boxplot(outlier.shape = NA) +
+  labs(x = NULL, y = "Predicted NET occupancy (%)", fill = "Dose", title = "Replicates Figure 3b of Kanodia 2021")
+```
+
+```{r figure-3-table}
+fig3_ref <- tibble::tibble(
+  group = rep(c("All", "Female non-smoker", "Female smoker", "Male non-smoker", "Male smoker"), 2),
+  arm = rep(c("10 mg", "5 mg"), each = 5),
+  auc_pub = c(272, 345, 215, 222, 168, 140, 175, 110, 115, 88),
+  occ_pub = c(90.5, 92.3, 88.0, 88.2, 85.3, 82.7, 85.7, 78.5, 79.0, 74.7)
+)
+fig3_sim <- ss_ind |>
+  dplyr::bind_rows(ss_ind |> dplyr::mutate(group = "All")) |>
+  dplyr::group_by(group, arm) |>
+  dplyr::summarise(n = dplyr::n(), auc_sim = stats::median(auc), occ_sim = stats::median(occ_cavg), .groups = "drop")
+fig3_cmp <- dplyr::inner_join(fig3_sim, fig3_ref, by = c("group", "arm"))
+
+# The occupancy difference is in percentage points; a mis-transcribed EC50 or
+# clearance shift moves every median by several points.
+stopifnot(
+  abs(stats::median(fig3_cmp$auc_sim / fig3_cmp$auc_pub - 1)) < 0.15,
+  stats::median(abs(fig3_cmp$occ_sim - fig3_cmp$occ_pub)) < 3
+)
+
+fig3_cmp |>
+  dplyr::arrange(arm, group) |>
+  dplyr::mutate(dplyr::across(c(auc_sim, occ_sim), \(x) round(x, 1))) |>
+  dplyr::select(arm, group, n, auc_sim, auc_pub, occ_sim, occ_pub) |>
+  dplyr::rename(
+    "Dose" = arm, "Group" = group, "N simulated" = n,
+    "Median AUC0-24 simulated" = auc_sim, "Median AUC0-24 Figure 3a" = auc_pub,
+    "Median NET occupancy simulated (%)" = occ_sim, "Median NET occupancy Figure 3b (%)" = occ_pub
+  ) |>
+  knitr::kable(caption = "Steady-state AUC0-24 (ng*h/mL) and NET occupancy at Cavg: simulated medians versus Figure 3 (read from the figure).")
+```
+
+At 10 mg the simulated NET occupancy exceeds 75% in
+`r round(100 * mean(ss_ind$occ_cavg[ss_ind$arm == "10 mg"] > 75))`% of
+subjects, consistent with the paper's conclusion of more than 75% NET
+occupancy in nearly all subjects at 10 mg once daily. The simulation carries
+the full inter-individual variance, whereas the published empirical Bayes
+estimates are shrunk towards the typical values, so the simulated boxes are
+somewhat wider than those in Figure 3.
+
+The model also returns the instantaneous occupancy `occ` at every time point.
+Because the 24-h profile is flat at steady state, the occupancy averaged over
+the interval and the occupancy at the average concentration differ by less
+than a percentage point:
+
+```{r occ-time-avg}
+occ_avg <- sim_ss |>
+  dplyr::group_by(id, arm) |>
+  dplyr::summarise(occ_mean = mean(occ), .groups = "drop") |>
+  dplyr::left_join(ss_ind |> dplyr::select(id, occ_cavg), by = "id")
+stopifnot(stats::median(abs(occ_avg$occ_mean - occ_avg$occ_cavg)) < 1)
+occ_avg |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    `Median time-averaged occupancy (%)` = round(stats::median(occ_mean), 1),
+    `Median occupancy at Cavg (%)` = round(stats::median(occ_cavg), 1)
+  ) |>
+  dplyr::rename("Dose" = arm) |>
+  knitr::kable()
+```
+
+# Assumptions and deviations
+
+- **Additive covariate model, male non-smoker reference.** Table 5 labels the
+  sex effects "[if female]" with units of L/h and L, and Methods says the
+  categorical covariates entered "using an additive model". The packaged model
+  therefore adds the shifts to the linear-scale typical values before applying
+  the exponential inter-individual effect, and the printed CL/F (47.2 L/h) and
+  V1/F (2040 L) are those of a male non-smoker. This reproduces the typical
+  female non-smoker exposure in Figure 2a to about 1%, while the implied male
+  and smoker reductions (36% and 35%) are a few points larger than the
+  rounded 33% and 32% printed in Figure 2a.
+- **Ka unit.** Table 5 prints the absorption rate constant as "0.2 (L/h)";
+  this is read as 0.2 1/h. With the 1.74-h lag it gives a typical Tmax of
+  about 13 h, consistent with the median Tmax of 8-12 h in Table 1.
+- **Inter-individual variability.** Table 5 reports IIV as %CV of log-normal
+  random effects; they are converted with omega^2 = log(1 + CV^2). No
+  covariances are reported, so the random effects are independent. Q/F, V2/F
+  and the lag have no IIV.
+- **Residual error.** The "mixed residual error model" is encoded as combined
+  additive (0.199 ng/mL) plus proportional (24.7%) error, with the variances
+  summed.
+- **NET occupancy.** Kanodia 2021 uses the PET-derived Emax relationship with
+  an IC50 of 1.2 ng/mL (Smith 2015 reports 1.21 ng/mL, 95% CI 0.76-1.7). Smith
+  2015 fitted a maximal apparent occupancy but projected occupancy with the
+  theoretical maximum of 100%, which is the form used here; both parameters
+  are fixed because they were not estimated in this analysis. Occupancy is a
+  prediction, not an observed endpoint, so it carries no residual error.
+- **Food.** The 9% lower Cmax and 6.5% lower AUC0-24 after a high-fat meal
+  (ESM Table 1) were not modelled; the model describes fasted and fed doses
+  alike.
+- **Covariates not retained.** Age, weight and creatinine clearance were tested
+  and not retained (recorded in `covariatesDataExcluded`). CYP2D6 phenotype
+  was assessed outside the model and had no effect on exposure.
+- **Table 2 column label.** The day-14 exposure column of Table 2 is headed
+  "AUC0-4"; the footnote and the values (consistent with the accumulation
+  ratios) identify it as AUC0-24.
+- **Virtual cohorts.** Sex was assigned at random with the phase I mix (59%
+  male) in every SAD and MAD arm except the all-female older 20 mg cohort,
+  because the per-cohort sex split is not reported. Age has no effect in the
+  model, so the older cohort differs from the 20 mg adult cohort only by sex.
+  Phase II simulations assume full adherence and independence of sex and
+  smoking status within each study.

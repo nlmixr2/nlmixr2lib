@@ -158,9 +158,9 @@ Kapitanov_2025_dupilumab_3cmt_qsp <- function() {
     # 50 percent of total interstitial skin volume = 0.5 * 1.125 =
     # 0.5625 L, reported as 0.563 L).
     # =====================================================================
-    lvc  <- fixed(log(2.29))  ; label("Central volume V_1 (L; Kapitanov 2025 Table S4 Case 3)")            # Kapitanov 2025 Table S4, 3-compt model Approach 2 column: V_1 = 2.29 L
-    lvp  <- fixed(log(12.4))  ; label("Peripheral volume V_2 (L; Kapitanov 2025 Table S4 Case 3)")         # Kapitanov 2025 Table S4, 3-compt model Approach 2 column: V_2 = 12.4 L
-    lvp2 <- fixed(log(0.563)) ; label("SoA volume V_3 = 50% interstitial skin (L; Kapitanov 2025 Table S4)") # Kapitanov 2025 Table S4, 3-compt model Approach 2 column: V_3 = 0.563 L; Section 3.3: 50% of 1.125 L total interstitial skin
+    lvc  <- fixed(log(2.29))  ; label("Central volume V_1; Kapitanov 2025 Table S4 Case 3 (L)")            # Kapitanov 2025 Table S4, 3-compt model Approach 2 column: V_1 = 2.29 L
+    lvp  <- fixed(log(12.4))  ; label("Peripheral volume V_2; Kapitanov 2025 Table S4 Case 3 (L)")         # Kapitanov 2025 Table S4, 3-compt model Approach 2 column: V_2 = 12.4 L
+    lvp2 <- fixed(log(0.563)) ; label("SoA volume V_3 = 50% interstitial skin; Kapitanov 2025 Table S4 (L)") # Kapitanov 2025 Table S4, 3-compt model Approach 2 column: V_3 = 0.563 L; Section 3.3: 50% of 1.125 L total interstitial skin
 
     # =====================================================================
     # piPK macroparameters. t_half is unchanged from Case 2; t_dist,12
@@ -170,12 +170,12 @@ Kapitanov_2025_dupilumab_3cmt_qsp <- function() {
     # macroparameters. Approach 1 alternative values (t_dist,13 = 150 h,
     # P_dist,13 = 0.352) are noted in the source-trace comments.
     # =====================================================================
-    lthalf <- fixed(log(32.8 * 24)) ; label("Linear elimination half-life t_half (h; 32.8 d converted; Kapitanov 2025 Table S4)")  # Kapitanov 2025 Table S4 3-compt Approach 2: t_half = 32.8 d (unchanged from Case 2)
-    ltdist <- fixed(log(55.9))      ; label("Central-peripheral1 distribution half-time t_dist,12 (h; Kapitanov 2025 Table S4)")  # Kapitanov 2025 Table S4 3-compt Approach 2: t_dist,12 = 55.9 h (recomputed via Eq 22 vs Case 2's 54.3 h)
-    lpdist <- fixed(log(0.352))     ; label("Peripheral1 partition coefficient P_dist,12 (unitless; Kapitanov 2025 Table S4)")     # Kapitanov 2025 Table S4 3-compt Approach 2: P_dist,12 = 0.352 (unchanged from Case 2)
+    lthalf <- fixed(log(32.8 * 24)) ; label("Linear elimination half-life t_half; 32.8 d converted; Kapitanov 2025 Table S4 (h)")  # Kapitanov 2025 Table S4 3-compt Approach 2: t_half = 32.8 d (unchanged from Case 2)
+    ltdist <- fixed(log(55.9))      ; label("Central-peripheral1 distribution half-time t_dist,12; Kapitanov 2025 Table S4 (h)")  # Kapitanov 2025 Table S4 3-compt Approach 2: t_dist,12 = 55.9 h (recomputed via Eq 22 vs Case 2's 54.3 h)
+    lpdist <- fixed(log(0.352))     ; label("Peripheral1 partition coefficient P_dist,12; Kapitanov 2025 Table S4 (unitless)")     # Kapitanov 2025 Table S4 3-compt Approach 2: P_dist,12 = 0.352 (unchanged from Case 2)
 
-    ltdist_p2 <- fixed(log(30))     ; label("Central-SoA distribution half-time t_dist,13 (h; Kapitanov 2025 Approach 2)")   # Kapitanov 2025 Table S4 3-compt Approach 2: t_dist,13 = 30 h (Approach 1 alternative: 150 h)
-    lpdist_p2 <- fixed(log(0.3))    ; label("SoA partition coefficient P_dist,13 (unitless; Kapitanov 2025 Approach 2)")     # Kapitanov 2025 Table S4 3-compt Approach 2: P_dist,13 = 0.3 (Approach 1 alternative: 0.352)
+    ltdist_p2 <- fixed(log(30))     ; label("Central-SoA distribution half-time t_dist,13; Kapitanov 2025 Approach 2 (h)")   # Kapitanov 2025 Table S4 3-compt Approach 2: t_dist,13 = 30 h (Approach 1 alternative: 150 h)
+    lpdist_p2 <- fixed(log(0.3))    ; label("SoA partition coefficient P_dist,13; Kapitanov 2025 Approach 2 (unitless)")     # Kapitanov 2025 Table S4 3-compt Approach 2: P_dist,13 = 0.3 (Approach 1 alternative: 0.352)
 
     # =====================================================================
     # IL4R receptor concentrations (Kapitanov 2025 Table S4 and Table
@@ -185,16 +185,16 @@ Kapitanov_2025_dupilumab_3cmt_qsp <- function() {
     # higher IL4R expression on inflamed keratinocytes and fibroblasts
     # (Kapitanov 2025 Section 3.3 and refs 43-48).
     # =====================================================================
-    lc_r_c <- fixed(log(0.00605))   ; label("Central IL4R concentration C_R,1 (nM; Table S5 bottom-up)")   # Kapitanov 2025 Table S4 & Table S5 bottom-up sum
-    lc_r_p <- fixed(log(0.127))     ; label("Peripheral IL4R concentration C_R,2 (nM; Table S5 bottom-up)") # Kapitanov 2025 Table S4 & Table S5 bottom-up sum
-    lc_r_soa <- fixed(log(2.02))    ; label("SoA IL4R concentration C_R,3 (nM; inflamed skin; Table S5)")   # Kapitanov 2025 Table S4 & Table S5 skin bottom-up sum for atopic-dermatitis-inflamed skin
+    lc_r_c <- fixed(log(0.00605))   ; label("Central IL4R concentration C_R,1; Table S5 bottom-up (nM)")   # Kapitanov 2025 Table S4 & Table S5 bottom-up sum
+    lc_r_p <- fixed(log(0.127))     ; label("Peripheral IL4R concentration C_R,2; Table S5 bottom-up (nM)") # Kapitanov 2025 Table S4 & Table S5 bottom-up sum
+    lc_r_soa <- fixed(log(2.02))    ; label("SoA IL4R concentration C_R,3; inflamed skin; Table S5 (nM)")   # Kapitanov 2025 Table S4 & Table S5 skin bottom-up sum for atopic-dermatitis-inflamed skin
 
     # =====================================================================
     # IL4R kinetics (unchanged from Case 2).
     # =====================================================================
     lkdeg <- fixed(log(1))                 ; label("IL4R free-receptor and complex degradation rate k_deg (1/h)")  # Kapitanov 2025 Table S4: k_deg = 1 /h (Kapitanov 2025 ref 40, Andrews et al.)
-    lkon  <- fixed(log(3.6))               ; label("Dupilumab-IL4R association rate k_on (1/(nM*h); 1e-3 /(nM*s) * 3600)")  # Kapitanov 2025 Table S4: k_on = 1e-3 /(nM*s)
-    lkoff <- fixed(log(3.3e-5 * 3600))     ; label("Dupilumab-IL4R dissociation rate k_off (1/h; 3.3e-5 /s * 3600)")         # Kapitanov 2025 Table S4: k_off = 3.3e-5 /s
+    lkon  <- fixed(log(3.6))               ; label("Dupilumab-IL4R association rate k_on; 1e-3 /(nM*s) * 3600 (1/(nM*h))")  # Kapitanov 2025 Table S4: k_on = 1e-3 /(nM*s)
+    lkoff <- fixed(log(3.3e-5 * 3600))     ; label("Dupilumab-IL4R dissociation rate k_off; 3.3e-5 /s * 3600 (1/h)")         # Kapitanov 2025 Table S4: k_off = 3.3e-5 /s
   })
 
   model({

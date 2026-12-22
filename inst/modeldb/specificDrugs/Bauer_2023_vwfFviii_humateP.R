@@ -47,6 +47,7 @@ Bauer_2023_vwfFviii_humateP <- function() {
     dosing = "IU (VWF:RCo activity into central; FVIII:C activity into fviii)",
     concentration = "IU/dL (VWF:RCo activity; FVIII:C activity)"
   )
+  dosing <- c("central", "fviii")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -89,7 +90,7 @@ Bauer_2023_vwfFviii_humateP <- function() {
     ),
     HCT = list(
       description = "Hematocrit -- packed red blood cell volume fraction.",
-      units = "% (volume fraction x 100)",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -106,7 +107,8 @@ Bauer_2023_vwfFviii_humateP <- function() {
         "so the references become 40 % and 39 %. The power ratio is",
         "numerically identical under either unit as long as the supplied HCT",
         "column and the reference share a unit. Median (range) 0.406",
-        "(0.334-0.483) L/L, i.e. 40.6 (33.4-48.3) % (Bauer 2023 Table 3)."
+        "(0.334-0.483) L/L, i.e. 40.6 (33.4-48.3) % (Bauer 2023 Table 3).",
+        "Units: volume fraction x 100."
       ),
       source_name = "Hematocrit"
     )

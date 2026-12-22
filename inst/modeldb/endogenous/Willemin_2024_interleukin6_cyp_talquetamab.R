@@ -147,19 +147,19 @@ Willemin_2024_interleukin6_cyp_talquetamab <- function() {
     # 2C9, 2C19 and 3A4, matching the 109, 97.5, 97.5 and 97.5 percent plateaus
     # of Fig 3a. See the vignette source-trace table.
     # -----------------------------------------------------------------------
-    emax_1a2 <- fixed(0.34); label("Maximal fractional change in CYP1A2 synthesis rate (unitless; net INDUCTION)")  # Indmax 1.34, so emax = 1.34 - 1
+    emax_1a2 <- fixed(0.34); label("Maximal fractional change in CYP1A2 synthesis rate; net INDUCTION (unitless)")  # Indmax 1.34, so emax = 1.34 - 1
     ec50_1a2 <- fixed(8); label("IL-6 concentration producing half-maximal CYP1A2 induction (pg/mL)")  # IndC50 3.81e-7 uM = 8 pg/mL at MW 21,000 g/mol
     kdeg_1a2 <- fixed(0.0197); label("Hepatic CYP1A2 degradation rate constant (1/h)")  # recovered from the Fig 3a/3b/4a CYP1A2 activity time courses; turnover half-life 35.2 h
 
-    emax_2c9 <- fixed(-0.947); label("Maximal fractional change in CYP2C9 synthesis rate (unitless; SUPPRESSION)")  # Indmax 0.053, so emax = 0.053 - 1
+    emax_2c9 <- fixed(-0.947); label("Maximal fractional change in CYP2C9 synthesis rate; SUPPRESSION (unitless)")  # Indmax 0.053, so emax = 0.053 - 1
     ec50_2c9 <- fixed(121); label("IL-6 concentration producing half-maximal CYP2C9 suppression (pg/mL)")  # IndC50 5.76e-6 uM = 121 pg/mL
     kdeg_2c9 <- fixed(0.00583); label("Hepatic CYP2C9 degradation rate constant (1/h)")  # recovered from the Fig 3a/3b/4a CYP2C9 activity time courses; turnover half-life 119.0 h
 
-    emax_2c19 <- fixed(-0.786); label("Maximal fractional change in CYP2C19 synthesis rate (unitless; SUPPRESSION)")  # Indmax 0.214, so emax = 0.214 - 1
+    emax_2c19 <- fixed(-0.786); label("Maximal fractional change in CYP2C19 synthesis rate; SUPPRESSION (unitless)")  # Indmax 0.214, so emax = 0.214 - 1
     ec50_2c19 <- fixed(71.3); label("IL-6 concentration producing half-maximal CYP2C19 suppression (pg/mL)")  # IndC50 3.40e-6 uM = 71.3 pg/mL
     kdeg_2c19 <- fixed(0.0240); label("Hepatic CYP2C19 degradation rate constant (1/h)")  # recovered from the Fig 3a/3b/4a CYP2C19 activity time courses; turnover half-life 28.9 h
 
-    emax_3a4 <- fixed(-0.76); label("Maximal fractional change in CYP3A4 synthesis rate (unitless; SUPPRESSION)")  # Indmax 0.24, so emax = 0.24 - 1
+    emax_3a4 <- fixed(-0.76); label("Maximal fractional change in CYP3A4 synthesis rate; SUPPRESSION (unitless)")  # Indmax 0.24, so emax = 0.24 - 1
     ec50_3a4 <- fixed(73.2); label("IL-6 concentration producing half-maximal CYP3A4 suppression (pg/mL)")  # IndC50 3.48e-6 uM = 73.2 pg/mL
     kdeg_3a4 <- fixed(0.0161); label("Hepatic CYP3A4 degradation rate constant (1/h)")  # recovered from the Fig 3a/3b/4a CYP3A4/CYP3A5 activity time courses; turnover half-life 43.0 h
 
@@ -170,7 +170,7 @@ Willemin_2024_interleukin6_cyp_talquetamab <- function() {
     # parameters and a separate compartment because the two enzymes drive
     # different victim drugs (midazolam/simvastatin vs cyclosporine) and a user
     # may want to break the assumption.
-    emax_3a5 <- fixed(-0.76); label("Maximal fractional change in CYP3A5 synthesis rate (unitless; SUPPRESSION)")  # Indmax 0.24, same as CYP3A4
+    emax_3a5 <- fixed(-0.76); label("Maximal fractional change in CYP3A5 synthesis rate; SUPPRESSION (unitless)")  # Indmax 0.24, same as CYP3A4
     ec50_3a5 <- fixed(73.2); label("IL-6 concentration producing half-maximal CYP3A5 suppression (pg/mL)")  # IndC50 3.48e-6 uM = 73.2 pg/mL, same as CYP3A4
     kdeg_3a5 <- fixed(0.0161); label("Hepatic CYP3A5 degradation rate constant (1/h)")  # recovered together with CYP3A4; turnover half-life 43.0 h
 
@@ -196,7 +196,7 @@ Willemin_2024_interleukin6_cyp_talquetamab <- function() {
     # model, and reports no residual error model for IL-6. Fixed to zero rather
     # than invented; see the vignette Errata.
     # -----------------------------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)")  # not reported: the source performs simulation only
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)")  # not reported: the source performs simulation only
   })
 
   model({

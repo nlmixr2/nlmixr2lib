@@ -144,14 +144,17 @@ build_events <- function(subj, dose_amt, dose_label, id_offset) {
     mutate(id   = id + id_offset,
            time = 0, amt = dose_amt, rate = 0, evid = 1L, cmt = "depot",
            dose_label = dose_label)
-  obs_rows <- expand_grid(subj, time = tgrid, cmt = c("Cc", "Cc_acinh", "Cc_ina")) |>
-    mutate(id   = id + id_offset,
+  # One observation row per analyte, on its central ODE state with its
+  # endpoint index (Cc 1, Cc_acinh 2, Cc_ina 3).
+  obs_states <- c("central", "central_acinh", "central_ina")
+  obs_rows <- expand_grid(subj, time = tgrid, cmt = obs_states) |>
+    mutate(id   = id + id_offset, dvid = match(cmt, obs_states),
            amt = NA_real_, rate = NA_real_, evid = 0L,
            dose_label = dose_label)
   bind_rows(
     dose_rows |> select(id, time, cmt, amt, rate, evid, WT, CRCL,
                         NAT2_RAPID, NAT2_SLOW, phenotype, dose_label),
-    obs_rows  |> select(id, time, cmt, amt, rate, evid, WT, CRCL,
+    obs_rows  |> select(id, time, cmt, dvid, amt, rate, evid, WT, CRCL,
                         NAT2_RAPID, NAT2_SLOW, phenotype, dose_label)
   )
 }

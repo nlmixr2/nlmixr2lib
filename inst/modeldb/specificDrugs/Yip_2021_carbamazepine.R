@@ -174,10 +174,10 @@ Yip_2021_carbamazepine <- function() {
 
     # Residual error -- exponential (log-normal) error, one SD per analyte
     # (Yip 2021 Methods 2.8, Table 5 'resid err.Sd').
-    expSd <- 0.221; label("CBZ exponential residual SD (log-scale)") # Yip 2021 Table 5: CBZ resid err.Sd = 0.221
-    expSd_cbze <- 0.310; label("CBZE exponential residual SD (log-scale)") # Yip 2021 Table 5: CBZE resid err.Sd = 0.310
-    expSd_2oh <- 0.297; label("2OH-CBZ exponential residual SD (log-scale)") # Yip 2021 Table 5: 2OH-CBZ resid err.Sd = 0.297
-    expSd_3oh <- 0.362; label("3OH-CBZ exponential residual SD (log-scale)") # Yip 2021 Table 5: 3OH-CBZ resid err.Sd = 0.362
+    expSd <- 0.221; label("CBZ exponential residual SD; log-scale (unitless)") # Yip 2021 Table 5: CBZ resid err.Sd = 0.221
+    expSd_cbze <- 0.310; label("CBZE exponential residual SD; log-scale (unitless)") # Yip 2021 Table 5: CBZE resid err.Sd = 0.310
+    expSd_2oh <- 0.297; label("2OH-CBZ exponential residual SD; log-scale (unitless)") # Yip 2021 Table 5: 2OH-CBZ resid err.Sd = 0.297
+    expSd_3oh <- 0.362; label("3OH-CBZ exponential residual SD; log-scale (unitless)") # Yip 2021 Table 5: 3OH-CBZ resid err.Sd = 0.362
   })
 
   model({

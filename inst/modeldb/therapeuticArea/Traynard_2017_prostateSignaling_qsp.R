@@ -226,7 +226,7 @@ Traynard_2017_prostateSignaling_qsp <- function() {
         "stimulus node), 1 = EGF applied to the culture.",
         sep = " "
       ),
-      units = "fraction of maximal activity (unitless, [0, 1])",
+      units = "(fraction)",
       type = "continuous",
       reference_category = "0.5 (no EGF)",
       notes = paste(
@@ -239,7 +239,8 @@ Traynard_2017_prostateSignaling_qsp <- function() {
         "(Lescarbeau 2014), not in Traynard 2017, so only the binary",
         "applied / not-applied contrast is recoverable here and the covariate",
         "is expressed on the model's own normalized activity scale.",
-        sep = " "
+        sep = " ",
+        "Units: fraction of maximal activity, `[0, 1]`."
       ),
       source_name = "TR:EGF"
     ),
@@ -249,7 +250,7 @@ Traynard_2017_prostateSignaling_qsp <- function() {
         "1 = IGF-1 applied to the culture.",
         sep = " "
       ),
-      units = "fraction of maximal activity (unitless, [0, 1])",
+      units = "(fraction)",
       type = "continuous",
       reference_category = "0.5 (no IGF-1)",
       notes = paste(
@@ -260,7 +261,8 @@ Traynard_2017_prostateSignaling_qsp <- function() {
         "The system therefore does not depend on the inputs IGF-1 and TNF",
         "alpha'). It is retained because it is part of the published model",
         "structure.",
-        sep = " "
+        sep = " ",
+        "Units: fraction of maximal activity, `[0, 1]`."
       ),
       source_name = "TR:IGF_1"
     ),
@@ -270,14 +272,15 @@ Traynard_2017_prostateSignaling_qsp <- function() {
         "1 = IL-6 applied to the culture.",
         sep = " "
       ),
-      units = "fraction of maximal activity (unitless, [0, 1])",
+      units = "(fraction)",
       type = "continuous",
       reference_category = "0.5 (no IL-6)",
       notes = paste(
         "Per-condition covariate, constant in time. tau_IL6R is very small",
         "(3.14e-04 per min), so the IL-6 arm moves only slightly over the",
         "240 min of the experiment.",
-        sep = " "
+        sep = " ",
+        "Units: fraction of maximal activity, `[0, 1]`."
       ),
       source_name = "TR:IL6"
     ),
@@ -287,14 +290,15 @@ Traynard_2017_prostateSignaling_qsp <- function() {
         "TNF-alpha added, 1 = TNF-alpha applied to the culture.",
         sep = " "
       ),
-      units = "fraction of maximal activity (unitless, [0, 1])",
+      units = "(fraction)",
       type = "continuous",
       reference_category = "0.5 (no TNF-alpha)",
       notes = paste(
         "Per-condition covariate, constant in time. tau_TNFR is exactly 0 in",
         "the trained model, so TNFR is frozen at basal and this covariate has",
         "no effect on any state (Traynard 2017, paragraph following Table 1).",
-        sep = " "
+        sep = " ",
+        "Units: fraction of maximal activity, `[0, 1]`."
       ),
       source_name = "TR:TNFa"
     ),
@@ -304,14 +308,15 @@ Traynard_2017_prostateSignaling_qsp <- function() {
         "0.5 = no DHT added, 1 = DHT applied to the culture.",
         sep = " "
       ),
-      units = "fraction of maximal activity (unitless, [0, 1])",
+      units = "(fraction)",
       type = "continuous",
       reference_category = "0.5 (no DHT)",
       notes = paste(
         "Per-condition covariate, constant in time. DHT is the androgen",
         "stimulus whose survival advantage in LNCaP cells, and the abrogation",
         "of that advantage by PI3K inhibition, the paper reproduces.",
-        sep = " "
+        sep = " ",
+        "Units: fraction of maximal activity, `[0, 1]`."
       ),
       source_name = "TR:DHT"
     ),
@@ -470,9 +475,9 @@ Traynard_2017_prostateSignaling_qsp <- function() {
     # MaBoSS node-activation transition rates).
     # ---------------------------------------------------------------------
     tau_EGFR <- 1 ; label("Lifetime parameter tau of EGFR (1/min)") # logicODEparameters_nodes.txt tau_EGFR; cfg $u_EGFR = 1
-    tau_IGF1_R <- 0 ; label("Lifetime parameter tau of IGF1_R (1/min); zero, so IGF1_R is frozen at basal") # logicODEparameters_nodes.txt tau_IGF1_R; cfg $u_IGF1_R = 0
+    tau_IGF1_R <- 0 ; label("Lifetime parameter tau of IGF1_R; zero, so IGF1_R is frozen at basal (1/min)") # logicODEparameters_nodes.txt tau_IGF1_R; cfg $u_IGF1_R = 0
     tau_IL6R <- 0.000313976514259364 ; label("Lifetime parameter tau of IL6R (1/min)") # logicODEparameters_nodes.txt tau_IL6R; cfg $u_IL6R
-    tau_TNFR <- 0 ; label("Lifetime parameter tau of TNFR (1/min); zero, so TNFR is frozen at basal") # logicODEparameters_nodes.txt tau_TNFR; cfg $u_TNFR = 0
+    tau_TNFR <- 0 ; label("Lifetime parameter tau of TNFR; zero, so TNFR is frozen at basal (1/min)") # logicODEparameters_nodes.txt tau_TNFR; cfg $u_TNFR = 0
     tau_AR <- 0.0372178932277208 ; label("Lifetime parameter tau of AR (1/min)") # logicODEparameters_nodes.txt tau_AR; cfg $u_AR
     tau_PI3K <- 0.0021076346277392 ; label("Lifetime parameter tau of PI3K (1/min)") # logicODEparameters_nodes.txt tau_PI3K; cfg $u_PI3K
     tau_AKT <- 0.0142451029797276 ; label("Lifetime parameter tau of AKT (1/min)") # logicODEparameters_nodes.txt tau_AKT; cfg $u_AKT
@@ -488,7 +493,7 @@ Traynard_2017_prostateSignaling_qsp <- function() {
     tau_p38 <- 0.11875303258739 ; label("Lifetime parameter tau of p38 (1/min)") # logicODEparameters_nodes.txt tau_p38; cfg $u_p38
     tau_HSP27 <- 0.0715007312382617 ; label("Lifetime parameter tau of HSP27 (1/min)") # logicODEparameters_nodes.txt tau_HSP27; cfg $u_HSP27
     tau_JNK <- 0.015887038493103 ; label("Lifetime parameter tau of JNK (1/min)") # logicODEparameters_nodes.txt tau_JNK; cfg $u_JNK
-    tau_IKKa <- 0 ; label("Lifetime parameter tau of IKKa (1/min); zero, so IKKa is frozen at basal") # logicODEparameters_nodes.txt tau_IKKa; cfg $u_IKKa = 0
+    tau_IKKa <- 0 ; label("Lifetime parameter tau of IKKa; zero, so IKKa is frozen at basal (1/min)") # logicODEparameters_nodes.txt tau_IKKa; cfg $u_IKKa = 0
 
     # ---------------------------------------------------------------------
     # Edge strengths k (unitless). Supplement logicODEparameters_edges.txt,

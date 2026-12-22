@@ -99,7 +99,7 @@ Du_2022_busulfan <- function() {
     e_nfm_cl <- fixed(0.75);  label("Allometric exponent of NFM on CL (unitless)")                  # Methods; Table 1 Model III k1 = 0.75 (fixed)
 
     # Sigmoid maturation of CL on postmenstrual age (Supplementary Equation S5).
-    tm50_mat <- 31.0;  label("Postmenstrual age at which CL reaches 50% of the adult value (weeks)") # Table 2 TM50 = 31.0 weeks
+    tm50_mat <- 31.0;  label("Postmenstrual age at which CL reaches 50% of the adult value (week)") # Table 2 TM50 = 31.0 weeks
     hill_mat <- 2.03;  label("Hill coefficient of the CL maturation function (unitless)")           # Table 2 HILL = 2.03
 
     # Between-subject variability (exponential model, Supplementary Equation S1).

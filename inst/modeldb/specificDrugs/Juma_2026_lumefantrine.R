@@ -140,7 +140,8 @@ Juma_2026_lumefantrine <- function() {
         "1 to 2 at 36 h. Decomposed inside model() into binary indicators oc1",
         "and oc2 that multiplex the inter-occasion etas on ka and on relative",
         "bioavailability, exactly as a NONMEM $PK block would",
-        "(rxode2 parses but cannot simulate the eta ~ var | occ syntax).",
+        "(the eta ~ var | occ syntax shares one draw per occasion when no",
+        "subject has two or more occasions).",
         "Any OCC value other than 1 or 2 sets both indicators to zero and so",
         "removes the inter-occasion random effects entirely; that is the",
         "convenient way to simulate an IOV-free typical profile.",
@@ -273,10 +274,10 @@ Juma_2026_lumefantrine <- function() {
     # nlmixr2 internal scale.
     lmtt <- log(4.70)  ; label("Mean transit time of the three-transit absorption chain MTT (h)")      # Juma 2026 Table 2: MTT = 4.70 h (RSE 6.9%; SIR median 4.62, 95% CI 4.01-5.28)
     lka  <- log(0.411) ; label("First-order absorption rate constant ka from the last transit compartment into central (1/h)") # Juma 2026 Table 2: Ka = 0.411 1/h (RSE 12.7%; SIR median 0.401, 95% CI 0.322-0.533)
-    lcl  <- log(4.03)  ; label("Apparent elimination clearance CL/F (L/h, typical non-pregnant 70-kg woman)")  # Juma 2026 Table 2: CL/F = 4.03 L/h (RSE 5.1%; SIR median 4.03, 95% CI 3.66-4.45)
-    lvc  <- log(108)   ; label("Apparent central volume of distribution Vc/F (L, typical non-pregnant 70-kg woman)") # Juma 2026 Table 2: VC/F = 108 L (RSE 8.6%; SIR median 108, 95% CI 90.3-127)
-    lq   <- log(1.67)  ; label("Apparent inter-compartmental clearance Q/F (L/h, typical non-pregnant 70-kg woman)")  # Juma 2026 Table 2: Q/F = 1.67 L/h (RSE 7.1%; SIR median 1.67, 95% CI 1.46-1.93)
-    lvp  <- log(184)   ; label("Apparent peripheral volume of distribution Vp/F (L, typical non-pregnant 70-kg woman)") # Juma 2026 Table 2: Vp/F = 184 L (RSE 6.1%; SIR median 185, 95% CI 168-211)
+    lcl  <- log(4.03)  ; label("Apparent elimination clearance CL/F; typical non-pregnant 70-kg woman (L/h)")  # Juma 2026 Table 2: CL/F = 4.03 L/h (RSE 5.1%; SIR median 4.03, 95% CI 3.66-4.45)
+    lvc  <- log(108)   ; label("Apparent central volume of distribution Vc/F; typical non-pregnant 70-kg woman (L)") # Juma 2026 Table 2: VC/F = 108 L (RSE 8.6%; SIR median 108, 95% CI 90.3-127)
+    lq   <- log(1.67)  ; label("Apparent inter-compartmental clearance Q/F; typical non-pregnant 70-kg woman (L/h)")  # Juma 2026 Table 2: Q/F = 1.67 L/h (RSE 7.1%; SIR median 1.67, 95% CI 1.46-1.93)
+    lvp  <- log(184)   ; label("Apparent peripheral volume of distribution Vp/F; typical non-pregnant 70-kg woman (L)") # Juma 2026 Table 2: Vp/F = 184 L (RSE 6.1%; SIR median 185, 95% CI 168-211)
 
     # Relative bioavailability anchored at 1. Methods 2.9: 'Relative
     # bioavailability (F) was set to unity for the population but included to
@@ -319,8 +320,8 @@ Juma_2026_lumefantrine <- function() {
     # compared to a non-pregnant reference population'. Results 3.1.2:
     # 'Pregnant women exhibited a 23.2% (95%CI: 10.8-34.8%) and 28.1%
     # (95%CI: 7.3-51.8%) higher CL and V, respectively'.
-    e_preg_cl <- 0.232 ; label("Pregnancy effect on CL/F: CL_pregnant / CL_non-pregnant - 1 = +0.232")  # Juma 2026 Table 2: Pregnancy on CL (%) = 23.2 (RSE 25.8%; SIR median 23.3, 95% CI 10.8-34.8)
-    e_preg_vc <- 0.281 ; label("Pregnancy effect on Vc/F: Vc_pregnant / Vc_non-pregnant - 1 = +0.281")  # Juma 2026 Table 2: Pregnancy on Vc (%) = 28.1 (RSE 38.8%; SIR median 27.0, 95% CI 7.3-51.8)
+    e_preg_cl <- 0.232 ; label("Pregnancy effect on CL/F: CL_pregnant / CL_non-pregnant - 1 = +0.232 (unitless)")  # Juma 2026 Table 2: Pregnancy on CL (%) = 23.2 (RSE 25.8%; SIR median 23.3, 95% CI 10.8-34.8)
+    e_preg_vc <- 0.281 ; label("Pregnancy effect on Vc/F: Vc_pregnant / Vc_non-pregnant - 1 = +0.281 (unitless)")  # Juma 2026 Table 2: Pregnancy on Vc (%) = 28.1 (RSE 38.8%; SIR median 27.0, 95% CI 7.3-51.8)
 
     # Random effects. Table 2 note: 'Coefficients of variation for inter-
     # individual variability (IIV) and inter-occasion variability (IOV),
@@ -341,9 +342,10 @@ Juma_2026_lumefantrine <- function() {
     # Inter-occasion variability across the two pooled dose occasions
     # (Methods 2.10). One eta per occasion, all occasions sharing a single
     # variance -- the NONMEM '$OMEGA BLOCK(1) SAME' idiom -- so the second
-    # occasion's variance is fixed to the first. rxode2 parses but cannot
-    # simulate the native 'eta ~ var | occ' multi-level syntax, so the
-    # occasion-indicator expansion in model() is used instead.
+    # occasion's variance is fixed to the first. The native 'eta ~ var | occ'
+    # multi-level syntax shares one draw per occasion when no subject has two
+    # or more occasions, so the occasion-indicator expansion in model() is used
+    # instead.
     etaiov_ka_1 ~ 0.7830336       # Juma 2026 Table 2: Ka (IOV) = 109% CV (RSE 11.6%; SIR median 111, 95% CI 85.0-135; shrinkage 60.4%)
     etaiov_ka_2 ~ fix(0.7830336)  # same variance as occasion 1 by construction ('$OMEGA BLOCK(1) SAME')
 
@@ -356,15 +358,15 @@ Juma_2026_lumefantrine <- function() {
     # the linear concentration scale: proportional 33.0% and additive
     # 12.0 ng/mL. The additive term is converted to the ug/mL concentration
     # unit used by this model (12.0 ng/mL = 0.0120 ug/mL).
-    propSd <- 0.330  ; label("Proportional residual SD (unitless fraction of the prediction)")  # Juma 2026 Table 2: Proportional (%) = 33.0 (RSE 3.4%; SIR median 32.9, 95% CI 31.0-35.2)
+    propSd <- 0.330  ; label("Proportional residual SD; fraction of the prediction (fraction)")  # Juma 2026 Table 2: Proportional (%) = 33.0 (RSE 3.4%; SIR median 32.9, 95% CI 31.0-35.2)
     addSd  <- 0.0120 ; label("Additive residual SD (ug/mL)")                                     # Juma 2026 Table 2: Additive (ng/mL) = 12.0 (RSE 26.3%; SIR median 12.5, 95% CI 8.6-18.9) = 0.0120 ug/mL
   })
 
   model({
     # Occasion indicators for the two pooled dose occasions (Methods 2.10:
     # doses 1-3 and doses 4-6). This expansion is what a NONMEM $PK block
-    # writes out, and it is required because rxode2 cannot simulate the
-    # native multi-level IOV syntax.
+    # writes out; the native multi-level IOV syntax shares one draw per
+    # occasion when no subject has two or more occasions.
     oc1 <- (OCC == 1)
     oc2 <- (OCC == 2)
     iov_ka     <- oc1 * etaiov_ka_1     + oc2 * etaiov_ka_2

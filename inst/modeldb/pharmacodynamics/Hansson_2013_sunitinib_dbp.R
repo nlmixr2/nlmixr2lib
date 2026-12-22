@@ -78,17 +78,17 @@ Hansson_2013_sunitinib_dbp <- function() {
     # ------------------------------------------------------------------
 
     # Baseline dBP for actively treated subjects.
-    ldbp0          <- log(71.8); label("Baseline dBP for sunitinib-treated subjects (mmHg; Hansson 2013 Table 2 row 'dBP0')") # Table 2 dBP0 = 71.8 mmHg (RSE 1.0%)
+    ldbp0          <- log(71.8); label("Baseline dBP for sunitinib-treated subjects; Hansson 2013 Table 2 row 'dBP0' (mmHg)") # Table 2 dBP0 = 71.8 mmHg (RSE 1.0%)
 
     # Multiplicative shift for placebo subjects: dBP0_placebo / dBP0 = 77.6 / 71.8 = 1.0808.
     # Encoded as an exponential effect on log(dBP0): log(77.6/71.8) = 0.0777.
-    e_placebo_dbp0 <- log(77.6 / 71.8); label("Multiplicative shift on log(dBP0) for placebo-arm subjects yielding dBP0_placebo = 77.6 mmHg (Hansson 2013 Table 2 row 'dBP0 placebo')") # Table 2 dBP0 placebo = 77.6 mmHg (RSE 1.6%)
+    e_placebo_dbp0 <- log(77.6 / 71.8); label("Multiplicative shift on log(dBP0) for placebo-arm subjects yielding dBP0_placebo = 77.6 mmHg; Hansson 2013 Table 2 row 'dBP0 placebo' (unitless)") # Table 2 dBP0 placebo = 77.6 mmHg (RSE 1.6%)
 
     # Mean residence time (= 1 / kout) in hours.
-    lmrt           <- log(361);  label("Mean residence time MRT = 1/kout for dBP (h; Hansson 2013 Table 2 row 'MRT (= 1/kout)')") # Table 2 MRT = 361 h (RSE 17%)
+    lmrt           <- log(361);  label("Mean residence time MRT = 1/kout for dBP; Hansson 2013 Table 2 row 'MRT (= 1/kout)' (h)") # Table 2 MRT = 361 h (RSE 17%)
 
     # Linear slope from AUC to the production-rate stimulation factor.
-    ldbp_slope     <- log(0.119); label("Linear slope factor dBP_slope linking sunitinib AUC to the Kin stimulation (L/(mg*h); Hansson 2013 Table 2 row 'dBP slope')") # Table 2 dBP slope = 0.119 L/mg.h (RSE 9.4%)
+    ldbp_slope     <- log(0.119); label("Linear slope factor dBP_slope linking sunitinib AUC to the Kin stimulation; Hansson 2013 Table 2 row 'dBP slope' (L/(mg*h))") # Table 2 dBP slope = 0.119 L/mg.h (RSE 9.4%)
 
     # ------------------------------------------------------------------
     # Inter-individual variability. Table 2 reports IIV as CV%; conversion
@@ -107,8 +107,8 @@ Hansson_2013_sunitinib_dbp <- function() {
     # Residual error from Hansson 2013 Table 2: combined additive
     # (6.24 mmHg) and proportional (6.97%) error.
     # ------------------------------------------------------------------
-    addSd_dbp  <- 6.24;   label("Additive residual error on dBP (mmHg; Hansson 2013 Table 2 row 'Residual error (mmHg)')") # Table 2 = 6.24 mmHg (RSE 16%)
-    propSd_dbp <- 0.0697; label("Proportional residual error on dBP (fraction; Hansson 2013 Table 2 row 'Residual error (%)')") # Table 2 = 6.97% (RSE 24%)
+    addSd_dbp  <- 6.24;   label("Additive residual error on dBP; Hansson 2013 Table 2 row 'Residual error (mmHg)' (mmHg)") # Table 2 = 6.24 mmHg (RSE 16%)
+    propSd_dbp <- 0.0697; label("Proportional residual error on dBP; Hansson 2013 Table 2 row 'Residual error (%)' (fraction)") # Table 2 = 6.97% (RSE 24%)
   })
 
   model({

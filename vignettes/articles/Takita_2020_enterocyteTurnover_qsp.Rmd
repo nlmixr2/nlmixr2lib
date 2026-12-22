@@ -1,0 +1,626 @@
+---
+title: "Enterocyte turnover and enterocyte-targeting drug pharmacodynamics (Takita 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enterocyte turnover and enterocyte-targeting drug pharmacodynamics (Takita 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Takita_2020_enterocyteTurnover_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Takita_2020_enterocyteTurnover_qsp"))$description`
+* Article: <https://doi.org/10.1002/psp4.12557> (open access; PMC7679071)
+
+Takita et al. extended their nested enzyme-within-enterocyte (NEWE) turnover
+model to pharmacodynamics (NEWE-PD). An oral drug passes from a depot into the
+gut lumen, permeates passively into a population of 100 enterocytes and on into
+the lamina propria, liver and central compartment. Inside each enterocyte the
+drug binds its target, and the target turns over. On top of that, every
+enterocyte is shed and replaced once per enterocyte lifespan, which wipes out
+the drug-target complex it carried. The paper asks when that cell turnover
+shortens the target occupancy of an enterocyte-targeting drug. Its answer is
+that it does so when binding is tight (dissociation constant below about 1 nM)
+and the target half-life is long.
+
+# Population
+
+There is no study population: this is a theoretical simulation model and no
+data were fitted. Populations are defined only by enterocyte lifespan. The
+values used are the geometric mean of 3.48 days, the 5th and 95th percentiles
+of 1.69 and 7.17 days from a meta-analysis of healthy subjects and patients
+with gastrointestinal disease (Table 1), and 0.25 days for untreated coeliac
+disease. The drug is hypothetical. The default oral dose of 20 umol is 2,000
+times the whole-gut target amount of 0.01 umol (Supplementary Section 1,
+"T0"), or 10 mg at a molecular weight of 500 Da.
+
+```{r population}
+str(readModelDb("Takita_2020_enterocyteTurnover_qsp")()$population)
+```
+
+# Source trace
+
+The authors published their MATLAB code with the paper (Supplementary Material,
+`NEWE_run.m`, `NEWE_ODE.m`, `NEWE_eventfun.m`). Every structural equation and
+constant below was checked against that code, which takes precedence over the
+rounded values in Supplementary Table S1.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(depot)` | `-kin_lumen * depot` | Supplementary Eq. S1; `NEWE_ODE.m` y(407) |
+| `d/dt(gut_lumen)` | gastric emptying in, transit out, apical exchange with every cell | Supplementary Eq. S2; `NEWE_ODE.m` y(401) |
+| `d/dt(enterocyte_cell<i>)` | apical and basolateral permeation, binding | Eq. 7; `NEWE_ODE.m` y(101-200) |
+| `d/dt(complex_cell<i>)` | `kon C T - (koff + kdeg_target) DT` | Eq. 4; `NEWE_ODE.m` y(301-400) |
+| free target | `bl_target - complex_cell<i>` | Eq. 3 with the shared degradation rate (Discussion, ref. 28) |
+| `d/dt(lamina_propria)` | basolateral efflux, villous blood flow | Supplementary Eq. S3; `NEWE_ODE.m` y(402) |
+| `d/dt(liver)` | arterial, portal and villous inflow, hepatic clearance | Supplementary Eq. S4; `NEWE_ODE.m` y(403) |
+| `d/dt(central)` | hepatic outflow, return to splanchnic organs | Supplementary Eq. S5; `NEWE_ODE.m` y(404) |
+| `cl_p1` ... `cl_p4` | `p_single * S / 1000 / n_cells` | Eqs. 5-6; `NEWE_ODE.m` |
+| enterocyte replacement | reset of cell `i` at `(1 - (i - 1)/100) L + k L` | Eq. 8; `NEWE_run.m` (initial clocks `0:0.01:0.99`) and `NEWE_eventfun.m` |
+| `occupancy` | `100 * sum(DT) / sum(T + DT)` | Eq. 9; `NEWE_run.m` `TO_gi_sum` |
+| `n_cells` | 100 | Table S1; `NEWE_run.m` psa(1) |
+| `kin_lumen` | 4 /h | Table S1; `NEWE_run.m` psa(3) |
+| `kout_lumen` | 0.21 /h | Table S1; `NEWE_run.m` psa(4) |
+| `p_single` | 0.1 cm/h (0.001 cm/h for the low-permeability scenario) | Table S1; Fig. 1 caption; `NEWE_run.m` psa(6) |
+| `kon` | 100 /nM/h | Fig. 1 caption; `NEWE_run.m` psa(7) = 1e5 L/umol/h |
+| `koff` | 0.1 /h | Fig. 1 caption; `NEWE_run.m` psa(8) |
+| `thalf_target` | 300 h | Fig. 1 caption; `NEWE_run.m` psa(10) |
+| `bl_target` | 1e-4 umol per enterocyte | Table S1 `T0`; `NEWE_run.m` psa(9) |
+| `v_lumen` | 6.250408788 L | `NEWE_ODE.m`; Table S1 6.3 L; Table S2 6.25 L |
+| `s_apical` | 982877.6223 cm^2 | `NEWE_ODE.m`; Table S1 9.8e5 cm^2 |
+| `s_basal` | 72163.74334 cm^2 | `NEWE_ODE.m`; Table S1 7.2e4 cm^2 |
+| `v_ent_total` | 0.233118743 L | `NEWE_ODE.m`; Table S2 0.23 L (0.0023 L per cell, Table S1) |
+| `v_propria` | 0.564698713 L | `NEWE_ODE.m`; Table S1 0.56 L |
+| `q_villi`, `q_pv`, `q_ha` | 18, 68, 22 L/h | Table S1; `NEWE_ODE.m` |
+| `v_liver`, `clh`, `v_central` | 1.5 L, 45 L/h, 100 L | Table S1; `NEWE_ODE.m` |
+| dose | 20 umol | Supplementary Section 1; `NEWE_run.m` `dose_sim` |
+| enterocyte lifespan | 3.48 days (1.69, 7.17, 0.25) | Table 1; Results; `NEWE_run.m` psa(2) |
+
+## How enterocyte turnover is encoded
+
+In the paper each enterocyte carries a turnover clock `e_i` that rises at the
+reciprocal of the lifespan (Eq. 8). When it reaches 1 the cell is replaced: its
+drug and complex go to zero and its free target returns to baseline. rxode2
+cannot change a state from inside the ODEs. Here, though, every clock rises at
+the same constant rate from a known starting value, so the replacement times
+are known before the solve starts. `Takita_2020_enterocyteTurnover_qsp_events()`
+writes them into the event table as `evid = 5` (replace) records. Leave the
+records out and the model runs without enterocyte turnover, the paper's
+comparator.
+
+```{r load-model}
+mod <- rxode2::rxode2(readModelDb("Takita_2020_enterocyteTurnover_qsp"))
+
+ev_fig1 <- Takita_2020_enterocyteTurnover_qsp_events(
+  dose_time = 0,
+  obs_time = seq(0, 8 * 24, by = 0.25)
+)
+table(ev_fig1$evid)
+```
+
+# Figure 1: one dose with and without enterocyte turnover
+
+Figure 1 uses enterocyte lifespan 3.48 days, target half-life 300 hours,
+kon = 100 /nM/h, koff = 0.1 /h and P_single = 0.1 cm/h. These are the packaged
+defaults.
+
+```{r fig1}
+solve_events <- function(events, params = NULL) {
+  out <- rxode2::rxSolve(mod, events, params = params, returnType = "data.frame")
+  as.data.frame(out)
+}
+
+sim_fig1 <- bind_rows(
+  solve_events(ev_fig1) |> mutate(arm = "with enterocyte turnover"),
+  solve_events(
+    Takita_2020_enterocyteTurnover_qsp_events(
+      dose_time = 0,
+      obs_time = seq(0, 8 * 24, by = 0.25),
+      turnover = FALSE
+    )
+  ) |>
+    mutate(arm = "without enterocyte turnover")
+)
+
+sim_fig1 |>
+  select(time, arm, ent_drug_total, target_total, complex_total, occupancy) |>
+  pivot_longer(c(ent_drug_total, target_total, complex_total, occupancy)) |>
+  mutate(
+    name = factor(
+      name,
+      levels = c("ent_drug_total", "target_total", "complex_total", "occupancy"),
+      labels = c(
+        "(b) Drug (umol/gut)", "(c) Target protein (umol/gut)",
+        "(d) Drug-target complex (umol/gut)", "(e) Target occupancy (%)"
+      )
+    )
+  ) |>
+  ggplot(aes(time / 24, value, linetype = arm)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Time (day)", y = NULL, linetype = NULL) +
+  theme(legend.position = "bottom")
+```
+
+Replicates Figure 1b-e of Takita 2020.
+
+```{r fig1-check}
+at_time <- function(sim, arm_name, t, col) {
+  v <- sim[[col]][sim$arm == arm_name & abs(sim$time - t) < 1e-8]
+  stopifnot(length(v) == 1L)
+  v
+}
+fig1_tab <- data.frame(
+  day = c(1, 2, 4, 8),
+  without = sapply(c(1, 2, 4, 8) * 24, \(t) at_time(sim_fig1, "without enterocyte turnover", t, "occupancy")),
+  with = sapply(c(1, 2, 4, 8) * 24, \(t) at_time(sim_fig1, "with enterocyte turnover", t, "occupancy"))
+)
+fig1_tab |>
+  dplyr::rename(
+    "Day" = day,
+    "Occupancy without turnover (%)" = without,
+    "Occupancy with turnover (%)" = with
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  # Figure 1e: the solid (no turnover) line ends near 48% at day 8, the
+  # dashed (turnover) line near zero; both are still saturated at day 1.
+  abs(fig1_tab$without[fig1_tab$day == 8] - 48) < 3,
+  fig1_tab$with[fig1_tab$day == 8] < 3,
+  all(fig1_tab[fig1_tab$day == 1, c("without", "with")] > 95),
+  # Figure 1c: with turnover the free target is back to the whole-gut
+  # baseline of 0.01 umol by day 8; without it is about half of that.
+  abs(at_time(sim_fig1, "with enterocyte turnover", 192, "target_total") - 0.01) < 5e-4,
+  abs(at_time(sim_fig1, "without enterocyte turnover", 192, "target_total") - 0.0052) < 5e-4
+)
+```
+
+The packaged model reproduces Figure 1e. Without turnover, occupancy is
+`r round(fig1_tab$without[fig1_tab$day == 8], 1)`% at day 8 (figure: about
+48%). With turnover it is `r round(fig1_tab$with[fig1_tab$day == 8], 1)`%.
+
+# Check against a direct translation of the authors' code
+
+The packaged model makes two changes to `NEWE_ODE.m` that should not alter the
+result. It carries amounts rather than concentrations, and it replaces the 100
+free-target states by `bl_target - complex`, an identity that follows from the
+shared degradation rate. To confirm both, the chunk below builds a line-by-line
+translation of `NEWE_ODE.m` (concentrations, explicit free-target states, `kon`
+in L/umol/h, 307 states). It then solves the translation with the same
+enterocyte replacement times, resetting the free target to `T0 / v_ent` as
+`NEWE_run.m` does.
+
+```{r matlab-translation}
+n_cells <- 100
+cells <- seq_len(n_cells)
+newe_matlab <- paste(
+  c(
+    "n_cells = 100; kin_lumen = 4; kout_lumen = 0.21; Psingle = 0.1;",
+    "kon_drug = 100000; koff_drug = 0.1; target_ent = 0.0001;",
+    "kdeg_target = log(2)/300;",
+    "v_propria = 0.564698713; v_ent = 0.233118743/n_cells; q_villi = 18;",
+    "V_lumen = 6250.408788/1000; S_basal = 72163.74334; S_apical = 982877.6223;",
+    "CLp1 = S_apical*Psingle/1000/n_cells; Ka = CLp1/V_lumen;",
+    "CLp2 = S_apical*Psingle/1000/n_cells; CLp3 = S_basal*Psingle/1000/n_cells;",
+    "CLp4 = S_basal*Psingle/1000/n_cells;",
+    "q_pv = 68; q_ha = 22; v_liver = 1.5; CLh = 45; v_ss = 100;",
+    "d/dt(dep) = -kin_lumen*dep;",
+    paste0("sumD = ", paste0("cD", cells, collapse = " + "), ";"),
+    paste0("cD", cells, "(0) = 0;"),
+    paste0("cR", cells, "(0) = target_ent/v_ent;"),
+    paste0(
+      "d/dt(cD", cells, ") = (Ka*lum - (CLp2 + CLp3)*cD", cells,
+      " + CLp4*clp)/v_ent - kon_drug*cD", cells, "*cR", cells,
+      " + koff_drug*cDR", cells, ";"
+    ),
+    paste0(
+      "d/dt(cR", cells, ") = koff_drug*cDR", cells, " - kon_drug*cD", cells,
+      "*cR", cells, " + kdeg_target*target_ent/v_ent - kdeg_target*cR", cells, ";"
+    ),
+    paste0(
+      "d/dt(cDR", cells, ") = kon_drug*cD", cells, "*cR", cells,
+      " - koff_drug*cDR", cells, " - kdeg_target*cDR", cells, ";"
+    ),
+    "d/dt(lum) = CLp2*sumD - Ka*n_cells*lum + kin_lumen*dep - lum*kout_lumen;",
+    "d/dt(clp) = (CLp3*sumD + q_villi*ccen - (n_cells*CLp4 + q_villi)*clp)/v_propria;",
+    "d/dt(cliv) = (q_ha*ccen + q_villi*clp + (q_pv - q_villi)*ccen - (q_pv + q_ha + CLh)*cliv)/v_liver;",
+    "d/dt(ccen) = ((q_pv + q_ha)*cliv - (q_pv + q_ha)*ccen)/v_ss;",
+    paste0("sumDR = ", paste0("cDR", cells, collapse = " + "), ";"),
+    paste0("sumR = ", paste0("cR", cells, collapse = " + "), ";"),
+    "TO = sumDR/(sumDR + sumR)*100;"
+  ),
+  collapse = "\n"
+)
+mod_matlab <- rxode2::rxode2(newe_matlab)
+
+# Same replacement times; map the packaged state names to the translation's,
+# and add the free-target reset to T0 / v_ent.
+to_matlab_events <- function(ev) {
+  ev$cmt <- sub("^enterocyte_cell", "cD", ev$cmt)
+  ev$cmt <- sub("^complex_cell", "cDR", ev$cmt)
+  ev$cmt[ev$cmt == "depot"] <- "dep"
+  ev$cmt[ev$cmt == "central"] <- "ccen"
+  r_resets <- ev[ev$evid == 5L & grepl("^cDR", ev$cmt), ]
+  r_resets$cmt <- sub("^cDR", "cR", r_resets$cmt)
+  r_resets$amt <- rep(1e-4 / (0.233118743 / 100), nrow(r_resets))
+  out <- rbind(ev, r_resets)
+  out[order(out$time, -out$evid), ]
+}
+sim_matlab <- bind_rows(
+  as.data.frame(rxode2::rxSolve(mod_matlab, to_matlab_events(ev_fig1), returnType = "data.frame")) |>
+    mutate(arm = "with enterocyte turnover"),
+  as.data.frame(rxode2::rxSolve(
+    mod_matlab,
+    to_matlab_events(Takita_2020_enterocyteTurnover_qsp_events(
+      dose_time = 0, obs_time = seq(0, 8 * 24, by = 0.25), turnover = FALSE
+    )),
+    returnType = "data.frame"
+  )) |>
+    mutate(arm = "without enterocyte turnover")
+)
+
+cmp <- inner_join(
+  sim_fig1 |> select(arm, time, occupancy),
+  sim_matlab |> select(arm, time, TO),
+  by = c("arm", "time")
+)
+max_abs_diff <- max(abs(cmp$occupancy - cmp$TO))
+max_abs_diff
+# Same equations solved twice: the difference is numerical error only.
+stopifnot(nrow(cmp) == nrow(sim_fig1), max_abs_diff < 0.05)
+```
+
+The two solutions agree to within `r signif(max_abs_diff, 2)` percentage
+points of occupancy over the whole 8 days, both with and without turnover.
+
+# Baseline and mass balance
+
+With no drug the target stays at its baseline through any number of
+enterocyte replacements. Without turnover, every umol of the dose is
+accounted for: still in the system, in the faeces, cleared by the liver, or
+degraded while bound in the drug-target complex (`kdeg_target * complex_total`).
+
+```{r baseline-mass-balance}
+ev_nodrug <- Takita_2020_enterocyteTurnover_qsp_events(
+  dose_time = 0, dose_umol = 1e-12, obs_time = seq(0, 20 * 24, by = 24)
+)
+sim_nodrug <- solve_events(ev_nodrug)
+stopifnot(
+  max(abs(sim_nodrug$target_total - 0.01)) < 1e-9,
+  max(sim_nodrug$occupancy) < 1e-6
+)
+
+no_turn <- sim_fig1 |> filter(arm == "without enterocyte turnover")
+kdeg_target <- log(2) / 300
+degraded <- c(0, cumsum(diff(no_turn$time) *
+  kdeg_target * (head(no_turn$complex_total, -1) + tail(no_turn$complex_total, -1)) / 2))
+recovered <- with(
+  no_turn,
+  depot + gut_lumen + ent_drug_total + complex_total + lamina_propria + liver +
+    central + a_feces + a_liver_eliminated
+) + degraded
+range(recovered)
+stopifnot(max(abs(recovered - 20)) < 1e-3)
+```
+
+# Figure 4: occupancy over the binding-constant grid
+
+Figure 4 simulates the 6 x 6 grid of kon (10^-2 to 10^3 /nM/h) and koff
+(10^-2 to 10^3 /h), with target half-life 300 hours and P_single = 0.1 cm/h.
+Each panel shows enterocyte lifespans of 0.25 days, 3.48 days and the
+1.69-7.17 day band, plus the profile without turnover.
+
+```{r fig4}
+grid4 <- expand.grid(kon = 10^(3:-2), koff = 10^(3:-2))
+grid4$id <- seq_len(nrow(grid4))
+obs4 <- seq(0, 8 * 24, by = 2)
+fig4_events <- function(lifespan, turnover) {
+  bind_rows(lapply(grid4$id, \(i) {
+    Takita_2020_enterocyteTurnover_qsp_events(
+      dose_time = 0, obs_time = obs4, lifespan = lifespan,
+      turnover = turnover, id = i
+    )
+  }))
+}
+fig4_scen <- data.frame(
+  scenario = c("0.25 d", "1.69 d", "3.48 d", "7.17 d", "no turnover"),
+  lifespan = c(0.25, 1.69, 3.48, 7.17, 3.48),
+  turnover = c(TRUE, TRUE, TRUE, TRUE, FALSE)
+)
+sim_fig4 <- bind_rows(lapply(seq_len(nrow(fig4_scen)), \(k) {
+  solve_events(
+    fig4_events(fig4_scen$lifespan[k], fig4_scen$turnover[k]),
+    params = grid4
+  ) |>
+    mutate(scenario = fig4_scen$scenario[k])
+})) |>
+  left_join(grid4, by = "id")
+stopifnot(all(is.finite(sim_fig4$occupancy)))
+
+band <- sim_fig4 |>
+  filter(scenario %in% c("1.69 d", "7.17 d")) |>
+  select(kon, koff, time, scenario, occupancy) |>
+  pivot_wider(names_from = scenario, values_from = occupancy)
+lines4 <- sim_fig4 |> filter(scenario %in% c("0.25 d", "3.48 d", "no turnover"))
+
+ggplot() +
+  geom_ribbon(
+    data = band,
+    aes(time / 24, ymin = `1.69 d`, ymax = `7.17 d`),
+    fill = "red", alpha = 0.2
+  ) +
+  geom_line(data = lines4, aes(time / 24, occupancy, colour = scenario, linetype = scenario)) +
+  facet_grid(
+    factor(kon, levels = 10^(3:-2)) ~ factor(koff, levels = 10^(3:-2)),
+    labeller = labeller(.rows = \(x) paste("kon", x), .cols = \(x) paste("koff", x))
+  ) +
+  scale_colour_manual(values = c("0.25 d" = "black", "3.48 d" = "red", "no turnover" = "blue")) +
+  scale_linetype_manual(values = c("0.25 d" = "dotdash", "3.48 d" = "dashed", "no turnover" = "solid")) +
+  scale_x_continuous(breaks = c(0, 4, 8)) +
+  scale_y_continuous(breaks = c(0, 50, 100)) +
+  labs(x = "Time (days)", y = "Target occupancy (%)", colour = "Lifespan", linetype = "Lifespan") +
+  theme(legend.position = "bottom", strip.text = element_text(size = 6), axis.text = element_text(size = 6))
+```
+
+Replicates Figure 4 of Takita 2020. The red band spans lifespans of 1.69 to
+7.17 days.
+
+The Results section states that the AUC of target occupancy (AUCTO) differs by
+about twofold between the 5th- and 95th-percentile lifespans when
+kon = 10^2 /nM/h and koff = 10^-1 /h.
+
+```{r aucto-percentiles}
+auc_trap <- function(time, y) sum(diff(time) * (head(y, -1) + tail(y, -1)) / 2)
+aucto_lifespan <- sapply(c(1.69, 7.17), \(L) {
+  s <- solve_events(Takita_2020_enterocyteTurnover_qsp_events(
+    dose_time = 0, obs_time = seq(0, 40 * 24, by = 0.5), lifespan = L
+  ))
+  stopifnot(s$occupancy[nrow(s)] < 1e-3)
+  auc_trap(s$time, s$occupancy)
+})
+aucto_ratio <- aucto_lifespan[2] / aucto_lifespan[1]
+aucto_ratio
+stopifnot(aucto_ratio > 1.7, aucto_ratio < 2.6)
+```
+
+The simulated ratio is `r round(aucto_ratio, 2)` (paper: "approximately
+twofold").
+
+# Figures 2 and 3: contribution index
+
+The contribution index (Eq. 10) is the AUCTO without enterocyte turnover
+divided by the AUCTO with it. The chunk below computes it over the 5 x 5
+kon x koff grid of Figure 2c and 2f (target half-life 300 hours, P_single =
+0.1 cm/h), for lifespans of 3.48 and 0.25 days. Without turnover, a tight
+binder's occupancy decays with the 300-hour target half-life, so its AUC runs
+to 120 days. Every other AUC runs until occupancy has returned to zero.
+
+```{r contribution-index}
+grid2 <- expand.grid(kon = 10^(-1:3), koff = 10^(-2:2))
+grid2$id <- seq_len(nrow(grid2))
+# A fine grid over the first two days resolves the sub-hour occupancy peak of
+# the weak binders; the trapezoidal AUC is biased by a coarse grid there.
+ci_events <- function(lifespan, turnover, tend, by) {
+  tend <- rep_len(tend, nrow(grid2))
+  bind_rows(lapply(grid2$id, \(i) {
+    Takita_2020_enterocyteTurnover_qsp_events(
+      dose_time = 0,
+      obs_time = unique(c(seq(0, 48, by = 0.02), seq(48, tend[i], by = by))),
+      lifespan = lifespan, turnover = turnover, id = i
+    )
+  }))
+}
+aucto_by_id <- function(sim) {
+  stopifnot(all(is.finite(sim$occupancy)))
+  sim |>
+    group_by(id) |>
+    summarise(aucto = auc_trap(time, occupancy), last = last(occupancy), .groups = "drop")
+}
+# Without turnover a tight binder holds the target for weeks, so its AUC runs
+# to 120 days; a weak binder (kd above 0.5 nM) releases it within hours and
+# runs to 10 days, before its states decay into the subnormal range.
+tend_none <- ifelse(grid2$koff / grid2$kon > 0.5, 10 * 24, 120 * 24)
+auc_none <- aucto_by_id(solve_events(ci_events(3.48, FALSE, tend_none, 2), params = grid2))
+auc_348 <- aucto_by_id(solve_events(ci_events(3.48, TRUE, 30 * 24, 0.5), params = grid2))
+auc_025 <- aucto_by_id(solve_events(ci_events(0.25, TRUE, 10 * 24, 0.25), params = grid2))
+# each integration horizon reaches (near-)zero occupancy
+stopifnot(max(auc_none$last, auc_348$last, auc_025$last) < 0.5)
+
+ci <- grid2 |>
+  mutate(
+    kd_nM = koff / kon,
+    ci_348 = auc_none$aucto / auc_348$aucto,
+    ci_025 = auc_none$aucto / auc_025$aucto
+  )
+ci |>
+  select(kon, koff, kd_nM, ci_348, ci_025) |>
+  mutate(kd_nM = format(kd_nM, digits = 2)) |>
+  dplyr::rename(
+    "kon (/nM/h)" = kon,
+    "koff (/h)" = koff,
+    "kd (nM)" = kd_nM,
+    "CI, lifespan 3.48 d" = ci_348,
+    "CI, lifespan 0.25 d" = ci_025
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+```{r contribution-index-plot, fig.height = 3.5}
+ci |>
+  pivot_longer(c(ci_348, ci_025), names_to = "lifespan", values_to = "ci") |>
+  mutate(
+    lifespan = ifelse(lifespan == "ci_348", "Lifespan 3.48 d (Fig. 2c)", "Lifespan 0.25 d (Fig. 2f)"),
+    band = cut(ci, c(0, 1.5, 2, 5, 10, Inf), labels = c("<1.5", "1.5-2", "2-5", "5-10", ">10"))
+  ) |>
+  ggplot(aes(factor(koff), factor(kon), fill = band)) +
+  geom_tile(colour = "grey40") +
+  geom_text(aes(label = round(ci, 1)), size = 3) +
+  facet_wrap(~lifespan) +
+  scale_fill_manual(values = c("<1.5" = "white", "1.5-2" = "yellow", "2-5" = "#fdbf6f", "5-10" = "#ff7f00", ">10" = "red")) +
+  labs(x = "koff (/h)", y = "kon (/nM/h)", fill = "Contribution index")
+```
+
+The colour bands are those of the heat maps in Figures 2 and 3.
+
+```{r contribution-index-check}
+corner <- ci$kon == 1000 & ci$koff == 0.01
+stopifnot(
+  # Figure 2c peaks in the deep-orange 5-10 band, Figure 2f in the red
+  # 10-20 band, both at the tightest binder of the grid.
+  ci$ci_348[corner] > 5, ci$ci_348[corner] < 10,
+  ci$ci_025[corner] > 10, ci$ci_025[corner] < 20,
+  # Turnover never raises occupancy, and a shorter lifespan never lowers
+  # the index.
+  all(ci$ci_348 > 0.99),
+  all(ci$ci_025 >= ci$ci_348 - 0.01),
+  # "a minimum of twofold increase of contribution index was observed only
+  # when kd was smaller than ~1 nM"
+  all(ci$ci_025[ci$kd_nM > 1] < 2),
+  all(ci$ci_348[ci$kd_nM > 1] < 2)
+)
+```
+
+At the tightest binder of the grid the simulated index is
+`r round(ci$ci_348[corner], 1)` at 3.48 days (the Figure 2c peak lies in the
+5-10 band) and `r round(ci$ci_025[corner], 1)` at 0.25 days (Figure 2f, 10-20
+band). As the paper reports, no grid point with kd above 1 nM reaches a
+twofold index.
+
+# Figure 5: dosage interval for at least 50% occupancy
+
+For the strongest binder in the collated data (kon = 10^2 /nM/h,
+koff = 10^-1 /h, target half-life 300 hours), Figure 5 finds the dosage
+interval that keeps occupancy at or above 50% over 2 weeks. Here the interval
+is the time at which a single dose's occupancy first falls to 50%; each
+scenario is then re-simulated with 20 umol doses at that interval.
+
+```{r fig5}
+fig5_scen <- data.frame(
+  panel = c("(a) 0.25 d", "(b) 1.69 d", "(c) 3.48 d", "(d) 7.17 d", "(e) no turnover"),
+  lifespan = c(0.25, 1.69, 3.48, 7.17, 3.48),
+  turnover = c(TRUE, TRUE, TRUE, TRUE, FALSE),
+  paper_doses = c(13, 7, 6, 4, 2)
+)
+obs5 <- seq(0, 14 * 24, by = 0.1)
+fig5_scen$tau_h <- sapply(seq_len(nrow(fig5_scen)), \(k) {
+  s <- solve_events(Takita_2020_enterocyteTurnover_qsp_events(
+    dose_time = 0, obs_time = obs5,
+    lifespan = fig5_scen$lifespan[k], turnover = fig5_scen$turnover[k]
+  ))
+  peak <- which.max(s$occupancy)
+  s$time[which(s$occupancy < 50 & seq_len(nrow(s)) > peak)[1]]
+})
+stopifnot(all(is.finite(fig5_scen$tau_h)))
+fig5_scen$sim_doses <- sapply(fig5_scen$tau_h, \(tau) length(seq(0, 14 * 24 - 1e-9, by = tau)))
+
+sim_fig5 <- bind_rows(lapply(seq_len(nrow(fig5_scen)), \(k) {
+  solve_events(Takita_2020_enterocyteTurnover_qsp_events(
+    dose_time = seq(0, 14 * 24 - 1e-9, by = fig5_scen$tau_h[k]),
+    obs_time = obs5,
+    lifespan = fig5_scen$lifespan[k], turnover = fig5_scen$turnover[k]
+  )) |>
+    mutate(panel = fig5_scen$panel[k])
+}))
+ggplot(sim_fig5, aes(time / 24, occupancy)) +
+  geom_line() +
+  geom_hline(yintercept = 50, linetype = "dotted") +
+  facet_wrap(~panel, ncol = 1) +
+  scale_x_continuous(breaks = seq(0, 14, by = 2)) +
+  labs(x = "Time (days)", y = "Target occupancy (%)")
+```
+
+Replicates Figure 5 of Takita 2020.
+
+```{r fig5-table}
+fig5_scen |>
+  mutate(tau_d = tau_h / 24) |>
+  select(panel, tau_d, sim_doses, paper_doses) |>
+  dplyr::rename(
+    "Panel (enterocyte lifespan)" = panel,
+    "Simulated interval (days)" = tau_d,
+    "Simulated doses in 14 days" = sim_doses,
+    "Doses in 14 days (paper)" = paper_doses
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  all(abs(fig5_scen$sim_doses - fig5_scen$paper_doses) <= 1),
+  # each re-dose restores near-complete occupancy and no trough falls far
+  # below 50% (the trough is crossed between grid points)
+  min(sim_fig5$occupancy[sim_fig5$time > 1]) > 45
+)
+```
+
+Four of the five dose counts match the paper. At 1.69 days the simulated
+interval is `r round(fig5_scen$tau_h[2] / 24, 2)` days, which fits an eighth
+dose at day `r round(7 * fig5_scen$tau_h[2] / 24, 2)`, just inside the
+14-day window. In Figure 5b the re-dosing peaks sit at about 2.0-2.1 days, so
+the paper's count is 7. The intervals differ by about 2%.
+
+# Assumptions and deviations
+
+* **Enterocyte turnover lives in the event table.** rxode2 has no
+  state-triggered events, so the replacement of each enterocyte (Eq. 8;
+  `NEWE_eventfun.m` and the reset loop in `NEWE_run.m`) is written as `evid = 5`
+  records by `Takita_2020_enterocyteTurnover_qsp_events()`. The replacement
+  times are exact: all clocks rise at the same constant rate from the
+  staggered initial values `0, 0.01, ..., 0.99` used in `NEWE_run.m`. A solve
+  with an event table that lacks these records is the paper's
+  "without enterocyte turnover" simulation, not the default scenario.
+* **The free target is algebraic.** `NEWE_ODE.m` carries free target as its
+  own state per cell. Target and complex share `kdeg_target`, synthesis is
+  zero order at `kdeg_target * T0`, and every cell starts (and is reset) at
+  free target `T0` with no complex. Under those conditions free target plus
+  complex equals `T0` at all times, as the paper's Discussion notes. The model
+  therefore uses `bl_target - complex_cell<i>`. The direct translation above
+  confirms the two forms agree.
+* **States are amounts, not concentrations.** `NEWE_ODE.m` integrates the
+  enterocyte, lamina propria, liver and central states as concentrations
+  (umol/L) and the lumen and depot as amounts. The packaged model carries all
+  of them as amounts (umol) and divides by the volumes. `kon` is entered per
+  nM, as in the corrected article, and multiplied by 1000 inside the model
+  (`NEWE_run.m` uses 1e5 L/umol/h for 10^2 /nM/h).
+* **"Other" in Figure 1a is not a compartment.** The diagram draws an "Other"
+  splanchnic box between the central compartment and the liver. In
+  Supplementary Eq. S4 and `NEWE_ODE.m` that pathway is the direct
+  `(Q_HA + Q_pv - Q_villi)` inflow from the central compartment into the
+  liver, and it is encoded that way.
+* **Unit typography.** Supplementary Table S1 and Section 1 print the dose
+  and target amounts as "mol" (20 mol dose, 0.01 mol/gut target). The micro
+  prefix was lost in the document: `NEWE_run.m` labels both in umol, and the
+  Figure 1 axes are in umol/gut. umol is used here.
+* **Figure 5 dissociation constant.** The Figure 5 caption gives
+  koff = 10 /h, but the Results text says Figure 5 assumes "the strongest
+  binding drug" (kon = 10^2 /nM/h, koff = 10^-1 /h). With koff = 10 /h every
+  scenario would need 12-15 doses in 14 days, against the 2-13 shown, and the
+  no-turnover panel could not decline to 50% only at about day 7.5. The text
+  value of 10^-1 /h is used. It reproduces the figure.
+* **Dosage-interval rule.** The paper does not state how the Figure 5
+  intervals were found. Here the interval is the time at which a single dose's
+  occupancy first falls to 50%, applied as a fixed interval for 2 weeks with
+  the 20 umol dose.
+* **Integration horizons for AUCTO.** The paper does not say how far each
+  simulation was run for the contribution index. Here the AUC runs, without
+  turnover, to 120 days for binders with kd up to 0.5 nM and to 10 days for
+  weaker ones, and with turnover to 30 days (lifespan 3.48 days) or 10 days
+  (0.25 days). The chunk asserts that occupancy has returned to (near-)zero by
+  then. Running a weak binder for months drives its states into the subnormal
+  floating-point range, where the LSODA solver fails, and adds nothing to the
+  AUC.
+* **Low-permeability scenario and Figure 3.** Set `p_single = 0.001` to
+  simulate the low-permeability drug of Figure 3 (and Supplementary Figures S5
+  and S6). This page reproduces only the high-permeability figures.
+* **No variability.** This is a deterministic theoretical model: no
+  between-subject variability and no residual error are encoded. The
+  "populations" of the paper differ only in enterocyte lifespan.

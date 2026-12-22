@@ -188,12 +188,10 @@ make_subject_events <- function(subj_row) {
     cmt  = "depot",
     dvid = NA_integer_
   )
-  # Multi-output model: dvid = 1 tags each observation as a parent-Cc
-  # observation. rxode2 auto-injects cmt() slots for the three algebraic
-  # observables (Cc, Cc_ko739, Cc_ko516) at slots 8/9/10, so an obs record
-  # cannot address the ODE state 'central' (slot 2) directly -- doing so
-  # raises "'cmt' on ... undefined compartment". Using dvid = 1 routes the
-  # obs to the correct observable slot; rxSolve returns Cc, Cc_ko739, and
+  # Multi-output model: observation rows sit on the parent central ODE state
+  # with dvid = 1, tagging each as a parent-Cc observation (Cc is the first
+  # ~ line). A multi-output obs record on 'central' without a dvid raises
+  # "'cmt' on ... undefined compartment". rxSolve returns Cc, Cc_ko739, and
   # Cc_ko516 as OUTPUT COLUMNS at every observation time regardless of the
   # dvid value, so we only need one obs row per (id, time).
   obs <- tibble::tibble(
@@ -201,7 +199,7 @@ make_subject_events <- function(subj_row) {
     time = c(zero_obs, day1_obs, day28_obs),
     evid = 0L,
     amt  = 0,
-    cmt  = NA_character_,
+    cmt  = "central",
     dvid = 1L
   )
   rows <- dplyr::bind_rows(doses, obs)

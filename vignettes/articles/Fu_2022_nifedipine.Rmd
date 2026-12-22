@@ -58,14 +58,14 @@ The same information is available programmatically via
 |----------------------|-------|-----------------|
 | `lcl` (CL/F) | log(49.61 L/h) | Table 3, tvCL |
 | `lvc` (V/F) | log(2300.26 L) | Table 3, tvV |
-| `lr1` (K0) | log(4.21 mg/h) | Table 3, tvK0 |
+| `lr_central` (K0) | log(4.21 mg/h) | Table 3, tvK0 |
 | `e_age_cl` | -0.22 | Table 3, dCLdAge |
 | `e_hgb_cl` | -0.35 | Table 3, dCLdHb |
 | `e_parathyroid_hormone_cl` | -0.22 | Table 3, dCLdPTH |
 | `e_alt_vc` | 0.48 | Table 3, dVdALT |
 | `etalcl` | log(0.5832^2 + 1) = 0.29276 | Table 3, IIV CL 58.32% |
 | `etalvc` | log(0.45644^2 + 1) = 0.18925 | Table 3, IIV V 45.644% |
-| `etalr1` | log(0.558^2 + 1) = 0.27107 | Table 3, IIV K0 55.80% |
+| `etalr_central` | log(0.558^2 + 1) = 0.27107 | Table 3, IIV K0 55.80% |
 | `addSd` | 8.12 ng/mL | Table 3, stdev0 |
 | CL/F = tvCL/F (Age/54)^dCLdAge (Hb/94)^dCLdHb (PTH/156.84)^dCLdPTH exp(nCL/F) | n/a | Results p.4, final-model equation |
 | V/F = tvV/F (ALT/14)^dVdALT exp(nV/F) | n/a | Results p.4, final-model equation |
@@ -105,7 +105,7 @@ cohort <- tibble(
 )
 
 # 30 mg once daily for 7 days. rate = -1 tells rxode2 to use the modelled
-# zero-order rate r1 (duration = dose / r1). Observations are on the
+# zero-order rate r_central (duration = dose / r_central). Observations are on the
 # central state; Cc is returned as a column.
 dose_times <- seq(0, 144, by = 24)
 obs_times <- sort(unique(c(seq(0, 144, by = 4), seq(144, 168, by = 0.5))))
@@ -278,14 +278,14 @@ nca_wide |>
 ```{r pknca-check}
 indiv <- sim |>
   filter(time == 0) |>
-  distinct(id, cl, vc, r1)
+  distinct(id, cl, vc, r_central)
 dose_mg <- 30
 expected <- indiv |>
   mutate(
     kel = cl / vc,
-    t_inf = dose_mg / r1,
+    t_inf = dose_mg / r_central,
     # Amount of a single dose left at 168 h: infusion over t_inf, then decay.
-    a_end = r1 / kel * (1 - exp(-kel * pmin(t_inf, 168))),
+    a_end = r_central / kel * (1 - exp(-kel * pmin(t_inf, 168))),
     a168 = a_end * exp(-kel * pmax(168 - t_inf, 0)),
     auc_expected = 1000 * (dose_mg - a168) / cl
   )
@@ -443,7 +443,7 @@ ggplot(pth_grid, aes(PTH, cl)) +
   (58.33%) and V/F (45.62%); the Table 3 values are used.
 - **Zero-order input.** K0 is a rate in mg/h (Table 3), so each dose is
   absorbed over dose/K0 (about 7.1 h for 30 mg at the typical K0). The model
-  applies it as `rate(central) <- r1`; dose records must carry `rate = -1`.
+  applies it as `rate(central) <- r_central`; dose records must carry `rate = -1`.
   Bioavailability is not identifiable from oral data alone and is implicit in
   CL/F and V/F.
 - **Covariate units.** Hemoglobin is in g/L (Table 1 median 94 g/L); data in

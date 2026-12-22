@@ -76,20 +76,20 @@ Ali_2018_amodiaquine <- function() {
     # Amodiaquine structural parameters (apparent values; F is fixed at 1).
     # All clearances and volumes refer to a patient weighing WT = 50 kg,
     # the median weight in the pooled data set. Source: Ali 2018 Table 3.
-    lka     <- log(0.589);  label("Absorption rate constant Ka (1/h); typical for WT = 50 kg")                                  # Table 3
+    lka     <- log(0.589);  label("Absorption rate constant Ka; typical for WT = 50 kg (1/h)")                                  # Table 3
     lmtt    <- log(0.236);  label("Mean transit time MTT (h)")                                                                  # Table 3
     lcl     <- log(2960);   label("Apparent amodiaquine clearance CL_AQ/F at WT = 50 kg (L/h)")                                 # Table 3
     lvc     <- log(13500);  label("Apparent amodiaquine central volume Vc_AQ/F at WT = 50 kg (L)")                              # Table 3
     lq      <- log(2310);   label("Apparent amodiaquine inter-compartmental clearance Q_AQ/F at WT = 50 kg (L/h)")              # Table 3
     lvp     <- log(22700);  label("Apparent amodiaquine peripheral volume Vp_AQ/F at WT = 50 kg (L)")                           # Table 3
-    lfdepot <- fixed(log(1)); label("Reference relative bioavailability F (unitless; 1 per Ali 2018 Table 3)")          # Table 3, F = 1 Fixed
+    lfdepot <- fixed(log(1)); label("Reference relative bioavailability F; 1 per Ali 2018 Table 3 (unitless)")          # Table 3, F = 1 Fixed
 
     # Desethylamodiaquine structural parameters (apparent values).
     lcl_deaq  <- log(32.6);  label("Apparent desethylamodiaquine clearance CL_DEAQ/F at WT = 50 kg (L/h)")                       # Table 3
     lvc_deaq  <- log(258);   label("Apparent desethylamodiaquine central volume Vc_DEAQ/F at WT = 50 kg (L)")                    # Table 3
-    lq_deaq   <- log(154);   label("Apparent desethylamodiaquine inter-compartmental clearance Q1_DEAQ/F at WT = 50 kg (L/h); shallow peripheral exchange")  # Table 3
+    lq_deaq   <- log(154);   label("Apparent desethylamodiaquine inter-compartmental clearance Q1_DEAQ/F at WT = 50 kg; shallow peripheral exchange (L/h)")  # Table 3
     lvp_deaq  <- log(2460);  label("Apparent desethylamodiaquine first peripheral volume Vp1_DEAQ/F at WT = 50 kg (L)")          # Table 3
-    lq2_deaq  <- log(31.3);  label("Apparent desethylamodiaquine inter-compartmental clearance Q2_DEAQ/F at WT = 50 kg (L/h); deep peripheral exchange")  # Table 3
+    lq2_deaq  <- log(31.3);  label("Apparent desethylamodiaquine inter-compartmental clearance Q2_DEAQ/F at WT = 50 kg; deep peripheral exchange (L/h)")  # Table 3
     lvp2_deaq <- log(5580);  label("Apparent desethylamodiaquine second peripheral volume Vp2_DEAQ/F at WT = 50 kg (L)")         # Table 3
 
     # Allometric exponents (fixed at canonical values 0.75 / 1.0).
@@ -98,13 +98,13 @@ Ali_2018_amodiaquine <- function() {
 
     # Maturation parameters (estimated under weakly informative NONMEM priors;
     # Hill-type sigmoidal in postmenstrual age from conception).
-    pma50_aq   <- 11.8; label("PMA at 50% AQ clearance maturation, time from conception (months)")    # Table 3
+    pma50_aq   <- 11.8; label("PMA at 50% AQ clearance maturation, time from conception (month)")    # Table 3
     hill_aq    <- 3.6;  label("Hill exponent for AQ clearance maturation (unitless)")                  # Table 3
-    pma50_deaq <- 12.9; label("PMA at 50% DEAQ clearance maturation, time from conception (months)")   # Table 3
+    pma50_deaq <- 12.9; label("PMA at 50% DEAQ clearance maturation, time from conception (month)")   # Table 3
     hill_deaq  <- 3.22; label("Hill exponent for DEAQ clearance maturation (unitless)")                # Table 3
 
     # First-dose bioavailability reduction; applied via (CYCLE == 1).
-    e_cycle1_fdepot <- -0.224; label("Fractional change in F on the first daily dose, applied multiplicatively as (1 + e_cycle1_fdepot * (CYCLE == 1)); -0.224 = 22.4% lower F on day 1")  # Table 3
+    e_cycle1_fdepot <- -0.224; label("Fractional change in F on the first daily dose, applied multiplicatively as (1 + e_cycle1_fdepot * (CYCLE == 1)); -0.224 = 22.4% lower F on day 1 (unitless)")  # Table 3
 
     # Between-subject variability (BSV) on log-scale parameters. The paper
     # reports BSV as approximate CV%; convert via omega^2 = log(CV^2 + 1).
@@ -120,10 +120,10 @@ Ali_2018_amodiaquine <- function() {
     # 2008 Ghana, n = 101 of 261 patients) of 10 ng/mL is used so that
     # LLOQ/5 = 2 ng/mL; the AQ extra estimated additive parameter (0.445
     # ng/mL) is added on top.
-    addSd       <- 2.445;  label("Additive residual SD for amodiaquine (ng/mL; = LLOQ/5 with study-typical LLOQ = 10 ng/mL + 0.445 estimated)")  # Table 3, AQ Additive error: LLOQ/5 + 0.445
-    propSd      <- 0.199;  label("Proportional residual SD for amodiaquine (CV fraction; = 19.9% per Ali 2018 Table 3)")  # Table 3, AQ Proportional error
-    addSd_deaq  <- 2.0;    label("Additive residual SD for desethylamodiaquine (ng/mL; = LLOQ/5 with study-typical LLOQ = 10 ng/mL; estimated extra not different from zero per Ali 2018 Table 3 footnote d)")  # Table 3, DEAQ Additive error: LLOQ/5 Fixed
-    propSd_deaq <- 0.242;  label("Proportional residual SD for desethylamodiaquine (CV fraction; = 24.2% per Ali 2018 Table 3)")  # Table 3, DEAQ Proportional error
+    addSd       <- 2.445;  label("Additive residual SD for amodiaquine; = LLOQ/5 with study-typical LLOQ = 10 ng/mL + 0.445 estimated (ng/mL)")  # Table 3, AQ Additive error: LLOQ/5 + 0.445
+    propSd      <- 0.199;  label("Proportional residual SD for amodiaquine; CV fraction; = 19.9% per Ali 2018 Table 3 (fraction)")  # Table 3, AQ Proportional error
+    addSd_deaq  <- 2.0;    label("Additive residual SD for desethylamodiaquine; = LLOQ/5 with study-typical LLOQ = 10 ng/mL; estimated extra not different from zero per Ali 2018 Table 3 footnote d (ng/mL)")  # Table 3, DEAQ Additive error: LLOQ/5 Fixed
+    propSd_deaq <- 0.242;  label("Proportional residual SD for desethylamodiaquine; CV fraction; = 24.2% per Ali 2018 Table 3 (fraction)")  # Table 3, DEAQ Proportional error
   })
 
   model({
