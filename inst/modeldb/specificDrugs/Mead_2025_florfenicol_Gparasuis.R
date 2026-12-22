@@ -28,10 +28,10 @@ Mead_2025_florfenicol_Gparasuis <- function() {
     "Mead_2025_florfenicol_Apleuropneumoniae, Mead_2025_florfenicol_Pmultocida."
   )
   reference <- paste(
-    "Mead A, Richez P, Azzariti S, Pelligand L.",
+    "Mead A, Hughes A, Azzariti S, Toutain PL, Pelligand L.",
     "Phenotype-Specific Semi-Mechanistic Modelling of Florfenicol Time-Kill Curves in",
     "G. Parasuis Compared to Other Respiratory Pathogens.",
-    "J Vet Pharmacol Ther. 2025;48(5):318-331. doi:10.1111/jvp.13500. PMCID: PMC12257270.",
+    "J Vet Pharmacol Ther. 2025;48(4):318-339. doi:10.1111/jvp.13500. PMCID: PMC12257270.",
     "Model equations: Appendix B (Semi-Mechanistic Model Description) and Figure 1.",
     "Parameter estimates: Table 4 (G. parasuis); posthoc Emax: Table 6.",
     "PD structure adapted from Nielsen EI, Friberg LE. Pharmacol Rev. 2013;65(3):1053-1090.",
