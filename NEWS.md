@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Dean 2025 PFOS, PFOA, and PFHxS multi-compartment toxicokinetic models with saturable renal reabsorption ([doi:10.1093/toxsci/kfaf087](https://doi.org/10.1093/toxsci/kfaf087)) -- cynomolgus monkeys and scaled adult humans (`Dean_2025_pfos_cyno`, `Dean_2025_pfos_human`, `Dean_2025_pfoa_cyno`, `Dean_2025_pfoa_human`, `Dean_2025_pfhxs_cyno`, `Dean_2025_pfhxs_human`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

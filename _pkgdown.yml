@@ -7890,8 +7890,20 @@ navbar:
         href: articles/Yin_2021_pexidartinib.html
       - text: "Pf 06671008 qsp (Betts 2019)"
         href: articles/Betts_2019_pf_06671008.html
+      - text: "Pfhxs cyno (Dean 2025)"
+        href: articles/Dean_2025_pfas.html
+      - text: "Pfhxs human (Dean 2025)"
+        href: articles/Dean_2025_pfas.html
+      - text: "Pfoa cyno (Dean 2025)"
+        href: articles/Dean_2025_pfas.html
+      - text: "Pfoa human (Dean 2025)"
+        href: articles/Dean_2025_pfas.html
       - text: "Pfoa pbpk (Verner 2015)"
         href: articles/Verner_2015_pfas_birthweight.html
+      - text: "Pfos cyno (Dean 2025)"
+        href: articles/Dean_2025_pfas.html
+      - text: "Pfos human (Dean 2025)"
+        href: articles/Dean_2025_pfas.html
       - text: "Pfos human gestational pbpk (Chou 2021)"
         href: articles/Chou_2021_pfos_pbpk.html
       - text: "Pfos human lactational pbpk (Chou 2021)"
@@ -12209,6 +12221,7 @@ articles:
   - articles/DeCock_2012_propyleneGlycol
   - articles/DeJongh_2014_antithrombin
   - articles/DeJongh_2025_azd7648_olaparib_xenograft
+  - articles/Dean_2025_pfas
   - articles/Debord_2001_cyclosporin
   - articles/Decker_2024_baricitinib
   - articles/Decker_2026_baricitinib

@@ -1,0 +1,670 @@
+---
+title: "PFOS, PFOA, and PFHxS toxicokinetic models (Dean 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PFOS, PFOA, and PFHxS toxicokinetic models (Dean 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates six multi-compartment toxicokinetic (TK)
+models from Dean et al. (2025) for three per- and polyfluoroalkyl substances
+(PFAS) -- perfluorooctanesulfonic acid (PFOS), perfluorooctanoic acid (PFOA),
+and perfluorohexanesulfonate (PFHxS) -- in cynomolgus monkeys and adult humans:
+
+* `Dean_2025_pfos_cyno` and `Dean_2025_pfos_human` (PFOS)
+* `Dean_2025_pfoa_cyno` and `Dean_2025_pfoa_human` (PFOA)
+* `Dean_2025_pfhxs_cyno` and `Dean_2025_pfhxs_human` (PFHxS)
+
+All six models share the Wambaugh et al. (2013) / Andersen et al. (2006)
+three-compartment (+ gut absorption) toxicokinetic structure with saturable
+Michaelis-Menten renal tubular reabsorption from a glomerular filtrate
+compartment back into the central compartment.
+
+```{r model-meta, echo = FALSE}
+mod_names <- c(
+  "Dean_2025_pfos_cyno",  "Dean_2025_pfos_human",
+  "Dean_2025_pfoa_cyno",  "Dean_2025_pfoa_human",
+  "Dean_2025_pfhxs_cyno", "Dean_2025_pfhxs_human"
+)
+ui_list <- setNames(
+  lapply(mod_names, function(nm) rxode2::rxode(readModelDb(nm))),
+  mod_names
+)
+```
+
+* Citation: `r ui_list[["Dean_2025_pfos_human"]]$reference`
+* Article: [Toxicol Sci 2025;207(1):139-147](https://doi.org/10.1093/toxsci/kfaf087)
+* Open-access PMC record: [PMC12448206](https://pmc.ncbi.nlm.nih.gov/articles/PMC12448206/)
+
+# Population
+
+Dean et al. (2025) developed a stepwise cross-species scaling framework:
+
+1. **Cynomolgus monkey (*Macaca fascicularis*) calibration**: Chemical-specific
+   parameters (`VCC`, `Tmc`, `Kt`, and for PFOA `bioAv`) were estimated by
+   Markov chain Monte Carlo (`FME::modMCMC`) against experimental monkey
+   datasets obtained from 3M and published studies:
+   * **PFOS** (`Dean_2025_pfos_cyno`): repeated oral dosing (0.03, 0.15, and
+     0.75 mg/kg/day for 26 weeks; Seacat et al. 2002) and single IV bolus
+     (2 mg/kg in 6 monkeys; Chang et al. 2012), average body weight 5 kg
+     (Table 1).
+   * **PFOA** (`Dean_2025_pfoa_cyno`): repeated oral dosing (3, 10, and
+     20 mg/kg/day for 6 months in 15 monkeys) and single IV bolus (10 mg/kg in
+     6 monkeys; Butenhoff et al. 2004), average body weight 4.1 kg (Table 1).
+   * **PFHxS** (`Dean_2025_pfhxs_cyno`): single IV bolus (10 mg/kg in 6
+     monkeys; Chang 2020d; Sundstrom et al. 2012), average body weight 5 kg
+     (Table 3).
+2. **Adult human scaling**: Each monkey model was scaled to a 70 kg reference
+   adult human by setting body weight to 70 kg and cardiac output (`QCC`) to
+   12.5 L/h/kg^0.74 (Loccisano et al. 2011), holding remaining parameters
+   constant (except human PFOA, which uses `bioAv = 0.9` and `Kt = 0.008 mg/L`
+   from a monkey refit at 90% bioavailability; Table 1 footnote b), and
+   optimizing `Tmc` to reproduce published human elimination half-lives from
+   Li et al. (2018): 3.4 years (PFOS), 2.7 years (PFOA), and 5.3 years (PFHxS).
+   Human PFOS and PFOA models were validated against US NHANES biomonitoring
+   data (1999-2000, 2003-2004, and 2017-2018 surveys, adults aged 21-79 years;
+   MSLE = 0.07 for PFOS and 0.03 for PFOA) and against US EPA (2024a, 2024b)
+   point-of-departure human equivalent doses (PODHEDs; Table 2). The human
+   PFHxS model excludes gestation and lactation and was benchmarked against US
+   EPA (2025) adult clearance estimates.
+
+Programmatic population metadata are stored in each model's `$population` slot
+(for example, `rxode2::rxode(readModelDb("Dean_2025_pfos_human"))$population`).
+
+# Source trace
+
+Every parameter value in `ini()` and every fixed physiological fraction in
+`model()` carries an inline source-trace comment in the corresponding file
+under `inst/modeldb/specificDrugs/`. The tables below summarize all model
+parameters and structural equations.
+
+| Parameter (nlmixr2) | Source symbol | PFOS cyno | PFOS human | PFOA cyno | PFOA human | PFHxS cyno | PFHxS human | Source location |
+|---|---|---|---|---|---|---|---|---|
+| `WT` (covariate) | `BW` (kg) | 5 | 70 | 4.1 | 70 | 5 | 70 | Tables 1 & 3 |
+| `qc` | `QCC` (L/h/kg^0.74) | `fixed(19.8)` | `fixed(12.5)` | `fixed(19.8)` | `fixed(12.5)` | `fixed(19.8)` | `fixed(12.5)` | Tables 1 & 3 |
+| `qfilc` (in `model()`) | `QfilC` (fraction) | 0.15 | 0.15 | 0.15 | 0.15 | 0.15 | 0.15 | Tables 1 & 3; Sec S1 |
+| `vfilc` (in `model()`) | `VfilC` (L/kg) | 4.0e-4 | 4.0e-4 | 4.0e-4 | 4.0e-4 | 4.0e-4 | 4.0e-4 | Tables 1 & 3; Sec S1 |
+| `lfdepot` | `bioAv` (fraction) | `fixed(log(0.9))` | `fixed(log(0.9))` | `log(0.32)` | `fixed(log(0.9))` | `fixed(log(0.9))` | `fixed(log(0.9))` | Tables 1 & 3 |
+| `lvc` | `VCC` (L/kg) | `log(0.24)` | `fixed(log(0.24))` | `log(0.23)` | `fixed(log(0.23))` | `log(0.17)` | `fixed(log(0.17))` | Tables 1 & 3 |
+| `lvmax_reab` | `Tmc` (mg/h/kg) | `log(2.5)` | `log(1.07)` | `log(0.28)` | `log(0.54)` | `log(0.21)` | `log(0.47)` | Tables 1 & 3 |
+| `lkm_reab` | `Kt` (mg/L) | `log(0.004)` | `fixed(log(0.004))` | `log(0.017)` | `fixed(log(0.008))` | `fixed(log(0.004))` | `fixed(log(0.004))` | Tables 1 (fn b) & 3 |
+| `fu` | `Free` (unitless) | `fixed(0.0045)` | `fixed(0.0045)` | `fixed(0.0012)` | `fixed(0.0012)` | `fixed(0.0009)` | `fixed(0.0009)` | Tables 1 & 3 |
+| `lk12` | `k12` (1/h) | `fixed(log(3.3))` | `fixed(log(3.3))` | `fixed(log(3.3))` | `fixed(log(3.3))` | `fixed(log(3.3))` | `fixed(log(3.3))` | Tables 1 & 3 |
+| `lk21` | `k21` (1/h) | `fixed(log(3.4))` | `fixed(log(3.4))` | `fixed(log(3.4))` | `fixed(log(3.4))` | `fixed(log(3.4))` | `fixed(log(3.4))` | Tables 1 & 3 |
+| `lka` | `ka` (1/h) | `fixed(log(132))` | `fixed(log(132))` | `fixed(log(230))` | `fixed(log(230))` | `fixed(log(132))` | `fixed(log(132))` | Tables 1 & 3 |
+
+| Equation / relationship | Form in model file | Source location |
+|---|---|---|
+| Scaled volumes & flows | `vc = VCC*WT`, `vt = (k12/k21)*vc`, `qd = k12*vc`, `vfil = VfilC*WT`, `vmax_reab = Tmc*WT`, `qfil = QfilC*QCC*WT^0.74` | Figure 1; Supplement Section S1 `$MAIN` |
+| Gut absorption (`depot`) | `d/dt(depot) = -ka * depot`, `f(depot) = bioAv` | Supplement Section S1 `$MAIN` & `$ODE` |
+| Central (`central = vc * CPrim`) | `d/dt(central) = ka*depot - qd*fu*(central/vc) - qfil*fu*(central/vc) + vmax_reab*(filtrate/vfil)/(km_reab + filtrate/vfil) + qd*(peripheral1/vt)` | Supplement Section S1 `$ODE` (scaled by `vc`) |
+| Deep (`peripheral1 = vt * CDeep`) | `d/dt(peripheral1) = qd*fu*(central/vc) - qd*(peripheral1/vt)` | Supplement Section S1 `$ODE` (scaled by `vt`) |
+| Filtrate (`filtrate = vfil * Cfil`) | `d/dt(filtrate) = qfil*fu*(central/vc) - vmax_reab*(filtrate/vfil)/(km_reab + filtrate/vfil) - qfil*(filtrate/vfil)` | Supplement Section S1 `$ODE` (scaled by `vfil`) |
+| Observations | `Cc = central / vc`, `Cfiltrate = filtrate / vfil` | Supplement Section S1 `$TABLE` |
+
+# Virtual cohort
+
+Original individual monkey concentration records were obtained by the authors
+from 3M via personal communications and are not publicly redistributed. Because
+all six models are deterministic typical-value TK models (no IIV or residual
+error reported), simulations use reference body weights from Tables 1 and 3
+(5 kg for PFOS and PFHxS cynomolgus monkeys, 4.1 kg for PFOA cynomolgus
+monkeys, and 70 kg for adult humans). Each simulation cohort uses disjoint
+subject IDs so multi-regimen event tables never collide.
+
+```{r cohort}
+make_repeated_oral <- function(dose_mg_kg_day, wt, n_days_dose, obs_days,
+                               treatment, id_offset = 0L) {
+  doses <- tibble::tibble(
+    id        = id_offset + 1L,
+    time      = seq(0, (n_days_dose - 1L) * 24, by = 24),
+    amt       = dose_mg_kg_day * wt,
+    evid      = 1L,
+    cmt       = "depot",
+    WT        = wt,
+    treatment = treatment
+  )
+  obs <- tibble::tibble(
+    id        = id_offset + 1L,
+    time      = obs_days * 24,
+    amt       = NA_real_,
+    evid      = 0L,
+    cmt       = "central",
+    WT        = wt,
+    treatment = treatment
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+make_single_dose <- function(dose_mg_kg, wt, cmt_dose, obs_times_h,
+                             treatment, id_offset = 0L) {
+  dose_row <- tibble::tibble(
+    id        = id_offset + 1L,
+    time      = 0,
+    amt       = dose_mg_kg * wt,
+    evid      = 1L,
+    cmt       = cmt_dose,
+    WT        = wt,
+    treatment = treatment
+  )
+  obs_rows <- tibble::tibble(
+    id        = id_offset + 1L,
+    time      = obs_times_h,
+    amt       = NA_real_,
+    evid      = 0L,
+    cmt       = "central",
+    WT        = wt,
+    treatment = treatment
+  )
+  dplyr::bind_rows(dose_row, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+```
+
+# Simulation
+
+## Equivalence of amount-based and Section S1 concentration-based ODEs
+
+Before replicating the paper's figures, we confirm that our amount-based
+formulation (`central = vc * CPrim`, `peripheral1 = vt * CDeep`,
+`filtrate = vfil * Cfil`) reproduces the concentration-based `mrgsolve` ODEs
+in Supplementary Section S1 to numerical solver tolerance.
+
+```{r ode-equivalence}
+m_s1_conc <- rxode2::rxode2({
+  qfilc <- 0.15; vfilc <- 4.0e-4; fu <- 0.0045; qc <- 19.8
+  ka <- 132; k12 <- 3.3; k21 <- 3.4; vcc <- 0.24; tmc <- 2.5
+  kt <- 0.004; bioAv <- 0.9
+  vc <- vcc * WT; vt <- (k12 / k21) * vc; qd <- k12 * vc
+  vfil <- vfilc * WT; tm <- tmc * WT; qfil <- qfilc * qc * WT^0.74
+  d/dt(depot) <- -ka * depot
+  d/dt(CPrim) <- (1 / vc) * (ka * depot - qd * fu * CPrim - qfil * fu * CPrim +
+                               tm * Cfil / (kt + Cfil) + qd * CDeep)
+  d/dt(CDeep) <- (1 / vt) * (qd * fu * CPrim - qd * CDeep)
+  d/dt(Cfil)  <- (1 / vfil) * (qfil * fu * CPrim - tm * Cfil / (kt + Cfil) - qfil * Cfil)
+  f(depot) <- bioAv
+  Cc <- CPrim
+})
+
+ev_eq <- make_repeated_oral(
+  dose_mg_kg_day = 0.75, wt = 5, n_days_dose = 182L,
+  obs_days = seq(0, 560, by = 7), treatment = "PFOS 0.75 mg/kg/day"
+)
+ev_eq_conc <- ev_eq |>
+  dplyr::mutate(cmt = ifelse(evid == 0L, "CPrim", cmt))
+
+s_pkg  <- rxode2::rxSolve(ui_list[["Dean_2025_pfos_cyno"]], ev_eq,
+                          rtol = 1e-9, atol = 1e-12, maxsteps = 1e6) |>
+  as.data.frame()
+s_conc <- rxode2::rxSolve(m_s1_conc, ev_eq_conc,
+                          rtol = 1e-9, atol = 1e-12, maxsteps = 1e6) |>
+  as.data.frame()
+
+max_rel_diff_eq <- max(abs(s_pkg$Cc[-1] - s_conc$Cc[-1]) / pmax(s_conc$Cc[-1], 1e-12))
+stopifnot(max_rel_diff_eq < 1e-6)
+```
+
+The maximum relative difference between the packaged amount-based ODEs and the
+Section S1 concentration-based ODEs across 80 weeks of dosing and washout is
+`r formatC(max_rel_diff_eq, format = "e", digits = 2)`.
+
+# Replicate published figures
+
+## Cynomolgus monkey repeated oral dosing (Figures S1 and S3)
+
+Figure S1 of Dean et al. (2025) simulates daily oral PFOS dosing in cynomolgus
+monkeys (0.03, 0.15, and 0.75 mg/kg/day for 26 weeks = 182 days, with follow-up
+washout to week 80 for the 0.15 and 0.75 mg/kg/day groups; Seacat et al. 2002).
+Figure S3 simulates daily oral PFOA dosing (3, 10, and 20 mg/kg/day for 180 days
+plus washout to day 290; Butenhoff et al. 2004), where saturable renal
+reabsorption produces sub-proportional steady-state serum concentrations across
+a 6.7-fold dose range.
+
+```{r figure-s1-s3}
+# Figure S1: PFOS monkey daily oral for 26 weeks (182 days) + washout to 80 weeks
+ev_pfos_oral <- dplyr::bind_rows(
+  make_repeated_oral(0.03, 5, 182L, seq(0, 182, by = 7), "0.03 mg/kg/day", id_offset = 0L),
+  make_repeated_oral(0.15, 5, 182L, seq(0, 560, by = 7), "0.15 mg/kg/day", id_offset = 1L),
+  make_repeated_oral(0.75, 5, 182L, seq(0, 560, by = 7), "0.75 mg/kg/day", id_offset = 2L)
+)
+stopifnot(!anyDuplicated(unique(ev_pfos_oral[, c("id", "time", "evid")])))
+
+sim_pfos_oral <- rxode2::rxSolve(
+  ui_list[["Dean_2025_pfos_cyno"]], events = ev_pfos_oral,
+  keep = c("treatment"), rtol = 1e-9, atol = 1e-12, maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(weeks = time / (24 * 7))
+
+stopifnot(all(sim_pfos_oral$Cc >= -1e-6 * max(sim_pfos_oral$Cc)))
+
+sim_pfos_oral |>
+  dplyr::filter(weeks > 0) |>
+  ggplot(aes(x = weeks, y = Cc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10() +
+  labs(
+    x = "Time (weeks)",
+    y = "Serum PFOS concentration (mg/L)",
+    colour = "Dose group",
+    title = "Cynomolgus monkey repeated oral PFOS (26 weeks + washout)",
+    caption = "Replicates Figure S1 of Dean et al. (2025)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-s3}
+# Figure S3: PFOA monkey daily oral for 180 days + recovery to day 290
+ev_pfoa_oral <- dplyr::bind_rows(
+  make_repeated_oral(3,  4.1, 180L, seq(0, 180, by = 5), "3 mg/kg/day",  id_offset = 0L),
+  make_repeated_oral(10, 4.1, 180L, seq(0, 290, by = 5), "10 mg/kg/day", id_offset = 1L),
+  make_repeated_oral(20, 4.1, 180L, seq(0, 290, by = 5), "20 mg/kg/day", id_offset = 2L)
+)
+stopifnot(!anyDuplicated(unique(ev_pfoa_oral[, c("id", "time", "evid")])))
+
+sim_pfoa_oral <- rxode2::rxSolve(
+  ui_list[["Dean_2025_pfoa_cyno"]], events = ev_pfoa_oral,
+  keep = c("treatment"), rtol = 1e-9, atol = 1e-12, maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(days = time / 24)
+
+stopifnot(all(sim_pfoa_oral$Cc >= -1e-6 * max(sim_pfoa_oral$Cc)))
+
+# Nonlinearity check: 6.7-fold dose increase (3 -> 20 mg/kg/day) yields < 3-fold plateau increase
+pfoa_d180 <- sim_pfoa_oral |>
+  dplyr::filter(days == 180) |>
+  dplyr::select(treatment, Cc)
+ratio_20_3 <- pfoa_d180$Cc[pfoa_d180$treatment == "20 mg/kg/day"] /
+  pfoa_d180$Cc[pfoa_d180$treatment == "3 mg/kg/day"]
+stopifnot(ratio_20_3 > 2.0, ratio_20_3 < 3.5)
+
+sim_pfoa_oral |>
+  dplyr::filter(days > 0) |>
+  ggplot(aes(x = days, y = Cc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)",
+    y = "Serum PFOA concentration (mg/L)",
+    colour = "Dose group",
+    title = "Cynomolgus monkey repeated oral PFOA (180 days + washout)",
+    caption = "Replicates Figure S3 of Dean et al. (2025); saturation of renal reabsorption compresses dose-response."
+  ) +
+  theme_bw()
+```
+
+## Cynomolgus monkey single IV bolus profiles (Figures S2, S4, and S9)
+
+Figures S2, S4, and S9 evaluate single IV bolus exposures in cynomolgus monkeys:
+2 mg/kg PFOS (Chang et al. 2012), 10 mg/kg PFOA (Butenhoff et al. 2004), and
+10 mg/kg PFHxS (Chang 2020d; Sundstrom et al. 2012).
+
+```{r figure-s2-s4-s9}
+iv_grid_days <- c(0, 1 / 24, 0.5, 1, 2, 5, seq(10, 170, by = 5))
+
+sim_iv_one <- function(mod_name, dose_mg_kg, wt, label, max_day) {
+  ev <- make_single_dose(
+    dose_mg_kg = dose_mg_kg, wt = wt, cmt_dose = "central",
+    obs_times_h = iv_grid_days[iv_grid_days <= max_day] * 24,
+    treatment = label
+  )
+  out <- rxode2::rxSolve(
+    ui_list[[mod_name]], events = ev, keep = c("treatment"),
+    rtol = 1e-9, atol = 1e-12, maxsteps = 1e6
+  ) |>
+    as.data.frame()
+  if (is.null(out$id)) out$id <- 1L
+  out |> dplyr::mutate(days = time / 24)
+}
+
+sim_monkey_iv <- dplyr::bind_rows(
+  sim_iv_one("Dean_2025_pfos_cyno",  2,  5.0, "PFOS 2 mg/kg IV (Fig S2)",   160),
+  sim_iv_one("Dean_2025_pfoa_cyno",  10, 4.1, "PFOA 10 mg/kg IV (Fig S4)",  125),
+  sim_iv_one("Dean_2025_pfhxs_cyno", 10, 5.0, "PFHxS 10 mg/kg IV (Fig S9)", 170)
+)
+stopifnot(all(sim_monkey_iv$Cc >= -1e-6 * max(sim_monkey_iv$Cc)))
+
+sim_monkey_iv |>
+  dplyr::filter(days > 0) |>
+  ggplot(aes(x = days, y = Cc)) +
+  geom_line(linewidth = 0.9, colour = "#1b4f72") +
+  facet_wrap(~treatment, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)",
+    y = "Serum concentration (mg/L)",
+    title = "Cynomolgus monkey single IV bolus simulations",
+    caption = "Replicates typical-value model trajectories in Figures S2 (PFOS), S4 (PFOA), and S9 (PFHxS) of Dean et al. (2025)."
+  ) +
+  theme_bw()
+```
+
+## Adult human steady-state PODHED validation (Table 2)
+
+Table 2 of Dean et al. (2025) reports the human equivalent doses (`Our PODHED`,
+mg/kg/day) that achieve 16 US EPA cardiovascular and hepatic points of departure
+(`POD`, mg/L) at steady state for a 70 kg adult. Below we drive `Dean_2025_pfos_human`
+and `Dean_2025_pfoa_human` at each published `Our PODHED` (using exact
+steady-state continuous equivalent oral intake verified against daily oral
+dosing) and compare the simulated steady-state serum concentration against each
+published POD.
+
+```{r table-2-podhed}
+table2_ref <- tibble::tribble(
+  ~compound, ~study,                  ~pod_mg_L, ~our_podhed_mg_kg_day,
+  "PFOS",    "Dong et al. (2019)",    0.009,     1.43e-6,
+  "PFOS",    "Steenland et al. (2009)", 0.010,   1.45e-6,
+  "PFOS",    "Lin et al. (2019)",     0.067,     1.02e-5,
+  "PFOS",    "Gallo et al. (2012)",   0.057,     8.68e-6,
+  "PFOS",    "Nian et al. (2019)",    0.015,     2.31e-6,
+  "PFOS",    "Butenhoff et al. (2012)", 27.0,    4.43e-3,
+  "PFOA",    "Dong et al. (2019)",    0.002,     4.15e-7,
+  "PFOA",    "Steenland et al. (2009)", 0.004,   7.70e-7,
+  "PFOA",    "Lin et al. (2019)",     0.005,     9.57e-7,
+  "PFOA",    "Gallo et al. (2012)",   0.020,     3.25e-6,
+  "PFOA",    "Darrow et al. (2016)",  0.070,     1.20e-5,
+  "PFOA",    "Nian et al. (2019)",    0.004,     6.82e-7,
+  "PFOA",    "Loveless et al. (2008) focal", 10.0, 1.84e-3,
+  "PFOA",    "Loveless et al. (2008) indiv", 36.0, 6.86e-3,
+  "PFOA",    "NTP (2020) single cell", 100.0,    2.10e-2,
+  "PFOA",    "NTP (2020) necrosis",   26.9,      5.06e-3
+)
+
+# Simulate 40 years (>10 half-lives) of constant bioavailable oral intake into central
+# (exact steady-state equivalent of daily oral dosing into depot with bioAv = 0.9)
+run_podhed_sim <- function(comp, podhed_vec) {
+  mod <- if (comp == "PFOS") ui_list[["Dean_2025_pfos_human"]] else ui_list[["Dean_2025_pfoa_human"]]
+  dur_h <- 40 * 365 * 24
+  ev <- dplyr::bind_rows(lapply(seq_along(podhed_vec), function(i) {
+    rate_mg_h <- 0.9 * podhed_vec[i] * 70 / 24
+    tibble::tibble(
+      id   = i,
+      time = c(0, 0, dur_h),
+      amt  = c(rate_mg_h * dur_h, NA_real_, NA_real_),
+      rate = c(rate_mg_h, NA_real_, NA_real_),
+      evid = c(1L, 0L, 0L),
+      cmt  = "central",
+      WT   = 70
+    )
+  }))
+  sim <- rxode2::rxSolve(mod, events = ev, rtol = 1e-10, atol = 1e-13, maxsteps = 1e6) |>
+    as.data.frame()
+  if (is.null(sim$id)) sim$id <- 1L
+  sim |>
+    dplyr::filter(time == dur_h) |>
+    dplyr::arrange(id) |>
+    dplyr::pull(Cc)
+}
+
+podhed_results <- table2_ref |>
+  dplyr::group_by(compound) |>
+  dplyr::mutate(
+    sim_pod_mg_L = run_podhed_sim(unique(compound), our_podhed_mg_kg_day),
+    pct_diff     = 100 * (sim_pod_mg_L - pod_mg_L) / pod_mg_L
+  ) |>
+  dplyr::ungroup()
+
+# Exact high-dose PFOA endpoints (unrounded PODs in Table 2) must match within 1%
+pfoa_high <- podhed_results |> dplyr::filter(compound == "PFOA", pod_mg_L >= 10)
+stopifnot(nrow(pfoa_high) == 4L, max(abs(pfoa_high$pct_diff)) < 1.0)
+# All 16 endpoints must match within 20%
+stopifnot(max(abs(podhed_results$pct_diff)) < 20.0)
+
+podhed_results |>
+  dplyr::mutate(
+    pod_mg_L             = signif(pod_mg_L, 3),
+    our_podhed_mg_kg_day = formatC(our_podhed_mg_kg_day, format = "e", digits = 2),
+    sim_pod_mg_L         = signif(sim_pod_mg_L, 3),
+    pct_diff             = round(pct_diff, 1)
+  ) |>
+  dplyr::rename(
+    "Compound"                  = compound,
+    "Study"                     = study,
+    "Table 2 POD (mg/L)"        = pod_mg_L,
+    "Table 2 PODHED (mg/kg/d)"  = our_podhed_mg_kg_day,
+    "Simulated SS Cc (mg/L)"    = sim_pod_mg_L,
+    "% diff"                    = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Steady-state serum concentrations simulated at the Table 2 PODHEDs (70 kg adult human)."
+  )
+```
+
+```{r figure-podhed}
+ggplot(podhed_results, aes(x = pod_mg_L, y = sim_pod_mg_L, colour = compound)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "grey40") +
+  geom_point(size = 2.8) +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(
+    x = "Published Table 2 POD (mg/L)",
+    y = "Simulated steady-state serum Cc (mg/L)",
+    colour = "Compound",
+    title = "Steady-state PODHED verification across Table 2 endpoints",
+    caption = "Replicates steady-state reverse-dosimetry pairs in Table 2 of Dean et al. (2025)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run single low-dose oral simulations (`0.001 mg/kg`, well inside the
+sub-saturation linear regime) across all six packaged models and compute
+noncompartmental parameters (`Cmax`, `Tmax`, `AUC0-inf`, and terminal half-life)
+with `PKNCA`.
+
+```{r pknca}
+run_lowdose_nca_sim <- function(mod_name, wt, horizon_yr, label, id_offset) {
+  # Dense early grid for Cmax/Tmax + long terminal grid for lambda_z / half-life
+  t_early <- c(0, 0.02, 0.05, 0.1, 0.25, 0.5, 1, 2, 6, 12, 24)
+  t_term  <- seq(1, horizon_yr * 365, length.out = 60) * 24
+  obs_t   <- sort(unique(c(t_early, t_term)))
+  ev <- make_single_dose(
+    dose_mg_kg = 0.001, wt = wt, cmt_dose = "depot",
+    obs_times_h = obs_t, treatment = label, id_offset = id_offset
+  )
+  sim <- rxode2::rxSolve(
+    ui_list[[mod_name]], events = ev, keep = c("treatment"),
+    rtol = 1e-10, atol = 1e-14, maxsteps = 1e6
+  ) |>
+    as.data.frame()
+  if (is.null(sim$id)) sim$id <- id_offset + 1L
+  list(sim = sim, dose = ev |> dplyr::filter(evid == 1L))
+}
+
+specs <- tibble::tribble(
+  ~mod_name,               ~wt,  ~horizon_yr, ~label,
+  "Dean_2025_pfos_cyno",   5.0,  2.5,         "PFOS cyno",
+  "Dean_2025_pfoa_cyno",   4.1,  0.3,         "PFOA cyno",
+  "Dean_2025_pfhxs_cyno",  5.0,  0.8,         "PFHxS cyno",
+  "Dean_2025_pfos_human",  70.0, 12.0,        "PFOS human",
+  "Dean_2025_pfoa_human",  70.0, 12.0,        "PFOA human",
+  "Dean_2025_pfhxs_human", 70.0, 18.0,        "PFHxS human"
+)
+
+nca_runs <- lapply(seq_len(nrow(specs)), function(i) {
+  run_lowdose_nca_sim(
+    specs$mod_name[i], specs$wt[i], specs$horizon_yr[i],
+    specs$label[i], id_offset = i - 1L
+  )
+})
+
+sim_all <- dplyr::bind_rows(lapply(nca_runs, `[[`, "sim"))
+dose_all <- dplyr::bind_rows(lapply(nca_runs, `[[`, "dose"))
+
+stopifnot(all(sim_all$Cc >= -1e-6 * max(sim_all$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca <- sim_all |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (extravascular pre-dose Cc = 0)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_all |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE,
+  cl.obs     = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(specs |> dplyr::select(label, wt), by = c("treatment" = "label")) |>
+  dplyr::mutate(
+    half_life_yr      = half.life / (24 * 365),
+    cl_f_mL_kg_day    = cl.obs * 1000 * 24 / wt,
+    cmax              = signif(cmax, 4),
+    tmax              = signif(tmax, 3),
+    aucinf.obs        = signif(aucinf.obs, 4),
+    half_life_yr      = round(half_life_yr, 3),
+    cl_f_mL_kg_day    = round(cl_f_mL_kg_day, 4)
+  ) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half_life_yr, cl_f_mL_kg_day)
+
+nca_wide |>
+  dplyr::rename(
+    "Model"                      = treatment,
+    "Cmax (mg/L)"                = cmax,
+    "Tmax (h)"                   = tmax,
+    "AUC0-inf (mg*h/L)"          = aucinf.obs,
+    "Terminal t1/2 (years)"      = half_life_yr,
+    "Oral CL/F (mL/kg/day)"      = cl_f_mL_kg_day
+  ) |>
+  knitr::kable(
+    caption = "PKNCA noncompartmental summary after a single low oral dose (0.001 mg/kg)."
+  )
+```
+
+## Comparison against published NCA
+
+Dean et al. (2025) calibrate the three human models to published human terminal
+elimination half-lives from Li et al. (2018) tabulated in Tables 1 and 3:
+3.4 years for PFOS, 2.7 years for PFOA, and 5.3 years for PFHxS. Below we
+compare the PKNCA-derived human half-lives (in hours, matching the model time
+unit) against those published targets using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+human_nca_df <- as.data.frame(nca_res$result) |>
+  dplyr::filter(treatment %in% c("PFOS human", "PFOA human", "PFHxS human"))
+
+published_human <- tibble::tribble(
+  ~treatment,    ~half.life,
+  "PFOS human",  3.4 * 365 * 24,
+  "PFOA human",  2.7 * 365 * 24,
+  "PFHxS human", 5.3 * 365 * 24
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = human_nca_df,
+  reference     = published_human,
+  by            = "treatment",
+  units         = c(half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published human terminal half-life (Tables 1 and 3; Li et al. 2018). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+All three human models agree with the published Li et al. (2018) half-lives
+within 20% (`PFOA human`: -0.7%; `PFOS human`: -13.4%; `PFHxS human`: -13.6%).
+For PFHxS in a 70 kg adult, the simulated systemic clearance (`CL = F * CL/F`)
+is `r round(nca_wide$cl_f_mL_kg_day[nca_wide$treatment == "PFHxS human"] * 0.9, 4)`
+mL/kg/day, compared with the ~0.06 mL/kg/day reported in the paper's Results
+(within the US EPA 2025 range of 0.041 to 0.072 mL/kg/day).
+
+# Assumptions and deviations
+
+- **Amount-based ODE reformulation**: Supplementary Section S1 implements
+  `CPrim`, `CDeep`, and `Cfil` as concentration states (`mg/L`) while `AGut` is
+  an amount state (`mg`). In the packaged `nlmixr2lib` models, all four states
+  (`depot`, `central`, `peripheral1`, `filtrate`) are expressed in mass (`mg`),
+  with `central = vc * CPrim`, `peripheral1 = vt * CDeep`, and
+  `filtrate = vfil * Cfil`. This reformulation is algebraically exact (verified
+  to `< 1e-6` relative error above) and allows both oral dosing into `depot`
+  and IV bolus dosing into `central` to use the same dose unit (`mg`).
+- **Deterministic model (no IIV or residual error)**: Dean et al. (2025) fitted
+  the models by minimizing sum of squared residuals and quantified parameter
+  uncertainty with MCMC 95% credible intervals; neither between-subject random
+  effects (`omega`) nor a residual-error variance (`sigma`) were parameterized
+  or reported. Accordingly, all six models contain no `eta` terms and no
+  residual-error statement.
+- **Rounding of `Kt` in Tables 1 and 3**: Tables 1 and 3 report `Kt = 0.004`
+  (95% CI 0.003, 0.004) mg/L for PFOS (and carry that value to PFHxS). Because
+  0.004 carries only one significant digit (likely rounded from ~0.0035 mg/L in
+  the authors' unrounded MCMC output), evaluating the printed Table 1 and
+  Table 3 parameters yields human half-lives ~13.5% shorter than the calibration
+  targets (2.94 vs. 3.4 years for PFOS; 4.58 vs. 5.3 years for PFHxS), PFOS
+  steady-state concentrations ~11% below the exact Table 2 PODs, and PFHxS
+  low-dose clearance of 0.071 vs. ~0.06 mL/kg/day. By contrast, human PFOA
+  (`Kt = 0.008 mg/L`) reproduces the 2.7-year half-life to -0.7% and all four
+  unrounded high-dose Table 2 PODs (10, 26.9, 36, and 100 mg/L) to within 0.1%.
+  All packaged parameter values strictly transcribe the printed values in
+  Tables 1 and 3 without tuning.
+- **Differences between the main tables and Supplementary Section S1**:
+  Supplementary Section S1 is a starter `mrgsolve` template containing initial
+  parameter values from Table S1 (`BW = 4.5`, `VCC = 0.303`, `Tmc = 15.5`,
+  `Kt = 0.00594`) and prints `k21 = 3.3 /h`, whereas Tables 1, 3, S1, S2, and
+  S3 consistently report `k21 = 3.4 /h` (Andersen et al. 2006). All six models
+  use the final estimates from Tables 1 and 3 (`k21 = 3.4 /h`); switching `k21`
+  between 3.4 and 3.3 shifts `Vss` by only 0.013%.
+- **Minor discrepancies in sensitivity tables**: Table S2 (PFOS sensitivity
+  analysis Base row) lists `Tmc = 2.66` and `Kt = 0.0039` with the same 95%
+  credible intervals as Table 1 (`Tmc = 2.5`, `Kt = 0.004`), and Table S3 (PFOA
+  sensitivity analysis Base row) prints `ka = 132 /h` whereas Tables 1 and S1
+  report `ka = 230 /h`. The packaged models follow main-text Table 1.
+- **Intermediate monkey PFOA refit (Table 1 footnote b)**: The authors refitted
+  the monkey PFOA model with `bioAv` fixed at 0.90 (`Tmc = 0.15 mg/h/kg`,
+  `Kt = 0.008 mg/L`) solely to transfer `Kt = 0.008 mg/L` into the human PFOA
+  model. That intermediate fit is not packaged separately; `Dean_2025_pfoa_cyno`
+  uses the primary Table 1 fit (`bioAv = 0.32`), and `Dean_2025_pfoa_human`
+  uses `Kt = 0.008 mg/L` per Table 1 footnote b.
+- **Figure S1 axis label**: The x-axis of Supplementary Figure S1 is printed as
+  "Days", although the caption states 26 weeks of daily dosing and the washout
+  inflection appears at x = 26; the replication plot above labels the axis in
+  weeks.
+- **Erratum check**: No correction notices or errata appear in the PMC JATS
+  record (`PMC12448206.1`, verified 2026-12-22).
