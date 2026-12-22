@@ -860,6 +860,26 @@ navbar:
         href: articles/Saeheng_2024_atractylodesLancea.html
       - text: "AtractylodesLancea group2day28 (Saeheng 2024)"
         href: articles/Saeheng_2024_atractylodesLancea.html
+      - text: "Ava2c liquid (Armeni 2025)"
+        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
+      - text: "Ava2c solid (Armeni 2025)"
+        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
+      - text: "Ava2f liquid (Armeni 2025)"
+        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
+      - text: "Ava2f solid (Armeni 2025)"
+        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
+      - text: "Ava2fd liquid (Armeni 2025)"
+        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
+      - text: "Ava2fd solid (Armeni 2025)"
+        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
+      - text: "Ava2p liquid (Armeni 2025)"
+        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
+      - text: "Ava2p solid (Armeni 2025)"
+        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
+      - text: "Ava2pd liquid (Armeni 2025)"
+        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
+      - text: "Ava2pd solid (Armeni 2025)"
+        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
       - text: "Avadomide (Cheng 2021)"
         href: articles/Cheng_2021_avadomide.html
       - text: "Avadomide dlbcl (Abbiati 2021)"
@@ -884,6 +904,14 @@ navbar:
         href: articles/Wilkins_2019_avelumab.html
       - text: "Avelumab (vanderWalt 2025)"
         href: articles/vanderWalt_2025_avelumab.html
+      - text: "AvenacosideA liquid (Armeni 2025)"
+        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
+      - text: "AvenacosideA solid (Armeni 2025)"
+        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
+      - text: "AvenacosideB liquid (Armeni 2025)"
+        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
+      - text: "AvenacosideB solid (Armeni 2025)"
+        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
       - text: "Avibactam (Chen 2025)"
         href: articles/Chen_2025_ceftazidime_avibactam.html
       - text: "Avibactam (Dimelow 2018)"
@@ -11653,6 +11681,7 @@ articles:
   - articles/Archary_2019_lamivudine
   - articles/Areberg_2006_escitalopram
   - articles/Aregbe_2012_alvespimycin
+  - articles/Armeni_2025_oat_avenanthramides_avenacosides
   - articles/Arora_2021_letrozole_rat
   - articles/Arrieta_2021_isavuconazole
   - articles/Arshad_2020_fluorouracil
