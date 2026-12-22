@@ -24236,6 +24236,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Kay_2018_dapivirine_pbpk.R` (selects the release law -- `krel <- (1 - FORM_DPV_FILM) * k_depot_lumen_ring * exp(-k_ring_decay * tad(depot)) + FORM_DPV_FILM * k_depot_lumen_film` -- the luminal-fluid-to-epithelium transfer rate constant, 0.058 1/h for the ring versus 2.773 1/h for the film, and the bioavailability term, `f(depot) <- 1 - FORM_DPV_FILM * (1 - exp(lfdepot))`).
 - **Notes:** Follows the auto-approved `FORM_<drug>_<formulation>` canonical family, alongside `FORM_CLO_GENERIC` and the `FORM_LNG_IUS*` device set. Load-bearing on model STRUCTURE, like `FORM_LNG_IUS20`: the ring's release rate constant decays exponentially from the insertion of that particular ring and the film's does not. It also gates bioavailability asymmetrically, which is easy to misread -- Kay 2018 applies the same 30% bioavailability assumption to both formulations but enters it differently, back-solved into the ring's release rate constant (so the ring's F term is 1 and the dose is the full 25 mg load) and as a dose reduction for the film (1.25 mg x 0.30). A single-formulation vaginal model needs no indicator and should not declare one. A future vaginal microbicide extraction covering a gel arm should register a sibling `FORM_<drug>_GEL` rather than overload this entry.
 
+### FORM_CBG_OIL (**canonical for the cannabigerol sesame oil oral formulation indicator**)
+- **Description:** 1 = oral cannabigerol (CBG) administered as the sesame oil formulation (200 mg/mL CBG in sesame oil); 0 = oral CBG administered as the micellar formulation (200 mg/mL micellar suspension, particle size 39.8 nm; reference) or intravenous administration (where depot absorption parameters do not act). Per-occasion / per-dose indicator.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (oral micellar CBG formulation, coded `A` in Serrano-Rodriguez 2025 Methods; oil formulation coded `B`).
+- **Source aliases:**
+  - `formulation` (`A` = micellar reference, `B` = oil formulation) -- used in `SerranoRodriguez_2025_cannabigerol_horse.R` (Serrano-Rodriguez 2025 Methods, Table 1, and Supplementary Table 1 `Covka_formulation` / `Covgamma_formulation`).
+- **Example models:** `SerranoRodriguez_2025_cannabigerol_horse.R` (reduces the Weibull oral absorption rate-scaling parameter `ra` by `exp(-1.18)` from 0.99 1/h to 0.304 1/h [Table 1 prints 0.31 1/h] and the Weibull shape parameter `gam1` by `exp(-0.82)` from 1.59 to 0.700 [Table 1 prints 0.70], without changing oral bioavailability `F = 0.28`).
+- **Notes:** Follows the auto-approved `FORM_<drug>_<formulation>` canonical family. Both oral formulations had the same bioavailability (`F = 0.28`), so `FORM_CBG_OIL` modifies only the Weibull absorption rate-scaling and shape parameters (`ra` and `gam1`).
+
 ### FORM_BPN_FILM (**canonical for the sublingual buprenorphine/naloxone film vs buprenorphine sublingual tablet indicator**)
 - **Description:** 1 = the sublingual (SL) buprenorphine dose record is a buprenorphine/naloxone SL film, 0 = the dose record is a buprenorphine SL tablet. Both are transmucosal SL products used for induction and maintenance in opioid use disorder; the film has a higher relative bioavailability and a slower apparent absorption than the tablet.
 - **Units:** (binary)
