@@ -1,0 +1,793 @@
+---
+title: "Linezolid hollow-fiber infection model (Prebonnaud 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Linezolid hollow-fiber infection model (Prebonnaud 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Prebonnaud_2025_linezolid_hfim"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Prebonnaud_2025_linezolid_hfim"))$description`
+* Article: [Microbiol Spectr 2025;13(6):e00051-25](https://doi.org/10.1128/spectrum.00051-25)
+
+Prebonnaud and colleagues developed and validated an in vitro hollow-fiber
+infection model (HFIM) setup capable of reproducing first-order absorption
+profiles without adding an extra absorption reservoir, by splitting each dosing
+interval into discrete constant-rate infusion sub-intervals delivered by a
+programmable ambulatory pump. They illustrated the method by reproducing
+clinical unbound plasma and cerebrospinal fluid (CSF) concentration-time
+profiles of linezolid (simulated from an upstream ICU population PK model,
+Dahyot-Fizelier et al. 2024, ref 13) across three clinical dosing regimens
+(600 mg q12h, 900 mg q12h, and 900 mg q8h as 30-min IV infusions) over 96 h.
+
+To quantify equilibration delay across the hollow-fiber dialysis membrane, the
+authors simultaneously fitted linezolid concentrations assayed by LC-MS/MS in
+both the central reservoir and the cartridge extracapillary space (ECS) using a
+three-compartment catenary PK model (`Central <-> ICS <-> ECS`, Figure 3) in
+Monolix 2024R1. All physical volumes and pump flow rates were held at their
+experimental settings and a single trans-membrane diffusion flow rate
+(`Qdiffusion = 6.45 mL/min = 0.387 L/h`) was estimated.
+
+# Population
+
+The study system is the in vitro hollow-fiber apparatus rather than a clinical
+patient cohort. Seventeen independent 96-h HFIM experiments were conducted at
+37 +/- 2 degrees C across six target setups:
+
+* **Plasma PK setups (Supplemental Table S1):** 2, 6, and 2 replicates for
+  600 mg q12h, 900 mg q12h, and 900 mg q8h, respectively (10 replicates total).
+* **CSF PK setups (Supplemental Table S2):** 2, 3, and 2 replicates for
+  600 mg q12h, 900 mg q12h, and 900 mg q8h, respectively (7 replicates total).
+
+Each HFIM unit consisted of a 300 mL central reservoir filled with
+cation-adjusted Mueller-Hinton broth (CAMHB) circulating at 60 mL/min
+(3.60 L/h) through an FX paed helixone dialyzer cartridge (60 mL total volume,
+polysulfone fibers with 1.8-3.3 nm pores, fiber volume fraction
+`FICS = 0.202`). The cartridge extracapillary space was inoculated with
+*Staphylococcus aureus* ATCC 29213 (no bacterial PD model was fitted).
+Antibiotic-free CAMHB was pumped into the central reservoir with matched
+outflow to waste (`CLelim`) to mimic first-order elimination.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Prebonnaud_2025_linezolid_hfim")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Prebonnaud_2025_linezolid_hfim.R`. The
+table below collects all parameters, equations, and validation targets in one
+place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (`CLelim`, modal) | 0.0828 L/h (fixed) | Supplemental Tables S1 and S2, row `CLelim (L/h)` for all three plasma setups and CSF 600/900 mg q12h (`t1/2 = 3.01 h`) |
+| `CLelim` (CSF 900 mg q8h override) | 0.0684 L/h (fixed) | Supplemental Table S2, row `CLelim (L/h)` for CSF 900 mg q8h (`t1/2 = 3.65 h`) |
+| `lvc` (`VCentral`) | 0.300 L (fixed) | Supplemental Tables S1 and S2, row `VCentral (L)` |
+| `lvp` (`VICS`) | 0.01212 L (fixed) | Methods Eq 9 (`VICS = FICS * Vcartridge`); `FICS = 0.202` (Supplemental Text S2), `Vcartridge = 0.0600 L` (Tables S1 and S2) |
+| `lvp2` (`VECS`) | 0.04788 L (fixed) | Methods Eq 10 (`VECS = Vcartridge - VICS = 0.0600 - 0.01212 L`) |
+| `lq` (`Qcartridge`) | 3.60 L/h (fixed) | Supplemental Tables S1 and S2, row `QCartridge (L/h)` (`60 mL/min`) |
+| `lq2` (`Qdiffusion`) | 0.387 L/h (estimated) | Results, 'Diffusion across hollow-fiber membrane shows an apparent lag time': `6.45 mL/min (0.387 L/h)` |
+| `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(peripheral2)` | n/a | Methods, 'Modeling of observed concentrations in the HFIM' and Figure 3 catenary schematic (`Central <-> ICS <-> ECS`) |
+| `Cc`, `Cecs` | mg/L | Central reservoir (`central / vc`) and cartridge ECS (`peripheral2 / vp2`) concentrations |
+| Plasma ECS PK validation targets | Table 3 | Main text Table 3 (`Cmax,1`, `Tmax,1`, `AUCtau,1`, `Cmax,ss`, `Tmax,ss`, `AUCtau,ss`, `Cmin,ss`, `t1/2`) |
+| CSF ECS PK validation targets | Table 5 | Main text Table 5 (`Cmax,1`, `Tmax,1`, `AUCtau,1`, `Cmax,ss`, `Tmax,ss`, `AUCtau,ss`, `Cmin,ss`, `t1/2`) |
+
+# Virtual cohort
+
+The model is deterministic (no between-experiment random effects or residual
+error parameters were reported in the paper), so each of the six experimental
+setups is represented by one HFIM profile over 96 h. Infusion schedules are
+taken directly from Supplemental Table S1 (plasma: 5 mL infused over 0.5 h at
+838, 1220, and 1230 mg/L), Table 4 (CSF 600 mg q12h: 12 sub-intervals of
+0.297 mg), and Supplemental Table S3 (CSF 900 mg q12h: 12 sub-intervals of
+0.446 mg; CSF 900 mg q8h: 8 sub-intervals of 0.575 mg).
+
+```{r cohort}
+# Observation time grid: fine 0.05 h spacing resolves the 0.25 h plasma ECS
+# Tmax lag and the piecewise CSF sub-interval transitions cleanly.
+obs_times <- sort(unique(c(seq(0, 96, by = 0.05), 0.25, 0.5, 0.75, 24.5, 24.75)))
+
+make_plasma_events <- function(id_val, regimen_label, c_inf_mgl, ii_h, n_doses) {
+  # Table S1: Vinfusion = 5.00 mL = 0.005 L infused over tinfusion = 0.500 h.
+  dose_mg <- c_inf_mgl * 0.005
+  doses <- tibble::tibble(
+    id = id_val,
+    time = seq(0, by = ii_h, length.out = n_doses),
+    amt = dose_mg,
+    dur = 0.5,
+    evid = 1L,
+    cmt = "central",
+    profile = "Plasma PK",
+    regimen = regimen_label
+  )
+  obs <- tibble::tibble(
+    id = id_val,
+    time = obs_times,
+    amt = NA_real_,
+    dur = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    profile = "Plasma PK",
+    regimen = regimen_label
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+make_csf_events <- function(id_val, regimen_label, durs_min, amt_per_step_mg,
+                            ii_h, n_doses) {
+  # Table 4 (600 mg q12h) and Table S3 (900 mg q12h, 900 mg q8h): piecewise
+  # continuous infusions into the central reservoir approximating first-order
+  # absorption. Sub-interval start times are cumulative durations in hours.
+  dur_h <- durs_min / 60
+  t_start_step <- c(0, cumsum(dur_h[-length(dur_h)]))
+  doses <- do.call(
+    dplyr::bind_rows,
+    lapply(seq_len(n_doses) - 1L, function(k) {
+      tibble::tibble(
+        id = id_val,
+        time = k * ii_h + t_start_step,
+        amt = amt_per_step_mg,
+        dur = dur_h,
+        evid = 1L,
+        cmt = "central",
+        profile = "CSF PK",
+        regimen = regimen_label
+      )
+    })
+  )
+  obs <- tibble::tibble(
+    id = id_val,
+    time = obs_times,
+    amt = NA_real_,
+    dur = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    profile = "CSF PK",
+    regimen = regimen_label
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+durs_q12_min <- c(17, 19, 20, 23, 26, 29, 34, 42, 52, 71, 112, 276)
+durs_q8_min <- c(24, 27, 32, 38, 47, 61, 88, 162)
+
+# Five regimens sharing the modal CLelim = 0.0828 L/h (t1/2 = 3.01 h):
+events_modal <- dplyr::bind_rows(
+  make_plasma_events(1L, "600 mg q12 h", 838, 12, 8L),
+  make_plasma_events(2L, "900 mg q12 h", 1220, 12, 8L),
+  make_plasma_events(3L, "900 mg q8 h", 1230, 8, 12L),
+  make_csf_events(4L, "600 mg q12 h", durs_q12_min, 0.297, 12, 8L),
+  make_csf_events(5L, "900 mg q12 h", durs_q12_min, 0.446, 12, 8L)
+)
+stopifnot(!anyDuplicated(events_modal[, c("id", "time", "evid")]))
+
+# Sixth regimen: CSF 900 mg q8h uses CLelim = 0.0684 L/h (t1/2 = 3.65 h, Table S2):
+events_csf_900q8 <- make_csf_events(6L, "900 mg q8 h", durs_q8_min, 0.575, 8, 12L)
+stopifnot(!anyDuplicated(events_csf_900q8[, c("id", "time", "evid")]))
+
+events_all <- dplyr::bind_rows(events_modal, events_csf_900q8)
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Prebonnaud_2025_linezolid_hfim")
+
+sim_modal <- rxode2::rxSolve(
+  mod,
+  events = events_modal,
+  keep = c("profile", "regimen"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+sim_csf_900q8 <- rxode2::rxSolve(
+  mod,
+  events = events_csf_900q8,
+  params = c(lcl = log(0.0684)),
+  keep = c("profile", "regimen"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+# Restore id for single-subject rxSolve output (known pattern #8).
+if (is.null(sim_csf_900q8$id)) {
+  sim_csf_900q8$id <- 6L
+}
+
+sim_all <- dplyr::bind_rows(sim_modal, sim_csf_900q8) |>
+  dplyr::mutate(
+    regimen = factor(regimen, levels = c("600 mg q12 h", "900 mg q12 h", "900 mg q8 h"))
+  )
+
+# Guard against solver failure or non-physical negative excursions.
+stopifnot(
+  all(is.finite(sim_all$Cc)),
+  all(is.finite(sim_all$Cecs)),
+  all(sim_all$Cc >= -1e-6 * max(sim_all$Cc)),
+  all(sim_all$Cecs >= -1e-6 * max(sim_all$Cecs))
+)
+```
+
+# Replicate published figures
+
+## Figure 4: HFIM plasma PK profiles (central reservoir and ECS)
+
+```{r figure-4, fig.width = 7.5, fig.height = 4.5}
+# Replicates Figure 4 of Prebonnaud 2025: simulated median profiles in the
+# central reservoir and cartridge ECS reproducing plasma PK over 96 h.
+sim_fig4 <- sim_all |>
+  dplyr::filter(profile == "Plasma PK") |>
+  dplyr::select(time, regimen, Cc, Cecs) |>
+  tidyr::pivot_longer(
+    cols = c(Cc, Cecs),
+    names_to = "compartment",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    compartment = factor(
+      compartment,
+      levels = c("Cc", "Cecs"),
+      labels = c("Central reservoir", "Extracapillary space")
+    )
+  )
+
+ggplot(sim_fig4, aes(x = time, y = conc, colour = compartment)) +
+  geom_line(linewidth = 0.6) +
+  facet_grid(compartment ~ regimen) +
+  scale_colour_manual(values = c("Central reservoir" = "#C51B7D", "Extracapillary space" = "#2171B5")) +
+  scale_x_continuous(breaks = seq(0, 96, by = 12)) +
+  coord_cartesian(ylim = c(0, 22)) +
+  labs(
+    x = "Time (h)",
+    y = "Linezolid concentration (mg/L)",
+    title = "Figure 4 - simulated HFIM plasma PK in central reservoir and ECS",
+    caption = "Replicates the model-predicted trajectories of Figure 4 of Prebonnaud 2025."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+## Figure 5: HFIM CSF PK profiles (central reservoir and ECS)
+
+```{r figure-5, fig.width = 7.5, fig.height = 4.5}
+# Replicates Figure 5 of Prebonnaud 2025: simulated median profiles in the
+# central reservoir and cartridge ECS reproducing CSF PK over 96 h.
+sim_fig5 <- sim_all |>
+  dplyr::filter(profile == "CSF PK") |>
+  dplyr::select(time, regimen, Cc, Cecs) |>
+  tidyr::pivot_longer(
+    cols = c(Cc, Cecs),
+    names_to = "compartment",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    compartment = factor(
+      compartment,
+      levels = c("Cc", "Cecs"),
+      labels = c("Central reservoir", "Extracapillary space")
+    )
+  )
+
+ggplot(sim_fig5, aes(x = time, y = conc, colour = compartment)) +
+  geom_line(linewidth = 0.6) +
+  facet_grid(compartment ~ regimen) +
+  scale_colour_manual(values = c("Central reservoir" = "#C51B7D", "Extracapillary space" = "#2171B5")) +
+  scale_x_continuous(breaks = seq(0, 96, by = 12)) +
+  coord_cartesian(ylim = c(0, 12)) +
+  labs(
+    x = "Time (h)",
+    y = "Linezolid concentration (mg/L)",
+    title = "Figure 5 - simulated HFIM CSF PK in central reservoir and ECS",
+    caption = "Replicates the model-predicted trajectories of Figure 5 of Prebonnaud 2025."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+## Figure 6: Central reservoir vs. ECS equilibration lag (600 mg q12h)
+
+```{r figure-6, fig.width = 7.5, fig.height = 4.5}
+# Replicates Figure 6 of Prebonnaud 2025: Cmax, Tmax, and AUCtau in the central
+# reservoir vs cartridge ECS after the 1st, 4th, and 7th administrations of
+# 600 mg q12h for plasma PK and CSF PK.
+sim_600 <- sim_all |>
+  dplyr::filter(regimen == "600 mg q12 h") |>
+  dplyr::select(profile, time, Cc, Cecs) |>
+  tidyr::pivot_longer(
+    cols = c(Cc, Cecs),
+    names_to = "site",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    site = factor(site, levels = c("Cc", "Cecs"), labels = c("Central", "Extracapillary space"))
+  )
+
+admin_windows <- tibble::tibble(
+  admin = c(1L, 4L, 7L),
+  t_start = c(0, 36, 72),
+  t_end = c(12, 48, 84)
+)
+
+fig6_metrics <- do.call(
+  dplyr::bind_rows,
+  lapply(seq_len(nrow(admin_windows)), function(i) {
+    w <- admin_windows[i, ]
+    sub_df <- sim_600 |>
+      dplyr::filter(time >= w$t_start & time <= w$t_end) |>
+      dplyr::mutate(
+        id = as.integer(interaction(profile, site, drop = TRUE)),
+        rel_time = time - w$t_start,
+        conc = pmax(conc, 0)
+      )
+    conc_obj <- PKNCA::PKNCAconc(
+      sub_df,
+      conc ~ rel_time | profile + site + id,
+      concu = "mg/L",
+      timeu = "h"
+    )
+    iv <- data.frame(start = 0, end = 12, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+    res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, intervals = iv))$result
+    res |>
+      dplyr::mutate(admin = factor(w$admin)) |>
+      dplyr::select(profile, site, admin, PPTESTCD, PPORRES)
+  })
+) |>
+  dplyr::mutate(
+    metric = factor(
+      PPTESTCD,
+      levels = c("cmax", "tmax", "auclast"),
+      labels = c("Cmax (mg/L)", "Tmax (h)", "AUCtau (mg*h/L)")
+    )
+  )
+
+ggplot(fig6_metrics, aes(x = admin, y = PPORRES, fill = site)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7) +
+  facet_grid(profile ~ metric, scales = "free_y") +
+  scale_fill_manual(values = c("Central" = "#C51B7D", "Extracapillary space" = "#2171B5")) +
+  labs(
+    x = "nth administration",
+    y = "PK parameter value",
+    fill = NULL,
+    title = "Figure 6 - central reservoir vs. ECS PK parameters (600 mg q12 h)",
+    caption = "Replicates Figure 6 of Prebonnaud 2025: 0.25 h Tmax delay and ~9-10% lower Cmax in ECS for plasma PK, negligible difference for CSF PK, and matched AUCtau."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+
+# Quantitative verification of Figure 6 claims (deterministic):
+f6_wide <- fig6_metrics |>
+  dplyr::select(profile, site, admin, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = site, values_from = PPORRES) |>
+  dplyr::mutate(
+    abs_diff = `Extracapillary space` - Central,
+    pct_diff = 100 * (`Extracapillary space` - Central) / Central
+  )
+
+plasma_tmax_lag <- f6_wide |> dplyr::filter(profile == "Plasma PK", PPTESTCD == "tmax")
+plasma_cmax_drop <- f6_wide |> dplyr::filter(profile == "Plasma PK", PPTESTCD == "cmax")
+all_auc_diff <- f6_wide |> dplyr::filter(PPTESTCD == "auclast")
+
+stopifnot(
+  nrow(plasma_tmax_lag) == 3L,
+  all(plasma_tmax_lag$abs_diff >= 0.20 & plasma_tmax_lag$abs_diff <= 0.30),
+  all(plasma_cmax_drop$pct_diff >= -12 & plasma_cmax_drop$pct_diff <= -7),
+  all(abs(all_auc_diff$pct_diff) < 1.0)
+)
+```
+
+For plasma 600 mg q12h, diffusion across the hollow-fiber membrane delays ECS
+`Tmax` by ~0.25 h (`0.75` vs `0.50 h`) and lowers ECS `Cmax` by ~9.4% relative
+to the central reservoir, while `AUCtau` agrees within 1% between sites --
+matching the results reported for Figure 6.
+
+## Figure 8: First-dose expected CSF 600 mg q12h profile
+
+```{r figure-8, fig.width = 6.5, fig.height = 4}
+# Replicates Figure 8 of Prebonnaud 2025: first-dose (0-12 h) expected linezolid
+# concentration in the cartridge ECS with the 12-step infusion program (Table 4).
+step_end_h <- cumsum(durs_q12_min) / 60
+step_end_h[length(step_end_h)] <- 12.0
+
+ev_fig8 <- dplyr::bind_rows(
+  events_modal |> dplyr::filter(id == 4L, evid == 1L, time < 12),
+  tibble::tibble(
+    id = 4L,
+    time = sort(unique(c(seq(0, 12, by = 0.05), step_end_h))),
+    amt = NA_real_,
+    dur = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    profile = "CSF PK",
+    regimen = "600 mg q12 h"
+  )
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+sim_fig8 <- rxode2::rxSolve(mod, events = ev_fig8, rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame()
+pts_fig8 <- sim_fig8 |>
+  dplyr::filter(vapply(time, function(t) any(abs(t - step_end_h) < 1e-6), logical(1)))
+
+ggplot(sim_fig8, aes(x = time, y = Cecs)) +
+  geom_line(colour = "#2CA25F", linewidth = 0.9) +
+  geom_point(data = pts_fig8, colour = "black", size = 1.8) +
+  scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  coord_cartesian(ylim = c(0, 5.2)) +
+  labs(
+    x = "Time (h)",
+    y = "Linezolid CSF concentration (mg/L)",
+    title = "Figure 8 - first-dose expected ECS profile for CSF 600 mg q12 h",
+    caption = "Replicates the expected ECS curve (green) and sub-interval end points (black) of Figure 8 of Prebonnaud 2025."
+  ) +
+  theme_bw()
+```
+
+The first-dose expected ECS curve peaks at `r round(max(sim_fig8$Cecs), 2)` mg/L
+at `r round(sim_fig8$time[which.max(sim_fig8$Cecs)], 2)` h, matching Figure 8
+(target `Cmax,1 = 4.25 mg/L` in Table 2).
+
+# PKNCA validation
+
+PKNCA is applied to the simulated cartridge ECS concentration (`Cecs`, carried
+as `Cc` in the PKNCA input frames) across all six setups over the first dosing
+interval (`0` to `tau`) and at steady state (`24` to `24 + tau`, matching the
+paper's `Tmax,ss` reporting window of `24.5-27.6 h` in Tables 3 and 5).
+Because the CSF piecewise infusions run continuously across each dosing
+interval, terminal elimination half-life (`t1/2`) is also validated with PKNCA
+on a 24-h post-infusion washout for both `CLelim` settings (`0.0828` and
+`0.0684 L/h`).
+
+```{r pknca}
+# Helper to prepare ECS concentrations for PKNCA with a guaranteed time = 0 row.
+prep_ecs_conc <- function(df) {
+  out <- df |>
+    dplyr::mutate(Cc = pmax(Cecs, 0)) |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::select(id, time, Cc, regimen)
+  dplyr::bind_rows(
+    out,
+    out |>
+      dplyr::distinct(id, regimen) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, regimen, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, regimen, time)
+}
+
+prep_doses <- function(ev_df) {
+  ev_df |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::group_by(id, regimen, time) |>
+    dplyr::summarise(amt = sum(amt), .groups = "drop")
+}
+
+# ---- 1. Plasma PK ECS NCA (Table 3) ----
+sim_pl <- sim_all |> dplyr::filter(profile == "Plasma PK")
+ev_pl <- events_all |> dplyr::filter(profile == "Plasma PK")
+
+conc_pl <- PKNCA::PKNCAconc(
+  prep_ecs_conc(sim_pl),
+  Cc ~ time | regimen + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_pl <- PKNCA::PKNCAdose(
+  prep_doses(ev_pl),
+  amt ~ time | regimen + id,
+  doseu = "mg"
+)
+
+# First-dose intervals (0-12 h for q12h, 0-8 h for q8h)
+iv_pl_d1 <- tibble::tribble(
+  ~regimen,        ~start, ~end, ~cmax, ~tmax, ~auclast,
+  "600 mg q12 h",  0,      12,   TRUE,  TRUE,  TRUE,
+  "900 mg q12 h",  0,      12,   TRUE,  TRUE,  TRUE,
+  "900 mg q8 h",   0,       8,   TRUE,  TRUE,  TRUE
+)
+nca_pl_d1 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_pl, dose_pl, intervals = iv_pl_d1))
+
+# Steady-state intervals (24-36 h for q12h, 24-32 h for q8h)
+iv_pl_ss <- tibble::tribble(
+  ~regimen,        ~start, ~end, ~cmax, ~tmax, ~auclast, ~cmin,
+  "600 mg q12 h",  24,     36,   TRUE,  TRUE,  TRUE,     TRUE,
+  "900 mg q12 h",  24,     36,   TRUE,  TRUE,  TRUE,     TRUE,
+  "900 mg q8 h",   24,     32,   TRUE,  TRUE,  TRUE,     TRUE
+)
+nca_pl_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_pl, dose_pl, intervals = iv_pl_ss))
+
+# ---- 2. CSF PK ECS NCA (Table 5) ----
+sim_csf <- sim_all |> dplyr::filter(profile == "CSF PK")
+ev_csf <- events_all |> dplyr::filter(profile == "CSF PK")
+
+conc_csf <- PKNCA::PKNCAconc(
+  prep_ecs_conc(sim_csf),
+  Cc ~ time | regimen + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_csf <- PKNCA::PKNCAdose(
+  prep_doses(ev_csf),
+  amt ~ time | regimen + id,
+  doseu = "mg"
+)
+
+iv_csf_d1 <- tibble::tribble(
+  ~regimen,        ~start, ~end, ~cmax, ~tmax, ~auclast,
+  "600 mg q12 h",  0,      12,   TRUE,  TRUE,  TRUE,
+  "900 mg q12 h",  0,      12,   TRUE,  TRUE,  TRUE,
+  "900 mg q8 h",   0,       8,   TRUE,  TRUE,  TRUE
+)
+nca_csf_d1 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_csf, dose_csf, intervals = iv_csf_d1))
+
+iv_csf_ss <- tibble::tribble(
+  ~regimen,        ~start, ~end, ~cmax, ~tmax, ~auclast, ~cmin,
+  "600 mg q12 h",  24,     36,   TRUE,  TRUE,  TRUE,     TRUE,
+  "900 mg q12 h",  24,     36,   TRUE,  TRUE,  TRUE,     TRUE,
+  "900 mg q8 h",   24,     32,   TRUE,  TRUE,  TRUE,     TRUE
+)
+nca_csf_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_csf, dose_csf, intervals = iv_csf_ss))
+
+# ---- 3. Terminal half-life via PKNCA washout (Tables 3 and 5) ----
+ev_wash <- tibble::tibble(
+  id = 1L, time = 0, amt = 4.19, dur = 0.5, evid = 1L, cmt = "central"
+) |>
+  dplyr::bind_rows(
+    tibble::tibble(
+      id = 1L, time = seq(0, 24, by = 0.25), amt = NA_real_, dur = NA_real_,
+      evid = 0L, cmt = "central"
+    )
+  ) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+sim_w1 <- rxode2::rxSolve(mod, events = ev_wash, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::mutate(id = 1L, setup = "CLelim = 0.0828 L/h (t1/2 target 3.01 h)")
+
+sim_w2 <- rxode2::rxSolve(
+  mod, events = ev_wash, params = c(lcl = log(0.0684)),
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(id = 2L, setup = "CLelim = 0.0684 L/h (t1/2 target 3.65 h)")
+
+sim_wash <- dplyr::bind_rows(sim_w1, sim_w2) |>
+  dplyr::mutate(Cc = pmax(Cecs, 0)) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, setup)
+
+dose_wash <- tibble::tibble(
+  id = c(1L, 2L),
+  time = c(0, 0),
+  amt = c(4.19, 4.19),
+  setup = c(
+    "CLelim = 0.0828 L/h (t1/2 target 3.01 h)",
+    "CLelim = 0.0684 L/h (t1/2 target 3.65 h)"
+  )
+)
+
+nca_wash <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_wash, Cc ~ time | setup + id, concu = "mg/L", timeu = "h"),
+    PKNCA::PKNCAdose(dose_wash, amt ~ time | setup + id, doseu = "mg"),
+    intervals = data.frame(start = 0, end = Inf, half.life = TRUE)
+  )
+)
+```
+
+## Comparison against published NCA
+
+### Plasma PK (Table 3)
+
+```{r nca_compare_plasma}
+pub_pl_d1 <- tibble::tribble(
+  ~regimen,        ~cmax, ~tmax, ~auclast,
+  "600 mg q12 h",   9.97, 0.750, 45.6,
+  "900 mg q12 h",  14.8,  0.750, 67.8,
+  "900 mg q8 h",   14.6,  0.750, 58.9
+)
+
+cmp_pl_d1 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_pl_d1,
+  reference = pub_pl_d1,
+  by = "regimen",
+  params = c("cmax", "tmax", "auclast"),
+  units = c(cmax = "mg/L", tmax = "h", auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_pl_d1,
+  caption = "Plasma PK first-dose ECS NCA: simulated vs. Table 3 of Prebonnaud 2025. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Steady-state Tmax in Table 3 is reported in absolute time from t = 0
+# (24.8 h, i.e., 0.75 h into the 24-36 h or 24-32 h interval). Convert
+# PKNCA interval-relative tmax to absolute time for direct comparison.
+nca_pl_ss_abs <- nca_pl_ss$result |>
+  dplyr::mutate(PPORRES = dplyr::if_else(PPTESTCD == "tmax", PPORRES + 24, PPORRES))
+
+pub_pl_ss <- tibble::tribble(
+  ~regimen,        ~cmax, ~tmax, ~auclast, ~cmin,
+  "600 mg q12 h",  10.7,  24.8,  49.0,     0.834,
+  "900 mg q12 h",  15.9,  24.8,  72.9,     1.24,
+  "900 mg q8 h",   17.4,  24.8,  71.5,     3.39
+)
+
+cmp_pl_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_pl_ss_abs,
+  reference = pub_pl_ss,
+  by = "regimen",
+  params = c("cmax", "tmax", "auclast", "cmin"),
+  units = c(cmax = "mg/L", tmax = "h", auclast = "mg*h/L", cmin = "mg/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_pl_ss,
+  caption = "Plasma PK steady-state ECS NCA (24-36 h or 24-32 h): simulated vs. Table 3 of Prebonnaud 2025. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+### CSF PK (Table 5)
+
+```{r nca_compare_csf}
+pub_csf_d1 <- tibble::tribble(
+  ~regimen,        ~cmax, ~tmax, ~auclast,
+  "600 mg q12 h",  3.80,  3.80,  32.0,
+  "900 mg q12 h",  5.60,  3.80,  47.2,
+  "900 mg q8 h",   6.36,  4.00,  40.3
+)
+
+cmp_csf_d1 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_csf_d1,
+  reference = pub_csf_d1,
+  by = "regimen",
+  params = c("cmax", "tmax", "auclast"),
+  units = c(cmax = "mg/L", tmax = "h", auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_csf_d1,
+  caption = "CSF PK first-dose ECS NCA: simulated vs. Table 5 of Prebonnaud 2025. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+nca_csf_ss_abs <- nca_csf_ss$result |>
+  dplyr::mutate(PPORRES = dplyr::if_else(PPTESTCD == "tmax", PPORRES + 24, PPORRES))
+
+pub_csf_ss <- tibble::tribble(
+  ~regimen,        ~cmax, ~tmax, ~auclast, ~cmin,
+  "600 mg q12 h",  4.50,  27.6,  38.7,     1.59,
+  "900 mg q12 h",  6.64,  27.6,  57.1,     2.35,
+  "900 mg q8 h",   9.67,  26.9,  67.1,     5.97
+)
+
+cmp_csf_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_csf_ss_abs,
+  reference = pub_csf_ss,
+  by = "regimen",
+  params = c("cmax", "tmax", "auclast", "cmin"),
+  units = c(cmax = "mg/L", tmax = "h", auclast = "mg*h/L", cmin = "mg/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_csf_ss,
+  caption = "CSF PK steady-state ECS NCA (24-36 h or 24-32 h): simulated vs. Table 5 of Prebonnaud 2025. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+### Terminal half-life (Tables 3 and 5)
+
+```{r nca_compare_thalf}
+pub_wash <- tibble::tribble(
+  ~setup,                                    ~half.life,
+  "CLelim = 0.0828 L/h (t1/2 target 3.01 h)", 3.03,
+  "CLelim = 0.0684 L/h (t1/2 target 3.65 h)", 3.66
+)
+
+cmp_wash <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_wash,
+  reference = pub_wash,
+  by = "setup",
+  params = "half.life",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_wash,
+  caption = "ECS terminal half-life from post-infusion washout: simulated vs. Tables 3 and 5 of Prebonnaud 2025. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic verification gates across all comparison tables:
+# All plasma, CSF, and half-life metrics must fall within the 20% tolerance
+# (no starred rows), and terminal half-lives must agree within 1%.
+all_cmp <- dplyr::bind_rows(cmp_pl_d1, cmp_pl_ss, cmp_csf_d1, cmp_csf_ss, cmp_wash)
+stopifnot(
+  nrow(all_cmp) == 44L,
+  !any(grepl("\\*", all_cmp[["% diff"]]))
+)
+
+thalf_res <- nca_wash$result |> dplyr::filter(PPTESTCD == "half.life")
+t12_0828 <- thalf_res$PPORRES[thalf_res$setup == "CLelim = 0.0828 L/h (t1/2 target 3.01 h)"]
+t12_0684 <- thalf_res$PPORRES[thalf_res$setup == "CLelim = 0.0684 L/h (t1/2 target 3.65 h)"]
+stopifnot(
+  length(t12_0828) == 1L,
+  length(t12_0684) == 1L,
+  abs(t12_0828 - 3.03) / 3.03 < 0.01,
+  abs(t12_0684 - 3.66) / 3.66 < 0.01
+)
+```
+
+Every metric across Tables 3 and 5 falls well within the 20% tolerance with no
+flagged rows. Terminal half-life in the ECS reproduces the paper's 3.03 h
+(`CLelim = 0.0828 L/h`) and 3.66 h (`CLelim = 0.0684 L/h`) to within 0.1%,
+reflecting the slight (~0.5%) lengthening from the ideal one-compartment values
+(3.01 h and 3.65 h) caused by finite ICS-to-ECS membrane diffusion.
+
+# Assumptions and deviations
+
+- **Deterministic typical-value encoding.** Methods state that Figures 4 and 5
+  show 90% prediction intervals generated from 1,000 simulations with residual
+  unexplained variability, but neither the residual-error structure nor its
+  parameter estimate (nor any between-experiment IIV or parameter RSE) is
+  reported anywhere in the paper or supplements. Following the package policy
+  against inventing unpublished variance terms, no random effects or residual
+  error are encoded.
+- **Modal elimination flow rate (`lcl`).** Five of the six experimental setups
+  used `CLelim = 0.0828 L/h` (`t1/2 = 3.01 h`), which is encoded as the default
+  `lcl = fixed(log(0.0828))`. For the sixth setup (CSF 900 mg q8h,
+  `t1/2 = 3.65 h`), pass `params = c(lcl = log(0.0684))` to `rxSolve()`, as
+  demonstrated in the Simulation chunk above.
+- **Canonical catenary compartment mapping.** The three compartments of Figure
+  3 (`Central`, `ICS`, `ECS`) map onto canonical PK compartments `central`,
+  `peripheral1`, and `peripheral2`, with `lq` (`Qcartridge = 3.60 L/h`)
+  connecting `central <-> peripheral1` and `lq2` (`Qdiffusion = 0.387 L/h`)
+  connecting `peripheral1 <-> peripheral2`. Cartridge sub-volumes are encoded
+  directly from Equations 9-10 (`VICS = 0.202 * 0.0600 = 0.01212 L`,
+  `VECS = 0.0600 - 0.01212 = 0.04788 L`).
+- **Nominal infusion amounts vs. Table 5 q12h CSF means.** Simulations driven
+  by the nominal infusion programs in Table 4 and Table S3 closely match Figure
+  8 (`Cmax,1 = 4.22` vs target `4.25 mg/L`) and Table 5 for CSF 900 mg q8h
+  (`Cmax,1 = 6.34` vs `6.36 mg/L`, `AUCtau,ss = 67.0` vs `67.1 mg*h/L`), while
+  sitting 10-13% above Table 5's observed ECS means for the two q12h CSF
+  setups (e.g., `4.22` vs `3.80 mg/L` for 600 mg q12h). This reflects the
+  experimental downward bias of ~10% reported by the authors in Results and
+  Discussion for the q12h CSF runs; all metrics remain within the 20%
+  validation criterion.
+- **Source numbering and replicate-count notes.** In the published text, two
+  equations are numbered `(9)` (`Vdiluent` and `VICS`). Additionally, the
+  Figure 4 caption cites `replicate number = 2-3`, whereas Supplemental Table
+  S1 and the Figure 7 caption report 6 replicates for plasma 900 mg q12h
+  (totaling 17 replicates across Tables S1 and S2).
+- **Upstream clinical popPK model.** The ICU clinical population PK model of
+  Dahyot-Fizelier et al. (2024, ref 13) was used by the authors solely to
+  generate target plasma and CSF concentration-time curves and is not part of
+  this in vitro HFIM model.
+- **Errata check.** The published PMC JATS full text (`pmc-version: 1`,
+  Microbiol Spectr 2025;13(6):e00051-25) carries no correction or erratum
+  notice as of 2026-12-21.
