@@ -2270,6 +2270,8 @@ navbar:
         href: articles/Geers_2022_clozapine.html
       - text: "Clozapine (Han 2025)"
         href: articles/Han_2025_clozapine.html
+      - text: "Clozapine (Jiang 2025)"
+        href: articles/Jiang_2025_clozapine.html
       - text: "Clozapine (Li 2012)"
         href: articles/Li_2012_clozapine.html
       - text: "Clozapine (Olmos 2019)"
@@ -12906,6 +12908,7 @@ articles:
   - articles/Jiang_2022_voriconazole
   - articles/Jiang_2023_imatinib
   - articles/Jiang_2024_empagliflozin
+  - articles/Jiang_2025_clozapine
   - articles/Jiang_2025_fanastomig
   - articles/Jiang_2025_filgrastim
   - articles/Jiao_2008_mycophenolic_acid
