@@ -8606,6 +8606,8 @@ navbar:
         href: articles/Colin_2025_remimazolam.html
       - text: "Remimazolam (Liang 2026)"
         href: articles/Liang_2026_remimazolam.html
+      - text: "Remimazolam (Suzuki 2025)"
+        href: articles/Suzuki_2025_remimazolam.html
       - text: "Remimazolam (Ueshima 2025)"
         href: articles/Ueshima_2025_remimazolam.html
       - text: "Remimazolam (Vellinga 2025)"
@@ -14442,6 +14444,7 @@ articles:
   - articles/Suyagh_2012_canrenone
   - articles/Suzuki_2020_tofacitinib
   - articles/Suzuki_2024_mycophenolic_acid
+  - articles/Suzuki_2025_remimazolam
   - articles/Suzuoka_2026_methotrexate
   - articles/Svensson_2012_nevirapine
   - articles/Svensson_2013_bedaquiline
