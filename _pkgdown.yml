@@ -6314,6 +6314,8 @@ navbar:
         href: articles/Troisi_2024_meropenem.html
       - text: "Meropenem (Ulldemolins 2015)"
         href: articles/Ulldemolins_2015_meropenem.html
+      - text: "Meropenem (Weber 2025)"
+        href: articles/Weber_2025_meropenem.html
       - text: "Meropenem (Wittau 2015)"
         href: articles/Wittau_2015_meropenem.html
       - text: "Meropenem (Wu 2022)"
@@ -14808,6 +14810,7 @@ articles:
   - articles/Weatherley_2018_fosdagrocorat
   - articles/Weber_1993_remikiren
   - articles/Weber_2015_fluticasone_inhaled
+  - articles/Weber_2025_meropenem
   - articles/Wei_2022_mycophenolic_acid
   - articles/Wei_2022_vancomycin
   - articles/Wei_2025_methotrexate

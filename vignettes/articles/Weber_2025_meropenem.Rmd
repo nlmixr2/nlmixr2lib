@@ -1,0 +1,408 @@
+---
+title: "Meropenem (Weber 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem (Weber 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Weber_2025_meropenem"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Weber_2025_meropenem"))$description`
+* Article (open access): <https://doi.org/10.1007/s15010-025-02504-0>
+
+Weber et al. pooled routine therapeutic drug monitoring of total meropenem in
+critically ill adults receiving slow extended daily dialysis (SLEDD) and fitted
+a one-compartment model in NONMEM 7.5 (FOCE-I). Clearance is split into a renal
+arm (CLREN), which depends on creatinine clearance measured from an 8-hour
+urine collection (CLCRurine), and a SLEDD arm (CLSLEDD) that adds to it only
+while a dialysis session is running. Each on-SLEDD period is its own occasion,
+and CLSLEDD varies between occasions. The paper then used the model to build a
+dosing nomogram for 24 regimens during 7-hour SLEDD sessions every 24 hours.
+
+# Population
+
+Thirteen critically ill adults (3 women, 23%) at two intensive care units of the
+University Hospital Munich (LMU) contributed 178 serum samples, a median of 14
+per patient, 58 of them taken during SLEDD (Weber 2025 Table 1). Median (5th-95th
+percentile) total body weight was 78 kg (50.5-98.0) and age 66 years (23.3-78.6);
+median SOFA score 11 and SAPS II 53. Renal function was severely impaired: the
+median of 101 CLCRurine measurements was 1.00 mL/min (0-56), serum creatinine
+2.60 mg/dL and residual diuresis 325 mL/day. The 28 on-SLEDD periods (Genius
+batch system, sleddFlux 0.7 m^2 filter) lasted a median 6.75 h with blood and
+dialysate flows of 165 mL/min. Meropenem was given as short-term (< 2 h),
+prolonged (2-8 h) or continuous (> 8 h) infusions of 0.5-2 g, or 2-6 g/24 h
+continuously (Supplementary Table S1).
+
+The same information is available programmatically via
+`readModelDb("Weber_2025_meropenem")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl_renal` (CLREN, 70 kg, CLCRurine 4.13 mL/min) | log(2.87 L/h) | Table 2; footnote a |
+| `lvc` (V, 70 kg) | log(33.8 L) | Table 2; footnote b |
+| `lcl_crrt` (CLSLEDD) | log(3.49 L/h) | Table 2 |
+| `e_wt_cl_renal` | 0.75, fixed | Table 2 footnote a; Supplementary Eq. S1; Methods (allometric exponents) |
+| `e_wt_vc` | 1, fixed | Table 2 footnote b; Supplementary Eq. S2 |
+| `e_crcl_cl_renal` | 0.0251 per mL/min | Table 2; footnote c |
+| CLCRurine centring value | 4.13 mL/min | Table 2 footnote c; Supplementary Section 3 (Eq. S3) |
+| `etalcl_renal` | 0.043558 (21.1% CV) | Table 2 'Interindividual variability on CLREN' |
+| `etaiov_lcl_crrt` (per on-SLEDD period) | 0.783034 (109% CV) | Table 2 'Interoccasion variability on CLSLEDD'; footnote d |
+| `propSd` | 0.342 | Table 2 'Residual variability (proportional)' |
+| `cl_renal = CLREN (WT/70)^0.75 (1 + 0.0251 (CRCL - 4.13))` | n/a | Supplementary Eq. S1; Fig. 2 caption |
+| `vc = V (WT/70)` | n/a | Supplementary Eq. S2; Fig. 2 caption |
+| `cl = cl_renal + RRT_CRRT_ACTIVE * cl_crrt` | n/a | Methods and Results (CL split into renal and SLEDD-associated CL); Fig. 2 |
+| One compartment, zero-order infusion | n/a | Results, first paragraph |
+| CLCRurine definition | n/a | Methods, Eq. 1 |
+
+# Deterministic checks
+
+The typical-value model (`zeroRe()`) is checked against the numbers the paper
+quotes, and the solved ODE against the closed form of a one-compartment
+infusion.
+
+```{r typical-values}
+mod <- readModelDb("Weber_2025_meropenem")
+mod_typ <- rxode2::zeroRe(mod)
+
+# One subject, two occasions: a single-level OCC column cannot be solved even
+# without random effects. Observations at 1 h with the SLEDD gate off, then on.
+cl_grid <- expand.grid(CRCL = c(0, 4.13, 40, 120), RRT_CRRT_ACTIVE = c(0L, 1L))
+cl_ev <- data.frame(
+  id = seq_len(nrow(cl_grid)),
+  time = 1,
+  evid = 0L,
+  cmt = "central",
+  WT = 70,
+  CRCL = cl_grid$CRCL,
+  RRT_CRRT_ACTIVE = cl_grid$RRT_CRRT_ACTIVE,
+  OCC = 1L
+)
+cl_ev <- dplyr::bind_rows(
+  cl_ev,
+  dplyr::mutate(cl_ev, time = 2, evid = 2L, OCC = 2L)
+)
+cl_sim <- rxode2::rxSolve(mod_typ, cl_ev, returnType = "data.frame") |>
+  dplyr::filter(time == 1)
+cl_tab <- cl_sim |>
+  dplyr::transmute(
+    `CLCRurine (mL/min)` = CRCL,
+    SLEDD = ifelse(RRT_CRRT_ACTIVE == 1, "on", "off"),
+    `CLREN (L/h)` = cl_renal,
+    `Total CL (L/h)` = cl
+  )
+knitr::kable(cl_tab, digits = 2, caption = "Typical clearance for a 70 kg patient.")
+
+typ <- function(crcl, sledd) {
+  cl_sim$cl[cl_sim$CRCL == crcl & cl_sim$RRT_CRRT_ACTIVE == sledd]
+}
+stopifnot(
+  # Table 2: CLREN 2.87 L/h at the 4.13 mL/min centring value.
+  abs(typ(4.13, 0) - 2.87) < 1e-6,
+  # Results: total CL 6.36 L/h, 45% renal (2.87) and 55% SLEDD (3.49).
+  abs(typ(4.13, 1) - 6.36) < 1e-6,
+  abs(round(100 * 2.87 / typ(4.13, 1)) - 45) < 1e-9,
+  # Discussion: 'at CLCR values of healthy individuals, e.g. 120 mL/min,
+  # CLREN reached ... 11.2 L/h'.
+  abs(typ(120, 0) - 11.2) < 0.05
+)
+```
+
+The renal arm falls by 25.1% of its centred value for every 10 mL/min decrease
+in CLCRurine, and stays positive over the whole 0-40 mL/min range the paper
+simulated (2.57 L/h at 0 mL/min).
+
+```{r closed-form}
+# 1 g over 0.5 h, gate held off or on for the whole profile.
+cf_times <- c(seq(0, 2, by = 0.05), seq(2.5, 48, by = 0.5))
+make_cf <- function(id, sledd) {
+  obs <- data.frame(id = id, time = cf_times, evid = 0L, amt = 0, rate = 0)
+  dose <- data.frame(id = id, time = 0, evid = 1L, amt = 1000, rate = 2000)
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::mutate(
+      cmt = "central", WT = 70, CRCL = 4.13, RRT_CRRT_ACTIVE = sledd,
+      OCC = ifelse(time < 24, 1L, 2L),
+      group = ifelse(sledd == 1, "SLEDD running", "Off SLEDD")
+    )
+}
+cf_ev <- dplyr::bind_rows(make_cf(1L, 0L), make_cf(2L, 1L))
+cf_sim <- rxode2::rxSolve(
+  mod_typ, cf_ev,
+  keep = "group", returnType = "data.frame",
+  atol = 1e-10, rtol = 1e-10
+)
+
+closed_form <- function(t, cl, v, dose = 1000, tinf = 0.5) {
+  k <- cl / v
+  r <- dose / tinf
+  ifelse(
+    t <= tinf,
+    r / cl * (1 - exp(-k * t)),
+    r / cl * (1 - exp(-k * tinf)) * exp(-k * (t - tinf))
+  )
+}
+cf_sim <- cf_sim |>
+  dplyr::mutate(
+    Cc_exact = closed_form(time, ifelse(group == "SLEDD running", 6.36, 2.87), 33.8),
+    rel_err = abs(Cc - Cc_exact) / pmax(Cc_exact, 1e-3)
+  )
+# Same parameters on both sides: pure integration error.
+stopifnot(max(cf_sim$rel_err[cf_sim$time > 0]) < 1e-5)
+
+# The gate moves the ODE state, not only the reported `cl` column.
+c24 <- cf_sim |> dplyr::filter(time == 24)
+stopifnot(c24$Cc[c24$group == "SLEDD running"] < 0.1 * c24$Cc[c24$group == "Off SLEDD"])
+```
+
+# PKNCA check of the typical profile
+
+The paper reports no non-compartmental results. The PKNCA estimates for the
+typical single-dose profile above are compared with the closed-form values
+`AUC = Dose / CL` and `t1/2 = ln(2) V / CL`.
+
+```{r pknca}
+nca_conc <- cf_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, group)
+nca_dose <- cf_ev |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, group) |>
+  dplyr::mutate(duration = 0.5)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | group + id)
+dose_obj <- PKNCA::PKNCAdose(
+  nca_dose, amt ~ time | group + id,
+  route = "intravascular", duration = "duration"
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference <- tibble::tibble(
+  group = c("Off SLEDD", "SLEDD running"),
+  cmax = closed_form(c(0.5, 0.5), c(2.87, 6.36), 33.8),
+  aucinf.obs = 1000 / c(2.87, 6.36),
+  half.life = log(2) * 33.8 / c(2.87, 6.36)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "group",
+  units = c(cmax = "mg/L", aucinf.obs = "mg*h/L", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "PKNCA on the typical profile vs. closed form (1 g over 0.5 h, 70 kg, CLCRurine 4.13 mL/min). * differs by >20%."
+)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(group, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(reference, by = "group", suffix = c("_sim", "_ref"))
+# The end of infusion (0.5 h) is on the grid, so Cmax is exact; trapezoidal
+# AUC on a 0.5 h grid and the log-linear terminal fit are within 2%.
+stopifnot(
+  all(abs(nca_wide$cmax_sim / nca_wide$cmax_ref - 1) < 1e-3),
+  all(abs(nca_wide$aucinf.obs_sim / nca_wide$aucinf.obs_ref - 1) < 0.02),
+  all(abs(nca_wide$half.life_sim / nca_wide$half.life_ref - 1) < 0.02)
+)
+```
+
+# Probability of target attainment for continuous infusions
+
+Replicates the continuous-infusion panels of Figure 5 and Figure 6 of Weber
+2025. Virtual patients (70 kg) receive 1-6 g/24 h as a continuous infusion with
+no loading dose, at CLCRurine 0-40 mL/min in 5 mL/min steps, either without
+SLEDD or with a 7-hour session every 24 hours. Target attainment is evaluated
+over 48-72 h ('assumed steady-state, i.e., 48 h after the start of dosing'),
+with between-subject variability on CLREN and a new between-occasion draw of
+CLSLEDD for every session.
+
+```{r pta-cohort}
+n_per_arm <- 200
+sess_start <- c(8, 32, 56)
+sess_len <- 7
+grid_t <- sort(unique(c(0, sess_start, sess_start + sess_len, seq(48, 72, by = 0.5))))
+
+make_arm <- function(n, dose_g, crcl, sledd, id_offset) {
+  ids <- id_offset + seq_len(n)
+  obs <- expand.grid(id = ids, time = grid_t)
+  obs$evid <- ifelse(obs$time >= 48, 0L, 2L)
+  dose <- data.frame(
+    id = ids, time = 0, evid = 1L,
+    amt = dose_g * 1000, rate = dose_g * 1000 / 24, ii = 24, addl = 2L
+  )
+  ev <- dplyr::bind_rows(dose, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  on <- vapply(ev$time, function(t) any(t >= sess_start & t < sess_start + sess_len), logical(1))
+  ev$cmt <- "central"
+  ev$RRT_CRRT_ACTIVE <- as.integer(on & sledd)
+  # Occasion = start of the respective on-SLEDD period (Table 2 footnote d).
+  ev$OCC <- pmax(1L, findInterval(ev$time, sess_start))
+  ev$WT <- 70
+  ev$CRCL <- crcl
+  ev$dose_g <- dose_g
+  ev$therapy <- ifelse(sledd, "7 h on-SLEDD periods q24h", "No SLEDD therapy")
+  ev
+}
+
+arms <- expand.grid(dose_g = 1:6, crcl = seq(0, 40, by = 5), sledd = c(FALSE, TRUE))
+pta_ev <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_arm(n_per_arm, arms$dose_g[i], arms$crcl[i], arms$sledd[i], (i - 1L) * n_per_arm)
+}))
+stopifnot(!anyDuplicated(unique(pta_ev[pta_ev$evid == 1, c("id", "time")])))
+```
+
+```{r pta-simulate}
+rxode2::rxSetSeed(2025)
+# covsInterpolation = "locf": the SLEDD gate switches at the session start and
+# end instead of ramping between records.
+pta_sim <- rxode2::rxSolve(
+  mod, pta_ev,
+  keep = c("dose_g", "therapy"),
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+# One CLSLEDD draw per subject and session, not one shared per session.
+nlmixr2lib:::assertDrawsPerLevel(pta_sim, eta = "etaiov_lcl_crrt", by = "OCC")
+```
+
+The paper states one target window, 8 mg/L < Cmin < 44.45 mg/L, built from
+two criteria: efficacy as 100% fT>MIC with MIC = 8 mg/L, and toxicity as
+Cmin < 44.45 mg/L. Here efficacy requires the concentration to stay above
+8 mg/L throughout 48-72 h, and toxicity is judged on the concentration at the
+end of the 24-hour dosing interval (72 h). See Assumptions and deviations for
+why.
+
+```{r pta-compute}
+pta_ind <- pta_sim |>
+  dplyr::filter(time >= 48) |>
+  dplyr::group_by(id, dose_g, CRCL, therapy) |>
+  dplyr::summarise(
+    effective = min(Cc) > 8,
+    safe = Cc[time == 72] < 44.45,
+    .groups = "drop"
+  )
+pta <- pta_ind |>
+  dplyr::group_by(dose_g, CRCL, therapy) |>
+  dplyr::summarise(pta = mean(effective & safe), .groups = "drop")
+```
+
+```{r figure-5, fig.width = 8, fig.height = 4}
+ggplot(pta, aes(CRCL, 100 * pta, colour = factor(dose_g))) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 90, ymax = 100, fill = "palegreen", alpha = 0.3) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~therapy) +
+  labs(
+    x = "Creatinine clearance (urine collection) (mL/min)",
+    y = "Probability of target attainment (%)",
+    colour = "Daily dose (g)",
+    title = "Continuous infusions (24 h)",
+    caption = "Replicates the bottom row of Figure 5 of Weber 2025."
+  ) +
+  theme_bw()
+```
+
+Figure 6 bands the SLEDD panel into PTA >= 90% (green), 50-90% (yellow) and
+< 50% (red). The published bands below were read from the continuous-infusion
+panel of Figure 6.
+
+```{r figure-6}
+nomogram <- tibble::tribble(
+  ~dose_g, ~`0`, ~`5`, ~`10`, ~`15`, ~`20`, ~`25`, ~`30`, ~`35`, ~`40`,
+  1, "Y", "R", "R", "R", "R", "R", "R", "R", "R",
+  2, "G", "G", "G", "G", "G", "G", "Y", "Y", "Y",
+  3, "Y", "Y", "G", "G", "G", "G", "G", "G", "G",
+  4, "R", "R", "Y", "Y", "Y", "G", "G", "G", "G",
+  5, "R", "R", "R", "R", "Y", "Y", "Y", "Y", "G",
+  6, "R", "R", "R", "R", "R", "R", "R", "Y", "Y"
+) |>
+  tidyr::pivot_longer(-dose_g, names_to = "CRCL", values_to = "published") |>
+  dplyr::mutate(CRCL = as.numeric(CRCL))
+
+band <- function(p) ifelse(p >= 0.9, "G", ifelse(p >= 0.5, "Y", "R"))
+nomo_cmp <- pta |>
+  dplyr::filter(therapy == "7 h on-SLEDD periods q24h") |>
+  dplyr::mutate(simulated = band(pta)) |>
+  dplyr::inner_join(nomogram, by = c("dose_g", "CRCL"))
+stopifnot(nrow(nomo_cmp) == 54)
+
+nomo_cmp |>
+  dplyr::mutate(cell = paste0(sprintf("%.0f", 100 * pta), " ", simulated, ifelse(simulated == published, "", paste0(" (", published, ")")))) |>
+  dplyr::select(dose_g, CRCL, cell) |>
+  tidyr::pivot_wider(names_from = CRCL, values_from = cell) |>
+  dplyr::rename(`Daily dose (g) \\ CLCRurine (mL/min)` = dose_g) |>
+  knitr::kable(caption = "Simulated PTA (%) and band during SLEDD; the published Figure 6 band is shown in parentheses where it differs.")
+
+n_agree <- sum(nomo_cmp$simulated == nomo_cmp$published)
+two_band_miss <- sum(
+  (nomo_cmp$simulated == "G" & nomo_cmp$published == "R") |
+    (nomo_cmp$simulated == "R" & nomo_cmp$published == "G")
+)
+n_agree
+stopifnot(
+  # 44-45 of 54 cells agreed in the maintainers' renders; cells close to a
+  # band edge flip with the cohort draw, so the bound leaves room for that.
+  n_agree >= 38,
+  # A mis-transcribed clearance or volume moves whole rows by two bands.
+  two_band_miss == 0
+)
+```
+
+The simulated curves follow the published ones closely for 1 g and 3-6 g:
+toxicity limits the high doses at low CLCRurine and efficacy limits the low
+doses at high CLCRurine. The 2 g row is the exception (see below).
+
+# Assumptions and deviations
+
+* **Definition of Cmin in the target attainment.** The paper writes the target
+  as one window, 8 mg/L < Cmin < 44.45 mg/L, assembled from an efficacy target
+  of 100% fT>MIC and a toxicity threshold on Cmin. Evaluating both limits on the
+  minimum over the dosing interval (always the end of a SLEDD session for a
+  continuous infusion) makes 3-6 g far less toxic than Figure 5 shows: only
+  27 of the 54 Figure 6 cells agreed in a check by the maintainers. Evaluating
+  efficacy on the minimum and toxicity on the concentration at the end of the
+  24-hour dosing interval reproduces Figure 5 closely (`r n_agree` of 54 cells
+  agree in the table above). The maintainers use the second reading. No
+  model parameter was changed to obtain this agreement.
+* **SLEDD timing and other simulation settings not stated.** Sessions start 8 h
+  after the start of each 24-hour infusion. Virtual patients weigh 70 kg (the
+  paper's reference weight). Residual error is not added to the concentrations
+  used for target attainment. Short-term and prolonged infusions are not
+  reproduced because their target attainment depends on when the session falls
+  relative to the doses.
+* **2 g/24 h continuous infusion.** Figure 5 shows close to 100% attainment at
+  CLCRurine 0-20 mL/min. The packaged model gives about 80-90%: about one
+  session in ten has a CLSLEDD draw large enough to take the concentration below
+  8 mg/L. The Results text likewise lists 2 g/24 h as reaching >= 90% at
+  0-30 mL/min. Using the larger IOV variance that a %CV = sqrt(omega^2)
+  convention would imply makes this gap slightly wider, not narrower.
+* **%CV to variance.** Table 2 gives the random effects as %CV. They were
+  converted as omega^2 = log(CV^2 + 1), the exact relation for a log-normal
+  random effect: 21.1% -> 0.043558 and 109% -> 0.783034.
+* **CLCRurine centring value.** 4.13 mL/min is the median of the model-weighted
+  individual mean CLCRurine (Supplementary Eq. S3), not the 1.00 mL/min median
+  of the raw measurements in Table 1. It is used as printed.
+* **Occasions.** One occasion per on-SLEDD period (Table 2 footnote d). Only
+  CLSLEDD carries the occasion effect, and that arm is switched off between
+  sessions, so the `OCC` value of off-SLEDD records has no effect.
+* **CLCRurine is time-varying.** The paper recalculated it every 24 hours from
+  a new urine collection. Supply it per record, with `covsInterpolation = "locf"`.
+* Europe PMC lists no erratum or correction notice for this article as of 2026-12-22.
