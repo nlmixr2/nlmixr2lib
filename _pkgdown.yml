@@ -9238,6 +9238,10 @@ navbar:
         href: articles/Shahraz_2026_savolitinib.html
       - text: "Saxagliptin rat (Wang 2024)"
         href: articles/Wang_2024_saxagliptin_dpp4_rat.html
+      - text: "Sbt115301 cyno (Lebrec 2025)"
+        href: articles/Lebrec_2025_sbt115301.html
+      - text: "Sbt115301 human (Lebrec 2025)"
+        href: articles/Lebrec_2025_sbt115301.html
       - text: "SchisandrinA cyp3a (He 2021)"
         href: articles/He_2021_tacrolimus_wuzhi_cyp3a.html
       - text: "SchisantherinA cyp3a (He 2021)"
@@ -13233,6 +13237,7 @@ articles:
   - articles/Le_2025_meropenem
   - articles/Lebedeva_2012_ErbB23signaling_qsp
   - articles/Leber_2023_immunosuppressants_hemoperfusion
+  - articles/Lebrec_2025_sbt115301
   - articles/Leding_2026_tbaj587
   - articles/Lee_2011_parkinson_progression
   - articles/Lee_2013_colistin

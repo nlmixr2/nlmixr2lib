@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Lebrec 2025 SBT115301 cynomolgus monkey and projected human PK ([doi:10.1016/j.isci.2025.112447](https://doi.org/10.1016/j.isci.2025.112447)) -- healthy Mauritian cynomolgus macaques and allometrically scaled 75-kg adult human projection.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

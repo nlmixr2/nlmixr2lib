@@ -1,0 +1,774 @@
+---
+title: "SBT115301 cynomolgus monkey and projected human PK (Lebrec 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SBT115301 cynomolgus monkey and projected human PK (Lebrec 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Lebrec et al. (2025) evaluated SBT115301, a second-generation CD2-targeting
+LFA-3-IgG1 Fc fusion protein, across in vitro assays, single-dose intravenous
+(IV) and 5-week repeat-dose intramuscular (IM) studies in Mauritian cynomolgus
+macaques, and a first-in-human (FIH) Phase 1 single-ascending-dose (SAD) study
+in healthy adults (SBT115301-01, NCT05388981). Preclinical monkey PK data were
+fitted with a two-compartment linear PK model with first-order IM absorption in
+NONMEM v7.5.1, and human PK parameters were projected via single-species
+allometric scaling (Supplement Table S5) to guide FIH dose selection (Supplement
+Table S6).
+
+The paper contributes two packaged PK models:
+
+| Model | Role |
+|---|---|
+| `Lebrec_2025_sbt115301_cyno` | Two-compartment linear PK fit to Mauritian cynomolgus monkeys (Supplement Table S5) |
+| `Lebrec_2025_sbt115301_human` | Allometrically scaled 75-kg human FIH projection from the monkey fit (Supplement Tables S5 and S6) |
+
+* Citation: `r rxode2::rxode(readModelDb("Lebrec_2025_sbt115301_cyno"))$reference`
+* Cynomolgus monkey description: `r rxode2::rxode(readModelDb("Lebrec_2025_sbt115301_cyno"))$description`
+* Human projection description: `r rxode2::rxode(readModelDb("Lebrec_2025_sbt115301_human"))$description`
+* Article: <https://doi.org/10.1016/j.isci.2025.112447>
+* Open-access PMC text and Document S1 supplement: <https://pmc.ncbi.nlm.nih.gov/articles/PMC12146614/>
+
+Both models share the same structural topology (`depot` -> `central` <->
+`peripheral1`), supporting IM dosing into `depot` (bioavailability `F = 0.75`)
+and IV bolus dosing directly into `central`. The cynomolgus monkey model uses
+the verbatim Table S5 volume/clearance units (`mL` and `mL/h`, absolute for a
+2.5-kg reference monkey; dose in `ug`), and the human projection model uses
+`L` and `L/h` (absolute for a 75-kg reference adult; dose in `mg`). Both yield
+serum concentration `Cc` directly in `ug/mL`.
+
+# Population
+
+**Cynomolgus monkey (`Lebrec_2025_sbt115301_cyno`).** Two preclinical studies
+in healthy Mauritian cynomolgus macaques (*Macaca fascicularis*, Charles River
+Nevada; males 27-36 months, 1.8-5 kg; females 26-34 months, 1.8-4 kg; 2.5-kg
+reference body weight in Supplement Table S5) informed the NONMEM v7.5.1 fit:
+
+- **Single-dose IV PK/PD study (Table S3):** 16 animals (2/sex/group) received
+  a single IV bolus of 0.3, 1, 3, or 10 mg/kg, sampled over 10 days (up to
+  216 h; 168 h in the 1 mg/kg group).
+- **5-week repeat-dose IM GLP toxicology study (Table S4):** 30 actively dosed
+  animals (5/sex/group; plus 10 vehicle controls) received once-weekly IM
+  injections on Days 1, 8, 15, 22, and 29 at 3, 10, or 30 mg/kg, with PK
+  samples collected pre-dose and at 2, 24, 72, and 168 h post-dose on Days 1
+  and 29. Anti-drug antibodies (ADAs) developed in 30-40% of animals.
+
+**Human projection (`Lebrec_2025_sbt115301_human`) and Phase 1 clinical trial.**
+No human data were fitted to build `Lebrec_2025_sbt115301_human`; it is an
+allometric projection to a 75-kg adult (Supplement Tables S5 and S6). The
+companion Phase 1 SAD clinical trial (SBT115301-01, NCT05388981; Table S7)
+enrolled 40 healthy adults (30 active, 10 placebo; mean age 49.8 years, SD
+10.69; mean BMI 26.4 kg/m2, SD 2.59; 38% female; 95% White; 68% Hispanic or
+Latino) across 1, 3, 10, and 30 mg single IM doses and a 3 mg single IV dose
+(n = 6 active per cohort). Observed Phase 1 NCA results (Table S8) are used
+below as an external check of the allometric projection.
+
+```{r population}
+for (m in c("Lebrec_2025_sbt115301_cyno", "Lebrec_2025_sbt115301_human")) {
+  pop <- rxode2::rxode(readModelDb(m))$population
+  cat(m, ": species = ", pop$species, "; n_subjects = ", pop$n_subjects,
+      "; n_studies = ", pop$n_studies, "\n", sep = "")
+}
+```
+
+# Source trace
+
+Every `ini()` line in `inst/modeldb/specificDrugs/Lebrec_2025_sbt115301_cyno.R`
+and `inst/modeldb/specificDrugs/Lebrec_2025_sbt115301_human.R` carries an
+in-file source-location comment. The table below summarises all parameters and
+structural equations for both models.
+
+| Model element | Value | Source location |
+|---|---|---|
+| Structural PK model (both species) | 2-cmt linear PK (`depot`, `central`, `peripheral1`), 1st-order IM absorption | Results, p. 4; STAR Methods 'PK and PK/PD modeling'; Supplement Table S5 |
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | Standard linear 2-cmt ODEs with `kel = cl/vc`, `k12 = q/vc`, `k21 = q/vp` | Results ('two-compartment linear PK model'); Supplement Table S5 footnote |
+| Cyno `lcl` (`CL`) | `log(0.69)` (0.69 mL/h at 2.5 kg) | Supplement Table S5, Model Estimate for Monkey |
+| Cyno `lvc` (`Vc`) | `log(106)` (106 mL at 2.5 kg) | Supplement Table S5, Model Estimate for Monkey |
+| Cyno `lvp` (`Vp`) | `log(119)` (119 mL at 2.5 kg) | Supplement Table S5, Model Estimate for Monkey |
+| Cyno `lq` (`Q`) | `log(10.5)` (10.5 mL/h at 2.5 kg) | Supplement Table S5, Model Estimate for Monkey |
+| Cyno `lfdepot` (`F`) | `log(0.75)` (75%) | Supplement Table S5, Model Estimate for Monkey |
+| Cyno `lka` (`Ka`) | `log(0.195)` (0.195 1/h) | Supplement Table S5, Model Estimate for Monkey |
+| Cyno derived `Vss`, `t1/2` | 225 mL (90 mL/kg), 230 h | Supplement Table S5, Derived Parameters |
+| Allometric scaling rule | `Par_h = Par_m * (75 / 2.5)^alpha`; `alpha = 0.85` (CL), `1` (Vc, Vp), `0.75` (Q) | Supplement Table S5 and footnote |
+| Human `lcl` (`CL`) | `fixed(log(0.0125))` (12.5 mL/h = 0.0125 L/h) | Supplement Table S5, Predicted Value for Humans |
+| Human `lvc` (`Vc`) | `fixed(log(3.18))` (106 * 30 = 3180 mL = 3.18 L) | Supplement Table S5 scaling rule (`alpha = 1`) |
+| Human `lvp` (`Vp`) | `fixed(log(3.57))` (119 * 30 = 3570 mL = 3.57 L) | Supplement Table S5 scaling rule (`alpha = 1`) |
+| Human `lq` (`Q`) | `fixed(log(0.1346))` (10.5 * 30^0.75 = 134.6 mL/h = 0.1346 L/h) | Supplement Table S5 scaling rule (`alpha = 0.75`) |
+| Human `lfdepot` (`F`) | `fixed(log(0.75))` (Assume 75%) | Supplement Table S5, Predicted Value for Humans |
+| Human `lka` (`Ka`) | `fixed(log(0.02825))` (0.02825 1/h) | Derived from Table S5 'Assumed Tmax=72h' via `dC_IM/dt(72 h) = 0`; confirmed against Table S6 IM Cmax |
+| Human derived `Vss`, `t1/2` | 6.76 L (90 mL/kg), 385 h | Supplement Table S5, Derived Parameters |
+| IIV and residual error (both models) | No etas; `propSd = fixed(0)` | Not reported in Lebrec 2025 or Supplement Table S5 |
+
+## Verification of derived parameters and allometric scaling
+
+The chunk below verifies the closed-form two-compartment terminal half-life and
+steady-state volume of distribution for both species against Supplement Table
+S5, and verifies the unique numeric solution for human `Ka` implied by
+`Assumed Tmax = 72 h`.
+
+```{r allometry-check}
+two_cmt_t12 <- function(cl, vc, vp, q) {
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  beta <- 0.5 * (s - sqrt(s^2 - 4 * k10 * k21))
+  log(2) / beta
+}
+
+# Monkey (mL, mL/h)
+t12_cyno <- two_cmt_t12(0.69, 106, 119, 10.5)
+vss_cyno <- 106 + 119
+
+# Human allometric scaling from WTm = 2.5 kg to WTh = 75 kg (ratio = 30)
+wt_ratio <- 75 / 2.5
+cl_h_formula <- 0.69 * wt_ratio^0.85   # 12.425 mL/h vs 12.5 mL/h printed
+cl_h <- 12.5                           # mL/h (Table S5 printed value)
+vc_h <- 106 * wt_ratio^1               # 3180 mL = 3.18 L
+vp_h <- 119 * wt_ratio^1               # 3570 mL = 3.57 L
+q_h  <- 10.5 * wt_ratio^0.75           # 134.595 mL/h = 0.1346 L/h
+t12_human <- two_cmt_t12(cl_h, vc_h, vp_h, q_h)
+vss_human <- (vc_h + vp_h) / 1000
+
+# Solve uniquely for human Ka that gives IM Tmax = 72 h
+conc_im_human <- function(t, ka, dose_ug = 10000) {
+  k10 <- cl_h / vc_h
+  k12 <- q_h / vc_h
+  k21 <- q_h / vp_h
+  s <- k10 + k12 + k21
+  al <- 0.5 * (s + sqrt(s^2 - 4 * k10 * k21))
+  be <- 0.5 * (s - sqrt(s^2 - 4 * k10 * k21))
+  A <- (ka * 0.75 * dose_ug / vc_h) * (k21 - al) / ((ka - al) * (be - al))
+  B <- (ka * 0.75 * dose_ug / vc_h) * (k21 - be) / ((ka - be) * (al - be))
+  A * exp(-al * t) + B * exp(-be * t) - (A + B) * exp(-ka * t)
+}
+tmax_from_ka <- function(ka) {
+  optimize(function(t) conc_im_human(t, ka), c(1, 200), maximum = TRUE)$maximum
+}
+ka_h_exact <- uniroot(function(ka) tmax_from_ka(ka) - 72, c(0.005, 0.5))$root
+
+derived_tbl <- tibble::tibble(
+  quantity = c("Cyno Vss (mL)", "Cyno t1/2 (h)",
+               "Human CL (mL/h)", "Human Vss (L)", "Human t1/2 (h)",
+               "Human IM Ka for Tmax = 72 h (1/h)"),
+  model_value = c(vss_cyno, round(t12_cyno, 1),
+                  cl_h, round(vss_human, 2), round(t12_human, 1),
+                  signif(ka_h_exact, 4)),
+  table_s5 = c("225", "230", "12.5", "6.76", "385", "Assumed Tmax = 72 h")
+)
+
+derived_tbl |>
+  dplyr::rename(
+    "Derived quantity" = quantity,
+    "Model value" = model_value,
+    "Supplement Table S5" = table_s5
+  ) |>
+  knitr::kable(caption = "Verification of Table S5 derived quantities and allometric scaling.")
+
+stopifnot(
+  abs(vss_cyno - 225) < 1e-6,
+  abs(t12_cyno / 230 - 1) < 0.01,
+  abs(vss_human / 6.76 - 1) < 0.01,
+  abs(t12_human / 385 - 1) < 0.01,
+  abs(ka_h_exact / 0.02825 - 1) < 0.005
+)
+```
+
+# Virtual cohort and simulation: cynomolgus monkey
+
+Because Supplement Table S5 reports typical structural values without IIV or
+residual error, each regimen is simulated deterministically for a 2.5-kg
+reference cynomolgus monkey (1 representative animal per dose group; disjoint
+IDs across groups).
+
+## Single-dose IV PK study (Table S3)
+
+Doses of 0.3, 1, 3, and 10 mg/kg correspond to 750, 2500, 7500, and 25000 ug
+administered as IV boluses into `central`. To match Table S3 (`Tmax = 0.208 h`;
+`Tlast = 168 h` at 1 mg/kg and `216 h` at 0.3, 3, and 10 mg/kg), each group is
+observed from `t = 0` to its reported `Tlast`.
+
+```{r cyno-iv-sim}
+mod_cyno <- readModelDb("Lebrec_2025_sbt115301_cyno")
+
+cyno_iv_spec <- tibble::tibble(
+  id        = 1:4,
+  dose_mgkg = c(0.3, 1, 3, 10),
+  tlast_h   = c(216, 168, 216, 216),
+  treatment = c("0.3 mg/kg IV", "1 mg/kg IV", "3 mg/kg IV", "10 mg/kg IV")
+)
+
+ev_cyno_iv <- dplyr::bind_rows(lapply(seq_len(nrow(cyno_iv_spec)), function(i) {
+  row <- cyno_iv_spec[i, ]
+  amt_ug <- row$dose_mgkg * 2.5 * 1000
+  grid <- sort(unique(c(0, 0.208, 1, 2, 4, 8, 12, 24, 48, 72, 96, 120, 144,
+                        seq(0, row$tlast_h, by = 24), row$tlast_h)))
+  grid <- grid[grid <= row$tlast_h]
+  dose_df <- data.frame(id = row$id, time = 0, evid = 1L, amt = amt_ug,
+                        cmt = "central", treatment = row$treatment)
+  obs_df  <- data.frame(id = row$id, time = grid, evid = 0L, amt = 0,
+                        cmt = "central", treatment = row$treatment)
+  dplyr::bind_rows(dose_df, obs_df)
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(ev_cyno_iv[, c("id", "time", "evid")]))
+
+sim_cyno_iv <- rxode2::rxSolve(
+  mod_cyno,
+  events = ev_cyno_iv,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_cyno_iv$Cc >= -1e-6 * max(sim_cyno_iv$Cc, na.rm = TRUE)))
+sim_cyno_iv$Cc <- pmax(sim_cyno_iv$Cc, 0)
+```
+
+## Multi-dose weekly IM study (Table S4)
+
+Doses of 3, 10, and 30 mg/kg (7500, 25000, and 75000 ug for a 2.5-kg monkey)
+are given weekly on Days 1, 8, 15, 22, and 29 (`time = 0, 168, 336, 504, 672 h`)
+into `depot`. We simulate both a dense plotting grid (0-840 h) and the exact
+study PK sampling times on Day 1 (`0, 2, 24, 72, 168 h`) and Day 29
+(`672 + 0, 2, 24, 72, 168 h`) reported in STAR Methods.
+
+```{r cyno-im-sim}
+cyno_im_spec <- tibble::tibble(
+  id        = 11:13,
+  dose_mgkg = c(3, 10, 30),
+  treatment = c("3 mg/kg IM QW", "10 mg/kg IM QW", "30 mg/kg IM QW")
+)
+
+im_dose_times <- c(0, 168, 336, 504, 672)
+im_study_grid <- sort(unique(c(0, 2, 24, 72, 168, 672 + c(0, 2, 24, 72, 168))))
+im_dense_grid <- sort(unique(c(seq(0, 840, by = 4), im_study_grid)))
+
+build_cyno_im_events <- function(grid) {
+  ev <- dplyr::bind_rows(lapply(seq_len(nrow(cyno_im_spec)), function(i) {
+    row <- cyno_im_spec[i, ]
+    amt_ug <- row$dose_mgkg * 2.5 * 1000
+    dose_df <- data.frame(id = row$id, time = im_dose_times, evid = 1L,
+                          amt = amt_ug, cmt = "depot",
+                          treatment = row$treatment)
+    obs_df  <- data.frame(id = row$id, time = grid, evid = 0L, amt = 0,
+                          cmt = "central", treatment = row$treatment)
+    dplyr::bind_rows(dose_df, obs_df)
+  })) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  stopifnot(!anyDuplicated(ev[, c("id", "time", "evid")]))
+  ev
+}
+
+ev_cyno_im_dense <- build_cyno_im_events(im_dense_grid)
+ev_cyno_im_study <- build_cyno_im_events(im_study_grid)
+
+sim_cyno_im_dense <- rxode2::rxSolve(
+  mod_cyno, events = ev_cyno_im_dense, keep = "treatment",
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_cyno_im_study <- rxode2::rxSolve(
+  mod_cyno, events = ev_cyno_im_study, keep = "treatment",
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  all(sim_cyno_im_dense$Cc >= -1e-6 * max(sim_cyno_im_dense$Cc, na.rm = TRUE)),
+  all(sim_cyno_im_study$Cc >= -1e-6 * max(sim_cyno_im_study$Cc, na.rm = TRUE))
+)
+sim_cyno_im_dense$Cc <- pmax(sim_cyno_im_dense$Cc, 0)
+sim_cyno_im_study$Cc <- pmax(sim_cyno_im_study$Cc, 0)
+```
+
+```{r cyno-plot, fig.width = 7.5, fig.height = 3.8, fig.cap = "Simulated typical SBT115301 serum concentration-time profiles in a 2.5-kg cynomolgus monkey: (A) single-dose IV bolus (Table S3 dose levels) and (B) 5 weekly IM injections on Days 1, 8, 15, 22, and 29 (Table S4 dose levels)."}
+plot_df <- dplyr::bind_rows(
+  sim_cyno_iv |>
+    dplyr::mutate(Cc = dplyr::if_else(Cc > 0, Cc, NA_real_)) |>
+    dplyr::mutate(panel = "Single-dose IV (Table S3)", time_day = time / 24),
+  sim_cyno_im_dense |>
+    dplyr::mutate(Cc = dplyr::if_else(Cc > 0, Cc, NA_real_)) |>
+    dplyr::mutate(panel = "Weekly IM x 5 (Table S4)", time_day = time / 24)
+)
+
+ggplot(plot_df, aes(x = time_day, y = Cc, colour = treatment)) +
+  geom_line(linewidth = 0.8, na.rm = TRUE) +
+  facet_wrap(~panel, scales = "free_x") +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)",
+    y = "SBT115301 serum concentration (ug/mL)",
+    colour = "Regimen",
+    title = "Cynomolgus monkey typical PK profiles (Lebrec 2025)"
+  ) +
+  theme_bw()
+```
+
+## PKNCA validation: cynomolgus monkey vs Tables S3 and S4
+
+```{r cyno-pknca-iv}
+# Single-dose IV PKNCA compared against Table S3.
+# Use samples starting at 0.208 h (first post-dose sample) while retaining time = 0
+# for PKNCA AUC0-last integration.
+conc_cyno_iv <- sim_cyno_iv |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_cyno_iv <- ev_cyno_iv |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+iv_intervals <- cyno_iv_spec |>
+  dplyr::transmute(
+    treatment = treatment,
+    start     = 0,
+    end       = tlast_h,
+    cmax      = TRUE,
+    clast.obs = TRUE,
+    auclast   = TRUE
+  )
+
+nca_cyno_iv <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_cyno_iv, Cc ~ time | treatment + id,
+                   concu = "ug/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_cyno_iv, amt ~ time | treatment + id,
+                   doseu = "ug"),
+  intervals = iv_intervals
+))
+
+published_s3 <- tibble::tribble(
+  ~treatment,    ~cmax, ~clast.obs, ~auclast,
+  "0.3 mg/kg IV",  7.63,  1.71,       536,
+  "1 mg/kg IV",   22.6,   5.51,      1381,
+  "3 mg/kg IV",   73.9,  14.0,       4821,
+  "10 mg/kg IV", 253.0,  48.2,      16874
+)
+
+cmp_s3 <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_cyno_iv,
+  reference     = published_s3,
+  by            = "treatment",
+  units         = c(cmax = "ug/mL", clast.obs = "ug/mL", auclast = "h*ug/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_s3,
+  caption = "Cynomolgus monkey single-dose IV: simulated typical-value PKNCA vs Supplement Table S3 mean observed values. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Check agreement on Cmax and AUClast across all 4 IV dose levels
+iv_res <- as.data.frame(nca_cyno_iv$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::left_join(
+    tidyr::pivot_longer(published_s3, c(cmax, auclast),
+                        names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  )
+stopifnot(nrow(iv_res) == 8L, all(abs(iv_res$PPORRES / iv_res$ref - 1) < 0.20))
+```
+
+All single-dose IV `Cmax`, `Clast`, and `AUC0-last` values agree with Table S3
+within 20% (most within 10%). Note that the simulated `Cmax` is the bolus
+concentration at `t = 0` (`dose / Vc`), whereas the observed `Cmax` in Table S3
+was recorded at the first post-dose sampling time (`0.208 h`).
+
+```{r cyno-pknca-im}
+# Multi-dose IM PKNCA on the study sampling grid (0, 2, 24, 72, 168 h post-dose
+# on Day 1 and Day 29) compared against Table S4.
+conc_cyno_im <- sim_cyno_im_study |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_cyno_im <- ev_cyno_im_study |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_cyno_im_d1 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_cyno_im, Cc ~ time | treatment + id,
+                   concu = "ug/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_cyno_im, amt ~ time | treatment + id,
+                   doseu = "ug"),
+  intervals = data.frame(start = 0, end = 168, cmax = TRUE, tmax = TRUE,
+                         auclast = TRUE)
+))
+
+published_s4_d1 <- tibble::tribble(
+  ~treatment,      ~cmax, ~tmax, ~auclast,
+  "3 mg/kg IM QW",   23.5,  24,     3280,
+  "10 mg/kg IM QW",  88.2,  24,    11700,
+  "30 mg/kg IM QW", 247.0,   6,    30400
+)
+
+cmp_s4_d1 <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_cyno_im_d1,
+  reference     = published_s4_d1,
+  by            = "treatment",
+  units         = c(cmax = "ug/mL", tmax = "h", auclast = "h*ug/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_s4_d1,
+  caption = "Cynomolgus monkey weekly IM Day 1 (0-168 h, study sampling grid): simulated PKNCA vs Supplement Table S4. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Day 29 Cmax (672-840 h)
+nca_cyno_im_d29 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_cyno_im, Cc ~ time | treatment + id,
+                   concu = "ug/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_cyno_im, amt ~ time | treatment + id,
+                   doseu = "ug"),
+  intervals = data.frame(start = 672, end = 840, cmax = TRUE)
+))
+
+published_s4_d29 <- tibble::tribble(
+  ~treatment,      ~cmax,
+  "3 mg/kg IM QW",   80.2,
+  "10 mg/kg IM QW", 219.0,
+  "30 mg/kg IM QW", 536.0
+)
+
+cmp_s4_d29 <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_cyno_im_d29,
+  reference     = published_s4_d29,
+  by            = "treatment",
+  units         = c(cmax = "ug/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_s4_d29,
+  caption = "Cynomolgus monkey weekly IM Day 29 (Dose 5, 672-840 h): simulated PKNCA Cmax vs Supplement Table S4. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+im_d1_res <- as.data.frame(nca_cyno_im_d1$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::left_join(
+    tidyr::pivot_longer(published_s4_d1, c(cmax, auclast),
+                        names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  )
+stopifnot(nrow(im_d1_res) == 6L,
+          all(abs(im_d1_res$PPORRES / im_d1_res$ref - 1) < 0.15))
+```
+
+Day 1 IM `Cmax` and `AUC0-168` match Supplement Table S4 within 10% across all
+three dose levels. The starred Day 1 `Tmax` at 30 mg/kg reflects the true peak
+near 9 h falling between the 2 h and 24 h samples (the paper's 30 mg/kg group
+recorded a 6 h sample not listed in the general Methods schedule). On Day 29,
+simulated `Cmax` matches Table S4 within 0.5% at 30 mg/kg and 18% at 10 mg/kg,
+while sitting 33% below the observed 3 mg/kg Day 29 mean (`53.9` vs
+`80.2 ug/mL`), consistent with slightly lower observed apparent clearance in
+the 3 mg/kg group (`0.308 mL/h/kg` vs model `0.368 mL/h/kg` apparent `CL/F`).
+
+# Human projection (`Lebrec_2025_sbt115301_human`)
+
+## Single-dose projections (Supplement Table S6) and Figure 4B replication
+
+We simulate all 12 projected single-dose regimens from Supplement Table S6
+(0.5, 1, 3, 10, 30, and 100 mg IM and IV) out to 2400 h (100 days) on a fine
+grid so `Cmax`, `Tmax`, `AUC0-inf`, and terminal `t1/2` are accurately resolved.
+
+```{r human-sim}
+mod_human <- readModelDb("Lebrec_2025_sbt115301_human")
+
+human_doses <- c(0.5, 1, 3, 10, 30, 100)
+human_spec <- tidyr::crossing(
+  route = c("IM", "IV"),
+  dose_mg = human_doses
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    cmt_dose = ifelse(route == "IM", "depot", "central"),
+    treatment = paste0(dose_mg, " mg ", route)
+  )
+
+human_grid <- sort(unique(c(
+  0, 0.5, 1, 2, 4, 8, 12,
+  seq(24, 168, by = 6),
+  seq(192, 2400, by = 24)
+)))
+
+ev_human <- dplyr::bind_rows(lapply(seq_len(nrow(human_spec)), function(i) {
+  row <- human_spec[i, ]
+  dose_df <- data.frame(id = row$id, time = 0, evid = 1L, amt = row$dose_mg,
+                        cmt = row$cmt_dose, treatment = row$treatment)
+  obs_df  <- data.frame(id = row$id, time = human_grid, evid = 0L, amt = 0,
+                        cmt = "central", treatment = row$treatment)
+  dplyr::bind_rows(dose_df, obs_df)
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(ev_human[, c("id", "time", "evid")]))
+
+sim_human <- rxode2::rxSolve(
+  mod_human,
+  events = ev_human,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_human$Cc >= -1e-6 * max(sim_human$Cc, na.rm = TRUE)))
+sim_human$Cc <- pmax(sim_human$Cc, 0)
+```
+
+```{r figure-4b, fig.width = 7.2, fig.height = 4.2, fig.cap = "Replicates Figure 4B of Lebrec 2025: projected human typical serum SBT115301 concentration-time profiles for the five Phase 1 SAD cohorts (1, 3, 10, 30 mg IM and 3 mg IV). The dotted line marks the 1 ug/mL Cmax hypothesis discussed in Lebrec 2025 for limiting Grade 3 CD4+ T-cell decreases."}
+phase1_arms <- c("1 mg IM", "3 mg IM", "10 mg IM", "30 mg IM", "3 mg IV")
+
+sim_human |>
+  dplyr::filter(treatment %in% phase1_arms, time <= 100 * 24) |>
+  dplyr::mutate(Cc = dplyr::if_else(Cc > 1e-4, Cc, NA_real_)) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = phase1_arms),
+    time_day = time / 24
+  ) |>
+  ggplot(aes(x = time_day, y = Cc, colour = treatment)) +
+  geom_line(linewidth = 0.85, na.rm = TRUE) +
+  geom_hline(yintercept = 1.0, linetype = "dotted", colour = "grey30") +
+  scale_y_log10(limits = c(1e-3, 10)) +
+  labs(
+    x = "Days Post-Dose",
+    y = "Projected Serum SBT115301 Concentration (ug/mL)",
+    colour = "Cohort",
+    title = "Figure 4B -- Projected human single-dose PK profiles",
+    caption = "Replicates Figure 4B of Lebrec 2025 using the allometric human projection."
+  ) +
+  theme_bw()
+```
+
+## PKNCA validation against Supplement Table S6 (projected human exposures)
+
+To match the units of Supplement Tables S6 and S8 (`ug/mL` and `ug*day/mL`),
+time is expressed in days (`time_day = time / 24`) for the human PKNCA call.
+
+```{r human-pknca-s6}
+conc_human <- sim_human |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(time_day = time / 24) |>
+  dplyr::select(id, time_day, Cc, treatment)
+
+dose_human <- ev_human |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::mutate(time_day = time / 24) |>
+  dplyr::select(id, time_day, amt, treatment)
+
+nca_human <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_human, Cc ~ time_day | treatment + id,
+                   concu = "ug/mL", timeu = "day"),
+  PKNCA::PKNCAdose(dose_human, amt ~ time_day | treatment + id,
+                   doseu = "mg"),
+  intervals = data.frame(
+    start      = 0,
+    end        = Inf,
+    cmax       = TRUE,
+    tmax       = TRUE,
+    aucinf.obs = TRUE,
+    half.life  = TRUE
+  )
+))
+
+published_s6 <- tibble::tribble(
+  ~treatment,   ~cmax,   ~aucinf.obs,
+  "0.5 mg IM",   0.0463,   1.25,
+  "1 mg IM",     0.0926,   2.5,
+  "3 mg IM",     0.278,    7.5,
+  "10 mg IM",    0.926,   25.0,
+  "30 mg IM",    2.78,    75.0,
+  "100 mg IM",   9.26,   250.0,
+  "0.5 mg IV",   0.155,    1.67,
+  "1 mg IV",     0.311,    3.33,
+  "3 mg IV",     0.933,   10.0,
+  "10 mg IV",    3.11,    33.3,
+  "30 mg IV",    9.33,   100.0,
+  "100 mg IV",  31.1,    333.0
+)
+
+cmp_s6 <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_human,
+  reference     = published_s6,
+  by            = "treatment",
+  units         = c(cmax = "ug/mL", aucinf.obs = "ug*day/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_s6,
+  caption = "Human allometric projection: simulated PKNCA vs Supplement Table S6 projected exposures across all 12 IM and IV dose levels. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+s6_res <- as.data.frame(nca_human$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs")) |>
+  dplyr::left_join(
+    tidyr::pivot_longer(published_s6, c(cmax, aucinf.obs),
+                        names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  )
+stopifnot(nrow(s6_res) == 24L,
+          all(abs(s6_res$PPORRES / s6_res$ref - 1) < 0.03))
+```
+
+Across all 12 dose-by-route regimens in Supplement Table S6, simulated `Cmax`
+and `AUC0-inf` agree with the published projections to within 1.5% (IM `Cmax`
+within 0.4%, IV `Cmax` within 1.2%, and all `AUC0-inf` within 0.3%). Simulated
+IM `Tmax` is `3.00 days` (`72 h`) and terminal `t1/2` is `16.0 days`
+(`384.3 h`, vs `385 h` in Table S5).
+
+## External comparison against observed Phase 1 clinical NCA (Table S8)
+
+The table below compares the allometric human projection against the actual
+observed Phase 1 geometric mean NCA parameters from Supplement Table S8
+(healthy participants, n = 6/cohort). Because `Lebrec_2025_sbt115301_human` is
+an a priori preclinical-to-human projection that predates the clinical trial
+and does not include the ADA-mediated clearance acceleration observed after Day
+35 in 70% of Phase 1 participants, modest deviations (20-35% on some AUCs) are
+expected and reflect genuine clinical vs projected differences rather than a
+model transcription error.
+
+```{r human-pknca-s8}
+published_s8 <- tibble::tribble(
+  ~treatment, ~cmax,  ~tmax, ~aucinf.obs, ~half.life,
+  "1 mg IM",   0.113,  3.00,  2.08,        12.1,
+  "3 mg IM",   0.340,  3.00,  7.90,        17.5,
+  "10 mg IM",  0.995,  3.00, 24.1,         21.5,
+  "30 mg IM",  2.48,   4.00, 55.6,         14.6,
+  "3 mg IV",   0.918,  0.08,  6.49,        14.6
+)
+
+# Restrict to the 5 Phase 1 cohorts for comparison against Table S8
+nca_human_p1 <- nca_human
+nca_human_p1$result <- nca_human$result[nca_human$result$treatment %in% phase1_arms, ]
+
+cmp_s8 <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_human_p1,
+  reference     = published_s8,
+  by            = "treatment",
+  units         = c(cmax = "ug/mL", tmax = "day", aucinf.obs = "ug*day/mL",
+                    half.life = "day"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_s8,
+  caption = "External check: allometrically projected human PK (Table S5 model) vs observed Phase 1 geometric mean NCA (Supplement Table S8; t1/2 is linear phase). * differs from observed Phase 1 value by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+The pre-clinical allometric projection predicted observed Phase 1 exposures
+closely: `Cmax` was within 20% for all 5 cohorts (including within 3% for
+3 mg IV and within 7% for 10 mg IM), `Tmax` matched the observed 3-day IM
+median across 1-10 mg IM, and `AUC0-inf` matched within 5% for 3 and 10 mg IM.
+The starred rows (`1 mg IM`, `30 mg IM`, and `3 mg IV` `AUC0-inf`, 20-54% higher
+projected than observed; and `1 mg IM` and `10 mg IM` linear `t1/2`) reflect
+two clinical findings discussed by Lebrec et al. (2025): (i) observed IM
+bioavailability was higher than the assumed 75% (85.6-122% relative to 3 mg IV),
+and (ii) 70% of Phase 1 participants developed ADAs starting at Day 14,
+accelerating clearance after Day 35 and lowering total `AUC0-inf` (especially
+in the 30 mg IM and 3 mg IV cohorts).
+
+## Illustrative multi-dose monotherapy regimens (Discussion)
+
+Lebrec et al. (2025, Discussion) note that limiting `Cmax` to approximately
+`<= 1 ug/mL` should minimize Grade 3 CD4+ T-cell decreases while sustaining
+memory T-cell depletion, and cite 3 mg IM once weekly (QW) and 10 mg IM once
+every 4 weeks (Q4W) as candidate monotherapy regimens.
+
+```{r human-multidose, fig.width = 7.2, fig.height = 3.8, fig.cap = "Projected human typical SBT115301 serum concentrations for two candidate repeat-dose IM regimens discussed in Lebrec 2025 (3 mg IM QW and 10 mg IM Q4W). Dotted line marks 1 ug/mL."}
+md_grid <- seq(0, 12 * 7 * 24, by = 6)
+
+ev_md <- dplyr::bind_rows(
+  dplyr::bind_rows(
+    data.frame(id = 101L, time = seq(0, 11 * 7 * 24, by = 7 * 24),
+               evid = 1L, amt = 3, cmt = "depot", treatment = "3 mg IM QW"),
+    data.frame(id = 101L, time = md_grid, evid = 0L, amt = 0,
+               cmt = "central", treatment = "3 mg IM QW")
+  ),
+  dplyr::bind_rows(
+    data.frame(id = 102L, time = seq(0, 8 * 7 * 24, by = 28 * 24),
+               evid = 1L, amt = 10, cmt = "depot", treatment = "10 mg IM Q4W"),
+    data.frame(id = 102L, time = md_grid, evid = 0L, amt = 0,
+               cmt = "central", treatment = "10 mg IM Q4W")
+  )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(ev_md[, c("id", "time", "evid")]))
+
+sim_md <- rxode2::rxSolve(
+  mod_human, events = ev_md, keep = "treatment",
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+ggplot(sim_md, aes(x = time / (7 * 24), y = pmax(Cc, 0), colour = treatment)) +
+  geom_line(linewidth = 0.85, na.rm = TRUE) +
+  geom_hline(yintercept = 1.0, linetype = "dotted", colour = "grey30") +
+  labs(
+    x = "Time (weeks)",
+    y = "Projected Serum SBT115301 Concentration (ug/mL)",
+    colour = "Regimen",
+    title = "Projected repeat-dose human IM monotherapy profiles"
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+- **Unreported IIV and residual error.** Supplement Table S5 reports only
+  typical structural PK parameters for cynomolgus monkeys and the allometric
+  human projection, without parameter uncertainties, inter-individual
+  variability (IIV), or residual-error magnitudes. Per package convention, no
+  eta terms are invented and `propSd` is encoded as `fixed(0)` in both model
+  files.
+- **Derivation of human `Ka`.** Supplement Table S5 specifies human IM
+  absorption as `Assumed Tmax = 72 h` (based on alefacept IM `Tmax`) without
+  printing a numeric `Ka` value. The maintainers solved `dC_IM/dt(72 h) = 0`
+  uniquely for the Table S5 two-compartment human parameters to obtain
+  `Ka = 0.02825 1/h` (encoded as `fixed(log(0.02825))`), which independently
+  reproduces every IM `Cmax` in Supplement Table S6 to within 0.4%.
+- **Rounding in Table S5 human values.** Scaling the printed monkey clearance
+  `0.69 mL/h` by `(75 / 2.5)^0.85` gives `12.425 mL/h` (0.6% below the printed
+  `12.5 mL/h`), and scaling `Vc = 106 mL` and `Vp = 119 mL` by 30 gives
+  `Vss = 6.75 L` (0.15% below the printed `6.76 L`), reflecting minor rounding in
+  the printed monkey table. The packaged human model uses the printed
+  `CL = 12.5 mL/h` (`0.0125 L/h`), which reproduces Supplement Table S6 IM and
+  IV `AUC0-inf` values to within 0.3%.
+- **Unreported PK/PD sub-models.** STAR Methods notes that NHP `PK/Teff` and
+  `PK/Tn` population PK/PD models were developed in NONMEM v7.5.1 alongside the
+  PK model, but neither their structural equations nor any PD model parameter
+  estimates are published in the article or Document S1. Consequently, only the
+  two-compartment PK models are packaged.
+- **Anti-drug antibodies (ADAs).** ADAs occurred in 30-40% of animals in the
+  multi-dose NHP study and 70% of Phase 1 participants (accelerating late
+  clearance after ~Day 35). Neither the published monkey fit nor the human
+  projection includes an ADA effect on clearance.
+- **Single-dose IV low-dose typo in STAR Methods.** STAR Methods states the
+  lowest NHP single-dose IV group was `0.2 mg/kg`, whereas Results, Figure 3,
+  and Supplement Table S3 consistently report `0.3 mg/kg`. Simulations follow
+  Table S3 (`0.3 mg/kg`).
+- **Errata.** No published erratum or correction notice was identified in
+  PMC12146614 metadata as of 2026-12-21.
