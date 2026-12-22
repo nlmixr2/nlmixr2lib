@@ -1,0 +1,684 @@
+---
+title: "8-Methyl-benzo[a]pyrene (Wang 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{8-Methyl-benzo[a]pyrene (Wang 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.8
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wang_2025_8mbap_rat_pbpk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wang_2025_8mbap_rat_pbpk"))$description`
+* Article: <https://doi.org/10.1007/s00204-025-04115-y>
+* Full text (PMC): <https://pmc.ncbi.nlm.nih.gov/articles/PMC12454603/>
+
+Wang et al. (2025) developed a whole-body physiologically based kinetic (PBK)
+model in rats for the methylated polycyclic aromatic hydrocarbon (PAH)
+8-methyl-benzo[a]pyrene (8-MBaP) coupled to a submodel for its
+developmentally toxic phenolic metabolite, 3-hydroxy-8-methyl-benzo[a]pyrene
+(3-OH-8-MBaP). The structure follows the previously validated rat PBK model
+for unsubstituted benzo[a]pyrene (BaP) and 3-OHBaP (Wang et al. 2021). It
+supports intravenous (needle-to-venous-blood), intratracheal
+(trachea-to-lung), and oral (stomach followed by a 7-compartment small
+intestine, colon, and faeces) exposure routes, five flow-limited tissue
+compartments (liver, fat, lung, rapidly perfused, and slowly perfused
+tissue), arterial and venous blood pools (with explicit unbound and
+protein-bound blood pools for 3-OH-8-MBaP), saturable hepatic cytochrome
+P450 oxidation of 8-MBaP to 3-OH-8-MBaP and other metabolites, saturable
+hepatic glucuronidation and sulfation of 3-OH-8-MBaP, and first-order
+biliary excretion of both compounds into faeces. All differential equations
+and parameter values are transcribed from the authors' published Berkeley
+Madonna code (Supplementary file 1).
+
+# Population
+
+The reference PBK physiology represents a 0.245 kg mixed-sex rat (Table 2
+and Supplementary file 1), corresponding to the median rat body weight
+across the two literature toxicokinetic studies used for BaP read-across
+(Marie et al. 2010; Moreau and Bouchard 2015), with fractional tissue
+volumes and blood flows taken from Brown et al. (1997), DeJongh et al.
+(1997), and Crowell et al. (2011). Hepatic phase I microsomal kinetics for
+8-MBaP were measured previously in rat liver microsomes (Wang et al. 2022),
+and phase II glucuronidation and sulfation kinetics for 3-OH-8-MBaP were
+determined in pooled male Sprague-Dawley rat liver S9 in the present study
+(Table 1). To evaluate the model in vivo, six healthy male Sprague-Dawley
+rats (aged 8-9 weeks, body weight 286-305 g, Charles River Beijing;
+IACUC-BF202305006) received a single 50 mg/kg bw intravenous bolus of either
+8-MBaP (n = 3) or BaP (n = 3), with blood sampled from 1 min to 72 h post-dose.
+
+The same metadata are accessible programmatically via
+`readModelDb("Wang_2025_8mbap_rat_pbpk")()$population`.
+
+# Source trace
+
+Every `ini()` entry in
+`inst/modeldb/specificDrugs/Wang_2025_8mbap_rat_pbpk.R` carries an inline
+source-location comment. The table below summarizes the provenance of all
+model parameters and structural equations.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `f_vol_fat`, `f_vol_liver`, `f_vol_lung` | 0.065, 0.037, 0.005 | Table 2 & Suppl. 1 (`VFc`, `VLc`, `VLuc`) |
+| `f_vol_arterial`, `f_vol_venous`, `f_vol_slow` | 0.0257, 0.0514, 0.6 | Table 2 & Suppl. 1 (`VABc`, `VVBc`, `VSc`); `VRc = 0.2159` by difference |
+| `qc_coeff`, `qc_exp` | 15 L/h, 0.74 | Table 2 & Suppl. 1 (`QC = 15 * BW^0.74` L/h) |
+| `f_q_fat`, `f_q_liver`, `f_q_lung`, `f_q_rapid`, `f_q_slow` | 0.07, 0.183, 1, 0.4, 0.347 | Table 2 & Suppl. 1 (`QFc`, `QLc`, `QLuc`, `QRc`, `QSc`) |
+| `papp_caco2_log10` | -5.42 (log10 cm/s) | Suppl. 1 (`PappCaco2 = -5.42`; Sun et al. 2002 IVIVE) |
+| `v_int_seg`, `sa_int_seg`, `k_int_transit` | 0.0012 L, 0.134 dm^2, 4.17 /h | Methods & Suppl. 1 (7-compartment GI tract; Zhang et al. 2018) |
+| `lkfec` (`kfe`) | log(0.27) (1/h) | Suppl. 1 (`kfe = 0.27 /h`; Crowell et al. 2011) |
+| `k_iv_needle`, `k_trachea`, `lkst` (`ka`) | 1e6 /h, 1 /h, log(1) (1/h) | Methods & Suppl. 1 (`kd`, `kt`, `ka`) |
+| `lkbile` (`Kb`), `k_bile_3oh8mbap` (`Kc`) | log(1) (1/h), 1 /h | Methods & Suppl. 1 (assumed biliary excretion rate) |
+| `lkp_fat`, `lkp_liver`, `lkp_lung`, `lkp_rapid`, `lkp_slow` | log(434.55, 12.85, 14.65, 12.85, 7.13) | Table 2 & Suppl. 1 (8-MBaP partition coefficients; Berezhkovskiy 2004) |
+| `lkp_*_3oh8mbap` (fat, liver, lung, rapid, slow) | log(392.83, 12.55, 14.31, 12.55, 6.98) | Table 2 & Suppl. 1 (3-OH-8-MBaP partition coefficients; Berezhkovskiy 2004) |
+| `mpl`, `msl` | 45 mg/g, 125 mg/g | Methods & Suppl. 1 (Houston and Galetin 2008) |
+| `vmax1c`, `km1` (8-MBaP -> 3-OH-8-MBaP) | 0.07 nmol/min/mg, 12 uM | Table 1 & Suppl. 1 (`Km1 = 12` in code vs `11.55` in Table 1) |
+| `vmax2c`, `km2` (8-MBaP -> other metabolites) | 0.43 nmol/min/mg, 8 uM | Table 1 & Suppl. 1 (`Km2 = 8` in code vs `8.07` in Table 1) |
+| `vmax3c`, `km3` (3-OH-8-MBaP sulfation) | 0.15 nmol/min/mg, 26 uM | Table 1 & Suppl. 1 (`Km3 = 26` in code vs `26.07` in Table 1) |
+| `vmax4c`, `km4` (3-OH-8-MBaP glucuronidation) | 6.92 nmol/min/mg, 16 uM | Table 1 & Suppl. 1 (`Km4 = 16` in code vs `15.58` in Table 1) |
+| `fub_3oh8mbap` | 0.004 | Table 2 & Suppl. 1 (Lobell and Sivarajah 2003) |
+| `propSd` | 0 (deterministic) | Deterministic PBK model; no residual error reported |
+| Parent & metabolite ODEs, `Cc`, `C3oh8mbap` | n/a | Figure 2 & Supplementary file 1 lines 322-710 |
+
+# Virtual cohort
+
+Because Wang et al. (2025) report a deterministic PBK model with no
+inter-individual variability or residual-error parameters, each validation
+scenario is a single typical-value rat parameterized by body weight (`WT` in
+kg) and dose (in umol of 8-MBaP, converted from mg/kg bw using molecular
+weight `MW = 266.34 g/mol`).
+
+- **10 mg/kg bw scenarios (Table 3, Figure 5, Figure 7):** reference rat
+  `WT = 0.245 kg`, dose `10 * 1e-3 / 266.34 * 1e6 * 0.245 = 9.1988 umol`,
+  administered via `needle` (IV), `trachea` (intratracheal), or `stomach`
+  (oral).
+- **50 mg/kg bw IV scenario (Figure 6 and Supplementary file 2 Figure 1):**
+  simulated at both the reference PBK body weight (`WT = 0.245 kg`,
+  `45.9938 umol`) and the midpoint weight of the experimental male
+  Sprague-Dawley rats (`WT = 0.295 kg`, `55.3803 umol`; range 286-305 g).
+
+```{r cohort}
+mw_8mbap <- 266.34 # g/mol (Table 2 & Suppl. 1)
+bw_ref <- 0.245    # kg (Table 2 reference rat)
+bw_invivo <- 0.295 # kg (midpoint of 286-305 g rats in 50 mg/kg IV study)
+
+# Fine early grid captures the immediate IV needle spike (t ~ 1e-5 h) and
+# smooths Cmax/Tmax for intratracheal and oral absorption without step bias.
+obs_times <- sort(unique(c(
+  0, 1e-6, 1e-5, 1e-4, 5e-4, 1e-3, 5e-3,
+  seq(0.01, 1, by = 0.01),
+  seq(1.05, 10, by = 0.05),
+  seq(10.5, 72, by = 0.5)
+)))
+
+make_scenario <- function(id, treatment, route_cmt, dose_mg_kg, wt_kg, times) {
+  dose_umol <- dose_mg_kg * 1e-3 / mw_8mbap * 1e6 * wt_kg
+  dose_row <- tibble::tibble(
+    id = id,
+    time = 0,
+    evid = 1L,
+    amt = dose_umol,
+    cmt = route_cmt,
+    WT = wt_kg,
+    treatment = treatment
+  )
+  obs_rows <- tibble::tibble(
+    id = id,
+    time = times,
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "venous",
+    WT = wt_kg,
+    treatment = treatment
+  )
+  dplyr::bind_rows(dose_row, obs_rows)
+}
+
+events_10 <- dplyr::bind_rows(
+  make_scenario(1L, "Intravenous",   "needle",  10, bw_ref, obs_times),
+  make_scenario(2L, "Intratracheal", "trachea", 10, bw_ref, obs_times),
+  make_scenario(3L, "Oral",          "stomach", 10, bw_ref, obs_times)
+)
+stopifnot(!anyDuplicated(unique(events_10[, c("id", "time", "evid")])))
+
+events_50 <- dplyr::bind_rows(
+  make_scenario(10L, "IV 50 mg/kg (WT 0.245 kg)", "needle", 50, bw_ref, obs_times),
+  make_scenario(11L, "IV 50 mg/kg (WT 0.295 kg)", "needle", 50, bw_invivo, obs_times)
+)
+stopifnot(!anyDuplicated(unique(events_50[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Wang_2025_8mbap_rat_pbpk")
+
+sim_10 <- rxode2::rxSolve(
+  mod,
+  events = events_10,
+  keep = c("treatment", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_50 <- rxode2::rxSolve(
+  mod,
+  events = events_50,
+  keep = c("treatment", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+```
+
+## Mass-balance check
+
+Because all parent and metabolite elimination pathways are tracked explicitly
+as cumulative states (`feces`, `met_3oh8mbap`, `met_other`, `feces_3oh8mbap`,
+`sulf_3oh8mbap`, `gluc_3oh8mbap`), total mass conservation can be verified
+symbolically and numerically across all three exposure routes.
+
+```{r mass-balance}
+dose_10_umol <- 10 * 1e-3 / mw_8mbap * 1e6 * bw_ref
+
+mb_tbl <- sim_10 |>
+  dplyr::mutate(
+    total_8mbap = needle + trachea + stomach +
+      int_lumen1 + int_lumen2 + int_lumen3 + int_lumen4 +
+      int_lumen5 + int_lumen6 + int_lumen7 + colon + feces +
+      liver + fat + rapidly_perfused + slowly_perfused +
+      lung + venous + arterial + met_3oh8mbap + met_other,
+    total_3oh8mbap = liver_3oh8mbap + fat_3oh8mbap +
+      rapidly_perfused_3oh8mbap + slowly_perfused_3oh8mbap +
+      lung_3oh8mbap + venous_3oh8mbap + venous_bound_3oh8mbap +
+      arterial_3oh8mbap + arterial_bound_3oh8mbap +
+      feces_3oh8mbap + sulf_3oh8mbap + gluc_3oh8mbap
+  ) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    max_rel_err_parent = max(abs(total_8mbap - dose_10_umol)) / dose_10_umol,
+    max_rel_err_3oh = max(abs(total_3oh8mbap - met_3oh8mbap)) / max(met_3oh8mbap),
+    .groups = "drop"
+  )
+
+mb_tbl |>
+  dplyr::rename(
+    "Route (10 mg/kg bw)" = treatment,
+    "Max rel. error (8-MBaP)" = max_rel_err_parent,
+    "Max rel. error (3-OH-8-MBaP)" = max_rel_err_3oh
+  ) |>
+  knitr::kable(digits = 16, caption = "Numerical mass-balance verification over 0-72 h across all three exposure routes.")
+
+stopifnot(
+  all(mb_tbl$max_rel_err_parent < 1e-10),
+  all(mb_tbl$max_rel_err_3oh < 1e-10)
+)
+```
+
+# Replicate published figures
+
+## Figure 5 - 10 mg/kg bw blood concentration profiles by route
+
+Figure 5 of Wang et al. (2025) displays the PBK-predicted blood
+concentration-time profiles over 0-72 h for parent 8-MBaP (panels a, c, e)
+and active metabolite 3-OH-8-MBaP (panels b, d, f) following 10 mg/kg bw
+intravenous, intratracheal, and oral exposure.
+
+```{r figure-5, fig.height = 7.5}
+fig5_df <- sim_10 |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("Intravenous", "Intratracheal", "Oral"))
+  ) |>
+  dplyr::select(time, treatment, `8-MBaP` = Cc, `3-OH-8-MBaP` = C3oh8mbap) |>
+  tidyr::pivot_longer(
+    cols = c(`8-MBaP`, `3-OH-8-MBaP`),
+    names_to = "analyte",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    analyte = factor(analyte, levels = c("8-MBaP", "3-OH-8-MBaP")),
+    # Match Fig. 5a y-axis cap (10 uM) for IV parent so the 0-72 h profile is legible
+    conc_plot = ifelse(
+      treatment == "Intravenous" & analyte == "8-MBaP" & conc > 10,
+      NA_real_,
+      conc
+    )
+  )
+
+ggplot(fig5_df, aes(x = time, y = conc_plot)) +
+  geom_line(colour = "#d7191c", linewidth = 0.8, na.rm = TRUE) +
+  facet_grid(treatment ~ analyte, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Blood concentration (uM)",
+    title = "Figure 5 - Predicted 8-MBaP and 3-OH-8-MBaP blood concentrations (10 mg/kg bw)",
+    caption = "Replicates Figure 5a-f of Wang et al. (2025). IV 8-MBaP y-axis capped at 10 uM to match panel a."
+  ) +
+  theme_bw()
+```
+
+## Figure 6 and Supplementary Figure 1 - 50 mg/kg bw intravenous exposure
+
+Figure 6 of Wang et al. (2025) shows the predicted blood concentration-time
+profiles for 8-MBaP (panel a) and 3-OH-8-MBaP (panel b) over 0-72 h after an
+intravenous dose of 50 mg/kg bw (with a 0-5 h zoom-in in Supplementary file
+2 Figure 1). The text reports a predicted peak 3-OH-8-MBaP concentration of
+3.1 uM; the packaged model predicts 3.15 uM at the 0.245 kg reference body
+weight and 3.05 uM at the 0.295 kg experimental midpoint weight.
+
+```{r figure-6, fig.height = 4.6}
+fig6_df <- sim_50 |>
+  dplyr::select(time, treatment, `8-MBaP` = Cc, `3-OH-8-MBaP` = C3oh8mbap) |>
+  tidyr::pivot_longer(
+    cols = c(`8-MBaP`, `3-OH-8-MBaP`),
+    names_to = "analyte",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    analyte = factor(analyte, levels = c("8-MBaP", "3-OH-8-MBaP")),
+    conc_plot = ifelse(analyte == "8-MBaP" & conc > 50, NA_real_, conc)
+  )
+
+ggplot(fig6_df, aes(x = time, y = conc_plot, colour = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.8, na.rm = TRUE) +
+  facet_wrap(~ analyte, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Blood concentration (uM)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Figure 6 - Predicted blood concentrations after 50 mg/kg bw IV 8-MBaP",
+    caption = "Replicates Figure 6a-b of Wang et al. (2025). Parent 8-MBaP y-axis capped at 50 uM to match panel a."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-6-gate}
+cmax_50_3oh <- sim_50 |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(cmax_3oh = max(C3oh8mbap), .groups = "drop")
+
+stopifnot(all(abs(cmax_50_3oh$cmax_3oh / 3.1 - 1) < 0.05))
+```
+
+## Figure 7 - Local sensitivity analysis for 3-OH-8-MBaP Cmax
+
+Following Equation (1) of Wang et al. (2025), each parameter is perturbed
+independently by +10% (holding total fractional blood flow equal to 1 when
+perturbing fractional tissue blood flows) at a 10 mg/kg bw dose across all
+three routes, and the normalized sensitivity coefficient
+`SC = ((C' - C) / (P' - P)) * (P / C)` is computed for `Cmax` of
+3-OH-8-MBaP.
+
+```{r figure-7, fig.height = 5.2}
+ui <- rxode2::rxode(mod)
+theta_base <- ui$theta
+
+sens_times <- seq(0, 24, by = 0.05)
+
+solve_cmax_3oh <- function(theta_vec, route_cmt) {
+  ev <- make_scenario(1L, route_cmt, route_cmt, 10, bw_ref, sens_times)
+  out <- rxode2::rxSolve(ui, params = theta_vec, events = ev, rtol = 1e-9, atol = 1e-11)
+  max(out$C3oh8mbap)
+}
+
+# Parameters evaluated in Figure 7 (matching the paper's symbols)
+sens_params <- c(
+  "VLc"         = "f_vol_liver",
+  "VABc"        = "f_vol_arterial",
+  "VVBc"        = "f_vol_venous",
+  "VSc"         = "f_vol_slow",
+  "QFc"         = "f_q_fat",
+  "QLc"         = "f_q_liver",
+  "kin"         = "k_int_transit",
+  "PR8MBaP"     = "lkp_rapid",
+  "PS8MBaP"     = "lkp_slow",
+  "PS3OH8MBaP"  = "lkp_slow_3oh8mbap",
+  "MPL"         = "mpl",
+  "VMax1c"      = "vmax1c",
+  "Km1"         = "km1",
+  "VMax2c"      = "vmax2c",
+  "Km2"         = "km2",
+  "MSL"         = "msl",
+  "VMax4c"      = "vmax4c",
+  "Km4"         = "km4",
+  "fub3OH8MBaP" = "fub_3oh8mbap"
+)
+
+routes_map <- c(
+  "Intravenous"   = "needle",
+  "Intratracheal" = "trachea",
+  "Oral"          = "stomach"
+)
+
+base_cmax <- vapply(
+  routes_map,
+  function(cmt) solve_cmax_3oh(theta_base, cmt),
+  numeric(1)
+)
+
+sc_rows <- list()
+for (r_name in names(routes_map)) {
+  cmt <- routes_map[[r_name]]
+  c0 <- base_cmax[[r_name]]
+  for (lbl in names(sens_params)) {
+    p_nm <- sens_params[[lbl]]
+    th <- theta_base
+    if (startsWith(p_nm, "lkp_")) {
+      # Log-transformed parameter: +10% on natural scale = +log(1.1) on log scale
+      p0 <- exp(theta_base[[p_nm]])
+      p1 <- p0 * 1.1
+      th[[p_nm]] <- log(p1)
+    } else if (p_nm %in% c("f_q_fat", "f_q_liver")) {
+      # Keep total systemic fractional blood flow (QFc + QLc + QRc + QSc) = 1
+      p0 <- theta_base[[p_nm]]
+      p1 <- p0 * 1.1
+      delta <- p1 - p0
+      other_q <- setdiff(c("f_q_fat", "f_q_liver", "f_q_rapid", "f_q_slow"), p_nm)
+      other_sum <- sum(theta_base[other_q])
+      th[[p_nm]] <- p1
+      th[other_q] <- theta_base[other_q] * (1 - delta / other_sum)
+    } else {
+      p0 <- theta_base[[p_nm]]
+      p1 <- p0 * 1.1
+      th[[p_nm]] <- p1
+    }
+    c1 <- solve_cmax_3oh(th, cmt)
+    sc <- ((c1 - c0) / (p1 - p0)) * (p0 / c0)
+    sc_rows[[length(sc_rows) + 1L]] <- tibble::tibble(
+      route = r_name,
+      parameter = lbl,
+      SC = sc
+    )
+  }
+}
+
+sc_df <- dplyr::bind_rows(sc_rows) |>
+  dplyr::mutate(
+    parameter = factor(parameter, levels = names(sens_params)),
+    route = factor(route, levels = c("Intravenous", "Intratracheal", "Oral"))
+  )
+
+ggplot(sc_df, aes(x = parameter, y = SC, fill = route)) +
+  geom_col(position = position_dodge(width = 0.78), width = 0.7, colour = "black", linewidth = 0.25) +
+  geom_hline(yintercept = 0, linewidth = 0.4) +
+  scale_fill_manual(values = c("Intravenous" = "white", "Intratracheal" = "grey65", "Oral" = "black")) +
+  labs(
+    x = "Parameter",
+    y = "Normalized sensitivity coefficient (SC)",
+    fill = "Route",
+    title = "Figure 7 - Local sensitivity of 3-OH-8-MBaP Cmax (10 mg/kg bw)",
+    caption = "Replicates Figure 7 of Wang et al. (2025) (+10% perturbation, Eq. 1)."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "top")
+
+# Verify the paper's key high-leverage sensitivity directions (|SC| > 0.5)
+oral_sc <- sc_df |> dplyr::filter(route == "Oral")
+sc_val <- function(p) oral_sc$SC[oral_sc$parameter == p]
+stopifnot(
+  sc_val("VMax1c") > 0.8,
+  sc_val("Km4") > 0.8,
+  sc_val("MSL") < -0.7,
+  sc_val("VMax4c") < -0.7,
+  sc_val("Km1") < -0.6,
+  sc_val("VLc") < -0.5,
+  sc_val("fub3OH8MBaP") < -0.4
+)
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` for both parent 8-MBaP
+(`Cc`) and active metabolite 3-OH-8-MBaP (`C3oh8mbap`) across the three
+10 mg/kg bw exposure routes (`Intravenous`, `Intratracheal`, `Oral`), using
+explicit units (`concu = "uM"`, `timeu = "h"`, `doseu = "umol"`).
+
+```{r pknca}
+# Verify no spurious solver undershoot and keep time = 0 rows intact
+stopifnot(
+  all(sim_10$Cc >= -1e-6 * max(sim_10$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_10$C3oh8mbap >= -1e-6 * max(sim_10$C3oh8mbap, na.rm = TRUE), na.rm = TRUE)
+)
+
+dose_df_10 <- events_10 |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj_10 <- PKNCA::PKNCAdose(
+  dose_df_10,
+  amt ~ time | treatment + id,
+  doseu = "umol"
+)
+
+intervals_10 <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+# 1. Parent 8-MBaP (Cc)
+sim_nca_parent <- sim_10 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca_parent <- dplyr::bind_rows(
+  sim_nca_parent,
+  sim_nca_parent |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj_parent <- PKNCA::PKNCAconc(
+  sim_nca_parent,
+  Cc ~ time | treatment + id,
+  concu = "uM",
+  timeu = "h"
+)
+
+nca_parent <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_parent, dose_obj_10, intervals = intervals_10)
+)
+
+# 2. Active metabolite 3-OH-8-MBaP (C3oh8mbap, column named Cc for PKNCA convention)
+sim_nca_met <- sim_10 |>
+  dplyr::filter(!is.na(C3oh8mbap)) |>
+  dplyr::mutate(Cc = pmax(C3oh8mbap, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca_met <- dplyr::bind_rows(
+  sim_nca_met,
+  sim_nca_met |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj_met <- PKNCA::PKNCAconc(
+  sim_nca_met,
+  Cc ~ time | treatment + id,
+  concu = "uM",
+  timeu = "h"
+)
+
+nca_met <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_met, dose_obj_10, intervals = intervals_10)
+)
+```
+
+## Comparison against published NCA (Table 3)
+
+Table 3 of Wang et al. (2025) reports the PBK-predicted maximum blood
+concentration (`Cmax`, uM) of both 8-MBaP and 3-OH-8-MBaP following
+10 mg/kg bw intravenous, intratracheal, and oral exposure.
+
+```{r nca_compare}
+pub_parent <- tibble::tribble(
+  ~treatment,      ~cmax,
+  "Intravenous",   728.1,
+  "Intratracheal",   3.97,
+  "Oral",            1.79
+)
+
+cmp_parent <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_parent,
+  reference     = pub_parent,
+  by            = "treatment",
+  units         = c(cmax = "uM"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_parent,
+  caption = "Simulated vs. published Table 3 Cmax for parent 8-MBaP (10 mg/kg bw). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+pub_met <- tibble::tribble(
+  ~treatment,      ~cmax,
+  "Intravenous",   0.68,
+  "Intratracheal", 0.65,
+  "Oral",          0.97
+)
+
+cmp_met <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_met,
+  reference     = pub_met,
+  by            = "treatment",
+  units         = c(cmax = "uM"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_met,
+  caption = "Simulated vs. published Table 3 Cmax for metabolite 3-OH-8-MBaP (10 mg/kg bw). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Full PKNCA summary across all three routes (parent and metabolite)
+format_nca_summary <- function(nca_obj, analyte_label) {
+  as.data.frame(nca_obj$result) |>
+    dplyr::select(treatment, PPTESTCD, PPORRES) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+    dplyr::mutate(analyte = analyte_label) |>
+    dplyr::select(analyte, treatment, cmax, tmax, auclast, aucinf.obs, half.life)
+}
+
+dplyr::bind_rows(
+  format_nca_summary(nca_parent, "8-MBaP"),
+  format_nca_summary(nca_met, "3-OH-8-MBaP")
+) |>
+  dplyr::rename(
+    "Analyte"         = analyte,
+    "Route"           = treatment,
+    "Cmax (uM)"       = cmax,
+    "Tmax (h)"        = tmax,
+    "AUClast (uM*h)"  = auclast,
+    "AUC0-inf (uM*h)" = aucinf.obs,
+    "t1/2 (h)"        = half.life
+  ) |>
+  knitr::kable(digits = 3, caption = "Simulated PKNCA exposure metrics for 8-MBaP and 3-OH-8-MBaP after 10 mg/kg bw exposure.")
+
+# Deterministic reproduction gate: all 6 Table 3 Cmax values within 10%
+parent_cmax <- as.data.frame(nca_parent$result) |>
+  dplyr::filter(PPTESTCD == "cmax") |>
+  dplyr::left_join(pub_parent, by = "treatment")
+met_cmax <- as.data.frame(nca_met$result) |>
+  dplyr::filter(PPTESTCD == "cmax") |>
+  dplyr::left_join(pub_met, by = "treatment")
+
+stopifnot(
+  nrow(parent_cmax) == 3L,
+  nrow(met_cmax) == 3L,
+  all(abs(parent_cmax$PPORRES / parent_cmax$cmax - 1) < 0.10),
+  all(abs(met_cmax$PPORRES / met_cmax$cmax - 1) < 0.05)
+)
+```
+
+All six published Table 3 `Cmax` predictions are reproduced closely: within
+0.05% to 6.1% for parent 8-MBaP and within 0.04% to 1.9% for the active
+metabolite 3-OH-8-MBaP.
+
+# Assumptions and deviations
+
+- **Published Berkeley Madonna code governs where it differs from the
+  printed text and tables.** The ODE system and fixed constants were
+  transcribed from Supplementary file 1, which is the executable model
+  deposited by the authors. Specific differences between the printed article
+  and Supplementary file 1:
+  - **Michaelis constants (`Km1`-`Km4`).** Table 1 reports the fitted in
+    vitro values to two decimal places (`11.55`, `8.07`, `26.07`, and
+    `15.58 uM`), whereas Supplementary file 1 uses the rounded integer
+    values `12`, `8`, `26`, and `16 uM`. The code values are packaged
+    because they reproduce the published Table 3 `Cmax` values for
+    3-OH-8-MBaP (`0.680` vs `0.68 uM` IV, `0.651` vs `0.65 uM`
+    intratracheal, `0.988` vs `0.97 uM` oral) more closely than the
+    unrounded table values.
+  - **Cardiac output unit misprint in Table 2.** Table 2 prints
+    `Cardiac output (mL/s): 15*BW^0.74`. Supplementary file 1 correctly
+    specifies `L/h`, which is used here.
+  - **Definition of total blood concentration (`CB8MBaPtot` and
+    `CB3OH8MBaPtot`).** Lines 546 and 710 of Supplementary file 1 compute
+    total blood concentration as the unweighted sum of venous and arterial
+    concentrations (`CVB + CAB` for 8-MBaP; `CVB + CVBP + CAB + CABP` for
+    3-OH-8-MBaP) rather than a volume-weighted blood average
+    `(AVB + AAB) / (VVB + VAB)`. Numerical checks against Table 3 and
+    Figures 5-6 confirm that the paper reported these unweighted sums; the
+    packaged model preserves that exact definition in `Cc` and `C3oh8mbap`
+    while also returning `Cven_8mbap`, `Cart_8mbap`, `Cven_3oh8mbap_free`,
+    `Cven_3oh8mbap_bound`, `Cart_3oh8mbap_free`, and `Cart_3oh8mbap_bound`
+    for users who want venous or arterial blood separately.
+  - **Faecal sink equation for 3-OH-8-MBaP.** Line 558 of Supplementary file
+    1 writes `A3OH8MFe' = kfe*Aco + Kc*AL3OH8MBAP`, carrying over the parent
+    colonic lumen term `kfe*Aco` into the metabolite faecal accumulator.
+    Figure 2 shows no intestinal-to-faecal pathway for 3-OH-8-MBaP, and
+    Supplementary file 1's own metabolite mass-balance check
+    (`Total3OH8MBAP = AMMO`) excludes parent colonic drug. Because
+    `feces_3oh8mbap` is a terminal sink with no feedback into any tissue or
+    blood state, the extraneous `kfe*Aco` term is omitted so that both
+    parent and metabolite mass balances close to machine precision across
+    all routes without altering any concentration profile.
+- **Minor intratracheal and oral parent `Cmax` differences (5-6%).** On a
+  fine output time grid, simulated parent 8-MBaP `Cmax` is `4.18 uM`
+  (intratracheal) and `1.90 uM` (oral) versus `3.97` and `1.79 uM` in
+  Table 3 (5.3% and 6.1% higher), whereas IV parent `Cmax` (`727.7` vs
+  `728.1 uM`) and all three 3-OH-8-MBaP `Cmax` values agree within 0.04%-1.9%.
+  This small difference is consistent with a coarser Berkeley Madonna output
+  step size (at `t = 1 h`, oral 8-MBaP is `1.78 uM`).
+- **Deterministic structure.** No inter-individual variability or residual
+  error is estimated or reported; `propSd` is fixed at 0 and all simulations
+  represent typical-value trajectories.
+- **Companion BaP read-across model not packaged here.** Figures 5, 6, and 8
+  also plot predictions from the authors' previously published BaP PBK model
+  (Wang et al. 2021), whose parameters are not tabulated in Wang et al.
+  (2025); only the newly developed 8-MBaP / 3-OH-8-MBaP PBK model is
+  packaged.
+- **Erratum status.** Verified against PMC JATS full text `PMC12454603.1`
+  (Archives of Toxicology 2025;99(10):4035-4050) on 2026-12-22; no
+  correction notice was present in the source XML (external publisher web
+  queries were unavailable in this offline environment).
