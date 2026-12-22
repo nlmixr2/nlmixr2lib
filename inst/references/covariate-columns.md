@@ -7328,6 +7328,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Gumbo_2026_ethambutol_hfs.R` (hollow-fiber M. kansasii day-by-day inhibitory sigmoid Emax on log10 CFU/mL and time-to-positivity, plus a quadratic resistant subpopulation).
 - **Notes:** Member of the `AUC_<DRUG>` family, which `AUC_EMPA`'s Notes declare extensible; INN spelled out, as for `AUC_FENEBRUTINIB` and `AUC_ACALABRUTINIB`. The absolute-AUC form (rather than an `AUCMIC_<DRUG>` ratio column) follows the `AUCMIC_TYLO` rule because the source reports the challenge-strain MIC (8 mg/L) and that MIC reproduces the paper's own index: the plotted HFS AUC0-24 values equal 8 x the printed AUC0-24/MIC values for all six regimens. Not a plasma AUC: a model that consumes a patient plasma ethambutol AUC (for example from `Gumbo_2026_ethambutol.R`) should say so in its covariate notes, because Gumbo 2026 compared the hollow-fiber exposures to cavity-centre rather than plasma AUCs.
 
+### AUC_ERAVACYCLINE (**canonical for eravacycline AUC over a 24 h dosing interval, as the numerator of the AUC0-24/MIC index**)
+- **Description:** Eravacycline area under the concentration-time curve over one 24 h dosing interval (AUC0-24), supplied as a static exposure column to an exposure-response model that has no PK ODE of its own. In the founding model it is the AUC0-24 of the hollow-fiber central compartment, which was run to mimic eravacycline exposures in the human epithelial lining fluid; the model divides it by its own `mic` parameter to form the AUC0-24/MIC index. Units: Document per-model via `covariateData[[AUC_ERAVACYCLINE]]$units`.
+- **Units:** mg*h/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for non-treated control records, where the sigmoid Emax term vanishes and the burden equals the drug-free control value. Founding-model exposures: 0.47-33.93 mg*h/L (AUC0-24/MIC 3.13-226.20 against an MIC of 0.15 mg/L).
+- **Source aliases:**
+  - `AUC0-24`, `AUC0-24/MIC` (numerator) -- Singh 2026 Table 1 (absolute AUC0-24 in mg*h/L and the ratio), Table 2 and Figure 2 (the ratio).
+- **Example models:** `Singh_2026_eravacycline_hfs.R` (hollow-fiber M. abscessus day-by-day inhibitory sigmoid Emax on log10 CFU/mL, days 1-21).
+- **Notes:** Member of the `AUC_<DRUG>` family, which `AUC_EMPA`'s Notes declare extensible; INN spelled out, as for `AUC_ETHAMBUTOL`. The absolute-AUC form (rather than an `AUCMIC_<DRUG>` ratio column) follows the `AUCMIC_TYLO` rule because the source reports the challenge-strain MIC (0.15 mg/L) and that MIC reproduces the paper's own index: every Table 1 AUC0-24 divided by 0.15 gives the printed AUC0-24/MIC. Not a plasma AUC: the human Monte Carlo prior of the same paper (`Singh_2026_eravacycline.R`) compares the target with an epithelial-lining-fluid AUC0-24 (`Celf`), so a user pairing the two should take the AUC of `Celf`, not of `Cc`.
+
 ### AUC_LINEZOLID (**canonical for free linezolid AUC over 0-24 h, as the numerator of the AUC0-24/MIC index**)
 - **Description:** Free (unbound) linezolid area under the concentration-time curve over 0-24 h (AUC0-24), supplied as a static exposure column to an exposure-response model that has no PK ODE of its own. In the founding model it is the AUC0-24 of the hollow-fiber central compartment, which contains no protein and was run to mimic the 4 h human half-life and the 3.3-fold epithelial-lining-fluid penetration of linezolid; the model divides it by its own `mic` parameter to form the AUC0-24/MIC index. Units: Document per-model via `covariateData[[AUC_LINEZOLID]]$units`.
 - **Units:** mg*h/L
@@ -8559,6 +8570,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
   - `Amikacin (xMIC)`, `Amikacin concentration (xMIC)` -- Srivastava 2016 Figures 1 and 2 x-axes, which plot this concentration divided by the strain MIC.
 - **Example models:** `Srivastava_2016_amikacin_mtb_ph68.R`, `Srivastava_2016_amikacin_mtb_ph58.R` (day-7 *M. tuberculosis* H37Ra burden at pH 6.8 and 5.8, MIC 0.5 mg/L), `Srivastava_2016_amikacin_mrsa_ph73.R`, `Srivastava_2016_amikacin_mrsa_ph50.R` (4-h MRSA ATCC 33591 burden at pH 7.3 and 5.0, MIC 0.25 mg/L).
 - **Notes:** Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family. Each founding model divides the column by its own strain `mic`, because the source fitted against concentration as a multiple of the MIC.
+
+### CONC_ERAVACYCLINE_MGL (**canonical for static in-vitro eravacycline concentration driving an antibacterial PD model**)
+- **Description:** Static (time-invariant) eravacycline concentration in the growth medium of an in-vitro concentration-effect experiment, supplied as an exogenous covariate. Applied experimental concentration in the in-vitro matrix; distinct from `Cc` and from the hollow-fiber exposure index `AUC_ERAVACYCLINE`.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for drug-free controls.
+- **Source aliases:**
+  - `eravacycline concentration` -- Singh 2026 Methods ('Eravacycline MIC and static concentration-response studies'); EC50 printed in mg/L.
+- **Example models:** `Singh_2026_eravacycline_static.R` (72-h M. abscessus ATCC 19977 burden in cation-adjusted Mueller Hinton broth, 0.0075-10 mg/L, MIC 0.15 mg/L).
+- **Notes:** Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family. Unlike the `CONC_AMIKACIN_MGL` founding models, the founding model uses the absolute concentration directly, because the source fitted and printed its EC50 in mg/L rather than as a multiple of the MIC.
 
 ### CONC_STREPTOMYCIN_MGL (**canonical for static in-vitro streptomycin concentration driving an antibacterial PD model**)
 - **Description:** Static (time-invariant) streptomycin concentration in the growth medium of an in-vitro concentration-effect experiment, supplied as an exogenous covariate. Applied experimental concentration in the in-vitro matrix; distinct from `Cc`.

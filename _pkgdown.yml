@@ -3632,6 +3632,12 @@ navbar:
         href: articles/Baker_2020_eptinezumab.html
       - text: "Eravacycline (Ji 2025)"
         href: articles/Ji_2025_eravacycline.html
+      - text: "Eravacycline (Singh 2026)"
+        href: articles/Singh_2026_eravacycline.html
+      - text: "Eravacycline hfs (Singh 2026)"
+        href: articles/Singh_2026_eravacycline.html
+      - text: "Eravacycline static (Singh 2026)"
+        href: articles/Singh_2026_eravacycline.html
       - text: "Erenumab (Vu 2017)"
         href: articles/Vu_2017_erenumab.html
       - text: "Erenumab rat (Gupta 2025)"
@@ -14304,6 +14310,7 @@ articles:
   - articles/Singh_2020_cart_multiscale
   - articles/Singh_2021_idecabtageneVicleucel
   - articles/Singh_2025_donidalorsen
+  - articles/Singh_2026_eravacycline
   - articles/Singkham_2022_rivaroxaban
   - articles/Singley_2026_gepotidacin
   - articles/Singu_2024_gentamicin
