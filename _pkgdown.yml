@@ -5488,6 +5488,8 @@ navbar:
         href: articles/Hayato_2022_lecanemab.html
       - text: "Lecanemab ariae (Majid 2024)"
         href: articles/Majid_2024_lecanemab.html
+      - text: "Lecanemab cdrsb (Bhagunde 2026)"
+        href: articles/Bhagunde_2026_lecanemab_cdrsb.html
       - text: "Lecanemab gfap (Bhagunde 2026)"
         href: articles/Bhagunde_2026_lecanemab_biomarkers.html
       - text: "Lecanemab ptau181 (Bhagunde 2026)"
@@ -11767,6 +11769,7 @@ articles:
   - articles/Betts_2020_her2_adc_translation
   - articles/Bhagunde_2019_imipenem_relebactam
   - articles/Bhagunde_2026_lecanemab_biomarkers
+  - articles/Bhagunde_2026_lecanemab_cdrsb
   - articles/Bhatnagar_2024_upadacitinib
   - articles/Bi_2017_peginterferon_alfa_2a
   - articles/Bi_2018_testosteroneCypionate
