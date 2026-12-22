@@ -479,10 +479,13 @@ stopifnot(
 ```
 
 Reading the Table 3 values as variances widens the distribution so far that
-target attainment at the recommended doses falls to about 30% and the
-exceedance probabilities reach the high single digits to teens, against
-published bounds of 0-2.6%. The values are therefore standard deviations:
-13% CV on CL/F, 56% on V/F and a 21.8% proportional residual error. This is
+the median target attainment at the recommended doses falls to
+`r sprintf("%.0f", stats::median(compare$var_in))`% (published median
+`r sprintf("%.0f", stats::median(compare$fig6_in))`%) and the exceedance
+probability at the Table 4 doses reaches
+`r sprintf("%.0f", max(dplyr::semi_join(compare, bands, by = c("flu", "dose_mg_kg_day", "WT"))$var_exc))`%,
+against published bounds of 0-2.6%. The values are therefore standard deviations:
+about 17% CV on CL/F, 57% on V/F and a 21.8% proportional residual error. This is
 the same convention as `Han_2025_clozapine` and `Zhang_2024_olanzapine`, from
 the same research group and the same table format.
 
@@ -598,8 +601,9 @@ stopifnot(
 ```
 
 PKNCA recovers the closed-form AUC to well under 1% in every subject and the
-half-life to under 1% in the typical subject (a few percent long only where
-elimination is nearly as fast as absorption), confirming
+half-life to under 1% in the typical subject (up to
+`r sprintf("%.0f", max(abs(obs$hl_pct)))`% long only in the lattice corner
+where elimination is nearly as fast as absorption), confirming
 that the packaged ODE system, the parameterisation and the mg-to-ng/mL
 scaling are internally consistent, and that fluvoxamine raises AUC by the
 factor 1 / (1 - 0.565) = `r sprintf("%.2f", 1 / (1 - 0.565))`.

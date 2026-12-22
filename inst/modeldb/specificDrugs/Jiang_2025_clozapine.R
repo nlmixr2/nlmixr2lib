@@ -218,7 +218,7 @@ Jiang_2025_clozapine <- function() {
     # read as STANDARD DEVIATIONS. The vignette checks this against the paper's
     # own simulations: the SD reading reproduces the Figure 7 exceedance curves
     # and the Table 4 safety column, whereas the variance reading puts the
-    # recommended doses at 8-18% exceedance against published bounds of < 1-2.6%.
+    # Table 4 doses at up to 17% exceedance against published bounds of 0-2.6%.
     etalcl ~ 0.168^2 # Table 3: omega_CL/F = 0.168 (SE 36.6%; bootstrap median 0.163 [0.047, 0.492]), read as an SD
     etalvc ~ 0.529^2 # Table 3: omega_V/F = 0.529 (SE 21.6%; bootstrap median 0.512 [0.015, 0.905]), read as an SD
 
