@@ -6370,6 +6370,8 @@ navbar:
         href: articles/Dissanayake_2018_metformin.html
       - text: "Metformin ddi pbpk (Yang 2021)"
         href: articles/Yang_2021_metformin_ddi_pbpk.html
+      - text: "Metformin horse (Jacobs 2026)"
+        href: articles/Jacobs_2026_metformin_horse.html
       - text: "Metformin human pbpk (Zake 2021)"
         href: articles/Zake_2021_metformin_pbpk.html
       - text: "Metformin mouse pbpk (Zake 2021)"
@@ -12846,6 +12848,7 @@ articles:
   - articles/Jackson_2022_ixekizumab
   - articles/JacoboCabral_2015_tacrolimus
   - articles/Jacobs_2016_colistin
+  - articles/Jacobs_2026_metformin_horse
   - articles/Jadhav_2023_bempedoicAcid
   - articles/Jager_2011_gemtuzumab
   - articles/Jager_2020_flucloxacillin
