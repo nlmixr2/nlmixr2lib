@@ -1,0 +1,217 @@
+---
+title: "Padsevonil brain SV2A occupancy (Koole 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Padsevonil brain SV2A occupancy (Koole 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Koole et al. (2023) scanned healthy volunteers with simultaneous
+[11C]-UCB-J PET and arterial spin labelling (ASL) MRI on an integrated PET-MR
+system, before and after a single oral dose of padsevonil, an antiseizure drug
+that binds synaptic vesicle glycoprotein 2A (SV2A). The PET scans give the
+SV2A occupancy (RO); the ASL scans give regional cerebral blood flow (CBF).
+
+The paper's one fitted model relates the PET occupancy to the average plasma
+padsevonil concentration over the 90-min post-dose scan (Cavg, computed as
+AUC / delta-t from samples at the start, middle and end of the scan). A
+population Emax model was fitted in NONMEM 7.3.0, and the Results report the
+population EC50 (3.1 ng/mL, 95% CI 2.0-4.2) and EC90 (27.9 ng/mL, 95% CI
+18.1-37.7). The ASL results are group comparisons and Spearman correlations,
+not a model, and are not packaged.
+
+- Citation: Koole M, Lacroix B, Tang C, Chanteux H, Maguire RP, Van Laere K.
+  Evaluating the pharmacodynamic effects of padsevonil in healthy volunteers
+  using simultaneous [11C]-UCB-J PET and MR Arterial Spin Labeling
+  measurements. Neurosci Appl. 2023;2:101133.
+- Article: <https://doi.org/10.1016/j.nsa.2023.101133>
+
+```{r load}
+mod <- readModelDb("Koole_2023_padsevonil")
+ui <- rxode2::rxode(mod)
+ui
+```
+
+# Population
+
+Ten healthy volunteers (8 men, 2 women; age 27.6 +/- 10.0 years, range 20-54)
+had a baseline PET-MR scan and one or two post-dose scans after a single oral
+padsevonil dose of 6.25, 12.5, 25 or 100 mg (Study design and Table 1). The 17
+post-dose scans were 2 to 30 h after the dose. Two scans had a Cavg below the
+0.5 ng/mL limit of quantification and were excluded, leaving 15
+occupancy-concentration pairs for the fit (Results). Body weight is not
+reported.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Model form | `ro = Emax * CAV / (EC50 + CAV)` | Data processing ('population PKPD analysis ... to estimate the population EC50 and EC90'); Results ('Using the Emax model') |
+| `lec50` | log(3.1 ng/mL) | Results: EC50 = 3.1 ng/mL [2.0-4.2] |
+| Hill coefficient | 1 (not a parameter) | Results: EC90 = 27.9 ng/mL = 9 x EC50, the hyperbolic relationship |
+| `lemax` | fixed(log(100 %)) | Not reported; see Assumptions and deviations |
+| `CAV` | ng/mL, AUC / delta-t over the scan | Data processing |
+| Population | 10 healthy volunteers, single doses 6.25-100 mg | Study design, Table 1 |
+
+# Occupancy-concentration relationship
+
+The model is algebraic in `CAV`, with no inter-individual variability, so each
+concentration is one row of a single subject. The band uses the 95%
+confidence limits of the EC50.
+
+```{r curve, fig.cap = "Typical SV2A occupancy vs. average plasma padsevonil concentration over the PET scan; the shaded band spans the 95% confidence interval of the EC50 (2.0-4.2 ng/mL). Points mark the printed EC50 and EC90."}
+ro_ev <- function(cav) {
+  data.frame(id = 1L, time = seq_along(cav) - 1, evid = 0L, amt = 0, CAV = cav)
+}
+solve_ro <- function(cav, ec50 = 3.1) {
+  m <- ui |> rxode2::ini(lec50 = log(ec50))
+  rxode2::rxSolve(m, ro_ev(cav), returnType = "data.frame")$ro
+}
+
+cav_grid <- 10^seq(-0.5, 2.5, length.out = 200)
+curve <- data.frame(
+  cav = cav_grid,
+  ro = solve_ro(cav_grid),
+  lo = solve_ro(cav_grid, ec50 = 4.2),
+  hi = solve_ro(cav_grid, ec50 = 2.0)
+)
+ggplot(curve, aes(cav, ro)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey80") +
+  geom_line(colour = "blue") +
+  geom_point(data = data.frame(cav = c(3.1, 27.9), ro = c(50, 90)), colour = "red") +
+  scale_x_log10() +
+  labs(x = "Average plasma padsevonil concentration (ng/mL)", y = "SV2A occupancy (%)") +
+  theme_bw()
+```
+
+## Structural checks
+
+The model's own solve reproduces the printed EC50 and EC90 exactly, and nine
+times the EC50 confidence limits reproduces the printed EC90 confidence
+limits to the rounding of the source (18.0-37.8 vs. 18.1-37.7 ng/mL).
+
+```{r structural}
+ro_pts <- solve_ro(c(3.1, 27.9))
+ro_pts
+# Same drawn parameters on both sides (no variability): a tight bound is correct.
+stopifnot(
+  abs(ro_pts[1] - 50) < 1e-6,
+  abs(ro_pts[2] - 90) < 1e-6,
+  # EC90 = 9 x EC50 (Hill = 1): limits 2.0 and 4.2 give 18.0 and 37.8.
+  abs(9 * c(2.0, 4.2) - c(18.1, 37.7)) < 0.15
+)
+```
+
+## Comparison with the reported occupancy ranges
+
+The paper reports the Cavg range of each scan set and the corresponding
+occupancy range, but not the Cavg of each scan. The table compares the typical
+occupancy at the reported Cavg limits with the occupancy limits printed in the
+text and in Table 1.
+
+```{r ranges}
+rng <- data.frame(
+  scans = c("First post-dose", "First post-dose", "Second post-dose", "Second post-dose"),
+  limit = c("min", "max", "min", "max"),
+  cav = c(3.6, 189.23, 1.3, 9.8),
+  ro_text = c(57, 98, 16, 63),
+  ro_table1 = c(56.4, 99.3, 2.2, 66.2)
+)
+rng$ro_model <- round(solve_ro(rng$cav), 1)
+rng |>
+  dplyr::rename(
+    "Scan set" = scans,
+    "Limit" = limit,
+    "Reported Cavg (ng/mL)" = cav,
+    "RO, text (%)" = ro_text,
+    "RO, Table 1 (%)" = ro_table1,
+    "RO, model (%)" = ro_model
+  ) |>
+  knitr::kable()
+
+# The first-scan Cavg range brackets the first-scan occupancy range within a
+# few percentage points; a mis-transcribed EC50 (or a wrong unit) moves the
+# low end by tens of points.
+first <- rng[rng$scans == "First post-dose", ]
+stopifnot(all(abs(first$ro_model - first$ro_text) < 5))
+```
+
+The first post-dose scans (2-24 h, 82% mean occupancy) agree with the
+reported range at both ends. For the second post-dose scans the paper's own
+numbers disagree: the text gives 16-63% (and says the two excluded scans had
+occupancies of 16 and 18%), while Table 1 lists 2.2-66.2% and no 16 or 18%.
+Which two scans had an unquantifiable Cavg is not stated, so the second-scan
+row is shown for information only.
+
+## Table 1 occupancies inverted to concentration
+
+Inverting the model gives the Cavg the typical curve needs to produce each
+occupancy of Table 1, `CAV = EC50 * RO / (100 - RO)`.
+
+```{r inverted}
+tab1 <- data.frame(
+  subject = sprintf("%02d", 1:10),
+  dose_mg = c(100, 25, 100, 100, 100, 25, 12.5, 12.5, 6.25, 6.25),
+  time_h = c(24, 2, 6, 6, 2, 2, 2, 2, 2, 2),
+  ro = c(69.6, 86.0, 96.7, 95.8, 99.3, 87.4, 91.6, 73.0, 56.4, 66.5)
+)
+tab1$cav_implied <- round(3.1 * tab1$ro / (100 - tab1$ro), 1)
+tab1 |>
+  dplyr::rename(
+    "Subject" = subject,
+    "Dose (mg)" = dose_mg,
+    "Time post dose (h)" = time_h,
+    "RO, first scan (%)" = ro,
+    "Implied Cavg (ng/mL)" = cav_implied
+  ) |>
+  knitr::kable()
+```
+
+Nine of the ten implied concentrations fall inside the reported first-scan
+Cavg range of 3.6-189.23 ng/mL, and the lowest (4.0 ng/mL at 56.4%) is close
+to its lower limit. Subject 05 (99.3% at 2 h after 100 mg) would need about
+440 ng/mL, more than twice the highest measured Cavg; on the flat top of the
+curve a fraction of a percent of occupancy error is a large concentration
+difference, which is the scatter a typical-value curve does not carry.
+
+## PKNCA
+
+No padsevonil PK model is reported in the paper, and none is in nlmixr2lib, so
+there is no concentration-time profile to analyse with PKNCA. `CAV` is an
+input: supply the measured or model-predicted average concentration over the
+PET scan.
+
+# Assumptions and deviations
+
+- **Maximal occupancy fixed at 100%.** The paper prints only the EC50 and
+  EC90 of its Emax model. Occupancy cannot exceed 100%, the observed
+  occupancies reach 99.3% (Table 1), and the printed EC50 reproduces the
+  first-scan occupancy range at 100%, so `lemax` is fixed at log(100). The
+  question has been put to the authors.
+- **Hill coefficient 1.** Not printed; the printed EC90 is exactly nine times
+  the EC50, which holds only for a hyperbolic Emax.
+- **No variability.** The paper calls the analysis a population analysis but
+  reports no inter-individual variability or residual error, so the model is
+  a typical-value curve. The output `ro` has no residual-error line.
+- **Occupancy summaries disagree between the text and Table 1** for the second
+  post-dose scans (text 41.2 +/- 21.2%, 16-63%; Table 1 mean 39.2%, SD 26.3%,
+  2.2-66.2%), and the two scans the Results exclude (occupancies 16 and 18%)
+  do not appear in Table 1. The EC50 is used as printed; Table 1 is used only
+  for the consistency checks above.
+- **CBF results not packaged.** The ASL analysis is Wilcoxon tests, Cohen's d
+  effect sizes and a Spearman correlation between thalamic CBF change and
+  Cavg (rho = -0.59); there is no fitted concentration-CBF model.
+- **Errata.** Europe PMC lists no erratum or corrigendum for this article
+  (checked December 2026).
