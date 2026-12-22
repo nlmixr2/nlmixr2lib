@@ -1,0 +1,217 @@
+---
+title: "Ceftaroline for Mycobacterium abscessus lung disease (Ferro 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ceftaroline for Mycobacterium abscessus lung disease (Ferro 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Ferro 2025 tested ceftaroline-avibactam against *Mycobacterium abscessus* (MAB)
+in a hollow fiber system model of MAB lung disease (HFS-MAB), dosing eight
+ceftaroline target exposures twice daily for 28 days. The pharmacokinetic-
+pharmacodynamic index linked to microbial kill was the 0-24 h area under the
+concentration-time curve to MIC ratio (AUC0-24/MIC), chosen over %T>MIC by
+corrected Akaike information criteria on every sampling day (Supplementary
+Data Table S2).
+
+This package contributes one model:
+
+* `Ferro_2025_ceftaroline_hfs`: the hollow-fiber exposure-response fit. For
+  each sampling day (1, 2, 3, 5, 7, 10, 14 and 21) the total MAB burden is an
+  inhibitory sigmoid Emax curve of log10 CFU/mL against AUC0-24/MIC, fitted
+  separately per day (Supplementary Data Table S3, Figure 3A).
+
+* Citation: `r rxode2::rxode(readModelDb("Ferro_2025_ceftaroline_hfs"))$reference`
+* Article: <https://doi.org/10.5588/ijtldopen.25.0173> (open access, PMC12435454)
+
+```{r load-models}
+mod_hfs <- readModelDb("Ferro_2025_ceftaroline_hfs")
+```
+
+# Population
+
+This is not a fitted patient cohort: the model is an in vitro
+exposure-response fit. Eight HFS-MAB units (cellulosic cartridges, FiberCell
+Systems) were inoculated with the MAB reference strain ATCC 19977 in
+logarithmic-phase growth. Ceftaroline was infused over 1 h every 12 h with a
+3 h half-life (matching the human intrapulmonary half-life), with avibactam
+(about 1 mg/L equivalent) co-infused; the inflow rate was 0.4 mL/min. Eight
+target exposures spanned AUC0-24/MIC 0 to about 15 (0 to 100 %T>MIC). Bacterial
+burden (total and ceftaroline-resistant) was sampled in the peripheral
+compartment on days 0, 1, 2, 3, 5, 7, 10, 14, 21 and 28.
+
+The ceftaroline-avibactam MIC of the strain was 16 mg/L (Supplementary Data
+Table S1; the Methods confirm it through the 3x MIC = 48 mg/L resistance
+plates). The day-0 bacterial burden (B0, stasis) was about 8.85 log10 CFU/mL,
+and the maximal observed kill was 0.72 log10 CFU/mL below stasis.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Structure | per-day inhibitory sigmoid Emax of burden vs AUC0-24/MIC | Methods, "PK/PD analyses"; Figure 3A |
+| Exposure index | AUC0-24/MIC = `AUC_CEFTAROLINE` / `mic` | Methods; Figure 3A x-axis |
+| `mic` | 16 mg/L (fixed) | Supplementary Data Table S1; Methods (3x MIC = 48 mg/L) |
+| `le0_cfu_d*` (Econ) | per day, 7.727-10.330 | Supplementary Data Table S3, microbial kill, Econ |
+| `lemax_cfu_d*` (Emax) | per day, 1.582-5.052 | Supplementary Data Table S3, microbial kill, Emax |
+| `lhill_cfu_d*` (H) | per day, 0.721-5.693 | Supplementary Data Table S3, microbial kill, H |
+| `lec50_cfu_d*` (EC50) | per day, 2.709-7.713 | Supplementary Data Table S3, microbial kill, EC50 AUC/MIC |
+| Total burden equation | log_cfu = Econ - Emax X^H / (X^H + EC50^H) | Methods, "PK/PD analyses" (inhibitory sigmoid Emax) |
+| `addSd_log_cfu` | 0 (fixed) | Table S3 reports per-estimate SE and r2 only |
+
+# Hollow fiber exposure-response
+
+## Table S3 internal consistency
+
+Ferro 2025 reports that the per-day EC50 estimates were similar (coefficient
+of variation 38.2%), so they were aggregated to AUC0-24/MIC 4.55 +/- 0.61
+(the EC80 was 9.84 +/- 1.32). Both the aggregate EC50 and the 38.2% CV follow
+exactly from the eight packaged per-day EC50 parameters, read here from the
+day-selected `ec50_cfu` and `hill_cfu` outputs of a one-row-per-day solve.
+
+```{r ec50-aggregate}
+solve_hfs <- function(events) {
+  withCallingHandlers(
+    rxode2::rxSolve(mod_hfs, events = events, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("omega", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+}
+
+days <- c(1, 2, 3, 5, 7, 10, 14, 21)
+# Any non-zero exposure selects each day's parameter set; read it back.
+day_sim <- solve_hfs(data.frame(
+  id = seq_along(days), time = days, evid = 0L, cmt = NA_integer_, dvid = 1L,
+  AUC_CEFTAROLINE = 16
+))
+ec50 <- day_sim$ec50_cfu
+hill <- day_sim$hill_cfu
+
+cv <- function(x) 100 * sd(x) / mean(x)
+summ <- c(mean_ec50 = mean(ec50), cv_ec50 = cv(ec50))
+round(summ, 2)
+stopifnot(
+  # Structural: a mis-transcribed EC50 moves the mean; the paper prints 4.55.
+  abs(summ[["mean_ec50"]] - 4.55) < 0.02,
+  # The paper prints the day-to-day EC50 CV as 38.2%.
+  abs(summ[["cv_ec50"]] - 38.2) < 0.1
+)
+```
+
+## Per-day EC80 relationship
+
+For an inhibitory sigmoid Emax curve, the exposure giving 80% of Emax is
+EC80 = EC50 x 4^(1/H), and at that exposure the fraction of Emax reached is
+exactly 0.8 on every sampling day. Solving the packaged model at each day's
+EC80 confirms the sigmoid implementation.
+
+```{r ec80-check}
+ec80 <- ec50 * 4^(1 / hill)
+
+ec80_events <- data.frame(
+  id = seq_along(days), time = days, evid = 0L, cmt = NA_integer_, dvid = 1L,
+  AUC_CEFTAROLINE = ec80 * 16
+)
+ec80_sim <- solve_hfs(ec80_events)
+ec80_chk <- data.frame(
+  day = days,
+  ec50 = ec50,
+  ec80 = ec80,
+  fraction_of_emax = (ec80_sim$e0_cfu - ec80_sim$log_cfu) / ec80_sim$emax_cfu
+)
+ec80_chk |>
+  dplyr::rename(
+    "Day" = day, "EC50 (AUC0-24/MIC)" = ec50, "EC80 = EC50 x 4^(1/H)" = ec80,
+    "Fraction of Emax at EC80" = fraction_of_emax
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(all(abs(ec80_chk$fraction_of_emax - 0.8) < 1e-6))
+```
+
+The pooled EC80 that Ferro 2025 reports (AUC0-24/MIC 9.84) corresponds to a
+pooled Hill coefficient near 1.8 (9.84 / 4.55 = 2.16 = 4^(1/1.80)); the
+per-day EC80s above range more widely because the per-day Hill coefficients do.
+
+## Replicating Figure 3A
+
+```{r hfs-curves}
+x_grid <- seq(0, 15, by = 0.05)
+curve_events <- expand.grid(x = x_grid, day = days) |>
+  mutate(
+    id = seq_len(n()), time = day, evid = 0L, cmt = NA_integer_, dvid = 1L,
+    AUC_CEFTAROLINE = x * 16
+  )
+curves <- solve_hfs(curve_events |> select(id, time, evid, cmt, dvid, AUC_CEFTAROLINE)) |>
+  mutate(x = curve_events$x, day = factor(curve_events$day, levels = days))
+```
+
+```{r fig3a, fig.cap = "Replicates Figure 3A of Ferro 2025: total M. abscessus burden versus ceftaroline AUC0-24/MIC by sampling day (Table S3 parameters). Dotted line: stasis B0 (about 8.85 log10 CFU/mL)."}
+ggplot(curves, aes(x, log_cfu, colour = day)) +
+  geom_line() +
+  geom_hline(yintercept = 8.85, linetype = "dotted") +
+  coord_cartesian(ylim = c(0, 11)) +
+  labs(x = "Ceftaroline AUC0-24/MIC", y = "log10 CFU/mL", colour = "Day")
+```
+
+Each day's curve starts at its drug-free burden Econ (7.7 to 10.3 log10
+CFU/mL) and declines to the Econ - Emax plateau as exposure rises, reproducing
+the biphasic family of curves in Figure 3A. The curves are concentration-
+driven: Emax is not reached until well above the MIC, consistent with the
+paper's conclusion that ceftaroline efficacy is AUC0-24/MIC-linked rather than
+time-linked.
+
+# Assumptions and deviations
+
+* **Resistant-subpopulation layer not packaged.** Ferro 2025 also fit the
+  ceftaroline-resistant subpopulation as a quadratic of AUC0-24/MIC
+  (Figure 3B). Those per-day quadratic coefficients are not tabulated, and the
+  figure cannot be digitised faithfully: it draws eight overlapping day curves
+  whose colours collide (days 7 and 14 are the same blue, days 2 and 3 the
+  same red, day 1 is maroon and day 21 black), so individual curves cannot be
+  separated by colour. Supplementary Data Table S3 reports only the resistant
+  percentage in the non-treated control and the AUC0-24/MIC at the nadir per
+  day, which is a two-parameter summary of a three-coefficient quadratic and
+  does not pin it. The maintainers therefore packaged only the microbial-kill
+  model and did not fabricate the resistant quadratics. The paper's headline
+  resistance result is retained in the model's `population$notes`: the nadir
+  (lowest resistant percentage) is at AUC0-24/MIC 2.569 +/- 0.651.
+* **Only the AUC0-24/MIC index is packaged.** Ferro 2025 also computed %T>MIC
+  equivalents (EC50 %T>MIC 39.75, EC80 %T>MIC 66.50), but the per-day sigmoid
+  Emax fits in Table S3 are tabulated only for AUC0-24/MIC, which was the index
+  chosen by corrected AIC. A per-day %T>MIC model could not be built from the
+  reported values.
+* **Model defined only at the sampling days and the tested exposures.** Each
+  sampling day was fitted independently. The packaged model picks the day's
+  parameter set from the simulation time (cut points at the midpoints 1.5,
+  2.5, 4, 6, 8.5, 12 and 17.5 days), so values between sampling days are a step
+  function, not an interpolation. Predictions beyond the tested AUC0-24/MIC
+  range of about 15 extrapolate the Emax plateaus.
+* **Ceftaroline-avibactam exposure.** Avibactam (about 1 mg/L equivalent) was
+  co-infused throughout, so the exposure and the MIC (16 mg/L) are for the
+  ceftaroline-avibactam combination, not ceftaroline alone (MIC 32 mg/L). A
+  model supplying a ceftaroline-alone exposure would need the 32 mg/L MIC.
+* **Absolute AUC plus MIC.** Exposure is carried as the daily AUC
+  (`AUC_CEFTAROLINE`, mg*h/L) divided by the strain MIC of 16 mg/L, not as a
+  ratio column, following the `AUCMIC_TYLO` convention.
+* **No residual error.** Table S3 reports only the standard error of each
+  estimate and the fit r2, so the residual SD is fixed at 0 and the model is
+  deterministic (typical-value simulation).
+* **The microbial-kill model is an exposure-response surface, not a time-kill
+  model.** The reported maximal kill of 0.72 log10 CFU/mL below stasis is an
+  observed net effect over the 28-day time-kill curves (Figure 2), not a
+  plateau of the per-day exposure-response fits, which describe burden against
+  exposure at a fixed sampling day.
+```

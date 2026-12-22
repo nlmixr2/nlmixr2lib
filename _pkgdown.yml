@@ -1908,6 +1908,8 @@ navbar:
         href: articles/Riccobene_2016_ceftaroline.html
       - text: "Ceftaroline (Riccobene 2017)"
         href: articles/Riccobene_2017_ceftaroline.html
+      - text: "Ceftaroline hfs (Ferro 2025)"
+        href: articles/Ferro_2025_ceftaroline.html
       - text: "Ceftazidime (Bulitta 2010)"
         href: articles/Bulitta_2010_ceftazidime.html
       - text: "Ceftazidime (Chen 2025)"
@@ -12395,6 +12397,7 @@ articles:
   - articles/FernandezRubio_2025_ceftriaxone
   - articles/FernandezTeruel_2024_capivasertib
   - articles/FernandezTeruel_2025_capivasertib
+  - articles/Ferro_2025_ceftaroline
   - articles/Ferron_2013_cabazitaxel
   - articles/Fiandaca_2025_mRNABiTE
   - articles/Fidler_2018_olopatadine
