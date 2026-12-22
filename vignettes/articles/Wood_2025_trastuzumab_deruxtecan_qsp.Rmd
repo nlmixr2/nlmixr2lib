@@ -1,0 +1,356 @@
+---
+title: "Stroma- vs cancer-targeting ADCs (Wood 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Stroma- vs cancer-targeting ADCs (Wood 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wood_2025_trastuzumab_deruxtecan_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wood_2025_trastuzumab_deruxtecan_qsp"))$description`
+* Article: [PLoS Comput Biol 2025;21(8):e1012839](https://doi.org/10.1371/journal.pcbi.1012839)
+
+Wood and colleagues built a mechanistic (quantitative systems pharmacology)
+model to ask whether an antibody-drug conjugate (ADC) that targets an antigen on
+**stromal** cells in the tumor microenvironment can outperform a conventional
+**cancer-cell**-targeting ADC when the target antigen is expressed
+heterogeneously. The model is parametrized for trastuzumab deruxtecan (T-DXd),
+with the released payload DXd represented by exatecan pharmacokinetics (DXd has
+no standalone clinical PK).
+
+The paper presents three related models, implemented by the authors as a single
+SimBiology project switched by two flags:
+
+* **One-Cell Type Model** (`flag_one_cell = 1`, `flag_recruitment = 0`): a
+  cancer-targeting ADC against a tumor in which every cell is antigen-positive
+  (Ag+). Homogeneous target expression.
+* **Independent Growth Bystander Model** (`flag_one_cell = 0`,
+  `flag_recruitment = 0`): a cancer-targeting ADC against a tumor of
+  antigen-positive and antigen-negative (Ag-) cancer cells that grow
+  independently. Heterogeneous target expression.
+* **Recruitment Bystander Model** (`flag_one_cell = 0`, `flag_recruitment = 1`):
+  a stroma-targeting ADC. Ag+ cells are stromal cells recruited into the tumor
+  by the Ag- cancer cells; the ratio of the two populations settles to a
+  steady state in the absence of treatment.
+
+This vignette ships a single model file that encodes all three via the two
+flags. The default parametrization is the One-Cell Type Model.
+
+# Population
+
+This is not a fitted population model. It is a deterministic mechanistic model
+with literature-sourced, fixed parameters: no between-subject variability and no
+residual error. The ADC disposition parameters are trastuzumab-like (two
+compartments; S1 Text Table D reference [7]); the released-payload disposition
+uses exatecan PK (reference [8]); the tumor binding, trafficking, and killing
+parameters are from the T-DXd / NCI-N87 cell-line literature (reference [1]) and
+related ADC-penetration work (reference [4]). The reference regimen is 5.4 mg/kg
+IV every three weeks, the approved T-DXd schedule; with a body mass of 80 kg
+(the authors' value) this is approximately 2811 nmol of ADC per dose.
+
+The metadata are available programmatically via
+`readModelDb("Wood_2025_trastuzumab_deruxtecan_qsp")()$population`.
+
+# Source trace
+
+Every parameter is taken from S1 Text Table D of Wood 2025 and cross-checked
+against the authors' deposited SimBiology project (S1 Model File); the ODE
+structure is from S1 Text Sections 1.5-1.7 and the deposited reaction rate
+laws. The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in
+`inst/modeldb/specificDrugs/Wood_2025_trastuzumab_deruxtecan_qsp.R`.
+
+| Parameter / equation | Value | Source |
+|----------------------|-------|--------|
+| `Vce_ADC`, `Vpe_ADC`, `CL_ADC`, `Q_ADC` | 2.77 L, 5.16 L, 0.0175 L/h, 0.0083 L/h | Table D (ADC PK, ref [7]) |
+| `Vce_pay`, `Vpe_pay`, `CL_pay`, `Q_pay` | 10.9 L, 29.79 L, 2.78 L/h, 7.45 L/h | Table D (payload PK = exatecan, ref [8]) |
+| `kon3d`, `kon2d`, `koff` | 2.556 /nM/h, 731.7 um^2/molecule/h, 1.26 /h | Table D |
+| `kint`, `kdeg`, `kdc` | 0.1188 /h, 0.4572 /h, 0 /h | Table D |
+| `P_ADC_cap`, `P_pay_cap`, `Pmemb`, `Pmemb_Agneg` | 10.8, 3600, 123.2, 123.2 um/h | Table D |
+| `RKrogh`, `Rcap`, `Vcell`, `rho` | 75 um, 8 um, 2e-12 L/cell, 1e6 molecule/cell | Table D |
+| `eps_ADC`, `eps_pay` | 0.24, 0.44 | Table D |
+| `k_exp`, `k_lin`, `psi` | 0.0012 /h, 2.5875e-5 L/h, 20 | Table D |
+| `vmax`, `vmax_Agneg`, `hill_n`, `IC50` | 0.01 /h, 0.01 /h, 2, 2.7e-11 nmol/cell | Table D |
+| `kt`, `DAR0`, `Vtu_init`, `delta` | 0.25 /h, 8, 0.0016 L, 4 | Table D |
+| PK ODEs | n/a | S1 Text 1.5.3 + deposited reactions |
+| Tumor binding / avidity / trafficking ODEs | n/a | S1 Text 1.5.1, 1.6 + deposited reactions |
+| Exponential-linear growth + damaged-cell transit | n/a | S1 Text 1.5.1, ref [20] |
+| Initial conditions | n/a | S1 Text 1.7 |
+
+# Simulation setup
+
+The reference regimen is 5.4 mg/kg Q3W to day 84 (four doses, the schedule the
+paper simulates). The ADC bolus is given into the central ADC compartment
+(`A_ce`) in nanomoles.
+
+```{r setup-sim}
+mod <- readModelDb("Wood_2025_trastuzumab_deruxtecan_qsp")
+
+body_mass_kg <- 80 # authors' value (S1 Model File)
+adc_mw <- 153702 # g/mol (Table D)
+dose_nmol <- 5.4 * body_mass_kg * 1e-3 / adc_mw * 1e9
+dose_nmol
+
+tmax_h <- 2016 # day 84
+events <- rxode2::et(amt = dose_nmol, cmt = "A_ce", ii = 504, addl = 3) |>
+  rxode2::et(seq(0, tmax_h, by = 12))
+
+# Solve one scenario by overriding the two flags (and, for the bystander
+# models, the initial Ag-:Ag+ ratio delta).
+solve_scenario <- function(flag_one_cell, flag_recruitment, delta = 4) {
+  rxode2::rxSolve(
+    mod, events,
+    params = c(
+      flag_one_cell = flag_one_cell,
+      flag_recruitment = flag_recruitment,
+      delta = delta
+    ),
+    atol = 1e-9, rtol = 1e-9,
+    returnType = "data.frame"
+  )
+}
+
+pct_change <- function(df) {
+  v0 <- df$tumor_volume[df$time == 0][1]
+  100 * (df$tumor_volume - v0) / v0
+}
+```
+
+# Replicate Figure 2
+
+## Figure 2A - One-Cell Type Model: tumor regression
+
+With homogeneous target expression, the cancer-targeting ADC drives durable
+tumor regression. The paper reports an approximately 97% reduction in tumor
+volume at day 84.
+
+```{r fig2a}
+one_cell <- solve_scenario(1, 0)
+one_cell$pct <- pct_change(one_cell)
+
+ggplot(one_cell, aes(time / 24, pct)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_line(linewidth = 0.9, colour = "#1b7837") +
+  labs(
+    x = "Time (days)", y = "Tumor volume change (%)",
+    title = "Figure 2A - One-Cell Type Model",
+    caption = "Replicates Figure 2A of Wood 2025: homogeneous Ag+ tumor shrinks."
+  )
+
+onecell_day84 <- tail(one_cell$pct, 1)
+onecell_day84
+```
+
+## Figure 2B - Independent Growth Bystander Model: regrowth
+
+When Ag+ and Ag- cancer cells grow independently, the tumor initially shrinks
+but regrows, driven by the Ag- population. A higher initial fraction of Ag+
+cells delays regrowth. `delta` is the initial Ag-:Ag+ ratio, so smaller `delta`
+means a higher Ag+ fraction.
+
+```{r fig2b}
+ind_ratios <- tibble::tribble(
+  ~delta, ~label,
+  4, "20% Ag+",
+  1, "50% Ag+",
+  0.25, "80% Ag+"
+)
+
+ind <- ind_ratios |>
+  rowwise() |>
+  reframe({
+    d <- solve_scenario(0, 0, delta)
+    tibble(time = d$time, pct = pct_change(d), label = label)
+  })
+
+ggplot(ind, aes(time / 24, pct, colour = label)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (days)", y = "Tumor volume change (%)", colour = "Initial Ag+",
+    title = "Figure 2B - Independent Growth Bystander Model",
+    caption = "Replicates Figure 2B of Wood 2025: tumor eventually regrows."
+  )
+```
+
+## Figure 2C - Recruitment Bystander Model: durable suppression
+
+For a stroma-targeting ADC, Ag+ (stromal) cells are continuously recruited by
+the remaining Ag- cancer cells, so durable regression is achievable when the
+initial Ag+ fraction is sufficiently high.
+
+```{r fig2c}
+rec_ratios <- tibble::tribble(
+  ~delta, ~label,
+  4, "20% Ag+",
+  1, "50% Ag+",
+  0.25, "80% Ag+",
+  0.111, "90% Ag+"
+)
+
+rec <- rec_ratios |>
+  rowwise() |>
+  reframe({
+    d <- solve_scenario(0, 1, delta)
+    tibble(time = d$time, pct = pct_change(d), label = label)
+  })
+
+ggplot(rec, aes(time / 24, pct, colour = label)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (days)", y = "Tumor volume change (%)", colour = "Initial Ag+",
+    title = "Figure 2C - Recruitment Bystander Model",
+    caption = "Replicates Figure 2C of Wood 2025: durable suppression at high Ag+."
+  )
+```
+
+## Figure 2D - intracellular payload is higher in Ag+ cells
+
+In the bystander setting, payload released inside Ag+ cells diffuses down its
+concentration gradient into Ag- cells, so the intracellular payload per cell is
+always higher in Ag+ cells. This is what makes Ag+ cells more sensitive and
+leaves Ag- cells to drive regrowth in the Independent Growth model.
+
+```{r fig2d}
+byst <- solve_scenario(0, 0, delta = 1)
+byst_long <- byst |>
+  transmute(
+    time = time / 24,
+    `Ag+ cells` = P_int_tu / (cell_tu + cell_2_tu + cell_3_tu + cell_4_tu),
+    `Ag- cells` = P_int_Ag_neg_tu /
+      (cell_Ag_neg_tu + cell_2_Ag_neg_tu + cell_3_Ag_neg_tu + cell_4_Ag_neg_tu)
+  ) |>
+  pivot_longer(-time, names_to = "population", values_to = "payload_per_cell")
+
+ggplot(byst_long, aes(time, payload_per_cell, colour = population)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (days)", y = "Intracellular payload per cell (nmol/cell)",
+    colour = NULL,
+    title = "Figure 2D - intracellular payload per cell",
+    caption = "Replicates Figure 2D of Wood 2025: payload is higher in Ag+ cells."
+  )
+```
+
+# Quantitative validation gates
+
+The solve is deterministic (no random effects), so the paper's reported
+percentages are reproduced directly. The paper states:
+
+* One-Cell Type Model, default permeability: tumor volume reduced by
+  **~97%** at day 84.
+* Independent Growth Bystander Model, default simulation: **94% tumor growth**.
+* Recruitment Bystander Model, default permeability: **23% reduction** in tumor
+  volume.
+
+The "default" bystander simulations in the permeability analysis use an initial
+Ag-:Ag+ ratio of 1 (50% Ag+).
+
+```{r gates}
+onecell_day84 <- tail(solve_scenario(1, 0)$tumor_volume, 1) /
+  solve_scenario(1, 0)$tumor_volume[1]
+onecell_pct <- 100 * (onecell_day84 - 1)
+
+ind_default <- solve_scenario(0, 0, delta = 1)
+ind_pct <- tail(pct_change(ind_default), 1)
+
+rec_default <- solve_scenario(0, 1, delta = 1)
+rec_pct <- tail(pct_change(rec_default), 1)
+
+gate_tbl <- tibble::tibble(
+  Scenario = c("One-Cell Type", "Independent Growth (50% Ag+)", "Recruitment (50% Ag+)"),
+  `Paper (%)` = c(-97, 94, -23),
+  `Model (%)` = round(c(onecell_pct, ind_pct, rec_pct), 1)
+)
+knitr::kable(gate_tbl, caption = "Day-84 tumor volume change: model vs Wood 2025.")
+
+# Ag+ fraction falls monotonically in the Independent Growth model (regrowth is
+# driven by Ag- cells), but is preserved in the Recruitment model (stromal Ag+
+# cells keep being recruited).
+ind_fracpos_end <- tail(ind_default$frac_Agpos, 1)
+rec_fracpos_end <- tail(rec_default$frac_Agpos, 1)
+
+stopifnot(
+  # No numerical failure anywhere.
+  !anyNA(one_cell$tumor_volume),
+  !anyNA(ind_default$tumor_volume),
+  !anyNA(rec_default$tumor_volume),
+  # One-Cell Type: deep durable regression, matching ~97% (bound wide enough
+  # for across-build ODE-solver differences; the structural value is ~-96.6%).
+  onecell_pct < -90, abs(onecell_pct - (-97)) < 6,
+  # Independent Growth at 50% Ag+: net tumor GROWTH near +94%.
+  ind_pct > 50, abs(ind_pct - 94) < 8,
+  # Recruitment at 50% Ag+: net REDUCTION near -23%.
+  rec_pct < 0, abs(rec_pct - (-23)) < 8,
+  # Ag+ depleted under Independent Growth, preserved under Recruitment.
+  ind_fracpos_end < 0.05,
+  rec_fracpos_end > 0.2
+)
+```
+
+# ADC plasma pharmacokinetics (sanity check)
+
+The ADC uses a standard two-compartment disposition. The first observed plasma
+concentration equals dose / central volume, and the concentration declines
+multi-exponentially. The paper reports no NCA table for this in-silico model, so
+no PKNCA comparison is made.
+
+```{r pk-sanity}
+pk <- solve_scenario(1, 0)
+c0 <- pk$Cadc[pk$time == 0][1]
+expected_c0 <- dose_nmol / 2.77 # dose / Vce_ADC
+stopifnot(abs(c0 - expected_c0) / expected_c0 < 1e-6)
+
+ggplot(subset(pk, time <= 504), aes(time, Cadc)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "ADC plasma concentration (nM)",
+    title = "ADC plasma PK over one dosing interval"
+  )
+```
+
+# Assumptions and deviations
+
+- **Payload PK uses exatecan.** DXd (the released payload) has no standalone
+  clinical PK, so the authors used the closely related exatecan's two-compartment
+  disposition (Table D, reference [8]); DXd is a derivative of exatecan.
+- **Body mass 80 kg.** The 5.4 mg/kg dose is converted to an absolute
+  nanomole amount using the authors' body mass of 80 kg (read from the deposited
+  SimBiology project; it is not printed in Table D).
+- **Linear growth rate precision.** Table D rounds `kd,lin` to 2.6e-5 L/h; the
+  deposited SimBiology project carries 2.5875e-5 L/h, which is the value used
+  here.
+- **Cross-linking rate `kon2d`.** Table D reports the computed value 731.7
+  um^2/molecule/h directly; the deposited project recomputes it from `kon3d` and
+  the inter-Fab-arm distance. Both give the same number; the tabulated value is
+  used, with the molecule-to-nanomole conversion applied in the cross-linking
+  rate law exactly as in the deposited model.
+- **Average-DAR dose events omitted.** With spontaneous linker deconjugation off
+  (`kdc = 0`, the default used for every figure except Figure 4), the average
+  drug-to-antibody ratio stays at its starting value of 8, and the authors'
+  discrete DAR-update event at each dose (S1 Text Eq 13) is a no-op. The
+  packaged model therefore omits that event. To reproduce the Figure 4
+  linker-stability analysis (`kdc > 0`), the average-DAR reset at each dose must
+  be added via events, as the authors did.
+- **Flag-switched single file.** The paper's three models are shipped as one
+  model file switched by `flag_one_cell` and `flag_recruitment`, matching the
+  authors' single-project implementation. The unused `flag independent doubling`
+  switch from the deposited project is not included.
+- **No NCA / PKNCA.** This is a deterministic tumor-dynamics model, not a popPK
+  dataset; validation is against the paper's published tumor-volume percentages
+  (Figure 2) rather than NCA metrics.
+- As of this writing (December 2026) there is no correction notice for Wood 2025.

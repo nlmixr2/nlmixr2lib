@@ -10464,6 +10464,8 @@ navbar:
         href: articles/deVriesSchultink_2018_cardiotoxicity.html
       - text: "Trastuzumab breast pbpk (Salgado 2022)"
         href: articles/Salgado_2022_antibody_tumor_lymph_node_pbpk.html
+      - text: "Trastuzumab deruxtecan qsp (Wood 2025)"
+        href: articles/Wood_2025_trastuzumab_deruxtecan_qsp.html
       - text: "Trastuzumab esophagogastric pbpk (Salgado 2022)"
         href: articles/Salgado_2022_antibody_tumor_lymph_node_pbpk.html
       - text: "Trastuzumab mouse (Tosca 2023)"
@@ -14872,6 +14874,7 @@ articles:
   - articles/Wolowich_2025_thc_heart_rate
   - articles/Wong_2025_efanesoctocog
   - articles/Wong_2026_ginisortamab
+  - articles/Wood_2025_trastuzumab_deruxtecan_qsp
   - articles/Wright_2013_allopurinol
   - articles/Wright_2016_allopurinol
   - articles/Wright_2025_colchicine
