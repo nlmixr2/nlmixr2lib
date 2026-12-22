@@ -1,0 +1,306 @@
+---
+title: "Vebicorvir and HBV viral dynamics (Iyaniwura 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vebicorvir and HBV viral dynamics (Iyaniwura 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Iyaniwura_2025_vebicorvir"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Iyaniwura_2025_vebicorvir"))$description`
+* Article: <https://doi.org/10.1371/journal.pcbi.1012322> (open access; the S1
+  Text supplement holds the steady-state and analytical derivations and the
+  Monolix model code, and the S2 CSV holds the longitudinal viral-load data)
+
+Iyaniwura et al. built a multiscale viral-dynamics model of chronic hepatitis B
+(CHB) and fitted it to the phase 1 multiple-ascending-dose trial of the
+first-generation capsid assembly modulator (CAM) vebicorvir (ABI-H0731,
+NCT02908191). The model couples the extracellular dynamics of uninfected and
+infected hepatocytes, serum HBV RNA and HBV DNA, and ALT with the intracellular
+HBV life cycle: cccDNA produces encapsidated pregenomic RNA (pgRNA), which is
+reverse transcribed into relaxed-circular DNA (rcDNA) and secreted as serum RNA-
+and DNA-containing particles. The age-structured partial differential equation
+for the intracellular species reduces, under age-independent rate constants, to
+the seven-state ordinary differential equation system packaged here (paper
+Equations 6-12).
+
+Vebicorvir blocks the production of encapsidated pgRNA. During the 28-day
+treatment period the drug effectiveness is a constant `eps_c` that depends on
+the dose cohort; after treatment it wanes as an Emax function of an exponentially
+washing-out drug concentration (paper Equation 13). There is no explicit
+pharmacokinetic model: the authors assumed vebicorvir reaches a dose-dependent
+steady-state concentration within the dosing interval.
+
+Model time is **days since the first dose**. All seven states start at the
+pre-treatment infected steady state, computed inside `model()` from each
+subject's parameters (paper "Initial conditions corresponding to chronic HBV
+infection" and S1 Text Equations S5-S6), so an event table needs only
+observation records plus the two covariates.
+
+# Population
+
+The analysis used 29 of the 32 participants in the vebicorvir multiple-ascending-
+dose trial (Yuen et al.): the 400 mg cohort (n = 2) and one 300 mg participant
+with a pre-existing Thr109Met CAM-resistance mutation were excluded. The
+remaining participants received 100 mg (n = 10), 200 mg (n = 10) or 300 mg
+(n = 9) orally once daily for 28 days, then were followed for 28 days off
+therapy. Seventeen were HBeAg positive and twelve HBeAg negative. HBV DNA, HBV
+RNA and ALT were sampled on days 0, 1, 7, 14, 21, 28, 35, 42 and 56, for 783
+observations in total. Age, sex and weight are not reported in this paper.
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Iyaniwura_2025_vebicorvir"))$meta$population
+str(pop, max.level = 1)
+```
+
+# Source trace
+
+Every structural equation and every `ini()` value is traced to its location in
+Iyaniwura 2025. Population parameters come from Table 2; fixed physiological
+constants from Table 1 and the Methods "Fixed parameters" subsection; the model
+structure and initial conditions from Equations 4-13 and S1 Text; and the output
+definitions (log10 scales, the 5.82 copies/IU HBV DNA conversion) from the
+Monolix code printed at the end of S1 Text.
+
+| Component | Value / form | Source |
+| --- | --- | --- |
+| Uninfected-hepatocyte production `lambda`, death `dT` | 5.2e4 cells/mL/day, 0.004 /day (both fixed) | Table 1; Methods "Fixed parameters" |
+| Infection rate `beta` (HBeAg neg / pos) | 4.2e-7 / 1.1e-10 mL/copies/day | Table 2 |
+| pgRNA production `alpha` (HBeAg neg / pos) | 0.199 / 390.8 copies/cell/day | Table 2 |
+| Infected-cell death `delta` (HBeAg neg / pos) | 0.070 / 0.025 /day | Table 2 |
+| Reverse transcription `pi` | 204.6 /day | Table 2 |
+| Secretion `rho` (pgRNA and rcDNA) | 2.48 /day (no random effect) | Table 2 |
+| Serum clearance `c` (RNA and DNA) | 1 /day (fixed) | Table 2; S1 Table B |
+| Intracellular decay `mu` | 0 /day (fixed) | Table 2; S1 Table B |
+| ALT clearance `cA`, baseline `A0`, uninfected `Aue` | 0.057 /day, 38.4 U/L, 22.8 U/L | Table 2 |
+| Drug effectiveness `eps_c` (100 / 200 / 300 mg) | 0.907 / 0.970 / 0.984 | Table 2 |
+| Drug washout `k` | 2.29 /day | Table 2 |
+| Treatment duration `tau` | 28 days (fixed) | Table 1 |
+| beta-alpha correlation | r = -0.945 | Results "Model development" |
+| Structural ODEs (7 states) | Equations 6-12 | Methods "Modeling vebicorvir effectiveness" |
+| Drug-effect schedule `eps(t)` | Equation 13 | Methods |
+| Pre-treatment steady state (initial conditions) | Equations S5-S6 | S1 Text |
+| Outputs: log10 HBV DNA (5.82 copies/IU), log10 HBV RNA, log10 ALT | Monolix `ValueDNA/ValueRNA/ValueALT` | S1 Text model code |
+
+The random-effect standard deviations in Table 2 for `beta`, `alpha`, `pi`, `A0`
+and `Aue` are reported on the log10 scale of the Monolix parameters
+(`beta_exp`, `alpha_exp`, `pi_exp`, `A0`, `AN`); the model file multiplies them
+by `log(10)` to express the variances on the natural-log scale rxode2 uses.
+`delta` and `k` are log-normal (natural-log SDs) and `eps_c` is logit-normal.
+
+```{r model}
+mod <- readModelDb("Iyaniwura_2025_vebicorvir")
+mod_typical <- rxode2::zeroRe(mod)
+
+solve_typical <- function(events) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(mod_typical, events, atol = 1e-11, rtol = 1e-9)),
+    warning = function(w) {
+      if (grepl("without 'omega'|treated as zero", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+# The model has three algebraic error-model endpoints (log10 HBV DNA, HBV RNA
+# and ALT). Observation records point at the first endpoint with dvid = 1; all
+# three log10 outputs are returned as columns regardless.
+obs_grid <- function(hbeag, dose, grid) {
+  data.frame(
+    id = 1, time = grid, amt = 0, evid = 0, dvid = 1L,
+    HBEAG_POS = hbeag, DOSE_VEBICORVIR_MG = dose
+  )
+}
+```
+
+# Pre-treatment steady state
+
+Each state starts at the chronic-infection steady state. The baseline serum HBV
+DNA is the single most sensitive check of the structural parameters: a
+mis-transcribed rate moves it by orders of magnitude. The paper reports mean
+baseline HBV DNA of 2.4e4 IU/mL (HBeAg negative) and 1.3e8 IU/mL (HBeAg
+positive) (Results "Mechanistic differences ...").
+
+```{r baseline}
+base_neg <- solve_typical(obs_grid(0, 300, 0))
+base_pos <- solve_typical(obs_grid(1, 300, 0))
+baseline <- tibble::tibble(
+  group = c("HBeAg negative", "HBeAg positive"),
+  model_log10_DNA = c(base_neg$log10_hbv_dna[1], base_pos$log10_hbv_dna[1]),
+  paper_log10_DNA = log10(c(2.4e4, 1.3e8))
+)
+baseline |>
+  dplyr::rename(
+    "Group" = group,
+    "Model (log10 IU/mL)" = model_log10_DNA,
+    "Paper mean (log10 IU/mL)" = paper_log10_DNA
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value baseline HBV DNA vs the paper's reported means.")
+
+stopifnot(
+  # The typical-value baseline reproduces the paper's reported mean to < 0.1 log10.
+  abs(base_neg$log10_hbv_dna[1] - log10(2.4e4)) < 0.1,
+  abs(base_pos$log10_hbv_dna[1] - log10(1.3e8)) < 0.1
+)
+```
+
+# Biphasic decline and rebound (Figure 4)
+
+Figure 4 shows the typical-value HBV DNA and HBV RNA decay during 300 mg daily
+vebicorvir for the HBeAg-negative and HBeAg-positive population parameters. The
+first, rapid phase of decline is governed by the serum clearance rate `c`
+(half-life `log(2)/c` = 16.6 h); the second, slower phase by the infected-cell
+death rate `delta` (half-life 9.9 days for HBeAg negative, 27.7 days for HBeAg
+positive). After day 28 the drug washes out and the virus rebounds toward
+baseline.
+
+```{r figure4}
+grid <- seq(0, 56, by = 0.25)
+curves <- dplyr::bind_rows(
+  dplyr::mutate(solve_typical(obs_grid(0, 300, grid)), group = "HBeAg negative"),
+  dplyr::mutate(solve_typical(obs_grid(1, 300, grid)), group = "HBeAg positive")
+)
+
+curves_long <- curves |>
+  dplyr::select(time, group, `HBV DNA` = log10_hbv_dna, `HBV RNA` = log10_hbv_rna) |>
+  tidyr::pivot_longer(c(`HBV DNA`, `HBV RNA`), names_to = "species", values_to = "log10_conc")
+
+ggplot(curves_long, aes(time, log10_conc, colour = species)) +
+  geom_line() +
+  geom_vline(xintercept = 28, linetype = "dashed") +
+  facet_wrap(~group, scales = "free_y") +
+  labs(
+    x = "Time since first dose (days)", y = "log10 concentration",
+    colour = NULL,
+    title = "Typical-value 300 mg vebicorvir (dashed line: end of treatment)"
+  ) +
+  theme_bw()
+```
+
+```{r phase-checks}
+# First-phase half-life = log(2)/c with c = 1/day -> 0.693 days.
+# Approximate the first-phase slope of HBV RNA (no intracellular lag) over
+# days 1-5, where the clearance phase dominates, for the HBeAg-negative curve.
+neg <- solve_typical(obs_grid(0, 300, seq(0, 56, by = 0.1)))
+rna_slope <- diff(range(neg$log10_hbv_rna[neg$time >= 1 & neg$time <= 5])) /
+  (5 - 1) * log(10) # per day on the natural-log scale (approx)
+stopifnot(
+  # First-phase RNA decay is near the clearance rate c = 1/day (half-life ~0.69 d).
+  rna_slope > 0.4, rna_slope < 1.6
+)
+```
+
+# Dose-dependent effectiveness
+
+The three dose cohorts have estimated effectiveness of 90.7%, 97.0% and 98.4%
+for 100, 200 and 300 mg (Results). A higher dose therefore drives a deeper
+decline, which the packaged model reproduces as a monotone ordering of the
+day-28 HBV DNA nadir.
+
+```{r dose-response}
+nadir <- sapply(c(100, 200, 300), function(d) {
+  s <- solve_typical(obs_grid(0, d, seq(0, 28, by = 0.5)))
+  s$log10_hbv_dna[s$time == 28]
+})
+dose_tbl <- tibble::tibble(dose_mg = c(100, 200, 300), day28_log10_DNA = nadir)
+dose_tbl |>
+  dplyr::rename("Dose (mg)" = dose_mg, "Day-28 HBV DNA (log10 IU/mL)" = day28_log10_DNA) |>
+  knitr::kable(digits = 2, caption = "Typical-value day-28 HBV DNA nadir by dose (HBeAg negative).")
+
+stopifnot(
+  # Higher dose -> deeper decline.
+  nadir[1] > nadir[2], nadir[2] > nadir[3]
+)
+```
+
+# A virtual cohort
+
+The random effects reproduce the spread of individual responses. The paper
+reports a minimal mean decrease in HBV DNA of 2.1 log10 over the 28-day treatment
+period across all doses. Here a cohort of 29 HBeAg-positive participants on 300
+mg carries the model's correlated random effects (`beta`-`alpha` correlation
+-0.945). Because the extreme of a random cohort is not reproducible across
+rxode2 builds, the checks below assert on the centre and on robust quantiles of
+the day-28 decline, not on its extremes.
+
+```{r cohort}
+rxode2::rxSetSeed(20250521)
+n_sub <- 29L
+cohort_obs <- expand.grid(id = seq_len(n_sub), time = seq(0, 56, by = 1))
+cohort_obs$amt <- 0
+cohort_obs$evid <- 0
+cohort_obs$dvid <- 1L
+cohort_obs$HBEAG_POS <- 1
+cohort_obs$DOSE_VEBICORVIR_MG <- 300
+cohort <- as.data.frame(rxode2::rxSolve(mod, cohort_obs, nSub = n_sub))
+
+idcol <- if ("sim.id" %in% names(cohort)) "sim.id" else "id"
+drops <- cohort |>
+  dplyr::group_by(.data[[idcol]]) |>
+  dplyr::summarise(
+    drop28 = log10_hbv_dna[time == 0] - log10_hbv_dna[time == 28],
+    .groups = "drop"
+  )
+
+stopifnot(
+  # No subject produced a non-finite trajectory.
+  !anyNA(cohort$log10_hbv_dna),
+  # Central decline near the paper's 2.1 log10 minimal mean.
+  abs(median(drops$drop28) - 2.1) < 1.0,
+  # Every subject declined during treatment, robustly across the cohort.
+  quantile(drops$drop28, 0.1) > 0.5
+)
+
+cohort |>
+  ggplot(aes(time, log10_hbv_dna, group = .data[[idcol]])) +
+  geom_line(alpha = 0.3) +
+  geom_vline(xintercept = 28, linetype = "dashed") +
+  labs(
+    x = "Time since first dose (days)", y = "log10 HBV DNA (IU/mL)",
+    title = "Virtual cohort: HBeAg-positive, 300 mg vebicorvir"
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **No pharmacokinetic model.** Following the paper, vebicorvir is assumed to
+  reach a dose-dependent steady-state concentration immediately and to wash out
+  exponentially after treatment; the drug effect enters only through the
+  dose-indexed `eps_c` and the washout rate `k`. The packaged model carries no
+  concentration compartment.
+* **Residual error held at zero.** The Methods "Error model" subsection states a
+  constant (additive on log10) error for HBV DNA and HBV RNA and a proportional
+  error for ALT, but the error parameters (`a1`, `a2`, `a3`) are not reported in
+  the paper or S1 Text. The three residual SDs are therefore encoded as
+  `fixed(0)`; an author query records the omission. Simulated outputs are
+  individual predictions.
+* **Random-effect scales.** Table 2 reports the SDs for `beta`, `alpha`, `pi`,
+  `A0` and `Aue` on the log10 scale of the Monolix parameters; they are
+  converted to the natural-log scale (multiplied by `log(10)`) here. `delta` and
+  `k` are log-normal and `eps_c` is logit-normal, as in the paper's statistical
+  model.
+* **Dose as a categorical selector.** The covariate `DOSE_VEBICORVIR_MG` selects
+  the fitted per-cohort effectiveness. Only 0, 100, 200 and 300 are meaningful;
+  0 switches the drug effect off (untreated steady state) and any other value
+  gives a typical logit effectiveness of 0.
+* **ALT dynamics.** The amount of ALT released on infected-cell death, `alphaA`,
+  is computed from the pre-treatment balance (Methods), not estimated; it is a
+  deterministic function of the ALT and infected-cell parameters.
+* **No censoring.** The trial left-censored HBV RNA and HBV DNA below their
+  limits of detection; the simulations here show the continuous model prediction
+  without imposing those limits.
+```

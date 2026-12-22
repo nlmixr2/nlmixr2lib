@@ -4436,6 +4436,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Shah_2026_rrmm_neutropenia_mbma.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. MBMA study-arm-level: the source normalised dose intensities to the FDA-approved dosing frequency (once daily on days 1-21 of a 28-day cycle for lenalidomide). Ignored on arms of other regimens. Distinct from the `COMBO_LEN_DEX` co-administration flag, which carries no dose.
 
+### DOSE_VEBICORVIR_MG (**canonical for once-daily vebicorvir dose of a treatment arm**)
+- **Description:** The vebicorvir (ABI-H0731) once-daily oral dose of a treatment arm during the on-treatment period, in mg.
+- **Units:** mg
+- **Type:** categorical
+- **Scope:** specific
+- **Reference category:** 100 (the lowest fitted dose). Only 0, 100, 200 and 300 are meaningful; the column selects the typical drug effectiveness during treatment (100 mg -> 0.907, 200 mg -> 0.970, 300 mg -> 0.984) and 0 switches the drug effect off.
+- **Source aliases:**
+  - `Dose` -- the Iyaniwura 2025 dose cohort (100, 200 or 300 mg), a categorical covariate on the logit-normal drug effectiveness.
+- **Example models:** `Iyaniwura_2025_vebicorvir.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_LENALIDOMIDE_MG`). Used as a discrete selector rather than a continuous regressor because the source fitted an independent effectiveness per dose cohort (three estimated values, not a dose-response slope); a dose not in {100, 200, 300} yields a typical logit effectiveness of 0 and must not be simulated. Constant within a subject over the 28-day treatment window.
+
 ### DOSE_CARBOPLATIN_MGKG (**canonical for administered carboplatin dose per kilogram of body weight**)
 - **Description:** The carboplatin dose administered on the current dose record, normalised to body weight and expressed in mg/kg. Per-dose-record covariate.
 - **Units:** mg/kg

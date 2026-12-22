@@ -11060,6 +11060,8 @@ navbar:
         href: articles/Wang_2014_vatalanib.html
       - text: "Vatiquinone (Hu 2025)"
         href: articles/Hu_2025_vatiquinone.html
+      - text: "Vebicorvir (Iyaniwura 2025)"
+        href: articles/Iyaniwura_2025_vebicorvir.html
       - text: "Vedolizumab (Hanzel 2022)"
         href: articles/Hanzel_2022_vedolizumab.html
       - text: "Vedolizumab (Okamoto 2021)"
@@ -12841,6 +12843,7 @@ articles:
   - articles/Ivaturi_2017_fludarabine
   - articles/Iwaki_2021_guselkumab
   - articles/Iwama_2024_febuxostat
+  - articles/Iyaniwura_2025_vebicorvir
   - articles/Izat_2025_aldehyde_oxidase_substrates
   - articles/Jaber_2023_cyclophosphamide
   - articles/Jackson_2022_ixekizumab
