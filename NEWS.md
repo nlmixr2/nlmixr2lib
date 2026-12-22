@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Huang 2025 PGDM1400LS, PGT121.414.LS, and VRC07-523LS population PK models ([doi:10.1016/j.ebiom.2025.105804](https://doi.org/10.1016/j.ebiom.2025.105804)) -- HIV-1-uninfected healthy adults across five phase 1 IV/SC trials (VRC 605, HVTN 127/HPTN 087, HVTN 130/HPTN 089, HVTN 136/HPTN 092, and HVTN 140/HPTN 101).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
