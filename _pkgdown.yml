@@ -7730,6 +7730,8 @@ navbar:
         href: articles/SanchezDengra_2021_neuro_pbpk_rat.html
       - text: "Pegasparaginase (Dam 2024)"
         href: articles/Dam_2024_pegasparaginase.html
+      - text: "Pegasparaginase (Dam 2025)"
+        href: articles/Dam_2025_pegasparaginase.html
       - text: "Pegasparaginase (Kloos 2021)"
         href: articles/Kloos_2021_pegasparaginase.html
       - text: "Pegasparaginase (Siebel 2022)"
@@ -12187,6 +12189,7 @@ articles:
   - articles/Dahan_2026_naloxone
   - articles/Dai_2021_covid19_qsp
   - articles/Dam_2024_pegasparaginase
+  - articles/Dam_2025_pegasparaginase
   - articles/Damle_2021_dalteparin
   - articles/Damnjanovic_2023_pediatric_antiepileptics
   - articles/Danielak_2017_clopidogrel
