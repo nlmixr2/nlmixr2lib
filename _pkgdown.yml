@@ -1650,6 +1650,8 @@ navbar:
         href: articles/DeCarlo_2026_carboplatin.html
       - text: "Carboplatin (Ekhart 2008)"
         href: articles/Ekhart_2008_carboplatin.html
+      - text: "Carboplatin (Jeon 2026)"
+        href: articles/Jeon_2026_carboplatin.html
       - text: "Carboplatin (Zandvliet 2008)"
         href: articles/Zandvliet_2008_carboplatin.html
       - text: "Carboplatin dog (Beguin 2024)"
@@ -12876,6 +12878,7 @@ articles:
   - articles/Jeon_2013_interferonAlfa2a
   - articles/Jeon_2014_piperacillin
   - articles/Jeon_2025_efineptakin_alfa
+  - articles/Jeon_2026_carboplatin
   - articles/Jeong_2020_tiropramide
   - articles/Jeong_2021_cefaclor
   - articles/Jeong_2021_fexuprazan
