@@ -2964,10 +2964,16 @@ navbar:
         href: articles/Waalewijn_2024_dolutegravir.html
       - text: "Dolutegravir (Zhang 2015)"
         href: articles/Zhang_2015_dolutegravir.html
+      - text: "Dolutegravir ipk (Khoei 2026)"
+        href: articles/Khoei_2026_dolutegravir.html
+      - text: "Dolutegravir macs (Khoei 2026)"
+        href: articles/Khoei_2026_dolutegravir.html
       - text: "Dolutegravir motherinfant (Dickinson 2021)"
         href: articles/Dickinson_2021_dolutegravir.html
       - text: "Dolutegravir pregnancy pbpk (Freriksen 2020)"
         href: articles/Freriksen_2020_dolutegravir_pregnancy_pbpk.html
+      - text: "Dolutegravir wihs (Khoei 2026)"
+        href: articles/Khoei_2026_dolutegravir.html
       - text: "Domagrozumab (Wojciechowski 2022)"
         href: articles/Wojciechowski_2022_domagrozumab.html
       - text: "Domagrozumab mmbk (Tiwari 2020)"
@@ -13026,6 +13032,7 @@ articles:
   - articles/Khan_2015_ciprofloxacin
   - articles/Khaowroongrueng_2024_sufentanil
   - articles/Khera_2024_dyp688
+  - articles/Khoei_2026_dolutegravir
   - articles/Khosravan_2021_sunitinib
   - articles/Khot_2019_tcell_mouse
   - articles/Khwarg_2024_donepezil
