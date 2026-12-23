@@ -2312,10 +2312,14 @@ navbar:
         href: articles/Plachouras_2009_colistin.html
       - text: "Colistin (Rodjun 2023)"
         href: articles/Rodjun_2023_colistin_sitafloxacin.html
+      - text: "Colistin biofilm (Guo 2026)"
+        href: articles/Guo_2026_colistin_imipenem_biofilm.html
       - text: "Colistin chicken (Mead 2023)"
         href: articles/Mead_2023_colistin_chicken.html
       - text: "Colistin elf (Lee 2024)"
         href: articles/Lee_2024_colistin.html
+      - text: "Colistin planktonic (Guo 2026)"
+        href: articles/Guo_2026_colistin_imipenem_biofilm.html
       - text: "Colistin plasma (Lee 2024)"
         href: articles/Lee_2024_colistin.html
       - text: "ColistinSulfate (Huang 2025)"
@@ -4946,6 +4950,8 @@ navbar:
         href: articles/Yadav_2017_imipenem_aminoglycoside_pseudomonas.html
       - text: "Imipenem amikacin PA088 (Yadav 2017)"
         href: articles/Yadav_2017_imipenem_aminoglycoside_pseudomonas.html
+      - text: "Imipenem biofilm (Guo 2026)"
+        href: articles/Guo_2026_colistin_imipenem_biofilm.html
       - text: "Imipenem children (Yoshizawa 2013)"
         href: articles/Zhang_2025_imipenem_model_review.html
       - text: "Imipenem mucus (Guo 2025)"
@@ -4958,6 +4964,8 @@ navbar:
         href: articles/deVelde_2020_imipenem.html
       - text: "Imipenem pbpk (Feng 2026)"
         href: articles/Feng_2026_imipenem_pbpk.html
+      - text: "Imipenem planktonic (Guo 2026)"
+        href: articles/Guo_2026_colistin_imipenem_biofilm.html
       - text: "Imipenem qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
       - text: "Imipenem recovery (Lafaurie 2023)"
@@ -12591,6 +12599,7 @@ articles:
   - articles/Guo_2022_ciprofloxacin
   - articles/Guo_2025_glp1ReceptorAgonists_mbma
   - articles/Guo_2025_mucus_spatial_pkpd
+  - articles/Guo_2026_colistin_imipenem_biofilm
   - articles/Gupta_2006_peginterferon_alfa_2b
   - articles/Gupta_2015_ixazomib
   - articles/Gupta_2016_amatuximab
