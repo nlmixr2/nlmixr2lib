@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Franken 2026 guanabenz translational PK/PD for vanishing white matter ([doi:10.1038/s41598-026-47959-9](https://doi.org/10.1038/s41598-026-47959-9)) -- children aged 2.4-12.9 years (pediatric plasma + brain PK and a mean-arterial-pressure PD model), plus the mouse and rat translational PK models.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

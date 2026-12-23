@@ -4636,6 +4636,14 @@ navbar:
         href: articles/Li_2023_granisetron.html
       - text: "Grazoprevir pbpk (Yoshikado 2025)"
         href: articles/Yoshikado_2025_grazoprevir_pbpk.html
+      - text: "Guanabenz (Franken 2026)"
+        href: articles/Franken_2026_guanabenz.html
+      - text: "Guanabenz map (Franken 2026)"
+        href: articles/Franken_2026_guanabenz.html
+      - text: "Guanabenz mouse (Franken 2026)"
+        href: articles/Franken_2026_guanabenz.html
+      - text: "Guanabenz rat (Franken 2026)"
+        href: articles/Franken_2026_guanabenz.html
       - text: "Guanfacine (Li 2018)"
         href: articles/Li_2018_guanfacine.html
       - text: "GuanidinosuccinicAcid rat pbpk (Hirasawa 2022)"
@@ -12429,6 +12437,7 @@ articles:
   - articles/Franken_2017_haloperidol
   - articles/Franken_2017_midazolam
   - articles/Franken_2022_tacrolimus
+  - articles/Franken_2026_guanabenz
   - articles/Franzese_2022_ceftazidime_avibactam
   - articles/Franzese_2026_pdl1_nsclc_mbma
   - articles/Fratoni_2023_funobactam_mouse

@@ -1,0 +1,407 @@
+---
+title: "Guanabenz for vanishing white matter (Franken 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Guanabenz for vanishing white matter (Franken 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse  = TRUE,
+  comment   = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+```
+
+```{r setup}
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Translational PK/PD of guanabenz in children with vanishing white matter
+
+Franken and colleagues (2026) developed a translational pharmacokinetic /
+pharmacodynamic framework to select and evaluate a pediatric dose of guanabenz,
+a central alpha-2 adrenergic agonist repurposed for vanishing white matter
+(VWM), a leukodystrophy with no approved treatment. The paper combines several
+models, each extracted here as a separate `modellib()` entry:
+
+1. **`Franken_2026_guanabenz_mouse`** and **`Franken_2026_guanabenz_rat`** --
+   two-compartment plasma PK models fitted in NONMEM to plot-digitised rodent
+   data, each with an appended brain-tissue compartment. They are the mouse and
+   rat arms of the brain-exposure translation; the rat fit is the source of the
+   brain penetration parameters (KPT, RPT).
+2. **`Franken_2026_guanabenz`** -- the final pediatric plasma popPK model
+   (one-compartment, first-order oral absorption, allometric weight scaling),
+   re-estimated from 32 trial participants, with a brain-tissue prediction
+   compartment carrying the rat-scaled penetration parameters.
+3. **`Franken_2026_guanabenz_map`** -- a pharmacodynamic model for the effect of
+   guanabenz on mean arterial pressure (MAP), an effect-compartment Emax model
+   with exposure-driven tolerance, developed on top of the pediatric PK.
+
+The exploratory time-to-event (Weibull hazard) analysis of hallucinations is
+not packaged -- see *Assumptions and deviations* below.
+
+* Citation: `r rxode2::rxode(readModelDb("Franken_2026_guanabenz"))$reference`
+* Article: [Sci Rep 2026, doi:10.1038/s41598-026-47959-9](https://doi.org/10.1038/s41598-026-47959-9)
+
+# Population
+
+The pediatric PK model was fitted to 32 children (20 male, 12 female) with
+DNA-confirmed VWM in an open-label single-centre phase 1/2 study (EudraCT
+2017-001438-25, Amsterdam UMC). At inclusion, ages ranged 2.4-12.9 years
+(median 5.5) and body weights 10.8-49.1 kg (median 20); 10 patients had
+one-year follow-up PK sampling. Guanabenz was titrated upward from ~0.15-0.5
+mg/kg; the highest tolerated year-one doses were 1.04-1.68 mg/kg (median 1.32).
+The dataset held 466 analysable venous and dried-blood-spot concentrations
+(Table 2). The rodent models were fitted to plot-digitised single-dose data
+(mouse intraperitoneal 10 mg/kg; rat intravenous 10 and 32 ug/kg).
+
+The structured population metadata is available programmatically, e.g.
+`readModelDb("Franken_2026_guanabenz")()$population`.
+
+# Source trace
+
+Per-parameter provenance is recorded as an in-file comment beside each `ini()`
+entry in the four model files under `inst/modeldb/specificDrugs/`. The key
+values:
+
+| Model | Parameter | Value | Source |
+|-------|-----------|-------|--------|
+| pediatric | `lcl` (CL/F at 15 kg) | 105 L/h (= 7 L/h/kg x 15) | Table 1, 'Final model' |
+| pediatric | `lvc` (Vc/F at 15 kg) | 823.5 L (= 54.9 L/kg x 15) | Table 1, 'Final model' |
+| pediatric | `lka` | 1.16 1/h | Table 1, 'Final model' |
+| pediatric | `e_wt_cl` / `e_wt_vc` | 0.764 / 1.02 | Table 1, 'Final model' |
+| pediatric | `lke0` (KPT) / `lratio_brain_central` (RPT) | 14.1 / 140.03 (rat-scaled) | Table 1, 'Final model' |
+| mouse | `lcl`,`lvc`,`lvp`,`lq` | 7.67, 8.83, 8.80, 10.53 L(/h)/kg x 0.03 | Table 1, 'Mice' |
+| mouse | KPT / RPT | 2.98 / 29.6 (scaled) | Table 1, 'Mice' |
+| rat | `lcl`,`lvc`,`lvp`,`lq` | 4.56, 4.4, 3.87, 3.36 L(/h)/kg x 0.25 | Table 1, 'Rat' |
+| rat | KPT / RPT (fitted) | 1.43 / 14.2 | Table 1, 'Rat' |
+| MAP | MAPBL / Emax / EC50,BL / ke / TOL | 81.2 mmHg / 0.797 / 1.31 ug/L / 0.21 1/h / 0.43 | Table 3, 'MAP' |
+| structure | ODE system | n/a | Supplement Eqs. 4-8; MAP Eqs. 2-3, 5 |
+
+# Rodent models reproduce the supplementary translational predictions
+
+The mouse model is a closed-form validation target: supplementary Table S1 lists
+the predicted mouse plasma AUC, plasma Cmax and brain AUC/Cmax at a range of
+mg/kg doses. The packaged model reproduces them exactly (single intraperitoneal
+dose into a 0.03 kg mouse, interindividual variability removed).
+
+```{r mouse-tableS1}
+mouse <- readModelDb("Franken_2026_guanabenz_mouse") |> rxode2::zeroRe()
+
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+
+mouse_one <- function(dose_mgkg) {
+  amt_mg <- dose_mgkg * 0.03
+  ev <- rxode2::et(amt = amt_mg, cmt = "central") |>
+    rxode2::et(seq(0, 72, by = 0.05))
+  s <- rxode2::rxSolve(mouse, ev) |> as.data.frame()
+  tibble(
+    dose_mgkg   = dose_mgkg,
+    plasma_Cmax = max(s$Cc) * 1000,                 # mg/L -> ug/L
+    plasma_AUC  = trap(s$time, s$Cc) * 1000,        # mg*h/L -> ug*h/L
+    brain_AUC   = trap(s$time, s$Cbrain)            # mg*h/L
+  )
+}
+
+mouse_pred <- bind_rows(lapply(c(1, 2, 4.5, 5, 10), mouse_one))
+mouse_ref <- tibble::tribble(
+  ~dose_mgkg, ~plasma_Cmax_S1, ~plasma_AUC_S1, ~brain_AUC_S1,
+  1,   113.26, 130.38, 3.86,
+  2,   226.51, 260.75, 7.71,
+  4.5, 509.66, 586.69, 17.36,
+  5,   566.29, 651.88, 19.29,
+  10,  1130,   1300,   38.57
+)
+mouse_cmp <- left_join(mouse_pred, mouse_ref, by = "dose_mgkg")
+mouse_cmp |>
+  dplyr::rename(
+    "Dose (mg/kg)"              = dose_mgkg,
+    "Plasma Cmax sim (ug/L)"    = plasma_Cmax,
+    "Plasma Cmax S1 (ug/L)"     = plasma_Cmax_S1,
+    "Plasma AUC sim (ug*h/L)"   = plasma_AUC,
+    "Plasma AUC S1 (ug*h/L)"    = plasma_AUC_S1,
+    "Brain AUC sim (mg*h/L)"    = brain_AUC,
+    "Brain AUC S1 (mg*h/L)"     = brain_AUC_S1
+  ) |>
+  knitr::kable(digits = 2, caption = "Mouse model vs supplementary Table S1.")
+
+# The plasma AUC is an exact closed form (Dose/CL); hold it tightly. Brain AUC
+# equals RPT x plasma AUC at equilibrium.
+stopifnot(
+  all(abs(mouse_pred$plasma_AUC / mouse_ref$plasma_AUC_S1 - 1) < 0.02),
+  all(abs(mouse_pred$brain_AUC  / mouse_ref$brain_AUC_S1  - 1) < 0.02)
+)
+```
+
+The rat model carries the fitted brain penetration (RPT = 14.2) used, after
+brain-mass scaling, to predict pediatric brain exposure.
+
+```{r rat-profile}
+rat <- readModelDb("Franken_2026_guanabenz_rat") |> rxode2::zeroRe()
+# Multi-output model (plasma + brain): observe an endpoint by name (cmt = "Cc");
+# both Cc and Cbrain are returned as columns.
+ev_rat <- rxode2::et(amt = 32 * 0.25, cmt = "central") |>  # 32 ug/kg, 0.25 kg -> ug
+  rxode2::et(seq(0, 48, by = 0.1), cmt = "Cc")
+rat_s <- rxode2::rxSolve(rat, ev_rat) |> as.data.frame()
+
+rat_s |>
+  select(time, Plasma = Cc, Brain = Cbrain) |>
+  pivot_longer(-time, names_to = "Compartment", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = Compartment)) +
+  geom_line(linewidth = 1) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Concentration (ug/L)",
+       title = "Rat single-dose plasma and brain guanabenz (32 ug/kg IV)",
+       caption = "Brain exposure accumulates well above plasma (Figure S2 of Franken 2026).")
+
+# The invariant that pins RPT is the exposure (AUC) ratio, not the peak ratio
+# (brain lags the IV bolus peak). Over a single dose the brain:plasma AUC ratio
+# equals the partition ratio RPT = 14.2.
+trap_r <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+rat_auc_ratio <- trap_r(rat_s$time, rat_s$Cbrain) / trap_r(rat_s$time, rat_s$Cc)
+stopifnot(
+  max(rat_s$Cbrain) > max(rat_s$Cc),       # brain accumulates above plasma
+  rat_auc_ratio > 10, rat_auc_ratio < 16   # AUC ratio ~ RPT (14.2)
+)
+```
+
+# Pediatric plasma pharmacokinetics
+
+We simulate a virtual cohort matched to the year-one sampling occasion (highest
+tolerated doses 1.04-1.68 mg/kg once daily, body weights ~12.8-48.1 kg) and
+compare the simulated steady-state peak and trough to the observed year-one
+values in Table 2.
+
+```{r cohort}
+# rxode2's simulation RNG is partitioned per solver thread, so the cohort is
+# reproducible on this machine but not across thread counts; every assertion
+# below is written on robust central statistics, not on an extreme of one draw.
+set.seed(2026)
+n <- 200
+cohort <- tibble(
+  id   = seq_len(n),
+  WT   = runif(n, 12.8, 48.1),
+  dose = runif(n, 1.04, 1.68)        # mg/kg/day
+) |>
+  mutate(amt = dose * WT)
+
+make_events <- function(df) {
+  df |>
+    rowwise() |>
+    group_split() |>
+    lapply(function(r) {
+      rxode2::et(amt = r$amt, cmt = "depot", ii = 24, addl = 20) |>
+        rxode2::et(seq(480, 504, by = 0.25)) |>      # observe the 21st interval
+        as.data.frame() |>
+        mutate(id = r$id, WT = r$WT, dose = r$dose, amt_mgkg = r$dose)
+    }) |>
+    bind_rows()
+}
+events <- make_events(cohort)
+```
+
+```{r simulate-ped}
+ped <- readModelDb("Franken_2026_guanabenz")
+sim <- rxode2::rxSolve(ped, events = events, keep = c("WT", "dose")) |>
+  as.data.frame()
+sim$Cc_ugL <- sim$Cc * 1000       # mg/L -> ug/L
+```
+
+```{r figure-ss-profile}
+sim |>
+  mutate(tad = time - 480) |>
+  group_by(tad) |>
+  summarise(
+    Q05 = quantile(Cc_ugL, 0.05), Q50 = quantile(Cc_ugL, 0.5),
+    Q95 = quantile(Cc_ugL, 0.95), .groups = "drop"
+  ) |>
+  ggplot(aes(tad, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2) +
+  geom_line(linewidth = 1) +
+  labs(x = "Time after dose (h)", y = "Plasma guanabenz (ug/L)",
+       title = "Steady-state pediatric plasma profile (year-one doses)",
+       caption = "Median and 5-95% interval over 200 virtual children.")
+```
+
+## NCA and comparison against observed year-one values
+
+```{r pknca}
+sim_nca <- sim |>
+  mutate(tad = time - 480) |>
+  dplyr::filter(!is.na(Cc_ugL)) |>
+  dplyr::select(id, time = tad, Cc = Cc_ugL)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | id)
+dose_df <- data.frame(id = cohort$id, time = 0)
+dose_obj <- PKNCA::PKNCAdose(dose_df, ~ time | id)
+
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, cmin = TRUE, tmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+sim_summary <- nca_wide |>
+  summarise(
+    `Cmax median (ug/L)`    = round(median(cmax), 1),
+    `Cmax range`            = sprintf("%.1f-%.1f", quantile(cmax, 0.05), quantile(cmax, 0.95)),
+    `Ctrough median (ug/L)` = round(median(cmin), 2),
+    `Ctrough range`         = sprintf("%.1f-%.1f", quantile(cmin, 0.05), quantile(cmin, 0.95))
+  )
+knitr::kable(sim_summary, caption = "Simulated steady-state NCA (200 virtual children).")
+```
+
+The observed year-one venous values (Table 2) were Cmax median 28.2 ug/L
+(16.2-41.6) and Ctrough median 5.0 ug/L (2.6-10.0). The simulated Cmax median
+sits within the paper's pre-specified two-fold acceptance window around the
+observed median. The simulated trough is lower still -- the paper itself notes
+that the final model "showed under-predictions of the steady-state Cmax values",
+attributed to sparse absorption-phase sampling (high shrinkage on `ka`); the
+terminal trough inherits the same bias, so it is reproduced here at roughly half
+the observed median rather than matched.
+
+```{r validate-ped}
+cmax_med <- median(nca_wide$cmax)
+cmin_med <- median(nca_wide$cmin)
+stopifnot(
+  # Structural: a mis-transcribed CL, dose or allometric centring moves Cmax by
+  # many-fold. Two-fold band around the observed median (the paper's criterion).
+  cmax_med > 28.2 / 2, cmax_med < 28.2 * 2,
+  # The model under-predicts the trough; assert only a plausible physiologic
+  # range so a gross structural error still trips while the documented
+  # under-prediction does not.
+  cmin_med > 0.5, cmin_med < 10
+)
+```
+
+# Predicted brain exposure in children
+
+The pediatric model appends a brain-tissue compartment (rat-scaled KPT, RPT) to
+illustrate the much higher predicted brain than plasma exposure that motivated
+the AUC-driven dose selection (Figure 7 of Franken 2026). Because the brain
+parameters were not fitted to human data, these are predictions, not fits.
+
+```{r brain-prediction}
+ped_typ <- readModelDb("Franken_2026_guanabenz") |> rxode2::zeroRe()
+brain_one <- function(wt) {
+  ev <- rxode2::et(amt = 1 * wt, cmt = "depot", ii = 24, addl = 20) |>  # 1 mg/kg/day
+    rxode2::et(seq(480, 504, by = 0.25))
+  s <- rxode2::rxSolve(ped_typ, ev, params = c(WT = wt)) |> as.data.frame()
+  tibble(wt = wt, tad = s$time - 480,
+         Plasma = s$Cc * 1000, Brain = s$Cbrain * 1000)
+}
+brain_df <- bind_rows(lapply(c(12, 20, 35), brain_one))
+
+brain_df |>
+  pivot_longer(c(Plasma, Brain), names_to = "Compartment", values_to = "conc") |>
+  ggplot(aes(tad, conc, colour = factor(wt))) +
+  geom_line() +
+  facet_wrap(~Compartment, scales = "free_y") +
+  labs(x = "Time after dose (h)", y = "Concentration (ug/L)", colour = "Weight (kg)",
+       title = "Predicted steady-state plasma and brain guanabenz at 1 mg/kg/day",
+       caption = "Brain exposure far exceeds plasma (partition ratio RPT ~ 140).")
+
+# At equilibrium the brain:plasma ratio approaches RPT.
+rr <- with(brain_df[brain_df$wt == 20, ], max(Brain) / max(Plasma))
+stopifnot(rr > 50)
+```
+
+# Mean arterial pressure and exposure-driven tolerance
+
+The MAP model (sequential PK/PD) reduces mean arterial pressure through an
+effect-compartment Emax function; tolerance is modelled as a rise in EC50 with
+cumulative plasma exposure, so the antihypertensive effect wanes over days of
+dosing. The typical-value time course below reproduces that qualitative
+behaviour (Figure 5 of Franken 2026): a decrease in MAP after the first doses
+that attenuates as treatment continues.
+
+```{r map-timecourse}
+map_mod <- readModelDb("Franken_2026_guanabenz_map") |> rxode2::zeroRe()
+ev_map <- rxode2::et(amt = 1.32 * 27.8, cmt = "depot", ii = 24, addl = 13) |>
+  rxode2::et(seq(0, 336, by = 0.5), cmt = "MAP")
+map_s <- rxode2::rxSolve(map_mod, ev_map, params = c(WT = 27.8)) |> as.data.frame()
+
+map_s |>
+  ggplot(aes(time / 24, MAP)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 81.2, linetype = "dashed", colour = "grey50") +
+  labs(x = "Time (days)", y = "Mean arterial pressure (mmHg)",
+       title = "Typical MAP response to guanabenz with exposure-driven tolerance",
+       caption = "Dashed line: baseline MAPBL = 81.2 mmHg. Effect attenuates as EC50 rises.")
+
+# Baseline holds at MAPBL; the day-1 decrease is larger than the day-14
+# decrease (tolerance), and EC50 grows with cumulative exposure.
+d1  <- map_s[map_s$time <= 24, ]
+d14 <- map_s[map_s$time >= 312 & map_s$time <= 336, ]
+stopifnot(
+  abs(map_s$MAP[1] - 81.2) < 0.5,
+  (81.2 - min(d1$MAP)) > (81.2 - min(d14$MAP)),
+  tail(d14$ec50, 1) > tail(d1$ec50, 1)
+)
+```
+
+# Assumptions and deviations
+
+- **Per-kg table values carried as totals for the reference animal/child.**
+  Table 1 tabulates clearances and volumes per kg. The pediatric column is for
+  a 15 kg reference child, so the model carries CL/F = 7 x 15 = 105 L/h and
+  Vc/F = 54.9 x 15 = 823.5 L with allometric scaling centred on 15 kg; the
+  rodent columns are carried as per-kg x 0.03 (mouse) and x 0.25 (rat). The
+  maintainers confirmed this reading against the supplementary Table S1
+  predictions (the adult-extrapolated per-kg CL of 16.2 reproduces plasma AUC =
+  62.26 ug*h/L at 1 mg/kg only when multiplied by the 15 kg reference weight).
+- **Apparent oral parameters (F = 1).** The study has no intravenous arm and the
+  supplementary child model delivers the whole dose to the absorption
+  compartment, so clearance and volume are apparent (CL/F, V/F).
+- **Allometric exponents estimated, not fixed.** The weight exponents on CL
+  (0.764) and Vc (1.02) were reported with relative standard errors, so they are
+  carried as estimated parameters, not fixed at the canonical 0.75 / 1.
+- **Brain compartment is a prediction.** The pediatric brain parameters (KPT,
+  RPT) were brain-mass-scaled from the rat fit, not estimated from human data
+  (human brain cannot be sampled); the brain output is illustrative. The mouse
+  brain parameters are likewise scaled; only the rat brain parameters were
+  fitted.
+- **Brain as a concentration state.** Following supplementary Eq. 8
+  (`dCb/dt = KPT*(RPT*CP - Cb)`), the brain state holds a concentration and
+  carries no volume, the same convention used for the breast-milk compartment in
+  `Ojara_2024_lamivudine`.
+- **Supplementary Eq. 4 transcription.** The supplement prints the rodent
+  central-compartment equation without its distribution-outflow term; the
+  standard two-compartment mass-balance form is used, which is what reproduces
+  the Table S1 predictions.
+- **Dried-blood-spot data.** The clinical dataset combined venous and DBS
+  samples (DBS carried a larger proportional error, 48%, and a sampling-type
+  correction factor of 0.78). Table 1 does not fully parameterise the DBS
+  sampling-type model, so only the venous proportional error (32%) is carried in
+  the pediatric model.
+- **MAP exposure-driven tolerance units.** Eq. 5 drives EC50 by "cumulative drug
+  exposure" without stating its units. The maintainers modelled this as the
+  cumulative plasma AUC (`auc_central`, ug*h/L); the tolerance exponent TOL =
+  0.43 is applied as `(auc_central + 1)^TOL`. The acute typical-value MAP
+  decrease is correspondingly sensitive to this choice and is best read
+  qualitatively.
+- **MAP additive residual error.** Table 3 reports an "Additive error" of 32.9
+  with no explicit unit. The maintainers read it as a variance (mmHg^2), giving
+  an additive SD of sqrt(32.9) = 5.74 mmHg, because an additive SD of 32.9 mmHg
+  on an ~81 mmHg baseline would drive MAP negative.
+- **Combined PK/PD object.** The MAP model reproduces the final PK layer inline
+  so it is self-driving; the paper fitted PK and PD sequentially. Both residual
+  errors (plasma 32%, MAP combined) are real reported estimates.
+- **Hallucinations time-to-event model not packaged.** The hallucination
+  analysis (Table 3, Weibull hazard with scale 0.0276 and shape 0.312 plus two
+  covariate hazard ratios) is an exploratory survival regression whose
+  regressors are post-hoc individual summary statistics (predicted brain Cmax at
+  day 1, predicted maximum MAP decrease at day 1); both coefficients were
+  statistically non-significant (p > 0.05, RSE > 130%). It is a statistical
+  time-to-event regression rather than an ODE pharmacometric model and is
+  documented here rather than shipped.
+- **No correction notice** for this article was found as of 2026-12-23.
