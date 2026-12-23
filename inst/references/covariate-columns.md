@@ -16601,6 +16601,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Zhou_2025_brentuximab.R` (power-form effect on ADC clearance: `CL * 2.12^CONMED_AVD` -- ADC clearance is ~2.1-fold higher under A+AVD vs single-agent BV).
 - **Notes:** Distinct from `CONMED_CHEMO` (which is nivolumab + platinum-based chemotherapy). The A+AVD regimen is the standard chemotherapy backbone for frontline classical Hodgkin lymphoma; promote to general scope if a second BV paper reports the same A+AVD covariate effect with a comparable encoding.
 
+### CONMED_PGT121414LS_VRC07523LS (**canonical for co-administration of the broadly neutralizing antibodies PGT121.414.LS and VRC07-523LS with the modelled anti-HIV-1 antibody**)
+- **Description:** 1 = the modelled anti-HIV-1 broadly neutralizing antibody was given as part of a combination in which PGT121.414.LS and VRC07-523LS were also administered (the two partners always given together); 0 = the modelled antibody was given alone. A `CONMED_<INN>` family member with the two partner INNs joined alphabetically, punctuation dropped (`PGT121.414.LS` -> `PGT121414LS`, `VRC07-523LS` -> `VRC07523LS`).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** set per model. In `Mahomed_2026_PGDM1400LS.R` the reference is 1 (triple combination): the published typical values are those of co-administered PGDM1400LS, and the effects act on the single-administration indicator `1 - CONMED_PGT121414LS_VRC07523LS`.
+- **Source aliases:**
+  - `single vs co-administration` -- the covariate behind `beta_CLsingle`, `beta_Qsingle` and `beta_Vpsingle` in Mahomed 2026 Supplemental Table 8 Panel A; HVTN 140/HPTN 101 part A (PGDM1400LS alone) = 0, part B (PGDM1400LS + VRC07-523LS + PGT121.414.LS) = 1.
+- **Example models:** `Mahomed_2026_PGDM1400LS.R` (log-scale effects of single administration on CL, Q and Vp: -0.305, -1.595 and -1.185).
+- **Notes:** A study-design indicator, not an interaction mechanism: in HVTN 140/HPTN 101 it coincides with part A versus part B, which also differ in number of doses (one versus two) and sites (USA only versus USA and Africa). A model for a different combination of bnAbs takes its own `CONMED_<INN>[_<INN>]` name.
+
 ### CONMED_AZA (**canonical for concomitant azathioprine**)
 - **Description:** 1 = on concomitant azathioprine at the PK observation, 0 = not on azathioprine.
 - **Units:** (binary)
