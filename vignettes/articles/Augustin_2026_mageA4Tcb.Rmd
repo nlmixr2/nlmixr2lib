@@ -1,0 +1,314 @@
+---
+title: "MAGE-A4-TCB first-in-human PK projection (Augustin 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{MAGE-A4-TCB first-in-human PK projection (Augustin 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Augustin_2026_mageA4Tcb_human"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Augustin_2026_mageA4Tcb_human"))$description`
+* Article: <https://doi.org/10.3389/fimmu.2026.1736584>
+
+MAGE-A4-TCB is a 2 + 1 humanised IgG1 T cell bispecific antibody: two Fab arms
+bind the MAGE-A4 230-239 peptide (GVYDGREHTV) presented by HLA-A\*02:01 and one
+Fab arm (V9, derived from UCHT1) binds CD3 epsilon. The target binder is human
+specific, so no animal species carries the target. Augustin et al. built the
+first-in-human (FIH) dose range from in vitro potency (A375 melanoma cells and
+patient-derived tumour organoids co-cultured with PBMCs) combined with a human
+PK projection. That human PK projection is the model packaged here.
+
+# Population
+
+No human data were fitted. The projection was built as follows (Methods,
+"Pharmacokinetic modeling and MABEL-based dose prediction"):
+
+* A standard two-compartment model with linear elimination was fitted in
+  Monolix 2018R1 (proportional residual error) to serum PK sampled from human
+  FcRn tg32 transgenic mice after a single 5 mg/kg IV dose. These mice express
+  human FcRn but not the target, so the fit captures non-specific linear
+  clearance only.
+* The two clearances were scaled to a 70 kg human from a 0.02 kg mouse with
+  the allometric exponent 0.98:
+  `CL_human = CL_mouse * (BW_human / BW_mouse)^0.98`.
+* The volumes were not scaled. Generic antibody values of 3.1 L (central) and
+  4.1 L (peripheral) were assumed instead (Table 2 prints 3100 and 4070 mL).
+
+The resulting projection (Table 2, "Projected to human") was used to derive the
+MABEL starting dose of 0.175 mg, the pharmacologically active dose (PAD) of
+1 mg and the anticipated therapeutic dose (ATD) range of 5 to 18 mg Q3W IV. The
+Phase I study (NCT05129280; 22 patients with MAGE-A4-positive solid tumours)
+started at 0.175 mg and reached 1.6 mg. Persistent anti-drug antibodies
+reduced exposure in most patients, and the paper reports no observed human PK
+parameters.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Structure: two-compartment, linear elimination, IV | -- | Methods, "Pharmacokinetic modeling and MABEL-based dose prediction" |
+| `lcl` (CL) | 420 mL/day = 0.420 L/day (fixed) | Table 2, CL, "Projected to human" |
+| `lvc` (Vc) | 3100 mL = 3.100 L (fixed) | Table 2, Vc, "Projected to human"; Methods "3.1 L" |
+| `lq` (CLd) | 1510 mL/day = 1.510 L/day (fixed) | Table 2, CLd, "Projected to human" |
+| `lvp` (Vp) | 4070 mL = 4.070 L (fixed) | Table 2, Vp, "Projected to human"; Methods "4.1 L" |
+| Allometric exponent on clearances | 0.98 (0.02 kg to 70 kg) | Methods equation for Clearance_human |
+| MABEL equation | Cmax = Dose / Vc | Methods |
+| ATD equation | Cavg,ss = Dose / (CL * tau) | Methods |
+| No IIV, no residual error | -- | Deterministic projection; Figure 9 bands are +/-20% parameter sensitivity, not IIV |
+
+# Projected dose levels and in vitro activity thresholds
+
+Table 1 and the Results give the in vitro thresholds the doses were matched to.
+They are drawn as reference lines below; concentrations are in ug/mL
+(numerically equal to mg/L, the model's concentration unit).
+
+```{r thresholds}
+thresholds <- tibble::tribble(
+  ~label,                                   ~conc,
+  "PA30 cytotoxicity A375 (0.06)",          0.06,
+  "PA30 IL-6 A375 (0.14)",                  0.14,
+  "EC50 cytotoxicity ovarian PDO (0.33)",   0.33,
+  "Min. EC90 cytotoxicity PDOs (0.97)",     0.97,
+  "Max. EC90 cytotoxicity PDOs (1.98)",     1.98
+)
+knitr::kable(thresholds |> dplyr::rename("In vitro threshold" = label, "Concentration (ug/mL)" = conc))
+```
+
+# Replicate Figure 9: projected human PK at the MABEL, PAD and ATD doses
+
+Figure 9 simulates the four dose levels as Q3W IV doses over 84 days. Its
+solid lines are median profiles and its shaded bands are 95% bands from a
+sensitivity analysis in which CL, Vc, CLd and Vp were varied by +/-20% around
+the projected values. The paper does not state how the four parameters were
+sampled within +/-20%; here each is drawn independently and uniformly on
+[0.8, 1.2] times its projected value (200 parameter sets per dose).
+
+```{r fig9-sim}
+mod <- readModelDb("Augustin_2026_mageA4Tcb_human")
+doses <- c(0.175, 1, 5, 18)
+obs_times <- sort(unique(c(seq(0, 84, by = 0.25), 21 * (0:3) + 0.01)))
+
+make_events <- function(dose_mg) {
+  rxode2::et(amt = dose_mg, cmt = "central", ii = 21, addl = 3, time = 0) |>
+    rxode2::et(obs_times, cmt = "central")
+}
+
+typical <- dplyr::bind_rows(lapply(doses, function(d) {
+  s <- rxode2::rxSolve(mod, make_events(d), returnType = "data.frame")
+  s$dose <- d
+  s
+}))
+
+rxode2::rxSetSeed(20261223)
+n_sets <- 200
+base <- c(lcl = log(0.420), lvc = log(3.100), lq = log(1.510), lvp = log(4.070))
+sens_par <- data.frame(
+  id = seq_len(n_sets),
+  lcl = base[["lcl"]] + log(stats::runif(n_sets, 0.8, 1.2)),
+  lvc = base[["lvc"]] + log(stats::runif(n_sets, 0.8, 1.2)),
+  lq  = base[["lq"]]  + log(stats::runif(n_sets, 0.8, 1.2)),
+  lvp = base[["lvp"]] + log(stats::runif(n_sets, 0.8, 1.2))
+)
+
+sens <- dplyr::bind_rows(lapply(doses, function(d) {
+  ev <- make_events(d)
+  ev <- rxode2::et(ev, id = seq_len(n_sets))
+  s <- rxode2::rxSolve(mod, ev, params = sens_par, returnType = "data.frame")
+  s$dose <- d
+  s
+}))
+
+band <- sens |>
+  dplyr::group_by(dose, time) |>
+  dplyr::summarise(
+    lo = stats::quantile(Cc, 0.025),
+    med = stats::median(Cc),
+    hi = stats::quantile(Cc, 0.975),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(dose_lab = factor(paste(dose, "mg"), levels = paste(doses, "mg")))
+```
+
+```{r fig9-plot, fig.cap = "Replicates Figure 9 of Augustin 2026: projected human serum concentrations for 0.175, 1, 5 and 18 mg Q3W IV (median and 95% band from +/-20% parameter sensitivity); dashed lines are the in vitro activity thresholds."}
+ggplot(band, aes(time, med, colour = dose_lab, fill = dose_lab)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(data = thresholds, aes(yintercept = conc), linetype = "dashed",
+             colour = "grey40", inherit.aes = FALSE) +
+  scale_y_log10(limits = c(1e-3, 10)) +
+  labs(x = "Time (days)", y = "Projected concentration (ug/mL)",
+       colour = "Dose", fill = "Dose") +
+  theme_bw()
+```
+
+The typical-value profiles reproduce Figure 9: first-dose peaks of about
+0.056, 0.32, 1.6 and 5.8 ug/mL, troughs before the second dose of about
+0.0066, 0.038, 0.19 and 0.68 ug/mL, and the same shallow accumulation over
+four doses.
+
+# Dose-derivation checks
+
+The paper derived each dose from a closed-form equation of the projected
+parameters. The packaged model must give back the same numbers.
+
+```{r dose-checks}
+p <- c(cl = 0.420, vc = 3.100, q = 1.510, vp = 4.070)
+tau <- 21
+
+first_peak <- typical |>
+  dplyr::filter(time == 0) |>
+  dplyr::select(dose, Cmax_sim = Cc)
+
+# Steady state is approached by the fourth dose; compare the model's
+# dosing-interval average to the closed form at true steady state using a
+# separate ss = 1 solve.
+cavg_ss <- dplyr::bind_rows(lapply(doses, function(d) {
+  ev <- rxode2::et(amt = d, cmt = "central", ii = tau, ss = 1, time = 0) |>
+    rxode2::et(seq(0, tau, by = 0.01), cmt = "central")
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  auc <- sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
+  data.frame(dose = d, Cavg_ss_sim = auc / tau)
+}))
+
+checks <- first_peak |>
+  dplyr::left_join(cavg_ss, by = "dose") |>
+  dplyr::mutate(
+    Cmax_closed = dose / p[["vc"]],
+    Cavg_ss_closed = dose / (p[["cl"]] * tau),
+    target = c("PA30 0.06 (MABEL)", "EC50 0.33 (PAD)", "EC90 0.97 (ATD low)", "EC90 1.98 (ATD high)")
+  )
+
+knitr::kable(
+  checks |>
+    dplyr::select(dose, target, Cmax_sim, Cmax_closed, Cavg_ss_sim, Cavg_ss_closed) |>
+    dplyr::rename(
+      "Dose (mg)" = dose,
+      "Paper target (ug/mL)" = target,
+      "Cmax first dose, model" = Cmax_sim,
+      "Dose/Vc" = Cmax_closed,
+      "Cavg,ss Q3W, model" = Cavg_ss_sim,
+      "Dose/(CL*tau)" = Cavg_ss_closed
+    ),
+  digits = 3
+)
+
+stopifnot(
+  # The model solve and the closed form use the same parameters, so only
+  # numerical error separates them.
+  all(abs(checks$Cmax_sim / checks$Cmax_closed - 1) < 1e-4),
+  all(abs(checks$Cavg_ss_sim / checks$Cavg_ss_closed - 1) < 1e-3),
+  # MABEL: 0.175 mg gives Cmax ~ 0.06 ug/mL (PA30 A375 cytotoxicity).
+  abs(checks$Cmax_sim[checks$dose == 0.175] - 0.06) < 0.005,
+  # PAD: 1 mg gives Cmax ~ 0.33 ug/mL (EC50 ovarian organoid).
+  abs(checks$Cmax_sim[checks$dose == 1] - 0.33) < 0.02,
+  # ATD upper end: 18 mg Q3W gives Cavg,ss ~ 1.98 ug/mL (max EC90).
+  abs(checks$Cavg_ss_sim[checks$dose == 18] / 1.98 - 1) < 0.05
+)
+```
+
+The MABEL (0.175 mg to 0.056 ug/mL against PA30 0.06), PAD (1 mg to 0.32
+ug/mL against EC50 0.33) and upper ATD (18 mg Q3W to Cavg,ss 2.04 ug/mL against
+EC90 1.98) are reproduced. The lower ATD bound is not: 5 mg Q3W gives Cavg,ss
+0.57 ug/mL with the Table 2 projection, whereas matching the minimum EC90 of
+0.97 ug/mL would need about 8.6 mg. The paper does not explain the 5 mg lower
+bound; it is reported here as printed (see Assumptions and deviations).
+
+# PKNCA validation
+
+Single-dose NCA of the typical-value profiles. The paper reports no NCA
+parameters, so the comparison is to the closed-form values of the projected
+two-compartment model: AUC0-inf = Dose / CL and the terminal half-life
+ln(2) / beta.
+
+```{r pknca}
+sd_times <- c(0, 0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 3, 5, 7, 10, 14, 21, 28,
+              42, 56, 84, 112, 140, 168, 210, 252)
+sd_sim <- dplyr::bind_rows(lapply(doses, function(d) {
+  ev <- rxode2::et(amt = d, cmt = "central", time = 0) |>
+    rxode2::et(sd_times, cmt = "central")
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  s$dose_mg <- d
+  s$id <- 1L
+  s
+}))
+
+conc_df <- sd_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, dose_mg, time, Cc)
+dose_df <- data.frame(id = 1L, dose_mg = doses, time = 0, amt = doses)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | dose_mg + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | dose_mg + id, route = "intravascular")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE,
+                        half.life = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+
+k10 <- p[["cl"]] / p[["vc"]]; k12 <- p[["q"]] / p[["vc"]]; k21 <- p[["q"]] / p[["vp"]]
+beta <- ((k10 + k12 + k21) - sqrt((k10 + k12 + k21)^2 - 4 * k10 * k21)) / 2
+
+nca_tab <- nca_res |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life")) |>
+  dplyr::select(dose_mg, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(auc_closed = dose_mg / p[["cl"]], thalf_closed = log(2) / beta)
+
+knitr::kable(
+  nca_tab |>
+    dplyr::select(dose_mg, aucinf.obs, auc_closed, half.life, thalf_closed) |>
+    dplyr::rename(
+      "Dose (mg)" = dose_mg,
+      "AUC0-inf PKNCA (mg*day/L)" = aucinf.obs,
+      "AUC0-inf Dose/CL" = auc_closed,
+      "t1/2 PKNCA (day)" = half.life,
+      "t1/2 ln2/beta (day)" = thalf_closed
+    ),
+  digits = 3
+)
+
+stopifnot(
+  all(abs(nca_tab$aucinf.obs / nca_tab$auc_closed - 1) < 0.02),
+  all(abs(nca_tab$half.life / nca_tab$thalf_closed - 1) < 0.02)
+)
+```
+
+The projected terminal half-life is about `r round(log(2) / beta, 1)` days,
+shorter than a typical IgG1 because the tg32-derived clearance (6 mL/day/kg)
+is higher than the class median.
+
+# Assumptions and deviations
+
+* **Projection, not a fit.** Every parameter is fixed. The clearances are
+  allometric projections and the volumes are assumed generic values; no human
+  concentration data informed them. The model has no target-mediated
+  disposition, because the tg32 mouse carries no MAGE-A4/HLA-A\*02:01 target.
+* **No IIV and no residual error.** The paper's only variability is the
+  +/-20% sensitivity analysis of Figure 9. It is reproduced in the vignette by
+  uniform sampling, which is an assumption: the paper does not say how values
+  within +/-20% were drawn.
+* **Units.** Table 2 prints mL and mL/day; the model stores L and L/day
+  (420 mL/day = 0.420 L/day, and so on). Concentrations are mg/L, which equal
+  the paper's ug/mL.
+* **Lower ATD bound.** The paper states that the 5-18 mg Q3W range matches
+  Cavg,ss to the EC90 range 0.97-1.98 ug/mL. With the Table 2 projection,
+  18 mg gives 2.04 ug/mL (consistent) but 5 mg gives 0.57 ug/mL; 0.97 ug/mL
+  would need about 8.6 mg. The packaged parameters are the printed ones; the
+  difference is not reconciled.
+* **In vitro concentration-effect model not packaged.** The sigmoid Emax fit
+  to the time-cumulative effect (AUCE) of A375 killing and cytokine release
+  (Van De Vyver method) is reported only through derived potency values
+  (PA30, EC50, EC90). Emax, E0 and the Hill coefficient are not printed, so
+  that layer cannot be encoded; the potency values appear here as thresholds.
