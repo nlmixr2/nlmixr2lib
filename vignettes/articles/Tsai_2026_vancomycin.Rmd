@@ -1,0 +1,560 @@
+---
+title: "Vancomycin (Tsai 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Tsai 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Tsai_2026_vancomycin"))$reference`
+* Article: <https://doi.org/10.1111/nep.70239>
+* Supplement: Table S1 (local hemodialysis vancomycin order) and Table S2
+  (maintenance-dose target attainment and AUC), in the article's supporting
+  information.
+
+Tsai and colleagues built a population PK model for vancomycin from routine
+therapeutic-drug-monitoring data in First Nations Australian adults on
+three-times-weekly intermittent high-flux hemodialysis in remote Central
+Australia, and used it to derive loading- and maintenance-dose nomograms that
+target a pre-dialysis trough of 15-20 mg/L.
+
+The model is a one-compartment model with two features worth noting:
+
+1. **Dialysis replaces, rather than augments, clearance.** The Results print
+   clearance as a two-case conditional -- `CL = CLnoniHD` when dialysis is off
+   and `CL = CLiHD` when dialysis is on -- so the 4.84 L/h intradialytic
+   clearance is the *total* clearance while a session runs. This is the same
+   composition rule as the group's earlier `Tsai_2023_ceftriaxone` and
+   `Duke_2024_cefazolin` models, and the opposite of the additive dialysis-arm
+   convention used by, for example, `Veinstein_2013_gentamicin`.
+2. **Weight acts only on volume.** `V = 87.02 * (WT / 75)^0.46`; clearance has
+   no covariate. Maintenance doses are given during the last hour of a 4 h
+   session, so part of every maintenance dose is exposed to the dialytic
+   clearance.
+
+# Population
+
+Eighty vancomycin courses in 58 patients (45 female) contributed 302 plasma
+concentrations, mostly pre-dialysis troughs (Tsai 2026 Table 1 and Results).
+Median age was 52 years (IQR 45-61) and median actual body weight 75 kg
+(IQR 66.5-85.5); all participants were First Nations Australians, with a
+median of 3 years (IQR 1.5-6) on hemodialysis. Indications were bacteraemia
+(35%), skin and soft-tissue infection (31%), diabetic foot infection (18%) and
+other (16%). Dialysers were high-flux polysulfone (FX80, FX100, FX120).
+
+```{r population}
+ui <- rxode2::rxode(readModelDb("Tsai_2026_vancomycin"))
+str(ui$population[c("species", "n_subjects", "n_courses", "n_samples",
+                    "age_median", "weight_median", "sex_female_pct")])
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CLnoniHD) | 0.54 L/h | Table 2 (RSE 4.23%) |
+| `lcl_hemodialysis` (CLiHD) | 4.84 L/h | Table 2 (RSE 7.95%) |
+| `lvc` (V at 75 kg) | 87.02 L | Table 2 (RSE 3.62%); Results equation for V |
+| `e_wt_vc` | 0.46 | Table 2, 'ABW effect on V' (RSE 32.9%) |
+| Weight reference 75 kg | constant | Results equation for V; Table 1 median weight |
+| `etalcl` | omega^2 = 0.049471 | Table 2, IIV_CL noniHD 0.22 (CV 22.52%) |
+| `etalvc` | omega^2 = 0.080697 | Table 2, IIV_V 0.28 (CV 28.99%) |
+| `propSd` | 0.14 | Table 2, residual variability, proportional |
+| Dialysis switch `cl` | n/a | Results equation `CL = CLnoniHD (dialysis off) / CLiHD (dialysis on)` |
+| `d/dt(central)`, `Cc` | n/a | Methods: one-compartment model with first-order elimination |
+
+# Model structure
+
+```{r model}
+ui
+```
+
+# Simulation set-up
+
+Original data are not available. Every simulation below follows the design of
+the paper's own Monte Carlo simulations (Methods, 'Monte Carlo Simulations'):
+
+* A dialysis session lasts 4 h. `RRT_HEMODIAL_ACTIVE` is set to 1 for every
+  record inside a session and 0 otherwise, with records at the start and end of
+  each session so the switch takes effect at the right time.
+* Maintenance doses run as a 1 h infusion starting 3 h into a session.
+* Loading doses run at 500 mg/h outside dialysis.
+
+The maintenance-dose simulations start each subject at a given pre-dialysis
+concentration `C0`. That needs the subject's own volume, so the individual
+parameters are drawn here rather than by `rxSolve()`. Each subject's `lcl` and
+`lvc` are passed through `params` and `omega = NA` turns off the solver's own
+draw. The other parameters stay at their typical values, and the variances are
+the model's own `ini()` values.
+
+```{r helpers}
+omega <- ui$omega
+draw_params <- function(n) {
+  data.frame(
+    lcl = ui$theta[["lcl"]] + rnorm(n, 0, sqrt(omega["etalcl", "etalcl"])),
+    lvc = ui$theta[["lvc"]] + rnorm(n, 0, sqrt(omega["etalvc", "etalvc"]))
+  )
+}
+vol <- function(lvc, WT) exp(lvc) * (WT / 75)^ui$theta[["e_wt_vc"]]
+
+SESSION_H <- 4
+
+# One subject's records: doses (time, amt, rate), observation times, sessions.
+subject_rows <- function(id, WT, doses, obs_times, sessions = numeric(0)) {
+  obs_times <- sort(unique(c(obs_times, sessions, sessions + SESSION_H)))
+  ev <- bind_rows(
+    data.frame(id = id, time = doses$time, amt = doses$amt, rate = doses$rate,
+               evid = 1L, cmt = "central"),
+    data.frame(id = id, time = obs_times, amt = 0, rate = 0, evid = 0L,
+               cmt = "central")
+  )
+  on <- rep(FALSE, nrow(ev))
+  for (s in sessions) on <- on | (ev$time >= s & ev$time < s + SESSION_H)
+  ev$RRT_HEMODIAL_ACTIVE <- as.numeric(on)
+  ev$WT <- WT
+  arrange(ev, time, desc(evid))
+}
+
+solve_cohort <- function(ev, params, keep = NULL) {
+  rxode2::rxSolve(ui, events = ev, params = params, omega = NA, sigma = NA,
+                  covsInterpolation = "locf", keep = keep) |>
+    as.data.frame()
+}
+```
+
+# Maintenance doses: Table S2
+
+Table S2 starts each virtual patient at a pre-dialysis trough `C0`. A 4 h
+session follows, with the maintenance dose infused over its last hour, and the
+next session comes 48 or 72 h after the first one started. The comparison below
+uses the 80 kg column and the cells around the recommended doses of Table 5.
+
+```{r tableS2-ref}
+# Tsai 2026 Table S2, 80 kg column: PTA (%) of a trough of 15-20 mg/L at 48 h and
+# at 72 h, and AUC (mg h/L) over 24-48 h and 48-72 h.
+tab_s2 <- tibble::tribble(
+  ~C0, ~dose, ~pta48, ~pta72, ~auc2448, ~auc4872,
+  5,   1250,  19.9,   1.1,    346.6,    294.5,
+  5,   1500,  54.4,   12.8,   401.2,    340.7,
+  5,   1750,  63.9,   30.5,   456.1,    387.4,
+  5,   2000,  53.1,   35.9,   505.6,    430.0,
+  10,  1000,  28.0,   2.1,    370.4,    314.6,
+  10,  1250,  80.0,   24.7,   424.3,    360.3,
+  10,  1500,  77.0,   50.5,   478.6,    407.0,
+  10,  1750,  39.8,   33.8,   534.4,    454.2,
+  15,  750,   69.7,   8.7,    394.6,    337.2,
+  15,  1000,  95.0,   51.9,   448.5,    380.6,
+  15,  1250,  65.0,   51.0,   502.2,    425.4,
+  15,  1500,  16.6,   14.3,   556.8,    473.5,
+  20,  500,   86.6,   34.6,   420.1,    359.4,
+  20,  750,   89.4,   61.9,   473.2,    404.9,
+  20,  1000,  33.4,   23.4,   525.8,    447.8
+) |>
+  mutate(treatment = sprintf("C0 %g mg/L, %g mg", C0, dose))
+```
+
+## Typical-value AUC
+
+```{r tableS2-typical}
+maint_events <- function(cells, WT, vc_i, obs_times) {
+  bind_rows(lapply(seq_len(nrow(cells)), function(i) {
+    subject_rows(
+      id = i, WT = WT,
+      doses = data.frame(time = c(0, 3), amt = c(cells$C0[i] * vc_i[i], cells$dose[i]),
+                         rate = c(0, cells$dose[i])),
+      obs_times = obs_times, sessions = 0
+    ) |>
+      mutate(treatment = cells$treatment[i])
+  }))
+}
+
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+
+typ_params <- data.frame(lcl = rep(ui$theta[["lcl"]], nrow(tab_s2)),
+                         lvc = ui$theta[["lvc"]])
+ev_typ <- maint_events(tab_s2, WT = 80, vc_i = vol(typ_params$lvc, 80),
+                       obs_times = seq(0, 72, by = 0.25))
+sim_typ <- solve_cohort(ev_typ, typ_params, keep = "treatment")
+
+typ_auc <- sim_typ |>
+  group_by(treatment) |>
+  summarise(
+    auc2448_sim = trap(time[time >= 24 & time <= 48], Cc[time >= 24 & time <= 48]),
+    auc4872_sim = trap(time[time >= 48 & time <= 72], Cc[time >= 48 & time <= 72]),
+    .groups = "drop"
+  ) |>
+  inner_join(tab_s2, by = "treatment") |>
+  mutate(pct2448 = 100 * (auc2448_sim / auc2448 - 1),
+         pct4872 = 100 * (auc4872_sim / auc4872 - 1)) |>
+  arrange(C0, dose)
+
+typ_auc |>
+  select(treatment, auc2448, auc2448_sim, pct2448, auc4872, auc4872_sim, pct4872) |>
+  rename("Scenario" = treatment,
+         "AUC24-48 Table S2" = auc2448, "AUC24-48 typical" = auc2448_sim,
+         "% diff (24-48)" = pct2448,
+         "AUC48-72 Table S2" = auc4872, "AUC48-72 typical" = auc4872_sim,
+         "% diff (48-72)" = pct4872) |>
+  knitr::kable(digits = 1, caption = paste(
+    "Typical-value AUC (mg h/L) at 80 kg versus Tsai 2026 Table S2."
+  ))
+
+# The typical subject is deterministic, so a tight bound is appropriate. A
+# mis-transcribed clearance, volume or switch moves these by tens of percent.
+stopifnot(all(abs(typ_auc$pct2448) < 5), all(abs(typ_auc$pct4872) < 5))
+```
+
+## Monte Carlo cohort and PKNCA
+
+Each Table S2 cell gets 200 virtual patients at 80 kg.
+
+```{r tableS2-mc}
+set.seed(20261208)
+n_per <- 200L
+cells_mc <- tab_s2[rep(seq_len(nrow(tab_s2)), each = n_per), ]
+par_mc <- draw_params(nrow(cells_mc))
+ev_mc <- maint_events(cells_mc, WT = 80, vc_i = vol(par_mc$lvc, 80),
+                      obs_times = seq(0, 72, by = 1))
+sim_mc <- solve_cohort(ev_mc, par_mc, keep = "treatment")
+
+# The per-subject parameters must reach the solve: the spread of the individual
+# volume should match the model's omega (SD 0.284).
+vc_sd <- sim_mc |> distinct(id, vc) |> pull(vc) |> log() |> sd()
+vc_sd
+stopifnot(abs(vc_sd - sqrt(omega["etalvc", "etalvc"])) < 0.05)
+```
+
+PKNCA computes AUC over 24-48 h and 48-72 h for every subject, grouped by
+scenario.
+
+```{r pknca}
+conc_df <- sim_mc |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- ev_mc |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+intervals <- data.frame(
+  start = c(24, 48), end = c(48, 72),
+  auclast = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id),
+  intervals = intervals
+))
+
+nca_long <- as.data.frame(nca) |>
+  filter(PPTESTCD == "auclast") |>
+  mutate(window = paste0(start, "-", end, " h")) |>
+  select(treatment, window, PPTESTCD, PPORRES)
+
+ref_long <- bind_rows(
+  tab_s2 |> transmute(treatment, window = "24-48 h", auclast = auc2448),
+  tab_s2 |> transmute(treatment, window = "48-72 h", auclast = auc4872)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_long,
+  reference     = ref_long,
+  by            = c("treatment", "window"),
+  params        = "auclast",
+  units         = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Simulated median AUC over each day of the interval versus Tsai 2026 Table S2",
+  "(80 kg). * marks a difference of more than 20%."
+))
+
+pct_auc <- nca_long |>
+  group_by(treatment, window) |>
+  summarise(sim = median(PPORRES), .groups = "drop") |>
+  inner_join(ref_long, by = c("treatment", "window")) |>
+  mutate(pct = 100 * (sim / auclast - 1)) |>
+  pull(pct)
+stopifnot(abs(median(pct_auc)) < 5, quantile(abs(pct_auc), 0.9) < 10)
+```
+
+## Target attainment
+
+Two readings of the target are scored for every subject:
+
+* **48 h interval:** the pre-dialysis trough at 48 h lies within 15-20 mg/L.
+* **72 h interval:** Table S2 does not define this column further. Scored on
+  the trough at 72 h alone, the simulated PTA is up to several times the
+  published value in every cell where the 48 h concentration can exceed
+  20 mg/L, although the AUC agrees (above). The published values are reproduced
+  when the concentration must stay within 15-20 mg/L for the whole final day of
+  the interval, i.e. at both 48 h and 72 h. That is the reading used here. Both
+  are shown.
+
+```{r tableS2-pta}
+in_window <- function(x) x >= 15 & x <= 20
+pta_s2 <- sim_mc |>
+  filter(time %in% c(48, 72)) |>
+  select(id, treatment, time, Cc) |>
+  pivot_wider(names_from = time, values_from = Cc, names_prefix = "c") |>
+  group_by(treatment) |>
+  summarise(
+    pta48_sim = 100 * mean(in_window(c48)),
+    pta72_only = 100 * mean(in_window(c72)),
+    pta72_sim = 100 * mean(in_window(c48) & in_window(c72)),
+    .groups = "drop"
+  ) |>
+  inner_join(tab_s2, by = "treatment") |>
+  arrange(C0, dose)
+
+pta_s2 |>
+  select(treatment, pta48, pta48_sim, pta72, pta72_sim, pta72_only) |>
+  rename("Scenario" = treatment,
+         "PTA 48 h, Table S2" = pta48, "PTA 48 h, simulated" = pta48_sim,
+         "PTA 72 h, Table S2" = pta72, "PTA 72 h, simulated (48 and 72 h)" = pta72_sim,
+         "PTA 72 h, simulated (72 h only)" = pta72_only) |>
+  knitr::kable(digits = 1, caption = paste(
+    "Probability (%) of a 15-20 mg/L trough, 80 kg, versus Tsai 2026 Table S2."
+  ))
+
+d48 <- pta_s2$pta48_sim - pta_s2$pta48
+d72 <- pta_s2$pta72_sim - pta_s2$pta72
+# 200 subjects per cell give a Monte Carlo SE of up to 3.5 percentage points,
+# so the bounds are on the centre and the 90th percentile of the differences.
+stopifnot(abs(median(d48)) < 5, quantile(abs(d48), 0.9) < 12,
+          abs(median(d72)) < 5, quantile(abs(d72), 0.9) < 12)
+```
+
+# Loading doses: Table 3
+
+Table 3 gives the probability that a weight-based loading dose, infused at
+500 mg/h with no dialysis, gives a concentration of 15-20 mg/L at a given time
+after the start of the dose. The comparison uses the 12 h, 36 h and 72 h rows.
+
+```{r table3}
+tab3 <- tibble::tribble(
+  ~interval, ~mgkg, ~`40`, ~`60`, ~`80`, ~`100`, ~`120`, ~`140`,
+  12, 15, 0.9,  6.9,  21.2, 31.9, 37.2, 39.7,
+  12, 20, 11.8, 32.4, 40.5, 41.2, 30.2, 23.6,
+  12, 25, 31.5, 43.5, 31.6, 21.2, 12.0, 7.8,
+  12, 30, 42.0, 32.2, 18.8, 8.1,  3.4,  1.6,
+  12, 35, 38.5, 16.0, 7.5,  2.4,  1.3,  0.2,
+  36, 15, 0.0,  0.5,  5.8,  20.0, 32.1, 42.0,
+  36, 20, 0.4,  12.1, 34.0, 47.3, 44.7, 34.5,
+  36, 25, 8.5,  41.7, 46.9, 35.4, 22.7, 14.4,
+  36, 30, 29.6, 49.6, 33.1, 14.1, 6.4,  3.1,
+  36, 35, 48.1, 33.6, 15.6, 4.7,  2.1,  0.4,
+  72, 15, 0.0,  0.0,  0.1,  1.6,  8.9,  19.8,
+  72, 20, 0.0,  0.1,  5.4,  26.3, 43.8, 53.9,
+  72, 25, 0.0,  6.0,  34.1, 56.1, 49.0, 30.8,
+  72, 30, 1.1,  28.3, 55.0, 41.5, 22.1, 10.5,
+  72, 35, 6.9,  53.8, 44.6, 16.5, 6.3,  1.9
+) |>
+  pivot_longer(c(-interval, -mgkg), names_to = "WT", values_to = "pta_ref") |>
+  mutate(WT = as.numeric(WT))
+
+cells3 <- tab3 |> distinct(mgkg, WT)
+cells3 <- cells3[rep(seq_len(nrow(cells3)), each = n_per), ]
+par3 <- draw_params(nrow(cells3))
+ev3 <- bind_rows(lapply(seq_len(nrow(cells3)), function(i) {
+  dose <- cells3$mgkg[i] * cells3$WT[i]
+  subject_rows(i, WT = cells3$WT[i],
+               doses = data.frame(time = 0, amt = dose, rate = 500),
+               obs_times = c(0, 12, 36, 72)) |>
+    mutate(mgkg = cells3$mgkg[i])
+}))
+sim3 <- solve_cohort(ev3, par3, keep = c("mgkg", "WT"))
+
+pta3 <- sim3 |>
+  filter(time %in% c(12, 36, 72)) |>
+  group_by(interval = time, mgkg, WT) |>
+  summarise(pta_sim = 100 * mean(in_window(Cc)), .groups = "drop") |>
+  inner_join(tab3, by = c("interval", "mgkg", "WT"))
+
+pta3 |>
+  mutate(cell = sprintf("%.1f (%.1f)", pta_sim, pta_ref)) |>
+  select(interval, mgkg, WT, cell) |>
+  pivot_wider(names_from = WT, values_from = cell) |>
+  rename("Time (h)" = interval, "Dose (mg/kg)" = mgkg) |>
+  knitr::kable(caption = paste(
+    "Simulated PTA (%) of a 15-20 mg/L concentration after a loading dose, by",
+    "actual body weight (kg); Tsai 2026 Table 3 value in parentheses."
+  ))
+
+d3 <- pta3$pta_sim - pta3$pta_ref
+stopifnot(abs(median(d3)) < 5, quantile(abs(d3), 0.9) < 12)
+```
+
+```{r table3-fig, fig.cap = "Replicates Table 3 of Tsai 2026: loading-dose PTA by body weight. Lines are simulated, points are the published values."}
+ggplot(pta3, aes(WT, pta_sim, colour = factor(mgkg))) +
+  geom_line() +
+  geom_point(aes(y = pta_ref), shape = 1) +
+  facet_wrap(~ paste(interval, "h after the start of the dose")) +
+  labs(x = "Actual body weight (kg)", y = "PTA, 15-20 mg/L (%)",
+       colour = "Dose (mg/kg)")
+```
+
+# A nomogram-guided course (Figure 2)
+
+Figure 2 of the paper is a visual predictive check of the observed
+concentrations, mostly pre-dialysis troughs, over the course of therapy. The
+observed data are not available, so this section simulates the paper's own
+nomogram instead:
+
+* a Table 4 loading dose at time 0 (24 h to the first session);
+* sessions on a 2, 2, 3-day cycle thereafter;
+* a Table 5 maintenance dose at each session, chosen from that session's
+  pre-dialysis trough and the interval to the next session.
+
+The cohort has 200 patients, with weight log-normal around the Table 1 median
+of 75 kg (IQR 66.5-85.5).
+
+```{r nomogram}
+ld_mgkg <- function(WT) {
+  # Table 4, 24 h row
+  cut(WT, c(-Inf, 60, 80, 100, 120, 140, Inf), right = FALSE,
+      labels = FALSE) |>
+    (\(k) c(35, 25, 20, 20, 20, 15)[k])()
+}
+md_mg <- function(trough, tau) {
+  # Table 5; a trough of 27.5 mg/L or more is outside the table and the dose
+  # is withheld.
+  k <- findInterval(trough, c(0, 5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 27.5))
+  d48 <- c(2000, 1750, 1500, 1250, 1250, 1000, 750, 750, 500, 250, 0)
+  d72 <- c(2250, 2000, 1750, 1500, 1250, 1250, 1000, 750, 500, 250, 0)
+  stopifnot(length(tau) == 1L, tau %in% c(48, 72), !anyNA(k))
+  if (tau == 48) d48[k] else d72[k]
+}
+
+set.seed(20261209)
+n_nom <- 200L
+nom <- data.frame(id = seq_len(n_nom),
+                  WT = pmin(150, pmax(40, rlnorm(n_nom, log(75), 0.18))))
+par_nom <- draw_params(n_nom)
+sessions <- 24 + cumsum(c(0, rep(c(48, 48, 72), 4)))
+taus <- diff(sessions)
+
+doses <- lapply(seq_len(n_nom), function(i) {
+  d <- nom$WT[i] * ld_mgkg(nom$WT[i])
+  data.frame(time = 0, amt = d, rate = 500)
+})
+build_nom <- function(obs_times) {
+  bind_rows(lapply(seq_len(n_nom), function(i) {
+    subject_rows(i, nom$WT[i], doses[[i]], obs_times, sessions)
+  }))
+}
+troughs <- vector("list", length(taus))
+for (k in seq_along(taus)) {
+  s <- sessions[k]
+  pre <- solve_cohort(build_nom(s), par_nom) |>
+    filter(time == s) |>
+    distinct(id, .keep_all = TRUE)
+  stopifnot(nrow(pre) == n_nom)
+  troughs[[k]] <- data.frame(id = pre$id, time = s, trough = pre$Cc)
+  md <- md_mg(pre$Cc, taus[k])
+  for (i in seq_len(n_nom)) {
+    if (md[i] > 0) {
+      doses[[i]] <- rbind(doses[[i]], data.frame(time = s + 3, amt = md[i], rate = md[i]))
+    }
+  }
+}
+troughs <- bind_rows(troughs)
+sim_nom <- solve_cohort(build_nom(seq(0, max(sessions), by = 1)), par_nom)
+```
+
+```{r nomogram-fig, fig.cap = "Pre-dialysis troughs under the Table 4 / Table 5 nomogram (median and 5th-95th percentiles, 200 virtual patients), on the scale of Figure 2 of Tsai 2026. The shaded band is the 15-20 mg/L target."}
+troughs |>
+  group_by(time) |>
+  summarise(p05 = quantile(trough, 0.05), p50 = median(trough),
+            p95 = quantile(trough, 0.95), .groups = "drop") |>
+  ggplot(aes(time)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 15, ymax = 20,
+           fill = "darkseagreen", alpha = 0.3) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = p50), linewidth = 0.8) +
+  geom_point(aes(y = p50)) +
+  labs(x = "Time since the loading dose (h)",
+       y = "Pre-dialysis vancomycin (mg/L)")
+```
+
+```{r nomogram-typical, fig.cap = "Concentration-time course of the subject closest to the median weight under the nomogram. Grey bands are dialysis sessions."}
+i_typ <- which.min(abs(nom$WT - 75))
+sess_df <- data.frame(xmin = sessions, xmax = sessions + SESSION_H)
+sim_nom |>
+  filter(id == i_typ) |>
+  ggplot(aes(time, Cc)) +
+  geom_rect(data = sess_df, inherit.aes = FALSE,
+            aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf),
+            fill = "grey70", alpha = 0.5) +
+  geom_line() +
+  labs(x = "Time since the loading dose (h)", y = "Vancomycin (mg/L)",
+       title = sprintf("Subject %d, %.0f kg", i_typ, nom$WT[i_typ]))
+
+later <- troughs |> filter(time > 200)
+c(median_trough = median(later$trough),
+  pct_in_target = 100 * mean(in_window(later$trough)))
+# The nomogram is designed to hold troughs at 15-20 mg/L. Figure 2 shows an
+# observed median of about 16-18 mg/L after the first week.
+stopifnot(median(later$trough) > 14, median(later$trough) < 21)
+```
+
+After the first week the nomogram holds the median pre-dialysis trough at
+`r round(median(later$trough), 1)` mg/L, inside the 15-20 mg/L target and close
+to the observed median of about 16-18 mg/L in Figure 2, with
+`r round(100 * mean(in_window(later$trough)))`% of the simulated individual
+troughs inside the target.
+
+# Assumptions and deviations
+
+* **Inter-individual variances come from the CV%.** Table 2 prints each omega
+  (SD scale) to two decimals together with its CV%. The CV% is the more precise
+  figure, so the variances are `log(1 + CV^2)`: 0.049471 for CLnoniHD
+  (omega 0.2224, printed 0.22) and 0.080697 for V (omega 0.2841, printed 0.28).
+  No variability was estimated on CLiHD.
+* **Female percentage.** Table 1 lists 62 (78%) female for the 80 courses,
+  while the Abstract and Results give 45 of 58 patients. The model's
+  `sex_female_pct` uses the patient count (77.6%). Sex was not a covariate.
+* **Dialysis is a replacement switch.** The Results equation is a conditional
+  on dialysis status. The model writes it into `cl` as
+  `(1 - RRT_HEMODIAL_ACTIVE) * CLnoniHD + RRT_HEMODIAL_ACTIVE * CLiHD`, so the
+  estimate of 4.84 L/h is the total clearance during a session. The Discussion
+  compares 4.84 L/h with published dialyser clearances, but the printed model
+  is the conditional, and the Table S2 AUCs are reproduced within 3.5% under
+  that reading.
+* **Session timing.** Sessions are 4 h with the maintenance dose infused over
+  the last hour, as in the paper's Monte Carlo design. In the nomogram course
+  the sessions follow a 2, 2, 3-day cycle starting 24 h after the loading dose.
+* **Monte Carlo design.** Each maintenance scenario starts at the stated
+  pre-dialysis concentration, set as an amount of `C0` times the subject's own
+  volume at the start of the session. Target attainment is scored on the
+  model-predicted concentration without residual error. The paper does not say
+  which it used, and the predicted concentration reproduces the published
+  values.
+* **72 h target attainment.** Table S2 does not define its 72 h column further.
+  Scoring the trough at 72 h alone inflates the published values wherever the
+  48 h concentration can exceed 20 mg/L (up to 81% against 33.8%), while the
+  simulated AUC still agrees. Requiring 15-20 mg/L at both 48 h and 72 h
+  (the whole final day of the interval) reproduces them. That reading is
+  inferred from the published numbers and is not stated in the paper; the
+  model parameters are unchanged under either reading.
+* **Table S2 misprints.** Three Table S2 cells are evidently misprinted
+  (`6384` for an AUC near 638, `71.79` for one near 718, and `7..2` for a PTA).
+  None of them is among the cells compared here.
+* **Nomogram edges.** Table 5 ends at a trough of 27.5 mg/L; above it the
+  simulated dose is withheld. Loading doses follow Table 4 without rounding to
+  a vial size and without the 2 g cap of the local guideline (Table S1).
+* **Weight in the nomogram cohort.** Weight is log-normal around the Table 1
+  median (SD on the log scale 0.18, close to the reported IQR), bounded to
+  40-150 kg, the range of Table 4.

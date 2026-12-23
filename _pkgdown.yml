@@ -10934,6 +10934,8 @@ navbar:
         href: articles/Tanaka_2026_vancomycin.html
       - text: "Vancomycin (Tsai 2024)"
         href: articles/Tsai_2024_vancomycin.html
+      - text: "Vancomycin (Tsai 2026)"
+        href: articles/Tsai_2026_vancomycin.html
       - text: "Vancomycin (Tseng 2026)"
         href: articles/Tseng_2026_vancomycin.html
       - text: "Vancomycin (Wei 2022)"
@@ -14605,6 +14607,7 @@ articles:
   - articles/Tsai_2022_cart_local_delivery
   - articles/Tsai_2023_ceftriaxone
   - articles/Tsai_2024_vancomycin
+  - articles/Tsai_2026_vancomycin
   - articles/Tsamandouras_2024_brepocitinib
   - articles/Tse_2020_tofacitinib
   - articles/Tseng_2025_SR9009
