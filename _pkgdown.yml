@@ -8788,6 +8788,8 @@ navbar:
         href: articles/Yan_2026_rilzabrutinib.html
       - text: "Rimegepant (Comisar 2025)"
         href: articles/Comisar_2025_rimegepant.html
+      - text: "Rimteravimab (Jansen 2026)"
+        href: articles/Jansen_2026_rimteravimab.html
       - text: "Riociguat (Michalickova 2020)"
         href: articles/Michalickova_2020_riociguat.html
       - text: "Risankizumab (Marcantonio 2022)"
@@ -12861,6 +12863,7 @@ articles:
   - articles/Jang_2023_zaltoprofen
   - articles/Jang_2025_lacosamide
   - articles/Jansen_2023_itraconazole
+  - articles/Jansen_2026_rimteravimab
   - articles/Janssen_2017_cabazitaxel_phenotyping
   - articles/Janssen_2023_pregnancy_cytotoxics
   - articles/Janssen_2025_rifapentine_isoniazid

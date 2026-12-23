@@ -1,0 +1,322 @@
+---
+title: "Rimteravimab (Jansen 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rimteravimab (Jansen 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Jansen_2026_rimteravimab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Jansen_2026_rimteravimab"))$description`
+* Article: <https://doi.org/10.1371/journal.pmed.1004609>
+
+Rimteravimab (XVR011) is a heavy-chain-only antibody: two identical humanised
+VHH domains against the SARS-CoV-2 spike receptor-binding domain fused to an
+effector-silenced human IgG1 Fc. The paper reports two phase 1 single
+ascending dose studies. The population PK model was a secondary analysis on
+the pooled serum concentrations, fitted in NONMEM 7.5 (S1 Appendix,
+"Statistical Analysis").
+
+# Population
+
+The model was fitted to the 51 XVR011-treated participants of two studies
+(Jansen 2026 Table 1 and Figure 1):
+
+* **EXEVIR0102 (phase 1a)**: 24 healthy adults in the Netherlands (8 each at
+  250, 500 and 1000 mg; 6 placebo recipients are not in the PK set), aged
+  21-63 years, given a 90-minute IV infusion and sampled to day 85.
+* **EXEVIR0101 (phase 1b)**: 27 adults hospitalised for mild-to-moderate
+  COVID-19 in Belgium and Moldova (8, 10 and 9 by dose actually received,
+  because one patient assigned 250 mg received 500 mg), aged 26-73 years,
+  given the dose at 10 mg/min (25, 50 or 100 minutes) and sampled to day 29.
+
+Over the 51 subjects, 28 (54.9%) were female and 49 (96.1%) White. Body weight
+is not reported. The same information is available programmatically via
+`readModelDb("Jansen_2026_rimteravimab")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: two-compartment, IV, linear elimination | n/a | Results, "Population PK model"; Table 4 |
+| `lcl` | log(16.4 mL/h = 0.0164 L/h) | Table 4 |
+| `lvc` | log(3,620 mL = 3.62 L) | Table 4 |
+| `lvp` | log(4,730 mL = 4.73 L) | Table 4 |
+| `lq` | log(70.0 mL/h = 0.070 L/h) | Table 4 |
+| `etalcl` | log(1 + 0.219^2) | Table 4, IIV 21.9% |
+| `etalvc` | log(1 + 0.204^2) | Table 4, IIV 20.4% |
+| `etalvp` | log(1 + 0.242^2) | Table 4, IIV 24.2% |
+| `etalq` | log(1 + 0.311^2) | Table 4, IIV 31.1% |
+| `propSd_Cc_patient` | 0.137 | Table 4, residual error EXEVIR0101 13.7% |
+| `propSd_Cc_hv` | 0.0977 | Table 4, residual error EXEVIR0102 9.77% |
+| No study effect on CL, Vc, Vp | n/a | S1 Appendix Table E (runs 238-240 vs final run 237) |
+| Infusion durations | 90 min (1a); 25/50/100 min (1b) | S1 Protocol schedule of assessments footnote g; S2 Protocol Table 6-2 |
+
+# Closed-form check: terminal half-life
+
+The paper states that the estimates correspond to a terminal half-life of 15.9
+days. This follows from the typical values alone, so it is checked exactly.
+
+```{r half-life}
+cl <- 16.4 / 1000
+vc <- 3620 / 1000
+vp <- 4730 / 1000
+q <- 70.0 / 1000
+k10 <- cl / vc
+k12 <- q / vc
+k21 <- q / vp
+s <- k10 + k12 + k21
+beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+thalf_days <- log(2) / beta / 24
+thalf_days
+stopifnot(abs(thalf_days - 15.9) < 0.05)
+```
+
+# Virtual cohort
+
+Six arms of 100 subjects (study by dose) with the protocol infusion durations
+and sampling times. Pre-dose, end-of-infusion and early samples follow the
+protocols; later samples are the protocol visit days.
+
+```{r cohort}
+set.seed(20260529)
+rxode2::rxSetSeed(20260529)
+
+n_per_arm <- 100L
+
+# Hours after the start of infusion.
+times_hv <- c(0, 1.5, 2, 7.5, 11.5, 25.5, (c(8, 15, 29, 43, 57, 85) - 1) * 24)
+
+make_arm <- function(dose, study, id_offset) {
+  dur <- if (study == "EXEVIR0102") 1.5 else dose / 10 / 60
+  obs_t <- if (study == "EXEVIR0102") {
+    times_hv
+  } else {
+    c(0, dur + 0.5, 24, 72, (c(8, 15, 29) - 1) * 24)
+  }
+  ids <- id_offset + seq_len(n_per_arm)
+  dose_rows <- tibble(
+    id = ids, time = 0, evid = 1L, amt = dose, rate = dose / dur,
+    cmt = "central"
+  )
+  obs_rows <- tidyr::expand_grid(id = ids, time = obs_t) |>
+    mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+  bind_rows(dose_rows, obs_rows) |>
+    mutate(
+      DIS_COVID19 = as.integer(study == "EXEVIR0101"),
+      study = study,
+      treatment = paste0(study, " ", dose, " mg")
+    ) |>
+    arrange(id, time, desc(evid))
+}
+
+arms <- tidyr::expand_grid(
+  study = c("EXEVIR0102", "EXEVIR0101"),
+  dose = c(250, 500, 1000)
+)
+events <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_arm(arms$dose[i], arms$study[i], id_offset = (i - 1L) * n_per_arm)
+}))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Jansen_2026_rimteravimab")
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("study", "treatment", "DIS_COVID19")
+) |>
+  as.data.frame()
+```
+
+# Replicate Figure 2B
+
+Figure 2B shows the population-PK median and 95% interval for each study over
+the first 28 days at 1000 mg (median about 270 ug/mL at the end of infusion and
+about 30 ug/mL at day 28 in both studies). The packaged model has no study
+effect on the structural parameters, so the two medians coincide and only the
+residual-error width differs.
+
+```{r figure-2b}
+grid <- c(seq(0, 2, by = 0.25), seq(3, 24, by = 3), seq(36, 672, by = 12))
+fig_events <- bind_rows(lapply(c(0L, 1L), function(pt) {
+  dur <- if (pt == 1L) 100 / 60 else 1.5
+  ids <- pt * 200L + seq_len(200L)
+  bind_rows(
+    tibble(id = ids, time = 0, evid = 1L, amt = 1000, rate = 1000 / dur, cmt = "central"),
+    tidyr::expand_grid(id = ids, time = grid) |>
+      mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+  ) |>
+    mutate(DIS_COVID19 = pt, study = if (pt == 1L) "101 (patients)" else "102 (healthy)")
+}))
+fig_sim <- rxode2::rxSolve(mod, events = fig_events, keep = c("study")) |>
+  as.data.frame()
+
+fig_sum <- fig_sim |>
+  group_by(study, time) |>
+  summarise(
+    lo = quantile(sim, 0.025), med = median(sim), hi = quantile(sim, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(fig_sum, aes(time / 24, med, colour = study, fill = study)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)", y = "XVR011 concentration (ug/mL)",
+    colour = "Study", fill = "Study",
+    caption = "Replicates Figure 2B of Jansen 2026 (1000 mg; median and 95% interval)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-2b-check}
+day28 <- fig_sum |> filter(time == 672)
+day28
+# Figure 2B: both medians close to 30 ug/mL at day 28 (read from the figure,
+# so a +/-25% window).
+stopifnot(all(abs(day28$med / 30 - 1) < 0.25))
+```
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment, study)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events |>
+  filter(evid == 1) |>
+  mutate(duration = amt / rate) |>
+  select(id, time, amt, duration, treatment)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id,
+  route = "intravascular", duration = "duration"
+)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, aucinf.obs = TRUE,
+  half.life = TRUE, cl.obs = TRUE, vz.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+Jansen 2026 Table 3 reports geometric means (medians for tmax). Concentrations
+are in ug/mL, AUC in ug*h/mL, CL in mL/h and Vz in mL in the paper; the
+simulated CL and Vz (L/h, L) are rescaled to mL below.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,               ~cmax, ~tmax, ~auclast, ~aucinf.obs, ~half.life, ~cl.obs, ~vz.obs,
+  "EXEVIR0102 250 mg",       71.8,  2.00,  16639,    17124,       407,        14.6,    8570,
+  "EXEVIR0102 500 mg",       155,   2.00,  32930,    33700,       369,        14.8,    7898,
+  "EXEVIR0102 1000 mg",      306,   1.77,  71281,    72973,       385,        13.7,    7615,
+  "EXEVIR0101 250 mg",       64.25, 0.833, 10320,    NA,          NA,         NA,      NA,
+  "EXEVIR0101 500 mg",       132.9, 1.317, 20030,    NA,          NA,         NA,      NA,
+  "EXEVIR0101 1000 mg",      243.6, 2.167, 42810,    NA,          NA,         NA,      NA
+)
+
+sim_long <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life", "cl.obs", "vz.obs")) |>
+  mutate(PPORRES = ifelse(PPTESTCD %in% c("cl.obs", "vz.obs"), PPORRES * 1000, PPORRES)) |>
+  select(treatment, id, PPTESTCD, PPORRES)
+sim_wide <- sim_long |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_long |> select(-id),
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ug/mL", tmax = "h", auclast = "ug*h/mL", aucinf.obs = "ug*h/mL",
+    half.life = "h", cl.obs = "mL/h", vz.obs = "mL"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (median) vs. published (geometric mean; tmax median) NCA. * differs from reference by >20%.")
+```
+
+```{r nca-gate}
+geo <- sim_wide |>
+  group_by(treatment) |>
+  summarise(
+    cmax = exp(mean(log(cmax))),
+    auclast = exp(mean(log(auclast))),
+    .groups = "drop"
+  ) |>
+  inner_join(published |> select(treatment, cmax_ref = cmax, auclast_ref = auclast), by = "treatment") |>
+  mutate(
+    pct_cmax = 100 * (cmax / cmax_ref - 1),
+    pct_auclast = 100 * (auclast / auclast_ref - 1)
+  )
+knitr::kable(geo, digits = 1, caption = "Simulated geometric means vs. Table 3.")
+# The pooled model has one set of structural parameters for both studies, so
+# it sits below the healthy-volunteer NCA and above the patient NCA; the
+# per-arm differences stay within 30% and the overall centre within 15%.
+stopifnot(
+  all(abs(geo$pct_cmax) < 30),
+  all(abs(geo$pct_auclast) < 30),
+  abs(median(c(geo$pct_cmax, geo$pct_auclast))) < 15
+)
+```
+
+The simulated AUC sits below the healthy-volunteer NCA (typical CL 16.4 mL/h
+in the model versus NCA CL 13.7-14.8 mL/h; the 1000 mg CL row is flagged at
++20%) and slightly above the patient NCA. This is expected of a pooled fit in
+which the separate-CL, -Vc and -Vp models for patients and healthy volunteers
+were tested and not retained (S1 Appendix Table E). The flagged
+healthy-volunteer tmax rows are a sampling artefact: the simulation evaluates
+the nominal end-of-infusion sample at exactly 1.5 h, where a continuous
+infusion into a two-compartment model always peaks, while the observed medians
+(1.77-2.00 h) reflect actual sampling times and assay noise around a flat peak
+between the 1.5 h and 2 h samples. Phase 1b AUC0-inf and t1/2 are not compared:
+they rest on one to three patients per arm in Table 3.
+
+# Assumptions and deviations
+
+- **IIV scale.** Table 4 gives inter-individual variability as a percentage
+  with exponential parameterisation but does not say how the percentage was
+  computed. It is read as a coefficient of variation and converted with
+  omega^2 = log(1 + CV^2). At 20-31% the alternative reading
+  (omega = CV/100) changes the variances by less than 5%.
+- **Residual error form.** Table 4 gives one residual-error percentage per
+  study without an equation. It is encoded as a proportional error with the
+  study-specific SD selected by `DIS_COVID19`; study and patient status
+  coincide in this analysis (EXEVIR0101 = COVID-19 patients,
+  EXEVIR0102 = healthy volunteers). The Table 4 title swaps the two study
+  labels; the Results text ("higher residual error in Phase 1b study (13.7%)")
+  and the table rows (EXEVIR0101 13.7%) agree, and are followed here.
+- **Infusion durations** come from the study protocols (S1 and S2 Protocol),
+  not the article: 90 minutes for every dose in EXEVIR0102 and 10 mg/min in
+  EXEVIR0101.
+- **Not packaged.** The preclinical dose-selection work (S1 Appendix Table D,
+  Figure B) projected human PK from non-human primate data and used a logistic
+  exposure-response model from hamster challenge studies. Only the derived CP95
+  threshold concentrations (for example 26.9 ug/mL for a 4-log10 viral-load
+  reduction) are printed; the projected human PK parameters and the logistic
+  intercept and slope are not, so neither model can be reconstructed. Figure B
+  was checked for in-panel parameter annotations and has none beyond the
+  threshold lines.
+- No erratum or correction notice for this article was found as of
+  2026-12-23.
