@@ -4201,6 +4201,60 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Zhang_2023_brazikumab_il22.R` (`iplac = 0.209`, i.e. placebo inhibits the CDAI input rate by 20.9%), `Zhang_2023_brazikumab_crp.R` (`iplac = 0.178`).
 - **Notes:** Kept on the bare (untransformed) linear scale rather than log-transformed because the published between-subject variability on it is ADDITIVE (Zhang 2023 Methods: "the placebo effect... is modeled to have an additive variability (i.e., PLAC_i = PLAC_TV + eta_i), with the assumption that the placebo effect in any individual may be higher or lower than the typical value... by an equal probability"), so an `etaiplac` enters as `iplac + etaiplac`. Distinct from `imax`, which is the MAXIMUM of a driver-dependent (sigmoid) inhibition; `iplac` is a driver-free constant. Distinct also from `lplac` as used in `Schoemaker_2018_levetiracetam.R`, which is a log-scale placebo effect on a seizure RATE rather than a fractional inhibition of an IDR input function. Later placebo-controlled IDR extractions in the IBD / CDAI family (certolizumab, ustekinumab, mirikizumab,...) should reuse this canonical.
 
+### lceq_mtx (**canonical log-transformed concentration-equivalent of a background methotrexate effect**)
+- **Type:** log-transformed-pk
+- **Role:** Log of a constant, in units of the modelled drug's concentration, that is ADDED to that concentration inside a saturable Imax / Emax function to represent the background effect of concomitant methotrexate, `inh = imax * (ceq_mtx + C) / (ic50 + ceq_mtx + C)`. In a placebo + methotrexate arm (`C = 0`) it alone produces the background response; under drug it is swamped once `C >> ceq_mtx`. Bare form `ceq_mtx`.
+- **Source aliases:**
+  - `DMARD` -- Kosinsky 2026 Equation (1) and Tables 3-4 ('Additional term to model a background effect of methotrexate therapy', ug/mL).
+- **Example models:** `Kosinsky_2026_olokizumab_das28crp.R` (0.72 ug/mL of olokizumab-equivalent), `Kosinsky_2026_olokizumab_cdai.R` (2.07 ug/mL).
+- **Notes:** The `ceq_<drug>` family names a concentration-equivalent of a non-modelled treatment expressed on the modelled drug's concentration axis, with the INN (or the conventional abbreviation `mtx`) as the suffix. `Ma_2020_sarilumab_das28crp.R` carries the same construct under the unregistered name `lPLB`; distinct from `iplac`, which is a driver-free fractional inhibition rather than a concentration added to the driver.
+
+### lceq_adalimumab (**canonical log-transformed concentration-equivalent of an adalimumab treatment effect**)
+- **Type:** log-transformed-pk
+- **Role:** Log of a constant, in units of the modelled drug's concentration, that REPLACES the drug-concentration driver of an Imax / Emax function in an arm treated with adalimumab whose PK is not modelled, `inh = imax * ceq_adalimumab / (ic50 + ceq_adalimumab)`. Bare form `ceq_adalimumab`.
+- **Source aliases:**
+  - `PADLM` -- Kosinsky 2026 Equation (2) and Table 3 ('Parameter of the ADLM with concomitant MTX treatment effect', ug/mL).
+- **Example models:** `Kosinsky_2026_olokizumab_das28crp.R` (4.18 ug/mL of olokizumab-equivalent). `Kosinsky_2026_olokizumab_cdai.R` derives it as `fceq_adalimumab_ic50 * ic50` instead of estimating it.
+- **Notes:** Member of the `ceq_<drug>` family (see [[lceq_mtx]]). In the founding paper the term already includes the concomitant methotrexate, so the adalimumab arm's driver carries no separate `ceq_mtx`.
+
+### ceq_mtx, ceq_adalimumab (**canonical bare concentration-equivalents of non-modelled treatments**)
+- **Type:** bare-pk
+- **Role:** Bare (natural-scale) forms of [[lceq_mtx]] and [[lceq_adalimumab]], in units of the modelled drug's concentration.
+- **Source aliases:** none beyond those of the log-scale entries.
+- **Example models:** `Kosinsky_2026_olokizumab_das28crp.R`, `Kosinsky_2026_olokizumab_cdai.R`.
+- **Notes:** See the log-scale entries.
+
+### fceq_adalimumab_ic50 (**canonical adalimumab concentration-equivalent expressed as a multiple of IC50**)
+- **Type:** paper-named-param
+- **Role:** Unitless multiplier that sets the adalimumab concentration-equivalent relative to the modelled drug's IC50, `ceq_adalimumab = fceq_adalimumab_ic50 * ic50`, used when the concentration-equivalent was not separately identifiable.
+- **Source aliases:**
+  - `fPADLM` -- Kosinsky 2026 Section 3.2 and Table 4 (tested at 5, 10 and 20; fixed at 10).
+- **Example models:** `Kosinsky_2026_olokizumab_cdai.R` (`fixed(10)`).
+- **Notes:** The ratio form of [[lceq_adalimumab]]; a model carries one or the other.
+
+### imax_onset_w (**canonical weight of the time-dependent part of a rising maximal inhibition**)
+- **Type:** paper-named-param
+- **Role:** Unitless weight `w1` in the empirical time-dependent maximal inhibition `imax(t) = imax / (1 + imax_onset_w * exp(-imax_onset_k * t))`, `t` = time since the first dose: the inhibition rises from `imax / (1 + imax_onset_w)` at the first dose to `imax`. Linear (not log-transformed) because it is a weight that can in principle be zero.
+- **Source aliases:**
+  - `w1` -- Kosinsky 2026 Equation (3), Tables 3-4 ('Weight of the Imax time-dependent part').
+- **Example models:** `Kosinsky_2026_olokizumab_das28crp.R` (0.916), `Kosinsky_2026_olokizumab_cdai.R` (1.18).
+- **Notes:** A divisive (logistic-in-time) onset, not the exponential-relaxation form `emax * (1 + emax_exp_famp * (1 - exp(-emax_exp_kdes * t)))` of the [[emax_exp_famp]] family: the two agree only to first order in `imax_onset_w`, so they are kept apart.
+
+### limax_onset_k (**canonical log-transformed rate coefficient of a rising maximal inhibition**)
+- **Type:** log-transformed-pk
+- **Role:** Log of the rate coefficient `beta1` (1 / time) of the time-dependent maximal inhibition `imax(t) = imax / (1 + imax_onset_w * exp(-imax_onset_k * t))`. Bare form `imax_onset_k`.
+- **Source aliases:**
+  - `beta1` -- Kosinsky 2026 Equation (3), Tables 3-4 ('Rate coefficient of Imax growth', 1/day).
+- **Example models:** `Kosinsky_2026_olokizumab_das28crp.R` (0.0224 1/day), `Kosinsky_2026_olokizumab_cdai.R` (0.0244 1/day).
+- **Notes:** Sibling of [[imax_onset_w]]. Distinct from `lemax_exp_kdes`, which belongs to the exponential-relaxation form.
+
+### imax_onset_k (**canonical bare rate coefficient of a rising maximal inhibition**)
+- **Type:** bare-pk
+- **Role:** Bare (natural-scale) form of [[limax_onset_k]] (1 / time).
+- **Source aliases:** none beyond those of the log-scale entry.
+- **Example models:** `Kosinsky_2026_olokizumab_das28crp.R`, `Kosinsky_2026_olokizumab_cdai.R`.
+- **Notes:** See [[limax_onset_k]].
+
 ### fcl_noinh (**canonical bare fraction of clearance not subject to inhibition**)
 - **Type:** paper-named-param
 - **Role:** In a time-dependent auto-inhibition (or inhibition) model where a clearance is multiplied by a driver-dependent inhibition factor, `fcl_noinh` is the FLOOR of that factor -- the share of the uninhibited clearance that remains no matter how completely the inhibitory driver saturates. Unitless, bounded in `[0, 1]`. The canonical shape inside `model` is

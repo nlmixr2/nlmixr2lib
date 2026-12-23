@@ -1082,6 +1082,24 @@ The MTP framework partitions the bacterial population into three states. The ori
 
 ---
 
+## CDAI rheumatoid-arthritis disease-activity score
+
+### cdai_ra (**canonical rheumatoid-arthritis Clinical Disease Activity Index output**)
+- **Type:** compartment
+- **Role:** Absolute Clinical Disease Activity Index score for rheumatoid arthritis (0-76: 28-joint tender and swollen counts plus patient and physician global assessments on 0-10 scales; CRP-independent), the observed output of an RA disease-activity model. Remission is conventionally CDAI <= 2.8 and low disease activity CDAI <= 10.
+- **Source aliases:** `CDAI` -- Kosinsky 2026.
+- **Example models:** `Kosinsky_2026_olokizumab_cdai.R` (founding example; `cdai_ra <- sqrt_cdai_ra^2`, combined additive + proportional residual on the CDAI scale).
+- **Notes:** The `_ra` suffix separates it from the Crohn's Disease Activity Index, which shares the abbreviation: `d_cdai` (change-from-baseline Crohn's output), `SCORE_CDAI` (baseline Crohn's index covariate) and `prob_cdai150` all refer to the Crohn's instrument. A model that fits the RA change from baseline should register `cdai_racfb`, as `das28` and `das28cfb` are separated.
+
+### sqrt_cdai_ra (**canonical square-root-scale RA CDAI state**)
+- **Type:** compartment
+- **Role:** ODE state holding the square root of the rheumatoid-arthritis CDAI score, for turnover models fitted on the square-root scale; the observed score is its square, [[cdai_ra]]. An indirect-response model initialises it at the square-root baseline (`sqrt_cdai_ra(0) <- rbase`).
+- **Source aliases:** `Rsqrt` -- Kosinsky 2026 Supplement Equations (s6)-(s8).
+- **Example models:** `Kosinsky_2026_olokizumab_cdai.R` (founding example).
+- **Notes:** Named for the transform-prefix family (`log10_viral_load`, `log_car`, `log_cfu`) because the state and the observed score differ by the transform; a consumer that reads the state as the score misstates every value.
+
+---
+
 ## Pompe-disease motor-function scores
 
 ### gmfm88cfb (**canonical GMFM-88 total percent score change-from-baseline output**)

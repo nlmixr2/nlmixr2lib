@@ -7296,6 +7296,10 @@ navbar:
         href: articles/Borghardt_2016_olodaterol.html
       - text: "Olokizumab (Kretsos 2014)"
         href: articles/Kretsos_2014_olokizumab.html
+      - text: "Olokizumab cdai (Kosinsky 2026)"
+        href: articles/Kosinsky_2026_olokizumab.html
+      - text: "Olokizumab das28crp (Kosinsky 2026)"
+        href: articles/Kosinsky_2026_olokizumab.html
       - text: "Olopatadine (Fidler 2018)"
         href: articles/Fidler_2018_olopatadine.html
       - text: "Olpasiran 1cmt (Sten 2023)"
@@ -13127,6 +13131,7 @@ articles:
   - articles/Koshimichi_2020_baloxavir
   - articles/Kosinski_2023_kidneyTransplant_egfr
   - articles/Kosinsky_2022_camostat
+  - articles/Kosinsky_2026_olokizumab
   - articles/Kotani_2022_astegolimab
   - articles/Koue_2007_aripiprazole
   - articles/Koumaki_2023_mecillinam
