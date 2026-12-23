@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Namakshenas 2026 thermosensitive liposomal doxorubicin hyperthermia-triggered tumor delivery QSP ([doi:10.1080/10717544.2026.2670077](https://doi.org/10.1080/10717544.2026.2670077)) -- murine solid-tumor model with L-DAN / MCF-7 / MDA-468 cellular uptake.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

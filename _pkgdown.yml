@@ -3088,6 +3088,8 @@ navbar:
         href: articles/Choi_2021_doxorubicin_sorafenib_mouse.html
       - text: "Doxorubicin mouse (Gall 2023)"
         href: articles/Gall_2023_intestinal_epithelium_toxicity.html
+      - text: "Doxorubicin qsp (Namakshenas 2026)"
+        href: articles/Namakshenas_2026_doxorubicin.html
       - text: "Doxorubicin rat qsp (Sang 2021)"
         href: articles/Sang_2021_doxorubicin_cardiotoxicity.html
       - text: "Doxorubicin sorafenib c1 mouse (Choi 2021)"
@@ -13718,6 +13720,7 @@ articles:
   - articles/Nakao_2019_afatinib
   - articles/Nakashima_2015_valproic_acid_seizure_control
   - articles/Nakatani_2013_E2110_rat
+  - articles/Namakshenas_2026_doxorubicin
   - articles/Namour_2015_filgotinib
   - articles/Nanga_2019_tacrolimus_metaanalysis
   - articles/Narwal_2013_sifalimumab
