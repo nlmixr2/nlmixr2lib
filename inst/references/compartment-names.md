@@ -6782,6 +6782,13 @@ The Li 2015 taspoglutide MBMA model maintains separate placebo and drug arms for
 - **Example models:** `Sathe_2025b_sacituzumab_os.R` (Cox exposure-efficacy model for sacituzumab govitecan in metastatic triple-negative breast cancer; total-antibody average concentration and baseline LDH on the log hazard; the 12-month baseline cumulative hazard 3.31 is back-solved from the median-LDH rows of Supplementary Table S12 -- founding example).
 - **Notes:** See `prob_pfs_12mo` for the landmark-only caveat. Every patient alive and progression-free at 12 months is alive, so for one population the overall-survival probability is at least the progression-free one; models fitted separately are not constrained to keep that order across all covariate settings.
 
+### prob_survival_7d (**canonical 7-day landmark survival probability output**)
+- **Type:** compartment
+- **Role:** Landmark probability (0..1) of host survival at day 7 post-infection in an acute preclinical infection exposure-response model, evaluated algebraically from a PK/PD index (such as `fAUC0-24/MIC`) via a Hill/sigmoid Emax function rather than from a time-to-event hazard trajectory.
+- **Source aliases:** `7-day survival` / `(%) survival` (Kroustali 2026 Methods PK/PD Analysis, Results, Figure 2F, and Figure 5; expressed on the 0-100% scale in the paper and normalized to the `[0, 1]` probability scale here).
+- **Example models:** `Kroustali_2026_fluconazole_gmellonella_cauris_clsi_surv.R`, `Kroustali_2026_fluconazole_gmellonella_cauris_eucast_surv.R`, `Kroustali_2026_fluconazole_gmellonella_calbicans_clsi_surv.R`, `Kroustali_2026_fluconazole_gmellonella_calbicans_eucast_surv.R` (Kroustali 2026 fluconazole 7-day survival sigmoid Emax models in *Galleria mellonella* infected with *Candida auris* or *Candida albicans* -- founding examples).
+- **Notes:** A landmark probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape validated by `conv$probOutputRegex` with the 7-day landmark time as a suffix, parallel to `prob_os_12mo` and `prob_pfs_12mo`. Distinct from `sur`, which is a time-varying survivor function `S(t)` derived from a cumulative hazard ODE; `prob_survival_7d` is valid at the day-7 endpoint only and carries no time course. Models carry a placeholder `addSd <- fixed(0)` because the source regression reports `R^2` only.
+
 ### fpg_placebo (**canonical fasting plasma glucose placebo arm**)
 - **Type:** compartment
 - **Role:** Fasting plasma glucose placebo-arm output state.

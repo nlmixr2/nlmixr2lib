@@ -4134,6 +4134,22 @@ navbar:
         href: articles/Watt_2015_fluconazole.html
       - text: "Fluconazole (Zhang 2025)"
         href: articles/Zhang_2025_fluconazole.html
+      - text: "Fluconazole gmellonella calbicans clsi cfu (Kroustali 2026)"
+        href: articles/Kroustali_2026_fluconazole_gmellonella.html
+      - text: "Fluconazole gmellonella calbicans clsi surv (Kroustali 2026)"
+        href: articles/Kroustali_2026_fluconazole_gmellonella.html
+      - text: "Fluconazole gmellonella calbicans eucast cfu (Kroustali 2026)"
+        href: articles/Kroustali_2026_fluconazole_gmellonella.html
+      - text: "Fluconazole gmellonella calbicans eucast surv (Kroustali 2026)"
+        href: articles/Kroustali_2026_fluconazole_gmellonella.html
+      - text: "Fluconazole gmellonella cauris clsi cfu (Kroustali 2026)"
+        href: articles/Kroustali_2026_fluconazole_gmellonella.html
+      - text: "Fluconazole gmellonella cauris clsi surv (Kroustali 2026)"
+        href: articles/Kroustali_2026_fluconazole_gmellonella.html
+      - text: "Fluconazole gmellonella cauris eucast cfu (Kroustali 2026)"
+        href: articles/Kroustali_2026_fluconazole_gmellonella.html
+      - text: "Fluconazole gmellonella cauris eucast surv (Kroustali 2026)"
+        href: articles/Kroustali_2026_fluconazole_gmellonella.html
       - text: "Flucytosine (Stott 2023)"
         href: articles/Stott_2023_flucytosine.html
       - text: "Fludarabine (Ivaturi 2017)"
@@ -13154,6 +13170,7 @@ articles:
   - articles/Krishnan_2021_docetaxel
   - articles/Krishnatry_2021_molibresib
   - articles/Kroemer_2024_ceftazidime_avibactam_fosfomycin
+  - articles/Kroustali_2026_fluconazole_gmellonella
   - articles/Kruizinga_2022_clonazepam
   - articles/Krzyzanski_2021_corticosteroids
   - articles/Krzyzanski_2026_dexamethasone
