@@ -1,0 +1,554 @@
+---
+title: "Benzathine benzylpenicillin G (Kaur 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Benzathine benzylpenicillin G (Kaur 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kaur_2026_benzathine_benzylpenicillin_g"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kaur_2026_benzathine_benzylpenicillin_g"))$description`
+* Article: <https://doi.org/10.4103/apc.apc_194_25>
+* PubMed Central: <https://pmc.ncbi.nlm.nih.gov/articles/PMC13152110/>
+
+Kaur 2026 evaluated serum penicillin G (benzylpenicillin) concentrations in
+Indian children and adolescents with chronic rheumatic heart disease (RHD)
+receiving 3-weekly deep intramuscular benzathine penicillin G (BPG,
+Penidure LA 12) as secondary prophylaxis against acute rheumatic fever (ARF).
+The authors fitted a one-compartment first-order absorption and elimination
+model with uniform weighting to the pooled mean serum concentrations measured
+at 48, 144, and 336 h post-injection (Supplementary Table 1 and Table 3 of the
+article).
+
+Unlike the absorption-limited flip-flop population PK models of Hand 2019
+(`Hand_2019_benzathine_benzylpenicillin_g`), Kado 2020
+(`Kado_2020_benzathine_benzylpenicillin_g`), and Kado 2023
+(`Kado_2023_benzathine_benzylpenicillin_g`), which fix the rapid systemic
+elimination rate of benzylpenicillin and attribute the multi-day terminal phase
+to slow crystal dissolution and release from the depot, Kaur 2026 estimated an
+apparent single-compartment elimination half-life of 7.89 days (189.5 h) and
+absorption half-life of 0.86 days (20.7 h) directly from the sparse mean
+profile, with no covariates, inter-individual variability, or residual-error
+variance reported. The packaged model reproduces the authors' exact structural
+model and typical-value parameter estimates.
+
+# Population
+
+Twenty-three children and adolescents aged 9-16 years (eligibility 5-18 years;
+median 13 years, mean 12.87 +/- 2.1 years) with confirmed chronic RHD attending
+the pediatric cardiology clinic of ABVIMS and Dr. RML Hospital, New Delhi,
+India (serving northern and eastern India) were enrolled between November 2019
+and August 2021 (Table 1 of Kaur 2026). Twelve (52.2%) were female and 11
+(47.8%) were male. Mean body weight was 37.09 +/- 5.31 kg, mean height
+142.52 +/- 5.50 cm, and mean body mass index (BMI) 18.14 +/- 1.56 kg/m^2 (all
+participants had BMI < 20.7 kg/m^2; none were obese). All participants had
+echocardiographic RHD (91.3% mitral regurgitation, 73.9% aortic regurgitation,
+56.5% tricuspid regurgitation, 26.1% mitral stenosis, 8.7% pulmonary
+regurgitation), had been compliant with 3-weekly IM BPG prophylaxis for at
+least 6 months, and 5 (21.7%) had experienced ARF recurrence despite adherence.
+Exclusion criteria were penicillin allergy, bleeding disorders or
+thrombocytopenia, HIV infection, renal disease, or other antibiotic use within
+the preceding month.
+
+Twenty-two participants (weight > 27 kg) received 900 mg (1.2 million IU) deep
+IM BPG (Penidure LA 12, Pfizer) every 21 days, and one participant
+(weight < 27 kg) received 450 mg (0.6 million IU). A total of 83 serum samples
+were quantified by LC-ESI-MS/MS across four nominal times: day 0 pre-injection
+(n = 21), day 2 / 48 h (n = 23), day 6 / 144 h (n = 23), and day 14 / 336 h
+(n = 16) (Table 2).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Kaur_2026_benzathine_benzylpenicillin_g")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Kaur_2026_benzathine_benzylpenicillin_g.R`.
+The table below collects every parameter and structural equation in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` | `log(0.0335)` (`Ka = 0.0335 1/h`, `t1/2 Ka = 20.7 h = 0.86 d`) | Supplementary Table 1 (inline in Results), row `Ka` |
+| `lcl` | `log(0.1065 * 1000)` (`CL/F = 106.5 L/h`) | Supplementary Table 1, row `CL/F = 0.1065 mg/(ng/mL)/h` (`1 mg/(ng/mL) = 1000 L`) |
+| `lvc` | `log(29.11 * 1000)` (`V/F = 29,110 L`) | Supplementary Table 1, row `V/F = 29.11 mg/(ng/mL)` (`1 mg/(ng/mL) = 1000 L`) |
+| `kel <- cl / vc` | `0.0036585 1/h` (`t1/2 = 189.46 h`) | Supplementary Table 1, row `K10 = 0.00366 1/h` and Results text `t1/2 K10 = 189.47 h` |
+| `addSd` (fixed) | `fixed(0)` | Table 3: uniform weighting (`weight = 1`); no IIV or residual-error SD reported |
+| `d/dt(depot) <- -ka * depot` | n/a | Methods (Pharmacokinetics) and Figure 1: first-order absorption `Ka` from IM depot |
+| `d/dt(central) <- ka * depot - kel * central` | n/a | Methods (Pharmacokinetics) and Figure 1: one-compartment central elimination `K10` |
+| `Cc <- central / vc * 1000` | n/a | Unit conversion from `mg/L` (`ug/mL`) to `ng/mL` matching Tables 2-3 and Supplementary Table 1 |
+| `BMI` (excluded covariate) | not retained | Discussion: all participants had BMI < 20.7 kg/m^2; no significant association with serum penicillin levels |
+
+```{r load-model}
+mod <- readModelDb("Kaur_2026_benzathine_benzylpenicillin_g")
+ui <- rxode2::rxode(mod)
+ui
+```
+
+# Virtual cohort
+
+Original individual-level data are not publicly available, and the packaged
+model is a deterministic typical-value model with no covariates and no
+between-subject variability. To reflect the two dosing tiers described in
+Methods, we simulate two typical pediatric dosing arms:
+
+1. **900 mg (1.2 MIU) IM** -- children weighing > 27 kg (22 of 23 participants;
+   this is the dose corresponding to Supplementary Table 1 and Table 3).
+2. **450 mg (0.6 MIU) IM** -- children weighing < 27 kg (1 of 23 participants).
+
+Each arm is simulated over two horizons: a 21-day (504 h) cycle for direct
+comparison against Tables 2-3 and Figure 2, and a 100-day (2400 h, > 12
+half-lives) dense grid for PKNCA validation of `AUC0-inf` and terminal
+half-life.
+
+```{r cohort}
+make_arm <- function(id, amt_mg, treatment, times) {
+  ev <- rxode2::et(amt = amt_mg, time = 0, cmt = "depot", id = id) |>
+    rxode2::et(times, cmt = "central")
+  dat <- as.data.frame(ev)
+  dat$treatment <- treatment
+  dat
+}
+
+# Dense grid through 2400 h (100 days) including all Table 3 sampling times
+# (0, 48, 144, 336 h), exact published Tmax (74.2 h), and the 21-day dosing
+# interval boundary (504 h).
+times_long <- sort(unique(c(
+  seq(0, 168, by = 1),
+  74.2,
+  seq(170, 504, by = 2),
+  seq(516, 2400, by = 12)
+)))
+
+events_sd <- dplyr::bind_rows(
+  make_arm(1L, 900, "900 mg (1.2 MIU) IM", times_long),
+  make_arm(2L, 450, "450 mg (0.6 MIU) IM", times_long)
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+Because the model declares no random effects (`eta`), `rxSolve()` is called
+directly without `omega = NA` or `zeroRe()`. Tight numerical tolerances
+(`rtol = 1e-10`, `atol = 1e-12`) are used for exact verification against the
+paper's tabulated predictions.
+
+```{r simulate}
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+if (is.null(sim_sd$id)) {
+  sim_sd$id <- 1L
+}
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+## Verification against Table 3 (observed vs. model-predicted means)
+
+Table 3 of Kaur 2026 reports the observed mean serum concentrations and the
+one-compartment model predictions at 0, 48, 144, and 336 h post-injection. The
+table below compares the packaged model's predictions after a single 900 mg IM
+dose directly against Table 3.
+
+```{r table3-check}
+table3_ref <- tibble::tribble(
+  ~time, ~obs_mean_ngml, ~paper_pred_ngml,
+  0,     5.21,           0.00,
+  48,    22.16,          22.16,
+  144,   20.22,          20.22,
+  336,   10.15,          10.15
+)
+
+table3_cmp <- sim_sd |>
+  dplyr::filter(treatment == "900 mg (1.2 MIU) IM", time %in% table3_ref$time) |>
+  dplyr::select(time, model_pred_ngml = Cc) |>
+  dplyr::right_join(table3_ref, by = "time") |>
+  dplyr::mutate(
+    diff_ngml = model_pred_ngml - paper_pred_ngml,
+    pct_diff = ifelse(
+      paper_pred_ngml > 0,
+      100 * diff_ngml / paper_pred_ngml,
+      0
+    )
+  ) |>
+  dplyr::arrange(time)
+
+table3_cmp |>
+  dplyr::rename(
+    "Time (h)" = time,
+    "Observed mean (ng/mL)" = obs_mean_ngml,
+    "Paper predicted (ng/mL)" = paper_pred_ngml,
+    "Packaged model (ng/mL)" = model_pred_ngml,
+    "Difference (ng/mL)" = diff_ngml,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Model-predicted serum penicillin G concentrations after 900 mg IM versus Kaur 2026 Table 3."
+  )
+```
+
+```{r table3-gate}
+nonzero_rows <- table3_cmp |> dplyr::filter(paper_pred_ngml > 0)
+stopifnot(
+  nrow(nonzero_rows) == 3L,
+  all(abs(nonzero_rows$pct_diff) < 0.1),
+  abs(table3_cmp$model_pred_ngml[table3_cmp$time == 0]) < 1e-10
+)
+```
+
+Every post-dose time point in Table 3 reproduces to within 0.05% (<= 0.007
+ng/mL). At `t = 0`, the single-dose model predicts `0.00 ng/mL` while the
+observed pre-injection mean was `5.21 ng/mL` because patients were already on
+chronic 3-weekly prophylaxis; notably, at the end of a 21-day interval
+(`t = 504 h`), the single-dose model predicts
+`r round(sim_sd$Cc[sim_sd$treatment == "900 mg (1.2 MIU) IM" & sim_sd$time == 504], 2)`
+ng/mL, closely matching the observed Day 0 pre-injection trough.
+
+# Replicate published figures
+
+## Figure 2 -- Serum penicillin G concentration-time profile
+
+Figure 2 of Kaur 2026 displays the observed serum penicillin G concentrations
+on days 0, 2, 6, and 14 as boxplots with individual sample points and group
+means. Because individual observations are not tabulated, the plot below
+overlays the packaged model's typical concentration-time curves for the 900 mg
+(1.2 MIU) and 450 mg (0.6 MIU) doses against the published observed means and
+medians (with IQR) from Table 2, together with the 20 ng/mL (0.02 ug/mL)
+protective MIC threshold and 10 ng/mL (0.01 ug/mL) threshold.
+
+```{r figure-2, fig.cap = "Simulated typical serum penicillin G concentration-time curves over one 21-day injection cycle (900 mg and 450 mg IM) overlaid with Kaur 2026 Table 2 observed means (filled circles) and medians with IQR (open squares and vertical bars). Replicates the concentration-time relationship of Figure 2 and Table 3 of Kaur 2026. Dashed red line: 20 ng/mL protective MIC threshold; dotted line: 10 ng/mL threshold."}
+obs_summary <- tibble::tribble(
+  ~day, ~mean_cc, ~sd_cc, ~median_cc, ~q25_cc, ~q75_cc,
+  0,    5.21,     6.41,   1.78,       0.04,    10.20,
+  2,    22.16,    22.62,  14.90,      8.50,    29.30,
+  6,    20.22,    18.11,  16.70,      8.40,    28.60,
+  14,   10.15,    7.26,   10.43,      5.64,    12.98
+)
+
+sim_21d <- sim_sd |>
+  dplyr::filter(time <= 504) |>
+  dplyr::mutate(day = time / 24)
+
+ggplot(sim_21d, aes(x = day, y = Cc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 20, linetype = "dashed", colour = "firebrick") +
+  geom_hline(yintercept = 10, linetype = "dotted", colour = "grey40") +
+  geom_linerange(
+    data = obs_summary,
+    aes(x = day, ymin = q25_cc, ymax = q75_cc),
+    inherit.aes = FALSE,
+    linewidth = 0.7,
+    colour = "grey30"
+  ) +
+  geom_point(
+    data = obs_summary,
+    aes(x = day, y = median_cc),
+    inherit.aes = FALSE,
+    shape = 22,
+    size = 2.6,
+    fill = "white",
+    colour = "grey20"
+  ) +
+  geom_point(
+    data = obs_summary,
+    aes(x = day, y = mean_cc),
+    inherit.aes = FALSE,
+    shape = 16,
+    size = 2.8,
+    colour = "black"
+  ) +
+  scale_x_continuous(breaks = c(0, 2, 6, 14, 21)) +
+  labs(
+    x = "Time post-injection (days)",
+    y = "Serum penicillin G (ng/mL)",
+    colour = "Simulated dose",
+    title = "Figure 2 -- Simulated typical profiles vs. Table 2 observed summaries",
+    caption = "Replicates Figure 2 and Table 3 of Kaur 2026. Solid points: observed mean; squares + bars: observed median (IQR)."
+  ) +
+  theme_bw()
+```
+
+## Single-dose versus repeated 3-weekly and 2-weekly dosing
+
+Kaur 2026 noted that most children failed to maintain serum penicillin G above
+20 ng/mL beyond day 6 under 3-weekly dosing (with mean concentration falling
+from 20.22 ng/mL on day 6 to 10.15 ng/mL on day 14) and suggested evaluating a
+2-weekly schedule. Because the packaged model has a terminal half-life of 7.89
+days, repeated injections accumulate modestly. The chunk below compares a
+single 900 mg dose against steady-state 900 mg dosing every 21 days (504 h) and
+every 14 days (336 h).
+
+```{r steady-state}
+sim_regimens <- function(tau_h, label, n_doses = 12L) {
+  t_start <- (n_doses - 1L) * tau_h
+  ev <- rxode2::et(
+    amt = 900,
+    time = seq(0, by = tau_h, length.out = n_doses),
+    cmt = "depot",
+    id = 1L
+  ) |>
+    rxode2::et(seq(t_start, t_start + tau_h, by = 1), cmt = "central")
+  out <- rxode2::rxSolve(
+    mod,
+    events = as.data.frame(ev),
+    rtol = 1e-10,
+    atol = 1e-12,
+    returnType = "data.frame"
+  )
+  out |>
+    dplyr::filter(time >= t_start) |>
+    dplyr::mutate(tad = time - t_start, regimen = label)
+}
+
+reg_df <- dplyr::bind_rows(
+  sim_sd |>
+    dplyr::filter(treatment == "900 mg (1.2 MIU) IM", time <= 504) |>
+    dplyr::mutate(tad = time, regimen = "Single dose (900 mg, 0-21 d)"),
+  sim_regimens(504, "Steady state q21d (900 mg)"),
+  sim_regimens(336, "Steady state q14d (900 mg)")
+)
+
+reg_summary <- reg_df |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    cmax = max(Cc),
+    cmin = Cc[which.max(tad)],
+    last_h_above_20 = ifelse(any(Cc >= 20), max(tad[Cc >= 20]), 0),
+    last_h_above_10 = ifelse(any(Cc >= 10), max(tad[Cc >= 10]), 0),
+    pct_above_20 = 100 * mean(Cc >= 20),
+    pct_above_10 = 100 * mean(Cc >= 10),
+    .groups = "drop"
+  )
+
+reg_summary |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Cmax (ng/mL)" = cmax,
+    "Ctrough (ng/mL)" = cmin,
+    "Last hour >= 20 ng/mL" = last_h_above_20,
+    "Last hour >= 10 ng/mL" = last_h_above_10,
+    "% interval >= 20 ng/mL" = pct_above_20,
+    "% interval >= 10 ng/mL" = pct_above_10
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Typical-value target attainment after a single 900 mg IM dose versus steady-state q21d and q14d dosing."
+  )
+```
+
+After a single 900 mg dose, the model concentration stays above 20 ng/mL until
+~148 h (6.2 days) and above 10 ng/mL until ~340 h (14.2 days), matching the
+paper's reported durations of 144 h (6 days) and 336 h (14 days) based on the
+scheduled sampling grid. At steady state under q21d dosing, carry-over from
+prior doses lifts the trough to ~6.5 ng/mL and the peak to ~27.1 ng/mL, but
+concentrations still fall below 20 ng/mL well before day 21 (~189 h, 7.9 days).
+Shortening the interval to q14d maintains concentrations above 10 ng/mL across
+the entire 14-day interval and extends coverage above 20 ng/mL to ~248 h (10.3
+days).
+
+# PKNCA validation
+
+Non-compartmental analysis is performed on the dense 100-day single-dose
+simulations for both dose arms (`900 mg` and `450 mg`) using two intervals:
+`0-336 h` to compute `AUC0-t` (the paper's last measured time point, day 14)
+and `0-Inf` to compute `Cmax`, `Tmax`, `AUC0-inf`, and terminal half-life.
+
+```{r pknca}
+# Floor tiny integrator undershoots and trim numerically-zero tail points
+# beyond the peak so PKNCA's terminal log-linear regression is exact.
+sim_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 record per (id, treatment) for PKNCA AUC anchoring.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+dose_df <- events_sd |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_336 <- data.frame(
+  start = 0,
+  end = 336,
+  auclast = TRUE
+)
+
+intervals_inf <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_336 <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_336)
+)
+nca_inf <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_inf)
+)
+
+nca_all <- dplyr::bind_rows(
+  as.data.frame(nca_336),
+  as.data.frame(nca_inf)
+) |>
+  dplyr::filter(
+    PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")
+  ) |>
+  dplyr::select(treatment, id, PPTESTCD, PPORRES)
+
+nca_all |>
+  dplyr::mutate(param_label = nlmixr2lib::ncaParamLabel(PPTESTCD)) |>
+  dplyr::select(treatment, param_label, PPORRES) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "NCA parameter" = param_label,
+    "Simulated value" = PPORRES
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "PKNCA single-dose exposure summary for the 900 mg (1.2 MIU) and 450 mg (0.6 MIU) typical profiles. AUClast covers 0-336 h."
+  )
+```
+
+## Comparison against published NCA
+
+Supplementary Table 1 of Kaur 2026 reports `Cmax = 23.57 ng/mL`,
+`Tmax = 74.2 h`, `AUC0-t = 5676.26 ng*h/mL` (0-336 h),
+`AUC0-inf = 8452.10 ng*h/mL`, and elimination half-life `t1/2 K10 = 189.5 h`
+for the 900 mg (1.2 MIU) regimen. The table below compares PKNCA output from
+the packaged model against those published values.
+
+```{r nca-compare}
+published_nca <- tibble::tribble(
+  ~treatment,            ~cmax, ~tmax, ~auclast, ~aucinf.obs, ~half.life,
+  "900 mg (1.2 MIU) IM", 23.57, 74.2,  5676.26,  8452.10,     189.5
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_all |>
+    dplyr::filter(treatment == "900 mg (1.2 MIU) IM"),
+  reference = published_nca,
+  by = "treatment",
+  params = c("cmax", "tmax", "auclast", "aucinf.obs", "half.life"),
+  units = c(
+    cmax = "ng/mL",
+    tmax = "h",
+    auclast = "ng*h/mL",
+    aucinf.obs = "ng*h/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA (Kaur 2026 Supplementary Table 1, 900 mg IM). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+attr(cmp, "footnote")
+```
+
+```{r nca-gate}
+as_pct <- function(x) as.numeric(gsub("[%*+ ]", "", x))
+pct_diff <- as_pct(cmp[["% diff"]])
+stopifnot(
+  nrow(cmp) == 5L,
+  !anyNA(pct_diff),
+  all(abs(pct_diff) < 1)
+)
+```
+
+All five NCA metrics (`Cmax`, `Tmax`, `AUC0-336`, `AUC0-inf`, and terminal
+half-life) agree with Supplementary Table 1 to well within 1%.
+
+# Assumptions and deviations
+
+* **Unreported inter-individual variability and residual-error magnitude.**
+  Kaur 2026 fitted a deterministic one-compartment model to the pooled mean
+  concentrations with uniform weighting (`weight = 1`, Table 3) and reported no
+  between-subject variance (`omega`) and no residual-error standard deviation
+  (`sigma`). Rather than invent variances, the packaged model declares no
+  `eta` terms and fixes `addSd <- fixed(0)` on the linear concentration scale.
+* **Unit conversion of `V/F` and `CL/F`.** Supplementary Table 1 reports
+  `V/F = 29.11 mg/(ng/mL)` and `CL/F = 0.1065 mg/(ng/mL)/h`. Because
+  `1 mg = 1e6 ng` and `1 mL = 1e-3 L`, `1 mg/(ng/mL) = 1000 L` identically;
+  the model stores `lvc <- log(29.11 * 1000)` (`29,110 L`) and
+  `lcl <- log(0.1065 * 1000)` (`106.5 L/h`) and converts `central / vc`
+  (`mg/L`) to `ng/mL` via `* 1000`. As in other benzathine penicillin G models,
+  these apparent disposition parameters absorb both the salt-to-free-acid mass
+  conversion and absolute bioavailability.
+* **Clearance-volume parameterization versus rounded `K10`.** The model uses
+  the canonical `lka`, `lcl`, `lvc` parameterization with `kel <- cl / vc`.
+  Using the 4-significant-figure estimates `CL/F = 106.5 L/h` and
+  `V/F = 29,110 L` yields `kel = 0.0036585 1/h` and `t1/2 = 189.46 h`, which
+  matches both Supplementary Table 1 (`K10 = 0.00366 1/h`, `t1/2 = 189.5 h`)
+  and the Results text (`189.47 h`) to within 0.04%.
+* **Single-dose fit to chronic-prophylaxis observations.** All enrolled
+  children had been receiving 3-weekly BPG for at least 6 months, so the
+  observed Day 0 pre-injection mean was 5.21 ng/mL (Table 2). The authors'
+  compartmental fit used a single-dose initial condition (`C(0) = 0`), giving a
+  residual of 5.21 ng/mL at `t = 0` and near-zero residuals at `t = 48, 144,
+  and 336 h` (Table 3). The single-dose and steady-state curves are both shown
+  above for clarity.
+* **Dose basis of Supplementary Table 1.** Of the 23 enrolled children, 22
+  received 900 mg (1.2 MIU) and 1 received 450 mg (0.6 MIU). The tabulated
+  `A = 34.71 ng/mL`, `Cmax = 23.57 ng/mL`, and `AUC0-inf = 8452.10 ng*h/mL`
+  correspond exactly to a 900 mg dose (`900 mg / 0.1065 mg/(ng/mL)/h = 8450.7
+  ng*h/mL`).
+* **Covariates.** No covariates were retained in the PK model. BMI was examined
+  in the Discussion and found not significantly associated with serum
+  penicillin concentrations across this non-obese cohort (all BMI < 20.7
+  kg/m^2); it is documented in `covariatesDataExcluded`.
+* **Correction / erratum check.** No correction or erratum notice appeared in
+  the archived PubMed Central full-text record (`PMC13152110`, last updated
+  2026-05-11); no live web check was available when the article was packaged.
