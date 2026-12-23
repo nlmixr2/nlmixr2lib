@@ -490,6 +490,8 @@ navbar:
         href: articles/Franck_2021_amoxicillin_mpla_pneumonia.html
       - text: "Amoxicillin mpla mouse (Franck 2021)"
         href: articles/Franck_2021_amoxicillin_mpla_pneumonia.html
+      - text: "Amoxicillin pig (Lacampagne 2026)"
+        href: articles/Lacampagne_2026_amoxicillin.html
       - text: "Amphenmulin chicken (Wang 2024)"
         href: articles/Wang_2024_amphenmulin.html
       - text: "Amphenmulin killrate (Wang 2024)"
@@ -13181,6 +13183,7 @@ articles:
   - articles/Kutumova_2024_albuminNanoparticles
   - articles/Kwak_2025_mg1113
   - articles/Kyhl_2016_nalmefene
+  - articles/Lacampagne_2026_amoxicillin
   - articles/Lacroix_2025_polymyxinB_mucin
   - articles/Lacy_2018_cabozantinib
   - articles/Lacy_2018_cabozantinib_exposure_response
