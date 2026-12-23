@@ -7550,6 +7550,8 @@ navbar:
         href: articles/Zhou_2020_paclitaxel_liposomal.html
       - text: "Paclitaxel mouse (Mo 2014)"
         href: articles/Mo_2014_lifespan_tgi.html
+      - text: "Paclitaxel mouse (Rodallec 2026)"
+        href: articles/Rodallec_2026_paclitaxel_mouse.html
       - text: "Paclitaxel mouse pbpk (Fu 2019)"
         href: articles/Fu_2019_paclitaxel_pbpk.html
       - text: "Paclitaxel myelosuppression (Wahlby 2004)"
@@ -14055,6 +14057,7 @@ articles:
   - articles/Roberts_2011_vancomycin
   - articles/Roberts_2016_topotecan
   - articles/Roberts_2025_remdesivir
+  - articles/Rodallec_2026_paclitaxel_mouse
   - articles/Rode_2018_turoctocogAlfaPegol
   - articles/Rodjun_2023_colistin_sitafloxacin
   - articles/Rodrigues_2017_oxcarbazepine

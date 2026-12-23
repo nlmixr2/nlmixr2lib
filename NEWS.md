@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Rodallec 2026 paclitaxel and subcutaneous paclitaxel-polyacrylamide polymer prodrug (Ptx-PAAm) population PK and reduced-Gompertz / Simeoni tumor growth inhibition model ([doi:10.1002/adhm.202505872](https://doi.org/10.1002/adhm.202505872)) -- BALB/c mice (PK) and BALB/c nude mice bearing MCF-7 human breast cancer xenografts (PD).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
