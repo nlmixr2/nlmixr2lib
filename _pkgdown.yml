@@ -3950,6 +3950,8 @@ navbar:
         href: articles/Irie_2021_favipiravir.html
       - text: "Favipiravir (Prasanchaimontri 2024)"
         href: articles/Prasanchaimontri_2024_favipiravir.html
+      - text: "Favipiravir (Rowland 2026)"
+        href: articles/Rowland_2026_favipiravir.html
       - text: "Favipiravir (Yamada 2026)"
         href: articles/Yamada_2026_favipiravir.html
       - text: "Fazpilodemab (Yoshida 2024)"
@@ -14080,6 +14082,7 @@ articles:
   - articles/RoubaudBaudron_2025_ceftriaxone
   - articles/Rovei_1982_theophylline
   - articles/Rower_2017_tacrolimus
+  - articles/Rowland_2026_favipiravir
   - articles/Roy_2023_erythropoiesis_qsp
   - articles/Royer_2010_HuHMFG1
   - articles/Royer_2011_cisplatin
