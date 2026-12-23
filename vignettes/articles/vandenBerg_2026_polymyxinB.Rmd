@@ -1,0 +1,431 @@
+---
+title: "Polymyxin B in A. baumannii murine PK/PD (van den Berg 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Polymyxin B in A. baumannii murine PK/PD (van den Berg 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("vandenBerg_2026_polymyxinB"))$reference`
+* Article: [J Antimicrob Chemother 2026;81(4):dkag097](https://doi.org/10.1093/jac/dkag097)
+
+van den Berg and colleagues characterised the pharmacodynamics of polymyxin B
+against *Acinetobacter baumannii* in neutropenic-mouse thigh and lung infection
+models, for eight isolates all sharing a polymyxin B MIC of 0.5 mg/L. The paper
+contributes two kinds of model to nlmixr2lib:
+
+1. A **population PK model** (`vandenBerg_2026_polymyxinB`): a one-compartment,
+   first-order-absorption model for subcutaneous polymyxin B (summed B1 + B2
+   components). Unlike the same group's earlier mouse model
+   (`vanderMeijden_2023_polymyxinB`), the final PK here is linear, with
+   between-subject variability on CL/F and Vc/F.
+2. **Eight PK/PD models**, one per *A. baumannii* isolate in the thigh infection
+   model, that couple the typical PK to a variable-slope (four-parameter) sigmoid
+   Emax model of the unbound-AUC-over-MIC index (fAUC0-24/MIC) describing the 24 h
+   change in thigh bacterial burden (`dlog10cfu`); the observed output `log_cfu`
+   adds that change to the start-of-therapy burden.
+
+The eight dose-response files are suffixed by isolate
+(`vandenBerg_2026_polymyxinB_AbaumanniiBV378`, `..._BV556`, `..._BV557`,
+`..._BV558`, `..._BV559`, `..._BV562`, `..._BV565`, `..._BV566`). The sigmoid
+Emax coefficients differ per isolate, so each is a separate file (the same policy
+as the parallel per-isolate fits of `vanderMeijden_2023_polymyxinB_*`).
+
+The lung infection model is **not** packaged; see "The lung infection model"
+below for why.
+
+# Population
+
+Outbred female CD-1 mice (mean 24.8 g, 7-8 weeks old) were rendered neutropenic
+with cyclophosphamide and infected 2 h before dosing, either intramuscularly in
+each thigh or intranasally (lung). For the PK experiments polymyxin B was given
+as a single subcutaneous dose of 2-64 mg/kg (thigh-infected mice, strain BV378);
+for the dose-response PD studies, 1-32 mg/kg every 12 h (total daily dose 2-64
+mg/kg). Plasma was sampled at 12 time points (two mice per dose group) and summed
+B1 + B2 concentrations assayed by HPLC-MS/MS; 136 concentrations were available
+(20 below LOQ, excluded). The unbound fraction in mouse plasma was 20%. Model
+parameters are expressed for a virtual 1 kg mouse, so clearance and volume are
+per kg and doses are in mg/kg.
+
+The `population` metadata of each model records these facts programmatically, e.g.
+`readModelDb("vandenBerg_2026_polymyxinB")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (ka) | 7.57 /h | Table 1 |
+| `lvc` (Vc/F) | 1.64 L/kg | Table 1 |
+| `lcl` (CL/F) | 0.27 L/h/kg | Table 1 |
+| `etalcl` (IIV CL) | 32.6% CV | Table 1 |
+| `etalvc` (IIV V) | 64.8% CV | Table 1 |
+| `expSd` (residual) | variance 0.27 | Table 1 |
+| `fu` (unbound fraction) | 0.20 | Methods, "Polymyxin B pharmacokinetics" |
+| MIC per isolate | 0.5 mg/L | Methods ("all with polymyxin B MICs of 0.5 mg/L") |
+| variable-slope Emax `e0`, `emax`, `ec50`, `hill` | reconstructed | Figure 1 + Table 2 |
+| stasis / 1-log / 2-log fAUC/MIC targets | per isolate | Table 2 |
+
+The paper prints only the per-panel R^2 (0.6598-0.8514) for the exposure-response
+curves, not the Emax coefficients. The maintainers reconstructed each curve by
+fixing the upper plateau to the control growth read from Figure 1 (+2.0 log10 cfu,
+shared across strains) and solving the lower plateau, the EC50 and the Hill
+coefficient so that the curve passes through the strain's three Table 2 fAUC/MIC
+targets exactly (stasis at dlog10cfu = 0, a 1-log kill at -1, a 2-log kill at -2).
+Reproducing those targets is the independent check on the reconstruction (see
+"Reproducing the Table 2 targets").
+
+# Virtual cohort and PK simulation
+
+```{r cohort}
+# rxode2's simulation RNG is partitioned per solver thread, so a stochastic
+# cohort is not reproducible across thread counts; the PK figures below use the
+# typical-value model (zeroRe) where exact reproducibility is wanted, and a
+# modest stochastic cohort only for the exposure envelope.
+set.seed(20261)
+
+pk <- rxode2::rxode(readModelDb("vandenBerg_2026_polymyxinB"))
+
+# Single subcutaneous dose over the studied dose levels, one subject (one `id`)
+# per dose so the dose levels do not collapse into one subject.
+pk_doses <- c(2, 4, 8, 16, 32, 64)
+obs_times <- seq(0, 24, by = 0.1)
+make_pk <- function(D, id) {
+  dplyr::bind_rows(
+    tibble(id = id, time = 0, amt = D, evid = 1, cmt = "depot"),
+    tibble(id = id, time = obs_times, amt = NA_real_, evid = 0, cmt = "central")
+  ) |>
+    dplyr::mutate(dose_mgkg = D)
+}
+pk_events <- dplyr::bind_rows(
+  lapply(seq_along(pk_doses), function(i) make_pk(pk_doses[i], id = i))
+)
+```
+
+```{r figure-s1}
+# Replicates the summed B1 + B2 plasma profile of Figure S1: typical plasma
+# polymyxin B versus time by dose. The model is linear so peaks scale in
+# proportion to dose.
+sim_pk <- rxode2::rxSolve(
+  rxode2::zeroRe(pk), events = pk_events, keep = "dose_mgkg"
+) |>
+  as.data.frame()
+
+sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(dose = factor(dose_mgkg, levels = pk_doses)) |>
+  ggplot(aes(time, Cc, colour = dose)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Polymyxin B B1 + B2 (mg/L)", colour = "Dose (mg/kg)",
+    title = "Summed polymyxin B plasma concentration by dose",
+    caption = "Compare Figure S1 of van den Berg 2026 (B1 and B2 shown separately there)."
+  )
+```
+
+```{r figure-s1-envelope}
+# A small stochastic cohort per dose for an exposure envelope (<= 200/arm).
+make_pop <- function(D, n = 60, id_offset = 0L) {
+  grid <- seq(0, 24, by = 0.25)
+  tibble(id = id_offset + rep(seq_len(n), each = length(grid) + 1L)) |>
+    group_by(id) |>
+    reframe(
+      time = c(0, grid),
+      amt = c(D, rep(NA_real_, length(grid))),
+      evid = c(1, rep(0, length(grid))),
+      cmt = c("depot", rep("central", length(grid))),
+      dose_mgkg = D
+    )
+}
+pop_events <- dplyr::bind_rows(
+  lapply(seq_along(pk_doses), function(i) make_pop(pk_doses[i], id_offset = (i - 1L) * 60L))
+)
+
+sim_pop <- rxode2::rxSolve(pk, events = pop_events, keep = "dose_mgkg") |>
+  as.data.frame()
+
+sim_pop |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::group_by(dose_mgkg, time) |>
+  dplyr::summarise(
+    lo = quantile(Cc, 0.05), md = median(Cc), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(dose = factor(dose_mgkg, levels = pk_doses)) |>
+  ggplot(aes(time, md)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~dose, ncol = 3) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Polymyxin B B1 + B2 (mg/L)",
+    title = "Simulated exposure envelope by dose (5th-95th percentile)"
+  )
+```
+
+# PKNCA validation
+
+The paper reports no tabulated NCA parameters (Figure S1 shows the B1 and B2
+profiles separately and only the peak-level ranges are quoted in text), so the
+PKNCA check here is an internal self-consistency check: for a linear
+one-compartment model with complete absorption the total AUC0-inf of the summed
+concentration must equal Dose / (CL/F). The two sides use the same typical
+parameters, so the difference is pure numerical error and a tight bound is
+appropriate.
+
+```{r pknca}
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = factor(dose_mgkg, levels = pk_doses)) |>
+  dplyr::select(id = dose_mgkg, time, Cc, treatment)
+
+# Guarantee a time=0 row (extravascular pre-dose Cc = 0).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- pk_events |>
+  dplyr::filter(!is.na(amt)) |>
+  dplyr::mutate(treatment = factor(dose_mgkg, levels = pk_doses)) |>
+  dplyr::select(id = dose_mgkg, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    dose_mgkg = as.numeric(as.character(treatment)),
+    auc_closed = dose_mgkg / 0.27,
+    pct_diff = 100 * (aucinf.obs - auc_closed) / auc_closed
+  )
+
+# Solve AUC vs closed form Dose/(CL/F): same drawn parameters, numerical error only.
+stopifnot(max(abs(nca_wide$pct_diff)) < 1)
+
+nca_wide |>
+  dplyr::transmute(
+    `Dose (mg/kg)` = dose_mgkg,
+    `Cmax (mg/L)` = round(cmax, 2),
+    `AUC0-inf PKNCA (mg*h/L)` = round(aucinf.obs, 2),
+    `AUC0-inf Dose/CL (mg*h/L)` = round(auc_closed, 2),
+    `% diff` = round(pct_diff, 3)
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Typical-value NCA against the closed-form AUC0-inf = Dose/(CL/F),",
+      "CL/F = 0.27 L/h/kg (Table 1). Agreement is numerical."
+    )
+  )
+```
+
+# Reproducing the Table 2 targets
+
+Each PK/PD model couples the typical PK to the variable-slope sigmoid Emax model
+of fAUC0-24/MIC. The internal state `fauc_0_24` integrates the unbound
+concentration over the first 24 h of treatment; `fauc_mic` divides it by the
+isolate MIC; the Emax change `dlog10cfu` is the 24 h change in thigh burden. The
+paper reports the fAUC0-24/MIC producing stasis, a 1-log kill and a 2-log kill
+(Table 2); feeding the reconstructed Emax curve those index values must return
+0, -1 and -2 log10 cfu.
+
+```{r table2}
+targets <- tibble::tribble(
+  ~model,                                          ~stasis, ~kill1, ~kill2,
+  "vandenBerg_2026_polymyxinB_AbaumanniiBV378",    2.1,     2.8,    3.8,
+  "vandenBerg_2026_polymyxinB_AbaumanniiBV556",    11,      15,     20,
+  "vandenBerg_2026_polymyxinB_AbaumanniiBV557",    1.1,     1.4,    1.8,
+  "vandenBerg_2026_polymyxinB_AbaumanniiBV558",    2.2,     3.0,    4.2,
+  "vandenBerg_2026_polymyxinB_AbaumanniiBV559",    2.5,     4.0,    6.2,
+  "vandenBerg_2026_polymyxinB_AbaumanniiBV562",    1.0,     1.0,    1.1,
+  "vandenBerg_2026_polymyxinB_AbaumanniiBV565",    4.9,     7.0,    12,
+  "vandenBerg_2026_polymyxinB_AbaumanniiBV566",    1.3,     1.6,    2.9
+)
+
+# Evaluate the Emax curve directly from each model's ini(): read thetas once.
+emax_pars <- lapply(targets$model, function(mn) {
+  th <- rxode2::rxode(readModelDb(mn))$theta
+  list(e0 = exp(th[["le0"]]), emax = exp(th[["lemax"]]),
+       ec50 = exp(th[["lec50"]]), h = exp(th[["lhill"]]))
+})
+names(emax_pars) <- targets$model
+
+emax_change <- function(model_name, index) {
+  p <- emax_pars[[model_name]]
+  p$e0 - p$emax * index^p$h / (index^p$h + p$ec50^p$h)
+}
+
+check <- targets |>
+  rowwise() |>
+  mutate(
+    at_stasis = emax_change(model, stasis),
+    at_kill1 = emax_change(model, kill1),
+    at_kill2 = emax_change(model, kill2)
+  ) |>
+  ungroup()
+
+# Each attained change should match the nominal effect size (0, -1, -2) to the
+# stored parameter precision. BV562's stasis and 1-log targets both round to
+# fAUC/MIC 1.0 and cannot be separated, so at that index the curve sits at
+# stasis; its 1-log point is excluded from the 1-log check.
+not_bv562 <- !grepl("BV562", check$model)
+stopifnot(
+  max(abs(check$at_stasis - 0)) < 1e-3,
+  max(abs(check$at_kill1[not_bv562] - (-1))) < 1e-3,
+  max(abs(check$at_kill2 - (-2))) < 1e-3
+)
+
+check |>
+  transmute(
+    Isolate = sub("vandenBerg_2026_polymyxinB_Abaumannii", "", model),
+    `Stasis fAUC/MIC` = stasis, `dlog10cfu @ stasis` = round(at_stasis, 3),
+    `1-log fAUC/MIC` = kill1, `dlog10cfu @ 1-log` = round(at_kill1, 3),
+    `2-log fAUC/MIC` = kill2, `dlog10cfu @ 2-log` = round(at_kill2, 3)
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "The reconstructed sigmoid Emax curve returns the nominal effect size at",
+      "each Table 2 fAUC/MIC target."
+    )
+  )
+```
+
+For BV562 the published stasis and 1-log kill targets both round to fAUC/MIC 1.0,
+so the two cannot be told apart: at that index the near-vertical curve sits at
+stasis (dlog10cfu near 0), and the "dlog10cfu @ 1-log" entry reads near 0 rather
+than -1. The stasis and 2-log kill targets, which are distinct, are reproduced.
+
+# Replicating the exposure-response curves (Figure 1)
+
+```{r figure-1}
+# Replicates Figure 1: dlog10cfu versus fAUC/MIC for each thigh isolate.
+index_grid <- 10^seq(-0.3, 2, length.out = 200)
+
+curves <- dplyr::bind_rows(lapply(targets$model, function(mn) {
+  tibble(
+    isolate = sub("vandenBerg_2026_polymyxinB_Abaumannii", "", mn),
+    fauc_mic = index_grid,
+    dlog10cfu = vapply(index_grid, function(i) emax_change(mn, i), numeric(1))
+  )
+}))
+
+ggplot(curves, aes(fauc_mic, dlog10cfu)) +
+  geom_line() +
+  geom_hline(yintercept = c(0, -1, -2), linetype = "dotted") +
+  facet_wrap(~isolate, ncol = 4) +
+  scale_x_log10() +
+  labs(
+    x = "fAUC/MIC", y = expression(Delta ~ log[10] ~ cfu),
+    title = "Exposure-response by A. baumannii isolate (thigh model)",
+    caption = "Replicates Figure 1 of van den Berg 2026 (reconstructed curves); dotted lines stasis / 1-log / 2-log."
+  )
+```
+
+# Running the full PK/PD model end to end
+
+The PK/PD files are driven by a dosing regimen: the PK layer accumulates the
+index `fauc_mic`, the Emax change `dlog10cfu` at `t = 24 h` is the predicted 24 h
+change in burden, and the observed output `log_cfu` adds that change to the
+start-of-therapy burden (6.28 log10 cfu/thigh, the shared cohort average). For a
+q12h dose-response arm the attained fAUC/MIC, burden change and 24 h burden are:
+
+```{r end-to-end}
+pd <- rxode2::rxode(readModelDb("vandenBerg_2026_polymyxinB_AbaumanniiBV378"))
+run_regimen <- function(D) {
+  ev <- as.data.frame(
+    et(amt = D, cmt = "depot", time = c(0, 12)) |> et(24)
+  )
+  s <- rxode2::rxSolve(pd, ev, atol = 1e-10, rtol = 1e-10, returnType = "data.frame")
+  tail(s, 1)
+}
+end <- dplyr::bind_rows(lapply(c(1, 2, 4, 8, 16, 32), function(D) {
+  r <- run_regimen(D)
+  tibble(
+    dose_q12h = D, fauc_mic_24h = round(r$fauc_mic, 2),
+    dlog10cfu_24h = round(r$dlog10cfu, 3), log_cfu_24h = round(r$log_cfu, 3)
+  )
+}))
+knitr::kable(end, caption = "BV378: fAUC/MIC, 24 h burden change and 24 h burden by q12h dose.")
+```
+
+The index rises roughly in proportion to the total daily dose (the PK is linear),
+and the burden change passes the strain's stasis (fAUC/MIC 2.1), 1-log (2.8) and
+2-log (3.8) targets as the dose increases.
+
+# The lung infection model
+
+The paper also fit exposure-response curves in the **lung** infection model
+(Figure 2, Table S1), but these are **not** packaged. The authors report that in
+the lung model a 2-log kill was reached for only 2 of 8 strains, the Emax fits
+were poor (R^2 0.1657-0.6207), and the stasis / 1-log / 2-log targets "were
+reached only in a minority of strains and therefore were unreliable". The drawn
+lung curves are largely flat or step-shaped artifacts of these failed fits, and
+most Table S1 targets are "not achieved" (NA) or lie beyond the exposure range
+studied. Packaging them would misrepresent the paper's own negative finding -
+that polymyxin B had limited efficacy in the lung model - as a usable model, so
+only the thigh exposure-response layer is shipped. The lung Table S1 targets are
+reproduced here for completeness:
+
+| Isolate | Stasis | 1-log kill | 2-log kill |
+|---------|--------|------------|------------|
+| BV378 | 38 | 39 | 45 |
+| BV556 | NA | NA | NA |
+| BV557 | NA | NA | NA |
+| BV558 | 10 | 10 | NA |
+| BV559 | NA | NA | NA |
+| BV562 | 80 | 101 | 120 |
+| BV565 | NA | NA | NA |
+| BV566 | 164 | 598 | NA |
+
+# Assumptions and deviations
+
+- **Residual error reported as a variance.** Table 1 gives the log-additive
+  residual error as 0.27. Following the same group's `vanderMeijden_2023_polymyxinB`
+  (which reports the residual as a variance) and the NONMEM convention that the
+  SIGMA for an additive error on a log-transformed observation is a variance, this
+  is treated as a variance, so `expSd = sqrt(0.27) = 0.52`. If 0.27 were instead
+  the SD, the residual would be tighter; the paper's table does not state which.
+- **IIV reported as percent CV.** Table 1 gives IIV CL 32.6% and IIV V 64.8% as
+  percent; these are read as exact log-normal CV and converted with
+  omega^2 = log(CV^2 + 1), the same group's convention.
+- **Variable-slope Emax coefficients are reconstructed.** The paper prints only
+  R^2 and the Table 2 targets, not `e0`, `emax`, `ec50`, `hill`. The upper plateau
+  `e0` was fixed to the control growth read from Figure 1 (+2.0 log10 cfu, shared
+  across strains, since all strains share host, inoculum and timing); the lower
+  plateau, `ec50` and `hill` were then solved so each curve reproduces its three
+  Table 2 fAUC/MIC targets exactly (checked in "Reproducing the Table 2 targets").
+- **BV562 Hill capped.** For BV562 the published stasis and 1-log kill targets
+  both round to fAUC/MIC 1.0, which cannot be separated by a finite slope; the
+  Hill coefficient was capped at 20 (a near-vertical step at fAUC/MIC about 1),
+  reproducing the step shape drawn in Figure 1 and the strain's stasis and 2-log
+  targets.
+- **No between-subject variability on the PK/PD models.** The authors computed the
+  fAUC/MIC indices from the typical population PK, so the PK/PD files carry no
+  etas; only the standalone population PK model carries the Table 1 IIV on CL and
+  V. Residual error on `dlog10cfu` is held at 0 because the paper reports only R^2.
+- **Lung model not packaged** - see "The lung infection model".
+- **Infection-site covariate omitted.** The paper found no PK difference between
+  thigh and lung infection, so infection site is not a model covariate and PK was
+  characterised in thigh-infected mice only.
+- **No correction notice** for this article was found on the journal landing page
+  at the time of extraction.

@@ -8150,12 +8150,30 @@ navbar:
         href: articles/Xu_2026_polymyxinB.html
       - text: "PolymyxinB (Yang 2025)"
         href: articles/Yang_2025_polymyxinB.html
+      - text: "PolymyxinB (vandenBerg 2026)"
+        href: articles/vandenBerg_2026_polymyxinB.html
       - text: "PolymyxinB (vanderMeijden 2023)"
         href: articles/vanderMeijden_2023_polymyxinB.html
       - text: "PolymyxinB AB121D0 (Lacroix 2025)"
         href: articles/Lacroix_2025_polymyxinB_mucin.html
       - text: "PolymyxinB AB122D12 (Lacroix 2025)"
         href: articles/Lacroix_2025_polymyxinB_mucin.html
+      - text: "PolymyxinB AbaumanniiBV378 (vandenBerg 2026)"
+        href: articles/vandenBerg_2026_polymyxinB.html
+      - text: "PolymyxinB AbaumanniiBV556 (vandenBerg 2026)"
+        href: articles/vandenBerg_2026_polymyxinB.html
+      - text: "PolymyxinB AbaumanniiBV557 (vandenBerg 2026)"
+        href: articles/vandenBerg_2026_polymyxinB.html
+      - text: "PolymyxinB AbaumanniiBV558 (vandenBerg 2026)"
+        href: articles/vandenBerg_2026_polymyxinB.html
+      - text: "PolymyxinB AbaumanniiBV559 (vandenBerg 2026)"
+        href: articles/vandenBerg_2026_polymyxinB.html
+      - text: "PolymyxinB AbaumanniiBV562 (vandenBerg 2026)"
+        href: articles/vandenBerg_2026_polymyxinB.html
+      - text: "PolymyxinB AbaumanniiBV565 (vandenBerg 2026)"
+        href: articles/vandenBerg_2026_polymyxinB.html
+      - text: "PolymyxinB AbaumanniiBV566 (vandenBerg 2026)"
+        href: articles/vandenBerg_2026_polymyxinB.html
       - text: "PolymyxinB Ecoli107 (vanderMeijden 2023)"
         href: articles/vanderMeijden_2023_polymyxinB.html
       - text: "PolymyxinB Ecoli15 (vanderMeijden 2023)"
@@ -15292,6 +15310,7 @@ articles:
   - articles/vandenBerg_2021_uprifosbuvir
   - articles/vandenBerg_2025_genericMab
   - articles/vandenBerg_2025_natalizumab
+  - articles/vandenBerg_2026_polymyxinB
   - articles/vandenBrink_2019_quinpirole_rat
   - articles/vandenMaagdenberg_2025_a2ar_tme_qsp
   - articles/vanderGaag_2025_osimertinib_pbpk
