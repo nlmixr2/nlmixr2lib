@@ -5722,13 +5722,13 @@ Standard clinical-biomarker / endogenous-output compartments. Widely-recognised 
 - **Type:** compartment
 - **Role:** Aspartate aminotransferase liver-function biomarker.
 - **Source aliases:** none.
-- **Example models:** `Yang_2024_axatilimab.R`, `Tran_2026_pioglitazone_ast_mbma.R` (study-arm mean AST in U/L).
+- **Example models:** `Yang_2024_axatilimab.R`, `Tran_2026_pioglitazone_ast_mbma.R` (study-arm mean AST in U/L), `Yang_2026_tuberculosis_ast.R` (individual serum AST in IU/L, linear in time during tuberculosis treatment).
 
 ### alt (**canonical alanine aminotransferase PD output**)
 - **Type:** compartment
 - **Role:** Alanine aminotransferase liver-function biomarker, the sibling of `ast`.
 - **Source aliases:** `ALT` -- Tran 2026 Table 2.
-- **Example models:** `Tran_2026_pioglitazone_alt_mbma.R` (study-arm mean ALT in U/L).
+- **Example models:** `Tran_2026_pioglitazone_alt_mbma.R` (study-arm mean ALT in U/L), `Yang_2026_tuberculosis_alt.R` (individual serum ALT in IU/L, linear in time during tuberculosis treatment).
 - **Notes:** Kept distinct from `ast`, as the `prob_alt_increase` / `prob_ast_increase` pair already is; the two enzymes are not pooled under one name.
 
 ### cpk (**canonical creatine phosphokinase PD output**)

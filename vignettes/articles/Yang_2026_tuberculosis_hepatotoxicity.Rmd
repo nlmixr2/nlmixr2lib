@@ -1,0 +1,296 @@
+---
+title: "Transaminases during first-line tuberculosis treatment (Yang 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Transaminases during first-line tuberculosis treatment (Yang 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, message = FALSE)
+options(knitr.kable.NA = "")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Yang et al. (2026) analysed hepatotoxicity in the Phase 2B HIRIF trial
+(NCT01408914), in which adults with drug-susceptible pulmonary tuberculosis
+received isoniazid, pyrazinamide and ethambutol with rifampin randomised to
+10, 15 or 20 mg/kg/day during the 8-week intensive phase. Besides Cox
+proportional-hazards analyses of time to grade 2 or higher transaminase
+elevation, the authors fitted longitudinal nonlinear mixed-effects models of
+serum alanine aminotransferase (ALT) and aspartate aminotransferase (AST) in
+NONMEM 7.5.1. The two endpoints were fitted separately, so each is a separate
+file in nlmixr2lib:
+
+| Model | Endpoint | Form |
+|-------|----------|------|
+| `Yang_2026_tuberculosis_alt` | serum ALT (IU/L) | linear in time, two-subpopulation mixture on the slope |
+| `Yang_2026_tuberculosis_ast` | serum AST (IU/L) | linear in time, two-subpopulation mixture on the slope |
+
+In both, an individual's transaminase activity is
+
+$$\mathrm{ALT}(t) = \mathrm{baseline} + \mathrm{slope}\cdot t$$
+
+with `t` in days since the start of treatment, and the slope taking one of two
+typical values: near zero in a low-elevation subpopulation and several IU/L per
+day in a high-elevation subpopulation. The exposure of each drug (observed
+AUC0-6h) was tested on the slopes and not retained (Supplementary Table 4), so
+neither model has a drug input: they describe the transaminase course under the
+whole regimen.
+
+* Citation: `r rxode2::rxode(readModelDb("Yang_2026_tuberculosis_alt"))$reference`
+* Article: <https://doi.org/10.1093/cid/ciag141> (PMC13647239)
+
+```{r load-models}
+alt_ui <- rxode2::rxode(readModelDb("Yang_2026_tuberculosis_alt"))
+ast_ui <- rxode2::rxode(readModelDb("Yang_2026_tuberculosis_ast"))
+```
+
+# Population
+
+`r alt_ui$population$n_subjects` adults with newly diagnosed, smear-positive,
+drug-susceptible pulmonary tuberculosis enrolled in Lima, Peru, with
+pharmacokinetic data (Yang 2026 Table 1): median age 25 years (range 18-60),
+median weight 54.0 kg (36.0-90.5), 36.3% female, median baseline ALT 22 IU/L
+(6-79) and AST 20 IU/L (11-85). The longitudinal analysis used 891 ALT and 958
+AST values, each participant's series censored at their first grade 2 or higher
+elevation of that enzyme. Rifampin was dosed at a median 450, 900 and 1,200 mg
+in the three arms, with standard companion drugs.
+
+```{r population}
+str(alt_ui$population[c("n_subjects", "n_observations", "age_range", "weight_range", "sex_female_pct", "disease_state")])
+```
+
+# Source trace
+
+| Quantity | ALT model | AST model | Source |
+|----------|-----------|-----------|--------|
+| Structure `baseline + slope * t` | -- | -- | Methods 'Statistical analysis'; Results 'Longitudinal ALT/AST analysis' ('well described by linear models') |
+| Two-subpopulation mixture on the slope | -- | -- | Methods 'Statistical analysis'; Supplementary Table 4 |
+| `lrbase` (baseline, IU/L) | log(25.0) | log(23.3) | Supplementary Table 4 'Baseline' |
+| `slope_time_mix1` (low-elevation slope, IU/L/day) | 0.021 | 0.0716 | Supplementary Table 4 'Slope, low elevation' |
+| `lslope_time_mix2` (high-elevation slope, IU/L/day) | log(3.49) | log(3.91) | Supplementary Table 4 'Slope, high elevation' |
+| `p_cohort1` (low-elevation probability) | 1 - 0.199 | 1 - 0.125 | Supplementary Table 4 '% Participants with high elevation' |
+| `etalrbase` | log(1 + 0.392^2) | log(1 + 0.302^2) | Supplementary Table 4 'IIV Baseline (CV%)' |
+| `etaslope_time_mix1` (additive) | (7.331 x 0.021)^2 | (1.574 x 0.0716)^2 | Supplementary Table 4 'IIV Slope, low elevation (CV%)'; additive form from Figure 4 |
+| `etalslope_time_mix2` | log(1 + 0.915^2) | log(1 + 0.922^2) | Supplementary Table 4 'IIV Slope, high elevation (CV%)' |
+| `propSd` | 0.326 | 0.263 | Supplementary Table 4 'Proportional residual error (%)' |
+
+# Virtual cohort and simulation
+
+The cohort matches the size of the analysis population (168 participants). No
+covariates enter the model, so the cohort needs only identifiers and the visit
+schedule of the trial (every two weeks to week 8, then week 12). The mixture
+draws each participant's subpopulation; a `mixest` column (1 = low, 2 = high
+elevation) would pin it.
+
+```{r simulate}
+n_sub <- 168
+visits_wk <- c(0, 2, 4, 6, 8, 10, 12)
+cohort <- tidyr::expand_grid(id = seq_len(n_sub), time = visits_wk * 7) |>
+  dplyr::mutate(evid = 0L, amt = 0)
+
+rxode2::rxSetSeed(20261208)
+sim_alt <- rxode2::rxSolve(alt_ui, cohort, returnType = "data.frame") |>
+  dplyr::mutate(endpoint = "ALT", value = sim, class = ifelse(slope_time == slope_high, "High elevation", "Low elevation"))
+rxode2::rxSetSeed(20261209)
+sim_ast <- rxode2::rxSolve(ast_ui, cohort, returnType = "data.frame") |>
+  dplyr::mutate(endpoint = "AST", value = sim, class = ifelse(slope_time == slope_high, "High elevation", "Low elevation"))
+sim_all <- dplyr::bind_rows(sim_alt, sim_ast)
+```
+
+## Individual trajectories by subpopulation
+
+Replicates the layout of Supplementary Figure 4 of Yang 2026 (observed
+trajectories by model-assigned subpopulation). The simulation is not censored at
+the first grade 2 elevation, so the high-elevation trajectories continue to rise
+where the observed series stop.
+
+```{r fig-trajectories, fig.height = 6}
+ggplot(sim_all, aes(time / 7, value, group = id, colour = class)) +
+  geom_line(alpha = 0.5) +
+  facet_grid(endpoint ~ class) +
+  scale_colour_manual(values = c("Low elevation" = "#1f5f8b", "High elevation" = "#b2182b"), guide = "none") +
+  coord_cartesian(ylim = c(0, 500)) +
+  labs(x = "Time since treatment initiation (weeks)", y = "Transaminase (IU/L)")
+```
+
+## Individual slopes
+
+Figure 4 of Yang 2026 plots each participant's model-predicted slope against
+drug exposure, coloured by subpopulation. Without the drug axis, the
+distribution of simulated slopes shows the same two clusters: a narrow band
+around zero, with slopes of either sign, and a right-skewed band of several
+IU/L per day.
+
+```{r fig-slopes}
+slopes <- sim_all |>
+  dplyr::filter(time == 0) |>
+  dplyr::select(endpoint, id, class, slope_time)
+ggplot(slopes, aes(class, slope_time, colour = class)) +
+  geom_jitter(width = 0.2, height = 0) +
+  facet_wrap(~endpoint) +
+  scale_colour_manual(values = c("Low elevation" = "#1f5f8b", "High elevation" = "#b2182b"), guide = "none") +
+  labs(x = NULL, y = "Slope of elevation (IU/L/day)")
+```
+
+## Percentiles over time
+
+Compare with Supplementary Figure 5 of Yang 2026 (visual predictive check). The
+published check simulated the censored design; this one does not, so its upper
+percentile keeps rising after week 2 while the published 90th percentile of the
+observed data stays at about 60-65 IU/L (ALT) and 47-52 IU/L (AST) through week
+8. The baseline and median are comparable: the observed medians in that figure
+are about 22 IU/L at week 0 and 25-27 IU/L through week 8 for ALT, and 21 and
+24-27 IU/L for AST.
+
+```{r fig-percentiles}
+pct <- sim_all |>
+  dplyr::group_by(endpoint, time) |>
+  dplyr::summarise(
+    p10 = quantile(value, 0.10), p50 = median(value), p90 = quantile(value, 0.90),
+    .groups = "drop"
+  )
+ggplot(pct, aes(time / 7)) +
+  geom_line(aes(y = p50), linewidth = 1) +
+  geom_line(aes(y = p10), linetype = "dashed") +
+  geom_line(aes(y = p90), linetype = "dashed") +
+  facet_wrap(~endpoint) +
+  labs(x = "Time since treatment initiation (weeks)", y = "Transaminase (IU/L)")
+```
+
+# Validation
+
+The model has no dosing and no drug concentration, so non-compartmental
+analysis does not apply. The checks below are deterministic.
+
+## Typical trajectories against the closed form
+
+With random effects removed and the subpopulation pinned through `mixest`, the
+solve must equal `baseline + slope * t` exactly.
+
+```{r typical}
+typical <- function(ui, cls) {
+  d <- data.frame(id = 1L, time = c(0, 14, 28, 56), evid = 0L, amt = 0, mixest = cls)
+  rxode2::rxSolve(rxode2::zeroRe(ui), d, returnType = "data.frame")
+}
+closed <- function(ui, cls) {
+  p <- setNames(ui$iniDf$est, ui$iniDf$name)
+  slope <- if (cls == 1L) p[["slope_time_mix1"]] else exp(p[["lslope_time_mix2"]])
+  exp(p[["lrbase"]]) + slope * c(0, 14, 28, 56)
+}
+chk <- dplyr::bind_rows(
+  data.frame(endpoint = "ALT", class = "low", time = c(0, 14, 28, 56), model = typical(alt_ui, 1L)$alt, closed = closed(alt_ui, 1L)),
+  data.frame(endpoint = "ALT", class = "high", time = c(0, 14, 28, 56), model = typical(alt_ui, 2L)$alt, closed = closed(alt_ui, 2L)),
+  data.frame(endpoint = "AST", class = "low", time = c(0, 14, 28, 56), model = typical(ast_ui, 1L)$ast, closed = closed(ast_ui, 1L)),
+  data.frame(endpoint = "AST", class = "high", time = c(0, 14, 28, 56), model = typical(ast_ui, 2L)$ast, closed = closed(ast_ui, 2L))
+)
+knitr::kable(chk, digits = 3)
+# Same parameters on both sides: the difference is numerical only.
+stopifnot(max(abs(chk$model - chk$closed)) < 1e-8)
+# Typical values against Supplementary Table 4.
+stopifnot(
+  abs(chk$model[chk$endpoint == "ALT" & chk$class == "high" & chk$time == 28] - (25.0 + 3.49 * 28)) < 1e-6,
+  abs(chk$model[chk$endpoint == "AST" & chk$class == "high" & chk$time == 28] - (23.3 + 3.91 * 28)) < 1e-6
+)
+```
+
+For orientation, the typical high-elevation participant crosses the grade 2
+thresholds shown in Supplementary Figure 3 (read from the figure, about 80 IU/L
+for men and 60 IU/L for women for ALT, 74 and 62 IU/L for AST) after about
+10-16 days, consistent with the clustering of first grade 2 events at
+the week-2 and week-4 visits (median 27 days, Results).
+
+```{r thresholds}
+data.frame(
+  endpoint = c("ALT", "ALT", "AST", "AST"),
+  threshold_IU_L = c(80, 60, 74, 62),
+  days_typical_high = c((80 - 25.0) / 3.49, (60 - 25.0) / 3.49, (74 - 23.3) / 3.91, (62 - 23.3) / 3.91)
+) |>
+  knitr::kable(digits = 1)
+```
+
+## Variability back-transformed to the published table
+
+The omegas in the model files must reproduce the CV% column of Supplementary
+Table 4: `sqrt(exp(omega^2) - 1)` for the log-normal effects and
+`sqrt(omega^2) / slope` for the additive low-elevation slope effect.
+
+```{r cv-check}
+cv_tab <- function(ui) {
+  p <- setNames(ui$iniDf$est, ui$iniDf$name)
+  c(
+    baseline = 100 * sqrt(exp(p[["etalrbase"]]) - 1),
+    slope_low = 100 * sqrt(p[["etaslope_time_mix1"]]) / p[["slope_time_mix1"]],
+    slope_high = 100 * sqrt(exp(p[["etalslope_time_mix2"]]) - 1),
+    pct_high = 100 * (1 - p[["p_cohort1"]])
+  )
+}
+cv <- data.frame(
+  quantity = c("IIV baseline (CV%)", "IIV slope low (CV%)", "IIV slope high (CV%)", "% high elevation"),
+  ALT_model = cv_tab(alt_ui), ALT_paper = c(39.2, 733.1, 91.5, 19.9),
+  AST_model = cv_tab(ast_ui), AST_paper = c(30.2, 157.4, 92.2, 12.5)
+)
+knitr::kable(cv, digits = 1, row.names = FALSE)
+stopifnot(
+  max(abs(cv$ALT_model - cv$ALT_paper)) < 0.1,
+  max(abs(cv$AST_model - cv$AST_paper)) < 0.1
+)
+```
+
+The additive low-elevation slope effect puts a large share of that
+subpopulation on a negative slope, which is what Figure 4 shows (blue points on
+both sides of zero):
+
+```{r neg-slope}
+p_neg <- c(
+  ALT = pnorm(0, 0.021, 7.331 * 0.021),
+  AST = pnorm(0, 0.0716, 1.574 * 0.0716)
+)
+round(100 * p_neg, 1)
+```
+
+# Assumptions and deviations
+
+* **Form of the random effect on the low-elevation slope.** Supplementary Table 4
+  reports every IIV as a CV% without stating the parameterisation. Figure 4 shows
+  individual low-elevation slopes below zero, which a log-normal effect cannot
+  produce, and the two endpoints give similar absolute spreads (0.154 and 0.113
+  IU/L/day) behind very different CVs (733% and 157%), as expected when a CV is
+  an SD divided by a near-zero typical value. The low-elevation slope therefore
+  carries an additive effect with SD = CV x typical slope.
+* **Form of the other random effects.** The baseline and the high-elevation
+  slope are taken as log-normal with `omega^2 = log(1 + CV^2)`. The individual
+  high-elevation slopes in Figure 4 are all positive and right-skewed (up to
+  about 15 IU/L/day against a typical 3.49), as a log-normal effect implies.
+  Reading the CV as `sqrt(omega^2)` instead would give `omega^2` of 0.154 (ALT)
+  and 0.091 (AST) for baseline and 0.837 and 0.850 for the high-elevation slope;
+  the baseline percentiles are indistinguishable between the two readings, and
+  the censored visual predictive check cannot separate the slope readings.
+* **Residual error.** Taken as proportional on the natural scale, as the table
+  labels it.
+* **Mixture numbering.** The table lists the low-elevation subpopulation first,
+  so it is cohort 1 and its probability is one minus the reported
+  high-elevation share. The paper does not say which subpopulation NONMEM
+  numbered first.
+* **Time unit.** Days, from the slope units 'IU/L*day' (read as IU/L per day)
+  and the per-day slopes on the y-axis of Figure 4.
+* **Censoring.** The fitted data were censored at each participant's first grade
+  2 or higher elevation; the model is the trajectory up to that point and says
+  nothing about recovery after treatment interruption.
+* **Not packaged: the Cox models.** The time-to-event analyses (Table 2,
+  Supplementary Tables 1-3) are semi-parametric Cox models; the paper reports
+  hazard ratios only, with no parametric or tabulated baseline hazard, so they
+  cannot be simulated. The final Cox model's single predictor is pyrazinamide
+  AUC0-6h (HR 1.85 per 50 h*mg/L).
+* **Not packaged: drug-exposure effects on the slopes.** The associations in
+  Figure 4 come from linear regression of empirical Bayes slopes on observed
+  AUC0-6h and were not retained in the final model; the screened exposures are
+  listed in each model's `covariatesDataExcluded`.
