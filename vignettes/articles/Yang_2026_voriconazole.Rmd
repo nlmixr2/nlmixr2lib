@@ -1,0 +1,430 @@
+---
+title: "Voriconazole (Yang 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Voriconazole (Yang 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Yang_2026_voriconazole")()$reference`
+* Description: `r readModelDb("Yang_2026_voriconazole")()$description`
+* Article: <https://doi.org/10.2147/IDR.S636395>
+
+Yang and colleagues fitted a one-compartment model to 473 routine
+therapeutic-drug-monitoring concentrations (almost all troughs) from 292
+hospitalised Chinese adults treated with voriconazole on respiratory and
+intensive-care wards. Because the data are trough-dominated, the absorption
+rate constant (1.2 1/h) and oral bioavailability (0.84) were fixed to
+literature values; intravenous doses were modelled as zero-order infusions.
+Clearance falls with age, C-reactive protein (CRP), total bilirubin and serum
+creatinine and rises with body weight and serum albumin, all as power
+functions normalised to (approximately) the cohort medians. The paper also
+relates model-derived average concentration to treatment outcome and adverse
+drug reactions by logistic regression; see "Assumptions and deviations" for
+why that part is not encoded.
+
+```{r model}
+mod <- readModelDb("Yang_2026_voriconazole")
+mod
+```
+
+# Population
+
+Yang 2026 Table 1 and Supplementary Tables S1-S2: 292 adults (232 male,
+60 female) from a single centre (Changsha Central Hospital, Hunan, China;
+November 2023 - April 2025), 217 managed on non-ICU wards and 75 in the ICU.
+Median age 70 years (range 20-94), median weight 55 kg (30-85), median albumin
+31.0 g/L (20.1-47.0), CRP 40.5 mg/L (0.1-250), total bilirubin 6.9 umol/L
+(1.8-47.2), serum creatinine 67.8 umol/L (26-434). Route: 244 intravenous
+only, 1 oral only, 47 switched. Infections were predominantly pulmonary
+(76.7%); Aspergillus spp. were documented in 41.6% and Candida spp. in 24.2%.
+Of the 473 concentrations, 459 (97.0%) were drawn 10-13 h after the preceding
+dose.
+
+```{r population}
+str(mod()$population)
+```
+
+# Source trace
+
+The final-model estimates are from Yang 2026 Table 2. The structure, the
+covariate normalising constants and the residual-error form are from the
+NONMEM control stream printed in Supplemental File 2.
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: 1-compartment, first-order absorption, first-order elimination | -- | Results 'Structural Model'; Supplemental File 1 Eq. 1a-1c; Supplemental File 2 `$DES` |
+| IV doses as zero-order infusions into central | -- | Methods 'Population Pharmacokinetic Model Development'; `$INPUT` RATE column |
+| `lka` | log(1.2), fixed | Table 2 'Ka (1/h)-FIX'; `$THETA (1.2 FIX)` |
+| `lfdepot` | log(0.84), fixed | Table 2 'F-FIX'; `$THETA (0.84 FIX)` |
+| `lcl` | log(3.33) L/h | Table 2 final model CL |
+| `lvc` | log(92) L | Table 2 final model V |
+| `e_age_cl` | -0.54, on AGE/70 | Table 2 'AGE on CL'; `$PK` COV1 = (AGE/70)**THETA(7) |
+| `e_wt_cl` | 0.92, on WT/55 | Table 2 'Weight on CL'; `$PK` COV2 = (WT/55)**THETA(8) |
+| `e_crp_cl` | -0.04, on CRP/40 | Table 2 'CRP on CL'; `$PK` COV4 = (CRP/40)**THETA(9) |
+| `e_alb_cl` | 0.99, on ALB/30 | Table 2 'ALB on CL'; `$PK` COV7 = (ALB/30)**THETA(10) |
+| `e_tbili_cl` | -0.21, on TBILI/6.5 | Table 2 'Total bilirubin on CL'; `$PK` COV9 = (TOTBLI/6.5)**THETA(11) |
+| `e_creat_cl` | -0.23, on CREAT/68 | Table 2 'Creatinine on CL'; `$PK` COV11 = (CREATININE/68)**THETA(12) |
+| `etalcl` | 0.106276 (= 0.326^2) | Table 2 'IIV-CL (%)' = 32.6; scale checked below against Supplementary Table S5 |
+| `propSd` | 0.34 | Table 2 'Proportional error' |
+| `addSd` | 0.34 mg/L | Table 2 'Additive error' |
+| Residual form SD = `propSd` * Cc + `addSd` (`combined1()`) | -- | `$ERROR` W = IPRED*THETA(1)+THETA(2), Y = IPRED+W*ERR(1), `$SIGMA 1 FIX` |
+
+# Scenarios used by the paper
+
+Figure 3 and Supplementary Table S5 simulate three patient profiles, all
+55 kg, dosed intravenously (2 h infusions) with 300 mg every 12 h for the
+first 24 h and then a maintenance dose every 12 h to 168 h.
+
+```{r scenarios}
+scenarios <- tibble::tribble(
+  ~scenario,                                      ~AGE, ~WT, ~CRP, ~ALB, ~TBILI, ~CREAT,
+  "Reference",                                      70,  55,   39,   31,      7,     67,
+  "Young, no organ dysfunction",                    30,  55,   10,   45,      2,     30,
+  "Elderly, elevated CRP and organ dysfunction",    80,  55,  200,   20,     40,    300
+)
+scenarios$scenario <- factor(scenarios$scenario, levels = scenarios$scenario)
+knitr::kable(scenarios, caption = "Covariate values of the three scenarios (Yang 2026 Figure 3 legend).")
+
+# Event records for one subject: 300 mg loading q12h x 2, then `maint` mg
+# q12h from 24 h through 156 h, all as 2 h infusions into central.
+make_regimen <- function(maint, obs_times) {
+  rxode2::et(amt = 300, rate = 150, ii = 12, addl = 1, cmt = "central") |>
+    rxode2::et(time = 24, amt = maint, rate = maint / 2, ii = 12, addl = 11, cmt = "central") |>
+    rxode2::et(obs_times, cmt = "central") |>
+    as.data.frame() |>
+    dplyr::select(-dplyr::any_of("id"))
+}
+```
+
+# Covariate equation check
+
+The packaged clearance at each scenario, solved with the random effects
+zeroed, against the equation in the control stream written out by hand.
+
+```{r cl-check}
+cl_by_hand <- with(scenarios, 3.33 * (AGE / 70)^-0.54 * (WT / 55)^0.92 *
+  (CRP / 40)^-0.04 * (ALB / 30)^0.99 * (TBILI / 6.5)^-0.21 * (CREAT / 68)^-0.23)
+
+ev_cl <- tidyr::expand_grid(id = seq_len(nrow(scenarios)), make_regimen(200, 168)) |>
+  dplyr::left_join(dplyr::mutate(scenarios, id = dplyr::row_number()), by = "id") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_cl <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_cl, returnType = "data.frame")
+cl_model <- sim_cl |> dplyr::filter(time == 168) |> dplyr::pull(cl)
+
+data.frame(scenario = scenarios$scenario, cl_by_hand, cl_model) |>
+  dplyr::rename("Scenario" = scenario, "CL by hand (L/h)" = cl_by_hand,
+                "CL from model (L/h)" = cl_model) |>
+  knitr::kable(digits = 3)
+# Both sides use the same parameters, so the difference is rounding only.
+stopifnot(max(abs(cl_model / cl_by_hand - 1)) < 1e-10)
+```
+
+# Replicate Supplementary Table S5 (trough at 168 h)
+
+Supplementary Table S5 reports, per scenario and maintenance dose, the median
+and 5th-95th percentile of the simulated trough together with the percentage
+of patients below, within and above the 1.0-5.5 mg/L target. With covariates
+held fixed and the only random effect on clearance, the trough is a
+decreasing function of the clearance random effect. Each percentile of the
+trough is therefore the trough of the subject whose `etalcl` sits at the
+opposite percentile (applied below as a shift of `lcl`), and the table can be reproduced exactly from three
+deterministic solves per row. The 90% interval width is set by the variance
+of `etalcl`, so the table also tests which reading of the printed 32.6% is
+right: `omega^2 = 0.326^2 = 0.1063` (32.6% read as the SD of `etalcl`), or
+`omega^2 = log(1 + 0.326^2) = 0.1010` (32.6% read as the CV of a
+log-normal).
+
+```{r s5}
+s5_pub <- tibble::tribble(
+  ~scenario,                                     ~maint, ~med,  ~p05,  ~p95,
+  "Reference",                                      100,  2.01,  0.92,  3.69,
+  "Reference",                                      150,  3.03,  1.40,  5.47,
+  "Reference",                                      200,  4.07,  1.90,  7.26,
+  "Young, no organ dysfunction",                    100,  0.26,  0.06,  0.65,
+  "Young, no organ dysfunction",                    150,  0.41,  0.10,  1.00,
+  "Young, no organ dysfunction",                    200,  0.57,  0.14,  1.36,
+  "Elderly, elevated CRP and organ dysfunction",    100,  7.85,  4.54, 10.96,
+  "Elderly, elevated CRP and organ dysfunction",    150, 11.14,  6.66, 15.21,
+  "Elderly, elevated CRP and organ dysfunction",    200, 14.45,  8.80, 19.47
+)
+
+trough_quantiles <- function(omega2) {
+  grid <- tidyr::expand_grid(
+    s5_pub |> dplyr::select(scenario, maint),
+    q = c(0.05, 0.5, 0.95)
+  ) |>
+    dplyr::mutate(
+      id = dplyr::row_number(),
+      # trough percentile q <-> clearance random effect at percentile 1 - q,
+      # applied as a per-subject shift of lcl on the zero-random-effect model
+      lcl = log(3.33) + stats::qnorm(1 - q) * sqrt(omega2)
+    ) |>
+    dplyr::left_join(scenarios |> dplyr::mutate(scenario = as.character(scenario)), by = "scenario")
+  ev <- grid |>
+    dplyr::rowwise() |>
+    dplyr::reframe(dplyr::across(c(id, AGE, WT, CRP, ALB, TBILI, CREAT)), make_regimen(maint, 168)) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  sim <- rxode2::rxSolve(rxode2::zeroRe(mod), ev, params = grid |> dplyr::select(id, lcl),
+                         returnType = "data.frame")
+  grid |>
+    dplyr::select(id, scenario, maint, q) |>
+    dplyr::left_join(sim |> dplyr::filter(time == 168) |> dplyr::select(id, Cc), by = "id") |>
+    dplyr::select(-id) |>
+    tidyr::pivot_wider(names_from = q, values_from = Cc, names_prefix = "q")
+}
+
+om_sd <- 0.326^2
+om_cv <- log(1 + 0.326^2)
+s5_sd <- trough_quantiles(om_sd)
+s5_cv <- trough_quantiles(om_cv)
+
+s5_cmp <- s5_pub |>
+  dplyr::left_join(s5_sd |> dplyr::rename(med_sim = q0.5, p05_sd = q0.05, p95_sd = q0.95),
+                   by = c("scenario", "maint")) |>
+  dplyr::left_join(s5_cv |> dplyr::select(scenario, maint, p05_cv = q0.05, p95_cv = q0.95),
+                   by = c("scenario", "maint")) |>
+  dplyr::mutate(
+    med_pct = 100 * (med_sim - med) / med,
+    width_pub = log(p95 / p05),
+    width_sd = log(p95_sd / p05_sd),
+    width_cv = log(p95_cv / p05_cv)
+  )
+
+s5_cmp |>
+  dplyr::select(scenario, maint, med, med_sim, med_pct, p05, p95, p05_sd, p95_sd, p05_cv, p95_cv) |>
+  dplyr::rename(
+    "Scenario" = scenario, "Maintenance (mg q12h)" = maint,
+    "Median, published" = med, "Median, model" = med_sim, "Median % diff" = med_pct,
+    "P5, published" = p05, "P95, published" = p95,
+    "P5, omega2 = 0.1063" = p05_sd, "P95, omega2 = 0.1063" = p95_sd,
+    "P5, omega2 = 0.1010" = p05_cv, "P95, omega2 = 0.1010" = p95_cv
+  ) |>
+  knitr::kable(digits = 2, caption = "Trough at 168 h (mg/L): Yang 2026 Supplementary Table S5 against the packaged model.")
+```
+
+The medians reproduce Table S5 to within about 2% in seven of nine rows.
+The two low-concentration young-patient rows at 100 and 150 mg are 5-11%
+higher than published. At 0.26 mg/L the two-decimal rounding alone is about
+2%, and the rest is not explained by the printed model. On the log scale the
+published 90% intervals are 4-12% wider than either reading. The SD reading
+(`omega^2 = 0.1063`) is the closer of the two in every row, which together
+with the usual NONMEM reporting convention is why it was adopted.
+
+```{r s5-gate}
+stopifnot(
+  # A mis-transcribed exponent or normalising constant moves whole scenarios
+  # by tens of percent.
+  abs(median(s5_cmp$med_pct)) < 3,
+  max(abs(s5_cmp$med_pct)) < 15,
+  # The SD reading of the printed 32.6% is closer to the published interval
+  # width than the log-normal-CV reading in every row.
+  all(abs(s5_cmp$width_sd - s5_cmp$width_pub) < abs(s5_cmp$width_cv - s5_cmp$width_pub))
+)
+```
+
+# Replicate Figure 3
+
+Figure 3 shows the median and 90% prediction interval over the first 168 h
+with a 200 mg maintenance dose. Two hundred virtual patients per scenario,
+with residual error omitted to match the paper's concentration ribbons.
+
+```{r fig3}
+n_per <- 200
+obs_t <- sort(unique(c(seq(0, 168, by = 1), seq(2, 168, by = 12))))
+ev_fig3 <- tidyr::expand_grid(
+  scenarios |> dplyr::mutate(sc = dplyr::row_number()),
+  rep = seq_len(n_per)
+) |>
+  dplyr::mutate(id = (sc - 1) * n_per + rep) |>
+  dplyr::select(-rep) |>
+  dplyr::rowwise() |>
+  dplyr::reframe(dplyr::across(c(id, scenario, AGE, WT, CRP, ALB, TBILI, CREAT)), make_regimen(200, obs_t)) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+rxode2::rxSetSeed(20261223)
+sim_fig3 <- rxode2::rxSolve(mod, ev_fig3, sigma = NA, keep = "scenario", returnType = "data.frame")
+
+fig3_sum <- sim_fig3 |>
+  dplyr::group_by(scenario, time) |>
+  dplyr::summarise(
+    med = stats::median(Cc),
+    lo = stats::quantile(Cc, 0.05),
+    hi = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(fig3_sum, aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = c(1, 5.5), linetype = "dashed", colour = "red") +
+  facet_wrap(~scenario, nrow = 1, labeller = label_wrap_gen(25)) +
+  scale_x_continuous(breaks = seq(0, 168, by = 24)) +
+  labs(x = "Time (h)", y = "Voriconazole concentration (mg/L)",
+       caption = "Replicates Figure 3 of Yang 2026 (median and 90% prediction interval).")
+```
+
+Read off the published figure, the reference median trough settles near
+4 mg/L with peaks near 5.8 mg/L, the young patient's troughs fall below
+1 mg/L after the loading doses, and the elderly patient's median climbs to a
+trough of about 14.5 mg/L at 168 h with no steady state reached. The
+simulation shows the same three profiles.
+
+```{r fig3-gate}
+trough_168 <- fig3_sum |> dplyr::filter(time == 168)
+med_168 <- setNames(trough_168$med, as.character(trough_168$scenario))
+stopifnot(
+  abs(med_168[["Reference"]] - 4) < 0.5,
+  med_168[["Young, no organ dysfunction"]] < 1,
+  abs(med_168[["Elderly, elevated CRP and organ dysfunction"]] - 14.5) < 1.5
+)
+```
+
+# NCA with PKNCA
+
+A single 200 mg dose given intravenously (2 h infusion) and orally to the
+reference patient, typical values, checks the half-life the paper derives
+(19 h) and the fixed oral bioavailability (AUC ratio 0.84).
+
+```{r nca-sim}
+ref <- scenarios[1, ]
+nca_times <- sort(unique(c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, seq(24, 336, by = 12))))
+ev_nca <- dplyr::bind_rows(
+  rxode2::et(amt = 200, rate = 100, cmt = "central") |>
+    rxode2::et(nca_times, cmt = "central") |> as.data.frame() |>
+    dplyr::mutate(id = 1L, regimen = "IV 200 mg (2 h infusion)"),
+  rxode2::et(amt = 200, cmt = "depot") |>
+    rxode2::et(nca_times, cmt = "central") |> as.data.frame() |>
+    dplyr::mutate(id = 2L, regimen = "Oral 200 mg")
+) |>
+  dplyr::mutate(AGE = ref$AGE, WT = ref$WT, CRP = ref$CRP, ALB = ref$ALB,
+                TBILI = ref$TBILI, CREAT = ref$CREAT) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_nca <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_nca, keep = "regimen",
+                           rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+```
+
+```{r nca}
+conc_nca <- sim_nca |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, regimen)
+dose_nca <- ev_nca |>
+  dplyr::filter(evid != 0) |>
+  dplyr::select(id, time, amt, regimen)
+
+conc_obj <- PKNCA::PKNCAconc(conc_nca, Cc ~ time | regimen + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | regimen + id, doseu = "mg")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_long <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(regimen, PPTESTCD, PPORRES)
+
+nca_long |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::rename("Regimen" = regimen, "Cmax (mg/L)" = cmax, "Tmax (h)" = tmax,
+                "AUC0-inf (mg*h/L)" = aucinf.obs, "t1/2 (h)" = half.life) |>
+  knitr::kable(digits = 2, caption = "Single-dose NCA, reference patient, typical values.")
+```
+
+# Comparison against published values
+
+The paper reports one NCA-type quantity: the derived half-life of 19 h
+(Abstract; 0.693 x 92 / 3.33 = 19.1 h at the reference covariates of the
+control stream). The reference scenario has a slightly higher clearance
+than the normalising values (CL 3.40 L/h), so its half-life is about 1%
+shorter.
+
+```{r nca-compare}
+ref_tbl <- data.frame(regimen = "IV 200 mg (2 h infusion)", half.life = 19)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_long |> dplyr::filter(regimen == "IV 200 mg (2 h infusion)"),
+  reference = ref_tbl,
+  by = "regimen",
+  params = "half.life",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated half-life against Yang 2026 (Abstract).")
+```
+
+```{r nca-footnote, echo = FALSE, results = "asis"}
+if (!is.null(attr(cmp, "footnote"))) cat(attr(cmp, "footnote"), "\n")
+```
+
+```{r nca-gate}
+auc <- nca_long |> dplyr::filter(PPTESTCD == "aucinf.obs")
+auc_iv <- auc$PPORRES[auc$regimen == "IV 200 mg (2 h infusion)"]
+auc_po <- auc$PPORRES[auc$regimen == "Oral 200 mg"]
+hl_iv <- nca_long$PPORRES[nca_long$PPTESTCD == "half.life" & nca_long$regimen == "IV 200 mg (2 h infusion)"]
+cl_ref <- cl_by_hand[1]
+stopifnot(
+  # AUC0-inf = dose / CL for the infusion (extrapolation over 336 h of a
+  # 19 h half-life leaves < 1e-4 of the area).
+  abs(auc_iv / (200 / cl_ref) - 1) < 0.01,
+  # Oral AUC carries the fixed bioavailability.
+  abs(auc_po / auc_iv - 0.84) < 0.005,
+  # Terminal half-life of a one-compartment model is log(2) * V / CL.
+  abs(hl_iv / (log(2) * 92 / cl_ref) - 1) < 0.01
+)
+```
+
+# Assumptions and deviations
+
+* **Covariate normalising values.** The control stream divides by 70 years,
+  55 kg, 40 mg/L CRP, 30 g/L albumin, 6.5 umol/L total bilirubin and
+  68 umol/L creatinine. These differ slightly from the Table 1 medians for
+  albumin (31.0) and bilirubin (6.9), and the paper's Figure 3 "typical
+  patient" (CRP 39, albumin 31, bilirubin 7, creatinine 67) is not exactly
+  at them either. The control stream is followed, since it is the model that
+  was fitted.
+* **Residual error form.** `$ERROR` defines the residual SD as
+  `IPRED * THETA(1) + THETA(2)` with `$SIGMA 1 FIX`: the proportional and
+  additive parts add on the SD scale. This is `combined1()` in nlmixr2, not
+  the default `combined2()` (variances add).
+* **IIV scale.** Table 2 prints IIV on CL as 32.6% without saying how it was
+  computed. It is encoded as `omega^2 = 0.326^2`; the Table S5 interval
+  widths favour this over `log(1 + 0.326^2)` in every row, though the
+  difference between the two is small (SD 0.326 against 0.318).
+* **Supplemental File 1 wording.** It describes "instantaneous input for
+  intravenous infusion", while the Methods and the control stream (a `RATE`
+  column) model infusions at their recorded rate. The model is agnostic:
+  infusions are dosed into `central` with `rate` or `dur` in the event
+  table, as in this article.
+* **Time-varying laboratory covariates.** The paper used the laboratory value
+  closest to each concentration, and median-imputed missing covariates
+  (weight was missing for 29.8% of patients; Supplementary Table S2). The
+  model accepts time-varying covariate columns; the scenarios here hold them
+  constant.
+* **Exposure-response not encoded.** The logistic regressions for treatment
+  failure (Cavg OR 1.461 per mg/L, CRP OR 1.005 per mg/L, ICU OR 7.843;
+  Supplementary Table S6) and adverse drug reactions (Cavg OR 0.72, age OR
+  1.052 per year, ICU OR 2.297; Table S7) print odds ratios but no
+  intercepts, in the paper or the supplement, so they cannot be turned into
+  probabilities. Their estimates are kept in
+  `mod()$population$exposure_response`. The authors also stress that the
+  Cavg-failure association is observational and confounded by severity.
+  The exposure metric itself (Cavg = cumulative AUC from the first dose
+  divided by time since the first dose, from an AUC compartment in the
+  control stream) is a post-processing quantity and is not part of the
+  packaged model.
+* **Unexplained gap in the young scenario.** At 100 and 150 mg the
+  model's median trough for the young patient is 5-11% above Table S5 at
+  concentrations of 0.26-0.41 mg/L; no reading of the printed model closes
+  it. The other seven rows agree within about 2%.
