@@ -4452,6 +4452,8 @@ navbar:
         href: articles/Smit_2019_gentamicin.html
       - text: "Gentamicin (Staatz 2005)"
         href: articles/Staatz_2005_gentamicin_vancomycin.html
+      - text: "Gentamicin (Storgaard 2026)"
+        href: articles/Storgaard_2026_gentamicin.html
       - text: "Gentamicin (Thomson 2003)"
         href: articles/Thomson_2003_gentamicin.html
       - text: "Gentamicin (Veinstein 2013)"
@@ -14392,6 +14394,7 @@ articles:
   - articles/Stockmann_2015_vancomycin
   - articles/Stodtmann_2021_elagolix
   - articles/Stodtmann_2021_veliparib
+  - articles/Storgaard_2026_gentamicin
   - articles/Storgaard_2026_tetrahydrocannabinol
   - articles/Storset_2014_tacrolimus
   - articles/Storset_2024_risperidone
