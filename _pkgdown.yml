@@ -976,6 +976,8 @@ navbar:
         href: articles/Xie_2025_aztreonam_avibactam.html
       - text: "Aztreonam qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
+      - text: "B7h3cd3 mouse pbpk (Campanile 2026)"
+        href: articles/Campanile_2026_mRNA_antibodies_pbpk.html
       - text: "BAY81 8973 (Garmann 2017)"
         href: articles/Garmann_2017_BAY81_8973.html
       - text: "BAY94 9027 (Solms 2020)"
@@ -7794,6 +7796,8 @@ navbar:
         href: articles/Chatterjee_2017_pembrolizumab_melanoma.html
       - text: "Pembrolizumab mixture (Chatterjee 2017)"
         href: articles/Chatterjee_2017_pembrolizumab_melanoma.html
+      - text: "Pembrolizumab mouse pbpk (Campanile 2026)"
+        href: articles/Campanile_2026_mRNA_antibodies_pbpk.html
       - text: "Pembrolizumab nsclc (MilenkovicGrisic 2024)"
         href: articles/MilenkovicGrisic_2024_tumor_dynamics.html
       - text: "Pembrolizumab qol mbma (Zou 2026)"
@@ -8694,6 +8698,8 @@ navbar:
         href: articles/Pin_2026_intestinal_organoid_gi_toxicity.html
       - text: "Ribociclib qsp (Zhang 2026)"
         href: articles/Zhang_2026_ribociclib.html
+      - text: "Ribomab021 mouse pbpk (Campanile 2026)"
+        href: articles/Campanile_2026_mRNA_antibodies_pbpk.html
       - text: "Rifabutin (Hennig 2015)"
         href: articles/Hennig_2015_rifabutin.html
       - text: "Rifabutin (SemereGebreyesus 2024)"
@@ -10468,6 +10474,8 @@ navbar:
         href: articles/Salgado_2022_antibody_tumor_lymph_node_pbpk.html
       - text: "Trastuzumab mouse (Tosca 2023)"
         href: articles/Tosca_2023_men1611_trastuzumab.html
+      - text: "Trastuzumab mouse pbpk (Campanile 2026)"
+        href: articles/Campanile_2026_mRNA_antibodies_pbpk.html
       - text: "Trastuzumab mpbpk (Pressly 2023)"
         href: articles/Pressly_2023_trastuzumab_tmdd_tutorial.html
       - text: "Trastuzumab mpbpk fcrn (Pressly 2023)"
@@ -11292,6 +11300,8 @@ navbar:
         href: articles/Offman_2023_XTMAB16.html
       - text: "XZP5610 (Zhang 2024)"
         href: articles/Zhang_2024_XZP5610.html
+      - text: "Xa1 mouse pbpk (Campanile 2026)"
+        href: articles/Campanile_2026_mRNA_antibodies_pbpk.html
       - text: "YH12852 (Kim 2021)"
         href: articles/Kim_2021_YH12852.html
       - text: "YPEGrhGH (He 2025)"
@@ -11909,6 +11919,7 @@ articles:
   - articles/Cammarata_2024_sulbactam_durlobactam
   - articles/Campagne_2019_cyclophosphamide_mouse
   - articles/Campagne_2024_methotrexate
+  - articles/Campanile_2026_mRNA_antibodies_pbpk
   - articles/Campbell_2023_chloroprene
   - articles/Campbell_2023_manganese
   - articles/Candelaria_2018_rituximab
