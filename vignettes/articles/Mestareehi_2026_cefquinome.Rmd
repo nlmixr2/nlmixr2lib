@@ -1,0 +1,332 @@
+---
+title: "Cefquinome against Streptococcus suis (Mestareehi 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefquinome against Streptococcus suis (Mestareehi 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Mestareehi 2026 built an integrated pharmacokinetic/pharmacodynamic (PK/PD)
+model for the fourth-generation veterinary cephalosporin **cefquinome** against
+*Streptococcus suis* serotype 2, combining a two-compartment serum PK model
+(fitted to piglets dosed intramuscularly) with a semi-mechanistic ex vivo serum
+time-kill PD model. The PD model was fitted separately under three infection
+conditions, so the paper contributes three model files that share the PK layer
+and the PD structure and differ only in the PD parameters:
+
+* `Mestareehi_2026_cefquinome_NI` -- normal inoculum (parental strain ATCC 43765,
+  MIC 0.03 ug/mL, ~5e5 CFU/mL).
+* `Mestareehi_2026_cefquinome_HI` -- high inoculum (parental strain, MIC 0.06
+  ug/mL, ~5e7 CFU/mL).
+* `Mestareehi_2026_cefquinome_MS` -- cefquinome-resistant mutant strain M1
+  (MIC 0.24 ug/mL, ~1e5 CFU/mL).
+
+* Citation: `r rxode2::rxode(readModelDb("Mestareehi_2026_cefquinome_NI"))$reference`
+* Article: [Med Sci (Basel) 2026;14(4):505](https://doi.org/10.3390/medsci14040505)
+
+The PD state is the bacterial density, governed by logistic growth and a
+sigmoidal Emax killing term driven by the serum cefquinome concentration
+(Section 2.8):
+
+$$\frac{dN}{dt} = k_0\left(1 - \frac{N}{N_{max}}\right)N
+  - k_{max}\frac{C^h}{EC_{50}^h + C^h}\left(1 - e^{-\gamma t}\right)N$$
+
+The empirical onset-delay factor $(1 - e^{-\gamma t})$ was identified only for the
+high-inoculum and mutant-strain conditions; for normal inoculum the paper reports
+$\gamma$ as not determined, so that factor is omitted in the NI model.
+
+```{r models}
+mod_NI <- readModelDb("Mestareehi_2026_cefquinome_NI")
+mod_HI <- readModelDb("Mestareehi_2026_cefquinome_HI")
+mod_MS <- readModelDb("Mestareehi_2026_cefquinome_MS")
+```
+
+# Population
+
+The PK was characterised in eight healthy crossbred piglets (four male, four
+female; 19.62-22.82 kg) in a randomized two-period, two-sequence crossover: each
+animal received cefquinome at both 2 and 4 mg/kg intramuscularly, with a 10-day
+washout. Serum was sampled to 24 h and assayed by LC-ESI-MS/MS (LLOQ 0.001
+ug/mL); a two-compartment model was selected by AIC (WinNonlin 5.2). The ex vivo
+PD used serum drawn from the same piglets to drive time-kill assays of
+*S. suis* serotype 2 at the three infection conditions, with viable counts to
+12 h; the semi-mechanistic model was fitted by nonlinear least-squares in
+Scientist v2.0 (R2 > 0.99). Study details are in Methods Sections 2.3-2.8 and
+the baseline data in Table 1 (PK) and Table 2 (PD).
+
+The same information is available programmatically via each model's `population`
+metadata, e.g. `readModelDb("Mestareehi_2026_cefquinome_NI")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value (NI / HI / MS) | Source location |
+|----------------------|----------------------|-----------------|
+| `lcl` (CL/F)         | 0.14 L/h/kg          | Table 1, 2 mg/kg |
+| `lvc` (Vc/F = CL/K10)| 0.14/0.51 L/kg       | Table 1, 2 mg/kg (CL, K10) |
+| `lq` (Q/F = K12*Vc)  | 0.89*(0.14/0.51)     | Table 1, 2 mg/kg (K12) |
+| `lvp` (Vp/F = Q/K21) | (0.89*0.14/0.51)/1.87| Table 1, 2 mg/kg (K21) |
+| `lka` (ka)           | 13.36 1/h (derived)  | Back-calculated from Tmax 0.20 h, Table 1 (see Errata) |
+| `lkgrow` (k0)        | 0.67 / 0.32 / 0.55 1/h | Table 2 |
+| `lkmax` (kmax)       | 1.39 / 0.78 / 0.99 1/h | Table 2 |
+| `lec50` (EC50)       | 0.08 / 0.18 / 0.15 ug/mL | Table 2 |
+| `hill` (h)           | 1.2 / 0.6 / 1.54     | Table 2 |
+| `lnmax` (Nmax)       | 1.66e7 / 1.8e8 / 2.15e7 CFU/mL | Table 2 |
+| `lkdelay` (gamma)    | ND / 1.2 / 2.308 1/h | Table 2 |
+| `linoc` (N0)         | 5e5 / 5e7 / 1e5 CFU/mL | Section 2.7 |
+| `d/dt(bact)` equation | n/a                 | Section 2.8 |
+
+# Pharmacokinetics: replicate Figure 1 and Table 1
+
+The PK layer is identical across the three models. A single intramuscular dose at
+2 and 4 mg/kg is simulated on a fine time grid so the early peak (Tmax ~0.2 h) is
+captured.
+
+```{r pk-sim}
+pk_events <- function(dose) {
+  rxode2::et(amt = dose, cmt = "depot") |>
+    rxode2::add.sampling(sort(unique(c(
+      seq(0, 1, by = 0.01), seq(1, 24, by = 0.1)
+    ))))
+}
+
+pk <- dplyr::bind_rows(
+  rxode2::rxSolve(mod_NI, pk_events(2), returnType = "data.frame") |>
+    dplyr::mutate(dose = "2 mg/kg"),
+  rxode2::rxSolve(mod_NI, pk_events(4), returnType = "data.frame") |>
+    dplyr::mutate(dose = "4 mg/kg")
+)
+
+ggplot(pk, aes(time, Cc, colour = dose)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (h)", y = "Serum cefquinome (ug/mL)",
+    colour = NULL, title = "Figure 1 -- serum cefquinome after IM dosing",
+    caption = "Replicates Figure 1 of Mestareehi 2026."
+  )
+```
+
+PKNCA on the simulated profiles, compared with the Table 1 non-compartmental
+summary. A time-zero record (Cc = 0, extravascular) is guaranteed for the AUC
+anchor.
+
+```{r pknca}
+# PKNCA reserves the column name `dose`, so the grouping column is `trt`.
+sim_nca <- pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(time, Cc, trt = dose) |>
+  dplyr::mutate(id = 1L)
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, trt) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(trt, id, time, .keep_all = TRUE) |>
+  dplyr::arrange(trt, id, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | trt + id)
+
+dose_df <- dplyr::tibble(
+  id = 1L,
+  trt = c("2 mg/kg", "4 mg/kg"),
+  time = 0,
+  amt = c(2, 4)
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | trt + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published_pk <- tibble::tribble(
+  ~trt,       ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "2 mg/kg",  5.70,  0.20,  14.53,       2.13,
+  "4 mg/kg",  10.86, 0.17,  28.11,       2.22
+)
+
+cmp_pk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_pk,
+  by = "trt",
+  units = c(cmax = "ug/mL", aucinf.obs = "ug*h/mL", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_pk,
+  caption = "Simulated vs. Table 1 NCA (cefquinome serum PK). * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Simulated Cmax, AUC and half-life track the 2 mg/kg Table 1 values closely. The
+model is parameterised from the 2 mg/kg column and assumes dose-linearity (the
+paper reports dose-proportional Cmax and AUC with near-identical clearance), so
+the 4 mg/kg prediction is exactly twice the 2 mg/kg exposure; the small
+differences from the separately-fitted 4 mg/kg Table 1 column reflect that
+assumption rather than a transcription error.
+
+# Pharmacodynamics: %T>MIC (Table 3)
+
+A strong quantitative check on the PK layer is the percentage of the dosing
+interval during which serum cefquinome exceeds the MIC (%T>MIC), reported in
+Table 3 for each regimen and infection condition (MIC 0.03, 0.06 and 0.24 ug/mL
+for NI, HI and MS). %T>MIC is computed over a steady dosing interval.
+
+```{r tgtmic}
+pct_t_gt_mic <- function(mod, dose, tau, mic) {
+  ev <- rxode2::et(amt = dose, cmt = "depot", ii = tau, addl = round(72 / tau) - 1) |>
+    rxode2::add.sampling(seq(0, 72, by = 0.01))
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  w <- s$time >= 48 & s$time < 48 + tau
+  100 * mean(s$Cc[w] > mic)
+}
+
+regimens <- tibble::tribble(
+  ~regimen,     ~dose, ~tau,
+  "2 mg/kg q24h", 2,    24,
+  "4 mg/kg q24h", 4,    24,
+  "2 mg/kg q12h", 2,    12
+)
+mics <- c(NI = 0.03, HI = 0.06, MS = 0.24)
+
+tgt <- regimens |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    NI = pct_t_gt_mic(mod_NI, dose, tau, mics[["NI"]]),
+    HI = pct_t_gt_mic(mod_NI, dose, tau, mics[["HI"]]),
+    MS = pct_t_gt_mic(mod_NI, dose, tau, mics[["MS"]])
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::select(regimen, NI, HI, MS)
+
+knitr::kable(
+  tgt, digits = 1,
+  caption = paste(
+    "Simulated %T>MIC vs. Table 3 (published: 2 mg/kg q24h = 62.5/54.2/37.5;",
+    "4 mg/kg q24h = 70.8/64.6/45.8; 2 mg/kg q12h = 100/100/75 for NI/HI/MS)."
+  )
+)
+```
+
+The simulated %T>MIC reproduces every Table 3 cell to within ~2.5 percentage
+points, confirming the reconstructed PK (including the back-calculated
+absorption rate).
+
+# Bacterial kill dynamics: replicate Figure 3
+
+The integrated model is simulated over 72 h under the three regimens plus a
+drug-free control for each infection condition, reproducing Figure 3B
+(normal inoculum), 3C (mutant strain) and 3D (high inoculum).
+
+```{r kill-curves}
+sim_regimen <- function(mod, dose, tau, label) {
+  ev <- rxode2::et(amt = dose, cmt = "depot", ii = tau, addl = round(72 / tau) - 1) |>
+    rxode2::add.sampling(seq(0, 72, by = 0.5))
+  rxode2::rxSolve(mod, ev, returnType = "data.frame") |>
+    dplyr::mutate(regimen = label)
+}
+sim_control <- function(mod, label) {
+  ev <- rxode2::et(seq(0, 72, by = 0.5)) # no dose
+  rxode2::rxSolve(mod, ev, returnType = "data.frame") |>
+    dplyr::mutate(regimen = label)
+}
+
+kill_for <- function(mod, condition) {
+  dplyr::bind_rows(
+    sim_control(mod, "control"),
+    sim_regimen(mod, 2, 24, "2 mg/kg q24h"),
+    sim_regimen(mod, 4, 24, "4 mg/kg q24h"),
+    sim_regimen(mod, 2, 12, "2 mg/kg q12h")
+  ) |>
+    dplyr::mutate(condition = condition)
+}
+
+kill <- dplyr::bind_rows(
+  kill_for(mod_NI, "Normal inoculum (NI)"),
+  kill_for(mod_MS, "Mutant strain (MS)"),
+  kill_for(mod_HI, "High inoculum (HI)")
+)
+
+ggplot(kill, aes(time, log_cfu, colour = regimen)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~condition, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = expression(log[10] ~ "CFU/mL"), colour = NULL,
+    title = "Figure 3B-D -- bacterial kill dynamics by regimen and condition",
+    caption = "Replicates Figure 3B (NI), 3C (MS) and 3D (HI) of Mestareehi 2026."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+As in the paper: under normal inoculum the q12h regimen clears the infection
+while q24h regimens allow regrowth between doses; the high-inoculum condition
+responds only to the q12h regimen; and the resistant mutant regrows under both
+q24h regimens but is eradicated by 2 mg/kg q12h. A drug-free control grows
+logistically to the condition-specific carrying capacity Nmax.
+
+```{r kill-endpoints}
+kill |>
+  dplyr::filter(time %in% c(0, 24, 48, 72)) |>
+  dplyr::select(condition, regimen, time, log_cfu) |>
+  tidyr::pivot_wider(names_from = time, values_from = log_cfu,
+                     names_prefix = "t") |>
+  dplyr::rename("Condition" = condition, "Regimen" = regimen) |>
+  knitr::kable(digits = 2, caption = "Simulated log10 CFU/mL at 0, 24, 48 and 72 h.")
+```
+
+# Assumptions and deviations
+
+- **Absorption rate `ka` (near-instantaneous, derived).** Table 1 reports the
+  disposition micro-constants (K10, K12, K21), clearance, Cmax and Tmax but not
+  the first-order absorption rate constant of the IM model. The maintainers
+  back-calculated `ka = 13.36 1/h` as the value that makes the two-compartment
+  absorption model peak at the reported Tmax = 0.20 h; the same value reproduces
+  Cmax (5.69 vs 5.70 ug/mL) and AUC0-24 (14.28 vs 14.53 ug*h/mL). Absorption is
+  then near-instantaneous (absorption half-life ~3 min) relative to the >=12 h
+  pharmacodynamic horizon, so the exact value has no material effect on the
+  bacterial predictions.
+- **Volumes and intercompartmental clearance derived from Table 1.** The model
+  uses the canonical clearance/volume parameterisation. Vc/F = CL/K10, Q/F =
+  K12*Vc and Vp/F = Q/K21 are computed from the 2 mg/kg Table 1 micro-constants
+  and clearance; these reproduce the reported AUC exactly. The Table 1 Vss row
+  (0.12 L/kg) is not internally consistent with the reported micro-constants and
+  clearance (which imply a steady-state volume near 0.40 L/kg) and was not used.
+  All PK parameters are apparent (per bioavailability F): cefquinome protein
+  binding and absolute bioavailability were not measured, and the PD is driven
+  by total serum concentration.
+- **Dose-linearity.** The PK layer is parameterised from the 2 mg/kg column and
+  assumes linear kinetics, as reported by the paper (dose-proportional Cmax and
+  AUC, comparable clearance). The 4 mg/kg prediction is therefore exactly twice
+  the 2 mg/kg exposure.
+- **No variability.** Table 1 and Table 2 report +/- SD values that describe
+  variability across the eight serum replicates and parameter uncertainty, not
+  estimated between-subject or residual variance components. The models carry no
+  eta parameters and `addSd` is fixed at 0; they are intended for typical-value
+  simulation.
+- **Onset delay only for HI and MS.** The empirical delay factor
+  (1 - exp(-gamma*t)) uses the Table 2 gamma. It was not determined for the NI
+  condition (Table 2: gamma = ND), so the NI model has no delay term.
+- **Initial inoculum from Methods.** `linoc` uses the Section 2.7 target
+  densities (NI ~5e5, HI ~5e7, MS ~1e5 CFU/mL). The published Figure 3 panels
+  appear to start slightly above these nominal values, but the carrying-capacity
+  plateaus (Nmax) match the Figure 3 control curves.
+- **Mutant strain M1** was not genetically characterised; it is represented
+  purely by its reduced-susceptibility phenotype (MIC 0.24 ug/mL and the Table 2
+  MS parameters).
+- No correction or erratum notice was found for this article as of 2026-12-23.
