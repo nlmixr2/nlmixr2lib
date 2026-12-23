@@ -1274,6 +1274,18 @@ navbar:
         href: articles/Zhou_2015_bms911543_invitro.html
       - text: "Bms911543 rcyp3a4 (Zhou 2015)"
         href: articles/Zhou_2015_bms911543_invitro.html
+      - text: "Bnt141 (Nguyen 2026)"
+        href: articles/Nguyen_2026_mRNA_encoded_antibodies.html
+      - text: "Bnt141 mouse (Nguyen 2026)"
+        href: articles/Nguyen_2026_mRNA_encoded_antibodies.html
+      - text: "Bnt141 nhp (Nguyen 2026)"
+        href: articles/Nguyen_2026_mRNA_encoded_antibodies.html
+      - text: "Bnt142 (Nguyen 2026)"
+        href: articles/Nguyen_2026_mRNA_encoded_antibodies.html
+      - text: "Bnt142 mouse (Nguyen 2026)"
+        href: articles/Nguyen_2026_mRNA_encoded_antibodies.html
+      - text: "Bnt142 nhp (Nguyen 2026)"
+        href: articles/Nguyen_2026_mRNA_encoded_antibodies.html
       - text: "Bnt162b2 molecular qsp (Dasti 2025)"
         href: articles/Dasti_2025_mrna_vaccines.html
       - text: "Bnt162b2 over60 qsp (Dasti 2025)"
@@ -6808,6 +6820,8 @@ navbar:
         href: articles/You_2026_moxifloxacin_tb_ttp.html
       - text: "Mrna1273 qsp (Dasti 2025)"
         href: articles/Dasti_2025_mrna_vaccines.html
+      - text: "Mrna1944 nhp (Nguyen 2026)"
+        href: articles/Nguyen_2026_mRNA_encoded_antibodies.html
       - text: "Mt107 cyclosporine mouse pbpk (Taddio 2018)"
         href: articles/Taddio_2018_hepatobiliary_transport_pet_pbpk.html
       - text: "Mt107 mouse pbpk (Taddio 2018)"
@@ -13757,6 +13771,7 @@ articles:
   - articles/Nguyen_2026_dupilumab
   - articles/Nguyen_2026_levofloxacin
   - articles/Nguyen_2026_linezolid
+  - articles/Nguyen_2026_mRNA_encoded_antibodies
   - articles/Ni_2013_ciclosporin
   - articles/Nicholas_2009_ponezumab
   - articles/Nichols_2016_piperacillin_tazobactam

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Nguyen 2026 mRNA-encoded antibodies (BNT141/RiboMab01, BNT142/RiboMab02.1, mRNA-1944/CHKV-24) translational allometric PK ([doi:10.1021/acs.molpharmaceut.5c01615](https://doi.org/10.1021/acs.molpharmaceut.5c01615)) -- mouse, rat, nonhuman primate and human.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
