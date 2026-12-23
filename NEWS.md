@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Kreig 2026 biphasic HIV-1 decay under ART ([doi:10.1128/jvi.01321-25](https://doi.org/10.1128/jvi.01321-25)) -- humanized mice (myeloid-only, T-cell-only and BLT) infected with R5- or X4-tropic HIV-1.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
