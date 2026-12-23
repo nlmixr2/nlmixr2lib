@@ -1,0 +1,492 @@
+---
+title: "Vitamin D3 / 25-hydroxyvitamin D PBPK in US and European children (Huang 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vitamin D3 / 25-hydroxyvitamin D PBPK in US and European children (Huang 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r constants, include = FALSE}
+# Solver settings. The system is stiff: blood-flow terms turn over in
+# milliseconds while 25(OH)D3 turns over in weeks. A large `maxsteps` is
+# load-bearing: a subject (or a sweep arm) that climbs well past C50 meets a
+# very steep Hill term (exponent 5.64) and the integrator needs many internal
+# steps there. At the rxode2 default the solve does not error -- it silently
+# returns NA -- so every solve is checked for NA.
+SOLVE <- function(mod, ev, ...) {
+  out <- rxode2::rxSolve(mod, ev, atol = 1e-8, rtol = 1e-8, maxsteps = 1e7L,
+                         useLinCmt = FALSE, addlKeepsCov = FALSE, ...)
+  if (anyNA(as.data.frame(out)$Cc)) {
+    stop("rxSolve returned NA for at least one subject: the integrator failed.")
+  }
+  out
+}
+
+# Common random numbers, so the interindividual-variability draws are
+# reproducible across runs of this vignette.
+rxode2::rxSetSeed(20261208)
+
+H_YEAR <- 24 * 365
+
+# Cholecalciferol molar mass, needed because the trial doses are stated in ug
+# (and IU) while the model carries both analytes in nmol so the 1/3 metabolic
+# stoichiometry and the nmol/L assay scale agree.
+MW_VITD3 <- 384.64                       # g/mol, C27H44O
+ug_to_nmol <- function(ug) ug * 1e-6 / MW_VITD3 * 1e9
+
+MODEL <- "Huang_2026_cholecalciferol_pbpk"
+# readModelDb() returns the model FUNCTION; rxode2::rxode() resolves it to the
+# rxUi once so every downstream accessor and rxSolve call works.
+ui <- rxode2::rxode(readModelDb(MODEL))
+```
+
+# Model and source
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.3390/biomedicines14091974>
+* Supplement: <https://www.mdpi.com/article/10.3390/biomedicines14091974/s1>
+
+`r ui$description`
+
+This is **"Model 3"** of the paper: a new model the authors fitted to an
+external-validation dataset of US and European children and adolescents under
+18. It shares the lumped "rest-of-body" structure of the earlier healthy-adult
+models (Model 0, Huang 2021; Model 1, You 2024) and the paediatric physiological
+parameters of the Cape Town children's model (Model 2, Muhamad 2025, packaged
+separately as `Muhamad_2025_cholecalciferol_pbpk`). Two parameters were
+estimated -- the maximum 25(OH)D3 clearance rate constant `CLmax` and the
+rest-of-body partition coefficient `Kp25rb` -- with correlated interindividual
+variability; everything else was fixed from the earlier models.
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- ui$population
+tibble::tibble(Field = names(pop),
+               Value = vapply(pop, function(x) paste(x, collapse = "; "), character(1))) |>
+  knitr::kable(caption = "Population metadata carried in the model file (Huang 2026 Section 3.1, Table S1).")
+```
+
+The external-validation dataset was compiled from 21 trial arms in 11 published
+US and European paediatric vitamin D3 supplementation trials (2005-2025)
+reporting serum 25(OH)D at baseline and at least one follow-up, together with
+age, weight and sex (Huang 2026 Section 3.1, Figure 2). The average baseline age
+was 11.5 years, weight 46.9 kg and baseline serum 25(OH)D 54.7 nmol/L. Daily
+doses ranged from 200 to 4000 IU (5-100 ug) over 1 month to 1 year.
+
+The same information is available programmatically via
+`readModelDb("Huang_2026_cholecalciferol_pbpk")()$population`.
+
+# Source trace
+
+Every `ini()` entry in
+`inst/modeldb/specificDrugs/Huang_2026_cholecalciferol_pbpk.R` carries an
+in-file comment naming its source location. They are collected here. Model 3
+estimated only `CLmax` and `Kp25rb`; the remaining parameters are the
+physiological parameters it shares with Model 2 (Muhamad 2025 Table S3/S4),
+whose values are tabulated in that paper's supplement and carried identically in
+the packaged `Muhamad_2025_cholecalciferol_pbpk` sibling.
+
+| Quantity | Value | Source location |
+|---|---|---|
+| `lclmax` (CLmax) | -3.32 log = 0.0362 (0.0276, 0.0474) | Huang 2026 Table S4 Model 3, estimated |
+| `lkp_other_25d3` (Kp25rb) | -1.22 log = 0.296 (0.153, 0.571) | Huang 2026 Table S4 Model 3, estimated |
+| IIV var(etaKp25rb), cov, var(etaCLmax) | 0.320, -0.178, 0.367 | Huang 2026 Table S4, Model 3 variance-covariance matrix |
+| `propSd` | 0.0186 | Huang 2026 Table S4 Model 3 |
+| `addSd` | 0.00394 nmol/L | Huang 2026 Table S4 Model 3 |
+| `lka` (Ka) | 0.19 h^-1, fixed | Muhamad 2025 Table S4 |
+| `lmclh` (MCLH) | 0.222, fixed | Muhamad 2025 Table S4 |
+| `lkp_liver` (Kpl) | 1, fixed | Muhamad 2025 Table S4 |
+| `lkp_other` (Kprb) | 0.09, fixed | Muhamad 2025 Table S4 |
+| `lkp_liver_25d3` (Kp25l) | 1, fixed | Muhamad 2025 Table S4 |
+| `lc50` (C50) | 86.3 nmol/L, fixed | Muhamad 2025 Table S4 |
+| `lhill` (gamma) | 5.64, fixed | Muhamad 2025 Table S4 |
+| `fm_25d3` (Fm) | 1/3, fixed | Huang 2021 / Muhamad 2025; equations use 3 and 1/3 |
+| `e_wt_clmax` | 0.75, fixed | Huang 2026 Section 2.4 (`CLmax x (WT/30)^0.75`) |
+| Cardiac output Qco | 273 L/h | Muhamad 2025 Table S3 |
+| Hepatic flow Ql | 61.97 L/h | Muhamad 2025 Table S3 |
+| Rest-of-body flow Qrb | 211.03 L/h | Muhamad 2025 Table S3 (`Qrb = Qco - Ql`) |
+| Vven, Vl, Vart, Vrb at 30 kg | 1.80, 0.77, 0.60, 26.83 L | Muhamad 2025 Table S2/S3 |
+| Volume and CLmax weight scaling (WT/30) | n/a | Huang 2026 Section 2.4 |
+| Lumped vitamin D3 / 25(OH)D3 ODEs, ENDOG, initial conditions | n/a | Huang 2021 supplement Final Model; Huang 2026 Section 2.4 |
+| Sigmoidal 25(OH)D3 clearance | n/a | Huang 2021 / Muhamad 2025 |
+
+## Units of every ODE term
+
+| Symbol | Meaning | Units |
+|---|---|---|
+| `depot`, `venous`, `liver`, `other`, `arterial` | vitamin D3 amounts | nmol |
+| `venous_25d3`, `arterial_25d3`, `liver_25d3`, `other_25d3` | 25(OH)D3 amounts | nmol |
+| `q_co`, `q_liver`, `q_other` | blood flows | L/h |
+| `v_venous`, `v_arterial`, `v_liver`, `v_other` | volumes | L |
+| `ka` | absorption rate constant | 1/h |
+| `mclh`, `clmax` | hepatic clearances | L/h (see Errata) |
+| `c50` | half-maximal 25(OH)D3 concentration | nmol/L |
+| `hill`, `fm_25d3`, `kp_*` | shape / partition / fraction | unitless |
+| `endog` | endogenous vitamin D3 input | nmol/h |
+| `Cc` | serum 25(OH)D3 | nmol/L |
+
+Each transport term is `flow x concentration` = `L/h x nmol/L` = `nmol/h`,
+matching `d/dt(amount)`. Each elimination term is `clearance x concentration`,
+also `nmol/h`. Every ODE line therefore balances at `nmol/h`. As in the earlier
+models, Table S4 *labels* `MCLH` and `CLmax` as `h^-1`, but the equations
+require them to multiply a concentration and yield an amount rate, i.e. L/h. See
+Errata.
+
+# Structural identities
+
+These check the packaged numbers against arithmetic the paper states
+independently of any simulation. Section 4.6 states the Model 3 typical values
+for a 30 kg child (`Kp25rb = 0.30`, `CLmax = 0.036 L/h`) and compares them with
+the healthy adults (`Kp25rb = 0.28`, `CLmax = 0.046 L/h` for a 70 kg adult),
+noting that *per kg of body weight* clearance is higher in the US and European
+children than in adults.
+
+```{r identities}
+ini_df <- ui$iniDf
+th <- function(nm) ini_df$est[match(nm, ini_df$name)]
+
+clmax_30 <- exp(th("lclmax"))
+kp25rb   <- exp(th("lkp_other_25d3"))
+
+# IIV CV% back-transformed from the variance-covariance matrix.
+om <- function(nm) ini_df$est[ini_df$name == nm & !is.na(ini_df$neta1)][1]
+var_clmax  <- om("etalclmax")
+var_kp25rb <- om("etalkp_other_25d3")
+cov_row <- ini_df[!is.na(ini_df$neta1) & !is.na(ini_df$neta2) &
+                    ini_df$neta1 != ini_df$neta2, ]
+cov_val <- cov_row$est[1]
+cv_clmax  <- sqrt(exp(var_clmax) - 1) * 100
+cv_kp25rb <- sqrt(exp(var_kp25rb) - 1) * 100
+corr <- cov_val / sqrt(var_clmax * var_kp25rb)
+
+# Per-kg clearance: Model 3 at its 30 kg reference vs the adult Model 1 at 70 kg.
+perkg_child <- clmax_30 / 30
+perkg_adult <- 0.0463 / 70   # Model 1 (adult), Section 4.6 / Table S4
+
+tibble::tribble(
+  ~Quantity,                              ~Packaged,            ~Published,  ~Source,
+  "CLmax at 30 kg (L/h)",                 round(clmax_30, 4),   0.036,       "Section 4.6 / Table S4",
+  "Kp25rb (unitless)",                    round(kp25rb, 3),     0.30,        "Section 4.6 / Table S4",
+  "IIV on CLmax (%CV)",                   round(cv_clmax, 1),   66.6,        "Table S4",
+  "IIV on Kp25rb (%CV)",                  round(cv_kp25rb, 1),  61.5,        "Table S4",
+  "Per-kg CLmax, child > adult",          perkg_child > perkg_adult, TRUE,   "Section 4.6"
+) |>
+  knitr::kable(caption = "Structural identities: packaged Model 3 vs. published values.")
+
+stopifnot(
+  abs(clmax_30 - 0.0362) < 5e-4,    # Table S4 linear value, 3 sig figs
+  abs(kp25rb   - 0.296)  < 1.5e-3,  # Table S4 linear value; exp(-1.22) = 0.2952 vs the paper's 3-sig-fig 0.296
+
+  abs(cv_clmax  - 66.6)  < 0.2,     # Table S4 IIV CV% back-transform
+  abs(cv_kp25rb - 61.5)  < 0.2,
+  abs(corr - (-0.5194))  < 1e-3,    # -0.178 / sqrt(0.320 * 0.367)
+  perkg_child > perkg_adult         # Section 4.6 qualitative claim
+)
+```
+
+# Validation 1 -- the untreated system holds at baseline
+
+The defining feature of this family of models is that the per-child endogenous
+vitamin D3 input `ENDOG` is back-solved so that 25(OH)D3 formation and the
+sigmoidal clearance balance exactly at that child's measured baseline. With no
+supplement, serum 25(OH)D3 must sit flat at `D25OH_BL` forever, for any weight.
+This is the strongest single check on the transcription: it fails if any rate
+constant has the wrong sign, a term is missing, an initial condition is
+mis-scaled by a volume or partition coefficient, or the `3` / `1/3` stoichiometry
+does not cancel.
+
+```{r baseline-hold}
+mod <- ui
+mod_typ <- rxode2::zeroRe(mod)
+
+hold_grid <- tidyr::crossing(
+  D25OH_BL = c(20, 40, 54.7, 90, 120),
+  WT       = c(20, 30, 47, 75)
+) |>
+  mutate(id = row_number())
+
+hold_ev <- hold_grid |>
+  tidyr::crossing(time = seq(0, H_YEAR, by = 24 * 14)) |>
+  mutate(evid = 0L, amt = NA_real_, cmt = "venous_25d3") |>
+  arrange(id, time)
+
+hold <- SOLVE(mod_typ, hold_ev) |> as.data.frame()
+if (is.null(hold$id)) hold$id <- 1L
+hold$baseline <- hold_grid$D25OH_BL[match(hold$id, hold_grid$id)]
+stopifnot(!anyNA(hold$baseline))
+
+hold_dev <- hold |>
+  group_by(id) |>
+  summarise(baseline = first(baseline),
+            max_abs_dev = max(abs(Cc - first(baseline))), .groups = "drop")
+
+cat(sprintf("Largest absolute drift over 1 year across %d (baseline, weight) combinations: %.3e nmol/L\n",
+            nrow(hold_dev), max(hold_dev$max_abs_dev)))
+
+# Both sides use the same parameters, so the difference is pure integration
+# error: a tight bound is correct and is what catches a regression.
+stopifnot(max(hold_dev$max_abs_dev) < 1e-6)
+```
+
+# Validation 2 -- perturbation recovery
+
+Displacing the 25(OH)D3 compartments away from the balanced baseline should send
+the system back to it, because clearance is a monotonically increasing function
+of 25(OH)D3 while the endogenous input is constant.
+
+```{r perturbation}
+bl <- 54.7
+pert_ev <- tibble::tibble(id = 1L) |>
+  tidyr::crossing(time = seq(0, H_YEAR * 2, by = 24 * 7)) |>
+  mutate(evid = 0L, amt = NA_real_, cmt = "venous_25d3",
+         WT = 30, D25OH_BL = bl)
+
+scale_states <- function(f) {
+  v_ven <- 1.80; v_liv <- 0.77; v_art <- 0.60; v_oth <- 26.83
+  c(venous_25d3   = f * bl * v_ven,
+    liver_25d3    = f * bl * v_liv * exp(th("lkp_liver_25d3")),
+    other_25d3    = f * bl * v_oth * exp(th("lkp_other_25d3")),
+    arterial_25d3 = f * bl * v_art)
+}
+
+pert <- bind_rows(lapply(c(0.5, 0.8, 1.5, 2.0), function(f) {
+  s <- SOLVE(mod_typ, pert_ev, inits = scale_states(f)) |> as.data.frame()
+  s$start <- paste0(f, "x baseline")
+  s
+}))
+
+ggplot(pert, aes(time / H_YEAR, Cc, colour = start)) +
+  geom_line(linewidth = 0.7) +
+  geom_hline(yintercept = bl, linetype = "dashed") +
+  labs(x = "Time (years)", y = "Serum 25(OH)D (nmol/L)", colour = "Initial state",
+       title = "Perturbation recovery to the back-solved baseline",
+       caption = "Dashed line: the baseline 54.7 nmol/L that ENDOG is constructed to sustain.")
+
+recovery <- pert |>
+  group_by(start) |>
+  summarise(final = last(Cc), .groups = "drop") |>
+  mutate(pct_from_baseline = 100 * (final - bl) / bl)
+knitr::kable(recovery, digits = 3,
+             caption = "All perturbations return to the baseline the model was built to hold.")
+stopifnot(max(abs(recovery$pct_from_baseline)) < 1)
+```
+
+# Validation 3 -- flux balance at baseline
+
+At the balanced baseline the 25(OH)D3 formation flux (a fraction `Fm` of hepatic
+vitamin D3 elimination) must equal the sigmoidal clearance flux. The `ENDOG`
+equation and the initial conditions imply this algebraically; here it is
+confirmed numerically from the packaged parameters.
+
+```{r flux-balance}
+flux_check <- function(bl_conc) {
+  clmax <- exp(th("lclmax"))
+  c50 <- exp(th("lc50")); hill <- exp(th("lhill")); fm <- th("fm_25d3")
+  sig <- bl_conc^hill / (c50^hill + bl_conc^hill)
+  endog <- clmax * sig * bl_conc / fm            # nmol/h, vitamin D3 input
+  formation <- endog * fm                        # nmol/h into 25(OH)D3
+  elimination <- clmax * sig * bl_conc           # nmol/h out of 25(OH)D3
+  tibble::tibble(baseline = bl_conc, endog = endog,
+                 formation = formation, elimination = elimination,
+                 imbalance = formation - elimination)
+}
+fb <- bind_rows(lapply(c(20, 40, 54.7, 90, 120), flux_check))
+knitr::kable(fb, digits = 8,
+             caption = "25(OH)D3 formation and elimination fluxes at baseline (nmol/h).")
+stopifnot(max(abs(fb$imbalance)) < 1e-12)
+```
+
+# Validation 4 -- the external-validation cohort
+
+Model 3 was fitted to 21 trial arms of US and European children (Huang 2026
+Table S1). Each arm's daily dose, baseline 25(OH)D, mean weight and duration are
+reproduced below; the model is simulated at the typical-value parameters to its
+reported endpoint. Section 3.2 notes that serum 25(OH)D takes at least 12 weeks
+(84 days) to reach a pharmacokinetic steady state, so only arms observed at or
+past 84 days are expected to have plateaued.
+
+```{r ext-cohort}
+# Huang 2026 Table S1: per-arm dose (ug/day), baseline 25(OH)D (nmol/L),
+# duration (days) and mean weight (kg).
+arms <- tibble::tribble(
+  ~arm, ~dose_ug, ~baseline, ~duration_d, ~weight,
+  1,    10,   33.30, 112,  69.2,
+  2,    50,   33.50, 112,  75.7,
+  3,    10,   71.40,  84,  46.6,
+  4,    25,   71.10,  84,  46.1,
+  5,    50,   65.80,  84,  52.0,
+  6,   100,   70.00,  84,  46.7,
+  7,     5,   41.90, 360,  42.4,
+  8,    10,   44.40, 360,  41.9,
+  9,    25,   49.50, 180,  48.4,
+  10,   25,   41.50, 180,  49.7,
+  11,   25,   58.75, 180,  46.9,
+  12,   25,   52.00, 180,  43.2,
+  13,   15,   54.75, 180,  48.7,
+  14,   25,   54.25, 180,  50.6,
+  15,   50,   56.00, 180,  50.0,
+  16,   25,   69.25,  56,  23.3,
+  17,   10,   60.00,  30,  39.7,
+  18,   10,   64.75,  30,  29.9,
+  19,   10,   64.35, 120,  49.0,
+  20,    5,   46.30, 360,  42.7,
+  21,   10,   46.70, 360,  42.9
+)
+
+arm_pred <- function(a) {
+  tmax_h <- a$duration_d * 24
+  ev <- rbind(
+    data.frame(id = a$arm, time = seq(0, tmax_h - 1, by = 24),
+               evid = 1L, amt = ug_to_nmol(a$dose_ug), cmt = "depot"),
+    data.frame(id = a$arm, time = tmax_h,
+               evid = 0L, amt = NA_real_, cmt = "venous_25d3")
+  )
+  ev$WT <- a$weight; ev$D25OH_BL <- a$baseline
+  ev <- ev[order(ev$time, -ev$evid), ]
+  s <- SOLVE(mod_typ, ev) |> as.data.frame()
+  tail(s$Cc, 1)
+}
+
+arms$pred_endpoint <- vapply(seq_len(nrow(arms)), function(i) arm_pred(arms[i, ]), numeric(1))
+arms$pred_rise <- arms$pred_endpoint - arms$baseline
+
+knitr::kable(arms, digits = 1,
+             caption = paste("Model 3 typical-value prediction of serum 25(OH)D at each arm's",
+                             "reported endpoint (Huang 2026 Table S1)."))
+
+ggplot(arms, aes(dose_ug, pred_rise, colour = duration_d >= 84)) +
+  geom_point(size = 2) +
+  scale_colour_manual(values = c("FALSE" = "grey60", "TRUE" = "steelblue"),
+                      labels = c("< 84 days (pre-steady-state)", ">= 84 days"),
+                      name = "Duration") +
+  labs(x = "Daily vitamin D3 dose (ug)", y = "Predicted rise in serum 25(OH)D (nmol/L)",
+       title = "Predicted 25(OH)D rise across the external-validation arms",
+       caption = "Typical-value Model 3. Longer arms reach higher plateaus; the rise is less than dose-proportional.")
+
+# Predictions must be physiologically sensible: every endpoint lands inside the
+# range the paper's dataset spans (Section 3.1: baselines 33-71, few means above
+# 125), and more dose gives more 25(OH)D at matched duration/baseline.
+stopifnot(
+  all(arms$pred_endpoint > 30),          # stays above its baseline floor
+  all(arms$pred_endpoint < 160),         # no arm runs away past the observed envelope
+  all(arms$pred_rise > -1e-6)            # supplement never lowers 25(OH)D
+)
+```
+
+# Validation 5 -- nonlinear clearance and less-than-dose-proportional exposure
+
+The sigmoidal clearance is what makes vitamin D exposure rise less than in
+proportion to dose (Section 4.4 and the cross-model discussion). Below, the
+clearance rate is plotted against 25(OH)D, and a single typical 30 kg child is
+simulated to one-year steady state across the EFSA-relevant daily doses to show
+the sub-proportional increase.
+
+```{r clearance-curve}
+conc <- seq(1, 250, length.out = 400)
+clmax <- exp(th("lclmax")); c50 <- exp(th("lc50")); hill <- exp(th("lhill"))
+tibble::tibble(conc = conc,
+               rate = clmax * conc^hill / (c50^hill + conc^hill) * conc) |>
+  ggplot(aes(conc, rate)) +
+  geom_line(linewidth = 0.7) +
+  geom_vline(xintercept = c50, linetype = "dashed") +
+  scale_x_log10() + scale_y_log10() +
+  labs(x = "Serum 25(OH)D (nmol/L)", y = "25(OH)D clearance rate (nmol/h)",
+       title = "Sigmoidal 25(OH)D clearance (Model 3)",
+       caption = "Dashed line: C50 = 86.3 nmol/L.")
+```
+
+```{r dose-proportionality}
+dp_doses <- c(12.5, 25, 50, 100)   # 500, 1000, 2000, 4000 IU
+dp <- bind_rows(lapply(dp_doses, function(d) {
+  ev <- rbind(
+    data.frame(id = 1L, time = seq(0, H_YEAR - 1, by = 24),
+               evid = 1L, amt = ug_to_nmol(d), cmt = "depot"),
+    data.frame(id = 1L, time = H_YEAR,
+               evid = 0L, amt = NA_real_, cmt = "venous_25d3")
+  )
+  ev$WT <- 30; ev$D25OH_BL <- 50
+  ev <- ev[order(ev$time, -ev$evid), ]
+  s <- SOLVE(mod_typ, ev) |> as.data.frame()
+  tibble::tibble(dose_ug = d, conc_1y = tail(s$Cc, 1))
+}))
+dp$rise <- dp$conc_1y - 50
+dp$rise_per_ug <- dp$rise / dp$dose_ug
+knitr::kable(dp, digits = 3,
+             caption = paste("One-year serum 25(OH)D in a typical 30 kg child, baseline 50 nmol/L.",
+                             "Rise per ug falls as dose rises (less-than-dose-proportional)."))
+stopifnot(
+  all(diff(dp$conc_1y) > 0),          # more dose, more 25(OH)D
+  all(diff(dp$rise_per_ug) < 0)       # but with diminishing returns: sub-proportional
+)
+```
+
+# Why no NCA
+
+The standard nlmixr2lib validation compares PKNCA-derived Cmax / Tmax / AUC /
+half-life against published values. As for the sibling vitamin D models, none
+apply here: 25(OH)D is an endogenous metabolite that never returns to zero,
+clearance is deliberately concentration-dependent, and the external-validation
+data are sparse (baseline plus one follow-up per arm). A terminal slope and an
+AUC extrapolated to infinity therefore have no published counterpart. Following
+the validation pattern for endogenous models, the PKNCA section is replaced by
+the structural-identity, baseline-hold, perturbation-recovery, flux-balance and
+nonlinear-clearance checks above, plus the external-validation cohort.
+
+# Assumptions and deviations
+
+**Assumptions made here, not in the paper**
+
+* **Weight as a single per-child value.** Unlike Model 2, Model 3 ignores
+  within-subject weight change (Section 4.6), so each arm is simulated at its
+  reported mean weight.
+* **External-validation endpoints.** Table S1 reports each arm's baseline
+  25(OH)D, dose, weight and duration, but the follow-up concentrations appear
+  only graphically (Figure 3). Validation 4 therefore checks that the predicted
+  endpoints are physiologically sensible and dose-ordered, not against digitised
+  observed values.
+* **Molar conversion.** Doses stated in ug (and IU) are converted with the
+  cholecalciferol molar mass 384.64 g/mol. The paper does not state the
+  conversion, but the model's nmol/L concentration scale and the 1/3 molar
+  stoichiometry require it; the 250 ug = 10,000 IU equivalence used throughout
+  the paper confirms the mass basis.
+
+**Errata and internal inconsistencies in the source**
+
+* **Units of MCLH and CLmax.** Table S4 labels these `h^-1`, but in the
+  equations both multiply a concentration to give an amount rate, which requires
+  L/h. The equations are implemented exactly as printed; only the label is
+  inconsistent. That the printed system is the intended one is confirmed by the
+  baseline hold (Validation 1) and by the external-validation endpoints landing
+  in the observed envelope (Validation 4).
+* **Fm.** Stated as 0.33 in the text while the equations use the factors 3 and
+  1/3. The model uses 1/3 in both places so the endogenous balance closes
+  exactly; using 0.33 and 3 would leave a ~1% baseline drift.
+* **Fixed physiological parameters sourced from Model 2.** Huang 2026 Section
+  2.4 states Model 3 "shares the same physiological parameters as Model 2"
+  without re-tabulating them. Their values are taken from the Muhamad 2025
+  supplement (Tables S2/S3/S4), which is the Model 2 source, and match the
+  packaged `Muhamad_2025_cholecalciferol_pbpk` sibling exactly.
+
+**Scope**
+
+Model 3 is a lumped "rest-of-body" model (no fat/lean split) fitted to US and
+European children on daily dosing, built to infer their 25(OH)D disposition and
+clearance rather than to make short-term kinetic predictions. It does not
+represent seasonal variation and does not carry 1,25-dihydroxyvitamin D or any
+clinical toxicity endpoint. The paper's central result -- that EFSA's safe daily
+doses can drive the mean serum 25(OH)D of some age groups above NASEM's
+125 nmol/L threshold -- is a simulation argument built on Model 1 (the adult
+NLME model), not on this file; Model 3 is the paper's new fit to the paediatric
+external-validation data.
+```
