@@ -1,0 +1,361 @@
+---
+title: "Intravitreal triamcinolone and vancomycin by eye size (Borkenstein 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Intravitreal triamcinolone and vancomycin by eye size (Borkenstein 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Borkenstein et al. (2026) built a theoretical model of how the size of the eye
+changes the vitreous concentration of a fixed intravitreal dose. The vitreous
+cavity volume (VV) is computed from the ocular axial length (AL) with the VIVEX
+formula,
+
+$$V = \frac{\pi}{6}\,AL^3\,\left[0.76 + 0.012\,(AL - 24)\right]\ \text{mm}^3,$$
+
+divided by 1000 to give mL. The injected dose then mixes instantly and
+homogeneously in that volume and is eliminated first-order,
+$C(t) = (D/V)\,e^{-kt}$ with $k = \ln 2 / t_{1/2}$. Two drugs are modelled with
+the same structure and an assumed literature half-life each:
+
+| File | Drug | Dose | t1/2 | Threshold |
+|------|------|------|------|-----------|
+| `Borkenstein_2026_triamcinolone` | triamcinolone acetonide | 4 mg / 0.1 mL | 18 days | 0.1 mg/mL |
+| `Borkenstein_2026_vancomycin` | vancomycin | 1 mg / 0.1 mL | 1.5 days | MIC 0.005 mg/mL |
+
+The model was not fitted to any data: every value is an assumption or a
+published constant, so both files are deterministic (no between-eye
+variability and no residual error) and the single structural parameter is
+`fixed()`. Between-eye variability enters only through the axial-length
+covariate `AXIAL_LENGTH`.
+
+* Citation: `r readModelDb("Borkenstein_2026_triamcinolone")()$reference`
+* Article: <https://doi.org/10.2147/OPTH.S584374> (PMCID PMC12991376)
+
+# Population
+
+No subjects were studied. The paper uses three archetype eyes as the
+structural basis of every result (Methods, Anatomical Modeling):
+
+* small hyperopic eye, AL 20 mm (refraction about +5 D), VV 2.98 mL;
+* emmetropic eye, AL 23.5 mm, VV 5.12 mL;
+* large myopic eye, AL 30 mm (refraction about -9 D), VV 11.76 mL;
+
+and a Monte Carlo population of 10,000 virtual eyes with
+AL ~ Normal(23.5 mm, 2.5 mm) (Methods, Monte Carlo Simulation).
+
+# Source trace
+
+| Element | Value | Source location |
+|---------|-------|-----------------|
+| VIVEX volume formula | `(pi/6) * AL^3 * (0.76 + 0.012 * (AL - 24)) / 1000` mL | Methods, Anatomical Modeling; Abstract |
+| One-compartment first-order elimination | `C(t) = (D/V) exp(-k t)`, `k = ln(2)/t1/2` | Methods, Pharmacokinetic Framework |
+| Instantaneous homogeneous mixing | bolus into `vitreous` | Methods, Pharmacokinetic Framework |
+| Triamcinolone t1/2 (`lkel`) | 18 days (k = 0.0385 1/day) | Results, Size-Stratified Modeling for TA; Figure 1 legend |
+| Vancomycin t1/2 (`lkel`) | 1.5 days (k = 0.462 1/day) | Results, Size-Stratified Modeling for Vancomycin; Figure 2 legend |
+| Triamcinolone dose | 4 mg / 0.1 mL | Methods, Triamcinolone Acetonide; Table 1 |
+| Vancomycin dose | 1 mg / 0.1 mL | Methods, Vancomycin; Table 2 |
+| Triamcinolone threshold | 0.1 mg/mL | Methods, Pharmacokinetic Framework |
+| Vancomycin MIC | 0.005 mg/mL | Methods, Pharmacokinetic Framework |
+| `t_eff = ln(C0/C_thresh)/k`, `TI = C0/C_thresh` | derived metrics | Methods, Pharmacokinetic Framework |
+| Archetype axial lengths | 20, 23.5, 30 mm | Methods, Anatomical Modeling; Tables 1-2 |
+| Monte Carlo AL distribution | Normal(23.5, 2.5) mm | Methods, Monte Carlo Simulation |
+
+# Archetype eyes: concentration-time profiles
+
+```{r models}
+mod_ta <- readModelDb("Borkenstein_2026_triamcinolone")
+mod_vanco <- readModelDb("Borkenstein_2026_vancomycin")
+
+eyes <- data.frame(
+  id = 1:3,
+  eye = factor(c("Small (20 mm)", "Normal (23.5 mm)", "Large (30 mm)"),
+               levels = c("Small (20 mm)", "Normal (23.5 mm)", "Large (30 mm)")),
+  AXIAL_LENGTH = c(20, 23.5, 30)
+)
+
+make_events <- function(dose, tend, dt) {
+  obs_times <- seq(0, tend, by = dt)
+  ev <- lapply(seq_len(nrow(eyes)), function(i) {
+    rbind(
+      data.frame(id = eyes$id[i], time = 0, amt = dose, evid = 1, cmt = "vitreous"),
+      data.frame(id = eyes$id[i], time = obs_times, amt = 0, evid = 0, cmt = "vitreous")
+    )
+  })
+  ev <- do.call(rbind, ev)
+  dplyr::left_join(ev, eyes[, c("id", "AXIAL_LENGTH")], by = "id")
+}
+
+sim_drug <- function(mod, dose, tend, dt, drug) {
+  ev <- make_events(dose, tend, dt)
+  sim <- rxode2::rxSolve(mod, ev, atol = 1e-12, rtol = 1e-10, returnType = "data.frame")
+  sim |>
+    dplyr::left_join(eyes[, c("id", "eye")], by = "id") |>
+    dplyr::mutate(drug = drug)
+}
+
+sim_ta <- sim_drug(mod_ta, dose = 4, tend = 80, dt = 0.05, drug = "Triamcinolone acetonide")
+sim_vanco <- sim_drug(mod_vanco, dose = 1, tend = 10, dt = 0.01, drug = "Vancomycin")
+```
+
+```{r figure1, fig.cap = "Replicates Figure 1 of Borkenstein 2026: triamcinolone acetonide 4 mg/0.1 mL in three eye sizes; dashed line = 0.1 mg/mL threshold."}
+ggplot(sim_ta, aes(time, Cvitreous, colour = eye)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 0.1, linetype = "dashed") +
+  labs(x = "Time after injection (days)", y = "Triamcinolone concentration (mg/mL)", colour = NULL) +
+  theme_bw()
+```
+
+```{r figure2, fig.cap = "Replicates Figure 2 of Borkenstein 2026: vancomycin 1 mg/0.1 mL in three eye sizes; dashed line = MIC 0.005 mg/mL."}
+ggplot(sim_vanco, aes(time, Cvitreous, colour = eye)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 0.005, linetype = "dashed") +
+  labs(x = "Time after injection (days)", y = "Vancomycin concentration (mg/mL)", colour = NULL) +
+  theme_bw()
+```
+
+# Vitreous volume, C0, duration above threshold and therapeutic index
+
+The volume, the initial concentration and the duration above the threshold are
+read off the simulated profiles (the duration is found by linear interpolation
+of the first downward crossing on the simulation grid) and compared with the
+values the paper prints in Tables 1-2 and the legends of Figures 1-6.
+
+```{r metrics}
+crossing_time <- function(time, conc, thresh) {
+  i <- which(conc < thresh)[1]
+  if (is.na(i) || i == 1) {
+    return(NA_real_)
+  }
+  stats::approx(conc[(i - 1):i], time[(i - 1):i], xout = thresh)$y
+}
+
+summarise_drug <- function(sim, thresh) {
+  sim |>
+    dplyr::group_by(drug, eye) |>
+    dplyr::summarise(
+      VV_mL = v_vitreous[1],
+      C0 = Cvitreous[time == 0][1],
+      t_eff = crossing_time(time, Cvitreous, thresh),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(TI = C0 / thresh)
+}
+
+published <- data.frame(
+  drug = rep(c("Triamcinolone acetonide", "Vancomycin"), each = 3),
+  eye = rep(levels(eyes$eye), 2),
+  VV_pub = rep(c(2.98, 5.12, 11.76), 2),
+  C0_pub = c(1.34, 0.78, 0.34, 0.336, 0.195, 0.085),
+  t_eff_pub = c(67.4, 53.4, 31.8, 9.1, 7.9, 6.1),
+  TI_pub = c(13.4, 7.8, 3.4, 67.1, 39.1, 17.0)
+)
+
+metrics <- dplyr::bind_rows(
+  summarise_drug(sim_ta, 0.1),
+  summarise_drug(sim_vanco, 0.005)
+) |>
+  dplyr::mutate(eye = as.character(eye)) |>
+  dplyr::left_join(published, by = c("drug", "eye"))
+
+metrics |>
+  dplyr::transmute(
+    drug, eye,
+    VV = sprintf("%.2f (%.2f)", VV_mL, VV_pub),
+    C0 = sprintf("%.3f (%.3f)", C0, C0_pub),
+    t_eff = sprintf("%.1f (%.1f)", t_eff, t_eff_pub),
+    TI = sprintf("%.1f (%.1f)", TI, TI_pub)
+  ) |>
+  dplyr::rename(
+    "Drug" = drug, "Eye" = eye,
+    "VV, mL: model (paper)" = VV,
+    "C0, mg/mL: model (paper)" = C0,
+    "t_eff, days: model (paper)" = t_eff,
+    "TI: model (paper)" = TI
+  ) |>
+  knitr::kable(caption = "Model against Tables 1-2 (VV, C0), Figures 1-2 and 5-6 (t_eff) and Figures 3-4 (TI).")
+```
+
+The paper rounds every printed value, so the gate allows the rounding of the
+printed digits and nothing more: the model is the paper's own closed form, so
+any larger difference is a transcription error.
+
+```{r metrics-gate}
+stopifnot(
+  all(abs(metrics$VV_mL - metrics$VV_pub) <= 0.005 + 1e-9),
+  all(abs(metrics$C0 - metrics$C0_pub) / metrics$C0_pub < 0.01),
+  all(abs(metrics$t_eff - metrics$t_eff_pub) <= 0.05 + 0.02),
+  all(abs(metrics$TI - metrics$TI_pub) <= 0.05 + 0.05)
+)
+```
+
+The C0 tolerance is relative because the triamcinolone C0 of Table 1 is
+printed to two decimals (1.34) while Figure 1 prints three (1.342); the t_eff
+tolerance adds the 0.01-day grid interpolation to the printed rounding.
+
+# PKNCA check
+
+PKNCA on the simulated profiles recovers the assumed half-life, the initial
+concentration of Tables 1-2, and the analytic AUC D/(VV k) that the paper says
+it derived from the first-order equation (Methods, Pharmacokinetic Framework;
+no numeric AUC is printed, so the reference AUC is computed from the printed
+VV and half-life).
+
+```{r pknca}
+run_nca <- function(sim, dose) {
+  conc <- sim |>
+    dplyr::filter(!is.na(Cvitreous)) |>
+    dplyr::select(id, time, Cvitreous, eye) |>
+    dplyr::mutate(treatment = as.character(eye))
+  dose_df <- conc |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, amt = dose)
+  o_conc <- PKNCA::PKNCAconc(conc, Cvitreous ~ time | treatment + id)
+  o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+  o_data <- PKNCA::PKNCAdata(
+    o_conc, o_dose,
+    intervals = data.frame(start = 0, end = Inf, cmax = TRUE, half.life = TRUE, aucinf.obs = TRUE)
+  )
+  PKNCA::pk.nca(o_data)
+}
+
+nca_ta <- run_nca(sim_ta, dose = 4)
+nca_vanco <- run_nca(sim_vanco, dose = 1)
+
+ref_nca <- function(drug_name, dose, thalf) {
+  published |>
+    dplyr::filter(drug == drug_name) |>
+    dplyr::transmute(
+      treatment = eye,
+      cmax = C0_pub,
+      half.life = thalf,
+      aucinf.obs = dose / (VV_pub * log(2) / thalf)
+    )
+}
+
+cmp_ta <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ta,
+  reference = ref_nca("Triamcinolone acetonide", 4, 18),
+  by = "treatment",
+  params = c("cmax", "half.life", "aucinf.obs"),
+  units = c(cmax = "mg/mL", half.life = "day", aucinf.obs = "mg*day/mL"),
+  tolerance_pct = 2
+)
+knitr::kable(cmp_ta, caption = "Triamcinolone acetonide: PKNCA (Simulated) against Table 1 C0, the assumed 18-day half-life and D/(VV k) (Reference).")
+
+cmp_vanco <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_vanco,
+  reference = ref_nca("Vancomycin", 1, 1.5),
+  by = "treatment",
+  params = c("cmax", "half.life", "aucinf.obs"),
+  units = c(cmax = "mg/mL", half.life = "day", aucinf.obs = "mg*day/mL"),
+  tolerance_pct = 2
+)
+knitr::kable(cmp_vanco, caption = "Vancomycin: PKNCA (Simulated) against Table 2 C0, the assumed 1.5-day half-life and D/(VV k) (Reference).")
+```
+
+```{r pknca-gate}
+nca_values <- dplyr::bind_rows(
+  as.data.frame(nca_ta) |> dplyr::mutate(t_half = 18),
+  as.data.frame(nca_vanco) |> dplyr::mutate(t_half = 1.5)
+)
+hl <- nca_values |> dplyr::filter(PPTESTCD == "half.life")
+stopifnot(all(abs(hl$PPORRES - hl$t_half) / hl$t_half < 0.001))
+```
+
+# Monte Carlo population (Results, Monte Carlo Simulation)
+
+The paper reports that 10,000 eyes with AL ~ Normal(23.5, 2.5) mm gave a
+median VV of about 5.1 mL with an interquartile range of 3.9-6.7 mL. VIVEX is
+monotone increasing in AL over any physiological range, so the quantiles of VV
+are the VIVEX volumes of the AL quantiles and need no sampling.
+
+```{r monte-carlo}
+vivex <- function(al) (pi / 6) * al^3 * (0.76 + 0.012 * (al - 24)) / 1000
+probs <- c(0.05, 0.25, 0.5, 0.75, 0.95)
+al_q <- stats::qnorm(probs, mean = 23.5, sd = 2.5)
+mc <- data.frame(
+  quantile = paste0(probs * 100, "%"),
+  AL_mm = al_q,
+  VV_mL = vivex(al_q),
+  AUC_rel = vivex(23.5) / vivex(al_q)
+)
+knitr::kable(mc, digits = 2,
+             caption = "Analytic quantiles of the Monte Carlo population: VV and AUC relative to the emmetropic 23.5 mm eye (AUC is proportional to 1/VV for a fixed dose and half-life).")
+stopifnot(abs(mc$VV_mL[mc$quantile == "50%"] - 5.1) < 0.05)
+```
+
+The median reproduces. The analytic interquartile range is
+`r sprintf("%.2f-%.2f", mc$VV_mL[2], mc$VV_mL[4])` mL against the printed
+3.9-6.7 mL; with 10,000 draws the sampling error of a quartile is about
+0.03 mL, so the printed range is wider than the stated AL distribution gives,
+by about 0.1 mL at the lower quartile and 0.2 mL at the upper. The printed
+exposure range "approximately 0.68x to 1.32x relative to the emmetropic
+reference" is symmetric about 1, which 1/VV cannot be: the interquartile
+range of relative AUC is
+`r sprintf("%.2f-%.2fx", mc$AUC_rel[4], mc$AUC_rel[2])` and the 5th-95th
+percentile range is `r sprintf("%.2f-%.2fx", mc$AUC_rel[5], mc$AUC_rel[1])`.
+The paper does not say which interval or summary produced 0.68-1.32x, and
+neither is reproduced here.
+
+# Intraocular pressure rise (not packaged)
+
+The paper also reports an immediate rise in intraocular pressure (Discussion,
+Transient Intraocular Pressure Response) of about 4.3, 2.5 and 1.1-1.5 mmHg in
+the small, normal and large eyes, from an ocular compliance of about
+0.02 mL/mmHg. It does not print the formula. The printed values are
+reproduced by an injected volume of 0.05 mL divided by the compliance in the
+emmetropic eye (0.05 / 0.02 = 2.5 mmHg), scaled by the inverse of the vitreous
+volume relative to that eye:
+
+```{r iop}
+iop <- data.frame(eye = levels(eyes$eye), VV = vivex(c(20, 23.5, 30))) |>
+  dplyr::mutate(dIOP = 0.05 / 0.02 * vivex(23.5) / VV, dIOP_pub = c(4.3, 2.5, 1.1))
+knitr::kable(iop, digits = 2, caption = "Reconstructed immediate IOP rise against the Discussion values.")
+```
+
+This reconstruction is not packaged: the formula is not printed, it uses a
+0.05 mL injection although both modelled doses are given in 0.1 mL, and the
+quantity is an instantaneous algebraic value rather than part of the
+concentration-time model.
+
+# Assumptions and deviations
+
+* **Deterministic model.** The paper fits no data and reports no variability
+  or residual error terms, so neither file has etas or a residual-error model.
+  The half-life is an assumed literature value and is encoded as `fixed()`.
+* **Volume from axial length.** The VIVEX coefficients (0.76, 0.012 and the
+  24 mm centring length) are written as constants in `model()`; they are the
+  published formula, not drug parameters. `v_vitreous` is in mL, so `Cvitreous`
+  is in mg/mL for a dose in mg.
+* **Triamcinolone as a solution.** Triamcinolone acetonide is a crystalline
+  suspension whose elimination is dissolution-limited; the paper's model, and
+  this one, is a "solution-equivalent" mono-exponential approximation
+  (Limitations).
+* **Thresholds are vignette metrics.** The 0.1 mg/mL triamcinolone threshold,
+  the 0.005 mg/mL vancomycin MIC, `t_eff` and `TI` are computed here from the
+  simulated profiles rather than carried as model outputs.
+* **Rounded printed values.** The paper computes C0 and TI from the volumes
+  rounded to two decimals (2.98, 5.12, 11.76 mL), while the model uses the
+  unrounded VIVEX volume (2.982, 5.124, 11.762 mL). That is why the model gives
+  1.341 mg/mL against the 1.342 of the Figure 1 legend (4/2.98), 0.335 against
+  the vancomycin 0.336 of Table 2 (1/2.98), and a vancomycin TI of 39.0 against
+  39.1 in the normal eye. Table 1 prints the triamcinolone C0 to two decimals
+  only.
+* **Monte Carlo summaries.** The median VV reproduces; the printed IQR and the
+  0.68-1.32x exposure range do not follow from the stated AL distribution (see
+  above).
+* **IOP model not packaged** (see above).
+* No erratum was found for the article (Europe PMC, checked 2026-12-23).
