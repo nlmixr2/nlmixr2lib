@@ -174,6 +174,7 @@ Level vocabulary per stratifier:
 | study or phase | every `STUDY_<X>` covariate as `<x>` (`micp220`, `ames`); paper-local `study<n>` (`study1`, `study101`, `study2b`); pooled phases `phase<n>` (`phase1`, `phase3`, `phase12`, `phase23`) | covariate-columns.md plus `R/conventions.R::stratumLevelPatterns` |
 | population | `hv`, `patient` | entry below (`DIS_HEALTHY` = 1 / 0, or the paper's disease indicator) |
 | assay or matrix | `elisa`, `eclia`, `lcms`, `immuno`, `ria`, `cmia`, `emit`, `dbs` | entry below |
+| assay quantification-limit era | `loq05`, `loq5` | entry below (`ASSAY_LOQ5` = 0 / 1) |
 | sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
 | time window after dose | `early`, `late` | entry below |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
@@ -239,6 +240,13 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Source aliases:** `ELISA`, `ECL` / `ECLIA`, `LC-MS/MS`, `immunoassay`, `RIA`, `CMIA`, `EMIT`, `DBS`.
 - **Example models:** `Andrews_2017_tacrolimus.R`, `Andrews_2019_tacrolimus.R`, `Andrews_2020_tacrolimus.R` (`propSd_Cc_immuno` / `propSd_Cc_lcms`, `addSd_Cc_immuno` / `addSd_Cc_lcms`), `Kyhl_2016_nalmefene.R` (`addSd_Cc_ria` / `addSd_Cc_lcms`), `Qi_2024_vosoritide.R` (`expSd_Cc_elisa` / `expSd_Cc_eclia`), `Valenzuela_2025_nipocalimab.R` and `Zhou_2026_nipocalimab.R` (`addSd_Cc_elisa` / `addSd_Cc_eclia`), `Ding_2026_vancomycin.R` (`propSd_Cc_cmia` / `propSd_Cc_emit`, `addSd_Cc_cmia` / `addSd_Cc_emit`).
 - **Notes:** Ratified 2026-12-02. A level names the method class, not the vendor or laboratory; a split by kit or by site is a centre stratifier, which is not ratified. `plasma` is not a level (it is the registered `Cc_plasma` output suffix).
+
+### loq05, loq5 (**assay quantification-limit era stratum levels**)
+- **Type:** stratum-level (assay LOQ era)
+- **Role:** Subgroup of a residual error estimated separately for observations quantified by the same assay before and after its lower limit of quantification changed: `loq05` for an LOQ of 0.5 (`ASSAY_LOQ5` = 0) and `loq5` for an LOQ of 5 (`ASSAY_LOQ5` = 1), in the model's concentration units. The digits are the LOQ with the decimal point dropped.
+- **Source aliases:** `data with LOQ of 0.5 mg/L` / `data with LOQ of 5 mg/L`; `data acquired until 2005` / `thereafter`.
+- **Example models:** `Mehrotra_2012_vancomycin.R` (`addSd_Cc_loq05` and `propSd_Cc_loq05` for the pre-2005 combined error, `addSd_Cc_loq5` for the post-2005 additive-only error).
+- **Notes:** Ratified by the maintainers 2026-12-23. Not an `assay` level: the method is identical in both eras, so a split by method class (`elisa` vs `lcms`) does not apply. A different pair of limits takes its own levels on the same pattern.
 
 ### intensive, sparse (**sampling-design stratum levels**)
 - **Type:** stratum-level (sampling design)

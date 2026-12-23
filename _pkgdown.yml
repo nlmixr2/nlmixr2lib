@@ -10890,6 +10890,8 @@ navbar:
         href: articles/Ma_2024_vancomycin.html
       - text: "Vancomycin (MarquesMinana 2010)"
         href: articles/MarquesMinana_2010_vancomycin.html
+      - text: "Vancomycin (Mehrotra 2012)"
+        href: articles/Mehrotra_2012_vancomycin.html
       - text: "Vancomycin (Moore 2016)"
         href: articles/Moore_2016_vancomycin.html
       - text: "Vancomycin (Mulubwa 2020)"
@@ -13564,6 +13566,7 @@ articles:
   - articles/MedellinGaribay_2015_gentamicin
   - articles/Medhora_2021_lisinopril_rat
   - articles/Meenks_2023_flucloxacillin
+  - articles/Mehrotra_2012_vancomycin
   - articles/Mehta_2018_fluticasoneFuroate_umeclidinium_vilanterol
   - articles/Mehta_2020_fluticasoneFuroate_umeclidinium_vilanterol
   - articles/Mehta_2023_tb_lesion_mpbpk
