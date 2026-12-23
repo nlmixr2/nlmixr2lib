@@ -73,8 +73,8 @@ Gottipati_2017_parkinson_irt <- function() {
     disab0 <- fixed(0); label("Typical baseline disability on the standard-deviation scale (unitless)") # Methods 'IRT Latent Variable Model': baseline centred on a typical value of 0
     slope_disab <- 0.02; label("Typical linear disease-progression rate of disability (1/month)") # Results 'Single Latent Variable Model': 0.02 units/month (50 months per SD)
 
-    etadisab0 ~ fixed(1) # Methods: baseline disability variance fixed to 1, N(0, omega^2 = 1)
-    etaslope_disab ~ fixed(0) # slope IIV variance not reported anywhere; fixed to 0 (the paper's correlation -0.25 with baseline cannot be carried)
+    etadisab0 ~ fixed(1) # Methods: baseline disability variance set to 1, N(0, omega^2 = 1)
+    etaslope_disab ~ fixed(0) # slope IIV variance not reported anywhere; held at 0, so the reported -0.25 correlation with baseline cannot be carried
 
     # 2PL graded-response item parameters, Appendix I (single latent variable, simultaneous approach).
     # discr_updrs<j> = a_j; diffge<k>_updrs<j> = b_jk, the disability at which P(score >= k) = 0.5.
