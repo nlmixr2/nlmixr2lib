@@ -7344,6 +7344,8 @@ navbar:
         href: articles/Chiang_2024_ondansetron.html
       - text: "Ondansetron male rat (Chiang 2024)"
         href: articles/Chiang_2024_ondansetron.html
+      - text: "Onradivir (Qin 2026)"
+        href: articles/Qin_2026_onradivir.html
       - text: "Ontamalimab (Wang 2020)"
         href: articles/Wang_2020_ontamalimab.html
       - text: "Orin1001 (Li 2024)"
@@ -13984,6 +13986,7 @@ articles:
   - articles/Qiao_2026_imipenem
   - articles/Qin_2025_ropeginterferon
   - articles/Qin_2026_acid_reducing_agent_ddi
+  - articles/Qin_2026_onradivir
   - articles/Qin_2026_ropeginterferon
   - articles/Quartino_2016_trastuzumab
   - articles/Quartino_2019_trastuzumab
