@@ -1,0 +1,234 @@
+---
+title: "Cefepime and taniborbactam murine PK (Georgiou 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefepime and taniborbactam murine PK (Georgiou 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This paper studied the pharmacodynamics of the beta-lactamase inhibitor
+taniborbactam (VNRX-5133) combined with cefepime against beta-lactamase-producing
+Gram-negative bacteria in a neutropenic murine thigh-infection model. To drive
+the PK/PD analysis, two plasma population PK models were fit to single-dose
+subcutaneous data in CD-1 mice: a one-compartment model for cefepime and a
+two-compartment model for taniborbactam. nlmixr2lib packages both PK models; the
+pharmacodynamic layer (static Emax regression of the change in bacterial burden
+against exposure indices in GraphPad Prism) is not an ODE model and is not
+packaged.
+
+* Cefepime model: `r readModelDb("Georgiou_2026_cefepime_mouse")()$description`
+* Taniborbactam model: `r readModelDb("Georgiou_2026_taniborbactam_mouse")()$description`
+* Citation: Georgiou P, et al. J Antimicrob Chemother. 2026. doi:10.1093/jac/dkaf431.
+* Article: <https://doi.org/10.1093/jac/dkaf431>
+
+# Population
+
+Outbred female CD-1 mice (7-8 weeks, 20-25 g) were rendered neutropenic with two
+intraperitoneal doses of cyclophosphamide and infected in the thigh. For the
+single-dose PK study, six 2-fold increasing doses were injected subcutaneously:
+4-128 mg/kg for cefepime and 2-64 mg/kg for taniborbactam. Plasma was sampled
+0-8 h after the dose (0, 0.08, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8 h), with
+two animals euthanized per timepoint, and total concentrations were measured by
+LC-MS/MS. The population PK models were developed in NONMEM with all mice assumed
+to weigh 1 kg, so the structural parameters are expressed per kg. Protein binding
+was 20% for cefepime and 19.6% for taniborbactam.
+
+The same metadata is available programmatically, e.g.
+`readModelDb("Georgiou_2026_taniborbactam_mouse")()$population`.
+
+# Source trace
+
+The per-parameter origin is also recorded as an in-file comment next to each
+`ini()` entry in the two model files under `inst/modeldb/specificDrugs/`.
+
+| Model | Equation / parameter | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| cefepime | `lka` (Ka) | 15 /h | Results, Pharmacokinetics (text) |
+| cefepime | `lcl` (CL) | 3.024 L/h/kg | Results, Pharmacokinetics (text) |
+| cefepime | `lvc` (Vc) | 0.486 L/kg | Results, Pharmacokinetics (text) |
+| cefepime | 1-cmt depot/central ODEs | n/a | Results, Pharmacokinetics (one-compartment) |
+| taniborbactam | `lka` (Ka, fixed) | 20 /h | Supplement Table S1 |
+| taniborbactam | `lcl` (CL) | 1.49 L/h/kg | Supplement Table S1 |
+| taniborbactam | `lvc` (Vc) | 0.628 L/kg | Supplement Table S1 |
+| taniborbactam | `lvp` (Vp) | 0.926 L/kg | Supplement Table S1 |
+| taniborbactam | `lq` (Q) | 0.109 L/h/kg | Supplement Table S1 |
+| taniborbactam | `etalcl` (IIV CL) | 14.2% CV | Supplement Table S1, IPV |
+| taniborbactam | `etalq` (IIV Q) | 60.7% CV | Supplement Table S1, IPV |
+| taniborbactam | `expSd` (residual) | 0.155 | Supplement Table S1, Residual error |
+| taniborbactam | 2-cmt depot/central/peripheral ODEs | n/a | Supplement, structural model |
+
+# Virtual cohort
+
+The published Figure 1 profiles are means of two animals per timepoint, so the
+replications below use typical-value (deterministic) solves of each model. One
+"subject" per dose level is simulated; a subcutaneous dose is given into the
+`depot` compartment and plasma is observed on `central`. Mice are modelled at the
+1 kg basis used to fit the parameters, so a dose of *d* mg/kg is an amount of
+*d* mg.
+
+```{r cohort}
+cef_doses <- c(4, 8, 16, 32, 64, 128)
+tani_doses <- c(2, 4, 8, 16, 32, 64)
+
+obs_times <- sort(unique(c(seq(0, 8, by = 0.05),
+                           c(0.08, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8))))
+
+make_events <- function(doses) {
+  dplyr::bind_rows(lapply(seq_along(doses), function(i) {
+    d <- doses[i]
+    dose_row <- data.frame(id = i, time = 0, amt = d, evid = 1,
+                           cmt = "depot", dose = d)
+    obs_rows <- data.frame(id = i, time = obs_times, amt = 0, evid = 0,
+                           cmt = "central", dose = d)
+    dplyr::bind_rows(dose_row, obs_rows)
+  }))
+}
+
+cef_events <- make_events(cef_doses)
+tani_events <- make_events(tani_doses)
+```
+
+# Simulation
+
+```{r simulate}
+fu_cef <- 0.80 # cefepime protein binding 20%
+fu_tani <- 0.804 # taniborbactam protein binding 19.6%
+
+cef_mod <- readModelDb("Georgiou_2026_cefepime_mouse") |> rxode2::zeroRe()
+tani_mod <- readModelDb("Georgiou_2026_taniborbactam_mouse") |> rxode2::zeroRe()
+
+cef_sim <- rxode2::rxSolve(cef_mod, events = cef_events, keep = "dose") |>
+  as.data.frame() |>
+  dplyr::mutate(drug = "cefepime", Cfree = fu_cef * Cc)
+tani_sim <- rxode2::rxSolve(tani_mod, events = tani_events, keep = "dose") |>
+  as.data.frame() |>
+  dplyr::mutate(drug = "taniborbactam", Cfree = fu_tani * Cc)
+```
+
+# Replicate published figures
+
+```{r figure-1ab}
+# Replicates Figure 1(a,b) of Georgiou 2026: single-dose free-plasma
+# concentration-time profiles for the six dose levels of each drug.
+dplyr::bind_rows(cef_sim, tani_sim) |>
+  dplyr::filter(time > 0, Cfree > 0) |>
+  dplyr::mutate(dose_f = factor(dose)) |>
+  ggplot(aes(time, Cfree, colour = dose_f)) +
+  geom_line() +
+  facet_wrap(~drug, scales = "free") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Free plasma concentration (mg/L)",
+       colour = "Dose (mg/kg)",
+       caption = "Replicates Figure 1(a,b) of Georgiou 2026.")
+```
+
+The two-compartment taniborbactam profile shows the characteristic distribution
+plus a slow terminal phase; the one-compartment cefepime profile is mono-phasic.
+The cefepime model was fit to the first 2 h only (the cefepime dosing interval in
+the PD study), so it does not reproduce the shallow terminal tail that the
+measured cefepime profiles show between 2 and 8 h (Figure 1a).
+
+# PKNCA validation
+
+The paper reports a dose-proportional free `AUC(0-8 h)`: `0.48 x Dose` for
+cefepime and `0.59 x Dose` for taniborbactam (Figure 1c,d). We compute the
+free-drug `AUC(0-8 h)` with PKNCA for each dose level and compare the fitted
+slope.
+
+```{r pknca}
+run_nca <- function(sim, fu) {
+  sim_nca <- sim |>
+    dplyr::transmute(id, time, Cc = Cfree, treatment = factor(dose)) |>
+    dplyr::filter(!is.na(Cc))
+  sim_nca <- dplyr::bind_rows(
+    sim_nca,
+    sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+  intervals <- data.frame(start = 0, end = 8,
+                          cmax = TRUE, tmax = TRUE, auclast = TRUE)
+  nca_data <- PKNCA::PKNCAdata(conc_obj, intervals = intervals)
+  suppressWarnings(PKNCA::pk.nca(nca_data))
+}
+
+cef_nca <- run_nca(cef_sim, fu_cef)
+tani_nca <- run_nca(tani_sim, fu_tani)
+
+summarise_slope <- function(nca_res, doses) {
+  res <- as.data.frame(nca_res$result)
+  auc <- res |>
+    dplyr::filter(PPTESTCD == "auclast") |>
+    dplyr::transmute(dose = as.numeric(as.character(treatment)), auc = PPORRES)
+  auc$slope <- auc$auc / auc$dose
+  auc
+}
+
+cef_auc <- summarise_slope(cef_nca, cef_doses)
+tani_auc <- summarise_slope(tani_nca, tani_doses)
+
+slopes <- tibble::tibble(
+  Drug = c("cefepime", "taniborbactam"),
+  `Simulated free AUC(0-8)/Dose` = c(mean(cef_auc$slope), mean(tani_auc$slope)),
+  `Published slope (Fig 1c,d)` = c(0.48, 0.59)
+)
+slopes |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 3))) |>
+  knitr::kable(caption = "Free AUC(0-8 h) vs dose: simulated model slope vs the published dose-proportionality slope.")
+```
+
+For taniborbactam the simulated free `AUC(0-8)/Dose` closely matches the
+published `0.59` slope, confirming the structural parameters and the free-fraction
+conversion. For cefepime the simulated slope is lower than the published `0.48`
+because the packaged one-compartment model was fit to the first 2 h and omits the
+measured terminal tail (2-8 h); the published NCA slope is computed by the
+trapezoidal rule over the full 0-8 h profile including that tail. This is a known
+inconsistency in the source between its fitted compartmental model and its own
+non-compartmental dose-proportionality figure, not a transcription error, and is
+left as reported rather than tuned.
+
+# Assumptions and deviations
+
+- **Pharmacodynamic layer not packaged.** The exposure-response analysis
+  (change in bacterial burden vs the percentage of time above a free-concentration
+  threshold and other indices) is a static Emax regression performed in GraphPad
+  Prism; the Emax / ED50 / Hill coefficients are not tabulated, and the analysis
+  is not an ODE model. Only the two plasma PK models are packaged.
+- **Per-kg parameters.** The supplement states all mice were assumed to weigh
+  1 kg, so clearance and volume are per kg and a dose in mg/kg equals an amount in
+  mg. The model carries no body-weight covariate.
+- **No covariates retained.** Place of infection (two bacterial strains) and
+  dose were screened as covariates on taniborbactam CL and Q but none was retained
+  (supplement); the cefepime model is reported with typical values only.
+- **Cefepime variability not reported.** The source gives only typical cefepime
+  PK parameters (no interindividual or residual variability), so the residual
+  error is encoded as `fixed(0)`. The cefepime model is therefore a typical-value
+  simulation model.
+- **Taniborbactam residual error.** The additive-on-log residual error of 0.155
+  (Table S1) is encoded as a log-normal residual SD (`lnorm`), read on the SD
+  scale consistent with the interindividual variability being reported as CV%.
+  The interindividual CV% values (14.2% on CL, 60.7% on Q) are converted to
+  log-normal variances as `log(1 + CV^2)`.
+- **Free-fraction conversion.** Figure 1 and the PK/PD indices are in free-drug
+  terms. The free concentration is computed in this vignette as `fu x Cc` with
+  `fu = 0.80` (cefepime) and `fu = 0.804` (taniborbactam); the packaged models
+  return total plasma concentration.
+- **Cefepime terminal tail.** The cefepime one-compartment model was fit to the
+  first 2 h, so it under-predicts the 0-8 h NCA AUC relative to the published
+  dose-proportionality slope (see the PKNCA section). Left as reported.
+- No correction or erratum notice was found for this article as of 2026-12-22.

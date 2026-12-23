@@ -1806,6 +1806,8 @@ navbar:
         href: articles/Gotta_2025_cefepime_infant_neurotoxicity.html
       - text: "Cefepime enmetazobactam (Vollmer 2023)"
         href: articles/Vollmer_2023_cefepime_enmetazobactam.html
+      - text: "Cefepime mouse (Georgiou 2026)"
+        href: articles/Georgiou_2026_cefepime_taniborbactam_mouse.html
       - text: "Cefepime plasma (Amajor 2026)"
         href: articles/Amajor_2026_cefepime.html
       - text: "Cefepime qsp (LopezArguello 2023)"
@@ -9926,6 +9928,8 @@ navbar:
         href: articles/Jonsson_2016_tanezumab.html
       - text: "Taniborbactam (Fouad 2025)"
         href: articles/Fouad_2025_cefepime_taniborbactam_crrt.html
+      - text: "Taniborbactam mouse (Georgiou 2026)"
+        href: articles/Georgiou_2026_cefepime_taniborbactam_mouse.html
       - text: "Tapentadol (Watson 2019)"
         href: articles/Watson_2019_tapentadol.html
       - text: "Tapentadol allometryEstimated (Khalil 2020)"
@@ -12515,6 +12519,7 @@ articles:
   - articles/Geldof_2008_fluvoxamine_rat
   - articles/Geldof_2008_fluvoxamine_sert_occupancy
   - articles/Georges_2009_ceftazidime
+  - articles/Georgiou_2026_cefepime_taniborbactam_mouse
   - articles/Germovsek_2016_gentamicin
   - articles/Germovsek_2018_meropenem
   - articles/Gevertz_2025_teclistamab
