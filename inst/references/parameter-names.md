@@ -4003,7 +4003,7 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Role:** First-order rate constant (1 / time) for loss of drug or active metabolite from the intracellular PBMC pool (`pbmc_<analyte>`), lumping efflux back to plasma, intracellular dephosphorylation or catabolism, and cell turnover into a single rate. Enters as the `- keff_pbmc * pbmc_<analyte>` term of the PBMC ODE. A pool has only one loss term, so this name stays bare even when the pool has two named influxes.
 - **Source aliases:**
   - `Kel-PBMC` -- used in `Yu_2026_tenofovir.R` (Yu 2026 Results 3.2.1 / Table 2, "elimination rate from PBMC").
-- **Example models:** `Yu_2026_tenofovir.R` (`Kel-PBMC = 0.0127 1/h`), `Tang_2026_zidovudine.R` (Table 2 `kout = 3.76 1/h`, pure efflux of parent zidovudine back to plasma; the phosphorylated pools leave only by dephosphorylation back to it).
+- **Example models:** `Yu_2026_tenofovir.R` (`Kel-PBMC = 0.0127 1/h`), `Yu_2026_emtricitabine.R` (`kel-PBMC = 0.356 1/h` out of PBMC FTC-TP, fed by the saturable [[lvmax_pbmc]] formation), `Tang_2026_zidovudine.R` (Table 2 `kout = 3.76 1/h`, pure efflux of parent zidovudine back to plasma; the phosphorylated pools leave only by dephosphorylation back to it).
 - **Notes:** The PBMC parallel of `lkeff_rbc`, and lumped in the same sense: `log(2) / keff_pbmc` is an intracellular residence half-life rather than a pure membrane-transport property. Yu 2026 quotes a PBMC tenofovir-diphosphate half-life of 60 h against `log(2) / 0.0127 = 54.6 h`, because the published figure is an effective half-life read from the simulated concentration-time profile rather than `log(2) / k`.
 
 ### lkeff_milk, keff_milk (**canonical first-order elimination rate constant out of the breast-milk compartment**)
@@ -4077,6 +4077,22 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
   - `Kmm` -- used in `Gebhard_2023_mercaptopurine.R` (paper symbol `K_mm^6MP`).
 - **Example models:** `Gebhard_2023_mercaptopurine.R` (`K_mm^6MP = 0.016 umol/L`), `Gebhard_2023_mercaptopurine_anc.R` (`K_mm^6MP = 0.14 umol/L`), `Liu_2020_hydroxychloroquine_monkey.R` (`Acb50 = 7.05 mg`, an AMOUNT in the central compartment).
 - **Notes:** Paired with `lvmax_rbc`; both are meaningless alone.
+
+### lvmax_pbmc, vmax_pbmc (**canonical saturable-formation maximum rate into the PBMC analyte pool**)
+- **Type:** paper-named-param
+- **Role:** Maximum rate (concentration / time, e.g. umol/L/h) of SATURABLE Michaelis-Menten influx or formation of drug or active anabolite from plasma into the intracellular peripheral-blood-mononuclear-cell pool: `d/dt(pbmc_<analyte>) = vmax_pbmc * Cc / (km_pbmc + Cc) - keff_pbmc * pbmc_<analyte>`. The saturable counterpart of the linear [[lkinf_pbmc]], and the PBMC parallel of [[lvmax_rbc]].
+- **Source aliases:**
+  - `Vmax` -- Yu 2026 emtricitabine (Supporting Information Table S1, 'maximum reaction velocity', umol/L/h).
+- **Example models:** `Yu_2026_emtricitabine.R` (founding example; `Vmax = 5.54 umol/L/h` for PBMC emtricitabine triphosphate driven by plasma emtricitabine).
+- **Notes:** A well-formed member of the `vmax_<process>` / `km_<process>` disambiguation family (`vmax_rbc` / `km_rbc`, `vmax_saliva` / `km_saliva`, `vmax_lung` / `km_lung`), with the destination token taken from the canonical `pbmc` compartment stem. Distinct from the bare `vmax`, which is registered for saturable ELIMINATION in amount / time: `vmax_pbmc` feeds a concentration state and carries concentration / time units. In the founding example the formation flux is not subtracted from the plasma amount (the intracellular anabolite mass is negligible next to plasma), so the PBMC state is a biophase.
+
+### lkm_pbmc, km_pbmc (**canonical saturable-formation half-saturation concentration for the PBMC analyte pool**)
+- **Type:** paper-named-param
+- **Role:** Michaelis constant (concentration, e.g. umol/L) of the saturable influx or formation into the intracellular PBMC pool; the PLASMA concentration at which the flux reaches half of `vmax_pbmc`.
+- **Source aliases:**
+  - `Km` -- Yu 2026 emtricitabine (Supporting Information Table S1, 'Michaelis constant', umol/L).
+- **Example models:** `Yu_2026_emtricitabine.R` (founding example; `km = 0.273 umol/L`, well below plasma emtricitabine peaks of about 5 umol/L after 200 mg, so formation is near-saturated over most of a dosing interval).
+- **Notes:** Paired with `lvmax_pbmc`; both are meaningless alone.
 
 ### lvmax_plt, vmax_plt (**canonical maximum uptake rate into the platelet analyte pool**)
 - **Type:** paper-named-param

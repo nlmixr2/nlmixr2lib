@@ -5942,7 +5942,7 @@ Standard clinical-biomarker / endogenous-output compartments. Widely-recognised 
 - **Type:** compartment
 - **Role:** Peripheral blood mononuclear cells PD output.
 - **Source aliases:** none.
-- **Example models:** `Sampson_2014_azithromycin.R`, `Gallo_2021_remdesivir_pbpk.R` (metabolite-suffixed intracellular pools `pbmc_gs704277`, `pbmc_gs441524mp`, `pbmc_gs441524`, `pbmc_gs443902`, carried as concentrations).
+- **Example models:** `Sampson_2014_azithromycin.R`, `Gallo_2021_remdesivir_pbpk.R` (metabolite-suffixed intracellular pools `pbmc_gs704277`, `pbmc_gs441524mp`, `pbmc_gs441524`, `pbmc_gs443902`, carried as concentrations), `Yu_2026_emtricitabine.R` (`pbmc_ftctp`, a concentration biophase fed by saturable formation from plasma emtricitabine).
 
 ### pmn (**canonical polymorphonuclear leukocytes**)
 - **Type:** compartment

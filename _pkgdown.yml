@@ -3438,6 +3438,8 @@ navbar:
         href: articles/Valade_2014_emtricitabine.html
       - text: "Emtricitabine (Valade 2015)"
         href: articles/Valade_2015_emtricitabine.html
+      - text: "Emtricitabine (Yu 2026)"
+        href: articles/Yu_2026_emtricitabine.html
       - text: "Emtricitabine rabbit (Oliveira 2026)"
         href: articles/Oliveira_2026_antiretroviral_implant_rabbit.html
       - text: "Enalapril (Faisal 2019)"
@@ -15058,6 +15060,7 @@ articles:
   - articles/Yu_2025b_vancomycin
   - articles/Yu_2026_dexamethasone_horse_mpbpk
   - articles/Yu_2026_dexamethasone_horse_poppkpd
+  - articles/Yu_2026_emtricitabine
   - articles/Yu_2026_lacosamide
   - articles/Yu_2026_tacrolimus
   - articles/Yu_2026_tenofovir
