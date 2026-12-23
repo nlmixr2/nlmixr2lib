@@ -2754,6 +2754,8 @@ navbar:
         href: articles/Liu_2019_deuterium.html
       - text: "Deuterium (Liu 2019b)"
         href: articles/Liu_2019b_deuterium.html
+      - text: "Dexamethasone (Calderin 2026)"
+        href: articles/Calderin_2026_dexamethasone.html
       - text: "Dexamethasone (Krzyzanski 2021)"
         href: articles/Krzyzanski_2021_corticosteroids.html
       - text: "Dexamethasone (Ozdin 2025)"
@@ -11903,6 +11905,7 @@ articles:
   - articles/Cai_2022_tacrolimus
   - articles/Cai_2025_diamorphine
   - articles/Calderin_2025_pyrazinamide_isoniazid_tbm
+  - articles/Calderin_2026_dexamethasone
   - articles/Calderin_2026_sorfequiline
   - articles/Caldes_2009_ganciclovir
   - articles/Calvier_2018_iv1cmt_dispersion

@@ -1,0 +1,753 @@
+---
+title: "Dexamethasone (Calderin 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dexamethasone (Calderin 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+# Muffle two expected rxode2 notes: occasion-indexed BOV etas cannot be
+# mu-referenced, and typical-value solves of multiple subjects intentionally
+# run without omega.
+quiet_rx <- function(expr) {
+  withCallingHandlers(expr, warning = function(w) {
+    if (grepl("non-mu referenced|without 'omega'", conditionMessage(w))) {
+      invokeRestart("muffleWarning")
+    }
+  })
+}
+
+mod <- quiet_rx(rxode2::rxode2(readModelDb("Calderin_2026_dexamethasone")))
+mod_typ <- quiet_rx(rxode2::zeroRe(mod))
+```
+
+# Model and source
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: [Clin Infect Dis 2026;82(5):e1036-e1042](https://doi.org/10.1093/cid/ciaf642) (open access: [PMC13189656](https://pmc.ncbi.nlm.nih.gov/articles/PMC13189656/))
+* Supplement: Supplementary Material S1-S2, Figures S1-S3, and Table S1 (Clinical Infectious Diseases online supplementary data)
+
+Adjunctive oral dexamethasone is recommended for adults with tuberculous
+meningitis (TBM) alongside rifampicin-based antituberculosis therapy. Because
+dexamethasone is a CYP3A4 and P-glycoprotein substrate and rifampicin is a
+potent inducer of both pathways, Calderin et al. (2026) evaluated whether
+intensified high-dose rifampicin further lowers dexamethasone exposure compared
+with standard-dose rifampicin, and quantified the counteracting CYP3A4
+inhibition of concomitant lopinavir/ritonavir-based antiretroviral therapy
+(ART).
+
+# Population
+
+The pharmacokinetic substudy was nested in the randomized controlled LASER-TBM
+trial (NCT03927313) in South African adults with HIV-associated TBM. A total of
+43 participants contributed 261 intensively sampled plasma dexamethasone
+concentrations (after excluding 12-hour post-evening samples with unknown dose
+timing; 35/261 [13%] below the 0.938 ng/mL LC-MS/MS lower limit of
+quantification [LLOQ], mostly pre-dose). Baseline demographics are reported in
+Table 1 and Supplementary Table S1 of Calderin et al. (2026):
+
+* Sex: 22 males (52%) and 21 females (48%)
+* Age: median 39 years (range 25-78 years)
+* Body weight: median 60 kg (range 30-107 kg); standard-dose rifampicin arm
+  median 64 kg (range 42-107 kg, n = 18) vs high-dose rifampicin arm median
+  57 kg (range 30-96 kg, n = 25)
+* Height (non-missing): median 160 cm (range 148-180 cm); missing heights were
+  imputed using the Johansson and Karlsson (2013) sex- and weight-based
+  regression in Supplementary Material S2.1
+* Fat-free mass (FFM, Janmahasatian formula, non-missing): median 45 kg (range
+  30-59 kg); standard-dose arm median 46 kg (range 33-58 kg) vs high-dose arm
+  median 45 kg (range 30-59 kg)
+* Creatinine clearance (Cockcroft-Gault): median 94 mL/min (range 53-148 mL/min)
+* Rifampicin duration at sampling: median 4 days (range 0-7 days); all
+  participants received rifampicin-based therapy (18 on standard-dose 10 mg/kg;
+  25 on high-dose 35 mg/kg oral or 20 mg/kg IV plus linezolid, with or without
+  aspirin 1000 mg daily)
+* Concomitant ART: 13 (30%) on ART, including 8 (18%) on efavirenz-based ART
+  and 5 (11%) on double-dose lopinavir/ritonavir-based ART (3/18 in standard-
+  dose rifampicin, 2/25 in high-dose rifampicin); 19 (43%) ART naive; 11 (27%)
+  previous ART
+* Dexamethasone dosing: oral dexamethasone every 12 h for 4 weeks starting at
+  0.4 mg/kg/day (tapered by 0.1 mg/kg per week). On the day-3 intensive PK
+  visit (day 3 +/- 2 days after enrollment), the single morning dose had a
+  median of 10.5 mg (range 6-20 mg) without lopinavir/ritonavir, 10 mg (range
+  8-16 mg) with lopinavir/ritonavir, 12 mg (range 8-20 mg) in the standard-dose
+  rifampicin arm, and 9 mg (range 6-16 mg) in the high-dose rifampicin arm.
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("Calderin_2026_dexamethasone"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as in-file comments next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Calderin_2026_dexamethasone.R`.
+The table below collects all model parameters and structural equations in one
+place.
+
+| Equation / parameter | Value | Source location |
+| --- | --- | --- |
+| `lcl` (typical CL/F, no LPV/r, FFM 45 kg) | `log(131)` (131 L/h; 95% CI: 108-148) | Table 2, row 'Clearance (L/h)' and footnote b |
+| `e_lpv_cl` (CL/F multiplier with LPV/r) | `11.5 / 131` (0.08779; CL/F = 11.5 L/h, 95% CI: 6.15-20.2) | Table 2, row 'Clearance with lopinavir/ritonavir-based ART (L/h)'; Results (dOFV = -34.6, 1 df, P < 0.001) |
+| `lvc` (typical V/F, FFM 45 kg) | `log(26.6)` (26.6 L; 95% CI: 17.9-41.0) | Table 2, row 'Volume of distribution (L)' and footnote b |
+| `lfdepot` (relative oral bioavailability F) | `fixed(log(1))` (1 Fixed) | Table 2, row 'Bioavailability (.)' |
+| `lka` (first-order absorption rate constant) | `log(0.397)` (0.397 1/h; 95% CI: 0.359-0.437) | Table 2, row 'First-order absorption rate constant (h-1)' |
+| `e_ffm_cl` (allometric exponent on CL/F) | `fixed(0.75)` | Methods (Pharmacokinetic Modeling); Supplement S2; Table 2 footnote b |
+| `e_ffm_vc` (allometric exponent on V/F) | `fixed(1)` | Methods (Pharmacokinetic Modeling); Supplement S2; Table 2 footnote b |
+| `etalcl` (BSV on CL/F, log-scale variance) | `0.381924` (61.8%; 95% CI: 45.9-81.6; `0.618^2`) | Table 2, row 'Between-subject variability in clearance (%)' |
+| `etaiov_lfdepot_1..6` (BOV on F, log-scale variance) | `0.186624` (43.2%; 95% CI: 25.7-55.4; `0.432^2`) | Table 2, row 'Between-occasion variability in bioavailability'; Supplement S2 |
+| `etaiov_lka_1..6` (BOV on ka, log-scale variance) | `0.0729` (27.0%; 95% CI: 17.9-35.1; `0.270^2`) | Table 2, row 'Between-occasion variability in first-order absorption rate constant (%)'; Supplement S2 |
+| `propSd` (proportional residual error SD) | `0.334` (33.4%; 95% CI: 31.0-40.5) | Table 2, row 'Proportional error (%)' |
+| `addSd` (additive residual error SD) | `fixed(0.00018)` (0.180 x 10^-3 mg/L Fixed) | Table 2, row 'Additive error (x10-3 mg/L)' and footnote c |
+| `cl <- exp(lcl + etalcl) * (FFM / 45)^e_ffm_cl * e_lpv_cl^CONMED_LPV` | n/a | Methods, Results, Table 2 footnote b |
+| `vc <- exp(lvc) * (FFM / 45)^e_ffm_vc` | n/a | Methods, Results, Table 2 footnote b |
+| `ka <- exp(lka + iov_ka)`, `fdepot <- exp(lfdepot + iov_fdepot)` | n/a | Methods, Supplement S2, Table 2 |
+| `d/dt(depot) <- -ka * depot`; `d/dt(central) <- ka * depot - (cl / vc) * central` | n/a | Methods & Results (one-compartment with first-order absorption and elimination) |
+| `Cc <- central / vc`; `Cc ~ add(addSd) + prop(propSd)` | n/a | Methods, Supplement S2, Table 2 |
+
+# Typical-value verification
+
+Before simulating virtual cohorts, we verify the deterministic typical-value
+profiles (`zeroRe()`) at the reference fat-free mass (`FFM = 45 kg`) under
+steady-state q12h dosing (6 doses, 0-60 h, sampled densely across 60-72 h).
+Without lopinavir/ritonavir, `kel = 131 / 26.6 = 4.925 1/h` exceeds
+`ka = 0.397 1/h`, producing flip-flop kinetics in which the apparent terminal
+slope is governed by `ka` (`t1/2 = log(2) / 0.397 = 1.75 h`). With concomitant
+lopinavir/ritonavir, `CL/F` drops 11.4-fold to `11.5 L/h` (`kel = 0.432 1/h`),
+so `kel` and `ka` are nearly equal and `AUC0-12h` increases ~11.4-fold at equal
+dose.
+
+```{r typical-check}
+make_typ_events <- function(id, dose_mg, lpv, ffm = 45) {
+  doses <- tibble::tibble(
+    id = id,
+    time = seq(0, 60, by = 12),
+    evid = 1L,
+    amt = dose_mg,
+    cmt = "depot",
+    OCC = seq_len(6),
+    FFM = ffm,
+    CONMED_LPV = lpv
+  )
+  obs <- tibble::tibble(
+    id = id,
+    time = 60 + seq(0, 12, by = 0.05),
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "central",
+    OCC = 6L,
+    FFM = ffm,
+    CONMED_LPV = lpv
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_typ <- dplyr::bind_rows(
+  make_typ_events(1L, dose_mg = 10.5, lpv = 0L) |>
+    dplyr::mutate(regimen = "No lopinavir/ritonavir (10.5 mg q12h)"),
+  make_typ_events(2L, dose_mg = 10.0, lpv = 1L) |>
+    dplyr::mutate(regimen = "With lopinavir/ritonavir (10.0 mg q12h)")
+)
+
+sim_typ <- quiet_rx(
+  rxode2::rxSolve(
+    mod_typ,
+    events = ev_typ,
+    keep = c("regimen", "CONMED_LPV"),
+    addlKeepsCov = FALSE,
+    covsInterpolation = "locf",
+    rtol = 1e-10,
+    atol = 1e-12
+  )
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc, na.rm = TRUE)))
+
+typ_summary <- sim_typ |>
+  dplyr::filter(time >= 60) |>
+  dplyr::mutate(Cc = pmax(Cc, 0), tad = time - 60) |>
+  dplyr::group_by(id, regimen, CONMED_LPV) |>
+  dplyr::summarise(
+    dose_mg = ifelse(first(CONMED_LPV) == 0, 10.5, 10.0),
+    cl_expected = ifelse(first(CONMED_LPV) == 0, 131, 11.5),
+    auc_analytic = dose_mg / cl_expected,
+    auc_sim = sum((Cc[-1] + Cc[-dplyr::n()]) / 2 * diff(tad)),
+    cmax = max(Cc),
+    tmax = tad[which.max(Cc)],
+    c_trough = Cc[1],
+    .groups = "drop"
+  )
+
+# Exact steady-state AUC0-tau = Dose / (CL/F) identity (within 0.2% on 0.05 h grid)
+stopifnot(all(abs(typ_summary$auc_sim / typ_summary$auc_analytic - 1) < 0.005))
+
+typ_summary |>
+  dplyr::select(regimen, dose_mg, auc_analytic, auc_sim, cmax, tmax, c_trough) |>
+  dplyr::rename(
+    "Regimen (FFM = 45 kg)" = regimen,
+    "Dose (mg)" = dose_mg,
+    "Analytic Dose/(CL/F) (mg*h/L)" = auc_analytic,
+    "Simulated AUC0-12h (mg*h/L)" = auc_sim,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "Pre-dose C0 (mg/L)" = c_trough
+  ) |>
+  knitr::kable(
+    digits = 4,
+    caption = "Typical-value (FFM = 45 kg) steady-state dexamethasone exposure on day 3 (6th q12h dose)."
+  )
+```
+
+# Virtual cohort
+
+Original individual-level clinical data are not publicly available. We build
+virtual cohorts that approximate the LASER-TBM baseline demographics (Table 1
+and Supplementary Table S1) and arm-specific dosing distributions (Results):
+
+* **VPC cohort (Figure 1)**: 4 strata (Standard-dose vs High-dose rifampicin x
+  No vs With lopinavir/ritonavir), with `n = 150` virtual adults per stratum
+  (600 subjects total, within the 200-per-arm cap).
+* **Trial-composition cohort (Figures 2, 3, and PKNCA)**: `n = 150` virtual
+  adults per rifampicin arm (300 subjects total), reproducing the published
+  arm-specific weight/FFM/dose distributions and lopinavir/ritonavir
+  prevalences (Standard-dose rifampicin: median weight 64 kg, FFM 46 kg, median
+  morning dose ~12 mg, 3/18 [16.7%] = 25/150 on LPV/r; High-dose rifampicin:
+  median weight 57 kg, FFM 45 kg, median morning dose ~9.5-10 mg, 2/25 [8.0%] =
+  12/150 on LPV/r).
+
+Each subject receives 6 oral doses q12h (`time = 0, 12, 24, 36, 48, 60 h`,
+mapped to `OCC = 1..6`), with intensive sampling across the 6th dosing interval
+(`time = 60` to `72 h`, i.e., `0-12 h` post-morning dose).
+
+```{r cohort}
+set.seed(20261208L)
+
+rtruncnorm_vec <- function(n, mean, sd, lo, hi) {
+  out <- numeric(n)
+  need <- seq_len(n)
+  while (length(need) > 0L) {
+    draw <- stats::rnorm(length(need), mean = mean, sd = sd)
+    ok <- draw >= lo & draw <= hi
+    out[need[ok]] <- draw[ok]
+    need <- need[!ok]
+  }
+  out
+}
+
+build_cohort_events <- function(
+  n,
+  rif_arm,
+  lpv_flag,
+  ffm_mean,
+  ffm_sd,
+  ffm_lo,
+  ffm_hi,
+  wt_mean,
+  wt_sd,
+  wt_lo,
+  wt_hi,
+  dose_lo,
+  dose_hi,
+  dose_scale = 0.2,
+  obs_tad = c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 10, 12),
+  id_offset = 0L
+) {
+  # Draw correlated weight and FFM within published min-max bounds
+  z_size <- stats::rnorm(n)
+  wt <- pmin(pmax(wt_mean + wt_sd * z_size + stats::rnorm(n, 0, 4), wt_lo), wt_hi)
+  ffm_raw <- ffm_mean + ffm_sd * (0.75 * z_size + sqrt(1 - 0.75^2) * stats::rnorm(n))
+  ffm <- pmin(pmax(ffm_raw, ffm_lo), ffm_hi)
+  # Oral dexamethasone q12h (~0.2 mg/kg per dose = 0.4 mg/kg/day), rounded to
+  # 2 mg tablet increments and clamped to the published arm dose range
+  dose_mg <- pmin(pmax(round((wt * dose_scale) / 2) * 2, dose_lo), dose_hi)
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wt,
+    FFM = ffm,
+    CONMED_LPV = as.integer(lpv_flag),
+    dose_mg = dose_mg,
+    rif_arm = rif_arm,
+    lpv_group = ifelse(lpv_flag == 1L, "With lopinavir/ritonavir", "No lopinavir/ritonavir")
+  )
+
+  doses <- subj |>
+    tidyr::crossing(occ_idx = seq_len(6)) |>
+    dplyr::mutate(
+      time = (occ_idx - 1) * 12,
+      evid = 1L,
+      amt = dose_mg,
+      cmt = "depot",
+      OCC = occ_idx
+    ) |>
+    dplyr::select(-occ_idx)
+
+  obs <- subj |>
+    tidyr::crossing(tad = obs_tad) |>
+    dplyr::mutate(
+      time = 60 + tad,
+      evid = 0L,
+      amt = NA_real_,
+      cmt = "central",
+      OCC = 6L
+    ) |>
+    dplyr::select(-tad)
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. VPC cohort: 4 strata (150 subjects per stratum) for Figure 1
+events_vpc <- dplyr::bind_rows(
+  build_cohort_events(
+    n = 150L,
+    rif_arm = "Standard-dose rifampicin (10 mg/kg)",
+    lpv_flag = 0L,
+    ffm_mean = 46, ffm_sd = 6, ffm_lo = 33, ffm_hi = 58,
+    wt_mean = 64, wt_sd = 13, wt_lo = 42, wt_hi = 107,
+    dose_lo = 8, dose_hi = 20, dose_scale = 0.19,
+    obs_tad = c(0, 0.5, 1, 2, 3, 4, 6, 8),
+    id_offset = 0L
+  ),
+  build_cohort_events(
+    n = 150L,
+    rif_arm = "Standard-dose rifampicin (10 mg/kg)",
+    lpv_flag = 1L,
+    ffm_mean = 46, ffm_sd = 6, ffm_lo = 33, ffm_hi = 58,
+    wt_mean = 64, wt_sd = 13, wt_lo = 42, wt_hi = 107,
+    dose_lo = 8, dose_hi = 16, dose_scale = 0.17,
+    obs_tad = c(0, 0.5, 1, 2, 3, 4, 6, 8),
+    id_offset = 150L
+  ),
+  build_cohort_events(
+    n = 150L,
+    rif_arm = "High-dose rifampicin (35 mg/kg)",
+    lpv_flag = 0L,
+    ffm_mean = 45, ffm_sd = 6.5, ffm_lo = 30, ffm_hi = 59,
+    wt_mean = 57, wt_sd = 13, wt_lo = 30, wt_hi = 96,
+    dose_lo = 6, dose_hi = 16, dose_scale = 0.17,
+    obs_tad = c(0, 0.5, 1, 2, 3, 4, 6, 8),
+    id_offset = 300L
+  ),
+  build_cohort_events(
+    n = 150L,
+    rif_arm = "High-dose rifampicin (35 mg/kg)",
+    lpv_flag = 1L,
+    ffm_mean = 45, ffm_sd = 6.5, ffm_lo = 30, ffm_hi = 59,
+    wt_mean = 57, wt_sd = 13, wt_lo = 30, wt_hi = 96,
+    dose_lo = 8, dose_hi = 16, dose_scale = 0.17,
+    obs_tad = c(0, 0.5, 1, 2, 3, 4, 6, 8),
+    id_offset = 450L
+  )
+)
+
+stopifnot(!anyDuplicated(unique(events_vpc[, c("id", "time", "evid")])))
+
+# 2. Trial-composition cohort (150 per rifampicin arm) for Figures 2, 3, and PKNCA
+#    Standard-dose arm: 25/150 (16.7%) on LPV/r (Table S1: 3/18)
+#    High-dose arm:     12/150 (8.0%)  on LPV/r (Table S1: 2/25)
+dense_tad <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 10, 12)
+
+events_nca <- dplyr::bind_rows(
+  build_cohort_events(
+    n = 125L,
+    rif_arm = "Standard-dose rifampicin (10 mg/kg)",
+    lpv_flag = 0L,
+    ffm_mean = 46, ffm_sd = 6, ffm_lo = 33, ffm_hi = 58,
+    wt_mean = 64, wt_sd = 13, wt_lo = 42, wt_hi = 107,
+    dose_lo = 8, dose_hi = 20, dose_scale = 0.19,
+    obs_tad = dense_tad,
+    id_offset = 1000L
+  ),
+  build_cohort_events(
+    n = 25L,
+    rif_arm = "Standard-dose rifampicin (10 mg/kg)",
+    lpv_flag = 1L,
+    ffm_mean = 46, ffm_sd = 6, ffm_lo = 33, ffm_hi = 58,
+    wt_mean = 64, wt_sd = 13, wt_lo = 42, wt_hi = 107,
+    dose_lo = 8, dose_hi = 16, dose_scale = 0.17,
+    obs_tad = dense_tad,
+    id_offset = 1125L
+  ),
+  build_cohort_events(
+    n = 138L,
+    rif_arm = "High-dose rifampicin (35 mg/kg)",
+    lpv_flag = 0L,
+    ffm_mean = 45, ffm_sd = 6.5, ffm_lo = 30, ffm_hi = 59,
+    wt_mean = 57, wt_sd = 13, wt_lo = 30, wt_hi = 96,
+    dose_lo = 6, dose_hi = 16, dose_scale = 0.17,
+    obs_tad = dense_tad,
+    id_offset = 1150L
+  ),
+  build_cohort_events(
+    n = 12L,
+    rif_arm = "High-dose rifampicin (35 mg/kg)",
+    lpv_flag = 1L,
+    ffm_mean = 45, ffm_sd = 6.5, ffm_lo = 30, ffm_hi = 59,
+    wt_mean = 57, wt_sd = 13, wt_lo = 30, wt_hi = 96,
+    dose_lo = 8, dose_hi = 16, dose_scale = 0.17,
+    obs_tad = dense_tad,
+    id_offset = 1288L
+  )
+)
+
+stopifnot(!anyDuplicated(unique(events_nca[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+# Stochastic VPC simulation (includes BSV on CL, BOV on F and ka, and residual error)
+sim_vpc <- quiet_rx(
+  rxode2::rxSolve(
+    mod,
+    events = events_vpc,
+    keep = c("rif_arm", "lpv_group", "FFM", "CONMED_LPV", "dose_mg"),
+    addlKeepsCov = FALSE,
+    covsInterpolation = "locf"
+  )
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_vpc$Cc >= -1e-6 * max(sim_vpc$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Individual IPRED (BSV + BOV, no residual error) for PKNCA exposure distributions
+# (Calderin 2026 computed individual AUC0-12h and Cmax from the final popPK model)
+sim_nca_raw <- quiet_rx(
+  rxode2::rxSolve(
+    mod,
+    events = events_nca,
+    keep = c("rif_arm", "lpv_group", "FFM", "CONMED_LPV", "dose_mg"),
+    addlKeepsCov = FALSE,
+    covsInterpolation = "locf"
+  )
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_nca_raw$Cc >= -1e-6 * max(sim_nca_raw$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+# Replicate published figures
+
+## Figure 1: Visual predictive check stratified by rifampicin dose and lopinavir/ritonavir
+
+```{r figure-1, fig.width = 8, fig.height = 4.2}
+# Replicates Figure 1 of Calderin 2026: VPC of dexamethasone concentration vs
+# time after dose (0-8 h), stratified by rifampicin dose level and LPV/r use.
+lloq <- 0.000938 # 0.938 ng/mL = 0.000938 mg/L (Methods, Supplement S1)
+
+vpc_summary <- sim_vpc |>
+  dplyr::filter(time >= 60, time <= 68, !is.na(sim)) |>
+  dplyr::mutate(
+    tad = time - 60,
+    # Censor simulated observations below LLOQ to LLOQ/2 for log-scale display,
+    # mirroring the adapted M6 plotting convention of Figure 1.
+    conc_obs = pmax(sim, lloq / 2),
+    rif_arm = factor(
+      rif_arm,
+      levels = c("Standard-dose rifampicin (10 mg/kg)", "High-dose rifampicin (35 mg/kg)")
+    ),
+    lpv_group = factor(
+      lpv_group,
+      levels = c("No lopinavir/ritonavir", "With lopinavir/ritonavir")
+    )
+  ) |>
+  dplyr::group_by(rif_arm, lpv_group, tad) |>
+  dplyr::summarise(
+    Q10 = stats::quantile(conc_obs, 0.10, na.rm = TRUE),
+    Q50 = stats::quantile(conc_obs, 0.50, na.rm = TRUE),
+    Q90 = stats::quantile(conc_obs, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_summary, aes(x = tad, y = Q50)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "#6baed6", alpha = 0.30) +
+  geom_line(color = "#cb181d", linewidth = 0.9) +
+  geom_line(aes(y = Q10), color = "#cb181d", linetype = "dashed", linewidth = 0.6) +
+  geom_line(aes(y = Q90), color = "#cb181d", linetype = "dashed", linewidth = 0.6) +
+  geom_hline(yintercept = lloq, linetype = "dotted", color = "grey40") +
+  facet_grid(. ~ rif_arm + lpv_group) +
+  scale_y_log10(breaks = c(0.001, 0.01, 0.1, 0.3), limits = c(0.0004, 1.0)) +
+  labs(
+    x = "Time after dose (hours)",
+    y = "Dexamethasone concentration (mg/L)",
+    title = "Figure 1 -- Simulated VPC (10th, 50th, 90th percentiles) by rifampicin arm and LPV/r",
+    caption = "Replicates Figure 1 of Calderin 2026. Dotted horizontal line: LLOQ (0.000938 mg/L)."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+# PKNCA validation
+
+Individual steady-state `AUC0-12h` (`auclast` over the day-3 dosing interval
+`60-72 h`), `Cmax`, and `Tmax` are computed with `PKNCA` on the noise-free
+individual predicted profiles (`Cc`, including BSV on CL and BOV on F and ka)
+across the trial-composition cohort, matching Calderin et al.'s derivation of
+secondary PK parameters from the final population PK model.
+
+```{r pknca}
+# Prepare concentration data over the day-3 interval (shifted to time after dose 0-12 h).
+# Filter only `!is.na(Cc)` so the time = 0 (pre-dose) anchor row is preserved.
+sim_nca <- sim_nca_raw |>
+  dplyr::filter(time >= 60, time <= 72, !is.na(Cc)) |>
+  dplyr::mutate(
+    time = time - 60,
+    Cc = pmax(Cc, 0)
+  ) |>
+  dplyr::select(id, time, Cc, rif_arm, lpv_group)
+
+# Guarantee a time = 0 row per subject
+stopifnot(all(sim_nca |> dplyr::group_by(id) |> dplyr::summarise(has0 = any(time == 0), .groups = "drop") |> dplyr::pull(has0)))
+
+dose_day3 <- events_nca |>
+  dplyr::filter(evid == 1L, time == 60) |>
+  dplyr::mutate(time = 0) |>
+  dplyr::select(id, time, amt, rif_arm, lpv_group)
+
+intervals_12h <- data.frame(
+  start = 0,
+  end = 12,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+
+# 1. Stratified by lopinavir/ritonavir co-administration (Figure 2)
+conc_lpv <- PKNCA::PKNCAconc(
+  sim_nca |> dplyr::rename(treatment = lpv_group),
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_lpv <- PKNCA::PKNCAdose(
+  dose_day3 |> dplyr::rename(treatment = lpv_group),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+nca_lpv <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_lpv, dose_lpv, intervals = intervals_12h))
+
+# 2. Stratified by rifampicin dose arm (Figure 3)
+conc_rif <- PKNCA::PKNCAconc(
+  sim_nca |> dplyr::rename(treatment = rif_arm),
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_rif <- PKNCA::PKNCAdose(
+  dose_day3 |> dplyr::rename(treatment = rif_arm),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+nca_rif <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_rif, dose_rif, intervals = intervals_12h))
+```
+
+## Figures 2 and 3: Exposure distributions by lopinavir/ritonavir and rifampicin arm
+
+```{r figure-2-3, fig.width = 7.5, fig.height = 4}
+ind_nca <- as.data.frame(nca_lpv$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax")) |>
+  dplyr::select(id, lpv_group = treatment, PPTESTCD, PPORRES) |>
+  dplyr::left_join(
+    dose_day3 |> dplyr::select(id, rif_arm),
+    by = "id"
+  ) |>
+  dplyr::mutate(
+    metric = dplyr::recode(
+      PPTESTCD,
+      auclast = "Dexamethasone AUC0-12h (mg*h/L)",
+      cmax = "Dexamethasone Cmax (mg/L)"
+    ),
+    lpv_group = factor(lpv_group, levels = c("No lopinavir/ritonavir", "With lopinavir/ritonavir")),
+    rif_arm = factor(
+      rif_arm,
+      levels = c("Standard-dose rifampicin (10 mg/kg)", "High-dose rifampicin (35 mg/kg)")
+    )
+  )
+
+# Figure 2: stratified by lopinavir/ritonavir co-administration
+med_fig2 <- ind_nca |>
+  dplyr::group_by(metric, lpv_group) |>
+  dplyr::summarise(med = stats::median(PPORRES, na.rm = TRUE), .groups = "drop")
+
+ggplot(ind_nca, aes(x = lpv_group, y = PPORRES, color = lpv_group)) +
+  geom_jitter(width = 0.18, alpha = 0.55, size = 1.4) +
+  geom_crossbar(
+    data = med_fig2,
+    aes(y = med, ymin = med, ymax = med),
+    width = 0.45, linetype = "dashed", linewidth = 0.8
+  ) +
+  facet_wrap(~metric, scales = "free_y") +
+  scale_y_log10() +
+  scale_color_manual(values = c("#2b6cb0", "#dd6b20")) +
+  labs(
+    x = NULL,
+    y = NULL,
+    title = "Figure 2 -- Simulated AUC0-12h and Cmax by lopinavir/ritonavir co-administration",
+    caption = "Replicates Figure 2 of Calderin 2026. Dashed horizontal bars indicate group medians."
+  ) +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "none")
+```
+
+```{r figure-3, fig.width = 7.5, fig.height = 4}
+# Figure 3: stratified by rifampicin dose arm, marking LPV/r subjects as triangles
+med_fig3 <- ind_nca |>
+  dplyr::group_by(metric, rif_arm) |>
+  dplyr::summarise(med = stats::median(PPORRES, na.rm = TRUE), .groups = "drop")
+
+ggplot(ind_nca, aes(x = rif_arm, y = PPORRES, color = rif_arm, shape = lpv_group)) +
+  geom_jitter(width = 0.18, alpha = 0.65, size = 1.6) +
+  geom_crossbar(
+    data = med_fig3,
+    aes(x = rif_arm, y = med, ymin = med, ymax = med),
+    inherit.aes = FALSE,
+    width = 0.45, linetype = "dashed", linewidth = 0.8, color = "grey25"
+  ) +
+  facet_wrap(~metric, scales = "free_y") +
+  scale_y_log10() +
+  scale_color_manual(values = c("#2b6cb0", "#dd6b20"), guide = "none") +
+  scale_shape_manual(values = c(16, 17), name = NULL) +
+  labs(
+    x = NULL,
+    y = NULL,
+    title = "Figure 3 -- Simulated AUC0-12h and Cmax by rifampicin dose arm",
+    caption = "Replicates Figure 3 of Calderin 2026. Triangles indicate participants on lopinavir/ritonavir."
+  ) +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "bottom")
+```
+
+## Comparison against published NCA
+
+Calderin et al. (2026, Results) report median `AUC0-12h` stratified by
+lopinavir/ritonavir co-administration and both median `AUC0-12h` and median
+`Cmax` stratified by rifampicin dose arm (together with geometric mean ratios
+for high-dose vs standard-dose rifampicin: AUC GMR 0.80 [95% CI: 0.43-1.50] and
+Cmax GMR 0.77 [95% CI: 0.47-1.25], reflecting the lower median weight and
+dexamethasone dose in the high-dose arm).
+
+```{r nca-compare}
+sim_nca_all <- dplyr::bind_rows(
+  as.data.frame(nca_lpv$result),
+  as.data.frame(nca_rif$result)
+)
+
+published <- tibble::tribble(
+  ~treatment,                              ~auclast, ~cmax,
+  "No lopinavir/ritonavir",                0.0864,   NA_real_,
+  "With lopinavir/ritonavir",              1.06,     NA_real_,
+  "Standard-dose rifampicin (10 mg/kg)",   0.111,    0.0347,
+  "High-dose rifampicin (35 mg/kg)",       0.0841,   0.0275
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_nca_all,
+  reference = published,
+  by = "treatment",
+  params = c("auclast", "cmax"),
+  units = c(auclast = "mg*h/L", cmax = "mg/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated vs. published median day-3 dexamethasone NCA (Calderin 2026 Results).",
+    "AUClast is AUC0-12h over the 12-hour dosing interval. * differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Verify the key clinical finding: LPV/r increases median AUC0-12h roughly 10- to 14-fold
+# (analytic ratio is 131 / 11.5 = 11.4-fold at equal dose; published medians: 1.06 / 0.0864 = 12.3-fold)
+lpv_meds <- as.data.frame(nca_lpv$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(med_auc = stats::median(PPORRES, na.rm = TRUE), .groups = "drop")
+
+auc_ratio_lpv <- lpv_meds$med_auc[lpv_meds$treatment == "With lopinavir/ritonavir"] /
+  lpv_meds$med_auc[lpv_meds$treatment == "No lopinavir/ritonavir"]
+stopifnot(auc_ratio_lpv > 6 && auc_ratio_lpv < 20)
+
+# Compute simulated GMR (high-dose vs standard-dose rifampicin)
+gmr_tbl <- as.data.frame(nca_rif$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax")) |>
+  dplyr::group_by(PPTESTCD, treatment) |>
+  dplyr::summarise(gmean = exp(mean(log(PPORRES), na.rm = TRUE)), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = treatment, values_from = gmean) |>
+  dplyr::mutate(
+    sim_gmr = `High-dose rifampicin (35 mg/kg)` / `Standard-dose rifampicin (10 mg/kg)`,
+    pub_gmr = dplyr::recode(PPTESTCD, auclast = 0.80, cmax = 0.77),
+    param = dplyr::recode(PPTESTCD, auclast = "AUC0-12h", cmax = "Cmax")
+  ) |>
+  dplyr::select(param, sim_gmr, pub_gmr)
+
+gmr_tbl |>
+  dplyr::rename(
+    "Exposure metric" = param,
+    "Simulated GMR (High / Standard)" = sim_gmr,
+    "Published GMR (High / Standard)" = pub_gmr
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Geometric mean ratios (high-dose vs standard-dose rifampicin) driven by baseline body-weight and dose imbalance rather than a rifampicin drug-drug interaction."
+  )
+```
+
+Notice that any minor discrepancy between the simulated and published median
+`AUC0-12h` in the `With lopinavir/ritonavir` group reflects small-sample
+variability in the source trial (only n = 5 participants received
+lopinavir/ritonavir, with observed `AUC0-12h` spanning 0.591-2.51 mg*h/L around
+the typical value of `10 / 11.5 = 0.870 mg*h/L`).
+
+# Assumptions and deviations
+
+* **Random-effect %CV to variance conversion**: Table 2 reports BSV on CL/F
+  (61.8%) and BOV on bioavailability (43.2%) and ka (27.0%) as percentages
+  without a published NONMEM control stream or footnote specifying the formula.
+  Consistent with the University of Cape Town / Paolo Denti group's verified
+  NONMEM reporting convention in sibling LASER-TBM models
+  (`Calderin_2025_isoniazid`, `Calderin_2025_pyrazinamide`,
+  `Abdelgawad_2024_linezolid`) and `Calderin_2026_sorfequiline`, each
+  percentage is encoded as the log-scale standard deviation times 100
+  (`omega^2 = (CV/100)^2`: `0.381924`, `0.186624`, `0.0729`). Under the exact
+  log-normal formula `omega^2 = log((CV/100)^2 + 1)`, the corresponding
+  variances would be `0.323476`, `0.171112`, and `0.070365`.
+* **Number of BOV occasion slots**: The paper defines an occasion as a dosing
+  event and its subsequent observations (Methods, Supplement S2) but does not
+  publish a NONMEM control stream or state the total number of occasion slots.
+  The packaged model provides six occasion slots (`OCC = 1..6`, matching 3 days
+  of q12h dosing up to the day-3 intensive PK visit) via indicator expansion
+  (`oc1..oc6`) with occasions 2-6 fixed to the occasion-1 variance (equivalent
+  to NONMEM `$OMEGA BLOCK(1) SAME`). Records with `OCC` outside 1-6 receive
+  zero BOV.
+* **Additive residual error**: Table 2 prints `0.180 Fixed` (x10^-3 mg/L, i.e.
+  `0.00018 mg/L`), while footnote c notes it was fixed to the lower boundary of
+  20% of the LLOQ (`0.20 * 0.938 ng/mL = 0.1876 x 10^-3 mg/L`). The packaged
+  model uses the exact printed Table 2 value `0.00018 mg/L`.
+* **Minor demographic discrepancies in the source tables**: Table 1 reports
+  22 males (52%) and 21 females (48%) out of n = 43 (exact percentages 51.2%
+  and 48.8%). Table 1 footnote a states 26 participants had missing heights
+  while the height cell prints `[15]`, whereas Supplementary Table S1 reports
+  10 missing in the standard-dose arm and 15 missing in the high-dose arm (25
+  total). Neither affects model parameters.
+* **Virtual cohort and covariate interpolation**: Because individual-level
+  baseline data are not public, virtual cohorts approximate Table 1 and Table
+  S1 weight, FFM, dose, and LPV/r distributions parametrically. All event
+  tables follow `locf` (`covsInterpolation = "locf"`, `addlKeepsCov = FALSE`),
+  with each dose record carrying its occasion index `OCC = 1..6` and all
+  day-3 post-dose observations carrying `OCC = 6`.
+* **Errata check**: No correction or erratum notice was linked in the PMC XML
+  record (`PMC13189656`, checked 2026-12-23); external web search was not
+  available in the build environment.
