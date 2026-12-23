@@ -8222,6 +8222,8 @@ navbar:
         href: articles/Winchell_2024_posaconazole.html
       - text: "Posaconazole (vanIersel 2018)"
         href: articles/vanIersel_2018_posaconazole.html
+      - text: "Posaconazole mouse (Lepak 2026)"
+        href: articles/Lepak_2026_posaconazole_mouse.html
       - text: "Posaconazole pbpk (AbdullahKoolmees 2024)"
         href: articles/AbdullahKoolmees_2024_voriconazole_flucloxacillin_ddi.html
       - text: "Posdinemab (PerezRuixo 2025)"
@@ -13274,6 +13276,7 @@ articles:
   - articles/Lei_2026_meropenem
   - articles/Leil_2014_4betaHydroxycholesterol
   - articles/Leil_2021_rheumatoidArthritis_das28_mbma
+  - articles/Lepak_2026_posaconazole_mouse
   - articles/Leroux_2016_cefotaxime
   - articles/Leroux_2018_fluconazole_micafungin
   - articles/Leroux_2021_vancomycin
