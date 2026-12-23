@@ -1212,6 +1212,17 @@ The MTP framework partitions the bacterial population into three states. The ori
 
 ---
 
+## MDS-UPDRS item-level IRT scores
+
+### updrs_item (**canonical MDS-UPDRS single-item ordinal score output of an item-level IRT model**)
+- **Type:** compartment
+- **Role:** Score of one MDS-UPDRS item (0-4 for most items, 0-5 for Hoehn and Yahr stage, 0/1 for the two dyskinesia questions) in an item response theory model; the item is selected by the covariate `ITEM_MDSUPDRS` on the row. It is the rxode2 ordinal endpoint `updrs_item ~ c(p0, p1, p2, p3, p4)`, so the simulated category `k` is score `k - 1` and the categories an item does not have carry probability 0. Not an ODE state; it has no physical units.
+- **Source aliases:** `Y_ij` -- Gottipati 2017 Methods 'Item Response Probabilistic Model'.
+- **Example models:** `Gottipati_2017_parkinson_irt.R` (68-item 2PL graded-response model on one latent disability that rises linearly with time).
+- **Notes:** A total or part score is the sum of item scores across the rows of one visit, computed after simulation. Distinct from `d_updrs`, the continuous change from baseline in a total UPDRS score. The model's expected item score is the algebraic output `escore`.
+
+---
+
 ## PANSS schizophrenia symptom score
 
 ### panss (**canonical Positive and Negative Syndrome Scale total-score output**)

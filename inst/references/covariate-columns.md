@@ -10512,6 +10512,16 @@ readable.
 - **Example models:** `Valitalo_2017_morphine.R` (DDMODEL00000247; switches the IRT graded-response discrimination / difficulty parameters per row).
 - **Notes:** Specific scope because the integer-to-item mapping is tied to the Valitalo 2017 NM-TRAN dataset's coding. Other IRT graded-response models in the library (when they are added) may use different integer codings and should register their own canonical (e.g., `ITEM_<study>`) when the codings collide. The COMFORT-B "muscle tension" item is omitted from the Valitalo 2017 coding because it could not be assessed from video recordings.
 
+### ITEM_MDSUPDRS (**canonical for MDS-UPDRS item identifier in item-level IRT models**)
+- **Description:** Item of the Movement Disorder Society-sponsored revision of the Unified Parkinson's Disease Rating Scale (MDS-UPDRS) scored on the observation row, numbered 1-68 in questionnaire order: 1-13 Part I (non-motor experiences of daily living), 14-26 Part II (motor experiences of daily living), 27-59 the Part III motor-examination items (sided items right before left), 60 'were dyskinesias present', 61 'did these movements interfere with ratings', 62 Hoehn and Yahr stage, 63-68 Part IV (motor complications).
+- **Units:** (categorical)
+- **Type:** categorical
+- **Scope:** specific
+- **Reference category:** n/a -- selects per-item discrimination / difficulty parameters rather than acting as a reference contrast.
+- **Source aliases:** item `j` -- Gottipati 2017 ESM Appendix I 'Item -j'.
+- **Example models:** `Gottipati_2017_parkinson_irt.R` (dispatches the 68 2PL graded-response item parameter sets).
+- **Notes:** The `ITEM_<instrument>` form anticipated by the `ITEM` entry, whose integer coding belongs to the Valitalo 2017 pain-assessment dataset. Items 60 and 61 are binary, item 62 has six categories (0-5) and every other item five (0-4). A later MDS-UPDRS IRT model that numbers the items differently must say so here or register its own coding.
+
 ### OBSTYPE (**canonical for VAS observer type**)
 - **Description:** Observer type for visual-analogue-scale pain assessments: 1 = investigator (video-based), 2 = bedside nurse. Used to select between observer-specific VAS difficulty / discrimination THETAs and between observer-specific residual-error SDs. Units: 2 levels.
 - **Units:** (categorical)
