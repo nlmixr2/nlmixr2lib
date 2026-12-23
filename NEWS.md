@@ -2,6 +2,8 @@
 
 # development version
 
+- Add van Valkengoed 2026 P-glycoprotein expression-activity QSP model ([doi:10.1007/s10928-025-10015-6](https://doi.org/10.1007/s10928-025-10015-6)) -- in vitro MDCKII-MDR1 transwell P-gp efflux kinetics (seven substrates).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
