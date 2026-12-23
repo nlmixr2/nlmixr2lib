@@ -5134,7 +5134,7 @@ so `buildModelDb()` aborts on it.
 - A unit built from symbols with `*`, `/`, parentheses and `^` exponents
   (integer or decimal): `L/h`, `1/(nM*h)`, `ug*h/mL`, `L/h/kg^0.75`,
   `1/(ng/mL)`. Symbols are listed in `.nlmixr2libConventionsStatic`:
-  `labelUnitPrefixable` (g, L, mol, M, m, s, Da, Eq, osm, IU, U, V, Pa, Hz,
+  `labelUnitPrefixable` (g, L, mol, M, m, s, Da, Eq, osm, IU, U, V, A, Pa, Hz,
   cal, J, W, Gy, Bq, Ci) with one SI prefix from `labelUnitPrefixes`
   (f p n u m c d k M G; ASCII `u` for micro); `labelUnitUnprefixable` (min, h,
   day, week, month, year, mmHg, cmH2O, degC, ppm, TCID50, K); counted entities
