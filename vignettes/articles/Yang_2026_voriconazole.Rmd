@@ -122,7 +122,7 @@ cl_by_hand <- with(scenarios, 3.33 * (AGE / 70)^-0.54 * (WT / 55)^0.92 *
 ev_cl <- tidyr::expand_grid(id = seq_len(nrow(scenarios)), make_regimen(200, 168)) |>
   dplyr::left_join(dplyr::mutate(scenarios, id = dplyr::row_number()), by = "id") |>
   dplyr::arrange(id, time, dplyr::desc(evid))
-sim_cl <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_cl, returnType = "data.frame")
+sim_cl <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_cl, omega = NA, returnType = "data.frame")
 cl_model <- sim_cl |> dplyr::filter(time == 168) |> dplyr::pull(cl)
 
 data.frame(scenario = scenarios$scenario, cl_by_hand, cl_model) |>
@@ -179,7 +179,7 @@ trough_quantiles <- function(omega2) {
     dplyr::reframe(dplyr::across(c(id, AGE, WT, CRP, ALB, TBILI, CREAT)), make_regimen(maint, 168)) |>
     dplyr::arrange(id, time, dplyr::desc(evid))
   sim <- rxode2::rxSolve(rxode2::zeroRe(mod), ev, params = grid |> dplyr::select(id, lcl),
-                         returnType = "data.frame")
+                         omega = NA, returnType = "data.frame")
   grid |>
     dplyr::select(id, scenario, maint, q) |>
     dplyr::left_join(sim |> dplyr::filter(time == 168) |> dplyr::select(id, Cc), by = "id") |>
@@ -314,7 +314,8 @@ ev_nca <- dplyr::bind_rows(
                 TBILI = ref$TBILI, CREAT = ref$CREAT) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 
-sim_nca <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_nca, keep = "regimen",
+# omega = NA: zeroRe() alone can re-use the omega of the stochastic solve above.
+sim_nca <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_nca, keep = "regimen", omega = NA,
                            rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
 ```
 
