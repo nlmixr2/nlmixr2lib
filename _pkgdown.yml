@@ -3070,6 +3070,8 @@ navbar:
         href: articles/AlZubi_2020_doxorubicin_implant.html
       - text: "Doxorubicin liposomal human qsp (Hendriks 2012)"
         href: articles/Hendriks_2012_doxorubicin_liposomal.html
+      - text: "Doxorubicin liposomal mouse (Gombos 2026)"
+        href: articles/Gombos_2026_doxorubicin_liposomal_mouse.html
       - text: "Doxorubicin liposomal mouse qsp (Hendriks 2012)"
         href: articles/Hendriks_2012_doxorubicin_liposomal.html
       - text: "Doxorubicin mdamb231 pd (McKenna 2017)"
@@ -12542,6 +12544,7 @@ articles:
   - articles/Goggin_2004_emfilermin
   - articles/Golubovic_2019_sirolimus
   - articles/Golzaryan_2025_lu177psmaIT_pbpk
+  - articles/Gombos_2026_doxorubicin_liposomal_mouse
   - articles/Gomeni_2019_methylphenidate
   - articles/Gomes_2017_gentamicin
   - articles/Goncalves_2017_primaquine
