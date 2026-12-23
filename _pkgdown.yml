@@ -884,6 +884,8 @@ navbar:
         href: articles/Wilkins_2019_avelumab.html
       - text: "Avelumab (vanderWalt 2025)"
         href: articles/vanderWalt_2025_avelumab.html
+      - text: "Avibactam (BenitezCano 2026)"
+        href: articles/BenitezCano_2026_ceftolozane_tazobactam_ceftazidime_avibactam.html
       - text: "Avibactam (Chen 2025)"
         href: articles/Chen_2025_ceftazidime_avibactam.html
       - text: "Avibactam (Dimelow 2018)"
@@ -1908,6 +1910,8 @@ navbar:
         href: articles/Riccobene_2016_ceftaroline.html
       - text: "Ceftaroline (Riccobene 2017)"
         href: articles/Riccobene_2017_ceftaroline.html
+      - text: "Ceftazidime (BenitezCano 2026)"
+        href: articles/BenitezCano_2026_ceftolozane_tazobactam_ceftazidime_avibactam.html
       - text: "Ceftazidime (Bulitta 2010)"
         href: articles/Bulitta_2010_ceftazidime.html
       - text: "Ceftazidime (Chen 2025)"
@@ -1978,6 +1982,8 @@ navbar:
         href: articles/Mi_2022_ceftiofur.html
       - text: "Ceftobiprole (Cojutti 2023)"
         href: articles/Cojutti_2023_ceftobiprole.html
+      - text: "Ceftolozane (BenitezCano 2026)"
+        href: articles/BenitezCano_2026_ceftolozane_tazobactam_ceftazidime_avibactam.html
       - text: "Ceftolozane (Chandorkar 2015)"
         href: articles/Chandorkar_2015_ceftolozane_tazobactam.html
       - text: "Ceftolozane (Cojutti 2025)"
@@ -9938,6 +9944,8 @@ navbar:
         href: articles/Li_2015_taspoglutide_mbma.html
       - text: "Taurine rat (CatalanLatorre 2018)"
         href: articles/CatalanLatorre_2018_taurine_rat.html
+      - text: "Tazobactam (BenitezCano 2026)"
+        href: articles/BenitezCano_2026_ceftolozane_tazobactam_ceftazidime_avibactam.html
       - text: "Tazobactam (Chandorkar 2015)"
         href: articles/Chandorkar_2015_ceftolozane_tazobactam.html
       - text: "Tazobactam (CohenWolkowiez 2014)"
@@ -11742,6 +11750,7 @@ articles:
   - articles/Bender_2014_trastuzumabEmtansine_mechanistic
   - articles/Bender_2014_trastuzumabEmtansine_reduced
   - articles/Bender_2024_mosunetuzumab
+  - articles/BenitezCano_2026_ceftolozane_tazobactam_ceftazidime_avibactam
   - articles/Benkali_2010_tacrolimus
   - articles/Benson_2010_bhma_mouse
   - articles/Benson_2010_reboxetine_hnet_binding
