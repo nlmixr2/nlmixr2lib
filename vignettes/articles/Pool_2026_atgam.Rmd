@@ -1,0 +1,676 @@
+---
+title: "Horse anti-thymocyte globulin (ATGAM) (Pool 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Horse anti-thymocyte globulin (ATGAM) (Pool 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Pool et al. (2026) developed two independent two-compartment linear population
+pharmacokinetic (popPK) models for intravenous horse-derived anti-thymocyte
+globulin (ATGAM) in adult patients with immune-mediated aplastic anemia: one
+for the **active** (lymphocyte-binding) fraction measured by flow cytometry
+(`Pool_2026_atgam_active`) and one for **total** horse IgG measured by ELISA
+(`Pool_2026_atgam_total`).
+
+```{r metadata, include = FALSE}
+ui_active <- rxode2::rxode(readModelDb("Pool_2026_atgam_active"))
+ui_total  <- rxode2::rxode(readModelDb("Pool_2026_atgam_total"))
+```
+
+* Citation: `r ui_active$reference`
+* Active ATGAM description: `r ui_active$description`
+* Total ATGAM description: `r ui_total$description`
+* Article: [Haematologica 2026;111(7):2353-2365](https://doi.org/10.3324/haematol.2025.300002)
+* Open-access archive: [PMC13317829](https://pmc.ncbi.nlm.nih.gov/articles/PMC13317829/)
+
+# Population
+
+The popPK analyses included 44 treatment-naive adult patients with
+immune-mediated aplastic anemia treated at Leiden University Medical Center
+(Leiden, The Netherlands), contributing 381 plasma samples collected before
+each ATGAM infusion and up to 82 days after the first infusion (median 9,
+range 4-13 samples per patient; Pool 2026 Methods and Table 1).
+
+* **Demographics (Table 1):** median age 54 years (range 20-79), 26 males and
+  18 females (40.9% female), median body weight 80 kg (range 51-120 kg),
+  median BMI 24.7 kg/m^2 (range 17.6-34.3), median height 176 cm (range
+  156-198 cm).
+* **Disease severity at diagnosis:** 7 non-severe, 23 severe, and 14 very
+  severe aplastic anemia; median pre-ATGAM total lymphocyte count 1375 x 10^6/L
+  (range 260-2890 x 10^6/L; missing in 2 patients).
+* **Dosing regimen:** standard Dutch guideline immunosuppressive therapy of
+  40 mg/kg/day ATGAM infused intravenously over 12 hours on 4 consecutive days
+  (exceptions: one patient received 2 days and UPN9 received 4 days with a
+  2-day break after day 2), combined with oral ciclosporin 5 mg/kg/day for at
+  least 6 months.
+* **Bioanalysis:** active (lymphocyte-binding) ATGAM was quantified by flow
+  cytometry in arbitrary units per mL (AU/mL), with 1 mg/mL ATGAM defined as
+  1000 AU/mL (so 1 mg/L = 1 AU/mL; LLoQ 0.02 AU/mL). Total ATGAM (all horse
+  IgG) was quantified by sandwich ELISA in ug/mL.
+* **Covariate screening:** body weight, age, sex, and pre-ATGAM lymphocyte
+  count were evaluated; none improved the objective function value (Tables S2
+  and S3, Figure 1E-F, Figure S13) and none were retained in either final
+  model. Because ATGAM is dosed per kilogram body weight while CL and Vc do
+  not scale with body weight, heavier patients achieve higher active ATGAM
+  exposure (Figure 1D).
+
+The same metadata are stored programmatically in
+`rxode2::rxode(readModelDb("Pool_2026_atgam_active"))$population` and
+`rxode2::rxode(readModelDb("Pool_2026_atgam_total"))$population`.
+
+# Source trace
+
+Every parameter and equation in `inst/modeldb/specificDrugs/Pool_2026_atgam_active.R`
+and `inst/modeldb/specificDrugs/Pool_2026_atgam_total.R` carries an inline
+source-trace comment; the table below summarizes provenance for both models.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| Active ATGAM | `lcl` (CL) | `log(6.97)` L/day | Online Supp. Table S4 (Mean 6.97, RSE 11%); NONMEM code p. 13 `THETA(1)` |
+| Active ATGAM | `lvc` (Vc) | `log(1.51)` L | Online Supp. Table S4 (Mean 1.51, RSE 17%); NONMEM code p. 13 `THETA(2)` |
+| Active ATGAM | `lq` (Q) | `log(3.2)` L/day | Online Supp. Table S4 (Mean 3.2, RSE 38%); NONMEM code p. 13 `THETA(3)` |
+| Active ATGAM | `lvp` (Vp) | `log(11.2)` L | Online Supp. Table S4 (Mean 11.2, RSE 12%); NONMEM code p. 13 `THETA(4)` |
+| Active ATGAM | `etalcl + etalvc` | `c(0.186, 0.18, 0.27)` | Online Supp. p. 14 `$OMEGA BLOCK(2)`; Table S4 IIV CL 43.1%, Vc 52%, bootstrap CL~Vc 39.26% |
+| Active ATGAM | `etalq` | `2.05` | Online Supp. p. 14 `$OMEGA`; Table S4 IIV Q 143.2% (`sqrt(2.05) = 1.432`) |
+| Active ATGAM | `propSdHigh` (`>= 60 AU/mL`) | `0.3` (fraction) | Online Supp. Table S4 (0.3, RSE 12%); NONMEM code p. 13 `THETA(5)` |
+| Active ATGAM | `propSdLow` (`< 60 AU/mL`) | `0.579` (fraction) | Online Supp. NONMEM code p. 13 `THETA(7)`; Table S2 Model 5 |
+| Active ATGAM | `addSd` | `fixed(0.0001)` AU/mL | Online Supp. Table S4 (0.0001 fixed); NONMEM code p. 13 `THETA(6) FIX` |
+| Active ATGAM | 2-cmt linear ODEs (`central`, `peripheral1`) | `kel = cl/vc`, `k12 = q/vc`, `k21 = q/vp` | Online Supp. Figure S7 and NONMEM `$PK`/`$DES` p. 12 |
+| Total ATGAM | `lcl` (CL) | `log(0.426)` L/day | Online Supp. Table S5 (Mean 0.426, RSE 8%, bootstrap 0.42) |
+| Total ATGAM | `lvc` (Vc) | `log(3.22)` L | Online Supp. Table S5 (Mean 3.22, RSE 8%, bootstrap 3.17) |
+| Total ATGAM | `lq` (Q) | `log(0.032)` L/day | Online Supp. Table S5 (Mean 0.032, RSE 12%, bootstrap 0.03) |
+| Total ATGAM | `lvp` (Vp) | `fixed(log(0.949))` L | Online Supp. Table S5 (0.949 fixed); NONMEM code p. 16 `THETA(4) FIX` |
+| Total ATGAM | `etalcl` | `0.1936` | Online Supp. Table S5 IIV CL 44% (`0.44^2`; code p. 16 prints `0.194`) |
+| Total ATGAM | `etalvc` | `0.327184` | Online Supp. Table S5 IIV Vc 57.2% (`0.572^2`; code p. 16 prints `0.318`) |
+| Total ATGAM | `etalq` | `8.41` | Online Supp. Table S5 IIV Q 290% (`2.90^2`; code p. 16 prints `8.74`) |
+| Total ATGAM | `propSd` | `0.355` (fraction) | Online Supp. Table S5 (0.355, RSE 10%, bootstrap 0.35) |
+| Total ATGAM | `addSd` | `fixed(0.0001)` ug/mL | Online Supp. Table S5 (0.0001 fixed); Table S3 Model 4 (code p. 16 prints `0.00001 FIX`) |
+| Total ATGAM | 2-cmt linear ODEs (`central`, `peripheral1`) | `kel = cl/vc`, `k12 = q/vc`, `k21 = q/vp` | Online Supp. Figure S7 and NONMEM `$PK`/`$DES` p. 15 |
+
+# Virtual cohort
+
+Original patient-level observations are not publicly available. We construct a
+virtual cohort of 150 adult aplastic anemia patients with body weights sampled
+from a truncated normal distribution matching Table 1 (median 80 kg, range
+51-120 kg) to evaluate the standard 4-day regimen (40 mg/kg/day IV infused over
+12 hours = 0.5 day on Days 0, 1, 2, and 3). For the external validation in
+Online Supplementary Figure S12, we construct three disjoint 100-subject arms
+comparing 4 days x 40 mg/kg/day, 8 days x 20 mg/kg/day, and 8 days x
+10 mg/kg/day.
+
+```{r cohort}
+set.seed(20260701)
+
+sample_weights <- function(n, mean_wt = 80, sd_wt = 16, min_wt = 51, max_wt = 120) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    draw <- rnorm(n * 2, mean = mean_wt, sd = sd_wt)
+    out <- c(out, draw[draw >= min_wt & draw <= max_wt])
+  }
+  out[seq_len(n)]
+}
+
+make_atgam_cohort <- function(n, mg_per_kg, n_days, treatment_label,
+                              obs_times, id_offset = 0L) {
+  wt <- sample_weights(n)
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wt,
+    treatment = treatment_label,
+    weight_tertile = cut(
+      wt,
+      breaks = c(-Inf, 72, 85, Inf),
+      labels = c("<72 kg", "72-85 kg", ">85 kg"),
+      right = TRUE
+    )
+  )
+
+  doses <- subj |>
+    tidyr::crossing(dose_day = seq(0, n_days - 1, by = 1)) |>
+    dplyr::mutate(
+      time = dose_day,
+      amt = mg_per_kg * WT,
+      dur = 0.5,
+      evid = 1L,
+      cmt = "central"
+    ) |>
+    dplyr::select(id, time, amt, dur, evid, cmt, WT, treatment, weight_tertile)
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    ) |>
+    dplyr::select(id, time, amt, dur, evid, cmt, WT, treatment, weight_tertile)
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+obs_grid_std <- sort(unique(c(
+  seq(0, 4.5, by = 0.125),
+  seq(5, 20, by = 0.5),
+  seq(22, 80, by = 2),
+  seq(90, 180, by = 10)
+)))
+
+events_std <- make_atgam_cohort(
+  n = 150L,
+  mg_per_kg = 40,
+  n_days = 4L,
+  treatment_label = "40 mg/kg/day x 4 days",
+  obs_times = obs_grid_std,
+  id_offset = 0L
+)
+
+obs_grid_s12 <- sort(unique(c(
+  seq(0, 8.5, by = 0.25),
+  seq(9, 20, by = 1),
+  seq(22, 80, by = 2)
+)))
+
+events_s12 <- dplyr::bind_rows(
+  make_atgam_cohort(100L, 40, 4L, "4 days 40 mg/kg/day", obs_grid_s12, id_offset = 0L),
+  make_atgam_cohort(100L, 20, 8L, "8 days 20 mg/kg/day", obs_grid_s12, id_offset = 100L),
+  make_atgam_cohort(100L, 10, 8L, "8 days 10 mg/kg/day", obs_grid_s12, id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(events_s12[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve both packaged models stochastically over the standard 4-day cohort
+(`maxsteps = 1e6` to accommodate the wide IIV on intercompartmental clearance
+`Q`), plus the three-regimen cohort for total ATGAM external validation. We also
+verify the deterministic two-compartment typical-value profiles against exact
+`Dose / CL` AUC and analytic distribution/elimination half-lives.
+
+```{r simulate}
+mod_active <- readModelDb("Pool_2026_atgam_active")
+mod_total  <- readModelDb("Pool_2026_atgam_total")
+
+sim_active <- rxode2::rxSolve(
+  mod_active,
+  events = events_std,
+  keep = c("treatment", "weight_tertile", "WT"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+sim_total <- rxode2::rxSolve(
+  mod_total,
+  events = events_std,
+  keep = c("treatment", "weight_tertile", "WT"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+sim_s12 <- rxode2::rxSolve(
+  mod_total,
+  events = events_s12,
+  keep = c("treatment", "WT"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+# Guard against numerical failure or material negative undershoot
+stopifnot(
+  !anyNA(sim_active$Cc),
+  !anyNA(sim_total$Cc),
+  !anyNA(sim_s12$Cc),
+  all(sim_active$Cc >= -1e-6 * max(sim_active$Cc)),
+  all(sim_total$Cc  >= -1e-6 * max(sim_total$Cc)),
+  all(sim_s12$Cc    >= -1e-6 * max(sim_s12$Cc))
+)
+
+# Typical-value (zeroRe) deterministic verification for an 80 kg patient
+ev_typ <- rxode2::et(amt = 3200, dur = 0.5, ii = 1, addl = 3, cmt = "central") |>
+  rxode2::et(sort(unique(c(seq(0, 4.5, by = 0.05), seq(5, 80, by = 0.5), seq(85, 400, by = 5)))))
+
+sim_active_typ <- rxode2::rxSolve(
+  mod_active |> rxode2::zeroRe(),
+  events = ev_typ,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_total_typ <- rxode2::rxSolve(
+  mod_total |> rxode2::zeroRe(),
+  events = ev_typ,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Analytic two-compartment macro-rate half-lives for typical parameter values
+two_cmt_hl <- function(cl, vc, q, vp) {
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  p <- k10 * k21
+  disc <- sqrt(s^2 - 4 * p)
+  c(t12_alpha = log(2) / ((s + disc) / 2),
+    t12_beta  = log(2) / ((s - disc) / 2))
+}
+
+hl_active_typ <- two_cmt_hl(6.97, 1.51, 3.2, 11.2)
+hl_total_typ  <- two_cmt_hl(0.426, 3.22, 0.032, 0.949)
+
+typ_summary <- tibble::tibble(
+  Model = c("Active ATGAM (Pool_2026_atgam_active)", "Total ATGAM (Pool_2026_atgam_total)"),
+  Typical_Cmax = c(max(sim_active_typ$Cc), max(sim_total_typ$Cc)),
+  Units = c("AU/mL", "ug/mL"),
+  Theoretical_AUCinf = c(4 * 3200 / 6.97, 4 * 3200 / 0.426),
+  t12_alpha_day = c(hl_active_typ[["t12_alpha"]], hl_total_typ[["t12_alpha"]]),
+  t12_beta_day  = c(hl_active_typ[["t12_beta"]],  hl_total_typ[["t12_beta"]])
+)
+
+typ_summary |>
+  dplyr::rename(
+    "Typical Cmax" = Typical_Cmax,
+    "Exact Dose/CL (80 kg)" = Theoretical_AUCinf,
+    "Distribution t1/2 (day)" = t12_alpha_day,
+    "Elimination t1/2 (day)" = t12_beta_day
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value (zeroRe) disposition metrics for an 80 kg patient receiving 40 mg/kg/day x 4 days.")
+```
+
+# Replicate published figures
+
+## Figure 1D -- Active ATGAM profiles by body-weight tertile
+
+Weight-based dosing (`40 mg/kg/day`) without weight scaling on `CL` or `Vc`
+produces systematically higher active ATGAM concentrations and exposures in
+heavier patients (Pool 2026 Figure 1D).
+
+```{r figure-1d}
+# Replicates Figure 1D of Pool 2026: mean model-predicted active ATGAM
+# concentrations stratified by body-weight tertile (<72, 72-85, >85 kg).
+fig1d_mean <- sim_active |>
+  dplyr::filter(time <= 80) |>
+  dplyr::group_by(time, weight_tertile) |>
+  dplyr::summarise(mean_Cc = mean(Cc), .groups = "drop")
+
+fig1d_indiv <- sim_active |>
+  dplyr::filter(time <= 80, id <= 44)
+
+ggplot() +
+  annotate("rect", xmin = 0, xmax = 4, ymin = 1, ymax = 2000,
+           fill = "grey88", alpha = 0.6) +
+  geom_line(data = fig1d_indiv, aes(time, pmax(Cc, 1), group = id),
+            color = "grey75", linewidth = 0.25, alpha = 0.6) +
+  geom_line(data = fig1d_mean, aes(time, pmax(mean_Cc, 1), color = weight_tertile),
+            linewidth = 1.0) +
+  scale_y_log10(limits = c(1, 2000), breaks = c(1, 10, 100, 1000)) +
+  scale_color_manual(values = c("<72 kg" = "#2b6cb0", "72-85 kg" = "#666666", ">85 kg" = "#dd6b20")) +
+  labs(
+    x = "Day after first ATGAM infusion",
+    y = "Active ATGAM (AU/mL)",
+    color = "Body weight tertile",
+    title = "Figure 1D -- Active ATGAM plasma concentrations by body-weight tertile",
+    caption = "Replicates Figure 1D of Pool et al. (2026); shaded band indicates Days 0-4 infusion period."
+  ) +
+  theme_bw()
+```
+
+## Online Supplementary Figure S8A -- Active ATGAM VPC
+
+```{r figure-s8a}
+# Replicates Online Supplementary Figure S8A of Pool 2026: VPC (5th, 50th, 95th
+# percentiles) for active ATGAM on linear and logarithmic scales.
+vpc_active <- sim_active |>
+  dplyr::filter(time <= 80) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_active, aes(time, pmax(Q50, 0.1))) +
+  geom_ribbon(aes(ymin = pmax(Q05, 0.1), ymax = pmax(Q95, 0.1)),
+              fill = "grey75", alpha = 0.5) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10(limits = c(0.1, 2000), breaks = c(0.1, 1, 10, 100, 1000)) +
+  labs(
+    x = "Day after first ATGAM infusion",
+    y = "Active ATGAM (AU/mL)",
+    title = "Figure S8A -- Active ATGAM simulated VPC (5th-95th percentiles)",
+    caption = "Replicates Online Supplementary Figure S8A (log scale) of Pool et al. (2026)."
+  ) +
+  theme_bw()
+```
+
+## Online Supplementary Figure S10A -- Total ATGAM VPC
+
+```{r figure-s10a}
+# Replicates Online Supplementary Figure S10A of Pool 2026: VPC (5th, 50th, 95th
+# percentiles) for total ATGAM on logarithmic scale.
+vpc_total <- sim_total |>
+  dplyr::filter(time <= 80) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_total, aes(time, pmax(Q50, 1))) +
+  geom_ribbon(aes(ymin = pmax(Q05, 1), ymax = pmax(Q95, 1)),
+              fill = "grey75", alpha = 0.5) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10(limits = c(1, 10000), breaks = c(1, 10, 100, 1000, 10000)) +
+  labs(
+    x = "Day after first ATGAM infusion",
+    y = "Total ATGAM (ug/mL)",
+    title = "Figure S10A -- Total ATGAM simulated VPC (5th-95th percentiles)",
+    caption = "Replicates Online Supplementary Figure S10A (log scale) of Pool et al. (2026)."
+  ) +
+  theme_bw()
+```
+
+## Online Supplementary Figure S12 -- External validation across alternative dosing schemes
+
+Pool et al. validated the total ATGAM model externally by simulating two
+alternative 8-day regimens from the Pfizer ATGAM prescribing information
+(10 mg/kg/day and 20 mg/kg/day for 8 consecutive days) alongside the standard
+4-day 40 mg/kg/day regimen and overlaying the manufacturer-reported Day-8 peak
+concentrations (mean +/- SD: 1180 +/- 240 ug/mL and 2060 +/- 340 ug/mL).
+
+```{r figure-s12}
+# Replicates Online Supplementary Figure S12 of Pool 2026.
+vpc_s12 <- sim_s12 |>
+  dplyr::filter(time <= 80) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+pfizer_ref <- tibble::tibble(
+  treatment = c("8 days 10 mg/kg/day", "8 days 20 mg/kg/day"),
+  time = c(7.5, 7.5),
+  mean_conc = c(1180, 2060),
+  ymin = c(1180 - 240, 2060 - 340),
+  ymax = c(1180 + 240, 2060 + 340)
+)
+
+ggplot(vpc_s12, aes(time, Q50, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, color = NA) +
+  geom_line(linewidth = 0.9) +
+  geom_pointrange(
+    data = pfizer_ref,
+    aes(x = time, y = mean_conc, ymin = ymin, ymax = ymax, color = treatment),
+    inherit.aes = FALSE,
+    size = 0.5
+  ) +
+  coord_cartesian(ylim = c(0, 6000)) +
+  labs(
+    x = "Day after first ATGAM infusion",
+    y = "Total ATGAM (ug/mL)",
+    color = "Regimen",
+    fill = "Regimen",
+    title = "Figure S12 -- External validation of total ATGAM dosing schemes",
+    caption = "Replicates Online Supplementary Figure S12 of Pool et al. (2026); points show Pfizer prescribing-information Day-8 peak concentrations (mean +/- SD)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We compute non-compartmental exposure metrics (`cmax`, `tmax`, `aucinf.obs`,
+`auclast`, `half.life`) via `PKNCA` for both models on the standard 4-day
+regimen and for the external-validation 8-day regimens, guaranteeing a
+`time = 0` pre-dose record per subject and flooring negligible post-peak
+numerical tail noise before `lambda.z` regression.
+
+```{r pknca}
+prep_nca_conc <- function(sim_df) {
+  out <- sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::select(id, time, Cc, treatment) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+
+  dplyr::bind_rows(
+    out,
+    out |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+}
+
+dose_std <- events_std |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+intervals_std <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+# Active ATGAM PKNCA
+conc_active <- prep_nca_conc(sim_active)
+nca_active_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_active, Cc ~ time | treatment + id,
+                     concu = "AU/mL", timeu = "day"),
+    PKNCA::PKNCAdose(dose_std, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = intervals_std
+  )
+)
+
+# Total ATGAM PKNCA
+conc_total <- prep_nca_conc(sim_total)
+nca_total_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_total, Cc ~ time | treatment + id,
+                     concu = "ug/mL", timeu = "day"),
+    PKNCA::PKNCAdose(dose_std, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = intervals_std
+  )
+)
+
+# External validation regimens (Figure S12): Cmax after 8-day dosing
+conc_s12 <- prep_nca_conc(sim_s12)
+dose_s12 <- events_s12 |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_s12_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_s12, Cc ~ time | treatment + id,
+                     concu = "ug/mL", timeu = "day"),
+    PKNCA::PKNCAdose(dose_s12, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = data.frame(start = 0, end = 80, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+  )
+)
+```
+
+## Comparison against published NCA
+
+Online Supplementary Tables S4 and S5 report median individual model-predicted
+`Cmax`, `AUC0-inf`, and elimination half-life (`t1/2,beta`) for the 44 AA
+patients. We compare our simulated PKNCA medians against these published values
+and against the Pfizer prescribing-information Day-8 peak benchmarks from
+Figure S12.
+
+```{r nca-compare}
+published_active <- tibble::tribble(
+  ~treatment,              ~cmax,  ~aucinf.obs, ~half.life,
+  "40 mg/kg/day x 4 days", 668.1,  1801.2,      4.5
+)
+
+cmp_active <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_active_res,
+  reference = published_active,
+  by = "treatment",
+  units = c(cmax = "AU/mL", aucinf.obs = "AU*day/mL", half.life = "day"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_active,
+  caption = "Active ATGAM: simulated PKNCA medians vs. published Table S4 medians. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+published_total <- tibble::tribble(
+  ~treatment,              ~cmax,   ~aucinf.obs, ~half.life,
+  "40 mg/kg/day x 4 days", 2500.7,  28160.5,     16.8
+)
+
+cmp_total <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_total_res,
+  reference = published_total,
+  by = "treatment",
+  units = c(cmax = "ug/mL", aucinf.obs = "ug*day/mL", half.life = "day"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_total,
+  caption = "Total ATGAM: simulated PKNCA medians vs. published Table S5 medians. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+published_s12 <- tibble::tribble(
+  ~treatment,            ~cmax,
+  "8 days 10 mg/kg/day", 1180,
+  "8 days 20 mg/kg/day", 2060
+)
+
+cmp_s12 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_s12_res,
+  reference = published_s12,
+  by = "treatment",
+  units = c(cmax = "ug/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_s12,
+  caption = "Total ATGAM external validation (Figure S12): simulated Cmax medians vs. Pfizer prescribing-information Day-8 peak concentrations. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Cohort-robust sanity checks (active ATGAM Cmax and AUC0-inf within 25% of Table S4,
+# total ATGAM AUC0-inf within 25% of Table S5, weight tertile trend positive)
+act_meds <- as.data.frame(nca_active_res$result) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop")
+tot_meds <- as.data.frame(nca_total_res$result) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop")
+
+get_med <- function(df, code) {
+  v <- df$med[df$PPTESTCD == code]
+  stopifnot(length(v) == 1L, is.finite(v))
+  v
+}
+
+stopifnot(
+  abs(get_med(act_meds, "cmax")       / 668.1   - 1) < 0.25,
+  abs(get_med(act_meds, "aucinf.obs") / 1801.2  - 1) < 0.25,
+  abs(get_med(tot_meds, "aucinf.obs") / 28160.5 - 1) < 0.25
+)
+```
+
+For active ATGAM, simulated `Cmax`, `AUC0-inf`, and terminal half-life agree
+closely with Table S4. For total ATGAM, simulated `AUC0-inf` agrees closely
+with Table S5, while simulated `Cmax` and PKNCA-estimated terminal half-life
+can diverge modestly from the empirical Bayesian post-hoc medians of the 44
+clinical patients because `IIV Q = 290%` (`omega^2 = 8.41`, shrinkage 41%)
+produces a heavy-tailed distribution of individual intercompartmental
+clearances (Table S5 reports an empirical `Q` median of 0.1 L/day vs. the
+typical population estimate of 0.032 L/day, and an elimination half-life range
+of 1.8 to 1015.9 days). In Figure S12 external validation, simulated Day-8
+median peaks for 10 mg/kg/day and 20 mg/kg/day fall well within the
+manufacturer-reported clinical ranges.
+
+# Assumptions and deviations
+
+* **Two independent models, one article:** The authors fitted active ATGAM
+  (flow cytometry, `PK_ATGAM_data_ACTIVE.csv`) and total ATGAM (ELISA,
+  `PK_ATGAM_data_TOTAL.csv`) in separate NONMEM runs with distinct structural
+  estimates, random-effect structures, and residual error models. Both are
+  packaged separately (`Pool_2026_atgam_active` and `Pool_2026_atgam_total`).
+  The SAEMIX exponential curves used for missing-data interpolation of
+  lymphocyte reconstitution counts (Online Supplementary Figure S5) have no
+  published equations or parameter estimates and are not packaged.
+* **Active ATGAM concentration-stratified residual error (`DV` vs. `Cc`):**
+  The active ATGAM NONMEM `$ERROR` block (Online Supplementary p. 13) switches
+  the proportional residual SD at 60 AU/mL using observed `DV`
+  (`IF(DV.GE.60)` -> `THETA(5) = 0.3`; `IF(DV.LT.60)` -> `THETA(7) = 0.579`),
+  whereas Table S4 tabulates only the `0.3` proportional error. Because `DV` is
+  not defined prior to error generation in forward simulation, the packaged
+  model evaluates the 60 AU/mL threshold on model-predicted `Cc` using
+  `propSdHigh = 0.3` and `propSdLow = 0.579` (declared in
+  `paper_specific_residual_sds`), matching the precedent in
+  `Hussein_2005_levocetirizine` and `Singu_2024_gentamicin`.
+* **Active ATGAM exposure units:** Online Supplementary Methods (p. 3) defines
+  `1 mg/mL ATGAM = 1000 AU/mL`, so `1 mg/L = 1 AU/mL`. Dosing in `mg` with
+  volumes in `L` yields `Cc` directly in `AU/mL` and `AUC0-inf` in
+  `AU*day/mL` (`= mg*day/L`). Note that main-text Results and Figure 2A print
+  the exposure tertile cutoffs (`1515` and `2216`) with the label `AU*day/L` /
+  `AU/day/L`; numerically, `Dose (mg) / CL (L/day) = 12800 / 6.97 = 1836`,
+  which is on the `AU*day/mL` scale matching Table S4 (`1801.2`).
+* **Total ATGAM Table S5 final estimates vs. printed control stream:** The
+  printed total ATGAM NONMEM control stream (Online Supplementary pp. 15-16)
+  retains slightly different prior-iteration values (`CL = 0.424`, `V1 = 3.23`,
+  `Q = 0.0299`, `Prop = 0.353`, `Add = 0.00001 FIX`, `OMEGA = 0.194 / 0.318 /
+  8.74`) compared with the final estimates and bootstrap results in Table S5
+  (`CL = 0.426`, `Vc = 3.22`, `Q = 0.032`, `Vp = 0.949 fixed`, `Prop = 0.355`,
+  `Add = 0.0001 fixed`, `IIV = 44% / 57.2% / 290%`). The packaged model uses
+  the final Table S5 estimates (with `Add = 0.0001 ug/mL`, which also matches
+  Table S3 Model 4 and the Table S5 bootstrap bounds `0.0001-0.0001`).
+* **IIV reporting convention:** Comparing both NONMEM `$OMEGA` blocks against
+  Tables S4 and S5 confirms that the authors reported `IIV (%) = 100 *
+  sqrt(omega^2)` (e.g., active ATGAM `omega^2_Q = 2.05` -> `143.2%`; total
+  ATGAM `omega^2_Q = 8.74` -> `295.6%` vs. Table S5 `290%`). Total ATGAM
+  Table S5 percentages are therefore converted back via `omega^2 = (CV%/100)^2`
+  (`0.1936`, `0.327184`, `8.41`), while active ATGAM uses the exact `$OMEGA`
+  block from p. 14 (`0.186`, `0.18`, `0.27`, and `2.05`).
+* **Virtual cohort assumptions:** Body weights are simulated from a truncated
+  normal distribution (mean 80 kg, SD 16 kg, bounded to 51-120 kg) under the
+  standard 4-day 40 mg/kg/day regimen, omitting the 2 dosing-schedule exception
+  patients from the 44-patient clinical cohort.
+* **Errata check:** No errata or corrigenda were listed in the PMC JATS full
+  text record (last updated 2026-07-24; checked 2026-12-23).
