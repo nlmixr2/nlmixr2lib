@@ -9201,15 +9201,16 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Zhang_2025_abemaciclib_qsp.R`.
 - **Notes:** Specific scope; plasma matrix only (see `CP_ABE_NGML`). M20 combines the largest plasma mass share (26%) with a high CSF-to-plasma ratio (0.91) and a CDK6 affinity roughly 4x the parent's (Kd 1.9 vs 8.2 nM), so it is the dominant contributor to CSF CDK6 occupancy in the founding model -- a simulation that omits it will substantially understate the intracranial engagement the paper reports.
 
-### CP_RIB_NGML (**canonical for instantaneous ribociclib plasma concentration as a time-varying target-engagement driver**)
-- **Description:** Instantaneous **total** (not free) plasma concentration of ribociclib (RIB), the CDK4/6 inhibitor, supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in QSP target-engagement models that consume an external ribociclib exposure profile as the driver of reversible drug-CDK4 / drug-CDK6 complex formation. The free CSF concentration that actually drives binding is computed inside `model` as `CP_RIB_NGML * fup * kpuu`, where `fup` is the fraction unbound in plasma and `kpuu` is the CSF-to-plasma **unbound** concentration ratio.
+### CP_RIB_NGML (**canonical for instantaneous total ribociclib plasma concentration as a time-varying PD/QSP driver**)
+- **Description:** Instantaneous **total** (not free) plasma concentration of ribociclib (RIB), the CDK4/6 inhibitor, supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in PD (exposure-response QTcF) and QSP target-engagement models that consume an external ribociclib plasma exposure profile. In `Zhang_2026_ribociclib_qsp.R`, free CSF concentration is computed inside `model` as `CP_RIB_NGML * fup * kpuu`. In `Ji_2026_ribociclib_QTcF.R`, total plasma concentration enters directly as `log(CP_RIB_NGML / 737.6 + 1)`.
 - **Units:** ng/mL
 - **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- after conversion to nmol/L it enters the association limb of the target-engagement ODE `d/dt(complex) = koff/Kd * CDK_free * C_free - koff * complex`. Set to 0 for untreated / pre-dose periods and for placebo arms, which returns both occupancies to 0. Reference values observed (Zhang 2026 Table 2, predicted column, Infante 2016 regimens, Day 18 steady state): Cmin 524 ng/mL and Cmax 1291 ng/mL at 400 mg OD; Cmin 797 / Cmax 2237 at 600 mg OD; Cmin 1456 / Cmax 3720 at 900 mg OD.
+- **Scope:** general
+- **Reference category:** n/a -- set to 0 for untreated / pre-dose periods and placebo arms. Reference values observed: Zhang 2026 Table 2 (Day 18 steady state): Cmin 524 / Cmax 1291 ng/mL at 400 mg OD, Cmin 797 / Cmax 2237 at 600 mg OD, Cmin 1456 / Cmax 3720 at 900 mg OD; Ji 2026 Table 1 / Table 3 (NATALEE 400 mg EBC steady state): geometric mean Cmax 952-1010 ng/mL.
 - **Source aliases:**
   - `C_RIB` (Zhang 2026 Eq 1, defined as "the concentration of free RIB present in CSF"; this register entry carries the TOTAL PLASMA concentration and applies both the fraction unbound and the CSF-to-plasma unbound ratio in-model, because a total plasma concentration is what a PK model returns) -- used in `Zhang_2026_ribociclib_qsp.R`.
-- **Example models:** `Zhang_2026_ribociclib_qsp.R` (drives the CDK4 and CDK6 occupancy limbs in CSF; the free CSF concentration is `kpuu * fup * CP_RIB_NGML` with `fup` = 0.12 and `kpuu` = 1.03 at the 600 mg standard regimen).
+  - `concentration` (Ji 2026 Table 2 and Figure 2, observed time-matched ribociclib plasma concentration in ng/mL) -- used in `Ji_2026_ribociclib_QTcF.R`.
+- **Example models:** `Zhang_2026_ribociclib_qsp.R` (drives the CDK4 and CDK6 occupancy limbs in CSF; the free CSF concentration is `kpuu * fup * CP_RIB_NGML` with `fup` = 0.12 and `kpuu` = 1.03 at the 600 mg standard regimen); `Ji_2026_ribociclib_QTcF.R` (drives the linear mixed-effects log-concentration DeltaQTcF model across EBC and ABC/AC).
 - **Notes:** Specific scope; ribociclib-specific, and bound to the **plasma** (rather than CSF or brain-interstitial) matrix -- the CSF concentration is derived in-model from the published `Kp,uu`, so it must not be supplied through this column. Follows the established `CP_<drug>_<units>` precedent (`CP_ABE_NGML`, `CP_OXY_NGML`, `CP_FBX_NGML`, `CP_LSN_NGML`, `CP_MORPH_NGML`, `CP_EIDD_NGML`, `CP_REM_NGML`, `CP_GLASDEGIB_NGML`). In the source study this profile is produced by a whole-body PK-Sim 9.1 PBPK model whose system-specific parameters came from the built-in PK-Sim database with no organ ODEs, volumes, blood flows or partition coefficients published and no `.pksim5` project deposited; that layer is not reproducible from the available sources and is deliberately not extracted, following the `Liang_2024_osimertinib_qsp` and `Zhang_2025_abemaciclib_qsp` precedents. Downstream users must therefore supply their own ribociclib exposure trajectory and treat the resulting occupancy as conditional on it; `Richardson_2025_ribociclib.R` is an in-library plasma popPK model that can serve that role, though it originates from a different publication. Unlike the abemaciclib sibling, ribociclib has no pharmacologically active metabolites in the source model, so a single parent column is sufficient.
 
 ### DOSE_OBILTOXAXIMAB_MGKG (**canonical for administered obiltoxaximab dose level in mg/kg**)
@@ -16279,6 +16280,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Chigutsa_2026_abemaciclib.R` (selects the non-measurable baseline PFS hazard, 0.0103 vs 0.0157 per week, removes the change-from-baseline tumor-size term from the hazard, and stops the drug effect on the hazard from waning).
 - **Notes:** Orientation follows the source (1 = non-measurable); a model whose source codes measurable disease as 1 uses `1 - RECIST_NONMEASURABLE`. Names the RECIST measurability status rather than the anatomical phenotype, so it also covers non-measurable disease that is not bone-only. Distinct from `MET_BONE`-style site indicators (presence of bone metastases, which a patient with measurable visceral disease may also have) and from the `RESP_*` response indicators.
 
+### TUMTP_NON_EBC (**canonical for non-early breast cancer (advanced breast cancer or advanced solid tumor/lymphoma) vs early breast cancer population indicator**)
+- **Description:** 1 = patient has advanced breast cancer (ABC) or advanced solid tumor/lymphoma (non-early breast cancer); 0 = patient has early breast cancer (EBC, adjuvant setting without detectable distant disease). Time-fixed per subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (early breast cancer).
+- **Source aliases:**
+  - `Population` (`Non-early breast cancer` vs `Early breast cancer` reference) -- used in `Ji_2026_ribociclib_QTcF.R` (Ji 2026 Table 2, pooled 8-study ribociclib PK-QTcF dataset: NATALEE EBC vs AMALEE, MONALEESA-2/-3/-7, X1101, X2101, X2107 ABC/AC).
+- **Example models:** `Ji_2026_ribociclib_QTcF.R` (additive +5.37 ms shift on DeltaQTcF intercept in non-early breast cancer relative to early breast cancer at the same ribociclib plasma concentration; Ji 2026 Table 2, SE 1.29, p < 0.001).
+- **Notes:** Auto-approved member of the `TUMTP_<type>` decomposition family (sibling of `TUMTP_MEL_ADJUVANT`, which likewise separates adjuvant/resected disease with minimal tumor burden from advanced/metastatic cancer). Encodes the exact reference orientation of Ji 2026 Table 2 (`Early breast cancer` = 0, `Non-early breast cancer` = 1) so no sign flip is required.
+
 ## Laboratory / disease-activity
 
 ### ALBR (**canonical for serum albumin normalized to the laboratory's upper limit of normal**)
@@ -20425,6 +20437,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
   - `TRTF` (`TRTF == 2` = yes) -- Schlachter 2026 (CPT Pharmacometrics Syst Pharmacol) Data S1 control stream; Table 1 / Table 4 row 'Previously failed treatments' ('patients for whom two to four classes of conventional oral preventive treatments failed').
 - **Example models:** `Schlachter_2026b_atogepant.R` (founding example; additive shift -0.410 on the shifted-logit combined placebo + atogepant effect on monthly migraine days, and a 0.628-fold multiplier on the time to half of that effect).
 - **Notes:** The migraine member of the `<therapy>_IR` treatment-FAILURE family started by `BIOLOGIC_IR`: it marks failure of a therapy class, not exposure to it. Distinct from an exposure indicator of the "prior preventive migraine medication (yes/no)" kind -- Schlachter 2026 screened such a column (`PRIMED`) separately and did not retain it, and in that cohort every failed-treatment patient was also exposed (Table 1) but most exposed patients had not failed. In Schlachter 2026 the indicator coincides exactly with one study (ELEVATE), so its effect cannot be separated from a study effect; record any such confounding in the per-model notes.
+
+### CONMED_FULVESTRANT (**canonical for concomitant fulvestrant combination-therapy indicator**)
+- **Description:** 1 = the modelled drug is co-administered with fulvestrant (selective estrogen receptor degrader, typically 500 mg IM); 0 = not co-administered with fulvestrant. Time-fixed per subject in parallel-arm combination trials.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (no concomitant fulvestrant; in Ji 2026, 0 on both `CONMED_FULVESTRANT` and `CONMED_ANTINEO_NONE` indicates the non-steroidal aromatase inhibitor [NSAI: letrozole or anastrozole] reference combination).
+- **Source aliases:**
+  - `Combination = Fulvestrant` -- used in `Ji_2026_ribociclib_QTcF.R` (Ji 2026 Table 2, three-level combination partner factor: NSAI [reference], fulvestrant, no combination).
+- **Example models:** `Ji_2026_ribociclib_QTcF.R` (additive -0.60 ms shift on the DeltaQTcF intercept and +2.87 ms shift on the log-concentration slope relative to ribociclib + NSAI; Ji 2026 Table 2).
+- **Notes:** Auto-approved member of the `CONMED_<INN>` family. Forms a mutually exclusive pair with `CONMED_ANTINEO_NONE` in `Ji_2026_ribociclib_QTcF.R` (at most one of the two indicators is 1 for any observation; both 0 encodes the NSAI combination reference arm).
 
 ## Disease / treatment history
 

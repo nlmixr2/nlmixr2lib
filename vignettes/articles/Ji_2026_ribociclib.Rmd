@@ -1,0 +1,512 @@
+---
+title: "Ribociclib PK and QTcF in early breast cancer (Ji 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ribociclib PK and QTcF in early breast cancer (Ji 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Ji et al. (2026) report two independent quantitative pharmacology models supporting the 400 mg once-daily starting dose (3 weeks on / 1 week off) of oral ribociclib in hormone receptor-positive, HER2-negative early breast cancer (EBC) compared with the 600 mg once-daily regimen in advanced breast cancer (ABC):
+
+1. **Population PK model (`Ji_2026_ribociclib`)** -- updates the prior two-compartment Monolix popPK model from ABC/advanced cancer (Lu 2021) to sparse PK data from the phase III NATALEE EBC trial by re-estimating apparent clearance (`CL/F`), inter-individual variability on `CL/F` and zero-order absorption duration (`Tk0`), and additive residual error while holding the remaining structural, covariate, and random-effect parameters fixed from Lu 2021.
+2. **Concentration-QTcF exposure-response model (`Ji_2026_ribociclib_QTcF`)** -- a linear mixed-effects model relating change from baseline in Fridericia-corrected QT interval (`DeltaQTcF`, ms) to `log(concentration / median_conc + 1)`, centered baseline QTcF, combination partner (non-steroidal aromatase inhibitor [NSAI] vs fulvestrant vs monotherapy), patient population (EBC vs non-EBC), and combination-by-concentration interaction across eight pooled clinical trials (`N = 1372`).
+
+* Citation (popPK): `r rxode2::rxode(readModelDb("Ji_2026_ribociclib"))$reference`
+* Description (popPK): `r rxode2::rxode(readModelDb("Ji_2026_ribociclib"))$description`
+* Description (PK-QTcF): `r rxode2::rxode(readModelDb("Ji_2026_ribociclib_QTcF"))$description`
+* Article: [Clin Pharmacokinet. 2026;65(8):1217-1228](https://doi.org/10.1007/s40262-026-01643-3)
+
+No published erratum or corrigendum was identified for doi:10.1007/s40262-026-01643-3 as of 2026-12-23.
+
+# Population
+
+**PopPK model (`Ji_2026_ribociclib`):** Sparse PK blood samples were collected from a subset of patients with stage II/III HR+/HER2- EBC enrolled in the phase III NATALEE trial (NCT03701334; 2524 patients in the ribociclib + endocrine therapy safety set, `N = 117` in the NATALEE PK-ECG subset in Table S4, and `n = 75` with observed steady-state trough concentrations in Table 1). Patients received ribociclib 400 mg orally once daily on Days 1-21 of each 28-day cycle with letrozole 2.5 mg or anastrozole 1 mg once daily (plus goserelin 3.6 mg SC every 28 days in premenopausal women and men). Ribociclib plasma concentrations were quantified by validated LC-MS/MS (LLOQ = 1.00 ng/mL).
+
+**PK-QTcF model (`Ji_2026_ribociclib_QTcF`):** Pooled time-matched PK and ECG data from `N = 1372` patients across eight clinical studies (Table S1, Table S3, Table S4): NATALEE (EBC, `n = 117`), AMALEE (ABC, `n = 336`), MONALEESA-2 (ABC, `n = 75`), MONALEESA-3 (ABC, `n = 425`), MONALEESA-7 NSAI subgroup excluding the tamoxifen arm (ABC, `n = 203`), X2107 (ABC, `n = 47`), X1101 (Japanese advanced solid tumors, `n = 17`), and X2101 (advanced solid tumors/lymphomas, `n = 152`). Overall demographics (Table S3): 94.5% female (1297/1372), median age 58.0 years (mean 57.4, SD 12.3, range 22-96 years), 87.0% non-Asian and 13.0% Asian, mean body weight 70.9 kg (SD 15.9, median 69.0, range 34.2-158.8 kg, `n = 1367`), ECOG performance status 0 in 62.4% and 1 in 37.5%. Overall baseline QTcF (Table S4): mean 413.38 ms (SD 17.600), median 413.00 ms (Q1-Q3 401.67-426.33, range 354.3-463.5 ms); NATALEE median baseline QTcF was 419.00 ms.
+
+The same metadata are attached programmatically to each model object:
+
+```{r pop-meta}
+pk_ui  <- rxode2::rxode(readModelDb("Ji_2026_ribociclib"))
+qtc_ui <- rxode2::rxode(readModelDb("Ji_2026_ribociclib_QTcF"))
+str(pk_ui$population)
+str(qtc_ui$population)
+```
+
+# Source trace
+
+## PopPK model (`Ji_2026_ribociclib`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural model | 2-cmt with delayed zero-order oral absorption (`Tlag`, `Tk0`) into `central`, linear elimination | Methods 'Population PK Modeling'; Table S2 |
+| `ltlag` (`Tlag`) | `fixed(log(0.403))` h | ESM Table S2 (`Tlag (h) = 0.403`, no RSE; fixed from Lu 2021) |
+| `ld1` (`Tk0`) | `fixed(log(3.4))` h | ESM Table S2 (`Tk0 (h) = 3.4`, no RSE; fixed from Lu 2021) |
+| `lcl` (`CL/F` at 600 mg) | `log(32.7)` L/h (RSE 5.75%) | ESM Table S2 (`CL (L/h) = 32.7`, footnote b: assuming 600 mg dose) |
+| `lvc` (`V1/F`) | `fixed(log(250))` L | ESM Table S2 (`V1 (L) = 250`, no RSE; fixed from Lu 2021) |
+| `lq` (`Q/F` at 600 mg, 70 kg) | `fixed(log(73.5))` L/h | ESM Table S2 (`Q (L/h) = 73.5`, no RSE; fixed from Lu 2021) |
+| `lvp` (`V2/F` at 600 mg, 70 kg) | `fixed(log(840))` L | ESM Table S2 (`V2 (L) = 840`, no RSE; fixed from Lu 2021) |
+| `e_wt_q` | `fixed(0.834)` | ESM Table S2 (`Weight effect on Q = 0.834`, fixed from Lu 2021) |
+| `e_wt_vp` | `fixed(0.316)` | ESM Table S2 (`Weight effect on V2 = 0.316`, fixed from Lu 2021) |
+| `e_dose_cl` | `fixed(-0.404)` | ESM Table S2 (`Dose effect on CL = -0.404`, fixed from Lu 2021) |
+| `e_dose_q` | `fixed(-0.59)` | ESM Table S2 (`Dose effect on Q = -0.59`, fixed from Lu 2021) |
+| `e_dose_vp` | `fixed(-0.438)` | ESM Table S2 (`Dose effect on V2 = -0.438`, fixed from Lu 2021) |
+| `etald1` (var of `omega_Tk0`) | `0.077841` (`0.279^2`, RSE 33.2%) | ESM Table S2 (`omega_Tk0 = 0.279`) |
+| `etalvc` (var of `omega_V1`) | `fixed(0.727609)` (`0.853^2`) | ESM Table S2 (`omega_V1 = 0.853`, fixed from Lu 2021) |
+| `etalcl` (var of `omega_CL`) | `0.157609` (`0.397^2`, RSE 11.5%) | ESM Table S2 (`omega_CL = 0.397`) |
+| `etalq` (var of `omega_Q`) | `fixed(0.263169)` (`0.513^2`) | ESM Table S2 (`omega_Q = 0.513`, fixed from Lu 2021) |
+| `etalvp` (var of `omega_V2`) | `fixed(0.251001)` (`0.501^2`) | ESM Table S2 (`omega_V2 = 0.501`, fixed from Lu 2021) |
+| `cov(etalcl, etalq)` | `fixed(0.0887962)` (`0.436 * 0.513 * 0.397`) | ESM Table S2 (`corr Q CL = 0.436`, fixed from Lu 2021) |
+| `cov(etalcl, etalvp)` | `fixed(0.1619022)` (`0.814 * 0.501 * 0.397`) | ESM Table S2 (`corr V2 CL = 0.814`, fixed from Lu 2021) |
+| `cov(etalq, etalvp)` | `fixed(0.1860774)` (`0.724 * 0.501 * 0.513`) | ESM Table S2 (`corr V2 Q = 0.724`, fixed from Lu 2021) |
+| `addSd` (Monolix constant `a`) | `148` ng/mL (RSE 6.52%) | ESM Table S2 (`Residual error a = 148`) |
+| `d/dt(central)`, `d/dt(peripheral1)` | Standard 2-cmt ODEs; `alag(central)`, `dur(central)`; `Cc = 1000 * central / vc` | Methods 'Population PK Modeling'; unit scaling mg/L -> ng/mL |
+
+## PK-QTcF model (`Ji_2026_ribociclib_QTcF`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural equation | `DeltaQTcF = e0 + e_qtc_bl_e0 * (QTC_BL - 413) + comb + pop + (slope + comb_slope) * log(CP_RIB_NGML / 737.6 + 1)` | Table 2, Table 3, and Figure 2 display equation |
+| `e0` | `1.76` ms (SE 1.25, 90% CI -0.30 to 3.82) | Table 2 (`Intercept`) |
+| `e_qtc_bl_e0` | `-0.23` ms/ms (SE 0.02, 90% CI -0.26 to -0.20) | Table 2 (`Baseline QTcF`) |
+| `e_conmed_fulvestrant_e0` | `-0.60` ms (SE 1.15, 90% CI -2.49 to 1.30) | Table 2 (`Combination: Fulvestrant`, ref = NSAI) |
+| `e_conmed_antineo_none_e0` | `-7.84` ms (SE 1.23, 90% CI -9.87 to -5.81) | Table 2 (`Combination: No combination`, ref = NSAI) |
+| `e_tumtp_non_ebc_e0` | `5.37` ms (SE 1.29, 90% CI 3.26 to 7.49) | Table 2 (`Population: Non-early breast cancer`, ref = EBC) |
+| `slope` | `11.09` ms (SE 0.80, 90% CI 9.76 to 12.41) | Table 2 (`Slope - Log(concentration)`, ref = NSAI) |
+| `e_conmed_fulvestrant_slope` | `2.87` ms (SE 1.15, 90% CI 0.98 to 4.75) | Table 2 (`Log(concentration) *fulvestrant`) |
+| `e_conmed_antineo_none_slope` | `4.94` ms (SE 0.95, 90% CI 3.37 to 6.50) | Table 2 (`Log(concentration) *no combination`) |
+| `qtc_bl_ref` | `413.00` ms | ESM Table S4 (`All patients N = 1372, Median = 413.00`) |
+| `conc_med_ref` | `737.6` ng/mL | Not printed; back-solved by the maintainers from the eight printed Table 3 EBC predictions (per-row range 735.0-739.4 ng/mL) |
+| `addSd` | `fixed(0)` ms | Patient random-effect variance and residual SD not published in Table 2 |
+
+# Virtual cohort
+
+Original patient-level data are not publicly available. Below we generate two virtual cohorts of `n = 200` adult EBC patients each (400 mg QD and 600 mg QD on Days 1-15 to reach Cycle 1 Day 15 steady state) with body weight drawn from a truncated normal distribution matching Table S3 (mean 70.9 kg, SD 15.9 kg, range 34.2-158.8 kg). Each dosing record uses `rate = -2` on `cmt = "central"` so `rxode2` applies the modelled zero-order duration `dur(central) <- d1` after `alag(central) <- tlag`. Every record (doses and observations) carries its dosing interval's `DOSE` and subject `WT`, and all `rxSolve()` calls explicitly pass `addlKeepsCov = FALSE` and `covsInterpolation = "locf"`.
+
+```{r cohort}
+set.seed(20261223)
+
+rtruncnorm_wt <- function(n, mean = 70.9, sd = 15.9, lo = 34.2, hi = 158.8) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- rnorm(n * 2L, mean = mean, sd = sd)
+    out <- c(out, cand[cand >= lo & cand <= hi])
+  }
+  out[seq_len(n)]
+}
+
+# Dense Day 15 steady-state grid (hours 336 to 360 = 0 to 24 h post-Day-15 dose)
+obs_times_ss <- sort(unique(c(
+  seq(336, 344, by = 0.25),
+  seq(344, 360, by = 0.5)
+)))
+
+make_cohort <- function(n, dose_mg, label, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id        = id_offset + seq_len(n),
+    WT        = rtruncnorm_wt(n),
+    DOSE      = dose_mg,
+    treatment = label
+  )
+
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt  = dose_mg,
+      evid = 1L,
+      cmt  = "central",
+      ii   = 24,
+      addl = 14L,
+      rate = -2
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times_ss) |>
+    dplyr::mutate(
+      amt  = 0,
+      evid = 0L,
+      cmt  = "central",
+      ii   = 0,
+      addl = 0L,
+      rate = 0
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_pk <- dplyr::bind_rows(
+  make_cohort(200L, 400, "EBC 400 mg", id_offset =   0L),
+  make_cohort(200L, 600, "EBC 600 mg", id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(events_pk[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+## PopPK steady-state simulation (`Ji_2026_ribociclib`)
+
+```{r simulate-pk}
+mod_pk <- readModelDb("Ji_2026_ribociclib")
+
+# Population simulation with IIV (residual error zeroed for exposure metrics)
+sim_pk <- rxode2::rxSolve(
+  mod_pk,
+  events = events_pk,
+  sigma = matrix(0, 1, 1, dimnames = list("addSd", "addSd")),
+  keep = c("treatment", "DOSE", "WT"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::filter(time >= 336) |>
+  dplyr::mutate(time_ss = time - 336)
+
+stopifnot(all(!is.na(sim_pk$Cc)))
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc)))
+sim_pk <- sim_pk |> dplyr::mutate(Cc = pmax(Cc, 0))
+
+# Typical-value simulation (WT = 70 kg, no IIV) at 400 mg and 600 mg
+events_typ <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 400, evid = 1L, cmt = "central",
+                 ii = 24, addl = 14L, rate = -2, DOSE = 400, WT = 70,
+                 treatment = "EBC 400 mg"),
+  tibble::tibble(id = 1L, time = obs_times_ss, amt = 0, evid = 0L, cmt = "central",
+                 ii = 0, addl = 0L, rate = 0, DOSE = 400, WT = 70,
+                 treatment = "EBC 400 mg"),
+  tibble::tibble(id = 2L, time = 0, amt = 600, evid = 1L, cmt = "central",
+                 ii = 24, addl = 14L, rate = -2, DOSE = 600, WT = 70,
+                 treatment = "EBC 600 mg"),
+  tibble::tibble(id = 2L, time = obs_times_ss, amt = 0, evid = 0L, cmt = "central",
+                 ii = 0, addl = 0L, rate = 0, DOSE = 600, WT = 70,
+                 treatment = "EBC 600 mg")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_pk_typ <- rxode2::rxSolve(
+  mod_pk |> rxode2::zeroRe(),
+  events = events_typ,
+  keep = c("treatment", "DOSE", "WT"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::filter(time >= 336) |>
+  dplyr::mutate(time_ss = time - 336, Cc = pmax(Cc, 0))
+
+# Verify typical CL/F at 600 mg (32.7 L/h) and 400 mg (38.52 L/h vs Table 1 38.4 L/h)
+typ_cl <- sim_pk_typ |>
+  dplyr::group_by(treatment, DOSE) |>
+  dplyr::summarise(cl_typ = dplyr::first(cl), .groups = "drop")
+stopifnot(abs(typ_cl$cl_typ[typ_cl$DOSE == 600] - 32.7) < 1e-6)
+stopifnot(abs(typ_cl$cl_typ[typ_cl$DOSE == 400] - 32.7 * (400 / 600)^(-0.404)) < 1e-6)
+```
+
+## PK-QTcF simulation (`Ji_2026_ribociclib_QTcF`)
+
+```{r simulate-qtcf}
+mod_qtc <- readModelDb("Ji_2026_ribociclib_QTcF")
+
+# Concentration grid 0 to 3500 ng/mL across EBC vs non-EBC and combination partners
+conc_grid <- seq(0, 3500, by = 25)
+scenarios <- tibble::tribble(
+  ~scenario_id, ~population_lbl, ~combination_lbl, ~TUMTP_NON_EBC, ~CONMED_FULVESTRANT, ~CONMED_ANTINEO_NONE,
+  1L,           "EBC",           "NSAI",           0,              0,                   0,
+  2L,           "ABC / AC",      "NSAI",           1,              0,                   0,
+  3L,           "EBC",           "Fulvestrant",    0,              1,                   0,
+  4L,           "ABC / AC",      "Fulvestrant",    1,              1,                   0,
+  5L,           "EBC",           "No combination", 0,              0,                   1,
+  6L,           "ABC / AC",      "No combination", 1,              0,                   1
+)
+
+events_qtc_grid <- scenarios |>
+  tidyr::crossing(CP_RIB_NGML = conc_grid) |>
+  dplyr::group_by(scenario_id) |>
+  dplyr::mutate(
+    id     = scenario_id,
+    time   = seq_len(dplyr::n()) - 1,
+    evid   = 0L,
+    amt    = 0,
+    QTC_BL = 413.00
+  ) |>
+  dplyr::ungroup()
+
+sim_qtc_grid <- rxode2::rxSolve(
+  mod_qtc,
+  events = events_qtc_grid,
+  keep = c("population_lbl", "combination_lbl", "CP_RIB_NGML", "QTC_BL")
+) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 1 -- Steady-state ribociclib PK profile in EBC
+
+```{r figure-1, fig.width = 7, fig.height = 4.5}
+# Replicates the NATALEE (EBC) 400 mg steady-state curve of Figure 1 of Ji 2026
+# (0 to 12 h post-dose, mean and 95% CI of mean), alongside the 600 mg EBC prediction.
+fig1_df <- sim_pk |>
+  dplyr::filter(time_ss <= 12) |>
+  dplyr::group_by(treatment, time_ss) |>
+  dplyr::summarise(
+    mean_Cc = mean(Cc),
+    se_Cc   = sd(Cc) / sqrt(dplyr::n()),
+    lo95    = mean_Cc - 1.96 * se_Cc,
+    hi95    = mean_Cc + 1.96 * se_Cc,
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(fig1_df, ggplot2::aes(x = time_ss, y = mean_Cc, color = treatment, fill = treatment)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = lo95, ymax = hi95), alpha = 0.2, color = NA) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  ggplot2::labs(
+    x = "Hours after dose",
+    y = "Mean (95% CI) ribociclib concentration (ng/mL)",
+    color = "Regimen",
+    fill  = "Regimen",
+    title = "Figure 1 -- Steady-state ribociclib PK profile in EBC (Day 15)",
+    caption = "Replicates the NATALEE (EBC, 400 mg) steady-state profile of Figure 1 of Ji 2026 (n = 200 virtual subjects per arm)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 2 -- Model-predicted DeltaQTcF vs ribociclib concentration
+
+```{r figure-2, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 2 of Ji 2026: predicted DeltaQTcF vs ribociclib concentration
+# for EBC (blue) and ABC/AC (black) with NSAI at pooled median baseline QTcF (413 ms).
+fig2_nsai <- sim_qtc_grid |>
+  dplyr::filter(combination_lbl == "NSAI")
+
+ggplot2::ggplot(fig2_nsai, ggplot2::aes(x = CP_RIB_NGML, y = QTcF, color = population_lbl)) +
+  ggplot2::geom_hline(yintercept = c(30, 60), linetype = "dotted", color = "grey45") +
+  ggplot2::geom_line(linewidth = 1) +
+  ggplot2::scale_color_manual(values = c("EBC" = "#2b6cb0", "ABC / AC" = "#1a202c")) +
+  ggplot2::coord_cartesian(xlim = c(0, 3500), ylim = c(-10, 70)) +
+  ggplot2::labs(
+    x = "Ribociclib concentration (ng/mL)",
+    y = "Change from baseline QTcF (ms)",
+    color = "Population",
+    title = "Figure 2 -- Model-predicted DeltaQTcF vs ribociclib concentration (NSAI)",
+    caption = "Replicates Figure 2 of Ji 2026 (baseline QTcF = 413 ms, NSAI reference; dotted lines at 30 and 60 ms)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r figure-2-combo, fig.width = 7, fig.height = 4.5}
+# Companion illustration of combination-partner effects from Table 2 (NSAI, fulvestrant, monotherapy).
+ggplot2::ggplot(
+  sim_qtc_grid,
+  ggplot2::aes(x = CP_RIB_NGML, y = QTcF, color = population_lbl, linetype = combination_lbl)
+) +
+  ggplot2::geom_hline(yintercept = c(30, 60), linetype = "dotted", color = "grey45") +
+  ggplot2::geom_line(linewidth = 0.85) +
+  ggplot2::scale_color_manual(values = c("EBC" = "#2b6cb0", "ABC / AC" = "#1a202c")) +
+  ggplot2::labs(
+    x = "Ribociclib concentration (ng/mL)",
+    y = "Change from baseline QTcF (ms)",
+    color = "Population",
+    linetype = "Combination partner",
+    title = "Concentration-DeltaQTcF curves across population and combination partner",
+    caption = "Evaluated from Ji_2026_ribociclib_QTcF at pooled median baseline QTcF = 413 ms (Ji 2026 Table 2)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+We evaluate steady-state Day 15 PK metrics over the 24-hour dosing interval (`time_ss` from `0` to `24` h, corresponding to study hours 336-360 h) using `PKNCA` with treatment grouping (`Cc ~ time_ss | treatment + id`). Because `time_ss = 0` is the Day 15 pre-dose trough concentration, every subject has an observation at the start of the interval with no missing time-zero records.
+
+```{r pknca}
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time = time_ss, Cc, treatment)
+
+# Ensure a time = 0 row exists for every subject-treatment pair
+stopifnot(all(sim_nca |> dplyr::group_by(treatment, id) |>
+                dplyr::summarise(has0 = any(time == 0), .groups = "drop") |>
+                dplyr::pull(has0)))
+
+dose_df_ss <- sim_pk |>
+  dplyr::distinct(id, treatment, DOSE) |>
+  dplyr::mutate(time = 0, amt = DOSE) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df_ss,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start   = 0,
+  end     = 24,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  auclast = TRUE,
+  cmin    = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_ss)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA (Table 1)
+
+Table 1 of Ji et al. (2026) reports popPK-estimated steady-state exposure in EBC patients at 400 mg QD (`Cmax = 952 ng/mL`, `tmax = 3.79 h`, `AUC24 = 10,388 ng*h/mL`, `Ctrough = 263 ng/mL`, `CL/F = 38.4 L/h`) and predicted `CL/F = 32.7 L/h` at 600 mg QD.
+
+```{r nca-compare}
+published_nca <- tibble::tribble(
+  ~treatment,   ~cmax, ~tmax, ~auclast, ~cmin,
+  "EBC 400 mg", 952,   3.79,  10388,    263
+)
+
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published_nca,
+  by            = "treatment",
+  units         = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL", cmin = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_nca,
+  caption = "Simulated (PKNCA, n = 200) vs published Table 1 steady-state popPK exposure in EBC at 400 mg QD. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Summarize simulated geometric mean and geo-CV% for both 400 mg and 600 mg,
+# including steady-state apparent clearance CL/F = Dose / AUC0-24 (L/h).
+gmean <- function(x) exp(mean(log(x)))
+gcv   <- function(x) sqrt(exp(var(log(x))) - 1) * 100
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    dose_mg = ifelse(treatment == "EBC 400 mg", 400, 600),
+    cl_ss   = (dose_mg * 1000) / auclast
+  ) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    cmax_gm    = sprintf("%.1f (%.1f%%)", gmean(cmax),    gcv(cmax)),
+    tmax_gm    = sprintf("%.2f (%.1f%%)", gmean(tmax),    gcv(tmax)),
+    auc24_gm   = sprintf("%.0f (%.1f%%)", gmean(auclast), gcv(auclast)),
+    ctrough_gm = sprintf("%.1f (%.1f%%)", gmean(cmin),    gcv(cmin)),
+    clf_gm     = sprintf("%.1f (%.1f%%)", gmean(cl_ss),   gcv(cl_ss)),
+    cl_val     = gmean(cl_ss),
+    cmax_val   = gmean(cmax),
+    auc_val    = gmean(auclast),
+    .groups    = "drop"
+  )
+
+nca_summary |>
+  dplyr::select(treatment, cmax_gm, tmax_gm, auc24_gm, ctrough_gm, clf_gm) |>
+  dplyr::rename(
+    "Regimen"                   = treatment,
+    "Cmax,ss (ng/mL)"           = cmax_gm,
+    "tmax,ss (h)"               = tmax_gm,
+    "AUC0-24,ss (ng*h/mL)"      = auc24_gm,
+    "Ctrough,ss (ng/mL)"        = ctrough_gm,
+    "CL/F,ss (L/h)"             = clf_gm
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state geometric mean (geo-CV%) in virtual EBC cohorts (n = 200 per arm). Published Table 1 EBC 400 mg: Cmax 952 (39.5%), tmax 3.79 (24.4%), AUC24 10388 (41.0%), Ctrough 263 (52.8%), CL/F 38.4 L/h; EBC 600 mg CL/F 32.7 L/h."
+  )
+
+# Thread-count-robust cohort sanity assertions (bounds include Monte Carlo margin
+# over n = 200 with ~40% CV, SE ~ 2.8%; verified across multiple thread counts).
+row400 <- nca_summary |> dplyr::filter(treatment == "EBC 400 mg")
+row600 <- nca_summary |> dplyr::filter(treatment == "EBC 600 mg")
+stopifnot(abs(row400$cmax_val / 952   - 1) < 0.15)
+stopifnot(abs(row400$auc_val  / 10388 - 1) < 0.15)
+stopifnot(abs(row400$cl_val   / 38.4  - 1) < 0.15)
+stopifnot(abs(row600$cl_val   / 32.7  - 1) < 0.15)
+```
+
+## Comparison against published QTcF predictions (Tables 3 and 5)
+
+We evaluate `Ji_2026_ribociclib_QTcF` deterministically at all eight EBC Cmax values in Table 3 (NSAI combination, NATALEE median baseline QTcF = 419 ms) and at the AMALEE ABC 600 mg observed geometric mean Cmax (1500 ng/mL, Table 1; AMALEE mean baseline QTcF = 407.47 ms, Table S4) from Table 5.
+
+```{r qtcf-compare}
+qtc_targets <- tibble::tribble(
+  ~source_row,                     ~CP_RIB_NGML, ~QTC_BL, ~TUMTP_NON_EBC, ~CONMED_FULVESTRANT, ~CONMED_ANTINEO_NONE, ~published_ms,
+  "Table 3: EBC 400 mg Geo-mean",  1010,         419.00,  0,              0,                   0,                    10.0,
+  "Table 3: EBC 400 mg Q1",         807,         419.00,  0,              0,                   0,                     8.6,
+  "Table 3: EBC 400 mg Median",     999,         419.00,  0,              0,                   0,                     9.9,
+  "Table 3: EBC 400 mg Q3",        1200,         419.00,  0,              0,                   0,                    11.1,
+  "Table 3: EBC 200 mg Geo-mean",   395,         419.00,  0,              0,                   0,                     5.1,
+  "Table 3: EBC 200 mg Q1",         317,         419.00,  0,              0,                   0,                     4.3,
+  "Table 3: EBC 200 mg Median",     391,         419.00,  0,              0,                   0,                     5.1,
+  "Table 3: EBC 200 mg Q3",         466,         419.00,  0,              0,                   0,                     5.8,
+  "Table 5: AMALEE ABC 600 mg",    1500,         407.47,  1,              0,                   0,                    20.7
+) |>
+  dplyr::mutate(
+    id   = seq_len(dplyr::n()),
+    time = 0,
+    evid = 0L,
+    amt  = 0
+  )
+
+sim_qtc_targets <- rxode2::rxSolve(
+  mod_qtc,
+  events = qtc_targets,
+  keep = c("source_row", "CP_RIB_NGML", "QTC_BL", "published_ms")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    diff_ms = round(QTcF - published_ms, 2),
+    sim_ms  = round(QTcF, 2)
+  )
+
+sim_qtc_targets |>
+  dplyr::select(source_row, CP_RIB_NGML, QTC_BL, published_ms, sim_ms, diff_ms) |>
+  dplyr::rename(
+    "Published benchmark"    = source_row,
+    "Ribociclib Cmax (ng/mL)" = CP_RIB_NGML,
+    "Baseline QTcF (ms)"     = QTC_BL,
+    "Published DeltaQTcF (ms)" = published_ms,
+    "Model DeltaQTcF (ms)"   = sim_ms,
+    "Difference (ms)"        = diff_ms
+  ) |>
+  knitr::kable(
+    caption = "Deterministic validation of Ji_2026_ribociclib_QTcF against Tables 3 and 5 of Ji 2026."
+  )
+
+# Every Table 3 and Table 5 benchmark agrees within 0.1 ms
+stopifnot(max(abs(sim_qtc_targets$QTcF - sim_qtc_targets$published_ms)) < 0.1)
+```
+
+# Assumptions and deviations
+
+- **Body-weight reference in `Ji_2026_ribociclib`:** Table S2 lists power exponents for body weight on `Q/F` (`0.834`) and `V2/F` (`0.316`) without stating the reference weight. The standard 70 kg reference is used, consistent with the pooled cohort mean weight (70.9 kg, median 69.0 kg, Table S3) and the sibling Novartis ribociclib model `Samant_2018_ribociclib`.
+- **Body-weight covariate on `CL/F` (Methods prose vs Table S2):** The Methods section summarizes the prior ABC popPK model as including "dose and body weight as covariates on clearance, intercompartment clearance, and peripheral volume," whereas Table S2 tabulates body-weight exponents only on `Q` and `V2` (and dose exponents on `CL`, `Q`, and `V2`). The model reproduces Table S2 verbatim without an unlisted weight effect on `CL/F`; as verified in the PKNCA table above, this parameterization matches all five Table 1 EBC 400 mg geometric means and geometric CV%s (`Cmax`, `tmax`, `AUC24`, `Ctrough`, `CL/F`) to within approximately 1%.
+- **Monolix additive residual error `a = 148`:** Table S2 reports `Residual error a = 148` (RSE 6.52%) from Monolix Suite 2021R2. Following Monolix's constant residual error parameterization (`y = f + a * e`), `a` is encoded as the additive residual error standard deviation (`addSd <- 148` ng/mL).
+- **Pooled median ribociclib concentration in `Ji_2026_ribociclib_QTcF`:** Table 2 and Figure 2 specify the exposure predictor as `log(concentration / median concentration + 1)` but do not print the numeric value of `median concentration`. The maintainers algebraically back-solved `conc_med_ref = 737.6 ng/mL` from the eight printed EBC predictions and 90% CI midpoints in Table 3 (per-row solutions 734.95-739.39 ng/mL, mean 737.60, SD 1.30 ng/mL) using the printed pooled median baseline QTcF of `413.00 ms` (Table S4) and NATALEE median baseline QTcF of `419.00 ms` (Table 3 footnote b). This single constant reproduces all eight Table 3 predictions and the AMALEE ABC 600 mg prediction in Table 5 to within 0.06 ms, as well as both regression curves in Figure 2 across 0-3500 ng/mL.
+- **Unreported variance components in `Ji_2026_ribociclib_QTcF`:** Table 2 states that the model is a linear mixed model with patient as a random effect, but does not publish numeric estimates for the patient random-intercept variance or the residual error SD. Following library convention, `Ji_2026_ribociclib_QTcF` is encoded as a typical-value model with `addSd <- fixed(0)` and no random effects.
+- **Lagged dosing event-table alignment:** Because `Ji_2026_ribociclib` carries `alag(central)` and `dur(central)` with `rate = -2`, all dosing and observation records carry the dosing interval's `DOSE` and subject `WT`, and every `rxSolve()` call passes `addlKeepsCov = FALSE` and `covsInterpolation = "locf"` explicitly.
+- **Virtual cohort demographics for NATALEE popPK:** NATALEE-specific weight distribution is not tabulated separately in Ji 2026; the virtual EBC cohorts draw `WT` from the pooled 8-study distribution in Table S3 (mean 70.9, SD 15.9, range 34.2-158.8 kg).

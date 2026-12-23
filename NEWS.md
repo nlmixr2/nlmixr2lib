@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Ji 2026 ribociclib population PK and concentration-QTcF models ([doi:10.1007/s40262-026-01643-3](https://doi.org/10.1007/s40262-026-01643-3)) -- adults with HR+/HER2- early breast cancer (NATALEE popPK) and pooled early/advanced breast cancer and advanced cancer (PK-QTcF; registers `CONMED_FULVESTRANT` and `TUMTP_NON_EBC` and promotes `CP_RIB_NGML` to general scope).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
