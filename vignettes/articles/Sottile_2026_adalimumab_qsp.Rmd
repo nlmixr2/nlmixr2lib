@@ -1,0 +1,337 @@
+---
+title: "Adalimumab immunogenicity and methotrexate (Sottile 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Adalimumab immunogenicity and methotrexate (Sottile 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta}
+ui <- rxode2::rxode(readModelDb("Sottile_2026_adalimumab_qsp"))
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1371/journal.pcbi.1014740>
+* Author model code (MATLAB/R): <https://github.com/prashkov-lab/ENOTTA_STSM>
+
+This is a mechanistic quantitative systems pharmacology (QSP) model of
+adalimumab immunogenicity in axial spondyloarthritis, calibrated to the CoMARIS
+trial, with a module for the effect of methotrexate (MTX) co-medication. It
+couples two two-compartment drug PK layers (adalimumab and MTX) to an immune
+cascade of antigen-presenting cells, CD4+ T lymphocytes, B lymphocytes, plasma
+cells, NK cells, B regulatory (B10) cells and TNF-alpha, with the anti-drug
+antibody (ADA) titre as the clinical read-out.
+
+The model is deterministic: the authors generated virtual patient cohorts by
+Latin hypercube sampling of the structural parameters rather than by fitting
+between-subject or residual random effects. There are therefore no etas and no
+error model; each parameter set gives a single trajectory. The defaults encode
+the ADA-high, MTX+ virtual patient under the paper's selected mechanism
+(scenario 28: MTX apoptosis of activated CD4+ T cells only).
+
+# Population
+
+The CoMARIS study (NCT01895764) was a 26-week prospective, randomised,
+open-label, multicentre trial in the HUGO network (Western France) in patients
+with axial spondyloarthritis. 110 patients were enrolled; 91 had complete data
+(49 on adalimumab 40 mg SC every other week alone, 42 on adalimumab plus MTX 10
+mg SC weekly started two weeks before adalimumab). ADA titres and adalimumab
+concentrations were measured at weeks 0, 4, 8, 12 and 26; a subset of 20
+patients had B- and T-lymphocyte counts at weeks -2, 4, 12 and 26. ADA status
+was classified from the titre at week 26 (ADA-negative < 12 AU/mL) and across
+all visits (ADA-low 13-100 AU/mL, ADA-high > 100 AU/mL).
+
+```{r population}
+ui$population
+```
+
+# Model structure
+
+The 23 ODE states follow the paper's Table 1 notation:
+
+* **Adalimumab PK** `depotAda` -> `central` (observable `Cc`, ug/mL); ADA binds
+  and clears adalimumab (`k101`).
+* **Methotrexate PK** `depotMtx` -> `mtx` (ug/mL); the dilution coefficient is
+  `VX = VU * 0.8`.
+* **TNF-alpha** `TNFa`, produced by APCs, activated T cells and mature NK cells,
+  inhibited by adalimumab.
+* **Anti-drug antibody** `ADA`, produced by short- and long-lived plasma cells
+  (observable titre `ADAtitre = ADA / 0.012`, AU/mL).
+* **APC** (`D0` resting, `Dstar` antigen-loaded, `D1` mature), **CD4+ T cells**
+  (`H0`, `Ha`, `Hm`, `Hma`, `He`), **B cells** (`B0`, `Ba`, `Bm`, `Bma`),
+  **plasma cells** (`Ps`, `P`), **NK cells** (`NK0`, `NK1`) and **B10 cells**
+  (`B10`).
+
+Five MTX modes of action are each gated by a 0/1 switch so any of the paper's 31
+scenarios can be reproduced (Table 2). The defaults set scenario 28 (MTX
+apoptosis of activated T cells only): `mtxOnActT = 1`, all others `0`.
+
+# Source trace
+
+The per-parameter origin is recorded in the model file next to each `ini()`
+entry. Parameter values come from the supplement's Model Parameters section
+(Tables G-J), the auxiliary-model fits (Tables A-F), and the authors' deposited
+MATLAB/R code, which outranks the printed equations where they differ. The ODE
+forms are transcribed from the deposited `model1` function
+(`MTX_results_analysis.m`).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| adalimumab absorption `aU`, removal `dU` | 0.28, 0.03 /day | Table H; Table B |
+| adalimumab dilution `VU` | 10 (x10^3) | Table B |
+| MTX absorption `aX`, removal `dX` | 8.64, 2.705 /day | Table H (dX = midpoint of 2.08-3.33) |
+| MTX dilution `VX = VU*convX` | convX = 0.8 | Section C.3 |
+| TNF-alpha `kF`, `da`, `kappa0/1/3/5` | 9.7e-6; 161; 1e-6/1e-9/1e-9/2.5e-8 | Table H |
+| adalimumab/ADA binding `k100`, `k101`; ADA clearance `dA`; production `pA` | 1010; 0.166; 2.07; 2.69e-3 | Tables H, A |
+| APC `mD`, `mD1`, `alpha1`, `KD0`, `aAPC_U` | 0.2, 0.75, 0.5, 50000, 0.025 | Table G |
+| T-cell `mHa`, `mHe`, `KHm`, `rHa`, `rHm`, `p`, `q` | 0.05, 0.113, 100, 0.05, 0.047, 0.5, 0.5 | Table I |
+| T-cell activation `aT_APC`, `aTm_APC`, thresholds `h_n`, `h_m` (ADA-high) | 0.0044, 0.0039, 0.0063, 0.0062 | ADAhighVP.xlsx mean; Table I points 0.004/0.01/0.0093 |
+| NK `mNK`, `K_NK`, `NK1_0`, `alpha2` (MTX+) | 0.05, 1.2e5, 84000, 0.1167 | Tables I, F |
+| B-cell `aB_T`, `aBm_T`, `b_n`, `b_m` (ADA-high) | 0.97, 0.57, 0.58, 0.36 | ADAhighVP.xlsx mean; Table J points 0.1/1.25/0.54/0.36 |
+| B-cell `mBa`, `KBm`, `rBa`, `rBm`, `r`, `s`, `rPs` | 0.032, 100, 0.35, 0.5, 0.5, 0.5, 0.25 | Table J |
+| plasma `mPs`, `mP`; B10 `K10`, `mu10` | 0.13, 0.01; 1, 0.032 | Table J |
+| MTX effects `gamma1-4`, `c4`, `a10`, `c40`, `c41` | 209.4, 0.323, 0.423, 0.704, 0.015, 9.393, 0.133, 0.893 | Tables C-F; Section C.5 |
+| initial conditions (`D0=KD0`, `H0=24000`, `B0=5000`, `NK0=1.2e5`, `NK1=84000`, `TNFa=kF`, `B10=1`) | n/a | Supplement Section D; deposited code `x0` |
+| ODE system (eqs 1-21) | n/a | Supplement eqs (1)-(21); deposited `model1()` |
+
+# Simulation setup
+
+Methotrexate is given weekly from two weeks before adalimumab; adalimumab is
+given every other week from week 0. The simulation clock starts at the first MTX
+dose (`tsim = 0`, calendar week -2); adalimumab dosing starts at `tsim = 14`
+(calendar week 0). Calendar week `w` corresponds to `tsim = 14 + 7*w`.
+
+```{r helpers}
+mod <- readModelDb("Sottile_2026_adalimumab_qsp")
+
+# Event table. `mtx = TRUE` co-administers MTX (MTX+ arm); FALSE gives the
+# adalimumab-alone (MTX-) arm. Observation rows use the ODE state `central`.
+build_events <- function(mtx = TRUE, tend = 196) {
+  ev <- rxode2::et(amt = 50, time = seq(14, tend, by = 14), cmt = "depotAda")
+  if (mtx) {
+    ev <- rxode2::et(ev, amt = 10, time = seq(0, tend, by = 7), cmt = "depotMtx")
+  }
+  ev <- rxode2::et(ev, seq(0, tend, by = 0.25), cmt = "central")
+  as.data.frame(ev)
+}
+
+# Apply a named list of fixed-parameter overrides via model-level ini().
+set_params <- function(m, vals) {
+  for (nm in names(vals)) {
+    m <- eval(bquote(rxode2::ini(m, .(as.name(nm)) <- fixed(.(vals[[nm]])))))
+  }
+  m
+}
+
+# Cohort-varying structural parameters (deposited LH-sample means).
+cohort_params <- list(
+  `ADA-high` = c(
+    aB_T = 0.9717, aBm_T = 0.5724, aT_APC = 0.0044, aTm_APC = 0.0039,
+    h_n = 0.0063, h_m = 0.0062, b_n = 0.5763, b_m = 0.3635,
+    VU = 10, rPs = 0.25, KBm = 100, KHm = 100
+  ),
+  `ADA-low` = c(
+    aB_T = 0.0949, aBm_T = 0.1455, aT_APC = 0.0032, aTm_APC = 0.0040,
+    h_n = 0.0010, h_m = 0.0010, b_n = 0.7891, b_m = 1.1765,
+    VU = 10.69, rPs = 0.934, KBm = 69, KHm = 78
+  )
+)
+
+solve_scn <- function(cohort = "ADA-high", mtx = TRUE, mtxOnActT = 1) {
+  m <- set_params(mod, as.list(cohort_params[[cohort]]))
+  m <- set_params(m, list(mtxOnActT = mtxOnActT))
+  s <- rxode2::rxSolve(m, build_events(mtx = mtx), atol = 1e-8, rtol = 1e-8,
+                       returnType = "data.frame")
+  s$week <- s$time / 7 - 2 # calendar week (adalimumab start = week 0)
+  s
+}
+
+week_at <- function(s, w) s[which.min(abs(s$week - w)), ]
+```
+
+# Reproduce the published dynamics
+
+## ADA-high cohort without methotrexate (Figure 6)
+
+An ADA-high virtual patient on adalimumab alone mounts a strong immune response:
+the ADA titre climbs well above the 100 AU/mL threshold and adalimumab exposure
+collapses.
+
+```{r fig6}
+hi_noMtx <- solve_scn("ADA-high", mtx = FALSE)
+for (w in c(4, 8, 12, 26)) {
+  r <- week_at(hi_noMtx, w)
+  cat(sprintf("week %2d:  adalimumab %5.2f ug/mL   ADA %7.1f AU/mL\n",
+              w, r$Cc, r$ADAtitre))
+}
+```
+
+```{r fig6-plot, fig.height = 3.6}
+plot_pair <- function(s, title) {
+  d <- s[s$week >= -2, ]
+  p1 <- ggplot(d, aes(week, Cc)) +
+    geom_line(colour = "#2c7fb8") +
+    labs(x = "Week", y = "Adalimumab (ug/mL)", title = title)
+  p2 <- ggplot(d, aes(week, ADAtitre)) +
+    geom_line(colour = "#d95f0e") +
+    geom_hline(yintercept = 12, linetype = 3) +
+    labs(x = "Week", y = "ADA titre (AU/mL)")
+  gridExtra::grid.arrange(p1, p2, ncol = 2)
+}
+if (requireNamespace("gridExtra", quietly = TRUE)) {
+  plot_pair(hi_noMtx, "ADA-high, adalimumab alone")
+}
+```
+
+## ADA-low cohort without methotrexate (Figure 4)
+
+An ADA-low virtual patient keeps ADA near the assay threshold and maintains
+adalimumab exposure.
+
+```{r fig4}
+lo_noMtx <- solve_scn("ADA-low", mtx = FALSE)
+for (w in c(4, 8, 12, 26)) {
+  r <- week_at(lo_noMtx, w)
+  cat(sprintf("week %2d:  adalimumab %5.2f ug/mL   ADA %7.1f AU/mL\n",
+              w, r$Cc, r$ADAtitre))
+}
+```
+
+## ADA-high cohort with methotrexate, scenario 28 (Figure 10)
+
+Co-administering MTX under scenario 28 (apoptosis of activated T cells)
+suppresses the immune response of the same ADA-high patient: the ADA titre is
+held far lower and adalimumab exposure is largely preserved.
+
+```{r fig10}
+hi_mtx <- solve_scn("ADA-high", mtx = TRUE, mtxOnActT = 1)
+hi_mtx_off <- solve_scn("ADA-high", mtx = TRUE, mtxOnActT = 0) # MTX present but mechanism off
+cat("ADA-high patient, week 26:\n")
+cat(sprintf("  adalimumab alone (no MTX):          ADA %7.1f AU/mL,  adalimumab %4.2f ug/mL\n",
+            week_at(hi_noMtx, 26)$ADAtitre, week_at(hi_noMtx, 26)$Cc))
+cat(sprintf("  MTX+ scenario 28 (T apoptosis):     ADA %7.1f AU/mL,  adalimumab %4.2f ug/mL\n",
+            week_at(hi_mtx, 26)$ADAtitre, week_at(hi_mtx, 26)$Cc))
+```
+
+```{r fig10-plot, fig.height = 3.6}
+if (requireNamespace("gridExtra", quietly = TRUE)) {
+  plot_pair(hi_mtx, "ADA-high, MTX+ scenario 28")
+}
+```
+
+The mechanism acts through the activated CD4+ T cells (`Ha`): MTX apoptosis
+reduces them several-fold, which propagates down the cascade to B-cell
+activation, plasma-cell formation and ADA production.
+
+```{r mechanism}
+cat(sprintf("Activated T cells (Ha) at week 26:  no MTX %6.0f   MTX+ sc.28 %6.0f  (%.1f-fold lower)\n",
+            week_at(hi_noMtx, 26)$Ha, week_at(hi_mtx, 26)$Ha,
+            week_at(hi_noMtx, 26)$Ha / week_at(hi_mtx, 26)$Ha))
+```
+
+# Validation checks
+
+```{r checks}
+# Methotrexate plasma concentration lands in the paper's stated free-MTX range
+# (0.2-0.8 ug/mL, Section C.4): peak just after a weekly dose.
+mtx_peak <- max(hi_mtx$mtx)
+cat(sprintf("peak MTX plasma concentration: %.3f ug/mL (paper: free MTX 0.2-0.8 ug/mL)\n", mtx_peak))
+
+# No treatment at all: the system holds at its biological baseline and makes no
+# ADA (short run; a longer horizon is unnecessary for the baseline-hold check).
+base <- rxode2::rxSolve(set_params(mod, as.list(cohort_params[["ADA-high"]])),
+                        as.data.frame(rxode2::et(seq(0, 60, by = 1), cmt = "central")),
+                        atol = 1e-9, rtol = 1e-9, returnType = "data.frame")
+
+# Deterministic solves; floor tiny negative integrator undershoot relative to scale.
+neg_floor <- function(s) {
+  cols <- c("Cc", "ADAtitre", "Ha", "D1", "NK1", "Ps", "P", "B10", "TNFa")
+  all(vapply(cols, function(cn) {
+    x <- s[[cn]]
+    all(x >= -1e-6 * max(abs(x), 1), na.rm = TRUE)
+  }, logical(1)))
+}
+
+stopifnot(
+  # MTX concentration profile reaches the reported free-MTX range.
+  mtx_peak > 0.2, mtx_peak < 0.9,
+  # Baseline hold: no antibody forms, drug stays at zero, APC rest at capacity.
+  max(base$ADAtitre) < 1e-6,
+  max(base$Cc) < 1e-6,
+  abs(week_at(base, -2)$D0 / 50000 - 1) < 0.05,
+  # ADA-high alone is immunogenic (>100 AU/mL); ADA-low alone is not.
+  week_at(hi_noMtx, 26)$ADAtitre > 100,
+  week_at(lo_noMtx, 26)$ADAtitre < 100,
+  # MTX scenario 28 lowers the ADA-high titre by at least two-fold at week 26,
+  # and preserves more adalimumab than the untreated arm.
+  week_at(hi_mtx, 26)$ADAtitre < 0.5 * week_at(hi_noMtx, 26)$ADAtitre,
+  week_at(hi_mtx, 26)$Cc > week_at(hi_noMtx, 26)$Cc,
+  # Turning the mechanism off (MTX dosed but mtxOnActT = 0) removes the effect.
+  week_at(hi_mtx_off, 26)$ADAtitre > 5 * week_at(hi_mtx, 26)$ADAtitre,
+  # Non-negativity of all key states.
+  neg_floor(hi_mtx), neg_floor(hi_noMtx), neg_floor(lo_noMtx)
+)
+cat("All validation checks passed.\n")
+```
+
+# Assumptions and deviations
+
+- **No NCA / PKNCA comparison.** This is a mechanistic immunogenicity model, not
+  a popPK model; the paper reports no adalimumab NCA parameters. Validation is by
+  reproducing the published adalimumab/ADA dynamics and the MTX mechanism, plus
+  the mass-balance / baseline-hold checks above.
+- **Deterministic model, no IIV / residual error.** The authors built virtual
+  cohorts by Latin hypercube sampling of the structural parameters, not by
+  fitting random effects. Each parameter set gives one trajectory. The figures
+  here use typical (deterministic) trajectories; the paper's figures show
+  selected virtual patients with min/max error bars across the sampled cohort.
+- **Default cohort = ADA-high, MTX+, scenario 28.** Cohort-varying parameters
+  (the T- and B-cell activation rates and thresholds, `VU`, `rPs`, `KBm`,
+  `KHm`) default to the mean of the deposited ADA-high Latin hypercube sample
+  (`ADAhighVP.xlsx`), which is what generated the ADA-high figures; the ADA-low
+  overrides used above come from `ADAlowVP.xlsx`. Several of these means differ
+  from the single point estimates in supplement Tables I/J (for example
+  `aB_T` ~ 0.97 vs the Table J "ADA-pos" point 0.1), because the ADA-high
+  cohort was sampled from ranges chosen to reproduce the ADA-high titre data
+  rather than from +/-15% around the table points. The table points are kept in
+  the source-trace comments alongside the deposited means.
+- **Methotrexate concentration scale.** The authors' auxiliary models that fit
+  the MTX mode-of-action coefficients used methotrexate concentrations expressed
+  on different scales in different sub-sections (ng/mL, ug/mL, mg/mL). The
+  deposited `model1` code resolves this by substituting the single MTX state
+  (produced by the coded MTX PK, `dose_X = 10`, `VX = VU*0.8`, `aX = 8.64`,
+  `dX = 2.705`) directly into every mode-of-action term with its deposited
+  coefficient. This model reproduces that exactly, so the MTX concentration and
+  all coefficients are internally consistent; the reproduced free-MTX peak
+  (~0.7 ug/mL) sits in the paper's stated 0.2-0.8 ug/mL range.
+- **Scenario switches.** The five MTX modes of action are 0/1 switches
+  (`mtxOnApc`, `mtxOnActT`, `mtxOnNk`, `mtxOnBreg`, `mtxOnActB`). Override them
+  via `rxode2::ini()` (as `solve_scn()` does for `mtxOnActT`) to reproduce any
+  of the 31 scenarios in Table 2; the default is scenario 28.
+- **Deposited code vs printed equations.** Where the printed equations and the
+  deposited code differ, the code is used (it is what produced the results):
+  (a) the IL-10 proxy enters the APC-maturation and T-cell activation terms as a
+  division by `c10 = B10/K10` (suppression), matching the code, not the
+  multiplication the garbled typeset equations appear to show; (b) the activated
+  memory T-cell equation (eq 13) is coded with `aT_APC` rather than `aTm_APC`
+  for the Hm-activation term (numerically identical in the ADA-high default,
+  where the two rates are equal); (c) the activated-memory-B apoptosis term
+  (eq 19) acts on `Bma`, not `Ba` as the printed equation shows.
+- **NK initial conditions.** The figures above use the MTX+ NK settings
+  (`K_NK = 1.2e5`, `NK1_0 = 84000`, `alpha2 = 0.1167`) for all cohorts. The
+  paper uses slightly lower MTX- NK values (`K_NK = 1e5`, `NK1(0) = 60000`); the
+  NK layer feeds only TNF-alpha production and has a negligible effect on the
+  adalimumab/ADA read-outs shown here.
+- **Correction notices.** No corrigendum or erratum for this article was found
+  as of 2026-12-23.

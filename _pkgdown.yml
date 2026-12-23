@@ -208,6 +208,8 @@ navbar:
         href: articles/Kang_2020_adalimumab.html
       - text: "Adalimumab phase3 extension (Kang 2020)"
         href: articles/Kang_2020_adalimumab.html
+      - text: "Adalimumab qsp (Sottile 2026)"
+        href: articles/Sottile_2026_adalimumab_qsp.html
       - text: "Adebrelimab (Chen 2024)"
         href: articles/Chen_2024_adebrelimab.html
       - text: "Adecatumumab (Cao 2013)"
@@ -14354,6 +14356,7 @@ articles:
   - articles/SoriaChacartegui_2026_tramadol
   - articles/Soto_2014_ampicillin_sulbactam
   - articles/Soto_2020_abrocitinib
+  - articles/Sottile_2026_adalimumab_qsp
   - articles/Sou_2019_quorumSensingInhibitors
   - articles/Sou_2026_siremadlin
   - articles/Soy_2015_benznidazole
