@@ -5050,6 +5050,8 @@ navbar:
         href: articles/Frymoyer_2017_infliximab.html
       - text: "Infliximab (Hanzel 2021)"
         href: articles/Hanzel_2021_infliximab.html
+      - text: "Infliximab (HomsekIlic 2026)"
+        href: articles/HomsekIlic_2026_infliximab.html
       - text: "Infliximab (Marcantonio 2022)"
         href: articles/Marcantonio_2022_efa.html
       - text: "Infliximab (Samuels 2025)"
@@ -5074,6 +5076,18 @@ navbar:
         href: articles/Kim_2025_infliximab.html
       - text: "Infliximab fasanmade pediatric (Kim 2025)"
         href: articles/Kim_2025_infliximab.html
+      - text: "Infliximab mh crp (HomsekIlic 2026)"
+        href: articles/HomsekIlic_2026_infliximab.html
+      - text: "Infliximab mh fcp (HomsekIlic 2026)"
+        href: articles/HomsekIlic_2026_infliximab.html
+      - text: "Infliximab mh leu (HomsekIlic 2026)"
+        href: articles/HomsekIlic_2026_infliximab.html
+      - text: "Infliximab mh lor (HomsekIlic 2026)"
+        href: articles/HomsekIlic_2026_infliximab.html
+      - text: "Infliximab mh plt (HomsekIlic 2026)"
+        href: articles/HomsekIlic_2026_infliximab.html
+      - text: "Infliximab mh pltalb (HomsekIlic 2026)"
+        href: articles/HomsekIlic_2026_infliximab.html
       - text: "Infliximab passot adult (Kim 2025)"
         href: articles/Kim_2025_infliximab.html
       - text: "Infliximab passot pediatric (Kim 2025)"
@@ -12739,6 +12753,7 @@ articles:
   - articles/Holford_1992_tacrine
   - articles/Holze_2021_lysergide
   - articles/Homkham_2019_efavirenz
+  - articles/HomsekIlic_2026_infliximab
   - articles/Honda_2005_carvedilol
   - articles/Honda_2006_mizoribine
   - articles/Hong_2006_amphotericinB_liposomal
