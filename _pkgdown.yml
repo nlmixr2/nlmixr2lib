@@ -342,6 +342,8 @@ navbar:
         href: articles/Li_2026_alvespimycin.html
       - text: "Am7 mouse pbpk (Taddio 2018)"
         href: articles/Taddio_2018_hepatobiliary_transport_pet_pbpk.html
+      - text: "Amantadine horse (Riley 2026)"
+        href: articles/Riley_2026_amantadine_horse.html
       - text: "Amatuximab (Gupta 2016)"
         href: articles/Gupta_2016_amatuximab.html
       - text: "Ambrisentan (Miura 2026)"
@@ -14048,6 +14050,7 @@ articles:
   - articles/Riggs_2013_empagliflozin
   - articles/Riggs_2014_empagliflozin
   - articles/Riglet_2020_mycophenolic_acid
+  - articles/Riley_2026_amantadine_horse
   - articles/Rini_2013_axitinib
   - articles/Rizk_2018_relebactam
   - articles/Robarge_2017_efavirenz
