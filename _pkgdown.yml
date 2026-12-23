@@ -9202,10 +9202,20 @@ navbar:
         href: articles/Abrams_2022_sar442257_qsp.html
       - text: "Sarilumab (Xu 2019)"
         href: articles/Xu_2019_sarilumab.html
+      - text: "Sarilumab (Xu 2026)"
+        href: articles/Xu_2026_sarilumab_pcjia.html
       - text: "Sarilumab anc (Ma 2020)"
         href: articles/Ma_2020_sarilumab_anc.html
+      - text: "Sarilumab anc (Xu 2026)"
+        href: articles/Xu_2026_sarilumab_pcjia.html
       - text: "Sarilumab das28crp (Ma 2020)"
         href: articles/Ma_2020_sarilumab_das28crp.html
+      - text: "Sarilumab jia acr30 (Xu 2026)"
+        href: articles/Xu_2026_sarilumab_pcjia.html
+      - text: "Sarilumab jia acr50 (Xu 2026)"
+        href: articles/Xu_2026_sarilumab_pcjia.html
+      - text: "Sarilumab jia acr70 (Xu 2026)"
+        href: articles/Xu_2026_sarilumab_pcjia.html
       - text: "Sarilumab tocilizumab anc (Kovalenko 2020)"
         href: articles/Kovalenko_2020_sarilumab_tocilizumab_anc.html
       - text: "Sasanlimab (Masters 2026)"
@@ -14936,6 +14946,7 @@ articles:
   - articles/Xu_2025_enrofloxacin_largemouthBass
   - articles/Xu_2026_caspofungin
   - articles/Xu_2026_polymyxinB
+  - articles/Xu_2026_sarilumab_pcjia
   - articles/Xu_2026_vancomycin
   - articles/Yadav_2017_imipenem_aminoglycoside_pseudomonas
   - articles/Yadav_2017_imipenem_tobramycin
