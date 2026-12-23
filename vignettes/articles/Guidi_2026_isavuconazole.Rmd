@@ -1,0 +1,552 @@
+---
+title: "Isavuconazole (Guidi 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Isavuconazole (Guidi 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("Guidi_2026_isavuconazole")
+ui  <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [JAC Antimicrob Resist 2026;8(3):dlag071](https://doi.org/10.1093/jacamr/dlag071) ([PMC13138873](https://pmc.ncbi.nlm.nih.gov/articles/PMC13138873/))
+* Correction (author affiliation only): [JAC Antimicrob Resist 2026;8(5):dlag214](https://doi.org/10.1093/jacamr/dlag214) ([PMC13621177](https://pmc.ncbi.nlm.nih.gov/articles/PMC13621177/))
+
+# Population
+
+The population pharmacokinetic (popPK) model was developed from routine clinical
+therapeutic drug monitoring (TDM) data collected between January 2017 and
+December 2020 across two Swiss university hospitals (Geneva and Lausanne;
+Fungal Infection Network of Switzerland, FUNGINOS). After excluding 3 of 44
+patients due to unavailable or inconsistent dosing histories, **41 adult
+patients** contributed **196 isavuconazole concentrations** (median 4, range
+1-11 samples per patient). Daily doses ranged from 100 to 400 mg (standard
+maintenance dose 200 mg once daily), with 80% of samples obtained during oral
+administration and 20% during intravenous administration.
+
+Baseline demographics and laboratory characteristics (Table 1 of Guidi et al.
+2026) were: median age 61 years (range 20-83), body weight 70 kg (32-137),
+height 171 cm (150-188), BMI 24 kg/m^2 (12-40), and 23 males (56%; 44% female).
+Across the study period, median serum creatinine was 86 umol/L (16-398), total
+bilirubin 6 umol/L (2-98), direct bilirubin 3 umol/L (2-86), and serum albumin
+33 g/L (14-46). Ten patients (24%) had previously received voriconazole and
+three (7%) posaconazole.
+
+External validation was performed in **45 additional patients** from the
+University Hospital of Zurich (centre 3) receiving 200 mg once daily and
+contributing 83 trough concentrations (median 1, range 1-6 per patient),
+yielding an MPE of -3% (95% CI -10% to 5%) and RMSE of 43% after excluding
+three `|CWRES| > 3` samples and one 0.1 mg/L outlier. Exploratory PK-PD
+logistic regression analyses (Table S1; n = 21 efficacy, n = 76 hepatotoxicity)
+showed no statistically significant exposure-response or exposure-toxicity
+relationships and reported no regression coefficients.
+
+The same population summary is available programmatically via
+`rxode2::rxode(readModelDb("Guidi_2026_isavuconazole"))$population`.
+
+# Source trace
+
+Every `ini()` parameter and `model()` equation carries an in-file provenance
+comment in `inst/modeldb/specificDrugs/Guidi_2026_isavuconazole.R`. The table
+below collects all parameter values and model equations in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`TVCL`) | `log(2.3)` (2.3 L/h, RSE 8%) | Guidi 2026 Table 2 (bootstrap 2.3, 95% CI 1.9-2.6) |
+| `lvc` (`TVV` at BMI 25 kg/m^2) | `log(523)` (523 L, RSE 12%) | Guidi 2026 Table 2 (bootstrap 525, 95% CI 406-665) |
+| `lka` (`ka`) | `fixed(log(2.5))` (2.5 1/h FIX) | Guidi 2026 Table 2; Results (gives Tmax = 2.6 h) |
+| `lfdepot` (oral `F`) | `fixed(log(1))` (100%) | Guidi 2026 Results (oral vs IV Delta OFV = 0.0) |
+| `e_bmi_vc` | `fixed(1)` | Guidi 2026 Table 2 equation and Supplement (power fixed at 1) |
+| `etalcl` (`omega_CL`) | `log(1 + 0.37^2)` = 0.1283 (37% CV, RSE 15%, shrinkage 20%) | Guidi 2026 Table 2 (bootstrap 37%, 95% CI 24-48%) |
+| `etalvc` (`omega_V`) | `log(1 + 0.34^2)` = 0.1094 (34% CV, RSE 25%, shrinkage 49%) | Guidi 2026 Table 2 (bootstrap 34%, 95% CI 11-57%) |
+| `propSd` | `0.19` (19%, RSE 31%) | Guidi 2026 Table 2 (bootstrap 19%, 95% CI 7-29%) |
+| `addSd` | `0.73` mg/L (RSE 22%) | Guidi 2026 Table 2 (bootstrap 0.70, 95% CI 0.29-0.94) |
+| `cl <- exp(lcl + etalcl)` | `CL_i = TVCL * exp(eta_CL,i)` | Guidi 2026 Table 2 footnote |
+| `vc <- exp(lvc + etalvc) * (BMI / 25)^e_bmi_vc` | `V_i = TVV * (BMI_i / 25) * exp(eta_V,i)` | Guidi 2026 Table 2 footnote and Supplement |
+| `d/dt(depot)`, `d/dt(central)` | 1-compartment, first-order absorption, linear elimination | Guidi 2026 Results and Table 2 |
+| `Cc ~ add(addSd) + prop(propSd)` | Combined additive + proportional RUV | Guidi 2026 Results and Table 2 |
+
+# Virtual cohort
+
+Original patient-level observations are not publicly available. Following
+Guidi et al. (Methods, "Model-based simulations and virtual TDM study"),
+virtual subjects' BMI values are drawn uniformly across the observed study
+range of 12-40 kg/m^2 (Table 1). Four clinically practical steady-state oral
+once-daily maintenance regimens (100, 200, 300, and 400 mg QD) are simulated
+with 200 virtual patients per arm, alongside deterministic typical-value
+profiles for single-dose oral vs intravenous dosing and BMI sensitivity.
+
+```{r cohort}
+set.seed(20260505)
+
+obs_times_ss <- c(0, 0.25, 0.5, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 12, 16, 20, 24)
+
+make_ss_cohort <- function(n, dose_mg, treatment_label, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id        = id_offset + seq_len(n),
+    BMI       = stats::runif(n, min = 12, max = 40),
+    treatment = treatment_label,
+    dose_mg   = dose_mg
+  )
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      evid = 1L,
+      amt  = dose_mg,
+      cmt  = "depot",
+      ii   = 24,
+      ss   = 1L
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times_ss) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt  = NA_real_,
+      cmt  = "central",
+      ii   = 0,
+      ss   = 0L
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 200L
+events_ss <- dplyr::bind_rows(
+  make_ss_cohort(n_per_arm, 100, "100 mg QD", id_offset =   0L),
+  make_ss_cohort(n_per_arm, 200, "200 mg QD", id_offset = 200L),
+  make_ss_cohort(n_per_arm, 300, "300 mg QD", id_offset = 400L),
+  make_ss_cohort(n_per_arm, 400, "400 mg QD", id_offset = 600L)
+)
+stopifnot(!anyDuplicated(unique(events_ss[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+Steady-state simulations are run with between-subject variability (no residual
+error in `Cc`, matching Figure 1 and the `IPRED_TRUE` / `AUC_TRUE` evaluations
+in Guidi et al. 2026). Tight steady-state tolerances and a raised step budget
+(`maxsteps = 1e6`) ensure accurate integration even for subjects with long
+elimination half-lives.
+
+```{r simulate}
+sim_ss <- rxode2::rxSolve(
+  ui,
+  events   = events_ss,
+  keep     = c("treatment", "BMI", "dose_mg"),
+  rtol     = 1e-8,
+  atol     = 1e-10,
+  ssRtol   = 1e-8,
+  ssAtol   = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_ss$Cc),
+  all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc, na.rm = TRUE))
+)
+```
+
+We also generate deterministic typical-value (`rxode2::zeroRe()`) simulations
+for (1) single-dose 200 mg oral vs 200 mg intravenous bolus at the reference
+BMI of 25 kg/m^2 to verify `Tmax`, terminal half-life, and 100% oral
+bioavailability, and (2) steady-state 200 mg once daily across BMI 15, 25, and
+35 kg/m^2.
+
+```{r simulate-typical}
+ui_typ <- rxode2::zeroRe(ui)
+
+obs_times_sd <- sort(unique(c(
+  seq(0, 6, by = 0.1),
+  seq(6, 48, by = 1),
+  seq(48, 720, by = 6)
+)))
+
+make_sd_typical <- function(id, cmt_dose, treatment_label, bmi = 25) {
+  doses <- tibble::tibble(
+    id = id, time = 0, evid = 1L, amt = 200, cmt = cmt_dose,
+    BMI = bmi, treatment = treatment_label
+  )
+  obs <- tibble::tibble(
+    id = id, time = obs_times_sd, evid = 0L, amt = NA_real_, cmt = "central",
+    BMI = bmi, treatment = treatment_label
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_sd_typ <- dplyr::bind_rows(
+  make_sd_typical(1L, "depot",   "200 mg PO single dose"),
+  make_sd_typical(2L, "central", "200 mg IV single dose")
+)
+
+sim_sd_typ <- rxode2::rxSolve(
+  ui_typ,
+  events   = events_sd_typ,
+  keep     = c("treatment", "BMI"),
+  rtol     = 1e-10,
+  atol     = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+events_bmi_typ <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, BMI = 15, treatment = "BMI 15 kg/m^2"),
+  tibble::tibble(id = 2L, BMI = 25, treatment = "BMI 25 kg/m^2 (ref)"),
+  tibble::tibble(id = 3L, BMI = 35, treatment = "BMI 35 kg/m^2")
+) |>
+  dplyr::group_by(id, BMI, treatment) |>
+  dplyr::group_modify(\(df, keys) {
+    dplyr::bind_rows(
+      tibble::tibble(time = 0, evid = 1L, amt = 200, cmt = "depot", ii = 24, ss = 1L),
+      tibble::tibble(time = obs_times_ss, evid = 0L, amt = NA_real_, cmt = "central", ii = 0, ss = 0L)
+    )
+  }) |>
+  dplyr::ungroup() |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_bmi_typ <- rxode2::rxSolve(
+  ui_typ,
+  events   = events_bmi_typ,
+  keep     = c("treatment", "BMI"),
+  rtol     = 1e-10,
+  atol     = 1e-12,
+  ssRtol   = 1e-10,
+  ssAtol   = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 1: Steady-state 200 mg once daily concentration-time profile
+
+```{r figure-1, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 1 of Guidi et al. (2026): typical profile and 50%/90%
+# prediction intervals (IIV only) under 200 mg once daily oral dosing.
+fig1_df <- sim_ss |>
+  dplyr::filter(treatment == "200 mg QD") |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q25 = stats::quantile(Cc, 0.25, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q75 = stats::quantile(Cc, 0.75, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fig1_df, aes(x = time)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#9ecae1", alpha = 0.45) +
+  geom_ribbon(aes(ymin = Q25, ymax = Q75), fill = "#4292c6", alpha = 0.55) +
+  geom_line(aes(y = Q50), color = "#084594", linewidth = 1.1) +
+  annotate(
+    "segment",
+    x = 24.4, xend = 24.4, y = 2.5, yend = 5.0,
+    color = "grey45", linewidth = 1.6
+  ) +
+  annotate(
+    "segment",
+    x = 24.8, xend = 24.8, y = 4.0, yend = 6.0,
+    color = "black", linewidth = 1.6
+  ) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4), limits = c(0, 25.2)) +
+  coord_cartesian(ylim = c(0, 10)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Isavuconazole concentration (mg/L)",
+    title = "Figure 1 -- Steady-state 200 mg once daily oral profile (50% and 90% PI)",
+    subtitle = "Vertical bars at 24 h: current TDM target (grey, 2.5-5.0 mg/L) and proposed target (black, 4.0-6.0 mg/L)",
+    caption = "Replicates Figure 1 of Guidi et al. (2026) using 200 virtual patients (BMI ~ U[12, 40] kg/m^2, IIV only)."
+  ) +
+  theme_bw()
+```
+
+The simulated median steady-state curve rises slightly after dosing to ~3.8 mg/L
+around 1.5-2 h and declines gently to a trough near 3.4 mg/L at 24 h, with the
+50% PI (~2.6-4.4 mg/L at trough) and 90% PI (~1.8-6.4 mg/L at trough) closely
+matching Figure 1 of Guidi et al. (2026).
+
+## Covariate effect: BMI on steady-state peak-trough fluctuation
+
+```{r figure-bmi, fig.width = 7, fig.height = 4}
+ggplot(sim_bmi_typ, aes(x = time, y = Cc, color = treatment)) +
+  geom_line(linewidth = 1) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Typical isavuconazole concentration (mg/L)",
+    color = NULL,
+    title = "Effect of BMI on typical steady-state 200 mg QD profile",
+    subtitle = "BMI scales central volume linearly (V = 523 * BMI / 25 L); steady-state Cavg = 3.62 mg/L is invariant"
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+## Steady-state NCA across TDM dose regimens (100-400 mg QD)
+
+```{r pknca-ss}
+sim_nca_ss <- sim_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment) so PKNCA anchors AUC0-24 cleanly.
+sim_nca_ss <- dplyr::bind_rows(
+  sim_nca_ss,
+  sim_nca_ss |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj_ss <- PKNCA::PKNCAconc(
+  sim_nca_ss,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+
+dose_df_ss <- events_ss |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj_ss <- PKNCA::PKNCAdose(
+  dose_df_ss,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start   = 0,
+  end     = 24,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE,
+  cav     = TRUE,
+  clast.obs    = TRUE
+)
+
+nca_res_ss <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_ss, dose_obj_ss, intervals = intervals_ss)
+)
+
+nca_ss_summary <- as.data.frame(nca_res_ss$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    q05 = stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = stats::quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(formatted = sprintf("%.2f (%.2f-%.2f)", med, q05, q95)) |>
+  dplyr::select(treatment, PPTESTCD, formatted) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = formatted) |>
+  dplyr::select(treatment, cmax, tmax, clast.obs, auclast, cav)
+
+nca_ss_summary |>
+  dplyr::rename(
+    "Regimen"                = treatment,
+    "Cmax,ss (mg/L)"         = cmax,
+    "Tmax,ss (h)"            = tmax,
+    "Cmin,ss (mg/L)"         = clast.obs,
+    "AUC0-24,ss (mg*h/L)"    = auclast,
+    "Cavg,ss (mg/L)"         = cav
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state PKNCA summary (median [5th-95th percentile], n = 200 per arm)."
+  )
+```
+
+## Single-dose typical-value PKNCA (200 mg PO vs IV at BMI 25 kg/m^2)
+
+```{r pknca-sd}
+sim_nca_sd <- sim_sd_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_obj_sd <- PKNCA::PKNCAconc(
+  sim_nca_sd,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+
+dose_df_sd <- events_sd_typ |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj_sd <- PKNCA::PKNCAdose(
+  dose_df_sd,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_res_sd <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_sd, dose_obj_sd, intervals = intervals_sd)
+)
+```
+
+## Comparison against published benchmarks
+
+Guidi et al. (2026) do not report a conventional single-dose NCA table, but
+report three quantitative benchmarks we can check directly:
+
+1. **Single-dose oral Tmax** (`2.6 h`, Results: `ka` fixed at `2.5 1/h` to
+   achieve `Tmax = 2.6 h`), along with the closed-form single-dose clearance
+   identity `AUC0-inf = Dose / CL = 200 / 2.3 = 86.96 mg*h/L` and terminal
+   half-life `t1/2 = ln(2) * V / CL = 157.6 h` at BMI 25 kg/m^2.
+2. **Oral vs intravenous bioavailability**: `AUC0-inf,PO / AUC0-inf,IV = 1.00`
+   (Results: no difference in bioavailability after oral or IV administration).
+3. **Steady-state 200 mg QD target attainment** (Results, "Model-based
+   simulations and virtual TDM study"): approximately **63%** of virtual
+   patients achieve `Cmin` within `2.5-5.0 mg/L`, and approximately **83%**
+   achieve `AUC_true` (= `Dose / CL`) within `60-233 mg*h/L`.
+
+```{r nca_compare}
+published_sd <- tibble::tribble(
+  ~treatment,              ~tmax, ~aucinf.obs,     ~half.life,
+  "200 mg PO single dose", 2.6,   200 / 2.3,       log(2) * 523 / 2.3,
+  "200 mg IV single dose", 0.0,   200 / 2.3,       log(2) * 523 / 2.3
+)
+
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res_sd,
+  reference     = published_sd,
+  by            = "treatment",
+  units         = c(tmax = "h", aucinf.obs = "mg*h/L", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sd,
+  caption = "Typical-value single-dose simulated vs. published / analytical reference NCA at BMI 25 kg/m^2. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r target-attainment}
+ss_200_nca <- as.data.frame(nca_res_ss$result) |>
+  dplyr::filter(treatment == "200 mg QD", PPTESTCD %in% c("clast.obs", "auclast")) |>
+  tidyr::pivot_wider(id_cols = id, names_from = PPTESTCD, values_from = PPORRES)
+
+pta_cmin <- 100 * mean(ss_200_nca$clast.obs >= 2.5 & ss_200_nca$clast.obs <= 5.0)
+pta_auc  <- 100 * mean(ss_200_nca$auclast >= 60 & ss_200_nca$auclast <= 233)
+
+pta_tbl <- tibble::tibble(
+  Metric          = c("Cmin,ss in 2.5-5.0 mg/L", "AUC0-24,ss in 60-233 mg*h/L"),
+  Published_pct   = c(63, 83),
+  Simulated_pct   = round(c(pta_cmin, pta_auc), 1),
+  Diff_pct_points = round(c(pta_cmin - 63, pta_auc - 83), 1)
+)
+
+pta_tbl |>
+  dplyr::rename(
+    "Target attainment metric (200 mg QD)" = Metric,
+    "Published (%)"                        = Published_pct,
+    "Simulated (%)"                        = Simulated_pct,
+    "Difference (pct pts)"                 = Diff_pct_points
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published steady-state target attainment under standard 200 mg once daily oral dosing (n = 200 virtual patients)."
+  )
+```
+
+```{r assertions}
+# 1. Deterministic single-dose identities (BMI = 25 kg/m^2)
+sd_vals <- as.data.frame(nca_res_sd$result) |>
+  tidyr::pivot_wider(id_cols = treatment, names_from = PPTESTCD, values_from = PPORRES)
+
+po_row <- sd_vals[sd_vals$treatment == "200 mg PO single dose", ]
+iv_row <- sd_vals[sd_vals$treatment == "200 mg IV single dose", ]
+
+stopifnot(
+  nrow(po_row) == 1L,
+  nrow(iv_row) == 1L,
+  abs(po_row$tmax - 2.54) < 0.15,
+  abs(po_row$half.life / (log(2) * 523 / 2.3) - 1) < 0.01,
+  abs(po_row$aucinf.obs / (200 / 2.3) - 1) < 0.01,
+  abs(iv_row$aucinf.obs / (200 / 2.3) - 1) < 0.01,
+  abs(po_row$aucinf.obs / iv_row$aucinf.obs - 1) < 0.01
+)
+
+# 2. Cohort target attainment bounds for n = 200 virtual subjects:
+#    Model-true probabilities are 63.5% (Cmin in [2.5, 5.0]) and 84.7% (AUC in
+#    [60, 233]). Binomial SEs at n = 200 are 3.4 and 2.5 pct pts; +/- 15 pct
+#    pts (>4 SE) holds across arbitrary solver thread counts while still
+#    catching broken dose/CL/V units or mis-scaled IIV.
+stopifnot(
+  pta_cmin >= 48 && pta_cmin <= 78,
+  pta_auc  >= 70 && pta_auc  <= 96
+)
+```
+
+# Assumptions and deviations
+
+- **Published correction verified**: A correction notice for Guidi et al.
+  (2026) was published on 2026-09-29 ([JAC Antimicrob Resist 2026;8(5):dlag214](https://doi.org/10.1093/jacamr/dlag214),
+  PMC13621177, PMID 42812865). Inspection of the full correction confirms it
+  amends only co-author Peter Werner Schreiber's institutional affiliations and
+  does not alter any model parameter, equation, or clinical result. No other
+  correction notices were found in PubMed as of 2026-12-23.
+- **Biological specimen**: The manuscript refers to routine TDM "isavuconazole
+  concentrations" without explicitly stating plasma vs serum in the Methods.
+  `compartmentData$central$specimen` is set to `"plasma"` (matching standard
+  Swiss isavuconazole TDM practice and other isavuconazole models in the
+  library) with `verified = FALSE`.
+- **IIV variance conversion**: Table 2 reports `omega_CL = 37%` CV and
+  `omega_V = 34%` CV for exponential random effects (`exp(eta)`). These are
+  encoded as log-normal variances via `omega^2 = log(1 + CV^2)` (`0.1283` and
+  `0.1094`), reproducing Figure 1 and the published 63% Cmin / 83% AUC target
+  attainment.
+- **Virtual cohort size and plausibility filter**: Guidi et al. simulated
+  10,000 patients per TDM scenario and excluded randomly drawn `(CL, V)` pairs
+  yielding elimination half-lives outside the observed patient range (whose
+  exact numeric bounds were not reported). This vignette simulates 200 patients
+  per dose arm without half-life truncation; simulated target attainment
+  (63.5% Cmin and 84.7% AUC analytically) remains closely aligned with the
+  published 63% and 83%.
+- **Single-dose Tmax**: The Results note that `ka = 2.5 1/h` was fixed to give
+  `Tmax = 2.6 h`. With the base model (`CL = 2.2 L/h`, `V = 550 L`), analytical
+  `Tmax = ln(ka / kel) / (ka - kel) = 2.58 h`; with the final model (`CL = 2.3 L/h`,
+  `V = 523 L` at BMI 25), analytical `Tmax = 2.54 h` (2.5 h on our 0.1-h grid).
+- **AUC units notation**: The paper writes `mg/L/h` for AUC values (e.g.,
+  `60-233 mg/L/h`); dimensionally, `Dose / CL = 200 mg / (2.3 L/h) = 86.96 mg*h/L`,
+  so this vignette uses the dimensionally consistent unit `mg*h/L`.
+- **Exploratory PK-PD models omitted**: The authors performed exploratory
+  logistic regressions of week-6 treatment response (n = 21) and hepatotoxicity
+  (n = 76) on log-transformed Cmin and AUC, finding no statistically significant
+  associations and reporting no regression coefficients; accordingly, only the
+  popPK model is packaged.
