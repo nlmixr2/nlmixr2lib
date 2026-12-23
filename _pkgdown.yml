@@ -34,6 +34,8 @@ navbar:
         href: articles/Abuqayyas_2012_8C2.html
       - text: "8Omethylretusin rat (Liu 2024)"
         href: articles/Liu_2024_spatholobiCaulis.html
+      - text: "A201Fcneurotensin (Yogi 2026)"
+        href: articles/Yogi_2026_neurotensin_fusion_nhp.html
       - text: "ABT 102 (Othman 2013)"
         href: articles/Othman_2013_ABT_102.html
       - text: "ACT451840 (Krause 2016)"
@@ -3876,6 +3878,8 @@ navbar:
         href: articles/Zhang_2024_f53b_pbpk.html
       - text: "F53b mouse pbpk (Zhang 2024)"
         href: articles/Zhang_2024_f53b_pbpk.html
+      - text: "FC5Fcneurotensin (Yogi 2026)"
+        href: articles/Yogi_2026_neurotensin_fusion_nhp.html
       - text: "FCNT kidney cyno (Alidori 2017)"
         href: articles/Alidori_2017_fCNT_primate.html
       - text: "FCNT liver cyno (Alidori 2017)"
@@ -15021,6 +15025,7 @@ articles:
   - articles/Yin_2026_ceftazidime
   - articles/Yip_2021_carbamazepine
   - articles/Ynineb_2025_propofol_remifentanil
+  - articles/Yogi_2026_neurotensin_fusion_nhp
   - articles/Yoneyama_2017_emicizumab
   - articles/Yoneyama_2020_luvadaxistat
   - articles/Yoo_2009_cilostazol
