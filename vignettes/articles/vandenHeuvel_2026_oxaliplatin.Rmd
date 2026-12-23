@@ -1,0 +1,500 @@
+---
+title: "Oxaliplatin (van den Heuvel 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Oxaliplatin (van den Heuvel 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("vandenHeuvel_2026_oxaliplatin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("vandenHeuvel_2026_oxaliplatin"))$description`
+* Article: <https://doi.org/10.1245/s10434-025-18874-6> (open access, PMC12982276)
+
+The paper estimates the absolute bioavailability of oxaliplatin given
+intraperitoneally by electrostatic pressurized intraperitoneal aerosol
+chemotherapy (ePIPAC-OX), using each patient's own intravenous oxaliplatin cycle
+as the reference. The population PK model is printed as NONMEM code in the
+Appendix ("Final model code") with its estimates in Table 5.
+
+# Population
+
+CRC-PIPAC-II was a single-arm, open-label phase 2 trial at two Dutch tertiary
+referral centres (February 2020 - August 2021). Of its 20 chemotherapy-naive
+patients with unresectable colorectal or appendiceal peritoneal metastases, 18
+received an oxaliplatin-based systemic regimen and were evaluable for this
+analysis (Table 1, Table 3): median age 54 years (range 42-70), 56% female,
+median Peritoneal Cancer Index 34 (range 24-39), no renal or hepatic disease.
+Fifteen received CAPOX-bevacizumab (oxaliplatin 130 mg/m^2) and three
+FOLFOX-bevacizumab (85 mg/m^2), each as a 2-h infusion; the first ePIPAC-OX
+(92 mg/m^2 in 150 mL dextrose, nebulised over 5 min, then 25 min of
+electrostatic precipitation at 12 mm Hg) followed 1-4 weeks later.
+Individual doses were 150-325 mg intravenously and 145-185 mg
+intraperitoneally (Table 2). Total plasma and plasma-ultrafiltrate (unbound)
+oxaliplatin were measured by graphite-furnace atomic absorption spectrometry
+at 0, 0.5, 1 and 2 h and at one or two late times after each route.
+
+Body weight and serum albumin were in the analysis data set (`$INPUT`), but
+the paper reports neither; albumin is the only covariate in the final model.
+
+# Model structure
+
+The model is NONMEM `ADVAN4 TRANS4`: a first-order absorption depot (the
+peritoneal cavity), a central and a peripheral compartment. The central
+concentration `CU = A(2) / V2` is the **unbound** concentration. The total
+concentration is computed in `$ERROR` by adding a saturable bound term:
+
+$$C_\text{bound} = \frac{B_\text{max} \cdot \left(1 + 0.0798 \cdot (\text{ALB} - 29)\right) \cdot C_u}{K_d + C_u}, \qquad C_\text{tot} = C_u + C_\text{bound}$$
+
+Unbound records (`FREE = 1`) are predicted by `CU`, total records by `CTOT`,
+each with its own combined additive and proportional error. In the packaged
+model these are `Cu` and `Cc`. Because the bound term saturates once
+`Cu` exceeds `Kd` (0.066 mg/L), total oxaliplatin declines almost linearly
+over the weeks after a dose, while the unbound concentration falls
+bi-exponentially.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure (depot, central, peripheral; S2 = V2) | ADVAN4 TRANS4 | Appendix code `$SUBROUTINE`, `$PK` |
+| Unbound concentration `Cu = central / vc` | CU = F | Appendix code `$ERROR` |
+| Total concentration `Cc = Cu + Bmax * Cu / (Kd + Cu)` | CTOT = CU + CBOUND | Appendix code `$ERROR` |
+| Albumin on Bmax, `1 + e * (ALB - 29)` | ALBBMAX | Appendix code `$ERROR` |
+| `lcl` | 1.44 L/h | Table 5 CL (RSE 6.7%); code THETA(1) 1.43 |
+| `lvc` | 31.1 L | Code THETA(2); Table 5 V2 = 31 L (RSE 12.1%) |
+| `lq` | 20.4 L/h | Table 5 Q (RSE 11.2%); code THETA(4) |
+| `lvp` | 150 L | Table 5 V3 (RSE 9.2%); code THETA(5) |
+| `lka` (fixed) | 1.93 1/h | Table 5 Ka 'Fixed'; code THETA(3) |
+| `lfdepot` | 0.477 | Table 5 F (RSE 9.9%); code THETA(6) |
+| `lbmax_pb` (fixed) | 0.95 mg/L | Table 5 Bmax 'Fixed'; code THETA(7) |
+| `lkd_pb` (fixed) | 0.0663 mg/L | Code THETA(9); Table 5 prints 0.0633 |
+| `e_alb_bmax_pb` | 0.0798 per g/L | Table 5 AlbBmax (RSE 10.7%); code THETA(8) |
+| `etalcl`, `etalvc`, covariance | 0.017, 0.283, 0.0693 | Code `$OMEGA BLOCK(2)`; Table 5 CV 13% and 53.2% |
+| `etalka` | 1.32 | Code `$OMEGA`; Table 5 CV 114.9% |
+| `etalfdepot` | 0.0711 | Code `$OMEGA`; Table 5 CV 26.7% |
+| `etalbmax_pb` | 0.0304 | Code `$OMEGA`; Table 5 CV 17.5% |
+| `propSd`, `addSd` (total) | 0.2383, 0.1830 mg/L | sqrt of code `$SIGMA` 0.0568, 0.0335; Table 5 23.8%, 0.2 |
+| `propSd_Cu`, `addSd_Cu` (unbound) | 0.1735, 0.1273 mg/L | sqrt of code `$SIGMA` 0.0301, 0.0162; Table 5 17.3%, 0.1 |
+
+```{r load-model}
+mod <- readModelDb("vandenHeuvel_2026_oxaliplatin")
+mod_typical <- rxode2::zeroRe(rxode2::rxode(mod))
+```
+
+```{r helpers}
+# One subject's events. Doses go to the ODE states (`central` for the 2-h
+# intravenous infusion, `depot` for ePIPAC); observation rows nominate the
+# total-concentration endpoint with dvid = 1, and both Cc and Cu come back as
+# columns.
+make_events <- function(iv_times = numeric(), iv_amt = 0, ip_times = numeric(),
+                        ip_amt = 0, obs_times, id = 1L) {
+  doses <- dplyr::bind_rows(
+    data.frame(time = iv_times, amt = rep(iv_amt, length(iv_times)),
+               rate = rep(iv_amt / 2, length(iv_times)),
+               cmt = rep("central", length(iv_times))),
+    data.frame(time = ip_times, amt = rep(ip_amt, length(ip_times)),
+               rate = rep(0, length(ip_times)),
+               cmt = rep("depot", length(ip_times)))
+  ) |>
+    dplyr::mutate(evid = 1L, dvid = NA_integer_)
+  obs <- data.frame(time = obs_times, amt = 0, rate = 0, cmt = NA_character_,
+                    evid = 0L, dvid = 1L)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid)) |>
+    dplyr::mutate(id = id)
+}
+
+# Dense sampling around each dose, sparse elsewhere.
+obs_grid <- function(dose_times, tend) {
+  sort(unique(c(seq(0, tend, by = 5),
+                unlist(lapply(dose_times, function(t0) t0 + seq(0, 12, by = 0.05))))))
+}
+```
+
+# Replicate published figures
+
+## Figure 4: two intravenous cycles followed by two ePIPAC procedures
+
+Figure 4 of the paper simulates two intravenous doses of 160 mg (2-h infusion)
+and two ePIPAC doses of 160 mg, 1000 h apart, and plots a median line with a
+band. The paper does not state the albumin used. Total oxaliplatin depends on
+it through Bmax, while the unbound concentration does not, so the maintainers
+solved the model over a grid of albumin values (23-29 g/L) and compared the
+median of 400 simulated subjects with the Figure 4 median: the root-mean-square
+relative difference was 47% at 29 g/L (the centring value of the albumin
+term), 22% at 26 g/L, 15% at 25 g/L and a minimum of about 11% at 24 g/L, rising
+again at 23 g/L. The simulation below therefore uses 24 g/L, with the 29 g/L
+typical-value curve shown for contrast. The points are the median line of
+Figure 4, digitised by the maintainers (y axis calibrated on the 0, 2 and
+4 mg/L gridlines, about 0.015 mg/L per pixel; x axis about 7 h per pixel, so
+each peak is read as the highest pixel of its spike).
+
+```{r fig4-sim}
+dose_t <- c(0, 1000, 2000, 3000)
+ev_fig4 <- make_events(iv_times = c(0, 1000), iv_amt = 160,
+                       ip_times = c(2000, 3000), ip_amt = 160,
+                       obs_times = obs_grid(dose_t, 4000))
+
+sim_fig4_typ29 <- rxode2::rxSolve(mod_typical, dplyr::mutate(ev_fig4, ALB = 29),
+                                  returnType = "data.frame")
+
+# Stochastic cohort, 200 subjects, IIV only (no residual error), ALB 24 g/L
+n_sub <- 200
+ev_fig4_pop <- dplyr::bind_rows(lapply(seq_len(n_sub), function(i)
+  dplyr::mutate(ev_fig4, id = i, ALB = 24)))
+rxode2::rxSetSeed(20261223)
+sim_fig4_pop <- rxode2::rxSolve(rxode2::rxode(mod), ev_fig4_pop, sigma = NA,
+                                returnType = "data.frame")
+pop_band <- sim_fig4_pop |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(med = median(Cc), lo = quantile(Cc, 0.05),
+                   hi = quantile(Cc, 0.95), .groups = "drop")
+
+fig4_digitised <- data.frame(
+  point = c("i.v. peak", "20 h", "81 h", "304 h", "507 h", "ePIPAC peak",
+            "2020 h", "2061 h", "2122 h", "2203 h", "2325 h"),
+  time  = c(2, 20, 81, 304, 507, 2001, 2020, 2061, 2122, 2203, 2325),
+  Cc    = c(3.82, 1.24, 0.98, 0.41, 0.12, 1.67, 0.97, 0.79, 0.61, 0.40, 0.18)
+)
+```
+
+```{r fig4-plot, fig.cap = "Replicates Figure 4 of van den Heuvel 2026: total oxaliplatin after two 160 mg intravenous doses and two 160 mg ePIPAC doses. Line: median of 200 simulated subjects at ALB 24 g/L; band: 5th-95th percentile; dashed: typical value at ALB 29 g/L; points: Figure 4 median, digitised."}
+ggplot(pop_band, aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = med), colour = "steelblue4") +
+  geom_line(data = sim_fig4_typ29, aes(y = Cc), linetype = "dashed") +
+  geom_point(data = fig4_digitised, aes(y = Cc), colour = "firebrick") +
+  labs(x = "Time after first dose (h)", y = "Total oxaliplatin (mg/L)")
+```
+
+```{r fig4-check}
+# Peaks are spikes narrower than one pixel of the figure: compare maxima over
+# the first 3 h after the dose, other points at their digitised times.
+peak_in <- function(d, col, t0) max(d[[col]][d$time >= t0 & d$time <= t0 + 3])
+fig4_cmp <- fig4_digitised |>
+  dplyr::mutate(
+    median_alb24 = approx(pop_band$time, pop_band$med, time)$y,
+    typical_alb29 = approx(sim_fig4_typ29$time, sim_fig4_typ29$Cc, time)$y
+  )
+fig4_cmp$median_alb24[fig4_cmp$point == "i.v. peak"] <- peak_in(pop_band, "med", 0)
+fig4_cmp$median_alb24[fig4_cmp$point == "ePIPAC peak"] <- peak_in(pop_band, "med", 2000)
+fig4_cmp$typical_alb29[fig4_cmp$point == "i.v. peak"] <- peak_in(sim_fig4_typ29, "Cc", 0)
+fig4_cmp$typical_alb29[fig4_cmp$point == "ePIPAC peak"] <- peak_in(sim_fig4_typ29, "Cc", 2000)
+fig4_cmp <- fig4_cmp |>
+  dplyr::mutate(pct_diff_alb24 = 100 * (median_alb24 - Cc) / Cc)
+
+fig4_cmp |>
+  dplyr::rename("Figure 4 point" = point, "Time (h)" = time,
+                "Figure 4 (mg/L)" = Cc, "Model median, ALB 24 (mg/L)" = median_alb24,
+                "Model typical, ALB 29 (mg/L)" = typical_alb29,
+                "% diff, ALB 24" = pct_diff_alb24) |>
+  knitr::kable(digits = 2, caption = "Figure 4 median (digitised) vs the packaged model.")
+
+# Robust to which subjects land in the tails: centre and 90th percentile of
+# the per-point differences, not the worst point (the last points sit within
+# a few pixels of zero, where digitisation error is large in relative terms).
+stopifnot(
+  abs(median(fig4_cmp$pct_diff_alb24)) < 15,
+  quantile(abs(fig4_cmp$pct_diff_alb24), 0.9) < 35
+)
+```
+
+With albumin at 24 g/L the model follows Figure 4 through both intravenous
+cycles and both ePIPAC procedures; the largest relative differences are at
+the lowest concentrations, a few pixels above the axis. At the centring value
+of 29 g/L the model runs 15-95% above the figure after the distribution phase,
+because the saturable bound pool, which scales with albumin, then dominates the
+total. The 24 g/L that reproduces the figure is a back-solved value, not a
+reported one; it is plausible for a hypoalbuminaemic cohort with extensive
+peritoneal disease, but the paper does not report the cohort albumin, so all
+other simulations here keep the centring value of 29 g/L.
+
+## Figures 2 and 3: unbound and total profiles over a CAPOX schedule
+
+Figures 2 and 3 show one patient's (ID 9) unbound and total concentrations
+across two 3-weekly CAPOX cycles, the first ePIPAC-OX and a third cycle. The
+individual parameters are not published, so the typical-value profile is shown
+for the same schedule with patient 9's doses (240 mg intravenously, 165 mg by
+ePIPAC; Table 2), albumin 29 g/L.
+
+```{r fig23, fig.cap = "Typical-value unbound (Cu) and total (Cc) oxaliplatin on the CAPOX schedule of Figures 2 and 3 of van den Heuvel 2026."}
+sched_iv <- c(0, 504, 1512)
+sched_ip <- 1080
+ev_fig23 <- make_events(iv_times = sched_iv, iv_amt = 240,
+                        ip_times = sched_ip, ip_amt = 165,
+                        obs_times = obs_grid(c(sched_iv, sched_ip), 4000)) |>
+  dplyr::mutate(ALB = 29)
+sim_fig23 <- rxode2::rxSolve(mod_typical, ev_fig23, returnType = "data.frame")
+
+sim_fig23 |>
+  dplyr::select(time, Cu, Cc) |>
+  tidyr::pivot_longer(c(Cu, Cc), names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(analyte = dplyr::recode(analyte, Cu = "Unbound (Figure 2)",
+                                        Cc = "Total (Figure 3)")) |>
+  ggplot(aes(time, conc)) +
+  geom_line(colour = "steelblue4") +
+  facet_wrap(~analyte, ncol = 1) +
+  labs(x = "Time after first dose (h)", y = "Oxaliplatin (mg/L)")
+```
+
+As in the paper's figures, the unbound concentration returns close to zero
+between cycles while the total concentration carries over: the saturable bound
+pool empties slowly once the unbound concentration falls below `Kd`, which is
+the incomplete washout the paper's Discussion mentions.
+
+# PKNCA validation
+
+## Typical patient at the Table 2 median doses
+
+A typical patient (albumin 29 g/L) receives the Table 2 median doses, 235 mg as
+a 2-h intravenous infusion and, as a separate subject, 175 mg by ePIPAC. NCA
+runs once per endpoint.
+
+```{r nca-typical}
+tend <- 3000
+ev_nca <- dplyr::bind_rows(
+  make_events(iv_times = 0, iv_amt = 235, obs_times = obs_grid(0, tend), id = 1L) |>
+    dplyr::mutate(treatment = "Intravenous"),
+  make_events(ip_times = 0, ip_amt = 175, obs_times = obs_grid(0, tend), id = 2L) |>
+    dplyr::mutate(treatment = "ePIPAC")
+) |>
+  dplyr::mutate(ALB = 29)
+
+sim_nca <- rxode2::rxSolve(mod_typical, ev_nca, keep = "treatment",
+                           returnType = "data.frame")
+
+dose_df <- ev_nca |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(duration = ifelse(cmt == "central", 2, 0),
+                admin = ifelse(cmt == "central", "intravascular", "extravascular")) |>
+  dplyr::select(id, time, amt, treatment, duration, admin)
+
+run_nca <- function(conc_col) {
+  conc <- sim_nca |>
+    dplyr::select(id, time, treatment, conc = dplyr::all_of(conc_col)) |>
+    dplyr::filter(!is.na(conc))
+  conc <- dplyr::bind_rows(
+    conc,
+    conc |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, conc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+  conc_obj <- PKNCA::PKNCAconc(conc, conc ~ time | treatment + id)
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+                               route = "admin", duration = "duration")
+  intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                          aucinf.obs = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+nca_cu <- run_nca("Cu")
+nca_cc <- run_nca("Cc")
+```
+
+## Comparison against the published values
+
+The paper's Table 2 "AUC" columns are not concentration integrals of the
+observed data: they are the model quantity `AUC = AMT / CL` (intravenous) and
+`AMT * F / CL` (ePIPAC) written in the Appendix code, i.e. the AUC of the
+**unbound** model concentration `Cu`, although the table header describes
+them as total platinum exposure. They are therefore compared with the `Cu` AUC
+here. Cmax and Tmax are the observed medians of Table 4 (ultrafiltrate for
+`Cu`, total plasma for `Cc`).
+
+```{r nca-compare}
+published_cu <- tibble::tribble(
+  ~treatment,        ~cmax, ~tmax, ~aucinf.obs,
+  "Intravenous", 3.44,  2.00,  165.2,
+  "ePIPAC",      1.45,  1.08,  57.4
+)
+published_cc <- tibble::tribble(
+  ~treatment,        ~cmax, ~tmax,
+  "Intravenous", 7.6,   2.03,
+  "ePIPAC",      3.06,  1.42
+)
+cmp_cu <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_cu, reference = published_cu, by = "treatment",
+  units = c(cmax = "mg/L", tmax = "h", aucinf.obs = "mg*h/L"),
+  tolerance_pct = 20
+)
+cmp_cc <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_cc, reference = published_cc, by = "treatment",
+  units = c(cmax = "mg/L", tmax = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_cu, caption = "Unbound oxaliplatin (Cu): typical patient vs Table 2 median AUC and Table 4 median ultrafiltrate Cmax/Tmax. * differs by >20%.")
+knitr::kable(cmp_cc, caption = "Total oxaliplatin (Cc, ALB 29 g/L): typical patient vs Table 4 median total Cmax/Tmax. * differs by >20%.")
+
+# AUC of Cu must equal Dose/CL and F*Dose/CL exactly (numerical error only).
+auc_cu <- as.data.frame(nca_cu) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::select(treatment, PPORRES)
+auc_expected <- c(Intravenous = 235 / 1.44, ePIPAC = 0.477 * 175 / 1.44)
+stopifnot(all(abs(auc_cu$PPORRES / auc_expected[auc_cu$treatment] - 1) < 0.01))
+```
+
+The unbound AUCs and the absolute bioavailability (`F` = 0.477 against the
+48.3% median of Table 2) reproduce the paper. The ePIPAC unbound Cmax and the
+intravenous Tmax agree with the observed medians. The typical ePIPAC Tmax
+(0.85 h) is earlier than the observed medians (65 min unbound, 85 min total);
+with samples at 0.5, 1 and 2 h only, the observed Tmax can only take those
+values or the protocol deviations from them, and the 115% CV on ka spreads the
+individual Tmax widely.
+
+Starred rows: the intravenous unbound Cmax of the typical patient is about 25%
+above the observed median, and the total Cmax values are below the observed
+medians (7.6 and 3.06 mg/L). The intravenous total peak is the hard one: the
+observed medians imply a bound concentration of about 4 mg/L at the
+intravenous peak, which needs an albumin multiplier of about 4 (albumin of
+60-70 g/L) under the published binding parameters, beyond any plausible
+albumin and beyond the 17.5% IIV on Bmax. The saturable binding term caps the
+bound concentration at Bmax times the albumin multiplier, so no plausible
+patient reaches the observed intravenous total peaks. The ePIPAC total peak
+needs a multiplier of about 1.8 (albumin near 39 g/L) and is within reach.
+The cohort albumin values are not reported, so the comparison above uses
+29 g/L and cannot be closed further. Table 4 prints the ePIPAC total Cmax median as "3.6
+(IQR 2.6-3.1)", a median outside its own IQR; the reference above is the
+median of the 18 per-patient values in the same table, 3.06 mg/L.
+
+## Per-patient AUC and bioavailability (Table 2)
+
+Table 2 lists each patient's clearance and bioavailability with both AUCs.
+Solving the packaged model with each patient's `CL` and `F` (other parameters
+typical) must reproduce both AUCs, which checks the dose routing, the
+bioavailability on the depot only, and the unit chain (mg, L, h).
+
+```{r table2}
+tab2 <- tibble::tribble(
+  ~pt, ~dose_iv, ~auc_iv, ~dose_ip, ~auc_ip, ~cl,  ~f_pct,
+  1,   300,      185.9,   185,      57.8,    1.61, 50.4,
+  2,   270,      193.5,   185,      55.8,    1.40, 42.1,
+  3,   205,      163.0,   145,      72.1,    1.26, 62.5,
+  4,   265,      184.2,   185,      61.3,    1.44, 47.7,
+  5,   230,      176.1,   160,      66.2,    1.31, 54.1,
+  6,   245,      147.1,   170,      57.1,    1.67, 55.9,
+  7,   265,      175.8,   185,      47.9,    1.51, 39.0,
+  8,   150,      136.3,   165,      40.0,    1.10, 26.7,
+  9,   240,      207.5,   165,      63.2,    1.16, 44.3,
+  10,  170,      122.9,   165,      46.3,    1.38, 38.9,
+  11,  190,      106.8,   180,      40.6,    1.78, 40.2,
+  12,  275,      166.7,   180,      68.9,    1.65, 63.1,
+  13,  230,      176.3,   180,      93.2,    1.30, 67.5,
+  14,  230,      162.6,   160,      55.3,    1.41, 48.8,
+  15,  220,      152.5,   160,      65.3,    1.44, 58.9,
+  16,  325,      215.6,   180,      57.0,    1.51, 47.8,
+  17,  170,      107.8,   180,      52.0,    1.58, 45.5,
+  18,  250,      163.6,   170,      63.1,    1.53, 56.7
+)
+
+ev_t2 <- dplyr::bind_rows(lapply(seq_len(nrow(tab2)), function(i) {
+  dplyr::bind_rows(
+    make_events(iv_times = 0, iv_amt = tab2$dose_iv[i], obs_times = obs_grid(0, tend),
+                id = 2L * i - 1L) |> dplyr::mutate(treatment = "Intravenous"),
+    make_events(ip_times = 0, ip_amt = tab2$dose_ip[i], obs_times = obs_grid(0, tend),
+                id = 2L * i) |> dplyr::mutate(treatment = "ePIPAC")
+  ) |>
+    dplyr::mutate(pt = tab2$pt[i])
+})) |>
+  dplyr::mutate(ALB = 29)
+stopifnot(!anyDuplicated(unique(ev_t2[, c("id", "time", "evid")])))
+
+par_t2 <- ev_t2 |>
+  dplyr::distinct(id, pt) |>
+  dplyr::left_join(tab2, by = "pt") |>
+  dplyr::transmute(id, lcl = log(cl), lfdepot = log(f_pct / 100))
+
+sim_t2 <- rxode2::rxSolve(mod_typical, ev_t2, params = par_t2,
+                          keep = c("treatment", "pt"), returnType = "data.frame")
+auc_t2 <- sim_t2 |>
+  dplyr::group_by(pt, treatment) |>
+  dplyr::summarise(auc = sum(diff(time) * (head(Cu, -1) + tail(Cu, -1)) / 2),
+                   .groups = "drop") |>
+  tidyr::pivot_wider(names_from = treatment, values_from = auc) |>
+  dplyr::left_join(tab2, by = "pt") |>
+  dplyr::mutate(pct_iv = 100 * (Intravenous - auc_iv) / auc_iv,
+                pct_ip = 100 * (ePIPAC - auc_ip) / auc_ip)
+
+auc_t2 |>
+  dplyr::select(pt, auc_iv, Intravenous, pct_iv, auc_ip, ePIPAC, pct_ip) |>
+  dplyr::rename("Patient" = pt, "AUC i.v., Table 2" = auc_iv,
+                "AUC i.v., model" = Intravenous, "% diff i.v." = pct_iv,
+                "AUC ePIPAC, Table 2" = auc_ip, "AUC ePIPAC, model" = ePIPAC,
+                "% diff ePIPAC" = pct_ip) |>
+  knitr::kable(digits = 1, caption = "Table 2 AUCs (mg*h/L) against the packaged model solved with each patient's CL and F.")
+
+# Same parameters on both sides: the only differences are the rounding of CL
+# (2 decimals) and F (1 decimal) in Table 2 and the trapezoidal integration.
+stopifnot(all(abs(auc_t2$pct_iv) < 2), all(abs(auc_t2$pct_ip) < 2))
+```
+
+All 36 AUCs agree within 2%, the residual being the rounding of `CL` and `F`
+in Table 2.
+
+# Assumptions and deviations
+
+- **Unbound reference of the disposition parameters.** The Appendix code sets
+  the unbound concentration to `A(2) / V2` and builds the total from it, so
+  `CL`, `V2`, `Q` and `V3` are unbound-referenced. The packaged model keeps this:
+  `Cu = central / vc` and `Cc = Cu + Cbound`.
+- **Albumin units and centring.** The paper prints neither the albumin units nor
+  the cohort values. The code centres albumin at 29 in the linear term
+  `1 + 0.0798 * (ALB - 29)`. Only g/L gives a positive, physiological
+  multiplier (g/dL would make Bmax negative, umol/L would multiply it about
+  45-fold), and the total-minus-unbound gap in the paper's Figure 3 implies
+  about 42 g/L for patient 9 in g/L. The model uses g/L; all simulations here
+  use 29 g/L because no albumin distribution is published.
+- **Units of Bmax and Kd.** Table 5 labels Bmax and Kd in umol/L, but the
+  Appendix code combines them with `CU` (mg/L, from a dose in mg and a volume
+  in L) without any conversion. The executed model therefore has Bmax and Kd
+  in mg/L, and they are packaged that way.
+- **Kd: code vs table.** The code fixes Kd at 0.0663; Table 5 prints 0.0633. Kd
+  is a fixed constant carried from the earlier CRC-PIPAC model, and the code is
+  what was run, so 0.0663 is used.
+- **CL and V2: code vs table.** The Appendix code (an evaluation run with every
+  parameter fixed) has CL = 1.43 L/h and V2 = 31.1 L; Table 5 prints CL = 1.44
+  L/h and V2 = 31 L. CL uses the Table 5 final estimate (the two differ by
+  0.7%); V2 uses the code's 31.1 L, which agrees with Table 5 at its printed
+  precision.
+- **Estimated vs fixed.** The Appendix code fixes every parameter because it is
+  an evaluation run. The packaged model marks fixed only what Table 5 marks as
+  fixed (ka, Bmax, Kd); the variances and residual errors carry RSEs in Table 5
+  and are treated as estimated.
+- **Zero variances dropped.** The code carries IIV on Q and V3 fixed to 0; these
+  etas are omitted.
+- **Residual error SDs.** The standard deviations are the square roots of the
+  code's `$SIGMA` variances. They agree with Table 5 (17.3%, 23.8%, 0.1 and
+  0.2 ug/mL) at its printed precision; the additive SDs are 0.127 and 0.183
+  mg/L. The NONMEM error `Y = IPRED + IPRED * EPS1 + EPS2` with independent
+  epsilons is the nlmixr2 `add() + prop()` (combined2) form.
+- **CL-V2 correlation.** The code's block gives a correlation of 0.999 (Table 5
+  prints 101.1%, which is not a valid correlation). The block is used as coded;
+  it is positive definite.
+- **ePIPAC input.** The ePIPAC dose is a bolus into the depot. The 5-min
+  nebulisation is short against the absorption half-life (about 22 min), and
+  the code's data set carries no route-specific infusion for it.
+- **Fixed parameters from the earlier model.** ka, Bmax and Kd were fixed to
+  the CRC-PIPAC (I) model (Lurvink et al., Ann Surg Oncol 2020,
+  doi:10.1245/s10434-020-08743-9); their values are printed in this paper and
+  its code, and the earlier paper was not needed.
+- **Table 2 units.** The Table 2 clearance column is headed mL/min, but its
+  values (median 1.44) are the model clearances in L/h: `Dose / CL` with `CL` in
+  L/h reproduces every AUC in the table.
+- **Figure 4 albumin.** The albumin, cohort size and percentiles behind Figure 4
+  are not published. The figure is reproduced with albumin 24 g/L, a value
+  back-solved by the maintainers from the digitised median (grid 23-29 g/L);
+  at the 29 g/L centring value the model runs above the figure after the
+  distribution phase.
+- **Errata.** No correction notice for the article was found on EuropePMC or
+  the publisher's site as of 2026-12-23.

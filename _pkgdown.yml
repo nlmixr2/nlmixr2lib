@@ -7428,6 +7428,8 @@ navbar:
         href: articles/Yamada_2025_fluorouracil_oxaliplatin_zolbetuximab.html
       - text: "Oxaliplatin (Zhu 2023)"
         href: articles/Zhu_2023_oxaliplatin_irinotecan_colorectal_cancer.html
+      - text: "Oxaliplatin (vandenHeuvel 2026)"
+        href: articles/vandenHeuvel_2026_oxaliplatin.html
       - text: "Oxaliplatin organoid (Zhu 2023)"
         href: articles/Zhu_2023_oxaliplatin_irinotecan_colorectal_cancer.html
       - text: "Oxaliplatin rat (Kobuchi 2021)"
@@ -15293,6 +15295,7 @@ articles:
   - articles/vandenBerg_2025_genericMab
   - articles/vandenBerg_2025_natalizumab
   - articles/vandenBrink_2019_quinpirole_rat
+  - articles/vandenHeuvel_2026_oxaliplatin
   - articles/vandenMaagdenberg_2025_a2ar_tme_qsp
   - articles/vanderGaag_2025_osimertinib_pbpk
   - articles/vanderGaag_2026_piflufolastat_pbpk
