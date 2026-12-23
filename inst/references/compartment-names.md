@@ -2706,6 +2706,13 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Example models:** `Vellinga_2025_remimazolam_moaas.R` (founding example; five cumulative logits with a remimazolam sigmoid Emax term, CNS 7054 competitive antagonism and a multiplicative remifentanil term, driven by arterial plasma concentrations).
 - **Notes:** Lower-case to match the `prob_moaas<k>` / `prob_moaas_le<k>` probability outputs it is observed through. **The rxode2 ordinal category index is the score plus one**: the `k`-th listed probability is category `k`, so category 1 is MOAA/S 0 (`prob_moaas0`) and the unlisted sixth category, MOAA/S 5, carries one minus the sum of the five listed probabilities. A dataset that codes the score itself (0-5) must add 1 before fitting. Holds an ordinal category, not a concentration; the per-category probabilities live in `prob_moaas<k>` (see the `prob_moaas0 ... prob_moaas5` entry), not here. Distinct from the continuous processed-EEG index `BIS`.
 
+### dry_mouth (**canonical ordinal dry-mouth severity score observation**)
+- **Type:** compartment
+- **Role:** Patient-rated dry mouth severity on a four-category ordinal scale, 1 = none, 2 = mild, 3 = moderate, 4 = severe, used as the ordinal (categorical) observation variable of a proportional-odds PD model, `dry_mouth ~ c(p1, p2, p3)`. rxode2 numbers the categories from 1, so the simulated category is the score itself; the unlisted fourth category (severe) carries one minus the sum of the three listed probabilities.
+- **Source aliases:** `Yt` / 'dry mouth severity score' (Gupta 1999 Eq. 6).
+- **Example models:** `Gupta_1999_oxybutynin_drymouth_study1.R` (founding example; forced 5-10-15 mg/day escalation of oxybutynin XL or IR against placebo), `Gupta_1999_oxybutynin_drymouth_study2.R` (individual titration of oxybutynin XL 5-30 mg/day or IR 5-20 mg/day).
+- **Notes:** An anticholinergic adverse-effect score, bare like the other ordinal symptom outputs (`iga`, `moaas`, `sbm`, `gsrs_diarrhea`, `ocular_itch`). A dataset coding the scale 0-3 must add 1 before fitting. A scale with a different number of grades also takes this name, with the grade definitions stated in the model description. Ratified 2026-12-23.
+
 ### sbm (**canonical daily spontaneous-bowel-movement count ordinal observation**)
 - **Type:** compartment
 - **Role:** The number of spontaneous bowel movements (SBMs; bowel movements without rescue laxative use in the previous 24 h) recorded in a patient's daily diary, truncated at a paper-specific maximum and modelled as an ordered-categorical endpoint `sbm ~ c(p0, ..., p<K-1>)`. rxode2 numbers the categories from 1, so simulated category k is an SBM count of k - 1 and the unlisted last category is the truncation level ("K or more").
@@ -3364,6 +3371,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Source aliases:** 'Rash' (Huh 2025 Table 2 'Rash ER model').
 - **Example models:** `Huh_2025_ritlecitinib_rash.R` (founding example).
 - **Notes:** Member of the per-interval event-count PD-output family (`thrombocytopenia_count`, `ldh_elevation_count`, `seizure_count`, `exac_count`). The count is the number of FIRST events (0 or 1) accumulated from the first dose to the record time: the source fitted only the first event per subject, so with the log(time) offset the model is equivalent to a constant-hazard time-to-first-event model, and `time` on the observation record must be the time since the first dose in days. The exposure driver is `CAV`, the time-weighted average concentration over that same interval, entering through its square root.
+
+### uui_count (**canonical weekly urge-urinary-incontinence episode count PD output**)
+- **Type:** compartment
+- **Role:** Number of urge urinary incontinence (U-UI) episodes recorded in a 7-day patient urinary diary, as a count-outcome PD output. The model variable holds the Poisson mean `lambda` for the diary week ending at the record time (an algebraic product of a baseline count, a placebo time course and a dose effect -- no ODE); the observation model is `uui_count ~ pois(lambda)`.
+- **Source aliases:** `Yt` / 'weekly urge urinary incontinence episodes' (Gupta 1999 Eq. 1); 'U-UI episodes' (Gupta 1999 Figures 1-3).
+- **Example models:** `Gupta_1999_oxybutynin_uui.R` (founding example; oxybutynin XL, IR oxybutynin and placebo in women with urge urinary incontinence, log-linear in the daily dose).
+- **Notes:** Member of the per-interval event-count PD-output family (`seizure_count`, `exac_count`, `fracture_count`, `relapse_count`, `cel_count`, ...). The count is per week because the diary is; a model of daily counts or of all (urge plus stress) incontinence episodes should say so in its description, and a model fitted on a different interval should scale by the interval length as the `seizure_count` entry describes. Ratified 2026-12-23.
 
 ### viral_load (**canonical viral load**)
 - **Type:** compartment
