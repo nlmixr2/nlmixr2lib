@@ -1606,6 +1606,10 @@ navbar:
         href: articles/Chakraborty_2012_canakinumab.html
       - text: "Candesartan (Kassem 2021)"
         href: articles/Kassem_2021_candesartan.html
+      - text: "Cannabidiol intranasal rat (Eydelman 2026)"
+        href: articles/Eydelman_2026_cannabidiol.html
+      - text: "Cannabidiol iv rat (Eydelman 2026)"
+        href: articles/Eydelman_2026_cannabidiol.html
       - text: "Canrenone (Suyagh 2012)"
         href: articles/Suyagh_2012_canrenone.html
       - text: "Capecitabine (Blesch 2003)"
@@ -12346,6 +12350,7 @@ articles:
   - articles/EudyByrne_2021_buprenorphine
   - articles/Eugene_2016a_metoprolol
   - articles/Eugene_2016b_metoprolol_gender_dose_equivalence
+  - articles/Eydelman_2026_cannabidiol
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
