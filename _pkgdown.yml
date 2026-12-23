@@ -482,6 +482,8 @@ navbar:
         href: articles/Muller_2009_amoxicillin.html
       - text: "Amoxicillin (Tang 2019)"
         href: articles/Tang_2019_amoxicillin.html
+      - text: "Amoxicillin (Wolie 2026)"
+        href: articles/Wolie_2026_amoxicillin.html
       - text: "Amoxicillin (Zhang 2023)"
         href: articles/Zhang_2023_aztreonam_amoxicillin_clavulanate.html
       - text: "Amoxicillin dog (VegasComitre 2021)"
@@ -14869,6 +14871,7 @@ articles:
   - articles/Wojciechowski_2022_domagrozumab
   - articles/Wojciechowski_2023_ritlecitinib
   - articles/Wojciechowski_2025_fidanacogeneElaparvovec
+  - articles/Wolie_2026_amoxicillin
   - articles/Wolowich_2025_thc_heart_rate
   - articles/Wong_2025_efanesoctocog
   - articles/Wong_2026_ginisortamab
