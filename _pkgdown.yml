@@ -8890,6 +8890,8 @@ navbar:
         href: articles/Williams_2016_rituximab_biosimilar.html
       - text: "Rituximab pla2r (Liang 2024)"
         href: articles/Liang_2024_rituximab.html
+      - text: "Rituximab qsp (Nakada 2026)"
+        href: articles/Nakada_2026_rituximab_qsp.html
       - text: "Rivaroxaban (Choi 2016)"
         href: articles/Choi_2016_gcc4401c_rivaroxaban.html
       - text: "Rivaroxaban (Gu 2025)"
@@ -13711,6 +13713,7 @@ articles:
   - articles/Naik_2013_fasiglifam
   - articles/Naik_2013_peginesatide
   - articles/Naik_2016_vortioxetine
+  - articles/Nakada_2026_rituximab_qsp
   - articles/Nakagawa_2026_adc_fcrn_mouse
   - articles/Nakai_2025_tranexamicAcid
   - articles/Nakamura_2018_tamoxifen_pbpk

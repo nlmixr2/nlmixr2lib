@@ -1,0 +1,631 @@
+---
+title: "Rituximab B cell differentiation QSP (Nakada 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rituximab B cell differentiation QSP (Nakada 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load}
+mod_fn <- readModelDb("Nakada_2026_rituximab_qsp")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [CPT Pharmacometrics Syst Pharmacol 2026;15(1):e70151](https://doi.org/10.1002/psp4.70151) (PMID 41288276, PMCID PMC12823323)
+* Supporting Information: Data S1 (Supplemental Methods S1-S2, Tables S1-S4, Figures S1-S5) and Data S2 (`DataS1_simbiologyR2024b.sbproj`, MATLAB SimBiology project containing model `Bcell_RA_2025Oct`).
+
+# Population
+
+Nakada and Mager (2026) developed and validated this quantitative systems pharmacology (QSP) model of B cell differentiation (BCD) and rituximab (RTX)-mediated B cell depletion using aggregate mean and median pharmacokinetic (PK) and peripheral blood B cell subset profiles digitized from seven published clinical studies in adult patients with rheumatoid arthritis (RA) receiving rituximab and/or concomitant glucocorticoids (Nakada 2026 Table 1):
+
+* **Glucocorticoid PK calibration (Step 1):** intravenous methylprednisolone sodium succinate (MP 100 mg IV), intravenous free prednisolone (fPNL 16.4 and 49.2 mg/day IV), and oral prednisone (PNS 20.0 and 50.0 mg/day PO).
+* **Rituximab PK calibration (Step 2):** intravenous rituximab 500 mg and 1000 mg on Days 1 and 15 (Weeks 0 and 2) from two RA clinical trials (Fischer 2012; Breedveld 2007).
+* **CD20-RTX binding and internalization sub-model (Step 3):** *in vivo* surface CD20 expression time-course in human CD20 transgenic x FcgammaR-/- mice administered an RTX-like monoclonal antibody (Rit-m2a; Beers 2010), preventing FcgammaR-mediated depletion so internalization kinetics could be isolated.
+* **Glucocorticoid CD19+ B cell PD calibration (Step 4):** placebo-arm RA cohorts receiving glucocorticoids alone (MP 100 mg IV on Days 1 and 15 plus oral PNS 60 mg/day on Days 2, 4-7 and 30 mg/day on Days 8-14 in Edwards 2004; fPNL <= 12.5 mg/day IV on Days 1 and 15 in Breedveld 2007).
+* **Rituximab CD20+ B cell and plasmablast PD calibration (Step 5):** peripheral blood CD20+ B cells after RTX 1000 mg IV on Days 1 and 15 (Mei 2010) and plasmablasts (PBs) after RTX 1000 mg IV plus MP 100 mg IV on Days 1 and 15 (Vital 2010).
+* **External validation (Step 7):** peripheral blood CD19+ B cell time-courses after combination therapy with RTX 1000 mg IV on Days 1 and 15 plus either fPNL <= 12.5 mg/day (Breedveld 2007, Figure 5) or MP 100 mg IV (Vital 2010, Figure S5).
+
+All physiological compartment volumes, lymph/blood flow rates, and clearances are anchored to a standard 70 kg adult human and scale linearly with `WT / 70`. Programmatic access to the population metadata is available via `rxode2::rxode(readModelDb("Nakada_2026_rituximab_qsp"))$population`.
+
+# Source trace
+
+Every parameter value in `inst/modeldb/specificDrugs/Nakada_2026_rituximab_qsp.R` carries an inline provenance comment pointing to Supporting Information Data S1 (Tables S1-S3, Supplemental Methods S1-S2) and Supporting Information Data S2 (`DataS1_simbiologyR2024b.sbproj`, model `Bcell_RA_2025Oct`). Because the deposited SimBiology project is the exact computational model that produced the published fits and simulations, full-precision values from `DataS1_simbiologyR2024b.sbproj` (which round to the 3-significant-figure entries in Tables S1-S3) are used throughout.
+
+## Parameter provenance
+
+| Parameter (`ini()`) | Value | Status | Units | Source location |
+|---|---|---|---|---|
+| `lcl` | `log(0.0096373)` | Estimated (CV 21.1%) | L/h | Table S3 Step 2 (0.00964); Data S2 `CL_RTX` |
+| `sigma_tight` | `0.73936` | Estimated (CV 2.3%) | unitless | Table S3 Step 2 (0.739); Data S2 `sigma1_RTX` |
+| `sigma_leaky` | `1.0` | Estimated (CV <0.1%) | unitless | Table S3 Step 2 (1.00); Data S2 `sigma2_RTX` |
+| `sigma_lymph` | `0.2` | Fixed | unitless | Table S1 (0.200, Cao & Jusko 2014); Data S2 `sigmaL` |
+| `v_serum`, `v_lymph`, `v_tight`, `v_leaky` | `3.0`, `5.2`, `8.112`, `4.368` | Fixed | L | Table S1 (3.00, 5.20, 8.11, 4.37); Data S2 |
+| `v_bm`, `v_sys`, `v_slo` | `1.12192`, `5.274`, `0.38164` | Fixed | L | Tables S1/S2 (`Vbm` 1.12, `Vslo` 0.382); Data S2 (`V_sys` 5.274, Sender 2023) |
+| `l1_lymph`, `l2_lymph`, `ltot_lymph`, `q_bm` | `0.04028`, `0.08056`, `0.1208`, `2.554` | Fixed | L/h | Table S1 (0.0403, 0.0806, 0.121, 2.55); Data S2 |
+| `kp_bm_rtx` | `0.17` | Fixed | unitless | Table S1 (0.170, Boucek & Turner 2014); Data S2 `Kp_bm` |
+| `lcl_fpnl`, `lq_gc`, `lvp_gc` | `log(28.1651)`, `log(28.2583)`, `log(41.4985)` | Estimated (CV 5.6-19.8%) | L/h, L/h, L | Table S3 Step 1a (28.2, 28.3, 41.5); Data S2 |
+| `lcl_mp`, `lkbcv_mp` | `log(21.859)`, `log(0.42672)` | Estimated (CV 10.7%, 9.9%) | L/h, 1/h | Table S3 Step 1b (21.9, 0.427); Data S2 |
+| `lcl_pns`, `lka_pns`, `lkbcv_pns`, `lkm_pns` | `log(106.52)`, `log(0.206616)`, `log(2.2928)`, `log(119217)` | Estimated (CV 7.8-62.5%) | L/h, 1/h, 1/h, nmol | Table S3 Step 1c (107, 0.207, 2.29, 119 umol); Data S2 `Kd_PNS` |
+| `fu_mp`, `fu_pns` | `0.768`, `0.5` | Fixed | fraction | Table S1 (0.768, 0.500); Data S2 |
+| `kp_bm_mp`, `kp_bm_fpnl`, `kp_bm_pns` | `0.86064`, `0.39681`, `1.0268` | Fixed | unitless | Table S1 (0.861, 0.397, 1.03, Simcyp V20); Data S2 |
+| `imax_cd20_rtx`, `lkss_cd20_rtx`, `lkelm_cd20_rtx` | `0.95255`, `log(24.0)`, `log(5.5618)` | Estimated (CV 2.2%, 18.7%, <0.1%) | fraction, nmol/L, 1/h | Table S3 Steps 3 & 5a (0.953, 24.0, 5.56); Data S2 |
+| `kkill_rtx`, `lkc50_rtx` | `1.0`, `log(0.07319)` | Fixed | unitless, nmol/L | Table S3 Step 5a (1.00 FIX, 0.0732 FIX); Data S2 |
+| `sf_cd20_preb`, `rd20` | `0.5`, `56334` | Fixed | fraction, molecules/cell | Table S2 (0.5, 56334); Data S2 |
+| `lsmax_pn`, `lkkill_mp`, `lkkill_pn` | `log(0.6137)`, `log(20.497)`, `log(87.329)` | Estimated (CV 4.0%, 8.1%, 16.8%) | L/nmol, unitless, unitless | Table S3 Step 4 (0.614, 20.5, 87.3); Data S2 |
+| `smax_mp`, `kc50_pn`, `kc50_mp`, `smax_gcb` | `0.01783`, `51.4`, `26.9`, `38008` | Fixed | L/nmol, nmol/L, nmol/L, unitless | Data S2 (`Smax_MP`, `KC50_PN`, `KC50_MP`, `Smax_GCB`; Mager 2003) |
+| `lkdf`, `lkap_b`, `lkmg`, `lkap_slo`, `lkap_bm` | `log(0.038462)`, `log(0.00825)`, `log(6.6667)`, `log(0.00081338)`, `log(0.00016876)` | Fixed | 1/h | Table S2 (0.0385, 0.00825, 6.67, 0.000813, 0.000169); Data S2 |
+| `k_bm_b`, `k_slo_b`, `k_bm_pc`, `k_slo_pc` | `50.183`, `2387.7`, `564.69`, `909.19` | Fixed | unitless | Table S2 (50.2, 2388, 565, 909); Data S2 |
+| `bs_tb_s`, `bs_nb_s`, `bs_mb_s`, `bs_pb_s`, `bs_pc_s` | `21.6847`, `125.643`, `36.3801`, `3.46051`, `2.11563` | Fixed | 10^6 cells/L | Table S2 (21.7, 125.6, 36.4, 3.46, 2.12); Data S2 |
+| `rb_pp`, `rb_pi`, `rb_it`, `rb_nt` | `1.44928`, `3.24`, `0.194444`, `4.25397` | Fixed | unitless | Supp S2.1 (1.45, 3.24, 0.194); Data S2 (`Rb_NT` 4.25397, Carrion 2019) |
+| `ktr_afnb`, `ktr_gcb`, `gam_b`, `gam_pc` | `0.027778`, `0.002`, `0.2`, `1.0` | Fixed | 1/h, 1/h, unitless, unitless | Table S2 (0.0278, 0.00200, 0.2, 1); Data S2 |
+| `lc50_afnb`, `lemax_gcb` | `log(1.5314)`, `log(0.6931)` | Estimated (CV 1.0%, 0.5%) | unitless | Table S3 Step 5b (1.53, 0.693); Data S2 |
+| `bs_il6_s`, `bs_il6r_s`, `bs_tczss_s`, `kd_il6`, `kd_tcz`, `smax_il6_df`, `imax_il6_app`, `c50_il6_df`, `c50_il6_app` | `1.9198`, `968.93`, `1086770`, `3070.2`, `4938.1`, `1.0`, `1.0`, `1.6512`, `0.28204` | Fixed | pmol/L (except unitless/fraction) | Table S2, Supp S2.6-S2.7 Eqs. 70-82; Data S2 (Nakada & Mager 2022) |
+
+## Equation provenance and dimensional analysis
+
+| Subsystem | ODE states | State units | RHS flux units | Source location |
+|---|---|---|---|---|
+| RTX mPBPK + BM | `plasma`, `tight`, `leaky`, `lymph`, `rtx_bm` | nmol | `(L/h) * (nmol/L) = nmol/h` | Main text Eqs. 1-5; Supp S1.4 Eqs. 13-17; Data S2 Reactions 393-403, 449 |
+| MP PK | `mp_pro`, `mp_pl`, `mp_bm`, `mp_pe` | nmol | `(1/h)*nmol` and `(L/h)*(nmol/L) = nmol/h` | Supp S1.1 Eqs. 1-4; Data S2 Reactions 457, 459, 463, 489 |
+| fPNL PK | `fpnl_pl`, `fpnl_bm`, `fpnl_pe` | nmol | `(L/h) * (nmol/L) = nmol/h` | Supp S1.2 Eqs. 5-7; Data S2 Reactions 453, 455, 461 |
+| PNS PK | `pns_abs`, `pns_tr`, `pns_pl`, `pns_bm`, `pns_pe` | nmol | `(1/h)*nmol` and `(L/h)*(nmol/L) = nmol/h` | Supp S1.3 Eqs. 8-12; Data S2 Reactions 483-487, 491-493 |
+| BM early B cells | `b_prob_bm`, `b_preb_bm`, `b_ib_bm`, `b_tb1_bm`, `b_tb2_bm`, `b_nb_bm` | 10^6 cells/L | `(1/h) * (10^6 cells/L)` and `(L/(nmol*h))*(nmol/L)*(10^6 cells/L)` | Supp S2.1 Eqs. 18-27; Data S2 Reactions 405, 419-425, 433-435, 443-445, 465-481, 495-501 |
+| Blood TB & NB | `b_tb_s`, `b_nb_s` | 10^6 cells/L | `(1/h) * (10^6 cells/L) * (L/L)` | Supp S2.2 Eqs. 34, 36; Data S2 Reactions 411, 413, 423, 425, 511, 517 |
+| MB, PB, PC pools | `b_mb_*`, `b_pb_*`, `b_pc_*` (`s`, `slo`, `bm`) | 10^6 cells/L | `(1/h) * (10^6 cells/L) * (L/L)` | Supp S2.3-S2.5 Eqs. 41-64; Data S2 Reactions 407-409, 415-417, 427-431, 437-441, 447, 451, 519, 523-525, 535-543 |
+| CD20-RTX complexes | `rc_preb_bm`, `rc_ib_bm`, `rc_tb1_bm`, `rc_nb_bm`, `rc_mb_bm`, `rc_tb_s`, `rc_nb_s`, `rc_mb_s` | nmol/L | `(L/(nmol*h))*(nmol/L)*(10^6 cells/L)*(mol/cell)/(10^6 mol/nmol) = nmol/L/h` | Main text Eqs. 6-12; Supp S2 Eqs. 20, 22, 24, 27, 35, 37, 44, 46; Data S2 Reactions 503-509, 513-515, 521, 545, 551-567 |
+| Transduction signals | `af_gcb1`, `af_gcb2`, `af_nb` | unitless | `(1/h) * unitless = 1/h` | Supp S2.3 Eqs. 48-49, S2.4 Eq. 58; Data S2 Rules 334, 336, 377 |
+
+# Mechanistic validation: steady-state hold, perturbation recovery, and mass balance
+
+Because the B cell differentiation network is a closed homeostatic turnover system anchored to RA baseline cell counts, we first verify that (1) every B cell state holds at 100% of baseline without drift over 52 weeks in the absence of drug, (2) steady-state production and elimination fluxes cancel symbolically and numerically, and (3) displaced B cell subsets recover monotonically to baseline.
+
+```{r steady-state-and-flux}
+# 1. Drug-free 52-week steady-state hold (8736 h = 52 weeks)
+ev_ss <- rxode2::et(time = seq(0, 52 * 168, by = 168)) |>
+  as.data.frame() |>
+  dplyr::mutate(WT = 70)
+
+sim_ss <- rxode2::rxSolve(
+  mod_fn,
+  events = ev_ss,
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+
+ss_check <- tibble::tibble(
+  Output = c("CD19+ (% baseline)", "CD20+ (% baseline)", "PB (% baseline)", "PC (% baseline)", "ASC (% baseline)"),
+  Min = c(min(sim_ss$cd19_s_pct), min(sim_ss$cd20_s_pct), min(sim_ss$pb_s_pct), min(sim_ss$pc_s_pct), min(sim_ss$asc_s_pct)),
+  Max = c(max(sim_ss$cd19_s_pct), max(sim_ss$cd20_s_pct), max(sim_ss$pb_s_pct), max(sim_ss$pc_s_pct), max(sim_ss$asc_s_pct)),
+  Max_abs_drift = pmax(abs(Min - 100), abs(Max - 100))
+)
+stopifnot(all(ss_check$Max_abs_drift < 1e-6))
+
+ss_check |>
+  dplyr::rename(
+    "Endpoint" = Output,
+    "Min (%)" = Min,
+    "Max (%)" = Max,
+    "Max |drift| (%)" = Max_abs_drift
+  ) |>
+  knitr::kable(digits = 8, caption = "52-week drug-free steady-state hold across peripheral blood B cell readouts.")
+
+# 2. Numeric verification of steady-state flux balance across all 17 B cell pools
+# At t = 0 with all drugs = 0, every baseline state equals its steady-state formula;
+# verify that every state stays within 1e-6 relative error across 52 weeks.
+bcell_states <- c(
+  "b_prob_bm", "b_preb_bm", "b_ib_bm", "b_tb1_bm", "b_tb2_bm", "b_nb_bm",
+  "b_mb_bm", "b_pb_bm", "b_pc_bm", "b_tb_s", "b_nb_s", "b_mb_s",
+  "b_pb_s", "b_pc_s", "b_mb_slo", "b_pb_slo", "b_pc_slo"
+)
+max_state_rel_drift <- max(vapply(bcell_states, function(st) {
+  v <- sim_ss[[st]]
+  max(abs(v / v[1] - 1))
+}, numeric(1)))
+stopifnot(max_state_rel_drift < 1e-6)
+```
+
+Maximum relative drift across all 17 bone-marrow, peripheral blood, and SLO B cell compartments over 52 weeks without drug is `r signif(max_state_rel_drift, 3)` (confirming exact steady-state mass balance of the derived synthesis and migration constants `kin_b`, `kin_mb`, `kin_pb`, `kin_pc`, `km_tb`, `alpha_b`, and `beta1`-`beta3`).
+
+```{r perturbation-recovery}
+# 3. Perturbation-recovery: displace all peripheral blood B cell pools to 0.5x and 2.0x baseline
+bs_vec <- c(b_tb_s = 21.6847, b_nb_s = 125.643, b_mb_s = 36.3801, b_pb_s = 3.46051, b_pc_s = 2.11563)
+ev_pert <- rxode2::et(time = seq(0, 12 * 168, by = 6)) |>
+  as.data.frame() |>
+  dplyr::mutate(WT = 70)
+
+sim_low <- rxode2::rxSolve(mod_fn, events = ev_pert, inits = 0.5 * bs_vec, returnType = "data.frame") |>
+  dplyr::mutate(Perturbation = "0.5x baseline blood B cells")
+sim_high <- rxode2::rxSolve(mod_fn, events = ev_pert, inits = 2.0 * bs_vec, returnType = "data.frame") |>
+  dplyr::mutate(Perturbation = "2.0x baseline blood B cells")
+
+pert_df <- dplyr::bind_rows(sim_low, sim_high) |>
+  dplyr::mutate(week = time / 168)
+
+# Confirm convergence back toward 100% by Week 12
+end_pert <- pert_df |> dplyr::filter(time == max(time))
+stopifnot(all(abs(end_pert$cd19_s_pct - 100) < 2))
+
+ggplot(pert_df, aes(x = week, y = cd19_s_pct, color = Perturbation)) +
+  geom_hline(yintercept = 100, linetype = "dashed", color = "grey50") +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (weeks)",
+    y = "Peripheral blood CD19+ cells (% baseline)",
+    title = "Homeostatic recovery after 0.5x and 2.0x perturbation of blood B cells",
+    color = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Replication of published figures
+
+All dosing regimens below follow the exact schedules in Nakada 2026 Table 1 and `DataS1_simbiologyR2024b.sbproj` (`Dose` objects 387-392), converting mg doses to nmol with the model's exact molecular weights (`RTX = 144,510`, `MP = 374.5`, `fPNL = 360.4`, `PNS = 358.4` g/mol).
+
+```{r dosing-helpers}
+# Exact ramped RTX 1000 mg IV infusion schedule on Days 1 & 15 (Data S2 Dose 391)
+# Sum of Day 1 amounts = 6920 nmol (~1000 mg); Day 15 = 6920 nmol (~1000 mg)
+make_rtx_doses <- function(dose_mg = 1000, lag_h = 0) {
+  scale_f <- dose_mg / 1000
+  tibble::tibble(
+    time = c(
+      0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0,
+      336.0, 336.5, 337.0, 337.5, 338.0, 338.5, 339.0
+    ) + lag_h,
+    amt = c(
+      173.0, 346.0, 519.0, 692.0, 865.0, 1038.0, 1211.0, 1384.0, 692.0,
+      346.0, 692.0, 1038.0, 1384.0, 1384.0, 1384.0, 692.0
+    ) * scale_f,
+    rate = c(
+      346.0, 692.0, 1038.0, 1384.0, 1730.0, 2076.0, 2422.0, 2768.0, 2768.0,
+      692.0, 1384.0, 2076.0, 2768.0, 2768.0, 2768.0, 2768.0
+    ) * scale_f,
+    cmt = "plasma",
+    evid = 1L
+  )
+}
+
+build_ev <- function(dose_df, obs_times, id = 1L, wt = 70, treatment = "arm") {
+  obs_df <- tibble::tibble(
+    time = obs_times,
+    amt = NA_real_,
+    rate = NA_real_,
+    cmt = "plasma",
+    evid = 0L
+  )
+  dplyr::bind_rows(dose_df, obs_df) |>
+    dplyr::mutate(id = id, WT = wt, treatment = treatment) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+```
+
+## Figure 3B and Figure 3D: Rituximab PK and CD20+ B cell depletion
+
+```{r figure-3bd}
+obs_rtx_52w <- sort(unique(c(
+  0, 0.5, 1, 2, 4, 4.25, 6, 12, 24, 48, 72, 168,
+  336, 339.25, 340, 348, 360,
+  seq(0, 52 * 168, by = 24)
+)))
+
+ev_fig3 <- dplyr::bind_rows(
+  build_ev(make_rtx_doses(500), obs_rtx_52w, id = 1L, treatment = "RTX 500 mg (Day 1, 15)"),
+  build_ev(make_rtx_doses(1000), obs_rtx_52w, id = 2L, treatment = "RTX 1000 mg (Day 1, 15)")
+)
+stopifnot(!anyDuplicated(ev_fig3[ev_fig3$evid == 0L, c("id", "time")]))
+
+sim_fig3 <- rxode2::rxSolve(
+  mod_fn,
+  events = ev_fig3,
+  keep = c("treatment", "WT"),
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(week = time / 168)
+
+# Quantitative sanity checks against published Figure 3B & 3D
+rtx1000 <- sim_fig3 |> dplyr::filter(id == 2L)
+pk_w2_trough <- rtx1000$Cc[rtx1000$time == 336][1]
+pk_w24 <- rtx1000$Cc[rtx1000$time == 24 * 168][1]
+cd20_nadir <- min(rtx1000$cd20_s_pct)
+cd20_w52 <- rtx1000$cd20_s_pct[rtx1000$time == 52 * 168][1]
+stopifnot(pk_w2_trough > 60 && pk_w2_trough < 90)
+stopifnot(pk_w24 > 1.0 && pk_w24 < 2.5)
+stopifnot(cd20_nadir > 0.02 && cd20_nadir < 0.08)
+stopifnot(cd20_w52 > 45 && cd20_w52 < 60)
+
+# Figure 3B: RTX serum concentration (0-24 weeks)
+sim_fig3 |>
+  dplyr::filter(week <= 24) |>
+  dplyr::mutate(Cc_plot = dplyr::if_else(Cc >= 0.5, Cc, NA_real_)) |>
+  ggplot(aes(x = week, y = Cc_plot, color = treatment)) +
+  geom_line(linewidth = 0.9, na.rm = TRUE) +
+  scale_y_log10(limits = c(0.5, 1000)) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(
+    x = "Week",
+    y = "RTX serum concentration (ug/mL)",
+    title = "Figure 3B replication: Rituximab serum PK (500 and 1000 mg IV, Weeks 0 and 2)",
+    caption = "Replicates Figure 3B of Nakada & Mager (2026).",
+    color = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+# Figure 3D: Peripheral blood CD20+ cells (% baseline, linear and log scale)
+p3d_df <- rtx1000 |>
+  dplyr::select(week, cd20_s_pct) |>
+  tidyr::pivot_longer(cols = cd20_s_pct, names_to = "metric", values_to = "pct")
+
+ggplot(rtx1000, aes(x = week, y = cd20_s_pct)) +
+  geom_line(color = "#C05A2B", linewidth = 0.9) +
+  scale_x_continuous(breaks = c(0, 13, 26, 39, 52)) +
+  coord_cartesian(ylim = c(0, 105)) +
+  labs(
+    x = "Week",
+    y = "CD20+ cells to baseline (%)",
+    title = "Figure 3D replication (linear): Peripheral blood CD20+ B cells after 1000 mg RTX",
+    caption = "Replicates Figure 3D of Nakada & Mager (2026); nadir 0.039% at Week 13, recovery to 51.2% at Week 52."
+  ) +
+  theme_bw()
+
+ggplot(rtx1000, aes(x = week, y = cd20_s_pct)) +
+  geom_line(color = "#C05A2B", linewidth = 0.9) +
+  scale_y_log10(limits = c(0.01, 100)) +
+  scale_x_continuous(breaks = c(0, 13, 26, 39, 52)) +
+  labs(
+    x = "Week",
+    y = "CD20+ cells to baseline (%, log scale)",
+    title = "Figure 3D replication (log inset): Peripheral blood CD20+ B cells after 1000 mg RTX",
+    caption = "Replicates log-scale inset of Figure 3D of Nakada & Mager (2026)."
+  ) +
+  theme_bw()
+```
+
+## Figure S3: Concomitant glucocorticoid PK (MP, fPNL, and PNS)
+
+```{r figure-s3}
+# MP 100 mg IV prodrug (267,023 nmol, 0.1 h IV infusion)
+ev_mp <- build_ev(
+  tibble::tibble(time = 0, amt = 267023, rate = 267023 / 0.1, cmt = "mp_pro", evid = 1L),
+  seq(0, 6, by = 0.1),
+  id = 1L, treatment = "MP 100 mg IV"
+)
+# fPNL 16.4 mg and 49.2 mg IV bolus (MW 360.4)
+ev_fpnl <- dplyr::bind_rows(
+  build_ev(tibble::tibble(time = 0, amt = 16.4e6 / 360.4, rate = 0, cmt = "fpnl_pl", evid = 1L),
+           seq(0, 19, by = 0.25), id = 1L, treatment = "fPNL 16.4 mg IV"),
+  build_ev(tibble::tibble(time = 0, amt = 49.2e6 / 360.4, rate = 0, cmt = "fpnl_pl", evid = 1L),
+           seq(0, 19, by = 0.25), id = 2L, treatment = "fPNL 49.2 mg IV")
+)
+# PNS 20 mg and 50 mg PO (MW 358.4)
+ev_pns <- dplyr::bind_rows(
+  build_ev(tibble::tibble(time = 0, amt = 20e6 / 358.4, rate = 0, cmt = "pns_abs", evid = 1L),
+           seq(0, 12, by = 0.25), id = 1L, treatment = "PNS 20 mg PO"),
+  build_ev(tibble::tibble(time = 0, amt = 50e6 / 358.4, rate = 0, cmt = "pns_abs", evid = 1L),
+           seq(0, 12, by = 0.25), id = 2L, treatment = "PNS 50 mg PO")
+)
+
+sim_mp <- rxode2::rxSolve(mod_fn, events = ev_mp, keep = "treatment", returnType = "data.frame") |>
+  dplyr::transmute(drug = "A. Methylprednisolone (MP)", treatment, time, conc = C_mp)
+sim_fpnl <- rxode2::rxSolve(mod_fn, events = ev_fpnl, keep = "treatment", returnType = "data.frame") |>
+  dplyr::transmute(drug = "B. Free prednisolone (fPNL)", treatment, time, conc = C_fpnl)
+sim_pns <- rxode2::rxSolve(mod_fn, events = ev_pns, keep = "treatment", returnType = "data.frame") |>
+  dplyr::transmute(drug = "C. Prednisone (PNS)", treatment, time, conc = C_pns)
+
+gc_pk <- dplyr::bind_rows(sim_mp, sim_fpnl, sim_pns) |>
+  dplyr::filter(conc >= 0.1)
+
+# Verify peak concentrations match Figure S3 panels A-C
+stopifnot(max(sim_mp$conc) > 700 && max(sim_mp$conc) < 900)
+stopifnot(max(sim_pns$conc[sim_pns$treatment == "PNS 20 mg PO"]) > 20 &&
+            max(sim_pns$conc[sim_pns$treatment == "PNS 20 mg PO"]) < 32)
+stopifnot(max(sim_pns$conc[sim_pns$treatment == "PNS 50 mg PO"]) > 40 &&
+            max(sim_pns$conc[sim_pns$treatment == "PNS 50 mg PO"]) < 55)
+
+ggplot(gc_pk, aes(x = time, y = conc, color = treatment)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10() +
+  facet_wrap(~drug, scales = "free") +
+  labs(
+    x = "Time (h)",
+    y = "Plasma concentration (ng/mL)",
+    title = "Figure S3 replication: Glucocorticoid plasma PK profiles",
+    caption = "Replicates Figure S3A-C of Nakada & Mager (2026).",
+    color = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure S4B and Figure S4C: Glucocorticoid CD19+ rebound and RTX+MP plasmablast dynamics
+
+```{r figure-s4bc}
+# Edwards placebo: MP 100 mg IV Day 1, 15 + PNS 60 mg (Days 2, 4-7) & 30 mg (Days 8-14) PO
+dose_edwards <- dplyr::bind_rows(
+  tibble::tibble(time = c(0, 336), amt = c(267023, 267023), rate = c(267023, 267023), cmt = "mp_pro", evid = 1L),
+  tibble::tibble(
+    time = c(24, 72, 96, 120, 144, 168, 192, 216, 240, 264, 288, 312),
+    amt = c(rep(167411.0, 5), rep(83705.4, 7)),
+    rate = 0,
+    cmt = "pns_abs",
+    evid = 1L
+  )
+)
+# Breedveld placebo: fPNL 12.5 mg IV Day 1, 15 (Data S2 Dose 388)
+dose_breedveld <- tibble::tibble(
+  time = c(0, 336), amt = c(34683.7, 34683.7), rate = c(0, 0), cmt = "fpnl_pl", evid = 1L
+)
+
+obs_48w <- sort(unique(c(
+  seq(0, 48, by = 2), seq(336, 408, by = 2), seq(0, 48 * 168, by = 24)
+)))
+ev_s4b <- dplyr::bind_rows(
+  build_ev(dose_edwards, obs_48w, id = 1L, treatment = "Edwards placebo (MP + PNS)"),
+  build_ev(dose_breedveld, obs_48w, id = 2L, treatment = "Breedveld placebo (fPNL)")
+)
+sim_s4b <- rxode2::rxSolve(mod_fn, events = ev_s4b, keep = "treatment", returnType = "data.frame") |>
+  dplyr::mutate(week = time / 168)
+
+# Figure S4C: RTX 1000 mg IV + MP 100 mg IV premedication (1 h prior to RTX) on Days 1 & 15
+dose_rtx_mp <- dplyr::bind_rows(
+  tibble::tibble(time = c(0, 336), amt = c(267023, 267023), rate = c(267023, 267023), cmt = "mp_pro", evid = 1L),
+  make_rtx_doses(1000, lag_h = 1.0)
+)
+obs_26w <- sort(unique(c(seq(0, 48, by = 2), seq(336, 384, by = 2), seq(0, 26 * 168, by = 24))))
+ev_s4c <- build_ev(dose_rtx_mp, obs_26w, id = 1L, treatment = "RTX 1000 mg + MP 100 mg IV")
+sim_s4c <- rxode2::rxSolve(mod_fn, events = ev_s4c, keep = "treatment", returnType = "data.frame") |>
+  dplyr::mutate(week = time / 168)
+
+# Verify PB nadir (<5%) and Week 26 recovery (~45-65%) matching Fig. S4C
+pb_nadir <- min(sim_s4c$pb_s_pct)
+pb_w26 <- sim_s4c$pb_s_pct[sim_s4c$time == 26 * 168][1]
+stopifnot(pb_nadir < 5 && pb_w26 > 40 && pb_w26 < 70)
+
+ggplot(sim_s4b, aes(x = week, y = cd19_s_pct)) +
+  geom_hline(yintercept = 100, linetype = "dashed", color = "grey60") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~treatment, ncol = 1, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 48, by = 12)) +
+  labs(
+    x = "Week",
+    y = "CD19+ cells to baseline (%)",
+    title = "Figure S4B replication: Glucocorticoid-induced CD19+ B cell rebound",
+    caption = "Replicates Figure S4B of Nakada & Mager (2026)."
+  ) +
+  theme_bw()
+
+ggplot(sim_s4c, aes(x = week, y = pb_s_pct)) +
+  geom_line(color = "#A0522D", linewidth = 0.9) +
+  scale_x_continuous(breaks = c(0, 13, 26)) +
+  coord_cartesian(ylim = c(0, 105)) +
+  labs(
+    x = "Week",
+    y = "Plasmablasts (PBs) to baseline (%)",
+    title = "Figure S4C replication: Peripheral blood plasmablasts after RTX 1000 mg + MP 100 mg",
+    caption = "Replicates Figure S4C of Nakada & Mager (2026)."
+  ) +
+  theme_bw()
+```
+
+## Figure 5: Virtual-population external validation (RTX 1000 mg + fPNL 12.5 mg)
+
+To reproduce the external validation bands in Figure 5A (CD19+ cells) and Figure 5B (ASCs = PBs + PCs) of Nakada & Mager (2026), we simulate a virtual RA cohort of `n = 100` subjects sampling the key GSA-identified system parameters (Figure 4) across their published Table S4 plausible ranges (`kdf`, `kap_b`, `kelm_cd20_rtx`, `kss_cd20_rtx`, `bs_nb_s`, `bs_mb_s`, `bs_pb_s`, `bs_pc_s`, `bs_il6_s`, `bs_il6r_s`; note that Table S4 prints `PBs^0` upper range as `3.40` vs typical `3.46` and `PCs^0` upper range as `2.00` vs typical `2.12`, so we span `[min, max]` covering the typical value).
+
+```{r figure-5}
+set.seed(20260151)
+n_vpop <- 100L
+
+# Log-uniform sampling across Table S4 ranges for positive rate/affinity/baseline parameters
+rlogunif <- function(n, lo, hi) exp(stats::runif(n, log(lo), log(hi)))
+
+vpop_params <- tibble::tibble(
+  id = seq_len(n_vpop),
+  lkdf = log(rlogunif(n_vpop, 0.0250, 0.104)),
+  lkap_b = log(rlogunif(n_vpop, 0.00413, 0.0165)),
+  lkelm_cd20_rtx = log(rlogunif(n_vpop, 0.233, 5.5618)),
+  lkss_cd20_rtx = log(rlogunif(n_vpop, 4.91, 117.0)),
+  bs_nb_s = rlogunif(n_vpop, 9.59, 275.8),
+  bs_mb_s = rlogunif(n_vpop, 3.76, 238.2),
+  bs_pb_s = rlogunif(n_vpop, 0.410, 3.46051),
+  bs_pc_s = rlogunif(n_vpop, 0.290, 2.11563),
+  bs_il6_s = rlogunif(n_vpop, 4.80, 123.0) / 23700 * 1e3,
+  bs_il6r_s = rlogunif(n_vpop, 31.6, 80.0) / 51500 * 1e6
+)
+
+dose_rtx_pnl <- dplyr::bind_rows(
+  make_rtx_doses(1000),
+  tibble::tibble(time = c(0, 336), amt = c(34683.7, 34683.7), rate = c(0, 0), cmt = "fpnl_pl", evid = 1L)
+)
+obs_fig5 <- seq(0, 48 * 168, by = 168)
+
+ev_fig5 <- dplyr::bind_rows(lapply(seq_len(n_vpop), function(i) {
+  build_ev(dose_rtx_pnl, obs_fig5, id = i, treatment = "RTX 1000 mg + fPNL 12.5 mg")
+}))
+stopifnot(!anyDuplicated(ev_fig5[ev_fig5$evid == 0L, c("id", "time")]))
+
+# Supply per-subject sampled system parameters via iCov (merged by id on events)
+sim_fig5 <- rxode2::rxSolve(
+  mod_fn,
+  events = ev_fig5,
+  params = vpop_params,
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(week = time / 168)
+
+fig5_sum <- sim_fig5 |>
+  tidyr::pivot_longer(
+    cols = c(cd19_s_pct, asc_s_pct),
+    names_to = "endpoint",
+    values_to = "pct"
+  ) |>
+  dplyr::mutate(
+    endpoint = dplyr::case_when(
+      endpoint == "cd19_s_pct" ~ "A. Peripheral blood CD19+ cells (% baseline)",
+      endpoint == "asc_s_pct" ~ "B. Peripheral blood ASCs (% baseline)"
+    )
+  ) |>
+  dplyr::group_by(endpoint, week) |>
+  dplyr::summarise(
+    mean_pct = mean(pct),
+    sd_lo = pmax(0, mean_pct - stats::sd(pct)),
+    sd_hi = mean_pct + stats::sd(pct),
+    q05 = stats::quantile(pct, 0.05),
+    q95 = stats::quantile(pct, 0.95),
+    .groups = "drop"
+  )
+
+# Confirm qualitative separation reported in Figure 5: ASCs stay substantially higher than CD19+ at nadir
+nadir_cd19 <- min(fig5_sum$mean_pct[grepl("CD19", fig5_sum$endpoint)])
+nadir_asc <- min(fig5_sum$mean_pct[grepl("ASCs", fig5_sum$endpoint)])
+stopifnot(nadir_cd19 < 15 && nadir_asc > 35 && nadir_asc > nadir_cd19)
+
+ggplot(fig5_sum, aes(x = week, y = mean_pct)) +
+  geom_hline(yintercept = 100, linetype = "dashed", color = "grey60") +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "#9B59B6", alpha = 0.20) +
+  geom_ribbon(aes(ymin = sd_lo, ymax = sd_hi), fill = "#E74C3C", alpha = 0.28) +
+  geom_line(color = "#E74C3C", linewidth = 0.9) +
+  facet_wrap(~endpoint, ncol = 1, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 48, by = 8)) +
+  labs(
+    x = "Week",
+    y = "Cells to baseline (%)",
+    title = "Figure 5 replication: Virtual RA population (n = 100) after RTX 1000 mg + fPNL 12.5 mg",
+    caption = "Replicates Figure 5A-B of Nakada & Mager (2026): red line = mean, red band = +/-1 SD, purple band = 5th-95th percentile."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation of rituximab mPBPK
+
+Nakada and Mager (2026) do not report an NCA summary table, so we validate the rituximab mPBPK layer using `PKNCA` on single-dose 500 mg and 1000 mg IV infusions (followed over 100 days = 2400 h so `AUC0-inf` is well resolved) and check exact dose proportionality and linear clearance mass balance (`AUC0-inf = Dose / CL_RTX`).
+
+```{r pknca}
+# Single-dose RTX 500 mg and 1000 mg IV over 4.25 h (constant-rate single infusion for clean single-dose NCA)
+obs_nca <- sort(unique(c(0, 0.5, 1, 2, 4.25, 6, 12, 24, 48, 72, seq(96, 2400, by = 24))))
+
+dose_sd_500 <- tibble::tibble(
+  time = 0, amt = 500e6 / 144510, rate = (500e6 / 144510) / 4.25, cmt = "plasma", evid = 1L
+)
+dose_sd_1000 <- tibble::tibble(
+  time = 0, amt = 1000e6 / 144510, rate = (1000e6 / 144510) / 4.25, cmt = "plasma", evid = 1L
+)
+
+ev_nca <- dplyr::bind_rows(
+  build_ev(dose_sd_500, obs_nca, id = 1L, treatment = "RTX 500 mg IV single dose"),
+  build_ev(dose_sd_1000, obs_nca, id = 2L, treatment = "RTX 1000 mg IV single dose")
+)
+stopifnot(!anyDuplicated(ev_nca[ev_nca$evid == 0L, c("id", "time")]))
+
+sim_nca_raw <- rxode2::rxSolve(
+  mod_fn,
+  events = ev_nca,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+
+stopifnot(all(sim_nca_raw$Cc >= -1e-6 * max(sim_nca_raw$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca <- sim_nca_raw |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (pre-dose Cc = 0 for IV infusion)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_nca <- ev_nca |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::mutate(amt = amt * 144510 * 1e-6) |> # convert nmol to mg for PKNCA doseu = "mg"
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    expected_aucinf = dplyr::if_else(grepl("500", treatment), 500e3 / (0.0096373 * 1e3), 1000e3 / (0.0096373 * 1e3)),
+    auc_rel_err_pct = 100 * (aucinf.obs / expected_aucinf - 1)
+  )
+
+# Confirm linear mPBPK mass balance: AUC0-inf matches Dose / CL_RTX within 1%
+stopifnot(all(abs(nca_tbl$auc_rel_err_pct) < 1.0))
+
+nca_tbl |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, expected_aucinf, half.life, auc_rel_err_pct) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUClast (ug*h/mL)" = auclast,
+    "AUC0-inf (ug*h/mL)" = aucinf.obs,
+    "Dose/CL_RTX (ug*h/mL)" = expected_aucinf,
+    "t1/2 (h)" = half.life,
+    "AUC err (%)" = auc_rel_err_pct
+  ) |>
+  knitr::kable(digits = 2, caption = "PKNCA validation of rituximab mPBPK single-dose regimens (70 kg adult).")
+```
+
+# Assumptions and deviations
+
+1. **Authority of deposited SimBiology code over printed equations:** Where the typeset equations in the main text or Supporting Information Data S1 disagree with the authors' deposited MATLAB SimBiology project `DataS1_simbiologyR2024b.sbproj` (Supporting Information Data S2, model `Bcell_RA_2025Oct`), the deposited model code was implemented because it is the exact code fitted to the clinical data and used to generate the published figures:
+   * *RTX bone marrow exchange:* Main text Eqs. 1 and 5 print `(Cs,RTX - Cbm,RTX) * Kp,bm * Qbm`, whereas Supporting Information S1 Eqs. 13 and 17 and Data S2 Reaction 449 use `Qbm * (Cs,RTX - Cbm,RTX / Kp,bm)`. The code's form is used.
+   * *PNS systemic clearance:* Supporting Information S1 Eq. 10 prints `- Qbm * CL_PNS * Cpl,PNS / Vpl`, whereas Data S2 Reaction 487 uses `- fu_MP * CL_PNS * Cpl,PNS / Vpl`. Because `CL_PNS = 106.52 L/h` was estimated with `fu_MP = 0.768` in place, the code's form is retained and reproduces Figure S3C accurately.
+   * *PNS oral absorption saturation constant:* Table S3 prints `Km,PNS = 119 umol/L`, whereas Data S2 (`Kd_PNS = 119217.0`) compares directly against `PNS_abs` in nmol (`119.2 umol = 119,217 nmol`). The code's value (`119217 nmol`) is used.
+   * *SLO memory B cell CD20-RTX binding:* Supporting Information S1 Eqs. 41-42 write `kon * Cly,RTX * B_MB,slo / K_slo,B`, whereas Data S2 Reactions 547 and 557 reference `MB-Complex_slo` (initialized to 0) instead of `MB_slo` in the `kon` term, making SLO MB complex formation identically zero. The code's behavior reproduces the exact Figure 3D log-scale trajectory (including the Week 1-2 shoulder at ~0.4% and the Week 13 nadir at 0.039%); the dead `rc_mb_slo` state is omitted from the ODE system because it remains identically zero.
+   * *Plasmablast feedback logarithm:* Supporting Information S1 Eqs. 59-60 print `log10`, whereas Data S2 Reaction 525 uses MATLAB natural logarithm `log()`. The code's natural logarithm is used.
+   * *Pre-B cell RTX cytotoxicity scaling:* Table S2 lists `SF_CD20,preB = 0.5` and Data S2 Reaction 479 multiplies `kkill_RTX` by `SF_CD20preB` on pre-B cells, although Eq. 19 omits the factor. The code's form is used.
+   * *Bone marrow plasma cell apoptosis:* Supporting Information S1 Eq. 63 includes `E_GC,bm` on `B_PC,bm` apoptosis, whereas Data S2 Reaction 447 omits `E_GC,bm`. The code's form is used.
+   * *Baseline steady-state algebra:* Supporting Information S1 contains print slips in Eq. 6 (`Kpbm,MP` instead of `Kpbm,fPNL`), Eq. 30 (`1 + E_GC,bm,df` double-counting 1 at baseline), Eq. 38 (`kmg,TB` missing `Rb_NT` and inverting `Rs_NT`), Eq. 64 (extra `ckap,B` in `kin,PC`), and Eq. 81 (`+` instead of `-` in `E_IL6,app`). Data S2 Rules 268, 286, 335, and 357 are exact at steady state and are used here.
+2. **Parameters present only in Data S2 (`DataS1_simbiologyR2024b.sbproj`):** Eight fixed system/PD parameters (`Smax_MP = 0.01783 L/nmol`, `KC50_PN = 51.4 nmol/L`, `KC50_MP = 26.9 nmol/L`, `Smax_GCB = 38008`, `V_sys = 5.274 L`, `Rb_NT = 4.25397`, `BS_TCZss_s = 1,086,770 pmol/L`, and drug molecular weights) are absent from the PDF tables in Supporting Information Data S1 and were extracted verbatim from the authors' deposited SimBiology project in Supporting Information Data S2.
+3. **Inactive IL-6/IL-6R synthesis/degradation reactions:** In `DataS1_simbiologyR2024b.sbproj`, the four IL-6 and IL-6R turnover reactions (Reactions 527-533) are marked `Active = False`, so serum IL-6 and IL-6R remain at their RA baseline concentrations (`bs_il6_s`, `bs_il6r_s`) and `eff_il6_df` / `eff_il6_app` are algebraic functions of those baseline parameters. Those four inactive reactions are omitted while retaining `bs_il6_s` and `bs_il6r_s` as `ini()` parameters so baseline IL-6/IL-6R variability can still be sampled in sensitivity analyses and virtual populations.
+4. **Virtual-population sampling distribution (Figure 5):** Nakada and Mager (2026) tabulate the lower and upper bounds of each system parameter (Table S4) but do not specify the exact sampling distribution used within those intervals. The Figure 5 replication above uses independent log-uniform draws across Table S4 bounds (`n = 100`).
+5. **Errata status:** No published erratum or corrigendum for `10.1002/psp4.70151` was present in the acquired journal record as of December 2026.
