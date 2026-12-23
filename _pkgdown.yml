@@ -1024,6 +1024,14 @@ navbar:
         href: articles/Ambery_2015_batefenterol.html
       - text: "Batiraxcept (Bonifacio 2020)"
         href: articles/Bonifacio_2020_batiraxcept.html
+      - text: "Bbt cooh mouse (Li 2026)"
+        href: articles/Li_2026_bbt_micelles_mouse.html
+      - text: "Bbt pei100 mouse (Li 2026)"
+        href: articles/Li_2026_bbt_micelles_mouse.html
+      - text: "Bbt pei170 mouse (Li 2026)"
+        href: articles/Li_2026_bbt_micelles_mouse.html
+      - text: "Bbt vaccine mouse (Li 2026)"
+        href: articles/Li_2026_bbt_micelles_mouse.html
       - text: "Bedaquiline (Kurosawa 2021)"
         href: articles/Kurosawa_2021_bedaquiline.html
       - text: "Bedaquiline (Shao 2023)"
@@ -13344,6 +13352,7 @@ articles:
   - articles/Li_2026_PF06804103
   - articles/Li_2026_alvespimycin
   - articles/Li_2026_anakinra
+  - articles/Li_2026_bbt_micelles_mouse
   - articles/Li_2026_epcoritamab
   - articles/Li_2026_etranacogene
   - articles/Li_2026_isoniazid
