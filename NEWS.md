@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Yuan 2026 amivantamab population PK ([doi:10.1002/psp4.70263](https://doi.org/10.1002/psp4.70263)) -- adults with EGFR-mutated non-small cell lung cancer receiving weight-tiered IV Q2W monotherapy or Q3W dosing with carboplatin-pemetrexed (CHRYSALIS, PAPILLON, MARIPOSA-2).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

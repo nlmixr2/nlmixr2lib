@@ -420,6 +420,8 @@ navbar:
         href: articles/SanchezDengra_2021_neuro_pbpk_rat.html
       - text: "Amivantamab (Marcantonio 2022)"
         href: articles/Marcantonio_2022_efa.html
+      - text: "Amivantamab (Yuan 2026)"
+        href: articles/Yuan_2026_amivantamab.html
       - text: "Amlitelimab (Tiraboschi 2025)"
         href: articles/Tiraboschi_2025_amlitelimab.html
       - text: "Amlodipine (Courlet 2021)"
@@ -15064,6 +15066,7 @@ articles:
   - articles/Yuan_2019_concizumab
   - articles/Yuan_2021_busulfan
   - articles/Yuan_2021_lithium
+  - articles/Yuan_2026_amivantamab
   - articles/Yukawa_1990_phenytoin
   - articles/Yukawa_2002_clonazepam_pediatric
   - articles/Yun_2025_voriconazole
