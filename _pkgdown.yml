@@ -11186,6 +11186,8 @@ navbar:
         href: articles/Scarpignato_2022_vonoprazan.html
       - text: "Vonoprazan dog pbpk (Kong 2020)"
         href: articles/Kong_2020_vonoprazan_pbpk.html
+      - text: "Vonoprazan horse (Morales 2026)"
+        href: articles/Morales_2026_vonoprazan_horse.html
       - text: "Vonoprazan human pbpk (Kong 2020)"
         href: articles/Kong_2020_vonoprazan_pbpk.html
       - text: "Vonoprazan maturation (Mulford 2026)"
@@ -13651,6 +13653,7 @@ articles:
   - articles/Moore_2016_vancomycin
   - articles/MoralesJunior_2025_cefepime
   - articles/Morales_2023_type1Diabetes
+  - articles/Morales_2026_vonoprazan_horse
   - articles/Morath_2025_apixaban
   - articles/Morcos_2023_copanlisib
   - articles/Morcos_2023b_copanlisib
