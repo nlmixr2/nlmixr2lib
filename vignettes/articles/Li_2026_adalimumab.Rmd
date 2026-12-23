@@ -1,0 +1,506 @@
+---
+title: "Adalimumab biosimilar SCT630 and Humira (Li 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Adalimumab biosimilar SCT630 and Humira (Li 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Li D, Jiao Y, Wu K, Ma H, Hong Q, Xie L. Population pharmacokinetic modeling
+of adalimumab biosimilar SCT630 and Humira in healthy participants and patients
+with moderate to severe plaque psoriasis to establish PK similarity. *Curr Ther
+Res Clin Exp.* 2026:100848.
+[doi:10.1016/j.curtheres.2026.100848](https://doi.org/10.1016/j.curtheres.2026.100848)
+
+Li 2026 pooled a single-dose phase I study in healthy participants with a
+multiple-dose phase III study in plaque psoriasis to fit one population PK model
+for subcutaneous adalimumab, given either as the proposed biosimilar SCT630 or
+as the reference product Humira. The final model is one-compartment with
+first-order absorption and linear elimination. Apparent clearance (CL/F) depends
+on body weight, total bilirubin, anti-drug-antibody (ADA) status and participant
+type (healthy vs patient); apparent volume (V/F) depends on body weight, ALT and
+the study drug.
+
+```{r model}
+mod_fun <- readModelDb("Li_2026_adalimumab")
+mod <- rxode2::rxode(mod_fun)
+mod
+# The explicit d/dt() system must be kept, not replaced by a closed-form solve.
+stopifnot(is.null(mod$linCmt))
+```
+
+# Population
+
+`r mod$population$n_subjects` participants contributed
+`r mod$population$n_observations` serum concentrations (Li 2026 Results,
+"Dataset"; Table 1):
+
+- **Phase I SCT630PS01 (NCT03917628):** 146 healthy Chinese men randomised 1:1
+  to a single 40 mg SC dose of SCT630 or Humira (73 per arm), sampled intensively
+  to day 71. Median body weight 64.4-65.0 kg.
+- **Phase III SCT630PS03 (NCT03927352):** 364 Chinese patients with moderate to
+  severe plaque psoriasis randomised 1:1 (182 per arm) to 80 mg SC on day 1 of
+  week 1, 40 mg on day 1 of week 2, then 40 mg every 2 weeks to week 16, with
+  sparse trough samples. Median body weight 74.5-74.8 kg; 19.2% female.
+
+Overall the median age was 34 years (range 19-69), median weight 69.9 kg
+(46.5-128), 13.7% female and 96.7% Han Chinese. ADA were detected at some
+post-dose timepoint in 87.5% of participants (Table 1), and a participant was
+classed ADA-positive if any post-dose sample was positive.
+
+# Source trace
+
+The typical individual is a psoriasis patient weighing 69.9 kg with TBIL
+12.7 umol/L and ALT 21.0 U/L, treated with SCT630 and ADA-positive (Results,
+"Effect of significant covariates").
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: 1-compartment, first-order absorption, linear elimination (ADVAN2 TRANS2) | -- | Methods, "Population model analysis and evaluation"; Results, "PopPK model analysis" |
+| IIV form `P = PTV * exp(eta)` | -- | Methods equation |
+| Continuous covariate form `P = PTV * (cov / median)^theta` | -- | Methods equation |
+| Categorical form `P = PTV` if cov = 1, `PTV * (1 + theta)` if cov = 0 | -- | Methods equation |
+| Reference covariate set (WT 69.9 kg, TBIL 12.7 umol/L, ALT 21.0 U/L, patient, SCT630, ADA-positive) | -- | Results, "Effect of significant covariates"; Figure 4 caption |
+| `lka` | log(0.0219 1/h) | Table 2, Ka |
+| `lcl` | log(0.0162 L/h) | Table 2, CL/F |
+| `lvc` | log(8.63 L) | Table 2, V/F |
+| `e_ada_neg_cl` | -0.358 | Table 2, ADA ON CL/F |
+| `e_wt_cl` | 1.12 | Table 2, BW ON CL/F |
+| `e_tbili_cl` | -0.134 | Table 2, TBIL ON CL/F |
+| `e_healthy_cl` | 0.317 | Table 2, TYPE ON CL/F; Discussion ("31.7% higher CL/F") |
+| `e_alt_vc` | -0.104 | Table 2, ALT ON V/F |
+| `e_wt_vc` | 1.04 | Table 2, BW ON V/F |
+| `e_humira_vc` | 0.185 | Table 2, DRUG ON V/F |
+| `etalcl` | omega^2 = 0.133 | Table 2 |
+| `etalvc` | omega^2 = 0.0503 | Table 2 |
+| `etalka` | omega^2 = 0.358 | Table 2 |
+| Residual form `W = sqrt((theta4 * IPRED)^2 + theta5^2)` | -- | Supplementary Table S2, footnote b |
+| `propSd` | 0.145 | Table 2, proportional error |
+| `addSd` | 0.182 mg/L | Table 2, additive error 182 ng/mL |
+
+The directions of the categorical effects agree with the paper's prose: CL/F is
+lower in ADA-negative participants, healthy participants have 31.7% higher CL/F
+than patients, and Humira has a slightly higher V/F than SCT630 (Results,
+"Effect of significant covariates"; Discussion).
+
+# Typical-value check against the closed form
+
+For a one-compartment model with first-order absorption, `AUC(0-inf) = Dose / CL`.
+The table solves the typical individual of each healthy/patient by product cell
+(at each cell's median covariates from Table 1, ADA-positive) and compares
+PKNCA's AUC with `Dose / CL` computed directly from the `ini()` values. Both sides
+use the same parameters, so the only difference is numerical.
+
+```{r typical}
+th <- mod$theta
+cell_cov <- tibble::tribble(
+  ~cell,               ~DIS_HEALTHY, ~TRT_SCT630, ~WT,  ~TBILI, ~ALT, ~dose,
+  "Healthy, SCT630",   1,            1,           64.4, 14.8,   15.0, 40,
+  "Healthy, Humira",   1,            0,           65.0, 15.6,   17.0, 40,
+  "Patient, SCT630",   0,            1,           74.8, 11.9,   23.0, 80,
+  "Patient, Humira",   0,            0,           74.5, 12.3,   22.0, 80
+) |>
+  dplyr::mutate(id = dplyr::row_number(), ADA_POS = 1)
+
+typ_cl <- with(cell_cov, exp(th[["lcl"]]) *
+  (WT / 69.9)^th[["e_wt_cl"]] * (TBILI / 12.7)^th[["e_tbili_cl"]] *
+  (1 + th[["e_ada_neg_cl"]] * (1 - ADA_POS)) *
+  (1 + th[["e_healthy_cl"]] * DIS_HEALTHY))
+
+# Dense through the peak; sparse in the mono-exponential terminal phase, where
+# log-down trapezoids are exact and extra points only slow PKNCA's lambda-z
+# search. 1680 h (day 71) is on the grid for AUC0-t.
+t_obs_sd <- sort(unique(c(0, 8, seq(12, 336, by = 12), seq(336, 1680, by = 96),
+                          seq(1872, 3024, by = 192))))
+ev_typ <- dplyr::bind_rows(
+  cell_cov |> dplyr::mutate(time = 0, amt = dose, evid = 1, cmt = "depot"),
+  tidyr::crossing(cell_cov, time = t_obs_sd) |>
+    dplyr::mutate(amt = 0, evid = 0, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_typ, returnType = "data.frame",
+                           keep = "cell")
+
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_typ |> dplyr::filter(!is.na(Cc)), Cc ~ time | cell + id,
+                   concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(cell_cov |> dplyr::mutate(time = 0), dose ~ time | cell + id,
+                   doseu = "mg"),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                         aucinf.obs = TRUE, aucpext.obs = TRUE)
+))
+typ_wide <- as.data.frame(nca_typ) |>
+  dplyr::select(cell, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(cell_cov |> dplyr::mutate(cl = typ_cl), by = "cell") |>
+  dplyr::mutate(auc_closed = dose / cl,
+                pct_diff = 100 * (aucinf.obs - auc_closed) / auc_closed)
+
+typ_wide |>
+  dplyr::select(cell, dose, cl, cmax, tmax, aucinf.obs, auc_closed, pct_diff) |>
+  dplyr::rename(
+    "Cell" = cell, "Dose (mg)" = dose, "CL/F (L/h)" = cl, "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax, "AUC0-inf PKNCA (mg*h/L)" = aucinf.obs,
+    "Dose/CL (mg*h/L)" = auc_closed, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = c(0, 0, 5, 2, 0, 0, 0, 2),
+               caption = "Typical-value AUC0-inf versus the closed form Dose / CL.")
+
+stopifnot(max(abs(typ_wide$pct_diff)) < 1)
+```
+
+# Virtual cohort
+
+Four arms of 100 participants each, mirroring the healthy/patient by
+SCT630/Humira cells of Table 1. Body weight, TBIL and ALT are drawn log-normally
+around each arm's Table 1 median and redrawn until they fall inside that arm's
+observed range; ADA status is drawn at each arm's Table 1 ADA-positive rate.
+
+```{r cohort}
+rxode2::rxSetSeed(20261223)
+N_PER_ARM <- 100
+
+arms <- tibble::tribble(
+  ~arm,              ~DIS_HEALTHY, ~TRT_SCT630, ~wt_med, ~wt_lo, ~wt_hi, ~wt_sd, ~tb_med, ~tb_lo, ~tb_hi, ~alt_med, ~alt_lo, ~alt_hi, ~alt_sd, ~p_ada,
+  "Healthy SCT630",  1,            1,           64.4,    53.5,   77.0,   0.09,   14.8,    5.9,    24.2,   15.0,     8,       51,      0.35,    0.904,
+  "Healthy Humira",  1,            0,           65.0,    50.8,   79.9,   0.09,   15.6,    4.0,    23.6,   17.0,     8,       40,      0.35,    0.945,
+  "Patient SCT630",  0,            1,           74.8,    46.5,   128,    0.18,   11.9,    5.3,    36.3,   23.0,     7,       118,     0.50,    0.835,
+  "Patient Humira",  0,            0,           74.5,    49.0,   126,    0.18,   12.3,    5.6,    41.5,   22.0,     7,       107,     0.50,    0.874
+)
+
+# Draw n log-normal values around `med` and redraw any outside [lo, hi]; a range
+# is a definition of the cohort, so it is never clamped.
+draw_bounded <- function(n, med, sdlog, lo, hi) {
+  x <- stats::rlnorm(n, log(med), sdlog)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- stats::rlnorm(sum(bad), log(med), sdlog)
+    bad <- x < lo | x > hi
+  }
+  x
+}
+
+cohort <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  a <- arms[i, ]
+  tibble::tibble(
+    arm = a$arm,
+    product = ifelse(a$TRT_SCT630 == 1, "SCT630", "Humira"),
+    population = ifelse(a$DIS_HEALTHY == 1, "Healthy", "Patient"),
+    DIS_HEALTHY = a$DIS_HEALTHY,
+    TRT_SCT630 = a$TRT_SCT630,
+    WT = draw_bounded(N_PER_ARM, a$wt_med, a$wt_sd, a$wt_lo, a$wt_hi),
+    TBILI = draw_bounded(N_PER_ARM, a$tb_med, 0.35, a$tb_lo, a$tb_hi),
+    ALT = draw_bounded(N_PER_ARM, a$alt_med, a$alt_sd, a$alt_lo, a$alt_hi),
+    ADA_POS = stats::rbinom(N_PER_ARM, 1, a$p_ada)
+  )
+})) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+cohort |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(n = dplyr::n(), WT = stats::median(WT), TBILI = stats::median(TBILI),
+                   ALT = stats::median(ALT), ADA_pos_pct = 100 * mean(ADA_POS),
+                   .groups = "drop") |>
+  dplyr::rename("Arm" = arm, "N" = n, "Median WT (kg)" = WT,
+                "Median TBIL (umol/L)" = TBILI, "Median ALT (U/L)" = ALT,
+                "ADA-positive (%)" = ADA_pos_pct) |>
+  knitr::kable(digits = 1, caption = "Virtual cohort summary (compare with Table 1).")
+```
+
+# Simulation
+
+Three scenarios are simulated from the virtual cohort (each `rxSolve()` call
+draws its own random effects):
+
+1. **Single dose** -- 40 mg for healthy participants and 80 mg for patients.
+   Table 3's patient single-dose AUC0-inf is twice the patient steady-state
+   AUCtau at 40 mg, which identifies its single dose as the 80 mg first dose.
+2. **Steady state** -- 40 mg every 2 weeks for 26 doses, with the NCA over the
+   last dosing interval.
+3. **Phase III regimen** -- 80 mg at week 1, 40 mg at week 2, then 40 mg every
+   2 weeks from week 4 to week 16 (doses at 0, 168, 504, 840, ..., 2520 h).
+
+```{r simulate}
+TAU <- 336
+N_SS <- 26
+
+make_events <- function(cohort, dose_times, dose_amts, obs_times) {
+  doses <- tidyr::crossing(id = cohort$id,
+                           tibble::tibble(time = dose_times, amt = dose_amts)) |>
+    dplyr::mutate(evid = 1, cmt = "depot")
+  obs <- tidyr::crossing(id = cohort$id, time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::left_join(cohort, by = "id") |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. Single dose: amount depends on the population.
+ev_sd <- dplyr::bind_rows(
+  make_events(dplyr::filter(cohort, DIS_HEALTHY == 1), 0, 40, t_obs_sd),
+  make_events(dplyr::filter(cohort, DIS_HEALTHY == 0), 0, 80, t_obs_sd)
+) |> dplyr::arrange(id, time, dplyr::desc(evid))
+
+# 2. Steady state: 40 mg q2w; observe densely in the last interval only.
+ss_start <- (N_SS - 1) * TAU
+ev_ss <- make_events(cohort, seq(0, by = TAU, length.out = N_SS), 40,
+                     ss_start + seq(0, TAU, by = 8))
+
+# 3. Phase III regimen in the patient arms.
+p3_times <- c(0, 168, seq(504, 2520, by = TAU))
+p3_amts <- c(80, rep(40, length(p3_times) - 1))
+ev_p3 <- make_events(dplyr::filter(cohort, DIS_HEALTHY == 0), p3_times, p3_amts,
+                     sort(unique(c(seq(0, 2688, by = 24), p3_times))))
+
+keep_cols <- c("arm", "product", "population")
+sim_sd <- rxode2::rxSolve(mod, ev_sd, returnType = "data.frame", keep = keep_cols)
+sim_ss <- rxode2::rxSolve(mod, ev_ss, returnType = "data.frame", keep = keep_cols)
+sim_p3 <- rxode2::rxSolve(mod, ev_p3, returnType = "data.frame", keep = keep_cols)
+```
+
+# Replicate published figures
+
+## Healthy single-dose profiles (Figure 1 left, Figure 3)
+
+Replicates the healthy-participant panel of Figure 1 and the time course of the
+Figure 3 VPC of Li 2026: the simulated 5th, 50th and 95th percentiles after a
+single 40 mg dose, by product. Concentrations are shown in ng/mL as in the paper.
+
+```{r fig-healthy}
+sim_sd |>
+  dplyr::filter(population == "Healthy", time <= 1704, time > 0) |>
+  dplyr::group_by(product, time) |>
+  dplyr::summarise(p05 = stats::quantile(sim, 0.05), p50 = stats::median(sim),
+                   p95 = stats::quantile(sim, 0.95), .groups = "drop") |>
+  ggplot(aes(time, 1000 * p50, colour = product, fill = product)) +
+  geom_ribbon(aes(ymin = pmax(1000 * p05, 1), ymax = 1000 * p95), alpha = 0.15,
+              colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Adalimumab (ng/mL)", colour = NULL, fill = NULL,
+       title = "Healthy participants, single 40 mg SC",
+       caption = "Replicates Figure 1 (left) and the time course of Figure 3 of Li 2026.")
+```
+
+## Phase III troughs (Figure 1 right)
+
+Figure 1 of Li 2026 shows phase III trough concentrations clustered at about
+500 h (week 4) and 2500 h (week 16), mostly between about 3,000 and 15,000 ng/mL.
+
+```{r fig-phase3}
+p3_sum <- sim_p3 |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(product, time) |>
+  dplyr::summarise(p05 = stats::quantile(sim, 0.05), p50 = stats::median(sim),
+                   p95 = stats::quantile(sim, 0.95), .groups = "drop")
+
+ggplot(p3_sum, aes(time, 1000 * p50, colour = product, fill = product)) +
+  geom_ribbon(aes(ymin = 1000 * p05, ymax = 1000 * p95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_vline(xintercept = c(504, 2520), linetype = "dashed") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Adalimumab (ng/mL)", colour = NULL, fill = NULL,
+       title = "Patients with plaque psoriasis, phase III regimen",
+       caption = "Dashed lines: week-4 and week-16 trough times. Replicates Figure 1 (right) of Li 2026.")
+
+p3_trough <- p3_sum |>
+  dplyr::filter(time %in% c(504, 2520)) |>
+  dplyr::mutate(dplyr::across(c(p05, p50, p95), ~ 1000 * .x))
+p3_trough |>
+  dplyr::rename("Product" = product, "Time (h)" = time, "5th pct (ng/mL)" = p05,
+                "Median (ng/mL)" = p50, "95th pct (ng/mL)" = p95) |>
+  knitr::kable(digits = 0, caption = "Simulated phase III trough concentrations.")
+```
+
+# PKNCA validation
+
+```{r pknca-sd}
+sd_conc <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, arm)
+sd_dose <- ev_sd |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, arm)
+
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sd_conc, Cc ~ time | arm + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(sd_dose, amt ~ time | arm + id, doseu = "mg"),
+  intervals = data.frame(
+    start = 0, end = c(Inf, 1680),
+    cmax = c(TRUE, FALSE), tmax = c(TRUE, FALSE), aucinf.obs = c(TRUE, FALSE),
+    half.life = c(TRUE, FALSE), auclast = c(FALSE, TRUE)
+  )
+))
+
+ss_conc <- sim_ss |>
+  dplyr::filter(!is.na(Cc), time >= ss_start) |>
+  dplyr::select(id, time, Cc, arm)
+ss_dose <- ev_ss |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, arm)
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(ss_conc, Cc ~ time | arm + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(ss_dose, amt ~ time | arm + id, doseu = "mg"),
+  intervals = data.frame(start = ss_start, end = ss_start + TAU, cmax = TRUE,
+                         auclast = TRUE)
+))
+
+per_subject <- dplyr::bind_rows(
+  as.data.frame(nca_sd) |> dplyr::mutate(regimen = "SD"),
+  as.data.frame(nca_ss) |> dplyr::mutate(regimen = "MD")
+) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "auclast", "half.life", "tmax"))
+
+per_subject |>
+  dplyr::filter(regimen == "SD", PPTESTCD %in% c("tmax", "half.life")) |>
+  dplyr::group_by(arm, PPTESTCD) |>
+  dplyr::summarise(median_d = stats::median(PPORRES) / 24, .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median_d) |>
+  dplyr::rename("Arm" = arm, "Median t1/2 (day)" = half.life, "Median Tmax (day)" = tmax) |>
+  knitr::kable(digits = 1, caption = "Single-dose Tmax and terminal half-life.")
+```
+
+# Comparison against published NCA (Table 3)
+
+Table 3 of Li 2026 reports the geometric least-squares means (GLSM) of NCA
+parameters computed on each participant's empirical-Bayes profile. The
+simulated geometric means per arm are compared below, in mg/L and mg*h/L
+(Table 3 is in ng/mL and h*ng/mL; values divided by 1000). The healthy
+single-dose AUC0-t uses 0-1680 h (day 71 sampling).
+
+```{r nca-compare}
+glsm <- per_subject |>
+  dplyr::filter(!is.na(PPORRES), PPORRES > 0,
+                PPTESTCD %in% c("cmax", "auclast", "aucinf.obs")) |>
+  dplyr::group_by(arm, regimen, PPTESTCD) |>
+  dplyr::summarise(gm = exp(mean(log(PPORRES))), .groups = "drop")
+
+# Table 3 GLSMs, converted from ng/mL and h*ng/mL to mg/L and mg*h/L. `auclast`
+# is AUC0-t (0-1680 h) after the single dose and AUCtau at steady state.
+published <- tibble::tribble(
+  ~population, ~regimen, ~PPTESTCD,     ~SCT630,  ~Humira,
+  "Healthy",   "SD",     "cmax",        3633,     3133,
+  "Healthy",   "SD",     "auclast",     2101030,  1952097,
+  "Healthy",   "SD",     "aucinf.obs",  2208320,  2082240,
+  "Healthy",   "MD",     "cmax",        7750,     7236,
+  "Healthy",   "MD",     "auclast",     2208234,  2080825,
+  "Patient",   "SD",     "cmax",        7228,     6145,
+  "Patient",   "SD",     "aucinf.obs",  5192640,  4722267,
+  "Patient",   "MD",     "cmax",        8908,     7948,
+  "Patient",   "MD",     "auclast",     2577006,  2347555
+) |>
+  tidyr::pivot_longer(c(SCT630, Humira), names_to = "product", values_to = "value") |>
+  dplyr::mutate(arm = paste(population, product), value = value / 1000) |>
+  dplyr::select(arm, regimen, PPTESTCD, value)
+
+# Keep only the arm x regimen x parameter cells that Table 3 reports.
+sim_wide <- glsm |>
+  dplyr::semi_join(published, by = c("arm", "regimen", "PPTESTCD")) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = gm)
+ref_wide <- published |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = value)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_wide,
+  reference = ref_wide,
+  by = c("arm", "regimen"),
+  params = c("cmax", "auclast", "aucinf.obs"),
+  units = c(cmax = "mg/L", auclast = "mg*h/L", aucinf.obs = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Simulated geometric means vs Table 3 GLSM. SD = single dose (40 mg healthy,",
+  "80 mg patient); MD = steady state on 40 mg every 2 weeks. AUClast is AUC0-t",
+  "(0-1680 h) for SD and AUCtau for MD. * differs by >20%."
+))
+
+cmp_num <- glsm |>
+  dplyr::inner_join(published, by = c("arm", "regimen", "PPTESTCD")) |>
+  dplyr::mutate(pct_diff = 100 * (gm - value) / value)
+# Centre of the distribution, robust to which subjects land in the tails: a
+# mis-transcribed CL, V or covariate effect moves every arm by tens of percent.
+stopifnot(
+  abs(stats::median(cmp_num$pct_diff)) < 5,
+  stats::quantile(abs(cmp_num$pct_diff), 0.9) < 15
+)
+```
+
+## Test/reference ratios
+
+```{r ratios}
+to_ratio <- function(d, value_col) {
+  d |>
+    dplyr::mutate(population = sub(" .*", "", arm), product = sub(".* ", "", arm)) |>
+    dplyr::select(population, product, regimen, PPTESTCD, v = dplyr::all_of(value_col)) |>
+    tidyr::pivot_wider(names_from = product, values_from = v) |>
+    dplyr::transmute(population, regimen, PPTESTCD, ratio = 100 * SCT630 / Humira)
+}
+ratio_tab <- to_ratio(published, "value") |>
+  dplyr::rename(pub_ratio = ratio) |>
+  dplyr::left_join(to_ratio(glsm, "gm") |> dplyr::rename(sim_ratio = ratio),
+                   by = c("population", "regimen", "PPTESTCD"))
+ratio_tab |>
+  dplyr::rename("Population" = population, "Regimen" = regimen, "Parameter" = PPTESTCD,
+                "Published T/R (%)" = pub_ratio, "Simulated T/R (%)" = sim_ratio) |>
+  knitr::kable(digits = 1, caption = "SCT630 / Humira GLSM ratios: Table 3 vs simulation.")
+```
+
+The model carries a product effect only on V/F, which raises Cmax for SCT630
+(about 116-118% after a single dose, matching Table 3) but leaves AUC = Dose /
+CL unchanged: for typical participants with identical covariates the AUC ratio
+is exactly 100%. Any departure of a simulated AUC ratio from 100% comes from the
+random draws of the two arms (covariates, ADA status and IIV), which with 100
+participants per arm moves it by several percent in either direction. Table 3's
+AUC ratios (106-110%) likewise come from the empirical-Bayes clearances of the
+actual participants, whose between-arm differences the model attributes to IIV
+and to covariates rather than to the product; the stepwise search tested DRUG
+on CL/F and removed it at backward elimination (Supplementary Table S2).
+
+# Assumptions and deviations
+
+- **Units.** The paper reports concentrations and the additive residual error in
+  ng/mL; the model uses mg/L (dose in mg, V/F in L), so the additive SD is
+  182 ng/mL = 0.182 mg/L.
+- **Residual error.** Combined additive plus proportional, with both terms as SDs
+  combined in quadrature (`W = sqrt((theta4 * IPRED)^2 + theta5^2)`,
+  Supplementary Table S2 footnote b), which is nlmixr2's default combined form.
+- **Categorical covariate orientation.** The paper's categorical form applies
+  `(1 + theta)` when the covariate is 0 and the typical individual is an
+  ADA-positive patient treated with SCT630. The model keeps the canonical column
+  orientations (`ADA_POS` 1 = positive, `DIS_HEALTHY` 1 = healthy, `TRT_SCT630`
+  1 = SCT630) and forms the paper's factors as `(1 - ADA_POS)`, `DIS_HEALTHY` and
+  `(1 - TRT_SCT630)`, which matches the effect directions stated in the Results
+  and Discussion.
+- **ADA is time-fixed.** A participant is ADA-positive if any post-dose sample
+  was positive, and the paper used ADA as a binary, not time-varying, covariate.
+- **Covariate centring.** Continuous covariates are divided by the pooled
+  population medians (69.9 kg, 12.7 umol/L, 21.0 U/L), which the paper uses to
+  define its typical individual.
+- **Virtual cohort.** Table 1 reports medians and ranges only; the log-normal
+  spreads (log-SD 0.09 for healthy and 0.18 for patient body weight, 0.35 for
+  TBIL, 0.35 and 0.50 for healthy and patient ALT) are maintainers' assumptions,
+  chosen so the draws span the reported ranges. Each arm's covariates are
+  sampled independently of each other.
+- **Dosing reconstruction.** "Day 1 of week 1 and week 2" is read as 0 and 168 h,
+  and the every-2-weeks doses as weeks 4 to 16 (504 to 2520 h), which places the
+  week-4 and week-16 troughs at the times seen in Figure 1. The steady-state NCA
+  uses 40 mg every 2 weeks in every arm (Table 3 MD rows), including healthy
+  participants, who received only a single dose in the study.
+- **Table 3 comparison.** Table 3 values are GLSMs of NCA on the participants'
+  empirical-Bayes profiles, not a simulation from the population model, so the
+  comparison checks the overall level and the Cmax product ratio; exact
+  agreement is not expected.
