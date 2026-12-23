@@ -24176,6 +24176,16 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Cheng_2021_paclitaxel_nanoMSC_tgi_mouse.R` (selects the arm-specific exponential tumor growth rate 0.00417 1/h, baseline bioluminescence 0.539 x 10^6 photon/s and proportional residual SD 0.624).
 - **Notes:** Auto-approved member of the `FORM_<drug>_<formulation>` canonical family. Arm indicator, as for `FORM_PACLITAXEL_SOLUTION`; the doses go to the NP-encapsulated `central_np` compartment. Distinct from the methotrexate `FORM_MTX_NANO`, a per-dose formulation contrast for a different drug.
 
+### FORM_CEFQUINOME_LA (**canonical for the long-acting subcutaneous cefquinome gel formulation indicator**)
+- **Description:** 1 = the subcutaneous cefquinome dose is the long-acting in situ-forming gel (poloxamer P407 25% with 2% carboxymethylcellulose, 20% cefquinome sulphate); 0 = the conventional subcutaneous solution. Per dose (occasion-level in a crossover); it has no effect on intravenous doses.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (conventional subcutaneous solution; the source's Monolix category `FORMULATION_G_A_B` pooled the IV and conventional SC periods).
+- **Source aliases:** `FORMULATION` category `G_C` -- Carceles-Rodriguez 2026 Tables S1/S2 (`beta_ka_tFORMULATION_G_C`, `beta_gamma_tFORMULATION_G_C`); `SC-LA` / `SC-P407-CMC` -- text.
+- **Example models:** `CarcelesRodriguez_2026_cefquinome_sheep.R` (exponential effects -1.26 on the Weibull absorption rate `ra` and -0.28 on the Weibull shape `gam1`), `CarcelesRodriguez_2026_cefquinome_goat.R` (exponential effect -1.93 on `ra` only).
+- **Notes:** Auto-approved member of the `FORM_<drug>_<formulation>` canonical family. Set it on the long-acting dose record and on the observations of that occasion.
+
 ### FORM_PACLITAXEL_MESENCHYMAL_STEM_CELL (**canonical for the paclitaxel nano-engineered mesenchymal stem cell treatment-arm indicator**)
 - **Description:** 1 = the animal belongs to the arm treated with nano-engineered mesenchymal stem cells (nano-MSCs): MSCs loaded with paclitaxel (PTX) PLGA nanoparticles, given IV as a cell-based tumor-homing carrier; 0 = another arm. Per-subject, time-fixed. One of three mutually exclusive arm indicators with `FORM_PACLITAXEL_SOLUTION` and `FORM_PACLITAXEL_NANOPARTICLE`; all three = 0 is the no-treatment control arm.
 - **Units:** (binary)
