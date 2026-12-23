@@ -11126,6 +11126,8 @@ navbar:
         href: articles/Wang_2022_venlafaxine.html
       - text: "Venlafaxine fluoxetine mbma (Maringwa 2025)"
         href: articles/Maringwa_2025_venlafaxine_fluoxetine_mbma.html
+      - text: "Vent02 (Smidt 2026)"
+        href: articles/Smidt_2026_vent02.html
       - text: "Verapamil rat (Syvanen 2011)"
         href: articles/Syvanen_2011_verapamil_rat.html
       - text: "Vericiguat (Ruehs 2021)"
@@ -14315,6 +14317,7 @@ articles:
   - articles/Sluka_2016_acetaminophen
   - articles/Smania_2016_topiramate
   - articles/Smart_2020_emactuzumab
+  - articles/Smidt_2026_vent02
   - articles/Smit_2019_gentamicin
   - articles/Smit_2019_tobramycin
   - articles/Smit_2020_vancomycin
