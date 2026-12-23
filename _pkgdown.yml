@@ -9694,6 +9694,8 @@ navbar:
         href: articles/Zhang_2014_sunitinib_vegfr_qsp.html
       - text: "Sutimlimab (Bartko 2018)"
         href: articles/Bartko_2018_sutimlimab.html
+      - text: "Synb1618 qsp (DeVito 2026)"
+        href: articles/DeVito_2026_bcat_probiotic_qsp.html
       - text: "TAK648 mouse (Plock 2017)"
         href: articles/Plock_2017_TAK648_mouse.html
       - text: "TAS114 (Araki 2022)"
@@ -10282,6 +10284,8 @@ navbar:
         href: articles/Clegg_2024_tixagevimab_cilgavimab.html
       - text: "Tld 1 (McLaughlin 2024)"
         href: articles/McLaughlin_2024_tld_1.html
+      - text: "TmmProbiotic qsp (DeVito 2026)"
+        href: articles/DeVito_2026_bcat_probiotic_qsp.html
       - text: "Tobra (Hennig 2013)"
         href: articles/Hennig_2013_tobra.html
       - text: "Tobramycin (Conil 2010)"
@@ -12209,6 +12213,7 @@ articles:
   - articles/DeCock_2012_propyleneGlycol
   - articles/DeJongh_2014_antithrombin
   - articles/DeJongh_2025_azd7648_olaparib_xenograft
+  - articles/DeVito_2026_bcat_probiotic_qsp
   - articles/Debord_2001_cyclosporin
   - articles/Decker_2024_baricitinib
   - articles/Decker_2026_baricitinib

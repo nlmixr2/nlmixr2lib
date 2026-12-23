@@ -2,6 +2,8 @@
 
 # development version
 
+- Add DeVito 2026 Bacterial Compartmental Absorption and Transit (BCAT) QSP models for engineered TMM-expressing probiotic in trimethylaminuria (`DeVito_2026_tmmProbiotic_qsp`) and SYNB1618 in phenylketonuria (`DeVito_2026_synb1618_qsp`) ([doi:10.1038/s41540-026-00685-4](https://doi.org/10.1038/s41540-026-00685-4)) -- 34-ODE human GI transit, gut microbiome metabolism, and live biotherapeutic enzyme kinetics.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
