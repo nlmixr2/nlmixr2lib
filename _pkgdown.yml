@@ -11270,6 +11270,8 @@ navbar:
         href: articles/Savic_2010_warfarin.html
       - text: "Warfarin (Xia 2024)"
         href: articles/Xia_2024_warfarin.html
+      - text: "Warfarin diphacinone qsp (Fukamatsu 2026)"
+        href: articles/Fukamatsu_2026_warfarin_diphacinone_qsp.html
       - text: "Warfarin node (Bram 2026)"
         href: articles/Bram_2026_node_lasso_model_development.html
       - text: "Warfarin qsp (Augustin 2023)"
@@ -12459,6 +12461,7 @@ articles:
   - articles/Fuhr_2022_felodipine
   - articles/Fujita_2026_influenza
   - articles/Fukae_2024_valemetostat_exposure_response
+  - articles/Fukamatsu_2026_warfarin_diphacinone_qsp
   - articles/Fukaya_2023_glucarpidase
   - articles/Fukumoto_2023_meropenem
   - articles/Fukushima_2022_soybeanOilLipidEmulsion

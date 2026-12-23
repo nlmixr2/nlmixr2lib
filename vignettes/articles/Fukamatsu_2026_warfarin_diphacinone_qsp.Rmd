@@ -1,0 +1,343 @@
+---
+title: "Warfarin and diphacinone anticoagulant PK/PD across species (Fukamatsu 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Warfarin and diphacinone anticoagulant PK/PD across species (Fukamatsu 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Fukamatsu_2026_warfarin_diphacinone_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Fukamatsu_2026_warfarin_diphacinone_qsp"))$description`
+* Article: [J Vet Med Sci 88(7):1072-1085](https://doi.org/10.1292/jvms.26-0177)
+
+Fukamatsu 2026 is an integrated, ordinary-differential-equation (ODE) PK/PD
+model built to compare interspecies sensitivity to two first-generation
+anticoagulant rodenticides, warfarin and diphacinone. It couples three layers:
+
+1. a two-compartment drug-disposition model with first-order oral absorption, a
+   systemic (central) compartment and a well-stirred hepatic compartment that
+   carries both hepatic metabolic clearance and the drug exposure that inhibits
+   vitamin K epoxide reductase (VKOR);
+2. a turnover model of VKOR activity (`vkora`), whose loss is driven by hepatic
+   drug concentration through a Hill-type inhibition term; and
+3. a VKOR-dependent coagulation-factor pool (`cf`) converted to the prothrombin
+   time international normalized ratio (PT-INR) by a steep nonlinear Emax
+   observation.
+
+The structural model is identical across species and compounds; only the
+hepatic parameters (`Vh`, `CLh`, grid-search optimized per Table 4), the VKOR
+`IC50` (Table 2), the dose, the body weight and the molecular weight differ.
+The packaged model ships with the Sprague-Dawley-rat warfarin baseline set; this
+vignette reparameterizes it for every species-compound combination.
+
+The model is deterministic: the authors calibrate by grid search against
+group-level PT-INR time courses and report no between-subject or residual-error
+variability, so this vignette performs typical-value (single-trajectory) solves
+rather than stochastic VPCs.
+
+# Population
+
+The analysis aggregates group-level time courses from four previously published
+studies (Studies I-IV) of rodent and wildlife sensitivity to first-generation
+anticoagulant rodenticides. The animal groups are Sprague-Dawley (SD) rats,
+FGAR-sensitive black rats, FGAR-resistant black rats (carrying the `vkorc1`
+Leu76Pro resistance variant), and the Egyptian rousette bat
+(*Rousettus aegyptiacus*), used as an accessible surrogate for the endangered
+Bonin flying fox. No individual-level data were available; body weights were
+approximately 195 g (SD rat, warfarin study), 134 g (FGAR-sensitive black rat),
+113-129 g (FGAR-resistant black rat) and 124 g (Egyptian rousette bat). PT-INR
+was measured with a CoaguChek XS whose upper limit is 8, so observed values of 8
+are right-censored (PT-INR >= 8) and the model's simulated peaks above 8 are
+mechanistic extrapolations beyond the measurable range.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Fukamatsu_2026_warfarin_diphacinone_qsp")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in
+`inst/modeldb/specificDrugs/Fukamatsu_2026_warfarin_diphacinone_qsp.R`. The
+table below collects the structural baseline (the default SD-rat warfarin set)
+in one place.
+
+| Equation / parameter | Value (default) | Source location |
+|----------------------|-----------------|-----------------|
+| `d/dt(depot)` (absorption) | n/a | Equation 1 |
+| `d/dt(central)` (disposition) | n/a | Equation 2 |
+| `d/dt(liver)` (hepatic) | n/a | Equation 3 |
+| `d/dt(vkora)` (VKOR turnover + Hill inhibition) | n/a | Equation 4 |
+| `d/dt(cf)` (coagulation factor) | n/a | Equation 5 |
+| `PT_INR` (Emax observation) | n/a | Equation 6 |
+| `lcl` (CL) | 0.005 L/h | Table 1 |
+| `lvc` (Vc) | 0.05 L | Table 1 |
+| `lka` (ka) | 0.50 1/h | Table 1 |
+| `lqh` (Qh) | 0.50 L/h | Table 1 |
+| `lvh` (Vh) | 0.40 L | Table 4 (warfarin, SD rat) |
+| `lclh` (CLh) | 0.01 L/h | Table 4 (warfarin, SD rat) |
+| `ksyn` | 0.10 1/h | Table 1 |
+| `kdeg` | 0.05 1/h | Table 1 |
+| `ic50` | 262 nM | Table 2 (warfarin, SD rat) |
+| `hill` (VKOR gamma) | 1.0 | Table 1 |
+| `cf0` | 100 ug/mL | Table 1 |
+| `thalf_cf` | 8 h | Table 1 |
+| `emax` | 10.0 | Table 1 |
+| `ec50` | 80.0 ug/mL | Table 1 |
+| `hill_ptinr` (gamma_PT_INR) | 15.0 | Table 1 |
+| `ptinr_base` | 1.0 | Table 1 |
+
+# Species- and compound-specific parameter sets
+
+The grid below collects the species- and compound-specific values the authors
+used: the VKOR `IC50` (Table 2) and the grid-search-optimized hepatic `Vh` and
+`CLh` (Table 4, baseline optimization). The dose and body weight are taken from
+the source study for each combination (Studies I-III); the molecular weight
+(warfarin 308.33, diphacinone 340.37 g/mol; PubChem) converts the mg/kg dose to
+the molar initial amount the model's nM concentrations require.
+
+```{r grid}
+grid <- tibble::tribble(
+  ~compound,      ~species,          ~vh,   ~clh,  ~ic50, ~dose_mgkg, ~bw_kg,  ~mw,
+  "Diphacinone",  "SD rat",          0.45,  0.03,  66,    4,          0.195,   340.37,
+  "Diphacinone",  "FGAR-sensitive",  0.15,  0.01,  65,    0.5,        0.1343,  340.37,
+  "Diphacinone",  "FGAR-resistant",  0.20,  0.01,  1060,  0.5,        0.1286,  340.37,
+  "Diphacinone",  "Egyptian bat",    0.35,  0.01,  388,   4,          0.124,   340.37,
+  "Warfarin",     "SD rat",          0.40,  0.01,  262,   2,          0.195,   308.33,
+  "Warfarin",     "FGAR-sensitive",  0.45,  0.05,  140,   10,         0.1129,  308.33,
+  "Warfarin",     "FGAR-resistant",  0.05,  0.04,  5250,  10,         0.1129,  308.33,
+  "Warfarin",     "Egyptian bat",    0.15,  0.01,  1494,  2,          0.124,   308.33
+) |>
+  dplyr::mutate(
+    amt_nmol = dose_mgkg * bw_kg / mw * 1e6,
+    group = paste(compound, species, sep = " - ")
+  )
+knitr::kable(
+  grid |> dplyr::select(compound, species, vh, clh, ic50, dose_mgkg, bw_kg, amt_nmol),
+  digits = c(0, 0, 2, 2, 0, 2, 4, 1),
+  caption = "Species- and compound-specific parameter sets (Tables 2 and 4)."
+)
+```
+
+# Drug-free steady state
+
+Before dosing, the model must sit at its biological baseline: VKOR activity at
+1, the coagulation pool at `Cf0`, and a constant PT-INR. The following solve
+administers no drug and confirms the steady state holds exactly.
+
+```{r steady-state}
+mod <- readModelDb("Fukamatsu_2026_warfarin_diphacinone_qsp")
+
+tgrid <- seq(0, 96, by = 0.5)
+ev_nodose <- rxode2::et(tgrid)
+ss <- rxode2::rxSolve(mod, ev_nodose, returnType = "data.frame")
+
+resting_ptinr <- ss$PT_INR[1]
+cf0 <- 100
+
+stopifnot(
+  # VKOR activity holds at its drug-free value of 1.
+  max(abs(ss$vkora - 1)) < 1e-6,
+  # The coagulation pool holds at Cf0.
+  max(abs(ss$cf - cf0)) < 1e-6,
+  # PT-INR is constant with no drug on board.
+  max(abs(ss$PT_INR - resting_ptinr)) < 1e-6
+)
+sprintf("Drug-free resting PT-INR = %.3f", resting_ptinr)
+```
+
+With the published parameters (`EC50` = 80 < `Cf0` = 100 and a steep
+`gamma_PT_INR` = 15) the model's resting PT-INR is about 1.34 rather than
+exactly `PT_INRbase` = 1; `PT_INRbase` enters Equation 6 as an additive offset,
+not as the attained baseline. This is a property of the published parameter set
+and is reproduced faithfully (see Assumptions and deviations).
+
+# Simulation and replication of Figure 2
+
+Each species-compound combination is solved with its baseline-optimized `Vh`,
+`CLh` and `IC50`, dosed with the molar amount from the grid above.
+
+```{r simulate}
+solve_one <- function(row) {
+  ev <- rxode2::et(tgrid)
+  ev <- rxode2::et(ev, amt = row$amt_nmol, cmt = "depot", time = 0)
+  pars <- c(lvh = log(row$vh), lclh = log(row$clh), ic50 = row$ic50)
+  s <- rxode2::rxSolve(mod, ev, params = pars, returnType = "data.frame")
+  s$compound <- row$compound
+  s$species <- row$species
+  s$group <- row$group
+  s
+}
+
+sim <- dplyr::bind_rows(lapply(seq_len(nrow(grid)), function(i) solve_one(grid[i, ])))
+```
+
+```{r figure-2, fig.cap = "Replicates Figure 2 of Fukamatsu 2026: simulated PT-INR time courses by species, using the baseline-optimized hepatic parameters. The dashed line marks the CoaguChek XS measurement ceiling (PT-INR = 8); curves above it are mechanistic extrapolations."}
+ggplot(sim, aes(time, PT_INR, colour = species)) +
+  geom_hline(yintercept = 8, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~compound) +
+  labs(
+    x = "Time (h)", y = "PT-INR",
+    title = "Simulated PT-INR after a single oral dose",
+    caption = "Replicates Figure 2 of Fukamatsu 2026."
+  ) +
+  theme_bw()
+```
+
+# Structural and species-sensitivity checks
+
+The peak PT-INR per combination reproduces the paper's central qualitative
+findings: the sensitive groups (SD rat, FGAR-sensitive black rat) drive PT-INR
+to the measurement ceiling for both drugs; FGAR-resistant black rats show
+strongly attenuated responses; and the Egyptian rousette bat shows the
+species-specific signature of high diphacinone sensitivity but low warfarin
+sensitivity.
+
+```{r checks}
+peaks <- sim |>
+  dplyr::group_by(compound, species) |>
+  dplyr::summarise(
+    peak_ptinr = max(PT_INR),
+    tmax = time[which.max(PT_INR)],
+    vkora_min = min(vkora),
+    cf_min = min(cf),
+    .groups = "drop"
+  )
+knitr::kable(peaks, digits = c(0, 0, 2, 1, 3, 1),
+  caption = "Peak PT-INR and nadirs of VKOR activity and the coagulation pool.")
+
+pk <- function(cmp, sp) peaks$peak_ptinr[peaks$compound == cmp & peaks$species == sp]
+
+stopifnot(
+  # Physical bounds: VKOR activity stays within (0, 1]; the coagulation pool
+  # never exceeds its baseline; PT-INR never falls below the additive baseline.
+  min(sim$vkora) > 0, max(sim$vkora) <= 1 + 1e-6,
+  min(sim$cf) > 0, max(sim$cf) <= cf0 + 1e-6,
+  min(sim$PT_INR) >= 1 - 1e-6,
+
+  # Sensitive species reach the PT-INR measurement ceiling (>= 8) for both drugs.
+  pk("Diphacinone", "SD rat") > 8, pk("Diphacinone", "FGAR-sensitive") > 8,
+  pk("Warfarin", "SD rat") > 8, pk("Warfarin", "FGAR-sensitive") > 8,
+
+  # FGAR-resistant black rats are strongly attenuated for both drugs.
+  pk("Diphacinone", "FGAR-resistant") < 3, pk("Warfarin", "FGAR-resistant") < 3,
+
+  # Resistance ordering: the sensitive strain responds more than the resistant.
+  pk("Warfarin", "FGAR-sensitive") > pk("Warfarin", "FGAR-resistant"),
+  pk("Diphacinone", "FGAR-sensitive") > pk("Diphacinone", "FGAR-resistant"),
+
+  # Egyptian bat signature: high diphacinone sensitivity, low warfarin sensitivity.
+  pk("Diphacinone", "Egyptian bat") > 8,
+  pk("Warfarin", "Egyptian bat") < 5,
+  pk("Diphacinone", "Egyptian bat") > pk("Warfarin", "Egyptian bat")
+)
+```
+
+A dose-response monotonicity check confirms that, holding a species fixed, a
+larger dose produces a larger PT-INR response.
+
+```{r dose-response}
+dr <- dplyr::bind_rows(lapply(c(0.5, 1, 2, 4), function(d) {
+  row <- grid[grid$compound == "Warfarin" & grid$species == "SD rat", ]
+  row$amt_nmol <- d * row$bw_kg / row$mw * 1e6
+  s <- solve_one(row)
+  data.frame(dose_mgkg = d, peak = max(s$PT_INR))
+}))
+knitr::kable(dr, digits = c(1, 2), caption = "SD-rat warfarin dose-response (peak PT-INR).")
+stopifnot(all(diff(dr$peak) > 0))
+```
+
+# Targeted parameter readjustment (Figure 3 / Table S9)
+
+For the three combinations the baseline optimization fitted poorly
+(FGAR-resistant warfarin, Egyptian bat warfarin and Egyptian bat diphacinone),
+the authors refined additional PK/PD parameters (Table S9). The block below
+overlays the baseline and readjusted trajectories to show the effect of those
+adjustments; the readjusted values are those printed in Table S9.
+
+```{r readjust, fig.cap = "Baseline vs. readjusted PT-INR trajectories for the three combinations refined in Table S9 / Figure 3."}
+readj <- tibble::tribble(
+  ~compound,      ~species,         ~vh,   ~clh,  ~ic50,    ~qh,  ~kdeg, ~hill, ~emax, ~hillp, ~dose_mgkg, ~bw_kg,  ~mw,
+  "Warfarin",     "FGAR-resistant", 0.05,  0.04,  5250,     1.0,  0.07,  1.5,   10,    17,     10,         0.1129,  308.33,
+  "Warfarin",     "Egyptian bat",   0.10,  0.01,  1494.30,  0.5,  0.06,  1.0,   10,    12,     2,          0.124,   308.33,
+  "Diphacinone",  "Egyptian bat",   0.35,  0.01,  388.20,   0.5,  0.10,  1.0,   9,     8,      4,          0.124,   340.37
+)
+
+solve_readj <- function(row) {
+  amt <- row$dose_mgkg * row$bw_kg / row$mw * 1e6
+  ev <- rxode2::et(tgrid)
+  ev <- rxode2::et(ev, amt = amt, cmt = "depot", time = 0)
+  pars <- c(
+    lvh = log(row$vh), lclh = log(row$clh), ic50 = row$ic50,
+    lqh = log(row$qh), kdeg = row$kdeg, hill = row$hill,
+    emax = row$emax, hill_ptinr = row$hillp
+  )
+  s <- rxode2::rxSolve(mod, ev, params = pars, returnType = "data.frame")
+  s$group <- paste(row$compound, row$species, sep = " - ")
+  s$state <- "readjusted"
+  s
+}
+
+readj_sim <- dplyr::bind_rows(lapply(seq_len(nrow(readj)), function(i) solve_readj(readj[i, ])))
+base_sub <- sim |>
+  dplyr::filter(group %in% readj_sim$group) |>
+  dplyr::mutate(state = "baseline") |>
+  dplyr::select(time, PT_INR, group, state)
+
+dplyr::bind_rows(base_sub, readj_sim |> dplyr::select(time, PT_INR, group, state)) |>
+  ggplot(aes(time, PT_INR, colour = state)) +
+  geom_hline(yintercept = 8, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~group) +
+  labs(x = "Time (h)", y = "PT-INR", title = "Baseline vs. readjusted fits",
+       caption = "Table S9 / Figure 3 of Fukamatsu 2026.") +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Molar drug units.** Equation 4 compares the hepatic drug concentration
+  directly to the nM `IC50` with no conversion factor, so the drug disposition
+  (depot, central, liver) is tracked in molar units (nmol / nM). The dose is
+  therefore entered as `dose[mg/kg] * body weight[kg] / molecular weight[g/mol]
+  * 1e6` nmol. The coagulation pool `Cf` and its `EC50` / `Cf0` are a separate
+  endogenous species in ug/mL and never interact with the drug's molar scale.
+  Molecular weights (warfarin 308.33, diphacinone 340.37 g/mol) are standard
+  values from PubChem; the paper lists molecular weight among its sensitivity
+  parameters but does not tabulate the numbers.
+* **Resting PT-INR.** The drug-free PT-INR settles near 1.34, not exactly
+  `PT_INRbase` = 1, because `Cf0` (100) is not far above `EC50` (80) for a steep
+  Hill exponent of 15. `PT_INRbase` is an additive offset in Equation 6. This is
+  a property of the published parameters, reproduced without adjustment.
+* **Doses and body weights.** Per-combination doses and body weights were read
+  from the Methods descriptions of the source studies: diphacinone 0.5 mg/kg for
+  the black rats (Study I) and 4 mg/kg for the SD rat and bat (Study II);
+  warfarin 2 mg/kg for the SD rat and bat (Study II) and 10 mg/kg for the black
+  rats (Study III). Where the exact body weight for a species-compound cell was
+  not separately reported, a representative value from the same study was used.
+  These choices affect the absolute PT-INR magnitude but not the qualitative
+  species ordering that the model is validated against.
+* **Validation strategy.** This is a deterministic mechanistic model with no
+  IIV or residual error, so NCA/PKNCA is not the appropriate check. Validation
+  is by drug-free steady state, physical state bounds, dose-response
+  monotonicity, and reproduction of the published species-sensitivity ordering
+  (sensitive groups reach the PT-INR ceiling; FGAR-resistant rats attenuated;
+  the Egyptian bat's high-diphacinone / low-warfarin signature).
+* **Censoring.** Simulated PT-INR peaks above 8 exceed the CoaguChek XS
+  measurement ceiling and are mechanistic extrapolations, consistent with the
+  authors' own caveat; the source data cannot validate the curves above 8.
+* **Out of scope.** The in-silico Boltz-2 binding-affinity surrogate analysis
+  (an exploratory substitution for `IC50`) and the global/local sensitivity
+  analyses are analysis outputs, not part of the structural PK/PD model, and are
+  not packaged.
