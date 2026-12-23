@@ -8582,12 +8582,12 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Example models:** `Heathman_2024_efavirenz.R`.
 - **Notes:** Suffix starts with a digit; the convention check matches on `endsWith(name, "_<metab>")` rather than treating the metabolite name as an R identifier. Founding example: `Heathman_2024_efavirenz.R` (full 3-analyte EFV + 8-OH + 7-OH popPK with CYP2B6 / CYP2A6 enzyme-turnover autoinduction).
 
-### 7oh (**canonical 7-hydroxy-efavirenz suffix**)
+### 7oh (**canonical 7-hydroxy metabolite suffix**)
 - **Type:** metabolite-suffix
-- **Role:** 7-hydroxy-efavirenz, the CYP2A6-formed metabolite of efavirenz (Heathman 2024).
-- **Source aliases:** none.
-- **Example models:** `Heathman_2024_efavirenz.R`.
-- **Notes:** Suffix starts with a digit; the convention check matches on `endsWith(name, "_<metab>")` rather than treating the metabolite name as an R identifier. Founding example: `Heathman_2024_efavirenz.R`.
+- **Role:** 7-hydroxy metabolite of the parent drug: 7-hydroxy-efavirenz, the CYP2A6-formed metabolite of efavirenz (Heathman 2024); 7-hydroxymitragynine, the pharmacologically active metabolite of mitragynine (Notario 2026). Member of the positional-hydroxy family (`2oh` / `3oh` / `5oh` / `7oh` / `8oh` / `9oh` / `11oh`); the parent drug of the model disambiguates.
+- **Source aliases:** `7-OH-mitragynine`, `7-hydroxymitragynine` (Notario 2026) -- translate to `7oh`.
+- **Example models:** `Heathman_2024_efavirenz.R`, `Notario_2026_mitragynine.R`.
+- **Notes:** Suffix starts with a digit; the convention check matches on `endsWith(name, "_<metab>")` rather than treating the metabolite name as an R identifier, following the `3oh` / `5oh` / `8oh` / `9oh` / `11oh` precedent. Disambiguation is by model context, as for the other members.
 
 ### 11oh (**canonical 11-hydroxy-delta-9-tetrahydrocannabinol suffix**)
 - **Type:** metabolite-suffix
