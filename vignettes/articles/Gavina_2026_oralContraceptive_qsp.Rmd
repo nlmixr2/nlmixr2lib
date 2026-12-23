@@ -1,0 +1,283 @@
+---
+title: "Oral contraceptive circadian timing (Gavina 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Oral contraceptive circadian timing (Gavina 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Gavina_2026_oralContraceptive_qsp")()$reference`
+* Description: `r readModelDb("Gavina_2026_oralContraceptive_qsp")()$description`
+* Article: <https://doi.org/10.1371/journal.pcbi.1014040>
+* Supplement (full model, Tables A and B): S1 Text of the article.
+* Structural baseline: Gavina et al. (2023) <https://doi.org/10.1371/journal.pcbi.1010073>
+* Authors' code: <https://github.com/holdon1221/C2D-Opt>
+
+This is a quantitative systems pharmacology (QSP) model of the human menstrual
+cycle extended with circadian hormone rhythms and the pharmacokinetics of a
+combined oral contraceptive. It is a deterministic delay-differential-equation
+(DDE) system, so it is validated by reproducing the published cycle dynamics and
+the central result of the paper (daytime dosing suppresses ovulation at lower
+doses than evening dosing), not by non-compartmental analysis.
+
+The hypothalamic-pituitary-ovarian backbone, its parameters and its initial
+conditions are those of Gavina et al. (2023); the eight circadian parameters and
+the twelve ethinyl-estradiol (EE) / dienogest (DNG) pharmacokinetic parameters
+were added in the 2026 paper. Where the printed tables and the authors' code
+disagree, the code (which produced the published figures) is followed; the
+differences are listed under *Assumptions and deviations*.
+
+# Population
+
+The circadian rhythms were fitted to normalized follicular-phase hormone
+profiles (LH, FSH, estradiol, progesterone) of nine normally cycling women aged
+19-29 years (Rahman et al. 2019, digitized from the published figures). The
+menstrual-cycle backbone and its day-0 initial state are those of Gavina et al.
+(2023), whose calibration target is the 28-day mean-hormone dataset of Welt et
+al. (1999). The EE and DNG pharmacokinetic parameters were fitted to
+concentration-time data for the combined oral contraceptive Valette (market dose
+30 ug EE + 2000 ug DNG) taken from the Swedish Medical Products Agency Public
+Assessment Report.
+
+The `population` metadata is available programmatically:
+
+```{r population}
+readModelDb("Gavina_2026_oralContraceptive_qsp")()$population[c("species", "n_subjects", "disease_state")]
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source (Gavina
+2026 Table A/B, Gavina 2023 S1 Table B, or the authors' code constants). The
+table below collects the structure.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| LH reserve-pool production + release (Eq 1) | n/a | 2026 Eq 1; baseline 2023 |
+| LH blood (Eq 2) | n/a | 2026 Eq 2 |
+| FSH reserve-pool production (inhibin delay, Eq 3) | n/a | 2026 Eq 3 |
+| FSH blood (Eq 4) | n/a | 2026 Eq 4 |
+| Follicular / luteal cascade (Eqs 5-13) | n/a | 2026 Eqs 5-13; baseline 2023 |
+| Serum E2 (Eq 14) | n/a | 2026 Eq 14 |
+| Serum P4 (Eq 15; `p0 = 0`) | n/a | 2026 Eq 15; code omits `p0` |
+| Inhibin (Eq 16; `h0 + h1 DomF + h2 Lut2 + h3 Lut3`) | n/a | 2026 Eq 16; code `dde_model.jl` |
+| Inhibin feedback delay `tau` | 1.5 day | 2026 Table A |
+| Blood distribution volume `v` | 2.5 L | 2023 S1 Table B |
+| LH / FSH circadian amplitude, acrophase | 0.2242 / 0.573; 0.113 / 0.548 | 2026 Table A |
+| E2 / P4 circadian amplitude, acrophase | 0.0473 / 0.0915; 0.0807 / 0.3487 | 2026 Table A |
+| EE PK (`ka`, `k21`, `alpha1`, `beta1`, `Vc`, `F`) | 21.07, 4.61, 21.07, 1.32, 74568 mL, 0.65 | 2026 Table A / code CSV |
+| DNG PK (`ka`, `k21`, `alpha1`, `beta1`, `Vc`, `F`) | 37.31, 9.31, 14.84, 1.75, 22073 mL, 0.90 | 2026 Table A / code CSV |
+| Modified RBA `r1` (EE), `r2` (DNG) | 1.7, 0.01 | 2026 Methods |
+
+Internal units: time in days, LH/FSH in IU/L, estradiol and progesterone in
+ng/mL (the paper's Table A prints the estradiol-related constants in pg/mL; the
+code rescales them to ng/mL, e.g. `kmLH = 136.05 pg/mL = 0.13605 ng/mL`). The
+EE and DNG two-compartment disposition is parameterised in the paper by the
+macro-constants `alpha1`, `beta1` and `k21`; the model derives the micro-rate
+constants exactly as `ke = alpha1*beta1/k21` and `k12 = alpha1 + beta1 - k21 -
+ke`, so the compartmental solve equals the paper's closed-form solution.
+
+# Build the model
+
+```{r build}
+mod <- rxode2(readModelDb("Gavina_2026_oralContraceptive_qsp"))
+```
+
+A helper to apply a constant 21-day-on / 7-day-off regimen over three cycles at a
+given intake time of day (`hour`), dosing EE and DNG into their depots.
+
+```{r events-helper}
+constant_regimen <- function(hour, ee_ug, dng_ug, days_grid = 84, by = 0.05) {
+  mu <- hour / 24 # intake time of day, as a fraction of a day
+  dose_days <- c(0:20, 28:48, 56:76) # 21 on, 7 off, three cycles
+  ev <- rxode2::et()
+  for (dd in dose_days) {
+    ev <- rxode2::et(ev, amt = ee_ug, time = dd + mu, cmt = "ee_depot")
+    ev <- rxode2::et(ev, amt = dng_ug, time = dd + mu, cmt = "dng_depot")
+  }
+  rxode2::et(ev, seq(0, days_grid, by = by))
+}
+
+# Progesterone with the exogenous (DNG) contribution, reconstructed from the
+# model outputs for plotting and threshold checks (P4 is returned directly too).
+cycle_day_peaks <- function(sim, value = "P4") {
+  sim |>
+    # Three treatment cycles span days [0, 84); drop the exact day-84 endpoint
+    # so it is not counted as a spurious fourth cycle.
+    dplyr::filter(time < 84) |>
+    dplyr::mutate(cycle = floor(time / 28) + 1L) |>
+    dplyr::group_by(cycle) |>
+    dplyr::summarise(max_val = max(.data[[value]]), .groups = "drop")
+}
+```
+
+# Normal cycle (drug-free)
+
+Solved with no contraceptive, the model reproduces an ovulatory 28-day cycle: a
+mid-cycle LH surge near day 13, an estradiol periovulatory peak, and a luteal
+progesterone peak well above the 3 ng/mL contraceptive threshold. The dynamics
+repeat with a 28-day period.
+
+```{r normal-cycle}
+sim_normal <- rxode2::rxSolve(mod, rxode2::et(seq(0, 84, by = 0.1)),
+  atol = 1e-8, rtol = 1e-8) |>
+  as.data.frame()
+
+normal_long <- sim_normal |>
+  transmute(time,
+    LH, FSH,
+    `E2 (pg/mL)` = 1000 * E2,
+    `P4 (ng/mL)` = P4) |>
+  pivot_longer(-time, names_to = "hormone", values_to = "value")
+
+ggplot(normal_long, aes(time, value)) +
+  geom_line(colour = "#1f77b4") +
+  facet_wrap(~hormone, scales = "free_y") +
+  labs(x = "Time (days)", y = NULL,
+    title = "Normal (drug-free) menstrual cycle",
+    caption = "Reproduces the baseline cycle of Gavina 2023 / Fig 2 of Gavina 2026.") +
+  theme_bw()
+```
+
+```{r normal-cycle-checks}
+peaks <- cycle_day_peaks(sim_normal, "P4")
+lh_surge_day <- sim_normal$time[which.max(sim_normal$LH[sim_normal$time < 28])]
+
+# LH surge is mid-cycle; the luteal P4 peak is clearly ovulatory (>> 3 ng/mL);
+# and the three cycles repeat (28-day periodicity). Deterministic model, so
+# these are exact structural checks (a mis-transcribed stage, unit or baseline
+# moves them by tens of percent).
+stopifnot(
+  lh_surge_day > 10 && lh_surge_day < 16, # mid-cycle LH surge
+  max(sim_normal$LH) > 80, # physiological surge amplitude (~125 IU/L)
+  all(peaks$max_val > 10), # ovulatory luteal P4 each cycle
+  abs(diff(range(peaks$max_val))) < 1 # 28-day periodicity (cycles nearly identical)
+)
+cat(sprintf("LH surge day %.1f; peak LH %.0f IU/L; luteal P4 peaks %s ng/mL\n",
+  lh_surge_day, max(sim_normal$LH), paste(sprintf("%.1f", peaks$max_val), collapse = ", ")))
+```
+
+# Dosing-time effect on anovulation (Figure 3B)
+
+The paper's central structural result: the same constant combined dose of
+25 ug EE + 1000 ug DNG suppresses ovulation (keeps the maximum progesterone
+below 3 ng/mL across all three cycles) when taken in the daytime (11:00), but
+loses efficacy from the second cycle when taken in the evening (22:00).
+
+```{r fig3b}
+p4_by_time <- function(hour) {
+  rxode2::rxSolve(mod, constant_regimen(hour, 25, 1000),
+    atol = 1e-8, rtol = 1e-8, addlKeepsCov = FALSE) |>
+    as.data.frame() |>
+    cycle_day_peaks("P4") |>
+    mutate(dosing = sprintf("%02d:00", hour))
+}
+
+fig3b <- bind_rows(p4_by_time(11), p4_by_time(22))
+
+ggplot(fig3b, aes(factor(cycle), max_val, fill = dosing)) +
+  geom_col(position = position_dodge()) +
+  geom_hline(yintercept = 3, linetype = "dashed") +
+  labs(x = "Treatment cycle", y = "Maximum P4 (ng/mL)", fill = "Intake time",
+    title = "Daytime vs evening dosing (25 ug EE + 1000 ug DNG)",
+    caption = "Replicates Figure 3B of Gavina 2026; dashed line = 3 ng/mL threshold.") +
+  theme_bw()
+
+fig3b |>
+  pivot_wider(names_from = dosing, values_from = max_val) |>
+  dplyr::rename("Treatment cycle" = cycle) |>
+  knitr::kable(digits = 2, caption = "Maximum progesterone (ng/mL) per cycle.")
+```
+
+```{r fig3b-checks}
+day11 <- fig3b$max_val[fig3b$dosing == "11:00"]
+day22 <- fig3b$max_val[fig3b$dosing == "22:00"]
+
+# Daytime (11:00) stays anovulatory (max P4 < 3 ng/mL) in all three cycles;
+# evening (22:00) exceeds the threshold from the second cycle (loss of
+# efficacy). This is the qualitative result the paper reports in Fig 3B.
+stopifnot(
+  all(day11 < 3),
+  day22[1] < 3,
+  day22[2] > 3,
+  max(day22) > max(day11) # evening dosing is less effective overall
+)
+cat(sprintf("11:00 max P4 per cycle: %s\n", paste(sprintf("%.2f", day11), collapse = ", ")))
+cat(sprintf("22:00 max P4 per cycle: %s\n", paste(sprintf("%.2f", day22), collapse = ", ")))
+```
+
+# Drug pharmacokinetics
+
+The EE and DNG two-compartment disposition reproduces the daily-dose
+superposition the authors use. The concentration peaks align with intake time
+and accumulate to a daily steady pattern during the 21-day dosing window.
+
+```{r pk-profile}
+pk <- rxode2::rxSolve(mod, constant_regimen(11, 25, 1000, days_grid = 10, by = 0.01),
+  atol = 1e-8, rtol = 1e-8, addlKeepsCov = FALSE) |>
+  as.data.frame()
+
+pk |>
+  transmute(time, `EE (ng/mL)` = conc_ee, `DNG (ng/mL)` = conc_dng) |>
+  pivot_longer(-time, names_to = "drug", values_to = "conc") |>
+  ggplot(aes(time, conc)) +
+  geom_line(colour = "#d62728") +
+  facet_wrap(~drug, scales = "free_y") +
+  labs(x = "Time (days)", y = "Plasma concentration (ng/mL)",
+    title = "EE and DNG concentrations, 25 ug EE + 1000 ug DNG daily at 11:00") +
+  theme_bw()
+
+stopifnot(max(pk$conc_ee) > 0, max(pk$conc_dng) > 0)
+```
+
+# Assumptions and deviations
+
+- **The authors' code is followed where it differs from the printed tables.**
+  The paper's Table A (and the identical table in Gavina 2023) labels the two
+  highest inhibin stages as `Lut3` and `Lut4`, but the printed inhibin equation
+  (Eq 16) and the authors' code both use `Inh = h0 + h1*DomF + h2*Lut2 +
+  h3*Lut3`. The code form is used; the table's stage labels are a mislabelling.
+- **The minimum progesterone level `p0` is zero.** Equation 15 is printed as
+  `P4 = p0 + p1*Lut3 + p2*Lut4`, but `p0` is tabulated in neither Gavina 2026
+  nor Gavina 2023 (both list the estradiol minimum `e0` and the inhibin minimum
+  `h0`), and the authors' code omits the term entirely. It is therefore set to
+  `p0 = 0`; the normal-cycle reproduction above confirms this gives a
+  physiological follicular-phase progesterone nadir.
+- **Internal units are ng/mL for estradiol and progesterone.** The paper's
+  Table A prints the estradiol-related constants in pg/mL; the authors' code
+  rescales them to ng/mL (for example `kmLH = 136.05 pg/mL` becomes `0.13605`,
+  `c_LH_E = 0.0060 mL/pg` becomes `6.0 mL/ng`, `e0 = 57.60 pg/mL` becomes
+  `0.0576`). The ng/mL constants are used so that the 3 ng/mL progesterone
+  threshold and the drug contributions are all in the same unit system.
+- **Exogenous-hormone coupling.** Serum estradiol and progesterone each receive
+  an additive drug contribution `r_j * 1000 * (central_j / Vc_j)`, where the
+  internal drug concentration `central/Vc` is in ug/mL and the factor of 1000
+  (present in the authors' code) converts it to ng/mL before the modified
+  relative binding affinity `r1 = 1.7` (EE) or `r2 = 0.01` (DNG) is applied.
+- **Closed-form PK expressed as a two-compartment ODE.** The paper writes the EE
+  and DNG concentrations as a closed-form sum of daily-dose triexponentials. The
+  packaged model instead integrates the equivalent two-compartment oral ODE
+  dosed daily, which gives the identical profile and avoids the near-singularity
+  in the closed-form coefficients for EE (its fitted absorption rate constant
+  `ka = 21.0705/day` and distribution macro-constant `alpha1 = 21.0708/day` are
+  almost equal).
+- **Baseline model and initial conditions** are inherited from Gavina et al.
+  (2023) (ultimately the Margolskee-Selgrade 2011 delay model); the day-0 state
+  is the first point of the Welt et al. (1999) 28-day dataset.
+- **Deterministic.** The model has no between-subject variability and no residual
+  error; the 2026 analysis is a deterministic optimization study, not a
+  mixed-effects fit, so no `eta` or residual-error terms are included.
+- No correction notice for either the 2026 or the 2023 article was found as of
+  2026-12-23.
