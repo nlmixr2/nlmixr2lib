@@ -1,0 +1,313 @@
+---
+title: "Methotrexate (Barrett 2008)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Methotrexate (Barrett 2008)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Barrett_2008_methotrexate"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Barrett_2008_methotrexate"))$description`
+* Article: <https://doi.org/10.1186/1472-6947-8-6> (open access, PMC2254609)
+
+Barrett 2008 describes a hospital decision-support "dashboard" that re-runs a
+population pharmacokinetic model in NONMEM with each patient's monitored
+methotrexate concentrations (Bayesian forecasting) and plots the projected
+profile against the leucovorin-rescue nomograms. The paper's subject is the
+software architecture; the pharmacometric content is the methotrexate
+population model whose final estimates are printed in Table 2 and used as the
+forecasting priors. That model is packaged here.
+
+# Population
+
+The model was built from methotrexate dosing histories and monitored
+concentrations in 240 patients (2176 observations, 1 to 56 per patient, mean
+9) with either normal renal function or methotrexate-induced renal
+dysfunction. Age ranged from 1 to 80 years and body weight from 6.6 to 157 kg;
+about 48% were male (52% female). The data came from standard clinical
+therapeutic drug monitoring. Race, diagnosis mix, dosing protocols and infusion
+durations are not reported (Methods, "Methotrexate (MTX) Model").
+
+The same information is available programmatically via
+`readModelDb("Barrett_2008_methotrexate")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment in
+`inst/modeldb/specificDrugs/Barrett_2008_methotrexate.R`; the table collects
+them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: two compartments, first-order elimination, IV input | n/a | Methods, "Methotrexate (MTX) Model" ("Methotrexate disposition is described by a two-compartment model with first-order elimination") |
+| Clearance mixture, two classes | n/a | Methods ("two different clearance distributions for the two populations"; "Clearance was implemented as a mixture model") |
+| `lcl_mix1` (normal clearance) | log(8.13 L/h) | Table 2, `CL N` |
+| `lcl_mix2` (reduced clearance) | log(2.59 L/h) | Table 2, `CL R` |
+| `lvc` | log(39.6 L) | Table 2, `V1` |
+| `lvp` | log(3.94 L) | Table 2, `V2` |
+| `lq` | log(0.113 L/h) | Table 2, `Q` |
+| `etalcl_mix1` | 0.156785 = log(1 + 0.412^2) | Table 2, `CL N` BSV 41.2% |
+| `etalcl_mix2` | 0.51426 = log(1 + 0.820^2) | Table 2, `CL R` BSV 82.0% |
+| `etalvc` | 0.0431553 = log(1 + 0.210^2) | Table 2, `V1` BSV 21.0% |
+| `etalvp` | 0.204227 = log(1 + 0.476^2) | Table 2, `V2` BSV 47.6% |
+| `etalq` | 0.00569909 = log(1 + 0.0756^2) | Table 2, `Q` BSV 7.56% |
+| BSV model `P_i = P_hat exp(eta_Pi)` | n/a | Methods, exponential inter-subject variability equation |
+| `propSd` | `fixed(0)` | Methods, `ln(C_ij) = ln(C_hat_ij) + eps_ij` ("i.e., proportional error model"); magnitude not reported |
+| `Cc = central / vc` (umol/L) | n/a | Units: see Assumptions and deviations |
+
+# Simulation design
+
+The paper does not state a regimen. The simulations use a representative
+high-dose regimen: 5 g/m^2 infused over 24 hours to a patient with a body
+surface area of 1.0 m^2, i.e. 5000 mg = `r round(5000 / 454.44 * 1000, 1)`
+umol (methotrexate molar mass 454.44 g/mol). The model has no size
+covariates, so the regimen's absolute dose is all that matters.
+
+```{r design}
+mw_mtx <- 454.44 # g/mol
+dose_umol <- 5000 / mw_mtx * 1000 # 5000 mg -> umol
+tinf <- 24 # h
+obs_times <- sort(unique(c(seq(0, 24, by = 1), seq(25, 96, by = 1), seq(100, 336, by = 4))))
+
+make_events <- function(n, mix, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  dose <- data.frame(
+    id = ids, time = 0, evid = 1L, amt = dose_umol,
+    rate = dose_umol / tinf, cmt = "central"
+  )
+  obs <- expand.grid(id = ids, time = obs_times)
+  obs$evid <- 0L
+  obs$amt <- 0
+  obs$rate <- 0
+  obs$cmt <- "central"
+  ev <- rbind(dose, obs[, names(dose)])
+  ev$MIX_FAST_ELIM <- mix
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+
+mod <- readModelDb("Barrett_2008_methotrexate")
+```
+
+# Typical-value profiles against the closed form
+
+With all random effects at zero, each clearance class is a linear
+two-compartment system with a zero-order input, whose concentration has a
+closed form. The packaged model must reproduce it to integrator precision; a
+mis-typed volume, flow or clearance moves the curve by far more than the
+tolerance.
+
+```{r typical}
+ev_typ <- rbind(make_events(1, 1L, 0L), make_events(1, 0L, 1L))
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = ev_typ, keep = "MIX_FAST_ELIM",
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame() |>
+  mutate(class = ifelse(MIX_FAST_ELIM == 1, "Normal clearance", "Reduced clearance"))
+
+closed_form <- function(t, cl, v1, v2, q, r0, tinf) {
+  kel <- cl / v1
+  k12 <- q / v1
+  k21 <- q / v2
+  s <- kel + k12 + k21
+  disc <- sqrt(s^2 - 4 * kel * k21)
+  alpha <- (s + disc) / 2
+  beta <- (s - disc) / 2
+  ca <- (k21 - alpha) / (beta - alpha)
+  cb <- (k21 - beta) / (alpha - beta)
+  during <- r0 / v1 * (ca / alpha * (1 - exp(-alpha * t)) + cb / beta * (1 - exp(-beta * t)))
+  after <- r0 / v1 * (ca / alpha * (1 - exp(-alpha * tinf)) * exp(-alpha * (t - tinf)) +
+    cb / beta * (1 - exp(-beta * tinf)) * exp(-beta * (t - tinf)))
+  ifelse(t <= tinf, during, after)
+}
+
+sim_typ$Cc_cf <- with(sim_typ, closed_form(
+  time,
+  cl = ifelse(MIX_FAST_ELIM == 1, 8.13, 2.59), v1 = 39.6, v2 = 3.94, q = 0.113,
+  r0 = dose_umol / tinf, tinf = tinf
+))
+rel_err <- with(sim_typ[sim_typ$time > 0, ], max(abs(Cc / Cc_cf - 1)))
+rel_err
+# Same drawn parameters on both sides, so the difference is pure integrator
+# error (measured ~4e-10 at rtol 1e-10).
+stopifnot(rel_err < 1e-8)
+```
+
+```{r typical-plot, fig.width = 7, fig.height = 4.5}
+ggplot(filter(sim_typ, time > 0, time <= 96), aes(time, Cc, colour = class)) +
+  geom_line(linewidth = 1) +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 96, by = 24)) +
+  labs(
+    x = "Time after start of infusion (h)", y = "Methotrexate (umol/L)", colour = NULL,
+    title = "Typical-value profiles, 5000 mg over 24 h",
+    caption = "Model parameters from Table 2 of Barrett 2008."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r typical-table}
+sim_typ |>
+  filter(time %in% c(24, 48, 72, 96)) |>
+  select(class, time, Cc) |>
+  pivot_wider(names_from = class, values_from = Cc) |>
+  rename("Time (h)" = time) |>
+  knitr::kable(digits = 3, caption = "Typical methotrexate concentration (umol/L) at the usual monitoring times.")
+```
+
+The reduced-clearance class carries the higher concentrations at every
+monitoring time after the infusion, which is the class the dashboard is meant
+to flag for leucovorin rescue.
+
+```{r class-order}
+wide <- sim_typ |>
+  filter(time %in% c(48, 72, 96)) |>
+  select(MIX_FAST_ELIM, time, Cc) |>
+  pivot_wider(names_from = MIX_FAST_ELIM, values_from = Cc, names_prefix = "mix")
+stopifnot(all(wide$mix0 > wide$mix1))
+```
+
+# Stochastic cohort and PKNCA validation
+
+A cohort of 200 subjects per clearance class is simulated with the published
+between-subject variability. The residual SD is not reported and is fixed to
+zero, so the simulated `Cc` are individual predictions. PKNCA computes the
+NCA; for a linear model the area to infinity must equal each subject's dose
+divided by its own clearance.
+
+```{r cohort}
+rxode2::rxSetSeed(20080128)
+ev_pop <- rbind(make_events(200, 1L, 0L), make_events(200, 0L, 200L))
+sim_pop <- rxode2::rxSolve(mod, events = ev_pop, keep = "MIX_FAST_ELIM") |>
+  as.data.frame() |>
+  mutate(class = ifelse(MIX_FAST_ELIM == 1, "Normal clearance", "Reduced clearance"))
+stopifnot(!anyNA(sim_pop$Cc))
+stopifnot(all(sim_pop$Cc >= -1e-6 * max(sim_pop$Cc)))
+```
+
+```{r vpc, fig.width = 7, fig.height = 4.5}
+sim_pop |>
+  filter(time > 0, time <= 96) |>
+  group_by(class, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50, colour = class, fill = class)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 1) +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 96, by = 24)) +
+  labs(
+    x = "Time after start of infusion (h)", y = "Methotrexate (umol/L)",
+    colour = NULL, fill = NULL,
+    title = "Median and 90% interval, 200 simulated subjects per class"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r pknca}
+conc <- sim_pop |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, time, Cc, class)
+dose_df <- ev_pop |>
+  filter(evid == 1) |>
+  mutate(class = ifelse(MIX_FAST_ELIM == 1, "Normal clearance", "Reduced clearance")) |>
+  select(id, time, amt, class)
+
+o_conc <- PKNCAconc(conc, Cc ~ time | class + id)
+o_dose <- PKNCAdose(dose_df, amt ~ time | class + id, route = "intravascular", duration = tinf)
+intervals <- data.frame(
+  start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+  aucinf.obs = TRUE, half.life = TRUE
+)
+nca <- pk.nca(PKNCAdata(o_conc, o_dose, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+
+summary(nca)
+```
+
+```{r auc-identity}
+cl_ind <- sim_pop |>
+  group_by(id) |>
+  summarise(cl = first(cl), .groups = "drop")
+chk <- nca_res |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  left_join(cl_ind, by = "id") |>
+  mutate(auc_expected = dose_umol / cl, pct_diff = 100 * (PPORRES / auc_expected - 1))
+
+chk |>
+  group_by(class) |>
+  summarise(
+    `Median % difference` = median(pct_diff),
+    `90th percentile of |% difference|` = quantile(abs(pct_diff), 0.9),
+    .groups = "drop"
+  ) |>
+  rename(Class = class) |>
+  knitr::kable(digits = 2, caption = "PKNCA AUC0-inf against Dose / CL for each simulated subject.")
+
+stopifnot(
+  # A wrong clearance, dose or unit shifts the whole distribution by tens of
+  # percent; the dense grid keeps trapezoid and extrapolation error near 0.1%
+  # (measured median -0.07%, 90th percentile 0.13%).
+  abs(median(chk$pct_diff)) < 1,
+  quantile(abs(chk$pct_diff), 0.9) < 2
+)
+```
+
+# Assumptions and deviations
+
+* **Concentration units.** Figure 3 of the paper labels its axes "ng/mL" but
+  plots concentrations from 1e-2 to 1e3. High-dose methotrexate reaches tens
+  to hundreds of umol/L (a 5000 mg, 24-hour infusion gives a typical end of
+  infusion concentration of
+  `r signif(sim_typ$Cc[sim_typ$MIX_FAST_ELIM == 1 & sim_typ$time == 24], 3)`
+  umol/L here, i.e. about
+  `r format(signif(sim_typ$Cc[sim_typ$MIX_FAST_ELIM == 1 & sim_typ$time == 24] * mw_mtx, 3), big.mark = ",")`
+  ng/mL), and the dashboard in Figure 4 and the rescue nomograms are in
+  umol/L, so the plotted range only fits umol/L. Clearances and volumes are in
+  L and L/h and do not depend on the amount unit, so the model is declared
+  with doses in umol and concentrations in umol/L.
+* **Between-subject variability.** Table 2 gives BSV as a percentage. It is
+  read as the coefficient of variation of the log-normal parameter and
+  converted with `omega^2 = log(1 + CV^2)`. No covariances are reported, so
+  the OMEGA matrix is diagonal.
+* **Clearance mixture.** The mixing probability (the population fraction in
+  each class) is not reported. The class is therefore a per-subject covariate,
+  `MIX_FAST_ELIM` (1 = normal clearance, `CL N`; 0 = reduced clearance,
+  `CL R`), that the user must supply; the vignette simulates each class
+  separately rather than inventing a population mix. Each class has its own
+  BSV (41.2% vs 82.0%), encoded as two separate etas.
+* **Residual error.** The error model is stated (additive on the log scale,
+  i.e. proportional) but its magnitude is not, so `propSd` is `fixed(0)`.
+* **No covariates.** Although the data span ages 1 to 80 years and weights
+  6.6 to 157 kg, Table 2 prints no size or age effect, so the same typical
+  clearance and volumes apply to every patient. The paper calls this a
+  preliminary model built on limited paediatric data and states that it would
+  be re-challenged before production use (Discussion).
+* **Regimen.** Infusion duration and dose are not reported; the 5 g/m^2 over
+  24 hours regimen above is an illustration, not a published scenario.
+* **No published answer key.** The paper reports no NCA, simulated profile
+  or typical-value prediction. Figure 3 (observed vs predicted) and Figure 4
+  (one patient's dashboard projection, with an unreported infusion schedule)
+  cannot be reproduced. The checks above therefore verify the packaged model
+  against its own closed form and dose / clearance identity.
+* **Errata.** No correction notice was found for this article (Europe PMC,
+  checked 2026-12-24). The article has no supplementary material.

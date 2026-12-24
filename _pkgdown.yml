@@ -6384,6 +6384,8 @@ navbar:
         href: articles/Arshad_2021_methotrexate.html
       - text: "Methotrexate (Aumente 2006)"
         href: articles/Wang_2023_methotrexate.html
+      - text: "Methotrexate (Barrett 2008)"
+        href: articles/Barrett_2008_methotrexate.html
       - text: "Methotrexate (Blackman 2026)"
         href: articles/Blackman_2026_methotrexate.html
       - text: "Methotrexate (Campagne 2024)"
@@ -11717,6 +11719,7 @@ articles:
   - articles/Barnett_2018_rosuvastatin
   - articles/Baron_2016_empagliflozin
   - articles/Barras_2009_enoxaparin
+  - articles/Barrett_2008_methotrexate
   - articles/Barrett_2015_nitroprusside
   - articles/Bartels_2021_indacaterol_glycopyrronium_mometasone
   - articles/Bartko_2018_sutimlimab
