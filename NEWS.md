@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hsu 2026 isoflurane uptake and disposition ([doi:10.3389/fphar.2026.1858313](https://doi.org/10.3389/fphar.2026.1858313)) -- anaesthetised piglets; arterial, mixed-venous and end-tidal two-compartment models.
+- Add von Au 2026 thiacloprid, imidacloprid, acetamiprid, flupyradifurone and spinosad toxicokinetics ([doi:10.1021/acs.est.6c08872](https://doi.org/10.1021/acs.est.6c08872)) -- the amphipods Gammarus pulex and Hyalella azteca exposed to nicotinic-acetylcholine-receptor insecticides (9 models: two-compartment TK-receptor for the neonicotinoids, one-compartment TK for flupyradifurone and spinosad).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
