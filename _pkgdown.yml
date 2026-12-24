@@ -7244,6 +7244,8 @@ navbar:
         href: articles/Kapralos_2021_octreotide.html
       - text: "Odronextamab (BravoPadros 2026)"
         href: articles/BravoPadros_2026_odronextamab.html
+      - text: "Odronextamab qsp (Welf 2026)"
+        href: articles/Welf_2026_odronextamab.html
       - text: "Ofatumumab (Yu 2022)"
         href: articles/Yu_2022_ofatumumab.html
       - text: "Ofloxacin (Chigutsa 2012)"
@@ -14813,6 +14815,7 @@ articles:
   - articles/Wei_2025_methotrexate
   - articles/Wei_2026_enrofloxacin_cefquinome
   - articles/Weiss_2023_niclosamide_sheep
+  - articles/Welf_2026_odronextamab
   - articles/Wen_2016_enrofloxacin_Pmultocida
   - articles/Wen_2022_osteoarthritis_placebo_mbma
   - articles/Wen_2025_pulmonary_pbpk
