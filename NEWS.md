@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Morse 2025 sublingual microdosed lysergide (LSD) population PK and heart rate / VAS feel-effect PK-PD models ([doi:10.1177/02698811251330747](https://doi.org/10.1177/02698811251330747)) -- healthy adult male volunteers.
+- Add Edhlund 2025 PFOS beef-cattle daily accumulation model ([doi:10.3390/toxics13080649](https://doi.org/10.3390/toxics13080649)) -- beef cattle from birth to slaughter (registers the covariates `CONC_PFOS_FEED_NGKG`, `CONC_PFOS_SOIL_NGKG` and `CONC_PFOS_WATER_NGL`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
