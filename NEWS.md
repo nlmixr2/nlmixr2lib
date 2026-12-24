@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Rowland 2026 favipiravir ([doi:10.1002/cpt.70261](https://doi.org/10.1002/cpt.70261)) -- hospitalized adults with COVID-19.
+- Add Sullivan 2026 betamethasone ([doi:10.1111/jvp.70052](https://doi.org/10.1111/jvp.70052)) -- exercised Thoroughbred horses given a single intramuscular dose (three-compartment PK coupled to a cortisol indirect-response model).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
