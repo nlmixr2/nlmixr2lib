@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wu 2026 GalNAc-siRNA cross-species K-PD models ([doi:10.2147/DDDT.S638364](https://doi.org/10.2147/DDDT.S638364)) -- 63 compound-species fits for 30 liver-targeted GalNAc-siRNAs across mouse, rat, monkey and human (registers the `response_norm` baseline-normalized K-PD / indirect-response state).
+- Add Sottile 2026 adalimumab immunogenicity QSP ([doi:10.1371/journal.pcbi.1014740](https://doi.org/10.1371/journal.pcbi.1014740)) -- adults with axial spondyloarthritis, with and without methotrexate co-medication (CoMARIS).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
