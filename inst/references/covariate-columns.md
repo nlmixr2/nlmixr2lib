@@ -22344,6 +22344,18 @@ Per-model `covariateData[[CYP2C19]]$notes` must document which orientation is in
 - **Example models:** `Hwang_2023_monalizumab.R` (proportional-shift effect on V1: `(1 - 0.141)^SMOKE_NEVER`; reference category former smoker), `Claret_2014_motesanib_tumorsize_OS.R` (unpaired two-level use: the source dichotomises smoking history as "former and current smokers vs. those who had never smoked", so the paper's ever-smoker indicator is formed inside `model()` as `1 - SMOKE_NEVER` and the published coefficient `-0.264` is applied to it unchanged), `Netterberg_2019_atezolizumab_il18_tgi.R` (unpaired two-level use, never vs current/former; the AUC-related tumor-shrinkage rate constant applies to ever smokers and is fixed to 0 in never smokers).
 - **Notes:** Baseline-only indicator. See also `SMOKE_CURRENT` (paired indicator) and `SMOKE` (binary current-vs-non-smoker encoding when the source paper does not split former vs never). `SMOKE_NEVER` may also be used **unpaired**, without `SMOKE_CURRENT`, when the source paper collapses smoking history to the two-level contrast never vs. ever (former or current) -- the description above already covers that encoding exactly (1 = never, 0 = former or current), and the implicit reference category is then the pooled ever-smoker group rather than the former-smoker group. When the source's published coefficient is stated on the ever-smoker side of that contrast, form the ever-smoker indicator in `model()` as `1 - SMOKE_NEVER` and keep the published coefficient and intercept unchanged, rather than re-parameterising onto `SMOKE_NEVER` and shifting the intercept -- that preserves the correspondence with any published parameter covariance matrix.
 
+### SMOKE_FORMER (**canonical for former-smoker indicator (paired with SMOKE_CURRENT, never-smoker reference)**)
+- **Description:** 1 = former smoker at baseline, 0 otherwise (never or current smoker). Paired with `SMOKE_CURRENT` to encode a 3-level smoking-status categorical with NEVER smoked as the implicit reference (both indicators = 0).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (never smoked, when paired with `SMOKE_CURRENT` = 0).
+- **Source aliases:**
+  - `previous smoker` -- Singh 2023 Table 1 footnote equation (`theta previous smoker`).
+  - `SMOKN = 3` -- Singh 2023 supplementary NONMEM control stream (`SMOKN` 1 = never, 2 = current, 3 = former).
+- **Example models:** `Singh_2023_asthma_exacerbation.R` (hazard factor `(1 + 0.268 * SMOKE_FORMER)`), `Singh_2023_asthma_acq5.R` (ACQ-5 production-rate factor `(1 + 0.271 * SMOKE_FORMER)`).
+- **Notes:** Baseline-only indicator. Completes the `SMOKE_CURRENT` / `SMOKE_NEVER` / `SMOKE_FORMER` trio: a source whose reference category is never smoked uses `SMOKE_FORMER` + `SMOKE_CURRENT`; one whose reference is former smoker uses `SMOKE_NEVER` + `SMOKE_CURRENT`. Exactly one of the three is 1 for a subject with known smoking status. `SMOKE_CURRENT` keeps its own meaning in either pairing; only the implicit reference changes, so a model must say in its `covariateData` notes which pairing it uses.
+
 ### SMOKE_TTFC_SCORE (**canonical for the Fagerstrom time-to-first-cigarette nicotine-dependence score**)
 - **Description:** Fagerstrom Test for Nicotine Dependence (FTND) item 1 -- "How soon after you wake up do you smoke your first cigarette?" -- carried as the instrument's own published 0-3 ordinal score. Canonical scoring, following the FTND and Ravva 2010 Methods: `0` = more than 60 min after waking; `1` = 31-60 min; `2` = 6-30 min; `3` = within 5 min. Higher score means greater nicotine dependence. Baseline-only, time-fixed per subject. Units: ordinal score 0-3.
 - **Units:** (score)
@@ -28235,6 +28247,18 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Jin_2025_benralizumab_fev1.R` (gates the time-driven `Emax * t / (T50 + t)` treatment effect on the pre-bronchodilator FEV1 endpoint on and off, so that the placebo arm is described by the baseline plus the exponential-onset placebo term alone).
 - **Notes:** Specific scope. Follows the `TRT_<INN>` convention established by `TRT_EPHEDRINE`: use `TRT_<INN>` when the drug is the study treatment under investigation, including a per-drug MBMA trial-arm indicator, and `CONMED_<INN>` when it is background co-medication. **MBMA trial-arm indicators take `TRT_<INN>` too** (maintainers' ruling of 2026-09-12, PMC12944528; founding batch `Vaskeikina_2026_systemicSclerosis_mbma.R`). The bare-INN arm indicators already in this register (`NAPROXEN`, `TRAMADOL`, `NINTEDANIB`, `RITUXIMAB`, `ETANERCEPT`, ...) are legacy names kept for the models that use them, pending a migration of the whole family; do not register new bare-INN members. **An explicit arm indicator is needed only when the drug effect is not concentration-driven.** In an exposure-response model the Emax term vanishes of its own accord in the placebo arm because the predicted concentration is zero, so no indicator is required (see `Zhang_2025_dupilumab_fev1.R`, and the sibling `Jin_2025_benralizumab_aaer.R`, which both rely on that). `Jin_2025_benralizumab_fev1.R` needs the indicator precisely because its FEV1 exposure-response relationship was flat over the studied dose range and the authors therefore re-expressed the treatment effect as a function of TIME rather than of concentration -- a time-driven effect does not switch itself off for placebo subjects.
 
+### TRT_FLUTICASONE, TRT_FLUTICASONE_SALMETEROL, TRT_BUDESONIDE_FORMOTEROL (**canonical for asthma inhaled-corticosteroid maintenance-regimen indicators**)
+- **Description:** Mutually exclusive binary indicators of the regular maintenance inhaler regimen: inhaled fluticasone propionate monotherapy (FP), fluticasone propionate/salmeterol combination (FP/SAL), budesonide/formoterol combination (BUD/FOR) at fixed maintenance doses (not maintenance-and-reliever therapy). Patient-level; may change within a subject when a treatment step-up or switch is modelled.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0; all indicators 0 = the model's own reference regimen, which differs by model (FP in `Singh_2023_asthma_exacerbation.R`, so that model carries only the two combination indicators; FP/SAL in `Singh_2023_asthma_acq5.R`, so that model carries `TRT_FLUTICASONE` and `TRT_BUDESONIDE_FORMOTEROL`).
+- **Source aliases:**
+  - `FP`, `FP/SAL`, `BUD/FOR` -- Singh 2023 Table 1 and Table S3.
+  - `TRTNUM` -- Singh 2023 supplementary NONMEM control stream: 19 = FP, 27 = FP/SAL, 5 = BUD/FOR.
+- **Example models:** `Singh_2023_asthma_exacerbation.R` (hazard factors `(1 - 0.308 * TRT_FLUTICASONE_SALMETEROL)` and `(1 + 0.321 * TRT_BUDESONIDE_FORMOTEROL)` relative to FP), `Singh_2023_asthma_acq5.R` (fractional effects on the ACQ-5 kin and kout relative to FP/SAL).
+- **Notes:** Specific scope. Members of the `TRT_<INN>` family with combination regimens joined by underscores, on the `TRT_TAMSULOSIN_DUTASTERIDE` and `TRT_CYCLOPHOSPHAMIDE_DOXORUBICIN` precedent: each combination is one indicator because the source estimates a separate effect for it, not the product of single-agent effects. The combination names keep the corticosteroid first (`FLUTICASONE_SALMETEROL`, `BUDESONIDE_FORMOTEROL`), following the clinical ICS/LABA order rather than alphabetical order. `TRT_FLUTICASONE` means fluticasone PROPIONATE; fluticasone furoate (with or without vilanterol) is a different molecule and needs its own indicator. ICS dose is not encoded: the founding models have no dose term.
+
 ### TRT_DANIRIXIN (**canonical for danirixin randomised-arm indicator**)
 - **Description:** Binary randomised-arm indicator: 1 = the subject was randomised to oral danirixin (75 mg twice daily in the founding model), 0 = the subject was randomised to placebo. A static patient-level property of the randomisation.
 - **Units:** (binary)
@@ -29081,6 +29105,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `t + T` -- Bienert 2010 Eq. 7, time since the start of infusion plus the clock time at the start of infusion; with a 24-hour period, `(t + T)` modulo 24 equals `TCLOCK`.
 - **Example models:** `Hoefman_2021_asp8232.R` (drives the eGFR CysC circadian oscillation `(1 + Ampli * cos(2*pi * (TCLOCK + 24 - tmax) / 24))` with `Ampli = 0.0783` (theta_32) and `tmax = 10.5` h (theta_33)), `Bienert_2010_heartRate.R` and `Bienert_2010_bodyTemperature.R` (per-record clock time driving the cosinor `rbase * (1 + rbase_circ_famp * cos(2*pi / 24 * (TCLOCK - tacro)))`; heart-rate peak 14:00, body-temperature peak 21:24).
 - **Notes:** General scope because any circadian / diurnal PD model whose within-day rhythm is parameterised by a periodic function of the observation's clock time will need this canonical -- the concept generalises across drugs, biomarkers, and disease areas. Distinct from `time` (the integration-time axis of the model, on which ODE progression is solved) and from `T_ENTRY` (per-subject study-entry offset used to align a per-subject placebo clock to a global disease-time clock). Data-assembly helper: if the source dataset carries a time-of-day column encoded as HH:MM:SS or minutes-since-midnight, convert to decimal hours before populating `TCLOCK`. If a subject's records are drawn at a consistent time of day and `TCLOCK` is unknown per record, a sensible default is `TCLOCK = Tmax` (peak of the circadian wave) or the paper's stated typical sampling time.
+
+### TCAL_START (**canonical for the time of the calendar year at model time zero, feeding a 1-year periodic (seasonal) function**)
+- **Description:** Time of the calendar year at model time 0, expressed as a fraction of a year since 1 January (0 = 1 January, 0.25 = early April, 0.5 = early July, 0.75 = early October). The calendar time at model time `t` (in years) is `TCAL_START + t`, which is the argument of a seasonal function of the form `sin(2 * pi * (TCAL_START + t + phase))`. Per-subject time-fixed: it records when the subject started treatment. Units: year, on [0, 1).
+- **Units:** year
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- enters as an argument to a periodic function with a 1-year period; the per-model reference is the phase parameter of that function.
+- **Source aliases:**
+  - `calendar time` -- Singh 2023 Table 1 footnote equation (`sin(calendar time + theta phase)`).
+- **Example models:** `Singh_2023_asthma_exacerbation.R` (seasonal factor `exp(0.304 * sin(2 * pi * (TCAL_START + t + 0.27)))` on the asthma-exacerbation hazard, peaking about 24 December).
+- **Notes:** The seasonal analogue of `TCLOCK`. They differ in two ways: the period (1 year rather than 24 hours) and the encoding (a per-subject START value to which the model adds its own elapsed time, rather than a per-record clock reading). A source that instead records the calendar date of each observation can still populate `TCAL_START` as the fraction of the year at the subject's time 0, provided model time is in years (convert otherwise). Southern-hemisphere data need no special handling as long as the source's own phase was estimated on the same calendar; a pooled multinational analysis with a single phase is a modelling assumption of that source, not of this column.
 
 ### DOSETIME_EVENING (**canonical for evening dose-administration-time indicator in a clinical chronopharmacokinetic covariate model**)
 - **Description:** 1 = the dose on this record was administered during the evening clock-time window; 0 = the dose was administered outside it (morning or afternoon). A per-DOSE-RECORD property of when the drug was taken, not a per-subject attribute and not a property of when a sample was drawn. Use it when a source paper bins wall-clock dosing time into windows and estimates a shift in an absorption parameter for one of those bins. The exact window boundaries are paper-defined and MUST be recorded in `covariateData[[DOSETIME_EVENING]]$notes`, because "evening" is not a standardised interval -- Cirincione 2018 defines it as 5:01 pm to 12:00 am, against a reference that pools morning (12:01 am to 11:00 am) and afternoon (11:01 am to 5:00 pm).
@@ -31603,6 +31638,18 @@ sibling such as `AUC_BAST_FW`.
   - `Baseline KSQL Score (point)`, `baseline KSQ-Lung score` -- Walker 2023 Supplementary Equation A.5 and Table 4.
 - **Example models:** `Walker_2023_efzofitimod_ksqlung_mcid.R` (founding example; linear term `-0.15 * KSQ_LUNG_BL` on the logit of a >= 4-point KSQ-Lung improvement at Week 24, uncentred).
 - **Notes:** Member of the `_BL` per-subject-baseline instrument-readout family (`CRT_BL`, `DSST_BL`, `IPSS_BL`): an observed pre-treatment readout of the instrument the model predicts, used as a data column rather than an estimated baseline. The matching output is the absolute score `ksqlung`. The negative coefficient in the founding example reflects ceiling effects: a patient who starts higher has less room to gain 4 points. The other KSQ modules (General Health Status, Skin, Eyes, Medication) are different instruments and would need their own canonicals; do not overload this name with them.
+
+### ACQ5_BL (**canonical for per-subject baseline 5-item Asthma Control Questionnaire score**)
+- **Description:** Subject's 5-item Asthma Control Questionnaire (ACQ-5) score at the baseline / randomisation visit, carried into a model as a time-fixed per-subject covariate. The ACQ-5 is the mean of five symptom items, each scored 0-6, so the score runs 0-6 with HIGHER scores indicating WORSE asthma control (<= 0.75 well controlled, > 1.5 poorly controlled). Units: points, 0-6.
+- **Units:** (score)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- the initial condition of a modelled ACQ-5 state, or a centred linear term `1 + e_acq5_bl_<param> * (ACQ5_BL - <ref>)`. Reference value observed: 2 points (Singh 2023 / Oosterholt 2023 time-to-exacerbation hazard).
+- **Source aliases:**
+  - `ACQ-5 baseline` -- Singh 2023 Table 1 footnote equation.
+  - `BASE`, `ACQ5BL` -- Singh 2023 supplementary NONMEM control stream (`BASE` is the initial value in the closed-form `$PRED`).
+- **Example models:** `Singh_2023_asthma_exacerbation.R` (hazard factor `(1 + 0.207 * (ACQ5_BL - 2))`), `Singh_2023_asthma_acq5.R` (initial condition `asthma_control_questionnaire_5(0) <- ACQ5_BL`).
+- **Notes:** Member of the `_BL` per-subject-baseline instrument-readout family (`IPSS_BL`, `PANSS_BL`, `KSQ_LUNG_BL`): an observed pre-treatment readout of the instrument the model predicts, used as a data column rather than an estimated baseline. The matching output is the absolute score `asthma_control_questionnaire_5`. Other ACQ versions (ACQ-6, ACQ-7, which add rescue use and FEV1) are different instruments and would need their own canonicals.
 
 ## COPD FEV1 meta-analysis columns
 

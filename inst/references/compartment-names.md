@@ -1210,6 +1210,13 @@ The MTP framework partitions the bacterial population into three states. The ori
 - **Example models:** `DAgate_2020_bph_ipss_mbma.R` (founding example; `d/dt(ipss) <- DISP * (1 - ipss/35) - (PLACEBO + TREATMENT) * ipss`, a saturating zero-order worsening term opposed by a decaying placebo effect and constant first-order treatment effects).
 - **Notes:** Follows the lowercase run-together convention of `pasi` / `das28` / `cows`. The score is discrete but, as in the founding example, is modelled as continuous; the authors' simulation step truncated simulated observations to [0, 35].
 
+### asthma_control_questionnaire_5 (**canonical 5-item Asthma Control Questionnaire score output compartment**)
+- **Type:** compartment
+- **Role:** Absolute 5-item Asthma Control Questionnaire (ACQ-5) score, the mean of five symptom items each scored 0-6, so 0-6 with higher scores indicating worse asthma control. Holds the absolute score, initialised at the observed baseline (`asthma_control_questionnaire_5(0) <- ACQ5_BL`).
+- **Source aliases:** `ACQ-5`, `ACQ5`, `acq5` -- Singh 2023 Table S3 Equations 1-2 and the `PACQ5` prediction of its supplementary NONMEM control stream.
+- **Example models:** `Singh_2023_asthma_acq5.R` (founding example; turnover `d/dt(asthma_control_questionnaire_5) <- kin - kout * asthma_control_questionnaire_5`, relaxing from baseline to the steady state kin/kout).
+- **Notes:** Spelled out, following the standing preference for instrument outputs. The Asthma Control Test (ACT) is a different instrument on a different scale (5-25, HIGHER = BETTER) and needs its own entry, spelled out the same way. Other ACQ versions (ACQ-6, ACQ-7) add items and need their own names (`asthma_control_questionnaire_6`, ...). The score is an average of integer items but is modelled as continuous; a model that fits the change from baseline should register a companion rather than overload this name.
+
 ---
 
 ## PANSS schizophrenia symptom score

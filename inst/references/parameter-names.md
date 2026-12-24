@@ -2523,6 +2523,22 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Bienert_2010_heartRate.R` (founding example; `rbase_circ_famp = 0.048`), `Bienert_2010_bodyTemperature.R` (`rbase_circ_famp = 0.00326`).
 - **Notes:** The single-harmonic member, on a baseline level, of the `<param>_circ_famp` family of [[cl_circ_famp_day]] and [[kin_circ_famp1]] (with `kin_circ_famp2`); the `cl_circ_famp_day` entry names the biomarker-baseline generalisation. Linear because the amplitude is a signed fraction estimated on the natural scale. Distinct from `lamp`, which carries an ABSOLUTE amplitude in the state's own units.
 
+### haz_seasonal_amp (**canonical amplitude of a 1-year seasonal sine wave on a log hazard**)
+- **Type:** paper-named-param
+- **Role:** Dimensionless amplitude of a single-harmonic seasonal wave on the LOG hazard of a time-to-event model: `hazard = h0 * ... * exp(haz_seasonal_amp * sin(2 * pi * (TCAL_START + t + haz_seasonal_phase)))`, so the hazard swings between `exp(-amp)` and `exp(+amp)` times its seasonal mean level over a year. Pairs with `haz_seasonal_phase`.
+- **Source aliases:**
+  - `theta amp` / 'fHAZ amplitude (fractional change between season)' -- Singh 2023 Table 1 (0.304).
+- **Example models:** `Singh_2023_asthma_exacerbation.R` (founding example; 0.304, a winter-to-summer hazard ratio of exp(0.608) = 1.84).
+- **Notes:** Linear because the amplitude is estimated on the natural scale. Distinct from the circadian `<param>_circ_famp` family (`rbase_circ_famp`), which multiplies a baseline by `(1 + famp * cos(...))` on a 24-hour period: this amplitude sits inside an exponential and has a 1-year period. The `haz_` prefix marks a hazard-model parameter, as `llam_haz` does.
+
+### haz_seasonal_phase (**canonical additive phase shift of a 1-year seasonal sine wave on a log hazard**)
+- **Type:** paper-named-param
+- **Role:** Additive phase shift, in years, inside `sin(2 * pi * (TCAL_START + t + haz_seasonal_phase))`; the hazard peaks at calendar time `0.25 - haz_seasonal_phase` (mod 1) years after 1 January. Pairs with `haz_seasonal_amp`.
+- **Source aliases:**
+  - `theta phase` / 'Phase shift (years)' -- Singh 2023 Table 1 (0.27).
+- **Example models:** `Singh_2023_asthma_exacerbation.R` (founding example; 0.27 year, so the exacerbation hazard peaks at -0.02 year, about 24 December).
+- **Notes:** An additive SHIFT inside the sine, not a peak time: do not reuse `tacro` / `ltacro` (the acrophase, the clock hour at which a 24-hour cosine peaks) or `ltcirc_shift` (a 24-hour waveform shift). A source that reports the peak date instead converts it with `phase = 0.25 - t_peak`.
+
 ### kd (**canonical mechanistic dissociation / dissociation-like rate**)
 - **Type:** paper-named-param
 - **Role:** Dissociation rate constant or paper-mechanistic "kd" parameter (paper-specific meaning). Also covers the **equilibrium** dissociation constant of a drug for its receptor, which has concentration units rather than 1/time; the log-transformed `lkd` form carries the `ini()` typical value where the source reports an exponential IIV. The two senses share the symbol in the literature, so the `label()` must state the units.
