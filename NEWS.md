@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wang 2018 autosomal-dominant Alzheimer's disease cognitive disease-progression model ([doi:10.1002/sim.7811](https://doi.org/10.1002/sim.7811)) -- APP, PSEN1 and PSEN2 mutation carriers in the DIAN observational study.
+- Add Xie 2002 irinotecan, SN-38 and SN-38G PK and diarrhea exposure-response ([doi:10.1067/mcp.2002.126741](https://doi.org/10.1067/mcp.2002.126741)) -- adults with solid tumours.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
