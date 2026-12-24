@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hatzl 2026 isavuconazole SAEM fit, literature-informed prior and observed-cohort simulation model ([doi:10.1093/jacamr/dlag184](https://doi.org/10.1093/jacamr/dlag184)) -- critically ill adults receiving ECMO.
+- Add Sethuramalingam 2026 biosimilar native E. coli asparaginase and pegylated asparaginase ([doi:10.1186/s12885-026-16362-y](https://doi.org/10.1186/s12885-026-16362-y)) -- Indian children with newly diagnosed acute lymphoblastic leukemia.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
