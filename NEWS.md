@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Liu 2026 idiopathic pulmonary fibrosis placebo-arm disease-progression MBMA (all-cause mortality, FVC %predicted, FVC mL, 6MWD, DLCO %predicted; [doi:10.1186/s12890-026-04638-9](https://doi.org/10.1186/s12890-026-04638-9)) -- placebo arms of 32 randomized IPF drug trials.
+- Add Zhang 2026 imatinib ([doi:10.2147/DDDT.S655694](https://doi.org/10.2147/DDDT.S655694)) -- Chinese adults with gastrointestinal stromal tumors on routine trough monitoring.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
