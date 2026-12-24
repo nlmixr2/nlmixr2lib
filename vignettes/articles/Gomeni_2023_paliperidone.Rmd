@@ -1,0 +1,531 @@
+---
+title: "Paliperidone ER, PP1M and PP3M convolution models (Gomeni 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Paliperidone ER, PP1M and PP3M convolution models (Gomeni 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Gomeni and Bressolle-Gomeni (2023) describe paliperidone concentrations after
+three products with a single convolution-based structure: the in vivo release
+is a double Weibull function of time after dose,
+
+r(t) = 1 - (FF exp(-(t/TD)^SS) + (1 - FF) exp(-(t/TD1)^SS1)),
+
+and the plasma concentration is the convolution of Dose x dr/dt with a
+one-compartment unit impulse response (CL/F, V/F). The three products are
+oral extended-release paliperidone (ER, Invega), once-monthly intramuscular
+paliperidone palmitate (PP1M) and three-monthly paliperidone palmitate
+(PP3M); each was fitted separately to digitised mean profiles. The paper also
+re-fits the published "traditional" compartmental structures to the same
+data as a benchmark (Supplementary Material 2). Five models are packaged:
+
+* `Gomeni_2023_paliperidone_er`, `Gomeni_2023_paliperidone_pp1m` and
+  `Gomeni_2023_paliperidone_pp3m` -- the convolution models (Table 1).
+* `Gomeni_2023_paliperidone_er_traditional` and
+  `Gomeni_2023_paliperidone_pp1m_traditional` -- the ER and PP1M benchmark
+  models (Supplementary Table 1s).
+
+The traditional PP3M model (two parallel saturable Hill-type absorption
+processes) is not packaged: its equations are not given in the paper and the
+units of its absorption parameters cannot be resolved from Table 1s.
+
+Each Weibull process is implemented as a depot that empties with the Weibull
+hazard h(t) = SS/TD (t/TD)^(SS - 1). A depot holding a fraction FF of the
+dose and emptying with that hazard releases exactly Dose x FF x d/dt of its
+process, so this is the paper's Eq. 3 with the analytic derivative of Eq. 5.
+Each dose is recorded on both depots (`depot` and `depot2`) and `f()` splits
+it.
+
+```{r model-meta}
+mod_er <- readModelDb("Gomeni_2023_paliperidone_er")
+mod_pp1m <- readModelDb("Gomeni_2023_paliperidone_pp1m")
+mod_pp3m <- readModelDb("Gomeni_2023_paliperidone_pp3m")
+mod_er_trad <- readModelDb("Gomeni_2023_paliperidone_er_traditional")
+mod_pp1m_trad <- readModelDb("Gomeni_2023_paliperidone_pp1m_traditional")
+
+# Four of the models declare no random effects, so a solve gives the typical
+# profile. rxode2 warns on every solve without omega; muffle that one only.
+solve_typical <- function(...) {
+  withCallingHandlers(
+    rxode2::rxSolve(...),
+    warning = function(w) {
+      if (grepl("omega", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+# Event tables. Convolution models: each dose on both release depots.
+# Traditional ER: zero-order input into the depot over d1 (rate = -2).
+# Traditional PP1M: each dose on depot (first-order arm) and on central with
+# rate = -2 (zero-order arm).
+obs_rows <- function(id, times) {
+  data.frame(id = id, time = times, amt = 0, rate = 0, cmt = "central", evid = 0)
+}
+ev_conv <- function(id, dose, times, dose_times = 0) {
+  doses <- expand.grid(time = dose_times, cmt = c("depot", "depot2"), stringsAsFactors = FALSE)
+  bind_rows(
+    data.frame(id = id, time = doses$time, amt = dose, rate = 0, cmt = doses$cmt, evid = 1),
+    obs_rows(id, times)
+  ) |>
+    arrange(id, time, desc(evid))
+}
+ev_er_trad <- function(id, dose, times) {
+  bind_rows(
+    data.frame(id = id, time = 0, amt = dose, rate = -2, cmt = "depot", evid = 1),
+    obs_rows(id, times)
+  )
+}
+ev_pp1m_trad <- function(id, dose, times) {
+  bind_rows(
+    data.frame(id = id, time = 0, amt = dose, rate = c(0, -2), cmt = c("depot", "central"), evid = 1),
+    obs_rows(id, times)
+  )
+}
+```
+
+* ER: `r rxode2::rxode(mod_er)$description`
+* PP1M: `r rxode2::rxode(mod_pp1m)$description`
+* PP3M: `r rxode2::rxode(mod_pp3m)$description`
+* Citation: `r rxode2::rxode(mod_er)$reference`
+* Article: <https://doi.org/10.1007/s10928-022-09835-7>
+
+# Population
+
+All three data sets are published mean concentration-time profiles,
+digitised by the authors with ScanIt 2.0; each dose level was treated as one
+"individual" in NONMEM.
+
+* **ER**: 45 healthy men in an open-label, randomised, five-period crossover
+  dose-proportionality study of 3, 6, 9, 12 and 15 mg (EMEA 2007 scientific
+  discussion of Invega).
+* **PP1M**: 201 patients with schizophrenia in a single-dose, parallel-group
+  dose-proportionality study of 25, 50, 100 and 150 mg eq. (Cleton 2014);
+  only the deltoid arms were analysed.
+* **PP3M**: a phase 1 single-dose study of 175, 300, 450 and 525 mg eq.
+  (Ravenstijn 2016, deltoid arms), and the 12-month double-blind phase of a
+  randomised trial with 350 and 525 mg eq. every 3 months, assumed at steady
+  state.
+
+Age, weight and sex beyond the ER study's all-male design are not reported.
+The models have no covariates.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Convolution integral, input rate, ODE form | Eqs. 1-4 | Methods |
+| Double Weibull release r(t) | Eq. 5 | Methods |
+| Input = Dose x (unreleased(t) - unreleased(t + DELT)) / DELT, 1 compartment | `$DES` | Supplementary Material 1 |
+| Time unit (days), dose in ug (DOSE x 1000), C = A / V | `$PK`, `$ERROR` | Supplementary Material 1 |
+| ER TD, SS, TD1, SS1, FF, CL/F, V/F | 0.864, 8.71, 1.54, 0.395, 0.309, 15.13 L/h, 446 L | Table 1 (TD1 and SS1 swapped, see Errata) |
+| PP1M TD, SS, TD1, SS1, FF, CL/F, V/F | 9.45, 3.14, 3.61, 2.68, 0.355, 5.04 L/h, 6080 L | Table 1 |
+| PP3M TD, SS, TD1, SS1, FF, CL/F, V/F | 12.6, 1.66, 6.32, 2.16, 0.676, 4.38 L/h, 11,700 L | Table 1 |
+| PP3M OMEGA on TD, CL, V, TD1 | 0.0599, 0.0106, 0.0592, 0.0135 | Supplementary Material 1 `$OMEGA` |
+| PP3M residual error | ERR1 = 0.129, ERR0 = 0.00001 FIX, combined | Supplementary Material 1 `$THETA`, `$ERROR` |
+| ER traditional: 2 cmt, lag, zero-order over D1 then first order | CL/F 15 L/h, V/F 319 L, D1 1.07, Lag 0.0294, k12 0.581, k21 1.27, ka 397 | Methods; Supplementary Table 1s |
+| PP1M traditional: 1 cmt, F2 zero-order over D2, rest first order after lag | CL/F 5.04 L/h, V/F 6030 L, F2 0.469, D2 13.5, Ka 1.19, Lag 1.78 | Methods; Supplementary Table 1s; Samtani 2009 |
+| PP12M release scenario | TD 22, SS 1.6, TD1 180, SS1 2.13, FF 0.2768 | Results, Figures 3 and 4 |
+
+# ER (Figure 2a)
+
+```{r er-sim}
+er_times <- sort(unique(c(seq(0, 4, by = 0.02), 0.21, 0.5, 1, 1.5, 2, 3, 4)))
+er_doses <- c(3, 6, 9, 12, 15)
+ev <- bind_rows(lapply(seq_along(er_doses), function(i) ev_conv(i, er_doses[i], er_times)))
+ev_t <- bind_rows(lapply(seq_along(er_doses), function(i) ev_er_trad(i, er_doses[i], er_times)))
+sim_er <- bind_rows(
+  as.data.frame(solve_typical(mod_er, ev, returnType = "data.frame")) |> mutate(model = "Convolution"),
+  as.data.frame(solve_typical(mod_er_trad, ev_t, returnType = "data.frame")) |> mutate(model = "Traditional")
+) |>
+  mutate(dose = factor(paste(er_doses[id], "mg"), levels = paste(er_doses, "mg")))
+
+# Mean 15 mg data read off Figure 2a by the maintainers (about 0.5 ng/mL).
+obs_er15 <- data.frame(
+  time = c(0.21, 0.33, 0.5, 0.67, 0.83, 1, 1.21, 1.5, 2, 2.5, 3, 3.5, 4),
+  Cc = c(6.5, 9.5, 15.5, 17, 20, 25.5, 22.5, 15.5, 9.3, 6.3, 4.5, 2.9, 2.2)
+)
+
+ggplot(sim_er, aes(time, Cc, colour = dose, linetype = model)) +
+  geom_line() +
+  geom_point(data = obs_er15, aes(time, Cc), inherit.aes = FALSE) +
+  labs(
+    x = "Time (day)", y = "Paliperidone (ng/mL)", colour = "Dose", linetype = NULL,
+    caption = "Replicates Figure 2a of Gomeni 2023; points are the 15 mg means read off the figure."
+  )
+```
+
+```{r er-check}
+er15 <- sim_er |> filter(id == 5)
+pk_er <- er15 |>
+  group_by(model) |>
+  summarise(cmax = max(Cc), tmax = time[which.max(Cc)], c4 = Cc[time == 4])
+pk_er
+# Deterministic typical-value solves against the Figure 2a convolution curve
+# (peak about 22.5 ng/mL at 1 day). Printed as Table 1 (TD1 = 1.54,
+# SS1 = 0.395) the peak would be about 16 ng/mL, so 10% separates the two.
+stopifnot(
+  abs(pk_er$cmax[pk_er$model == "Convolution"] / 22.5 - 1) < 0.10,
+  abs(pk_er$tmax[pk_er$model == "Convolution"] - 1) < 0.1,
+  # The two approaches were fitted to the same data and overlay in Figure 2a;
+  # the traditional peak is sharper (end of the zero-order input at
+  # lag + D1 = 1.1 day) and about 5% higher, as the dotted line in the figure.
+  abs(pk_er$cmax[1] / pk_er$cmax[2] - 1) < 0.10
+)
+```
+
+# PP1M (Figure 2b)
+
+```{r pp1m-sim}
+pp1m_times <- sort(unique(c(seq(0, 126, by = 0.5), 2, 3, 5, 15, 28, 56, 84, 126)))
+pp1m_doses <- c(25, 50, 100, 150)
+ev <- bind_rows(lapply(seq_along(pp1m_doses), function(i) ev_conv(i, pp1m_doses[i], pp1m_times)))
+ev_t <- bind_rows(lapply(seq_along(pp1m_doses), function(i) ev_pp1m_trad(i, pp1m_doses[i], pp1m_times)))
+sim_pp1m <- bind_rows(
+  as.data.frame(solve_typical(mod_pp1m, ev, returnType = "data.frame")) |> mutate(model = "Convolution"),
+  as.data.frame(solve_typical(mod_pp1m_trad, ev_t, returnType = "data.frame")) |> mutate(model = "Traditional")
+) |>
+  mutate(dose = factor(paste(pp1m_doses[id], "mg eq."), levels = paste(pp1m_doses, "mg eq.")))
+
+# Mean 150 mg eq. data read off Figure 2b by the maintainers (about 0.5 ng/mL).
+obs_pp1m150 <- data.frame(
+  time = c(2, 3, 5, 7, 9, 13, 15, 21, 28, 35, 49, 63, 84, 98, 126),
+  Cc = c(3.5, 10, 15, 17.5, 20, 20.5, 21, 20.5, 18.5, 14, 10, 8.3, 5.3, 4, 2.5)
+)
+
+ggplot(sim_pp1m, aes(time, Cc, colour = dose, linetype = model)) +
+  geom_line() +
+  geom_point(data = obs_pp1m150, aes(time, Cc), inherit.aes = FALSE) +
+  labs(
+    x = "Time (day)", y = "Paliperidone (ng/mL)", colour = "Dose", linetype = NULL,
+    caption = "Replicates Figure 2b of Gomeni 2023; points are the 150 mg eq. means read off the figure."
+  )
+```
+
+```{r pp1m-check}
+chk_pp1m <- sim_pp1m |>
+  filter(id == 4, time %in% obs_pp1m150$time) |>
+  inner_join(obs_pp1m150, by = "time", suffix = c("", "_obs")) |>
+  mutate(pct_diff = 100 * (Cc - Cc_obs) / Cc_obs)
+chk_pp1m |>
+  group_by(model) |>
+  summarise(median_pct_diff = median(pct_diff), max_abs_pct_diff_after_day3 = max(abs(pct_diff[time > 3])))
+# Deterministic solves against figure readings. The 150 mg eq. curve carries
+# its own random effects in the fit, so the typical profile is compared on
+# its centre and on the points after the absorption onset.
+stopifnot(
+  all(abs(tapply(chk_pp1m$pct_diff, chk_pp1m$model, median)) < 10),
+  all(abs(chk_pp1m$pct_diff[chk_pp1m$time > 3]) < 25)
+)
+```
+
+The PP1M arms are not dose-proportional in the source (the 100 mg eq. mean
+peaks at about 8.5 ng/mL and the 150 mg eq. mean at about 21 ng/mL); the
+fit absorbs this with per-arm random effects, so the typical 25-100 mg eq.
+profiles sit above or below their arms in Figure 2b.
+
+# PP3M (Figures 2c and 2d)
+
+The PP3M random effects describe variability between the digitised mean
+curves, not between patients, and are the published control stream's values.
+The band below is the 5th-95th percentile over 200 draws of those random
+effects per dose; the line is the typical profile.
+
+```{r pp3m-sim}
+set.seed(20231)
+rxode2::rxSetSeed(20231)
+n_draw <- 200
+pp3m_times <- seq(0, 545, by = 2)
+pp3m_doses <- c(175, 300, 450, 525)
+ev_sd <- bind_rows(lapply(seq_along(pp3m_doses), function(i) {
+  bind_rows(lapply(seq_len(n_draw), function(j) ev_conv((i - 1) * n_draw + j, pp3m_doses[i], pp3m_times)))
+}))
+sim_sd <- as.data.frame(rxode2::rxSolve(mod_pp3m, ev_sd, returnType = "data.frame")) |>
+  mutate(dose = pp3m_doses[(id - 1) %/% n_draw + 1])
+ev_typ <- bind_rows(lapply(seq_along(pp3m_doses), function(i) ev_conv(i, pp3m_doses[i], pp3m_times)))
+typ_sd <- as.data.frame(solve_typical(rxode2::zeroRe(mod_pp3m), ev_typ, returnType = "data.frame")) |>
+  mutate(dose = pp3m_doses[id])
+band_sd <- sim_sd |>
+  group_by(dose, time) |>
+  summarise(lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95), .groups = "drop")
+
+ggplot(band_sd, aes(time, fill = factor(dose))) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line(data = typ_sd, aes(time, Cc, colour = factor(dose))) +
+  labs(
+    x = "Time (day)", y = "Paliperidone (ng/mL)", colour = "Dose (mg eq.)", fill = "Dose (mg eq.)",
+    caption = "Replicates Figure 2c of Gomeni 2023 (single deltoid injection)."
+  )
+```
+
+The control stream gives the repeated-dose arms 8 injections every 90 days so
+that the double-blind observations (from day 361) are at steady state;
+Figure 2d plots that year from 0.
+
+```{r pp3m-ss}
+md_times <- seq(360, 725, by = 1)
+ev_md <- bind_rows(
+  ev_conv(1, 350, md_times, dose_times = 90 * (0:7)),
+  ev_conv(2, 525, md_times, dose_times = 90 * (0:7))
+)
+typ_md <- as.data.frame(solve_typical(rxode2::zeroRe(mod_pp3m), ev_md, returnType = "data.frame")) |>
+  mutate(dose = c(350, 525)[id], day = time - 360)
+
+ggplot(typ_md, aes(day, Cc, colour = factor(dose))) +
+  geom_line() +
+  labs(
+    x = "Time in the double-blind year (day)", y = "Paliperidone (ng/mL)", colour = "Dose (mg eq.)",
+    caption = "Replicates Figure 2d of Gomeni 2023 (typical profile)."
+  )
+```
+
+```{r pp3m-check}
+ss350 <- typ_md |> filter(dose == 350, day >= 90, day <= 180)
+kel <- with(as.list(exp(rxode2::rxode(mod_pp3m)$theta[c("lcl", "lvc")])), lcl / lvc)
+c(t_half_day = log(2) / kel, Cmax_ss = max(ss350$Cc), Ctrough_ss = min(ss350$Cc))
+# Linear disposition: the steady-state average over one 90-day interval is
+# Dose / (CL * tau) whatever the release function.
+cavg <- mean(ss350$Cc[ss350$day < 180])
+# Six earlier doses leave the interval within 1% of the true steady state.
+stopifnot(abs(cavg / (350 * 1000 / (exp(rxode2::rxode(mod_pp3m)$theta[["lcl"]]) * 90)) - 1) < 0.02)
+```
+
+The typical PP3M profile lies between the single-dose and the repeated-dose
+means: it under-predicts the 525 mg eq. single-dose peak (about 37 against
+about 48 ng/mL in Figure 2c) and over-predicts the 350 mg eq. steady state
+(peak about 46 and trough about 26 against about 37 and 22 ng/mL in
+Figure 2d). The fit absorbs these with per-arm random effects; the lines in
+Figure 2 are the arms' individual predictions.
+
+# In vivo release (Figure 3, left)
+
+```{r release}
+rel_times <- seq(0, 30, by = 0.05)
+release <- bind_rows(
+  as.data.frame(solve_typical(mod_er, ev_conv(1, 1, rel_times), returnType = "data.frame")) |> mutate(product = "ER"),
+  as.data.frame(solve_typical(mod_pp1m, ev_conv(1, 1, rel_times), returnType = "data.frame")) |> mutate(product = "PP1M"),
+  as.data.frame(solve_typical(rxode2::zeroRe(mod_pp3m), ev_conv(1, 1, rel_times), returnType = "data.frame")) |> mutate(product = "PP3M")
+) |>
+  mutate(released = 1 - (depot + depot2))
+
+ggplot(release, aes(time, released, colour = product)) +
+  geom_line() +
+  labs(
+    x = "Time (day)", y = "Fraction released, r(t)", colour = NULL,
+    caption = "Replicates Figure 3 (left) of Gomeni 2023."
+  )
+
+rel_at <- function(p, t) release$released[release$product == p & abs(release$time - t) < 1e-8]
+r_chk <- data.frame(
+  product = c("PP1M", "PP1M", "PP3M", "PP3M"),
+  time = c(5, 10, 5, 10),
+  figure = c(0.63, 0.88, 0.29, 0.60)
+)
+r_chk$model <- mapply(rel_at, r_chk$product, r_chk$time)
+r_chk
+# Closed-form Eq. 5 against the depot solution: the same function, so the
+# difference is ODE error only.
+eq5 <- function(t, td, ss, td1, ss1, ff) 1 - (ff * exp(-(t / td)^ss) + (1 - ff) * exp(-(t / td1)^ss1))
+stopifnot(
+  abs(rel_at("PP3M", 10) - eq5(10, 12.6, 1.66, 6.32, 2.16, 0.676)) < 1e-4,
+  abs(rel_at("ER", 1) - eq5(1, 0.864, 8.71, 0.395, 1.54, 0.309)) < 1e-4,
+  # Figure readings (about 0.03).
+  all(abs(r_chk$model - r_chk$figure) < 0.05)
+)
+```
+
+The PP1M and PP3M curves match Figure 3. The ER curve of Figure 3 does not
+match either reading of Table 1 (see Errata).
+
+# Hypothetical once-a-year product (Figures 3 right and 4)
+
+The paper keeps the PP3M disposition and replaces the release function with
+TD = 22, SS = 1.6, TD1 = 180, SS1 = 2.13 and FF = 0.2768 (days), then
+compares 1600 mg eq. once a year with PP3M 350 mg eq. every 13 weeks over
+3 years.
+
+```{r pp12m}
+mod_pp12m <- rxode2::zeroRe(mod_pp3m) |>
+  rxode2::ini(
+    lra = log(1 / 22), lgam1 = log(1.6), lra2 = log(1 / 180), lgam2 = log(2.13),
+    logitfrel = log(0.2768 / (1 - 0.2768))
+  )
+times_3y <- seq(0, 154 * 7, by = 1)
+scen <- bind_rows(
+  as.data.frame(solve_typical(rxode2::zeroRe(mod_pp3m), ev_conv(1, 350, times_3y, dose_times = 91 * (0:11)), returnType = "data.frame")) |>
+    mutate(product = "PP3M 350 mg eq. every 13 weeks"),
+  as.data.frame(solve_typical(mod_pp12m, ev_conv(1, 1600, times_3y, dose_times = 364 * (0:2)), returnType = "data.frame")) |>
+    mutate(product = "PP12M 1600 mg eq. every 52 weeks")
+)
+
+ggplot(scen, aes(time / 7, Cc, colour = product)) +
+  geom_line() +
+  labs(
+    x = "Time (week)", y = "Paliperidone (ng/mL)", colour = NULL,
+    caption = "Replicates Figure 4 of Gomeni 2023."
+  )
+
+yr3 <- scen |>
+  filter(time >= 728) |>
+  group_by(product) |>
+  summarise(peak = max(Cc), trough = min(Cc[time <= 1050]), mean = mean(Cc))
+yr3
+# Figure 4 readings (about 1 ng/mL): PP3M steady-state peak 42 and trough
+# 22, PP12M third-year peak 43. The packaged values run 10-17% higher (see
+# Errata), so the envelope is 20%.
+stopifnot(
+  abs(yr3$peak[grepl("PP3M", yr3$product)] / 42 - 1) < 0.20,
+  abs(yr3$trough[grepl("PP3M", yr3$product)] / 22 - 1) < 0.20,
+  abs(yr3$peak[grepl("PP12M", yr3$product)] / 43 - 1) < 0.20
+)
+```
+
+# PKNCA
+
+The paper reports no NCA. The check here is internal: for each model's top
+single dose, AUC0-inf times the model's CL/F must equal the dose, and the
+convolution and traditional models, fitted to the same means, must agree on
+Cmax and AUC.
+
+```{r pknca}
+nca_in <- bind_rows(
+  sim_er |> filter(id == 5) |> mutate(treatment = paste("ER 15 mg", model), dose = 15),
+  sim_pp1m |> filter(id == 4) |> mutate(treatment = paste("PP1M 150 mg eq.", model), dose = 150),
+  typ_sd |> filter(dose == 525) |> mutate(treatment = "PP3M 525 mg eq. Convolution", model = "Convolution")
+) |>
+  filter(!is.na(Cc)) |>
+  mutate(id = 1) |>
+  select(id, time, Cc, treatment, dose)
+conc <- nca_in |> distinct(id, time, treatment, .keep_all = TRUE)
+dose <- conc |>
+  distinct(id, treatment, dose) |>
+  mutate(time = 0)
+o_conc <- PKNCAconc(conc, Cc ~ time | treatment + id)
+o_dose <- PKNCAdose(dose, dose ~ time | treatment + id)
+nca <- pk.nca(PKNCAdata(o_conc, o_dose, intervals = data.frame(
+  start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)))
+nca_tab <- as.data.frame(nca$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_tab |>
+  dplyr::rename(
+    Treatment = treatment, "Cmax (ng/mL)" = cmax, "Tmax (day)" = tmax,
+    "AUC0-inf (ng*day/mL)" = aucinf.obs, "t1/2 (day)" = half.life
+  ) |>
+  knitr::kable(digits = 2, caption = "NCA of the typical profiles at the top single dose.")
+```
+
+```{r pknca-check}
+cl_day <- c(
+  "ER 15 mg Convolution" = 15.13 * 24, "ER 15 mg Traditional" = 15 * 24,
+  "PP1M 150 mg eq. Convolution" = 5.04 * 24, "PP1M 150 mg eq. Traditional" = 5.04 * 24,
+  "PP3M 525 mg eq. Convolution" = 4.38 * 24
+)
+mb <- nca_tab |>
+  left_join(dose, by = "treatment") |>
+  mutate(dose_recovered = aucinf.obs * cl_day[treatment] / 1000, ratio = dose_recovered / dose)
+mb |> select(treatment, dose, dose_recovered, ratio)
+ratio_ct <- function(prefix, col) {
+  v <- nca_tab[[col]][startsWith(nca_tab$treatment, prefix)]
+  v[1] / v[2]
+}
+stopifnot(
+  # Mass balance: AUC0-inf * CL/F = Dose for the typical (eta = 0) profile;
+  # the extrapolated tail after the last time point is the only error.
+  all(abs(mb$ratio - 1) < 0.03),
+  # Convolution vs traditional fitted to the same means (the ER traditional
+  # peak is about 5% higher, see the ER section).
+  abs(ratio_ct("ER", "cmax") - 1) < 0.10,
+  abs(ratio_ct("PP1M", "cmax") - 1) < 0.05,
+  abs(ratio_ct("PP1M", "aucinf.obs") - 1) < 0.05
+)
+```
+
+# Assumptions and deviations
+
+* **Units.** Table 1 prints TD and TD1 in hours and FF in percent, and
+  Supplementary Table 1s prints D1, D2 and lags in hours and rate constants
+  per hour. The analysis is in days and FF / F2 are 0-1 fractions: the
+  control stream doses PP3M every 30 x 3 time units and its clearance initial
+  estimate (105) is the Table 1 CL/F of 4.38 L/h times 24, Figures 2 and 3
+  are in days, and only the day reading reproduces Figure 2. CL/F is printed
+  in L/h and is converted to L/day.
+* **Release derivative.** The models use the analytic derivative of Eq. 5
+  (the Weibull hazard) instead of the control stream's forward difference
+  with a step of 0.001 day.
+* **Repeated doses.** The control stream adds the input of every past dose.
+  In the models a new dose restarts the hazard clock of both depots, so any
+  amount of the previous dose still in a depot is released on the new dose's
+  schedule. More than 99.99% of a PP3M dose is released within 90 days and
+  more than 99.9% of a PP1M dose within 30 days, so their repeated-dose
+  profiles are unaffected. About 2% of an ER dose is still unreleased at
+  24 hours, so once-daily ER simulations shift that small amount in time
+  while conserving it.
+* **Random effects and residual error.** The paper publishes no random-effect
+  or residual-error estimates. The PP3M model takes the control stream's
+  `$OMEGA` (TD, CL, V, TD1) and its proportional error 0.129 with the
+  additive error fixed at 0.00001 ng/mL; the control stream's `$THETA` lies
+  within 0.5-1.4% of Table 1, but these remain control-stream values, not
+  published final estimates. The random effects describe variability between
+  digitised mean curves (each dose arm was one "individual"), not between
+  patients. The ER, PP1M and traditional models have no random effects and a
+  proportional error fixed to 0.
+* **Traditional PP1M structure.** The paper says only that "a fraction of the
+  dose [is] released with zero-order process and a fraction with first-order
+  process". Following the cited Samtani 2009 model (abstract: a fraction f2
+  enters the central compartment by a zero-order process; after a lag time
+  the remaining fraction enters by a first-order process), F2 is the
+  zero-order fraction over D2 and the lag applies to the first-order arm.
+  Routing F2 the other way fits Figure 2b about as well, so the choice rests
+  on the reference.
+* **Traditional ER structure.** "Consecutive zero- and first-order absorption
+  with lag-time" is encoded as a zero-order input of duration D1 into the
+  depot, starting after the lag, followed by first-order absorption.
+* **Traditional PP3M model** is not packaged (see Model and source).
+* **Digitised references.** All figure readings in this article were taken
+  by the maintainers from the published figures; they carry a reading error
+  of about 0.5 ng/mL (Figure 2) and 0.03 (Figure 3).
+
+# Errata
+
+* **ER TD1 and SS1 transposed in Table 1.** Table 1 prints TD1 = 1.54 and
+  SS1 = 0.395 for ER. Read that way the typical 15 mg profile peaks at about
+  16 ng/mL, against about 22.5 ng/mL for the convolution curve of Figure 2a,
+  with a plateau between 0.25 and 0.75 day that neither the curve nor the
+  data show. Swapped (TD1 = 0.395 day, SS1 = 1.54) the model reproduces
+  Figure 2a at all five doses. The published control stream shows how the
+  transposition can arise: its `$PK` sets TD1 = THETA(6) and SS1 = THETA(7),
+  while its `$THETA` comments label THETA(6) ";SS1" and THETA(7) ";TD1". The
+  ER model uses the swapped values. For PP1M and PP3M the printed TD1 and SS1
+  reproduce Figures 2 and 3 and are used as printed.
+* **ER curve of Figure 3.** The ER release curve of Figure 3 (no release
+  before about 0.5 day, complete by about 2.3 days) matches neither reading
+  of Table 1 and contradicts the early ER concentrations in Figure 2a. It is
+  consistent with SS1 = 3.95, ten times the printed value. It was not used.
+* **Eq. 6 sign.** Eq. 6 writes the finite difference as
+  (r(t - delta) - r(t + delta)) / (2 delta), the negative of dr/dt; the
+  control stream applies the forward difference to the unreleased fraction,
+  which has the correct sign.
+* **Figure 4.** With the Table 1 PP3M disposition and the stated PP12M
+  release, the simulated third-year concentrations run 10-17% above
+  Figure 4 (PP3M steady-state peak about 46 against 42 ng/mL, trough about 26
+  against 22, PP12M peak about 50 against 43), and the first PP3M dose peaks
+  at about 3 weeks rather than the 1 week drawn. The release profile of the
+  PP12M scenario (Figure 3, right) is reproduced. The parameters were not
+  adjusted.
