@@ -7392,6 +7392,8 @@ navbar:
         href: articles/Brown_2017_osimertinib.html
       - text: "Osimertinib (Johnson 2025)"
         href: articles/Johnson_2025_osimertinib.html
+      - text: "Osimertinib (Lim 2026)"
+        href: articles/Lim_2026_osimertinib.html
       - text: "Osimertinib (Richardson 2025)"
         href: articles/Richardson_2025_automated_popPK.html
       - text: "Osimertinib (Westra 2025)"
@@ -13367,6 +13369,7 @@ articles:
   - articles/Lim_2024_dihydroxyflavone_mouse
   - articles/Lim_2025_amikacin
   - articles/Lim_2026_leuprolide
+  - articles/Lim_2026_osimertinib
   - articles/Lin_2018_voriconazole
   - articles/Lin_2020_glasdegib
   - articles/Lin_2020_glasdegib_AML_overall_survival
