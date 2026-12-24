@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Brooks 2024 linezolid pediatric population PK and proportional-odds ordinal anemia models ([doi:10.1093/cid/ciae497](https://doi.org/10.1093/cid/ciae497)) -- children and adolescents with rifampicin-resistant tuberculosis (adds `AUC_LINEZOLID_TOTAL` and registers `anemia_grade`).
+- Add Zhang 2025 florfenicol inhibitory sigmoid Emax PK/PD-index models (`AUC24h/MIC` and `Cmax/MIC`) against *Riemerella anatipestifer* ([doi:10.1016/j.psj.2024.104635](https://doi.org/10.1016/j.psj.2024.104635)) -- common shelducks (*Tadorna tadorna*) with systemic infection.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
