@@ -4078,6 +4078,8 @@ navbar:
         href: articles/Sten_2023_galnacSirna.html
       - text: "Fitusiran mpbpk rat (Sten 2023)"
         href: articles/Sten_2023_galnacSirna.html
+      - text: "Flavopiridol (Ni 2010)"
+        href: articles/Ni_2010_flavopiridol.html
       - text: "Fleroxacin rat pbpk hcmec (SanchezDengra 2021)"
         href: articles/SanchezDengra_2021_neuro_pbpk_rat.html
       - text: "Fleroxacin rat pbpk mdck (SanchezDengra 2021)"
@@ -13757,6 +13759,7 @@ articles:
   - articles/Nguyen_2026_dupilumab
   - articles/Nguyen_2026_levofloxacin
   - articles/Nguyen_2026_linezolid
+  - articles/Ni_2010_flavopiridol
   - articles/Ni_2013_ciclosporin
   - articles/Nicholas_2009_ponezumab
   - articles/Nichols_2016_piperacillin_tazobactam
