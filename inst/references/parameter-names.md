@@ -3057,6 +3057,45 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Chudasama_2026_enfortumab.R` (founding example; `kill_floor = 0.149`, with `kkill = 0.0327` 1/day and `res = 0.0278` 1/day, enfortumab vedotin in urothelial cancer).
 - **Notes:** Distinct from `res` (the decay rate of the time-dependent part) and from `kkill` (the maximum kill rate it multiplies). Not a fraction of the initial effect: the initial multiplier is `1 + kill_floor`, so the long-run share of the initial effect is `kill_floor / (1 + kill_floor)`. Ratified by the maintainers 2026-11-20.
 
+### kkill (**canonical maximal drug-induced kill rate**)
+- **Type:** paper-named-param
+- **Role:** Maximal drug-induced first-order kill / loss rate of a proliferating tumour, cell, microbial or fungal state (1 / time), multiplying a bounded drug-effect driver `E` in a kill term of the form `- kkill * E * <state>`. Inside `model()` the bare name is `kkill`; the log-transformed `lkkill` form is used in `ini()` because the rate is strictly positive.
+- **Source aliases:**
+  - `Kk` -- Darlow 2025 Table 1 (maximal fungal kill rate, 1/h), multiplying the Greco combined-effect fraction.
+- **Example models:** `Chudasama_2026_enfortumab.R` (`kkill = 0.0327` 1/day, the maximum tumour-kill rate a resistance floor multiplies); `Darlow_2025_posaconazole_olorofim_nih4215_mouse.R` / `Darlow_2025_posaconazole_olorofim_11628_mouse.R` (`kkill` 0.380 / 0.226 1/h, maximal antifungal kill of the serum-galactomannan growth state).
+- **Notes:** Register entry written 2026-12-24, documenting a name already in live use (Chudasama 2026) and widening it to microbial / fungal kill. Distinct from `kdeath` (the constitutive, drug-independent loss term of a growth law) and from `kgrow` / `p` (growth-rate constants). Related to Cardilin 2018's drug-modulated `kk`; `kkill` is the spelled-out canonical for the drug-modulated maximal kill rate across tumour, cell and microbial / fungal states. The residual-kill floor that can multiply it is `kill_floor`.
+
+### lkkill (**canonical log-transformed maximal drug-induced kill rate**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed counterpart of `kkill` for use in `ini()` (`kkill <- exp(lkkill)`).
+- **Source aliases:** none.
+- **Example models:** `Darlow_2025_posaconazole_olorofim_nih4215_mouse.R` (`lkkill = fixed(log(0.380))`), `Darlow_2025_posaconazole_olorofim_11628_mouse.R` (`lkkill = fixed(log(0.226))`).
+- **Notes:** See `kkill` for the role and the distinctions from `kdeath`, `kgrow` and Cardilin 2018's `kk`.
+
+### popmax (**canonical logistic carrying-capacity level of a growth state**)
+- **Type:** paper-named-param
+- **Role:** Carrying-capacity (maximum attainable) level of a logistically growing state -- the plateau `K` in `d/dt(state) = state * (kgrow * (1 - state / popmax) - <kill>)` -- expressed in the units of the state itself. Inside `model()` the bare name is `popmax`; the log-transformed `lpopmax` form is used in `ini()` because the level is strictly positive.
+- **Source aliases:**
+  - `POPmax` -- Darlow 2025 Table 1 and Eq 6a (maximum serum-galactomannan index).
+- **Example models:** `Darlow_2025_posaconazole_olorofim_nih4215_mouse.R` (`popmax = 7.49` GM index), `Darlow_2025_posaconazole_olorofim_11628_mouse.R` (`popmax = 12.97` GM index).
+- **Notes:** Registered 2026-12-24. The logistic carrying capacity of a self-limiting growth state -- not a receptor / protein binding capacity (`lbmax`) and not a maximal drug effect (`emax` / `rmax`). Pairs with `kgrow` (the growth-rate constant) and `kkill` (the kill-rate constant).
+
+### lpopmax (**canonical log-transformed logistic carrying capacity**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed counterpart of `popmax` for use in `ini()` (`popmax <- exp(lpopmax)`).
+- **Source aliases:** none.
+- **Example models:** `Darlow_2025_posaconazole_olorofim_nih4215_mouse.R` (`lpopmax = fixed(log(7.49))`), `Darlow_2025_posaconazole_olorofim_11628_mouse.R` (`lpopmax = fixed(log(12.97))`).
+- **Notes:** See `popmax` for the role and the distinction from `lbmax`.
+
+### greco_int (**canonical Greco interaction (synergy / antagonism) term**)
+- **Type:** paper-named-param
+- **Role:** Signed, dimensionless interaction parameter `alpha` of Greco's universal-response-surface model of two-drug interaction. It multiplies the cross-term of the response surface: positive values indicate synergy, zero indicates additivity (Loewe), and negative values indicate antagonism. Carried on the natural (signed) scale -- it is not log-transformed, because it can be negative.
+- **Source aliases:**
+  - `alpha` -- Darlow 2025 Table 1 and Eq 6d (posaconazole-olorofim interaction; negative = antagonism).
+  - `int` -- Greco-type interaction term in propofol-opioid response-surface models.
+- **Example models:** `Bienert_2020_propofol_fentanyl.R` and `Ynineb_2025_propofol_remifentanil.R` (`greco_int = fixed(0)`, additive baseline on a bispectral-index response surface); `Darlow_2025_posaconazole_olorofim_nih4215_mouse.R` (`greco_int = fixed(-11.87)`) and `Darlow_2025_posaconazole_olorofim_11628_mouse.R` (`greco_int = fixed(-17.50)`), an antagonistic antifungal combination.
+- **Notes:** Registered 2026-12-24; the name had been in live use in the two propofol-opioid models without a register entry. Distinct from the `ddi_*` drug-drug-interaction clearance multipliers, which scale a specific PK rate constant rather than a pharmacodynamic response-surface cross-term.
+
 ### vd (**canonical apparent volume of distribution**)
 - **Type:** paper-named-param
 - **Role:** Apparent volume of distribution in 1-compartment K-PD parameterisations or paper-mechanistic volume terms where the standard `vc` shape doesn't apply.

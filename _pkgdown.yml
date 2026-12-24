@@ -8222,6 +8222,10 @@ navbar:
         href: articles/Winchell_2024_posaconazole.html
       - text: "Posaconazole (vanIersel 2018)"
         href: articles/vanIersel_2018_posaconazole.html
+      - text: "Posaconazole olorofim 11628 mouse (Darlow 2025)"
+        href: articles/Darlow_2025_posaconazole_olorofim_aspergillosis.html
+      - text: "Posaconazole olorofim nih4215 mouse (Darlow 2025)"
+        href: articles/Darlow_2025_posaconazole_olorofim_aspergillosis.html
       - text: "Posaconazole pbpk (AbdullahKoolmees 2024)"
         href: articles/AbdullahKoolmees_2024_voriconazole_flucloxacillin_ddi.html
       - text: "Posdinemab (PerezRuixo 2025)"
@@ -12192,6 +12196,7 @@ articles:
   - articles/Dao_2020_sultiame
   - articles/Dari_2023_ad26cov2s
   - articles/Dari_2023b_ad26cov2s
+  - articles/Darlow_2025_posaconazole_olorofim_aspergillosis
   - articles/Darpo_2014_racSotalol
   - articles/Darwish_2012_armodafinil_modafinil_shift_work_disorder
   - articles/Darwish_2025a_trofinetide

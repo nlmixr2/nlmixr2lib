@@ -9238,6 +9238,14 @@ Favie 2020 (doi:10.1002/cpt.1917) fits seven drugs and five metabolites from the
 - **Source aliases:** none.
 - **Example models:** `Favie_2020_neonatalHypothermia.R`.
 
+### olorofim (**canonical olorofim sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Olorofim as a co-administered, non-parent drug whose own pharmacokinetics are carried as ODE states in a combination model: its central and peripheral states (`central_olorofim`, `peripheral1_olorofim`), its concentration (`Cc_olorofim`) and its parameters (`lcl_olorofim`, `lvc_olorofim`, `lk12_olorofim`, `lk21_olorofim`, `lec50_olorofim`, `hill_olorofim`). Standalone olorofim models keep the bare canonical names.
+- **Source aliases:**
+  - subscript `2` -- Darlow 2025 Eqs 4-5 and Table 1 (`CL2`, `V2`, `KCP2`, `KPC2`, `E502`, `H2`) for the olorofim PK and Greco arm.
+- **Example models:** `Darlow_2025_posaconazole_olorofim_nih4215_mouse.R` and `Darlow_2025_posaconazole_olorofim_11628_mouse.R` (founding examples; intravenous olorofim two-compartment PK driving a posaconazole-olorofim Greco interaction on serum galactomannan in a murine invasive-aspergillosis model).
+- **Notes:** Spelled out as the full INN, following the `remifentanil` / `fentanyl` / `midazolam` precedent for co-administered sibling drugs and the full-name antifungal suffix `amphotericinb`; the short `olo` was rejected to avoid a short-code collision. Posaconazole, the parent, keeps the unsuffixed canonical names.
+
 ### remifentanil (**canonical remifentanil sibling-drug suffix**)
 - **Type:** metabolite-suffix
 - **Role:** Remifentanil as a co-administered, non-parent drug whose own pharmacokinetics are carried as ODE states in another drug's model, typically because its concentration modulates the parent's clearance or effect or enters a joint response surface: its plasma and peripheral states (`central_remifentanil`, `peripheral1_remifentanil`, `peripheral2_remifentanil`), its effect compartment (`effect_remifentanil`), its concentration (`Cc_remifentanil`), its parameters (`lcl_remifentanil`, `lvc_remifentanil`, `lke0_remifentanil`, `lec50_remifentanil`) and its residual error (`propSd_remifentanil`). Standalone remifentanil models keep the bare canonical names.
@@ -10204,6 +10212,14 @@ Clinician-rated ordinal scores of eyebrow and eyelash hair loss used in alopecia
   - `LEP` -- Goryanin 2026 SBML species 'Leptin change (%)'.
 - **Example models:** `Goryanin_2026_semaglutide_aging_qsp.R` (founding example; % change from baseline, production-degradation turnover).
 - **Notes:** Follows the bare lower-case analyte form of other biomarker states (`vegf`, `igf1`, `shbg`).
+
+### galactomannan (**canonical serum galactomannan index biomarker state**)
+- **Type:** compartment
+- **Role:** Serum galactomannan (GM) index as a model state -- the dimensionless optical-density index from a Platelia Aspergillus sandwich ELISA, used as a quantitative proxy for Aspergillus fungal burden in murine invasive-aspergillosis PK/PD models. Grows logistically to a carrying-capacity `popmax` and is suppressed by an antifungal kill term; observed with residual error.
+- **Source aliases:**
+  - `X6`, `GM index`, `GI` -- Darlow 2025 Eq 6a and Figures 1, 2, 4-6.
+- **Example models:** `Darlow_2025_posaconazole_olorofim_nih4215_mouse.R` and `Darlow_2025_posaconazole_olorofim_11628_mouse.R` (founding examples; logistic growth suppressed by a posaconazole-olorofim Greco combined-kill fraction).
+- **Notes:** Follows the bare lower-case analyte form of other biomarker states (`vegf`, `igf1`, `cysc`, `leptin`). Distinct from a colony-count fungal / bacterial pool (`cfu`, `bacteria`), which is a cell count rather than an ELISA optical-density index.
 
 ## Subcutaneous insulin product suffixes
 
