@@ -6502,6 +6502,12 @@ navbar:
         href: articles/Kwak_2025_mg1113.html
       - text: "Mg1113 rabbit (Kwak 2025)"
         href: articles/Kwak_2025_mg1113.html
+      - text: "MiRNA55 rabbit gb34 (Yu 2026)"
+        href: articles/Yu_2026_miRNA55.html
+      - text: "MiRNA55 rabbit nonpoint (Yu 2026)"
+        href: articles/Yu_2026_miRNA55.html
+      - text: "MiRNA55 rabbit st36 (Yu 2026)"
+        href: articles/Yu_2026_miRNA55.html
       - text: "Micafungin (Gastine 2019)"
         href: articles/Gastine_2019_micafungin.html
       - text: "Micafungin (Leroux 2018)"
@@ -15059,6 +15065,7 @@ articles:
   - articles/Yu_2026_dexamethasone_horse_mpbpk
   - articles/Yu_2026_dexamethasone_horse_poppkpd
   - articles/Yu_2026_lacosamide
+  - articles/Yu_2026_miRNA55
   - articles/Yu_2026_tacrolimus
   - articles/Yu_2026_tenofovir
   - articles/Yuan_2019_concizumab

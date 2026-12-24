@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Yu 2026 miRNA55 microneedle PK/PD at acupoints ST36, GB34 and a non-acupoint control ([doi:10.3389/fneur.2026.1754856](https://doi.org/10.3389/fneur.2026.1754856)) -- New Zealand rabbits with ovalbumin-induced rheumatoid arthritis.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
