@@ -6700,6 +6700,8 @@ navbar:
         href: articles/Valkenburg_2016_morphine.html
       - text: "Morphine (Valkenburg 2020)"
         href: articles/Valkenburg_2020_morphine.html
+      - text: "Morphine (Villesen 2007)"
+        href: articles/Villesen_2007_morphine_oxycodone.html
       - text: "Morphine (deHoogd 2017)"
         href: articles/deHoogd_2017_morphine.html
       - text: "Morphine brain rat (Groenendaal 2007)"
@@ -7446,6 +7448,8 @@ navbar:
         href: articles/Agema_2021_oxycodone.html
       - text: "Oxycodone (Franke 2015)"
         href: articles/Franke_2015_oxycodone_acetaminophen.html
+      - text: "Oxycodone (Villesen 2007)"
+        href: articles/Villesen_2007_morphine_oxycodone.html
       - text: "Oxycodone brain pbpk (Mehta 2024)"
         href: articles/Mehta_2024_brain_pbpk.html
       - text: "Oxycodone food (Franke 2015)"
@@ -14685,6 +14689,7 @@ articles:
   - articles/Viberg_2006_cefuroxime
   - articles/Viberg_2012_AZD6088_rat
   - articles/Vicente_2026_infliximab
+  - articles/Villesen_2007_morphine_oxycodone
   - articles/Vinnard_2017_isoniazid
   - articles/Vinnard_2017_rifampicin
   - articles/Visscher_2025_parathyroidHormone
