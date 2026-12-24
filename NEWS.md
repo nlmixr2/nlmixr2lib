@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Song 2026 ticagrelor sustained-release tablets PK/PD ([doi:10.1080/10717544.2026.2752652](https://doi.org/10.1080/10717544.2026.2752652)) -- preclinical (male beagle dogs).
+- Add Hsu 2026 isoflurane uptake and disposition ([doi:10.3389/fphar.2026.1858313](https://doi.org/10.3389/fphar.2026.1858313)) -- anaesthetised piglets; arterial, mixed-venous and end-tidal two-compartment models.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
