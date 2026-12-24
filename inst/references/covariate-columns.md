@@ -8595,6 +8595,36 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Xiang_2018_baicalein.R` (time-invariant baicalein concentration driving the log-linear inhibition of LPS-stimulated TNF-alpha production in RAW264.7 macrophages, propagating downstream to IL-6, iNOS, and NO).
 - **Notes:** Specific scope because the value is bound to baicalein and the in-vitro experimental design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family; here the unit is uM (sibling concentration covariates such as `CONC_RIFAMPICIN_MGL` are reported in mg/L, so the `<units>` suffix is load-bearing). Distinct from the `STIM_<drug>_<units>` antimalarial-well family and the `CP_<drug>` plasma-PD-driver family.
 
+### CONC_BREQUINAR_UM (**canonical for static in-vitro brequinar concentration driving an antiviral viral-dynamics / Bliss PD model**)
+- **Description:** Static (time-invariant) brequinar concentration applied to the well of an in-vitro live-virus SARS-CoV-2 dose-response / drug-combination assay, supplied as an exogenous covariate that drives the drug's single-drug Hill unaffected fraction. Brequinar is a DHODH inhibitor that suppresses viral production. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+- **Units:** uM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the unaffected fraction `fu = 1 - C^n / (ic50^n + C^n)`; set to 0 for a well where brequinar is absent, which makes `fu = 1` so the drug drops out. Reference values observed: Wagoner 2022 / Jeong 2026 diagonal single-drug range 5-50 uM.
+- **Source aliases:** none -- Jeong 2026 writes `B` in the Methods equations; the model column is the canonical `CONC_BREQUINAR_UM`.
+- **Example models:** `Jeong_2026_sarscov2_antiviral_viral_qsp.R` and `Jeong_2026_sarscov2_antiviral_bliss_pd.R` (applied well concentration driving the viral-production term of the T-I-V model and the Bliss PD efficacy surface).
+- **Notes:** Specific scope because the value is bound to brequinar and to the in-vitro SARS-CoV-2 assay design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (uM siblings `CONC_BAI_UM`, `CONC_CAMOSTAT_UM`, `CONC_EIDD1931_UM`, `CONC_OXA_UM`); the unit suffix is load-bearing because sibling entries such as `CONC_RIFAMPICIN_MGL` are reported in mg/L.
+
+### CONC_CAMOSTAT_UM (**canonical for static in-vitro camostat concentration driving an antiviral viral-dynamics / Bliss PD model**)
+- **Description:** Static (time-invariant) camostat concentration applied to the well of an in-vitro live-virus SARS-CoV-2 dose-response / drug-combination assay, supplied as an exogenous covariate that drives the drug's single-drug Hill unaffected fraction. Camostat is a TMPRSS2 inhibitor that lowers the viral infection rate. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+- **Units:** uM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the unaffected fraction `fu = 1 - C^n / (ic50^n + C^n)`; set to 0 for a well where camostat is absent, which makes `fu = 1` so the drug drops out. Reference values observed: Wagoner 2022 / Jeong 2026 diagonal single-drug range 0.2-2.0 uM.
+- **Source aliases:** none -- Jeong 2026 writes `C` in the Methods equations; the model column is the canonical `CONC_CAMOSTAT_UM`.
+- **Example models:** `Jeong_2026_sarscov2_antiviral_viral_qsp.R` and `Jeong_2026_sarscov2_antiviral_bliss_pd.R` (applied well concentration driving the infection-rate term of the T-I-V model and the Bliss PD efficacy surface).
+- **Notes:** Specific scope because the value is bound to camostat (the parent drug) and to the in-vitro SARS-CoV-2 assay design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family. Distinct from `CONC_FOY251_NM`, which is the applied concentration of FOY-251, camostat's active metabolite, in a separate TMPRSS2 covalent-inhibition assay (and reported in nM); here the applied compound is the parent camostat itself.
+
+### CONC_EIDD1931_UM (**canonical for static in-vitro EIDD-1931 concentration driving an antiviral viral-dynamics / Bliss PD model**)
+- **Description:** Static (time-invariant) EIDD-1931 concentration applied to the well of an in-vitro live-virus SARS-CoV-2 dose-response / drug-combination assay, supplied as an exogenous covariate that drives the drug's single-drug Hill unaffected fraction. EIDD-1931 (beta-D-N4-hydroxycytidine) is the active nucleoside of molnupiravir and suppresses viral production. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+- **Units:** uM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the unaffected fraction `fu = 1 - C^n / (ic50^n + C^n)`; set to 0 for a well where EIDD-1931 is absent, which makes `fu = 1` so the drug drops out. Reference values observed: Wagoner 2022 / Jeong 2026 diagonal single-drug range 0.04-0.40 uM.
+- **Source aliases:** none -- Jeong 2026 writes `E` in the Methods equations; the model column is the canonical `CONC_EIDD1931_UM`.
+- **Example models:** `Jeong_2026_sarscov2_antiviral_viral_qsp.R` and `Jeong_2026_sarscov2_antiviral_bliss_pd.R` (applied well concentration driving the viral-production term of the T-I-V model and the Bliss PD efficacy surface).
+- **Notes:** Specific scope because the value is bound to EIDD-1931 and to the in-vitro SARS-CoV-2 assay design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family. The full compound identifier `EIDD1931` is preserved (as in `CONC_FOY251_NM`) rather than shortened to `EIDD`; the sibling plasma-PD-driver column `CP_EIDD_NGML` uses the shorter token and is a candidate for renaming to `CP_EIDD1931_NGML` under its own maintenance task.
+
 ### CONC_DEXAMETHASONE_UM (**canonical for in-vitro / ex-vivo dexamethasone concentration in an incubation buffer driving a glucocorticoid-receptor binding model**)
 - **Description:** Dexamethasone concentration in the incubation buffer of an in-vitro or ex-vivo (tissue-slice, cell-culture) experiment, supplied as an exogenous covariate that drives drug binding to the glucocorticoid receptor. May be time-varying: the applied concentration while the drug is in the buffer, stepping to 0 at a washout. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
 - **Units:** uM

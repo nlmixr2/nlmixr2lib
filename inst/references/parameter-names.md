@@ -2215,6 +2215,14 @@ The form is valid only over the time span the source studied.
 
 Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across published models. Each entry is treated as a canonical bare name; the log-transformed form (`l<name>`) is acceptable wherever the parameter is strictly positive and the source paper reports an exponential typical-value form. Add to this list rather than introducing a new ad-hoc pattern.
 
+### alpha_syn (**canonical bare combination-interaction exponent for Bliss-referenced synergy models**)
+- **Type:** paper-named-param
+- **Role:** Dimensionless interaction exponent that bends a multi-drug combination response away from Bliss independence, applied as a power on a product of single-drug Hill unaffected fractions (`fu_D = 1 - D^n / (ic50^n + D^n)`). Two shapes share the name: the empirical Bliss PD efficacy surface `E = Emax * (1 - prod(fu_D)^alpha_syn)` (the exponent sits on the product, so at `alpha_syn = 1` it collapses to the Bliss-independent expectation `Emax * (1 - prod(fu_D))`), and a mechanistic viral-dynamics model where the fractions act on biological rates raised to the same exponent (`beta_eff = beta * fu_C^alpha_syn`, `p_eff = p * (fu_B * fu_E)^alpha_syn`). `alpha_syn = 1` reproduces the Bliss-independent reference, `alpha_syn > 1` is synergistic and `alpha_syn < 1` antagonistic. Carried bare because it is estimated directly on its natural scale (nonlinear least squares) and is the only parameter fitted from the combination data, the single-drug Hill parameters being held fixed.
+- **Source aliases:**
+  - `alpha` -- Jeong 2026 Methods and Table 1 (one value per combination, reported separately for the Bliss PD and viral-dynamics models).
+- **Example models:** `Jeong_2026_sarscov2_antiviral_bliss_pd.R` (Bliss PD benchmark; C+B+E default 8.31, pairwise C+E 4.36, B+E 4.72, C+B 5.72) and `Jeong_2026_sarscov2_antiviral_viral_qsp.R` (mechanistic T-I-V model; C+B+E default 4.37, pairwise C+E 2.43, B+E 2.36, C+B 2.77).
+- **Notes:** Named `alpha_syn`, not bare `alpha`, because `alpha` is already this register's canonical for the fast biexponential hybrid rate constant (`lalpha`); the `_syn` suffix marks the synergy-interaction role. The paper fits a separate value per combination; a packaged model carries one default (the triple-combination value) and the per-combination values are set in the vignette. Distinct from a Hill/sigmoidicity exponent (`hill`), which shapes a single drug's own dose-response, whereas `alpha_syn` shapes the deviation of the combined response from independence.
+
 ### ka_fast, ka_slow (**canonical bare rate constants of a parallel two-route depot release**)
 - **Type:** bare-pk
 - **Role:** Bare counterparts of `lka_fast` / `lka_slow`. First-order rate constants (1 / time) of the fast and slow route of a simultaneous two-route release input function.

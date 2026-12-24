@@ -9208,6 +9208,10 @@ navbar:
         href: articles/Ma_2020_sarilumab_das28crp.html
       - text: "Sarilumab tocilizumab anc (Kovalenko 2020)"
         href: articles/Kovalenko_2020_sarilumab_tocilizumab_anc.html
+      - text: "Sarscov2 antiviral bliss pd (Jeong 2026)"
+        href: articles/Jeong_2026_sarscov2_antiviral_combination_synergy.html
+      - text: "Sarscov2 antiviral viral qsp (Jeong 2026)"
+        href: articles/Jeong_2026_sarscov2_antiviral_combination_synergy.html
       - text: "Sasanlimab (Masters 2026)"
         href: articles/Masters_2026_sasanlimab.html
       - text: "Sasanlimab cr (Masters 2026)"
@@ -12886,6 +12890,7 @@ articles:
   - articles/Jeong_2023_rabeprazole
   - articles/Jeong_2024_levocetirizine
   - articles/Jeong_2025_imc002
+  - articles/Jeong_2026_sarscov2_antiviral_combination_synergy
   - articles/Jeong_2026_sirolimus
   - articles/Jermain_2020_ivermectin_pbpk
   - articles/Ji_2017_vancomycin

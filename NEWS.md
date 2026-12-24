@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Jeong 2026 SARS-CoV-2 antiviral combination synergy, mechanistic viral-dynamics (T-I-V) and Bliss PD benchmark models ([doi:10.3389/fphar.2026.1834793](https://doi.org/10.3389/fphar.2026.1834793)) -- in vitro Calu-3 cells, camostat + brequinar + EIDD-1931.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
