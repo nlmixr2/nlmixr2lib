@@ -2940,12 +2940,16 @@ navbar:
         href: articles/Kenmotsu_2017_docetaxel.html
       - text: "Docetaxel millidose (HeermavanVoss 2024)"
         href: articles/HeermavanVoss_2024_docetaxel.html
+      - text: "Docetaxel mouse (Rodallec 2026)"
+        href: articles/Rodallec_2026_docetaxel_anc.html
       - text: "Docetaxel newlesion (Krishnan 2021)"
         href: articles/Krishnan_2021_docetaxel.html
       - text: "Docetaxel os (Krishnan 2021)"
         href: articles/Krishnan_2021_docetaxel.html
       - text: "Docetaxel therapeutic (HeermavanVoss 2024)"
         href: articles/HeermavanVoss_2024_docetaxel.html
+      - text: "DocetaxelAnc mouse (Rodallec 2026)"
+        href: articles/Rodallec_2026_docetaxel_anc.html
       - text: "Dolutegravir (Chandasana 2023)"
         href: articles/Chandasana_2023_dolutegravir.html
       - text: "Dolutegravir (Chandasana 2024)"
@@ -14055,6 +14059,7 @@ articles:
   - articles/Roberts_2011_vancomycin
   - articles/Roberts_2016_topotecan
   - articles/Roberts_2025_remdesivir
+  - articles/Rodallec_2026_docetaxel_anc
   - articles/Rode_2018_turoctocogAlfaPegol
   - articles/Rodjun_2023_colistin_sitafloxacin
   - articles/Rodrigues_2017_oxcarbazepine
