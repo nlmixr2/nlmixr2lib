@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Prunella 2026 amikacin neonatal PBPK + eco-evolutionary PD QSP ([doi:10.1038/s41746-026-02558-w](https://doi.org/10.1038/s41746-026-02558-w)) -- neonates with suspected sepsis (representative extremely-preterm neonate).
+- Add Calderin 2026 dexamethasone ([doi:10.1093/cid/ciaf642](https://doi.org/10.1093/cid/ciaf642)) -- South African adults with HIV-associated tuberculous meningitis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
