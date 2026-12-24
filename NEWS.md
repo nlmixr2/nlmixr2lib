@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Raina 2008 ciprofloxacin ([doi:10.4142/jvs.2008.9.3.241](https://doi.org/10.4142/jvs.2008.9.3.241)) -- healthy goats (preclinical).
+- Add Taccone 2010 amikacin ([doi:10.1186/cc8945](https://doi.org/10.1186/cc8945)) -- ICU adults with severe sepsis or septic shock (25 mg/kg loading dose).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
