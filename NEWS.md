@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Rotarescu 2025 tacrolimus ([doi:10.3390/biomedicines13061501](https://doi.org/10.3390/biomedicines13061501)) -- Romanian adult kidney transplant recipients in the first post-transplant year.
+- Add Dickinson 2025 diclofenac and ibuprofen intravenous disposition models ([doi:10.3390/pharmaceutics17060708](https://doi.org/10.3390/pharmaceutics17060708)) -- healthy adult volunteers (the systemic PK layer of a Surge Dose PBBM; the GastroPlus absorption layer is not packaged).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
