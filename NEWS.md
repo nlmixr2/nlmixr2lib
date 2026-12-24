@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lv 2026 doxycycline ([doi:10.3390/pharmaceutics18111477](https://doi.org/10.3390/pharmaceutics18111477)) -- Chinese children aged 2-13 years with severe refractory Mycoplasma pneumoniae pneumonia.
+- Add Yang 2026 linezolid ([doi:10.3390/pharmaceutics18111423](https://doi.org/10.3390/pharmaceutics18111423)) -- healthy Chinese adults, fasting and fed, with ABCB1 C1236T genotype.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
