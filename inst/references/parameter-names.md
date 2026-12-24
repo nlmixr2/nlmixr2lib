@@ -213,12 +213,12 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Source aliases:** `monotherapy` / `combination therapy`.
 - **Example models:** `Hwang_2022_tremelimumab.R` (`cl_time_max_mono` / `cl_time_max_combo`, `cl_time_hill_mono` / `cl_time_hill_combo`, selected by `COMBO_DURVA`).
 
-### iv, sc, im, oral, intranasal, rectal (**route stratum levels**)
+### iv, sc, im, oral, intranasal, rectal, intrajejunal (**route stratum levels**)
 - **Type:** stratum-level (route)
-- **Role:** Subgroup of a parameter or residual error estimated separately for intravenous, subcutaneous, intramuscular, oral, intranasal or rectal administration. Every other `ROUTE_<X>` covariate in covariate-columns.md supplies the level `<x>` without an entry here.
+- **Role:** Subgroup of a parameter or residual error estimated separately for intravenous, subcutaneous, intramuscular, oral, intranasal, rectal or intrajejunal (jejunal infusion through a percutaneous gastrostomy with jejunal extension tube) administration. Every other `ROUTE_<X>` covariate in covariate-columns.md supplies the level `<x>` without an entry here.
 - **Source aliases:** `IV` / `SC` / `IM` / `PO` suffixes (`CcpropSdIv`, `expSdIm`).
-- **Example models:** `FiedlerKelly_2019_fremanezumab.R` (`lvc_iv` / `lvc_sc`, `propSd_Cc_iv` / `propSd_Cc_sc`, `addSd_Cc_sc`), `Wang_2021_pertuzumab.R` (`propSd_Cc_iv` / `propSd_Cc_sc`), `Clegg_2024_cilgavimab.R` and `Clegg_2024_tixagevimab.R` (`expSd_Cc_im` / `expSd_Cc_iv`), `Thoueille_2024_rilpivirine.R` (`propSd_Cc_im`, `addSd_Cc_oral`), `PerezRuixo_2020_esketamine.R` (`lka_oral`), `Kaikousidis_2023_donepezil_combined_mouse.R` (`addSd_Cc_oral` / `addSd_Cc_intranasal`), `Jayachandran_2021_tenofovir.R` (`propSd_Cc_oral` / `propSd_Cc_rectal`).
-- **Notes:** `oral`, not `po`.
+- **Example models:** `FiedlerKelly_2019_fremanezumab.R` (`lvc_iv` / `lvc_sc`, `propSd_Cc_iv` / `propSd_Cc_sc`, `addSd_Cc_sc`), `Wang_2021_pertuzumab.R` (`propSd_Cc_iv` / `propSd_Cc_sc`), `Clegg_2024_cilgavimab.R` and `Clegg_2024_tixagevimab.R` (`expSd_Cc_im` / `expSd_Cc_iv`), `Thoueille_2024_rilpivirine.R` (`propSd_Cc_im`, `addSd_Cc_oral`), `PerezRuixo_2020_esketamine.R` (`lka_oral`), `Kaikousidis_2023_donepezil_combined_mouse.R` (`addSd_Cc_oral` / `addSd_Cc_intranasal`), `Jayachandran_2021_tenofovir.R` (`propSd_Cc_oral` / `propSd_Cc_rectal`), `Othman_2014_levodopa.R` (`lktr_intrajejunal` / `lktr_oral`, `propSd_Cc_intrajejunal` / `propSd_Cc_oral`, `addSd_Cc_intrajejunal` / `addSd_Cc_oral`, selected by `ROUTE_ORAL`).
+- **Notes:** `oral`, not `po`. `intrajejunal` is the complement of `ROUTE_ORAL` when the non-oral arm is an intestinal gel infused into the jejunum (levodopa-carbidopa intestinal gel), spelled out rather than `ij`.
 
 ### nsclc_nonsquam (**non-squamous NSCLC tumour-type stratum level**)
 - **Type:** stratum-level (tumour)

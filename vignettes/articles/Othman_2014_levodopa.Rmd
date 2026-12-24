@@ -1,0 +1,471 @@
+---
+title: "Levodopa (Othman 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levodopa (Othman 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Othman_2014_levodopa"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Othman_2014_levodopa"))$description`
+* Article: <https://doi.org/10.1111/bcp.12324> (open access)
+
+Levodopa-carbidopa intestinal gel (LCIG, 20 mg/mL levodopa) is infused into
+the jejunum through a percutaneous gastrostomy with a jejunal extension tube
+over a 16-hour day: a morning dose at 40 mL/h, a continuous maintenance
+infusion, optional extra doses, and a tube flush at the end of the day. Othman
+2014 pooled a phase 1 LCIG PK study with a double-blind, double-dummy phase 3
+comparison of LCIG and oral immediate-release levodopa-carbidopa (LC-oral) and
+fitted one model to both arms. LCIG was absorbed faster (transit rate constant
+9.2 vs 2.4 1/h), had a bioavailability of 97% relative to the oral tablets, and
+roughly half the residual (intra-subject) variability of LC-oral.
+
+The packaged model has two dosing compartments: LCIG doses (morning,
+continuous, extra and flush) go to `depot`, which carries the relative
+bioavailability of 0.97; every oral levodopa-carbidopa dose (LC-oral capsules
+and night-time, rescue or unclassified tablets) goes to `depot_oral` with a
+bioavailability of 1. Both drain through one transit compartment into the
+central compartment at the subject's transit rate constant, which is selected
+by the treatment arm (`ROUTE_ORAL`, 1 = LC-oral arm, 0 = LCIG).
+
+# Population
+
+The model was developed in 68 adults with advanced, levodopa-responsive
+Parkinson's disease (Othman 2014 Table 1): 45 on LCIG (18 from the phase 1
+study and 27 from the LCIG arm of the phase 3 study) and 23 on LC-oral. Across
+both arms 61.7% were male and 95.5% White; age was 39-83 years (mean 64.4,
+SD 8.7) and body weight 44.7-148 kg (mean 73.3, SD 18.1). On the phase 1 PK day
+the mean (SD) LCIG levodopa dose was 1580 (403) mg, with a 80-230 mg morning
+dose and a 54-122 mg/h continuous rate. In the phase 3 study the double-blind
+levodopa dose averaged 1117 (474) mg/day on LCIG and 1351 (618) mg/day on
+LC-oral (100/25 mg capsules). The analysis used 1182 concentrations.
+
+The same information is available programmatically via
+`readModelDb("Othman_2014_levodopa")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment in
+`inst/modeldb/specificDrugs/Othman_2014_levodopa.R`; the table collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Two-compartment disposition, first-order elimination | -- | Methods "Model development"; Results first paragraph |
+| One transit compartment between the dosing and central compartments, common rate `ktr` | -- | Results first paragraph; Supplementary Table S1 Models 4-5 |
+| Relative bioavailability, LCIG vs oral (reference 1 fixed) | -- | Methods; Results; Table 2 |
+| Treatment-arm-specific `ktr` | -- | Results; Supplementary Table S1 Model 9 |
+| Power covariate model `TVP = theta1 * (Cov/PF)^theta2` | -- | Equation 1 |
+| Exponential IIV `P_i = TVP * exp(eta_i)` | -- | Equation 3 |
+| Residual error `C = Chat * exp(eps1) + eps2`, separate by arm | -- | Equation 4; Results; Supplementary Table S1 Model 19 |
+| `lktr_intrajejunal` | `log(9.2)` 1/h | Table 2 |
+| `lktr_oral` | `log(2.4)` 1/h | Table 2 |
+| `lcl` (CL/F) | `log(24.8)` L/h | Table 2 |
+| `lvc` (Vc/F at 70 kg) | `log(58.5)` L | Table 2 |
+| `lq` (Q/F) | `log(6.8)` L/h | Table 2 |
+| `lvp` (Vp/F) | `log(72.9)` L | Table 2 |
+| `lfdepot` (Frel LCIG) | `log(0.97)` | Table 2 |
+| `e_wt_vc` | `fixed(1)` | Table 2; Results |
+| `etalcl`, `etalktr` block | 0.1024, -0.132352, 0.7744 | Table 2 (ISV 32% and 88%, correlation -47%; ISV = omega x 100) |
+| `etalvc` | 0.3721 | Table 2 (ISV 61%) |
+| `propSd_Cc_intrajejunal`, `propSd_Cc_oral` | 0.15, 0.29 | Table 2 |
+| `addSd_Cc_intrajejunal`, `addSd_Cc_oral` | 0.30, 0.59 ug/mL | Table 2 |
+
+# Typical-value checks
+
+```{r typical}
+mod <- readModelDb("Othman_2014_levodopa")
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+**Steady-state volume and mean transit time.** The Discussion gives a
+steady-state volume `Vc + Vp` of 131 L. The abstract gives mean absorption
+times of 7 min for LCIG and 25 min for LC-oral, which equal `1/ktr`, the mean
+residence time of one compartment of the chain.
+
+```{r vss-mat}
+th <- rxode2::rxode(mod)$theta
+vss <- exp(th[["lvc"]]) + exp(th[["lvp"]])
+mtt <- 60 / exp(th[c("lktr_intrajejunal", "lktr_oral")])
+c(Vss_L = vss, mtt_min = mtt)
+stopifnot(
+  abs(vss - 131) < 1,
+  abs(mtt[["lktr_intrajejunal"]] - 7) < 1,
+  abs(mtt[["lktr_oral"]] - 25) < 1
+)
+```
+
+**Simulated tmax.** The Discussion reports that for a typical patient a
+200 mg LCIG morning infusion peaks at 45 min and a 200 mg oral dose at 75 min.
+The LCIG morning dose is infused at 40 mL/h of a 20 mg/mL gel (800 mg/h), so
+200 mg runs for 15 min.
+
+```{r tmax}
+grid <- seq(0, 6, by = 1 / 120)
+tmax_typ <- function(route_oral) {
+  ev <- if (route_oral == 1) {
+    rxode2::et(amt = 200, cmt = "depot_oral")
+  } else {
+    rxode2::et(amt = 200, rate = 800, cmt = "depot")
+  }
+  ev <- ev |> rxode2::et(grid, cmt = "central")
+  s <- as.data.frame(rxode2::rxSolve(mod_typ, ev,
+    params = data.frame(WT = 70, ROUTE_ORAL = route_oral)
+  ))
+  60 * s$time[which.max(s$Cc)]
+}
+tmax_tab <- data.frame(
+  treatment = c("LCIG 200 mg morning infusion", "LC-oral 200 mg"),
+  simulated_min = c(tmax_typ(0), tmax_typ(1)),
+  published_min = c(45, 75)
+)
+tmax_tab |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Simulated tmax (min)" = simulated_min,
+    "Published tmax (min)" = published_min
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(all(abs(tmax_tab$simulated_min - tmax_tab$published_min) < 10))
+```
+
+The packaged chain (dose compartment, one transit compartment, central, all at
+`ktr`) gives 38 and 81 min against the published 45 and 75 min. A chain with
+only one `ktr` step would peak at about 29 and 48 min, so the two-step reading
+of "one transit compartment between the dosing and central compartments" is the
+one that matches the paper's own simulation.
+
+**Mass balance and steady state.** The model is linear. LCIG doses are
+recorded with an amount and an infusion rate, and as in NONMEM a bioavailability
+on a fixed-rate infusion keeps the rate and shortens the duration: a continuous
+infusion at `R` holds `Css = R / CL` while it runs and stops after 97% of its
+nominal duration, so it delivers `0.97 x amount`. A single oral dose gives
+`AUC(0-inf) = D / CL`. The disposition has a fast phase that carries most of
+the exposure and a small terminal phase with a half-life of about 10 h
+(`Q/F` and `Vp/F` of 6.8 L/h and 72.9 L), so both checks run long enough for
+that phase to settle.
+
+```{r mass-balance}
+rate <- 90 # mg/h, inside the 54-122 mg/h range of Study 1
+dur_nominal <- 200 # h
+ev_ss <- rxode2::et(amt = rate * dur_nominal, rate = rate, cmt = "depot") |>
+  rxode2::et(c(seq(0, 190, by = 1), seq(190.5, 400, by = 0.5)), cmt = "central")
+s_ss <- as.data.frame(rxode2::rxSolve(mod_typ, ev_ss,
+  params = data.frame(WT = 70, ROUTE_ORAL = 0)
+))
+css <- s_ss$Cc[s_ss$time == 150]
+# the input stops at 0.97 * 200 = 194 h: the profile is at Css up to then
+t_stop <- max(s_ss$time[abs(s_ss$Cc / css - 1) < 1e-4])
+auc_inf <- sum(diff(s_ss$time) *
+  (head(s_ss$Cc, -1) + tail(s_ss$Cc, -1)) / 2)
+
+ev_oral <- rxode2::et(amt = 100, cmt = "depot_oral") |>
+  rxode2::et(c(seq(0, 4, by = 0.02), seq(4.1, 200, by = 0.1)), cmt = "central")
+s_oral <- as.data.frame(rxode2::rxSolve(mod_typ, ev_oral,
+  params = data.frame(WT = 70, ROUTE_ORAL = 1)
+))
+auc_oral <- sum(diff(s_oral$time) *
+  (head(s_oral$Cc, -1) + tail(s_oral$Cc, -1)) / 2)
+
+data.frame(
+  quantity = c(
+    "Css, LCIG 90 mg/h (ug/mL)",
+    "End of input, LCIG (h)",
+    "AUC0-inf, LCIG 18000 mg (ug*h/mL)",
+    "AUC0-inf, oral 100 mg (ug*h/mL)"
+  ),
+  simulated = c(css, t_stop, auc_inf, auc_oral),
+  expected = c(rate / 24.8, 0.97 * dur_nominal, 0.97 * rate * dur_nominal / 24.8, 100 / 24.8)
+) |>
+  dplyr::rename("Quantity" = quantity, "Simulated" = simulated, "Expected" = expected) |>
+  knitr::kable(digits = 4)
+stopifnot(
+  abs(css / (rate / 24.8) - 1) < 1e-3,
+  abs(t_stop - 0.97 * dur_nominal) <= 0.5,
+  abs(auc_inf / (0.97 * rate * dur_nominal / 24.8) - 1) < 0.01,
+  abs(auc_oral / (100 / 24.8) - 1) < 0.01
+)
+```
+
+# Virtual cohort
+
+Individual doses are not published, so each virtual patient receives a regimen
+drawn from the ranges in the Methods. Body weight is drawn from a normal
+distribution with the Table 1 mean and SD (73.3 and 18.1 kg), redrawn until
+inside the observed 44.7-148 kg range.
+
+* **LCIG (`ROUTE_ORAL = 0`).** A morning dose drawn uniformly from 80-230 mg,
+  infused at 800 mg/h into `depot`; a continuous infusion drawn uniformly from
+  54-122 mg/h from the end of the morning dose to 16 h; and a 60 mg flush
+  (3 mL) given as a bolus at 16 h (Study 1 design).
+* **LC-oral (`ROUTE_ORAL = 1`).** Seven 200 mg doses of oral levodopa-carbidopa
+  every 2.5 h from 0 to 15 h into `depot_oral`, 1400 mg in total, close to the
+  1351 mg/day mean of the LC-oral arm.
+
+Night-time oral tablets on the previous evening are omitted, so both arms start
+from zero concentration.
+
+```{r cohort}
+set.seed(2014)
+rxode2::rxSetSeed(2014)
+n_sub <- 200
+
+draw_wt <- function(n) {
+  wt <- numeric(0)
+  while (length(wt) < n) {
+    x <- rnorm(n, 73.3, 18.1)
+    wt <- c(wt, x[x >= 44.7 & x <= 148])
+  }
+  wt[seq_len(n)]
+}
+
+obs_times <- sort(unique(c(seq(0, 24, by = 0.25))))
+
+make_lcig <- function(n, id_offset) {
+  id <- id_offset + seq_len(n)
+  morning <- runif(n, 80, 230)
+  t_morning <- morning / 800
+  cont_rate <- runif(n, 54, 122)
+  dose <- bind_rows(
+    data.frame(id = id, time = 0, amt = morning, rate = 800),
+    data.frame(
+      id = id, time = t_morning, amt = cont_rate * (16 - t_morning),
+      rate = cont_rate
+    ),
+    data.frame(id = id, time = 16, amt = 60, rate = 0)
+  ) |>
+    mutate(evid = 1, cmt = "depot")
+  obs <- tidyr::expand_grid(id = id, time = obs_times) |>
+    mutate(amt = 0, rate = 0, evid = 0, cmt = "central")
+  bind_rows(dose, obs) |>
+    left_join(data.frame(id = id, WT = draw_wt(n)), by = "id") |>
+    mutate(ROUTE_ORAL = 0, treatment = "LCIG")
+}
+
+make_oral <- function(n, id_offset) {
+  id <- id_offset + seq_len(n)
+  dose <- tidyr::expand_grid(id = id, time = seq(0, 15, by = 2.5)) |>
+    mutate(amt = 200, rate = 0, evid = 1, cmt = "depot_oral")
+  obs <- tidyr::expand_grid(id = id, time = obs_times) |>
+    mutate(amt = 0, rate = 0, evid = 0, cmt = "central")
+  bind_rows(dose, obs) |>
+    left_join(data.frame(id = id, WT = draw_wt(n)), by = "id") |>
+    mutate(ROUTE_ORAL = 1, treatment = "LC-oral")
+}
+
+events <- bind_rows(make_lcig(n_sub, 0L), make_oral(n_sub, n_sub)) |>
+  arrange(id, time, desc(evid))
+stopifnot(length(unique(events$id)) == 2 * n_sub)
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events,
+  keep = c("treatment", "WT", "ROUTE_ORAL"),
+  returnType = "data.frame"
+)
+```
+
+```{r figure2, fig.width = 8, fig.height = 4, fig.cap = "Shape of Figure 2 of Othman 2014: median (solid) and 5th/95th percentiles (dashed) of simulated levodopa concentration including residual error, by treatment, over an infusion or dosing day. The paper plots the LC-oral arm against time after the preceding dose; here both arms are plotted against time of day."}
+sim_sum <- sim |>
+  group_by(treatment, time) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(sim_sum, aes(time)) +
+  geom_line(aes(y = p50)) +
+  geom_line(aes(y = p05), linetype = "dashed") +
+  geom_line(aes(y = p95), linetype = "dashed") +
+  facet_wrap(~treatment) +
+  labs(x = "Time after start of dosing (h)", y = "Levodopa (ug/mL)")
+```
+
+During the maintenance infusion the observed LCIG median of Figure 2 sits at
+about 2.5-3 ug/mL. The simulated median at 4-16 h should sit in the same range;
+the bound is wide because the Study 1 and Study 2 LCIG doses were pooled in the
+figure and the regimen here is drawn from the Study 1 ranges.
+
+```{r plateau}
+plateau <- sim |>
+  filter(treatment == "LCIG", time >= 4, time <= 16) |>
+  summarise(median_Cc = median(Cc)) |>
+  pull(median_Cc)
+plateau
+stopifnot(plateau > 1.8, plateau < 4.5)
+```
+
+LCIG is meant to smooth the levodopa profile. Within the day (4-15 h) the
+error-free concentrations swing much less on LCIG than on LC-oral; the summary
+is the per-subject ratio of the largest to the smallest concentration. (The
+lower residual error on LCIG, the paper's intra-subject-variability finding,
+adds to this but is not part of the ratio.)
+
+```{r fluctuation}
+fluct <- sim |>
+  filter(time >= 4, time <= 15) |>
+  group_by(treatment, id) |>
+  summarise(peak_trough = max(Cc) / min(Cc), .groups = "drop") |>
+  group_by(treatment) |>
+  summarise(median_peak_trough = median(peak_trough), .groups = "drop")
+fluct |>
+  dplyr::rename("Treatment" = treatment, "Median peak/trough, 4-15 h" = median_peak_trough) |>
+  knitr::kable(digits = 2)
+# Medians over 200 subjects per arm: about 2.0 on LC-oral against 1.2 on LCIG.
+stopifnot(
+  fluct$median_peak_trough[fluct$treatment == "LC-oral"] >
+    1.3 * fluct$median_peak_trough[fluct$treatment == "LCIG"]
+)
+```
+
+# PKNCA validation
+
+A separate single-dose simulation gives each of 200 virtual patients per arm
+one 200 mg dose: an LCIG morning infusion over 15 min, or one oral dose. The
+paper reports no NCA table; the references are its typical-patient tmax values
+(45 and 75 min) and the bioavailability relation `AUC(0-inf) = F D / CL`, whose
+median over the cohort is the typical value because the clearance IIV is
+log-normal with median 1.
+
+```{r single-dose}
+sd_times <- sort(unique(c(seq(0, 3, by = 1 / 12), seq(3.5, 24, by = 0.5))))
+make_sd <- function(n, id_offset, route_oral) {
+  id <- id_offset + seq_len(n)
+  dose <- data.frame(
+    id = id, time = 0, amt = 200,
+    rate = if (route_oral == 1) 0 else 800,
+    evid = 1, cmt = if (route_oral == 1) "depot_oral" else "depot"
+  )
+  obs <- tidyr::expand_grid(id = id, time = sd_times) |>
+    mutate(amt = 0, rate = 0, evid = 0, cmt = "central")
+  bind_rows(dose, obs) |>
+    left_join(data.frame(id = id, WT = draw_wt(n)), by = "id") |>
+    mutate(
+      ROUTE_ORAL = route_oral,
+      treatment = if (route_oral == 1) "LC-oral" else "LCIG"
+    )
+}
+events_sd <- bind_rows(make_sd(n_sub, 0L, 0), make_sd(n_sub, n_sub, 1)) |>
+  arrange(id, time, desc(evid))
+sim_sd <- rxode2::rxSolve(mod, events_sd,
+  keep = "treatment", returnType = "data.frame"
+)
+```
+
+```{r pknca}
+conc <- sim_sd |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_nca <- events_sd |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id,
+  concu = "ug/mL", timeu = "h"
+)
+o_dose <- PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(
+  start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+  aucinf.obs = TRUE, half.life = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+
+reference <- data.frame(
+  treatment = c("LCIG", "LC-oral"),
+  tmax = c(45, 75) / 60,
+  aucinf.obs = c(0.97 * 200 / 24.8, 200 / 24.8)
+)
+cmp <- ncaComparisonTable(nca, reference,
+  by = "treatment",
+  units = c(tmax = "h", aucinf.obs = "h*ug/mL")
+)
+knitr::kable(cmp)
+
+nca_med <- as.data.frame(nca$result) |>
+  filter(PPTESTCD %in% c("aucinf.obs", "tmax", "cmax", "half.life")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+nca_med |>
+  dplyr::rename(
+    "Treatment" = treatment, "Cmax (ug/mL)" = cmax, "tmax (h)" = tmax,
+    "AUC0-inf (h*ug/mL)" = aucinf.obs, "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 3)
+
+auc_med <- setNames(nca_med$aucinf.obs, nca_med$treatment)
+stopifnot(
+  # median AUC is F * D / CL; CL IIV of 32% gives a ~3% sampling SE at n = 200
+  abs(auc_med[["LCIG"]] / (0.97 * 200 / 24.8) - 1) < 0.15,
+  abs(auc_med[["LC-oral"]] / (200 / 24.8) - 1) < 0.15
+)
+```
+
+The cohort-median tmax (about 40 and 80 min) stays close to the
+typical-patient values of the check above (38 and 81 min), within 11% of the
+published 45 and 75 min, and the median AUC matches `F D / CL` for both arms.
+
+The PKNCA half-life of about 9.5 h is the terminal phase of the two-compartment
+disposition, estimated from the 24-hour single-dose profile. It carries a small
+share of the exposure: the fast phase, with a half-life of about 1.2 h from the
+Table 2 estimates, dominates the profile and matches the short half-life
+(less than 2 h) the Methods cite.
+
+# Assumptions and deviations
+
+* **Transit chain.** "One transit compartment between the dosing and central
+  compartments" is encoded as dose compartment, transit compartment and central
+  compartment, with both transfers at `ktr` (the first-order `Ka` of the
+  starting models was replaced by `Ktr`, Supplementary Table S1). This matches
+  the paper's typical-patient tmax (38 and 81 min against 45 and 75 min). The
+  abstract's mean absorption times (7 and 25 min) equal `1/ktr`, the residence
+  time of a single compartment, not the `2/ktr` of the whole chain.
+* **Transit rate constant by arm, bioavailability by dose.** Supplementary
+  Table S1 estimates the second `Ktr` for the LC-oral *arm* of Study 2, while
+  the Methods assign the relative bioavailability by *dose formulation* (LCIG
+  doses vs every oral levodopa-carbidopa dose, including night-time tablets of
+  LCIG patients). The model follows both: `ROUTE_ORAL` is a per-subject arm
+  indicator selecting `ktr` and the residual error, and the dose compartment
+  (`depot` vs `depot_oral`) selects the bioavailability. Night-time oral
+  tablets of an LCIG patient therefore go to `depot_oral` but use the LCIG
+  `ktr`, as in the source.
+* **Bioavailability on infusions.** The analysis dataset recorded LCIG doses
+  with amounts, rates and durations. With a fixed rate, `f(depot)` = 0.97
+  shortens each infusion to 97% of its nominal duration instead of lowering the
+  rate, which is NONMEM's behaviour for a `RATE` record and rxode2's default.
+  A user who records LCIG infusions by duration instead (`rate = -2` with
+  `dur()`, or a `dur` column) gets the full duration at 97% of the rate; the
+  delivered amount is the same either way.
+* **Residual error.** Equation 4 is `C = Chat * exp(eps1) + eps2`. It is encoded
+  as a combined proportional plus additive error with the variances added
+  (`combined2`), which is how NONMEM's first-order linearisation treats the
+  exponential term; Table 2 reports the proportional component as
+  `sigma_prop * 100`. The paper replaced simulated negative concentrations by
+  zero in its VPCs; the simulation here does not.
+* **IIV scale.** Table 2 reports ISV as `omega * 100`, so the variances are
+  `(ISV/100)^2`, and the CL-Ktr covariance is `-0.47 * 0.32 * 0.88`.
+* **Dosing in the virtual cohort.** Individual regimens are unpublished; the
+  LCIG regimen is drawn from the Study 1 ranges and the LC-oral regimen is a
+  fixed 200 mg every 2.5 h. Previous-evening tablets are omitted. The VPC panels
+  therefore show the shape of Figure 2, not a reproduction of the observed
+  dosing.
+* **Covariates not retained.** Body weight on CL/F, Q/F and Vp/F, sex and
+  entacapone use on CL/F, and age on CL/F (P = 0.0057, just above the
+  P < 0.005 criterion) were tested and not retained; they are listed in the
+  model's `covariatesDataExcluded`.
+* **Errata.** No erratum or corrigendum was found for this article (Europe PMC
+  check, December 2026).
