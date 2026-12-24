@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van den Berg 2026 polymyxin B ([doi:10.1093/jac/dkag097](https://doi.org/10.1093/jac/dkag097)) -- neutropenic mice with Acinetobacter baumannii thigh infection (population PK and eight per-isolate exposure-response models).
+- Add Eydelman 2026 cannabidiol nose-to-brain PK, intranasal and intravenous ([doi:10.3390/ph19030456](https://doi.org/10.3390/ph19030456)) -- male Sprague-Dawley rats.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
