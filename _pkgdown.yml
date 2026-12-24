@@ -5708,6 +5708,10 @@ navbar:
         href: articles/Nakamura_2024_linagliptin_pbpk.html
       - text: "Linagliptin rat pbpk (Nakamura 2024)"
         href: articles/Nakamura_2024_linagliptin_pbpk.html
+      - text: "Linalool iv (Camargo 2025)"
+        href: articles/Camargo_2025_linalool.html
+      - text: "Linalool oral (Camargo 2025)"
+        href: articles/Camargo_2025_linalool.html
       - text: "Linerixibat (Carreno 2025)"
         href: articles/Carreno_2025_linerixibat.html
       - text: "Linezolid (Abdelgawad 2024)"
@@ -11906,6 +11910,7 @@ articles:
   - articles/Calderin_2026_sorfequiline
   - articles/Caldes_2009_ganciclovir
   - articles/Calvier_2018_iv1cmt_dispersion
+  - articles/Camargo_2025_linalool
   - articles/Cammarata_2024_sulbactam_durlobactam
   - articles/Campagne_2019_cyclophosphamide_mouse
   - articles/Campagne_2024_methotrexate

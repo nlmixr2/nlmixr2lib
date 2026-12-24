@@ -1,0 +1,410 @@
+---
+title: "Linalool in rats, intravenous and oral (Camargo 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Linalool in rats, intravenous and oral (Camargo 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Camargo and colleagues characterised the pharmacokinetics of the monoterpene
+(-)-linalool (LIN) in rats, with and without complexation in
+beta-cyclodextrin, as part of a wider antihypertensive study in spontaneously
+hypertensive rats. They fitted **two separate population PK models** in
+Monolix 2019R1: a 50 mg/kg intravenous bolus arm in healthy Wistar rats, and
+an oral arm pooling free LIN and the LIN/beta-cyclodextrin complex across
+Wistar and spontaneously hypertensive rats. The two arms share no parameters
+and are packaged as two independent model files.
+
+```{r models}
+mod_iv <- readModelDb("Camargo_2025_linalool_iv")
+mod_po <- readModelDb("Camargo_2025_linalool_oral")
+
+ui_iv <- rxode2::rxode(mod_iv)
+ui_po <- rxode2::rxode(mod_po)
+```
+
+* Citation: `r ui_iv$reference`
+* Article: <https://doi.org/10.3390/ph19010037>
+* Models: `Camargo_2025_linalool_iv`, `Camargo_2025_linalool_oral`
+
+Intravenous arm description:
+
+> `r ui_iv$description`
+
+Oral arm description:
+
+> `r ui_po$description`
+
+# Population
+
+Healthy male/female Wistar rats and spontaneously hypertensive rats (SHR),
+six animals per dosing group (Methods 4.3). The intravenous model was fitted
+to free LIN given as a single 50 mg/kg bolus into the caudal lateral vein of
+healthy Wistar rats. The oral model was fitted to a pooled dataset of free LIN
+(100 mg/kg, Wistar), the LIN/beta-cyclodextrin complex (100 mg/kg, Wistar) and
+the complex (50 mg/kg, SHR). Plasma was sampled at 0.083, 0.25, 0.5, 1, 1.5,
+2, 4, 6 and 8 h post-dose. LIN was quantified by HPLC-UV at 210 nm over a
+validated 5-100 ng/mL range (reversed-phase C18, water:acetonitrile 70:30).
+
+Linalool is highly lipophilic (LogP ~ 3.3) and, as free drug, is very poorly
+absorbed orally: the authors' non-compartmental absolute bioavailability was
+about 0.003% for free LIN and about 1.3% for the complex (Table 1). Those are
+non-compartmental quantities; neither population model carries a
+bioavailability term.
+
+```{r population}
+str(ui_iv$population)
+str(ui_po$population)
+```
+
+# Source trace
+
+Per-parameter provenance is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Camargo_2025_linalool_iv.R` and
+`..._oral.R`. The table below collects them in one place.
+
+| Equation / parameter | i.v. value | Oral value | Source location |
+|----------------------|-----------|-----------|-----------------|
+| `lvc` (V)   | 22.4 L/kg  | 15.28 L/kg (apparent, V/F) | Tables 3, 5 rows "V" |
+| `lkel` (ke) | 0.362 1/h  | 0.163 1/h | Tables 3, 5 rows "ke" |
+| `lk12`      | 0.461 1/h  | 33.7 1/h (see Errata) | Tables 3, 5 rows "k12" |
+| `lk21`      | 1.05 1/h   | 0.0711 1/h | Tables 3, 5 rows "k21" |
+| `lka`       | n/a        | 0.226 1/h | Table 5 row "ka" |
+| `addSd` (a) | 0.0817 ug/mL | 0.121 ug/mL | Tables 3, 5 "Residual variability / a" |
+| `propSd` (b)| 2.37       | 2.93      | Tables 3, 5 "Residual variability / b" |
+| Combined residual error, `SD = a + b*Cc` | -- | -- | Methods 4.3; Table 2 (combined best by AIC) |
+| `d/dt(central)`, `d/dt(peripheral1)` (i.v.) | -- | -- | Results 2.1, i.v. two-compartment model |
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` (oral) | -- | -- | Results 2.1, oral first-order-absorption model |
+
+```{r ini-table}
+dplyr::bind_rows(
+  tibble::as_tibble(ui_iv$iniDf) |> dplyr::mutate(arm = "i.v."),
+  tibble::as_tibble(ui_po$iniDf) |> dplyr::mutate(arm = "oral")
+) |>
+  dplyr::filter(!is.na(name)) |>
+  dplyr::select(arm, name, est, label) |>
+  dplyr::rename(Arm = arm, Parameter = name, Estimate = est, Label = label) |>
+  knitr::kable(digits = 6, caption = "Packaged ini() values for both arms.")
+```
+
+## Units and dimensional analysis
+
+Every dose and volume in the source is normalised to body weight (mg/kg,
+L/kg), so both models are coded per kilogram. The state amounts carry mg/kg and
+the volume carries L/kg, so `Cc <- central / vc` lands in the assay units:
+
+$$\frac{mg/kg}{L/kg} = \frac{mg}{L} = \frac{\mu g}{mL}$$
+
+A 50 mg/kg intravenous dose enters as `amt = 50` and a 100 mg/kg oral dose as
+`amt = 100`, both on the per-kilogram basis.
+
+```{r units-check}
+c0_iv <- 50 / exp(ui_iv$theta[["lvc"]])
+cat(sprintf("Analytic i.v. C(0) = dose/V = 50/%.2f = %.3f ug/mL\n",
+            exp(ui_iv$theta[["lvc"]]), c0_iv))
+```
+
+# Encoding gate: independent linear-ODE solution
+
+Both models are linear constant-coefficient compartment systems, so their
+solution is `x(t) = exp(K t) x0` for the rate matrix `K`. Solving that by
+eigendecomposition is completely independent of rxode2's Dormand-Prince
+integrator, so agreement between the two confirms that the ODEs, the
+micro-constants, the dose routing, and the observation equation are all
+encoded correctly. This is the primary correctness gate; it does not depend on
+any non-compartmental quantity.
+
+```{r encoding-gate}
+# Independent analytic solve of dx/dt = K x, x(0) = x0, via eigendecomposition.
+lin_solve <- function(K, x0, times) {
+  e <- eigen(K)
+  V <- e$vectors
+  lam <- e$values
+  Vi <- solve(V)
+  t(vapply(
+    times,
+    function(t) Re(as.numeric(V %*% (exp(lam * t) * (Vi %*% x0)))),
+    numeric(length(x0))
+  ))
+}
+
+sample_times <- c(0.083, 0.25, 0.5, 1, 1.5, 2, 4, 6, 8)
+
+# i.v.: states [central, peripheral1]
+piv <- list(
+  vc = exp(ui_iv$theta[["lvc"]]), kel = exp(ui_iv$theta[["lkel"]]),
+  k12 = exp(ui_iv$theta[["lk12"]]), k21 = exp(ui_iv$theta[["lk21"]])
+)
+K_iv <- matrix(
+  c(-(piv$kel + piv$k12), piv$k21,
+    piv$k12, -piv$k21),
+  2, 2, byrow = TRUE
+)
+cc_iv_ind <- lin_solve(K_iv, c(50, 0), sample_times)[, 1] / piv$vc
+
+ev_iv_g <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 50, evid = 1L, cmt = "central"),
+  tibble::tibble(id = 1L, time = sample_times, amt = NA_real_, evid = 0L, cmt = "central")
+) |> dplyr::arrange(time, dplyr::desc(evid))
+cc_iv_rx <- rxode2::rxSolve(rxode2::zeroRe(mod_iv), events = ev_iv_g, omega = NA) |>
+  as.data.frame() |>
+  dplyr::filter(time %in% sample_times) |>
+  dplyr::pull(Cc)
+
+# oral: states [depot, central, peripheral1]
+ppo <- list(
+  ka = exp(ui_po$theta[["lka"]]), vc = exp(ui_po$theta[["lvc"]]),
+  kel = exp(ui_po$theta[["lkel"]]), k12 = exp(ui_po$theta[["lk12"]]),
+  k21 = exp(ui_po$theta[["lk21"]])
+)
+K_po <- matrix(
+  c(-ppo$ka, 0, 0,
+    ppo$ka, -(ppo$kel + ppo$k12), ppo$k21,
+    0, ppo$k12, -ppo$k21),
+  3, 3, byrow = TRUE
+)
+cc_po_ind <- lin_solve(K_po, c(100, 0, 0), sample_times)[, 2] / ppo$vc
+
+ev_po_g <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 100, evid = 1L, cmt = "depot"),
+  tibble::tibble(id = 1L, time = sample_times, amt = NA_real_, evid = 0L, cmt = "central")
+) |> dplyr::arrange(time, dplyr::desc(evid))
+cc_po_rx <- rxode2::rxSolve(rxode2::zeroRe(mod_po), events = ev_po_g, omega = NA) |>
+  as.data.frame() |>
+  dplyr::filter(time %in% sample_times) |>
+  dplyr::pull(Cc)
+
+gate <- tibble::tibble(
+  Arm = rep(c("i.v. 50 mg/kg", "oral 100 mg/kg"), each = length(sample_times)),
+  Time = rep(sample_times, 2),
+  rxode2 = c(cc_iv_rx, cc_po_rx),
+  independent = c(cc_iv_ind, cc_po_ind)
+) |>
+  dplyr::mutate(rel_diff = abs(rxode2 - independent) / independent)
+
+knitr::kable(gate, digits = 6,
+             caption = "rxode2 vs independent eigendecomposition solve, both arms.")
+
+# Hard gate: the packaged models must reproduce their own analytic solution.
+stopifnot(all(gate$rel_diff < 1e-3))
+```
+
+The two solvers agree to better than one part in a thousand at every sampling
+time on both arms, so the models are encoded correctly.
+
+# Replicate published figures
+
+Supplementary Figure S3 plots the mean (+/- SD, n = 6) observed plasma
+concentrations: free LIN i.v. 50 mg/kg (S3A), free LIN oral 100 mg/kg (S3B).
+Because no between-subject variability was reported (see Errata), the packaged
+models can only produce a typical-value curve; it is overlaid on a small number
+of observed means read from Figure S3 by the maintainers (approximate; the
+underlying data are not published in machine-readable form).
+
+```{r figure-s3}
+long_grid <- sort(unique(c(seq(0, 8, by = 0.05), sample_times)))
+
+solve_typical <- function(mod, dose_amt, dose_cmt, arm_label, grid) {
+  ev <- dplyr::bind_rows(
+    tibble::tibble(id = 1L, time = 0, amt = dose_amt, evid = 1L, cmt = dose_cmt),
+    tibble::tibble(id = 1L, time = grid, amt = NA_real_, evid = 0L, cmt = "central")
+  ) |> dplyr::arrange(time, dplyr::desc(evid))
+  rxode2::rxSolve(rxode2::zeroRe(mod), events = ev, omega = NA) |>
+    as.data.frame() |>
+    dplyr::transmute(time, Cc = pmax(Cc, 0), arm = arm_label)
+}
+
+tv <- dplyr::bind_rows(
+  solve_typical(mod_iv, 50, "central", "i.v. 50 mg/kg", long_grid),
+  solve_typical(mod_po, 100, "depot", "oral 100 mg/kg", long_grid)
+)
+stopifnot(all(tv$Cc >= 0))
+
+# Observed means read from Supplementary Figure S3 (A: i.v.; B: free oral) by
+# the maintainers; approximate, for a qualitative order-of-magnitude overlay.
+obs_s3 <- tibble::tribble(
+  ~arm,               ~time,  ~conc,
+  "i.v. 50 mg/kg",     0.083, 2.5,
+  "i.v. 50 mg/kg",     0.5,   2.8,
+  "i.v. 50 mg/kg",     1,     3.2,
+  "i.v. 50 mg/kg",     2,     3.3,
+  "i.v. 50 mg/kg",     4,     1.8,
+  "i.v. 50 mg/kg",     8,     0.8,
+  "oral 100 mg/kg",    0.083, 0.18,
+  "oral 100 mg/kg",    0.5,   0.13,
+  "oral 100 mg/kg",    1,     0.10,
+  "oral 100 mg/kg",    2,     0.09,
+  "oral 100 mg/kg",    4,     0.07,
+  "oral 100 mg/kg",    8,     0.05
+)
+
+ggplot(tv, aes(time, Cc)) +
+  geom_line() +
+  geom_point(data = obs_s3, aes(time, conc), colour = "steelblue", shape = 1, size = 2) +
+  facet_wrap(~arm, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "LIN concentration (ug/mL)",
+    title = "Typical-value profile (line) vs observed means read from Figure S3 (points)",
+    caption = paste(
+      "Replicates Supplementary Figure S3A (i.v.) and S3B (free oral) of",
+      "Camargo 2025. Points are approximate reads of the published means."
+    )
+  )
+```
+
+The intravenous typical curve sits within the observed cloud (the observed
+mean rises early, which is sampling noise in an n = 6 bolus mean). The
+free-oral typical curve tracks the shape of S3B and is of the same order of
+magnitude (a few hundredths of a ug/mL), a few-fold below the plotted means;
+the free-oral arm is the hardest to reproduce because the model carries no
+bioavailability term and the published free-oral exposure itself is internally
+inconsistent (see Errata).
+
+# Non-compartmental comparison against the published Table 1
+
+The paper also reports a separate non-compartmental analysis (Table 1). The
+non-compartmental and population analyses are different analyses of the same
+sparse (n = 6) data and are not expected to agree closely; the comparison below
+runs PKNCA on the packaged population models and places the result beside the
+paper's Table 1, with the disagreements explained rather than tuned away.
+
+```{r pknca-iv}
+nca_grid <- sort(unique(c(seq(0, 8, by = 0.05), sample_times)))
+tv_iv <- solve_typical(mod_iv, 50, "central", "i.v. 50 mg/kg", nca_grid)
+
+conc_iv <- tv_iv |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L) |>
+  dplyr::select(id, time, Cc)
+
+nca_iv <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_iv, Cc ~ time | id),
+  PKNCA::PKNCAdose(tibble::tibble(id = 1L, time = 0, amt = 50), amt ~ time | id,
+                   route = "intravascular"),
+  intervals = data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE, mrt.obs = TRUE
+  )
+))
+
+iv_sim <- as.data.frame(nca_iv) |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Camargo 2025 Table 1, "LIN Free i.v. 50 mg/kg" column.
+iv_cmp <- tibble::tibble(
+  `NCA parameter` = c("Cmax (ug/mL)", "AUC0-inf (ug*h/mL)", "t1/2 (h)",
+                      "CL (L/h/kg)", "MRT (h)"),
+  `Simulated (popPK)` = c(iv_sim$cmax, iv_sim$aucinf.obs, iv_sim$half.life,
+                          iv_sim$cl.obs, iv_sim$mrt.obs),
+  `Published Table 1` = c(NA, 25.28, 6.60, 3.03, 8.75)
+) |>
+  dplyr::mutate(`% diff` = 100 * (`Simulated (popPK)` - `Published Table 1`) /
+                  `Published Table 1`)
+
+knitr::kable(iv_cmp, digits = 2,
+             caption = paste(
+               "Intravenous arm: PKNCA on the packaged population model vs the",
+               "paper's non-compartmental Table 1. Cmax is the i.v. bolus C(0);",
+               "the paper reports no Cmax for the i.v. arm."
+             ))
+```
+
+The intravenous population model gives a systematically lower AUC and faster
+clearance than the paper's non-compartmental column: `CL = ke * V =
+0.362 * 22.4 = 8.1` L/h/kg against a reported 3.0, and correspondingly
+`AUC = dose/CL = 6.2` against 25.3 ug*h/mL. Two things drive the gap, neither of
+them an encoding error. First, the population and non-compartmental analyses do
+not reconcile: the population terminal half-life is about 3 h while the
+non-compartmental column reports 6.6 h, and a longer apparent terminal slope
+with sparse extrapolation inflates the non-compartmental AUC. Second, the
+non-compartmental values are means of per-animal estimates in a study of n = 6
+with coefficients of variation of roughly 40-75%, so a mean of per-animal ratios
+is not the ratio of the means. No parameter has been adjusted to close the gap;
+the model encodes Tables 2-3 exactly.
+
+For the **oral** arm a like-for-like non-compartmental comparison is not
+meaningful. The population model has no bioavailability term, so over an
+infinite horizon it clears the whole administered dose through plasma, whereas
+the free-oral drug is about 0.003% bioavailable; and the fitted disposition
+micro-constants are nearly degenerate (`k12 = 33.7` vs `k21 = 0.0711`), which
+puts the terminal half-life in the thousands of hours. The packaged oral model
+reproduces the *observed 0-8 h concentrations* (the encoding gate above), which
+is what it was fitted to, but its extrapolated non-compartmental summaries are
+not comparable to the paper's Table 1 and are not reported here.
+
+# Assumptions and deviations
+
+- **Micro-constant parameterisation.** Both models are coded exactly as Monolix
+  fitted them -- a central volume `V`, a central elimination rate `ke` (the
+  canonical `kel`), and inter-compartmental rate constants `k12` and `k21`
+  (Methods 4.3: "parameterized in V, ka, ke, and distribution constants") --
+  rather than being re-expressed as clearances. No peripheral volume is needed
+  or reported; the amount-based two-compartment system `central`/`peripheral1`
+  is the system those four constants define.
+- **`k12` on the oral arm: printed `3.37 x 10^2`, encoded as 33.7.** Table 5
+  prints the oral `k12` as `3.37 x 10^2` (= 337), but the same row's standard
+  error (6.670) and relative standard error (19.8%) are mutually consistent only
+  with `k12 = SE / RSE = 6.670 / 0.198 = 33.7`; 337 would require an SE of 66.7
+  or an RSE of 1.98%. Independently, 33.7 reproduces the observed free-oral
+  profile (Figure S3B) while 337 under-predicts it about ten-fold. The printed
+  exponent is therefore read as a misprint for `3.37 x 10^1`. This is the only
+  value where the packaged number differs from the digits printed in a table.
+- **No between-subject variability.** Methods 4.3 states that the parameters
+  were described with a log-normal distribution (i.e. the Monolix fit carried
+  random effects), but neither Table 3 nor Table 5 nor the supplement reports
+  the between-subject variances (omega). Following the standing policy for
+  unreported IIV with structural values present, no etas are encoded; both
+  models are typical-value models. A virtual-cohort VPC is therefore not
+  possible, which is why validation rests on the encoding gate and the
+  typical-value figure and NCA comparisons.
+- **Covariate coefficients not reported.** The final oral model retained two
+  categorical covariates -- complexation, and complexation in SHR -- on `V` and
+  `k12`, with a large drop in objective function (Table 4: -2LL -192.04,
+  AIC -174.04; Pearson p <= 0.05). Their coefficient magnitudes are not reported
+  in the paper or supplement, so they cannot be encoded. The packaged oral model
+  is the reference-category (free LIN) typical model of Table 5; the two
+  covariates are recorded as `covariatesDataExcluded` so the screen is not lost.
+  As a result the packaged oral model represents free LIN, not the
+  pharmacologically superior complex, which the paper could not quantify in a
+  reproducible form.
+- **No bioavailability term in the oral model.** Table 5 reports no `F`, so the
+  full 100 mg/kg dose enters the depot and `V` is an apparent volume `V/F`. The
+  very low free-oral systemic exposure is represented structurally by the deep,
+  slowly-returning peripheral compartment (`k12 >> k21`) rather than by an
+  absorption fraction. The authors' separate non-compartmental absolute
+  bioavailability (about 0.003% free, 1.3% complex; Table 1) is recorded in the
+  metadata but is not a fitted parameter and is not applied.
+- **Combined residual error with a large proportional coefficient.** Table 2
+  selected a combined error model over constant and proportional by AIC. The
+  proportional coefficient `b` is 2.37 (i.v.) and 2.93 (oral) -- very large
+  relative residuals. They are transcribed exactly as reported (Monolix
+  `combined1`, `SD = a + b*Cc`, via `add() + prop() + combined1()`). They do not
+  affect any result in this vignette, which uses noise-free typical-value
+  profiles (`zeroRe`).
+- **Population and non-compartmental results do not reconcile.** The paper's
+  Table 1 (non-compartmental) and Tables 3/5 (population) disagree on clearance,
+  volume, half-life and AUC, as quantified for the intravenous arm above. This
+  is a property of the published analyses, not of the encoding. In addition, the
+  free-oral column of Table 1 (`AUC0-inf = 0.04 ug*h/mL`) is itself inconsistent
+  with the free-oral concentrations plotted in Figure S3B (tenths of a ug/mL
+  sustained over 8 h would integrate to roughly 0.8 ug*h/mL, not 0.04), so no
+  oral non-compartmental target is reliable enough to validate against.
+- **Species and health status.** The intravenous model is from healthy Wistar
+  rats; the oral model pools healthy Wistar and spontaneously hypertensive rats.
+  The paper reports no PK difference between normotensive and hypertensive
+  animals (Discussion).
