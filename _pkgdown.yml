@@ -832,6 +832,12 @@ navbar:
         href: articles/Chan_2025_atezolizumab_sc_nsclc.html
       - text: "Atezolizumab sae (Chan 2025)"
         href: articles/Chan_2025_atezolizumab_sc_nsclc.html
+      - text: "Aticaprant auec (RorickKehn 2014)"
+        href: articles/RorickKehn_2014_aticaprant.html
+      - text: "Aticaprant maxcpd (RorickKehn 2014)"
+        href: articles/RorickKehn_2014_aticaprant.html
+      - text: "Aticaprant maxcpd rat (RorickKehn 2014)"
+        href: articles/RorickKehn_2014_aticaprant.html
       - text: "Atogepant (Schlachter 2026)"
         href: articles/Schlachter_2026_atogepant.html
       - text: "Atogepant (Schlachter 2026b)"
@@ -14071,6 +14077,7 @@ articles:
   - articles/Rolsma_2026_cefepime
   - articles/RomanoAguilar_2022_meropenem
   - articles/Romano_2023_nadroparin
+  - articles/RorickKehn_2014_aticaprant
   - articles/Rosario_2008_maraviroc
   - articles/Rosario_2015_vedolizumab
   - articles/Rose_2016_follitropin_delta

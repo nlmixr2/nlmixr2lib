@@ -7328,6 +7328,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Gumbo_2026_ethambutol_hfs.R` (hollow-fiber M. kansasii day-by-day inhibitory sigmoid Emax on log10 CFU/mL and time-to-positivity, plus a quadratic resistant subpopulation).
 - **Notes:** Member of the `AUC_<DRUG>` family, which `AUC_EMPA`'s Notes declare extensible; INN spelled out, as for `AUC_FENEBRUTINIB` and `AUC_ACALABRUTINIB`. The absolute-AUC form (rather than an `AUCMIC_<DRUG>` ratio column) follows the `AUCMIC_TYLO` rule because the source reports the challenge-strain MIC (8 mg/L) and that MIC reproduces the paper's own index: the plotted HFS AUC0-24 values equal 8 x the printed AUC0-24/MIC values for all six regimens. Not a plasma AUC: a model that consumes a patient plasma ethambutol AUC (for example from `Gumbo_2026_ethambutol.R`) should say so in its covariate notes, because Gumbo 2026 compared the hollow-fiber exposures to cavity-centre rather than plasma AUCs.
 
+### AUC_ATICAPRANT (**canonical for single-dose aticaprant plasma AUC from zero to infinity**)
+- **Description:** Per-subject area under the aticaprant (LY2456302, a kappa opioid receptor antagonist) plasma concentration-time curve from time zero to infinity after a single oral dose, supplied as a static (time-fixed) exposure column to an exposure-response model that has no PK ODE of its own. In the founding models it is the individual noncompartmental AUC0-inf (WinNonlin 5.3, log-linear trapezoidal) used as the exposure driver of the Emax models relating aticaprant exposure to the blockade of fentanyl-induced miosis (pupillometry) in healthy adults.
+- **Units:** ng*h/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters an Emax term `Emax * AUC / (EC50 + AUC)`; 0 (the placebo period) gives the baseline response. Founding cohort geometric-mean AUC0-inf by dose (aticaprant plus fentanyl): 91.4, 268, 561 and 1700 ng*h/mL for 4, 10, 25 and 60 mg (Rorick-Kehn 2014 Table 1).
+- **Source aliases:**
+  - `AUC(0-inf)` / `AUCinf` -- Rorick-Kehn 2014 Table 1 and Figure 4b x-axis.
+- **Example models:** `RorickKehn_2014_aticaprant_maxcpd.R` (EC50 = 1270 ng*h/mL for the MaxCPD ratio) and `RorickKehn_2014_aticaprant_auec.R` (EC50 = 477 ng*h/mL for the pupil AUEC), the two human models of the Rorick-Kehn 2014 pupillometry paper.
+- **Notes:** Member of the `AUC_<DRUG>` family, which `AUC_EMPA`'s Notes declare extensible; INN spelled out, as for `AUC_FENEBRUTINIB` and `AUC_ACALABRUTINIB`. Aticaprant is the INN for the Eli Lilly development code LY2456302 (also CERC-501, JNJ-67953964). Distinct from the rat brain-tissue exposure driver of the same paper, `CONC_ATICAPRANT_BRAIN_NGG`, which is a concentration, not an AUC, and on the preclinical scale.
+
 ### AUC_LINEZOLID (**canonical for free linezolid AUC over 0-24 h, as the numerator of the AUC0-24/MIC index**)
 - **Description:** Free (unbound) linezolid area under the concentration-time curve over 0-24 h (AUC0-24), supplied as a static exposure column to an exposure-response model that has no PK ODE of its own. In the founding model it is the AUC0-24 of the hollow-fiber central compartment, which contains no protein and was run to mimic the 4 h human half-life and the 3.3-fold epithelial-lining-fluid penetration of linezolid; the model divides it by its own `mic` parameter to form the AUC0-24/MIC index. Units: Document per-model via `covariateData[[AUC_LINEZOLID]]$units`.
 - **Units:** mg*h/L
@@ -8757,6 +8768,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
   - `FRT TFV (ng/g)` -- Wahl 2017 Table 2 column header, Tables S2 / S4 and Figures 2-4.
 - **Example models:** `Wahl_2017_tenofovir_frt.R` (FRT-TFV arm of the Wahl 2017 comparison; EC50 = 4101 ng/g, H fixed to 1).
 - **Notes:** Member of the `CONC_<DRUG>_<UNITS>` family; the matrix (FRT tissue) is carried in the name to distinguish it from the plasma and CVL TFV drivers of the same paper, and the per-gram-of-tissue unit token `NGG` distinguishes it from the per-volume plasma/CVL `NGML`. **The model was fitted on BLT-equivalent concentrations**: Wahl 2017 multiplied the parallel BALB/c FRT TFV by the BLT:BALB/c median ratio 0.78 before relating it to BLT protection, so the covariate carries the BLT-scale concentration and a user reproducing a dose cohort from the BALB/c measurements in Table S4 must apply the 0.78 factor first.
+
+### CONC_ATICAPRANT_BRAIN_NGG (**canonical for rat brain tissue aticaprant concentration driving a pupillometry exposure-response model**)
+- **Description:** Dose-group mean aticaprant (LY2456302, a kappa opioid receptor antagonist) concentration in rat brain (striatum) 60 min after a single oral dose, supplied as an exogenous covariate driving a preclinical exposure-response (linear regression) model of the blockade of morphine-induced mydriasis. No PK compartment in the consuming model. In the founding model it is read from the separate receptor-occupancy cohort (LC-MS/MS, n = 3 per dose) and paired with each pupillometry dose group.
+- **Units:** ng/g
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters a linear regression `E0 + slope * CONC`; 0 gives `E0` (the MaxCPD ratio intercept). Founding dose-group means: 18.3, 60.7, 164.3, 472.7 and 1388.7 ng/g for 3, 10, 30, 100 and 300 mg/kg oral (Rorick-Kehn 2014 Supplementary Table S1).
+- **Source aliases:**
+  - `Mean LY2456302 Brain Concentration (ng/g)` -- Rorick-Kehn 2014 Figure 4a x-axis; Supplementary Table S1 striatal 'ng/g'.
+- **Example models:** `RorickKehn_2014_aticaprant_maxcpd_rat.R` (slope -1.28e-4 per ng/g on the MaxCPD ratio in Sprague-Dawley rats).
+- **Notes:** Member of the `CONC_<DRUG>_<UNITS>` family; the matrix (brain tissue) is carried in the name and the per-gram-of-tissue unit token `NGG` distinguishes it from any per-volume plasma driver, following `CONC_TFV_FRT_NGG`. Aticaprant is the INN for the Eli Lilly development code LY2456302 (also CERC-501, JNJ-67953964). Distinct from the human plasma exposure driver of the same paper, `AUC_ATICAPRANT`, which is an AUC on the clinical scale.
 
 ### CONC_TFVDP_FRT_FMOLG (**canonical for female-reproductive-tract tissue tenofovir-diphosphate concentration driving an HIV-PrEP protection landmark model**)
 - **Description:** Female reproductive tract (FRT) tissue tenofovir-diphosphate (TFVdp, the intracellular active anabolite) concentration, on the BLT-humanized-mouse scale, supplied externally as an exogenous covariate driving the landmark protection exposure-response model. No PK compartment in the consuming model.
