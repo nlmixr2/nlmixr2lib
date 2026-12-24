@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Stein 2025 vedolizumab ([doi:10.1111/apt.18484](https://doi.org/10.1111/apt.18484)) -- children with inflammatory bowel disease (VedoKids study).
+- Add Li 2025 fospropofol disodium exhaled-propofol and BIS PK-PD models (15, 30, and 60 mg/kg dose-arm fits) ([doi:10.1186/s12917-025-04570-w](https://doi.org/10.1186/s12917-025-04570-w)) -- ventilated healthy male beagles.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
