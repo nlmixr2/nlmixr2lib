@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Li 2025 intravenous protein C concentrate ([doi:10.1016/j.rpth.2025.102859](https://doi.org/10.1016/j.rpth.2025.102859)) -- children and adults with severe congenital or severe acquired protein C deficiency.
+- Add Lebrec 2025 SBT115301 cynomolgus monkey and projected human PK ([doi:10.1016/j.isci.2025.112447](https://doi.org/10.1016/j.isci.2025.112447)) -- healthy Mauritian cynomolgus macaques and allometrically scaled 75-kg adult human projection.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
