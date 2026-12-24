@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Konishi 2026 ustekinumab biosimilar DMB-3115 PK and Cmax exposure-response ([doi:10.1007/s12325-026-03756-4](https://doi.org/10.1007/s12325-026-03756-4)) -- healthy adults and adults with moderate-to-severe chronic plaque psoriasis.
+- Add Unnikrishnan 2026 acetaminophen brain + adipose PBTK, an httk whole-body model with a diffusion-limited blood-brain barrier ([doi:10.3389/fphar.2026.1895108](https://doi.org/10.3389/fphar.2026.1895108)) -- human and rat.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
