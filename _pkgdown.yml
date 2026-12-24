@@ -3374,6 +3374,8 @@ navbar:
         href: articles/Ide_2022_elotuzumab.html
       - text: "Elranatamab (Hibma 2026)"
         href: articles/Hibma_2026_elranatamab.html
+      - text: "Elranatamab (Irby 2025)"
+        href: articles/Irby_2025_elranatamab.html
       - text: "Elranatamab crs (Hibma 2026)"
         href: articles/Hibma_2026_elranatamab.html
       - text: "Elranatamab qsp (Poels 2025)"
@@ -12828,6 +12830,7 @@ articles:
   - articles/Inoue_2025_valemetostat_ptcl
   - articles/Ippolito_2024_pacmilimab_qsp
   - articles/Ippolito_2024b_pacmilimab_qsp
+  - articles/Irby_2025_elranatamab
   - articles/Irie_2021_favipiravir
   - articles/Isbister_2015_snake_antivenom
   - articles/Ishibashi_2024_ensitrelvir

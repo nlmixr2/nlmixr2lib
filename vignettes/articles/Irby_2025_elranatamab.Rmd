@@ -1,0 +1,534 @@
+---
+title: "Elranatamab cytokine release syndrome two-part mixture model (Irby 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Elranatamab cytokine release syndrome two-part mixture model (Irby 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Irby 2025 describes any-grade cytokine release syndrome (CRS) over the first
+22 days of elranatamab with a two-part mixture model:
+
+* **Part 1 (incidence).** A logistic regression for the probability that a
+  patient has any CRS in the window, driven by the natural log of the peak free
+  elranatamab concentration up to the first CRS event (Cmax,event, column
+  `CMAX`). The model returns it as `prob_crs`.
+* **Part 2 (time course, CRS-yes subpopulation).** A two-state discrete-time
+  Markov model (0 = no CRS, 1 = CRS) with daily transitions. Simplified Bateman
+  functions on the transition logits describe a response that builds from the
+  first dose (0 -> 1) and a tolerance that sets in after the first event
+  (1 -> 0), with an individual change-point at the time of the first CRS event
+  (`T_FIRST_AE`). The covariates are the Day-1 peak free concentration
+  (`CMAX_D1`), premedication (`CONMED_DEXAMETHASONE`) and time-varying
+  tocilizumab or siltuximab (`CONMED_IL6RI`). The model returns the one-day
+  transition probabilities `p00`, `p01`, `p10` and `p11`.
+
+There is no PK in the file. The exposures are data columns, which the source
+derived from the elranatamab target-binding PK model (packaged as
+`Hibma_2026_elranatamab`). The Markov chain depends on its own history
+through `T_FIRST_AE` and through tocilizumab use, so it is advanced day by day
+outside the model, as the authors' simulation code does.
+
+```{r load-model}
+mod <- readModelDb("Irby_2025_elranatamab")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+
+# Population
+
+`r ui$population$n_subjects` patients with relapsed or refractory multiple
+myeloma from four phase I/II studies of elranatamab (C1071001, C1071002,
+C1071003 / MagnetisMM-3 and C1071009). The cohorts are non-priming IV and SC
+dose escalation and single or two step-up priming regimens (Table 1). Median
+age was 66 years (range 36-89) and 48.1% were female. 76.9% received a
+premedication cocktail of dexamethasone, acetaminophen and diphenhydramine
+before the first dose (Table S1). CRS was graded by ASTCT, or by CTCAE v4.03
+in the IV cohort. Observed any-grade CRS incidence was 60.0%, 57.4% and 88.4%
+for the 4/20/76, 12/32/76 and 44/0/76 mg regimens and 62.7% overall. The
+median time to onset was 2 days (IQR 1-3).
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Incidence logit (Eq. 1) | `PROB + theta * log(Cmax,event + 0.0001)` | Supplemental Methods M1 `$MIX` |
+| `logit_crs` | -8.82 | Table 2, PROB |
+| `e_cmax_logit_crs` | 1.82 | Table 2, Cmax,event on PROB |
+| Transition logits (Eqs. 2-7) | `LGT01 = B01 + TEFF01`; `LGT10 = B10 - TEFF10 + (Cmax,D1/108.78)^theta + TOCI` | M1 `$PRED` |
+| Bateman functions (Eqs. 8-10) | `TEFF01 = DOS01 (exp(-KE01 TAE) - exp(-KA01 t))`; `TEFF10 = DOS10 exp(-KE10 TAE)` | M1 `$PRED` |
+| Change-point (Eq. 9) | `TAE = 0` for `t < FDV`, else `t - FDV` | M1 `$PRED` |
+| Covariate forms (Eqs. 12-13) | categorical `theta^Cat`; continuous `(Con/median)^theta` | Methods; M1 `$PRED` |
+| Probability bounds | `[1e-5, 0.99999]` on P01 and P10 | M1 `$PRED` |
+| `b01` | -5.58 | Table 2 LGT01; M2 |
+| `b10` | -1.58 | Table 2 LGT10; M2 |
+| `lmet01` | log(4.17) day | Table 2 MET01; M2 |
+| `lmet10` | log(0.55) day | Table 2 MET10; M2 |
+| `ldos01` | log(7.4) | Table 2 theta01; M2 |
+| `dos10` | 10, fixed | Table 2 theta10; M1 `10 FIX`; M2 |
+| `lmat01` | log(0.721) day | Table 2 MAT01 (0.72); M2 0.721 |
+| `e_cmax_d1_dos01` | 0.161 | Table 2 (0.16); M2 |
+| `e_cmax_d1_b10` | 0.327 | Table 2 (0.33); M2 |
+| `e_cmax_d1_met10` | 0.3 | Table 2 (0.30); M2 |
+| `e_il6ri_b10` | 0.753 | Table 2 (0.75); M2 |
+| `e_il6ri_mat01` | 5.01 | Table 2; M2 |
+| `e_dexamethasone_met10` | 0.699 | Table 2 (0.70); M2 |
+| `e_dexamethasone_dos01` | 0.695 | Table 2 (0.69); M2 |
+| `CMAX_D1` normaliser | 108.78 ng/mL | M1 and M2 comments; Table S1 |
+| Tocilizumab probability after first CRS | 0.48, 0.34, 0.79 | M2 (4/20, 12/32, 44/0 mg) |
+| `addSd_prob_crs` | 0.001, fixed | Not from the source (see Assumptions) |
+
+# Published-text checks
+
+The Results interpret each effect numerically. These are deterministic
+evaluations of the packaged values.
+
+```{r text-checks}
+p <- ui$theta
+or_cmax <- exp(p[["e_cmax_logit_crs"]])
+theta01_extremes <- (488 / 36)^p[["e_cmax_d1_dos01"]]
+met10_extremes <- (488 / 36)^p[["e_cmax_d1_met10"]]
+or_lgt10_extremes <- exp((488 / 108.78)^p[["e_cmax_d1_b10"]] -
+  (36 / 108.78)^p[["e_cmax_d1_b10"]])
+or_toci <- exp(p[["e_il6ri_b10"]])
+knitr::kable(data.frame(
+  Statement = c(
+    "OR per unit log(Cmax,event)", "Cmax,D1 90th vs 10th percentile: theta01",
+    "Cmax,D1 90th vs 10th percentile: MET10",
+    "Cmax,D1 90th vs 10th percentile: OR of 1 -> 0",
+    "TOCI: OR of 1 -> 0", "TOCI: change in ka01",
+    "Premedication: change in theta01", "Premedication: change in ke10"
+  ),
+  Paper = c("6.2", "+52%", "+119%", "2.6", "2.1", "-80%", "-30%", "+43%"),
+  Model = c(
+    sprintf("%.2f", or_cmax), sprintf("%+.0f%%", 100 * (theta01_extremes - 1)),
+    sprintf("%+.0f%%", 100 * (met10_extremes - 1)),
+    sprintf("%.2f", or_lgt10_extremes), sprintf("%.2f", or_toci),
+    sprintf("%+.0f%%", 100 * (1 / p[["e_il6ri_mat01"]] - 1)),
+    sprintf("%+.0f%%", 100 * (p[["e_dexamethasone_dos01"]] - 1)),
+    sprintf("%+.0f%%", 100 * (1 / p[["e_dexamethasone_met10"]] - 1))
+  )
+))
+stopifnot(
+  abs(or_cmax - 6.2) < 0.05,
+  abs(theta01_extremes - 1.52) < 0.01,
+  abs(met10_extremes - 2.19) < 0.01,
+  abs(or_lgt10_extremes - 2.6) < 0.06,
+  abs(or_toci - 2.1) < 0.05,
+  abs(1 / p[["e_il6ri_mat01"]] - 0.2) < 0.005,
+  abs(1 / p[["e_dexamethasone_met10"]] - 1.43) < 0.005
+)
+```
+
+# Part 1: incidence over the range of Cmax,event (Figure 2)
+
+The incidence part is evaluated on a grid of Cmax,event values. The open
+points are the observed incidences of the three dose-priming regimens at
+their median Cmax,event (Table S1 and Results).
+
+```{r figure2}
+obs_inc <- data.frame(
+  regimen = c("4/20/76 mg", "12/32/76 mg", "44/0/76 mg"),
+  CMAX = c(167.24, 155.4, 495.8),
+  observed = c(0.600, 0.574, 0.884)
+)
+grid <- data.frame(id = 1, time = 0, evid = 0, CMAX = exp(seq(log(10), log(12000), length.out = 200)),
+  CMAX_D1 = 108.78, CONMED_DEXAMETHASONE = 1, CONMED_IL6RI = 0, T_FIRST_AE = 100)
+grid$id <- seq_len(nrow(grid))
+curve <- as.data.frame(rxode2::rxSolve(mod, events = grid, returnType = "data.frame"))
+at_med <- obs_inc |>
+  mutate(id = seq_len(n()), time = 0, evid = 0, CMAX_D1 = 108.78,
+    CONMED_DEXAMETHASONE = 1, CONMED_IL6RI = 0, T_FIRST_AE = 100)
+pred_med <- as.data.frame(rxode2::rxSolve(mod, events = at_med, returnType = "data.frame"))
+obs_inc$predicted <- pred_med$prob_crs
+
+ggplot(curve, aes(CMAX, prob_crs)) +
+  geom_line(colour = "steelblue", linewidth = 1) +
+  geom_point(data = obs_inc, aes(CMAX, observed, colour = regimen), shape = 1, size = 3) +
+  scale_x_log10() +
+  labs(x = "Cmax,event (ng/mL, free elranatamab)", y = "Probability of any-grade CRS",
+    colour = "Observed", caption = "Replicates Figure 2 of Irby 2025.")
+
+knitr::kable(obs_inc |>
+  dplyr::rename("Regimen" = regimen, "Median Cmax,event (ng/mL)" = CMAX,
+    "Observed incidence" = observed, "Predicted prob_crs" = predicted), digits = 3)
+
+# The model at each regimen's median exposure lands on the observed incidence
+# to within 6 points; a wrong log base or unit would move it by tens of points.
+stopifnot(all(abs(obs_inc$predicted - obs_inc$observed) < 0.06))
+```
+
+# Part 2: one-day transition probabilities
+
+A single evaluation shows the shape of the transition logits. Before the
+first event (`T_FIRST_AE` beyond the horizon) the 0 -> 1 response builds
+with mean absorption time 0.72 days, and the 1 -> 0 probability is held near
+0 by the tolerance amplitude of 10. After an event on day 2 the response
+decays (mean elimination time 4.17 days) and the tolerance term decays
+within about a day (mean elimination time 0.55 days at the median
+Cmax,D1 without premedication).
+
+```{r transitions}
+tr_ev <- tidyr::expand_grid(time = seq(0, 14, by = 0.25), event = c("no event yet", "first event on day 2")) |>
+  mutate(id = rep(1:2, length.out = n()), evid = 0, CMAX = 155.4, CMAX_D1 = 108.78,
+    CONMED_DEXAMETHASONE = 1, CONMED_IL6RI = 0,
+    T_FIRST_AE = ifelse(event == "no event yet", 100, 2)) |>
+  arrange(id, time)
+tr <- as.data.frame(rxode2::rxSolve(mod, events = tr_ev, keep = "event", returnType = "data.frame"))
+tr |>
+  select(time, event, p01, p10) |>
+  pivot_longer(c(p01, p10), names_to = "transition", values_to = "probability") |>
+  ggplot(aes(time, probability, colour = transition)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~event) +
+  labs(x = "Time after first dose (days)", y = "One-day transition probability",
+    caption = "CMAX_D1 = 108.78 ng/mL, premedication, no tocilizumab/siltuximab.")
+
+# Deterministic hand check at day 1, no event yet, premedication:
+# dos01 = 7.4 * 0.695 = 5.143; teff01 = 5.143 * (1 - exp(-1 / 0.721)).
+hand <- plogis(-5.58 + 7.4 * 0.695 * (1 - exp(-1 / 0.721)))
+row1 <- tr[tr$time == 1 & tr$event == "no event yet", ]
+stopifnot(
+  abs(row1$p01 - hand) < 1e-6,
+  abs(row1$p00 + row1$p01 - 1) < 1e-12,
+  row1$p10 < 1e-4
+)
+```
+
+# Virtual cohort
+
+Each dose-priming regimen gets 200 virtual CRS-yes patients, the subset on
+which the authors predicted the Markov part. `CMAX_D1` is log-normal with
+the median and mean of the regimen in Table S1; the distribution in the
+CRS-yes subset is not published, so the whole regimen's distribution is
+used. Premedication follows Table S1: everyone in the 4/20/76 and 12/32/76 mg
+regimens and 19 of 43 (44.2%) in the 44/0/76 mg regimen. The probability of
+tocilizumab or siltuximab after a first CRS event (0.48, 0.34, 0.79) is taken
+from the authors' simulation code (M2), which reproduces the observed usage
+of about 29%, 20% and 70% of all patients.
+
+```{r cohort}
+set.seed(20250216)
+n_per_arm <- 200
+arms <- data.frame(
+  regimen = c("4/20/76 mg", "12/32/76 mg", "44/0/76 mg"),
+  cmax_d1_median = c(57.72, 100.64, 442.52),
+  cmax_d1_mean = c(111.724, 135.788, 535.726),
+  premed_frac = c(1, 1, 19 / 43),
+  p_toci = c(0.48, 0.34, 0.79),
+  cmax_event_median = c(167.24, 155.4, 495.8)
+)
+make_arm <- function(i, arms, n) {
+  a <- arms[i, ]
+  sdlog <- sqrt(2 * log(a$cmax_d1_mean / a$cmax_d1_median))
+  data.frame(
+    regimen = a$regimen,
+    id = (i - 1) * n + seq_len(n),
+    CMAX_D1 = sample(a$cmax_d1_median * exp(sdlog * qnorm((seq_len(n) - 0.5) / n))),
+    CONMED_DEXAMETHASONE = as.integer(seq_len(n) <= round(a$premed_frac * n)),
+    p_toci = a$p_toci,
+    CMAX = a$cmax_event_median
+  )
+}
+cohort <- bind_rows(lapply(seq_len(nrow(arms)), make_arm, arms = arms, n = n_per_arm))
+cohort |>
+  group_by(regimen) |>
+  summarise(n = n(), median_cmax_d1 = median(CMAX_D1), premed = mean(CONMED_DEXAMETHASONE)) |>
+  knitr::kable(digits = 2)
+```
+
+# Simulation: advancing the Markov chain
+
+Everyone starts in state 0 at time 0 (first dose). On each day the model
+returns the transition probabilities given the subject's current
+`T_FIRST_AE` and tocilizumab status, and a uniform draw picks the next state.
+The order within a day follows the authors' simulation code (M2):
+
+1. one day after the first CRS event, tocilizumab/siltuximab is switched on
+   with the regimen's probability, and stays on;
+2. the transition probabilities are evaluated, using the first-event time
+   known before this day's draw;
+3. the new state is drawn, and if it is the first CRS day, `T_FIRST_AE` is
+   set to the current day.
+
+```{r simulate-chain}
+advance_chain <- function(cohort, mod, days) {
+  n <- nrow(cohort)
+  state <- rep(0L, n)
+  first_ae <- rep(100, n)
+  il6ri <- rep(0L, n)
+  out <- vector("list", length(days) + 1)
+  out[[1]] <- data.frame(id = cohort$id, regimen = cohort$regimen, time = 0, state = 0L)
+  for (k in seq_along(days)) {
+    d <- days[k]
+    toci_day <- (d - first_ae) == 1
+    il6ri[toci_day & runif(n) <= cohort$p_toci] <- 1L
+    ev <- data.frame(id = cohort$id, time = d, evid = 0, CMAX = cohort$CMAX,
+      CMAX_D1 = cohort$CMAX_D1, CONMED_DEXAMETHASONE = cohort$CONMED_DEXAMETHASONE,
+      CONMED_IL6RI = il6ri, T_FIRST_AE = first_ae)
+    pr <- as.data.frame(rxode2::rxSolve(mod, events = ev, returnType = "data.frame"))
+    u <- runif(n)
+    state <- ifelse(state == 0L, as.integer(u > pr$p00), as.integer(u > pr$p10))
+    first_ae[state == 1L & first_ae == 100] <- d
+    out[[k + 1]] <- data.frame(id = cohort$id, regimen = cohort$regimen, time = d,
+      state = state, CONMED_IL6RI = il6ri)
+  }
+  list(states = bind_rows(out), first_ae = first_ae)
+}
+chain <- advance_chain(cohort, mod, days = 1:23)
+states <- chain$states
+cohort$T_FIRST_AE <- chain$first_ae
+```
+
+# Replicate published figures
+
+## Figure 3: joint probability of CRS over time
+
+The population-averaged joint probability multiplies the fraction of
+CRS-yes chains in state 1 by the regimen's incidence probability, here
+`prob_crs` at the regimen's median Cmax,event (as the authors multiplied by
+the covariate-adjusted typical mixture probability).
+
+```{r figure3}
+p_inc <- obs_inc |> select(regimen, prob_crs = predicted)
+joint <- states |>
+  group_by(regimen, time) |>
+  summarise(conditional = mean(state), .groups = "drop") |>
+  left_join(p_inc, by = "regimen") |>
+  mutate(joint = conditional * prob_crs,
+    regimen = factor(regimen, levels = arms$regimen))
+ggplot(joint, aes(time, joint, colour = regimen)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~regimen) +
+  scale_colour_manual(values = c("forestgreen", "firebrick", "steelblue"), guide = "none") +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Time (days)", y = "Proportion with CRS",
+    caption = "Replicates Figure 3 of Irby 2025 (median prediction).")
+
+peaks <- joint |>
+  group_by(regimen) |>
+  slice_max(joint, n = 1, with_ties = FALSE) |>
+  ungroup() |>
+  mutate(
+    paper_peak = c(0.25, 0.28, 0.74)[match(regimen, arms$regimen)],
+    paper_day = c(4, 3, 2)[match(regimen, arms$regimen)]
+  )
+knitr::kable(peaks |>
+  select(regimen, time, joint, paper_day, paper_peak) |>
+  dplyr::rename("Regimen" = regimen, "Simulated peak day" = time,
+    "Simulated peak" = joint, "Figure 3 peak day" = paper_day,
+    "Figure 3 peak" = paper_peak), digits = 3)
+
+# Figure 3 medians were read by the maintainers from the published figure
+# (about 0.25 on days 3-5, 0.28 on day 3, 0.74 on day 2). The chain uses R's
+# own generator, so it is reproducible; the tolerance covers the 200-patient
+# Monte Carlo error and the reading error. A mis-signed tolerance term or a
+# wrong rate parameterisation moves the peak by far more.
+stopifnot(
+  all(abs(peaks$joint - peaks$paper_peak) < 0.08),
+  all(abs(peaks$time - peaks$paper_day) <= 2)
+)
+```
+
+## Time to first CRS event (Figure S1)
+
+The paper reports a median time to onset of 2 days (IQR 1-3) across all
+patients. The cumulative fraction with a first event mirrors Figure S1.
+
+```{r figureS1}
+fdv <- cohort |> filter(T_FIRST_AE < 100)
+cum <- states |>
+  group_by(regimen, id) |>
+  mutate(ever = cummax(state)) |>
+  group_by(regimen, time) |>
+  summarise(cumulative = mean(ever), .groups = "drop") |>
+  left_join(p_inc, by = "regimen") |>
+  mutate(joint_cumulative = cumulative * prob_crs,
+    regimen = factor(regimen, levels = arms$regimen))
+ggplot(cum, aes(time, joint_cumulative, colour = regimen)) +
+  geom_step(linewidth = 1) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Time (days)", y = "Cumulative probability of CRS", colour = NULL,
+    caption = "Compare Figure S1 of Irby 2025.")
+
+onset <- quantile(fdv$T_FIRST_AE, c(0.25, 0.5, 0.75))
+onset
+frac_with_event <- nrow(fdv) / nrow(cohort)
+frac_with_event
+stopifnot(
+  onset[["50%"]] == 2,
+  onset[["25%"]] >= 1, onset[["75%"]] <= 4,
+  frac_with_event > 0.95
+)
+```
+
+## Observed transitions (Table S2)
+
+Table S2 counts the observed daily transitions in the CRS-yes subsets, with
+grades 2/3 as a separate state. Pooling grades 1-3 gives the mean number of
+CRS days and of CRS episodes (0 -> CRS transitions) per CRS-yes patient. The
+number of CRS-yes patients is the observed incidence times the regimen size.
+The simulated chains give about one CRS day fewer than observed for the
+4/20/76 mg regimen; the paper likewise reports a slight underprediction of
+the time to first CRS for that regimen (Figure S1).
+
+```{r tableS2}
+s2 <- data.frame(
+  regimen = arms$regimen,
+  n_crs_yes = round(c(0.600 * 45, 0.574 * 183, 0.884 * 43)),
+  # transitions ending in grade >= 1: 0-1, 0-2/3, 1-1, 1-2/3, 2/3-1, 2/3-2/3
+  crs_days = c(32 + 3 + 56 + 2 + 1 + 12, 104 + 23 + 154 + 4 + 1 + 40, 22 + 18 + 44 + 3 + 0 + 29),
+  episodes = c(32 + 3, 104 + 23, 22 + 18)
+) |>
+  mutate(obs_days = crs_days / n_crs_yes, obs_episodes = episodes / n_crs_yes)
+# Every chain is in state 0 at time 0, so including that row adds no CRS day
+# and no episode.
+sim_s2 <- states |>
+  group_by(regimen, id) |>
+  summarise(days = sum(state), episodes = sum(diff(c(0L, state)) == 1L), .groups = "drop") |>
+  group_by(regimen) |>
+  summarise(sim_days = mean(days), sim_episodes = mean(episodes))
+cmp_s2 <- left_join(s2, sim_s2, by = "regimen")
+knitr::kable(cmp_s2 |>
+  select(regimen, obs_days, sim_days, obs_episodes, sim_episodes) |>
+  dplyr::rename("Regimen" = regimen, "CRS days, observed" = obs_days,
+    "CRS days, simulated" = sim_days, "Episodes, observed" = obs_episodes,
+    "Episodes, simulated" = sim_episodes), digits = 2)
+
+# Centre-of-distribution checks: mean CRS days and episodes per patient
+# within 35% of the observed counts.
+stopifnot(
+  all(abs(cmp_s2$sim_days / cmp_s2$obs_days - 1) < 0.35),
+  all(abs(cmp_s2$sim_episodes / cmp_s2$obs_episodes - 1) < 0.35)
+)
+```
+
+## Forward simulation of incidence (the Figure 5 workflow)
+
+To simulate an untested regimen the authors ran the Markov part first, took
+each simulated first-event time to the PK model to compute Cmax,event, and
+then applied the incidence part. The chunk below does this with the
+typical-value profile of the published elranatamab PK model
+`Hibma_2026_elranatamab` (typical 66-year-old, 71.45 kg male). It is shown
+for illustration and is not asserted: the paper notes that "small deviations
+in the median FDV and Cmax,event resulted in large differences between the
+observed and predicted probabilities of CRS", and that it changed the
+simulation step size by priming dose to control this, without giving the
+rule. The PK model the paper used (a 2023 conference version) is also not
+the 2026 published one packaged here.
+
+```{r forward-incidence}
+pk <- rxode2::zeroRe(readModelDb("Hibma_2026_elranatamab"))
+regimens <- list("4/20/76 mg" = c(4, 20, 76), "12/32/76 mg" = c(12, 32, 76), "44/0/76 mg" = c(44, 0, 76))
+pk_profile <- function(nm, regimens, pk) {
+  amt <- regimens[[nm]]
+  dose <- data.frame(id = 1, time = c(0, 3, 7), evid = 1L, amt = amt, cmt = "depot", dvid = NA_integer_)
+  dose <- dose[dose$amt > 0, ]
+  obs <- data.frame(id = 1, time = seq(0, 23, by = 0.05), evid = 0L, amt = 0,
+    cmt = NA_character_, dvid = 1L)
+  ev <- bind_rows(dose, obs) |> arrange(time, desc(evid))
+  ev$SEXF <- 0
+  ev$WT <- 71.45
+  ev$AGE <- 66
+  s <- as.data.frame(rxode2::rxSolve(pk, events = ev, returnType = "data.frame"))
+  data.frame(regimen = nm, time = s$time, Cc = s$Cc)
+}
+profiles <- bind_rows(lapply(names(regimens), pk_profile, regimens = regimens, pk = pk))
+
+# Cmax,D1 of the typical PK profile, for comparison with the Table S1 medians.
+profiles |>
+  filter(time <= 1) |>
+  group_by(regimen) |>
+  summarise(typical_cmax_d1 = max(Cc)) |>
+  left_join(arms |> select(regimen, table_s1_median = cmax_d1_median), by = "regimen") |>
+  knitr::kable(digits = 1)
+
+fwd <- fdv |>
+  rowwise() |>
+  mutate(CMAX = max(profiles$Cc[profiles$regimen == regimen & profiles$time <= T_FIRST_AE])) |>
+  ungroup()
+fwd_ev <- fwd |>
+  mutate(time = 0, evid = 0, CONMED_IL6RI = 0) |>
+  select(id, time, evid, CMAX, CMAX_D1, CONMED_DEXAMETHASONE, CONMED_IL6RI, T_FIRST_AE, regimen)
+fwd_pred <- as.data.frame(rxode2::rxSolve(mod, events = fwd_ev, keep = "regimen", returnType = "data.frame"))
+fwd_pred |>
+  group_by(regimen) |>
+  summarise(median_cmax_event = median(CMAX), simulated_incidence = mean(prob_crs)) |>
+  left_join(obs_inc |> select(regimen, observed), by = "regimen") |>
+  knitr::kable(digits = 3)
+```
+
+The 4/20/76 and 44/0/76 mg regimens land near the observed incidence. The
+12/32/76 mg regimen comes out higher, because the typical profile after the
+32 mg dose on day 3 reaches a Cmax,event well above the observed median of
+155 ng/mL for chains whose first event falls on day 4 or later. This is the
+sensitivity to the first-event time that the authors describe.
+
+# PKNCA validation
+
+Not applicable. The model has no PK and no dosing: both exposures enter as
+data columns. The exposure inputs come from `Hibma_2026_elranatamab`, whose
+article carries the NCA.
+
+# Assumptions and deviations
+
+* **Likelihood.** The NONMEM fit used `$MIX` with a Markov likelihood
+  (`Y = P00 / P01 / P10 / P11` given the previous state), which rxode2 cannot
+  express as one likelihood. The file returns the incidence probability and the
+  four conditional transition probabilities as outputs; the chain is advanced
+  in R, as the authors' mrgsolve code does. `prob_crs ~ add(addSd_prob_crs)`
+  with `addSd_prob_crs = fixed(0.001)` only gives rxode2 an error model to
+  attach; it is not a published quantity.
+* **CRS-no subpopulation.** In M1 the CRS-no subpopulation has the Markov
+  parameters pinned so it stays in state 0 (`B01 = -10`, `DOS01 = 0`, ...).
+  It is not encoded: a CRS-no patient never leaves state 0, so its transitions
+  carry no information.
+* **Parameter precision.** The final estimates come from the authors'
+  simulation code (Supplemental Methods M2), which carries one more
+  significant figure than Table 2 for MAT01 and six covariate effects. Every
+  M2 value rounds to its Table 2 entry. PROB and its slope are not in M2 and
+  are taken from Table 2.
+* **Sign of theta10.** Table 2 prints theta10 = 10.00 and the Methods say it
+  was "fixed to -10". The code subtracts `TEFF10 = 10 exp(-KE10 TAE)` from the
+  logit, so the two are the same statement; the file uses `dos10 = 10`
+  subtracted, as coded.
+* **Cmax,D1 on the 1 -> 0 logit.** The code adds the power function
+  `(CMAX_D1 / 108.78)^0.327` to the logit (so it adds 1 at the median), not
+  a coefficient times the covariate. The file follows the code.
+* **Text slip on ke10.** The Results say Cmax,D1 "decreased ke10 by 15% (119%
+  increase in MET10)" between the 10th and 90th percentiles. The 119% matches
+  the model (`(488/36)^0.3 = 2.19`), but that is a 54% decrease in ke10, not
+  15%. The packaged exponent reproduces the 119%, so the 15% is taken to be
+  a slip in the text. Similarly, the MAT01 factor of 5.01 is a 401% increase,
+  printed as "501%"; the 80% decrease in ka01 is consistent with the factor.
+* **Tocilizumab/siltuximab.** `CONMED_IL6RI` is 1 on records after the first
+  administration (`TIME > FTOCI` in M1). For simulation the authors switch it
+  on one day after the first CRS event with a regimen-specific probability
+  (M2); this article does the same.
+* **Virtual cohort.** `CMAX_D1` is log-normal with each regimen's Table S1
+  median and mean, for all patients rather than the CRS-yes subset (not
+  published). The joint probability uses `prob_crs` at the regimen's median
+  Cmax,event, whereas the paper used 1,000 parameter sets from the covariance
+  matrix and the observed covariates; only the median prediction is
+  reproduced.
+* **Time grid.** Time 0 is the first dose and transitions are evaluated on
+  days 1-23, matching the 0-23 day axis of Figure 3.
+* **Excluded covariates.** Soluble BCMA, demographics, race, extramedullary
+  disease, prior ADC or CAR-T therapy, penta-refractory status, a second-order
+  Markov term and time-varying dexamethasone for CRS were tested and not
+  retained; they are listed in `covariatesDataExcluded`.
