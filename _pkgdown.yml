@@ -5188,6 +5188,8 @@ navbar:
         href: articles/Zhu_2023_oxaliplatin_irinotecan_colorectal_cancer.html
       - text: "Irinotecan invitro (Shinha 2020)"
         href: articles/Shinha_2020_irinotecan_invitro.html
+      - text: "Irinotecan invitro qsp (Ballesta 2011)"
+        href: articles/Ballesta_2011_irinotecan_circadian.html
       - text: "Irinotecan liposomal (Adiwijaya 2017)"
         href: articles/Adiwijaya_2017_irinotecan_liposomal.html
       - text: "Irinotecan liposomal (Brendel 2021)"
@@ -11707,6 +11709,7 @@ articles:
   - articles/Balakirouchenane_2020_dabrafenib_trametinib
   - articles/Balice_2022_daptomycin
   - articles/Balis_2025_busulfan
+  - articles/Ballesta_2011_irinotecan_circadian
   - articles/Bamgboye_2026_topiramate
   - articles/Baranda_2024_sar439459
   - articles/Barau_2012_mycophenolic_acid
