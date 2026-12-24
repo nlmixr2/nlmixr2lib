@@ -1,0 +1,492 @@
+---
+title: "Cyclophosphamide + doxorubicin tumour cell kill and resistance (Ubezio 2008)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cyclophosphamide + doxorubicin tumour cell kill and resistance (Ubezio 2008)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ubezio_2008_cyclophosphamide_doxorubicin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Ubezio_2008_cyclophosphamide_doxorubicin"))$description`
+* Article: [BMC Cancer 2008;8:201](https://doi.org/10.1186/1471-2407-8-201)
+* Supplement: Additional file 1, the authors' Excel simulation and fitting
+  program "PAOTherapyA", distributed with the open-access article.
+
+Ubezio and Cameron built a mechanistic model of tumour cell kill and drug
+resistance and fitted it, patient by patient, to weekly calliper volumes of
+35 breast tumours during pre-operative cyclophosphamide + doxorubicin (AC)
+chemotherapy. There is no population model: every patient has an
+individual parameter set, and the paper reports the per-patient estimates
+graphically (Figures 3-5) and as summary counts (Tables 1-6). The packaged
+model therefore carries one patient's complete parameter set, the worked
+example that ships with the authors' program (patient 6B). Its data are the
+time course of Figure 2B, the paper's example of a Level II (resistance) fit.
+
+# Population
+
+Thirty-five patients with large operable (T2 or T3) breast cancer received
+pre-operative cyclophosphamide 1 g/m^2 + doxorubicin 50 mg/m^2 every three
+weeks; eleven had already had up to three months of hormone therapy without
+shrinkage (Methods, "Patients and histology"). Day-0 tumour volumes ranged
+from 22 to 204 cm^3 (mean 70, median 58), and the mean Ki67-positive
+fraction was 37% (SD 24%). Volumes were measured weekly for at least six
+weeks; surgery followed the last cycle.
+
+```{r population}
+str(rxode2::rxode(readModelDb("Ubezio_2008_cyclophosphamide_doxorubicin"))$population)
+```
+
+# Model structure
+
+The model has three parts (Methods; Appendix 1-2):
+
+* **Growth.** Sensitive and resistant tumour cells are each split into a
+  cycling pool and a quiescent pool. Cycling cells divide after a cycle
+  time `Tc`; a newborn cell re-enters the cycle with probability `theta` or
+  becomes quiescent. Quiescent cells re-enter the cycle at rate `gamma` or
+  die naturally at rate `muq`. Given the doubling time `Td`, `Tc`, the
+  growth fraction `GF` (the patient's %Ki67+) and `gamma`, Appendix 2 gives
+  `Tpot = (Td / GF) (exp(ln2 Tc / Td) - 1)`,
+  `muq = ln2 (1/Tpot - 1/Td) / (1 - GF)` and
+  `theta = 0.5 exp(ln2 Tc / Td) - 0.5 gamma (2 - exp(ln2 Tc / Td)) / (muq + ln2/Td)`;
+  Appendix 1 eq. 4 gives the division rate `u = b / (exp(b Tc) - 1)`,
+  `b = ln2 / Td`.
+* **Treatment.** Each AC cycle leaves a fraction `Sp` of the sensitive
+  cycling cells and `Sq` of the sensitive quiescent cells alive; killed
+  cells enter the first of three dying stages and pass from stage to stage
+  at rate `k` before they are lost (the Simeoni method). In the packaged
+  model each cycle is a unit bolus into `depot_kpd`, which decays at a fixed
+  fast rate (100 per day); the kill hazard is `-log(Sp)` times the pulse, so
+  a whole cycle leaves exactly `Sp` of the cells.
+* **Resistance.** Level II adds a fraction `IniR` of resistant cells at the
+  start of treatment (`fsen = 1 - IniR`), or, in the alternative model, a
+  fraction `Rind` of the surviving sensitive cells becoming resistant at
+  each cycle. Level III instead switches the surviving fractions to `Sp2` /
+  `Sq2` after a shift time.
+
+The observation is the total of all live and dying-not-yet-lost cells,
+converted to volume by 1 cm^3 = 1e9 cells, with a Gaussian error on the
+natural-log volume.
+
+# Source trace
+
+| Quantity | Value (patient 6B) | Source |
+|---|---|---|
+| Model equations (growth, kill, dying stages, resistance) | -- | Appendix 1 and 2; Figure 1 |
+| `lrbase_tumor` (V0) | log(182.83) cm^3 | Additional file 1, sheets 'data' and 'growth': start volume 182.83 cm^3 (measured 179.59) |
+| `ltd` (Td) | log(30) day, fixed | Additional file 1, sheet 'growth'; Appendix 2 grid (30, 150, 10000) |
+| `ltc` (Tc) | log(8) day, fixed | Additional file 1, sheet 'growth'; Appendix 2 grid (2, 5, 8) |
+| `gf` (GF) | 0.37, fixed | Additional file 1, sheet 'growth'; Methods: GF from %Ki67+ |
+| `kqp` (gamma) | 0, fixed | Additional file 1, sheet 'growth'; Appendix 2 grid (0, 0.01) |
+| `lsp` (Sp) | log(0.0717) | Additional file 1, sheet 'drugs' |
+| `lsq` (Sq) | log(0.833) | Additional file 1, sheet 'drugs' |
+| `lsp2`, `lsq2`, `tshift` | = Sp, = Sq, 60 day (inert) | Table 1 (Level III); Results and Figure 2C (shift after 20 or 60 days) |
+| `lfsen` (1 - IniR) | log(1 - 0.00812) | Additional file 1, sheet 'drugs': initial resistant fraction |
+| `rind` (Rind) | 0, fixed | Additional file 1, sheet 'drugs': induced resistance 0 |
+| `ldamageTransit` (k) | log(0.5145) per day | Additional file 1, sheet 'drugs': cell loss delay |
+| `lkel` | log(100) per day, fixed | Not a paper parameter: kill-pulse decay rate |
+| `expSd` | 0.0787 | Additional file 1, sheet 'data': sigma; Methods: SD of the log-volume errors |
+| Dose days 0, 22, 43, 64, 85 | -- | Appendix 1; Additional file 1, sheet 'schedule' |
+
+# The authors' finite-difference scheme
+
+The authors' program does not integrate differential equations. It steps
+the pools forward one day at a time (Appendix 1): growth by the balance
+equations with the correction `z = (exp(b) - 1) / b`, the dying stages by
+`Nd1(t) = Nd1(t-1) - k Nd1(t-1)` and so on, then the kill on treatment
+days. The function below is a direct transcription of those equations. It
+is used here only to check the transcription against the numbers the
+program itself prints for patient 6B (sheet 'effect', the daily total of
+live and dying cells, and the resistant cells).
+
+```{r discrete}
+ubezio_discrete <- function(v0, td, tc, gf, gam, sp, sq, k, inir, rind = 0,
+                            sp2 = sp, sq2 = sq, tshift = Inf,
+                            days = 0:100, dose_days = c(0, 22, 43, 64, 85)) {
+  b <- log(2) / td
+  ebtc <- exp(b * tc)
+  u <- b / (ebtc - 1)
+  z <- (exp(b) - 1) / b
+  tpot <- td / gf * (ebtc - 1)
+  muq <- log(2) * (1 / tpot - 1 / td) / (1 - gf)
+  theta <- 0.5 * ebtc - 0.5 * gam * (2 - ebtc) / (muq + b)
+  grow <- function(p, q) {
+    c(
+      p + 2 * theta * u * p * z - u * p * z + gam * q * z,
+      q + 2 * (1 - theta) * u * p * z - muq * q * z - gam * q * z
+    )
+  }
+  p <- v0 * gf * (1 - inir)
+  q <- v0 * (1 - gf) * (1 - inir)
+  rp <- v0 * gf * inir
+  rq <- v0 * (1 - gf) * inir
+  dying <- c(0, 0, 0)
+  out <- vector("list", length(days))
+  for (i in seq_along(days)) {
+    day <- days[i]
+    if (day > 0) {
+      s <- grow(p, q)
+      p <- s[1]
+      q <- s[2]
+      r <- grow(rp, rq)
+      rp <- r[1]
+      rq <- r[2]
+      dying <- c(
+        dying[1] - k * dying[1],
+        dying[2] + k * dying[1] - k * dying[2],
+        dying[3] + k * dying[2] - k * dying[3]
+      )
+    }
+    if (day %in% dose_days) {
+      s_p <- if (day >= tshift) sp2 else sp
+      s_q <- if (day >= tshift) sq2 else sq
+      dying[1] <- dying[1] + p * (1 - s_p) + q * (1 - s_q)
+      rp <- rp + p * s_p * rind
+      rq <- rq + q * s_q * rind
+      p <- p * s_p * (1 - rind)
+      q <- q * s_q * (1 - rind)
+    }
+    out[[i]] <- data.frame(
+      time = day, cycling = p, quiescent = q, resistant = rp + rq,
+      dying = sum(dying), total = p + q + rp + rq + sum(dying)
+    )
+  }
+  do.call(rbind, out)
+}
+
+# Patient 6B, full precision as stored in Additional file 1.
+p6b <- list(
+  v0 = 182.83035656237173, td = 30, tc = 8, gf = 0.37, gam = 0,
+  sp = 0.071680137771371152, sq = 0.83322729063981427,
+  k = 0.51453754771340121, inir = 0.0081185461778048775
+)
+disc <- do.call(ubezio_discrete, p6b)
+
+# Daily totals printed by the program for patient 6B (sheet 'effect',
+# 'Total' and the two resistant columns), converted to cm^3.
+key_day <- c(0, 1, 2, 4, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 100)
+key_vol <- c(182.8303566, 180.5140501, 178.2866647, 146.8712068, 95.59680652, 75.35768303, 68.08204793, 46.04591679, 36.10870731, 31.05987331, 23.41395502, 19.84294392, 18.0988654, 15.77797664, 15.22671591, 15.59526162, 15.9659427, 17.58487105)
+key_res <- c(1.484316692, 1.519010951, 1.554516148, 1.628035626, 1.785670142, 2.099140797, 2.467640569, 2.900829705, 3.410064286, 4.008693932, 4.712411758, 5.539665776, 6.512142504, 7.655335486, 8.999213603, 10.57900671, 12.43612919, 14.96097476)
+
+chk_key <- disc[match(key_day, disc$time), ]
+stopifnot(
+  max(abs(chk_key$total / key_vol - 1)) < 1e-8,
+  max(abs(chk_key$resistant / key_res - 1)) < 1e-8
+)
+```
+
+The transcription reproduces the program to the ten significant digits it
+was copied at, which confirms the reading of Appendix 1 (including the
+order: growth step first, then the kill on a treatment day). The paper's
+statement that the slowest permitted dying rate, k = 0.5, needs 14 days to
+lose 99% of the dying cells is a property of this daily scheme: a cell needs
+three successes of probability k, so
+
+```{r k-statement}
+lost_14_daily <- pnbinom(14 - 3, size = 3, prob = 0.5)
+# The continuous-time chain of the packaged model at the same k:
+lost_14_continuous <- pgamma(14, shape = 3, rate = 0.5)
+days_99_continuous <- qgamma(0.99, shape = 3, rate = 0.5)
+c(lost_14_daily, lost_14_continuous, days_99_continuous)
+stopifnot(
+  lost_14_daily > 0.99,
+  lost_14_continuous < 0.99,
+  abs(days_99_continuous - 16.8) < 0.05
+)
+```
+
+## Residual error model
+
+The program reports a log-likelihood of 4.02296 for patient 6B ('data'
+sheet, "max lik"). The Gaussian log-likelihood of the natural-log volumes
+around the discrete fit, with the deposited sigma, reproduces it, which
+confirms that the error is on the natural-log scale and that `expSd` is a
+standard deviation:
+
+```{r loglik}
+# Patient 6B data (Additional file 1, sheet 'data': day and ln(volume)).
+obs <- data.frame(
+  time = c(0, 29, 36, 57, 64, 71, 78, 85),
+  ln_vol = c(5.19068, 3.81771, 3.65842, 3.10906, 2.64617, 2.83908, 2.83908, 2.83908)
+)
+fit_disc <- disc$total[match(obs$time, disc$time)]
+ll <- sum(dnorm(obs$ln_vol, log(fit_disc), 0.0787399861495055, log = TRUE))
+ll
+stopifnot(abs(ll - 4.02295721102568) < 1e-6)
+# Root-mean-square log residual of the deposited fit (the maximum-likelihood
+# SD for these structural parameters), compared with the stored sigma.
+rms_res <- sqrt(mean((obs$ln_vol - log(fit_disc))^2))
+rms_res
+stopifnot(abs(rms_res - 0.118) < 0.0005)
+```
+
+# Packaged model versus the authors' scheme
+
+The packaged model is the continuous-time form of the same equations: the
+growth rates are the Bertuzzi-Gandolfi rates that the daily scheme
+discretises, and `k` is the dying-stage rate constant of the Simeoni chain.
+Between cycles the two forms agree for balanced growth by construction (the
+`z` correction makes the daily step exact for the doubling time). They
+differ in the days just after a cycle, where a one-day step with k ~ 0.5
+is a coarse approximation of first-order decay.
+
+```{r solve-6b}
+mod <- readModelDb("Ubezio_2008_cyclophosphamide_doxorubicin")
+dose_days <- c(0, 22, 43, 64, 85)
+ev <- rxode2::et(amt = 1, time = dose_days, cmt = "depot_kpd") |>
+  rxode2::et(seq(0, 100, by = 0.25), cmt = "cycling_cells")
+sim <- rxode2::rxSolve(mod, events = ev, rtol = 1e-10, atol = 1e-10) |>
+  as.data.frame()
+# At a dosing time keep the row after the dose (the kill pulse has not
+# acted yet, so both rows are equal up to the solver tolerance).
+sim <- sim[!duplicated(sim$time, fromLast = TRUE), ]
+
+cmp <- disc |>
+  dplyr::select(time, total) |>
+  dplyr::inner_join(dplyr::select(sim, time, tumor_vol), by = "time") |>
+  dplyr::mutate(pct_diff = 100 * (tumor_vol / total - 1))
+summary(cmp$pct_diff)
+stopifnot(
+  abs(median(cmp$pct_diff)) < 5,
+  max(abs(cmp$pct_diff)) < 15
+)
+```
+
+```{r cmp-table}
+cmp |>
+  dplyr::filter(time %in% c(0, 2, 4, 8, 15, 22, 29, 36, 43, 57, 64, 71, 85, 100)) |>
+  dplyr::mutate(dplyr::across(c(total, tumor_vol, pct_diff), ~ signif(.x, 4))) |>
+  dplyr::rename(
+    "Day" = time,
+    "Authors' scheme (cm^3)" = total,
+    "Packaged model (cm^3)" = tumor_vol,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable()
+```
+
+The two agree to within a few per cent over the whole course, well inside
+the fitted residual SD of about 8% on the log scale. The largest differences
+fall in the first week after a cycle, when the daily scheme holds all
+freshly killed cells for at least three whole days.
+
+# Replicating Figure 2B
+
+Figure 2B shows the patient's volumes with the fitted total and the
+cycling, quiescent and resistant pools. The paper's text says that the
+resistant subpopulation "eventually became prevalent (more than 80%
+resistant cells by day 100)".
+
+```{r fig2b, fig.width = 7, fig.height = 4.5}
+pools <- sim |>
+  dplyr::transmute(
+    time,
+    Fit = tumor_vol,
+    # As in the program's 'effect' sheet, the proliferant and quiescent
+    # curves include the resistant cells of each kind.
+    Proliferant = cycling_cells + cycling_cells_resistant,
+    Quiescent = quiescent_cells + quiescent_cells_resistant,
+    Resistant = cycling_cells_resistant + quiescent_cells_resistant
+  ) |>
+  tidyr::pivot_longer(-time, names_to = "pool", values_to = "vol")
+
+ggplot(pools, aes(time, vol, colour = pool, linetype = pool == "Resistant")) +
+  geom_line() +
+  geom_point(
+    data = obs, aes(time, exp(ln_vol)), inherit.aes = FALSE, size = 2
+  ) +
+  geom_vline(xintercept = dose_days, colour = "grey80", linetype = 3) +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(0.1, 1000)) +
+  scale_linetype_manual(values = c(1, 2), guide = "none") +
+  labs(
+    x = "Day", y = "Number of cells x 1e9 (cm^3)", colour = NULL,
+    title = "Patient 6B (Figure 2B time course)",
+    caption = "Replicates Figure 2B of Ubezio 2008 with the deposited patient 6B parameters."
+  ) +
+  theme_bw()
+
+res_frac_100 <- with(
+  sim[sim$time == 100, ],
+  (cycling_cells_resistant + quiescent_cells_resistant) / tumor_vol
+)
+res_frac_100
+stopifnot(res_frac_100 > 0.8)
+```
+
+The figure reproduces the published panel: the proliferant curve collapses
+at the first cycle and then follows the growing resistant cycling cells, the
+quiescent cells make up most of the tumour, and the resistant pool (dashed)
+starts near 1.5 cm^3 and makes up more than 80% of the tumour by day 100,
+as the paper describes.
+
+# Mechanistic checks
+
+With `gamma = 0`, sensitive cycling cells grow at exactly the doubling
+rate `b = ln2 / Td`, since `(2 theta - 1) u = b`. A cycle therefore
+multiplies them by `Sp exp(b dt)` across an interval `dt` that brackets
+the kill pulse, which pins the kill encoding. The total of live and dying
+cells must not jump at a cycle, because killed cells are moved to the
+first dying stage, not removed.
+
+```{r mechanistic}
+ev_chk <- rxode2::et(amt = 1, time = 22, cmt = "depot_kpd") |>
+  rxode2::et(c(21.999, 22.5), cmt = "cycling_cells")
+chk <- rxode2::rxSolve(mod, events = ev_chk, rtol = 1e-12, atol = 1e-12) |>
+  as.data.frame()
+chk <- chk[!duplicated(chk$time, fromLast = TRUE), ]
+kgrow <- log(2) / 30
+ratio <- chk$cycling_cells[chk$time == 22.5] / chk$cycling_cells[chk$time == 21.999]
+c(observed = ratio, expected = 0.071680137771371152 * exp(kgrow * 0.501))
+stopifnot(abs(ratio / (0.071680137771371152 * exp(kgrow * 0.501)) - 1) < 1e-6)
+
+# Total cells just before and 0.05 day after a cycle: the only change is
+# growth and dying-stage loss over 0.05 day, well under 1%.
+ev_tot <- rxode2::et(amt = 1, time = 22, cmt = "depot_kpd") |>
+  rxode2::et(c(21.999, 22.05), cmt = "cycling_cells")
+tot <- rxode2::rxSolve(mod, events = ev_tot, rtol = 1e-12, atol = 1e-12) |>
+  as.data.frame()
+tot <- tot[!duplicated(tot$time, fromLast = TRUE), ]
+stopifnot(abs(tot$tumor_vol[2] / tot$tumor_vol[1] - 1) < 0.01)
+```
+
+## Drug-induced resistance
+
+In the alternative resistance model a fraction `Rind` of the surviving
+sensitive cells becomes resistant at each cycle. One cycle must then leave
+`Sp (1 - Rind)` of the sensitive cycling cells and move `Sp Rind` of them to
+the resistant pool. The check uses the Table 3 mean `Rind = 0.33` on a
+tumour with no initial resistance.
+
+```{r rind}
+mod_rind <- mod |>
+  rxode2::ini(rind = 0.33, lfsen = 0)
+chk_r <- rxode2::rxSolve(mod_rind, events = ev_chk, rtol = 1e-12, atol = 1e-12) |>
+  as.data.frame()
+chk_r <- chk_r[!duplicated(chk_r$time, fromLast = TRUE), ]
+grow_f <- exp(kgrow * 0.501)
+before <- chk_r[chk_r$time == 21.999, ]
+after <- chk_r[chk_r$time == 22.5, ]
+sens_ratio <- after$cycling_cells / before$cycling_cells
+res_gain <- after$cycling_cells_resistant / before$cycling_cells
+c(
+  sensitive = sens_ratio / grow_f, expected_sensitive = 0.0717 * (1 - 0.33),
+  resistant = res_gain / grow_f, expected_resistant = 0.0717 * 0.33
+)
+stopifnot(
+  abs(sens_ratio / (0.071680137771371152 * 0.67 * grow_f) - 1) < 1e-6,
+  # The transfer happens during the 0.05-day pulse, so the moved cells
+  # grow for slightly less than the whole interval.
+  abs(res_gain / (0.071680137771371152 * 0.33 * grow_f) - 1) < 1e-3
+)
+```
+
+# Level III: a sensitivity shift (Figure 2C parameters)
+
+Figure 2C shows a Level III fit with `Sp = 0.43`, `Sq = 0.98` up to day 60
+and `Sp2 = 0.004`, `Sq2 = 0.98` after it, `k = 0.50`. The paper does not
+print that patient's growth type, Ki67 or start volume, so the sketch
+below keeps patient 6B's growth parameters, sets no resistance and starts
+from 35 cm^3, read from the first data point of Figure 2C. It is an
+illustration of the Level III switch, not a reproduction of that patient.
+
+```{r level3, fig.width = 7, fig.height = 4}
+mod_l3 <- mod |>
+  rxode2::ini(
+    lrbase_tumor = log(35), lsp = log(0.43), lsq = log(0.98),
+    lsp2 = log(0.004), lsq2 = log(0.98), tshift = 60,
+    ldamageTransit = log(0.50), lfsen = 0
+  )
+sim_l3 <- rxode2::rxSolve(mod_l3, events = ev, rtol = 1e-8, atol = 1e-8) |>
+  as.data.frame()
+sim_l3 <- sim_l3[!duplicated(sim_l3$time, fromLast = TRUE), ]
+
+# The cycling pool shrinks by about 57% (1 - 0.43) at each of the first
+# three cycles and by more than 99% at the fourth (day 64), as the
+# Figure 2C narrative states.
+drop_at <- function(d) {
+  sim_l3$cycling_cells[which.min(abs(sim_l3$time - (d + 1)))] /
+    sim_l3$cycling_cells[which.min(abs(sim_l3$time - d))]
+}
+drops <- vapply(c(22, 43, 64), drop_at, numeric(1))
+drops
+stopifnot(drops[1] < 0.5, drops[2] < 0.5, drops[3] < 0.01)
+
+sim_l3 |>
+  dplyr::transmute(
+    time,
+    Fit = tumor_vol, Proliferant = cycling_cells, Quiescent = quiescent_cells
+  ) |>
+  tidyr::pivot_longer(-time, names_to = "pool", values_to = "vol") |>
+  ggplot(aes(time, vol, colour = pool)) +
+  geom_line() +
+  geom_vline(xintercept = dose_days, colour = "grey80", linetype = 3) +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(0.01, 100)) +
+  labs(
+    x = "Day", y = "Number of cells x 1e9 (cm^3)", colour = NULL,
+    caption = "Level III illustration with the Figure 2C surviving fractions (growth parameters of patient 6B)."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Individual fit, not a population model.** The paper fits each patient
+  separately and publishes no typical values or between-patient
+  variability. `ini()` carries the complete parameter set of patient 6B,
+  the worked example stored in the authors' program; its data are the
+  Figure 2B time course. There are no random effects.
+* **The packaged values are the program's, not the Figure 2B caption's.**
+  The caption of Figure 2B gives `Sp = 0.04`, `Sq = 0.90`, `IniR = 0.01`,
+  `k = 0.83` for the same patient but not the growth type or start volume.
+  The deposited program holds `Sp = 0.0717`, `Sq = 0.833`, `IniR = 0.0081`,
+  `k = 0.515` together with `Td = 30`, `Tc = 8`, `GF = 0.37`, `gamma = 0`
+  and `V0 = 182.83`. Only the deposited set is complete, so it is the one
+  packaged. Its residual SD (0.0787) is the value stored with it; the
+  root-mean-square log residual of this fit is 0.118, so the stored sigma
+  is not the maximum-likelihood value for these structural parameters.
+* **Continuous time instead of the daily finite-difference scheme.** The
+  authors' program steps the pools forward one day at a time; the packaged
+  model integrates the continuous-time equations, with `k` used as the
+  first-order rate constant of each dying stage. For patient 6B the
+  packaged model and the transcribed daily scheme differ by a few per cent
+  (median and maximum shown above), and most in the week after a cycle.
+  One consequence: with `k = 0.5` the continuous chain loses 99% of the
+  dying cells in about 17 days rather than the 14 days the paper quotes for
+  its daily scheme.
+* **Kill as a short pulse.** The paper applies each cycle's kill
+  instantaneously. The packaged model gives each cycle as a unit bolus
+  into `depot_kpd` that decays at a fixed 100 per day; 99% of the kill
+  happens within 0.05 day, and the integrated hazard leaves exactly `Sp` /
+  `Sq`. The relative dose (bolus amount) scales the log surviving fraction,
+  `S(d) = S^d`, which is the dose rule in the program's 'drugs' sheet; the
+  paper itself only uses full doses.
+* **Induced resistance.** The Appendix 1 equation for resistant quiescent
+  cells contains a stray factor `Rs` and uses `Nq(t+)` on the right-hand
+  side; the packaged model follows the cycling-cell equation, moving
+  `Nq Sq Rind` of the quiescent cells to the resistant pool. Likewise the
+  first dying-stage equation is printed with `Nd(t-)` where the program
+  uses the first-stage count `Nd1(t-)`.
+* **Level III.** For patient 6B (a Level II fit) `Sp2 = Sp`, `Sq2 = Sq` and
+  the shift time is inert. When using Level III, cycles given at or after
+  `tshift` use `Sp2` / `Sq2`.
+* **Growth fraction as a parameter.** The paper fixes GF to each patient's
+  %Ki67+ at the start of treatment; the packaged model carries it as the
+  fixed parameter `gf` rather than as a covariate.
+* **No NCA.** The model has no drug concentrations; the validation above
+  replaces the usual PKNCA section with checks against the authors'
+  program output, its likelihood, the mechanistic identities of the kill
+  and the published narrative.

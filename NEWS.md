@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Huang 2008 butyrylcholinesterase-albumin fusion and tetramer comparator ([doi:10.1186/1472-6750-8-50](https://doi.org/10.1186/1472-6750-8-50)) -- juvenile pigs after a single 10 mg/kg IV dose.
+- Add Ubezio 2008 cyclophosphamide + doxorubicin tumour cell kill and resistance ([doi:10.1186/1471-2407-8-201](https://doi.org/10.1186/1471-2407-8-201)) -- women with large operable breast cancer on pre-operative chemotherapy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
