@@ -1,0 +1,491 @@
+---
+title: "Hepatitis B and delta virus dynamics (de Sousa 2010)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hepatitis B and delta virus dynamics (de Sousa 2010)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 3.2)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("deSousa_2010_hdv"))$reference`
+* Description: `r rxode2::rxode(readModelDb("deSousa_2010_hdv"))$description`
+* Article: <https://doi.org/10.1371/journal.pone.0012512>
+
+de Sousa and Cunha (2010) built the first mathematical model of hepatitis
+delta virus (HDV) infection. HDV is a satellite of hepatitis B virus (HBV):
+it can only make new virions in a hepatocyte that also carries HBV. The model
+has six states: uninfected hepatocytes `x`, hepatocytes infected with HBV only
+`y1`, with HDV only `y2` or with both `y3`, and the HBV and HDV viral loads
+`v1` and `v2`. Infection follows mass action with the viral load; HBV virions
+come from `y1` and `y3`, HDV virions only from `y3`. Antiviral therapy adds two
+constant efficacies during a treatment window: `eta` blocks new infections
+(interferon-alpha) and `epsilon` blocks HBV virion production (lamivudine).
+
+The paper is a simulation study. Nothing was fitted to patient data, so the
+packaged model is deterministic: it carries no between-subject variability and
+no residual error.
+
+# Population
+
+No patients were studied. The model describes a theoretical adult with
+hepatitis B whose liver holds 1e12 hepatocytes and whose blood volume is
+6000 mL (Table 1). All rate constants are HBV values from Tsiang and Gibbs
+(paper reference 24), assumed to apply to HDV too. Two infection scenarios are
+simulated: **co-infection**, where HBV and HDV are inoculated together at
+time 0, and **super-infection**, where HDV is inoculated 200 days into an HBV
+infection. The figures use inocula of 400 copies/mL of each virus.
+
+```{r population}
+str(readModelDb("deSousa_2010_hdv")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source in
+`inst/modeldb/therapeuticArea/deSousa_2010_hdv.R`. The table collects them.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `ncell_liver` | 1e12 cells | Table 1, 'Liver cell number' |
+| `vblood` | 6000 mL | Table 1, 'Blood volume' |
+| `frac_mitosis` | 0.003 /day | Table 1, 'Cell division rate' 0.3%/day |
+| `target(0)` = `ncell_liver / vblood` | 1.67e8 cells/mL (printed 1.7e8) | Methods, x(0) = 1e12 / 6000 |
+| `ksyn_target` = `frac_mitosis * ncell_liver / vblood` | 5e5 cells/mL/day | Methods, lambda = 0.003 x 1e12 / 6000 |
+| `kdeath_target` = `ksyn_target / target(0)` | 0.003 /day | Methods, lambda - delta x(0) = 0; Table 1 'Liver cells half-life' 231 days |
+| `kinf_hbv`, `kinf_hdv` | 4e-10 mL/copies/day | Table 1, 'Infection rate'; Methods b_j = 4e-10 |
+| `kprod_hbv`, `kprod_hdv` | 6.24 copies/cell/day | Table 1, 'Viral production rate'; Methods k1 = k2 = 6.24 |
+| `frac_prod_hbv_coinf` (c) | 1 (explored 0.1 to 1) | Methods, k3 = c x k1, c = 0.1(0.1)1; therapy section c = 1 |
+| `lifespan_infected_*` (1/d_i) | 20 days (explored 10-100) | Methods, d_i^-1 in {10, 15, 20, 50, 100}; therapy section |
+| `lifespan_virus_*` (1/u_j) | 92 hours (explored 15-92) | Methods, u_j^-1 in {15, 24, 37, 92}/24 days; therapy section |
+| `eff_infect` (eta) | 0 (0.3, 0.7 or 0.9 with interferon) | Methods, antiviral therapy model |
+| `eff_prod_hbv` (epsilon) | 0 (0.95 with lamivudine) | Methods, antiviral therapy model |
+| `tstart_ther` | 700 days | dashed therapy lines of Figures 11-15 |
+| `dur_ther` | 168 days | Methods, therapy for 168 days |
+| `d/dt` system | -- | Methods, equation system (1); HBV-only system (2); antiviral system (unnumbered) |
+
+# Simulation helper
+
+One solve per scenario. The inocula are boluses of viral load into the virion
+states; a super-infection doses HDV on day 200.
+
+```{r helper}
+mod <- rxode2::rxode2(readModelDb("deSousa_2010_hdv"))
+
+# Life-spans are set jointly for the three infected-cell pools and the two
+# virion pools, as in the paper.
+scenario_params <- function(cell_days, virion_hours, c = 1, eps = 0, eta = 0) {
+  c(
+    lifespan_infected_hbv = cell_days,
+    lifespan_infected_hdv = cell_days,
+    lifespan_infected_hbv_hdv = cell_days,
+    lifespan_virus_hbv = virion_hours,
+    lifespan_virus_hdv = virion_hours,
+    frac_prod_hbv_coinf = c,
+    eff_prod_hbv = eps,
+    eff_infect = eta
+  )
+}
+
+scenario_events <- function(hdv_time, obs_times) {
+  dplyr::bind_rows(
+    data.frame(id = 1L, time = 0, amt = 400, cmt = "virus_hbv", evid = 1L),
+    data.frame(id = 1L, time = hdv_time, amt = 400, cmt = "virus_hdv", evid = 1L),
+    data.frame(id = 1L, time = obs_times, amt = 0, cmt = "virus_hbv", evid = 0L)
+  ) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+run_scenario <- function(label, cell_days, virion_hours, c = 1, eps = 0, eta = 0,
+                         hdv_time = 200, tend = 1000, by = 1) {
+  ev <- scenario_events(hdv_time, seq(0, tend, by = by))
+  sim <- rxode2::rxSolve(
+    mod, ev,
+    params = scenario_params(cell_days, virion_hours, c, eps, eta),
+    atol = 1e-12, rtol = 1e-10, maxsteps = 1e6
+  )
+  as.data.frame(sim) |>
+    dplyr::mutate(scenario = label)
+}
+
+state_labels <- c(
+  target = "Uninfected", infected_hbv = "HBV", infected_hdv = "HDV",
+  infected_hbv_hdv = "HBV+HDV", virus_hbv = "HBV", virus_hdv = "HDV"
+)
+
+plot_scenario <- function(sim, title) {
+  sim |>
+    dplyr::select(time, target, infected_hbv, infected_hdv, infected_hbv_hdv, virus_hbv, virus_hdv) |>
+    tidyr::pivot_longer(-time, names_to = "state", values_to = "value") |>
+    dplyr::mutate(
+      panel = dplyr::case_when(
+        state == "target" ~ "Uninfected cells (cells/mL)",
+        grepl("^infected", state) ~ "Infected cells (cells/mL)",
+        TRUE ~ "Viral load (copies/mL)"
+      ),
+      panel = factor(panel, levels = c("Uninfected cells (cells/mL)", "Infected cells (cells/mL)", "Viral load (copies/mL)")),
+      series = state_labels[state],
+      # Log axes: values below 1e-2 (cleared infection) are clipped as the
+      # paper's axes are.
+      value = ifelse(value < 1e-2, NA_real_, value)
+    ) |>
+    ggplot(aes(time, value, colour = series)) +
+    geom_line(na.rm = TRUE) +
+    facet_wrap(~panel, scales = "free_y") +
+    scale_y_log10() +
+    labs(x = "Time (days)", y = NULL, colour = NULL, title = title)
+}
+```
+
+# Equilibria
+
+Before infection the liver is at equilibrium, `x = lambda / delta`. With HBV
+alone (system (2)) the chronic equilibrium is
+`x* = d1 u1 / (b1 k1)`, `v1* = (lambda - delta x*) / (b1 x*)` and
+`y1* = u1 v1* / k1`. A long HBV-only solve must land on these closed forms;
+both sides use the same parameters, so the agreement is numerical.
+
+```{r equilibria}
+p <- readModelDb("deSousa_2010_hdv")()$theta
+lambda <- p[["frac_mitosis"]] * p[["ncell_liver"]] / p[["vblood"]]
+x0 <- p[["ncell_liver"]] / p[["vblood"]]
+delta <- lambda / x0
+
+hbv_equilibrium <- function(cell_days, virion_hours) {
+  d1 <- 1 / cell_days
+  u1 <- 24 / virion_hours
+  x <- d1 * u1 / (p[["kinf_hbv"]] * p[["kprod_hbv"]])
+  v1 <- (lambda - delta * x) / (p[["kinf_hbv"]] * x)
+  c(target = x, infected_hbv = u1 * v1 / p[["kprod_hbv"]], virus_hbv = v1)
+}
+
+# HDV inoculated after the end of the window: an HBV-only infection.
+hbv_only <- run_scenario("HBV only", 15, 92, hdv_time = 5000, tend = 4000, by = 50)
+closed <- hbv_equilibrium(15, 92)
+last <- hbv_only[hbv_only$time == 4000, names(closed)]
+eq_check <- data.frame(
+  state = names(closed),
+  closed_form = signif(closed, 4),
+  simulated = signif(unlist(last), 4)
+)
+knitr::kable(eq_check, row.names = FALSE)
+stopifnot(
+  abs(lambda - 5e5) < 1,
+  abs(delta - 0.003) < 1e-9,
+  all(abs(unlist(last) / closed - 1) < 1e-4)
+)
+```
+
+# Super-infection without therapy (Figures 2-8)
+
+The paper's Figures 2-4 show that short virion and cell life-spans let HDV die
+out after it is inoculated on day 200, which is not seen clinically; Figure 3
+(cells 15 days, virions 92 hours) and Figure 7 (cells 20 days, virions
+92 hours) show HDV establishing. "10% inhibition" of HBV production in
+co-infected cells is `c = 0.9`.
+
+```{r figure-2}
+fig2 <- run_scenario("Figure 2", 10, 92, c = 0.9)
+plot_scenario(fig2, "Figure 2: cells 10 d, virions 92 h, c = 0.9 (super-infection)")
+```
+
+```{r figure-3}
+fig3 <- run_scenario("Figure 3", 15, 92, c = 0.9)
+plot_scenario(fig3, "Figure 3: cells 15 d, virions 92 h, c = 0.9 (super-infection)")
+```
+
+```{r figure-4}
+fig4 <- run_scenario("Figure 4", 15, 37, c = 0.9)
+plot_scenario(fig4, "Figure 4: cells 15 d, virions 37 h, c = 0.9 (super-infection)")
+```
+
+```{r figure-6-7}
+fig6 <- run_scenario("Figure 6", 20, 92, c = 0.1)
+plot_scenario(fig6, "Figure 6: cells 20 d, virions 92 h, c = 0.1 (super-infection)")
+fig7 <- run_scenario("Figure 7", 20, 92, c = 1)
+plot_scenario(fig7, "Figure 7: cells 20 d, virions 92 h, no inhibition (super-infection)")
+```
+
+Values read by the maintainers from the published panels (log axes, so to
+within roughly a factor of two) against the packaged model:
+
+```{r super-check}
+at <- function(sim, t, col) sim[[col]][sim$time == t]
+super_check <- dplyr::tribble(
+  ~quantity, ~published, ~model,
+  "Fig 3: HBV viral-load peak (copies/mL)", 2e9, max(fig3$virus_hbv),
+  "Fig 3: day of HBV peak", 40, fig3$time[which.max(fig3$virus_hbv)],
+  "Fig 3: uninfected-cell nadir (cells/mL)", 5e5, min(fig3$target),
+  "Fig 3: HBV viral load, day 1000 (copies/mL)", 1.5e8, at(fig3, 1000, "virus_hbv"),
+  "Fig 3: HDV viral load, day 1000 (copies/mL)", 5e7, at(fig3, 1000, "virus_hdv"),
+  "Fig 7: HDV viral load, day 1000 (copies/mL)", 1.3e8, at(fig7, 1000, "virus_hdv"),
+  "Fig 7: uninfected cells, day 1000 (cells/mL)", 3.5e6, at(fig7, 1000, "target")
+) |>
+  dplyr::mutate(ratio = signif(model / published, 3), model = signif(model, 3))
+knitr::kable(super_check)
+
+stopifnot(
+  # A transcription error in a rate constant moves these by orders of
+  # magnitude; a factor of 2 is the read-off precision of a log axis.
+  all(abs(log10(super_check$ratio)) < log10(2)),
+  # Figures 2 and 4: HDV dies out after super-infection.
+  at(fig2, 1000, "virus_hdv") < 1,
+  at(fig4, 1000, "virus_hdv") < 1
+)
+```
+
+The Discussion states that with strong inhibition of HBV production in
+co-infected cells (Figure 6, `c = 0.1`) the HDV-infected cells and the HDV
+viral load overtake their HBV counterparts, which does not happen without
+inhibition (Figure 7, `c = 1`):
+
+```{r inhibition-check}
+inhibition_check <- data.frame(
+  figure = c("Figure 6 (c = 0.1)", "Figure 7 (c = 1)"),
+  hbv_only_cells = signif(c(at(fig6, 1000, "infected_hbv"), at(fig7, 1000, "infected_hbv")), 3),
+  hdv_only_cells = signif(c(at(fig6, 1000, "infected_hdv"), at(fig7, 1000, "infected_hdv")), 3),
+  coinfected_cells = signif(c(at(fig6, 1000, "infected_hbv_hdv"), at(fig7, 1000, "infected_hbv_hdv")), 3),
+  hbv_load = signif(c(at(fig6, 1000, "virus_hbv"), at(fig7, 1000, "virus_hbv")), 3),
+  hdv_load = signif(c(at(fig6, 1000, "virus_hdv"), at(fig7, 1000, "virus_hdv")), 3)
+)
+knitr::kable(inhibition_check)
+stopifnot(
+  at(fig6, 1000, "infected_hdv") > at(fig6, 1000, "infected_hbv"),
+  at(fig6, 1000, "virus_hdv") > at(fig6, 1000, "virus_hbv"),
+  at(fig7, 1000, "infected_hdv") < at(fig7, 1000, "infected_hbv"),
+  at(fig7, 1000, "virus_hdv") < at(fig7, 1000, "virus_hbv"),
+  at(fig7, 1000, "infected_hbv_hdv") > at(fig7, 1000, "infected_hbv")
+)
+```
+
+The Results add that above 80% inhibition the HDV-only cells outnumber the
+co-infected cells. In the model the two pools end within a few percent of each
+other at `c = 0.1`, with the co-infected pool slightly larger; the published
+Figure 6 panel shows the same two curves running together, so the statement
+is not reproduced as a strict ordering.
+
+# Minimum virion life-span for HDV persistence (Table 2)
+
+Table 2 gives, for each infected-cell life-span, the shortest virion life-span
+at which HDV establishes after super-infection. At the HBV-only equilibrium an
+HDV virion infects uninfected cells (which become co-infected with probability
+`b1 v1* / (d2 + b1 v1*)`) and HBV-infected cells, and each co-infected cell
+makes `k2 / d3` HDV virions, so HDV invades when
+
+`R = k2 / (d3 u2) * [b2 y1* + b2 x* b1 v1* / (d2 + b1 v1*) + b1 b2 x*] > 1`.
+
+```{r table-2}
+hdv_r <- function(virion_hours, cell_days) {
+  eq <- hbv_equilibrium(cell_days, virion_hours)
+  d <- 1 / cell_days
+  u <- 24 / virion_hours
+  b1 <- p[["kinf_hbv"]]
+  b2 <- p[["kinf_hdv"]]
+  p[["kprod_hdv"]] / (d * u) *
+    (b2 * eq[["infected_hbv"]] +
+      b2 * eq[["target"]] * b1 * eq[["virus_hbv"]] / (d + b1 * eq[["virus_hbv"]]) +
+      b1 * b2 * eq[["target"]])
+}
+threshold <- function(cell_days) {
+  uniroot(function(h) hdv_r(h, cell_days) - 1, c(5, 500))$root
+}
+tab2 <- data.frame(cell_days = c(10, 15, 20), published_hours = c(118, 60, 32))
+tab2$model_hours <- signif(sapply(tab2$cell_days, threshold), 3)
+
+# Confirm the threshold by simulation: HDV grows from its 400 copies/mL
+# inoculum just above it and decays just below it (day 3000).
+hdv_day3000 <- function(cell_days, virion_hours) {
+  s <- run_scenario("t2", cell_days, virion_hours, c = 0.9, tend = 3000, by = 3000)
+  s$virus_hdv[s$time == 3000]
+}
+tab2$hdv_at_1.1x <- signif(mapply(hdv_day3000, tab2$cell_days, 1.1 * tab2$model_hours), 3)
+tab2$hdv_at_0.9x <- signif(mapply(hdv_day3000, tab2$cell_days, 0.9 * tab2$model_hours), 3)
+tab2 |>
+  dplyr::rename(
+    "Cell life-span (days)" = cell_days,
+    "Table 2 minimum (hours)" = published_hours,
+    "Model threshold (hours)" = model_hours,
+    "HDV day 3000, 1.1 x threshold" = hdv_at_1.1x,
+    "HDV day 3000, 0.9 x threshold" = hdv_at_0.9x
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  all(abs(tab2$model_hours / tab2$published_hours - 1) < 0.1),
+  all(tab2$hdv_at_1.1x > 400),
+  all(tab2$hdv_at_0.9x < 400)
+)
+```
+
+The model thresholds are within 6% of Table 2 (about 125, 57 and 33 hours
+against the printed 118, 60 and 32), on both sides. The paper located its
+minimum values by inspecting simulations over a grid of virion life-spans
+(Figure 5) and does not state the criterion or the time horizon it used to
+call an infection established, so the analytic threshold is not expected to
+reproduce the printed numbers exactly.
+
+# Co-infection (Figures 9 and 10)
+
+```{r figure-9-10}
+fig9 <- run_scenario("Figure 9", 15, 92, c = 0.9, hdv_time = 0)
+plot_scenario(fig9, "Figure 9: cells 15 d, virions 92 h, c = 0.9 (co-infection)")
+fig10 <- run_scenario("Figure 10", 20, 92, c = 1, hdv_time = 0)
+plot_scenario(fig10, "Figure 10: cells 20 d, virions 92 h, no inhibition (co-infection)")
+```
+
+The Results state that co-infection reaches equilibrium within about 200 days,
+against about 550 days after HDV inoculation for super-infection (Figure 3),
+and that with no inhibition the co-infected cells are the largest infected
+pool, followed by HBV-only cells and then HDV-only cells (Figure 10):
+
+```{r coinfection-check}
+stopifnot(
+  # HDV viral load within a factor of 2 of its final value by day 200 in
+  # co-infection, but not by day 400 (200 days after inoculation) in
+  # super-infection.
+  abs(log10(at(fig9, 200, "virus_hdv") / at(fig9, 1000, "virus_hdv"))) < log10(2),
+  abs(log10(at(fig3, 400, "virus_hdv") / at(fig3, 1000, "virus_hdv"))) > log10(2),
+  at(fig10, 1000, "infected_hbv_hdv") > at(fig10, 1000, "infected_hbv"),
+  at(fig10, 1000, "infected_hbv") > at(fig10, 1000, "infected_hdv")
+)
+```
+
+# Antiviral therapy (Figures 11-15)
+
+Therapy runs for 168 days from day 700 in a super-infection with cells 20 days,
+virions 92 hours and no inhibition: lamivudine alone (`epsilon = 0.95`),
+interferon alone (`eta = 0.9`), and both with `eta` 0.9, 0.7 or 0.3.
+
+```{r therapy}
+therapy <- dplyr::bind_rows(
+  run_scenario("Figure 11: LMV", 20, 92, eps = 0.95, tend = 2000),
+  run_scenario("Figure 12: IFN 0.9", 20, 92, eta = 0.9, tend = 2000),
+  run_scenario("Figure 13: LMV + IFN 0.9", 20, 92, eps = 0.95, eta = 0.9, tend = 2000),
+  run_scenario("Figure 14: LMV + IFN 0.7", 20, 92, eps = 0.95, eta = 0.7, tend = 2000),
+  run_scenario("Figure 15: LMV + IFN 0.3", 20, 92, eps = 0.95, eta = 0.3, tend = 2000)
+)
+```
+
+```{r figures-11-15, fig.height = 4}
+therapy |>
+  dplyr::filter(time >= 700, time <= 868) |>
+  dplyr::select(scenario, time, virus_hbv, virus_hdv) |>
+  tidyr::pivot_longer(c(virus_hbv, virus_hdv), names_to = "virus", values_to = "load") |>
+  dplyr::mutate(virus = state_labels[virus]) |>
+  ggplot(aes(time, load, colour = virus)) +
+  geom_line() +
+  facet_wrap(~scenario) +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)", y = "Viral load (copies/mL)", colour = NULL,
+    title = "Figures 11-15, right panels: viral load during 168 days of therapy"
+  )
+```
+
+```{r figure-11-full}
+plot_scenario(
+  dplyr::filter(therapy, scenario == "Figure 11: LMV"),
+  "Figure 11, all panels: lamivudine from day 700 to day 868, then rebound"
+)
+```
+
+The Results and Discussion give the following numbers, which the model
+reproduces. End-of-therapy loads are printed as powers of ten, so they are
+compared as the order of magnitude, `floor(log10(load))`.
+
+```{r therapy-check}
+end_of <- function(label, col) at(dplyr::filter(therapy, scenario == label), 868, col)
+start_of <- function(label, col) at(dplyr::filter(therapy, scenario == label), 700, col)
+day_850 <- function(label, col) at(dplyr::filter(therapy, scenario == label), 850, col)
+
+order_check <- dplyr::tribble(
+  ~quantity, ~published_order, ~model,
+  "LMV alone: HDV at end of therapy", 5, end_of("Figure 11: LMV", "virus_hdv"),
+  "LMV alone: HBV at end of therapy", 4, end_of("Figure 11: LMV", "virus_hbv"),
+  "LMV + IFN 0.9: HDV at end of therapy", 4, end_of("Figure 13: LMV + IFN 0.9", "virus_hdv"),
+  "LMV + IFN 0.9: HBV at end of therapy", 3, end_of("Figure 13: LMV + IFN 0.9", "virus_hbv")
+) |>
+  dplyr::mutate(model_order = floor(log10(model)), model = signif(model, 3))
+knitr::kable(order_check)
+
+log_drop <- dplyr::tribble(
+  ~quantity, ~published_log10_drop, ~model_log10_drop,
+  "LMV alone: HBV, first 150 days", 4,
+  log10(start_of("Figure 11: LMV", "virus_hbv") / day_850("Figure 11: LMV", "virus_hbv")),
+  "IFN alone: HDV, first 150 days", 3,
+  log10(start_of("Figure 12: IFN 0.9", "virus_hdv") / day_850("Figure 12: IFN 0.9", "virus_hdv")),
+  "IFN alone: HBV, first 150 days", 1,
+  log10(start_of("Figure 12: IFN 0.9", "virus_hbv") / day_850("Figure 12: IFN 0.9", "virus_hbv"))
+) |>
+  dplyr::mutate(model_log10_drop = round(model_log10_drop, 2))
+knitr::kable(log_drop)
+
+ifn_hbv_min <- min(dplyr::filter(therapy, scenario == "Figure 12: IFN 0.9", time >= 700, time <= 868)$virus_hbv)
+
+stopifnot(
+  all(order_check$model_order == order_check$published_order),
+  # The Discussion gives these drops as 'about' whole logs.
+  all(abs(log_drop$model_log10_drop - log_drop$published_log10_drop) < 0.75),
+  # Discussion: with IFN alone HBV 'tends to stabilize at high levels
+  # (> 10^7 copies/mL)'.
+  ifn_hbv_min > 1e7,
+  # Results: as IFN efficacy falls the combination approaches LMV alone.
+  end_of("Figure 15: LMV + IFN 0.3", "virus_hdv") > end_of("Figure 14: LMV + IFN 0.7", "virus_hdv"),
+  end_of("Figure 14: LMV + IFN 0.7", "virus_hdv") > end_of("Figure 13: LMV + IFN 0.9", "virus_hdv"),
+  # Rebound after therapy stops, back to the pre-therapy equilibrium.
+  abs(log10(at(dplyr::filter(therapy, scenario == "Figure 11: LMV"), 2000, "virus_hdv") /
+    start_of("Figure 11: LMV", "virus_hdv"))) < 0.05
+)
+```
+
+# Assumptions and deviations
+
+* **Symbols for the therapy base case.** The therapy section prints the base
+  case as "d_i = 92 hours, u_j = 20 days", with the cell and virion symbols
+  swapped; Figures 7 and 10-15 and the rest of the Methods make clear that the
+  intended values are virion life-spans `1/u_j` of 92 hours and infected-cell
+  life-spans `1/d_i` of 20 days. These, with `c = 1`, are the packaged
+  defaults.
+* **Life-span parametrisation.** The paper specifies the death and clearance
+  rates through their inverses, the mean life-spans; the model does the same
+  (`lifespan_*`), with virion life-spans in hours converted to days in
+  `model()`. The paper always varies the three cell life-spans together and
+  the two virion life-spans together; the model allows them separately.
+* **Uninfected-cell initial value.** `target(0)` is `1e12 / 6000` =
+  1.667e8 cells/mL; the paper prints the rounded 1.7e8. The exact value is the
+  equilibrium of `lambda = 5e5` and `delta = 0.003`, which the paper defines
+  through the same quotient.
+* **Therapy timing.** The paper gives the therapy duration (168 days) and says
+  therapy began once the infection had reached equilibrium, without printing
+  the start day. Day 700 is read from the dashed therapy lines of Figures
+  11-15. The efficacies default to 0, so the window has no effect unless a
+  therapy is switched on.
+* **Simultaneous infection term.** The `b1 b2 min(v1, v2) x` term for an
+  uninfected cell infected by both viruses at once is encoded as printed. Its
+  units do not balance with the other infection terms and, with
+  `b1 b2 = 1.6e-19`, it is negligible in every scenario of the paper.
+* **Extra HBV inoculum at super-infection.** The paper also tried an extra HBV
+  inoculum equal to the HDV inoculum on day 200 and reports identical results;
+  it is not simulated here, but a dose into `virus_hbv` at the same time
+  reproduces it.
+* **Statements not reproduced exactly.** The Table 2 minimum virion
+  life-spans are reproduced to within 6%, not exactly, and the Results'
+  statement that HDV-only cells outnumber co-infected cells above 80%
+  inhibition holds only as a near-tie (see the sections above).
+* **No fitted data, no variability.** Values in the comparison tables above
+  were read by the maintainers from the paper's log-scale figure panels or
+  taken from its text; the paper reports no numerical outputs beyond Table 2
+  and the orders of magnitude quoted in the Results and Discussion.
+* **Solver.** The paper used Matlab 7.5; the solves here use tight tolerances
+  (`atol = 1e-12`, `rtol = 1e-10`) because the cell and virion states span
+  more than fifteen orders of magnitude.
