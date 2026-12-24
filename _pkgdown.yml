@@ -328,6 +328,8 @@ navbar:
         href: articles/Klein_2026_alprazolam.html
       - text: "Alteplase rat (Raigani 2017)"
         href: articles/Raigani_2017_mtpa.html
+      - text: "Aluminium pbpk (Hartung 2025)"
+        href: articles/Hartung_2025_aluminium_pbtk.html
       - text: "Alverine mouse (Cho 2026)"
         href: articles/Cho_2026_alverine_mouse.html
       - text: "Alvespimycin (Aregbe 2012)"
@@ -12661,6 +12663,7 @@ articles:
   - articles/Hartman_2021_ceftriaxone
   - articles/Hartman_2022_cefotaxime
   - articles/Hartmann_2026_nintedanib
+  - articles/Hartung_2025_aluminium_pbtk
   - articles/Harun_2019_cysticFibrosis
   - articles/Harwood_2025_tobramycin
   - articles/Hasegawa_2018_denosumab_bone_scale_reduction

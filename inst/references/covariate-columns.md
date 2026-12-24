@@ -29592,6 +29592,28 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Ibrahim_2026_paclitaxel_rodent.R` (founding example; joint rat-and-mouse paclitaxel PK model with every clearance and volume scaled by body weight to a 0.300 kg rat, where the indicator only switches the brain weight from 1.8 g x WT/0.300 for rats to a fixed 0.4 g for mice).
 - **Notes:** Strain is not encoded; a model whose mouse cohort differs by strain in a load-bearing way (e.g. a knockout or a xenograft host) should add a separate genotype or strain covariate rather than split this indicator. When body weight already carries most of the species difference through allometry, as in the founding example, the indicator may select only the few physiological constants that do not scale with weight; record which ones in `covariateData[[SPECIES_MOUSE]]$notes`. A `SPECIES_RAT` sibling should be registered when a model needs rat as a non-reference species.
 
+### SPECIES_RAT (**canonical for laboratory rat species indicator in cross-species / animal-to-human translation models**)
+- **Description:** 1 = the subject is a laboratory rat (*Rattus norvegicus*, any strain); 0 = the subject belongs to another species in the same model. Time-fixed per subject. A member of the `SPECIES_<NAME>` one-hot family; see `SPECIES_RABBIT` for the family conventions (mutual exclusivity, all-indicators-zero selects the reference species, per-species physiology).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general -- the rat is the standard rodent toxicology species and recurs in every interspecies scaling analysis. Reserved by name in the `SPECIES_RABBIT` and `SPECIES_MOUSE` Notes before this first use, so the name is not a fresh coinage.
+- **Reference category:** 0 (not a rat; in a model whose reference species is human, all `SPECIES_*` indicators equal to 0 selects the human parameter set).
+- **Source aliases:**
+  - `species` (categorical column, level "rat") -- decomposed into a binary indicator following the one-hot pattern of the `RACE_<GROUP>` family. Used in `Jeong_2021_metformin_mpbpk.R`.
+- **Example models:** `Jeong_2021_metformin_mpbpk.R` (selects the rat joint-fit metformin clearance 23.5 mL/min/kg from Jeong 2021 Table 3 together with the rat physiology of Supplementary Table S2: BW 0.25 kg, blood volume 15.3 mL, cardiac output 80.0 mL/min). `Hartung_2025_aluminium_pbpk.R` (1 = static Fischer-344 rat physiology, 0 = human dynamic ICRP age/sex physiology, in the joint aluminium PBTK model).
+- **Notes:** Strain (Sprague-Dawley, Wistar, ...) is not encoded; a model whose strains differ in a load-bearing way should add a strain covariate rather than splitting this indicator. Pairs with `SPECIES_MOUSE`.
+
+### NEWBORN_AL_BL (**canonical for the healthy-newborn baseline aluminium tissue-burden switch**)
+- **Description:** 1 = initialise the blood and tissue compartments at the literature healthy-newborn aluminium burden; 0 = start the compartments empty. Time-fixed per subject (an initial-condition switch, read only at time 0). Binary one-hot of the Monolix `BLMETHOD` categorical restricted to the two modes the paper actually simulates.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific -- the baseline burden and its correlated inter-individual distribution are specific to the Hartung aluminium PBTK model.
+- **Reference category:** 0 (no baseline; empty compartments).
+- **Source aliases:**
+  - `BLMETHOD` (categorical 0/1/2/3) -- Hartung 2025 MLXTRAN `new_al_pk_018_dynamic.txt`. `NEWBORN_AL_BL = 1` corresponds to `BLMETHOD = 2` (correlated log-normal newborn baseline, inter-individual SD 0.6); `NEWBORN_AL_BL = 0` to `BLMETHOD = 0` (no baseline). `zeroRe()` recovers the deterministic typical baseline `BLMETHOD = 1`.
+- **Example models:** `Hartung_2025_aluminium_pbpk.R` (from-birth 27Al human simulations set it to 1; 26Al tracer, rat and adult parenteral-nutrition simulations set it to 0).
+- **Notes:** When set to 1 the model presumes `AGE = 0` (the baseline amounts are the newborn-physiology burdens). The paper's rejected uncorrelated-organ variant (`BLMETHOD = 3`, five extra organ-specific baseline etas) is not represented, losing no published fidelity; documented in the model's vignette. A single shared correlated factor (one eta) scales all organ baselines together, matching the paper's assumption that a high initial burden in one organ implies a high burden in the others.
+
 ### CNSREG_PFC (**canonical for medial-prefrontal-cortex sampling-region indicator in regional-CNS PK-PD models**)
 - **Description:** 1 = the observation was sampled from the medial prefrontal cortex; 0 = it was sampled from the reference CNS region. Member of the `CNSREG_<region>` family, which identifies the anatomical central-nervous-system region (brain nucleus, cortical area, or spinal-cord segment) a per-observation measurement was taken from, in models that fit one joint structural model across several CNS sampling sites and let a region indicator select region-specific typical values. Per-observation rather than per-subject: a single animal commonly contributes one sample from each region.
 - **Units:** (binary)
@@ -32194,6 +32216,39 @@ is the experimental condition itself, held constant for the whole solve.
   - `SRslow` -- Kim 2019 formulation label (Tables 1-5).
 - **Example models:** `Kim_2019_sildenafil_dog.R` (in vivo Vmax/dose 0.219 1/h), `Kim_2019_sildenafil_dog_ivivc.R`, `Kim_2019_sildenafil_invitro.R` (in vitro Vmax/dose 0.124 1/h).
 - **Notes:** Sibling of `FORM_SILDENAFIL_SRFAST`, whose Notes apply here.
+
+### FORM_AL_IM_AH (**canonical for the intramuscular aluminium hydroxide adjuvant formulation indicator**)
+- **Description:** 1 = the aluminium-adjuvant dose was an intramuscular aluminium hydroxide formulation; 0 = any other adjuvant formulation. Per-dose-record indicator that selects the zero-order release duration `Tk0` of an adjuvant dose into the blood citrate compartment. Member of the `FORM_<drug>_<formulation>` one-hot family.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific -- the aluminium-adjuvant release durations are specific to the Hartung aluminium PBTK model.
+- **Reference category:** 0 (subcutaneous aluminium hydroxide gel when all three `FORM_AL_*` indicators are 0; `Tk0 = 9652.51 h`, absorption rate 0.0024864/day).
+- **Source aliases:**
+  - `depot(type=7)` -- Hartung 2025 MLXTRAN `new_al_pk_018_dynamic.txt` (`Tk0_im_AH = 8620.69 h`, absorption rate 0.002784/day).
+- **Example models:** `Hartung_2025_aluminium_pbpk.R`.
+- **Notes:** Mutually exclusive with `FORM_AL_SC_AHSITU` and `FORM_AL_IM_AP`; no dose record may set more than one `FORM_AL_*` indicator to 1. Zero-order absorption durations were estimated from s.c./i.m. injection-site release data (Flarend 1997, McDougall 2016, Verdier 2005, Weisser 2019/2020) by linear regression with the intercept fixed at 100% absorption.
+
+### FORM_AL_SC_AHSITU (**canonical for the subcutaneous in-situ aluminium hydroxide adjuvant formulation indicator**)
+- **Description:** 1 = the aluminium-adjuvant dose was a subcutaneous aluminium hydroxide formulation prepared in situ; 0 = any other adjuvant formulation. Per-dose-record indicator selecting the zero-order release duration `Tk0`. Member of the `FORM_<drug>_<formulation>` one-hot family.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific -- see `FORM_AL_IM_AH`.
+- **Reference category:** 0 (subcutaneous aluminium hydroxide gel; `Tk0 = 9652.51 h`).
+- **Source aliases:**
+  - `depot(type=8)` -- Hartung 2025 MLXTRAN `new_al_pk_018_dynamic.txt` (`Tk0_sc_AHsitu = 2912.904 h`, absorption rate 0.0082392/day).
+- **Example models:** `Hartung_2025_aluminium_pbpk.R`.
+- **Notes:** Mutually exclusive with `FORM_AL_IM_AH` and `FORM_AL_IM_AP`; see `FORM_AL_IM_AH` Notes.
+
+### FORM_AL_IM_AP (**canonical for the intramuscular aluminium phosphate adjuvant formulation indicator**)
+- **Description:** 1 = the aluminium-adjuvant dose was an intramuscular aluminium phosphate formulation; 0 = any other adjuvant formulation. Per-dose-record indicator selecting the zero-order release duration `Tk0`. Member of the `FORM_<drug>_<formulation>` one-hot family.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific -- see `FORM_AL_IM_AH`.
+- **Reference category:** 0 (subcutaneous aluminium hydroxide gel; `Tk0 = 9652.51 h`).
+- **Source aliases:**
+  - `depot(type=9)` -- Hartung 2025 MLXTRAN `new_al_pk_018_dynamic.txt` (`Tk0_im_AP = 2185.792 h`, absorption rate 0.01098/day).
+- **Example models:** `Hartung_2025_aluminium_pbpk.R`.
+- **Notes:** Mutually exclusive with `FORM_AL_IM_AH` and `FORM_AL_SC_AHSITU`; see `FORM_AL_IM_AH` Notes.
 
 ### STUDY_FIH_MAD (**canonical for the GLPG1690 first-in-human multiple-ascending-dose study-part indicator**)
 - **Description:** 1 = record from the multiple-ascending-dose (MAD) part of the GLPG1690 first-in-human study NCT02179502 (healthy male volunteers; 150 mg twice daily, 600 mg or 1000 mg once daily for 14 days), 0 = any other study or study part. Subject-level (time-fixed).
