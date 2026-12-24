@@ -2428,6 +2428,8 @@ navbar:
         href: articles/Philippe_2015_cyclosporine.html
       - text: "Cyclosporine (Umpierrez 2021)"
         href: articles/Umpierrez_2021_cyclosporine.html
+      - text: "Cyp3a4 induction (Yamashita 2013)"
+        href: articles/Yamashita_2013_rifampicin_cyp3a4_ddi.html
       - text: "Cysteamine (Belldina 2003)"
         href: articles/Belldina_2003_cysteamine.html
       - text: "Cysteamine (Berends 2021)"
@@ -8758,6 +8760,8 @@ navbar:
         href: articles/Karakitsios_2024_antitubercular_lung_pbpk.html
       - text: "Rifampicin pbpk (Ramachandran 2023)"
         href: articles/Ramachandran_2023_tuberculosis_eptb_pbpk.html
+      - text: "Rifampicin pbpk (Yamashita 2013)"
+        href: articles/Yamashita_2013_rifampicin_cyp3a4_ddi.html
       - text: "Rifampicin rabbit pbpk (Karakitsios 2024)"
         href: articles/Karakitsios_2024_antitubercular_lung_pbpk.html
       - text: "Rifampicin sexwt (Bilal 2024)"
@@ -14949,6 +14953,7 @@ articles:
   - articles/Yamamoto_2017_cns_pbpk_rat
   - articles/Yamamoto_2017b_cns_distribution
   - articles/Yamamoto_2023_tominersen
+  - articles/Yamashita_2013_rifampicin_cyp3a4_ddi
   - articles/Yamazaki_2008_crizotinib_mouse
   - articles/Yan_2017_cyadox
   - articles/Yan_2019_benralizumab
