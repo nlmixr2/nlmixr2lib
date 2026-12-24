@@ -5168,6 +5168,10 @@ navbar:
         href: articles/Hu_2024_nivolumab_ipilimumab_pediatric.html
       - text: "Ipilimumab (Sanghavi 2020)"
         href: articles/Sanghavi_2020_ipilimumab.html
+      - text: "Ipilimumab nivolumab (Zielhuis 2026)"
+        href: articles/Zielhuis_2026_ipilimumab_nivolumab.html
+      - text: "Ipilimumab nivolumab response (Zielhuis 2026)"
+        href: articles/Zielhuis_2026_ipilimumab_nivolumab.html
       - text: "Ipragliflozin (Saito 2019)"
         href: articles/Saito_2019_ipragliflozin.html
       - text: "Ipragliflozin uge (Saito 2019)"
@@ -15215,6 +15219,7 @@ articles:
   - articles/Zhu_2026_ciprofol
   - articles/Zhu_2026_denosumab
   - articles/Zieck_2023_ceftazidime
+  - articles/Zielhuis_2026_ipilimumab_nivolumab
   - articles/Zierhut_2008_osteoprotegerin
   - articles/Zierhut_2016_hcc_antiangiogenic_os_mbma
   - articles/Zingmark_2003_clomethiazole
