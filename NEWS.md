@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wu 2026 somatropin ([doi:10.1002/mco2.70945](https://doi.org/10.1002/mco2.70945)) -- rhGH PK in healthy adult men and children with growth hormone deficiency; IGF-1 in the children.
+- Add Hatzl 2026 isavuconazole SAEM fit, literature-informed prior and observed-cohort simulation model ([doi:10.1093/jacamr/dlag184](https://doi.org/10.1093/jacamr/dlag184)) -- critically ill adults receiving ECMO.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
