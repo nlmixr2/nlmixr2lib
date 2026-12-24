@@ -5096,6 +5096,8 @@ navbar:
         href: articles/Nakagawa_2026_adc_fcrn_mouse.html
       - text: "InotuzumabOzogamicin wtmouse tab (Nakagawa 2026)"
         href: articles/Nakagawa_2026_adc_fcrn_mouse.html
+      - text: "Insulin (Megarbane 2007)"
+        href: articles/Megarbane_2007_insulin.html
       - text: "Insulin (Ruppel 2017)"
         href: articles/Ruppel_2017_insulin.html
       - text: "Insulin (Tham 2017)"
@@ -13564,6 +13566,7 @@ articles:
   - articles/MedellinGaribay_2015_gentamicin
   - articles/Medhora_2021_lisinopril_rat
   - articles/Meenks_2023_flucloxacillin
+  - articles/Megarbane_2007_insulin
   - articles/Mehta_2018_fluticasoneFuroate_umeclidinium_vilanterol
   - articles/Mehta_2020_fluticasoneFuroate_umeclidinium_vilanterol
   - articles/Mehta_2023_tb_lesion_mpbpk
