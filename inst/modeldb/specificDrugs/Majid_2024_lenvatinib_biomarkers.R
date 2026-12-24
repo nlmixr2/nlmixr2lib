@@ -14,7 +14,7 @@ Majid_2024_lenvatinib_biomarkers <- function() {
     sep = " "
   )
   vignette <- "Majid_2024_lenvatinib"
-  paper_specific_compartments <- c("tie2", "ang2", "fgf23")
+  paper_specific_compartments <- c("tie2", "fgf23")
   units <- list(
     time = "h",
     dosing = "n/a (no drug-dosing events; lenvatinib exposure enters as the AUC_LEN covariate, not via a PK ODE)",

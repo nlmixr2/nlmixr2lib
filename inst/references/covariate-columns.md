@@ -5022,6 +5022,51 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Jamois_2025_tocilizumab_crs.R` and `Jamois_2025_tocilizumab_ra.R` (initial condition `total_target(0) = BASE`; power effects `(BASE/40)^0.193` on kint and `(BASE/40)^-0.528` on kdeg; supply 0 or a negative value to use the model baseline, 29.4 ng/mL in the CRS model and 47.6 ng/mL in the RA / JIA model).
 - **Notes:** Same `T<analyte>_BASE` pattern as `TPCSK9_BASE`: the `T` marks a total (free plus bound) analyte, `_BASE` the time-fixed observed pre-dose value. A time-varying total sIL-6R covariate, if a model ever needs one, would be the companion `TSIL6R`. Distinct from `IL6` (the ligand, interleukin-6) and from any free-sIL-6R measurement: before the first dose there is no drug-bound receptor, but free and total assays differ, so record the assay per model. Ratified by the maintainers 2026-11-06.
 
+### VEGFA_AQUEOUS_HUMOUR_BASE (**canonical for observed baseline free VEGF-A concentration in aqueous humour (time-fixed)**)
+- **Description:** Free (drug-unbound) vascular endothelial growth factor-A concentration in the aqueous humour of the treated eye, measured before the first intravitreal dose and held time-fixed per subject. In indirect-response models of intravitreal anti-VEGF therapy it sets the initial condition of the aqueous-humour VEGF-A state and, through `kin = kout * BASE`, its production rate.
+- **Units:** ng/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- subject-specific measured baseline. Diack 2024 centres the baseline effect on the Hill coefficient at 100 ng/L. Reference values observed: mean 104 ng/L (SD 110), DME 135, nAMD 58 ng/L (Diack 2024 Supplementary Table S3). Units: equivalently pg/mL.
+- **Source aliases:**
+  - `BASE4` -- Diack 2024 (doi:10.1167/tvst.13.11.13) NONMEM data item, 'AH free VEGF-A at baseline (ng/L)' (Supplementary Table S2).
+  - `BASE,observed` -- the Diack 2024 Table 1 symbol of the baseline that enters the model when one was measured.
+- **Example models:** `Diack_2024_faricimab_vegfa.R` (individual baseline `VEGFA_AQUEOUS_HUMOUR_BASE * exp(0.401 * eta)`, the random effect's SD tied to the proportional residual SD, Table 1 'sigma VEGF-A = omega BASE,observed'; `vegf(0)` and `kin` follow from it, and `(rbase / 100)^0.235` scales the Hill coefficient).
+- **Notes:** `_BASE` rather than `_BL`, following the maintainers' ruling that gives `_BASE` to an observed baseline that sets a state's initial condition (the `NPT_BASE` role); `BL_<X>` is kept for a baseline that only scales a drug effect. The specimen is spelled out (`AQUEOUS_HUMOUR`, matching the registered `aqueous_humour` compartment) because VEGF-A is also measured in plasma, serum and vitreous, which would take sibling columns. Pairs with `VEGFA_AQUEOUS_HUMOUR_BASE_MISSING`; the value column is ignored when the flag is 1.
+
+### VEGFA_AQUEOUS_HUMOUR_BASE_MISSING (**canonical for missing-observed-baseline aqueous-humour VEGF-A indicator**)
+- **Description:** 1 = no pre-dose aqueous-humour free VEGF-A was measured for this subject, so the model's population baseline is used; 0 = baseline measured (`VEGFA_AQUEOUS_HUMOUR_BASE` holds it). Time-fixed per subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (baseline measured).
+- **Source aliases:**
+  - `BASE4` missing -- Diack 2024 Results: 'The predicted baseline values of VEGF-A and Ang-2 were estimated for patients who had missing baseline values'; the NONMEM missing-value code is not published.
+- **Example models:** `Diack_2024_faricimab_vegfa.R` (when 1, the baseline is the disease-specific typical value with its own IIV, Table 1 'omega2 BASE,missing' = 0.411; set to 1 to draw a virtual patient's baseline from the population).
+- **Notes:** Member of the `<COV>_MISSING` family (`AAG_MISSING`, `ADA_MISSING`). Here the flag switches the baseline between two structurally different sources -- the measurement with a residual-scaled random effect, or a typical value with an estimated IIV -- rather than shifting a typical value.
+
+### ANG2_AQUEOUS_HUMOUR_BASE (**canonical for observed baseline free angiopoietin-2 concentration in aqueous humour (time-fixed)**)
+- **Description:** Free (drug-unbound) angiopoietin-2 (Ang-2) concentration in the aqueous humour of the treated eye, measured before the first intravitreal dose and held time-fixed per subject. Sets the initial condition and production rate of the aqueous-humour Ang-2 state in indirect-response models of intravitreal anti-Ang-2 therapy.
+- **Units:** ng/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- subject-specific measured baseline. Reference values observed: mean 11.4 ng/L (SD 9.95), DME 13.4, nAMD 8.11 ng/L (Diack 2024 Supplementary Table S3). Units: equivalently pg/mL.
+- **Source aliases:**
+  - `BASE5` -- Diack 2024 (doi:10.1167/tvst.13.11.13) NONMEM data item, 'AH free Ang-2 at baseline (ng/L)' (Supplementary Table S2).
+- **Example models:** `Diack_2024_faricimab_ang2.R` (the individual baseline when measured, entering without a random effect because Table 3 reports none; `ang2(0)` and `kin` follow from it).
+- **Notes:** Angiopoietin-2, not angiotensin II (whose ratio to angiotensin I is the `ang2_ang1_ratio` compartment). `_BASE` and the spelled-out specimen for the reasons given under `VEGFA_AQUEOUS_HUMOUR_BASE`. Pairs with `ANG2_AQUEOUS_HUMOUR_BASE_MISSING`. A baseline below the assay LLOQ (46 of the Diack 2024 baselines) is a measured value for this column only if the analysis imputed one; document the handling per model.
+
+### ANG2_AQUEOUS_HUMOUR_BASE_MISSING (**canonical for missing-observed-baseline aqueous-humour Ang-2 indicator**)
+- **Description:** 1 = no pre-dose aqueous-humour free Ang-2 was measured for this subject, so the model's population baseline is used; 0 = baseline measured (`ANG2_AQUEOUS_HUMOUR_BASE` holds it). Time-fixed per subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (baseline measured).
+- **Source aliases:**
+  - `BASE5` missing -- Diack 2024 Results (see `VEGFA_AQUEOUS_HUMOUR_BASE_MISSING`); the NONMEM missing-value code is not published.
+- **Example models:** `Diack_2024_faricimab_ang2.R` (when 1, the baseline is the typical value 12.1 ng/L, Table 3 theta17, with no IIV reported).
+- **Notes:** Member of the `<COV>_MISSING` family (`AAG_MISSING`, `ADA_MISSING`).
+
 ### SBCMA (**canonical for soluble B-cell maturation antigen concentration**)
 - **Description:** Baseline serum (or plasma) concentration of soluble B-cell maturation antigen (sBCMA), the shed extracellular domain of the BCMA receptor (TNFRSF17). Serves as a soluble-target biomarker for BCMA-directed therapeutics (anti-BCMA antibody-drug conjugates such as belantamab mafodotin, BCMA-targeted bispecifics, and BCMA CAR-T) -- sBCMA is elevated in multiple-myeloma and reflects tumour burden, and contributes to target-mediated drug disposition by sequestering circulating drug. Units: equivalent to ug/L; 1 ng/mL = 1 ug/L. Document per-model via `covariateData[[SBCMA]]$units`.
 - **Units:** ng/mL
@@ -12125,6 +12170,18 @@ Geographical study-site region indicators. Distinct from race / ethnicity (`RACE
   - `UVEITIS` -- used in `NassarSheikhRashid_2024_adalimumab.R` (screened as "uveitis during treatment with adalimumab (yes/no)").
 - **Example models:** `NassarSheikhRashid_2024_adalimumab.R` (categorical power form on apparent clearance per the paper's Equation 1, `CL/F *= 1.44^DIS_UVEITIS`: JIA patients with concomitant active uveitis clear adalimumab 44% faster than JIA patients without, which the authors offer as a pharmacokinetic rationale for the escalated -- up to weekly -- adalimumab dosing that uveitis patients are observed to need in clinical practice).
 - **Notes:** This is a **within-primary-disease comorbidity** contrast, structurally the same shape as `DIS_CMV_RETINITIS` (symptomatic ocular end-organ disease inside a CMV-positive cohort) rather than `DIS_UC` / `DIS_COVID19` (cohort membership against a pooled non-disease reference). Do not reuse it to flag membership of a uveitis-only trial cohort against healthy volunteers -- that is a different contrast and would overload the reference category; register a sibling canonical if such a paper appears. Distinct from `PGA_PT` and other disease-activity scores, which are graded rather than binary, and from the arthritis-activity flag some JIA papers carry alongside it (Nassar-Sheikh Rashid 2024 reports active arthritis in 68% of patients but did not test it as a covariate). Founding paper's ascertainment caveat is worth carrying forward: in a retrospective TDM cohort, concentrations are measured preferentially when treatment looks clinically ineffective, which can preferentially sample low-concentration uveitis patients and inflate the apparent clearance effect. Scope: specific because the reference complement is the paper's own primary-disease cohort; promote to general if a second paper tests active uveitis as a comorbidity covariate against the same kind of reference.
+
+### DIS_DME (**canonical for diabetic macular edema (vs neovascular age-related macular degeneration) indicator**)
+- **Description:** 1 = the patient's primary retinal disease is diabetic macular edema (DME); 0 = neovascular (wet) age-related macular degeneration (nAMD). Time-fixed per subject. Used in pooled analyses of intravitreal anti-VEGF / anti-angiopoietin therapies whose trials enrolled DME and nAMD patients, where the two diseases differ in baseline intraocular cytokine levels (aqueous-humour VEGF-A about 2-fold higher in DME) and in age, and hence in ocular drug half-life.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (nAMD). Reference values observed: 59.6% DME / 40.4% nAMD in the Diack 2024 faricimab PK-VEGF-A data set and 61.3% / 38.7% in the PK-Ang-2 data set (Supplementary Tables S4 and S5).
+- **Source aliases:**
+  - `DIS` -- Diack 2024 (doi:10.1167/tvst.13.11.13) NONMEM data item, 'Primary disease: 1 = DME, 2 = nAMD' (Supplementary Table S2); derive `DIS_DME = 2 - DIS`.
+  - `disease indication (nAMD vs. DME)` -- Diack 2024 Methods covariate list.
+- **Example models:** `Diack_2024_faricimab_vegfa.R` (selects the disease-specific typical baseline VEGF-A of patients without a measured baseline, `lrbase_vegf_dme` = log(114 ng/L) vs `lrbase_vegf_namd` = log(52.8 ng/L), Table 1 theta17 / theta18; levels `dme` / `namd` of the population stratifier).
+- **Notes:** The complement is a specific other disease (nAMD), not a healthy or pooled reference, so a model that pools a third retinal disease (retinal vein occlusion, polypoidal choroidal vasculopathy) needs a sibling indicator rather than a reuse of this one. Distinct from `DIS_DIAB`, the diabetes-mellitus comorbidity indicator: every DME patient is diabetic, but `DIS_DIAB` contrasts diabetic with non-diabetic subjects and says nothing about the eye. A paper that estimates one parameter per disease names it with the `dme` / `namd` stratum levels (parameter-names.md); a paper that estimates an nAMD value and a DME effect uses `e_dme_<param>`.
 
 ### DIS_DUOD_ULCER (**canonical for duodenal-ulcer disease-state indicator**)
 - **Description:** 1 = duodenal-ulcer patient (peptic ulcer disease of the duodenum, endoscopically confirmed), 0 = non-duodenal-ulcer reference (e.g., healthy volunteer, or other non-peptic-ulcer indication pooled in the source analysis). Time-fixed per subject.

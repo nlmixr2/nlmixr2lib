@@ -233,6 +233,13 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Example models:** `Li_2017_CC292.R`, `Ly_2023_cabozantinib.R`, `Mao_2012_vernakalant.R`, `Marathe_2023_belzutifan.R` (`propSd_Cc_hv` / `propSd_Cc_patient`), `Du_2025_repotrectinib.R` and `Maleki_2024_brepocitinib.R` (`propSd_Cc_hv`, `addSd_Cc_hv`, `propSd_Cc_patient`, `addSd_Cc_patient`), `Hughes_2022_brepocitinib.R`, `Walker_2023_efzofitimod.R`, `Li_2015_pomalidomide.R`, `Purohit_2023_ritlecitinib.R` (`expSd_Cc_hv` / `expSd_Cc_patient`), `Senek_2018_levodopa_carbidopa.R` (also `propSd_carbidopa_hv` / `propSd_carbidopa_patient`), `Pohl_2022_linzagolix_e2.R` (`expSd_e2_hv` / `expSd_e2_patient`).
 - **Notes:** Ratified 2026-12-02. `hv` rather than `healthy`, matching the commonest source spelling; a population split that is not healthy vs diseased (morbidly obese vs normal weight, adult vs paediatric, a healthy animal) is not this stratifier.
 
+### dme, namd (**retinal-disease population stratum levels**)
+- **Type:** stratum-level (population)
+- **Role:** Subgroup of a parameter estimated separately in patients with diabetic macular edema (`dme`, `DIS_DME` = 1) and with neovascular age-related macular degeneration (`namd`, `DIS_DME` = 0), in analyses pooling the two diseases.
+- **Source aliases:** `DME` / `nAMD` subscripts (`BASE_DME`, `BASE_nAMD`); `wet AMD`.
+- **Example models:** `Diack_2024_faricimab_vegfa.R` (`lrbase_vegf_dme` = log(114 ng/L) / `lrbase_vegf_namd` = log(52.8 ng/L), the typical aqueous-humour VEGF-A baseline of patients without a measured baseline).
+- **Notes:** Two diseases rather than healthy vs diseased, so these sit beside `hv` / `patient` under the population stratifier as named disease levels, the way `nsclc_nonsquam` names a tumour type.
+
 ### elisa, eclia, lcms, immuno, ria, cmia, emit, dbs (**assay or sample-matrix stratum levels**)
 - **Type:** stratum-level (assay)
 - **Role:** Subgroup of a residual error (rarely a parameter) estimated separately for observations measured by different bioanalytical methods or in a different sample matrix: enzyme-linked immunosorbent assay (`elisa`), electrochemiluminescence immunoassay (`eclia`), liquid chromatography with (tandem) mass spectrometry (`lcms`), a non-radioactive immunoassay (`immuno`), radioimmunoassay (`ria`), chemiluminescent microparticle immunoassay (`cmia`), enzyme-multiplied immunoassay technique (`emit`), dried blood spot (`dbs`).

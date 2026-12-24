@@ -2653,7 +2653,7 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Role:** Dimensionless ratio of the plasma angiotensin II concentration to the plasma angiotensin I concentration, used as a PD output and a measure of in vivo angiotensin-converting-enzyme (ACE) activity: ACE inhibition lowers angiotensin II directly and raises angiotensin I through loss of the angiotensin II feedback on renin, so the ratio falls with ACE-inhibitor exposure. Numerator first; the explicit `_ratio` suffix keeps `ang1` / `ang2` free for future concentration states of the individual peptides.
 - **Source aliases:** `ANG II/ ANG I ratio`, `angiotensin II/angiotensin I ratio` (Steichert 2025 Pharmaceutics, Figures 4-6) -- translate to `ang2_ang1_ratio`.
 - **Example models:** `Steichert_2025_enalaprilat_angiotensin_adult.R` (founding example; effect-compartment sigmoid Imax model in healthy adults, second output alongside enalaprilat `Cc`), `Steichert_2025_enalaprilat_angiotensin_pediatric.R` (direct Imax model in children with heart failure, single output).
-- **Notes:** Distinct from ex vivo plasma ACE-activity assays (substrate-turnover measurements of serum ACE), which other ACE-inhibitor PD models use and which are not interchangeable with this ratio. The ratio depends on the angiotensin assay: the founding paper used RIA/ELISA in adults and LC-HRMS in children, and replaced angiotensin II values below the LLOQ by LLOQ/2 in the paediatric data.
+- **Notes:** Not related to `ang2`, which is angiopoietin-2. Distinct from ex vivo plasma ACE-activity assays (substrate-turnover measurements of serum ACE), which other ACE-inhibitor PD models use and which are not interchangeable with this ratio. The ratio depends on the angiotensin assay: the founding paper used RIA/ELISA in adults and LC-HRMS in children, and replaced angiotensin II values below the LLOQ by LLOQ/2 in the paediatric data.
 
 ### egfr, egfrObs (**canonical estimated glomerular filtration rate**)
 - **Type:** compartment
@@ -6209,7 +6209,13 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Type:** compartment
 - **Role:** Soluble VEGF biomarker.
 - **Source aliases:** none.
-- **Example models:** `Hansson_2013_sunitinib_myelosuppression.R` (and 7 sibling Hansson 2013 sunitinib models).
+- **Example models:** `Hansson_2013_sunitinib_myelosuppression.R` (and 7 sibling Hansson 2013 sunitinib models), `Diack_2024_faricimab_vegfa.R` (free VEGF-A in aqueous humour, ng/L; indirect-response state inhibited by vitreous faricimab).
+
+### ang2 (**canonical angiopoietin-2 biomarker compartment**)
+- **Type:** compartment
+- **Role:** Angiopoietin-2 (Ang-2, gene ANGPT2) biomarker concentration state or output -- the Tie2-receptor ligand that destabilises vessels and sensitises them to VEGF. Not angiotensin II: the angiotensin II / angiotensin I ratio is `ang2_ang1_ratio`. The specimen (serum, plasma, aqueous humour) is recorded in `compartmentData`.
+- **Source aliases:** `Ang-2`, `ANG2`, `angiopoietin-2`, `ANGPT2`.
+- **Example models:** `Diack_2024_faricimab_ang2.R` (free Ang-2 in aqueous humour, ng/L; indirect-response state whose production vitreous faricimab inhibits, observed directly with an additive error), `Majid_2024_lenvatinib_biomarkers.R` (serum Ang-2).
 
 ### skit (**canonical sKIT biomarker compartment**)
 - **Type:** compartment

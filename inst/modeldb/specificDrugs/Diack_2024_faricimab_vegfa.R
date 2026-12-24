@@ -55,18 +55,18 @@ Diack_2024_faricimab_vegfa <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (nAMD)",
-      notes = "Selects the disease-specific typical baseline VEGF-A (Table 1 theta17 BASE_DME = 114 ng/L; theta18 BASE_nAMD = 52.8 ng/L). Used only for patients without an observed baseline (VEGFA_AQUEOUS_HUMOUR_BL_MISSING = 1). NONMEM data item DIS (1 = DME, 2 = nAMD; Supplementary Table S2), so DIS_DME = 2 - DIS.",
+      notes = "Selects the disease-specific typical baseline VEGF-A (Table 1 theta17 BASE_DME = 114 ng/L; theta18 BASE_nAMD = 52.8 ng/L). Used only for patients without an observed baseline (VEGFA_AQUEOUS_HUMOUR_BASE_MISSING = 1). NONMEM data item DIS (1 = DME, 2 = nAMD; Supplementary Table S2), so DIS_DME = 2 - DIS.",
       source_name = "DIS"
     ),
-    VEGFA_AQUEOUS_HUMOUR_BL = list(
+    VEGFA_AQUEOUS_HUMOUR_BASE = list(
       description = "Observed baseline (pre-dose) free VEGF-A concentration in aqueous humor",
       units = "ng/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Results ('observed baseline values of VEGF-A and Ang-2 in AH were used to predict the respective baseline parameters'): the individual baseline is VEGFA_AQUEOUS_HUMOUR_BL * exp(propSd_vegf * etarbase_vegf_obs), with the observed-baseline IIV SD tied to the residual SD (Table 1 'sigma VEGF-A = omega BASE,observed', theta23 = 0.401). Ignored when VEGFA_AQUEOUS_HUMOUR_BL_MISSING = 1. Mean 104 ng/L (SD 110) in the VEGF-A data set; DME 135, nAMD 58 (Supplementary Table S3). NONMEM data item BASE4.",
+      notes = "Results ('observed baseline values of VEGF-A and Ang-2 in AH were used to predict the respective baseline parameters'): the individual baseline is VEGFA_AQUEOUS_HUMOUR_BASE * exp(propSd_vegf * etarbase_vegf_obs), with the observed-baseline IIV SD tied to the residual SD (Table 1 'sigma VEGF-A = omega BASE,observed', theta23 = 0.401). Ignored when VEGFA_AQUEOUS_HUMOUR_BASE_MISSING = 1. Mean 104 ng/L (SD 110) in the VEGF-A data set; DME 135, nAMD 58 (Supplementary Table S3). NONMEM data item BASE4.",
       source_name = "BASE4"
     ),
-    VEGFA_AQUEOUS_HUMOUR_BL_MISSING = list(
+    VEGFA_AQUEOUS_HUMOUR_BASE_MISSING = list(
       description = "Missing observed baseline aqueous-humor VEGF-A indicator (1 = not measured, 0 = measured)",
       units = "(binary)",
       type = "binary",
@@ -127,9 +127,9 @@ Diack_2024_faricimab_vegfa <- function() {
     #    random effect whose SD equals the residual SD, or, when no baseline was
     #    measured, the disease-specific typical value with its own IIV.
     rbase_typ <- exp(lrbase_vegf_dme) * DIS_DME + exp(lrbase_vegf_namd) * (1 - DIS_DME)
-    rbase_obs <- VEGFA_AQUEOUS_HUMOUR_BL * exp(propSd_vegf * etarbase_vegf_obs)
+    rbase_obs <- VEGFA_AQUEOUS_HUMOUR_BASE * exp(propSd_vegf * etarbase_vegf_obs)
     rbase_miss <- rbase_typ * exp(etalrbase_vegf_missing)
-    rbase <- rbase_miss * VEGFA_AQUEOUS_HUMOUR_BL_MISSING + rbase_obs * (1 - VEGFA_AQUEOUS_HUMOUR_BL_MISSING)
+    rbase <- rbase_miss * VEGFA_AQUEOUS_HUMOUR_BASE_MISSING + rbase_obs * (1 - VEGFA_AQUEOUS_HUMOUR_BASE_MISSING)
 
     # 2. Individual PD parameters (Table 1). The Hill coefficient is
     #    study-phase specific and scales with the individual baseline.

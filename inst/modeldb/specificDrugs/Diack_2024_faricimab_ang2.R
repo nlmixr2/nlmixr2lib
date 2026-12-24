@@ -37,7 +37,6 @@ Diack_2024_faricimab_ang2 <- function() {
   # Cvitreous (faricimab concentration in the vitreous humor, ug/mL) is
   # supplied by the upstream PK model Diack_2024_faricimab or by the data.
   depends <- "Cvitreous"
-  paper_specific_compartments <- c("ang2")
 
   compartmentData <- list(
     ang2 = list(
@@ -49,15 +48,15 @@ Diack_2024_faricimab_ang2 <- function() {
   )
 
   covariateData <- list(
-    ANG2_AQUEOUS_HUMOUR_BL = list(
+    ANG2_AQUEOUS_HUMOUR_BASE = list(
       description = "Observed baseline (pre-dose) free angiopoietin-2 concentration in aqueous humor",
       units = "ng/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Results ('observed baseline values of VEGF-A and Ang-2 in AH were used to predict the respective baseline parameters'): used as the individual baseline when measured. Table 3 reports no random effect on the observed baseline, so it enters without one. Ignored when ANG2_AQUEOUS_HUMOUR_BL_MISSING = 1. Mean 11.4 ng/L (SD 9.95) in the Ang-2 data set; DME 13.4, nAMD 8.11 (Supplementary Table S3). NONMEM data item BASE5.",
+      notes = "Results ('observed baseline values of VEGF-A and Ang-2 in AH were used to predict the respective baseline parameters'): used as the individual baseline when measured. Table 3 reports no random effect on the observed baseline, so it enters without one. Ignored when ANG2_AQUEOUS_HUMOUR_BASE_MISSING = 1. Mean 11.4 ng/L (SD 9.95) in the Ang-2 data set; DME 13.4, nAMD 8.11 (Supplementary Table S3). NONMEM data item BASE5.",
       source_name = "BASE5"
     ),
-    ANG2_AQUEOUS_HUMOUR_BL_MISSING = list(
+    ANG2_AQUEOUS_HUMOUR_BASE_MISSING = list(
       description = "Missing observed baseline aqueous-humor Ang-2 indicator (1 = not measured, 0 = measured)",
       units = "(binary)",
       type = "binary",
@@ -112,8 +111,8 @@ Diack_2024_faricimab_ang2 <- function() {
   model({
     # 1. Individual baseline (Results 'PKPD Models'): the observed baseline
     #    when measured, otherwise the typical value.
-    rbase <- exp(lrbase_ang2) * ANG2_AQUEOUS_HUMOUR_BL_MISSING +
-      ANG2_AQUEOUS_HUMOUR_BL * (1 - ANG2_AQUEOUS_HUMOUR_BL_MISSING)
+    rbase <- exp(lrbase_ang2) * ANG2_AQUEOUS_HUMOUR_BASE_MISSING +
+      ANG2_AQUEOUS_HUMOUR_BASE * (1 - ANG2_AQUEOUS_HUMOUR_BASE_MISSING)
 
     # 2. Individual PD parameters (Table 3).
     kout <- exp(lkout + etalkout)
