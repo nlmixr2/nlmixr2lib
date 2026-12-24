@@ -3394,7 +3394,18 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Source aliases:**
   - `BSPGA` -- Ooi 2023 Appendix S1 NONMEM `$INPUT` column ('sPGA at baseline').
 - **Example models:** `Ooi_2023_bevurogant_pasi.R` (additive shift 0.154 on the logit baseline of a bounded-integer PASI model when `SPGA_BL >= 4`; only scores 3 and 4 occur because the trial enrolled moderate-to-severe disease).
-- **Notes:** Carries the raw score, in the style of `WHO_PS`, so that a model contrasting one category against another applies the contrast as an indicator inside `model()` (`SPGA_BL >= 4`). State in the model's `covariateData` which sPGA scale (5-point or 6-point) the source uses and which values occur in its data. A baseline PASI covariate is a separate concept. Not a member of the `SCORE_*` family, which holds outcome-scale scores used as model inputs over time; this is a baseline-only severity grade.
+- **Notes:** Carries the raw score, in the style of `WHO_PS`, so that a model contrasting one category against another applies the contrast as an indicator inside `model()` (`SPGA_BL >= 4`). State in the model's `covariateData` which sPGA scale (5-point or 6-point) the source uses and which values occur in its data. A baseline PASI covariate is a separate concept (`PASI_BL`). Not a member of the `SCORE_*` family, which holds outcome-scale scores used as model inputs over time; this is a baseline-only severity grade.
+
+### PASI_BL (**canonical for the subject's observed baseline PASI score supplied as a covariate to a model whose output is the PASI score**)
+- **Description:** The subject's own pre-treatment Psoriasis Area and Severity Index (PASI) score on the 0-72 clinical scale, supplied as a time-fixed covariate column to a model whose output is the PASI score itself (the `pasi` compartment). A member of the `<MEASURE>_BL` family (`SOFA_BL`, `WALK_DIST_BL`, `HGB_BL`): the baseline of a measurement that the same model predicts.
+- **Units:** (score)
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- in the founding model it is not centred; it sets the individual baseline directly (`rbase <- PASI_BL + etarbase`, the Dansirikul 2008 B2 method). Reference values observed: 11.6 +/- 5.8 (range 2-27.5) in Rodriguez-Fernandez 2024.
+- **Source aliases:**
+  - `PASIi,0` -- Rodriguez-Fernandez 2024 Section 2.4 Eq. 1 ('the individual observed baseline').
+- **Example models:** `RodriguezFernandez_2024_secukinumab.R` (founding example; initial condition of the four pre-PASI transits and the PASI compartment of a type I indirect-response model, with a baseline random component whose variance equals the residual variance).
+- **Notes:** Takes `_BL` rather than `_BASE` because PASI is the model's output, not a time-varying covariate paired with it. Distinct from `SPGA_BL`, a 0-4 / 0-5 categorical physician's global grade, and from models that estimate the baseline PASI as a population parameter (`rbase` in `Zhang_2025_drugA.R`).
 
 ### OCULAR_ITCH_BL (**canonical for baseline conjunctival-allergen-challenge ocular itching score of the eye**)
 - **Description:** Baseline ocular itching score of one eye at the screening conjunctival allergen challenge (CAC): the mean of every itching score recorded for that eye at the screening challenge(s), each rated 0-4 in 0.5-unit steps at 3, 5 and 7 min after the allergen instillation. Per-eye and time-fixed; a surrogate of the patient's allergen (histamine) sensitivity. Units: 0-4.
@@ -10125,6 +10136,16 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Source aliases:** `C` / `C(t)` -- Briggs 2023 Online Resource indirect-response equations (individual predicted functional dupilumab concentration).
 - **Example models:** `Briggs_2023_dupilumab_easi.R`, `Briggs_2023_dupilumab_iga.R` (PD-only indirect-response models of EASI and IGA in atopic dermatitis; the source fit used individual predictions from the Kovalenko 2020 / 2021 age-group popPK models -- see Notes).
 - **Notes:** Specific scope; dupilumab-specific. Follows the `CP_<drug>_<units>` family. The mg/L suffix follows the source paper's reporting unit, as `CP_MGL` and `CP_PRB_MGL` do; it is numerically identical to the ug/mL used by the monoclonal-antibody siblings `CP_RITUXIMAB_UGML`, `CP_OBINUTUZUMAB_UGML`, `CP_SUTIMLIMAB_UGML` and `CP_EFALIZUMAB_UGML`. The assay measures functional dupilumab (one or two free binding sites), LLOQ 0.078 mg/L. To produce the column, simulate the shipped age-group popPK models (modellib names Kovalenko_2020_dupilumab_covariate, Kovalenko_2021_dupilumab_adolescent_covariate and Kovalenko_2021_dupilumab_children_covariate) and carry their `Cc` (mg/L) into this column.
+
+### CP_SECUKINUMAB_MGL (**canonical for instantaneous secukinumab serum concentration as a time-varying PD driver**)
+- **Description:** Instantaneous serum concentration of secukinumab (fully human IgG1-kappa monoclonal antibody against IL-17A) supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in PD-only exposure-response models that take secukinumab exposure as an external input to a concentration-effect equation.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as the driving concentration of an Imax inhibition of an indirect-response formation rate, `imax * CP_SECUKINUMAB_MGL / (ic50 + CP_SECUKINUMAB_MGL)` (Rodriguez-Fernandez 2024, Imax 1.19, IC50 9.35 mg/L fixed). Set to 0 before the first dose. Reference values observed: 48.2 +/- 18.5 mg/L (range 7.4-89) in Rodriguez-Fernandez 2024 TDM samples; a steady-state trough of 64.2-69.3 mg/L gave PASI <= 1 in 90% of its simulated patients.
+- **Source aliases:** `Cc` -- Rodriguez-Fernandez 2024 Supplementary ODEs (individual predicted secukinumab concentration in the central compartment).
+- **Example models:** `RodriguezFernandez_2024_secukinumab.R` (founding example; PD-only indirect-response PASI model with four pre-PASI transits; the source fit used individual predictions from the Bruin 2017 two-compartment popPK model).
+- **Notes:** Specific scope; secukinumab-specific. Follows the `CP_<drug>_<units>` family; the mg/L suffix follows the source paper's reporting unit, as `CP_DUPILUMAB_MGL` does, and is numerically identical to ug/mL. To produce the column, simulate a secukinumab popPK model (for example modellib name Dumortier_2025_secukinumab) and carry its `Cc` (ug/mL = mg/L) into this column.
 
 ### CAV_PHOS (**canonical for model-predicted average serum phosphate over a dosing interval**)
 - **Description:** Average serum inorganic phosphate (reported as elemental phosphorus) over one dosing interval, computed from the individual predictions of an upstream PK/PD model of serum phosphate and merged time-matched with a downstream clinical-outcome dataset. A per-period biomarker exposure metric, not an observation: it is the biomarker analogue of `CAV` (which is the average *drug* concentration). In a period with no active drug it equals the patient's model baseline serum phosphate. Units: (SI; canonical), following `PHOS`. US-convention papers compute it in mg/dL; models calibrated in mg/dL convert inline (`cav_phos_mgdl <- CAV_PHOS * 3.0975`; 1 mmol/L = 3.0975 mg/dL elemental phosphorus).

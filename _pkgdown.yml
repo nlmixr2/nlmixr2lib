@@ -9252,6 +9252,8 @@ navbar:
         href: articles/LiemMoolenaar_2011_scopolamine.html
       - text: "Secukinumab (Dumortier 2025)"
         href: articles/Dumortier_2025_secukinumab.html
+      - text: "Secukinumab (RodriguezFernandez 2024)"
+        href: articles/RodriguezFernandez_2024_secukinumab.html
       - text: "Secukinumab as w16 asas20 (Dumortier 2025)"
         href: articles/Dumortier_2025_secukinumab.html
       - text: "Secukinumab as w16 asas40 (Dumortier 2025)"
@@ -14058,6 +14060,7 @@ articles:
   - articles/Rode_2018_turoctocogAlfaPegol
   - articles/Rodjun_2023_colistin_sitafloxacin
   - articles/Rodrigues_2017_oxcarbazepine
+  - articles/RodriguezFernandez_2024_secukinumab
   - articles/RodriguezFernandez_2024_warfarin
   - articles/Roelofsen_2023_cefotaxime
   - articles/Roepcke_2018_tak_079
