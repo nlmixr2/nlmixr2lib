@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Potts 2009 dexmedetomidine ([doi:10.1111/j.1460-9592.2009.03133.x](https://doi.org/10.1111/j.1460-9592.2009.03133.x)) -- children aged 1 week to 14 years in paediatric intensive care, perioperative and procedural sedation.
+- Add Poulin & Theil 2002 mechanism-based tissue-composition Vss calculator ([doi:10.1002/jps.10005](https://doi.org/10.1002/jps.10005)) -- static predictors of steady-state volume of distribution for the adult human (70 kg) and adult male rat (250 g).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

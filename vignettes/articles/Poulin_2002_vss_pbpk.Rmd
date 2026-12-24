@@ -1,0 +1,288 @@
+---
+title: "Tissue-composition prediction of volume of distribution (Poulin & Theil 2002)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tissue-composition prediction of volume of distribution (Poulin & Theil 2002)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+uh <- rxode2::rxode(readModelDb("Poulin_2002_vss_human_pbpk"))
+cat("* Citation: ", uh$reference, "\n", sep = "")
+cat("* Article: <https://doi.org/10.1002/jps.10005>\n")
+cat("* PubMed: <https://pubmed.ncbi.nlm.nih.gov/11782904/>\n")
+```
+
+Poulin & Theil (2002) predict the steady-state volume of distribution
+(`Vss`, L/kg) of a drug *before any in vivo study*, from its measurable
+physicochemistry alone. `Vss` is the conventional sum over tissues of the
+tissue volume times the tissue:plasma partition coefficient (Pt:p), plus the
+erythrocyte and plasma terms (Eq. 1). Each Pt:p is predicted from a
+tissue-composition equation: the drug partitions between the tissue's lipids
+and water in proportion to its lipophilicity, and binds reversibly to the
+common proteins of plasma and interstitial fluid. The compound-specific inputs
+are the n-octanol:buffer partition coefficient of the nonionized species
+(`Po:w`), the olive-oil:buffer coefficient of the nonionized plus ionized
+species (`Dvo:w*`), the plasma unbound fraction (`fup`) and the blood:plasma
+ratio (`B:P`). The species-specific inputs are the tissue volumes and their
+water, neutral-lipid, phospholipid and (for the extracellular mode)
+interstitial-space fractions, tabulated for the adult rat and human in Table 1.
+
+The method was validated against 123 structurally unrelated drugs (147 rat and
+human predictions). Over all 147 the predicted-to-experimental ratio was 1.06
+(SD 0.82, r 0.78) and 80% of predictions were within a factor of two.
+
+The packaged models are the **calculator itself**: two static,
+deterministic model files with no drug, no dose, no compartments and no ODEs.
+Each exposes `Vss` and the per-tissue partition coefficients `ptp_*` as
+algebraic functions of its parameters.
+
+```{r description, echo = FALSE, results = "asis"}
+cat("> ", uh$description, "\n", sep = "")
+```
+
+## Two files: one per species
+
+```{r load-models}
+ur <- rxode2::rxode(readModelDb("Poulin_2002_vss_rat_pbpk"))
+```
+
+* `Poulin_2002_vss_human_pbpk` -- adult human (70 kg), homogeneous
+  distribution only (Eqs. 1-3). The paper applies the extracellular-space
+  equations to the rat alone (Table 4 is rat-only), so the human file carries
+  the homogeneous mode by itself.
+* `Poulin_2002_vss_rat_pbpk` -- adult male rat (250 g), carrying *both*
+  scenarios. The flag `extracel` selects them: `extracel = 0` is the
+  homogeneous mode (Eqs. 2-3, Tables 2-3); `extracel = 1` is the
+  extracellular-space mode (Eqs. 4-5, Table 4), where `Po:w` / `Dvo:w*` are
+  unused and the paper's default `B:P` is 0.55.
+
+Following the `Jones_2013_perfusionLimited_pbpk` template convention, the
+compound inputs ship as **neutral placeholders** (`Po:w = 1`, `Dvo:w* = 1`,
+`fup = 1`, `B:P = 1`); a user substitutes a compound's measured values through
+`params=` to obtain its predicted `Vss`.
+
+# The equations
+
+Back-transforming the logarithmic inputs, `Pow = 10^logPow` and
+`Dvow = 10^logDvowStar`, each nonadipose Pt:p (Eq. 2) and the adipose Pt:p
+(Eq. 3) are
+
+```
+Pt:p (nonadipose) = [Pow*(Vnl_t + 0.3*Vph_t) + (Vw_t + 0.7*Vph_t)]
+                  / [Pow*(Vnl_p + 0.3*Vph_p) + (Vw_p + 0.7*Vph_p)] * (fup/fut)
+Pt:p (adipose)    = [Dvow*(Vnl_t + 0.3*Vph_t) + (Vw_t + 0.7*Vph_t)]
+                  / [Dvow*(Vnl_p + 0.3*Vph_p) + (Vw_p + 0.7*Vph_p)] * (fup/1)
+```
+
+with the tissue (`t`) and plasma (`p`) composition fractions from Table 1. The
+extracellular mode (Eqs. 4-5) replaces the lipid/water term with the
+interstitial-space ratio `Veis_t / Veis_p`. The interstitial unbound fraction
+`fut` follows the plasma unbound fraction as
+`fut = 1/(1 + ((1-fup)/fup)*0.5)` (an interstitial-to-plasma protein ratio of
+0.5), and the erythrocyte:plasma ratio is `E:P = (B:P - (1-Ht))/Ht` with
+haematocrit `Ht = 0.45` (Eq. 6). The olive-oil coefficient of a drug lacking a
+measured value is itself estimated from `log Po:w` and `pKa` by Eqs. 7-12;
+those estimates are the bracketed `log Dvo:w*` entries of Tables 2-3 and are
+taken here as the model input.
+
+# Validation: reproducing the paper's predicted Vss
+
+The strongest check of a transcription is a **known-answer** test: feeding each
+drug's tabulated inputs into the packaged calculator must reproduce the
+paper's own *predicted* `Vss` column (Tables 2-4). Because the calculation is
+deterministic, the match is exact up to the rounding of the printed inputs.
+
+```{r drug-data}
+# Compound inputs and the paper's predicted / experimental Vss (L/kg).
+# logDvow is the (bracketed) estimated log Dvo:w* where the paper used one.
+# Vexp is a single reported mean, or the geometric midpoint of a reported
+# range, for the predicted-vs-experimental figure; Vexp_reported keeps the
+# printed form. mode: "hom" homogeneous, "ext" extracellular (rat only).
+drugs <- tibble::tribble(
+  ~drug,              ~species, ~mode, ~logPow, ~logDvow, ~fup,    ~bp,   ~Vpred, ~Vexp,  ~Vexp_reported,
+  # ---- human, homogeneous (Tables 2-3) ----
+  "Acetaminophen",    "human", "hom",  0.46,  -0.842,  1.0,    1.0,   0.63,   1.099, "0.85-1.42",
+  "Pentobarbital",    "human", "hom",  2.10,   0.65,   0.53,   1.0,   1.96,   0.99,  "0.99",
+  "Phenobarbital",    "human", "hom",  1.47,  -0.244,  0.543,  0.861, 0.88,   0.579, "0.54-0.62",
+  "Prazosin",         "human", "hom",  1.28,  -0.373,  0.053,  0.70,  0.49,   0.595, "0.46-0.77",
+  "Thiopental",       "human", "hom",  2.85,   1.80,   0.112,  1.0,   2.87,   1.996, "1.81-2.20",
+  "Caffeine",         "human", "hom", -0.07,  -1.08,   0.80,   1.0,   0.53,   0.73,  "0.73 (SD 0.02)",
+  "Lidocaine",        "human", "hom",  2.44,   0.665,  0.296,  0.90,  2.18,   1.277, "1.08-1.51",
+  "Chlorpheniramine", "human", "hom",  3.38,   0.689,  0.27,   1.34,  3.26,   3.17,  "3.17",
+  "Cimetidine",       "human", "hom",  0.40,  -1.001,  0.80,   1.09,  0.56,   1.0,   "1.0",
+  "Carvedilol",       "human", "hom",  4.19,   2.28,   0.0054, 0.71,  2.68,   1.54,  "1.54 (SD 0.11)",
+  "Diazepam",         "human", "hom",  2.99,   2.07,   0.022,  0.58,  2.40,   NA,    "known-answer only",
+  "Propranolol",      "human", "hom",  3.20,   0.164,  0.099,  0.70,  2.61,   NA,    "known-answer only",
+  # ---- rat, homogeneous (Table 2) ----
+  "Acetaminophen",    "rat",   "hom",  0.46,  -0.842,  0.88,   1.0,   0.64,   0.656, "0.54-0.797",
+  "Pentobarbital",    "rat",   "hom",  2.10,   0.65,   0.574,  1.0,   1.81,   1.30,  "1.30 (SD 0.10)",
+  "Lidocaine",        "rat",   "hom",  2.44,   0.665,  0.38,   1.27,  2.37,   2.574, "2.13-3.11",
+  "Mephenytoin",      "rat",   "hom",  1.69,   0.502,  0.63,   1.0,   1.20,   NA,    "known-answer only",
+  # ---- rat, extracellular (Table 4); B:P = 0.55, Po:w / Dvo:w* unused ----
+  "Cefazolin",           "rat", "ext", 0, 0, 0.272, 0.55, 0.16, 0.208, "0.208",
+  "Ceftazidime",         "rat", "ext", 0, 0, 0.10,  0.55, 0.14, 0.24,  "0.24",
+  "Ceftriaxone",         "rat", "ext", 0, 0, 0.725, 0.55, 0.21, 0.33,  "0.33 (SD 0.19)",
+  "Glycyrrhetinic acid", "rat", "ext", 0, 0, 0.17,  0.55, 0.15, 0.178, "0.178 (SD 0.068)",
+  "Glycyrrhizin",        "rat", "ext", 0, 0, 0.05,  0.55, 0.14, 0.184, "0.184 (SD 0.015)",
+  "Interferon",          "rat", "ext", 0, 0, 1.0,   0.55, 0.23, 0.26,  "0.26",
+  "Lamifiban",           "rat", "ext", 0, 0, 0.92,  0.55, 0.23, 0.24,  "0.24",
+  "Nicotinic acid",      "rat", "ext", 0, 0, 0.55,  0.55, 0.19, 0.289, "0.289",
+  "Tolcapone",           "rat", "ext", 0, 0, 0.001, 0.55, 0.13, 0.21,  "0.21"
+)
+```
+
+```{r predict}
+ev <- rxode2::et(0)
+predict_vss <- function(row) {
+  if (row$species == "human") {
+    p <- c(logPow = row$logPow, logDvowStar = row$logDvow, fup = row$fup, bp = row$bp)
+    rxode2::rxSolve(uh, ev, params = p, returnType = "data.frame")$Vss[1]
+  } else {
+    p <- c(logPow = row$logPow, logDvowStar = row$logDvow, fup = row$fup, bp = row$bp,
+           extracel = ifelse(row$mode == "ext", 1, 0))
+    rxode2::rxSolve(ur, ev, params = p, returnType = "data.frame")$Vss[1]
+  }
+}
+drugs$Vmodel <- vapply(seq_len(nrow(drugs)),
+  function(i) predict_vss(drugs[i, ]), numeric(1))
+drugs$abs_err <- abs(drugs$Vmodel - drugs$Vpred)
+```
+
+```{r known-answer-table, echo = FALSE}
+drugs |>
+  dplyr::transmute(
+    Drug = drug, Species = species, Mode = mode,
+    `Paper predicted Vss (L/kg)` = Vpred,
+    `Model Vss (L/kg)` = round(Vmodel, 2),
+    `|diff|` = round(abs_err, 3)
+  ) |>
+  knitr::kable(caption = "Known-answer check: the packaged calculator reproduces the paper's predicted Vss column (Tables 2-4).")
+```
+
+```{r known-answer-assert}
+# Deterministic known-answer test: the model must reproduce the paper's
+# printed predicted Vss up to input rounding. Tight bound is correct here
+# because both sides are the same deterministic equation (no simulation).
+stopifnot(
+  nrow(drugs) == 25L,
+  max(drugs$abs_err) < 0.1,
+  # all within 5% relative, which is pure printed-input rounding
+  max(drugs$abs_err / drugs$Vpred) < 0.05
+)
+```
+
+# Validation: predicted versus experimental Vss (Figure 4)
+
+Reproducing the paper's predicted-vs-experimental relationship (Figures 1 and
+4) for the subset of drugs above with a reported in vivo `Vss`.
+
+```{r fig4, fig.cap = "Predicted versus experimental Vss. The diagonal is identity; dashed lines are a factor of two. Reproduces the relationship of Figure 4 of Poulin & Theil 2002 for the validation subset."}
+plt <- drugs |> dplyr::filter(!is.na(Vexp))
+ggplot(plt, aes(Vexp, Vmodel, colour = interaction(species, mode))) +
+  geom_abline(slope = 1, intercept = 0) +
+  geom_abline(slope = 2, intercept = 0, linetype = "dashed", colour = "grey60") +
+  geom_abline(slope = 0.5, intercept = 0, linetype = "dashed", colour = "grey60") +
+  geom_point(size = 2) +
+  scale_x_log10() + scale_y_log10() +
+  labs(x = "Experimental Vss (L/kg)", y = "Predicted Vss (L/kg)", colour = "Species / mode") +
+  coord_equal() + theme_bw()
+```
+
+```{r fig4-stats}
+plt$ratio <- plt$Vmodel / plt$Vexp
+within2 <- mean(plt$ratio >= 0.5 & plt$ratio <= 2)
+# Subset consistency with the paper's headline accuracy: ratio centred near 1,
+# most predictions within a factor of two. Robust (median / fraction), not an
+# assertion on any single extreme drug.
+stopifnot(
+  abs(median(plt$ratio) - 1) < 0.5,
+  within2 >= 0.70
+)
+c(n = nrow(plt), median_ratio = round(median(plt$ratio), 2),
+  frac_within_factor_2 = round(within2, 2))
+```
+
+# Theoretical dependence of Vss on lipophilicity and binding (Figures 2-3)
+
+The calculator makes `Vss` an explicit function of `log Po:w` and `fup`.
+Reproducing the shape of Figures 2-3 for a hypothetical homogeneous human
+compound (`B:P = 1`), `Vss` rises with lipophilicity and falls with plasma
+protein binding.
+
+```{r surface, fig.cap = "Predicted human Vss over log Po:w and fup for a hypothetical homogeneous compound (B:P = 1, log Dvo:w* set to log Po:w). Reproduces the shape of Figures 2-3."}
+grid <- expand.grid(logPow = seq(-2, 6, by = 0.5), fup = c(0.05, 0.2, 0.5, 1.0))
+grid$Vss <- vapply(seq_len(nrow(grid)), function(i) {
+  rxode2::rxSolve(uh, ev,
+    params = c(logPow = grid$logPow[i], logDvowStar = grid$logPow[i],
+               fup = grid$fup[i], bp = 1),
+    returnType = "data.frame")$Vss[1]
+}, numeric(1))
+ggplot(grid, aes(logPow, Vss, colour = factor(fup))) +
+  geom_line() + geom_point(size = 1) +
+  scale_y_log10() +
+  labs(x = "log Po:w", y = "Predicted human Vss (L/kg)", colour = "fup") +
+  theme_bw()
+```
+
+# Source trace
+
+Every model value is traced to the paper in the model files' inline comments.
+The table below gives the source location for each equation and parameter
+group.
+
+```{r source-trace, echo = FALSE}
+tibble::tribble(
+  ~Quantity, ~Source,
+  "Vss = sum(Vt*Pt:p) + Ve*E:P + Vp", "Eq. 1",
+  "Pt:p nonadipose, homogeneous", "Eq. 2",
+  "Pt:p adipose, homogeneous (Dvo:w*)", "Eq. 3",
+  "Pt:p nonadipose / adipose, extracellular", "Eqs. 4-5 (rat only)",
+  "E:P = (B:P - (1-Ht))/Ht, Ht = 0.45", "Eq. 6, Methods",
+  "fut = 1/(1 + ((1-fup)/fup)*0.5)", "Methods ('fut set equal to ...')",
+  "log Dvo:w* from log Po:w and pKa", "Eqs. 7-12 (bracketed table values)",
+  "Tissue volumes Vt, Ve, Vp (rat, human)", "Table 1",
+  "Water / neutral-lipid / phospholipid fractions", "Table 1",
+  "Extracellular-space fractions Veis (rat)", "Table 1",
+  "Compound log Po:w, log Dvo:w*, fup, B:P", "Tables 2-4"
+) |>
+  knitr::kable(caption = "Source trace for the packaged Poulin & Theil 2002 Vss calculator.")
+```
+
+# Assumptions and deviations
+
+* **No drug; neutral placeholders.** The compound inputs ship at `Po:w = 1`,
+  `Dvo:w* = 1`, `fup = 1`, `B:P = 1` (and `extracel = 0` for the rat), the
+  `Jones_2013_perfusionLimited_pbpk` convention for a methodology template. A
+  user substitutes a compound's measured physicochemistry.
+* **Two files, one per species.** The adult human (70 kg) and adult male rat
+  (250 g) use different Table 1 compositions, so they are separate files. The
+  human file omits the extracellular mode because the paper applies it to the
+  rat only (Table 4 is rat-only, and Table 1 tabulates `Veis` for the rat
+  only).
+* **`Dvo:w*` is a model input, not computed from `pKa`.** The ionization
+  correction (Eqs. 7-12) depends on a per-drug ionic class (monoprotic acid /
+  base, diprotic, zwitterion, neutral). Rather than carry a class switch, the
+  models take `log Dvo:w*` directly, as the paper reports it in the `log
+  Dvo:w*` column of Tables 2-3 (the bracketed, estimated values included). The
+  equations and a worked check are shown above; `Po:w = Dvo:w*` is a
+  convenient default only for a neutral compound.
+* **Validation subset.** The known-answer table and the figures use a curated
+  subset of the paper's 123 drugs spanning acids, bases, neutrals and both
+  distribution modes, chosen so every tabulated input could be read
+  unambiguously. The subset reproduces the paper's predicted column exactly and
+  is consistent with its headline accuracy (ratio near 1, most within a factor
+  of two); it is not the full n = 147 regression of Figures 1 and 4.
+* **Deterministic.** The source reports no between-subject variability and no
+  residual-error model, so neither file carries etas or a residual error term.
