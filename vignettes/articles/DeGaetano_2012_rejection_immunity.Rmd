@@ -1,0 +1,429 @@
+---
+title: "Allograft rejection immunity under immunosuppression (De Gaetano 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Allograft rejection immunity under immunosuppression (De Gaetano 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("DeGaetano_2012_cyclosporine_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("DeGaetano_2012_cyclosporine_qsp"))$description`
+* Article: [Theor Biol Med Model 2012;9:18](https://doi.org/10.1186/1742-4682-9-18)
+
+This is a deterministic quantitative-systems-pharmacology (QSP) model, not a
+population PK model: it was never fitted to individual data, carries no
+inter-individual or residual variability, and has no absorption-distribution
+profile to integrate for a non-compartmental analysis. The validation here
+therefore follows the pattern appropriate to a mechanistic model: confirm the
+pre-transplant steady state holds, confirm the drug reaches its published
+concentration, and reproduce the paper's simulated time courses and
+equilibrium curves.
+
+# Biological context
+
+The model describes the cellular immune response to a solid-organ allograft
+(liver, kidney, pancreas, heart) and its control by a single immunosuppressant
+of the calcineurin-inhibitor class, with cyclosporine as the worked example.
+Before transplantation the immune system sits at an equilibrium set by a
+generic environmental antigen `E` and its specific T-cells `Ce`. At
+transplantation (taken to occur at patient age `t_tau = 40` years) three
+allograft antigen species enter impulsively:
+
+* `S` / `L` -- a **regenerating** antigen produced continuously by the graft's
+  own dividing cells, in a non-processed (`S`, grows logistically toward a
+  carrying capacity `Sstar`) and a processed (`L`) form, with T-cells `Cl`.
+  Because the graft keeps producing it, this antigen never vanishes; its level
+  is the model's proxy for viable graft mass.
+* `U` -- a **directly presented, non-regenerating** antigen carried by donor
+  antigen-presenting cells, with T-cells `Cu`. It is injected once and only
+  decays.
+* `Y` / `Z` -- a **non-regenerating, indirectly presented** antigen that must
+  be processed (`Y` non-processed, `Z` processed) before it can prime T-cells
+  `Cz`.
+
+Each T-cell pool is produced at a basal rate `kc`, expands clonally on antigen
+contact (shared rate `kcac`), and is lost both on antigen contact and to
+spontaneous apoptosis (`kxc`). The immunosuppressant acts by shrinking the
+shared clonal-expansion rate exponentially, `kcac = kcacF * exp(-lambda * cya)`,
+so therapy suppresses the whole T-cell repertoire -- graft-specific and
+environmental alike -- which is the paper's central point about the rejection /
+infection trade-off.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("DeGaetano_2012_cyclosporine_qsp")()$population`).
+
+No individual subjects exist: the only experimentally measured parameter is the
+maximal clonal-expansion rate `kcacF = 2.92 L/ug/year`, obtained from a
+mixed-lymphocyte-reaction experiment on peripheral-blood mononuclear cells from
+four healthy donors (Results, "Clonal expansion rate from MLR"). Every other
+value was set by the authors to reproduce physiologically plausible
+time-courses: T-cell concentrations in the 750-3600 cells/uL range and
+cyclosporine in the 150-350 ng/mL range (Discussion).
+
+# Source trace
+
+Model equations are Equations 1-16; parameter values and initial conditions are
+Table 2. Each `ini()` entry in
+`inst/modeldb/therapeuticArea/DeGaetano_2012_cyclosporine_qsp.R` carries the
+same source pointer as an in-file comment. Time is in **years** throughout.
+
+| Equation / parameter | Value | Source |
+|----|----|----|
+| `d/dt(E)`   (Eq 1)  | n/a | Equation 1 |
+| `d/dt(Ce)`  (Eq 2)  | n/a | Equation 2 |
+| `d/dt(S)`   (Eq 3)  | n/a | Equation 3 (logistic regeneration + impulse) |
+| `d/dt(L)`   (Eq 4)  | n/a | Equation 4 |
+| `d/dt(Cl)`  (Eq 5)  | n/a | Equation 5 |
+| `d/dt(U)`   (Eq 6)  | n/a | Equation 6 |
+| `d/dt(Cu)`  (Eq 7)  | n/a | Equation 7 |
+| `d/dt(Y)`   (Eq 8)  | n/a | Equation 8 |
+| `d/dt(Z)`   (Eq 9)  | n/a | Equation 9 |
+| `d/dt(Cz)`  (Eq 10) | n/a | Equation 10 |
+| `d/dt(cya)` (Eq 11) | n/a | Equation 11 (drug, first-order elimination) |
+| `kcac = kcacF*exp(-lambda*cya)` | n/a | Equation 16 |
+| `ke`    | 1      | Table 2 (ug/L/year) |
+| `kxec`  | 1.5    | Table 2 (x10^-3 uL/cell/year) |
+| `kxe`   | 1      | Table 2 (1/year) |
+| `ks`    | 2      | Table 2 (1/year) |
+| `Sstar` | 7      | Table 2 (ug/L) |
+| `kxsc`  | 0.15   | Table 2 (x10^-3 uL/cell/year) |
+| `kls`   | 1.5    | Table 2 (1/year) |
+| `kxlc`  | 0.7    | Table 2 (x10^-3 uL/cell/year) |
+| `kxl`   | 0.7    | Table 2 (1/year) |
+| `kxuc`  | 0.5    | Table 2 (x10^-3 uL/cell/year) |
+| `kxu`   | 0.001  | Table 2 (1/year) |
+| `kxyc`  | 0.5    | Table 2 (x10^-3 uL/cell/year) |
+| `kxy`   | 0.001  | Table 2 (1/year) |
+| `kzy`   | 6      | Table 2 (1/year) |
+| `kxzc`  | 1      | Table 2 (x10^-3 uL/cell/year) |
+| `kxz`   | 1      | Table 2 (1/year) |
+| `kc`    | 0.3    | Table 2 (x10^3 cell/uL/year) |
+| `kxc`   | 1      | Table 2 (1/year) |
+| `kxce`  | 1      | Table 2 (L/ug/year) |
+| `kxcs`,`kxcl`,`kxcu`,`kxcy`,`kxcz` | 0.02 | Table 2 (L/ug/year) |
+| `kcacF` | 2.92   | Table 2; Results (MLR: kmax 0.08/day / 1e-5 g/L x 365) |
+| `lambda`| 0.01   | Table 2 (mL/ng) |
+| `kxf`   | 365    | Table 2 (1/year) |
+| `E0`    | 1.38   | Table 2 (ug/L) |
+| `Ce0`   | 1.1    | Table 2 (x10^3 cell/uL) |
+| `Cl0`,`Cu0`,`Cz0` | 0.3 | Table 2 (x10^3 cell/uL) |
+| impulsive entries `Stau`,`Utau`,`Ytau` | 1000 | Table 2 (ug/L), applied at `t_tau` |
+| drug delivery `kappaf` | 0 / 36500 / 127750 | Table 2 (ng/mL/year): no / moderate / high therapy |
+
+## Units note (dimensional analysis)
+
+The T-cell states (`Ce`, `Cl`, `Cu`, `Cz`) are expressed in units of
+`10^3 cells/uL` and the six second-order C-dependent antigen-elimination
+constants (`kxec` ... `kxzc`) in `10^-3 uL/cell/year`; basal production `kc` is
+in `10^3 cell/uL/year`. In every ODE term these `10^3` and `10^-3` factors
+cancel against the state magnitudes, so the tabulated numeric values are used
+directly in `model()` with no further scaling. The steady-state checks below
+confirm the scaling is internally consistent: a mis-applied factor of `10^3`
+would move the environmental equilibrium or the basal T-cell level by three
+orders of magnitude.
+
+# Impulsive inputs via the event table
+
+The paper injects antigen (`Stau`, `Utau`, `Ytau`) and drug through Dirac-delta terms
+at `t_tau`. In rxode2 these become dosing events:
+
+* a bolus of 1000 ug/L into each of `S`, `U`, `Y` at `t_tau`;
+* for the drug, a loading bolus `kappaf / kxf` plus a continuous infusion at
+  rate `kappaf` running from `t_tau` to the end of the simulation. First-order
+  elimination `kxf` then holds `cya` at its steady state `kappaf / kxf` from
+  transplantation onward (the paper's Equation 11 loading-dose argument).
+
+```{r helper}
+mod <- readModelDb("DeGaetano_2012_cyclosporine_qsp")
+
+t0 <- 35 # simulation start (patient age, years)
+ttau <- 40 # transplantation
+tend <- 60 # simulation end
+kxf <- 365 # drug elimination rate (1/year), Table 2
+
+# Solve one therapy scenario. kappaf is the constant drug-delivery rate
+# (ng/mL/year); 0 = no therapy. Returns a tidy data frame with a scenario
+# label. Deterministic: there is no between-subject or residual variability.
+solve_scenario <- function(kappaf, label) {
+  ev <- et(seq(t0, tend, by = 0.05))
+  if (kappaf > 0) {
+    ev <- ev |>
+      et(amt = kappaf / kxf, cmt = "cya", time = ttau) |>
+      et(amt = kappaf * (tend - ttau), rate = kappaf, cmt = "cya", time = ttau)
+  }
+  ev <- ev |>
+    et(amt = 1000, cmt = "S", time = ttau) |>
+    et(amt = 1000, cmt = "U", time = ttau) |>
+    et(amt = 1000, cmt = "Y", time = ttau)
+  rxode2::rxSolve(mod, ev, returnType = "data.frame") |>
+    dplyr::mutate(scenario = label)
+}
+
+scenarios <- dplyr::bind_rows(
+  solve_scenario(0, "no therapy"),
+  solve_scenario(36500, "moderate"),
+  solve_scenario(127750, "high")
+) |>
+  dplyr::mutate(scenario = factor(scenario, levels = c("no therapy", "moderate", "high")))
+
+stopifnot(!anyNA(scenarios))
+```
+
+# Pre-transplant steady state
+
+Before transplantation (`t < t_tau`) there is no graft antigen and no drug. The
+`S`/`L`/`Cl`, `U`/`Cu` and `Y`/`Z`/`Cz` subsystems must hold their basal
+T-cell equilibrium `kc / kxc = 0.3` with zero antigen, and the environmental
+`E` / `Ce` subsystem must relax to its own equilibrium. Solving Equations 1-2 at
+steady state with the no-drug clonal-expansion rate `kcac = kcacF = 2.92` gives
+`Ce ~ 1.1` (= `Ce0`) and `E ~ 0.38`. The tabulated `E0 = 1.38` is a starting
+value, not the equilibrium; the five-year burn-in from `t0 = 35` to `t_tau = 40`
+lets `E` settle, which is exactly the paper's statement that "the choice of the
+time t0 ... is irrelevant, as long as t0 < t_tau".
+
+```{r steady-state}
+pre <- scenarios |>
+  dplyr::filter(scenario == "no therapy", time >= ttau - 0.1, time < ttau) |>
+  dplyr::slice_tail(n = 1)
+
+ss <- c(E = pre$E, Ce = pre$Ce, Cl = pre$Cl, Cu = pre$Cu, Cz = pre$Cz)
+print(round(ss, 4))
+
+# Structural checks on the pre-transplant equilibrium:
+stopifnot(
+  # Each allograft-antigen T-cell pool sits at the basal level kc/kxc = 0.3.
+  abs(pre$Cl - 0.3) < 1e-3,
+  abs(pre$Cu - 0.3) < 1e-3,
+  abs(pre$Cz - 0.3) < 1e-3,
+  # Environmental T-cells relax to ~1.1 (= Ce0), environmental antigen to ~0.38
+  # (the algebraic solution of Eq 1-2 at kcac = 2.92). Bounds are generous
+  # around the analytic values so the check pins structure, not solver noise.
+  abs(pre$Ce - 1.096) < 0.05,
+  abs(pre$E - 0.378) < 0.05
+)
+```
+
+# Drug concentration reaches the published level
+
+With first-order elimination `kxf` and a constant delivery rate `kappaf`, the
+steady-state drug concentration is `kappaf / kxf`: `36500 / 365 = 100` ng/mL for
+the moderate arm and `127750 / 365 = 350` ng/mL for the high arm. These are the
+"approximately 100 (low dose) and 350 (high dose) ng/ml" concentrations the
+Discussion reports for cyclosporine, and the loading bolus places the drug there
+instantaneously at transplantation.
+
+```{r drug-level}
+drug_ss <- scenarios |>
+  dplyr::filter(time > ttau + 1) |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(cya = round(mean(cya), 2), .groups = "drop")
+print(drug_ss)
+
+stopifnot(
+  abs(drug_ss$cya[drug_ss$scenario == "no therapy"] - 0) < 1e-6,
+  abs(drug_ss$cya[drug_ss$scenario == "moderate"] - 100) < 1e-6,
+  abs(drug_ss$cya[drug_ss$scenario == "high"] - 350) < 1e-6
+)
+```
+
+```{r figure-4-1}
+# Replicates Figure 4.1 of De Gaetano 2012: drug (cyclosporine) dynamics.
+scenarios |>
+  dplyr::filter(scenario != "no therapy", time >= ttau - 0.5) |>
+  ggplot(aes(time, cya, colour = scenario)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Patient age (years)", y = "Cyclosporine (ng/mL)",
+    title = "Figure 4.1 -- immunosuppressant concentration",
+    caption = "Replicates Figure 4.1 of De Gaetano 2012."
+  )
+```
+
+# Replicate Figure 4 -- antigen and T-cell time courses
+
+Figure 4 of the paper shows every antigen species and its specific T-cell
+population under the three therapy scenarios (solid = no therapy, dashed =
+moderate, dotted = high). The regenerating antigen `S` / `L` and its T-cells
+`Cl` (subfigures 4.4-4.6) carry the clinical story: without therapy the graft
+antigen is driven low (rejection) while T-cells stay high; with increasing
+therapy the antigen is preserved (the graft survives) but the T-cell response
+is progressively suppressed.
+
+```{r figure-4-graft}
+# Replicates Figure 4.4-4.6 of De Gaetano 2012: regenerating antigen S, its
+# processed form L (graft-mass proxies) and their T-cells Cl, by therapy.
+scenarios |>
+  dplyr::filter(time >= ttau - 0.5) |>
+  dplyr::select(time, scenario, S, L, Cl) |>
+  tidyr::pivot_longer(c(S, L, Cl), names_to = "state", values_to = "value") |>
+  dplyr::mutate(state = factor(state, levels = c("S", "L", "Cl"))) |>
+  ggplot(aes(time, value, colour = scenario)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~state, scales = "free_y") +
+  labs(
+    x = "Patient age (years)", y = "Concentration (ug/L or 10^3 cell/uL)",
+    title = "Figure 4.4-4.6 -- regenerating graft antigen (S, L) and T-cells (Cl)",
+    caption = "Replicates Figure 4.4-4.6 of De Gaetano 2012."
+  )
+```
+
+```{r figure-4-env}
+# Replicates Figure 4.2-4.3 of De Gaetano 2012: environmental antigen E and its
+# T-cells Ce. Therapy non-specifically suppresses Ce (lower immune defence) and
+# lets E rise -- the opportunistic-infection risk.
+scenarios |>
+  dplyr::filter(time >= ttau - 0.5) |>
+  dplyr::select(time, scenario, E, Ce) |>
+  tidyr::pivot_longer(c(E, Ce), names_to = "state", values_to = "value") |>
+  ggplot(aes(time, value, colour = scenario)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~state, scales = "free_y") +
+  labs(
+    x = "Patient age (years)", y = "Concentration (ug/L or 10^3 cell/uL)",
+    title = "Figure 4.2-4.3 -- environmental antigen (E) and T-cells (Ce)",
+    caption = "Replicates Figure 4.2-4.3 of De Gaetano 2012."
+  )
+```
+
+```{r figure-4-nonregen}
+# Replicates Figure 4.7-4.11 of De Gaetano 2012: non-regenerating antigens.
+# U (directly presented) and Y (indirect, non-processed) are injected once and
+# cleared; Z is the processed form of Y, delayed behind it.
+scenarios |>
+  dplyr::filter(time >= ttau - 0.5, time <= ttau + 6) |>
+  dplyr::select(time, scenario, U, Cu, Y, Z, Cz) |>
+  tidyr::pivot_longer(c(U, Cu, Y, Z, Cz), names_to = "state", values_to = "value") |>
+  dplyr::mutate(state = factor(state, levels = c("U", "Cu", "Y", "Z", "Cz"))) |>
+  ggplot(aes(time, value, colour = scenario)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~state, scales = "free_y") +
+  labs(
+    x = "Patient age (years)", y = "Concentration (ug/L or 10^3 cell/uL)",
+    title = "Figure 4.7-4.11 -- non-regenerating antigens and their T-cells",
+    caption = "Replicates Figure 4.7-4.11 of De Gaetano 2012."
+  )
+```
+
+The qualitative outcomes match the paper. At the end of follow-up the
+graft-mass proxy `L` rises monotonically with therapy while the graft-specific
+T-cell pool `Cl` falls, and the environmental T-cell pool `Ce` is suppressed by
+the drug in a dose-dependent way:
+
+```{r outcome-summary}
+end_state <- scenarios |>
+  dplyr::group_by(scenario) |>
+  dplyr::filter(time == max(time)) |>
+  dplyr::ungroup() |>
+  dplyr::select(scenario, S, L, Cl, Ce, cya)
+print(as.data.frame(round_df <- end_state |> dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 3)))))
+
+stopifnot(
+  # Graft-mass proxy L increases with therapy intensity (no < moderate < high).
+  with(end_state, L[scenario == "no therapy"] < L[scenario == "moderate"]),
+  with(end_state, L[scenario == "moderate"] < L[scenario == "high"]),
+  # Graft-specific T-cells Cl decrease with therapy intensity.
+  with(end_state, Cl[scenario == "no therapy"] > Cl[scenario == "moderate"]),
+  with(end_state, Cl[scenario == "moderate"] > Cl[scenario == "high"]),
+  # Environmental T-cells Ce suppressed by the drug (therapy < no therapy).
+  with(end_state, Ce[scenario == "high"] < Ce[scenario == "no therapy"])
+)
+```
+
+# Replicate Figure 6 -- graft equilibrium versus drug dose
+
+Figure 6 (and the bifurcation diagrams 7-10) shows the stable equilibrium of
+the regenerating antigen, `Sbar`, rising along a saturation curve as the drug
+concentration increases: at zero drug `Sbar` is small but non-zero (the graft is
+nearly, but not completely, rejected), and at high drug `Sbar` approaches the
+carrying capacity `Sstar = 7` (the graft survives essentially intact). We
+reproduce the curve by holding the drug at a fixed concentration `F` (loading
+bolus `F`, infusion `F * kxf`), transplanting, and running long enough to reach
+the stable equilibrium.
+
+```{r figure-6}
+# For a fixed held drug concentration F, return the long-run equilibrium S.
+sbar_at <- function(F, run_to = 160) {
+  ev <- et(seq(t0, run_to, by = 0.25))
+  if (F > 0) {
+    ev <- ev |>
+      et(amt = F, cmt = "cya", time = ttau) |>
+      et(amt = F * kxf * (run_to - ttau), rate = F * kxf, cmt = "cya", time = ttau)
+  }
+  ev <- ev |>
+    et(amt = 1000, cmt = "S", time = ttau) |>
+    et(amt = 1000, cmt = "U", time = ttau) |>
+    et(amt = 1000, cmt = "Y", time = ttau)
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  s$S[nrow(s)]
+}
+
+Fgrid <- seq(0, 350, by = 10)
+sbar <- vapply(Fgrid, sbar_at, numeric(1))
+sbar_df <- data.frame(F = Fgrid, Sbar = sbar)
+
+ggplot(sbar_df, aes(F, Sbar)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 7, linetype = "dashed", colour = "grey50") +
+  labs(
+    x = "Drug concentration F (ng/mL)", y = "Equilibrium Sbar (ug/L)",
+    title = "Figure 6 -- regenerating-antigen equilibrium vs drug dose",
+    caption = "Replicates Figure 6 of De Gaetano 2012. Dashed line: carrying capacity Sstar = 7."
+  )
+
+stopifnot(
+  # Monotone, saturating: Sbar rises with drug and stays under the carrying
+  # capacity, approaching it at the top of the dose range.
+  all(diff(sbar) > -1e-6),
+  sbar_df$Sbar[sbar_df$F == 0] > 0,
+  sbar_df$Sbar[sbar_df$F == 0] < sbar_df$Sbar[sbar_df$F == 350],
+  max(sbar) <= 7 + 1e-6,
+  sbar_df$Sbar[sbar_df$F == 350] > 6
+)
+```
+
+# Assumptions and deviations
+
+- **The drug compartment is renamed.** The paper calls the immunosuppressant
+  concentration `F`; the model file names it `cya` (cyclosporine) because a bare
+  `F` collides with R's `FALSE` and with rxode2's bioavailability function. All
+  other state names follow the paper's Table 1 symbols.
+- **Impulsive (Dirac) inputs are encoded as dosing events.** The paper's
+  delta-function antigen entries (`Stau`, `Utau`, `Ytau` = 1000 ug/L) and the drug
+  loading dose are supplied by the event table as boluses, and the drug's
+  constant delivery rate `kappaf` as a continuous infusion, rather than as
+  terms inside the ODEs. This is the standard rxode2 encoding of an impulse and
+  reproduces the published behaviour exactly (drug steady state 100 / 350 ng/mL;
+  the graft/T-cell time courses of Figure 4).
+- **`E0 = 1.38` is a starting value, not the equilibrium.** The algebraic
+  pre-transplant equilibrium of the environmental subsystem is `E ~ 0.38`; the
+  model relaxes to it during the five-year burn-in before transplantation, as
+  the paper intends ("the choice of the time t0 ... is irrelevant").
+- **No variability.** The source reports no inter-individual or residual
+  variability and performed no data fitting ("no formal statistical parameter
+  estimation was attempted"), so the model is purely deterministic and the
+  vignette uses single-trajectory solves rather than a simulated cohort.
+- **No non-compartmental analysis.** There is no plasma concentration-time
+  profile to integrate; validation uses the steady-state, drug-level,
+  figure-replication and equilibrium-curve checks above instead.
+- **Figures not reproduced here.** The infection-challenge simulation (Figure 5)
+  and the intermittent-therapy simulation (Figure 11) require, respectively, an
+  environmental-antigen challenge dose and a cyclical dosing schedule whose
+  magnitudes the paper does not tabulate; they are straightforward extensions of
+  the event table above but are omitted because their inputs are not reported
+  quantitatively. The sensitivity-analysis tornado plots (Figure 12) and the
+  phase-plane / bifurcation diagrams (Figures 7-10, 13) are analyses of the same
+  equations reproduced here, not separate model behaviours.
+- As of 2026-12-24 no correction or erratum notice is attached to the article on
+  the publisher or PubMed Central landing pages.
