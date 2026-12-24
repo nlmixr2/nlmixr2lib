@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Adehin 2026 rectal and intravenous artesunate with dihydroartemisinin and parasite clearance ([doi:10.1002/bcp.70723](https://doi.org/10.1002/bcp.70723)) -- African children with severe falciparum malaria.
+- Add Du 2026 ticagrelor and AR-C124910XX exposure-PRU MBMA ([doi:10.3390/ph19111780](https://doi.org/10.3390/ph19111780)) -- model-based meta-analysis of 39 ticagrelor studies (healthy volunteers and ACS/PCI patients).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
