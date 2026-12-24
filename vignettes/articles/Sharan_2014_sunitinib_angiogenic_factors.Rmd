@@ -1,0 +1,336 @@
+---
+title: "Circulating angiogenic factors after sunitinib (Sharan 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Circulating angiogenic factors after sunitinib (Sharan 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Sharan and Woo built a systems-pharmacology (QSP) model that links sunitinib
+pharmacokinetics to the modulation of circulating angiogenic factors (CAF) --
+VEGF, PlGF and soluble VEGFR2 -- and to tumour growth. The model was developed
+stepwise: first host-derived CAF in non-tumour-bearing mice, then an A431
+xenograft tumour-growth layer with tumour-derived CAF, and finally a clinical
+translation describing VEGF changes in patients.
+
+Two packaged models follow the authors' structure:
+
+* `Sharan_2014_sunitinib_mouse_qsp` -- the preclinical mouse model (host +
+  tumour CAF for all three factors, with the Simeoni tumour-growth layer).
+* `Sharan_2014_sunitinib_human_qsp` -- the clinical model (VEGF only, with
+  covariate two-compartment sunitinib + SU12662 PK and a simple exponential
+  tumour-growth model).
+
+* Article: [CPT Pharmacometrics Syst Pharmacol 2014;3:e139](https://doi.org/10.1038/psp.2014.36)
+* Equations and parameters: Table 1, Methods, and the authors' ADAPT / Berkeley
+  Madonna code (Supplementary Information II).
+
+```{r modinfo}
+mmouse <- readModelDb("Sharan_2014_sunitinib_mouse_qsp")
+mhuman <- readModelDb("Sharan_2014_sunitinib_human_qsp")
+cat(rxode2::rxode(mmouse)$description)
+```
+
+# Population and biological context
+
+The preclinical data are literature-digitised CAF concentrations from
+non-tumour-bearing mice (Ebos 2007) dosed 7.5-120 mg/kg/day sunitinib, and A431
+epidermoid-carcinoma xenograft tumour-growth profiles (20-80 mg/kg/day). The
+clinical layer describes mean plasma VEGF in healthy volunteers and metastatic
+renal cell carcinoma (mRCC) patients receiving 50 mg sunitinib daily on a
+4-weeks-on / 2-weeks-off schedule. Both models are deterministic typical-value
+systems models; the %CV figures in Table 1 are estimation precision, not
+between-subject variability.
+
+# Source trace
+
+## Biomarker and signalling parameters (Table 1)
+
+| Parameter | File (`ini`) | Value | Source |
+|---|---|---|---|
+| Emax,VEGF | `lemaxVegf` | 445.6 | Table 1 |
+| Kd,VEGF | `lkdVegf` | 131 pg/mL | Table 1 |
+| Kout,VEGF / PlGF / sVEGFR2 | `lkoutVegf` / `lkoutPlgf` / `lkoutSvegfr2` | 4.807 / 4.445 / 0.3729 1/day | Table 1 |
+| tau1 / tau2 | `ltau1` / `ltau2` | 0.001 / 1.327 day | Table 1 |
+| alpha / beta / gamma | `lalpha` / `lbeta` / `lgamma` | 10.2 / 21.87 / 0.6237 | Table 1 |
+| alpha50 / beta50 / gamma50 | `lalpha50` / `lbeta50` / `lgamma50` | 0.5297 / 0.5012 / 0.4247 | Table 1 |
+| n1 / n2 | `ln1` / `ln2` | 3.143 / 6 | Table 1 |
+| IC50 | `lic50` | 2.065 ug/mL | Table 1 |
+| VEGF0 / PlGF0 / sVEGFR2_0 | `lvegf0` / `lplgf0` / `lsvegfr20` | 40 / 40 pg/mL / 70 ng/mL | Table 1 |
+
+## Tumour-growth parameters (Table 1)
+
+| Parameter | File (`ini`) | Value | Source |
+|---|---|---|---|
+| k0 / k1 | `lk0` / `lk1` | 0.3602 1/day / 94.386 mm^3/day | Table 1 |
+| Wt0 | `lwt0` | 0.1 mm^3 | Table 1 |
+| k2 / k2_50 / k3 | `lk2` / `lk2_50` / `lk3` | 0.2719 1/day / 1.602 ug/mL / 4.942 1/day | Table 1 |
+| W1 | `lw1` | 0.4238 | Table 1 |
+| n3 / psi | `ln3` / `psi` | 5 / 20 | Table 1 / Methods |
+
+## PK parameters
+
+| Layer | File (`ini`) | Value | Source |
+|---|---|---|---|
+| Mouse ka / ke / V/F | `lka` / `lke` / `lvf` | 7.58 / 2.11 1/day / 7.49 L/kg | Suppl. Table S2 (rat) |
+| Human sunitinib CL/F, Vc/F, Q/F, Vp/F, ka | `lclSun` ... `lkaSun` | 51.8 L/h, 2030 L, 7.22 L/h, 583 L, 0.195 1/h | Houk 2009 (clinical code) |
+| Human SU12662 CLm/F, Vcm/F, Qm/F, Vpm/F, kam | `lclMet` ... `lkaMet` | 29.6 L/h, 3080 L, 23.3 L/h, 289 L, 0.290 1/h | Houk 2009 (clinical code) |
+| Unbound fractions | `fuSun` / `fuMet` | 0.05 / 0.10 | Methods (95% / 90% binding) |
+
+## Units check
+
+Signal-transduction states (`ras`, `raf1`, `mek`, `erk`, `nuc`) are normalised
+to 1 at baseline and `ang` to tau2/tau1; the feedback signal `fb = (ANG0 -
+ANG)/ANG0` is therefore dimensionless. CAF turnover is zero-order production
+(`Kout * baseline`, pg/mL/day) balanced by first-order loss (`Kout * state`,
+1/day * pg/mL), so each CAF ODE has units pg/mL/day (ng/mL/day for sVEGFR2).
+Mouse drug concentration is `central / (V/F)` = (mg/kg)/(L/kg) = mg/L = ug/mL,
+matching the IC50 units. Tumour volume is mm^3.
+
+# Steady-state hold (no treatment)
+
+Without drug, the feedback signal is zero and each CAF should hold exactly at
+its baseline.
+
+```{r ss-mouse}
+ev_ss <- et(amt = 0, cmt = "depot", time = 0) |> et(seq(0, 30, by = 1))
+ss <- rxSolve(mmouse |> ini(tumorOn = 0), ev_ss, atol = 1e-8, rtol = 1e-8)
+ss_summary <- c(VEGF = diff(range(ss$vegf)), PlGF = diff(range(ss$plgf)),
+                sVEGFR2 = diff(range(ss$svegfr2)))
+print(ss_summary)
+stopifnot(all(ss_summary < 1e-3))
+```
+
+The baselines hold to better than 1e-3, confirming the production / elimination
+balance (Eq. 13) is internally consistent.
+
+# Figure 2 -- host-derived CAF in non-tumour-bearing mice
+
+Daily 60 mg/kg sunitinib for 14 days (then washout). VEGF and PlGF rise and
+plateau; sVEGFR2 falls slowly (longer half-life). All return toward baseline
+after treatment stops.
+
+```{r fig2abc}
+ev60 <- et(amt = 60, cmt = "depot", ii = 1, addl = 13, time = 0) |>
+  et(seq(0, 21, by = 0.25))
+s60 <- rxSolve(mmouse |> ini(tumorOn = 0), ev60, atol = 1e-8, rtol = 1e-8)
+
+fig2 <- s60 |>
+  as.data.frame() |>
+  select(time, VEGF = vegf, PlGF = plgf, sVEGFR2 = svegfr2) |>
+  pivot_longer(-time, names_to = "factor", values_to = "conc")
+
+ggplot(fig2, aes(time, conc)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~factor, scales = "free_y") +
+  labs(x = "Time (day)", y = "Concentration (VEGF/PlGF pg/mL; sVEGFR2 ng/mL)",
+       title = "Replicates Figure 2a-c of Sharan 2014 (60 mg/kg/day)") +
+  theme_bw()
+```
+
+The fold changes reproduce the paper's finding that the PlGF increase is roughly
+twice the VEGF increase, and that sVEGFR2 decreases.
+
+```{r fig2-checks}
+vegf_fold <- max(s60$vegf) / 40
+plgf_fold <- max(s60$plgf) / 40
+svegfr2_frac <- min(s60$svegfr2) / 70
+cat(sprintf("VEGF fold %.2f, PlGF fold %.2f, sVEGFR2 fraction %.2f\n",
+            vegf_fold, plgf_fold, svegfr2_frac))
+stopifnot(
+  plgf_fold > vegf_fold,          # PlGF rises more than VEGF (beta > alpha response)
+  vegf_fold > 2, vegf_fold < 8,
+  svegfr2_frac < 1                # sVEGFR2 decreases
+)
+```
+
+## Figure 2d-f -- dose dependency (plateau response)
+
+The plateau CAF levels after one week of dosing increase (VEGF, PlGF) or
+decrease (sVEGFR2) steeply with dose, reflecting the high feedback Hill
+coefficient (n2 = 6): little change below 30 mg/kg, strong change at 60 mg/kg
+and above.
+
+```{r fig2def}
+doses <- c(7.5, 15, 30, 60, 120)
+plateau <- lapply(doses, function(d) {
+  ev <- et(amt = d, cmt = "depot", ii = 1, addl = 6, time = 0) |> et(seq(0, 7, by = 0.25))
+  s <- rxSolve(mmouse |> ini(tumorOn = 0), ev, atol = 1e-8, rtol = 1e-8)
+  n <- nrow(s)
+  data.frame(dose = d, VEGF = s$vegf[n], PlGF = s$plgf[n], sVEGFR2 = s$svegfr2[n])
+}) |> bind_rows()
+knitr::kable(plateau, digits = 1, caption = "Day-7 plateau CAF vs dose (Figure 2d-f)")
+# Doses <= 30 mg/kg produce little change; 120 mg/kg approaches the gamma=0.62 limit.
+stopifnot(
+  plateau$VEGF[plateau$dose == 120] > plateau$VEGF[plateau$dose == 7.5],
+  plateau$sVEGFR2[plateau$dose == 120] < plateau$sVEGFR2[plateau$dose == 7.5],
+  plateau$sVEGFR2[plateau$dose == 120] / 70 > 0.35      # ~62% max decrease (gamma=0.62)
+)
+```
+
+# Figure 3 -- tumour growth in A431 xenograft mice
+
+Two weeks of vehicle or 20 / 40 / 80 mg/kg/day sunitinib, starting on day 23.
+Higher doses suppress tumour growth.
+
+```{r fig3a}
+tum_doses <- c(0, 20, 40, 80)
+fig3 <- lapply(tum_doses, function(d) {
+  if (d == 0) {
+    ev <- et(amt = 0, cmt = "depot", time = 23) |> et(seq(0, 40, by = 0.5))
+  } else {
+    ev <- et(amt = d, cmt = "depot", ii = 1, addl = 13, time = 23) |> et(seq(0, 40, by = 0.5))
+  }
+  s <- rxSolve(mmouse |> ini(tumorOn = 1), ev, atol = 1e-8, rtol = 1e-8)
+  data.frame(time = s$time, dose = factor(d), tumor = s$tumorVolume)
+}) |> bind_rows()
+
+ggplot(fig3, aes(time, tumor, colour = dose)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (day)", y = expression("Tumour volume (mm"^3*")"),
+       colour = "Dose (mg/kg/day)",
+       title = "Replicates Figure 3a of Sharan 2014 (A431 xenograft)") +
+  theme_bw()
+```
+
+```{r fig3-check}
+final_vol <- fig3 |> group_by(dose) |> summarise(v = tail(tumor, 1), .groups = "drop")
+print(final_vol)
+# Monotone dose-dependent tumour-growth suppression.
+stopifnot(with(final_vol, v[dose == "0"] > v[dose == "20"]),
+          with(final_vol, v[dose == "20"] > v[dose == "80"]))
+```
+
+# Figure 4 -- clinical VEGF in mRCC patients
+
+50 mg sunitinib daily (4 weeks on / 2 weeks off). Stable disease (no tumour
+growth, Kg = 0, baseline 290 pg/mL) gives a reversible ~2-fold VEGF rise during
+each cycle; progressive disease (Kg = 0.006 /day, baseline 270 pg/mL) adds a
+sustained rise as the tumour grows.
+
+```{r fig4}
+cov_mrcc <- c(WT = 77.2, SEXF = 0, RACE_ASIAN = 0, ECOG_GE1 = 0,
+              TUMTP_GIST = 0, TUMTP_OTHER = 0, TUMTP_RCC = 1)
+add_cov <- function(ev) {
+  d <- as.data.frame(ev)
+  for (n in names(cov_mrcc)) d[[n]] <- cov_mrcc[[n]]
+  d
+}
+ev_hum <- et(amt = 50, cmt = "depot", ii = 1, addl = 27, time = 0) |>
+  et(amt = 50, cmt = "depot_su12662", ii = 1, addl = 27, time = 0) |>
+  et(seq(0, 84, by = 0.5))
+
+sd_pat <- rxSolve(mhuman |> ini(lvegfTotalBl = log(290), kg = 0), add_cov(ev_hum),
+                  atol = 1e-8, rtol = 1e-8)
+pd_pat <- rxSolve(mhuman |> ini(lvegfTotalBl = log(270), kg = 0.006), add_cov(ev_hum),
+                  atol = 1e-8, rtol = 1e-8)
+
+fig4 <- bind_rows(
+  data.frame(time = sd_pat$time, VEGF = sd_pat$vegf, outcome = "Stable disease"),
+  data.frame(time = pd_pat$time, VEGF = pd_pat$vegf, outcome = "Progressive disease")
+)
+ggplot(fig4, aes(time, VEGF, colour = outcome)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (day)", y = "Plasma VEGF (pg/mL)", colour = NULL,
+       title = "Replicates Figure 4b of Sharan 2014 (mRCC, 50 mg/day)") +
+  theme_bw()
+```
+
+```{r fig4-check}
+sd_fold <- max(sd_pat$vegf) / 290
+cat(sprintf("Stable-disease VEGF peak %.0f pg/mL (%.2f-fold of 290)\n",
+            max(sd_pat$vegf), sd_fold))
+# Paper: SD 290 -> ~530 pg/mL, "approximately twofold".
+stopifnot(sd_fold > 1.7, sd_fold < 2.2,
+          tail(pd_pat$vegf, 1) > tail(sd_pat$vegf, 1))   # PD keeps rising
+```
+
+Sunitinib and SU12662 plasma concentrations are returned on the same solve:
+
+```{r pk-check}
+cat(sprintf("Sunitinib peak %.0f ng/mL, SU12662 peak %.0f ng/mL\n",
+            max(sd_pat$Cc), max(sd_pat$Cc_su12662)))
+stopifnot(max(sd_pat$Cc) > 30, max(sd_pat$Cc) < 120)   # Houk 2009 Css ~ 50 ng/mL
+```
+
+# Figure 5 -- partial response vs progressive disease, low vs high tumour VEGF
+
+Simulated VEGF when the tumour contributes either low VEGF (88 pg/mL, tenfold
+below host baseline) or high VEGF (320 pg/mL, threefold above host baseline),
+for partial response (Kg = -0.012 /day) and progressive disease (Kg = 0.006
+/day). When the tumour contributes more VEGF than the host, systemic VEGF
+tracks tumour growth; when it contributes less, host feedback dominates.
+
+```{r fig5}
+scen <- expand.grid(
+  vegf_tm = c(low = 88, high = 320),
+  outcome = c(PR = -0.012, PD = 0.006)
+)
+fig5 <- Map(function(vtm, kgv, lbl, olbl) {
+  total_bl <- 80 + vtm   # host 80 pg/mL + tumour contribution
+  s <- rxSolve(mhuman |> ini(lvegfTotalBl = log(total_bl), kg = kgv),
+               add_cov(ev_hum), atol = 1e-8, rtol = 1e-8)
+  data.frame(time = s$time, VEGF = s$vegf,
+             tumour = lbl, outcome = olbl)
+},
+  c(88, 320, 88, 320),
+  c(-0.012, -0.012, 0.006, 0.006),
+  c("low (88)", "high (320)", "low (88)", "high (320)"),
+  c("Partial response", "Partial response", "Progressive disease", "Progressive disease")
+) |> bind_rows()
+
+ggplot(fig5, aes(time, VEGF, colour = tumour)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~outcome) +
+  labs(x = "Time (day)", y = "Plasma VEGF (pg/mL)", colour = "Tumour VEGF (pg/mL)",
+       title = "Replicates Figure 5 of Sharan 2014") +
+  theme_bw()
+```
+
+```{r fig5-check}
+stopifnot(!anyNA(fig5$VEGF))
+```
+
+# Assumptions and deviations
+
+* **Preclinical vs clinical IC50 units.** The authors apply IC50 = 2.065 on the
+  total mouse plasma concentration (ug/mL) in the preclinical model but on the
+  unbound active concentration (ng/mL, 5% sunitinib + 10% SU12662) in the
+  clinical model. The two layers therefore carry the same numeric IC50 on
+  different concentration scales; this is reproduced exactly as in the authors'
+  code and is flagged here because the number alone is ambiguous.
+* **Clinical interspecies scaling.** The VEGF feedback-stimulation constant
+  alpha50 was changed from the preclinical 0.53 to 1.46 to allow a twofold VEGF
+  rise in healthy subjects (Methods). alpha (= 10.2) was kept across species.
+* **Only VEGF is modelled clinically.** PlGF and sVEGFR2 were preclinical-only;
+  the human model carries VEGF alone.
+* **Parallel metabolite dosing.** Following Houk 2009 / the authors' clinical
+  code, sunitinib and SU12662 are each described by an independent
+  first-order-absorption two-compartment model that receives the full dose
+  (a combined-exposure construction, not a mass-conserving parent-to-metabolite
+  conversion). Each dosing record is therefore applied to both `depot` and
+  `depot_su12662`.
+* **PlGF host baseline.** The ADAPT SYMBOL block lists PlGF0 = 30 pg/mL, but
+  Table 1, the main text ("VEGF and PlGF had similar baseline values, 40 pg/ml")
+  and the Berkeley Madonna code all use 40 pg/mL; 40 is used here.
+* **Fixed-constant precision.** Where Table 1 rounds a value (e.g. gamma 0.62,
+  k0 0.36), the more precise constant from the authors' code (0.6237, 0.3602)
+  is used; the rounded Table 1 value is cited in each `ini()` comment.
+* **Deterministic model.** No between-subject variability or residual error was
+  estimated, so none is encoded; the %CV values in Table 1 are estimation
+  precision.
+* **tumorOn switch.** The mouse model uses a structural switch `tumorOn`
+  (1 = xenograft, 0 = non-tumour-bearing) to reproduce both Figure 2 and
+  Figure 3 from one file.

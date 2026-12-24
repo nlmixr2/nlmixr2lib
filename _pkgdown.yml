@@ -9676,8 +9676,12 @@ navbar:
         href: articles/Zhang_2018_sunitinib.html
       - text: "Sunitinib (vanErp 2010)"
         href: articles/vanErp_2010_sunitinib.html
+      - text: "Sunitinib human qsp (Sharan 2014)"
+        href: articles/Sharan_2014_sunitinib_angiogenic_factors.html
       - text: "Sunitinib irinotecan mouse (Wilson 2015)"
         href: articles/Wilson_2015_sunitinib_irinotecan_mouse.html
+      - text: "Sunitinib mouse qsp (Sharan 2014)"
+        href: articles/Sharan_2014_sunitinib_angiogenic_factors.html
       - text: "Sunitinib multistate (Liu 2026)"
         href: articles/Liu_2026_sunitinib.html
       - text: "Sunitinib qsp (Wan 2025)"
@@ -14228,6 +14232,7 @@ articles:
   - articles/Shahraz_2024_falbikitug
   - articles/Shahraz_2026_savolitinib
   - articles/Shao_2023_bedaquiline
+  - articles/Sharan_2014_sunitinib_angiogenic_factors
   - articles/Sharma_2016_hydroxyprogesteroneCaproate
   - articles/Sharma_2016_tetracyclines_wolbachia
   - articles/Sharma_2018_SHetA2
