@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Welf 2026 odronextamab cytokine-release QSP ([doi:10.1002/psp4.70380](https://doi.org/10.1002/psp4.70380)) -- adults with relapsed/refractory B-cell non-Hodgkin lymphoma.
+- Add Adehin 2026 rectal and intravenous artesunate with dihydroartemisinin and parasite clearance ([doi:10.1002/bcp.70723](https://doi.org/10.1002/bcp.70723)) -- African children with severe falciparum malaria.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

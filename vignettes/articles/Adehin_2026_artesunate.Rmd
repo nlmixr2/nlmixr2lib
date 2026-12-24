@@ -1,0 +1,565 @@
+---
+title: "Artesunate, rectal and intravenous (Adehin 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Artesunate, rectal and intravenous (Adehin 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Adehin et al. (2026) analysed a randomized crossover trial in 82 African
+children with severe falciparum malaria who received about 10 mg/kg rectal
+artesunate (ARS) suppositories and 2.4 mg/kg intravenous ARS 12 h apart, in
+either order. Plasma ARS and its active metabolite dihydroartemisinin (DHA)
+were fitted jointly in NONMEM: one transit compartment and logit-normal
+bioavailability for the rectal route, two-compartment disposition for both
+molecules, complete conversion of ARS to DHA, allometric scaling to 70 kg and
+a fixed age maturation of DHA clearance. For simulation the authors attached
+the parasite-killing model of Lohy Das et al. (2018), with its parameters
+fixed, and predicted the fractional parasite reduction 12 h after a dose for
+artemisinin-sensitive and artemisinin-resistant infections.
+
+* Citation: `r rxode2::rxode(readModelDb("Adehin_2026_artesunate"))$reference`
+* Article: <https://doi.org/10.1002/bcp.70723> (open access, PMC13805412)
+* PD source: Lohy Das et al. 2018, Malar J 17:126,
+  <https://doi.org/10.1186/s12936-018-2278-5>
+
+The model works in molar units, as the authors' NONMEM code does (`AMT` in
+nmol, log-transformed molar concentrations). Doses are converted from mg of
+artesunate with the molar mass 384.42 g/mol, and DHA concentrations are
+converted back to ng/mL with 284.35 g/mol.
+
+```{r units}
+mw_ars <- 384.42
+mw_dha <- 284.35
+mg_to_nmol <- function(mg) mg * 1e6 / mw_ars
+```
+
+# Population
+
+The trial enrolled 82 children in Kinshasa, Democratic Republic of Congo, in
+2015 (Table 1): median age 4 years (IQR 2-8), median body weight 15 kg (IQR
+12-25; randomization strata 6.0-12.9, 13.0-23.9 and 24.0-34.0 kg), 50% girls,
+median haematocrit 0.19 and median parasite density 72,534/uL. Prostration
+(79%) and respiratory distress (78%) were the commonest severity criteria and
+31% had haemoglobin below 5 g/dL. All children also received intravenous
+quinine. The PD parameters are not from these children: Lohy Das et al.
+estimated them in 50 adults with uncomplicated malaria in southern Myanmar.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Rectal bioavailability `logitfdepot` | logit(0.195), BSV 2.82 (logit scale) | Table 2 'F RC'; supplement NONMEM `BIO1`, `F1` |
+| Mean transit time `lmtt` | 1.1 h, BSV 0.35 | Table 2 'MTT' |
+| One transit compartment, `ktr = 2 / MTT` | N = 1 | Results; supplement NONMEM `K16 = K62 = (N + 1)/MTT` |
+| ARS clearance `lcl` | 270.4 L/h, BSV 0.25 | Table 2 'CLARS' |
+| ARS central volume `lvc` | 39.7 L, BSV 0.0225 fixed | Table 2 'VCentral (ARS)' |
+| ARS Q `lq`, peripheral volume `lvp` | 14.0 L/h and 14.9 L, fixed, BSV 0.0225 fixed | Table 2 footnote a; Table S1 |
+| DHA clearance `lcl_dihydroart` | 85.6 L/h, BSV 0.135 | Table 2 'CLDHA' |
+| DHA central volume `lvc_dihydroart` | 71.5 L, BSV 0.0225 fixed | Table 2 'VCentral (DHA)' |
+| DHA Q `lq_dihydroart` | 4.1 L/h, BSV 0.0225 fixed | Table 2 'QDHA' |
+| DHA peripheral volume `lvp_dihydroart` | 13.3 L, BSV 0.679 | Table 2 'VPeripheral (DHA)' |
+| Allometry `e_wt_cl`, `e_wt_vc` | 0.75, 1.0 fixed, 70 kg | Methods; supplement NONMEM `MEDIAN_WT = 70` |
+| DHA maturation `cl_pna_famp_dihydroart`, `lcl_pna_kdes_dihydroart` | 1/3.1 - 1, 0.082 per month, fixed | Methods (after Jamsen 2011); supplement NONMEM `LTVCLM` |
+| Residual error `expSd`, `expSd_dihydroart` | 1.4, 0.6 (log scale SD) | Table 2; Methods 'additive error model in the log-domain' |
+| Complete ARS-to-DHA conversion | all ARS clearance forms DHA | Methods; supplement NONMEM `K24 = CL/V` |
+| Parasite growth `lkgrowth` | tenfold per 48 h, fixed | Lohy Das 2018 Table 2 'KGROWTH' |
+| Effect compartment `lke0` | 0.123 1/h | Lohy Das 2018 Table 2 |
+| `lec50` | 30.4 nM (8.63 ng/mL) | Lohy Das 2018 Table 2; Adehin 2026 Simulations |
+| `lemax_mix1`, `lemax_mix2` | 0.268 and 0.155 1/h | Lohy Das 2018 Table 2 'EmaxS', 'EmaxR' |
+| Kill function | `Emax * Ce / (EC50 + Ce)` | Lohy Das 2018 Eq. 5; Adehin 2026 Figure 3 |
+
+# Typical-value checks
+
+A typical 15-kg, 4-year-old child given 2.4 mg/kg intravenous ARS as a bolus.
+Under complete conversion, the DHA AUC to infinity must equal the molar dose
+divided by the individual DHA clearance, and the ARS AUC the dose divided by
+ARS clearance.
+
+```{r typical}
+mod <- readModelDb("Adehin_2026_artesunate")
+mod_typ <- rxode2::zeroRe(mod)
+
+dose_iv <- mg_to_nmol(2.4 * 15)
+# Two error endpoints: observation rows nominate one with dvid, which returns
+# both concentrations as columns.
+ev_typ <- rbind(
+  data.frame(time = 0, amt = dose_iv, evid = 1L, cmt = "central", dvid = NA_integer_),
+  data.frame(time = seq(0, 72, by = 0.01), amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+)
+typ <- as.data.frame(rxode2::rxSolve(
+  mod_typ, ev_typ,
+  params = data.frame(WT = 15, AGE = 4)
+))
+
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+p <- mod_typ$theta
+cl_ars <- exp(p[["lcl"]]) * (15 / 70)^0.75
+mat <- 1 + (1 / 3.1 - 1) * exp(-0.082 * 4 * 12)
+cl_dha <- exp(p[["lcl_dihydroart"]]) * (15 / 70)^0.75 * mat
+auc_ars <- trap(typ$time, typ$Cc)
+auc_dha <- trap(typ$time, typ$Cc_dihydroart)
+c(
+  auc_ars_ratio = auc_ars * cl_ars / dose_iv,
+  auc_dha_ratio = auc_dha * cl_dha / dose_iv
+)
+stopifnot(
+  abs(auc_ars * cl_ars / dose_iv - 1) < 0.01,
+  abs(auc_dha * cl_dha / dose_iv - 1) < 0.01
+)
+```
+
+The printed NONMEM code writes the maturation as `EXP(-0.082*AGE)` without
+the unit of `AGE`; the rate comes from Jamsen et al. (2011), where it is per
+month. The published post hoc DHA AUC0-12h after 2.4 mg/kg intravenous ARS
+(median 1148 ng/mL x h, IQR 879-1365) distinguishes the two readings: age in
+months leaves a 4-year-old almost mature, age in years would halve DHA
+clearance.
+
+```{r age-unit}
+auc012_dha_ngml <- function(age_for_model) {
+  s <- as.data.frame(rxode2::rxSolve(
+    mod_typ, ev_typ,
+    params = data.frame(WT = 15, AGE = age_for_model)
+  )) |>
+    filter(time <= 12)
+  trap(s$time, s$Cc_dihydroart) * mw_dha / 1000
+}
+age_check <- data.frame(
+  reading = c("age in months (packaged)", "age in years"),
+  auc0_12_dha = c(auc012_dha_ngml(4), auc012_dha_ngml(4 / 12))
+)
+knitr::kable(
+  age_check,
+  digits = 0,
+  caption = "Typical 15-kg, 4-year-old child, 2.4 mg/kg IV ARS: DHA AUC0-12h (ng/mL x h); Table 3 median 1148."
+)
+stopifnot(
+  abs(age_check$auc0_12_dha[1] / 1148 - 1) < 0.2,
+  age_check$auc0_12_dha[2] / 1148 > 1.5
+)
+```
+
+# Virtual trial cohort
+
+The children's individual covariates are not published. The virtual cohort
+draws age from a log-normal distribution matching the Table 1 median and IQR
+(4 years, 2-8) and body weight from age using approximate WHO median
+weight-for-age values with a 13% log-scale spread, redrawing any child outside
+the trial's 6-34 kg weight range and 0.5-14 year age range. Rectal doses
+follow the 100-mg suppository bands (100 mg up to 12.9 kg, 200 mg at 13-23.9
+kg, 300 mg from 24 kg); intravenous doses are 2.4 mg/kg boluses.
+
+```{r cohort}
+who_age_mo <- c(0, 12, 24, 36, 48, 60, 72, 84, 96, 108, 120, 144, 168)
+who_wt_kg <- c(3.3, 9.3, 11.8, 14.1, 16.2, 18.2, 20.3, 22.6, 25.2, 28.0, 31.6, 39.0, 48.0)
+median_wt <- function(age_mo) approx(who_age_mo, who_wt_kg, xout = age_mo, rule = 2)$y
+
+draw_trial_cohort <- function(n) {
+  out <- data.frame(AGE = numeric(0), WT = numeric(0))
+  while (nrow(out) < n) {
+    age <- exp(rnorm(n, log(4), log(8 / 2) / (2 * qnorm(0.75))))
+    wt <- median_wt(age * 12) * exp(rnorm(n, 0, 0.13))
+    keep <- age >= 0.5 & age <= 14 & wt >= 6 & wt <= 34
+    out <- rbind(out, data.frame(AGE = age[keep], WT = wt[keep]))
+  }
+  out <- out[seq_len(n), ]
+  out$id <- seq_len(n)
+  out
+}
+
+ras_band_mg <- function(wt) ifelse(wt < 13, 100, ifelse(wt < 24, 200, 300))
+
+rxode2::rxSetSeed(20261208)
+set.seed(20261208)
+n_trial <- 200
+trial <- draw_trial_cohort(n_trial)
+c(median_age = median(trial$AGE), median_wt = median(trial$WT))
+```
+
+```{r trial-sim}
+obs_times <- c(0, 0.05, seq(0.1, 1, by = 0.05), seq(1.25, 4, by = 0.25), seq(4.5, 12, by = 0.5))
+
+make_events <- function(cohort, route, dose_mg) {
+  dose_cmt <- if (route == "rectal") "depot" else "central"
+  dose_rows <- data.frame(
+    id = cohort$id, time = 0, amt = mg_to_nmol(dose_mg), evid = 1L,
+    cmt = dose_cmt, dvid = NA_integer_, WT = cohort$WT, AGE = cohort$AGE
+  )
+  obs_rows <- merge(
+    data.frame(id = cohort$id, WT = cohort$WT, AGE = cohort$AGE),
+    data.frame(time = obs_times)
+  )
+  obs_rows$amt <- 0
+  obs_rows$evid <- 0L
+  obs_rows$cmt <- NA_character_
+  obs_rows$dvid <- 1L
+  rbind(dose_rows, obs_rows[, names(dose_rows)]) |>
+    arrange(id, time, desc(evid))
+}
+
+ev_iv <- make_events(trial, "iv", 2.4 * trial$WT)
+ev_rc <- make_events(trial, "rectal", ras_band_mg(trial$WT))
+
+sim_trial <- bind_rows(
+  as.data.frame(rxode2::rxSolve(mod, ev_iv, returnType = "data.frame")) |>
+    mutate(admin = "IV"),
+  as.data.frame(rxode2::rxSolve(mod, ev_rc, returnType = "data.frame")) |>
+    mutate(admin = "Rectal")
+) |>
+  mutate(
+    ars_ngml = Cc * mw_ars / 1000,
+    dha_ngml = Cc_dihydroart * mw_dha / 1000
+  )
+```
+
+```{r fig-profiles, fig.cap = "Simulated median and 5th-95th percentiles of ARS and DHA after 2.4 mg/kg IV and band-dosed rectal ARS in the virtual trial cohort; the layout follows Figure 2 of Adehin 2026 (without observations)."}
+sim_trial |>
+  select(id, time, admin, ARS = ars_ngml, DHA = dha_ngml) |>
+  pivot_longer(c(ARS, DHA), names_to = "analyte", values_to = "conc") |>
+  filter(time > 0) |>
+  group_by(admin, analyte, time) |>
+  summarise(
+    p05 = quantile(conc, 0.05), p50 = median(conc), p95 = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = c(1.19, 1.96), linetype = "dotted") +
+  facet_grid(analyte ~ admin) +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Concentration (ng/mL)")
+```
+
+# NCA against the published post hoc summaries
+
+```{r pknca}
+nca_one <- function(sim, conc_col) {
+  conc <- sim |>
+    filter(!is.na(.data[[conc_col]])) |>
+    mutate(conc = pmax(.data[[conc_col]], 0)) |>
+    select(id, admin, time, conc)
+  doses <- bind_rows(
+    ev_iv |> filter(evid == 1) |> mutate(admin = "IV"),
+    ev_rc |> filter(evid == 1) |> mutate(admin = "Rectal")
+  ) |>
+    select(id, admin, time, amt)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, conc ~ time | admin + id),
+    PKNCA::PKNCAdose(doses, amt ~ time | admin + id),
+    intervals = data.frame(start = 0, end = 12, cmax = TRUE, tmax = TRUE, auclast = TRUE),
+    options = list(auc.method = "lin up/log down")
+  ))
+  as.data.frame(res) |>
+    select(admin, id, PPTESTCD, PPORRES)
+}
+nca_ars <- nca_one(sim_trial, "ars_ngml")
+nca_dha <- nca_one(sim_trial, "dha_ngml")
+```
+
+Table 3 gives medians of the children's post hoc model predictions. For
+intravenous ARS, `cmax` is the concentration just after the bolus, the
+published `C0`.
+
+```{r nca-compare}
+ref_ars <- data.frame(
+  admin = c("IV", "Rectal"),
+  cmax = c(3875, 247),
+  tmax = c(NA, 0.63),
+  auclast = c(407, 400)
+)
+ref_dha <- data.frame(
+  admin = c("IV", "Rectal"),
+  cmax = c(1146, 445),
+  tmax = c(0.22, 1.18),
+  auclast = c(1148, 958)
+)
+cmp_ars <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ars, reference = ref_ars, by = "admin",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "h*ng/mL"),
+  tolerance_pct = 20
+)
+cmp_dha <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_dha, reference = ref_dha, by = "admin",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "h*ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  bind_rows(
+    cmp_ars |> mutate(Analyte = "Artesunate", .before = 1),
+    cmp_dha |> mutate(Analyte = "Dihydroartemisinin", .before = 1)
+  ),
+  caption = "Median simulated NCA (0-12 h) against Table 3 of Adehin 2026. AUClast is AUC0-12h. * differs by >20%."
+)
+```
+
+Every simulated median is within 20% of Table 3. The intravenous ARS `C0`
+is 10% above the published median; with volume proportional to weight, the
+typical `C0` after 2.4 mg/kg is 2.4 x 70 / 39.7 = 4.23 mg/L whatever the
+child's weight, so the published 3875 ng/mL presumably reflects administered
+doses a little below 2.4 mg/kg, which the paper does not report.
+
+```{r nca-gates}
+med <- function(d, r, code) median(as.numeric(d$PPORRES[d$admin == r & d$PPTESTCD == code]), na.rm = TRUE)
+stopifnot(
+  abs(med(nca_ars, "IV", "auclast") / 407 - 1) < 0.2,
+  abs(med(nca_dha, "IV", "auclast") / 1148 - 1) < 0.25,
+  abs(med(nca_dha, "IV", "cmax") / 1146 - 1) < 0.25,
+  abs(med(nca_dha, "Rectal", "auclast") / 958 - 1) < 0.35
+)
+```
+
+The relative DHA bioavailability of the rectal route, computed per child as in
+the Table 3 footnote, should sit near the published median of 19%.
+
+```{r frel}
+frel <- nca_dha |>
+  filter(PPTESTCD == "auclast") |>
+  mutate(PPORRES = as.numeric(PPORRES)) |>
+  select(id, admin, PPORRES) |>
+  pivot_wider(names_from = admin, values_from = PPORRES) |>
+  left_join(trial |> select(id, WT), by = "id") |>
+  mutate(frel = (Rectal / ras_band_mg(WT)) / (IV / (2.4 * WT)))
+quantile(frel$frel, c(0.25, 0.5, 0.75))
+stopifnot(abs(median(frel$frel) - 0.19) < 0.06)
+```
+
+# Parasite reduction (Figure 4)
+
+The authors simulated 21,800 children aged 12-120 months (equal numbers per
+month of age and per sex, weights from the WHO growth standards), with 3 mg/kg
+intravenous ARS or band-dosed rectal ARS, and read the parasite reduction at
+12 h for each parasite population. A smaller cohort of 200 per arm, ages
+uniform over 12-120 months and weights from the same approximate WHO medians,
+is used here. Because both parasite states are linear in the parasite count,
+the fractional reduction does not depend on the admission biomass the authors
+derived from PfHRP2, so both states start at 1.
+
+```{r pd-sim}
+n_pd <- 200
+pd_cohort <- data.frame(id = seq_len(n_pd), AGE = runif(n_pd, 1, 10))
+pd_cohort$WT <- median_wt(pd_cohort$AGE * 12) * exp(rnorm(n_pd, 0, 0.13))
+
+pd_obs <- c(seq(0, 12, by = 0.05))
+make_pd_events <- function(cohort, route, dose_mg) {
+  dose_cmt <- if (route == "rectal") "depot" else "central"
+  dose_rows <- data.frame(
+    id = cohort$id, time = 0, amt = mg_to_nmol(dose_mg), evid = 1L,
+    cmt = dose_cmt, dvid = NA_integer_, WT = cohort$WT, AGE = cohort$AGE
+  )
+  obs_rows <- merge(
+    data.frame(id = cohort$id, WT = cohort$WT, AGE = cohort$AGE),
+    data.frame(time = pd_obs)
+  )
+  obs_rows$amt <- 0
+  obs_rows$evid <- 0L
+  obs_rows$cmt <- NA_character_
+  obs_rows$dvid <- 1L
+  rbind(dose_rows, obs_rows[, names(dose_rows)]) |>
+    arrange(id, time, desc(evid))
+}
+
+sim_pd <- bind_rows(
+  as.data.frame(rxode2::rxSolve(mod, make_pd_events(pd_cohort, "iv", 3 * pd_cohort$WT),
+    returnType = "data.frame"
+  )) |> mutate(regimen = "IV 3 mg/kg"),
+  as.data.frame(rxode2::rxSolve(mod, make_pd_events(pd_cohort, "rectal", ras_band_mg(pd_cohort$WT)),
+    returnType = "data.frame"
+  )) |> mutate(regimen = "Rectal 10 mg/kg (bands)"),
+  as.data.frame(rxode2::rxSolve(mod, make_pd_events(pd_cohort, "iv", 2.4 * pd_cohort$WT),
+    returnType = "data.frame"
+  )) |> mutate(regimen = "IV 2.4 mg/kg")
+)
+
+red12 <- sim_pd |>
+  filter(time == 12) |>
+  transmute(
+    regimen, id,
+    Sensitive = 100 * (1 - parasite_sensitive),
+    Resistant = 100 * (1 - parasite_resistant)
+  ) |>
+  pivot_longer(c(Sensitive, Resistant), names_to = "population", values_to = "reduction")
+
+pd_summary <- red12 |>
+  group_by(regimen, population) |>
+  summarise(
+    median = median(reduction),
+    p05 = quantile(reduction, 0.05),
+    p95 = quantile(reduction, 0.95),
+    .groups = "drop"
+  ) |>
+  left_join(
+    data.frame(
+      regimen = rep(c("IV 3 mg/kg", "Rectal 10 mg/kg (bands)", "IV 2.4 mg/kg"), each = 2),
+      population = rep(c("Sensitive", "Resistant"), 3),
+      published = c(
+        "89.5 (84.4-92.7)", "65.4 (56.3-72.1)",
+        "86.4 (48.0-92.2)", "59.8 (19.5-70.9)",
+        "88.7 (82.7-92.3)", "64.0 (53.3-71.3)"
+      )
+    ),
+    by = c("regimen", "population")
+  )
+knitr::kable(
+  pd_summary,
+  digits = 1,
+  caption = "Parasite reduction at 12 h (%), median (5th-95th percentile). Published values: Results 'Simulations' and Table S3 of Adehin 2026."
+)
+```
+
+```{r fig-pd, fig.cap = "Simulated parasite reduction 12 h after 3 mg/kg IV or band-dosed rectal ARS. Replicates Figure 4 of Adehin 2026."}
+red12 |>
+  filter(regimen != "IV 2.4 mg/kg") |>
+  ggplot(aes(population, reduction)) +
+  geom_boxplot(outlier.shape = NA) +
+  facet_wrap(~regimen) +
+  labs(x = NULL, y = "Parasite reduction at 12 h (%)")
+```
+
+The kill rate cannot exceed `Emax`, so no simulated child can lose more than
+`1 - exp((kgrowth - Emax) x 12 h)` of a parasite population: 93.0% for
+sensitive and 72.3% for resistant parasites. The published 95th percentiles
+for 3 mg/kg intravenous ARS (92.7% and 72.1%) sit just under these ceilings,
+which is consistent with the authors applying the PD parameters without
+between-subject variability, as packaged here.
+
+```{r pd-gates}
+kg <- log(10) / 48
+ceiling_s <- 100 * (1 - exp((kg - 0.268) * 12))
+ceiling_r <- 100 * (1 - exp((kg - 0.155) * 12))
+c(ceiling_sensitive = ceiling_s, ceiling_resistant = ceiling_r)
+
+get_med <- function(reg, pop) {
+  pd_summary$median[pd_summary$regimen == reg & pd_summary$population == pop]
+}
+stopifnot(
+  all(red12$reduction[red12$population == "Sensitive"] <= ceiling_s + 1e-6),
+  all(red12$reduction[red12$population == "Resistant"] <= ceiling_r + 1e-6),
+  abs(get_med("IV 3 mg/kg", "Sensitive") - 89.5) < 3,
+  abs(get_med("IV 3 mg/kg", "Resistant") - 65.4) < 3,
+  abs(get_med("Rectal 10 mg/kg (bands)", "Sensitive") - 86.4) < 5,
+  abs(get_med("Rectal 10 mg/kg (bands)", "Resistant") - 59.8) < 6
+)
+```
+
+The simulated medians reproduce the published ones to within about 1.5
+percentage points for every regimen and parasite population. The spread
+differs: the intravenous 5th-95th percentile ranges are narrower than
+published, and the rectal lower tails are heavier (a few children with very
+low bioavailability see net parasite growth over 12 h). Both tails depend on
+the covariate distribution of the virtual population, which here only
+approximates the authors' WHO-based cohort of 21,800 children.
+
+# DHA exposure and time above EC50 (Figure 6)
+
+```{r dha-auc}
+ec50_nm <- 30.4
+dha_summ <- sim_pd |>
+  group_by(regimen, id) |>
+  summarise(
+    auc012 = trap(time, Cc_dihydroart) * mw_dha / 1000,
+    cmax = max(Cc_dihydroart) * mw_dha / 1000,
+    t_above_ec50 = sum(diff(time) * (head(Cc_dihydroart, -1) > ec50_nm)),
+    .groups = "drop"
+  )
+dha_table <- dha_summ |>
+  group_by(regimen) |>
+  summarise(
+    auc_median = median(auc012),
+    auc_p05 = quantile(auc012, 0.05),
+    auc_p95 = quantile(auc012, 0.95),
+    t_above_median = median(t_above_ec50),
+    .groups = "drop"
+  ) |>
+  mutate(published_auc = c(
+    "IV 2.4 mg/kg" = "1078 (573-2005)",
+    "IV 3 mg/kg" = "1338 (714-2486)",
+    "Rectal 10 mg/kg (bands)" = "936 (107-4442)"
+  )[regimen])
+knitr::kable(
+  dha_table,
+  digits = 2,
+  caption = "Simulated DHA AUC0-12h (ng/mL x h) and time above the EC50 of 8.63 ng/mL (h). Published AUCs: Discussion of Adehin 2026; published time above EC50: median 5.91 h."
+)
+stopifnot(
+  abs(dha_table$auc_median[dha_table$regimen == "IV 3 mg/kg"] / 1338 - 1) < 0.25,
+  abs(dha_table$auc_median[dha_table$regimen == "Rectal 10 mg/kg (bands)"] / 936 - 1) < 0.35,
+  abs(dha_table$auc_median[dha_table$regimen == "IV 2.4 mg/kg"] / 1078 - 1) < 0.25,
+  abs(dha_table$t_above_median[dha_table$regimen == "Rectal 10 mg/kg (bands)"] - 5.91) < 1.5
+)
+```
+
+Median DHA AUC0-12h is within a few percent of the published values for all
+three regimens, and the median time above the EC50 after band-dosed rectal ARS
+matches the published 5.91 h.
+
+```{r fig-auc, fig.cap = "Simulated DHA AUC0-12h after IV and band-dosed rectal ARS. Replicates Figure 6A of Adehin 2026."}
+dha_summ |>
+  ggplot(aes(regimen, auc012)) +
+  geom_boxplot(outlier.shape = NA) +
+  scale_y_log10() +
+  labs(x = NULL, y = "DHA AUC0-12h (ng/mL x h)")
+```
+
+# Assumptions and deviations
+
+* **Age unit of the maturation function.** The supplement NONMEM code applies
+  `EXP(-0.082*AGE)` and does not list `AGE` in `$INPUT`. The rate and the
+  1/3.1 birth value come from Jamsen et al. (2011), where the rate is per
+  month of age, so the packaged model takes `AGE` in years (the canonical
+  unit) and converts it to months. The typical-value check above shows that
+  this reading reproduces the published intravenous DHA AUC and the
+  years reading does not.
+* **NONMEM code typos.** The printed code sets `MU_2 = LTVV` (defined as
+  `LTVV1`) and uses `V` in `K24`, `K23` and `S2` for the volume it calls `V1`.
+  These are read as the ARS central volume. The code lists initial estimates;
+  all values come from Table 2.
+* **Pharmacodynamic layer.** Adehin et al. did not fit the PD model; they
+  fixed the Lohy Das 2018 parameters (EC50 30.4 nM, which they restate as
+  8.63 ng/mL; Emax 0.268 and 0.155 1/h; ke0 0.123 1/h; tenfold growth per 48
+  h). Lohy Das 2018 assigns each patient to the sensitive or resistant class
+  through a mixture model; Adehin et al. instead report both populations for
+  every simulated child, so the packaged model carries two parallel parasite
+  states, `parasite_sensitive` and `parasite_resistant`, driven by the same
+  effect-site DHA concentration. These names follow the paper-specific
+  `parasite_<subpopulation>` form the compartment register keeps for
+  drug-response subpopulations, and the convention checker reports them as
+  unregistered. No between-subject variability is applied to the PD
+  parameters (see the ceiling check above). The effect compartment is driven
+  by the DHA plasma concentration in nM, the unit in which Lohy Das 2018
+  estimated EC50.
+* **Admission biomass.** The authors initialised the parasite compartment
+  with the biomass derived from the median PfHRP2 (Equation 2). The parasite
+  states are linear, so the packaged states start at 1 and report the
+  surviving fraction; multiply by any admission biomass to recover counts.
+* **ARS + DHA sensitivity analysis.** The exploratory variant in which ARS
+  and DHA concentrations jointly drive killing (Figure S4, Table S3) is a
+  sensitivity analysis and is not packaged.
+* **Residual error.** Additive error on log concentrations is encoded as
+  `lnorm()` with the Table 2 standard deviations. The M3 handling of
+  below-LLOQ data (LLOQ 1.19 ng/mL ARS, 1.96 ng/mL DHA) affects estimation
+  only.
+* **Virtual cohorts.** Individual covariates are not published. Ages are
+  drawn to match the Table 1 median and IQR, and weights from approximate WHO
+  median weight-for-age values (both sexes averaged) with a 13% log-scale
+  spread; the authors used the full WHO percentile curves. Rectal trial doses
+  follow the 100-mg suppository bands; the actual doses were 'approximately 10
+  mg/kg' and five children had a dose re-administered after expulsion, which
+  is not simulated. Doses are simulated singly; the 12-h crossover spacing
+  leaves negligible carry-over of either molecule.
+* **Intravenous administration.** Intravenous ARS is a bolus into the ARS
+  central compartment, matching the published early DHA Tmax of 0.22 h.
