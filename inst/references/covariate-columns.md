@@ -98,7 +98,7 @@ A register entry whose unit is chosen per model (a dose whose unit differs by dr
 - **Scope:** general
 - **Reference category:** n/a
 - **Source aliases:** none.
-- **Example models:** `Archary_2019_lamivudine.R`, `Budha_2023_tislelizumab.R`, `Chakraborty_2012_canakinumab.R`, `Chen_2020_luspatercept.R`, `Conrado_2014_alzheimer.R`, `Diepstraten_2013_propofol.R`, `Gandhi_2021_abatacept.R`, `Goel_2016_Sonidegib.R`, `Hennig_2013_tobra.R`, `Hong_2025_datopotamab.R`, `Ide_2020_elotuzumab.R`, `Koopman_2023_factorix.R`, `Kuchimanchi_2024_dostarlimab.R`, `Kunarajah_2017_doxorubicin.R`, `Kyhl_2016_nalmefene.R`, `Lahu_2010_roflumilast.R`, `Li_2006_meropenem.R`, `Li_2017_cediranib.R`, `Li_2019_abatacept.R`, `Lin_2024_casirivimab.R`, `Martinez_2019_alirocumab.R`, `Melhem_2022_dostarlimab.R`, `Mulyukov_2018_ranibizumab.R`, `NA_NA_tte_gompertz.R`, `NA_NA_tte_lognormal.R`, `Retlich_2015_linagliptin.R`, `Rosario_2015_vedolizumab.R`, `Svensson_2016_bedaquiline.R`, `Thakre_2022_risankizumab.R`, `Wu_2024_inotuzumab.R`, `Yassen_2025_asundexian.R`, `Yu_2022_ofatumumab.R`, `Zhong_2026_abatacept.R`, `Zhou_2021_belimumab.R`, `Zhu_2017_lebrikizumab.R`, `Ekobena_2025_bictegravir.R` (median-centred FRACTIONAL-deviation form on apparent clearance), `GarciaHervalejo_2026_teicoplanin.R` (median-centred RAW-deviation linear multiplier `(1 + 0.012 * (AGE - 62))` on the clearance of a one-compartment teicoplanin model in adults with haematological malignancies; centring value 62 years, observed range 18-85. Contrast with the Ekobena form noted above: this one is linear in the raw deviation in years and is NOT divided by the median, so the coefficient carries units of per year -- which is exactly the distinction that entry warns about, seen from the other side. Two further points. The sign is POSITIVE, i.e. clearance rises with age, and the paper argues in its Discussion that this is not renal ageing but a surrogate for the hypoalbuminaemia and altered body composition of older cachectic patients: teicoplanin is 90-95% protein bound, albumin itself failed screening in this cohort, and the paper attributes that failure partly to collinearity with age. And because the multiplier is linear rather than exponential it turns negative below `62 - 1/0.012 = 8.7` years, so the term is adults-only by construction), `Hughes_2025_ervogastat_clesacostat_liverfat.R` (log-linear additive effect on the shared latent liver-fat baseline, reference 51 years), `Courlet_2021_rosuvastatin.R` (linear effect on baseline non-HDL-cholesterol centred AND normalised on 60 years, `(1 - 0.81 * (AGE - 60) / 60)`)
+- **Example models:** `Archary_2019_lamivudine.R`, `Budha_2023_tislelizumab.R`, `Chakraborty_2012_canakinumab.R`, `Chen_2020_luspatercept.R`, `Conrado_2014_alzheimer.R`, `Diepstraten_2013_propofol.R`, `Gandhi_2021_abatacept.R`, `Goel_2016_Sonidegib.R`, `Hennig_2013_tobra.R`, `Hong_2025_datopotamab.R`, `Ide_2020_elotuzumab.R`, `Koopman_2023_factorix.R`, `Kuchimanchi_2024_dostarlimab.R`, `Kunarajah_2017_doxorubicin.R`, `Kyhl_2016_nalmefene.R`, `Lahu_2010_roflumilast.R`, `Li_2006_meropenem.R`, `Li_2017_cediranib.R`, `Li_2019_abatacept.R`, `Lin_2024_casirivimab.R`, `Martinez_2019_alirocumab.R`, `Melhem_2022_dostarlimab.R`, `Mulyukov_2018_ranibizumab.R`, `NA_NA_tte_gompertz.R`, `NA_NA_tte_lognormal.R`, `Retlich_2015_linagliptin.R`, `Rosario_2015_vedolizumab.R`, `Svensson_2016_bedaquiline.R`, `Thakre_2022_risankizumab.R`, `Wu_2024_inotuzumab.R`, `Yassen_2025_asundexian.R`, `Yu_2022_ofatumumab.R`, `Zhong_2026_abatacept.R`, `Zhou_2021_belimumab.R`, `Zhu_2017_lebrikizumab.R`, `Ekobena_2025_bictegravir.R` (median-centred FRACTIONAL-deviation form on apparent clearance), `GarciaHervalejo_2026_teicoplanin.R` (median-centred RAW-deviation linear multiplier `(1 + 0.012 * (AGE - 62))` on the clearance of a one-compartment teicoplanin model in adults with haematological malignancies; centring value 62 years, observed range 18-85. Contrast with the Ekobena form noted above: this one is linear in the raw deviation in years and is NOT divided by the median, so the coefficient carries units of per year -- which is exactly the distinction that entry warns about, seen from the other side. Two further points. The sign is POSITIVE, i.e. clearance rises with age, and the paper argues in its Discussion that this is not renal ageing but a surrogate for the hypoalbuminaemia and altered body composition of older cachectic patients: teicoplanin is 90-95% protein bound, albumin itself failed screening in this cohort, and the paper attributes that failure partly to collinearity with age. And because the multiplier is linear rather than exponential it turns negative below `62 - 1/0.012 = 8.7` years, so the term is adults-only by construction), `Hughes_2025_ervogastat_clesacostat_liverfat.R` (log-linear additive effect on the shared latent liver-fat baseline, reference 51 years), `Courlet_2021_rosuvastatin.R` (linear effect on baseline non-HDL-cholesterol centred AND normalised on 60 years, `(1 - 0.81 * (AGE - 60) / 60)`), `Wijk_2026_rifampicin.R` (raw-deviation linear multiplier `(1 - 0.0102 * (AGE - 38))` on the exponential time-to-positivity rise rate)
 - **Notes:** Zhu 2017 normalizes as `AGE/40`. Ekobena 2025 uses a form worth
   recognising because it is easy to mis-transcribe: the paper calls it a "linear
   model", but it is linear in the *fractional* deviation from the cohort median
@@ -8415,7 +8415,7 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `AUC` -- NONMEM `$INPUT` name in the Svensson 2020 survival control stream.
   - `AUCrif` -- Kloprogge 2020 Supplementary S2 Table row `T12_AUCrif` ('effect of AUC rifampicin on start time of delayed bacillary clearance'); same orientation, no value transformation.
-- **Example models:** `Svensson_2020_rifampicin_survival.R` (Emax reduction of the tuberculous-meningitis mortality hazard with AUC50 = 171 mg*h/L; compute the value from `modellib('Svensson_2020_rifampicin')` at `OCC = 1` over the second daily dose), `Kloprogge_2020_hrze_bacterialload.R` (exponential effect on the half-time T1/2 of the fall in sputum bacterial kill rate, coefficient 0.0335 per umol*h/L).
+- **Example models:** `Svensson_2020_rifampicin_survival.R` (Emax reduction of the tuberculous-meningitis mortality hazard with AUC50 = 171 mg*h/L; compute the value from `modellib('Svensson_2020_rifampicin')` at `OCC = 1` over the second daily dose), `Kloprogge_2020_hrze_bacterialload.R` (exponential effect on the half-time T1/2 of the fall in sputum bacterial kill rate, coefficient 0.0335 per umol*h/L), `Wijk_2026_rifampicin.R` (steady-state AUC0-24, 4-8 weeks into treatment, entering as `1 + 0.156 * (log2(AUC_RIF) - 4.61)` on the exponential time-to-positivity rise rate, i.e. +15.6% per doubling).
 - **Notes:** Member of the `AUC_<DRUG>` family (`AUC_RTV`, `AUC_LCM`, `AUC_GCV`, ...). Specific scope because the sampling day matters for rifampicin: autoinduction raises clearance over the first 1-2 weeks, so a day-2 AUC0-24 and a steady-state AUC0-24 for the same dose differ materially. A model that uses a steady-state or induced-state rifampicin AUC should record that in `covariateData[[AUC_RIF]]$notes`, or register a sibling canonical if both appear in one model. Kloprogge 2020 derives the column from `modellib('Kloprogge_2020_rifampicin')` (dose / CL at steady state); its sibling there is `AUC_INH`.
 
 ### AUC_RIFAPENTINE (**canonical for steady-state rifapentine plasma AUC over a 24 h dosing interval**)
@@ -16530,75 +16530,32 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
 - **Source aliases:**
   - `CAVI` -- You 2026 analysis-dataset column (TB-PACTS RE domain `REORRES`, Y/N).
   - `Absence of cavity` / `Absence of cavities` -- You 2026 Supplementary Tables S2 and S3 row labels (the effect of LUNG_CAVITY = 0).
-- **Example models:** `You_2026_moxifloxacin_ttp14d.R` (absence of cavitation +12.4% on the log amplitude A_bi of the first time-to-positivity term), `You_2026_moxifloxacin_ttp28d.R` (absence of cavitation +15.4% on the TTP intercept A_exp and +12.9% on the asymptotic TTP rise B_exp).
-- **Notes:** Baseline, time-fixed. In REMoxTB 71% of the per-protocol population had cavitation and 148 patients had missing status (Gillespie 2014 Table 1); You 2026 imputed missing values with the most frequent category (cavitation present). Use for chest-radiograph cavitation in any pulmonary disease; a CT-based or cavity-size covariate needs its own entry. The cavity-size split at an aggregate diameter of 4 cm is `LUNG_CAVITY_GE4CM`, which is not this column: a subject with a single 2 cm cavity has `LUNG_CAVITY = 1` but `LUNG_CAVITY_GE4CM = 0`.
+- **Example models:** `You_2026_moxifloxacin_ttp14d.R` (absence of cavitation +12.4% on the log amplitude A_bi of the first time-to-positivity term), `You_2026_moxifloxacin_ttp28d.R` (absence of cavitation +15.4% on the TTP intercept A_exp and +12.9% on the asymptotic TTP rise B_exp), `Wijk_2026_rifampicin.R` (cavitation -18.4% on the baseline TTP B0TTP and -33.5% on the exponential TTP rise rate kTTP, the exact ratios of the separate per-level typical values in the source code).
+- **Notes:** Baseline, time-fixed. In REMoxTB 71% of the per-protocol population had cavitation and 148 patients had missing status (Gillespie 2014 Table 1); You 2026 imputed missing values with the most frequent category (cavitation present). Wijk 2026 imputed its 26 missing values (6%) with a NONMEM `$MIX` mixture whose cavitation probabilities were fixed by smear grade (0.51 for a negative or scanty smear, 0.86 for 1+ to 3+). Use for chest-radiograph cavitation in any pulmonary disease; a CT-based or cavity-size covariate needs its own entry.
 
-### LUNG_CAVITY_GE4CM (**canonical for large lung cavitation (aggregate diameter >= 4 cm) on chest X-ray**)
-- **Description:** 1 = single or multiple cavities with an aggregate diameter of 4 cm or more on the baseline chest X-ray, 0 = no cavity, or single or multiple cavities with an aggregate diameter below 4 cm. A baseline radiological marker of pulmonary tuberculosis extent graded by cavity size rather than by the presence of any cavity.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** general -- the 4 cm aggregate-diameter cut is the chest-radiograph cavity-size grading used in TASK and PanACEA early-bactericidal-activity trials.
-- **Reference category:** 0 (no cavity or aggregate diameter < 4 cm). When a source estimates the effect of the smaller-or-absent level (because large cavitation is its most common level), enter the effect as `(1 - LUNG_CAVITY_GE4CM)` and keep the sign the paper prints, as for `LUNG_CAVITY`.
-- **Source aliases:**
-  - `CAVMOD` -- de Jager 2025 analysis-dataset column (Supplementary Text S2): `CAVMOD = 2` (cavities >= 4 cm in aggregate, "Most common") -> 1; `CAVMOD = 1` (no cavity or < 4 cm) -> 0.
-  - `Absence of cavities or presence of single or multiple cavities, diameter < 4cm in aggregate` -- de Jager 2025 Supplementary Table S2 row label (the effect of LUNG_CAVITY_GE4CM = 0).
-- **Example models:** `deJager_2025_meropenem_ttp.R` (founding example; no cavity or < 4 cm raises the log-scale baseline TTP by 8.73%, i.e. baseline TTP by 52%).
-- **Notes:** Baseline, time-fixed. The threshold is in the name so that a different size cut (for example a 2 cm or a CT-based grading) cannot collide silently under one column; register such a cut as its own entry. Distinct from `LUNG_CAVITY` (any cavity vs none).
-
-### CHEST_XRAY_EXTENT_LIMITED (**canonical for limited extent of disease on the baseline chest radiograph**)
-- **Description:** 1 = lesions on the baseline chest radiograph involve less than one quarter of the area of the thoracic cavity (posteroanterior or anteroposterior view), 0 = moderate or extensive disease. The lowest level of the three-level US TB Trials Consortium radiographic-extent scale (limited < 25%, moderate 25-49%, extensive >= 50%).
+### SPUTUM_SMEAR_1PLUS (**canonical for baseline sputum acid-fast-bacillus smear grade 1+ indicator**)
+- **Description:** 1 = baseline sputum acid-fast-bacillus (AFB) smear microscopy grade 1+, 0 = otherwise (negative, scanty, 2+ or 3+). Time-fixed per subject. A measure of pre-treatment bacterial burden in pulmonary tuberculosis. Paired with `SPUTUM_SMEAR_GE2PLUS` to reproduce a three-level smear grouping with two mutually exclusive level indicators; a negative or scanty smear is the reference level (both indicators = 0).
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** general
-- **Reference category:** 0. With `CHEST_XRAY_EXTENT_EXTENSIVE` it decomposes the three-level scale; both 0 is moderate extent, the most common level in TB Trials Consortium Studies 29 and 29X (43%).
+- **Reference category:** 0; family reference level is a negative or scanty smear (`SPUTUM_SMEAR_1PLUS` = 0 and `SPUTUM_SMEAR_GE2PLUS` = 0).
 - **Source aliases:**
-  - `radiographic extent 1` -- Gewitz 2021 Table 2 row label (the 1 = limited level of the ordinal extent variable).
-- **Example models:** `Gewitz_2021_rifampicin_ttp.R` (multiplies the maximum MGIT time to positivity by 1.725).
-- **Notes:** Baseline, time-fixed. Definitions from Gewitz 2021 Table 1 footnote c. Distinct from `LUNG_CAVITY` (presence of cavities, not the lung area involved).
+  - `SMEAR_GRADE` -- Wijk 2026 Supplementary H NONMEM column (0 = none or scanty, 1 = 1+, 2 = 2+, 3 = 3+); decompose: `SPUTUM_SMEAR_1PLUS = as.integer(SMEAR_GRADE == 1)`.
+  - `smear grade 1+` -- Wijk 2026 Table 2 row label.
+- **Example models:** `Wijk_2026_rifampicin.R` (-30.2% on the baseline MGIT time to positivity B0TTP).
+- **Notes:** Level indicators, NOT cumulative thresholds: a 2+ or 3+ patient has `SPUTUM_SMEAR_1PLUS` = 0. The Wijk 2026 cut groups the grades as none/scanty (reference), 1+, and 2+/3+ (Ziehl-Neelsen, graded negative, scanty, 1+, 2+ or 3+). Distinct from `SPUTUM_SMEAR_LOW` (Gewitz 2021 rifampicin and rifapentine MGIT time-to-positivity models), a single indicator that cuts differently: negative or 1+ versus 3+ or 4+. The two are not interchangeable, so read the source's grouping before choosing; a further grouping needs its own entry.
 
-### CHEST_XRAY_EXTENT_EXTENSIVE (**canonical for extensive disease on the baseline chest radiograph**)
-- **Description:** 1 = lesions on the baseline chest radiograph involve half or more of the area of the thoracic cavity, 0 = limited or moderate disease. The highest level of the three-level radiographic-extent scale described under `CHEST_XRAY_EXTENT_LIMITED`.
+### SPUTUM_SMEAR_GE2PLUS (**canonical for baseline sputum acid-fast-bacillus smear grade 2+ or higher indicator**)
+- **Description:** 1 = baseline sputum acid-fast-bacillus smear microscopy grade 2+ or 3+ (the highest grades of a scale that tops out at 3+), 0 = otherwise (negative, scanty or 1+). Time-fixed per subject. Paired with `SPUTUM_SMEAR_1PLUS`; see that entry for the family encoding.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** general
-- **Reference category:** 0 (moderate extent when `CHEST_XRAY_EXTENT_LIMITED` is also 0).
+- **Reference category:** 0; family reference level is a negative or scanty smear (`SPUTUM_SMEAR_1PLUS` = 0 and `SPUTUM_SMEAR_GE2PLUS` = 0).
 - **Source aliases:**
-  - `radiographic extent 3` -- Gewitz 2021 Table 2 row label.
-- **Example models:** `Gewitz_2021_rifampicin_ttp.R` (multiplies the maximum MGIT time to positivity by 0.666).
-- **Notes:** Baseline, time-fixed. Mutually exclusive with `CHEST_XRAY_EXTENT_LIMITED`.
-
-### SPUTUM_SMEAR_LOW (**canonical for low baseline sputum acid-fast-bacillus smear grade**)
-- **Description:** 1 = baseline sputum acid-fast-bacillus (AFB) smear negative or 1+ (paucibacillary), 0 = smear grade 3+ or 4+ (intermediate or highly bacillary). A two-level grouping of the baseline smear-microscopy grade, a measure of pre-treatment bacterial burden in pulmonary tuberculosis.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** general
-- **Reference category:** 0 (smear grade 3+ or 4+, the most common level in TB Trials Consortium Studies 29 and 29X, 61%).
-- **Source aliases:**
-  - `smear grade 1+ or 0` -- Gewitz 2021 Table 2 row label; the paper's Figure S1 groups 4+ and 3+ as high and negative and 1+ as low.
-- **Example models:** `Gewitz_2021_rifampicin_ttp.R` (multiplies the maximum MGIT time to positivity by 1.801), `Gewitz_2021_rifapentine_ttp.R` (multiplies the time to half-maximum TTP by 0.797).
-- **Notes:** Baseline, time-fixed. Gewitz 2021 Table 1 lists no 2+ category; a source with a 2+ level must say which group it belongs to. A finer-grained smear grade needs its own entry.
-
-### COUGH_NONPRODUCTIVE (**canonical for non-productive cough before treatment**)
-- **Description:** 1 = non-productive (dry) cough before treatment, 0 = productive cough or no cough.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** general
-- **Reference category:** 0. With `COUGH_NONE` it decomposes the three-level baseline cough variable; both 0 is productive cough, the most common level in pulmonary tuberculosis (89% in TB Trials Consortium Studies 29 and 29X).
-- **Source aliases:**
-  - `Nonproductive cough` -- Gewitz 2021 Table 2 row label (rifampin model); the rifapentine model pools it with no cough as `Nonproductive or no cough`, entered as `(COUGH_NONPRODUCTIVE + COUGH_NONE)`.
-- **Example models:** `Gewitz_2021_rifampicin_ttp.R` (multiplies the time to half-maximum TTP by 0.784), `Gewitz_2021_rifapentine_ttp.R` (pooled with `COUGH_NONE`, factor 0.849).
-- **Notes:** Baseline, time-fixed. Mutually exclusive with `COUGH_NONE`.
-
-### COUGH_NONE (**canonical for absence of cough before treatment**)
-- **Description:** 1 = no cough before treatment, 0 = productive or non-productive cough.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** general
-- **Reference category:** 0 (productive cough when `COUGH_NONPRODUCTIVE` is also 0).
-- **Source aliases:**
-  - `No cough` -- Gewitz 2021 Table 2 row label (rifampin model).
-- **Example models:** `Gewitz_2021_rifampicin_ttp.R` (multiplies the time to half-maximum TTP by 0.560), `Gewitz_2021_rifapentine_ttp.R` (pooled with `COUGH_NONPRODUCTIVE`, factor 0.849).
-- **Notes:** Baseline, time-fixed. Mutually exclusive with `COUGH_NONPRODUCTIVE`.
+  - `SMEAR_GRADE` -- Wijk 2026 Supplementary H NONMEM column; decompose: `SPUTUM_SMEAR_GE2PLUS = as.integer(SMEAR_GRADE %in% c(2, 3))`.
+  - `smear grade 2+/3+` -- Wijk 2026 Table 2 row label.
+- **Example models:** `Wijk_2026_rifampicin.R` (-41.6% on the baseline MGIT time to positivity B0TTP).
+- **Notes:** Mutually exclusive with `SPUTUM_SMEAR_1PLUS`. Wijk 2026 merged 2+ and 3+ because their effects on baseline TTP were similar. Distinct from `SPUTUM_SMEAR_LOW` (negative or 1+ versus 3+ or 4+, Gewitz 2021); on a scale with a 4+ grade, a source must say whether 4+ joins this level.
 
 ### MBL_HL_WK2 (**canonical for model-derived half-life of mycobacterial-load decline through week 2**)
 - **Description:** Per-subject half-life of the decline of the model-derived mycobacterial load (MBL) over the first 2 weeks of anti-tuberculosis treatment, expressed in weeks. A *model-derived* covariate: it is not measured directly but is a secondary metric read out of an upstream longitudinal mycobacterial-load PK-PD model, which integrates baseline bacterial burden, drug-resistance profile, prior anti-TB treatment and individual drug exposure over time into a single early-bactericidal-activity summary. A shorter half-life means faster bacterial clearance. Time-fixed per subject in the models that use it: the source computes the metric prospectively from data up to week 2 only (to avoid immortal-time bias) and carries the week-2 value forward thereafter, so a single scalar per subject reproduces the model exactly.
