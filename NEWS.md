@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Niino 2025 metoprolol and dipyridamole intravenous disposition sub-models from a BE Checker PBBM ([doi:10.3390/pharmaceutics17091222](https://doi.org/10.3390/pharmaceutics17091222)) -- healthy adults.
+- Add Zhang 2025 interferon alfa-2b nasal spray, nasal-lavage IFN and IP-10 ([doi:10.1128/aac.00686-25](https://doi.org/10.1128/aac.00686-25)) -- healthy Chinese adults.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

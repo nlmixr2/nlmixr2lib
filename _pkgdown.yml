@@ -6032,14 +6032,8 @@ navbar:
         href: articles/Miyazaki_2020_insulin_rat.html
       - text: "Interferon alfa 2b (Chatelut 1999)"
         href: articles/Chatelut_1999_interferon_alfa_2b.html
-      - text: "Interferon alfa 2b anc (IrurzunArana 2020)"
-        href: articles/IrurzunArana_2020_interferon_alfa_2b_melanoma.html
-      - text: "Interferon alfa 2b ldh os (IrurzunArana 2020)"
-        href: articles/IrurzunArana_2020_interferon_alfa_2b_melanoma.html
-      - text: "Interferon alfa 2b mia (IrurzunArana 2020)"
-        href: articles/IrurzunArana_2020_interferon_alfa_2b_melanoma.html
-      - text: "Interferon alfa 2b s100b (IrurzunArana 2020)"
-        href: articles/IrurzunArana_2020_interferon_alfa_2b_melanoma.html
+      - text: "Interferon alfa 2b (Zhang 2025)"
+        href: articles/Zhang_2025_interferon_alfa_2b.html
       - text: "InterferonAlfa2a (Jeon 2013)"
         href: articles/Jeon_2013_interferonAlfa2a.html
       - text: "Inulin rat pbpk (Hirasawa 2022)"
@@ -17811,6 +17805,7 @@ articles:
   - articles/Zhang_2025_florfenicol_duck
   - articles/Zhang_2025_fluconazole
   - articles/Zhang_2025_imipenem_model_review
+  - articles/Zhang_2025_interferon_alfa_2b
   - articles/Zhang_2025_nedosiran
   - articles/Zhang_2025_obesity_renal_clearance
   - articles/Zhang_2025_olanzapine
