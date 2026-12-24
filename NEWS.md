@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Preijers 2018 perioperative factor IX ([doi:10.1111/jth.14292](https://doi.org/10.1111/jth.14292)) -- children and adults with moderate or severe hemophilia B undergoing surgery (registers the covariates `FORM_FIX_PD` and `DIS_HEMOPHILIA_B_MOD`).
+- Add Schaedeli 1998 vancomycin ([doi:10.1016/S0009-9236(98)90118-7](https://doi.org/10.1016/S0009-9236(98)90118-7)) -- adults on long-term high-flux intermittent hemodialysis (registers the covariate `RRT_HEMODIAL_UREA_CL`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
