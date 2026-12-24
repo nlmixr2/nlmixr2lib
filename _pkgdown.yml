@@ -3256,6 +3256,8 @@ navbar:
         href: articles/Zou_2025_edoxaban.html
       - text: "Efalizumab (Stein 2018)"
         href: articles/Stein_2018_mAb_nonlinear_PK.html
+      - text: "Efalizumab (Sun 2005)"
+        href: articles/Sun_2005_efalizumab.html
       - text: "Efalizumab cd11a qsp (Chetty 2014)"
         href: articles/Chetty_2014_efalizumab_cd11a_pasi.html
       - text: "Efalizumab pasi (Chetty 2014)"
@@ -14423,6 +14425,7 @@ articles:
   - articles/Sulaiman_2026_piperacillin_tazobactam
   - articles/Suleiman_2018_risankizumab
   - articles/Suleiman_2019_risankizumab
+  - articles/Sun_2005_efalizumab
   - articles/Sun_2021_olanzapine_samidorphan
   - articles/Sun_2023_maribavir
   - articles/Sun_2024_tacrolimus
