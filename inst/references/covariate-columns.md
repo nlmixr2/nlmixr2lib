@@ -32195,6 +32195,17 @@ is the experimental condition itself, held constant for the whole solve.
 - **Example models:** `Kim_2019_sildenafil_dog.R` (in vivo Vmax/dose 0.219 1/h), `Kim_2019_sildenafil_dog_ivivc.R`, `Kim_2019_sildenafil_invitro.R` (in vitro Vmax/dose 0.124 1/h).
 - **Notes:** Sibling of `FORM_SILDENAFIL_SRFAST`, whose Notes apply here.
 
+### FORM_LINALOOL_BCD (**canonical for the linalool beta-cyclodextrin inclusion-complex formulation indicator**)
+- **Description:** 1 = linalool given as the (-)-linalool / beta-cyclodextrin (LIN/beta-CD) slurry inclusion complex, 0 = free (-)-linalool. Per-dose-record indicator.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (free linalool).
+- **Source aliases:**
+  - `complexed linalool` -- Camargo 2025 Section 2.1, the categorical covariate added to the oral population PK model (the paper distinguishes complexation in healthy Wistar rats from complexation in spontaneously hypertensive rats, but reports no coefficient for either).
+- **Example models:** `Camargo_2025_linalool_oral.R` (carries fixed(0) placeholder effects on V and k12; the paper found complexation significant on both but reported no magnitude).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. The strain-specific split the paper estimated (complexation in SHR as a second covariate) is documented in the model's vignette Errata rather than carried as a separate placeholder column, because no magnitude is reported and the oral dataset has no free-linalool SHR arm to identify a strain main effect.
+
 ### STUDY_FIH_MAD (**canonical for the GLPG1690 first-in-human multiple-ascending-dose study-part indicator**)
 - **Description:** 1 = record from the multiple-ascending-dose (MAD) part of the GLPG1690 first-in-human study NCT02179502 (healthy male volunteers; 150 mg twice daily, 600 mg or 1000 mg once daily for 14 days), 0 = any other study or study part. Subject-level (time-fixed).
 - **Units:** (binary)

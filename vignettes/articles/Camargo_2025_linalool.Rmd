@@ -85,6 +85,8 @@ Per-parameter provenance is recorded as an in-file comment next to each
 | `lka`       | n/a        | 0.226 1/h | Table 5 row "ka" |
 | `addSd` (a) | 0.0817 ug/mL | 0.121 ug/mL | Tables 3, 5 "Residual variability / a" |
 | `propSd` (b)| 2.37       | 2.93      | Tables 3, 5 "Residual variability / b" |
+| `eta*` (IIV)| `fixed(0)` | `fixed(0)` | Methods 4.3 (log-normal IIV used; no omega printed) |
+| `e_FORM_LINALOOL_BCD_vc`, `e_FORM_LINALOOL_BCD_k12` | n/a | `fixed(0)` | Section 2.1 / Table 4 (significant, magnitude not printed) |
 | Combined residual error, `SD = a + b*Cc` | -- | -- | Methods 4.3; Table 2 (combined best by AIC) |
 | `d/dt(central)`, `d/dt(peripheral1)` (i.v.) | -- | -- | Results 2.1, i.v. two-compartment model |
 | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` (oral) | -- | -- | Results 2.1, oral first-order-absorption model |
@@ -178,10 +180,14 @@ K_po <- matrix(
 )
 cc_po_ind <- lin_solve(K_po, c(100, 0, 0), sample_times)[, 2] / ppo$vc
 
+# FORM_LINALOOL_BCD = 0 selects the free-LIN reference; the complexation
+# effects are fixed(0) placeholders, so any value gives the same result.
 ev_po_g <- dplyr::bind_rows(
   tibble::tibble(id = 1L, time = 0, amt = 100, evid = 1L, cmt = "depot"),
   tibble::tibble(id = 1L, time = sample_times, amt = NA_real_, evid = 0L, cmt = "central")
-) |> dplyr::arrange(time, dplyr::desc(evid))
+) |>
+  dplyr::mutate(FORM_LINALOOL_BCD = 0) |>
+  dplyr::arrange(time, dplyr::desc(evid))
 cc_po_rx <- rxode2::rxSolve(rxode2::zeroRe(mod_po), events = ev_po_g, omega = NA) |>
   as.data.frame() |>
   dplyr::filter(time %in% sample_times) |>
@@ -218,10 +224,15 @@ underlying data are not published in machine-readable form).
 long_grid <- sort(unique(c(seq(0, 8, by = 0.05), sample_times)))
 
 solve_typical <- function(mod, dose_amt, dose_cmt, arm_label, grid) {
+  # FORM_LINALOOL_BCD = 0 (free-LIN reference) is harmless for the i.v.
+  # model, which does not reference it, and selects the reference for the
+  # oral model, whose complexation effects are fixed(0).
   ev <- dplyr::bind_rows(
     tibble::tibble(id = 1L, time = 0, amt = dose_amt, evid = 1L, cmt = dose_cmt),
     tibble::tibble(id = 1L, time = grid, amt = NA_real_, evid = 0L, cmt = "central")
-  ) |> dplyr::arrange(time, dplyr::desc(evid))
+  ) |>
+    dplyr::mutate(FORM_LINALOOL_BCD = 0) |>
+    dplyr::arrange(time, dplyr::desc(evid))
   rxode2::rxSolve(rxode2::zeroRe(mod), events = ev, omega = NA) |>
     as.data.frame() |>
     dplyr::transmute(time, Cc = pmax(Cc, 0), arm = arm_label)
@@ -362,26 +373,42 @@ not comparable to the paper's Table 1 and are not reported here.
   with `k12 = SE / RSE = 6.670 / 0.198 = 33.7`; 337 would require an SE of 66.7
   or an RSE of 1.98%. Independently, 33.7 reproduces the observed free-oral
   profile (Figure S3B) while 337 under-predicts it about ten-fold. The printed
-  exponent is therefore read as a misprint for `3.37 x 10^1`. This is the only
-  value where the packaged number differs from the digits printed in a table.
-- **No between-subject variability.** Methods 4.3 states that the parameters
-  were described with a log-normal distribution (i.e. the Monolix fit carried
-  random effects), but neither Table 3 nor Table 5 nor the supplement reports
-  the between-subject variances (omega). Following the standing policy for
-  unreported IIV with structural values present, no etas are encoded; both
-  models are typical-value models. A virtual-cohort VPC is therefore not
-  possible, which is why validation rests on the encoding gate and the
-  typical-value figure and NCA comparisons.
-- **Covariate coefficients not reported.** The final oral model retained two
-  categorical covariates -- complexation, and complexation in SHR -- on `V` and
-  `k12`, with a large drop in objective function (Table 4: -2LL -192.04,
-  AIC -174.04; Pearson p <= 0.05). Their coefficient magnitudes are not reported
-  in the paper or supplement, so they cannot be encoded. The packaged oral model
-  is the reference-category (free LIN) typical model of Table 5; the two
-  covariates are recorded as `covariatesDataExcluded` so the screen is not lost.
-  As a result the packaged oral model represents free LIN, not the
-  pharmacologically superior complex, which the paper could not quantify in a
-  reproducible form.
+  exponent is therefore read as a misprint for `3.37 x 10^1`. This is resolved
+  from the paper's own printed SE and RSE, so no author query is needed; it is
+  the only value where the packaged number differs from the digits printed in a
+  table.
+- **Between-subject variability held at `fixed(0)`.** What the source prints:
+  Methods 4.3 states the data were described with a log-normal distribution, so
+  the Monolix fit carried a random effect on each structural parameter, but no
+  omega value appears in Table 3, Table 5, any figure or the supplement. What is
+  encoded, and why: every eta is declared `~ fixed(0)`, so the packaged models
+  reproduce the typical values while preserving the fact that the published
+  model had IIV, and a user can supply variances later (the same encoding as
+  `Larsen_2018_factorviii_dog`). Rejected alternative: deriving an omega from the
+  residual, or assuming a textbook CV, would fabricate numbers the paper does not
+  contain and is not done. Because the omega values can only come from the
+  authors, the maintainers have recorded an author query. A virtual-cohort VPC is
+  therefore not possible, which is why validation rests on the encoding gate and
+  the typical-value figure and NCA comparisons.
+- **Complexation covariate kept with `fixed(0)` placeholder effects.** What the
+  source prints: Section 2.1 states the categorical covariates "complexed
+  linalool administered in healthy rats" and "complexed linalool administered in
+  SHRs" were significant on `V` and the microconstant `k12` (Table 4: adding them
+  dropped -2LL by 192.04 and AIC by 174.04, Pearson p <= 0.05), but Table 5
+  prints only the reference typical values and no covariate coefficient. What is
+  encoded, and why: the complexation indicator `FORM_LINALOOL_BCD` is carried in
+  `covariateData` with `fixed(0)` placeholder effects on `V` and `k12`, so the
+  published covariate structure is preserved and the model reduces to the
+  free-LIN reference when the indicator is 0. The strain-specific split (a
+  separate complexation effect estimated in SHR) is documented here but not
+  carried as a second placeholder column, because no magnitude is reported and
+  the oral dataset has no free-LIN SHR arm to identify a strain main effect.
+  Rejected alternatives: inventing the four coefficients would fabricate the
+  paper's headline result (that the complex is the superior arm), and dropping
+  the covariate entirely would lose the published structure; neither is done.
+  Because the coefficients can only come from the authors, the maintainers have
+  recorded an author query. As packaged, the oral model therefore represents free
+  LIN, not the complex.
 - **No bioavailability term in the oral model.** Table 5 reports no `F`, so the
   full 100 mg/kg dose enters the depot and `V` is an apparent volume `V/F`. The
   very low free-oral systemic exposure is represented structurally by the deep,

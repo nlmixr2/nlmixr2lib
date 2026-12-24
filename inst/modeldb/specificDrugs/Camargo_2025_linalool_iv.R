@@ -13,8 +13,8 @@ Camargo_2025_linalool_iv <- function() {
     "true (non-apparent) values because the dose was intravenous. The",
     "Monolix fit used log-normal random effects, but the between-subject",
     "variance (omega) estimates were not reported in the paper or its",
-    "supplement, so no IIV is encoded; see the vignette Errata. This is",
-    "the intravenous arm; see Camargo_2025_linalool_oral for the",
+    "supplement, so all IIV is held at fixed(0); see the vignette Errata.",
+    "This is the intravenous arm; see Camargo_2025_linalool_oral for the",
     "separately fitted oral arm.",
     sep = " "
   )
@@ -89,6 +89,22 @@ Camargo_2025_linalool_iv <- function() {
     # Table 3: k21 = 1.05 /h (RSE 63.8%)
 
     # ------------------------------------------------------------------
+    # Between-subject variability -- Methods 4.3 states the parameters were
+    # described with a log-normal distribution, so the Monolix fit carried
+    # a random effect on each structural parameter, but NO omega estimate
+    # is printed in Table 3, the text, any figure or the supplement. Held
+    # at fixed(0) as placeholders per the standing policy for unreported
+    # IIV with structural values present (operator ruling 2026-12-24,
+    # sidecar-001 option D; same encoding as Larsen_2018_factorviii_dog).
+    # The IIV magnitudes are an author-closable gap; see vignette Errata
+    # and author_queries/Camargo_2025_linalool.yaml.
+    # ------------------------------------------------------------------
+    etalvc ~ fixed(0) # Table 3: IIV on V not reported
+    etalkel ~ fixed(0) # Table 3: IIV on ke not reported
+    etalk12 ~ fixed(0) # Table 3: IIV on k12 not reported
+    etalk21 ~ fixed(0) # Table 3: IIV on k21 not reported
+
+    # ------------------------------------------------------------------
     # Residual error -- Monolix combined error model (combined1:
     # SD = a + b*Cc), selected over constant and proportional in Table 2.
     # Table 3 'Residual variability' reports a (additive) and b
@@ -106,14 +122,13 @@ Camargo_2025_linalool_iv <- function() {
   })
 
   model({
-    # 1. Individual parameters. The Monolix fit used log-normal random
-    #    effects, but the omega estimates are not reported in the paper or
-    #    supplement, so no etas are declared (typical-value model). See the
-    #    vignette Errata.
-    vc <- exp(lvc)
-    kel <- exp(lkel)
-    k12 <- exp(lk12)
-    k21 <- exp(lk21)
+    # 1. Individual parameters (log-normal IIV, Methods 4.3). The eta
+    #    variances are held at fixed(0) because the paper reports no omega,
+    #    so these reduce to the typical values until a user supplies IIV.
+    vc <- exp(lvc + etalvc)
+    kel <- exp(lkel + etalkel)
+    k12 <- exp(lk12 + etalk12)
+    k21 <- exp(lk21 + etalk21)
 
     # 2. Two-compartment disposition with first-order elimination from the
     #    central compartment (Results 2.1). States carry amount (mg/kg),
