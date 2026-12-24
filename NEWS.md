@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jiang 2025 clozapine ([doi:10.2147/DDDT.S547878](https://doi.org/10.2147/DDDT.S547878)) -- Chinese patients with depression, with and without concomitant fluvoxamine.
+- Add Darlow 2025 posaconazole + olorofim antifungal PK-PD interaction ([doi:10.1093/jac/dkaf355](https://doi.org/10.1093/jac/dkaf355)) -- neutropenic mice with invasive pulmonary aspergillosis (two *Aspergillus fumigatus* challenge strains).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
