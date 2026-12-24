@@ -1042,8 +1042,12 @@ navbar:
         href: articles/vanLieshout_2026_bedaquiline.html
       - text: "Bedaquiline QTcF (Koele 2025)"
         href: articles/Koele_2025_bedaquiline_QTc.html
+      - text: "Bedaquiline QTcF (Vongjarudech 2025)"
+        href: articles/Vongjarudech_2025_bedaquiline_QTc.html
       - text: "Bedaquiline QTcTBT (Koele 2025)"
         href: articles/Koele_2025_bedaquiline_QTc.html
+      - text: "Bedaquiline QTcTBT (Vongjarudech 2025)"
+        href: articles/Vongjarudech_2025_bedaquiline_QTc.html
       - text: "Bedaquiline dog pbpk (Karakitsios 2025)"
         href: articles/Karakitsios_2025_bedaquiline_lung_pbpk.html
       - text: "Bedaquiline human pbpk (Karakitsios 2025)"
@@ -14694,6 +14698,7 @@ articles:
   - articles/Voller_2019_midazolam
   - articles/Vollmer_2023_cefepime_enmetazobactam
   - articles/Vong_2021_tofacitinib
+  - articles/Vongjarudech_2025_bedaquiline_QTc
   - articles/Vonk_2025_tezacaftor_ivacaftor
   - articles/Vorontsova_2022_misoprostol
   - articles/Vos_2025_iminobiotin

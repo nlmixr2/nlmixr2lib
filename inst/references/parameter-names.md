@@ -1174,6 +1174,23 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Bender_2024_mosunetuzumab.R` (founding example; `lcl_exp_thalf = log(16.3)` days from CLbase 1.08 to CLss 0.584 L/day, with a BLOCK(2) IIV `etalcl_exp_inf + etalcl_exp_thalf ~ c(0.0343, -0.0892, 0.739)`).
 - **Notes:** Maintainers' ruling 2026-12-02 (sidecar maint-tvcl-names request-001 q1). Use it where the source estimated the half-life, so the printed estimate, its IIV and any covariance with another eta keep the published values and signs; converting to `lcl_exp_kdes = log(log(2) / thalf)` gives the same curves but flips the sign of a covariance with the half-life eta. A source that estimated the rate uses `lcl_exp_kdes`, and a source that printed a half-life with no random effect on it may use either (Wojciechowski 2022 and O'Hanlon 2024 use `lcl_exp_kdes`).
 
+### rbase_exp_max (**canonical signed asymptotic magnitude of a mono-exponential time-on-treatment shift of a PD baseline**)
+- **Type:** paper-named-param
+- **Role:** Signed magnitude of a non-drug-related, time-on-treatment ("secular") change in a PD baseline level, approached mono-exponentially as time on treatment grows: `TEt <- rbase_exp_max * (1 - exp(-log(2) / rbase_exp_thalf * t))`, where `t` is time on treatment (the half-life `rbase_exp_thalf` is its paired parameter). A positive value is a baseline that drifts upward over treatment, a negative value downward. The additive counterpart on a PD baseline (`rbase`) of the clearance magnitude [[cl_time_max]]; the `_exp_` token marks the mono-exponential approach (rather than the sigmoidal `_time_` form of `cl_time_max`), matching the `_exp_` time-varying-clearance family of [[lcl_exp_thalf]].
+- **Scale:** carried bare in `ini()`, signed, and never log-transformed (maintainers' ruling 2026-12-01 for `cl_time_max`, applied here). An additive eta on the bare value is `(rbase_exp_max + eta_rbase_exp_max)`; a model that fixes the systematic magnitude to zero but keeps per-subject variability writes `rbase_exp_max <- fixed(0)` with that additive eta in `paper_specific_etas`.
+- **Source aliases:**
+  - `QTMAX` / `QTcmax` -- Vongjarudech 2025 Equation 1 and Supplement S1 (`THETA(4)`), the maximum QT change at the asymptote of the non-drug secular trend.
+- **Example models:** `Vongjarudech_2025_bedaquiline_QTcTBT.R` (`rbase_exp_max = fixed(0)` with additive IIV SD 16.28 ms -- the selected QTcTBT model has individual but no systematic shift), `Vongjarudech_2025_bedaquiline_QTcF.R` (`rbase_exp_max = 6.65` ms, a systematic QTcF shift needed because QTcF does not remove the heart-rate secular trend).
+- **Notes:** Maintainers' ruling 2026-12-24. Named parameter-first / role-token-last on the baseline parameter `rbase`. Distinct from [[cl_time_max]] (sigmoidal-in-time, on clearance) and from the `_exp_famp` fractional families, which carry a dimensionless fraction rather than an absolute signed shift in the state's units. The stem transposes to another baseline parameter by the same rule.
+
+### lrbase_exp_thalf (**canonical log-transformed approach half-life of a mono-exponential time-on-treatment baseline shift**)
+- **Type:** paper-named-param
+- **Role:** Log of the half-life (time on treatment) with which the time-on-treatment shift [[rbase_exp_max]] approaches its asymptote, in `TEt <- rbase_exp_max * (1 - exp(-log(2) / rbase_exp_thalf * t))` with `rbase_exp_thalf <- exp(lrbase_exp_thalf)`. The baseline-shift analogue of [[lcl_exp_thalf]].
+- **Source aliases:**
+  - `t1/2` / `Half-life QTmax` -- Vongjarudech 2025 Equation 1, Table 2 and Supplement S1 (`THETA(5)`, `HLT`, weeks).
+- **Example models:** `Vongjarudech_2025_bedaquiline_QTcTBT.R` (`lrbase_exp_thalf = log(18)` weeks), `Vongjarudech_2025_bedaquiline_QTcF.R` (`lrbase_exp_thalf = log(7.35)` weeks).
+- **Notes:** Maintainers' ruling 2026-12-24. Log-transformed because the half-life is strictly positive; carried bare (`rbase_exp_thalf`) only if a future source estimates it untransformed. Mirrors [[lcl_exp_thalf]]; the `_exp_kdes` rate form (`rbase_exp_kdes = log(2) / rbase_exp_thalf`) is the alternative when a source estimated the rate instead of the half-life.
+
 ### lvc_pna_kdes (**canonical log-transformed postnatal-age decay-rate constant of a birth excess in volume**)
 - **Type:** log-transformed-pk
 - **Role:** Log-scale first-order rate constant, per unit of POSTNATAL AGE, at which a fractional excess of the central volume present at birth decays toward the mature value: `vc(PNA) = vc * (1 + vc_pna_famp * exp(-vc_pna_kdes * PNA))` (1 / day of postnatal age in the founding model). `log(2) / vc_pna_kdes` is the half-time of the birth effect.
@@ -2506,6 +2523,15 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
   - `Tpeak`, `Tpeak2` / `Acrophase1`, `Acrophase2` -- Carreno 2025 Supplementary Equation 1 and Table 2 (5.77 h and 21.7 h).
 - **Example models:** `Carreno_2025_linerixibat.R` (founding example).
 - **Notes:** Carried on the linear scale because the source estimates them untransformed; use `ltacro<n>` if a future paper estimates them on the log scale. An acrophase longer than its harmonic's period, such as Carreno 2025's 21.7 h on a 12-h harmonic, is equivalent to the acrophase modulo the period; keep the printed value so it matches the source table. The time origin is the model's time axis (for Carreno 2025, time after the first dose), not clock time, unless the model says otherwise.
+
+### amp1, amp2 (**canonical bare absolute amplitudes of a multi-harmonic cosine rhythm**)
+- **Type:** paper-named-param
+- **Role:** Absolute (not fractional) amplitude, in the state's own units, of harmonic `<n>` of an additive multi-harmonic cosine rhythm, paired with the acrophase [[tacro1]] / `tacro2`: `CIRC <- amp1 * cos(2 * pi * (TCLOCK - tacro1) / P1) + amp2 * cos(2 * pi * (TCLOCK - tacro2) / P2)`, added to a PD prediction. The periods `P<n>` are structural constants from the source (24 h and 12 h in the founding example), stated in the model comments. Harmonic `<n>` pairs with `tacro<n>`; the `_<n>` suffix numbers harmonics in the order the source lists them, matching the `tacro<n>` rule.
+- **Scale:** carried bare in `ini()`, signed, and never log-transformed, so the extracted value matches the printed table.
+- **Source aliases:**
+  - `A24`, `A12` / `AMPLI24`, `AMPLI12` -- Vongjarudech 2025 Equation 2 and Supplement S1 (`THETA(6)`, `THETA(8)`), the 24-h and 12-h QTc circadian amplitudes in ms.
+- **Example models:** `Vongjarudech_2025_bedaquiline_QTcTBT.R` and `Vongjarudech_2025_bedaquiline_QTcF.R` (24-h and 12-h additive circadian harmonics on the QTc prediction, 1.73 / 1.18 ms and 2.78 / 1.45 ms respectively).
+- **Notes:** Maintainers' ruling 2026-12-24. The absolute, numbered-harmonic sibling of the single-harmonic absolute `lamp` / `ltacro` (Gonzalez-Sales 2015 testosterone), carried bare rather than log-transformed because the source estimates the amplitudes untransformed and they may be signed. Deliberately distinct from the FRACTIONAL `<param>_circ_famp<n>` family ([[kin_circ_famp1]], [[cl_circ_famp_day]]), which carries a dimensionless fraction of a multiplied baseline; `amp<n>` is an additive amplitude in the endpoint's units. A single-harmonic absolute rhythm drops the number and uses `lamp` / `ltacro`.
 
 ### e_rbase_kin_circ_famp1 (**canonical linear effect of the individual baseline on a circadian fractional amplitude**)
 - **Type:** paper-named-param

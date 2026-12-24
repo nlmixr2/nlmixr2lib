@@ -1,0 +1,456 @@
+---
+title: "Bedaquiline exposure-QTc with a TB-specific correction (Vongjarudech 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bedaquiline exposure-QTc with a TB-specific correction (Vongjarudech 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Vongjarudech_2025_bedaquiline_QTcTBT"))$reference`
+* Article: <https://doi.org/10.1002/psp4.70047> (open access; PMC12256558)
+* Supplement: the QTcTBT NONMEM code (Supplement S1) and the linear / power M2
+  effect tables (Supplement S2), at the same address.
+
+Vongjarudech 2025 re-evaluated the bedaquiline exposure-QTc relationship in the
+pooled weekly ECGs of two phase IIb MDR-TB trials (TMC207-C208 and C209, 429
+patients, 18,306 QT records), the same data as the earlier exposure-QTcF
+analysis of Tanneau 2021, from which this model structure is adapted. The
+question is whether a TB-specific time-varying QT correction (QTcTBT) removes
+the non-drug-related "secular" trend that the Fridericia correction (QTcF)
+leaves behind, so that the drug effect can be read off without a systematic
+time-on-treatment shift.
+
+Two of the paper's final models are packaged, one vignette:
+
+| Model | Endpoint | Time-on-treatment effect | Source |
+|---|---|---|---|
+| `Vongjarudech_2025_bedaquiline_QTcTBT` | QTcTBT (selected) | individual, no systematic shift | Table 2, Supplement S1 |
+| `Vongjarudech_2025_bedaquiline_QTcF` | QTcF (recommended comparator) | with systematic shift | Table 2 |
+
+The no-time-effect and the linear / power M2-effect variants (Supplement S2) are
+model-selection iterations and are not packaged. Both packaged models share one
+structure: an additive QTc baseline shifted by covariates, an Emax effect of the
+bedaquiline metabolite M2 concentration, a two-harmonic (24 h and 12 h) additive
+circadian rhythm, and a mono-exponential time-on-treatment ("secular") term.
+They differ in the endpoint, in whether the time-on-treatment term carries a
+systematic magnitude (fixed to 0 for QTcTBT, estimated 6.65 ms for QTcF), and in
+the fitted estimates.
+
+There is no PK: the individual M2 concentration at each ECG time is supplied as a
+time-varying covariate, predicted by the Svensson 2016 bedaquiline / M2
+population PK model (`modellib("Svensson_2016_bedaquiline")`, whose `Cc_m2`
+output is in mg/L, so multiply by 1000 for the ng/mL this model expects).
+
+# Population
+
+`r readModelDb("Vongjarudech_2025_bedaquiline_QTcTBT")()$population$n_subjects`
+adults with multidrug-resistant pulmonary tuberculosis from TMC207-C208
+(randomised, placebo-controlled, two-stage) and C209 (single-arm, open-label),
+35% female, median age 33 years (range 18-68), median weight 55 kg (Table 1).
+Bedaquiline was dosed 400 mg once daily for 2 weeks then 200 mg three times
+weekly, on top of an individualised background regimen that largely excluded
+other QT-prolonging drugs. Single ECGs were taken up to an hour before the 8 AM
+dose and triplicate ECGs at 8 AM and 5 h after dose.
+
+```{r population}
+str(readModelDb("Vongjarudech_2025_bedaquiline_QTcTBT")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source. The
+structure is Supplement S1 (`$PRED`); the estimates are the QTcTBT
+no-systematic-shift and QTcF with-systematic-shift columns of Table 2.
+
+| Quantity | QTcTBT (selected) | QTcF (comparator) | Source |
+|---|---|---|---|
+| QTc baseline (`lrbase`) | log(408) ms | log(401) ms | Table 2 'QT baseline' |
+| Max M2 effect (`emax`) | 23.9 ms | 27.6 ms | Table 2 'Emax M2' |
+| M2 EC50 (`lec50`) | log(789) ng/mL | log(799) ng/mL | Table 2 'EC50 M2' |
+| Secular magnitude (`rbase_exp_max`) | 0 FIX | 6.65 ms | Table 2 'QTmax' |
+| Secular half-life (`lrbase_exp_thalf`) | log(18) wk | log(7.35) wk | Table 2 'Half-life QTmax' |
+| 24 h amplitude / acrophase (`amp1` / `tacro1`) | 1.73 ms / 5.68 h | 2.78 ms / 4.88 h | Table 2 'A 24' / 'phi 24' |
+| 12 h amplitude / acrophase (`amp2` / `tacro2`) | 1.18 ms / 4.1 h | 1.45 ms / 4.49 h | Table 2 'A 12' / 'phi 12' |
+| Clofazimine on baseline (`e_conmed_clofazimine_rbase`) | 10.2 ms | 10.8 ms | Table 2 'Clofazimine' |
+| Moxifloxacin on baseline (`e_conmed_moxifloxacin_rbase`) | 2.06 ms | 3.06 ms | Table 2 'Moxifloxacin' |
+| Calcium on baseline (`e_calcium_rbase`), centred 2.440 | -4.79 | -9.37 ms per mmol/L | Table 2 'Serum calcium'; centring S1 |
+| Potassium on baseline (`e_pot_rbase`), centred 4.200 | -1.46 | -1.27 ms per mmol/L | Table 2 'Serum potassium'; centring S1 |
+| Female sex on baseline (`e_sexf_rbase`) | 8.52 ms | 6.81 ms | Table 2 'Sex' |
+| Black race on baseline (`e_race_black_rbase`) | -6.51 ms | -7.25 ms | Table 2 'Race' |
+| Age on baseline (`e_age_rbase`), centred 33 y | 0.346 | 0.335 ms/y | Table 2 'Age'; centring S1 |
+| IIV baseline, log-normal (`etalrbase`) | 0.0011553 | 0.0012952 | Table 2 3.4% / 3.6% CV |
+| IIV secular, additive (`eta_rbase_exp_max`) | 16.28^2 | 9.92^2 | Table 2 'QTmax' SD |
+| IIV EC50, log-normal (`etalec50`) | 1.6397 | 1.5299 | Table 2 203.8% / 190.2% CV |
+| IIV timepoint residual (`eta_re_add`) | 0.043557 | 0.046013 | Table 2 21.1% / 21.7% CV |
+| IIV replicate residual (`eta_re_repl`) | 0.055547 | 0.057369 | Table 2 23.9% / 24.3% CV |
+| Box-Cox shapes (`boxcox_eta_re_add` / `_repl`) | 4.1 / 0.789 | 3.98 / 0.824 | Table 2 'Box-Cox transformation' |
+| Timepoint / replicate residual SD (`addSd` / `addSdRepl`) | 8.02 / 7.38 ms | 8.25 / 6.87 ms | Table 2 'RUV additive' |
+
+Table 2 prints each log-normal variance as a coefficient of variation,
+`100 * sqrt(exp(omega^2) - 1)`; the additive QTmax random effect is printed as a
+standard deviation. The check below reproduces the printed figures from the
+`ini()` omegas.
+
+```{r cv-convention}
+cv <- function(omega2) 100 * sqrt(exp(omega2) - 1)
+tab2 <- tibble::tibble(
+  quantity = c("IIV baseline TBT", "IIV EC50 TBT", "IIV timepoint TBT", "IIV replicate TBT"),
+  omega2 = c(0.0011553, 1.6397, 0.043557, 0.055547),
+  table2_cv = c(3.4, 203.8, 21.1, 23.9)
+) |>
+  mutate(cv_from_code = cv(omega2))
+knitr::kable(tab2, digits = 3)
+stopifnot(
+  all(abs(tab2$cv_from_code - tab2$table2_cv) < 0.2),
+  # Additive QTmax IIV: SD = sqrt(variance).
+  abs(sqrt(265.1) - 16.28) < 0.01,
+  abs(sqrt(98.4064) - 9.92) < 0.01
+)
+```
+
+# The QTcTBT correction
+
+QTcTBT corrects the measured QT by the RR interval with an exponent that moves
+from Olliaro's 0.4081 before treatment toward Fridericia's 1/3 as the
+disease-related tachycardia of untreated TB resolves (Vongjarudech 2025 Methods,
+`t` the time after the start of treatment in weeks):
+
+`QTcTBT = QT / RR^(0.4081 - 0.0781 * (1 - exp(-log(2) * t / 7.74)))`
+
+```{r qtctbt-correction}
+exponent <- function(t_wk) 0.4081 - 0.0781 * (1 - exp(-log(2) * t_wk / 7.74))
+stopifnot(
+  abs(exponent(0) - 0.4081) < 1e-12,
+  abs(exponent(7.74) - (0.4081 - 0.0781 / 2)) < 1e-12,
+  abs(exponent(1e4) - 0.33) < 1e-6
+)
+```
+
+# Model time axis and covariates
+
+The model time `t` is the time after the start of treatment, in hours (matching
+the Svensson 2016 PK model). The secular term uses weeks on treatment,
+`t / (24 * 7)`; the circadian term uses clock time, supplied as the `TCLOCK`
+covariate (hour of day), independent of `t`. The M2 effect is driven by
+`CP_BEDAQUILINE_M2_NGML`, set to 0 for placebo or pre-dose records. The paper's
+`ARM` and on-treatment gates are folded in: these packaged models represent the
+on-treatment, bedaquiline-arm prediction, and a placebo record is obtained by
+setting the M2 concentration to 0 (which zeroes the Emax effect).
+
+# Typical-value checks
+
+`rxode2::zeroRe()` removes all random effects; the output column is then the
+closed-form prediction. Each covariate profile is evaluated at a fixed clock
+time (8 AM) and a fixed M2 concentration, across weeks of treatment.
+
+```{r typical}
+mod_tbt <- readModelDb("Vongjarudech_2025_bedaquiline_QTcTBT")
+mod_f <- readModelDb("Vongjarudech_2025_bedaquiline_QTcF")
+
+# Reference subject: non-Black man, 33 y, median electrolytes, no comedication,
+# evaluated at clock time 8 (morning pre-dose) with no M2 (pre-dose) and with
+# M2 at the clinically relevant 326 ng/mL.
+profiles <- tibble::tribble(
+  ~profile, ~SEXF, ~RACE_BLACK, ~AGE, ~CALCIUM, ~POT, ~CONMED_CLOFAZIMINE, ~CONMED_MOXIFLOXACIN, ~TCLOCK, ~CP_BEDAQUILINE_M2_NGML,
+  "Reference, no M2", 0, 0, 33, 2.440, 4.200, 0, 0, 8, 0,
+  "Reference, M2 326", 0, 0, 33, 2.440, 4.200, 0, 0, 8, 326,
+  "Female, M2 326", 1, 0, 33, 2.440, 4.200, 0, 0, 8, 326,
+  "Black, M2 326", 0, 1, 33, 2.440, 4.200, 0, 0, 8, 326
+) |>
+  mutate(id = row_number())
+
+covs <- c("SEXF", "RACE_BLACK", "AGE", "CALCIUM", "POT", "CONMED_CLOFAZIMINE",
+          "CONMED_MOXIFLOXACIN", "TCLOCK", "CP_BEDAQUILINE_M2_NGML")
+ev_typ <- tidyr::crossing(profiles, time = 24 * 7 * c(2, 12)) |>
+  mutate(evid = 0L, amt = 0, cmt = NA_character_) |>
+  arrange(id, time)
+
+typ_tbt <- rxode2::rxSolve(rxode2::zeroRe(mod_tbt), events = ev_typ, keep = covs) |>
+  as.data.frame()
+typ_f <- rxode2::rxSolve(rxode2::zeroRe(mod_f), events = ev_typ, keep = covs) |>
+  as.data.frame()
+
+# Independent closed form of Equation 5 (typical subject, etas = 0).
+closed_form <- function(d, base, emax, ec50, qmax, thalf, a1, t1, a2, t2,
+                        clo, mox, ca, k, sx, blk, ag) {
+  tvbasel <- base + clo * d$CONMED_CLOFAZIMINE + mox * d$CONMED_MOXIFLOXACIN +
+    ca * (d$CALCIUM - 2.440) + k * (d$POT - 4.200) + sx * d$SEXF +
+    blk * d$RACE_BLACK + ag * (d$AGE - 33)
+  m2 <- emax * d$CP_BEDAQUILINE_M2_NGML / (ec50 + d$CP_BEDAQUILINE_M2_NGML)
+  wk <- d$time / (24 * 7)
+  timeff <- qmax * (1 - exp(-log(2) / thalf * wk))
+  circ <- a1 * cos(2 * pi * (d$TCLOCK - t1) / 24) + a2 * cos(2 * pi * (d$TCLOCK - t2) / 12)
+  tvbasel + m2 + timeff + circ
+}
+typ_tbt$expected <- closed_form(typ_tbt, 408, 23.9, 789, 0, 18, 1.73, 5.68, 1.18, 4.1,
+                                10.2, 2.06, -4.79, -1.46, 8.52, -6.51, 0.346)
+typ_f$expected <- closed_form(typ_f, 401, 27.6, 799, 6.65, 7.35, 2.78, 4.88, 1.45, 4.49,
+                              10.8, 3.06, -9.37, -1.27, 6.81, -7.25, 0.335)
+stopifnot(
+  max(abs(typ_tbt$QTcTBT - typ_tbt$expected)) < 1e-6,
+  max(abs(typ_f$QTcF - typ_f$expected)) < 1e-6
+)
+
+typ_tbt |>
+  mutate(week = time / (24 * 7)) |>
+  select(id, week, QTcTBT) |>
+  left_join(mutate(typ_f, week = time / (24 * 7)) |> select(id, week, QTcF),
+            by = c("id", "week")) |>
+  left_join(select(profiles, id, profile), by = "id") |>
+  select(profile, week, QTcTBT, QTcF) |>
+  dplyr::rename("Covariate profile" = profile, "Week" = week,
+                "QTcTBT (ms)" = QTcTBT, "QTcF (ms)" = QTcF) |>
+  knitr::kable(digits = 1)
+```
+
+# The M2 effect at the clinically relevant exposure
+
+The headline result is the typical QTc prolongation attributable to M2 at
+326 ng/mL (the mean Cmax at the end of the loading phase). The paper reports
+7.01 ms (90% CI 5.95-8.16) for the QTcTBT model without a systematic shift and
+8.00 ms (90% CI 6.95-9.33) for the QTcF model with a systematic shift. The
+typical Emax effect, `emax * 326 / (ec50 + 326)`, is read here from the
+packaged models' own `ini()` values.
+
+```{r m2-effect}
+m2_effect <- function(mod, conc = 326) {
+  p <- mod$theta
+  p[["emax"]] * conc / (exp(p[["lec50"]]) + conc)
+}
+tbt_effect <- m2_effect(rxode2::rxode2(mod_tbt))
+f_effect <- m2_effect(rxode2::rxode2(mod_f))
+stopifnot(
+  # Vongjarudech 2025 Results: 7.01 ms (QTcTBT, no shift) and 8.00 ms (QTcF,
+  # with shift). The printed values are SIR summaries of the same Emax curve,
+  # so the typical-value effect agrees to the printed rounding.
+  abs(tbt_effect - 7.01) < 0.05,
+  abs(f_effect - 8.00) < 0.05
+)
+tibble::tibble(
+  endpoint = c("QTcTBT", "QTcF"),
+  m2_effect_326 = c(tbt_effect, f_effect),
+  reported = c(7.01, 8.00)
+) |>
+  dplyr::rename("Endpoint" = endpoint, "M2 effect at 326 ng/mL (ms)" = m2_effect_326,
+                "Reported (ms)" = reported) |>
+  knitr::kable(digits = 2)
+```
+
+# Virtual cohort
+
+The individual data are not public. The cohort below reproduces the trial
+design: weekly morning ECGs (clock time 8) from the start of treatment to
+week 24, with covariates drawn to match Table 1 and an M2 concentration
+trajectory that rises over the 2-week loading phase then settles, matching the
+reported median of 322 ng/mL at week 2 (SD 143) and a trough median of 204 ng/mL
+across later visits. 150 virtual subjects, within the 200-per-arm cap.
+
+```{r cohort}
+# Normal draws truncated to the Table 1 range by redrawing out-of-range values
+# (clamping would pile probability mass onto the range limits).
+rnorm_range <- function(n, mean, sd, lower, upper) {
+  x <- rnorm(n, mean, sd)
+  out <- x < lower | x > upper
+  while (any(out)) {
+    x[out] <- rnorm(sum(out), mean, sd)
+    out <- x < lower | x > upper
+  }
+  x
+}
+set.seed(2025)
+n <- 150L
+subj <- tibble::tibble(
+  id = seq_len(n),
+  SEXF = rbinom(n, 1, 0.35),
+  RACE_BLACK = rbinom(n, 1, 153 / 429),
+  AGE = round(rnorm_range(n, 33, 11, 18, 68)),
+  CALCIUM = rnorm_range(n, 2.44, 0.16, 2.15, 2.86),
+  POT = rnorm_range(n, 4.2, 0.4, 2.7, 5.8),
+  CONMED_CLOFAZIMINE = rbinom(n, 1, 24 / 429),
+  CONMED_MOXIFLOXACIN = rbinom(n, 1, 9 / 429)
+)
+weeks <- 0:24
+# M2 concentration: higher during the 2-week loading phase, lower afterwards,
+# with log-normal between-subject spread around the reported medians.
+m2_median <- function(wk) ifelse(wk <= 2, 322, 204)
+cohort <- tidyr::crossing(subj, week = weeks) |>
+  mutate(
+    time = week * 7 * 24,
+    TCLOCK = 8,
+    CP_BEDAQUILINE_M2_NGML = m2_median(week) * exp(rnorm(dplyr::n(), 0, 0.45)),
+    evid = 0L, amt = 0, cmt = NA_character_
+  ) |>
+  arrange(id, time)
+stopifnot(max(table(cohort$id)) == length(weeks), n <= 200)
+```
+
+# Simulation
+
+The stochastic solve draws every random effect, including the additive secular
+random effect and the two Box-Cox-transformed residual random effects; `sim`
+holds the simulated ECG reading and `QTcTBT` the individual prediction.
+
+```{r simulate}
+rxode2::rxSetSeed(2025)
+keep_cols <- c("week", "SEXF", "RACE_BLACK", "AGE", "CP_BEDAQUILINE_M2_NGML")
+sim_tbt <- rxode2::rxSolve(mod_tbt, events = cohort, keep = keep_cols) |>
+  as.data.frame()
+```
+
+# QTcTBT over treatment (replicates Figure 2)
+
+Figure 2 of Vongjarudech 2025 shows the VPC of QTcTBT versus time after the
+first dose: the median sits near the 408 ms baseline with only a slight drift,
+and the 2.5th-97.5th band spans roughly 370-450 ms, consistent with a model that
+has no systematic time-on-treatment shift. The band below is the simulated
+envelope.
+
+```{r figure-2, fig.height = 4}
+pct <- sim_tbt |>
+  group_by(week) |>
+  summarise(
+    p025 = quantile(sim, 0.025),
+    p50 = quantile(sim, 0.5),
+    p975 = quantile(sim, 0.975),
+    .groups = "drop"
+  )
+# Structural check: the typical (median) QTcTBT stays within a few ms of the
+# 408 ms baseline because the secular shift is 0 and the circadian term at a
+# fixed morning clock time is a constant offset.
+stopifnot(
+  abs(median(pct$p50) - 408) < 15,
+  # Robust spread of the band width, not its extreme.
+  quantile(pct$p975 - pct$p025, 0.9) < 120
+)
+ggplot(pct, aes(week)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), fill = "grey85") +
+  geom_line(aes(y = p50), colour = "firebrick", linewidth = 1) +
+  geom_line(aes(y = p025), colour = "steelblue", linetype = "dashed") +
+  geom_line(aes(y = p975), colour = "steelblue", linetype = "dashed") +
+  labs(x = "Time after start of treatment (weeks)", y = "QTcTBT (ms)",
+       caption = paste("Simulated 2.5th, 50th and 97.5th percentiles (150 subjects).",
+                       "Morning (8 AM) ECGs; M2 higher during the 2-week loading phase.",
+                       sep = "\n")) +
+  theme_bw()
+```
+
+# QTcTBT versus M2 concentration (replicates Figure 2, lower panels)
+
+The lower panels of Figure 2 plot QTcTBT against M2 concentration; the Emax
+curve gives a shallow, saturating rise. The overlay below bins the simulated
+records by M2 concentration.
+
+```{r figure-2-m2, fig.height = 4}
+m2_pct <- sim_tbt |>
+  mutate(m2_bin = cut(CP_BEDAQUILINE_M2_NGML, breaks = c(0, 100, 200, 300, 400, 500, Inf),
+                      labels = c("0-100", "100-200", "200-300", "300-400", "400-500", ">500"))) |>
+  filter(!is.na(m2_bin)) |>
+  group_by(m2_bin) |>
+  summarise(p50 = quantile(sim, 0.5), .groups = "drop")
+knitr::kable(dplyr::rename(m2_pct, "M2 (ng/mL)" = m2_bin, "Median QTcTBT (ms)" = p50),
+             digits = 1)
+```
+
+# PKNCA on the M2 driver
+
+The M2 concentration supplied to this PD model is itself a PK quantity, so a
+non-compartmental summary of the M2 trajectory confirms the covariate is
+plausible. We compute the week-2 (loading-phase) Cmax across the cohort and
+check it brackets the reported mean Cmax of 326 ng/mL.
+
+```{r pknca}
+library(PKNCA)
+conc_m2 <- cohort |>
+  filter(week <= 2) |>
+  transmute(id, time = time, conc = CP_BEDAQUILINE_M2_NGML) |>
+  filter(!is.na(conc))
+# A time-zero record per subject for PKNCA's interval start.
+conc_m2 <- conc_m2 |>
+  bind_rows(conc_m2 |> group_by(id) |> slice_min(time, n = 1) |>
+              mutate(time = 0, conc = 0) |> ungroup()) |>
+  distinct(id, time, .keep_all = TRUE) |>
+  arrange(id, time)
+o_conc <- PKNCA::PKNCAconc(conc_m2, conc ~ time | id)
+d_intervals <- data.frame(start = 0, end = 2 * 7 * 24, cmax = TRUE)
+o_data <- PKNCA::PKNCAdata(o_conc, intervals = d_intervals)
+res <- suppressWarnings(PKNCA::pk.nca(o_data))
+cmax_summary <- as.data.frame(res) |>
+  filter(PPTESTCD == "cmax")
+median_cmax <- median(cmax_summary$PPORRES)
+stopifnot(
+  # Loading-phase Cmax median brackets the reported mean Cmax of ~326 ng/mL.
+  median_cmax > 150, median_cmax < 700
+)
+tibble::tibble(
+  quantity = "Loading-phase Cmax of M2 (median across cohort)",
+  value_ngml = median_cmax,
+  reported_mean_cmax = 326
+) |>
+  dplyr::rename("Quantity" = quantity, "Simulated (ng/mL)" = value_ngml,
+                "Reported mean Cmax (ng/mL)" = reported_mean_cmax) |>
+  knitr::kable(digits = 0)
+```
+
+The M2 concentration here is a model input, not a fitted PK output, so this NCA
+is a sanity check on the covariate trajectory rather than a validation of a PK
+model. The bedaquiline / M2 PK itself is validated in the
+`Svensson_2016_bedaquiline` article.
+
+# Assumptions and deviations
+
+* **No PK.** The model is PD-only. Individual M2 concentrations are a
+  time-varying covariate (`CP_BEDAQUILINE_M2_NGML`), predicted in the paper from
+  the Svensson 2016 bedaquiline / M2 population PK model. The virtual cohort
+  substitutes a simple log-normal M2 trajectory around the reported loading and
+  trough medians; a user with the PK model can supply a mechanistic trajectory
+  instead.
+* **On-treatment, bedaquiline-arm prediction.** The paper's `ARM` and
+  on-treatment (`TTT`, `FOLLOWUP`) gates are folded into the packaged model:
+  the Emax M2 effect and the time-on-treatment term are always active. A placebo
+  record is reproduced by setting the M2 concentration to 0, which zeroes the
+  Emax effect; the off-treatment follow-up period (secular term switched off) is
+  not represented.
+* **Residual-error structure.** Vongjarudech 2025 codes the residual as
+  `Y = IPRED + EPS1*exp(ETAB3) + EPS2*exp(ETAB4)`, two additive components each
+  scaled by a Box-Cox-transformed subject random effect (Petersson 2009 form).
+  The per-timepoint error `EPS1` is shared across the triplicate readings of one
+  timepoint in NONMEM (an L2-type within-timepoint correlation); the packaged
+  model represents the marginal single-reading SD,
+  `sqrt((addSd*exp(phi_add))^2 + (addSdRepl*exp(phi_repl))^2)`, and does not
+  represent that within-timepoint correlation.
+* **Baseline parameterisation.** The baseline is `(THETA1 + covariate effects)
+  * exp(eta)`, with the covariate effects inside the log-normal multiplier, as
+  in Supplement S1. Because the baseline IIV is small (about 3.4-3.6% CV), this
+  is numerically close to an additive covariate model.
+* **Serum-calcium units.** Table 1 labels serum calcium 'IU/L'; this is a
+  misprint for mmol/L (the median 2.48 is a physiological total-calcium value in
+  mmol/L, and Supplement S1 centres the covariate at 2.440 mmol/L).
+* **Clock time.** `TCLOCK` drives the circadian term. The virtual cohort fixes
+  it at 8 AM (the morning pre-dose ECG time); a user can vary it to explore the
+  diurnal QTc rhythm.
+* **Supplement S1 estimates.** The `$THETA` / `$OMEGA` / `$SIGMA` values printed
+  in Supplement S1 belong to the QTcTBT model *with* a systematic shift (QTmax
+  -3.25 ms), not to either packaged model. Supplement S1 is used for the
+  structure, the covariate centring values and the missing-value imputations
+  only; every estimate is from the matching Table 2 column, and the log-normal
+  variances are back-calculated from the printed %CV as `log(1 + CV^2)`.
+* **Virtual-cohort covariates.** Age, serum calcium and serum potassium are
+  drawn from normal distributions around the Table 1 medians and truncated to
+  the Table 1 ranges by redrawing; the standard deviations are not reported and
+  were chosen by the maintainers. Sex, Black race and comedication use are
+  Bernoulli draws at the Table 1 proportions, held constant over time.
+* **Non-paper-derived values.** None in the model files. Every `ini()` value is
+  from Table 2 of Vongjarudech 2025, as traced in the source-trace table and the
+  in-file comments.
