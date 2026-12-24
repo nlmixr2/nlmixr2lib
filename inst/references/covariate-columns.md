@@ -14542,6 +14542,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Budiansah_2025_dotatate_pbpk.R`.
 - **Notes:** Member of the `ORGVOL_<ORGAN>` family; see `ORGVOL_KIDNEY` for the family rationale. In the founding model the measured volume is split into vascular (12 %) and interstitial (20 %) sub-volumes and multiplies the fitted splenic sst2 binding-site density. The spleen is the highest-density normal-tissue somatostatin-receptor organ, so its volume is a material determinant of whole-body peptide distribution. Cohort range 110-320 mL. Splenectomised patients contribute no spleen observations; set the volume to a small positive placeholder rather than zero so that the sub-volume divisions in the ODEs stay finite, and exclude the spleen output from those subjects.
 
+### PRETARGET_MOLAR_RATIO (**canonical for the pretargeting hapten-to-antibody molar ratio**)
+- **Description:** Molar ratio of the injected radiolabelled hapten (effector) to the bispecific pretargeting antibody still circulating in serum at the moment the hapten is injected, in a two-step pretargeted radioimmunotherapy (pRAIT) regimen. Computed as injected hapten amount (mol) divided by the circulating antibody amount (serum antibody concentration extrapolated to the hapten-injection time multiplied by the antibody central volume). It is the covariate that carries the effect of the residual antibody on hapten disposition: the more antibody still in the blood relative to the hapten, the more hapten is trapped in the circulation and the slower its clearance. A per-session scalar (one value per hapten injection), supplied as a data column.
+- **Units:** (ratio) -- dimensionless
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- enters as a power term on clearance / elimination (`cl = AS * MR^BS`), so no centering or reference value applies.
+- **Source aliases:**
+  - `MR` -- Bodet-Milin 2015 Methods 'Pharmacokinetics' and Tables 5-6; observed range 2.3-125.5.
+- **Example models:** `BodetMilin_2015_imp288.R`, `BodetMilin_2015_imp288_wholebody.R` (IMP288 hapten with the TF2 anti-CEA x anti-HSG bispecific antibody; `cl = AS * MR^BS` on the serum model, `kel = AWB * MR^BWB` on the whole-body model).
+- **Notes:** Derived from the companion antibody PK model (`BodetMilin_2015_tf2.R`), which gives the circulating-antibody amount at the hapten-injection time; supply it as a data column computed for the specific regimen rather than re-deriving it inside the hapten model. Generic across pretargeting systems (different bispecific-antibody / hapten pairs) because the quantity is defined by the regimen, not by a particular molecule.
+
 ### CTDNA (**canonical for baseline circulating tumor DNA burden**)
 - **Description:** Baseline (pre-treatment, cycle 1 day 1) circulating tumor DNA burden in plasma, quantified by next-generation sequencing as the average number of mutant tumor molecules per millilitre of plasma (MMPM). ctDNA is shed into the circulation when tumor cells die by apoptosis or necrosis, so MMPM acts as a liquid-biopsy surrogate for total tumor burden that is independent of the RECIST target-lesion selection captured by `TUM_SLD`. Units: mutant molecules per mL of plasma.
 - **Units:** MMPM
