@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Xu 2012 rivaroxaban PK and prothrombin time ([doi:10.1111/j.1365-2125.2012.04181.x](https://doi.org/10.1111/j.1365-2125.2012.04181.x)) -- adults with acute coronary syndrome (ATLAS ACS-TIMI 46).
+- Add Yu 2016 antimicrobial-peptide net-growth pharmacodynamics ([doi:10.1128/AAC.02434-15](https://doi.org/10.1128/AAC.02434-15)) -- 41 in-vitro time-kill fits (6 single AMPs and all two- and three-AMP combinations) against *Escherichia coli* MG1655 (registers the parameters `zmic`, `psimax`, `psimin`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
