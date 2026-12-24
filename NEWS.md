@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Georgiou 2026 cefepime and taniborbactam murine plasma PK ([doi:10.1093/jac/dkaf431](https://doi.org/10.1093/jac/dkaf431)) -- neutropenic CD-1 mice in a thigh-infection PK/PD study.
+- Add Burbacher 2005 blood mercury toxicokinetics after oral methylmercury (1-compartment) and intramuscular thimerosal/ethylmercury (2-compartment) ([doi:10.1289/ehp.7712](https://doi.org/10.1289/ehp.7712)) -- infant cynomolgus monkeys (Macaca fascicularis).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
