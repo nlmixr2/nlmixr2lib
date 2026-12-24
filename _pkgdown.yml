@@ -3312,6 +3312,8 @@ navbar:
         href: articles/Srinivas_2019_efavirenz.html
       - text: "Efavirenz invitro (Almond 2016)"
         href: articles/Almond_2016_cyp3a4_induction.html
+      - text: "Efavirenz invitro (Costa 2026)"
+        href: articles/Costa_2026_efavirenz_oxidative_stress.html
       - text: "Efavirenz monkey (Srinivas 2019)"
         href: articles/Srinivas_2019_efavirenz.html
       - text: "Efavirenz tenofovir emtricitabine qsp (Sanche 2017)"
@@ -12160,6 +12162,7 @@ articles:
   - articles/Cosson_2018_basimglurant_exposure_dizziness
   - articles/Cosson_2021_linvencorvir
   - articles/Cosson_2025_crovalimab
+  - articles/Costa_2026_efavirenz_oxidative_stress
   - articles/Couffignal_2014_imipenem
   - articles/Courlet_2020_atorvastatin
   - articles/Courlet_2021_amlodipine
