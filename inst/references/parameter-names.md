@@ -1249,6 +1249,14 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Skip_2014_cadmium.R` (founding example; 0.321 1/day), `Skip_2014_nickel.R` (0.3311 1/day).
 - **Notes:** Ratified 2026-11-25 with `lkassim`; see `lkassim_depur` for the `_depur` versus `_late` distinction.
 
+### lthalf (**canonical log-transformed elimination half-life**)
+- **Type:** log-transformed-pk
+- **Role:** Log of the elimination half-life of a one-compartment model (time), with `kel = log(2) / thalf`. Use it where the source parameterised elimination by its half-life, in particular where a covariate regression is linear in the half-life itself (`thalf = exp(lthalf) + e_<cov>_thalf * <cov>`), which cannot be written on `lkel` or `lcl`. Covariate effects on it take the usual `e_<cov>_thalf` form.
+- **Source aliases:**
+  - `t1/2` -- Larrosa-Garcia 2025 Table 3 / Figure 1 (intercept 'Constant' of the half-life regression).
+- **Example models:** `LarrosaGarcia_2025_rituximab.R` (founding example; `lthalf = log(515.0)` h with `e_upro_bl_thalf = -108.6` h per log10 unit of 24-hour proteinuria in mg/24 h and `e_alb_thalf = 39.5` h per g/dL serum albumin).
+- **Notes:** Maintainers' ruling 2026-12-23. A positive intercept of an 'intercept + covariate terms' expression takes this log form; the signed `<param>_int` form is reserved for a negative or rational intercept. Distinct from `lcl_exp_thalf` (transition half-life of a time-varying clearance), `thalf_age_<param>` (age-maturation half-life) and `lthalfrec` (recovery of an effect pool). `Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim.R` writes the bare form `thalf` directly in `ini()`.
+
 ## Bare structural PK parameters
 
 The bare counterparts of the log-transformed parameters above. Used when the source paper estimates the parameter directly on the linear scale, or when the parameter appears in the `model` block as the exponentiated form `<base> <- exp(l<base> + eta_<base>)`.
@@ -2124,6 +2132,14 @@ The form is valid only over the time span the source studied.
   - `kE2`, `kE3` -- Skip 2014.
 - **Example models:** `Skip_2014_cadmium.R`, `Skip_2014_nickel.R`.
 - **Notes:** See `lkel_late` and `lkel_depur`.
+
+### thalf (**canonical bare elimination half-life**)
+- **Type:** bare-pk
+- **Role:** Bare (natural-scale) form of `lthalf`: the elimination half-life of a one-compartment model (time), with `kel = log(2) / thalf`.
+- **Source aliases:**
+  - `t1/2` -- Larrosa-Garcia 2025; Kroemer 2024.
+- **Example models:** `LarrosaGarcia_2025_rituximab.R` (derived from `lthalf` plus the covariate regression), `Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim.R` (fixed 1.81 h in `ini()`).
+- **Notes:** See `lthalf`.
 
 ### tclchange (**canonical bare clearance-step breakpoint time**)
 - **Type:** bare-pk
