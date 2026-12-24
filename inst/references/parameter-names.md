@@ -5817,29 +5817,21 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Example models:** `Jin_2024_parkinson_progression.R` (founding example; effects of female sex, LRRK2 G2019S and LRRK2 rs76904798).
 - **Notes:** Ratified by the maintainers 2026-11-06. Distinct from a disease-time offset: SReFT also aligns each subject on the disease-time axis by an offset that it solves by an inverse-Gompertz average rather than estimating as a random effect, so the library's SReFT models take disease time as the model time and do not carry the offset.
 
-### ltsmax_updrs_part1, ltsmax_updrs_part2, ltsmax_updrs_part3 (**canonical log-transformed logistic carrying capacity of MDS-UPDRS part I, II and III scores**)
+### dpm_alpha_<eyo>, dpm_gamma, dpm_delta (**canonical piecewise-linear cognitive disease-progression model parameters**)
 - **Type:** paper-named-param
-- **Role:** Log-transformed natural-history carrying capacity (logistic saturation plateau `theta`, in score points) for the MDS-UPDRS Part I, Part II, and Part III (OFF) disease-progression states. Inside `model()` the bare names are `tsmax_updrs_part1`, `tsmax_updrs_part2`, and `tsmax_updrs_part3`. Part of the `ltsmax_<state>` carrying-capacity family (ceiling of a logistic growth curve, not limited to tumour volumes).
+- **Role:** Parameters of a semiparametric disease-progression model written on a disease-stage time axis (estimated years from symptom onset, EYO): `Y = dpm_gamma_i + f(t + dpm_delta_i) + eps`, where `f()` interpolates linearly between knot values `dpm_alpha_<eyo>`. `dpm_alpha_<eyo>` is the mean decline from the healthy state at integer EYO `<eyo>`, written `m<k>` for negative, `0`, and `p<k>` for positive EYO (`dpm_alpha_m15`, `dpm_alpha_0`, `dpm_alpha_p15`), in the endpoint's units. `dpm_gamma` is the mean healthy-state score (subject-level intercept) and `dpm_delta` the mean shift of the disease-stage axis that absorbs uncertainty in the estimated age of onset (time units). Both are typically `fixed(0)` and carry their subject-level variability as additive etas `etadpm_gamma` and `etadpm_delta`, which pair one-to-one with them so no `paper_specific_etas` entry is needed.
 - **Source aliases:**
-  - `theta` ('plateau' / 'saturation threshold') -- Ribba 2024 Eq. 1 and Table 1.
-- **Example models:** `Ribba_2024_parkinson_updrs1.R`, `Ribba_2024_parkinson_updrs2.R`, `Ribba_2024_parkinson_updrs3.R`.
-- **Notes:** Ratified by the maintainers 2026-12-19. Distinct from `lrmax_<output>`, which denotes the attainable plateau under maximal drug effect rather than an untreated natural-history carrying capacity.
+  - `alpha_x` (`alpha_-15` ... `alpha_15`), `gamma_i`, `delta_i` -- Wang 2018 Section 2.4 Equation (1) and Table 1.
+- **Example models:** `Wang_2018_alzheimer_progression.R` (founding example; 31 knots at EYO -15 to +15 with `dpm_alpha_m15 = fixed(0)` for identifiability, `etadpm_gamma ~ fixed(1)`, `etadpm_delta ~ fixed(2)`).
+- **Notes:** Ratified by the maintainers 2026-12-24. The `dpm_` prefix keeps the bare Greek names clear of `lalpha` / `alpha` (distribution-phase rate constants) and of the SReFT `gomp_alpha_<bm>` family, which is a parametric curve rather than a knot spline. Knots are signed and not log-transformed.
 
-### ltprog (**canonical log-transformed logistic disease-progression scale parameter**)
+### lcpr, cpr (**canonical cognitive progression ratio, a proportional treatment effect on the rate of disease progression**)
 - **Type:** paper-named-param
-- **Role:** Log-transformed progression scale parameter `Tprog` of a logistic disease-progression ODE `d/dt(S) = (log(2) / tprog) * S * (tsmax - S)`, where `tprog = exp(ltprog)` carries units of `score * time` (`points * year` in the founding models). The linearized progression half-time in Ribba 2024 Supplement is `tprog / (rbase + 0.5 * (tsmax - rbase))`.
+- **Role:** Proportional treatment effect on the rate of disease progression after treatment starts: the decline accrued after the treatment start time is multiplied by `cpr = exp(lcpr)`, so `decline = f(T) + cpr * (f(t) - f(T))` for `t > T`. `cpr = 1` is no effect, `cpr < 1` slows progression (`cpr = 0.7` is a 30% slowing) and `cpr > 1` speeds it. Read like a hazard ratio for the rate of decline. Unitless.
 - **Source aliases:**
-  - `Tprog` -- Ribba 2024 Eq. 1 and Table 1.
-- **Example models:** `Ribba_2024_parkinson_updrs1.R`, `Ribba_2024_parkinson_updrs2.R`, `Ribba_2024_parkinson_updrs3.R`.
-- **Notes:** Ratified by the maintainers 2026-12-19. Distinct from a plain half-life (`lthalf`, `lt50max`), whose units are time alone: `tprog` carries `score * time` so that `log(2) / tprog` has units `1 / (score * time)`.
-
-### dose_levodopa_equivalent_ref (**canonical reference levodopa-equivalent daily dose for normalisation**)
-- **Type:** paper-named-param
-- **Role:** Fixed reference levodopa-equivalent daily dose (mg/day) dividing `DOSE_LEVODOPA_EQUIVALENT_MGD` to form the dimensionless normalised symptomatic-therapy input `D(t) = DOSE_LEVODOPA_EQUIVALENT_MGD / dose_levodopa_equivalent_ref`.
-- **Source aliases:**
-  - 'median LEDD across the population is approximately 200 mg' -- Ribba 2024 Results p. 1229.
-- **Example models:** `Ribba_2024_parkinson_updrs1.R`, `Ribba_2024_parkinson_updrs2.R`, `Ribba_2024_parkinson_updrs3.R`.
-- **Notes:** Ratified by the maintainers 2026-12-19. Paired with the `DOSE_LEVODOPA_EQUIVALENT_MGD` covariate and the `e_dose_levodopa_equivalent_<output>` symptomatic-effect parameter.
+  - `theta` (log-progression rate), `e^theta`, 'cognitive progression ratio (CPR)' -- Wang 2018 Section 2.6.
+- **Example models:** `Wang_2018_alzheimer_progression.R` (founding example; `lcpr = fixed(log(1))` because the paper simulates trials with assumed CPR values rather than estimating one).
+- **Notes:** Ratified by the maintainers 2026-12-24. One letter away from `lcprel` / `cprel` (effect-site weight in a weighted effective concentration), which is an unrelated concept. Distinct from a disease-modifying slope effect added to a linear progression rate: `cpr` scales whatever shape the natural-history decline has from the treatment start onwards.
 
 ### lv_spinal_cord, v_spinal_cord (**canonical log-transformed spinal-cord compartment volume**)
 - **Type:** log-transformed-pk

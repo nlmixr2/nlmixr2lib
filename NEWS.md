@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Veyrat-Follet 2000 docetaxel time to progression, survival and drop-out ([doi:10.1067/mcp.2000.111948](https://doi.org/10.1067/mcp.2000.111948)) -- adults with non-small-cell lung cancer.
+- Add Wang 2018 autosomal-dominant Alzheimer's disease cognitive disease-progression model ([doi:10.1002/sim.7811](https://doi.org/10.1002/sim.7811)) -- APP, PSEN1 and PSEN2 mutation carriers in the DIAN observational study.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
