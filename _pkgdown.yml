@@ -3662,12 +3662,18 @@ navbar:
         href: articles/HernandezLozano_2019_erlotinib.html
       - text: "Erlotinib 4c dif (HernandezLozano 2019)"
         href: articles/HernandezLozano_2019_erlotinib.html
+      - text: "Erlotinib biexp (Mishina 2025)"
+        href: articles/Mishina_2025_erlotinib_tumor_size.html
       - text: "Erlotinib gefitinib mouse (Eigenmann 2017)"
         href: articles/Eigenmann_2017_erlotinib_gefitinib_mouse.html
+      - text: "Erlotinib lexp (Mishina 2025)"
+        href: articles/Mishina_2025_erlotinib_tumor_size.html
       - text: "Erlotinib mouse pbpk (Saleh 2023)"
         href: articles/Saleh_2023_leicns_pk30_mouse_brain.html
       - text: "Erlotinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
+      - text: "Erlotinib tgi (Mishina 2025)"
+        href: articles/Mishina_2025_erlotinib_tumor_size.html
       - text: "Erlotinib tumor (Yin 2024)"
         href: articles/Yin_2024_erlotinib.html
       - text: "Erlotinib tumor ctdna (Yin 2024)"
@@ -13609,6 +13615,7 @@ articles:
   - articles/Minichmayr_2025_nafld_histology
   - articles/Minocha_2019_placebo_cardiovascular
   - articles/Minucci_2024_CART_qsp
+  - articles/Mishina_2025_erlotinib_tumor_size
   - articles/Mistry_2018_melanoma_lesion_dynamics
   - articles/Mitra_2026_ziftomenib
   - articles/Miura_2026_pulmonary_arterial_hypertension
