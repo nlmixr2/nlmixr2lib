@@ -1,0 +1,323 @@
+---
+title: "Vortioxetine and paroxetine effects on sleep architecture (Wilson 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vortioxetine and paroxetine effects on sleep architecture (Wilson 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wilson_2015_vortioxetine_rol"))$reference`
+* Article: <https://doi.org/10.1177/0269881115599387>
+
+Wilson et al. (2015) compared the effect of the multimodal antidepressant
+vortioxetine with the SSRI paroxetine on sleep architecture in a randomised,
+double-blind, four-way crossover study in 24 healthy young men (vortioxetine
+20 mg, vortioxetine 40 mg, paroxetine 20 mg and placebo, each for three days).
+Polysomnography was recorded on the pre-dose baseline night (day -1) and on
+day 3 of each period. The exposure-response (PK/PD) analysis related the change
+from baseline in five polysomnography (PSG) endpoints to the average overnight
+plasma concentration during the night-3 EEG recording, `Cav,sleep`. Vortioxetine
+`Cav,sleep` was obtained from the Areberg 2012 population PK meta-analysis (all
+PK parameters fixed, because of the sparse sampling); paroxetine `Cav,sleep` was
+the average of the day-3 and pre-dose day-4 observed concentrations. Two model
+forms were fitted in NONMEM 7 (FOCE-INTER): a sigmoid/hyperbolic `Emax` model
+and a linear model.
+
+Each significant drug-endpoint relationship is packaged as a separate model
+file; all seven share this article:
+
+| Model file | Endpoint | Form | Source |
+|---|---|---|---|
+| `Wilson_2015_vortioxetine_rol`  | DeltaROL (min)  | sigmoid Emax | Table 2, vortioxetine |
+| `Wilson_2015_paroxetine_rol`    | DeltaROL (min)  | sigmoid Emax | Table 2, paroxetine |
+| `Wilson_2015_vortioxetine_trem` | DeltaTREM (min) | Emax (no Hill) | Table 3, vortioxetine |
+| `Wilson_2015_paroxetine_trem`   | DeltaTREM (min) | Emax (no Hill) | Table 3, paroxetine |
+| `Wilson_2015_vortioxetine_waso` | DeltaWASO (min) | linear | Table 4 |
+| `Wilson_2015_vortioxetine_s1`   | S1 (min, uncorrected) | linear | Table 5, vortioxetine |
+| `Wilson_2015_paroxetine_s1`     | S1 (min, uncorrected) | linear | Table 5, paroxetine |
+
+`ROL` is REM onset latency, `TREM` total REM sleep time, `WASO` wake after
+sleep onset, and `S1` stage-1 sleep. The driver in every file is the covariate
+`CAV` (`Cav,sleep`, ng/mL), set to 0 for placebo. The paper reports no
+significant relationship for total sleep time (TST) in either drug, no
+paroxetine WASO relationship, and no vortioxetine/paroxetine `Emax` convergence
+for WASO or S1, so those combinations are not packaged. REM onset latency and
+total REM sleep were the two endpoints with clear concentration-response.
+
+# Population
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Wilson_2015_vortioxetine_rol"))$population
+str(pop[c("species", "n_subjects", "age_range", "weight_range", "sex_female_pct", "disease_state")])
+```
+
+Twenty-four healthy, drug-free young men aged 20-34 years with BMI 20-29
+kg/m^2 and a regular sleep pattern were randomised; 19 completed all four
+periods (Wilson 2015 Study design and Participants). Each subject received
+vortioxetine 20 mg, vortioxetine 40 mg, paroxetine 20 mg and placebo for three
+days in a four-period crossover with at least three-week washouts. The observed
+`Cav,sleep` values were 13.8 ng/mL (vortioxetine 20 mg), 29.5 ng/mL
+(vortioxetine 40 mg) and 11.7 ng/mL (paroxetine 20 mg) (Results).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source table;
+the table below collects them. All residual-error rows are tabulated in the
+paper with the unit `(ng/mL)`, which is a copy-paste error: the residual is
+added to the PSG endpoint and so is in minutes (Equations 1 and 2 add
+`epsilon` to `Delta par`).
+
+| Model | Parameter | Value | Source |
+|---|---|---|---|
+| vortioxetine_rol | Emax / EC50 / gamma / E0 | 250 / 21 / 2.5 / 2.4 | Table 2, vortioxetine |
+| vortioxetine_rol | IIV Emax / gamma; eps SD | 29% / 74%; 15 | Table 2, vortioxetine |
+| paroxetine_rol | Emax / EC50 / gamma / E0 | 297 / 6.2 / 2.3 / -2.8 | Table 2, paroxetine |
+| paroxetine_rol | IIV Emax / EC50 / gamma; eps SD | 3.1% / 34% / 1.1%; 15 | Table 2, paroxetine |
+| vortioxetine_trem | Emax / EC50 / E0 | -149 / 36 / -9.0 | Table 3, vortioxetine |
+| vortioxetine_trem | IIV EC50; eps SD | 48%; 19 | Table 3, vortioxetine |
+| paroxetine_trem | Emax / EC50 / E0 | -119 / 7.1 / -8.9 | Table 3, paroxetine |
+| paroxetine_trem | IIV EC50; eps SD | 34%; 20 | Table 3, paroxetine |
+| vortioxetine_waso | k / E0 | 0.48 / 1.6 | Table 4 |
+| vortioxetine_waso | IIV k / E0; eps SD | 27% / 215%; 18 | Table 4 |
+| vortioxetine_s1 | k / E0 | 0.72 / 42 | Table 5, vortioxetine |
+| vortioxetine_s1 | IIV k / E0; eps SD | 85% / 30%; 10 | Table 5, vortioxetine |
+| paroxetine_s1 | k / E0 | 1.2 / 41 | Table 5, paroxetine |
+| paroxetine_s1 | IIV k / E0; eps SD | 36% / 30%; 10 | Table 5, paroxetine |
+| Emax equation | `E0 + Emax*C^g/(EC50^g + C^g)` | n/a | Equation 1 |
+| Linear equation | `E0 + k*C` | n/a | Equation 2 |
+
+# Typical-value predictions
+
+These models carry no ODE state: each prediction is an algebraic function of the
+exposure covariate `CAV`. The helper below zeroes the random effects and solves
+each model at a set of `Cav,sleep` values, returning the typical-value response.
+
+```{r helper}
+predict_effect <- function(nm, outcol, conc) {
+  mod <- rxode2::zeroRe(readModelDb(nm)())
+  ev <- data.frame(id = 1L, time = seq_along(conc), evid = 0L, amt = 0, CAV = conc)
+  out <- as.data.frame(rxode2::rxSolve(mod, events = ev))
+  out[[outcol]]
+}
+```
+
+# Known-answer gate: solved model vs published equations
+
+The packaged `ini()` is an independent transcription of the Table 2-5 values.
+This gate recomputes each response directly from the published numbers and
+confirms the solved model matches, to solver tolerance. A mis-transcribed
+`Emax`, `EC50`, Hill, slope or intercept in either the model file or this
+vignette breaks it.
+
+```{r known-answer}
+ref <- tibble::tribble(
+  ~nm,                              ~out,    ~form,      ~emax, ~ec50, ~hill, ~e0,   ~slope,
+  "Wilson_2015_vortioxetine_rol",  "dROL",  "sigmoid",   250,   21,   2.5,   2.4,   NA,
+  "Wilson_2015_paroxetine_rol",    "dROL",  "sigmoid",   297,   6.2,  2.3,  -2.8,   NA,
+  "Wilson_2015_vortioxetine_trem", "dTREM", "hyperbola", -149,  36,   NA,   -9.0,   NA,
+  "Wilson_2015_paroxetine_trem",   "dTREM", "hyperbola", -119,  7.1,  NA,   -8.9,   NA,
+  "Wilson_2015_vortioxetine_waso", "dWASO", "linear",    NA,    NA,   NA,    1.6,   0.48,
+  "Wilson_2015_vortioxetine_s1",   "S1",    "linear",    NA,    NA,   NA,    42,    0.72,
+  "Wilson_2015_paroxetine_s1",     "S1",    "linear",    NA,    NA,   NA,    41,    1.2
+)
+
+expected <- function(r, C) {
+  if (r$form == "sigmoid") {
+    r$e0 + r$emax * C^r$hill / (r$ec50^r$hill + C^r$hill)
+  } else if (r$form == "hyperbola") {
+    r$e0 + r$emax * C / (r$ec50 + C)
+  } else {
+    r$e0 + r$slope * C
+  }
+}
+
+test_conc <- c(0, 5, 11.7, 13.8, 21, 29.5, 50)
+maxabs <- 0
+for (i in seq_len(nrow(ref))) {
+  r <- ref[i, ]
+  got <- predict_effect(r$nm, r$out, test_conc)
+  exp_val <- vapply(test_conc, function(C) expected(r, C), numeric(1))
+  maxabs <- max(maxabs, max(abs(got - exp_val)))
+}
+cat(sprintf("maximum |solved - published-equation| across 7 models, 7 concentrations: %.3g\n", maxabs))
+stopifnot(maxabs < 1e-6)
+```
+
+The algebraic anchors follow directly: at `CAV = 0` every model returns its
+`E0`, and at `CAV = EC50` each `Emax` model returns `E0 + Emax/2`.
+
+```{r anchors}
+anchor <- tibble::tibble(
+  Model = ref$nm,
+  `E0 (CAV=0)` = mapply(function(nm, out) predict_effect(nm, out, 0), ref$nm, ref$out),
+  `Published E0` = ref$e0
+)
+knitr::kable(anchor, digits = 3, caption = "Response at CAV = 0 equals the published intercept E0.")
+stopifnot(max(abs(anchor$`E0 (CAV=0)` - anchor$`Published E0`)) < 1e-6)
+
+emaxrows <- which(ref$form %in% c("sigmoid", "hyperbola"))
+half <- vapply(emaxrows, function(i) {
+  predict_effect(ref$nm[i], ref$out[i], ref$ec50[i])
+}, numeric(1))
+half_exp <- ref$e0[emaxrows] + ref$emax[emaxrows] / 2
+stopifnot(max(abs(half - half_exp)) < 1e-6)
+```
+
+# Replicate Figures 1 and 2: REM onset latency vs concentration
+
+Figures 1 (paroxetine) and 2 (vortioxetine) plot `Delta ROL` against
+`Cav,sleep` with the fitted sigmoid `Emax` curve. The lines below are the
+packaged models; the points are digitised from the fitted curves in the paper.
+
+```{r figure12, fig.width = 7, fig.height = 4}
+conc_grid <- seq(0, 55, by = 0.5)
+rol_lines <- rbind(
+  data.frame(CAV = conc_grid, dROL = predict_effect("Wilson_2015_vortioxetine_rol", "dROL", conc_grid), drug = "vortioxetine (Fig 2)"),
+  data.frame(CAV = conc_grid, dROL = predict_effect("Wilson_2015_paroxetine_rol", "dROL", conc_grid), drug = "paroxetine (Fig 1)")
+)
+
+# Points digitised from the fitted solid line of each figure.
+fig_dig <- tibble::tribble(
+  ~drug,                   ~CAV,  ~dROL,
+  "vortioxetine (Fig 2)",   0,     2,
+  "vortioxetine (Fig 2)",  10,    36,
+  "vortioxetine (Fig 2)",  20,   120,
+  "vortioxetine (Fig 2)",  30,   180,
+  "vortioxetine (Fig 2)",  35,   198,
+  "vortioxetine (Fig 2)",  50,   227,
+  "paroxetine (Fig 1)",     0,    -3,
+  "paroxetine (Fig 1)",     5,   110,
+  "paroxetine (Fig 1)",    10,   235,
+  "paroxetine (Fig 1)",    15,   270,
+  "paroxetine (Fig 1)",    25,   290
+)
+fig_dig$model <- mapply(
+  function(d, C) {
+    nm <- if (grepl("vortioxetine", d)) "Wilson_2015_vortioxetine_rol" else "Wilson_2015_paroxetine_rol"
+    predict_effect(nm, "dROL", C)
+  },
+  fig_dig$drug, fig_dig$CAV
+)
+
+ggplot(rol_lines, aes(CAV, dROL)) +
+  geom_line() +
+  geom_point(data = fig_dig, aes(CAV, dROL), shape = 1) +
+  facet_wrap(~drug) +
+  labs(
+    x = "Cav,sleep (ng/mL)", y = "Delta ROL (min)",
+    caption = "Lines: packaged models. Points: digitised fitted curves of Wilson 2015 Figures 1-2."
+  ) +
+  theme_bw()
+
+# The packaged curve must pass through the digitised fitted line within the
+# resolution of reading points off a steep sigmoid (deterministic, no cohort).
+stopifnot(max(abs(fig_dig$model - fig_dig$dROL)) < 30)
+```
+
+# Comparison against the observed dose-arm means
+
+Table 1 of Wilson 2015 reports the mean PSG values on the baseline night
+(day -1) and day 3. The change from baseline at each arm's observed
+`Cav,sleep` is compared below with the typical-value model prediction. These are
+observed arm means (one draw of a 24-subject cohort with its own exposure
+spread), so exact agreement with a single typical-value solve is not expected;
+the comparison confirms the models land on the right scale.
+
+```{r arm-means}
+arms <- tibble::tribble(
+  ~arm,                 ~CAV,  ~endpoint, ~nm,                              ~out,    ~observed,
+  "vortioxetine 20 mg", 13.8, "DeltaROL",  "Wilson_2015_vortioxetine_rol",  "dROL",   127 - 64,
+  "vortioxetine 40 mg", 29.5, "DeltaROL",  "Wilson_2015_vortioxetine_rol",  "dROL",   231 - 61,
+  "paroxetine 20 mg",   11.7, "DeltaROL",  "Wilson_2015_paroxetine_rol",    "dROL",   261 - 58,
+  "vortioxetine 20 mg", 13.8, "DeltaTREM", "Wilson_2015_vortioxetine_trem", "dTREM",  63 - 115,
+  "vortioxetine 40 mg", 29.5, "DeltaTREM", "Wilson_2015_vortioxetine_trem", "dTREM",  41 - 113,
+  "paroxetine 20 mg",   11.7, "DeltaTREM", "Wilson_2015_paroxetine_trem",   "dTREM",  39 - 118,
+  "vortioxetine 20 mg", 13.8, "DeltaWASO", "Wilson_2015_vortioxetine_waso", "dWASO",  31 - 22,
+  "vortioxetine 40 mg", 29.5, "DeltaWASO", "Wilson_2015_vortioxetine_waso", "dWASO",  45 - 27,
+  "vortioxetine 20 mg", 13.8, "S1",        "Wilson_2015_vortioxetine_s1",   "S1",     51,
+  "vortioxetine 40 mg", 29.5, "S1",        "Wilson_2015_vortioxetine_s1",   "S1",     68,
+  "paroxetine 20 mg",   11.7, "S1",        "Wilson_2015_paroxetine_s1",     "S1",     56
+)
+arms$predicted <- round(mapply(function(nm, out, C) predict_effect(nm, out, C), arms$nm, arms$out, arms$CAV), 1)
+
+arms |>
+  dplyr::select(arm, endpoint, CAV, observed, predicted) |>
+  dplyr::rename(
+    "Arm" = arm, "Endpoint" = endpoint, "Cav,sleep (ng/mL)" = CAV,
+    "Observed change (min)" = observed, "Predicted (min)" = predicted
+  ) |>
+  knitr::kable(caption = "Observed day-3 change from baseline (Table 1) vs typical-value model prediction. S1 rows are the uncorrected day-3 value.")
+
+# Direction-of-effect sanity: REM onset latency rises, REM time falls.
+stopifnot(all(arms$predicted[arms$endpoint == "DeltaROL"] > 0))
+stopifnot(all(arms$predicted[arms$endpoint == "DeltaTREM"] < 0))
+```
+
+# PKNCA validation
+
+Not applicable. These are PD-only exposure-response models with no dosing
+compartment or PK state; there is no simulated concentration-time profile on
+which to run non-compartmental analysis. The driving exposure metric
+`Cav,sleep` is supplied directly, derived by the authors from the Areberg 2012
+vortioxetine population PK model (vortioxetine) or as the day-3/day-4 average
+of observed concentrations (paroxetine), and recorded in each model's `CAV`
+covariate notes.
+
+# Assumptions and deviations
+
+- **Residual-error units.** Tables 2-5 label the residual SD `(ng/mL)`, but the
+  residual is added to the PSG endpoint (Equations 1 and 2), so it is in
+  minutes. The maintainers encoded `addSd` in minutes and noted the table
+  typo in each file.
+- **Hill exponent on DeltaROL.** The Table 2 caption prints the simplified
+  hyperbola `E0 + Emax*Cav/(EC50 + Cav)` without `gamma`, but the `gamma` row is
+  populated with an estimate (2.5 vortioxetine, 2.3 paroxetine) and its own
+  inter-individual variability, and the general model (Equation 1) carries the
+  Hill exponent. The maintainers fitted the sigmoid form, consistent with the
+  steep curves in Figures 1 and 2; DeltaTREM (Table 3) reports no `gamma` and is
+  the plain hyperbola.
+- **S1 is the uncorrected day-3 value.** Table 5 fits the uncorrected (not
+  baseline-corrected) stage-1 sleep, the only significant S1 relationship, so
+  the `S1` intercept `E0` (42, 41 min) is the drug-free S1 level rather than a
+  change from baseline. DeltaROL, DeltaTREM and DeltaWASO are changes from the
+  day -1 baseline.
+- **Inter-individual variability model.** The paper reports every IIV only as a
+  percentage, without stating the random-effect model. The maintainers encoded
+  it as exponential (log-normal) `%CV`, `omega^2 = log((CV/100)^2 + 1)`, the
+  NONMEM default; every parameter carrying IIV (`Emax` where positive, `EC50`,
+  `gamma`, the linear slope, and the two `E0` with reported IIV) is positive, so
+  the log-normal is well defined. `Emax` for DeltaTREM is a negative suppression
+  effect with no reported IIV and is held on the bare scale.
+- **Negative Emax for DeltaTREM.** Total REM sleep falls with drug, so the
+  DeltaTREM `Emax` is negative (-149, -119 min) and is carried on the bare
+  (natural) scale, following the registered `emax` convention for a signed
+  maximal effect.
+- **Exposure driver not re-estimated.** `Cav,sleep` is the authors' exposure
+  metric: vortioxetine from the Areberg 2012 population PK model (all PK
+  parameters fixed; that upstream model is not packaged here), paroxetine as the
+  average of the day-3 and pre-dose day-4 observed concentrations. The models
+  take `Cav,sleep` as the `CAV` covariate and do not reproduce the PK.
+- **Observation-variable names.** The single-output endpoints `dROL`, `dTREM`,
+  `dWASO` and `S1` are paper-specific PSG responses, not plasma drug
+  concentrations, so they are not the canonical `Cc`; this is the same
+  single-output PD convention used by the packaged concentration-QTc and
+  concentration-blood-pressure exposure-response models.
+- **Unmodelled endpoints.** Total sleep time (no significant relationship in
+  either drug), paroxetine WASO (no significant relationship) and the
+  non-converging `Emax` fits for WASO and S1 are not packaged, matching the
+  paper's reported final models.
+- **Figures 1 and 2 points are digitised.** The comparison points are read from
+  the fitted solid curves of Figures 1 and 2 and are approximate; the gate
+  allows a 30-minute band around a steep sigmoid.
+- No correction or erratum for this article was found as of 2026-12-24.

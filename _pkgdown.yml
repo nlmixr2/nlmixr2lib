@@ -7666,6 +7666,12 @@ navbar:
         href: articles/Shigetome_2025_paroxetine.html
       - text: "Paroxetine madrs (Shigetome 2025)"
         href: articles/Shigetome_2025_paroxetine.html
+      - text: "Paroxetine rol (Wilson 2015)"
+        href: articles/Wilson_2015_sleep_architecture.html
+      - text: "Paroxetine s1 (Wilson 2015)"
+        href: articles/Wilson_2015_sleep_architecture.html
+      - text: "Paroxetine trem (Wilson 2015)"
+        href: articles/Wilson_2015_sleep_architecture.html
       - text: "Patisiran human pbpk (Wang 2024)"
         href: articles/Wang_2024_rnaLipidNanoparticle.html
       - text: "Patritumab (Lee 2023)"
@@ -11248,6 +11254,14 @@ navbar:
         href: articles/Staudt_2023_voriconazole_rat.html
       - text: "Vortioxetine (Naik 2016)"
         href: articles/Naik_2016_vortioxetine.html
+      - text: "Vortioxetine rol (Wilson 2015)"
+        href: articles/Wilson_2015_sleep_architecture.html
+      - text: "Vortioxetine s1 (Wilson 2015)"
+        href: articles/Wilson_2015_sleep_architecture.html
+      - text: "Vortioxetine trem (Wilson 2015)"
+        href: articles/Wilson_2015_sleep_architecture.html
+      - text: "Vortioxetine waso (Wilson 2015)"
+        href: articles/Wilson_2015_sleep_architecture.html
       - text: "Vosoritide (Qi 2024)"
         href: articles/Qi_2024_vosoritide.html
       - text: "Voxelotor (Savic 2022)"
@@ -14854,6 +14868,7 @@ articles:
   - articles/Willmann_2021_rivaroxaban
   - articles/Willmann_2022_rivaroxaban
   - articles/Willmann_2024_elinzanetant
+  - articles/Wilson_2015_sleep_architecture
   - articles/Wilson_2015_sunitinib_irinotecan_mouse
   - articles/Wilson_2020_hematopoiesis_invitro
   - articles/Winchell_2024_posaconazole

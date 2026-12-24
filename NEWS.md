@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Wilson 2015 vortioxetine and paroxetine sigmoid-Emax and linear exposure-response models of sleep architecture (REM onset latency, total REM sleep, wake after sleep onset and stage-1 sleep vs average overnight concentration) ([doi:10.1177/0269881115599387](https://doi.org/10.1177/0269881115599387)) -- healthy young men in a four-way crossover polysomnography study.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
