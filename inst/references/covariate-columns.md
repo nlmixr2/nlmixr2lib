@@ -6377,6 +6377,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Gidal_2018_eslicarbazepine_dizziness.R`, `Gidal_2018_eslicarbazepine_headache.R`, `Gidal_2018_eslicarbazepine_somnolence.R` (the single strongest predictor in all three adverse-event models, with logit shifts versus placebo of 1.97 / 3.62, 1.42 / 2.64 and 2.47 / 4.22 for the 400 and 800 mg starting doses).
 - **Notes:** Member of the `DOSE_<drug>_<units>` family. The distinction between starting and maintenance dose is load-bearing and must be restated in `covariateData[[DOSE_ESL_MGD]]$notes` by any model reusing this column: the practical conclusion of the founding paper is that starting at 400 rather than 800 mg improves the risk-benefit profile, which is a statement about the titration schedule and not about the maintenance dose. A model that needs the maintenance dose instead should say so explicitly rather than reusing the column silently.
 
+### DOSE_BEMNIFOSBUVIR_MGD (**canonical for assigned once-daily bemnifosbuvir dose**)
+- **Description:** Assigned once-daily oral dose of the HCV NS5B nucleotide prodrug bemnifosbuvir in milligrams per day, expressed as the SALT form (600 mg salt = 553 mg free base), supplied as a data column so a dose-group effect can be evaluated inside `model` in a model that has no pharmacokinetic layer and no dose records.
+- **Units:** mg/day
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** 150 mg/day (the Wald-test reference group of the founding paper). Values observed: 150, 300 and 600 mg/day.
+- **Source aliases:**
+  - `Dose` / `150 mg/day`, `300 mg/day`, `600 mg/day` -- the dose groups Zitzmann 2026 (doi:10.1002/cpt.70342) Table 2 and Table S6 report per-dose estimates for. The canonical column holds the dose LEVEL and the consuming model derives the indicators as `(DOSE_BEMNIFOSBUVIR_MGD == 300)` and `(DOSE_BEMNIFOSBUVIR_MGD == 600)`, as [[DOSE_ESL_MGD]] does.
+- **Example models:** `Zitzmann_2026_bemnifosbuvir.R` (multiscale HCV viral-kinetic model; the dose shifts the effectiveness in blocking intracellular HCV RNA production, 0.882 / 0.988 / 0.995, and the enhancement factor of intracellular HCV RNA degradation, 1.050 / 1.488 / 2.689, at 150 / 300 / 600 mg/day).
+- **Notes:** Member of the `DOSE_<drug>_<units>` family, with the INN spelled out rather than the source abbreviation BEM. The column is the salt dose; a model whose source reports the free-base dose must convert (553 / 600) or register a separate free-base name rather than reuse this one silently. Distinct from the rxode2 / nlmixr2 event column `amt`. Never name a dose covariate column bare `DOSE`: `rxode2::etTrans` consumes a column of that name.
+
 ### DOSE_OMEPRAZOLE_MGD (**canonical for total daily concomitant omeprazole dose**)
 - **Description:** Total daily dose of concomitant omeprazole in milligrams (0 when omeprazole is not co-administered), supplied as a data column so a dose-threshold interaction can be evaluated inside `model`. Omeprazole inhibits CYP2C19 (and to a lesser extent CYP3A4) in a dose-dependent way, so some models retain an effect only above a dose threshold rather than for any omeprazole use.
 - **Units:** mg/day

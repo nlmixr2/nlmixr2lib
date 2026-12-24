@@ -1,0 +1,273 @@
+---
+title: "Bemnifosbuvir HCV viral kinetics (Zitzmann 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bemnifosbuvir HCV viral kinetics (Zitzmann 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zitzmann_2026_bemnifosbuvir"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Zitzmann_2026_bemnifosbuvir"))$description`
+* Article: <https://doi.org/10.1002/cpt.70342> (open access; PMC13339047)
+
+Zitzmann et al. fitted 80 variants of a multiscale HCV viral-kinetic model to
+the HCV RNA and ALT data of 30 patients who took bemnifosbuvir (a guanosine
+nucleotide prodrug inhibitor of the HCV NS5B polymerase) once daily for 7
+days at 150, 300 or 600 mg/day. The variants differ in which steps of the
+viral life cycle the drug acts on and whether each effect depends on dose.
+The best-fitting model (M42) has three modes of action: dose-dependent
+inhibition of intracellular HCV RNA production ($\varepsilon_\alpha$),
+dose-independent inhibition of virion assembly and secretion
+($\varepsilon_s$), and dose-dependent enhancement of intracellular HCV RNA
+degradation ($\kappa$). There is no pharmacokinetic layer: the drug acts with
+constant effectiveness from the start of treatment, after a short
+pharmacological delay.
+
+The same group's model of the 8-week bemnifosbuvir plus ruzasvir regimen is
+packaged as `Zitzmann_2026_bemnifosbuvir_ruzasvir`; it uses the same
+equations and parameter names.
+
+# Population
+
+The HCV-infected part of the phase 1 multiple-ascending-dose trial
+NCT03219957 (Table 1 of the paper): 30 adults, 6 at 150 mg/day, 6 at 300
+mg/day and 18 at 600 mg/day (salt form; 600 mg = 553 mg free base). Median
+age 41 years (range 29-64), 40% female, all White. Genotype 1b in 21 (70%),
+genotype 3 in 8 and genotype 2 in 1; genotypes 2 and 3 were all in the 600
+mg/day group, as were all 6 participants with compensated cirrhosis. Median
+baseline HCV RNA 6.2 log10 IU/mL (range 5.2-7.3) and median baseline ALT 48
+U/L (range 10-170). The HCV RNA LLOQ was 15 IU/mL.
+
+# Model structure
+
+Assuming no new infections during treatment, the plasma viral load has the
+analytic solution (Eq. 1)
+
+$$V(t) = V_0\left[C_1 e^{-c(t-\tau)} + C_2 e^{-(B+\delta)(t-\tau)} + C_3 e^{-(\gamma+\delta)(t-\tau)}\right], \quad t > \tau,$$
+
+with $B = \rho(1-\varepsilon_s) + \kappa\mu$, $A_R = \alpha_R(1-\varepsilon_\alpha)$,
+$N = \rho(\alpha_R+\delta)/[\delta(\rho+\mu+\delta)]$ and
+
+$$C_3 = \frac{(1-\varepsilon_s) c \rho}{N} \frac{A_R}{(B-\gamma)\delta(c-\delta-\gamma)}, \quad
+C_2 = \frac{(1-\varepsilon_s) c \rho}{N} \frac{1}{c-B-\delta}\left(\frac{N}{\rho} - \frac{A_R}{(B-\gamma)\delta}\right), \quad
+C_1 = 1 - C_2 - C_3.$$
+
+The coefficients sum to 1, so $V = V_0$ until the delay $\tau$ has elapsed.
+Serum ALT follows Eq. 3,
+
+$$A(t) = A_N\left(1 - \frac{A_0 - A_N}{A_N(c_A-\delta)}\left(\delta e^{-c_A t} - c_A e^{-\delta t}\right)\right), \quad A_N = s / c_A.$$
+
+The packaged model evaluates both solutions directly and has no ODE states.
+Time is in days since the first dose. The outputs are `log10_viral_load`
+(log10 IU/mL, as fitted) and `lnalt` (natural log of ALT in U/L; the paper
+fitted log10 ALT, and the two differ only by the factor ln 10). In model M42
+$\gamma$ is fixed to 0.
+
+The assigned daily dose enters through the covariate
+`DOSE_BEMNIFOSBUVIR_MGD` (salt form, mg/day). The model derives the 300 and
+600 mg/day indicators from it and shifts $\varepsilon_\alpha$ on the logit
+scale and $\kappa$ on the log scale relative to 150 mg/day.
+
+# Source trace
+
+| Quantity | Value in model | Source |
+|---|---|---|
+| Viral-load solution $V(t)$, $C_1$-$C_3$, $N$, $A_R$, $B$ | `vl`, `c1_vl`, `c2_vl`, `c3_vl`, `n_ss`, `a_r`, `b_rna` | Eq. 1 and the definitions below it |
+| ALT solution $A(t)$, $A_N = s/c_A$ | `alt`, `alt_n` | Eqs. 2-3 |
+| $V_0$ | `lrbase` = log(10^6.2) IU/mL | Table S6 |
+| $\delta$ | `ldelta` = log(0.44) /day | Table S6 |
+| $c$ | `lc` = log(12.31) /day | Table S6 |
+| $\tau_v$ | `ltau` = log(0.22) day | Table S6 |
+| $\alpha_R$ | `lalpha_r` = log(40), fixed | Table S6; Methods |
+| $\rho$ | `lrho` = log(8.18) /day, fixed | Table S6; Methods |
+| $\mu$ | `lmu` = log(1) /day, fixed | Table S6; Methods |
+| $\varepsilon_\alpha$ 150 / 300 / 600 mg/day | `logiteps_alpha` = logit(0.882); `e_dose_bemnifosbuvir_mgd300_eps_alpha` = logit(0.988) - logit(0.882); `e_dose_bemnifosbuvir_mgd600_eps_alpha` = logit(0.995) - logit(0.882) | Table S6; Table 2 and Table S4 (model 42) |
+| $\varepsilon_s$ (all doses) | `logiteps_s` = logit(0.949) | Table S6; Table 2; Table S4 |
+| $\kappa$ 150 / 300 / 600 mg/day | `lkappa` = log(1.050); `e_dose_bemnifosbuvir_mgd300_kappa` = log(1.488) - log(1.050); `e_dose_bemnifosbuvir_mgd600_kappa` = log(2.689) - log(1.050) | Table S6; Table 2; Table S4 |
+| $\gamma$ | `gamma_rc` = 0, fixed | Table S4 (model 42); Supporting Information text |
+| $s$ | `lkin_alt` = log(4.33) U/L/day | Table S6 |
+| $c_A$ | `lkout_alt` = log(0.37) /day | Table S6 |
+| $A_0$ | `lrbase_alt` = log(47.64) U/L | Table S6 |
+| Between-subject variances | all `fixed(0)` | not reported (see Assumptions) |
+| Residual SDs (log10 HCV RNA, log ALT) | `fixed(0)` | Methods give the error forms only (see Assumptions) |
+
+# Typical-value trajectories by dose
+
+```{r typical}
+mod <- readModelDb("Zitzmann_2026_bemnifosbuvir")
+
+doses <- c(150, 300, 600)
+times <- sort(unique(c(seq(0, 2, by = 1 / 48), seq(2, 8, by = 0.25))))
+ev_typ <- tidyr::crossing(id = seq_along(doses), time = times) |>
+  mutate(evid = 0, DOSE_BEMNIFOSBUVIR_MGD = doses[id])
+
+sim_typ <- rxode2::rxSolve(
+  mod,
+  events = ev_typ,
+  omega = NA,
+  sigma = NA,
+  returnType = "data.frame"
+) |>
+  mutate(
+    dose = factor(paste(doses[id], "mg/day"), levels = paste(doses, "mg/day")),
+    dlog = log10_viral_load - log10(10^6.2)
+  )
+```
+
+```{r fig2-vl, fig.cap = "Typical HCV RNA decline over the 7-day treatment, by dose. Compare with the individual fits in Figure 2 of Zitzmann 2026. Dotted line: LLOQ (15 IU/mL)."}
+ggplot(sim_typ, aes(time, log10_viral_load, colour = dose)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = log10(15), linetype = "dotted") +
+  labs(
+    x = "Time since 1st dose (day)",
+    y = "HCV RNA (log10 IU/mL)",
+    colour = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r fig4-rel, fig.cap = "Typical change in HCV RNA relative to baseline at 600 mg/day, on the scale of Figure 4 of Zitzmann 2026 (which shows the same curve split by genotype, cirrhosis and sex)."}
+ggplot(filter(sim_typ, id == 3), aes(time, 10^dlog)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10(limits = c(1e-6, 1)) +
+  labs(x = "Time since 1st dose (day)", y = "Change in HCV RNA (fraction of baseline)") +
+  theme_bw()
+```
+
+```{r fig3-alt, fig.cap = "Typical ALT trajectory (identical for every dose, because ALT depends on the drug only through the infected-cell loss rate delta, which is dose-independent). Compare with Figure 3 of Zitzmann 2026. Dotted line: the uninfected level s/c_A."}
+ggplot(filter(sim_typ, id == 1), aes(time, exp(lnalt))) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 4.33 / 0.37, linetype = "dotted") +
+  labs(x = "Time since 1st dose (day)", y = "ALT (U/L)") +
+  theme_bw()
+```
+
+## Viral decline at 600 mg/day against the Results text
+
+The abstract and Results report that at 600 mg/day "the viral load declined
+by 2.3 log10 over the first 24 h and by 4.4 log10 by day 7". These are summaries
+of the observed data, which the best-fitting model reproduces (Figure 2);
+the typical-value solution is compared with them here.
+
+```{r decline}
+decline <- sim_typ |>
+  filter(id == 3, time %in% c(1, 7)) |>
+  transmute(
+    `Time (day)` = time,
+    `Decline, packaged (log10)` = -dlog,
+    `Decline, published (log10)` = c(2.3, 4.4)
+  ) |>
+  mutate(`Difference (log10)` = `Decline, packaged (log10)` - `Decline, published (log10)`)
+knitr::kable(decline, digits = 2)
+
+# Deterministic typical-value solve: a wrong rate constant, delay or
+# effectiveness moves these by far more than the rounding of the text.
+stopifnot(abs(decline$`Difference (log10)`) < 0.15)
+```
+
+## Dose dependence of the decline
+
+```{r dose-table}
+dose_tab <- sim_typ |>
+  filter(time %in% c(1, 7)) |>
+  group_by(dose) |>
+  summarise(
+    eps_alpha = first(eps_alpha),
+    eps_s = first(eps_s),
+    kappa = first(kappa),
+    `Decline at 24 h (log10)` = -dlog[time == 1],
+    `Decline at day 7 (log10)` = -dlog[time == 7],
+    .groups = "drop"
+  )
+knitr::kable(dose_tab, digits = 3)
+
+stopifnot(
+  # the per-dose effectiveness values reproduce Table S6
+  isTRUE(all.equal(dose_tab$eps_alpha, c(0.882, 0.988, 0.995))),
+  isTRUE(all.equal(dose_tab$kappa, c(1.050, 1.488, 2.689))),
+  isTRUE(all.equal(dose_tab$eps_s, rep(0.949, 3))),
+  # the decline deepens monotonically with dose
+  all(diff(dose_tab$`Decline at day 7 (log10)`) > 0)
+)
+```
+
+## ALT normalisation
+
+The paper reports that ALT fell in all but one participant and in most cases
+normalised by day 7. The typical curve falls from $A_0$ = 47.6 U/L to about
+20 U/L at day 7, approaching the uninfected level $s/c_A$ = 11.7 U/L.
+
+```{r alt}
+alt7 <- exp(sim_typ$lnalt[sim_typ$id == 1 & sim_typ$time == 7])
+alt0 <- exp(sim_typ$lnalt[sim_typ$id == 1 & sim_typ$time == 0])
+c(A0 = alt0, day7 = alt7)
+stopifnot(abs(alt0 - 47.64) < 1e-6, alt7 < alt0, alt7 > 4.33 / 0.37)
+```
+
+# Why there is no NCA
+
+The model has no pharmacokinetic component: the drug effect is a constant
+effectiveness switched on after the delay $\tau$, and the dose acts only as a
+categorical covariate on the effectiveness parameters. Noncompartmental
+analysis of drug concentrations therefore does not apply, and the paper
+reports no NCA parameters. Validation instead rests on the published
+effectiveness values per dose and the reported viral decline at 600 mg/day.
+
+# Assumptions and deviations
+
+* **Between-subject variability and residual error are not reported.** Table
+  S6 gives the fixed effects only. Individual estimates are shown for
+  $\varepsilon_\alpha$, $\varepsilon_s$, $\delta$ and $\kappa$ (Figure 5),
+  and the individual fits start from each patient's own baseline HCV RNA and
+  ALT (Figures 2-3), so the model carries an eta, fixed to 0, on those six
+  parameters. Whether $c$, $\tau$, $s$ and $c_A$ also varied between
+  patients is not stated, and no eta is added for them. Simulation from the
+  packaged model is typical-value only.
+* **Residual-error forms.** The Methods state "a constant and proportional
+  error model for VL and ALT, respectively", fitted to log10 HCV RNA and log10
+  ALT. The viral load carries an additive error on the log10 scale. For ALT it
+  is not stated whether the proportional error is on the log or the linear
+  scale (a proportional error on linear ALT is close to an additive error on
+  log ALT), so `lnalt` carries both an additive and a proportional term. All
+  three SDs are unreported and fixed to 0.
+* **Parameter transforms.** The paper does not state the Monolix
+  distributions. $\varepsilon_\alpha$ and $\varepsilon_s$ are logit-normal and
+  the dose effect on $\varepsilon_\alpha$ is a shift on the logit scale, which
+  is how Monolix applies a categorical covariate to a logit-normal parameter;
+  the printed 95% confidence intervals are symmetric on the logit scale. The
+  confidence intervals of $\kappa$ are symmetric on the scale of
+  $\log(\kappa - 1)$ (for example 0.050 [0.014, 0.177] for $\kappa - 1$ at 150
+  mg/day), which suggests $\kappa - 1$ was log-normal, consistent with the
+  constraint $\kappa \ge 1$. The model keeps the log-normal form of the
+  bemnifosbuvir plus ruzasvir model, with the dose shifts on $\log\kappa$;
+  the per-dose typical values are reproduced exactly either way, and the
+  choice matters only if variability is added.
+* **Dose covariate.** The column holds the salt dose the paper reports (600
+  mg salt = 553 mg free base). Only the three studied levels are meaningful;
+  any value other than 300 or 600 takes the 150 mg/day estimates.
+* **ALT unit and scale.** Table S6 prints the unit of $s$ as 1/d; in Eq. 2 it
+  is a production rate, so it is carried in U/L/day. Table S6 also prints the
+  unit of $\alpha_R$ as HCV RNA copies/mL, whereas the Methods give copies/d;
+  the value (40, fixed) is used as in the bemnifosbuvir plus ruzasvir model.
+  The output `lnalt` is the natural log of ALT; the paper fitted log10 ALT.
+* **Covariates not modelled.** Genotype, cirrhosis and sex were not tested as
+  model covariates; the paper compared the 600 mg/day subgroups after the fit
+  and found no significant differences (Figures 4-5). They are documented in
+  `covariatesDataExcluded`.
+* **Time origin and scope.** Time 0 is the first dose and the drug effect is
+  constant afterwards. The analytic solution describes the 7-day
+  on-treatment decline only and assumes no new infections during treatment.
