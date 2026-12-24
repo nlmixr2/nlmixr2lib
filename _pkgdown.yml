@@ -1646,6 +1646,12 @@ navbar:
         href: articles/SanchezDengra_2021_neuro_pbpk_rat.html
       - text: "Carbenicillin qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
+      - text: "Carbidopa cr (Wach 2026)"
+        href: articles/Wach_2026_levodopa_carbidopa.html
+      - text: "Carbidopa ipx203 (Wach 2026)"
+        href: articles/Wach_2026_levodopa_carbidopa.html
+      - text: "Carbidopa ir (Wach 2026)"
+        href: articles/Wach_2026_levodopa_carbidopa.html
       - text: "Carboplatin (DeCarlo 2026)"
         href: articles/DeCarlo_2026_carboplatin.html
       - text: "Carboplatin (Ekhart 2008)"
@@ -5618,6 +5624,12 @@ navbar:
         href: articles/Suksai_2026_levodopa.html
       - text: "Levodopa carbidopa (Senek 2018)"
         href: articles/Senek_2018_levodopa_carbidopa.html
+      - text: "Levodopa cr (Wach 2026)"
+        href: articles/Wach_2026_levodopa_carbidopa.html
+      - text: "Levodopa ipx203 (Wach 2026)"
+        href: articles/Wach_2026_levodopa_carbidopa.html
+      - text: "Levodopa ir (Wach 2026)"
+        href: articles/Wach_2026_levodopa_carbidopa.html
       - text: "Levofloxacin (Bosnak 2026)"
         href: articles/Bosnak_2026_levofloxacin.html
       - text: "Levofloxacin (Carral 2023)"
