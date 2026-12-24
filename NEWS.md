@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Van De Vyver 2022 cibisatamab and CEACAM5-TCB in-vitro delayed tumor-kill models ([doi:10.1208/s12248-021-00637-2](https://doi.org/10.1208/s12248-021-00637-2)) -- CEA-high (MKN45) and CEA-low (CX1) tumor cell lines co-cultured with human PBMCs (registers the covariate `CONC_CEACAM5TCB_NM`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

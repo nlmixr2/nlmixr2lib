@@ -1726,6 +1726,10 @@ navbar:
         href: articles/Su_2025_dual_targeted_cart.html
       - text: "Cd19cd22cart invitro (Su 2025)"
         href: articles/Su_2025_dual_targeted_cart.html
+      - text: "Ceacam5tcb cx1 invitro (VanDeVyver 2022)"
+        href: articles/VanDeVyver_2022_cibisatamab_ceacam5tcb.html
+      - text: "Ceacam5tcb mkn45 invitro (VanDeVyver 2022)"
+        href: articles/VanDeVyver_2022_cibisatamab_ceacam5tcb.html
       - text: "Cebranopadol (Kleideiter 2017)"
         href: articles/Kleideiter_2017_cebranopadol.html
       - text: "Cebranopadol (Kleideiter 2018)"
@@ -2104,6 +2108,10 @@ navbar:
         href: articles/Huang_2021_cholecalciferol_pbpk.html
       - text: "Cholecalciferol pbpk (Muhamad 2025)"
         href: articles/Muhamad_2025_cholecalciferol_pbpk.html
+      - text: "Cibisatamab cx1 invitro (VanDeVyver 2022)"
+        href: articles/VanDeVyver_2022_cibisatamab_ceacam5tcb.html
+      - text: "Cibisatamab mkn45 invitro (VanDeVyver 2022)"
+        href: articles/VanDeVyver_2022_cibisatamab_ceacam5tcb.html
       - text: "Ciclosporin (Chen 2020)"
         href: articles/Chen_2020_ciclosporin.html
       - text: "Ciclosporin (Fanta 2007)"
@@ -14652,6 +14660,7 @@ articles:
   - articles/Valkenburg_2016_morphine
   - articles/Valkenburg_2020_morphine
   - articles/Valle_2005_exemestane
+  - articles/VanDeVyver_2022_cibisatamab_ceacam5tcb
   - articles/VanWart_2004_garenoxacin
   - articles/VanWart_2021_mannac
   - articles/VanWart_2025_telavancin
