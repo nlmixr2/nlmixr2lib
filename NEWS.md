@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yarnvitayalert 2025 andrographolide within-host SARS-CoV-2 viral-dynamics QSP models, innate and adaptive immune variants ([doi:10.3390/v17070891](https://doi.org/10.3390/v17070891)) -- hospitalized Thai adults with mild COVID-19.
+- Add Xiong 2025 fludeoxyglucose F 18 hepatic PET/CT tracer kinetics ([doi:10.21037/qims-2024-2767](https://doi.org/10.21037/qims-2024-2767)) -- patients with hepatocellular carcinoma and paired background normal liver tissue (registers `CP_FLUDEOXYGLUCOSE_KBQML` and `CPORTAL_FLUDEOXYGLUCOSE_KBQML`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

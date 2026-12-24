@@ -4864,6 +4864,8 @@ navbar:
         href: articles/Mohanan_2017_fludarabine.html
       - text: "Fludarabine (VarelaGonzalezAller 2025)"
         href: articles/VarelaGonzalezAller_2025_fludarabine.html
+      - text: "Fludeoxyglucose (Xiong 2025)"
+        href: articles/Xiong_2025_fludeoxyglucose.html
       - text: "Fludrocortisone (Polito 2016)"
         href: articles/Polito_2016_fludrocortisone.html
       - text: "Flumazenil (vanRij 2005)"
@@ -17474,7 +17476,7 @@ articles:
   - articles/Xiong_2021_infliximab
   - articles/Xiong_2021_tepotinib
   - articles/Xiong_2022_tepotinib
-  - articles/Xu_2009_golimumab
+  - articles/Xiong_2025_fludeoxyglucose
   - articles/Xu_2011_sirukumab
   - articles/Xu_2012_rivaroxaban
   - articles/Xu_2013_ranibizumab

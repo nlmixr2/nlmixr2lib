@@ -1,0 +1,589 @@
+---
+title: "Fludeoxyglucose F 18 hepatic PET/CT kinetics in HCC (Xiong 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fludeoxyglucose F 18 hepatic PET/CT kinetics in HCC (Xiong 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.8)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load}
+mod <- readModelDb("Xiong_2025_fludeoxyglucose")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.21037/qims-2024-2767>
+* PubMed Central: <https://pmc.ncbi.nlm.nih.gov/articles/PMC12332710/>
+
+`r ui$description`
+
+Xiong 2025 applies the reversible double-input three-compartment model
+(r-DI-3CM; originally introduced for 18F-FDG PET by Huang et al. 1980) to
+clinical dynamic 18F-FDG PET/CT scans of hepatocellular carcinoma (HCC) lesions
+and paired background normal liver tissue. Because the liver receives blood from
+both the hepatic artery and the portal vein, the blood input `Ci(t)` is a
+convex combination of the measured aorta (hepatic artery) curve `Ca(t)` and the
+measured portal-vein curve `Cv(t)`. Free tissue tracer `Cf(t)` exchanges
+reversibly with blood (`K1`, `k2`) and is reversibly phosphorylated by
+hexokinase (`k3`) to 18F-FDG-6-phosphate `Cp(t)` and dephosphorylated by
+glucose-6-phosphatase (`k4`). There is no dosing event: tissue activity is
+driven entirely by the two measured blood forcing functions.
+
+| nlmixr2lib name | Paper symbol | Meaning |
+|---|---|---|
+| `CP_FLUDEOXYGLUCOSE_KBQML` (covariate) | `Ca(t)` | Hepatic-artery (aorta ROI) blood 18F-FDG concentration (kBq/mL) |
+| `CPORTAL_FLUDEOXYGLUCOSE_KBQML` (covariate) | `Cv(t)` | Portal-vein blood 18F-FDG concentration (kBq/mL) |
+| `TUMTP_HCC` (covariate) | HCC vs Liver tissues | ROI tissue selector: 0 = normal liver tissue, 1 = HCC lesion |
+| `c_blood_in` | `Ci(t)` | Dual blood input, `fa * Ca(t) + (1 - fa) * Cv(t)` (kBq/mL) |
+| `liver` (state) | `Cf(t)` | Free 18F-FDG concentration in liver or HCC tissue (kBq/mL) |
+| `liver_fdg6p` (state) | `Cp(t)` | Phosphorylated 18F-FDG-6-phosphate concentration in tissue (kBq/mL) |
+| `ki_fdg` | `Ki` | Net influx rate constant, `K1 * k3 / (k2 + k3)` (mL/min/mL) |
+| `Cc` | `CT(t)` | Observed tissue ROI concentration, `(1 - vb) * (Cf + Cp) + vb * Ci` (kBq/mL) |
+
+# Population
+
+```{r population}
+str(ui$population)
+```
+
+Twenty-three patients with 27 pathologically diagnosed HCC lesions were imaged
+at the PET/CT Center of the First People's Hospital of Yunnan Province, Kunming,
+China (Xiong 2025 Methods, Patient characteristics): 21 patients had 1 lesion
+(including 1 follow-up patient), 1 patient had 2 lesions, and 1 patient had 3
+lesions. Tumor diameters ranged from 1.6 to 17.0 cm (mean 6.75 cm). Patient age,
+body weight, sex, and injected 18F-FDG activity were not reported.
+
+Each patient underwent a 5-minute dynamic 18F-FDG PET/CT scan (reconstructed as
+12 x 5 s frames over the first minute and 4 x 60 s frames over minutes 1-5)
+followed by a 1-minute static liver PET/CT frame at 60 minutes post-injection
+(17 frames total). Regions of interest (ROIs) were delineated on the HCC lesion,
+normal background liver tissue, aorta, and portal vein (Fig. 1). Each HCC lesion
+and paired normal liver tissue ROI (n = 27 pairs) was fitted separately; the
+packaged parameters are the Table 1 group means from the authors' proposed
+dual-phase multiobjective Bayesian optimization (DPMO-BO) method.
+
+# Source trace and dimensional analysis
+
+The per-parameter source locations are recorded inline in
+`inst/modeldb/specificDrugs/Xiong_2025_fludeoxyglucose.R`. The table below
+collects every structural equation, parameter, and unit check in one place.
+
+| Element | Expression or value | Units | Source location |
+|---|---|---|---|
+| Dual blood input `Ci(t)` | `fa * Ca(t) + (1 - fa) * Cv(t)` | kBq/mL | Methods, Eq. 1, Fig. 2 |
+| Free tissue 18F-FDG ODE | `dCf/dt = K1*Ci - (k2 + k3)*Cf + k4*Cp` | (kBq/mL)/min | Methods, Eq. 2 |
+| Phosphorylated 18F-FDG-6-P ODE | `dCp/dt = k3*Cf - k4*Cp` | (kBq/mL)/min | Methods, Eq. 3 |
+| Observed tissue ROI signal `CT(t)` | `(1 - vb)*(Cf + Cp) + vb*Ci` (equivalent to convolution) | kBq/mL | Methods, Eqs. 4-6 |
+| Net influx rate `Ki` | `K1 * k3 / (k2 + k3)` | mL/min/mL (= 1/min) | Methods, Eq. 12 |
+| `kup_liver_norm` / `kup_liver_hcc` (`K1`) | 1.062 / 1.307 | mL/min/mL | Table 1, DPMO-BO |
+| `keff_liver_norm` / `keff_liver_hcc` (`k2`) | 1.103 / 1.535 | 1/min | Table 1, DPMO-BO |
+| `kphos_liver_norm` / `kphos_liver_hcc` (`k3`) | 0.005 / 0.04 | 1/min | Table 1, DPMO-BO |
+| `kdephos_liver_norm` / `kdephos_liver_hcc` (`k4`) | 0.168 / 0.11 | 1/min | Table 1, DPMO-BO |
+| `fha_norm` / `fha_hcc` (`fa`) | 0.293 (29.3%) / 0.824 (82.4%) | fraction | Table 1, DPMO-BO |
+| `fvasc_liver_norm` / `fvasc_liver_hcc` (`vb`) | 0.024 / 0.062 | fraction | Table 1, DPMO-BO |
+| `addSd` | 0 (not reported; unweighted RMSE objective) | kBq/mL | Methods Eq. 7, Table 2 |
+
+Dimensional consistency of Eqs. 1-4:
+
+* `Ca(t)` and `Cv(t)` carry units of `kBq/mL`, and `fa` is dimensionless, so
+  `Ci(t)` has units of `kBq/mL`.
+* `K1` has units of `mL blood / min / mL tissue` (`1/min`), so `K1 * Ci(t)` has
+  units of `(kBq/mL)/min`.
+* `k2`, `k3`, and `k4` have units of `1/min`, and `Cf(t)` and `Cp(t)` have units
+  of `kBq/mL`, so every term on the right-hand sides of Eqs. 2 and 3 has units
+  of `(kBq/mL)/min`, matching `dCf/dt` and `dCp/dt`.
+* `vb` is dimensionless (`mL blood / mL tissue`), so `(1 - vb)*(Cf + Cp) + vb*Ci`
+  has units of `kBq/mL`.
+* `Ki = K1 * k3 / (k2 + k3)` has units `(mL/min/mL) * (1/min) / (1/min) = mL/min/mL`.
+
+```{r ini-table}
+ui$iniDf |>
+  dplyr::select(name, est, fix, label) |>
+  dplyr::rename(
+    "Parameter" = name,
+    "Estimate" = est,
+    "Fixed" = fix,
+    "Label" = label
+  ) |>
+  knitr::kable(digits = 4, caption = "Packaged ini() parameters in Xiong_2025_fludeoxyglucose.")
+```
+
+For completeness, Table 1 of Xiong 2025 also reports two comparator estimation
+methods on the same 27 HCC / normal-liver ROI pairs: the Bayesian method (BM)
+and standard Bayesian optimization (BO). Only the authors' proposed DPMO-BO
+estimates are packaged in the model file; all three methods are summarized below
+for reference.
+
+```{r table1-methods}
+table1_ref <- tibble::tribble(
+  ~method,   ~tissue,        ~K1,   ~k2,   ~k3,   ~k4,   ~fa_pct, ~vb,   ~Ki_printed, ~rmse,
+  "BM",      "Normal liver", 1.012, 0.874, 0.099, 0.055, 32.6,    0.042, 0.108,       1.118,
+  "BM",      "HCC",          1.150, 1.172, 0.161, 0.038, 77.2,    0.078, 0.140,       1.324,
+  "BO",      "Normal liver", 1.140, 1.305, 0.059, 0.279, 27.9,    0.020, 0.039,       1.143,
+  "BO",      "HCC",          1.229, 1.382, 0.024, 0.097, 81.6,    0.074, 0.019,       1.308,
+  "DPMO-BO", "Normal liver", 1.062, 1.103, 0.005, 0.168, 29.3,    0.024, 0.004,       1.051,
+  "DPMO-BO", "HCC",          1.307, 1.535, 0.040, 0.110, 82.4,    0.062, 0.026,       1.226
+)
+
+table1_ref |>
+  dplyr::rename(
+    "Method" = method,
+    "Tissue" = tissue,
+    "K1 (mL/min/mL)" = K1,
+    "k2 (1/min)" = k2,
+    "k3 (1/min)" = k3,
+    "k4 (1/min)" = k4,
+    "fa (%)" = fa_pct,
+    "vb" = vb,
+    "Ki (printed mean)" = Ki_printed,
+    "RMSE (Table 2)" = rmse
+  ) |>
+  knitr::kable(digits = 3, caption = "Summary of Xiong 2025 Tables 1 and 2 across the three estimation methods (DPMO-BO is packaged).")
+```
+
+# Verification
+
+## Transcription and derived kinetic quantities
+
+We first verify that every packaged `ini()` estimate matches the printed DPMO-BO
+rows of Xiong 2025 Table 1 to machine precision, and compute the analytical
+eigenvalues `alpha1`, `alpha2` (Eqs. 5-6), steady-state total distribution volume
+`VT = (K1 / k2) * (1 + k3 / k4)`, and net influx rate `Ki = K1 * k3 / (k2 + k3)`
+(Eq. 12).
+
+```{r transcription-check}
+expected <- c(
+  kup_liver_norm = 1.062,
+  keff_liver_norm = 1.103,
+  kphos_liver_norm = 0.005,
+  kdephos_liver_norm = 0.168,
+  fha_norm = 0.293,
+  fvasc_liver_norm = 0.024,
+  kup_liver_hcc = 1.307,
+  keff_liver_hcc = 1.535,
+  kphos_liver_hcc = 0.04,
+  kdephos_liver_hcc = 0.11,
+  fha_hcc = 0.824,
+  fvasc_liver_hcc = 0.062,
+  addSd = 0
+)
+
+ini_est <- stats::setNames(ui$iniDf$est, ui$iniDf$name)
+stopifnot(all(names(expected) %in% names(ini_est)))
+max_trans_err <- max(abs(ini_est[names(expected)] - expected))
+stopifnot(max_trans_err < 1e-12)
+
+derived_tab <- table1_ref |>
+  dplyr::filter(method == "DPMO-BO") |>
+  dplyr::mutate(
+    k_sum = k2 + k3 + k4,
+    disc = sqrt(k_sum^2 - 4 * k2 * k4),
+    alpha1 = (k_sum - disc) / 2,
+    alpha2 = (k_sum + disc) / 2,
+    ki_from_means = K1 * k3 / (k2 + k3),
+    vt_tissue = (K1 / k2) * (1 + k3 / k4),
+    phos_ratio = k3 / k4
+  )
+
+derived_tab |>
+  dplyr::select(tissue, alpha1, alpha2, ki_from_means, Ki_printed, vt_tissue, phos_ratio) |>
+  dplyr::rename(
+    "Tissue" = tissue,
+    "alpha1 (1/min)" = alpha1,
+    "alpha2 (1/min)" = alpha2,
+    "Ki from means (1/min)" = ki_from_means,
+    "Ki Table 1 mean (1/min)" = Ki_printed,
+    "Equilibrium VT (mL/mL)" = vt_tissue,
+    "Phosphorylation ratio k3/k4" = phos_ratio
+  ) |>
+  knitr::kable(digits = 4, caption = "Derived kinetic quantities evaluated at the Table 1 DPMO-BO group means.")
+```
+
+Because `Ki = K1 * k3 / (k2 + k3)` is a nonlinear function of `(K1, k2, k3)`, the
+ratio evaluated at the group means (`0.0048` mL/min/mL in normal liver; `0.0332`
+mL/min/mL in HCC) differs slightly from the printed arithmetic mean of the 27
+per-lesion `Ki` values in Table 1 (`0.004` in normal liver; `0.026` in HCC),
+while preserving the sharp HCC elevation (6.9-fold from group means; 6.5-fold
+from printed `Ki` means).
+
+## Exact equivalence between ODE system (Eqs. 2-3) and convolution formula (Eq. 4)
+
+Xiong 2025 writes the model both as a pair of linear ODEs (Eqs. 2-3) and as the
+closed-form convolution integral Eq. 4 with decay rates `alpha1` and `alpha2`
+(Eqs. 5-6). Because per-patient aorta and portal-vein time-activity curves are
+not tabulated in the paper, we construct a physiologically representative
+dual-input pair over 0-60 min: an early sharp hepatic-artery bolus `Ca(t)`
+peaking around 0.5 min, a delayed and dispersed portal-vein bolus `Cv(t)`
+peaking around 1.7 min, and a shared biexponential systemic washout through
+60 min. We then compare the packaged ODE solve against an independent exact
+evaluation of Eq. 4 for piecewise-linear `Ci(t)`.
+
+```{r eq4-equivalence}
+# Dense grid resolving the 5-min dynamic phase and the 60-min static scan
+t_grid <- c(seq(0, 2, by = 0.02), seq(2.05, 5, by = 0.05), seq(5.5, 60, by = 0.5))
+
+# Illustrative physiological aorta (Ca) and portal-vein (Cv) 18F-FDG curves (kBq/mL)
+ca_profile <- function(t) {
+  ifelse(
+    t <= 0, 0,
+    90 * (t / 0.5)^3 * exp(-3 * t / 0.5) +
+      3.5 * (1 - exp(-4 * t)) * (0.60 * exp(-0.08 * t) + 0.40 * exp(-0.012 * t))
+  )
+}
+
+cv_profile <- function(t) {
+  ifelse(
+    t <= 0, 0,
+    18 * (t / 1.5)^3 * exp(-2.2 * t / 1.5) +
+      3.4 * (1 - exp(-1.5 * t)) * (0.60 * exp(-0.08 * t) + 0.40 * exp(-0.012 * t))
+  )
+}
+
+ev_dual <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L,
+    time = t_grid,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "liver",
+    TUMTP_HCC = 0,
+    tissue = "Normal liver",
+    CP_FLUDEOXYGLUCOSE_KBQML = ca_profile(t_grid),
+    CPORTAL_FLUDEOXYGLUCOSE_KBQML = cv_profile(t_grid)
+  ),
+  tibble::tibble(
+    id = 2L,
+    time = t_grid,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "liver",
+    TUMTP_HCC = 1,
+    tissue = "HCC",
+    CP_FLUDEOXYGLUCOSE_KBQML = ca_profile(t_grid),
+    CPORTAL_FLUDEOXYGLUCOSE_KBQML = cv_profile(t_grid)
+  )
+)
+stopifnot(!anyDuplicated(ev_dual[, c("id", "time", "evid")]))
+
+sim_dual <- rxode2::rxSolve(
+  mod,
+  events = ev_dual,
+  rtol = 1e-10,
+  atol = 1e-12,
+  keep = c("TUMTP_HCC", "tissue", "CP_FLUDEOXYGLUCOSE_KBQML", "CPORTAL_FLUDEOXYGLUCOSE_KBQML")
+) |>
+  as.data.frame()
+
+# Exact piecewise-linear evaluation of Xiong 2025 Eq. 4 (with alpha1, alpha2 from Eqs. 5-6)
+eval_eq4_exact <- function(df, K1, k2, k3, k4, fa, vb) {
+  s <- k2 + k3 + k4
+  disc <- sqrt(s^2 - 4 * k2 * k4)
+  a1 <- (s - disc) / 2
+  a2 <- (s + disc) / 2
+  ts <- df$time
+  ci <- fa * df$CP_FLUDEOXYGLUCOSE_KBQML + (1 - fa) * df$CPORTAL_FLUDEOXYGLUCOSE_KBQML
+  n <- length(ts)
+  z1 <- numeric(n)
+  z2 <- numeric(n)
+  for (j in seq_len(n - 1L)) {
+    dt <- ts[j + 1L] - ts[j]
+    c0 <- ci[j]
+    slope <- (ci[j + 1L] - ci[j]) / dt
+    e1 <- exp(-a1 * dt)
+    e2 <- exp(-a2 * dt)
+    z1[j + 1L] <- z1[j] * e1 + c0 * (1 - e1) / a1 + slope * (dt / a1 - (1 - e1) / a1^2)
+    z2[j + 1L] <- z2[j] * e2 + c0 * (1 - e2) / a2 + slope * (dt / a2 - (1 - e2) / a2^2)
+  }
+  w1 <- (k3 + k4 - a1) / (a2 - a1)
+  w2 <- (a2 - k3 - k4) / (a2 - a1)
+  (1 - vb) * K1 * (w1 * z1 + w2 * z2) + vb * ci
+}
+
+sim_norm <- sim_dual |> dplyr::filter(TUMTP_HCC == 0)
+sim_hcc <- sim_dual |> dplyr::filter(TUMTP_HCC == 1)
+
+ct_eq4_norm <- eval_eq4_exact(sim_norm, 1.062, 1.103, 0.005, 0.168, 0.293, 0.024)
+ct_eq4_hcc <- eval_eq4_exact(sim_hcc, 1.307, 1.535, 0.04, 0.11, 0.824, 0.062)
+
+max_err_norm <- max(abs(sim_norm$Cc - ct_eq4_norm))
+max_err_hcc <- max(abs(sim_hcc$Cc - ct_eq4_hcc))
+stopifnot(
+  all(sim_dual$Cc >= -1e-6 * max(sim_dual$Cc)),
+  max_err_norm < 1e-6,
+  max_err_hcc < 1e-6,
+  abs(unique(sim_norm$ki_fdg) - 1.062 * 0.005 / (1.103 + 0.005)) < 1e-12,
+  abs(unique(sim_hcc$ki_fdg) - 1.307 * 0.04 / (1.535 + 0.04)) < 1e-12
+)
+
+tibble::tibble(
+  tissue = c("Normal liver", "HCC"),
+  max_abs_diff = c(max_err_norm, max_err_hcc),
+  peak_Cc_0_5min = c(
+    max(sim_norm$Cc[sim_norm$time <= 5]),
+    max(sim_hcc$Cc[sim_hcc$time <= 5])
+  ),
+  tmax_0_5min = c(
+    sim_norm$time[sim_norm$time <= 5][which.max(sim_norm$Cc[sim_norm$time <= 5])],
+    sim_hcc$time[sim_hcc$time <= 5][which.max(sim_hcc$Cc[sim_hcc$time <= 5])]
+  ),
+  Cc_60min = c(tail(sim_norm$Cc, 1), tail(sim_hcc$Cc, 1)),
+  phos_frac_60min = c(
+    tail(sim_norm$liver_fdg6p / (sim_norm$liver + sim_norm$liver_fdg6p), 1),
+    tail(sim_hcc$liver_fdg6p / (sim_hcc$liver + sim_hcc$liver_fdg6p), 1)
+  )
+) |>
+  dplyr::rename(
+    "Tissue" = tissue,
+    "Max |ODE - Eq. 4| (kBq/mL)" = max_abs_diff,
+    "Peak Cc, 0-5 min (kBq/mL)" = peak_Cc_0_5min,
+    "Tmax, 0-5 min (min)" = tmax_0_5min,
+    "Cc at 60 min (kBq/mL)" = Cc_60min,
+    "Phosphorylated fraction at 60 min" = phos_frac_60min
+  ) |>
+  knitr::kable(digits = 4, caption = "ODE-vs-Eq. 4 agreement and illustrative dynamic/60-min tissue kinetics.")
+```
+
+The ODE integration reproduces the closed-form convolution Eq. 4 to within
+`r sprintf("%.2e", max(max_err_norm, max_err_hcc))` kBq/mL across the entire
+60-minute horizon.
+
+## Steady-state balance, perturbation recovery, and scale linearity
+
+Under a constant unit blood input `Ca(t) = Cv(t) = 1` kBq/mL, Eqs. 2-3 have the
+exact analytical equilibrium:
+
+* `Cf_ss = K1 / k2`
+* `Cp_ss = (K1 / k2) * (k3 / k4)`
+* `CT_ss = (1 - vb) * (Cf_ss + Cp_ss) + vb`
+
+We verify (1) steady-state hold starting from `(Cf_ss, Cp_ss)` with zero net
+ODE flux, (2) convergence from both zero and 2x-perturbed initial states over
+180 min (> 18 slowest relaxation time constants `1 / alpha1`), and (3) exact
+linear scaling when the blood forcing functions are multiplied by 2.5 (which
+confirms invariance between `kBq/mL` and `SUV`).
+
+```{r ss-and-linearity}
+t_ss <- seq(0, 180, by = 1)
+ev_const <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, time = t_ss, amt = NA_real_, evid = 0L, cmt = "liver",
+    TUMTP_HCC = 0, CP_FLUDEOXYGLUCOSE_KBQML = 1, CPORTAL_FLUDEOXYGLUCOSE_KBQML = 1
+  ),
+  tibble::tibble(
+    id = 2L, time = t_ss, amt = NA_real_, evid = 0L, cmt = "liver",
+    TUMTP_HCC = 1, CP_FLUDEOXYGLUCOSE_KBQML = 1, CPORTAL_FLUDEOXYGLUCOSE_KBQML = 1
+  )
+)
+
+# 1. Convergence from 0 to analytical steady state
+sim_ss_zero <- rxode2::rxSolve(mod, events = ev_const, rtol = 1e-10, atol = 1e-12,
+                               keep = c("TUMTP_HCC")) |>
+  as.data.frame()
+
+# 2. Steady-state hold + 2x perturbation recovery for HCC
+cf_ss_norm <- 1.062 / 1.103
+cp_ss_norm <- cf_ss_norm * (0.005 / 0.168)
+ct_ss_norm <- (1 - 0.024) * (cf_ss_norm + cp_ss_norm) + 0.024
+
+cf_ss_hcc <- 1.307 / 1.535
+cp_ss_hcc <- cf_ss_hcc * (0.04 / 0.11)
+ct_ss_hcc <- (1 - 0.062) * (cf_ss_hcc + cp_ss_hcc) + 0.062
+
+ev_hcc_only <- ev_const |> dplyr::filter(TUMTP_HCC == 1)
+sim_hcc_hold <- rxode2::rxSolve(
+  mod, events = ev_hcc_only,
+  inits = c(liver = cf_ss_hcc, liver_fdg6p = cp_ss_hcc),
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+sim_hcc_2x <- rxode2::rxSolve(
+  mod, events = ev_hcc_only,
+  inits = c(liver = 2 * cf_ss_hcc, liver_fdg6p = 2 * cp_ss_hcc),
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+# Verify zero flux at steady state and convergence within 1e-6
+flux_cf_hcc <- 1.307 * 1 - (1.535 + 0.04) * cf_ss_hcc + 0.11 * cp_ss_hcc
+flux_cp_hcc <- 0.04 * cf_ss_hcc - 0.11 * cp_ss_hcc
+
+end_norm <- sim_ss_zero |> dplyr::filter(TUMTP_HCC == 0, time == 180)
+end_hcc <- sim_ss_zero |> dplyr::filter(TUMTP_HCC == 1, time == 180)
+
+stopifnot(
+  abs(flux_cf_hcc) < 1e-12,
+  abs(flux_cp_hcc) < 1e-12,
+  max(abs(sim_hcc_hold$Cc - ct_ss_hcc)) < 1e-8,
+  abs(end_norm$Cc - ct_ss_norm) < 1e-6,
+  abs(end_hcc$Cc - ct_ss_hcc) < 1e-6,
+  abs(tail(sim_hcc_2x$Cc, 1) - ct_ss_hcc) < 1e-6
+)
+
+# 3. Linear homogeneity / unit-invariance check (scale inputs by 2.5)
+scale_fac <- 2.5
+ev_scaled <- ev_dual |>
+  dplyr::mutate(
+    CP_FLUDEOXYGLUCOSE_KBQML = CP_FLUDEOXYGLUCOSE_KBQML * scale_fac,
+    CPORTAL_FLUDEOXYGLUCOSE_KBQML = CPORTAL_FLUDEOXYGLUCOSE_KBQML * scale_fac
+  )
+sim_scaled <- rxode2::rxSolve(mod, events = ev_scaled, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+max_lin_err <- max(abs(sim_scaled$Cc - scale_fac * sim_dual$Cc))
+stopifnot(max_lin_err < 1e-7)
+
+# 4. Qualitative physiological contrasts reported by Xiong 2025:
+#    - HCC peaks earlier during 0-5 min due to dominant arterial supply (fa = 82.4% vs 29.3%)
+#    - HCC retains higher phosphorylated fraction at 60 min due to higher k3 and lower k4
+tmax_norm_5 <- sim_norm$time[sim_norm$time <= 5][which.max(sim_norm$Cc[sim_norm$time <= 5])]
+tmax_hcc_5 <- sim_hcc$time[sim_hcc$time <= 5][which.max(sim_hcc$Cc[sim_hcc$time <= 5])]
+phos_norm_60 <- tail(sim_norm$liver_fdg6p / (sim_norm$liver + sim_norm$liver_fdg6p), 1)
+phos_hcc_60 <- tail(sim_hcc$liver_fdg6p / (sim_hcc$liver + sim_hcc$liver_fdg6p), 1)
+stopifnot(
+  tmax_hcc_5 < tmax_norm_5,
+  phos_hcc_60 > 5 * phos_norm_60,
+  tail(sim_hcc$Cc, 1) > tail(sim_norm$Cc, 1)
+)
+```
+
+All deterministic verification gates pass: steady-state hold error is
+`r sprintf("%.2e", max(abs(sim_hcc_hold$Cc - ct_ss_hcc)))` kBq/mL, convergence
+from 0 and 2x baseline reaches exact equilibrium within `1e-6`, and linear
+scaling holds to `r sprintf("%.2e", max_lin_err)` kBq/mL.
+
+# Illustrative hepatic and HCC time-activity curves
+
+Because Xiong 2025 does not tabulate the patient-specific arterial and
+portal-vein input curves behind Figure 5, the plots below show the model
+response to the illustrative dual-input curves above. The 0-5 min panel reflects
+the qualitative hallmark shown in Xiong 2025 Figure 5: HCC lesions (supplied
+82.4% by the hepatic artery) exhibit an early sharp arterial peak near 0.8 min
+followed by washout, whereas background normal liver tissue (supplied 70.7% by
+the portal vein) rises later and reaches a broader peak around 2 min. Over
+0-60 min, higher hexokinase phosphorylation (`k3` = 0.04 vs 0.005 1/min) and
+lower glucose-6-phosphatase dephosphorylation (`k4` = 0.11 vs 0.168 1/min) lead
+to markedly higher phosphorylated 18F-FDG-6-phosphate retention in HCC.
+
+```{r figure-5-dynamic}
+# Illustrative 0-5 min dynamic phase (qualitative comparison to Figure 5 of Xiong 2025)
+inp_5 <- tibble::tibble(
+  time = t_grid[t_grid <= 5],
+  `Arterial input Ca(t)` = ca_profile(t_grid[t_grid <= 5]),
+  `Portal-vein input Cv(t)` = cv_profile(t_grid[t_grid <= 5])
+) |>
+  tidyr::pivot_longer(-time, names_to = "curve", values_to = "conc")
+
+tac_5 <- sim_dual |>
+  dplyr::filter(time <= 5) |>
+  dplyr::select(time, tissue, Cc, c_blood_in)
+
+ggplot() +
+  geom_line(data = inp_5, aes(x = time, y = conc, linetype = curve),
+            color = "grey55", linewidth = 0.7) +
+  geom_line(data = tac_5, aes(x = time, y = Cc, color = tissue), linewidth = 1.0) +
+  scale_color_manual(values = c("HCC" = "#c0392b", "Normal liver" = "#2980b9")) +
+  labs(
+    x = "Time (min)",
+    y = "Concentration (kBq/mL)",
+    color = "Tissue ROI (Cc)",
+    linetype = "Blood input",
+    title = "Illustrative 0-5 min dynamic 18F-FDG TACs (HCC vs. normal liver)",
+    caption = "Qualitative comparison to Figure 5 of Xiong 2025 using illustrative arterial and portal-vein input curves."
+  ) +
+  theme_bw()
+```
+
+```{r figure-60min-decomp}
+# 0-60 min compartment decomposition into free 18F-FDG, 18F-FDG-6-P, and blood signal
+decomp <- sim_dual |>
+  dplyr::mutate(
+    `Free 18F-FDG: (1 - vb)*Cf` = (1 - fvasc_liver) * liver,
+    `18F-FDG-6-P: (1 - vb)*Cp` = (1 - fvasc_liver) * liver_fdg6p,
+    `Intravascular blood: vb*Ci` = fvasc_liver * c_blood_in,
+    `Total ROI signal: Cc` = Cc
+  ) |>
+  dplyr::select(
+    time, tissue,
+    `Free 18F-FDG: (1 - vb)*Cf`,
+    `18F-FDG-6-P: (1 - vb)*Cp`,
+    `Intravascular blood: vb*Ci`,
+    `Total ROI signal: Cc`
+  ) |>
+  tidyr::pivot_longer(-c(time, tissue), names_to = "component", values_to = "conc")
+
+ggplot(decomp, aes(x = time, y = conc, color = component)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~tissue) +
+  labs(
+    x = "Time (min)",
+    y = "Concentration (kBq/mL)",
+    color = "Component",
+    title = "0-60 min signal decomposition: HCC vs. normal liver (DPMO-BO means)",
+    caption = "Illustrates higher 18F-FDG-6-phosphate retention in HCC (k3/k4 = 0.364) than in normal liver (k3/k4 = 0.030)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+* **Estimation method packaged.** Xiong 2025 compares three parameter estimation
+  algorithms on the same r-DI-3CM structure and 27-lesion dataset: BM (prior
+  baseline), BO, and the proposed DPMO-BO method. Only the final proposed
+  DPMO-BO parameter sets (Table 1) are packaged, because DPMO-BO achieved the
+  lowest RMSE for both HCC and normal liver (Table 2), the highest diagnostic
+  ROC AUC for `Ki` (0.709 vs 0.595 for BO and 0.579 for BM, Fig. 4), and
+  statistically significant HCC-vs-liver separation across all seven kinetic
+  parameters while preserving clinical physiology (`k3` higher in HCC than normal
+  liver).
+* **Deterministic two-stage means, no IIV.** Each HCC lesion and paired normal
+  liver ROI was fitted individually by DPMO-BO; no nonlinear mixed-effects
+  population model was estimated. Packaged parameters are therefore held
+  constant via `fixed()` with no random effects. The footnote to Tables 1 and 2
+  describes the reported spread as "mean +/- variance", although the printed
+  magnitudes for several parameters (for example `fa = 82.4 +/- 20.6%`) are
+  consistent with standard deviations; because no random effects are encoded,
+  this wording does not affect the packaged typical values.
+* **Concentration units.** Methods ("Patient characteristics") states that
+  maximum standardized uptake values (SUVs) were extracted from each PET frame,
+  whereas Figure 5 labels the time-activity curve y-axis `Concentration, kBq/mL`.
+  The model declares `kBq/mL` to match Figure 5 and the library's PET
+  forcing-function convention (`CP_FLUDEOXYGLUCOSE_KBQML`,
+  `CPORTAL_FLUDEOXYGLUCOSE_KBQML`). Because Eqs. 1-4 are strictly linear and
+  homogeneous in concentration (verified above), supplying both blood inputs in
+  either `kBq/mL` or `SUV` leaves all rate constants unchanged and returns `Cc`
+  in the same unit.
+* **Unreported individual input curves.** Patient-level aorta `Ca(t)` and
+  portal-vein `Cv(t)` time-activity curves are not published in the article or
+  its supplements (which contain the STARD checklist, ICMJE disclosure forms,
+  and Data Sharing Statement). The vignette therefore validates the model via
+  exact equivalence to the closed-form convolution Eq. 4, steady-state balance,
+  and illustrative physiological dual-input curves rather than pixel-level
+  replication of the single patient curve in Figure 5.
+* **Residual error.** Xiong 2025 minimized unweighted RMSE (Eq. 7) and reported
+  mean fit RMSEs in Table 2 (1.226 for HCC, 1.051 for normal liver) without a
+  statistical residual-error model. `addSd` is fixed at 0 so the packaged model
+  acts as a deterministic typical-value predictor.
+* **Derived `Ki` vs Table 1 `Ki` mean.** The packaged model derives
+  `ki_fdg = K1 * k3 / (k2 + k3)` (Eq. 12). Evaluated at the Table 1 mean rate
+  constants, `ki_fdg` is 0.0048 mL/min/mL (normal liver) and 0.0332 mL/min/mL
+  (HCC), compared with the printed arithmetic means of per-lesion `Ki` values
+  in Table 1 (0.004 and 0.026 mL/min/mL). This difference reflects evaluating a
+  nonlinear ratio at parameter means rather than averaging per-lesion ratios.
+* **PKNCA omitted.** This is an input-driven PET tissue tracer-kinetic model
+  with no exogenous dosing event (`units$dosing = "n/a"`). Following the
+  library's mechanistic validation guidance, validation replaces PKNCA NCA with
+  exact analytical Eq. 4 equivalence, steady-state flux balance, perturbation
+  recovery, dimensional analysis, and linear scaling checks.
+* **Errata check.** No correction notice or erratum tag is present in the
+  PubMed Central JATS article metadata as of 2026-12-22.
