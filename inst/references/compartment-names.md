@@ -7011,6 +7011,13 @@ K-PD (kinetic-pharmacodynamic) models treat dose as entering a hypothetical body
 - **Example models:** `Bruno_2012_capecitabine_docetaxel_tgi.R` (docetaxel as one of two additive K-PD drug-effect arms of a tumor-growth-inhibition model), `Schneider_2025_bevacizumab_nsclc_tgi.R` (docetaxel as the second member of the microtubule mechanism-of-action group, weighted relative to paclitaxel, with two-compartment PK and the cumulative-exposure accumulator `auc_central_docetaxel`).
 - **Notes:** Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan` / `olaparib` / `ethinylestradiol`. Docetaxel already appears in the library as a parent analyte with bare canonical names (`Koolen_2010_docetaxel.R`, `Ozawa_2007_docetaxel.R`, `Puisset_2007_docetaxel.R`, `Janssen_2023_docetaxel.R`, `Rietveld_2025_docetaxel.R`, `Netterberg_2017_docetaxel.R`); this suffix is for combination models in which neither drug can claim the bare names.
 
+### ethanol (**canonical ethanol sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Ethanol drug-name suffix for combination / drug-drug-interaction models in which ethanol is co-administered with another agent that holds the bare canonical names, covering its PK state and Michaelis-Menten elimination parameters (`central_ethanol`, `vmax_ethanol`, `km_ethanol`, `vd_ethanol`, `Cc_ethanol`).
+- **Source aliases:** none.
+- **Example models:** `Perkins_1995_methanol_ethanol.R` (ethanol dosed IV-like into `central_ethanol` and eliminated by its own saturable kinetics; its blood molar concentration competitively inhibits methanol's alcohol-dehydrogenase metabolism, lowering the effective methanol Vmax).
+- **Notes:** Full INN name (lowercase), matching the precedent set by `sunitinib` / `bevacizumab` / `capecitabine` for whole co-administered agents. A standalone ethanol model would keep the bare canonical names.
+
 ### bevacizumab (**canonical bevacizumab sibling-drug suffix**)
 - **Type:** metabolite-suffix
 - **Role:** Bevacizumab drug-name suffix for multi-drug combination models in which no single agent is the parent, covering its PK cascade (`central_bevacizumab`, `peripheral1_bevacizumab`), its cumulative-exposure accumulator `auc_central_bevacizumab` and the associated parameters (`lcl_bevacizumab`, `lvc_bevacizumab`, `Cc_bevacizumab`, drug-effect weight `lw_bevacizumab`, resistance rate `lres_bevacizumab`).
