@@ -2,7 +2,7 @@
 
 # development version
 
-- Add von Au 2026 thiacloprid, imidacloprid, acetamiprid, flupyradifurone and spinosad toxicokinetics ([doi:10.1021/acs.est.6c08872](https://doi.org/10.1021/acs.est.6c08872)) -- the amphipods Gammarus pulex and Hyalella azteca exposed to nicotinic-acetylcholine-receptor insecticides (9 models: two-compartment TK-receptor for the neonicotinoids, one-compartment TK for flupyradifurone and spinosad).
+- Add Soheili 2026 glucosamine QSP model of cartilage GAG turnover, joint space width and WOMAC pain ([doi:10.3389/jpps.2026.16471](https://doi.org/10.3389/jpps.2026.16471)) -- adults with knee osteoarthritis (arm-level calibration to three glucosamine trials).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
