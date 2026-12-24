@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hong 2025 cyclophosphamide ([doi:10.1186/s40364-025-00749-3](https://doi.org/10.1186/s40364-025-00749-3)) -- pediatric patients undergoing haploidentical hematopoietic stem cell transplantation with post-transplantation cyclophosphamide.
+- Add Dupont 2025 amikacin ([doi:10.1186/s13613-025-01461-z](https://doi.org/10.1186/s13613-025-01461-z)) -- critically ill adults on intermittent or continuous renal replacement therapy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
