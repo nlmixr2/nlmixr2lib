@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van Valkengoed 2026 P-glycoprotein expression-activity QSP model ([doi:10.1007/s10928-025-10015-6](https://doi.org/10.1007/s10928-025-10015-6)) -- in vitro MDCKII-MDR1 transwell P-gp efflux kinetics (seven substrates).
+- Add Langlois 2026 desoxycortone (desoxycorticosterone pivalate, DOCP) ([doi:10.1093/jvimsj/aalaf003](https://doi.org/10.1093/jvimsj/aalaf003)) -- client-owned dogs with newly diagnosed hypoadrenocorticism (1.1 and 2.2 mg/kg SC arms).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
