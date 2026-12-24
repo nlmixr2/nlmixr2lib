@@ -307,6 +307,29 @@ is higher than the class median.
   18 mg gives 2.04 ug/mL (consistent) but 5 mg gives 0.57 ug/mL; 0.97 ug/mL
   would need about 8.6 mg. The packaged parameters are the printed ones; the
   difference is not reconciled.
+* **hFcRn tg32 mouse fit not packaged.** The paper's fitted model is the
+  mouse two-compartment fit (Monolix 2018R1, proportional error, single
+  5 mg/kg IV dose). Its Table 2 column is reproduced here verbatim:
+
+  | PK parameter | hFcRn mice est. (%RSE) | Projected to human |
+  |---|---|---|
+  | CL (mL/day) | 350 (6.9) | 420 |
+  | Vc (mL) | 1475 (29) | 3100 |
+  | CLd (mL/day) | 1220 (41) | 1510 |
+  | Vp (mL) | 2910 (6.7) | 4070 |
+
+  No unit reading of the mouse column is consistent with the rest of the
+  paper. As printed, a 1.475 L central volume in a 0.02 kg mouse is
+  physically impossible (about 74,000 mL/kg). Reading the column as uL and
+  uL/day per mouse gives plausible values (CL about 17.5 mL/day/kg, Vc about
+  74 mL/kg), but the stated scaling, `(70 / 0.02)^0.98` = about 2970, would
+  then turn 0.35 mL/day into about 1040 mL/day, not the printed 420. The printed
+  human/mouse ratio is about 1.2 for both CL and CLd, which matches no stated
+  body weight or exponent. The mouse IIV and the proportional residual SD are
+  not reported either. The maintainers have asked the authors for the mouse
+  units and for how the human clearances were computed. Until they reply,
+  only the human projection, which reproduces the paper's MABEL, PAD and
+  Figure 9 values, is packaged.
 * **In vitro concentration-effect model not packaged.** The sigmoid Emax fit
   to the time-cumulative effect (AUCE) of A375 killing and cytokine release
   (Van De Vyver method) is reported only through derived potency values

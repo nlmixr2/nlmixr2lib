@@ -6066,6 +6066,8 @@ navbar:
         href: articles/Muliaditan_2025_mab_mpbpk.html
       - text: "Mab mpbpk nhp (Muliaditan 2025)"
         href: articles/Muliaditan_2025_mab_mpbpk.html
+      - text: "MageA4Tcb human (Augustin 2026)"
+        href: articles/Augustin_2026_mageA4Tcb.html
       - text: "Magnesium sulfate (Easterling 2018)"
         href: articles/Easterling_2018_magnesium_sulfate.html
       - text: "MagnesiumSulfate (Deng 2024)"
@@ -11679,6 +11681,7 @@ articles:
   - articles/Aubry_2023_ceftazidime_avibactam_colistin
   - articles/Aubry_2025_ceftazidime_avibactam_colistin
   - articles/Augustin_2023_warfarin_qsp
+  - articles/Augustin_2026_mageA4Tcb
   - articles/Avachat_2025_vancomycin
   - articles/Axelsen_2024_selexipag
   - articles/Ayyar_2022_il17a_target_engagement
