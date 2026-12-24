@@ -1,0 +1,586 @@
+---
+title: "Escitalopram (Jin 2010)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Escitalopram (Jin 2010)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Jin_2010_escitalopram"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Jin_2010_escitalopram"))$description`
+* Article: <https://doi.org/10.1177/0091270009337946> (NIH author manuscript: PMC3571021)
+
+Jin et al. pooled sparse escitalopram concentrations from the Pittsburgh (USA)
+and Pisa (Italy) sites of the trial NCT00073697 and fitted a one-compartment
+model with first-order absorption and elimination in NONMEM 5 (FOCE with
+interaction). The final model (Table 2, M12) has:
+
+* one typical apparent clearance per CYP2C19 group: rapid/extensive
+  metabolizers (RM/EM) 26 L/h, intermediate/poor metabolizers (IM/PM)
+  19.8 L/h, and genotype missing 21.5 L/h;
+* power effects of age (reference 40 years, exponent -0.336) and body weight
+  (reference 76 kg, exponent 0.333) on CL/F;
+* a power effect of BMI (reference 27 kg/m^2, exponent 1.11) on V/F;
+* a full 3x3 correlated between-subject variability block on CL/F, V/F and Ka;
+* a proportional residual error.
+
+Clinical site was significant on CL/F on its own but not once genotype, age
+and weight were in the model (Table 2, M18), so it is not a model covariate.
+
+# Population
+
+172 adults (118 female, 54 male; 93% white, 5% Black/African American, 2%
+Asian) with non-psychotic major depression (DSM-IV), aged 20.4-65 years
+(mean 39.5), weighing 31.9-139.7 kg (mean 76.3), BMI 15.6-48.3 kg/m^2 (mean
+26.9), took 5, 10, 15 or 20 mg escitalopram once daily for at least 32 weeks
+(Jin 2010 Table 1). 105 were treated in Pittsburgh and 67 in Pisa. 473 plasma
+samples were drawn at weeks 4, 12, 24 and 36. CYP2C19 phenotypes were 5 RM,
+77 EM, 43 IM and 3 PM; 44 patients had no DNA sample.
+
+The same information is available programmatically via
+`readModelDb("Jin_2010_escitalopram")()$population`.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | 1-compartment, first-order absorption and elimination | Methods 'Base model development'; Results 'Population pharmacokinetic modeling' |
+| `lcl` (CL/F, RM/EM) | 26 L/h | Table 3, 'CL for 2C19 Rapid and Extensive' |
+| `e_cyp2c19_im_cl`, `e_cyp2c19_pm_cl` | 19.8 / 26 | Table 3, 'CL for 2C19 IM and PM' = 19.8 L/h |
+| `e_cyp2c19_missing_cl` | 21.5 / 26 | Table 3, 'CL for 2C19 missing' = 21.5 L/h |
+| `e_age_cl` | -0.336 on (AGE/40) | Table 3, 'Age on Clearance'; Results text |
+| `e_wt_cl` | 0.333 on (WT/76) | Table 3, 'Weight on Clearance'; Results equation |
+| `lvc` (V/F) | 947 L | Table 3, 'V (L)' |
+| `e_bmi_vc` | 1.11 on (BMI/27) | Table 3, 'BMI on V'; Results text |
+| `lka` | 0.8 1/h, fixed | Table 3, 'Ka (hr-1)' (SE 'N/A') |
+| `etalcl` | omega^2 = 0.485^2 | Table 3, 'omega cl %' = 48.5% |
+| `etalvc` | omega^2 = 0.620^2 | Table 3, 'omega v %' = 62.0% |
+| `etalka` | omega^2 = 0.789^2 | Table 3, 'omega Ka %' = 78.9% |
+| CL-V, CL-Ka, V-Ka correlations | 0.094, 0.478, 0.813 | Table 3, 'omega cl,v %', 'omega cl,Ka %', 'omega V,Ka %' |
+| `propSd` | 0.289 | Table 3, 'sigma1 %' = 28.9% |
+| Covariate forms | `CL = CL_geno * (AGE/40)^e_age_cl * (WT/76)^e_wt_cl`; `V = V * (BMI/27)^e_bmi_vc` | Methods 'Final model development' (centred power model); Table 3 |
+| CYP2C19 grouping | RM/EM = 1, IM/PM = 2, missing = 3 | Methods 'Final model development' |
+
+# Reading the variability block
+
+Table 3 prints the diagonal of the IIV block as `omega %` and its footnote
+calls these coefficients of variation. It also prints three off-diagonal rows
+in the same `%` column, with no SE. Reading those as covariances is impossible:
+under every common reading of the diagonal the implied correlation between
+V/F and Ka exceeds 1 and the matrix has a negative eigenvalue. Reading them as
+correlations gives a positive-definite block under every diagonal reading. The
+model therefore uses the correlations.
+
+```{r omega-readings}
+cv <- c(cl = 0.485, v = 0.620, ka = 0.789)
+off <- c(cl_v = 0.094, cl_ka = 0.478, v_ka = 0.813)
+diag_readings <- list(
+  "CV% = omega x 100" = cv^2,
+  "CV% exact, log(1 + CV^2)" = log(1 + cv^2),
+  "percent = variance x 100" = cv
+)
+off_readings <- c(
+  "covariance = value / 100",
+  "covariance = (value / 100)^2",
+  "correlation = value / 100"
+)
+build_block <- function(d, off_reading) {
+  o <- switch(off_reading,
+    "covariance = value / 100" = off,
+    "covariance = (value / 100)^2" = off^2,
+    "correlation = value / 100" = off * sqrt(c(d[1] * d[2], d[1] * d[3], d[2] * d[3]))
+  )
+  m <- diag(d)
+  m[1, 2] <- m[2, 1] <- o[1]
+  m[1, 3] <- m[3, 1] <- o[2]
+  m[2, 3] <- m[3, 2] <- o[3]
+  m
+}
+readings <- expand.grid(
+  diagonal = names(diag_readings), off_diagonal = off_readings,
+  stringsAsFactors = FALSE
+)
+readings$r_v_ka <- NA_real_
+readings$min_eigenvalue <- NA_real_
+for (i in seq_len(nrow(readings))) {
+  m <- build_block(diag_readings[[readings$diagonal[i]]], readings$off_diagonal[i])
+  readings$r_v_ka[i] <- stats::cov2cor(m)[2, 3]
+  readings$min_eigenvalue[i] <- min(eigen(m, symmetric = TRUE)$values)
+}
+readings |>
+  dplyr::rename(
+    "Diagonal reading" = diagonal, "Off-diagonal reading" = off_diagonal,
+    "Implied r(V, Ka)" = r_v_ka, "Smallest eigenvalue" = min_eigenvalue
+  ) |>
+  knitr::kable(digits = 3)
+
+is_corr <- readings$off_diagonal == "correlation = value / 100"
+stopifnot(
+  all(readings$min_eigenvalue[is_corr] > 0),
+  all(readings$min_eigenvalue[!is_corr] < 0)
+)
+```
+
+The packaged block uses the first diagonal reading (omega = CV/100), the
+NONMEM convention of the period and the one used for the same group's
+companion analysis of this trial (`Jin_2009_escitalopram_mems`).
+
+```{r packaged-omega}
+mod <- readModelDb("Jin_2010_escitalopram")
+ui <- rxode2::rxode(mod)
+om <- ui$omega
+round(stats::cov2cor(om), 3)
+stopifnot(
+  max(abs(stats::cov2cor(om)[upper.tri(om)] - off)) < 1e-6,
+  max(abs(sqrt(diag(om)) - cv)) < 1e-6
+)
+```
+
+# Typical-value checks
+
+## Covariate model
+
+At the reference covariates each CYP2C19 group must return its own Table 3
+clearance. The age and weight terms then follow the printed power functions.
+
+```{r typical-cl}
+typ_cov <- tibble::tribble(
+  ~group, ~CYP2C19_IM, ~CYP2C19_PM, ~CYP2C19_MISSING, ~AGE, ~WT, ~BMI, ~cl_expected, ~vc_expected,
+  "RM/EM, reference", 0, 0, 0, 40, 76, 27, 26, 947,
+  "IM, reference", 1, 0, 0, 40, 76, 27, 19.8, 947,
+  "PM, reference", 0, 1, 0, 40, 76, 27, 19.8, 947,
+  "Missing, reference", 0, 0, 1, 40, 76, 27, 21.5, 947,
+  "RM/EM, 60 y", 0, 0, 0, 60, 76, 27, 26 * (60 / 40)^-0.336, 947,
+  "RM/EM, 25 y, 55 kg", 0, 0, 0, 25, 55, 27, 26 * (25 / 40)^-0.336 * (55 / 76)^0.333, 947,
+  "RM/EM, BMI 35", 0, 0, 0, 40, 76, 35, 26, 947 * (35 / 27)^1.11
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+ev_cov <- typ_cov |>
+  dplyr::select(id, CYP2C19_IM, CYP2C19_PM, CYP2C19_MISSING, AGE, WT, BMI) |>
+  dplyr::mutate(time = 0, evid = 0, amt = 0, cmt = "central")
+tv <- rxode2::rxSolve(rxode2::zeroRe(ui), events = ev_cov) |>
+  as.data.frame() |>
+  dplyr::select(id, cl, vc, ka)
+tv_chk <- dplyr::inner_join(typ_cov, tv, by = "id")
+tv_chk |>
+  dplyr::select(group, cl_expected, cl, vc_expected, vc, ka) |>
+  dplyr::rename(
+    "Subject" = group, "CL/F expected (L/h)" = cl_expected, "CL/F model (L/h)" = cl,
+    "V/F expected (L)" = vc_expected, "V/F model (L)" = vc, "Ka (1/h)" = ka
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(
+  max(abs(tv_chk$cl / tv_chk$cl_expected - 1)) < 1e-6,
+  max(abs(tv_chk$vc / tv_chk$vc_expected - 1)) < 1e-6
+)
+```
+
+The typical RM/EM patient at the reference covariates has an elimination
+half-life of `r round(log(2) * 947 / 26, 1)` h, and an IM/PM patient
+`r round(log(2) * 947 / 19.8, 1)` h; the two bracket the 27-32 h half-life in
+the escitalopram label.
+
+## Steady-state profiles against the closed form
+
+Typical-value steady-state profiles after 10 and 20 mg once daily for an
+RM/EM and an IM/PM patient at the reference covariates, checked against the
+closed-form one-compartment steady-state solution.
+
+```{r typical-ss}
+tau <- 24
+obs_times <- seq(0, tau, by = 0.05)
+arms <- tidyr::expand_grid(dose_mg = c(10, 20), geno = c("RM/EM", "IM/PM")) |>
+  dplyr::mutate(id = dplyr::row_number(), treatment = paste(dose_mg, "mg,", geno))
+
+ev_typ <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  a <- arms[i, ]
+  dplyr::bind_rows(
+    data.frame(id = a$id, time = 0, evid = 1, amt = a$dose_mg, cmt = "depot", ss = 1, ii = tau),
+    data.frame(id = a$id, time = obs_times, evid = 0, amt = 0, cmt = "central", ss = 0, ii = 0)
+  ) |>
+    dplyr::mutate(
+      treatment = a$treatment,
+      CYP2C19_IM = as.integer(a$geno == "IM/PM"), CYP2C19_PM = 0, CYP2C19_MISSING = 0,
+      AGE = 40, WT = 76, BMI = 27
+    )
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(ui),
+  events = ev_typ, keep = "treatment",
+  rtol = 1e-10, atol = 1e-12, ssRtol = 1e-10, ssAtol = 1e-12, maxsteps = 1e6
+) |>
+  as.data.frame()
+
+css_closed <- function(t, dose_mg, ka, cl, vc) {
+  k <- cl / vc
+  1000 * dose_mg * ka / (vc * (ka - k)) *
+    (exp(-k * t) / (1 - exp(-k * tau)) - exp(-ka * t) / (1 - exp(-ka * tau)))
+}
+sim_typ <- sim_typ |>
+  dplyr::mutate(
+    dose_mg = as.numeric(sub(" mg.*", "", treatment)),
+    closed = css_closed(time, dose_mg, ka, cl, vc)
+  )
+max_rel_err <- max(abs(sim_typ$Cc / sim_typ$closed - 1))
+max_rel_err
+# Same drawn (typical) parameters on both sides: the difference is numerical
+# error only, so a tight bound is correct. A wrong dose compartment, unit
+# factor or volume moves it by whole percent.
+stopifnot(max_rel_err < 1e-5)
+```
+
+```{r typical-ss-plot, fig.width = 7, fig.height = 4}
+ggplot(sim_typ, aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  labs(
+    x = "Time after dose at steady state (h)", y = "Escitalopram (ng/mL)",
+    colour = NULL,
+    caption = "Typical-value steady-state profiles (age 40 y, 76 kg, BMI 27 kg/m^2)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+## PKNCA on the typical-value profiles
+
+```{r typical-pknca}
+conc_typ <- PKNCA::PKNCAconc(
+  sim_typ |> dplyr::filter(!is.na(Cc)) |> dplyr::select(id, time, Cc, treatment),
+  Cc ~ time | treatment + id
+)
+dose_typ <- PKNCA::PKNCAdose(
+  ev_typ |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(start = 0, end = tau, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_typ, dose_typ,
+  intervals = intervals,
+  options = list(auc.method = "linear")
+))
+
+tv_arm <- sim_typ |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(dose_mg = dose_mg[1], ka = ka[1], cl = cl[1], vc = vc[1], .groups = "drop")
+ref_typ <- tv_arm |>
+  dplyr::mutate(
+    k = cl / vc,
+    tmax = log(ka * (1 - exp(-k * tau)) / (k * (1 - exp(-ka * tau)))) / (ka - k),
+    cmax = css_closed(tmax, dose_mg, ka, cl, vc),
+    auclast = 1000 * dose_mg / cl
+  ) |>
+  dplyr::select(treatment, cmax, tmax, auclast)
+
+knitr::kable(
+  nlmixr2lib::ncaComparisonTable(
+    simulated = nca_typ,
+    reference = ref_typ,
+    by = "treatment",
+    units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL"),
+    tolerance_pct = 2
+  ),
+  caption = "PKNCA on the typical steady-state profiles vs. the closed-form one-compartment solution (AUC0-tau = Dose / CL). * differs by >2%."
+)
+
+nca_num <- as.data.frame(nca_typ) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+chk <- dplyr::inner_join(nca_num, ref_typ, by = "treatment", suffix = c("_sim", "_ref"))
+stopifnot(
+  max(abs(chk$auclast_sim / chk$auclast_ref - 1)) < 0.005,
+  max(abs(chk$cmax_sim / chk$cmax_ref - 1)) < 0.005
+)
+```
+
+The paper reports no NCA, so the comparison is against the closed form; the
+AUC0-tau = Dose / CL identity checks the dose compartment, units and the
+covariate-adjusted clearance in one step.
+
+# Virtual cohort
+
+The cohort reproduces the two sites of Table 1: 105 Pittsburgh and 67 Pisa
+patients, with each site's genotype counts assigned exactly and age, weight
+and BMI drawn from normal distributions with the site's mean and SD,
+redrawing any value outside the site's observed range. Between-subject random
+effects are drawn in base R from the packaged block and passed as data
+columns so that the cohort does not depend on the rxode2 random-number stream.
+
+```{r cohort}
+set.seed(20100101)
+draw_trunc <- function(n, mean, sd, lo, hi) {
+  x <- stats::rnorm(n, mean, sd)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- stats::rnorm(sum(bad), mean, sd)
+    bad <- x < lo | x > hi
+  }
+  x
+}
+make_site <- function(site, n, age, wt, bmi, geno_counts) {
+  geno <- sample(rep(names(geno_counts), geno_counts))
+  stopifnot(length(geno) == n)
+  data.frame(
+    site = site,
+    AGE = draw_trunc(n, age[1], age[2], age[3], age[4]),
+    WT = draw_trunc(n, wt[1], wt[2], wt[3], wt[4]),
+    BMI = draw_trunc(n, bmi[1], bmi[2], bmi[3], bmi[4]),
+    geno = geno
+  )
+}
+# Table 1: mean, SD, min, max; genotype counts
+cohort <- dplyr::bind_rows(
+  make_site("Pittsburgh", 105,
+    age = c(38.84, 12.05, 20.4, 64.67), wt = c(81.6, 20, 31.9, 139.7),
+    bmi = c(28.20, 6.78, 15.55, 48.26),
+    geno_counts = c(RM = 4, EM = 54, IM = 28, PM = 3, Missing = 16)
+  ),
+  make_site("Pisa", 67,
+    age = c(40.58, 11.20, 21, 65), wt = c(67.8, 15.2, 40, 116),
+    bmi = c(24.94, 4.52, 16.63, 37.41),
+    geno_counts = c(RM = 1, EM = 23, IM = 15, PM = 0, Missing = 28)
+  )
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    CYP2C19_IM = as.integer(geno == "IM"),
+    CYP2C19_PM = as.integer(geno == "PM"),
+    CYP2C19_MISSING = as.integer(geno == "Missing"),
+    geno_group = dplyr::case_when(
+      geno %in% c("RM", "EM") ~ "RM/EM",
+      geno %in% c("IM", "PM") ~ "IM/PM",
+      TRUE ~ "Missing"
+    )
+  )
+eta <- matrix(stats::rnorm(nrow(cohort) * 3), ncol = 3) %*% chol(om)
+colnames(eta) <- colnames(om)
+cohort <- cbind(cohort, eta)
+stopifnot(nrow(cohort) == 172)
+```
+
+## Individual apparent clearance (replicates Figure 3)
+
+```{r cohort-cl}
+ev_cl <- cohort |>
+  dplyr::mutate(time = 0, evid = 0, amt = 0, cmt = "central")
+# The etas are data columns; omega = NA stops rxode2 from drawing its own.
+solve_with_etas <- function(events, keep) {
+  withCallingHandlers(
+    rxode2::rxSolve(rxode2::zeroRe(ui), events = events, keep = keep, omega = NA),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  ) |>
+    as.data.frame()
+}
+ind <- solve_with_etas(ev_cl, keep = c("site", "geno_group", "AGE", "WT")) |>
+  dplyr::select(id, site, geno_group, AGE, WT, cl, vc, ka) |>
+  dplyr::inner_join(dplyr::select(cohort, id, etalcl, CYP2C19_IM, CYP2C19_PM, CYP2C19_MISSING), by = "id")
+# Guard: every subject's CL/F must carry its own drawn eta and covariates.
+cl_expected <- with(ind, 26 * (19.8 / 26)^(CYP2C19_IM + CYP2C19_PM) * (21.5 / 26)^CYP2C19_MISSING *
+  (AGE / 40)^-0.336 * (WT / 76)^0.333 * exp(etalcl))
+stopifnot(!anyNA(ind$cl), nrow(ind) == 172, max(abs(ind$cl / cl_expected - 1)) < 1e-6)
+```
+
+```{r figure-3, fig.width = 7, fig.height = 6}
+ind_long <- dplyr::bind_rows(
+  ind |> dplyr::transmute(panel = "(A) CYP2C19 group", x = geno_group, xnum = NA_real_, cl),
+  ind |> dplyr::transmute(panel = "(B) Clinical site", x = site, xnum = NA_real_, cl)
+)
+p_cat <- ggplot(ind_long, aes(x, cl)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.15, alpha = 0.4, size = 1) +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(x = NULL, y = "CL/F (L/h)")
+p_cat
+ind_cont <- dplyr::bind_rows(
+  ind |> dplyr::transmute(panel = "(C) Age (years)", xnum = AGE, cl),
+  ind |> dplyr::transmute(panel = "(D) Body weight (kg)", xnum = WT, cl)
+)
+ggplot(ind_cont, aes(xnum, cl)) +
+  geom_point(alpha = 0.5, size = 1) +
+  geom_smooth(method = "loess", formula = y ~ x, se = FALSE) +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(
+    x = NULL, y = "CL/F (L/h)",
+    caption = "Simulated individual CL/F of the virtual cohort; replicates Figure 3 of Jin 2010."
+  )
+```
+
+## Comparison with Table 4
+
+Table 4 of the paper summarises the empirical Bayes estimates of CL/F by
+group. Two things separate the simulated means below from those values: the
+mean of a log-normal individual clearance exceeds its typical value by
+exp(omega^2 / 2) = 1.125, whereas empirical Bayes estimates from sparse data
+are shrunk towards the typical value; and each simulated age band holds a few
+dozen subjects, so its mean carries several L/h of sampling noise. The table
+is a descriptive check of scale, not a gate.
+
+```{r table-4}
+age_band <- function(a) {
+  dplyr::case_when(a < 30 ~ "< 30 years", a <= 50 ~ "30-50 years", TRUE ~ "50-65 years")
+}
+sim_tab <- dplyr::bind_rows(
+  ind |> dplyr::group_by(group = geno_group) |>
+    dplyr::summarise(n = dplyr::n(), mean = mean(cl), sd = stats::sd(cl), .groups = "drop") |>
+    dplyr::mutate(category = "Genotype"),
+  ind |> dplyr::group_by(group = age_band(AGE)) |>
+    dplyr::summarise(n = dplyr::n(), mean = mean(cl), sd = stats::sd(cl), .groups = "drop") |>
+    dplyr::mutate(category = "Age"),
+  ind |> dplyr::group_by(group = site) |>
+    dplyr::summarise(n = dplyr::n(), mean = mean(cl), sd = stats::sd(cl), .groups = "drop") |>
+    dplyr::mutate(category = "Site")
+)
+pub_tab <- tibble::tribble(
+  ~category, ~group, ~pub_n, ~pub_mean, ~pub_sd,
+  "Genotype", "RM/EM", 82, 29.73, 13.13,
+  "Genotype", "IM/PM", 46, 22.23, 11.04,
+  "Genotype", "Missing", 44, 23.41, 10.65,
+  "Age", "< 30 years", 45, 31.03, 14.88,
+  "Age", "30-50 years", 84, 25.71, 11.31,
+  "Age", "50-65 years", 43, 21.74, 9.89,
+  "Site", "Pittsburgh", 105, 28.55, 13.54,
+  "Site", "Pisa", 67, 22.28, 9.32
+)
+dplyr::inner_join(pub_tab, sim_tab, by = c("category", "group")) |>
+  dplyr::mutate(pct_diff = 100 * (mean / pub_mean - 1)) |>
+  dplyr::select(category, group, pub_n, pub_mean, pub_sd, n, mean, sd, pct_diff) |>
+  dplyr::rename(
+    "Category" = category, "Group" = group,
+    "Published n" = pub_n, "Published mean CL/F (L/h)" = pub_mean, "Published SD" = pub_sd,
+    "Simulated n" = n, "Simulated mean CL/F (L/h)" = mean, "Simulated SD" = sd,
+    "Mean difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Empirical Bayes CL/F (Jin 2010 Table 4) vs. simulated individual CL/F.")
+```
+
+The simulated cohort reproduces the genotype ordering (RM/EM above IM/PM
+and missing) and Pittsburgh above Pisa. The Pittsburgh-Pisa difference in the
+simulation comes only from the sites' different weights, ages and genotype
+mixes; the paper reports that adding site on top of those covariates improved
+the fit by only 3.32 objective-function points (Table 2, M18), so the
+residual site difference in its empirical Bayes estimates is not part of the
+model. The age bands are too noisy in a cohort this size to show the age
+trend, and the normal draws also under-fill the youngest band (Table 1 gives
+only the mean, SD and range). The age effect itself is deterministic: at the
+mid-points of the three bands the typical clearance is
+
+```{r age-contrast}
+age_mid <- c("< 30 years" = 25, "30-50 years" = 40, "50-65 years" = 57.5)
+age_factor <- (age_mid / 40)^-0.336
+tibble::tibble(
+  band = names(age_mid), age = age_mid, factor = age_factor,
+  pct_faster_young = 100 * (age_factor[1] / age_factor - 1),
+  published = c(NA, 20.7, 42.7)
+) |>
+  dplyr::rename(
+    "Age band" = band, "Mid-point age (years)" = age,
+    "CL/F factor (AGE/40)^-0.336" = factor,
+    "Under-30s faster by (%), model" = pct_faster_young,
+    "Under-30s faster by (%), Table 4 / Results" = published
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+The model's age term alone gives contrasts of about 17% and 32%, against the
+20.7% and 42.7% the paper reports from its empirical Bayes estimates; the
+difference reflects the weight, genotype and random
+effects of the patients who happened to fall in each band.
+
+## Steady-state concentrations and cohort NCA
+
+Every virtual patient receives 20 mg once daily to steady state.
+
+```{r cohort-sim}
+ev_coh <- dplyr::bind_rows(
+  cohort |> dplyr::mutate(time = 0, evid = 1, amt = 20, cmt = "depot", ss = 1, ii = tau),
+  tidyr::expand_grid(cohort, time = c(0, 0.5, 1, 2, 3, 4, 6, 8, 12, 16, 20, 24)) |>
+    dplyr::mutate(evid = 0, amt = 0, cmt = "central", ss = 0, ii = 0)
+) |>
+  dplyr::rename(treatment = site) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_coh <- solve_with_etas(ev_coh, keep = "treatment")
+stopifnot(!anyNA(sim_coh$Cc))
+```
+
+```{r cohort-plot, fig.width = 7, fig.height = 4}
+sim_coh |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    p05 = stats::quantile(Cc, 0.05), p50 = stats::median(Cc), p95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time after dose at steady state (h)", y = "Escitalopram (ng/mL)",
+    caption = "Median and 5th-95th percentiles, 20 mg once daily, by site (no residual error)."
+  )
+```
+
+```{r cohort-pknca}
+conc_coh <- PKNCA::PKNCAconc(
+  sim_coh |> dplyr::filter(!is.na(Cc)) |> dplyr::select(id, time, Cc, treatment),
+  Cc ~ time | treatment + id
+)
+dose_coh <- PKNCA::PKNCAdose(
+  ev_coh |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+nca_coh <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_coh, dose_coh,
+  intervals = data.frame(start = 0, end = tau, cmax = TRUE, tmax = TRUE, auclast = TRUE, cmin = TRUE)
+))
+summary(nca_coh)
+```
+
+# Assumptions and deviations
+
+* **Off-diagonal IIV rows read as correlations.** Table 3 prints
+  `omega cl,v %` = 9.4%, `omega cl,Ka %` = 47.8% and `omega V,Ka %` = 81.3%
+  with no definition beyond the footnote that omega is a coefficient of
+  variation. Read as covariances on any scale of the diagonal the block is not
+  positive definite (section "Reading the variability block"); read as
+  correlations it is. The packaged covariances are `cov = corr * omega_i * omega_j`.
+* **Diagonal IIV scale.** The `omega %` rows are read as omega x 100
+  (omega^2 = (CV/100)^2: 0.2352, 0.3844, 0.6225). The exact log-normal
+  conversion (omega^2 = log(1 + CV^2): 0.2108, 0.3247, 0.4796) is the other
+  common reading; the correlations are the same under both.
+* **Ka fixed.** Table 3 gives Ka = 0.8 1/h with SE 'N/A' while every other
+  structural parameter has an SE, so Ka is encoded as fixed. Its IIV (78.9%)
+  and correlations were estimated.
+* **CYP2C19 encoding.** The paper estimates one typical CL/F per group; the
+  model stores the RM/EM value as `lcl` and the other two as ratios to it, so
+  the IM/PM and missing typical values are reproduced exactly. Rapid
+  metabolizers (CYP2C19 `*17/*17`) belong to the reference group (both
+  indicators 0), and `CYP2C19_IM` and `CYP2C19_PM` share one value because
+  the paper pooled them. The missing-genotype value describes this cohort's
+  unmeasured genotype mix and does not transfer to other populations.
+* **BMI unit.** Table 1 labels BMI in 'lbs/in2'; the values (mean 26.93,
+  range 15.55-48.26) are BMI in kg/m^2, and the model centres BMI on 27 kg/m^2.
+* **Weight-age-BMI correlation in the cohort.** Age, weight and BMI are drawn
+  independently within each site; the paper gives only marginal summaries.
+  Weight affects only CL/F and BMI only V/F, so the clearance comparison above
+  is not affected by the missing weight-BMI correlation.
+* **Dosing history.** The paper's model used MEMS-recorded doses for 73
+  Pittsburgh patients and the reported last-dose time for the rest; the
+  simulations here use regular once-daily steady-state dosing.
+* **Base-model estimates.** The Abstract's CL/F 23.5 L/h and V/F 884 L are the
+  base model without covariates; the packaged values are the final model
+  (Table 3).
