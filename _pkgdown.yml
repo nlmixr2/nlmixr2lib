@@ -954,6 +954,8 @@ navbar:
         href: articles/Fornari_2020_azd5153_stability.html
       - text: "Azd5153 rat unstable (Fornari 2020)"
         href: articles/Fornari_2020_azd5153_stability.html
+      - text: "Azd5582 qsp (Phan 2026)"
+        href: articles/Phan_2026_azd5582.html
       - text: "Azd7648 mouse (DeJongh 2025)"
         href: articles/DeJongh_2025_azd7648_olaparib_xenograft.html
       - text: "Azd7648 olaparib xenograft mouse (DeJongh 2025)"
@@ -13932,6 +13934,7 @@ articles:
   - articles/Petrov_2024_romiplostim
   - articles/Pettersen_2009_pantoprazole
   - articles/Pfaffendorf_2026_fosmidomycin_clindamycin
+  - articles/Phan_2026_azd5582
   - articles/Phee_2019_colistin_fusidicAcid
   - articles/Philippe_2015_cyclosporine
   - articles/PichardoAlmarza_2017_simvastatin_qsp

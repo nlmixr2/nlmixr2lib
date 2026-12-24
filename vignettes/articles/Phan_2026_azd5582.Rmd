@@ -1,0 +1,394 @@
+---
+title: "AZD5582 SIV latency reversal (Phan 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{AZD5582 SIV latency reversal (Phan 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Phan_2026_azd5582_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Phan_2026_azd5582_qsp"))$description`
+* Article: [PLoS Pathog 2026, doi:10.1371/journal.ppat.1014328](https://doi.org/10.1371/journal.ppat.1014328)
+* Supplement, deposited Monolix project and dataset: supporting information S1 Appendix and S1 Code/Data of the article.
+
+This is a quantitative systems pharmacology (QSP) viral-dynamics model, not a
+pharmacokinetic model, so it is validated by reproducing the paper's published
+dynamics and its reported mechanistic summaries rather than by non-compartmental
+analysis. The packaged model is **M26**, the best model (lowest BICc) of the
+31-model ensemble: a susceptible latent reservoir reactivated by AZD5582 through
+a ten-stage activation chain into virus-producing cells that either die or pass
+through a ten-stage refractory chain back to latency, with no explicit effector
+compartment (Fig 2C, Equation 8 of Phan 2026).
+
+# Population
+
+The model was fit to longitudinal plasma SIV RNA and peripheral-blood SIV
+cell-associated DNA (CA-DNA) from 23 ART-suppressed, SIVmac239-infected adult
+rhesus macaques pooled across three treatment cohorts (Dashti et al. and
+Mavigner et al.): cohort 1 (n = 9) AZD5582 + SIV Env-specific rhesus monoclonal
+antibodies (RhmAbs) + the IL-15 superagonist N-803; cohort 2 (n = 8, after one
+exclusion) AZD5582 + RhmAbs; and cohort 3 (n = 6) anti-CD8alpha (MT807R1) +
+AZD5582. AZD5582 was given 0.1 mg/kg intravenously once weekly for 10 doses
+(cohorts 1 and 2, with the 5th-to-6th interval extended to 10 days) or 5 doses
+(cohort 3). AZD5582 plasma PK was fit separately in three other macaques (Nixon
+et al.) and fixed.
+
+The same information is available programmatically via
+`readModelDb("Phan_2026_azd5582_qsp")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source; the table
+collects the structural and estimated parameters of M26.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(central)` AZD PK, `d/dt(latent)`..`d/dt(virus)` | n/a | Methods "Mathematical models" Eq 2 and Eq 8; deposited `Best Model.txt` |
+| `pprod10` (log10 p) | 4.22663 | Table E `log10 p`; `populationParameters.txt` `p_power_pop` |
+| `l0init` (L0(0)) | 9.9639 | Table E `L0(0)`; `L0_pop` (rode the upper bound, S3 Text) |
+| `alphapop` (alpha) | 4.5561 | Table E `alpha`; `alpha_pop` |
+| `gammapop` (gamma) | 2.2534 | Table E `gamma`; `gamma_pop` |
+| `omegarpop` (omega) | 0.040016 | Table E `omega`; `omega_pop` |
+| `epsApop` (epsilon_A) | 0.158653 | Table E `epsA`; `eps_A_pop` |
+| `zeta10pop` (log10 zeta, ref) | 1.28224 | Table E `log10 zeta1`; `L_scale_exp_pop` |
+| `bzetarhmab` | 1.08398 | `beta_L_scale_exp_Group_RhmAb_AZD5582` |
+| `bzetan803` | -0.506349 | `beta_RhmAb_N803` (0.5776) minus `beta_RhmAb` (1.084) |
+| `a_react` (a) | 0.001 | Table B (fixed) |
+| `dlatent` (dL) | 0.004 | Table B (fixed, = 4a) |
+| `cvir` (c) | 23 | Table B (fixed) |
+| `deltai` (delta_I) | 1 | Table B (fixed) |
+| `ec50` (EC50) | 7.5 nM | Table B (fixed; Sampey et al.) |
+| `kelz` (k) | 90 /day | Table A/B (fixed; Nixon data) |
+| `addSd_vl` (aVL), `addSd_cadna` (aLR) | 0.516, 0.293 | Table E residual error |
+
+Each fitted parameter has a Monolix logit-normal distribution between the Table B
+fitting bounds; the bounds are reproduced in `model()` via rxode2
+`logit()`/`expit(x, lo, hi)`, so the typical subject reproduces the Table E value
+exactly. The treatment group entered the fit only as a categorical covariate on
+the CA-DNA scaling constant zeta; the maintainers re-expressed the three cohorts
+with the additive indicators `CONMED_RHMAB` / `CONMED_N803`, which reproduce the
+deposited per-category estimates exactly (checked below).
+
+# Cohort event tables
+
+```{r cohorts}
+mod <- readModelDb("Phan_2026_azd5582_qsp")
+
+# AZD5582 is dosed as a short IV infusion into the AZD concentration state
+# (central, nM): amt = 1042, duration = 1/48 day reproduces the paper's ~465 nM
+# peak (Methods: ka = 5e4 /day over 1/48 day).
+azd_amt <- 1042
+azd_dur <- 1 / 48
+tgrid <- seq(-21, 77, by = 0.5)
+
+# Observation rows use `dvid = 1` (not `cmt = `) so the two algebraic endpoints
+# (vl, cadna) are both returned without injecting an observable compartment.
+make_cohort <- function(dose_times, rhmab, n803) {
+  dose <- data.frame(
+    time = dose_times, evid = 1L, amt = azd_amt,
+    rate = azd_amt / azd_dur, cmt = "central"
+  )
+  samp <- data.frame(time = tgrid, evid = 0L, amt = 0, rate = 0, dvid = 1L)
+  ev <- dplyr::bind_rows(dose, samp)
+  ev$CONMED_RHMAB <- rhmab
+  ev$CONMED_N803 <- n803
+  ev[order(ev$time, -ev$evid), ]
+}
+
+# Cohort dosing schedules (the 5th-to-6th interval is extended to 10 days for
+# the 10-dose cohorts).
+sched10 <- c(0, 7, 14, 21, 28, 38, 45, 52, 59, 66)
+sched5 <- c(0, 7, 14, 21, 28)
+
+cohorts <- list(
+  "AZD + RhmAbs + N-803" = make_cohort(sched10, 1, 1),
+  "AZD + RhmAbs" = make_cohort(sched10, 1, 0),
+  "anti-CD8a + AZD" = make_cohort(sched5, 0, 0)
+)
+```
+
+# Typical-value dynamics (Figures 4A and 5A)
+
+Solve the typical-value model (random effects zeroed) for each cohort and plot
+plasma viral load and CA-DNA against time.
+
+```{r typical-sim}
+mod_t <- rxode2::zeroRe(mod)
+
+sim_typ <- dplyr::bind_rows(lapply(names(cohorts), function(nm) {
+  s <- as.data.frame(rxode2::rxSolve(
+    mod_t, cohorts[[nm]],
+    method = "lsoda", atol = 1e-10, rtol = 1e-10, covsInterpolation = "locf"
+  ))
+  s$cohort <- nm
+  s
+}))
+```
+
+```{r figure-4a}
+# Replicates Figure 4A of Phan 2026: typical-value plasma viral load trajectory.
+ggplot(sim_typ, aes(time, vl, colour = cohort)) +
+  geom_vline(xintercept = 0, linetype = 3, colour = "grey60") +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Days since first AZD5582 dose", y = "log10 plasma SIV RNA (copies/mL)",
+    colour = NULL, title = "Figure 4A -- viral load reactivation",
+    caption = "Replicates Figure 4A of Phan 2026 (typical-value fit)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-5a}
+# Replicates Figure 5A of Phan 2026: typical-value CA-DNA trajectory.
+ggplot(sim_typ, aes(time, cadna, colour = cohort)) +
+  geom_vline(xintercept = 0, linetype = 3, colour = "grey60") +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Days since first AZD5582 dose", y = "log10 CA-DNA (scaled reservoir)",
+    colour = NULL, title = "Figure 5A -- latent-reservoir CA-DNA decline",
+    caption = "Replicates Figure 5A of Phan 2026 (typical-value fit)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# Quantitative validation against published values
+
+## Pre-dose steady state
+
+Before AZD5582 (the pre-dose window from day -21 to day 0) the system sits at its
+ART steady state; over three weeks the slow 44-month reservoir half-life leaves
+CA-DNA essentially flat.
+
+```{r ss-check}
+pre <- sim_typ %>% dplyr::filter(cohort == "AZD + RhmAbs", time <= 0)
+cadna_drift <- max(pre$cadna) - min(pre$cadna)
+stopifnot(cadna_drift < 0.02) # < 0.02 log drift over the 21-day pre-dose window
+cadna_drift
+```
+
+## AZD5582 peak concentration (~465 nM)
+
+```{r azd-peak}
+pk_ev <- dplyr::bind_rows(
+  data.frame(time = 0, evid = 1L, amt = azd_amt, rate = azd_amt / azd_dur,
+             cmt = "central", CONMED_RHMAB = 0, CONMED_N803 = 0),
+  data.frame(time = seq(0, 0.3, by = 0.0005), evid = 0L, amt = 0, rate = 0,
+             dvid = 1L, CONMED_RHMAB = 0, CONMED_N803 = 0)
+)
+pk_ev <- pk_ev[order(pk_ev$time, -pk_ev$evid), ]
+pk <- as.data.frame(rxode2::rxSolve(mod_t, pk_ev, method = "lsoda",
+                                    atol = 1e-10, rtol = 1e-10))
+azd_cmax <- max(pk$Cc)
+# Paper: each macaque reaches a maximum concentration of ~465 nM.
+stopifnot(abs(azd_cmax - 465) < 25)
+azd_cmax
+```
+
+## CA-DNA scaling zeta by cohort (Table D)
+
+The additive `CONMED_RHMAB` / `CONMED_N803` indicators reproduce the deposited
+per-cohort log10 zeta estimates (1.28, 1.65, 1.45 for the anti-CD8alpha,
+RhmAbs, and RhmAbs+N-803 cohorts).
+
+```{r zeta-check}
+zeta_by_cohort <- sapply(names(cohorts), function(nm) {
+  log10(sim_typ$zeta[sim_typ$cohort == nm][1])
+})
+published_log10_zeta <- c(
+  "AZD + RhmAbs + N-803" = 1.45,
+  "AZD + RhmAbs" = 1.65,
+  "anti-CD8a + AZD" = 1.28
+)
+stopifnot(all(abs(zeta_by_cohort[names(published_log10_zeta)] -
+  published_log10_zeta) < 0.01))
+round(zeta_by_cohort, 3)
+```
+
+## CA-DNA log decline (0.61 log for 10 doses, 0.47 log for 5 doses)
+
+The paper reports that peripheral-blood CA-DNA decreases on average by 0.61 log
+over the 10-dose cohorts and 0.47 log over the 5-dose cohort across the dosing
+interval.
+
+```{r cadna-decline}
+cadna_decline <- function(nm, t0, t1) {
+  s <- sim_typ %>% dplyr::filter(cohort == nm)
+  s$cadna[which.min(abs(s$time - t0))] - s$cadna[which.min(abs(s$time - t1))]
+}
+decline10 <- cadna_decline("AZD + RhmAbs", 0, 66)
+decline5 <- cadna_decline("anti-CD8a + AZD", 0, 28)
+# Typical-value declines over each cohort's dosing interval.
+stopifnot(abs(decline10 - 0.61) < 0.12)
+stopifnot(abs(decline5 - 0.47) < 0.15)
+c(ten_dose = decline10, five_dose = decline5)
+```
+
+## Mechanistic summaries that are closed-form functions of the M26 estimates
+
+```{r closed-form}
+p <- readModelDb("Phan_2026_azd5582_qsp")()
+est <- vapply(c("epsApop", "omegarpop", "gammapop", "deltai"),
+              function(nm) p$theta[[nm]], numeric(1))
+epsA <- est[["epsApop"]]; omega <- est[["omegarpop"]]
+gamma <- est[["gammapop"]]; deltaI <- est[["deltai"]]
+N <- 10; M <- 10
+
+# Half-life of AZD-reactivated cells = log(2) / (epsA * deltaI). Paper: 4.5 days.
+hl_reactivated <- log(2) / (epsA * deltaI)
+# Fraction of reactivated cells eventually killed = epsA*deltaI / (epsA*deltaI + omega).
+frac_killed <- epsA * deltaI / (epsA * deltaI + omega)
+# Expected reactivation time N/gamma and refractory duration M/omega (days).
+react_time <- N / gamma
+refr_time <- M / omega
+
+stopifnot(abs(hl_reactivated - 4.37) < 0.1) # M26 value; paper ensemble median 4.5 d
+stopifnot(abs(react_time - 4.44) < 0.1)     # M26; ensemble median 5.6 d
+stopifnot(abs(refr_time - 250) < 5)         # M26 (N=M=10 end of the 52-250 d range)
+stopifnot(frac_killed > 0.70 && frac_killed < 0.82) # M26 ~0.80; ensemble median 0.72
+round(c(hl_reactivated = hl_reactivated, frac_killed = frac_killed,
+        react_time = react_time, refr_time = refr_time), 3)
+```
+
+## Per-dose reactivation decay (Figure 5B)
+
+The number of latently infected cells reactivated in the seven days after each
+dose is the time integral of the activation flux `alpha * drive * latent`. The
+paper fits the per-dose cumulative reactivations with a discrete exponential
+decay, each consecutive weekly dose reactivating about 28% fewer cells than the
+last, with the first dose reactivating about 25% of the ~10 cells/mL reservoir.
+
+```{r figure-5b}
+fine <- seq(-21, 73, by = 0.02)
+ev5b <- dplyr::bind_rows(
+  data.frame(time = sched10, evid = 1L, amt = azd_amt, rate = azd_amt / azd_dur,
+             cmt = "central", CONMED_RHMAB = 1, CONMED_N803 = 0),
+  data.frame(time = fine, evid = 0L, amt = 0, rate = 0, dvid = 1L,
+             CONMED_RHMAB = 1, CONMED_N803 = 0)
+)
+ev5b <- ev5b[order(ev5b$time, -ev5b$evid), ]
+s5b <- as.data.frame(rxode2::rxSolve(mod_t, ev5b, method = "lsoda",
+                                     atol = 1e-10, rtol = 1e-10,
+                                     covsInterpolation = "locf"))
+flux <- s5b$alphar * s5b$drive * s5b$latent
+per_dose <- vapply(seq_along(sched10), function(i) {
+  t0 <- sched10[i]
+  w <- s5b$time >= t0 & s5b$time <= t0 + 7
+  # trapezoidal integral of the reactivation flux over the 7-day window
+  sum(diff(s5b$time[w]) * (head(flux[w], -1) + tail(flux[w], -1)) / 2)
+}, numeric(1))
+
+ggplot(data.frame(dose = seq_along(per_dose), reactivated = per_dose),
+       aes(dose, reactivated)) +
+  geom_col(fill = "steelblue") +
+  scale_x_continuous(breaks = 1:10) +
+  labs(x = "Consecutive weekly AZD5582 dose", y = "Cells reactivated per mL (7 days)",
+       title = "Figure 5B -- reactivations per consecutive dose",
+       caption = "Replicates Figure 5B of Phan 2026 (AZD + RhmAbs cohort, typical value).")
+
+# First dose reactivates ~25% of the ~10 cells/mL reservoir, and each
+# consecutive dose reactivates fewer cells (refractory build-up).
+first_dose_frac <- per_dose[1] / 10
+stopifnot(first_dose_frac > 0.15 && first_dose_frac < 0.40)
+stopifnot(all(diff(per_dose) < 0)) # strictly decreasing reactivation per dose
+round(first_dose_frac, 3)
+```
+
+# Between-animal variability
+
+A small virtual cohort (50 animals per treatment group) confirms the model
+simulates with its logit-normal between-animal variability without degenerate
+trajectories.
+
+```{r vpc, fig.height = 4}
+set.seed(1026)
+n_per <- 50
+make_pop <- function(dose_times, rhmab, n803, id_offset) {
+  dose <- expand.grid(id = id_offset + seq_len(n_per), time = dose_times)
+  dose$evid <- 1L; dose$amt <- azd_amt; dose$rate <- azd_amt / azd_dur
+  dose$cmt <- "central"
+  samp <- expand.grid(id = id_offset + seq_len(n_per), time = seq(-21, 77, by = 1))
+  samp$evid <- 0L; samp$amt <- 0; samp$rate <- 0; samp$dvid <- 1L
+  ev <- dplyr::bind_rows(dose, samp)
+  ev$CONMED_RHMAB <- rhmab; ev$CONMED_N803 <- n803
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+pop_ev <- dplyr::bind_rows(
+  transform(make_pop(sched10, 1, 1, 0L), cohort = "AZD + RhmAbs + N-803"),
+  transform(make_pop(sched10, 1, 0, 100L), cohort = "AZD + RhmAbs"),
+  transform(make_pop(sched5, 0, 0, 200L), cohort = "anti-CD8a + AZD")
+)
+stopifnot(!anyDuplicated(unique(pop_ev[, c("id", "time", "evid")])))
+
+sim_pop <- as.data.frame(rxode2::rxSolve(
+  mod, pop_ev, method = "lsoda", atol = 1e-8, rtol = 1e-8,
+  covsInterpolation = "locf", keep = c("cohort")
+))
+stopifnot(!anyNA(sim_pop$vl), !anyNA(sim_pop$cadna))
+
+sim_pop %>%
+  dplyr::group_by(cohort, time) %>%
+  dplyr::summarise(
+    lo = quantile(vl, 0.1), mid = median(vl), hi = quantile(vl, 0.9),
+    .groups = "drop"
+  ) %>%
+  ggplot(aes(time, mid, colour = cohort, fill = cohort)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~cohort) +
+  labs(x = "Days since first AZD5582 dose", y = "log10 plasma SIV RNA (copies/mL)",
+       title = "Simulated viral load (median, 10th-90th percentile)") +
+  theme(legend.position = "none")
+```
+
+# Assumptions and deviations
+
+- **Best model only.** Of the 31-model ensemble, the packaged model is the
+  single best model M26 (Fig 2C variation, N = M = 10 activation and refractory
+  stages, no explicit effector compartment). The other 30 variations and the
+  ensemble-average predictions are not packaged.
+- **AZD5582 PK and PD are fixed, not fitted.** The absorption/infusion constant,
+  elimination rate (k = 90 /day) and EC50 (7.5 nM) are held at the values the
+  authors fixed; differences in reactivation between animals are attributed to
+  the viral-dynamics parameters, not to drug sensitivity.
+- **AZD5582 dosing.** The deposited dataset lists the infusion amount as 1042
+  (= 5e4 / 48) and a duration of 1/120 day, whereas the Methods state the
+  infusion runs over 1/48 day and give a ~465 nM peak. Because the drug effect
+  `drive = Z / (Z + EC50)` saturates (the peak greatly exceeds the 7.5 nM EC50
+  and AZD clears with an ~11-minute half-life), the reactivation dynamics are
+  insensitive to this difference; the maintainers used amount 1042 over 1/48 day,
+  which reproduces the paper's stated ~465 nM peak.
+- **Treatment group covariate.** The fit used a single 3-level categorical
+  covariate (`Group`) on the CA-DNA scaling constant log10 zeta. The maintainers
+  re-expressed this as two additive co-medication indicators (`CONMED_RHMAB`,
+  `CONMED_N803`); the N-803 coefficient (-0.506) is the difference of the two
+  deposited per-category estimates, so all three cohorts reproduce exactly (see
+  the zeta check above). The anti-CD8alpha antibody MT807R1 of the reference
+  cohort is not carried as a covariate: its only modelled effect in the general
+  framework (raising the effector-cell death rate) is absent from M26, which has
+  no effector compartment.
+- **Between-animal variability is logit-normal between the fitting bounds.** The
+  reported random-effect SDs are on the Monolix logit scale, so the model applies
+  them through `expit(logit(theta, lo, hi) + eta, lo, hi)`. The initial reservoir
+  size L0(0) was estimated without between-animal variability (Table E). The
+  reservoir size L0(0), viral production rate p and scaling zeta are only
+  identifiable up to a common factor (S3 Text); this does not affect the
+  AZD-effect parameters, which are robust across the ensemble.
+- **Mechanistic summaries.** The half-life of reactivated cells, fraction
+  eventually killed, expected reactivation time (N/gamma) and refractory duration
+  (M/omega) checked above are the closed-form M26 values; the paper also reports
+  ensemble medians (4.5 days, 0.72, 5.6 days, 107 days), which differ slightly
+  because they pool the 10-model ensemble.
+- No correction or erratum notice was found for this article as of the 2026-12
+  literature check.

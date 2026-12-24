@@ -1168,6 +1168,28 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Example models:** `Liu_2014_ironOxideNanoparticle_mouse.R` (selects the liposome column of Table 3 for Kin, Kout and Ke as log-ratio effects against the untreated 10 mg Fe/kg group).
 - **Notes:** Member of the auto-approved `CONMED_<INN>` family, named for the liposome's lipid because a blank liposome carries no drug. Distinct from `CONMED_CLODRONATE` (macrophage depletion) and from the `FORM_<drug>_<formulation>` liposomal-formulation indicators, which describe the modelled drug's own carrier rather than a separate pretreatment.
 
+### CONMED_RHMAB (**canonical for SIV Env-specific rhesus monoclonal antibody co-treatment indicator**)
+- **Description:** 1 = the animal received SIV Env-specific rhesus monoclonal antibodies (RhmAbs) alongside the modelled drug, 0 = not. Per-animal (per-cohort) indicator.
+- **Units:** (binary)
+- **Type:** categorical
+- **Scope:** specific
+- **Reference category:** 0 (no RhmAbs).
+- **Source aliases:**
+  - `Group` -- Phan 2026 deposited Monolix project: a 3-level categorical covariate (`CD8 depleted-AZD5582`, `RhmAb-AZD5582`, `RhmAb-AZD5582 N803`) on the CA-DNA scaling constant `L_scale_exp`. The reference level (no RhmAbs) is the anti-CD8alpha cohort; this indicator is 1 for both RhmAb-containing cohorts.
+- **Example models:** `Phan_2026_azd5582_qsp.R` (founding example; AZD5582 SIV latency-reversal viral-dynamics model, together with `CONMED_N803`).
+- **Notes:** Member of the auto-approved `CONMED_<INN>` family, with the reagent class (rhesus monoclonal antibodies, no INN) in place of an INN as in `CONMED_ANTIVENOM`. Phan 2026 fit treatment group as a single 3-level categorical covariate on `L_scale_exp`; the three cohorts are re-expressed here with the additive pair `CONMED_RHMAB` / `CONMED_N803`, which reproduces the deposited per-category estimates exactly. The MT807R1 anti-CD8alpha antibody of the reference cohort is not carried as a covariate because its only modelled effect (raising the effector-cell death rate) is absent from the best model M26, which has no effector compartment.
+
+### CONMED_N803 (**canonical for N-803 (IL-15 superagonist) co-treatment indicator**)
+- **Description:** 1 = the animal received N-803 (nogapendekin alfa, an IL-15 superagonist) alongside the modelled drug and RhmAbs, 0 = not. Per-animal (per-cohort) indicator.
+- **Units:** (binary)
+- **Type:** categorical
+- **Scope:** specific
+- **Reference category:** 0 (no N-803).
+- **Source aliases:**
+  - `Group` -- Phan 2026 deposited Monolix project (see `CONMED_RHMAB`); 1 only for the `RhmAb-AZD5582 N803` cohort.
+- **Example models:** `Phan_2026_azd5582_qsp.R` (founding example; used additively with `CONMED_RHMAB` on the CA-DNA scaling constant).
+- **Notes:** Member of the auto-approved `CONMED_<INN>` family (dev-code token N-803 in place of an INN). Present only in combination with `CONMED_RHMAB`; see that entry for how the paper's 3-level treatment-group covariate was decomposed.
+
 ## Vital signs
 
 ### HR (**canonical for heart rate**)
