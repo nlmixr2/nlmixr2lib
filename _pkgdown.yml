@@ -958,6 +958,8 @@ navbar:
         href: articles/DeJongh_2025_azd7648_olaparib_xenograft.html
       - text: "Azd7648 olaparib xenograft mouse (DeJongh 2025)"
         href: articles/DeJongh_2025_azd7648_olaparib_xenograft.html
+      - text: "Azilsartan (Webb 2016)"
+        href: articles/Webb_2016_azilsartan.html
       - text: "Azithromycin (Merchan 2015)"
         href: articles/Merchan_2015_azithromycin.html
       - text: "Azithromycin (Sampson 2014)"
@@ -14806,6 +14808,7 @@ articles:
   - articles/Wattanakul_2026_paracetamol
   - articles/Weatherley_2009_maraviroc_iv
   - articles/Weatherley_2018_fosdagrocorat
+  - articles/Webb_2016_azilsartan
   - articles/Weber_1993_remikiren
   - articles/Weber_2015_fluticasone_inhaled
   - articles/Wei_2022_mycophenolic_acid
