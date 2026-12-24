@@ -32195,6 +32195,38 @@ is the experimental condition itself, held constant for the whole solve.
 - **Example models:** `Kim_2019_sildenafil_dog.R` (in vivo Vmax/dose 0.219 1/h), `Kim_2019_sildenafil_dog_ivivc.R`, `Kim_2019_sildenafil_invitro.R` (in vitro Vmax/dose 0.124 1/h).
 - **Notes:** Sibling of `FORM_SILDENAFIL_SRFAST`, whose Notes apply here.
 
+### FORM_TICAGRELOR_V1 (**canonical for the ticagrelor 'V1' fast-releasing sustained-release tablet indicator**)
+- **Description:** 1 = the ticagrelor dose was the V1 fast-releasing sustained-release matrix tablet of Song 2026 (10 mg ticagrelor; HPMC 2208 release-rate modifier; wet-granulated), 0 = any other ticagrelor tablet. Per-dose-record indicator.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0. `FORM_TICAGRELOR_V1 = FORM_TICAGRELOR_V5 = 0` selects the V3 medium-releasing tablet, the model reference.
+- **Source aliases:**
+  - `V1 (fast)` -- Song 2026 formulation label (Tables 1-6).
+- **Example models:** `Song_2026_ticagrelor.R` (selects the fitted in vivo maximum dissolution rate Vmax,in vivo = 0.483 1/h; founding example).
+- **Notes:** Member of the `FORM_<drug>_<formulation>` family, with sibling `FORM_TICAGRELOR_V5`; the two are mutually exclusive and the reference (both 0) is the V3 medium tablet. The tablets are laboratory formulations made for the founding study, not marketed products, and differ in the HPMC release-modifier fraction (Avicel balancing). The indicator switches a dissolution rate, not a bioavailability: the three formulations' extents of absorption are comparable (Song 2026 Table 3) while only the rate differs.
+
+### FORM_TICAGRELOR_V5 (**canonical for the ticagrelor 'V5' slow-releasing sustained-release tablet indicator**)
+- **Description:** 1 = the ticagrelor dose was the V5 slow-releasing sustained-release matrix tablet of Song 2026 (10 mg ticagrelor; higher HPMC 2208 fraction than V1/V3), 0 = any other ticagrelor tablet. Per-dose-record indicator.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (V3 medium-releasing tablet when both `FORM_TICAGRELOR_*` indicators are 0).
+- **Source aliases:**
+  - `V5 (slow)` -- Song 2026 formulation label (Tables 1-6).
+- **Example models:** `Song_2026_ticagrelor.R` (selects the fitted in vivo maximum dissolution rate Vmax,in vivo = 0.178 1/h).
+- **Notes:** Sibling of `FORM_TICAGRELOR_V1`, whose Notes apply here.
+
+### DOSE_TICAGRELOR_MG (**canonical for the administered ticagrelor dose in milligrams**)
+- **Description:** Nominal administered ticagrelor dose per record in milligrams (10 mg per oral sustained-release tablet in Song 2026; 0 on records that bypass tablet dissolution, such as an intravenous dose). Used to set the bioavailable Michaelis-Menten dissolution pool Fabs*Dose.
+- **Units:** mg
+- **Type:** continuous
+- **Scope:** specific
+- **Source aliases:**
+  - `Dose` -- Song 2026 Eqs 3-4 and Table 1.
+- **Example models:** `Song_2026_ticagrelor.R` (founding example; `d0 = fabs * DOSE_TICAGRELOR_MG` normalises the dose-normalised in vivo dissolution kinetics).
+- **Notes:** Member of the `DOSE_<drug>_<units>` auto-approve family. Carries the tablet strength only on the oral dissolution records; intravenous records set it to 0 because they dose the central compartment directly and do not pass through the dissolution pool.
+
 ### STUDY_FIH_MAD (**canonical for the GLPG1690 first-in-human multiple-ascending-dose study-part indicator**)
 - **Description:** 1 = record from the multiple-ascending-dose (MAD) part of the GLPG1690 first-in-human study NCT02179502 (healthy male volunteers; 150 mg twice daily, 600 mg or 1000 mg once daily for 14 days), 0 = any other study or study part. Subject-level (time-fixed).
 - **Units:** (binary)

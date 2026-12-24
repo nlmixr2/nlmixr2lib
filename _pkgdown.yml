@@ -10210,6 +10210,8 @@ navbar:
         href: articles/Astrand_2019_ticagrelor.html
       - text: "Ticagrelor (Kang 2026)"
         href: articles/Kang_2026_ticagrelor.html
+      - text: "Ticagrelor (Song 2026)"
+        href: articles/Song_2026_ticagrelor.html
       - text: "Ticarcillin qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
       - text: "Tideglusib dm1 (DiDeo 2025)"
@@ -14348,6 +14350,7 @@ articles:
   - articles/Song_2024_maribavir
   - articles/Song_2024_tigecycline
   - articles/Song_2025_infliximab
+  - articles/Song_2026_ticagrelor
   - articles/Songvut_2026_andrographolide
   - articles/Sood_2026_lu177dotatate
   - articles/Soraluce_2020_linezolid
