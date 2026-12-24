@@ -376,6 +376,8 @@ navbar:
         href: articles/Pressiat_2022_amikacin.html
       - text: "Amikacin (Rubino 2021)"
         href: articles/Rubino_2021_amikacin.html
+      - text: "Amikacin (Spiric 2026)"
+        href: articles/Spiric_2026_amikacin.html
       - text: "Amikacin (Steffens 2025)"
         href: articles/Steffens_2025_amikacin.html
       - text: "Amikacin (Tod 1998)"
@@ -14359,6 +14361,7 @@ articles:
   - articles/Soy_2015_benznidazole
   - articles/Spinosa_2021_anti_nkg2a_qsp
   - articles/Spinosa_2026_bispecific_mpbpk
+  - articles/Spiric_2026_amikacin
   - articles/Sridharan_2019_primaquine
   - articles/Srimani_2022_ixazomib
   - articles/Srinivas_2019_efavirenz
