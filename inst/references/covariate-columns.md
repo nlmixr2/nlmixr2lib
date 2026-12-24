@@ -36625,38 +36625,16 @@ is the experimental condition itself, held constant for the whole solve.
 - **Example models:** `Kim_2019_sildenafil_dog.R` (in vivo Vmax/dose 0.219 1/h), `Kim_2019_sildenafil_dog_ivivc.R`, `Kim_2019_sildenafil_invitro.R` (in vitro Vmax/dose 0.124 1/h).
 - **Notes:** Sibling of `FORM_SILDENAFIL_SRFAST`, whose Notes apply here.
 
-### FORM_AL_IM_AH (**canonical for the intramuscular aluminium hydroxide adjuvant formulation indicator**)
-- **Description:** 1 = the aluminium-adjuvant dose was an intramuscular aluminium hydroxide formulation; 0 = any other adjuvant formulation. Per-dose-record indicator that selects the zero-order release duration `Tk0` of an adjuvant dose into the blood citrate compartment. Member of the `FORM_<drug>_<formulation>` one-hot family.
+### FORM_MIL12ABP_ALUM (**canonical for the alum-anchored mIL-12-ABP (mANK-101) versus free mIL-12-ABP formulation indicator**)
+- **Description:** 1 = alum-anchored murine IL-12-ABP complex (mANK-101: 5 ug mIL-12-ABP physiochemically linked to 50 ug aluminum hydroxide), 0 = unanchored free mIL-12-ABP protein. Per-subject / per-dose formulation indicator.
 - **Units:** (binary)
 - **Type:** binary
-- **Scope:** specific -- the aluminium-adjuvant release durations are specific to the Hartung aluminium PBTK model.
-- **Reference category:** 0 (subcutaneous aluminium hydroxide gel when all three `FORM_AL_*` indicators are 0; `Tk0 = 9652.51 h`, absorption rate 0.0024864/day).
+- **Scope:** specific
+- **Reference category:** 0 (unanchored free mIL-12-ABP protein).
 - **Source aliases:**
-  - `depot(type=7)` -- Hartung 2025 MLXTRAN `new_al_pk_018_dynamic.txt` (`Tk0_im_AH = 8620.69 h`, absorption rate 0.002784/day).
-- **Example models:** `Hartung_2025_aluminium_pbpk.R`.
-- **Notes:** Mutually exclusive with `FORM_AL_SC_AHSITU` and `FORM_AL_IM_AP`; no dose record may set more than one `FORM_AL_*` indicator to 1. Zero-order absorption durations were estimated from s.c./i.m. injection-site release data (Flarend 1997, McDougall 2016, Verdier 2005, Weisser 2019/2020) by linear regression with the intercept fixed at 100% absorption.
-
-### FORM_AL_SC_AHSITU (**canonical for the subcutaneous in-situ aluminium hydroxide adjuvant formulation indicator**)
-- **Description:** 1 = the aluminium-adjuvant dose was a subcutaneous aluminium hydroxide formulation prepared in situ; 0 = any other adjuvant formulation. Per-dose-record indicator selecting the zero-order release duration `Tk0`. Member of the `FORM_<drug>_<formulation>` one-hot family.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific -- see `FORM_AL_IM_AH`.
-- **Reference category:** 0 (subcutaneous aluminium hydroxide gel; `Tk0 = 9652.51 h`).
-- **Source aliases:**
-  - `depot(type=8)` -- Hartung 2025 MLXTRAN `new_al_pk_018_dynamic.txt` (`Tk0_sc_AHsitu = 2912.904 h`, absorption rate 0.0082392/day).
-- **Example models:** `Hartung_2025_aluminium_pbpk.R`.
-- **Notes:** Mutually exclusive with `FORM_AL_IM_AH` and `FORM_AL_IM_AP`; see `FORM_AL_IM_AH` Notes.
-
-### FORM_AL_IM_AP (**canonical for the intramuscular aluminium phosphate adjuvant formulation indicator**)
-- **Description:** 1 = the aluminium-adjuvant dose was an intramuscular aluminium phosphate formulation; 0 = any other adjuvant formulation. Per-dose-record indicator selecting the zero-order release duration `Tk0`. Member of the `FORM_<drug>_<formulation>` one-hot family.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific -- see `FORM_AL_IM_AH`.
-- **Reference category:** 0 (subcutaneous aluminium hydroxide gel; `Tk0 = 9652.51 h`).
-- **Source aliases:**
-  - `depot(type=9)` -- Hartung 2025 MLXTRAN `new_al_pk_018_dynamic.txt` (`Tk0_im_AP = 2185.792 h`, absorption rate 0.01098/day).
-- **Example models:** `Hartung_2025_aluminium_pbpk.R`.
-- **Notes:** Mutually exclusive with `FORM_AL_IM_AH` and `FORM_AL_SC_AHSITU`; see `FORM_AL_IM_AH` Notes.
+  - `TRT` -- treatment label in Mistry 2025 Supplement 5 `Figure2_data.csv` (`5ug mIL12/ABP+Alum SC` / `IT` vs `5ug mIL12/ABP SC` / `IT`).
+- **Example models:** `Mistry_2025_mANK101_mouse.R`.
+- **Notes:** Switches both the extravascular absorption rate constant (`ka,1` = 0.09 1/h free vs `ka,2` = 0.007 1/h alum-anchored) and apparent central volume (`V1/F` = 0.003 L free vs `V2/F` = 0.026 L alum-anchored) while sharing systemic disposition micro-constants (`ke`, `k12`, `k21`) across formulations and routes (SC in tumor-naive C57BL/6 mice and IT in MC38 tumor-bearing C57BL/6 mice; Mistry 2025 Supplementary Table S2).
 
 ### STUDY_FIH_MAD (**canonical for the GLPG1690 first-in-human multiple-ascending-dose study-part indicator**)
 - **Description:** 1 = record from the multiple-ascending-dose (MAD) part of the GLPG1690 first-in-human study NCT02179502 (healthy male volunteers; 150 mg twice daily, 600 mg or 1000 mg once daily for 14 days), 0 = any other study or study part. Subject-level (time-fixed).
