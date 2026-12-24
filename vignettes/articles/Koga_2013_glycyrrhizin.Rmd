@@ -1,0 +1,270 @@
+---
+title: "Glycyrrhizic acid diethyl ester biliary PK (Koga 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Glycyrrhizic acid diethyl ester biliary PK (Koga 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Koga 2013 studied glycyrrhizic acid diethyl ester (GZ-DE), a diethyl-ester
+prodrug of the poorly absorbed compound glycyrrhizic acid (GZ), in male
+Sprague-Dawley rats with a cannulated common bile duct. After an intravenous
+bolus of GZ-DE (GZ-equivalent dose 2 mg per rat), both the prodrug GZ-DE and its
+hydrolysis product GZ appear in bile; their biliary concentration-time profiles
+(Figure 2) were each fitted with a biexponential,
+$C = A\,e^{-\alpha t} + B\,e^{-\beta t}$ (Eq. 1), using the non-linear
+least-squares program MULTI. Table 1 reports the macro-constants $A$, $\alpha$,
+$B$, $\beta$ and the derived AUC, terminal half-life and total clearance for each
+analyte.
+
+The paper fitted GZ-DE and GZ as two *independent* biexponentials (there is no
+estimated parent-to-metabolite conversion flux), so the two analytes are packaged
+as two separate model files, both linked to this article:
+
+* `Koga_2013_glycyrrhizicAcidDiethylEster_rat` -- the dosed prodrug.
+* `Koga_2013_glycyrrhizicAcid_rat` -- the GZ that appears in bile.
+
+Each biexponential is re-expressed in the equivalent two-compartment
+micro-constant form. Because the fitted concentration is measured in **bile**,
+the volume and rate constants are **apparent, bile-referenced** quantities, not
+physiologic plasma disposition parameters.
+
+* GZ-DE model citation: `r rxode2::rxode(readModelDb("Koga_2013_glycyrrhizicAcidDiethylEster_rat"))$reference`
+* Article: [Drug Des Devel Ther. 2013;7:1235-1243](https://doi.org/10.2147/DDDT.S51638)
+
+```{r descriptions, echo = FALSE, results = "asis"}
+cat("* GZ-DE model description: ",
+    rxode2::rxode(readModelDb("Koga_2013_glycyrrhizicAcidDiethylEster_rat"))$description,
+    "\n\n")
+cat("* GZ model description: ",
+    rxode2::rxode(readModelDb("Koga_2013_glycyrrhizicAcid_rat"))$description,
+    "\n")
+```
+
+# Population
+
+The model is based on three in vivo experiments in male Sprague-Dawley rats
+(7 weeks old at purchase, 240-265 g at dosing; Hokuriku University, Japan). The
+animals were fasted (water only) for 12 h, anaesthetised with urethane, and the
+common bile duct was cannulated with PE10 tubing. GZ-DE propylene glycol solution
+(23.85 mg/mL, equivalent to GZ 20 mg/mL) was injected as a 2 mg GZ-equivalent IV
+bolus over 30 s via the right subclavian vein, and bile was collected serially to
+8 h. GZ-DE and GZ in bile were quantified by HPLC-UV at 254 nm. Pharmacokinetic
+parameters (Table 1) are the mean +/- SD of the three experiments (Koga 2013,
+Methods and Table 1).
+
+The population metadata are available programmatically, e.g.
+`readModelDb("Koga_2013_glycyrrhizicAcidDiethylEster_rat")()$population`.
+
+# Source trace
+
+The macro-constants are read directly from Koga 2013 Table 1 (IV GZ-DE, GZ dose
+2 mg per rat). The two-compartment micro-constants in each `ini()` are derived
+from them with the standard IV-bolus relations, using the GZ-equivalent dose
+$D = 2000\ \mu g$ and the apparent central volume $v_c = D / (A + B)$:
+
+$$k_{21} = \frac{A\beta + B\alpha}{A + B}, \quad
+k_{10} = \frac{\alpha\beta}{k_{21}}, \quad
+k_{12} = \alpha + \beta - k_{21} - k_{10}.$$
+
+| Analyte | Quantity | Value | Source |
+|---|---|---|---|
+| GZ-DE | $A$ | 28964 ug/mL | Table 1 |
+| GZ-DE | $\alpha$ | 4.56 /h | Table 1 |
+| GZ-DE | $B$ | 37.5 ug/mL | Table 1 |
+| GZ-DE | $\beta$ | 0.245 /h | Table 1 |
+| GZ-DE | AUC | 6502 ug*h/mL | Table 1 (validation target) |
+| GZ-DE | t1/2,beta | 2.63 h | Table 1 (validation target) |
+| GZ-DE | CLtotal | 0.26 mL/h | Table 1 (see Errata) |
+| GZ | $A$ | 3470 ug/mL | Table 1 |
+| GZ | $\alpha$ | 3.35 /h | Table 1 |
+| GZ | $B$ | 36.0 ug/mL | Table 1 |
+| GZ | $\beta$ | 0.148 /h | Table 1 |
+| GZ | AUC | 1278 ug*h/mL | Table 1 (validation target) |
+| GZ | t1/2,beta | 4.68 h | Table 1 (validation target) |
+| GZ | CLtotal | 1.56 mL/h | Table 1 (validation target) |
+| both | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Eq. 1 biexponential, re-expressed as 2-cmt |
+
+# Simulation
+
+Both models are typical-value (mean-data least-squares) fits with no
+between-subject variability, so a single deterministic solve reproduces each
+published profile. Each model is dosed with its 2 mg (2000 ug) GZ-equivalent IV
+bolus into `central`.
+
+```{r simulate}
+dose_ug <- 2000
+tgrid <- seq(0, 8, by = 0.1)
+
+solve_analyte <- function(model_name) {
+  mod <- readModelDb(model_name)
+  ev <- rxode2::et(amt = dose_ug, cmt = "central", time = 0)
+  ev <- rxode2::et(ev, tgrid)
+  rxode2::rxSolve(mod, events = ev, returnType = "data.frame")
+}
+
+sim_gzde <- solve_analyte("Koga_2013_glycyrrhizicAcidDiethylEster_rat")
+sim_gz   <- solve_analyte("Koga_2013_glycyrrhizicAcid_rat")
+
+# Back-extrapolated t=0 biliary concentration must equal A + B.
+structural <- tibble::tibble(
+  Analyte = c("GZ-DE", "GZ"),
+  `Cc(0) simulated` = c(sim_gzde$Cc[sim_gzde$time == 0],
+                        sim_gz$Cc[sim_gz$time == 0]),
+  `A + B (Table 1)` = c(28964 + 37.5, 3470 + 36.0)
+)
+knitr::kable(structural, digits = 1,
+             caption = "Structural check: back-extrapolated t=0 biliary concentration vs the biexponential intercept A + B.")
+```
+
+# Replicate published figure
+
+```{r figure-2, fig.cap = "Replicates Figure 2 of Koga 2013: bile GZ-DE (A) and GZ (B) concentration-time profiles after IV GZ-DE. Lines are the packaged model; points are the concentrations stated numerically in the Results text."}
+curves <- dplyr::bind_rows(
+  dplyr::mutate(sim_gzde, Analyte = "GZ-DE concentration (ug/mL)"),
+  dplyr::mutate(sim_gz,   Analyte = "GZ concentration (ug/mL)")
+) |>
+  dplyr::filter(time >= 0.5)
+
+# Concentrations stated numerically in Koga 2013 Results (Figure 2 points).
+obs_pts <- tibble::tribble(
+  ~Analyte,                          ~time, ~Cc,
+  "GZ-DE concentration (ug/mL)",     0.5,   2744,
+  "GZ-DE concentration (ug/mL)",     1.0,   390,
+  "GZ concentration (ug/mL)",        0.5,   684
+)
+
+ggplot(curves, aes(time, Cc)) +
+  geom_line() +
+  geom_point(data = obs_pts, shape = 1, size = 2.5) +
+  facet_wrap(~Analyte, scales = "free_y") +
+  labs(x = "Time (hour)", y = "Concentration (ug/mL)",
+       caption = "Replicates Figure 2 of Koga 2013.") +
+  theme_bw()
+```
+
+# PKNCA validation
+
+NCA is run separately for each analyte and compared against Koga 2013 Table 1.
+The cleanly tabulated, directly comparable quantities are the area under the
+curve (`aucinf.obs`), the terminal half-life (`half.life`), and the total
+clearance (`cl.obs` = dose / AUC).
+
+```{r pknca-helper}
+run_nca <- function(sim, label) {
+  conc <- sim |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(id = 1L, treatment = label) |>
+    dplyr::select(id, time, Cc, treatment)
+  dose_df <- data.frame(id = 1L, time = 0, amt = dose_ug, treatment = label)
+  conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+  intervals <- data.frame(start = 0, end = Inf,
+                          aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  res
+}
+
+nca_gzde <- run_nca(sim_gzde, "GZ-DE")
+nca_gz   <- run_nca(sim_gz,   "GZ")
+```
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~aucinf.obs, ~half.life, ~cl.obs,
+  "GZ-DE",    6502,        2.63,       0.26,
+  "GZ",       1278,        4.68,       1.56
+)
+
+cmp <- dplyr::bind_rows(
+  nlmixr2lib::ncaComparisonTable(
+    simulated = nca_gzde,
+    reference = dplyr::filter(published, treatment == "GZ-DE"),
+    by = "treatment",
+    units = c(aucinf.obs = "ug*h/mL", half.life = "h", cl.obs = "mL/h"),
+    tolerance_pct = 20
+  ),
+  nlmixr2lib::ncaComparisonTable(
+    simulated = nca_gz,
+    reference = dplyr::filter(published, treatment == "GZ"),
+    by = "treatment",
+    units = c(aucinf.obs = "ug*h/mL", half.life = "h", cl.obs = "mL/h"),
+    tolerance_pct = 20
+  )
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA (Koga 2013 Table 1). * differs from reference by >20%.",
+  align = "l"
+)
+```
+
+The simulated AUC reproduces Table 1 to within 0.1% for both analytes, and the GZ
+half-life and clearance match exactly. The GZ-DE half-life (ln2 / beta = 2.83 h)
+is ~7% above the tabulated 2.63 h; this is the expected gap between
+ln2 / mean(beta) and the mean of the three individual half-lives the authors
+tabulated. See Errata for the GZ-DE clearance row.
+
+# Assumptions and deviations
+
+- **Biliary, not plasma, concentrations.** The fitted "concentration" is the
+  GZ-DE or GZ concentration in bile (Table 1, Figure 2), not plasma. The
+  two-compartment volume and rate constants are therefore **apparent,
+  bile-referenced** quantities with no physiologic plasma interpretation. The
+  apparent central volumes are sub-millilitre (0.069 mL for GZ-DE, 0.57 mL for
+  GZ) precisely because biliary concentrations are very high relative to the
+  administered mass.
+
+- **Biexponential re-expressed as two compartments.** Koga 2013 reports only the
+  macro-constants $A$, $\alpha$, $B$, $\beta$ (Table 1). The maintainers derived
+  the two-compartment micro-constants ($v_c$, $k_{10}$, $k_{12}$, $k_{21}$)
+  algebraically from them using the standard IV-bolus relations, with the
+  apparent central volume referenced to the back-extrapolated t=0 biliary
+  concentration $A + B$ and the stated GZ-equivalent dose of 2000 ug. The full
+  arithmetic is recorded next to each `ini()` entry. An IV bolus into `central`
+  reproduces the published biexponential exactly.
+
+- **GZ fitted independently of GZ-DE.** The authors fitted the bile GZ profile as
+  its own biexponential referenced to the same 2 mg GZ-equivalent dose, not as a
+  metabolite formed from a GZ-DE conversion flux. The GZ model is therefore coded
+  as its own IV-bolus two-compartment system and is simulated with its own dose
+  into its own `central`, rather than being driven by the GZ-DE model. A
+  mechanistic parent-to-metabolite conversion rate was not estimated in the paper
+  and is not introduced here.
+
+- **No IIV and no residual-error model.** Table 1 reports between-experiment
+  standard deviations on the macro-constants (n = 3), but no mixed-effects
+  between-subject variability and no residual-error model were fitted (the data
+  are mean profiles fitted by least squares with MULTI). The packaged models
+  carry typical values only, with no etas and `propSd` fixed at 0.
+
+- **GZ-DE CLtotal inconsistency in the source.** Table 1 lists the GZ-DE total
+  clearance as 0.26 mL/h, but dose / AUC from the same Table 1 row is
+  2000 / 6502 = 0.31 mL/h, which is what the packaged model and the NCA
+  comparison reproduce. The 0.26 mL/h value appears to be an internal
+  inconsistency in the published table; the GZ CLtotal (1.56 mL/h) is consistent
+  with dose / AUC and is reproduced exactly.
+
+- **Non-model aspects of the paper.** The paper's gastrointestinal-absorption
+  arms (intraduodenal, intraileal, oral GZ-DE; Figure 3) report only cumulative
+  amounts excreted into bile and bioavailability fractions, with no compartmental
+  model fitted, and the in-vitro stability study (Figure 4) characterises
+  chemical hydrolysis of GZ-DE in buffers (first-order disappearance, zero-order
+  GZ production) rather than disposition in an organism. Only the intravenous
+  two-compartment disposition models (Table 1) are packaged.
+
+- **No correction notice** for Koga 2013 was found as of 2026-12-24.

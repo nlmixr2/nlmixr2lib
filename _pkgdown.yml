@@ -4628,6 +4628,10 @@ navbar:
         href: articles/Sadaf_2024_glutamine.html
       - text: "Glycopyrronium (Bartels 2021)"
         href: articles/Bartels_2021_indacaterol_glycopyrronium_mometasone.html
+      - text: "GlycyrrhizicAcid rat (Koga 2013)"
+        href: articles/Koga_2013_glycyrrhizin.html
+      - text: "GlycyrrhizicAcidDiethylEster rat (Koga 2013)"
+        href: articles/Koga_2013_glycyrrhizin.html
       - text: "Gprc5dbcmacart 41BB invitro (Su 2025)"
         href: articles/Su_2025_dual_targeted_cart.html
       - text: "Gprc5dbcmacart CD28 invitro (Su 2025)"
@@ -13103,6 +13107,7 @@ articles:
   - articles/Koele_2025_bedaquiline_QTc
   - articles/Koele_2025_btz043
   - articles/Koenig_2025_cefiderocol
+  - articles/Koga_2013_glycyrrhizin
   - articles/Koh_2025_aspirin
   - articles/Kohl_2010_posaconazole
   - articles/Koller_2021_indocyanineGreen_pbpk
