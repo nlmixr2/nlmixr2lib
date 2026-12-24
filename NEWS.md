@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ubezio 2008 cyclophosphamide + doxorubicin tumour cell kill and resistance ([doi:10.1186/1471-2407-8-201](https://doi.org/10.1186/1471-2407-8-201)) -- women with large operable breast cancer on pre-operative chemotherapy.
+- Add Megarbane 2007 insulin overdose toxicokinetics/toxicodynamics ([doi:10.1186/cc6168](https://doi.org/10.1186/cc6168)) -- adults with intentional insulin self-poisoning.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
