@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hou 2010 mangiferin ([PMID:20806037](https://pubmed.ncbi.nlm.nih.gov/20806037/)) -- preclinical (rat) intravenous two-compartment plasma PK.
+- Add de Sousa 2010 hepatitis B / hepatitis delta virus dynamics with lamivudine and interferon therapy ([doi:10.1371/journal.pone.0012512](https://doi.org/10.1371/journal.pone.0012512)) -- simulated adults with HBV/HDV co-infection or super-infection.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
