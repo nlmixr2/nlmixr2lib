@@ -5978,45 +5978,45 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Example models:** `Jakobsson_2026_velsecorat.R`.
 - **Notes:** Ratified by the maintainers 2026-11-20 (PMC13245144). `active` is the indicator derived in `model()` from the dose covariate, not an input column.
 
-### logit_tr_awake_deep, logit_tr_awake_moderate, logit_tr_awake_light, logit_tr_awake_rescue, logit_tr_light_deep, logit_tr_light_moderate, logit_tr_light_awake, logit_tr_light_rescue, logit_tr_moderate_deep, logit_tr_moderate_light, logit_tr_moderate_awake, logit_tr_deep_moderate, logit_tr_deep_light, logit_tr_deep_awake (**canonical multinomial-logit intercepts of a discrete-time Markov model of sedation states**)
+### llam_adaneg, llam_adapos, lam_adaneg, lam_adapos (**canonical log-transformed Poisson rates of the log2 ADA titer in the latent states of an anti-drug-antibody hidden Markov model**)
 - **Type:** paper-named-param
-- **Role:** Log relative probability, without drug, of moving from the first-named sedation state to the second at one scoring versus staying in the first. The states are `awake` (not sedated), `light`, `moderate`, `deep` and the absorbing `rescue`; within a row `p_tr_<from>_<from> = 1 / (1 + sum exp(g))` and `p_tr_<from>_<to> = exp(g) * p_tr_<from>_<from>`, where `g` is the intercept plus drug, covariate and random-effect terms.
+- **Role:** Poisson rate of the emitted log2 anti-drug-antibody (ADA) titer step count in the ADA-negative latent states (`lam_adaneg`) and in the ADA-positive latent state (`lam_adapos`) of a discrete-time ADA hidden Markov model; `lam_<state> = exp(llam_<state> + ... + etallam_<state>)`. Unitless (a rate per assessment on the log2 titer scale).
 - **Source aliases:**
-  - `G41`, `G42`, `G43`, `G46`, `G31`, `G32`, `G34`, `G36`, `G21`, `G23`, `G24`, `G12`, `G13`, `G14` (first digit previous RCMOAA state, second current; 4 = awake, 3 = light, 2 = moderate, 1 = deep, 6 = rescue) -- Zhou 2021 (Clin Transl Sci 14:1554) Table 1 and Figure S1.
-- **Example models:** `Zhou_2021_remimazolam_moaas.R`.
-- **Notes:** Ratified by the maintainers 2026-12-07. States are spelled out rather than numbered so the name reads without the scale's coding. A model with other states extends the family with its own state words. The derived per-scoring probabilities are output as `p_tr_<from>_<to>` (staying: `p_tr_<s>_<s>`).
+  - `LAM1`, `TVLAM1` = THETA(1) -> `llam_adaneg`; `LAM2`, `TVLAM2` = THETA(2) -> `llam_adapos` -- Leisegang 2024 Table 2 ('ADA titers in ...') and supplement File S1.
+- **Example models:** `Leisegang_2024_satralizumab.R` (`lam_adaneg` fixed 0.001 in both ADA-negative states; `lam_adapos` 2.97 with IIV and an exponential exposure effect; titer right-censored at 10).
+- **Notes:** Ratified by the maintainers 2026-12-24 (PMC11646947). The `_adaneg` / `_adapos` suffixes reuse the state words of the continuous-time `s_adaneg` / `s_adapos` states. A Poisson rate, not a titer: the observed titer is the separate output `ada_titer`.
 
-### p_tr_moderate_rescue, p_tr_deep_rescue (**canonical fixed per-scoring rescue probabilities outside the multinomial logit**)
+### lthalf_autocorr, thalf_autocorr (**canonical log-transformed half-life of the auto-correlation damping of hidden-Markov transitions between serial observations**)
 - **Type:** paper-named-param
-- **Role:** Probability of moving to the absorbing rescue state from moderate or deep sedation at one scoring, held fixed at the observed frequency and added outside the softmax of that row.
+- **Role:** Half-life (time) of the factor `1 - exp(-T_PREVOBS * log(2) / thalf_autocorr)` that multiplies the per-record transition probabilities of a discrete-time hidden Markov model, so that two closely spaced observations are less likely to straddle a transition. Large gaps give a factor of 1.
 - **Source aliases:**
-  - `P26 = 9/7823`, `P16 = 1/2438` -- Zhou 2021 Figure S1 ('fixed probability based on the observations').
-- **Example models:** `Zhou_2021_remimazolam_moaas.R`.
-- **Notes:** Ratified by the maintainers 2026-12-07. Because they sit outside the softmax, the source rows sum to 1 plus this probability; the founding model normalises the row for its ordinal endpoint.
+  - THETA(7), 'Half-life on probability of not transitioning between serial observations (auto-correlation)' -- Leisegang 2024 Table 2; `*(1-EXP(-DIFF*LOG(2)/THETA(7)))` in supplement File S1.
+- **Example models:** `Leisegang_2024_satralizumab.R` (10.2 days; driven by `T_PREVOBS`).
+- **Notes:** Ratified by the maintainers 2026-12-24 (PMC11646947). Spelled with the register's `thalf` token (cf. `lcl_exp_thalf`).
 
-### emax_trdown, emax_trup (**canonical Emax drug terms shared by all downward or all upward Markov transitions**)
+### logitp_init_adaneg, p_init_adaneg (**canonical logit-transformed initial probability of the transient ADA-negative state of an anti-drug-antibody hidden Markov model**)
 - **Type:** paper-named-param
-- **Role:** Maximum drug effect on the transition logits, entering as `emax * U / (1 + U)` with `U` the (interaction-adjusted) normalised effect-site concentration: added to every downward (deeper-sedation) logit (`emax_trdown`) and subtracted from every upward (recovery) logit (`emax_trup`). Unitless, on the logit scale.
+- **Role:** Probability that a subject starts in the transient ADA-negative latent state (able to develop ADA) rather than in an absorbing non-ADA-developer state; `p_init_adaneg = expit(logitp_init_adaneg + ...)`.
 - **Source aliases:**
-  - `EMAX1` (THETA(2), 'Emax for remimazolam, downward transitions'), `EMAX2` (THETA(21), 'upward transitions') -- Zhou 2021 Table 1 and Figure S1.
-- **Example models:** `Zhou_2021_remimazolam_moaas.R`.
-- **Notes:** Ratified by the maintainers 2026-12-07.
+  - `DELTA1`, `TVDELTA1` = THETA(3), 'Probability of starting in transient ADA negative' -- Leisegang 2024 Table 2 and supplement File S1.
+- **Example models:** `Leisegang_2024_satralizumab.R` (65.2% at BMI 24.22 kg/m^2, linear BMI effect on the logit).
+- **Notes:** Ratified by the maintainers 2026-12-24 (PMC11646947). The complement is the probability of the absorbing state; direct entry into the ADA-positive state is zero in the founding model.
 
-### etalogit_trdown, etalogit_trup (**canonical random effects shared by the downward or upward Markov transition logits**)
+### logitp_neg_pos, logitp_pos_neg, p_neg_pos, p_pos_neg, lthalf_neg_pos, thalf_neg_pos (**canonical per-record transition probabilities between the transient ADA-negative and ADA-positive states of an anti-drug-antibody hidden Markov model**)
 - **Type:** paper-named-param
-- **Role:** Subject-level additive random effect on the logit scale, one shared by the downward transition logits and one by the upward ones. Declared in the model's `paper_specific_etas` because no single fixed effect pairs with it.
+- **Role:** Per-record probabilities of moving from the transient ADA-negative to the transient ADA-positive latent state (`p_neg_pos`) and back (`p_pos_neg`) in a discrete-time ADA hidden Markov model, parameterised on the logit scale. `lthalf_neg_pos` is the log half-life of a time decline of `p_neg_pos` in which the logit falls by `log(2) / thalf_neg_pos` per unit time since the first dose (the odds halve every `thalf_neg_pos`).
 - **Source aliases:**
-  - `ETA(3)` (downward: G43, G32, G21), `ETA(4)` (upward: G34, G23, G24, G12) -- Zhou 2021 Figure S1 and Table 1 ('IIV on downward transitions', '+/-0.453').
-- **Example models:** `Zhou_2021_remimazolam_moaas.R`.
-- **Notes:** Ratified by the maintainers 2026-12-07.
+  - `GAMMA(1,2)`, `TVG12` = THETA(4) -> `logitp_neg_pos`; `G12HL`, `TVG12HL` = THETA(6) -> `lthalf_neg_pos`; `GAMMA(2,1)`, `TVG21` = THETA(5) -> `logitp_pos_neg` -- Leisegang 2024 Table 2 and supplement File S1.
+- **Example models:** `Leisegang_2024_satralizumab.R` (21.6% at time 0 with a 270-day half-life; 15.5% constant; one step = one ADA assessment).
+- **Notes:** Ratified by the maintainers 2026-12-24 (PMC11646947). The probability is per record of the chain, not per unit time, so the step must be stated in the model's `description`. Distinct from the multistate `logit_tr_<from>_<to>` family, whose states are clinical scores, and from the continuous-time rate constants of `s_adaneg` / `s_adapos` models.
 
-### e_age_logit_trup, e_placebo_logit_trrescue (**canonical covariate shifts on the upward or rescue Markov transition logits**)
+### e_bmi_logitp_init_adaneg, e_bmi_thalf_neg_pos, e_cav_thalf_neg_pos, e_bmi_logitp_pos_neg, e_cav_lam_adapos, e_lam_adapos_logitp_pos_neg (**canonical covariate and titer-feedback effects on the parameters of an anti-drug-antibody hidden Markov model**)
 - **Type:** paper-named-param
-- **Role:** `e_age_logit_trup` is the slope of a scaled age term added to every upward transition logit (`e_age_logit_trup * (AGE - 54) / 54` in the founding model); `e_placebo_logit_trrescue` is an additive shift on the rescue logits for placebo subjects (`* PLACEBO`).
+- **Role:** Effects on the transformed parameters of a discrete-time ADA hidden Markov model. `e_bmi_logitp_init_adaneg` and `e_bmi_logitp_pos_neg` are linear BMI effects on the logits (per kg/m^2 from the centre); `e_bmi_thalf_neg_pos` and `e_cav_thalf_neg_pos` are exponential effects on `thalf_neg_pos`; `e_cav_lam_adapos` is an exponential exposure effect on `lam_adapos`; `e_lam_adapos_logitp_pos_neg` is a linear feedback of the individual titer rate (`lam_adapos` minus its typical value) on `logit(p_pos_neg)`.
 - **Source aliases:**
-  - `SLOPE` (THETA(23), 'Slope of age effect on upward transitions'), THETA(22) ('Placebo dropout') -- Zhou 2021 Table 1 and Figure S1.
-- **Example models:** `Zhou_2021_remimazolam_moaas.R`.
-- **Notes:** Ratified by the maintainers 2026-12-07.
+  - THETA(9) DELTA1BMI, THETA(10) G12HLBMI, THETA(11) G12HLEXPO, THETA(13) G21BMI, THETA(12) LAM2EXPO, THETA(8) (LAM2 - THETA(2)) -- Leisegang 2024 Table 2 and supplement File S1.
+- **Example models:** `Leisegang_2024_satralizumab.R` (exposure as the 28-day AUC `CAV * 28 / 1000` in mg*day/mL centred at 1.42; BMI centred at 24.22 kg/m^2).
+- **Notes:** Ratified by the maintainers 2026-12-24 (PMC11646947). Follows the `e_<covariate>_<parameter>` pattern; the `e_lam_adapos_` effect is driven by a model quantity rather than a covariate column, as `e_rbase_kin_circ_famp1` is.
 
 ### ratio_cord_central (**canonical bare umbilical-cord : central (maternal plasma) concentration ratio**)
 - **Type:** paper-named-param

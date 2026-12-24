@@ -3669,12 +3669,19 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Jakobsson_2026_velsecorat.R`.
 - **Notes:** Ratified by the maintainers 2026-11-20 (PMC13245144). A model carrying this state is simulation-only: the latent path is a random draw rather than being marginalised by the forward recursion, so an nlmixr2 fit of it would use the wrong likelihood. Distinct from the continuous-time `s_<state>` multistate namespace, whose states are probabilities solved as ODEs.
 
-### state_dysmenorrhea, state_nonmenstrual_pelvic_pain (**canonical simulated responder state of a discrete-time Markov chain for dysmenorrhea / nonmenstrual pelvic pain**)
+### state_ada (**canonical latent state of a three-state anti-drug-antibody hidden Markov model**)
 - **Type:** compartment
-- **Role:** Simulated monthly state of a three-state discrete-time first-order Markov chain for the endometriosis co-primary pain end points: 0 = nonresponder, 1 = responder, 2 = dropped out (absorbing). `state_dysmenorrhea` is the dysmenorrhea chain and `state_nonmenstrual_pelvic_pain` the nonmenstrual pelvic pain chain. Carried from record to record with `state_prev_<endpoint> <- lag(state_<endpoint>)` and moved with `rxunif()` draws against the transition probabilities; each record is one monthly step. Not an ODE state; returned as an output column.
-- **Source aliases:** `DV` with `CMT = 3` (DYS) or `CMT = 4` (NMPP) and the previous value `PREVDV` in the Winzenborg 2020 control stream (0 = non-response, 1 = response, 2 = dropout).
-- **Example models:** `Winzenborg_2020_elagolix.R` (elagolix; the two chains share only correlated between-subject variability on their nonresponder -> responder logits).
-- **Notes:** A model carrying these states is simulation-only, like `state_low`: the path is a random draw, so an nlmixr2 fit would need the previous observed state as data instead. The endpoint token is spelled out, matching the `DYSMENORRHEA_PAIN_BL` / `NONMENSTRUAL_PELVIC_PAIN_BL` baseline covariates. The same model also returns the full monthly transition matrix of each chain as `p<from><to>_dysmenorrhea` / `p<from><to>_nonmenstrual_pelvic_pain` (the `p<from><to>` form of `Yu_2024_cotadutide.R`), from which expected state occupancy can be computed exactly. Distinct from the continuous-time `s_<state>` occupancy probabilities.
+- **Role:** Simulated latent state of a discrete-time ADA hidden Markov chain: 1 = transient ADA negative, 2 = transient ADA positive, 3 = absorbing non-ADA developer. Carried from record to record with `state_prev <- lag(state_ada)` and switched with an `rxunif()` draw against the per-record transition probabilities. Not an ODE state and not observed; returned as an output column for inspecting simulated latent paths.
+- **Source aliases:** `HMS` (Leisegang 2024 supplement File S1 simulation block; Markov states of Figure 1).
+- **Example models:** `Leisegang_2024_satralizumab.R`.
+- **Notes:** Ratified by the maintainers 2026-12-24 (PMC11646947). A model carrying this state is simulation-only, as for `state_low`. Distinct from the continuous-time `s_adaneg` / `s_adapos` probabilities, which are solved as ODEs, and from the binary output `ada_status`.
+
+### ada_titer (**canonical simulated log2 anti-drug-antibody titer output**)
+- **Type:** compartment
+- **Role:** Simulated anti-drug-antibody titer on the log2 step scale, an integer count drawn in `model()` from a Poisson distribution with the current latent state's rate (`rxpois()`), right-censored at the assay's top step (10 in the founding model). Zero is an ADA-negative sample.
+- **Source aliases:** `DV`, `SDV2` (Leisegang 2024 supplement File S1; 'ADA titers', log(2) scale).
+- **Example models:** `Leisegang_2024_satralizumab.R`.
+- **Notes:** Ratified by the maintainers 2026-12-24 (PMC11646947). An OUTPUT. The input covariate `ADA_TITER` is an observed titer column; `ada_status` is a binary status endpoint. Because the value is drawn in `model()`, a model emitting it has no residual-error line for it and is simulation-only.
 
 ### fvcpp (**canonical FVC percent predicted**)
 - **Type:** compartment
