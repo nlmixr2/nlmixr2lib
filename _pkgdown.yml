@@ -7064,6 +7064,10 @@ navbar:
         href: articles/Cortez_2015_nevirapine.html
       - text: "Nevirapine rat la2 (Cortez 2015)"
         href: articles/Cortez_2015_nevirapine.html
+      - text: "Nicardipine longrange (Shityakov 2013)"
+        href: articles/Shityakov_2013_nicardipine_cyclodextrin.html
+      - text: "Nicardipine shortrange (Shityakov 2013)"
+        href: articles/Shityakov_2013_nicardipine_cyclodextrin.html
       - text: "Nickel (Skip 2014)"
         href: articles/Skip_2014_metal_toxicokinetics.html
       - text: "Niclosamide hamster (Kim 2024)"
@@ -14261,6 +14265,7 @@ articles:
   - articles/Shin_2014_sevoflurane
   - articles/Shin_2017_levetiracetam
   - articles/Shinha_2020_irinotecan_invitro
+  - articles/Shityakov_2013_nicardipine_cyclodextrin
   - articles/Shoji_2011_pregabalin
   - articles/Shoji_2016_cefepime
   - articles/Shoji_2017_fosdagrocorat_oc
