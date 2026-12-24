@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Dubbelboer 2025 amoxicillin IV, PO, and slow-release SC population PK ([doi:10.1111/jvp.70003](https://doi.org/10.1111/jvp.70003)) -- healthy neutered domestic cats (`Dubbelboer_2025_amoxicillin_cat`).
+- Add Armeni 2025 oat avenanthramides and avenacosides ([doi:10.1186/s12937-025-01204-7](https://doi.org/10.1186/s12937-025-01204-7)) -- healthy adults; 14 single-compound, two-absorption-compartment PK fits (seven oat biomarkers in liquid and solid matrices).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
