@@ -5389,14 +5389,28 @@ State variables specific to the Cardilin combination radiation + radiosensitizer
 - **Type:** compartment
 - **Role:** Free-virus / virion pool (Neumann state V); produced by productively-infected cells (drug-inhibited via the combination antiviral effect) and cleared first-order; the log10 of this state is the viral-load output.
 - **Source aliases:** none.
-- **Example models:** `Wang_2018_daclatasvir_asunaprevir.R`, `Kim_2024_islatravir.R` (infectious HIV-1 virions of an eight-state T-cell plus macrophage viral dynamics model; the non-infectious virions are the paper-specific `virus_noninfectious`).
+- **Example models:** `Wang_2018_daclatasvir_asunaprevir.R`, `Kim_2024_islatravir.R` (infectious HIV-1 virions of an eight-state T-cell plus macrophage viral dynamics model; the non-infectious virions are the paper-specific `virus_noninfectious`), `Rong_2010_telaprevir.R` (drug-sensitive / wild-type free virions of a two-strain HCV model; the drug-resistant virions are `virus_resistant`).
+
+### virus_resistant (**canonical drug-resistant free-virus / virion pool**)
+- **Type:** compartment
+- **Role:** Free-virus / virion pool of the drug-resistant (mutant) strain in a two-strain viral-dynamics model; produced by resistant-strain-infected cells plus a mutation inflow from the drug-sensitive strain, cleared first-order. The plain `virus` compartment carries the drug-sensitive (wild-type) strain, which dominates before treatment.
+- **Source aliases:** `Vr` -- Rong 2010 Eq. (1).
+- **Example models:** `Rong_2010_telaprevir.R` (founding example; telaprevir-resistant HCV, all single and double protease-inhibitor-resistance mutants lumped into one strain).
+- **Notes:** Ratified by the maintainers 2026-12-24 (PMC3033690) alongside `infected_resistant`. Mirrors the `virus` / `virus_noninfectious` pattern (base name = the pre-treatment-dominant primary strain, suffixed sibling = the variant) rather than introducing a symmetric `virus_sensitive`, so the single-strain canonical `virus` is reused for the wild-type strain. The resistance axis is already spelled out across model classes (`tumor_sensitive` / `tumor_resistant`, `bact_susceptible` / `bact_resistant`); this extends it to the viral-dynamics `virus` pool.
 
 ### infected (**canonical productively-infected cells**)
 - **Type:** compartment
 - **Role:** Productively-infected hepatocytes (Neumann state I); produced by infection of target cells by free virus and lost first-order at rate delta.
 - **Source aliases:** none.
-- **Example models:** `Wang_2018_daclatasvir_asunaprevir.R`.
+- **Example models:** `Wang_2018_daclatasvir_asunaprevir.R`, `Rong_2010_telaprevir.R` (cells infected with the drug-sensitive / wild-type strain of a two-strain HCV model; cells infected with the resistant strain are `infected_resistant`).
 - **Notes:** The uninfected target-cell state reuses the existing canonical `target` compartment.
+
+### infected_resistant (**canonical cells infected with the drug-resistant strain**)
+- **Type:** compartment
+- **Role:** Productively-infected cells carrying the drug-resistant (mutant) strain in a two-strain viral-dynamics model; produced by infection of target cells by resistant free virus and lost first-order at rate delta. The plain `infected` compartment carries cells infected with the drug-sensitive (wild-type) strain.
+- **Source aliases:** `Ir` -- Rong 2010 Eq. (1).
+- **Example models:** `Rong_2010_telaprevir.R` (founding example; hepatocytes infected with telaprevir-resistant HCV).
+- **Notes:** Ratified by the maintainers 2026-12-24 (PMC3033690) alongside `virus_resistant`; see that entry for the base-name / suffixed-sibling rationale.
 
 ---
 
