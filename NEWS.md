@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Namakshenas 2026 thermosensitive liposomal doxorubicin hyperthermia-triggered tumor delivery QSP ([doi:10.1080/10717544.2026.2670077](https://doi.org/10.1080/10717544.2026.2670077)) -- murine solid-tumor model with L-DAN / MCF-7 / MDA-468 cellular uptake.
+- Add Prunella 2026 amikacin neonatal PBPK + eco-evolutionary PD QSP ([doi:10.1038/s41746-026-02558-w](https://doi.org/10.1038/s41746-026-02558-w)) -- neonates with suspected sepsis (representative extremely-preterm neonate).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

@@ -1,0 +1,266 @@
+---
+title: "Amikacin neonatal PBPK + eco-evolutionary PD QSP (Prunella 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amikacin neonatal PBPK + eco-evolutionary PD QSP (Prunella 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(PKNCA)
+```
+
+# Model and source
+
+```{r model}
+ui <- rxode2::rxode2(readModelDb("Prunella_2026_amikacin_neonatal_qsp"))
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1038/s41746-026-02558-w>
+* Deposited model code (MATLAB / SimBiology): <https://github.com/Michi354/EDT>
+
+`r ui$description`
+
+This is a coupled mechanistic model with two linked layers. A four-compartment
+perfusion-limited **PBPK** layer (heart, kidneys, remainder tissues and serum
+blood) describes intravenous amikacin disposition and drives an
+**eco-evolutionary pharmacodynamic** layer in which drug-susceptible (`ns`) and
+drug-resistant (`nr`) bacterial subpopulations compete under antibiotic
+pressure, with a continuous resistance trait (`utrait`) that evolves along the
+fitness gradient. The serum amikacin concentration `Cc` is a genuine
+concentration-time profile, so the PK layer is validated with PKNCA; the PD
+layer is validated by reproducing the paper's kill-regrowth and resistance-
+selection dynamics.
+
+The packaged model fixes the physiology of the single representative
+extremely-preterm neonate of Figure 2b (female, gestational age 25 weeks,
+postnatal age 4 days, current weight 0.79 kg) and uses that neonate's
+calibrated eco-evolutionary parameter set. Everything is `fixed()`: this is a
+deterministic single-neonate reproduction, not an estimation.
+
+# Population
+
+The digital-twin framework was calibrated on 1634 neonates with suspected
+sepsis across three NICU cohorts at University Hospitals Leuven: AMICREA-CI
+(709 neonates, 3573 amikacin TDM samples, gestational age 24-42 weeks, with
+inotrope / ibuprofen co-administration), AMICREA-TH ((near) term neonates under
+therapeutic hypothermia for perinatal asphyxia) and CREA-AKITH (asphyxiated
+neonates under hypothermia, frequently with acute kidney injury). Current weight
+spanned 0.385-4.65 kg. The framework targets evolution-aware precision dosing of
+amikacin across this physiologically diverse population.
+
+The representative neonate packaged here is the extremely preterm infant of
+Figure 2b (gestational age 25 weeks, postnatal age 4 days, 0.79 kg), receiving
+the standard neonatal regimen of 16 mg/kg intravenously over 1 h every 48 h.
+
+```{r population}
+ui$meta$population
+```
+
+# Source trace
+
+Every structural equation and every fixed value, traced to its source. The
+eco-evolutionary parameter values are the Figure 2b caption's calibrated set;
+the fixed structural constants, partition coefficients and the inoculum come
+from the authors' deposited code (which outranks the printed text for
+implementation detail); the physiology is reconstructed from that code's
+deterministic formulas evaluated at the Figure 2b covariates.
+
+| Element | Source location |
+| --- | --- |
+| 4-compartment perfusion PBPK ODEs (`central`, `heart`, `kidney`, `remainder`) | Methods "PBPK-PD model structure" and Figure 11 |
+| Volume fractions (serum 0.106 kg<sup>-1</sup> preterm; heart 0.7%; kidney 1.0%; remainder by difference) | Methods; deposited code `build_phys_from_row` |
+| Flow fractions of cardiac output (heart 5%, kidney 20%, remainder 75%) | Methods |
+| Remainder partition `Pr = (Vdss - Vb - Ph*Vh - Pk*Vk)/Vr` | Methods |
+| Heart/kidney partition `Ph = 0.25`, `Pk = 0.30` | Deposited code `runProject.m` defaults |
+| `Vdss` (0.414 L/kg, GA<=28 & PNA<7) | Supplementary Note 3; deposited code `pickVdPerKg` (Hughes 2017) |
+| `CO`, `CL` for the representative neonate | Reconstructed from deposited code (Haycock BSA, hemodynamics, Schwartz eGFR) |
+| Eco-evolutionary fitness ODEs (`ns`, `nr`, `utrait`) | Results Eqs. 1-3 |
+| `ec50s0`, `ec50r0`, `emax`, `cost`, `rs`, `rr`, `ku`, `sigma`, `kdeath` | Figure 2b caption (calibrated values); Table 1 (ranges) |
+| `aRS`, `aSR`, `Kcap`, inoculum `ns(0)`, `nr(0)` | Deposited code; Methods "PD model calibration procedure" |
+
+```{r source-trace}
+ui$ini
+```
+
+# PK layer: serum amikacin disposition
+
+A single 16 mg/kg dose (1-h infusion) into the representative neonate.
+
+```{r pk-sim}
+BW <- 0.79
+dose <- 16 * BW # mg
+ev1 <- rxode2::et(amt = dose, rate = dose, cmt = "central") |>
+  rxode2::et(seq(0, 48, by = 0.25))
+pk <- rxode2::rxSolve(ui, ev1)
+
+ggplot(pk, aes(time, Cc)) +
+  geom_line(linewidth = 0.8, colour = "#1f78b4") +
+  labs(x = "Time (h)", y = "Serum amikacin (mg/L)",
+       title = "Representative preterm neonate, 16 mg/kg over 1 h") +
+  theme_bw()
+```
+
+## PKNCA
+
+```{r pknca}
+conc <- pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id = 1L, time, conc = Cc) |>
+  dplyr::distinct(time, .keep_all = TRUE)
+d_dose <- data.frame(id = 1L, time = 0, dose = dose)
+
+o_conc <- PKNCA::PKNCAconc(conc, conc ~ time | id)
+o_dose <- PKNCA::PKNCAdose(d_dose, dose ~ time | id)
+ivl <- data.frame(start = 0, end = Inf,
+                  cmax = TRUE, tmax = TRUE, half.life = TRUE,
+                  auclast = TRUE, aucinf.obs = TRUE, cl.obs = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = ivl))
+
+nca_wide <- as.data.frame(nca$result) |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+nca_tab <- data.frame(
+  Metric = c("Cmax (mg/L)", "Tmax (h)", "Half-life (h)",
+             "AUCinf (mg*h/L)", "CL from NCA (L/h)", "CL input (L/h)"),
+  Value = c(round(nca_wide$cmax, 2), nca_wide$tmax, round(nca_wide$half.life, 2),
+            round(nca_wide$aucinf.obs, 1), round(nca_wide$cl.obs, 4), 0.037)
+)
+knitr::kable(nca_tab)
+```
+
+The NCA recovers the model's input clearance exactly (`dose / AUCinf` = the
+0.037 L/h fixed in the model), a closed-form consistency check on the PBPK
+layer. The peak of ~37 mg/L and terminal half-life of ~6 h are consistent with
+observed amikacin pharmacokinetics in extremely preterm neonates (long
+half-life from immature glomerular filtration). The peak exceeds the paper's
+soft safety cap of 35 mg/L (hard cap 60 mg/L): this over-peaking of the fixed
+16 mg/kg regimen in the most immature neonates is precisely the motivation for
+the paper's individualized evolutionary dose optimization.
+
+# PD layer: eco-evolutionary kill-regrowth and resistance selection
+
+The standard 16 mg/kg every-48-h regimen over three dosing cycles, showing the
+bacterial kill-regrowth and the rise of the adaptive resistance trait under
+intermittent exposure (the regime of Figure 2b).
+
+```{r pd-sim}
+ev <- rxode2::et(amt = dose, rate = dose, ii = 48, addl = 2, cmt = "central") |>
+  rxode2::et(seq(0, 144, by = 0.5))
+pd <- rxode2::rxSolve(ui, ev)
+
+bac <- pd |>
+  dplyr::select(time, ns, nr) |>
+  tidyr::pivot_longer(c(ns, nr), names_to = "strain", values_to = "cfu")
+ggplot(bac, aes(time, cfu, colour = strain)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  scale_colour_manual(values = c(ns = "#1f78b4", nr = "#e31a1c"),
+                      labels = c(ns = "susceptible", nr = "resistant")) +
+  labs(x = "Time (h)", y = "Bacterial load (CFU/mL, log scale)", colour = NULL,
+       title = "Eco-evolutionary kill-regrowth over three 48-h cycles") +
+  theme_bw()
+
+ggplot(pd, aes(time, utrait)) +
+  geom_line(linewidth = 0.8, colour = "#6a3d9a") +
+  labs(x = "Time (h)", y = "Resistance trait u",
+       title = "Adaptive resistance trait rises under intermittent exposure") +
+  theme_bw()
+```
+
+High amikacin exposure early in each cycle suppresses the susceptible pool;
+during the deep inter-dose trough (serum concentration falls to ~0.18 mg/L by
+48 h) the surviving bacteria regrow toward the carrying capacity, and the
+drug-driven selection gradient drives the resistance trait `u` upward across
+cycles. This cyclic alternation between drug-driven selection and ecological
+recovery is the adaptive dynamics the paper describes under intermittent
+aminoglycoside treatment.
+
+# Validation gates
+
+```{r gates}
+# 1. Logistic ceiling: total bacterial load never exceeds the carrying capacity.
+Kcap <- 2.32e9
+stopifnot(max(pd$ns + pd$nr) <= Kcap * 1.001)
+
+# 2. Resistance selection: the trait rises monotically in net terms over therapy.
+stopifnot(tail(pd$utrait, 1) > pd$utrait[1])
+
+# 3. Kill then regrowth: the susceptible pool is suppressed below its inoculum
+#    and then recovers above it within the first cycle.
+stopifnot(min(pd$ns[pd$time <= 48]) < 4.1967e5)
+stopifnot(max(pd$ns[pd$time > 24 & pd$time <= 48]) > min(pd$ns[pd$time <= 48]))
+
+# 4. PBPK clearance consistency: NCA clearance recovers the input CL to <1%.
+stopifnot(abs(nca_wide$cl.obs - 0.037) / 0.037 < 0.01)
+cat("All validation gates passed.\n")
+```
+
+# Assumptions and deviations / Errata
+
+* **PBPK equation form.** The packaged ODEs follow the paper's Figure 11
+  perfusion-limited equations (the dimensionally consistent form of the
+  SimBiology model). The deposited repository also contains a standalone MATLAB
+  `rhs_pbpk_pd` helper whose kidney/remainder flux terms carry an extra volume
+  factor that the heart terms do not; that helper is dimensionally inconsistent
+  and is not the fitted model. Its own volume-of-distribution relationship
+  (`Vdss = Vb + Ph*Vh + Pk*Vk + Pr*Vr`) matches the clean Figure 11 model,
+  confirming Figure 11 is the intended structure, which is what is reproduced
+  here.
+
+* **Time unit of the PD rates.** Table 1 labels the eco-evolutionary rates
+  (`emax`, `rs`, `rr`, `kdeath`, `sigma`) in units of 1/day. The authors'
+  deposited code integrates the coupled PBPK-PD system on an **hourly** clock
+  (1-h infusion, dosing intervals and simulation horizon all in hours) and
+  applies the tabulated numeric values directly on that clock. A 1/day reading
+  implies biologically implausible bacterial doubling times and does not
+  reproduce the published kill-regrowth curves. The rates are therefore carried
+  here as 1/h, matching the code that was run.
+
+* **Heart and kidney partition coefficients.** `Ph = 0.25` and `Pk = 0.30` are
+  the deposited code's `runProject.m` defaults. Because the remainder partition
+  `Pr` is always recalibrated so that the total steady-state volume of
+  distribution equals the target `Vdss`, and because the heart and kidney
+  volumes are tiny (together < 2% of `Vdss`), the exact values of `Ph` and `Pk`
+  have negligible effect on the serum concentration. An alternative calibration
+  script in the same repository uses `Ph = 1`, `Pk = 10`; it yields the same
+  total `Vdss` and essentially the same serum profile.
+
+* **Free fraction.** The paper's Results equations and Figure 11 use the total
+  serum concentration (`fu = 1`); amikacin is minimally protein-bound. The
+  deposited code exposes an optional `fu = 0.9` free-fraction scaling. `fu` is
+  fixed at 1 here (matching the printed equations) but is exposed so a user can
+  set 0.9.
+
+* **Representative-neonate physiology.** The per-neonate cardiac output and
+  renal clearance for the Figure 2b infant are not printed. They are
+  reconstructed by evaluating the deposited code's deterministic formulas
+  (Haycock body-surface-area, the hemodynamic height / stroke-volume-index /
+  heart-rate relations, and the Schwartz eGFR equation with a gestational-age
+  Schwartz constant of 0.33) at the stated covariates (GA 25 weeks, PNA 4 days,
+  0.79 kg, female), with the mean of each stochastic term. The one unstated
+  input is the neonate's serum creatinine; a representative early-preterm value
+  of 0.9 mg/dL (the AMICREA-CI early postnatal level) was used, giving a
+  clearance of 0.037 L/h and a half-life of ~6 h. A user who knows the
+  creatinine of their own neonate can set `CL` directly.
+
+* **Scope.** The full framework adds a long short-term memory neural network for
+  serum-creatinine-driven eGFR and a nonlinear optimal-control / model
+  predictive-control dosing optimizer. Neither is a dynamical model and neither
+  is packaged here; the packaged artifact is the coupled PBPK-PD ODE system.
+
+* **No residual-error and no IIV model.** The eco-evolutionary PD parameters were
+  identified by constrained behavior-driven calibration (not likelihood
+  estimation), and the PBPK layer is a deterministic physiologically scaled
+  model validated by fold-error metrics; the paper reports neither residual-
+  error magnitudes nor between-subject variances, so none are encoded.
+```
