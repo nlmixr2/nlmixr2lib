@@ -5964,6 +5964,8 @@ navbar:
         href: articles/Park_2016_imatinib.html
       - text: "Imatinib (Petain 2008)"
         href: articles/Yang_2025_imatinib_external_evaluation.html
+      - text: "Imatinib (Petermann 2026)"
+        href: articles/Petermann_2026_imatinib.html
       - text: "Imatinib (Qin 2026)"
         href: articles/Qin_2026_acid_reducing_agent_ddi.html
       - text: "Imatinib (Said 2025)"
@@ -16950,6 +16952,7 @@ articles:
   - articles/Perrottet_2009_ganciclovir
   - articles/Pertinez_2021_favipiravir
   - articles/Petermann_2026_encorafenib_binimetinib
+  - articles/Petermann_2026_imatinib
   - articles/Peters_2016_ilofotaseAlfa
   - articles/Petkova_2022_doxycycline_chicken
   - articles/Petric_2023_vinpocetine
