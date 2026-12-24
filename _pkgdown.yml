@@ -2852,6 +2852,8 @@ navbar:
         href: articles/Standing_2008_diclofenac.html
       - text: "Diclofenac (Szederkenyi 2024)"
         href: articles/Szederkenyi_2024_transdermal_skinonachip.html
+      - text: "Diclofenac goat (Elbadawy 2015)"
+        href: articles/Elbadawy_2015_diclofenac_sulfamonomethoxine_goat.html
       - text: "Diclofenac painrelief (Thiel 2018)"
         href: articles/Thiel_2018_cox2_pge2_painrelief.html
       - text: "Didanosine (Hirt 2009)"
@@ -9656,6 +9658,8 @@ navbar:
         href: articles/Leegwater_2025_cotrimoxazole.html
       - text: "Sulfamethoxazole mouse qsp (Liu 2018)"
         href: articles/Liu_2018_pneumocystis_qsp.html
+      - text: "Sulfamonomethoxine goat (Elbadawy 2015)"
+        href: articles/Elbadawy_2015_diclofenac_sulfamonomethoxine_goat.html
       - text: "Sumatriptan (Lee 2015)"
         href: articles/Lee_2015_sumatriptan.html
       - text: "Sumatriptan (Ohk 2022)"
@@ -12333,6 +12337,7 @@ articles:
   - articles/Ekobena_2025_bictegravir
   - articles/ElKhateeb_2023_tacrolimus
   - articles/ElassaissSchaap_2017_pembrolizumab
+  - articles/Elbadawy_2015_diclofenac_sulfamonomethoxine_goat
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke_diabetes
   - articles/Elias_2025_glimepiride_pbpk

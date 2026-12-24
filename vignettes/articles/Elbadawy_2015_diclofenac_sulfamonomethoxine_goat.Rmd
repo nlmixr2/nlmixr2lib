@@ -1,0 +1,408 @@
+---
+title: "Diclofenac and sulfamonomethoxine in goats (Elbadawy 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Diclofenac and sulfamonomethoxine in goats (Elbadawy 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Elbadawy_2015_diclofenac_goat"))$reference`
+* Diclofenac model: `r rxode2::rxode(readModelDb("Elbadawy_2015_diclofenac_goat"))$description`
+* Sulfamonomethoxine model: `r rxode2::rxode(readModelDb("Elbadawy_2015_sulfamonomethoxine_goat"))$description`
+* Article: <https://doi.org/10.1292/jvms.14-0261>
+
+Elbadawy 2015 compared the oral absorption of two weak acids with different
+lipophilicity, diclofenac (DF) and sulfamonomethoxine (SMM), in male Shiba
+goats. Each drug was given intravenously and orally to the same five goats
+in a crossover. For each goat, the intravenous and oral profiles were fitted
+together by nonlinear least squares with the program MULTI: a
+two-compartment model for DF (Eqs. 1 and 2) and a one-compartment model for
+SMM (Eqs. 3 and 4), each with first-order absorption and bioavailability F
+after oral dosing. Tables 1 and 2 give the mean and SD of the five
+individual estimates. Both drugs showed flip-flop kinetics after oral
+dosing: absorption (mean ka 0.194 and 0.0737 1/h) was slower than
+elimination.
+
+The two drugs are independent models fitted to separate data, so they are
+packaged as two files.
+
+# Population
+
+Five clinically healthy male Shiba goats, 2-3 years old and weighing
+25-43 kg, housed in pens in Japan and fed hay cubes twice daily. DF sodium
+1.0 mg/kg and, three weeks later, SMM sodium 10 mg/kg were given into the
+jugular vein or orally (a solution given with three hay cubes), with at
+least three weeks between the intravenous and oral legs. Plasma was sampled
+before dosing and 0.5, 1, 2, 3, 4, 6, 9, 12 and 24 h after each dose and
+assayed by HPLC-UV.
+
+```{r population}
+str(readModelDb("Elbadawy_2015_diclofenac_goat")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| DF: two-compartment, IV bolus + first-order absorption with F | n/a | Methods 'Pharmacokinetic analysis', Eqs. 1 and 2 |
+| DF `lka` | log(0.194) 1/h | Table 1, row 'ka' |
+| DF `lcl` | log(0.0784) L/h/kg | Table 1, row 'CL' (non-compartmental) |
+| DF `lvc` | log(0.069153) L/kg | Derived from Table 1 alpha 2.09, beta 0.250, CL 0.0784, Vdss 0.181 (back-solve below) |
+| DF `lvp` | log(0.111847) L/kg | Derived: Table 1 Vdss 0.181 minus V |
+| DF `lq` | log(0.051548) L/h/kg | Derived: k12 x V (back-solve below) |
+| DF `lfdepot` | log(0.754) | Table 1, row 'F (%)' (compartmental) |
+| SMM: one-compartment, IV bolus + first-order absorption with F | n/a | Methods 'Pharmacokinetic analysis', Eqs. 3 and 4 |
+| SMM `lka` | log(0.0737) 1/h | Table 2, row 'ka' |
+| SMM `lcl` | log(0.212) L/h/kg | Table 2, row 'CL' (non-compartmental) |
+| SMM `lvc` | log(0.301565) L/kg | Derived: Table 2 CL 0.212 / kel 0.703 |
+| SMM `lfdepot` | log(0.793) | Table 2, row 'F (%)' (compartmental) |
+| `propSd` (both) | fixed(0) | Not reported (individual least-squares fits) |
+| Doses 1.0 mg/kg (DF), 10 mg/kg (SMM) | n/a | Methods 'Pharmacokinetic study' |
+| Mean observed profiles (validation target) | n/a | Figures 1 and 2 (digitised by the maintainers) |
+
+# Diclofenac: back-solving the disposition parameters
+
+Eqs. 1 and 2 are written in V, k21, alpha, beta, ka and F. Table 1 prints
+ka, alpha, beta and F but not V or k21; it does print the
+non-compartmental clearance and Vdss. For a two-compartment model,
+alpha + beta = k10 + k12 + k21, alpha x beta = k10 x k21, k10 = CL / V and
+Vdss = V (1 + k12 / k21). Eliminating V and k21 gives
+k10 = (alpha + beta) - Vdss x alpha x beta / CL, from which every
+disposition parameter follows.
+
+```{r backsolve}
+mod_df <- readModelDb("Elbadawy_2015_diclofenac_goat")
+ui_df <- rxode2::rxode(mod_df)
+th_df <- setNames(exp(ui_df$iniDf$est), ui_df$iniDf$name)
+
+alpha <- 2.09
+beta <- 0.250
+cl_t1 <- 0.0784
+vss_t1 <- 0.181
+
+k10 <- (alpha + beta) - vss_t1 * alpha * beta / cl_t1
+v1 <- cl_t1 / k10
+k21 <- alpha * beta / k10
+k12 <- alpha + beta - k10 - k21
+backsolve <- c(vc = v1, vp = v1 * k12 / k21, q = k12 * v1)
+backsolve
+
+# The packaged values are the back-solve to 5 significant figures.
+stopifnot(
+  abs(th_df[["lvc"]] / backsolve[["vc"]] - 1) < 1e-4,
+  abs(th_df[["lvp"]] / backsolve[["vp"]] - 1) < 1e-4,
+  abs(th_df[["lq"]] / backsolve[["q"]] - 1) < 1e-4
+)
+
+# The packaged micro-constants return alpha and beta as the eigenvalues of
+# the disposition rate matrix.
+kmat <- with(as.list(th_df), matrix(
+  c(-(lcl / lvc + lq / lvc), lq / lvp, lq / lvc, -lq / lvp),
+  nrow = 2, byrow = TRUE
+))
+ev_rates <- sort(-eigen(kmat)$values, decreasing = TRUE)
+ev_rates
+stopifnot(
+  abs(ev_rates[1] / alpha - 1) < 1e-4,
+  abs(ev_rates[2] / beta - 1) < 1e-4
+)
+```
+
+All four back-solved quantities are positive (k10 = `r signif(k10, 4)`,
+k12 = `r signif(k12, 4)`, k21 = `r signif(k21, 4)` 1/h), so the four Table 1
+means are mutually compatible with one two-compartment model. The implied
+C0 = dose / V is `r signif(1 / v1, 3)` ug/mL, and the packaged curve gives
+5.97 ug/mL at the first intravenous sample (0.5 h) against a mean of about
+5.5 ug/mL in Figure 1.
+
+# Sulfamonomethoxine: the volume
+
+Eqs. 3 and 4 are written in V, kel, ka and F; V is not printed. With
+V = CL / kel = 0.212 / 0.703 the packaged model keeps both printed rate
+parameters (CL and kel). The non-compartmental Vdss (0.321 L/kg) is 6%
+larger, which is within what a mean of individual ratios can differ from a
+ratio of means.
+
+```{r smm-volume}
+mod_smm <- readModelDb("Elbadawy_2015_sulfamonomethoxine_goat")
+ui_smm <- rxode2::rxode(mod_smm)
+th_smm <- setNames(exp(ui_smm$iniDf$est), ui_smm$iniDf$name)
+stopifnot(abs(th_smm[["lcl"]] / th_smm[["lvc"]] / 0.703 - 1) < 1e-5)
+c(V_packaged = th_smm[["lvc"]], Vdss_table2 = 0.321)
+```
+
+# Replicate Figures 1 and 2
+
+Figures 1 and 2 plot the mean (SD) plasma concentrations of the five goats
+with the curves from Eqs. 1-4 at the Table 1 and 2 parameters. The mean
+points below were digitised by the maintainers from the published figures
+(about +/-10% reading precision on the log axis); the line is the packaged
+typical-value model.
+
+```{r simulate}
+t_obs <- c(0.5, 1, 2, 3, 4, 6, 9, 12, 24)
+t_grid <- sort(unique(c(seq(0, 24, by = 0.05), seq(24.5, 72, by = 0.5), t_obs)))
+
+sim_route <- function(mod, amt, cmt, drug, route) {
+  ev <- rxode2::et(amt = amt, cmt = cmt) |>
+    rxode2::et(t_grid, cmt = "central")
+  rxode2::rxSolve(mod, events = ev) |>
+    as.data.frame() |>
+    dplyr::mutate(drug = drug, route = route)
+}
+
+sim <- dplyr::bind_rows(
+  sim_route(mod_df, 1, "central", "Diclofenac 1 mg/kg", "IV"),
+  sim_route(mod_df, 1, "depot", "Diclofenac 1 mg/kg", "Oral"),
+  sim_route(mod_smm, 10, "central", "Sulfamonomethoxine 10 mg/kg", "IV"),
+  sim_route(mod_smm, 10, "depot", "Sulfamonomethoxine 10 mg/kg", "Oral")
+)
+
+digitised <- dplyr::bind_rows(
+  tibble::tibble(
+    drug = "Diclofenac 1 mg/kg", route = "IV",
+    time = c(0.5, 1, 2, 3, 4, 6, 9, 12),
+    mean = c(5.5, 3.0, 1.55, 1.0, 0.65, 0.40, 0.17, 0.105)
+  ),
+  tibble::tibble(
+    drug = "Diclofenac 1 mg/kg", route = "Oral",
+    time = t_obs,
+    mean = c(0.85, 1.0, 0.85, 0.80, 0.80, 0.75, 0.40, 0.30, 0.065)
+  ),
+  tibble::tibble(
+    drug = "Sulfamonomethoxine 10 mg/kg", route = "IV",
+    time = c(0.5, 1, 2, 3, 4, 6),
+    mean = c(24, 15, 8.0, 3.7, 1.95, 0.75)
+  ),
+  tibble::tibble(
+    drug = "Sulfamonomethoxine 10 mg/kg", route = "Oral",
+    time = t_obs,
+    mean = c(0.60, 1.3, 1.75, 1.9, 2.0, 2.05, 1.45, 0.95, 0.52)
+  )
+)
+
+# Plot window only (Figures 1 and 2 stop at 24 h and 0.01 ug/mL).
+sim_plot <- sim[sim$time <= 24 & sim$Cc > 0.01, ]
+
+ggplot() +
+  geom_line(data = sim_plot, aes(time, Cc, linetype = route)) +
+  geom_point(data = digitised, aes(time, mean, shape = route), size = 2) +
+  scale_shape_manual(values = c(IV = 1, Oral = 16)) +
+  scale_y_log10() +
+  facet_wrap(~drug, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Plasma concentration (ug/mL)",
+    linetype = "Route", shape = "Route",
+    caption = paste(
+      "Replicates Figures 1 and 2 of Elbadawy 2015",
+      "(points: digitised means; lines: packaged typical-value model)."
+    )
+  )
+```
+
+```{r figure-comparison}
+fig_cmp <- digitised |>
+  dplyr::inner_join(
+    dplyr::select(sim, drug, route, time, Cc),
+    by = c("drug", "route", "time")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (Cc / mean - 1))
+stopifnot(nrow(fig_cmp) == nrow(digitised))
+
+fig_cmp |>
+  dplyr::mutate(Cc = signif(Cc, 3), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    "Drug" = drug, "Route" = route, "Time (h)" = time,
+    "Digitised mean (ug/mL)" = mean,
+    "Typical prediction (ug/mL)" = Cc,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Typical-value prediction vs. the digitised Figure 1 and 2 means.")
+
+# The typical-value curve is computed from means of individual estimates and
+# is compared against digitised means, so the check is on the centre and a
+# robust envelope of the differences rather than on the worst point.
+fig_summary <- fig_cmp |>
+  dplyr::group_by(drug, route) |>
+  dplyr::summarise(
+    median_diff = median(pct_diff),
+    q80_abs_diff = unname(quantile(abs(pct_diff), 0.8)),
+    .groups = "drop"
+  )
+fig_summary
+stopifnot(
+  all(abs(fig_summary$median_diff) < 20),
+  all(fig_summary$q80_abs_diff < 40)
+)
+```
+
+The model curves reproduce the shapes in both figures: the rapid
+biexponential intravenous decline and the flat oral profile of DF that
+crosses the intravenous curve at about 3-4 h, and the steep monoexponential
+intravenous decline of SMM against an oral profile whose terminal slope
+(ka, half-life `r signif(log(2) / 0.0737, 3)` h) is about ten times
+shallower. The median difference per profile is within 10% and most points
+are within about 20%. The largest difference is the last DF oral point
+(24 h, -39%); in Figure 1 that mean (about 0.065 ug/mL) also sits above
+the authors' own curve (about 0.04 ug/mL), so the packaged model follows
+the published curve there rather than the observed mean. The DF oral mean
+at 0.5 h (about 0.85 ug/mL) rises faster than first-order absorption from
+time zero gives (-23%), and the DF intravenous means at 2-3 h sit about 20%
+above the curve.
+
+# PKNCA validation
+
+NCA of the typical-value profiles on a fine grid to 72 h. Intravenous doses
+are intravascular and oral doses extravascular; with doses in mg/kg,
+clearance is L/h/kg and volume L/kg.
+
+```{r pknca}
+nca_conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L, treatment = paste(drug, route)) |>
+  dplyr::select(id, treatment, time, Cc)
+
+nca_dose <- tibble::tibble(
+  id = 1L,
+  treatment = c(
+    "Diclofenac 1 mg/kg IV", "Diclofenac 1 mg/kg Oral",
+    "Sulfamonomethoxine 10 mg/kg IV", "Sulfamonomethoxine 10 mg/kg Oral"
+  ),
+  time = 0,
+  amt = c(1, 1, 10, 10),
+  route = c("intravascular", "extravascular", "intravascular", "extravascular")
+)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id, route = "route")
+intervals <- dplyr::bind_rows(
+  data.frame(
+    treatment = c("Diclofenac 1 mg/kg IV", "Sulfamonomethoxine 10 mg/kg IV"),
+    start = 0, end = Inf,
+    aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE,
+    mrt.obs = TRUE, vss.obs = TRUE
+  ),
+  data.frame(
+    treatment = c("Diclofenac 1 mg/kg Oral", "Sulfamonomethoxine 10 mg/kg Oral"),
+    start = 0, end = Inf,
+    cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, mrt.obs = TRUE
+  )
+)
+intervals[is.na(intervals)] <- FALSE
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tibble(
+  treatment = nca_dose$treatment,
+  aucinf.obs = c(14.7, 10.4, 49.9, 37.5),
+  half.life = c(3.05, NA, 1.00, NA),
+  cl.obs = c(0.0784, NA, 0.212, NA),
+  mrt.obs = c(2.38, 8.42, 1.49, 16.6),
+  vss.obs = c(0.181, NA, 0.321, NA),
+  cmax = c(NA, 1.12, NA, 2.15),
+  tmax = c(NA, 1.51, NA, 5.60)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    aucinf.obs = "ug*h/mL", half.life = "h", cl.obs = "L/h/kg",
+    mrt.obs = "h", vss.obs = "L/kg", cmax = "ug/mL", tmax = "h"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "NCA of the typical-value profiles vs. Tables 1 and 2 (means of five individual fits). * differs from reference by >20%."
+)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+get_nca <- function(trt, code) nca_wide[[code]][nca_wide$treatment == trt]
+
+# Deterministic checks of the solved profiles against the model's own
+# closed forms: AUC = F x dose / CL, Vss and CL recovered, and the oral
+# bioavailability ratio equal to the packaged F.
+stopifnot(
+  abs(get_nca("Diclofenac 1 mg/kg IV", "cl.obs") / th_df[["lcl"]] - 1) < 0.01,
+  abs(get_nca("Diclofenac 1 mg/kg IV", "vss.obs") / 0.181 - 1) < 0.01,
+  abs(get_nca("Diclofenac 1 mg/kg Oral", "aucinf.obs") /
+        get_nca("Diclofenac 1 mg/kg IV", "aucinf.obs") / th_df[["lfdepot"]] - 1) < 0.01,
+  abs(get_nca("Sulfamonomethoxine 10 mg/kg IV", "cl.obs") / th_smm[["lcl"]] - 1) < 0.01,
+  abs(get_nca("Sulfamonomethoxine 10 mg/kg Oral", "aucinf.obs") /
+        get_nca("Sulfamonomethoxine 10 mg/kg IV", "aucinf.obs") / th_smm[["lfdepot"]] - 1) < 0.01,
+  # Oral MRT - IV MRT = MAT = 1 / ka for first-order absorption.
+  abs(get_nca("Sulfamonomethoxine 10 mg/kg Oral", "mrt.obs") -
+        get_nca("Sulfamonomethoxine 10 mg/kg IV", "mrt.obs") - 1 / th_smm[["lka"]]) < 0.1
+)
+```
+
+How the rows compare:
+
+- **AUC.** Dose / mean CL is 12.8 (DF) and 47.2 (SMM) h*ug/mL against the
+  mean individual AUCs of 14.7 and 49.9: the mean of individual
+  dose / CL values exceeds dose / mean CL whenever clearance varies
+  (CV 39% for DF), so the typical-value AUC sits 13% (DF) and 5% (SMM)
+  below the Table means.
+- **Cmax and Tmax.** The two oral Tmax rows are the only ones flagged
+  (>20%). The typical oral Cmax of DF (0.97 ug/mL at 1.9 h) is
+  14% below the mean individual Cmax of 1.12 ug/mL (SD 0.58, Tmax
+  1.51 +/- 1.41 h). The typical SMM peak (2.12 ug/mL at 3.6 h) matches the
+  mean Cmax (2.15 ug/mL); the mean observed Tmax of 5.6 h (SD 2.3) reflects
+  how flat the SMM oral profile is between 3 and 6 h (Figure 2), where a
+  small change in the curve moves the time of the maximum by hours.
+- **Half-life.** The DF row compares the terminal intravenous half-life of
+  the typical curve with the mean of the individual beta half-lives (3.05 h);
+  ln(2) / mean beta is 2.77 h. The SMM intravenous half-life of the typical
+  curve is ln(2) / 0.703 = 0.99 h.
+- **MRT.** The oral MRT exceeds the intravenous MRT by the mean absorption
+  time 1 / ka (5.2 h for DF, 13.6 h for SMM), against the Table means of
+  6.05 and 15.1 h.
+
+# Assumptions and deviations
+
+- **Two-stage source, not a population fit.** Tables 1 and 2 report the
+  mean and SD of five individual least-squares fits. No population typical
+  values, between-animal variances or residual-error magnitudes exist; both
+  models are packaged as fixed-parameter typical goats with no random
+  effects and the proportional residual SD fixed at 0 (the weighting of the
+  individual fits is not stated). The Table SDs (for example CV 38% for ka
+  and 39% for CL of DF) describe the spread of five individual estimates and
+  are not encoded as between-animal variances.
+- **DF central volume, peripheral volume and intercompartmental clearance
+  back-solved.** The fitted V and k21 are not printed. They are back-solved
+  in closed form from the Table 1 means of alpha, beta, CL and Vdss (above).
+  CL and Vdss are non-compartmental means, while alpha and beta are means of
+  the compartmental estimates; the four are compatible (all rate constants
+  positive) and the resulting curves reproduce Figure 1.
+- **SMM volume as CL / kel.** The fitted V is not printed; V = mean CL /
+  mean kel = 0.3016 L/kg keeps both printed rate parameters. The
+  non-compartmental Vdss is 0.321 L/kg.
+- **Compartmental F.** Tables 1 and 2 give a compartmental F (75.4%,
+  79.3%) and a non-compartmental F* (73.9%, 77.1%). The compartmental value
+  is the parameter of Eqs. 2 and 4 and is packaged.
+- **Per-kg parameterisation.** All volumes and clearances are per kg body
+  weight as published, so doses are entered in mg/kg. There is no
+  body-weight covariate; the goats weighed 25-43 kg.
+- **Figure data digitised.** The observed means in Figures 1 and 2 are not
+  tabulated; they were digitised by the maintainers and are used only as a
+  visual and centre-of-distribution check.
+- **Males only.** The authors note that females of related goat breeds
+  clear some sulfonamides faster; the models apply to male goats.
+- **Errata.** No correction notice for this article was found in Europe PMC
+  (checked 2026-12-24).
