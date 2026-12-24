@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Vongjarudech 2025 bedaquiline heart-rate model ([doi:10.1016/j.ijantimicag.2025.107460](https://doi.org/10.1016/j.ijantimicag.2025.107460)) -- adults with drug-resistant tuberculosis.
+- Add Hahn 2025 Ringer's crystalloid volume kinetics ([doi:10.1002/jcph.6182](https://doi.org/10.1002/jcph.6182)) -- awake and anaesthetised adults receiving intravenous fluid.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
