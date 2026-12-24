@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Qin 2026 onradivir ([doi:10.1007/s40121-026-01432-2](https://doi.org/10.1007/s40121-026-01432-2)) -- children and adolescents aged 2-17 years with acute uncomplicated influenza A.
+- Add Jeong 2026 enrofloxacin ([doi:10.3390/ani16193034](https://doi.org/10.3390/ani16193034)) -- black rockfish (*Sebastes schlegelii*) after a single intraperitoneal dose at 13 and 22 degC.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
