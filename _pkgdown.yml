@@ -1460,6 +1460,8 @@ navbar:
         href: articles/Balis_2025_busulfan.html
       - text: "Busulfan (Cao 2025)"
         href: articles/Cao_2025_busulfan.html
+      - text: "Busulfan (Chen 2026)"
+        href: articles/Chen_2026_busulfan.html
       - text: "Busulfan (Choe 2012)"
         href: articles/Choe_2012_busulfan.html
       - text: "Busulfan (Dadkhah 2022)"
@@ -12053,6 +12055,7 @@ articles:
   - articles/Chen_2025_methotrexate_rheumatoid_arthritis
   - articles/Chen_2025_remimazolam
   - articles/Chen_2025_vancomycin
+  - articles/Chen_2026_busulfan
   - articles/Chen_2026_danicopan
   - articles/Chen_2026_nsclc_os_mbma
   - articles/Chen_2026_vancomycin
