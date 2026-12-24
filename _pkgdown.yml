@@ -5598,6 +5598,8 @@ navbar:
         href: articles/Damnjanovic_2023_pediatric_antiepileptics.html
       - text: "Levetiracetam (Johnson 2025)"
         href: articles/Johnson_2025_levetiracetam.html
+      - text: "Levetiracetam (Lin 2026)"
+        href: articles/Lin_2026_levetiracetam.html
       - text: "Levetiracetam (Majid 2016)"
         href: articles/Majid_2016_perampanel_concomitant_aeds.html
       - text: "Levetiracetam (Shin 2017)"
@@ -13379,6 +13381,7 @@ articles:
   - articles/Lin_2024_adverseEvent_markov
   - articles/Lin_2024_casirivimab
   - articles/Lin_2024_pozelimab
+  - articles/Lin_2026_levetiracetam
   - articles/Lin_2026_sc1cmt_coxTte
   - articles/Lindauer_2017_lacosamide
   - articles/Lindauer_2017_pembrolizumab
