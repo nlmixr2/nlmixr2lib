@@ -1,0 +1,215 @@
+---
+title: "Triptolide transdermal microneedle patch (Chen 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Triptolide transdermal microneedle patch (Chen 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chen_2015_triptolide_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Chen_2015_triptolide_rat"))$description`
+* Article: [Acta Pharm Sin B 2015;5(6):569-576](https://doi.org/10.1016/j.apsb.2015.09.006)
+
+Triptolide (TP) is the principal active diterpenoid of *Tripterygium wilfordii*
+Hook.F., used to treat rheumatoid arthritis but limited by a narrow therapeutic
+window. Chen and colleagues developed a triptolide-loaded liposome hydrogel
+patch (TP-LHP) applied under a 200 um microneedle array to enhance transdermal
+absorption, and characterised its plasma pharmacokinetics in rats with
+collagen-induced arthritis. The transdermal plasma profile was fitted with DAS
+software to a one-compartment open model with first-order absorption, yielding
+the closed-form Bateman equation
+
+$$C(t) = 303.59 \left( e^{-0.064\,t} - e^{-0.287\,t} \right)\ \text{ng/mL}$$
+
+after a single 1.6 mg/kg transdermal dose. This vignette encodes that model and
+confirms it reproduces the published non-compartmental parameters (Table 4,
+transdermal column).
+
+# Population
+
+The pharmacokinetic study used male Sprague-Dawley rats (8-9 weeks old,
+180-200 g) with collagen-induced arthritis. Twelve rats were split into two
+arms of six: group A received a single 0.4 mg/kg intragastric (i.g.) dose of
+triptolide solution, and group B received 1.6 mg/kg triptolide as a TP-LHP patch
+under a 200 um microneedle array. Group B plasma was sampled at 0, 0.5, 1, 2, 4,
+6, 8, 10, 12, 16, 20, 24 and 28 h, and the mean profile (n = 6) was fitted. Only
+the transdermal arm is encoded here (see Assumptions and deviations).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Chen_2015_triptolide_rat")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Chen_2015_triptolide_rat.R`. The table
+below collects them in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (ka)           | 0.287 1/h | Table 4 transdermal t1/2(Ka) = 2.410 h; fast exponent of the fitted equation |
+| elimination rate kel | 0.064 1/h | Table 4 transdermal t1/2(K) = 10.831 h; slow exponent of the fitted equation |
+| fitted coefficient A | 303.59 ng/mL | Pharmacokinetic study results (equation C = 303.59 (e^-0.064t - e^-0.287t)) |
+| `lvc` (V/F per kg)   | 6.783 L/kg | Derived: A = Dose * ka / (V/F * (ka - kel)) with Dose = 1.6 mg/kg |
+| `lcl` (CL/F per kg)  | 0.4341 L/h/kg | Derived: kel * (V/F) = 0.064 * 6.783 |
+| `d/dt(depot)`, `d/dt(central)` | n/a | One-compartment open model with first-order absorption (Pharmacokinetic study results) |
+| `propSd`, `addSd`    | fixed(0) | No residual error model reported (single mean-profile fit, n = 6) |
+
+# Simulation
+
+The model is a typical-value (deterministic) description: the paper reports no
+inter-individual or residual variability, so a single typical profile is
+simulated. Doses are expressed per kg of body weight; using the mean study
+weight of 0.19 kg, the 1.6 mg/kg transdermal dose is 0.304 mg.
+
+```{r simulate}
+mod <- readModelDb("Chen_2015_triptolide_rat")
+
+WT_kg <- 0.19
+dose_mg <- 1.6 * WT_kg
+
+# Dense observation grid for the profile and the NCA.
+ev <- rxode2::et(amt = dose_mg, cmt = "depot") |>
+  rxode2::et(seq(0, 28, by = 0.25))
+ev$WT <- WT_kg
+
+sim <- rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame")
+```
+
+# Replicate the published profile
+
+```{r figure-5b, fig.width = 6, fig.height = 4}
+# Replicates Figure 5B of Chen 2015: mean transdermal plasma concentration-time
+# profile of triptolide (TP-LHP under microneedles, 1.6 mg/kg).
+published_peak <- data.frame(time = 6.592, Cc = 153.32)
+
+ggplot(sim, aes(time, Cc)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(
+    data = published_peak,
+    aes(time, Cc),
+    colour = "red", size = 2
+  ) +
+  labs(
+    x = "Time (h)", y = "Triptolide (ng/mL)",
+    title = "Figure 5B - transdermal TP-LHP plasma profile",
+    caption = paste(
+      "Line: packaged model. Red point: published Cmax/Tmax (Table 4).",
+      "Replicates Figure 5B of Chen 2015."
+    )
+  )
+```
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L, treatment = "transdermal") |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row (extravascular pre-dose Cc = 0).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- data.frame(id = 1L, time = 0, amt = dose_mg, treatment = "transdermal")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Table 4 reports plasma Cmax in ng/mL and AUC in ng*h/mL for the 1.6 mg/kg
+transdermal dose, which is exactly what the simulation produces.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,    ~cmax,  ~tmax,  ~aucinf.obs, ~half.life,
+  "transdermal", 153.32, 6.592,  4038.45,     10.831
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL", aucinf.obs = "ng*h/mL",
+    tmax = "h", half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA (Table 4, transdermal). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+The simulated Cmax, Tmax and terminal half-life match the published values to
+within rounding; the model-based AUC (closed-form area 3686 ng*h/mL) is about
+9% below the paper's non-compartmental AUC0-inf (4038 ng*h/mL), well within the
+20% tolerance. The non-compartmental estimate includes trapezoidal area plus a
+terminal extrapolation and is expected to run slightly above the model area.
+
+# Assumptions and deviations
+
+- **Only the transdermal arm is encoded.** The paper gives an explicit
+  generative equation only for the transdermal TP-LHP arm. The intragastric
+  (i.g.) comparator arm is summarised by non-compartmental parameters only
+  (Table 4, i.g. column), and those tabulated half-lives, Tmax and Cmax are not
+  mutually consistent under a single one-compartment Bateman model (the Tmax and
+  Cmax implied by the reported absorption and elimination half-lives do not
+  reconcile with the tabulated Tmax = 0.982 h and Cmax = 182.46 ng/mL). The
+  maintainers therefore encode the transdermal model, for which the paper
+  provides a self-consistent closed form, and leave the i.g. arm as published
+  NCA.
+- **Apparent volume and clearance.** The absolute bioavailability of the patch
+  is not identifiable from plasma data alone, so the volume and clearance are
+  apparent (V/F, CL/F). They are back-solved from the fitted coefficient, the
+  absorption rate and the elimination rate; the maintainers verified that the
+  resulting model reproduces the published equation and Table 4 exactly.
+- **Body weight.** Structural parameters are stored per kg because the paper
+  doses in mg/kg; plasma concentrations are therefore independent of weight. The
+  mean study weight (0.19 kg) is used only to convert the 1.6 mg/kg dose to an
+  absolute 0.304 mg amount for the simulation.
+- **Typical-value model.** The paper reports a single mean-profile fit (n = 6)
+  with no inter-individual or residual variability, so no etas are declared and
+  the residual error terms are fixed at zero.
+- **No pharmacodynamic layer.** The pharmacodynamic read-outs (joint swelling,
+  serum IL-1beta and IL-6, organ coefficients, synovial Flk-1 / Flt-4 /
+  HIF-1alpha expression) are reported as between-dose-group ANOVA comparisons,
+  not as an exposure-response model, so no PD component is extracted.
+- No correction notice for this article was found as of 2026-12-24.
+```

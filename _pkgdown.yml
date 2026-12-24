@@ -10564,6 +10564,8 @@ navbar:
         href: articles/Boulanger_2025_trimethoprim_sulfonamides_pig.html
       - text: "Tripegfilgrastim (Lee 2023)"
         href: articles/Lee_2023_tripegfilgrastim.html
+      - text: "Triptolide rat (Chen 2015)"
+        href: articles/Chen_2015_triptolide_rat.html
       - text: "Triptorelin (Tornoe 2006)"
         href: articles/Tornoe_2006_HPG_axis.html
       - text: "Trofinetide (Darwish 2025a)"
@@ -12000,6 +12002,7 @@ articles:
   - articles/Chelle_2019_factorviii_fanhdi
   - articles/Chen_2014_immunogenicity_qsp
   - articles/Chen_2014_nab_paclitaxel
+  - articles/Chen_2015_triptolide_rat
   - articles/Chen_2015_voriconazole
   - articles/Chen_2015_zincOxideNanoparticles
   - articles/Chen_2016_deoxypodophyllotoxin
