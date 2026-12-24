@@ -1,0 +1,341 @@
+---
+title: "Tacrolimus (Sanghavi 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tacrolimus (Sanghavi 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+suppressPackageStartupMessages({
+  library(nlmixr2lib)
+  library(PKNCA)
+  library(rxode2)
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+})
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Sanghavi_2017_tacrolimus"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Sanghavi_2017_tacrolimus"))$description`
+* Article: <https://doi.org/10.1038/tpj.2015.87> (open access: PMC4909584)
+
+Sanghavi 2017 built a tacrolimus apparent oral clearance (CL/F) model in
+African American kidney transplant recipients that counts the three
+non-functional CYP3A5 alleles common in this population -- \*3, \*6 and \*7 --
+rather than \*3 alone. Patients with no loss-of-function (LOF) allele
+(CYP3A5\*1/\*1) are the reference; one LOF allele (\*1/\*3, \*1/\*6, \*1/\*7)
+multiplies CL/F by 0.85 and two LOF alleles (\*3/\*3, \*3/\*6, \*3/\*7, \*6/\*6,
+\*6/\*7) by 0.53. Time post-transplant, steroid and antiviral co-medication and
+young recipient age complete the model, which the authors turned into a dosing
+equation.
+
+The structural model is the steady-state regression used by the DeKAF group
+(see also `Passey_2011_tacrolimus` and `Saqr_2024_tacrolimus`): the trough is
+approximated by the average steady-state concentration, Css = total daily dose
+/ (24 x CL/F) (Sanghavi 2017 Equation 1). The model therefore has no
+compartments and no dose events; the current total daily dose is a per-record
+covariate, `DOSE_TAC_MGD`, and every record is an observation.
+
+# Population
+
+The analysis used 354 African American adult kidney transplant recipients from
+six DeKAF Genomics centres in the United States and Canada (NCT00270712), split
+at random into a development cohort (212 patients, 3704 troughs) and a
+validation cohort (142 patients, 2333 troughs). In the development cohort 63%
+were male, the median age at transplant was 47 years (range 20-73; 17% aged
+18-34), the median baseline weight 85 kg and the median MDRD GFR 55.9
+mL/min/1.73 m^2. The median daily dose was 8 mg (range 0.5-36) and the median
+trough 6.5 ng/mL (range 0.1-65.6). Steroids were present at 52% of troughs and
+anti-CMV antivirals at 57%. CYP3A5 genotypes: 49 \*1/\*1, 109 with one LOF
+allele and 49 with two LOF alleles; 5 not determined (Sanghavi 2017 Table 1).
+
+The same information is stored in the model metadata:
+
+```{r population}
+str(rxode2::rxode2(readModelDb("Sanghavi_2017_tacrolimus"))$population)
+```
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Trough approximated by Css | Css = TDD / ((CL/F) x 24) | Sanghavi 2017 Equation 1 |
+| IIV on CL/F | CL/F = TVCL/F x exp(eta) | Equation 2 |
+| Residual error | C = Cpred + eps | Equation 3 |
+| Covariate model | multiplicative factors on TVCL/F | Results, final-model equation |
+| `lcl` | log(54.6) L/h | Table 2, typical value of Cl/F |
+| `e_cyp3a5_lof2_cl` | 0.53 | Table 2, two loss of function alleles; final-model equation (includes \*6/\*6) |
+| `e_cyp3a5_lof1_cl` | 0.85 | Table 2, one loss of function allele |
+| `e_pod_lt9_cl` | 1.33 | Table 2, less than day 9 posttransplant |
+| `e_steroid_cl` | 1.23 | Table 2, steroid drug use |
+| `e_antiviral_cl` | 0.92 | Table 2, antiviral drug use |
+| `e_age_lt35_cl` | 1.24 | Table 2, recipient age (18-34 yrs) |
+| `etalcl` | 0.21 (variance; 48.6% CV) | Table 2, between subject variability and footnote b |
+| `addSd` | 2.76 ng/mL | Table 2, residual unexplained variability in trough (ng/mL) |
+| Dosing equation | dose = TVCL/F x target x 24 / 1000 | Results, after the final-model equation |
+
+# Model set-up
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Sanghavi_2017_tacrolimus"))
+mod_typical <- rxode2::zeroRe(mod)
+
+# The CYP3A5 group is coded with the paired *1-allele indicators.
+genotypes <- tibble::tribble(
+  ~cyp3a5,                ~CYP3A5_STAR1_HET, ~CYP3A5_STAR1_HOM,
+  "no LOF allele",       0,                 1,
+  "one LOF allele",       1,                 0,
+  "two LOF alleles",      0,                 0
+)
+
+# Reference values of the clinical covariates: day 9 or later, no steroid,
+# no antiviral, age 35 years or older.
+reference_covariates <- tibble::tibble(
+  time = 0, evid = 0L, DOSE_TAC_MGD = 8, POD = 30, AGE = 47,
+  CONMED_STEROID = 0, CONMED_ANTIVIRAL = 0
+)
+```
+
+# Covariate effects on typical CL/F
+
+The Results state each effect as a percentage change in typical CL/F. The
+check below varies one factor at a time from the reference patient and
+compares the model's typical CL/F with those statements. Both sides are
+products of the Table 2 factors, so the tolerance is tight.
+
+```{r effects}
+scenarios <- tibble::tribble(
+  ~scenario,                    ~CYP3A5_STAR1_HET, ~CYP3A5_STAR1_HOM, ~POD, ~CONMED_STEROID, ~CONMED_ANTIVIRAL, ~AGE, ~pct_paper,
+  "Reference",                  0,                 1,                 30,   0,               0,                 47,   0,
+  "One LOF allele",             1,                 0,                 30,   0,               0,                 47,   -15,
+  "Two LOF alleles",            0,                 0,                 30,   0,               0,                 47,   -47,
+  "Before day 9",               0,                 1,                 5,    0,               0,                 47,   33,
+  "Steroid",                    0,                 1,                 30,   1,               0,                 47,   23,
+  "Antiviral",                  0,                 1,                 30,   0,               1,                 47,   -8,
+  "Age 18-34 years",            0,                 1,                 30,   0,               0,                 28,   24
+)
+
+ev_eff <- scenarios |>
+  dplyr::mutate(id = dplyr::row_number(), time = 0, evid = 0L, DOSE_TAC_MGD = 8)
+
+sim_eff <- rxode2::rxSolve(mod_typical, events = dplyr::select(ev_eff, -scenario)) |>
+  as.data.frame() |>
+  dplyr::select(id, cl) |>
+  dplyr::left_join(dplyr::select(ev_eff, id, scenario, pct_paper), by = "id") |>
+  dplyr::mutate(pct_model = 100 * (cl / cl[scenario == "Reference"] - 1))
+
+sim_eff |>
+  dplyr::select(scenario, cl, pct_model, pct_paper) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Typical CL/F (L/h)" = cl,
+    "Change vs reference, model (%)" = pct_model,
+    "Change stated in Sanghavi 2017 (%)" = pct_paper
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  abs(sim_eff$cl[sim_eff$scenario == "Reference"] - 54.6) < 1e-6,
+  all(abs(sim_eff$pct_model - sim_eff$pct_paper) < 0.5)
+)
+```
+
+# Genotype-guided dosing equation
+
+The paper converts the typical CL/F into a daily dose for a target trough:
+daily dose (mg/day) = TVCL/F x target (ng/mL) x 24 / 1000. The table gives
+that dose for a target of 10 ng/mL (within the 8-12 ng/mL target the centres
+used in months 1-3) in a recipient aged 35 years or older on a steroid and
+without an antiviral, before and after day 9. Feeding each dose back into the
+model must return the target exactly, which checks the unit handling of
+Equation 1.
+
+```{r dosing}
+target <- 10
+ev_dose <- tidyr::crossing(genotypes, POD = c(5, 30)) |>
+  dplyr::mutate(
+    id = dplyr::row_number(), time = 0, evid = 0L, AGE = 47,
+    CONMED_STEROID = 1, CONMED_ANTIVIRAL = 0,
+    tvcl = 54.6 * 0.85^CYP3A5_STAR1_HET * 0.53^(1 - CYP3A5_STAR1_HET - CYP3A5_STAR1_HOM) *
+      1.33^(POD < 9) * 1.23,
+    DOSE_TAC_MGD = tvcl * target * 24 / 1000
+  )
+
+sim_dose <- rxode2::rxSolve(mod_typical, events = dplyr::select(ev_dose, -cyp3a5)) |>
+  as.data.frame() |>
+  dplyr::select(id, Cc) |>
+  dplyr::left_join(ev_dose, by = "id")
+
+sim_dose |>
+  dplyr::mutate(period = ifelse(POD < 9, "before day 9", "day 9 or later")) |>
+  dplyr::select(cyp3a5, period, tvcl, DOSE_TAC_MGD, Cc) |>
+  dplyr::rename(
+    "CYP3A5 group" = cyp3a5,
+    "Time post-transplant" = period,
+    "Typical CL/F (L/h)" = tvcl,
+    "Daily dose for 10 ng/mL (mg/day)" = DOSE_TAC_MGD,
+    "Model trough at that dose (ng/mL)" = Cc
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(all(abs(sim_dose$Cc - target) < 1e-6))
+```
+
+A recipient with two LOF alleles needs about half the dose of a \*1/\*1
+recipient (0.53-fold), and the first 9 days need a third more than later.
+
+```{r dosing-plot, fig.cap = "Daily tacrolimus dose for a 10 ng/mL target trough from the Sanghavi 2017 dosing equation, by CYP3A5 group and time post-transplant (recipient aged 35 years or older, on a steroid, no antiviral)."}
+sim_dose |>
+  dplyr::mutate(period = ifelse(POD < 9, "before day 9", "day 9 or later")) |>
+  ggplot(aes(cyp3a5, DOSE_TAC_MGD, fill = period)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.75) +
+  labs(x = "CYP3A5 group", y = "Daily dose (mg/day)", fill = "Time post-transplant") +
+  theme_minimal()
+```
+
+# Simulated troughs in a virtual development cohort
+
+The observed troughs come from titrated doses, so the model cannot reproduce
+their time course without the doses. As an orientation check, 200 virtual
+patients with the development-cohort genotype and age mix each give 18 troughs
+over the first 6 months (the median count per patient) at the median daily
+dose of 8 mg, with steroid and antiviral use drawn per trough at the Table 1
+frequencies. The median simulated trough is compared with the median observed
+trough, 6.5 ng/mL (Table 1). Titration moves each patient's dose towards their
+own clearance, so the two medians agree only approximately.
+
+```{r cohort}
+rxode2::rxSetSeed(20170101)
+set.seed(20170101)
+n_pat <- 200L
+trough_days <- c(3, 6, 10, 13, 17, 20, 24, 27, 31, 34, 38, 41, 45, 48, 52, 90, 135, 180)
+
+patients <- tibble::tibble(
+  id = seq_len(n_pat),
+  cyp3a5 = sample(genotypes$cyp3a5, n_pat, replace = TRUE, prob = c(49, 109, 49)),
+  AGE = ifelse(runif(n_pat) < 36 / 212, 28, 50)
+) |>
+  dplyr::left_join(genotypes, by = "cyp3a5")
+
+ev_cohort <- tidyr::crossing(patients, POD = trough_days) |>
+  dplyr::arrange(id, POD) |>
+  dplyr::mutate(
+    time = POD * 24, evid = 0L, DOSE_TAC_MGD = 8,
+    CONMED_STEROID = rbinom(dplyr::n(), 1, 0.52),
+    CONMED_ANTIVIRAL = rbinom(dplyr::n(), 1, 0.57)
+  )
+
+sim_cohort <- rxode2::rxSolve(mod, events = dplyr::select(ev_cohort, -cyp3a5)) |>
+  as.data.frame() |>
+  dplyr::left_join(dplyr::select(patients, id, cyp3a5), by = "id")
+
+sim_cohort |>
+  dplyr::group_by(cyp3a5) |>
+  dplyr::summarise(
+    `Median trough (ng/mL)` = median(sim),
+    `5th percentile` = quantile(sim, 0.05),
+    `95th percentile` = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::rename("CYP3A5 group" = cyp3a5) |>
+  knitr::kable(digits = 2)
+
+med_sim <- median(sim_cohort$sim)
+c(simulated_median = med_sim, observed_median = 6.5)
+
+# Centre check only: the observed doses were titrated, so a wide tolerance.
+stopifnot(abs(100 * (med_sim - 6.5) / 6.5) < 30)
+```
+
+```{r cohort-plot, fig.cap = "Simulated troughs at 8 mg/day by CYP3A5 group in a virtual development cohort; the dashed line is the observed median trough of 6.5 ng/mL (Sanghavi 2017 Table 1)."}
+ggplot(sim_cohort, aes(cyp3a5, sim)) +
+  geom_boxplot(outlier.alpha = 0.2) +
+  geom_hline(yintercept = 6.5, linetype = "dashed") +
+  labs(x = "CYP3A5 group", y = "Simulated trough at 8 mg/day (ng/mL)") +
+  theme_minimal()
+```
+
+# Residual error scale
+
+Table 2 gives the residual variability as 2.76 ng/mL (RSE 7.5%) with a
+bootstrap median of 2.75 (95% interval 2.55-2.96). For the typical CL/F and
+the between-subject variance, the relative width of the bootstrap interval is
+close to 3.92 x RSE, as expected when both are on the same scale. For the
+residual row it is half that, which is what happens when the printed RSE is
+NONMEM's RSE of the variance sigma^2 while the estimate and its bootstrap
+interval are on the SD scale (the RSE of an SD is half the RSE of its
+variance). The residual value is therefore an SD, and the model uses
+`addSd = 2.76`. It is also close to the additive SD of 3.19 ng/mL that the same
+group estimated from DeKAF troughs with the same structural model (Passey
+2011).
+
+```{r ruv-scale}
+ci_check <- tibble::tribble(
+  ~parameter,          ~boot_median, ~lo,   ~hi,   ~rse,
+  "TVCL/F",            54.48,        44.51, 66.63, 0.100,
+  "BSV variance",      0.21,         0.14,  0.28,  0.181,
+  "Residual",          2.75,         2.55,  2.96,  0.075
+) |>
+  dplyr::mutate(
+    rel_width = (hi - lo) / boot_median,
+    ratio = rel_width / (3.92 * rse)
+  )
+ci_check |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Bootstrap 95% interval relative width" = rel_width,
+    "Width / (3.92 x RSE)" = ratio
+  ) |>
+  dplyr::select(-boot_median, -lo, -hi, -rse) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  all(abs(ci_check$ratio[1:2] - 1) < 0.15),
+  abs(ci_check$ratio[3] - 0.5) < 0.1
+)
+```
+
+# NCA
+
+This is a steady-state regression model with no time course: a record's
+prediction depends only on the current daily dose and covariates. There is no
+concentration-time profile to which NCA could be applied, so the PKNCA section
+of the usual validation is replaced by the closed-form covariate and dosing
+equation checks and the cohort orientation check above.
+
+# Assumptions and deviations
+
+* **Day 9 boundary.** The Results text says CL/F is higher "in the first 9
+  days", while Table 2 and the final-model equation say "less than day 9". The
+  model follows the equation and table: `POD < 9`, with the day of transplant
+  as day 0. The same group coded the same boundary this way in Saqr 2024.
+* **Age group.** The 18-34-year group is coded as `AGE < 35`; ages 35-64 and
+  over 64 share the reference, as in the paper.
+* **Two-LOF group includes \*6/\*6.** Table 2 lists \*3/\*3, \*3/\*7, \*3/\*6
+  and \*6/\*7; the final-model equation and the Results text add \*6/\*6 (one
+  development-cohort patient). Any genotype with no \*1 allele takes the 0.53
+  factor.
+* **Residual error as an SD.** See "Residual error scale" above.
+* **Variability.** Table 2 gives the between-subject variability as the
+  variance of eta (0.21; footnote b), used directly.
+* **Genotype-specific effects of the unpooled model.** Before pooling, the
+  Results report separate CL/F reductions for each CYP3A5 genotype (16.2%,
+  8.2% and 24.1% for \*1/\*3, \*1/\*6 and \*1/\*7; 51%, 36.5%, 54.5% and 44.2%
+  for \*3/\*3, \*3/\*6, \*3/\*7 and \*6/\*7). That model's other parameters
+  are not reported, so only the final pooled model is packaged.
+* **Daily dose as a covariate.** The model takes the total daily dose
+  `DOSE_TAC_MGD` in mg/day and divides by 24 in `model()`, as in Equation 1.
+* **Negative simulated troughs.** The additive residual error can make a
+  simulated trough negative at low predicted concentrations, as the published
+  error model allows; truncate at zero or at the assay limit if needed.
+* **Virtual cohort.** Steroid and antiviral use are drawn independently per
+  trough at the Table 1 frequencies; in the study they followed centre
+  protocols and the post-transplant course.
+* **External validation.** The validation-cohort metrics (Table 3: MPE
+  0.48 ng/mL, MPPE 9.45%, MAPE 2.32 ng/mL) need the patient-level doses and
+  troughs and are not reproduced.
