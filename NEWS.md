@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Valadez 2026 cefepime ([doi:10.1128/aac.00900-26](https://doi.org/10.1128/aac.00900-26)) -- critically ill adults with pneumonia on continuous renal replacement therapy or intermittent hemodialysis (plasma, CRRT circuit and epithelial lining fluid).
+- Add Alshehri 2026 albendazole and albendazole sulfoxide ([doi:10.1128/aac.00562-26](https://doi.org/10.1128/aac.00562-26)) -- adults with and without lymphatic filariasis given IDA mass drug administration.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
