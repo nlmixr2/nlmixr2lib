@@ -2860,6 +2860,20 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Chang_2021_natalizumab_relapse.R` (founding example; multiple sclerosis, logistic GEE on trough natalizumab alpha-4 integrin saturation, `ROTROUGH`, 4-week periods).
 - **Notes:** The period length belongs to the model and must be stated in its `description`; a 4-week and a 12-week relapse probability are not interchangeable. Combining periods into a cumulative probability needs the within-subject correlation of the fit: independent periods give `1 - prod(1 - p_j)`, an upper bound when the correlation is positive. Distinct from `relapse_count`, a Poisson count over the whole time on study, and from an annualised relapse rate.
 
+### `prob_corneal_grade_le2` (**probability that a corneal dose-modifying adverse event is grade 2 or lower**)
+- **Type:** compartment
+- **Role:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; this entry is documentation, not a gate. Conditional on a corneal dose-modifying adverse event (mostly keratopathy) having occurred, the probability that its CTCAE grade is 2 or lower rather than 3. One minus it is the probability of a grade-3 event, which under the source's dose-modification rules leads to dose delay and reduction (first episode) or discontinuation (second).
+- **Source aliases:** `logit(P(level_corneal <= 2))` (Cerou 2026 Data S1); `Logit(p <= 2)` (Table 3).
+- **Example models:** `Cerou_2026_tusamitamab_dmae.R` (founding example; constant logit 2.23 with a normal random effect of SD 2.45).
+- **Notes:** A per-event grade probability, not a probability of having an event: combine it with the corneal event hazard (`cumhaz_corneal`) to obtain the expected number of grade-3 events. Sibling: `prob_noncorneal_grade_le2`.
+
+### `prob_noncorneal_grade_le2` (**probability that a non-corneal dose-modifying adverse event is grade 2 or lower**)
+- **Type:** compartment
+- **Role:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; this entry is documentation, not a gate. Conditional on a non-corneal dose-modifying adverse event (asthenia, nausea, appetite loss and similar) having occurred, the probability that its grade is 2 or lower rather than 3. The source grades these events by their dosing consequence, not by CTCAE: grade 1 = dose delay, grade 2 = dose delay then reduction, grade 3 = treatment discontinuation.
+- **Source aliases:** `logit(P(level_noncorneal <= 2))` (Cerou 2026 Data S1); `Logit(p <= 2)` (Table 3).
+- **Example models:** `Cerou_2026_tusamitamab_dmae.R` (founding example; constant logit 1.74, no random effect).
+- **Notes:** Because the grade is defined by dose modification, `1 - prob_noncorneal_grade_le2` is the per-event probability of treatment discontinuation. Sibling: `prob_corneal_grade_le2`.
+
 ### ADAS_cog (**canonical Alzheimer Disease Assessment Scale - cognitive subscale**)
 - **Type:** compartment
 - **Role:** ADAS-cog cognitive PD endpoint.
