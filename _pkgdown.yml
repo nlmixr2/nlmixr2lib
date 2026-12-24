@@ -9804,6 +9804,8 @@ navbar:
         href: articles/MohammedAli_2023_tacrolimus.html
       - text: "Tacrolimus (MohammedAli 2025)"
         href: articles/MohammedAli_2025_tacrolimus.html
+      - text: "Tacrolimus (NasiriToosi 2014)"
+        href: articles/NasiriToosi_2014_tacrolimus.html
       - text: "Tacrolimus (Passey 2011)"
         href: articles/Passey_2011_tacrolimus.html
       - text: "Tacrolimus (Pei 2023)"
@@ -13721,6 +13723,7 @@ articles:
   - articles/Namour_2015_filgotinib
   - articles/Nanga_2019_tacrolimus_metaanalysis
   - articles/Narwal_2013_sifalimumab
+  - articles/NasiriToosi_2014_tacrolimus
   - articles/NassarSheikhRashid_2024_adalimumab
   - articles/Nassar_2022_midazolam
   - articles/Nasser_2021_viloxazine

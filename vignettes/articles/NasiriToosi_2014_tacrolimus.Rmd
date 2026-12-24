@@ -1,0 +1,322 @@
+---
+title: "Tacrolimus (Nasiri-Toosi 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tacrolimus (Nasiri-Toosi 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("NasiriToosi_2014_tacrolimus"))$reference`
+* Description: `r rxode2::rxode(readModelDb("NasiriToosi_2014_tacrolimus"))$description`
+* Article (open access): <https://pmc.ncbi.nlm.nih.gov/articles/PMC3985261/>
+
+Nasiri-Toosi et al. fitted a one-compartment model with first-order
+absorption and elimination to retrospective steady-state whole-blood trough
+concentrations of oral tacrolimus, using Monolix 3.1. Because the troughs
+carry no information on absorption, the absorption rate constant was fixed
+at 2 1/h. The paper reports the apparent clearance and volume (mean +/-
+standard error) and the derived half-life; it reports no inter-individual
+variances, no covariate effects and no residual-error magnitude.
+
+# Population
+
+Thirty adult liver transplant recipients (15 men, 15 women) at the Imam
+Khomeini Hospital Complex, Tehran University of Medical Sciences, Iran.
+Table 1 of the paper gives (mean +/- SD) age 38.0 +/- 12.4 years, weight
+66.1 +/- 12.6 kg and height 166.4 +/- 7.8 cm. Indications were autoimmune
+liver disease (10), hepatitis B (7), cryptogenic cirrhosis (6), hepatitis C
+(5) and Wilson's disease (2). All patients took oral tacrolimus with
+mycophenolate mofetil and prednisolone, started at 0.1 mg/kg twice daily and
+titrated to trough targets of 10-20 ng/mL (first three months) and 5-15
+ng/mL thereafter; observed doses were 0.02-0.14 mg/kg/day (mean 0.062 +/-
+0.024 mg/kg/day). 226 steady-state pre-dose troughs (about seven per
+patient) ranged from 1.8 to 30 ng/mL (mean 11.1 +/- 6.8 ng/mL), measured by
+the Emit 2000 immunoassay.
+
+The same information is available programmatically via
+`readModelDb("NasiriToosi_2014_tacrolimus")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| One-compartment, first-order absorption and elimination | n/a | Methods, 'Therapeutic drug monitoring and pharmacokinetic parameters estimation' |
+| `lka` (ka, fixed) | log(2) 1/h | Methods, same section: 'ka was fixed at two hours-1' |
+| `lcl` (CL/F) | log(9.3) L/h | Results, 'Pharmacokinetic results'; Abstract (9.3 +/- 0.96 L/h) |
+| `lvc` (V/F) | log(101) L | Results, 'Pharmacokinetic results'; Abstract (101 +/- 29 L) |
+| `addSd` (constant residual error, fixed) | 0 ng/mL | Methods: 'A constant model was used'; magnitude not reported |
+| `Cc = 1000 * central / vc` | n/a | Unit conversion mg/L to ng/mL (whole blood) |
+| Half-life (derived, checked below) | 7.5 h | Results and Abstract |
+
+# Virtual cohort
+
+The observed data are not public. The cohort draws body weights from the
+Table 1 distribution and gives each subject the mean weight-normalised dose
+(0.062 mg/kg/day, split twice daily and rounded to the 0.5 mg capsule
+strength), for seven days so that the last interval is at steady state
+(about 22 half-lives).
+
+```{r cohort}
+set.seed(2014)
+n_sub <- 200
+tau <- 12
+
+cohort <- tibble(
+  id = seq_len(n_sub),
+  WT = pmin(pmax(rnorm(n_sub, 66.1, 12.6), 40), 110)
+) |>
+  mutate(
+    dose_mg = pmax(round(0.062 * WT / 2 / 0.5) * 0.5, 0.5),
+    regimen = "0.062 mg/kg/day BID"
+  )
+
+n_dose <- 14
+dose_rows <- cohort |>
+  tidyr::crossing(time = tau * (seq_len(n_dose) - 1)) |>
+  mutate(evid = 1L, amt = dose_mg, cmt = "depot")
+
+obs_times <- c(0, seq(0, tau, by = 0.25) + tau * (n_dose - 1))
+obs_rows <- cohort |>
+  tidyr::crossing(time = unique(obs_times)) |>
+  mutate(evid = 0L, amt = 0, cmt = "central")
+
+events <- bind_rows(dose_rows, obs_rows) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, evid, amt, cmt, WT, dose_mg, regimen)
+```
+
+# Simulation
+
+The model carries no random effects (none were reported), so every solve is
+the typical-value prediction for the subject's dose.
+
+```{r simulate}
+mod <- readModelDb("NasiriToosi_2014_tacrolimus")
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("regimen", "dose_mg"),
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e6
+) |>
+  as.data.frame()
+
+ss <- sim |>
+  filter(time >= tau * (n_dose - 1)) |>
+  mutate(tad = time - tau * (n_dose - 1))
+```
+
+## Closed-form check
+
+A one-compartment model with first-order absorption has an exact
+steady-state solution. The solve is compared with it on the same parameters,
+so the difference is pure numerical error and a tight bound is appropriate.
+
+```{r closed-form}
+ka <- 2
+cl <- 9.3
+vc <- 101
+kel <- cl / vc
+css_closed <- function(dose, t) {
+  1000 *
+    dose *
+    ka /
+    (vc * (ka - kel)) *
+    (exp(-kel * t) / (1 - exp(-kel * tau)) - exp(-ka * t) / (1 - exp(-ka * tau)))
+}
+ss <- ss |> mutate(Cc_closed = css_closed(dose_mg, tad))
+rel_err <- with(ss, abs(Cc / Cc_closed - 1))
+max(rel_err)
+stopifnot(max(rel_err) < 1e-6)
+```
+
+# Steady-state profile and troughs
+
+```{r figure-ss}
+ss |>
+  group_by(tad) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = median(Cc),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = c(5, 20), linetype = "dashed", colour = "grey40") +
+  labs(
+    x = "Time after dose at steady state (h)",
+    y = "Whole-blood tacrolimus (ng/mL)",
+    title = "Steady-state profile at 0.062 mg/kg/day BID",
+    caption = paste(
+      "Band: 5th-95th percentile over the dose/weight spread (no IIV reported).",
+      "Dashed: the paper's trough target range bounds (5-20 ng/mL)."
+    )
+  )
+```
+
+The paper publishes no figures, so the comparison is with Table 1. The
+predicted trough at the cohort's mean weight-normalised dose is compared
+with the mean observed trough, 11.1 ng/mL. The two are not like-for-like:
+the observed troughs come from titrated, varying doses and also carry
+inter-individual variability that the paper did not quantify. The check
+therefore only asks that the typical trough lies in the clinical target
+window the doses were titrated to.
+
+```{r troughs}
+trough <- ss |>
+  filter(tad == tau) |>
+  summarise(
+    median_trough = median(Cc),
+    q10 = quantile(Cc, 0.1),
+    q90 = quantile(Cc, 0.9)
+  )
+knitr::kable(
+  trough |>
+    dplyr::rename(
+      "Median trough (ng/mL)" = median_trough,
+      "10th percentile (ng/mL)" = q10,
+      "90th percentile (ng/mL)" = q90
+    ),
+  digits = 2,
+  caption = "Simulated steady-state troughs at 0.062 mg/kg/day; observed mean 11.1 +/- 6.8 ng/mL (Table 1)."
+)
+stopifnot(trough$median_trough > 5, trough$median_trough < 20)
+```
+
+The median simulated trough, `r round(trough$median_trough, 1)` ng/mL, is
+close to the observed mean of 11.1 ng/mL.
+
+# PKNCA validation
+
+The paper reports CL/F, V/F and half-life. A single-dose NCA on the
+typical-value profiles recovers all three: CL/F as dose / AUC0-inf and V/F
+as the terminal volume CL/F / lambda_z (for this model the terminal phase is
+the elimination phase, since ka is about 22 times kel). Concentrations are
+converted to mg/L so the clearance comes out in L/h.
+
+```{r pknca}
+sd_events <- cohort |>
+  slice_head(n = 20) |>
+  mutate(time = 0, evid = 1L, amt = dose_mg, cmt = "depot") |>
+  bind_rows(
+    cohort |>
+      slice_head(n = 20) |>
+      tidyr::crossing(time = c(0, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 12, 24, 36, 48, 72, 96)) |>
+      mutate(evid = 0L, amt = 0, cmt = "central")
+  ) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, evid, amt, cmt, regimen)
+
+sd_sim <- rxode2::rxSolve(
+  mod,
+  events = sd_events,
+  keep = "regimen",
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+sd_nca <- sd_sim |>
+  filter(!is.na(Cc)) |>
+  mutate(conc_mgL = pmax(Cc, 0) / 1000) |>
+  select(id, time, conc_mgL, regimen)
+sd_nca <- bind_rows(
+  sd_nca,
+  sd_nca |> distinct(id, regimen) |> mutate(time = 0, conc_mgL = 0)
+) |>
+  distinct(id, regimen, time, .keep_all = TRUE) |>
+  arrange(id, regimen, time)
+
+conc_obj <- PKNCA::PKNCAconc(sd_nca, conc_mgL ~ time | regimen + id)
+dose_obj <- PKNCA::PKNCAdose(
+  sd_events |> filter(evid == 1) |> select(id, time, amt, regimen),
+  amt ~ time | regimen + id
+)
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  cl.obs = TRUE,
+  vz.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published values
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~regimen, ~cl.obs, ~vz.obs, ~half.life,
+  "0.062 mg/kg/day BID", 9.3, 101, 7.5
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "regimen",
+  params = c("cl.obs", "vz.obs", "half.life"),
+  units = c(cl.obs = "L/h", vz.obs = "L", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Single-dose NCA of the packaged model vs. the published CL/F, V/F and half-life. * differs by >20%."
+)
+
+nca_wide <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cl.obs", "vz.obs", "half.life")) |>
+  group_by(PPTESTCD) |>
+  summarise(value = median(PPORRES), .groups = "drop")
+nca_vals <- setNames(nca_wide$value, nca_wide$PPTESTCD)
+stopifnot(
+  abs(nca_vals[["cl.obs"]] / 9.3 - 1) < 0.02,
+  abs(nca_vals[["vz.obs"]] / 101 - 1) < 0.05,
+  abs(nca_vals[["half.life"]] / 7.5 - 1) < 0.05
+)
+```
+
+The NCA reproduces the published CL/F and V/F, and the half-life
+(log(2) x 101 / 9.3 = 7.53 h) agrees with the reported 7.5 h, which
+confirms that the published half-life was derived from the same CL/F and
+V/F.
+
+# Assumptions and deviations
+
+- **No inter-individual variability.** The paper calls the pharmacokinetics
+  'highly variable' but reports no variance for CL/F or V/F. The model
+  therefore carries typical values only; no variance was invented.
+  Simulations show only the spread that comes from dose and body weight.
+- **Residual error.** The Methods name a constant (additive) residual-error
+  model but give no magnitude; `addSd` is held at `fixed(0)`.
+- **Mean +/- standard error.** The Methods state that results are mean +/-
+  standard error, and the values come from a Monolix population fit, so 9.3
+  L/h and 101 L are taken as the population typical values (with standard
+  errors 0.96 L/h and 29 L).
+- **No covariates.** None were tested or reported. Clearance and volume are
+  not scaled by body weight; weight in the virtual cohort only sets the
+  mg/kg dose.
+- **Dosing in the virtual cohort.** Every subject receives the Table 1 mean
+  of 0.062 mg/kg/day as two equal doses rounded to 0.5 mg; the study's
+  titrated, time-varying doses are not available.
+- **Bioavailability.** Not estimated; CL and V are apparent oral values
+  (CL/F, V/F) and the depot has no bioavailability parameter.
+- **Assay.** Concentrations are whole-blood Emit 2000 immunoassay values,
+  which cross-react with some tacrolimus metabolites; the model predicts on
+  that scale.
+- **Errata.** No correction notice was linked to this article in PubMed
+  Central or Europe PMC as of 2026-12-24. The article has no DOI, figures or supplement.
