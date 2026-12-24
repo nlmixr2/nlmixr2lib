@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Liu 2026 vancomycin ([doi:10.1302/2046-3758.158.BJR-2025-0536.R2](https://doi.org/10.1302/2046-3758.158.BJR-2025-0536.R2)) -- adults with periprosthetic joint infection given intravenous and intra-articular vancomycin.
+- Add Nyang'wa 2026 moxifloxacin and bedaquiline population PK and MGIT time-to-positivity bacillary-clearance model ([doi:10.1038/s41467-026-74335-y](https://doi.org/10.1038/s41467-026-74335-y)) -- adolescents and adults with rifampicin-resistant pulmonary tuberculosis in TB-PRACTECAL.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
