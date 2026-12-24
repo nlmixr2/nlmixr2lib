@@ -12139,60 +12139,18 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Example models:** `Abbas_2020_desmethylsertraline_dQTcF.R` (PD-only concentration-DeltaQTcF model in healthy adults).
 - **Notes:** Specific scope; plasma matrix. Named by the metabolite's own chemical name rather than the parent-qualified M-code form (`CP_FRUQUINTINIB_M11_NGML`): the parent-qualified form exists because M-codes are drug-local identifiers, whereas "desmethylsertraline" already names the parent and cannot collide with another drug's metabolite. Distinct from `CP_SERTRALINE_NGML`. No N-desmethylsertraline population PK model exists in the registry, so a user must supply the trajectory.
 
-### CP_SALIDROSIDE_NGML (**canonical for instantaneous salidroside plasma concentration as a time-varying PD driver**)
-- **Description:** Instantaneous plasma concentration of salidroside (a phenylethanoid glycoside constituent of *Rhodiola crenulata*), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Drives the effect-compartment equilibration ODE `d/dt(effect) = ke0 * (CP_SALIDROSIDE_NGML - effect)` in the myocardial-ischemia biomarker sigmoid-Emax models of Jia 2024.
-- **Units:** ng/mL
+### CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM (**canonical for instantaneous endothelin receptor antagonist plasma concentration as a competitive ETA/ETB inhibition driver**)
+- **Description:** Instantaneous plasma concentration of a competitive endothelin receptor antagonist (selective ETA antagonist such as BQ123, ambrisentan, atrasentan, sitaxentan, zibotentan; non-selective antagonist such as bosentan or avosentan; or selective ETB antagonist such as BQ788), supplied directly as a time-varying or constant covariate column rather than computed from a coupled antagonist PK model. Enters the quasi-equilibrium competitive binding terms `[I]/Kia` and `[I]/Kib` (and drives the optional tissue-equilibration state `era_t` for delayed tissue ETB blockade).
+- **Units:** nmol/L
 - **Type:** continuous
 - **Scope:** specific
-- **Reference category:** n/a -- supplied in ng/mL (= ug/L) matching Figure 4 and Table 5, and divided by 1000 inside `model()` to ug/mL (= mg/L) to match the concentration scale of Jia 2024 Table 7 ED50. Set to 0 before dosing. Reference values observed in male Sprague-Dawley rats after a single 2 g/kg oral dose of *Rhodiola crenulata* ethanol extract: mean Cmax 1010 +/- 84.17 ug/L (sham, SDG) and 1348.87 +/- 133.39 ug/L (myocardial ischemia, MDG), assay LOQ 1 ng/mL (Jia 2024 Tables 1 and 5, Figure 4).
+- **Reference category:** 0 (no antagonist present; endogenous baseline steady state).
 - **Source aliases:**
-  - `C` (Jia 2024 Table 6 sigmoid-Emax equations; Figure 4 y-axis `Concentration/ng*mL^-1`; Table 5 `Cmax` in ug/L).
-- **Example models:** `Jia_2024_salidroside_ast_rat.R`, `Jia_2024_salidroside_ck_rat.R`, `Jia_2024_salidroside_hbdh_rat.R`, `Jia_2024_salidroside_ldh_rat.R`, `Jia_2024_salidroside_sod_rat.R`.
-- **Notes:** Specific scope; plasma matrix. Follows the `CP_<DRUG>_<UNITS>` family with full generic constituent name. Jia 2024 reports non-compartmental PK summaries only (Table 5) and no compartmental PK parameters, so users supply the plasma concentration trajectory externally.
-
-### CP_RHODIOSIN_NGML (**canonical for instantaneous rhodiosin plasma concentration as a time-varying PD driver**)
-- **Description:** Instantaneous plasma concentration of rhodiosin (a flavonol glycoside constituent of *Rhodiola crenulata*), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Drives the effect-compartment equilibration ODE `d/dt(effect) = ke0 * (CP_RHODIOSIN_NGML - effect)` in the myocardial-ischemia biomarker sigmoid-Emax models of Jia 2024.
-- **Units:** ng/mL
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- supplied in ng/mL (= ug/L) matching Figure 4 and Table 5, and divided by 1000 inside `model()` to ug/mL (= mg/L) to match the concentration scale of Jia 2024 Table 7 ED50. Set to 0 before dosing. Reference values observed in male Sprague-Dawley rats after a single 2 g/kg oral dose of *Rhodiola crenulata* ethanol extract: mean Cmax 259.08 +/- 30.04 ug/L (sham, SDG) and 336.63 +/- 22.81 ug/L (myocardial ischemia, MDG), assay LOQ 2 ng/mL (Jia 2024 Tables 1 and 5, Figure 4).
-- **Source aliases:**
-  - `C` (Jia 2024 Table 6 sigmoid-Emax equations; Figure 4 y-axis `Concentration/ng*mL^-1`; Table 5 `Cmax` in ug/L).
-- **Example models:** `Jia_2024_rhodiosin_ast_rat.R`, `Jia_2024_rhodiosin_ck_rat.R`, `Jia_2024_rhodiosin_hbdh_rat.R`, `Jia_2024_rhodiosin_ldh_rat.R`, `Jia_2024_rhodiosin_sod_rat.R`.
-- **Notes:** Specific scope; plasma matrix. Follows the `CP_<DRUG>_<UNITS>` family with full generic constituent name. Jia 2024 reports non-compartmental PK summaries only (Table 5) and no compartmental PK parameters, so users supply the plasma concentration trajectory externally.
-
-### CP_TYROSOL_NGML (**canonical for instantaneous tyrosol plasma concentration as a time-varying PD driver**)
-- **Description:** Instantaneous plasma concentration of tyrosol (a phenylethanoid constituent and aglycone metabolite of salidroside in *Rhodiola crenulata*), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Drives the effect-compartment equilibration ODE `d/dt(effect) = ke0 * (CP_TYROSOL_NGML - effect)` in the myocardial-ischemia biomarker sigmoid-Emax models of Jia 2024.
-- **Units:** ng/mL
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- supplied in ng/mL (= ug/L) matching Figure 4 and Table 5, and divided by 1000 inside `model()` to ug/mL (= mg/L) to match the concentration scale of Jia 2024 Table 7 ED50. Set to 0 before dosing. Reference values observed in male Sprague-Dawley rats after a single 2 g/kg oral dose of *Rhodiola crenulata* ethanol extract: mean Cmax 132.17 +/- 12.64 ug/L (sham, SDG) and 143.38 +/- 1.41 ug/L (myocardial ischemia, MDG), assay LOQ 2 ng/mL (Jia 2024 Tables 1 and 5, Figure 4).
-- **Source aliases:**
-  - `C` (Jia 2024 Table 6 sigmoid-Emax equations; Figure 4 y-axis `Concentration/ng*mL^-1`; Table 5 `Cmax` in ug/L).
-- **Example models:** `Jia_2024_tyrosol_ast_rat.R`, `Jia_2024_tyrosol_ck_rat.R`, `Jia_2024_tyrosol_hbdh_rat.R`, `Jia_2024_tyrosol_ldh_rat.R`, `Jia_2024_tyrosol_sod_rat.R`.
-- **Notes:** Specific scope; plasma matrix. Follows the `CP_<DRUG>_<UNITS>` family with full generic constituent name. Jia 2024 reports non-compartmental PK summaries only (Table 5) and no compartmental PK parameters, so users supply the plasma concentration trajectory externally.
-
-### CP_GALLIC_ACID_NGML (**canonical for instantaneous gallic acid plasma concentration as a time-varying PD driver**)
-- **Description:** Instantaneous plasma concentration of gallic acid (a phenolic acid constituent of *Rhodiola crenulata*), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Drives the effect-compartment equilibration ODE `d/dt(effect) = ke0 * (CP_GALLIC_ACID_NGML - effect)` in the myocardial-ischemia biomarker sigmoid-Emax models of Jia 2024.
-- **Units:** ng/mL
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- supplied in ng/mL (= ug/L) matching Figure 4 and Table 5, and divided by 1000 inside `model()` to ug/mL (= mg/L) to match the concentration scale of Jia 2024 Table 7 ED50. Set to 0 before dosing. Reference values observed in male Sprague-Dawley rats after a single 2 g/kg oral dose of *Rhodiola crenulata* ethanol extract: mean Cmax 102.79 +/- 16.22 ug/L (sham, SDG) and 129.74 +/- 19.93 ug/L (myocardial ischemia, MDG), assay LOQ 0.5 ng/mL (Jia 2024 Tables 1 and 5, Figure 4).
-- **Source aliases:**
-  - `C` (Jia 2024 Table 6 sigmoid-Emax equations; Figure 4 y-axis `Concentration/ng*mL^-1`; Table 5 `Cmax` in ug/L).
-- **Example models:** `Jia_2024_gallicAcid_ast_rat.R`, `Jia_2024_gallicAcid_ck_rat.R`, `Jia_2024_gallicAcid_hbdh_rat.R`, `Jia_2024_gallicAcid_ldh_rat.R`, `Jia_2024_gallicAcid_sod_rat.R`.
-- **Notes:** Specific scope; plasma matrix. Follows the `CP_<DRUG>_<UNITS>` family with full generic constituent name. Jia 2024 reports non-compartmental PK summaries only (Table 5) and no compartmental PK parameters, so users supply the plasma concentration trajectory externally.
-
-### CP_KAEMPFEROL_NGML (**canonical for instantaneous kaempferol plasma concentration as a time-varying PD driver**)
-- **Description:** Instantaneous plasma concentration of kaempferol (a flavonol constituent of *Rhodiola crenulata*), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Drives the effect-compartment equilibration ODE `d/dt(effect) = ke0 * (CP_KAEMPFEROL_NGML - effect)` in the myocardial-ischemia biomarker sigmoid-Emax models of Jia 2024.
-- **Units:** ng/mL
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- supplied in ng/mL (= ug/L) matching Figure 4 and Table 5, and divided by 1000 inside `model()` to ug/mL (= mg/L) to match the concentration scale of Jia 2024 Table 7 ED50. Set to 0 before dosing. Reference values observed in male Sprague-Dawley rats after a single 2 g/kg oral dose of *Rhodiola crenulata* ethanol extract: mean Cmax 31.23 +/- 1.53 ug/L (sham, SDG) and 38.40 +/- 4.92 ug/L (myocardial ischemia, MDG), assay LOQ 1 ng/mL (Jia 2024 Tables 1 and 5, Figure 4).
-- **Source aliases:**
-  - `C` (Jia 2024 Table 6 sigmoid-Emax equations; Figure 4 y-axis `Concentration/ng*mL^-1`; Table 5 `Cmax` in ug/L).
-- **Example models:** `Jia_2024_kaempferol_ast_rat.R`, `Jia_2024_kaempferol_ck_rat.R`, `Jia_2024_kaempferol_hbdh_rat.R`, `Jia_2024_kaempferol_ldh_rat.R`, `Jia_2024_kaempferol_sod_rat.R`.
-- **Notes:** Specific scope; plasma matrix. Follows the `CP_<DRUG>_<UNITS>` family with full generic constituent name. Jia 2024 reports non-compartmental PK summaries only (Table 5) and no compartmental PK parameters, so users supply the plasma concentration trajectory externally.
+  - `ERA` -- endothelin receptor antagonist class name.
+  - `I` -- antagonist concentration variable in the authors' published RxODE scripts (https://github.com/hallowkm/endothelin-kinetics).
+  - `[I]` -- Hallow 2024 Section 2.4 Equations 19-23 and Supplement 1 Equations A2-A16.
+- **Example models:** `Hallow_2024_endothelin1_qsp.R` (endogenous Big ET-1 / ET-1 QSP model; time-varying BQ123 and BQ788 profiles for Bohm 2003 validation in Figure 3 and steady-state concentration sweeps across 0.001x to 100,000x Ki in Figures 4-6).
+- **Notes:** Specific scope; class spelled out in full (following `CP_NAV17_INHIBITOR_UM` for an unnamed drug class) rather than abbreviated to `CP_ERA_NM`. Antagonist receptor selectivity is controlled by pairing this concentration column with the drug-specific `kia` and `kib` dissociation constants (nmol/L) in `ini()`. Set to 0 when simulating unantagonized Big ET-1 or ET-1 infusion studies (Parker 1999, Hunter 2017, Kaasjager 1997, Bohm 2003 placebo arm).
 
 ### CAV_DACLATASVIR (**canonical for daclatasvir average plasma concentration in a model that also carries another drug's average concentration**)
 - **Description:** Individual average steady-state plasma concentration of daclatasvir (Cav,ss = AUC(tau,ss) / tau), supplied as a per-subject data column derived from a population PK model. Drug-suffixed member of the `CAV_<full INN>` family, used when a single model carries the average concentrations of two or more drugs. Units: document per-model via `covariateData[[CAV_DACLATASVIR]]$units`.
@@ -36823,154 +36781,24 @@ is the experimental condition itself, held constant for the whole solve.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
 
-### STUDY_RGHMD03 (**canonical for the RGH-MD-03 cariprazine phase II schizophrenia study indicator**)
-- **Description:** 1 = the patient was enrolled in study RGH-MD-03, the US-only phase II placebo-controlled cariprazine study in acute schizophrenia (placebo and two dose-range arms, Periclou 2020 Table S1), whose primary efficacy result did not reach statistical significance; 0 = studies RGH-MD-04, RGH-MD-05 or RGH-MD-16 of the same pooled analysis. Subject-level (time-fixed).
+### STUDY_PARKER1999 (**canonical for the Parker 1999 radiolabeled ET-1 bolus study indicator**)
+- **Description:** 1 = simulate the Parker et al. (1999) radiolabeled ET-1 bolus clearance study (5 healthy subjects, 5-min venous infusion of tracer radiolabeled ET-1) in the Hallow 2024 endothelin-1 QSP model; 0 = Hunter et al. (2017) Big ET-1 infusion reference study (the default). Subject-level (time-fixed). Mutually exclusive with `STUDY_KAASJAGER1997`.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
-- **Reference category:** 0 (RGH-MD-04, RGH-MD-05 or RGH-MD-16).
+- **Reference category:** 0 (Hunter 2017, `[ECE] = 98 nmol/L`).
 - **Source aliases:**
-  - `ST3` -- Periclou 2020 Table 2 and Table S2 ('indicator variable for enrollment in study RGH-MD-03') and the control-stream covariate.
-- **Example models:** `Periclou_2020_cariprazine_panss.R` (founding example; additive shifts -1.47 on the baseline, -0.392 on the Weibull shape and -0.087 on Emax), `Periclou_2020_cariprazine_panss_pos.R`, `Periclou_2020_cariprazine_panss_neg.R`.
-- **Notes:** Auto-approved member of the `STUDY_<id>` family. The id is the sponsor protocol number with the hyphens dropped.
+  - `Parker` -- Hallow 2024 Table 1 row `[ECE]` (`Parker: 162.6 (2.5%) nmol/L`).
+- **Example models:** `Hallow_2024_endothelin1_qsp.R` (switches tissue endothelin converting enzyme concentration `[ECE]` from the Hunter 2017 default 98 nmol/L to 162.6 nmol/L, which propagates through the steady-state constraints to `prod_biget` and `rtot_t`).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. Hallow 2024 Section 3.1 notes that simultaneously fitting all three calibration studies required allowing `[ECE]` to vary by study while sharing all other structural parameters. Sibling of `STUDY_KAASJAGER1997` in the same paper.
 
-### FORM_LEVODOPA_ENTERIC_CR (**canonical for the levodopa enteric-coated controlled-release tablet indicator**)
-- **Description:** 1 = the levodopa dose was the single-unit enteric-coated controlled-release (ECCR) tablet of the Flashner-Barak et al. patent applications, which starts releasing about 1 h after leaving the stomach; 0 = Sinemet CR (levodopa/carbidopa controlled-release matrix tablet). Per-dose-record.
+### STUDY_KAASJAGER1997 (**canonical for the Kaasjager 1997 graded ET-1 infusion study indicator**)
+- **Description:** 1 = simulate the Kaasjager et al. (1997) ascending-rate ET-1 infusion study (6 healthy subjects, 0.5, 1.0, and 2.0 ng/kg/min for 60 min each) in the Hallow 2024 endothelin-1 QSP model; 0 = Hunter et al. (2017) Big ET-1 infusion reference study (the default). Subject-level (time-fixed). Mutually exclusive with `STUDY_PARKER1999`.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
-- **Reference category:** 0 (Sinemet CR).
+- **Reference category:** 0 (Hunter 2017, `[ECE] = 98 nmol/L`).
 - **Source aliases:**
-  - `ECCR` -- Arav 2023 formulation label (Methods 'Release from CRF', Eq. 16; Table 1 'Enteric coated CR').
-- **Example models:** `Arav_2023_levodopa.R` (delays the start of first-order tablet release to 2 h after ingestion; the ECCR has no burst, so its whole dose goes into `tablet`).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family; the formulation token is spelled out (`ENTERIC_CR`) rather than the source abbreviation `ECCR`.
-
-### FORM_LUSUTROMBOPAG_SOLFED (**canonical for the lusutrombopag oral solution taken fed indicator**)
-- **Description:** 1 = the lusutrombopag dose was the oral solution taken in the fed state, 0 = any other formulation/food condition. One of seven mutually exclusive `FORM_LUSUTROMBOPAG_*` indicators; all seven 0 = the oral solution in the fasted state, the relative-bioavailability reference (F1 = 1).
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
-- **Source aliases:**
-  - `Solution in the fed state` -- Katsube 2019 Table 2 row label.
-- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.884, fixed; its own KA 0.166 /h and lag time 0.568 h, against 0.218 /h and 0.193 h for every other condition).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. The seven Katsube 2019 categories combine formulation and food condition, so food is part of the indicator rather than a separate `FED` column. Used in healthy-subject study 0806M0613 (0.25 and 0.5 mg).
-
-### FORM_LUSUTROMBOPAG_TAB025 (**canonical for the lusutrombopag 0.25 mg tablet indicator**)
-- **Description:** 1 = the lusutrombopag dose was given as 0.25 mg tablet(s), fed (or irrespective of meals in CLD patients), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
-- **Source aliases:**
-  - `0.25 mg tablet in the fed state` -- Katsube 2019 Table 2 row label.
-- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.725, fixed as 0.820 x the solution-fed F1).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. Katsube 2019 classes tablets taken irrespective of meals in the CLD-patient studies as fed.
-
-### FORM_LUSUTROMBOPAG_TAB1 (**canonical for the lusutrombopag 1 mg tablet indicator**)
-- **Description:** 1 = the lusutrombopag dose was given as 1 mg tablet(s), fed (or irrespective of meals in CLD patients), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
-- **Source aliases:**
-  - `1 mg tablet in the fed state` -- Katsube 2019 Table 2 row label.
-- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.973, estimated).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family.
-
-### FORM_LUSUTROMBOPAG_TAB2 (**canonical for the lusutrombopag 2 mg tablet indicator**)
-- **Description:** 1 = the lusutrombopag dose was given as 2 mg tablet(s), fed (or irrespective of meals in CLD patients), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
-- **Source aliases:**
-  - `2 mg tablet in the fed state` -- Katsube 2019 Table 2 row label.
-- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.857, fixed from the relative bioavailability/food-effect studies).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family.
-
-### FORM_LUSUTROMBOPAG_TAB3 (**canonical for the lusutrombopag 3 mg tablet indicator**)
-- **Description:** 1 = the lusutrombopag dose was the 3 mg tablet (the marketed strength), fed (or irrespective of meals in CLD patients), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
-- **Source aliases:**
-  - `3 mg tablet in the fed state` -- Katsube 2019 Table 2 row label.
-- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.843, estimated; the formulation of the phase 3 studies and of the approved 3 mg once-daily regimen).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family.
-
-### FORM_LUSUTROMBOPAG_MIX25 (**canonical for the lusutrombopag 2.5 mg mixed-tablet dose indicator**)
-- **Description:** 1 = a 2.5 mg lusutrombopag dose given as 2 x 0.25 mg tablets plus 1 x 2 mg tablet, fed (or irrespective of meals), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
-- **Source aliases:**
-  - `2.5 mg (2 x 0.25 mg tablets and 1 x 2 mg tablet) in the fed state` -- Katsube 2019 Table 2 row label.
-- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.831, fixed; the dose-weighted mean of the 0.25 mg and 2 mg tablet values).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. Used in CLD-patient study 1112M0625.
-
-### FORM_LUSUTROMBOPAG_MIX30 (**canonical for the lusutrombopag 3.0 mg mixed-tablet dose indicator**)
-- **Description:** 1 = a 3.0 mg lusutrombopag dose given as 4 x 0.25 mg tablets plus 1 x 2 mg tablet, fed (or irrespective of meals), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
-- **Source aliases:**
-  - `3.0 mg (4 x 0.25 mg tablets and 1 x 2 mg tablet) in the fed state` -- Katsube 2019 Table 2 row label.
-- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.813, fixed; the dose-weighted mean of the 0.25 mg and 2 mg tablet values).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. Used in CLD-patient study 1112M0625. Distinct from `FORM_LUSUTROMBOPAG_TAB3`, the single 3 mg tablet, which has its own estimated F1.
-
-### CONC_UV4B_MGL (**canonical for static in-vitro UV-4B concentration driving an antiviral PD model**)
-- **Description:** Static (time-invariant) UV-4B (N-(9'-methoxynonyl)-1-deoxynojirimycin hydrochloride, a host-targeting endoplasmic reticulum alpha-glucosidase I/II inhibitor) concentration applied to the culture medium of an in-vitro antiviral experiment, supplied as an exogenous covariate driving viral suppression. Numerically identical in mg/L and ug/mL (1 mg/L = 1 ug/mL). Distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<DRUG>` in-vivo plasma-PD-driver family.
-- **Units:** mg/L
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- 0 mg/L is the UV-4B-free arm (no-treatment control when paired with `CONC_EIDD1931_MGL = 0`, or EIDD-1931 monotherapy when paired with positive `CONC_EIDD1931_MGL`). Franco 2023 evaluated 0 to 9 ug/mL against SARS-CoV-2 beta and omicron BA.2 and 0 to 27 ug/mL against delta in ACE2-A549 cells.
-- **Source aliases:** `D1`, `[UV-4B]` -- Franco 2023 Section 2.4 Eq. 1, Table 2 and Figure 1.
-- **Example models:** `Franco_2023_uv4b_eidd1931_beta.R`, `Franco_2023_uv4b_eidd1931_omicron.R`, `Franco_2023_uv4b_eidd1931_delta.R` (founding examples; static UV-4B concentration in ACE2-A549 cell culture driving the Greco URSA antiviral response surface alongside `CONC_EIDD1931_MGL`).
-- **Notes:** Specific scope because the value is bound to UV-4B and to the static in-vitro cell-culture assay design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_DORIPENEM_MGL`, `CONC_MEROPENEM_MGL`, `CONC_COLISTIN_MGL`, `CONC_POLYMYXINB_MGL`, `CONC_EIDD1931_MGL`). UV-4B has no INN; `UV4B` is its full non-hyphenated compound designation. Ratified by the maintainers 2026-12-19 with the Franco 2023 extraction (PMC10224493).
-
-### CONC_EIDD1931_MGL (**canonical for static in-vitro EIDD-1931 concentration driving an antiviral PD model**)
-- **Description:** Static (time-invariant) EIDD-1931 (beta-D-N4-hydroxycytidine / NHC, the main circulating active nucleoside-analogue metabolite of the prodrug molnupiravir) concentration applied to the culture medium of an in-vitro antiviral experiment, supplied as an exogenous covariate driving viral suppression. Numerically identical in mg/L and ug/mL (1 mg/L = 1 ug/mL). Distinct from `CP_EIDD_NGML`, which is bound to instantaneous in-vivo *plasma* EIDD-1931 concentrations in ng/mL (`Rao_2023_covid19_qsp.R`).
-- **Units:** mg/L
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- 0 mg/L is the EIDD-1931-free arm (no-treatment control when paired with `CONC_UV4B_MGL = 0`, or UV-4B monotherapy when paired with positive `CONC_UV4B_MGL`). Franco 2023 evaluated 0 to 0.5 ug/mL against SARS-CoV-2 beta and omicron BA.2 and 0 to 1 ug/mL against delta in ACE2-A549 cells.
-- **Source aliases:** `D2`, `[EIDD-1931]` -- Franco 2023 Section 2.4 Eq. 1, Table 2 and Figure 1.
-- **Example models:** `Franco_2023_uv4b_eidd1931_beta.R`, `Franco_2023_uv4b_eidd1931_omicron.R`, `Franco_2023_uv4b_eidd1931_delta.R` (founding examples; static EIDD-1931 concentration in ACE2-A549 cell culture driving the Greco URSA antiviral response surface alongside `CONC_UV4B_MGL`).
-- **Notes:** Specific scope because the value is bound to EIDD-1931 and to the static in-vitro cell-culture assay design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family. Uses the full compound designation `EIDD1931` rather than the abbreviation `NHC` or the prodrug `MOLNUPIRAVIR` because Franco 2023 explicitly tested EIDD-1931 rather than the prodrug molnupiravir. Must not be conflated with `CP_EIDD_NGML` (plasma matrix, ng/mL). Ratified by the maintainers 2026-12-19 with the Franco 2023 extraction (PMC10224493).
-
-### STUDY_PLATCOV (**canonical for the PLATCOV antiviral platform trial cohort indicator**)
-- **Description:** 1 = subject is a participant of the PLATCOV antiviral platform trial in low-risk symptomatic COVID-19 (either the control or the nirmatrelvir/ritonavir arm); 0 = subject from the other pooled cohort. Subject-level (time-fixed).
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (in the founding model, the symptomatic Omicron infections of the National Basketball Association (NBA) cohort).
-- **Source aliases:**
-  - `cat_Cohort` / `tCat_Cohort` (group `G_PLATCOV_PLATCOV_trtmnt` vs `G_NBA`) -- Esmaeili 2024 Supplementary Table S5 and the authors' deposited Monolix output.
-- **Example models:** `Esmaeili_2024_nirmatrelvir_covid19_platcov.R` (shifts log tau, the onset of acquired immunity, by -0.831 and logit tzero, the infection time before the first swab, by +1.05).
-- **Notes:** Auto-approved member of the `STUDY_<id>` family. Supplementary Table S5 prints both shifts as the deviation 'for NBA'; the deposited individual estimates put NBA subjects at the reference values, so the shifts are encoded on the PLATCOV side. Time zero differs between the cohorts (PLATCOV baseline swab vs NBA first detection), which the tzero shift absorbs.
-
-### STUDY_CHEN2021 (**canonical for the Chen 2021 atezolizumab NSCLC xenograft dataset indicator**)
-- **Description:** 1 = the simulated experiment is the atezolizumab dataset of Chen et al. 2021 (Theranostics 11:3392; NSCLC xenograft-bearing mice given 10 mg/kg atezolizumab intraperitoneally every 4 days), 'study 2' of Dogra 2024 Supplementary Table S1; 0 = otherwise. Experiment-level (time-fixed).
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (the Van Roosbroeck 2017 anti-miR-155 / cisplatin dataset, 'study 1', unless `STUDY_WANG2018 = 1`).
-- **Source aliases:**
-  - `study 2` -- Dogra 2024 Supplementary Table S1 footnote ('Study 1, study 2, and study 3 denote in vivo datasets for anti-miR-155, atezolizumab, and pembrolizumab, respectively').
-- **Example models:** `Dogra_2024_antimir155_mouse_qsp.R` (selects the study-2 tumor growth rate `kgrow_chen2021 = 0.21`/week and TAM recruitment rate `gamma0_tam_chen2021 = 0.086` cm^3/week).
-- **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the dataset is a digitized published growth curve with no protocol number. Mutually exclusive with `STUDY_WANG2018`.
-
-### STUDY_WANG2018 (**canonical for the Wang 2018 pembrolizumab humanized-mouse NSCLC dataset indicator**)
-- **Description:** 1 = the simulated experiment is the pembrolizumab dataset of Wang et al. 2018 (FASEB J 32:1537; humanized mice bearing NSCLC xenografts given 5 mg/kg pembrolizumab intraperitoneally every 5 days), 'study 3' of Dogra 2024 Supplementary Table S1; 0 = otherwise. Experiment-level (time-fixed).
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (the Van Roosbroeck 2017 anti-miR-155 / cisplatin dataset, 'study 1', unless `STUDY_CHEN2021 = 1`).
-- **Source aliases:**
-  - `study 3` -- Dogra 2024 Supplementary Table S1 footnote.
-- **Example models:** `Dogra_2024_antimir155_mouse_qsp.R` (selects the study-3 tumor growth rate `kgrow_wang2018 = 0.1`/week and TAM recruitment rate `gamma0_tam_wang2018 = 0.062` cm^3/week).
-- **Notes:** Auto-approved member of the `STUDY_<id>` family. Mutually exclusive with `STUDY_CHEN2021`.
+  - `Kaasjager` -- Hallow 2024 Table 1 row `[ECE]` (`Kaasjager: 27 (10.7%) nmol/L`).
+- **Example models:** `Hallow_2024_endothelin1_qsp.R` (switches tissue endothelin converting enzyme concentration `[ECE]` from the Hunter 2017 default 98 nmol/L to 27 nmol/L, which propagates through the steady-state constraints to `prod_biget` and `rtot_t`).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. Sibling of `STUDY_PARKER1999` in the same paper.
