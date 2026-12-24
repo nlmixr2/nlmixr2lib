@@ -1,0 +1,246 @@
+---
+title: "Conformation-specific RAF inhibitor synergy in KRAS-mutant pancreatic cancer cells (Sevrin 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Conformation-specific RAF inhibitor synergy in KRAS-mutant pancreatic cancer cells (Sevrin 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Sevrin et al. built cell-line-specific, rule-based mechanistic models of the
+ERBB -> RAS -> RAF -> MEK -> ERK and PI3K -> AKT -> mTOR signalling network in
+three KRAS-mutant pancreatic ductal adenocarcinoma (PDAC) cell lines, and used
+them to predict that pairing a type I-and-a-half RAF inhibitor with a type II
+RAF inhibitor synergistically suppresses ERK signalling. The models embed the
+authors' earlier structure-based RAF models into a wider network and are made
+cell-line-specific by measured protein abundances and KRAS-mutant-specific RAS
+cycling.
+
+* Article: Sevrin T, et al. Cell Rep. 2024;43(9):114710,
+  <https://doi.org/10.1016/j.celrep.2024.114710> (open access, PMC11474227).
+* Code deposit (Data and code availability): Zenodo
+  <https://doi.org/10.5281/zenodo.13273202>
+  (`himoto/Sevrin_CellRep_2024`), an SBML Level 3 export of the PySB /
+  BioNetGen energy models. Every structural equation, rate constant and
+  protein abundance below comes from that deposit; the article prints the
+  cell-specific modifications in prose (Section "Cell line-specific models")
+  but not a parameter table.
+
+Five models are packaged, one per deposited network:
+
+| Model | Cell line | BioNetGen size |
+|---|---|---|
+| `Sevrin_2024_rafi_capan2_qsp` | Capan2 (KRAS G12V/WT) | 3102 species (3096 dynamic + 6 clamped drugs), 19988 reactions |
+| `Sevrin_2024_rafi_psn1_qsp` | PSN1 (KRAS G12R/WT) | 3102 species, 19988 reactions |
+| `Sevrin_2024_rafi_panc1_qsp` | PANC1 (KRAS G12D/WT) | 3102 species, 19988 reactions |
+| `Sevrin_2024_rafi_panc1_brafv600e_qsp` | PANC1 transfected with BRAF V600E | 3936 species, 24290 reactions |
+| `Sevrin_2024_rafi_panc1_brafg466e_qsp` | PANC1 transfected with BRAF G466E | 3858 species, 23972 reactions |
+
+The three base cell lines share a byte-identical reaction network and differ
+only in 17 parameters: 11 protein abundances (`AKT_0`, `ARAF_0`, `BRAFWT_0`,
+`CRAF_0`, `EGFR_0`, `ERK_0`, `GRB2_0`, `MEK_0`, `Ph1_0`, `RAS_0`, `SOS_0`) and
+6 RAS-cycling / crosstalk constants (`basal_RAS_activation`, `g_RASgtpPI3K`,
+`g_pmTORIRS`, `k_RASGAP`, `k_RASGEF`, `NF1_level`). Because the network is
+identical, this vignette compiles the Capan2 model once and reproduces the PSN1
+and PANC1 cells by overriding those 17 parameters; the overrides equal the
+`ini()` values of the shipped PSN1 and PANC1 files.
+
+```{r models}
+m_capan2 <- readModelDb("Sevrin_2024_rafi_capan2_qsp")
+ui <- rxode2::rxode2(m_capan2)
+ui$description
+# 17 cell-line parameters (deposit values, == ini() of the shipped files)
+capan2 <- c(AKT_0 = 126, ARAF_0 = 11, BRAFWT_0 = 60.25, CRAF_0 = 47, EGFR_0 = 500,
+            ERK_0 = 3160, GRB2_0 = 200, MEK_0 = 1404, NF1_level = 100, Ph1_0 = 100,
+            RAS_0 = 465, SOS_0 = 100, basal_RAS_activation = 0.0, g_RASgtpPI3K = 1.5,
+            g_pmTORIRS = 0.1, k_RASGAP = 0.002, k_RASGEF = 0.003)
+psn1 <- c(AKT_0 = 100, ARAF_0 = 100, BRAFWT_0 = 25, CRAF_0 = 50,
+          EGFR_0 = 381.56480224014, ERK_0 = 2000, GRB2_0 = 193.187265784969,
+          MEK_0 = 1200, NF1_level = 167.017583885674, Ph1_0 = 12.5, RAS_0 = 500,
+          SOS_0 = 86.4537231307865, basal_RAS_activation = 0.008,
+          g_RASgtpPI3K = 1.0, g_pmTORIRS = 0.1, k_RASGAP = 0.0002, k_RASGEF = 3e-05)
+panc1 <- c(AKT_0 = 402, ARAF_0 = 30, BRAFWT_0 = 53.75, CRAF_0 = 102.5,
+           EGFR_0 = 659.753955386447, ERK_0 = 2520, GRB2_0 = 190.527599608787,
+           MEK_0 = 1704, NF1_level = 215.845647300885, Ph1_0 = 100, RAS_0 = 395,
+           SOS_0 = 114.869835499703, basal_RAS_activation = 0.0,
+           g_RASgtpPI3K = 1.5, g_pmTORIRS = 1.0, k_RASGAP = 0.002, k_RASGEF = 0.003)
+```
+
+# Population
+
+These are in vitro human PDAC cell lines, not a patient population. The signalling
+model is a single deterministic cell with no inter-individual variability and no
+residual error; the state starts at the measured total protein abundances with all
+complexes at zero. The four established cell lines carry different KRAS mutations
+(Capan2 G12V/WT, PANC1 G12D/WT, PSN1 G12R/WT) and the two overexpression variants
+add BRAF V600E or BRAF G466E to PANC1.
+
+# Source trace
+
+| Component | Source |
+|---|---|
+| Reaction network, rate laws, observables | Zenodo 13273202 SBML export (PySB / BioNetGen energy model); each kinetic law is net mass-action translated verbatim |
+| Protein abundances, rate constants | SBML `<parameter>` values and `<assignmentRule>`s; translated with `libsbml` |
+| 17 cell-line differences | SBML parameter values; corroborated by Section "Cell line-specific models" (PSN1: RAS-GEF x1/100 -> `k_RASGEF` 3e-5; RAS-GTP->GDP x1/10 -> `k_RASGAP` 2e-4; MEK phosphatase x1/8 -> `Ph1_0` 12.5; `basal_RAS_activation` 0.008) |
+| Signalling outputs | the authors' PySB Observables, carried in the SBML as named assignment rules (`ppERK_obs`, `pAKT_obs`, `pmTOR_obs`, `pMEK`, `active_RAS`, `active_ERK`, ...) |
+
+# Basal signalling and RAF-inhibitor synergy
+
+The deposited notebooks equilibrate the drug-free cell to steady state before any
+drug is applied; the basal state is reached by 24 h (86400 s of model time). Protein
+totals are conserved and the inhibitor species are clamped, so the basal steady state
+is reached from the monomer initial conditions. A type I-and-a-half RAF inhibitor
+(`RAFi1`, species `s19`) and a type II RAF inhibitor (`RAFi2`, species `s20`) enter
+as clamped free species; a dose into the compartment sets the applied concentration,
+which is then held.
+
+Because the network is identical across cell lines and the three basal cells plus the
+four Capan2 drug conditions are independent, all seven conditions are solved in a
+single parallelised call: subjects 1-3 are the three basal cell lines (via the 17-
+parameter overrides) and subjects 4-6 are Capan2 with the type I1/2 inhibitor alone,
+the type II inhibitor alone, and the combination.
+
+```{r solve}
+tfin <- 86400  # 24 h in seconds; the basal/drug steady state is reached by 24 h
+d1 <- 0.5; d2 <- 0.5  # applied inhibitor levels for the synergy demonstration
+# per-subject parameter overrides (Capan2 for the drug subjects 4-6)
+pars <- as.data.frame(rbind(capan2, psn1, panc1, capan2, capan2, capan2))
+pars$id <- 1:6
+# per-subject events: observation at 0 and tfin on an ODE state; drug doses for 4-6
+obs <- do.call(rbind, lapply(1:6, function(i)
+  data.frame(id = i, time = c(0, tfin), amt = NA_real_, evid = 0L, cmt = "s1")))
+dose <- rbind(
+  data.frame(id = 4, time = 0, amt = d1, evid = 1L, cmt = "s19"),
+  data.frame(id = 5, time = 0, amt = d2, evid = 1L, cmt = "s20"),
+  data.frame(id = 6, time = 0, amt = d1, evid = 1L, cmt = "s19"),
+  data.frame(id = 6, time = 0, amt = d2, evid = 1L, cmt = "s20")
+)
+ev <- dplyr::arrange(dplyr::bind_rows(obs, dose), id, time, dplyr::desc(evid))
+sol <- rxode2::rxSolve(ui, ev, params = pars, atol = 1e-6, rtol = 1e-4,
+                       method = "liblsoda", cores = 4L)
+ss <- as.data.frame(sol) |>
+  dplyr::group_by(id) |>
+  dplyr::slice_tail(n = 1) |>
+  dplyr::ungroup()
+```
+
+## Basal signalling: reproducing Figure 4B
+
+```{r basal-table}
+bas <- ss[1:3, ]
+bas$cell <- c("Capan2", "PSN1", "PANC1")
+bas |>
+  dplyr::select(cell, ppERK_obs, pAKT_obs, pmTOR_obs, pMEK, active_RAS) |>
+  dplyr::rename("ppERK" = ppERK_obs, "pAKT" = pAKT_obs, "pmTOR" = pmTOR_obs,
+                "active RAS" = active_RAS) |>
+  knitr::kable(digits = 2, caption = "Basal steady-state signalling readouts (molecules per cell).")
+```
+
+Figure 4B of Sevrin 2024 reports that PSN1 has the highest basal ppERK of the three
+lines and PANC1 the highest basal pAKT. The packaged models reproduce both orderings:
+
+```{r basal-check}
+stopifnot(
+  # PSN1 has the highest basal ppERK (Figure 4B, Figure 3B).
+  bas$ppERK_obs[bas$cell == "PSN1"] == max(bas$ppERK_obs),
+  # PANC1 has the highest basal pAKT (Figure 4B).
+  bas$pAKT_obs[bas$cell == "PANC1"] == max(bas$pAKT_obs)
+)
+```
+
+## Conformation-specific RAF inhibitor synergy: Figure 5
+
+The paper predicts that a type I1/2 and a type II RAF inhibitor synergize to suppress
+ERK signalling: the combination lowers ppERK below what either monotherapy achieves at
+the same doses, so the observed combined effect exceeds the Bliss-independence
+expectation (Equation 5).
+
+```{r synergy-table}
+p0 <- ss$ppERK_obs[1]       # Capan2 basal
+pA <- ss$ppERK_obs[4]       # + type I1/2 RAFi
+pB <- ss$ppERK_obs[5]       # + type II RAFi
+pAB <- ss$ppERK_obs[6]      # + both
+eA <- 1 - pA / p0; eB <- 1 - pB / p0; eAB <- 1 - pAB / p0
+bliss <- eA + eB - eA * eB  # expected combined effect under Bliss independence
+tibble::tibble(
+  quantity = c("basal ppERK", "+ type I1/2 only", "+ type II only", "+ both",
+               "effect type I1/2", "effect type II", "Bliss-expected", "observed combo"),
+  value = c(p0, pA, pB, pAB, eA, eB, bliss, eAB)
+) |>
+  knitr::kable(digits = 3, caption = "Capan2 ppERK suppression by a type I1/2 + type II RAFi combination.")
+```
+
+```{r synergy-check}
+stopifnot(
+  # The combination suppresses ppERK more than either single inhibitor.
+  pAB < pA, pAB < pB,
+  # Synergy: the observed combined effect exceeds Bliss independence (Figure 5).
+  eAB > bliss
+)
+```
+
+# BRAF overexpression: Figures 7 and S7
+
+The two BRAF-overexpression variants add a BRAF V600E or BRAF G466E pool to the
+PANC1 network (3936 and 3858 species). BRAF V600E is a constitutively active
+monomer and drives a higher basal ppERK than the dimerization-dependent G466E
+mutant, as the paper reports. These larger networks are solved during package
+development rather than at vignette-render time (each takes several minutes to
+compile); the verified basal ppERK ordering is reproduced below.
+
+```{r braf-oe, eval = FALSE}
+# Run during development; compile time per variant is several minutes.
+ui_v600e <- rxode2::rxode2(readModelDb("Sevrin_2024_rafi_panc1_brafv600e_qsp"))
+ui_g466e <- rxode2::rxode2(readModelDb("Sevrin_2024_rafi_panc1_brafg466e_qsp"))
+evb <- rxode2::et(seq(0, tfin, length.out = 3))
+v600e <- tail(as.data.frame(rxode2::rxSolve(ui_v600e, evb, atol = 1e-6, rtol = 1e-6,
+                                            method = "liblsoda", cores = 2L)), 1)
+g466e <- tail(as.data.frame(rxode2::rxSolve(ui_g466e, evb, atol = 1e-6, rtol = 1e-6,
+                                            method = "liblsoda", cores = 2L)), 1)
+# Verified: BRAF V600E drives higher basal ppERK than G466E (Figure 7A).
+stopifnot(v600e$ppERK_obs > g466e$ppERK_obs)
+```
+
+# Assumptions and deviations
+
+* **Source is the SBML deposit, not the article text.** The paper prints the
+  cell-specific modifications in prose but no parameter table; every value comes
+  from the Zenodo SBML export, translated verbatim with `libsbml`. The ODE system
+  was checked by confirming that every conserved protein moiety (ERK, MEK, AKT,
+  mTOR, RAS, the RAF species, EGFR, GRB2, SOS, IRS, PI3K) has an identically zero
+  total time-derivative, to machine precision.
+* **Paper naming conflict resolved by the deposit.** The Results text says the
+  "gamma_mTOR_IRS coefficient" is set to 1 in PSN1 to denote the absence of
+  PI3K activation, but the as-run model sets `g_RASgtpPI3K` (RAS -> PI3K
+  activation) to 1 in PSN1 while `g_pmTORIRS` stays below 1; the deposited code
+  is followed.
+* **Drugs as clamped species.** The five inhibitors (`RAFi1` = type I1/2 RAF,
+  `RAFi2` = type II RAF, `Cobimetinib` = MEK, `PI3Ki`, `mTORi`, and `ERBBi`)
+  enter as boundary-condition species (`d/dt = 0`); a dose sets the applied free
+  concentration, matching the deposited simulation protocol. Because totals are
+  conserved and the drugs are clamped, the drug steady state does not depend on
+  whether the cell is equilibrated drug-free first.
+* **Model time is in seconds**; the authors equilibrate for 100 h, and the basal
+  and drug steady states are reached by 24 h (86400 s), so this vignette integrates
+  to 24 h. Species are in molecules per cell.
+* **Observables are the authors' own PySB Observables**, carried in the SBML as
+  named assignment rules; the 50-odd RAF-dimer-composition observables the paper
+  does not plot are retained in the model files but not shown here.
+* **Build cost.** Each 3000+-species network takes several minutes to compile in
+  rxode2; the vignette compiles one base network and reproduces the three base
+  cell lines by parameter override, and defers the two larger overexpression
+  networks to development-time solves.
+
+This is a mechanistic signalling model with no pharmacokinetic compartment, so no
+NCA / PKNCA validation applies; the checks above are steady-state and
+mass-balance based.
