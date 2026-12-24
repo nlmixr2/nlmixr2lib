@@ -2843,13 +2843,13 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Chen_2026_danicopan.R` (`rmax_alternative_pathway_activity` = 3.05% against a typical baseline of 29.1%).
 - **Notes:** Do not encode the source's `Imax` as `limax`: that name is an increment, and reading 3.05 as the amount of activity removed would leave a typical patient at about 26% rather than about 3% at full inhibition.
 
-### lrmax_platelet_aggregation (**canonical log-transformed floor level of platelet aggregation under maximal inhibition**)
+### lrmax_sara (**canonical log-transformed maximum SARA score of a disease-progression model**)
 - **Type:** paper-named-param
-- **Role:** Log of the maximal platelet aggregation (%) reached at saturating antiplatelet drug concentration, in the output's own units. A member of the `lrmax_<output>` family: the source estimates the attained level, not the decrement, so the inhibitory term is written `platelet_aggregation = base - (base - rmax) * U^hill / (1 + U^hill)`. Inside `model()` the bare name is `rmax_platelet_aggregation`.
+- **Role:** Log of the upper plateau of the Scale for the Assessment and Rating of Ataxia (SARA) total score (0-40 points) that a disease-progression trajectory approaches as the disease advances, in SARA points. A member of the `lrmax_<output>` family: the source estimates the attained level, not the rise above the score at onset, so the curve is written `sara = rmax_sara + (rbase - rmax_sara) * g(t)` with `g(0) = 1` and `g(t) -> 0`. Inside `model()` the bare name is `rmax_sara`.
 - **Source aliases:**
-  - `Imax` -- Noh 2018 Table 1 and equation image e002 (`E = Base - (Base - Imax) * U^gamma / (U50^gamma + U^gamma)`).
-- **Example models:** `Noh_2018_indobufen.R` (`rmax_platelet_aggregation` = 6.38% against a typical drug-free baseline near 90%, exponential IIV of 98.4% CV).
-- **Notes:** Do not encode the source's `Imax` as `limax`: that name is an increment, and reading 6.38 as the aggregation removed would leave a typical sample near 84% rather than near 6% at full inhibition.
+  - `S_max`, `Smax`, `mu_Smax`, `s_max` -- Hendrickx 2024 Eq. 3, Table II and Zenodo code `growth.log_param`.
+- **Example models:** `Hendrickx_2024_arsacs_sara.R` (`rmax_sara` = 34.3 points in women, with a male-sex effect of +0.08 on the log scale, against a score at onset `rbase` of 8.1 points).
+- **Notes:** Not `lemax`: reading 34.3 as an increment above the score at onset would put the plateau at 42.4, beyond the 40-point ceiling of the scale. The progression span is recovered as `rmax_sara - rbase` when needed.
 
 ### rmax_lsr28 (**canonical bare maximum attainable level of the log 28-day seizure rate intercept**)
 - **Type:** paper-named-param
@@ -5505,8 +5505,18 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Source aliases:**
   - `DPT50`, `TV_DPT50` -- Ramesh 2025 Table 2A (age at half of the maximum fractional eGFR decrease).
   - `T50`, `$THETA(3)` -- Harun 2019 Table E3 (age at which 50% of the maximum FEV1% predicted change occurs).
-- **Example models:** `Harun_2019_cysticFibrosis.R` (FEV1% predicted versus age in children with cystic fibrosis, `t50max` = 8.38 years), `Ramesh_2025_adtkd_umod_egfr.R` (39.76 years), `Ramesh_2025_adtkd_muc1_egfr.R`.
+  - `T50`, `mu_T50`, `t50` -- Hendrickx 2024 Eq. 3 and Table II (time since onset of symptoms at which the SARA score is midway between its value at onset and its maximum).
+- **Example models:** `Harun_2019_cysticFibrosis.R` (FEV1% predicted versus age in children with cystic fibrosis, `t50max` = 8.38 years), `Ramesh_2025_adtkd_umod_egfr.R` (39.76 years), `Ramesh_2025_adtkd_muc1_egfr.R`, `Hendrickx_2024_arsacs_sara.R` (SARA score versus time since onset of symptoms in ARSACS, `t50max` = 38.1 years, with `e_age_onset_ge15_t50max`).
 - **Notes:** Use for a disease-progression trajectory whose magnitude parameter is a fraction or an absolute span of the baseline measure. Distinct from the `age50_<param>` family, which is the hill = 1 half-point of a fractional age effect ON A PARAMETER (`kel`, `cl`), and from `cl_t50` / `ec50_t50`, which are half-times of a time-varying clearance or EC50. The name was first used in `Harun_2019_cysticFibrosis.R` and registered with the Ramesh 2025 extraction.
+
+### lkprog, kprog (**canonical disease-progression rate constant**)
+- **Type:** paper-named-param
+- **Role:** First-order rate constant (1 / time) that sets how fast a disease-progression trajectory moves through its course, in the time units of the model's disease clock (time since onset, age, or study time). In a sigmoid trajectory it is the steepness of the transition; in a linear one it is the slope. Log form `lkprog` carries the `ini()` typical value and the exponential IIV `etalkprog` when the rate is constrained positive; covariate effects are `e_<cov>_kprog`. The bare `kprog` is the `ini()` name when the source estimates a signed rate or gives it an additive random effect.
+- **Source aliases:**
+  - `k`, `mu_k`, `alpha` -- Hendrickx 2024 Eq. 3 and Table II (`k`), Zenodo code `growth.log_param` (`alpha`).
+  - `kprog`, `DP` slope -- Mahar 2025 Table 2 and Lee 2024 (bare, signed forms).
+- **Example models:** `Hendrickx_2024_arsacs_sara.R` (`kprog` = 0.12 /year in a four-parameter logistic of the SARA score versus time since symptom onset), `Mahar_2025_daprodustat.R` (bare `kprog` = -0.0851 per 1000 days, with `e_esa_kprog` / `e_dial_kprog`), `Lee_2024_lserine.R` (bare `kprog` as the linear disease-progression slope, `rbase + ... + kprog * time`).
+- **Notes:** Distinct from `kgrow` (the multiplication rate of a proliferating cell, tumour, parasite or bacterial pool) and from `lalpha` (the PK distribution-phase hybrid rate constant), both of which the founding paper's notation (`k`, `alpha`) could be confused with. Pairs with `lt50max` in a sigmoid: `t50max` places the transition on the disease clock and `kprog` sets its steepness.
 
 ### agonist_kd_ratio (**canonical endogenous-agonist concentration relative to its own receptor Kd**)
 - **Type:** paper-named-param
