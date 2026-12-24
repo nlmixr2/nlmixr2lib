@@ -1056,6 +1056,8 @@ navbar:
         href: articles/Mehta_2023_tb_lesion_mpbpk.html
       - text: "Bedaquiline nvp (Svensson 2014)"
         href: articles/Svensson_2014_bedaquiline_arv.html
+      - text: "Bedaquiline rabbit (Ernest 2026)"
+        href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Bedaquiline rat pbpk (Karakitsios 2025)"
         href: articles/Karakitsios_2025_bedaquiline_lung_pbpk.html
       - text: "BeeVenomPLA2 dog (Chae 2025)"
@@ -1426,6 +1428,8 @@ navbar:
         href: articles/Koele_2025_btz043.html
       - text: "Btz043 bacterialload (Koele 2025)"
         href: articles/Koele_2025_btz043.html
+      - text: "Btz043 rabbit (Ernest 2026)"
+        href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Buagafuran rat (Yang 2017)"
         href: articles/Yang_2017_buagafuran.html
       - text: "Budesonide dissolution (Han 2023)"
@@ -2244,6 +2248,8 @@ navbar:
         href: articles/Upton_2025_cycloserine_clofazimine.html
       - text: "Clofazimine (Zhang 2024)"
         href: articles/Zhang_2024_clofazimine.html
+      - text: "Clofazimine rabbit (Ernest 2026)"
+        href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Clomethiazole (Zingmark 2003)"
         href: articles/Zingmark_2003_clomethiazole.html
       - text: "Clonazepam (Kruizinga 2022)"
@@ -2698,6 +2704,8 @@ navbar:
         href: articles/Sasaki_2022_delamanid.html
       - text: "Delamanid QTc parent (Sasaki 2022)"
         href: articles/Sasaki_2022_delamanid.html
+      - text: "Delamanid rabbit (Ernest 2026)"
+        href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Denosumab (Choi 2025)"
         href: articles/Choi_2025_denosumab.html
       - text: "Denosumab (SanchezVidaurre 2025)"
@@ -4364,6 +4372,8 @@ navbar:
         href: articles/Sudarsono_2026_ganciclovir_hfim.html
       - text: "Ganciclovir maturation (Kata 2025)"
         href: articles/Kata_2025_ganciclovir.html
+      - text: "Ganfeborole rabbit (Ernest 2026)"
+        href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Ganitumab (Zhu 2013)"
         href: articles/Zhu_2013_ganitumab.html
       - text: "Gantenerumab (Grimm 2023)"
@@ -4388,6 +4398,8 @@ navbar:
         href: articles/Hosoi_2026_fluoroquinolones_elf_mouse.html
       - text: "Gatifloxacin (Smythe 2013)"
         href: articles/Smythe_2013_gatifloxacin.html
+      - text: "Gatifloxacin rabbit (Ernest 2026)"
+        href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Gatifloxacin rabbit (Sarathy 2019)"
         href: articles/Sarathy_2019_fluoroquinolones_rabbit.html
       - text: "Gcc4401c (Choi 2016)"
@@ -4636,6 +4648,8 @@ navbar:
         href: articles/Li_2023_granisetron.html
       - text: "Grazoprevir pbpk (Yoshikado 2025)"
         href: articles/Yoshikado_2025_grazoprevir_pbpk.html
+      - text: "Gsk286 rabbit (Ernest 2026)"
+        href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Guanfacine (Li 2018)"
         href: articles/Li_2018_guanfacine.html
       - text: "GuanidinosuccinicAcid rat pbpk (Hirasawa 2022)"
@@ -5302,6 +5316,8 @@ navbar:
         href: articles/Ramachandran_2023_tuberculosis_eptb_pbpk.html
       - text: "Isoniazid pd (Cordes 2016)"
         href: articles/Cordes_2016_isoniazid.html
+      - text: "Isoniazid rabbit (Ernest 2026)"
+        href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Isoprenaline rat (vanSteeg 2007)"
         href: articles/vanSteeg_2007_atenolol_isoprenaline_rat.html
       - text: "Istradefylline dizziness (Knebel 2012)"
@@ -6798,6 +6814,8 @@ navbar:
         href: articles/Willmann_2019_moxifloxacin.html
       - text: "Moxifloxacin human fromRabbit pbpk (Karakitsios 2024)"
         href: articles/Karakitsios_2024_antitubercular_lung_pbpk.html
+      - text: "Moxifloxacin rabbit (Ernest 2026)"
+        href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Moxifloxacin rabbit (Sarathy 2019)"
         href: articles/Sarathy_2019_fluoroquinolones_rabbit.html
       - text: "Moxifloxacin rabbit pbpk (Karakitsios 2024)"
@@ -8288,6 +8306,8 @@ navbar:
         href: articles/Zou_2022_pretomanid.html
       - text: "Pretomanid mpbpk (Mehta 2023)"
         href: articles/Mehta_2023_tb_lesion_mpbpk.html
+      - text: "Pretomanid rabbit (Ernest 2026)"
+        href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Prexasertib mouse pbpk (Saleh 2023)"
         href: articles/Saleh_2023_leicns_pk30_mouse_brain.html
       - text: "Primaquine (Chotsiri 2024)"
@@ -8400,6 +8420,8 @@ navbar:
         href: articles/Mehta_2023_tb_lesion_mpbpk.html
       - text: "Pyrazinamide pbpk (Ramachandran 2023)"
         href: articles/Ramachandran_2023_tuberculosis_eptb_pbpk.html
+      - text: "Pyrazinamide rabbit (Ernest 2026)"
+        href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Pyrethroids pbpk (Mallick 2020)"
         href: articles/Mallick_2020_pyrethroids.html
       - text: "Pyrimethamine (Karunajeewa 2009)"
@@ -8410,6 +8432,8 @@ navbar:
         href: articles/Kang_2023_pyronaridine_artesunate_hamster_pbpk.html
       - text: "Pyrotinib (Zhu 2024)"
         href: articles/Zhu_2024_pyrotinib.html
+      - text: "Quabodepistat rabbit (Ernest 2026)"
+        href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "QuantumDot blood mouse (Yaghini 2021)"
         href: articles/Yaghini_2021_quantumDot.html
       - text: "QuantumDot organ mouse (Yaghini 2021)"
@@ -8700,6 +8724,10 @@ navbar:
         href: articles/SemereGebreyesus_2024_rifabutin.html
       - text: "Rifabutin mouse (Chang 2023)"
         href: articles/Chang_2023_rifapentine_rifabutin_mouse.html
+      - text: "Rifabutin rabbit (Ernest 2026)"
+        href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
+      - text: "Rifalazil rabbit (Ernest 2026)"
+        href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Rifampicin (Abdelgawad 2025)"
         href: articles/Abdelgawad_2025_rifampicin.html
       - text: "Rifampicin (Aruldhas 2019)"
@@ -8758,6 +8786,8 @@ navbar:
         href: articles/Karakitsios_2024_antitubercular_lung_pbpk.html
       - text: "Rifampicin pbpk (Ramachandran 2023)"
         href: articles/Ramachandran_2023_tuberculosis_eptb_pbpk.html
+      - text: "Rifampicin rabbit (Ernest 2026)"
+        href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Rifampicin rabbit pbpk (Karakitsios 2024)"
         href: articles/Karakitsios_2024_antitubercular_lung_pbpk.html
       - text: "Rifampicin sexwt (Bilal 2024)"
@@ -8774,6 +8804,8 @@ navbar:
         href: articles/Zvada_2010_rifapentine.html
       - text: "Rifapentine mouse (Chang 2023)"
         href: articles/Chang_2023_rifapentine_rifabutin_mouse.html
+      - text: "Rifapentine rabbit (Ernest 2026)"
+        href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Rilotumumab (Zhang 2016)"
         href: articles/Zhang_2016_rilotumumab.html
       - text: "Rilpivirine (Aouri 2017)"
@@ -9692,6 +9724,8 @@ navbar:
         href: articles/Hansson_2013_sunitinib_svegfr3_os.html
       - text: "Sunitinib vegfr qsp (Zhang 2014)"
         href: articles/Zhang_2014_sunitinib_vegfr_qsp.html
+      - text: "Sutezolid rabbit (Ernest 2026)"
+        href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Sutimlimab (Bartko 2018)"
         href: articles/Bartko_2018_sutimlimab.html
       - text: "TAK648 mouse (Plock 2017)"
@@ -9980,6 +10014,12 @@ navbar:
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
       - text: "Tbaj587 (Leding 2026)"
         href: articles/Leding_2026_tbaj587.html
+      - text: "Tbaj587 rabbit (Ernest 2026)"
+        href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
+      - text: "Tbaj876 rabbit (Ernest 2026)"
+        href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
+      - text: "Tbd11 rabbit (Ernest 2026)"
+        href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Tbm mortality (Panjasawatwong 2020)"
         href: articles/Panjasawatwong_2020_antituberculosis_tbm.html
       - text: "Tcdd (Thomaseth 1998)"
@@ -12342,6 +12382,7 @@ articles:
   - articles/Eloot_2016_uremicToxins
   - articles/Eloy_2020_levofloxacin
   - articles/Emoto_2016_sirolimus
+  - articles/Ernest_2026_tuberculosis_lesion_penetration
   - articles/Eser_2021_infliximab
   - articles/EudyByrne_2021_buprenorphine
   - articles/Eugene_2016a_metoprolol
