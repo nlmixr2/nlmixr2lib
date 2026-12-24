@@ -356,6 +356,8 @@ navbar:
         href: articles/Thakkar_2017_amifampridine.html
       - text: "Amikacin (Alabdulkarim 2026)"
         href: articles/Alabdulkarim_2026_amikacin.html
+      - text: "Amikacin (DArcy 2012)"
+        href: articles/DArcy_2012_amikacin.html
       - text: "Amikacin (Delattre 2010)"
         href: articles/Delattre_2010_amikacin.html
       - text: "Amikacin (Ideno 2026)"
@@ -12180,6 +12182,7 @@ articles:
   - articles/DAgate_2020_bph_ipss_mbma
   - articles/DAgate_2021_bph_aurs_mbma
   - articles/DAgate_2024_aciclovir
+  - articles/DArcy_2012_amikacin
   - articles/Dabour_2026_doxorubicin
   - articles/Dadkhah_2022_busulfan
   - articles/Dahan_2026_naloxone
