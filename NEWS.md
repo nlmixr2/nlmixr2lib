@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Schaedeli 1998 vancomycin ([doi:10.1016/S0009-9236(98)90118-7](https://doi.org/10.1016/S0009-9236(98)90118-7)) -- adults on long-term high-flux intermittent hemodialysis (registers the covariate `RRT_HEMODIAL_UREA_CL`).
+- Add Sheiner 1994 bromfenac pain relief and remedication ([doi:10.1038/clpt.1994.142](https://doi.org/10.1038/clpt.1994.142)) -- adults with dental pain after third molar extraction.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
