@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hartmann 2026 adult nintedanib PK and FVC exposure-efficacy meta-models ([doi:10.1002/psp4.70132](https://doi.org/10.1002/psp4.70132)) -- adults with IPF, SSc-ILD and other progressive fibrosing ILDs.
+- Add Bhagunde 2026 lecanemab amyloid PET and CDR-SB disease progression ([doi:10.1002/psp4.70173](https://doi.org/10.1002/psp4.70173)) -- adults with early Alzheimer's disease.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
