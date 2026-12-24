@@ -620,7 +620,7 @@ the rejected alternative would have given.
   rejected alternative was rounded clinical standards throughout (ALKN 1,
   BSA 1.8, LDHN 1, CEA 50 ng/mL, 75 mm); it changes only the typical values
   reported at the reference patient, by about 3% on CL. Only the
-  authors can supply the pooled medians.
+  authors can supply the pooled medians. The maintainers have recorded a query to the authors.
 - **CEA term on clearance.** Table S2 prints "+betaLOGSHED = 0.238" with
   "LOGSHED: LOG10 value of circulating CEA (pg/mL)". Because LOGSHED is
   already a logarithm, it is encoded linearly:
@@ -630,24 +630,30 @@ the rejected alternative would have given.
   `(LOGSHED / 4.752)^0.238`, a log of a logarithm, which would make the
   effect almost vanish (a 10-fold CEA change would alter CL by about 5%
   instead of 27%). The covariate column holds the concentration in ng/mL; the
-  model converts it to pg/mL.
+  model converts it to pg/mL. The functional form is part of the same author
+  query.
 - **Tumour-type indicator on Vp.** Table S2 prints
   "+betaTUMOR_TYPE (ref = NSQ-NSCLC-high) = -0.433" with
   "TUMOR_TYPE: NSQ-NSCLC-moderate/high". It is encoded as an indicator equal to
   1 for nsq NSCLC with moderate CEACAM5 expression. How the Phase I
   colorectal, gastric and SCLC patients were coded is not reported; a reading
   in which every non-"NSQ-NSCLC-high" patient takes the shift would apply it to
-  those tumour types as well.
+  those tumour types as well, lowering their typical Vp by 35%. The maintainers have recorded a query to the authors.
 - **PopPK IIV and residual error.** Table S2 gives IIV as CV%; the variances
   are log(1 + CV^2). It gives an additive (580 ng/mL) and a proportional (11%)
   residual error without saying how they combine; they are added in variance
-  (nlmixr2's default `add + prop`).
+  (nlmixr2's default `add + prop`). Reading the CV% directly as the SD of the
+  random effect would raise the variances by 2-23% (most for Vp); summing the
+  two error SDs (Monolix `combined1`) would widen the residual band by up to
+  about 40% where the two terms are equal.
 - **Joint-model covariates follow Table 3, not the Data S4 project.** Table 3
   and the Results put normalized bilirubin and BMI on the growth rate kge and
   report no covariate on TS0. The Data S4 Monolix project instead puts only
   BILN on kge and a tumour-site covariate (`LSNBORG_cut1`) on TS0, with initial
   values. The model follows Table 3 and the Results, which hold the final
   estimates; the TS0 covariate has no reported value and is omitted.
+  Following the project instead would drop the BMI effect on kge (exponent
+  -2.796) and leave a TS0 covariate without a value. The maintainers have recorded a query to the authors.
 - **Joint-model PK layer.** In the fit the Pouzin 2022 individual PK
   parameters were regressors. The model file carries the Pouzin 2022 typical
   values and IIV, fixed, so that new patients can be simulated. The DM4,
@@ -664,7 +670,8 @@ the rejected alternative would have given.
   kill rates with the printed coefficients (0.05 uM is about half of the
   typical trough, matching the "roughly 50% increase in dose" in the text).
   kkill is therefore in 1/(uM*day), the CMAX and CTROUGH columns in uM, and
-  "mM" is read as a misprint.
+  "mM" is read as a misprint. Read literally, mM would put the exposures 1000
+  times lower and remove the exposure effects in practice. The maintainers have recorded a query to the authors.
 - **Numerical guards in the joint model.** In fast-growing virtual tumours
   `exp(5.031 * dTS/dt)` overflows and the solver fails. The model caps the
   link term at exp(30) and stops integrating the cumulative hazard once it
@@ -676,9 +683,12 @@ the rejected alternative would have given.
   encoded as 1 for the nsq NSCLC expansion cohorts. Table 2's Phase I rows
   appear swapped (the 92 nsq NSCLC patients are listed under "No"), but the
   Phase III column (all nsq NSCLC, "Yes") and the Results ("nsq NSCLC tumor
-  type tended to have lower progression risk") agree with this reading.
+  type tended to have lower progression risk") agree with this reading. The
+  literal Table 2 reading would give the lower hazard to the non-NSCLC
+  cohorts instead. The maintainers have recorded a query to the authors.
 - **Shape parameter of the exposure-PFS model.** Table S3 prints s = 2.4 with
-  an RSE of "NaN"; it is treated as estimated, not fixed.
+  an RSE of "NaN"; it is treated as estimated, not fixed. The choice changes
+  no simulation, only how the parameter is flagged. The maintainers have recorded a query to the authors.
 - **Prior-regimen indicator.** Table S3's "NPRIOR (3 or 4)" is the indicator
   of three or more prior regimens, matching Table 2's "< 3 / >= 3" split.
 - **Virtual cohorts.** The paper does not publish the spread of BILN, ALKN,
@@ -694,5 +704,5 @@ the rejected alternative would have given.
   simulations took exposure from the pooled PopPK model and included dose
   modifications, discontinuations and the real Phase III baseline data; the
   library models are not tuned to close the gap.
-- **Errata.** No erratum for Cerou 2026 was found (literature check
-  2026-12-24).
+- **Errata.** No erratum or correction is linked to the article in its PMC
+  or Europe PMC record (checked 2026-12-24).
