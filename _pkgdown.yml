@@ -1874,6 +1874,8 @@ navbar:
         href: articles/Jang_2019_cefprozil.html
       - text: "Cefprozil trans (Jang 2019)"
         href: articles/Jang_2019_cefprozil.html
+      - text: "Cefquinome biofilm aucmbic (Zhou 2015)"
+        href: articles/Zhou_2015_cefquinome.html
       - text: "Cefquinome enrofloxacin lung aucmic (Wei 2026)"
         href: articles/Wei_2026_enrofloxacin_cefquinome.html
       - text: "Cefquinome enrofloxacin lung cmaxmic (Wei 2026)"
@@ -1886,16 +1888,42 @@ navbar:
         href: articles/Wei_2026_enrofloxacin_cefquinome.html
       - text: "Cefquinome enrofloxacin plasma tmic (Wei 2026)"
         href: articles/Wei_2026_enrofloxacin_cefquinome.html
+      - text: "Cefquinome f27 biofilm tmbic (Zhou 2015)"
+        href: articles/Zhou_2015_cefquinome.html
+      - text: "Cefquinome f27 biofilm tmic (Zhou 2015)"
+        href: articles/Zhou_2015_cefquinome.html
+      - text: "Cefquinome f27 planktonic tmic (Zhou 2015)"
+        href: articles/Zhou_2015_cefquinome.html
       - text: "Cefquinome foal (Gao 2025)"
         href: articles/Gao_2025_cefquinome.html
+      - text: "Cefquinome m21 biofilm tmbic (Zhou 2015)"
+        href: articles/Zhou_2015_cefquinome.html
+      - text: "Cefquinome m21 biofilm tmic (Zhou 2015)"
+        href: articles/Zhou_2015_cefquinome.html
+      - text: "Cefquinome m21 planktonic tmic (Zhou 2015)"
+        href: articles/Zhou_2015_cefquinome.html
+      - text: "Cefquinome m4 biofilm tmbic (Zhou 2015)"
+        href: articles/Zhou_2015_cefquinome.html
+      - text: "Cefquinome m4 biofilm tmic (Zhou 2015)"
+        href: articles/Zhou_2015_cefquinome.html
+      - text: "Cefquinome m4 planktonic tmic (Zhou 2015)"
+        href: articles/Zhou_2015_cefquinome.html
       - text: "Cefquinome mouse aucmic (Yu 2016)"
         href: articles/Yu_2016_cefquinome.html
+      - text: "Cefquinome mouse pk (Zhou 2015)"
+        href: articles/Zhou_2015_cefquinome.html
       - text: "Cefquinome mouse tmic (Yu 2016)"
         href: articles/Yu_2016_cefquinome.html
       - text: "Cefquinome pbpk (Mi 2023)"
         href: articles/Mi_2023_cefquinome_pbpk.html
       - text: "Cefquinome pkpd index (Gao 2025)"
         href: articles/Gao_2025_cefquinome.html
+      - text: "Cefquinome s45 biofilm tmbic (Zhou 2015)"
+        href: articles/Zhou_2015_cefquinome.html
+      - text: "Cefquinome s45 biofilm tmic (Zhou 2015)"
+        href: articles/Zhou_2015_cefquinome.html
+      - text: "Cefquinome s45 planktonic tmic (Zhou 2015)"
+        href: articles/Zhou_2015_cefquinome.html
       - text: "Ceftaroline (Adamiszak 2025)"
         href: articles/Adamiszak_2025_ceftaroline.html
       - text: "Ceftaroline (Chauzy 2022)"
@@ -15174,6 +15202,7 @@ articles:
   - articles/Zhong_2026_abatacept
   - articles/Zhou_2010_digoxin
   - articles/Zhou_2015_bms911543_invitro
+  - articles/Zhou_2015_cefquinome
   - articles/Zhou_2016_ceftazidime_avibactam
   - articles/Zhou_2016_warfarin_vk2
   - articles/Zhou_2017_tulathromycin
