@@ -8772,6 +8772,8 @@ navbar:
         href: articles/Knebel_2011_pantoprazole.html
       - text: "Pantoprazole (Pettersen 2009)"
         href: articles/Pettersen_2009_pantoprazole.html
+      - text: "Pantoprazole (Poppe 2022)"
+        href: articles/Poppe_2022_pantoprazole.html
       - text: "Paracetamol (Anderson 1998)"
         href: articles/Anderson_1998_paracetamol.html
       - text: "Paracetamol (Krekels 2015)"
@@ -16060,7 +16062,7 @@ articles:
   - articles/Polaskova_2026_vancomycin
   - articles/Polito_2016_fludrocortisone
   - articles/PonceBobadilla_2023_upadacitinib
-  - articles/Popot_2018_tiludronate_horse
+  - articles/Poppe_2022_pantoprazole
   - articles/Por_2021_imipenem
   - articles/Porchet_1987_nicotine_pbpk
   - articles/Pouzin_2022_tusamitamab
