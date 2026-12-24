@@ -2378,8 +2378,8 @@ navbar:
         href: articles/Wei_2023_enrofloxacin_cefquinome.html
       - text: "Cefquinome foal (Gao 2025)"
         href: articles/Gao_2025_cefquinome.html
-      - text: "Cefquinome killrate (Wei 2023)"
-        href: articles/Wei_2023_enrofloxacin_cefquinome.html
+      - text: "Cefquinome goat (CarcelesRodriguez 2026)"
+        href: articles/CarcelesRodriguez_2026_cefquinome.html
       - text: "Cefquinome mouse aucmic (Yu 2016)"
         href: articles/Yu_2016_cefquinome.html
       - text: "Cefquinome mouse tmic (Yu 2016)"
@@ -2398,8 +2398,8 @@ navbar:
         href: articles/Chen_2024_cefquinome_pig.html
       - text: "Cefquinome pkpd index (Gao 2025)"
         href: articles/Gao_2025_cefquinome.html
-      - text: "Cefquinome tmic (Wei 2023)"
-        href: articles/Wei_2023_enrofloxacin_cefquinome.html
+      - text: "Cefquinome sheep (CarcelesRodriguez 2026)"
+        href: articles/CarcelesRodriguez_2026_cefquinome.html
       - text: "Ceftaroline (Adamiszak 2025)"
         href: articles/Adamiszak_2025_ceftaroline.html
       - text: "Ceftaroline (Chan 2021)"
@@ -14389,6 +14389,7 @@ articles:
   - articles/Cao_2026_tacrolimus
   - articles/Capparelli_2001_vancomycin
   - articles/Capparelli_2005_cefepime
+  - articles/CarcelesRodriguez_2026_cefquinome
   - articles/Cardilin_2018_radiation_radiosensitizer_mouse
   - articles/Cardilin_2019_radiation_radiosensitizer_mouse
   - articles/Cardilin_2022_radiation_radiosensitizer_mouse
