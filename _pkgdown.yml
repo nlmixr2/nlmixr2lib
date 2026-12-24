@@ -1968,6 +1968,8 @@ navbar:
         href: articles/Sahasrabudhe_2026_ceftibuten_avibactam.html
       - text: "Ceftibuten avibactam crcl (Sahasrabudhe 2026)"
         href: articles/Sahasrabudhe_2026_ceftibuten_avibactam.html
+      - text: "Ceftiofur cattle qsp (Volkova 2012)"
+        href: articles/Volkova_2012_ceftiofur_cattle_qsp.html
       - text: "Ceftiofur dog (Wang 2019)"
         href: articles/Wang_2019_ceftiofur_dog.html
       - text: "Ceftiofur pkpd balf (Mi 2022)"
@@ -14688,6 +14690,7 @@ articles:
   - articles/Vinnard_2017_isoniazid
   - articles/Vinnard_2017_rifampicin
   - articles/Visscher_2025_parathyroidHormone
+  - articles/Volkova_2012_ceftiofur_cattle_qsp
   - articles/Volkova_2023_lipidLowering_mace_mbma
   - articles/Volkova_2025_SLE_ifn_qsp
   - articles/Voller_2017_phenobarbital
