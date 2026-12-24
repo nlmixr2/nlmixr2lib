@@ -8796,14 +8796,10 @@ navbar:
         href: articles/Betts_2020_her2_adc_translation.html
       - text: "PF06804103 pdx37622 mouse tgi (Betts 2020)"
         href: articles/Betts_2020_her2_adc_translation.html
-      - text: "PGDM1400 (Mayer 2024)"
-        href: articles/Mayer_2024_hiv_bnab_ls.html
-      - text: "PGDM1400LS (Mayer 2024)"
-        href: articles/Mayer_2024_hiv_bnab_ls.html
-      - text: "PGT121 (Mayer 2024)"
-        href: articles/Mayer_2024_hiv_bnab_ls.html
-      - text: "PGT121414LS (Mayer 2024)"
-        href: articles/Mayer_2024_hiv_bnab_ls.html
+      - text: "PGDM1400LS (Huang 2025)"
+        href: articles/Huang_2025_hiv1_mabs.html
+      - text: "PGT121414LS (Huang 2025)"
+        href: articles/Huang_2025_hiv1_mabs.html
       - text: "PRO95780 (Cao 2013)"
         href: articles/Cao_2013_PRO95780.html
       - text: "Pac1OncolyticVirus qsp (LeSauteurRobitaille 2023)"
@@ -12630,8 +12626,8 @@ navbar:
         href: articles/Franco_2023_uv4b_eidd1931.html
       - text: "V937 (ParraGuillen 2025)"
         href: articles/ParraGuillen_2025_v937.html
-      - text: "VRC07523LS (Chawana 2025)"
-        href: articles/Chawana_2025_VRC07523LS.html
+      - text: "VRC07523LS (Huang 2025)"
+        href: articles/Huang_2025_hiv1_mabs.html
       - text: "VRC07523LS (Huynh 2026)"
         href: articles/Huynh_2026_VRC07523LS.html
       - text: "VRC07523LS (Smith 2026)"
@@ -15022,6 +15018,7 @@ articles:
   - articles/Huang_2024_pralurbactam_mouse
   - articles/Huang_2025_colistinSulfate
   - articles/Huang_2025_dexmedetomidine
+  - articles/Huang_2025_hiv1_mabs
   - articles/Huang_2026_busulfan
   - articles/Huang_2026_coupled_pk_ddi
   - articles/Huang_2026_tiapride
