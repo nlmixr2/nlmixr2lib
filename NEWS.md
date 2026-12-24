@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Nguyen 2014 ciprofloxacin fecal PK and Enterobacteriaceae resistance bacterial kinetic model ([doi:10.1371/journal.pcbi.1003840](https://doi.org/10.1371/journal.pcbi.1003840)) -- healthy piglets treated orally with placebo, 1.5, or 15 mg/kg/day for 5 days (`Nguyen_2014_ciprofloxacin_piglet`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

@@ -2178,6 +2178,8 @@ navbar:
         href: articles/Mag_2026_enrofloxacin_ciprofloxacin_dog.html
       - text: "Ciprofloxacin pbpk (Sadiq 2017)"
         href: articles/Sadiq_2017_ciprofloxacin.html
+      - text: "Ciprofloxacin piglet (Nguyen 2014)"
+        href: articles/Nguyen_2014_ciprofloxacin_piglet.html
       - text: "Ciprofloxacin plasma dog (Mag 2026)"
         href: articles/Mag_2026_enrofloxacin_ciprofloxacin_dog.html
       - text: "Ciprofol (Liu 2024)"
@@ -13747,6 +13749,7 @@ articles:
   - articles/Ngo_2020_rivaroxaban
   - articles/Ngo_2023_rivaroxaban
   - articles/NgougniPokem_2022_temocillin
+  - articles/Nguyen_2014_ciprofloxacin_piglet
   - articles/Nguyen_2017_model_evaluation
   - articles/Nguyen_2019_cabozantinib
   - articles/Nguyen_2020_myostatin_activin_dmd_qsp
