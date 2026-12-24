@@ -550,6 +550,10 @@ navbar:
         href: articles/Urien_2013_anakinra.html
       - text: "Andrographolide (Songvut 2026)"
         href: articles/Songvut_2026_andrographolide.html
+      - text: "Andrographolide adaptive qsp (Yarnvitayalert 2025)"
+        href: articles/Yarnvitayalert_2025_andrographolide_qsp.html
+      - text: "Andrographolide innate qsp (Yarnvitayalert 2025)"
+        href: articles/Yarnvitayalert_2025_andrographolide_qsp.html
       - text: "Angiotensin (BuchwalderCsajka 1999)"
         href: articles/BuchwalderCsajka_1999_angiotensin.html
       - text: "Anidulafungin mouse qsp (Liu 2018)"
@@ -15001,6 +15005,7 @@ articles:
   - articles/Yao_2025_flurbiprofen
   - articles/Yao_2025_simnotrelvir
   - articles/Yao_2026_SIG001
+  - articles/Yarnvitayalert_2025_andrographolide_qsp
   - articles/Yarur_2025_ustekinumab
   - articles/Yassen_2025_asundexian
   - articles/Yata_2026_sildenafil_dog

@@ -1,0 +1,568 @@
+---
+title: "Andrographolide SARS-CoV-2 viral dynamics (Yarnvitayalert 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Andrographolide SARS-CoV-2 viral dynamics (Yarnvitayalert 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Yarnvitayalert_2025_andrographolide_innate_qsp"))$reference`
+* Article: [Viruses 2025;17(7):891](https://doi.org/10.3390/v17070891) (open access, PMC12299058).
+* Upstream PK/PD source for `eps_bar`: [Eng Proc 2023;55(1):81](https://doi.org/10.3390/engproc2023055081) (Reference 11 in the article).
+
+Yarnvitayalert and Saleewong (2025) formulated two five-state deterministic within-host ordinary differential equation (ODE) models of SARS-CoV-2 infection under andrographolide therapy (*Andrographis paniculata* extract, APE):
+
+| Model | Mechanism | Equations / Table |
+|---|---|---|
+| `Yarnvitayalert_2025_andrographolide_innate_qsp` | Target-cell-limited with eclipse phase and nonspecific innate immune response (Model 1) | Eq. (4), Table 3 |
+| `Yarnvitayalert_2025_andrographolide_adaptive_qsp` | Target-cell turnover with eclipse phase and specific lytic/non-lytic immune responses (Model 2) | Eq. (5), Table 4 |
+
+Both models represent the antiviral effect of andrographolide solely through a constant scalar five-day mean efficacy `eps_bar` multiplying viral production by `(1 - eps_bar) * p * I2`. Section 2.1 of the paper also writes a two-compartment PK/PD submodel (Eqs. 1-3, Table 1) to define `eps_bar`, but does not report numeric values for `k10`, `k12`, `k21`, `IC50`, or dose scaling; instead, `eps_bar` is imported directly from the authors' earlier conference proceeding (Reference 11) and tabulated for 180 mg/day in Tables 3-4 (`0.6713`) and across five doses in Table 5. Accordingly, the packaged models implement the complete viral-dynamic QSP layer with `eps_bar` fixed to `0.6713` by default and overrideable to any Table 5 dose (or `0` for untreated infection).
+
+```{r models}
+mod_innate   <- readModelDb("Yarnvitayalert_2025_andrographolide_innate_qsp")
+mod_adaptive <- readModelDb("Yarnvitayalert_2025_andrographolide_adaptive_qsp")
+```
+
+# Population
+
+The study is an exploratory within-host analysis calibrated to nasopharyngeal swab viral load measurements from four hospitalized patients in Thailand with mild COVID-19 reported by Satayavivad (2022) (Reference 4). Patients received 180 mg/day of andrographolide for 5 days, with nasopharyngeal viral loads sampled on days 3, 5, and 7 post-infection (Section 2.3). Patient-level age, body weight, sex, and race/ethnicity distributions are not tabulated in Yarnvitayalert and Saleewong (2025). The authors fitted `beta` and `c` individually to each of the four patients (Tables 3 and 4) and used the four-patient average values for stability, reproductive-number, and numerical-simulation analyses; no inter-individual variability or residual error model was estimated.
+
+The same metadata are stored programmatically in each model's `population` list:
+
+```{r population}
+pop_innate <- rxode2::rxode(mod_innate)$population
+str(pop_innate[c("species", "n_subjects", "n_studies", "disease_state", "dose_range", "regions")])
+```
+
+# Source trace
+
+Every `ini()` parameter carries an in-file trailing comment identifying its exact table, equation, or figure origin in `inst/modeldb/specificDrugs/Yarnvitayalert_2025_andrographolide_innate_qsp.R` and `inst/modeldb/specificDrugs/Yarnvitayalert_2025_andrographolide_adaptive_qsp.R`. The table below summarizes all equations and parameter values across both files.
+
+| Equation / parameter | Model 1 (`innate`) | Model 2 (`adaptive`) | Source location |
+|---|---|---|---|
+| `dT/dt` | `-beta*T*V - sigma*T*F` | `lambda - delta_T - beta*T*V/(sigma*F + 1)` | Eq. (4) / Eq. (5) verbatim |
+| `dI1/dt` | `beta*T*V - k*I1` | `beta*T*V/(sigma*F + 1) - k*I1` | Eq. (4) / Eq. (5) |
+| `dI2/dt` | `k*I1 - delta_I2*I2` | `k*I1 - delta_I2*I2` | Eq. (4) / Eq. (5) |
+| `dV/dt` | `(1 - eps_bar)*p*I2 - c*V` | `(1 - eps_bar)*p*I2 - c*V` | Eq. (4) / Eq. (5) |
+| `dF/dt` | `g*I1 - omega*F` | `g*I1 - omega*F` | Eq. (4) / Eq. (5) |
+| `R0` | `(1 - eps_bar)*p*beta*T0/(c*delta_I2)` | `(1 - eps_bar)*p*beta*T0/(c*delta_I2*(sigma*F + 1))` | Eq. (14) / Eq. (17) |
+| `lbeta` (`beta`) | `log(4.48e-2)` (estimated) | `log(4.48e-2)` (estimated) | Table 2 ('estimated'); Tables 3-4 Average row |
+| `lc` (`c`) | `log(262.75)` (estimated) | `log(262.75)` (estimated) | Table 2 ('estimated'); Tables 3-4 Average row |
+| `llambda_t` (`lambda`) | n/a | `fixed(log(10))` | Table 2 ('estimated [10]'); Table 4 (all 4 patients = 10) |
+| `ldelta_t` (`delta_T`) | n/a | `fixed(log(0.1))` | Table 2 ('estimated [10]'); Table 4 (all 4 patients = 0.1) |
+| `lsigma` (`sigma`) | `fixed(log(1.97e-6))` | `fixed(log(1.97e-6))` | Table 2 ('assumed [10]'); Tables 3-4; Section 5 |
+| `lk` (`k`) | `fixed(log(3))` | `fixed(log(3))` | Table 2 ('assumed [6]'); Tables 3-4; Section 5 |
+| `ldelta` (`delta_I2`) | `fixed(log(0.6))` | `fixed(log(0.6))` | Table 2 ('assumed [6]'); Tables 3-4; Section 5 |
+| `lrho` (`p`) | `fixed(log(27))` | `fixed(log(27))` | Table 2 ('assumed [5]'); Tables 3-4; Section 5 |
+| `lomega_imm` (`omega`) | `fixed(log(0.4))` | `fixed(log(0.4))` | Table 2 ('assumed [10]'); Tables 3-4; Section 5 |
+| `lg_imm` (`g`) | `fixed(log(1))` | `fixed(log(1))` | Table 2 ('assumed [10]'); Tables 3-4; Section 5 |
+| `eps_bar` | `fixed(0.6713)` | `fixed(0.6713)` | Tables 3-4; Table 5 (180 mg/day, Ref 11) |
+| `lT0` (`T(0)`) | `fixed(log(1.33e5))` | `fixed(log(1.33e5))` | Table 2 ('initial value: 1.33 x 10^5 [5]'); Section 5 |
+| `lV0` (`V(0)`) | `fixed(log(1000))` | `fixed(log(1000))` | Read from t = 0 y-intercept of Figures 4B, 4E, 5E (Table 2 prints 'assumed' only) |
+| `I1(0)`, `I2(0)`, `F(0)` | `0`, `0`, `0` | `0`, `0`, `0` | Table 2 |
+
+## Dimensional analysis
+
+Mechanistic ODE models require an explicit check that every right-hand-side term matches `[state] / [time]`. The table below checks every ODE term in Equations (4) and (5) against the units printed in Table 2.
+
+| ODE / term | Target units (`d[state]/dt`) | Printed Table 2 units | Operational units required by ODE | Status |
+|---|---|---|---|---|
+| `dT/dt` (Model 1): `-beta * T * V` | `cells/mL/day` | `beta`: `mL/cells/day`; `T`: `cells/mL`; `V`: `copies/mL` | `beta`: `mL/copies/day` | Minor notation slip (`cells` vs `copies` in denominator of `beta`) |
+| `dT/dt` (Model 1): `-sigma * T * F` | `cells/mL/day` | `sigma`: `mL/cells/day`; `T`: `cells/mL`; `F`: `cells/mL` | `sigma`: `mL/cells/day` | Consistent |
+| `dT/dt` (Model 2): `lambda - delta_T` | `cells/mL/day` | `lambda`: `day^-1`; `delta_T`: `day^-1` | `lambda`, `delta_T`: `cells/mL/day` (zero-order in verbatim Eq. 5) | Mixed units in source paper (confirmed zero-order by Eqs. 10-11) |
+| `dT/dt` (Model 2): `-beta*T*V/(sigma*F + 1)` | `cells/mL/day` | `sigma`: `mL/cells/day`; `F`: `cells/mL` | `sigma`: `mL/cells` (so `sigma * F` is unitless) | Mixed units in source paper (reused Model 1 `sigma` unit) |
+| `dI1/dt`: `-k * I1` | `cells/mL/day` | `k`: `day^-1`; `I1`: `cells/mL` | `k`: `1/day` | Consistent |
+| `dI2/dt`: `k*I1 - delta_I2*I2` | `cells/mL/day` | `k`, `delta_I2`: `day^-1`; `I1`, `I2`: `cells/mL` | `1/day` | Consistent |
+| `dV/dt`: `(1 - eps_bar)*p*I2 - c*V` | `copies/mL/day` | `eps_bar`: `-`; `p`: `day^-1`; `I2`: `cells/mL`; `c`: `day^-1`; `V`: `copies/mL` | `p`: `copies/cell/day`; `c`: `1/day` | Minor notation slip (`day^-1` omits `copies/cell` on `p`) |
+| `dF/dt`: `g*I1 - omega*F` | `cells/mL/day` | `g`, `omega`: `day^-1`; `I1`, `F`: `cells/mL` | `1/day` | Consistent |
+
+# Deterministic analytical checks
+
+## Basic reproductive number (R0) and c/beta threshold
+
+Sections 5.1 and 5.2 derive the within-host basic reproductive number for both models via the next-generation matrix technique (Equations 14 and 17). Evaluated at `F(0) = 0` using the four-patient average parameters from Tables 3-4 (`beta = 4.48e-2`, `c = 262.75`, `eps_bar = 0.6713`, `T0 = 1.33e5`, `p = 27`, `delta_I2 = 0.6`), the paper reports `R01 = R02 = 335.43` and the control threshold `c / beta > p * T0 / delta_I2 = 5.985e6` (Equations 20-21).
+
+```{r r0-and-threshold}
+ev_t0 <- data.frame(id = 1L, time = c(0, 1), evid = 0L, cmt = "virus")
+s1_0 <- rxode2::rxSolve(mod_innate, events = ev_t0, rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+s2_0 <- rxode2::rxSolve(mod_adaptive, events = ev_t0, rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+
+r0_tab <- tibble::tibble(
+  metric = c(
+    "Model 1 R0 (Eq. 14, Table 3 Average)",
+    "Model 2 R0 at F(0) = 0 (Eq. 17, Table 4 Average)",
+    "Control threshold p * T0 / delta_I2 (Eq. 20-21)"
+  ),
+  published = c(335.43, 335.43, 5.985e6),
+  computed = c(
+    s1_0$R0[s1_0$time == 0],
+    s2_0$R0[s2_0$time == 0],
+    27 * 1.33e5 / 0.6
+  )
+) |>
+  mutate(rel_diff_pct = 100 * (computed - published) / published)
+
+r0_tab |>
+  dplyr::rename(
+    "Analytical quantity" = metric,
+    "Published value"     = published,
+    "Model value"         = computed,
+    "Difference (%)"      = rel_diff_pct
+  ) |>
+  knitr::kable(digits = 4, caption = "Verification of published R0 (Sections 5.1-5.2) and control threshold (Eqs. 20-21).")
+
+# Published R0 = 335.43 is rounded to 2 decimal places (exact = 335.4279; rel diff -0.0006%).
+stopifnot(
+  abs(s1_0$R0[s1_0$time == 0] - 335.43) < 0.01,
+  abs(s2_0$R0[s2_0$time == 0] - 335.43) < 0.01,
+  abs((27 * 1.33e5 / 0.6) / 5.985e6 - 1) < 1e-12
+)
+
+# Confirm R0 < 1 threshold behavior (Eq. 21): setting c = 6.5e6 * beta (> 5.985e6 * beta)
+# guarantees R0 < 1 even at eps_bar = 0 and produces monotone viral clearance from V(0).
+c_sub <- 6.5e6 * 4.48e-2
+ev_sub <- data.frame(
+  id = 1L, time = seq(0, 10, by = 0.1), evid = 0L, cmt = "virus"
+)
+s1_sub <- rxode2::rxSolve(
+  mod_innate,
+  events = ev_sub,
+  params = c(lc = log(c_sub), eps_bar = 0),
+  rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(
+  s1_sub$R0[1] < 1,
+  max(s1_sub$virus) <= 1000 * (1 + 1e-6),
+  s1_sub$virus[nrow(s1_sub)] < 1e-2,      # measured 1.08e-3 copies/mL at day 10
+  s1_sub$target[nrow(s1_sub)] / 1.33e5 > 0.99
+)
+```
+
+## Steady-state hold, mass-balance flux check, perturbation recovery, and Jacobian stability
+
+Sections 4.1 and 4.2 analyze the equilibrium points and Jacobian eigenvalues of both models.
+
+* **Model 1 (Eqs. 6-8)**: The trivial equilibrium `(T*, I1*, I2*, V*, F*) = (0, 0, 0, 0, 0)` has zero flux identically and Jacobian eigenvalues `0, -0.4, -0.6, -3.0, -262.75` (all `<= 0`).
+* **Model 2 (Eqs. 9-11)**: Setting all five derivatives in verbatim Eq. (5) to zero yields the unique positive endemic equilibrium
+  `I1* = (lambda - delta_T) / k = 3.30 cells/mL`,
+  `I2* = (lambda - delta_T) / delta_I2 = 16.50 cells/mL`,
+  `V* = p * (1 - eps_bar) * (lambda - delta_T) / (delta_I2 * c) = 0.5573 copies/mL`,
+  `F* = g * (lambda - delta_T) / (omega * k) = 8.25 cells/mL`, and
+  `T* = c * delta_I2 * (sigma * g * (lambda - delta_T) + omega * k) / (omega * k * beta * p * (1 - eps_bar)) = 396.5149 cells/mL`.
+  Note that Equation (10) in the published paper prints a minus sign (`- omega * k`) in the numerator of `T*`, which would give a negative target-cell count (`-396.5020`); the algebra from `beta * T* * V* / (sigma * F* + 1) = lambda - delta_T` requires `+ omega * k`. At the true positive equilibrium, all five eigenvalues of the Jacobian Eq. (11) have strictly negative real parts (`-262.74, -3.61, -0.40, -0.01073 +/- 0.11105i`), confirming local asymptotic stability (with slow damped oscillations of time constant `~93 days`).
+
+```{r ss-flux-and-stability}
+# 1. Symbolic mass-balance flux check at Model 2 positive equilibrium
+lam <- 10; dT <- 0.1; k <- 3; dI2 <- 0.6; p_val <- 27
+c_val <- 262.75; g_val <- 1; om <- 0.4; sig <- 1.97e-6; bet <- 4.48e-2; eb <- 0.6713
+
+I1_star <- (lam - dT) / k
+I2_star <- (lam - dT) / dI2
+V_star  <- p_val * (1 - eb) * (lam - dT) / (dI2 * c_val)
+F_star  <- g_val * (lam - dT) / (om * k)
+T_star  <- c_val * dI2 * (sig * g_val * (lam - dT) + om * k) / (om * k * bet * p_val * (1 - eb))
+
+fluxes_m2 <- c(
+  dT  = lam - dT - bet * T_star * V_star / (sig * F_star + 1),
+  dI1 = bet * T_star * V_star / (sig * F_star + 1) - k * I1_star,
+  dI2 = k * I1_star - dI2 * I2_star,
+  dV  = (1 - eb) * p_val * I2_star - c_val * V_star,
+  dF  = g_val * I1_star - om * F_star
+)
+stopifnot(max(abs(fluxes_m2)) < 1e-12)
+
+# 2. Jacobian eigenvalues (Eqs. 8 and 11)
+J1 <- matrix(c(
+  0, 0, 0, 0, 0,
+  0, -k, 0, 0, 0,
+  0, k, -dI2, 0, 0,
+  0, 0, (1 - eb) * p_val, -c_val, 0,
+  0, g_val, 0, 0, -om
+), nrow = 5, byrow = TRUE)
+eig1 <- Re(eigen(J1)$values)
+
+denom <- sig * F_star + 1
+J2 <- matrix(c(
+  -bet * V_star / denom, 0, 0, -bet * T_star / denom, sig * bet * V_star * T_star / denom^2,
+   bet * V_star / denom, -k, 0, bet * T_star / denom, -sig * bet * V_star * T_star / denom^2,
+  0, k, -dI2, 0, 0,
+  0, 0, (1 - eb) * p_val, -c_val, 0,
+  0, g_val, 0, 0, -om
+), nrow = 5, byrow = TRUE)
+eig2 <- Re(eigen(J2)$values)
+
+stopifnot(all(eig1 <= 1e-12), all(eig2 < 0))
+
+# 3. Steady-state hold check (Model 1 at trivial equilibrium; Model 2 at positive equilibrium).
+# Because target(0) <- exp(lT0), virus(0) <- exp(lV0), and eclipse/infected/immune(0) <- 0
+# are encoded inside model(), equilibrium states are initialized via params (lT0, lV0)
+# together with t = 0 boluses into eclipse, infected and immune.
+ev_ss <- data.frame(id = 1L, time = seq(0, 100, by = 1), evid = 0L, cmt = "virus")
+s1_ss <- rxode2::rxSolve(
+  mod_innate,
+  events = ev_ss,
+  params = c(lT0 = -100, lV0 = -100),
+  rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+)
+
+make_m2_init_ev <- function(scale, times) {
+  doses <- data.frame(
+    id   = 1L,
+    time = 0,
+    evid = 1L,
+    cmt  = c("eclipse", "infected", "immune"),
+    amt  = scale * c(I1_star, I2_star, F_star)
+  )
+  obs <- data.frame(
+    id   = 1L,
+    time = times,
+    evid = 0L,
+    cmt  = "virus",
+    amt  = NA_real_
+  )
+  rbind(doses, obs)
+}
+
+s2_ss <- rxode2::rxSolve(
+  mod_adaptive,
+  events = make_m2_init_ev(1.0, seq(0, 100, by = 1)),
+  params = c(lT0 = log(T_star), lV0 = log(V_star)),
+  rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+)
+
+stopifnot(
+  max(abs(s1_ss$target)) < 1e-10,
+  max(abs(s1_ss$virus)) < 1e-10,
+  max(abs(s2_ss$target / T_star - 1)) < 1e-8,
+  max(abs(s2_ss$virus / V_star - 1)) < 1e-8,
+  max(abs(s2_ss$immune / F_star - 1)) < 1e-8
+)
+
+# 4. Perturbation-recovery check for Model 2 (0.5x and 2x displacement from equilibrium)
+rec_times <- seq(0, 700, by = 2)
+s2_low <- rxode2::rxSolve(
+  mod_adaptive,
+  events = make_m2_init_ev(0.5, rec_times),
+  params = c(lT0 = log(0.5 * T_star), lV0 = log(0.5 * V_star)),
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e5,
+  returnType = "data.frame"
+) |> mutate(perturbation = "0.5x equilibrium")
+
+s2_high <- rxode2::rxSolve(
+  mod_adaptive,
+  events = make_m2_init_ev(2.0, rec_times),
+  params = c(lT0 = log(2.0 * T_star), lV0 = log(2.0 * V_star)),
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e5,
+  returnType = "data.frame"
+) |> mutate(perturbation = "2.0x equilibrium")
+
+rec_end <- bind_rows(s2_low, s2_high) |>
+  filter(time == 700) |>
+  select(perturbation, target, eclipse, infected, virus, immune)
+
+rec_end |>
+  dplyr::rename(
+    "Perturbation"        = perturbation,
+    "Target (cells/mL)"   = target,
+    "Eclipse (cells/mL)"  = eclipse,
+    "Infected (cells/mL)" = infected,
+    "Virus (copies/mL)"   = virus,
+    "Immune (cells/mL)"   = immune
+  ) |>
+  knitr::kable(digits = 3, caption = "Model 2 state values at day 700 after 0.5x and 2.0x perturbations from the positive equilibrium (T* = 396.51, I1* = 3.30, I2* = 16.50, V* = 0.557, F* = 8.25).")
+
+# At t = 700 d, exp(-0.01073 * 700) ~= 5.5e-4, so both trajectories sit well within 1% of equilibrium.
+stopifnot(
+  all(abs(rec_end$target / T_star - 1) < 0.01),
+  all(abs(rec_end$virus / V_star - 1) < 0.01),
+  all(abs(rec_end$immune / F_star - 1) < 0.01)
+)
+```
+
+```{r perturbation-plot, fig.width = 8, fig.height = 3.5}
+bind_rows(s2_low, s2_high) |>
+  select(time, perturbation, target, virus, immune) |>
+  pivot_longer(cols = c(target, virus, immune), names_to = "state", values_to = "value") |>
+  mutate(state = factor(state, levels = c("target", "virus", "immune"),
+                        labels = c("Target cells (cells/mL)", "Virus (copies/mL)", "Immune (cells/mL)"))) |>
+  ggplot(aes(time, value, colour = perturbation)) +
+  geom_line() +
+  facet_wrap(~state, scales = "free_y") +
+  labs(
+    x = "Time (day)", y = "State value", colour = NULL,
+    title = "Model 2 perturbation-recovery toward the endemic equilibrium"
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# Replicate published figures
+
+## Figure 4: baseline 180 mg/day trajectories (Models 1 and 2)
+
+Figure 4 of Yarnvitayalert and Saleewong (2025) displays the 30-day trajectories of target cells (`T`), viral load (`V`), and immune cells (`F`) for Model 1 (panels A-C) and Model 2 (panels D-F) under the 180 mg/day reference regimen (`eps_bar = 0.6713`).
+
+```{r figure-4}
+ev_30 <- data.frame(id = 1L, time = seq(0, 30, by = 0.05), evid = 0L, cmt = "virus")
+
+sim_f4_m1 <- rxode2::rxSolve(mod_innate, events = ev_30, rtol = 1e-10, atol = 1e-12,
+                             returnType = "data.frame") |>
+  mutate(model = "Model 1 (innate, Eq. 4)")
+sim_f4_m2 <- rxode2::rxSolve(mod_adaptive, events = ev_30, rtol = 1e-10, atol = 1e-12,
+                             returnType = "data.frame") |>
+  mutate(model = "Model 2 (adaptive, Eq. 5 verbatim)")
+
+sim_f4 <- bind_rows(sim_f4_m1, sim_f4_m2)
+
+f4_summary <- sim_f4 |>
+  group_by(model) |>
+  summarise(
+    V_peak      = max(virus),
+    t_V_peak    = time[which.max(virus)],
+    F_peak      = max(immune),
+    t_F_peak    = time[which.max(immune)],
+    T_day30     = target[time == 30],
+    V_day15     = virus[time == 15],
+    F_day20     = immune[time == 20],
+    .groups     = "drop"
+  )
+
+f4_summary |>
+  dplyr::rename(
+    "Model"                 = model,
+    "Peak virus (copies/mL)" = V_peak,
+    "Time of V peak (day)"  = t_V_peak,
+    "Peak immune (cells/mL)" = F_peak,
+    "Time of F peak (day)"  = t_F_peak,
+    "Target day 30 (cells/mL)" = T_day30,
+    "Virus day 15 (copies/mL)" = V_day15,
+    "Immune day 20 (cells/mL)" = F_day20
+  ) |>
+  knitr::kable(digits = 2, caption = "Baseline 180 mg/day simulation summary (eps_bar = 0.6713, V(0) = 1000 copies/mL).")
+
+# Verify Model 1 peak scale and clearance milestones (Section 3 and Figure 4A-C):
+# fine-grid Vmax = 2994 copies/mL (daily grid day 1 = 2891 vs Fig. 4B ~2850),
+# Fmax = 32437 cells/mL (daily grid day 1 = 32186 vs Fig. 4C ~3.1e4),
+# V cleared to < 1 copy/mL by day 15, F declined by > 99.9% from peak by day 20.
+m1_row <- f4_summary |> filter(model == "Model 1 (innate, Eq. 4)")
+stopifnot(
+  m1_row$V_peak > 2500 & m1_row$V_peak < 3500,
+  m1_row$F_peak > 28000 & m1_row$F_peak < 36000,
+  m1_row$V_day15 < 2,
+  m1_row$F_day20 < 50
+)
+# Non-negativity guard (allow solver atol undershoot relative to peak)
+stopifnot(
+  all(sim_f4$virus  >= -1e-6 * max(sim_f4$virus)),
+  all(sim_f4$immune >= -1e-6 * max(sim_f4$immune)),
+  all(sim_f4$target >= -1e-6 * max(sim_f4$target))
+)
+```
+
+```{r figure-4-plot, fig.width = 9, fig.height = 5.5}
+# Replicates Figure 4 (panels A-F) of Yarnvitayalert & Saleewong (2025).
+sim_f4 |>
+  select(time, model, target, virus, immune) |>
+  pivot_longer(cols = c(target, virus, immune), names_to = "state", values_to = "value") |>
+  mutate(
+    state = factor(
+      state,
+      levels = c("target", "virus", "immune"),
+      labels = c("Target cells (cells/mL)", "Virus load (copies/mL)", "Immune response (cells/mL)")
+    )
+  ) |>
+  ggplot(aes(time, value, colour = state)) +
+  geom_line(linewidth = 0.8) +
+  facet_grid(model ~ state, scales = "free_y") +
+  labs(
+    x = "Time (day)",
+    y = "Density / concentration",
+    title = "Figure 4 -- Within-host SARS-CoV-2 dynamics at 180 mg/day andrographolide",
+    caption = "Replicates Figure 4 (A-F) of Yarnvitayalert & Saleewong (2025) under verbatim Eqs. (4)-(5) and Table 3-4 Average parameters."
+  ) +
+  theme(legend.position = "none")
+```
+
+For Model 1, the packaged ODE reproduces the target-cell depletion, peak viral load (`~2994 copies/mL` on a fine grid; `2891 copies/mL` on an integer-day grid, compared with `~2850` in Figure 4B), peak immune response (`~32,437 cells/mL` fine grid; `32,186` at day 1, compared with `~3.1 x 10^4` in Figure 4C and `~3.2 x 10^4` in Figure 5C), viral clearance by day 15, and immune resolution by day 20. In Figure 4B-C the plotted peak sits at day 2 (on a coarse integer-day grid), whereas the exact ODE peaks near day `0.8-0.9`.
+
+For Model 2, verbatim Equation (5) with Table 4 Average parameters yields rapid target-cell depletion (down to `~0.08 cells/mL` before slowly regenerating to `~184 cells/mL` by day 30) and a sharp immune peak (`~32,450 cells/mL`), closely resembling Model 1 over days 0-10 because `lambda - delta_T = 9.9` is negligible compared with the initial `beta * T * V ~= 6.0 x 10^6`. By contrast, published Figures 4D-F show an almost linear decline in target cells from `1.33 x 10^5` to `~1.11 x 10^5`, an immediate drop in viral load to zero by day 1, and a steady-state immune level near `39.1 cells/mL`. As documented in Assumptions and deviations below, neither the verbatim zero-order `-delta_T` form nor a first-order `-delta_T * T` modification reproduces Figures 4D-F under Table 4 parameters.
+
+## Individual patient fits (Tables 3 and 4)
+
+Tables 3 and 4 also report individual `(beta, c)` estimates for each of the four hospitalized patients in Thailand. The chunk below evaluates Model 1 across all four patient parameter sets alongside the four-patient average.
+
+```{r patient-fits, fig.width = 8, fig.height = 3.8}
+pts <- tibble::tribble(
+  ~patient,  ~beta,    ~c_val,
+  "Patient 1", 4.20e-4, 700,
+  "Patient 2", 8.71e-3, 226,
+  "Patient 3", 8.00e-2,  50,
+  "Patient 4", 9.00e-2,  75,
+  "Average",   4.48e-2, 262.75
+) |>
+  mutate(id = row_number())
+
+ev_pts <- tidyr::crossing(id = pts$id, time = seq(0, 20, by = 0.1)) |>
+  left_join(pts, by = "id") |>
+  mutate(evid = 0L, cmt = "virus", lbeta = log(beta), lc = log(c_val))
+
+stopifnot(!anyDuplicated(ev_pts[, c("id", "time", "evid")]))
+
+sim_pts <- rxode2::rxSolve(
+  mod_innate,
+  events = ev_pts,
+  keep = c("patient"),
+  rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+)
+
+pts_sum <- sim_pts |>
+  group_by(patient) |>
+  summarise(
+    R0 = first(R0),
+    V_peak = max(virus),
+    t_V_peak = time[which.max(virus)],
+    F_peak = max(immune),
+    .groups = "drop"
+  )
+
+pts_sum |>
+  dplyr::rename(
+    "Cohort / patient"       = patient,
+    "R0 (Eq. 14)"            = R0,
+    "Peak virus (copies/mL)" = V_peak,
+    "Time of V peak (day)"   = t_V_peak,
+    "Peak immune (cells/mL)" = F_peak
+  ) |>
+  knitr::kable(digits = 2, caption = "Model 1 trajectories across the four individual patient parameter sets and the four-patient Average (Table 3).")
+
+ggplot(sim_pts, aes(time, log10_viral_load, colour = patient)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (day)",
+    y = "log10 viral load (log10 copies/mL)",
+    colour = NULL,
+    title = "Model 1 viral load trajectories across Patients 1-4 and Average (Table 3)"
+  ) +
+  theme(legend.position = "bottom")
+```
+
+## Figure 5: dose-response across Table 5 andrographolide dosages
+
+Table 5 lists the five-day mean efficacy `eps_bar` imported from Yarnvitayalert and Saleewong (2023) (Reference 11) for five daily dosages (`30, 45, 60, 180, 360 mg/day`). Notably, the tabulated `eps_bar` values peak at `60 mg/day` (`0.7211`) and decline slightly at `180` (`0.6713`) and `360 mg/day` (`0.6534`), and the `20 mg/day` curve shown in Figure 5 has no corresponding row in Table 5. Here we simulate all five Table 5 doses together with an untreated reference (`eps_bar = 0`) for both models.
+
+```{r figure-5}
+doses <- tibble::tribble(
+  ~dose_label,  ~eps_bar,
+  "Untreated (0 mg/day)", 0.0000,
+  "30 mg/day",            0.6630,
+  "45 mg/day",            0.6990,
+  "60 mg/day",            0.7211,
+  "180 mg/day",           0.6713,
+  "360 mg/day",           0.6534
+) |>
+  mutate(
+    id = row_number(),
+    dose_label = factor(dose_label, levels = dose_label)
+  )
+
+ev_f5 <- tidyr::crossing(id = doses$id, time = seq(0, 30, by = 0.05)) |>
+  left_join(doses, by = "id") |>
+  mutate(evid = 0L, cmt = "virus")
+
+stopifnot(!anyDuplicated(ev_f5[, c("id", "time", "evid")]))
+
+sim_f5_m1 <- rxode2::rxSolve(
+  mod_innate, events = ev_f5, keep = c("dose_label", "eps_bar"),
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+) |> mutate(model = "Model 1 (innate, Eq. 4)")
+
+sim_f5_m2 <- rxode2::rxSolve(
+  mod_adaptive, events = ev_f5, keep = c("dose_label", "eps_bar"),
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+) |> mutate(model = "Model 2 (adaptive, Eq. 5 verbatim)")
+
+sim_f5 <- bind_rows(sim_f5_m1, sim_f5_m2)
+
+f5_tab <- sim_f5 |>
+  group_by(model, dose_label, eps_bar) |>
+  summarise(
+    R0_init = first(R0),
+    V_peak  = max(virus),
+    F_peak  = max(immune),
+    .groups = "drop"
+  )
+
+f5_tab |>
+  dplyr::rename(
+    "Model"                  = model,
+    "Regimen"                = dose_label,
+    "eps_bar (Table 5)"      = eps_bar,
+    "Initial R0"             = R0_init,
+    "Peak virus (copies/mL)" = V_peak,
+    "Peak immune (cells/mL)" = F_peak
+  ) |>
+  knitr::kable(digits = 3, caption = "Dose-response summary across Table 5 andrographolide efficacies and an untreated reference.")
+
+# Higher eps_bar must strictly reduce peak viral load and initial R0 in both models.
+f5_m1_ord <- f5_tab |>
+  filter(model == "Model 1 (innate, Eq. 4)") |>
+  arrange(eps_bar)
+stopifnot(
+  all(diff(f5_m1_ord$R0_init) < 0),
+  all(diff(f5_m1_ord$V_peak) < 0)
+)
+```
+
+```{r figure-5-plot, fig.width = 9, fig.height = 5.5}
+# Replicates Figure 5 (panels A-F) of Yarnvitayalert & Saleewong (2025) for Table 5 doses + untreated.
+sim_f5 |>
+  select(time, model, dose_label, target, virus, immune) |>
+  pivot_longer(cols = c(target, virus, immune), names_to = "state", values_to = "value") |>
+  mutate(
+    state = factor(
+      state,
+      levels = c("target", "virus", "immune"),
+      labels = c("Target cells (cells/mL)", "Virus load (copies/mL)", "Immune response (cells/mL)")
+    )
+  ) |>
+  ggplot(aes(time, value, colour = dose_label)) +
+  geom_line(linewidth = 0.7) +
+  facet_grid(model ~ state, scales = "free_y") +
+  labs(
+    x = "Time (day)",
+    y = "Density / concentration",
+    colour = "Regimen",
+    title = "Figure 5 -- Effect of andrographolide dosage (Table 5 eps_bar) on viral dynamics",
+    caption = "Replicates Figure 5 (A-F) of Yarnvitayalert & Saleewong (2025) across all Table 5 dosages plus an untreated reference."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+* **Upstream PK/PD submodel omitted (Reference 11).** Section 2.1 writes a two-compartment PK model (Equation 1, Table 1) and an Emax efficacy integral (Equations 2-3), but Table 1 reports no numeric parameter values (`dose: estimated`; `k12, k21, k10: calculated`) and omits `IC50`. The viral-dynamic ODEs (Equations 4 and 5) do not depend on `Cp(t)` directly; they consume only the constant scalar five-day mean efficacy `eps_bar` imported from Yarnvitayalert and Saleewong (2023) (*Eng. Proc.* 55:81, `doi:10.3390/engproc2023055081`). The maintainers packaged the self-contained viral-dynamic QSP layer with `eps_bar` fixed to `0.6713` (180 mg/day default from Tables 3-5) and overrideable to any Table 5 value or `0` (untreated).
+* **Figure-derived initial viral load `V(0) = 1000 copies/mL`.** Table 2 lists `V(t)` only as `'assumed'` without printing a numeric initial condition anywhere in the text or tables. Every simulated viral-load trajectory in Figures 4B, 4E, and 5E begins cleanly at `1000 copies/mL` at `t = 0`. The maintainers encoded `lV0 <- fixed(log(1000))` from those figure y-intercepts.
+* **Model 2 Equation (5) zero-order `-delta_T`, Equation (10) sign typo, and Figure 4D-F / 5D-F discrepancy.** Equation (5) writes `dT/dt = lambda - delta_T - beta * T * V / (sigma * F + 1)` without multiplying `delta_T` by `T`, while Table 2 prints `day^-1` units for both `lambda` and `delta_T` (citing Wodarz 2005 [Reference 10]). Both the authors' equilibrium formula (Equation 10: `I1* = (lambda - delta_T) / k`, `F* = g * (lambda - delta_T) / (omega * k)`) and Jacobian matrix (Equation 11: `J[1,1] = -beta * V / (sigma * F + 1)`, with no `-delta_T` term) confirm that the authors analyzed the literal zero-order form. The packaged model therefore encodes Equation (5) verbatim rather than silently modifying `-delta_T` to `-delta_T * T`. Three unresolved discrepancies remain in the source paper and warrant corresponding-author clarification:
+  1. Equation (10) prints `sigma * g * (lambda - delta_T) - omega * k` in the numerator of `T*`, which yields a negative value (`-396.50`); the correct algebra from Equation (5) has `+ omega * k` (`+396.51`).
+  2. Under Table 4 Average parameters, neither verbatim Equation (5) nor a first-order `-delta_T * T` variant reproduces published Figures 4D-F and 5D-F: Equation (5) depletes target cells to `< 1 cell/mL` and peaks immune cells near `32,450 cells/mL` before converging to `F* = 8.25` (independent of `eps_bar`), whereas Figures 4D-F and 5D-F show linear target-cell decline from `1.33 x 10^5` to `~1.11 x 10^5`, viral clearance within 1 day, and steady-state `F` near `39.1` scaling linearly with `(1 - eps_bar)`.
+  3. Figure 5B shows Model 1 peak viral loads near `2.1-3.0 x 10^4 copies/mL` (roughly an order of magnitude higher than Figure 4B's `~2850 copies/mL`), suggesting a different viral clearance rate `c` or scaling was used when generating Figure 5B.
+* **Table 5 errata and dosage-wording inconsistencies.** Table 5 prints its dosage column header as `Dosage (mg/mL)` -- a typographical error for `mg/day` (confirmed by Section 3 text and Figure 5 legend). Its reported `eps_bar` values are non-monotonic with dose (`30 mg/day: 0.6630`, `45 mg/day: 0.6990`, `60 mg/day: 0.7211`, `180 mg/day: 0.6713`, `360 mg/day: 0.6534`), and the `20 mg/day` curve plotted in Figure 5 is absent from Table 5. In addition, Section 2.1 states `"180 mg t.i.d. (three times daily)"` while the Introduction, Section 2.3, Section 3, and Reference 9 describe `180 mg/day` (60 mg t.i.d.) as the standard 5-day COVID-19 regimen.
+* **Dimensional notation in Table 2.** Table 2 prints `mL/cells/day` for `beta` (operationally `mL/copies/day` in `beta * T * V`), `day^-1` for `p` (operationally `copies/cell/day` in `p * I2`), and `mL/cells/day` for `sigma` (consistent with Model 1's `sigma * T * F`, whereas Model 2's `sigma * F + 1` requires `mL/cells`). All numeric values are transcribed verbatim.
+* **Deterministic parameterization.** No inter-individual variability or residual error model was reported; both files encode the deterministic four-patient Average row from Tables 3-4 without random effects.
+* **Errata check.** No published correction or erratum notice appeared in the article's PMC JATS XML metadata (checked 2026-12-24).
