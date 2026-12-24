@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ayoun Alsoud 2023 rifampicin combined CFU + time-to-positivity tuberculosis biomarker model ([doi:10.3389/fphar.2023.1067295](https://doi.org/10.3389/fphar.2023.1067295)) -- adults with drug-susceptible pulmonary tuberculosis in the PanACEA HIGHRIF1 trial (registers the covariate `SPUTUM_BACT_ML`).
+- Add Gomeni 2023 paliperidone ER, PP1M and PP3M convolution and traditional models ([doi:10.1007/s10928-022-09835-7](https://doi.org/10.1007/s10928-022-09835-7)) -- healthy men (ER) and adults with schizophrenia (PP1M, PP3M).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
