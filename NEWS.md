@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lin 2026 once-weekly insulin icodec PK/PD ([doi:10.1007/s13300-026-01928-7](https://doi.org/10.1007/s13300-026-01928-7)) -- insulin-naive adults with type 2 diabetes (ONWARDS 1 and ONWARDS 3 parameter sets).
+- Add Liu 2026 idiopathic pulmonary fibrosis placebo-arm disease-progression MBMA (all-cause mortality, FVC %predicted, FVC mL, 6MWD, DLCO %predicted; [doi:10.1186/s12890-026-04638-9](https://doi.org/10.1186/s12890-026-04638-9)) -- placebo arms of 32 randomized IPF drug trials.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
