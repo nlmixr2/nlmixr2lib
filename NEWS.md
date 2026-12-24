@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bai 2026 vancomycin ([doi:10.3389/fphar.2026.2000197](https://doi.org/10.3389/fphar.2026.2000197)) -- adults with liver dysfunction.
+- Add Pei 2026 polymyxin B literature-informed CRRT framework ([doi:10.3389/fphar.2026.1955923](https://doi.org/10.3389/fphar.2026.1955923)) -- critically ill adults on continuous renal replacement therapy with polysulfone or OXIRIS filters.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
