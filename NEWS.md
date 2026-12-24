@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Parrot 2025 silica nanoparticle minimal PBPK biodistribution models ([doi:10.5414/CP204837](https://doi.org/10.5414/CP204837)) -- six physicochemically distinct silica nanoparticles in mice plus Cornell dots in humans.
+- Add Camargo 2025 linalool intravenous and oral population PK ([doi:10.3390/ph19010037](https://doi.org/10.3390/ph19010037)) -- preclinical Wistar and spontaneously hypertensive rats.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
