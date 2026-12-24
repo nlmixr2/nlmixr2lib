@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Barter 2025 ketamine effect on isoflurane MAC ([doi:10.3389/fvets.2025.1604553](https://doi.org/10.3389/fvets.2025.1604553)) -- isoflurane-anaesthetised New Zealand White rabbits (registers the covariate `CP_KETAMINE_UGML` and the PD output `inhalant_mac`).
+- Add Koole 2023 padsevonil brain SV2A occupancy ([doi:10.1016/j.nsa.2023.101133](https://doi.org/10.1016/j.nsa.2023.101133)) -- healthy volunteers, [11C]-UCB-J PET.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
