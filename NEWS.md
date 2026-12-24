@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Quesada 2025 niraparib PK and time-to-dose-limiting-toxicity exposure-response ([doi:10.1016/j.esmoop.2025.105054](https://doi.org/10.1016/j.esmoop.2025.105054)) -- women with platinum-sensitive recurrent ovarian cancer on maintenance therapy.
+- Add Osmanovic Omerdic 2025 clopidogrel ([doi:10.3390/bioengineering12040357](https://doi.org/10.3390/bioengineering12040357)) -- intravenous disposition layer of a GastroPlus PBBM in a 70 kg healthy adult.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

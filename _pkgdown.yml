@@ -2662,6 +2662,8 @@ navbar:
         href: articles/Jung_2024_clopidogrel.html
       - text: "Clopidogrel (Pejcic 2024)"
         href: articles/Pejcic_2024_clopidogrel.html
+      - text: "Clopidogrel pbbm (OsmanovicOmerdic 2025)"
+        href: articles/OsmanovicOmerdic_2025_clopidogrel.html
       - text: "Clopidogrel pbpk (Xu 2020)"
         href: articles/Xu_2020_clopidogrel_pbpk.html
       - text: "Cloxacillin (Beijer 2026)"
@@ -16145,7 +16147,7 @@ articles:
   - articles/OrtizZacarias_2018_fosfomycin
   - articles/Osawa_2018_daclatasvir_asunaprevir
   - articles/Osborne_2025_lidocaine
-  - articles/Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein
+  - articles/OsmanovicOmerdic_2025_clopidogrel
   - articles/Otani_2025_mirikizumab
   - articles/Othman_2007_carvedilol
   - articles/Othman_2013_ABT_102
