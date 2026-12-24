@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Rigby-Jones 2010 Org 25435 interim 3-compartment PK, final 4-compartment PK, and sequential effect-compartment EEG theta-power PK/PD models ([doi:10.1186/1471-2253-10-10](https://doi.org/10.1186/1471-2253-10-10)) -- healthy male volunteers (first-in-human Phase 1 of an intravenous anaesthetic).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

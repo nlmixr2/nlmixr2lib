@@ -7346,6 +7346,12 @@ navbar:
         href: articles/Chiang_2024_ondansetron.html
       - text: "Ontamalimab (Wang 2020)"
         href: articles/Wang_2020_ontamalimab.html
+      - text: "Org25435 (RigbyJones 2010)"
+        href: articles/RigbyJones_2010_org25435.html
+      - text: "Org25435 interim (RigbyJones 2010)"
+        href: articles/RigbyJones_2010_org25435.html
+      - text: "Org25435 pd (RigbyJones 2010)"
+        href: articles/RigbyJones_2010_org25435.html
       - text: "Orin1001 (Li 2024)"
         href: articles/Li_2024_orin1001.html
       - text: "Orismilast (Warren 2025)"
@@ -14043,6 +14049,7 @@ articles:
   - articles/Rieger_2022_liver_lipid_qsp
   - articles/Rietveld_2024_irinotecan
   - articles/Rietveld_2025_docetaxel
+  - articles/RigbyJones_2010_org25435
   - articles/Riggs_2012_albinterferon
   - articles/Riggs_2012_ckd_mbd_qsp
   - articles/Riggs_2013_empagliflozin
