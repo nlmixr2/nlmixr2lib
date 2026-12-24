@@ -1,0 +1,500 @@
+---
+title: "BTZ-043 TB-MBLA and joint-biomarker exposure-response (McClean 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{BTZ-043 TB-MBLA and joint-biomarker exposure-response (McClean 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+```
+
+# Model and source
+
+McClean 2026 re-analyses the sputum bacteriology of the PanACEA BTZ-043-02
+Phase 1b/2a early bactericidal activity (EBA) trial (NCT04044001), in which
+adults with drug-susceptible pulmonary tuberculosis received the DprE1
+inhibitor BTZ-043 once daily for 14 days. It adds a third biomarker -- the
+Tuberculosis Molecular Bacterial Load Assay (TB-MBLA), a PCR count of
+*M. tuberculosis* 16S rRNA copies -- to the colony-forming units (CFU) and
+MGIT time to positivity (TTP) of the original analysis, and summarises the
+assays jointly as the first principal component (PC1) of a probabilistic
+principal component analysis (pPCA). Each marker was then fitted with the
+bilinear exposure-response framework of the original BTZ-043 analysis
+(Koele 2025, packaged as `Koele_2025_btz043_bacterialload`).
+
+The paper reports three final exposure-response fits, packaged as three
+models:
+
+* `McClean_2026_btz043_mbla` -- log10 TB-MBLA (Table S4). No exposure-response
+  relationship was found, so neither slope depends on drug exposure.
+* `McClean_2026_btz043_pc1` -- PC1 of CFU + TTP + TB-MBLA (Table S5). Emax of
+  BTZ-043total AUC(0-24) on the first slope.
+* `McClean_2026_btz043_pc1_cfuttp` -- PC1 of CFU + TTP only (Table S6). Emax
+  of BTZ-043total AUC(0-24) on the first slope.
+
+* Citation: `r rxode2::rxode(readModelDb("McClean_2026_btz043_pc1"))$reference`
+* Article: <https://doi.org/10.1002/psp4.70311>
+
+```{r load-models}
+ui_mbla <- rxode2::rxode(readModelDb("McClean_2026_btz043_mbla"))
+ui_pc3  <- rxode2::rxode(readModelDb("McClean_2026_btz043_pc1"))
+ui_pc2  <- rxode2::rxode(readModelDb("McClean_2026_btz043_pc1_cfuttp"))
+```
+
+The PC1 score is the posterior mean of the latent variable of a pPCA fitted to
+the log-transformed assays. In the three-marker analysis PC1 explained 86% of
+the joint variance, with loadings of similar magnitude on each assay
+(McClean 2026 Table 1):
+
+```{r loadings, echo = FALSE}
+tibble::tribble(
+  ~PC,   ~`log10 CFU`, ~`log10 MGIT TTP`, ~`log10 TB-MBLA`, ~`Variance explained`,
+  "PC1", -0.545,        0.602,             -0.584,           0.860,
+  "PC2",  0.595,       -0.208,             -0.774,           0.079
+) |>
+  knitr::kable()
+```
+
+Because CFU and TB-MBLA load negatively and TTP positively, a LOW PC1 is a
+HIGH bacterial load: the baselines of both PC1 models are negative and PC1
+rises during treatment. The paper does not publish the centring and scaling
+constants of its pPCA, so a PC1 score cannot be recomputed from raw assay
+values; the packaged models predict the score on the scale the paper fitted.
+
+# Population
+
+```{r population}
+pop <- ui_pc3$population
+tibble::tibble(
+  Field = names(pop),
+  Value = vapply(pop, function(x) paste(x, collapse = "; "), character(1))
+) |>
+  knitr::kable()
+```
+
+Seventy-eight participants contributed bacteriology: 24 in Phase 1b (ascending
+BTZ-043 doses up to 1750 mg daily, three per cohort and six in the highest) and
+54 in Phase 2a (randomised 3:3:3:2 to 250, 500 or 1000 mg BTZ-043 daily or to
+HRZE standard of care). Sputum was sampled overnight at screening and on Days 0,
+2, 3, 4, 6, 8, 11 and 14. The exposure-response fits need a BTZ-043 exposure, so
+they cover the BTZ-043-treated participants; McClean 2026 does not restate that
+count, which was 68 in the original analysis. McClean 2026 reports no
+demographics of its own; see the `Koele_2025_btz043` article for Table 1 of the
+original analysis (median age 27 years, median weight 54 kg, 84% male, all HIV
+negative).
+
+# Source trace
+
+```{r source-trace, echo = FALSE}
+tibble::tribble(
+  ~Quantity,                                   ~Value,                                    ~Source,
+  "TB-MBLA baseline, slope 1, slope 2",        "7.14, 0.224 /day, 0.0703 /day",           "Table S4",
+  "TB-MBLA node",                              "2 days FIX",                              "Table S4; Results 'TB-MBLA'",
+  "TB-MBLA IIV (baseline, slope 2)",           "10.7, 84.5 CV%",                          "Table S4; log-normal per Methods 'Exposure-Response'",
+  "TB-MBLA additive error",                    "0.245 log10",                             "Table S4 (replicate term 0.00664 not packaged; see Errata)",
+  "3-marker PC1 baseline, Emax, E50, slope 2", "-1.38, 0.617 /day, 5430, 0.109 /day",     "Table S5",
+  "3-marker PC1 node",                         "2.88 days FIX",                           "Table S5 (Results text: 3.2 days; see Errata)",
+  "3-marker PC1 IIV (baseline, slope 2)",      "104, 66.7 CV%",                           "Table S5; baseline eta additive per Methods",
+  "3-marker PC1 additive error",               "0.437",                                   "Table S5",
+  "2-marker PC1 baseline, Emax, E50, slope 2", "-1.20, 0.547 /day, 9470, 0.0816 /day",    "Table S6",
+  "2-marker PC1 node",                         "2.88 days FIX",                           "Table S6; Results 'node estimated at 2.8 days'",
+  "2-marker PC1 IIV (baseline, Emax, slope 2)", "98.9, 25.1, 60.8 CV%",                   "Table S6",
+  "2-marker PC1 additive error",               "0.216",                                   "Table S6",
+  "Bilinear structure, Emax on slope 1",       "-",                                       "Results; Table 2; Koele 2025 control stream",
+  "AUC driver, units",                         "BTZ-043total AUC(0-24), ng*h/mL",         "Methods 'Exposure-Response'; Koele 2025 Table 3",
+  "PC1 loadings",                              "-0.545, 0.602, -0.584",                   "Table 1"
+) |>
+  knitr::kable()
+```
+
+# Structural verification against the closed form
+
+All three models are `$PRED` regressions with no ODEs, so a typical-value solve
+must equal the bilinear closed form to machine precision. This goes red on a
+transposed slope, a node on the wrong side, or a sign error.
+
+```{r closed-form}
+times <- c(0, 0.5, 1, 2, 2.5, 2.88, 3, 3.2, 4, 6, 8, 11, 14)
+AUC_REF <- 16900   # ng*h/mL; see 'Exposure-response' below
+
+solve_typ <- function(ui, auc = AUC_REF) {
+  ev <- data.frame(id = 1L, time = times, evid = 0L, amt = 0,
+                   AUC_BTZ043TOT = auc)
+  rxode2::rxSolve(rxode2::zeroRe(ui), ev, returnType = "data.frame")
+}
+
+bilinear <- function(t, base, s1, s2, node) {
+  base + s1 * pmin(t, node) + s2 * pmax(t - node, 0)
+}
+th <- function(ui, nm) unname(ui$theta[[nm]])
+emax_slope <- function(ui, auc) {
+  exp(th(ui, "lemax_pc1")) * auc / (exp(th(ui, "lec50")) + auc)
+}
+
+cf_mbla <- bilinear(times, exp(th(ui_mbla, "le0_mbla")),
+                    -exp(th(ui_mbla, "lslope1_mbla")),
+                    -exp(th(ui_mbla, "lslope2_mbla")),
+                    exp(th(ui_mbla, "lnode_time")))
+cf_pc3 <- bilinear(times, th(ui_pc3, "e0_pc1"), emax_slope(ui_pc3, AUC_REF),
+                   exp(th(ui_pc3, "lslope2_pc1")), exp(th(ui_pc3, "lnode_time")))
+cf_pc2 <- bilinear(times, th(ui_pc2, "e0_pc1"), emax_slope(ui_pc2, AUC_REF),
+                   exp(th(ui_pc2, "lslope2_pc1")), exp(th(ui_pc2, "lnode_time")))
+
+s_mbla <- solve_typ(ui_mbla)
+s_pc3  <- solve_typ(ui_pc3)
+s_pc2  <- solve_typ(ui_pc2)
+
+tibble::tibble(
+  `Time (day)` = times,
+  `log10 TB-MBLA` = s_mbla$log_mbla,
+  `PC1 (3-marker)` = s_pc3$pc1,
+  `PC1 (CFU + TTP)` = s_pc2$pc1
+) |>
+  knitr::kable(digits = 3)
+```
+
+```{r closed-form-gate}
+stopifnot(
+  # Same drawn parameters on both sides (no randomness): numerical error only.
+  nrow(s_mbla) == length(times), nrow(s_pc3) == length(times),
+  max(abs(s_mbla$log_mbla - cf_mbla)) < 1e-10,
+  max(abs(s_pc3$pc1 - cf_pc3)) < 1e-10,
+  max(abs(s_pc2$pc1 - cf_pc2)) < 1e-10,
+  # Published baselines are recovered exactly at t = 0.
+  abs(s_mbla$log_mbla[1] - 7.14) < 1e-10,
+  abs(s_pc3$pc1[1] + 1.38) < 1e-10,
+  abs(s_pc2$pc1[1] + 1.20) < 1e-10,
+  # Direction: TB-MBLA falls and PC1 rises over 14 days.
+  all(diff(s_mbla$log_mbla) <= 0), all(diff(s_pc3$pc1) >= 0)
+)
+```
+
+# Between-subject variability: which scale the CV% is on
+
+Tables S4-S6 report every interindividual variability as a CV%, including the
+PC1 baselines, whose random effect the Methods say "was estimated on normal
+scale" -- an additive eta in PC1 units. Three readings of a printed CV% for an
+additive eta are possible, and they give PC1 baselines with very different
+spreads:
+
+* (A) the CV% is `sqrt(exp(omega^2) - 1)`, the transform of the original
+  analysis, so `omega^2 = log(1 + CV^2)` (packaged);
+* (B) the CV% is `100 * sqrt(omega^2)`, so the eta SD is the CV as a fraction;
+* (C) the eta is proportional, `theta * (1 + eta)`, so the SD in PC1 units is
+  `|theta| * CV`.
+
+The residual error may likewise be an SD or a variance. Figure 4 of the paper
+settles both. At Day 0 the predicted 90% range of PC1 depends only on the
+baseline eta and the residual error, not on drug exposure, and the paper's VPC
+prints the simulated 5th and 95th percentiles there as shaded bands. The bands
+below were digitised by the maintainers from the published figure at pixel
+level (axis ticks used for calibration), read just after Day 0 (0.25 day in
+Figure 4B, 0.29 day in Figure 4C).
+
+```{r iiv-scale}
+# Digitised centres of the simulated 5th and 95th percentile bands (Figure 4).
+fig4_day0 <- tibble::tribble(
+  ~panel,            ~t,   ~p05,   ~p95,
+  "B: 3-marker PC1", 0.25, -2.94,  0.40,
+  "C: CFU + TTP PC1", 0.29, -2.44,  0.31
+)
+z90 <- 2 * qnorm(0.95)
+
+width_for <- function(ui, reading, resid_is_var = FALSE) {
+  cv <- sqrt(exp(ui$omega["etae0_pc1", "etae0_pc1"]) - 1)
+  sd_eta <- switch(reading,
+    A = sqrt(log(1 + cv^2)),
+    B = cv,
+    C = abs(th(ui, "e0_pc1")) * cv
+  )
+  s <- th(ui, "addSd_pc1")
+  sd_res <- if (resid_is_var) sqrt(s) else s
+  z90 * sqrt(sd_eta^2 + sd_res^2)
+}
+
+iiv_tab <- tidyr::expand_grid(model = c("pc3", "pc2"),
+                              reading = c("A", "B", "C"),
+                              resid_is_var = c(FALSE, TRUE)) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    predicted = width_for(if (model == "pc3") ui_pc3 else ui_pc2, reading, resid_is_var),
+    digitised = if (model == "pc3") diff(unlist(fig4_day0[1, c("p05", "p95")])) else
+      diff(unlist(fig4_day0[2, c("p05", "p95")])),
+    rel_err = predicted / digitised - 1
+  ) |>
+  dplyr::ungroup()
+
+iiv_tab |>
+  dplyr::mutate(model = ifelse(model == "pc3", "3-marker", "CFU + TTP"),
+                resid = ifelse(resid_is_var, "variance", "SD")) |>
+  dplyr::select(model, reading, resid, predicted, digitised, rel_err) |>
+  dplyr::rename(`PC1 model` = model, `IIV reading` = reading,
+                `Residual read as` = resid,
+                `Predicted 90% range` = predicted,
+                `Figure 4 90% range` = digitised,
+                `Relative error` = rel_err) |>
+  knitr::kable(digits = 3)
+```
+
+```{r iiv-scale-gate}
+best <- iiv_tab |>
+  dplyr::group_by(model) |>
+  dplyr::slice_min(abs(rel_err), n = 1) |>
+  dplyr::ungroup()
+stopifnot(
+  # Deterministic: hard-coded digitised values against a closed form, so the
+  # gate is identical on every machine. Reading A with an SD residual is the
+  # closest of the six candidates in BOTH panels, and within 6% of each.
+  all(best$reading == "A"), all(!best$resid_is_var),
+  all(abs(iiv_tab$rel_err[iiv_tab$reading == "A" & !iiv_tab$resid_is_var]) < 0.06)
+)
+
+# The packaged CV% round-trip back to the tables.
+cv_back <- c(
+  mbla_base   = sqrt(exp(ui_mbla$omega["etale0_mbla", "etale0_mbla"]) - 1),
+  mbla_slope2 = sqrt(exp(ui_mbla$omega["etalslope2_mbla", "etalslope2_mbla"]) - 1),
+  pc3_base    = sqrt(exp(ui_pc3$omega["etae0_pc1", "etae0_pc1"]) - 1),
+  pc3_slope2  = sqrt(exp(ui_pc3$omega["etalslope2_pc1", "etalslope2_pc1"]) - 1),
+  pc2_base    = sqrt(exp(ui_pc2$omega["etae0_pc1", "etae0_pc1"]) - 1),
+  pc2_emax    = sqrt(exp(ui_pc2$omega["etalemax_pc1", "etalemax_pc1"]) - 1),
+  pc2_slope2  = sqrt(exp(ui_pc2$omega["etalslope2_pc1", "etalslope2_pc1"]) - 1)
+)
+cv_pub <- c(0.107, 0.845, 1.04, 0.667, 0.989, 0.251, 0.608)
+stopifnot(max(abs(cv_back - cv_pub)) < 5e-5)
+```
+
+Reading (A) with the residual error as an SD reproduces both panels to within
+6%; reading (B) is 11% and 21% too wide and reading (C) is 48% and 44% too
+wide. Reading the residual as a variance makes every candidate wider still.
+In Figure 4B the residual is small next to the baseline spread, so the SD and
+variance readings of (A) are close (5% narrow against 7% wide); Figure 4C, with
+the smaller residual of the CFU + TTP model, separates them (2% against 13%).
+
+# Replicating Figure 4: TB-MBLA percentiles
+
+The TB-MBLA model has no exposure term, so its predicted percentiles at any
+time are fixed by the published parameters alone. The random effects are drawn
+in base R and passed to a typical-value solve through `params`, so the cohort
+is identical on every machine; the residual error is added in base R.
+
+```{r mbla-percentiles}
+set.seed(20261224)
+n_mc <- 2000L
+om <- ui_mbla$omega
+mc_par <- data.frame(
+  id = seq_len(n_mc),
+  etale0_mbla = rnorm(n_mc, 0, sqrt(om["etale0_mbla", "etale0_mbla"])),
+  etalslope2_mbla = rnorm(n_mc, 0, sqrt(om["etalslope2_mbla", "etalslope2_mbla"]))
+)
+mc_ev <- tidyr::expand_grid(id = seq_len(n_mc), time = c(0.25, 13.75)) |>
+  dplyr::mutate(evid = 0L, amt = 0)
+mc <- rxode2::rxSolve(rxode2::zeroRe(ui_mbla), mc_ev, params = mc_par,
+                      returnType = "data.frame")
+mc$y <- mc$log_mbla + rnorm(nrow(mc), 0, th(ui_mbla, "addSd_log_mbla"))
+
+mbla_q <- mc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(p05 = quantile(y, 0.05), p50 = quantile(y, 0.5),
+                   p95 = quantile(y, 0.95), .groups = "drop")
+
+# Digitised Figure 4A simulated-percentile bands (lower and upper edge).
+fig4a <- tibble::tribble(
+  ~time, ~p05_lo, ~p05_hi, ~p50_lo, ~p50_hi, ~p95_lo, ~p95_hi,
+  0.25,   5.65,    6.38,    6.86,    7.35,    7.88,    8.77,
+  13.75,  3.41,    4.75,    5.40,    6.09,    6.70,    7.68
+)
+cmp_a <- dplyr::left_join(mbla_q, fig4a, by = "time")
+knitr::kable(cmp_a, digits = 2)
+```
+
+```{r mbla-percentiles-gate}
+stopifnot(
+  # Each predicted percentile lies inside the digitised band of the
+  # simulated percentile. Base-R draws make this cohort machine-independent;
+  # the bands are 0.5-1.3 log10 wide, so 2000 subjects give ample margin.
+  nrow(cmp_a) == 2L,
+  all(cmp_a$p05 > cmp_a$p05_lo & cmp_a$p05 < cmp_a$p05_hi),
+  all(cmp_a$p50 > cmp_a$p50_lo & cmp_a$p50 < cmp_a$p50_hi),
+  all(cmp_a$p95 > cmp_a$p95_lo & cmp_a$p95 < cmp_a$p95_hi)
+)
+```
+
+# Exposure-response
+
+Both PC1 models make the first-phase slope an Emax function of the individual
+BTZ-043total (BTZ-043 + metabolite M2) AUC(0-24), the post-hoc exposure from the
+original population PK model (`Koele_2025_btz043`), on Day 12 in Phase 1b and
+Day 14 in Phase 2a. The original analysis found its CFU/TTP EC50 of
+16 900 ng*h/mL "similar to the exposure obtained after a 500 mg BTZ-043 dose
+following a standard breakfast"; that exposure is used here as the reference
+AUC. The fraction of the maximal first-phase slope reached at a given exposure
+differs between the markers:
+
+```{r er-curves}
+auc_grid <- seq(0, 40000, by = 250)
+ec50_koele <- exp(rxode2::rxode(readModelDb("Koele_2025_btz043_bacterialload"))$theta[["lec50"]])
+er <- dplyr::bind_rows(
+  tibble::tibble(marker = "PC1, CFU + TTP + TB-MBLA (E50 5430)",
+                 auc = auc_grid, frac = auc_grid / (exp(th(ui_pc3, "lec50")) + auc_grid)),
+  tibble::tibble(marker = "PC1, CFU + TTP (E50 9470)",
+                 auc = auc_grid, frac = auc_grid / (exp(th(ui_pc2, "lec50")) + auc_grid)),
+  tibble::tibble(marker = "CFU and TTP, Koele 2025 (EC50 16900)",
+                 auc = auc_grid, frac = auc_grid / (ec50_koele + auc_grid))
+)
+ggplot(er, aes(auc, frac, colour = marker)) +
+  geom_line(linewidth = 0.8) +
+  geom_vline(xintercept = AUC_REF, linetype = "dashed", colour = "grey50") +
+  labs(x = "BTZ-043total AUC(0-24) (ng*h/mL)",
+       y = "First-phase slope / Emax", colour = NULL,
+       title = "Exposure dependence of the first-phase slope",
+       caption = "Dashed line: reference exposure (about 500 mg with a standard breakfast).") +
+  theme_bw() + theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+At the reference exposure the typical PC1 trajectories reach a Day 14 value
+inside the digitised band of the simulated median in Figures 4B and 4C (the
+VPC pools all dose groups, so the reference exposure stands in for the cohort):
+
+```{r pc1-median}
+fig4_d14 <- tibble::tribble(
+  ~model, ~p50_lo, ~p50_hi,
+  "pc3",  0.76,    1.55,
+  "pc2",  0.53,    1.14
+)
+d14 <- c(
+  pc3 = bilinear(13.75, th(ui_pc3, "e0_pc1"), emax_slope(ui_pc3, AUC_REF),
+                 exp(th(ui_pc3, "lslope2_pc1")), exp(th(ui_pc3, "lnode_time"))),
+  pc2 = bilinear(13.75, th(ui_pc2, "e0_pc1"), emax_slope(ui_pc2, AUC_REF),
+                 exp(th(ui_pc2, "lslope2_pc1")), exp(th(ui_pc2, "lnode_time")))
+)
+fig4_d14$typical <- d14[fig4_d14$model]
+knitr::kable(fig4_d14, digits = 2)
+stopifnot(
+  # Deterministic typical values against digitised band edges.
+  all(fig4_d14$typical > fig4_d14$p50_lo & fig4_d14$typical < fig4_d14$p50_hi)
+)
+```
+
+# Simulated trajectories
+
+A virtual cohort of 100 participants per exposure level, with exposures
+spanning the range of the Phase 2a dose groups. Participants are assigned a
+fixed AUC; the exposure distribution within a dose group is not published in
+McClean 2026.
+
+```{r sim-cohort}
+auc_levels <- c(`AUC 5000` = 5000, `AUC 16900` = 16900, `AUC 30000` = 30000)
+n_per <- 100L
+cohort <- tidyr::expand_grid(
+  arm = factor(names(auc_levels), levels = names(auc_levels)),
+  sid = seq_len(n_per),
+  time = c(0, 1, 2, 3, 4, 6, 8, 11, 14)
+) |>
+  dplyr::mutate(id = as.integer(arm) * 1000L + sid,
+                AUC_BTZ043TOT = unname(auc_levels[as.character(arm)]),
+                evid = 0L, amt = 0) |>
+  dplyr::arrange(id, time)
+
+rxode2::rxSetSeed(2026)
+sims <- dplyr::bind_rows(
+  rxode2::rxSolve(ui_mbla, cohort, keep = "arm", returnType = "data.frame") |>
+    dplyr::transmute(arm, time, value = sim, marker = "log10 TB-MBLA (copies/reaction)"),
+  rxode2::rxSolve(ui_pc3, cohort, keep = "arm", returnType = "data.frame") |>
+    dplyr::transmute(arm, time, value = sim, marker = "PC1, CFU + TTP + TB-MBLA"),
+  rxode2::rxSolve(ui_pc2, cohort, keep = "arm", returnType = "data.frame") |>
+    dplyr::transmute(arm, time, value = sim, marker = "PC1, CFU + TTP")
+)
+stopifnot(!anyNA(sims$value))
+
+sims |>
+  dplyr::group_by(marker, arm, time) |>
+  dplyr::summarise(p05 = quantile(value, 0.05), p50 = median(value),
+                   p95 = quantile(value, 0.95), .groups = "drop") |>
+  ggplot(aes(time, p50, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.12, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~marker, scales = "free_y") +
+  labs(x = "Time since start of treatment (day)", y = NULL,
+       colour = "BTZ-043total AUC(0-24) (ng*h/mL)",
+       fill = "BTZ-043total AUC(0-24) (ng*h/mL)",
+       title = "Median and 90% prediction interval",
+       caption = "Compare with Figure 4 of McClean 2026.") +
+  theme_bw() + theme(legend.position = "bottom")
+```
+
+The TB-MBLA curves are identical across exposures, the paper's main finding
+for that assay. The PC1 curves separate over the first three days only, after
+which the exposure-independent second slope takes over.
+
+# Node sensitivity
+
+Table S5 fixes the node of the three-marker PC1 model at 2.88 days, the same
+value as Table S6, while the Results text describes the selected model as
+"a bi-linear model with the node at 3.2 days". The packaged model follows the
+table. The difference moves the typical Day 14 PC1 by the first-minus-second
+slope times 0.32 day:
+
+```{r node-sensitivity}
+node_alt <- c(table = 2.88, text = 3.2)
+d14_alt <- vapply(node_alt, function(nd) {
+  bilinear(14, th(ui_pc3, "e0_pc1"), emax_slope(ui_pc3, AUC_REF),
+           exp(th(ui_pc3, "lslope2_pc1")), nd)
+}, numeric(1))
+d14_alt
+stopifnot(abs(diff(d14_alt)) < 0.2)
+```
+
+# NCA
+
+The three models have no drug concentration output; they predict bacterial-load
+markers from a per-subject exposure covariate. A PKNCA analysis does not apply.
+The exposure itself comes from `Koele_2025_btz043`, whose article carries the
+PKNCA validation of the BTZ-043 PK model.
+
+# Assumptions and deviations
+
+* **Variance scale.** Tables S4-S6 report all interindividual variability as
+  CV%. Every variance is packaged as `omega^2 = log(1 + CV^2)`, the transform
+  of the original analysis, including the two additive (normal-scale) PC1
+  baseline etas. The Day 0 percentile bands of Figure 4B and 4C select this
+  reading over the two alternatives (see "Between-subject variability" above).
+* **Residual error.** The additive residual errors (0.245 log10 TB-MBLA, 0.437
+  and 0.216 PC1) are read as standard deviations. They sit in the "coefficient
+  estimate" column of the tables, are labelled with the units of the marker,
+  and the Figure 4 bands fit the SD reading.
+* **TB-MBLA replicate error.** Table S4 also lists "Additive error replicates
+  0.00664 (42%)". The paper does not say how this term enters the residual
+  model. If it adds in quadrature to the main error it changes the residual SD
+  by less than 0.1%; it is documented here and not packaged.
+* **Node of the three-marker PC1 model.** Table S5 prints "2.88 FIX"; the
+  Results text says 3.2 days. The table is used. The sensitivity above shows the
+  effect is below 0.2 PC1 units at Day 14.
+* **E50 units.** McClean 2026 prints E50 without units. The AUC is the same
+  per-subject BTZ-043total AUC(0-24) from the original population PK model, whose
+  EC50 the original analysis reports in ng/mL*h, so ng*h/mL is used.
+* **Observation names.** `log_mbla` and `pc1` are new modelled endpoints in the
+  library and are declared paper-specific in their model files rather than
+  registered as canonical outputs. Each single-output model therefore carries
+  one "observation variable is not canonical" convention warning.
+* **Not packaged.** The descriptive dose-response linear mixed models (per-arm
+  slopes in Figure 3 and Table S3, and the NC-003 validation-dataset models in
+  Figure 5 and Table 4) print only fixed-effect slopes and their precision,
+  without random-effect variances or residual error, and are statistical
+  comparisons of assay precision rather than pharmacometric models. The
+  CFU + TB-MBLA and TTP + TB-MBLA PC1 iterations report only their dOFV
+  (Table S7), not their parameters.
+* **Population.** The participant count of the exposure-response fits is not
+  restated; 78 is the bacteriology dataset (including the HRZE arm), and the
+  original analysis had 68 BTZ-043-treated participants.
+* **Errata.** No erratum or correction to McClean 2026 was found on Europe PMC
+  (checked 2026-12-24).
