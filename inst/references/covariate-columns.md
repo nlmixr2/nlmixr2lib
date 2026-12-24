@@ -16325,6 +16325,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Rachedi_2025_avalglucosidaseAlfa_gmfm88.R`, `Rachedi_2025_avalglucosidaseAlfa_qmft.R` (drives the exponential-asymptote motor-function improvement `max * (1 - exp(-rate * (-URINARY_HEXOSE_TETRASACCHARIDE_REL)))`).
 - **Notes:** A fraction, not a percentage, following `DBP_REL`. Paired with the time-fixed `URINARY_HEXOSE_TETRASACCHARIDE_BASE`.
 
+### CITRULLINE (**canonical for plasma citrulline concentration**)
+- **Description:** Plasma citrulline concentration, a biomarker of functional small-intestinal enterocyte mass that falls during intestinal mucositis after intensive chemotherapy or conditioning. Time-varying when measured repeatedly (daily in the founding model).
+- **Units:** umol/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- the founding model uses it only through a dichotomy: `CITRULLINE < 10` umol/L defines severe intestinal mucositis.
+- **Source aliases:**
+  - `CITR` -- Jansen 2022 control-stream column (`IF(CITR.LT.10) FLAG = 1`); same quantity and units, no value transformation.
+- **Example models:** `Jansen_2022_posaconazole.R` (severe intestinal mucositis, citrulline below 10 umol/L, multiplies the oral bioavailability of solid oral posaconazole by 0.761).
+- **Notes:** Kept continuous, with the cut-off applied inside `model()`, because the source defines its mucositis state by a biomarker threshold; the paper-defined binary `DIS_MUCOSITIS` (clinical case definition, no biomarker) is a different quantity, and its register entry asks biomarker-based papers to add a continuous column rather than reuse it. Typeset articles sometimes lose the micro sign and print 'mmol/L'; plasma citrulline is reported in umol/L (healthy adults roughly 20-50 umol/L). Scope specific until a second model uses it.
+
 ## Inflammatory-bowel-disease disease-activity covariates
 
 ### SCORE_CALPRO (**canonical for fecal calprotectin**)
