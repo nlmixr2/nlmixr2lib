@@ -1,0 +1,318 @@
+---
+title: "Ethanol effects on methamphetamine toxicokinetics (Li 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ethanol effects on methamphetamine toxicokinetics (Li 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article packages the four compartmental toxicokinetic fits reported by
+Li et al. (2014) for methamphetamine (MA) and its active metabolite amphetamine
+(AP) in rabbits, each in two experimental conditions (MA alone, and MA
+co-administered with ethanol). Each analyte/condition was fitted independently in
+WinNonlin as an open two-compartment model with first-order input, so the paper
+is packaged as four model files tied together by this one article:
+
+* `Li_2014_methamphetamine` -- MA, alone (reference condition).
+* `Li_2014_methamphetamine_ethanol` -- MA, with ethanol 3 g/kg.
+* `Li_2014_amphetamine` -- AP metabolite, MA alone.
+* `Li_2014_amphetamine_ethanol` -- AP metabolite, MA with ethanol.
+
+* Citation: `r rxode2::rxode(readModelDb("Li_2014_methamphetamine"))$reference`
+* Article (open access, PubMed Central): <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3985250/>
+
+# Population
+
+A single 15 mg/kg intragastric dose of methamphetamine hydrochloride was given to
+white male rabbits (2.0 +/- 0.1 kg), either alone (MA group, n = 8) or together
+with 3 g/kg ethanol (MA+EtOH group, n = 8); a placebo group (n = 4) received
+saline only. Plasma was sampled at 0.5, 1, 1.5, 2, 2.5, 3, 5, 8, 12, 16, 20, 24
+and 30 h and assayed for MA and AP by GC-MS. The reported compartmental
+parameters (Tables 3 and 4) are the mean of the individual WinNonlin fits; the
+`+/-` values in those tables are the standard deviations of the individual
+estimates, not fitted random effects.
+
+The population metadata are available programmatically, e.g.
+`readModelDb("Li_2014_methamphetamine")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Li_2014_*.R`. The paper reports the
+micro-constants (Ka, K10, K12, K21) and the apparent central volume V/F; the
+intercompartmental clearance Q and peripheral volume Vp are derived
+(`Q = K12 * V/F`, `Vp = Q / K21`) and the elimination clearance equals
+`CL = K10 * V/F` (matching the tabulated CL).
+
+| Analyte / condition | Ka (1/h) | V/F | CL/F | K12 (1/h) | K21 (1/h) | Source |
+|---|---|---|---|---|---|---|
+| MA, alone      | 0.679 | 8.399  | 3.653 | 0.182 | 0.233 | Table 3, 'MA group' |
+| MA, +ethanol   | 0.964 | 8.027  | 3.325 | 0.195 | 0.324 | Table 3, 'MA+EtOH group' |
+| AP, alone      | 0.266 | 37.774 | 5.681 | 0.086 | 0.061 | Table 4, 'MA group' |
+| AP, +ethanol   | 0.259 | 29.362 | 2.298 | 0.128 | 0.021 | Table 4, 'MA+EtOH group' |
+
+# Simulation
+
+These are typical-value models (no reported between-subject variability), so a
+single deterministic solve per analyte/condition reproduces the published
+profile. The dose entered into each solve is the **total** administered amount,
+30 mg (15 mg/kg x 2.0 kg mean body weight); see *Assumptions and deviations* for
+why the total dose -- not the per-kg dose -- reproduces the tabulated Cmax and
+AUC with the reported (per-kg-labelled) volumes and clearances.
+
+```{r simulate}
+dose_mg <- 30 # 15 mg/kg x 2.0 kg mean body weight (see Assumptions and deviations)
+
+groups <- tibble::tribble(
+  ~group,        ~analyte, ~condition, ~model,
+  "MA alone",    "MA",     "alone",    "Li_2014_methamphetamine",
+  "MA+EtOH",     "MA",     "+ethanol", "Li_2014_methamphetamine_ethanol",
+  "AP alone",    "AP",     "alone",    "Li_2014_amphetamine",
+  "AP+EtOH",     "AP",     "+ethanol", "Li_2014_amphetamine_ethanol"
+)
+
+solve_one <- function(model_name, label, times) {
+  mod <- rxode2::zeroRe(readModelDb(model_name))
+  ev <- rxode2::et(amt = dose_mg, cmt = "depot") |>
+    rxode2::et(times)
+  rxode2::rxSolve(mod, ev, returnType = "data.frame") |>
+    dplyr::transmute(group = label, time, Cc)
+}
+
+# Figures reproduce the paper's 0-30 h window.
+sim <- do.call(
+  rbind,
+  Map(solve_one, groups$model, groups$group, MoreArgs = list(times = seq(0, 30, by = 0.1)))
+) |>
+  dplyr::left_join(groups, by = "group")
+
+# NCA uses an extended grid so the terminal phase is fully resolved (the AP fits
+# have long terminal half-lives that 30 h does not capture). This is a
+# deterministic solve, so extending time adds no assumptions.
+sim_ext <- do.call(
+  rbind,
+  Map(solve_one, groups$model, groups$group,
+    MoreArgs = list(times = c(seq(0, 30, by = 0.1), seq(31, 240, by = 1)))
+  )
+) |>
+  dplyr::left_join(groups, by = "group")
+```
+
+# Replicate published figures
+
+```{r figure-1, fig.width = 6, fig.height = 4}
+# Replicates Figure 1 of Li et al. (2014): mean plasma MA, alone vs +ethanol.
+sim |>
+  dplyr::filter(analyte == "MA") |>
+  ggplot(aes(time, Cc, colour = condition)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Plasma MA (mg/L)",
+    colour = NULL, title = "Figure 1 -- plasma methamphetamine",
+    caption = "Replicates Figure 1 of Li et al. (2014)."
+  )
+```
+
+```{r figure-2, fig.width = 6, fig.height = 4}
+# Replicates Figure 2 of Li et al. (2014): mean plasma AP, alone vs +ethanol.
+sim |>
+  dplyr::filter(analyte == "AP") |>
+  ggplot(aes(time, Cc, colour = condition)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Plasma AP (mg/L)",
+    colour = NULL, title = "Figure 2 -- plasma amphetamine (metabolite)",
+    caption = "Replicates Figure 2 of Li et al. (2014)."
+  )
+```
+
+```{r figure-3, fig.width = 6, fig.height = 4}
+# Replicates Figure 3 of Li et al. (2014): plasma AP/MA ratio over time. Ethanol
+# raises the ratio (faster MA->AP conversion), rising steeply toward 30 h.
+sim |>
+  dplyr::select(time, condition, analyte, Cc) |>
+  tidyr::pivot_wider(names_from = analyte, values_from = Cc) |>
+  dplyr::filter(time > 0) |>
+  dplyr::mutate(ratio = AP / MA) |>
+  ggplot(aes(time, ratio, colour = condition)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Plasma AP / MA ratio",
+    colour = NULL, title = "Figure 3 -- plasma AP/MA ratio",
+    caption = "Replicates Figure 3 of Li et al. (2014)."
+  )
+```
+
+# PKNCA validation
+
+NCA is computed per analyte/condition from the deterministic solves above and
+compared against the reported toxicokinetic parameters (Tables 3 and 4). A
+time-zero row (`Cc = 0`, extravascular pre-dose) is added defensively so AUC is
+anchored at the dose time.
+
+```{r pknca}
+sim_nca <- sim_ext |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id = group, time, Cc)
+# single typical individual per group; use the group label as the id/stratum
+sim_nca$group <- sim_nca$id
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, group) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, group, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | group + id)
+
+dose_df <- groups |>
+  dplyr::transmute(id = group, group, time = 0, amt = dose_mg)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | group + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published toxicokinetics
+
+The paper's `AUC(0-30h)` column equals the model `AUC(0-inf) = Dose / CL` to
+three significant figures for all four fits (confirmed during extraction), so the
+PKNCA `aucinf.obs` is compared against the tabulated AUC. Half-life is handled
+separately below because the tabulated terminal half-life is not consistent with
+the tabulated rate constants.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~group,      ~cmax, ~tmax, ~aucinf.obs,
+  "MA alone",  1.408, 1.620, 8.212,
+  "MA+EtOH",   1.676, 1.259, 9.022,
+  "AP alone",  0.315, 4.151, 5.281,
+  "AP+EtOH",   0.423, 4.421, 13.052
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "group",
+  units = c(cmax = "mg/L", aucinf.obs = "mg*h/L", tmax = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published toxicokinetics (Tables 3 and 4). * differs from reference by >20%."
+)
+```
+
+Cmax, Tmax and AUC(0-inf) reproduce the reported values within a few percent for
+all four fits.
+
+## Half-lives
+
+For a two-compartment model the distribution (alpha) and terminal (beta)
+half-lives are fixed by the micro-constants (`K10`, `K12`, `K21`) as the two
+roots of `lambda^2 - (K10 + K12 + K21) * lambda + K10 * K21 = 0`. The table below
+derives them from the packaged parameters and compares to the reported
+`t1/2-alpha` and `t1/2-beta`.
+
+```{r halflife}
+micro <- tibble::tribble(
+  ~group,     ~K10,  ~K12,  ~K21,  ~t_half_alpha_ref, ~t_half_beta_ref,
+  "MA alone", 0.435, 0.182, 0.233, 0.982,             5.823,
+  "MA+EtOH",  0.414, 0.195, 0.324, 0.917,             4.905,
+  "AP alone", 0.150, 0.086, 0.061, 2.637,             6.919,
+  "AP+EtOH",  0.078, 0.128, 0.021, 2.673,             9.978
+)
+
+eig <- function(k10, k12, k21) {
+  b <- k10 + k12 + k21
+  d <- sqrt(b^2 - 4 * k10 * k21)
+  lam <- c((b + d) / 2, (b - d) / 2)
+  log(2) / lam # alpha (fast), beta (slow)
+}
+
+hl <- micro |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    t_half_alpha_model = eig(K10, K12, K21)[1],
+    t_half_beta_model = eig(K10, K12, K21)[2]
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::transmute(
+    group,
+    `t1/2-alpha model (h)` = round(t_half_alpha_model, 2),
+    `t1/2-alpha paper (h)` = t_half_alpha_ref,
+    `t1/2-beta model (h)` = round(t_half_beta_model, 2),
+    `t1/2-beta paper (h)` = t_half_beta_ref
+  )
+
+knitr::kable(hl, caption = "Distribution and terminal half-lives: model (from the micro-constants) vs. reported.")
+```
+
+The distribution half-life (`t1/2-alpha`) reproduces the reported values. The
+terminal half-life (`t1/2-beta`) implied by the reported micro-constants is
+longer than the separately-tabulated `t1/2-beta`, markedly so for amphetamine,
+whose small `K21` makes the terminal eigenvalue very sensitive to rounding. The
+terminal decline of the model (and of Figures 1 and 2: plasma AP falls only
+~1.5-fold between 20 and 30 h) is consistent with the longer, micro-constant
+terminal half-life, not with the tabulated `t1/2-beta`; the tabulated value is
+therefore internally inconsistent with the tabulated rate constants. The models
+follow the micro-constants, which reproduce the concentrations and exposures.
+
+# Assumptions and deviations
+
+- **Total vs per-kg dose (factor of ~2).** The paper states a 15 mg/kg dose and
+  tabulates V/F and CL per kg (L/kg, L/h/kg). Those per-kg numeric values,
+  dosed with 15 mg/kg, predict concentrations exactly half of the tabulated Cmax
+  and the plotted profiles. The reported Cmax and AUC are instead reproduced when
+  the reported numeric V/F and CL are paired with the **total** 30 mg dose
+  (15 mg/kg x 2.0 kg): `AUC(0-inf) = Dose / CL` then equals the tabulated AUC for
+  all four fits (8.212, 9.022, 5.281, 13.052), and Cmax/Tmax match the tables.
+  The models therefore carry the reported numeric parameter values and are dosed
+  with the 30 mg total amount; the volumes and clearances are consequently
+  apparent absolute (per-animal) quantities despite the paper's per-kg label.
+- **Reported `AUC(0-30h)` is effectively `AUC(0-inf)`.** For every fit the
+  tabulated `AUC(0-30h)` equals `Dose / CL` (= model `AUC(0-inf)`), not the
+  truncated 0-30 h area; the comparison above uses `aucinf.obs` accordingly.
+- **Tabulated terminal half-life is inconsistent with the tabulated rate
+  constants.** The two-compartment micro-constants (`K10`, `K12`, `K21`) fix both
+  half-lives, yet the separately-tabulated `t1/2-beta` does not equal the terminal
+  eigenvalue they imply (the `t1/2-alpha` values do match). The discrepancy is
+  largest for amphetamine, where the small `K21` makes the terminal eigenvalue
+  very sensitive to the two-significant-figure rounding of the reported constants.
+  The micro-constant terminal half-life is the one consistent with the terminal
+  decline shown in Figures 1 and 2, so the models are built from the
+  micro-constants (which also reproduce Cmax, Tmax and AUC) and the tabulated
+  `t1/2-beta` is treated as an inconsistent derived value, not a target to fit.
+- **No random effects.** The paper reports a naive two-stage WinNonlin analysis
+  with no population variance model, so the models contain no IIV (`eta`) terms.
+- **Residual error is a documented placeholder.** The paper reports no residual
+  error model. The proportional residual error is set to the plasma assay
+  precision reported in Table 2 (intra-/inter-day RSD ~= 3-8%) so the models are
+  simulatable with realistic measurement noise; it is not a fitted estimate.
+- **Amphetamine as an independent oral model.** AP was never administered. The
+  authors fitted its plasma curve as an oral two-compartment model driven by the
+  parent dose, so the AP "Ka" is an apparent formation rate and the AP V/F and CL
+  are apparent relative to the parent dose. The two AP models reproduce the
+  reported AP toxicokinetics but should not be read as a mechanistic
+  parent-to-metabolite conversion model.
+- **No correction notice** for this article was found as of 2026-12-24.
+```
