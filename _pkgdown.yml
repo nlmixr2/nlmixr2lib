@@ -1044,6 +1044,8 @@ navbar:
         href: articles/Koele_2025_bedaquiline_QTc.html
       - text: "Bedaquiline QTcTBT (Koele 2025)"
         href: articles/Koele_2025_bedaquiline_QTc.html
+      - text: "Bedaquiline bacterialload (Burger 2015)"
+        href: articles/Burger_2015_tb_eba.html
       - text: "Bedaquiline dog pbpk (Karakitsios 2025)"
         href: articles/Karakitsios_2025_bedaquiline_lung_pbpk.html
       - text: "Bedaquiline human pbpk (Karakitsios 2025)"
@@ -1056,6 +1058,10 @@ navbar:
         href: articles/Mehta_2023_tb_lesion_mpbpk.html
       - text: "Bedaquiline nvp (Svensson 2014)"
         href: articles/Svensson_2014_bedaquiline_arv.html
+      - text: "Bedaquiline pretomanid bacterialload (Burger 2015)"
+        href: articles/Burger_2015_tb_eba.html
+      - text: "Bedaquiline pyrazinamide bacterialload (Burger 2015)"
+        href: articles/Burger_2015_tb_eba.html
       - text: "Bedaquiline rat pbpk (Karakitsios 2025)"
         href: articles/Karakitsios_2025_bedaquiline_lung_pbpk.html
       - text: "BeeVenomPLA2 dog (Chae 2025)"
@@ -4692,6 +4698,8 @@ navbar:
         href: articles/Na_2025_hosu53.html
       - text: "Hosu53 mouse (Na 2025)"
         href: articles/Na_2025_hosu53.html
+      - text: "Hrze bacterialload (Burger 2015)"
+        href: articles/Burger_2015_tb_eba.html
       - text: "Hrze bacterialload (Kloprogge 2020)"
         href: articles/Kloprogge_2020_tuberculosis.html
       - text: "Hu714MuXHu cyno (Pan 2015)"
@@ -8288,6 +8296,10 @@ navbar:
         href: articles/Zou_2022_pretomanid.html
       - text: "Pretomanid mpbpk (Mehta 2023)"
         href: articles/Mehta_2023_tb_lesion_mpbpk.html
+      - text: "Pretomanid pyrazinamide bacterialload (Burger 2015)"
+        href: articles/Burger_2015_tb_eba.html
+      - text: "Pretomanid pyrazinamide moxifloxacin bacterialload (Burger 2015)"
+        href: articles/Burger_2015_tb_eba.html
       - text: "Prexasertib mouse pbpk (Saleh 2023)"
         href: articles/Saleh_2023_leicns_pk30_mouse_brain.html
       - text: "Primaquine (Chotsiri 2024)"
@@ -11882,6 +11894,7 @@ articles:
   - articles/Bulitta_2011_cefpirome
   - articles/Bulitta_2019_pefloxacin
   - articles/Bulitta_2024_contezolid
+  - articles/Burger_2015_tb_eba
   - articles/Burlot_2026_S65487
   - articles/BurmeisterGetz_2025_iptacopan
   - articles/Burns_2015_tenofovir

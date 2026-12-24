@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Burger 2015 biphasic early-bactericidal-activity models of sputum log10 CFU for the six NC001 tuberculosis regimens: bedaquiline, bedaquiline + pyrazinamide, bedaquiline + pretomanid, pretomanid + pyrazinamide, pretomanid + pyrazinamide + moxifloxacin, and Rifafour (HRZE) ([doi:10.1080/10543406.2014.971170](https://doi.org/10.1080/10543406.2014.971170)) -- adults with smear-positive pulmonary tuberculosis.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
