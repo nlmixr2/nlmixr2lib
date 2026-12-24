@@ -650,9 +650,9 @@ Yamaguchi_2024_covid19_sirs <- function() {
     alpha <- fixed(0.2)
     label("Aging rate between 5-year bands alpha = 1 / (5 y) (1/year)") # Table S3: average rate of aging alpha = reverse of the 5-year age interval = 1/5 /year
     trt <- fixed(0)
-    label("Ensitrelvir treatment rate (fraction of infected treated; scenario input)") # Table S3: treatment rate of ensitrelvir 0.2-0.7 (assumed); 0 = no treatment
+    label("Ensitrelvir treatment rate, fraction of infected individuals treated; scenario input (fraction)") # Table S3: treatment rate of ensitrelvir 0.2-0.7 (assumed); 0 = no treatment
     sir <- fixed(0)
-    label("Secondary-infection reduction per treated case (transmission mitigation; scenario input)") # Results: transmission-mitigation rate assumed 0.10-0.15; 0 = no mitigation
+    label("Secondary-infection reduction per treated case, transmission-mitigation rate; scenario input (fraction)") # Results: transmission-mitigation rate assumed 0.10-0.15; 0 = no mitigation
   })
 
   model({

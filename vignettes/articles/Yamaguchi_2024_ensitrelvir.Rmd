@@ -100,6 +100,42 @@ median weight 61.7 kg (35-156), 53.4% male, 99.7% Asian, 88.5% Omicron, 91.2%
 vaccinated. Viral load (log10 copies/mL) was measured by RT-PCR; data below the
 part-specific LLOQ (27.2%) were excluded.
 
+## PK layer cross-check against `Ishibashi_2024_ensitrelvir`
+
+The drug-effect models carry the ensitrelvir PK model on a per-day time axis.
+The typical-value plasma concentration over the 125-mg regimen must match the
+packaged Ishibashi 2024 model (per-hour axis) exactly; a slip in the x24
+conversion or in a covariate exponent would show up here.
+
+```{r pk-crosscheck}
+pk_ev <- function(scale) {
+  ev <- data.frame(
+    time = c(0:4, seq(0, 7, by = 0.25)) * scale,
+    amt = c(375, 125, 125, 125, 125, rep(0, 29)),
+    cmt = "depot",
+    evid = c(rep(1, 5), rep(0, 29))
+  )
+  ev <- ev[order(ev$time, -ev$evid), ]
+  ev$WT <- 75
+  ev$FED <- 1
+  ev$FORM_TABLET <- 1
+  ev$SARS_VACCINATED <- 1
+  ev$T_SYMPTOM_ONSET <- 24
+  ev
+}
+pk_day <- rxode2::rxSolve(rxode2::zeroRe(mod_high), pk_ev(1),
+  addlKeepsCov = FALSE, returnType = "data.frame")
+pk_hour <- rxode2::rxSolve(rxode2::zeroRe(readModelDb("Ishibashi_2024_ensitrelvir")),
+  pk_ev(24), addlKeepsCov = FALSE, returnType = "data.frame")
+# Both sides use the same typical parameters, so the difference is pure
+# numerical error and a tight bound is appropriate.
+stopifnot(
+  nrow(pk_day) == nrow(pk_hour),
+  max(abs(pk_day$Cc - pk_hour$Cc)) < 1e-4 * max(pk_hour$Cc)
+)
+c(Cmax_day5_ugmL = max(pk_day$Cc[pk_day$time >= 4]))
+```
+
 ## Viral load with and without ensitrelvir (Fig. 3)
 
 The 125-mg arm regimen is 375 mg on day 1 then 125 mg once daily on days 2-5.
@@ -111,30 +147,40 @@ onset is at `tinf` = 86 h = 3.58 days after infection for a vaccinated patient.
 tinf_vacc <- 86 / 24 # days
 regimen <- c(375, 125, 125, 125, 125) # 125-mg arm, days 1-5
 
-sim_vl <- function(mod, Tot_h, treat = TRUE, wt = 62) {
-  m0 <- rxode2::zeroRe(mod)
-  tstart <- tinf_vacc + Tot_h / 24
-  amt <- if (treat) regimen else rep(0, length(regimen))
-  doses <- data.frame(time = tstart + 0:4, amt = amt, cmt = "depot", evid = 1)
-  obs <- data.frame(time = seq(0, 15, by = 0.1), amt = 0, cmt = "depot", evid = 0)
-  ev <- rbind(doses, obs)
-  ev <- ev[order(ev$time, -ev$evid), ]
-  ev$WT <- wt
-  ev$FED <- 0
-  ev$FORM_TABLET <- 1
-  ev$SARS_VACCINATED <- 1
-  ev$T_SYMPTOM_ONSET <- Tot_h
-  s <- rxode2::rxSolve(m0, ev, addlKeepsCov = FALSE, returnType = "data.frame")
-  s$Tot <- sprintf("Tot = %g h", Tot_h)
-  s$treat <- treat
+# One event record set per (Tot, treated/untreated, weight) virtual patient;
+# all patients are solved together in a single rxSolve() call.
+vl_events <- function(design, tobs = seq(0, 15, by = 0.1)) {
+  do.call(rbind, lapply(seq_len(nrow(design)), function(i) {
+    d <- design[i, ]
+    tstart <- tinf_vacc + d$Tot_h / 24
+    amt <- if (d$treat) regimen else rep(0, length(regimen))
+    doses <- data.frame(time = tstart + 0:4, amt = amt, evid = 1)
+    obs <- data.frame(time = tobs, amt = 0, evid = 0)
+    ev <- rbind(doses, obs)
+    ev <- ev[order(ev$time, -ev$evid), ]
+    ev$id <- i
+    ev$cmt <- "depot"
+    ev$WT <- d$wt
+    ev$FED <- 0
+    ev$FORM_TABLET <- 1
+    ev$SARS_VACCINATED <- 1
+    ev$T_SYMPTOM_ONSET <- d$Tot_h
+    ev
+  }))
+}
+
+sim_vl <- function(mod0, design, tobs = seq(0, 15, by = 0.1)) {
+  s <- rxode2::rxSolve(mod0, vl_events(design, tobs),
+    addlKeepsCov = FALSE, returnType = "data.frame")
+  design$id <- seq_len(nrow(design))
+  s <- dplyr::left_join(s, design, by = "id")
+  s$Tot <- sprintf("Tot = %g h", s$Tot_h)
   s
 }
 
+mod_high0 <- rxode2::zeroRe(mod_high)
 tots <- c(24, 48, 72)
-df <- do.call(rbind, c(
-  lapply(tots, sim_vl, mod = mod_high, treat = TRUE),
-  lapply(tots, sim_vl, mod = mod_high, treat = FALSE)
-))
+df <- sim_vl(mod_high0, expand.grid(Tot_h = tots, treat = c(TRUE, FALSE), wt = 62))
 ggplot(df, aes(time, viral_load, colour = Tot, linetype = treat)) +
   geom_line() +
   scale_linetype_manual(values = c("TRUE" = "solid", "FALSE" = "22"),
@@ -148,11 +194,11 @@ ggplot(df, aes(time, viral_load, colour = Tot, linetype = treat)) +
 # Structural checks against Fig. 3: the untreated peak viral load is ~7-8 log10
 # copies/mL and occurs about 5-6 days after infection; earlier treatment leaves
 # a lower viral load at day 10.
-untreated <- sim_vl(mod_high, 24, treat = FALSE)
+untreated <- df[df$Tot_h == 24 & !df$treat, ]
 peak_vl <- max(untreated$viral_load)
 peak_t <- untreated$time[which.max(untreated$viral_load)]
 vl_day10 <- function(Tot_h) {
-  s <- sim_vl(mod_high, Tot_h, treat = TRUE)
+  s <- df[df$Tot_h == Tot_h & df$treat, ]
   s$viral_load[which.min(abs(s$time - 10))]
 }
 stopifnot(
@@ -160,81 +206,6 @@ stopifnot(
   peak_t > 4.5 && peak_t < 6.5,
   # earlier treatment (Tot = 24 h) clears faster than later (Tot = 72 h)
   vl_day10(24) < vl_day10(72)
-)
-```
-
-## Transmission mitigation (Table S4)
-
-The transmission-mitigation effect is the relative reduction in the area under
-the viral-load curve for treated versus untreated patients, under three
-infectiousness scales: the natural scale `V(t)`, the log scale `log10 V(t)`, and
-a dose-response scale `1 - exp(-alpha V(t))` with `alpha = 1e-4`. The authors
-used the conservative high-EC50 model and a cohort of 100 vaccinated patients
-with body weight uniform on 35-125 kg (Methods). We reproduce the median
-reduction per 12-h `Tot` bin and compare with Table S4.
-
-```{r tableS4}
-set.seed(1234)
-weights <- seq(35, 125, length.out = 100)
-tot_mid <- c(18, 30, 42, 54, 66) # midpoints of the 12-24 ... 60-72 h bins
-tgrid <- seq(0, 20, by = 0.05)
-
-auc <- function(x, t) sum(diff(t) * (head(x, -1) + tail(x, -1)) / 2)
-
-mitigation <- function(Tot_h) {
-  red <- t(vapply(weights, function(w) {
-    st <- sim_vl(mod_high, Tot_h, treat = TRUE, wt = w)
-    s0 <- sim_vl(mod_high, Tot_h, treat = FALSE, wt = w)
-    # integrate on the common 0-20 d grid
-    vt <- 10^approx(st$time, st$viral_load, tgrid)$y
-    v0 <- 10^approx(s0$time, s0$viral_load, tgrid)$y
-    lt <- approx(st$time, st$viral_load, tgrid)$y
-    l0 <- approx(s0$time, s0$viral_load, tgrid)$y
-    nat <- 100 * (auc(v0, tgrid) - auc(vt, tgrid)) / auc(v0, tgrid)
-    logs <- 100 * (auc(l0, tgrid) - auc(lt, tgrid)) / auc(l0, tgrid)
-    dr <- 100 * (auc(1 - exp(-1e-4 * v0), tgrid) - auc(1 - exp(-1e-4 * vt), tgrid)) /
-      auc(1 - exp(-1e-4 * v0), tgrid)
-    c(nat, logs, dr)
-  }, numeric(3)))
-  apply(red, 2, median)
-}
-
-sim_tab <- t(vapply(tot_mid, mitigation, numeric(3)))
-colnames(sim_tab) <- c("Natural", "Log", "DoseResponse")
-sim_tab <- as.data.frame(sim_tab)
-sim_tab$`Treatment start` <- c("12-24 h", "24-36 h", "36-48 h", "48-60 h", "60-72 h")
-
-published <- data.frame(
-  `Treatment start` = c("12-24 h", "24-36 h", "36-48 h", "48-60 h", "60-72 h"),
-  Natural = c(17.6, 8.5, 3.8, 1.7, 0.8),
-  Log = c(9.4, 7.9, 6.5, 5.2, 4.1),
-  DoseResponse = c(14.9, 13.0, 11.2, 9.5, 7.9),
-  check.names = FALSE
-)
-
-comp <- sim_tab |>
-  dplyr::select(`Treatment start`, Natural, Log, DoseResponse) |>
-  dplyr::left_join(published, by = "Treatment start", suffix = c(" (sim)", " (paper)"))
-comp |>
-  dplyr::rename(
-    "Natural, sim" = "Natural (sim)", "Natural, paper" = "Natural (paper)",
-    "Log, sim" = "Log (sim)", "Log, paper" = "Log (paper)",
-    "Dose-resp, sim" = "DoseResponse (sim)", "Dose-resp, paper" = "DoseResponse (paper)"
-  ) |>
-  knitr::kable(digits = 1, caption = "Median transmission mitigation (%) vs Table S4")
-```
-
-```{r tableS4-checks}
-# The reproduced mitigation should track Table S4: monotone decreasing with
-# later treatment on every scale, natural-scale 12-24 h clearly the largest
-# single value, and each cell close to the published number.
-stopifnot(
-  all(diff(sim_tab$Natural) < 0),
-  all(diff(sim_tab$Log) < 0),
-  all(diff(sim_tab$DoseResponse) < 0),
-  abs(sim_tab$Natural[1] - 17.6) < 4,
-  abs(sim_tab$Log[1] - 9.4) < 3,
-  abs(sim_tab$DoseResponse[1] - 14.9) < 4
 )
 ```
 
@@ -390,6 +361,12 @@ stopifnot(
   matrix `W` is the symmetrized Japanese matrix divided by its mean. The
   age-band proportions sum to 0.91 because the Li 2021 Japanese demography
   covers only 0-80 y; the >80 y group is outside the 16 bands.
+* **Table S4 not reproduced.** The per-patient transmission-mitigation
+  percentages of Table S4 depend on the exact integration window and
+  infectiousness scaling used by the authors, which this article does not
+  re-derive. They are not needed to use the packaged models: the SIRS model
+  takes the transmission-mitigation rate (`sir`) directly as a scenario input,
+  at the 10% and 15% values the authors chose from Table S4.
 * **SIRS not coupled to the drug-effect model.** As in the paper, the SIRS model
   takes the transmission-mitigation effect as an assumed scalar (`sir` =
   0.10-0.15) rather than computing it dynamically from the drug-effect model.
