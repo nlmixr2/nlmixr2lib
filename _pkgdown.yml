@@ -3730,6 +3730,8 @@ navbar:
         href: articles/Patel_2025_eteplirsen.html
       - text: "Ethambutol (BeraldiMagalhaes 2021)"
         href: articles/BeraldiMagalhaes_2021_ethambutol.html
+      - text: "Ethambutol (Denti 2015)"
+        href: articles/Denti_2015_first_line_tb_drugs.html
       - text: "Ethambutol (Gumbo 2026)"
         href: articles/Gumbo_2026_ethambutol.html
       - text: "Ethambutol (Horita 2018)"
@@ -5266,6 +5268,8 @@ navbar:
         href: articles/Calderin_2025_pyrazinamide_isoniazid_tbm.html
       - text: "Isoniazid (Chen 2022)"
         href: articles/Chen_2022_isoniazid.html
+      - text: "Isoniazid (Denti 2015)"
+        href: articles/Denti_2015_first_line_tb_drugs.html
       - text: "Isoniazid (Horita 2018)"
         href: articles/Horita_2018_isoniazid.html
       - text: "Isoniazid (Janssen 2025)"
@@ -8376,6 +8380,8 @@ navbar:
         href: articles/Calderin_2025_pyrazinamide_isoniazid_tbm.html
       - text: "Pyrazinamide (Chirehwa 2017)"
         href: articles/Chirehwa_2017_pyrazinamide.html
+      - text: "Pyrazinamide (Denti 2015)"
+        href: articles/Denti_2015_first_line_tb_drugs.html
       - text: "Pyrazinamide (Horita 2018)"
         href: articles/Horita_2018_pyrazinamide.html
       - text: "Pyrazinamide (Jayanti 2026)"
@@ -12220,6 +12226,7 @@ articles:
   - articles/Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp
   - articles/Deng_2024_magnesiumSulfate
   - articles/Denti_2010_glucoseMinimal
+  - articles/Denti_2015_first_line_tb_drugs
   - articles/Denti_2018_levofloxacin
   - articles/Derippe_2024_BH3_mimetics_virtual_tumors
   - articles/Deroche_2023_ceftolozane_imipenem_resistance
