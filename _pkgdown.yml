@@ -4404,6 +4404,8 @@ navbar:
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Gemcitabine (Jiang 2008)"
         href: articles/Jiang_2008_gemcitabine.html
+      - text: "Gemcitabine (MartinLiberal 2014)"
+        href: articles/MartinLiberal_2014_gemcitabine.html
       - text: "Gemifloxacin (Landersdorfer 2009)"
         href: articles/Landersdorfer_2009_gemifloxacin.html
       - text: "GenericMab allometricAll mbma (vandenBerg 2025)"
@@ -13530,6 +13532,7 @@ articles:
   - articles/Martial_2017_micafungin
   - articles/Martial_2021_tacrolimus
   - articles/MartinCerezuela_2024_isavuconazole
+  - articles/MartinLiberal_2014_gemcitabine
   - articles/Martin_2018_zorifertinib
   - articles/MartinezCasanova_2023_piperacillin
   - articles/Martinez_2019_alirocumab
