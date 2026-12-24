@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Xie 2002 irinotecan, SN-38 and SN-38G PK and diarrhea exposure-response ([doi:10.1067/mcp.2002.126741](https://doi.org/10.1067/mcp.2002.126741)) -- adults with solid tumours.
+- Add Xu 2012 rivaroxaban PK and prothrombin time ([doi:10.1111/j.1365-2125.2012.04181.x](https://doi.org/10.1111/j.1365-2125.2012.04181.x)) -- adults with acute coronary syndrome (ATLAS ACS-TIMI 46).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
