@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Mead 2025 florfenicol time-kill PD models for *A. pleuropneumoniae*, *P. multocida* and *G. parasuis* ([doi:10.1111/jvp.13500](https://doi.org/10.1111/jvp.13500)) -- in vitro porcine respiratory-pathogen field isolates.
+- Add Strasser 2025 antigen-dependent IgG1/IgG3/IgG4 oligomerization QSP models ([doi:10.1002/smsc.202500149](https://doi.org/10.1002/smsc.202500149)) -- in vitro, IgG on DNP supported lipid bilayers.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
