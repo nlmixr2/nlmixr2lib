@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wijk 2026 rifampicin exposure and MGIT time to positivity ([doi:10.1093/cid/ciaf586](https://doi.org/10.1093/cid/ciaf586)) -- South African adults and adolescents on first-line treatment for drug-susceptible pulmonary tuberculosis. Registers the `SPUTUM_SMEAR_1PLUS` and `SPUTUM_SMEAR_GE2PLUS` covariates and the `lkttp` / `kttp` parameters.
+- Add Liao 2026 tozinameran (BNT162b2) immunodynamics of anti-S IgG, neutralizing antibodies, S+ memory B cells, IFN-gamma and IL-2 ([doi:10.1186/s12916-026-04852-6](https://doi.org/10.1186/s12916-026-04852-6)) -- SARS-CoV-2-naive children aged 5-12 years.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
