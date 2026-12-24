@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Mainou 2026 SHIV within-host viral-dynamics model of acute infection and post-ATI viral rebound ([doi:10.3390/v18101076](https://doi.org/10.3390/v18101076)) -- postnatally SHIV-infected, ART-treated infant rhesus macaques.
+- Add Wu 2026 stealth liposome plasma-skin distribution ([doi:10.1016/j.apsb.2026.03.027](https://doi.org/10.1016/j.apsb.2026.03.027)) -- preclinical ICR mice and Sprague-Dawley rats, with and without anti-PEG antibody stimulation.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
