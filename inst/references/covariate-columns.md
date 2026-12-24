@@ -24045,6 +24045,16 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Pejcic_2024_clopidogrel.R` (selects between the fixed reference `F = 1` and the estimated study-specific generic relative bioavailability `Fgen_st1 = 1.08` / `Fgen_st2 = 0.960`; `frel <- exp(lfdepot) * (1 - FORM_CLO_GENERIC) + exp(lfgenTv) * FORM_CLO_GENERIC`).
 - **Notes:** Follows the auto-approved `FORM_<drug>_<formulation>` canonical family. Time-varying within subject in a crossover design -- each subject receives both products, one per period -- so it must be set per dose record and is naturally paired with `OCC`. Distinct from `FORM_TABLET` / `FORM_CAPSULE`, which contrast dosage forms; here both arms are the same dosage form and the covariate identifies the manufacturer's product. Register a sibling `FORM_<drug>_GENERIC` canonical for other generic-vs-reference bioequivalence extractions rather than reusing this drug-specific entry.
 
+### FORM_PROGESTERONE_GENSCI070 (**canonical for the GenSci070-vs-Lubion aqueous progesterone product indicator**)
+- **Description:** 1 = the GenSci070 aqueous progesterone 25 mg subcutaneous test injection (Changchun GeneScience) evaluated in bioequivalence study CTR20221233, 0 = the Lubion 25 mg subcutaneous reference injection. Both are aqueous subcutaneous progesterone injections of the same strength, so the indicator distinguishes two products, not two dosage forms.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Lubion reference product, whose relative bioavailability Frel is the fixed 1 anchor).
+- **Source aliases:** `Form`, `formulation` (Wang 2026 Table 2 'Form x Frel'; Online Resource 1 Eq. 2-3 'Cov_i ... 0 (Lubion) or 1 (GenSci070)').
+- **Example models:** `Wang_2026_progesterone.R` (`f(depot) <- exp(lfdepot + e_form_progesterone_gensci070_fdepot * FORM_PROGESTERONE_GENSCI070)`, with `e_form_progesterone_gensci070_fdepot = -0.0461`, i.e. Frel = 0.9549).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. Time-varying within subject in the two-period crossover, so it is set per dose record. Sibling of `FORM_CLO_GENERIC`, which carries the same test-vs-reference product contrast for clopidogrel.
+
 ### FORM_SARSCOV2IGG_HYPERIMMUNE (**canonical for the hyperimmune anti-SARS-CoV-2 globulin vs convalescent plasma product indicator**)
 - **Description:** 1 = the anti-SARS-CoV-2 antibodies were given as a hyperimmune globulin (COVIg: an IgG concentrate fractionated from pooled plasma of at least 1000 donors, including convalescent donations); 0 = they were given as single-donor convalescent plasma (ConvP). Both are intravenous polyclonal products and the modelled analyte is the same (serum anti-spike IgG, as a CLIA binding-antibody titre), so the indicator distinguishes two product types rather than two routes or analytes.
 - **Units:** (binary)

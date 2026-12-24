@@ -8310,6 +8310,8 @@ navbar:
         href: articles/Stroh_2019_probody_cd166_qsp.html
       - text: "Procainamide (Mohamed 2013)"
         href: articles/Mohamed_2013_procainamide.html
+      - text: "Progesterone (Wang 2026)"
+        href: articles/Wang_2026_progesterone.html
       - text: "Proguanil (Khwarg 2024)"
         href: articles/Khwarg_2024_proguanil.html
       - text: "Propofol (Bertin 2026)"
@@ -14788,6 +14790,7 @@ articles:
   - articles/Wang_2026_ciprofol
   - articles/Wang_2026_oseltamivir
   - articles/Wang_2026_polymyxinB
+  - articles/Wang_2026_progesterone
   - articles/Wang_2026_serplulimab
   - articles/Wanika_2024_tki_nsclc_invitro
   - articles/Ward_2026_magnesium_pbpk
