@@ -845,7 +845,7 @@ The three canonicals below describe the drug-target-effector-cell mass-action bi
 - **Type:** compartment
 - **Role:** Endogenous plasma glucose used by glucose / lactate turnover sub-models with drug-stimulated production. State holds a concentration (mmol/L), mirroring the source paper's mass-balance parameterisation. Also used by integrated glucose-insulin homeostasis models (e.g., Silber 2007 framework, Hong 2013 HGC / MTT models) as the dynamic-state glucose amount or concentration; per-model `units` field documents which.
 - **Source aliases:** none.
-- **Example models:** `Oualha_2014_epinephrine.R`, `Hong_2013_glucose_insulin_HGC.R`, `Hong_2013_glucose_insulin_MTT.R`, `Rambiritch_2016_glibenclamide_dose_glucoseprofile.R` and `Rambiritch_2016_glibenclamide_cpss_glucoseprofile.R` (an algebraic instantaneous glucose profile, not a state: a Fourier-series baseline scaled by an inhibitory Emax drug effect; see `e0_glucose_fourier_cos1` in the parameter register), `Cirincione_2017_mealQT_breakfast.R` and `Cirincione_2017_mealQT_24h.R` (a glucose state in mg/dL fed by a meal-carbohydrate depot; its rise above steady state stimulates heart-rate production).
+- **Example models:** `Oualha_2014_epinephrine.R`, `Hong_2013_glucose_insulin_HGC.R`, `Hong_2013_glucose_insulin_MTT.R`, `Rambiritch_2016_glibenclamide_dose_glucoseprofile.R` and `Rambiritch_2016_glibenclamide_cpss_glucoseprofile.R` (an algebraic instantaneous glucose profile, not a state: a Fourier-series baseline scaled by an inhibitory Emax drug effect; see `e0_glucose_fourier_cos1` in the parameter register), `Cirincione_2017_mealQT_breakfast.R` and `Cirincione_2017_mealQT_24h.R` (a glucose state in mg/dL fed by a meal-carbohydrate depot; its rise above steady state stimulates heart-rate production), `Jauslin_2011_glucose_insulin.R` (central glucose amount in mmol in an IGI model with meal absorption through `depot` -> `transit1`).
 
 ### fpg (**canonical fasting plasma glucose output**)
 - **Type:** compartment
@@ -878,8 +878,25 @@ The three canonicals below describe the drug-target-effector-cell mass-action bi
 - **Type:** compartment
 - **Role:** Endogenous plasma insulin used by integrated glucose-insulin homeostasis models (Silber 2007 framework, Jauslin 2007 OGTT framework, Hong 2013 HGC / MTT models). State holds insulin amount (mU) or concentration (mU/L or pmol/L) consistent with the paper's mass-balance parameterisation; the per-model `units` field documents which. Distinct from the existing `INS` (time-varying plasma-insulin regressor covariate) and `INS_BL` (baseline plasma-insulin covariate) -- those are exogenous inputs that drive other models; `insulin` is the dynamic state when insulin is itself a modelled quantity with its own ODE (production / secretion plus elimination).
 - **Source aliases:** none.
-- **Example models:** `Hong_2013_glucose_insulin_HGC.R` (founding example; insulin amount mU, dynamic state with Gaussian first-phase plus linear second-phase secretion and first-order CLI/VI elimination), `Hong_2013_glucose_insulin_MTT.R` (insulin amount mU, dynamic state with power-function + Emax-incretin-stimulated secretion and first-order CLI/VI elimination).
+- **Example models:** `Hong_2013_glucose_insulin_HGC.R` (founding example; insulin amount mU, dynamic state with Gaussian first-phase plus linear second-phase secretion and first-order CLI/VI elimination), `Hong_2013_glucose_insulin_MTT.R` (insulin amount mU, dynamic state with power-function + Emax-incretin-stimulated secretion and first-order CLI/VI elimination), `Jauslin_2011_glucose_insulin.R` (insulin amount pmol; secretion modulated by a glucose effect compartment, a linear incretin term and a nighttime surge function).
 - **Notes:** Companion canonical to the existing `glucose` (plasma glucose; Oualha 2014 epinephrine), `igf1` (IGF-1 plasma biomarker; somatropin / GH PK-PD), `prolactin`, `nefa`, and `lactate` plasma-biomarker compartments. Adding `insulin` as canonical (rather than declaring it via `paper_specific_compartments`) reflects its high generalisability -- any integrated glucose-insulin model will need a dynamic-state `insulin` compartment, in the same way that `glucose` is canonical rather than paper-specific. The Bizzotto 2016 glucose-kinetics model uses INS as a regressor (no `insulin` state) and so does not exercise this canonical. `NA_NA_paracetamol.R` uses INS as a regressor too but declares `effect_ins` as a paper-specific effect compartment for insulin's delayed action on glucose elimination -- distinct from the dynamic-state-as-`insulin` use here.
+
+### effect_glucose (**canonical glucose effect compartment**)
+- **Type:** compartment
+- **Role:** Effect compartment for plasma glucose in integrated glucose-insulin (IGI) models: a delayed glucose concentration, `d/dt(effect_glucose) = ke0_glucose * (glucose / vg - effect_glucose)`, that drives second-phase insulin secretion (e.g. the power control `(effect_glucose / gss)^iprg`). Holds a glucose concentration (mmol/L or mg/dL), starting at the fasting baseline.
+- **Source aliases:**
+  - `G_E` / `GE` -- Silber 2007, Jauslin 2007, Jauslin 2011 Appendix Eq 6.
+- **Example models:** `Jauslin_2011_glucose_insulin.R` (founding example; mmol/L, rate constant `lke0_glucose`).
+- **Notes:** The `effect_<analyte>` shape names which quantity is delayed rather than numbering the effect compartments, so a model with two effect compartments (glucose on insulin secretion, insulin on glucose elimination) stays readable. Its partner is `effect_insulin`. Distinct from the generic drug `effect` compartment.
+
+### effect_insulin (**canonical insulin effect compartment**)
+- **Type:** compartment
+- **Role:** Effect compartment for plasma insulin in integrated glucose-insulin (IGI) models: a delayed insulin concentration, `d/dt(effect_insulin) = ke0_insulin * (insulin / vi - effect_insulin)`, that drives insulin-dependent glucose elimination `clgi * effect_insulin`. Holds an insulin concentration (pmol/L or mU/L), starting at the fasting baseline.
+- **Source aliases:**
+  - `I_E` / `IE` -- Silber 2007, Jauslin 2007, Jauslin 2011 Appendix Eq 12.
+  - `effect_ins` -- `NA_NA_paracetamol.R` (abbreviated, paper-specific form).
+- **Example models:** `Jauslin_2011_glucose_insulin.R` (founding example; pmol/L, rate constant `lke0_insulin`).
+- **Notes:** Partner of `effect_glucose`; see that entry. `Hong_2013_glucose_insulin_HGC.R` / `Hong_2013_glucose_insulin_MTT.R` use the generic `effect` for the same state because they have only one effect compartment.
 
 ### lactate (**canonical plasma lactate**)
 - **Type:** compartment

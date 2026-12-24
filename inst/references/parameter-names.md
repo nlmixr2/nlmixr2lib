@@ -1249,6 +1249,42 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Skip_2014_cadmium.R` (founding example; 0.321 1/day), `Skip_2014_nickel.R` (0.3311 1/day).
 - **Notes:** Ratified 2026-11-25 with `lkassim`; see `lkassim_depur` for the `_depur` versus `_late` distinction.
 
+### lsurge_amp (**canonical log-transformed surge-function amplitude**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale peak fractional amplitude of a surge (Lorentzian-type pulse) modulator `M(t) = surge_amp / ((|t - t_peak| / surge_width)^surge_shape + 1)`, applied multiplicatively to a rate or parameter as `P(t) = P0 * (1 + M(t))` (unitless). Use the log form only when the source estimates a strictly positive (stimulatory) amplitude; a signed or inhibitory amplitude is carried on the bare scale as `surge_amp`.
+- **Source aliases:**
+  - `theta_SA` -- Tarning 2014b Table 2 (relapse surge in the hazard).
+  - `MA` -- Jauslin 2011 Table I (modulation amplitude; carried bare there because it is negative).
+- **Example models:** `Tarning_2014b_piperaquine.R` (`lsurge_amp = log(1.23)`, recurring relapse surges in a time-to-event hazard).
+- **Notes:** Surge function of Nagaraja 2003 / Lonnebo 2007 as reused by Tarning 2014b, Jauslin 2011 and Lv 2025. The family is `lsurge_amp` / `surge_amp`, `lsurge_width` / `surge_width` and `surge_shape`; the time of the surge peak reuses the registered acrophase `ltacro` / `tacro` (or a fixed literal period, as in Tarning 2014b). Each model states which form its exponent acts on: Jauslin 2011 and Tarning 2014b raise the ratio `(t - t_peak) / width` to `surge_shape`, so the even exponent 4 gives a symmetric pulse.
+
+### lsurge_width (**canonical log-transformed surge-function width**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale width of a surge modulator (time): the distance from the peak at which the modulation falls to half its peak amplitude when the exponent acts on the plain ratio `(t - t_peak) / surge_width`. See `lsurge_amp` for the function.
+- **Source aliases:**
+  - `MW` -- Jauslin 2011 Table I (modulation width, 2.3 h).
+  - `theta_SW` / `lsurge_sw` -- Tarning 2014b Table 2 and `Tarning_2014b_piperaquine.R` (half-width of each relapse surge).
+  - `WID` -- Lv 2025.
+- **Example models:** `Jauslin_2011_glucose_insulin.R` (founding example; `lsurge_width = log(2.3)` h, nighttime dip in baseline insulin secretion).
+- **Notes:** Spelled out in preference to `sw` / `wid`. `Tarning_2014b_piperaquine.R` still carries the older `lsurge_sw`; renaming it is separate maintenance.
+
+### lclgi (**canonical log-transformed insulin-dependent glucose clearance**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale insulin-dependent glucose clearance of the integrated glucose-insulin (IGI) model family: glucose elimination `(clg + clgi * effect_insulin) * glucose / vg`, so `clgi` has units of clearance per unit insulin concentration, e.g. (L/h)/(pmol/L) or (L/min)/(mU/L).
+- **Source aliases:**
+  - `CLGI` / `CL_GI` -- Silber 2007, Jauslin 2007, Jauslin 2011, Hong 2013.
+  - `lclgi_mtt`, `lclgi_hgc` -- `Hong_2013_glucose_insulin_MTT.R` / `Hong_2013_glucose_insulin_HGC.R` (per-provocation variants).
+- **Example models:** `Jauslin_2011_glucose_insulin.R` (founding example; `lclgi = log(0.0743)` (L/h)/(pmol/L)).
+- **Notes:** The partner insulin-independent clearance is `lclg` and the driving state is `effect_insulin` (compartment register). Per-provocation variants take a suffix (`lclgi_iv`, `lclgi_po`).
+
+### lsincr (**canonical log-transformed linear incretin slope**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale slope of a linear incretin effect on insulin secretion, `isec = isec0 * ... * (1 + sincr * absorbed_glucose_driver)`, where the driver is the oral glucose in the absorption pathway (in Jauslin 2011 the transit-compartment carbohydrate amount in g, so `sincr` is in 1/g).
+- **Source aliases:**
+  - `S_incr` / `Sincr` -- Jauslin 2011 Table I.
+- **Example models:** `Jauslin_2011_glucose_insulin.R` (founding example; `lsincr = log(0.0994)` 1/g).
+- **Notes:** The linear replacement of the Jauslin 2007 incretin Emax function (`lemax` / `labsg50`), used when the estimates lie in the linear range of that curve. State the driver and its units in the label, because the slope's units follow them.
+
 ## Bare structural PK parameters
 
 The bare counterparts of the log-transformed parameters above. Used when the source paper estimates the parameter directly on the linear scale, or when the parameter appears in the `model` block as the exponentiated form `<base> <- exp(l<base> + eta_<base>)`.
@@ -2211,6 +2247,24 @@ The form is valid only over the time span the source studied.
 - **Example models:** `OHanlon_2024_milrinone.R` (`vc_pna_kdes = exp(lvc_pna_kdes) = 0.715 1/day`).
 - **Notes:** Bare counterpart of `lvc_pna_kdes`; see that entry for the functional form.
 
+### surge_width (**canonical bare surge-function width**)
+- **Type:** bare-pk
+- **Role:** Bare counterpart of `lsurge_width` (time).
+- **Source aliases:** see `lsurge_width`.
+- **Example models:** `Jauslin_2011_glucose_insulin.R` (`surge_width = exp(lsurge_width)` = 2.3 h).
+
+### clgi (**canonical bare insulin-dependent glucose clearance**)
+- **Type:** bare-pk
+- **Role:** Bare counterpart of `lclgi`.
+- **Source aliases:** see `lclgi`.
+- **Example models:** `Jauslin_2011_glucose_insulin.R`.
+
+### sincr (**canonical bare linear incretin slope**)
+- **Type:** bare-pk
+- **Role:** Bare counterpart of `lsincr`.
+- **Source aliases:** see `lsincr`.
+- **Example models:** `Jauslin_2011_glucose_insulin.R`.
+
 ## Paper-named mechanistic parameters
 
 Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across published models. Each entry is treated as a canonical bare name; the log-transformed form (`l<name>`) is acceptable wherever the parameter is strictly positive and the source paper reports an exponential typical-value form. Add to this list rather than introducing a new ad-hoc pattern.
@@ -2578,7 +2632,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
   - `keo`, `Keo` -- equivalent paper notation; both spellings (`keo` and `ke0`) appear in the literature.
   - `Kcb` -- Ojara 2024 notation for the plasma-to-breast-milk equilibration rate constant.
   - `kdep` -- Goulooze 2021 notation for the rate constant of a 'dependence compartment' (`dC_dep/dt = kdep * (C_plasma - C_dep)`), the concentration a patient has become dependent on; `Goulooze_2021_iatrogenicWithdrawal.R` writes it `lke0_<drug>` with `effect_<drug>` states.
-- **Example models:** `Kleijn_2011_sugammadex_rocuronium.R` (`lke0 = log(0.134) = -2.01`, giving `ke0 = 0.134 1/min` for the rocuronium effect-compartment equilibration; allometric scaling `(BW/70)^-0.25`), `Savic_2010_warfarin.R` (founding registry example -- 1-compartment PK with effect-compartment-driven proportional-odds PD), `Schindler_2016_sunitinib.R` (effect-compartment equilibration with daily AUC at ln(2)/50 1/h), `Ojara_2024_lamivudine.R` (`lke0 = log(0.245)` for plasma-to-breast-milk equilibration; the effect compartment is the physiologic `milk` matrix rather than a latent effect site), `Sun_2025_paclitaxel.R` (`lke0 = log(0.00022)`; see the degenerate-form note below).
+- **Example models:** `Kleijn_2011_sugammadex_rocuronium.R` (`lke0 = log(0.134) = -2.01`, giving `ke0 = 0.134 1/min` for the rocuronium effect-compartment equilibration; allometric scaling `(BW/70)^-0.25`), `Savic_2010_warfarin.R` (founding registry example -- 1-compartment PK with effect-compartment-driven proportional-odds PD), `Schindler_2016_sunitinib.R` (effect-compartment equilibration with daily AUC at ln(2)/50 1/h), `Ojara_2024_lamivudine.R` (`lke0 = log(0.245)` for plasma-to-breast-milk equilibration; the effect compartment is the physiologic `milk` matrix rather than a latent effect site), `Sun_2025_paclitaxel.R` (`lke0 = log(0.00022)`; see the degenerate-form note below), `Jauslin_2011_glucose_insulin.R` (`lke0_glucose` = log(0.738) 1/h and `lke0_insulin` = log(0.4638) 1/h, one per effect compartment, qualified by the compartment they feed: `effect_glucose`, `effect_insulin`).
 - **Notes:** Distinct from `lke_kpd` (which is K-PD elimination rate and was deprecated in favour of the canonical `lkel`). `lke0` is specifically the effect-compartment equilibration parameter for hysteresis PK-PD modelling. **Degenerate pure-integrator form.** A minority of papers print the effect-compartment equation without its loss term, i.e. `d Ce / dt = <driving concentration> * ke0` rather than `ke0 * (Cc - Ce)`, which makes the effect compartment accumulate monotonically and never equilibrate. The name is retained because those papers themselves report the parameter as `ke0` and it plays the same role -- the constant linking plasma to the effect site -- but the parameter is then an input *gain* rather than a first-order rate constant, and its units follow the paper's own equation instead of being 1 / time. `Sun_2025_paclitaxel.R` is the registered instance: `d ce / dt = cact * ke0` with `cact` in ng/mL and `ke0` printed in mL/ng (Sun 2025 Equation 3, Table 2), a combination that is not dimensionally self-consistent as published; the value is applied verbatim and the resulting effect-compartment magnitude is verified against the paper's own reported value in that model's vignette. When encountering this form, keep `ke0`, record the printed units in the `label`, and document the divergence in the model file and the vignette Errata rather than inventing a new canonical.
 
 ### lcprel, cprel (**canonical effect-site weight in a plasma-plus-effect-site effective concentration**)
@@ -4946,6 +5000,23 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
   - `sp` ("switching time-point") -- Mistry 2018 notation.
 - **Example models:** `Mistry_2018_vemurafenib_tumor.R`, `Mistry_2018_dabrafenib_tumor.R`, `Mistry_2018_trametinib_tumor.R` (`tregrow = fixed(63)` day for all three drugs, chosen by log-likelihood from the grid 63 / 116 / 179 days rather than estimated).
 - **Notes:** A population-level switch time, not an individual time to progression. Compare `ltclchange`, the breakpoint of a piecewise-constant clearance.
+
+### surge_amp (**canonical bare surge-function amplitude**)
+- **Type:** paper-named-param
+- **Role:** Bare counterpart of `lsurge_amp`: peak fractional amplitude of a surge modulator (unitless). Carried on this scale when the source estimates a signed amplitude: a negative value inhibits (a dip), a positive value stimulates.
+- **Source aliases:**
+  - `MA` -- Jauslin 2011 Table I (modulation amplitude, -24%).
+- **Example models:** `Jauslin_2011_glucose_insulin.R` (founding example; `surge_amp = -0.24`, inhibitory nighttime modulation of baseline insulin secretion), `Tarning_2014b_piperaquine.R` (derived `surge_amp = exp(lsurge_amp)`).
+- **Notes:** See `lsurge_amp` for the surge function and the family.
+
+### surge_shape (**canonical surge-function shape exponent**)
+- **Type:** paper-named-param
+- **Role:** Exponent of a surge modulator (unitless), `M(t) = surge_amp / ((|t - t_peak| / surge_width)^surge_shape + 1)`. An even value returns the modulated quantity to its unmodulated value on both sides of the peak; larger values give a flatter top and steeper flanks. Usually fixed.
+- **Source aliases:**
+  - `N` -- Jauslin 2011 Methods Eq 2 (N = 2, 4, 6 evaluated; 4 selected); Lv 2025.
+  - `theta_SHP` / `surge_shp` -- Tarning 2014b Table 2 and `Tarning_2014b_piperaquine.R`.
+- **Example models:** `Jauslin_2011_glucose_insulin.R` (founding example; `surge_shape = fixed(4)`).
+- **Notes:** Record in each model what the exponent acts on. Jauslin 2011 raises the ratio `(t - t_peak) / surge_width` to it; Tarning 2014b raises the squared ratio, and Lv 2025 the plain ratio with N = 12, so the same number does not give the same shape across models. `Tarning_2014b_piperaquine.R` still carries `surge_shp`; renaming it is separate maintenance.
 
 ## Nested (multi-level) random effects
 
