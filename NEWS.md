@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hermes 2025 aflibercept and ranibizumab central subfield thickness ([doi:10.1167/tvst.14.9.2](https://doi.org/10.1167/tvst.14.9.2)) -- eyes with neovascular or intermediate age-related macular degeneration monitored by home OCT.
+- Add Dubbelboer 2025 amoxicillin IV, PO, and slow-release SC population PK ([doi:10.1111/jvp.70003](https://doi.org/10.1111/jvp.70003)) -- healthy neutered domestic cats (`Dubbelboer_2025_amoxicillin_cat`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
