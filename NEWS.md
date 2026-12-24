@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Behrens 2026 isavuconazole ([doi:10.1016/j.aicoj.2026.100082](https://doi.org/10.1016/j.aicoj.2026.100082)) -- critically ill adults undergoing continuous renal replacement therapy with and without acute-on-chronic liver failure.
+- Add Lacampagne 2026 amoxicillin ([doi:10.1016/j.vas.2026.100698](https://doi.org/10.1016/j.vas.2026.100698)) -- healthy post-weaning piglets.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
