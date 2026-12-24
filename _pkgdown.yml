@@ -10154,6 +10154,8 @@ navbar:
         href: articles/Xiong_2021_tepotinib.html
       - text: "Terfenadine (McAleer 2019)"
         href: articles/McAleer_2019_terfenadine.html
+      - text: "Teriparatide (Satterwhite 2010)"
+        href: articles/Satterwhite_2010_teriparatide.html
       - text: "Tesaglitazar (Hamren 2008)"
         href: articles/Hamren_2008_tesaglitazar.html
       - text: "Tesofensine (Lehr 2010)"
@@ -14161,6 +14163,7 @@ articles:
   - articles/Sathe_2025b_sacituzumab_exposure_response
   - articles/Sato_2024_sglt2_hba1c_mbma
   - articles/Sato_2025_midazolam_rat
+  - articles/Satterwhite_2010_teriparatide
   - articles/Savelieva_2015_panobinostat
   - articles/Savic_2010_warfarin
   - articles/Savic_2017_cladribine
