@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chu 2025 fosravuconazole (ravuconazole) and itraconazole + hydroxyitraconazole ([doi:10.1093/infdis/jiaf279](https://doi.org/10.1093/infdis/jiaf279)) -- Sudanese adults with eumycetoma.
+- Add Segal 2025 diazepam nasal spray ([doi:10.1111/epi.18473](https://doi.org/10.1111/epi.18473)) -- healthy adults and patients with epilepsy aged 2-59 years.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
