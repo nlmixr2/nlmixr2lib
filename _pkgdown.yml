@@ -2168,6 +2168,10 @@ navbar:
         href: articles/Thuo_2011_ciprofloxacin.html
       - text: "Ciprofloxacin (Zhao 2014)"
         href: articles/Zhao_2014_ciprofloxacin.html
+      - text: "Ciprofloxacin chicken healthy (Sang 2015)"
+        href: articles/Sang_2015_enrofloxacin_chicken.html
+      - text: "Ciprofloxacin chicken infected (Sang 2015)"
+        href: articles/Sang_2015_enrofloxacin_chicken.html
       - text: "Ciprofloxacin colistin invitro (Zhao 2024)"
         href: articles/Zhao_2024_ciprofloxacin_colistin.html
       - text: "Ciprofloxacin colistin kidney (Zhao 2024)"
@@ -3488,8 +3492,16 @@ navbar:
         href: articles/Temmerman_2021_enrofloxacin_chicken.html
       - text: "Enrofloxacin chicken healthy (Li 2017)"
         href: articles/Li_2017_enrofloxacin_chicken.html
+      - text: "Enrofloxacin chicken healthy (Sang 2015)"
+        href: articles/Sang_2015_enrofloxacin_chicken.html
+      - text: "Enrofloxacin chicken healthy pkpd index (Sang 2015)"
+        href: articles/Sang_2015_enrofloxacin_chicken.html
       - text: "Enrofloxacin chicken infected (Li 2017)"
         href: articles/Li_2017_enrofloxacin_chicken.html
+      - text: "Enrofloxacin chicken infected (Sang 2015)"
+        href: articles/Sang_2015_enrofloxacin_chicken.html
+      - text: "Enrofloxacin chicken infected pkpd index (Sang 2015)"
+        href: articles/Sang_2015_enrofloxacin_chicken.html
       - text: "Enrofloxacin ciprofloxacin cat (Foster 2023)"
         href: articles/Foster_2023_enrofloxacin_cat.html
       - text: "Enrofloxacin isf dog (Mag 2026)"
@@ -3508,6 +3520,10 @@ navbar:
         href: articles/Yang_2020_enrofloxacin_rainbowTrout_pbpk.html
       - text: "Enrofloxacin totalFluoroquinolone cat (Foster 2023)"
         href: articles/Foster_2023_enrofloxacin_cat.html
+      - text: "Enrofloxacin totalFluoroquinolone chicken healthy (Sang 2015)"
+        href: articles/Sang_2015_enrofloxacin_chicken.html
+      - text: "Enrofloxacin totalFluoroquinolone chicken infected (Sang 2015)"
+        href: articles/Sang_2015_enrofloxacin_chicken.html
       - text: "Ensitrelvir (Ishibashi 2024)"
         href: articles/Ishibashi_2024_ensitrelvir.html
       - text: "Entinostat nivolumab ipilimumab qsp (Wang 2020)"
@@ -14136,6 +14152,7 @@ articles:
   - articles/Sanchez_2011_efavirenz
   - articles/Sanchez_2023_ro7122290_cibisatamab
   - articles/Sandra_2024_siRNA_hbsag_mouse_mbma
+  - articles/Sang_2015_enrofloxacin_chicken
   - articles/Sang_2021_doxorubicin_cardiotoxicity
   - articles/Sanghavi_2020_ipilimumab
   - articles/Sangro_2023_nivolumab_ipilimumab_hcc
