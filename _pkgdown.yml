@@ -3698,6 +3698,10 @@ navbar:
         href: articles/Feng_2011_escitalopram.html
       - text: "Escitalopram (Liu 2022)"
         href: articles/Liu_2022_escitalopram.html
+      - text: "Escitalopram mems (Jin 2009)"
+        href: articles/Jin_2009_escitalopram.html
+      - text: "Escitalopram selfreport (Jin 2009)"
+        href: articles/Jin_2009_escitalopram.html
       - text: "Esketamine (PerezRuixo 2020)"
         href: articles/PerezRuixo_2020_esketamine.html
       - text: "Eslicarbazepine (Gidal 2018)"
@@ -12911,6 +12915,7 @@ articles:
   - articles/Jiao_2008_mycophenolic_acid
   - articles/Jiao_2009_sirolimus
   - articles/JimenezToro_2020_ampicillin_ceftriaxone
+  - articles/Jin_2009_escitalopram
   - articles/Jin_2014_simvastatin
   - articles/Jin_2020_amikacin
   - articles/Jin_2022_lithium

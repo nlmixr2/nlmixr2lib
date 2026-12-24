@@ -1,0 +1,482 @@
+---
+title: "Escitalopram (Jin 2009)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Escitalopram (Jin 2009)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Jin_2009_escitalopram_mems"))$reference`
+* Description (MEMS-input model): `r rxode2::rxode(readModelDb("Jin_2009_escitalopram_mems"))$description`
+* Description (self-reported-dose-time model): `r rxode2::rxode(readModelDb("Jin_2009_escitalopram_selfreport"))$description`
+* Article: <https://doi.org/10.1177/0091270008327538> (NIH author manuscript: PMC2688454)
+
+Jin et al. fitted the same sparse escitalopram concentrations twice, changing
+only how the dosing record entered the model:
+
+* **MEMS input** (`Jin_2009_escitalopram_mems`): the dosing history recorded by
+  Medication Event Monitoring System (MEMS) caps over the 10 days before each
+  sample.
+* **Self-reported input** (`Jin_2009_escitalopram_selfreport`): the time of
+  the last dose as reported by the patient, with the patient assumed to be at
+  steady state on the prescribed once-daily dose.
+
+Both are one-compartment models with first-order absorption and elimination,
+exponential between-subject variability on CL/F, V/F and Ka, and a combined
+proportional + additive residual error. No covariates were tested. The paper's
+point is that CL/F barely moves between the two inputs (25.5 vs 26.9 L/h),
+while V/F (1000 vs 767 L) and Ka (0.74 vs 0.511 1/h) do; the MEMS-based values
+are closer to the literature (V/F about 1100 L, Ka about 0.8-0.9 1/h).
+
+The paper also refitted both models with Ka fixed at 0.8 1/h (Table 5) as a
+robustness check. Those refits are not packaged; their estimates are listed in
+the source trace below for reference.
+
+# Population
+
+73 outpatients (41 female, 32 male) aged 18-66 years (mean 39.5, SD 11.4) with
+non-psychotic major depression (DSM-IV), taking no other antidepressant, from
+the Pittsburgh site of NCT00073697 (Jin 2009 Table 1). 67 were Caucasian, 2
+African American, 1 Asian, 1 American Indian and African American, 1 American
+Indian and Caucasian and 1 of unknown race. Patients took 10, 15 or 20 mg
+escitalopram once daily for 69-441 days. 185 plasma samples were drawn at
+weeks 4, 12, 24 and 36. Table 1 prints mean weight as "81.83 +/- 43.81 lb";
+see Assumptions and deviations.
+
+The same information is available programmatically via
+`readModelDb("Jin_2009_escitalopram_mems")()$population`.
+
+# Source trace
+
+Every value below is from Jin 2009 Table 3 ('PPK model parameters without
+fixing Ka'). The in-file comments in
+`inst/modeldb/specificDrugs/Jin_2009_escitalopram_mems.R` and
+`Jin_2009_escitalopram_selfreport.R` carry the same trace.
+
+| Equation / parameter | MEMS input | Self-reported input | Source location |
+|---|---|---|---|
+| Structure: 1-compartment, first-order absorption and elimination | n/a | n/a | Abstract; Results 'Population pharmacokinetics analysis' |
+| `lka` (Ka, 1/h) | `log(0.74)` | `log(0.511)` | Table 3 'Ka (hr-1)' |
+| `lcl` (CL/F, L/h) | `log(25.5)` | `log(26.9)` | Table 3 'CL (L/hr)' |
+| `lvc` (V/F, L) | `log(1000)` | `log(767)` | Table 3 'V (L)' |
+| `etalcl` variance | 0.535^2 = 0.286225 | 0.483^2 = 0.233289 | Table 3 'omega cl %' 53.5% / 48.3% |
+| `etalvc` variance | 0.643^2 = 0.413449 | 0.187^2 = 0.034969 | Table 3 'omega v %' 64.3% / 18.7% |
+| `etalka` variance | 0.889^2 = 0.790321 | 0.626^2 = 0.391876 | Table 3 'omega Ka %' 88.9% / 62.6% |
+| `propSd` (fraction) | 0.152 | 0.237 | Table 3 'sigma1 %' 15.2% / 23.7% |
+| `addSd` (ng/mL) | 3.61 | 2.92 | Table 3 'sigma2' 3.61 / 2.92 |
+| `Cc <- 1000 * central / vc` | n/a | n/a | mg / L to ng/mL (assay units, Methods) |
+
+Not packaged, for reference (Table 5, Ka fixed at 0.8 1/h): MEMS input CL/F
+25.5 L/h, V/F 1020 L, omega CL 53.6%, omega V 64.5%, omega Ka 93.1%, sigma1
+15.5%, sigma2 3.55; self-reported input CL/F 27 L/h, V/F 855 L, omega CL
+47.4%, omega V 0% (fixed), omega Ka 97.5%, sigma1 23.9%, sigma2 3.02.
+
+```{r models}
+ui_mems <- rxode2::rxode(readModelDb("Jin_2009_escitalopram_mems"))
+ui_self <- rxode2::rxode(readModelDb("Jin_2009_escitalopram_selfreport"))
+
+typical <- function(ui) {
+  ini <- ui$theta
+  c(
+    ka = exp(ini[["lka"]]),
+    cl = exp(ini[["lcl"]]),
+    vc = exp(ini[["lvc"]])
+  )
+}
+tv <- rbind(MEMS = typical(ui_mems), `Self-reported` = typical(ui_self))
+knitr::kable(tv, digits = 3, caption = "Typical values (Ka 1/h, CL/F L/h, V/F L).")
+```
+
+## Checks against the paper's own arithmetic
+
+The Results state that "Population clearance, volume of distribution and
+absorption differed by 5%, 23.3%, and 31%" between the two inputs, and the
+Methods quote a literature half-life of 27-32 h. Both are recomputed from the
+packaged typical values.
+
+```{r paper-arithmetic}
+pct_diff <- c(
+  cl = (tv["Self-reported", "cl"] - tv["MEMS", "cl"]) / tv["Self-reported", "cl"] * 100,
+  vc = (tv["MEMS", "vc"] - tv["Self-reported", "vc"]) / tv["MEMS", "vc"] * 100,
+  ka = (tv["MEMS", "ka"] - tv["Self-reported", "ka"]) / tv["MEMS", "ka"] * 100
+)
+thalf <- log(2) * tv[, "vc"] / tv[, "cl"]
+pct_diff
+thalf
+
+stopifnot(
+  # Paper: 5%, 23.3%, 31% (rounded as printed).
+  abs(pct_diff[["cl"]] - 5) < 0.5,
+  abs(pct_diff[["vc"]] - 23.3) < 0.1,
+  abs(pct_diff[["ka"]] - 31) < 0.5,
+  # The MEMS model's typical half-life falls inside the 27-32 h literature
+  # range the paper cites; the self-reported model's (about 20 h) does not,
+  # consistent with the paper's conclusion that the MEMS volume is closer to
+  # the literature.
+  thalf[["MEMS"]] > 27, thalf[["MEMS"]] < 32,
+  thalf[["Self-reported"]] < 27
+)
+```
+
+# Typical-value steady state
+
+The self-reported model was fitted assuming steady state; with perfect
+adherence the MEMS model reaches the same state. Both are solved here at
+steady state (`ss = 1`) on the three prescribed once-daily doses with random
+effects removed, and checked against the closed-form one-compartment
+steady-state solution.
+
+```{r typical-ss}
+tau <- 24
+doses <- c(10, 15, 20)
+obs_times <- seq(0, tau, by = 0.05)
+
+make_ss_events <- function(dose_mg, id_offset) {
+  dplyr::bind_rows(
+    data.frame(id = id_offset, time = 0, evid = 1, amt = dose_mg, cmt = "depot", ss = 1, ii = tau),
+    data.frame(id = id_offset, time = obs_times, evid = 0, amt = 0, cmt = "central", ss = 0, ii = 0)
+  ) |>
+    dplyr::mutate(treatment = paste(dose_mg, "mg")) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+ev_typ <- dplyr::bind_rows(lapply(seq_along(doses), function(i) make_ss_events(doses[i], i)))
+
+sim_typ_mems <- rxode2::rxSolve(
+  rxode2::zeroRe(ui_mems), events = ev_typ, keep = "treatment",
+  rtol = 1e-10, atol = 1e-12, ssRtol = 1e-10, ssAtol = 1e-12, maxsteps = 1e6
+) |> as.data.frame() |> dplyr::mutate(model = "MEMS")
+sim_typ_self <- rxode2::rxSolve(
+  rxode2::zeroRe(ui_self), events = ev_typ, keep = "treatment",
+  rtol = 1e-10, atol = 1e-12, ssRtol = 1e-10, ssAtol = 1e-12, maxsteps = 1e6
+) |> as.data.frame() |> dplyr::mutate(model = "Self-reported")
+sim_typ <- dplyr::bind_rows(sim_typ_mems, sim_typ_self)
+
+# Closed-form steady-state concentration (ng/mL) after a once-daily oral dose.
+css_closed <- function(t, dose_mg, ka, cl, vc) {
+  k <- cl / vc
+  1000 * dose_mg * ka / (vc * (ka - k)) *
+    (exp(-k * t) / (1 - exp(-k * tau)) - exp(-ka * t) / (1 - exp(-ka * tau)))
+}
+sim_typ <- sim_typ |>
+  dplyr::mutate(
+    dose_mg = as.numeric(sub(" mg", "", treatment)),
+    closed = css_closed(time, dose_mg, ka, cl, vc)
+  )
+max_rel_err <- max(abs(sim_typ$Cc / sim_typ$closed - 1))
+max_rel_err
+# Numeric path with rtol 1e-10 / ssRtol 1e-10 lands far below this bound; a
+# wrong dose compartment, unit factor or volume moves it by whole percent.
+stopifnot(max_rel_err < 1e-5)
+```
+
+```{r typical-ss-plot, fig.width = 7, fig.height = 4}
+ggplot(sim_typ, aes(time, Cc, colour = model)) +
+  geom_line() +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time after dose at steady state (h)", y = "Escitalopram (ng/mL)",
+    colour = "Dosing-record input",
+    caption = "Typical-value steady-state profiles of the two packaged models."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+The two models share almost the same clearance and so the same average
+steady-state concentration. The slower Ka of the self-reported model moves the
+steady-state peak later (Tmax about 4.4 h vs 3.6 h, tables below), and its
+smaller V/F shortens the half-life (about 20 h vs 27 h), so its trough is a
+smaller fraction of its peak.
+
+## PKNCA on the typical-value profiles
+
+```{r typical-pknca}
+nca_typ <- function(sim) {
+  conc <- PKNCA::PKNCAconc(
+    sim |> dplyr::filter(!is.na(Cc)) |> dplyr::select(id, time, Cc, treatment),
+    Cc ~ time | treatment + id
+  )
+  dose <- PKNCA::PKNCAdose(
+    ev_typ |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+    amt ~ time | treatment + id
+  )
+  intervals <- data.frame(start = 0, end = tau, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc, dose, intervals = intervals,
+                                 options = list(auc.method = "linear")))
+}
+
+closed_ref <- function(model_tv) {
+  ka <- model_tv[["ka"]]; cl <- model_tv[["cl"]]; vc <- model_tv[["vc"]]; k <- cl / vc
+  tmax <- log(ka * (1 - exp(-k * tau)) / (k * (1 - exp(-ka * tau)))) / (ka - k)
+  tibble::tibble(
+    treatment = paste(doses, "mg"),
+    cmax = css_closed(tmax, doses, ka, cl, vc),
+    tmax = tmax,
+    auclast = 1000 * doses / cl
+  )
+}
+
+nca_typ_mems <- nca_typ(sim_typ_mems)
+cmp_mems <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_typ_mems,
+  reference = closed_ref(tv["MEMS", ]),
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL"),
+  tolerance_pct = 2
+)
+knitr::kable(cmp_mems, caption = "MEMS-input model: PKNCA on the typical steady-state profile vs. the closed-form one-compartment solution (AUC0-tau = Dose / CL). * differs by >2%.")
+
+nca_typ_self <- nca_typ(sim_typ_self)
+cmp_self <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_typ_self,
+  reference = closed_ref(tv["Self-reported", ]),
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL"),
+  tolerance_pct = 2
+)
+knitr::kable(cmp_self, caption = "Self-reported-input model: PKNCA on the typical steady-state profile vs. the closed-form solution. * differs by >2%.")
+
+nca_num <- function(res) {
+  as.data.frame(res) |>
+    dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+    dplyr::select(treatment, PPTESTCD, PPORRES) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+    dplyr::arrange(treatment)
+}
+chk_mems <- dplyr::inner_join(nca_num(nca_typ_mems), closed_ref(tv["MEMS", ]), by = "treatment", suffix = c("_sim", "_ref"))
+chk_self <- dplyr::inner_join(nca_num(nca_typ_self), closed_ref(tv["Self-reported", ]), by = "treatment", suffix = c("_sim", "_ref"))
+chk <- dplyr::bind_rows(chk_mems, chk_self)
+# Linear trapezoid on a 0.05 h grid: AUC error is ~1e-5 relative; Cmax error
+# is bounded by the grid offset from the true tmax (~1e-5 relative).
+stopifnot(
+  nrow(chk) == 6,
+  max(abs(chk$auclast_sim / chk$auclast_ref - 1)) < 1e-3,
+  max(abs(chk$cmax_sim / chk$cmax_ref - 1)) < 1e-3
+)
+```
+
+# Stochastic steady-state cohort
+
+A virtual cohort of 100 subjects per dose arm and per model is simulated at
+steady state with the full between-subject variability. The paper's Figures
+3-6 are goodness-of-fit plots against the observed data, which are not public,
+so they cannot be replicated; the percentile bands below show the spread each
+model implies over a steady-state dosing interval.
+
+```{r cohort}
+n_per_arm <- 100
+obs_grid <- seq(0, tau, by = 0.25)
+make_cohort <- function(dose_mg, id_offset) {
+  ids <- id_offset + seq_len(n_per_arm)
+  dplyr::bind_rows(
+    data.frame(id = ids, time = 0, evid = 1, amt = dose_mg, cmt = "depot", ss = 1, ii = tau),
+    tidyr::expand_grid(id = ids, time = obs_grid) |>
+      dplyr::mutate(evid = 0, amt = 0, cmt = "central", ss = 0, ii = 0)
+  ) |>
+    dplyr::mutate(treatment = paste(dose_mg, "mg")) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+events <- dplyr::bind_rows(
+  make_cohort(10, 0L),
+  make_cohort(15, n_per_arm),
+  make_cohort(20, 2L * n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+```{r simulate}
+rxode2::rxSetSeed(20090201)
+sim_mems <- rxode2::rxSolve(
+  ui_mems, events = events, keep = "treatment", maxsteps = 1e6
+) |> as.data.frame() |> dplyr::mutate(model = "MEMS")
+rxode2::rxSetSeed(20090202)
+sim_self <- rxode2::rxSolve(
+  ui_self, events = events, keep = "treatment", maxsteps = 1e6
+) |> as.data.frame() |> dplyr::mutate(model = "Self-reported")
+sim <- dplyr::bind_rows(sim_mems, sim_self)
+stopifnot(!anyNA(sim$Cc))
+```
+
+```{r vpc, fig.width = 7, fig.height = 5}
+sim |>
+  dplyr::group_by(model, treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = quantile(Cc, 0.50), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_grid(model ~ treatment) +
+  labs(
+    x = "Time after dose at steady state (h)", y = "Escitalopram (ng/mL)",
+    caption = "Median and 5th-95th percentiles (individual predictions, no residual error)."
+  )
+```
+
+## PKNCA on the cohort
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(model, id, time, Cc, treatment)
+
+run_nca <- function(sim_model) {
+  conc <- PKNCA::PKNCAconc(sim_model, Cc ~ time | treatment + id)
+  dose <- PKNCA::PKNCAdose(
+    events |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+    amt ~ time | treatment + id
+  )
+  intervals <- data.frame(start = 0, end = tau, cmax = TRUE, cmin = TRUE, tmax = TRUE, auclast = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc, dose, intervals = intervals,
+                                 options = list(auc.method = "linear")))
+}
+nca_mems <- run_nca(sim_nca |> dplyr::filter(model == "MEMS") |> dplyr::select(-model))
+nca_self <- run_nca(sim_nca |> dplyr::filter(model == "Self-reported") |> dplyr::select(-model))
+
+nca_long <- dplyr::bind_rows(
+  as.data.frame(nca_mems) |> dplyr::mutate(model = "MEMS"),
+  as.data.frame(nca_self) |> dplyr::mutate(model = "Self-reported")
+)
+nca_long |>
+  dplyr::group_by(model, treatment, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::rename(
+    "Model" = model, "Dose" = treatment,
+    "Cmax,ss (ng/mL)" = cmax, "Cmin,ss (ng/mL)" = cmin,
+    "Tmax (h)" = tmax, "AUC0-24,ss (ng*h/mL)" = auclast
+  ) |>
+  knitr::kable(digits = 2, caption = "Median steady-state NCA per model and dose (100 virtual subjects per arm).")
+```
+
+At steady state each subject's AUC over the dosing interval must equal
+Dose / CL for that subject's own clearance; this checks the dose, unit factor
+and clearance of every simulated individual, not just the typical one.
+
+```{r auc-identity}
+indiv_cl <- sim |>
+  dplyr::distinct(model, id, cl) |>
+  dplyr::mutate(id = as.integer(as.character(id)))
+auc_chk <- nca_long |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::mutate(id = as.integer(as.character(id))) |>
+  dplyr::inner_join(indiv_cl, by = c("model", "id")) |>
+  dplyr::inner_join(
+    events |> dplyr::filter(evid == 1) |> dplyr::select(id, amt),
+    by = "id"
+  ) |>
+  dplyr::mutate(pct_diff = (PPORRES * cl / (1000 * amt) - 1) * 100)
+summary(auc_chk$pct_diff)
+stopifnot(
+  nrow(auc_chk) == 2 * 3 * n_per_arm,
+  # Same drawn parameters on both sides: the residual is the trapezoid error
+  # on a 0.25 h grid plus the steady-state search tolerance, both far below
+  # these bounds; a wrong dose or unit factor shifts every subject by >= 2x.
+  abs(median(auc_chk$pct_diff)) < 0.5,
+  quantile(abs(auc_chk$pct_diff), 0.9) < 2
+)
+```
+
+# Individual parameter means (Table 4)
+
+Table 4 reports the mean and SD of the empirical Bayes estimates (EBEs) of the
+73 patients under each model. With exponential between-subject variability,
+the population arithmetic mean of a parameter is `exp(theta + omega^2 / 2)`.
+EBE means are pulled toward the typical value by shrinkage, so they are only
+expected to match the model-implied means where the parameter is well
+informed by the data, i.e. CL/F.
+
+```{r ebe-table}
+omega_diag <- function(ui) diag(ui$omega)
+implied_mean <- function(ui) {
+  th <- ui$theta
+  om <- omega_diag(ui)
+  c(
+    cl = exp(th[["lcl"]] + om[["etalcl"]] / 2),
+    vc = exp(th[["lvc"]] + om[["etalvc"]] / 2),
+    ka = exp(th[["lka"]] + om[["etalka"]] / 2)
+  )
+}
+ebe <- tibble::tribble(
+  ~parameter, ~model,          ~ebe_mean, ~ebe_sd,
+  "cl",       "MEMS",           27.84,     12.42,
+  "vc",       "MEMS",           1005.31,   348.53,
+  "ka",       "MEMS",           0.76,      0.23,
+  "cl",       "Self-reported",  29.18,     12.38,
+  "vc",       "Self-reported",  764.98,    24.12,
+  "ka",       "Self-reported",  0.51,      0.08
+)
+implied <- dplyr::bind_rows(
+  tibble::tibble(model = "MEMS", parameter = c("cl", "vc", "ka"), implied_mean = implied_mean(ui_mems)),
+  tibble::tibble(model = "Self-reported", parameter = c("cl", "vc", "ka"), implied_mean = implied_mean(ui_self))
+)
+ebe_cmp <- dplyr::inner_join(ebe, implied, by = c("model", "parameter")) |>
+  dplyr::mutate(pct_diff = (implied_mean / ebe_mean - 1) * 100)
+ebe_cmp |>
+  dplyr::rename(
+    "Parameter" = parameter, "Model" = model,
+    "EBE mean (Table 4)" = ebe_mean, "EBE SD (Table 4)" = ebe_sd,
+    "Model-implied mean" = implied_mean, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Table 4 EBE means vs. the population means implied by the packaged models.")
+
+cl_rows <- ebe_cmp |> dplyr::filter(parameter == "cl")
+# CL/F: about 6% (MEMS) and 4% (self-reported); a mis-transcribed CL or omega
+# CL moves these by far more than 10%.
+stopifnot(nrow(cl_rows) == 2, all(abs(cl_rows$pct_diff) < 10))
+```
+
+The volume and absorption rows differ more, and in the direction shrinkage
+predicts: the EBE SDs for V/F (348.53 and 24.12 L) and Ka are much smaller
+than the population variances imply (e.g. the self-reported model's EBE SD
+for V/F is 3% of its mean against an omega of 18.7%, whose estimate carries a
+517% standard error), so the EBEs sit near the typical value.
+
+# Assumptions and deviations
+
+- **Variance scale of the tabulated IIV.** Table 3 prints between-subject
+  variability as "omega %" without defining it. The packaged variance is
+  `(omega% / 100)^2`, reading the printed value as `sqrt(omega^2) * 100`, which
+  is the reading the residual-error rows of the same table require (sigma2 is
+  printed as 3.61 with no percent sign, a standard deviation in ng/mL). It is
+  also how a sister paper from the same group (Feng 2011, packaged as
+  `Feng_2011_escitalopram`) defines its tabulated omega. The alternative exact
+  log-normal reading, `omega^2 = log(CV^2 + 1)`, would give variances 12%
+  (CL) to 26% (Ka) smaller for the MEMS model.
+- **Residual error.** The paper does not write out the error model. Table 3
+  lists two components: sigma1 as a percent (proportional) and sigma2 without a
+  percent sign. sigma2 is packaged as the additive standard deviation in
+  ng/mL, the assay units (LOQ 2.5 ng/mL).
+- **Model input in simulation.** The MEMS model was fitted to each patient's
+  actual 10-day MEMS dosing history and the self-reported model to a single
+  steady-state dose at the reported time. Both packaged models are ordinary
+  one-compartment oral models; the vignette simulates perfect once-daily
+  adherence at steady state for both. Users replicating imperfect adherence
+  should supply the dosing history explicitly to the MEMS model.
+- **Fixed-Ka refits not packaged.** The paper's Table 5 refits (Ka fixed at
+  0.8 1/h) are a robustness check of the headline comparison and are listed in
+  the source trace for reference only.
+- **Body weight units.** Table 1 prints mean weight as "81.83 +/- 43.81 lb".
+  An adult mean of 81.83 lb (37 kg) is implausible, so the value is most
+  likely in kg; weight is not a covariate in either model, so nothing depends
+  on it.
+- **No published NCA.** The paper reports no NCA, so the PKNCA sections check
+  the packaged models against the closed-form one-compartment solution and
+  the per-subject steady-state identity `AUC0-tau = Dose / CL` rather than
+  against published values.
+- **Erratum check.** No correction notice for this article was found in
+  Europe PMC as of 2026-12-24.
