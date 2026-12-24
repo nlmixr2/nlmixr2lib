@@ -5382,6 +5382,8 @@ navbar:
         href: articles/Abuhelwa_2022_ketamine.html
       - text: "Ketamine map (Abuhelwa 2022)"
         href: articles/Abuhelwa_2022_ketamine.html
+      - text: "Ketamine rabbit (Barter 2025)"
+        href: articles/Barter_2025_ketamine_rabbit.html
       - text: "Ketoprofen (Park 2001)"
         href: articles/Park_2001_ketoprofen.html
       - text: "Ketorolac (Valitalo 2017)"
@@ -11719,6 +11721,7 @@ articles:
   - articles/Barras_2009_enoxaparin
   - articles/Barrett_2015_nitroprusside
   - articles/Bartels_2021_indacaterol_glycopyrronium_mometasone
+  - articles/Barter_2025_ketamine_rabbit
   - articles/Bartko_2018_sutimlimab
   - articles/Bastida_2018_tocilizumab
   - articles/Bauer_2023_vonWillebrandFactor

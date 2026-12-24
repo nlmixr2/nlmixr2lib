@@ -1,0 +1,333 @@
+---
+title: "Ketamine effect on isoflurane MAC (Barter 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ketamine effect on isoflurane MAC (Barter 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 4.5, dpi = 90
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Barter LS, Epstein SE, Pypendop BH. Increasing plasma ketamine
+  concentrations decrease the minimum alveolar concentration of isoflurane in
+  rabbits. *Front Vet Sci*. 2025;12:1604553. doi:10.3389/fvets.2025.1604553.
+* Article: <https://doi.org/10.3389/fvets.2025.1604553>
+
+This is a direct-effect inhibitory maximum-effect (Imax) pharmacodynamic (PD)
+model relating plasma ketamine concentration to the minimum alveolar
+concentration (MAC) of isoflurane in isoflurane-anaesthetised rabbits. The model
+has no PK component (no dose, no ODE): plasma ketamine concentration
+(`CP_KETAMINE_UGML`, ug/mL) is supplied as a per-record covariate driver, and
+the model returns the typical isoflurane MAC (% atm) at that concentration,
+
+$$
+\mathrm{MAC}(C) = \mathrm{MAC}_0 - \mathrm{Imax}\,\frac{C}{\mathrm{IC}_{50} + C}.
+$$
+
+Interindividual variability was estimated on Imax only; variability on MAC0 and
+IC50 was omitted from the final model for shrinkage > 0.4. The ketamine PK
+itself was characterised in a separate study (Barter 2024) and is not part of
+this PD model.
+
+# Population
+
+* **6 healthy adult female New Zealand White rabbits** (*Oryctolagus
+  cuniculus*), 4.21 +/- 0.35 kg (mean +/- SD), at the University of California,
+  Davis (IACUC #20568).
+* Each rabbit was anaesthetised with isoflurane in oxygen on two occasions >= 7
+  days apart; three targeted plasma ketamine concentrations were studied per day
+  in ascending order.
+* Ketamine was delivered by a target-controlled infusion to pseudo-steady-state
+  plasma targets of 0.5, 1, 2, 4, 8 and 12 ug/mL. Isoflurane MAC was determined
+  in duplicate at each target by the bracketing supramaximal-electrical-stimulus
+  method (50 Hz, 6.5 ms, 15 V).
+* The drug-free isoflurane MAC for this group of rabbits was 1.83 +/- 0.12 %
+  atm (Barter 2025 Results, from Barter 2024).
+
+The same metadata is available programmatically via the model's `population`
+list (`readModelDb("Barter_2025_ketamine_rabbit")()$population`).
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Barter_2025_ketamine_rabbit.R`. The table
+below collects them in one place for review.
+
+| nlmixr2 parameter | Source value | Source location |
+|---|---|---|
+| `lrbase` -> MAC0 1.85 % atm | log(1.85) | Results ("MAC0 ... 1.85%"); Abstract / Figure 3 equation |
+| `limax` -> Imax 1.25 % atm | log(1.25) | Results ("Imax ... 1.25 (11) %"); Abstract / Figure 3 equation |
+| `lec50` -> IC50 2.96 ug/mL | log(2.96) | Results ("IC50 ... 2.96 ug/mL"); Abstract / Figure 3 equation |
+| `etalimax` (variance on log Imax) | 0.0120268 = log(1 + 0.11^2) | Results ("Imax (interindividual variability) ... 1.25 (11) %") |
+| `addSd_inhalant_mac` (placeholder additive residual) | 0.1 (not from source) | n/a -- see "Assumptions and deviations" |
+| Inhibitory Emax equation | `MAC = MAC0 - Imax * C / (IC50 + C)` | Methods "Pharmacodynamic modeling"; Abstract; Results; Figure 3 |
+| Estimation | FOCE-ELS, Phoenix NLME 8.5 | Methods "Pharmacodynamic modeling" |
+
+The published closed form (Abstract, Results and Figure 4 caption) is
+`MAC(C) = 1.85 - 1.25 * C / (2.96 + C)`.
+
+# Mechanistic structure
+
+At the typical value (Imax eta zeroed) the isoflurane MAC at plasma ketamine
+concentration `C = CP_KETAMINE_UGML` is `MAC0 - Imax * C / (IC50 + C)`. Limits:
+
+- `C = 0` -> `MAC = MAC0 = 1.85` % atm (drug-free baseline).
+- `C -> Inf` -> `MAC -> MAC0 - Imax = 0.60` % atm (maximal MAC sparing).
+- `C = IC50 = 2.96` ug/mL -> half-maximal reduction (`MAC = MAC0 - Imax/2 =
+  1.225` % atm).
+
+# Virtual cohort
+
+We sweep plasma ketamine over a grid covering the studied range (0 to 30 ug/mL,
+plus a logarithmic grid to 100 ug/mL for the Figure 3 replication). Time is
+unused by the model; every record is an observation (`evid = 0`) at `time = 0`.
+
+```{r cohort}
+set.seed(20261224)
+
+# Linear grid over the studied range for the numerical checks, plus a log grid
+# matching the Figure 3 x-axis (0.1-100 ug/mL).
+conc_grid <- sort(unique(c(
+  0,
+  seq(0.1, 30, by = 0.1),
+  exp(seq(log(0.1), log(100), length.out = 121))
+)))
+
+events <- tibble::tibble(
+  id = 1L,
+  time = 0,
+  evid = 0L,
+  CP_KETAMINE_UGML = conc_grid
+)
+
+head(events)
+```
+
+# Simulation (typical-value reproduction of Figure 3)
+
+```{r simulate-typical}
+mod_fn <- readModelDb("Barter_2025_ketamine_rabbit")
+mod_typical <- rxode2::zeroRe(rxode2::rxode2(mod_fn))
+
+sim <- rxode2::rxSolve(
+  mod_typical,
+  events = events,
+  keep = c("CP_KETAMINE_UGML")
+)
+
+sim_df <- as.data.frame(sim) |>
+  dplyr::select(CP_KETAMINE_UGML, rbase, imax, ec50, inhalant_mac) |>
+  dplyr::arrange(CP_KETAMINE_UGML)
+
+head(sim_df)
+```
+
+The published observed means (Barter 2025 Results; drug-free baseline from
+Barter 2024) for the six targeted concentrations:
+
+```{r observed}
+observed <- tibble::tribble(
+  ~target_ugml, ~ket_mean, ~ket_sd, ~mac_mean, ~mac_sd,
+  0, 0, NA, 1.83, 0.12, # drug-free baseline (Barter 2024)
+  0.5, 0.53, 0.14, 1.66, 0.04,
+  1, 1.25, 0.20, 1.39, 0.17,
+  2, 2.64, 0.44, 1.16, 0.13,
+  4, 5.11, 1.18, 1.02, 0.15,
+  8, 8.96, 2.03, 0.86, 0.17,
+  12, 18.07, 4.20, 0.71, 0.06
+)
+knitr::kable(observed, digits = 3,
+             caption = "Barter 2025 measured mean plasma ketamine and isoflurane MAC.")
+```
+
+```{r figure-3}
+# Replicates Figure 3 of Barter 2025: observed MAC (points) and the
+# population-predicted MAC (line) vs plasma ketamine concentration.
+ggplot() +
+  geom_line(data = dplyr::filter(sim_df, CP_KETAMINE_UGML >= 0.1),
+            aes(CP_KETAMINE_UGML, inhalant_mac), linewidth = 1) +
+  geom_point(data = dplyr::filter(observed, ket_mean > 0),
+             aes(ket_mean, mac_mean), size = 2) +
+  geom_errorbar(data = dplyr::filter(observed, ket_mean > 0),
+                aes(x = ket_mean, ymin = mac_mean - mac_sd,
+                    ymax = mac_mean + mac_sd), width = 0.03) +
+  scale_x_log10(limits = c(0.1, 100)) +
+  ylim(0, 2.5) +
+  labs(x = expression("Plasma ketamine (" * mu * "g mL"^-1 * ")"),
+       y = "Isoflurane MAC (% atm)",
+       title = "Figure 3 -- isoflurane MAC vs plasma ketamine",
+       caption = "Replicates Figure 3 of Barter 2025 (population-predicted line, observed means +/- SD).")
+```
+
+# Numerical check against the published closed form
+
+The packaged model is the Barter 2025 final equation, so the simulated typical
+`inhalant_mac` must equal the published closed form
+`1.85 - 1.25 * C / (2.96 + C)` to numerical precision. This compares the solver
+output against its own analytic form, so a tight bound is appropriate.
+
+```{r closed-form-check}
+closed_form <- 1.85 - 1.25 * sim_df$CP_KETAMINE_UGML /
+  (2.96 + sim_df$CP_KETAMINE_UGML)
+max_abs_err <- max(abs(sim_df$inhalant_mac - closed_form))
+cat(sprintf("max |model - closed form| = %.3g\n", max_abs_err))
+stopifnot(max_abs_err < 1e-6)
+
+# Structural limits.
+mac0 <- sim_df$inhalant_mac[sim_df$CP_KETAMINE_UGML == 0]
+mac_at_ic50 <- 1.85 - 1.25 * 2.96 / (2.96 + 2.96)
+cat(sprintf("MAC(0) = %.3f (target 1.85); MAC(IC50) = %.3f (target 1.225)\n",
+            mac0, mac_at_ic50))
+stopifnot(
+  abs(mac0 - 1.85) < 1e-6,
+  abs(mac_at_ic50 - 1.225) < 1e-6
+)
+```
+
+# Comparison against the published observed MAC values
+
+Predicted typical MAC at each measured mean plasma ketamine concentration vs the
+Barter 2025 observed mean MAC. The two sides differ only by the model's
+structural fit residual (the observed means include measurement and
+between-subject scatter that the smooth population curve does not), so this is a
+deterministic reproducibility check, not a stochastic one.
+
+```{r obs-vs-pred}
+pred_at <- function(C) 1.85 - 1.25 * C / (2.96 + C)
+
+compare <- observed |>
+  dplyr::filter(ket_mean > 0) |>
+  dplyr::mutate(
+    predicted_mac = pred_at(ket_mean),
+    pct_diff = 100 * (predicted_mac - mac_mean) / mac_mean
+  ) |>
+  dplyr::select(target_ugml, ket_mean, observed_mac = mac_mean,
+                predicted_mac, pct_diff)
+
+compare |>
+  dplyr::rename(
+    "Target (ug/mL)" = target_ugml,
+    "Measured [ketamine] (ug/mL)" = ket_mean,
+    "Observed MAC (% atm)" = observed_mac,
+    "Predicted MAC (% atm)" = predicted_mac,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = c(0, 2, 2, 3, 1),
+               caption = "Predicted vs observed isoflurane MAC at the six measured plasma ketamine concentrations.")
+
+# Deterministic check: the structural model reproduces the observed means well.
+# The observed maximum absolute discrepancy is about 9.3% (at the 18.07 ug/mL
+# point); the bound is set outside that so a transcription error in MAC0, Imax
+# or IC50 (which would move a point by tens of percent) trips it.
+stopifnot(
+  max(abs(compare$pct_diff)) < 12
+)
+```
+
+# Population spread on Imax (IIV check)
+
+The final model carries log-normal IIV on Imax only (CV = 11%). We draw 200
+"subjects", each with their own `etalimax`, to visualise the population spread
+of the MAC-sparing curves around the typical line. Etas are drawn in base R so
+the band is identical on every machine (it does not depend on the rxode2 solver
+thread count).
+
+```{r iiv-spread}
+set.seed(20261224)
+
+n_subj <- 200
+omega2_limax <- 0.0120268 # = log(1 + 0.11^2)
+eta_draws <- stats::rnorm(n_subj, mean = 0, sd = sqrt(omega2_limax))
+
+conc_band <- seq(0, 30, by = 0.25)
+
+sim_iiv <- tidyr::expand_grid(
+  subj = seq_len(n_subj),
+  C = conc_band
+) |>
+  dplyr::mutate(
+    imax_i = 1.25 * exp(eta_draws[subj]),
+    mac_i = 1.85 - imax_i * C / (2.96 + C)
+  )
+
+band <- sim_iiv |>
+  dplyr::group_by(C) |>
+  dplyr::summarise(
+    Q05 = quantile(mac_i, 0.05),
+    Q50 = quantile(mac_i, 0.50),
+    Q95 = quantile(mac_i, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(band, aes(C, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(linewidth = 1, colour = "steelblue") +
+  geom_point(data = dplyr::filter(observed, ket_mean > 0),
+             aes(ket_mean, mac_mean), inherit.aes = FALSE, size = 2) +
+  labs(x = expression("Plasma ketamine (" * mu * "g mL"^-1 * ")"),
+       y = "Isoflurane MAC (% atm)",
+       title = "Isoflurane MAC vs plasma ketamine with 5th-95th percentile spread",
+       subtitle = "n = 200; etalimax ~ N(0, 0.0120268); CV(Imax) = 11%")
+
+# The band straddles the observed means and its width at high concentration is
+# about +/- 11% of Imax, consistent with the reported CV.
+plateau_width <- band$Q95[band$C == 30] - band$Q05[band$C == 30]
+cat(sprintf("5th-95th MAC width at 30 ug/mL = %.3f %% atm\n", plateau_width))
+stopifnot(plateau_width > 0, plateau_width < 1)
+```
+
+# Assumptions and deviations
+
+- **No PK component.** Barter 2025 fits isoflurane MAC directly against the
+  *measured* plasma ketamine concentration, which was held at pseudo-steady
+  state by a target-controlled infusion. The packaged model has no ODE state, no
+  dose and no time evolution; `time` in any event table is irrelevant and is set
+  to 0. The per-record plasma ketamine concentration is supplied through the
+  `CP_KETAMINE_UGML` covariate. The ketamine PK was characterised in a separate
+  study (Barter 2024) and is not reproduced here.
+- **`inhalant_mac` observation name.** The naming conventions reserve `Cc` for
+  drug-concentration outputs; isoflurane MAC is a volatile-anaesthetic potency
+  measure, not a plasma drug concentration, so the agent-general PD-output
+  canonical `inhalant_mac` is used (registered in
+  `inst/references/compartment-names.md` alongside this model so future
+  sevoflurane / desflurane MAC-sparing models reuse one slot; the specific agent
+  is named in the model file). The output is in % atm (end-tidal volume
+  percent).
+- **`CP_KETAMINE_UGML` covariate.** Plasma ketamine concentration as a direct
+  PD driver is registered as a family-conforming member of the
+  `CP_<drug>_<units>` covariate family (`inst/references/covariate-columns.md`).
+  It is a measured (assayed) concentration, unlike the predicted
+  target-controlled-infusion concentrations in sibling anaesthesia models.
+- **Residual error is a placeholder.** Barter 2025 reports that different error
+  structures were evaluated but does not report the final residual-error
+  magnitude in the text, tables or supplement. The model declares
+  `inhalant_mac ~ add(addSd_inhalant_mac)` with a small placeholder additive
+  residual (0.1 % atm) so the model is simulable and refittable; this value is
+  not from the source. The structural parameters and the Imax IIV are
+  unaffected. The supplements (Supplemental 1 and 2) are population- and
+  individual-prediction goodness-of-fit scatter plots only and carry no further
+  parameter values.
+- **Only Imax carries IIV.** MAC0 and IC50 were reported without interindividual
+  variability because, per the Methods, variability terms with shrinkage > 0.4
+  were omitted from the final model. The model therefore carries `etalimax`
+  only.
+- **Preclinical species.** The model was fitted to six healthy female New
+  Zealand White rabbits; extrapolation to other species, sexes or clinical
+  states is not supported by the source.
+- **No errata.** No correction notice for this article was located by a
+  2026-12-24 search of the Frontiers in Veterinary Science article landing page
+  and PubMed.
+```
