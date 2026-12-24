@@ -3122,6 +3122,10 @@ navbar:
         href: articles/Li_2025_doxycycline_florfenicol_ducks.html
       - text: "Doxycycline duck lung (Li 2025)"
         href: articles/Li_2025_doxycycline_florfenicol_ducks.html
+      - text: "Doxycycline horse cyclodextrin (Zozaya 2013)"
+        href: articles/Zozaya_2013_doxycycline_horse.html
+      - text: "Doxycycline horse poloxamer (Zozaya 2013)"
+        href: articles/Zozaya_2013_doxycycline_horse.html
       - text: "Doxycycline killrate (Zhang 2016)"
         href: articles/Zhang_2016_doxycycline.html
       - text: "Doxycycline killrate (Zhang 2019)"
@@ -15227,6 +15231,7 @@ articles:
   - articles/Zou_2025_edoxaban
   - articles/Zou_2026_meropenem
   - articles/Zou_2026_pembrolizumab_qol
+  - articles/Zozaya_2013_doxycycline_horse
   - articles/Zufferey_2018_fondaparinux
   - articles/Zuo_2016_UDCA
   - articles/Zuo_2020_zanamivir
