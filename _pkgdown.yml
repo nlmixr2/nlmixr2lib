@@ -3242,6 +3242,8 @@ navbar:
         href: articles/Scholl_2018_green_tea_catechins.html
       - text: "Ecg rat pbpk (Law 2017)"
         href: articles/Law_2017_teacatechins_pbpk.html
+      - text: "Eciskafusp alfa qsp (Hutchinson 2025)"
+        href: articles/Hutchinson_2025_eciskafusp_alfa_qsp.html
       - text: "Eculizumab (Gatault 2015)"
         href: articles/Gatault_2015_eculizumab.html
       - text: "Eculizumab (Lee 2024)"
@@ -12804,6 +12806,7 @@ articles:
   - articles/Hurtado_2014_levofloxacin_rat
   - articles/Hussein_1997_lamotrigine
   - articles/Hussein_2005_levocetirizine
+  - articles/Hutchinson_2025_eciskafusp_alfa_qsp
   - articles/Huth_2019_siponimod
   - articles/HuttonSmith_2018_ranibizumab
   - articles/Huygens_2024_antiSarsCov2IgG
