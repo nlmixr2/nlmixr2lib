@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Eissing 2027 finerenone population PK, serum-potassium PK/PD and NT-proBNP PK/PD models ([doi:10.1111/dom.71493](https://doi.org/10.1111/dom.71493)) -- adults with heart failure and mildly reduced or preserved ejection fraction (FINEARTS-HF).
+- Add Phan 2026 AZD5582 SIV latency-reversal viral-dynamics QSP model ([doi:10.1371/journal.ppat.1014328](https://doi.org/10.1371/journal.ppat.1014328)) -- ART-suppressed SIV-infected rhesus macaques.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
