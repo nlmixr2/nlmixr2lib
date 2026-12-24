@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Perkins 1995 inhaled methanol toxicokinetics, with a companion ethanol co-administration model ([doi:10.1289/ehp.95103726](https://doi.org/10.1289/ehp.95103726)) -- human adults (semi-physiologic one-compartment Michaelis-Menten disposition of inhaled, oral and IV methanol; registers the `ethanol` sibling-drug suffix).
+- Add Yang 2007 arachidonic acid metabolic network QSP ([doi:10.1371/journal.pcbi.0030055](https://doi.org/10.1371/journal.pcbi.0030055)) -- stimulated human polymorphonuclear leukocytes in vitro, with COX-2 and 5-LOX inhibition.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
