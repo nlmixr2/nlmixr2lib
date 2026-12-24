@@ -33719,30 +33719,19 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Reference category:** 0 (not a rat; in a model whose reference species is human, all `SPECIES_*` indicators equal to 0 selects the human parameter set).
 - **Source aliases:**
   - `species` (categorical column, level "rat") -- decomposed into a binary indicator following the one-hot pattern of the `RACE_<GROUP>` family. Used in `Jeong_2021_metformin_mpbpk.R`.
-- **Example models:** `Jeong_2021_metformin_mpbpk.R` (selects the rat joint-fit metformin clearance 23.5 mL/min/kg from Jeong 2021 Table 3 together with the rat physiology of Supplementary Table S2: BW 0.25 kg, blood volume 15.3 mL, cardiac output 80.0 mL/min).
+- **Example models:** `Jeong_2021_metformin_mpbpk.R` (selects the rat joint-fit metformin clearance 23.5 mL/min/kg from Jeong 2021 Table 3 together with the rat physiology of Supplementary Table S2: BW 0.25 kg, blood volume 15.3 mL, cardiac output 80.0 mL/min). `Hartung_2025_aluminium_pbpk.R` (1 = static Fischer-344 rat physiology, 0 = human dynamic ICRP age/sex physiology, in the joint aluminium PBTK model).
 - **Notes:** Strain (Sprague-Dawley, Wistar, ...) is not encoded; a model whose strains differ in a load-bearing way should add a strain covariate rather than splitting this indicator. Pairs with `SPECIES_MOUSE`.
 
-### SPECIES_CAT (**canonical for domestic cat species indicator in cross-species / animal-to-human translation models**)
-- **Description:** 1 = the subject is a domestic cat (*Felis catus*); 0 = the subject belongs to another species in the same model. Time-fixed per subject. A member of the `SPECIES_<NAME>` one-hot family; see `SPECIES_RABBIT` for the family conventions (mutual exclusivity, all-indicators-zero selects the reference species, per-species physiology).
+### NEWBORN_AL_BL (**canonical for the healthy-newborn baseline aluminium tissue-burden switch**)
+- **Description:** 1 = initialise the blood and tissue compartments at the literature healthy-newborn aluminium burden; 0 = start the compartments empty. Time-fixed per subject (an initial-condition switch, read only at time 0). Binary one-hot of the Monolix `BLMETHOD` categorical restricted to the two modes the paper actually simulates.
 - **Units:** (binary)
 - **Type:** binary
-- **Scope:** general -- the cat is a recurring companion-animal species in veterinary pharmacokinetics and interspecies scaling.
-- **Reference category:** 0 (not a cat; in a model whose reference species is human, all `SPECIES_*` indicators equal to 0 selects the human parameter set).
+- **Scope:** specific -- the baseline burden and its correlated inter-individual distribution are specific to the Hartung aluminium PBTK model.
+- **Reference category:** 0 (no baseline; empty compartments).
 - **Source aliases:**
-  - `species` (categorical column, level "cat") -- decomposed into a binary indicator following the one-hot pattern of the `RACE_<GROUP>` family. Used in `Jeong_2021_metformin_mpbpk.R`.
-- **Example models:** `Jeong_2021_metformin_mpbpk.R` (selects the cat joint-fit metformin clearance 2.90 mL/min/kg from Jeong 2021 Table 3 together with the cat physiology of Supplementary Table S2: BW 5 kg, blood volume 300 mL, cardiac output 786 mL/min).
-- **Notes:** Registered as a well-formed member of the family, following the `SPECIES_RABBIT` instruction to register a sibling canonical for each new species rather than overloading an existing one. Breed is not encoded.
-
-### SPECIES_HORSE (**canonical for domestic horse species indicator in cross-species / animal-to-human translation models**)
-- **Description:** 1 = the subject is a domestic horse (*Equus caballus*), including geldings; 0 = the subject belongs to another species in the same model. Time-fixed per subject. A member of the `SPECIES_<NAME>` one-hot family; see `SPECIES_RABBIT` for the family conventions (mutual exclusivity, all-indicators-zero selects the reference species, per-species physiology).
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** general -- the horse is a major veterinary species and the heaviest anchor in many allometric analyses.
-- **Reference category:** 0 (not a horse; in a model whose reference species is human, all `SPECIES_*` indicators equal to 0 selects the human parameter set).
-- **Source aliases:**
-  - `species` (categorical column, level "horse") -- decomposed into a binary indicator following the one-hot pattern of the `RACE_<GROUP>` family. Used in `Jeong_2021_metformin_mpbpk.R`.
-- **Example models:** `Jeong_2021_metformin_mpbpk.R` (selects the horse joint-fit metformin clearance 5.51 mL/min/kg from Jeong 2021 Table 3 together with the horse physiology of Supplementary Table S2: BW 530 kg, blood volume 39800 mL, cardiac output 26000 mL/min).
-- **Notes:** Registered as a well-formed member of the family, following the `SPECIES_RABBIT` instruction to register a sibling canonical for each new species rather than overloading an existing one. Sex / gelding status is not encoded by this indicator.
+  - `BLMETHOD` (categorical 0/1/2/3) -- Hartung 2025 MLXTRAN `new_al_pk_018_dynamic.txt`. `NEWBORN_AL_BL = 1` corresponds to `BLMETHOD = 2` (correlated log-normal newborn baseline, inter-individual SD 0.6); `NEWBORN_AL_BL = 0` to `BLMETHOD = 0` (no baseline). `zeroRe()` recovers the deterministic typical baseline `BLMETHOD = 1`.
+- **Example models:** `Hartung_2025_aluminium_pbpk.R` (from-birth 27Al human simulations set it to 1; 26Al tracer, rat and adult parenteral-nutrition simulations set it to 0).
+- **Notes:** When set to 1 the model presumes `AGE = 0` (the baseline amounts are the newborn-physiology burdens). The paper's rejected uncorrelated-organ variant (`BLMETHOD = 3`, five extra organ-specific baseline etas) is not represented, losing no published fidelity; documented in the model's vignette. A single shared correlated factor (one eta) scales all organ baselines together, matching the paper's assumption that a high initial burden in one organ implies a high burden in the others.
 
 ### CNSREG_PFC (**canonical for medial-prefrontal-cortex sampling-region indicator in regional-CNS PK-PD models**)
 - **Description:** 1 = the observation was sampled from the medial prefrontal cortex; 0 = it was sampled from the reference CNS region. Member of the `CNSREG_<region>` family, which identifies the anatomical central-nervous-system region (brain nucleus, cortical area, or spinal-cord segment) a per-observation measurement was taken from, in models that fit one joint structural model across several CNS sampling sites and let a region indicator select region-specific typical values. Per-observation rather than per-subject: a single animal commonly contributes one sample from each region.
@@ -36624,38 +36613,38 @@ is the experimental condition itself, held constant for the whole solve.
 - **Example models:** `Kim_2019_sildenafil_dog.R` (in vivo Vmax/dose 0.219 1/h), `Kim_2019_sildenafil_dog_ivivc.R`, `Kim_2019_sildenafil_invitro.R` (in vitro Vmax/dose 0.124 1/h).
 - **Notes:** Sibling of `FORM_SILDENAFIL_SRFAST`, whose Notes apply here.
 
-### FORM_UBROGEPANT_HME (**canonical for the ubrogepant low-compression hot-melt extrusion tablet indicator**)
-- **Description:** 1 = the ubrogepant dose was the low-compression hot-melt extrusion (HME) tablet (the phase III formulation, 'HME_Low' in Li 2020 Figures 2 and S7); 0 = the spray-dried oral compressed tablet (SD-OCT) of the phase IIb trials. Per-dose-record indicator.
+### FORM_AL_IM_AH (**canonical for the intramuscular aluminium hydroxide adjuvant formulation indicator**)
+- **Description:** 1 = the aluminium-adjuvant dose was an intramuscular aluminium hydroxide formulation; 0 = any other adjuvant formulation. Per-dose-record indicator that selects the zero-order release duration `Tk0` of an adjuvant dose into the blood citrate compartment. Member of the `FORM_<drug>_<formulation>` one-hot family.
 - **Units:** (binary)
 - **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (SD-OCT).
+- **Scope:** specific -- the aluminium-adjuvant release durations are specific to the Hartung aluminium PBTK model.
+- **Reference category:** 0 (subcutaneous aluminium hydroxide gel when all three `FORM_AL_*` indicators are 0; `Tk0 = 9652.51 h`, absorption rate 0.0024864/day).
 - **Source aliases:**
-  - `FORM` -- Li 2020 supplementary NONMEM code (1 = SD-OCT, 4 = low-compression HME tablet; other codes are formulations not used in the E-R model); derive `FORM_UBROGEPANT_HME = as.integer(FORM == 4)`.
-- **Example models:** `Li_2020_ubrogepant.R`, `Li_2020_ubrogepant_placebodelinked.R` (founding examples; switches ka 0.967 -> 7.70 1/h, relative bioavailability, and absorption lag 0.120 -> 0.218 h).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. In the founding models the SD-OCT branch carries the migraine-attack reduction of bioavailability and the HME branch has none, as written in the authors' code; all exposure-response data came from SD-OCT and the HME branch is used only for the phase III dose projections.
+  - `depot(type=7)` -- Hartung 2025 MLXTRAN `new_al_pk_018_dynamic.txt` (`Tk0_im_AH = 8620.69 h`, absorption rate 0.002784/day).
+- **Example models:** `Hartung_2025_aluminium_pbpk.R`.
+- **Notes:** Mutually exclusive with `FORM_AL_SC_AHSITU` and `FORM_AL_IM_AP`; no dose record may set more than one `FORM_AL_*` indicator to 1. Zero-order absorption durations were estimated from s.c./i.m. injection-site release data (Flarend 1997, McDougall 2016, Verdier 2005, Weisser 2019/2020) by linear regression with the intercept fixed at 100% absorption.
 
-### FORM_VALSARTAN_LOW (**canonical for the valsartan/hydrochlorothiazide generic candidate 'VALS_BE/HCTZ_Low' tablet indicator**)
-- **Description:** 1 = the dose was the generic candidate 320 mg valsartan / 25 mg hydrochlorothiazide immediate-release tablet that Gonzalez-Alvarez 2024 labels VALS_BE/HCTZ_Low (contains SLS and 37 mg sorbitol); 0 = any other valsartan product. Per-dose-record indicator.
+### FORM_AL_SC_AHSITU (**canonical for the subcutaneous in-situ aluminium hydroxide adjuvant formulation indicator**)
+- **Description:** 1 = the aluminium-adjuvant dose was a subcutaneous aluminium hydroxide formulation prepared in situ; 0 = any other adjuvant formulation. Per-dose-record indicator selecting the zero-order release duration `Tk0`. Member of the `FORM_<drug>_<formulation>` one-hot family.
 - **Units:** (binary)
 - **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (Co-Diovan Forte reference tablet when `FORM_VALSARTAN_LOW = FORM_VALSARTAN_SUPRA = 0`).
+- **Scope:** specific -- see `FORM_AL_IM_AH`.
+- **Reference category:** 0 (subcutaneous aluminium hydroxide gel; `Tk0 = 9652.51 h`).
 - **Source aliases:**
-  - `VALS_BE/HCTZ_Low` -- Gonzalez-Alvarez 2024 product label (Tables 1, 3, 4, 6-8).
-- **Example models:** `GonzalezAlvarez_2024_valsartan.R` (selects the Table 7 permeability, gastric emptying half-life, absorption-window time tcut, stomach precipitation and the three dissolution coefficients; founding example), `GonzalezAlvarez_2024_valsartan_gis.R` (selects the Table 4 in vitro precipitation and dissolution coefficients).
-- **Notes:** Member of the `FORM_<drug>_<formulation>` family, with sibling `FORM_VALSARTAN_SUPRA`; the two are mutually exclusive. The products are unmarketed generic candidates from two bioequivalence studies, named by the paper for their outcome (valsartan bioequivalent, hydrochlorothiazide Cmax low).
+  - `depot(type=8)` -- Hartung 2025 MLXTRAN `new_al_pk_018_dynamic.txt` (`Tk0_sc_AHsitu = 2912.904 h`, absorption rate 0.0082392/day).
+- **Example models:** `Hartung_2025_aluminium_pbpk.R`.
+- **Notes:** Mutually exclusive with `FORM_AL_IM_AH` and `FORM_AL_IM_AP`; see `FORM_AL_IM_AH` Notes.
 
-### FORM_VALSARTAN_SUPRA (**canonical for the valsartan/hydrochlorothiazide generic candidate 'VALS_Supra/HCTZ_BE' tablet indicator**)
-- **Description:** 1 = the dose was the generic candidate 320 mg valsartan / 25 mg hydrochlorothiazide immediate-release tablet that Gonzalez-Alvarez 2024 labels VALS_Supra/HCTZ_BE (contains SLS and 18.5 mg sorbitol); 0 = any other valsartan product. Per-dose-record indicator.
+### FORM_AL_IM_AP (**canonical for the intramuscular aluminium phosphate adjuvant formulation indicator**)
+- **Description:** 1 = the aluminium-adjuvant dose was an intramuscular aluminium phosphate formulation; 0 = any other adjuvant formulation. Per-dose-record indicator selecting the zero-order release duration `Tk0`. Member of the `FORM_<drug>_<formulation>` one-hot family.
 - **Units:** (binary)
 - **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (Co-Diovan Forte reference tablet when `FORM_VALSARTAN_LOW = FORM_VALSARTAN_SUPRA = 0`).
+- **Scope:** specific -- see `FORM_AL_IM_AH`.
+- **Reference category:** 0 (subcutaneous aluminium hydroxide gel; `Tk0 = 9652.51 h`).
 - **Source aliases:**
-  - `VALS_Supra/HCTZ_BE` -- Gonzalez-Alvarez 2024 product label (Tables 1, 3, 4, 6-8).
-- **Example models:** `GonzalezAlvarez_2024_valsartan.R` (founding example), `GonzalezAlvarez_2024_valsartan_gis.R`.
-- **Notes:** Sibling of `FORM_VALSARTAN_LOW`, whose Notes apply here. Named for its outcome: valsartan supra-bioavailable (Cmax and AUC 90% CIs above the acceptance range), hydrochlorothiazide bioequivalent.
+  - `depot(type=9)` -- Hartung 2025 MLXTRAN `new_al_pk_018_dynamic.txt` (`Tk0_im_AP = 2185.792 h`, absorption rate 0.01098/day).
+- **Example models:** `Hartung_2025_aluminium_pbpk.R`.
+- **Notes:** Mutually exclusive with `FORM_AL_IM_AH` and `FORM_AL_SC_AHSITU`; see `FORM_AL_IM_AH` Notes.
 
 ### STUDY_FIH_MAD (**canonical for the GLPG1690 first-in-human multiple-ascending-dose study-part indicator**)
 - **Description:** 1 = record from the multiple-ascending-dose (MAD) part of the GLPG1690 first-in-human study NCT02179502 (healthy male volunteers; 150 mg twice daily, 600 mg or 1000 mg once daily for 14 days), 0 = any other study or study part. Subject-level (time-fixed).

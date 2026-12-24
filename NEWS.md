@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lv 2025 melatonin circadian rhythm ([doi:10.1159/000546125](https://doi.org/10.1159/000546125)) -- normal sleepers and patients with delayed sleep-wake phase disorder.
+- Add Hartung 2025 aluminium PBTK ([doi:10.1007/s00204-025-04031-1](https://doi.org/10.1007/s00204-025-04031-1)) -- joint human (term newborn to adult) and Fischer-344 rat physiologically based toxicokinetic model (registers the covariates `SPECIES_RAT`, `NEWBORN_AL_BL`, `FORM_AL_IM_AH`, `FORM_AL_SC_AHSITU`, `FORM_AL_IM_AP`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
