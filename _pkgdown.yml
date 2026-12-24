@@ -5646,6 +5646,8 @@ navbar:
         href: articles/Hosoi_2026_fluoroquinolones_elf_mouse.html
       - text: "Levofloxacin integral (Busse 2021)"
         href: articles/Busse_2021_levofloxacin.html
+      - text: "Levofloxacin md (Cao 2013)"
+        href: articles/Cao_2013_levofloxacin.html
       - text: "Levofloxacin midpoint (Busse 2021)"
         href: articles/Busse_2021_levofloxacin.html
       - text: "Levofloxacin plasma (Busse 2021)"
@@ -5656,6 +5658,8 @@ navbar:
         href: articles/Sarathy_2019_fluoroquinolones_rabbit.html
       - text: "Levofloxacin rat (Hurtado 2014)"
         href: articles/Hurtado_2014_levofloxacin_rat.html
+      - text: "Levofloxacin sd (Cao 2013)"
+        href: articles/Cao_2013_levofloxacin.html
       - text: "Levonorgestrel (Adeojo 2024)"
         href: articles/Adeojo_2024_levonorgestrel.html
       - text: "Levonorgestrel (Stanczyk 2022)"
@@ -11921,6 +11925,7 @@ articles:
   - articles/Cao_2013_PRO95780
   - articles/Cao_2013_adecatumumab
   - articles/Cao_2013_gevokizumab
+  - articles/Cao_2013_levofloxacin
   - articles/Cao_2013_mab7E3
   - articles/Cao_2013_mab8C2
   - articles/Cao_2013_mepolizumab
