@@ -1,0 +1,492 @@
+---
+title: "Docetaxel progression, survival and drop-out in NSCLC (Veyrat-Follet 2000)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Docetaxel progression, survival and drop-out in NSCLC (Veyrat-Follet 2000)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("VeyratFollet_2000_docetaxel_ttp"))$reference`
+* Article: <https://doi.org/10.1067/mcp.2000.111948>
+
+Veyrat-Follet 2000 built three parametric time-to-event models from the phase
+II docetaxel data in non-small-cell lung cancer (NSCLC) and then combined them
+with a docetaxel population PK model and a logistic severe-toxicity model in a
+clinical trial simulation. The simulation asked whether raising the dose from
+100 to 125 mg/m^2 every 3 weeks would improve survival in patients with high
+alpha1-acid glycoprotein (AAG). The three time-to-event models were estimated
+separately, so they are packaged as three files:
+
+* `VeyratFollet_2000_docetaxel_ttp` -- `r rxode2::rxode(readModelDb("VeyratFollet_2000_docetaxel_ttp"))$description`
+* `VeyratFollet_2000_docetaxel_os` -- `r rxode2::rxode(readModelDb("VeyratFollet_2000_docetaxel_os"))$description`
+* `VeyratFollet_2000_docetaxel_dropout` -- `r rxode2::rxode(readModelDb("VeyratFollet_2000_docetaxel_dropout"))$description`
+
+All three share the Weibull log-hazard form of the Methods,
+
+$$\log \lambda(t) = \theta_1 + \theta_2 \log t + \sum_{i \ge 3} \theta_i X_i(t),$$
+
+so that $\lambda(t) = e^{\theta_1 + \sum \theta_i X_i(t)} \, t^{\theta_2}$ and the
+survival function is $S(t) = \exp(-\int_0^t \lambda(u)\,du)$, which the models
+integrate in the `cumhaz` state. The covariates are the time-varying
+cumulative docetaxel AUC (`AUC_DOCETAXEL_CUM`), baseline AAG and an indicator
+of two or more disease sites (`MET_GE2`); the drop-out model has none.
+
+The two models the clinical trial simulation also needs, the Bruno 1996
+three-compartment docetaxel population PK model and the Bruno 1998 logistic
+model of severe toxicity that drives dose reductions, are not printed in
+Veyrat-Follet 2000. The simulation below therefore cannot reproduce the
+published trial simulation end to end: it supplies the cumulative AUC from the
+Table I first-cycle AUC distribution and applies no toxicity-driven dose
+reductions.
+
+# Population
+
+The models were fitted to 151 patients with NSCLC (95 men, 56 women) from six
+open, nonrandomized, multicentre phase II trials in Europe and the United
+States, who received docetaxel 75 or 100 mg/m^2 (144 patients, 95.4%, at 100
+mg/m^2) as a 1-hour infusion every 3 weeks as first- or second-line therapy
+(Methods, Docetaxel data; Table I). Mean age was 58.5 years (SD 9.1, range
+38-79) and mean body surface area 1.84 m^2. Baseline AAG averaged 1.56 g/L (SD
+0.56, range 0.65-3.05) and 108 patients had two or more disease sites. The
+first-cycle docetaxel AUC was 5.42 ug*h/mL (SD 2.3, range 2.42-16.5) and the
+median clearance 37.3 L/h. 127 patients progressed (median time to
+progression 14.1 weeks) and 105 died (median survival 10.0 months, 1-year
+survival 39%); 21% dropped out before the cut-off date.
+
+The same information is available programmatically:
+
+```{r population}
+str(readModelDb("VeyratFollet_2000_docetaxel_os")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Weibull log hazard $\theta_1 + \theta_2 \log t + \sum \theta_i X_i(t)$ | -- | Methods, Parametric regression models (equation, p. 679) |
+| Time unit of `t` | month | Not printed; pinned below by the drop-out fraction and the median time to progression |
+| TTP `llam_haz` ($\theta_1$) | -3.44 | Table II, time to progression (95% CI -4.19; -2.69) |
+| TTP `pow_haz` ($\theta_2$) | 0.762 | Table II, time to progression (95% CI 0.569; 0.955) |
+| TTP `e_auc_docetaxel_cum_haz` ($\theta_3$) | -0.0395 | Table II, time to progression, cumulative AUC (95% CI -0.0527; -0.0263) |
+| TTP `e_aag_haz` ($\theta_4$) | 1.21 | Table II, time to progression, AAG (95% CI 0.704; 1.72) |
+| TTP `e_metge2_haz` ($\theta_5$) | 0.739 | Table II, time to progression, >=2 disease sites (95% CI 0.408; 1.07) |
+| OS `llam_haz` ($\theta_1$) | -4.94 | Table II, time to death (95% CI -5.71; -4.18) |
+| OS `pow_haz` ($\theta_2$) | 0.368 | Table II, time to death (95% CI 0.172; 0.564) |
+| OS `e_auc_docetaxel_cum_haz` ($\theta_3$) | -0.0745 | Table II, time to death, cumulative AUC (95% CI -0.115; -0.0339) |
+| OS `e_aag_haz` ($\theta_4$) | 0.891 | Table II, time to death, AAG (95% CI 0.591; 1.19) |
+| OS `e_metge2_haz` ($\theta_5$) | 0.938 | Table II, time to death, >=2 disease sites (95% CI 0.468; 1.41) |
+| Drop-out `llam_haz` ($\theta_1$) | -5.76 | Table II, time to drop-out (95% CI -7.07; -4.45) |
+| Drop-out `pow_haz` ($\theta_2$) | 1.05 | Table II, time to drop-out (95% CI 0.47; 1.63) |
+
+Every estimate sits at the midpoint of its printed 95% confidence interval,
+which rules out a transcription slip in any single value. None of the models
+has random effects or a residual error: the likelihood is the time-to-event
+density.
+
+# Solving the packaged models against their closed form
+
+With covariates held constant, the cumulative hazard has the closed form
+$H(t) = e^{\theta_1 + \sum \theta_i X_i} t^{\theta_2 + 1} / (\theta_2 + 1)$.
+The packaged ODE must agree with it to integrator precision.
+
+```{r closed-form}
+mod_ttp <- rxode2::rxode(readModelDb("VeyratFollet_2000_docetaxel_ttp"))
+mod_os <- rxode2::rxode(readModelDb("VeyratFollet_2000_docetaxel_os"))
+mod_do <- rxode2::rxode(readModelDb("VeyratFollet_2000_docetaxel_dropout"))
+
+tgrid <- seq(0, 24, by = 0.5)
+closed_form <- function(mod, cov) {
+  th <- mod$theta
+  lp <- th[["llam_haz"]]
+  if (length(cov) > 0) {
+    lp <- lp + th[["e_auc_docetaxel_cum_haz"]] * cov$AUC_DOCETAXEL_CUM +
+      th[["e_aag_haz"]] * cov$AAG + th[["e_metge2_haz"]] * cov$MET_GE2
+  }
+  exp(-exp(lp) * tgrid^(th[["pow_haz"]] + 1) / (th[["pow_haz"]] + 1))
+}
+cov_const <- data.frame(AUC_DOCETAXEL_CUM = 10, AAG = 1.56, MET_GE2 = 1)
+solve_const <- function(mod, cov) {
+  d <- data.frame(id = 1L, time = tgrid, evid = 0L, cmt = "cumhaz")
+  if (length(cov) > 0) d <- cbind(d, cov)
+  rxode2::rxSolve(mod, d, atol = 1e-10, rtol = 1e-10)$sur
+}
+cf <- data.frame(
+  model = c("TTP", "OS", "drop-out"),
+  max_abs_diff = c(
+    max(abs(solve_const(mod_ttp, cov_const) - closed_form(mod_ttp, cov_const))),
+    max(abs(solve_const(mod_os, cov_const) - closed_form(mod_os, cov_const))),
+    max(abs(solve_const(mod_do, list()) - closed_form(mod_do, list())))
+  )
+)
+knitr::kable(cf, digits = 10)
+stopifnot(all(cf$max_abs_diff < 1e-6))
+```
+
+# The time unit
+
+The paper never prints the unit of `t`, and changing it changes every hazard:
+reading `t` in a unit $k$ times longer multiplies the hazard scale by
+$k^{\theta_2 + 1}$. The drop-out model has no covariates, so its predicted
+drop-out fraction depends on the unit alone. The paper reports that 21% of the
+patients dropped out before the cut-off date.
+
+```{r time-unit}
+th_do <- mod_do$theta
+s_do <- function(t) exp(-exp(th_do[["llam_haz"]]) * t^(th_do[["pow_haz"]] + 1) / (th_do[["pow_haz"]] + 1))
+# 12 months written in each candidate unit
+unit_tab <- data.frame(
+  unit = c("day", "week", "month", "year"),
+  t_at_12_months = c(365.25, 365.25 / 7, 12, 1)
+) |>
+  mutate(dropped_out_by_12_months_pct = 100 * (1 - s_do(t_at_12_months)))
+knitr::kable(unit_tab, digits = 1)
+p_do_month <- unit_tab$dropped_out_by_12_months_pct[unit_tab$unit == "month"]
+stopifnot(abs(p_do_month - 22.2) < 0.5)
+```
+
+Only months gives a drop-out fraction near the observed 21% (weeks and days
+put nearly every patient out of the study within the year, years almost
+none). The time-to-progression model, simulated below, independently gives a
+median of about 12-13 weeks with `t` in months against the published 14.1
+weeks (13.9 weeks from the authors' own model simulations), whereas weeks
+would put the median at about 2 weeks. All three models therefore use months.
+
+# Virtual phase II cohort
+
+The covariates are drawn from the Table I summaries: AAG and the first-cycle
+AUC from log-normal distributions with the printed mean and SD, redrawn until
+they fall inside the printed range; two or more disease sites with
+probability 108/151. Each patient receives a cycle every 21 days, and the
+cumulative AUC steps up by the patient's first-cycle AUC at the start of each
+cycle while the patient is on treatment. Treatment stops at progression or
+drop-out. Follow-up is cut at 24 months. 200 patients are simulated.
+
+```{r cohort}
+month_days <- 365.25 / 12
+tau <- 21 / month_days # cycle length, months
+tmax <- 24
+
+rlnorm_range <- function(n, mean, sd, lo, hi) {
+  s2 <- log(1 + (sd / mean)^2)
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rlnorm(4 * n, log(mean) - s2 / 2, sqrt(s2))
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+
+make_cohort <- function(n, aag_lo = 0.65, auc_factor = 1) {
+  data.frame(
+    id = seq_len(n),
+    AAG = rlnorm_range(n, 1.56, 0.56, max(0.65, aag_lo), 3.05),
+    MET_GE2 = rbinom(n, 1, 108 / 151),
+    auc_cycle = auc_factor * rlnorm_range(n, 5.42, 2.3, 2.42, 16.5)
+  )
+}
+
+set.seed(20001201)
+cohort_ph2 <- make_cohort(200)
+summary(cohort_ph2[, c("AAG", "MET_GE2", "auc_cycle")])
+```
+
+Event times are drawn by inversion: for each patient an exponential(1)
+variate $E$ is drawn and the event occurs when the cumulative hazard reaches
+$E$. The progression model is solved with the cumulative AUC growing at every
+cycle (any growth after progression cannot affect the time of progression),
+the drop-out model has no covariates, and the death model is solved once the
+end of treatment, `t_stop = min(progression, drop-out)`, is known.
+
+```{r simulate-functions}
+cycle_times <- seq(0, tmax, by = tau)
+grid <- sort(unique(c(seq(0, tmax, by = 0.025), cycle_times)))
+
+n_cycles_by <- function(t) floor(t / tau + 1e-9) + 1
+
+# One event-time draw per patient from a solved cumulative hazard
+event_time <- function(sol, e) {
+  sol <- as.data.frame(sol)
+  vapply(seq_along(e), function(i) {
+    s <- sol[sol$id == i, ]
+    if (e[i] > max(s$cumhaz)) {
+      return(Inf)
+    }
+    stats::approx(s$cumhaz, s$time, xout = e[i], ties = "ordered")$y
+  }, numeric(1))
+}
+
+# Event table: one record per grid time with the cumulative AUC in force
+# from that time on. `t_stop` is the end of treatment; after it the column is
+# held at the last cumulative value ("carried") or set to 0 ("on_treatment").
+auc_records <- function(cohort, t_stop = Inf, after = c("carried", "on_treatment")) {
+  after <- match.arg(after)
+  t_stop <- rep_len(t_stop, nrow(cohort))
+  tidyr::expand_grid(id = cohort$id, time = grid) |>
+    left_join(cbind(cohort, t_stop = t_stop), by = "id") |>
+    mutate(
+      n_on = pmin(n_cycles_by(time), n_cycles_by(pmin(t_stop, tmax) - 1e-9)),
+      AUC_DOCETAXEL_CUM = auc_cycle * n_cycles_by(time),
+      AUC_DOCETAXEL_CUM = if (after == "carried") {
+        ifelse(time < t_stop, AUC_DOCETAXEL_CUM, auc_cycle * n_on)
+      } else {
+        ifelse(time < t_stop, AUC_DOCETAXEL_CUM, 0)
+      },
+      evid = 0L,
+      cmt = "cumhaz"
+    ) |>
+    select(id, time, evid, cmt, AUC_DOCETAXEL_CUM, AAG, MET_GE2) |>
+    as.data.frame()
+}
+
+simulate_trial <- function(cohort) {
+  n <- nrow(cohort)
+  e_ttp <- rexp(n)
+  e_os <- rexp(n)
+  e_do <- rexp(n)
+  t_prog <- event_time(rxode2::rxSolve(mod_ttp, auc_records(cohort)), e_ttp)
+  t_drop <- event_time(
+    rxode2::rxSolve(mod_do, data.frame(id = 1L, time = grid, evid = 0L, cmt = "cumhaz")) |>
+      as.data.frame() |>
+      tidyr::crossing(rep = seq_len(n)) |>
+      transmute(id = rep, time, cumhaz),
+    e_do
+  )
+  t_stop <- pmin(t_prog, t_drop)
+  t_death <- lapply(c("carried", "on_treatment"), function(a) {
+    event_time(rxode2::rxSolve(mod_os, auc_records(cohort, t_stop, a)), e_os)
+  })
+  names(t_death) <- c("carried", "on_treatment")
+  list(t_prog = t_prog, t_drop = t_drop, t_stop = t_stop, t_death = t_death)
+}
+
+# Kaplan-Meier summaries with drop-out and the 24-month cut-off as censoring.
+# Progression is also censored by death.
+km_summary <- function(sim, convention) {
+  t_death <- sim$t_death[[convention]]
+  cens <- pmin(sim$t_drop, tmax)
+  ttp_time <- pmin(sim$t_prog, t_death, cens)
+  ttp_event <- as.integer(sim$t_prog <= pmin(t_death, cens))
+  os_time <- pmin(t_death, cens)
+  os_event <- as.integer(t_death <= cens)
+  km_ttp <- survival::survfit(survival::Surv(ttp_time, ttp_event) ~ 1)
+  km_os <- survival::survfit(survival::Surv(os_time, os_event) ~ 1)
+  c(
+    n_progressions = sum(ttp_event),
+    median_ttp_wk = unname(summary(km_ttp)$table["median"]) * month_days / 7,
+    n_deaths = sum(os_event),
+    median_os_mo = unname(summary(km_os)$table["median"]),
+    os_1y_pct = 100 * summary(km_os, times = 12, extend = TRUE)$surv,
+    median_cycles = stats::median(n_cycles_by(pmin(sim$t_stop, tmax) - 1e-9))
+  )
+}
+```
+
+```{r simulate-phase2}
+sim_ph2 <- simulate_trial(cohort_ph2)
+res_ph2 <- rbind(
+  carried = km_summary(sim_ph2, "carried"),
+  on_treatment = km_summary(sim_ph2, "on_treatment")
+)
+```
+
+# Comparison with the published phase II results (Table III)
+
+Table III reports the observed phase II statistics and the medians of 100
+data sets simulated from the models given each patient's observed cumulative
+AUC ("Models"), and of 100 complete clinical trial simulations
+("Simulation").
+
+```{r table3}
+published_ph2 <- data.frame(
+  statistic = c(
+    "No. of progressions", "Median time to progression (wk)",
+    "No. of deaths", "Median survival (mo)", "1-year survival (%)",
+    "Median cycles per patient"
+  ),
+  phase_II = c(127, 14.1, 105, 10.0, 39, 4),
+  models = c(146, 13.9, 105, 9.5, 38, NA),
+  simulation = c(126, 13.2, 111, 9.09, 38, 4)
+)
+cmp_ph2 <- published_ph2 |>
+  mutate(
+    carried = unname(res_ph2["carried", ]),
+    on_treatment = unname(res_ph2["on_treatment", ])
+  ) |>
+  rename(
+    "Statistic" = statistic,
+    "Phase II (observed)" = phase_II,
+    "Models (paper)" = models,
+    "Simulation (paper)" = simulation,
+    "Packaged, AUC carried forward" = carried,
+    "Packaged, AUC 0 after treatment" = on_treatment
+  )
+knitr::kable(cmp_ph2, digits = 1)
+```
+
+The progression and drop-out models reproduce the phase II results: the
+simulated median time to progression lies close to the published 13.2-14.1
+weeks. The progression column is the same under both conventions because the
+convention changes only what happens after treatment stops.
+
+The death model does **not** reproduce the published survival when the
+cumulative AUC is carried forward after treatment stops, which is the natural
+reading of "cumulative AUC". With the printed estimates the median survival
+is then roughly twice the published 9.5-10 months and the 1-year survival far
+above 39%. Setting the column to 0 once treatment stops gives a median and
+1-year survival close to the published ones. The paper does not say how it
+coded the covariate after treatment stopped, and neither convention is
+endorsed here: the packaged model takes `AUC_DOCETAXEL_CUM` as the user
+supplies it.
+
+```{r assert-phase2}
+ttp_med <- res_ph2["carried", "median_ttp_wk"]
+os_carried <- res_ph2["carried", "median_os_mo"]
+os_ontrt <- res_ph2["on_treatment", "median_os_mo"]
+stopifnot(
+  # Time to progression with t in months lands near the published 13.2-14.1 wk;
+  # with t in weeks it would be about 2 weeks.
+  abs(ttp_med / 13.9 - 1) < 0.35,
+  # The OS discrepancy described above: carried-forward AUC gives well over
+  # 1.5 times the published median survival.
+  os_carried > 1.5 * 9.5,
+  # On-treatment-only AUC lands near the published median survival.
+  abs(os_ontrt / 9.5 - 1) < 0.35
+)
+```
+
+```{r km-figure, fig.cap = "Kaplan-Meier curves of the virtual phase II cohort (200 patients). Compare with Figures 4 and 5 of Veyrat-Follet 2000 (time to progression in weeks; survival in months)."}
+km_df <- function(time, event, label) {
+  fit <- survival::survfit(survival::Surv(time, event) ~ 1)
+  data.frame(time = c(0, fit$time), surv = c(1, fit$surv), curve = label)
+}
+cens <- pmin(sim_ph2$t_drop, tmax)
+plot_df <- bind_rows(
+  km_df(
+    pmin(sim_ph2$t_prog, sim_ph2$t_death$carried, cens) * month_days / 7,
+    as.integer(sim_ph2$t_prog <= pmin(sim_ph2$t_death$carried, cens)),
+    "Time to progression (weeks)"
+  ),
+  km_df(pmin(sim_ph2$t_death$carried, cens), as.integer(sim_ph2$t_death$carried <= cens), "Survival (months), AUC carried forward"),
+  km_df(pmin(sim_ph2$t_death$on_treatment, cens), as.integer(sim_ph2$t_death$on_treatment <= cens), "Survival (months), AUC 0 after treatment")
+)
+ggplot(plot_df, aes(time, surv)) +
+  geom_step() +
+  facet_wrap(~curve, scales = "free_x", ncol = 3) +
+  geom_hline(yintercept = 0.5, linetype = "dashed", colour = "grey50") +
+  labs(x = "Time", y = "Cumulative probability") +
+  theme_bw()
+```
+
+# Phase III trial in patients with high AAG (Table IV)
+
+The paper's phase III simulation randomised 200 patients per arm with AAG
+above 1.92 g/L to 100 or 125 mg/m^2 every 3 weeks, with 24 months of
+follow-up. Here the 125 mg/m^2 arm has its first-cycle AUC scaled by 1.25
+(linear PK); AAG is drawn from the Table I distribution restricted to values
+above 1.92 g/L. Without the severe-toxicity model no dose reductions or
+toxicity withdrawals are applied, so the cumulative AUC (and with it the
+benefit of the higher dose) is if anything larger than in the paper's
+simulation, where 41% and 53% of patients had a severe toxic event.
+
+```{r phase3}
+set.seed(20001202)
+arm100 <- make_cohort(200, aag_lo = 1.92)
+arm125 <- make_cohort(200, aag_lo = 1.92, auc_factor = 1.25)
+sim100 <- simulate_trial(arm100)
+sim125 <- simulate_trial(arm125)
+res_ph3 <- rbind(
+  "100 mg/m^2, carried" = km_summary(sim100, "carried"),
+  "125 mg/m^2, carried" = km_summary(sim125, "carried"),
+  "100 mg/m^2, AUC 0 after treatment" = km_summary(sim100, "on_treatment"),
+  "125 mg/m^2, AUC 0 after treatment" = km_summary(sim125, "on_treatment")
+)
+published_ph3 <- data.frame(
+  n_progressions = c(166.5, 169),
+  median_ttp_wk = c(9.11, 9.48),
+  n_deaths = c(179, 177),
+  median_os_mo = c(5.31, 5.49),
+  os_1y_pct = c(14, 15),
+  median_cycles = c(3, 3),
+  row.names = c("100 mg/m^2, paper", "125 mg/m^2, paper")
+)
+tab_ph3 <- rbind(published_ph3, as.data.frame(res_ph3)) |>
+  tibble::rownames_to_column("Arm") |>
+  rename(
+    "Progressions" = n_progressions,
+    "Median TTP (wk)" = median_ttp_wk,
+    "Deaths" = n_deaths,
+    "Median OS (mo)" = median_os_mo,
+    "1-year OS (%)" = os_1y_pct,
+    "Median cycles" = median_cycles
+  )
+knitr::kable(tab_ph3, digits = 1)
+```
+
+The paper's 125 mg/m^2 arm gained 0.18 months of median survival (5.49 vs 5.31
+months) and the difference was significant in only 6 of 100 simulated trials.
+With the cumulative AUC carried forward, the packaged death model instead
+predicts a much longer survival in both arms and a larger gain from the
+higher dose. With the column set to 0 after treatment, the survival of the
+two arms is close to the published values.
+
+```{r assert-phase3}
+os100_ontrt <- res_ph3["100 mg/m^2, AUC 0 after treatment", "median_os_mo"]
+os100_carried <- res_ph3["100 mg/m^2, carried", "median_os_mo"]
+stopifnot(
+  abs(os100_ontrt / 5.31 - 1) < 0.4,
+  os100_carried > 1.4 * 5.31
+)
+```
+
+# Assumptions and deviations
+
+* **Time unit.** The paper does not print the unit of `t`. Months is the only
+  unit under which the drop-out model gives the reported 21% drop-out (22% by
+  12 months) and the progression model a median near the reported 14 weeks;
+  all three models use it.
+* **Cumulative AUC after treatment stops.** The paper does not say what the
+  cumulative AUC covariate holds after treatment ends. Carried forward, the
+  printed death-model estimates give about twice the published median
+  survival in the phase II cohort; set to 0, they reproduce it. Table II is
+  transcribed as printed with no adjustment, and both conventions are shown
+  above. The authors have been asked about the time unit and the covariate's
+  definition.
+* **Two or more disease sites.** Table I and Table II call the covariate
+  ">=2 disease sites" and the Results "2 or more organs involved"; the paper
+  does not say whether the primary lung site counts. It is carried in the
+  canonical `MET_GE2` column, whose register definition counts metastatic
+  sites; supply the paper's organ count when using these models.
+* **Covariate coding.** AAG (g/L), the disease-site indicator and the
+  cumulative AUC (ug*h/mL) enter uncentred, as the Methods equation writes
+  them.
+* **Missing upstream models.** The docetaxel population PK model (Bruno 1996)
+  and the severe-toxicity logistic model (Bruno 1998) used in the paper's
+  trial simulation are not printed in this paper. The simulations above take
+  each patient's per-cycle AUC from the Table I first-cycle AUC distribution
+  (log-normal, mean 5.42, SD 2.3 ug*h/mL, range 2.42-16.5), keep it constant
+  from cycle to cycle, scale it by 1.25 for 125 mg/m^2, and apply no
+  toxicity-driven dose reduction or withdrawal.
+* **Covariate distributions.** The paper drew covariates from the phase II
+  means and covariance matrix, which it does not print. AAG and the
+  first-cycle AUC are drawn independently here, although high AAG lowers
+  docetaxel clearance and so raises AUC.
+* **Follow-up and censoring.** A 24-month cut-off (the paper's phase III
+  design) is applied to the phase II cohort too. Progression is censored by
+  death, drop-out and the cut-off; death by drop-out and the cut-off.
+* **Cohort size and trials.** One virtual trial of 200 patients (phase II) and
+  one of 200 patients per arm (phase III) are simulated rather than the
+  paper's 100 trials, so the power calculation of the paper is not repeated.
+* **Errata.** The article's PubMed record (PMID 11180028) links no erratum or
+  correction (checked 2026-12-24).
