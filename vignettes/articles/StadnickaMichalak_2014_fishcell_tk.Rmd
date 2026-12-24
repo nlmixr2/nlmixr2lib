@@ -1,0 +1,393 @@
+---
+title: "In vitro toxicokinetics in fish cells (Stadnicka-Michalak 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{In vitro toxicokinetics in fish cells (Stadnicka-Michalak 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Stadnicka-Michalak and colleagues (2014) measured the distribution of 14
+organic chemicals between the compartments of an in vitro exposure system (a
+24-well plate seeded with the RTgill-W1 rainbow trout gill cell line) and
+built a toxicokinetic (TK) model that predicts the time-course of a chemical
+in the medium, the cells and the plastic of the well from a single chemical
+property, the octanol-water partition coefficient (log KOW). The model was
+then used to predict internal effect concentrations in cells (IEC50) for in
+vitro-in vivo toxicity extrapolation.
+
+* Citation: `r rxode2::rxode(readModelDb("StadnickaMichalak_2014_fishcell_tk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("StadnickaMichalak_2014_fishcell_tk"))$description`
+* Article: <https://doi.org/10.1371/journal.pone.0092303> (open access)
+
+Each compartment exchanges with the medium by first-order uptake and
+elimination (paper Eq. 1):
+
+`d/dt(Cint) = kin * Cm - kout * Cint`
+
+where `Cint` is the concentration in the compartment, `Cm` the medium
+concentration, `kin` the uptake rate constant and `kout` the elimination rate
+constant. The authors' published ModelMaker code (File S1) implements the
+coupled, closed-system amount balance for the three non-volatile compartments
+(medium, cells, plastic); uptake into a matrix is the matching loss from the
+medium, so the total chemical is conserved. The four rate constants are
+predicted from log KOW by the empirical regressions in Figure 3 (cells:
+Fig. 3B; plastic: Fig. 3A). Setting `logkow` therefore selects the chemical.
+The model is deterministic (least-squares fit); no between-replicate
+variability or residual error was reported.
+
+Volatile chemicals were excluded from the model (an experimental artifact
+affected their plastic rate constants), so the headspace compartment is not
+modelled and the model applies to non-volatile organic chemicals with log KOW
+between 0.5 and 7.
+
+# Population
+
+The toxicokinetic experiments used the RTgill-W1 cell line derived from the
+gills of rainbow trout (*Oncorhynchus mykiss*). About 400,000 cells per well
+formed a confluent monolayer and were exposed in L15/ex medium (a modified
+Leibovitz medium in which the cells remain viable but do not proliferate).
+Eight non-volatile chemicals spanning log KOW 0.58-6.6 (imidacloprid,
+dimethoate, carbendazim, malathion, cyproconazole, propiconazole,
+pentachlorophenol and cypermethrin; paper Table 1) were used to calibrate the
+rate-constant regressions. Chemical amounts in the medium, cells and plastic
+were measured by liquid scintillation counting of 14C-labelled compounds at
+0, 1, 2, 4, 8, 16, 24 and 48 h at 19 C.
+
+The same information is available programmatically via the model's
+`population` metadata
+(`readModelDb("StadnickaMichalak_2014_fishcell_tk")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in
+`inst/modeldb/pharmacokinetics/StadnickaMichalak_2014_fishcell_tk.R`. The
+table below collects them for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| ODE (Eq. 1) `d/dt(Cint) = kin*Cm - kout*Cint`; coupled 3-compartment code | n/a | Eq. 1; File S1 "Code example" |
+| Cells `log10 kin = 0.0641*logKOW + 1.9898` | `kincell_kow`, `kincell_int` | Fig. 3B caption |
+| Cells `log10 kout = -0.0447*logKOW^2 + 0.0619*logKOW + 0.525` | `koutcell_kow2`, `koutcell_kow`, `koutcell_int` | Fig. 3B caption |
+| Plastic `log10 kin = 0.2602*logKOW + 0.5385` | `kinplas_kow`, `kinplas_int` | Fig. 3A caption |
+| Plastic `log10 kout = -0.0388*logKOW^2 + 0.0272*logKOW + 0.7982` | `koutplas_kow2`, `koutplas_kow`, `koutplas_int` | Fig. 3A caption |
+| Medium volume | `vmedium` = 0.002 L (2 mL) | File S1, "Converting ... concentration" |
+| Cell mass | `mcell` = 0.000707 g | File S1 (400,000 cells x 1.77 ng/cell) |
+| Plastic surface | `splastic` = 5.04 cm^2 | File S1 |
+| log KOW (default propiconazole) | `logkow` = 3.72 | Table 1 |
+
+**Units and the per-kg / per-g scale.** Table S2 and the Figure 3 regressions
+report the cell uptake constant per kilogram of wet cells (`L/(kg*d)`) and the
+plastic uptake constant on a per-kg basis (`cm^2/(kg*d)`); the authors'
+ModelMaker code (File S1 glossary) uses the per-gram scale (`L/(g*d)`,
+`cm^2/(g*d)`), i.e. the reported values divided by 1000. The model carries the
+regression coefficients exactly as printed and divides the two `kin` values by
+1000 in `model()` to reach the per-gram scale the ODE geometry (cell mass in
+g) uses. Dimensional check on the cells amount ODE:
+`kin_cell [L/(g*d)] * Cm [ug/L] * mcell [g] = ug/d`, and
+`kout_cell [1/d] * cells [ug] = ug/d`, matching `d/dt(cells) = ug/d`.
+
+# Simulation
+
+The packaged model is deterministic. Each chemical is solved once by
+overriding the fixed `logkow` parameter; the chemical is added to the medium
+at time 0 as a bolus of `C0 * vmedium` micrograms, where `C0` is the measured
+initial medium concentration (paper Table S4). Time is in days.
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("StadnickaMichalak_2014_fishcell_tk"))
+
+# Non-volatile calibration chemicals: log KOW (Table 1) and the initial medium
+# concentration C0 measured just after dosing (Table S4, replicate 1).
+chems <- tibble::tribble(
+  ~chem,               ~logkow, ~C0,
+  "Imidacloprid",         0.57, 24.69,
+  "Dimethoate",           0.78, 57.61,
+  "Carbendazim",          1.52, 17.78,
+  "Malathion",            2.36, 64.55,
+  "Cyproconazole",        2.90, 23.51,
+  "Propiconazole",        3.72, 56.92,
+  "Pentachlorophenol",    5.12,  4.78,
+  "Cypermethrin",         6.60,  1.27
+)
+
+vmedium <- 0.002 # L (fixed well geometry)
+
+# Solve the packaged model for one chemical over a time grid (days), returning
+# the per-compartment amount as a percentage of the chemical added to the
+# medium (the units of Table S4 and Figures 1, 2, S3).
+solve_chem <- function(logkow, C0, times) {
+  m <- mod |> rxode2::ini(logkow = fixed(logkow))
+  dose <- C0 * vmedium
+  ev <- rxode2::et(amt = dose, cmt = "medium", time = 0)
+  ev <- rxode2::et(ev, times)
+  s <- rxode2::rxSolve(m, events = ev, returnType = "data.frame")
+  s$medium_pct <- s$medium / dose * 100
+  s$cells_pct <- s$cells / dose * 100
+  s$plastic_pct <- s$plastic / dose * 100
+  s$total_pct <- (s$medium + s$cells + s$plastic) / dose * 100
+  s
+}
+
+times <- sort(unique(c(seq(0, 2, by = 0.02), c(1, 2, 4, 8, 16, 24, 48) / 24)))
+sim <- chems |>
+  rowwise() |>
+  reframe(solve_chem(logkow, C0, times), chem = chem)
+sim$t_h <- sim$time * 24
+```
+
+## Mass balance (closed-system check)
+
+The well is a closed system: no chemical leaves it, so medium + cells +
+plastic must equal the added amount at every time. This is an exact structural
+check on the coupling signs and magnitudes.
+
+```{r mass-balance}
+mb_max_dev <- max(abs(sim$total_pct - 100))
+mb_max_dev
+stopifnot(mb_max_dev < 1e-3)
+```
+
+# Replicate Figure 1: accumulation in cells over time
+
+```{r figure-1, fig.width = 7, fig.height = 4.5}
+# Measured cells accumulation (Table S4, replicate 1) for four representative
+# chemicals, overlaid as points on the model curves.
+measured_cells <- tibble::tribble(
+  ~chem,               ~t_h, ~cells_pct,
+  "Imidacloprid",         1, 0.79, "Imidacloprid", 4, 0.66, "Imidacloprid", 24, 0.66, "Imidacloprid", 48, 0.68,
+  "Malathion",            1, 1.22, "Malathion", 4, 1.13, "Malathion", 24, 1.29, "Malathion", 48, 1.33,
+  "Propiconazole",        1, 2.30, "Propiconazole", 4, 2.65, "Propiconazole", 24, 2.36, "Propiconazole", 48, 2.49,
+  "Pentachlorophenol",    1, 8.37, "Pentachlorophenol", 4, 12.06, "Pentachlorophenol", 24, 5.81, "Pentachlorophenol", 48, 4.36
+)
+
+sim |>
+  filter(chem %in% unique(measured_cells$chem)) |>
+  mutate(chem = factor(chem, levels = c("Imidacloprid", "Malathion", "Propiconazole", "Pentachlorophenol"))) |>
+  ggplot(aes(t_h, cells_pct)) +
+  geom_line() +
+  geom_point(
+    data = measured_cells |>
+      mutate(chem = factor(chem, levels = c("Imidacloprid", "Malathion", "Propiconazole", "Pentachlorophenol"))),
+    aes(t_h, cells_pct), colour = "firebrick", size = 1.6
+  ) +
+  facet_wrap(~chem, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Chemical in cells (% of added)",
+    caption = paste(
+      "Lines: predictive model. Points: measured (Table S4, replicate 1).",
+      "Replicates Figure 1 of Stadnicka-Michalak 2014."
+    )
+  )
+```
+
+The model reproduces the general accumulation pattern and ranks the chemicals
+correctly. Pentachlorophenol is the expected exception: the measured amount in
+cells peaks near 4 h and then declines because pentachlorophenol is toxic and
+kills cells (paper Results), a mechanism the simple TK model does not contain.
+
+## Replicate Figure 2: distribution of cypermethrin across compartments
+
+```{r figure-2, fig.width = 7, fig.height = 4.5}
+sim |>
+  filter(chem == "Cypermethrin", t_h <= 48) |>
+  select(t_h, Medium = medium_pct, Cells = cells_pct, Plastic = plastic_pct) |>
+  pivot_longer(-t_h, names_to = "compartment", values_to = "pct") |>
+  ggplot(aes(t_h, pct, colour = compartment)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Chemical in compartment (% of added)", colour = NULL,
+    caption = "Replicates Figure 2 of Stadnicka-Michalak 2014 (cypermethrin distribution, model)."
+  )
+```
+
+As the paper reports, the highly hydrophobic cypermethrin partitions strongly
+into the plastic, which draws chemical out of the medium over time.
+
+# Known-answer checks against the paper's model outputs
+
+## Bioconcentration factor (Figure 4)
+
+The kinetic bioconcentration factor in cells is `BCF = kin_cell / kout_cell`
+(both on the per-kg scale). Figure 4 summarises it with the cubic
+`log BCF = -0.0078*logKOW^3 + 0.1236*logKOW^2 - 0.2073*logKOW + 1.5872`. The
+model's `kin_cell / kout_cell` is read from a short solve (the rate constants
+are returned as output columns), so this compares the packaged model against
+the paper's own Figure 4 equation.
+
+```{r bcf}
+rate_consts <- function(logkow) {
+  m <- mod |> rxode2::ini(logkow = fixed(logkow))
+  s <- rxode2::rxSolve(m,
+    events = rxode2::et(amt = 1, cmt = "medium", time = 0) |> rxode2::et(c(0, 1)),
+    returnType = "data.frame"
+  )
+  # kin_cell is returned on the per-g working scale; multiply by 1000 to recover
+  # the per-kg BCF the paper's Figure 4 reports.
+  c(kin_cell_perkg = s$kin_cell[1] * 1000, kout_cell = s$kout_cell[1])
+}
+
+bcf_tab <- chems |>
+  rowwise() |>
+  mutate(
+    kin_perkg = rate_consts(logkow)[["kin_cell_perkg"]],
+    kout = rate_consts(logkow)[["kout_cell"]],
+    bcf_model = kin_perkg / kout,
+    bcf_fig4 = 10^(-0.0078 * logkow^3 + 0.1236 * logkow^2 - 0.2073 * logkow + 1.5872),
+    log_abs_diff = abs(log10(bcf_model) - log10(bcf_fig4))
+  ) |>
+  ungroup()
+
+bcf_tab |>
+  select(chem, logkow, bcf_model, bcf_fig4, log_abs_diff) |>
+  rename(
+    "Chemical" = chem, "log KOW" = logkow,
+    "BCF (kin/kout)" = bcf_model, "BCF (Fig. 4 cubic)" = bcf_fig4,
+    "|diff| log10" = log_abs_diff
+  ) |>
+  knitr::kable(digits = 3)
+
+# The Figure 4 cubic is an approximation of kin/kout; agreement within ~0.1 log
+# units (observed max 0.071) confirms the rate-constant regressions.
+stopifnot(all(bcf_tab$log_abs_diff < 0.12))
+```
+
+## Time to 90% of steady state (Table S3)
+
+For a first-order approach to steady state the time to reach 90% is
+`ln(10) / kout`. The table compares this (using the regression `kout_cell`)
+against the paper's Table S3, which is computed from the per-chemical fitted
+constants of Table S2. The two differ only by the regression scatter.
+
+```{r t90}
+t90_tab <- chems |>
+  rowwise() |>
+  mutate(
+    kout = rate_consts(logkow)[["kout_cell"]],
+    t90_model = log(10) / kout
+  ) |>
+  ungroup() |>
+  mutate(t90_tableS3 = c(0.66, 0.64, 0.78, 0.86, 0.87, 1.97, 4.96, 19.80)) |>
+  mutate(pct_diff = 100 * (t90_model - t90_tableS3) / t90_tableS3)
+
+t90_tab |>
+  select(chem, logkow, t90_model, t90_tableS3, pct_diff) |>
+  rename(
+    "Chemical" = chem, "log KOW" = logkow,
+    "t90 model (d)" = t90_model, "t90 Table S3 (d)" = t90_tableS3,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+# Regression vs per-chemical fit: observed max |diff| ~24%, median ~5%.
+stopifnot(median(abs(t90_tab$pct_diff)) < 15, all(abs(t90_tab$pct_diff) < 30))
+```
+
+## Internal effect concentrations in cells, IEC50 (Table S5)
+
+The headline application: the internal effect concentration IEC50 is the
+concentration in cells after 24 h of exposure to a constant medium
+concentration set to the chemical's EC50 (paper Methods, "Internal effect
+concentrations"). The constant-exposure scenario is reproduced with the
+packaged model by overriding the medium volume to a large reservoir so the
+medium concentration does not deplete, then reading the cell concentration
+(`Cc`) at 24 h. These 13 chemicals come from the CEllSens database (paper
+Table 2) and were not used to calibrate the model.
+
+```{r iec50}
+# Table 2: mode-of-action chemicals with log KOW and measured EC50 (ug/L), and
+# the paper's predicted IEC50 (ug/g, Table S5).
+cellsens <- tibble::tribble(
+  ~chem,                     ~logkow,   ~EC50, ~IEC50_S5,
+  "2,2,2-Trichloroethanol",     1.42, 102100,      3559,
+  "Diethylphthalate",           2.42,  63900,      3188,
+  "Di-n-butylphthalate",        4.50,    250,      32.8,
+  "Menadione",                  2.20,    120,      5.46,
+  "Dichlorophene",              4.26,     50,      5.91,
+  "4-Fluoroaniline",            1.15, 200000,      6507,
+  "2,4-Dinitrophenol",          1.67,    770,      28.9,
+  "Pentachlorophenol",          5.12,     10,      1.66,
+  "Malathion",                  2.36,  12900,       627,
+  "Disulfoton",                 4.02,   1900,       202,
+  "Parathion ethyl",            3.83,    810,      78.6,
+  "Permethrin",                 6.50,   3760,       908,
+  "Lindane",                    4.14,   6900,       773
+)
+
+iec50_model <- function(logkow, EC50) {
+  big_vm <- 1e9 # L; constant external exposure (medium does not deplete)
+  m <- mod |> rxode2::ini(logkow = fixed(logkow), vmedium = fixed(big_vm))
+  ev <- rxode2::et(amt = EC50 * big_vm, cmt = "medium", time = 0) |>
+    rxode2::et(1) # 1 day = 24 h
+  s <- rxode2::rxSolve(m, events = ev, returnType = "data.frame")
+  tail(s$Cc, 1) # cells concentration (ug/g) at 24 h
+}
+
+iec50_tab <- cellsens |>
+  rowwise() |>
+  mutate(IEC50_model = iec50_model(logkow, EC50)) |>
+  ungroup() |>
+  mutate(pct_diff = 100 * (IEC50_model - IEC50_S5) / IEC50_S5)
+
+iec50_tab |>
+  select(chem, logkow, EC50, IEC50_S5, IEC50_model, pct_diff) |>
+  rename(
+    "Chemical" = chem, "log KOW" = logkow, "EC50 (ug/L)" = EC50,
+    "IEC50 Table S5 (ug/g)" = IEC50_S5, "IEC50 model (ug/g)" = IEC50_model,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+# The packaged model reproduces the paper's IEC50 predictions; observed max
+# |diff| ~7.6% (permethrin, highest log KOW, slowest uptake), median ~1%.
+stopifnot(median(abs(iec50_tab$pct_diff)) < 3, all(abs(iec50_tab$pct_diff) < 12))
+```
+
+# Assumptions and deviations
+
+* **Deterministic model, no variability.** The rate constants were fitted by
+  least squares and the paper reports no between-replicate variability or
+  residual-error model, so the model carries `addSd = fixed(0)` and no random
+  effects.
+* **Predictive (log KOW) parameterisation.** The packaged model predicts the
+  four rate constants from log KOW via the Figure 3 regressions, which is the
+  paper's generalisable model. For an individual calibration chemical the
+  regression prediction differs from its own Table S2 fit by the regression
+  scatter (cells uptake R^2 = 0.62, plastic uptake R^2 = 0.83; elimination
+  R^2 > 0.98), so the cells accumulation in Figure 1 matches the data in rank
+  and magnitude but not exactly. Override the four rate-constant intercepts to
+  use a specific chemical's fitted constants if an exact per-chemical fit is
+  wanted.
+* **Per-kg vs per-g rate-constant scale.** The regression coefficients are
+  entered exactly as printed (per-kg output); `model()` divides the two `kin`
+  values by 1000 to the per-g scale the authors' ModelMaker code uses. See the
+  Source trace dimensional check.
+* **Pentachlorophenol toxicity.** The measured decline of pentachlorophenol in
+  cells after a few hours is caused by cell death at its toxic exposure
+  concentration and is outside the scope of the TK model, which has no death
+  term.
+* **Volatile compounds excluded.** The model covers only non-volatile organic
+  chemicals (log KOW 0.5-7). The fourth, headspace compartment that the paper
+  discusses for volatile chemicals is not modelled, because the authors
+  excluded the volatile rate constants (an experimental artifact affected the
+  plastic measurements).
+* **Constant-exposure (IEC50) scenario.** The paper computes IEC50 from
+  Equation 1 with the medium concentration held at the EC50. This is
+  reproduced by overriding `vmedium` to a large reservoir so the medium does
+  not deplete; the default `vmedium = 0.002 L` is the finite 2 mL well used for
+  the distribution simulations.
+* **Correction notices.** No erratum or correction to Stadnicka-Michalak 2014
+  was found as of 2026-12-24.
+```

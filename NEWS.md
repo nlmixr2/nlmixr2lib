@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Stadnicka-Michalak 2014 in vitro fish-cell toxicokinetics ([doi:10.1371/journal.pone.0092303](https://doi.org/10.1371/journal.pone.0092303)) -- non-volatile organic chemicals in the RTgill-W1 rainbow trout gill cell line, predicted from log KOW.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
