@@ -1,0 +1,250 @@
+---
+title: "Mycobacterium avium hollow-fiber kill, clofazimine regimen +/- bedaquiline (Raaijmakers 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mycobacterium avium hollow-fiber kill, clofazimine regimen +/- bedaquiline (Raaijmakers 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Raaijmakers_2025_mavium_intracellular"))$reference`
+* Article: <https://doi.org/10.1128/aac.01464-24>
+
+This is **not** a population PK model. It is a logistic bacterial
+growth-and-kill pharmacodynamic model fitted in nlmixr2 to hollow-fiber
+infection-model (HFS) colony counts of *Mycobacterium avium* ATCC 700898. THP-1
+human macrophage-like cells were infected with *M. avium*, seeded into the
+extra-capillary space of cellulosic hollow-fiber cartridges, and exposed for
+three weeks to a clofazimine-azithromycin-ethambutol regimen with or without
+bedaquiline. The scientific question is whether adding bedaquiline improves the
+killing of *M. avium*; the answer is no.
+
+Because there is no absorption-distribution-elimination PK profile to integrate
+(the antibiotic exposures are the fixed experimental targets, not an estimated
+PK model), PKNCA is not an appropriate validation. The checks below are the
+mechanistic equivalents: the untreated control grows logistically to its
+carrying capacity, and under an active regimen the burden declines at exactly
+the reported kill rate.
+
+## The two packaged models
+
+The paper fitted the same logistic structure separately to the intracellular
+and the extracellular bacterial fractions, so nlmixr2lib ships one model file
+per fraction, both pointing to this vignette.
+
+```{r model-list}
+models <- c(
+  "Raaijmakers_2025_mavium_intracellular",
+  "Raaijmakers_2025_mavium_extracellular"
+)
+data.frame(
+  fraction = c("intracellular (within THP-1 cells)", "extracellular (medium)"),
+  model = models
+) |>
+  knitr::kable(caption = "The two bacterial-fraction model files from Raaijmakers 2025.")
+```
+
+# Population (biological context)
+
+The reference strain *Mycobacterium avium* subsp. *hominissuis* ATCC 700898 was
+cultured and used to infect THP-1 cells (2e6 cells/mL) at a 1:3 bacteria:cells
+ratio. Infected cells were introduced into cellulosic C8008 hollow-fiber
+cartridges. A growth-control arm and two triplicate experimental arms were run:
+a 3-drug regimen (azithromycin + ethambutol + clofazimine) and a 4-drug regimen
+(the 3-drug regimen plus bedaquiline). Protein-unbound epithelial-lining-fluid
+concentration-time profiles of azithromycin (250 mg/day) and ethambutol
+(15 mg/kg/day) were simulated by the pumps, while an average steady-state
+concentration was targeted for clofazimine (Cavg 2.2 mg/L) and bedaquiline
+(Cavg 0.0612 mg/L target). Intracellular and extracellular bacterial densities
+were enumerated on days 0, 3, 7, 14 and 21.
+
+The same context is available programmatically via
+`readModelDb("Raaijmakers_2025_mavium_intracellular")()$population`.
+
+# Structural model
+
+The paper writes two equations (F1 for the untreated growth control, F2 for an
+active regimen), both logistic in the single bacterial burden `B` (CFU/mL):
+
+| Arm | Equation | Source |
+|-----|----------|--------|
+| Growth control (F1) | `dB/dt = Knet * (1 - B/Bmax) * B` | Eq. F1 |
+| Active regimen (F2) | `dB/dt = (Knet,fix - antibiotic effect) * (1 - B/Bmax,fix) * B` | Eq. F2 |
+
+For F2 the authors fixed `Knet` and `Bmax` from the growth-control fit and
+report the resulting **kill rate**, i.e. the magnitude of the net rate
+`(Knet - antibiotic effect)`. The packaged model therefore encodes the net rate
+directly: `+Knet` for the growth control and `-kkill` for any active regimen,
+selected by the `TRT` covariate (0 = growth control, 1 = 3-drug, 2 = 4-drug).
+The kill term is gated on `TRT >= 1` and uses the same `kkill` for both treated
+arms, which is the paper's finding -- bedaquiline adds no killing.
+
+```{r structural}
+d_dt <- function(m) rxode2::rxode(readModelDb(m))$theta
+knitr::kable(
+  do.call(rbind, lapply(models, function(m) {
+    p <- d_dt(m)
+    data.frame(
+      model = sub("Raaijmakers_2025_mavium_", "", m),
+      knet = unname(p[["knet"]]),
+      log10bmax = unname(p[["log10bmax"]]),
+      e0_cfu = unname(p[["e0_cfu"]]),
+      kkill = unname(p[["kkill"]])
+    )
+  })),
+  digits = 3, row.names = FALSE,
+  caption = "Loaded parameters: knet and kkill in 1/day; log10bmax and e0_cfu in log10 CFU/mL."
+)
+```
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()`
+entry in both model files. The reported kill rates come from the Abstract and
+the Results (Pharmacodynamic effect); the growth-control parameters are not
+tabulated and were digitised by the maintainers from Figure 1.
+
+| Parameter | Intracellular | Extracellular | Source |
+|-----------|---------------|---------------|--------|
+| `kkill` (net kill rate, 1/day) | 0.48 (95% CI 0.46-0.50) | 0.65 (95% CI 0.63-0.67) | Abstract / Results; same for 3- and 4-drug arms |
+| `knet` (growth rate, 1/day) | 0.69 | 0.96 | Figure 1 growth control (digitised; logistic fit) |
+| `log10bmax` (log10 CFU/mL) | 10.7 | 10.7 | Figure 1 plateau (digitised) |
+| `e0_cfu` (day-0 log10 CFU/mL) | 6.0 | 5.9 | Figure 1 day 0 (digitised) |
+| `addSd` | fixed 0 | fixed 0 | not reported |
+| Equation F1 / F2 | n/a | n/a | model equations F1, F2 |
+
+# Simulation
+
+The model has no dosing events: the day-0 burden is set as the initial
+condition and the regimen is selected by the `TRT` covariate. Each arm is a
+single deterministic (typical-value) trajectory, so one subject per arm
+suffices.
+
+```{r solve}
+solve_arm <- function(m, trt, tmax = 21) {
+  mod <- rxode2::rxode(readModelDb(m))
+  ev <- data.frame(
+    id = 1L,
+    time = seq(0, tmax, by = 0.25),
+    evid = 0L,
+    cmt = "cfu",
+    TRT = trt
+  )
+  out <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  out[, c("time", "log_cfu")]
+}
+
+arms <- expand.grid(
+  model = models,
+  trt = c(0L, 1L),
+  stringsAsFactors = FALSE
+)
+sim <- do.call(rbind, Map(function(m, trt) {
+  s <- solve_arm(m, trt)
+  s$fraction <- sub("Raaijmakers_2025_mavium_", "", m)
+  s$arm <- ifelse(trt == 0L, "growth control", "active regimen")
+  s
+}, arms$model, arms$trt))
+sim$fraction <- factor(sim$fraction, levels = c("intracellular", "extracellular"))
+```
+
+# Replicate Figure 1
+
+Figure 1 of Raaijmakers 2025 shows the growth controls rising to about 10.7
+log10 CFU/mL and both treatment regimens declining from the day-0 burden. The
+treated curves are identical across the 3-drug and 4-drug arms (same `kkill`),
+so a single "active regimen" trace represents both.
+
+```{r fig1, fig.cap = "Replicates Figure 1 of Raaijmakers 2025: logistic growth of the untreated controls and decline under an active regimen, intracellular and extracellular M. avium."}
+ggplot(sim, aes(time, log_cfu, colour = arm)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~fraction) +
+  labs(
+    x = "Time (day)", y = expression(log[10] ~ CFU / mL),
+    colour = "Arm",
+    title = "M. avium hollow-fiber growth and kill (Fig 1)"
+  )
+```
+
+# Check 1 -- untreated controls reach Bmax
+
+With no antibiotics the population grows logistically from the day-0 burden to
+the carrying capacity `Bmax` (10^10.7 CFU/mL for both fractions).
+
+```{r check-bmax}
+plateau <- sim |>
+  dplyr::filter(arm == "growth control", time == 21) |>
+  dplyr::select(fraction, log_cfu)
+knitr::kable(plateau, digits = 2,
+  caption = "Day-21 growth-control burden (target Bmax = 10.7 log10 CFU/mL).")
+stopifnot(all(abs(plateau$log_cfu - 10.7) < 0.2))
+```
+
+# Check 2 -- the active regimen declines at exactly the reported kill rate
+
+The reported kill rate is the net decline rate of the natural-log burden under
+treatment. Because the treated burden is far below `Bmax` throughout, the
+logistic brake `(1 - B/Bmax)` is approximately 1, so `log10(B)` falls at
+`kkill / ln(10)` per day. Fitting a line to the simulated early decline recovers
+the loaded `kkill` for each fraction -- an exact structural identity.
+
+```{r check-killrate}
+recovered <- do.call(rbind, lapply(models, function(m) {
+  p <- rxode2::rxode(readModelDb(m))$theta
+  s <- solve_arm(m, trt = 1L, tmax = 7) # early phase, well above the floor
+  slope_log10 <- coef(lm(log_cfu ~ time, data = s))[["time"]]
+  data.frame(
+    fraction = sub("Raaijmakers_2025_mavium_", "", m),
+    kkill_file = unname(p[["kkill"]]),
+    kkill_recovered = -slope_log10 * log(10)
+  )
+}))
+knitr::kable(recovered, digits = 3, row.names = FALSE,
+  caption = "Net kill rate (1/day) recovered from the simulated decline equals the loaded kkill.")
+stopifnot(all(abs(recovered$kkill_recovered - recovered$kkill_file) < 0.02))
+```
+
+# Assumptions and deviations
+
+* **Kill rate is the net decline rate, not an antibiotic-effect term.** Equation
+  F2 is written as `(Knet,fix - antibiotic effect)`; the paper reports a single
+  "kill rate" per fraction (0.48 intracellular, 0.65 extracellular). The
+  digitised growth rate (0.69-0.96 /day) exceeds these kill rates, so if the
+  reported value were the antibiotic-effect term subtracted from `Knet` the net
+  rate would still be positive and the bacteria would grow. The maintainers
+  therefore read the reported kill rate as the magnitude of F2's net rate and
+  encode the treated net rate as `-kkill` directly.
+* **Growth-control parameters digitised from Figure 1.** `Knet`, `Bmax` and the
+  day-0 burden are not tabulated. The maintainers digitised the five
+  growth-control time points of Figure 1 and fitted the logistic law, giving
+  `knet = 0.69 /day` (intracellular) and `0.96 /day` (extracellular),
+  `Bmax = 10^10.7 CFU/mL` (both) and day-0 burdens of `10^6.0` and `10^5.9`
+  CFU/mL. Only the kill rates are reported estimates.
+* **Single lumped regimen effect.** The kill rate is the effect of the whole
+  regimen; there is no concentration-effect (Emax) relationship, because the
+  paper reports one kill rate per arm rather than a potency curve. The `TRT`
+  covariate therefore switches the regimen on or off rather than scaling a
+  concentration.
+* **3-drug and 4-drug arms share the kill rate.** `kkill` is identical for
+  `TRT = 1` and `TRT = 2`; the levels are informational. This encodes the
+  paper's central result that bedaquiline does not add killing.
+* **Late treated plateau not reproduced.** Figure 1 shows the treated curves
+  flattening near 2 log10 CFU/mL at day 21 (and the macrolide-resistant
+  subpopulations rising). The simple logistic kill model decays monotonically
+  and does not reproduce this late plateau or the resistant subpopulation, which
+  the paper did not model with F2.
+* **Deterministic model.** Raaijmakers 2025 reports 95% confidence intervals on
+  the kill rates but no residual error or between-replicate variability, so the
+  model carries no random effects and `addSd` is fixed at 0.
+* No correction or erratum notice was found for this article as of 2026-12-21.
+```

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Van Den Berg 2025 rifampicin ([doi:10.1093/jac/dkaf056](https://doi.org/10.1093/jac/dkaf056)) -- preclinical unbound-concentration popPK in neutropenic CD-1 mice.
+- Add Raaijmakers 2025 M. avium hollow-fiber kill, clofazimine-azithromycin-ethambutol regimen +/- bedaquiline ([doi:10.1128/aac.01464-24](https://doi.org/10.1128/aac.01464-24)) -- in vitro intracellular and extracellular M. avium in THP-1 macrophages.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
