@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ambros 2025 enrofloxacin and ciprofloxacin ([doi:10.3390/vetsci12060588](https://doi.org/10.3390/vetsci12060588)) -- pregnant goats after IV and IM enrofloxacin.
+- Add den Hollander 2025 alternariol (AOH) and alternariol monomethyl ether (AME) intravenous toxicokinetic models ([doi:10.1007/s00204-025-04050-y](https://doi.org/10.1007/s00204-025-04050-y)) -- clinically healthy 4-week-old piglets (Seghers Hybrid, n = 6 per compound, 2 mg/kg IV bolus; two-compartment AOH with maintainer-recovered intercompartmental clearance Q from Figure 2a, one-compartment AME).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
