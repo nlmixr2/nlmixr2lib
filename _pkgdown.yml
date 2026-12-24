@@ -5776,8 +5776,12 @@ navbar:
         href: articles/Pohl_2022_linzagolix.html
       - text: "Linzagolix e2 (Pohl 2022)"
         href: articles/Pohl_2022_linzagolix.html
+      - text: "Liposome mouse (Wu 2026)"
+        href: articles/Wu_2026_stealth_liposome_skin.html
       - text: "Liposome mouse 1cmt (Badhan 2017)"
         href: articles/Badhan_2017_liposomal_vaccine.html
+      - text: "Liposome rat (Wu 2026)"
+        href: articles/Wu_2026_stealth_liposome_skin.html
       - text: "Liraglutide (CarlssonPetri 2015)"
         href: articles/CarlssonPetri_2015_liraglutide.html
       - text: "Liraglutide (CarlssonPetri 2021)"
@@ -14900,6 +14904,7 @@ articles:
   - articles/Wu_2026_bosutinib
   - articles/Wu_2026_contezolid
   - articles/Wu_2026_linezolid
+  - articles/Wu_2026_stealth_liposome_skin
   - articles/Wurthwein_2013_caspofungin
   - articles/Wurthwein_2021_pegasparaginase
   - articles/Wurthwein_2025_pegasparaginase
