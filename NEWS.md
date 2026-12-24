@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kapitanov 2021 site-of-action antibody QSP framework ([doi:10.3389/fbinf.2021.731340](https://doi.org/10.3389/fbinf.2021.731340)) -- three deterministic mechanistic target-coverage models (anti-osteopontin, anti-IL-33, GSK3050002/anti-CCL20) for antagonistic antibodies against soluble targets.
+- Add Kovarik 2001 basiliximab ([doi:10.1067/mcp.2001.114887](https://doi.org/10.1067/mcp.2001.114887)) -- adult de novo liver transplant recipients.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
