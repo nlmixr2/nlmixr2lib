@@ -84,6 +84,8 @@ navbar:
         href: articles/Chupradit_2023_abacavir.html
       - text: "Abacavir (Jullien 2005)"
         href: articles/Jullien_2005_abacavir.html
+      - text: "Abacavir (Kang 2026)"
+        href: articles/Kang_2026_abacavir.html
       - text: "Abacavir (Rabie 2020)"
         href: articles/Rabie_2020_abacavir.html
       - text: "Abacavir (Tikiso 2021)"
@@ -16032,6 +16034,7 @@ articles:
   - articles/Kang_2023_pyronaridine_artesunate_hamster_pbpk
   - articles/Kang_2024_pyronaridine_artesunate_interspecies
   - articles/Kang_2025_radotinib
+  - articles/Kang_2026_abacavir
   - articles/Kang_2026_ticagrelor
   - articles/Kanodia_2021_ampreloxetine
   - articles/Kapitanov_2021_site_of_action_qsp

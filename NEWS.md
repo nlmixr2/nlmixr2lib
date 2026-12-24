@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Italia 2026 [177Lu]Lu-PSMA-617 radiopharmaceutical therapy QSP model ([doi:10.1371/journal.pcbi.1013847](https://doi.org/10.1371/journal.pcbi.1013847)) -- mechanistic in silico model for metastatic castration-resistant prostate cancer.
+- Add Kang 2026 abacavir ([doi:10.1128/aac.00702-26](https://doi.org/10.1128/aac.00702-26)) -- HIV-exposed term neonates and children with HIV-1 up to 13 years.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
