@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lesage 2026 deucrictibant PK and bradykinin-challenge PK/PD (Emax inhibition of BK-induced diastolic blood pressure, cardiac output and heart rate changes) ([doi:10.3389/fimmu.2026.1960471](https://doi.org/10.3389/fimmu.2026.1960471)) -- healthy adults.
+- Add Eissing 2027 finerenone population PK, serum-potassium PK/PD and NT-proBNP PK/PD models ([doi:10.1111/dom.71493](https://doi.org/10.1111/dom.71493)) -- adults with heart failure and mildly reduced or preserved ejection fraction (FINEARTS-HF).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

@@ -5046,6 +5046,8 @@ navbar:
         href: articles/Taubert_2018_finafloxacin.html
       - text: "Finerenone (Eissing 2024)"
         href: articles/Eissing_2024_finerenone.html
+      - text: "Finerenone (Eissing 2027)"
+        href: articles/Eissing_2027_finerenone.html
       - text: "Finerenone (Goulooze 2022)"
         href: articles/Goulooze_2022_finerenone.html
       - text: "Finerenone (Snelder 2020)"
@@ -5056,6 +5058,10 @@ navbar:
         href: articles/Goulooze_2022_finerenone_uacr_egfr.html
       - text: "Finerenone egfr (Snelder 2020)"
         href: articles/Snelder_2020_finerenone.html
+      - text: "Finerenone ntprobnp (Eissing 2027)"
+        href: articles/Eissing_2027_finerenone.html
+      - text: "Finerenone potassium (Eissing 2027)"
+        href: articles/Eissing_2027_finerenone.html
       - text: "Finerenone potassium (Snelder 2020)"
         href: articles/Snelder_2020_finerenone.html
       - text: "Finerenone uacr (Goulooze 2022)"
@@ -15247,6 +15253,7 @@ articles:
   - articles/Eichler_2023_cannabidiol_horse
   - articles/Eigenmann_2017_erlotinib_gefitinib_mouse
   - articles/Eissing_2024_finerenone
+  - articles/Eissing_2027_finerenone
   - articles/Ekhart_2008_carboplatin
   - articles/Ekobena_2025_bictegravir
   - articles/Ekstrand_2026_trimethoprim_sulfonamides_dog
