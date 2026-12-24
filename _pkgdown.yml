@@ -2744,6 +2744,8 @@ navbar:
         href: articles/Abbas_2020_sertraline_QTc.html
       - text: "Desmopressin (Agerso 2004)"
         href: articles/Agerso_2004_desmopressin.html
+      - text: "Desmopressin (Buet 2026)"
+        href: articles/Buet_2026_desmopressin.html
       - text: "Desmopressin (Schutte 2018)"
         href: articles/Schutte_2018_desmopressin.html
       - text: "Desmopressin piglet (Gasthuys 2018)"
@@ -11868,6 +11870,7 @@ articles:
   - articles/Budha_2023_tislelizumab
   - articles/Budiansah_2025_dotatate_pbpk
   - articles/Buelga_2005_vancomycin
+  - articles/Buet_2026_desmopressin
   - articles/BuilBruna_2015_lanreotide
   - articles/Bukkems_2021_raltegravir
   - articles/Bukkems_2022_doravirine_placentaperfusion
