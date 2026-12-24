@@ -1799,6 +1799,22 @@ PBPK organ-amount compartments used by mass-balance whole-body PBPK extractions.
 - **Example models:** `Salehi_2025_nicotine_pbpk.R` (founding example).
 - **Notes:** The bare `heart` form is also canonical and is used by the Zhang 2011 / An 2012 bare-organ family; PBPK organ-amount models use the `a_` prefix alongside `a_liver` / `a_kidney` / `a_muscle`.
 
+### a_thyroid (**canonical PBPK thyroid-amount compartment**)
+- **Type:** compartment
+- **Role:** Whole-thyroid organ compartment in mass-balance PBPK extractions, carried as a single perfusion-limited (flow-limited) lump holding the drug amount in the thyroid gland. Flow-limited on `Q_thyroid * (CA - C_thyroid/P_thyroid)`. The thyroid is the endpoint of endocrine-disruptor PBPK models, so the thyroid concentration (`a_thyroid / v_thyroid`) is a reported output alongside blood.
+- **Source aliases:**
+  - `ATHBP` / `CTHBP` / `CVTHBP` -- Bigonne 2025 (deposited Python code and paper Figure 1 / Table 3).
+- **Example models:** `Bigonne_2025_bisphenolA_pbpk.R` (founding example), and its `bisphenolAF` / `bisphenolB` / `bisphenolE` / `bisphenolF` / `bisphenolM` / `bisphenolS` siblings.
+- **Notes:** This is the single-organ, perfusion-limited form and is distinct from the registered diffusion-limited thyroid pair `a_thyroid_blood` + `a_thyroid_tissue` (`Decrane_2023_oxyfluorfen_*.R`), which split the thyroid into a vascular and a tissue sub-compartment exchanging across a permeability-area product. A well-formed member of the enumerated `a_<organ>` amount namespace (alongside `a_gonads`, `a_heart`, `a_spleen`), which is not covered by `pbpkSubCompartmentRegex`, so the organ token needs its own entry even though the family is mature.
+
+### a_breast (**canonical PBPK breast-amount compartment**)
+- **Type:** compartment
+- **Role:** Whole-breast / mammary-tissue organ compartment in mass-balance PBPK extractions, carried as a single perfusion-limited (flow-limited) lump holding the drug amount in female breast tissue. Flow-limited on `Q_breast * (CA - C_breast/P_breast)`, present in female models and paired with the male-only `testes` compartment (one is active per sex). The breast is an endocrine / carcinogenic target for xenoestrogens, so the breast concentration (`a_breast / v_breast`) is a reported output alongside blood.
+- **Source aliases:**
+  - `ABSBP` / `CBSBP` / `CVBSBP` -- Bigonne 2025 (deposited Python code and paper Figure 1 / Figure 4 / Table 3).
+- **Example models:** `Bigonne_2025_bisphenolA_pbpk.R` (founding example), and its `bisphenolAF` / `bisphenolB` / `bisphenolE` / `bisphenolF` / `bisphenolM` / `bisphenolS` siblings.
+- **Notes:** A well-formed member of the enumerated `a_<organ>` amount namespace (alongside `a_gonads`, `a_heart`, `a_spleen`, `a_thyroid`). Distinct from the bare `breast` form (`Forder_2019_*.R`) and the bare `mammary` form (`Zhang_2024_f53b_*`, `Chou_2021_pfos_*`); those shipped via `paper_specific_compartments` and could be migrated to `a_breast` as a separate maintenance task.
+
 ### a_lung (**canonical PBPK lung-amount compartment**)
 - **Type:** compartment
 - **Role:** Perfused lung tissue compartment in mass-balance PBPK extractions, arranged in **parallel** with the other systemic tissues (fed from arterial blood, draining to venous blood). Distinct from `a_pulmonary`, which is the in-series gas-exchange compartment that the whole cardiac output passes through.

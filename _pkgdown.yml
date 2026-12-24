@@ -1248,12 +1248,26 @@ navbar:
         href: articles/MilenkovicGrisic_2024_tumor_dynamics.html
       - text: "BintrafuspAlfa tgi (Liu 2023)"
         href: articles/Liu_2023_bintrafuspAlfa.html
+      - text: "BisphenolA pbpk (Bigonne 2025)"
+        href: articles/Bigonne_2025_bisphenols_pbpk.html
       - text: "BisphenolA pbpk (Karrer 2018)"
         href: articles/Karrer_2018_bisphenols_pbpk.html
+      - text: "BisphenolAF pbpk (Bigonne 2025)"
+        href: articles/Bigonne_2025_bisphenols_pbpk.html
       - text: "BisphenolAF pbpk (Karrer 2018)"
         href: articles/Karrer_2018_bisphenols_pbpk.html
+      - text: "BisphenolB pbpk (Bigonne 2025)"
+        href: articles/Bigonne_2025_bisphenols_pbpk.html
+      - text: "BisphenolE pbpk (Bigonne 2025)"
+        href: articles/Bigonne_2025_bisphenols_pbpk.html
+      - text: "BisphenolF pbpk (Bigonne 2025)"
+        href: articles/Bigonne_2025_bisphenols_pbpk.html
       - text: "BisphenolF pbpk (Karrer 2018)"
         href: articles/Karrer_2018_bisphenols_pbpk.html
+      - text: "BisphenolM pbpk (Bigonne 2025)"
+        href: articles/Bigonne_2025_bisphenols_pbpk.html
+      - text: "BisphenolS pbpk (Bigonne 2025)"
+        href: articles/Bigonne_2025_bisphenols_pbpk.html
       - text: "BisphenolS pbpk (Karrer 2018)"
         href: articles/Karrer_2018_bisphenols_pbpk.html
       - text: "Bitopertin (Rognas 2025)"
@@ -11778,6 +11792,7 @@ articles:
   - articles/Bienert_2020_propofol_fentanyl
   - articles/Bienert_2025_sufentanil
   - articles/Biesdorf_2026_cofetuzumabPelidotin
+  - articles/Bigonne_2025_bisphenols_pbpk
   - articles/Bihorel_2017_LY2510924
   - articles/Bihorel_2021_BMS986166
   - articles/Bihorel_2023_molnupiravir

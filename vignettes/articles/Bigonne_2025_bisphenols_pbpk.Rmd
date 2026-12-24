@@ -1,0 +1,482 @@
+---
+title: "Bisphenol A and six analogs whole-body PBK (Bigonne 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bisphenol A and six analogs whole-body PBK (Bigonne 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 90
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+library(PKNCA)
+```
+
+# Model and source
+
+* Citation: Bigonne H, Rolof A, Potapova I, Sturla SJ, Aichinger G. (2025).
+  Human Internal Exposures of Bisphenol A and Six Data-Poor Analogs Predicted by
+  Physiologically Based Kinetic Models with Multimodal Parametrization.
+  *Environmental Science & Technology* 59(39):20919-20930.
+* Article: <https://doi.org/10.1021/acs.est.5c00513> (PMCID PMC12509328).
+* Deposited code and parameter tables:
+  <https://gitlab.ethz.ch/eth_toxlab/pbk_model_bisphenol_analogs> (commit `7c52c806`,
+  MIT licence). The model was transcribed from the authors' Python / `scipy.odeint`
+  implementation, which outranks the paper text for structural detail.
+
+Bisphenol A (BPA) is a high-production-volume endocrine disruptor; BPAF, BPB,
+BPE, BPF, BPM and BPS are the structural analogs increasingly used to replace it.
+This paper builds one common whole-body physiologically based kinetic (PBK) model
+for all seven bisphenols and their glucuronide metabolites, parametrised without
+in-vivo human data (QSAR partition coefficients, in-vitro glucuronidation
+kinetics, and a rat-to-human extrapolated enterohepatic-circulation rate). Each
+model is solved for four human physiological standards -- adult man, adult woman,
+male child (5 y) and male toddler (1 y) -- to predict internal concentrations in
+blood, thyroid, testes (males) and breast (females) after oral exposure.
+
+Seven model files are packaged, one per bisphenol, matching the authors' common
+structure:
+
+```{r models}
+bps <- c("bisphenolA", "bisphenolAF", "bisphenolB", "bisphenolE", "bisphenolF", "bisphenolM", "bisphenolS")
+mods <- setNames(
+  lapply(bps, function(b) nlmixr2lib::readModelDb(paste0("Bigonne_2025_", b, "_pbpk"))),
+  c("BPA", "BPAF", "BPB", "BPE", "BPF", "BPM", "BPS")
+)
+mw <- c(BPA = 228.12, BPAF = 336.06, BPB = 242.32, BPE = 214.26, BPF = 200.24, BPM = 346.47, BPS = 250.27)
+```
+
+All seven share one 19-compartment ODE structure and the chemical-independent
+physiology; they differ in molecular weight, tissue:blood partition coefficients,
+glucuronidation kinetics (Michaelis-Menten for BPA / BPF / BPS, substrate
+inhibition for BPAF / BPB / BPE / BPM) and the enterohepatic-circulation rate
+`ehcr`. All are **deterministic typical-value simulators**: the paper reports no
+between-subject variance and no residual-error model, so none of the files
+carries `eta*` or residual-error terms. The paper's uncertainty bands come from
+Monte-Carlo resampling of the physiological and kinetic parameters, demonstrated
+below; inventing `eta`/`sigma` variances would be fabrication.
+
+# Population and physiology
+
+The reference physiology encoded in every file is the adult man (`WT = 73`,
+`SEXF = 0`). The four physiological standards (Table S2 / deposited
+`physiology_parameters.csv`) are reproduced here and applied by overriding the
+`fv_*` volume fractions, `fq_*` flow fractions and the whole-body scalars at
+solve time.
+
+```{r physiology}
+# Table S2 / physiology_parameters.csv: fractions of body weight (fv_*),
+# fractions of cardiac output (fq_*), and whole-body scalars. Columns are the
+# four physiological standards.
+phys_tab <- tibble::tribble(
+  ~param,     ~man,          ~woman,         ~child,        ~toddler,
+  "WT",        73,            60,             19,            10,
+  "SEXF",      0,             1,              0,             0,
+  "height_m",  1.76,          1.63,           1.09,          0.76,
+  "co",        6.5,           5.9,            3.4,           1.2,
+  "sasi",      2917.5,        2709.1,         1771.3,        1250.3,
+  "sali",      107.8,         107.8,          73.5,          58.8,
+  "ttransi",   40,            52,             38,            36,
+  "gest",      11.8,          11.8,           11.8,          11.8,
+  "gfrc",      125,           125,            125,           125,
+  "sfg",       1,             1,              0.64,          0.64,
+  "fv_liver",  0.032,         0.02983,        0.037,         0.038,
+  "fv_rapidly_perfused", 0.027, 0.025825,     0.028,         0.028,
+  "fv_slowly_perfused",  0.556, 0.433041667,  0.438,         0.316,
+  "fv_fat",    0.204,         0.305525,       0.193,         0.234,
+  "fv_skin",   0.047,         0.040283333,    0.032,         0.037,
+  "fv_brain",  0.021,         0.022446667,    0.07,          0.096,
+  "fv_testes", 0.0005,        0.0005,         0.0001,        0.0002,
+  "fv_breast", 0.008333333,   0.008333333,    0.008333333,   0.008333333,
+  "fv_thyroid",0.0003,        0.000322333,    0.0002,        0.0002,
+  "fv_plasma", 0.07260274,    0.065,          0.073684211,   0.05,
+  "fv_gut_lumen", 0.00890411, 0.01,           0.011421053,   0.0173,
+  "fv_gut",    0.013972603,   0.016,          0.017894737,   0.0135,
+  "fv_kidney", 0.006,         0.006,          0.007,         0.008,
+  "fq_liver",  0.065,         0.065,          0.065,         0.065,
+  "fq_fat",    0.05,          0.085,          0.05,          0.05,
+  "fq_rapidly_perfused", 1.23, 1.22,          1.23,          1.23,
+  "fq_slowly_perfused",  0.22, 0.17,          0.22,          0.22,
+  "fq_skin",   0.05,          0.05,           0.05,          0.05,
+  "fq_gut",    0.14,          0.16,           0.14,          0.14,
+  "fq_brain",  0.12,          0.12,           0.12,          0.12,
+  "fq_breast", 0.004,         0.004,          0.004,         0.004,
+  "fq_testes", 0.0005,        0.0005,         0.0005,        0.0005,
+  "fq_thyroid",0.015,         0.015,          0.015,         0.015,
+  "fq_kidney", 0.19,          0.17,           0.19,          0.19
+)
+# Per-meal oral dose (ng/kg bw): single-dose scenarios 5-8 (Table 1).
+dose_ngkg <- c(man = 336, woman = 389, child = 818, toddler = 869)
+
+# Build the named parameter-override vector for one standard. fv_testes and
+# fv_breast are kept > 0 (the woman row carries no testes and the male rows
+# carry no breast, but SEXF -- not a zero volume -- gates which organ is
+# perfused; a zero volume would divide by zero in the inactive organ).
+phys_params <- function(standard) {
+  v <- setNames(phys_tab[[standard]], phys_tab$param)
+  v
+}
+knitr::kable(phys_tab, caption = "Table S2 physiology for the four standards (man = reference ini defaults).")
+```
+
+```{r solve-helpers}
+# Deterministic single-dose solve of one model/standard over 48 h.
+solve_single <- function(mod, standard, drug) {
+  p <- phys_params(standard)
+  WT <- p[["WT"]]
+  dose_nmol <- dose_ngkg[[standard]] * WT / mw[[drug]]
+  ev <- rxode2::et(amt = dose_nmol, cmt = "stomach") |>
+    rxode2::et(seq(0, 48, by = 0.1))
+  d <- rxode2::rxSolve(mod, ev, params = p, returnType = "data.frame", atol = 1e-9, rtol = 1e-9)
+  d$standard <- standard
+  d$drug <- drug
+  d
+}
+
+# Deterministic repeated-dose solve (3 meals/day for 4 days, 96 h). Doses at the
+# meal times of the deposited code; each meal is one third of the daily intake.
+meal_times <- c(0, 6, 12, 24, 30, 36, 48, 54, 60, 72, 78, 84)
+solve_repeated <- function(mod, standard, drug) {
+  p <- phys_params(standard)
+  WT <- p[["WT"]]
+  dose_nmol <- (dose_ngkg[[standard]] / 3) * WT / mw[[drug]]
+  ev <- rxode2::et(amt = dose_nmol, cmt = "stomach", time = meal_times) |>
+    rxode2::et(seq(0, 96, by = 0.2))
+  d <- rxode2::rxSolve(mod, ev, params = p, returnType = "data.frame", atol = 1e-9, rtol = 1e-9)
+  d$standard <- standard
+  d$drug <- drug
+  d
+}
+```
+
+# Source trace
+
+Every structural equation and parameter is traced to the paper or the deposited
+code. The `ini()` comments in each model file carry the per-value provenance;
+the table below summarises the equation-level sources.
+
+```{r source-trace, echo = FALSE}
+src <- tibble::tribble(
+  ~Quantity, ~Source,
+  "19-compartment flow-limited ODE structure", "Deposited Python `model()`; paper Figure 1",
+  "Physiological volumes/flows (4 standards)", "Table S2 / physiology_parameters.csv",
+  "Tissue:blood partition coefficients, fu", "Table S5 / molecule_parameters.csv",
+  "Hepatic glucuronidation Km, Vmax, Ksi", "Table S9 (S9) or Karrer 2018 microsomes (BPAF/BPF/BPS)",
+  "Enterohepatic circulation rate EHCr", "Table S10 (man values; woman differs)",
+  "UGT2B15 ontogeny factor SFg", "Table S2 (man/woman 1; child/toddler 0.64)",
+  "Intestinal uptake ka (permeability QSAR)", "Deposited `data_scaler`; Kamiya 2020 / Sun 2002",
+  "Gastric emptying, transit, GFR scaling", "Deposited `data_scaler`; Table S2"
+)
+knitr::kable(src, caption = "Equation-level source trace.")
+```
+
+# Model evaluation (Table 2): BPA and BPS blood kinetics
+
+The paper evaluates the model against human toxicokinetic data: BPA at
+30 ug/kg bw (Teeguarden 2015, man) and BPS at 8.75 ug/kg bw (Oh 2018, adult).
+The present-model values in Table 2 are **medians of 10,000 Monte-Carlo
+simulations**; we first reproduce them with the deterministic typical-value
+solve, then with a Monte-Carlo resampling below.
+
+```{r eval-table2}
+nca_of <- function(d, conc) {
+  t <- d$time
+  c <- d[[conc]]
+  cmax <- max(c)
+  tmax <- t[which.max(c)]
+  auc <- sum(diff(t) * (head(c, -1) + tail(c, -1)) / 2) # nM*h
+  c(cmax = cmax, tmax = tmax, auc = auc)
+}
+
+# BPA man, single 30 ug/kg (scenario 3)
+WTm <- 73
+ev_bpa <- rxode2::et(amt = 30 * WTm / mw[["BPA"]] * 1000, cmt = "stomach") |>
+  rxode2::et(seq(0, 48, by = 0.05))
+d_bpa <- rxode2::rxSolve(mods[["BPA"]], ev_bpa, params = phys_params("man"),
+  returnType = "data.frame", atol = 1e-9, rtol = 1e-9)
+
+# BPS adult (man physiology), single 8.75 ug/kg (scenario 4)
+ev_bps <- rxode2::et(amt = 8.75 * WTm / mw[["BPS"]] * 1000, cmt = "stomach") |>
+  rxode2::et(seq(0, 48, by = 0.05))
+d_bps <- rxode2::rxSolve(mods[["BPS"]], ev_bps, params = phys_params("man"),
+  returnType = "data.frame", atol = 1e-9, rtol = 1e-9)
+
+tab2 <- tibble::tribble(
+  ~Analyte,                 ~Metric,          ~`Typical value`, ~`Present model (Table 2, MC median)`,
+  "BPA blood",              "Cmax (nM)",      nca_of(d_bpa, "Cc")[["cmax"]],         0.27,
+  "BPA blood",              "tmax (h)",       nca_of(d_bpa, "Cc")[["tmax"]],         0.70,
+  "BPA blood",              "AUC (nM*h)",     nca_of(d_bpa, "Cc")[["auc"]],          3.97,
+  "BPA glucuronide blood",  "Cmax (nM)",      nca_of(d_bpa, "Cblood_gluc")[["cmax"]], 228,
+  "BPA glucuronide blood",  "AUC (nM*h)",     nca_of(d_bpa, "Cblood_gluc")[["auc"]], 1036,
+  "BPS blood",              "Cmax (nM)",      nca_of(d_bps, "Cc")[["cmax"]],         14.1,
+  "BPS blood",              "AUC (nM*h)",     nca_of(d_bps, "Cc")[["auc"]],          163,
+  "BPS glucuronide blood",  "Cmax (nM)",      nca_of(d_bps, "Cblood_gluc")[["cmax"]], 29.2,
+  "BPS glucuronide blood",  "AUC (nM*h)",     nca_of(d_bps, "Cblood_gluc")[["auc"]], 191.3
+) |>
+  dplyr::mutate(`Typical value` = signif(`Typical value`, 3),
+                `ratio (typ/MC)` = signif(`Typical value` / `Present model (Table 2, MC median)`, 2))
+knitr::kable(tab2, caption = "Table 2 reproduction. The paper's AUC column is headed nM*day but its tabulated present-model values correspond to the nM*h integral (matched here).")
+```
+
+The deterministic typical-value Cmax and AUC reproduce Table 2 within the
+Monte-Carlo interquartile spread (BPA AUC and BPS Cmax/AUC within a few percent).
+BPA `tmax` is slower here (~1.6 h) than the printed Table 2 value (0.70 h): the
+deposited `data_scaler` applies a `WT^-0.25` allometric factor to the
+gastric-emptying rate constant, turning the 11.8 min gastric half-time into an
+effective 34.5 min for a 73 kg man and delaying the peak. The printed 0.70 h
+matches gastric emptying *without* that factor. Per the policy that the authors'
+published code outranks the printed text, the deposited form (with the factor) is
+kept; Cmax, AUC and the glucuronide reproduce the printed values closely, and the
+Monte-Carlo median tmax below (~1.5 h) confirms the offset is structural, not a
+sampling artefact. BPS `tmax` (~2.0 h) matches its printed value (2.15 h).
+
+```{r eval-assert, echo = FALSE}
+r_bpa <- nca_of(d_bpa, "Cc")
+r_bpag <- nca_of(d_bpa, "Cblood_gluc")
+r_bps <- nca_of(d_bps, "Cc")
+stopifnot(
+  # Structural: a mis-transcribed clearance/dose/unit (e.g. the S9-vs-microsome
+  # Vmax scaling) would move these by orders of magnitude.
+  abs(r_bpa[["auc"]] / 3.97 - 1) < 0.25,
+  abs(r_bpag[["cmax"]] / 228 - 1) < 0.35,
+  abs(r_bps[["cmax"]] / 14.1 - 1) < 0.35,
+  abs(r_bps[["auc"]] / 163 - 1) < 0.35
+)
+```
+
+## Monte-Carlo band (resampling the sensitive parameters)
+
+The paper's reported intervals are the first and third quartiles of 10,000
+Monte-Carlo simulations that resample the sensitive parameters (Table S8). We
+reproduce a 200-subject version for BPA (man), resampling the parameters the
+local sensitivity analysis flagged (body weight, cardiac output, liver volume
+and flow, glucuronidation Vmax and Km, and the enterohepatic rate) with their
+Table S8 coefficients of variation and distributions.
+
+```{r mc-bpa}
+set.seed(20250101)
+rxode2::rxSetSeed(20250101)
+n_mc <- 200
+rlN <- function(n, mean, cv) rlnorm(n, log(mean) - 0.5 * log(1 + cv^2), sqrt(log(1 + cv^2))) # lognormal
+rNn <- function(n, mean, cv) rnorm(n, mean, mean * cv)                                       # normal
+pman <- phys_params("man")
+mc <- data.frame(
+  id = seq_len(n_mc),
+  WT = rlN(n_mc, 73, 0.20),       # Table S8 lognormal CV 20%
+  co = rNn(n_mc, 6.5, 0.22),      # normal CV 22%
+  fv_liver = rNn(n_mc, 0.032, 0.25),
+  fq_liver = rNn(n_mc, 0.065, 0.32),
+  vmax_liver_gluc = rlN(n_mc, 4.058, 0.50),
+  km_liver_gluc = rlN(n_mc, 13100, 0.20),
+  ehcr = pmin(pmax(rlN(n_mc, 0.67, 0.59), 0), 1) # EHCr constrained to [0,1] (paper)
+)
+# carry the remaining man physiology unchanged (constant across subjects)
+for (nm in setdiff(names(pman), names(mc))) mc[[nm]] <- pman[[nm]]
+# per-subject oral dose (30 ug/kg * that subject's WT), observations shared
+ev_mc <- do.call(rbind, lapply(seq_len(n_mc), function(i) {
+  e <- as.data.frame(
+    rxode2::et(amt = 30 * mc$WT[i] / mw[["BPA"]] * 1000, cmt = "stomach") |>
+      rxode2::et(seq(0, 48, by = 0.1))
+  )
+  e$id <- i
+  e
+}))
+d_mc <- rxode2::rxSolve(mods[["BPA"]], ev_mc, params = mc, returnType = "data.frame",
+  atol = 1e-8, rtol = 1e-8)
+mc_summary <- d_mc |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    cmax = max(Cc),
+    tmax = time[which.max(Cc)],
+    cmax_g = max(Cblood_gluc),
+    .groups = "drop"
+  )
+mc_tab <- tibble::tribble(
+  ~Metric,            ~`MC median (model)`,                           ~`Q1`,                                       ~`Q3`,                                       ~`Table 2`,
+  "BPA Cmax (nM)",     median(mc_summary$cmax),                       quantile(mc_summary$cmax, .25),             quantile(mc_summary$cmax, .75),             "0.27 (0.15-0.47)",
+  "BPA tmax (h)",      median(mc_summary$tmax),                       quantile(mc_summary$tmax, .25),             quantile(mc_summary$tmax, .75),             "0.70 (0.61-0.93)",
+  "BPAg Cmax (nM)",    median(mc_summary$cmax_g),                     quantile(mc_summary$cmax_g, .25),           quantile(mc_summary$cmax_g, .75),           "228 (168-297)"
+) |>
+  dplyr::mutate(dplyr::across(c(`MC median (model)`, Q1, Q3), ~signif(.x, 3)))
+knitr::kable(mc_tab, caption = "Monte-Carlo (200 subjects) reproduction of the Table 2 present-model medians and interquartile ranges for BPA (man).")
+```
+
+# PKNCA non-compartmental check (BPA, man)
+
+A non-compartmental analysis of the deterministic BPA blood profile confirms the
+Cmax / Tmax / AUC used above.
+
+```{r pknca}
+conc_df <- data.frame(id = 1L, time = d_bpa$time, Cc = d_bpa$Cc) |>
+  dplyr::filter(!is.na(Cc))
+if (!any(conc_df$time == 0)) {
+  conc_df <- dplyr::bind_rows(data.frame(id = 1L, time = 0, Cc = 0), conc_df) |>
+    dplyr::distinct(id, time, .keep_all = TRUE) |>
+    dplyr::arrange(time)
+}
+o_conc <- PKNCA::PKNCAconc(conc_df, Cc ~ time | id)
+d_intervals <- PKNCA::PKNCAdata(
+  o_conc,
+  intervals = data.frame(start = 0, end = 48, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+)
+res <- suppressMessages(PKNCA::pk.nca(d_intervals))
+nca_tab <- as.data.frame(res$result)[, c("PPTESTCD", "PPORRES")]
+knitr::kable(nca_tab, caption = "PKNCA summary of the BPA (man) blood profile.", row.names = FALSE)
+```
+
+# Internal exposure profiles (Figure 3): blood, thyroid, testes in the man model
+
+Figure 3 shows the predicted concentration profiles of the seven bisphenols in
+blood, thyroid and testes of the man model after single and repeated
+environmentally relevant oral doses.
+
+```{r fig3, fig.height = 7}
+drugs <- names(mods)
+single_man <- dplyr::bind_rows(lapply(drugs, function(dn) solve_single(mods[[dn]], "man", dn)))
+rep_man <- dplyr::bind_rows(lapply(drugs, function(dn) solve_repeated(mods[[dn]], "man", dn)))
+
+long_organ <- function(d, scenario) {
+  d |>
+    dplyr::select(time, drug, blood = Cc, thyroid = Cthyroid, testes = Ctestes) |>
+    tidyr::pivot_longer(c(blood, thyroid, testes), names_to = "organ", values_to = "conc") |>
+    dplyr::mutate(scenario = scenario, conc_pM = conc * 1000)
+}
+fig3_df <- dplyr::bind_rows(
+  long_organ(single_man, "single dose (48 h)"),
+  long_organ(rep_man, "repeated dose (96 h)")
+)
+ggplot(fig3_df, aes(time, conc_pM, colour = drug)) +
+  geom_line(linewidth = 0.5) +
+  facet_grid(organ ~ scenario, scales = "free") +
+  labs(x = "time (h)", y = "concentration (pM)", colour = "bisphenol",
+       title = "Man model: blood, thyroid and testes (replicates Figure 3 of Bigonne 2025)") +
+  theme_bw(base_size = 10)
+```
+
+# Breast exposure (Figure 4): the woman model
+
+Figure 4 shows the predicted breast concentrations of the seven bisphenols in the
+woman model. Here `SEXF = 1`, so the breast compartment is perfused and the
+testes compartment is inactive.
+
+```{r fig4}
+single_woman <- dplyr::bind_rows(lapply(drugs, function(dn) solve_single(mods[[dn]], "woman", dn)))
+rep_woman <- dplyr::bind_rows(lapply(drugs, function(dn) solve_repeated(mods[[dn]], "woman", dn)))
+fig4_df <- dplyr::bind_rows(
+  single_woman |> dplyr::transmute(time, drug, conc_pM = Cbreast * 1000, scenario = "single dose (48 h)"),
+  rep_woman |> dplyr::transmute(time, drug, conc_pM = Cbreast * 1000, scenario = "repeated dose (96 h)")
+)
+ggplot(fig4_df, aes(time, conc_pM, colour = drug)) +
+  geom_line(linewidth = 0.5) +
+  facet_wrap(~scenario, scales = "free") +
+  labs(x = "time (h)", y = "breast concentration (pM)", colour = "bisphenol",
+       title = "Woman model: breast tissue (replicates Figure 4 of Bigonne 2025)") +
+  theme_bw(base_size = 10)
+```
+
+```{r fig4-check, echo = FALSE}
+# Structural sanity: the woman model perfuses the breast (non-zero) and leaves
+# the testes inactive (exactly zero); no NaN anywhere.
+stopifnot(
+  all(is.finite(single_woman$Cbreast)),
+  max(single_woman$Cbreast) > 0,
+  max(single_woman$Ctestes) == 0,
+  all(is.finite(single_man$Ctestes)),
+  max(single_man$Cbreast) == 0
+)
+```
+
+# Highest repeated-dose Cmax per organ (Table 3)
+
+Table 3 reports, per bisphenol, the highest repeated-dose Cmax across the four
+human models in each key organ. The ordering the paper highlights -- BPM and
+BPAF accumulating in thyroid and breast despite low blood levels, BPS highest in
+blood -- is reproduced by the typical-value man/woman solves below (the paper's
+values are MC medians across all four models, so magnitudes differ but the
+qualitative ranking holds).
+
+```{r table3}
+rep_all <- dplyr::bind_rows(
+  dplyr::bind_rows(lapply(drugs, function(dn) solve_repeated(mods[[dn]], "man", dn))) |>
+    dplyr::mutate(sex = "man"),
+  dplyr::bind_rows(lapply(drugs, function(dn) solve_repeated(mods[[dn]], "woman", dn))) |>
+    dplyr::mutate(sex = "woman")
+)
+t3 <- rep_all |>
+  dplyr::group_by(drug) |>
+  dplyr::summarise(
+    `blood Cmax (pM)` = round(max(Cc) * 1000, 1),
+    `thyroid Cmax (pM)` = round(max(Cthyroid) * 1000, 1),
+    `testes Cmax (pM, man)` = round(max(Ctestes[sex == "man"]) * 1000, 1),
+    `breast Cmax (pM, woman)` = round(max(Cbreast[sex == "woman"]) * 1000, 1),
+    .groups = "drop"
+  ) |>
+  dplyr::arrange(dplyr::desc(`blood Cmax (pM)`))
+knitr::kable(t3, caption = "Typical-value repeated-dose Cmax per organ (cf. Table 3, which reports MC medians across all four models).")
+```
+
+# Assumptions, deviations and errata
+
+* **Deterministic typical-value model.** The paper reports no between-subject
+  variance or residual-error model, so the files carry no `eta*`/`sigma` terms.
+  The paper's uncertainty is Monte-Carlo parameter resampling (Table S8),
+  demonstrated above rather than encoded as IIV.
+* **Reference physiology and overrides.** The `ini()` defaults are the adult man.
+  The woman, child and toddler standards are applied by overriding the `fv_*`,
+  `fq_*` and whole-body scalars from Table S2 (reproduced in the physiology
+  table). `gfrc` and `gest` are conserved across all human models, and the male
+  blood-flow fractions are conserved for child and toddler (Table S2 footnotes).
+* **Sex-specific organs.** The testes (males) and breast (females) share the
+  structure; `SEXF` gates which is perfused (`sex_m = 1 - SEXF` on the testes
+  flows, `SEXF` on the breast flows), exactly as the deposited code's male/female
+  branch. `fv_testes` and `fv_breast` are kept strictly positive even for the
+  sex that lacks the organ, because the flow gating (not a zero volume) is what
+  makes the organ absent; a zero volume would divide by zero in the inactive
+  organ. The woman row's deposited testes volume of 0 is therefore replaced by a
+  positive standby value, which does not affect the woman's results (the testes
+  flow is gated to 0).
+* **Glucuronidation Vmax scaling.** The S9-measured bisphenols (BPA, BPB, BPE,
+  BPM) scale `vmax` by liver mass, 60 min/h, the S9 content (107.3 mg/g) and the
+  ontogeny factor; the microsome-sourced bisphenols (BPAF, BPF, BPS) use the
+  deposited per-gram-liver `vmax` scaled by liver mass and the ontogeny factor
+  only (Karrer 2018 microsome kinetics, deposited `data_scaler`). This matters:
+  applying the S9 scaling to a microsome `vmax` would overpredict hepatic
+  clearance by ~6000-fold.
+* **AUC units.** Table 2 heads its AUC column "nM x day", but the tabulated
+  present-model values correspond to the nM*h time integral (the BPA and BPS
+  reproductions match on that basis); the vignette reports nM*h.
+* **tmax and the gastric-emptying allometry.** The deposited `data_scaler`
+  scales the gastric-emptying rate constant by `WT^-0.25`
+  (`KST = -ln(0.5) / (GEst/60) / BW^0.25`), which turns the 11.8 min gastric
+  half-time (`GEst`) into an effective 34.5 min for a 73 kg man and drives BPA
+  `tmax` to ~1.5-1.6 h in both the typical-value and Monte-Carlo solves. The
+  paper's printed Table 2 tmax for BPA (0.70 h) instead matches gastric emptying
+  *without* that allometric factor. This is an internal inconsistency between the
+  deposited code and the printed table; per the standing policy that published
+  model code outranks the printed text, the deposited form (with the factor) is
+  kept here. It affects only the absorption-phase timing: Cmax, AUC and the
+  glucuronide metrics reproduce the printed Table 2 values closely, and BPS tmax
+  (~2.0 h) matches its printed value (2.15 h).
+* **EHCr.** The man values (Table S10) are the `ini()` defaults; the woman values
+  are slightly higher (BPA 0.68, BPAF/BPM 0.89, etc.) and child/toddler reuse the
+  man value. The woman EHCr is noted per file but not overridden in the figures
+  above for simplicity; override `ehcr` alongside the physiology to match the
+  paper's woman predictions exactly.
+* **Dose.** External ng/kg (or ug/kg) intakes are converted to the nmol dosed
+  into the stomach via `dose_nmol = dose_ng_per_kg * WT / MW`. Repeated dosing is
+  three equal meals per day at the deposited meal times over 96 h.
+* **Not represented.** Intestinal and sulfo-conjugation, dermal exposure, and
+  tissues beyond those listed were excluded by the authors for lack of
+  compound-specific data; they are therefore absent here.

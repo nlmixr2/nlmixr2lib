@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Bigonne 2025 bisphenol A and six analogs (BPAF, BPB, BPE, BPF, BPM, BPS) whole-body PBK ([doi:10.1021/acs.est.5c00513](https://doi.org/10.1021/acs.est.5c00513)) -- four human physiological standards (adult man/woman, male child/toddler) after oral exposure (ratifies the `a_thyroid` and `a_breast` PBPK organ-amount compartments).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
