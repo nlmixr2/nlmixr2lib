@@ -1174,6 +1174,14 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Bender_2024_mosunetuzumab.R` (founding example; `lcl_exp_thalf = log(16.3)` days from CLbase 1.08 to CLss 0.584 L/day, with a BLOCK(2) IIV `etalcl_exp_inf + etalcl_exp_thalf ~ c(0.0343, -0.0892, 0.739)`).
 - **Notes:** Maintainers' ruling 2026-12-02 (sidecar maint-tvcl-names request-001 q1). Use it where the source estimated the half-life, so the printed estimate, its IIV and any covariance with another eta keep the published values and signs; converting to `lcl_exp_kdes = log(log(2) / thalf)` gives the same curves but flips the sign of a covariance with the half-life eta. A source that estimated the rate uses `lcl_exp_kdes`, and a source that printed a half-life with no random effect on it may use either (Wojciechowski 2022 and O'Hanlon 2024 use `lcl_exp_kdes`).
 
+### lrbase_exp_emax, lrbase_exp_thalf (**canonical log-transformed asymptote and half-life of an additive exponential time trend on a PD baseline**)
+- **Type:** log-transformed-pk
+- **Role:** An additive exponential drift of a PD baseline toward a plateau over time on treatment, `baseline(t) = baseline + rbase_exp_emax * (1 - exp(-log(2) / rbase_exp_thalf * t))`, where `rbase_exp_emax = exp(lrbase_exp_emax)` is the ADDITIVE asymptotic increase in the baseline's own units and `rbase_exp_thalf = exp(lrbase_exp_thalf)` is the half-life of the approach (time). The `_exp_` member of the time-drift family carried on a baseline rather than a clearance, and using the `_emax` magnitude token (as `lcl_time_emax` does) because the plateau is an additive amount, not the asymptote-to-baseline ratio that `_finf` / `_famp` name.
+- **Source aliases:**
+  - `QTcss`, `T1/2` -- Abdelwahab 2026 Table 2 'Time effect model parameters' (6.33 ms, 1.04 weeks); the paper's local symbols for the secular-trend plateau and its half-life.
+- **Example models:** `Abdelwahab_2026_bedaquiline_pretomanid_clofazimine.R` (founding example; secular trend adding up to 6.33 ms to baseline QTcF with a 1.04-week half-life over the treatment course, log-normal IIV `etalrbase_exp_emax` on the plateau).
+- **Notes:** Chosen over the paper-local `lqtcss` / `lthalf_qtcss` so the name generalises to any additive baseline drift rather than being QTc-specific. Distinct from [[lcl_exp_finf]] / [[lcl_exp_thalf]], which describe a MULTIPLICATIVE change of a clearance toward a ratio of its starting value; here the drift is an additive amount on a baseline level and the asymptote has the baseline's units. The half-life is carried on whatever time unit the source estimated (weeks in Abdelwahab 2026); convert the model clock to that unit inside `model()`.
+
 ### lvc_pna_kdes (**canonical log-transformed postnatal-age decay-rate constant of a birth excess in volume**)
 - **Type:** log-transformed-pk
 - **Role:** Log-scale first-order rate constant, per unit of POSTNATAL AGE, at which a fractional excess of the central volume present at birth decays toward the mature value: `vc(PNA) = vc * (1 + vc_pna_famp * exp(-vc_pna_kdes * PNA))` (1 / day of postnatal age in the founding model). `log(2) / vc_pna_kdes` is the half-time of the birth effect.
@@ -2499,13 +2507,14 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Carreno_2025_linerixibat.R` (founding example; 8-h and 12-h harmonics on serum C4 synthesis).
 - **Notes:** Extends the `<param>_circ_famp_<qualifier>` family of [[cl_circ_famp_day]] to a production rate and to a numbered multi-harmonic rhythm: the `_<n>` suffix numbers harmonics in the order the source lists them, not by period. Linear (never log-transformed) because the amplitudes are fractions estimated on the natural scale and may be signed. Distinct from `lamp` / `ltacro`, which carry an ABSOLUTE amplitude in the state's units on a single 24-h cosine. A single-harmonic rhythm on `kin` drops the number (`kin_circ_famp`, `tacro`).
 
-### tacro1, tacro2 (**canonical bare acrophases of a multi-harmonic cosine rhythm**)
+### tacro1, tacro2, tacro3 (**canonical bare acrophases of a multi-harmonic cosine rhythm**)
 - **Type:** paper-named-param
-- **Role:** Acrophase (time units; the time at which harmonic `<n>` peaks, measured on the model's own time axis) of harmonic `<n>` of a multi-harmonic cosine rhythm, paired with the amplitude `<param>_circ_famp<n>`. Numbered members of the `tacro` family for a rhythm with more than one harmonic.
+- **Role:** Acrophase (time units; the time at which harmonic `<n>` peaks) of harmonic `<n>` of a multi-harmonic cosine rhythm, paired with the amplitude `<param>_circ_famp<n>`. Numbered members of the `tacro` family for a rhythm with more than one harmonic. The time origin is the model's time axis unless the model says otherwise; when the rhythm is driven by the wall-clock covariate `TCLOCK`, the acrophases are hours since midnight.
 - **Source aliases:**
   - `Tpeak`, `Tpeak2` / `Acrophase1`, `Acrophase2` -- Carreno 2025 Supplementary Equation 1 and Table 2 (5.77 h and 21.7 h).
-- **Example models:** `Carreno_2025_linerixibat.R` (founding example).
-- **Notes:** Carried on the linear scale because the source estimates them untransformed; use `ltacro<n>` if a future paper estimates them on the log scale. An acrophase longer than its harmonic's period, such as Carreno 2025's 21.7 h on a 12-h harmonic, is equivalent to the acrophase modulo the period; keep the printed value so it matches the source table. The time origin is the model's time axis (for Carreno 2025, time after the first dose), not clock time, unless the model says otherwise.
+  - `24-h / 12-h / 6-h cycle acrophase` -- Abdelwahab 2026 Table 2 (3.32, 3.54, 5.14 h since midnight for the three QTcF harmonics).
+- **Example models:** `Carreno_2025_linerixibat.R` (founding example; `tacro1`, `tacro2` on serum C4 synthesis), `Abdelwahab_2026_bedaquiline_pretomanid_clofazimine.R` (`tacro1`, `tacro2`, `tacro3` of the three-harmonic diurnal rhythm on baseline QTcF, driven by `TCLOCK`).
+- **Notes:** Carried on the linear scale because the source estimates them untransformed; use `ltacro<n>` if a future paper estimates them on the log scale. An acrophase longer than its harmonic's period, such as Carreno 2025's 21.7 h on a 12-h harmonic, is equivalent to the acrophase modulo the period; keep the printed value so it matches the source table. Extended from `tacro1, tacro2` to a third harmonic with the Abdelwahab 2026 QTcF model; a model with more harmonics continues the numbering.
 
 ### e_rbase_kin_circ_famp1 (**canonical linear effect of the individual baseline on a circadian fractional amplitude**)
 - **Type:** paper-named-param
@@ -2521,7 +2530,15 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Source aliases:**
   - `theta A,P` / 'amplitude' -- Bienert 2010 Eq. 7 and Table 4 (0.048 for heart rate, 0.00326 for body temperature), quoted in the Results as a percentage of the mesor.
 - **Example models:** `Bienert_2010_heartRate.R` (founding example; `rbase_circ_famp = 0.048`), `Bienert_2010_bodyTemperature.R` (`rbase_circ_famp = 0.00326`).
-- **Notes:** The single-harmonic member, on a baseline level, of the `<param>_circ_famp` family of [[cl_circ_famp_day]] and [[kin_circ_famp1]] (with `kin_circ_famp2`); the `cl_circ_famp_day` entry names the biomarker-baseline generalisation. Linear because the amplitude is a signed fraction estimated on the natural scale. Distinct from `lamp`, which carries an ABSOLUTE amplitude in the state's own units.
+- **Notes:** The single-harmonic member, on a baseline level, of the `<param>_circ_famp` family of [[cl_circ_famp_day]] and [[kin_circ_famp1]] (with `kin_circ_famp2`); the `cl_circ_famp_day` entry names the biomarker-baseline generalisation. The numbered multi-harmonic members on a baseline are [[rbase_circ_famp1]] (with `rbase_circ_famp2`, `rbase_circ_famp3`); keep this bare form for a single-harmonic rhythm. Linear because the amplitude is a signed fraction estimated on the natural scale. Distinct from `lamp`, which carries an ABSOLUTE amplitude in the state's own units.
+
+### rbase_circ_famp1, rbase_circ_famp2, rbase_circ_famp3 (**canonical fractional amplitudes of a multi-harmonic cosine rhythm on a baseline level**)
+- **Type:** paper-named-param
+- **Role:** Dimensionless fractional amplitudes of the harmonics of a multi-harmonic cosinor rhythm that multiplies a baseline (mesor) level: `state = rbase * (1 + rbase_circ_famp1 * cos(2*pi*(TCLOCK - tacro1)/P1) + rbase_circ_famp2 * cos(2*pi*(TCLOCK - tacro2)/P2) + rbase_circ_famp3 * cos(2*pi*(TCLOCK - tacro3)/P3))`. Harmonic `<n>` pairs with acrophase `tacro<n>`; the periods `P<n>` are structural constants from the source, stated in the model comments. The baseline generalisation of [[kin_circ_famp1]] (the same family on a synthesis rate).
+- **Source aliases:**
+  - `24-h / 12-h / 6-h cycle amplitude (%)` -- Abdelwahab 2026 Table 2 (1.13%, 0.586%, 0.289%, stored as the fractions 0.0113, 0.00586, 0.00289).
+- **Example models:** `Abdelwahab_2026_bedaquiline_pretomanid_clofazimine.R` (founding example; three-harmonic 24-h / 12-h / 6-h diurnal rhythm on baseline QTcF, driven by `TCLOCK`).
+- **Notes:** Numbered in the source's harmonic order (1 = 24 h, 2 = 12 h, 3 = 6 h in Abdelwahab 2026). The bare [[rbase_circ_famp]] stays the single-harmonic form on a baseline; these are the multi-harmonic extension, mirroring `kin_circ_famp1`/`kin_circ_famp2` on a production rate. Linear because the amplitudes are fractions estimated on the natural scale and may be signed. Diurnal amplitudes are usually fixed or prior-stabilised and carry no IIV.
 
 ### kd (**canonical mechanistic dissociation / dissociation-like rate**)
 - **Type:** paper-named-param

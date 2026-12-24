@@ -8004,6 +8004,39 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Gupta_2020_brigatinib_QTcF.R`, `Gupta_2020_brigatinib_PR.R`, `Gupta_2020_brigatinib_HR.R` (linear change-from-baseline QTcF, PR interval and heart rate in the phase I/II brigatinib trial).
 - **Notes:** Member of the `CP_<DRUG>_<UNITS>` pattern (siblings [[CP_IPTACOPAN_NGML]], [[CP_PERAMPANEL_NGML]]). Distinct from the brigatinib AUC metrics (`AUC_BRIG_SCAN`, `AUC_BRIG_EVT`, `AUC_BRIG_D8_14`, `AUC_BRIG_DAY`), which are daily exposures in `ug*h/mL/day`, not concentrations.
 
+### CP_BEDAQUILINE_M2_MGL (**canonical for instantaneous plasma concentration of the bedaquiline metabolite M2 (BDQM2) as a time-varying PD driver**)
+- **Description:** Instantaneous plasma concentration of N-desmethyl bedaquiline (M2, BDQM2), the main metabolite of bedaquiline, supplied per record as a time-varying covariate rather than computed from a coupled PK model. Used as the bedaquiline driver of an exposure-QTc model, where bedaquiline's QT-prolonging effect is attributed to M2 rather than to the parent. Supply from an upstream bedaquiline / M2 population PK model (e.g. the Svensson bedaquiline family in this registry) or from observed time-matched samples. Units: equivalently ug/mL.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters a sigmoid-Emax competitive-interaction term through `CP_BEDAQUILINE_M2_MGL / ec50_m2` (EC50 0.57 mg/L in Abdelwahab 2026). Set to 0 outside bedaquiline exposure.
+- **Source aliases:**
+  - `CM2`, `BDQM2` -- Abdelwahab 2026 analyte name for the M2 concentration driver.
+- **Example models:** `Abdelwahab_2026_bedaquiline_pretomanid_clofazimine.R` (founding example; BDQM2 arm of the shared-Emax competitive exposure-QTcF model, EC50 0.57 mg/L).
+- **Notes:** Specific scope; plasma matrix. **Parent-qualified by design**, following [[CP_FRUQUINTINIB_M11_NGML]]: an M-code is a drug-local identifier, so a bare `CP_M2_MGL` would collide with any other drug's M2 (the ng/mL form `CP_M2_NGML` is already taken by abemaciclib's M2). Distinct from [[AUC_BEDAQUILINE_M2]], which is the per-subject day-14 AUC0-24 of the same entity (M2) used as a time-fixed exposure covariate in the Koele 2025 QTc models -- same analyte, different exposure summary (an instantaneous concentration here, an interval AUC there); a model must not substitute one for the other. Member of the `CP_<DRUG>_<UNITS>` family. No bedaquiline / M2 population PK model shipped in nlmixr2lib returns M2 concentration directly at extraction time, so a downstream user supplies the trajectory.
+
+### CP_CLOFAZIMINE_MGL (**canonical for instantaneous clofazimine plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous plasma concentration of clofazimine (the parent molecule) supplied per record as a time-varying covariate rather than computed from a coupled PK model. Used as the clofazimine driver of an exposure-QTc model. Supply from an upstream clofazimine population PK model (e.g. `Abdelwahab_2020_clofazimine.R` in this registry) or from observed time-matched samples. Units: equivalently ug/mL.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters a sigmoid-Emax competitive-interaction term through `CP_CLOFAZIMINE_MGL / ec50_clofazimine` (EC50 0.903 mg/L in Abdelwahab 2026). Set to 0 outside clofazimine exposure.
+- **Source aliases:**
+  - `CCFZ`, `CFZ` -- Abdelwahab 2026 analyte name for the clofazimine concentration driver.
+- **Example models:** `Abdelwahab_2026_bedaquiline_pretomanid_clofazimine.R` (founding example; clofazimine arm of the shared-Emax competitive exposure-QTcF model, EC50 0.903 mg/L).
+- **Notes:** Specific scope; plasma matrix. Member of the `CP_<DRUG>_<UNITS>` family. `Abdelwahab_2020_clofazimine.R` returns `Cc` in mg/L and can supply this column directly.
+
+### CP_PRETOMANID_MGL (**canonical for instantaneous pretomanid plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous plasma concentration of pretomanid (PA-824, the parent molecule) supplied per record as a time-varying covariate rather than computed from a coupled PK model. Used as the pretomanid driver of an exposure-QTc model. Supply from an upstream pretomanid population PK model (e.g. `Salinger_2019_pretomanid.R` or `Nyangwa_2026_pretomanid.R` in this registry) or from observed time-matched samples. Units: equivalently ug/mL.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters a sigmoid-Emax competitive-interaction term through `CP_PRETOMANID_MGL / ec50_pretomanid` (EC50 26.9 mg/L in Abdelwahab 2026). Set to 0 outside pretomanid exposure.
+- **Source aliases:**
+  - `CPA`, `Pa` -- Abdelwahab 2026 analyte name for the pretomanid concentration driver.
+- **Example models:** `Abdelwahab_2026_bedaquiline_pretomanid_clofazimine.R` (founding example; pretomanid arm of the shared-Emax competitive exposure-QTcF model, EC50 26.9 mg/L, folded from an initially linear concentration-QT effect through an informative EC50 prior).
+- **Notes:** Specific scope; plasma matrix. Member of the `CP_<DRUG>_<UNITS>` family.
+
 ### STIM_QUININE_MM (**canonical for applied quinine HCl dihydrate stimulus concentration in a brief-access taste aversion experiment**)
 - **Description:** Applied sipper-tube concentration of quinine HCl dihydrate (mM) directly presented to the rat during an 8-second brief-access taste aversion (BATA) trial. This is the experimental stimulus level that contacts the taste receptors in solution -- not a systemic plasma concentration of an absorbed drug. Drives the sigmoid-Emax effect on the logistic mixing probability in Sheng 2016's two-generalized-Poisson mixture model for bimodal lick-count data.
 - **Units:** mM

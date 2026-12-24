@@ -1056,6 +1056,8 @@ navbar:
         href: articles/Mehta_2023_tb_lesion_mpbpk.html
       - text: "Bedaquiline nvp (Svensson 2014)"
         href: articles/Svensson_2014_bedaquiline_arv.html
+      - text: "Bedaquiline pretomanid clofazimine (Abdelwahab 2026)"
+        href: articles/Abdelwahab_2026_bedaquiline_pretomanid_clofazimine.html
       - text: "Bedaquiline rat pbpk (Karakitsios 2025)"
         href: articles/Karakitsios_2025_bedaquiline_lung_pbpk.html
       - text: "BeeVenomPLA2 dog (Chae 2025)"
@@ -11534,6 +11536,7 @@ articles:
   - articles/Abdelgawad_2024_linezolid
   - articles/Abdelgawad_2025_rifampicin
   - articles/Abdelwahab_2020_clofazimine
+  - articles/Abdelwahab_2026_bedaquiline_pretomanid_clofazimine
   - articles/AbdulAziz_2016_doripenem
   - articles/AbdulAziz_2025_caspofungin
   - articles/Abduljalil_2009_clarithromycin

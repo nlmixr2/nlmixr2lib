@@ -7787,7 +7787,7 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Type:** metabolite-suffix
 - **Role:** A source paper's "M2" metabolite, whatever chemical entity that designation names in the paper at hand, following the same generic convention as `m1`, `m3`, `m4` and `m8`. Used as the metabolite suffix on the `central_m2` compartment, the `lcl_m2` / `lvc_m2` parameters, the `Cc_m2` observation and the `propSd_m2` / `addSd_m2` residuals. Drug contexts registered so far: in `Svensson_2013_bedaquiline.R` and `Svensson_2016_bedaquiline.R`, M2 is N-desmethyl-bedaquiline, the CYP3A4-mediated demethylation product of bedaquiline; in `Keunecke_2020_regorafenib_phase1.R` and `Keunecke_2020_regorafenib_phase3.R`, M-2 is regorafenib N-oxide (BAY 75-7495), a pharmacologically active metabolite formed pre-systemically that reaches concentrations close to the parent at steady state.
 - **Source aliases:** `M-2` -- the hyphenated form used throughout the regorafenib literature and in Keunecke 2020.
-- **Example models:** `Svensson_2013_bedaquiline.R`, `Svensson_2016_bedaquiline.R` (DDMODEL00000219), `Keunecke_2020_regorafenib_phase1.R`, `Keunecke_2020_regorafenib_phase3.R` (doi:10.1111/bcp.14334), `Elias_2025_glimepiride_pbpk.R` (glimepiride M2 = carboxy-glimepiride, formed from M1 in the liver; whole-body PBPK states `venous_m2`, `liver_m2`, `urine_m2`, ... and output `Cc_m2`), `Cho_2026_alverine_mouse.R` (alverine M2 = 4-hydroxy alverine glucuronide, formed sequentially from M1 at `kmet_m2`; `central_m2`, `Cc_m2`).
+- **Example models:** `Svensson_2013_bedaquiline.R`, `Svensson_2016_bedaquiline.R` (DDMODEL00000219), `Keunecke_2020_regorafenib_phase1.R`, `Keunecke_2020_regorafenib_phase3.R` (doi:10.1111/bcp.14334), `Elias_2025_glimepiride_pbpk.R` (glimepiride M2 = carboxy-glimepiride, formed from M1 in the liver; whole-body PBPK states `venous_m2`, `liver_m2`, `urine_m2`, ... and output `Cc_m2`), `Cho_2026_alverine_mouse.R` (alverine M2 = 4-hydroxy alverine glucuronide, formed sequentially from M1 at `kmet_m2`; `central_m2`, `Cc_m2`), `Abdelwahab_2026_bedaquiline_pretomanid_clofazimine.R` (M2 = N-desmethyl bedaquiline (BDQM2); the `lec50_m2` EC50 driving the bedaquiline arm of a joint exposure-QTcF competitive-interaction model).
 - **Notes:** Because `M<n>` designations are per-programme and carry no cross-paper chemical meaning, this token is shared by unrelated metabolites of unrelated drugs; the specific entity is recorded per model in the model file's `description` and `compartmentData`, not in the suffix. Generalised from the bedaquiline-only entry on 2026-09-02 alongside the Keunecke 2020 regorafenib extraction, matching the wording already used for `m1`, `m3`, `m4` and `m8`.
 
 ### m5 (**canonical paper-named M5 metabolite suffix**)
@@ -9390,6 +9390,18 @@ TB-treatment drug suffixes used in combination-antibiotic `central_<drug>` / `de
 - **Role:** Ethambutol drug suffix in combination TB models.
 - **Source aliases:** none.
 - **Example models:** `Chen_2017_TB_MTP_GPDI_mouse.R`.
+
+### clofazimine (**canonical clofazimine sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Clofazimine sibling-drug suffix for multi-drug TB models that carry clofazimine alongside other drugs none of which can claim the unsuffixed canonical names. Spelled out in full, following the full-INN sibling-drug suffix convention (`mefloquine`, `remifentanil`, `rosuvastatin`). In the founding model it names the clofazimine EC50 of a joint exposure-QTc interaction model (`lec50_clofazimine`, `etalec50_clofazimine`); it would equally serve `central_clofazimine` / `Cc_clofazimine` in a combination PK model.
+- **Source aliases:** `CFZ` -- the abbreviation used throughout the TB literature and in Abdelwahab 2026.
+- **Example models:** `Abdelwahab_2026_bedaquiline_pretomanid_clofazimine.R` (founding example; clofazimine arm of the competitive exposure-QTcF model).
+
+### pretomanid (**canonical pretomanid sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Pretomanid (PA-824) sibling-drug suffix for multi-drug TB models that carry pretomanid alongside other drugs none of which can claim the unsuffixed canonical names. Spelled out in full, following the full-INN sibling-drug suffix convention. In the founding model it names the pretomanid EC50 of a joint exposure-QTc interaction model (`lec50_pretomanid`); it would equally serve `central_pretomanid` / `Cc_pretomanid` in a combination PK model.
+- **Source aliases:** `Pa` -- the abbreviation used throughout the TB literature and in Abdelwahab 2026.
+- **Example models:** `Abdelwahab_2026_bedaquiline_pretomanid_clofazimine.R` (founding example; pretomanid arm of the competitive exposure-QTcF model).
 
 ---
 
