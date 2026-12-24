@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kroustali 2026 fluconazole 7-day survival and 24-hour fungal burden PK/PD-index models against *Candida auris* and *Candida albicans* ([doi:10.1093/infdis/jiag182](https://doi.org/10.1093/infdis/jiag182)) -- preclinical *Galleria mellonella* larval infection model (registers `AUC_FLUCONAZOLE` and `prob_survival_7d`).
+- Add Liu 2026 vancomycin ([doi:10.1302/2046-3758.158.BJR-2025-0536.R2](https://doi.org/10.1302/2046-3758.158.BJR-2025-0536.R2)) -- adults with periprosthetic joint infection given intravenous and intra-articular vancomycin.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
