@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sheiner 1994 bromfenac pain relief and remedication ([doi:10.1038/clpt.1994.142](https://doi.org/10.1038/clpt.1994.142)) -- adults with dental pain after third molar extraction.
+- Add Sun 2005 efalizumab ([doi:10.1177/0091270004272731](https://doi.org/10.1177/0091270004272731)) -- adults with moderate-to-severe plaque psoriasis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
