@@ -1,0 +1,414 @@
+---
+title: "Vancomycin (Le 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Le 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Le_2013_vancomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Le_2013_vancomycin"))$description`
+* Article: [Pediatr Infect Dis J 2013;32(4):e155-e163](https://doi.org/10.1097/INF.0b013e318286378e)
+  (open access at [PMC3632448](https://pmc.ncbi.nlm.nih.gov/articles/PMC3632448/))
+
+Le 2013 fitted a one-compartment model in NONMEM 7.2 (FOCE with interaction)
+to 1660 routine therapeutic-drug-monitoring concentrations from 702 children,
+then used Monte Carlo simulation to compare two exposure targets: an
+AUC0-24/MIC of at least 400 and a trough concentration of at least 15 mg/L.
+The final model (Table 3; Table 4 footnote) is
+
+$$
+\mathrm{CL\ (L/h)} = 0.248 \cdot \mathrm{Wt}^{0.75} \cdot
+\left(\frac{0.48}{\mathrm{SCr}}\right)^{0.362} \cdot
+\left(\frac{\ln(\mathrm{Age})}{7.8}\right)^{0.995},
+\qquad
+\mathrm{Vd\ (L)} = 0.636 \cdot \mathrm{Wt}
+$$
+
+with weight in kg, serum creatinine in mg/dL and age in days.
+
+# Population
+
+The analysis included 702 children aged 3 months to 21 years (median 6.6
+years, IQR 2.2-13.4) treated at two Californian children's hospitals between
+2003 and 2011 (Table 1). Median weight was 22.8 kg (IQR 12.6-46.0); 53% were
+male; 49% were Hispanic, 21% Caucasian, 8% African-American, 4% Asian and 18%
+other or unknown. 38% had an intensive-care stay and 39% received concurrent
+nephrotoxic drugs. Mean baseline serum creatinine was 0.48 +/- 0.33 mg/dL and
+the mean empiric dose 45 +/- 12 mg/kg/day, given every 6 h (37%) or every 8 h
+(53%). Neonates and children on haemodialysis or on amphotericin B,
+cyclosporine, tacrolimus or sirolimus were excluded.
+
+The same information is available programmatically via
+`readModelDb("Le_2013_vancomycin")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | log(0.248) L/h/kg^0.75 | Table 4, theta2 = 0.248 (SE 0.005); Table 3 |
+| `lvc` | log(0.636) L/kg | Table 4, theta1 = 0.636 (SE 0.019); Table 3 |
+| `e_wt_cl` | 0.75, fixed | Table 3 and Table 4 footnote (`Wt^0.75`; no theta in Table 4) |
+| `e_creat_cl` | 0.362 | Table 4, theta3 = 0.362 (SE 0.051); Table 3 and Abstract print 0.361 |
+| `e_age_cl` | 0.995 | Table 4, theta4 = 0.995 (SE 0.122); Table 3 |
+| `etalcl` variance | 0.125 | Table 4, eta2 = 0.125; Table 3 IIV 35% = sqrt(0.125) |
+| `etalvc` variance | 0.031 | Table 4, eta1 = 0.031; Table 3 IIV 18% = sqrt(0.031) |
+| `etalcl`-`etalvc` covariance | 0.0080924 | Results: 'The covariance between CL and Vd was 13%', read as a correlation of 0.13 (see Assumptions) |
+| `propSd` | 0.2927 | Table 4, epsilon = 0.0857 (variance); Table 3 residual error 29% |
+| CREAT reference 0.48 mg/dL | 0.48 | Table 3 / Table 4 footnote; equals the Table 1 mean baseline SCr |
+| ln(age) reference 7.8 | 7.8 | Table 3 / Table 4 footnote; ln(2440 days) = ln(6.7 years) |
+| `d/dt(central) <- -kel * central` | n/a | Methods: 'a one-compartment model was used' with first-order elimination (Abstract) |
+| `Cc ~ prop(propSd)` | n/a | Methods: proportional and combined error tested; Table 4 lists one epsilon |
+
+# Virtual cohort
+
+The Monte Carlo simulations in the paper (Table 5, N = 11,000) used children
+aged 3 months to 18 years with weights of 5.5-67.2 kg and normal serum
+creatinine of 0.25-0.76 mg/dL, drawn from NHANES growth data. The joint
+distribution is not published, so the cohort below draws age uniformly over
+3 months to 18 years, takes weight from a paediatric weight-for-age curve with
+15% lognormal scatter (truncated to the paper's 5.5-67.2 kg), and draws serum
+creatinine uniformly over 0.25-0.76 mg/dL. The same 200 covariate sets are
+dosed in each of the seven Table 5 regimens, each as 1-h infusions (Methods,
+'Pharmacodynamic relationship').
+
+```{r cohort}
+set.seed(20130401)
+rxode2::rxSetSeed(20130401)
+
+N_PER_ARM <- 200L
+
+# Paediatric weight-for-age anchors (approximate sex-pooled 50th centile, kg).
+wfa_age <- c(0.25, 0.5, 1, 2, 3, 5, 8, 10, 12, 15, 18)
+wfa_wt <- c(6.0, 7.6, 9.6, 12.2, 14.3, 18.4, 25.6, 32.0, 40.0, 56.0, 65.0)
+weight_for_age <- function(age) {
+  exp(stats::approx(log(wfa_age), log(wfa_wt), xout = log(age), rule = 2)$y)
+}
+
+covs <- tibble::tibble(
+  sub = seq_len(N_PER_ARM),
+  AGE = stats::runif(N_PER_ARM, 0.25, 18),
+  WT = pmin(pmax(weight_for_age(AGE) * stats::rlnorm(N_PER_ARM, 0, 0.15), 5.5), 67.2),
+  CREAT = stats::runif(N_PER_ARM, 0.25, 0.76)
+)
+
+# Table 5 regimens: per-dose mg/kg and interval (h).
+regimens <- tibble::tribble(
+  ~regimen,         ~mgkg, ~tau,
+  "40 mg/kg/day",    10,    6,
+  "45 mg/kg/day",    15,    8,
+  "60 mg/kg/day",    15,    6,
+  "70 mg/kg/day",    17.5,  6,
+  "80 mg/kg/day",    20,    6,
+  "90 mg/kg/day",    22.5,  6,
+  "100 mg/kg/day",   25,    6
+) |>
+  dplyr::mutate(
+    regimen = factor(regimen, levels = regimen),
+    mgkgday = mgkg * 24 / tau
+  )
+
+T_END <- 168     # one week of dosing; steady state well before the last day
+T_SS <- T_END - 24
+obs_times <- seq(T_SS, T_END, by = 0.25)
+
+make_arm <- function(k) {
+  r <- regimens[k, ]
+  sub <- covs |>
+    dplyr::mutate(id = (k - 1L) * N_PER_ARM + sub, regimen = r$regimen,
+                  tau = r$tau, mgkgday = r$mgkgday, amt_dose = r$mgkg * WT)
+  dose_times <- seq(0, T_END - r$tau, by = r$tau)
+  doses <- tidyr::crossing(sub, time = dose_times) |>
+    dplyr::mutate(evid = 1L, amt = amt_dose, rate = amt_dose / 1, cmt = "central")
+  obs <- tidyr::crossing(sub, time = obs_times) |>
+    dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+  dplyr::bind_rows(doses, obs)
+}
+
+events <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), make_arm)) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::select(id, time, evid, amt, rate, cmt, AGE, WT, CREAT, regimen, tau, mgkgday)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+```{r cohort-summary}
+covs |>
+  dplyr::summarise(
+    `Age median (y)` = median(AGE),
+    `Weight median (kg)` = median(WT),
+    `Weight range (kg)` = sprintf("%.1f-%.1f", min(WT), max(WT)),
+    `SCr median (mg/dL)` = median(CREAT)
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated covariates (one set, shared by all regimens).")
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Le_2013_vancomycin")
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("regimen", "tau", "mgkgday", "WT"),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim$Cc))
+```
+
+# Typical-value check against the posthoc means
+
+The Results report mean posthoc Bayesian estimates of 0.12 +/- 0.04 L/kg/h
+for CL and 0.63 +/- 0.36 L/kg for Vd. The child with the cohort's median
+covariates (6.6 years and 22.7 kg in the Abstract and Results; median
+baseline serum creatinine 0.40 mg/dL) should sit close to those means. The
+comparison is approximate: a mean of individual estimates is not the
+prediction for the median child, and the creatinine reference in the model is
+the cohort mean of 0.48 mg/dL, not the median. At 0.48 mg/dL the same child's
+clearance is 0.113 L/kg/h.
+
+```{r typical}
+typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = data.frame(id = 1, time = 0, evid = 0, amt = 0, cmt = "central",
+                      AGE = 6.6, WT = 22.7, CREAT = 0.40),
+  returnType = "data.frame"
+)
+typ_tab <- data.frame(
+  Quantity = c("CL (L/kg/h)", "Vd (L/kg)"),
+  Model = c(typ$cl / 22.7, typ$vc / 22.7),
+  Published = c(0.12, 0.63)
+)
+knitr::kable(typ_tab, digits = 3, caption = "Median child vs. Results posthoc means.")
+# Deterministic (0.121 and 0.636 here). A mis-transcribed coefficient or
+# exponent moves these by far more than 10%.
+stopifnot(
+  abs(typ_tab$Model[1] / 0.12 - 1) < 0.10,
+  abs(typ_tab$Model[2] / 0.63 - 1) < 0.10
+)
+```
+
+# Replicate published figures
+
+## Figure 2: effect of age and serum creatinine on clearance
+
+Figure 2 of Le 2013 plots posthoc clearance against age and against serum
+creatinine. The curves below are the typical-value clearance per kilogram,
+using the weight-for-age curve above, at serum creatinine 0.48 mg/dL (left)
+and at age 6.6 years (right). Clearance per kg falls with age (driven by the
+allometric weight term, partly offset by the log-age term) and falls with
+rising serum creatinine.
+
+```{r figure-2, fig.width = 7, fig.height = 3.5}
+theta <- rxode2::rxode(mod)$theta
+lcl <- exp(theta[["lcl"]])
+cl_per_kg <- function(age, wt, scr) {
+  lcl * wt^0.75 * (0.48 / scr)^theta[["e_creat_cl"]] *
+    (log(age * 365.25) / 7.8)^theta[["e_age_cl"]] / wt
+}
+fig2 <- dplyr::bind_rows(
+  tibble::tibble(x = seq(0.25, 18, length.out = 200), panel = "Age (years)") |>
+    dplyr::mutate(cl = cl_per_kg(x, weight_for_age(x), 0.48)),
+  tibble::tibble(x = seq(0.2, 2, length.out = 200), panel = "Serum creatinine (mg/dL)") |>
+    dplyr::mutate(cl = cl_per_kg(6.6, 22.8, x))
+)
+ggplot(fig2, aes(x, cl)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(x = NULL, y = "Typical CL (L/kg/h)",
+       caption = "Typical-value analogue of Figure 2 of Le 2013.")
+```
+
+## Figure 8: AUC0-24 versus trough
+
+```{r figure-8, fig.width = 6, fig.height = 4}
+ss <- sim |>
+  dplyr::filter(time >= T_SS) |>
+  dplyr::group_by(id, regimen, tau, mgkgday, WT) |>
+  dplyr::summarise(cmin = min(Cc), cmax = max(Cc), cl = cl[1], kel = kel[1],
+                   .groups = "drop")
+
+ss |>
+  dplyr::filter(regimen %in% c("60 mg/kg/day", "70 mg/kg/day")) |>
+  dplyr::mutate(auc24 = mgkgday * WT / cl) |>
+  ggplot(aes(auc24, cmin)) +
+  geom_point(alpha = 0.4) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE) +
+  geom_vline(xintercept = 400, linetype = "dashed") +
+  facet_wrap(~regimen) +
+  labs(x = "AUC0-24 (mg*h/L)", y = "Steady-state trough (mg/L)",
+       caption = "Analogue of Figure 8 of Le 2013 (every-6-h regimens).")
+```
+
+The paper reports that an AUC0-24 of about 400 mg*h/L corresponded to a mean
+trough of about 8-9 mg/L (95% CI 6-11) for 60-70 mg/kg/day every 6 h. The
+regression of trough on AUC0-24 in the simulated 60 and 70 mg/kg/day arms gives
+
+```{r figure-8-check}
+fit8 <- ss |>
+  dplyr::filter(regimen %in% c("60 mg/kg/day", "70 mg/kg/day")) |>
+  dplyr::mutate(auc24 = mgkgday * WT / cl) |>
+  stats::lm(cmin ~ auc24, data = _)
+cmin_at_400 <- unname(stats::predict(fit8, newdata = data.frame(auc24 = 400)))
+cmin_at_400
+# The paper's 95% CI is 6-11 mg/L.
+stopifnot(cmin_at_400 > 6, cmin_at_400 < 11)
+```
+
+# PKNCA validation
+
+Table 5 reports the median (IQR) Cmax at the end of infusion, the trough and
+the 24-h AUC at steady state for each regimen. PKNCA computes these over the
+last 24 h of a one-week course.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc), time >= T_SS) |>
+  dplyr::select(id, time, Cc, regimen)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, regimen)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | regimen + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | regimen + id)
+intervals <- data.frame(start = T_SS, end = T_END, cmax = TRUE, cmin = TRUE,
+                        auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+The simulation window starts at a dose time, so the first concentration of
+the window is the pre-dose trough and PKNCA needs no extra time-zero row.
+
+## Comparison against published Table 5
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~regimen,        ~cmax, ~cmin, ~auclast,
+  "40 mg/kg/day",   22,    8,     337,
+  "45 mg/kg/day",   29,    8,     405,
+  "60 mg/kg/day",   33,    14,    541,
+  "70 mg/kg/day",   39,    16,    631,
+  "80 mg/kg/day",   43,    17,    675,
+  "90 mg/kg/day",   48,    19,    759,
+  "100 mg/kg/day",  54,    21,    843
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "regimen",
+  units = c(cmax = "mg/L", cmin = "mg/L", auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated median vs. Le 2013 Table 5 median. * differs by >20%.")
+```
+
+```{r nca-gate}
+sim_med <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "auclast")) |>
+  dplyr::group_by(regimen, PPTESTCD) |>
+  dplyr::summarise(sim = median(PPORRES), .groups = "drop")
+chk <- published |>
+  tidyr::pivot_longer(-regimen, names_to = "PPTESTCD", values_to = "pub") |>
+  dplyr::inner_join(sim_med |> dplyr::mutate(regimen = as.character(regimen)),
+                    by = c("regimen", "PPTESTCD")) |>
+  dplyr::mutate(pct_diff = 100 * (sim / pub - 1))
+stopifnot(nrow(chk) == 21L)
+# Centre and robust envelope over the 7 regimens x 3 metrics (cohort
+# extremes are not reproducible across rxode2 builds). A mis-transcribed CL, V or exponent shifts
+# every metric by tens of percent.
+# Realised median +4% and 90th centile 10% on the authoring run.
+stopifnot(
+  abs(median(chk$pct_diff)) < 12,
+  quantile(abs(chk$pct_diff), 0.9) < 20
+)
+```
+
+Simulated medians agree with Table 5 to within about 10% for every regimen
+and metric except the trough at 40 mg/kg/day, which is about 20-25% above the
+published 8 mg/L. Table 5 itself gives the same median trough (8 mg/L) for 40
+mg/kg/day every 6 h and 45 mg/kg/day every 8 h, although a 10 mg/kg dose every
+6 h should leave a higher trough than 15 mg/kg every 8 h at similar daily
+exposure; the simulated troughs keep that ordering. The published regimens
+also do not scale proportionally with dose (see Assumptions), so the residual
+differences are consistent with Table 5 drawing a different virtual cohort per
+regimen.
+
+## Closed-form checks
+
+The paper computes AUC0-24 as the daily dose divided by CL and the
+steady-state trough from the intermittent-infusion equation in Methods
+('Pharmacodynamic relationship'):
+Cmin = Dose (1 - e^(-k tin)) e^(-k (tau - tin)) / (CL tin (1 - e^(-k tau))),
+with tin = 1 h. Both use each subject's own drawn CL and k, so the simulated
+values must agree to numerical precision.
+
+```{r closed-form}
+auc_sim <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(id, auclast = PPORRES)
+cf <- ss |>
+  dplyr::inner_join(auc_sim, by = "id") |>
+  dplyr::mutate(
+    dose = mgkgday * WT * tau / 24,
+    auc_cf = mgkgday * WT / cl,
+    cmin_cf = dose * (1 - exp(-kel)) * exp(-kel * (tau - 1)) /
+      (cl * 1 * (1 - exp(-kel * tau))),
+    auc_err = abs(auclast / auc_cf - 1),
+    cmin_err = abs(cmin / cmin_cf - 1)
+  )
+c(max_auc_err = max(cf$auc_err), max_cmin_err = max(cf$cmin_err))
+# Same parameters on both sides: only trapezoid and integration error remain.
+stopifnot(max(cf$auc_err) < 0.01, max(cf$cmin_err) < 0.01)
+```
+
+# Assumptions and deviations
+
+- **CL-V correlation.** Table 4 lists only the two variances; the Results state
+  'The covariance between CL and Vd was 13%'. A covariance of 0.13 is
+  impossible here (it exceeds sqrt(0.125 x 0.031) = 0.062), so the 13% is read
+  as a correlation of 0.13, giving a covariance of 0.13 x 0.062 = 0.0081. This
+  matches how the paper reports its variabilities: NONMEM's random-effect
+  correlation matrix prints the standard deviations on its diagonal (0.18 and
+  0.35, the 18% and 35% of Table 3) and correlations off it.
+- **Creatinine exponent.** Table 4 gives 0.362; Table 3 and the Abstract print
+  0.361. The Table 4 estimate is used.
+- **Age scale.** The model's covariate is age in days. The packaged model takes
+  `AGE` in years (the register's canonical unit) and converts with 365.25 days
+  per year.
+- **Infusion duration.** The infusion duration of the fitted doses is not
+  reported; the simulations use the paper's 1-h infusions.
+- **Monte Carlo cohort.** The paper draws its virtual children from NHANES
+  growth data without publishing the joint age-weight-creatinine distribution.
+  Here age is uniform over 3 months to 18 years, weight follows an approximate
+  weight-for-age curve, and serum creatinine is uniform over the paper's
+  0.25-0.76 mg/dL, independent of age. Simulated medians therefore depend on
+  this assumed cohort.
+- **Table 5 is not dose-proportional.** For a linear model with the same
+  cohort, AUC scales with dose, but Table 5's median AUCs do not (for example
+  541 at 60 and 675 at 80 mg/kg/day, against 721 for proportional scaling),
+  which suggests separately drawn cohorts per regimen. The simulation here uses
+  one cohort for all regimens, so its AUCs are exactly dose-proportional.
+- **Target attainment (Tables 6-7, Figures 6-7) is not replicated.** These
+  combine AUC with the two hospitals' MRSA MIC distributions, which are shown
+  only as a bar chart (Figure 5) with percentages at or below and above
+  1 mg/L.
+- **Covariates screened but not retained.** Intensive-care stay, concurrent
+  nephrotoxic or chemotherapeutic drugs, neutropenia, study site and the new
+  creatinine assay were tested (Table 2) and are not part of the final model.
+- No erratum or correction notice was found for this article (literature check
+  2026-12-24).
