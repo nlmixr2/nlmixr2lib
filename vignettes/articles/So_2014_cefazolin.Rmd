@@ -1,0 +1,470 @@
+---
+title: "Cefazolin in serum and tissue interstitial fluid (So 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefazolin in serum and tissue interstitial fluid (So 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("So_2014_cefazolin")()$reference`
+* Description: `r readModelDb("So_2014_cefazolin")()$description`
+* Article (open access): <https://doi.org/10.1007/s40121-014-0049-3>
+
+So, Kuti and Nicolau re-analysed an in vivo microdialysis study in which six
+adults with lower-extremity wound infections received cefazolin 1 g every 8 h
+(q8h). Serum and interstitial-fluid (ISF) concentrations from the infected limb
+were co-modelled in Pmetrics (NPAG). A three-compartment model fitted best:
+
+1. a **central** serum compartment of volume Vc, receiving the infusion and
+   cleared with clearance CL;
+2. an unobserved **peripheral** compartment exchanging with central through
+   K12 / K21;
+3. a compartment representing the **sampled tissue ISF**, exchanging with
+   central through K13 / K31, whose concentration is its amount divided by the
+   estimated volume V_ISF.
+
+The authors then ran a 5,000-patient Monte Carlo simulation of 1 g and 2 g q8h
+to estimate ISF penetration (AUC_ISF / fAUC_serum) and the probability of
+target attainment (PTA) for free-drug time above the MIC (fT > MIC), assuming
+85% serum protein binding and unbound ISF drug.
+
+# Population
+
+Six adults (5 men, 1 woman; age 35-83 years, mean 55; weight 73-120 kg, mean
+96; BMI 21.2-37.0 kg/m^2) hospitalised at Hartford Hospital, CT, USA, with
+mild-to-moderate lower-extremity wound infections requiring surgical
+debridement (Table 1 of the paper). Five had diabetes; diagnoses included
+gangrene, ulcers, abscess and osteomyelitis. Renal function was normal
+(Cockcroft-Gault CrCl 69-215 mL/min; CrCl < 50 mL/min was an exclusion
+criterion). All received cefazolin 1 g q8h infused over 30 or 60 min, and 7-9
+serum samples with matching microdialysate samples were collected over one
+steady-state dosing interval (53 serum and 53 ISF concentrations in total).
+
+```{r population}
+str(readModelDb("So_2014_cefazolin")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL) | log(3.8) L/h | Table 2, CL mean (SD 2.1, CV 55.2%, median 2.8) |
+| `lvc` (Vc) | log(8.6) L | Table 2, Vc mean (SD 6.4, CV 74.6%, median 6.5) |
+| `lk12` (K12) | log(1.6) 1/h | Table 2, K12 mean (SD 1.6, CV 103.7%, median 2.1) |
+| `lk21` (K21) | log(4.0) 1/h | Table 2, K21 mean (SD 1.6, CV 40.9%, median 5.0) |
+| `lk13` (K13) | log(1.4) 1/h | Table 2, K13 mean (SD 1.3, CV 94.2%, median 0.9) |
+| `lk31` (K31) | log(2.0) 1/h | Table 2, K31 mean (SD 1.5, CV 72.2%, median 0.9) |
+| `lvp2` (V_ISF) | log(36.6) L | Table 2, V_ISF mean (SD 17.9, CV 48.8%, median 41.0) |
+| IIV (`eta*`) | omega^2 = log(CV^2 + 1) | Table 2, %CV row |
+| `addSd`, `propSd` (serum) | 3.76 x 0.0071 mg/L, 3.76 x 0.0449 | Methods, 'SD_serum = gamma(0.0071 + 0.0449 x C1)', gamma = 3.76 |
+| `addSd_Cisf`, `propSd_Cisf` (ISF) | 3.76 x 0.0002 mg/L, 3.76 x 0.0560 | Methods, 'SD_ISF = gamma(0.0002 + 0.0560 x C2)', gamma = 3.76 |
+| Three-compartment ODE structure with K12/K21/K13/K31 | n/a | Results ('three-compartment model, with one of the compartments representing ISF'), Table 2 and its footnote |
+| `Cc = central / vc`, `Cisf = peripheral2 / vp2` | n/a | Table 2 footnote (Vc volume of central compartment; V_ISF volume of the sampled ISF compartment) |
+| Fraction unbound in serum 0.15 (simulation only) | 0.15 | Methods, 'Monte Carlo Simulations' |
+
+# Typical-value steady state
+
+The paper's Monte Carlo simulated seven doses of each regimen and evaluated the
+last 8-hour interval every 15 minutes. The infusion duration of the simulated
+regimens is not stated; 30 minutes (the shorter of the two used in the study)
+is assumed here.
+
+```{r typical}
+mod <- readModelDb("So_2014_cefazolin")
+mod_typ <- rxode2::zeroRe(mod)
+
+tau <- 8
+n_dose <- 7
+t_last <- (n_dose - 1) * tau
+tinf <- 0.5
+
+# Dose and observation records for one regimen. The model declares two
+# endpoints (Cc, Cisf), so observation rows carry dvid = 1; both outputs come
+# back as columns on every observation row.
+make_events <- function(ids, dose_mg, obs_times) {
+  doses <- tidyr::expand_grid(id = ids, k = seq_len(n_dose)) |>
+    mutate(time = (k - 1) * tau, amt = dose_mg, rate = dose_mg / tinf,
+           evid = 1L, cmt = "central", dvid = NA_integer_) |>
+    select(-k)
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    mutate(amt = 0, rate = 0, evid = 0L, cmt = "central", dvid = 1L)
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+fine_grid <- seq(t_last, t_last + tau, by = 0.01)
+typ <- lapply(c(1000, 2000), function(d) {
+  rxode2::rxSolve(mod_typ, events = make_events(1L, d, fine_grid),
+                  returnType = "data.frame") |>
+    mutate(dose_mg = d)
+}) |>
+  bind_rows()
+
+trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+typ_auc <- typ |>
+  group_by(dose_mg) |>
+  summarise(auc_serum = trap(time, Cc), auc_isf = trap(time, Cisf),
+            .groups = "drop") |>
+  mutate(auc_closed = dose_mg / 3.8,
+         ratio_isf_serum = auc_isf / auc_serum,
+         ratio_closed = (1.4 / 2.0) * (8.6 / 36.6))
+knitr::kable(typ_auc, digits = 4,
+             caption = "Typical-value steady-state AUC over the 7th interval against closed forms.")
+```
+
+Two closed forms hold exactly at steady state in this linear model and pin the
+transcription. Total serum AUC over one interval equals Dose / CL. And because
+the ISF compartment is filled only from central, its mass balance over an
+interval gives AUC_ISF / AUC_serum = (K13 / K31) x (Vc / V_ISF).
+
+```{r typical-gate}
+# Deterministic solve against its own closed form: pure numerical error, so a
+# tight bound is correct. A mis-transcribed CL, Vc, K13, K31 or V_ISF breaks it.
+stopifnot(
+  all(abs(typ_auc$auc_serum / typ_auc$auc_closed - 1) < 0.005),
+  all(abs(typ_auc$ratio_isf_serum / typ_auc$ratio_closed - 1) < 0.005),
+  # Linearity: the 2 g profile is exactly twice the 1 g profile.
+  isTRUE(all.equal(typ$Cc[typ$dose_mg == 2000], 2 * typ$Cc[typ$dose_mg == 1000],
+                   tolerance = 1e-6))
+)
+pen_typ <- typ_auc$ratio_closed[1] / 0.15
+pen_typ
+```
+
+At the typical values the ISF penetration ratio AUC_ISF / fAUC_serum is
+`r round(pen_typ, 2)`, between the median of the six patients' Bayesian
+estimates (0.72) and the mean of the paper's Monte Carlo (1.36); the paper's
+Monte Carlo median was 0.80.
+
+```{r typical-plot}
+typ |>
+  mutate(Serum_total = Cc, Serum_free = 0.15 * Cc, ISF = Cisf) |>
+  select(time, dose_mg, Serum_total, Serum_free, ISF) |>
+  pivot_longer(c(Serum_total, Serum_free, ISF), names_to = "matrix",
+               values_to = "conc") |>
+  ggplot(aes(time - t_last, conc, colour = matrix)) +
+  geom_line() +
+  facet_wrap(~ paste(dose_mg / 1000, "g q8h")) +
+  scale_y_log10() +
+  labs(x = "Time after the 7th dose (h)", y = "Cefazolin (mg/L)", colour = NULL,
+       caption = "Typical-value steady-state profiles; free serum = 0.15 x total.")
+```
+
+# Virtual cohort and Monte Carlo simulation
+
+Observed data are not public, and the paper's NPAG support points are not
+published. The cohort below draws 200 virtual patients from the log-normal
+approximation of the Table 2 distribution (see Assumptions and deviations).
+The random effects are drawn in base R and passed to the typical-value model
+as event-data columns, so the cohort is identical on every machine; the same
+200 patients receive 1 g and 2 g q8h. The paper's model has no covariates.
+
+```{r cohort}
+set.seed(20141120)
+n_sub <- 200
+omega <- c(etalcl = 0.265976, etalvc = 0.442450, etalk12 = 0.730139,
+           etalk21 = 0.154677, etalk13 = 0.635181, etalk31 = 0.419555,
+           etalvp2 = 0.213613)
+etas <- as_tibble(lapply(omega, function(w) rnorm(n_sub, 0, sqrt(w)))) |>
+  mutate(id = seq_len(n_sub))
+
+grid15 <- seq(t_last, t_last + tau, by = 0.25)
+mc_events <- bind_rows(
+  make_events(seq_len(n_sub), 1000, grid15) |> mutate(regimen = "1 g q8h"),
+  make_events(seq_len(n_sub), 2000, grid15) |>
+    mutate(id = id + n_sub, regimen = "2 g q8h")
+) |>
+  left_join(bind_rows(etas, etas |> mutate(id = id + n_sub)), by = "id")
+stopifnot(!anyNA(mc_events$etalcl))
+
+mc <- withCallingHandlers(
+  rxode2::rxSolve(mod_typ, events = mc_events, omega = NA,
+                  keep = "regimen", returnType = "data.frame"),
+  warning = function(w) {
+    if (grepl("omega", conditionMessage(w))) invokeRestart("muffleWarning")
+  }
+)
+
+# Guard: the event-data etas must reach the model (clearance varies).
+stopifnot(sd(log(unique(mc$cl))) > 0.3)
+```
+
+## Penetration into ISF
+
+```{r penetration}
+pen <- mc |>
+  group_by(regimen, id) |>
+  summarise(auc_serum = trap(time, Cc), auc_isf = trap(time, Cisf),
+            .groups = "drop") |>
+  mutate(penetration = auc_isf / (0.15 * auc_serum))
+
+pen_sum <- pen |>
+  filter(regimen == "1 g q8h") |>
+  summarise(
+    Mean = mean(penetration), SD = sd(penetration),
+    Median = median(penetration),
+    P05 = quantile(penetration, 0.05), P95 = quantile(penetration, 0.95)
+  )
+bind_rows(
+  tibble(Source = "So 2014 Monte Carlo (n = 5,000)", Mean = 1.36, SD = 4.57,
+         Median = 0.80, P05 = 0.15, P95 = 2.74),
+  pen_sum |> mutate(Source = "This model, log-normal cohort (n = 200)")
+) |>
+  select(Source, Mean, SD, Median, P05, P95) |>
+  rename("5th percentile" = P05, "95th percentile" = P95) |>
+  knitr::kable(digits = 2, caption = "Penetration ratio AUC_ISF / fAUC_serum (Results, 'Monte Carlo Simulation').")
+```
+
+The simulated median penetration (`r round(pen_sum$Median, 2)`) and 5th
+percentile (`r round(pen_sum$P05, 2)`) are near the paper's (0.80 and 0.15),
+while the upper tail is much wider (95th percentile
+`r round(pen_sum$P95, 1)` versus 2.74): independent log-normal random effects
+on K13, K31, Vc and V_ISF spread the ratio more than the authors'
+non-parametric support points, which carry the correlations between those
+parameters. The ratio is log-normal here with median equal to the typical-value
+ratio (`r round(pen_typ, 2)`); the n = 200 sample median sits below it by
+sampling noise.
+
+```{r penetration-gate}
+# Centre of the distribution: a factor-of-two transcription error in K13, K31,
+# Vc or V_ISF moves the median penetration far outside this band.
+stopifnot(abs(log(pen_sum$Median / 0.80)) < log(1.6))
+```
+
+## Probability of target attainment (Table 3)
+
+fT > MIC is the percentage of the 15-minute grid points of the 7th dosing
+interval at which the free concentration (0.15 x total in serum; the ISF
+concentration as is) is above the MIC.
+
+```{r pta}
+mic_grid <- 2^(-3:4)
+targets <- c(30, 50, 100)
+
+ft <- mc |>
+  filter(time < t_last + tau) |>
+  mutate(serum = 0.15 * Cc, isf = Cisf) |>
+  select(regimen, id, time, serum, isf) |>
+  pivot_longer(c(serum, isf), names_to = "matrix", values_to = "conc") |>
+  tidyr::expand_grid(mic = mic_grid) |>
+  group_by(regimen, matrix, id, mic) |>
+  summarise(ft = 100 * mean(conc > mic), .groups = "drop")
+
+pta_sim <- tidyr::expand_grid(target = targets) |>
+  cross_join(ft) |>
+  group_by(regimen, matrix, mic, target) |>
+  summarise(pta = mean(ft >= target), .groups = "drop")
+
+pta_pub <- tribble(
+  ~matrix, ~mic, ~g1_30, ~g1_50, ~g1_100, ~g2_30, ~g2_50, ~g2_100,
+  "serum", 0.125, 1.00, 0.99, 0.96, 1.00, 0.99, 0.96,
+  "serum", 0.25, 0.99, 0.99, 0.93, 1.00, 0.99, 0.96,
+  "serum", 0.5, 0.99, 0.98, 0.84, 0.99, 0.99, 0.93,
+  "serum", 1, 0.99, 0.97, 0.66, 0.99, 0.98, 0.84,
+  "serum", 2, 0.98, 0.79, 0.41, 0.99, 0.97, 0.66,
+  "serum", 4, 0.77, 0.61, 0.08, 0.98, 0.79, 0.41,
+  "serum", 8, 0.33, 0.09, 0.01, 0.77, 0.61, 0.08,
+  "serum", 16, 0.03, 0.01, 0.00, 0.34, 0.09, 0.01,
+  "isf", 0.125, 0.99, 0.98, 0.93, 0.99, 0.99, 0.95,
+  "isf", 0.25, 0.99, 0.97, 0.89, 0.99, 0.98, 0.93,
+  "isf", 0.5, 0.98, 0.96, 0.77, 0.99, 0.97, 0.89,
+  "isf", 1, 0.96, 0.91, 0.58, 0.98, 0.96, 0.77,
+  "isf", 2, 0.87, 0.71, 0.39, 0.96, 0.91, 0.58,
+  "isf", 4, 0.58, 0.45, 0.20, 0.87, 0.71, 0.39,
+  "isf", 8, 0.29, 0.18, 0.08, 0.58, 0.45, 0.20,
+  "isf", 16, 0.10, 0.07, 0.03, 0.29, 0.18, 0.08
+) |>
+  pivot_longer(-c(matrix, mic), names_to = "key", values_to = "pta_pub") |>
+  mutate(regimen = ifelse(substr(key, 1, 2) == "g1", "1 g q8h", "2 g q8h"),
+         target = as.numeric(sub("^g[12]_", "", key))) |>
+  select(-key)
+
+pta_cmp <- left_join(pta_pub, pta_sim,
+                     by = c("matrix", "mic", "regimen", "target")) |>
+  mutate(diff = pta - pta_pub)
+stopifnot(!anyNA(pta_cmp$pta))
+
+pta_cmp |>
+  filter(regimen == "1 g q8h") |>
+  mutate(matrix = ifelse(matrix == "serum", "Serum (free)", "ISF"),
+         cell = sprintf("%.2f / %.2f", pta_pub, pta)) |>
+  select(matrix, mic, target, cell) |>
+  pivot_wider(names_from = target, values_from = cell,
+              names_prefix = "fT>MIC ") |>
+  rename("Matrix" = matrix, "MIC (mg/L)" = mic) |>
+  knitr::kable(caption = "1 g q8h: PTA from Table 3 of So 2014 / simulated here.")
+```
+
+```{r pta-plot, fig.height = 5}
+# Replicates Table 3 of So 2014 as PTA-versus-MIC curves.
+pta_cmp |>
+  mutate(matrix = ifelse(matrix == "serum", "Serum (free)", "ISF"),
+         target = paste0(target, "% fT>MIC")) |>
+  pivot_longer(c(pta_pub, pta), names_to = "source", values_to = "value") |>
+  mutate(source = ifelse(source == "pta", "Simulated (this model)",
+                         "So 2014 Table 3")) |>
+  ggplot(aes(mic, value, colour = target, linetype = source)) +
+  geom_line() +
+  geom_point(size = 1) +
+  scale_x_log10(breaks = mic_grid,
+                labels = format(mic_grid, drop0trailing = TRUE)) +
+  facet_grid(regimen ~ matrix) +
+  labs(x = "MIC (mg/L)", y = "PTA", colour = NULL, linetype = NULL)
+```
+
+```{r pta-gate}
+# Table 3 itself is exactly dose-linear: the 2 g PTA at MIC m equals the 1 g
+# PTA at m / 2. The simulation is too, since the same patients receive both.
+lin <- pta_cmp |>
+  filter(regimen == "2 g q8h", mic > 0.125) |>
+  select(matrix, mic, target, pta2 = pta, pub2 = pta_pub) |>
+  mutate(mic = mic / 2) |>
+  left_join(pta_cmp |> filter(regimen == "1 g q8h") |>
+              select(matrix, mic, target, pta1 = pta, pub1 = pta_pub),
+            by = c("matrix", "mic", "target"))
+stopifnot(
+  isTRUE(all.equal(lin$pta1, lin$pta2)),
+  max(abs(lin$pub1 - lin$pub2)) < 0.01 + 1e-9
+)
+# Centre of the agreement with Table 3 over all 96 cells.
+stopifnot(abs(median(pta_cmp$diff)) < 0.05)
+summary(pta_cmp$diff)
+
+# The ISF cells the abstract quotes (1 g q8h at MIC 1 and 2 mg/L, 30% and 50%
+# fT > MIC). The cohort is drawn in base R, so these are machine-independent.
+headline <- pta_cmp |>
+  filter(matrix == "isf", regimen == "1 g q8h", mic %in% c(1, 2),
+         target %in% c(30, 50))
+stopifnot(nrow(headline) == 4L, all(abs(headline$diff) < 0.1))
+headline
+```
+
+Around the clinical breakpoints (MIC 1-2 mg/L at 30% and 50% fT > MIC) the
+simulated PTA is within
+`r round(max(abs(headline$diff)), 2)` of Table 3 in ISF. The agreement
+degrades at high MICs and for the 100% fT > MIC target. There the simulation
+mostly overstates PTA (by up to `r round(max(pta_cmp$diff), 2)`), because
+those cells are governed by the upper tail of the exposure distribution,
+which the independent log-normal approximation makes too wide (see the
+penetration table above); a few serum cells at 4-16 mg/L are understated
+instead (by up to `r round(-min(pta_cmp$diff), 2)`).
+
+# PKNCA validation
+
+NCA over the 7th (steady-state) interval, on the paper's 15-minute grid, per
+regimen and matrix. The reference serum AUC is Dose / CL with the Table 2 mean
+clearance (3.8 L/h); the paper's population mean clearance agrees with the
+non-compartmental clearance of the original study, 3.72 +/- 2.16 L/h
+(Discussion). The ISF reference is the serum reference multiplied by the
+typical-value (K13 / K31) x (Vc / V_ISF). Both AUCs are log-normal across the
+cohort with the reference as their median; the ISF AUC combines five random
+effects (log-scale SD about 1.4), so its n = 200 sample median carries a
+standard error of roughly 12%.
+
+```{r pknca}
+nca_conc <- mc |>
+  select(id, regimen, time, Serum = Cc, ISF = Cisf) |>
+  pivot_longer(c(Serum, ISF), names_to = "matrix", values_to = "Cc") |>
+  filter(!is.na(Cc)) |>
+  mutate(time = time - t_last)
+nca_dose <- nca_conc |>
+  distinct(id, regimen, matrix) |>
+  mutate(time = 0, amt = ifelse(regimen == "1 g q8h", 1000, 2000))
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | regimen + matrix + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | regimen + matrix + id)
+intervals <- data.frame(start = 0, end = tau, cmax = TRUE, cmin = TRUE,
+                        tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                          intervals = intervals,
+                                          options = list(auc.method = "linear")))
+summary(nca_res)
+```
+
+## Comparison against published values
+
+```{r nca-compare}
+reference <- tidyr::expand_grid(regimen = c("1 g q8h", "2 g q8h"),
+                                matrix = c("Serum", "ISF")) |>
+  mutate(dose = ifelse(regimen == "1 g q8h", 1000, 2000),
+         auclast = dose / 3.8 *
+           ifelse(matrix == "ISF", (1.4 / 2.0) * (8.6 / 36.6), 1)) |>
+  select(-dose)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = c("regimen", "matrix"),
+  params = "auclast",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated median steady-state AUC0-8 against Dose / CL (Table 2). * differs by >20%.")
+```
+
+```{r nca-gate}
+auc_med <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "auclast", matrix == "Serum") |>
+  group_by(regimen) |>
+  summarise(med = median(PPORRES), .groups = "drop") |>
+  mutate(ref = ifelse(regimen == "1 g q8h", 1000, 2000) / 3.8)
+# The median of a log-normal clearance is the typical value, so the cohort
+# median serum AUC sits on Dose / CL; the band covers sampling noise of n = 200.
+stopifnot(all(abs(auc_med$med / auc_med$ref - 1) < 0.15))
+```
+
+# Assumptions and deviations
+
+- **Typical values are the Table 2 means.** Pmetrics NPAG returns a discrete
+  non-parametric population distribution, summarised in Table 2 by mean, SD,
+  CV% and median. The Methods state that mean values were used as the measure of
+  central tendency, so the mean is the typical value here and each CV% becomes a
+  log-normal IIV variance, omega^2 = log(CV^2 + 1), with no covariances. This
+  is a parametric approximation. Several marginals are clearly not log-normal:
+  K12, K21 and V_ISF have means below their medians (left-skewed), and K31 has
+  a median less than half its mean. A log-normal with the mean as its median
+  cannot match both summaries.
+- **The Monte Carlo is not the paper's.** The authors sampled a multivariate
+  normal around each NPAG support point (semi-parametric simulator) with the
+  full population covariance matrix; neither the support points nor the
+  covariance matrix is published. Their 5,000-patient results (Table 3, the
+  penetration distribution) are therefore reproduced only approximately: the
+  median penetration and the PTA around the clinical breakpoints agree, but
+  the upper tail of ISF exposure is much wider here because the random effects
+  are independent, so PTA at high MICs and for 100% fT > MIC is overstated.
+- **Residual error.** The Pmetrics assay-error polynomials printed in the
+  Methods are multiplied by the reported gamma (3.76) and encoded as
+  `combined1` additive-plus-proportional errors (the polynomial is a linear sum
+  of the two SD terms).
+- **Infusion duration in simulations.** The study used 30- or 60-minute
+  infusions and the paper does not state the duration used in its Monte Carlo;
+  30 minutes is assumed.
+- **Protein binding and ISF binding.** As in the paper, total serum
+  concentrations are converted to free with a fraction unbound of 0.15 after
+  simulation, and ISF concentrations are treated as unbound. The fraction
+  unbound is not part of the fitted model and is not encoded in the model file.
+- **fT > MIC computation.** The fraction of the 7th interval above the MIC is
+  counted on the 15-minute simulation grid the paper describes; the exact
+  algorithm (grid counting or interpolation) is not stated.
+- **Covariates.** CrCl correlated with clearance in a post hoc regression but
+  did not improve the AIC and was not retained; weight and BMI were not
+  correlated with any parameter. The model therefore has no covariates; the
+  screened covariates are documented in the model's `covariatesDataExcluded`.
+- **Shared cohort across regimens.** The same 200 virtual patients receive 1 g
+  and 2 g q8h. In a linear model this makes the 2 g PTA at MIC m exactly equal
+  to the 1 g PTA at m / 2, a relationship that Table 3 of the paper also shows
+  to within 0.01.
+- No correction notice for this article was found on Europe PMC (checked
+  2026-12-24).

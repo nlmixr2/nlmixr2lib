@@ -2,6 +2,8 @@
 
 # development version
 
+- Add So 2014 cefazolin serum and tissue interstitial fluid ([doi:10.1007/s40121-014-0049-3](https://doi.org/10.1007/s40121-014-0049-3)) -- adults with lower-extremity complicated skin and soft tissue infections.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
