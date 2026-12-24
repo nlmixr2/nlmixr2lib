@@ -6806,6 +6806,8 @@ navbar:
         href: articles/You_2026_moxifloxacin_tb_ttp.html
       - text: "Moxifloxacin ttp28d (You 2026)"
         href: articles/You_2026_moxifloxacin_tb_ttp.html
+      - text: "Moxonidine (Hempel 1998)"
+        href: articles/Hempel_1998_moxonidine.html
       - text: "Mrna1273 qsp (Dasti 2025)"
         href: articles/Dasti_2025_mrna_vaccines.html
       - text: "Mt107 cyclosporine mouse pbpk (Taddio 2018)"
@@ -12690,6 +12692,7 @@ articles:
   - articles/HeermavanVoss_2024_docetaxel
   - articles/Heida_2024_mycophenolic_acid
   - articles/Helfer_2026_pentobarbital
+  - articles/Hempel_1998_moxonidine
   - articles/Hempel_2003_daunorubicin_liposomal
   - articles/Hendriks_2012_doxorubicin_liposomal
   - articles/Hendriksen_2013_artesunate

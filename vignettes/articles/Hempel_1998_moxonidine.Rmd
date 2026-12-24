@@ -1,0 +1,386 @@
+---
+title: "Moxonidine (Hempel 1998)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Moxonidine (Hempel 1998)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hempel_1998_moxonidine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hempel_1998_moxonidine"))$description`
+* Article: <https://doi.org/10.1016/S0009-9236(98)90053-4>
+
+Hempel and colleagues built a coupled population pharmacokinetic-pharmacodynamic
+model for the centrally acting I1-imidazoline receptor agonist moxonidine, using
+24-hour ambulatory blood-pressure measurements (ABPM) in patients with
+hypertension. The pharmacokinetics are a one-compartment oral model; the
+pharmacodynamic endpoint is diastolic blood pressure (DBP), modelled as a
+two-cosine circadian baseline multiplied by a fractional inhibitory Emax term
+driven through an effect compartment.
+
+# Population
+
+The full pharmacokinetic-pharmacodynamic model (Hempel 1998 Table IV) was fit to
+data set 3: the 30 patients who completed study A (21 on moxonidine, 9 on
+placebo), each contributing 2 to 4 24-hour ABPM profiles (Table I). Patients were
+hypertensive adults (data set 3 mean age 59.4 years, mean weight 83.4 kg, 33%
+women, mean creatinine clearance ~98 mL/min; Table I). Moxonidine was given once
+daily, 0.3 mg for the first week then 0.6 mg for up to 11 weeks. Fifty-three
+moxonidine plasma concentrations from 13 patients informed the pharmacokinetics
+(Table II) and 7050 diastolic-blood-pressure measurements informed the baseline
+and drug-effect model.
+
+The same information is available programmatically via
+`readModelDb("Hempel_1998_moxonidine")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Hempel_1998_moxonidine.R`. The table below
+collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F at CLcr 90) | log(35.0) L/h | Table II |
+| `e_crcl_cl` (CLcr slope) | 0.00671 per mL/min | Table II ("6.71% per 10 mL/min"); Eq. 6 |
+| `lvc` (V/F) | log(132) L | Table II |
+| `lka` (ka) | log(2.30) 1/h | Table II (printed "(L/h)", a unit typo) |
+| `etalcl` | log(1 + 0.135^2) | Table II (IIV CL 13.5% CV) |
+| `etalka` | log(1 + 0.99^2) | Table II (IIV ka 99% CV) |
+| `propSd` | 0.122 | Table II (proportional 12.2% CV) |
+| `addSd` | 1.12 / 1000 ug/L | Table II (additive SD 1.12, unit absent; see Errata) |
+| PK ODE (1-cmt oral) | n/a | Results "1-compartment model with first-order absorption and elimination" |
+| `lrbase` (mesor theta_1) | log(92.8) mmHg | Table IV; Eq. 3 |
+| `rbase_circ_famp1` (theta_2) | -0.0797 | Table IV; Eq. 3 (24-h cosine) |
+| `rbase_circ_famp2` (theta_4) | -0.0274 | Table IV; Eq. 3 (12-h cosine) |
+| `tacro2` (theta_5 phase) | 0.517 * 12 / (2*pi) h | Table IV (theta_5 = 0.517 rad; theta_3 "Not included") |
+| `etalrbase` | log(1 + 0.0756^2) | Table IV (IIV mean 7.56% CV) |
+| `eta_rbase_circ_famp` | 0.446^2 | Table IV (shared amplitude IIV 44.6% CV) |
+| `eta_tclock` | 2.94^2 | Table IV (IIV clock time 2.94 h) |
+| `etaiov_rbase` | 5.08^2 | Table IV (IOV baseline 5.08 mmHg) |
+| `etaiov_tclock` | 0.603^2 | Table IV (IOV clock time 0.603 h) |
+| `lke0` (ke0) | log(0.198) 1/h | Table IV |
+| `lemax` (Emax) | log(0.167) | Table IV (16.7%) |
+| `lec50` (EC50) | log(0.945) ug/L | Table IV |
+| `etalke0` | log(1 + 1.91^2) | Table IV (IIV ke0 191% CV) |
+| `etalemax` | log(1 + 0.502^2) | Table IV (IIV Emax 50.2% CV) |
+| `etalec50` | log(1 + 1.30^2) | Table IV (IIV EC50 130% CV) |
+| `addSd_DBP` | 8.61 mmHg | Table IV (residual 8.61 mmHg) |
+| effect compartment `d/dt(effect) = ke0*(Cc - effect)` | n/a | Eq. 5 (hysteresis) |
+| DBP `= Bsl*(1 - Emax*Ce/(EC50 + Ce))` | n/a | Eq. 5 |
+
+# Virtual cohort
+
+The original observed data are not publicly available. The figures below use
+virtual populations whose creatinine-clearance distribution approximates the
+data-set-3 demographics (Table I). Clock time of day enters the circadian
+baseline through the covariate `TCLOCK`; here each daily dose is taken at
+08:00, so `TCLOCK = (8 + time) mod 24` on the model time axis.
+
+```{r cohort}
+# set.seed() seeds R's RNG for the covariate draws below. It does NOT seed
+# rxode2's per-thread simulation RNG, so the stochastic DBP cohort is
+# reproducible on this machine but may differ on a machine with a different
+# thread count; every assertion downstream is written to hold for any cohort.
+set.seed(1998)
+
+n_per_arm <- 150L
+dose_clock <- 8 # daily dose taken at 08:00
+
+# Build one subject observed on two study days (two occasions), so the
+# interoccasion-variability terms (etaiov_rbase, etaiov_tclock) have two OCC
+# levels per subject -- rxode2 then draws them per subject and occasion.
+obs_rel <- seq(0.5, 24, by = 1) # within-day observation hours after the 08:00 dose
+make_subject <- function(id, crcl, amt) {
+  # Day 1 (OCC 1) and day 2 (OCC 2); daily 0.6 mg (or placebo amt = 0).
+  dose <- tibble(
+    id = id, time = c(0, 24), amt = amt, evid = 1L,
+    cmt = "depot", dvid = NA_real_, OCC = c(1L, 2L)
+  )
+  obs <- tibble(
+    id = id,
+    time = c(obs_rel, 24 + obs_rel),
+    amt = NA_real_, evid = 0L, cmt = NA_character_, dvid = 1L,
+    OCC = rep(c(1L, 2L), each = length(obs_rel))
+  )
+  out <- bind_rows(dose, obs)
+  out$CRCL <- crcl
+  out$TCLOCK <- (dose_clock + out$time %% 24) %% 24
+  out
+}
+
+make_arm <- function(amt, treatment, id_offset) {
+  crcl <- pmax(30, rnorm(n_per_arm, mean = 98, sd = 27)) # Table I data set 3 CLcr
+  ids <- id_offset + seq_len(n_per_arm)
+  ev <- do.call(rbind, Map(function(i, cr) make_subject(i, cr, amt), ids, crcl))
+  ev$treatment <- treatment
+  ev
+}
+
+events <- bind_rows(
+  make_arm(0.6, "Moxonidine 0.6 mg", id_offset = 0L),
+  make_arm(0.0, "Placebo", id_offset = n_per_arm)
+)
+# Disjoint IDs across arms, and no duplicate observation records.
+stopifnot(!anyDuplicated(unique(events[events$evid == 0, c("id", "time")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Hempel_1998_moxonidine"))
+# Only `treatment` goes through keep; the event-table covariates (CRCL,
+# TCLOCK, OCC) are returned as output columns automatically, so keeping them
+# would create duplicate column names.
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+sim$treatment <- factor(sim$treatment, levels = c("Placebo", "Moxonidine 0.6 mg"))
+
+# The interoccasion-variability terms are drawn per subject and occasion:
+# every subject carries OCC levels 1 and 2, so a draw shared across subjects
+# would fail these checks.
+nlmixr2lib:::assertDrawsPerLevel(sim, eta = "etaiov_rbase", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(sim, eta = "etaiov_tclock", by = "OCC")
+stopifnot(!anyNA(sim$DBP))
+```
+
+# Replicate Figure 1 -- typical moxonidine pharmacokinetics
+
+Figure 1 of Hempel 1998 shows the population-predicted plasma moxonidine
+concentration for a 0.6 mg dose at a creatinine clearance of 90 mL/min. The
+typical-value (between-subject variability zeroed) profile below peaks at
+3.4 ug/L near 1.1 h, matching the figure and the Results text (typical
+elimination rate constant 0.265 1/h, terminal half-life 2.61 h).
+
+```{r figure-1}
+mod_typ <- rxode2::zeroRe(mod)
+pk_grid <- c(seq(0, 4, by = 0.05), seq(4.25, 24, by = 0.25))
+pk_typ_ev <- tibble(
+  id = 1L,
+  time = c(0, pk_grid),
+  amt = c(0.6, rep(NA_real_, length(pk_grid))),
+  evid = c(1L, rep(0L, length(pk_grid))),
+  cmt = c("depot", rep(NA_character_, length(pk_grid))),
+  dvid = c(NA_real_, rep(1L, length(pk_grid))),
+  CRCL = 90, OCC = 1L
+)
+pk_typ_ev$TCLOCK <- (dose_clock + pk_typ_ev$time %% 24) %% 24
+# One extra record giving a second OCC level so the | OCC terms can be drawn.
+pk_typ_ev <- bind_rows(
+  pk_typ_ev,
+  tibble(
+    id = 1L, time = 0, amt = NA_real_, evid = 2L, cmt = "depot",
+    dvid = NA_real_, CRCL = 90, OCC = 2L, TCLOCK = dose_clock
+  )
+)
+pk_typ <- rxode2::rxSolve(mod_typ, pk_typ_ev, addlKeepsCov = FALSE) |>
+  as.data.frame() |>
+  dplyr::filter(evid == 0)
+
+ggplot(pk_typ, aes(time, Cc)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(
+    data = data.frame(time = 1.06, Cc = 3.43), colour = "red", size = 2
+  ) +
+  labs(
+    x = "Time after dose (h)", y = "Moxonidine concentration (ug/L)",
+    title = "Figure 1 -- typical PK, 0.6 mg, CLcr 90 mL/min",
+    caption = "Line: packaged model (typical value). Red point: Hempel 1998 Figure 1 typical Cmax 3.43 ug/L at 1.06 h."
+  )
+```
+
+# Replicate Figures 3-4 -- circadian diastolic blood pressure
+
+The baseline diastolic blood pressure follows a two-cosine circadian rhythm
+about a 92.8 mmHg mesor (Hempel 1998 Eq. 3, Table IV); moxonidine lowers it by
+up to 16.7% through the effect compartment (Eq. 5). The typical-value curves
+below show the placebo (baseline only) and moxonidine 0.6 mg profiles across one
+24-hour clock cycle, reproducing the morning-high, night-low pattern of Figures
+3 and 4.
+
+```{r figure-4-typical}
+clock_grid <- seq(0, 24, by = 0.25)
+typ_dbp_ev <- function(amt) {
+  ev <- tibble(
+    id = 1L,
+    time = c(0, clock_grid),
+    amt = c(amt, rep(NA_real_, length(clock_grid))),
+    evid = c(1L, rep(0L, length(clock_grid))),
+    cmt = c("depot", rep(NA_character_, length(clock_grid))),
+    dvid = c(NA_real_, rep(1L, length(clock_grid))),
+    CRCL = 90, OCC = 1L
+  )
+  ev$TCLOCK <- (dose_clock + ev$time %% 24) %% 24
+  bind_rows(ev, tibble(
+    id = 1L, time = 0, amt = NA_real_, evid = 2L, cmt = "depot",
+    dvid = NA_real_, CRCL = 90, OCC = 2L, TCLOCK = dose_clock
+  ))
+}
+typ_dbp <- bind_rows(
+  rxode2::rxSolve(mod_typ, typ_dbp_ev(0.0), addlKeepsCov = FALSE) |>
+    as.data.frame() |> mutate(treatment = "Placebo"),
+  rxode2::rxSolve(mod_typ, typ_dbp_ev(0.6), addlKeepsCov = FALSE) |>
+    as.data.frame() |> mutate(treatment = "Moxonidine 0.6 mg")
+) |>
+  dplyr::filter(evid == 0) |>
+  mutate(treatment = factor(treatment, levels = c("Placebo", "Moxonidine 0.6 mg")))
+
+ggplot(typ_dbp, aes(TCLOCK, DBP, colour = treatment)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_continuous(breaks = seq(0, 24, by = 6)) +
+  labs(
+    x = "Clock time (h)", y = "Diastolic blood pressure (mmHg)",
+    colour = NULL, title = "Figures 3-4 -- typical circadian DBP",
+    caption = "Two-cosine baseline (mesor 92.8 mmHg) with the moxonidine effect-compartment Emax effect."
+  )
+```
+
+The stochastic VPC below adds interindividual and interoccasion variability
+(150 virtual subjects per arm, two study days each).
+
+```{r figure-4-vpc}
+sim |>
+  group_by(treatment, TCLOCK) |>
+  summarise(
+    Q05 = quantile(DBP, 0.05, na.rm = TRUE),
+    Q50 = quantile(DBP, 0.50, na.rm = TRUE),
+    Q95 = quantile(DBP, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(TCLOCK, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~treatment) +
+  scale_x_continuous(breaks = seq(0, 24, by = 6)) +
+  labs(
+    x = "Clock time (h)", y = "Diastolic blood pressure (mmHg)",
+    title = "DBP VPC -- 5th/50th/95th percentiles",
+    caption = "Virtual cohort with IIV and interoccasion variability (Hempel 1998 Table IV)."
+  )
+```
+
+# PKNCA validation
+
+The paper reports the typical moxonidine disposition through Figure 1 and the
+Results text: Cmax 3.43 ug/L at 1.06 h and terminal half-life 2.61 h for a
+0.6 mg dose at CLcr 90 mL/min. The NCA below is computed from the typical-value
+PK profile and compared against those values.
+
+```{r pknca}
+# Only !is.na(Cc); no time > 0 / Cc > 0 filter (those drop the time-zero row).
+# The single-subject typical solve carries no id column, so add one.
+sim_nca <- pk_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L, treatment = "0.6 mg") |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row (pre-dose Cc = 0 for an extravascular dose).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- data.frame(id = 1L, time = 0, amt = 0.6, treatment = "0.6 mg")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published values
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~half.life,
+  "0.6 mg", 3.43, 1.06, 2.61
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/L", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (typical-value) vs published moxonidine NCA. * marks rows differing by >20%."
+)
+```
+
+Any starred row would flag a discrepancy between the packaged model and the
+paper's reported typical disposition; treat it as a check on the extraction, not
+as a signal to tune parameters.
+
+# Assumptions and deviations
+
+- **Additive PK residual error unit (Table II).** Table II reports the additive
+  residual standard deviation as a bare `1.12` with no unit. Read literally in
+  the model's ug/L concentration scale, 1.12 ug/L exceeds most of the
+  observations in Figure 1 (the 8-24 h samples lie below ~0.7 ug/L) and is
+  incompatible with the tight 12.1% standard error on the proportional term
+  (12.2% CV) against the 55.4% standard error on the additive term. The
+  maintainers read the `1.12` as ng/L (pg/mL, the moxonidine GC-MS assay unit)
+  and carry it as `1.12 / 1000 = 0.00112` ug/L. Table II of the same paper
+  carries two other demonstrated unit misprints -- the absorption rate constant
+  printed "(L/h)" for 1/h, and the assay limit of quantification printed
+  "0.05 mg/L" for ug/L -- so an unlabelled residual SD that contradicts the
+  figure is most consistent with a third misprint. An author query has been
+  logged; if a correction establishes a different unit, the value will be
+  updated.
+- **Absorption rate constant unit (Table II).** The absorption rate constant
+  2.30 is printed with the unit "(L/h)", which is dimensionally impossible for a
+  first-order rate constant; it is carried as 2.30 1/h. The resulting typical
+  elimination rate constant (CL/F over V/F = 35/132 = 0.265 1/h) and terminal
+  half-life (2.61 h) match the Results text exactly, confirming the intended
+  units.
+- **Clearance interindividual variability form.** Table II describes a
+  "proportional variance model" for between-subject variability on clearance and
+  reports it as a CV%. It is encoded here as log-normal with
+  `omega^2 = log(1 + CV^2)` (the library convention), which keeps the
+  high-CV absorption-rate variability (99%) strictly positive; the baseline
+  mean, Emax and EC50 variabilities use the `exp(eta)` form the paper writes
+  explicitly in Equations 3 and 5.
+- **First-harmonic phase shift.** The phase shift of the first (24-hour) cosine
+  term, theta_3, was reported as "Not included" (Table IV) and is therefore
+  fixed at zero: the first harmonic carries no phase term. The second-harmonic
+  phase shift theta_5 = 0.517 rad is carried as the hour-scale acrophase
+  `tacro2 = 0.517 * 12 / (2*pi) = 0.987 h`, algebraically identical to the
+  radian form.
+- **Creatinine clearance distribution.** The virtual cohort draws creatinine
+  clearance from a normal distribution (mean 98 mL/min, SD 27, truncated at
+  30 mL/min) approximating the data-set-3 demographics (Table I); the paper does
+  not publish the individual covariate values.
+- **Dose clock time.** Each daily dose is taken at 08:00 in the virtual cohort;
+  the paper does not fix a single administration time, and the circadian
+  baseline depends on clock time through `TCLOCK` rather than on the dose time.
+- **No correction notice** to Hempel 1998 was found as of 2026-12-23; the online
+  search for an erratum was inconclusive because the article is subscription
+  access.

@@ -2521,7 +2521,15 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Source aliases:**
   - `theta A,P` / 'amplitude' -- Bienert 2010 Eq. 7 and Table 4 (0.048 for heart rate, 0.00326 for body temperature), quoted in the Results as a percentage of the mesor.
 - **Example models:** `Bienert_2010_heartRate.R` (founding example; `rbase_circ_famp = 0.048`), `Bienert_2010_bodyTemperature.R` (`rbase_circ_famp = 0.00326`).
-- **Notes:** The single-harmonic member, on a baseline level, of the `<param>_circ_famp` family of [[cl_circ_famp_day]] and [[kin_circ_famp1]] (with `kin_circ_famp2`); the `cl_circ_famp_day` entry names the biomarker-baseline generalisation. Linear because the amplitude is a signed fraction estimated on the natural scale. Distinct from `lamp`, which carries an ABSOLUTE amplitude in the state's own units.
+- **Notes:** The single-harmonic member, on a baseline level, of the `<param>_circ_famp` family of [[cl_circ_famp_day]] and [[kin_circ_famp1]] (with `kin_circ_famp2`); the `cl_circ_famp_day` entry names the biomarker-baseline generalisation. Linear because the amplitude is a signed fraction estimated on the natural scale. Distinct from `lamp`, which carries an ABSOLUTE amplitude in the state's own units. The multi-harmonic member on a baseline level is `rbase_circ_famp1` / `rbase_circ_famp2`.
+
+### rbase_circ_famp1, rbase_circ_famp2 (**canonical fractional amplitudes of a multi-harmonic cosine rhythm on a baseline level**)
+- **Type:** paper-named-param
+- **Role:** Dimensionless signed fractional amplitudes of the harmonics of a multi-harmonic cosinor rhythm that multiplies a baseline (mesor) level, the baseline-level analogue of [[kin_circ_famp1]] (which rides on a synthesis rate): `Bsl = rbase * (1 + rbase_circ_famp1 * cos(2 * pi * (TCLOCK - tacro1) / P1) + rbase_circ_famp2 * cos(2 * pi * (TCLOCK - tacro2) / P2))`. Harmonic `<n>` pairs with acrophase `tacro<n>`. The periods `P<n>` are structural constants chosen by the source paper, not estimated, and are stated in the model comments.
+- **Source aliases:**
+  - `theta_2`, `theta_4` -- Hempel 1998 Eq. 3 and Table IV (-0.0797 for the 24-h harmonic, -0.0274 for the 12-h harmonic), the fractional amplitudes of the two cosine terms on the diastolic-blood-pressure mesor.
+- **Example models:** `Hempel_1998_moxonidine.R` (founding example; 24-h and 12-h harmonics on the diastolic-blood-pressure baseline).
+- **Notes:** Extends the single-harmonic [[rbase_circ_famp]] to a numbered multi-harmonic rhythm, exactly as [[kin_circ_famp1]] / `kin_circ_famp2` extend the synthesis-rate single-harmonic form; the `_<n>` suffix numbers harmonics in the order the source lists them, not by period. Linear (never log-transformed) because the amplitudes are fractions estimated on the natural scale and may be signed. In Hempel 1998 the first-harmonic phase shift (`theta_3`) was "Not included" (fixed at 0), so `tacro1 = 0` and the first harmonic carries no phase term; the second-harmonic phase shift `theta_5 = 0.517` rad is carried as the registered hour-scale acrophase `tacro2 = 0.517 * 12 / (2 * pi)`.
 
 ### kd (**canonical mechanistic dissociation / dissociation-like rate**)
 - **Type:** paper-named-param
