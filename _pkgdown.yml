@@ -5850,6 +5850,8 @@ navbar:
         href: articles/Swart_2004_lorazepam_midazolam.html
       - text: "LorenzosOil (Ahmed 2016)"
         href: articles/Ahmed_2016_lorenzosOil.html
+      - text: "Lorlatinib (Bukkems 2026)"
+        href: articles/Bukkems_2026_lorlatinib.html
       - text: "Lorlatinib (Chen 2021)"
         href: articles/Chen_2021_lorlatinib.html
       - text: "Lorlatinib hypercholesterolemia (Chen 2021)"
@@ -11873,6 +11875,7 @@ articles:
   - articles/Bukkems_2022_doravirine_placentaperfusion
   - articles/Bukkems_2022_factorviii_thrombin_plasmin
   - articles/Bukkems_2023_lonoctocogAlfa
+  - articles/Bukkems_2026_lorlatinib
   - articles/Bulitta_2007_piperacillin
   - articles/Bulitta_2009_ceftazidime
   - articles/Bulitta_2009_cefuroxime_axetil
