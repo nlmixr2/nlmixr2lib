@@ -1874,6 +1874,8 @@ navbar:
         href: articles/Jang_2019_cefprozil.html
       - text: "Cefprozil trans (Jang 2019)"
         href: articles/Jang_2019_cefprozil.html
+      - text: "Cefquinome (Xiao 2015)"
+        href: articles/Xiao_2015_cefquinome.html
       - text: "Cefquinome enrofloxacin lung aucmic (Wei 2026)"
         href: articles/Wei_2026_enrofloxacin_cefquinome.html
       - text: "Cefquinome enrofloxacin lung cmaxmic (Wei 2026)"
@@ -14911,6 +14913,7 @@ articles:
   - articles/Xiang_2020_bemarituzumab
   - articles/Xiang_2021_bemarituzumab
   - articles/Xiang_2025_tacrolimus
+  - articles/Xiao_2015_cefquinome
   - articles/Xiao_2016_ceftolozane_tazobactam
   - articles/Xiao_2018_danofloxacin_rabbit
   - articles/Xie_2000_m3g_rat
