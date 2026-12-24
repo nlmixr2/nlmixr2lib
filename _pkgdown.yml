@@ -2274,6 +2274,8 @@ navbar:
         href: articles/Li_2012_clozapine.html
       - text: "Clozapine (Olmos 2019)"
         href: articles/Olmos_2019_clozapine.html
+      - text: "Clozapine rat (Li 2014)"
+        href: articles/Li_2014_clozapine_rat.html
       - text: "Cobicistat (Overbeek 2025)"
         href: articles/Overbeek_2025_cobicistat_olaparib_boosting.html
       - text: "Cobimetinib (Duong 2026)"
@@ -13287,6 +13289,7 @@ articles:
   - articles/Li_2010_taranabant
   - articles/Li_2012_clozapine
   - articles/Li_2012_dexamethasone_rat
+  - articles/Li_2014_clozapine_rat
   - articles/Li_2014_oseltamivir_amantadine_influenza
   - articles/Li_2014_penicillinG
   - articles/Li_2015_abrilumab
