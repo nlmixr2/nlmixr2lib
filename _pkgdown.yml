@@ -4718,6 +4718,8 @@ navbar:
         href: articles/Alvarez_2022_hydroxychloroquine.html
       - text: "Hydroxychloroquine (Carmichael 2003)"
         href: articles/Carmichael_2003_hydroxychloroquine.html
+      - text: "Hydroxychloroquine (Rangwala 2014)"
+        href: articles/Rangwala_2014_hydroxychloroquine.html
       - text: "Hydroxychloroquine (Themans 2020)"
         href: articles/Themans_2020_hydroxychloroquine.html
       - text: "Hydroxychloroquine (Zahr 2021)"
@@ -14003,6 +14005,7 @@ articles:
   - articles/RamosMartin_2017_teicoplanin
   - articles/Rancic_2024_meropenem
   - articles/Randell_2024_metronidazole
+  - articles/Rangwala_2014_hydroxychloroquine
   - articles/Rantanen_2026_methylprednisolone
   - articles/Rao_2021_antituberculosis_critical_illness
   - articles/Rao_2023_covid19_qsp
