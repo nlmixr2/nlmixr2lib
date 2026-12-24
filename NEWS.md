@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Eaton 2026 dabigatran + idarucizumab integrated PK/PD ([doi:10.1177/02676591251406086](https://doi.org/10.1177/02676591251406086)) -- anaesthetised sheep pooled on and off cardiopulmonary bypass (registers the covariate `Q_CPB`, the idarucizumab sibling-drug suffix `ida`, and the competitive-antagonist potency parameter `lea50`/`ea50`).
+- Add Yu 2026 miRNA55 microneedle PK/PD at acupoints ST36, GB34 and a non-acupoint control ([doi:10.3389/fneur.2026.1754856](https://doi.org/10.3389/fneur.2026.1754856)) -- New Zealand rabbits with ovalbumin-induced rheumatoid arthritis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
