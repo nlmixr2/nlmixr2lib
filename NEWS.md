@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Djabarouti 2026 pazopanib Gompertz tumour growth models ([doi:10.1007/s00280-026-04996-5](https://doi.org/10.1007/s00280-026-04996-5)) -- mice bearing JR588 undifferentiated pleomorphic sarcoma and IB114 myxofibrosarcoma xenografts.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

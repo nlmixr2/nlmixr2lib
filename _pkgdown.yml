@@ -7698,6 +7698,10 @@ navbar:
         href: articles/Ozbey_2021_pazopanib.html
       - text: "Pazopanib (Tan 2025)"
         href: articles/Tan_2025_pazopanib.html
+      - text: "Pazopanib ib114 mouse (Djabarouti 2026)"
+        href: articles/Djabarouti_2026_pazopanib_mouse.html
+      - text: "Pazopanib jr588 mouse (Djabarouti 2026)"
+        href: articles/Djabarouti_2026_pazopanib_mouse.html
       - text: "Pazopanib livertox (Tan 2025)"
         href: articles/Tan_2025_pazopanib.html
       - text: "Pazopanib mouse (Ouerdani 2015)"
@@ -12257,6 +12261,7 @@ articles:
   - articles/Dings_2026_cafedrine_theodrenaline_ephedrine
   - articles/Dirks_2008_cetuximab
   - articles/Dissanayake_2018_metformin
+  - articles/Djabarouti_2026_pazopanib_mouse
   - articles/Djebli_2017_FV60165_rabbit
   - articles/Djebli_2017_alirocumab
   - articles/Djerada_2014_nefopam
