@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bian 2026 IL-6-knockdown CD19 CAR-T cellular kinetics ([doi:10.3389/fphar.2026.1878984](https://doi.org/10.3389/fphar.2026.1878984)) -- Chinese patients with relapsed or refractory B-cell acute lymphoblastic leukemia.
+- Add Mulders 2026 infliximab ([doi:10.1093/ecco-jcc/jjag151](https://doi.org/10.1093/ecco-jcc/jjag151)) -- adults with Crohn's disease with or without perianal fistulizing disease during induction (ATLANTIC; registers the covariate `DIS_PERIANAL_FISTULA_SEV`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

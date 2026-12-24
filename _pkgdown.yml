@@ -6192,8 +6192,8 @@ navbar:
         href: articles/Hemperly_2025_infliximab.html
       - text: "Infliximab (Marcantonio 2022)"
         href: articles/Marcantonio_2022_efa.html
-      - text: "Infliximab (Passot 2016)"
-        href: articles/Passot_2016_infliximab.html
+      - text: "Infliximab (Mulders 2026)"
+        href: articles/Mulders_2026_infliximab.html
       - text: "Infliximab (Samuels 2025)"
         href: articles/Samuels_2025_infliximab.html
       - text: "Infliximab (Song 2025)"
@@ -16674,6 +16674,7 @@ articles:
   - articles/Mukker_2026_tuvusertib_QTc
   - articles/Mukonzo_2009_efavirenz
   - articles/Mulder_2025_ribavirin
+  - articles/Mulders_2026_infliximab
   - articles/Mulford_2026_vonoprazan
   - articles/Muliaditan_2025_mab_mpbpk
   - articles/Mulla_2005_vancomycin
