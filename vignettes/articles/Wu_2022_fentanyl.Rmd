@@ -24,6 +24,11 @@ library(ggplot2)
 * Article: [Clin Pharmacokinet 2022;61(3):401-412](https://doi.org/10.1007/s40262-021-01076-0)
   (open access, PMC8891207). The electronic supplementary material (ESM)
   carries the final NONMEM control stream.
+* Conference abstract: Wu Y, Voller S, Flint RB, Simons SHP, Allegaert K,
+  Fellman V, Knibbe CAJ. Pre- and postnatal maturation are important for
+  fentanyl exposure in preterm and term newborns: a pooled population
+  pharmacokinetic study. PAGE 29 (2021) Abstr 9594.
+  <https://www.page-meeting.org/?abstract=9594>
 
 Wu and colleagues pooled 673 fentanyl plasma concentrations from 164 newborns
 across the whole neonatal range -- gestational age 24 to 42 weeks -- and fitted

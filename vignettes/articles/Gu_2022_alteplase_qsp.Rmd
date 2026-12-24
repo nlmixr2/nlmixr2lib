@@ -1,0 +1,434 @@
+---
+title: "Alteplase and tPA-loaded nanovesicles, systemic thrombolysis QSP (Gu 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Alteplase and tPA-loaded nanovesicles, systemic thrombolysis QSP (Gu 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gu_2022_alteplase_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Gu_2022_alteplase_qsp"))$description`
+* Article: <https://doi.org/10.1007/s11095-021-03161-2> (open access, PMC8837543)
+
+Gu 2022 couples two models. The **systemic PKPD model** (main text Eq 1-4)
+describes plasma concentrations of free alteplase (tPA), tPA-loaded
+nanovesicles (tPA-NV), empty nanovesicles and seven fibrinolytic proteins
+after an intravenous regimen. Its output is the inlet condition of a
+**local model**: one-dimensional convection-diffusion-reaction PDEs for the
+same species along an occluded artery, with fibrin binding, nanovesicle
+binding to activated platelets, triggered tPA release and clot lysis
+(Eq 5-25). The coupling is one-way (Methods, "Model Integration": Eq 1-4 are
+solved first). This package carries the systemic model; the local model is
+not included (see Assumptions and deviations).
+
+# Population
+
+There are no patients. Gu 2022 is a simulation study of acute ischaemic
+stroke thrombolysis. Every systemic-model parameter comes from the literature
+(plasma volume, protein half-lives and baseline concentrations, plasma
+fibrinolytic rate constants; Supporting Information Tables B.1 and B.3) or
+from the authors' in vitro nanovesicle experiments (Huang 2021, Sci Adv;
+leakage rate constant and tPA payload per vesicle). The nanovesicle half-life
+(132.61 min) is that reported for tPA-loaded PEGylated liposomes (Kim 2009).
+Nothing was estimated against clinical data in this paper. Four systemic
+regimens were simulated (Table 1, S13-S16):
+
+| Scenario | Drug | Total tPA dose | Regimen |
+|---|---|---|---|
+| S13 | free tPA | 0.9 mg/kg | 10% bolus + 90% infused over 1 h |
+| S14 | tPA-NV | 0.9 mg/kg (encapsulated tPA) | 10% bolus + 90% infused over 1 h |
+| S15 | tPA-NV | 0.09 mg/kg | single bolus |
+| S16 | tPA-NV | 0.45 mg/kg | 10% bolus + 90% infused over 1 h |
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Free tPA balance | `d/dt(C_tPA) = I/(Vc Mw) - kel C_tPA + S + r` | Main text Eq 1 |
+| Protein balances (PLG, PLS, AP, AP-PLS, FBG, MG, PAI) | `d/dt(C_i) = -kel_i C_i + r_i + S_i` | Main text Eq 2 |
+| tPA-NV and empty-NV balances | shared clearance `kel_NV` | Main text Eq 3-4 and the sentence after them |
+| Plasminogen activation by tPA | Michaelis-Menten, `kcat_plg`, `km_plg` | SI Eq A12 |
+| Plasmin + antiplasmin binding and inactivation | `kon_ap`, `koff_ap`, `kcat_ap` | SI Eq A13 |
+| Fibrinogen degradation by plasmin | Michaelis-Menten, `kcat_fbg`, `km_fbg` | SI Eq A14 |
+| Plasmin inactivation by alpha2-macroglobulin | `k_mg` | SI Eq A15 |
+| tPA inactivation by PAI-1 | `k_pai` | SI Eq A16 |
+| Passive tPA leakage from NV | `r_leak = Kleak (vrel C_NV - C_tPA)`, NV -> vrel tPA + NVemp | SI Eq A26 |
+| Elimination rate constants | `kel_i = ln2 / t1/2,i` | SI Eq A30 |
+| Generation rates | `S_i = kel_i C_i,0` | SI Eq A31 |
+| Initial conditions | baseline concentrations | Main text Eq 16 |
+| `kcat_plg`, `km_plg` | 0.3 1/s, 28.03 uM | SI Table B.1 |
+| `kon_ap`, `koff_ap`, `kcat_ap` | 10 1/(uM s), 0.0021 1/s, 0.004 1/s | SI Table B.1 |
+| `kcat_fbg`, `km_fbg` | 250 1/s, 55 uM | SI Table B.1 |
+| `k_mg`, `k_pai` | 0.35, 37 1/(uM s) | SI Table B.1 |
+| `kleak`, `vrel` | 2.946e-9 1/s, 3570 | SI Table B.1 |
+| `bl_tpa`, `bl_plg`, `bl_pls`, `bl_ap`, `bl_fbg`, `bl_mg`, `bl_pai` | 0.05e-3, 2.0, 0, 1, 8, 3, 5.23e-4 uM | SI Table B.3 |
+| `thalf_tpa`, `thalf_np`, `thalf_plg`, `thalf_pls` | 4 min, 132.61 min, 2.2 day, 0.1 s | SI Table B.3 |
+| `thalf_ap`, `thalf_fbg`, `thalf_mg`, `thalf_pai` | 2.64 day, 4.14 day, 3 min, 1.5 h | SI Table B.3 |
+| `kel_pls_ap` | 0 (not reported) | see Assumptions and deviations |
+| `lvc`, `mw_tpa` | log(3.9 L), 59.04 mg/umol | SI Table B.3; `Mw,NV = vrel x Mw,tPA` |
+
+The rate constants are stored in the per-second units of Table B.1 and
+converted to the model's time unit (min) inside `model()`.
+
+# Dosing the model
+
+`central` holds free tPA in mg and `central_np` holds tPA-NV as mg of
+encapsulated tPA, so a regimen is entered in mg for either product. The
+outputs are `Cc` (free tPA, uM) and `Cc_np` (nanovesicles, uM of vesicles;
+one vesicle carries 3570 tPA molecules). The paper does not state the body
+weight used for the mg/kg regimens; 80 kg is used here because it reproduces
+the nanovesicle and free-tPA levels of Figure 8 (next sections).
+
+```{r events}
+weight <- 80 # kg; see Assumptions and deviations
+bolus_dur <- 5 / 60 # min; "the same dose in a bolus (5 s)" (Results)
+
+make_regimen <- function(id, scenario, total_mg_kg, cmt, bolus_only, t_end) {
+  total <- total_mg_kg * weight
+  doses <- if (bolus_only) {
+    data.frame(time = 0, amt = total, rate = total / bolus_dur)
+  } else {
+    data.frame(
+      time = c(0, bolus_dur),
+      amt = c(0.1 * total, 0.9 * total),
+      rate = c(0.1 * total / bolus_dur, 0.9 * total / 60)
+    )
+  }
+  doses$evid <- 1L
+  doses$cmt <- cmt
+  obs <- data.frame(
+    time = sort(unique(c(seq(0, t_end, by = 0.25), 60 + bolus_dur))),
+    amt = 0,
+    rate = 0,
+    evid = 0L,
+    cmt = "central"
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(id = id, scenario = scenario) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+make_events <- function(t_end) {
+  dplyr::bind_rows(
+    make_regimen(1L, "S13: tPA 0.9 mg/kg", 0.9, "central", FALSE, t_end),
+    make_regimen(2L, "S14: NV 0.9 mg/kg", 0.9, "central_np", FALSE, t_end),
+    make_regimen(3L, "S15: NV 0.09 mg/kg bolus", 0.09, "central_np", TRUE, t_end),
+    make_regimen(4L, "S16: NV 0.45 mg/kg", 0.45, "central_np", FALSE, t_end)
+  )
+}
+events <- make_events(70)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+The model is deterministic (no between-subject or residual variability), so
+one solve per scenario is the typical-value prediction. Two parameter sets
+are solved: the packaged values, and the packaged values with the baseline
+plasminogen raised from the 2.0 uM printed in Table B.3 to the 2.2 uM that
+Figure 8c starts from (see Assumptions and deviations).
+
+```{r simulate}
+mod <- readModelDb("Gu_2022_alteplase_qsp")
+sim_one <- function(params = NULL, ev = events) {
+  as.data.frame(rxode2::rxSolve(mod, ev, params = params, keep = "scenario"))
+}
+sim_pkg <- sim_one()
+sim_fig <- sim_one(params = c(bl_plg = 2.2))
+stopifnot(
+  !anyNA(sim_pkg$Cc), !anyNA(sim_fig$Cc),
+  all(sim_pkg$central_np >= 0)
+)
+```
+
+# Replicate published figures
+
+```{r fig8, fig.width = 8, fig.height = 6.5}
+fig_long <- sim_fig |>
+  dplyr::select(scenario, time, Cc_np, Cc, plasminogen, fibrinogen) |>
+  tidyr::pivot_longer(c(Cc_np, Cc, plasminogen, fibrinogen), names_to = "species") |>
+  dplyr::mutate(
+    species = factor(
+      species,
+      levels = c("Cc_np", "Cc", "plasminogen", "fibrinogen"),
+      labels = c("(a) NV (uM)", "(b) free tPA (uM, log)", "(c) plasminogen (uM)", "(d) fibrinogen (uM)")
+    ),
+    value = ifelse(species == "(b) free tPA (uM, log)", log10(value), value)
+  )
+ggplot(fig_long, aes(time, value, colour = scenario, linetype = scenario)) +
+  geom_line() +
+  facet_wrap(~species, scales = "free_y") +
+  labs(
+    x = "Time (min)",
+    y = "Concentration (panel b: log10 uM)",
+    colour = NULL,
+    linetype = NULL,
+    caption = "Replicates Figure 8 of Gu 2022 (baseline plasminogen 2.2 uM, 80 kg)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The points below were read off Figure 8 (650-pixel published image; expect
+about 5% reading error on the linear panels and 10% on the logarithmic tPA
+panel).
+
+```{r fig8-table}
+digitised <- tibble::tribble(
+  ~scenario, ~quantity, ~time, ~column, ~figure,
+  "S13: tPA 0.9 mg/kg", "free tPA plateau", 30, "Cc", 0.030,
+  "S13: tPA 0.9 mg/kg", "plasminogen", 70, "plasminogen", 0.75,
+  "S13: tPA 0.9 mg/kg", "fibrinogen", 70, "fibrinogen", 5.0,
+  "S14: NV 0.9 mg/kg", "NV at end of infusion", 60 + bolus_dur, "Cc_np", 7.28e-5,
+  "S14: NV 0.9 mg/kg", "free tPA at end of infusion", 60 + bolus_dur, "Cc", 9.0e-4,
+  "S14: NV 0.9 mg/kg", "free tPA 10 min after infusion", 70, "Cc", 2.3e-4,
+  "S15: NV 0.09 mg/kg bolus", "NV after bolus", 0.25, "Cc_np", 0.82e-5,
+  "S15: NV 0.09 mg/kg bolus", "NV", 70, "Cc_np", 0.59e-5,
+  "S15: NV 0.09 mg/kg bolus", "free tPA", 5, "Cc", 0.75e-5,
+  "S15: NV 0.09 mg/kg bolus", "free tPA", 70, "Cc", 1.7e-5,
+  "S16: NV 0.45 mg/kg", "NV at end of infusion", 60 + bolus_dur, "Cc_np", 3.47e-5,
+  "S16: NV 0.45 mg/kg", "free tPA at end of infusion", 60 + bolus_dur, "Cc", 4.6e-4
+)
+
+# Value of `column` at exactly `t` in one scenario; errors unless one row matches.
+value_at <- function(sim, scen, t, column) {
+  v <- sim[[column]][sim$scenario == scen & abs(sim$time - t) < 1e-9]
+  stopifnot(length(v) == 1L)
+  v
+}
+fig_cmp <- digitised |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    packaged = value_at(sim_pkg, scenario, time, column),
+    plg22 = value_at(sim_fig, scenario, time, column)
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(pct = 100 * (plg22 / figure - 1))
+fig_cmp |>
+  dplyr::mutate(
+    dplyr::across(c(figure, packaged, plg22), ~ signif(.x, 3)),
+    time = round(time, 2),
+    pct = round(pct)
+  ) |>
+  dplyr::select(-column) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Quantity" = quantity,
+    "Time (min)" = time,
+    "Figure 8" = figure,
+    "Packaged (PLG0 2.0 uM)" = packaged,
+    "PLG0 2.2 uM" = plg22,
+    "% diff (PLG0 2.2 vs figure)" = pct
+  ) |>
+  knitr::kable(caption = "Figure 8 values against the model (80 kg).")
+```
+
+With the baseline plasminogen at 2.2 uM, the nanovesicle levels, the S13
+free-tPA plateau, the plasminogen and fibrinogen depletion under free tPA, and
+the free-tPA rise during the S14 and S16 nanovesicle infusions all fall within
+the reading error of Figure 8. Two free-tPA features do not: after the S14
+and S16 infusions stop, the paper's free tPA falls at roughly the free-tPA
+elimination rate (about four-fold in 10 min), while the model's barely moves;
+and the paper's S15 free tPA stays at the pre-dose level set by PAI-1, while
+the model's rises. Both are discussed under Assumptions and deviations.
+
+```{r fig8-gate}
+ok <- !grepl("free tPA 10 min after|S15: NV 0.09 mg/kg bolus.*free tPA", paste(fig_cmp$scenario, fig_cmp$quantity))
+stopifnot(
+  # Linear panels and the logarithmic tPA panel during infusion: a mistyped
+  # rate constant, half-life, volume or molecular weight moves these by tens of percent.
+  all(abs(fig_cmp$pct[ok & fig_cmp$column != "Cc"]) < 10),
+  all(abs(fig_cmp$pct[ok & fig_cmp$column == "Cc"]) < 20)
+)
+```
+
+## Free tPA after a nanovesicle bolus without leakage
+
+Setting `kleak = 0` reproduces the paper's S15 free-tPA curve: with no tPA
+coming out of the vesicles, free tPA falls from its baseline to the level at
+which PAI-1 inactivation balances its generation, then creeps up as PAI-1 is
+consumed.
+
+```{r s15-noleak}
+s15_noleak <- sim_one(params = c(bl_plg = 2.2, kleak = 0))
+s15_cmp <- data.frame(
+  time = c(5, 70),
+  figure = c(0.75e-5, 1.7e-5),
+  printed_leak = c(
+    value_at(sim_fig, "S15: NV 0.09 mg/kg bolus", 5, "Cc"),
+    value_at(sim_fig, "S15: NV 0.09 mg/kg bolus", 70, "Cc")
+  ),
+  no_leak = c(
+    value_at(s15_noleak, "S15: NV 0.09 mg/kg bolus", 5, "Cc"),
+    value_at(s15_noleak, "S15: NV 0.09 mg/kg bolus", 70, "Cc")
+  )
+)
+s15_cmp |>
+  dplyr::mutate(dplyr::across(-time, ~ signif(.x, 3))) |>
+  dplyr::rename(
+    "Time (min)" = time,
+    "Figure 8b (uM)" = figure,
+    "Eq A26 leakage (uM)" = printed_leak,
+    "No leakage (uM)" = no_leak
+  ) |>
+  knitr::kable(caption = "S15 free tPA: Figure 8b against the model with and without leakage.")
+stopifnot(all(abs(s15_cmp$no_leak / s15_cmp$figure - 1) < 0.2))
+```
+
+## Pre-dose behaviour
+
+Without a dose the generation rates `kel C0` (Eq A31) leave out the plasma
+reactions, so the model is not at steady state. Free tPA is generated at the
+rate that balances its own elimination but is also inactivated by PAI-1, so
+it drops to about 7e-6 uM within 5 min, the early dip Figure 8b shows in every
+nanovesicle scenario. It then rises slowly as PAI-1 is consumed. The other
+proteins stay within 1% of baseline over 10 h.
+
+```{r baseline}
+ev0 <- data.frame(id = 1L, time = c(0, 5, 60, 600), amt = 0, evid = 0L, cmt = "central")
+base <- as.data.frame(rxode2::rxSolve(mod, ev0))
+knitr::kable(
+  base |>
+    dplyr::select(time, Cc, pai1, plasminogen, fibrinogen, antiplasmin, macroglobulin) |>
+    dplyr::mutate(dplyr::across(-time, ~ signif(.x, 3))),
+  caption = "Undosed model."
+)
+stopifnot(
+  all(abs(base$plasminogen / 2 - 1) < 0.02),
+  all(abs(base$fibrinogen / 8 - 1) < 0.02),
+  all(abs(base$antiplasmin - 1) < 0.02),
+  base$Cc[base$time == 5] < 1e-5,
+  base$pai1[base$time == 600] < 0.2 * 5.23e-4
+)
+```
+
+# PKNCA validation
+
+The paper reports no NCA, only the two half-lives that feed the model (4 min
+for free tPA and 132.61 min for the nanovesicles). The terminal half-lives of
+the simulated profiles are checked against them: free tPA after the S13
+infusion and nanovesicles over the first 6 h after the S15 bolus.
+
+```{r pknca}
+events_long <- make_events(360)
+sim_long <- sim_one(params = c(bl_plg = 2.2), ev = events_long) |>
+  dplyr::rename(treatment = scenario)
+
+conc_tpa <- sim_long |>
+  dplyr::filter(treatment == "S13: tPA 0.9 mg/kg", !is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+conc_nv <- sim_long |>
+  dplyr::filter(treatment == "S15: NV 0.09 mg/kg bolus", !is.na(Cc_np)) |>
+  dplyr::select(id, time, Cc = Cc_np, treatment)
+doses <- events_long |>
+  dplyr::filter(evid == 1) |>
+  dplyr::rename(treatment = scenario) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_one <- function(conc, start, end) {
+  dose_obj <- PKNCA::PKNCAdose(
+    dplyr::filter(doses, treatment %in% conc$treatment),
+    amt ~ time | treatment + id
+  )
+  conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+  intervals <- data.frame(start = start, end = end, cmax = TRUE, half.life = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+# Free tPA decays toward its pre-dose floor, so the half-life window is the
+# first 20 min after the infusion, where the dose-derived tPA dominates.
+nca_tpa <- nca_one(conc_tpa, start = 60 + bolus_dur, end = 80)
+nca_nv <- nca_one(conc_nv, start = 0, end = 360)
+nca_res <- dplyr::bind_rows(as.data.frame(nca_tpa$result), as.data.frame(nca_nv$result))
+
+reference <- data.frame(
+  treatment = c("S13: tPA 0.9 mg/kg", "S15: NV 0.09 mg/kg bolus"),
+  half.life = c(4, 132.61)
+)
+nca_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "treatment",
+  params = "half.life",
+  units = c(half.life = "min"),
+  tolerance_pct = 20
+)
+knitr::kable(nca_cmp, caption = "Terminal half-life of the simulated profiles against SI Table B.3.")
+hl <- nca_res |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::left_join(reference, by = "treatment")
+stopifnot(nrow(hl) == 2L, all(abs(hl$PPORRES / hl$half.life - 1) < 0.2))
+```
+
+The free-tPA half-life matches its input value. The loaded-nanovesicle
+half-life is shorter than the 132.61 min input because leakage (Eq A26) also
+turns loaded vesicles into empty ones, at `Kleak x vrel` = 6.3e-4 1/min, about
+12% of the clearance rate constant, giving `ln2 / (5.23e-3 + 6.3e-4)` = 118
+min. Over longer times the free tPA generated at baseline flows back into the
+vesicles (the `- C_tPA` term of Eq A26) and the decline slows further.
+
+# Assumptions and deviations
+
+* **Local clot model not included.** The paper's 1-D convection-diffusion
+  PDEs for the occluded artery (Eq 5-25, SI Eq A1-A11, A17-A25, A27-A29),
+  with Darcy flow through the clot, nanovesicle binding to platelet integrins,
+  triggered tPA release and fibrin lysis, need spatial discretisation that the
+  paper does not define, and the initial fibrin binding-site concentration
+  (SI Eq A4) uses fibrin density constants that are not tabulated in the paper
+  or its supplement. The recanalisation times of Figure 3 and the clot-site
+  profiles of Figures 4-7 and 9 therefore cannot be reproduced with this
+  model. The systemic model is self-contained: its output feeds the local
+  model and nothing feeds back.
+* **Baseline plasminogen.** Table B.3 prints 2.0 uM, but every Figure 8c curve
+  starts at 2.2 uM, the value of the authors' earlier systemic model (Gu 2019,
+  Pharmaceutics, Table 3), and only 2.2 uM reproduces the plasminogen and
+  fibrinogen depletion of Figure 8c-d. The model keeps the printed 2.0 uM;
+  the figure comparisons above override it to 2.2 uM.
+* **Body weight.** The mg/kg regimens need a body weight, which the paper does
+  not state. 80 kg reproduces the nanovesicle peaks of S14 and S16 (within
+  1-4%) and the plasminogen and fibrinogen levels after S13 (within 1%).
+* **tPA leakage from nanovesicles.** Eq A26 defines the leakage rate as
+  `Kleak (vrel C_NV - C_tPA)` for the reaction NV -> vrel tPA + NVemp, so free
+  tPA gains `vrel x r_leak` and the vesicle pools change by `r_leak`. With
+  that reading the free-tPA rise during the S14 and S16 infusions matches
+  Figure 8b. Two Figure 8b features cannot come from a leakage term driven by
+  the circulating vesicle concentration. After the infusion stops, the paper's
+  free tPA falls about four-fold in 10 min while the vesicle concentration
+  falls by 5%. And the S15 free-tPA curve is reproduced only with the leakage
+  switched off. The figure therefore implies a free-tPA input tied to the
+  nanovesicle infusion itself, which the printed equations do not contain.
+  The model follows the printed equations.
+* **Leakage without nanovesicles.** Eq A26 is applied as printed in every
+  scenario. Under free tPA alone (`C_NV = 0`), `r_leak` is negative, so the
+  printed reaction runs backwards at `Kleak C_tPA` (about 1e-10 uM/s): the
+  empty-vesicle pool goes slightly negative (about -3e-7 uM after S13) and
+  the loaded pool slightly positive. Neither is visible on any figure scale
+  and neither feeds back on the fibrinolytic proteins.
+* **Plasmin-antiplasmin complex elimination.** Eq 2 gives every protein a
+  first-order elimination term, including AP-PLS, but neither Table B.3 nor
+  the 2019 model lists a half-life for the complex. Its elimination is set to
+  zero (`kel_pls_ap = 0`); the complex is still removed by the `kcat_ap`
+  inactivation of Eq A13. With no complex at baseline its generation rate is
+  zero either way.
+* **Generation rates are not at steady state.** Eq A31 sets `S_i = kel_i C_i,0`
+  without the plasma reaction terms, so free tPA and PAI-1 drift away from
+  their tabulated baselines even without a dose (Pre-dose behaviour above).
+  This matches the early dip in Figure 8b.
+* **Bolus duration and infusion start.** The bolus is given over 5 s, the
+  duration stated in the Results, and the 1-h infusion starts when the bolus
+  ends.
+* **Supplementary systemic figures.** Figures C1-C4 (all species for S13-S16)
+  are embedded in the supplement as vector images that could not be
+  digitised, so the comparison uses Figure 8 only.

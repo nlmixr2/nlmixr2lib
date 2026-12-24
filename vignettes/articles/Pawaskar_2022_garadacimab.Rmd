@@ -1,0 +1,563 @@
+---
+title: "Garadacimab mPBPK/TMDD translational model, cynomolgus monkey to human (Pawaskar 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Garadacimab mPBPK/TMDD translational model, cynomolgus monkey to human (Pawaskar 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+# Keep PKNCA progress bars out of the rendered article.
+options(cli.progress_show_after = Inf)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Pawaskar_2022_garadacimab_mpbpk_cyno"))$reference`
+* Article: <https://doi.org/10.1111/cts.13192> (Clin Transl Sci 2022;15(3):709-720, PMCID PMC8932701, open access)
+* Supplement: Supplementary Information of the article --- the NONMEM control
+  stream of the final monkey model, sampling schedules, assay methods,
+  Table S1 (predicted human exposures and safety margins) and Table S2 (in-vitro
+  binding kinetics).
+
+Pawaskar and colleagues used translational PK/PD modelling to select the doses
+of the first-in-human (FIH) trial of **garadacimab** (CSL312), a fully human
+IgG4 monoclonal antibody against activated factor XII (FXIIa) developed for
+hereditary angioedema. The model is a second-generation minimal
+physiologically based PK (mPBPK) model (Cao, Balthasar and Jusko 2013: plasma,
+lymph and two lumped "tight" and "leaky" interstitial spaces) with
+quasi-steady-state target-mediated drug disposition against FXII(a) in plasma.
+Free FXII(a) drives the FXIIa-mediated kallikrein activity readout through an
+assay exponent, and that activity drives activated partial thromboplastin time
+(aPTT) through a log-log linear relationship.
+
+The paper contributes two models, matching the way the authors built them:
+
+```{r models}
+modCyno <- rxode2::rxode2(readModelDb("Pawaskar_2022_garadacimab_mpbpk_cyno"))
+modHuman <- rxode2::rxode2(readModelDb("Pawaskar_2022_garadacimab_mpbpk_human"))
+```
+
+* **`Pawaskar_2022_garadacimab_mpbpk_cyno`** --- the model fitted to
+  cynomolgus monkey PK, kallikrein-activity and aPTT data (Table 1; structure
+  and binding constants from the supplementary control stream).
+* **`Pawaskar_2022_garadacimab_mpbpk_human`** --- the projection to a 70 kg
+  adult used for FIH dose selection (Table 2). It was not fitted to human data.
+
+Both models are written per kg of body weight: every volume is in mL/kg and every
+flow in mL/h/kg, exactly as in the control stream, so the dose is entered in
+**nmol/kg** and the concentrations come out in **nmol/mL**. The paper doses in
+mg/kg and plots concentrations in ug/mL but does not print the molecular weight
+it used to convert; this vignette uses 150 kDa (150 ug/nmol), the nominal IgG
+value, for both conversions (see *Assumptions and deviations*).
+
+```{r mw}
+mw_ug_per_nmol <- 150
+mgkg_to_nmolkg <- function(dose_mg_per_kg) dose_mg_per_kg * 1000 / mw_ug_per_nmol
+```
+
+# Population
+
+**Cynomolgus monkey.** Male and female monkeys aged 27-77 months, from four
+studies: a short-term toxicity study (IV 3, 10, 30, 100 mg/kg and SC 60,
+200 mg/kg on days 1 and 8), a long-term toxicity study (the same doses weekly
+for 5 weeks), a single-dose PK study (IV 0.5, 1, 3 mg/kg and SC 6, 20 mg/kg,
+8 weeks of sampling) and a PK/PD study (single IV 3, 9, 27 mg/kg). Plasma
+concentrations from the short-term toxicity, PK and PK/PD studies (0.5-100 mg/kg
+IV and 6-200 mg/kg SC) informed the PK fit. Kallikrein activity and aPTT came
+chiefly from the PK study, the only one with both measurements. The paper does
+not give the number of animals. Physiological parameters assume a 3.5 kg
+monkey.
+
+**Human.** A prospective projection for a 70 kg healthy adult. The FIH study
+it supported randomised 48 healthy volunteers aged 19-44 years (mean BMI
+24 kg/m^2) to IV 0.1, 0.3, 1, 3 or 10 mg/kg or SC 1, 3 or 10 mg/kg (6 per
+cohort, garadacimab:placebo 2:1); those data were reported separately and are
+not part of this model.
+
+The same information is available from `readModelDb("<model>")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. Summary:
+
+| Quantity | Cynomolgus | Human | Source |
+|---|---|---|---|
+| `lfdepot` (SC F) | log(0.529) | log(0.529) fixed | Table 1 Step I / Table 2 |
+| `lka` (1/h) | log(0.0227) | log(0.0107) fixed | Table 1 Step I / Table 2 (allometric, exponent -0.25) |
+| `sigma_tight` | 0.98 fixed | 0.98 fixed | Table 1 (Fixed) / Table 2 |
+| `sigma_leaky` | 0.426 | 0.426 fixed | Table 1 Step I / Table 2 |
+| `lcl` (mL/h/kg) | log(0.215) | log(0.137) fixed | Table 1 Step I / Table 2 (allometric, exponent 0.85) |
+| `rbase` (nmol/mL) | 0.3 fixed | 0.395 fixed | Table 1 Step II (ref 32) / Table 2 (ref 17) |
+| `kdeg` (1/h) | 0.0058 | 0.017 fixed | Table 1 Step II / Table 2 (refs 17, 18) |
+| `kint` (1/h) | 0.004 | 0.0031 fixed | Table 1 Step II / Table 2 |
+| `kon` (mL/nmol/h) | 140.4 fixed | 3600 fixed | control stream `KON` / Table 2 (Table S2 human FXII) |
+| `koff` (1/h) | 20.88 fixed | 205 fixed | control stream `KOFF` / Table 2 (Table S2 human FXII) |
+| `alpha_kal` | 1.59 | 1.59 fixed | Table 1 Step II (control stream `GAMMA`) / Table 2 |
+| `aptt_slope` | -0.259 | -0.259 fixed | Table 1 Step III (AAT) / Table 2 |
+| `aptt_int` (s) | 18.9 | 28 fixed | Table 1 Step III (AAI) / Table 2 (refs 19, 20) |
+| `visf` (mL/kg) | 210 | 223 | Table 1 / Table 2 physiological values |
+| `kp` | 0.4 | 0.4 | Table 1 / Table 2 |
+| `vplasma` (mL/kg) | 44.9 | 37.1 | Table 1 / Table 2 |
+| `vlymph` (mL/kg) | 89.7 | 74.3 | Table 1 / Table 2 |
+| `ltot` (mL/h/kg) | 3.51 | 1.73 | Table 1 / Table 2 |
+| `sigmal` | 0.2 | 0.2 | Methods Step I; control stream `SIGMAL` |
+| Tissue split 0.65/0.35 of ISF, 0.33/0.67 of lymph flow | -- | -- | Methods Step I; control stream `FrT`, `FrL`, `0.33*L`, `0.67*L` |
+| `d/dt(plasma)`, `d/dt(tight)`, `d/dt(leaky)`, `d/dt(lymph)` | -- | -- | Eqs 5-8; control stream `DADT(1)`-`DADT(4)` |
+| `d/dt(total_target)` | -- | -- | Eq 9; control stream `DADT(5)` |
+| `d/dt(depot)` and `f(depot)` | -- | -- | Methods Step I; control stream `DADT(6)`, `KABS*BIO*A(6)` |
+| `cfree`, `kss`, complex, `rfree` | -- | -- | Eqs 10-12, 14; control stream `CFREE`, `KSS`, `AR` |
+| `kallikrein_pct` | -- | -- | Eq 13; control stream `$ERROR` (`MAB.EQ.0`) |
+| `aPTT` | -- | -- | Eq 15; control stream `$ERROR` (`MAB.EQ.2`) |
+
+# Simulation setup
+
+Both models are typical-value simulators (no between-animal or
+between-subject variability; see *Assumptions and deviations*), so one subject
+per dose group reproduces the paper's model-predicted lines.
+
+```{r events}
+make_events <- function(dose_mg_per_kg, route, label, id, t_end_h) {
+  cmt <- if (route == "IV") "plasma" else "depot"
+  obs_times <- sort(unique(c(0, 0.25, 1, 2, 4, 8, 12, seq(24, t_end_h, by = 6))))
+  dplyr::bind_rows(
+    data.frame(
+      id = id, time = 0, evid = 1, cmt = cmt,
+      amt = mgkg_to_nmolkg(dose_mg_per_kg)
+    ),
+    data.frame(id = id, time = obs_times, evid = 0, cmt = "plasma", amt = 0)
+  ) |>
+    dplyr::mutate(treatment = label, dose_mg_per_kg = dose_mg_per_kg, route = route)
+}
+
+build_arms <- function(arms, t_end_h) {
+  ev <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+    make_events(arms$dose[i], arms$route[i], arms$treatment[i], id = i, t_end_h = t_end_h)
+  }))
+  stopifnot(!anyDuplicated(unique(ev[, c("id", "time", "evid")])))
+  ev
+}
+```
+
+# Cynomolgus monkey model
+
+## Baseline hold
+
+Without drug the total FXII(a) pool must sit at its baseline (synthesis
+`kdeg * rbase` balances degradation), kallikrein activity at 100% and aPTT at
+the intercept `aptt_int`.
+
+```{r cyno-baseline}
+ev0 <- data.frame(id = 1, time = c(0, 24, 24 * 56), evid = 0, cmt = "plasma", amt = 0)
+base_cyno <- as.data.frame(rxode2::rxSolve(modCyno, ev0))
+base_cyno[, c("time", "total_target", "kallikrein_pct", "aPTT")]
+stopifnot(
+  all(abs(base_cyno$total_target - 0.3) < 1e-8),
+  all(abs(base_cyno$kallikrein_pct - 100) < 1e-6),
+  all(abs(base_cyno$aPTT - 18.9) < 1e-6)
+)
+```
+
+## Figure 2: PK study (IV and SC)
+
+```{r cyno-sim}
+arms_cyno <- data.frame(
+  dose = c(0.5, 1, 3, 6, 20),
+  route = c("IV", "IV", "IV", "SC", "SC")
+) |>
+  dplyr::mutate(treatment = factor(paste(dose, "mg/kg", route), levels = paste(dose, "mg/kg", route)))
+
+ev_cyno <- build_arms(arms_cyno, t_end_h = 24 * 56)
+sim_cyno <- rxode2::rxSolve(
+  modCyno, ev_cyno,
+  keep = c("treatment", "dose_mg_per_kg", "route")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = levels(arms_cyno$treatment)),
+    Cc_ugmL = Cc * mw_ug_per_nmol,
+    day = time / 24
+  )
+```
+
+```{r figure-2, fig.height = 7}
+sim_cyno |>
+  dplyr::select(day, treatment, Cc_ugmL, kallikrein_pct, aPTT) |>
+  tidyr::pivot_longer(c(Cc_ugmL, kallikrein_pct, aPTT), names_to = "output") |>
+  dplyr::mutate(output = factor(
+    output,
+    levels = c("Cc_ugmL", "kallikrein_pct", "aPTT"),
+    labels = c("Garadacimab (ug/mL)", "FXIIa-mediated kallikrein activity (%)", "aPTT (s)")
+  )) |>
+  ggplot(aes(day, value)) +
+  geom_line() +
+  facet_grid(output ~ treatment, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 56, by = 14)) +
+  labs(
+    x = "Time (days)", y = NULL,
+    caption = "Replicates the model lines of Figure 2 of Pawaskar 2022 (cynomolgus monkey PK study)."
+  )
+```
+
+Read against Figure 2 of the paper, the packaged model reproduces the published
+model lines: about 11 and 67 ug/mL initially after 0.5 and 3 mg/kg IV, SC peaks
+of about 34 and 100 ug/mL after 6 and 20 mg/kg, kallikrein-activity nadirs of
+about 20% (3 mg/kg IV), 46% (6 mg/kg SC) and 13% (20 mg/kg SC), and aPTT peaks
+of about 28.5 s and 32 s for 3 mg/kg IV and 20 mg/kg SC.
+
+```{r cyno-checks}
+nadir_cyno <- sim_cyno |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    cmax_ugmL = max(Cc_ugmL),
+    kal_nadir = min(kallikrein_pct),
+    aptt_peak = max(aPTT),
+    .groups = "drop"
+  )
+knitr::kable(nadir_cyno, digits = 1)
+
+# The model is deterministic (no random effects), so these bounds carry the
+# typical-value solve and are reproducible on every platform. Bands are wide
+# enough for a reading of the 7-inch Figure 2 and narrow enough that a 2-fold
+# error in a binding constant, kint or alpha moves the nadir outside them.
+k <- setNames(nadir_cyno$kal_nadir, as.character(nadir_cyno$treatment))
+a <- setNames(nadir_cyno$aptt_peak, as.character(nadir_cyno$treatment))
+stopifnot(
+  k[["3 mg/kg IV"]] > 10, k[["3 mg/kg IV"]] < 30,
+  k[["20 mg/kg SC"]] > 5, k[["20 mg/kg SC"]] < 25,
+  k[["6 mg/kg SC"]] > 35, k[["6 mg/kg SC"]] < 60,
+  a[["20 mg/kg SC"]] > 29, a[["20 mg/kg SC"]] < 36
+)
+```
+
+## Figure 3: aPTT against kallikrein activity
+
+Equation 15 is linear on the log-log scale; the activity enters as a fraction of
+baseline, so the intercept 18.9 s is the aPTT at 100% activity.
+
+```{r figure-3}
+sim_cyno |>
+  dplyr::filter(kallikrein_pct < 99.9) |>
+  ggplot(aes(kallikrein_pct, aPTT, colour = treatment)) +
+  geom_path() +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(
+    x = "FXIIa-mediated kallikrein activity (%)", y = "aPTT (s)", colour = NULL,
+    caption = "Replicates the regression line of Figure 3 of Pawaskar 2022: every arm falls on one log-log line."
+  )
+```
+
+## Exposure at the toxicology NOAEL
+
+The paper reports observed monkey exposures after the first 100 mg/kg IV dose
+(the NOAEL): Cmax 2043 ug/mL (short-term study) and 1903 ug/mL (long-term
+study), and AUC0-168 96,896 h*ug/mL (long-term study). These observations were
+part of the PK fit (short-term study) or external to it (long-term study).
+
+```{r cyno-noael}
+ev_noael <- build_arms(
+  data.frame(dose = 100, route = "IV", treatment = "100 mg/kg IV"),
+  t_end_h = 168
+)
+sim_noael <- rxode2::rxSolve(modCyno, ev_noael, keep = "treatment") |>
+  as.data.frame() |>
+  # rxSolve drops the id column for a single-subject solve.
+  dplyr::mutate(id = 1L, Cc = Cc * mw_ug_per_nmol)
+
+nca_noael <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_noael, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(
+    ev_noael |> dplyr::filter(evid == 1) |> dplyr::mutate(amt = dose_mg_per_kg),
+    amt ~ time | treatment + id
+  ),
+  intervals = data.frame(start = 0, end = 168, cmax = TRUE, auclast = TRUE)
+))
+
+cmp_noael <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_noael,
+  reference = data.frame(treatment = "100 mg/kg IV", cmax = 1903, auclast = 96896),
+  by = "treatment",
+  units = c(cmax = "ug/mL", auclast = "h*ug/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_noael,
+  caption = "Cynomolgus 100 mg/kg IV, first dose: simulated vs observed (long-term toxicity study). * differs by >20%."
+)
+```
+
+The simulated Cmax is the plasma-volume bolus `Dose / vplasma` = 2227 ug/mL,
+within 9% of the short-term-study observation (2043 ug/mL, a study in the PK
+fit) and 17% above the long-term one. The simulated AUC0-168,
+about 150,000 h*ug/mL, is about 55% above the long-term study's observed
+96,896 h*ug/mL. That study was not part of the PK fit, and at 100 mg/kg the
+model is linear, so the same typical-value profile scaled to 3 mg/kg is the
+one that reproduces the PK-study data of Figure 2; the gap is recorded as a
+known deviation, not gated.
+
+```{r cyno-noael-check}
+res_noael <- as.data.frame(nca_noael)
+auc168 <- res_noael$PPORRES[res_noael$PPTESTCD == "auclast"]
+cmax100 <- res_noael$PPORRES[res_noael$PPTESTCD == "cmax"]
+# Deterministic solve: Cmax = Dose / vplasma = 2227 ug/mL (+9% vs 2043);
+# AUC0-168 is about 150,000 h*ug/mL, a known deviation from the long-term study.
+stopifnot(
+  abs(cmax100 / 2043 - 1) < 0.15,
+  auc168 > 140000, auc168 < 160000
+)
+```
+
+# Human projection
+
+## Figure 4: predicted PK and kallikrein activity for the FIH cohorts
+
+```{r human-sim}
+arms_human <- data.frame(
+  dose = c(0.1, 0.3, 1, 3, 10, 1, 3, 10),
+  route = c(rep("IV", 5), rep("SC", 3))
+) |>
+  dplyr::mutate(treatment = factor(paste(dose, "mg/kg", route), levels = paste(dose, "mg/kg", route)))
+
+ev_human <- build_arms(arms_human, t_end_h = 24 * 365)
+sim_human <- rxode2::rxSolve(
+  modHuman, ev_human,
+  keep = c("treatment", "dose_mg_per_kg", "route")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = levels(arms_human$treatment)),
+    Cc_ugmL = Cc * mw_ug_per_nmol,
+    day = time / 24
+  )
+```
+
+```{r figure-4a, fig.height = 3.5}
+sim_human |>
+  # Drop the pre-absorption SC record (zero concentration) for the log axis.
+  dplyr::filter(day <= 84, day >= 0.01) |>
+  ggplot(aes(day, Cc_ugmL)) +
+  geom_line() +
+  facet_wrap(~treatment, nrow = 1) +
+  scale_y_log10() +
+  scale_x_continuous(breaks = c(0, 28, 56, 84)) +
+  labs(
+    x = "Time (days)", y = "Garadacimab (ug/mL)",
+    caption = "Replicates the model lines of Figure 4a of Pawaskar 2022."
+  )
+```
+
+```{r figure-4b, fig.height = 3.5}
+sim_human |>
+  dplyr::filter(day <= 84) |>
+  ggplot(aes(day, kallikrein_pct)) +
+  geom_hline(yintercept = c(90, 50, 10), colour = "red", linetype = "dotted") +
+  geom_line() +
+  facet_wrap(~treatment, nrow = 1) +
+  scale_x_continuous(breaks = c(0, 28, 56, 84)) +
+  coord_cartesian(ylim = c(0, 120)) +
+  labs(
+    x = "Time (days)", y = "FXIIa-mediated kallikrein activity (%)",
+    caption = paste(
+      "Replicates the model lines of Figure 4b of Pawaskar 2022;",
+      "dotted lines mark 10%, 50% and 90% inhibition."
+    )
+  )
+```
+
+## Dose-selection claims
+
+The paper states that 0.1 mg/kg IV was predicted to inhibit FXIIa-mediated
+kallikrein activity by less than 10% (the MABEL starting dose) and that
+10 mg/kg IV was predicted to inhibit it by more than 95%.
+
+```{r human-claims}
+claims <- sim_human |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    max_inhibition_pct = 100 - min(kallikrein_pct),
+    aptt_peak_s = max(aPTT),
+    .groups = "drop"
+  )
+knitr::kable(claims, digits = 1)
+
+inh <- setNames(claims$max_inhibition_pct, as.character(claims$treatment))
+stopifnot(
+  inh[["0.1 mg/kg IV"]] < 10,
+  inh[["10 mg/kg IV"]] > 95
+)
+```
+
+## PKNCA: Table S1 predicted human exposures
+
+Table S1 lists the authors' model-predicted Cmax and AUC0-inf for each planned
+FIH cohort. PKNCA on the packaged model's typical-value profiles:
+
+```{r pknca-human}
+sim_nca <- sim_human |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = Cc * mw_ug_per_nmol) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  ev_human |>
+    dplyr::filter(evid == 1) |>
+    dplyr::transmute(id, time, treatment, amt = dose_mg_per_kg),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE)
+nca_human <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published_s1 <- tibble::tribble(
+  ~treatment,      ~cmax, ~aucinf.obs,
+  "0.1 mg/kg IV",    3.0,        1527,
+  "0.3 mg/kg IV",    9.0,        2977,
+  "1 mg/kg IV",     33.0,        8850,
+  "3 mg/kg IV",     97.5,       25675,
+  "10 mg/kg IV",   319.5,       83300,
+  "1 mg/kg SC",      7.5,        4996,
+  "3 mg/kg SC",     22.5,       13915,
+  "10 mg/kg SC",    72.0,       45039
+)
+
+cmp_human <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_human,
+  reference = published_s1,
+  by = "treatment",
+  units = c(cmax = "ug/mL", aucinf.obs = "h*ug/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_human,
+  caption = "Simulated vs Table S1 predicted human exposures. * differs from reference by >20%."
+)
+```
+
+All three SC Cmax values and the AUC0-inf of every arm from 1 mg/kg upward
+agree with Table S1 to within about 10%; the SC Cmax values agree to within 1%.
+Because the SC Cmax is shaped by target binding during absorption, this
+agreement pins the Table 2 binding constants (human FXII zymogen, Table S2),
+the per-kg formulation and the 150 kDa conversion together: the human
+beta-FXIIa or the monkey binding constants move the SC Cmax by 10-20%.
+
+Two groups of Table S1 values are not reproduced and are recorded as known
+deviations rather than gated:
+
+* **IV Cmax** is 11-22% above the packaged model's `Dose / vplasma` for every
+  IV arm (319.5 vs 270 ug/mL at 10 mg/kg). In this structure the plasma
+  concentration after an IV bolus can never exceed `Dose / vplasma`, because
+  drug only leaves plasma, so no parameter set from Table 2 can give the
+  printed values. The calculation behind Table S1's IV Cmax is not described.
+* **AUC0-inf at 0.1 and 0.3 mg/kg IV** is 44% and 14% below Table S1. At these
+  doses garadacimab is of the same order as the 0.395 nmol/mL FXII baseline,
+  so total-drug AUC depends on the binding constants, `kint` and the
+  dose-to-molar conversion. The Table 2 values give an almost dose-proportional
+  AUC, whereas Table S1 implies a dose-normalised AUC 1.8-fold higher at
+  0.1 mg/kg than at 10 mg/kg.
+
+```{r pknca-human-check}
+res_h <- as.data.frame(nca_human)
+get_val <- function(param, arm) {
+  res_h$PPORRES[res_h$PPTESTCD == param & res_h$treatment == arm]
+}
+ref_h <- as.data.frame(published_s1)
+gated_auc <- c("1 mg/kg IV", "3 mg/kg IV", "10 mg/kg IV", "1 mg/kg SC", "3 mg/kg SC", "10 mg/kg SC")
+gated_cmax <- c("1 mg/kg SC", "3 mg/kg SC", "10 mg/kg SC")
+auc_err <- sapply(gated_auc, function(a) get_val("aucinf.obs", a) / ref_h$aucinf.obs[ref_h$treatment == a] - 1)
+cmax_err <- sapply(gated_cmax, function(a) get_val("cmax", a) / ref_h$cmax[ref_h$treatment == a] - 1)
+round(100 * c(auc_err, cmax_err), 1)
+# Deterministic solve: measured |errors| are <= 10.2% (AUC) and <= 1.4% (Cmax).
+stopifnot(
+  all(abs(auc_err) < 0.12),
+  all(abs(cmax_err) < 0.05)
+)
+```
+
+# Assumptions and deviations
+
+## Choices made where the paper is silent
+
+* **Molecular weight.** The paper converts mg/kg doses to the nmol/kg the
+  model works in, and nmol/mL back to ug/mL, without printing the molecular
+  weight. The models stay in molar units; this vignette uses 150 kDa for both
+  conversions. With it, the monkey model reproduces Figure 2 and the human
+  model reproduces the Table S1 SC Cmax values to within 1%.
+* **No variability.** The control stream has an exponential random effect on
+  `CLp` and a combined proportional + additive residual error, but the paper
+  reports none of their estimates. Both models are therefore typical-value
+  simulators with no `eta` and no residual-error terms.
+* **Typical weight.** Volumes and flows are per kg for a 3.5 kg monkey and a
+  70 kg human, as in the paper. Because every volume and flow scales with weight,
+  the per-kg model gives the same concentrations as an absolute-unit model at
+  those weights.
+
+## Differences between the paper and the control stream (control stream used)
+
+* **Complex distribution.** As extracted, Equation 5 also removes the
+  garadacimab-FXII(a) complex from plasma at the tissue convection rate. The
+  control stream does not: only free drug distributes and is cleared by `CLp`,
+  and the complex leaves plasma only at `kint`. The Discussion explains that a
+  variant with complex distribution was explored and not chosen as final, so
+  the control stream's form is used.
+* **Lymph-flow split.** The text gives L1 and L2 as one third and two thirds of
+  the lymph flow; the control stream uses 0.33 and 0.67, which are used here.
+* **Monkey binding constants.** Table 1 does not list `kon` and `koff` for the
+  monkey fit. The control stream fixes `KON = 140.4` mL/nmol/h and
+  `KOFF = 20.88` 1/h (KD about 149 nM). These are not the cynomolgus beta-FXIIa
+  values of Table S2 (8.2e5 1/M/s and 1.5e-2 1/s, that is 2952 mL/nmol/h and
+  54 1/h, KD 19 nM). The control-stream values are used, as they are what was
+  fitted, and with them the model reproduces Figure 2.
+* **aPTT exponent sign.** Equation 15 and Table 1 give
+  ln(aPTT) = ln(AAI) + AAT * ln(activity) with AAT = -0.259, so aPTT rises as
+  activity falls. The control stream writes `IPRED = (activity)**(-AAT) * AAI`,
+  which reproduces Equation 15 only if its `THETA(8)` is +0.259. The model uses
+  Equation 15 with the printed AAT = -0.259, which gives the prolongation that
+  Figure 2c shows. In the control stream the activity in the aPTT expression is
+  a fraction of baseline (not a percentage), so AAI is the baseline aPTT
+  (18.9 s in monkeys and 28 s in humans, consistent with Figure 2c).
+* **Monkey FXII(a) baseline.** In Table 1 the cell for `FXIIaB` reads "0.3" followed by
+  a superscript reference 32, which plain-text extractions run together as
+  "0.332". The value is 0.3 nmol/mL, fixed.
+
+## Values that do not follow from the stated derivation
+
+* **Human `kint`.** Table 2 gives 0.0031 1/h, "allometric scaling with exponent
+  0.85". Scaling the monkey 0.004 1/h like the per-kg clearance
+  (0.004 * 20^-0.15) gives 0.0026 1/h, and scaling it as a rate constant
+  (exponent -0.25) gives 0.0019 1/h. The printed 0.0031 is used.
+* **Human binding constants.** Table 2's kon = 3600 mL/nmol/h and
+  koff = 205 1/h are the Table S2 values for garadacimab and human FXII
+  zymogen (1.0e6 1/M/s, 5.7e-2 1/s, KD 55 nM), not human beta-FXIIa
+  (KD 0.14 nM). The Table 2 values are used, and the Table S1 SC Cmax agreement
+  above confirms that they generated the published projections.
+
+## Known deviations from published results
+
+* **Table S1 IV Cmax and low-dose IV AUC0-inf** are not reproduced (see the
+  PKNCA section).
+* **Monkey long-term toxicity study AUC0-168** after the first 100 mg/kg IV
+  dose (96,896 h*ug/mL) is about 35% below the monkey model's typical-value
+  prediction (see *Exposure at the toxicology NOAEL*). That study was not in
+  the PK fit.
+* **Figure 4b recovery.** After 10 mg/kg IV the packaged human model recovers
+  to about 37% activity by day 7 and 76% by day 14. The published line appears
+  to stay near full inhibition somewhat longer, although the figure is too small
+  to read at that resolution. In the other arms the simulated nadirs lie within
+  about 10-15 percentage points of the published lines as read from the figure
+  (deeper at 1 mg/kg IV and 3 mg/kg SC, shallower at 10 mg/kg SC). Both
+  dose-selection claims in the text (less than
+  10% inhibition at 0.1 mg/kg IV, more than 95% at 10 mg/kg IV) are reproduced.
+
+## Literature check
+
+A search of Europe PMC on 2026-12-07 found no erratum or correction for this
+article.

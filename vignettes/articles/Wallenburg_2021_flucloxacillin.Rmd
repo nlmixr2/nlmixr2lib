@@ -1,0 +1,554 @@
+---
+title: "Flucloxacillin (Wallenburg 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Flucloxacillin (Wallenburg 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wallenburg_2021_flucloxacillin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wallenburg_2021_flucloxacillin"))$description`
+* Article: <https://doi.org/10.1093/jac/dkab314> (open access, PMC8598283).
+  The article has no supplementary material, and no erratum was found
+  (Europe PMC search, 2026-12-05).
+
+# Population
+
+The model was built from 33 critically ill adults treated with intravenous
+flucloxacillin as part of routine care in three Dutch ICUs (Radboud university
+medical center and Canisius Wilhelmina Hospital, Nijmegen; Rijnstate, Arnhem;
+ClinicalTrials.gov NCT02993575). Each patient was sampled on two occasions 48 h
+apart: on Day 1 pre-dose and 0.25-3 h after a 30-min infusion, and on Day 3
+pre-dose, 0.5 and 2 h after the infusion for intermittent dosing; three samples
+8 h apart on each day for continuous infusion. In total 238 total and 235
+unbound plasma concentrations were measured (UPLC-MS/MS, ultrafiltration at
+37 C).
+
+Baseline characteristics (Table 1; median and range): 9 of 33 female; age 59
+years (30-83); total body weight 79 kg (53-135); height 176 cm (159-192);
+APACHE II 19 (7-42); SOFA 9 (2-24); 24-h urine creatinine clearance 65 mL/min
+(0-273); serum albumin 18 g/L (8-30), below 25 g/L in 85%; 7 patients on
+continuous renal replacement therapy. 23 patients received intermittent
+infusions (every 4-6 h, under 60 min) and 10 a continuous infusion, at 4-12 g
+per day. The observed unbound fraction was 7.0-71.7% (median 18.9%) and rose
+with the unbound concentration (Figure 1), the signature of saturable binding.
+
+The same information is recorded in the model's `population` metadata.
+
+# Model structure
+
+The integral model runs the two-compartment PK on the **unbound** drug
+(Methods: "The pharmacokinetic parameters were estimated from the unbound
+flucloxacillin concentrations"): CL, V1, V2 and Q are unbound-referenced and
+`Cu = central / V1`. The total concentration adds the bound concentration from
+a single saturable site (Equations 1-2):
+
+    Ctotal = Cu + Bmax * Cu / (Kd + Cu)
+
+The binding capacity is linear in serum albumin (Equation 3) and unbound
+clearance is linear in the 24-h urine creatinine clearance (Equation 4):
+
+    Bmax = theta_Bmax + ALB * theta_alb
+    CL   = theta_CLnon-renal + CLCR * theta_CLrenal
+
+All clearances and volumes are scaled a priori to a fat-free mass of 58.2 kg,
+with exponents 0.75 (CL, Q) and 1 (V1, V2). Fat-free mass is computed in the
+model from `WT`, `HT` and `SEXF` with the Janmahasatian equation.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Two-compartment disposition on unbound drug | -- | Methods, Pharmacokinetic analysis; Results, Flucloxacillin pharmacokinetics |
+| `Ctotal = Cu + Bmax*Cu/(Kd+Cu)` | -- | Methods Equations 1-2 |
+| `Bmax = theta_Bmax + ALB*theta_alb` | -- | Results Equation 3 |
+| `CL = theta_CLnon-renal + CLCR*theta_CLrenal` | -- | Results Equation 4 |
+| Allometric scaling to FFM 58.2 kg, exponents 0.75 / 1 | fixed | Methods, Pharmacokinetic analysis |
+| `lcl_nonren` | 16.7 L/h | Table 2, urinary CLCR (final model) |
+| `e_crcl_cl` | 0.32 L/h per mL/min | Table 2, urinary CLCR (final model) |
+| `lvc` (V1) | 64.3 L | Table 2, final model |
+| `lq` (Q) | 29.7 L/h | Table 2, final model |
+| `lvp` (V2) | 33.2 L | Table 2, final model |
+| `lkd_pb` (Kd) | 20.3 mg/L | Table 2, final model |
+| `lbmax_pb` (theta_Bmax) | 72.8 mg/L | Table 2, final model |
+| `e_alb_bmax_pb` (theta_albumin) | 3.47 mg/L per g/L | Table 2, final model |
+| `etalcl` | 64.4% -> `log(1 + 0.644^2)` | Table 2, IIV CL |
+| `etalvc` | 153% -> `log(1 + 1.53^2)` | Table 2, IIV V1 |
+| `etalbmax_pb` | 25.5% -> `log(1 + 0.255^2)` | Table 2, IIV Bmax |
+| `etaiov_lcl_1`, `etaiov_lcl_2` | 29.0% -> `log(1 + 0.29^2)` | Table 2, IOV CL |
+| `propSd` (total) | 0.205 | Table 2, residual error total |
+| `propSd_Cu` (unbound) | 0.217 | Table 2, residual error unbound |
+
+# Binding isotherm (Figures 1 and 2)
+
+```{r binding}
+mod <- readModelDb("Wallenburg_2021_flucloxacillin")
+mod_typical <- rxode2::zeroRe(mod)
+
+bmax_mgL <- function(alb) 72.8 + 3.47 * alb
+kd_mgL <- 20.3
+fu_closed <- function(cu, alb) cu / (cu + bmax_mgL(alb) * cu / (kd_mgL + cu))
+
+iso <- tidyr::expand_grid(ALB = c(8, 18, 30), Cu = c(0.2, seq(1, 110, by = 1))) |>
+  dplyr::mutate(fu = 100 * fu_closed(Cu, ALB))
+
+ggplot(iso, aes(Cu, fu, colour = factor(ALB))) +
+  geom_line() +
+  labs(x = "Unbound flucloxacillin (mg/L)", y = "Unbound fraction (%)",
+       colour = "Albumin (g/L)",
+       caption = "Typical-value isotherm over the observed ranges; compare Figure 1 of Wallenburg 2021.")
+```
+
+```{r fig2}
+iso_alb <- tidyr::expand_grid(Cu = c(1, 10, 50), ALB = seq(8, 30, by = 0.5)) |>
+  dplyr::mutate(fu = 100 * fu_closed(Cu, ALB))
+
+ggplot(iso_alb, aes(ALB, fu, colour = factor(Cu))) +
+  geom_line() +
+  labs(x = "Serum albumin (g/L)", y = "Unbound fraction (%)",
+       colour = "Unbound (mg/L)",
+       caption = "Typical-value unbound fraction against albumin; compare Figure 2 of Wallenburg 2021.")
+```
+
+Over the observed unbound range (0.2-110 mg/L) and albumin range (8-30 g/L)
+the typical isotherm spans the unbound fractions below. The observed range was
+7.0-71.7% (Results); the IIV on Bmax (25.5%) widens the typical envelope at
+both ends.
+
+```{r binding-range}
+iso_range <- tidyr::expand_grid(ALB = c(30, 8), Cu = c(0.2, 110)) |>
+  dplyr::mutate(fu = round(100 * fu_closed(Cu, ALB), 1))
+knitr::kable(dplyr::rename(iso_range, "Albumin (g/L)" = ALB, "Unbound (mg/L)" = Cu,
+                           "Unbound fraction (%)" = fu))
+
+stopifnot(
+  # Deterministic. The unbound fraction rises with concentration (Figure 1)
+  # and falls with albumin (Figure 2).
+  all(tapply(iso$fu, iso$ALB, function(x) all(diff(x) > 0))),
+  all(tapply(iso_alb$fu, iso_alb$Cu, function(x) all(diff(x) < 0)))
+)
+```
+
+The model's own `Cc` must reproduce the closed-form isotherm at its own `Cu`.
+
+```{r binding-model-gate}
+ev_iso <- rxode2::et(amt = 2000, dur = 0.5, cmt = "central", ii = 4, until = 48) |>
+  rxode2::et(seq(0, 48, by = 0.25)) |>
+  as.data.frame() |>
+  dplyr::mutate(CRCL = 65, ALB = 18, WT = 79, HT = 176, SEXF = 0,
+                OCC = ifelse(time < 24, 1L, 2L),
+                dvid = ifelse(evid == 0, 1L, NA_integer_))
+
+sim_iso <- rxode2::rxSolve(mod_typical, ev_iso, returnType = "data.frame") |>
+  dplyr::mutate(Cc_closed = Cu + bmax_mgL(18) * Cu / (kd_mgL + Cu))
+
+# Solve against its own closed form: pure numerical error.
+stopifnot(max(abs(sim_iso$Cc - sim_iso$Cc_closed) / sim_iso$Cc_closed, na.rm = TRUE) < 1e-8)
+```
+
+# Typical clearance quoted in the Discussion
+
+The Discussion reports "a total clearance of 39.5 L/h (for a patient with a
+median CLCR of 65 mL/min)". Equation 4 gives 16.7 + 0.32 x 65 = 37.5 L/h at
+the reference fat-free mass of 58.2 kg; with the allometric factor for a male
+of the cohort's median weight and height (79 kg, 176 cm) the model gives:
+
+```{r cl-check}
+ffm_janma <- function(wt, ht, sexf) {
+  bmi <- wt / (ht / 100)^2
+  m <- 9270 * wt / (6680 + 216 * bmi)
+  f <- 9270 * wt / (8780 + 244 * bmi)
+  m + sexf * (f - m)
+}
+ffm_med <- ffm_janma(79, 176, 0)
+cl_med <- sim_iso$cl[1]
+cl_ref <- 16.7 + 0.32 * 65
+
+tibble::tibble(
+  quantity = c("FFM of a 79 kg, 176 cm male (kg)", "CL at FFM 58.2 kg (L/h)",
+               "CL from the model, median male (L/h)", "Discussion value (L/h)"),
+  value = round(c(ffm_med, cl_ref, cl_med, 39.5), 2)
+) |>
+  dplyr::rename("Quantity" = quantity, "Value" = value) |>
+  knitr::kable()
+
+stopifnot(
+  abs(cl_med - cl_ref * (ffm_med / 58.2)^0.75) < 1e-8,
+  abs(100 * (cl_med - 39.5) / 39.5) < 5
+)
+```
+
+The model's 38.4 L/h is within 3% of the quoted 39.5 L/h, which corresponds to
+a fat-free mass of about 62 kg; the paper does not state which patient the
+value refers to beyond the CLCR.
+
+# Virtual cohort and study-design simulation
+
+Two arms mirror the study's administration modes at the most common daily dose
+(12 g, 17 of 33 patients): 2 g every 4 h as 30-min infusions and 12 g per 24 h
+as a continuous infusion, 200 virtual patients each. Covariates are drawn
+independently to match Table 1: weight log-normal around 79 kg (53-135),
+height normal around 176 cm (159-192), 27% female, albumin normal around
+18 g/L (8-30), and 24-h urine creatinine clearance log-normal around 65 mL/min
+(0-273). The first sampling occasion (OCC = 1) covers the first 48 h, the
+second (OCC = 2) the rest, matching the study's two sampling days 48 h apart.
+
+```{r cohort}
+rxode2::rxSetSeed(20210831)
+n_arm <- 200
+
+rtrunc <- function(n, draw, lo, hi) {
+  x <- draw(n)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- draw(sum(bad))
+  x
+}
+
+make_cohort <- function(n, id0) {
+  tibble::tibble(
+    id = id0 + seq_len(n),
+    WT = rtrunc(n, function(k) exp(rnorm(k, log(79), 0.22)), 53, 135),
+    HT = rtrunc(n, function(k) rnorm(k, 176, 8), 159, 192),
+    SEXF = rbinom(n, 1, 9 / 33),
+    ALB = rtrunc(n, function(k) rnorm(k, 18, 5), 8, 30),
+    CRCL = rtrunc(n, function(k) exp(rnorm(k, log(65), 0.8)), 0, 273)
+  )
+}
+
+cohort <- dplyr::bind_rows(
+  make_cohort(n_arm, 0) |> dplyr::mutate(treatment = "2 g q4h (30-min infusion)"),
+  make_cohort(n_arm, n_arm) |> dplyr::mutate(treatment = "12 g/24 h continuous")
+)
+
+obs_times <- sort(unique(c(seq(0, 28, by = 0.25), seq(48, 76, by = 0.25))))
+
+make_events <- function(d) {
+  ev <- if (d$treatment == "2 g q4h (30-min infusion)") {
+    data.frame(time = seq(0, 72, by = 4), amt = 2000, rate = 4000)
+  } else {
+    data.frame(time = c(0, 24, 48), amt = 12000, rate = 500)
+  }
+  dplyr::bind_rows(
+    ev |> dplyr::mutate(evid = 1L, cmt = "central", dvid = NA_integer_),
+    data.frame(time = obs_times, amt = NA_real_, rate = NA_real_, evid = 0L,
+               cmt = NA_character_, dvid = 1L)
+  ) |>
+    dplyr::arrange(time, dplyr::desc(evid)) |>
+    dplyr::mutate(id = d$id, OCC = ifelse(time < 48, 1L, 2L),
+                  WT = d$WT, HT = d$HT, SEXF = d$SEXF, ALB = d$ALB, CRCL = d$CRCL,
+                  treatment = d$treatment)
+}
+
+ev_study <- dplyr::bind_rows(lapply(split(cohort, cohort$id), make_events))
+
+sim_study <- rxode2::rxSolve(mod, ev_study, sigma = NA, keep = c("treatment", "ALB", "CRCL"),
+                             returnType = "data.frame")
+stopifnot(!anyNA(sim_study$Cu), !anyNA(sim_study$Cc))
+```
+
+```{r study-plot, fig.height = 6}
+sim_study |>
+  dplyr::select(id, time, treatment, Total = Cc, Unbound = Cu) |>
+  tidyr::pivot_longer(c(Total, Unbound), names_to = "analyte", values_to = "conc") |>
+  dplyr::group_by(treatment, analyte, time) |>
+  dplyr::summarise(p05 = quantile(conc, 0.05), p50 = median(conc), p95 = quantile(conc, 0.95),
+                   .groups = "drop") |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_grid(analyte ~ treatment, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Time since start of treatment (h)", y = "Flucloxacillin (mg/L)",
+       caption = "Median and 90% interval of individual predictions, 200 virtual patients per arm.")
+```
+
+The prediction-corrected VPC in Figure 4 pools all regimens, so it is not
+replicated numerically. On the 2 g q4h arm the median unbound concentration
+after an infusion and the median trough are of the same order as the VPC's
+unbound median (roughly 15-20 mg/L at the end of infusion, about 5 mg/L
+before the next dose).
+
+The simulated unbound fraction over the sampled times is compared with the
+observed median of 18.9% (range 7.0-71.7%):
+
+```{r fu-check}
+# The unbound fraction is undefined at t = 0 (no drug yet), so drop that row.
+fu_sim <- sim_study[sim_study$time > 0, ] |>
+  dplyr::mutate(fu = 100 * Cu / Cc)
+
+fu_tab <- fu_sim |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(p05 = quantile(fu, 0.05), median = median(fu), p95 = quantile(fu, 0.95),
+                   .groups = "drop") |>
+  dplyr::mutate(dplyr::across(where(is.numeric), function(x) round(x, 1)))
+
+fu_tab |>
+  dplyr::rename("Arm" = treatment, "5th pct fu (%)" = p05, "Median fu (%)" = median,
+                "95th pct fu (%)" = p95) |>
+  knitr::kable(caption = "Simulated unbound fraction over the sampled times.")
+
+# Centre-of-distribution check: a mis-transcribed Bmax, Kd or albumin slope
+# moves the median unbound fraction by tens of percent.
+stopifnot(median(fu_sim$fu) > 10, median(fu_sim$fu) < 30)
+```
+
+The simulated median unbound fraction lies close to the observed 18.9%, and
+the 5th-95th percentile band sits inside the observed 7.0-71.7% range, so the
+binding sub-model (Kd, Bmax and its albumin slope) reproduces the data it was
+fitted to.
+
+# PKNCA validation
+
+Unbound flucloxacillin is linear, so over a steady-state dosing interval the
+unbound AUC must equal Dose / CL. The check uses typical-value patients (male,
+79 kg, 176 cm, albumin 18 g/L) at three creatinine clearances on 1 g and 2 g
+every 4 h, over the interval 68-72 h.
+
+```{r pknca}
+nca_grid <- tidyr::expand_grid(dose = c(1000, 2000), CRCL = c(10, 65, 130)) |>
+  dplyr::mutate(id = dplyr::row_number(),
+                treatment = paste0(dose / 1000, " g q4h, CLCR ", CRCL))
+
+make_nca <- function(dose, CRCL, id, treatment) {
+  dplyr::bind_rows(
+    data.frame(time = seq(0, 68, by = 4), amt = dose, rate = dose * 2, evid = 1L,
+               cmt = "central", dvid = NA_integer_),
+    data.frame(time = c(0, seq(68, 72, by = 0.05)), amt = NA_real_, rate = NA_real_, evid = 0L,
+               cmt = NA_character_, dvid = 2L)
+  ) |>
+    dplyr::arrange(time, dplyr::desc(evid)) |>
+    dplyr::mutate(id = id, CRCL = CRCL, ALB = 18, WT = 79, HT = 176,
+                  SEXF = 0, OCC = 2L, treatment = treatment)
+}
+
+ev_nca <- dplyr::bind_rows(Map(make_nca, nca_grid$dose, nca_grid$CRCL, nca_grid$id,
+                               nca_grid$treatment))
+
+sim_nca <- rxode2::rxSolve(mod_typical, ev_nca, omega = NA, sigma = NA, keep = "treatment",
+                          returnType = "data.frame")
+
+conc_df <- sim_nca |>
+  dplyr::filter(!is.na(Cu)) |>
+  dplyr::select(id, time, Cu, treatment)
+dose_df <- ev_nca |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cu ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 68, end = 72, auclast = TRUE, cmax = TRUE, cmin = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+```{r pknca-compare}
+cl_by_id <- sim_nca |>
+  dplyr::distinct(id, cl)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "cmin")) |>
+  dplyr::select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(nca_grid, by = c("id", "treatment")) |>
+  dplyr::left_join(cl_by_id, by = "id") |>
+  dplyr::mutate(auc_closed = dose / cl,
+                auc_pct = 100 * (auclast - auc_closed) / auc_closed)
+
+nca_wide |>
+  dplyr::select(treatment, cl, cmax, cmin, auclast, auc_closed, auc_pct) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), function(x) round(x, 2))) |>
+  dplyr::rename(
+    "Regimen and renal function" = treatment,
+    "Unbound CL (L/h)" = cl,
+    "Cmax,u (mg/L)" = cmax,
+    "Cmin,u (mg/L)" = cmin,
+    "PKNCA AUCtau,u (mg*h/L)" = auclast,
+    "Dose/CL (mg*h/L)" = auc_closed,
+    "AUC difference (%)" = auc_pct
+  ) |>
+  knitr::kable(caption = "Unbound NCA over a steady-state 4-h interval against the model's closed form.")
+
+# Solve against its own closed form (same parameters on both sides): only
+# trapezoidal and steady-state approach error remain.
+stopifnot(all(abs(nca_wide$auc_pct) < 1))
+```
+
+The paper reports no NCA parameters, so the closed form is the reference here.
+
+# Replicating Figure 5: steady-state unbound concentrations
+
+The paper simulated continuous infusions of 6, 8 and 12 g per 24 h and
+reported the unbound concentration on Day 4 by category of creatinine
+clearance (Figure 5; median, IQR, 5th and 95th percentiles). The paper drew
+covariates from anonymised data of 5000 ICU patients that are not published;
+here each category gets 200 virtual patients per dose with clearance drawn
+uniformly within the category (130-200 mL/min for the open-ended top
+category) and the other covariates drawn as above. The figure medians and
+IQRs were digitised by the maintainers.
+
+```{r fig5}
+rxode2::rxSetSeed(20210901)
+
+fig5_paper <- tibble::tribble(
+  ~category, ~dose_g, ~p25, ~p50, ~p75,
+  "<10",    6, 21.5, 33.8, 45.4,
+  "<10",    8, 28.2, 43.6, 59.1,
+  "<10",   12, 41.2, 60.3, 87.0,
+  "10-30",  6, 14.8, 23.5, 35.4,
+  "10-30",  8, 19.6, 31.3, 47.3,
+  "10-30", 12, 29.5, 46.0, 67.1,
+  "30-50",  6, 12.1, 17.2, 28.6,
+  "30-50",  8, 15.8, 23.0, 38.1,
+  "30-50", 12, 23.8, 33.8, 55.7,
+  "50-90",  6,  8.3, 13.0, 20.7,
+  "50-90",  8, 11.0, 17.2, 27.6,
+  "50-90", 12, 16.9, 25.8, 41.0,
+  "90-130", 6,  6.4,  9.8, 15.2,
+  "90-130", 8,  8.3, 13.2, 20.4,
+  "90-130", 12, 12.9, 19.8, 30.3,
+  ">130",   6,  4.7,  7.7, 11.4,
+  ">130",   8,  6.2, 10.3, 15.6,
+  ">130",  12,  9.7, 15.5, 23.0
+)
+
+categories <- tibble::tibble(
+  category = c("<10", "10-30", "30-50", "50-90", "90-130", ">130"),
+  lo = c(0, 10, 30, 50, 90, 130),
+  hi = c(10, 30, 50, 90, 130, 200)
+)
+
+arms5 <- tidyr::expand_grid(categories, dose_g = c(6, 8, 12)) |>
+  dplyr::mutate(arm = dplyr::row_number())
+
+make_fig5_arm <- function(category, lo, hi, dose_g, arm) {
+  d <- make_cohort(n_arm, (arm - 1) * n_arm)
+  d$CRCL <- runif(n_arm, lo, hi)
+  d$category <- category
+  d$dose_g <- dose_g
+  d
+}
+cohort5 <- dplyr::bind_rows(Map(make_fig5_arm, arms5$category, arms5$lo, arms5$hi,
+                                arms5$dose_g, arms5$arm))
+
+ev_fig5 <- dplyr::bind_rows(
+  cohort5 |> dplyr::mutate(time = 0, amt = dose_g * 1000 * 4, rate = dose_g * 1000 / 24,
+                           evid = 1L, cmt = "central", dvid = NA_integer_),
+  cohort5 |> dplyr::mutate(time = 84, amt = NA_real_, rate = NA_real_, evid = 0L,
+                           cmt = NA_character_, dvid = 2L)
+) |>
+  dplyr::mutate(OCC = 2L) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_fig5 <- rxode2::rxSolve(mod, ev_fig5, sigma = NA, keep = c("category", "dose_g"),
+                            returnType = "data.frame")
+stopifnot(!anyNA(sim_fig5$Cu))
+
+fig5_sim <- sim_fig5 |>
+  dplyr::group_by(category, dose_g) |>
+  dplyr::summarise(p05 = quantile(Cu, 0.05), p25 = quantile(Cu, 0.25), p50 = median(Cu),
+                   p75 = quantile(Cu, 0.75), p95 = quantile(Cu, 0.95), .groups = "drop") |>
+  dplyr::mutate(category = factor(category, levels = categories$category))
+
+ggplot(fig5_sim, aes(x = factor(dose_g), fill = factor(dose_g))) +
+  geom_boxplot(aes(ymin = p05, lower = p25, middle = p50, upper = p75, ymax = p95),
+               stat = "identity") +
+  geom_point(data = fig5_paper |> dplyr::mutate(category = factor(category, levels = categories$category)),
+             aes(y = p50), shape = 4, size = 2.5) +
+  facet_wrap(~category, nrow = 1) +
+  geom_hline(yintercept = c(0.5, 2.5, 10), linetype = "dashed", colour = "grey50") +
+  geom_hline(yintercept = 20, linetype = "dashed", colour = "red") +
+  labs(x = "Daily dose (g, continuous infusion)", y = "Unbound flucloxacillin, Day 4 (mg/L)",
+       fill = "Dose (g/24 h)",
+       caption = "Boxes: model (5th-95th percentiles). Crosses: published medians.\nReplicates Figure 5 of Wallenburg 2021 by creatinine clearance category (mL/min).")
+```
+
+```{r fig5-table}
+fig5_cmp <- fig5_sim |>
+  dplyr::mutate(category = as.character(category)) |>
+  dplyr::left_join(fig5_paper, by = c("category", "dose_g"), suffix = c("_sim", "_paper")) |>
+  dplyr::mutate(ratio = p50_paper / p50_sim)
+
+fig5_cmp |>
+  dplyr::mutate(category = factor(category, levels = categories$category)) |>
+  dplyr::arrange(category, dose_g) |>
+  dplyr::transmute(
+    category, dose_g,
+    sim = sprintf("%.1f (%.1f-%.1f)", p50_sim, p25_sim, p75_sim),
+    paper = sprintf("%.1f (%.1f-%.1f)", p50_paper, p25_paper, p75_paper),
+    ratio = round(ratio, 2)
+  ) |>
+  dplyr::rename("CLCR (mL/min)" = category, "Dose (g/24 h)" = dose_g,
+                "Model median (IQR), mg/L" = sim, "Figure 5 median (IQR), mg/L" = paper,
+                "Figure / model median" = ratio) |>
+  knitr::kable(caption = "Day-4 unbound concentrations: model against digitised Figure 5.")
+
+# Pins the reproduction state documented in Assumptions and deviations: the
+# published boxes sit at about twice the concentration implied by Table 2.
+stopifnot(median(fig5_cmp$ratio) > 1.6, median(fig5_cmp$ratio) < 2.5)
+```
+
+**The published Figure 5 is not reproduced.** In every one of the 18
+category-by-dose boxes the published median is about twice the model's, and
+the ratio is nearly constant across renal-function categories and doses. The
+gap cannot come from the unpublished covariate data or from the IIV
+convention: the steady-state unbound concentration of a linear model is
+infusion rate / CL, so its median within a narrow CLCR band depends only on
+the typical CL (Equation 4 and the allometric factor), and the variability
+conversion changes the spread, not the median. Even at a creatinine clearance
+of 0 the Table 2 non-renal clearance (16.7 L/h at FFM 58.2 kg) caps the
+typical Day-4 unbound concentration on 6 g/24 h at about 15 mg/L, whereas the
+published "<10 mL/min" median is 34 mg/L. The model as tabulated is,
+however, consistent with the paper's own Discussion value of 39.5 L/h at a
+CLCR of 65 mL/min (section above), and the 2 g q4h arm above gives unbound
+concentrations of the order seen in the Figure 4 VPC. The likeliest
+explanation is a factor-of-two error in the dosing records of the published
+dose-optimisation simulation; the model here follows Table 2. The
+dose-optimisation statements derived from those simulations (Results; the
+Abstract's 99.9% attainment of 2.5 mg/L on 12 g/24 h; the median 11.7, 15.5
+and 23.3 mg/L) inherit the same discrepancy and should not be expected from
+this model.
+
+# Assumptions and deviations
+
+* **Figure 5 and the dose-optimisation results are not reproduced** (factor
+  of about 2; see the section above). Parameters were not adjusted.
+* **IIV and IOV conversion.** Table 2 reports variability as a percentage and
+  the Methods state only that it was log-normal. The exact log-normal CV,
+  `omega^2 = log(1 + CV^2)`, is assumed for all four random effects. Under the
+  alternative reading `omega^2 = CV^2` the V1 variance would be 2.34 instead
+  of 1.21; the CL, Bmax and IOV variances change less (0.41 vs 0.35, 0.065 vs
+  0.063, 0.084 vs 0.081). The published simulations cannot settle this
+  because steady-state unbound concentrations do not depend on V1.
+* **Random-effect placement.** The paper does not print the NONMEM code. The
+  IIV and IOV on CL multiply the whole of Equation 4 (both arms), the IIV on
+  Bmax multiplies the whole of Equation 3, and the allometric factor
+  multiplies the whole of Equation 4.
+* **Fat-free mass.** The Methods cite Holford and Anderson 2017 for scaling to
+  "a standardized fat-free mass of 58.2 kg, corresponding to a 1.80 m adult
+  male of 70 kg" but do not print the FFM equation. The Janmahasatian
+  equation of that reference is used. It gives 57.2 kg for a 70 kg, 1.80 m
+  male, not 58.2 kg; the printed 58.2 kg is kept as the divisor because the
+  estimates are tabulated at that value. The same 58.2 kg reference and
+  wording appear in other models from this group (for example
+  `Mouton_2025_cefuroxime`).
+* **Creatinine clearance** is the measured 24-h urine value in raw mL/min, as
+  in Table 1; supply it unnormalised. A value of 0 is valid.
+* **Occasions.** IOV is encoded with two occasion slots matching the study's
+  two sampling days; occasion indices other than 1 and 2 receive no IOV.
+* **Residual error.** Separate proportional errors on total and unbound
+  concentrations, uncorrelated (the correlation could not be estimated).
+* **Virtual cohort.** Covariates are drawn independently from distributions
+  matching the Table 1 medians and ranges; the paper's 5000-patient
+  simulation dataset is not available. Albumin above 30 g/L lies outside the
+  data (Discussion).

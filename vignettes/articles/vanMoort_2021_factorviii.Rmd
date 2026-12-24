@@ -1,0 +1,527 @@
+---
+title: "Factor VIII dosed by ideal body weight (van Moort 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Factor VIII dosed by ideal body weight (van Moort 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: van Moort I, Preijers T, Hazendonk HCAM, Schutgens REG,
+  Laros-van Gorkom BAP, Nieuwenhuizen L, van der Meer FJM, Fijnvandraat K,
+  Leebeek FWG, Meijer K, Mathot RAA, Cnossen MH; OPTI-CLOT study group. Dosing
+  of factor VIII concentrate by ideal body weight is more accurate in
+  overweight and obese haemophilia A patients. *Br J Clin Pharmacol.*
+  2021;87(6):2602-2613.
+  doi:[10.1111/bcp.14670](https://doi.org/10.1111/bcp.14670). PMID:33232535.
+* Description: two-compartment population PK model for factor VIII (FVIII)
+  concentrates in adults with severe or moderate hemophilia A. The paper
+  screened five size descriptors (body weight, ideal body weight, measured
+  and calculated lean body mass, adjusted body weight, BMI) as allometric
+  covariates and retained ideal body weight (IBW) with estimated exponents.
+  It then compared FVIII peaks and troughs when doses are calculated from
+  actual body weight (BW) or from IBW in normal-weight, overweight and obese
+  patients.
+* Modality: recombinant (98%) and plasma-derived FVIII concentrates given as
+  an intravenous bolus; FVIII activity measured by one-stage clotting assay.
+
+The final model (van Moort 2021 Table 2 and its footnote) is
+
+$$
+\begin{aligned}
+CL_i &= 236 \cdot (IBW_i / 73.1)^{1.65} \cdot e^{\eta_{CL,i}} \quad \text{mL/h}\\
+V1_i &= 2840 \cdot (IBW_i / 73.1)^{1.34} \cdot e^{\eta_{V1,i}} \quad \text{mL}\\
+Q_i &= 122 \cdot (IBW_i / 73.1)^{1.65} \quad \text{mL/h}\\
+V2_i &= 821 \cdot (IBW_i / 73.1)^{1.34} \quad \text{mL}
+\end{aligned}
+$$
+
+with IBW from the male Devine formula of supplementary Table S1,
+`IBW = 50 + 2.3 * (height_cm * 0.394 - 60)`. The packaged model stores the
+volumes and clearances in L and L/h and reports FVIII activity in IU/mL.
+
+```{r load-model}
+mod <- readModelDb("vanMoort_2021_factorviii")
+mod_rx <- rxode2::rxode2(mod)
+```
+
+# Population
+
+57 adults with hemophilia A (65% severe, FVIII < 0.01
+IU/mL; the rest moderate, 0.01-0.05 IU/mL), all without inhibitors, from six
+academic hemophilia treatment centres in the Netherlands (van Moort 2021
+Table 1). 48 came from the perioperative OPTI-CLOT trial (preoperative PK
+profiling) and 9 from a PK-tool study. Median age 48 years (18.4-76.9),
+median body weight 83 kg (53-133), median height 1.78 m (1.48-1.95), median
+IBW 73.1 kg (46.0-88.5), median BMI 26.3 kg/m^2 (19.0-42.6). By BMI, 26 were
+normal weight (< 25 kg/m^2), 21 overweight (25-30) and 10 obese (> 30). Each
+received a single 50 IU/kg (actual body weight) dose; typically three FVIII
+levels were drawn at 4, 24 and 48 h (173 observations). Products were Advate
+(60%), Kogenate FS (23%), NovoEight (9%), Refacto AF (7%) and plasma-derived
+Aafact (2%).
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structural model: 2-compartment, IV bolus | -- | Results 'PK modelling'; Table 2; supplementary Table S2 (models 10-13) |
+| `lcl` | log(0.236 L/h) | Table 2 final model, CL = 236 mL/h |
+| `lvc` | log(2.840 L) | Table 2 final model, V1 = 2840 mL |
+| `lq` | log(0.122 L/h) | Table 2 final model, Q = 122 mL/h |
+| `lvp` | log(0.821 L) | Table 2 final model, V2 = 821 mL |
+| `e_ibw_cl` (CL and Q) | 1.65 | Table 2 'CL: allometric exponent'; footnote equations for CL and Q |
+| `e_ibw_vc` (V1 and V2) | 1.34 | Table 2 'V1: allometric exponent'; footnote equations for V1 and V2 |
+| IBW reference | 73.1 kg | Table 1 median IBW; Table 2 footnote 'IBWmed' |
+| IBW formula | 50 + 2.3 (H x 0.394 - 60) | Supplementary Table S1 |
+| `etalcl`, `etalvc` block | 37.6 %CV, 14.1 %CV, r = 0.456 | Table 2 final model |
+| `addSd` | 0.0065 IU/mL | Table 2 final model, 0.65 IU/dL |
+| `propSd` | 0.137 | Table 2 final model, 13.7% |
+| `theta_bdp` | fixed(0) (unreported) | Supplementary Table S2 model 13 'correction for FVIII-BDD' |
+| Endogenous baseline (`FVIIIRECENT`) | additive | Methods 'PK modelling' |
+
+# Virtual cohort
+
+The paper does not describe how its Monte Carlo cohort was drawn. The
+cohort below draws 200 virtual patients per BMI category: height normally
+distributed around the category median of Table 1 (SD 0.07 m, truncated to
+the observed 1.48-1.95 m), and BMI within each category (normal weight:
+normal around the median 23.3 truncated at 19-25; overweight: uniform 25-30;
+obese: 30.7 plus an exponential tail with the category median 32.4, capped at
+the observed maximum 42.6). Body weight is `BMI * height^2` and IBW comes from
+the Devine formula. Every virtual patient gets one draw of the correlated
+CL/V1 random effects, which is reused for both dosing bases so that BW- and
+IBW-based doses are compared within the same patients.
+
+```{r cohort}
+set.seed(20210602)
+rxode2::rxSetSeed(20210602)
+n_per_cat <- 200
+
+draw_category <- function(n, ht_median, bmi_draw, bmi_cat) {
+  ht <- pmin(pmax(rnorm(n, ht_median, 0.07), 1.48), 1.95)
+  bmi <- bmi_draw(n)
+  data.frame(
+    bmi_cat = bmi_cat,
+    HT = ht,
+    BMI = bmi,
+    WT = bmi * ht^2,
+    IBW = 50 + 2.3 * (ht * 100 * 0.394 - 60)
+  )
+}
+
+cohort <- bind_rows(
+  draw_category(
+    n_per_cat, 1.77,
+    function(n) pmin(pmax(rnorm(n, 23.3, 1.4), 19), 24.99),
+    "BMI < 25"
+  ),
+  draw_category(n_per_cat, 1.81, function(n) runif(n, 25, 30), "25 < BMI < 30"),
+  draw_category(
+    n_per_cat, 1.76,
+    function(n) pmin(30.7 + rexp(n, 1 / 2.5), 42.6),
+    "BMI > 30"
+  )
+) |>
+  mutate(
+    id = row_number(),
+    bmi_cat = factor(bmi_cat, levels = c("BMI < 25", "25 < BMI < 30", "BMI > 30"))
+  )
+
+# One draw of the correlated random effects per virtual patient.
+omega <- rxode2::rxode2(mod)$omega
+etas <- rxode2::rxRmvn(nrow(cohort), mu = c(0, 0), sigma = omega)
+cohort$etalcl <- etas[, "etalcl"]
+cohort$etalvc <- etas[, "etalvc"]
+
+cohort |>
+  group_by(bmi_cat) |>
+  summarise(
+    n = n(),
+    `Height (m)` = sprintf("%.2f", median(HT)),
+    `BMI (kg/m^2)` = sprintf("%.1f", median(BMI)),
+    `Body weight (kg)` = sprintf("%.1f", median(WT)),
+    `IBW (kg)` = sprintf("%.1f", median(IBW))
+  ) |>
+  rename(`BMI category` = bmi_cat) |>
+  knitr::kable(caption = "Virtual cohort medians (compare van Moort 2021 Table 1).")
+```
+
+The simulations below use the typical-value model with the drawn random
+effects supplied as data columns, and no residual error (the
+FVIII levels in the paper's simulations are model predictions).
+
+```{r typical-model}
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+# Replicate Figure 1: typical CL and V1 versus IBW
+
+```{r figure-1, fig.cap = "Typical clearance and central volume against IBW over the observed IBW range. Replicates the blue typical-value lines of Figure 1 of van Moort 2021."}
+fig1 <- data.frame(IBW = seq(46, 88.5, by = 0.5)) |>
+  mutate(
+    `Clearance (mL/h)` = 236 * (IBW / 73.1)^1.65,
+    `Central volume V1 (mL)` = 2840 * (IBW / 73.1)^1.34
+  ) |>
+  pivot_longer(-IBW)
+ggplot(fig1, aes(IBW, value)) +
+  geom_line(colour = "steelblue", linewidth = 1) +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Ideal body weight (kg)", y = NULL)
+```
+
+# Closed-form check of the structural solve
+
+For the typical patient (IBW 73.1 kg) after a single 50 IU/kg bolus of a
+73.1 kg body weight dose, the ODE solution must match the bi-exponential
+closed form for a two-compartment IV bolus.
+
+```{r closed-form}
+dose_typ <- 50 * 73.1
+times <- c(0.5, 1, 4, 12, 24, 48, 72)
+ev_typ <- data.frame(
+  id = 1, time = c(0, times), amt = c(dose_typ, rep(0, length(times))),
+  evid = c(1, rep(0, length(times))), cmt = "central",
+  IBW = 73.1, FVIIIRECENT = 0, FORM_FVIII_BDD = 0
+)
+sim_typ <- rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame")
+
+cl <- 0.236
+v1 <- 2.840
+q <- 0.122
+v2 <- 0.821
+k10 <- cl / v1
+k12 <- q / v1
+k21 <- q / v2
+s <- k10 + k12 + k21
+alpha <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+closed <- dose_typ / v1 / 1000 *
+  ((alpha - k21) / (alpha - beta) * exp(-alpha * times) +
+    (k21 - beta) / (alpha - beta) * exp(-beta * times))
+
+data.frame(time = times, ode = sim_typ$Cc, closed_form = closed) |>
+  mutate(rel_diff = (ode - closed_form) / closed_form) |>
+  knitr::kable(digits = 5, caption = "Typical FVIII activity (IU/mL): ODE solve vs closed form.")
+
+stopifnot(max(abs(sim_typ$Cc - closed) / closed) < 1e-4)
+```
+
+The typical terminal half-life is `r sprintf("%.1f", log(2) / beta)` h.
+
+# Replicate supplementary Table S3 and Figure 5: life-threatening bleed
+
+The paper's bleed regimen is a 50 IU/kg loading dose followed by 25 IU/kg
+every 12 h. The trough is taken at 72 h, immediately before the sixth
+maintenance dose. Doses are calculated from either actual body weight or
+IBW.
+
+```{r bleed-events}
+make_events <- function(cohort, basis, dose_times, dose_per_kg, obs_times) {
+  w <- if (basis == "Actual bodyweight") cohort$WT else cohort$IBW
+  doses <- data.frame(
+    id = rep(cohort$id, each = length(dose_times)),
+    time = rep(dose_times, nrow(cohort)),
+    amt = rep(dose_per_kg, nrow(cohort)) * rep(w, each = length(dose_times)),
+    evid = 1
+  )
+  obs <- data.frame(
+    id = rep(cohort$id, each = length(obs_times)),
+    time = rep(obs_times, nrow(cohort)),
+    amt = 0,
+    evid = 0
+  )
+  bind_rows(doses, obs) |>
+    mutate(cmt = "central", FVIIIRECENT = 0, FORM_FVIII_BDD = 0) |>
+    left_join(cohort |> select(id, IBW, etalcl, etalvc), by = "id") |>
+    arrange(id, time, desc(evid))
+}
+
+simulate_basis <- function(basis, dose_times, dose_per_kg, obs_times) {
+  ev <- make_events(cohort, basis, dose_times, dose_per_kg, obs_times)
+  # The random effects come from the etalcl / etalvc data columns, so
+  # rxode2's warning about a multi-subject solve without omega is expected.
+  withCallingHandlers(
+    rxode2::rxSolve(mod_typ, ev, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  ) |>
+    select(id, time, Cc) |>
+    left_join(cohort |> select(id, bmi_cat), by = "id") |>
+    mutate(basis = basis)
+}
+
+bleed_dose_times <- c(0, seq(12, 60, by = 12))
+bleed_dose_per_kg <- c(50, rep(25, 5))
+bleed <- bind_rows(
+  simulate_basis("Actual bodyweight", bleed_dose_times, bleed_dose_per_kg, c(5 / 60, 1, 72)),
+  simulate_basis("Ideal bodyweight", bleed_dose_times, bleed_dose_per_kg, c(5 / 60, 1, 72))
+)
+```
+
+Table S3 gives peaks after the loading dose without stating the sampling
+time; the Figure 4 caption says 5 minutes. The simulated 1-hour level
+reproduces the Table S3 medians for all six basis-by-category cells, while
+the 5-minute level is about 15% higher (see the next table), so the
+comparison uses the 1-hour level as the peak.
+
+```{r table-s3}
+paper_s3 <- tribble(
+  ~level, ~basis, ~bmi_cat, ~q5_paper, ~q50_paper, ~q95_paper,
+  "Trough (72 h)", "Actual bodyweight", "BMI < 25", 0.12, 0.40, 1.09,
+  "Trough (72 h)", "Actual bodyweight", "25 < BMI < 30", 0.16, 0.55, 1.51,
+  "Trough (72 h)", "Actual bodyweight", "BMI > 30", 0.19, 0.58, 1.45,
+  "Trough (72 h)", "Ideal bodyweight", "BMI < 25", 0.13, 0.40, 1.06,
+  "Trough (72 h)", "Ideal bodyweight", "25 < BMI < 30", 0.13, 0.46, 1.28,
+  "Trough (72 h)", "Ideal bodyweight", "BMI > 30", 0.13, 0.40, 0.98,
+  "Peak (1 h)", "Actual bodyweight", "BMI < 25", 0.75, 1.11, 1.50,
+  "Peak (1 h)", "Actual bodyweight", "25 < BMI < 30", 0.93, 1.33, 1.91,
+  "Peak (1 h)", "Actual bodyweight", "BMI > 30", 1.18, 1.63, 2.31,
+  "Peak (1 h)", "Ideal bodyweight", "BMI < 25", 0.80, 1.11, 1.49,
+  "Peak (1 h)", "Ideal bodyweight", "25 < BMI < 30", 0.74, 1.11, 1.52,
+  "Peak (1 h)", "Ideal bodyweight", "BMI > 30", 0.85, 1.13, 1.49
+)
+
+sim_s3 <- bleed |>
+  mutate(level = case_when(
+    time == 72 ~ "Trough (72 h)",
+    time == 1 ~ "Peak (1 h)",
+    TRUE ~ "Peak (5 min)"
+  )) |>
+  group_by(level, basis, bmi_cat) |>
+  summarise(
+    q5_sim = quantile(Cc, 0.05),
+    q50_sim = median(Cc),
+    q95_sim = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(bmi_cat = as.character(bmi_cat))
+
+s3_cmp <- paper_s3 |>
+  left_join(sim_s3, by = c("level", "basis", "bmi_cat")) |>
+  left_join(
+    sim_s3 |>
+      filter(level == "Peak (5 min)") |>
+      select(basis, bmi_cat, q50_5min = q50_sim),
+    by = c("basis", "bmi_cat")
+  ) |>
+  mutate(
+    q50_5min = if_else(level == "Peak (1 h)", q50_5min, NA_real_),
+    pct_diff_q50 = 100 * (q50_sim - q50_paper) / q50_paper
+  )
+
+s3_cmp |>
+  transmute(
+    Level = level, `Dose based on` = basis, `BMI category` = bmi_cat,
+    `Paper q5` = q5_paper, `Sim q5` = q5_sim,
+    `Paper q50` = q50_paper, `Sim q50` = q50_sim,
+    `Paper q95` = q95_paper, `Sim q95` = q95_sim,
+    `Sim q50 at 5 min` = q50_5min,
+    `% diff q50` = pct_diff_q50
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "FVIII (IU/mL) after the bleed regimen: supplementary Table S3 of van Moort 2021 vs simulation."
+  )
+
+peaks <- filter(s3_cmp, level == "Peak (1 h)")
+troughs <- filter(s3_cmp, level == "Trough (72 h)")
+stopifnot(
+  # Peak medians are set by dose / V1, i.e. by the structural V1 and its
+  # IBW exponent; the median of 200 patients is stable to about 1-2%.
+  all(abs(peaks$pct_diff_q50) < 10),
+  # Trough medians also carry CL, its IBW exponent and the cohort draw, so
+  # assert on the centre across the six cells, not on each cell.
+  median(abs(troughs$pct_diff_q50)) < 15
+)
+```
+
+The simulated peak medians agree with Table S3 within a few percent in
+every cell, including the 47% higher median peak of obese patients dosed by
+actual body weight. Trough medians agree within a few percent in the
+normal-weight and obese cells under both dosing bases. The overweight cells
+are about 20% low under both bases: Table S3 puts the overweight median
+trough above both other categories (0.55 and 0.46 IU/mL), but in the model a
+patient with a higher IBW dosed per kg of IBW has a lower trough (V1 rises
+with IBW^1.34 and the elimination rate with IBW^0.31), so the difference
+reflects the paper's unstated Monte Carlo cohort rather than the model
+parameters. The simulated 5-95% ranges are narrower than the paper's,
+especially for troughs; see Assumptions and deviations.
+
+```{r figure-5-sim}
+grid <- seq(0, 96, by = 0.5)
+fig5 <- bind_rows(
+  simulate_basis("Actual bodyweight", 0, 50, grid) |> mutate(regimen = "Single dose"),
+  simulate_basis("Ideal bodyweight", 0, 50, grid) |> mutate(regimen = "Single dose"),
+  simulate_basis("Actual bodyweight", seq(0, 72, 12), c(50, rep(25, 6)), grid) |>
+    mutate(regimen = "Life threatening bleed"),
+  simulate_basis("Ideal bodyweight", seq(0, 72, 12), c(50, rep(25, 6)), grid) |>
+    mutate(regimen = "Life threatening bleed")
+) |>
+  group_by(regimen, basis, bmi_cat, time) |>
+  summarise(
+    lo = quantile(Cc, 0.025),
+    med = median(Cc),
+    hi = quantile(Cc, 0.975),
+    .groups = "drop"
+  ) |>
+  mutate(regimen = factor(regimen, levels = c("Single dose", "Life threatening bleed")))
+```
+
+```{r figure-5, fig.width = 8, fig.height = 5, fig.cap = "Median and 95% range of FVIII activity with doses based on actual body weight or IBW. Replicates Figure 5 of van Moort 2021."}
+ggplot(fig5, aes(time, med, colour = basis, fill = basis)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25, colour = NA) +
+  geom_line() +
+  facet_grid(regimen ~ bmi_cat) +
+  scale_x_continuous(breaks = seq(0, 96, 24)) +
+  labs(
+    x = "Time after dose (h)", y = "FVIII level (IU/mL)",
+    colour = "Dose based on:", fill = "Dose based on:"
+  )
+```
+
+# PKNCA validation: single 50 IU/kg dose
+
+The study dose was a single 50 IU/kg bolus calculated from actual body
+weight. The non-compartmental analysis below uses that design for each BMI
+category. The paper reports no NCA table; it shows the individual (post hoc)
+terminal half-life and the in vivo recovery (IVR = body weight / V1) per BMI
+category as boxplots (Figure 2C and 2D). The medians were read from those
+boxplots by the maintainers. With IVR = BW / V1, the concentration
+immediately after a 50 IU/kg dose is 50 x IVR, which is the reference used
+for Cmax.
+
+```{r nca}
+nca_times <- c(0, 5 / 60, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 16, 24, 36, 48, 72, 96)
+single <- simulate_basis("Actual bodyweight", 0, 50, nca_times) |>
+  rename(treatment = bmi_cat)
+
+conc <- single |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose <- cohort |>
+  transmute(id, time = 0, amt = 50 * WT, treatment = bmi_cat)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, half.life = TRUE, aucinf.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference <- data.frame(
+  treatment = factor(
+    c("BMI < 25", "25 < BMI < 30", "BMI > 30"),
+    levels = levels(cohort$bmi_cat)
+  ),
+  # 50 IU/kg x Figure 2D median IVR (0.025, 0.031, 0.036 kg/mL)
+  cmax = 50 * c(0.025, 0.031, 0.036),
+  # Figure 2C median terminal half-life
+  half.life = c(11.7, 12.8, 11.4)
+)
+
+nca_tbl <- ncaComparisonTable(
+  nca_res, reference,
+  by = "treatment",
+  params = c("cmax", "half.life"),
+  units = c(cmax = "IU/mL", half.life = "h")
+)
+knitr::kable(nca_tbl, caption = "Simulated NCA vs medians read from Figure 2 of van Moort 2021.")
+```
+
+`r if (!is.null(attr(nca_tbl, "footnote"))) attr(nca_tbl, "footnote")`
+
+The simulated Cmax is the level at the time of the bolus (Tmax 0), which is
+dose / V1 = 50 x IVR, the same quantity as the reference. The rise of Cmax with BMI under body-weight dosing is
+the paper's central argument: V1 scales with IBW, not with body weight, so a
+dose per kg of actual body weight gives obese patients higher peaks.
+
+```{r nca-summary}
+as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "half.life", "aucinf.obs")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  rename(
+    `BMI category` = treatment,
+    `Cmax (IU/mL)` = cmax,
+    `Tmax (h)` = tmax,
+    `Half-life (h)` = half.life,
+    `AUC0-inf (IU*h/mL)` = aucinf.obs
+  ) |>
+  knitr::kable(digits = 2, caption = "Median simulated NCA, single 50 IU/kg dose by actual body weight.")
+```
+
+# Assumptions and deviations
+
+* **B-domain-deleted product correction.** The final model was built on
+  supplementary Table S2 model 13, "Model 10 with correction for FVIII-BDD"
+  (OFV -186.1, the structural and comparator model of Tables 2 and 3). The
+  correction added no parameter (9 parameters in both models 10 and 13), so
+  it was fixed, but its value is not reported anywhere in the paper or the
+  supplement. It is encoded in the form the same group used in Preijers 2021
+  (`Cc = prediction * (1 - theta_bdp * FORM_FVIII_BDD)`) with `theta_bdp`
+  held at `fixed(0)`, so `FORM_FVIII_BDD` currently has no effect. The
+  population parameters describe the FVIII activity of full-length and
+  plasma-derived products; Refacto AF samples (4 of 57 patients) would read
+  lower by the unreported fraction. Values from other papers were not
+  substituted.
+* **Endogenous baseline.** The Methods state that each patient's endogenous
+  baseline FVIII "was calculated by subtraction from predicted FVIII levels"
+  without printing the equation. It is encoded as an additive `FVIIIRECENT`
+  term on the prediction, the form the same modeller used in Preijers 2021.
+  All simulations here set it to 0 (drug-attributable FVIII only).
+* **Q and V2 exponents.** Table 2 reports exponents for CL and V1 only; the
+  footnote equations apply the CL exponent to Q and the V1 exponent to V2,
+  and the model follows the equations.
+* **IIV.** Table 2 reports IIV as %CV; it is converted to log-normal
+  variance with `omega^2 = log(1 + CV^2)`, the convention of the same
+  modeller's Preijers 2021 model. The correlation of 45.6% gives the
+  covariance.
+* **Units.** Table 2 reports volumes in mL, clearances in mL/h and the
+  additive residual error in IU/dL; the model uses L, L/h and IU/mL
+  (0.65 IU/dL = 0.0065 IU/mL).
+* **Peak time.** Table S3 does not state when its peaks were taken and the
+  Figure 4 caption says 5 minutes after the loading dose. The 1-hour level
+  reproduces every Table S3 peak median within a few percent while the
+  5-minute level is about 15% higher, and the single-dose curves of Figure 5
+  also peak near 1.1 IU/mL. The 1-hour level was therefore used for the
+  comparison; the most likely explanation is a 1-hour simulation grid.
+* **Bleed regimen.** The text describes the trough as "immediately before
+  the sixth dose, which corresponded with 72 hours after administration of
+  the loading-dose", and the Monte Carlo description as a loading dose
+  followed by 2 days of 25 IU/kg every 12 hours. The simulation uses a
+  50 IU/kg dose at 0 h and 25 IU/kg at 12, 24, 36, 48 and 60 h, so the 72-h
+  trough falls immediately before the sixth maintenance dose, matching the
+  dose spikes of Figure 5.
+* **Virtual cohort.** The Monte Carlo cohort of the paper is not described
+  (the text says 1000 patients, the Table S3 caption 2000). The virtual
+  cohort above (200 per BMI category) is drawn from the Table 1 medians and
+  ranges as described in the Virtual cohort section, and the same random
+  effects are used for both dosing bases.
+* **Width of the simulated ranges.** The simulated 95th percentiles of the
+  trough are lower than Table S3 in every cell (Table S3 reaches 1.0-1.5
+  IU/mL, the simulation below 1.3 IU/mL). The paper's simulations may have
+  included residual error, parameter uncertainty or a wider covariate
+  distribution; none is stated, and the comparison is made on medians.
+* **Figure 2 reference values.** The half-life and IVR medians used in the
+  NCA comparison were read from the boxplots of Figure 2 and are
+  approximate. They summarise the individual post hoc estimates of the 57
+  study patients, not a simulated population.
+* **Sex.** Hemophilia A is X-linked recessive and the cohort is taken as
+  all-male; IBW uses the male Devine formula, as in supplementary Table S1.

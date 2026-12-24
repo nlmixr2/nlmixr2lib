@@ -1,0 +1,327 @@
+---
+title: "Dexamethasone fetal lung maturation (Song 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dexamethasone fetal lung maturation (Song 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Song and colleagues built a model-based meta-analysis of antenatal
+dexamethasone (DEX) for fetal lung maturation, pooling published pregnant-sheep
+and pregnant-monkey data. The model couples a maternal-fetal pharmacokinetic
+(PK) layer to a mechanistic pharmacodynamic (PD) / endpoint layer: fetal DEX and
+endogenous cortisol (Cort) compete for the glucocorticoid receptor (GR) to form
+a steroid-receptor complex (SR); the rise of SR above its endogenous level
+drives disaturated phosphatidylcholine (DSPC) through an indirect-response
+model; and printed regressions translate DSPC to the fetal lung-volume endpoint
+V40. Two model files are shipped - one per species - because the authors fitted
+a separate purpose-built PK model for each, sharing the PD/endpoint layer.
+
+* Citation: `r rxode2::rxode(readModelDb("Song_2024_dexamethasone_sheep"))$reference`
+* Sheep model: `r rxode2::rxode(readModelDb("Song_2024_dexamethasone_sheep"))$description`
+* Monkey model: `r rxode2::rxode(readModelDb("Song_2024_dexamethasone_monkey"))$description`
+* Article: <https://doi.org/10.1021/acsptsci.3c00391>
+* Supplement: figures S1-S4 (sensitivity analyses, SR curve, nonpregnant-monkey
+  PK structure); the supplement carries no additional equations or parameter
+  values.
+
+The two model files are deterministic: only pooled mean parameters were
+reported, so neither carries between-subject variability nor a residual-error
+model. The `CV (%)` columns in the source Tables 1 and 2 are the precision
+(relative standard error) of each estimate, not inter-individual variability,
+and so are not encoded as random effects.
+
+# Population
+
+The sheep PK layer was fit to maternal-fetal DEX concentration-time data from 8
+pregnant sheep given 12 mg i.m. at gestational day (GD) 128-133 (Table 4, ref
+22). The PD/endpoint layer was built from four pregnant-sheep data sources
+spanning GD 110-148: a physiologic cortisol developmental curve (ref 41), fetal
+lung GR abundance and the DEX-GR dissociation constant (ref 42), daily tracheal
+DSPC outflow after 400 ug fetal i.v. DEX (ref 23), and lung DSPC concentration
+with the V40 endpoint (ref 27). The monkey PK layer was fitted to sparse
+nonpregnant- and pregnant-monkey oral data (0.04 and 0.15 mg/kg, ref 18); the
+PD/endpoint layer was transferred unchanged from sheep, since no monkey GR or
+DSPC data were available.
+
+The population metadata is available programmatically, e.g.
+`readModelDb("Song_2024_dexamethasone_sheep")()$population`.
+
+# Source trace
+
+Each `ini()` entry in the model files carries an in-file comment pointing to its
+source location. The table below collects the structural equations and the key
+parameters.
+
+| Equation / parameter | Sheep | Monkey | Source location |
+|----------------------|-------|--------|-----------------|
+| `d/dt(depot)` (first-order absorption) | n/a | n/a | Equation 1 |
+| `d/dt(central)` (maternal, 2-cmt + placental return) | n/a | n/a | Equation 2 |
+| `d/dt(peripheral1)` (maternal distribution) | n/a | n/a | Equation 3 |
+| `d/dt(fetal)` (placental transfer) | n/a | n/a | Equation 4 |
+| SR complex (`sr`) | n/a | n/a | Equation 5 |
+| `d/dt(cort)` (Cort turnover + DEX inhibition) | n/a | n/a | Equations 6-7 |
+| SR0 / delta-SR | n/a | n/a | Equations 8-9 |
+| `d/dt(dspc)` (indirect response) | n/a | n/a | Equations 10-11 |
+| DSPC_lung from DSPC_trachea | n/a | n/a | Figure 2E (inverse) |
+| V40 from DSPC_lung | n/a | n/a | Figure 2G |
+| `ka` (1/h) | 25.1 | 0.33 | Table 1 |
+| `cl` CL/F (L/h) | 41 | 25.1 | Table 1 |
+| `vc` VC/F (L) | 1.01 | 3.97 | Table 1 |
+| `vp` VP/F (L) | 119 | 35.9 | Table 1 |
+| `q` CLD/F (L/h) | 276 | 23.5 | Table 1 |
+| `clpd` CLPD (L/h) | 23.9 (FIX) | 0.214 | Table 1 |
+| `clpgp` CLp-gp (L/h) | 16.6 | 0.42 | Table 1 |
+| `vf` Vf/F (L) | 0.492 | 3.26 | Table 1 |
+| `gr` GR (fmol/mg) | 627 (FIX) | 627 (FIX) | Table 2 |
+| `cortbl` Cortbl (nmol/L) | 18.29 (FIX) | 18.29 (FIX) | Table 2 (GD123) |
+| `kd_cort` KD_Cort (nM) | 1280 (FIX) | 1280 (FIX) | Table 2 |
+| `kd_dex` KD_DEX (nM) | 3.29 (FIX) | 3.29 (FIX) | Table 2 |
+| `ic50_cort` IC50Cort (nM) | 0.0573 | 0.0573 | Table 2 |
+| `kout_cort` Kout_Cort (1/h) | 0.237 | 0.237 | Table 2 |
+| `dspcbl` DSPCbl (ug/d) | 125.25 (FIX) | 125.25 (FIX) | Table 2 |
+| `ec50_dspc` EC50DSPC (fmol/mg) | 3.32 (FIX) | 3.32 (FIX) | Table 2 |
+| `emax_dspc` EmaxDSPC | 219 (FIX) | 219 (FIX) | Table 2 |
+| `kout_dspc` Kout_DSPC (1/h) | 0.164 (FIX) | 0.164 (FIX) | Table 2 |
+
+Gestational-age inputs used in the simulations below come from Figure 2A
+(baseline cortisol vs GD: `Cort = 0.1381 GD^2 - 33.014 GD + 1989.7`, nmol/L).
+
+# Sheep maternal-fetal PK (Figure 1)
+
+The sheep DEX PK model is solved for the Table-4 regimen of 12 mg i.m. single
+dose, on the study's nominal sampling schedule.
+
+```{r sheep-pk}
+sheep <- readModelDb("Song_2024_dexamethasone_sheep")
+
+# Study sampling schedule for the 12 mg i.m. single dose (Table 4: 10 samples;
+# the observed series starts at 1 h, so Cmax is the 1 h concentration rather
+# than the instantaneous post-absorption peak).
+samp <- c(0, 1, 2, 4, 6, 8, 10, 12, 16, 24)
+ev_sheep <- et(amt = 12000, cmt = "depot") |> # 12 mg = 12000 ug
+  et(samp)
+sim_sheep <- rxSolve(sheep, ev_sheep) |> as.data.frame()
+
+ggplot(sim_sheep, aes(time)) +
+  geom_line(aes(y = Cc, colour = "maternal")) +
+  geom_line(aes(y = Cf, colour = "fetal")) +
+  labs(
+    x = "Time (h)", y = "DEX concentration (ng/mL)", colour = NULL,
+    title = "Figure 1 - sheep maternal and fetal DEX after 12 mg i.m.",
+    caption = "Replicates Figure 1 of Song 2024."
+  )
+```
+
+Maternal Cmax occurs at the first on-study sample (1 h); the paper's reported
+simulated Cmax (57.7 ng/mL) and AUC0-24 (223 ng/mL*h) are the values at this
+realistic sampling, not the instantaneous post-absorption peak.
+
+```{r sheep-pk-checks}
+Cc1 <- sim_sheep$Cc[sim_sheep$time == 1]
+auc24 <- function(d, col) {
+  d <- d[d$time <= 24, ]
+  sum(diff(d$time) * (head(d[[col]], -1) + tail(d[[col]], -1)) / 2)
+}
+auc_m <- auc24(sim_sheep, "Cc")
+auc_f <- auc24(sim_sheep, "Cf")
+uvmp <- auc_f / auc_m
+cl_app <- 12000 / auc_m
+
+cat(sprintf("Maternal Cmax(1h)=%.1f ng/mL (paper sim 57.7)\n", Cc1))
+cat(sprintf("Maternal AUC0-24=%.0f ng/mL*h (paper sim 223)\n", auc_m))
+cat(sprintf("Apparent CL from AUC=%.1f L/h (paper sim CL-m 53.9)\n", cl_app))
+cat(sprintf("Fetal AUC0-24=%.0f ng/mL*h (paper sim 69.3)\n", auc_f))
+cat(sprintf("UV:MP AUC ratio=%.2f (paper sim 0.31; see deviations)\n", uvmp))
+
+# Structural gates: the maternal PK reproduces the paper's Table 3 to within
+# ~15%. These are deterministic (no RNG), so the bounds are machine-independent.
+stopifnot(
+  abs(Cc1 - 57.7) / 57.7 < 0.1,
+  abs(auc_m - 223) / 223 < 0.15,
+  abs(cl_app - 53.9) / 53.9 < 0.15
+)
+```
+
+# Maternal DEX NCA (PKNCA)
+
+```{r pknca}
+sim_nca <- sim_sheep |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L, treatment = "12 mg i.m.") |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- data.frame(id = 1L, time = 0, amt = 12000, treatment = "12 mg i.m.")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = 24,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~treatment,    ~cmax, ~auclast,
+  "12 mg i.m.",  71.5,  241.0 # Table 3 observed maternal Cmax and AUC0-24
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 25
+)
+knitr::kable(cmp, caption = "Simulated vs. Song 2024 observed maternal NCA (Table 3). * >25% difference.")
+```
+
+# Fetal cortisol suppression (Figure 2B)
+
+After maternal DEX, fetal DEX crosses the placenta, binds GR competitively with
+cortisol, and suppresses cortisol synthesis through the eqs 6-7 turnover model.
+The simulation uses the GD123 baseline cortisol (`cortbl` = 18.29 nmol/L), which
+is the Figure 2A regression evaluated at GD123.
+
+```{r cort-fig2b}
+ev_cort <- et(amt = 12000, cmt = "depot") |> et(seq(0, 24, by = 0.2))
+sim_cort <- rxSolve(sheep, ev_cort) |> as.data.frame()
+
+ggplot(sim_cort, aes(time, cort)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Cortisol (nmol/L)",
+    title = "Figure 2B - fetal cortisol after a single DEX dose (GD123)",
+    caption = "Replicates Figure 2B of Song 2024."
+  )
+
+cort_nadir <- min(sim_cort$cort)
+cort_t_nadir <- sim_cort$time[which.min(sim_cort$cort)]
+cat(sprintf("Cortisol nadir=%.2f nmol/L at %.0f h, from baseline 18.29\n",
+            cort_nadir, cort_t_nadir))
+# The paper (Fig 2B, text) reports deep suppression toward ~2 nmol/L with a
+# nadir near 10-14 h and partial recovery by 24 h. Deterministic bounds:
+stopifnot(
+  cort_nadir < 3, # deep suppression
+  cort_t_nadir > 8 && cort_t_nadir < 20, # mid-interval nadir
+  sim_cort$cort[sim_cort$time == 24] > cort_nadir # recovery underway
+)
+```
+
+# DSPC and the V40 endpoint
+
+The steroid-receptor change drives DSPC (eqs 10-11), and the printed regressions
+map DSPC to the fetal lung-volume endpoint V40 (Figures 2E and 2G). The
+simulation below gives a daily 400 ug fetal i.v. DEX course (the DSPC-development
+design, ref 23) and shows the modelled DSPC and V40 trajectories.
+
+```{r dspc-v40}
+days <- 0:17
+ev_dspc <- et(amt = 400, cmt = "fetal", time = days * 24) |>
+  et(seq(0, 18 * 24, by = 2))
+sim_dspc <- rxSolve(sheep, ev_dspc) |> as.data.frame()
+
+ggplot(sim_dspc, aes(time, dspc)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "DSPC tracheal outflow (ug/d)",
+    title = "Daily 400 ug fetal i.v. DEX - modelled DSPC",
+    caption = "Compare Figure 2D of Song 2024 (see deviations)."
+  )
+
+cat(sprintf("Model DSPC range over the course: %.0f to %.0f ug/d\n",
+            min(sim_dspc$dspc), max(sim_dspc$dspc)))
+cat(sprintf("Baseline DSPC (no DEX) = %.1f ug/d\n", 125.25))
+# The DSPC state and V40 are finite and rise under DEX. The absolute DSPC
+# magnitude exceeds the paper's Figure 2D (see deviations); the gate therefore
+# checks only that DEX raises DSPC above baseline and that V40 is finite.
+stopifnot(
+  all(is.finite(sim_dspc$dspc)),
+  all(is.finite(sim_dspc$v40)),
+  max(sim_dspc$dspc) > 125.25
+)
+```
+
+# Monkey PK and interspecies extrapolation
+
+The monkey PK model reproduces the fetal-to-maternal exposure ratio that anchors
+the interspecies extrapolation. Its placental clearances
+(CLPD = 0.214, CLp-gp = 0.42 L/h) set a quasi-equilibrium fetal:maternal ratio
+of `CLPD / (CLPD + CLp-gp)` = 0.34, close to the paper's simulated UV:MP of 0.27
+(Table 3).
+
+```{r monkey}
+monkey <- readModelDb("Song_2024_dexamethasone_monkey")
+ev_mk <- et(amt = 600, cmt = "depot") |> et(seq(0, 24, by = 0.2)) # 0.15 mg/kg, ~4 kg
+sim_mk <- rxSolve(monkey, ev_mk) |> as.data.frame()
+uvmp_mk <- auc24(sim_mk, "Cf") / auc24(sim_mk, "Cc")
+cat(sprintf("Monkey UV:MP AUC ratio=%.2f (paper sim 0.27)\n", uvmp_mk))
+stopifnot(abs(uvmp_mk - 0.27) < 0.12)
+```
+
+# Assumptions and deviations
+
+- **Deterministic model.** Only pooled mean parameters were published, so no
+  between-subject variability or residual-error model is encoded. The `CV (%)`
+  columns of Tables 1-2 are estimate precision (RSE), not IIV, and are omitted
+  from the model.
+- **Fetal DEX converted to nM.** The GR-binding equations (eqs 5-6) use the
+  molar fetal DEX concentration; the maintainers convert the model's mass
+  concentration with the dexamethasone molecular weight 392.46 g/mol. This is
+  applied inline in `model()`.
+- **Baseline cortisol is gestational-age dependent.** `cortbl` is fixed at the
+  GD123 value (18.29 nmol/L); the Figure 2A regression
+  `Cort = 0.1381 GD^2 - 33.014 GD + 1989.7` (nmol/L) gives the baseline at other
+  gestational ages and is applied by overriding `cortbl` at solve time. The
+  model's undisturbed cortisol steady state equals `cortbl` by construction
+  (`Kin_Cort = Cortbl * Kout_Cort`, eq 7).
+- **Sheep UV:MP ratio.** The printed sheep placental clearances
+  (CLPD = 23.9, CLp-gp = 16.6 L/h) give a quasi-equilibrium fetal:maternal
+  AUC ratio of `CLPD / (CLPD + CLp-gp)` = 0.59, which the packaged model
+  reproduces. The paper's Table 3 reports a simulated sheep UV:MP of 0.31
+  (observed 0.27) - roughly half the value implied by its own equations and
+  parameters. The maintainers could not reconcile this from the printed
+  material; the model encodes the printed equations and parameters faithfully,
+  and the maternal PK (Cmax, CL, AUC) reproduces Table 3. The monkey ratio
+  (0.34 model vs 0.27 paper) does reproduce, since the monkey clearances are not
+  subject to the same inconsistency.
+- **DSPC magnitude.** With the tabulated `EmaxDSPC` (219) and `EC50DSPC`
+  (3.32 fmol/mg), the delta-SR driving signal (which reaches several hundred
+  fmol/mg once DEX is present, consistent with the paper's Figure S3 SR curve)
+  saturates the indirect-response stimulation term, so the printed eq 10 drives
+  DSPC far above the ~5-fold rise shown in Figure 2D. This indicates an
+  unpublished normalization or scaling in the authors' DSPC-delta-SR coupling
+  that is not recoverable from the printed equations and tables. The model
+  encodes eqs 10-11 exactly as printed; the DSPC and V40 outputs are therefore
+  qualitative (DEX raises DSPC and V40) rather than quantitatively matched to
+  Figures 2C-G. No parameter was tuned to move the DSPC magnitude.
+- **Endpoint-regression units.** Figure 2E relates tracheal DSPC (ug/g lung) to
+  lung DSPC (mg/g lung) and Figure 2G relates lung DSPC (mg/g lung) to V40
+  (mL/g lung), whereas the DSPC state is a daily tracheal outflow (ug/d) and
+  Table 3 reports V40 in mL/kg. The paper carries these unit mismatches between
+  the regression axes and the state/endpoint units; the maintainers applied the
+  printed regression coefficients directly to the DSPC state, as the paper did,
+  and flag the unit inconsistency here.
+- **Monkey PK absolute scale.** The monkey Table 1 apparent clearance
+  (CL/F = 25.1 L/h) and the Table 3 reported monkey clearance (CL-m = 0.9 L/h) /
+  exposure (AUC0-24 = 165 ng/mL*h at 0.15 mg/kg) are mutually inconsistent by
+  roughly sevenfold in implied exposure for a plausible monkey body weight. The
+  model encodes the Table 1 parameter set (the parameter table), so a nominal
+  0.15 mg/kg dose at ~4 kg does not reproduce the Table 3 absolute exposures;
+  the quasi-equilibrium fetal:maternal ratio (the quantity used for the
+  interspecies extrapolation) is reproduced. The monkey model is therefore
+  suitable for the exposure-ratio and PD-extrapolation role it plays in the
+  paper, not for absolute monkey exposure prediction.
+- **Correction notice.** No erratum or correction to Song 2024 was found as of
+  2026-12-09.

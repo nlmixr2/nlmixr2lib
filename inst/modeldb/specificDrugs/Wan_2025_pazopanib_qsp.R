@@ -37,12 +37,12 @@ Wan_2025_pazopanib_qsp <- function() {
       notes = "Time-fixed. Wan 2025 Table 2 HR0 70 (healthy and hypertension) and 57 (dilated cardiomyopathy); no CV given. Initial condition of the HR state.",
       source_name = "HR0"
     ),
-    MAP_BL = list(
+    MEAN_ARTERIAL_PRESSURE_BL = list(
       description = "Baseline (pre-treatment) mean arterial pressure",
       units = "mmHg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed. Wan 2025 Table 2 MAP0 94.92 (healthy), 106 (hypertension; at or above 106 mmHg) and 91.54 mmHg (dilated cardiomyopathy), CV 10% / 20% / 30%. Baseline TPR = MAP_BL / (HR_BL x SV_BL), which reproduces Table 2 TPR0.",
+      notes = "Time-fixed. Wan 2025 Table 2 MAP0 94.92 (healthy), 106 (hypertension; at or above 106 mmHg) and 91.54 mmHg (dilated cardiomyopathy), CV 10% / 20% / 30%. Baseline TPR = MEAN_ARTERIAL_PRESSURE_BL / (HR_BL x SV_BL), which reproduces Table 2 TPR0.",
       source_name = "MAP0"
     ),
     DIS_HYPERT = list(
@@ -167,7 +167,7 @@ Wan_2025_pazopanib_qsp <- function() {
     lkout_hr <- fixed(log(2.83)); label("Dissipation rate constant of HR, kout_HR (1/h)") # Sang 2021 Table 1 human 2.83
     lkout_tpr <- fixed(log(0.875)); label("Dissipation rate constant of TPR, kout_TPR (1/h)") # Sang 2021 Table 1 human 0.875
     lfb0 <- fixed(log(0.0029)); label("MAP feedback constant at the reference MAP, FB_MAP_0 (1/mmHg)") # Sang 2021 Table 1 FB_MAP_0 2.9e-3
-    e_bslmap_fb <- fixed(-1.98); label("Power exponent of baseline MAP on the MAP feedback constant (unitless)") # Sang 2021 Eq. 8 exponent -1.98
+    e_mean_arterial_pressure_bl_fb <- fixed(-1.98); label("Power exponent of baseline MAP on the MAP feedback constant (unitless)") # Sang 2021 Eq. 8 exponent -1.98
     lfb_lvesv <- fixed(log(0.0042)); label("Feedback of LVESV on LVEDV dissipation, FB_LVESV, cardiovascular healthy (1/mL)") # Wan 2025 Table 2 FB_LVESV Healthy 0.0042
     lfb_lvesv_hypert <- fixed(log(0.0045)); label("FB_LVESV in hypertension (1/mL)") # Wan 2025 Table 2 FB_LVESV Hypertension 0.0045
     lfb_lvesv_dcm <- fixed(log(0.0028)); label("FB_LVESV in dilated cardiomyopathy (1/mL)") # Wan 2025 Table 2 FB_LVESV Dilated Cardiomyopathy 0.0028
@@ -262,13 +262,13 @@ Wan_2025_pazopanib_qsp <- function() {
 
     # 106.596 mmHg is the reference MAP of the Sang 2021 MAP-feedback relation
     sv_bl <- LVEDV_BL - LVESV_BL
-    tpr_bl <- MAP_BL / (HR_BL * sv_bl)
-    fb_map <- exp(lfb0) * (MAP_BL / 106.596)^e_bslmap_fb
+    tpr_bl <- MEAN_ARTERIAL_PRESSURE_BL / (HR_BL * sv_bl)
+    fb_map <- exp(lfb0) * (MEAN_ARTERIAL_PRESSURE_BL / 106.596)^e_mean_arterial_pressure_bl_fb
 
-    kin_sv <- kout_sv * sv_bl / (1 - fb_map * MAP_BL)
-    kin_edv <- kout_edv * (1 - fb_lvesv * LVESV_BL) * LVEDV_BL / (1 + fb_map * MAP_BL)
-    kin_hr <- kout_hr * HR_BL / (1 - fb_map * MAP_BL)
-    kin_tpr <- kout_tpr * tpr_bl / (1 - fb_map * MAP_BL)
+    kin_sv <- kout_sv * sv_bl / (1 - fb_map * MEAN_ARTERIAL_PRESSURE_BL)
+    kin_edv <- kout_edv * (1 - fb_lvesv * LVESV_BL) * LVEDV_BL / (1 + fb_map * MEAN_ARTERIAL_PRESSURE_BL)
+    kin_hr <- kout_hr * HR_BL / (1 - fb_map * MEAN_ARTERIAL_PRESSURE_BL)
+    kin_tpr <- kout_tpr * tpr_bl / (1 - fb_map * MEAN_ARTERIAL_PRESSURE_BL)
 
     LVESV <- edv - sv
     MAP <- sv * hr * tpr

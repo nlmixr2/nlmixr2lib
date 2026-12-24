@@ -1,0 +1,641 @@
+---
+title: "Staphylococcus aureus skin dose-response (Chandrasekaran 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Staphylococcus aureus skin dose-response (Chandrasekaran 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Chandrasekaran and Jiang (2021) derive the probability that skin exposed to a
+dose of *Staphylococcus aureus* (SA) develops a lesion from the kinetics of the
+bacteria on the skin. Their two-compartment (2C) model has two bacterial
+states:
+
+- **S1, un-adjusted** (`unadjusted`): bacteria in the lag phase after
+  transfer to the skin. They die at rate $r_1$ or adjust to the host at rate
+  $r_2$.
+- **S2, host-adjusted** (`adjusted`): bacteria that grow logistically, with
+  rate constant $r_3$ and carrying capacity $i_{max}$.
+
+The deterministic form is the pair of ODEs (Eqs. 1-2)
+
+$$\frac{dh}{dt} = -r_1 h - r_2 h, \qquad \frac{di}{dt} = r_2 h + r_3 i (i_{max} - i),$$
+
+with $h$ and $i$ in CFU/cm$^2$. The dose-response comes from the stochastic
+form: a continuous-time Markov chain over integer bacterial counts in which the
+logistic growth is split into four elementary reactions (Table 1), a
+first-order birth $b_1$, a first-order death $d_1$, a second-order cooperative
+birth $b_2$ and a second-order competitive death $d_2$, constrained by Eq. 3,
+$b_1 - d_1 = r_3 i_{max}$ and $b_2 - d_2 = -2 r_3 / A$, where $A$ is the
+inoculated area. A person whose total load $(h + i) A$ reaches the individual
+effective dose $i_{thresh}$ develops a lesion (response); a person whose
+bacteria die out is unaffected; anyone in between is an asymptomatic carrier.
+The response probability is the fraction of simulated chains that reach
+$i_{thresh}$ (Eq. 4).
+
+nlmixr2lib ships the paper's model as two files:
+
+- `Chandrasekaran_2021_staph_aureus`: the deterministic ODEs, with the states
+  as amounts on the area $A$ (CFU) so that the inoculum is dosed in CFU, and
+  the paper's density as the output `dens` (CFU/cm$^2$).
+- `Chandrasekaran_2021_staph_aureus_tauleap`: the stochastic chain, simulated
+  with the authors' adaptive tau-leaping algorithm. Each simulated subject is
+  one exposed person. The random numbers come from an MRG32k3a generator held
+  in six model states and seeded per subject, so the draws are reproducible
+  and independent of rxode2's own random-number stream.
+
+The authors' simulation code stores the number of firings of each reaction in
+a leap as a 32-bit integer. Near the carrying capacity the cooperative-birth
+and competitive-death reactions each fire about 1e10 times per leap, more than
+a 32-bit integer holds, so the counts wrap around; when the two wrapped counts
+land on different sides of a wrap boundary the bacterial count jumps by about
+4e9, and the code scores the chain as a response. The published $b_2$ and
+$i_{thresh}$ were fitted, and the published dose-response curves computed,
+with this behaviour. The stochastic file reproduces it by default
+(`int32_counts = 1`), so that it gives the published results; `int32_counts =
+0` gives the exact Markov chain, whose response probability at high doses is
+lower (see below).
+
+Both files carry the two hypotheses the authors fitted to skin that was washed
+with soap instead of alcohol (Figure 4), selected by `hyp_soap`:
+
+- `hyp_soap = 0`: alcohol-treated skin (Singh 1971), the fitted model.
+- `hyp_soap = 1` ($r_1^*$): the resident microflora raise the death rate of
+  the un-adjusted bacteria from $r_1$ to $r_1^*$.
+- `hyp_soap = 2` ($r_{mf}$): the resident microflora add a death rate
+  $r_{mf}$ to both states.
+
+The paper's parameter values are the Pareto rank-1 solution with
+$f_{dev} = 6.34$ (Supplementary Table S2, last row), the solution the paper
+plots in Figures 3c and 4. The journal article has no Methods section; the
+inoculation area, the simulation algorithm and the two no-alcohol constants
+come from the authors' deposited code (github.com/JiangLabUCI/TwoCompartment,
+commit 0d60af6), which the paper cites as its data and code source.
+
+```{r load-models}
+mod_det <- readModelDb("Chandrasekaran_2021_staph_aureus")
+mod_sto <- readModelDb("Chandrasekaran_2021_staph_aureus_tauleap")
+```
+
+# Population
+
+The kinetic and dose-response data come from Singh, Marples and Kligman
+(1971): healthy volunteers whose forearm skin was cleaned with alcohol,
+inoculated with a known dose of SA and covered with a polyethylene patch.
+Bacterial densities under the patch were counted for 6 days after inoculation
+at about 400, 1.5e4 and 2e7 CFU/cm$^2$ (the growth data, the authors'
+digitisation of Singh 1971 Fig. 1), and 20 volunteers at each of six doses
+from 40 to 1e7 CFU/cm$^2$ were scored for lesions by day 6 (Supplementary
+Table S1). The no-alcohol hypotheses were fitted to the soap-washed-skin growth
+data of Rose and Haas (1999, Fig. 5). There is no between-subject variability:
+the spread of outcomes between people comes only from the randomness of the
+chain.
+
+# Source trace
+
+| Quantity | Model name | Value | Source |
+|---|---|---|---|
+| Death rate of un-adjusted SA, $r_1$ | `kdeath_unadj` | 1.69 /day | Table S2, row 5 |
+| Transition rate S1 to S2, $r_2$ | `kadj` | 0.0102 /day | Table S2, row 5 |
+| Logistic growth rate constant, $r_3$ | `klogis` | 3.91e-7 cm$^2$/(CFU day) | Table S2, row 5 |
+| Carrying capacity, $i_{max}$ | `dens_max` | 8.70e6 CFU/cm$^2$ | Table S2, row 5 |
+| Cooperative birth rate, $b_2$ | `kcoop` | 1.70 /(CFU day) | Table S2, row 5 |
+| First-order death of S2, $d_1$ | `kdeath_adj` | 0 | Results, 'Assessing stochastic model fit' |
+| Individual effective dose, $i_{thresh}$ | `ied` | 7.97e6 CFU | Table S2, row 5 |
+| Inoculated area, $A$ | `area` | 3 cm$^2$ | authors' code, `data.py` |
+| $b_1 = d_1 + r_3 i_{max}$, $d_2 = b_2 + 2 r_3 / A$ | `kbirth_adj`, `kcomp` | derived | Eq. 3 |
+| $r_1^*$ (soap-washed skin) | `kdeath_unadj_soap` | 13.43 /day | authors' code, `results/pred_consts.csv` (dataset 2, parameter set 5, hypothesis 2) |
+| $r_{mf}$ (soap-washed skin) | `kdeath_mf` | 11.62 /day | authors' code, `results/pred_consts.csv` (dataset 2, parameter set 5, hypothesis 6) |
+| Tau-leap error control $\epsilon$, critical threshold $n_c$ | `tau_eps`, `ncrit` | 0.03, 10 | authors' code, `tau_twocomp.py` |
+| Simulation end | `tend` | 6 days | authors' code (`t_max = 6.0`); lesions scored by day 6 |
+| 32-bit reaction counts | `int32_counts` | 1 | authors' code, `tau_twocomp.py` (`K = np.zeros(nprop, dtype=np.int32)`) and `dev_thresh.py` (`r_to_load()`) |
+| Deterministic model | ODEs | Eqs. 1-2 (Supplementary Methods for $r_1^*$, $r_{mf}$) | |
+| Stochastic reactions and outcome | tau-leap block | Table 1, Eqs. 3-4 | authors' code, `tau_twocomp.py`, `tau_twocomp_rmf.py`, `dev_thresh.py` |
+
+# Deterministic growth on alcohol-treated skin (Figure 2a)
+
+The growth data below are the authors' digitisation of Singh 1971 Fig. 1,
+deposited with their code, rounded to two decimals as their fitting code does;
+the day-0 points are the nominal inoculum densities the code uses.
+
+```{r singh-data}
+singh <- data.frame(
+  inoculum = rep(c("4e2 CFU/cm2", "1.5e4 CFU/cm2", "2e7 CFU/cm2"), c(6, 5, 6)),
+  time = c(0, 1, 2, 3, 4, 6, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 6),
+  log_dens = c(
+    log10(4e2), 1.90, 2.78, 3.70, 5.78, 6.77,
+    log10(1.5e4), 3.58, 4.68, 5.96, 6.81,
+    log10(2e7), 6.49, 7.14, 7.08, 6.97, 7.16
+  )
+)
+inocula <- singh |>
+  filter(time == 0) |>
+  mutate(id = seq_len(n()), dose_cfu = 10^log_dens * 3)
+```
+
+```{r fig2a}
+# Doses are amounts on the 3 cm^2 inoculated area, so density x 3 = CFU.
+ev_det <- bind_rows(
+  inocula |> transmute(id, time = 0, amt = dose_cfu, cmt = "unadjusted", evid = 1),
+  tidyr::crossing(id = inocula$id, time = sort(unique(c(seq(0, 6, by = 0.05), singh$time)))) |>
+    mutate(amt = 0, cmt = "unadjusted", evid = 0)
+) |>
+  arrange(id, time, desc(evid))
+sim_det <- rxSolve(mod_det, ev_det, returnType = "data.frame", atol = 1e-10, rtol = 1e-10) |>
+  left_join(inocula |> select(id, inoculum), by = "id")
+
+ggplot(sim_det, aes(time, log_dens, colour = inoculum)) +
+  geom_line() +
+  geom_point(data = singh, size = 2) +
+  labs(
+    x = "Time (days)", y = "log10 SA density (CFU/cm2)", colour = "Inoculum",
+    title = "Deterministic 2C model against the Singh 1971 growth data",
+    caption = "Replicates Figure 2a of Chandrasekaran 2021 (Pareto solution with fdev = 6.34)."
+  )
+```
+
+The objective the authors minimised to fit $r_1$, $r_2$, $r_3$ and $i_{max}$ is
+the sum of squared errors in log10 density over the three curves (Eq. 5).
+Table S2 gives $f_{SSE} = 0.68$ for this parameter set.
+
+```{r fsse}
+fsse <- sim_det |>
+  inner_join(singh, by = c("inoculum", "time"), suffix = c("_sim", "_obs")) |>
+  summarise(fsse = sum((log_dens_sim - log_dens_obs)^2), n = n())
+fsse
+# Table S2 reports fSSE = 0.68 for the rounded parameters; a mis-transcribed rate
+# constant moves it by far more than the rounding of the table.
+stopifnot(fsse$n == nrow(singh), abs(fsse$fsse - 0.68) < 0.02)
+```
+
+# Skin washed with soap instead of alcohol (Figure 4a)
+
+Rose and Haas (1999) inoculated skin washed with control soap 24 hours
+earlier, without alcohol. The authors fitted one extra parameter per
+hypothesis to these data (4 time points over 300 minutes; values below are the
+authors' digitisation of Rose and Haas Fig. 5, deposited with their code). The
+legend of Figure 4a gives SSE = 0.925 for $r_1^*$ and 0.929 for $r_{mf}$.
+
+```{r rose-data}
+rose <- data.frame(
+  time = c(0, 30, 120, 300) / (60 * 24),
+  log_dens = log10(c(77951.63, 12968.06, 6010.51, 9951.89))
+)
+```
+
+```{r fig4a}
+soap_cases <- data.frame(
+  id = 1:3,
+  case = c("r1* hypothesis", "rmf hypothesis", "rmf as drawn in Figure 4a"),
+  hyp_soap = c(1, 2, 2),
+  kdeath_unadj = c(1.69, 1.69, 13.43)
+)
+ev_soap <- bind_rows(
+  data.frame(id = 1:3, time = 0, amt = 10^rose$log_dens[1] * 3, cmt = "unadjusted", evid = 1),
+  tidyr::crossing(id = 1:3, time = sort(unique(c(seq(0, 0.21, by = 0.0025), rose$time)))) |>
+    mutate(amt = 0, cmt = "unadjusted", evid = 0)
+) |>
+  arrange(id, time, desc(evid))
+sim_soap <- rxSolve(
+  mod_det, ev_soap,
+  params = soap_cases |> select(id, hyp_soap, kdeath_unadj),
+  returnType = "data.frame", atol = 1e-10, rtol = 1e-10
+) |>
+  left_join(soap_cases |> select(id, case), by = "id")
+
+ggplot(sim_soap, aes(time, log_dens, colour = case, linetype = case)) +
+  geom_line() +
+  geom_point(data = rose, inherit.aes = FALSE, aes(time, log_dens), size = 2) +
+  scale_linetype_manual(values = c("solid", "dashed", "solid")) +
+  labs(
+    x = "Time (days)", y = "log10 SA density (CFU/cm2)", colour = NULL, linetype = NULL,
+    title = "No-alcohol hypotheses against the Rose and Haas 1999 data",
+    caption = "Replicates Figure 4a of Chandrasekaran 2021."
+  )
+```
+
+```{r sse-soap}
+sse_soap <- sim_soap |>
+  inner_join(rose, by = "time", suffix = c("_sim", "_obs")) |>
+  group_by(case) |>
+  summarise(sse = sum((log_dens_sim - log_dens_obs)^2), n = n(), .groups = "drop")
+sse_soap
+sse_of <- function(x) sse_soap$sse[sse_soap$case == x]
+stopifnot(
+  all(sse_soap$n == nrow(rose)),
+  abs(sse_of("r1* hypothesis") - 0.925) < 0.01,
+  abs(sse_of("rmf hypothesis") - 0.929) < 0.01
+)
+```
+
+Both packaged hypotheses reproduce the SSE values printed in Figure 4a. The
+$r_{mf}$ line *drawn* in Figure 4a falls to about 2.6 log10 CFU/cm$^2$ at 0.21
+days, which is what the deterministic model gives with $r_1^*$ and $r_{mf}$
+together (dashed line above). The SSE in its legend, the fitted value of
+$r_{mf}$ and the outcome probabilities of Figure 4c all use $r_1 + r_{mf}$, so
+the packaged model follows those; see Errata.
+
+# Stochastic model
+
+The stochastic file schedules its own output rows every `dt_seg` days (0.25 by
+default) and advances the chain over each segment with the authors' algorithm:
+Cao, Gillespie and Petzold (2006) adaptive tau-leaping with $\epsilon = 0.03$,
+at most one firing per leap of a reaction that could exhaust its reactant
+(fewer than 10 molecules left), and exact Gillespie steps whenever the leap
+would be shorter than 10 mean reaction waiting times. A row's counts are the
+state of the chain at time `tstate`; the rows to keep are those with
+`time == tstate`.
+
+```{r helpers}
+# Independent L'Ecuyer-CMRG streams, one per subject, as model seeds
+mrg_seeds <- function(n, seed) {
+  old <- RNGkind()[1]
+  RNGkind("L'Ecuyer-CMRG")
+  set.seed(seed)
+  s <- .Random.seed
+  out <- matrix(NA_real_, n, 6)
+  for (i in seq_len(n)) {
+    s <- parallel::nextRNGStream(s)
+    v <- as.numeric(s[2:7])
+    v[v < 0] <- v[v < 0] + 2^32
+    out[i, ] <- v
+  }
+  RNGkind(old)
+  colnames(out) <- paste0("mrg_seed", 1:6)
+  out
+}
+
+# One subject per row of `design` (columns id, dose and any parameter overrides);
+# the inoculum is dosed at time 0 and the chain is read at `obs_times`.
+sim_chain <- function(design, obs_times, seed) {
+  ev <- bind_rows(
+    design |> transmute(id, time = 0, amt = dose, cmt = "unadjusted", evid = 1),
+    tidyr::crossing(id = design$id, time = obs_times) |>
+      mutate(amt = 0, cmt = "unadjusted", evid = 0)
+  ) |>
+    arrange(id, time, desc(evid))
+  params <- cbind(design |> select(-dose), mrg_seeds(nrow(design), seed))
+  rxSolve(mod_sto, ev, params = params, maxExtra = 0L, method = "lsoda", returnType = "data.frame") |>
+    filter(abs(time - tstate) < 1e-9, round(time, 9) %in% round(obs_times, 9)) |>
+    distinct(id, time, .keep_all = TRUE) |>
+    left_join(design |> select(id, dose), by = "id")
+}
+```
+
+## Mean of the chain without cooperation (Figure 1c)
+
+With $b_2 = d_1 = 0$ the chain has only a small variance around its mean, and
+the mean follows the deterministic ODEs (Figure 1c, left panel). This checks
+the reaction propensities and Eq. 3 against the ODEs.
+
+```{r fig1c}
+design_b0 <- data.frame(id = 1:50, dose = 1e4, kcoop = 0)
+sim_b0 <- sim_chain(design_b0, obs_times = 1:6, seed = 101)
+det_b0 <- rxSolve(mod_det, et(amt = 1e4, cmt = "unadjusted") |> et(1:6), returnType = "data.frame")
+chk_b0 <- sim_b0 |>
+  group_by(time) |>
+  summarise(mean_cfu = mean(cfu), sd_cfu = sd(cfu), n = n(), .groups = "drop") |>
+  left_join(det_b0 |> select(time, ode_cfu = cfu), by = "time") |>
+  mutate(log10_ratio = log10(mean_cfu / ode_cfu))
+knitr::kable(chk_b0, digits = 3)
+stopifnot(
+  all(chk_b0$n == 50),
+  # the chain mean lags the ODE slightly while counts are small, by less than
+  # 0.1 log10 units
+  all(abs(chk_b0$log10_ratio) < 0.1)
+)
+```
+
+## Dose-response on alcohol-treated skin (Figure 3b, Table 2)
+
+The six doses of Singh 1971 are densities on the 3 cm$^2$ area, so the
+inoculum in CFU is three times the density. Each dose is simulated for 100
+people with the published simulation (`int32_counts = 1`) and 100 with the
+exact chain (`int32_counts = 0`); the response probability is the fraction
+whose load at day 6 is at or above $i_{thresh}$.
+
+```{r fig3b}
+singh_dr <- data.frame(
+  dens = c(40, 220, 2000, 105000, 1600000, 10000000),
+  n_res = c(4, 8, 13, 14, 19, 20),
+  n_tot = 20
+) |>
+  mutate(dose = dens * 3, p_obs = n_res / n_tot)
+n_dr <- 100
+design_dr <- tidyr::crossing(int32_counts = c(1, 0), dose = singh_dr$dose, rep = seq_len(n_dr)) |>
+  select(-rep) |>
+  mutate(id = seq_len(n()))
+sim_dr <- sim_chain(design_dr, obs_times = 6, seed = 202)
+pred_dr <- sim_dr |>
+  left_join(design_dr |> select(id, int32_counts), by = "id") |>
+  group_by(int32_counts, dose) |>
+  summarise(p_pred = mean(outcome == 2), n = n(), .groups = "drop") |>
+  left_join(singh_dr, by = "dose") |>
+  mutate(
+    simulation = ifelse(int32_counts == 1, "published (int32_counts = 1)", "exact chain (int32_counts = 0)"),
+    # Deviance as computed by the authors' code: predicted probabilities of 0 or 1
+    # are moved to 0.01 / 0.99 where the observed proportion is not also 0 / 1.
+    p_dev = ifelse(p_pred >= 1 & n_res < n_tot, 0.99, ifelse(p_pred <= 0 & n_res > 0, 0.01, p_pred)),
+    deviance = 2 * (ifelse(n_res > 0, n_res * log(p_obs / p_dev), 0) +
+      ifelse(n_res < n_tot, (n_tot - n_res) * log((1 - p_obs) / (1 - p_dev)), 0))
+  )
+fdev <- pred_dr |>
+  group_by(simulation) |>
+  summarise(fdev = sum(deviance), .groups = "drop")
+
+knitr::kable(
+  pred_dr |>
+    select(simulation, dose, p_obs, p_pred, deviance) |>
+    pivot_wider(names_from = simulation, values_from = c(p_pred, deviance)) |>
+    rename(
+      "Dose (CFU)" = dose, "Observed" = p_obs,
+      "Simulated, published" = "p_pred_published (int32_counts = 1)",
+      "Simulated, exact" = "p_pred_exact chain (int32_counts = 0)",
+      "Deviance, published" = "deviance_published (int32_counts = 1)",
+      "Deviance, exact" = "deviance_exact chain (int32_counts = 0)"
+    ),
+  digits = 3
+)
+knitr::kable(fdev, digits = 2)
+
+fdev_of <- function(x) fdev$fdev[grepl(x, fdev$simulation)]
+pub_dr <- pred_dr |> filter(int32_counts == 1)
+stopifnot(
+  all(pred_dr$n == n_dr),
+  # the response probability rises across the dose range, as in the data
+  pub_dr$p_pred[pub_dr$dose == max(pub_dr$dose)] - pub_dr$p_pred[pub_dr$dose == min(pub_dr$dose)] > 0.5,
+  # centre of the fit: the simulated probabilities sit on the observed ones
+  median(abs(pub_dr$p_pred - pub_dr$p_obs)) < 0.1,
+  # Table 2: the published simulation passes the chi-square(4) goodness-of-fit test
+  fdev_of("published") < 9.49,
+  # the exact chain gives fewer responses at the top doses and fits worse
+  fdev_of("exact") > fdev_of("published")
+)
+
+ggplot(pred_dr, aes(log10(dose))) +
+  geom_line(aes(y = p_pred, colour = simulation)) +
+  geom_point(data = singh_dr, aes(y = p_obs, colour = "Singh 1971 data"), size = 2) +
+  scale_colour_manual(values = c(
+    "published (int32_counts = 1)" = "#D55E00",
+    "exact chain (int32_counts = 0)" = "#0072B2",
+    "Singh 1971 data" = "black"
+  )) +
+  labs(
+    x = "log10(dose, CFU)", y = "P(response)", colour = NULL,
+    title = "Lesion probability at day 6 against the Singh 1971 data",
+    caption = "Replicates Figure 3b of Chandrasekaran 2021 (orange line, fdev = 6.34)."
+  )
+```
+
+Table 2 reports $f_{dev} = 6.34$ for this solution, estimated by the authors
+with 1,000 chains per dose. The deviance here uses 100 chains per dose and so
+carries Monte Carlo error, most of it from the top dose, where every volunteer
+responded and a simulated probability of 0.9 alone contributes
+$2 \times 20 \log(1/0.9) = 4.2$. The exact chain leaves more people as
+carriers at the two highest doses: a population near its carrying capacity
+(2.6e7 CFU on 3 cm$^2$) fluctuates widely because of the cooperative and
+competitive reactions, and on some days it sits below $i_{thresh}$. In the
+published simulation most of those chains end in a wrapped leap first and are
+counted as responses.
+
+## Outcome probabilities against dose (Figures 3c, 4b and 4c)
+
+The authors deposited the outcome probabilities behind Figures 3c, 4b and 4c
+(1,000 chains per dose, results files
+`predsbasebase2523823dl4r1_1000rep.npz`, `predsr1s24h2523823dl4r1_1000rep.npz`
+and `predsrmf24h2523823dl4r1_1000rep.npz`). The packaged model is compared with
+them at every second dose of the authors' grid ($\lfloor 10^{1 + 0.3k} \rfloor$
+CFU), with 100 chains per dose and hypothesis.
+
+```{r ref-probs}
+ref_probs <- data.frame(
+  hyp_soap = rep(c(0, 1, 2), each = 9),
+  dose = rep(c(10, 39, 158, 630, 2511, 10000, 39810, 158489, 630957), 3),
+  p_response = c(
+    0.015, 0.05, 0.151, 0.337, 0.566, 0.679, 0.779, 0.849, 0.917,
+    0.006, 0.014, 0.037, 0.136, 0.321, 0.541, 0.701, 0.81, 0.887,
+    rep(0, 9)
+  ),
+  p_carrier = c(
+    0.053, 0.16, 0.454, 0.645, 0.434, 0.321, 0.221, 0.151, 0.083,
+    0.003, 0.019, 0.08, 0.26, 0.541, 0.459, 0.299, 0.19, 0.113,
+    rep(0, 9)
+  ),
+  p_unaffected = c(
+    0.932, 0.79, 0.395, 0.018, 0, 0, 0, 0, 0,
+    0.991, 0.967, 0.883, 0.604, 0.138, 0, 0, 0, 0,
+    rep(1, 9)
+  )
+)
+```
+
+```{r outcome-grid}
+n_grid <- 100
+design_grid <- bind_rows(
+  ref_probs |> select(hyp_soap, dose) |> mutate(int32_counts = 1),
+  ref_probs |> filter(hyp_soap == 0, dose >= 158) |> select(hyp_soap, dose) |> mutate(int32_counts = 0)
+) |>
+  slice(rep(seq_len(n()), each = n_grid)) |>
+  mutate(id = seq_len(n()))
+sim_grid <- sim_chain(design_grid, obs_times = 6, seed = 303)
+pred_all <- sim_grid |>
+  left_join(design_grid |> select(id, hyp_soap, int32_counts), by = "id") |>
+  group_by(int32_counts, hyp_soap, dose) |>
+  summarise(
+    sim_response = mean(outcome == 2), sim_carrier = mean(outcome == 1),
+    sim_unaffected = mean(outcome == 0), n = n(), .groups = "drop"
+  ) |>
+  left_join(ref_probs, by = c("hyp_soap", "dose"))
+pred_grid <- pred_all |> filter(int32_counts == 1)
+pred_exact <- pred_all |> filter(int32_counts == 0)
+
+knitr::kable(
+  pred_grid |>
+    mutate(Hypothesis = c("alcohol (fitted)", "r1*", "rmf")[hyp_soap + 1]) |>
+    select(
+      Hypothesis, "Dose (CFU)" = dose,
+      "Response, sim" = sim_response, "Response, authors" = p_response,
+      "Carrier, sim" = sim_carrier, "Carrier, authors" = p_carrier,
+      "Unaffected, sim" = sim_unaffected, "Unaffected, authors" = p_unaffected
+    ),
+  digits = 3
+)
+
+abs_diff <- with(pred_grid, abs(c(sim_response - p_response, sim_carrier - p_carrier, sim_unaffected - p_unaffected)))
+stopifnot(
+  all(pred_grid$n == n_grid),
+  # 100 chains per dose give a binomial standard error of up to 0.05
+  median(abs_diff) < 0.03,
+  quantile(abs_diff, 0.9) < 0.1,
+  # the rmf hypothesis eliminates the bacteria at every dose, as in Figure 4c
+  all(pred_grid$sim_unaffected[pred_grid$hyp_soap == 2] == 1)
+)
+```
+
+With the exact chain the alcohol-treated response probabilities agree with
+the published ones up to about 1e4 CFU and fall below them at higher doses,
+where chains reach the carrying capacity before day 6:
+
+```{r exact-vs-published}
+exact_cmp <- pred_exact |>
+  select(dose, exact_response = sim_response, exact_carrier = sim_carrier, p_response, p_carrier) |>
+  left_join(pred_grid |> filter(hyp_soap == 0) |> select(dose, published_response = sim_response), by = "dose")
+knitr::kable(
+  exact_cmp |>
+    select(
+      "Dose (CFU)" = dose, "Response, published sim" = published_response,
+      "Response, exact chain" = exact_response, "Response, authors" = p_response,
+      "Carrier, exact chain" = exact_carrier, "Carrier, authors" = p_carrier
+    ),
+  digits = 3
+)
+high <- exact_cmp$dose >= 39810
+stopifnot(
+  all(pred_exact$n == n_grid),
+  # close below the doses whose chains reach about 4e6 CFU well before day 6
+  median(abs(exact_cmp$exact_response - exact_cmp$published_response)[!high]) < 0.05,
+  # lower at the top doses
+  mean(exact_cmp$published_response[high] - exact_cmp$exact_response[high]) > 0.03
+)
+```
+
+```{r fig3c-4bc, fig.height = 7}
+pred_grid |>
+  select(hyp_soap, dose, Response = sim_response, Carrier = sim_carrier, Unaffected = sim_unaffected) |>
+  pivot_longer(c(Response, Carrier, Unaffected), names_to = "outcome", values_to = "p") |>
+  mutate(
+    outcome = factor(outcome, levels = c("Unaffected", "Carrier", "Response")),
+    panel = c("Alcohol-treated skin (Figure 3c)", "r1* hypothesis (Figure 4b)", "rmf hypothesis (Figure 4c)")[hyp_soap + 1]
+  ) |>
+  ggplot(aes(log10(dose), p, fill = outcome)) +
+  geom_area() +
+  facet_wrap(~panel, ncol = 1) +
+  scale_fill_manual(values = c(Unaffected = "#6BA292", Carrier = "#F5B461", Response = "#EC7063")) +
+  labs(
+    x = "log10(dose, CFU)", y = "Probability", fill = NULL,
+    title = "Outcome probabilities at day 6",
+    caption = "Replicates Figures 3c, 4b and 4c of Chandrasekaran 2021 (100 chains per dose)."
+  )
+```
+
+## Example trajectories
+
+The trajectories use the exact chain, so that no chain ends in a wrapped leap.
+
+```{r trajectories}
+design_traj <- data.frame(id = 1:30, dose = 630, int32_counts = 0)
+sim_traj <- sim_chain(design_traj, obs_times = seq(0.25, 6, by = 0.25), seed = 404) |>
+  bind_rows(data.frame(id = 1:30, time = 0, cfu = 630, dose = 630))
+final <- sim_traj |>
+  filter(time == 6) |>
+  transmute(id, final_outcome = factor(outcome, 0:2, c("Unaffected", "Carrier", "Response")))
+ggplot(sim_traj |> left_join(final, by = "id"), aes(time, log10(cfu + 1), group = id, colour = final_outcome)) +
+  geom_line(alpha = 0.7) +
+  geom_hline(yintercept = log10(7.97e6), linetype = "dashed") +
+  scale_colour_manual(values = c(Unaffected = "#6BA292", Carrier = "#F5B461", Response = "#EC7063")) +
+  labs(
+    x = "Time (days)", y = "log10(SA load + 1) (CFU)", colour = "Outcome at day 6",
+    title = "30 exact chains after an inoculum of 630 CFU",
+    caption = "Dashed line: individual effective dose i_thresh = 7.97e6 CFU."
+  )
+```
+
+# PKNCA
+
+There is no drug and no concentration-time profile in this model, so a
+non-compartmental analysis does not apply. The model is validated instead by
+the growth-fit objective (Figure 2a, $f_{SSE}$), the no-alcohol fit SSEs
+(Figure 4a), the agreement of the cooperation-free chain with the ODEs
+(Figure 1c) and the outcome probabilities against the authors' own simulation
+results (Figures 3b, 3c, 4b and 4c).
+
+# Assumptions and deviations
+
+- **Dose units.** The paper writes the ODEs in densities (CFU/cm$^2$). The
+  packaged deterministic model multiplies them through by $A = 3$ cm$^2$ so
+  that its states are amounts in CFU, like the stochastic model's counts and
+  the dose. The density is the output `dens`, and `log_dens` is its log10.
+- **Parameter precision.** The values are those printed in Table S2 (three
+  significant figures). The authors' code carries more digits (for example
+  $r_1 = 1.6949$, $i_{thresh} = 7966600$); the growth-fit objective changes
+  by less than 0.01.
+- **Output segments.** The authors run each chain as one uninterrupted
+  tau-leap simulation to $t > 6$ days. The packaged file advances it in
+  segments of `dt_seg` days and shortens the last leap of a segment to end on
+  the segment boundary; a critical reaction whose waiting time runs past the
+  boundary does not fire. Both are exact for the Markov chain and change
+  nothing but the reporting grid.
+- **Stopping rule.** The authors stop a chain once the adjusted count exceeds
+  1e9 CFU. The carrying capacity on 3 cm$^2$ is 2.6e7 CFU, so the rule never
+  triggers and the packaged model omits it.
+- **Poisson draws.** The authors draw exact Poisson counts. The packaged model
+  draws them by inversion for means up to 100 and from a normal approximation
+  above that, as in the other tau-leap files of nlmixr2lib. Large means occur
+  only when the counts are in the thousands or more, far from extinction.
+- **Tau selection.** The step-size rule follows the authors' code, which
+  leaves the S1-to-S2 transition out of the mean and variance of the change in
+  S2; this only changes the leap length, not the reactions.
+- **32-bit reaction counts.** By default (`int32_counts = 1`) each per-leap
+  reaction count is wrapped into the signed 32-bit range, and a leap that
+  leaves the adjusted count negative or above 1e9 ends the chain with a load
+  of 1e10 CFU, scored as a response, as the authors' code does. Such a chain
+  reports `adjusted = 1e10` from then on. The parameters were fitted with this
+  behaviour, so the default reproduces the published dose-response; the exact
+  chain (`int32_counts = 0`) fits the Singh 1971 data less well with the
+  published parameters.
+- **Retry on a negative count.** In the exact chain (`int32_counts = 0`), a
+  leap that would drive a count negative is rejected and retried with half the
+  step (Cao 2006). With the critical-reaction rule this almost never happens.
+- **Rose and Haas dataset.** The authors' code holds two Rose and Haas 1999
+  datasets (soap wash immediately before and 24 hours before inoculation). Its
+  documentation numbers them one way and its data selection the other; the
+  dataset used for Figure 4 (initial density 77,952 CFU/cm$^2$, "+24h" in the
+  figure legend) is the one stored as dataset 2, and $r_1^*$ and $r_{mf}$ are
+  the dataset-2 values.
+
+# Errata
+
+- **32-bit overflow in the published simulations.** The authors' tau-leap
+  code stores the per-leap reaction counts in a 32-bit integer array. Near the
+  carrying capacity the cooperative-birth and competitive-death counts per
+  leap exceed $2^{31}$ and wrap, and a leap whose two wrapped counts straddle
+  a wrap boundary changes the count by about $\pm 4.3 \times 10^9$; the code
+  then scores the chain as a response. The fit of $b_2$ and $i_{thresh}$
+  (Table S2), the deviances of Table 2 and the outcome probabilities of
+  Figures 3b, 3c, 4b and 4c all include this effect. Reproducing the wrap
+  reproduces the authors' deposited outcome probabilities (table above); the
+  exact chain with the same parameters gives response probabilities up to
+  about 0.1 lower at doses of 1e5 CFU and above, and a larger deviance against
+  the Singh 1971 data. This was found by the maintainers while
+  validating the model and has not been reported by the authors.
+- **Figure 4a, $r_{mf}$ curve.** The plotting code sets $r_1$ to $r_1^*$
+  before it solves the $r_{mf}$ model, so the orange line in Figure 4a shows
+  $r_1^* + r_{mf}$, not $r_1 + r_{mf}$. The SSE printed in the same legend
+  (0.929), the fitted $r_{mf}$ and the outcome probabilities of Figure 4c use
+  $r_1 + r_{mf}$; the packaged model follows them, and the figure above draws
+  both.
+- **Equation 6.** As printed, the deviance has the observed and predicted
+  probabilities the other way round inside the logarithms, which makes it
+  negative. The authors' code computes the usual binomial deviance,
+  $2 \sum [\hat n_{res} \log(P_{obs} / P_{pred}) + (\hat n_{tot} - \hat n_{res}) \log((1 - P_{obs}) / (1 - P_{pred}))]$,
+  which is what is computed here.
+- **Table S2 header.** The units of the $b_2$ and $i_{thresh}$ columns are
+  shifted by one column: $b_2$ is a stochastic second-order rate constant in
+  1/(CFU day) (Table 1) and $i_{thresh}$ is a count in CFU (Results).
+- **Missing Methods.** The published article has no Methods section, although
+  the text refers to one for the fitting algorithm and the area $A$. Those
+  details are taken from the authors' deposited code. No erratum or correction
+  to the article was found (checked 2026-12-08).

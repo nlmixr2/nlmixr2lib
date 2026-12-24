@@ -1,0 +1,491 @@
+---
+title: "Ibuprofen mechanistic oral absorption, InVivo_GISPlus (Bermejo 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ibuprofen mechanistic oral absorption, InVivo_GISPlus (Bermejo 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Bermejo_2020_ibuprofen")()$reference`
+* Description: `r readModelDb("Bermejo_2020_ibuprofen")()$description`
+* Article: <https://doi.org/10.3390/pharmaceutics12010074> (open access)
+* Model equations and GastroPlus physiology files:
+  <https://zenodo.org/record/3562430> (Supplemental Information, Equations
+  1-13, and 13 dynamic `.cat` files)
+
+Bermejo et al. (2020) modelled the luminal and plasma concentrations of
+ibuprofen after an 800 mg immediate-release tablet given to fasted healthy
+volunteers who had a multi-lumen tube placed in the stomach, duodenum and
+jejunum. The paper has two arms:
+
+1. **InVivo_GISPlus**, a six-state mechanistic oral absorption model written
+   by the authors in Phoenix WinNonlin (Section 2.2, Supplement Equations
+   1-13). Solid drug empties from the stomach first-order until the first
+   post-dose phase III contraction of the migrating motor complex (TMMC), when
+   the emptying rate jumps 100-fold. In the duodenum and jejunum the solid
+   drug dissolves at a rate set by the luminal pH through the weak-acid
+   solubility `S = S0 * (1 + 10^(pH - pKa))`, solid particles transit onward,
+   and dissolved drug is absorbed first-order into a one-compartment plasma
+   disposition. It was fitted to each study visit and to the average profiles
+   (Table 3). This is `Bermejo_2020_ibuprofen`, with the "Average Subject"
+   parameters.
+2. **GastroPlus ACAT** simulations (Sections 2.3 and 3.2), whose systemic
+   disposition is a two-compartment model the authors fitted in PKPlus to
+   published intravenous data (Table 1, Figure 8). The disposition model is
+   `Bermejo_2020_ibuprofen_iv`. The ACAT model itself is a commercial
+   platform model and is not packaged.
+
+```{r models}
+mod_gis <- readModelDb("Bermejo_2020_ibuprofen")
+mod_iv <- readModelDb("Bermejo_2020_ibuprofen_iv")
+ui_gis <- rxode2::rxode2(mod_gis)
+ui_iv <- rxode2::rxode2(mod_iv)
+ui_gis$state
+```
+
+# Population
+
+The oral data come from a clinical aspiration study at the University of
+Michigan: 13 healthy volunteers (9 men, 4 women; Bermejo 2018 Part 1), 7 of
+whom took part twice, giving 20 fasted study visits (Section 2.1.1). Each
+volunteer took one 800 mg ibuprofen tablet with 250 mL of water.
+Gastrointestinal fluid was aspirated from the stomach, duodenum and jejunum at
+0-7 h, its pH measured immediately, and plasma sampled to 28 h. Antroduodenal
+manometry recorded the time of the first post-dose phase III contraction,
+which averaged 2.04 h (Section 2.3.1).
+
+The intravenous disposition data are the mean profile of 12 healthy adults
+aged 18-65 years given 800 mg ibuprofen as an approximately 6 minute infusion
+(Pavliv 2011; Section 3.2.2).
+
+Neither model is a population fit and neither carries between-subject
+variability: InVivo_GISPlus was fitted per visit and to the average profiles,
+and the intravenous model to a mean profile.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Model structure (6 ODEs) | -- | Supplement Equations 1, 4-8; Figure 1 |
+| Emptying switch at TMMC | Kempt -> 100 x Kempt | Supplement Equations 2-3 |
+| pH-dependent solubility | Cs0 * (1 + 10^-pKa / 10^-pH) | Supplement Equations 12-13 |
+| Outputs | M / V1, M / V2, M / V3 | Supplement Equations 9-11 |
+| `lkst` (Kempt) | 0.45 1/h | Table 3, Average Subject |
+| `lkt_duodenum` (K_TD) | 0.47 1/h | Table 3, Average Subject |
+| `lkt_jejunum` (K_TJ) | 0.079 1/h | Table 3, Average Subject |
+| `lkdiss` (K_Diss) | 9.34e-4 mL/(ug h) | Table 3, Average Subject |
+| `lv_duodenum` (V1) | 136.53 mL | Table 3, Average Subject |
+| `lv_jejunum` (V2) | 56.89 mL | Table 3, Average Subject |
+| `sol_int` (Cs0) | 68 ug/mL | Supplement, text after Equation 11 |
+| `pka` | 4.54 | Table 1 (ADMET Predictor 9.0) |
+| `lka` (Ka) | 12 1/h, fixed | Section 2.2 |
+| `lkel` (Kel) | 0.25 1/h, fixed | Section 2.2 (fixed to NCA); Bermejo 2018 Table 1 mean terminal slope |
+| `lvc` (V3) | 14.4 L, fixed | Section 2.2 (fixed to NCA); Bermejo 2018 Table 1 mean Vz/F |
+| `T_MMC_PHASE3` | 2.04 h (cohort mean) | Section 2.3.1 |
+| `PH_DUODENUM`, `PH_JEJUNUM` | time courses below | Zenodo `.cat` files (mean aspirate pH) |
+| IV `lcl` | 4.05 L/h | Table 1 |
+| IV `lkel` (K10) | 1.16 1/h | Table 1 |
+| IV `lk12` | 4.55 1/h | Table 1 |
+| IV `lk21` | 3.46 1/h | Table 1 |
+
+# Luminal pH input
+
+The model needs the duodenal and jejunal pH over time. The paper gives no pH
+table, but the deposited GastroPlus "dynamic pH" files (one `.cat` file per
+aspiration time) hold the mean aspirate pH of each segment, which Table 1
+describes as the average pH measured in the clinical study. Those means are
+used here for the average subject.
+
+```{r ph}
+ph_tab <- data.frame(
+  time = c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 7),
+  PH_DUODENUM = c(
+    5.21, 4.764375, 4.677333, 4.495833, 5.438462, 4.542667, 5.182143,
+    5.791, 5.818, 5.786, 4.774444, 5.684167, 4.983
+  ),
+  PH_JEJUNUM = c(
+    5.19, 5.453333, 5.68125, 5.878889, 6.308, 6.247143, 5.415,
+    5.985, 5.73, 5.321429, 5.184286, 5.55, 5.795
+  )
+)
+knitr::kable(ph_tab, digits = 2, caption = "Mean duodenal and jejunal aspirate pH (Zenodo record 3562430, 'Hum IBU Phys Fasted Dyn <t> hr.cat', Duodenum and Jejunum 1 pH).")
+```
+
+Each pH was measured in the fluid aspirated at that time, so it describes the
+interval leading up to it. The simulations below therefore step each pH
+backwards, holding the value measured at `t_i` over `(t_(i-1), t_i]`
+(`covsInterpolation = "nocb"`). The pH after 7 h is held at the 7 h value.
+The Assumptions section compares this choice with last-observation-carried-forward.
+
+```{r events}
+make_events <- function(tmmc = 2.04, obs_times = seq(0, 28, by = 0.05), id = 1L,
+                        rule = "nocb") {
+  obs <- data.frame(
+    id = id, time = obs_times, evid = 0L, amt = 0,
+    cmt = "central", dvid = 1L
+  )
+  dose <- data.frame(
+    id = id, time = 0, evid = 1L, amt = 800,
+    cmt = "stomach_undissolved", dvid = NA_integer_
+  )
+  ev <- dplyr::bind_rows(dose, obs)
+  # Each row carries the pH that applies at its own time, so the solver
+  # sees the same step function whichever interpolation it is asked for:
+  # "nocb" holds the value measured at t_i over (t_(i-1), t_i], "locf"
+  # holds it over [t_i, t_(i+1)).
+  idx <- if (rule == "nocb") {
+    pmin(findInterval(ev$time, ph_tab$time, left.open = TRUE) + 1L, nrow(ph_tab))
+  } else {
+    findInterval(ev$time, ph_tab$time)
+  }
+  ev$PH_DUODENUM <- ph_tab$PH_DUODENUM[idx]
+  ev$PH_JEJUNUM <- ph_tab$PH_JEJUNUM[idx]
+  ev$T_MMC_PHASE3 <- tmmc
+  ev
+}
+ev_avg <- make_events()
+sim_avg <- rxode2::rxSolve(ui_gis, ev_avg, covsInterpolation = "nocb", returnType = "data.frame")
+```
+
+# Replicating Figure 3 (average subject)
+
+Figure 3 shows the InVivo_GISPlus fit (red) to the average duodenal, jejunal
+and plasma concentrations. The red-curve values at the sampling times were
+digitised by the maintainers; points hidden behind the observed data are
+omitted.
+
+```{r fig3}
+fig3 <- dplyr::bind_rows(
+  data.frame(
+    output = "Duodenum", time = c(0.5, 0.75, 2.5, 4),
+    conc = c(13, 16, 230, 10)
+  ),
+  data.frame(
+    output = "Jejunum", time = c(1, 1.5, 2, 2.5, 4, 7),
+    conc = c(104, 117, 76, 178, 33, 5)
+  ),
+  data.frame(
+    output = "Plasma", time = c(1, 1.5, 2, 2.5, 3, 4, 5, 6, 8),
+    conc = c(5.4, 11, 23.4, 35.8, 45.2, 41.9, 34.6, 29.3, 18.7)
+  )
+)
+sim_long <- sim_avg |>
+  select(time, Duodenum = Cduodenum, Jejunum = Cjejunum, Plasma = Cc) |>
+  pivot_longer(-time, names_to = "output", values_to = "conc") |>
+  filter(output == "Plasma" | time <= 8)
+
+ggplot(sim_long, aes(time, conc)) +
+  geom_line(colour = "red") +
+  geom_point(data = fig3, shape = 1, size = 2) +
+  facet_wrap(~output, scales = "free") +
+  labs(
+    x = "Time (h)", y = "Ibuprofen (ug/mL)",
+    caption = "Replicates Figure 3 of Bermejo 2020. Line: packaged model; circles: digitised InVivo_GISPlus fit."
+  ) +
+  theme_bw()
+```
+
+```{r fig3-table}
+cmp3 <- fig3 |>
+  rowwise() |>
+  mutate(model = {
+    col <- c(Duodenum = "Cduodenum", Jejunum = "Cjejunum", Plasma = "Cc")[[output]]
+    sim_avg[[col]][which.min(abs(sim_avg$time - time))]
+  }) |>
+  ungroup() |>
+  mutate(pct_diff = 100 * (model - conc) / conc)
+cmp3 |>
+  rename(
+    Output = output, `Time (h)` = time, `Figure 3 (ug/mL)` = conc,
+    `Packaged model (ug/mL)` = model, `Difference (%)` = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The shape of the paper's fit is reproduced: little dissolution while the
+duodenal pH is below about 5 in the first 1.5 h, a duodenal and jejunal spike
+at 2.5 h when the phase III wave empties the stomach and the luminal pH rises
+to about 5.8, and a plasma peak at 3-4 h. The 2.5 h spikes come out at
+`r round(cmp3$model[cmp3$output == "Duodenum" & cmp3$time == 2.5])` ug/mL in
+the duodenum (digitised 230) and
+`r round(cmp3$model[cmp3$output == "Jejunum" & cmp3$time == 2.5])` ug/mL in
+the jejunum (digitised 178). The plasma curve is lower than the paper's red
+curve throughout: the peak is about `r round(max(sim_avg$Cc), 1)` against
+45 ug/mL, and from 4 to 8 h the packaged model sits a nearly constant
+21-23% below it, so the decline runs parallel. The Assumptions section
+discusses why.
+
+```{r fig3-assert}
+pl <- cmp3[cmp3$output == "Plasma" & cmp3$time >= 4, ]
+stopifnot(
+  # Deterministic solve: from 4 to 8 h the decline is set by Kel and runs
+  # parallel to the paper's fit, about 22% below it.
+  all(abs(pl$pct_diff) < 30),
+  diff(range(pl$pct_diff)) < 5,
+  # Mass enters the duodenum only after the phase III emptying.
+  sim_avg$time[which.max(sim_avg$Cduodenum)] > 2.04,
+  sim_avg$time[which.max(sim_avg$Cduodenum)] <= 3
+)
+```
+
+# Gastric emptying and plasma Cmax
+
+The paper's central finding (Sections 1 and 3.1; Bermejo 2018) is that the
+earlier the post-dose phase III contraction, the higher the plasma Cmax. In
+the model this works through `T_MMC_PHASE3`. Figure 17 of the paper shows the
+same idea as a GastroPlus sensitivity analysis on gastric transit time, so the
+figure below illustrates the mechanism rather than replicating Figure 17.
+
+```{r tmmc}
+tmmc_grid <- c(0.25, 0.5, 1, 1.5, 2.04, 3, 4, 5, 6)
+ev_tmmc <- dplyr::bind_rows(lapply(seq_along(tmmc_grid), function(i) {
+  make_events(tmmc = tmmc_grid[i], obs_times = seq(0, 28, by = 0.05), id = i)
+}))
+# The model has no between-subject variability; the subjects differ only in
+# T_MMC_PHASE3, so rxode2's "multi-subject simulation without omega" note is
+# expected here and muffled.
+sim_tmmc <- withCallingHandlers(
+  rxode2::rxSolve(ui_gis, ev_tmmc, covsInterpolation = "nocb", returnType = "data.frame"),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) invokeRestart("muffleWarning")
+  }
+)
+cmax_tmmc <- sim_tmmc |>
+  group_by(id) |>
+  summarise(Cmax = max(Cc), Tmax = time[which.max(Cc)]) |>
+  mutate(TMMC = tmmc_grid[id])
+ggplot(cmax_tmmc, aes(TMMC, Cmax)) +
+  geom_line() +
+  geom_point() +
+  labs(x = "Time to first post-dose phase III contraction (h)", y = "Plasma Cmax (ug/mL)") +
+  theme_bw()
+knitr::kable(select(cmax_tmmc, TMMC, Cmax, Tmax), digits = 2)
+```
+
+With the average pH sequence, the peak is about
+`r round(cmax_tmmc$Cmax[cmax_tmmc$TMMC == 0.25], 0)` ug/mL whenever the phase
+III wave arrives by about 2 h, when the duodenal pH is rising towards 5.8. It
+falls to about `r round(cmax_tmmc$Cmax[cmax_tmmc$TMMC == 6], 0)` ug/mL when the
+wave arrives after 4 h. By then most of the dose has already emptied at the
+slow first-order rate, and the duodenal pH is back below 5 from 4 to 5 h.
+
+```{r tmmc-assert}
+# A phase III wave by about 2 h gives a clearly higher peak than one after
+# 4 h. The response is not a smooth slope, because the time the drug reaches
+# the intestine interacts with the measured pH sequence.
+stopifnot(cmax_tmmc$Cmax[cmax_tmmc$TMMC == 0.25] > 1.2 * cmax_tmmc$Cmax[cmax_tmmc$TMMC == 6])
+```
+
+# Intravenous disposition (Figure 8)
+
+```{r iv}
+ev_iv <- data.frame(
+  id = 1L,
+  time = c(0, seq(0, 48, by = 0.02)),
+  evid = c(1L, rep(0L, length(seq(0, 48, by = 0.02)))),
+  amt = c(800, rep(0, length(seq(0, 48, by = 0.02)))),
+  dur = c(0.1, rep(0, length(seq(0, 48, by = 0.02)))),
+  cmt = "central"
+)
+sim_iv <- rxode2::rxSolve(ui_iv, ev_iv, returnType = "data.frame")
+
+# Pavliv 2011 mean observations as plotted in Figure 8, read by eye by the
+# maintainers.
+fig8 <- data.frame(
+  time = c(1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12),
+  conc = c(51, 40, 32, 27.5, 21, 13, 9, 6, 2.5, 1, 0.5)
+)
+ggplot(filter(sim_iv, time <= 12), aes(time, Cc)) +
+  geom_line(colour = "darkgreen") +
+  geom_point(data = fig8, aes(time, conc), shape = 0, colour = "darkgreen") +
+  labs(
+    x = "Time (h)", y = "Ibuprofen (ug/mL)",
+    caption = "Replicates Figure 8 of Bermejo 2020 (800 mg IV over 6 min)."
+  ) +
+  theme_bw()
+```
+
+# NCA with PKNCA
+
+```{r pknca}
+conc_nca <- dplyr::bind_rows(
+  # A one-subject solve returns no id column.
+  sim_avg |> mutate(id = 1L) |> select(id, time, Cc) |> mutate(treatment = "Oral 800 mg (InVivo_GISPlus)"),
+  sim_iv |> mutate(id = 1L) |> select(id, time, Cc) |> mutate(treatment = "IV 800 mg (2-compartment)")
+) |>
+  filter(!is.na(Cc))
+dose_nca <- data.frame(
+  id = 1L, time = 0, amt = 800,
+  treatment = c("Oral 800 mg (InVivo_GISPlus)", "IV 800 mg (2-compartment)")
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca <- pk.nca(PKNCAdata(
+  PKNCAconc(conc_nca, Cc ~ time | treatment + id),
+  PKNCAdose(dose_nca, amt ~ time | treatment + id),
+  intervals = intervals
+))
+res <- as.data.frame(nca$result)
+res |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  rename(
+    Treatment = treatment, Cmax = cmax, Tmax = tmax,
+    `AUC0-inf (obs)` = aucinf.obs, `t1/2` = half.life
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+The observed mean NCA of the 20 visits (Table 5 of the paper) is the reference
+for the oral model.
+
+```{r nca-compare}
+ref_obs <- data.frame(
+  treatment = "Oral 800 mg (InVivo_GISPlus)",
+  cmax = 41.7, tmax = 3.0, aucinf.obs = 259
+)
+nca_oral <- res[res$treatment == "Oral 800 mg (InVivo_GISPlus)", ]
+knitr::kable(
+  ncaComparisonTable(
+    nca_oral, ref_obs,
+    by = "treatment", params = c("cmax", "tmax", "aucinf.obs"),
+    units = c(cmax = "ug/mL", tmax = "h", aucinf.obs = "ug*h/mL"),
+    tolerance_pct = 20, label_first_column = "NCA parameter"
+  ),
+  caption = "Packaged average-subject model against the observed means (Table 5)."
+)
+```
+
+```{r nca-assert}
+get_nca <- function(trt, code) res$PPORRES[res$treatment == trt & res$PPTESTCD == code]
+iv_trt <- "IV 800 mg (2-compartment)"
+oral_trt <- "Oral 800 mg (InVivo_GISPlus)"
+stopifnot(
+  # IV: AUC0-inf must equal Dose / CL (deterministic, numerical error only).
+  abs(get_nca(iv_trt, "aucinf.obs") / (800 / 4.05) - 1) < 0.01,
+  # Oral: one-compartment disposition, so AUC0-inf = F * Dose / (Kel * V3).
+  # The fraction absorbed is below 1 because some solid drug leaves the
+  # jejunum undissolved at K_TJ.
+  get_nca(oral_trt, "aucinf.obs") < 800 / (0.25 * 14.4),
+  get_nca(oral_trt, "aucinf.obs") > 0.8 * 800 / (0.25 * 14.4),
+  # Terminal half-life is ln(2) / Kel = 2.77 h.
+  abs(get_nca(oral_trt, "half.life") / (log(2) / 0.25) - 1) < 0.05
+)
+fa <- get_nca(oral_trt, "aucinf.obs") / (800 / (0.25 * 14.4))
+fa
+```
+
+The packaged average-subject model absorbs about `r round(100 * fa)`% of the
+dose. Its AUC is below the observed mean of 259 ug h/mL. The fixed disposition
+alone would give 800 / (0.25 x 14.4) = 222 ug h/mL even with complete
+absorption, because the average-subject Kel and V3 are means of per-visit
+values rather than a fit to the mean profile.
+
+# Assumptions and deviations
+
+* **pKa.** The pKa used inside the WinNonlin model is not printed. The only
+  pKa in the paper is 4.54 (Table 1, ADMET Predictor 9.0, listed as a
+  GastroPlus input), and it is used here. The predecessor paper (Bermejo 2018
+  Part 1) quotes pKa about 4.85 in the same sentence as the intrinsic
+  solubility of 68 ug/mL. With pKa 4.85 the plasma peak is lower still (table
+  below), further from Figure 3C.
+* **Kel and V3 for the average subject.** Section 2.2 says Kel and V3 were
+  fixed per visit to non-compartmental estimates, but the values used for the
+  "Average Subject" row of Table 3 are not printed. The packaged values are the
+  cohort means of the per-visit NCA in Bermejo 2018 Table 1 (terminal slope
+  0.25 1/h, Vz/F 14.4 L). With them the 4-8 h decline runs parallel to
+  Figure 3C, about 22% below it. The intravenous one-compartment fit in
+  Bermejo 2018 Table 2 (k10 0.63 1/h, V 7.51 L) raises the peak but makes the
+  terminal phase far too steep (table below), and contradicts the Methods
+  statement.
+The table below solves the average subject under each reading of the two
+unprinted inputs.
+
+```{r alt-readings}
+alt <- expand.grid(pka = c(4.54, 4.85), disp = c("NCA mean", "IV one-compartment"),
+                   stringsAsFactors = FALSE)
+alt$kel <- ifelse(alt$disp == "NCA mean", 0.25, 0.63)
+alt$v3 <- ifelse(alt$disp == "NCA mean", 14.4, 7.51)
+alt_res <- do.call(rbind, lapply(seq_len(nrow(alt)), function(i) {
+  ui_i <- rxode2::ini(
+    ui_gis,
+    pka = alt$pka[i], lkel = log(alt$kel[i]), lvc = log(alt$v3[i])
+  )
+  s <- rxode2::rxSolve(ui_i, ev_avg, covsInterpolation = "nocb", returnType = "data.frame")
+  data.frame(
+    pKa = alt$pka[i], `Kel (1/h)` = alt$kel[i], `V3 (L)` = alt$v3[i],
+    Cmax = max(s$Cc), C3h = s$Cc[s$time == 3], C8h = s$Cc[s$time == 8],
+    check.names = FALSE
+  )
+}))
+alt_res |>
+  rename(`Cmax (ug/mL)` = Cmax, `C 3 h (ug/mL)` = C3h, `C 8 h (ug/mL)` = C8h) |>
+  knitr::kable(digits = 2, caption = "Figure 3C red curve: about 45 ug/mL at 3 h and 18.7 ug/mL at 8 h.")
+```
+
+* **Plasma peak below Figure 3C.** With these choices the plasma peak is about
+  `r round(max(sim_avg$Cc), 0)` ug/mL against about 45 ug/mL in the paper's
+  red curve: 27-30% low at 2.5-3 h and 21-23% low from 4 to 8 h. No
+  reading of the unprinted pKa and Kel/V3 values in the table above
+  reproduces both the peak and the tail. The parameters
+  were not tuned. The WinNonlin project file was not deposited, so the exact
+  pH inputs and disposition values of the average-subject fit cannot be
+  recovered.
+* **pH input.** The average-subject pH time courses are the mean aspirate pH
+  values from the deposited GastroPlus files. The pH series used in WinNonlin
+  is not printed. Each value is applied backwards over the interval that ends
+  at its sampling time (`nocb`). Carrying each value forward instead
+  (`locf`, the rxode2 default) gives nearly the same plasma profile but moves
+  the luminal spikes away from those in Figure 3: the jejunal minimum at 2 h and
+  spike at 2.5 h of Figure 3B appear only with `nocb`.
+
+```{r interp-compare}
+sim_locf <- rxode2::rxSolve(ui_gis, make_events(rule = "locf"), covsInterpolation = "locf", returnType = "data.frame")
+pick <- function(s, times) s[s$time %in% times, c("time", "Cduodenum", "Cjejunum", "Cc")]
+knitr::kable(
+  dplyr::left_join(
+    pick(sim_avg, c(1, 1.5, 2, 2.5, 3, 4, 6)),
+    pick(sim_locf, c(1, 1.5, 2, 2.5, 3, 4, 6)),
+    by = "time", suffix = c(" (nocb)", " (locf)")
+  ),
+  digits = 1
+)
+```
+
+* **Phase III emptying.** Supplement Equations 2-3 multiply Kempt by 100 after
+  TMMC; the model switches at `t >= T_MMC_PHASE3`.
+* **Supplement typography.** Equation 8 writes the duodenal dissolved amount as
+  `M_duodenum^dissolvedd`; it is the same state as in Equation 6.
+* **Units.** Table 3 gives K_Diss in mL/(ug h); multiplied by the solubility in
+  ug/mL it is a first-order rate in 1/h. Amounts are in mg, luminal volumes in
+  mL (concentration x 1000 for ug/mL) and V3 in L.
+* **Residual error.** None is reported (the models were fitted by least
+  squares to individual and mean profiles), so all residual-error terms are
+  `fixed(0)`.
+* **Not packaged.** The basic InVivo_GIS model (first-order emptying and
+  pH-independent dissolution) has no printed parameter values. The per-visit
+  rows of Table 3 are not packaged as separate models; they can be applied by
+  overriding the `ini()` values together with each visit's pH series and
+  TMMC, which are in Bermejo 2018 and its supplement. In Table 3 the B049V2 row
+  repeats the B042V2 values. The GastroPlus ACAT simulations use a commercial
+  platform model and are not packaged; only their intravenous disposition is.
+* **Intravenous model.** Table 1 prints CL and K10, so the central volume is
+  derived as CL / K10 = `r round(4.05 / 1.16, 2)` L. The infusion is simulated
+  over 6 minutes. The observed points in the Figure 8 replication were read by
+  eye.

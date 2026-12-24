@@ -1,0 +1,407 @@
+---
+title: "Propofol / ENA-001 hypoxic ventilatory response (Jansen 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Propofol / ENA-001 hypoxic ventilatory response (Jansen 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Jansen_2024_ena001_propofol_hvr_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Jansen_2024_ena001_propofol_hvr_qsp"))$description`
+* Article: <https://doi.org/10.1097/ALN.0000000000004915>
+* Open-access full text and supplement: PMC11097949
+
+Jansen and colleagues studied whether the agnostic respiratory stimulant
+ENA-001 (a carotid-body BK-channel blocker) could restore the hypoxic
+ventilatory response (HVR) depressed by propofol, in a double-blind
+placebo-controlled crossover trial in healthy volunteers. They built a
+four-part population PK/PD model (their Figure 2):
+
+1. **Pharmacokinetics** - two-compartment disposition of propofol and of
+   ENA-001, scaled linearly with body weight.
+2. **Pharmacodynamics** - a propofol effect compartment (blood-effect-site
+   half-time 2.5 min) and an empiric interaction function `F` that depresses
+   ventilation with a sigmoid in effect-site propofol and restores it with a
+   linear term in ENA-001.
+3. **Ventilatory controller** - minute ventilation built from oxygen
+   sensitivity `S` and carbon dioxide sensitivity `G` that interact
+   *multiplicatively*; the product `S x G` is what the paper calls "the HVR".
+4. **Oxygen and carbon dioxide kinetics** - alveolar and mixed-venous gas
+   mass balances driven by the inspired gas and by ventilation.
+
+This article reproduces the paper's headline results: the two drugs' plasma
+concentrations, the propofol potency (`C50P = 1.47 ug/mL` for 50% HVR
+depression), the ENA-001 potency (`C50E = 0.51 ug/mL` for 50% restoration),
+and the full-reversal curve of Figure 6.
+
+# Population
+
+Twelve healthy adults (7 male, 5 female; mean age 28 y, range 19-41; mean
+weight 70 +/- 12 kg; 10 Caucasian, 1 Black, 1 Asian) completed all three
+crossover visits and informed the PK/PD analysis (Table 1). On separate days
+each received placebo, low-dose ENA-001, or high-dose ENA-001, each during a
+fixed propofol sequence (placebo propofol, then low- and then high-dose
+propofol). Measured steady-state concentrations were about 0.6 and 2.0 ug/mL
+for propofol (low and high dose) and about 0.6 and 1.0 ug/mL for ENA-001.
+
+The same information is available programmatically:
+
+```{r population}
+readModelDb("Jansen_2024_ena001_propofol_hvr_qsp")()$population
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source; the
+table collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Propofol V1, V2 | 9.9, 51.4 L | Suppl. Table 1 (propofol) |
+| Propofol CL1, CL2 | 2.09, 1.61 L/min | Suppl. Table 1 (propofol); unit corrected from "L/h" (see Errata) |
+| ENA-001 V1, V2 | 8.3, 82.4 L | Suppl. Table 1 (ENA-001) |
+| ENA-001 CL1, CL2 | 0.88, 1.82 L/min | Suppl. Table 1 (ENA-001); unit corrected |
+| Propofol effect-site half-time | 2.5 min (fixed) | Methods, Pharmacodynamics |
+| ENA-001 effect-site half-time | 0 min (fixed) | Methods, Pharmacodynamics |
+| `C50P`, `C50E`, `gamma` | 1.47, 0.51 ug/mL; 1.6 | Table 2 (eq. 9) |
+| `V_TS` CO2 / O2 | 14.3, 9.7 L | Table 2 |
+| Baseline PCO2, PO2 | 5.2, 14.7 kPa | Table 2 |
+| Dead-space ventilation, `tau` | 2.6 L/min, 0.78 min | Table 2 |
+| Baseline ventilation | 5.0 L/min | Table 2 |
+| `G`, `S` | 10.7 L/min/kPa, 0.13 L/min/% | Table 2 |
+| Equations 1-10 | n/a | Methods (Oxygen and Carbon Dioxide Pharmacokinetics; Ventilatory Controller; Pharmacodynamics) |
+| Fixed physiologic constants | Q 5 L/min; VCO2 200, VO2 250 mL/min; alveolar vol 3 L; Hct 0.4 | Methods |
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Jansen_2024_ena001_propofol_hvr_qsp"))
+# Typical-value model (zero random effects) for deterministic, machine-
+# reproducible replication of the published point estimates.
+mod_t <- mod |> rxode2::zeroRe()
+```
+
+# Pharmacokinetics (replicates Figure 3)
+
+The infusion schemes are those of the Methods (Treatment). Rates are
+weight-scaled (ug/min = ug/kg/min x weight). The hypoxic forcing is not
+needed for the PK, so inspired gas is held at resting values here.
+
+```{r pk-events}
+WTREF <- 70
+
+# Propofol sequence within a session: 239 ug/kg/min x3, 0 x6, 24 x61 (low
+# phase), 47 x15 (transition), 239 x3, 0 x6, 44 x61 (high phase).
+propofol_events <- function(wt = WTREF, id = 1L) {
+  seg <- tibble::tribble(
+    ~t0, ~t1, ~rate_kg,
+    0,   3,   239,
+    3,   9,   0,
+    9,   70,  24,
+    70,  85,  47,
+    85,  88,  239,
+    88,  94,  0,
+    94,  155, 44
+  ) |>
+    dplyr::filter(rate_kg > 0) |>
+    dplyr::mutate(rate = rate_kg * wt, dur = t1 - t0, amt = rate * dur)
+  ev <- rxode2::et()
+  for (i in seq_len(nrow(seg))) {
+    ev <- rxode2::et(ev, amt = seg$amt[i], rate = seg$rate[i],
+                     cmt = "central_propofol", time = seg$t0[i])
+  }
+  ev <- rxode2::et(ev, seq(0, 155, by = 1))
+  d <- as.data.frame(ev)
+  d$id <- id
+  d$INSP_PO2 <- 20
+  d$INSP_PCO2 <- 0
+  d$WT <- wt
+  d
+}
+
+# ENA-001 dosing: low = 33.3 x10 then 6.7; high = 33.3 x20 then 18.3 ug/kg/min.
+ena_events <- function(dose = c("low", "high"), wt = WTREF, id = 1L) {
+  dose <- match.arg(dose)
+  load_t <- if (dose == "low") 10 else 20
+  maint <- if (dose == "low") 6.7 else 18.3
+  ev <- rxode2::et(amt = 33.3 * wt * load_t, rate = 33.3 * wt,
+                   cmt = "central_ena001", time = 0)
+  ev <- rxode2::et(ev, amt = maint * wt * (270 - load_t), rate = maint * wt,
+                   cmt = "central_ena001", time = load_t)
+  ev <- rxode2::et(ev, seq(0, 270, by = 2))
+  d <- as.data.frame(ev)
+  d$id <- id
+  d$INSP_PO2 <- 20
+  d$INSP_PCO2 <- 0
+  d$WT <- wt
+  d
+}
+```
+
+```{r pk-sim}
+# Propofol concentration-time course.
+sim_prop <- rxode2::rxSolve(mod_t, propofol_events(), returnType = "data.frame")
+
+# ENA-001 low- and high-dose sessions (disjoint IDs).
+sim_ena <- dplyr::bind_rows(
+  rxode2::rxSolve(mod_t, ena_events("low", id = 1L), returnType = "data.frame") |>
+    dplyr::mutate(dose = "low"),
+  rxode2::rxSolve(mod_t, ena_events("high", id = 2L), returnType = "data.frame") |>
+    dplyr::mutate(dose = "high")
+)
+```
+
+```{r figure-3-propofol}
+ggplot(sim_prop, aes(time, Cc_propofol)) +
+  geom_line(color = "steelblue") +
+  annotate("rect", xmin = 30, xmax = 70, ymin = -Inf, ymax = Inf, alpha = 0.08) +
+  annotate("rect", xmin = 115, xmax = 155, ymin = -Inf, ymax = Inf, alpha = 0.08) +
+  labs(x = "Time (min)", y = "Propofol (ug/mL)",
+       title = "Figure 3A - propofol concentration",
+       caption = "Shaded = respiratory testing windows. Replicates Figure 3A of Jansen 2024.")
+```
+
+```{r figure-3-ena}
+ggplot(sim_ena, aes(time, Cc_ena001, color = dose)) +
+  geom_line() +
+  labs(x = "Time (min)", y = "ENA-001 (ug/mL)", color = "ENA-001 dose",
+       title = "Figure 3B - ENA-001 concentration",
+       caption = "Replicates Figure 3B of Jansen 2024.")
+```
+
+The measured steady-state concentrations (abstract) are reproduced to the
+reported one significant figure:
+
+```{r pk-concentrations}
+prop_low  <- sim_prop$Cc_propofol[sim_prop$time == 70]    # end of low phase
+prop_high <- sim_prop$Cc_propofol[sim_prop$time == 155]   # end of high phase
+ena_low   <- max(sim_ena$Cc_ena001[sim_ena$dose == "low"  & sim_ena$time >= 150])
+ena_high  <- max(sim_ena$Cc_ena001[sim_ena$dose == "high" & sim_ena$time >= 150])
+
+pk_tab <- tibble::tibble(
+  Quantity = c("Propofol, low-dose phase", "Propofol, high-dose phase",
+               "ENA-001, low dose", "ENA-001, high dose"),
+  Measured = c(0.6, 2.0, 0.6, 1.0),
+  Simulated = round(c(prop_low, prop_high, ena_low, ena_high), 2)
+)
+knitr::kable(pk_tab, caption = "Steady-state concentrations (ug/mL): measured (abstract) vs simulated.")
+
+# The clearance unit matters: the published 'L/h' label would overpredict
+# ~50-fold. L/min reproduces the measured concentrations within a factor of
+# about 1.5 (ENA-001 high dose has not fully reached steady state at sampling).
+stopifnot(
+  abs(prop_low  - 0.6) < 0.3,
+  abs(prop_high - 2.0) < 0.8,
+  ena_low  > 0.3 && ena_low  < 1.0,
+  ena_high > 0.7 && ena_high < 1.8
+)
+```
+
+## PKNCA on the maintenance exposures
+
+A formal NCA on each drug's concentration profile (the paper reports no NCA
+table, so this is a self-consistency check that the exposures are sensible).
+
+```{r pknca}
+# rxSolve single-subject output carries no `id` column; PKNCA groups by
+# drug + id, and each drug here is one concentration series, so id = 1.
+nca_conc <- dplyr::bind_rows(
+  sim_prop |> dplyr::transmute(id = 1L, time, Cc = Cc_propofol, drug = "propofol"),
+  sim_ena  |> dplyr::transmute(id = 1L, time, Cc = Cc_ena001,
+                               drug = paste0("ena001_", dose))
+) |>
+  dplyr::filter(!is.na(Cc))
+
+# Guarantee a time=0 (pre-dose, Cc=0) row per series.
+nca_conc <- dplyr::bind_rows(
+  nca_conc,
+  nca_conc |> dplyr::distinct(id, drug) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, drug, time, .keep_all = TRUE) |>
+  dplyr::arrange(drug, id, time)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | drug + id)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj,
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+))
+knitr::kable(
+  as.data.frame(nca_res) |>
+    dplyr::select(drug, PPTESTCD, PPORRES) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES),
+  digits = 3,
+  caption = "PKNCA summary of the simulated propofol and ENA-001 exposures."
+)
+```
+
+# Pharmacodynamic interaction `F` (eqs. 9-10)
+
+The interaction function is
+`F(CEP, CEE) = (1 + 0.5 * CEE / C50E) / (1 + (CEP / C50P)^gamma)`,
+scaling the hypoxic/hypercapnic ventilatory term. `F = 1` restores baseline.
+At the propofol `C50P`, `F = 0.5` (50% depression); at both `C50` values,
+`F = 0.75` (the paper's "25% combined reduction").
+
+```{r f-function}
+pars <- mod_t$theta
+C50P <- exp(pars[["lec50_propofol"]])
+C50E <- exp(pars[["lec50_ena001"]])
+gamma <- pars[["hill"]]
+Fint <- function(CEP, CEE) (1 + 0.5 * CEE / C50E) / (1 + (CEP / C50P)^gamma)
+
+checks <- tibble::tibble(
+  Scenario = c("Baseline (no drug)",
+               "Propofol at C50P, no ENA-001",
+               "Both drugs at their C50"),
+  F_value = round(c(Fint(0, 0), Fint(C50P, 0), Fint(C50P, C50E)), 3),
+  Paper   = c(1.0, 0.5, 0.75)
+)
+knitr::kable(checks, caption = "Interaction F at key points, vs the paper.")
+stopifnot(
+  abs(Fint(0, 0)    - 1.00) < 1e-6,
+  abs(Fint(C50P, 0) - 0.50) < 1e-6,
+  abs(Fint(C50P, C50E) - 0.75) < 1e-6
+)
+```
+
+```{r figure-6}
+# Equation 10: ENA-001 concentration that fully reverses (F = 1) the
+# depression at a given propofol concentration: CEE = 2 * C50E * (CEP/C50P)^gamma.
+cep_grid <- seq(0, 2, by = 0.02)
+rev_curve <- tibble::tibble(
+  CEP = cep_grid,
+  CEE_full_reversal = 2 * C50E * (cep_grid / C50P)^gamma
+)
+ggplot(rev_curve, aes(CEP, CEE_full_reversal)) +
+  geom_line(color = "firebrick") +
+  labs(x = "Propofol effect-site concentration (ug/mL)",
+       y = "ENA-001 concentration for full reversal (ug/mL)",
+       title = "Figure 6 - ENA-001 needed to fully reverse propofol depression",
+       caption = "Replicates Figure 6 of Jansen 2024.")
+
+cee_at_2 <- 2 * C50E * (2 / C50P)^gamma
+# Paper: about 1.5-1.6 ug/mL ENA-001 fully reverses propofol at 2 ug/mL.
+stopifnot(cee_at_2 > 1.4 && cee_at_2 < 1.9)
+```
+
+# Effect on the hypoxic ventilatory response (Figure 5 direction)
+
+The paper's HVR is the oxygen x carbon dioxide sensitivity `S x G`, scaled by
+`F`. Propofol depresses it and ENA-001 restores it. Taking the hypercapnic
+drive fixed, the effective hypoxic sensitivity scales directly with `F`.
+
+```{r hvr}
+hvr_tab <- tibble::tibble(
+  Condition = c("Placebo", "Propofol at C50P", "Propofol at C50P + ENA-001 at C50E",
+                "Propofol at 2 ug/mL + ENA-001 at 1.6 ug/mL"),
+  F_relative_HVR = round(c(Fint(0, 0), Fint(C50P, 0), Fint(C50P, C50E), Fint(2, 1.6)), 3)
+)
+knitr::kable(hvr_tab, caption = "Relative HVR (= F) under drug conditions.")
+# Direction checks: propofol depresses, ENA-001 restores toward/above baseline.
+stopifnot(
+  Fint(C50P, 0) < Fint(0, 0),                 # propofol depresses
+  Fint(C50P, C50E) > Fint(C50P, 0),           # ENA-001 restores
+  Fint(2, 1.6) > 0.9                          # near-full reversal at 2 ug/mL
+)
+```
+
+# Closed-loop respiratory model (stability and hypoxic challenge)
+
+The full model is a stiff closed loop: ventilation drives the gas kinetics,
+which feed back through the controller. It settles to a physiologically
+sensible resting state and produces a ventilatory response when inspired
+oxygen is stepped down.
+
+```{r closed-loop}
+# Baseline (room air) for 20 min, then a 5-min hypoxic step (inspired PO2 7 kPa),
+# no drug. Covariates supplied per record.
+grid <- seq(0, 30, by = 0.25)
+ev <- rxode2::et(grid)
+d <- as.data.frame(ev)
+d$id <- 1L
+d$WT <- WTREF
+d$INSP_PCO2 <- 0
+d$INSP_PO2 <- ifelse(d$time >= 20 & d$time < 25, 7, 20)
+
+cl <- rxode2::rxSolve(mod_t, d, returnType = "data.frame")
+
+ve_rest <- cl$VE[which.min(abs(cl$time - 19.5))]
+ve_hyp  <- max(cl$VE[cl$time >= 22 & cl$time < 25])
+sat_rest <- cl$so2pct_eff[which.min(abs(cl$time - 19.5))]
+
+tibble::tibble(
+  Quantity = c("Resting alveolar PCO2 (kPa)", "Resting alveolar PO2 (kPa)",
+               "Resting SaO2 (%)", "Resting minute ventilation (L/min)",
+               "Peak hypoxic ventilation (L/min)"),
+  Value = round(c(cl$palv_co2[which.min(abs(cl$time - 19.5))],
+                  cl$palv_o2[which.min(abs(cl$time - 19.5))],
+                  sat_rest, ve_rest, ve_hyp), 2)
+) |>
+  knitr::kable(caption = "Resting steady state and hypoxic response (no drug).")
+
+ggplot(cl, aes(time, VE)) +
+  geom_line(color = "darkgreen") +
+  annotate("rect", xmin = 20, xmax = 25, ymin = -Inf, ymax = Inf, alpha = 0.1) +
+  labs(x = "Time (min)", y = "Minute ventilation (L/min)",
+       title = "Closed-loop ventilation: baseline then a hypoxic step",
+       caption = "Shaded = hypoxic step (inspired PO2 = 7 kPa).")
+
+# The resting state is physiologic and the hypoxic step raises ventilation.
+stopifnot(
+  cl$palv_co2[which.min(abs(cl$time - 19.5))] > 4 && cl$palv_co2[which.min(abs(cl$time - 19.5))] < 7,
+  sat_rest > 94 && sat_rest < 100,
+  ve_hyp > ve_rest,
+  all(is.finite(cl$VE))
+)
+```
+
+# Assumptions and deviations
+
+- **Clearance units.** Supplemental Table 1 labels the clearance columns
+  "L/h", but that is a transcription error: a propofol clearance of 2.09 L/h
+  is physiologically impossible (propofol clearance is textbook ~1.8 L/min),
+  and with the published infusion rates the "L/h" reading overpredicts the
+  measured plasma concentrations about 50-fold. The clearances are encoded in
+  **L/min**, which reproduces the reported steady-state concentrations
+  (0.6/2.0 ug/mL propofol, 0.6/1.0 ug/mL ENA-001). Volumes are in L as printed.
+- **Reference weight.** The paper fits "assuming linear scaling with weight"
+  but does not print the reference; the cohort mean of 70 kg (Table 1) is used,
+  so the Supplemental Table 1 values are the 70 kg typical values.
+- **Inter-occasion variability.** Table 2 and Supplemental Table 1 report both
+  between-subject (omega^2) and inter-occasion (nu^2) variances. Only the
+  between-subject omega^2 terms are encoded as IIV, because inter-occasion
+  variability requires a per-occasion design the packaged single-subject model
+  does not carry. The nu^2 values are recorded in the `ini()` comments for
+  completeness: PCO2 baseline 0.003, PO2 baseline 0.038, ventilation baseline
+  0.193; ENA-001 CL1 0.080, CL2 0.067; propofol V1 0.388, CL1 0.024, CL2 0.035.
+- **Oxygen-saturation units.** Equation 5 (the Severinghaus-type saturation)
+  uses oxygen partial pressure in mmHg, so the model converts the kPa gas
+  states to mmHg inside that relationship only; carbon dioxide content
+  (equation 3) uses kPa directly. The oxygen sensitivity `S` acts on saturation
+  in percent, consistent with its reported unit (L/min/%).
+- **Baseline fixed point.** The reported baseline alveolar pressures (5.2 kPa
+  CO2, 14.7 kPa O2) are the controller set-points. The gas-kinetics closed loop
+  under the rounded published constants settles a little away from them
+  (resting alveolar PO2 ~13 kPa, SaO2 ~98%, minute ventilation ~7 L/min) - all
+  normal resting values; the small offset is expected from rounding of the
+  tabulated constants and does not affect the drug-effect conclusions.
+- **Inspired gas.** The dynamic end-tidal forcing of the experiment is supplied
+  through the `INSP_PO2` / `INSP_PCO2` covariates; resting humidified room air
+  is taken as ~20 kPa oxygen and ~0 kPa carbon dioxide.
+- **ENA-001 high dose.** The simulated high-dose ENA-001 concentration climbs
+  toward ~1.3-1.5 ug/mL (steady state), above the ~1.0 ug/mL measured during
+  the continuous-infusion phase, because ENA-001 has a large second volume and
+  has not fully equilibrated at sampling. No parameters were tuned to the
+  measured value.
+- No correction notice or erratum was found for this article as of 2026-12-09.

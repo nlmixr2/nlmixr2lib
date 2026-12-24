@@ -1,5 +1,5 @@
 Mensing_2017_ribavirin <- function() {
-  description <- "Two-compartment population PK model for oral ribavirin in HCV genotype-1 infected adults receiving the 3D + ribavirin regimen (Mensing 2017). First-order absorption, linear elimination, combined proportional + additive residual error, IIV on CL/F and a shared IIV on Vc/F + Vp/F. The author's final model retained cirrhosis, gender, and creatinine clearance as significant covariates on CL/F (and gender on Vc/F and Vp/F), but the paper does not publish point estimates for these covariate coefficients (only graphical exposure-ratio forest plots in Figure 2); the implemented model is the structural typical-value model with covariate coefficients omitted (documented in covariatesDataExcluded). Mensing 2017 reports correlated IIV on CL/F and Vc/Vp; the correlation coefficient is not given in Table 3, so this implementation encodes the random effects as independent (a documented deviation; see vignette Errata)."
+  description <- "Two-compartment population PK model for oral ribavirin in HCV genotype-1 infected adults receiving the 3D + ribavirin regimen (Mensing 2017). First-order absorption, linear elimination, combined proportional + additive residual error, IIV on CL/F and a shared IIV on Vc/F + Vp/F. The baseline creatinine clearance (CRCL) power-model effect on CL/F is encoded using the exponent back-solved by the maintainers from Figure 2 (see vignette Errata); the author's final model also retained cirrhosis and gender on CL/F (and gender on Vc/F and Vp/F), whose coefficient point estimates are unpublished and remain documented in covariatesDataExcluded. Mensing 2017 reports correlated IIV on CL/F and Vc/Vp; the correlation coefficient is not given in Table 3, so this implementation encodes the random effects as independent (a documented deviation; see vignette Errata)."
   reference <- paste(
     "Mensing S, Eckert D, Sharma S, Polepally AR, Khatri A, Podsadecki TJ,",
     "Awni WM, Menon RM, Dutta S. (2017).",
@@ -22,7 +22,16 @@ Mensing_2017_ribavirin <- function() {
     peripheral1 = list(analyte = "ribavirin", units = "mg", specimen = "plasma", verified = FALSE)
   )
 
-  covariateData <- list()
+  covariateData <- list(
+    CRCL = list(
+      description = "Baseline creatinine clearance",
+      units = "mL/min",
+      type = "continuous",
+      reference_category = NULL,
+      notes = "Power function (CRCL / 105)^e_crcl_cl on CL/F per Mensing 2017 Methods (p. 531) and Table 3 (p. 535). Exponent e_crcl_cl = 0.2287 (+/-0.014 rounding band) is back-solved from the Figure 2 (p. 536) printed AUC24,ss ratio of 1.08 (95% CI 1.07-1.09) at CrCL = 75 mL/min relative to the 105 mL/min reference stated in Results (p. 534) and Figure 2 caption (p. 536) and confirmed by Figure 2's 1.00 (1.00-1.00) row at CrCL = 105 mL/min (Table 2 lists median 111.2, range 37.0-241.0, and misprints the unit as mg/dL). Not printed in Table 3 or Supporting Information; see vignette Errata.",
+      source_name = "CrCL"
+    )
+  )
 
   covariatesDataExcluded <- list(
     HEPIMP_MILD = list(
@@ -40,14 +49,6 @@ Mensing_2017_ribavirin <- function() {
       reference_category = "0 (male)",
       notes = "Retained in the author's final ribavirin model as a significant covariate on CL/F AND on Vc/F and Vp/F (Table 3, Mensing 2017). Figure 2 reports a Cmax,ss ratio of 1.31 (1.26, 1.35) and AUC24,ss ratio of 1.29 (1.24, 1.33) for females vs males (29-31% higher exposures); paper does not publish covariate coefficient point estimates so the effect is not encoded in model().",
       source_name = "SEX"
-    ),
-    CRCL = list(
-      description = "Baseline creatinine clearance (Cockcroft-Gault)",
-      units = "mL/min",
-      type = "continuous",
-      reference_category = NULL,
-      notes = "Retained in the author's final ribavirin model as a significant covariate on CL/F (Table 3, Mensing 2017). Figure 2 reports exposure ratios at CrCL 75 mL/min and 105 mL/min vs the ribavirin-pharmacokinetic-dataset median of 105 mL/min (Cmax,ss / AUC24,ss ratios of 1.08/1.08 at 75 mL/min and 1.00/1.00 at 105 mL/min); paper does not publish covariate coefficient point estimates so the effect is not encoded in model(). Cohort range 37.0-241.0 mL/min, median 111.2 mL/min for the ribavirin pharmacokinetic dataset (Table 2).",
-      source_name = "CRCL"
     )
   )
 
@@ -65,7 +66,7 @@ Mensing_2017_ribavirin <- function() {
     disease_state = "Adults with chronic hepatitis C virus (HCV) genotype 1 infection (HCV RNA > 10,000 IU/mL) receiving 3D + ribavirin therapy. 21% had compensated cirrhosis (Child-Pugh A); none had moderate or severe hepatic impairment. 38% were peg-IFN/RBV treatment-experienced.",
     dose_range = "Ribavirin orally twice daily, weight-based dosing (1000 mg/day total for body weight < 75 kg, 1200 mg/day total for body weight >= 75 kg), in combination with paritaprevir/ritonavir/ombitasvir 150/100/25 mg once daily and dasabuvir 250 mg twice daily; 12-week or 24-week treatment courses.",
     regions = "Multinational phase II (NCT01911845) and phase III (PEARL-II/III/IV, SAPPHIRE-I/II, TURQUOISE-II) studies; excludes the no-ribavirin arms.",
-    notes = "Demographic and clinical baseline characteristics from Mensing 2017 Table 2 (ribavirin pharmacokinetic data column, n = 1841). HCV genotype distribution: 57% GT1a, 43% GT1b. Median creatinine clearance 111.2 mL/min (range 37.0-241.0)."
+    notes = "Demographic and clinical baseline characteristics from Mensing 2017 Table 2 (ribavirin pharmacokinetic data column, n = 1841). HCV genotype distribution: 57% GT1a, 43% GT1b. Median creatinine clearance 111.2 mL/min (range 37.0-241.0) in Table 2; reference CrCL = 105 mL/min in Results and Figure 2."
   )
 
   ini({
@@ -79,9 +80,17 @@ Mensing_2017_ribavirin <- function() {
     lq  <- log(877)  ; label("Apparent inter-compartmental clearance Q/F (L/day)")          # Mensing 2017 Table 3: Q/F = 877 (791, 977) L/day
     lvp <- log(3230) ; label("Apparent peripheral volume of distribution Vp/F (L)")         # Mensing 2017 Table 3: Vp/F = 3230 (3070, 3380) L
 
+    # Covariate effects -- Mensing 2017 Methods (p. 531) specifies a normalized
+    # power model (CrCL / CrCL_ref)^theta on CL/F; Table 3 (p. 535) retains
+    # CrCL on CL/F without printing a coefficient. Back-solved by the
+    # maintainers from Figure 2 (p. 536) AUC24,ss ratio 1.08 (95% CI 1.07-1.09)
+    # at CrCL = 75 vs ref 105 mL/min: log(1.08) / log(105 / 75) = 0.2287
+    # (+/-0.014 rounding band).
+    e_crcl_cl <- 0.2287 ; label("Power exponent of baseline creatinine clearance on CL/F (unitless)") # Mensing 2017 Figure 2 (back-solved from AUC24,ss ratio 1.08 at CrCL = 75 vs ref 105 mL/min; not printed in Table 3; see vignette Errata)
+
     # Inter-individual variability -- Mensing 2017 Table 3 reports IIV on CL/F
     # (variance 0.062) and a shared IIV on Vc/F + Vp/F (variance 0.197).
-    # Mensing 2017 Results state "correlated IIV on CL/F and Vc/Vp"; the
+    # Mensing 2017 Results state 'correlated IIV on CL/F and Vc/Vp'; the
     # correlation value is not given in Table 3 or the supplement (S1-S5
     # contain only P-values for covariates), so the random effects are
     # encoded as independent here. This is a documented deviation from the
@@ -101,13 +110,14 @@ Mensing_2017_ribavirin <- function() {
   model({
     # Individual PK parameters -- only CL/F and the shared Vc/F+Vp/F eta have
     # between-subject variability per Mensing 2017 Table 3. ka and Q/F have
-    # no IIV. The shared volume eta (etalvc) is applied to BOTH vc and vp so
-    # that a subject with a larger central volume also has a proportionally
-    # larger peripheral volume (Mensing 2017's "IIV on Vc/Vp"); the
-    # correlation between this volume eta and etalcl is not encoded here
-    # (see Errata).
+    # no IIV. Baseline CRCL enters CL/F as a power function normalized to the
+    # 105 mL/min reference stated in Results (p. 534) and Figure 2 (p. 536).
+    # The shared volume eta (etalvc) is applied to BOTH vc and vp so that a
+    # subject with a larger central volume also has a proportionally larger
+    # peripheral volume (Mensing 2017's 'IIV on Vc/Vp'); the correlation
+    # between this volume eta and etalcl is not encoded here (see Errata).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl)
+    cl <- exp(lcl + etalcl) * (CRCL / 105)^e_crcl_cl
     vc <- exp(lvc + etalvc)
     q  <- exp(lq)
     vp <- exp(lvp + etalvc)

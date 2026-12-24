@@ -1,0 +1,560 @@
+---
+title: "Cariprazine exposure-response in schizophrenia and bipolar mania (Periclou 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cariprazine exposure-response in schizophrenia and bipolar mania (Periclou 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Periclou A, Willavize S, Jaworowicz D, Passarell J, Carrothers T, Ghahramani P,
+Durgam S, Earley W, Kapas M, Khariton T. Relationship Between Plasma
+Concentrations and Clinical Effects of Cariprazine in Patients With
+Schizophrenia or Bipolar Mania. *Clin Transl Sci.* 2020;13(2):362-371.
+[doi:10.1111/cts.12720](https://doi.org/10.1111/cts.12720)
+
+The paper relates the exposure of the total active moiety of cariprazine
+(cariprazine + desmethyl-cariprazine (DCAR) + didesmethyl-cariprazine (DDCAR),
+summed on the molar scale because the metabolites are equipotent) to efficacy
+and to common treatment-emergent adverse events (TEAEs). It reports twelve
+independently fitted NONMEM models, each packaged as its own file:
+
+| Model | Endpoint | Exposure covariate | Source |
+|---|---|---|---|
+| `Periclou_2020_cariprazine_panss` | PANSS total score (`panss`) | `CAV` (nM) | Table 2; Eqs. 1.1-1.7 |
+| `Periclou_2020_cariprazine_panss_pos` | PANSS positive subscale (`PANSS_pos`) | `CAV` (nM) | Table S2; Eq. 1.8 |
+| `Periclou_2020_cariprazine_panss_neg` | PANSS negative subscale (`PANSS_neg`) | `CAV` (nM) | Table S2; Eq. 1.9 |
+| `Periclou_2020_cariprazine_ymrs` | YMRS total score (`ymrs`) | `CAV` (nM) | Table 2; Eqs. 2.1-2.4 |
+| `Periclou_2020_cariprazine_schizophrenia_akathisia` | `prob_akathisia` | `CAV_TIME_SCALED` (nM/day) | Table S3; Eq. 1.10 |
+| `Periclou_2020_cariprazine_schizophrenia_eps` | `prob_eps_no_akathisia` | `CAV_TIME_SCALED` | Table S3; Eq. 1.11 |
+| `Periclou_2020_cariprazine_schizophrenia_nausea_vomiting` | `prob_nausea_vomiting` | `CAV_TIME_SCALED` | Table S3; Eq. 1.12 |
+| `Periclou_2020_cariprazine_schizophrenia_parkinsonism` | `prob_parkinsonism` | `CAV_TIME_SCALED` | Table S3; Eq. 1.13 |
+| `Periclou_2020_cariprazine_bipolar_akathisia` | `prob_akathisia` | `CAV_TIME_SCALED` | Table S4; Eq. 2.5 |
+| `Periclou_2020_cariprazine_bipolar_eps` | `prob_eps_no_akathisia` | `CAV_TIME_SCALED` | Table S4; Eq. 2.6 |
+| `Periclou_2020_cariprazine_bipolar_nausea_vomiting` | `prob_nausea_vomiting` | `CAV_TIME_SCALED`, `AGE` | Table S4; Eq. 2.7 |
+| `Periclou_2020_cariprazine_bipolar_parkinsonism` | `prob_parkinsonism` | `CAV_TIME_SCALED` | Table S4; Eq. 2.8 |
+
+**Efficacy.** The PANSS models multiply a Weibull placebo time course and a
+sigmoid Emax drug effect, `PANSS = BL * (1 - EFFplacebo) * (1 - EFFdrug)`, with
+`EFFplacebo = PLmax * (1 - exp(-(t / TD)^WPOW))` and `EFFdrug = Emax * Cave^gamma
+/ (Cave^gamma + EC50^gamma)`. The YMRS model subtracts the two effects,
+`YMRS = BL * (1 - EFFplacebo - EFFdrug)`, with a hyperbolic (gamma = 1) Emax.
+`CAV` is the average total concentration over the interval between the previous
+and the current assessment (the interval AUC divided by its length), 0 for
+placebo and at baseline.
+
+**Safety.** Each TEAE model is a logistic regression for the first occurrence of
+the event, with one record per patient. Its exposure is TCave
+(`CAV_TIME_SCALED`): the average total concentration on the day of the first
+event, or the highest one over treatment for a patient without the event,
+divided by the number of days from the start of dosing to that day.
+
+The exposures are individual predictions from the cariprazine population PK
+model, which the paper cites as unpublished; it was later published as
+Periclou 2021 and ships as `Periclou_2021_cariprazine`. This vignette uses that
+model as the PK layer.
+
+# Population
+
+**Schizophrenia efficacy (PANSS).** 1,756 patients from four double-blind,
+placebo-controlled 6-week studies (RGH-MD-03, US only, phase II; RGH-MD-04 and
+RGH-MD-05, phase III; RGH-MD-16, phase IIb; Table S1); cariprazine 1.5-12 mg/day
+or placebo; 10,327 PANSS observations. Mean age 38 years (SD 11), 71.4% men,
+42.7% white, 34.8% black, 17.3% Asian (Results).
+
+**Bipolar mania efficacy (YMRS).** 802 patients with manic or mixed episodes of
+bipolar I disorder from two 3-week phase III studies (RGH-MD-32 and RGH-MD-33);
+cariprazine 3-12 mg/day or placebo; 4,862 YMRS observations. Mean age 40 years
+(SD 12), 57.5% men, 50.4% white, 24.4% black, 23.7% Asian.
+
+**Safety.** 7,548 adverse-event records from 1,887 patients with schizophrenia
+(seven studies) and 3,379 records from 806 patients with bipolar mania (two
+studies). TEAEs with an incidence of at least 5% were modelled.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| PANSS: `rbase`, `pmax`, TD, WPOW | 96.4, 0.263, 36.8 day, 1.14 | Table 2 (schizophrenia) |
+| PANSS: Emax, EC50, gamma | 0.118, 55.0 nM, 2.11 | Table 2 |
+| PANSS: RGH-MD-03 shifts on BL, WPOW, Emax | -1.47, -0.392, -0.087 | Table 2; Eqs. 1.5-1.7 |
+| PANSS: power of `PANSS_BL / 95` on WPOW | 2.41 | Table 2 'ES: DisSev'; Eq. 1.6 |
+| PANSS: RV (variance) | 36.7 -> `addSd` 6.058 | Table 2 |
+| PANSS positive: BL, PLmax, TD, WPOW, Emax, EC50, gamma | 25.4, 0.283, 31.0, 1.30, 0.168, 47.3, 2.18 | Table S2 |
+| PANSS positive: RGH-MD-03 shifts on BL, WPOW, Emax; power on `PANSS_POS_BL / 26` | 0.564, -0.481, -0.131; 1.35 | Table S2; Eq. 1.8 |
+| PANSS positive: RV | 4.60 -> `addSd` 2.145 | Table S2 |
+| PANSS negative: BL, PLmax, TD, WPOW, Emax, EC50, gamma | 24.4, 0.215, 35.7, 1.20, 0.0725, 73.4, 2.14 | Table S2 |
+| PANSS negative: RGH-MD-03 shifts on BL, WPOW; power on `PANSS_NEG_BL / 24` | -1.61, -0.456; 1.23 | Table S2; Eq. 1.9 |
+| PANSS negative: RV | 3.47 -> `addSd` 1.863 | Table S2 |
+| YMRS: `rbase`, `pmax`, TD, WPOW, Emax, EC50 | 32.7, 0.433, 8.41 day, 1.53, 0.250, 62.4 nM | Table 2 (bipolar disorder) |
+| YMRS: TD shifts per baseline point above 32 and for Asian race | 0.385 day, 2.36 day | Table 2; Eq. 2.4 |
+| YMRS: RV | 13.8 -> `addSd` 3.715 | Table 2 |
+| Schizophrenia TEAE logit intercepts | -3.641, -2.78, -2.725, -2.989 | Table S3 |
+| Schizophrenia TEAE slopes / powers / normalisers | 1.247 / 0.4773 / 1.52; 0.787 / 0.626 / 1.52; 0.1644 / 1 / none; 0.7774 / 0.6376 / 1.54 | Table S3; Eqs. 1.10-1.13 |
+| Bipolar TEAE logit intercepts | -3.212, -2.235, -2.25, -2.47 | Table S4 |
+| Bipolar TEAE slopes / powers / normalisers | 1.360 / 0.3814 / 3.42; 0.1447 / 1; 0.0488 / 1; 0.150 / 1 | Table S4; Eqs. 2.5-2.8 |
+| Bipolar nausea/vomiting age slope (centred at 40 years) | -0.0359 per year | Table S4; Eq. 2.7 |
+| Random-effect structure (all variances 0) | additive BL, PLmax, Emax; exponential TD, WPOW, EC50 | Supplementary Material S1 |
+
+# Virtual patients and the PK layer
+
+The efficacy checks below use a typical patient (79 kg, the PK model's
+reference weight) of each sex and race group, weighted by the demographics of the
+relevant efficacy data set. Patients of other races (5.2% and 1.5%) count as
+white, the PK model's reference group. Each patient takes the dose once daily for
+6 weeks, and PKNCA computes the average total concentration over each weekly
+assessment interval (`cav` = interval AUC / interval length) from the molar sum
+of the three analytes.
+
+```{r pk-layer}
+# The typical-value solves below remove every random effect, so rxode2's
+# notices about absent omegas, and the mu-referencing notice for the
+# placebo-only random effects (switched by CAV > 0), carry no information here.
+quiet_rx <- function(expr) {
+  withCallingHandlers(
+    suppressMessages(expr),
+    warning = function(w) {
+      if (grepl("without 'omega'|No omega parameters|non-mu referenced",
+                conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+pk_typ <- quiet_rx(rxode2::zeroRe(rxode2::rxode2(readModelDb("Periclou_2021_cariprazine"))))
+
+# ng/mL per nM, from the molecular weights implied by the Periclou 2021 tables
+# (the same constants the Periclou_2021_cariprazine vignette uses).
+mw <- c(CAR = 0.4274, DCAR = 0.4134, DDCAR = 0.3997)
+
+doses <- c(1.5, 3, 4.5, 6, 9, 12)
+groups <- expand.grid(SEXF = 0:1, race = c("white", "black", "asian"),
+                      dose = doses, stringsAsFactors = FALSE)
+groups$id <- seq_len(nrow(groups))
+
+ndays <- 42
+obs_h <- seq(0, ndays * 24, by = 2)
+events <- dplyr::bind_rows(lapply(groups$id, function(i) {
+  g <- groups[i, ]
+  ev <- rbind(
+    data.frame(id = i, time = seq(0, (ndays - 1) * 24, by = 24), amt = g$dose,
+               rate = -2, evid = 1L, cmt = "depot", dvid = NA_integer_),
+    data.frame(id = i, time = obs_h, amt = NA_real_, rate = NA_real_,
+               evid = 0L, cmt = "central", dvid = 1L)
+  )
+  ev <- ev[order(ev$time, -ev$evid), ]
+  ev$WT <- 79
+  ev$SEXF <- g$SEXF
+  ev$RACE_BLACK <- as.numeric(g$race == "black")
+  ev$RACE_ASIAN <- as.numeric(g$race == "asian")
+  ev$RACE_JAPANESE <- 0
+  ev
+}))
+
+pk <- quiet_rx(rxode2::rxSolve(pk_typ, events, returnType = "data.frame")) |>
+  dplyr::mutate(total = Cc / mw[["CAR"]] + Cc_dcar / mw[["DCAR"]] +
+                  Cc_ddcar / mw[["DDCAR"]]) |>
+  dplyr::left_join(groups, by = "id")
+
+conc_df <- pk |>
+  dplyr::filter(!is.na(total)) |>
+  dplyr::select(id, time, total, treatment = dose)
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::left_join(groups[, c("id", "dose")], by = "id") |>
+  dplyr::select(id, time, amt, treatment = dose)
+
+week_h <- 7 * 24
+intervals <- data.frame(start = seq(0, ndays * 24 - week_h, by = week_h),
+                        end = seq(week_h, ndays * 24, by = week_h), cav = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_df, total ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id),
+  intervals = intervals
+))
+cav_week <- as.data.frame(nca$result) |>
+  dplyr::filter(PPTESTCD == "cav") |>
+  dplyr::transmute(id, dose = treatment, week = end / week_h, cav = PPORRES) |>
+  dplyr::left_join(groups[, c("id", "SEXF", "race")], by = "id")
+stopifnot(nrow(cav_week) == nrow(groups) * ndays / 7, !anyNA(cav_week$cav))
+
+weight_groups <- function(df, pct_white, pct_black, pct_asian, pct_female) {
+  w_race <- c(white = 100 - pct_black - pct_asian, black = pct_black,
+              asian = pct_asian) / 100
+  df |>
+    dplyr::mutate(w = w_race[race] * ifelse(SEXF == 1, pct_female, 100 - pct_female) / 100) |>
+    dplyr::group_by(dose, week) |>
+    dplyr::summarise(cav = sum(w * cav) / sum(w), .groups = "drop")
+}
+cav_scz <- weight_groups(cav_week, 42.7, 34.8, 17.3, 28.6)
+cav_bp <- weight_groups(cav_week, 50.4, 24.4, 23.7, 42.5)
+```
+
+```{r cav-table}
+cav_scz |>
+  dplyr::filter(week %in% c(3, 6)) |>
+  dplyr::mutate(week = paste0("Schizophrenia mix, week ", week)) |>
+  dplyr::bind_rows(cav_bp |> dplyr::filter(week == 3) |>
+                     dplyr::mutate(week = "Bipolar mix, week 3")) |>
+  tidyr::pivot_wider(names_from = week, values_from = cav) |>
+  dplyr::rename("Dose (mg/day)" = dose) |>
+  knitr::kable(digits = 1, caption = "Average total cariprazine concentration (nM) over the last weekly interval, population-weighted typical patients.")
+```
+
+Total exposure is linear in dose, about 16 nM per mg/day after 6 weeks.
+
+# Solving the exposure-response models
+
+The efficacy and safety models have no differential equations: given the
+covariates on each record, they return the score or the probability directly.
+All twelve have their random effects held at zero (the variances are not
+reported), so `zeroRe()` only removes the residual error.
+
+```{r er-helpers}
+er_names <- c(
+  "Periclou_2020_cariprazine_panss", "Periclou_2020_cariprazine_panss_pos",
+  "Periclou_2020_cariprazine_panss_neg", "Periclou_2020_cariprazine_ymrs",
+  paste0("Periclou_2020_cariprazine_", rep(c("schizophrenia", "bipolar"), each = 4), "_",
+         c("akathisia", "eps", "nausea_vomiting", "parkinsonism"))
+)
+er_mods <- lapply(stats::setNames(er_names, er_names), function(name) {
+  quiet_rx(rxode2::zeroRe(rxode2::rxode2(readModelDb(name))))
+})
+solve_er <- function(name, data) {
+  data$evid <- 0L
+  out <- quiet_rx(rxode2::rxSolve(er_mods[[name]], data, returnType = "data.frame"))
+  if (!"id" %in% names(out)) out$id <- data$id[1]
+  cbind(data[, setdiff(names(data), names(out)), drop = FALSE], out)
+}
+```
+
+## Typical PANSS response (Discussion)
+
+The Discussion states that a typical patient (baseline PANSS 95, not in study
+RGH-MD-03) with Cave near the EC50 of 55 nM has a 22.9% reduction in PANSS total
+score after 6 weeks, about 22 points, of which about 17 are attributed to the
+placebo effect and about 5 to cariprazine.
+
+```{r panss-discussion}
+d42 <- data.frame(id = 1:2, time = 42, CAV = c(0, 55), PANSS_BL = 95,
+                  STUDY_RGHMD03 = 0)
+p42 <- solve_er("Periclou_2020_cariprazine_panss", d42)
+bl <- 96.4
+disc <- data.frame(
+  quantity = c("Total reduction (%)", "Total reduction (points)",
+               "Placebo part (points)", "Cariprazine part (points)"),
+  model = c(100 * (1 - p42$panss[2] / bl), bl - p42$panss[2],
+            bl - p42$panss[1], p42$panss[1] - p42$panss[2]),
+  paper = c(22.9, 22, 17, 5)
+)
+disc |>
+  dplyr::rename("Quantity" = quantity, "Model" = model, "Paper" = paper) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  # Same arithmetic as the paper's: a tight bound is correct here.
+  abs(disc$model[1] - 22.9) < 0.05,
+  abs(disc$model[2] - 22) < 0.5,
+  abs(disc$model[3] - 17) < 0.5,
+  abs(disc$model[4] - 5) < 0.5
+)
+```
+
+## Typical YMRS placebo response (Discussion)
+
+A placebo patient starting at a YMRS total score of 54 declines to 42 in 16 days
+if Asian and 14 days if not; one starting at 16 declines to 13 in 3 and 2 days.
+The ratio YMRS / BL does not depend on the baseline parameter, so the time to the
+stated ratio pins TD, its two covariate shifts and WPOW together.
+
+```{r ymrs-discussion}
+grid <- expand.grid(time = seq(0, 25, by = 0.01), RACE_ASIAN = 0:1,
+                    YOUNG_MANIA_RATING_SCALE_BL = c(54, 16))
+grid$id <- as.integer(interaction(grid$RACE_ASIAN, grid$YOUNG_MANIA_RATING_SCALE_BL))
+grid$CAV <- 0
+grid <- grid[order(grid$id, grid$time), ]
+ys <- solve_er("Periclou_2020_cariprazine_ymrs", grid)
+target <- c(`54` = 42 / 54, `16` = 13 / 16)
+reach <- ys |>
+  dplyr::mutate(ratio = ymrs / 32.7,
+                goal = target[as.character(YOUNG_MANIA_RATING_SCALE_BL)]) |>
+  dplyr::filter(ratio <= goal) |>
+  dplyr::group_by(YOUNG_MANIA_RATING_SCALE_BL, RACE_ASIAN) |>
+  dplyr::summarise(days_model = min(time), .groups = "drop") |>
+  dplyr::arrange(YOUNG_MANIA_RATING_SCALE_BL, RACE_ASIAN) |>
+  # Rows: baseline 16 non-Asian, 16 Asian, 54 non-Asian, 54 Asian.
+  dplyr::mutate(days_paper = c(2, 3, 14, 16))
+reach |>
+  dplyr::rename("Baseline YMRS" = YOUNG_MANIA_RATING_SCALE_BL, "Asian" = RACE_ASIAN,
+                "Days (model)" = days_model, "Days (paper)" = days_paper) |>
+  knitr::kable(digits = 2)
+stopifnot(nrow(reach) == 4, all(abs(reach$days_model - reach$days_paper) < 1))
+```
+
+## Placebo-adjusted efficacy by dose (Tables S5 and S6; Figures 2 and 4)
+
+Tables S5 and S6 give the placebo-adjusted change in PANSS total score at week 6
+and in YMRS total score at week 3 for doses of 1.5-12 mg/day. The dose maps to
+"the mean Cave at each dose level predicted by the population PK model", which
+the paper does not print. Two checks follow.
+
+First, without any PK layer: the Cave that reproduces each tabulated change
+through the packaged model should be proportional to dose, because cariprazine
+exposure is linear. A mis-transcribed EC50, Hill coefficient, Emax or placebo
+term would bend the implied Cave-per-mg across doses.
+
+```{r implied-cave}
+s5 <- data.frame(dose = doses, change = c(-1.65, -4.49, -6.39, -7.46, -8.42, -8.81))
+s6 <- data.frame(dose = doses, change = c(-2.10, -3.34, -4.16, -4.74, -5.51, -6.00))
+
+# Placebo-adjusted change for a vector of Cave values: the first record is the
+# placebo patient, the rest are cariprazine patients at each Cave.
+panss_adj <- function(cav) {
+  d <- data.frame(id = seq_len(length(cav) + 1), time = 42, CAV = c(0, cav),
+                  PANSS_BL = 95, STUDY_RGHMD03 = 0)
+  p <- solve_er("Periclou_2020_cariprazine_panss", d)$panss
+  p[-1] - p[1]
+}
+ymrs_adj <- function(cav) {
+  d <- data.frame(id = seq_len(length(cav) + 1), time = 21, CAV = c(0, cav),
+                  YOUNG_MANIA_RATING_SCALE_BL = 32, RACE_ASIAN = 0)
+  p <- solve_er("Periclou_2020_cariprazine_ymrs", d)$ymrs
+  p[-1] - p[1]
+}
+implied <- function(f, change) {
+  stats::uniroot(function(cv) f(cv) - change, c(1e-3, 2000), tol = 1e-6)$root
+}
+s5$cav_implied <- vapply(s5$change, function(x) implied(panss_adj, x), numeric(1))
+s6$cav_implied <- vapply(s6$change, function(x) implied(ymrs_adj, x), numeric(1))
+impl <- dplyr::bind_rows(
+  dplyr::mutate(s5, table = "S5 (PANSS, week 6)"),
+  dplyr::mutate(s6, table = "S6 (YMRS, week 3)")
+) |>
+  dplyr::mutate(per_mg = cav_implied / dose)
+impl |>
+  dplyr::select(table, dose, change, cav_implied, per_mg) |>
+  dplyr::rename("Table" = table, "Dose (mg/day)" = dose, "Published change" = change,
+                "Implied Cave (nM)" = cav_implied, "Implied Cave per mg (nM)" = per_mg) |>
+  knitr::kable(digits = 2)
+cv_per_mg <- impl |>
+  dplyr::group_by(table) |>
+  dplyr::summarise(cv = 100 * stats::sd(per_mg) / mean(per_mg), mean_per_mg = mean(per_mg))
+cv_per_mg |>
+  dplyr::rename("Table" = table, "CV of Cave per mg (%)" = cv,
+                "Mean Cave per mg (nM)" = mean_per_mg) |>
+  knitr::kable(digits = 2)
+# The table prints changes to 0.01 points; at 1.5 mg that rounding alone moves
+# the implied Cave by about 0.5%.
+stopifnot(all(cv_per_mg$cv < 2))
+```
+
+The implied Cave is `r round(cv_per_mg$mean_per_mg[1], 1)` nM per mg/day for
+Table S5 and `r round(cv_per_mg$mean_per_mg[2], 1)` nM per mg/day for Table S6,
+constant across the dose range to within table rounding.
+
+Second, with the PK layer: the population-weighted typical Cave from the
+Periclou 2021 model in place of the unprinted mean Cave.
+
+```{r efficacy-forward}
+cav6 <- cav_scz |> dplyr::filter(week == 6)
+cav3 <- cav_bp |> dplyr::filter(week == 3)
+fwd <- dplyr::bind_rows(
+  data.frame(table = "S5 (PANSS, week 6)", dose = doses, published = s5$change,
+             cav = cav6$cav, simulated = panss_adj(cav6$cav)),
+  data.frame(table = "S6 (YMRS, week 3)", dose = doses, published = s6$change,
+             cav = cav3$cav, simulated = ymrs_adj(cav3$cav))
+) |>
+  dplyr::mutate(pct_diff = 100 * (simulated - published) / published)
+fwd |>
+  dplyr::rename("Table" = table, "Dose (mg/day)" = dose, "PK-layer Cave (nM)" = cav,
+                "Published change" = published, "Simulated change" = simulated,
+                "Difference (%)" = pct_diff) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  # Deterministic typical-value solve; the residual gap is the difference
+  # between a population-weighted typical Cave and the paper's mean Cave.
+  abs(median(fwd$pct_diff)) < 10,
+  max(abs(fwd$pct_diff)) < 15
+)
+```
+
+```{r fig2-fig4, fig.height = 4}
+curve_df <- dplyr::bind_rows(
+  data.frame(endpoint = "PANSS total, week 6 (Figure 2)", cav = seq(0, 250, by = 2.5)) |>
+    dplyr::mutate(change = panss_adj(cav)),
+  data.frame(endpoint = "YMRS total, week 3 (Figure 4)", cav = seq(0, 250, by = 2.5)) |>
+    dplyr::mutate(change = ymrs_adj(cav))
+)
+ref_lines <- dplyr::bind_rows(
+  data.frame(endpoint = "PANSS total, week 6 (Figure 2)", cav = cav6$cav),
+  data.frame(endpoint = "YMRS total, week 3 (Figure 4)", cav = cav3$cav)
+)
+ggplot(curve_df, aes(cav, change)) +
+  geom_vline(data = ref_lines, aes(xintercept = cav), colour = "grey60", linetype = "dashed") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Average total cariprazine concentration, Cave (nM)",
+       y = "Change from placebo (points)",
+       caption = "Replicates Figures 2 and 4 of Periclou 2020 (typical value; dashed lines: PK-layer Cave at 1.5-12 mg/day).") +
+  theme_bw()
+```
+
+## PANSS time course by dose (Figure 1)
+
+```{r panss-time, fig.height = 4}
+weeks <- 0:6
+traj_in <- tidyr::expand_grid(dose = c(0, 3, 6), week = weeks) |>
+  dplyr::left_join(cav_scz, by = c("dose", "week")) |>
+  dplyr::mutate(CAV = ifelse(is.na(cav), 0, cav), time = 7 * week,
+                id = as.integer(factor(dose)), PANSS_BL = 95, STUDY_RGHMD03 = 0,
+                PANSS_POS_BL = 26, PANSS_NEG_BL = 24) |>
+  # rxode2 matches data columns to covariates case-insensitively, so the
+  # lower-case `cav` would collide with `CAV`.
+  dplyr::select(-cav) |>
+  dplyr::arrange(id, time) |>
+  as.data.frame()
+traj <- dplyr::bind_rows(
+  solve_er("Periclou_2020_cariprazine_panss", traj_in) |>
+    dplyr::transmute(dose, time, score = panss, scale = "PANSS total"),
+  solve_er("Periclou_2020_cariprazine_panss_pos", traj_in) |>
+    dplyr::transmute(dose, time, score = PANSS_pos, scale = "PANSS positive"),
+  solve_er("Periclou_2020_cariprazine_panss_neg", traj_in) |>
+    dplyr::transmute(dose, time, score = PANSS_neg, scale = "PANSS negative")
+)
+ggplot(traj, aes(time, score, colour = factor(dose))) +
+  geom_line() + geom_point() +
+  facet_wrap(~scale, scales = "free_y") +
+  labs(x = "Time since baseline (days)", y = "Typical score", colour = "Dose (mg/day)",
+       caption = "Typical-value trajectories; compare the medians of Figure 1c-d.") +
+  theme_bw()
+stopifnot(!anyNA(traj$score))
+```
+
+# Adverse-event probability models (Figures S3 and S5; Tables S5 and S6)
+
+Each TEAE model gives the probability of at least one occurrence as a function of
+TCave alone (and age for nausea and/or vomiting in bipolar mania, evaluated here
+at the 40-year centring value).
+
+```{r ae-curves, fig.height = 5.5}
+ae_models <- data.frame(
+  model = c(paste0("Periclou_2020_cariprazine_schizophrenia_",
+                   c("akathisia", "eps", "nausea_vomiting", "parkinsonism")),
+            paste0("Periclou_2020_cariprazine_bipolar_",
+                   c("akathisia", "eps", "nausea_vomiting", "parkinsonism"))),
+  output = rep(c("prob_akathisia", "prob_eps_no_akathisia", "prob_nausea_vomiting",
+                 "prob_parkinsonism"), 2),
+  population = rep(c("Schizophrenia (Figure S3)", "Bipolar mania (Figure S5)"), each = 4),
+  endpoint = rep(c("Akathisia", "EPS without akathisia or restlessness",
+                   "Nausea and/or vomiting", "Parkinsonism cluster"), 2)
+)
+tc_grid <- seq(0, 20, by = 0.1)
+ae_prob <- function(i, tc) {
+  d <- data.frame(id = seq_along(tc), time = 0, CAV_TIME_SCALED = tc, AGE = 40)
+  solve_er(ae_models$model[i], d)[[ae_models$output[i]]]
+}
+ae_curves <- dplyr::bind_rows(lapply(seq_len(nrow(ae_models)), function(i) {
+  data.frame(ae_models[i, ], tcave = tc_grid, prob = ae_prob(i, tc_grid))
+}))
+ggplot(ae_curves, aes(tcave, prob, colour = population)) +
+  geom_line() +
+  facet_wrap(~endpoint) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "TCave (nM/day)", y = "Model-predicted probability", colour = NULL,
+       caption = "Replicates the model curves of Figures S3 and S5 of Periclou 2020.") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The placebo probabilities are the expit of the intercepts:
+
+```{r ae-placebo}
+ae_models$placebo <- vapply(seq_len(nrow(ae_models)), function(i) ae_prob(i, 0), numeric(1))
+intercepts <- c(-3.641, -2.78, -2.725, -2.989, -3.212, -2.235, -2.25, -2.47)
+stopifnot(all(abs(ae_models$placebo - plogis(intercepts)) < 1e-10))
+ae_models |>
+  dplyr::select(population, endpoint, placebo) |>
+  dplyr::rename("Population" = population, "Endpoint" = endpoint,
+                "Probability on placebo" = placebo) |>
+  knitr::kable(digits = 4)
+```
+
+Tables S5 and S6 give the placebo-adjusted probabilities at the median observed
+TCave of each dose group, but not the TCave values themselves, so they cannot be
+reproduced forward. The TCave that each published probability implies through
+the packaged model is shown instead. The probabilities are printed to two
+decimals, so the implied values are coarse, but within each dose group the four
+endpoints imply similar TCave values (each endpoint has its own landmark day, so
+they need not be equal). A mis-transcribed slope, power or normaliser would
+separate one endpoint from the other three. All values lie inside the
+0-20 nM/day range of Figures S3 and S5.
+
+```{r ae-implied}
+s5_ae <- rbind(c(0.03, 0.03, 0.01, 0.03), c(0.06, 0.06, 0.02, 0.05),
+               c(0.07, 0.08, 0.03, 0.07), c(0.10, 0.12, 0.04, 0.10),
+               c(0.16, 0.19, 0.07, 0.15), c(0.18, 0.21, 0.08, 0.18))
+s6_ae <- rbind(c(0.08, 0.03, 0.01, 0.03), c(0.11, 0.07, 0.02, 0.06),
+               c(0.09, 0.05, 0.02, 0.04), c(0.11, 0.07, 0.02, 0.06),
+               c(0.18, 0.17, 0.05, 0.16), c(0.18, 0.18, 0.05, 0.16))
+implied_tc <- function(i, adj) {
+  goal <- ae_models$placebo[i] + adj
+  stats::uniroot(function(tc) ae_prob(i, tc) - goal, c(0, 200), tol = 1e-6)$root
+}
+tc_tab <- dplyr::bind_rows(lapply(seq_len(nrow(ae_models)), function(i) {
+  tab <- if (i <= 4) s5_ae else s6_ae
+  adj <- tab[, ((i - 1) %% 4) + 1]
+  data.frame(population = ae_models$population[i], endpoint = ae_models$endpoint[i],
+             dose = doses, tcave = vapply(adj, function(a) implied_tc(i, a), numeric(1)))
+}))
+tc_tab |>
+  tidyr::pivot_wider(names_from = dose, values_from = tcave, names_prefix = "mg_") |>
+  dplyr::rename("Population" = population, "Endpoint" = endpoint, "1.5 mg" = mg_1.5,
+                "3 mg" = mg_3, "4.5 mg" = mg_4.5, "6 mg" = mg_6, "9 mg" = mg_9,
+                "12 mg" = mg_12) |>
+  knitr::kable(digits = 2, caption = "TCave (nM/day) implied by the placebo-adjusted probabilities of Tables S5 and S6.")
+stopifnot(all(tc_tab$tcave > 0), all(tc_tab$tcave < 20))
+```
+
+# Assumptions and deviations
+
+- **Between-subject variances.** Table 2 and Table S2 report fixed effects and
+  the residual only. The random-effect structure of the control streams
+  (Supplementary Material S1) is kept, with every variance fixed to 0, so the
+  packaged models are typical-value models. The placebo-only random effects (on
+  PLmax, TD and WPOW) are switched off on records with `CAV > 0`, as in the
+  control streams.
+- **Residual error.** The tabulated 'RV' (36.7, 13.8, 4.60, 3.47) is read as the
+  NONMEM additive SIGMA, a variance: the control-stream initial estimates are 40
+  and 16, and an SD of 36.7 PANSS points would exceed the whole placebo
+  response. `addSd` is its square root.
+- **Race terms in the TEAE control streams.** Supplementary Material S1 prints
+  some of the TEAE control streams with Asian (and, for parkinsonism in bipolar
+  mania, black and other race) shifts on the logit. Neither the final equations
+  (1.10-1.13, 2.5-2.8) nor Tables S3 and S4 contain a race term or a value for
+  one, so they are not part of the packaged models.
+- **TEAE residual.** The TEAE models are logistic regressions with a Bernoulli
+  likelihood. A fixed additive SD of 0.001 on the probability output is a
+  placeholder that gives the model an error term; it is not a published value.
+- **Exposure covariates.** `CAV` and `CAV_TIME_SCALED` must be supplied as data.
+  The paper derived them from individual predictions of its PK model; this
+  vignette derives `CAV` from the typical-value Periclou 2021 model with
+  population-weighted sex and race groups at 79 kg. The paper's mean Cave per
+  dose is not printed, so the forward check against Tables S5 and S6 carries the
+  difference between the two exposure summaries (a few percent).
+- **Molar sum.** The three analytes are converted with molecular weights of
+  427.4, 413.4 and 399.7 g/mol, the values implied by the Periclou 2021 tables
+  (the didesmethyl metabolite's formula weight is 399.4 g/mol; the difference is
+  0.1% of total exposure).
+- **Errata.** No erratum or correction for this article was found in Europe PMC
+  or on the journal site as of 2026-12-07.

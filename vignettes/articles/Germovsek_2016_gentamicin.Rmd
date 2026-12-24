@@ -38,9 +38,12 @@ This vignette validates the packaged `Germovsek_2016_gentamicin` model against
 the DDMORE Foundation Model Repository entry **DDMODEL00000238**, the source
 from which it was extracted, by a self-consistency check: re-simulate the
 bundle's shipped event table and confirm the typical-value trajectory matches
-the bundle's NONMEM listing and shipped concentrations. The publication
-supplies the population description below (its Table 1); it reports no
-population Cmax or AUC summaries to compare against (see the NCA section).
+the bundle's NONMEM listing and shipped concentrations. It then compares the
+model with the publication: the population description below (its Table 1),
+the typical-infant clearance and volume, the terminal half-life and the
+covariate-function values that the Discussion prints (see "Comparison against
+the publication"). The publication reports no population Cmax or AUC summaries
+to compare against (see the NCA section).
 
 # Population
 
@@ -350,6 +353,184 @@ data set, against the observed peak and the non-compartmental AUC0-t. They evalu
 the model as a therapeutic-drug-monitoring tool and have no counterpart in a
 population simulation.
 
+# Comparison against the publication
+
+The Discussion of Germovsek 2016 prints typical-subject values computed from
+the final model. The chunk below solves the packaged model (no random effects)
+for one observation per subject and reads the individual parameters from the
+solve, so every covariate function is the model's own code. The terminal
+half-life is `log(2)` over the smallest eigenvalue of the 3-compartment rate
+matrix built from the solved micro-constants.
+
+* Typical infant of the model-building data set: WT 2.12 kg, PMA 33.0 weeks,
+  PNA 5.4 days, measured serum creatinine (MSCr) 78 umol/L, typical-for-PMA
+  creatinine (TSCr) 71.4 umol/L; CL 0.077 L/h and V 0.80 L.
+* Typical neonate of the evaluation data set: WT 2.0 kg, PMA 34.9 weeks, PNA
+  6 days, MSCr 47.0 umol/L, TSCr 66.4 umol/L; CL 0.10 L/h, V 0.78 L and
+  terminal half-life 189.7 h.
+
+The model computes TSCr from equation 3 (`-2.8488 * PMA + 166.48`), which
+gives 72.5 umol/L at 33.0 weeks and 67.1 umol/L at 34.9 weeks rather than the
+printed 71.4 and 66.4. Each subject is therefore solved twice: with the
+printed MSCr, and with MSCr rescaled so that MSCr / TSCr equals the paper's
+printed ratio (the row labelled "paper ratio"). The bundle's `.mod` reads
+TCREA from a data column whose header comment gives equation 3, and its
+simulated data set carries 72.47 umol/L at PMA 33 weeks, the equation 3 value;
+the printed 71.4 and 66.4 are probably medians of the per-record TCREA column
+rather than TCREA at the median PMA, but the paper does not say.
+
+```{r paper-typical}
+pt <- tibble::tribble(
+  ~subject,                   ~WT,  ~PMA, ~PNA, ~MSCr, ~TSCr_paper, ~cl_paper, ~vc_paper, ~thalf_paper,
+  "model-building infant",    2.12, 33.0, 5.4,  78,    71.4,        0.077,     0.80,      NA,
+  "evaluation neonate",       2.0,  34.9, 6,    47.0,  66.4,        0.10,      0.78,      189.7
+)
+pt <- bind_rows(
+  pt |> mutate(creat = "printed MSCr", CREAT = MSCr),
+  pt |> mutate(
+    creat = "paper ratio",
+    CREAT = MSCr / TSCr_paper * (-2.8488 * PMA + 166.48)
+  )
+) |>
+  mutate(id = seq_len(n()))
+
+pt_events <- pt |>
+  transmute(
+    id, time = 1, evid = 0L, amt = 0, WT,
+    PAGE = PMA / 4.345, PNA = PNA / 30.4375, CREAT
+  )
+
+pt_sim <- rxode2::rxSolve(mod_typical, events = pt_events) |>
+  as.data.frame()
+stopifnot(nrow(pt_sim) == nrow(pt))
+
+terminal_half_life <- function(kel, k12, k21, k13, k31) {
+  rate_matrix <- matrix(
+    c(-(kel + k12 + k13), k21,  k31,
+      k12,               -k21,  0,
+      k13,                0,   -k31),
+    nrow = 3, byrow = TRUE
+  )
+  log(2) / min(-Re(eigen(rate_matrix)$values))
+}
+pt_sim$thalf <- mapply(
+  terminal_half_life,
+  pt_sim$kel, pt_sim$k12, pt_sim$k21, pt_sim$k13, pt_sim$k31
+)
+
+pt_cmp <- pt |>
+  select(id, subject, creat, cl_paper, vc_paper, thalf_paper) |>
+  left_join(pt_sim |> select(id, cl, vc, thalf, tcrea), by = "id") |>
+  mutate(
+    cl_pct  = 100 * (cl / cl_paper - 1),
+    vc_pct  = 100 * (vc / vc_paper - 1),
+    thalf_pct = 100 * (thalf / thalf_paper - 1)
+  )
+
+knitr::kable(
+  pt_cmp |>
+    select(subject, creat, tcrea, cl_paper, cl, cl_pct, vc_paper, vc, vc_pct,
+           thalf_paper, thalf, thalf_pct),
+  digits = c(0, 0, 1, 3, 4, 1, 2, 3, 1, 1, 1, 1),
+  col.names = c("Subject", "Creatinine input", "Model TSCr (umol/L)",
+                "CL paper (L/h)", "CL model (L/h)", "CL diff (%)",
+                "V paper (L)", "V model (L)", "V diff (%)",
+                "t1/2 paper (h)", "t1/2 model (h)", "t1/2 diff (%)"),
+  caption = paste(
+    "Germovsek 2016 Discussion typical-subject values against the packaged",
+    "model. The printed CL and V carry two significant figures."
+  )
+)
+```
+
+```{r paper-typical-assert}
+build <- pt_cmp |> filter(subject == "model-building infant")
+evalu <- pt_cmp |> filter(subject == "evaluation neonate")
+stopifnot(
+  # Deterministic typical-value solves; the bounds cover the rounding of the
+  # printed values (0.077 +/- 0.0005 is +/- 0.65%; 0.80 +/- 0.005 is +/- 0.63%).
+  abs(build$cl_pct[build$creat == "paper ratio"]) < 1,
+  abs(build$cl_pct[build$creat == "printed MSCr"]) < 1.5,
+  all(abs(build$vc_pct) < 1),
+  # Terminal half-life of the evaluation neonate; measured -0.7% for both rows.
+  all(abs(evalu$thalf_pct) < 2)
+)
+```
+
+For the model-building infant the packaged model reproduces the printed CL
+and V to within their rounding. With the printed MSCr the model's own TSCr
+(72.5 rather than 71.4 umol/L) moves CL by 0.2%, which crosses the rounding
+boundary (0.0776 L/h prints as 0.078); with the printed ratio it gives
+0.0774 L/h. For the evaluation neonate the model reproduces the printed
+terminal half-life of 189.7 h to within 1%, but gives CL 0.095 L/h and V
+0.757 L against the printed 0.10 L/h and 0.78 L. Equation 7 evaluated by hand
+with the Table 2 estimates at the printed covariates gives the same 0.095 L/h
+and 0.757 L (V = 26.5 x 2.0 / 70), so these two printed values are not the
+equation 7 typical values at the covariates the paper lists for that neonate;
+the packaged model is not the source of the difference. They are not asserted.
+
+The Discussion also states three covariate-function values, checked below on
+the model's own expressions:
+
+* the postnatal-age function `PNA / (PNA50 + PNA)` is 37% of the adult value
+  on the first day of life (PNA = 1 day, the paper counting the day of birth
+  as day 1) and reaches 95% by the end of the first month;
+* an observed creatinine of 70 umol/L against a typical 60 umol/L lowers
+  clearance by 2%.
+
+```{r paper-covariate-functions}
+p50 <- unname(mod_typical$theta["p50_pna"])
+e_creat <- unname(mod_typical$theta["e_creat_cl"])
+fn_cmp <- tibble::tibble(
+  statement = c("PNA function, day 1 (%)",
+                "PNA function, day 31 (%)",
+                "CL change, MSCr 70 vs TSCr 60 (%)"),
+  paper = c(37, 95, -2),
+  model = c(100 * 1 / (p50 + 1),
+            100 * 31 / (p50 + 31),
+            100 * ((70 / 60)^e_creat - 1))
+)
+knitr::kable(fn_cmp, digits = 2,
+             caption = "Covariate-function values stated in the Germovsek 2016 Discussion.")
+stopifnot(all(round(fn_cmp$model) == fn_cmp$paper))
+```
+
+No figure of the publication is reproduced. Figure 1 (observed versus
+population-predicted concentrations and conditional weighted residuals) and
+Figure 2 (visual predictive checks) are drawn on the individual dosing,
+sampling and covariate records of the two data sets, which are not published;
+Figure 3 compares prediction errors of this and earlier published models in
+the evaluation data set.
+
+## Publication versus the DDMORE bundle
+
+The model is encoded from the bundle; the publication's equations and Table 2
+agree with it except for the following, none of which changes the model:
+
+- **Rounding.** Equation 3 prints the TSCr slope as -2.849; the bundle (and
+  the model) uses -2.8488. Table 2 prints Q2 as 0.27 L/h/70 kg and the
+  additive residual variance as 0.016; the bundle carries 0.271 and 0.0164.
+  Every other Table 2 estimate (CL 6.21, V 26.5, Q 2.15, V2 21.2, V3 148,
+  theta_SCr -0.13, PNA50 1.70 days, the CL/V omega block 0.175 / 0.116 /
+  0.112, omega V2 0.132, omega V3 0.177, proportional residual variance 0.036)
+  equals the model value. Table 2 reports the omegas and sigmas as variances
+  (its %CV column is the square root of the value).
+- **IIV on Q.** Equation 7 writes `Q = theta_Q * (WT/70)^0.75 * exp(eta_Q)`,
+  but Table 2 lists no IIV on Q, and the bundle fixes that eta to zero. The
+  model, like Table 2 and the bundle, has no IIV on Q.
+- **IOV on CL.** Equation 7 includes an inter-occasion term kappa_CL with
+  variance 0.014 (Table 2; 0.0141 in the bundle). The model omits it (see
+  "Assumptions and deviations").
+- **Time-varying covariates.** The paper's final model interpolates PNA and
+  serum creatinine linearly between records (Results); see the
+  "Time-varying covariate compartments dropped" note below.
+- **Internal inconsistencies of the publication** (not model differences):
+  the printed TSCr values in the Discussion (71.4 and 66.4 umol/L) differ from
+  equation 3 at the printed PMAs (72.5 and 67.1 umol/L); the printed CL and V
+  of the evaluation neonate do not follow from equation 7 (above); and the
+  Abstract gives the standard error of V as 0.6 L/70 kg against 1.11 in
+  Table 2.
+
 # Assumptions and deviations
 
 - **Parameter values come from the bundle's `Output_real_run35b.lst`
@@ -419,11 +600,12 @@ population simulation.
   in `$PK` / `$DES`.** They are not declared as covariates in the
   packaged model.
 
-- **Validation strategy is the self-consistency check.** The publication
-  reports no NCA summaries, so the PKNCA values shown above are
-  informational. Its goodness-of-fit plots and visual predictive check
-  (Figures 1 and 2) are drawn on the individual study data, which are not
-  available, and are not reproduced here.
+- **Validation strategy.** The self-consistency check against the bundle,
+  plus the typical-subject and covariate-function values of the publication's
+  Discussion. The publication reports no NCA summaries, so the PKNCA values
+  shown above are informational. Its goodness-of-fit plots and visual
+  predictive check (Figures 1 and 2) are drawn on the individual study data,
+  which are not available, and are not reproduced here.
 
 - **Virtual cohort kept inside the covariate domain.** Germovsek et al.
   state that the model applies to neonates with PMA < 44 weeks or to term

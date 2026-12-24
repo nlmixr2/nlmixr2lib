@@ -1,0 +1,364 @@
+---
+title: "Tulathromycin PK/PD against Actinobacillus pleuropneumoniae in a peristaltic pump model (Wang 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tulathromycin PK/PD against Actinobacillus pleuropneumoniae in a peristaltic pump model (Wang 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Wang 2024 studies **tulathromycin**, a veterinary macrolide, against
+*Actinobacillus pleuropneumoniae* (APP), the cause of porcine
+pleuropneumonia, in a peristaltic pump infection model whose dilution rate
+reproduces the 142 h terminal half-life of tulathromycin in pig lung. Eight
+single concentrations spanning the mutant selection window (0 to 44.8 ug/mL)
+were added at time 0 and the bacteria were followed for 168 h. The maximum
+change in the count over 168 h (`I`, log10 CFU/mL) was related to three PK/PD
+indices with an inhibitory sigmoid Emax model fitted in WinNonlin.
+
+| Model file | What it is | Source |
+|---|---|---|
+| `Wang_2024_tulathromycin_aucmic` | Sigmoid Emax, I vs AUC168h/MIC99 (the paper's selected index) | Methods equation, Table 3 |
+| `Wang_2024_tulathromycin_cmaxmic` | Same equation, I vs Cmax/MIC99 | Methods equation, Figure 5 (parameters not printed; read from the figure) |
+
+The pump concentrations were analysed only non-compartmentally (Table 1), so
+there is no PK model to package. Exposure enters each model as a covariate,
+`AUC_TULATHROMYCIN_INVITRO` or `CMAX_TULATHROMYCIN_INVITRO`, divided by the
+model parameter `mic` (the MIC99, 1.4 ug/mL). The output `Cc` is the
+predicted effect `I` in log10 CFU/mL (negative = reduction). The third index,
+%T > MIC99 (R2 = 0.8168), was fitted too, but neither its parameters nor its
+curve were published, so it is not packaged.
+
+* Article: <https://doi.org/10.3389/fvets.2024.1407907>
+* No erratum or correction was found on Europe PMC (checked 2026-12-09).
+
+```{r models}
+mod_auc <- rxode2::rxode2(readModelDb("Wang_2024_tulathromycin_aucmic"))
+mod_cmax <- rxode2::rxode2(readModelDb("Wang_2024_tulathromycin_cmaxmic"))
+```
+
+# Population
+
+There are no subjects: the system is the APP standard strain CVCC259 in
+tryptic soy broth with 4% fetal bovine serum and 1% NAD. On Mueller-Hinton
+agar the tulathromycin MIC is 2 ug/mL, the MIC99 1.4 ug/mL and the mutant
+prevention concentration 44.8 ug/mL, so the mutant selection window is
+1.4-44.8 ug/mL. A culture of about 10^8 CFU/mL in a 10 mL dialysis tube sat in
+the central chamber, and each concentration group (0, 0.7, 1.4, 2.8, 5.6,
+11.2, 22.4 and 44.8 ug/mL) was run in triplicate with counts and HPLC-MS/MS
+concentrations at 0-168 h. The measured half-lives were 133.9-158.7 h
+(Table 1). The model is fitted to the eight group means of Table 2.
+
+No covariates other than the exposure enter either model, so no virtual
+cohort is needed. Every simulation below is a deterministic typical-value
+solve.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Sigmoid Emax equation | `I = Imax - (Imax - I0)*Ce^N/(Ce^N + IC50^N)` | Methods, PK/PD analysis |
+| `e0` (paper's Imax), AUC model | 1.04 log10 CFU/mL | Table 3 |
+| `imax` (paper's Imax - I0, sign reversed), AUC model | 12.22 log10 CFU/mL | Table 3 |
+| `ec50` (IC50), AUC model | 450.92 h | Table 3 |
+| `hill` (N), AUC model | 0.43 | Table 3 |
+| Targets I = 0 / -3 / -4, AUC model | 1.80 / 87.42 / 198.00 h | Table 3; Results, PK/PD integration |
+| `e0`, `imax`, `ec50`, `hill`, Cmax model | 1.037, 10.95, 3.059, 0.4712 | Figure 5, read by the maintainers (below) |
+| `mic` (MIC99) | 1.4 ug/mL | Results, MIC, MIC99, MPCpr, and MPC |
+| AUC168h and Cmax per group | 57.68-3489.91 h*ug/mL; 0.78-46.37 ug/mL | Table 1 |
+| Indices and effect per group | -- | Table 2 |
+| R2 of the fits | 0.9867 (AUC), 0.9826 (Cmax), 0.8168 (%T > MIC99) | Results, PK/PD integration; Figures 4-5 |
+| Pump half-life setting | 142 h | Methods, PPIM establishment |
+
+# Checks on the source
+
+## The index denominator is the MIC99
+
+Dividing the Table 1 exposures by the MIC99 (1.4 ug/mL) reproduces every
+Table 2 index (AUC to 0.01 h, Cmax to 0.01), which confirms that the model's `mic` is the MIC99 and not the
+MIC of 2 ug/mL.
+
+```{r table2}
+tab <- tibble::tribble(
+  ~group, ~cmax, ~auc168, ~pub_cmaxmic, ~pub_aucmic, ~I,
+  0, 0, 0, 0, 0, 1.04,
+  0.7, 0.78, 57.68, 0.56, 41.20, -1.88,
+  1.4, 1.23, 125.01, 0.88, 89.29, -3.82,
+  2.8, 2.60, 243.64, 1.85, 174.03, -3.37,
+  5.6, 5.19, 499.60, 3.70, 356.86, -4.48,
+  11.2, 10.93, 868.48, 7.81, 620.34, -5.51,
+  22.4, 22.67, 1995.88, 16.19, 1425.63, -7.05,
+  44.8, 46.37, 3489.91, 33.12, 2492.79, -6.95
+) |>
+  dplyr::mutate(cmaxmic = cmax / 1.4, aucmic = auc168 / 1.4)
+
+tab |>
+  dplyr::transmute(
+    group,
+    cmaxmic = sprintf("%.2f (%.2f)", cmaxmic, pub_cmaxmic),
+    aucmic = sprintf("%.2f (%.2f)", aucmic, pub_aucmic)
+  ) |>
+  dplyr::rename(
+    "Group (ug/mL)" = group,
+    "Cmax/MIC99" = cmaxmic,
+    "AUC168h/MIC99 (h)" = aucmic
+  ) |>
+  knitr::kable(caption = "Table 1 exposures divided by 1.4 ug/mL; Table 2 values in parentheses.")
+
+stopifnot(
+  # Table 2 Cmax ratios are means of replicate ratios, so they can differ
+  # from the ratio of the Table 1 means in the second decimal.
+  all(abs(tab$cmaxmic - tab$pub_cmaxmic) < 0.01),
+  all(abs(tab$aucmic - tab$pub_aucmic) < 0.006)
+)
+```
+
+## Reading the Table 3 labels and signs
+
+The Methods text calls Imax the maximum effect and I0 the change in the
+drug-free control, but Table 3 gives Imax = 1.04, which is the control change
+of Table 2, and prints the span row as `Imax - I0 = -12.22`. Substituting that
+literally into the printed equation would make the count rise with exposure.
+The packaged form is `I = e0 - imax * f` with `e0 = 1.04` and `imax = 12.22`,
+which falls from +1.04 towards -11.18. Two independent checks fix this
+reading: it reproduces the paper's own three target indices (below), and it
+lies on the fitted line of Figure 4.
+
+```{r targets}
+target_index <- function(E, e0, imax, ec50, hill) {
+  f <- (e0 - E) / imax
+  ec50 * (f / (1 - f))^(1 / hill)
+}
+ip <- as.list(mod_auc$theta)
+targets <- tibble::tibble(
+  effect = c("Bacteriostatic (I = 0)", "Bactericidal (I = -3)", "Eradication (I = -4)"),
+  E = c(0, -3, -4),
+  published = c(1.80, 87.42, 198.00)
+) |>
+  dplyr::mutate(
+    packaged = target_index(E, ip$e0, exp(ip$limax), exp(ip$lec50), exp(ip$lhill))
+  )
+targets |>
+  dplyr::select(effect, published, packaged) |>
+  dplyr::mutate(packaged = round(packaged, 2)) |>
+  dplyr::rename(
+    "Effect" = effect,
+    "Published AUC168h/MIC99 (h)" = published,
+    "Packaged model (h)" = packaged
+  ) |>
+  knitr::kable(caption = "Table 3 target indices against the packaged AUC model.")
+stopifnot(all(abs(targets$packaged - targets$published) < 0.01))
+```
+
+## Parameters of the Cmax/MIC99 fit (Figure 5)
+
+Wang 2024 draws the fitted Cmax/MIC99 curve in Figure 5 but prints no
+parameters for it. An unweighted least-squares fit of the printed equation to
+the eight Table 2 group means is the fit the paper performed: applied to the
+AUC168h/MIC99 column it returns the Table 3 parameters to their printed
+precision. The same fit on the Cmax/MIC99 column gives the values packaged in
+`Wang_2024_tulathromycin_cmaxmic`.
+
+```{r refit}
+sig <- function(x, e0, imax, ec50, hill) e0 - imax * x^hill / (x^hill + ec50^hill)
+lower <- c(e0 = -5, imax = 0.1, ec50 = 1e-3, hill = 0.05)
+fit_auc <- nls(
+  I ~ sig(pub_aucmic, e0, imax, ec50, hill),
+  data = tab, algorithm = "port", lower = lower,
+  start = list(e0 = 1, imax = 12, ec50 = 450, hill = 0.5)
+)
+fit_cmax <- nls(
+  I ~ sig(pub_cmaxmic, e0, imax, ec50, hill),
+  data = tab, algorithm = "port", lower = lower,
+  start = list(e0 = 1, imax = 12, ec50 = 5, hill = 0.5)
+)
+cp <- as.list(mod_cmax$theta)
+refit <- tibble::tibble(
+  parameter = c("e0", "imax", "ec50", "hill"),
+  table3 = c(1.04, 12.22, 450.92, 0.43),
+  refit_auc = unname(coef(fit_auc)),
+  refit_cmax = unname(coef(fit_cmax)),
+  packaged_cmax = c(cp$e0, exp(cp$limax), exp(cp$lec50), exp(cp$lhill))
+)
+refit |>
+  dplyr::mutate(dplyr::across(-parameter, ~ signif(.x, 4))) |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Table 3 (AUC)" = table3,
+    "Refit, AUC168h/MIC99" = refit_auc,
+    "Refit, Cmax/MIC99" = refit_cmax,
+    "Packaged Cmax model" = packaged_cmax
+  ) |>
+  knitr::kable(caption = "Unweighted least-squares refit of the Table 2 group means.")
+
+stopifnot(
+  # The refit recovers Table 3 to its printed precision ...
+  all(abs(refit$refit_auc / refit$table3 - 1) < 0.005),
+  # ... and the packaged Cmax parameters are the rounded Cmax refit.
+  all(abs(refit$packaged_cmax / refit$refit_cmax - 1) < 0.001)
+)
+```
+
+The paper's R2 values are not reproduced by this fit or by any common
+definition of R2 (the usual `1 - SSres/SStot` gives 0.974 and 0.966 against
+the printed 0.9867 and 0.9826), but the ranking of the two indices is the
+same.
+
+# Replicate Figures 4 and 5
+
+Each panel solves the packaged model over a grid of index values. The open
+circles are the Table 2 group means; the crosses are points read by the
+maintainers from the fitted line of the published figure (Figure 4 as a
+check of the reading, Figure 5 as the source of the Cmax parameters).
+
+```{r figs}
+solve_index <- function(mod, cov, values) {
+  ev <- data.frame(id = seq_along(values), time = 168, evid = 0, amt = NA_real_)
+  ev[[cov]] <- values
+  out <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  stopifnot(nrow(out) == length(values), all(is.finite(out$Cc)))
+  out$Cc
+}
+
+fig4_read <- tibble::tribble(
+  ~x, ~y,
+  28.571, -1.788, 47.619, -2.279, 100, -3.138, 200, -3.997, 400, -4.902,
+  800, -5.822, 1200, -6.344, 1600, -6.681, 2000, -6.957, 2447.619, -7.202
+)
+fig5_read <- tibble::tribble(
+  ~x, ~y,
+  0.467, -2.135, 1, -3.000, 2, -3.881, 4, -4.777, 8.067, -5.673, 12, -6.145,
+  16, -6.459, 20, -6.711, 25, -6.947, 30, -7.119, 34.467, -7.261
+)
+fig4_read$pred <- solve_index(mod_auc, "AUC_TULATHROMYCIN_INVITRO", fig4_read$x * 1.4)
+fig5_read$pred <- solve_index(mod_cmax, "CMAX_TULATHROMYCIN_INVITRO", fig5_read$x * 1.4)
+stopifnot(
+  max(abs(fig4_read$pred - fig4_read$y)) < 0.05,
+  max(abs(fig5_read$pred - fig5_read$y)) < 0.05
+)
+
+grid_auc <- c(0, seq(0.5, 2500, length.out = 400))
+grid_cmax <- c(0, seq(0.01, 35, length.out = 400))
+curves <- dplyr::bind_rows(
+  tibble::tibble(
+    panel = "Figure 4: AUC168h/MIC99 (h)", x = grid_auc,
+    I = solve_index(mod_auc, "AUC_TULATHROMYCIN_INVITRO", grid_auc * 1.4)
+  ),
+  tibble::tibble(
+    panel = "Figure 5: Cmax/MIC99", x = grid_cmax,
+    I = solve_index(mod_cmax, "CMAX_TULATHROMYCIN_INVITRO", grid_cmax * 1.4)
+  )
+)
+obs <- dplyr::bind_rows(
+  tibble::tibble(panel = "Figure 4: AUC168h/MIC99 (h)", x = tab$pub_aucmic, I = tab$I),
+  tibble::tibble(panel = "Figure 5: Cmax/MIC99", x = tab$pub_cmaxmic, I = tab$I)
+)
+read_pts <- dplyr::bind_rows(
+  dplyr::mutate(fig4_read, panel = "Figure 4: AUC168h/MIC99 (h)"),
+  dplyr::mutate(fig5_read, panel = "Figure 5: Cmax/MIC99")
+)
+ggplot(curves, aes(x, I)) +
+  geom_line(colour = "blue") +
+  geom_point(data = obs, shape = 1, colour = "red", size = 2.5) +
+  geom_point(data = read_pts, aes(y = y), shape = 4, size = 1.8) +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(x = "PK/PD index", y = "I (log10 CFU/mL)") +
+  theme_bw()
+```
+
+Replicates Figures 4 and 5 of Wang 2024: the packaged curves pass through the
+points read from both published fitted lines to within 0.05 log10 CFU/mL.
+
+# PKNCA: the pump profile behind the covariates
+
+The models take the measured exposures of Table 1 as covariates. A user who
+wants to predict the effect of a new concentration in the same apparatus needs
+an AUC168h, so the chunk below runs PKNCA on the nominal pump profile, a
+single-exponential decline from the added concentration with the 142 h
+half-life the pump was set to, and compares it with Table 1.
+
+```{r pknca}
+kel <- log(2) / 142
+groups <- c(0.7, 1.4, 2.8, 5.6, 11.2, 22.4, 44.8)
+samp <- c(0, 1, 3, 6, 9, 12, 24, 36, 48, 72, 96, 120, 144, 168)
+conc <- tidyr::expand_grid(treatment = groups, time = samp) |>
+  dplyr::mutate(id = match(treatment, groups), Cc = treatment * exp(-kel * time)) |>
+  dplyr::filter(!is.na(Cc))
+dose <- data.frame(id = seq_along(groups), treatment = groups, time = 0, amt = groups)
+
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose, amt ~ time | treatment + id)
+o_data <- PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = 0, end = 168, cmax = TRUE, auclast = TRUE, half.life = TRUE)
+)
+o_nca <- PKNCA::pk.nca(o_data)
+
+ref <- data.frame(
+  treatment = groups,
+  cmax = c(0.78, 1.23, 2.60, 5.19, 10.93, 22.67, 46.37),
+  auclast = c(57.68, 125.01, 243.64, 499.60, 868.48, 1995.88, 3489.91),
+  half.life = c(133.93, 155.86, 136.87, 157.32, 145.33, 158.74, 146.67)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  o_nca, ref,
+  by = "treatment", params = c("cmax", "auclast", "half.life"), tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Nominal 142 h pump profile (simulated) against Wang 2024 Table 1 (reference).")
+```
+
+```{r pknca-check}
+res <- as.data.frame(o_nca) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(ref, by = "treatment") |>
+  dplyr::mutate(ratio = auclast / PPORRES)
+stopifnot(
+  abs(median(res$ratio) - 0.74) < 0.05,
+  all(res$ratio > 0.65 & res$ratio < 0.80)
+)
+```
+
+Cmax and the terminal half-life agree, but the measured AUC168h is 68-78% of
+the nominal value in every group (median ratio
+`r round(median(res$ratio), 2)`): the measured concentrations fall faster in
+the first days than a 142 h half-life allows, while the terminal phase
+matches the setting. The flagged AUC rows describe the apparatus, not the
+model. Feed the models a **measured** AUC168h or Cmax where one exists; an
+AUC computed from the nominal profile will overstate exposure by about a third
+and overstate the predicted kill accordingly.
+
+# Assumptions and deviations
+
+* **Label and sign reading of Table 3.** The paper's text and table disagree
+  on which of Imax and I0 is the control change, and the printed span
+  `Imax - I0 = -12.22` has the sign of `I0 - Imax`. The packaged form,
+  `I = 1.04 - 12.22 * f`, is the only reading that reproduces the paper's
+  three target indices and Figure 4.
+* **Cmax/MIC99 parameters read from Figure 5.** The paper prints no values
+  for this fit. The packaged values come from an unweighted least-squares fit
+  of the Table 2 group means, which is shown above to be the paper's own
+  fitting method and lies on the digitised Figure 5 line. They are rounded to
+  four significant figures.
+* **%T > MIC99 not packaged.** Its fit (R2 = 0.8168) was reported without
+  parameters or a curve.
+* **R2 not reproduced.** Neither printed R2 is reproduced by the refit;
+  the parameters, targets and figures are, so the difference is taken to be
+  in how WinNonlin reports R2.
+* **No variability.** No between-replicate variability or residual error was
+  reported; there are no etas and `addSd` is fixed at 0.
+* **Single dose only.** `I` is the maximum change over 168 h after one
+  addition of drug. The paper also reports a 2- to 32-fold rise in MIC by
+  72 h in the middle and lower part of the mutant selection window
+  (Figure 3); the models do not describe resistance emergence, and the
+  MIC99 is fixed at its pre-exposure value.

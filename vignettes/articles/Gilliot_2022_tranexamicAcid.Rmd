@@ -1,0 +1,376 @@
+---
+title: "Tranexamic acid (Gilliot 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tranexamic acid (Gilliot 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gilliot_2022_tranexamicAcid"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Gilliot_2022_tranexamicAcid"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics14030578> (open access)
+
+Gilliot et al. (2022) describe the PK of curative intravenous tranexamic acid
+(TXA) in women with active postpartum hemorrhage during cesarean delivery,
+from the PK sub-study of the French TRACES trial. Plasma and urine
+concentrations were fitted jointly in Monolix: a two-compartment model whose
+central compartment loses drug by two parallel first-order routes, a urinary
+route carrying the fraction `purine` of clearance and a non-urinary remainder.
+Clearance rises exponentially with the Cockcroft-Gault creatinine clearance
+(computed with the pre-pregnancy weight) and the central volume scales with
+the pre-pregnancy body weight.
+
+# Population
+
+Seventy-nine parturients (34 given 0.5 g and 45 given 1 g of TXA over 1 min)
+contributed 315 plasma and 147 urine concentrations to the final covariate
+model (Section 3.2; Table 1). All had a cesarean delivery with more than
+800 mL of blood loss at inclusion (mean 1091 and 1163 mL in the two arms).
+Mean (SD) age was 34 (5) and 33 (4) years, pre-pregnancy weight 73.2 (21.1)
+and 72 (17) kg, weight at delivery 84.3 (18.6) and 83.0 (15.2) kg, and
+Cockcroft-Gault creatinine clearance (with pre-pregnancy weight) 150.5 (64.5)
+and 143.4 (53.2) mL/min. Eight patients received a rescue dose (Appendix C).
+Plasma was sampled 15, 30, 60, 120, 180 and 360 min after the injection and
+two urine collections were made within 6 h.
+
+The same information is available programmatically via
+`readModelDb("Gilliot_2022_tranexamicAcid")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL at CRCL = 0) | log(0.077 L/min) | Table 4, thetaCL |
+| `e_crcl_cl` | 0.0039 per mL/min | Table 4, betaCL; Table 3 model B form `log(CL) = log(thetaCL) + betaCL x eClcr` |
+| `lvc` (V1 at 70 kg) | log(9.25 L) | Table 4, thetaV1 |
+| `e_wt_vc` | 1.41 | Table 4, betaV1; Table 3 model C form `log(V1) = log(thetaV1) + betaV1 x log(BWbef/70)` |
+| `lq` | log(0.32 L/min) | Table 4, thetaQ |
+| `lvp` | log(9.49 L) | Table 4, thetaV2 |
+| `lfe` (purine) | log(0.54) | Table 4, thetapurine |
+| `etalcl`, `etalvc`, `etalq`, `etalvp`, `etalfe` | 0.20^2, 0.59^2, 0.67^2, 0.13^2, 0.46^2 | Table 4, omega rows (SD of the log-normal random effect) |
+| `addSd`, `propSd` | 0.44 mg/L, 0.15 | Table 4, a1 and b1; Eq. (3) combined error `sqrt(a1^2 + b1^2 f^2)` |
+| `propSd_Curine` | 0.52 | Table 4, b2; Eq. (4) proportional error |
+| Two-compartment structure, double first-order elimination from compartment 1 | n/a | Figure 3; Table 2 |
+| `d/dt(urine) <- fe * kel * central` | n/a | Section 2.5: `purine = k_urine x V1 / CL` |
+| Final covariate equations | n/a | Section 3.4: `CL_i = 0.077 x exp(0.0039 x eClcr)`, `V1_i = 9.25 x (BW_i/70)^1.41` |
+| `Curine <- urine / URINE_VOL_INTERVAL` | n/a | not printed; see Assumptions |
+
+# Virtual cohort
+
+The individual data are not public. The cohort below draws pre-pregnancy
+weight and creatinine clearance from log-normal distributions with the
+pooled Table 1 means and SDs. Each arm has 200 subjects.
+
+```{r cohort}
+# Observation rows carry dvid = 1 (the Cc endpoint) alongside the state name;
+# the model has two endpoints (Cc and Curine).
+set.seed(2022)
+rxode2::rxSetSeed(2022)
+
+lnorm_draw <- function(n, mean, sd) {
+  s2 <- log(1 + (sd / mean)^2)
+  exp(rnorm(n, log(mean) - s2 / 2, sqrt(s2)))
+}
+
+obs_times <- sort(unique(c(seq(0, 360, by = 5), 1)))
+n_arm <- 200
+
+make_cohort <- function(n, dose_mg, id_offset) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    WT = lnorm_draw(n, 72.5, 19),
+    CRCL = lnorm_draw(n, 146.5, 58),
+    URINE_VOL_INTERVAL = 300,
+    treatment = paste(dose_mg / 1000, "g")
+  )
+  dose <- subj |> mutate(time = 0, evid = 1L, amt = dose_mg, cmt = "central", dvid = NA_integer_)
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+  bind_rows(dose, obs) |> arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_cohort(n_arm, 500, 0L),
+  make_cohort(n_arm, 1000, n_arm)
+)
+stopifnot(!anyDuplicated(events[events$evid == 1, "id"]))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Gilliot_2022_tranexamicAcid")
+sim <- rxode2::rxSolve(mod, events = events, keep = "treatment") |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+```{r figure-6, fig.width = 7, fig.height = 4}
+# Replicates Figure 6 of Gilliot 2022: simulated TXA plasma concentrations
+# (10th-90th percentile band and median) after a single 1 g or 0.5 g dose.
+sim |>
+  filter(time >= 15) |>
+  group_by(treatment, time) |>
+  summarise(
+    p10 = quantile(Cc, 0.1),
+    p50 = median(Cc),
+    p90 = quantile(Cc, 0.9),
+    .groups = "drop"
+  ) |>
+  mutate(treatment = factor(treatment, levels = c("1 g", "0.5 g"))) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "purple", alpha = 0.3) +
+  geom_line(colour = "purple4") +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time after administration (min)",
+    y = "TXA plasma concentration (mg/L)",
+    caption = "Replicates Figure 6 of Gilliot 2022 (10th-90th percentile band and median)."
+  )
+```
+
+## Table 5: simulated mean concentrations
+
+Table 5 of the paper gives the mean and the 10th-90th percentiles of 1000
+simulated parturients. Its row labels are interchanged: the row printed as
+"0.5 g" carries values twice those of the row printed as "1 g", and the
+first row matches the 1 g panel of Figure 6 (about 50-55 mg/L at 15 min).
+The comparison below uses the corrected labels.
+
+```{r table-5}
+published_t5 <- tibble::tribble(
+  ~treatment, ~time, ~mean_pub, ~p10_pub, ~p90_pub,
+  "1 g", 15, 55.1, 35.3, 77.8,
+  "1 g", 30, 39.2, 28.7, 51.6,
+  "1 g", 60, 27.5, 19.6, 35.6,
+  "1 g", 120, 17.3, 10.7, 23.9,
+  "1 g", 360, 4.6, 1.3, 8.8,
+  "0.5 g", 15, 27.1, 17.3, 37.6,
+  "0.5 g", 30, 19.6, 13.9, 25.6,
+  "0.5 g", 60, 13.8, 10.0, 18.3,
+  "0.5 g", 120, 8.9, 5.5, 12.4,
+  "0.5 g", 360, 2.4, 0.6, 4.6
+)
+
+t5 <- sim |>
+  filter(time %in% published_t5$time) |>
+  group_by(treatment, time) |>
+  summarise(
+    mean_sim = mean(Cc),
+    p10_sim = quantile(Cc, 0.1),
+    p90_sim = quantile(Cc, 0.9),
+    .groups = "drop"
+  ) |>
+  inner_join(published_t5, by = c("treatment", "time")) |>
+  mutate(pct_diff = 100 * (mean_sim - mean_pub) / mean_pub)
+
+t5 |>
+  mutate(across(where(is.numeric) & !time, ~ round(.x, 1))) |>
+  select(treatment, time, mean_pub, mean_sim, pct_diff, p10_pub, p10_sim, p90_pub, p90_sim) |>
+  rename(
+    "Dose" = treatment, "Time (min)" = time,
+    "Mean, paper" = mean_pub, "Mean, simulated" = mean_sim, "% diff" = pct_diff,
+    "P10, paper" = p10_pub, "P10, simulated" = p10_sim,
+    "P90, paper" = p90_pub, "P90, simulated" = p90_sim
+  ) |>
+  knitr::kable(caption = "Simulated vs. published (Table 5) plasma TXA, mg/L.")
+
+# A mis-transcribed volume, clearance or dose shifts every mean by tens of
+# percent; the centre and a robust envelope are asserted, not the tails.
+stopifnot(
+  abs(median(t5$pct_diff)) < 10,
+  quantile(abs(t5$pct_diff), 0.9) < 25
+)
+```
+
+## Typical-value checks
+
+The Abstract reports, for a typical 70 kg patient with a creatinine clearance
+of 150 mL/min, a clearance of 0.14 (printed "L/h"; the Discussion gives
+8.4 L/h, i.e. 0.14 L/min), a central volume of 9.25 L and a half-life of
+1.8 h. The deterministic typical-value solve reproduces all three.
+
+```{r typical}
+typ_events <- tibble(
+  id = 1L, time = c(0, seq(1, 1440, by = 1)), evid = c(1L, rep(0L, 1440)),
+  amt = c(1000, rep(0, 1440)), cmt = "central",
+  dvid = c(NA_integer_, rep(1L, 1440)),
+  WT = 70, CRCL = 150, URINE_VOL_INTERVAL = 300
+)
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events = typ_events) |>
+  as.data.frame()
+
+cl_typ <- typ$cl[1]
+# Terminal half-life from the log-linear slope over 6-24 h.
+term <- typ |> filter(time >= 360)
+thalf_h <- log(2) / -coef(lm(log(Cc) ~ time, data = term))[["time"]] / 60
+fe_24h <- typ$urine[nrow(typ)] / 1000
+
+knitr::kable(
+  tibble(
+    Quantity = c("CL (L/min)", "CL (L/h)", "V1 (L)", "Terminal t1/2 (h)", "Urinary recovery by 24 h (fraction of dose)"),
+    Paper = c("0.14 (Abstract)", "8.4 (Discussion)", "9.25 (Abstract)", "1.8 (Abstract)", "0.54 (purine)"),
+    Model = signif(c(cl_typ, cl_typ * 60, typ$vc[1], thalf_h, fe_24h), 3)
+  ),
+  caption = "Typical patient: pre-pregnancy weight 70 kg, CRCL 150 mL/min, 1 g dose."
+)
+
+stopifnot(
+  abs(cl_typ - 0.077 * exp(0.0039 * 150)) < 1e-6,
+  abs(thalf_h - 1.8) < 0.1,
+  abs(fe_24h - 0.54) < 0.01
+)
+```
+
+## Urine output
+
+Urinary TXA was fitted as concentration. The packaged model forms it as the
+amount excreted in a collection interval divided by the volume collected
+(`URINE_VOL_INTERVAL`, mL), with the `urine` state reset to zero at each
+collection boundary. The example below takes two collections, 0-180 min and
+180-360 min, of 250 mL each for the typical patient after 1 g.
+
+```{r urine}
+urine_events <- bind_rows(
+  tibble(time = 0, evid = 1L, amt = 1000, cmt = "central", dvid = NA_integer_),
+  tibble(time = seq(0, 360, by = 5), evid = 0L, amt = 0, cmt = "central", dvid = 1L),
+  # Reset just after the first collection so the 180-min sample keeps its amount.
+  tibble(time = 180 + 1e-6, evid = 5L, amt = 0, cmt = "urine", dvid = NA_integer_)
+) |>
+  mutate(id = 1L, WT = 70, CRCL = 150, URINE_VOL_INTERVAL = 250) |>
+  arrange(time, desc(evid))
+
+urine_sim <- rxode2::rxSolve(rxode2::zeroRe(mod), events = urine_events) |>
+  as.data.frame()
+
+urine_sim |>
+  filter(time %in% c(180, 360)) |>
+  transmute(
+    "Collection end (min)" = time,
+    "Amount excreted in interval (mg)" = signif(urine, 3),
+    "Urine concentration (mg/L)" = signif(Curine, 3)
+  ) |>
+  knitr::kable(caption = "Typical-patient urinary output, two 250 mL collections.")
+```
+
+With these assumed volumes the predicted interval concentrations (a few
+hundred to about 1500 mg/L) fall within the range of the observed urine
+concentrations of Figure 5 E-F (mostly 100-1200 mg/L, a few up to about
+3000 mg/L). The urine volumes are an illustration; the paper does not report
+them.
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "intravascular")
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, mrt.iv.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_df <- as.data.frame(nca_res)
+nca_df |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life", "mrt.iv.obs")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = signif(median(PPORRES, na.rm = TRUE), 3), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  rename(
+    "Dose" = treatment, "Cmax (mg/L)" = cmax, "AUC0-inf (mg*min/L)" = aucinf.obs,
+    "t1/2 (min)" = half.life, "MRT (min)" = mrt.iv.obs
+  ) |>
+  knitr::kable(caption = "Simulated NCA, median per arm.")
+```
+
+## Comparison against published NCA
+
+The only population-level NCA value the paper prints is the half-life,
+111 min (Q1-Q3 95-127) computed over both arms (Section 3.2). The simulated
+half-lives are pooled across arms for the comparison.
+
+```{r nca_compare}
+sim_hl <- nca_df |>
+  filter(PPTESTCD == "half.life") |>
+  summarise(half.life = median(PPORRES, na.rm = TRUE))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_hl,
+  reference = data.frame(half.life = 111),
+  units = c(half.life = "min"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published NCA half-life (both arms pooled). * differs from reference by >20%.")
+
+stopifnot(abs(sim_hl$half.life - 111) / 111 < 0.2)
+```
+
+The simulated median half-life agrees with the published value to within the
+20% tolerance.
+
+# Assumptions and deviations
+
+- **Weight covariate.** `WT` carries the pre-pregnancy weight (the paper's
+  `BWbef`), not the weight at delivery, which averaged about 11 kg more in this
+  cohort. Supplying the delivery weight would overstate V1 by roughly
+  `(83/72)^1.41`, about 22%.
+- **Creatinine clearance.** `CRCL` is the Cockcroft-Gault estimate in raw
+  mL/min, computed with the 0.85 female factor and the pre-pregnancy weight
+  (Appendix A Table A1). It enters clearance uncentred, `exp(0.0039 x CRCL)`,
+  exactly as Table 3 prints it.
+- **Omega scale.** Table 4 reports omega in percent. These are read as the SD of
+  the log-normal random effect, the quantity Monolix reports: the bootstrap
+  column prints the same quantities as fractions (for example omegaCL 20% vs
+  bootstrap median 0.19). Variances are the squared SDs. The simulated 10th
+  and 90th percentiles agree with those of Table 5, which supports this
+  reading.
+- **Distribution of purine.** The Methods state that every parameter was
+  log-normally distributed, so `fe` is log-normal. With omega = 0.46 about 9%
+  of simulated subjects have `fe > 1`, which makes the urinary amount exceed
+  the eliminated amount. Plasma concentrations do not depend on `fe`. A
+  logit-normal distribution would have kept `fe` below 1, but the paper does
+  not say one was used, so the stated log-normal form is kept.
+- **Urine observation equation.** The paper fits urinary concentrations
+  (Figure 5 E-F) but does not print how a predicted concentration is formed
+  from the urinary amount, and the urine volumes are not reported. The model
+  uses amount excreted in the collection interval divided by the collected
+  volume, the form used by other plasma-and-urine models in this library.
+  Because the urine error is purely proportional, the error model is the same
+  whichever volume is supplied.
+- **Virtual cohort.** Pre-pregnancy weight and creatinine clearance are drawn
+  independently from log-normal distributions with the pooled Table 1 means
+  and SDs; the covariates used in the paper's 1000-subject simulation are not
+  stated.
+- **Printing errors in the source.** The Abstract gives clearance as
+  "0.14 L/h"; the units are L/min (Table 4 and the 8.4 L/h of the
+  Discussion). The two dose rows of Table 5 are interchanged (see above). In
+  Appendix C Table A3 the V2 and Q columns are interchanged: the column
+  labelled V2 holds values near 0.3 and the one labelled Q values near 9.5,
+  matching the Table 4 estimates of Q (0.32 L/min) and V2 (9.49 L). Table 1
+  labels serum creatinine as mg/dL, but the values (6.5 and 6.7) match the
+  tabulated creatinine clearances only in mg/L.
+- **Errata.** No correction notice for this article was found on Europe PMC
+  as of 2026-12-07.

@@ -264,11 +264,23 @@ knownLongLagModels <- c(
 # per-synapse receptor densities, and its vignette solves with atol = 1e-18,
 # rtol = 1e-8 and maxsteps = 5e6. With those settings the probe's dose into
 # q_V_C_aCD47 solves on both paths and every state stays finite.
+#
+# Nakamura_2024_covid19vaccine: the probe gives the primary dose (mrna1) and
+# the booster (mrna2) together at time 0, because the model reads the dose
+# history of both. The booster's induction delay (4.11 days) is shorter than
+# the primary's (13.01 days), so the booster arrives first. Until the primary
+# arrives, tad(mrna1) is NA and the combined log mRNA amount is NA, which
+# makes every state NaN; that happens whenever the booster is given less than
+# 8.9 days (13.01 - 4.11) after the primary. In the source's two-dose schedule
+# the booster follows the primary by a median 21 days (at most 40), so the
+# primary arrives first; with the booster at day 21 every state is
+# finite, and its vignette solves that schedule.
 probeUnsupportedModels <- c(
   "Kim_2024_islatravir",
   "Hopkins_2024_amisulpride",
   "Tan_2025_adomeglivant_ffh",
-  "Wang_2024_evorpacept_qsp"
+  "Wang_2024_evorpacept_qsp",
+  "Nakamura_2024_covid19vaccine"
 )
 
 # (2) Genuinely BROKEN models, quarantined so this gate can go green while the

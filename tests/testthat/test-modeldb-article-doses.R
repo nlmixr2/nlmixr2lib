@@ -56,6 +56,14 @@ articleStateDoses <- rbind(
     reason = "a bolus that doubles the cytokine at baseline"
   ),
   data.frame(
+    model = c("Vogiatzi_2023_testosteroneEnanthate_im", "Vogiatzi_2023_testosteroneEnanthate_sc"),
+    state = "central",
+    reason = paste(
+      "a bolus that starts central testosterone at the subject's predose value,",
+      "as in the adult fits (Supplemental Figures 7-8)"
+    )
+  ),
+  data.frame(
     model = "Wang_2023_zoledronicAcid_mbma",
     state = "BMD_LS",
     reason = "a signed bolus that displaces bone mineral density from its baseline"
@@ -105,6 +113,17 @@ articleMiscreditedDoses <- rbind(
       "`make_events(\"central\")` in the iv-check chunk is solved only with",
       "`solve_model(\"Dolder_2017_lysergide_anydrugeffect\", ...)`; the reader credits it",
       "through `solve_model()`, which reads `mods`, the list of both Dolder 2017 models"
+    )
+  ),
+  data.frame(
+    model = "Galileya_2023_isoniazid",
+    state = "depot",
+    reason = paste(
+      "`cmt = dose_cmt[[drug]]` in the steady-state and single-dose tables looks up",
+      "`dose_cmt <- c(Rifampicin = \"depot\", Isoniazid = \"transit1\", Pyrazinamide = \"depot\")`;",
+      "the reader credits every literal of the vector to each model in `models`.",
+      "Isoniazid is dosed only into `transit1`; the `depot` doses go to the rifampicin",
+      "and pyrazinamide models"
     )
   ),
   data.frame(

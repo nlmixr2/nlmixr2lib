@@ -1,0 +1,435 @@
+---
+title: "Avilamycin PK/PD against Clostridium perfringens in swine (Huang 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Avilamycin PK/PD against Clostridium perfringens in swine (Huang 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Huang 2022 sets an in-feed dose and a clinical breakpoint for **avilamycin**, an
+orthosomycin antibiotic used only in animals, against *Clostridium perfringens*
+type A in pigs. Avilamycin is barely absorbed (plasma concentrations were below
+the limit of detection), so its exposure was measured in ileal content collected
+through a T-shaped ileal cannula after a single 4 mg/kg oral dose. Each
+ileal-content sample was then challenged ex vivo with the pathogenic strain HS42,
+and the 24 h change in bacterial count was related to the PK/PD index
+(AUC0-24h/MIC)ex with an inhibitory sigmoid Emax model (section 2.5.5, fitted in
+WinNonlin).
+
+| Model file | What it is | Source |
+|---|---|---|
+| `Huang_2022_avilamycin_pkpd_index` | Ex vivo inhibitory sigmoid Emax model, 24 h change in log10 CFU/mL vs (AUC0-24h/MIC)ex, pig ileal content | Section 2.5.5, Tables 4 and 5 |
+
+The pharmacokinetics in the paper are non-compartmental only (Table 3), so no
+PK model file is packaged; see *Assumptions and deviations*.
+
+* Article: <https://doi.org/10.3389/fphar.2022.769539>
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Huang_2022_avilamycin_pkpd_index"))
+```
+
+# Population
+
+Six weaned, castrated crossbred pigs (Duroc x Large White x Landrace,
+15 +/- 2 kg) were fitted with a T-shaped ileal cannula, allowed about two weeks
+to recover, fasted for 36 h and dosed orally with avilamycin 4 mg/kg. Ileal
+content and plasma were sampled from 0 to 48 h. The ileal-content concentration
+peaked at 146.30 ug/mL at 4 h (Table 3, Figure 3).
+
+*C. perfringens* HS42 is a type A pig isolate carrying the beta2 toxin, chosen by
+a mouse virulence test with an MIC close to the wild-type cutoff. Its avilamycin
+MIC is 0.25 ug/mL in both fluid thioglycollate medium and ileal content. In the
+ex vivo assay HS42 was incubated in each ileal-content sample for 24 h from a
+starting count of 5.37 log10 CFU/mL (Table 4). The model takes no animal
+covariates, so no virtual cohort is needed; every simulation below is a
+deterministic typical-value solve.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Sigmoid Emax equation | `E = E0 - PDmax*C^N/(C^N + EC50^N)` | Section 2.5.5 |
+| E0 (drug-free 24 h change) -> `e0` | 2.53 log10 CFU/mL | Table 5 |
+| PDmax (maximal effect relative to E0) -> `limax` | 6.91 log10 CFU/mL | Table 5 |
+| EC50 -> `lec50` | 24.99 h | Table 5 |
+| N (Hill coefficient) -> `lhill` | 3.76 | Table 5 |
+| Targets for E = 0 / -3 / -4 | 21.60 / 36.15 / 53.24 h | Table 5, Results 3.2.2 |
+| MIC of HS42 (`mic`) | 0.25 ug/mL | Results 3.2.1, Table 1 |
+| Ex vivo inoculum (`log10_cfu0`) | 5.37 log10 CFU/mL | Table 4, 'Count 0 h' |
+| Ex vivo exposure `AUC_AVILAMYCIN` | 24 h x sample concentration | Section 2.5.5 definition of C; Table 4 |
+| Ex vivo concentrations and observed effects | 0-36 h | Table 4 |
+| Ileal-content NCA | Cmax 146.30 ug/mL, Tmax 4 h, AUC0-24h 428.62 h*ug/mL | Table 3 |
+| Monte Carlo PTA | log-normal AUC0-24h, 10,000 pigs | Section 2.5.6, Results 3.2.3, Figure 4 |
+| Free fraction in ileal content | fu = 0.65 | Results 3.3 |
+| Dose equation | `Dose = (AUC/MIC)ex x MIC x (CL/F) / fu` | Section 2.6 |
+| Calculated doses | 0.09 / 0.13 / 0.22 mg/kg; 3.6 / 5.2 / 8.8 mg/kg in feed | Results 3.3 |
+
+# Table 5 target indices
+
+Table 5 prints the (AUC0-24h/MIC)ex that gives no net change (E = 0), a 3-log10
+kill (E = -3) and a 4-log10 kill (E = -4). These are an answer key for the
+equation form and for the meaning of PDmax as an increment below E0. The
+packaged model is solved over a fine grid of exposures and the 24 h change is
+interpolated at each target.
+
+```{r targets}
+mic <- 0.25
+cfu0 <- 10^5.37
+grid_aucmic <- exp(seq(log(1), log(1000), length.out = 800))
+ex_events <- function(aucmic) {
+  data.frame(
+    id = seq_along(aucmic), time = 24, evid = 0, amt = 0, cmt = "bact",
+    AUC_AVILAMYCIN = aucmic * mic
+  )
+}
+sim_grid <- rxode2::rxSolve(mod, ex_events(grid_aucmic), returnType = "data.frame")
+# The 24 h change is read from the bacterial state itself; the `log_cfu`
+# output adds a 1 CFU/mL floor that biases it near the maximal kill.
+dE <- log10(sim_grid$bact) - log10(cfu0)
+
+targets <- data.frame(
+  E = c(0, -3, -4),
+  published = c(21.60, 36.15, 53.24)
+) |>
+  dplyr::mutate(
+    model = approx(dE, grid_aucmic, xout = E)$y,
+    pct_diff = 100 * (model - published) / published
+  )
+targets |>
+  dplyr::mutate(model = round(model, 2), pct_diff = round(pct_diff, 2)) |>
+  dplyr::rename(
+    "Target E (log10 CFU/mL)" = E,
+    "Published (AUC0-24h/MIC)ex (h)" = published,
+    "Model (AUC0-24h/MIC)ex (h)" = model,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Table 5 target indices, published versus solved from the packaged model.")
+```
+
+```{r targets-check}
+stopifnot(
+  # All three printed targets reproduce to better than 0.2%.
+  all(abs(targets$pct_diff) < 0.2)
+)
+```
+
+All three targets reproduce to within 0.1%. Reading PDmax as the saturating
+level of E itself (E tending to -6.91) instead of an increment below E0 would
+move the bactericidal target to about 27 h.
+
+# Ex vivo ODE versus the closed-form equation
+
+The model integrates the bacterial density so that its log10 changes by exactly
+the section 2.5.5 value over 24 h. Both sides use the same parameters, so the
+difference is pure numerical error and is held to a tight bound.
+
+```{r ode-check}
+closed_form <- function(x) {
+  2.53 - 6.91 * x^3.76 / (x^3.76 + 24.99^3.76)
+}
+stopifnot(
+  all(abs(dE - closed_form(grid_aucmic)) < 1e-3),
+  # Drug-free control and saturation (E0 - PDmax = -4.38).
+  abs(closed_form(0) - 2.53) < 1e-12,
+  abs(dE[length(dE)] - (2.53 - 6.91)) < 1e-2
+)
+```
+
+# Ex vivo effects over the ileal-content profile (replicates Table 4)
+
+Table 4 lists, for each sampling time after the 4 mg/kg dose, the mean
+ileal-content concentration, the ex vivo index and the observed 24 h change in
+HS42 count. Every index equals 24 h x concentration / 0.25 ug/mL, which is how
+`AUC_AVILAMYCIN` is formed. The model is solved at each row's index.
+
+```{r table4}
+tab4 <- data.frame(
+  time = c(0, 2, 3, 4, 5, 6, 8, 10, 12, 24, 36),
+  cex = c(0, 0.11, 0.37, 146.30, 108.32, 54.25, 18.07, 12.94, 3.45, 0.99, 0.21),
+  aucmic_pub = c(0, 10.56, 35.52, 14044.80, 10398.72, 5208.00, 1734.72, 1242.24, 331.20, 95.04, 20.16),
+  E_obs = c(2.54, 2.27, -2.92, -4.37, -4.37, -4.37, -4.37, -4.37, -4.37, -4.37, -2.79)
+)
+stopifnot(all(abs(24 * tab4$cex / mic - tab4$aucmic_pub) < 0.01))
+
+sim_tab4 <- rxode2::rxSolve(
+  mod,
+  data.frame(
+    id = seq_len(nrow(tab4)), time = 24, evid = 0, amt = 0, cmt = "bact",
+    AUC_AVILAMYCIN = 24 * tab4$cex
+  ),
+  returnType = "data.frame"
+)
+tab4 <- tab4 |>
+  dplyr::mutate(
+    E_model = log10(sim_tab4$bact) - log10(cfu0),
+    diff = E_model - E_obs
+  )
+tab4 |>
+  dplyr::mutate(E_model = round(E_model, 2), diff = round(diff, 2)) |>
+  dplyr::rename(
+    "Time after dose (h)" = time,
+    "Cex (ug/mL)" = cex,
+    "(AUC0-24h/MIC)ex (h)" = aucmic_pub,
+    "Observed E (log10 CFU/mL)" = E_obs,
+    "Model E (log10 CFU/mL)" = E_model,
+    "Model - observed" = diff
+  ) |>
+  knitr::kable(caption = "Table 4 observed 24 h changes versus the packaged model.")
+```
+
+```{r table4-check}
+fitted_rows <- tab4$time <= 24
+stopifnot(
+  # The ten samples taken 0-24 h after the dose (the ones the Results say
+  # were used for the ex vivo fit) reproduce within 0.1 log10 CFU/mL.
+  all(abs(tab4$diff[fitted_rows]) < 0.1),
+  # The 36 h sample was not part of the fit and lies far off the curve.
+  tab4$diff[tab4$time == 36] > 2
+)
+```
+
+The ten samples from 0 to 24 h agree with the model to within 0.04 log10
+CFU/mL. The 36 h row does not: its index of 20.16 h lies below the bacteriostatic
+target, yet a 2.79-log10 kill is printed. Results 3.2.2 lists the samples used
+for the ex vivo analysis as 0-24 h, so the 36 h row was not part of the fit.
+
+```{r effect-curve, fig.cap = "24 h change in C. perfringens HS42 count versus ex vivo (AUC0-24h/MIC)ex (packaged model). Points are the Table 4 observations from 0 to 24 h (filled) and 36 h (open); dashed lines mark the bacteriostatic (0), bactericidal (-3) and eradication (-4) levels."}
+data.frame(aucmic = grid_aucmic, change = dE) |>
+  ggplot(aes(aucmic, change)) +
+  geom_line(linewidth = 1, colour = "navy") +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dashed", colour = "grey50") +
+  geom_point(
+    data = dplyr::filter(tab4, time <= 24, aucmic_pub > 0, aucmic_pub <= 1000),
+    aes(aucmic_pub, E_obs), colour = "firebrick", size = 2.5
+  ) +
+  geom_point(
+    data = dplyr::filter(tab4, time == 36),
+    aes(aucmic_pub, E_obs), colour = "firebrick", size = 2.5, shape = 1
+  ) +
+  scale_x_log10() +
+  labs(x = "(AUC0-24h/MIC)ex (h)", y = "Change in log10 CFU/mL over 24 h") +
+  theme_bw()
+```
+
+# PKNCA of the ileal-content profile
+
+The packaged model has no pharmacokinetic state, so there is no simulated
+concentration-time profile to analyse. The exposure the model needs is the
+ileal-content AUC, and Table 4 prints the mean ileal-content concentrations
+behind Figure 3. Running PKNCA on that mean profile checks that the
+concentrations, the Table 3 NCA and the in vivo index used below agree. The
+linear trapezoidal rule is used: it is linear in the concentrations, so the AUC
+of the mean profile equals the mean of the individual AUCs that Table 3 reports.
+
+```{r pknca}
+conc <- tab4 |>
+  dplyr::filter(!is.na(cex)) |>
+  dplyr::transmute(id = 1L, treatment = "4 mg/kg oral", time, conc = cex)
+dose <- data.frame(id = 1L, treatment = "4 mg/kg oral", time = 0, dose = 4)
+
+o_conc <- PKNCA::PKNCAconc(conc, conc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose, dose ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE
+)
+o_data <- PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = intervals,
+  options = list(auc.method = "linear")
+)
+nca <- PKNCA::pk.nca(o_data)
+
+reference <- data.frame(
+  treatment = "4 mg/kg oral",
+  cmax = 146.30, tmax = 4, auclast = 428.62
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  nca, reference,
+  by = "treatment",
+  units = c(cmax = "ug/mL", tmax = "h", auclast = "h*ug/mL")
+)
+knitr::kable(cmp, caption = "NCA of the Table 4 mean ileal-content profile (Simulated column) versus Table 3 (Reference column).")
+```
+
+```{r pknca-check}
+res <- as.data.frame(nca) |>
+  dplyr::filter(start == 0, end == 24)
+auc_val <- res$PPORRES[res$PPTESTCD == "auclast"]
+stopifnot(
+  abs(auc_val - 428.62) / 428.62 < 0.005,
+  abs(res$PPORRES[res$PPTESTCD == "cmax"] - 146.30) < 1e-8,
+  res$PPORRES[res$PPTESTCD == "tmax"] == 4
+)
+```
+
+The mean profile reproduces the Table 3 AUC0-24h, Cmax and Tmax. The in vivo
+index of the 4 mg/kg dose is therefore 428.62 / 0.25 = 1714 h, far beyond the
+eradication target of 53.24 h, and the model places it on the plateau:
+
+```{r in-vivo-index}
+sim_iv <- rxode2::rxSolve(
+  mod,
+  data.frame(id = 1, time = 24, evid = 0, amt = 0, cmt = "bact", AUC_AVILAMYCIN = 428.62),
+  returnType = "data.frame"
+)
+change_iv <- log10(sim_iv$bact) - log10(cfu0)
+round(change_iv, 2)
+stopifnot(change_iv < -4)
+```
+
+# Probability of target attainment (replicates Figure 4)
+
+Section 2.5.6 draws AUC0-24h for 10,000 pigs from a log-normal distribution with
+the Table 3 mean and SD (428.62 +/- 14.23 h*ug/mL) and counts the fraction whose
+AUC0-24h/MIC reaches each target. The same probability follows exactly from the
+log-normal distribution function, so it is computed here without sampling.
+
+```{r pta}
+auc_m <- 428.62
+auc_sd <- 14.23
+sdlog <- sqrt(log(1 + (auc_sd / auc_m)^2))
+meanlog <- log(auc_m) - sdlog^2 / 2
+pta <- expand.grid(
+  mic = c(4, 8, 16, 32),
+  endpoint = c("Bacteriostatic (E = 0)", "Bactericidal (E = -3)", "Eradication (E = -4)")
+) |>
+  dplyr::mutate(
+    target = rep(targets$published, each = 4),
+    pta = 100 * stats::plnorm(target * mic, meanlog, sdlog, lower.tail = FALSE)
+  )
+pta |>
+  dplyr::select(endpoint, mic, pta) |>
+  dplyr::mutate(pta = round(pta, 2)) |>
+  tidyr::pivot_wider(names_from = endpoint, values_from = pta) |>
+  dplyr::rename("MIC (ug/mL)" = mic) |>
+  knitr::kable(caption = "Probability of target attainment (%) by MIC, closed form.")
+
+ggplot(pta, aes(factor(mic), pta, colour = endpoint, group = endpoint)) +
+  geom_line(linewidth = 1) +
+  geom_point() +
+  geom_hline(yintercept = 90, linetype = "dashed") +
+  labs(x = "MIC (ug/mL)", y = "PTA (%)", colour = NULL,
+       caption = "Replicates Figure 4 of Huang 2022.") +
+  theme_bw()
+```
+
+```{r pta-check}
+pta_at <- function(ep, m) pta$pta[pta$endpoint == ep & pta$mic == m]
+stopifnot(
+  # Results 3.2.3: bacteriostatic 100% at MIC 8, 0% at MIC 32.
+  pta_at("Bacteriostatic (E = 0)", 8) > 99.9,
+  pta_at("Bacteriostatic (E = 0)", 32) < 0.1,
+  # Bactericidal >= 90% at MIC 8, not at MIC 16 (PK/PD cutoff 8 ug/mL).
+  pta_at("Bactericidal (E = -3)", 8) > 99.9,
+  pta_at("Bactericidal (E = -3)", 16) < 0.1,
+  # Eradication 100% at MIC 4 and 56.59% at MIC 8; the Monte Carlo standard
+  # error of a 10,000-draw estimate near 57% is 0.5 percentage points.
+  pta_at("Eradication (E = -4)", 4) > 99.9,
+  abs(pta_at("Eradication (E = -4)", 8) - 56.59) < 2
+)
+```
+
+Every statement in Results 3.2.3 is reproduced, including the PK/PD cutoff of
+8 ug/mL. The eradication PTA at 8 ug/mL is
+`r round(pta_at("Eradication (E = -4)", 8), 2)`% against the published 56.59%,
+within the sampling error of a 10,000-pig simulation. The PTA uses the total
+ileal-content AUC, the same quantity the ex vivo index was built from.
+
+# Calculated doses (Results 3.3)
+
+Section 2.6 converts each target into a dose with
+`Dose = (AUC/MIC)ex x MIC x (CL/F) / fu`, using the ileal-content binding of 0.35
+(fu = 0.65), and then into an in-feed concentration with `Dose x t / W`
+(two administrations a day, feed intake W = 50 g per kg body weight per day).
+The paper does not say which MIC enters the dose equation; the HS42 MIC of
+0.25 ug/mL, which is also the wild-type cutoff and the final breakpoint, is used
+here, with CL/F = 4 mg/kg / 428.62 h*ug/mL.
+
+```{r doses}
+clf <- 4 / 428.62
+doses <- data.frame(
+  endpoint = c("Preventive (E = 0)", "Therapeutic (E = -3)", "Eradication (E = -4)"),
+  target = targets$published,
+  published = c(0.09, 0.13, 0.22),
+  feed_published = c(3.6, 5.2, 8.8)
+) |>
+  dplyr::mutate(
+    model = target * mic * clf / 0.65,
+    feed_from_published = published * 2 / 0.05
+  )
+doses |>
+  dplyr::mutate(model = round(model, 3)) |>
+  dplyr::select(endpoint, published, model, feed_published, feed_from_published) |>
+  dplyr::rename(
+    "Endpoint" = endpoint,
+    "Published dose (mg/kg)" = published,
+    "Recomputed dose (mg/kg)" = model,
+    "Published feed dose (mg/kg feed)" = feed_published,
+    "Feed dose from published dose (mg/kg feed)" = feed_from_published
+  ) |>
+  knitr::kable(caption = "Results 3.3 doses versus the section 2.6 dose equation.")
+```
+
+```{r doses-check}
+stopifnot(
+  # The in-feed conversion reproduces all three published feed doses.
+  all(abs(doses$feed_from_published - doses$feed_published) < 1e-9),
+  # The therapeutic (bactericidal) dose reproduces to rounding.
+  abs(doses$model[2] - 0.13) < 0.005,
+  # The preventive and eradication doses are not proportional to their
+  # targets, so no single MIC, CL/F or fu reproduces all three.
+  abs(doses$published[1] / doses$published[2] - targets$published[1] / targets$published[2]) > 0.05
+)
+```
+
+The therapeutic dose of 0.13 mg/kg, and with it the 5.2 mg/kg feed dose that the
+paper recommends, follows from the bactericidal target. The preventive and
+eradication doses (0.09 and 0.22 mg/kg) are not in the ratio of their targets
+(0.69 and 1.69 times the therapeutic dose, against target ratios of 0.60 and
+1.47), so they cannot all come from the dose equation with one set of inputs;
+the recomputed values are 0.078 and 0.191 mg/kg. The in-feed values are exactly
+40 times the printed per-kg doses.
+
+# Assumptions and deviations
+
+* **PDmax is an increment.** Section 2.5.5 defines PDmax as the maximum effect
+  in relation to E0, so the saturating 24 h change is E0 - PDmax = -4.38 log10
+  CFU/mL. It is encoded as the canonical increment `limax`. The Table 5 targets
+  and the Table 4 plateau of -4.37 reproduce only under this reading.
+* **No PK model.** Huang 2022 analysed the ileal-content pharmacokinetics
+  non-compartmentally only, and the profile (0.37 ug/mL at 3 h, 146.30 ug/mL at
+  4 h) reflects gastric emptying after a 36 h fast rather than a first-order
+  absorption that a simple compartmental model could stand in for. The exposure
+  is therefore supplied as a covariate, as in the paper's own PK/PD integration.
+* **Figure 5 not reproduced.** The model-predicted growth curves for 12 h and
+  24 h dosing intervals were simulated in Mlxplore from "the calculated dose, PK
+  parameters, and PD parameters", but neither the PK model nor the bacterial
+  growth model used there is given, so Figure 5 cannot be reproduced.
+* **Table 4 36 h row.** It is printed in Table 4 but lies outside the 0-24 h
+  samples that Results 3.2.2 describes for the ex vivo analysis, and it is far
+  from the fitted curve; it is shown but not used in the agreement check.
+* **Ex vivo inoculum.** `log10_cfu0` is the Table 4 starting count of 5.37 log10
+  CFU/mL. The predicted 24 h change does not depend on it.
+* **Concentrations are total.** The ex vivo index and the PTA use total
+  ileal-content concentrations; the free fraction 0.65 enters only the dose
+  equation.
+* **Variability.** Table 5 reports mean +/- SD of the estimates; no
+  between-animal variance or residual error was estimated, so the model has no
+  random effects and `addSd` is fixed at 0.
+* **MIC in the dose equation.** Not stated in the paper; 0.25 ug/mL (the HS42
+  MIC and the breakpoint) reproduces the therapeutic dose.
+* **Errata.** No erratum or correction to Huang 2022 was found (Europe PMC,
+  checked 2026-12-07). The article has no supplementary material.

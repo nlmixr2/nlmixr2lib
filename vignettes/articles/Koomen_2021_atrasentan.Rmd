@@ -1,0 +1,474 @@
+---
+title: "Atrasentan kidney and heart-failure outcomes (Koomen 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Atrasentan kidney and heart-failure outcomes (Koomen 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Koomen 2021 relates the individual plasma exposure of the endothelin receptor
+antagonist atrasentan to two long-term outcomes in the double-blind period of
+the phase III SONAR trial, in patients with type 2 diabetes and chronic kidney
+disease. Each outcome was fitted as its own parametric time-to-event model, so
+the paper contributes two model files, validated together here:
+
+* `modellib("Koomen_2021_atrasentan_kidney")` -- the kidney composite outcome
+  (doubling of serum creatinine, end-stage kidney disease or renal death).
+* `modellib("Koomen_2021_atrasentan_hf_edema")` -- the composite of
+  hospitalisation for heart failure or moderate-to-severe peripheral edema.
+
+* Citation: `r readModelDb("Koomen_2021_atrasentan_kidney")()$reference`
+* Article: <https://doi.org/10.1002/cpt.2143>
+
+Both models take the individual steady-state atrasentan AUC (`AUC_ATRASENTAN`,
+ng*h/mL; 0 for placebo) as a time-fixed data column. There is no PK layer: in
+the paper the AUC is the 0.75 mg daily dose divided by each patient's post hoc
+clearance from a previously published population PK model. Time is in days.
+
+**Kidney composite.** A log-logistic hazard with rate `lambda` and shape
+`gamma`, multiplied by uncentred covariate terms and reduced by an Emax
+function of AUC with the maximum fixed at 1:
+
+$$h(t) = \frac{\gamma \lambda^{\gamma} t^{\gamma - 1}}{1 + (\lambda t)^{\gamma}} \,
+e^{1.14 \log UACR - 2.40 \, ALB/40 - 2.35 \, AGE/65 - 2.28 \, eGFR/40 - 0.75 \, WHITE - 0.40 \, ASIAN}
+\left(1 - \frac{AUC}{AUC + AUC_{50}}\right),$$
+
+with $\gamma = 2.14 \exp(0.48 \times \text{UACR reduction})$, where the UACR
+reduction is the fractional reduction achieved during the 6-week open-label
+enrichment period. The drug effect is a constant hazard ratio.
+
+**Heart failure or edema composite.** A log-normal hazard with log-time SD
+`sdlogt` and median `tmed`, multiplied by covariate terms, in which atrasentan
+shortens the median:
+
+$$h(t) = \frac{\phi(z) / (\sigma t)}{1 - \Phi(z)} \,
+e^{0.10 \, BNP/51 - 0.44 \, eGFR/40 - 0.54 \, ASIAN - 0.39 \, HISPANIC + 0.17 \, DIAB/15 - 1.03 \, (1 - DIUR)},
+\quad z = \frac{\log(t / t_{med})}{\sigma},
+\quad t_{med} = 3880 \left(1 - \frac{AUC}{AUC + AUC_{50}}\right).$$
+
+where `DIUR` is 1 for a patient on a diuretic (`CONMED_DIURETIC`). The
+diuretic term is written as `1 - DIUR` because that is the coding that
+reproduces the paper's Figure 2; see Assumptions and deviations. Because the
+drug acts on the time scale, its hazard ratio changes with time.
+
+# Population
+
+SONAR randomised 3668 patients with type 2 diabetes and chronic kidney disease
+(eGFR 25-75 mL/min/1.73 m^2, UACR 300-5000 mg/g, on a maximum tolerated dose of
+a renin-angiotensin system inhibitor) 1:1 to atrasentan 0.75 mg/day or placebo,
+after a 6-week open-label atrasentan run-in that selected UACR responders (at
+least 30% reduction) and excluded patients with signs of fluid retention.
+Koomen 2021 Table 1: mean age 64.5 years, 74.2% male, 57.5% White, 32.7%
+Asian, 22.5% Hispanic or Latino, mean eGFR 43.3 mL/min/1.73 m^2, median UACR
+about 487 mg/g after enrichment, median BNP about 47.5 pg/mL, 83.5% on a
+diuretic, mean diabetes duration 16.5 years. Median follow-up was 2.2 years.
+The geometric-mean AUC on atrasentan was 41.4 ng*h/mL (2.5th-97.5th percentile
+14.2-139.9).
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Kidney: `llambda` | log(380.51e-6) 1/day | Table 2 'Baseline hazard' 380.51; control stream `BASE = THETA(1)/1000000` |
+| Kidney: `lgamma` | log(2.14) | Table 2 'Shape parameter' |
+| Kidney: `imax` | 1 (fixed) | Control stream `THETA(10)` '1.0 FIX ;10. Emax' |
+| Kidney: `lauc50` | log(128.49) ng*h/mL | Table 2 AUC50 |
+| Kidney: `e_uacr_haz` | 1.14 | Table 2 'log UACR'; control stream `LOG(URUACRBC)*THETA(3)` |
+| Kidney: `e_alb_haz` | -2.40 | Table 2; control stream `(ALBBL2/40)*THETA(4)` |
+| Kidney: `e_age_haz` | -2.35 | Table 2; control stream `(AGE/65)*THETA(5)` |
+| Kidney: `e_crcl_haz` | -2.28 | Table 2; control stream `(EGFRBL2/40)*THETA(6)` |
+| Kidney: `e_race_white_haz` | -0.75 | Table 2 'Whites'; control stream `RACE.EQ.1` |
+| Kidney: `e_race_asian_haz` | -0.40 | Table 2 'Asians'; control stream `RACE.EQ.2` |
+| Kidney: `e_uacr_red_gamma` | 0.48 | Table 2 'UACR reduction %' on shape; control stream `ALPHA = THETA(2)*EXP((URUACPRC/100)*THETA(7))` |
+| Kidney: hazard equation | log-logistic | Control stream `$DES` `VAL1/(1+VAL2)` |
+| HF/edema: `sdlogt` | 1.89 | Table 2 'Baseline hazard'; control stream `BASE = THETA(1)` (SD of log time) |
+| HF/edema: `ltmed` | log(3880) day | Table 2 'Shape parameter' 3.88; control stream `ALPHA = THETA(2)*1000*(1 - DRUG)` |
+| HF/edema: `lauc50` | log(174.00) ng*h/mL | Table 2 AUC50 |
+| HF/edema: `e_b_type_natriuretic_peptide_haz` | 0.10 | Table 2 'BNP'; control stream `(BBNP/51)*THETA(3)` |
+| HF/edema: `e_crcl_haz` | -0.44 | Table 2; control stream `(EGFRBL2/40)*THETA(4)` |
+| HF/edema: `e_race_asian_haz` | -0.54 | Table 2; control stream `RACE.EQ.2` |
+| HF/edema: `e_race_hispanic_haz` | -0.39 | Table 2; control stream `ETHNIC.EQ.1` |
+| HF/edema: `e_t_diag_diab_haz` | 0.17 | Table 2; control stream `(DIAB/15)*THETA(8)` |
+| HF/edema: `e_conmed_diuretic_haz` | -1.03 | Table 2 'Diuretic comedication'; control stream `DIUR*THETA(9)`, with `DIUR` read as 1 - `CONMED_DIURETIC` (Figure 2) |
+| HF/edema: hazard equation | log-normal | Control stream `$DES` `PDF/(1 - PHI(NUM/BASE))` |
+| Time unit | day | Control stream `TRANSLATE(TIME/24)`; Figure 2 axis |
+
+# Typical-value checks against the paper
+
+Koomen 2021 reports the hazard ratio for atrasentan against placebo at the
+geometric-mean AUC of 41.4 ng*h/mL: 0.76 for the kidney outcome and 1.12
+(Results; 1.13 in the Abstract) for the heart-failure or edema outcome. The
+kidney hazard ratio is the constant `1 - AUC / (AUC + AUC50)`. The heart-failure
+hazard ratio depends on time; it is evaluated here at the median follow-up of
+2.2 years (803 days), at 1 year and at 1200 days, the end of Figure 2.
+
+```{r typical}
+mod_k <- rxode2::rxode2(readModelDb("Koomen_2021_atrasentan_kidney"))
+mod_h <- rxode2::rxode2(readModelDb("Koomen_2021_atrasentan_hf_edema"))
+
+# A typical White, non-Hispanic patient on a diuretic.
+typical <- data.frame(
+  UACR = 821, RCFB6_UACR = -0.4, ALB = 39, AGE = 64.5, CRCL = 43,
+  RACE_WHITE = 1, RACE_ASIAN = 0, RACE_HISPANIC = 0,
+  B_TYPE_NATRIURETIC_PEPTIDE = 47.5, T_DIAG_DIAB = 16.5, CONMED_DIURETIC = 1
+)
+
+hr_at <- function(mod, auc, times) {
+  ev <- tidyr::expand_grid(
+    auc_arm = c(0, auc),
+    time = times
+  ) |>
+    mutate(
+      id = match(auc_arm, c(0, auc)),
+      evid = 0,
+      cmt = "cumhaz",
+      AUC_ATRASENTAN = auc_arm
+    ) |>
+    bind_cols(typical[rep(1, length(times) * 2), ])
+  sim <- as.data.frame(rxode2::rxSolve(mod, events = ev, returnType = "data.frame"))
+  stopifnot(nrow(sim) == nrow(ev))
+  sim |>
+    select(id, time, hazard) |>
+    pivot_wider(names_from = id, values_from = hazard, names_prefix = "h") |>
+    transmute(time, hr = h2 / h1)
+}
+
+hr_kidney <- hr_at(mod_k, 41.4, c(365, 803, 1200))
+hr_hf <- hr_at(mod_h, 41.4, c(365, 803, 1200))
+
+bind_rows(
+  mutate(hr_kidney, outcome = "Kidney composite", published = 0.76),
+  mutate(hr_hf, outcome = "Heart failure or edema", published = 1.12)
+) |>
+  rename(
+    "Outcome" = outcome,
+    "Time (day)" = time,
+    "Hazard ratio, model" = hr,
+    "Hazard ratio, Koomen 2021" = published
+  ) |>
+  relocate("Outcome") |>
+  knitr::kable(digits = 3)
+```
+
+```{r typical-assert}
+# Deterministic quantities from the published point estimates. The kidney
+# ratio is exact (0.756, printed as 0.76). The heart-failure ratio drifts with
+# time (1.17 at 1 year, 1.14 at 803 days, 1.12 at 1200 days), so it is held
+# to the paper's two printed values, 1.12 and 1.13, with room for that drift.
+stopifnot(
+  all(abs(hr_kidney$hr - 0.76) < 0.006),
+  abs(hr_hf$hr[hr_hf$time == 803] - 1.125) < 0.03
+)
+```
+
+## Closed-form survival identity
+
+With time-fixed covariates both cumulative hazards have closed forms: for the
+kidney model $H(t) = \log(1 + (\lambda t)^{\gamma}) \, e^{cov} (1 - DRUG)$, and
+for the heart-failure model $H(t) = -\log(1 - \Phi(z)) \, e^{cov}$. The ODE
+solution is checked against both for a spread of AUC values and UACR changes,
+including a UACR increase large enough to hit the control stream's floor
+(`RCFB6_UACR = 2.5` is treated as 2, which makes `gamma` smaller than 1).
+
+```{r closed-form}
+cf_cases <- data.frame(
+  id = 1:4,
+  AUC_ATRASENTAN = c(0, 14.2, 41.4, 139.9),
+  RCFB6_UACR = c(-0.6, -0.3, 0, 2.5)
+)
+cf_events <- tidyr::expand_grid(cf_cases, time = c(0, 100, 400, 803, 1200)) |>
+  mutate(evid = 0, cmt = "cumhaz") |>
+  bind_cols(select(typical, -RCFB6_UACR)[rep(1, 20), ])
+
+sim_k <- as.data.frame(rxode2::rxSolve(mod_k, cf_events, returnType = "data.frame", atol = 1e-10, rtol = 1e-10))
+sim_h <- as.data.frame(rxode2::rxSolve(mod_h, cf_events, returnType = "data.frame", atol = 1e-10, rtol = 1e-10))
+stopifnot(nrow(sim_k) == 20, nrow(sim_h) == 20)
+
+cov_k <- with(typical, 1.14 * log(UACR) - 2.40 * ALB / 40 - 2.35 * AGE / 65 - 2.28 * CRCL / 40 - 0.75 * RACE_WHITE - 0.40 * RACE_ASIAN)
+gamma_k <- 2.14 * exp(0.48 * pmax(-cf_events$RCFB6_UACR, -2))
+cf_k <- log(1 + (380.51e-6 * cf_events$time)^gamma_k) * exp(cov_k) *
+  (1 - cf_events$AUC_ATRASENTAN / (cf_events$AUC_ATRASENTAN + 128.49))
+
+cov_h <- with(typical, 0.10 * B_TYPE_NATRIURETIC_PEPTIDE / 51 - 0.44 * CRCL / 40 - 0.54 * RACE_ASIAN - 0.39 * RACE_HISPANIC + 0.17 * T_DIAG_DIAB / 15 - 1.03 * (1 - CONMED_DIURETIC))
+tmed_h <- 3880 * (1 - cf_events$AUC_ATRASENTAN / (cf_events$AUC_ATRASENTAN + 174))
+cf_h <- -log(1 - pnorm(log(cf_events$time / tmed_h) / 1.89)) * exp(cov_h)
+
+cf_err <- c(abs(sim_k$cumhaz - cf_k), abs(sim_h$cumhaz - cf_h))
+max(cf_err)
+```
+
+```{r closed-form-assert}
+# The ODE solution against its own closed form: the difference is solver
+# error only, so the bound is tight.
+stopifnot(all(cf_err < 1e-6))
+```
+
+# Replicate published figures
+
+## Hazard ratio against AUC (Figure 3)
+
+```{r figure3}
+auc_grid <- exp(seq(log(8), log(250), length.out = 60))
+hr_curve <- bind_rows(
+  lapply(auc_grid, function(a) {
+    bind_rows(
+      mutate(hr_at(mod_k, a, 803), outcome = "Kidney composite"),
+      mutate(hr_at(mod_h, a, c(365, 803, 1200)), outcome = "Heart failure or edema")
+    ) |>
+      mutate(auc = a)
+  })
+)
+stopifnot(nrow(hr_curve) == 4 * length(auc_grid))
+
+ggplot(hr_curve, aes(auc, hr, colour = outcome, linetype = factor(time))) +
+  geom_line() +
+  geom_hline(yintercept = 1, colour = "grey50") +
+  geom_vline(xintercept = c(14.2, 41.4, 139.9), linetype = "dashed", colour = "grey50") +
+  scale_x_log10() +
+  scale_y_log10() +
+  scale_colour_manual(values = c("Kidney composite" = "#1b9e77", "Heart failure or edema" = "#d95f02")) +
+  labs(
+    x = "Atrasentan AUC (ng*h/mL)", y = "Hazard ratio vs placebo",
+    colour = NULL, linetype = "Time (day)",
+    caption = "Replicates the model-predicted lines of Figure 3 of Koomen 2021 (typical patient).\nDashed vertical lines: SONAR 2.5th percentile, geometric mean and 97.5th percentile AUC."
+  )
+```
+
+Figure 3 of Koomen 2021 shows the kidney hazard ratio falling to about 0.45 at
+the 97.5th-percentile AUC and about 0.34 at 250 ng*h/mL, and the heart-failure
+hazard ratio rising from about 1.02 at the lower edge of the plot to about 1.5
+at 250 ng*h/mL. The packaged models give the same shapes.
+
+```{r figure3-assert}
+hr_k_250 <- hr_curve$hr[hr_curve$outcome == "Kidney composite" & hr_curve$auc == max(auc_grid)]
+hr_h_250 <- hr_curve$hr[hr_curve$outcome == "Heart failure or edema" & hr_curve$time == 803 & hr_curve$auc == max(auc_grid)]
+stopifnot(
+  length(hr_k_250) == 1, length(hr_h_250) == 1,
+  # Figure 3 read-offs at 250 ng*h/mL: kidney about 0.34, heart failure about 1.5.
+  abs(hr_k_250 - 0.34) < 0.03,
+  abs(hr_h_250 - 1.5) < 0.2
+)
+```
+
+## Cumulative incidence by arm (Figure 2)
+
+The individual covariates of SONAR are not published, so the cohort below is
+drawn from the Table 1 summaries (200 patients per arm, with the same covariate
+draws in both arms so the arms differ only by AUC). Two inputs that Table 1
+does not describe are assumed: the pre-enrichment UACR, which the kidney model
+uses, is back-calculated from the post-enrichment UACR of Table 1 and the
+enrichment-period change; and that change is drawn uniformly between a 75% and
+a 30% reduction for the 72.2% responders and between a 30% reduction and a 30%
+increase for the others. The back-calculated pre-enrichment UACR is held to
+the 300-5000 mg/g screening range of the trial. The curves are the cohort mean of the model-predicted
+cumulative incidence `1 - sur`, the quantity plotted as 'Predicted' in Figure 2.
+
+```{r cohort}
+rxode2::rxSetSeed(2021)
+set.seed(2021)
+n_arm <- 200
+draw_norm <- function(n, mean, sd, lo, hi) pmin(pmax(rnorm(n, mean, sd), lo), hi)
+iqr_sd <- function(q1, q3) (log(q3) - log(q1)) / (2 * qnorm(0.75))
+
+race <- sample(c("White", "Asian", "Black", "Other"), n_arm, replace = TRUE, prob = c(0.575, 0.327, 0.061, 0.037))
+responder <- rbinom(n_arm, 1, 0.722)
+rcfb6 <- ifelse(responder == 1, runif(n_arm, -0.75, -0.30), runif(n_arm, -0.30, 0.30))
+uacr_post <- exp(rnorm(n_arm, log(487), iqr_sd(247, 972)))
+
+covs <- data.frame(
+  id = seq_len(n_arm),
+  # SONAR screened UACR 300-5000 mg/g before enrichment.
+  UACR = pmin(pmax(uacr_post / (1 + rcfb6), 300), 5000),
+  RCFB6_UACR = rcfb6,
+  ALB = draw_norm(n_arm, 39.15, 3.6, 25, 50),
+  AGE = draw_norm(n_arm, 64.5, 8.75, 18, 85),
+  CRCL = draw_norm(n_arm, 43.3, 13.8, 20, 80),
+  RACE_WHITE = as.integer(race == "White"),
+  RACE_ASIAN = as.integer(race == "Asian"),
+  RACE_HISPANIC = rbinom(n_arm, 1, 0.225),
+  B_TYPE_NATRIURETIC_PEPTIDE = pmin(exp(rnorm(n_arm, log(47.5), iqr_sd(25.5, 87))), 300),
+  T_DIAG_DIAB = draw_norm(n_arm, 16.55, 8.95, 0.5, 50),
+  CONMED_DIURETIC = rbinom(n_arm, 1, 0.835)
+)
+# Geometric mean 41.4 ng*h/mL, 2.5th-97.5th percentile 14.2-139.9.
+auc_draw <- exp(rnorm(n_arm, log(41.4), (log(139.9) - log(14.2)) / (2 * qnorm(0.975))))
+
+cohort <- bind_rows(
+  mutate(covs, arm = "Placebo", AUC_ATRASENTAN = 0),
+  mutate(covs, arm = "Atrasentan", AUC_ATRASENTAN = auc_draw, id = id + n_arm)
+)
+stopifnot(nrow(cohort) == 2 * n_arm, abs(median(covs$UACR) - 821) < 200)
+
+grid_t <- seq(0, 1200, by = 20)
+cohort_events <- tidyr::expand_grid(cohort, time = grid_t) |>
+  mutate(evid = 0, cmt = "cumhaz")
+
+incidence <- function(mod, ev, label) {
+  sim <- as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame"))
+  stopifnot(nrow(sim) == nrow(ev), !anyNA(sim$sur))
+  sim |>
+    left_join(distinct(ev, id, arm), by = "id") |>
+    group_by(arm, time) |>
+    summarise(incidence = 100 * mean(1 - sur), .groups = "drop") |>
+    mutate(outcome = label)
+}
+
+inc <- bind_rows(
+  incidence(mod_k, cohort_events, "Kidney composite"),
+  incidence(mod_h, cohort_events, "Heart failure or edema"),
+  # Flipping the column in the data makes the packaged model apply the -1.03
+  # term to diuretic users, which is the literal reading of the control stream.
+  incidence(
+    mod_h,
+    mutate(cohort_events, CONMED_DIURETIC = 1 - CONMED_DIURETIC),
+    "Heart failure or edema, literal diuretic coding (not used)"
+  )
+)
+```
+
+```{r figure2, fig.height = 6}
+ggplot(inc, aes(time, incidence, colour = arm)) +
+  geom_line() +
+  facet_wrap(~outcome, ncol = 1) +
+  labs(
+    x = "Time in days", y = "Proportion of patients (%)", colour = NULL,
+    caption = "Replicates the 'Predicted' curves of Figure 2 of Koomen 2021 (virtual cohort, 200 per arm)."
+  )
+```
+
+```{r figure2-table}
+fig2_read <- data.frame(
+  outcome = rep(c("Kidney composite", "Heart failure or edema"), each = 2),
+  arm = rep(c("Atrasentan", "Placebo"), 2),
+  figure2 = c(14, 16, 23, 18),
+  observed = c(17, 20.5, 21, 19)
+)
+at_1200 <- inc |>
+  filter(time == 1200) |>
+  select(outcome, arm, incidence)
+stopifnot(nrow(at_1200) == 6)
+
+at_1200 |>
+  left_join(fig2_read, by = c("outcome", "arm")) |>
+  rename(
+    "Outcome" = outcome,
+    "Arm" = arm,
+    "Cohort mean at 1200 days (%)" = incidence,
+    "Figure 2 predicted, read-off (%)" = figure2,
+    "Figure 2 observed Kaplan-Meier, read-off (%)" = observed
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The kidney model gives about 23% (placebo) and 19% (atrasentan) at 1200 days,
+close to the observed Kaplan-Meier curves of Figure 2 and about 40% above the
+predicted curves. The kidney hazard scales with UACR^1.14, so this level of
+agreement is what the assumed UACR distribution allows; the treatment
+difference (hazard ratio 0.76 at the geometric-mean AUC) does not depend on
+it. The heart-failure model, with the diuretic term applied to patients not
+on a diuretic, gives about 19% (placebo) and 22% (atrasentan), matching both
+the predicted and the observed curves of Figure 2. The third panel shows the
+literal reading of the control stream, in which the -1.03 term lowers the
+hazard of the 83.5% of patients on a diuretic by a factor of exp(-1.03) = 0.36:
+it predicts about half the Figure 2 incidence in both arms (see Assumptions
+and deviations).
+
+```{r figure2-assert}
+inc_at <- function(o, a) {
+  v <- at_1200$incidence[at_1200$outcome == o & at_1200$arm == a]
+  stopifnot(length(v) == 1)
+  v
+}
+stopifnot(
+  # Kidney: Figure 2 predicted about 16% (placebo) and 14% (atrasentan) at
+  # 1200 days. The cohort is assumed, so the bound is a factor of 1.6 either
+  # way; a unit error in lambda or time would move this by an order of
+  # magnitude.
+  inc_at("Kidney composite", "Placebo") / 16 > 1 / 1.6,
+  inc_at("Kidney composite", "Placebo") / 16 < 1.6,
+  inc_at("Kidney composite", "Atrasentan") / 14 > 1 / 1.6,
+  inc_at("Kidney composite", "Atrasentan") / 14 < 1.6,
+  # The drug effect is in the right direction in both models.
+  inc_at("Kidney composite", "Atrasentan") < inc_at("Kidney composite", "Placebo"),
+  inc_at("Heart failure or edema", "Atrasentan") > inc_at("Heart failure or edema", "Placebo"),
+  # Heart failure: Figure 2 predicted about 18% (placebo) and 23%
+  # (atrasentan) at 1200 days; same factor-of-1.6 envelope as the kidney.
+  inc_at("Heart failure or edema", "Placebo") / 18 > 1 / 1.6,
+  inc_at("Heart failure or edema", "Placebo") / 18 < 1.6,
+  inc_at("Heart failure or edema", "Atrasentan") / 23 > 1 / 1.6,
+  inc_at("Heart failure or edema", "Atrasentan") / 23 < 1.6,
+  # The literal diuretic coding lands well below Figure 2: the ratio of the
+  # two readings is set by exp(1.03) and the 83.5% diuretic prevalence.
+  inc_at("Heart failure or edema, literal diuretic coding (not used)", "Placebo") <
+    0.7 * inc_at("Heart failure or edema", "Placebo")
+)
+```
+
+# PKNCA validation
+
+Not applicable. The models contain no pharmacokinetics: the AUC is an input
+column and the outputs are a hazard, a cumulative hazard and an event-free
+probability, none of which is a concentration-time profile. The typical-value
+checks, the closed-form identity and the figure replications above take the
+place of the NCA comparison.
+
+# Assumptions and deviations
+
+* **Diuretic coding in the heart-failure model.** The control stream writes
+  `COVDIU = DIUR*THETA(9)` and Table 2 labels the -1.03 estimate 'Diuretic
+  comedication', but the data coding of `DIUR` is not published. The packaged
+  model takes `DIUR` as 1 for patients NOT on a diuretic: the covariate column
+  keeps the usual meaning (`CONMED_DIURETIC = 1` on a diuretic) and the model
+  applies -1.03 to `1 - CONMED_DIURETIC`, so diuretic users carry 2.8 times
+  the hazard of non-users. The maintainers chose this reading because it
+  reproduces both the predicted and the observed cumulative incidence of
+  Figure 2 in both arms, whereas the literal reading (`DIUR` = 1 on a
+  diuretic) predicts about half of it; with 83.5% of patients on a diuretic no
+  other covariate can move the incidence two-fold. A diuretic is also a marker
+  of a patient prone to volume overload, so a higher hazard among users is
+  clinically plausible. The hazard ratio of atrasentan is the same under both
+  readings.
+* **Direction of the UACR change.** Table 2 and the control stream use the
+  percent REDUCTION during enrichment (`URUACPRC`), which is positive for a
+  decrease; the canonical `RCFB6_UACR` is the relative change, negative for a
+  decrease, so the model uses `-RCFB6_UACR`. This direction is the one that
+  gives the Discussion's 'lower risk of kidney events with additional
+  albuminuria lowering', and the reverse sign overpredicts the Figure 2 kidney
+  incidence by about half again.
+* **Baseline UACR is the pre-enrichment value.** The control stream measures
+  the enrichment-period reduction from `URUACRBC` and imputes it with 821
+  mg/g, well above the post-enrichment median of Table 1, so `UACR` is the
+  value before the open-label atrasentan run-in.
+* **Missing-value imputation is not reproduced.** The control stream replaces
+  missing covariates with fixed values (UACR 821 mg/g, albumin 40 g/L, age 65
+  years, eGFR 40, BNP 51 pg/mL, AUC 41.4 ng*h/mL on atrasentan). The packaged
+  models expect every covariate to be supplied. The floor on the UACR change
+  (`URUACPRC` no lower than -200%) is reproduced.
+* **No between-subject variability or residual error.** Both control streams
+  carry an `ETA(1)` with `$OMEGA 0.0 FIX`; it is omitted.
+* **Table 2 labels.** Table 2 calls the first two heart-failure parameters
+  'Baseline hazard' (1.89) and 'Shape parameter' (3.88). In the control stream
+  they are the SD of log time and the median time in thousands of days, and
+  they are encoded that way. The kidney 'Baseline hazard' of 380.51 is divided
+  by 10^6 in the control stream, giving a rate of 3.8e-4 per day.
+* **Virtual cohort.** Built from the Table 1 summaries with independent
+  covariates; the pre-enrichment UACR and the enrichment-period UACR change
+  are assumptions (see the Figure 2 section).
+
+# Errata
+
+No published erratum was found for Koomen 2021 (Europe PMC, checked
+2026-12-03).

@@ -15,7 +15,12 @@ Mohlmann_2026_prednisolone <- function() {
     "Nierkens S, Huitema ADR, de Vries Schultink AHM. Population Pharmacokinetics of",
     "Total and Protein-Unbound Prednisolone in Children with Immune-Mediated and",
     "Systemic Inflammatory Diseases. Clin Pharmacokinet. 2026;65(3):277-292.",
-    "doi:10.1007/s40262-025-01601-5"
+    "doi:10.1007/s40262-025-01601-5.",
+    "Also presented as Mohlmann JE, Lindemans CA, Jansen MHA, van Luin M, Punt",
+    "AM, Ezzafzafi S, Nierkens S, Huitema ADR, de Vries Schultink AHM.",
+    "Population pharmacokinetics of total and protein-unbound prednisolone in",
+    "children with immune-mediated and inflammatory diseases. PAGE 33 (2025)",
+    "Abstr 11396 [www.page-meeting.org/?abstract=11396]."
   )
   vignette <- "Mohlmann_2026_prednisolone"
   units <- list(time = "h", dosing = "mg", concentration = "umol/L")

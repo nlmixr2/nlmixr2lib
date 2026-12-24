@@ -1,0 +1,524 @@
+---
+title: "Remimazolam and fentanyl MOAA/S Markov model (Zhou 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Remimazolam and fentanyl MOAA/S Markov model (Zhou 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zhou_2021_remimazolam_moaas"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Zhou_2021_remimazolam_moaas"))$description`
+* Article: <https://doi.org/10.1111/cts.13023> (open access, PMC8301564)
+* Supplement: Figure S1 (final NONMEM control stream), Figures S2-S4,
+  Table S1 (studies), Table S2 (model development) and Table S3 (covariates),
+  published with the article.
+
+Zhou 2021 modelled the Modified Observer's Assessment of Alertness/Sedation
+(MOAA/S) scores of remimazolam-sedated subjects as a discrete-time Markov chain.
+The six MOAA/S levels were pooled into four recoded states (RCMOAA 4 = not
+sedated, 3 = light, 2 = moderate, 1 = deep) plus a rescue state (RCMOAA 6,
+inadequate sedation leading to rescue medication). At each scoring the
+probability of moving from the previous state to each other state is a
+multinomial logit: a transition intercept, one Emax drug term added to every
+downward (deeper) transition and one subtracted from every upward (recovery)
+transition, and a subject random effect shared by the downward and by the upward
+transitions. The drug terms are driven by the remimazolam and fentanyl
+effect-site concentrations combined through the Minto response surface, with a
+negative interaction coefficient that makes the combination synergistic.
+
+The remimazolam plasma concentrations came from the earlier population PK model
+of the same group (`modellib("Zhou_2021_remimazolam")`), and fentanyl
+concentrations from the Scott and Stanski three-compartment model. Both are
+integrated here so that the model can be simulated from doses.
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- rxode2::rxode(readModelDb("Zhou_2021_remimazolam_moaas"))$population
+```
+
+The analysis pooled `r pop$n_studies` studies (Table S1): five phase I studies
+in healthy volunteers, two phase II and three phase III studies in colonoscopy
+and bronchoscopy patients, with `r format(pop$n_subjects, big.mark = ",")`
+subjects and `r pop$n_observations`. Table S3 summarises covariates for 918
+subjects: median age 55 years (18-95; 224 aged 65 or older), median weight
+79.4 kg (40.3-170), 47% women, 73% White, 17.5% African American and 7.7% Asian,
+and 298 / 329 / 291 subjects with BMI below 25, 25-30 and above 30 kg/m^2.
+Procedural-sedation patients received remimazolam 5-8 mg over 1 minute with
+1-3 mg top-ups, after fentanyl (25-225 ug in total).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The structure
+follows the Figure S1 control stream and the estimates Table 1.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Remimazolam PK (`lcl`, `lvc`, `lq`, `lvp`, `lq2`, `lvp2`, allometry, sex and race effects, IIV block) | fixed | `modellib("Zhou_2021_remimazolam")` (ref. 19, Table 2 of that paper); Methods "Remimazolam exposure" |
+| `lcl_fentanyl`, `lvc_fentanyl`, `lvp_fentanyl`, `lvp2_fentanyl`, `lq_fentanyl`, `lq2_fentanyl` | 0.574 L/min, 12.7, 54.2, 272 L, 4.93, 2.53 L/min (fixed) | Methods "Fentanyl exposure" (ref. 20, Scott and Stanski 1987) |
+| `lke0` | log(0.619) 1/min | Table 1, keo for remimazolam; THETA(1) |
+| `e_bmi_gt25_ke0` | log(1.29) | Table 1; Figure S1 `BMIEFF=THETA(24)**BMIC` |
+| `e_procedure_colonoscopy_ke0` | log(1.78) | Table 1; Figure S1 `PTEFF1 = THETA(25)**PTI1` |
+| `e_procedure_bronchoscopy_ke0` | log(1.25) | Table 1; Figure S1 `PTEFF2 = THETA(26)**PTI2` |
+| `lec50` | log(0.258) ug/mL | Table 1; THETA(3) |
+| `lke0_fentanyl` | log(0.569) 1/min | Table 1; THETA(18) |
+| `lec50_fentanyl` | log(2.30) ng/mL | Table 1; THETA(19) |
+| `beta2_u50` | -2.20 | Table 1, Beta U; Figure S1 `U50= 1- BETAU*Q + BETAU*Q*Q` |
+| `emax_trdown`, `emax_trup` | 11.6, 5.12 | Table 1; Figure S1 `PD1`, `PD2` (Hill = 1) |
+| `logit_tr_<from>_<to>` (14) | Table 1 G41 ... G14 | Table 1; Figure S1 `G41 = THETA(4)+PD1` etc. |
+| `p_tr_moderate_rescue`, `p_tr_deep_rescue` | 9/7823, 1/2438 (fixed) | Figure S1 `P26`, `P16` |
+| `e_age_logit_trup` | -1.19 | Table 1; Figure S1 `AGEEFF = SLOPE*(AGE-54)/54` |
+| `e_placebo_logit_trrescue` | 2.81 | Table 1, placebo dropout; Figure S1 `G46`, `G36` |
+| `etalke0`, `etalec50` | 36.8%, 35.3% CV | Table 1; Figure S1 `EXP(ETA(1))`, `EXP(ETA(2))` |
+| `etalogit_trdown`, `etalogit_trup` | SD 0.453, 0.594 | Table 1; Figure S1 `ETA(3)`, `ETA(4)` |
+| Effect compartments | n/a | Figure S1 `DADT(4)`, `DADT(5)` |
+| Transition probabilities | n/a | Figure S1 `P44 = 1/(1+EXP(G41)+...)` and the `IF (PREV...)` likelihood |
+
+# Simulation design (Figures 3-5)
+
+The paper simulated colonoscopy patients given fentanyl over 2 minutes followed
+immediately by remimazolam over 1 minute, scored every 0.5 minutes from the
+start of fentanyl to 7 minutes and every minute to 15 minutes (Methods,
+Simulations). The cohort was 75% younger than 65 years, half women, half African
+American and half with BMI above 25 kg/m^2. One cohort of 200 subjects is drawn
+here and given each of the six regimens, with the same random effects in every
+regimen, so that differences between regimens are not confounded by cohort
+draws.
+
+```{r cohort}
+set.seed(20210423)
+rxode2::rxSetSeed(20210423)
+n_sub <- 200
+obs_t <- c(seq(0, 7, by = 0.5), 8:15)
+
+sexf <- rep(0:1, length.out = n_sub)
+bmi <- rep(c(22.5, 30), each = 2, length.out = n_sub)
+height <- ifelse(sexf == 1, 1.62, 1.76)
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  AGE = c(runif(150, 30, 64.9), runif(50, 65, 85)),
+  SEXF = sexf,
+  RACE_BLACK = rep(c(0, 0, 1, 1, 1, 1, 0, 0), length.out = n_sub),
+  BMI = bmi,
+  WT = bmi * height^2,
+  PROCEDURE_COLONOSCOPY = 1,
+  PROCEDURE_BRONCHOSCOPY = 0,
+  PLACEBO = 0,
+  PDV = 4
+)
+
+# One draw of every subject's random effects, reused in every regimen.
+mod <- readModelDb("Zhou_2021_remimazolam_moaas")
+omega <- rxode2::rxode(mod)$omega
+etas <- as.data.frame(rxode2::rxRmvn(n_sub, rep(0, nrow(omega)), omega))
+names(etas) <- rownames(omega)
+cohort <- bind_cols(cohort, etas)
+
+regimens <- data.frame(
+  regimen = c("REMI 4 + FENT 50", "REMI 5 + FENT 50", "REMI 6 + FENT 50",
+              "REMI 5 + FENT 25", "REMI 5 + FENT 75", "REMI 4 + FENT 75"),
+  remi_mg = c(4, 5, 6, 5, 5, 4),
+  fent_ug = c(50, 50, 50, 25, 75, 75)
+)
+
+build_events <- function(i) {
+  doses <- bind_rows(
+    data.frame(time = 0, cmt = "central_fentanyl", amt = regimens$fent_ug[i],
+               dur = 2, evid = 1L),
+    data.frame(time = 2, cmt = "central", amt = regimens$remi_mg[i],
+               dur = 1, evid = 1L)
+  )
+  obs <- data.frame(time = obs_t, cmt = "central", amt = 0, dur = 0, evid = 0L)
+  one <- bind_rows(doses, obs)
+  tidyr::crossing(cohort, one) |>
+    mutate(regimen = regimens$regimen[i],
+           id = id + (i - 1) * n_sub) |>
+    arrange(id, time, desc(evid))
+}
+events <- bind_rows(lapply(seq_len(nrow(regimens)), build_events))
+```
+
+The random effects enter as data columns of a model with zeroed variances, so
+every regimen sees the same subjects.
+
+```{r simulate}
+sim <- rxode2::rxSolve(rxode2::zeroRe(mod), events, keep = "regimen",
+                       returnType = "data.frame") |>
+  filter(!is.na(prob_rcmoaa_awake))
+stopifnot(!anyNA(sim$p_tr_awake_awake))
+```
+
+# Propagating the Markov chain
+
+The model returns, at every scoring, the full transition matrix of each subject.
+The proportion of subjects in each state follows by propagating the state
+distribution from a not-sedated start: the first scoring at time 0 is already a
+transition from the pre-dose state, which is why the rescue proportion is above
+zero at time 0 in Figures 3-5. Rescue is absorbing. Rows 2 and 1 carry the fixed
+rescue probabilities outside the softmax and are normalised, as in the model's
+ordinal endpoint.
+
+```{r propagate}
+transition_rows <- function(r) {
+  # norm_<state> = 1 + the fixed rescue probability of that row (a model
+  # output; the fixed probabilities themselves are parameters, not columns).
+  nm <- r$norm_moderate
+  nd <- r$norm_deep
+  # Columns: to deep, moderate, light, awake, rescue.
+  list(
+    deep = cbind(r$p_tr_deep_deep, r$p_tr_deep_moderate, r$p_tr_deep_light,
+                 r$p_tr_deep_awake, nd - 1) / nd,
+    moderate = cbind(r$p_tr_moderate_deep, r$p_tr_moderate_moderate,
+                     r$p_tr_moderate_light, r$p_tr_moderate_awake,
+                     nm - 1) / nm,
+    light = cbind(r$p_tr_light_deep, r$p_tr_light_moderate, r$p_tr_light_light,
+                  r$p_tr_light_awake, r$p_tr_light_rescue),
+    awake = cbind(r$p_tr_awake_deep, r$p_tr_awake_moderate, r$p_tr_awake_light,
+                  r$p_tr_awake_awake, r$p_tr_awake_rescue)
+  )
+}
+
+state_names <- c("deep", "moderate", "light", "awake", "rescue")
+
+propagate_chain <- function(d) {
+  d <- arrange(d, id, time)
+  times <- sort(unique(d$time))
+  occ <- matrix(0, length(unique(d$id)), 5)
+  occ[, 4] <- 1
+  out <- vector("list", length(times))
+  for (k in seq_along(times)) {
+    tr <- transition_rows(d[d$time == times[k], ])
+    occ <- occ[, 1] * tr$deep + occ[, 2] * tr$moderate +
+      occ[, 3] * tr$light + occ[, 4] * tr$awake +
+      outer(occ[, 5], c(0, 0, 0, 0, 1))
+    out[[k]] <- data.frame(id = sort(unique(d$id)), time = times[k], occ)
+  }
+  res <- bind_rows(out)
+  names(res)[3:7] <- state_names
+  res
+}
+
+occupancy <- sim |>
+  select(id, time, regimen, AGE, starts_with("p_tr_"), starts_with("norm_")) |>
+  group_by(regimen) |>
+  group_modify(~ propagate_chain(.x)) |>
+  ungroup()
+
+# Each subject's state probabilities sum to 1 at every scoring.
+stopifnot(all(abs(rowSums(occupancy[, state_names]) - 1) < 1e-9))
+
+prop_by_time <- occupancy |>
+  pivot_longer(all_of(state_names), names_to = "state", values_to = "p") |>
+  group_by(regimen, time, state) |>
+  summarise(pct = 100 * mean(p), .groups = "drop") |>
+  mutate(state = factor(state, levels = c("deep", "moderate", "light",
+                                          "awake", "rescue"),
+                        labels = c("RCMOAA=1 (deep)", "RCMOAA=2 (moderate)",
+                                   "RCMOAA=3 (light)", "RCMOAA=4 (not sedated)",
+                                   "RCMOAA=6 (rescue)")))
+```
+
+# Replicated figures
+
+```{r figure3, fig.width = 8, fig.height = 5}
+plot_regimens <- function(regs) {
+  prop_by_time |>
+    filter(regimen %in% regs) |>
+    ggplot(aes(time, pct, colour = regimen)) +
+    geom_line() +
+    facet_wrap(~state, scales = "free_y") +
+    labs(x = "Time since fentanyl dose (min)", y = "Proportion (%)",
+         colour = NULL) +
+    theme(legend.position = "top")
+}
+plot_regimens(c("REMI 4 + FENT 50", "REMI 5 + FENT 50", "REMI 6 + FENT 50"))
+```
+
+Replicates Figure 3 of Zhou 2021 (fentanyl 50 ug with remimazolam 4, 5 or 6 mg).
+
+```{r figure4, fig.width = 8, fig.height = 5}
+plot_regimens(c("REMI 5 + FENT 25", "REMI 5 + FENT 50", "REMI 5 + FENT 75"))
+```
+
+Replicates Figure 4 of Zhou 2021 (remimazolam 5 mg with fentanyl 25, 50 or 75 ug).
+
+```{r figure5, fig.width = 8, fig.height = 5}
+plot_regimens(c("REMI 4 + FENT 75", "REMI 5 + FENT 50"))
+```
+
+Replicates Figure 5 of Zhou 2021.
+
+## Comparison with the published curves
+
+The published values below were read by the maintainers from Figures 3-5 and
+are approximate (about +/-1-2 percentage points).
+
+```{r figure-compare}
+at_time <- function(reg, st, t) {
+  v <- prop_by_time$pct[prop_by_time$regimen == reg &
+                          prop_by_time$state == st & prop_by_time$time == t]
+  stopifnot(length(v) == 1)
+  v
+}
+peak <- function(reg, st, fun = max) {
+  v <- prop_by_time$pct[prop_by_time$regimen == reg & prop_by_time$state == st]
+  stopifnot(length(v) > 0)
+  fun(v)
+}
+cmp <- tribble(
+  ~quantity, ~regimen, ~published,
+  "Peak deep sedation", "REMI 4 + FENT 50", 15,
+  "Peak deep sedation", "REMI 5 + FENT 50", 21,
+  "Peak deep sedation", "REMI 6 + FENT 50", 27,
+  "Peak deep sedation", "REMI 5 + FENT 25", 19.5,
+  "Peak deep sedation", "REMI 5 + FENT 75", 24,
+  "Peak deep sedation", "REMI 4 + FENT 75", 18,
+  "Peak moderate sedation", "REMI 5 + FENT 50", 36,
+  "Peak moderate sedation", "REMI 4 + FENT 75", 40,
+  "Light sedation at 9 min", "REMI 5 + FENT 50", 34,
+  "Nadir not sedated", "REMI 5 + FENT 50", 18,
+  "Nadir not sedated", "REMI 5 + FENT 75", 11,
+  "Not sedated at 15 min", "REMI 4 + FENT 50", 75,
+  "Not sedated at 15 min", "REMI 5 + FENT 50", 69,
+  "Not sedated at 15 min", "REMI 6 + FENT 50", 64,
+  "Rescue at 15 min", "REMI 5 + FENT 50", 4.3
+)
+cmp$simulated <- mapply(function(q, r) {
+  switch(q,
+    "Peak deep sedation" = peak(r, "RCMOAA=1 (deep)"),
+    "Peak moderate sedation" = peak(r, "RCMOAA=2 (moderate)"),
+    "Light sedation at 9 min" = at_time(r, "RCMOAA=3 (light)", 9),
+    "Nadir not sedated" = peak(r, "RCMOAA=4 (not sedated)", min),
+    "Not sedated at 15 min" = at_time(r, "RCMOAA=4 (not sedated)", 15),
+    "Rescue at 15 min" = at_time(r, "RCMOAA=6 (rescue)", 15)
+  )
+}, cmp$quantity, cmp$regimen)
+cmp |>
+  mutate(difference = simulated - published) |>
+  mutate(across(c(simulated, difference), ~ round(.x, 1))) |>
+  rename("Quantity" = quantity, "Regimen" = regimen,
+         "Published, % (figure)" = published, "Simulated, %" = simulated,
+         "Difference, points" = difference) |>
+  knitr::kable()
+
+stopifnot(
+  # Centre: a mis-transcribed intercept, Emax, EC50 or keo moves these curves
+  # by tens of points.
+  abs(median(cmp$simulated - cmp$published)) < 3,
+  # Envelope across the read-off points.
+  quantile(abs(cmp$simulated - cmp$published), 0.9) < 6,
+  # Dose ordering of peak deep sedation, with the same subjects in each arm.
+  peak("REMI 4 + FENT 50", "RCMOAA=1 (deep)") <
+    peak("REMI 5 + FENT 50", "RCMOAA=1 (deep)"),
+  peak("REMI 5 + FENT 50", "RCMOAA=1 (deep)") <
+    peak("REMI 6 + FENT 50", "RCMOAA=1 (deep)"),
+  peak("REMI 5 + FENT 25", "RCMOAA=1 (deep)") <
+    peak("REMI 5 + FENT 75", "RCMOAA=1 (deep)")
+)
+```
+
+The simulated curves reproduce the published shapes, including the early
+light-sedation spike at 3 minutes and the near-linear accumulation of rescue.
+Every read-off point lies within about 3 percentage points of the published
+curve; moderate sedation peaks and the not-sedated nadir run slightly deeper
+than published, which is within what the figure reading and the unstated cohort
+details (ages and weights within each stratum) allow.
+
+# Minimum sedation score after the first dose (Table 2)
+
+Table 2 compares the minimum RCMOAA reached after the first dose, where a
+simulated subject's minimum is the lowest score held for three consecutive
+scorings. The paper's simulation used the colonoscopy study designs; the
+remimazolam 5 mg + fentanyl 50 ug regimen used here is the phase III dose and is
+an approximation of that design. Chains are drawn from the same transition
+matrices (25 per subject).
+
+```{r table2}
+set.seed(2021)
+draw_min_score <- function(d, n_rep = 25) {
+  d <- arrange(d, id, time)
+  ids <- sort(unique(d$id))
+  times <- sort(unique(d$time))
+  n <- length(ids) * n_rep
+  state <- rep(4L, n)
+  path <- matrix(NA_integer_, n, length(times))
+  for (k in seq_along(times)) {
+    tr <- transition_rows(d[d$time == times[k], ])
+    probs <- matrix(0, n, 5)
+    subj <- rep(seq_along(ids), times = n_rep)
+    for (s in 1:4) {
+      in_s <- state == s
+      probs[in_s, ] <- tr[[s]][subj[in_s], , drop = FALSE]
+    }
+    probs[state == 5L, 5] <- 1
+    cum <- t(apply(probs, 1, cumsum))
+    state <- pmin(1L + rowSums(runif(n) > cum), 5L)
+    path[, k] <- state
+  }
+  apply(path, 1, function(p) {
+    r <- rle(p)
+    held <- r$values[r$lengths >= 3 & r$values <= 4]
+    if (length(held) > 0) min(held) else NA_integer_
+  })
+}
+min_score <- draw_min_score(filter(sim, regimen == "REMI 5 + FENT 50"))
+tab2 <- data.frame(
+  rcmoaa = 1:4,
+  label = c("1 (deep)", "2 (moderate)", "3 (light)", "4 (not sedated)"),
+  observed = c(24.6, 47.5, 16.7, 11.1),
+  published_sim = c(22.9, 40.3, 16.9, 19.9)
+)
+tab2$simulated <- sapply(tab2$rcmoaa, function(s) 100 * mean(min_score == s, na.rm = TRUE))
+tab2 |>
+  select(-rcmoaa) |>
+  mutate(simulated = round(simulated, 1)) |>
+  rename("Minimum RCMOAA" = label, "Observed, % (Table 2)" = observed,
+         "Published simulation, % (Table 2)" = published_sim,
+         "This simulation, %" = simulated) |>
+  knitr::kable()
+
+stopifnot(abs(median(tab2$simulated - tab2$published_sim)) < 5)
+```
+
+# Effect of age (Figure S4)
+
+```{r age}
+age_split <- occupancy |>
+  filter(regimen == "REMI 5 + FENT 50") |>
+  left_join(distinct(sim, id, AGE), by = "id") |>
+  mutate(age_group = ifelse(AGE >= 65, ">= 65 years", "< 65 years")) |>
+  pivot_longer(all_of(state_names), names_to = "state", values_to = "p") |>
+  group_by(age_group, time, state) |>
+  summarise(pct = 100 * mean(p), .groups = "drop")
+
+ggplot(age_split, aes(time, pct, colour = age_group)) +
+  geom_line() +
+  facet_wrap(~state, scales = "free_y") +
+  labs(x = "Time since fentanyl dose (min)", y = "Proportion (%)", colour = NULL) +
+  theme(legend.position = "top")
+
+age_tab <- age_split |>
+  filter(state %in% c("deep", "moderate"), time %in% c(5, 10)) |>
+  pivot_wider(names_from = age_group, values_from = pct) |>
+  mutate(across(where(is.numeric) & !time, ~ round(.x, 1)))
+knitr::kable(age_tab)
+```
+
+Replicates Figure S4. Older subjects have slower upward transitions, so more of
+them are moderately or deeply sedated during recovery. The paper reports a 4-6
+point difference; here it is 2-4 points at 10 minutes, with ages drawn uniformly
+within each group because the paper does not give them.
+
+# PKNCA check of the carried pharmacokinetic layer
+
+The remimazolam PK layer is a copy of `modellib("Zhou_2021_remimazolam")`, which
+reports arterial concentrations in ng/mL. A typical 70 kg subject given 5 mg
+over 1 minute is solved with both models and compared with PKNCA; the two must
+agree to solver precision (this model reports ug/mL).
+
+```{r pknca}
+typ <- data.frame(id = 1, WT = 70, SEXF = 0, RACE_BLACK = 0, AGE = 54,
+                  BMI = 22.5, PROCEDURE_COLONOSCOPY = 0,
+                  PROCEDURE_BRONCHOSCOPY = 0, PLACEBO = 0, PDV = 4,
+                  STUDY_NOEARLYPK = 0, TINF = 1 / 60)
+grid <- sort(unique(c(seq(0, 10, by = 0.25), seq(10, 600, by = 5))))
+ev_typ <- bind_rows(
+  data.frame(time = 0, cmt = "central", amt = 5, dur = 1, evid = 1L),
+  data.frame(time = grid, cmt = "central", amt = 0, dur = 0, evid = 0L)
+) |> crossing(typ)
+
+pk_this <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_typ,
+                           returnType = "data.frame") |>
+  transmute(id = 1, time, conc = Cc * 1000, treatment = "this model")
+# The parent model has two endpoints (arterial Cc, venous Cvenous); dvid 1
+# selects the arterial one on its observation records.
+ev_parent <- mutate(ev_typ, dvid = ifelse(evid == 0L, 1L, NA_integer_))
+pk_parent <- rxode2::rxSolve(rxode2::zeroRe(readModelDb("Zhou_2021_remimazolam")),
+                             ev_parent, returnType = "data.frame") |>
+  transmute(id = 2, time, conc = Cc, treatment = "Zhou_2021_remimazolam")
+pk <- bind_rows(pk_this, pk_parent) |> filter(!is.na(conc))
+
+conc_obj <- PKNCAconc(pk, conc ~ time | treatment + id)
+dose_obj <- PKNCAdose(
+  data.frame(id = c(1, 2), time = 0, amt = 5,
+             treatment = c("this model", "Zhou_2021_remimazolam")),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = treatment, values_from = PPORRES)
+nca_tab |>
+  mutate(PPTESTCD = recode(PPTESTCD, cmax = "Cmax (ng/mL)", tmax = "Tmax (min)",
+                           half.life = "t1/2 (min)",
+                           aucinf.obs = "AUC0-inf (obs) (ng*min/mL)")) |>
+  rename("NCA parameter" = PPTESTCD) |>
+  knitr::kable(digits = 3)
+
+# Same parameters solved twice. The two ODE systems differ in size, so the
+# adaptive solver takes different steps; the residual difference is about
+# 1e-6 relative, solver noise rather than a modelling difference.
+stopifnot(all(abs(nca_tab[["this model"]] / nca_tab[["Zhou_2021_remimazolam"]] - 1) < 1e-4))
+```
+
+The paper reports no NCA for this PD analysis, so there is no published NCA
+table to compare against.
+
+# Assumptions and deviations
+
+* **Pharmacokinetic layers.** The PD fit read remimazolam PK parameters and
+  fentanyl plasma concentrations from the data set. The remimazolam layer is
+  `modellib("Zhou_2021_remimazolam")` carried fixed, including its random
+  effects, because subjects without PK data had individual parameters simulated
+  from that model (Methods, Remimazolam exposure). The PopPK switch that
+  withholds the central-volume random effect in studies without early sampling
+  is an estimation device and is not carried; every subject gets it. Fentanyl
+  follows the Scott and Stanski typical values printed in Methods, integrated
+  as a three-compartment model with doses in ug.
+* **Transition random effects.** The control stream gates each transition's
+  random effect by whether the subject showed that transition in the data
+  (`ID43`, `ID32`, ...). That is an estimation device, so here the random
+  effects apply to every subject.
+* **Rows 2 and 1.** The rescue probabilities from moderate and deep sedation are
+  fixed outside the multinomial logit, so those rows of the source sum to
+  1 + P26 and 1 + P16 (at most 0.12% above 1). The ordinal endpoint and the
+  propagation above normalise them.
+* **Ordinal endpoint coding.** `rcmoaa` categories 1-4 are RCMOAA 1-4 and
+  category 5 is rescue (RCMOAA 6); data coding rescue as 6 must be recoded to 5.
+  The source's likelihood selects the transition probability from the previous
+  state PREV, supplied here as `PDV`.
+* **Age scaling.** Table 1 labels the age effect `slope x (AGE-54)/AGE`; the
+  control stream codes `SLOPE*(AGE-54)/54`, which is followed.
+* **Variance conversion.** keo and EC50 variability are printed as CV% and
+  converted with omega^2 = log(1 + CV^2), the convention of the PK layer. The
+  transition random effects are printed as SDs and squared.
+* **Bronchoscopy ratio.** The Discussion quotes a 1.24-fold faster keo in
+  bronchoscopy patients; Table 1 gives 1.25, which is used.
+* **Placebo.** The source zeroes the remimazolam PK and keo for placebo
+  subjects. Here a placebo subject receives no remimazolam dose, which gives the
+  same zero effect-site concentration; `PLACEBO` acts only on the rescue logits.
+* **Simulation cohort.** The paper gives the proportions of each subgroup but
+  not ages or weights within them. Ages are uniform on 30-65 and 65-85 years,
+  BMI is 22.5 or 30 kg/m^2, and weight is BMI times a sex-specific height (1.76 m
+  for men, 1.62 m for women). The paper used 1000 subjects per regimen and 100
+  replicates; here 200 subjects are followed by exact propagation of the state
+  probabilities, which removes chain-sampling noise.
+* **Table 2.** The minimum-score comparison uses the remimazolam 5 mg + fentanyl
+  50 ug regimen as a stand-in for the colonoscopy study designs.
+* **Subject counts.** The text reports 1071 subjects; Table S3 summarises 918.

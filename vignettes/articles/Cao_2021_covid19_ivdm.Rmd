@@ -1,0 +1,553 @@
+---
+title: "SARS-CoV-2 immune-viral dynamics (Cao 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SARS-CoV-2 immune-viral dynamics (Cao 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model}
+ui <- rxode2::rxode(readModelDb("Cao_2021_covid19_ivdm"))
+```
+
+* Citation: `r ui$reference`
+* Article: [Clin Transl Sci 14(6):2348-2359](https://doi.org/10.1111/cts.13099)
+
+Cao et al. (2021) fitted an immune-viral dynamics model (IVDM) to nasal /
+nasopharyngeal SARS-CoV-2 viral load from 60 untreated COVID-19 patients
+pooled from five published studies, using Monolix 2019R1. The model is a
+target-cell-limited system (Equation 1 of the paper and the authors' Monolix
+file `model_22.txt`), with time `t` counted in days from symptom onset:
+
+$$
+\begin{aligned}
+\frac{dT}{dt} &= -\beta T V \\
+\frac{dI}{dt} &= \beta T V - \left(1 + I_{max}\frac{t^n}{T_{50}^n + t^n}\right)\delta I \\
+\frac{dV}{dt} &= (1 - \epsilon)\, p\, I - c V
+\end{aligned}
+$$
+
+with $T(0) = \lambda$, $I(0) = 1$ cell/mL and $V(0) = 10$ copies/mL. The
+Hill term is a time-dependent adaptive-immune effect that raises the
+infected-cell death rate up to $1 + I_{max}$ (176-fold) after about
+$T_{50} = 32.6$ days. Disease severity scales $\delta$: moderate cases have
+$\delta \cdot e^{-0.294}$ and severe cases $\delta \cdot e^{-0.942}$ relative
+to mild. The antiviral effect $\epsilon$ (`imax_rho`) inhibits viral
+production and is zero in the fitted, untreated data.
+
+# Population
+
+```{r population}
+pop <- ui$population
+tibble::tibble(
+  Field = names(pop),
+  Value = vapply(pop, function(x) paste(x, collapse = "; "), character(1))
+) |>
+  knitr::kable()
+```
+
+The five source studies (Table S1) contributed 13 (Young), 16 (Huang),
+6 (Gautret), 16 (Zou) and 9 (Wolfel) subjects. Each subject's published
+symptom description was mapped to the WHO ordinal scale (Table S3) and
+lumped into mild (WHO 1-3, n = 5), moderate (WHO 4-5, n = 36) and severe
+(WHO 6-9, n = 19) (Table S2). Individual demographics were not available,
+so no demographic covariate was tested.
+
+# Source trace
+
+```{r source-trace, echo = FALSE}
+tibble::tribble(
+  ~Item, ~Value, ~Source,
+  "ODE system", "dT, dI, dV as above", "Equation 1; model_22.txt",
+  "Initial conditions", "T(0) = lambda, I(0) = 1, V(0) = 10", "SI Methods; model_22.txt",
+  "Output", "log10 VL, floored at -10", "model_22.txt `LVL = max(log10(VL), -10)`",
+  "`lT0` (lambda)", "5.76e3 cells/mL", "Table 1",
+  "`lV0`", "10 copies/mL (fixed)", "SI Methods",
+  "`lbeta` (beta)", "5.97e-5 mL/virion/day", "Table 1",
+  "`ldelta` (delta, mild)", "0.994 1/day", "Table 1",
+  "`e_dis_covid19_mod_delta`", "-0.294", "Table 1; SI Results",
+  "`e_dis_covid19_sev_delta`", "-0.942", "Table 1; SI Results",
+  "`lrho` (p)", "3.84e3 virions/cell/day", "Table 1",
+  "`lc` (c)", "25.4 1/day", "Table 1",
+  "`ldelta_t50` (T50)", "32.6 day", "Table 1",
+  "`delta_time_hill` (n)", "8.18", "Table 1",
+  "`delta_time_max` (Imax)", "175 (fold)", "Table 1; SI Results '175-fold'",
+  "`imax_rho` (epsilon)", "0 (fixed; set by user)", "Equation 1; model_22.txt `DEFF = 0.0`",
+  "`etaldelta`", "SD 0.414", "Table 1",
+  "`etalrho`", "SD 1.72", "Table 1",
+  "`etalc`", "SD 1.23", "Table 1",
+  "`etaldelta_t50`", "SD 0.686", "Table 1",
+  "`addSd`", "1.65 log10 copies/mL", "Table 1; SI Methods",
+  "LLOQ for +VL duration", "15.49 copies/mL (Ct 40)", "SI Dataset; Figure 3 caption"
+) |>
+  knitr::kable()
+```
+
+```{r check-ini}
+ini <- ui$iniDf
+theta <- setNames(ini$est, ini$name)
+stopifnot(
+  abs(exp(theta[["lT0"]]) - 5.76e3) < 1e-6,
+  abs(exp(theta[["ldelta"]]) - 0.994) < 1e-9,
+  abs(exp(theta[["ldelta_t50"]]) - 32.6) < 1e-9,
+  theta[["delta_time_max"]] == 175,
+  theta[["delta_time_hill"]] == 8.18,
+  # Table 1 reports omegas as SDs; the model stores variances.
+  abs(sqrt(ini$est[ini$name == "etaldelta"]) - 0.414) < 1e-9,
+  abs(sqrt(ini$est[ini$name == "etalrho"]) - 1.72) < 1e-9,
+  abs(sqrt(ini$est[ini$name == "etalc"]) - 1.23) < 1e-9,
+  abs(sqrt(ini$est[ini$name == "etaldelta_t50"]) - 0.686) < 1e-9
+)
+```
+
+# Typical-value profiles by severity
+
+```{r typical}
+sev_levels <- c("Mild", "Moderate", "Severe")
+sev_cov <- tibble::tibble(
+  severity = factor(sev_levels, levels = sev_levels),
+  DIS_COVID19_MOD = c(0, 1, 0),
+  DIS_COVID19_SEV = c(0, 0, 1)
+)
+lloq <- 15.49
+tv_ui <- rxode2::zeroRe(ui)
+t_fine <- seq(0, 60, by = 0.01)
+
+typ <- lapply(seq_len(nrow(sev_cov)), function(i) {
+  ev <- data.frame(
+    id = i, time = t_fine, evid = 0, cmt = "virus",
+    DIS_COVID19_MOD = sev_cov$DIS_COVID19_MOD[i],
+    DIS_COVID19_SEV = sev_cov$DIS_COVID19_SEV[i]
+  )
+  out <- as.data.frame(rxode2::rxSolve(tv_ui, ev))
+  out$severity <- sev_cov$severity[i]
+  out
+}) |>
+  bind_rows()
+
+ggplot(typ, aes(time, log10_viral_load, colour = severity)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = log10(lloq), linetype = "dashed", colour = "red") +
+  coord_cartesian(ylim = c(-2, 7)) +
+  scale_colour_manual(values = c(Mild = "darkgreen", Moderate = "blue", Severe = "red")) +
+  labs(
+    x = "Days since symptom onset", y = "log10 viral load (copies/mL)",
+    colour = NULL,
+    caption = "Typical-value profiles; compare Figure S1 of Cao 2021. Dashed line: LLOQ."
+  ) +
+  theme_bw()
+```
+
+The first phase of decline is set by the infected-cell death rate: once
+target cells are exhausted and viral clearance (`c` = 25.4/day) is much
+faster than `delta`, log viral load falls with slope `-delta` until the
+immune effect switches on. The paper interprets `delta` = 0.994/day as an
+infected-cell half-life of about 0.7 day.
+
+```{r first-phase-slope}
+typ_slope <- typ |>
+  filter(time >= 3, time <= 8) |>
+  group_by(severity) |>
+  summarise(slope = unname(coef(lm(log(virus) ~ time))[2]), .groups = "drop") |>
+  mutate(expected = -0.994 * exp(c(0, -0.294, -0.942)))
+knitr::kable(typ_slope, digits = 4)
+stopifnot(all(abs(typ_slope$slope / typ_slope$expected - 1) < 0.02))
+```
+
+The abstract reports that a typical mild case reaches the limit of detection
+by day 13 and a moderate case by day 17. The typical-value profile crosses
+1 copy/mL at:
+
+```{r typical-lod}
+typ_lod <- typ |>
+  group_by(severity) |>
+  summarise(
+    `last day above LLOQ (15.49 copies/mL)` = max(time[virus > lloq]),
+    `last day above 1 copy/mL` = max(time[virus > 1]),
+    .groups = "drop"
+  ) |>
+  mutate(`abstract (days)` = c(13, 17, 41))
+knitr::kable(typ_lod, digits = 2)
+stopifnot(
+  abs(typ_lod$`last day above 1 copy/mL`[1] - 13) < 1.5,
+  abs(typ_lod$`last day above 1 copy/mL`[2] - 17) < 1.5
+)
+```
+
+The severe value in the abstract (41 days) does not agree with the rest of
+the paper: Table S4 and the no-treatment baseline of Figure 6 give a mean
++VL duration of 20.0 days for severe cases, which the simulations below
+reproduce.
+
+# Virtual population
+
+Cao 2021 simulated 1000 virtual subjects per severity, generating the
+moderate and severe populations from the mild one by applying the severity
+effects on `delta` (SI Methods). Here 200 subjects are drawn once with base
+R's random-number generator and reused across all three severities and all
+treatment scenarios, which gives the same common-random-number design.
+
+```{r cohort}
+n_sub <- 200
+set.seed(20210614)
+omega_sd <- c(etaldelta = 0.414, etalrho = 1.72, etalc = 1.23, etaldelta_t50 = 0.686)
+etas <- as.data.frame(lapply(omega_sd, function(s) rnorm(n_sub, 0, s)))
+etas$id <- seq_len(n_sub)
+t_grid <- seq(0, 80, by = 0.25)
+
+vl_metrics <- function(sim) {
+  sim |>
+    group_by(id) |>
+    summarise(
+      peak = max(virus),
+      tpeak = time[which.max(virus)],
+      duration = max(c(0, time[virus > lloq])),
+      auc = sum(diff(time) * (head(virus, -1) + tail(virus, -1)) / 2),
+      .groups = "drop"
+    )
+}
+
+simulate_cohort <- function(sev_row, eps = 0, start = Inf, stop = Inf) {
+  ev <- expand.grid(time = t_grid, id = etas$id) |>
+    mutate(
+      evid = 0, cmt = "virus",
+      DIS_COVID19_MOD = sev_row$DIS_COVID19_MOD,
+      DIS_COVID19_SEV = sev_row$DIS_COVID19_SEV,
+      imax_rho = ifelse(time >= start & time < stop, eps, 0)
+    ) |>
+    left_join(etas, by = "id") |>
+    arrange(id, time)
+  # The individual etas enter as data columns of the zero-variance model, so
+  # rxode2 warns that a multi-subject solve has no omega; that is intended.
+  suppressWarnings(as.data.frame(rxode2::rxSolve(tv_ui, ev)))
+}
+
+base <- lapply(seq_len(nrow(sev_cov)), function(i) {
+  vl_metrics(simulate_cohort(sev_cov[i, ])) |>
+    mutate(severity = sev_cov$severity[i])
+}) |>
+  bind_rows()
+```
+
+Table S4 lists the means of the simulated peak viral load, peak time, +VL
+duration and viral-load AUC.
+
+```{r table-s4}
+s4 <- tibble::tibble(
+  severity = factor(sev_levels, levels = sev_levels),
+  paper_peak = c(662355, 702060, 753445),
+  paper_tpeak = c(0.96, 0.95, 0.95),
+  paper_duration = c(11.3, 13.9, 20.0),
+  paper_auc = c(2182333, 2949132, 5633060)
+)
+base_sum <- base |>
+  group_by(severity) |>
+  summarise(
+    mean_peak = mean(peak), median_peak = median(peak),
+    mean_tpeak = mean(tpeak), mean_duration = mean(duration),
+    mean_auc = mean(auc), median_auc = median(auc),
+    .groups = "drop"
+  ) |>
+  left_join(s4, by = "severity")
+
+base_sum |>
+  transmute(
+    severity,
+    "Duration, sim (d)" = round(mean_duration, 1),
+    "Duration, Table S4 (d)" = paper_duration,
+    "Peak VL, sim median" = signif(median_peak, 3),
+    "Peak VL, sim mean" = signif(mean_peak, 3),
+    "Peak VL, Table S4" = paper_peak,
+    "Peak time, sim mean (d)" = round(mean_tpeak, 2),
+    "Peak time, Table S4 (d)" = paper_tpeak,
+    "AUC, sim median" = signif(median_auc, 3),
+    "AUC, sim mean" = signif(mean_auc, 3),
+    "AUC, Table S4" = paper_auc
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # +VL duration is driven by delta and T50, the parameters the severity
+  # effects act on, and is the paper's main simulation endpoint.
+  all(abs(base_sum$mean_duration / base_sum$paper_duration - 1) < 0.10),
+  # Severity ordering of every Table S4 column.
+  all(diff(base_sum$mean_duration) > 0),
+  all(diff(base_sum$median_peak) > 0),
+  all(diff(base_sum$median_auc) > 0)
+)
+```
+
+The +VL duration matches Table S4 closely. Peak viral load and AUC are
+dominated by the very wide log-normal spread on viral production (`p`,
+427% CV) and clearance (`c`, 188% CV): their arithmetic means are pulled
+up by a few subjects, and the paper does not say how its "mean" or its
+simulation time grid were defined. The simulated medians of peak viral load
+are about 18% above the tabulated values, and the severe-to-mild ratios
+agree: about 1.1 for peak viral load, 1.7-1.8 for duration and about 2.5
+for AUC in both. The tabulated peak time (0.95 day) is earlier than the
+simulated means (1.3-1.7 days); the typical-value peak falls at about
+0.5 day.
+
+```{r vpc, fig.height = 5}
+vpc_ev <- expand.grid(time = seq(0, 40, by = 0.25), id = 1:100) |>
+  mutate(evid = 0, cmt = "virus")
+rxode2::rxSetSeed(2021)
+vpc <- lapply(seq_len(nrow(sev_cov)), function(i) {
+  ev <- vpc_ev |>
+    mutate(
+      DIS_COVID19_MOD = sev_cov$DIS_COVID19_MOD[i],
+      DIS_COVID19_SEV = sev_cov$DIS_COVID19_SEV[i]
+    )
+  out <- as.data.frame(rxode2::rxSolve(ui, ev))
+  out$severity <- sev_cov$severity[i]
+  out
+}) |>
+  bind_rows()
+
+vpc |>
+  group_by(severity, time) |>
+  summarise(
+    p05 = quantile(log10_viral_load, 0.05),
+    p50 = quantile(log10_viral_load, 0.50),
+    p95 = quantile(log10_viral_load, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "steelblue4") +
+  geom_hline(yintercept = log10(lloq), linetype = "dashed", colour = "red") +
+  facet_wrap(~severity) +
+  coord_cartesian(ylim = c(-2, 9)) +
+  labs(
+    x = "Days since symptom onset", y = "log10 viral load (copies/mL)",
+    caption = paste(
+      "Median and 90% interval of 100 simulated subjects per severity,",
+      "with IIV and residual error drawn by rxode2; compare Figure S2 of Cao 2021."
+    )
+  ) +
+  theme_bw()
+```
+
+# Hypothetical antiviral treatment
+
+The paper explores an antiviral that reduces viral production by
+`epsilon` = 0.80 or 0.95, started 0 to 20 days after symptom onset, either
+continued to the end of the infection ("long-term") or stopped after 10
+days. In the packaged model, a treatment window is a time-varying
+`imax_rho` column in the event table.
+
+```{r treatment}
+scen <- expand.grid(
+  start = c(0, 1, 2, 3, 5, 7, 10, 15, 20),
+  eps = c(0.80, 0.95),
+  regimen = c("Long-term", "10-day"),
+  severity = sev_levels,
+  stringsAsFactors = FALSE
+)
+trt <- lapply(seq_len(nrow(scen)), function(k) {
+  s <- scen[k, ]
+  sev_row <- sev_cov[sev_cov$severity == s$severity, ]
+  stop_time <- if (s$regimen == "10-day") s$start + 10 else Inf
+  m <- vl_metrics(simulate_cohort(sev_row, s$eps, s$start, stop_time))
+  tibble::tibble(
+    severity = s$severity, eps = s$eps, regimen = s$regimen, start = s$start,
+    mean_auc = mean(m$auc), mean_duration = mean(m$duration)
+  )
+}) |>
+  bind_rows() |>
+  mutate(severity = factor(severity, levels = sev_levels))
+
+base_mean <- base |>
+  group_by(severity) |>
+  summarise(base_auc = mean(auc), base_duration = mean(duration), .groups = "drop")
+trt <- trt |> left_join(base_mean, by = "severity")
+```
+
+```{r fig5}
+ggplot(trt, aes(start, mean_auc, colour = factor(eps))) +
+  geom_line() +
+  geom_point() +
+  geom_hline(aes(yintercept = base_auc), linetype = "dashed") +
+  facet_grid(regimen ~ severity) +
+  scale_y_log10() +
+  labs(
+    x = "Treatment start (days since symptom onset)",
+    y = "Mean VL AUC (copies x day/mL)", colour = "epsilon",
+    caption = "Dashed line: no treatment. Replicates Figure 5 of Cao 2021."
+  ) +
+  theme_bw()
+```
+
+```{r fig6}
+ggplot(trt, aes(start, mean_duration, colour = factor(eps))) +
+  geom_line() +
+  geom_point() +
+  geom_hline(aes(yintercept = base_duration), linetype = "dashed") +
+  facet_grid(regimen ~ severity) +
+  labs(
+    x = "Treatment start (days since symptom onset)",
+    y = "Mean +VL duration (days)", colour = "epsilon",
+    caption = "Dashed line: no treatment. Replicates Figure 6 of Cao 2021."
+  ) +
+  theme_bw()
+```
+
+The paper quotes the following points from Figures 5 and 6.
+
+```{r treatment-compare}
+paper_dur <- tibble::tibble(
+  severity = factor(sev_levels, levels = sev_levels),
+  `paper, eps 0.95 day 1 (d)` = c(8.2, 10.6, 16.8),
+  `paper reduction, eps 0.95 day 1 (%)` = c(27, 24, 16),
+  `paper reduction, eps 0.80 day 1 (%)` = c(13, 11, 7.5),
+  `paper AUC fold, eps 0.95 long-term day 0` = c(14, 15, 17),
+  `paper AUC fold, eps 0.95 10-day day 0` = c(8.7, 9.0, 7.4)
+)
+sim_pts <- trt |>
+  group_by(severity) |>
+  summarise(
+    `sim, eps 0.95 day 1 (d)` = mean_duration[regimen == "Long-term" & eps == 0.95 & start == 1],
+    `sim reduction, eps 0.95 day 1 (%)` =
+      100 * (1 - `sim, eps 0.95 day 1 (d)` / base_duration[1]),
+    `sim reduction, eps 0.80 day 1 (%)` =
+      100 * (1 - mean_duration[regimen == "Long-term" & eps == 0.80 & start == 1] / base_duration[1]),
+    `sim AUC fold, eps 0.95 long-term day 0` =
+      base_auc[1] / mean_auc[regimen == "Long-term" & eps == 0.95 & start == 0],
+    `sim AUC fold, eps 0.95 10-day day 0` =
+      base_auc[1] / mean_auc[regimen == "10-day" & eps == 0.95 & start == 0],
+    `sim AUC fold, eps 0.80 long-term day 0` =
+      base_auc[1] / mean_auc[regimen == "Long-term" & eps == 0.80 & start == 0],
+    .groups = "drop"
+  )
+cmp <- left_join(paper_dur, sim_pts, by = "severity")
+cmp |>
+  pivot_longer(-severity) |>
+  pivot_wider(names_from = severity, values_from = value) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  abs(cmp$`sim, eps 0.95 day 1 (d)` / cmp$`paper, eps 0.95 day 1 (d)` - 1) < 0.10,
+  abs(cmp$`sim reduction, eps 0.80 day 1 (%)` - cmp$`paper reduction, eps 0.80 day 1 (%)`) < 3,
+  abs(cmp$`sim reduction, eps 0.95 day 1 (%)` - cmp$`paper reduction, eps 0.95 day 1 (%)`) < 7,
+  # Early, potent treatment cuts AUC by an order of magnitude; eps 0.80 by
+  # about 4.5-fold (paper text).
+  all(cmp$`sim AUC fold, eps 0.95 long-term day 0` > 10),
+  all(abs(cmp$`sim AUC fold, eps 0.80 long-term day 0` / 4.5 - 1) < 0.15)
+)
+```
+
+Treated +VL durations and their reductions with `epsilon` = 0.80 agree
+with the paper, and `epsilon` = 0.80 from day 0 cuts AUC 5.0-fold against
+the paper's "~4.5-fold". With `epsilon` = 0.95 the simulated reductions in
+duration are 3-5 percentage points larger than the published ones, and the
+AUC folds are larger (about 20 versus 14-17 for long-term treatment). For
+the 10-day course in mild and moderate cases the simulated AUC fold is
+15-17, against the published 8.7 and 9.0. These AUC ratios are ratios of
+heavy-tailed means: they depend on which few subjects have very high `p` or
+very low `c`, on the cohort size (200 here, 1000 in the paper) and on the
+unstated time grid.
+
+The patterns the paper draws from Figures 5 and 6 are checked below.
+
+```{r treatment-patterns}
+trt <- trt |>
+  mutate(auc_fold = base_auc / mean_auc, d_duration = mean_duration - base_duration)
+
+best_start <- trt |>
+  group_by(severity, regimen, eps) |>
+  summarise(
+    `start with largest +VL reduction (d)` = start[which.min(d_duration)],
+    `largest reduction (d)` = -min(d_duration),
+    `change if started at day 0 (d)` = d_duration[start == 0],
+    .groups = "drop"
+  )
+knitr::kable(best_start, digits = 2)
+
+stopifnot(
+  # Figure 5: AUC benefit is essentially gone once treatment starts after
+  # about day 5 (mild, moderate) or day 10 (severe).
+  all(trt$auc_fold[trt$severity != "Severe" & trt$start >= 5] < 1.11),
+  all(trt$auc_fold[trt$severity == "Severe" & trt$start >= 10] < 1.10),
+  # Figure 6: a 10-day course started at day 0 lengthens +VL duration.
+  all(trt$d_duration[trt$regimen == "10-day" & trt$start == 0] > 0),
+  # Figure 6: for a 10-day course with epsilon 0.95, a mild case gains most
+  # from starting around day 5 (paper: day 5).
+  best_start$`start with largest +VL reduction (d)`[
+    best_start$severity == "Mild" & best_start$regimen == "10-day" & best_start$eps == 0.95
+  ] == 5
+)
+```
+
+As in the paper, the AUC benefit disappears when treatment starts after
+about day 5 (mild, moderate) or day 10 (severe), and a 10-day course started
+at day 0 lengthens +VL duration because the virus rebounds in the target
+cells that treatment spared. For the 10-day course with `epsilon` = 0.95 the
+best simulated start days (5, 7 and 15 days for mild, moderate and severe)
+match the paper's; for `epsilon` = 0.80 they fall on the nearest grid
+points to the paper's 6, 9 and 17 days. Two details differ. In the paper,
+long-term treatment started at day 0 lengthens +VL duration by 0.2-2 days in
+mild and moderate cases; here it shortens it, by about 1 day with
+`epsilon` = 0.80 and about 3 days with `epsilon` = 0.95. For severe cases
+with `epsilon` = 0.95, a day-0 start gives the largest reduction here, where
+the paper finds day 1 best for every severity.
+
+# Assumptions and deviations
+
+* **Numerical safeguards.** The packaged model differs from Equation 1 in
+  two ways that leave every non-negative solution unchanged above the
+  model's own 1e-10 copies/mL output floor:
+    * infected-cell death and viral clearance decay towards 1e-200 rather
+      than 0. Without this, once the immune effect reaches about 175-fold,
+      both states fall below the smallest double-precision number (about
+      1e-320) within a few weeks and every rxode2 solver stops. Wherever the
+      unguarded system can be solved, the two give identical output;
+    * new infections are driven by `max(V, 0)`. When the virus has been
+      cleared while target cells remain (early immunity, or a treatment
+      course that has stopped), the infection-free state is unstable, and
+      solver round-off of about -1e-11 in `V` would otherwise grow into a
+      negative "rebound" that stops the solver.
+* **Output floor.** `model_22.txt` writes `LVL = max(log10(VL), -10)`; the
+  package writes `log10(max(virus, 1e-10))`, which is the same for any
+  positive viral load and stays defined when solver round-off makes `virus`
+  a tiny negative number.
+* **Imax units.** Table 1 prints Imax as "175 day-1", but in Equation 1
+  it multiplies `delta` and the SI calls it a "175-fold" increase, so it is
+  carried as unitless.
+* **Severity coding.** Moderate and severe are two mutually exclusive
+  binary columns (`DIS_COVID19_MOD`, `DIS_COVID19_SEV`) with mild as the
+  reference; set both to 0 for a mild case.
+* **Time origin.** Time zero is symptom onset, not infection, as in the
+  fitted data; the immune effect is a function of absolute time, so
+  simulations must start at symptom onset.
+* **Parameter names.** The infectivity `beta`, production `p` (`lrho`),
+  clearance `c` and initial target cells `lambda` (`lT0`) use the names of
+  the package's other SARS-CoV-2 viral-dynamics models. The immune
+  multiplier's maximum, half-time and Hill exponent are `delta_time_max`,
+  `ldelta_t50` and `delta_time_hill`, following the package's names for a
+  sigmoidal-in-time change of a parameter.
+* **Below-LLOQ data.** The fit used Monolix's handling of censored
+  observations; this affects estimation only, not simulation.
+* **Abstract versus body.** The abstract's 41-day time to the limit of
+  detection for a typical severe case conflicts with Table S4 and Figure 6
+  (20.0 days); the simulations follow the body of the paper.
+* **Virtual population.** 200 subjects per scenario (1000 in the paper),
+  with individual random effects drawn once in R and shared across
+  severities and treatment scenarios. Table S4 peak and AUC "means" are
+  reported for comparison but not reproduced exactly (see above).

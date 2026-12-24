@@ -1,0 +1,535 @@
+---
+title: "Chloroquine, hydroxychloroquine and remdesivir paediatric dose rationale for SARS-CoV-2 (Romano 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Chloroquine, hydroxychloroquine and remdesivir paediatric dose rationale for SARS-CoV-2 (Romano 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Romano, D'Agate and Della Pasqua (2021) used population PK models and
+clinical trial simulations to ask whether chloroquine (CQ),
+hydroxychloroquine (HCQ) or remdesivir (RDV) could reach the in vitro
+antiviral target exposure against SARS-CoV-2 in children aged 2-17 years.
+Four models are packaged from the paper:
+
+| Model | Drug / matrix | Source of the structure and values |
+|---|---|---|
+| `Romano_2021_chloroquine` | CQ whole blood, with derived plasma and lung | Hoglund 2016 adult model, Romano Table S1 and control stream Table S11 |
+| `Romano_2021_hydroxychloroquine_wholeblood` | HCQ whole blood, with derived lung | Carmichael 2003 adult model, Romano Table S2 and Table S12 |
+| `Romano_2021_hydroxychloroquine_plasma` | HCQ plasma | Lim 2009 adult model, Romano Table S3 and Table S13 |
+| `Romano_2021_remdesivir` | RDV and its nucleoside metabolite GS-441524 in plasma | the authors' own fit to the rhesus macaque mean GS-441524 profile, Romano Table S4 and Table S14 |
+
+For CQ and HCQ the authors did not re-estimate anything: they took the
+published adult models and added fixed allometric scaling of clearances
+(exponent 0.75) and volumes (exponent 1) on a 70 kg reference. The RDV
+model was fitted by the authors and scales on the 7.7 kg macaque reference
+weight used in its control stream.
+
+```{r models}
+mod_cq <- readModelDb("Romano_2021_chloroquine")
+mod_hcq_wb <- readModelDb("Romano_2021_hydroxychloroquine_wholeblood")
+mod_hcq_pl <- readModelDb("Romano_2021_hydroxychloroquine_plasma")
+mod_rdv <- readModelDb("Romano_2021_remdesivir")
+```
+
+* Citation: `r rxode2::rxode(mod_rdv)$reference`
+* Article: <https://doi.org/10.3390/pharmaceutics13081299>
+* Supplement (Tables S1-S14, including the four NONMEM control streams):
+  <https://www.mdpi.com/article/10.3390/pharmaceutics13081299/s1>
+
+# Population
+
+The models were applied to a virtual paediatric cohort of 963 children
+aged 2 to 17 years (median 10 years, IQR 6-13) drawn from the US NHANES
+database, with body weight 12.5-100 kg (median 39.4 kg, IQR 23.3-58.25 kg)
+(Section 2.5). The adult parameter sources were patients with
+*Plasmodium vivax* malaria on the Thai-Myanmar border (CQ, Hoglund 2016),
+patients with rheumatoid arthritis (HCQ whole blood, Carmichael 2003) and
+the Lim 2009 HCQ malaria-chemoprophylaxis study (HCQ plasma). The RDV model
+was fitted to the mean GS-441524 plasma profile of healthy rhesus macaques
+given 10 mg/kg RDV intravenously (Warren 2016).
+
+# Source trace
+
+| Item | Value used | Source |
+|---|---|---|
+| CQ structure: depot, 1 transit (ktr = 2/MTT), 2-cmt CQ, 2-cmt desethylchloroquine | -- | Table S11 $MODEL, $PK, Figure S1 |
+| CQ MTT | 0.945 h | Table S11 $THETA(5) (Table S1: 0.773 h) |
+| CQ CL/F, V2/F, Q/F, V4/F | 6.13 L/h, 469 L, 37.8 L/h, 1600 L | Table S11 $THETA(1, 2, 6, 7); Table S1 |
+| Desethylchloroquine CL, V3, Q1, V5 | 2.05 L/h, 2.31 L, 1.46 L/h, 258 L | Table S11 $THETA(3, 4, 11, 8) |
+| Desethylchloroquine formation clearance | 0.176 x CL | Table S11 $PK `CLM = 0.176*Q2` |
+| CQ F1 | 1 (fixed) | Table S11 $THETA(12) |
+| CQ IIV (V3, V4, V5, F1) | 0.129, 0.0375, 0.566, 0.0381 | Table S11 $OMEGA(4, 7, 8, 11) |
+| CQ residual SD (CQ, desethylchloroquine) | 0.396, 0.428 | Table S11 $THETA(9, 10) |
+| CQ lung:blood ratio, blood:plasma ratio | 50, 5 | Section 2.4, Section 2.3 |
+| HCQ whole blood CL, V, ka, tlag, F | 9.89 L/h, 605 L, 0.765 1/h, 0.445 h, 0.746 | Table S12 $THETA(1-5); Table S2 |
+| HCQ whole blood IIV (CL, V, ka) | 0.127, 0.25, 0.94 | Table S12 $OMEGA; Table S2 |
+| HCQ whole blood residual SD (prop, add) | 0.209, 19.104 ng/mL | Table S12 $THETA(6, 7); Table S2 (as variances) |
+| HCQ lung:blood ratio | 29 | Table S2 kp; Section 2.4 |
+| HCQ plasma CL, Vc, ka, Q, Vp, tlag | 10.9 L/h, 437 L, 1.15 1/h, 45.1 L/h, 1390 L, 0.389 h | Table S13 $THETA(1-6); Table S3 |
+| HCQ plasma IIV (CL, Vc, Vp, tlag) | 0.161, 0.232, 0.715, 0.0359 | Table S13 $OMEGA; Table S3 |
+| HCQ plasma residual SD (prop, add) | 0.27, 2.77 ng/mL | Table S13 $THETA(7, 8); Table S3 (as variances) |
+| Allometry for CQ and HCQ | (WT/70)^0.75 on CL, (WT/70)^1 on V | Tables S11-S13 $PK; Section 2.3 |
+| RDV structure: 1-cmt RDV fully converted to 2-cmt GS-441524 | -- | Table S14 $DES, Figure S4 |
+| RDV CLM, V1 | 68.5 L/h, 32.1 L | Table S14 $THETA(1, 4); Table S4 |
+| RDV non-metabolic clearance | 0 (fixed) | Table S14 $THETA(2) |
+| GS-441524 CL20, V2, Q, V3 | 13.6 L/h, 74.3 L, 22.7 L/h, 78.6 L | Table S14 $THETA(3, 5-7); Table S4 |
+| RDV allometry | (WT/7.7)^0.75 on clearances, (WT/7.7)^1 on volumes | Table S14 $PK |
+| RDV IIV on CLM, CL20, V1, V2 | 0.1 each (fixed) | Table S14 $OMEGA; Section 2.3 '30%' |
+| GS-441524 proportional residual | variance 0.0187 (13.7%) | Table S14 $SIGMA; Table S4 |
+
+# Virtual cohort
+
+NHANES records are not distributed with the paper, so the body weights are
+drawn from a piecewise-linear quantile function through the reported
+minimum, quartiles and maximum (12.5, 23.3, 39.4, 58.25 and 100 kg). This
+reproduces the published weight distribution summary exactly; nothing else
+about the cohort enters the models.
+
+```{r cohort}
+n_sub <- 200
+rxode2::rxSetSeed(20210819)
+set.seed(20210819)
+wt_quantiles <- data.frame(p = c(0, 0.25, 0.5, 0.75, 1), wt = c(12.5, 23.3, 39.4, 58.25, 100))
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  WT = stats::approx(wt_quantiles$p, wt_quantiles$wt, xout = stats::runif(n_sub))$y
+)
+summary(cohort$WT)
+```
+
+The dosing regimens follow Table 2. Doses are mg/kg of free base for CQ
+and HCQ. For RDV, children under 40 kg receive 5 mg/kg on day 1 and
+2.5 mg/kg daily thereafter, and children of 40 kg or more receive 200 mg
+then 100 mg, each infused over 30 min. RDV doses are converted to umol with
+the RDV molecular weight because the RDV model works in molar units.
+
+```{r regimens}
+mw_rdv <- 602.58 # g/mol, remdesivir
+mw_gs441524 <- 291.26 # g/mol, GS-441524
+
+regimens <- dplyr::bind_rows(
+  data.frame(treatment = "CQ 25 mg/kg", time = c(0, 8, 24, 48), mgkg = c(10, 5, 5, 5)),
+  data.frame(treatment = "CQ 50 mg/kg", time = c(0, 12, 24, 36, 48, 60), mgkg = c(10, 10, 10, 10, 5, 5)),
+  data.frame(treatment = "HCQ short", time = c(0, 6, 24, 48), mgkg = c(10, 5, 5, 5)),
+  data.frame(treatment = "HCQ extended", time = c(0, 6, 24, 24 * (2:9)), mgkg = c(10, 5, 2.5, rep(2.5, 8)))
+)
+regimens |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(`Number of doses` = dplyr::n(), `Total (mg/kg)` = sum(mgkg)) |>
+  dplyr::rename(Regimen = treatment) |>
+  knitr::kable()
+```
+
+```{r event-builders}
+make_oral_events <- function(cohort, reg, obs_times, multi_endpoint = FALSE) {
+  doses <- merge(cohort, reg[, c("time", "mgkg")], by = NULL)
+  doses <- data.frame(
+    id = doses$id, time = doses$time, evid = 1L, amt = doses$mgkg * doses$WT,
+    cmt = "depot", WT = doses$WT
+  )
+  obs <- merge(cohort, data.frame(time = obs_times), by = NULL)
+  obs <- data.frame(id = obs$id, time = obs$time, evid = 0L, amt = 0, cmt = "central", WT = obs$WT)
+  ev <- dplyr::bind_rows(doses, obs)
+  if (multi_endpoint) {
+    ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
+  }
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+
+make_rdv_events <- function(cohort, obs_times) {
+  dose_days <- 0:9
+  doses <- merge(cohort, data.frame(day = dose_days), by = NULL)
+  dose_mg <- ifelse(
+    doses$WT < 40,
+    ifelse(doses$day == 0, 5, 2.5) * doses$WT,
+    ifelse(doses$day == 0, 200, 100)
+  )
+  doses <- data.frame(
+    id = doses$id, time = 24 * doses$day, evid = 1L,
+    amt = 1000 * dose_mg / mw_rdv, dur = 0.5, cmt = "central", WT = doses$WT
+  )
+  obs <- merge(cohort, data.frame(time = obs_times), by = NULL)
+  obs <- data.frame(id = obs$id, time = obs$time, evid = 0L, amt = 0, cmt = "central_gs441524", WT = obs$WT)
+  ev <- dplyr::bind_rows(doses, obs)
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+
+summarise_profile <- function(sim, value) {
+  sim |>
+    dplyr::group_by(treatment, time) |>
+    dplyr::summarise(
+      median = stats::median(.data[[value]]),
+      lo = stats::quantile(.data[[value]], 0.025),
+      hi = stats::quantile(.data[[value]], 0.975),
+      .groups = "drop"
+    )
+}
+```
+
+# Simulation
+
+```{r simulate}
+obs_cq <- 0:336
+obs_hcq <- 0:240
+obs_rdv <- seq(0, 240, by = 0.5)
+
+sim_cq <- dplyr::bind_rows(lapply(c("CQ 25 mg/kg", "CQ 50 mg/kg"), function(trt) {
+  ev <- make_oral_events(cohort, regimens[regimens$treatment == trt, ], obs_cq, multi_endpoint = TRUE)
+  out <- rxode2::rxSolve(mod_cq, ev, useLinCmt = FALSE, returnType = "data.frame")
+  out$treatment <- trt
+  out
+}))
+
+sim_hcq_wb <- dplyr::bind_rows(lapply(c("HCQ short", "HCQ extended"), function(trt) {
+  ev <- make_oral_events(cohort, regimens[regimens$treatment == trt, ], obs_hcq)
+  out <- rxode2::rxSolve(mod_hcq_wb, ev, returnType = "data.frame")
+  out$treatment <- trt
+  out
+}))
+
+sim_hcq_pl <- dplyr::bind_rows(lapply(c("HCQ short", "HCQ extended"), function(trt) {
+  ev <- make_oral_events(cohort, regimens[regimens$treatment == trt, ], obs_hcq)
+  out <- rxode2::rxSolve(mod_hcq_pl, ev, returnType = "data.frame")
+  out$treatment <- trt
+  out
+}))
+
+sim_rdv <- rxode2::rxSolve(mod_rdv, make_rdv_events(cohort, obs_rdv), returnType = "data.frame")
+sim_rdv$treatment <- "RDV 5/2.5 mg/kg or 200/100 mg"
+```
+
+## Chloroquine
+
+```{r fig2, fig.cap = "Replicates Figure 2 of Romano 2021: plasma CQ, median and 95% interval; dotted line = 0.4 mg/L safety threshold."}
+summarise_profile(dplyr::filter(sim_cq, time <= 168), "Cc_plasma") |>
+  ggplot(aes(time / 24, median, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.3, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = 0.4, linetype = "dotted", colour = "red") +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "CQ plasma concentration (mg/L)", colour = NULL, fill = NULL)
+```
+
+```{r fig3, fig.cap = "Replicates Figure 3 of Romano 2021: CQ lung tissue concentration; dotted lines = lowest and highest CQ IC95 in Table 1 (6.87 and 145.25 mg/L)."}
+summarise_profile(sim_cq, "Clung") |>
+  ggplot(aes(time / 24, median, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.3, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = c(6.87, 145.25), linetype = "dotted", colour = "red") +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "CQ lung tissue concentration (mg/L)", colour = NULL, fill = NULL)
+```
+
+## Hydroxychloroquine
+
+```{r fig4, fig.cap = "Replicates Figure 4 of Romano 2021: plasma HCQ (plasma model); dotted lines = 0.64 and 2 mg/L safety thresholds."}
+summarise_profile(dplyr::mutate(sim_hcq_pl, Cc_mgL = Cc / 1000), "Cc_mgL") |>
+  ggplot(aes(time / 24, median, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.3, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = c(0.64, 2), linetype = "dotted", colour = "red") +
+  labs(x = "Time (days)", y = "HCQ plasma concentration (mg/L)", colour = NULL, fill = NULL)
+```
+
+```{r fig5, fig.cap = "Replicates Figure 5 of Romano 2021: HCQ lung tissue concentration (whole-blood model x 29); dotted lines = lowest and highest HCQ IC95 (4.59 and 110.5 mg/L)."}
+summarise_profile(dplyr::mutate(sim_hcq_wb, Clung_mgL = Clung / 1000), "Clung_mgL") |>
+  ggplot(aes(time / 24, median, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.3, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = c(4.59, 110.5), linetype = "dotted", colour = "red") +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "HCQ lung tissue concentration (mg/L)", colour = NULL, fill = NULL)
+```
+
+## Remdesivir
+
+The in vitro inhibitory concentrations of Table 1 are mg/L of RDV. Figure 6
+draws them in umol/L with the RDV molecular weight (IC95 0.114 mg/L is the
+line at about 0.19 umol/L), and the same thresholds are used here.
+
+```{r fig6, fig.cap = "Replicates Figure 6 of Romano 2021: GS-441524 plasma concentration; dashed lines = IC50, IC85, IC90 and IC95 of Table 1 converted to umol/L."}
+ic_rdv <- data.frame(
+  label = c("IC50", "IC85", "IC90", "IC95"),
+  mgL = c(0.006, 0.034, 0.054, 0.114)
+)
+ic_rdv$uM <- 1000 * ic_rdv$mgL / mw_rdv
+
+summarise_profile(sim_rdv, "Cc_gs441524") |>
+  ggplot(aes(time, median)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey60", alpha = 0.6) +
+  geom_line() +
+  geom_hline(data = ic_rdv, aes(yintercept = uM), linetype = "dashed", colour = "red") +
+  labs(x = "Time (h)", y = "GS-441524 concentration (umol/L)")
+```
+
+# NCA against the published model predictions
+
+The supplement tabulates the authors' own model predictions over the 963
+virtual children (Tables S5, S6 and S8), as medians. PKNCA is run per
+subject below; `ncaComparisonTable()` pools subjects by the median.
+
+```{r nca}
+conc_all <- dplyr::bind_rows(
+  sim_cq |> dplyr::transmute(treatment, matrix = "plasma", id, time, conc = Cc_plasma),
+  sim_cq |> dplyr::transmute(treatment, matrix = "lung", id, time, conc = Clung),
+  sim_hcq_pl |> dplyr::transmute(treatment, matrix = "plasma", id, time, conc = Cc / 1000),
+  sim_hcq_wb |> dplyr::transmute(treatment, matrix = "lung", id, time, conc = Clung / 1000)
+) |>
+  dplyr::filter(!is.na(conc))
+
+nca_conc <- PKNCA::PKNCAconc(conc_all, conc ~ time | treatment + matrix + id)
+nca_intervals <- data.frame(
+  start = c(0, 0),
+  end = c(24, 168),
+  cmax = c(TRUE, FALSE),
+  auclast = c(FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(nca_conc, intervals = nca_intervals))
+
+rdv_conc <- sim_rdv |>
+  dplyr::transmute(treatment, id, time, conc = Cc_gs441524) |>
+  dplyr::filter(!is.na(conc))
+rdv_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(rdv_conc, conc ~ time | treatment + id),
+  intervals = data.frame(start = 216, end = 240, cmax = TRUE, cmin = TRUE, auclast = TRUE)
+))
+```
+
+The day-1 Cmax is the published comparator for HCQ plasma (Table S6); for
+CQ, Table S5 does not say over which interval plasma Cmax was taken, and the
+profile peaks during days 1-3, so the CQ plasma Cmax below is over 0-168 h.
+
+```{r nca-table}
+cq_cmax <- conc_all |>
+  dplyr::filter(matrix == "plasma", grepl("^CQ", treatment), time <= 168) |>
+  dplyr::group_by(treatment, matrix, id) |>
+  dplyr::summarise(PPORRES = max(conc), .groups = "drop") |>
+  dplyr::mutate(PPTESTCD = "cmax")
+
+sim_long <- dplyr::bind_rows(
+  as.data.frame(nca_res) |>
+    dplyr::filter(
+      (PPTESTCD == "auclast" & end == 168) |
+        (PPTESTCD == "cmax" & end == 24 & grepl("^HCQ", treatment) & matrix == "plasma")
+    ) |>
+    dplyr::select(treatment, matrix, id, PPTESTCD, PPORRES),
+  cq_cmax
+)
+
+reference <- data.frame(
+  treatment = c("CQ 25 mg/kg", "CQ 25 mg/kg", "CQ 50 mg/kg", "CQ 50 mg/kg", "HCQ short", "HCQ short", "HCQ extended", "HCQ extended"),
+  matrix = rep(c("plasma", "lung"), 4),
+  auclast = c(19.2, 4762, 37.6, 9397, 80, 2757, 83, 3079),
+  cmax = c(0.23, NA, 0.42, NA, 1.2, NA, 1.2, NA)
+)
+
+cmp <- ncaComparisonTable(
+  sim_long, reference,
+  by = c("treatment", "matrix"),
+  units = c(auclast = "mg*h/L, 0-168 h", cmax = "mg/L")
+)
+knitr::kable(cmp, caption = "Simulated vs Romano 2021 Tables S5 (CQ) and S6 (HCQ): medians.")
+```
+
+```{r rdv-nca-table}
+rdv_ref <- data.frame(
+  treatment = "RDV 5/2.5 mg/kg or 200/100 mg",
+  auclast = 2.891, cmax = 0.280, cmin = 0.053
+)
+rdv_cmp <- ncaComparisonTable(
+  rdv_res, rdv_ref,
+  by = "treatment",
+  units = c(auclast = "umol*h/L, steady state 0-24 h", cmax = "umol/L", cmin = "umol/L")
+)
+knitr::kable(rdv_cmp, caption = "Simulated vs Romano 2021 Table S8 (GS-441524 in children, steady state): medians.")
+```
+
+The packaged models reproduce the authors' cohort medians to within about
+10% for every tabulated exposure, including the RDV steady-state values of
+Table S8; the small remaining differences are consistent with the
+reconstructed weight distribution and the smaller cohort.
+
+```{r nca-checks}
+med <- function(tbl, trt, mtx, code) {
+  x <- tbl$PPORRES[tbl$treatment == trt & tbl$matrix == mtx & tbl$PPTESTCD == code]
+  stopifnot(length(x) > 0)
+  stats::median(x)
+}
+pct <- function(sim, ref) 100 * (sim - ref) / ref
+checks <- c(
+  cq25_plasma_auc = pct(med(sim_long, "CQ 25 mg/kg", "plasma", "auclast"), 19.2),
+  cq50_plasma_auc = pct(med(sim_long, "CQ 50 mg/kg", "plasma", "auclast"), 37.6),
+  cq25_lung_auc = pct(med(sim_long, "CQ 25 mg/kg", "lung", "auclast"), 4762),
+  hcqs_plasma_auc = pct(med(sim_long, "HCQ short", "plasma", "auclast"), 80),
+  hcqe_lung_auc = pct(med(sim_long, "HCQ extended", "lung", "auclast"), 3079)
+)
+round(checks, 1)
+# A transcription error in a clearance, a volume or an allometric reference
+# moves these cohort medians by tens of percent.
+stopifnot(all(abs(checks) < 25))
+```
+
+# Probability of target attainment
+
+Table 3 reports the percentage of children whose lung concentration
+reaches the IC95 on days 1, 3 and 7 (24, 72 and 168 h after the first dose)
+for CQ and HCQ, and the percentage whose average steady-state GS-441524
+concentration reaches each inhibitory concentration for RDV.
+
+```{r pta}
+ic95 <- data.frame(
+  drug = c("CQ", "HCQ"),
+  best = c(6.87, 4.59),
+  worst = c(145.25, 110.5)
+)
+lung_pt <- dplyr::bind_rows(
+  sim_cq |> dplyr::transmute(treatment, drug = "CQ", id, time, lung = Clung),
+  sim_hcq_wb |> dplyr::transmute(treatment, drug = "HCQ", id, time, lung = Clung / 1000)
+) |>
+  dplyr::filter(time %in% c(24, 72, 168)) |>
+  dplyr::left_join(ic95, by = "drug")
+
+pta_lung <- lung_pt |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(best = 100 * mean(lung >= best), worst = 100 * mean(lung >= worst), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = time, values_from = c(best, worst))
+
+pta_ref <- data.frame(
+  treatment = c("CQ 25 mg/kg", "CQ 50 mg/kg", "HCQ short", "HCQ extended"),
+  paper = c("100 / 100 / 100", "100 / 100 / 100", "100 / 99 / 41", "100 / 97 / 96")
+)
+pta_lung |>
+  dplyr::left_join(pta_ref, by = "treatment") |>
+  dplyr::transmute(
+    treatment,
+    sim = paste(round(best_24), round(best_72), round(best_168), sep = " / "),
+    paper,
+    sim_worst = paste(round(worst_24), round(worst_72), round(worst_168), sep = " / ")
+  ) |>
+  dplyr::rename(
+    Regimen = treatment,
+    "Best case, days 1/3/7 (simulated)" = sim,
+    "Best case, days 1/3/7 (Table 3)" = paper,
+    "Worst case, days 1/3/7 (simulated; Table 3: 0/0/0)" = sim_worst
+  ) |>
+  knitr::kable()
+
+cavg_ss <- as.data.frame(rdv_res) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::mutate(cavg = PPORRES / 24)
+pta_rdv <- data.frame(
+  Threshold = ic_rdv$label,
+  "Threshold (umol/L)" = signif(ic_rdv$uM, 3),
+  "PTA simulated (%)" = vapply(ic_rdv$uM, function(x) round(100 * mean(cavg_ss$cavg >= x)), numeric(1)),
+  "PTA Table 3 (%)" = c(NA, 98, 78, 8),
+  check.names = FALSE
+)
+knitr::kable(pta_rdv)
+```
+
+The simulated attainment agrees with Table 3 to within a few percentage
+points for every drug, regimen and day. For RDV the agreement at all three
+thresholds also confirms how the paper computed it: the steady-state
+average GS-441524 concentration in umol/L against the RDV inhibitory
+concentrations converted with the RDV molecular weight.
+
+# Adult remdesivir check
+
+The authors also compared the RDV model with adult data (Table S7, Figure
+S5): adults of mean 70 kg (SD 20 kg) given 200 mg on day 1 and 100 mg daily
+for 9 days. Table S7 lists predicted means of 842 ng.h/mL for the day-1
+AUC0-24, 56 ng/mL for the steady-state Cmax and 15 ng/mL for the
+steady-state trough of GS-441524, against reported adult values of 2190,
+145 and 69 ng/mL: the macaque extrapolation under-predicts adult exposure,
+which the paper discusses. The packaged model reproduces the predicted
+means to within about 20%; the adult weight distribution is only described
+as mean 70 kg, SD 20 kg, and is truncated here at 40 kg so that every adult
+receives the fixed 200/100 mg regimen.
+
+```{r adult}
+adult <- data.frame(id = seq_len(n_sub), WT = pmax(stats::rnorm(n_sub, 70, 20), 40))
+sim_adult <- rxode2::rxSolve(mod_rdv, make_rdv_events(adult, obs_rdv), returnType = "data.frame")
+adult_sum <- sim_adult |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    auc_d1 = sum(diff(time[time <= 24]) * (utils::head(Cc_gs441524[time <= 24], -1) + utils::tail(Cc_gs441524[time <= 24], -1)) / 2),
+    cmax_ss = max(Cc_gs441524[time >= 216]),
+    ctau_ss = Cc_gs441524[time == 240]
+  ) |>
+  dplyr::summarise(
+    "AUC0-24 day 1 (ng.h/mL)" = mean(auc_d1) * mw_gs441524,
+    "Cmax,ss (ng/mL)" = mean(cmax_ss) * mw_gs441524,
+    "Ctau,ss (ng/mL)" = mean(ctau_ss) * mw_gs441524
+  )
+adult_tbl <- data.frame(
+  Parameter = names(adult_sum),
+  Simulated = signif(unlist(adult_sum), 3),
+  "Table S7 predicted" = c(842, 56, 15),
+  "Table S7 reported" = c(2190, 145, 69),
+  check.names = FALSE
+)
+knitr::kable(adult_tbl, row.names = FALSE)
+stopifnot(abs(pct(adult_tbl$Simulated[2], 56)) < 25, abs(pct(adult_tbl$Simulated[3], 15)) < 35)
+```
+
+# Assumptions and deviations
+
+* **Control stream over tables.** Where Table S1 and the CQ control stream
+  (Table S11) differ, the control stream is used because it is what the
+  authors simulated: MTT 0.945 h (Table S1: 0.773 h, the Hoglund 2016
+  estimate), V2 469 L (468), Q 37.8 L/h (37.7), residual SD 0.396 (0.401),
+  and the IIV variances 0.129 / 0.0375 / 0.566 / 0.0381. The packaged
+  `Hoglund_2016_chloroquine` keeps the Hoglund values.
+* **CQ metabolite route.** The CQ control stream adds a desethylchloroquine
+  formation clearance of 0.176 x CL on top of CL, with no molar correction,
+  whereas Hoglund 2016 routes a fraction 0.18 of CL. The control stream is
+  followed. Its header says the metabolite compartments were not used in the
+  analysis, but the extra route lowers CQ exposure, so it is kept; the
+  desethylchloroquine output is in CQ mass units.
+* **CQ residual error.** The control stream writes `Y = IPRED + W*EPS(1)`
+  with W = 0.396, labelled 'Add (prop) error'; Table S1 calls it
+  proportional, and Hoglund 2016 fitted log-transformed data. It is packaged
+  as a proportional SD of 0.396. Simulations here use individual
+  predictions without residual error.
+* **Zero-variance etas.** The CQ control stream carries `0 FIX` etas on
+  seven parameters and an unused `ETA(10)` of `1 FIX`; they have no effect
+  and are omitted.
+* **HCQ whole-blood lag.** 0.445 h as in Tables S2 and S12; the packaged
+  `Carmichael_2003_hydroxychloroquine` uses the Carmichael value 0.44 h.
+* **RDV reference weight.** Section 2.3 says all models were normalised to
+  a 70 kg adult, but the RDV control stream scales on WT/7.7, the macaque
+  scale of the Table S4 estimates. The control stream is followed; with a
+  70 kg reference the adult predictions in Table S7 cannot be reproduced.
+* **RDV parent output.** The control stream applies the same residual to
+  the RDV parent compartment, but only GS-441524 was fitted, so the parent
+  `Cc` is provided without residual error. The non-metabolic RDV clearance
+  is fixed to zero in the control stream and is therefore not a parameter.
+* **RDV infusion.** The control stream sets `D1 = 0.5`; here the 30-min
+  infusion is given in the event table (`dur = 0.5`).
+* **Molecular weights.** The paper converts between mass and molar units
+  but does not print the molecular weights; 602.58 g/mol (RDV) and
+  291.26 g/mol (GS-441524) are used. The RDV inhibitory concentrations are
+  converted with the RDV weight, which reproduces the IC lines of Figure 6.
+* **Regimen timing.** CQ high dose b.i.d. is given every 12 h (Figure 2
+  shows peaks at half-day intervals). The HCQ extended course is 10 mg/kg
+  at 0 h, 5 mg/kg at 6 h and 2.5 mg/kg daily from 24 to 216 h.
+* **Figure 3 caption.** It prints the HCQ IC95 values (4.59 and
+  110.5 mg/L); the plotted lines and Table 1 give 6.87 and 145.25 mg/L for
+  CQ, which are used.
+* **Cohort.** NHANES records are not available, so weights are sampled to
+  match the published range and quartiles (see Virtual cohort), 200 per
+  regimen instead of 963.

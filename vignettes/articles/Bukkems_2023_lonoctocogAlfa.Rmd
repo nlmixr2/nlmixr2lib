@@ -155,6 +155,10 @@ ev_tr <- bind_rows(lapply(seq_len(nrow(trough_tab)), function(i) {
 typ_tr <- rxode2::rxSolve(rxode2::zeroRe(mod_pk), ev_tr, returnType = "data.frame") |>
   suppressWarnings() |>
   suppressMessages()
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(all(is.finite(typ_tr$Cc)))
 
 trough_tab$trough_sim <- typ_tr |>
   dplyr::filter(time == t_ss) |>
@@ -227,6 +231,8 @@ ev_coh <- bind_rows(lapply(seq_len(nrow(arms)), function(a) {
 sim_pk <- rxode2::rxSolve(mod_pk, ev_coh, keep = c("arm", "ASSAY_OSA"), returnType = "data.frame") |>
   suppressMessages() |>
   mutate(assay = ifelse(ASSAY_OSA == 1, "OSA", "CSA"))
+# Simulated columns used below are finite.
+stopifnot(all(is.finite(sim_pk$Cc)))
 ```
 
 ```{r vpc, fig.height = 4}
@@ -260,7 +266,6 @@ OSA, at the arm's median weight.
 
 ```{r pknca}
 conc_df <- sim_pk |>
-  dplyr::filter(!is.na(Cc)) |>
   select(id, arm, assay, time, Cc)
 dose_df <- ev_coh |>
   dplyr::filter(evid == 1) |>
@@ -338,6 +343,12 @@ prior_sim <- rxode2::rxSolve(
   suppressWarnings() |>
   suppressMessages() |>
   mutate(person = ifelse(id == 1, "Pre-dose FVIII > 1 IU/dL", "No residual pre-study FVIII"))
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(prior_sim$beta_term)),
+  all(is.finite(prior_sim$prior_dose)),
+  all(is.finite(prior_sim$Cc))
+)
 
 beta_typ <- prior_sim$beta_term[1]
 stopifnot(
@@ -381,6 +392,8 @@ const_sim <- bind_rows(lapply(seq_along(const_levels), function(i) {
     suppressMessages() |>
     mutate(fviii = const_levels[i])
 }))
+# Simulated columns used below are finite.
+stopifnot(all(is.finite(const_sim$hazard)))
 
 fig1 <- const_sim |>
   dplyr::filter(time == 24 * 365) |>
@@ -457,9 +470,12 @@ ev_f4 <- bind_rows(lapply(seq_len(nrow(trough_tab)), function(i) {
     as.data.frame() |>
     mutate(id = i, WT = 70, VWF = 113)
 }))
-H0 <- rxode2::rxSolve(rxode2::zeroRe(mod_bl), ev_f4, returnType = "data.frame") |>
+sim_f4 <- rxode2::rxSolve(rxode2::zeroRe(mod_bl), ev_f4, returnType = "data.frame") |>
   suppressWarnings() |>
-  suppressMessages() |>
+  suppressMessages()
+# Simulated columns used below are finite.
+stopifnot(all(is.finite(sim_f4$cumhaz)))
+H0 <- sim_f4 |>
   dplyr::filter(time == 24 * 365) |>
   arrange(id) |>
   pull(cumhaz)
@@ -570,6 +586,11 @@ fig2 <- bind_rows(lapply(seq_len(nrow(persons)), function(i) {
     suppressMessages() |>
     mutate(person = persons$person[i])
 }))
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(fig2$Cc)),
+  all(is.finite(fig2$hazard))
+)
 
 fig2 |>
   transmute(

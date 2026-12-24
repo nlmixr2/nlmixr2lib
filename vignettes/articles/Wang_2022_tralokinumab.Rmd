@@ -1,0 +1,566 @@
+---
+title: "Tralokinumab IgG4 Fab-arm exchange (Wang 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tralokinumab IgG4 Fab-arm exchange (Wang 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+PKNCA::PKNCA.options(progress = FALSE)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wang_2022_tralokinumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wang_2022_tralokinumab"))$description`
+* Article: <https://doi.org/10.1002/psp4.12738> (open access, PMC9007600)
+
+Tralokinumab is a human IgG4 antibody against IL-13. IgG4 antibodies swap
+Fab arms with the patient's own IgG4 in the circulation: a bivalent molecule
+dissociates into two half molecules (one heavy chain plus one light chain),
+and half molecules re-associate at random. Wang 2022 measured three things
+after a single 150 mg IV infusion -- intact (bivalent) tralokinumab, total
+tralokinumab (intact + half molecules + monovalent hybrids with endogenous
+IgG4) and total IgG4 -- and fitted all three with one mechanistic model.
+
+The model has five species, each with a central (serum) and a peripheral
+compartment that share `Q` and `Vp`:
+
+| State | Species | Paper symbol |
+|---|---|---|
+| `central`, `peripheral1` | intact bivalent tralokinumab | AA |
+| `central_half`, `peripheral1_half` | tralokinumab half molecule | A |
+| `central_igg`, `peripheral1_igg` | intact endogenous IgG4 | XX |
+| `central_half_igg`, `peripheral1_half_igg` | endogenous IgG4 half molecule | X |
+| `central_hybrid`, `peripheral1_hybrid` | monovalent tralokinumab/IgG4 hybrid | AX |
+
+Intact molecules (AA, XX, AX) are cleared with `CL`; half molecules with
+`CLhf = 20.9 * CL`. Dissociation is first order (`koff = kon * Kd`),
+association second order (`kon`) in the central compartment only. Endogenous
+IgG4 is produced at a zero-order rate `ksyn` that holds it at steady state
+before the dose.
+
+**Units.** Every state is an amount in intact-IgG4 mass equivalents: the
+molar amount times 150 kDa, the molecular weight implied by the paper's
+conversion '21.6 nM or 3.24 ug/ml'. A 150 mg dose is therefore 150 mg in
+`central`, and `Cc`, `Cc_tab` and `total_igg4` come out in ug/mL. The
+association and dissociation terms are evaluated on the molar scale (nM)
+inside the model, as in the paper. Baseline IgG4 (`lbl_igg`) stays in nM, as
+in Table 2.
+
+The three outputs are:
+
+* `Cc` -- intact tralokinumab, AA / Vc (double-bridging immunoassay).
+* `Cc_tab` -- total tralokinumab, (AA + A/2 + 0.685 * AX) / Vc (Supplement
+  Eq. 12).
+* `total_igg4` -- total IgG4, (AA + XX + AX + A/2 + X/2) / Vc (Supplement
+  Eq. 11).
+
+# Population
+
+Thirty healthy men were randomised to 150 mg IV (30-min infusion), 150 mg SC
+or 300 mg SC tralokinumab (n = 10 per arm, NCT00638989). Only the 10 IV
+subjects were modelled, because absorption after SC dosing confounds the
+fast intact-tralokinumab kinetics. These 10 subjects had a mean age of 30
+years and a mean body weight of 78.7 kg, and 80% were White. Nine had
+quantifiable baseline endogenous IgG4 (median 304 ug/mL, range 58-1383
+ug/mL); one (subject ID10) was below the 4 ug/mL quantification limit of the
+total IgG4 assay. The data set held 424 quantifiable concentrations (Wang
+2022 Results, 'Subjects and data set'). Covariate analysis was not done.
+
+The same information is available programmatically via
+`readModelDb("Wang_2022_tralokinumab")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CL of intact IgG4) | 0.151 L/day | Table 2 |
+| `lvc` (Vc) | 2.94 L | Table 2 |
+| `lq` (Q) | 0.559 L/day | Table 2 |
+| `lvp` (Vp) | 3.18 L | Table 2 |
+| `lcl_half_ratio` (CLhf / CL) | 20.9 | Table 2 |
+| `lbl_igg` (IgG4 baseline) | 2330 nM | Table 2 |
+| `lk1` (kon) | 0.260 1/(nM*day) | Table 2 |
+| `kd` (Kd) | 3.8 nM, fixed | Table 2; Methods (in-vitro FRET value) |
+| `cal_slope_hybrid` (scaling factor, hybrid) | 0.685 | Table 2; Results |
+| `etalcl`, `etalvc`, `etalvp`, `etalbl_igg` | 15.0, 17.1, 32.4, 91.2 %CV | Table 2 (see Assumptions for the scale) |
+| `expSd`, `expSd_tab`, `expSd_total_igg4` | 0.122, 0.150, 0.155 | Table 2 residual %CV; Methods 'Data analysis' (log-transformed data, additive error) |
+| `k2 = k1 * kd` (koff) | 0.988 1/day | Methods; Discussion |
+| `d/dt(central_igg)`, `d/dt(peripheral1_igg)` | -- | Supplement Eq. 1-2 |
+| `d/dt(central_half_igg)`, `d/dt(peripheral1_half_igg)` | -- | Supplement Eq. 3-4 |
+| `d/dt(central)`, `d/dt(peripheral1)` | -- | Supplement Eq. 5-6 |
+| `d/dt(central_half)`, `d/dt(peripheral1_half)` | -- | Supplement Eq. 7-8 |
+| `d/dt(central_hybrid)`, `d/dt(peripheral1_hybrid)` | -- | Supplement Eq. 9-10 |
+| `total_igg4` | -- | Supplement Eq. 11 |
+| `Cc_tab` | -- | Supplement Eq. 12 |
+| Initial conditions, `ksyn` | -- | Supplement Eq. 13-16; Methods ksyn equation |
+| 150 kDa molecular weight | -- | Results ('21.6 nM or 3.24 ug/ml') |
+
+# Structural checks
+
+```{r structural}
+mod <- readModelDb("Wang_2022_tralokinumab")
+mod_typical <- rxode2::zeroRe(mod)
+ini_df <- rxode2::rxode2(mod)$iniDf
+theta <- setNames(ini_df$est, ini_df$name)
+
+# koff = kon * Kd (Discussion: 0.988 1/day)
+koff <- exp(theta[["lk1"]]) * theta[["kd"]]
+stopifnot(abs(koff - 0.988) < 1e-9)
+
+# Observation rows nominate the intact-drug endpoint; every endpoint comes
+# back as a column of the same solve.
+make_events <- function(ids, obs_times, dose = 150) {
+  dosing <- data.frame(
+    id = ids, time = 0, evid = 1L, amt = dose, dur = 30 / 1440,
+    cmt = "central", dvid = NA_integer_
+  )
+  obs <- expand.grid(id = ids, time = obs_times) |>
+    mutate(evid = 0L, amt = 0, dur = 0, cmt = "central", dvid = 1L)
+  bind_rows(dosing, obs) |> arrange(id, time, desc(evid))
+}
+```
+
+Without a dose, endogenous IgG4 must sit at the steady state built from
+Supplement Eq. 13-16, and total IgG4 must equal the baseline (2330 nM x 0.15
+ug/mL per nM = 349.5 ug/mL). Both sides use the same parameters, so the
+tolerance is numerical.
+
+```{r steady-state}
+no_dose <- data.frame(
+  id = 1L, time = seq(0, 56, by = 1), evid = 0L, amt = 0, dur = 0,
+  cmt = "central", dvid = 1L
+)
+ss <- rxode2::rxSolve(mod_typical, no_dose, returnType = "data.frame")
+stopifnot(
+  abs(ss$total_igg4[1] - 2330 * 0.15) < 1e-6,
+  max(abs(ss$total_igg4 / ss$total_igg4[1] - 1)) < 1e-6,
+  max(abs(ss$central_half_igg / ss$central_half_igg[1] - 1)) < 1e-6
+)
+ss[ss$time %in% c(0, 28, 56), c("time", "total_igg4", "central_igg", "central_half_igg")]
+```
+
+Fab-arm exchange moves arms between molecules but creates and destroys none.
+With clearance switched off (`CL` and therefore `CLhf` set near zero), the
+tralokinumab arms (AA + A/2 + AX/2 in intact-IgG4 mass equivalents, central
+plus peripheral) must stay at the 150 mg dose, and the endogenous arms
+(XX + X/2 + AX/2) at their baseline.
+
+```{r conservation}
+mod_noclear <- rxode2::ini(mod_typical, lcl = log(1e-12))
+cons <- rxode2::rxSolve(
+  mod_noclear, make_events(1L, c(0.1, 1, 7, 28, 56)),
+  returnType = "data.frame"
+) |>
+  mutate(
+    arms_drug = central + peripheral1 + (central_half + peripheral1_half) / 2 +
+      (central_hybrid + peripheral1_hybrid) / 2,
+    arms_endo = central_igg + peripheral1_igg +
+      (central_half_igg + peripheral1_half_igg) / 2 +
+      (central_hybrid + peripheral1_hybrid) / 2
+  )
+endo0 <- ss$central_igg[1] * (1 + exp(theta[["lvp"]]) / exp(theta[["lvc"]])) +
+  ss$central_half_igg[1] * (1 + exp(theta[["lvp"]]) / exp(theta[["lvc"]])) / 2
+stopifnot(
+  max(abs(cons$arms_drug / 150 - 1)) < 1e-5,
+  max(abs(cons$arms_endo / endo0 - 1)) < 1e-5
+)
+cons[, c("time", "arms_drug", "arms_endo", "central_hybrid")]
+```
+
+# Species profiles (Supplement Figure S3)
+
+Supplement Figure S3 shows model-predicted concentrations (nM) of every
+species. Its top panel's endogenous IgG4 levels (about 3900 nM intact and 120
+nM half molecule, read from the figure by the maintainers) satisfy the model's
+steady-state relation `2 kon X^2 + (kelhf + koff) X = 2 koff XX` with a total
+baseline of about 3975 nM; its bottom panel is subject ID10 (baseline 21.6
+nM, Table 2). The panels are reproduced below with the typical parameter
+values and those two baselines.
+
+```{r figure-s3, fig.width = 7, fig.height = 7}
+nm_per_mg <- 1 / (exp(theta[["lvc"]]) * 0.15)
+s3 <- bind_rows(
+  rxode2::rxSolve(
+    rxode2::ini(mod_typical, lbl_igg = log(3975)),
+    make_events(1L, seq(0, 56, by = 0.25)),
+    returnType = "data.frame"
+  ) |> mutate(panel = "Top panel (baseline 3975 nM)"),
+  rxode2::rxSolve(
+    rxode2::ini(mod_typical, lbl_igg = log(21.6)),
+    make_events(1L, seq(0, 56, by = 0.25)),
+    returnType = "data.frame"
+  ) |> mutate(panel = "Bottom panel, ID10 (baseline 21.6 nM)")
+) |>
+  transmute(
+    panel, time,
+    `eIgG4 intact` = central_igg * nm_per_mg,
+    `eIgG4 half molecule` = central_half_igg * nm_per_mg,
+    `Tralokinumab intact` = central * nm_per_mg,
+    `Tralokinumab half molecule` = central_half * nm_per_mg,
+    `Hybrid IgG4` = central_hybrid * nm_per_mg
+  ) |>
+  pivot_longer(-c(panel, time), names_to = "species", values_to = "nM")
+
+ggplot(filter(s3, time > 0), aes(time, nM, colour = species)) +
+  geom_line() +
+  facet_wrap(~panel, ncol = 1) +
+  scale_y_log10(limits = c(0.01, 1e4)) +
+  scale_x_continuous(breaks = seq(0, 56, by = 7)) +
+  labs(
+    x = "Time (day)", y = "Serum concentration (nM)", colour = NULL,
+    caption = "Replicates Supplement Figure S3 of Wang 2022 (typical parameters)."
+  )
+```
+
+The table compares values read from Supplement Figure S3 by the maintainers
+with the model at the same times.
+
+```{r figure-s3-check}
+s3_readings <- tibble::tribble(
+  ~panel, ~species, ~time, ~figure_nM,
+  "Top panel (baseline 3975 nM)", "Hybrid IgG4", 2, 300,
+  "Top panel (baseline 3975 nM)", "Hybrid IgG4", 21, 130,
+  "Top panel (baseline 3975 nM)", "Hybrid IgG4", 56, 37,
+  "Top panel (baseline 3975 nM)", "Tralokinumab intact", 3, 20,
+  "Top panel (baseline 3975 nM)", "Tralokinumab intact", 56, 0.1,
+  "Top panel (baseline 3975 nM)", "Tralokinumab half molecule", 56, 0.55,
+  "Bottom panel, ID10 (baseline 21.6 nM)", "eIgG4 intact", 3, 8.5,
+  "Bottom panel, ID10 (baseline 21.6 nM)", "eIgG4 intact", 56, 16,
+  "Bottom panel, ID10 (baseline 21.6 nM)", "Hybrid IgG4", 5, 28,
+  "Bottom panel, ID10 (baseline 21.6 nM)", "Hybrid IgG4", 56, 2.3
+)
+s3_cmp <- s3_readings |>
+  left_join(s3, by = c("panel", "species", "time")) |>
+  mutate(ratio = nM / figure_nM)
+s3_cmp |>
+  mutate(nM = signif(nM, 3), ratio = round(ratio, 2)) |>
+  rename(Panel = panel, Species = species, `Time (day)` = time,
+         `Figure (nM)` = figure_nM, `Model (nM)` = nM, `Model / figure` = ratio) |>
+  knitr::kable()
+
+# Up to day 21 the profiles agree within reading accuracy of a log axis.
+early <- s3_cmp |> filter(time <= 21)
+stopifnot(all(abs(log(early$ratio)) < log(1.3)))
+```
+
+Up to day 21 the model reproduces the figure within the accuracy of reading a
+log axis. By day 56 the model's hybrid and intact-tralokinumab tails in the
+top panel are higher than the figure's (ratios above). Neither panel is the
+population typical subject (the top panel's baseline is not the Table 2
+value), so the figure was most likely drawn with individual clearance and
+volumes, which the paper does not report; the typical terminal phase is
+checked against the Figure 4a medians below instead.
+
+# Virtual cohort and simulation
+
+The cohort reproduces the nine subjects with a quantifiable baseline: 200
+virtual healthy volunteers drawn from the model's random effects, each given
+150 mg IV over 30 minutes. Observations follow the sampling times visible in
+Figure 4 (pre-dose, end of infusion and on to day 56). There are no covariates.
+
+```{r cohort}
+rxode2::rxSetSeed(20220412)
+n_sub <- 200
+sample_times <- c(0, 30 / 1440, 0.25, 1, 3, 5, 7, 9, 14, 21, 28, 35, 42, 56)
+events <- make_events(seq_len(n_sub), sample_times) |>
+  mutate(treatment = "150 mg IV")
+
+sim <- rxode2::rxSolve(
+  mod, events,
+  keep = "treatment", returnType = "data.frame"
+)
+```
+
+# Visual predictive check (Figure 4a)
+
+The simulation below uses a dense grid. Figure 4a shades the 5th-95th
+percentiles of 1000 simulated profiles; the reference lines are values read
+from Figure 4a by the maintainers.
+
+```{r figure-4a, fig.width = 7, fig.height = 5}
+sim_dense <- rxode2::rxSolve(
+  mod, make_events(seq_len(n_sub), c(30 / 1440, seq(0.25, 56, by = 0.25))),
+  returnType = "data.frame"
+)
+vpc <- sim_dense |>
+  select(id, time, `Intact tralokinumab` = Cc, `Total tralokinumab` = Cc_tab,
+         `Total IgG4` = total_igg4) |>
+  pivot_longer(-c(id, time), names_to = "assay", values_to = "conc") |>
+  group_by(assay, time) |>
+  summarise(
+    Q05 = quantile(conc, 0.05), Q50 = median(conc), Q95 = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  # Figure 4a shows intact tralokinumab only through day 14 (below LLOQ later).
+  filter(!(assay == "Intact tralokinumab" & time > 14))
+
+ggplot(vpc, aes(time, Q50, colour = assay, fill = assay)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  scale_y_log10(limits = c(0.1, 1e4)) +
+  scale_x_continuous(breaks = seq(0, 56, by = 7)) +
+  labs(
+    x = "Time (day)", y = "Serum concentration (ug/mL)", colour = NULL, fill = NULL,
+    caption = "Replicates Figure 4a of Wang 2022 (median and 5th-95th percentiles)."
+  )
+
+fig4a <- vpc |> filter(time %in% c(14, 56))
+fig4a
+```
+
+Read from Figure 4a by the maintainers: the total IgG4 median is about 350
+ug/mL throughout and its band spans about 80-1700 ug/mL; the total
+tralokinumab median is about 17 ug/mL at day 14 and 4.5 ug/mL at day 56; the
+intact tralokinumab median is about 0.65 ug/mL at day 14. In this simulation
+the corresponding medians are
+`r signif(fig4a$Q50[fig4a$assay == "Total IgG4" & fig4a$time == 56], 3)`,
+`r signif(fig4a$Q50[fig4a$assay == "Total tralokinumab" & fig4a$time == 14], 3)`,
+`r signif(fig4a$Q50[fig4a$assay == "Total tralokinumab" & fig4a$time == 56], 3)` and
+`r signif(fig4a$Q50[fig4a$assay == "Intact tralokinumab" & fig4a$time == 14], 3)`
+ug/mL. With a 91% CV on baseline IgG4, the median total IgG4 of 200 virtual
+subjects has a standard error of about 8%. The width of the total IgG4 band is
+set almost entirely by the IIV of baseline IgG4 and is what settles the %CV
+convention (see Assumptions).
+
+```{r figure-4a-check}
+igg_d56 <- fig4a |> filter(assay == "Total IgG4", time == 56)
+tab_d14 <- fig4a |> filter(assay == "Total tralokinumab", time == 14)
+stopifnot(
+  # Centre: a wrong baseline, CL, Vc or unit conversion moves these by tens
+  # of percent. With a 91% CV on baseline IgG4 the median of 200 subjects has
+  # a standard error of about 8%, hence the wider band for total IgG4.
+  abs(igg_d56$Q50 / 350 - 1) < 0.3,
+  abs(tab_d14$Q50 / 17 - 1) < 0.25
+)
+
+# The total IgG4 band is set by the baseline IIV plus the residual error, so
+# its log-scale width follows from the model's variances without sampling
+# noise. Figure 4a shows log(1700 / 80) = 3.06; the log(1 + CV^2) reading of
+# the 91.2 %CV would give 2.6.
+omega_bl <- ini_df$est[ini_df$name == "etalbl_igg"]
+band_width <- 2 * qnorm(0.95) * sqrt(omega_bl + theta[["expSd_total_igg4"]]^2)
+band_width_alt <- 2 * qnorm(0.95) * sqrt(log(1 + 0.912^2) + 0.155^2)
+c(model = band_width, alternative = band_width_alt, figure = log(1700 / 80))
+stopifnot(
+  abs(band_width - log(1700 / 80)) < 0.15,
+  abs(band_width_alt - log(1700 / 80)) > 0.3
+)
+```
+
+# Clearance of intact tralokinumab versus baseline IgG4 (Figure 2)
+
+Figure 2 shows that the apparent (NCA) clearance of intact tralokinumab rises
+with baseline endogenous IgG4, because more endogenous half molecules capture
+more tralokinumab half molecules into hybrids. The regression line drawn
+below was read from Figure 2 by the maintainers (about 1.25 L/day at zero
+baseline, rising by about 1.4 L/day per 1000 ug/mL).
+
+```{r figure-2, fig.width = 6, fig.height = 4}
+bl_by_id <- sim_dense |>
+  filter(time == min(time)) |>
+  select(id, bl_igg)
+cl_intact <- sim_dense |>
+  group_by(id) |>
+  summarise(auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2)) |>
+  left_join(bl_by_id, by = "id") |>
+  mutate(cl = 150 / auc, baseline_ugml = bl_igg * 0.15)
+
+ggplot(cl_intact, aes(baseline_ugml, cl)) +
+  geom_point(alpha = 0.4) +
+  geom_abline(intercept = 1.25, slope = 1.41e-3, colour = "red") +
+  coord_cartesian(xlim = c(0, 1500), ylim = c(0, 4)) +
+  labs(
+    x = "Baseline IgG4 (ug/mL)", y = "CL of intact tralokinumab (L/day)",
+    caption = "Replicates Figure 2 of Wang 2022; red line read from the figure."
+  )
+
+stopifnot(cor(cl_intact$baseline_ugml, cl_intact$cl, method = "spearman") > 0.5)
+```
+
+The clearance here is dose / AUC(0-56 days) of the noise-free individual
+profile, which is close to AUC(0-inf) because intact tralokinumab is almost
+gone by day 56.
+
+# PKNCA validation against Table 1
+
+Table 1 reports NCA means (SD) for the nine subjects with quantifiable
+baseline IgG4 and for subject ID10. The simulated individual predictions
+(between-subject variability, no residual error) are censored at each assay's quantification limit (1.0
+ug/mL intact tralokinumab, 0.30 ug/mL total tralokinumab, 4 ug/mL total IgG4)
+before NCA, as the observed data were. NCA for total IgG4 is limited to Cmax
+and AUC(0-56 days) because continuous endogenous production gives no terminal
+phase (Table 1 footnote). AUC in Table 1 is AUC from 0 to 56 days.
+
+```{r pknca}
+lloq <- c(intact = 1.0, total = 0.30, igg4 = 4)
+
+to_conc <- function(d) {
+  d |>
+    select(id, time, treatment, intact = Cc, total = Cc_tab, igg4 = total_igg4) |>
+    pivot_longer(c(intact, total, igg4), names_to = "analyte", values_to = "conc") |>
+    # Keep the pre-dose time-zero record (0 for the drug assays) as the AUC
+    # anchor; drop later records below the assay limit.
+    filter(!is.na(conc), time == 0 | conc >= lloq[analyte])
+}
+
+run_nca <- function(conc_df, dose_df) {
+  conc_obj <- PKNCA::PKNCAconc(conc_df, conc ~ time | treatment + id / analyte)
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df, amt ~ time | treatment + id,
+    route = "intravascular", duration = 30 / 1440
+  )
+  intervals <- bind_rows(
+    data.frame(
+      analyte = c("intact", "total"), start = 0, end = Inf,
+      cl.obs = TRUE, vss.obs = TRUE, half.life = TRUE
+    ),
+    data.frame(
+      analyte = c("intact", "total", "igg4"), start = 0, end = 56,
+      cmax = TRUE, auclast = TRUE
+    )
+  ) |>
+    mutate(across(where(is.logical), ~ coalesce(.x, FALSE)))
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_summary <- function(res) {
+  as.data.frame(res) |>
+    filter(PPTESTCD %in% c("cmax", "auclast", "cl.obs", "vss.obs", "half.life")) |>
+    group_by(analyte, PPTESTCD) |>
+    summarise(PPORRES = mean(PPORRES, na.rm = TRUE), .groups = "drop")
+}
+
+# NCA uses the individual predictions (IIV, no residual error) of all three
+# assays.
+sim_obs <- sim
+dose_df <- events |> filter(evid == 1) |> select(id, time, amt, treatment)
+nca_cohort <- nca_summary(run_nca(to_conc(sim_obs), dose_df))
+
+# ID10: typical parameters with the ID10 baseline (Table 2), residual-free.
+ev_id10 <- make_events(1L, sample_times) |> mutate(treatment = "150 mg IV")
+sim_id10 <- rxode2::rxSolve(
+  rxode2::ini(mod_typical, lbl_igg = log(21.6)), ev_id10,
+  keep = "treatment", returnType = "data.frame"
+) |>
+  # A one-subject solve returns no id column.
+  mutate(id = 1L)
+nca_id10 <- nca_summary(run_nca(
+  to_conc(sim_id10),
+  ev_id10 |> filter(evid == 1) |> select(id, time, amt, treatment)
+))
+
+simulated <- bind_rows(
+  nca_cohort |> mutate(group = "Quantifiable baseline (mean of 200)"),
+  nca_id10 |> mutate(group = "ID10 (typical values, baseline 21.6 nM)")
+) |>
+  mutate(group = paste(group, analyte, sep = " / ")) |>
+  select(group, PPTESTCD, PPORRES)
+
+published <- tibble::tribble(
+  ~group, ~cmax, ~auclast, ~cl.obs, ~vss.obs, ~half.life,
+  "Quantifiable baseline (mean of 200) / intact", 56.9, 81.2, 2.02, 5.35, 3.93,
+  "Quantifiable baseline (mean of 200) / total", 60.2, 951, 0.166, 4.46, 20.5,
+  "Quantifiable baseline (mean of 200) / igg4", 706, 29900, NA, NA, NA,
+  "ID10 (typical values, baseline 21.6 nM) / intact", 54.4, 190, 0.79, 3.64, 3.63,
+  "ID10 (typical values, baseline 21.6 nM) / total", 41.0, 367, 0.409, 8.26, 16.6,
+  "ID10 (typical values, baseline 21.6 nM) / igg4", 65.0, 552, NA, NA, NA
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = simulated,
+  reference = published,
+  by = "group",
+  units = c(
+    cmax = "ug/mL", auclast = "ug*day/mL", cl.obs = "L/day",
+    vss.obs = "L", half.life = "day"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated vs. published (Table 1) NCA. Analytes: intact = intact",
+    "tralokinumab, total = total tralokinumab, igg4 = total IgG4.",
+    "* differs from the reference by more than 20%."
+  )
+)
+```
+
+```{r pknca-check}
+get_val <- function(d, a, p) d$PPORRES[d$analyte == a & d$PPTESTCD == p]
+stopifnot(
+  # Cohort means of the exposure metrics that the model was fitted to.
+  abs(get_val(nca_cohort, "intact", "auclast") / 81.2 - 1) < 0.3,
+  abs(get_val(nca_cohort, "total", "auclast") / 951 - 1) < 0.3,
+  abs(get_val(nca_cohort, "total", "half.life") / 20.5 - 1) < 0.3,
+  # ID10: with almost no endogenous IgG4, tralokinumab half molecules find
+  # few partners and are cleared fast, so total-tralokinumab AUC is far
+  # lower than in the cohort while intact AUC is higher.
+  abs(get_val(nca_id10, "total", "auclast") / 367 - 1) < 0.3,
+  get_val(nca_id10, "intact", "auclast") > 2 * get_val(nca_cohort, "intact", "auclast")
+)
+```
+
+* **Cohort with a quantifiable baseline.** The simulated means are
+  compared with means over nine subjects. Total IgG4 is the noisiest:
+  Table 1's Cmax of 706 (SD 555) ug/mL comes from nine log-normal baselines
+  with a 91% CV, so its own standard error is about 185 ug/mL (26%). The
+  simulated mean of 200 virtual subjects varies by about 10% between
+  cohorts.
+* **ID10.** The ID10 scenario uses the typical CL, Vc and Vp with the ID10
+  baseline; the subject's own Vc and Vp are not reported (the Discussion
+  gives only CL = 0.149 L/day). Its exposure (Cmax, AUC) is close to the
+  observed values except intact-tralokinumab AUC, but the half-lives and
+  Vss differ widely. In this subject intact tralokinumab stays above the
+  1.0 ug/mL limit for longer in the simulation than in the observed profile
+  (last quantifiable sample at day 14 in Figure 4b), so PKNCA estimates the
+  intact half-life from a later, slower phase; and a single profile's
+  terminal phase depends on that subject's own volumes. These rows show
+  the direction of the ID10 effect (higher intact AUC, much lower total
+  tralokinumab AUC than the cohort), not a fit to the subject.
+
+# Assumptions and deviations
+
+* **IIV scale.** Table 2 gives IIV as %CV without a formula. The maintainers
+  read it as `100 * sqrt(omega^2)`, so `omega^2 = (CV/100)^2`. Figure 4a
+  settles this: the 5th-95th percentile band of total IgG4 (about 80-1700
+  ug/mL, a log-scale width of 3.06) implies a log-scale SD of about 0.93,
+  matching `sqrt(0.912^2 + 0.155^2) = 0.925`; the alternative
+  `log(1 + CV^2)` reading gives 0.79 (a band width of 2.6). The same
+  convention is applied to all four etas.
+* **Residual error.** The paper fitted log-transformed data with an additive
+  error, so each assay uses `lnorm()` with the Table 2 %CV divided by 100 as
+  the log-scale SD.
+* **Subject ID10.** Table 2 reports a separate baseline IgG4 estimate (21.6
+  nM) for the one subject whose baseline was below the quantification limit;
+  in the fit this works as a subject-specific value, not a population
+  parameter. The packaged model carries only the population baseline (2330
+  nM with 91.2% CV). To simulate ID10, set `lbl_igg = log(21.6)` as done
+  above.
+* **Peripheral half molecules at baseline.** Supplement Eq. 16 gives the
+  initial peripheral amount of intact endogenous IgG4 (`Vp/Vc * XX0`) but
+  not that of the endogenous half molecule. The model sets it to `Vp/Vc *
+  X0` as well, which is the steady state the paper assumes for `ksyn`
+  (Methods); a zero start would make the pre-dose state drift.
+* **Clearance of half molecules.** CLhf is the Table 2 ratio times the
+  individual CL, so `etalcl` also applies to CLhf. Q and Vp are shared by all
+  species, as the paper states (Methods), and Q has no IIV.
+* **Molecular weight.** The paper does not give a molecular weight; 150 kDa
+  is the ratio of its own conversion '21.6 nM or 3.24 ug/ml'. It sets only the
+  ug/mL scale of the outputs and the nM scale of the binding terms.
+* **Figure reference values.** The Figure 4a and Figure 2 reference values
+  and the Supplement Figure S3 readings were read from the published figures
+  by the maintainers and are approximate.
+* No erratum or correction notice was found for this article (EuropePMC,
+  checked 2026-12-07).

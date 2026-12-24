@@ -146,7 +146,11 @@ sim_typ <- rxode2::rxSolve(
   keep = c("group", "regimen", "WT", "PNA", "MUAC", "DOSE")
 ) |>
   as.data.frame()
-stopifnot(!anyNA(sim_typ$Cc), all(sim_typ$Cc >= 0))
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(all(is.finite(sim_typ$Cc)))
+stopifnot(all(sim_typ$Cc >= 0))
 ```
 
 ```{r typical-plot}
@@ -168,7 +172,6 @@ ggplot(sim_typ, aes(time / 24, Cc * 1000, colour = group)) +
 
 ```{r pknca}
 nca_conc <- sim_typ |>
-  dplyr::filter(!is.na(Cc)) |>
   dplyr::mutate(conc_ng_mL = Cc * 1000) |>
   dplyr::select(id, group, time, conc_ng_mL)
 
@@ -369,7 +372,12 @@ sim_arms <- rxode2::rxSolve(
     regimen = factor(regimen,
                      levels = c("standard", "increased", "intensified", "extended"))
   )
-stopifnot(!anyNA(sim_arms$Cc), all(sim_arms$Cc >= 0), all(sim_arms$sur <= 1))
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_arms$Cc)),
+  all(is.finite(sim_arms$sur))
+)
+stopifnot(all(sim_arms$Cc >= 0), all(sim_arms$sur <= 1))
 ```
 
 # Replicate Figure 4: exposure by dosing regimen
@@ -381,7 +389,7 @@ exposure <- sim_arms |>
   dplyr::group_by(id, group, regimen) |>
   dplyr::summarise(
     day7 = Cc[which.min(abs(time - 168))] * 1000,
-    cmax = max(Cc, na.rm = TRUE) * 1000,
+    cmax = max(Cc) * 1000,
     .groups = "drop"
   )
 
@@ -515,6 +523,8 @@ sim_alt <- rxode2::rxSolve(
   keep = c("group", "regimen", "WT", "PNA", "MUAC", "DOSE")
 ) |>
   as.data.frame()
+# Simulated columns used below are finite.
+stopifnot(all(is.finite(sim_alt$Cc)))
 
 alt_cmp <- dplyr::bind_rows(
   exposure |>

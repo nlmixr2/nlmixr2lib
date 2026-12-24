@@ -1,0 +1,380 @@
+---
+title: "Ganciclovir and CMV viral load (Martson 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ganciclovir and CMV viral load (Martson 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Martson_2022_ganciclovir"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Martson_2022_ganciclovir"))$description`
+* Article: <https://doi.org/10.1093/jac/dkab419> (open access, PMC8809194)
+
+Martson and colleagues fitted a linked population PK/PD model to routine
+therapeutic-drug-monitoring data from adult transplant recipients at the
+University Medical Center Groningen, using the non-parametric adaptive grid
+(NPAG) algorithm in Pmetrics. The PK model (85 patients) was fitted first; the
+individual Bayesian PK parameters were then supplied to the PD model of the
+plasma cytomegalovirus (CMV) viral load (17 patients on CMV treatment). The
+packaged model joins the two steps into one file.
+
+# Population
+
+The PK cohort comprised 85 adults (median age 57 years, IQR 46-64; 56.5% male;
+median weight 72.6 kg, IQR 61.5-83.5) receiving intravenous ganciclovir or oral
+valganciclovir for CMV prophylaxis (43.5%) or treatment (56.5%). Transplant
+types were HSCT (28%), lung (14%), liver (12%), kidney (10%), heart (6%), small
+intestine (3%) and combined solid organ (4%). The median CKD-EPI eGFR was 69
+mL/min/1.73 m^2 (IQR 55-100; Table 1). The PD cohort comprised 17 patients on
+CMV treatment (11 allogeneic HSCT, 3 liver, 2 kidney, 1 heart; 8 female) with a
+median of 4 viral loads each and a median starting viral load of 3.01 log10
+copies/mL (Table 2).
+
+The same information is available programmatically via
+`readModelDb("Martson_2022_ganciclovir")()$population`.
+
+# Source trace
+
+Every typical value is the mean of the Pmetrics non-parametric marginal
+distribution; the median from the same table is given alongside it.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(depot)` | `-ka * depot`, `f(depot) = F` | Equation 1 |
+| `d/dt(central)` | `ka * depot - (CL/Vc + KCP) * central + KPC * peripheral1` | Equation 2 |
+| `d/dt(peripheral1)` | `KCP * central - KPC * peripheral1` | Equation 3 |
+| `cl` | `CL0 + CL1 * eGFR` | Equation 4 |
+| `d/dt(virus)` | `-Kkmax * C^Hk / (C^Hk + EC50^Hk) * virus`, `virus(0) = IC` | Equation 5 and text (see Assumptions) |
+| `logitfdepot` | `qlogis(0.419)` | Table 3, F mean 0.419 (median 0.356) |
+| `lka` | `log(1.169)` 1/h | Table 3, Ka mean 1.169 (median 0.201) |
+| `lvc` | `log(24.272)` L | Table 3, V mean 24.272 (median 23.722) |
+| `lcl_nonren` | `log(1.349)` L/h | Table 3, CL0 mean 1.349 (median 0.786) |
+| `e_crcl_cl_renal` | 0.060 L/h per mL/min/1.73 m^2 | Table 3, CL1 mean 0.060 (median 0.066) |
+| `lk12` | `log(6.461)` 1/h | Table 3, KCP mean 6.461 (median 7.003) |
+| `lk21` | `log(7.003)` 1/h | Table 3, KPC mean 7.003 (median 5.701) |
+| `lkmax` | `log(0.01)` 1/h | Table 4, Kkmax mean 0.01 (median 0.01) |
+| `hill` | 2.56 | Table 4, Hk mean 2.56 (median 1.74) |
+| `lrbase_virus` | `log(50086.37)` copies/mL | Table 4, IC mean 50 086.37 (median 756.05) |
+| `lec50` | `log(13.86)` mg/L | Table 4, EC50 mean 13.86 (median 16.76) |
+| IIV variances | `log(1 + (SD/mean)^2)`; F: `(SD / (F (1 - F)))^2` | Table 3 and Table 4 SD columns |
+| Residual error | `fixed(0)` | not reported |
+
+# Typical-value PK and steady-state exposure
+
+The two licensed maintenance regimens are simulated for a typical patient at
+the simulations' median eGFR of 71.1 mL/min/1.73 m^2: intravenous ganciclovir
+365 mg (5 mg/kg at the cohort's median 73 kg, the paper's own simulation dose)
+every 12 h as 1-h infusions, and oral valganciclovir 900 mg every 12 h. The
+oral dose is in mg of valganciclovir, to which the estimated F applies
+directly.
+
+```{r typical-pk}
+mod <- readModelDb("Martson_2022_ganciclovir")
+mod_typ <- rxode2::zeroRe(mod)
+
+tau <- 12
+n_dose <- 14
+obs_times <- sort(unique(c(seq(0, n_dose * tau, by = 0.1))))
+
+make_regimen <- function(treatment, amt, cmt, dur, id) {
+  doses <- data.frame(
+    id = id, time = (seq_len(n_dose) - 1) * tau, amt = amt, evid = 1L,
+    cmt = cmt, dur = dur, dvid = NA_integer_
+  )
+  obs <- data.frame(
+    id = id, time = obs_times, amt = 0, evid = 0L,
+    cmt = NA_character_, dur = 0, dvid = 1L
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(treatment = treatment, CRCL = 71.1) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_typ <- dplyr::bind_rows(
+  make_regimen("IV ganciclovir 365 mg q12h", 365, "central", 1, 1L),
+  make_regimen("Oral valganciclovir 900 mg q12h", 900, "depot", 0, 2L)
+)
+stopifnot(!anyDuplicated(unique(events_typ[, c("id", "time", "evid")])))
+
+# Two typical-value subjects (one per regimen) with no omega: rxode2 warns
+# that a multi-subject simulation has no omega, which is intended here.
+sim_typ <- withCallingHandlers(
+  rxode2::rxSolve(
+    mod_typ, events_typ, keep = "treatment",
+    rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+  ),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  }
+)
+stopifnot(!anyNA(sim_typ$Cc))
+```
+
+```{r typical-pk-plot, fig.width = 7, fig.height = 4}
+ggplot(sim_typ, aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Ganciclovir concentration (mg/L)", colour = NULL,
+    title = "Typical-value ganciclovir profiles, eGFR 71.1 mL/min/1.73 m^2"
+  ) +
+  theme(legend.position = "bottom")
+```
+
+## PKNCA over the last dosing interval
+
+The paper reports no NCA for these regimens, so PKNCA is checked against the
+closed-form steady-state interval AUC, `F * Dose / CL`, of the same typical
+parameters: CL = 1.349 + 0.060 * 71.1 = 5.615 L/h.
+
+```{r pknca}
+ss_start <- (n_dose - 1) * tau
+sim_nca <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  events_typ |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(
+  start = ss_start, end = ss_start + tau,
+  cmax = TRUE, cmin = TRUE, tmax = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+cl_typ <- 1.349 + 0.060 * 71.1
+reference <- tibble::tibble(
+  treatment = c("IV ganciclovir 365 mg q12h", "Oral valganciclovir 900 mg q12h"),
+  auclast = c(365, 0.419 * 900) / cl_typ
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "treatment",
+  params = c("auclast", "cmax", "cmin", "tmax"),
+  units = c(auclast = "mg*h/L", cmax = "mg/L", cmin = "mg/L", tmax = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Steady-state interval (156-168 h) NCA of the typical patient.",
+    "Reference AUC is the closed form F * Dose / CL; Cmax, Cmin and Tmax have",
+    "no published reference."
+  )
+)
+```
+
+```{r pknca-check}
+auc_sim <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(reference, by = "treatment")
+stopifnot(nrow(auc_sim) == 2L)
+# Same parameters on both sides; the residual is the 14-dose approach to
+# steady state (half-life about 6 h) and trapezoidal error on a 0.1-h grid.
+stopifnot(all(abs(auc_sim$PPORRES / auc_sim$auclast - 1) < 0.02))
+```
+
+The typical 24-h AUC is about `r round(2 * 365 / cl_typ)` mg*h/L for
+365 mg every 12 h. The paper's cohort, dosed by eGFR band, had a median
+model-estimated AUC24h of 94 mg*h/L (IQR 87-139), which is not directly
+comparable because most patients were on reduced maintenance doses.
+
+# Replicating Figure 3: viral-load decline under 365 mg IV every 12 h
+
+Figure 3 of the paper shows the 5th, 25th, 50th, 75th and 95th percentiles of
+the log10 viral load in 10 000 simulated patients on 365 mg intravenous
+ganciclovir every 12 h, eGFR median 71.1 (range 51.9-90.3), to 335 h. Here 200
+virtual patients are drawn with eGFR uniform on that range. The points are the
+percentile lines digitised by the maintainers from Figure 3 at 24, 48 and
+335 h (precision about 0.05 log10).
+
+```{r fig3-sim}
+n_sub <- 200
+set.seed(20220202)
+cohort <- data.frame(id = seq_len(n_sub), CRCL = stats::runif(n_sub, 51.9, 90.3))
+fig3_times <- seq(0, 335, by = 1)
+events_vl <- dplyr::bind_rows(
+  tidyr::crossing(
+    cohort,
+    data.frame(time = seq(0, 324, by = tau), amt = 365, evid = 1L,
+               cmt = "central", dur = 1, dvid = NA_integer_)
+  ),
+  tidyr::crossing(
+    cohort,
+    data.frame(time = fig3_times, amt = 0, evid = 0L,
+               cmt = NA_character_, dur = 0, dvid = 1L)
+  )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+rxode2::rxSetSeed(20220202)
+sim_vl <- rxode2::rxSolve(mod, events_vl, returnType = "data.frame")
+stopifnot(!anyNA(sim_vl$log10_viral_load))
+
+vl_q <- sim_vl |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p05 = quantile(log10_viral_load, 0.05),
+    p25 = quantile(log10_viral_load, 0.25),
+    p50 = quantile(log10_viral_load, 0.50),
+    p75 = quantile(log10_viral_load, 0.75),
+    p95 = quantile(log10_viral_load, 0.95),
+    .groups = "drop"
+  )
+
+fig3_digitised <- tibble::tribble(
+  ~time, ~p05, ~p25, ~p50, ~p75, ~p95,
+  24,    3.77, 4.33, 4.57, 4.77, 5.55,
+  48,    3.72, 4.15, 4.50, 4.72, 5.47,
+  335,   0.00, 3.05, 3.75, 4.12, 4.82
+)
+```
+
+```{r fig3-plot, fig.width = 7, fig.height = 5}
+q_long <- vl_q |>
+  tidyr::pivot_longer(-time, names_to = "percentile", values_to = "log10_vl")
+dig_long <- fig3_digitised |>
+  tidyr::pivot_longer(-time, names_to = "percentile", values_to = "log10_vl")
+ggplot(q_long, aes(time, log10_vl, colour = percentile)) +
+  geom_line() +
+  geom_point(data = dig_long, size = 2) +
+  labs(
+    x = "Time (h)", y = "CMV viral load (log10 copies/mL)", colour = "Percentile",
+    caption = paste(
+      "Lines: packaged model, 200 virtual patients.",
+      "Points: digitised Figure 3 of Martson 2022."
+    )
+  )
+```
+
+```{r fig3-table}
+vl_cmp <- dplyr::bind_rows(
+  vl_q |> dplyr::filter(time %in% c(24, 48, 335)) |> dplyr::mutate(source = "Packaged model"),
+  fig3_digitised |> dplyr::mutate(source = "Figure 3 (digitised)")
+) |>
+  dplyr::arrange(time, source) |>
+  dplyr::relocate(source, .after = time)
+vl_cmp |>
+  dplyr::rename(
+    "Time (h)" = time, "Source" = source, "5th" = p05, "25th" = p25,
+    "50th" = p50, "75th" = p75, "95th" = p95
+  ) |>
+  knitr::kable(digits = 2, caption = "Percentiles of log10 viral load (copies/mL).")
+
+decline <- sim_vl |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    d100 = log10_viral_load[time == 0] - log10_viral_load[time == 100],
+    d300 = log10_viral_load[time == 0] - log10_viral_load[time == 300],
+    .groups = "drop"
+  )
+stopifnot(nrow(decline) == n_sub)
+line_drop <- vl_q$p50[vl_q$time == 24] - vl_q$p50[vl_q$time == 335]
+stopifnot(length(line_drop) == 1L)
+```
+
+The starting distribution agrees with the figure: the median log10 viral load
+at 24 h is `r round(vl_q$p50[vl_q$time == 24], 2)` (Figure 3: about 4.57) and
+the 5th-95th percentile band is `r round(vl_q$p05[vl_q$time == 24], 2)` to
+`r round(vl_q$p95[vl_q$time == 24], 2)` (Figure 3: 3.77 to 5.55). That band is
+what a log-normal initial condition centred on the Table 4 **mean** IC (50 086
+copies/mL, 4.70 log10) produces; centring on the median IC (756 copies/mL, 2.88
+log10) would put the simulated median almost two log10 units lower.
+
+The decline is slower than in the figure. The simulated median line falls
+`r round(line_drop, 2)` log10 from 24 to 335 h, against about 0.8 log10 for
+the median line of Figure 3 and the text's "approximately 1 log10 reduction
+... after 12.5 days (300 h)". Per patient, the median fall from 0 to 300 h is
+`r round(median(decline$d300), 2)` log10 (mean
+`r round(mean(decline$d300), 2)`), and
+`r round(100 * mean(decline$d100 >= 1), 1)`% of virtual patients reach a
+1-log10 fall by 100 h (paper: 5%). See Assumptions and deviations.
+
+```{r fig3-check}
+# The median at 24 h pins the IC centring: about 4.6 with the Table 4 mean,
+# about 2.9 with the median. Monte Carlo SE of the 200-patient median is
+# about 0.06 log10.
+stopifnot(abs(vl_q$p50[vl_q$time == 24] - 4.57) < 0.4)
+# The decline is a recorded deviation from Figure 3 (median line falls about
+# 0.2-0.3 log10 from 24 to 335 h here versus about 0.8 in the figure), so it
+# is bounded rather than matched. Realised 0.19-0.34 over six 200-patient
+# cohorts at 1 and 4 threads. Dropping the kill term gives about 0; a kill
+# rate scaled by ln(10) (a log10-scale reading of Kkmax) gives about 0.6.
+stopifnot(line_drop > 0.08, line_drop < 0.5)
+```
+
+# Assumptions and deviations
+
+- **Equation 5 initial condition.** Equation 5 is printed as
+  `dX4/dt = Initial condition - Kkmax * E(C) * X4`. Read literally, the
+  initial condition (copies/mL) would enter as a zero-order production rate,
+  which is dimensionally inconsistent and would make the viral load rise during
+  therapy. The text defines the initial condition as "initial CMV viral load at
+  time 0, viral set point" and states that each patient was assumed to be at
+  viral steady state with production equal to clearance. The model therefore
+  sets `virus(0) = IC` and keeps only the drug-induced kill term.
+- **Kkmax units.** Table 4 gives Kkmax in log10 copies/mL/h, but Equation 5
+  multiplies Kkmax by the viral load, so Kkmax is used as a first-order rate
+  constant (1/h) on the linear viral load, and the observation is
+  `log10(virus)`. If Kkmax were instead a zero-order rate on the log10 scale,
+  every log10 decline in this article would be 2.30-fold (ln 10) larger; that
+  would still not reproduce the 5th-percentile line of Figure 3, which falls
+  from about 3.7 to 0 log10 between 48 and 335 h.
+- **Non-parametric distribution approximated as log-normal.** Pmetrics NPAG
+  estimates a discrete joint distribution of support points; the paper reports
+  only each parameter's mean, median, SD and shrinkage, with no support points
+  and no correlations. Typical values are the means, following the other
+  NPAG-derived models in nlmixr2lib, and each SD becomes a log-normal variance
+  `log(1 + CV^2)` (logit-normal by the delta method for F, so F stays in
+  (0, 1)). The random effects are independent. The authors simulated Figure 3
+  from the joint support-point distribution, which can carry correlations (for
+  example between Kkmax, EC50 and Hk) and multimodality that independent
+  log-normal effects cannot. This is the most likely reason the packaged model
+  reproduces the starting distribution of Figure 3 but declines more slowly
+  (the median line falls about 0.2-0.3 log10 from 24 to 335 h, against about
+  0.8 in Figure 3). The values were not adjusted to close the gap. With the
+  typical (mean) values the kill rate is small: at the steady-state average
+  concentration of about 5.4 mg/L for 365 mg every 12 h, `C^Hk / (C^Hk +
+  EC50^Hk)` is about 0.08, so the first-order kill is about 0.0008 1/h, a fall
+  of about 0.1 log10 over 300 h. This agrees with the paper's own description
+  of the estimated decline as "slow or non-evident" and with a time to
+  undetectable viral load of more than 500 h for most patients.
+- **Kkmax summary.** Table 4 reports Kkmax as 0.01 for mean, median and SD
+  alike, at two decimal places; the rounding limits how precisely the kill
+  rate is known.
+- **KCP median.** Table 3 prints the KCP median as 7.003, the same number as
+  the KPC mean. It is not used (the means are the typical values) but may be a
+  transcription error in the source.
+- **Residual error.** The Pmetrics assay-error polynomials and the additive
+  (lambda) or multiplicative (gamma) error terms were not reported, so both
+  outputs carry `fixed(0)` residual error.
+- **Concentration floor in the kill term.** The kill term uses `max(Cc, 0)`
+  so that a numerical undershoot of the central amount below zero cannot
+  produce `NaN` when raised to a non-integer Hill power. It has no effect on
+  any non-negative concentration.
+- **Dose units.** Oral doses are entered in mg of valganciclovir as
+  administered; the estimated F (mean 0.419) carries both the prodrug
+  conversion and absorption.
+- **Virtual cohort.** eGFR was drawn uniform on the paper's simulation range
+  (51.9-90.3 mL/min/1.73 m^2); the paper gives only its median and range.
+- **Errata.** No correction notice for the article was found on Europe PMC as
+  of 2026-12-06.

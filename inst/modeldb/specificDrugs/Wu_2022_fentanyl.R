@@ -21,7 +21,12 @@ Wu_2022_fentanyl <- function() {
     "Clin Pharmacokinet 61(3):401-412. doi:10.1007/s40262-021-01076-0.",
     "Electronic supplementary material 1 (NONMEM control stream) used for the",
     "structural form, the dataset-indicator orientation and the residual-error",
-    "scale."
+    "scale.",
+    "Also presented as Wu Y, Voller S, Flint RB, Simons SHP, Allegaert K,",
+    "Fellman V, Knibbe CAJ. Pre- and postnatal maturation are important for",
+    "fentanyl exposure in preterm and term newborns: a pooled population",
+    "pharmacokinetic study. PAGE 29 (2021) Abstr 9594",
+    "[www.page-meeting.org/?abstract=9594]."
   )
   vignette <- "Wu_2022_fentanyl"
   units <- list(time = "h", dosing = "ug", concentration = "ug/L")

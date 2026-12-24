@@ -1,0 +1,552 @@
+---
+title: "Baloxavir (Kim 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Baloxavir (Kim 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kim_2022_baloxavir"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kim_2022_baloxavir"))$description`
+* Article (open access): <https://doi.org/10.1111/cts.13160>
+* Supplement: Tables S1 (demographics) and S2 (dose-normalised exposure by
+  ethnicity), Figure S1 (goodness of fit).
+
+Baloxavir marboxil is an oral prodrug that is hydrolysed rapidly to baloxavir
+acid, an inhibitor of the influenza cap-dependent endonuclease. Kim 2022 ran a
+single-ascending-dose study (20, 40 and 80 mg) in healthy Korean men to support
+the Korean approval, and fitted a population PK model of baloxavir acid to the
+Korean data pooled with 18 Japanese subjects of the same design (Koshimichi
+2018, doi:10.1007/s40261-018-0710-9).
+
+The final model (Kim 2022 Table 2, Figure 2) has three-compartment disposition
+and two parallel, separately lagged absorption inputs: 62.5% of the dose is
+absorbed first-order from a depot after 0.233 h, and 37.5% enters the central
+compartment as a 2.49 h zero-order input after 1.42 h. Body weight is the only
+covariate, as a power exponent shared by the three clearances and another
+shared by the three volumes. Ethnicity (Korean vs Japanese) was tested and not
+retained.
+
+Doses are baloxavir marboxil doses in mg and concentrations are baloxavir acid
+concentrations in ng/mL, as in the paper. Each administration is two dose
+records with the same `amt`: one into `depot` and one into `central` with
+`rate = -2`, so that the model's `f()`, `alag()` and `dur()` split, delay and
+spread the dose.
+
+# Population
+
+The model was fitted to 966 baloxavir acid concentrations from 29 Korean and 18
+Japanese healthy adult men (Kim 2022 Results; the text prints "48 subjects",
+which does not match its own 29 + 18). Korean subjects were 19-45 years old and
+weighed 50-80 kg, plus a separate 80 mg cohort weighing more than 80 kg (mean
+91.5 kg). The Japanese subjects all weighed less than 80 kg (mean 62.7 kg) and
+received 20, 40 or 80 mg (Table S1).
+
+```{r population}
+str(readModelDb("Kim_2022_baloxavir")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment in
+`inst/modeldb/specificDrugs/Kim_2022_baloxavir.R`; the table collects them in
+one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F) | 7.43 L/h | Table 2 (RSE 4.5%) |
+| `lq` (Q1/F) | 51.0 L/h | Table 2 (RSE 9.8%) |
+| `lq2` (Q2/F) | 2.69 L/h | Table 2 (RSE 10.0%) |
+| `lvc` (Vc/F) | 251 L | Table 2 (RSE 9.0%) |
+| `lvp` (Vp1/F) | 309 L | Table 2 (RSE 4.7%) |
+| `lvp2` (Vp2/F) | 224 L | Table 2 (RSE 7.5%) |
+| `e_wt_cl_q` | 0.542 | Table 2, effect of body weight on CL/F, Q1/F, Q2/F |
+| `e_wt_vc_vp` | 0.844 | Table 2, effect of body weight on Vc/F, Vp1/F, Vp2/F |
+| `logitffo` (F1) | 0.625 | Table 2; F2 = 1 - F1 (Figure 2) |
+| `lka` (Ka) | 0.917 1/h | Table 2 (RSE 11.3%) |
+| `ltlag` (ALAG1) | 0.233 h | Table 2 (RSE 12.7%) |
+| `ld2` (D2) | 2.49 h | Table 2 (RSE 8.3%) |
+| `ltlag2` (ALAG2) | 1.42 h | Table 2 (RSE 8.7%) |
+| IIV CL/F, Vc/F, Vp1/F | CV 30.3%, 60.3%, 28.2% | Table 2; scale in Assumptions |
+| Covariances CL-Vc, CL-Vp1, Vc-Vp1 | 0.0912, 0.0526, 0.0648 | Table 2 (third printed as Vp1-Vp2; see Assumptions) |
+| IIV Ka, ALAG1 | CV 152%, 70.4% | Table 2 |
+| `propSd` | 0.119 | Table 2, proportional error 11.9% |
+| Three-compartment, parallel lagged first- and zero-order absorption | n/a | Results; Figure 2 |
+| Power covariate model on (WT / median) | n/a | Methods, covariate equations; reference weight 70 kg assumed |
+| Combined error model in Methods, proportional term only reported | n/a | Methods; Table 2 |
+
+# Structural checks (typical values)
+
+The two inputs together deliver the whole dose (F1 + F2 = 1), and disposition
+is linear, so the single-dose AUC0-inf equals `1000 * dose / (CL/F)`.
+The check runs a typical-value solve far enough for the terminal phase to be
+extrapolated; both sides use the same parameters, so the bound is tight.
+
+```{r typical}
+mod <- readModelDb("Kim_2022_baloxavir")
+mod_typical <- rxode2::zeroRe(mod)
+
+# Two dose records per administration: first-order (depot) and zero-order
+# (central, modelled duration).
+dose_records <- function(design) {
+  dplyr::bind_rows(
+    design |> dplyr::transmute(id, time = 0, amt = dose, evid = 1L, cmt = "depot", rate = 0),
+    design |> dplyr::transmute(id, time = 0, amt = dose, evid = 1L, cmt = "central", rate = -2)
+  )
+}
+obs_records <- function(design, times) {
+  design |>
+    dplyr::select(id) |>
+    tidyr::expand_grid(time = times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", rate = 0)
+}
+build_events <- function(design, times, keep_cols) {
+  dplyr::bind_rows(dose_records(design), obs_records(design, times)) |>
+    dplyr::left_join(design |> dplyr::select(dplyr::all_of(c("id", keep_cols))), by = "id") |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+typ_design <- tibble::tibble(id = 1:3, WT = c(60, 70, 90), dose = c(40, 40, 80))
+typ_times <- sort(unique(c(seq(0, 12, by = 0.05), seq(12, 72, by = 1), seq(72, 4000, by = 12))))
+typ_sim <- rxode2::rxSolve(
+  mod_typical, build_events(typ_design, typ_times, c("WT", "dose")),
+  keep = "dose", returnType = "data.frame", addlKeepsCov = FALSE
+)
+
+auc_check <- typ_sim |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    cl = dplyr::first(cl), dose = dplyr::first(dose),
+    auc_last = sum(diff(time) * (utils::head(Cc, -1) + utils::tail(Cc, -1)) / 2),
+    lz = -diff(log(Cc[c(dplyr::n() - 20L, dplyr::n())])) /
+      diff(time[c(dplyr::n() - 20L, dplyr::n())]),
+    c_last = dplyr::last(Cc),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    auc_sim = auc_last + c_last / lz,
+    auc_exact = 1000 * dose / cl,
+    pct_diff = 100 * (auc_sim - auc_exact) / auc_exact
+  )
+stopifnot(max(abs(auc_check$pct_diff)) < 0.5)
+stopifnot(
+  abs(auc_check$cl[auc_check$id == 2] - 7.43) < 1e-8,
+  abs(auc_check$cl[3] / auc_check$cl[1] - (90 / 60)^0.542) < 1e-8
+)
+auc_check
+```
+
+The zero-order arm makes no contribution before ALAG2 = 1.42 h, and the
+first-order arm none before ALAG1 = 0.233 h:
+
+```{r typical-lag}
+early <- typ_sim |> dplyr::filter(id == 2)
+stopifnot(
+  all(early$Cc[early$time <= 0.233] == 0),
+  all(early$Cc[early$time > 0.3] > 0)
+)
+```
+
+```{r typical-plot, fig.cap = "Typical-value baloxavir acid profiles after a single 40 mg (60 and 70 kg) or 80 mg (90 kg) dose of baloxavir marboxil. The shoulder near 1.5-4 h is the lagged zero-order input."}
+typ_sim |>
+  dplyr::filter(time > 0, time <= 72) |>
+  dplyr::mutate(group = paste0(WT, " kg, ", dose, " mg")) |>
+  ggplot(aes(time, Cc, colour = group)) +
+  geom_line() +
+  labs(x = "Time after dose (h)", y = "Baloxavir acid (ng/mL)", colour = NULL)
+```
+
+# Virtual cohort: the Korean dose groups
+
+The four Korean dose groups of Table 1 are simulated with 200 subjects each.
+Body weight is drawn from a normal distribution with the Table S1 mean and SD of
+that group, truncated to the study's weight band (50-80 kg, or above 80 kg for
+the fourth group). Observations follow the study's sampling schedule (Methods),
+so that the NCA below uses the same time points as the paper's.
+
+```{r cohort}
+rxode2::rxSetSeed(20211019)
+set.seed(20211019)
+n_per_arm <- 200
+
+draw_wt <- function(n, mean_wt, sd_wt, lo, hi) {
+  u <- stats::runif(n, stats::pnorm(lo, mean_wt, sd_wt), stats::pnorm(hi, mean_wt, sd_wt))
+  stats::qnorm(u, mean_wt, sd_wt)
+}
+
+arms <- tibble::tribble(
+  ~treatment,        ~dose, ~mean_wt, ~sd_wt, ~lo, ~hi,
+  "20 mg",              20,     69.9,    8.0,  50,  80,
+  "40 mg",              40,     69.4,    6.1,  50,  80,
+  "80 mg",              80,     65.3,    7.1,  50,  80,
+  "80 mg, >80 kg",      80,     91.5,   14.0,  80, 140
+)
+
+cohort <- arms |>
+  dplyr::rowwise() |>
+  dplyr::reframe(treatment = treatment, dose = dose, WT = draw_wt(n_per_arm, mean_wt, sd_wt, lo, hi)) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+study_times <- c(0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 12, 24, 36, 48, 60, 72, 168, 264, 336)
+events <- build_events(cohort, study_times, c("treatment", "dose", "WT"))
+
+sim <- rxode2::rxSolve(
+  mod, events, keep = c("treatment", "dose"),
+  returnType = "data.frame", addlKeepsCov = FALSE
+) |>
+  dplyr::mutate(treatment = factor(as.character(treatment), levels = arms$treatment))
+stopifnot(!anyNA(sim$Cc))
+```
+
+## Concentration-time profiles
+
+```{r figure1, fig.cap = "Simulated mean baloxavir acid concentrations (individual predictions, no residual error) by Korean dose group; compare with Kim 2022 Figure 1 (linear and semilogarithmic panels)."}
+fig1 <- sim |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(mean = mean(Cc), .groups = "drop")
+ggplot(fig1 |> dplyr::filter(time > 0), aes(time, mean, colour = treatment)) +
+  geom_line() +
+  geom_point(size = 0.8) +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Mean baloxavir acid (ng/mL)", colour = NULL)
+ggplot(fig1 |> dplyr::filter(time <= 48), aes(time, mean, colour = treatment)) +
+  geom_line() +
+  geom_point(size = 0.8) +
+  labs(x = "Time after dose (h)", y = "Mean baloxavir acid (ng/mL)", colour = NULL)
+```
+
+## PKNCA
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_nca <- events |>
+  dplyr::filter(evid == 1, cmt == "depot") |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = c(0, 0), end = c(72, Inf),
+  aucint.last = c(TRUE, FALSE),
+  cmax = c(FALSE, TRUE), tmax = c(FALSE, TRUE), auclast = c(FALSE, TRUE),
+  aucinf.obs = c(FALSE, TRUE), half.life = c(FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+ind <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, id, PPTESTCD, PPORRES)
+# Individual CL/F (L/h) = 1000 * dose (mg) / AUC0-inf (ng*h/mL), and C24 as a
+# spot concentration (carried under the code "ctrough").
+extra <- dplyr::bind_rows(
+  ind |>
+    dplyr::filter(PPTESTCD == "aucinf.obs") |>
+    dplyr::left_join(cohort |> dplyr::select(id, dose), by = "id") |>
+    dplyr::transmute(treatment, id, PPTESTCD = "cl.obs", PPORRES = 1000 * dose / PPORRES),
+  sim |>
+    dplyr::filter(time == 24) |>
+    dplyr::transmute(treatment, id, PPTESTCD = "ctrough", PPORRES = Cc)
+)
+ind <- dplyr::bind_rows(ind, extra)
+stopifnot(nrow(dplyr::filter(ind, PPTESTCD == "ctrough")) == 4L * n_per_arm)
+```
+
+## Comparison against Table 1
+
+Table 1 reports arithmetic means (Tmax: median). The simulated values are
+summarised the same way.
+
+```{r compare}
+published <- tibble::tribble(
+  ~treatment,      ~tmax, ~cmax, ~aucint.last, ~auclast, ~aucinf.obs, ~half.life, ~cl.obs, ~ctrough,
+  "20 mg",          3.50,  41.4,         1334,     2580,        2864,       98.3,     7.6,     11.6,
+  "40 mg",          3.50, 106.9,         2940,     5066,        5385,       87.7,     7.7,     22.8,
+  "80 mg",          4.00, 206.2,         5393,     8928,        9447,       80.8,    10.1,     41.8,
+  "80 mg, >80 kg",  4.00, 163.7,         4896,     8903,        9503,       93.4,     8.7,     40.1
+)
+
+sim_summary <- ind |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    PPORRES = if (dplyr::first(PPTESTCD) == "tmax") stats::median(PPORRES) else mean(PPORRES),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(treatment = as.character(treatment))
+
+# "aucint.last" (AUC0-72) has no friendly label in ncaParamLabel(); it is
+# relabelled below, so that one notice is muffled.
+cmp <- withCallingHandlers(
+  nlmixr2lib::ncaComparisonTable(
+    simulated = sim_summary,
+    reference = published,
+    by = "treatment",
+    units = c(
+      tmax = "h", cmax = "ng/mL", aucint.last = "ng*h/mL", auclast = "ng*h/mL",
+      aucinf.obs = "ng*h/mL", half.life = "h", cl.obs = "L/h", ctrough = "ng/mL"
+    ),
+    tolerance_pct = 20
+  ),
+  warning = function(w) {
+    if (grepl("aucint.last", conditionMessage(w), fixed = TRUE)) invokeRestart("muffleWarning")
+  }
+)
+cmp[["NCA parameter"]] <- sub("^Ctrough ", "C24 ", cmp[["NCA parameter"]])
+cmp[["NCA parameter"]] <- sub("^aucint\\.last", "AUC0-72", cmp[["NCA parameter"]])
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated vs published NCA of baloxavir acid in the Korean dose groups",
+    "(Kim 2022 Table 1; arithmetic means, Tmax median).",
+    attr(cmp, "footnote")
+  )
+)
+```
+
+```{r gate-published}
+pct <- sim_summary |>
+  dplyr::inner_join(
+    published |> tidyr::pivot_longer(-treatment, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES - ref) / ref)
+stopifnot(nrow(pct) == 32L)
+# C24 is left out of the gate: Table 1's C24 row disagrees with the paper's own
+# Figure 1 (next section).
+exposure <- pct |> dplyr::filter(PPTESTCD %in% c("cmax", "aucint.last", "auclast", "aucinf.obs"))
+stopifnot(
+  abs(stats::median(exposure$pct_diff)) < 15,
+  stats::quantile(abs(exposure$pct_diff), 0.9) < 30
+)
+```
+
+The model is a pooled Korean + Japanese fit, so it is not expected to reproduce
+each Korean dose group exactly. The largest gaps are in the 80 mg group below
+80 kg, whose observed mean CL/F (10.1 L/h, SD 6.1) is inflated by one subject
+with markedly low exposure (Discussion: Cmax 57.2 ng/mL, AUCinf 3242 ng*h/mL),
+and in the 20 mg group, whose observed Cmax is below dose proportionality with
+the 40 mg group. The NCA half-life is computed from the 21-point schedule
+ending at 336 h, as in the paper. No parameter was adjusted.
+
+## Table 1 C24 against Figure 1
+
+The simulated C24 is about twice the Table 1 value in every group, while AUC0-72
+and Cmax agree. Table 1's C24 row is inconsistent with the paper's own Figure 1:
+the inset of Figure 1a plots mean concentrations at 24 h of roughly 22, 47 and
+90 ng/mL for 20, 40 and 80 mg, about twice the tabulated C24 (11.6, 22.8 and
+41.8 ng/mL), and the tabulated values match the Figure 1 means near 72 h
+instead. A C24 of half the plotted value would also be incompatible with the
+tabulated AUC0-72. The model's 24 h means agree with Figure 1 and with the
+Figure 4 C24 below; the Table 1 C24 row is shown for completeness but is not
+used as a validation target.
+
+```{r c24-check}
+fig1_read <- tibble::tribble(
+  ~treatment, ~fig1_24h, ~table1_c24,
+  "20 mg",           22,        11.6,
+  "40 mg",           47,        22.8,
+  "80 mg",           90,        41.8
+)
+c24_cmp <- fig1 |>
+  dplyr::filter(time %in% c(24, 72)) |>
+  dplyr::mutate(treatment = as.character(treatment), time = paste0("sim_", time, "h")) |>
+  tidyr::pivot_wider(names_from = time, values_from = mean) |>
+  dplyr::inner_join(fig1_read, by = "treatment")
+stopifnot(
+  nrow(c24_cmp) == 3L,
+  abs(stats::median(100 * (c24_cmp$sim_24h - c24_cmp$fig1_24h) / c24_cmp$fig1_24h)) < 20
+)
+c24_cmp |>
+  dplyr::mutate(dplyr::across(c(sim_24h, sim_72h), ~ signif(.x, 3))) |>
+  dplyr::select(treatment, fig1_24h, sim_24h, table1_c24, sim_72h) |>
+  dplyr::rename(
+    "Dose group" = treatment, "Figure 1 mean at 24 h (read)" = fig1_24h,
+    "Simulated mean at 24 h" = sim_24h, "Table 1 C24" = table1_c24,
+    "Simulated mean at 72 h" = sim_72h
+  ) |>
+  knitr::kable(caption = "Mean baloxavir acid concentration (ng/mL) at 24 h: Figure 1 (values read from the inset by the maintainers), simulation, and the Table 1 C24 row.")
+```
+
+# Body weight-based dosing (Figure 4)
+
+Figure 4 shows simulated Cmax, AUC and C24 for the approved regimen in the
+Korean and Japanese subjects: 40 mg below 80 kg and 80 mg at 80 kg or more. The
+virtual cohort draws 200 subjects per weight band, the band below 80 kg mixing
+the Korean (mean 67.8 kg, SD 7.6) and Japanese (62.7 kg, SD 6.5) Table S1
+distributions in the 24 : 18 ratio of the study, and the upper band the Korean
+>80 kg group. AUC is AUC0-inf, `1000 * dose / CL/F` per subject. The published
+medians and 10th/90th percentiles were read from Figure 4 by the maintainers and
+are approximate.
+
+```{r figure4}
+rxode2::rxSetSeed(20211020)
+set.seed(20211020)
+n_jp <- round(n_per_arm * 18 / 42)
+fig4_design <- tibble::tibble(
+  band = rep(c("<80 kg (40 mg)", ">=80 kg (80 mg)"), each = n_per_arm),
+  dose = rep(c(40, 80), each = n_per_arm),
+  WT = c(
+    draw_wt(n_per_arm - n_jp, 67.8, 7.6, 50, 80), draw_wt(n_jp, 62.7, 6.5, 50, 80),
+    draw_wt(n_per_arm, 91.5, 14.0, 80, 140)
+  )
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+fig4_times <- c(seq(0, 12, by = 0.1), 24)
+fig4_events <- build_events(fig4_design, fig4_times, c("band", "dose", "WT"))
+
+fig4_metrics <- function(omega = NULL) {
+  s <- rxode2::rxSolve(
+    mod, fig4_events, omega = omega, keep = c("band", "dose"),
+    returnType = "data.frame", addlKeepsCov = FALSE
+  )
+  s |>
+    dplyr::group_by(band, id) |>
+    dplyr::summarise(
+      cmax = max(Cc), auc = 1000 * dplyr::first(dose) / dplyr::first(cl),
+      c24 = Cc[time == 24], .groups = "drop"
+    )
+}
+fig4 <- fig4_metrics()
+stopifnot(nrow(fig4) == 2L * n_per_arm)
+
+fig4_pub <- tibble::tribble(
+  ~band,              ~metric, ~p10,  ~median, ~p90,
+  "<80 kg (40 mg)",   "cmax",    60,      105,   170,
+  "<80 kg (40 mg)",   "auc",   3900,     5700,  8400,
+  "<80 kg (40 mg)",   "c24",     31,       47,    72,
+  ">=80 kg (80 mg)",  "cmax",    92,      160,   238,
+  ">=80 kg (80 mg)",  "auc",   6400,     9000, 13000,
+  ">=80 kg (80 mg)",  "c24",     47,       69,    99
+)
+summarise_fig4 <- function(x) {
+  x |>
+    tidyr::pivot_longer(c(cmax, auc, c24), names_to = "metric") |>
+    dplyr::group_by(band, metric) |>
+    dplyr::summarise(
+      p10 = stats::quantile(value, 0.1), median = stats::median(value),
+      p90 = stats::quantile(value, 0.9), .groups = "drop"
+    )
+}
+fig4_cmp <- summarise_fig4(fig4) |>
+  dplyr::inner_join(fig4_pub, by = c("band", "metric"), suffix = c("_sim", "_pub")) |>
+  dplyr::mutate(pct_diff_median = 100 * (median_sim - median_pub) / median_pub)
+stopifnot(nrow(fig4_cmp) == 6L, abs(stats::median(fig4_cmp$pct_diff_median)) < 15)
+
+fig4_cmp |>
+  dplyr::mutate(dplyr::across(c(p10_sim:pct_diff_median), ~ signif(.x, 3))) |>
+  dplyr::rename(
+    "Weight band" = band, Metric = metric,
+    "Sim P10" = p10_sim, "Sim median" = median_sim, "Sim P90" = p90_sim,
+    "Fig 4 P10" = p10_pub, "Fig 4 median" = median_pub, "Fig 4 P90" = p90_pub,
+    "% diff (median)" = pct_diff_median
+  ) |>
+  knitr::kable(caption = "Simulated exposure vs Kim 2022 Figure 4 (values read from the figure). Cmax and C24 in ng/mL, AUC in ng*h/mL.")
+```
+
+```{r figure4-plot, fig.cap = "Simulated exposure by weight band under the approved regimen; dashed lines are the minimum-effective-dose (10 mg) exposures quoted in Kim 2022 (Cmax 27.8 ng/mL, AUC 2105 ng*h/mL, C24 15.1 ng/mL). Compare with Kim 2022 Figure 4."}
+mec <- tibble::tibble(metric = c("cmax", "auc", "c24"), value = c(27.8, 2105, 15.1))
+fig4 |>
+  tidyr::pivot_longer(c(cmax, auc, c24), names_to = "metric") |>
+  ggplot(aes(band, value)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_hline(data = mec, aes(yintercept = value), linetype = "dashed") +
+  facet_wrap(~metric, scales = "free_y") +
+  labs(x = NULL, y = NULL)
+```
+
+## Sensitivity of Figure 4 to the IIV reading
+
+The IIV scale and the meaning of the off-diagonal elements are not stated in
+the paper (see Assumptions). Re-solving the Figure 4 cohort under the two
+rejected readings shows that the figure cannot tell them apart: all three
+readings land within the precision of reading values off the plot.
+
+```{r figure4-omega}
+om_log <- rxode2::lotri(
+  etalcl + etalvc + etalvp ~ c(
+    log(1 + 0.303^2),
+    0.0912, log(1 + 0.603^2),
+    0.0526, 0.0648, log(1 + 0.282^2)
+  ),
+  etalka ~ log(1 + 1.52^2),
+  etaltlag ~ log(1 + 0.704^2)
+)
+om_corr <- rxode2::lotri(
+  etalcl + etalvc + etalvp ~ c(
+    0.303^2,
+    0.0912 * 0.303 * 0.603, 0.603^2,
+    0.0526 * 0.303 * 0.282, 0.0648 * 0.603 * 0.282, 0.282^2
+  ),
+  etalka ~ 1.52^2,
+  etaltlag ~ 0.704^2
+)
+rxode2::rxSetSeed(20211020)
+alt_log <- summarise_fig4(fig4_metrics(om_log)) |> dplyr::mutate(reading = "log(1 + CV^2) diagonals, covariances")
+rxode2::rxSetSeed(20211020)
+alt_corr <- summarise_fig4(fig4_metrics(om_corr)) |> dplyr::mutate(reading = "(CV/100)^2 diagonals, correlations")
+dplyr::bind_rows(
+  summarise_fig4(fig4) |> dplyr::mutate(reading = "packaged: (CV/100)^2 diagonals, covariances"),
+  alt_log, alt_corr
+) |>
+  dplyr::mutate(dplyr::across(c(p10, median, p90), ~ signif(.x, 3))) |>
+  dplyr::arrange(band, metric, reading) |>
+  dplyr::rename("Weight band" = band, Metric = metric, P10 = p10, Median = median, P90 = p90, Reading = reading) |>
+  knitr::kable(caption = "Figure 4 exposure metrics under the packaged and the two rejected IIV readings (same seed and cohort).")
+```
+
+# Assumptions and deviations
+
+* **Off-diagonal IIV elements are covariances.** Table 2 labels the three
+  off-diagonal rows "correlation coefficient", but their precision is that of
+  covariances: a correlation estimated from 47 subjects has a standard error
+  near 0.15, whereas the CL/F-Vc/F value of 0.0912 is printed with an RSE of
+  47.8% (SE about 0.044) and a bootstrap 95% CI of 0.0157-0.192. Read as
+  covariances, the implied correlations are 0.50 (CL-Vc), 0.62 (CL-Vp1) and 0.38
+  (Vc-Vp1), the sizes for which a block is normally kept; read literally, the
+  correlations of 0.05-0.09 would be negligible.
+* **IIV scale.** Because the off-diagonals are on the raw OMEGA scale, the
+  diagonals printed as "CV%" are taken on the same scale:
+  omega^2 = (CV/100)^2. Figure 4 cannot discriminate this from the
+  log(1 + CV^2) reading (see the sensitivity table); the difference matters
+  mainly for Ka (CV 152%: variance 2.31 vs 1.20).
+* **The third off-diagonal is the Vc/F-Vp1/F element.** Table 2 prints it as
+  "Vp1/F-Vp2/F", but reports no IIV on Vp2/F, without which that element cannot
+  exist. A covariance block on CL/F, Vc/F and Vp1/F has exactly the three
+  elements CL-Vc, CL-Vp1 and Vc-Vp1, so the printed label is read as Vc-Vp1 and
+  Vp2/F carries no IIV.
+* **Reference weight.** The Methods centre continuous covariates on the median
+  of the analysis population, but the median is not printed. 70 kg is used; the
+  pooled mean reconstructed from Table S1 is about 69 kg. Shifting the reference
+  by 3 kg changes the typical CL/F by about 2% and Vc/F by about 4%.
+* **F1 on the logit scale.** Table 2 reports F1 = 0.625 without stating the
+  estimation scale. It is carried as `logitffo = qlogis(0.625)`, which gives the
+  same typical value; F1 has no IIV, so the choice does not change the model.
+* **Residual error.** The Methods describe a combined proportional + additive
+  model, but Table 2 reports only the proportional term (11.9%); the packaged
+  model is proportional only.
+* **Dose basis.** No molecular-weight correction between baloxavir marboxil and
+  baloxavir acid appears in the paper; Table 1 CL/F is the marboxil dose over
+  AUC0-inf, so CL/F and V/F are referenced to the administered marboxil dose.
+* **Table 1 C24 not used.** Table 1's C24 values are about half the 24 h means
+  plotted in Figure 1 and agree with the Figure 1 means near 72 h; the model
+  reproduces Figure 1 and Figure 4, so the Table 1 C24 row is reported but not
+  gated (see "Table 1 C24 against Figure 1").
+* **Population count.** The Results print "966 plasma concentrations from 48
+  subjects (29 Korean and 18 Japanese subjects)"; 29 + 18 = 47, which is the
+  value recorded in `population`.
+* **Virtual cohorts.** Body weight is drawn from normal distributions with the
+  Table S1 means and SDs truncated to the study's weight bands; individual
+  weights and the exact weight distribution used for Figure 4 are not reported.

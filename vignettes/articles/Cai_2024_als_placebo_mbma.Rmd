@@ -1,0 +1,497 @@
+---
+title: "Placebo-arm survival and ALSFRS-R decline in ALS trials: an MBMA (Cai 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Placebo-arm survival and ALSFRS-R decline in ALS trials: an MBMA (Cai 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Cai R, Yang J, Wu L, Liu Y, Wang X, Zheng Q, Li L. *Accelerating drug
+development for amyotrophic lateral sclerosis: construction and application of
+a disease course model using historical placebo group data.* Orphanet J Rare
+Dis. 2024;19:40.
+[doi:10.1186/s13023-024-03057-5](https://doi.org/10.1186/s13023-024-03057-5)
+(PMC10837960, open access, CC BY).
+
+There is **no drug** in these models. The authors systematically reviewed
+randomized placebo-controlled trials in amyotrophic lateral sclerosis (ALS),
+extracted the **placebo arms** of 47 trials (6118 participants), and fitted two
+study-arm-level models: overall survival (OS) from the published Kaplan-Meier
+curves, and the time course of the arm-mean change from baseline in the revised
+ALS Functional Rating Scale (ALSFRS-R, 0-48). The purpose is trial design: an
+external control for single-arm trials and a prior for the placebo arm of small
+randomized trials.
+
+The two endpoints were fitted as two independent NONMEM models, so the library
+carries them as two model files sharing this article:
+
+| Model | Endpoint | Arms (participants) |
+|---|---|---|
+| `Cai_2024_als_os_placebo_mbma` | OS survival proportion `sur` | 30 (3781) |
+| `Cai_2024_als_alsfrsr_placebo_mbma` | ALSFRS-R change from baseline `alsfrsrcfb` | 29 (2337) |
+
+**OS model** (Additional file 1 Method 2 Equations 1, 5, 10; main-text
+Equation 1). The base hazard is log-normal and the arm-level covariates act
+proportionally on it:
+
+$$
+h(t) = \frac{\phi(z)}{\sigma\,t\,\bigl(1 - \Phi(z)\bigr)}\,
+e^{0.0317\,(\text{DURATION} - 17.8) - 0.228\,\text{RILUZOLE}},
+\qquad z = \frac{\ln t - \mu}{\sigma},
+$$
+
+so the survival proportion is
+$S(t) = \bigl(1 - \Phi(z)\bigr)^{\exp(\text{covariate term})}$. `DURATION` is
+the time from the first symptom to enrolment (`T_SYMPT_ALS`, months) and
+`RILUZOLE` the proportion of the arm on riluzole (`CONMED_RILUZOLE_PCT / 100`).
+
+**ALSFRS-R model** (Additional file 1 Equation 6):
+
+$$
+\Delta\text{ALSFRS-R}(t) = -\frac{E_{\max}\,t^{\gamma}}{ET_{50}^{\gamma} + t^{\gamma}}.
+$$
+
+Both models put exponential between-study variability on two parameters
+(Equation 7) and weight an additive residual by the arm size,
+$\text{Obs}_{ij} = \text{Pred}_{ij} + \varepsilon_{ij} / \sqrt{N_{ij}}$
+(Equations 8-9). Time is in months.
+
+```{r load}
+mod_os <- readModelDb("Cai_2024_als_os_placebo_mbma")
+mod_fr <- readModelDb("Cai_2024_als_alsfrsr_placebo_mbma")
+ui_os <- rxode2::rxode2(mod_os)
+ui_fr <- rxode2::rxode2(mod_fr)
+# The models are algebraic; a cl/vc-style auto-solve must not be present.
+stopifnot(is.null(ui_os$linCmt), is.null(ui_fr$linCmt))
+```
+
+# Population
+
+Placebo arms of 47 randomized placebo-controlled ALS trials with more than 10
+participants, ALS diagnosed as definite or probable (El Escorial or similar
+criteria), published in English up to 21 February 2022. Thirty arms (3781
+participants, median 100 per arm) reported OS and 29 (2337 participants, median
+52 per arm) reported the 1999 ALSFRS-R. Table 1 of the paper gives the
+arm-median characteristics: age 56.1 years, 61.3% men, 17.6 months from symptom
+onset to enrolment (range 9-36), 87.75% on riluzole (0-100%) and a baseline
+ALSFRS-R of 38.1 (30.74-43.24). The per-trial characteristics are in Additional
+file 1 Tables S2-S3.
+
+```{r population}
+str(mod_os()$population)
+str(mod_fr()$population)
+```
+
+# Source trace
+
+| Item | Value | Source location |
+|---|---|---|
+| Log-normal base hazard | -- | Additional file 1 Method 2 Eq. 5 |
+| `S(t) = exp(-integral h)` | -- | Additional file 1 Eq. 1 |
+| Proportional covariate model on the hazard | -- | Additional file 1 Eqs. 10, 13; main-text Eq. 1 |
+| Sigmoid Emax in time for ALSFRS-R | -- | Additional file 1 Eq. 6 |
+| Exponential between-study variability | -- | Additional file 1 Eq. 7 |
+| Additive residual weighted by `1 / sqrt(N)` | -- | Additional file 1 Eqs. 8-9 |
+| `lmu_logt` = log(mu) | 3.04 | Table 2, 'MU' |
+| `lsdlogt` = log(sigma) | 0.916 | Table 2, 'SIGM' |
+| `e_t_sympt_als_haz` | 0.0317 per month, centred at 17.8 | Table 2, 'theta Duration'; Eq. 1 |
+| `e_conmed_riluzole_pct_haz` | -0.228 per unit proportion | Table 2, 'theta Riluzole'; Eq. 1 |
+| `eta_study_lmu_logt` (variance) | 0.072^2 | Table 2, 'eta (MU), %' (read as 100 * omega) |
+| `eta_study_lsdlogt` (variance) | 0.252^2 | Table 2, 'eta (SIGM), %' (read as 100 * omega) |
+| `addSd` (OS) | 0.693 | Table 2, 'epsilon add' (read as an SD) |
+| `lemax` = log(Emax) | 26.2 points | Table 3, 'Emax (Score)' |
+| `lt50max` = log(ET50) | 17.5 months | Table 3, 'ET50 (month)' |
+| `hill` | 1.2 | Table 3, 'gamma' |
+| `eta_study_lemax` (variance) | 0.258^2 | Table 3, 'eta (Emax), %' (read as 100 * omega) |
+| `eta_study_hill` (variance) | 0.122^2 | Table 3, 'eta (gamma), %' (read as 100 * omega) |
+| `addSd` (ALSFRS-R) | 4.00 points | Table 3, 'epsilon add' (read as an SD) |
+
+# PKNCA not applicable
+
+These are placebo disease-course models with no drug, no dose and no
+concentration, so there is nothing for non-compartmental analysis to measure.
+The validation below checks the models against the typical-value results the
+paper reports and replicates Figures 2, 3 and 5.
+
+# Validation 1: ALSFRS-R typical values (Figure 3a, Results)
+
+The paper reports the typical change from baseline after 1, 2 and 4 years of
+follow-up: -10.17, -15.52 and -20.23 points. The model is a closed-form function
+of time, so the reproduction should agree to the rounding of the printed
+parameters.
+
+```{r alsfrsr-typical}
+fr_typ_ev <- data.frame(id = 1L, time = c(0, 12, 24, 48), evid = 0L, amt = 0, N_ARM = 52)
+fr_typ <- rxode2::rxSolve(rxode2::zeroRe(ui_fr), fr_typ_ev, returnType = "data.frame")
+
+fr_cmp <- data.frame(
+  time = c(12, 24, 48),
+  paper = c(-10.17, -15.52, -20.23)
+) |>
+  dplyr::left_join(dplyr::select(fr_typ, time, model = alsfrsrcfb), by = "time") |>
+  dplyr::mutate(pct_diff = 100 * (model - paper) / paper)
+
+fr_cmp |>
+  dplyr::rename(
+    `Time (months)` = time, `Paper (Figure 3a)` = paper,
+    `Model` = model, `Difference (%)` = pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical ALSFRS-R change from baseline: paper vs model.")
+
+stopifnot(
+  # Deterministic closed form; the residual difference is parameter rounding
+  # (Emax, ET50 and gamma are printed to 3, 3 and 2 significant figures).
+  all(abs(fr_cmp$pct_diff) < 1),
+  fr_typ$alsfrsrcfb[fr_typ$time == 0] == 0
+)
+```
+
+# Validation 2: OS typical values
+
+## The model solve against the closed form
+
+```{r os-closed-form}
+os_closed <- function(t, dur, ril_pct, mu = 3.04, sg = 0.916) {
+  hr <- exp(0.0317 * (dur - 17.8) - 0.228 * ril_pct / 100)
+  (1 - pnorm((log(t) - mu) / sg))^hr
+}
+
+os_scen <- data.frame(
+  scenario = c(
+    "Typical (17.8 months, 90%)", "Duration 9 months", "Duration 18 months",
+    "Duration 36 months", "Riluzole 0%", "Riluzole 50%", "Riluzole 100%",
+    "Lithium trial (19.2 months, 72%)"
+  ),
+  T_SYMPT_ALS = c(17.8, 9, 18, 36, 17.8, 17.8, 17.8, 19.2),
+  CONMED_RILUZOLE_PCT = c(90, 90, 90, 90, 0, 50, 100, 72),
+  paper_median = c(29.0, 35.5, 29.0, 20.0, 25.5, 27.5, 29.5, NA)
+)
+os_scen$id <- seq_len(nrow(os_scen))
+
+os_grid <- c(0, seq(0.25, 80, by = 0.25))
+os_ev <- merge(os_scen[, c("id", "T_SYMPT_ALS", "CONMED_RILUZOLE_PCT")], data.frame(time = os_grid))
+os_ev <- os_ev[order(os_ev$id, os_ev$time), ]
+os_ev$evid <- 0L
+os_ev$amt <- 0
+os_ev$N_ARM <- 100
+os_typ <- rxode2::rxSolve(rxode2::zeroRe(ui_os), os_ev, returnType = "data.frame") |>
+  dplyr::left_join(os_scen[, c("id", "T_SYMPT_ALS", "CONMED_RILUZOLE_PCT")], by = "id")
+
+pos <- os_typ$time > 0
+stopifnot(
+  # Same parameters on both sides; the only difference is the 1e-6 month
+  # offset inside log(), so the bound is tight.
+  all(abs(os_typ$sur[pos] - os_closed(os_typ$time[pos], os_typ$T_SYMPT_ALS[pos], os_typ$CONMED_RILUZOLE_PCT[pos])) < 1e-6),
+  all(os_typ$sur[!pos] == 1)
+)
+```
+
+## Comparison with the paper's reported medians and landmarks
+
+```{r os-medians}
+median_os <- function(dur, ril_pct) {
+  uniroot(function(t) os_closed(t, dur, ril_pct) - 0.5, c(1, 300))$root
+}
+os_scen$model_median <- mapply(median_os, os_scen$T_SYMPT_ALS, os_scen$CONMED_RILUZOLE_PCT)
+os_scen$pct_diff <- 100 * (os_scen$model_median - os_scen$paper_median) / os_scen$paper_median
+
+os_scen |>
+  dplyr::select(scenario, paper_median, model_median, pct_diff) |>
+  dplyr::rename(
+    Scenario = scenario, `Median OS, paper (months)` = paper_median,
+    `Median OS, Table 2 parameters (months)` = model_median, `Difference (%)` = pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Typical median OS: paper (Results, Figure 3) vs the model with the Table 2 estimates.")
+
+landmark <- data.frame(
+  scenario = rep(c("Typical (17.8 months, 90%)", "Duration 9 months", "Duration 36 months", "Riluzole 0%", "Riluzole 100%"), each = 3),
+  dur = rep(c(17.8, 9, 36, 17.8, 17.8), each = 3),
+  ril = rep(c(90, 90, 90, 0, 100), each = 3),
+  time = rep(c(12, 24, 60), 5),
+  paper = c(0.86, 0.60, 0.18, 0.89, 0.68, 0.27, 0.77, 0.40, 0.05, 0.83, 0.53, 0.12, 0.87, 0.60, 0.18)
+)
+landmark$model <- os_closed(landmark$time, landmark$dur, landmark$ril)
+
+landmark |>
+  dplyr::select(scenario, time, paper, model) |>
+  dplyr::rename(
+    Scenario = scenario, `Time (months)` = time,
+    `OS rate, paper` = paper, `OS rate, Table 2 parameters` = model
+  ) |>
+  knitr::kable(digits = 2, caption = "1-, 2- and 5-year OS rates: paper (Results) vs the model with the Table 2 estimates.")
+```
+
+**The Table 2 estimates do not reproduce the paper's own typical-value OS
+results.** At the typical scenario (17.8 months from symptom onset, 90% on
+riluzole) they give a median OS of
+`r round(os_scen$model_median[1], 1)` months against the reported 29.0, and a
+1-year OS rate of `r round(landmark$model[1], 2)` against 0.86. Every reported
+median is 3.8-4.6 months longer than the model's. The 5-year rates agree more
+closely than the 1-year rates, so the reported curves are not just shifted:
+they are also steeper than the printed scale parameter allows. No reading of
+the printed model removes the gap. Swapping the footnote's labels for `MU` and
+`SIGM` gives a median of a few months. Reading `SIGM` as a variance, or taking the median or mean of the survival
+curve over the between-study variability of Table 2, moves the typical median
+by at most 1.5 months. For reference only,
+a log-normal location of about 3.23 and scale of about 0.75 with the printed
+covariate coefficients would reproduce all of the reported medians and rates to
+within about 1 month or 2 percentage points. The model keeps the Table 2
+estimates, because those values are not printed anywhere in the paper.
+
+The covariate effects themselves behave as reported. The paper states that
+each 10% more riluzole use extends the median OS by about 0.4 months, and that
+going from 9 to 36 months of symptom duration shortens it by 15.5 months.
+
+```{r os-covariate-claims}
+ril_step <- (median_os(17.8, 100) - median_os(17.8, 0)) / 10
+dur_span <- median_os(17.8 - 8.8, 90) - median_os(36, 90)
+data.frame(
+  Quantity = c("Median OS gain per 10% riluzole use (months)", "Median OS, 9 minus 36 months duration (months)"),
+  Paper = c(0.4, 35.5 - 20.0),
+  Model = c(ril_step, dur_span)
+) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  # Deterministic. The riluzole step depends mostly on the coefficient
+  # -0.228 and only weakly on the base scale, so it holds despite the
+  # base-hazard gap above.
+  abs(ril_step - 0.4) < 0.05
+)
+```
+
+The riluzole step matches. The duration span is `r round(dur_span, 1)` months
+against the reported 15.5; both medians are shorter than reported by about
+the same amount, so their difference is close.
+
+# Replication: Figure 3, typical OS and ALSFRS-R
+
+The paper's 95% intervals come from resampling the parameter estimates; the
+variance-covariance matrix is not published, so only the typical curves are
+drawn. Points mark the medians the paper reports.
+
+```{r figure3}
+fig3_os <- os_typ |>
+  dplyr::filter(id %in% 1:7) |>
+  dplyr::left_join(os_scen[, c("id", "scenario")], by = "id") |>
+  dplyr::mutate(panel = dplyr::case_when(
+    id == 1 ~ "a: typical",
+    id %in% 2:4 ~ "b: symptom duration (90% riluzole)",
+    TRUE ~ "b: riluzole use (17.8 months)"
+  ))
+fig3_pts <- os_scen |>
+  dplyr::filter(id %in% 1:7) |>
+  dplyr::mutate(panel = fig3_os$panel[match(id, fig3_os$id)])
+
+ggplot(fig3_os, aes(time, sur, colour = scenario)) +
+  geom_line() +
+  geom_hline(yintercept = 0.5, linetype = "dotted") +
+  geom_point(data = fig3_pts, aes(x = paper_median, y = 0.5), shape = 4, size = 3) +
+  facet_wrap(~panel) +
+  labs(x = "Time (months)", y = "Overall survival", colour = NULL,
+       caption = "Lines: model with Table 2 estimates. Crosses: medians reported by the paper.") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Replicates Figure 3 (OS panels) of Cai 2024. The model curves sit to the left of
+the published medians, as tabulated above.
+
+```{r figure3-alsfrsr}
+fr_curve_ev <- data.frame(id = 1L, time = seq(0, 48, by = 0.5), evid = 0L, amt = 0, N_ARM = 52)
+fr_curve <- rxode2::rxSolve(rxode2::zeroRe(ui_fr), fr_curve_ev, returnType = "data.frame")
+ggplot(fr_curve, aes(time, alsfrsrcfb)) +
+  geom_line(colour = "firebrick") +
+  geom_point(data = fr_cmp, aes(time, paper), shape = 4, size = 3) +
+  labs(x = "Time (months)", y = "Change in ALSFRS-R",
+       caption = "Line: model. Crosses: typical values reported by the paper at 1, 2 and 4 years.") +
+  theme_bw()
+```
+
+Replicates Figure 3a (ALSFRS-R panel) of Cai 2024.
+
+# Replication: Figure 2, visual predictive check of virtual placebo arms
+
+The analysis datasets are not published, so 200 virtual placebo arms are
+simulated per endpoint with the between-study variability and the residual.
+OS arms are given the median covariates of the OS arms (17.8 months, 90.95% on
+riluzole) and 100 patients; ALSFRS-R arms are given 52 patients (Table 1 medians).
+Figure 2 used each real arm's own covariates and size, so the bands are
+indicative only.
+
+```{r figure2}
+rxode2::rxSetSeed(20240202)
+set.seed(20240202)
+n_arms <- 200 # library cap of 200 per arm
+
+vpc_os_ev <- expand.grid(id = seq_len(n_arms), time = c(0, seq(2, 80, by = 2)))
+vpc_os_ev <- vpc_os_ev[order(vpc_os_ev$id, vpc_os_ev$time), ]
+vpc_os_ev$evid <- 0L
+vpc_os_ev$amt <- 0
+vpc_os_ev$T_SYMPT_ALS <- 17.8
+vpc_os_ev$CONMED_RILUZOLE_PCT <- 90.95
+vpc_os_ev$N_ARM <- 100
+vpc_os <- rxode2::rxSolve(ui_os, vpc_os_ev, returnType = "data.frame") |>
+  dplyr::transmute(endpoint = "a: overall survival", id, time, value = sim)
+
+vpc_fr_ev <- expand.grid(id = seq_len(n_arms), time = c(0, 1, 2, 3, 4, 6, 9, 12, 18, 24, 30, 36, 42, 48))
+vpc_fr_ev <- vpc_fr_ev[order(vpc_fr_ev$id, vpc_fr_ev$time), ]
+vpc_fr_ev$evid <- 0L
+vpc_fr_ev$amt <- 0
+vpc_fr_ev$N_ARM <- 52
+vpc_fr <- rxode2::rxSolve(ui_fr, vpc_fr_ev, returnType = "data.frame") |>
+  dplyr::transmute(endpoint = "b: ALSFRS-R change from baseline", id, time, value = sim)
+
+vpc_q <- dplyr::bind_rows(vpc_os, vpc_fr) |>
+  dplyr::group_by(endpoint, time) |>
+  dplyr::summarise(
+    p025 = quantile(value, 0.025), p50 = median(value), p975 = quantile(value, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(vpc_q, aes(time)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), alpha = 0.2) +
+  geom_line(aes(y = p50)) +
+  geom_line(aes(y = p025), linetype = "dashed") +
+  geom_line(aes(y = p975), linetype = "dashed") +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Time (months)", y = NULL) +
+  theme_bw()
+```
+
+Replicates the simulated bands of Figure 2 of Cai 2024. At 48 months the
+maintainers read the published ALSFRS-R median at about -20.2 and its 2.5th and
+97.5th percentiles at about -30.5 and -12.8.
+
+```{r figure2-compare}
+fr48 <- vpc_q |> dplyr::filter(endpoint == "b: ALSFRS-R change from baseline", time == 48)
+data.frame(
+  Percentile = c("2.5th", "Median", "97.5th"),
+  `Figure 2b (read)` = c(-30.5, -20.2, -12.8),
+  Simulated = unname(c(fr48$p025, fr48$p50, fr48$p975)),
+  check.names = FALSE
+) |>
+  knitr::kable(digits = 1, caption = "ALSFRS-R change at 48 months: Figure 2b vs simulated arms.")
+
+stopifnot(
+  # Centre only. The between-arm SD at 48 months is about 5 points, so the
+  # Monte Carlo SE of the median of 200 arms is about 0.45 points; 1.5 points
+  # is more than 3 SE.
+  abs(fr48$p50 - (-20.2)) < 1.5
+)
+```
+
+The simulated median agrees with the figure. The simulated 2.5th percentile is
+about 4 points below the one read from Figure 2b, while the 97.5th percentile
+is about 1 point above it, so the simulated band is wider mainly on the side of
+fast decline. The virtual arms share one arm size and have no dropout, which
+does not explain a gap of this size; its source is not identified.
+
+# Application: Figure 5, historical placebo as an external control
+
+The paper compares two single-arm trials with the typical placebo course at the
+same baseline: lithium carbonate (OS; 19.2 months from symptom onset, 72% on
+riluzole) and VM202 (ALSFRS-R). The trial observations below were read by the
+maintainers from the labelled points of Figure 5; the times are approximate.
+
+```{r figure5}
+lith <- data.frame(time = c(0, 3, 6.5, 9, 11.5, 13.5, 16), value = c(1, 0.94, 0.86, 0.81, 0.75, 0.59, 0.49))
+vm202 <- data.frame(time = c(0, 1, 2, 3, 6, 9), value = c(0, -0.85, -1.87, -2.38, -5.61, -9.69))
+
+fig5 <- dplyr::bind_rows(
+  os_typ |>
+    dplyr::filter(id == 8, time <= 60) |>
+    dplyr::transmute(panel = "a: lithium carbonate (OS)", time, value = sur),
+  rxode2::rxSolve(
+    rxode2::zeroRe(ui_fr),
+    data.frame(id = 1L, time = seq(0, 30, by = 0.5), evid = 0L, amt = 0, N_ARM = 18),
+    returnType = "data.frame"
+  ) |>
+    dplyr::transmute(panel = "b: VM202 (ALSFRS-R)", time, value = alsfrsrcfb)
+)
+obs5 <- dplyr::bind_rows(
+  dplyr::mutate(lith, panel = "a: lithium carbonate (OS)"),
+  dplyr::mutate(vm202, panel = "b: VM202 (ALSFRS-R)")
+)
+
+ggplot(fig5, aes(time, value)) +
+  geom_line() +
+  geom_point(data = obs5, colour = "red") +
+  geom_line(data = obs5, colour = "red", linetype = "dashed") +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(x = "Time (months)", y = NULL,
+       caption = "Black: typical placebo course. Red: single-arm trial observations read from Figure 5.") +
+  theme_bw()
+```
+
+Replicates Figure 5 of Cai 2024. The VM202 observations follow the typical
+placebo decline, as the paper concludes. The lithium arm ends below the
+placebo curve (at 16 months: `r round(lith$value[7], 2)` observed against
+`r round(os_typ$sur[os_typ$id == 8 & os_typ$time == 16], 2)` for the typical placebo arm), as in the
+paper, although the placebo curve here sits lower than the published one for
+the reason discussed under Validation 2.
+
+# Assumptions and deviations
+
+- **Typical OS does not match the paper.** The Table 2 estimates give typical
+  OS medians 3.8-4.6 months shorter than those in the Results, the Abstract and
+  Figure 3 (see Validation 2). The ALSFRS-R model, fitted and reported the same
+  way, reproduces its published values to within 0.3%. The model keeps the
+  printed estimates and does not tune them to the reported medians. A user who
+  needs the published median survival curve should note that this model will
+  predict shorter survival.
+- **`MU` and `SIGM`.** The Table 2 footnote calls `SIGM` the median and `MU`
+  the variance of the log-normal distribution. Additional file 1 Equation 5
+  writes the hazard with `mu` as the location and `sigma` as the scale of
+  `ln(t)`, and only that reading gives survival times of the right magnitude
+  (`exp(3.04)` = 20.9 months), so `MU` is the location and `SIGM` the scale.
+- **Riluzole as a proportion.** Equation 1 uses the "percentage of patients
+  receiving riluzole treatment". Read as a percentage (0-100) the hazard
+  multiplier for a typical arm would be `exp(-20.5)`. The paper's statement
+  that each 10% more riluzole use adds about 0.4 months of median OS is
+  reproduced only when `RILUZOLE` is a proportion (0-1). The column
+  `CONMED_RILUZOLE_PCT` carries percent, following the library's arm-level
+  convention, and is divided by 100 inside the model.
+- **Random-effect scale.** Tables 2 and 3 give the between-study variability as
+  percentages without saying how they were computed. They are read as 100 times
+  the SD of the log-scale random effect (omega), so the variances are the
+  squared fractions. Under the alternative coefficient-of-variation reading,
+  omega^2 = log(1 + CV^2), the variances would be 0.3-3% smaller; no published
+  result distinguishes the two.
+- **Residual scale.** 'epsilon add' (0.693 for OS, 4.00 points for ALSFRS-R) is
+  read as an SD, multiplied by `1 / sqrt(N_ARM)` as in Equations 8-9. The paper
+  does not say whether it reports the SD or the variance. The choice does not
+  affect any typical-value result.
+- **Time origins.** OS time runs from enrolment (the paper's OS definition);
+  ALSFRS-R time from the baseline assessment. Both are in months.
+- **Log of zero.** The OS model evaluates `log(t + 1e-6)` so that the survival
+  proportion is exactly 1 at `t = 0`; at any `t` of a day or more the offset
+  changes `sur` by less than 1e-6.
+- **Not reproduced.** The talampanel analysis uses a version of the ALSFRS-R
+  model refitted without the talampanel trial, and a WinBUGS posterior update.
+  Neither the refitted parameters nor the prior specification are published, so
+  that application is not reproduced. The subgroup effects of male percentage
+  and publication year on OS (Figure 4a) come from a post hoc meta-analysis of
+  study-level estimates and are not part of the model.
+- **Virtual cohort.** The VPC uses fixed median covariates and arm sizes; the
+  real arms had 11-468 patients and 9-36 months of symptom duration.
+
+# Errata
+
+- Table 2 footnote: "SIGM the median of the lognormal distribution, MU the
+  variance of the lognormal distribution" has the two definitions reversed and
+  misnames the scale as a variance (see Assumptions and deviations).
+- The typical-value OS results (Results, Abstract, Figure 3, Figure 5a) cannot
+  be reproduced from the Table 2 estimates; see Validation 2. No correction to
+  the article was found in a literature check on 2026-12-09.

@@ -1,0 +1,322 @@
+---
+title: "Hepatitis delta virus biphasic decline in NTCP-transgenic mice (Maya 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hepatitis delta virus biphasic decline in NTCP-transgenic mice (Maya 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Maya_2023_hdv_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Maya_2023_hdv_mouse"))$description`
+* Article: [mBio 2023;14(5):e01008-23](https://doi.org/10.1128/mbio.01008-23)
+* Supplement: <https://doi.org/10.1128/mbio.01008-23> (Supplementary Materials and Methods, Tables S1-S2)
+
+Maya and colleagues characterised the early kinetics of serum hepatitis delta
+virus (HDV) RNA after intravenous inoculation of cell-culture-produced HDV into
+human-NTCP (hNTCP) transgenic and non-transgenic mice, in the absence of a
+helper virus. All cohorts showed an unexpected **biphasic** decline: a sharp
+first-phase drop (hours) followed by a slower second-phase decline to the limit
+of quantification. A two-state **binding-compartment** model reproduces this
+behaviour: free virus `virus` is cleared from circulation and reversibly binds
+to non-specific cells (`virus_bound`); in hNTCP transgenic mice an additional
+loss of bound virus (`kl > 0`) accelerates the second phase.
+
+# Population
+
+The mathematical model was fitted simultaneously to immunodeficient NRG
+(NOD *Rag1*^-/-^ *IL2Rg*^null^) mice and to NRG mice carrying the human NTCP
+transgene (NRG-hNTCP), using the mice with more than one data point per decline
+phase (NRG n = 30, NRG-hNTCP n = 20 in the modelled subset). Immunocompetent
+C57BL/6 and C57BL/6-hNTCP mice were excluded from the modelling because their
+effect was negligible and their samples smaller. Across the whole study roughly
+equal numbers of male (48%) and female (52%) mice were used and no sex
+difference in kinetics was observed. Mice received 1e9 genomic equivalents (GE)
+of HDV per mouse in the single-inoculation experiments and 1e8 GE in the
+re-inoculation experiments, with second injections at 4 h or 12 h. Serum HDV RNA
+was quantified by RT-qPCR; the lower limit of quantification (LLoQ) is 1,000
+GE/mL. Population parameters were estimated by SAEM in Monolix (Maya 2023
+Table 3; Supplementary Materials and Methods).
+
+The same information is available programmatically via
+`readModelDb("Maya_2023_hdv_mouse")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source location;
+they are collected here for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(virus) = koff*virus_bound - (kon + c)*virus + R(t)` | n/a | Fig. 5B (free virus Vf) |
+| `d/dt(virus_bound) = kon*virus - (koff + kl)*virus_bound` | n/a | Fig. 5B (bound virus Vb) |
+| `lrbase_virus` (V0 at inoculation) | `10^7.9` GE/mL | Table 3, Vf(0) = 7.9 log10 GE/mL (SE 0.10) |
+| `lkon` (binding on-rate) | `0.05` 1/h | Table 3, kon = 0.05 1/h (SE 0.01) |
+| `lkoff` (dissociation off-rate) | `0.11` 1/h | Table 3, koff = 0.11 1/h (SE 0.02) |
+| `lc` (free-virus clearance) | `1.18` 1/h | Table 3, c = 1.18 1/h (SE 0.11); t1/2 = 35 min |
+| `lkl` (loss after binding, hNTCP) | `0.07` 1/h | Table 3, kl = 0.07 1/h (SE 0.04); kl = 0 for NRG |
+| IIV omega (Vf0, kon, koff, c, kl) | 0.06, 0.99, 0.23, 0.44, 0.07 | Table 3, "Inter-individual variability" column |
+| Residual error SD | not reported | Supplementary Methods (additive on log10; estimate not tabulated) |
+
+## Units check (dimensional analysis)
+
+| Term | Units | Resolves to |
+|------|-------|-------------|
+| `kon * virus`, `c * virus` | (1/h) x (GE/mL) | GE/mL/h |
+| `koff * virus_bound`, `kl * virus_bound` | (1/h) x (GE/mL) | GE/mL/h |
+| `d/dt(virus)`, `d/dt(virus_bound)` | GE/mL/h | consistent |
+| `f(virus) = v0` | GE/mL | sets deposited inoculum = V0 |
+| `log10_viral_load = log10(virus)` | log10(GE/mL) | observation |
+
+All rate constants are per hour and both states are concentrations (GE/mL), so
+every ODE term is GE/mL/h. The inoculation enters via bolus dosing events into
+`virus`, scaled by bioavailability `f(virus) = v0` so each dose deposits the
+baseline load V0 (the paper's pulse source term R(t)).
+
+# Parameter table (paper vs. packaged model)
+
+```{r param_table}
+mod <- readModelDb("Maya_2023_hdv_mouse")
+ui <- mod()
+th <- ui$theta
+
+paper <- tibble::tribble(
+  ~Parameter,   ~`Paper (Table 3)`, ~`Packaged value`,
+  "V0 (GE/mL)",  10^7.9,             exp(th[["lrbase_virus"]]),
+  "kon (1/h)",   0.05,               exp(th[["lkon"]]),
+  "koff (1/h)",  0.11,               exp(th[["lkoff"]]),
+  "c (1/h)",     1.18,               exp(th[["lc"]]),
+  "kl (1/h)",    0.07,               exp(th[["lkl"]])
+)
+knitr::kable(paper, digits = c(0, 3, 3), caption = "Maya 2023 Table 3 vs. the packaged model.")
+
+# The packaged values must equal the published point estimates.
+stopifnot(
+  abs(exp(th[["lrbase_virus"]]) - 10^7.9) / 10^7.9 < 1e-6,
+  abs(exp(th[["lkon"]]) - 0.05) < 1e-8,
+  abs(exp(th[["lkoff"]]) - 0.11) < 1e-8,
+  abs(exp(th[["lc"]]) - 1.18) < 1e-8,
+  abs(exp(th[["lkl"]]) - 0.07) < 1e-8
+)
+```
+
+# Structural check: free-virus half-life
+
+The authors report a free-virus clearance half-life of 35 minutes (SE 6.3),
+corresponding to the clearance rate `c`. The packaged `c` must reproduce it.
+
+```{r halflife}
+c_val <- exp(th[["lc"]])
+t_half_min <- log(2) / c_val * 60
+t_half_min
+# Paper: 35 min. ln(2)/1.18 * 60 = 35.2 min.
+stopifnot(abs(t_half_min - 35) < 2)
+```
+
+# Mass-balance / conservation check
+
+Without clearance (`c = 0`) and without loss after binding (`kl = 0`, i.e. an
+NRG mouse), the two states only exchange virus, so the total `virus +
+virus_bound` must be conserved at the inoculated load V0. We override `lc` to a
+near-zero clearance and confirm conservation.
+
+```{r conservation}
+ev_cons <- et(amt = 1, cmt = "virus", time = 0) |>
+  et(seq(0, 24, by = 0.5))
+d_cons <- as.data.frame(ev_cons)
+d_cons$STRAIN_HNTCP_TG <- 0 # NRG -> kl = 0
+
+sim_cons <- rxode2::rxSolve(
+  mod |> rxode2::zeroRe(),
+  d_cons,
+  params = c(lc = log(1e-10)), # clearance switched off
+  returnType = "data.frame"
+)
+total <- sim_cons$virus + sim_cons$virus_bound
+v0 <- 10^7.9
+# Total virus is conserved at V0 once dosed (ignore the pre-dose t=0 row).
+rel_err <- max(abs(total[sim_cons$time > 0] - v0) / v0)
+rel_err
+stopifnot(rel_err < 1e-3)
+```
+
+# Replicate the biphasic decline (Fig. 1C, Fig. 6, Fig. 7)
+
+Typical-value (between-subject variability zeroed) single-inoculation
+trajectories for an NRG mouse (`kl = 0`) and an NRG-hNTCP mouse (`kl > 0`).
+Both decline biphasically; the hNTCP second phase is steeper, the paper's key
+finding.
+
+```{r biphasic}
+mod_typ <- mod |> rxode2::zeroRe()
+
+sim_single <- function(tg) {
+  ev <- et(amt = 1, cmt = "virus", time = 0) |> et(seq(0, 24, by = 0.25))
+  d <- as.data.frame(ev)
+  d$STRAIN_HNTCP_TG <- tg
+  out <- rxode2::rxSolve(mod_typ, d, returnType = "data.frame")
+  out$group <- if (tg == 1) "NRG-hNTCP" else "NRG"
+  out
+}
+traj <- dplyr::bind_rows(sim_single(0), sim_single(1))
+
+ggplot(traj, aes(time, log10_viral_load, colour = group)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = log10(1000), linetype = "dotted") +
+  labs(
+    x = "Hours post-injection", y = "log10 serum HDV RNA (log10 GE/mL)",
+    colour = NULL, title = "Biphasic HDV RNA decline (single inoculation)",
+    caption = "Typical-value trajectories; replicates the shape of Maya 2023 Fig. 1C / Fig. 6-7. Dotted line = LLoQ (1,000 GE/mL)."
+  )
+
+# Second-phase (2-12 h) log10 decline slope, as the paper measures it (Table 1).
+second_slope <- function(df) {
+  a <- approx(df$time, df$log10_viral_load, 2)$y
+  b <- approx(df$time, df$log10_viral_load, 12)$y
+  (a - b) / (12 - 2)
+}
+s_nrg <- second_slope(dplyr::filter(traj, group == "NRG"))
+s_tg <- second_slope(dplyr::filter(traj, group == "NRG-hNTCP"))
+c(NRG = s_nrg, `NRG-hNTCP` = s_tg)
+
+# Deterministic typical-value checks (reproducible across machines):
+# (1) baseline peak = 7.9 log10; (2) the hNTCP second phase is steeper than NRG;
+# (3) both near the paper's Table-1 descriptive second-phase slopes
+# (NRG 0.19, NRG-hNTCP 0.26 log10/h).
+stopifnot(
+  abs(max(traj$log10_viral_load) - 7.9) < 0.01,
+  s_tg > s_nrg,
+  abs(s_nrg - 0.19) < 0.06,
+  abs(s_tg - 0.26) < 0.08
+)
+```
+
+# Replicate re-inoculation (Fig. 3: 4 h; Fig. 4: 12 h)
+
+A second HDV injection returns the free-virus load to near its initial peak and
+the biphasic decline resumes. We reproduce the 4 h and 12 h re-inoculation
+schedules for an NRG-hNTCP mouse.
+
+```{r reinoc}
+sim_reinoc <- function(second_time) {
+  ev <- et(amt = 1, cmt = "virus", time = 0) |>
+    et(amt = 1, cmt = "virus", time = second_time) |>
+    et(seq(0, 36, by = 0.25))
+  d <- as.data.frame(ev)
+  d$STRAIN_HNTCP_TG <- 1
+  out <- rxode2::rxSolve(mod_typ, d, returnType = "data.frame")
+  out$schedule <- paste0("re-inoculation at ", second_time, " h")
+  out
+}
+reinoc <- dplyr::bind_rows(sim_reinoc(4), sim_reinoc(12))
+
+ggplot(reinoc, aes(time, log10_viral_load)) +
+  geom_line(linewidth = 1, colour = "#2c7fb8") +
+  geom_hline(yintercept = log10(1000), linetype = "dotted") +
+  facet_wrap(~schedule) +
+  labs(
+    x = "Hours post-injection", y = "log10 serum HDV RNA (log10 GE/mL)",
+    title = "HDV re-inoculation in NRG-hNTCP mice",
+    caption = "Typical-value trajectories; replicates Maya 2023 Fig. 3 (4 h) and Fig. 4 (12 h). Dotted line = LLoQ."
+  )
+
+# The re-injection peak must recover to near the baseline load (not significantly
+# different from the initial peak, per the paper).
+peak_after <- reinoc |>
+  dplyr::filter(schedule == "re-inoculation at 12 h", time >= 12, time <= 13) |>
+  dplyr::summarise(p = max(log10_viral_load)) |>
+  dplyr::pull(p)
+stopifnot(peak_after > 7.5)
+```
+
+# Between-subject variability (VPC-style)
+
+A small virtual cohort per group illustrates the between-mouse spread implied by
+the reported IIV. Cohort size is capped well below 200 per arm.
+
+```{r vpc}
+set.seed(2023)
+
+make_cohort <- function(n, tg, id_offset = 0L) {
+  obs <- seq(0, 24, by = 0.5)
+  ev <- et(amt = 1, cmt = "virus", time = 0, id = seq_len(n)) |>
+    et(obs)
+  d <- as.data.frame(ev)
+  d$id <- d$id + id_offset
+  d$STRAIN_HNTCP_TG <- tg
+  d$group <- if (tg == 1) "NRG-hNTCP" else "NRG"
+  d
+}
+events <- dplyr::bind_rows(
+  make_cohort(100, 0, id_offset = 0L),
+  make_cohort(100, 1, id_offset = 100L)
+)
+
+sim_vpc <- rxode2::rxSolve(mod, events, keep = "group", returnType = "data.frame")
+
+sim_vpc |>
+  dplyr::group_by(group, time) |>
+  dplyr::summarise(
+    lo = quantile(log10_viral_load, 0.1, na.rm = TRUE),
+    md = quantile(log10_viral_load, 0.5, na.rm = TRUE),
+    hi = quantile(log10_viral_load, 0.9, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, md, colour = group, fill = group)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = log10(1000), linetype = "dotted") +
+  labs(
+    x = "Hours post-injection", y = "log10 serum HDV RNA (log10 GE/mL)",
+    colour = NULL, fill = NULL,
+    title = "Simulated cohort (median and 10-90% band)",
+    caption = "100 mice per group; dotted line = LLoQ."
+  )
+```
+
+# Assumptions and deviations
+
+- **Inoculation as a bolus dose.** Maya 2023 injects the virus with a pulse
+  source term `R(t)` (a short square pulse that raises free virus by several
+  orders of magnitude at each inoculation time). The maintainers model each
+  inoculation as a bolus dose into the `virus` compartment whose deposited
+  amount equals the estimated baseline load V0, implemented by scaling a unit
+  dose with bioavailability `f(virus) = v0`. The deposited amount uses only the
+  reported baseline Vf(0); the pulse's magnitude parameter `r` is not tabulated
+  in the paper and is not needed under this representation.
+- **Residual error not reported.** The Supplementary Methods specify an additive
+  Gaussian measurement error on the log10 HDV RNA, but the SAEM estimate of its
+  SD is not tabulated in Maya 2023. The packaged model therefore fixes the
+  additive residual SD (`addSd`) to 0; between-mouse variability is carried by
+  the reported inter-individual variability. Supply a non-zero `addSd` to add
+  measurement noise if required.
+- **hNTCP transgene as the covariate `STRAIN_HNTCP_TG`.** The loss-after-binding
+  rate `kl` was fitted as a covariate effect of the human-NTCP transgene
+  (`kl = 0` in non-transgenic NRG mice, `kl > 0` in NRG-hNTCP mice). The
+  maintainers encode this with the binary genetic-line covariate
+  `STRAIN_HNTCP_TG` (1 = hNTCP transgenic), a member of the `STRAIN_<GROUP>`
+  animal-line family. The paper's reparameterisation
+  `kl_i = 1e-9 * exp(beta_hNTCP + eta)` is mathematically a group-specific
+  `kl`; the packaged model uses the equivalent `kl = STRAIN_HNTCP_TG *
+  exp(lkl + etalkl)` with the Table 3 value 0.07 1/h for the transgenic group.
+- **First-phase descriptive slopes are not model outputs.** The paper's Table 1
+  first-phase slopes (e.g. 1.2 log10/h for NRG) are linear regressions over a
+  short early window of the observed data and are steeper than the smooth model
+  curve, whose initial free-virus decline is governed by `(kon + c)`. The
+  packaged model reproduces the published model fits (Fig. 6-7) and the
+  second-phase slopes; the first-phase descriptive slope is intentionally not
+  forced to match.
+- **Immunocompetent C57BL/6 cohorts.** These were excluded from the mathematical
+  model by the authors and are not represented here.
+- **No correction notice** for Maya 2023 was found as of 2026-12-09.

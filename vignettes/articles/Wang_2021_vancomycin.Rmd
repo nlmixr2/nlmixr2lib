@@ -1,0 +1,536 @@
+---
+title: "Vancomycin in CVVH (Wang 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin in CVVH (Wang 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wang_2021_vancomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wang_2021_vancomycin"))$description`
+* Article: <https://doi.org/10.3390/antibiotics10111392> (open access, CC BY 4.0)
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Wang_2021_vancomycin"))
+
+# Typical-value solve of a multi-subject event table. rxode2 warns that such
+# a solve has no 'omega'; that is intended here, so only that warning is muffled.
+solve_typical <- function(events, ...) {
+  withCallingHandlers(
+    rxode2::rxSolve(rxode2::zeroRe(mod), events, returnType = "data.frame", ...),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+```
+
+# Population
+
+Wang 2021 enrolled 11 critically ill adults in the surgical intensive care
+unit of Peking University Third Hospital (January 2018 to January 2020) who
+received intravenous vancomycin while on continuous venovenous hemofiltration
+(CVVH) for at least 72 h in total and at least 16 h a day. Baseline
+characteristics (Table 1): age median 63 years (20-83), body weight median
+70 kg (52-90), 5 women and 6 men, APACHE II median 24 (9-27), SOFA median 9
+(5-12), serum albumin median 28.6 g/L (26-39), ultrafiltration rate median
+33.3 mL/kg/h (18-39). Residual renal function was low: creatinine clearance
+before CVVH median 29.1 mL/min (11-66, nine of eleven below 40 mL/min), urine
+output median 300 mL (0-3340), three anuric and three oliguric patients.
+Patients received 0.5 g every 24, 12 or 8 h by the Sanford Guide; serial
+samples (pre-dose, 0.5-12 h) were drawn after the first dose on CVVH and again
+on day 3, 131 concentrations in all.
+
+The same information is available programmatically via
+`readModelDb("Wang_2021_vancomycin")()$population`.
+
+# Source trace
+
+Each `ini()` value carries an in-file comment pointing to its source in
+`inst/modeldb/specificDrugs/Wang_2021_vancomycin.R`; the table collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CLPOP) | `log(1.15)` L/h | Table 2, CLPOP (RSE 17%) |
+| `lvc` (Vc) | `log(16.9)` L | Table 2, Vc (RSE 11%) |
+| `lvp` (Vp) | `log(25.9)` L | Table 2, Vp (RSE 19%) |
+| `lq` (Q) | `log(7.72)` L/h | Table 2, Q (RSE 18%) |
+| `e_alb_cl` (alpha) | `5.52` | Table 2, alpha ALB effect on CL (RSE 20%) |
+| `e_effl_cl_crrt` (beta) | `0.0377` L/h per mL/kg/h | Table 2, beta UFR effect on CL (RSE 14%); Discussion: CL rises 0.0377 L/h per 1 mL/(kg h) |
+| `e_wt_cl` | `fixed(0.75)` | Eq. 1, `(WT/70)^0.75` |
+| `e_wt_vc` | `fixed(1)` | Eq. 2, `Vc = Vc,POP x (WT/70)` |
+| `etalcl` | `0.0647` (variance) | Table 2, IIV CL (RSE 28%); footnote: RSE of the variance estimate |
+| `propSd` | `sqrt(0.0507) = 0.2252` | Table 2, RV (proportional) (RSE 22%), a variance |
+| CL | `(CLPOP (WT/70)^0.75 (29/ALB)^alpha + UFR beta) exp(eta)` | Eq. 1; Sect. 4.5.2 for the exponential IIV |
+| UFR | `RRT_CRRT_EFFLUENT_FLOW / WT` (mL/kg/h) | Table 1 and Eq. 1 report UFR in mL/kg/h |
+| Vc, Vp, Q | `Vc,POP (WT/70)`, `Vp,POP`, `QPOP` | Eq. 2-4 |
+| Structure | two compartments, IV input into central, elimination from central | Sect. 2.2.1; Figure 1 |
+| Residual error | proportional | Sect. 2.2.1; Eq. 6 |
+
+## Clearance has two additive arms
+
+Figure 1 of the paper draws two elimination routes from the central
+compartment: "in vivo clearance of residual kidney" and "in vitro clearance"
+by the hemofilter. Eq. 1 encodes them as a sum. The patient arm
+`CLPOP (WT/70)^0.75 (29/ALB)^alpha` falls steeply with albumin (alpha = 5.52:
+raising albumin from 29 to 35 g/L cuts it to (29/35)^5.52 = 35%), while the hemofilter arm `UFR x beta` adds 0.0377 L/h for every mL/kg/h
+of ultrafiltration. At the cohort medians the two arms contribute about
+equally; in hypoalbuminaemia the patient arm dominates. The abstract's
+"population typical vancomycin clearance (CL) was 1.15 L/h" is CLPOP, the
+patient arm alone at 70 kg and 29 g/L, not the total clearance of a typical
+patient on CVVH.
+
+```{r closed-form-cl}
+cl_closed <- function(wt, alb, ufr) {
+  1.15 * (wt / 70)^0.75 * (29 / alb)^5.52 + 0.0377 * ufr
+}
+chk_cov <- tibble::tibble(
+  id = 1:4,
+  WT = c(70, 52, 90, 70),
+  ALB = c(28.6, 26, 39, 29),
+  UFR = c(33.3, 18, 39, 0)
+) |>
+  mutate(RRT_CRRT_EFFLUENT_FLOW = UFR * WT)
+ev_cl <- chk_cov |>
+  mutate(time = 0, amt = 0, evid = 0, cmt = "central") |>
+  select(id, time, amt, evid, cmt, WT, ALB, RRT_CRRT_EFFLUENT_FLOW)
+sim_cl <- solve_typical(ev_cl)
+chk_cl <- chk_cov |>
+  mutate(cl_model = sim_cl$cl, cl_closed = cl_closed(WT, ALB, UFR))
+knitr::kable(chk_cl, digits = 4)
+# Same parameters on both sides: pure numerical agreement.
+stopifnot(max(abs(chk_cl$cl_model / chk_cl$cl_closed - 1)) < 1e-10)
+```
+
+At the Table 1 medians (70 kg, albumin 28.6 g/L, UFR 33.3 mL/kg/h) the
+typical total clearance is `r round(chk_cl$cl_model[1], 2)` L/h, of which the
+hemofilter contributes `r round(0.0377 * 33.3, 2)` L/h.
+
+# Typical-value profiles for the study regimens
+
+The study gave 0.5 g every 24, 12 or 8 h. The infusion duration is not
+reported; 1-h infusions are assumed throughout this article.
+
+```{r typical-profiles}
+regimens_obs <- tibble::tibble(
+  treatment = c("500 mg q24h", "500 mg q12h", "500 mg q8h"),
+  tau = c(24, 12, 8)
+)
+make_events <- function(id, treatment, tau, amt, tmax = 72, dt = 0.5,
+                        covs = NULL) {
+  # Doses at 0, tau, ..., up to but excluding tmax.
+  dose_times <- seq(0, by = tau, length.out = tmax / tau)
+  doses <- data.frame(
+    id = id, time = dose_times, amt = amt, rate = amt, evid = 1,
+    cmt = "central", treatment = treatment
+  )
+  obs <- data.frame(
+    id = id, time = seq(0, tmax, by = dt), amt = 0, rate = 0, evid = 0,
+    cmt = "central", treatment = treatment
+  )
+  out <- rbind(doses, obs)
+  if (!is.null(covs)) out <- cbind(out, covs[rep(1, nrow(out)), , drop = FALSE])
+  out[order(out$time, -out$evid), ]
+}
+typ_cov <- data.frame(WT = 70, ALB = 28.6, RRT_CRRT_EFFLUENT_FLOW = 33.3 * 70)
+ev_typ <- bind_rows(lapply(seq_len(nrow(regimens_obs)), function(i) {
+  make_events(i, regimens_obs$treatment[i], regimens_obs$tau[i], 500,
+    dt = 0.1, covs = typ_cov
+  )
+}))
+sim_typ <- solve_typical(ev_typ, keep = "treatment")
+ggplot(sim_typ, aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Vancomycin (mg/L)", colour = NULL,
+    title = "Typical patient: 70 kg, albumin 28.6 g/L, UFR 33.3 mL/kg/h"
+  ) +
+  theme_bw()
+```
+
+# Stochastic simulation of the study cohort
+
+A virtual cohort of 200 patients per regimen draws body weight, albumin and
+ultrafiltration rate independently and uniformly over the Table 1 ranges
+(52-90 kg, 26-39 g/L, 18-39 mL/kg/h); the paper reports only medians, IQRs and
+ranges, so the shape of each distribution is an assumption.
+
+```{r stochastic-cohort}
+set.seed(20211124)
+n_arm <- 200
+cohort <- bind_rows(lapply(seq_len(nrow(regimens_obs)), function(i) {
+  ids <- (i - 1) * n_arm + seq_len(n_arm)
+  wt <- runif(n_arm, 52, 90)
+  alb <- runif(n_arm, 26, 39)
+  ufr <- runif(n_arm, 18, 39)
+  bind_rows(lapply(seq_len(n_arm), function(j) {
+    make_events(ids[j], regimens_obs$treatment[i], regimens_obs$tau[i], 500,
+      covs = data.frame(
+        WT = wt[j], ALB = alb[j], RRT_CRRT_EFFLUENT_FLOW = ufr[j] * wt[j]
+      )
+    )
+  }))
+}))
+rxode2::rxSetSeed(20211124)
+sim_sto <- rxode2::rxSolve(mod, cohort,
+  returnType = "data.frame", keep = "treatment"
+)
+vpc <- sim_sto |>
+  group_by(treatment, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(treatment = factor(treatment, levels = regimens_obs$treatment))
+ggplot(vpc, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time (h)", y = "Vancomycin (mg/L)",
+    title = "Median and 90% prediction interval, 200 virtual patients per regimen"
+  ) +
+  theme_bw()
+```
+
+# PKNCA
+
+PKNCA computes Cmax and AUC over the first dosing interval and the AUC over day
+3 (48-72 h), the day the study repeated its sampling. The paper reports no NCA
+values to compare against, so the table documents the model's exposure rather
+than validating it against a published number.
+
+```{r pknca}
+conc_df <- sim_sto |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- cohort |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg")
+intervals <- bind_rows(
+  regimens_obs |>
+    transmute(treatment, start = 0, end = tau, cmax = TRUE, auclast = TRUE),
+  regimens_obs |>
+    transmute(treatment, start = 48, end = 72, cmax = FALSE, auclast = TRUE)
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca$result) |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  mutate(
+    parameter = paste0(
+      ifelse(PPTESTCD == "cmax", "Cmax", "AUC"), " ", start, "-", end, " h"
+    )
+  ) |>
+  group_by(treatment, parameter) |>
+  summarise(
+    median = median(PPORRES), p05 = quantile(PPORRES, 0.05),
+    p95 = quantile(PPORRES, 0.95), .groups = "drop"
+  )
+nca_tab |>
+  dplyr::rename(
+    "Regimen" = treatment, "NCA parameter" = parameter, "Median" = median,
+    "5th percentile" = p05, "95th percentile" = p95
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The day-3 AUC of a linear model obeys a mass balance: the drug eliminated
+between 48 and 72 h equals the dose given in that window plus the body amount
+at 48 h minus that at 72 h, and it also equals CL x AUC(48-72). The check below
+compares PKNCA's trapezoidal AUC on the typical-value profiles against that
+balance; both sides come from the same solve, so the only difference is
+trapezoidal error on the 0.1-h grid.
+
+```{r pknca-mass-balance}
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(select(sim_typ, id, time, Cc, treatment), Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(
+    filter(ev_typ, evid == 1) |> select(id, time, amt, treatment),
+    amt ~ time | treatment + id
+  ),
+  intervals = data.frame(start = 48, end = 72, auclast = TRUE)
+))
+auc_pknca <- as.data.frame(nca_typ$result) |>
+  filter(PPTESTCD == "auclast") |>
+  select(treatment, auc_pknca = PPORRES)
+body_amt <- function(t) {
+  sim_typ |>
+    filter(abs(time - t) < 1e-8) |>
+    group_by(treatment) |>
+    slice(1) |>
+    ungroup() |>
+    transmute(treatment, amt_body = central + peripheral1, cl)
+}
+mb <- inner_join(body_amt(48), body_amt(72), by = c("treatment", "cl"),
+  suffix = c("_48", "_72")
+) |>
+  inner_join(regimens_obs, by = "treatment") |>
+  mutate(
+    dose_window = 500 * (24 / tau),
+    auc_balance = (dose_window + amt_body_48 - amt_body_72) / cl
+  ) |>
+  inner_join(auc_pknca, by = "treatment") |>
+  mutate(pct_diff = 100 * (auc_pknca / auc_balance - 1))
+stopifnot(nrow(mb) == 3)
+knitr::kable(select(mb, treatment, auc_balance, auc_pknca, pct_diff), digits = 2)
+stopifnot(max(abs(mb$pct_diff)) < 1)
+```
+
+# Replicating Figure 3: probability of target attainment
+
+The paper simulated 10,000 patients in NONMEM per subgroup of albumin (low
+15-34 g/L, normal 35-55 g/L) and ultrafiltration rate (20-25, 25-30, 30-35,
+35-40 mL/kg/h) and reported, for four weight-based regimens each, the fraction
+of patients whose 24-h AUC fell within 400-600 or 400-650 mg h/L (MIC 1 mg/L).
+The paper does not state the body-weight distribution, the shape of the
+albumin and ultrafiltration distributions within each subgroup, the infusion
+duration, or which 24-h window the AUC covers. This replication assumes
+uniform distributions over the stated subgroup ranges and over the Table 1
+weight range (52-90 kg), 1-h infusions, and the AUC over day 3 (48-72 h),
+the day the study repeated its sampling. Steady-state AUC (daily dose / CL)
+and first-day AUC were both tried and reproduce the figure clearly worse: the
+long half-life of patients with normal albumin (about a day) leaves them far
+from steady state on day 3.
+
+Each subgroup uses the same 200 virtual patients for every regimen. They are
+drawn by quasi-Monte Carlo (Halton points in bases 2, 3, 5 and 7 mapped to
+albumin, ultrafiltration rate, body weight and the clearance random effect),
+and the random effect is supplied as a data column to the
+`zeroRe()` model, so the result does not depend on the random-number stream of
+the installed rxode2. The day-3 AUC uses the mass balance shown above.
+
+```{r pta}
+halton <- function(n, base) {
+  vapply(seq_len(n), function(i) {
+    f <- 1
+    r <- 0
+    while (i > 0) {
+      f <- f / base
+      r <- r + f * (i %% base)
+      i <- i %/% base
+    }
+    r
+  }, numeric(1))
+}
+n_pta <- 200
+u <- cbind(halton(n_pta, 2), halton(n_pta, 3), halton(n_pta, 5), halton(n_pta, 7))
+omega_cl <- rxode2::rxode(readModelDb("Wang_2021_vancomycin"))$omega["etalcl", "etalcl"]
+
+# Figure 3, read off the bar charts by the maintainers (percent).
+fig3 <- tibble::tribble(
+  ~albumin, ~ufr_lo, ~mgkg, ~tau, ~pta600_paper, ~pta650_paper,
+  "low", 20, 10, 24, 10.0, 10.5,
+  "low", 20, 5, 8, 20.2, 23.2,
+  "low", 20, 10, 12, 18.2, 22.0,
+  "low", 20, 10, 8, 13.8, 16.6,
+  "low", 25, 10, 24, 6.5, 6.8,
+  "low", 25, 5, 8, 19.8, 22.0,
+  "low", 25, 10, 12, 20.4, 24.8,
+  "low", 25, 10, 8, 15.0, 18.2,
+  "low", 30, 10, 24, 3.7, 3.8,
+  "low", 30, 5, 8, 17.0, 18.4,
+  "low", 30, 10, 12, 22.4, 26.5,
+  "low", 30, 10, 8, 16.8, 21.5,
+  "low", 35, 5, 8, 14.0, 15.0,
+  "low", 35, 10, 12, 22.2, 25.3,
+  "low", 35, 10, 8, 19.0, 23.6,
+  "low", 35, 20, 12, 16.0, 19.8,
+  "normal", 20, 5, 24, 14.3, 14.6,
+  "normal", 20, 10, 24, 43.5, 53.0,
+  "normal", 20, 5, 8, 10.8, 16.8,
+  "normal", 20, 10, 12, 1.5, 2.5,
+  "normal", 25, 7.5, 24, 32.6, 35.0,
+  "normal", 25, 10, 24, 48.5, 56.0,
+  "normal", 25, 5, 8, 23.8, 33.0,
+  "normal", 25, 10, 12, 5.8, 9.5,
+  "normal", 30, 7.5, 24, 19.0, 20.0,
+  "normal", 30, 10, 24, 43.5, 47.8,
+  "normal", 30, 5, 8, 38.0, 47.8,
+  "normal", 30, 10, 12, 13.5, 20.8,
+  "normal", 35, 7.5, 24, 9.8, 10.2,
+  "normal", 35, 10, 24, 32.2, 34.5,
+  "normal", 35, 5, 8, 47.2, 55.8,
+  "normal", 35, 10, 12, 25.0, 34.5
+) |>
+  mutate(
+    scenario = row_number(),
+    regimen = paste0(mgkg, " mg/kg q", tau, "h"),
+    subgroup = paste0(albumin, " albumin, UFR ", ufr_lo, "-", ufr_lo + 5)
+  )
+
+alb_range <- list(low = c(15, 34), normal = c(35, 55))
+pta_events <- bind_rows(lapply(seq_len(nrow(fig3)), function(k) {
+  s <- fig3[k, ]
+  ar <- alb_range[[s$albumin]]
+  subj <- data.frame(
+    id = (k - 1) * n_pta + seq_len(n_pta),
+    scenario = k,
+    ALB = ar[1] + u[, 1] * diff(ar),
+    UFR = s$ufr_lo + u[, 2] * 5,
+    WT = 52 + u[, 3] * (90 - 52),
+    etalcl = qnorm(u[, 4]) * sqrt(omega_cl)
+  )
+  subj$RRT_CRRT_EFFLUENT_FLOW <- subj$UFR * subj$WT
+  dose_times <- seq(0, by = s$tau, length.out = 72 / s$tau)
+  doses <- merge(subj, data.frame(time = dose_times, evid = 1))
+  doses$amt <- s$mgkg * doses$WT
+  doses$rate <- doses$amt
+  obs <- merge(subj, data.frame(time = c(48, 72), evid = 0))
+  obs$amt <- 0
+  obs$rate <- 0
+  bind_rows(doses, obs)
+})) |>
+  mutate(cmt = "central") |>
+  arrange(id, time, desc(evid))
+
+sim_pta <- solve_typical(pta_events, keep = "scenario")
+dose_window <- pta_events |>
+  filter(evid == 1, time >= 48, time < 72) |>
+  group_by(id) |>
+  summarise(dose_window = sum(amt), .groups = "drop")
+auc_d3 <- sim_pta |>
+  mutate(amt_body = central + peripheral1) |>
+  select(id, scenario, time, amt_body, cl) |>
+  pivot_wider(names_from = time, values_from = amt_body, names_prefix = "a") |>
+  inner_join(dose_window, by = "id") |>
+  mutate(auc = (dose_window + a48 - a72) / cl)
+stopifnot(nrow(auc_d3) == nrow(fig3) * n_pta)
+
+pta <- auc_d3 |>
+  group_by(scenario) |>
+  summarise(
+    pta600_sim = 100 * mean(auc >= 400 & auc <= 600),
+    pta650_sim = 100 * mean(auc >= 400 & auc <= 650),
+    .groups = "drop"
+  ) |>
+  inner_join(fig3, by = "scenario")
+
+pta |>
+  select(subgroup, regimen, pta600_paper, pta600_sim, pta650_paper, pta650_sim) |>
+  dplyr::rename(
+    "Subgroup" = subgroup, "Regimen" = regimen,
+    "PTA 400-600, Figure 3 (%)" = pta600_paper,
+    "PTA 400-600, simulated (%)" = pta600_sim,
+    "PTA 400-650, Figure 3 (%)" = pta650_paper,
+    "PTA 400-650, simulated (%)" = pta650_sim
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+```{r pta-plot, fig.width = 8, fig.height = 7}
+pta |>
+  select(subgroup, regimen, pta600_paper, pta600_sim) |>
+  pivot_longer(c(pta600_paper, pta600_sim), names_to = "source", values_to = "pta") |>
+  mutate(source = ifelse(source == "pta600_paper", "Figure 3", "Simulated")) |>
+  ggplot(aes(regimen, pta, fill = source)) +
+  geom_col(position = "dodge") +
+  facet_wrap(~subgroup, scales = "free_x", ncol = 2) +
+  labs(
+    x = NULL, y = "PTA, AUC 400-600 mg h/L (%)", fill = NULL,
+    title = "Replicates Figure 3 of Wang 2021 (day-3 AUC assumed)"
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+```{r pta-checks}
+pta_diff <- pta$pta600_sim - pta$pta600_paper
+best <- pta |>
+  group_by(subgroup) |>
+  summarise(
+    best_paper = regimen[which.max(pta600_paper)],
+    best_sim = regimen[which.max(pta600_sim)],
+    .groups = "drop"
+  )
+best |>
+  dplyr::rename(
+    "Subgroup" = subgroup, "Best regimen, Figure 3" = best_paper,
+    "Best regimen, simulated" = best_sim
+  ) |>
+  knitr::kable()
+stopifnot(
+  # Structural: a misread albumin exponent or UFR slope moves whole subgroups
+  # by tens of percentage points.
+  abs(median(pta_diff)) < 5,
+  quantile(abs(pta_diff), 0.75) < 10,
+  # Hypoalbuminaemia spreads clearance so widely that no regimen reaches 35%.
+  all(pta$pta600_sim[pta$albumin == "low"] < 35),
+  # Normal albumin, UFR 20-25: once daily 10 mg/kg is clearly best (Figure 3:
+  # 43.5% against 10.8% for 5 mg/kg q8h and 1.5% for 10 mg/kg q12h).
+  # isTRUE() fails rather than passes if a regimen label matches no row.
+  isTRUE(with(
+    filter(pta, albumin == "normal", ufr_lo == 20),
+    pta600_sim[regimen == "10 mg/kg q24h"] >
+      pta600_sim[regimen == "5 mg/kg q8h"] + 20
+  ))
+)
+```
+
+The simulation reproduces the level of attainment across the 32 bars (median
+difference `r round(median(pta_diff), 1)` percentage points) and the paper's
+recommendation in `r sum(best$best_paper == best$best_sim)` of the 8
+subgroups: 10 mg/kg once daily for normal albumin with UFR 20-35 mL/kg/h and
+5 mg/kg q8h for low albumin with UFR 20-25 mL/kg/h. It departs in two places.
+
+* **Low albumin, UFR 25-40 mL/kg/h.** Figure 3 ranks 10 mg/kg q12h first and
+  the simulation ranks 5 mg/kg q8h first. All regimens reach only 15-25% here,
+  because over 15-34 g/L the factor `(29/ALB)^5.52` spans roughly 0.4 to 38,
+  and the ranking among such flat bars depends on how albumin is distributed
+  inside the subgroup, which the paper does not report.
+* **Normal albumin.** The simulated attainment for 10 mg/kg once daily is
+  8-21 points higher than Figure 3, the gap widening with ultrafiltration
+  rate, and at 35-40 mL/kg/h it overtakes the paper's choice of 5 mg/kg q8h. The same
+  dependence on the unreported albumin, weight and AUC-window settings
+  applies; the parameters were not adjusted to close the gap.
+
+# Assumptions and deviations
+
+* **IIV placement.** Sect. 4.5.2 gives the exponential model
+  `P = Ppop x exp(eta)`, and Table 2 lists a single IIV on CL. The model applies
+  it to the typical total clearance (both arms of Eq. 1), the usual NONMEM
+  coding `CL = TVCL * EXP(ETA(1))`. The paper does not print its control
+  stream, so placing the random effect on the patient arm only cannot be ruled
+  out.
+* **Variance scale.** The Table 2 footnote states that for variability terms
+  the RSE refers to the variance estimate, so IIV CL = 0.0647 is omega^2
+  (about 26% CV) and RV = 0.0507 is the proportional sigma^2 (SD 0.225).
+* **Ultrafiltration covariate.** The paper's UFR is weight-normalized
+  (mL/kg/h). The model takes the absolute effluent flow in mL/h, the package's
+  standard column for continuous renal replacement, and divides it by body
+  weight. In CVVH the effluent is the ultrafiltrate, so the two are the same
+  quantity. The model was fitted only to patients on CVVH at least 16 h a day;
+  setting the flow to zero to represent time off the circuit extrapolates
+  beyond the data.
+* **"First-order absorption".** Sect. 2.2.1 calls the structure "a
+  two-compartment model with first-order absorption and elimination", but
+  vancomycin was given intravenously and no absorption parameter is reported;
+  the abstract and Conclusions say "first-order elimination". The model has no
+  depot.
+* **Infusion duration.** Not reported; 1-h infusions are assumed in every
+  simulation here. It changes the day-3 AUC very little.
+* **Figure 3 settings.** The albumin and ultrafiltration distributions within
+  each subgroup, the body-weight distribution and the AUC window were not
+  reported; see the Figure 3 section for the choices made. Figure 3 values were
+  read off the bar charts and carry about 1 percentage point of reading error.
+* **Covariates screened but not retained** (Table S1) are recorded in the
+  model's `covariatesDataExcluded`.
+* **Errata.** No erratum was found for this article (checked 2026-12-05).

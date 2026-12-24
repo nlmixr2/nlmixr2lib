@@ -1,0 +1,473 @@
+---
+title: "Monoclonal antibody PBPK from in vitro properties (Hu 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Monoclonal antibody PBPK from in vitro properties (Hu 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hu_2022_mAb_pbpk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hu_2022_mAb_pbpk"))$description`
+* Article: <https://doi.org/10.1080/19420862.2022.2056944> (open access, PMC9067474)
+* Upstream model (equations and constants the paper inherits):
+  <https://doi.org/10.1007/s10928-020-09691-3> (author manuscript PMC7529865)
+
+Hu, Datta-Mannan and D'Argenio built a whole-body PBPK model for intravenous
+IgG monoclonal antibodies (mAbs) in which each antibody differs from
+endogenous IgG through three quantities only: a scale factor on endothelial
+pinocytosis (`Spino`), a scale factor on paracellular diffusion and convection
+(`Sdiff-conv`), and its FcRn dissociation constant at pH 6.0 (`Kd6.0`). They
+fitted `Spino` and `Sdiff-conv` to published mean plasma profiles of 22 mAbs
+(Table 2), then regressed them on 14 in vitro assays. Only the heparin-column
+relative retention time (`Hep_RT`) was a significant predictor of both
+(Figure 4); `Kd6.0` comes from the human-FcRn-column relative retention time
+(`hFcRn_RT`, Figure 2). The packaged model is that predictive framework: give
+it `hep_rt`, `fcrn_rt` and `mw` for an antibody and it predicts plasma PK.
+
+# Population
+
+The model describes a 70 kg reference adult. It was fitted to digitized mean
+concentration-time profiles of 22 mAbs (14 approved; IgG1, IgG2 and IgG4) from
+published phase 1-3 intravenous studies in healthy volunteers and patients,
+with single doses from 0.01 to 30 mg/kg, flat doses of 3-1400 mg, and
+200-400 mg/m^2 (Hu 2022 Table 1 and Supplemental Table S1). Only antibodies
+with linear PK (no apparent target-mediated disposition) were included.
+Because each fit used mean data, the model has no between-subject variability;
+its two random effects describe the uncertainty of an antibody's `Spino` and
+`Sdiff-conv` predicted from `Hep_RT`, which the paper used for its population
+simulations (Figure 5).
+
+```{r population}
+readModelDb("Hu_2022_mAb_pbpk")()$population[c("species", "n_studies", "disease_state", "dose_range")]
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The groups
+are:
+
+| Parameter / equation | Value | Source location |
+|----------------------|-------|-----------------|
+| `hep_rt`, `fcrn_rt`, `mw` (defaults) | 0.66, 0.46, 148000 g/mol | Hu 2022 Table 1, trastuzumab row |
+| `spino_int`, `e_heprt_spino` | 0.53, 0.75 | Figure 4a caption |
+| `sdiffconv_int`, `e_heprt_sdiffconv` | 0.35, 0.73 | Figure 4b caption |
+| `kd60_0`, `e_fcrnrt_kd60` | 1136 nM, 0.52 | Results and Figure 2 |
+| `rse_spino`, `rse_sdiffconv` | 0.148, 0.197 | Figure 4 captions (residual standard error) |
+| `n_mab_reg`, `heprt_mean`, `heprt_sxx` | 22, 0.6582, 0.5475 | computed from the 22 Table 1 `Hep_RT` values |
+| `tau`, `f_recyc`, `koff60`, `kon74`, `koff74` | 0.00375 day, 0.715, 573.1/day, 0.06336/(nM day), 573.1/day | Table 4 |
+| `kon60_igg` | 13.42/(nM day) | Hu & D'Argenio 2020 Table 6 (not printed in Hu 2022) |
+| `r_s`, `r_l`, `alpha_s`, `alpha_l` | 4.44 nm, 22.85 nm, 0.958, 0.042 | Table 4 |
+| `x_p`, `x_j` | 13197 nm^3, 0.38 | Hu & D'Argenio 2020, text after Eq. 32 |
+| `mw_igg` | 150000 g/mol | Table 4 header ("150 kDa IgG as an example") |
+| `igg0`, `v_venous`, `v_arterial` | 15400 nmol/day, 1947 mL, 755 mL | Supplement S6; Methods |
+| `k_lymnode`, `v_lymves`, `q_lymves`, `sigma_lymph` | 23.83/day, 11.35 mL, 4000 mL/day, 0.2 | Supplement S6 |
+| `vvasc_*`, `vinter_*`, `q_*`, `l_*`, `fcrn_*`, `clpino_*`, `vendo_*` | 63 values | Table 3 (one row per organ) |
+| `addSd`, `propSd` | 0 (fixed) | Methods: additive plus proportional error used, values not reported |
+| Organ vascular, interstitial and endosomal ODEs | -- | Hu 2022 Eqs. 1-19; Supplement S5 (typical organ, liver, lung) |
+| Central venous and arterial plasma ODEs | -- | Supplement S5, "Plasma" |
+| Lymph node and lymphatic vessel ODEs | -- | Hu & D'Argenio 2020 Eqs. 23-26 |
+| Two-pore terms `ae`, `sigma_s`, `sigma_l`, `A/A0`, `Pe`, `PS`, `J` | -- | Hu & D'Argenio 2020 Eqs. 29-34 |
+| `Cc` = 0.7 skin + 0.3 muscle vascular concentration | -- | Methods (peripheral sampling site) |
+| `Spino`, `Sdiff-conv` log-normal, mean = regression, SD = prediction standard error | -- | Methods, "Model-based prediction of antibody PK" |
+
+The organ physiology in the model file was checked value by value against
+Table 3.
+
+# Known-answer checks
+
+```{r model}
+mod <- readModelDb("Hu_2022_mAb_pbpk")
+mod_typ <- rxode2::zeroRe(mod)
+# Concentration-time grid shared by the simulations below (days)
+obs_times <- sort(unique(c(0, 0.01, 0.04, 0.1, 0.25, 0.5, 1, 2, 3, 5, 7, seq(10, 200, by = 2))))
+mg_to_nmol <- function(mg, mw) mg * 1e6 / mw
+```
+
+## Endogenous IgG steady state
+
+The paper chose the whole-body pinocytosis clearance (and so the Table 3
+`CLpino` values) to give a steady-state endogenous IgG concentration of
+12.1 mg/mL with production `IgG0` = 1.54e4 nmol/day. The model starts at its
+own IgG steady state; holding it without a dose must keep it there, and the
+level must match the paper's target.
+
+```{r igg-steady-state}
+ss <- rxode2::rxSolve(mod_typ, rxode2::et(c(0, 100, 200)), returnType = "data.frame")
+igg_check <- data.frame(
+  time = ss$time,
+  igg_nM = ss$cigg_plasma,
+  igg_mg_per_mL = ss$cigg_plasma * 150000 / 1e9
+)
+knitr::kable(igg_check, digits = c(0, 0, 3), caption = "Endogenous IgG at the sampling site with no mAb dose (150 kDa for the mg/mL conversion).")
+stopifnot(
+  # The hard-coded initial conditions are the steady state.
+  max(abs(igg_check$igg_nM / igg_check$igg_nM[1] - 1)) < 1e-6,
+  # The paper's 12.1 mg/mL target.
+  abs(igg_check$igg_mg_per_mL[1] / 12.1 - 1) < 0.05
+)
+```
+
+The model holds `r round(igg_check$igg_mg_per_mL[1], 2)` mg/mL, 3.6% above
+the paper's 12.1 mg/mL. The printed equations alone do not reach this target.
+Four readings of them were solved to steady state with the Table 3 values:
+
+| Reading | Steady-state IgG (mg/mL) |
+|---------|--------------------------|
+| Liver arterial inflow as printed, `Q_Liver - Q_GI - Q_Spleen + L_GI + L_Spleen` with Table 3 `Q_Liver` | 0.0025 |
+| Interstitial lymph loss `L * C` (as printed) while the lymph node receives `(1 - sigma) * L * C` | 3.35 |
+| Recycling endosome loses free IgG at the early-endosome (pH 7.4a) concentration (as printed) | 29.5 |
+| **Packaged: mass-conserving liver inflow, interstitial loss `(1 - sigma) * L * C`, exocytosis of recycling-endosome (pH 7.4b) free IgG** | **12.54** |
+
+Only the packaged reading is physiological, and it lands on the target. The
+remaining 3.6% is insensitive to the unprinted endogenous-IgG pH 6.0 FcRn
+association rate (12.536-12.537 mg/mL for `kon60_igg` from 5 to 50) and to the
+starting FcRn split (12.02-12.60 mg/mL for FcRn scaled 0.33 to 1.1). It does
+depend on the endosomal sub-compartment volume, which the paper does not print
+(12.25-13.53 mg/mL for `Vendo/5` to `Vendo/1`); see Assumptions and deviations.
+
+## Two-pore parameters (Table 4)
+
+Table 4 lists the two-pore values for a 150 kDa IgG, and for the liver. The
+model derives them from molecular weight and organ lymph flow with the
+formulas of Hu & D'Argenio 2020 (Eqs. 29-34).
+
+```{r two-pore}
+tp <- ss[1, ]
+l_liver <- 261
+two_pore <- data.frame(
+  parameter = c("ae (nm)", "sigma_S", "sigma_L", "A/A0 S", "A/A0 L", "Pe S", "Pe L",
+                "PS S liver (mL/day)", "PS L liver (mL/day)", "Jiso liver (mL/day)",
+                "J S liver (mL/day)", "J L liver (mL/day)"),
+  table4 = c(4.810, 0.9980, 0.1800, 9.280e-7, 0.3490, 9.820, 4.480, 0.03229, 20.10, 99.18, 150.8, 110.1),
+  model = c(tp$ae_igg, tp$sigma_s_igg, tp$sigma_l_igg, tp$afrac_s_igg, tp$afrac_l_igg,
+            tp$pe_s_igg, tp$pe_l_igg, tp$pss_igg * l_liver, tp$psl_igg * l_liver,
+            0.38 * l_liver, tp$fjs * l_liver, tp$fjl * l_liver)
+)
+two_pore$pct_diff <- 100 * (two_pore$model / two_pore$table4 - 1)
+knitr::kable(
+  two_pore |> mutate(model = signif(model, 4), pct_diff = round(pct_diff, 3)),
+  caption = "Two-pore parameters at 150 kDa: Hu 2022 Table 4 vs. the model."
+)
+stopifnot(max(abs(two_pore$pct_diff)) < 0.5)
+```
+
+## Antibody-specific inputs (Table 2 and Results)
+
+```{r mab-table}
+mabs <- tibble::tribble(
+  ~mab,            ~abbr,  ~dose,      ~dose_mg, ~cl_ml_day, ~hep_rt, ~fcrn_rt, ~mw,    ~kd60, ~spino, ~sdiffconv,
+  "adalimumab",    "Ada",  "5 mg/kg",     350,  210, 0.79,  1.04, 144000,  663, 1.17, 1.08,
+  "atezolizumab",  "Ate",  "1200 mg",    1200,  239, 0.53,  1.16, 145000,  623, 0.93, 0.81,
+  "bapineuzumab",  "Bap",  "5 mg/kg",     350,  216, 0.86, -0.02, 149000, 1148, 0.99, 1.16,
+  "benralizumab",  "Ben",  "0.3 mg/kg",    21,  261, 0.71,  0.99, 146000,  680, 1.31, 0.98,
+  "bevacizumab",   "Bev",  "5 mg/kg",     350,  201, 0.55,  0.69, 149000,  795, 1.14, 0.68,
+  "canakinumab",   "Can",  "600 mg",      600,  161, 0.55,  0.32, 145000,  963, 0.90, 0.88,
+  "daclizumab",    "Dac",  "400 mg",      400,  286, 0.84,  0.02, 143000, 1125, 1.26, 1.06,
+  "emibetuzumab",  "Emi",  "1400 mg",    1400,  250, 0.84,  0.86, 144000,  727, 1.09, 0.87,
+  "enokizumab",    "Eno",  "9 mg/kg",     630,  137, 0.54,  0.41, 148000,  919, 0.86, 0.76,
+  "farletuzumab",  "Far",  "400 mg/m^2",  720,  188, 0.49,  0.17, 145000, 1041, 1.14, 0.48,
+  "figitumumab",   "Fig",  "20 mg/kg",   1400,  164, 0.77,  1.39, 146000,  552, 0.94, 0.92,
+  "fulranumab",    "Ful",  "30 mg",        30,  233, 0.90,  1.09, 145000,  646, 1.15, 1.24,
+  "gevokizumab",   "Gev",  "3 mg/kg",     210,  175, 0.63,  0.40, 145000,  924, 0.84, 0.69,
+  "guselkumab",    "Gus",  "10 mg/kg",    700,  338, 0.87,  1.24, 144000,  597, 1.45, 1.13,
+  "mepolizumab",   "Mep",  "250 mg",      250,  157, 0.60, -0.03, 149000, 1154, 0.95, 0.48,
+  "olokizumab",    "Olo",  "10 mg/kg",    700,  116, 0.21,  0.14, 150000, 1057, 0.61, 0.88,
+  "ozanezumab",    "Oza",  "15 mg/kg",   1050,  221, 0.64,  0.69, 145000,  795, 1.10, 0.93,
+  "pertuzumab",    "Per",  "15 mg/kg",   1050,  258, 0.59,  0.37, 148000,  938, 1.09, 0.90,
+  "tildrakizumab", "Til",  "10 mg/kg",    700,  154, 0.55,  0.23, 147000, 1009, 0.81, 0.75,
+  "tralokinumab",  "Tral", "150 mg",      150,  168, 0.68,  0.63, 144000,  820, 0.94, 0.55,
+  "trastuzumab",   "Tras", "6 mg/kg",     420,  225, 0.66,  0.46, 148000,  895, 1.02, 0.61,
+  "ustekinumab",   "Ust",  "5 mg/kg",     350,  148, 0.68,  0.13, 149000, 1062, 0.84, 0.51
+) |>
+  mutate(id = row_number())
+```
+
+`Kd6.0` in Table 2 was itself computed from `hFcRn_RT` with the Figure 2
+relation, so the model's `kd60_mab` must reproduce it.
+
+```{r kd60}
+kd_prm <- mabs |> select(id, fcrn_rt)
+kd_sim <- rxode2::rxSolve(mod_typ, rxode2::et(0) |> rxode2::et(id = mabs$id), params = kd_prm, returnType = "data.frame")
+kd_cmp <- mabs |>
+  select(id, abbr, fcrn_rt, kd60) |>
+  left_join(kd_sim |> select(id, kd60_model = kd60_mab), by = "id") |>
+  mutate(pct_diff = 100 * (kd60_model / kd60 - 1))
+knitr::kable(kd_cmp |> select(-id), digits = 1, caption = "Kd6.0 (nM): Hu 2022 Table 2 vs. the model's Figure 2 relation.")
+stopifnot(max(abs(kd_cmp$pct_diff)) < 1)
+```
+
+The Results report the predicted mean and SD of `Spino` and `Sdiff-conv` used
+in the population simulations of Figure 5.
+
+```{r spino-prediction}
+f5 <- tibble::tribble(
+  ~abbr,  ~spino_mean_pub, ~spino_sd_pub, ~sdiff_mean_pub, ~sdiff_sd_pub,
+  "Ful",  1.21, 0.16, 1.01, 0.20,
+  "Olo",  0.69, 0.18, 0.50, 0.20,
+  "Oza",  1.01, 0.15, 0.82, 0.20,
+  "Tras", 1.03, 0.15, 0.84, 0.20
+) |>
+  left_join(mabs |> select(abbr, id, hep_rt, fcrn_rt, mw, dose, dose_mg), by = "abbr")
+pr_sim <- rxode2::rxSolve(mod_typ, rxode2::et(0) |> rxode2::et(id = f5$id),
+                          params = f5 |> select(id, hep_rt), returnType = "data.frame")
+pr_cmp <- f5 |>
+  left_join(pr_sim |> select(id, spino_mean, se_spino, sdiffconv_mean, se_sdiffconv), by = "id")
+knitr::kable(
+  pr_cmp |>
+    select(abbr, hep_rt, spino_mean_pub, spino_mean, spino_sd_pub, se_spino,
+           sdiff_mean_pub, sdiffconv_mean, sdiff_sd_pub, se_sdiffconv),
+  digits = 3,
+  caption = "Predicted Spino and Sdiff-conv mean and SD: Hu 2022 Results vs. the model."
+)
+stopifnot(
+  max(abs(pr_cmp$spino_mean - pr_cmp$spino_mean_pub)) < 0.006,
+  max(abs(pr_cmp$sdiffconv_mean - pr_cmp$sdiff_mean_pub)) < 0.011,
+  max(abs(pr_cmp$se_spino - pr_cmp$spino_sd_pub)) < 0.006
+)
+```
+
+The `Spino` SDs match the regression prediction standard error
+`s * sqrt(1 + 1/n + (Hep_RT - mean)^2 / Sxx)` to the printed precision. The
+`Sdiff-conv` SDs agree for ozanezumab and trastuzumab; the paper prints 0.20
+for fulranumab and olokizumab where the same formula gives 0.21 and 0.23.
+
+# Fitted antibodies (Figure 3, Table 2)
+
+With each antibody's Table 2 `Spino` and `Sdiff-conv` (regression slope and
+prediction error set to zero so the fitted value is used exactly), the model
+reproduces the fitted profiles of Figure 3. One dose per antibody is shown.
+
+```{r figure-3}
+fit_prm <- mabs |>
+  transmute(id, fcrn_rt, mw,
+            spino_int = spino, e_heprt_spino = 0, rse_spino = 0,
+            sdiffconv_int = sdiffconv, e_heprt_sdiffconv = 0, rse_sdiffconv = 0)
+make_events <- function(d, times) {
+  bind_rows(
+    d |> transmute(id, time = 0, evid = 1, amt = mg_to_nmol(dose_mg, mw), cmt = "venous_mab"),
+    tidyr::crossing(d |> select(id), time = times) |>
+      mutate(evid = 0, amt = 0, cmt = "venous_mab")
+  ) |>
+    arrange(id, time, desc(evid))
+}
+ev_fit <- make_events(mabs, obs_times)
+sim_fit <- rxode2::rxSolve(mod_typ, ev_fit, params = fit_prm, returnType = "data.frame") |>
+  left_join(mabs |> select(id, mab, abbr, dose), by = "id")
+
+sim_fit |>
+  filter(time > 0, time <= 120) |>
+  ggplot(aes(time, Cc)) +
+  geom_line() +
+  facet_wrap(~ paste0(mab, " (", dose, ")"), ncol = 5) +
+  scale_y_log10(limits = c(0.1, 1e4)) +
+  labs(x = "Time (day)", y = "Concentration (nM)",
+       caption = "Replicates Figure 3 of Hu 2022 (Table 2 fitted Spino and Sdiff-conv; one dose per antibody; 70 kg and 1.8 m^2 for per-kg and per-m^2 doses).") +
+  theme(strip.text = element_text(size = 7))
+```
+
+## Clearance (PKNCA) vs. the reported clearance in Table 1
+
+Table 1 lists each antibody's clearance as reported in its source study. The
+model's clearance (`dose / AUC0-inf`) is computed with PKNCA on the simulated
+profiles.
+
+```{r pknca}
+sim_nca <- sim_fit |>
+  filter(!is.na(Cc)) |>
+  select(id, abbr, time, Cc)
+sim_nca <- bind_rows(sim_nca, sim_nca |> distinct(id, abbr) |> mutate(time = 0, Cc = 0)) |>
+  distinct(id, abbr, time, .keep_all = TRUE) |>
+  arrange(id, abbr, time)
+dose_df <- ev_fit |>
+  filter(evid == 1) |>
+  left_join(mabs |> select(id, abbr), by = "id") |>
+  select(id, abbr, time, amt)
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | abbr + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | abbr + id, route = "intravascular")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, cl.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published_cl <- mabs |> transmute(abbr, cl.obs = cl_ml_day / 1000)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_cl,
+  by = "abbr",
+  units = c(cl.obs = "L/day"),
+  tolerance_pct = 20
+)
+# Intravenous doses: the clearance is CL, not CL/F.
+cmp$`NCA parameter` <- sub("CL/F", "CL", cmp$`NCA parameter`, fixed = TRUE)
+knitr::kable(cmp, caption = "Model clearance vs. Hu 2022 Table 1 reported clearance. * differs by more than 20%.")
+
+cl_chk <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "cl.obs") |>
+  select(abbr, cl_model = PPORRES) |>
+  left_join(published_cl, by = "abbr") |>
+  mutate(pct_diff = 100 * (cl_model / cl.obs - 1))
+stopifnot(
+  nrow(cl_chk) == 22,
+  # A transcription or unit error in the physiology moves every antibody.
+  abs(median(cl_chk$pct_diff)) < 10,
+  quantile(abs(cl_chk$pct_diff), 0.9) < 25
+)
+```
+
+The median difference is `r round(median(cl_chk$pct_diff), 1)`% and the median
+absolute difference `r round(median(abs(cl_chk$pct_diff)), 1)`%. Table 1
+clearances come from the original studies (population or non-compartmental
+analyses of individual data), not from the authors' fits, so they are an
+independent check of the whole model. The starred antibodies are atezolizumab
+(-28%), trastuzumab (-22%) and pertuzumab (-20%): the model clears them more
+slowly than the original studies report, all three from oncology patients.
+For trastuzumab the simulated concentration at day 22 (about 230 nM) is also
+about 20% above the fitted line of Figure 3 (about 190 nM read from the
+figure), while benralizumab, mepolizumab and tralokinumab fall on their
+Figure 3 lines within reading error.
+
+# Prediction from in vitro properties (Figure 5)
+
+Figure 5 shows population simulations (5th, 50th and 95th percentiles) using
+`Spino` and `Sdiff-conv` predicted from `Hep_RT`, for four antibodies. The
+standard-normal deviates are drawn with R's generator so the cohort is the
+same on every machine; 200 virtual antibodies per panel.
+
+```{r figure-5}
+set.seed(2022)
+n_per <- 200
+pop_prm <- f5 |>
+  select(abbr, hep_rt, fcrn_rt, mw, dose, dose_mg) |>
+  slice(rep(seq_len(n()), each = n_per)) |>
+  mutate(id = row_number(), etaspino = rnorm(n()), etasdiffconv = rnorm(n()))
+ev_pop <- make_events(pop_prm, c(0, 0.04, 0.25, 0.5, 1, 2, 3, 5, 7, seq(10, 84, by = 2)))
+sim_pop <- rxode2::rxSolve(
+  mod_typ, ev_pop,
+  params = pop_prm |> select(id, hep_rt, fcrn_rt, mw, etaspino, etasdiffconv),
+  returnType = "data.frame"
+) |>
+  left_join(pop_prm |> select(id, abbr, dose), by = "id")
+
+pop_q <- sim_pop |>
+  filter(time > 0) |>
+  group_by(abbr, dose, time) |>
+  summarise(q05 = quantile(Cc, 0.05), q50 = quantile(Cc, 0.5), q95 = quantile(Cc, 0.95), .groups = "drop") |>
+  left_join(mabs |> select(abbr, mab), by = "abbr")
+ggplot(pop_q, aes(time, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~ paste0(mab, " (", dose, ")")) +
+  scale_y_log10(limits = c(0.3, 1e4)) +
+  labs(x = "Time (day)", y = "Concentration (nM)",
+       caption = "Replicates Figure 5 of Hu 2022: median and 5th-95th percentiles, 200 virtual antibodies per panel.")
+```
+
+Figure 5 has no tabulated values. The day-84 medians read from its solid lines
+compare as follows.
+
+```{r figure-5-day84}
+fig5_read <- tibble::tribble(
+  ~abbr,  ~median_day84_fig5,
+  "Ful",   1.7,
+  "Olo",   120,
+  "Oza",   85,
+  "Tras",  25
+)
+d84 <- pop_q |>
+  filter(time == 84) |>
+  select(abbr, mab, q05, q50, q95) |>
+  left_join(fig5_read, by = "abbr") |>
+  mutate(ratio = q50 / median_day84_fig5)
+knitr::kable(d84, digits = 2, caption = "Day-84 concentration (nM): model percentiles vs. the median read from Hu 2022 Figure 5.")
+stopifnot(all(d84$ratio > 0.67 & d84$ratio < 1.67))
+```
+
+The model's medians run 10-50% above the figure's lines at day 84 (trastuzumab
+the most), consistent with the slightly lower clearance seen above. With the
+fitted Table 2 values instead of the predictions, the model also follows the
+observed points of Figure 5 for fulranumab, olokizumab and ozanezumab.
+
+# Assumptions and deviations
+
+- **Liver blood supply.** The Table 3 plasma flows of the nine organs add up
+  to the 5.148e6 mL/day cardiac output, so the liver value (3.346e5 mL/day,
+  6.5% of cardiac output) is the hepatic ARTERY flow. The supplement's liver
+  equation, carried over from Hu & D'Argenio 2020 where `Q_Liver` was the
+  total liver flow, writes the arterial inflow as
+  `Q_Liver - Q_GI - Q_Spleen + L_GI + L_Spleen`, which is negative with the
+  Table 3 values and does not conserve mass (steady-state IgG 0.0025 mg/mL).
+  The model uses the mass-conserving form: arterial inflow `Q_Liver`,
+  portal inflow `(Q_GI - L_GI) + (Q_Spleen - L_Spleen)`, and outflow to the
+  central vein of their sum minus `L_Liver`.
+- **Recycling endosome.** The printed pH 7.4b free-IgG equation (Eq. 15, and
+  Eq. 17 for the mAb) removes `CLpino * C(pH 7.4a) / Vendo,sub`, and the
+  vascular and interstitial equations return `fIgGrecyc * CLpino *
+  CIgFc_recyc`, a symbol left from the 2020 model, in which the recycling
+  endosome held the IgG-FcRn complex. The text states that free IgG in the
+  pH 7.4b compartment is recycled, and only that reading conserves mass, so
+  the model exocytoses the pH 7.4b free IgG (and mAb) at `CLpino *
+  C(pH 7.4b)`, a fraction `fIgGrecyc` to the vascular space and the rest to
+  the interstitium. Taking the printed subscript literally gives a
+  steady-state IgG of 29.5 mg/mL.
+- **Interstitial lymph outflow.** Eqs. 3-4 print `- L * C_inter`; the lymph
+  reflection coefficient `sigma = 0.2` (Supplement S6) appears only through
+  the lymph node equations of Hu & D'Argenio 2020, which receive
+  `(1 - sigma) * L * C_inter`. The model uses `(1 - sigma) * L * C_inter`
+  for both, as in Hu & D'Argenio 2020 Eq. 19, so lymph transport conserves
+  mass; the printed form gives a steady-state IgG of 3.35 mg/mL.
+- **Endosomal sub-compartment volume.** `Vendo,sub` is not defined in Hu 2022.
+  Hu & D'Argenio 2020 used one fifth of `Vendo` for its five endosomal
+  compartments; the model uses one third of `Vendo` for the three
+  compartments here. Steady-state IgG is 12.25 mg/mL with one fifth and
+  13.53 mg/mL with the whole `Vendo`.
+- **Endogenous IgG pH 6.0 FcRn association rate.** Table 4 lists `kon6.0` as
+  antibody-specific and does not give the endogenous IgG value; the model
+  uses 13.42 /(nM day) from Hu & D'Argenio 2020 Table 6, which cites the same
+  source (Glassman & Balthasar 2016). Steady-state IgG changes by less than
+  0.01% between 5 and 50 /(nM day).
+- **Two-pore parameters.** Hu 2022 gives the two-pore values only for a
+  150 kDa IgG in the liver and states they were calculated as before; the
+  model computes them for every organ from Hu & D'Argenio 2020 Eqs. 29-34,
+  which reproduce the Table 4 liver values. Endogenous IgG uses 150 kDa and
+  the mAb uses its own molecular weight.
+- **Lymphatic vessel endosomal processing.** Hu & D'Argenio 2020 Eqs. 25-26
+  include FcRn-mediated pinocytosis in the lymphatic vessel wall, but neither
+  paper gives its pinocytosis clearance. It is omitted. Scaling the Table 3
+  per-volume pinocytosis rate (about 0.0023 mL/day per mL of tissue) to the
+  11.35 mL lymphatic vessel gives 0.026 mL/day against a 4000 mL/day lymph
+  flow, so its effect is negligible.
+- **Starting state.** The paper simulated to the endogenous IgG steady state
+  before each dose. The model starts there: the 103 IgG and FcRn initial
+  conditions were obtained by solving the model for 3000 days from zero IgG
+  with free FcRn at the Table 3 concentration in each endosomal
+  sub-compartment. They hold for the default physiology only; after changing
+  a physiological parameter, simulate a run-in period before dosing.
+- **Population variability.** The paper drew `Spino` and `Sdiff-conv` from
+  log-normal distributions with mean equal to the regression prediction and
+  SD equal to its standard error. The model computes that SD from the
+  regression (residual standard errors from Figure 4; mean and sum of squares
+  of `Hep_RT` from the 22 Table 1 values) and uses a mean-preserving
+  log-normal; `etaspino` and `etasdiffconv` are standard normal deviates. To
+  use a fitted value instead, set the intercept to it and the slope and
+  residual standard error to zero, as in the Figure 3 section.
+- **Residual error.** The fits used an additive plus proportional error model
+  whose estimates are not reported; both are fixed at zero.
+- **Doses.** All doses are IV bolus into the central venous plasma (infusion
+  durations are not given). Per-kg doses use 70 kg; farletuzumab's
+  400 mg/m^2 uses 1.8 m^2.
+- **Units.** Amount states are in nmol and endosomal states in nM; `Cc` is
+  the peripheral-sampling-site concentration in nM. A dose in mg converts to
+  nmol as `mg * 1e6 / mw`.
+- **Errata.** No correction notice for Hu 2022 was found in Europe PMC (including
+  the records citing it) or in the Crossref update metadata as of 2026-12-07.

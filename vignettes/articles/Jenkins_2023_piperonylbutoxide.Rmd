@@ -1,0 +1,332 @@
+---
+title: "Piperonyl butoxide toxicokinetics in the mouse (Jenkins 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Piperonyl butoxide toxicokinetics in the mouse (Jenkins 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Jenkins 2023 characterised the pharmacokinetics of the insecticide synergist
+piperonyl butoxide (PBO) in non-pregnant female C57BL/6J mice after acute oral
+gavage (in olive oil) and after dietary exposure (0.09% PBO chow). Serum PBO was
+best described by a **linear one-compartment model**. Absorption was too rapid,
+and early sampling too sparse, to identify an absorption rate, so the dose was
+delivered directly into the central (serum) compartment; the apparent clearance
+and volume are therefore `CL/F` and `V/F`.
+
+The paper reports the model under two dataset scenarios (Table 2), and this
+article packages each as its own model:
+
+* **`Jenkins_2023_piperonylbutoxide_gavage`** -- the gavage cohort, with
+  clearance and volume estimated and inter-individual variability (IIV) carried
+  on both. Gavage bioavailability is the reference, fixed at 1.
+* **`Jenkins_2023_piperonylbutoxide_dietary`** -- the combined chow-and-gavage
+  fit, which fixes `CL` and `V` at the gavage estimates and estimates the chow
+  bioavailability (0.409 of the olive-oil gavage dose), carrying all IIV on
+  bioavailability.
+
+```{r models}
+mod_gavage <- readModelDb("Jenkins_2023_piperonylbutoxide_gavage")
+mod_dietary <- readModelDb("Jenkins_2023_piperonylbutoxide_dietary")
+```
+
+* Citation: `r readModelDb("Jenkins_2023_piperonylbutoxide_gavage")()$reference`
+* Article: [Toxicol Rep 2023;11:263-270](https://doi.org/10.1016/j.toxrep.2023.09.017)
+
+# Population
+
+The study used non-pregnant female C57BL/6J mice (Jackson Laboratory strain
+000664), 8-14 weeks of age (Jenkins 2023 Animals). The acute-exposure arm gave a
+single oral gavage of 22.22, 66.67, 200, 600 or 1800 mg/kg PBO in olive oil
+(n = 8, 8, 8, 5, 5). The dietary arm fed 0.09% PBO chow ad libitum for eight days
+to 48 mice, then returned them to control diet. The final dataset held 168
+evaluable serum PBO concentrations from 63 mice, with 3-4 serum samples per
+mouse (Jenkins 2023 Pharmacokinetics section). Three animals at the highest
+gavage doses showed unexplained rising concentrations ~12 h post-dose and were
+excluded. Body weight did not improve the fit and no covariate was retained.
+
+```{r population}
+mod_gavage()$population[c("species", "n_subjects", "dose_range")]
+```
+
+# Source trace
+
+Every parameter's origin is recorded as an in-file comment next to the `ini()`
+entry in `inst/modeldb/specificDrugs/Jenkins_2023_piperonylbutoxide_gavage.R` and
+`..._dietary.R`. All values are from Jenkins 2023 Table 2.
+
+| Model | Parameter | Value | Source |
+|-------|-----------|-------|--------|
+| gavage | `CL/F` | 83.3 mL/h | Table 2, Gavage column |
+| gavage | `V/F` | 791 mL | Table 2, Gavage column |
+| gavage | `Fgavage` | 1 (fixed) | Table 2, Gavage column |
+| gavage | IIV `CL` | 106.8% CV | Table 2, Gavage column |
+| gavage | IIV `V` | 96.7% CV | Table 2, Gavage column |
+| gavage | proportional error | 58.0% | Table 2, Gavage column |
+| dietary | `CL/F` | 83.3 mL/h (fixed) | Table 2, Chow+Gavage column |
+| dietary | `V/F` | 791 mL (fixed) | Table 2, Chow+Gavage column |
+| dietary | `Fchow` | 0.409 | Table 2, Chow+Gavage column |
+| dietary | IIV `Fchow` | 103% CV | Table 2, Chow+Gavage column |
+| dietary | proportional error | 82.6% | Table 2, Chow+Gavage column |
+
+The reported elimination half-life was 6.5 h (geometric mean, 90% CI 4.7-9.5;
+Jenkins 2023 Pharmacokinetic model), which equals `log(2) * V / CL`.
+
+# Gavage cohort: acute oral exposure (replicates Figure 1)
+
+The gavage dose is a direct input into the central compartment. Simulating the
+five acute dose groups with typical parameters reproduces the monoexponential
+serum decline of Figure 1 and, when dose-normalised, the overlapping profiles of
+Figure 1C (a hallmark of the linear model).
+
+```{r gavage-sim}
+# Representative body weight for an 8-14 week female C57BL/6J mouse (not
+# tabulated in the paper); used only to turn mg/kg into an absolute dose.
+wt_kg <- 0.022
+dose_mgkg <- c(22.22, 66.67, 200, 600, 1800)
+
+mod_gavage_typ <- rxode2::zeroRe(mod_gavage)
+
+gavage_events <- lapply(dose_mgkg, function(d) {
+  rxode2::et(amt = d * wt_kg, cmt = "central") |>
+    rxode2::et(seq(0, 48, by = 0.25)) |>
+    as.data.frame() |>
+    dplyr::mutate(treatment = paste0(d, " mg/kg"))
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(id = as.integer(factor(treatment)))
+
+# PKNCA reserves the column name 'dose', so the dose-group label is 'treatment'.
+sim_gavage <- rxode2::rxSolve(mod_gavage_typ, gavage_events, keep = "treatment") |>
+  as.data.frame()
+
+ggplot(sim_gavage, aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Serum PBO (ng/mL)", colour = "Gavage dose",
+    title = "Figure 1 (A/B) -- typical serum PBO after single oral gavage",
+    caption = "Replicates Figure 1 of Jenkins 2023 (typical-value profiles)."
+  )
+```
+
+```{r gavage-dosenorm}
+sim_gavage |>
+  dplyr::mutate(dose_num = as.numeric(sub(" mg/kg", "", treatment))) |>
+  dplyr::mutate(norm = Cc / (dose_num * wt_kg)) |>
+  ggplot(aes(time, norm, colour = treatment)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Dose-normalised serum PBO (ng/mL per mg)",
+    colour = "Gavage dose",
+    title = "Figure 1C -- dose-normalised profiles overlap (linear PK)",
+    caption = "Replicates Figure 1C of Jenkins 2023."
+  )
+```
+
+The linear model collapses the five dose-normalised profiles onto one line, as
+the paper observed for all but the 1800 mg/kg group (whose shallower slope the
+authors attributed to possible saturable elimination that the sparse data could
+not confidently resolve).
+
+## PKNCA validation of the gavage disposition
+
+Because the dose enters the central compartment directly with `F = 1`, the
+typical-value profile is an exact single-compartment bolus: `AUCinf = Dose / CL`
+and `t1/2 = log(2) * V / CL`. NCA on the simulated typical profiles must
+therefore recover `CL = 83.3 mL/h` and `t1/2 = 6.5 h` to numerical precision --
+a known-answer check on the packaged parameters.
+
+```{r gavage-nca}
+# The dose is a bolus into central, so the simulated grid already carries the
+# true Cmax at t = 0; no time-zero Cc = 0 anchor is added (that is for
+# extravascular input, where pre-dose Cc = 0).
+conc_nca <- sim_gavage |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_nca, Cc ~ time | treatment + id)
+
+dose_df <- gavage_events |>
+  dplyr::filter(!is.na(amt) & amt > 0) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_tab
+```
+
+```{r gavage-nca-check}
+# Dose enters central directly with F = 1, so Dose = AUCinf * CL exactly and
+# t1/2 = log(2) * V / CL. These are deterministic (zeroRe) identities, so a
+# tight bound is correct here (pure numerical error, not cohort variability).
+# PKNCA's cl.obs = dose / AUCinf is in mixed units here (dose in mg, Cc in
+# ng/mL), so it is a factor 1e6 below the model's mL/h; rescale to compare.
+cl_recovered <- unique(round(nca_tab$cl.obs * 1e6, 1))
+thalf_recovered <- unique(round(nca_tab$half.life, 2))
+stopifnot(
+  # CL recovered from Dose/AUCinf matches the fitted 83.3 mL/h for every group.
+  all(abs(nca_tab$cl.obs * 1e6 - 83.3) < 0.5),
+  # Half-life matches log(2)*V/CL = 6.58 h (paper reports 6.5 h).
+  all(abs(nca_tab$half.life - log(2) * 791 / 83.3) < 0.05)
+)
+cl_recovered
+thalf_recovered
+```
+
+The recovered clearance (`r cl_recovered` mL/h across all five dose groups) and
+half-life (`r thalf_recovered` h) match the paper's `CL = 83.3 mL/h` and
+`t1/2 = 6.5 h` (90% CI 4.7-9.5 h).
+
+## Gavage VPC
+
+A stochastic cohort (IIV on `CL` and `V`) shows the spread the paper summarised
+as a VPC in Supplemental Figure S1.
+
+```{r gavage-vpc}
+set.seed(74)
+n_per <- 100L
+vpc_events <- lapply(seq_along(dose_mgkg), function(k) {
+  d <- dose_mgkg[k]
+  rxode2::et(amt = d * wt_kg, cmt = "central") |>
+    rxode2::et(seq(0, 48, by = 1)) |>
+    rxode2::et(id = seq_len(n_per)) |>
+    as.data.frame() |>
+    dplyr::mutate(treatment = paste0(d, " mg/kg"), id = id + (k - 1L) * n_per)
+}) |>
+  dplyr::bind_rows()
+
+sim_vpc <- rxode2::rxSolve(mod_gavage, vpc_events, keep = "treatment") |>
+  as.data.frame()
+
+sim_vpc |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    lo = quantile(Cc, 0.05, na.rm = TRUE),
+    md = quantile(Cc, 0.50, na.rm = TRUE),
+    hi = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, md)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line() +
+  facet_wrap(~treatment, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Serum PBO (ng/mL)",
+    title = "Gavage VPC (median with 5th-95th percentile band)",
+    caption = "Corresponds to Supplemental Figure S1 of Jenkins 2023."
+  )
+```
+
+# Dietary cohort: continuous dietary exposure (replicates Figure 2A)
+
+Dietary PBO is modelled as a continuous zero-order input: the daily ingested
+amount spread evenly over 24 h (the dosing assumption the authors selected). A
+mouse eating ~3.5 g/day of 0.09% chow receives ~3.15 mg PBO/day.
+
+```{r dietary-sim}
+chow_g_per_day <- 3.5
+pbo_mg_per_day <- chow_g_per_day * 0.0009 * 1000 # 0.09% w/w -> mg/day
+
+mod_dietary_typ <- rxode2::zeroRe(mod_dietary)
+
+# 8 days of continuous intake (one 24-h zero-order input per day, back to back),
+# then control diet. A fixed 24-h duration (dur = ii) makes rxode2 deliver the
+# bioavailable amount F * amt over the whole day; specifying `rate` instead
+# would keep the rate fixed and shorten each day's infusion to F * 24 h.
+dietary_events <- rxode2::et(
+  amt = pbo_mg_per_day, dur = 24, cmt = "central",
+  ii = 24, addl = 7
+) |>
+  rxode2::et(seq(0, 288, by = 1)) |>
+  as.data.frame()
+
+sim_dietary <- rxode2::rxSolve(mod_dietary_typ, dietary_events) |>
+  as.data.frame()
+
+ggplot(sim_dietary, aes(time, Cc)) +
+  geom_line() +
+  geom_vline(xintercept = 192, linetype = "dotted") +
+  labs(
+    x = "Time (h)", y = "Serum PBO (ng/mL)",
+    title = "Figure 2A -- typical serum PBO during and after dietary exposure",
+    caption = paste(
+      "Replicates the dietary serum trend of Jenkins 2023 Figure 2A;",
+      "dotted line = return to control diet at 192 h."
+    )
+  )
+```
+
+```{r dietary-check}
+css <- max(sim_dietary$Cc[sim_dietary$time <= 192])
+analytic_css <- (pbo_mg_per_day / 24) * 0.409 / 83.3 * 1e6 # Rate*F/CL, ng/mL
+# Deterministic steady-state identity: Css = Rate*F/CL. Tight bound is correct
+# (numerical, not cohort-driven).
+stopifnot(abs(css - analytic_css) / analytic_css < 0.02)
+# The modelled plateau sits between the paper's initial dietary peak
+# (~1400 ng/mL) and its later troughs (~200-400 ng/mL); the diurnal cycling
+# and apparent enzyme induction the authors describe are not in the model.
+stopifnot(css > 200, css < 1400)
+round(c(simulated_Css_ng_mL = css, analytic_Css_ng_mL = analytic_css), 1)
+```
+
+The modelled steady-state serum concentration
+(`r round(css)` ng/mL) lies within the observed dietary range reported by
+Jenkins 2023 (an initial peak near 1400 ng/mL falling to 200-400 ng/mL on
+subsequent days). The one-compartment model does not reproduce the diurnal
+light/dark cycling or the apparent metabolising-enzyme induction the authors
+noted, both of which were beyond what the sparse data could support.
+
+# Assumptions and deviations
+
+- **Two model files, one paper.** Jenkins 2023 Table 2 reports the one-compartment
+  model under two dataset scenarios. The gavage file carries the estimated `CL`
+  and `V` with their IIV; the dietary file fixes `CL` and `V` at those values and
+  estimates the chow bioavailability, exactly as the combined-fit column reports.
+- **Body weight.** The paper does not tabulate mouse body weight. A representative
+  0.022 kg (22 g) for an 8-14 week female C57BL/6J mouse is used in this article
+  only to convert the mg/kg gavage doses into absolute amounts; the model
+  parameters are per-mouse apparent values and do not depend on it.
+- **Dietary intake.** The daily PBO amount is derived here from an assumed
+  ~3.5 g/day chow consumption of 0.09% PBO chow; the authors measured consumption
+  per cage. The daily amount is modelled as consumed continuously over 24 h
+  (the authors' assumption #1, which gave the best convergence of the three they
+  tested).
+- **Unmodelled mechanisms.** Double concentration peaks (possible enterohepatic
+  recirculation), the 1800 mg/kg shallower elimination slope (possible saturable
+  clearance), the dietary diurnal cycling, and the apparent enzyme induction were
+  all described by the authors but could not be identified from the sparse
+  sampling, so they are absent from the packaged linear model.
+- **Combined-fit gavage bioavailability IIV.** The combined (chow + gavage) fit
+  also reports an IIV of 145% CV on the gavage bioavailability (Table 2). That
+  term re-expresses the gavage between-subject variability on `F` once `CL` and
+  `V` are fixed; the gavage file captures the same variability on `CL` and `V`,
+  so the dietary file retains only the chow-specific terms.
+- No correction or erratum to Jenkins 2023 was found as of 2026-12-09.
+```

@@ -1,0 +1,488 @@
+---
+title: "Tenofovir and dolutegravir in plasma and urine after drug intake cessation (Else 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tenofovir and dolutegravir in plasma and urine after drug intake cessation (Else 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Else_2024_dolutegravir"))$reference`
+* Tenofovir model: `r rxode2::rxode(readModelDb("Else_2024_tenofovir"))$description`
+* Dolutegravir model: `r rxode2::rxode(readModelDb("Else_2024_dolutegravir"))$description`
+* Article: <https://doi.org/10.1093/jac/dkae147>
+
+Else and colleagues followed healthy volunteers for 14 days after they stopped a
+15-day course of once-daily antiretrovirals, to find urine concentrations that
+could serve as thresholds for a point-of-care adherence test. Alongside the
+non-compartmental description of five analytes they fitted two population PK
+models in NONMEM 7.4 (Laplacian estimation, M3 handling of samples below the
+limit of quantification):
+
+* **tenofovir** after tenofovir disoproxil fumarate (TDF), fitted to the 14
+  evaluable Arm 2 participants, with the 136 mg of tenofovir in a 300 mg TDF
+  tablet as the model input dose; and
+* **dolutegravir** 50 mg, fitted to all 29 evaluable participants.
+
+Both are two-compartment models with first-order absorption. Urine is not a
+kinetic compartment in either: the spot-urine concentration is the plasma
+concentration multiplied by a "urine accumulation ratio" (ARU) with its own
+between-subject variability. The authors chose this proportional form over
+transfer rate constants for parsimony and identifiability, and note that it
+misses the urine peak (Else 2024 Discussion). In the packaged models ARU is the
+`f<matrix>` scale factor `furine`, and the urine output is `Curine`. A tenofovir
+model for the tenofovir alafenamide arm was attempted but not pursued, and no
+model was fitted for emtricitabine or lamivudine.
+
+# Population
+
+APT-POCT-01 (NCT04302896) randomized 30 HIV-negative adults 1:1 at the
+Magee-Women's Hospital Clinical Translational Research Centre between August 2020
+and September 2021; 29 were evaluable (15 in Arm 1, 14 in Arm 2). Median age was
+36 years (range 20-67), median weight 73.0 kg (49.0-97.5), 72.4% were female at
+birth and 86.2% were White (Else 2024 Table 1). Arm 1 took dolutegravir 50 mg
+with emtricitabine 200 mg / tenofovir alafenamide 25 mg, and Arm 2 dolutegravir
+50 mg with TDF 300 mg and lamivudine 300 mg, once daily for 15 days. Plasma and
+spot urine were collected on Days 1, 2 and 8 and at 0, 1, 4, 24, 48, 72, 96, 168
+and 336 h after the final dose. Covariates were not assessed. The same
+information is in each model's `population` metadata.
+
+# Source trace
+
+All parameter values are from Supplementary Table S2 (estimates with 90%
+bootstrap confidence intervals). IIV was reported as %CV and is converted to
+log-scale variance as `omega^2 = log(CV^2 + 1)`.
+
+| Parameter | Tenofovir | Dolutegravir | Source |
+|-----------|-----------|--------------|--------|
+| `lka` (ka, 1/h) | 3 (fixed) | 1.88 | Table S2 |
+| `ltlag` (lag time, h) | none | 0.755 | Table S2 |
+| `lcl` (CL/F, L/h) | 40.7 | 0.867 | Table S2 |
+| `lvc` (Vc/F, L) | 839 | 15.9 | Table S2 |
+| `lq` (Q/F, L/h) | 2.67 | 0.0144 | Table S2 |
+| `lvp` (Vp/F, L) | 197 | 0.381 | Table S2 |
+| `lfurine` (ARU) | 244 | 0.0862 | Table S2; Results 'Predicted concentrations' |
+| `etalcl` | 28.8% -> 0.07968 | 49.1% -> 0.21598 | Table S2 |
+| `etalvc` | 39.0% -> 0.14159 | 50.9% -> 0.23038 | Table S2 |
+| `etalcl`-`etalvc` covariance | r = 0.917 -> 0.09740 | r = 0.909 -> 0.20277 | Table S2 'Covariance IIV CL/F-Vc/F (%)' |
+| `etalvp` | 25.5% -> 0.06300 | none | Table S2 |
+| `etalka` | none | 117% -> 0.86243 | Table S2 |
+| `etalfurine` | 53.3% -> 0.25005 | 47.4% -> 0.20268 | Table S2; Results |
+| `propSd` (plasma) | 0.375 | 0.210 | Table S2 |
+| `addSd` (plasma, mg/L) | none | 0.004 | Table S2 |
+| `propSd_Curine` | 0.584 | 0.587 | Table S2 |
+| `addSd_Curine` (mg/L) | none | 0.006 | Table S2 |
+| Two-compartment, first-order absorption | yes | yes (with lag) | Results 'Predicted concentrations'; Table S2 |
+| `Curine = furine * Cc` | yes | yes | Results 'Predicted concentrations' ("urine concentrations were modelled as a proportion of plasma") |
+| Tenofovir dose = 136 mg per 300 mg TDF | yes | n/a | Methods 'Pharmacokinetic analysis' |
+
+# Virtual cohort and simulation
+
+The study design is reproduced: one dose a day for 15 days, then 14 days without
+drug. Time below is hours after the final (Day 15) dose. Each drug is simulated
+in 100 virtual subjects (dolutegravir as two arms of 100 so that it can be
+compared with each arm of Table 2). The models have no covariates, so the cohort
+needs no demographic sampling.
+
+Observation rows sit on the `central` state and carry `dvid = 1` (plasma) or
+`dvid = 2` (urine), so the residual error is applied per matrix in `sim`.
+
+```{r cohort}
+n_per_arm <- 100L
+last_dose <- 14 * 24
+obs_tad <- sort(unique(c(seq(0, 24, by = 0.25), seq(25, 336, by = 1))))
+
+make_events <- function(ids, amt, treatment) {
+  dose <- tibble(
+    id = ids, time = 0, evid = 1L, amt = amt, ii = 24, addl = 14L,
+    cmt = "depot", dvid = NA_integer_
+  )
+  obs <- tidyr::crossing(id = ids, tad = obs_tad, dvid = c(1L, 2L)) |>
+    mutate(
+      time = last_dose + tad, evid = 0L, amt = NA_real_, ii = NA_real_,
+      addl = NA_integer_, cmt = "central"
+    ) |>
+    select(-tad)
+  bind_rows(dose, obs) |>
+    mutate(treatment = treatment) |>
+    arrange(id, time, desc(evid))
+}
+
+ev_tfv <- make_events(seq_len(n_per_arm), 136, "Arm 2 TFV (TDF)")
+ev_dtg <- bind_rows(
+  make_events(seq_len(n_per_arm), 50, "Arm 1 DTG"),
+  make_events(n_per_arm + seq_len(n_per_arm), 50, "Arm 2 DTG")
+)
+```
+
+```{r simulate}
+mod_tfv <- readModelDb("Else_2024_tenofovir")
+mod_dtg <- readModelDb("Else_2024_dolutegravir")
+
+rxode2::rxSetSeed(20240516)
+sim_tfv <- as.data.frame(rxode2::rxSolve(
+  mod_tfv, events = ev_tfv, keep = c("treatment", "dvid"), useLinCmt = FALSE
+))
+sim_dtg <- as.data.frame(rxode2::rxSolve(
+  mod_dtg, events = ev_dtg, keep = c("treatment", "dvid"), useLinCmt = FALSE
+))
+
+sim <- bind_rows(
+  sim_tfv |> mutate(drug = "Tenofovir (TDF)"),
+  sim_dtg |> mutate(drug = "Dolutegravir")
+) |>
+  mutate(
+    tad = time - last_dose,
+    matrix = ifelse(dvid == 1L, "Plasma", "Urine"),
+    # model concentrations are mg/L; the paper reports ng/mL
+    ipred_ng = 1000 * ifelse(dvid == 1L, Cc, Curine),
+    obs_ng = 1000 * sim
+  )
+
+stopifnot(
+  dplyr::n_distinct(sim_tfv$id) == n_per_arm,
+  dplyr::n_distinct(sim_dtg$id) == 2L * n_per_arm,
+  all(is.finite(sim$ipred_ng))
+)
+```
+
+A typical-value solve (between-subject variability removed) is used for the
+structural checks. `omega = NA` is passed so that rxode2 does not re-use the
+stochastic solve's `omega`.
+
+```{r simulate-typical}
+solve_typical <- function(mod, amt) {
+  ev <- make_events(1L, amt, "typical") |>
+    filter(is.na(dvid) | dvid == 1L)
+  out <- as.data.frame(rxode2::rxSolve(
+    rxode2::zeroRe(mod), events = ev, useLinCmt = FALSE, omega = NA
+  ))
+  out |> mutate(tad = time - last_dose)
+}
+typ_tfv <- solve_typical(mod_tfv, 136)
+typ_dtg <- solve_typical(mod_dtg, 50)
+```
+
+# Replicate published figures
+
+## Figure S1 (visual predictive checks)
+
+Figure S1 shows the visual predictive checks of the tenofovir (a) and
+dolutegravir (b) models by matrix, in mg/L against time after the last dose.
+The bands below are the 5th, 50th and 95th percentiles of the simulated
+observations (individual prediction with residual error).
+
+```{r figure-s1, fig.height = 6}
+sim |>
+  filter(tad <= 168, treatment != "Arm 2 DTG") |>
+  group_by(drug, matrix, tad) |>
+  summarise(
+    Q05 = quantile(sim, 0.05), Q50 = quantile(sim, 0.50),
+    Q95 = quantile(sim, 0.95), .groups = "drop"
+  ) |>
+  ggplot(aes(tad, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.3) +
+  geom_line() +
+  facet_wrap(drug ~ matrix, scales = "free_y") +
+  labs(
+    x = "Time after final dose (h)", y = "Concentration (mg/L)",
+    caption = "Replicates Figure S1 of Else 2024 (median and 90% prediction interval)."
+  )
+```
+
+## Figure 1 (geometric mean concentrations after cessation)
+
+```{r figure-1}
+sim |>
+  filter(treatment != "Arm 2 DTG", tad <= 336) |>
+  group_by(drug, matrix, tad) |>
+  summarise(gm = exp(mean(log(pmax(ipred_ng, 1e-6)))), .groups = "drop") |>
+  ggplot(aes(tad, gm, linetype = matrix)) +
+  geom_line() +
+  scale_y_log10() +
+  facet_wrap(~drug) +
+  labs(
+    x = "Time after final dose (h)", y = "Geometric mean concentration (ng/mL)",
+    linetype = NULL,
+    caption = "Model counterpart of Figure 1 (c, e, f) of Else 2024 (individual predictions)."
+  )
+```
+
+# Model-predicted concentrations after missed doses (Table 3)
+
+Table 3 reports model-predicted geometric means at 48, 72 and 96 h after the
+final dose (one to three missed doses). The typical-value prediction and the
+geometric mean of the simulated individual predictions are compared with it.
+
+```{r table-3}
+table3 <- tribble(
+  ~drug, ~matrix, ~tad, ~paper,
+  "Dolutegravir", "Plasma", 48, 348,
+  "Dolutegravir", "Plasma", 72, 104,
+  "Dolutegravir", "Plasma", 96, 34.1,
+  "Dolutegravir", "Urine", 48, 29.5,
+  "Dolutegravir", "Urine", 72, 8.77,
+  "Dolutegravir", "Urine", 96, 2.89,
+  "Tenofovir (TDF)", "Plasma", 48, 26.6,
+  "Tenofovir (TDF)", "Plasma", 72, 11.8,
+  "Tenofovir (TDF)", "Plasma", 96, 6.46,
+  "Tenofovir (TDF)", "Urine", 48, 6441,
+  "Tenofovir (TDF)", "Urine", 72, 2859,
+  "Tenofovir (TDF)", "Urine", 96, 1565
+)
+
+typ_pts <- bind_rows(
+  typ_tfv |> mutate(drug = "Tenofovir (TDF)"),
+  typ_dtg |> mutate(drug = "Dolutegravir")
+) |>
+  filter(tad %in% c(48, 72, 96)) |>
+  transmute(drug, tad, Plasma = 1000 * Cc, Urine = 1000 * Curine) |>
+  pivot_longer(c(Plasma, Urine), names_to = "matrix", values_to = "typical")
+
+gm_pts <- sim |>
+  filter(tad %in% c(48, 72, 96), treatment != "Arm 2 DTG") |>
+  group_by(drug, matrix, tad) |>
+  summarise(cohort_gm = exp(mean(log(ipred_ng))), .groups = "drop")
+
+t3 <- table3 |>
+  left_join(typ_pts, by = c("drug", "matrix", "tad")) |>
+  left_join(gm_pts, by = c("drug", "matrix", "tad")) |>
+  mutate(pct_diff_typical = 100 * (typical - paper) / paper)
+
+t3 |>
+  mutate(across(c(typical, cohort_gm), ~ signif(.x, 3)),
+         pct_diff_typical = round(pct_diff_typical, 1)) |>
+  rename(
+    Drug = drug, Matrix = matrix, "Hours after final dose" = tad,
+    "Paper (ng/mL)" = paper, "Typical value (ng/mL)" = typical,
+    "Cohort geometric mean (ng/mL)" = cohort_gm,
+    "% diff (typical vs paper)" = pct_diff_typical
+  ) |>
+  knitr::kable()
+
+# Deterministic typical-value solve against the paper's model predictions: a
+# mis-transcribed CL, volume, ARU or dose shifts these by tens of percent.
+stopifnot(
+  abs(median(t3$pct_diff_typical)) < 5,
+  max(abs(t3$pct_diff_typical)) < 10
+)
+```
+
+## Times to the adherence thresholds
+
+The paper reports the median (range) predicted time for plasma dolutegravir to
+fall to the minimum effective concentration (324 ng/mL; 49.0 h, 23.7-78.9) and
+the protein-adjusted IC90 (64 ng/mL; 83.5 h, 41.0-152), and for urine tenofovir
+to fall to 1500 ng/mL (101 h, 58.6-205). The urine dolutegravir concentrations at
+the two plasma thresholds follow directly from ARU: 0.0862 x 324 = 27.9 ng/mL
+(paper 27.4) and 0.0862 x 64 = 5.52 ng/mL (paper 5.42); the plasma tenofovir
+equivalent of 1500 ng/mL in urine is 1500 / 244 = 6.15 ng/mL (paper 6.20).
+
+```{r thresholds}
+first_below <- function(tad, conc, threshold) {
+  i <- which(tad > 0 & conc < threshold)[1]
+  if (is.na(i)) NA_real_ else tad[i]
+}
+
+thr_typ <- tibble(
+  Threshold = c("DTG plasma < 324 ng/mL (MEC)", "DTG plasma < 64 ng/mL (PA-IC90)",
+                "TFV urine < 1500 ng/mL"),
+  paper_median = c(49.0, 83.5, 101),
+  paper_range = c("23.7-78.9", "41.0-152", "58.6-205"),
+  typical = c(
+    first_below(typ_dtg$tad, 1000 * typ_dtg$Cc, 324),
+    first_below(typ_dtg$tad, 1000 * typ_dtg$Cc, 64),
+    first_below(typ_tfv$tad, 1000 * typ_tfv$Curine, 1500)
+  )
+)
+
+thr_sim <- bind_rows(
+  sim |> filter(drug == "Dolutegravir", matrix == "Plasma") |>
+    group_by(id) |>
+    summarise(t = first_below(tad, ipred_ng, 324), .groups = "drop") |>
+    mutate(Threshold = "DTG plasma < 324 ng/mL (MEC)"),
+  sim |> filter(drug == "Dolutegravir", matrix == "Plasma") |>
+    group_by(id) |>
+    summarise(t = first_below(tad, ipred_ng, 64), .groups = "drop") |>
+    mutate(Threshold = "DTG plasma < 64 ng/mL (PA-IC90)"),
+  sim |> filter(drug == "Tenofovir (TDF)", matrix == "Urine") |>
+    group_by(id) |>
+    summarise(t = first_below(tad, ipred_ng, 1500), .groups = "drop") |>
+    mutate(Threshold = "TFV urine < 1500 ng/mL")
+) |>
+  group_by(Threshold) |>
+  summarise(
+    sim_median = median(t, na.rm = TRUE),
+    sim_p05_p95 = paste(round(quantile(t, c(0.05, 0.95), na.rm = TRUE), 1), collapse = "-"),
+    .groups = "drop"
+  )
+
+thr <- left_join(thr_typ, thr_sim, by = "Threshold")
+thr |>
+  rename(
+    "Paper median (h)" = paper_median, "Paper range (h)" = paper_range,
+    "Typical value (h)" = typical, "Simulated median (h)" = sim_median,
+    "Simulated 5th-95th percentile (h)" = sim_p05_p95
+  ) |>
+  knitr::kable()
+
+stopifnot(all(abs(thr$typical - thr$paper_median) / thr$paper_median < 0.1))
+```
+
+# PKNCA validation against Table 2
+
+Table 2 gives the observed non-compartmental parameters (geometric mean) for the
+final dosing interval and the cessation period. The simulated observations are
+censored at each assay's lower limit of quantification (plasma 1 ng/mL tenofovir
+and 10 ng/mL dolutegravir; urine 12.5 ng/mL tenofovir and 10 ng/mL dolutegravir;
+Figure 2 legend) so that the terminal half-life is estimated over a comparable
+window, and the simulated profiles are sampled at the study's own times after the
+final dose (0, 1, 4, 24, 48, 72, 96, 168 and 336 h), so that Cmax and Tmax carry
+the same sampling limitation as the observed values. `Cmax` and `Tmax` are taken over 0-336 h, `C24` as the concentration at
+the end of the 0-24 h interval, and the half-life over the measurable profile.
+
+```{r pknca-prep}
+lloq <- tribble(
+  ~drug, ~matrix, ~lloq_ng,
+  "Tenofovir (TDF)", "Plasma", 1,
+  "Tenofovir (TDF)", "Urine", 12.5,
+  "Dolutegravir", "Plasma", 10,
+  "Dolutegravir", "Urine", 10
+)
+
+# The study's own sampling times after the final dose (Else 2024 Methods)
+nca_tad <- c(0, 1, 4, 24, 48, 72, 96, 168, 336)
+
+nca_input <- sim |>
+  filter(tad %in% nca_tad) |>
+  left_join(lloq, by = c("drug", "matrix")) |>
+  filter(!is.na(obs_ng), obs_ng >= lloq_ng | tad == 0) |>
+  transmute(id, treatment, matrix, time = tad, conc = obs_ng)
+
+nca_dose <- nca_input |>
+  distinct(id, treatment, matrix) |>
+  mutate(time = 0, amt = ifelse(grepl("TFV", treatment), 136, 50))
+
+intervals <- data.frame(
+  start = c(0, 0), end = c(24, 336),
+  cmax = c(FALSE, TRUE), tmax = c(FALSE, TRUE),
+  ctrough = c(TRUE, FALSE), half.life = c(FALSE, TRUE)
+)
+
+run_nca <- function(mtx) {
+  conc <- PKNCA::PKNCAconc(
+    nca_input |> filter(matrix == mtx), conc ~ time | treatment + id
+  )
+  dose <- PKNCA::PKNCAdose(
+    nca_dose |> filter(matrix == mtx), amt ~ time | treatment + id
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc, dose, intervals = intervals))
+}
+
+nca_plasma <- run_nca("Plasma")
+nca_urine <- run_nca("Urine")
+```
+
+## Plasma
+
+```{r nca-plasma}
+ref_plasma <- data.frame(
+  treatment = c("Arm 2 TFV (TDF)", "Arm 1 DTG", "Arm 2 DTG"),
+  cmax = c(287, 3651, 4255),
+  tmax = c(1.81, 2.52, 3.73),
+  ctrough = c(67.0, 1032, 1297),
+  half.life = c(27.0, 22.6, 19.9)
+)
+tbl_plasma <- nlmixr2lib::ncaComparisonTable(
+  nca_plasma, ref_plasma, by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", ctrough = "ng/mL", half.life = "h")
+)
+knitr::kable(tbl_plasma)
+```
+
+## Urine
+
+```{r nca-urine}
+ref_urine <- data.frame(
+  treatment = c("Arm 2 TFV (TDF)", "Arm 1 DTG", "Arm 2 DTG"),
+  cmax = c(33410, 274, 239),
+  ctrough = c(18174, 120, 142),
+  half.life = c(49.3, 20.6, 17.5)
+)
+tbl_urine <- nlmixr2lib::ncaComparisonTable(
+  nca_urine, ref_urine, by = "treatment",
+  units = c(cmax = "ng/mL", ctrough = "ng/mL", half.life = "h")
+)
+knitr::kable(tbl_urine)
+```
+
+Rows flagged with `*` differ from Table 2 by more than 20%. Dolutegravir plasma Cmax, the
+plasma and urine C24 and the urine half-lives are reproduced. The flagged rows have
+explanations in the model structure or the sampling design rather than in the
+transcribed values:
+
+* **Tmax and tenofovir Cmax.** With samples only at 0, 1, 4 and 24 h after the
+  final dose, an individual Tmax can only be 1 or 4 h. The simulated value is
+  the median and the published one a geometric mean of such values, so they need
+  not agree. Tenofovir peaks between the 1 h and 4 h samples, so its sampled
+  Cmax depends strongly on where each subject's peak falls.
+* **Dolutegravir plasma half-life.** The model's terminal decline is faster
+  than the NCA half-life of the observed data (about 14 h against 20-23 h).
+  This is a property of the published model rather than of the transcription:
+  the paper's own model predictions in Table 3 fall from 348 to 104 to
+  34.1 ng/mL over 48-96 h, a roughly 3-fold fall per day and a half-life of about
+  14 h, which the packaged model reproduces (table above).
+* **Urine Cmax.** Because `Curine` is a fixed multiple of `Cc`, the predicted
+  urine profile peaks with plasma, and the spot-urine peak is not captured.
+  The authors note this misspecification of the urine peak (Else 2024
+  Discussion). The proportional form also gives the urine and plasma profiles
+  the same terminal slope, whereas the observed tenofovir urine half-life
+  (49.3 h) was longer than that in plasma (27.0 h). After censoring at the urine
+  LLQ the simulated urine half-life is nonetheless close to the observed one.
+* **Dolutegravir Arm 1 C24.** The two dolutegravir arms are simulated from the
+  same model, which has no arm effect (covariates were not assessed); the
+  observed C24 differs between the arms by 26%.
+
+# Assumptions and deviations
+
+* **IIV scale.** Table S2 gives IIV as %CV. It is converted with
+  `omega^2 = log(CV^2 + 1)`; the paper does not state which conversion it used.
+  The difference matters most for the 117% IIV on dolutegravir ka
+  (0.862 here against 1.37 if `omega^2 = CV^2` had been used).
+* **CL/F-Vc/F covariance.** The row "Covariance IIV CL/F-V~c~/F (%)" (91.7%
+  tenofovir, 90.9% dolutegravir) is read as the correlation coefficient of the
+  two random effects, and the covariance is formed from it.
+* **Combined residual error.** The dolutegravir model has proportional and
+  additive terms in each matrix; the form of their combination is not stated.
+  They are encoded as the standard NONMEM two-epsilon form, in which the
+  variances add (nlmixr2 `combined2`).
+* **Below-quantification data.** The authors fitted samples below the LLQ with
+  the M3 method. This affects estimation only; the packaged model simulates the
+  uncensored concentrations.
+* **Concentration units.** The model works in mg/L (doses in mg, volumes in L),
+  matching the mg/L additive residual errors in Table S2 and the axes of Figure
+  S1. The vignette converts to ng/mL to compare with the paper.
+* **Tenofovir dose.** Doses of the tenofovir model are entered as tenofovir:
+  136 mg per 300 mg TDF tablet, as in the paper.
+* **Inconsistencies in Table S2.** Several point estimates lie on or outside
+  their 90% bootstrap interval: dolutegravir IIV CL/F 49.1% (34.6-49.0), IIV
+  Vc/F 50.9% (32.7-51.4, on the edge), CL/F-Vc/F 90.9% (81.8-90.2), Vp/F 0.381 L
+  (0.381-0.830), lag time 0.755 h (0.755-0.956). The upper bound of the
+  dolutegravir ARU interval (0.0815-0.994, repeated in the Results text) is
+  probably 0.0994. The point estimates are used as printed; the agreement of
+  the typical-value predictions with Table 3 above supports them.
+* **Table 3.** The 90% CI of tenofovir plasma at 72 h is printed as
+  "9.84-7.80", which cannot bracket the 11.8 ng/mL estimate; only the point
+  estimates of Table 3 are used here.

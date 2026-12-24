@@ -167,10 +167,23 @@ protocol_events <- function(p, by = 0.02) {
 }
 
 solve_typical <- function(mod, ev) {
-  as.data.frame(rxode2::rxSolve(mod, ev,
+  sim <- as.data.frame(rxode2::rxSolve(mod, ev,
     keep = "ep", useLinCmt = FALSE,
     atol = 1e-10, rtol = 1e-10
   ))
+  # A subject whose ODE solve fails stops the render, but NaN in an algebraic
+  # output (a non-integer power of a negative value) does not; check every
+  # simulated column used below.
+  stopifnot(
+    all(is.finite(sim$Cc)),
+    all(is.finite(sim$insulin)),
+    all(is.finite(sim$nefa)),
+    all(is.finite(sim$inh_nefa)),
+    all(is.finite(sim$regulator_nefa)),
+    all(is.finite(sim$rbase_nefa)),
+    all(is.finite(sim$moderator3))
+  )
+  sim
 }
 ```
 
@@ -256,12 +269,15 @@ pk_check <- function(tidle) {
   ev <- rbind(dose_rows(p), obs_rows(unique(fig_pk$time)))
   ev <- ev[order(ev$time, -ev$evid), ]
   prm <- c(tidle_pump = tidle)
-  bind_rows(
+  sim <- bind_rows(
     as.data.frame(rxode2::rxSolve(typ_lean, ev, params = prm, keep = "ep", useLinCmt = FALSE)) |>
       filter(ep == 1) |> transmute(strain = "lean", time, Cc),
     as.data.frame(rxode2::rxSolve(typ_obese, ev, params = prm, keep = "ep", useLinCmt = FALSE)) |>
       filter(ep == 1) |> transmute(strain = "obese", time, Cc)
-  ) |>
+  )
+  # Simulated columns used below are finite.
+  stopifnot(all(is.finite(sim$Cc)))
+  sim |>
     inner_join(fig_pk, by = c("strain", "time")) |>
     mutate(pct_diff = 100 * (Cc - Cc_fig) / Cc_fig)
 }
@@ -475,8 +491,7 @@ conc_iv <- bind_rows(
   solve_typical(typ_lean, ev_iv) |> filter(ep == 1) |> mutate(id = 1L, treatment = "lean"),
   solve_typical(typ_obese, ev_iv) |> filter(ep == 1) |> mutate(id = 2L, treatment = "obese")
 ) |>
-  select(id, treatment, time, Cc) |>
-  filter(!is.na(Cc))
+  select(id, treatment, time, Cc)
 dose_iv <- data.frame(id = 1:2, treatment = c("lean", "obese"), time = 0.5, amt = rate_nom * 1)
 
 conc_obj <- PKNCA::PKNCAconc(conc_iv, Cc ~ time | treatment + id)
@@ -532,15 +547,17 @@ vpc <- bind_rows(
   as.data.frame(rxode2::rxSolve(ui_obese, ev_vpc, keep = "ep", useLinCmt = FALSE)) |>
     mutate(strain = "obese")
 )
+# Simulated columns used below are finite.
+stopifnot(all(is.finite(vpc$sim)))
 endpoint_name <- c("NiAc (umol/L)", "Insulin (nmol/L)", "FFA (mmol/L)")
 vpc_sum <- vpc |>
   filter(!is.na(ep)) |>
   mutate(endpoint = endpoint_name[ep]) |>
   group_by(strain, endpoint, time) |>
   summarise(
-    p05 = quantile(sim, 0.05, na.rm = TRUE),
-    p50 = median(sim, na.rm = TRUE),
-    p95 = quantile(sim, 0.95, na.rm = TRUE),
+    p05 = quantile(sim, 0.05),
+    p50 = median(sim),
+    p95 = quantile(sim, 0.95),
     .groups = "drop"
   )
 ggplot(vpc_sum, aes(time, p50, colour = strain, fill = strain)) +

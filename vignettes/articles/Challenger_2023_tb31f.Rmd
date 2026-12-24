@@ -1,0 +1,509 @@
+---
+title: "TB31F (Challenger 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{TB31F (Challenger 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Challenger_2023_tb31f"))$reference`
+* Article: <https://doi.org/10.1093/infdis/jiad101> (open access, PMC10345482)
+* Supplement: Supplementary Methods, Supplementary Table 1 and the NONMEM control
+  streams of the final pharmacokinetic and pharmacodynamic models (journal
+  online supplement).
+
+TB31F is a humanised monoclonal antibody against the *Plasmodium falciparum*
+gametocyte and gamete antigen Pfs48/45. In mosquitoes that feed on blood
+containing it, it blocks fertilisation, so fewer oocysts develop. Challenger
+et al. built a pharmacokinetic (PK) and pharmacodynamic (PD) model from the
+first-in-human trial and then fed the PK model into a malaria transmission
+model to predict the public-health effect of yearly mass administration.
+
+The paper fitted two models one after the other, with two NONMEM control
+streams, and they are packaged as two files:
+
+* `Challenger_2023_tb31f`: three-compartment PK with first-order
+  subcutaneous (SC) absorption and allometric weight scaling. It also returns
+  the transmission-reducing activity, `TRA`, of the central concentration,
+  as used in the paper's dosing simulations.
+* `Challenger_2023_tb31f_oocyst`: the PD model as fitted, a negative-binomial
+  model of the oocyst count per dissected mosquito in the standard membrane
+  feeding assay (SMFA). The serum TB31F concentration is an input column,
+  `CP_TB31F_MGL`, and the random effect is on the baseline count of each
+  feeding experiment.
+
+```{r models}
+mod_pk <- readModelDb("Challenger_2023_tb31f")
+mod_pd <- readModelDb("Challenger_2023_tb31f_oocyst")
+ui_pk <- rxode2::rxode(mod_pk)
+ui_pd <- rxode2::rxode(mod_pd)
+# The explicit ODEs are kept (no automatic linear-compartment solve)
+stopifnot(is.null(ui_pk$linCmt))
+```
+
+# Population
+
+The model was fitted to the first-in-human dose-escalation trial of TB31F
+(van der Boor 2022, Lancet Infect Dis) in 25 healthy malaria-naive adults in
+the Netherlands, 5 per arm: 0.1, 1, 3 and 10 mg/kg intravenously (IV) and 100 mg
+SC. One SC participant was excluded for implausibly low concentrations, leaving
+275 PK samples from 24 participants (Challenger 2023 Methods "Data" and
+Results). Samples were taken before dosing, at the end of infusion, at 1, 3 and
+6 h and on days 1, 2, 7, 14, 21, 28, 56 and 84. The PD data were 3358 dissected
+mosquitoes from SMFA experiments with the participants' serum, about 20
+mosquitoes per serum sample (Supplementary Methods). The paper does not repeat
+the participants' age, weight or sex; those are in the trial publication.
+
+For the dosing simulations the paper extrapolated the model to African
+children from 6 months of age and adults. It drew weights from a weight-for-age
+model (Wasmann et al. 2021) and changed the allometric exponent on the
+clearance terms by age. That simulated population is not the fitted one.
+
+# Source trace
+
+| Equation / parameter | Value | Source |
+|---|---|---|
+| Structure: 3 disposition compartments, SC depot with first-order absorption, IV into central | -- | Results; Figure 1B; PK control stream `$DES` |
+| `lcl` | log(0.0051) L/h | PK `$THETA(1)`; Supplementary Table 1 |
+| `lvc` | log(2.57) L | PK `$THETA(2)`; Supplementary Table 1 |
+| `lvp` | log(0.944) L | PK `$THETA(3)`; Supplementary Table 1 (0.94) |
+| `lq` | log(0.172) L/h | PK `$THETA(4)`; Supplementary Table 1 (0.17) |
+| `lfdepot` | log(0.541) | PK `$THETA(5)` (`F3`); Supplementary Table 1 and Results (0.54) |
+| `lka` | log(0.0128) 1/h | PK `$THETA(6)`; Supplementary Table 1 (0.013) |
+| `lvp2` | log(1.47) L | PK `$THETA(7)`; Supplementary Table 1 |
+| `lq2` | log(0.0078) L/h | PK `$THETA(8)`; Supplementary Table 1 |
+| `e_wt_vc_vp` | 1 (fixed) | PK `$PK` `WTV = (WT/70)**1`; Supplementary Methods |
+| `e_wt_cl_q_agege5` | 0.75 (fixed) | PK `$PK` `WTCL = (WT/70)**0.75`; Supplementary Methods (from 5 years) |
+| `e_wt_cl_q_age2to5` | 0.9 (fixed) | Supplementary Methods (2 to 5 years) |
+| `e_wt_cl_q_agelt2` | 1.0 (fixed) | Supplementary Methods (6 months to 2 years) |
+| `etalcl + etalvc` | 0.0863, 0.0797, 0.117 | PK `$OMEGA BLOCK(2)`; Supplementary Table 1 (30.0% CV, 35.2% CV, correlation 79%) |
+| `propSd` | sqrt(0.0337) = 0.1836 | PK `$SIGMA`; Supplementary Table 1 (18.5%) |
+| TRA = C^N / (C^N + IC50^N) | -- | Supplementary Methods equation; Figure 1C; PD `$PRED` (`EMAX = 1`) |
+| `lic50` | log(2.18) mg/L | PD `$THETA(1)`; Supplementary Table 1 |
+| `hill` | 3.05 | PD `$THETA(2)`; Supplementary Table 1 |
+| `lrbase` | log(22.2) oocysts | PD `$THETA(3)`; Supplementary Table 1 |
+| `lovdp` | log(0.445) | PD `$THETA(4)`; Supplementary Table 1 |
+| `etalrbase` | 0.618 | PD `$OMEGA`; Supplementary Table 1 (92.5% CV) |
+| Mean count `lambda = rbase * (1 - TRA)`, negative binomial with size `1/ovdp` | -- | Supplementary Methods; PD `$PRED` (`LAMB`, `LTRM1`, `LTRM2`) |
+
+The `$THETA`, `$OMEGA` and `$SIGMA` values in the published control streams
+carry more digits than Supplementary Table 1 and round to it, so they are the
+final estimates. The table reports variances as `sqrt(exp(omega) - 1)`: the
+same conversion gives 30.0%, 35.2%, 92.5% and, for the residual error, 18.5%.
+
+# Checks against values printed in the paper
+
+```{r derived}
+th <- setNames(ui_pk$iniDf$est, ui_pk$iniDf$name)
+ic50 <- exp(th[["lic50"]])
+hill <- th[["hill"]]
+c80 <- ic50 * 4^(1 / hill) # TRA = 0.8 solved for C
+mat_days <- 1 / exp(th[["lka"]]) / 24
+corr <- th[["(etalcl,etalvc)"]] / sqrt(th[["etalcl"]] * th[["etalvc"]])
+chk <- data.frame(
+  Quantity = c(
+    "Concentration giving 80% TRA (mg/L)",
+    "Mean absorption time 1/ka (days)",
+    "SC bioavailability",
+    "IIV CL (%CV)",
+    "IIV V1 (%CV)",
+    "Correlation CL-V1 (%)",
+    "Proportional error (%CV)"
+  ),
+  Model = c(
+    c80,
+    mat_days,
+    exp(th[["lfdepot"]]),
+    100 * sqrt(exp(th[["etalcl"]]) - 1),
+    100 * sqrt(exp(th[["etalvc"]]) - 1),
+    100 * corr,
+    100 * sqrt(exp(th[["propSd"]]^2) - 1)
+  ),
+  Paper = c(3.43, 3.2, 0.54, 30.0, 35.2, 79, 18.5)
+)
+knitr::kable(chk, digits = 3)
+stopifnot(
+  abs(c80 - 3.43) < 0.01,
+  abs(mat_days - 3.2) < 0.1,
+  abs(chk$Model[4:7] - chk$Paper[4:7]) < 0.6
+)
+```
+
+The concentration for 80% TRA, 3.43 mg/L, is the paper's Results value.
+`1/ka` is 3.26 days with the control-stream `ka` of 0.0128 1/h. The paper's
+3.2 days matches the rounded table value, 1/0.013 h = 3.20 days, and falls
+inside its 95% CI of 2.8 to 4.2 days.
+
+# PK in the first-in-human arms
+
+Typical profiles of a 70 kg adult in the five trial arms. The IV arms are
+given as 1 h infusions; see Assumptions and deviations.
+
+```{r arms}
+arms <- data.frame(
+  arm = c("0.1 mg/kg IV", "1 mg/kg IV", "3 mg/kg IV", "10 mg/kg IV", "100 mg SC"),
+  amt = c(0.1, 1, 3, 10, NA) * 70,
+  cmt = c(rep("central", 4), "depot"),
+  dur = c(rep(1, 4), 0)
+)
+arms$amt[5] <- 100
+obs_t <- sort(unique(c(0, 0.5, 1, 2, 4, 7, seq(12, 48, by = 12), seq(72, 365 * 24, by = 24))))
+obs_t_coarse <- sort(unique(c(0, 1, 2, 4, 6, 12, 18, seq(24, 28 * 24, by = 24), seq(35, 365, by = 7) * 24)))
+make_events <- function(n_per_arm, wt = 70, age = 35, times = obs_t) {
+  out <- lapply(seq_len(nrow(arms)), function(i) {
+    ids <- (i - 1) * n_per_arm + seq_len(n_per_arm)
+    dose <- data.frame(
+      id = ids, time = 0, amt = arms$amt[i], evid = 1, cmt = arms$cmt[i],
+      rate = ifelse(arms$dur[i] > 0, arms$amt[i] / arms$dur[i], 0)
+    )
+    obs <- expand.grid(id = ids, time = times)
+    obs$amt <- 0
+    obs$evid <- 0
+    obs$cmt <- "central"
+    obs$rate <- 0
+    ev <- rbind(dose, obs)
+    ev$arm <- arms$arm[i]
+    ev
+  })
+  ev <- do.call(rbind, out)
+  ev$WT <- wt
+  ev$AGE <- age
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+ev_typ <- make_events(1)
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(ui_pk), ev_typ, keep = "arm", returnType = "data.frame")
+sim_typ$arm <- factor(sim_typ$arm, levels = arms$arm)
+ggplot(subset(sim_typ, time <= 84 * 24), aes(time / 24, Cc, colour = arm)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time after dose (days)", y = "TB31F concentration (mg/L)", colour = NULL,
+       title = "Typical 70 kg adult, first-in-human arms (to day 84)")
+```
+
+## Non-compartmental analysis
+
+The paper reports no NCA table. For a linear model the area under the curve
+is fixed by clearance, `AUC(0-inf) = F * Dose / CL`, so the PKNCA result is
+checked against that closed form, first for the typical subject and then for
+each subject of a stochastic cohort against its own drawn clearance.
+
+```{r nca-typical}
+nca_fun <- function(sim, dose_df) {
+  conc <- sim |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::select(id, time, Cc, arm)
+  conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | arm + id)
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id)
+  intervals <- data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cmax = TRUE, half.life = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+dose_typ <- ev_typ |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, arm)
+nca_typ <- as.data.frame(nca_fun(sim_typ, dose_typ)$result)
+cl_typ <- exp(th[["lcl"]])
+f_sc <- exp(th[["lfdepot"]])
+auc_typ <- nca_typ |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::left_join(dose_typ, by = c("arm", "id")) |>
+  dplyr::mutate(
+    f = ifelse(grepl("SC", arm), f_sc, 1),
+    expected = f * amt / cl_typ,
+    pct_diff = 100 * (PPORRES - expected) / expected
+  )
+auc_typ |>
+  dplyr::select(arm, amt, PPORRES, expected, pct_diff) |>
+  dplyr::rename(
+    "Arm" = arm, "Dose (mg)" = amt, "PKNCA AUC0-inf (mg h/L)" = PPORRES,
+    "F x Dose / CL (mg h/L)" = expected, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = c(0, 0, 0, 0, 2))
+stopifnot(all(abs(auc_typ$pct_diff) < 1))
+hl <- nca_typ |> dplyr::filter(PPTESTCD == "half.life")
+knitr::kable(
+  hl |> dplyr::select(arm, PPORRES) |>
+    dplyr::mutate(PPORRES = PPORRES / 24) |>
+    dplyr::rename("Arm" = arm, "Terminal half-life (days)" = PPORRES),
+  digits = 1
+)
+```
+
+```{r nca-cohort}
+rxode2::rxSetSeed(20230412)
+ev_coh <- make_events(50, times = obs_t_coarse)
+sim_coh <- rxode2::rxSolve(ui_pk, ev_coh, keep = "arm", returnType = "data.frame")
+dose_coh <- ev_coh |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, arm)
+nca_coh <- as.data.frame(nca_fun(sim_coh, dose_coh)$result)
+cl_ind <- sim_coh |> dplyr::group_by(id) |> dplyr::summarise(cl = dplyr::first(cl))
+auc_coh <- nca_coh |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::left_join(dose_coh, by = c("arm", "id")) |>
+  dplyr::left_join(cl_ind, by = "id") |>
+  dplyr::mutate(
+    f = ifelse(grepl("SC", arm), f_sc, 1),
+    pct_diff = 100 * (PPORRES - f * amt / cl) / (f * amt / cl)
+  )
+# Each subject is compared with its own drawn clearance, so the difference is
+# only numerical (solver and trapezoid) error.
+stopifnot(all(abs(auc_coh$pct_diff) < 1))
+auc_coh |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    median_auc = median(PPORRES),
+    max_abs_diff = max(abs(pct_diff))
+  ) |>
+  dplyr::rename(
+    "Arm" = arm, "Subjects" = n, "Median AUC0-inf (mg h/L)" = median_auc,
+    "Largest difference from F x Dose / CL (%)" = max_abs_diff
+  ) |>
+  knitr::kable(digits = c(0, 0, 0, 3))
+```
+
+```{r vpc-cohort}
+sim_coh |>
+  dplyr::filter(time <= 84 * 24, time >= 0.5) |>
+  dplyr::mutate(arm = factor(arm, levels = arms$arm)) |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    lo = quantile(sim, 0.05), med = median(sim), hi = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 24, med, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time after dose (days)", y = "TB31F concentration (mg/L)",
+       colour = NULL, fill = NULL,
+       title = "Simulated concentrations with residual error, 70 kg (median, 90% PI)")
+```
+
+# Transmission-reducing activity (Figure 3A)
+
+Replicates the model curve of Figure 3A: TRA against the TB31F concentration,
+with the 80% TRA concentration marked.
+
+```{r fig3a}
+conc_grid <- data.frame(conc = seq(0, 15, by = 0.05))
+conc_grid$TRA <- conc_grid$conc^hill / (conc_grid$conc^hill + ic50^hill)
+ggplot(conc_grid, aes(conc, 100 * TRA)) +
+  geom_line() +
+  geom_vline(xintercept = c80) +
+  geom_hline(yintercept = c(0, 100), linetype = "dashed") +
+  labs(x = "TB31F concentration (mg/L)", y = "TRA (%)",
+       title = "Replicates Figure 3A of Challenger 2023 (model curve)")
+```
+
+## Negative-binomial oocyst counts
+
+The fitted PD model describes the counts themselves. With the inter-assay
+effect set to zero, the mean count per mosquito is `22.2 * (1 - TRA)` and the
+variance is `lambda + 0.445 * lambda^2`, a negative binomial with
+`size = 1/0.445 = 2.247`.
+
+The likelihood that rxode2 and nlmixr2 use for this endpoint is checked first
+against R's `dnbinom()` with that non-integer size:
+
+```{r oocyst-llik}
+ovdp <- exp(ui_pd$iniDf$est[ui_pd$iniDf$name == "lovdp"])
+counts <- c(0, 1, 5, 22, 60, 150)
+ll_rx <- rxode2::llikNbinomMu(counts, size = 1 / ovdp, mu = 22.2)$fx
+ll_r <- dnbinom(counts, size = 1 / ovdp, mu = 22.2, log = TRUE)
+stopifnot(all(abs(ll_rx - ll_r) < 1e-8))
+```
+
+The check below then simulates 200 feeding experiments of 20 mosquitoes
+(4000 counts) at each of three concentrations.
+
+```{r oocyst}
+rxode2::rxSetSeed(48451)
+pd_conc <- c(0, ic50, c80)
+# 200 feeding experiments of 20 mosquitoes per concentration, as in the SMFA design
+n_assay <- 200
+n_mosq <- 20
+pd_ev <- expand.grid(mosquito = seq_len(n_mosq), assay = seq_len(n_assay), conc_i = seq_along(pd_conc))
+pd_ev$id <- (pd_ev$conc_i - 1) * n_assay + pd_ev$assay
+pd_ev$time <- pd_ev$mosquito
+pd_ev$CP_TB31F_MGL <- pd_conc[pd_ev$conc_i]
+pd_ev <- pd_ev[order(pd_ev$id, pd_ev$time), c("id", "time", "CP_TB31F_MGL")]
+pd_sim <- rxode2::rxSolve(rxode2::zeroRe(ui_pd), pd_ev, returnType = "data.frame")
+pd_sum <- pd_sim |>
+  dplyr::group_by(CP_TB31F_MGL) |>
+  dplyr::summarise(
+    lambda = dplyr::first(lambda),
+    mean_count = mean(sim),
+    var_count = var(sim),
+    var_model = dplyr::first(lambda + ovdp * lambda^2),
+    var_size2 = dplyr::first(lambda + lambda^2 / 2),
+    .groups = "drop"
+  )
+pd_sum |>
+  dplyr::rename(
+    "TB31F (mg/L)" = CP_TB31F_MGL, "Model mean" = lambda,
+    "Sample mean" = mean_count, "Sample variance" = var_count,
+    "Model variance (size 2.247)" = var_model,
+    "Variance with size 2" = var_size2
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  abs(pd_sum$lambda[1] - 22.2) < 1e-8,
+  abs(pd_sum$lambda[2] - 11.1) < 1e-8,
+  abs(pd_sum$lambda[3] - 0.2 * 22.2) < 0.01,
+  # The mean of 4000 draws has a standard error of about 1%.
+  all(abs(pd_sum$mean_count / pd_sum$lambda - 1) < 0.05)
+)
+```
+
+The simulated means match the model. The simulated variances do not match
+the model variance; they match the value for `size = 2`. rxode2 currently
+rounds the `size` argument of a negative-binomial *simulation* down to an
+integer (here 2.247 to 2), so counts simulated with `rxSolve()` are somewhat
+more overdispersed than the fitted model. The likelihood used for estimation
+is not affected (checked above). To draw counts with the fitted dispersion,
+take `lambda` from the solve and sample with
+`rnbinom(n, size = 1 / ovdp, mu = lambda)`.
+
+# Duration above 80% TRA with the proposed regimen (Figures 3B and 3C)
+
+The paper proposed a single IV dose of 100 mg up to 10 kg, 300 mg for 10 to
+15 kg and 700 mg above 15 kg. It reported a median duration above 80% TRA of
+just over 5 months, similar at all weights (Figure 3C). The medians below were
+read from Figure 3C by the maintainers. The ages paired with each weight are
+the maintainers' choice: the paper used a weight-for-age model that is not
+packaged here, and the age sets the clearance exponent.
+
+```{r fig3c-typical}
+regimen <- function(wt) ifelse(wt <= 10, 100, ifelse(wt <= 15, 300, 700))
+duration_months <- function(sim) {
+  sim |>
+    dplyr::group_by(id) |>
+    dplyr::summarise(dur = max(time[Cc > c80]) / 24 / (365.25 / 12))
+}
+grid <- data.frame(
+  WT = c(2.5, 7.5, 12.5, 17.5, 22.5, 50, 72.5),
+  AGE = c(0.5, 1, 3, 4.5, 7, 25, 25),
+  fig3c_median = c(6.2, 5.65, 5.5, 5.45, 5.1, 5.15, 5.2)
+)
+grid$dose <- regimen(grid$WT)
+t_grid <- seq(0, 400 * 24, by = 12)
+ev_grid <- do.call(rbind, lapply(seq_len(nrow(grid)), function(i) {
+  rbind(
+    data.frame(id = i, time = 0, amt = grid$dose[i], evid = 1, cmt = "central",
+               rate = grid$dose[i], WT = grid$WT[i], AGE = grid$AGE[i]),
+    data.frame(id = i, time = t_grid, amt = 0, evid = 0, cmt = "central",
+               rate = 0, WT = grid$WT[i], AGE = grid$AGE[i])
+  )
+}))
+sim_grid <- rxode2::rxSolve(rxode2::zeroRe(ui_pk), ev_grid, returnType = "data.frame")
+grid$model_months <- duration_months(sim_grid)$dur
+knitr::kable(
+  grid |>
+    dplyr::rename(
+      "Weight (kg)" = WT, "Age (years)" = AGE, "Dose (mg)" = dose,
+      "Figure 3C median (months)" = fig3c_median,
+      "Typical-value model (months)" = model_months
+    ),
+  digits = 2
+)
+# Adult weight bands (age >= 5, 700 mg) are not affected by the age pairing.
+adult <- grid$AGE >= 5
+stopifnot(all(abs(grid$model_months[adult] / grid$fig3c_median[adult] - 1) < 0.1))
+```
+
+For the adult and older-child bands the typical subject stays above 80% TRA
+for 5.1 months, as Figure 3C shows. In the youngest bands the duration
+depends on which age, and so which exponent, a child of that weight has; the
+typical values above fall in the same 5.5 to 7 month range as the figure.
+
+Figure 3B shows the simulated TRA over time with its 95% prediction interval.
+The stochastic cohort below is 200 adults of 60 kg given 700 mg, so it shows
+only the between-subject variability in PK, not the spread of weights the
+paper simulated.
+
+```{r fig3b}
+rxode2::rxSetSeed(20231)
+n_b <- 200
+ev_b <- rbind(
+  data.frame(id = seq_len(n_b), time = 0, amt = 700, evid = 1, cmt = "central", rate = 700),
+  data.frame(id = rep(seq_len(n_b), each = length(t_grid)), time = rep(t_grid, n_b),
+             amt = 0, evid = 0, cmt = "central", rate = 0)
+)
+ev_b$WT <- 60
+ev_b$AGE <- 30
+ev_b <- ev_b[order(ev_b$id, ev_b$time, -ev_b$evid), ]
+sim_b <- rxode2::rxSolve(ui_pk, ev_b, returnType = "data.frame")
+sim_b |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    lo = quantile(TRA, 0.025), med = median(TRA), hi = quantile(TRA, 0.975),
+    .groups = "drop"
+  ) |>
+  dplyr::filter(time >= 24 * 30) |>
+  ggplot(aes(time / 24 / (365.25 / 12), 100 * med)) +
+  geom_ribbon(aes(ymin = 100 * lo, ymax = 100 * hi), fill = "grey50") +
+  geom_line() +
+  labs(x = "Time since administration (months)", y = "TRA (%)",
+       title = "Compare with Figure 3B of Challenger 2023 (60 kg adults, 700 mg IV)")
+dur_b <- duration_months(sim_b)
+knitr::kable(
+  data.frame(
+    Statistic = c("Median", "25th percentile", "75th percentile"),
+    Months = quantile(dur_b$dur, c(0.5, 0.25, 0.75))
+  ),
+  digits = 2, row.names = FALSE
+)
+stopifnot(abs(median(dur_b$dur) / 5.15 - 1) < 0.1)
+```
+
+The cohort median of about 5 months matches the adult weight bands of
+Figure 3C, and the interquartile range is close to the figure's boxes (about
+4.5 to 5.9 months).
+
+# Assumptions and deviations
+
+* **Transmission model not packaged.** The public-health predictions
+  (Figures 2 and 4 to 7) come from the individual-based malaria transmission
+  model of Griffin et al., which the paper describes elsewhere, and from a
+  TRA-to-TBA mapping taken from earlier work (Challenger 2021). Neither is a
+  pharmacometric model of TB31F, so only the PK and PD models are packaged.
+* **Weight-for-age model not packaged.** The paper drew children's weights
+  with the Wasmann et al. LMS method. The Figure 3C comparison uses typical
+  subjects at chosen weight-age pairs instead.
+* **Age-dependent exponent.** The Supplementary Methods give the clearance
+  exponent by age (1.0 from 6 months to 2 years, 0.9 from 2 to 5 years, 0.75
+  from 5 years). The model applies it to CL, Q and Q2, the three terms that
+  share `WTCL` in the control stream, and applies 1.0 below 6 months too,
+  where the paper did not simulate.
+* **IV infusion duration.** This paper does not give the infusion duration
+  of the trial; 1 h is used for the trial arms and for the proposed regimen.
+  It does not change AUC or the months-long duration above 80% TRA.
+* **Negative-binomial likelihood.** The PD control stream computes the
+  negative-binomial log-likelihood with Stirling approximations of the
+  log-gamma and log-factorial terms. The packaged model uses rxode2's
+  `dnbinomMu(size, mu)` with `size = 1/ovdp`, which is the same distribution
+  evaluated exactly. rxode2 rounds `size` down to an integer when it *simulates* this
+  endpoint (2.247 becomes 2), so simulated counts are more dispersed than the
+  fitted model; the likelihood is exact. See "Negative-binomial oocyst
+  counts" above for how to draw counts with the fitted dispersion.
+* **Random-effect level in the PD model.** The PD random effect is
+  inter-assay (one SMFA experiment), so `id` in `Challenger_2023_tb31f_oocyst`
+  indexes feeding experiments, not trial participants.
+* **TRA in the PK model.** `TRA` in `Challenger_2023_tb31f` uses the PD
+  estimates of IC50 and the Hill coefficient, as the paper did for its dosing
+  simulations. It has no residual error; the counts it acts on are modelled in
+  the PD file.
+* **Final estimates.** Values come from the published control streams, which
+  round to Supplementary Table 1. The paper's sensitivity analysis with a
+  1.33-fold higher clearance (Supplementary Figure 8) is not part of the
+  model.

@@ -4,7 +4,11 @@ Hwang_2023_carvedilol <- function() {
     "Hwang S, Lee S, Yoon J, Chung JY.",
     "Population Pharmacokinetic-Pharmacodynamic Modeling of Carvedilol to Evaluate the Effect of Cytochrome P450 2D6 Genotype on the Heart Rate Reduction.",
     "J Korean Med Sci. 2023 Jun 5;38(22):e173.",
-    "doi:10.3346/jkms.2023.38.e173",
+    "doi:10.3346/jkms.2023.38.e173.",
+    "Also presented as Hwang S, Lee S, Yoon J, Chung JY. Effect of CYP2D6",
+    "genotype on pharmacokinetics and pharmacodynamics of carvedilol for the",
+    "heart rate reduction in healthy subjects. PAGE 29 (2021) Abstr 9718",
+    "[www.page-meeting.org/?abstract=9718].",
     sep = " "
   )
   vignette <- "Hwang_2023_carvedilol"

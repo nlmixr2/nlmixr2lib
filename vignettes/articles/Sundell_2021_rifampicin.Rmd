@@ -1,0 +1,409 @@
+---
+title: "Rifampicin and 25-desacetylrifampicin with efavirenz-based ART (Sundell 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifampicin and 25-desacetylrifampicin with efavirenz-based ART (Sundell 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Sundell_2021_rifampicin"))$reference`
+* Article: <https://doi.org/10.1093/jac/dkab258> (open access)
+* Description: `r rxode2::rxode(readModelDb("Sundell_2021_rifampicin"))$description`
+
+Sundell et al. sampled 63 Rwandan adults coinfected with TB and HIV for 8 h
+after their first dose of rifampicin-based fixed-dose combination TB therapy.
+Twenty-three were already on efavirenz-based ART (efavirenz, lamivudine and
+zidovudine or tenofovir) and 40 were HIV-treatment naive. Rifampicin and
+25-desacetylrifampicin were fitted jointly in NONMEM. The final model has one
+compartment per analyte, a single transit compartment for absorption, a fixed
+fraction of rifampicin clearance forming the metabolite, and three effects of
+ART: higher rifampicin and metabolite clearance and lower relative
+bioavailability.
+
+```{r model}
+mod <- readModelDb("Sundell_2021_rifampicin")
+ui <- rxode2::rxode2(mod)
+mod_typical <- rxode2::zeroRe(ui)
+
+# Molecular weights (g/mol), used to express concentrations in umol/L as in
+# the paper's Figure 2.
+mw_rif <- 822.94
+mw_desacetylrif <- 780.92
+```
+
+# Population
+
+Table 1 of the paper: 63 patients (23 on ART, 40 ART-naive), 26 women
+(41%). Median (range) age 40 (26-57) years on ART and 38 (21-52) years
+ART-naive; weight 48 (35-65) kg and 50 (30-68) kg. First rifampicin doses
+were 300 mg (n = 5), 450 mg (n = 35) and 600 mg (n = 23), given as 150 mg
+rifampicin fixed-dose combination tablets by weight band (29-37 kg two
+tablets, 38-54 kg three, 55-70 kg four). Samples were taken before the dose
+and 1, 2, 3, 4, 6 and 8 h after it; 874 concentrations were modelled.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| CL/F, rifampicin (50 kg) | 5.80 L/h | Table 3 'CLRIF' |
+| V/F, rifampicin (50 kg) | 48.0 L | Table 3 'V RIF' |
+| Mean transit time | 1.65 h | Table 3 'MTT' |
+| One transit compartment, ka = ktr | ktr = 2 / MTT | Results, Pharmacokinetic analysis |
+| Fraction of CL forming the metabolite | 0.71 | Table 3 'F m'; Methods (two elimination pathways) |
+| CL, 25-desacetylrifampicin (50 kg) | 29.6 L/h | Table 3 'CLDERIF' |
+| V, 25-desacetylrifampicin | equal to rifampicin V/F | not printed; see Assumptions |
+| Effect of ART on CL/F, rifampicin | +1.44 | Table 3; Results ('2.4-fold higher') |
+| Effect of ART on CL, metabolite | +1.09 | Table 3; Results ('2.1-fold increase') |
+| Relative F | 1 (fixed) | Table 3 |
+| Effect of ART on F | -0.42 | Table 3 |
+| Allometric exponents 0.75 (CL) and 1 (V) | fixed | Methods |
+| Allometric reference weight | 50 kg | dataset median (Results); confirmed against Table 4 below |
+| IIV CL, V, MTT, F | 28.6%, 53.3%, 139.5%, 80.9% CV | Table 3; variance = log(1 + CV^2) |
+| Proportional error, rifampicin / metabolite | 41.7% / 36.5% | Table 3 |
+| Additive error, both analytes | 0.001 umol/L (fixed) | Table 3; converted to mg/L |
+| High-dose bioavailability, simulation only | F = 1 + 0.504 (dose - 450) / (67 + dose - 450) | Methods equation, from an earlier model |
+
+# Typical-patient simulations (Figure 3 and Table 4)
+
+The paper simulated 1000 draws of a typical 50 kg patient after a first dose
+of 10 mg/kg (500 mg) or 35 mg/kg (1750 mg), with and without ART. For the
+35 mg/kg dose the authors multiplied bioavailability by a dose-dependent
+factor taken from an earlier high-dose rifampicin model (Methods equation).
+That factor is not part of the fitted model, so it is applied here by scaling
+the dose amount, which is equivalent for this linear model. It is applied to
+the 35 mg/kg dose only: at 500 mg it would be 1.215 and would put the
+10 mg/kg AUC well above the paper's Table 4 value. This article simulates 200
+draws per arm.
+
+```{r fig3-sim}
+rxode2::rxSetSeed(20210802)
+n_sub <- 200
+f_high <- function(dose) {
+  excess <- pmax(dose - 450, 0)
+  1 + 0.504 * excess / (67 + excess)
+}
+arms <- tibble::tibble(
+  treatment = c("10 mg/kg", "+ART, 10 mg/kg", "35 mg/kg", "+ART, 35 mg/kg"),
+  dose_mg = c(500, 500, 1750, 1750),
+  CONMED_EFV = c(0, 1, 0, 1)
+) |>
+  mutate(
+    amt = ifelse(dose_mg > 600, dose_mg * f_high(dose_mg), dose_mg),
+    treatment = factor(treatment, levels = treatment)
+  )
+obs_times <- seq(0, 24, by = 0.25)
+ev_fig3 <- arms |>
+  mutate(arm = row_number()) |>
+  tidyr::crossing(sub = seq_len(n_sub)) |>
+  mutate(id = (arm - 1) * n_sub + sub)
+ev_fig3 <- bind_rows(
+  ev_fig3 |> mutate(time = 0, evid = 1L, cmt = "depot", dvid = NA_integer_),
+  ev_fig3 |>
+    select(-amt) |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+) |>
+  mutate(WT = 50) |>
+  arrange(id, time, desc(evid))
+
+sim_fig3 <- rxode2::rxSolve(
+  ui, events = ev_fig3,
+  keep = c("treatment", "WT", "CONMED_EFV"),
+  useLinCmt = FALSE
+) |>
+  as.data.frame()
+```
+
+```{r fig3-plot, fig.width = 7, fig.height = 5.5}
+sim_fig3 |>
+  group_by(treatment, time) |>
+  summarise(
+    p50 = median(Cc),
+    p05 = quantile(Cc, 0.05),
+    p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "grey75") +
+  geom_line() +
+  geom_hline(yintercept = 8, linetype = "dashed") +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Rifampicin plasma concentration (mg/L)",
+    caption = paste(
+      "Replicates Figure 3 of Sundell 2021: median (line) and 5th-95th",
+      "percentiles (shaded) of simulated profiles; dashed line, 8 mg/L",
+      "threshold."
+    )
+  ) +
+  theme_bw()
+```
+
+The Figure 3 caption describes the line as the mean and the band as both
+"90% of the simulated data" and a "95% range". Read from the figure, the band
+peaks near 26, 11, 150 and 58 mg/L in the four panels; the simulated 5th-95th
+percentiles above peak near 26, 12, 135 and 66 mg/L, while a 2.5th-97.5th
+percentile band would peak near 39 mg/L in the first panel. The line peaks
+near 7, 2.7, 40 and 15 mg/L, which matches the simulated median (6, 2.6, 29
+and 15 mg/L) better than the mean (9, 3.8, 41 and 21 mg/L) except in the
+ART-naive 35 mg/kg panel, the same high-dose arm that is discussed below. The
+plot therefore shows the median and the 90% interval.
+
+## NCA with PKNCA and comparison with Table 4
+
+```{r fig3-nca}
+conc_fig3 <- sim_fig3 |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_fig3 <- ev_fig3 |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+nca_fig3 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_fig3, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_fig3, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE)
+))
+res_fig3 <- as.data.frame(nca_fig3$result)
+sim_auc <- res_fig3 |>
+  filter(PPTESTCD == "auclast") |>
+  group_by(treatment) |>
+  summarise(auclast = exp(mean(log(PPORRES))), .groups = "drop") |>
+  mutate(treatment = as.character(treatment))
+# Table 4, model prediction (geometric means of 1000 simulations of a
+# 50 kg patient).
+published_t4 <- tibble::tibble(
+  treatment = c("10 mg/kg", "+ART, 10 mg/kg", "35 mg/kg", "+ART, 35 mg/kg"),
+  auclast = c(76.1, 19.3, 455.0, 106.4)
+)
+cmp_t4 <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_auc,
+  reference = published_t4,
+  by = "treatment",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_t4, caption = paste(
+  "First-dose AUC0-24 (geometric mean) in a 50 kg patient: simulated vs",
+  "Sundell 2021 Table 4. * differs by more than 20%."
+))
+```
+
+```{r fig3-check}
+chk_t4 <- dplyr::inner_join(
+  sim_auc, published_t4,
+  by = "treatment", suffix = c("_sim", "_pub")
+) |>
+  mutate(pct_diff = 100 * (auclast_sim / auclast_pub - 1))
+chk_t4
+# Geometric means over 200 draws: a mis-transcribed clearance, the 70 kg
+# reference weight or a missing ART effect moves these by 25% or more.
+stopifnot(
+  all(abs(chk_t4$pct_diff[chk_t4$treatment %in%
+    c("10 mg/kg", "+ART, 10 mg/kg", "+ART, 35 mg/kg")]) < 20)
+)
+```
+
+The three standard-dose and ART rows reproduce Table 4. The ART-naive
+35 mg/kg row is 15-20% below the published 455 mg*h/L. With a linear model
+the 35 mg/kg to 10 mg/kg AUC ratio is the dose ratio times the high-dose
+bioavailability factor, 3.5 x 1.479 = 5.18, in both arms. The published ratios
+are 5.98 (ART-naive) and 5.51 (ART), which cannot both come from the printed
+equation, so the paper's high-dose simulation contains something that is not
+reported. The fitted model is unaffected, because the high-dose factor is not
+part of it.
+
+The reference weight is not printed. A 50 kg reference reproduces the
+standard-dose rows above. A 70 kg reference would scale clearance by
+(50/70)^0.75 = 0.78 and volume by 0.71 for this 50 kg patient, raising the
+typical-value ART-naive AUC0-24 after 500 mg from 80 to 105 mg*h/L, 38% above
+the Table 4 value of 76.1 mg*h/L.
+
+# Cohort simulation (Figure 2)
+
+A virtual cohort of 200 patients per arm, with weights drawn around the
+median of 50 kg and limited to the observed 30-68 kg range (out-of-range
+draws are redrawn), takes the weight-band rifampicin dose and is sampled over
+the paper's 8 h window. Concentrations are shown in umol/L, as in Figure 2.
+
+```{r fig2-sim}
+rxode2::rxSetSeed(20210803)
+draw_wt <- function(n) {
+  wt <- numeric(0)
+  while (length(wt) < n) {
+    x <- rnorm(n, 50, 8)
+    wt <- c(wt, x[x >= 30 & x <= 68])
+  }
+  wt[seq_len(n)]
+}
+set.seed(20210803)
+cohort <- tibble::tibble(
+  id = seq_len(2 * n_sub),
+  CONMED_EFV = rep(c(0, 1), each = n_sub),
+  WT = draw_wt(2 * n_sub)
+) |>
+  mutate(
+    arm = ifelse(CONMED_EFV == 1, "+ART", "No ART"),
+    amt = case_when(WT < 38 ~ 300, WT < 55 ~ 450, TRUE ~ 600)
+  )
+obs_fig2 <- seq(0, 8, by = 0.25)
+ev_fig2 <- bind_rows(
+  cohort |> mutate(time = 0, evid = 1L, cmt = "depot", dvid = NA_integer_),
+  cohort |>
+    select(-amt) |>
+    tidyr::crossing(time = obs_fig2) |>
+    mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+) |>
+  arrange(id, time, desc(evid))
+
+sim_fig2 <- rxode2::rxSolve(
+  ui, events = ev_fig2,
+  keep = c("arm", "WT", "CONMED_EFV"),
+  useLinCmt = FALSE
+) |>
+  as.data.frame() |>
+  mutate(
+    rif_umol = Cc * 1000 / mw_rif,
+    desacetylrif_umol = Cc_desacetylrif * 1000 / mw_desacetylrif
+  )
+```
+
+```{r fig2-plot, fig.width = 7, fig.height = 5.5}
+sim_fig2 |>
+  select(id, arm, time, Rifampicin = rif_umol,
+         `25-desacetylrifampicin` = desacetylrif_umol) |>
+  tidyr::pivot_longer(c(Rifampicin, `25-desacetylrifampicin`),
+                      names_to = "analyte", values_to = "conc") |>
+  mutate(
+    analyte = factor(analyte, levels = c("Rifampicin", "25-desacetylrifampicin")),
+    arm = factor(arm, levels = c("No ART", "+ART"))
+  ) |>
+  group_by(analyte, arm, time) |>
+  summarise(
+    p05 = quantile(conc, 0.05),
+    p50 = median(conc),
+    p95 = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "grey75") +
+  geom_line() +
+  facet_grid(analyte ~ arm, scales = "free_y") +
+  labs(
+    x = "Time after dose (h)", y = "Plasma concentration (umol/L)",
+    caption = paste(
+      "Compare with Figure 2 of Sundell 2021: simulated median and 5th-95th",
+      "percentiles (individual predictions) for the first dose."
+    )
+  ) +
+  theme_bw()
+```
+
+The simulated medians peak near 6 umol/L rifampicin and 0.7 umol/L metabolite
+without ART and near 2.7 and 0.4 umol/L with ART. In Figure 2 the observed
+medians are near 8 and 5 umol/L for rifampicin and 0.8 and 0.5 umol/L for the
+metabolite; the paper notes that the observed rifampicin medians lie in the
+upper part of the model's 95% confidence interval. Figure 2 is a
+prediction-corrected VPC of the study's own doses, so the comparison here is
+approximate.
+
+## Metabolite-to-parent exposure ratio
+
+The paper reports a non-compartmental AUC(25-desacetylrifampicin)/AUC(rifampicin)
+ratio over the 8 h sampling window of 0.11 without ART and 0.14 with ART
+(Results). This ratio depends on the metabolite volume, which the paper does
+not print, so it is the check on the volume assumption below.
+
+```{r ratio}
+conc_ratio <- sim_fig2 |>
+  select(id, arm, time, rif_umol, desacetylrif_umol) |>
+  tidyr::pivot_longer(c(rif_umol, desacetylrif_umol),
+                      names_to = "analyte", values_to = "conc") |>
+  filter(!is.na(conc))
+dose_ratio <- cohort |>
+  tidyr::crossing(analyte = c("rif_umol", "desacetylrif_umol")) |>
+  mutate(time = 0) |>
+  select(id, arm, analyte, time, amt)
+nca_ratio <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_ratio, conc ~ time | arm + analyte + id),
+  PKNCA::PKNCAdose(dose_ratio, amt ~ time | arm + analyte + id),
+  intervals = data.frame(start = 0, end = 8, auclast = TRUE)
+))
+ratio_tbl <- as.data.frame(nca_ratio$result) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, arm, analyte, PPORRES) |>
+  tidyr::pivot_wider(names_from = analyte, values_from = PPORRES) |>
+  mutate(ratio = desacetylrif_umol / rif_umol) |>
+  group_by(arm) |>
+  summarise(simulated = median(ratio), .groups = "drop") |>
+  left_join(tibble::tibble(arm = c("No ART", "+ART"), published = c(0.11, 0.14)),
+            by = "arm")
+ratio_tbl |>
+  dplyr::rename(
+    "Arm" = arm,
+    "Simulated median AUC0-8 ratio (molar)" = simulated,
+    "Sundell 2021 NCA ratio" = published
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(
+  # Centre of a 200-patient cohort; for a typical patient a metabolite
+  # volume twice the rifampicin volume lowers the ART-naive ratio from
+  # 0.111 to 0.086.
+  all(abs(ratio_tbl$simulated / ratio_tbl$published - 1) < 0.25)
+)
+```
+
+# Assumptions and deviations
+
+* **25-desacetylrifampicin volume.** Table 3 prints no metabolite volume. The
+  model sets it equal to the individual rifampicin volume V/F (allometric
+  scaling and random effect shared). This reproduces the paper's
+  non-compartmental metabolite/parent AUC0-8 ratios (0.11 ART-naive, 0.14
+  with ART; table above). For a typical ART-naive patient the ratio is 0.111
+  with this volume and 0.086 with a volume twice as large. Because metabolite elimination is faster than its formation,
+  the volume mainly shapes the first hours of the metabolite profile, not its
+  AUC.
+* **Allometric reference weight.** Not printed. 50 kg is the dataset median
+  stated in Results, and Methods centre continuous covariates on their
+  medians; it reproduces the Table 4 standard-dose AUCs, while 70 kg does not.
+* **IIV scale.** Table 3 prints IIV in %CV; the variances are
+  log(1 + CV^2). With the 139.5% CV on MTT this choice matters for the
+  truncated AUC0-24, and it reproduces the Table 4 geometric means.
+* **Units.** The paper modelled molar concentrations (residual additive error
+  in umol/L). The packaged model doses rifampicin in mg and reports both
+  analytes in mg/L; metabolite formation is converted by the molecular-weight
+  ratio 780.92/822.94, and the fixed additive errors (0.001 umol/L) are
+  converted to mg/L. The proportional errors are unit-free.
+* **Absorption.** One transit compartment with the absorption rate constant
+  equal to the transit rate, read as two first-order transfers at
+  ktr = (n + 1) / MTT = 2 / MTT, the usual Savic transit-model
+  parameterisation.
+* **Combined residual error.** Proportional plus fixed additive error on each
+  analyte, encoded as nlmixr2's combined error.
+* **High-dose bioavailability.** The dose-dependent bioavailability that the
+  paper used for its 35 mg/kg simulations comes from an earlier high-dose
+  rifampicin model and is not part of the fitted model; it is applied here
+  only in the simulation, by scaling the 35 mg/kg dose amount. The ART-naive
+  35 mg/kg AUC in Table 4 is not reproduced (see above).
+* **Covariates not retained.** The SLCO1B3 334 T>G effect on relative
+  bioavailability (-0.33) was estimated but excluded from the final model;
+  it is not included. The other screened covariates (SLCO1B1 genotypes, age,
+  ALT, AST, serum creatinine, creatinine clearance, CD4 count, sex, study site)
+  were not retained either.
+* **Scope.** The data are from the first rifampicin dose, before rifampicin
+  autoinduction; the model does not describe steady state.
+* **Virtual cohort.** Weights are drawn from a normal distribution with mean
+  50 kg and SD 8 kg, redrawn outside 30-68 kg; doses follow the paper's weight
+  bands. Sex, age and genotype do not enter the model.

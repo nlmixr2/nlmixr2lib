@@ -1,0 +1,493 @@
+---
+title: "Bulevirtide HDV, HBsAg and ALT viral dynamics (Shekhtman 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bulevirtide HDV, HBsAg and ALT viral dynamics (Shekhtman 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+# The model has no random effects; rxode2 warns about that on every solve of a
+# multi-subject table, which carries no information here.
+quietly <- function(expr) {
+  withCallingHandlers(expr, warning = function(w) {
+    if (grepl("omega", conditionMessage(w))) {
+      invokeRestart("muffleWarning")
+    }
+  })
+}
+```
+
+# Model and source
+
+Shekhtman et al. (2024) modelled serum hepatitis D virus (HDV) RNA, hepatitis
+B surface antigen (HBsAg) and alanine aminotransferase (ALT) in 18 patients
+with chronic hepatitis D, compensated cirrhosis and clinically significant
+portal hypertension who took the entry inhibitor bulevirtide 2 mg/day for 48
+weeks. Most patients showed a biphasic or flat-partial HDV RNA decline, which
+a single infected-cell population cannot produce when entry is fully blocked.
+The model (Eq. 1) therefore has two HDV-infected hepatocyte populations, fast
+(`infected_fast`, I1) and slow (`infected_slow`, I2) HDV-clearing, which lose
+HDV non-cytolytically and return to the HDV-free HBsAg-producing pool
+(`target`, T). This keeps HBsAg flat while HDV RNA falls. ALT falls because
+infected cells release far more ALT on death than HDV-free cells do.
+
+- Citation: Shekhtman L, Cotler SJ, Degasperi E, et al. Modelling HDV kinetics
+  under the entry inhibitor bulevirtide suggests the existence of two
+  HDV-infected cell populations. *JHEP Rep.* 2024;6(2):100966.
+  doi:[10.1016/j.jhepr.2023.100966](https://doi.org/10.1016/j.jhepr.2023.100966)
+- Model file: `Shekhtman_2024_bulevirtide`
+
+Bulevirtide does not enter as a concentration. It is a constant efficacy from
+time zero (the start of treatment): `imax_entry` (eta = 1, entry fully
+blocked) and `imax_clear_virus` (theta = 0.1, slowed HDV clearance). The
+add-on hooks `imax_prod_virus` (eps, HDV production block), `imax_prod_hbsag`
+(epsH) and `fold_kdeg_infected` (kappa) are 0, 0 and 1 under monotherapy.
+Initial conditions are the pre-treatment steady state, so a solve starts at
+the first bulevirtide dose.
+
+The paper fitted each patient separately and reports no population model.
+`ini()` holds the "Med." row of Table 1 (the median of each parameter across
+the 16 fitted patients); the per-patient values are reproduced below and
+passed to `rxSolve()` as parameters.
+
+```{r model}
+mod <- rxode2(readModelDb("Shekhtman_2024_bulevirtide"))
+mod_tv <- zeroRe(mod)
+```
+
+# Population
+
+Eighteen HBeAg-negative Caucasian patients (mean age 51 +/- 14 years, range
+29-77; 67% male; mean BMI 24) with HDV-related compensated cirrhosis and
+clinically significant portal hypertension, all on tenofovir disoproxil
+fumarate or entecavir, were treated at the Ospedale Maggiore Policlinico,
+Milan (Methods, Patient population; Table S1). Median baseline HDV RNA was
+4.9 log IU/mL, HBsAg 3.7 log IU/mL and ALT 106 U/L. Sixteen patients were
+virological responders and were fitted (Table 1); the two non-responders
+(patients 7 and 9) were not modelled.
+
+# Source trace
+
+| Element | Source location | Value |
+|---|---|---|
+| ODE system (T, H, I1, I2, V, A) | Eq. 1 | as printed |
+| Pre-treatment steady state (I20, T0, beta2, pH, phi) | Methods, Model parameter estimations and initial conditions | as printed, with C = cV |
+| `lbeta_infect` (beta1) | Methods; Table 1 footnote | 1e-8 mL/(IU day), fixed |
+| `lprod_virus_fast`, `lprod_virus_slow` (p1, p2) | Methods; Table 1 footnote | 10 IU/cell/day, fixed |
+| `lkdeg_infected` (delta) | Methods | 0.002 /day, fixed |
+| `lkprol_target`, `lkdeg_target` (pT, deltaT) | Methods | 0.001 /day each |
+| `lkdeg_virus` (cV) | Methods; Table 1 footnote | 0.42 /day |
+| `lkdeg_hbsag` (cH) | Methods; Table 1 footnote | 0.53 /day |
+| `lkdeg_alt` (cA) | Methods; Table 1 footnote | 2.5 /day |
+| `lksyn_alt_extra` (sx) | Methods | 20 U/L/day, fixed |
+| `imax_entry` (eta) | Methods; Table 1 footnote | 1 |
+| `imax_clear_virus` (theta) | Methods; Table 1 footnote | 0.1 |
+| `imax_prod_virus`, `imax_prod_hbsag` (eps, epsH) | Methods; Table 1 footnote | 0, 0 (eps = 0.99 in Fig. 4) |
+| `fold_kdeg_infected` (kappa) | Methods; Table 1 footnote | 1 |
+| `lrbase_virus` (V0) | Table 1, "Med." row | 4.6 log10 IU/mL |
+| `lrbase_hbsag` (H0) | Table 1, "Med." row | 3.8 log10 IU/mL |
+| `lrbase_alt` (A0) | Table 1, "Med." row; Methods (set to measured value) | 106 U/L |
+| `kcure_fast` (q1) | Table 1, "Med." row | 0.056 /day |
+| `kcure_slow` (q2) | Table 1, "Med." row | 0.014 /day |
+| `frac_infected_slow` (I2_frac) | Table 1, "Med." row | 2.0% |
+| `lfold_alt_infected` (sigma delta / phi deltaT) | Table 1, "Med." row | 443 |
+| Residual errors | Methods, least-squares fit (no magnitude reported) | fixed to 0 |
+
+# Per-patient parameters (Table 1)
+
+```{r table1}
+table1 <- tribble(
+  ~patient, ~pattern, ~V0, ~H0, ~A0, ~q1, ~t12_q1, ~q2, ~t12_q2, ~i2_frac, ~ratio, ~hbsag_cells_pct,
+  1, "BP", 5.1, 3.7, 151, 0.080, 8.6, 0.014, 47.5, 5.3, 734, 4.7,
+  2, "BP", 5.3, 3.9, 172, 0.042, 16.4, 0.021, 33.7, 3.9, 56, 4.2,
+  3, "FPR", 5.7, 3.7, 107, 0.045, 15.4, 0.000, NA, 0.6, 41, 7.7,
+  4, "FPR+D", 3.3, 3.7, 79, 0.116, 6.0, 0.000, NA, 2.2, 2625, 4.9,
+  5, "BP", 4.7, 3.9, 99, 0.181, 3.8, 0.037, 18.6, 6.5, 369, 7.8,
+  6, "BP+B", 4.4, 4.1, 84, 0.209, 3.3, 0.014, 48.1, 0.15, 796, 9.2,
+  8, "MP", 5.5, 4.1, 49, 0.032, 21.7, 6.96, 0.1, 0.1, 4.5, 3.1,
+  10, "MP", 3.2, 3.5, 51, 0.025, 27.4, 15.2, NA, 0.1, 1130, 4.6,
+  11, "BP", 4.3, 4.0, 113, 0.232, 3.0, 0.027, 25.2, 2.6, 517, 9.9,
+  12, "BP", 4.5, 2.6, 155, 0.045, 15.3, 0.017, 40.1, 7.1, 756, 2.2,
+  13, "FPR", 3.9, 3.0, 86, 0.065, 10.6, 0.000, NA, 3.1, 2375, 2.8,
+  14, "BP", 6.1, 4.3, 222, 0.035, 19.6, 0.004, 197.3, 0.3, 11, 1.5,
+  15, "FPR", 6.2, 3.9, 105, 0.042, 16.6, 0.000, NA, 1.5, 12, 1.7,
+  16, "BP", 5.9, 3.4, 112, 0.047, 14.6, 0.009, 79.4, 0.8, 13, 1.0,
+  17, "BP+B", 3.7, 3.8, 32, 0.095, 7.3, 0.006, 121.9, 1.9, 40, 4.1,
+  18, "BP", 4.3, 2.6, 145, 0.069, 10.1, 0.019, 37.4, 2.0, 1564, 3.1
+)
+
+# Table 1 values -> model parameters, one row per patient (id = patient)
+patient_params <- function(tab, q_from_half_life = FALSE) {
+  q1 <- tab$q1
+  q2 <- tab$q2
+  if (q_from_half_life) {
+    q1 <- log(2) / tab$t12_q1
+    q2 <- ifelse(is.na(tab$t12_q2), tab$q2, log(2) / tab$t12_q2)
+  }
+  data.frame(
+    id = tab$patient,
+    lrbase_virus = log(10^tab$V0),
+    lrbase_hbsag = log(10^tab$H0),
+    lrbase_alt = log(tab$A0),
+    kcure_fast = q1,
+    kcure_slow = q2,
+    frac_infected_slow = tab$i2_frac / 100,
+    lfold_alt_infected = log(tab$ratio)
+  )
+}
+pars <- patient_params(table1)
+```
+
+The half-lives in Table 1 are `log(2) / q` rounded; the printed rate
+constants are their rounded counterparts. The check below confirms the two
+columns describe the same numbers (patient 8's slow half-life of 0.1 day is
+`log(2) / 6.96`).
+
+```{r half-life-check}
+hl <- table1 |>
+  mutate(
+    q1_from_t12 = round(log(2) / t12_q1, 3),
+    q2_from_t12 = round(log(2) / t12_q2, 3)
+  )
+stopifnot(
+  all(abs(hl$q1_from_t12 - hl$q1) <= 0.0011),
+  all(abs(hl$q2_from_t12 - hl$q2) <= 0.0011 | is.na(hl$t12_q2) | hl$q2 > 1)
+)
+```
+
+# Observed data (Tables S1 and S2)
+
+Measurements at baseline (Table S1) and weeks 24 and 48 (Table S2). HDV RNA
+below the 6 IU/mL (0.78 log IU/mL) quantification limit or not detected is
+`NA`.
+
+```{r observed}
+observed <- tribble(
+  ~patient, ~week, ~log10_hdv, ~hbsag, ~alt,
+  1, 0, 5.15, 4891, 151, 1, 24, 2.55, 4997, 18, 1, 48, 2.02, 4252, 15,
+  2, 0, 5.58, 6506, 172, 2, 24, 2.59, 6342, 29, 2, 48, 2.11, 5610, 24,
+  3, 0, 5.70, 5299, 107, 3, 24, 3.58, 5429, 22, 3, 48, 3.38, 4838, 27,
+  4, 0, 3.26, 5076, 79, 4, 24, 1.96, 4183, 52, 4, 48, NA, 4001, 57,
+  5, 0, 4.64, 6400, 99, 5, 24, NA, 7274, 41, 5, 48, NA, 6481, 35,
+  6, 0, 4.39, 8393, 84, 6, 24, 1.56, 11774, 32, 6, 48, 2.90, 8630, 53,
+  8, 0, 5.60, 12344, 49, 8, 24, 2.56, 13729, 46, 8, 48, 1.30, 14793, 38,
+  10, 0, 3.31, 2407, 51, 10, 24, 1.26, 3107, 26, 10, 48, NA, 2778, 28,
+  11, 0, 4.34, 9147, 113, 11, 24, NA, 12091, 78, 11, 48, NA, 8474, 51,
+  12, 0, 4.58, 370, 155, 12, 24, 1.26, 417, 20, 12, 48, 0.95, 355, 17,
+  13, 0, 3.95, 1112, 86, 13, 24, 1.68, 1209, 22, 13, 48, 2.34, 820, 23,
+  14, 0, 6.60, 19266, 222, 14, 24, 3.90, 19821, 82, 14, 48, 2.98, 18239, 55,
+  15, 0, 6.27, 6701, 105, 15, 24, 4.02, 7327, 28, 15, 48, 4.45, 5344, 33,
+  16, 0, 5.87, 2708, 112, 16, 24, 2.92, 2595, 36, 16, 48, 2.46, 1974, 34,
+  17, 0, 3.74, 5231, 32, 17, 24, 1.62, 7424, 45, 17, 48, 2.37, 7414, 36,
+  18, 0, 4.39, 349, 145, 18, 24, 1.20, 311, 19, 18, 48, NA, 284, 22
+) |>
+  mutate(log10_hbsag = log10(hbsag))
+```
+
+# Per-patient simulation over 48 weeks
+
+All 16 fitted patients are solved with their Table 1 parameters. The model
+has three error endpoints, so every observation row must name one of them.
+`alt` is both an ODE state and an endpoint, so the rows use `cmt = "alt"`;
+all states and outputs come back as columns on every row regardless.
+
+```{r simulate-patients}
+times <- sort(unique(c(seq(0, 336, by = 2), 168, 336)))
+ev_pat <- expand.grid(time = times, id = pars$id) |>
+  mutate(evid = 0, amt = 0, cmt = "alt") |>
+  select(id, time, evid, amt, cmt) |>
+  arrange(id, time)
+sim_pat <- quietly(rxSolve(mod_tv, ev_pat, params = pars, returnType = "data.frame")) |>
+  mutate(week = time / 7)
+```
+
+Every state starts at the closed-form steady state built from the patient's
+parameters, which also confirms the state slots line up with the event
+table.
+
+```{r slot-guard}
+t0 <- sim_pat |>
+  filter(time == 0) |>
+  left_join(pars, by = "id")
+stopifnot(
+  all(abs(t0$virus / exp(t0$lrbase_virus) - 1) < 1e-10),
+  all(abs(t0$hbsag / exp(t0$lrbase_hbsag) - 1) < 1e-10),
+  all(abs(t0$alt / exp(t0$lrbase_alt) - 1) < 1e-10),
+  all(abs(t0$infected_slow / (t0$infected_fast + t0$infected_slow) -
+    t0$frac_infected_slow) < 1e-10)
+)
+```
+
+## Week 24 and 48 against Table S2
+
+```{r table-s2-compare}
+cmp <- sim_pat |>
+  filter(time %in% c(168, 336)) |>
+  transmute(patient = id, week = time / 7, pred_log10_hdv = log10_viral_load,
+    pred_log10_hbsag = log10_hbsag, pred_alt = alt) |>
+  inner_join(observed, by = c("patient", "week"))
+
+cmp |>
+  mutate(across(where(is.numeric) & !c(patient, week), \(x) round(x, 2))) |>
+  select(patient, week, pred_log10_hdv, log10_hdv, pred_log10_hbsag, log10_hbsag, pred_alt, alt) |>
+  rename(
+    "Patient" = patient, "Week" = week,
+    "HDV RNA model (log10 IU/mL)" = pred_log10_hdv, "HDV RNA observed" = log10_hdv,
+    "HBsAg model (log10 IU/mL)" = pred_log10_hbsag, "HBsAg observed" = log10_hbsag,
+    "ALT model (U/L)" = pred_alt, "ALT observed" = alt
+  ) |>
+  knitr::kable(caption = "Model prediction with the Table 1 parameters against the Table S2 measurements.")
+```
+
+Patients 4, 6 and 17 were fitted only up to a change in trend (a sudden
+decrease, or a breakthrough), so their later points are outside the fit
+window and are left out of the summary. HDV RNA at week 24 agrees to a
+median 0.2 log10 IU/mL; that number is a property of the published fits, not
+of anything tuned here.
+
+```{r table-s2-assert}
+hdv24 <- cmp |>
+  filter(week == 24, !patient %in% c(4, 6, 17), !is.na(log10_hdv))
+hbs <- cmp |>
+  filter(!patient %in% c(4, 6, 17))
+c(
+  median_abs_hdv24 = median(abs(hdv24$pred_log10_hdv - hdv24$log10_hdv)),
+  median_abs_hbsag = median(abs(hbs$pred_log10_hbsag - hbs$log10_hbsag))
+)
+stopifnot(
+  median(abs(hdv24$pred_log10_hdv - hdv24$log10_hdv)) < 0.35,
+  median(abs(hbs$pred_log10_hbsag - hbs$log10_hbsag)) < 0.1
+)
+```
+
+## HBsAg stays flat while HDV RNA falls
+
+The paper's central qualitative finding: HBsAg varied by less than 0.25 log
+in most patients. In the model the cured cells keep producing HBsAg, so the
+predicted change over 48 weeks is far smaller than that.
+
+```{r hbsag-flat}
+hbs_range <- sim_pat |>
+  group_by(id) |>
+  summarise(max_change = max(abs(log10_hbsag - first(log10_hbsag))), .groups = "drop")
+stopifnot(all(hbs_range$max_change < 0.25))
+max(hbs_range$max_change)
+```
+
+## Figure 3: representative fits
+
+```{r figure-3, fig.height = 7}
+fig3_ids <- c(10, 18, 13)
+fig3_lab <- c(`10` = "P10 monophasic", `18` = "P18 biphasic", `13` = "P13 flat-partial response")
+sim_long <- sim_pat |>
+  filter(id %in% fig3_ids) |>
+  transmute(patient = id, week, `HDV RNA (log10 IU/mL)` = log10_viral_load,
+    `HBsAg (log10 IU/mL)` = log10_hbsag, `ALT (U/L)` = alt) |>
+  pivot_longer(-c(patient, week), names_to = "output")
+obs_long <- observed |>
+  filter(patient %in% fig3_ids) |>
+  transmute(patient, week, `HDV RNA (log10 IU/mL)` = log10_hdv,
+    `HBsAg (log10 IU/mL)` = log10_hbsag, `ALT (U/L)` = alt) |>
+  pivot_longer(-c(patient, week), names_to = "output")
+ggplot(sim_long, aes(week, value)) +
+  geom_line() +
+  geom_point(data = obs_long, colour = "firebrick", na.rm = TRUE) +
+  facet_grid(output ~ patient, scales = "free_y",
+    labeller = labeller(patient = fig3_lab)) +
+  labs(x = "Time (weeks)", y = NULL,
+    caption = "Replicates Figure 3 of Shekhtman 2024. Points: Table S1/S2 measurements (baseline, weeks 24 and 48).")
+```
+
+# Pre-treatment steady state
+
+Switching bulevirtide off (`imax_entry = 0`, `imax_clear_virus = 0`) leaves
+the system at its pre-treatment state. The hold is not exact: the printed
+equation for target cells, with pT = deltaT, has no source that replaces the
+target cells lost when infected cells die, so T falls by delta*(I1 + I2) per
+day. Over 48 weeks this moves HDV RNA by under 0.02 log and ALT by about 3%.
+
+```{r steady-state}
+ev_one <- data.frame(id = 1, time = c(0, 168, 336), evid = 0, amt = 0, cmt = "alt")
+ss <- quietly(rxSolve(mod_tv, ev_one, params = c(imax_entry = 0, imax_clear_virus = 0),
+  returnType = "data.frame"))
+ss[, c("time", "log10_viral_load", "log10_hbsag", "alt", "target")]
+stopifnot(
+  abs(ss$log10_viral_load[3] - ss$log10_viral_load[1]) < 0.05,
+  abs(ss$log10_hbsag[3] - ss$log10_hbsag[1]) < 0.05,
+  abs(ss$alt[3] / ss$alt[1] - 1) < 0.05
+)
+```
+
+# Figure 4: adding a drug that blocks HDV production
+
+Figure 4 simulates patients 16 and 18 under bulevirtide alone and with an
+add-on that blocks 99% of HDV production (eps = 0.99), and reads off when HDV
+RNA falls below 1 virion in the 15 L of extracellular body fluid (1/15,000
+IU/mL, -4.18 log10). Two solves are shown: with the printed rate constants,
+and with the rate constants recomputed from the printed half-lives, which
+carry one more significant figure for the slow phase (for patient 16, q2 =
+0.009 is printed while the half-life of 79.4 days gives 0.00873).
+
+```{r figure-4}
+fig4_par <- function(q_from_half_life) {
+  p <- patient_params(filter(table1, patient %in% c(16, 18)), q_from_half_life)
+  bind_rows(mutate(p, eps = 0), mutate(p, eps = 0.99)) |>
+    mutate(patient = id, id = row_number(), imax_prod_virus = eps)
+}
+ev4 <- expand.grid(time = seq(0, 7 * 260, by = 1), id = 1:4) |>
+  mutate(evid = 0, amt = 0, cmt = "alt") |>
+  select(id, time, evid, amt, cmt)
+thr <- log10(1 / 15000)
+fig4_times <- bind_rows(lapply(c(FALSE, TRUE), function(hl) {
+  p <- fig4_par(hl)
+  s <- quietly(rxSolve(mod_tv, ev4, params = select(p, -patient, -eps), returnType = "data.frame"))
+  s |>
+    group_by(id) |>
+    summarise(weeks = time[which(log10_viral_load < thr)[1]] / 7, .groups = "drop") |>
+    left_join(select(p, id, patient, eps), by = "id") |>
+    mutate(q_source = if (hl) "from half-life" else "printed q")
+}))
+
+# Crossings of the 1 virion/BF line digitised by the maintainers from
+# Figure 4 (pixel columns calibrated on the axis ends).
+fig4_paper <- tribble(
+  ~patient, ~eps, ~paper_weeks,
+  16, 0, 249, 16, 0.99, 185,
+  18, 0, 109, 18, 0.99, 78
+)
+fig4_cmp <- fig4_times |>
+  select(patient, eps, q_source, weeks) |>
+  pivot_wider(names_from = q_source, values_from = weeks) |>
+  left_join(fig4_paper, by = c("patient", "eps"))
+fig4_cmp |>
+  mutate(across(c(`printed q`, `from half-life`), \(x) round(x, 1))) |>
+  rename("Patient" = patient, "eps" = eps,
+    "Model, printed q (weeks)" = `printed q`,
+    "Model, q from half-life (weeks)" = `from half-life`,
+    "Figure 4 (weeks)" = paper_weeks) |>
+  knitr::kable(caption = "Time for HDV RNA to fall below 1 virion per 15 L of body fluid.")
+stopifnot(all(abs(fig4_cmp$`from half-life` / fig4_cmp$paper_weeks - 1) < 0.08))
+```
+
+```{r figure-4-plot}
+p4 <- fig4_par(TRUE)
+s4 <- quietly(rxSolve(mod_tv, ev4, params = select(p4, -patient, -eps), returnType = "data.frame")) |>
+  left_join(select(p4, id, patient, eps), by = "id") |>
+  mutate(panel = paste0("P", patient), treatment = ifelse(eps == 0, "bulevirtide", "bulevirtide + eps 0.99"))
+ggplot(s4, aes(time / 7, log10_viral_load, linetype = treatment)) +
+  geom_line() +
+  geom_hline(yintercept = log10(6), colour = "grey50") +
+  geom_hline(yintercept = thr, colour = "red") +
+  facet_wrap(~panel, scales = "free_x") +
+  coord_cartesian(ylim = c(-5, 6.5)) +
+  labs(x = "Time (weeks)", y = "HDV RNA (log10 IU/mL)", linetype = NULL,
+    caption = "Replicates Figure 4 of Shekhtman 2024 (grey: 6 IU/mL quantification limit; red: 1 virion per 15 L).")
+```
+
+With entry fully blocked, the last phase of the decline is the loss of
+slow-clearing cells, so the terminal slope of ln V is -(q2 + delta) exactly.
+
+```{r terminal-slope}
+s16 <- filter(s4, patient == 16, eps == 0, time %in% c(7 * 200, 7 * 250))
+slope <- -diff(log(s16$virus)) / diff(s16$time)
+expected <- log(2) / 79.4 + 0.002
+c(model = slope, closed_form = expected)
+stopifnot(abs(slope / expected - 1) < 1e-3)
+```
+
+# ALT ratio and HBsAg-producing cells
+
+Table 1 reports sigma*delta / (phi*deltaT), the ALT released per unit of
+infected-cell death flux relative to target-cell death flux; the model
+derives sigma and phi from it and the pre-treatment ALT balance. Reading the
+printed ratio as sigma/phi instead (which doubles sigma*delta/(phi*deltaT),
+since delta/deltaT = 2) is a plausible alternative. The model keeps the
+printed definition. Against the Table S2 ALT values the printed reading
+over-predicts week-24 ALT by a median of about 7 U/L and the doubled reading
+under-predicts it by about 4 U/L. The data cannot separate the two, because
+the paper weighted ALT errors 100 times less than HDV RNA errors.
+
+```{r alt-ratio}
+alt_bias <- sapply(c(printed = 1, doubled = 2), function(k) {
+  p <- pars
+  p$lfold_alt_infected <- p$lfold_alt_infected + log(k)
+  s <- quietly(rxSolve(mod_tv, ev_pat, params = p, returnType = "data.frame"))
+  a <- s |>
+    filter(time == 168) |>
+    transmute(patient = id, pred = alt) |>
+    inner_join(filter(observed, week == 24), by = "patient")
+  median(a$pred - a$alt)
+})
+round(alt_bias, 1)
+```
+
+The last column of Table 1 gives the HBsAg-producing cells (T + I1 + I2) as a
+percentage of the 1e7 hepatocytes/mL of the liver. In the printed
+steady-state relations V0 cancels out of T0, which depends only on q1, delta,
+beta1, p and I2_frac, so the rounding of the printed values moves it by a few
+per cent at most. The relations reproduce the column within 10% for 7 of the
+16 patients; for the other 9 the printed percentage is 0.4 to 4 times the
+computed one, with no pattern by kinetic group. The model follows the printed
+equations.
+
+```{r hbsag-cells}
+t0 |>
+  transmute(patient = id,
+    model_pct = round(100 * (target + infected_fast + infected_slow) / 1e7, 2)) |>
+  left_join(select(table1, patient, hbsag_cells_pct), by = "patient") |>
+  mutate(ratio = round(hbsag_cells_pct / model_pct, 2)) |>
+  rename("Patient" = patient, "Model (%)" = model_pct,
+    "Table 1 (%)" = hbsag_cells_pct, "Table / model" = ratio) |>
+  knitr::kable()
+```
+
+# NCA
+
+Bulevirtide enters as a constant efficacy, and the model carries no
+bulevirtide concentration, so there is nothing for PKNCA to analyse. The
+checks above (steady-state hold, closed-form terminal slope, per-patient
+predictions against Table S2 and the Figure 4 crossing times) take its place.
+
+# Assumptions and deviations
+
+- **Typical values.** The paper fits each patient separately. `ini()` holds
+  the Table 1 "Med." row, which is the median of each column and is not any
+  single patient's fit. Use the per-patient rows (reproduced above) to
+  simulate a given patient.
+- **`C` in `I20 = C V0 / (Iratio p1 + p2)`** is read as cV, the only value
+  that balances d/dt(V) = 0 before treatment.
+- **I2_frac** is read as I20 / (I10 + I20), the fraction of infected cells
+  that clear HDV slowly (Table 1 legend: "the fraction of cells that are slow
+  HDV clearing"), so Iratio = (1 - I2_frac) / I2_frac.
+- **sigma** is estimated in the paper but only the ratio sigma*delta /
+  (phi*deltaT) is printed. The model takes that ratio as its parameter and
+  derives sigma and phi from the pre-treatment ALT balance. See the
+  ALT-ratio section for the alternative reading.
+- **Units.** HDV RNA is in IU/mL and the paper treats one IU as one virion
+  in beta1 and p. sx is printed as "20 IU/ml/day"; the ALT equation balances
+  only in U/L/day, which is what the model uses.
+- **Pre-treatment target cells are not exactly at steady state.** The
+  printed d/dt(T), with pT = deltaT, is short by delta*(I1 + I2) at baseline.
+  The model keeps the printed equation; the drift is shown in the
+  steady-state section.
+- **Bulevirtide efficacy is constant from time zero.** There is no
+  bulevirtide PK, and the efficacies apply to the whole solve. To simulate an
+  untreated period, set `imax_entry` and `imax_clear_virus` to 0.
+- **Residual error.** The paper fitted by least squares (log10 HDV RNA with
+  errors weighted 100 times, log10 HBsAg, linear ALT) and reports no
+  residual magnitude. The three additive SDs are fixed to 0.
+- **HBsAg-producing-cell percentages** in Table 1 do not follow from the
+  printed steady-state relations for 9 of 16 patients (see above). The model
+  follows the equations.
+- **Figure 4 crossings** were digitised by the maintainers from the figure.
+- No erratum was found (Europe PMC search, 2026-12-09).

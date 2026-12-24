@@ -1,0 +1,359 @@
+---
+title: "Paromomycin in Eastern African and Indian VL patients (Verrest 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Paromomycin in Eastern African and Indian VL patients (Verrest 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(20210610)
+set.seed(20210610)
+```
+
+# Model and source
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Verrest_2021_paromomycin"))
+# The V and F etas apply to a subset of countries (eta x indicator), so
+# rxode2 notes they are not mu-referenced; that only matters for estimation.
+# zeroRe() also warns that no sigma remains, which is the intent.
+modTyp <- suppressWarnings(rxode2::zeroRe(mod))
+```
+
+* Citation: `r mod$reference`
+* Article: <https://doi.org/10.1007/s40262-021-01036-8> (open access,
+  PMC8585822)
+* Supplement: Electronic Supplementary Material 1 (bioanalysis and the final
+  NONMEM control stream).
+* Trials: [NCT00255567](https://clinicaltrials.gov/study/NCT00255567)
+  (Eastern Africa) and
+  [NCT00216346](https://clinicaltrials.gov/study/NCT00216346) (India).
+
+`r mod$description`
+
+A literature check on 2026-12-05 (Europe PMC, PubMed) found no erratum or
+correction for this article.
+
+# Population
+
+The pooled analysis used 528 patients with visceral leishmaniasis (Table 1):
+16 from Kenya, 16 from Sudan, 42 from Ethiopia and 454 from India. Mean age was
+22.4 years (range 5-60); 41% of the patients were under 18 years and 67% were
+male. Mean body weight was 36.8 kg (range 11-73), with the Kenyan (47.3 kg) and
+Sudanese (49.1 kg) patients heavier than the Ethiopian (39.4 kg) and Indian
+(35.8 kg) ones, because patients under 30 kg were excluded from the Kenyan and
+Sudanese PK substudy. Baseline albumin was low (7-40 g/L) in the Eastern
+African patients; it was not recorded in India.
+
+Indian patients received paromomycin sulfate 15 mg/kg/day intramuscularly for
+21 days. Eastern African patients received 20 mg/kg/day for 21 days
+(monotherapy) or 15 mg/kg/day for 17 days with sodium stibogluconate
+(20 mg/kg/day). Paromomycin base is 0.7554 (India) or 0.733 (Africa) times the
+sulfate dose; the model is dosed in mg of base.
+
+The same information is available programmatically via `mod$population`.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | 1-compartment, first-order absorption and elimination | Results 'Population Pharmacokinetic Model'; ESM 1 `$DES` |
+| `lcl` | log(4.38) L/h | Table 3 'Clpop'; ESM 1 $THETA(1) |
+| `lvc` | log(15.6) L | Table 3 'Vd,pop'; ESM 1 $THETA(2) |
+| `lka` | log(1.99) 1/h | Table 3 'ka,pop'; ESM 1 $THETA(3) |
+| `lfdepot` | fixed(log(1)), India | Table 3 'F1pop 1.00 (fixed)'; ESM 1 $THETA(4) |
+| `e_wt_base_cl`, `e_wt_base_vc` | fixed 0.75, 1 on WTB/39 | Methods 'Covariate Model Development'; Table 3 equations and legend 'WTmed ... (39 kg)'; ESM 1 `(WTB/39)` |
+| `e_age_cl` | -0.0125 per year, centred at 20 | Table 3 'COVCl,age'; legend 'AGEmed ... (20 years)'; ESM 1 `CLAGE` |
+| `lcl_exp_kdes` | log(0.000782) 1/h, Eastern Africa only | Table 3 'COVCl,time' = -0.000782; Results '-32.6% ... (day 21)'; ESM 1 `IF(CNTRY.EQ.4)` drops `CLTIME` |
+| `e_region_ethiopia_ka` | log(0.224) | Table 3 'ka,Ethiopia'; ESM 1 `KA = THETA(3) * THETA(7)` |
+| `e_region_ethiopia_fdepot` | log(2.46) | Table 3 'F1Ethiopia'; ESM 1 `F1 = 1 * THETA(8) * EXP(ETA(3))` |
+| `e_region_kenya_sudan_fdepot` | log(1.17) | Table 3 'F1Kenya,Sudan'; ESM 1 `IF(CNTRY.LT.3) F1 = 1 * THETA(9)` |
+| `etalcl` | 0.332^2 | Table 3 BSV 'Cl (CV%)' 33.2 |
+| `etalvc` | 0.315^2, Eastern Africa only | Table 3 BSV 'Vd,Eastern-Africa' 31.5; ESM 1 India `V2` has no `ETA(2)` |
+| `etalfdepot` | 1.50^2, Ethiopia only | Table 3 BSV 'F1Ethiopia' 150 |
+| `propSd` | 0.315 (India) | ESM 1 $THETA(11); Table 3 'Proportional error India' 56.1 = 100 x sqrt(0.315) |
+| `propSd_eafrica` | 0.418 (Eastern Africa) | ESM 1 $THETA(10); Table 3 'Proportional error Eastern Africa' 64.6 = 100 x sqrt(0.418) |
+| Residual model | proportional, `W = THETA x IPRED`, `$SIGMA 1 FIX` | Methods Eq. 2; ESM 1 `$ERROR` (additive THETAs fixed at 0) |
+
+# Virtual cohort
+
+One arm per country and dose level, 100 patients per arm. Weights and ages are
+drawn from normal distributions with the Table 1 country means, truncated to the
+Table 1 country ranges (standard deviation taken as a quarter of the range,
+which Table 1 does not report). The 30 kg floor for Kenya and Sudan is already
+the lower end of their Table 1 ranges (37 and 34 kg).
+
+```{r cohort}
+nPerArm <- 100
+arms <- tribble(
+  ~country,   ~dose_mgkg, ~ndays, ~wt_mean, ~wt_lo, ~wt_hi, ~age_mean, ~age_lo, ~age_hi, ~salt,
+  "India",    15,         21,     35.8,     11,     68,     22.5,      5,       54,      0.7554,
+  "Kenya",    15,         17,     47.3,     37,     56,     23.1,      15,      45,      0.733,
+  "Kenya",    20,         21,     47.3,     37,     56,     23.1,      15,      45,      0.733,
+  "Sudan",    15,         17,     49.1,     34,     73,     25.4,      12,      40,      0.733,
+  "Sudan",    20,         21,     49.1,     34,     73,     25.4,      12,      40,      0.733,
+  "Ethiopia", 15,         17,     39.4,     15,     62,     19.9,      8,       60,      0.733,
+  "Ethiopia", 20,         21,     39.4,     15,     62,     19.9,      8,       60,      0.733
+) |>
+  mutate(treatment = paste0(country, " ", dose_mgkg, " mg/kg"))
+
+rtnorm <- function(n, mean, lo, hi) {
+  sd <- (hi - lo) / 4
+  x <- rnorm(n, mean, sd)
+  pmin(pmax(x, lo), hi)
+}
+
+cohort <- arms |>
+  slice(rep(seq_len(n()), each = nPerArm)) |>
+  mutate(
+    id = row_number(),
+    WT_BASE = rtnorm(n(), wt_mean, wt_lo, wt_hi),
+    AGE = rtnorm(n(), age_mean, age_lo, age_hi),
+    REGION_KENYA = as.integer(country == "Kenya"),
+    REGION_SUDAN = as.integer(country == "Sudan"),
+    REGION_ETHIOPIA = as.integer(country == "Ethiopia"),
+    amt_base = dose_mgkg * WT_BASE * salt,
+    t_last = (ndays - 1) * 24
+  )
+```
+
+Doses are once daily into `depot`; observations are on `central` (the model
+returns `Cc`) every 15 minutes over the first and the last dosing interval.
+
+```{r events}
+doseRows <- cohort |>
+  rowwise() |>
+  reframe(id = id, time = (seq_len(ndays) - 1) * 24, amt = amt_base,
+          evid = 1L, cmt = "depot")
+obsRows <- cohort |>
+  rowwise() |>
+  reframe(id = id, time = c(seq(0, 24, by = 0.25), t_last + seq(0, 24, by = 0.25)),
+          amt = 0, evid = 0L, cmt = "central") |>
+  distinct()
+covCols <- c("id", "WT_BASE", "AGE", "REGION_KENYA", "REGION_SUDAN",
+             "REGION_ETHIOPIA", "treatment", "country", "dose_mgkg", "t_last")
+events <- bind_rows(doseRows, obsRows) |>
+  left_join(cohort[, covCols], by = "id") |>
+  arrange(id, time, desc(evid))
+```
+
+# Simulation
+
+```{r simulate}
+keepCols <- c("treatment", "country", "dose_mgkg", "t_last")
+simStoch <- rxode2::rxSolve(mod, events, keep = keepCols, returnType = "data.frame")
+lastDay <- function(d) {
+  d |>
+    filter(time >= t_last) |>
+    mutate(tad = time - t_last)
+}
+```
+
+## Typical-value checks against the published covariate statements
+
+The Results report a 32.6% fall in Eastern African clearance between the start
+and the end of treatment (day 21), a 1.25% fall per year of age, and
+bioavailability and absorption ratios of 1.17 (Kenya, Sudan), 2.46 and 0.224
+(Ethiopia) against India. These are deterministic consequences of the model
+equations and are checked exactly.
+
+```{r covariate-checks}
+clAt <- function(tm, region, age = 20) {
+  d <- data.frame(id = 1, time = c(0, tm), amt = c(100, 0), evid = c(1L, 0L),
+                  cmt = c("depot", "central"), WT_BASE = 39, AGE = age,
+                  REGION_KENYA = as.integer(region == "Kenya"),
+                  REGION_SUDAN = 0L,
+                  REGION_ETHIOPIA = as.integer(region == "Ethiopia"))
+  s <- rxode2::rxSolve(modTyp, d, returnType = "data.frame")
+  s[nrow(s), c("cl", "ka")]
+}
+chk <- data.frame(
+  check = c("Kenya CL day 21 / day 0", "India CL day 21 / day 0",
+            "CL at 21 vs 20 years", "Ethiopia ka / India ka"),
+  model = c(
+    clAt(504, "Kenya")$cl / clAt(0.001, "Kenya")$cl,
+    clAt(504, "India")$cl / clAt(0.001, "India")$cl,
+    clAt(1, "India", age = 21)$cl / clAt(1, "India")$cl,
+    clAt(1, "Ethiopia")$ka / clAt(1, "India")$ka
+  ),
+  paper = c(1 - 0.326, 1, 1 - 0.0125, 0.224)
+)
+knitr::kable(chk, digits = 4)
+stopifnot(all(abs(chk$model - chk$paper) < 0.002))
+```
+
+## Replicating Figure 1 (concentrations after the last dose)
+
+Figure 1 shows observed median and interquartile range by country and dose. The
+simulated version below uses the stochastic cohort over the last dosing
+interval. Ethiopian profiles peak late (about 4-6 h) and are far more variable,
+which is the slow-absorption, high-variability bioavailability signature the
+model was built to capture.
+
+```{r fig1, fig.cap = "Replicates Figure 1 of Verrest 2021: median and interquartile range of simulated paromomycin concentrations after the last dose, by country and dose."}
+fig1 <- lastDay(simStoch) |>
+  filter(tad > 0, tad <= 10) |>
+  group_by(country, dose_mgkg, tad) |>
+  summarise(med = median(Cc), lo = quantile(Cc, 0.25), hi = quantile(Cc, 0.75),
+            .groups = "drop")
+ggplot(fig1, aes(tad, med, colour = country, fill = country)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_wrap(~ paste(dose_mgkg, "mg/kg paromomycin")) +
+  scale_y_log10() +
+  labs(x = "Time after last dose (h)", y = "Paromomycin (ug/mL)",
+       colour = NULL, fill = NULL)
+```
+
+## Replicating Figure 3 (VPC percentiles by country)
+
+Figure 3 is a prediction-corrected VPC; the plot below shows the simulated
+5th, 50th and 95th percentiles over the last dosing interval for each country
+(both dose levels pooled for Africa).
+
+```{r fig3, fig.cap = "Compare with Figure 3 of Verrest 2021: simulated 5th, 50th and 95th percentiles of paromomycin concentration after the last dose, by country."}
+fig3 <- lastDay(simStoch) |>
+  filter(tad > 0, tad <= 10, sim > 0) |>
+  group_by(country, tad) |>
+  summarise(p05 = quantile(sim, 0.05), p50 = median(sim),
+            p95 = quantile(sim, 0.95), .groups = "drop") |>
+  pivot_longer(c(p05, p50, p95), names_to = "percentile")
+ggplot(fig3, aes(tad, value, linetype = percentile)) +
+  geom_line() +
+  facet_wrap(~country) +
+  scale_y_log10() +
+  labs(x = "Time after last dose (h)", y = "Paromomycin (ug/mL)", linetype = NULL)
+```
+
+# NCA validation
+
+The paper's exposure metric is AUC over 24 h at steady state on the last day
+of sampling (Table 4). PKNCA computes it here over the last dosing interval of
+each arm, with the dose re-timed to zero.
+
+```{r nca}
+ncaConc <- lastDay(simStoch) |>
+  filter(!is.na(Cc)) |>
+  select(id, treatment, time = tad, Cc)
+ncaDose <- cohort |>
+  transmute(id, treatment, time = 0, amt = amt_base)
+ncaRes <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(ncaConc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(ncaDose, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE)
+))
+```
+
+```{r nca-compare}
+paperAuc <- data.frame(
+  treatment = c("Kenya 15 mg/kg", "Sudan 15 mg/kg", "Ethiopia 15 mg/kg",
+                "India 15 mg/kg", "Kenya 20 mg/kg", "Sudan 20 mg/kg",
+                "Ethiopia 20 mg/kg"),
+  auclast = c(188.4, 149.4, 230.1, 97.26, 215.0, 287.8, 235.9)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  ncaRes, paperAuc, by = "treatment", params = "auclast",
+  units = c(auclast = "ug*h/mL")
+)
+knitr::kable(cmp, caption = "Median AUC0-24 at steady state: Verrest 2021 Table 4 vs simulation.")
+```
+
+India, Kenya and Sudan agree with Table 4 within the 20% tolerance; the
+per-country Kenyan and Sudanese rows rest on only 4-12 patients each (Table 2),
+and the pooled Kenya-and-Sudan median that the abstract quotes is reproduced
+more closely (below). The two Ethiopian rows are starred: the simulated median
+is 50-75% above the published one. This is a property of the published
+estimates, not of the encoding. Table 4 summarises the *post hoc* (individual)
+AUCs, `F1 x Dose / CL` in the control stream, of the 20-22 Ethiopian patients
+per arm. At the typical Ethiopian clearance on the last treatment day, the
+published medians imply a median individual bioavailability of about 1.7
+(15 mg/kg) and 1.2 (20 mg/kg) against the typical value of 2.46 in Table 3,
+so the Ethiopian post hoc distribution is not centred on the typical value.
+The paper itself reports that the model over-predicts Ethiopian
+absorption-phase concentrations in the VPC (Results, 'Model Evaluation'), and
+Ethiopia carries a 150% CV on bioavailability with three samples per patient.
+
+```{r nca-pooled}
+pooled <- as.data.frame(ncaRes) |>
+  filter(PPTESTCD == "auclast", grepl("15 mg/kg", treatment)) |>
+  mutate(group = case_when(grepl("Kenya|Sudan", treatment) ~ "Kenya + Sudan",
+                           grepl("India", treatment) ~ "India",
+                           TRUE ~ "Ethiopia")) |>
+  group_by(group) |>
+  summarise(sim_median = median(PPORRES), .groups = "drop") |>
+  mutate(paper_median = c(Ethiopia = 230.1, India = 97.26,
+                          `Kenya + Sudan` = 172.7)[group],
+         pct_diff = 100 * (sim_median - paper_median) / paper_median)
+knitr::kable(pooled, digits = 1)
+stopifnot(
+  abs(pooled$pct_diff[pooled$group == "India"]) < 15,
+  abs(pooled$pct_diff[pooled$group == "Kenya + Sudan"]) < 15
+)
+```
+
+# Assumptions and deviations
+
+* **Residual error uses the control-stream SDs, not the Table 3 CV%.** The
+  control stream codes `W = SQRT(THETA(10)**2 * IPRED**2 + ...)` with
+  `$SIGMA 1 FIX`, so THETA(10) and THETA(11) are proportional SDs. Their values,
+  0.418 (Eastern Africa) and 0.315 (India), are exactly the squares of the
+  Table 3 CV% (64.6 = 100 x sqrt(0.418); 56.1 = 100 x sqrt(0.315)), i.e. the
+  table applied the variance-to-CV conversion to a parameter that is already an
+  SD. All nine structural THETAs in the same block equal their Table 3 values,
+  so the block holds the final estimates. The maintainers checked the reading
+  against the Figure 3 VPC by simulating the Kenyan and Sudanese sampling
+  designs: the lower edge of the simulated 5th-percentile band at 0.5-3 h
+  (dominated by residual error) reproduces the published band with SD 0.418
+  (Sudan 1 h: 4.4 ug/mL simulated vs 4.2 digitised) and falls well below it with
+  SD 0.646 (2.4 ug/mL). To use the Table 3 values instead, set
+  `propSd = 0.561` and `propSd_eafrica = 0.646` with `ini()`.
+* **Between-subject variances are CV^2.** The paper does not state its CV%
+  definition. The residual rows show the table reports 100 x sqrt(estimate),
+  and the same convention (omega^2 = CV^2) is confirmed for the 150% Ethiopian
+  bioavailability variability by Figure 3: simulating the Ethiopian sparse
+  design with omega^2 = 1.5^2 reproduces the published 95th-percentile band
+  (0.5 h: 56-420 ug/mL simulated vs 53-440 digitised), while
+  omega^2 = log(1 + 1.5^2) gives 37-160. The difference for CL and V
+  (0.110 vs 0.105) is negligible.
+* **Baseline, not time-varying, body weight.** Methods and the Table 3 equation
+  describe time-varying weight (WT_i,t), but the control stream scales on
+  `WTB`, 'Body weight at baseline (kg)', and its dataset has no time-varying
+  weight column. The executed model is followed, as for the sibling
+  `Verrest_2023_paromomycin` model.
+* **Time-dependent clearance.** Table 3 prints `exp(TIME x COVCl,time)` with
+  COVCl,time = -0.000782 1/h; the model writes this as `exp(-cl_exp_kdes x t)`
+  with `cl_exp_kdes = 0.000782`. `t` must be time since the first paromomycin
+  dose, so simulations must start at the first dose. The control stream omits
+  the factor for Indian patients. It is an unbounded exponential: it was
+  estimated over 17-21 days of treatment and should not be extrapolated far
+  beyond.
+* **Control-stream THETA labels.** The ESM 1 `$THETA` comments label THETA(5)
+  as COV(Cl,time) and THETA(6) as COV(Cl,age), while `$PK` uses THETA(5) for age
+  and THETA(6) for time. The values follow the Table 3 assignment
+  (time -0.000782, age -0.0125), which the Results confirm (1.25% per year;
+  -32.6% by day 21).
+* **Country encoding.** India is the reference (all three `REGION_*`
+  indicators 0). Kenya and Sudan share one bioavailability fold change.
+* **Salt correction.** Dose amounts are paromomycin base. The control stream
+  annotates `DOSEBASE` as sulfate x 0.7554, while Methods give 0.733 for the
+  African trial; the vignette uses 0.733 for Africa and 0.7554 for India.
+* **Cohort.** Table 1 gives means and ranges only; standard deviations are a
+  quarter of the range. The African PK substudy split unevenly between the two
+  regimens (Table 2: Kenya 4 monotherapy / 12 combination, Sudan 10 / 6,
+  Ethiopia 22 / 20); the vignette uses 100 patients per country-dose arm. The
+  age effect is applied to the age drawn per patient.
+* **Patient counts.** The abstract's '528 Indian patients (1321 observations)'
+  is the pooled total; Results text gives 448 Indian patients and Tables 1-2
+  give 454.
+* **Excluded data.** All samples at the time of dosing (TAD 0 and 24 h) and BLQ
+  samples were excluded from the fit; the model was therefore not informed by
+  trough concentrations.

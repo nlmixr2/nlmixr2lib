@@ -1,0 +1,457 @@
+---
+title: "Sirolimus in pediatric lymphangioma (Chen 2021b)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sirolimus in pediatric lymphangioma (Chen 2021b)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chen_2021b_sirolimus"))$meta$reference`
+* Description: `r rxode2::rxode(readModelDb("Chen_2021b_sirolimus"))$meta$description`
+* Article: <https://doi.org/10.3389/fphar.2021.668952> (open access, PMC8606893)
+
+Chen et al. (2021) fitted a one-compartment model with first-order absorption
+to routine therapeutic-drug-monitoring (TDM) trough concentrations of oral
+sirolimus in children with lymphangioma, and used Monte Carlo simulation to
+recommend weight-banded initial doses that reach a 5-15 ng/mL trough window.
+Because only troughs were available, the absorption rate constant was fixed at
+0.485 1/h from the group's earlier pediatric sirolimus model (Wang 2020, cited
+in the Methods). Body weight, with fixed allometric exponents, was the only
+covariate retained.
+
+This is the second 2021 sirolimus paper from the same Children's Hospital of
+Fudan University group; the tuberous sclerosis complex analysis (doi
+10.3389/fphar.2021.647232) is packaged as `Chen_2021_sirolimus`.
+
+# Population
+
+Fifteen Chinese children (12 boys, 3 girls) treated at the Children's Hospital
+of Fudan University between May 2016 and December 2020 contributed whole-blood
+sirolimus troughs measured by the Emit 2000 assay (linear range 3.5-30 ng/mL).
+From Table 1: age median 6.80 (range 0.12-16.39) years, weight median 21.00
+(4.00-54.00) kg, albumin median 38.50 g/L, creatinine median 29.00 umol/L. The
+number of concentrations and the administered doses are not reported. Age,
+sex and the laboratory indices of Table 1 were screened (Supplementary Figure,
+individual CL/F against each covariate) and not retained; they are recorded
+under `covariatesDataExcluded`.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: 1-compartment, first-order absorption and elimination | -- | Methods, Population Pharmacokinetic Model |
+| `lka` | 0.485 1/h (fixed) | Table 2; Methods (Wang 2020) |
+| `lcl` | 11.3 L/h | Table 2; Results Eq. 6 |
+| `lvc` | 388 L | Table 2; Results Eq. 7 |
+| `e_wt_cl` | 0.75 (fixed), reference 70 kg | Methods Eq. 3; Results Eq. 6 |
+| `e_wt_vc` | 1 (fixed), reference 70 kg | Methods Eq. 3; Results Eq. 7 |
+| `etalcl` | 0.303^2 = 0.091809 | Table 2 (omega CL/F = 0.303, read as SD; see below) |
+| Exponential IIV `P = TV * exp(eta)`, none on V/F | -- | Methods Eq. 1; Table 2 |
+| `addSd` | 3.578 ng/mL | Table 2 (sigma 1, additive); Methods Eq. 2 |
+
+# Typical clearance per kilogram (Figure 2D)
+
+The abstract and Figure 2D give the typical CL/F per kilogram as 0.31 L/h/kg
+at 5 kg falling to 0.17 L/h/kg at 60 kg.
+
+```{r fig2d, fig.cap = "Typical sirolimus CL/F per kg body weight. Replicates Figure 2D of Chen 2021b."}
+mod <- readModelDb("Chen_2021b_sirolimus")
+mod_typ <- rxode2::zeroRe(mod)
+
+# Multi-subject solves of the typical-value model warn that there is no
+# omega; that is intended here (between-subject differences come from WT or
+# from the etalcl data column), so only that warning is muffled.
+solve_typ <- function(events, keep) {
+  withCallingHandlers(
+    rxode2::rxSolve(mod_typ, events = events, keep = keep),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  ) |>
+    as.data.frame()
+}
+
+cl_grid <- tibble(WT = seq(1, 60, by = 0.5)) |>
+  mutate(id = row_number(), time = 0, amt = 0, evid = 0L, cmt = "central")
+cl_sim <- solve_typ(cl_grid, keep = "WT") |>
+  mutate(cl_per_kg = cl / WT)
+
+ggplot(cl_sim, aes(WT, cl_per_kg)) +
+  geom_line(colour = "steelblue", linewidth = 1) +
+  coord_cartesian(ylim = c(0, 0.5)) +
+  labs(x = "Weight (kg)", y = "CL/F (L/h/kg)")
+
+cl_at <- function(w) cl_sim$cl_per_kg[cl_sim$WT == w]
+# Typical values on both sides; the paper rounds to two decimals.
+stopifnot(
+  length(cl_at(5)) == 1, length(cl_at(60)) == 1,
+  abs(cl_at(5) - 0.31) < 0.005,
+  abs(cl_at(60) - 0.17) < 0.005
+)
+```
+
+# Virtual cohort and dose simulation
+
+The paper simulates 1,000 virtual children at each of seven body weights (5,
+10, 20, 30, 40, 50 and 60 kg) for ten daily doses (0.01-0.10 mg/kg/day), each
+split into two doses 12 h apart, and reports the probability that the trough
+lies in the 5-15 ng/mL window (Figure 4, Table 3) and the probability that it
+exceeds 15 ng/mL (Figure 5).
+
+Here each weight gets 200 children whose CL/F random effects are the 200
+equally spaced quantiles of the normal distribution with the Table 2 SD,
+`eta_i = 0.303 * qnorm((i - 0.5) / 200)`, supplied as the `etalcl` data
+column of the typical-value model. No random numbers are drawn, so the
+results are the same on every machine and every rxode2 build. The model is
+linear and `Cc` is the individual prediction without residual error, so each
+child is simulated once at 0.01 mg/kg/day and the trough at the other nine
+doses is that trough multiplied by the dose ratio.
+
+The paper does not say at which dose the trough was read. Troughs are
+recorded just before every dose from the 4th to the 28th (36-336 h) so that
+the comparison below can show which one the published figures used.
+
+```{r sim}
+weights <- c(5, 10, 20, 30, 40, 50, 60)
+doses_mgkg <- round(seq(0.01, 0.10, by = 0.01), 2)
+nsub <- 200
+ref_dose <- 0.01 # mg/kg/day
+tau <- 12
+ndose <- 28
+omega_sd <- 0.303
+
+z <- qnorm((seq_len(nsub) - 0.5) / nsub)
+
+make_cohort <- function(eta_sd) {
+  subj <- tidyr::expand_grid(WT = weights, k = seq_len(nsub)) |>
+    mutate(id = row_number(), etalcl = eta_sd * z[k]) |>
+    select(-k)
+  # q12h doses of half the daily amount; troughs 0.001 h before each dose.
+  dose <- tidyr::expand_grid(id = subj$id, time = tau * (seq_len(ndose) - 1)) |>
+    left_join(subj, by = "id") |>
+    mutate(amt = ref_dose * WT / 2, evid = 1L, cmt = "depot")
+  obs <- tidyr::expand_grid(id = subj$id, time = tau * (3:ndose) - 1e-3) |>
+    left_join(subj, by = "id") |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+  bind_rows(dose, obs) |>
+    arrange(id, time)
+}
+
+solve_troughs <- function(eta_sd) {
+  solve_typ(make_cohort(eta_sd), keep = "WT") |>
+    mutate(dose_before = round((time + 1e-3) / tau) + 1) |>
+    select(id, WT, dose_before, time, Cc)
+}
+
+troughs_sd <- solve_troughs(omega_sd)
+troughs_var <- solve_troughs(sqrt(omega_sd))
+
+pta_of <- function(troughs) {
+  tidyr::expand_grid(troughs, dose = doses_mgkg) |>
+    mutate(Ctrough = Cc * dose / ref_dose) |>
+    group_by(dose_before, WT, dose) |>
+    summarise(
+      sim_pta = 100 * mean(Ctrough >= 5 & Ctrough <= 15),
+      sim_over = 100 * mean(Ctrough > 15),
+      .groups = "drop"
+    )
+}
+pta_sd <- pta_of(troughs_sd)
+pta_var <- pta_of(troughs_var)
+```
+
+# Probability of target attainment (Figure 4)
+
+The Figure 4 points were digitised by the maintainers (rows: dose 0.01-0.10
+mg/kg/day; columns: 5-60 kg).
+
+```{r published}
+fig4 <- rbind(
+  c(0, 0, 0, 0, 0, 0, 0),
+  c(0, 0.3, 3.3, 7.2, 10.3, 13.5, 17),
+  c(9.7, 22, 39.5, 51.5, 61.3, 68, 74),
+  c(33.3, 53.3, 75, 84.5, 88.5, 91.5, 93.5),
+  c(56.5, 78, 90.2, 94.2, 95, 95.8, 96.2),
+  c(75.5, 88.5, 92.4, 91.3, 89.2, 86.2, 83),
+  c(85.2, 89.4, 86, 79.8, 73.2, 67, 62.7),
+  c(87.2, 85, 74, 63.7, 55, 49, 42.7),
+  c(85.5, 77.3, 60.8, 49, 39, 32.3, 26),
+  c(80.3, 66.7, 47.5, 34, 25.5, 19.7, 15.8)
+)
+published <- tibble(
+  dose = rep(doses_mgkg, times = length(weights)),
+  WT = rep(weights, each = length(doses_mgkg)),
+  pub_pta = as.vector(fig4)
+)
+
+rmse_by_dose <- function(pta, reading) {
+  inner_join(pta, published, by = c("WT", "dose")) |>
+    group_by(dose_before) |>
+    summarise(rmse = sqrt(mean((sim_pta - pub_pta)^2)), .groups = "drop") |>
+    mutate(reading = reading)
+}
+scan <- bind_rows(
+  rmse_by_dose(pta_sd, "omega = SD (0.303)"),
+  rmse_by_dose(pta_var, "omega = variance (SD 0.550)")
+)
+```
+
+```{r trough-scan, fig.cap = "Root-mean-square difference (percentage points) between the simulated and the published Figure 4 probabilities, by the dose before which the trough is read, under the two readings of omega."}
+ggplot(scan, aes(dose_before, rmse, colour = reading)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    x = "Trough read before dose number (q12h)",
+    y = "RMSE vs Figure 4 (pp)", colour = NULL
+  )
+```
+
+```{r scan-table}
+scan |>
+  filter(dose_before %in% c(5, 6, 7, 8, 9, 10, ndose)) |>
+  tidyr::pivot_wider(names_from = reading, values_from = rmse) |>
+  dplyr::rename("Trough before dose" = dose_before) |>
+  knitr::kable(digits = 1, caption = "RMSE (pp) against the 70 Figure 4 points.")
+```
+
+With omega read as the SD of eta and the trough read just before the 8th
+dose (84 h after the first), the simulated probabilities reproduce Figure 4
+to within the digitising error; the variance reading, or a true steady-state
+trough, does not. The 84-h trough is used below.
+
+```{r scan-assert}
+rmse_at <- function(reading, k) scan$rmse[scan$reading == reading & scan$dose_before == k]
+r_sd_8 <- rmse_at("omega = SD (0.303)", 8)
+r_sd_ss <- rmse_at("omega = SD (0.303)", ndose)
+r_var_best <- min(scan$rmse[scan$reading == "omega = variance (SD 0.550)"])
+# Deterministic quantile cohort: no Monte Carlo noise enters these numbers.
+# The variance reading misses by more than 10 pp at every trough time.
+stopifnot(
+  length(r_sd_8) == 1, length(r_sd_ss) == 1,
+  r_sd_8 < 4,
+  r_sd_ss > 2 * r_sd_8,
+  r_var_best > 10
+)
+```
+
+```{r fig4, fig.cap = "Simulated probability of a 5-15 ng/mL trough (84 h) against body weight, by daily dose (lines), with the digitised Figure 4 points. Replicates Figure 4 of Chen 2021b."}
+pta84 <- filter(pta_sd, dose_before == 8)
+ggplot(pta84, aes(WT, sim_pta, colour = factor(sprintf("%.2f", dose)))) +
+  geom_line() +
+  geom_point(data = published, aes(y = pub_pta), shape = 1) +
+  geom_vline(xintercept = 24.5, linetype = "dashed", colour = "grey50") +
+  labs(x = "Weight (kg)", y = "Probability (%)", colour = "Dose (mg/kg/day)")
+```
+
+# Probability of exceeding 15 ng/mL (Figure 5)
+
+```{r fig5}
+fig5 <- tibble::tribble(
+  ~dose, ~WT, ~pub_over,
+  0.10, 5, 16, 0.10, 10, 33, 0.10, 20, 52.5, 0.10, 30, 66, 0.10, 40, 74.5, 0.10, 50, 80.3, 0.10, 60, 84.3,
+  0.09, 5, 10, 0.09, 10, 22, 0.09, 20, 39.3, 0.09, 30, 51.3, 0.09, 40, 61.3, 0.09, 50, 67.5, 0.09, 60, 74,
+  0.08, 10, 12, 0.08, 20, 26, 0.08, 30, 36, 0.08, 40, 44.8, 0.08, 50, 51, 0.08, 60, 57.3,
+  0.07, 20, 12.8, 0.07, 30, 19.8, 0.07, 40, 26.7, 0.07, 50, 33, 0.07, 60, 37.3
+)
+cmp5 <- inner_join(fig5, pta84, by = c("dose", "WT")) |>
+  mutate(diff_pp = sim_over - pub_over)
+
+cmp5 |>
+  mutate(dose = sprintf("%.2f", dose)) |>
+  select(dose, WT, pub_over, sim_over, diff_pp) |>
+  dplyr::rename(
+    "Dose (mg/kg/day)" = dose, "Weight (kg)" = WT,
+    "Figure 5 (%)" = pub_over, "Simulated (%)" = sim_over,
+    "Difference (pp)" = diff_pp
+  ) |>
+  knitr::kable(digits = 1, caption = "Probability that the 84-h trough exceeds 15 ng/mL: digitised Figure 5 vs simulation.")
+
+stopifnot(
+  abs(median(cmp5$diff_pp)) < 3,
+  quantile(abs(cmp5$diff_pp), 0.9) < 5
+)
+```
+
+# Simulated trough distributions (Figure 3)
+
+```{r fig3, fig.height = 6, fig.cap = "Simulated 84-h troughs by body weight for each daily dose (200 children per weight). Dashed lines: 5-15 ng/mL window. Replicates Figure 3 of Chen 2021b."}
+tr84 <- filter(troughs_sd, dose_before == 8)
+tidyr::expand_grid(tr84, dose = doses_mgkg) |>
+  mutate(Ctrough = Cc * dose / ref_dose, dose = sprintf("%.2f mg/kg/day", dose)) |>
+  ggplot(aes(factor(WT), Ctrough)) +
+  geom_boxplot(outlier.size = 0.3) +
+  geom_hline(yintercept = c(5, 15), linetype = "dashed", colour = "red") +
+  facet_wrap(~dose, scales = "free_y", ncol = 5) +
+  labs(x = "Weight (kg)", y = "Trough sirolimus (ng/mL)")
+```
+
+At 0.05 mg/kg/day and 20 kg the Figure 3E box spans roughly 6.3-9.4 ng/mL
+(median about 7.8 ng/mL).
+
+```{r fig3-check}
+f3 <- tr84 |>
+  filter(WT == 20) |>
+  mutate(Ctrough = Cc * 0.05 / ref_dose) |>
+  summarise(
+    q25 = quantile(Ctrough, 0.25), med = median(Ctrough),
+    q75 = quantile(Ctrough, 0.75)
+  )
+knitr::kable(f3, digits = 2, caption = "Simulated 84-h trough quartiles at 20 kg, 0.05 mg/kg/day (ng/mL).")
+stopifnot(
+  abs(f3$med / 7.8 - 1) < 0.10,
+  abs(log(f3$q75 / f3$q25) / log(9.4 / 6.3) - 1) < 0.15
+)
+```
+
+# Initial dose recommendations (Table 3)
+
+Table 3 gives, for each weight band, the recommended dose and the ranges of
+the probability of reaching the window and of exceeding 15 ng/mL across the
+band. The simulated probability of reaching the window agrees with the
+published ranges to within about 2 pp. The simulated probability of
+exceeding 15 ng/mL at 0.05 mg/kg/day for 30-60 kg (1.0-4.5%) runs 1-2 pp
+above the published 0.045-2.6%; these are the extreme upper tail of the
+trough distribution, where the 200-quantile cohort resolves only 0.5 pp and
+the paper's 1,000 random children per weight carry Monte Carlo noise of
+similar size.
+
+```{r table3}
+table3 <- tibble::tribble(
+  ~band,       ~WT, ~dose, ~pub_range,  ~pub_over,
+  "5-10 kg",     5,  0.07, "85.2-89.4", "1.0-4.7",
+  "5-10 kg",    10,  0.07, "85.2-89.4", "1.0-4.7",
+  "10-24.5 kg", 10,  0.06, "88.3-92.3", "0.3-4.91",
+  "10-24.5 kg", 20,  0.06, "88.3-92.3", "0.3-4.91",
+  "24.5-60 kg", 30,  0.05, "91.1-96.1", "0.045-2.6",
+  "24.5-60 kg", 40,  0.05, "91.1-96.1", "0.045-2.6",
+  "24.5-60 kg", 50,  0.05, "91.1-96.1", "0.045-2.6",
+  "24.5-60 kg", 60,  0.05, "91.1-96.1", "0.045-2.6"
+)
+rec <- left_join(table3, pta84, by = c("WT", "dose"))
+rec |>
+  mutate(dose = sprintf("%.2f", dose)) |>
+  select(band, WT, dose, pub_range, sim_pta, pub_over, sim_over) |>
+  dplyr::rename(
+    "Weight band" = band, "Weight (kg)" = WT, "Dose (mg/kg/day)" = dose,
+    "Table 3 P(target) (%)" = pub_range, "Simulated P(target) (%)" = sim_pta,
+    "Table 3 P(>15 ng/mL) (%)" = pub_over,
+    "Simulated P(>15 ng/mL) (%)" = sim_over
+  ) |>
+  knitr::kable(digits = 1, caption = "Table 3 doses evaluated with the model (84-h trough).")
+
+# Every recommended dose reaches the window with high probability and stays
+# below the paper's 5% safety limit for exceeding 15 ng/mL.
+stopifnot(nrow(rec) == 8, all(rec$sim_pta > 80), all(rec$sim_over < 6))
+```
+
+# PKNCA validation
+
+The paper reports no NCA. As a structural check, typical-value children at 5,
+10, 20, 40 and 60 kg receive 0.05 mg/kg/day as 0.025 mg/kg every 12 h for 14
+days. PKNCA computes the AUC over the last dosing interval, which at steady
+state must equal the closed form `Dose / (CL/F)`.
+
+```{r pknca}
+nca_wt <- c(5, 10, 20, 40, 60)
+tlast <- (ndose - 1) * tau
+ev_nca <- lapply(seq_along(nca_wt), function(i) {
+  w <- nca_wt[i]
+  dose <- tibble(time = tau * (seq_len(ndose) - 1), amt = 0.025 * w, evid = 1L, cmt = "depot")
+  obs <- tibble(
+    time = tlast + c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12),
+    amt = 0, evid = 0L, cmt = "central"
+  )
+  bind_rows(dose, obs) |>
+    mutate(id = i, WT = w, treatment = sprintf("%g kg", w))
+}) |>
+  bind_rows() |>
+  arrange(id, time, desc(evid))
+
+sim_nca <- solve_typ(ev_nca, keep = c("WT", "treatment"))
+
+conc <- sim_nca |>
+  filter(!is.na(Cc), time >= tlast) |>
+  select(id, time, Cc, treatment)
+doses <- ev_nca |>
+  filter(evid == 1, time == tlast) |>
+  select(id, time, amt, treatment)
+
+o_conc <- PKNCAconc(conc, Cc ~ time | treatment + id)
+o_dose <- PKNCAdose(doses, amt ~ time | treatment + id)
+intervals <- data.frame(start = tlast, end = tlast + tau, auclast = TRUE, cmax = TRUE, cmin = TRUE, tmax = TRUE)
+nca_res <- pk.nca(PKNCAdata(o_conc, o_dose, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  mutate(
+    WT = as.numeric(sub(" kg", "", treatment)),
+    auc_closed = 1000 * 0.025 * WT / (11.3 * (WT / 70)^0.75)
+  ) |>
+  arrange(WT)
+
+nca_wide |>
+  select(treatment, auclast, auc_closed, cmax, tmax, cmin) |>
+  dplyr::rename(
+    "Group" = treatment, "AUCtau (PKNCA, ng*h/mL)" = auclast,
+    "Dose/(CL/F) (ng*h/mL)" = auc_closed, "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax, "Cmin (ng/mL)" = cmin
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value steady-state NCA, 0.025 mg/kg every 12 h.")
+
+# Same typical-value parameters on both sides: the only difference is
+# trapezoidal error over a smooth 13-point interval, so a tight bound applies.
+stopifnot(nrow(nca_wide) == 5, all(abs(nca_wide$auclast / nca_wide$auc_closed - 1) < 0.02))
+```
+
+# Assumptions and deviations
+
+* **IIV scale.** Table 2 prints "omega CL/F 0.303 (13.7%)" without saying
+  whether 0.303 is a variance or an SD; the 13.7% is not explained and matches
+  neither reading as a CV (it may be the eta shrinkage). The SD reading (eta
+  variance 0.091809) reproduces Figure 4 (RMSE about 2 pp), the Figure 5
+  upper-limit curves and the Figure 3E interquartile spread; the variance
+  reading misses Figure 4 by more than 10 pp at every trough time. The same
+  convention holds for this group's other pediatric TDM models (e.g.
+  `Chen_2021_sirolimus`).
+* **Residual error scale.** sigma 1 = 3.578 (additive) is taken as an SD in
+  ng/mL, consistent with the SD convention established for omega. The paper
+  offers no independent check. The dose-simulation figures are reproduced by
+  the individual predictions without residual error (the Figure 3 boxes have
+  no values at or below zero, which an additive SD of 3.6 ng/mL would
+  produce).
+* **Trough time.** The paper's simulation does not state when the trough was
+  read. The trough just before the 8th 12-hourly dose (84 h) reproduces
+  Figure 4; a true steady-state trough raises the RMSE about fourfold. The
+  84-h trough is used for all target-attainment comparisons here.
+* **Digitised figures.** Figure 4 and Figure 5 values were digitised by the
+  maintainers from the published images (about +/-1 pp reading error).
+* **Linear dose scaling.** Each child is simulated at 0.01 mg/kg/day and the
+  trough at higher doses is obtained by proportional scaling. This is exact
+  for the linear model without residual error, and uses the same children
+  across doses rather than an independent cohort per dose as in the paper.
+* **Deterministic cohort.** The paper's 1,000 random children per weight are
+  replaced by 200 equally spaced normal quantiles of eta, which removes Monte
+  Carlo noise from the comparison.
+* **Bootstrap intervals.** Table 2 prints bootstrap 95% intervals of (0.7,
+  13.4) for CL/F and (1, 648) for V/F, which are very wide for estimates with
+  SE 9.5% and 41.8%. They do not enter the model.
+* **Fixed ka** is inherited from the group's earlier sirolimus model (Wang
+  2020) and is not identifiable from trough-only data.
+* The body-weight reference (70 kg) is above the observed range (4-54 kg);
+  the typical CL/F of 11.3 L/h is therefore an adult-equivalent value.

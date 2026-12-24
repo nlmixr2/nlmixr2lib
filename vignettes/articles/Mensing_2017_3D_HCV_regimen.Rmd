@@ -25,9 +25,9 @@ virus (HCV) genotype 1 infection:
 
 * `Mensing_2017_paritaprevir`  - one-compartment with absorption lag time
 * `Mensing_2017_ombitasvir`    - one-compartment
-* `Mensing_2017_dasabuvir`     - two-compartment
-* `Mensing_2017_ritonavir`     - one-compartment (pharmacokinetic enhancer)
-* `Mensing_2017_ribavirin`     - two-compartment
+* `Mensing_2017_dasabuvir`     - two-compartment (with baseline `CRCL` on `CL/F`)
+* `Mensing_2017_ritonavir`     - one-compartment (pharmacokinetic enhancer, with baseline `CRCL` on `CL/F`)
+* `Mensing_2017_ribavirin`     - two-compartment (with baseline `CRCL` on `CL/F`)
 
 All models were fit using NONMEM 7.3 with FOCE-INT, separately per drug. The
 authors describe the regimen as 3D (three direct-acting antivirals:
@@ -67,19 +67,26 @@ column).
 # Source trace
 
 Per-drug structural parameters and inter-individual variability are reported in
-Mensing 2017 Table 3 with 95% bootstrap confidence intervals (500 replicates).
-Significant covariates per drug are listed but their numeric coefficient point
-estimates are not published; only Figure 2 graphical exposure-ratio forest plots
-are reported. The implemented models therefore encode only structural typical
-values (see Assumptions and deviations).
+Mensing 2017 Table 3 (p. 535) with 95% bootstrap confidence intervals (500
+replicates). Continuous covariates enter multiplicatively via the normalized
+power model `(X_i / X_REF)^theta_x` (Methods, p. 531). Table 3 lists the
+significant covariates retained per drug without printing their numerical
+coefficients; Figure 2 (p. 536) prints 2-decimal steady-state exposure ratios
+(`Cmax,ss` and `AUC24,ss` with 95% CIs). For the three models where baseline
+creatinine clearance (`CRCL`) enters `CL/F` only (dasabuvir, ritonavir,
+ribavirin), the `e_crcl_cl` power exponents are back-solved by the maintainers
+from Figure 2's printed `AUC24,ss` ratios at `CrCL = 75 mL/min` and encoded in
+each model file (see Assumptions and deviations / Errata). The remaining
+covariates whose coefficients are unpublished remain documented in
+`covariatesDataExcluded`.
 
-| Drug          | Compartments | ka (1/day)   | CL/F (L/day)        | Vc/F (L)             | Q/F (L/day)    | Vp/F (L)         | Residual error           |
-|---------------|--------------|--------------|---------------------|----------------------|----------------|------------------|--------------------------|
-| Paritaprevir  | 1, with lag  | 1.74 (fixed) | 1580 (1450, 1710)   | 16.7 (11.8, 22.6)    | -              | -                | additive on log-transformed: sigma^2 = 1.14 (1.09, 1.20) |
-| Ombitasvir    | 1            | 1.08 (1.01, 1.14) | 453 (441, 467) | 50.1 (44.9, 55.8)   | -              | -                | prop. 0.107 + add. 2.4e-5  |
-| Dasabuvir     | 2            | 4.61 (3.99, 5.45) | 1150 (1100, 1200) | 110 (93.3, 133) | 182 (111, 295) | 286 (190, 408)  | prop. 0.260 + add. 4.0e-3  |
-| Ritonavir     | 1            | 2.32 (1.47, 2.77) | 439 (369, 554) | 21.5 (6.85, 43.9) | -              | -                | prop. 0.533 + add. 4e-6    |
-| Ribavirin     | 2            | 21.3 (18.7, 24.1) | 427 (419, 436) | 1100 (983, 1230) | 877 (791, 977) | 3230 (3070, 3380) | prop. 0.0170 + add. 0.0390 |
+| Drug          | Compartments | ka (1/day)   | CL/F (L/day)        | Vc/F (L)             | Q/F (L/day)    | Vp/F (L)         | `e_crcl_cl` (ref CrCL)       | Residual error           |
+|---------------|--------------|--------------|---------------------|----------------------|----------------|------------------|------------------------------|--------------------------|
+| Paritaprevir  | 1, with lag  | 1.74 (fixed) | 1580 (1450, 1710)   | 16.7 (11.8, 22.6)    | -              | -                | - (not retained)             | additive on log-transformed: sigma^2 = 1.14 (1.09, 1.20) |
+| Ombitasvir    | 1            | 1.08 (1.01, 1.14) | 453 (441, 467) | 50.1 (44.9, 55.8)   | -              | -                | - (not retained)             | prop. 0.107 + add. 2.4e-5  |
+| Dasabuvir     | 2            | 4.61 (3.99, 5.45) | 1150 (1100, 1200) | 110 (93.3, 133) | 182 (111, 295) | 286 (190, 408)  | 0.2354 (104 mL/min, Fig. 2)  | prop. 0.260 + add. 4.0e-3  |
+| Ritonavir     | 1            | 2.32 (1.47, 2.77) | 439 (369, 554) | 21.5 (6.85, 43.9) | -              | -                | 0.3467 (104 mL/min, Fig. 2)  | prop. 0.533 + add. 4e-6    |
+| Ribavirin     | 2            | 21.3 (18.7, 24.1) | 427 (419, 436) | 1100 (983, 1230) | 877 (791, 977) | 3230 (3070, 3380) | 0.2287 (105 mL/min, Fig. 2)  | prop. 0.0170 + add. 0.0390 |
 
 Paritaprevir also carries a fixed absorption lag time ALAG = 0.0400 day (0.96 h)
 per Table 3. Ribavirin reports a shared IIV on Vc/F + Vp/F of 0.197 (0.171,
@@ -90,18 +97,18 @@ correlation coefficient.
 # Steady-state simulations
 
 Each drug is simulated as a typical-value steady-state profile at its labelled
-dose for the 3D + ribavirin regimen. All five drugs share a 14-day pre-dosing
-horizon to reach steady state; the last 24 h of the simulation is analyzed with
-PKNCA. Ribavirin is shown over a 12 h dosing interval since it is administered
-twice daily. Plasma concentrations are reported in ng/mL to match the paper's
+dose for the 3D + ribavirin regimen, with `CRCL` set to each model's reference
+value (`104 mL/min` for dasabuvir and ritonavir; `105 mL/min` for ribavirin).
+The DAA and ritonavir models use a 14-day pre-dosing horizon and ribavirin uses
+a 90-day horizon to reach steady state; the last dosing interval is analyzed
+with PKNCA. Plasma concentrations are reported in ng/mL to match the paper's
 Figure 1 axes (the models internally use ug/mL = mg/L).
 
 ```{r build-event-helper}
-# Build a steady-state event table with `n_subj` subjects (using one ID per
-# typical-value subject is sufficient for the rxode2::zeroRe pipeline used
-# below; the zeroRe call removes between-subject variability so the same ID
-# would give the same prediction).
-build_events <- function(dose_mg, tau_day, dur_days = 14, dt_obs = 0.5/24) {
+# Build a steady-state event table with one typical-value subject (zeroRe
+# removes between-subject variability). Pass crcl for models that take CRCL.
+build_events <- function(dose_mg, tau_day, dur_days = 14, dt_obs = 0.5/24,
+                         crcl = NULL) {
   # tau_day  -- dosing interval in days (1 = QD, 0.5 = BID)
   # dt_obs   -- observation grid in days; default 0.5 h
   n_doses <- ceiling(dur_days / tau_day)
@@ -122,7 +129,11 @@ build_events <- function(dose_mg, tau_day, dur_days = 14, dt_obs = 0.5/24) {
     amt  = NA_real_,
     cmt  = "central"
   )
-  dplyr::bind_rows(doses, obs) |> dplyr::arrange(time, dplyr::desc(evid))
+  ev <- dplyr::bind_rows(doses, obs) |> dplyr::arrange(time, dplyr::desc(evid))
+  if (!is.null(crcl) && !is.na(crcl)) {
+    ev$CRCL <- crcl
+  }
+  ev
 }
 ```
 
@@ -132,12 +143,12 @@ build_events <- function(dose_mg, tau_day, dur_days = 14, dt_obs = 0.5/24) {
 # of its multi-week terminal-phase distribution kinetics (Vp/F = 3230 L vs
 # Vc/F = 1100 L).
 drug_specs <- tibble::tribble(
-  ~drug,         ~dose_mg, ~tau_day, ~daily_dose_mg, ~dur_days,
-  "paritaprevir", 150,     1.0,      150,            14,
-  "ombitasvir",    25,     1.0,       25,            14,
-  "ritonavir",    100,     1.0,      100,            14,
-  "dasabuvir",    250,     0.5,      500,            14,
-  "ribavirin",    600,     0.5,     1200,            60    # 1200 mg/day for body weight >= 75 kg
+  ~drug,         ~dose_mg, ~tau_day, ~daily_dose_mg, ~dur_days, ~ref_crcl,
+  "paritaprevir", 150,     1.0,      150,            14,        NA_real_,
+  "ombitasvir",    25,     1.0,       25,            14,        NA_real_,
+  "ritonavir",    100,     1.0,      100,            14,        104,
+  "dasabuvir",    250,     0.5,      500,            14,        104,
+  "ribavirin",    600,     0.5,     1200,            90,        105    # 1200 mg/day for body weight >= 75 kg
 )
 
 sims <- list()
@@ -145,7 +156,8 @@ for (i in seq_len(nrow(drug_specs))) {
   drug <- drug_specs$drug[i]
   events <- build_events(dose_mg  = drug_specs$dose_mg[i],
                          tau_day  = drug_specs$tau_day[i],
-                         dur_days = drug_specs$dur_days[i])
+                         dur_days = drug_specs$dur_days[i],
+                         crcl     = drug_specs$ref_crcl[i])
   mod <- rxode2::rxode(readModelDb(paste0("Mensing_2017_", drug)))
   mod_typ <- rxode2::zeroRe(mod)
   sim <- rxode2::rxSolve(mod_typ, events = events) |> as.data.frame()
@@ -173,7 +185,7 @@ The figure axes are labelled "mg/mL" but per the rest of the paper (LLOQs in
 ng/mL, units$concentration parameter conversion) these are almost certainly
 ug/mL = mg/L; ng/mL is the consistent reporting unit and the
 publication-graphical axis label appears to be a typo. The simulation below
-plots the last 24 h of the 14-day typical-value trajectory.
+plots the last dosing interval of each typical-value trajectory.
 
 ```{r fig1-overlay, fig.width = 7, fig.height = 5, warning = FALSE}
 # Pick the last full 24-h or 12-h window from the simulation
@@ -199,7 +211,7 @@ ggplot(plot_df, aes(t_in_window_h, Cc_ng_per_mL)) +
   scale_y_log10() +
   labs(x = "Time after last dose (h)", y = "Cc (ng/mL)",
        title = "Steady-state typical-value profiles per drug",
-       caption = "Last dosing interval of a 14-day typical-value simulation. Replicates the shape of Mensing 2017 Figure 1.") +
+       caption = "Last dosing interval of a steady-state typical-value simulation at reference CRCL. Replicates the shape of Mensing 2017 Figure 1.") +
   theme_minimal()
 ```
 
@@ -257,9 +269,9 @@ nca_results <- list()
 for (i in seq_len(nrow(drug_specs))) {
   drug <- drug_specs$drug[i]
   nca_results[[drug]] <- nca_one_drug(
-    sim       = sims[[drug]],
-    dose_mg   = drug_specs$dose_mg[i],
-    tau_day   = drug_specs$tau_day[i],
+    sim        = sims[[drug]],
+    dose_mg    = drug_specs$dose_mg[i],
+    tau_day    = drug_specs$tau_day[i],
     drug_label = drug
   )
 }
@@ -270,7 +282,7 @@ nca_wide <- nca_all |>
   tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
 
 knitr::kable(nca_wide,
-             caption = "Steady-state NCA per drug over one dosing interval (units: ug/mL for Cmax/Cav/Ctau, ug*day/mL for AUC, day for time).",
+             caption = "Steady-state NCA per drug over one dosing interval at reference CRCL (units: ug/mL for Cmax/Cav, ug*day/mL for AUC, day for time).",
              digits = 4)
 ```
 
@@ -308,30 +320,166 @@ knitr::kable(auc_check,
 ```
 
 Each row's `pct_difference` should be close to 0 because the steady-state
-relationship Dose = CL/F * AUC0-tau,ss must hold at convergence. Larger
-deviations would point to either a transcription error in CL/F or an
-incomplete-burn-in (the 14-day horizon not actually reaching steady state for a
-slowly-eliminated drug; ribavirin in particular has a multi-week
-distribution-phase half-life).
+relationship Dose = CL/F * AUC0-tau,ss must hold at convergence.
+
+## Replicate Figure 2 (creatinine clearance exposure ratios)
+
+Mensing 2017 Figure 2 (p. 536) reports model-derived steady-state `Cmax,ss` and
+`AUC24,ss` ratios at `CrCL = 75 mL/min` and `CrCL = 105 mL/min` relative to the
+reference `CrCL` (`104 mL/min` for dasabuvir and ritonavir; `105 mL/min` for
+ribavirin). Because `e_crcl_cl` was back-solved solely from the `AUC24,ss`
+ratio at `75 mL/min`, the simulated `Cmax,ss` ratio provides an independent
+check of each model's full ODE dynamics against Figure 2.
+
+```{r fig2-crcl-check, fig.width = 7, fig.height = 4, warning = FALSE, message = FALSE}
+fig2_crcl_pub <- tibble::tribble(
+  ~drug,       ~crcl, ~metric,   ~pub_ratio, ~pub_lo, ~pub_hi,
+  "dasabuvir",  75,   "cmax",    1.06,       1.04,    1.08,
+  "dasabuvir",  75,   "auclast", 1.08,       1.06,    1.10,
+  "dasabuvir", 105,   "cmax",    1.00,       1.00,    1.00,
+  "dasabuvir", 105,   "auclast", 1.00,       1.00,    1.00,
+  "ritonavir",  75,   "cmax",    1.10,       1.05,    1.17,
+  "ritonavir",  75,   "auclast", 1.12,       1.06,    1.20,
+  "ritonavir", 105,   "cmax",    1.00,       0.91,    1.10,
+  "ritonavir", 105,   "auclast", 1.00,       0.89,    1.12,
+  "ribavirin",  75,   "cmax",    1.08,       1.07,    1.09,
+  "ribavirin",  75,   "auclast", 1.08,       1.07,    1.09,
+  "ribavirin", 105,   "cmax",    1.00,       1.00,    1.00,
+  "ribavirin", 105,   "auclast", 1.00,       1.00,    1.00
+)
+
+crcl_specs <- drug_specs |> dplyr::filter(!is.na(ref_crcl))
+crcl_rows <- list()
+
+for (i in seq_len(nrow(crcl_specs))) {
+  drug <- crcl_specs$drug[i]
+  ref_val <- crcl_specs$ref_crcl[i]
+  mod_typ <- rxode2::zeroRe(rxode2::rxode(readModelDb(paste0("Mensing_2017_", drug))))
+
+  nca_at <- function(crcl_val) {
+    ev <- build_events(
+      dose_mg  = crcl_specs$dose_mg[i],
+      tau_day  = crcl_specs$tau_day[i],
+      dur_days = crcl_specs$dur_days[i],
+      dt_obs   = 0.25 / 24,
+      crcl     = crcl_val
+    )
+    sim_i <- rxode2::rxSolve(mod_typ, events = ev) |> as.data.frame()
+    sim_i$id <- 1L
+    nca_i <- nca_one_drug(sim_i, crcl_specs$dose_mg[i], crcl_specs$tau_day[i], drug)
+    stats::setNames(nca_i$PPORRES, nca_i$PPTESTCD)
+  }
+
+  ref_nca <- nca_at(ref_val)
+  for (crcl_val in c(75, 105)) {
+    test_nca <- nca_at(crcl_val)
+    crcl_rows[[paste(drug, crcl_val)]] <- tibble::tibble(
+      drug      = drug,
+      crcl      = crcl_val,
+      ref_crcl  = ref_val,
+      metric    = c("cmax", "auclast"),
+      sim_ratio = c(test_nca[["cmax"]] / ref_nca[["cmax"]],
+                    test_nca[["auclast"]] / ref_nca[["auclast"]])
+    )
+  }
+}
+
+crcl_cmp <- dplyr::bind_rows(crcl_rows) |>
+  dplyr::left_join(fig2_crcl_pub, by = c("drug", "crcl", "metric")) |>
+  dplyr::mutate(
+    metric_label = ifelse(metric == "cmax", "Cmax,ss", "AUC24,ss"),
+    abs_diff     = abs(sim_ratio - pub_ratio)
+  )
+
+# Deterministic typical-value check: every simulated ratio rounds to the exact
+# 2-decimal value printed in Mensing 2017 Figure 2 (within +/-0.005).
+stopifnot(all(crcl_cmp$abs_diff < 0.005))
+
+knitr::kable(
+  crcl_cmp |>
+    dplyr::select(drug, crcl, ref_crcl, metric_label, sim_ratio, pub_ratio,
+                  pub_lo, pub_hi, abs_diff),
+  col.names = c("Drug", "CrCL (mL/min)", "Ref CrCL", "Metric",
+                "Simulated ratio", "Figure 2 ratio", "95% CI low",
+                "95% CI high", "|Diff|"),
+  caption = "Simulated steady-state exposure ratios vs Mensing 2017 Figure 2 (p. 536). AUC24,ss ratio equals AUC0-tau,ss ratio for linear PK.",
+  digits = 4
+)
+
+ggplot(crcl_cmp, aes(y = interaction(metric_label, paste0("CrCL=", crcl), sep = " | "))) +
+  geom_vline(xintercept = 1, linetype = "dashed", colour = "grey50") +
+  geom_errorbarh(aes(xmin = pub_lo, xmax = pub_hi), height = 0.2, colour = "grey40") +
+  geom_point(aes(x = pub_ratio, shape = "Published (Fig. 2)"), size = 2.6, colour = "grey20") +
+  geom_point(aes(x = sim_ratio, shape = "Simulated"), size = 2.6, colour = "#0072B2") +
+  facet_wrap(~drug, ncol = 1) +
+  scale_shape_manual(values = c("Published (Fig. 2)" = 16, "Simulated" = 17)) +
+  labs(
+    x = "Steady-state exposure ratio vs reference CrCL",
+    y = NULL,
+    shape = NULL,
+    title = "Creatinine clearance covariate check against Mensing 2017 Figure 2",
+    caption = "Error bars: published 95% CIs from Mensing 2017 Figure 2. Replicates Figure 2 CrCL rows for dasabuvir, ritonavir, and ribavirin."
+  ) +
+  theme_minimal()
+```
 
 # Assumptions and deviations
 
-* **Covariate coefficients omitted.** Mensing 2017's final models retain
-  several significant covariates per drug on CL/F and Vc/F (per Table 3):
+## Errata and back-solved creatinine clearance exponents
+
+* **Back-solved `CRCL` power exponents on `CL/F` (dasabuvir, ritonavir,
+  ribavirin).** Mensing 2017 Methods (p. 531) specifies the continuous-covariate
+  power model `theta_TV = theta_REF * (X_i / X_REF)^theta_x`, and Table 3
+  (p. 535) retains baseline creatinine clearance (`CrCL`) on `CL/F` only for
+  dasabuvir, ritonavir, and ribavirin, but neither Table 3 nor the named
+  Supporting Information tables (S1-S5 contain only covariate P-values per
+  p. 539) print numerical covariate coefficients. Because all three models are
+  linear and `CrCL` enters `CL/F` only, steady-state `AUC24,ss` satisfies
+  `AUC24,ss(CrCL) / AUC24,ss(CrCL_ref) = (CrCL_ref / CrCL)^e_crcl_cl`, so the
+  maintainers back-solved `e_crcl_cl = log(AUC_ratio) / log(CrCL_ref / CrCL)`
+  from the 2-decimal `AUC24,ss` ratios printed in Figure 2 (p. 536) at
+  `CrCL = 75 mL/min`:
+  - `Mensing_2017_dasabuvir`: `AUC24,ss` ratio `1.08` (95% CI `1.06-1.10`) vs
+    ref `104 mL/min` -> `e_crcl_cl = 0.2354` (rounding band `[0.2212, 0.2496]`,
+    `+/-0.014`); independently predicts `Cmax,ss` ratio `1.060` (Figure 2:
+    `1.06`).
+  - `Mensing_2017_ritonavir`: `AUC24,ss` ratio `1.12` (95% CI `1.06-1.20`) vs
+    ref `104 mL/min` -> `e_crcl_cl = 0.3467` (rounding band `[0.3330, 0.3603]`,
+    `+/-0.014`); independently predicts `Cmax,ss` ratio `1.098` (Figure 2:
+    `1.10`).
+  - `Mensing_2017_ribavirin`: `AUC24,ss` ratio `1.08` (95% CI `1.07-1.09`) vs
+    ref `105 mL/min` -> `e_crcl_cl = 0.2287` (rounding band `[0.2149, 0.2425]`,
+    `+/-0.014`); independently predicts `Cmax,ss` ratio `1.075` (Figure 2:
+    `1.08`).
+  These back-solved values are flagged for author confirmation of the exact
+  Table 3 estimates.
+* **Ribavirin reference `CrCL` discrepancy and Table 2 unit misprint.** Mensing
+  2017 Results (p. 534) and the Figure 2 caption (p. 536) state `105 mL/min` as
+  the ribavirin dataset reference `CrCL`, and Figure 2's `CrCL = 105 mL/min`
+  row prints `1.00 (1.00 - 1.00)` with a zero-width CI, confirming that
+  `105 mL/min` was the normalization anchor used in Figure 2. By contrast,
+  Table 2 (p. 533) lists the ribavirin dataset median baseline `CrCL` as
+  `111.2` (range `37.0-241.0`) and misprints the `CrCL` unit as `mg dl^-1`
+  instead of `mL/min` for both cohorts. `Mensing_2017_ribavirin` uses the
+  `105 mL/min` reference consistent with Results and Figure 2.
+* **Figure 2 caption typo (`115` vs `105 mL/min`).** The Figure 2 caption
+  (p. 536) states that `CrCL` was plotted for `75 ml min^-1` and
+  `115 ml min^-1`, whereas the plotted forest-plot panels for dasabuvir,
+  ritonavir, and ribavirin all label the upper row `CrCL = 105 mL/min` with
+  ratio `1.00`.
+
+## Other structural deviations and notes
+
+* **Other covariate coefficients omitted.** Beyond `CRCL` in dasabuvir,
+  ritonavir, and ribavirin, Mensing 2017's final models retain several
+  significant covariates per drug on `CL/F` and `Vc/F` / `Vp/F` (Table 3):
   paritaprevir (cirrhosis, sex, age, opioid use, antidiabetic use), ombitasvir
-  (cirrhosis, sex, age, weight), dasabuvir (cirrhosis, sex, CrCL, weight, age),
-  ritonavir (sex, CrCL, HCV genotype), ribavirin (cirrhosis, sex, CrCL). The
-  paper publishes only Figure 2 exposure-ratio forest plots (with 95% CIs) for
-  each covariate; coefficient point estimates are not reported in the main
-  article or in the named supplementary tables (S1-S5 contain only P-values per
-  the Supporting Information index). The implemented models are therefore the
-  structural typical-value models without covariate effects. The retained
-  covariates per drug are documented in each model's `covariatesDataExcluded`
-  list to preserve the provenance. Users who need the covariate-corrected model
-  must back-derive the coefficients from Figure 2 (binary covariates: one
-  exposure ratio gives one coefficient; continuous covariates: two exposure
-  ratios at two values give two equations for the power exponents on CL/F and
-  Vc/F).
+  (cirrhosis, sex, age, weight), dasabuvir (cirrhosis, sex, weight, age),
+  ritonavir (sex, HCV genotype), ribavirin (cirrhosis, sex). Their numeric
+  coefficient point estimates are not published in Table 3 or Tables S1-S5, and
+  co-occurring volume covariates cannot be uniquely separated between `Vc/F` and
+  `Vp/F` from Figure 2 alone. These retained covariates remain documented in
+  each model's `covariatesDataExcluded` list.
 * **Ribavirin correlated IIV not encoded.** Mensing 2017 Results states
   "correlated IIV on CL/F and Vc/Vp" for ribavirin but Table 3 does not list
   the correlation value. The model encodes the random effects as independent.

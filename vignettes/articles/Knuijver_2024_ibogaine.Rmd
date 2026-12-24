@@ -1,0 +1,369 @@
+---
+title: "Ibogaine, noribogaine and QTc (Knuijver 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ibogaine, noribogaine and QTc (Knuijver 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Knuijver_2024_ibogaine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Knuijver_2024_ibogaine"))$description`
+* Article: <https://doi.org/10.1177/02698811241237873> (open access, PMC11102648)
+
+Ibogaine is an indole alkaloid investigated for opioid detoxification. CYP2D6
+O-demethylates it to noribogaine, which is then glucuronidated. Knuijver 2024
+fitted all three analytes jointly in NONMEM 7.4.3 after a single oral dose of
+10 mg/kg ibogaine hydrochloride. Because neither the absorbed fraction nor the
+metabolised fractions are identifiable from plasma data alone, the authors
+assumed 100% bioavailability and complete molar conversion at each step, so the
+estimated clearances and volumes are relative to those unknown fractions
+(Supplemental Material, "Structural pharmacokinetic model"). The second step of
+the analysis related QTcF to the model-predicted ibogaine concentration with a
+direct-effect Emax model.
+
+The paper's other PD endpoints (SARA ataxia score, and the OOWS / SOWS opioid
+withdrawal scales) were analysed by Spearman correlation only (Figure 3;
+Supplemental Table S4). No model was fitted to them, so nothing about them is
+packaged here.
+
+# Population
+
+Fourteen adults with opioid use disorder (12 men, 2 women; median age 48 years,
+IQR 44-51) on methadone (12) or buprenorphine (2) maintenance were admitted and
+converted to oral morphine (median 124 mg per 24 h) over 8 days, then received
+a single oral dose of 10 mg/kg ibogaine hydrochloride in yoghurt 4.5 h after
+the last morphine dose and 20 mg metoclopramide before it (Table 1; Methods).
+Plasma ibogaine, noribogaine and noribogaine glucuronide were sampled before
+dosing, hourly from 1 to 12 h, and at 24 h; ECGs were recorded every 30 min for
+12 h (386 QTcF values). Body weight was not reported. The CYP2D6 activity score
+of every participant is listed in Supplemental Table S1: 0 (n = 1), 0.5 (1),
+1 (6), 1.5 (3), 2 (2) and 3 (1).
+
+# Source trace
+
+| Model element | Value | Source location |
+|---|---|---|
+| Structure: depot -> ibogaine central <-> peripheral; ibogaine -> noribogaine -> glucuronide -> out | -- | Supplemental Figure S1 and its rate-constant list |
+| Complete molar conversion at each step, F = 1 | -- | Supplemental "Structural pharmacokinetic model" |
+| Allometric exponents 0.75 (CL, Q), 1 (V), -0.25 (ka), reference 70 kg | fixed | Supplemental "Structural pharmacokinetic model" |
+| `CL_ibo = CL_ibobase + AS * theta_AS` | equation | Supplemental "Pharmacokinetic covariate model" |
+| `lka` | 5.29 1/h | Table S2 |
+| `lcl` (CL_ibobase) | 0.824 L/h | Table S2 |
+| `e_cyp2d6_cl` (theta_AS) | 30.7 L/h per AS | Table S2 |
+| `lvc` (V2) | 343 L | Table S2 |
+| `lvp` (V3) | 1230 L | Table S2 |
+| `lq` (Q) | 47.8 L/h | Table S2 |
+| `lcl_noribogaine` (CL_noribo) | 32.2 L/h | Table S2 |
+| `lvc_noribogaine` (V4) | 416 L | Table S2 |
+| `lcl_noribogaineg` (CL_noribogluc) | 1640 L/h | Table S2 |
+| `lvc_noribogaineg` (V5) | 2230 L | Table S2 |
+| IIV CL_ibo, V2, CL_noribo, CL_noribogluc, V5 | 34.6, 45.3, 61.6, 76.3, 81.5% CV | Table S2 |
+| `propSd`, `propSd_noribogaine`, `propSd_noribogaineg` | 33.9, 12.2, 15.1% | Table S2 |
+| QTc = QTc_base + Emax * C / (EC50 + C), C = ibogaine | equation | Supplemental "Pharmacokinetic-QTc modelling results" |
+| `lrbase` (QTC_base) | 398 ms | Table S3 |
+| `emax` | 67.9 ms | Table S3; main text Results |
+| `lec50` | 0.195 umol/L | Table S3; main text Results |
+| IIV QTC_base, EC50 | 5.3, 189% CV | Table S3 |
+| `addSd_QTc` | 25.6 ms | Table S3 |
+
+# The CYP2D6 activity-score covariate
+
+```{r cl-vs-as}
+mod <- readModelDb("Knuijver_2024_ibogaine")
+ui <- rxode2::rxode2(mod)
+ini_est <- setNames(ui$iniDf$est, ui$iniDf$name)
+
+as_grid <- seq(0, 4, by = 0.5)
+cl_typ <- exp(ini_est[["lcl"]]) + ini_est[["e_cyp2d6_cl"]] * as_grid
+
+# Figure 2 of the paper draws the fitted line from 0.82 L/h at AS 0 to about
+# 124 L/h at AS 4.
+stopifnot(
+  isTRUE(all.equal(cl_typ[as_grid == 0], 0.824)),
+  isTRUE(all.equal(cl_typ[as_grid == 4], 0.824 + 4 * 30.7))
+)
+```
+
+# Virtual cohort
+
+The 14 participants' activity scores from Supplemental Table S1 are each
+replicated 14 times, giving 196 virtual subjects in one dose arm. Body weight
+was not reported, so every subject is given the 70 kg allometric reference
+weight. The dose is converted to the model's molar units: 10 mg/kg ibogaine
+hydrochloride (C20H26N2O.HCl, 346.90 g/mol) is 28.83 umol/kg, or 2018 umol at
+70 kg.
+
+```{r cohort}
+as_obs <- c(0, 1, 1, 1, 1.5, 1, 2, 2, 1, 1.5, 0.5, 1, 1.5, 3) # Table S1, IDs 1-14
+n_rep <- 14
+mw_ibogaine_hcl <- 346.90 # g/mol
+wt <- 70
+dose_umol <- 10 * wt / mw_ibogaine_hcl * 1000
+
+cohort <- tibble(
+  id = seq_len(length(as_obs) * n_rep),
+  CYP2D6 = rep(as_obs, times = n_rep),
+  WT = wt,
+  treatment = "10 mg/kg ibogaine HCl"
+)
+
+obs_times <- sort(unique(c(seq(0, 24, by = 0.25), seq(26, 96, by = 2), seq(108, 720, by = 12))))
+
+events <- bind_rows(
+  cohort |> mutate(time = 0, evid = 1L, amt = dose_umol, cmt = "depot"),
+  tidyr::crossing(cohort, time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "Cc")
+) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, evid, cmt, CYP2D6, WT, treatment)
+```
+
+# Simulation
+
+The model has four declared endpoints (three concentrations and QTc), so
+observation rows name the endpoint `Cc`; a single solve still returns every
+state and every endpoint as columns.
+
+```{r simulate}
+rxode2::rxSetSeed(20240318)
+sim <- rxode2::rxSolve(mod, events, keep = c("treatment", "CYP2D6"), useLinCmt = FALSE) |>
+  as.data.frame()
+
+# Guard: the dose landed in depot and every endpoint came back.
+stopifnot(
+  all(c("depot", "central", "peripheral1", "central_noribogaine", "central_noribogaineg") %in% names(sim)),
+  all(c("Cc", "Cc_noribogaine", "Cc_noribogaineg", "QTc") %in% names(sim)),
+  isTRUE(all.equal(sim$depot[sim$id == 1 & sim$time == 0], dose_umol))
+)
+```
+
+# Replicate published figures
+
+## Figure 1 -- concentration-time profiles of the three analytes
+
+```{r fig1, fig.height = 7}
+# Replicates Figure 1 of Knuijver 2024 (observed profiles, 0-24 h) with the
+# simulated median and 5th-95th percentiles of the virtual cohort.
+long <- sim |>
+  filter(time <= 24) |>
+  select(id, time, Cc, Cc_noribogaine, Cc_noribogaineg) |>
+  pivot_longer(-c(id, time), names_to = "analyte", values_to = "conc") |>
+  mutate(analyte = factor(analyte,
+    levels = c("Cc", "Cc_noribogaine", "Cc_noribogaineg"),
+    labels = c("Ibogaine", "Noribogaine", "Noribogaine glucuronide")
+  ))
+
+long |>
+  group_by(analyte, time) |>
+  summarise(
+    p05 = quantile(conc, 0.05), p50 = median(conc), p95 = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~analyte, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Time after dose (h)", y = "Concentration (umol/L)",
+    caption = "Replicates Figure 1 of Knuijver 2024: median and 90% prediction interval."
+  ) +
+  theme_bw()
+```
+
+## Figure 2 -- clearance of ibogaine to noribogaine against activity score
+
+```{r fig2}
+# Replicates Figure 2 of Knuijver 2024: the fitted linear relationship, with
+# the individual simulated clearances of the virtual cohort as points.
+ind <- sim |> group_by(id) |> slice(1) |> ungroup()
+ggplot(ind, aes(CYP2D6, cl)) +
+  geom_jitter(width = 0.04, height = 0, alpha = 0.3) +
+  geom_line(
+    data = tibble(CYP2D6 = as_grid, cl = cl_typ),
+    colour = "grey40", linewidth = 1
+  ) +
+  labs(
+    x = "CYP2D6 activity score", y = "Clearance of ibogaine to noribogaine (L/h)",
+    caption = "Replicates Figure 2 of Knuijver 2024."
+  ) +
+  theme_bw()
+```
+
+## QTc against time and ibogaine concentration
+
+```{r qtc, fig.height = 4}
+# Typical-value QTc by activity score: QTc reaches its plateau within an hour
+# because the ibogaine Cmax (about 5 umol/L) is roughly 25-fold the EC50.
+typ_events <- tidyr::crossing(id = 1:6, time = obs_times) |>
+  mutate(evid = 0L, amt = 0, cmt = "Cc") |>
+  bind_rows(tibble(id = 1:6, time = 0, evid = 1L, amt = dose_umol, cmt = "depot")) |>
+  mutate(CYP2D6 = c(0, 0.5, 1, 1.5, 2, 3)[id], WT = wt) |>
+  arrange(id, time, desc(evid))
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), typ_events, keep = "CYP2D6", useLinCmt = FALSE) |>
+  as.data.frame()
+
+typ |>
+  filter(time <= 72) |>
+  ggplot(aes(time, QTc, colour = factor(CYP2D6))) +
+  geom_line() +
+  labs(x = "Time after dose (h)", y = "Typical QTcF (ms)", colour = "CYP2D6 AS") +
+  theme_bw()
+
+# Direct effect: the typical QTc must equal the Emax expression of Cc exactly.
+qtc_closed <- 398 + 67.9 * typ$Cc / (0.195 + typ$Cc)
+stopifnot(max(abs(typ$QTc - qtc_closed)) < 1e-6)
+```
+
+# PKNCA validation
+
+```{r pknca}
+conc_long <- sim |>
+  select(id, time, treatment, Cc, Cc_noribogaine, Cc_noribogaineg) |>
+  pivot_longer(c(Cc, Cc_noribogaine, Cc_noribogaineg), names_to = "analyte", values_to = "conc") |>
+  filter(!is.na(conc))
+
+# Concentrations far out in the tail of the fast-clearing glucuronide decay
+# into solver noise and can dip a hair below zero; confirm the excursion is
+# negligible before clamping, so a structural sign error cannot be hidden.
+neg <- conc_long |> group_by(analyte) |> summarise(ratio = min(conc) / max(conc))
+stopifnot(all(neg$ratio > -1e-6))
+conc_long <- conc_long |> mutate(conc = pmax(conc, 0))
+
+dose_long <- tidyr::crossing(
+  cohort |> select(id, treatment),
+  analyte = c("Cc", "Cc_noribogaine", "Cc_noribogaineg")
+) |>
+  mutate(time = 0, amt = dose_umol)
+
+conc_obj <- PKNCAconc(conc_long, conc ~ time | treatment + analyte / id)
+dose_obj <- PKNCAdose(dose_long, amt ~ time | treatment + analyte + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE)
+nca <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+
+# Every subject must give a finite value for each parameter and analyte.
+nca_fin <- nca_res |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs")) |>
+  group_by(analyte, PPTESTCD) |>
+  summarise(n_finite = sum(is.finite(PPORRES)), .groups = "drop")
+stopifnot(all(nca_fin$n_finite == nrow(cohort)))
+```
+
+```{r closed-form}
+# Closed form: with F = 1 and complete molar conversion, AUC(0-inf) of each
+# analyte is Dose / (that analyte's own clearance). Fast-metabolising subjects
+# (AS >= 1) are fully characterised within the 720 h grid, so PKNCA must
+# reproduce Dose / CL for them to within extrapolation error.
+auc_chk <- nca_res |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(id, analyte, PPORRES) |>
+  left_join(ind |> select(id, CYP2D6, cl, cl_noribogaine, cl_noribogaineg), by = "id") |>
+  mutate(
+    auc_closed = dose_umol / case_when(
+      analyte == "Cc" ~ cl,
+      analyte == "Cc_noribogaine" ~ cl_noribogaine,
+      TRUE ~ cl_noribogaineg
+    ),
+    pct_diff = 100 * (PPORRES - auc_closed) / auc_closed
+  ) |>
+  filter(CYP2D6 >= 1)
+stopifnot(max(abs(auc_chk$pct_diff)) < 2)
+```
+
+## Comparison against published NCA
+
+Table 2 of the paper reports quartiles of the empirical Bayes Cmax, Tmax and
+AUC(0-inf) of the 14 participants. The simulated column is the median over the
+196 virtual subjects.
+
+```{r nca-compare}
+reference <- tibble(
+  analyte = c("Cc", "Cc_noribogaine", "Cc_noribogaineg"),
+  cmax = c(4.77, 1.33, 0.0215),
+  tmax = c(0.622, 7.57, 8.90),
+  aucinf.obs = c(49.12, 60.4, 0.917)
+)
+
+cmp <- ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "analyte",
+  params = c("cmax", "tmax", "aucinf.obs")
+)
+knitr::kable(cmp)
+```
+
+```{r nca-gate}
+sim_med <- nca_res |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs")) |>
+  group_by(analyte, PPTESTCD) |>
+  summarise(sim = median(PPORRES), .groups = "drop") |>
+  left_join(
+    reference |> pivot_longer(c(cmax, tmax, aucinf.obs), names_to = "PPTESTCD", values_to = "ref"),
+    by = c("analyte", "PPTESTCD")
+  ) |>
+  mutate(pct_diff = 100 * (sim - ref) / ref)
+
+# Parent and noribogaine medians: a mis-transcribed clearance, volume, dose or
+# molar conversion moves these by tens of percent.
+gate <- sim_med |> filter(analyte != "Cc_noribogaineg")
+stopifnot(all(abs(gate$pct_diff) < 25))
+```
+
+The ibogaine and noribogaine medians agree with Table 2. For noribogaine
+glucuronide, the simulated median AUC is higher than the published 0.917
+umol.h/L. Under the paper's complete-conversion assumption the typical
+glucuronide AUC is exactly Dose / CL_noribogluc = 2018 / 1640 = 1.23 umol.h/L,
+before any variability. The published median sits below that, which fits a
+14-subject sample from a clearance with 76% CV. The glucuronide medians are
+therefore shown but not gated.
+
+# Assumptions and deviations
+
+* **Body weight.** The model is allometrically scaled to 70 kg, but the paper
+  does not report body weight. The virtual cohort uses 70 kg for everyone.
+  Because the dose is per kg and clearances scale with WT^0.75, AUC scales with
+  WT^0.25, so a 60 or 90 kg cohort would shift AUCs by only -4% or +6%.
+* **Allometric scaling of the activity-score slope.** The supplement states
+  that "all pharmacokinetic parameters" were scaled to 70 kg. The weight factor
+  is applied to the whole ibogaine clearance `(CL_ibobase + AS * theta_AS)`,
+  not to the intercept alone. Figure 2's line (0.82 L/h at AS 0 to about
+  124 L/h at AS 4) is this function at 70 kg.
+* **Molar dose.** The paper converted all amounts to molar equivalents but
+  does not print the molecular weight it used. The vignette converts the dose
+  with the hydrochloride salt's molar mass (346.90 g/mol). The free-base molar
+  mass (310.44 g/mol) would raise every exposure by 12%. The noribogaine AUC,
+  which depends only on dose and CL_noribo, matches Table 2 more closely with
+  the salt conversion.
+* **Emax form.** The main text calls the QTc model a "sigmoid Emax model".
+  Table S3 lists no Hill coefficient, and the supplement describes "an Emax
+  function" with three parameters (QTC_base, Emax, EC50). The model is
+  therefore the hyperbolic Emax (Hill coefficient 1).
+* **IIV scale.** The supplement states that IIV is log-normal, and Tables S2
+  and S3 report it as % CV. It is converted to variance with
+  `omega^2 = log(1 + CV^2)`. For the 189% CV on EC50 this gives 1.52; the
+  alternative reading `omega = CV` would give 3.57. Nothing in the source
+  separates the two readings. Because ibogaine concentrations stay well above
+  EC50 for most of the first day, the choice has little effect on simulated
+  QTc.
+* **QTc residual error.** Table S3 lists the QTc residual under a heading that
+  reads "Proportional residual variability", but the row is "Additive error
+  (ms)" and the supplement text says "The residual error was described with an
+  additive error model". It is encoded as additive, 25.6 ms.
+* **Covariances.** No IIV covariances are reported, so the omega matrix is
+  diagonal.
+* **No erratum.** A check of Europe PMC on 2026-12-09 found no erratum or
+  correction for this article.

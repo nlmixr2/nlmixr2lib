@@ -24,6 +24,10 @@ library(ggplot2)
 * Article: [Eur J Clin Pharmacol 2022;78(12):1945-1947](https://doi.org/10.1007/s00228-022-03398-9)
   (letter to the editor, open access)
 * Original data: [Mayersohn et al., Br J Clin Pharmacol 1983;15:227-230](https://doi.org/10.1111/j.1365-2125.1983.tb01490.x)
+* Conference abstract: Chen Z, Chen C, Taubert M, Mayersohn M, Fuhr U. A
+  Population Pharmacokinetic Model for Creatinine with and without ingestion of
+  cooked meat. PAGE 30 (2022) Abstr 10081.
+  <https://www.page-meeting.org/?abstract=10081>
 
 Chen et al. reanalysed the plasma and urine creatinine data of Mayersohn et al.
 (1983) with a population approach, to estimate the creatinine volume of

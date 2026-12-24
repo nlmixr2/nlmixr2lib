@@ -1,0 +1,428 @@
+---
+title: "Phenoxymethylpenicillin with probenecid (Wilson 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Phenoxymethylpenicillin with probenecid (Wilson 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wilson_2024_phenoxymethylpenicillin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wilson_2024_phenoxymethylpenicillin"))$description`
+* Article: [Sci Rep 2024;14:16762](https://doi.org/10.1038/s41598-024-67354-6) (open access; the
+  structural diagram and the parameter table are in Supplementary File 1A-1B)
+
+Wilson et al. ran a randomised, open-label crossover study (ADDPROPEN) in
+healthy volunteers to quantify how much probenecid, an inhibitor of renal
+tubular organic-anion secretion, raises the exposure of oral
+phenoxymethylpenicillin (penicillin-V). The population PK model, fitted with
+the Pmetrics non-parametric adaptive grid (NPAG), carries probenecid as a binary
+switch between two apparent clearances; the paper then uses it for
+probability-of-target-attainment (PTA) simulations against *Streptococcus
+pneumoniae*.
+
+# Population
+
+Twenty healthy adults (Table 1) completed both visits: mean (SD) age 53 (17)
+years, 55% male, height 171.5 (7.8) cm, weight 72 (9) kg, creatinine 68 (7)
+umol/L, CKD-EPI eGFR median 98 (IQR 94-115) mL/min/1.73 m^2 and albumin 41 (2)
+g/L. Participants were randomised 1:2:1 to penicillin-V 250 mg (n = 5), 500 mg
+(n = 10) or 750 mg (n = 5) four times daily, taking six 6-hourly doses on each
+visit, once alone and once with probenecid 500 mg four times daily (crossover,
+>= 7-day washout). Serum was sampled 45 and 180 min after the observed sixth
+dose. For the model these sparse data were pooled with rich penicillin-V-alone
+profiles from an earlier healthy-volunteer study by the same group (Rawson
+2021, *Open Forum Infect Dis*, doi:10.1093/ofid/ofab573).
+
+The same information is available programmatically via
+`readModelDb("Wilson_2024_phenoxymethylpenicillin")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(depot) = -ka * depot` | n/a | Equation 1; Supplementary 1A ('Bolus' X(1)) |
+| `d/dt(central) = ka * depot - (kel + k12) * central + k21 * peripheral1` | n/a | Equation 2; Supplementary 1A ('Total' X(2)) |
+| `d/dt(peripheral1) = k12 * central - k21 * peripheral1` | n/a | Equation 3; Supplementary 1A ('Peripheral' X(3)) |
+| `kel = (CL1 * (1 - PBC) + CL2 * PBC) / V` | n/a | Supplementary 1A footnote |
+| `Cc = central / vc` | n/a | Output equation Y(1) = X(2) / V |
+| `Cu = Cc * fu` | n/a | Results, 'Probability of target attainment' (free concentration from the mean population free fraction) |
+| `lka` | log(1.154) 1/h | Supplementary 1B, Ka median |
+| `lvc` | log(26.510) L | Supplementary 1B, V/F median |
+| `lcl_mono` | log(63.148) L/h | Supplementary 1B, Cl1/F median |
+| `lcl_combo` | log(21.792) L/h | Supplementary 1B, Cl2/F median |
+| `lk12` | log(0.004) 1/h | Supplementary 1B, K23 median |
+| `lk21` | log(8.315) 1/h | Supplementary 1B, K32 median |
+| `fu` | 0.186 (fixed) | Results, 'Primary outcome': mean (SD) free fraction 18.6 (1.7) % |
+
+# Simulation
+
+The model is typical-value only (see Assumptions), so a single subject per
+regimen is a complete description. Each of the six regimens of the paper
+(250, 500 or 750 mg every 6 h, with or without probenecid) receives six doses
+at 0-30 h, as in the study, and is observed densely through the sixth dosing
+interval (30-36 h).
+
+```{r events}
+regimens <- tidyr::expand_grid(
+  dose = c(250, 500, 750),
+  CONMED_PROBENECID = c(0L, 1L)
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    treatment = paste0(
+      dose, " mg qds", ifelse(CONMED_PROBENECID == 1L, " + probenecid", "")
+    )
+  )
+
+obs_times <- sort(unique(c(seq(0, 30, by = 1), seq(30, 36, by = 0.01))))
+
+events <- dplyr::bind_rows(
+  regimens |>
+    tidyr::expand_grid(time = seq(0, 30, by = 6)) |>
+    dplyr::mutate(evid = 1L, amt = dose, cmt = "depot"),
+  regimens |>
+    tidyr::expand_grid(time = obs_times) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+```{r simulate}
+mod <- readModelDb("Wilson_2024_phenoxymethylpenicillin")
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "dose", "CONMED_PROBENECID")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(tad = time - 30)
+
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= 0))
+```
+
+# Replicate published figures
+
+## Serum concentrations after the sixth dose (Table 2 and Figure 2)
+
+Figure 2 of the paper is a spaghetti plot of each participant's two samples;
+Table 2 summarises them as median (IQR) by dose and arm. The lines below are
+the model's typical total and free profiles over the sixth dosing interval;
+the points and bars are the Table 2 medians and IQRs.
+
+```{r table2-data}
+# Wilson 2024 Table 2: median (IQR), mg/L. n = 5 / 10 / 5 per dose group.
+table2 <- tibble::tribble(
+  ~tad, ~dose, ~CONMED_PROBENECID, ~analyte, ~median, ~q1, ~q3,
+  0.75, 250, 0L, "Total", 2.3, 2.0, 2.7,
+  0.75, 500, 0L, "Total", 4.3, 2.9, 5.6,
+  0.75, 750, 0L, "Total", 5.4, 5.1, 7.0,
+  3, 250, 0L, "Total", 0.20, 0.10, 0.40,
+  3, 500, 0L, "Total", 0.75, 0.63, 0.98,
+  3, 750, 0L, "Total", 1.20, 0.60, 1.70,
+  0.75, 250, 1L, "Total", 6.1, 4.4, 6.4,
+  0.75, 500, 1L, "Total", 7.5, 5.8, 11.8,
+  0.75, 750, 1L, "Total", 11.5, 9.5, 15.0,
+  3, 250, 1L, "Total", 1.20, 1.15, 2.80,
+  3, 500, 1L, "Total", 2.55, 2.13, 4.30,
+  3, 750, 1L, "Total", 5.00, 4.00, 5.00,
+  0.75, 250, 0L, "Free", 0.43, 0.38, 0.66,
+  0.75, 500, 0L, "Free", 0.83, 0.62, 1.01,
+  0.75, 750, 0L, "Free", 1.07, 1.05, 1.10,
+  3, 250, 0L, "Free", 0.04, 0.02, 0.08,
+  3, 500, 0L, "Free", 0.17, 0.10, 0.19,
+  3, 750, 0L, "Free", 0.20, 0.12, 0.34,
+  0.75, 250, 1L, "Free", 1.40, 0.97, 1.60,
+  0.75, 500, 1L, "Free", 1.78, 1.30, 2.60,
+  0.75, 750, 1L, "Free", 2.53, 2.07, 3.45,
+  3, 250, 1L, "Free", 0.29, 0.25, 0.56,
+  3, 500, 1L, "Free", 0.55, 0.47, 0.98,
+  3, 750, 1L, "Free", 1.15, 0.70, 1.15
+) |>
+  dplyr::mutate(
+    arm = ifelse(CONMED_PROBENECID == 1L, "With probenecid", "Penicillin-V alone"),
+    dose_label = paste(dose, "mg")
+  )
+```
+
+```{r figure-2, fig.width = 7.5, fig.height = 4.5}
+sim_ss <- sim |>
+  dplyr::filter(tad >= 0, tad <= 6) |>
+  dplyr::select(tad, dose, CONMED_PROBENECID, Total = Cc, Free = Cu) |>
+  tidyr::pivot_longer(c(Total, Free), names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(
+    arm = ifelse(CONMED_PROBENECID == 1L, "With probenecid", "Penicillin-V alone"),
+    dose_label = paste(dose, "mg")
+  )
+
+ggplot(sim_ss, aes(tad, conc, colour = arm, linetype = analyte)) +
+  geom_line() +
+  geom_pointrange(
+    data = table2,
+    aes(x = tad, y = median, ymin = q1, ymax = q3, shape = analyte),
+    position = position_dodge(width = 0.25)
+  ) +
+  facet_wrap(~dose_label) +
+  scale_colour_manual(values = c("Penicillin-V alone" = "#3B8BC2", "With probenecid" = "#E07B00")) +
+  labs(
+    x = "Time after the sixth dose (h)",
+    y = "Penicillin-V concentration (mg/L)",
+    colour = NULL, linetype = NULL, shape = NULL,
+    caption = "Lines: typical-value model. Points: Wilson 2024 Table 2 median (IQR)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r table2-compare}
+pred_at <- function(t_after, d, pb, col) {
+  v <- sim[[col]][abs(sim$tad - t_after) < 1e-9 & sim$dose == d & sim$CONMED_PROBENECID == pb]
+  if (length(v) != 1L) stop("no unique simulated row at tad ", t_after, ", dose ", d, ", PBC ", pb)
+  v
+}
+
+cmp2 <- table2 |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    model = pred_at(tad, dose, CONMED_PROBENECID, ifelse(analyte == "Total", "Cc", "Cu"))
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(ratio = model / median)
+
+cmp2 |>
+  dplyr::mutate(time = ifelse(tad == 0.75, "45 min", "3 h")) |>
+  dplyr::select(analyte, time, dose_label, arm, median, q1, q3, model, ratio) |>
+  dplyr::rename(
+    "Analyte" = analyte, "Time after dose" = time, "Dose" = dose_label,
+    "Arm" = arm, "Observed median (mg/L)" = median, "Q1" = q1, "Q3" = q3,
+    "Model (mg/L)" = model, "Model / observed" = ratio
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value model vs Wilson 2024 Table 2 medians.")
+
+# The model is deterministic, so these bounds do not depend on any random
+# draw. Observed medians of 5-10 sparse samples scatter around the population
+# curve: across the 24 cells the model / observed ratio lies in 0.53-1.48 and
+# its geometric mean is 0.96. A clearance, volume or unit error moves every
+# cell together and breaks the geometric-mean bound at once.
+stopifnot(
+  nrow(cmp2) == 24L,
+  abs(mean(log(cmp2$ratio))) < log(1.15),
+  all(cmp2$ratio > 0.45 & cmp2$ratio < 1.75)
+)
+```
+
+The largest misses are free concentrations: 500 mg alone at 3 h (model 0.10
+vs 0.17 mg/L) and 250 mg with probenecid at 45 min (0.75 vs 1.40 mg/L). In both
+cells the observed free median is about 23% of the observed total median,
+while the model applies the single study-wide mean free fraction of 18.6%, and
+in the second the total itself is also under-predicted (4.01 vs 6.1 mg/L, a
+5-participant group). All 24 cells lie within a factor of two of the observed
+medians, most within the IQR.
+
+## Probability of target attainment (Figure 3)
+
+Figure 3 gives the PTA for 40% *f*T > MIC (the fraction of the 6-h dosing
+interval with free concentration above the MIC) from 1000-subject Monte Carlo
+simulations of the NPAG distribution. The packaged model has no
+between-subject variability, so it cannot reproduce the PTA curves themselves.
+It does give the typical participant's *f*T > MIC, and the MIC at which that
+falls to 40% should sit near the MIC at which each published PTA curve
+crosses 50%. The 50% crossings were digitised by the maintainers from the
+Figure 3 markers (log2-linear interpolation between the bracketing MICs).
+
+```{r figure-3, fig.width = 7, fig.height = 4.5}
+mic_grid <- 2^seq(log2(0.004), log2(8), length.out = 200)
+ss <- sim |> dplyr::filter(tad >= 0, tad < 6)
+
+ft_mic <- ss |>
+  dplyr::group_by(treatment, dose, CONMED_PROBENECID) |>
+  dplyr::reframe(
+    mic = mic_grid,
+    ft = vapply(mic_grid, function(m) mean(Cu > m), numeric(1))
+  )
+
+ggplot(ft_mic, aes(mic, 100 * ft, colour = treatment)) +
+  geom_line() +
+  geom_hline(yintercept = 40, linetype = "dashed") +
+  scale_x_log10(breaks = c(0.004, 0.016, 0.062, 0.25, 1, 4)) +
+  labs(
+    x = "MIC (mg/L)", y = "Typical fT > MIC (% of the 6-h interval)",
+    colour = NULL,
+    caption = "Dashed line: the 40% fT > MIC target of Wilson 2024 Figure 3."
+  ) +
+  theme_bw()
+```
+
+```{r figure-3-compare}
+mic40 <- ss |>
+  dplyr::group_by(treatment, dose, CONMED_PROBENECID) |>
+  dplyr::summarise(
+    mic40 = uniroot(function(m) mean(Cu > m) - 0.4, c(1e-4, 10))$root,
+    .groups = "drop"
+  )
+
+# Digitised from the Wilson 2024 Figure 3 markers (MIC where PTA = 50%).
+fig3 <- tibble::tribble(
+  ~treatment, ~pta50_mic,
+  "250 mg qds", 0.095,
+  "500 mg qds", 0.19,
+  "750 mg qds", 0.28,
+  "250 mg qds + probenecid", 0.34,
+  "500 mg qds + probenecid", 0.68,
+  "750 mg qds + probenecid", 0.93
+)
+stopifnot(setequal(fig3$treatment, mic40$treatment))
+
+cmp3 <- dplyr::inner_join(mic40, fig3, by = "treatment") |>
+  dplyr::mutate(dilutions = log2(mic40 / pta50_mic))
+
+cmp3 |>
+  dplyr::select(treatment, mic40, pta50_mic, dilutions) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Typical MIC at fT > MIC = 40% (mg/L)" = mic40,
+    "Figure 3 MIC at PTA = 50% (mg/L)" = pta50_mic,
+    "Difference (doubling dilutions)" = dilutions
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical-value 40% fT > MIC breakpoint vs the Figure 3 PTA midpoint.")
+
+fold <- mic40 |>
+  dplyr::select(dose, CONMED_PROBENECID, mic40) |>
+  tidyr::pivot_wider(names_from = CONMED_PROBENECID, values_from = mic40, names_prefix = "pbc") |>
+  dplyr::mutate(fold = pbc1 / pbc0)
+
+knitr::kable(
+  fold |> dplyr::rename("Dose (mg)" = dose, "Alone (mg/L)" = pbc0, "With probenecid (mg/L)" = pbc1, "Fold" = fold),
+  digits = 2,
+  caption = "Gain in the covered MIC from adding probenecid (typical participant)."
+)
+
+# Deterministic. Every regimen lands within half a doubling dilution of the
+# Figure 3 midpoint (observed range -0.02 to +0.41), and the paper's
+# conclusion that probenecid covers a four-fold higher MIC ('an extra two
+# dilutions') holds (observed fold 4.4 at every dose).
+stopifnot(
+  nrow(cmp3) == 6L,
+  all(abs(cmp3$dilutions) < 0.6),
+  all(fold$fold > 3 & fold$fold < 6)
+)
+```
+
+The typical breakpoints sit on the published PTA midpoints for penicillin-V
+alone and 0.3-0.4 of a dilution above them with probenecid. A median
+individual of a skewed non-parametric distribution need not coincide with the
+typical (median-parameter) prediction, so an offset of this size is expected.
+
+# PKNCA validation
+
+At steady state the area under the curve over one dosing interval equals the
+dose divided by the apparent clearance. PKNCA on the sixth interval (30-36 h,
+effectively at steady state given the sub-hour half-lives) checks the
+clearance switch and the dose handling.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 30, end = 36,
+  cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(regimens |> dplyr::select(treatment, dose, CONMED_PROBENECID), by = "treatment") |>
+  dplyr::mutate(
+    cl_f = ifelse(CONMED_PROBENECID == 1L, 21.792, 63.148),
+    auc_expected = dose / cl_f,
+    pct_diff = 100 * (auclast - auc_expected) / auc_expected
+  )
+
+nca_wide |>
+  dplyr::select(treatment, cmax, tmax, cmin, auclast, auc_expected, pct_diff) |>
+  dplyr::rename(
+    "Regimen" = treatment, "Cmax,ss (mg/L)" = cmax, "Tmax (h)" = tmax,
+    "Cmin,ss (mg/L)" = cmin, "AUCtau,ss PKNCA (mg*h/L)" = auclast,
+    "Dose / (CL/F) (mg*h/L)" = auc_expected, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 3, caption = "Steady-state NCA of the sixth dosing interval vs Dose / (CL/F).")
+
+# Same parameters on both sides; the residual is trapezoidal error on a 0.01-h
+# grid plus the sub-0.1% of the dose not yet at steady state.
+# Observed |difference| <= 0.003%.
+stopifnot(nrow(nca_wide) == 6L, all(abs(nca_wide$pct_diff) < 0.1))
+```
+
+Wilson 2024 reports no NCA parameters, so there is no published NCA table to
+compare against; the Table 2 and Figure 3 comparisons above are the
+validation against the paper's own results. Probenecid lowers the apparent
+clearance 2.9-fold (63.148 to 21.792 L/h), and steady-state AUC rises by the
+same factor at every dose.
+
+# Assumptions and deviations
+
+- **No between-subject variability or residual error.** The paper's NPAG
+  analysis reports only the population medians and their 95% credibility
+  intervals (Supplementary 1B). The credibility intervals describe
+  uncertainty in the median, not the spread of the individual parameters,
+  and the paper prints no dispersion (SD or CV%) of the non-parametric
+  distribution and no values for its assay-error polynomial or additive
+  lambda term. The model is therefore typical-value only; no variances were
+  invented. Stochastic simulation (for example of the Figure 3 PTA curves)
+  needs IIV from another source.
+- **Median, not mean.** Pmetrics summarises the NPAG distribution by its
+  median here, and the median is used as the typical value of each
+  parameter.
+- **Apparent parameters.** Clearances and volume are apparent (CL/F, V/F);
+  bioavailability is not a model parameter. Doses are milligrams of
+  penicillin-V as labelled on the tablets (UK phenoxymethylpenicillin tablets
+  state the strength as the free acid), and the model has no salt
+  conversion.
+- **Probenecid as a switch.** Probenecid enters only as the binary indicator
+  `CONMED_PROBENECID` selecting CL1/F or CL2/F. Only 500 mg four times daily
+  was studied, so the model does not describe other probenecid doses,
+  probenecid concentrations or the onset of inhibition. Following the
+  maintainers' stratum-suffix convention, the two separately estimated
+  clearances are named `lcl_mono` (penicillin-V alone) and `lcl_combo` (with
+  probenecid).
+- **Free concentration.** `Cu` is the total concentration times the observed
+  mean free fraction of 18.6% (Results), which is how the paper computed free
+  concentrations for its PTA simulations; the model was fitted to total
+  concentrations only.
+- **Peripheral compartment.** K23 (0.004 1/h) is three orders of magnitude
+  smaller than K32 (8.315 1/h), so the peripheral compartment holds a
+  negligible fraction of the drug and the model behaves almost as one
+  compartment. The values are carried as printed. The paper's text calls the
+  structure a "three-compartment model" counting the absorption compartment.
+- **Pooled cohort.** The model was fitted to the 20 ADDPROPEN participants
+  pooled with rich data from an earlier penicillin-V-alone healthy-volunteer
+  study (Rawson 2021); the paper does not state the pooled cohort's size or
+  demographics, so the `population` metadata describe the ADDPROPEN cohort.
+- **Figure 3 values.** The PTA = 50% MICs were digitised by the maintainers
+  from the Figure 3 markers and are approximate to about a tenth of a
+  doubling dilution.
+- **Errata.** No correction notice was found for this article on Europe PMC
+  as of 2026-12-09.

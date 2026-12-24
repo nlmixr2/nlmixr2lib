@@ -1,0 +1,599 @@
+---
+title: "Rifampicin and rifapentine MGIT time-to-positivity models (Gewitz 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifampicin and rifapentine MGIT time-to-positivity models (Gewitz 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Gewitz et al. (2021) modelled the longitudinal MGIT liquid-culture time to
+positivity (TTP) of sputum samples from adults with pulmonary tuberculosis
+in two phase 2b trials of the US TB Trials Consortium, Studies 29 and 29X.
+During the 8-week intensive phase participants received rifampicin
+10 mg/kg or rifapentine 10, 15 or 20 mg/kg with isoniazid, pyrazinamide
+and ethambutol. The two rifamycin groups were modelled separately, and the
+library carries both final models:
+
+* `Gewitz_2021_rifampicin_ttp` -- rifampicin, 254 participants; covariates
+  chest-radiograph extent of disease and smear grade on the maximum, cough
+  on the time to half-maximum. Rifampicin exposure was not measured, so
+  this model has no exposure term.
+* `Gewitz_2021_rifapentine_ttp` -- rifapentine, 408 participants; the
+  steady-state rifapentine AUC0-24 shortens the time to half-maximum
+  linearly, as do a non-African study site, a low baseline smear grade and
+  a non-productive or absent cough.
+
+Both use the shifted logistic function of Supplementary Table 1,
+
+  TTP(t) = t_base + (t_max - t_base) / (1 + exp(-alpha (t - t_shift))),
+
+with time on treatment `t` in weeks and TTP in days. In the library the
+parameters are `rbase` (t_base), `rmax` (t_max), `alpha` and `t50`
+(t_shift, the time to half of the rise). TTP values above the 44-day
+culture limit were treated as right-censored with the M3 method, so
+`t_max` (152-162 days) is a modelling artefact and the useful output is
+the time at which the trajectory first crosses 44 days, the model-predicted
+time to culture conversion (TCC). Fit these models with `CENS = -1` and
+`DV = 44` on the censored records. The models have no dosing events and no
+differential equations.
+
+* Citation: `r rxode2::rxode(readModelDb("Gewitz_2021_rifapentine_ttp"))$reference`
+* Article: <https://doi.org/10.1128/AAC.01794-20>
+
+The rifapentine AUC0-24 that drives the exposure-response term came from
+the one-compartment popPK model of Savic et al. (2017) for the same two
+trials, which is in the library as `Savic_2017_rifapentine`.
+
+# Population
+
+From Table 1 of the paper. Rifampicin group (n = 254): median age
+32.9 years (18.2-77.9), median weight 55.0 kg (40.4-130), 65% male, 59%
+Black, 25% White, 12% Asian; 13% HIV-positive; sputum smear 4+ 39%,
+3+ 22%, 1+ 33%, negative 5%; cough productive 89%, non-productive 8%,
+none 4%; radiographic extent limited 26%, moderate 41%, extensive 33%.
+Rifapentine group (n = 408): median age 31.0 years (18.1-87.7), median
+weight 55.0 kg (40.0-92.1), 71% male, 60% Black, 19% White, 16% Asian; 9%
+HIV-positive; smear 4+ 37%, 3+ 24%, 1+ 31%, negative 8%; cough productive
+90%, non-productive 7%, none 3%; rifapentine 10 mg/kg 70%, 15 mg/kg 16%,
+20 mg/kg 14%. 54% of each group were enrolled at African sites. TTP was
+sampled at 2, 4, 6 and 8 weeks and monthly thereafter to 24 weeks.
+
+# Source trace
+
+| Item | Source location | Rifampicin | Rifapentine |
+|---|---|---|---|
+| Shifted logistic structure | Supplementary Table 1 | -- | -- |
+| Exposure form t_shift = t_shift,pop (1 - beta PK_meas) | Supplementary Table 1 | n/a | -- |
+| t_base (day) | Table 2, final | 11.0 | 12.5 |
+| t_max (day) | Table 2, final | 152 | 162 |
+| alpha, time effect (1/week) | Table 2, final | 0.739 | 0.866 |
+| t_shift (week) | Table 2, final | 8.26 | 8.86 |
+| beta, slope (per 1000 ug*h/mL) | Table 2, final; scaling identified below | n/a | 0.301 |
+| Radiographic extent 1 / 3 on t_max | Table 2 | 1.725 / 0.666 | -- |
+| Smear grade 1+ or 0 | Table 2 | 1.801 on t_max | 0.797 on t_shift |
+| Non-productive cough / no cough on t_shift | Table 2 | 0.784 / 0.560 | 0.849 (pooled) |
+| Non-African site on t_shift | Table 2 | -- | 0.866 |
+| IIV alpha, t_shift (%CV) | Table 2, final | 34.2, 26.8 | 51.9, 32.4 |
+| Residual (proportional SD) | Table 2 'RUV'; form identified below | 0.390 | 0.381 |
+| Censoring limit 44 days, M3 | Methods, "Structural models" | -- | -- |
+| Validation: model-predicted TCC by covariate group | Table 3 | -- | -- |
+| Validation: proportion culture-negative over time | Figure 2 (digitised) | -- | -- |
+
+```{r models}
+mod_rif <- readModelDb("Gewitz_2021_rifampicin_ttp")
+mod_rpt <- readModelDb("Gewitz_2021_rifapentine_ttp")
+ini_rif <- rxode2::rxode(mod_rif)$iniDf
+ini_rpt <- rxode2::rxode(mod_rpt)$iniDf
+est <- function(ini, nm) ini$est[ini$name == nm]
+
+# Closed form of the shifted logistic and of its first crossing of 44 days.
+ttp_closed <- function(t, rbase, rmax, alpha, t50) {
+  rbase + (rmax - rbase) / (1 + exp(-alpha * (t - t50)))
+}
+tcc_closed <- function(rbase, rmax, alpha, t50, limit = 44) {
+  t50 - log((rmax - rbase) / (limit - rbase) - 1) / alpha
+}
+
+# Typical (eta = 0) individual parameters for a covariate data frame,
+# written from the printed equations, independently of model().
+typ_rif <- function(cov) {
+  data.frame(
+    rbase = exp(est(ini_rif, "lrbase")),
+    rmax = exp(est(ini_rif, "lrmax")) *
+      est(ini_rif, "e_chest_xray_extent_limited_rmax")^cov$CHEST_XRAY_EXTENT_LIMITED *
+      est(ini_rif, "e_chest_xray_extent_extensive_rmax")^cov$CHEST_XRAY_EXTENT_EXTENSIVE *
+      est(ini_rif, "e_smear_low_rmax")^cov$SPUTUM_SMEAR_LOW,
+    alpha = exp(est(ini_rif, "lalpha")),
+    t50 = exp(est(ini_rif, "lt50")) *
+      est(ini_rif, "e_cough_nonproductive_t50")^cov$COUGH_NONPRODUCTIVE *
+      est(ini_rif, "e_cough_none_t50")^cov$COUGH_NONE
+  )
+}
+typ_rpt <- function(cov, auc_divisor = 1000) {
+  data.frame(
+    rbase = exp(est(ini_rpt, "lrbase")),
+    rmax = exp(est(ini_rpt, "lrmax")),
+    alpha = exp(est(ini_rpt, "lalpha")),
+    t50 = exp(est(ini_rpt, "lt50")) *
+      (1 - est(ini_rpt, "e_auc_t50") * cov$AUC_RIFAPENTINE / auc_divisor) *
+      est(ini_rpt, "e_nonafrica_t50")^(1 - cov$REGION_AFRICA) *
+      est(ini_rpt, "e_smear_low_t50")^cov$SPUTUM_SMEAR_LOW *
+      est(ini_rpt, "e_cough_nonproductive_none_t50")^(cov$COUGH_NONPRODUCTIVE + cov$COUGH_NONE)
+  )
+}
+```
+
+# The packaged models solve to the printed equations
+
+Every covariate combination, solved with the random effects set to zero,
+must equal the closed form written from Table 2 and Supplementary Table 1.
+This pins every covariate term in `model()`; the checks further down use
+the closed form.
+
+```{r identity}
+cov_rif <- expand.grid(
+  CHEST_XRAY_EXTENT_LIMITED = 0:1, CHEST_XRAY_EXTENT_EXTENSIVE = 0:1,
+  SPUTUM_SMEAR_LOW = 0:1, COUGH_NONPRODUCTIVE = 0:1, COUGH_NONE = 0:1
+) |>
+  dplyr::filter(CHEST_XRAY_EXTENT_LIMITED + CHEST_XRAY_EXTENT_EXTENSIVE <= 1, COUGH_NONPRODUCTIVE + COUGH_NONE <= 1)
+cov_rpt <- expand.grid(
+  AUC_RIFAPENTINE = c(0, 169.81, 689.63), REGION_AFRICA = 0:1,
+  SPUTUM_SMEAR_LOW = 0:1, COUGH_NONPRODUCTIVE = 0:1, COUGH_NONE = 0:1
+) |>
+  dplyr::filter(COUGH_NONPRODUCTIVE + COUGH_NONE <= 1)
+obs_weeks <- c(0, 2, 4, 6, 8, 12, 16, 24)
+obs_events <- function(cov) {
+  cov |>
+    dplyr::mutate(id = seq_len(dplyr::n())) |>
+    merge(data.frame(time = obs_weeks)) |>
+    dplyr::mutate(evid = 0L, amt = 0) |>
+    dplyr::arrange(id, time)
+}
+ev_rif <- obs_events(cov_rif)
+ev_rpt <- obs_events(cov_rpt)
+sol_rif <- rxode2::rxSolve(rxode2::zeroRe(mod_rif), ev_rif, returnType = "data.frame")
+sol_rpt <- rxode2::rxSolve(rxode2::zeroRe(mod_rpt), ev_rpt, returnType = "data.frame")
+p_rif <- typ_rif(ev_rif)
+p_rpt <- typ_rpt(ev_rpt)
+closed_rif <- ttp_closed(ev_rif$time, p_rif$rbase, p_rif$rmax, p_rif$alpha, p_rif$t50)
+closed_rpt <- ttp_closed(ev_rpt$time, p_rpt$rbase, p_rpt$rmax, p_rpt$alpha, p_rpt$t50)
+data.frame(
+  model = c("Gewitz_2021_rifampicin_ttp", "Gewitz_2021_rifapentine_ttp"),
+  combinations = c(nrow(cov_rif), nrow(cov_rpt)),
+  max_rel_diff = c(max(abs(sol_rif$ttp / closed_rif - 1)), max(abs(sol_rpt$ttp / closed_rpt - 1)))
+) |>
+  dplyr::rename("Model" = model, "Covariate combinations" = combinations, "Max relative difference" = max_rel_diff) |>
+  knitr::kable(digits = 12)
+stopifnot(
+  nrow(sol_rif) == nrow(ev_rif), nrow(sol_rpt) == nrow(ev_rpt),
+  max(abs(sol_rif$ttp / closed_rif - 1)) < 1e-8,
+  max(abs(sol_rpt$ttp / closed_rpt - 1)) < 1e-8
+)
+```
+
+# Model-predicted time to culture conversion (Table 3)
+
+Table 3 gives the median and 5th-95th percentile of the model-predicted TCC
+for each covariate group, "computed by incorporating estimated
+interindividual variances on both tshift and alpha", without residual
+error. Because the TCC of a subject is the closed-form crossing
+`t50 - log((rmax - rbase) / (44 - rbase) - 1) / alpha`, its distribution
+can be computed exactly on a deterministic grid of the two random effects
+(200 x 200 normal quantiles, variances from the model's `ini()`), with no
+simulation noise. Rifapentine rows are evaluated at the 5th and 95th
+percentiles of the observed AUC0-24, 169.81 and 689.63 ug*h/mL (Table 3
+footnote).
+
+```{r table3}
+zq <- stats::qnorm((seq_len(200) - 0.5) / 200)
+eta_grid <- expand.grid(za = zq, zt = zq)
+tcc_dist <- function(p, om_alpha, om_t50) {
+  tcc_closed(
+    p$rbase, p$rmax,
+    p$alpha * exp(sqrt(om_alpha) * eta_grid$za),
+    p$t50 * exp(sqrt(om_t50) * eta_grid$zt)
+  )
+}
+q3 <- function(x) stats::quantile(x, c(0.5, 0.05, 0.95), names = FALSE)
+
+ref_rif <- data.frame(CHEST_XRAY_EXTENT_LIMITED = 0, CHEST_XRAY_EXTENT_EXTENSIVE = 0, SPUTUM_SMEAR_LOW = 0, COUGH_NONPRODUCTIVE = 0, COUGH_NONE = 0)
+rows_rif <- list(
+  "Reference" = ref_rif,
+  "Radiog. extent 3" = dplyr::mutate(ref_rif, CHEST_XRAY_EXTENT_EXTENSIVE = 1),
+  "Radiog. extent 1" = dplyr::mutate(ref_rif, CHEST_XRAY_EXTENT_LIMITED = 1),
+  "Smear grade 1+/0" = dplyr::mutate(ref_rif, SPUTUM_SMEAR_LOW = 1),
+  "Nonproductive cough" = dplyr::mutate(ref_rif, COUGH_NONPRODUCTIVE = 1),
+  "No cough" = dplyr::mutate(ref_rif, COUGH_NONE = 1)
+)
+paper_rif <- rbind(
+  c(6.41, 3.29, 11.16), c(7.20, 4.15, 11.82), c(5.61, 2.04, 10.23),
+  c(5.50, 2.04, 10.22), c(4.65, 2.08, 8.35), c(2.82, 0.80, 5.45)
+)
+ref_rpt <- data.frame(REGION_AFRICA = 1, SPUTUM_SMEAR_LOW = 0, COUGH_NONPRODUCTIVE = 0, COUGH_NONE = 0)
+grp_rpt <- list(
+  "Reference" = ref_rpt,
+  "Non-African site" = dplyr::mutate(ref_rpt, REGION_AFRICA = 0),
+  "Smear grade 1+/0" = dplyr::mutate(ref_rpt, SPUTUM_SMEAR_LOW = 1),
+  "Nonproductive or no cough" = dplyr::mutate(ref_rpt, COUGH_NONPRODUCTIVE = 1)
+)
+auc_hilo <- c(AUChigh = 689.63, AUClow = 169.81)
+paper_rpt <- rbind(
+  c(5.28, 1.83, 10.30), c(6.56, 2.67, 12.35), c(4.33, 1.38, 8.77), c(5.52, 2.09, 10.63),
+  c(3.92, 1.12, 8.00), c(4.93, 1.61, 9.83), c(4.26, 1.28, 8.46), c(5.30, 1.90, 10.45)
+)
+
+om <- function(ini, nm) ini$est[ini$name == nm]
+sim_rif <- t(vapply(rows_rif, function(cv) {
+  q3(tcc_dist(typ_rif(cv), om(ini_rif, "etalalpha"), om(ini_rif, "etalt50")))
+}, numeric(3)))
+lab_rpt <- character(0)
+sim_rpt <- NULL
+for (g in names(grp_rpt)) {
+  for (a in names(auc_hilo)) {
+    cv <- dplyr::mutate(grp_rpt[[g]], AUC_RIFAPENTINE = auc_hilo[[a]])
+    sim_rpt <- rbind(sim_rpt, q3(tcc_dist(typ_rpt(cv), om(ini_rpt, "etalalpha"), om(ini_rpt, "etalt50"))))
+    lab_rpt <- c(lab_rpt, paste(g, a, sep = ", "))
+  }
+}
+tab3 <- data.frame(
+  drug = c(rep("Rifampicin", nrow(paper_rif)), rep("Rifapentine", nrow(paper_rpt))),
+  group = c(names(rows_rif), lab_rpt),
+  paper_med = c(paper_rif[, 1], paper_rpt[, 1]),
+  model_med = c(sim_rif[, 1], sim_rpt[, 1]),
+  paper_p5 = c(paper_rif[, 2], paper_rpt[, 2]),
+  model_p5 = c(sim_rif[, 2], sim_rpt[, 2]),
+  paper_p95 = c(paper_rif[, 3], paper_rpt[, 3]),
+  model_p95 = c(sim_rif[, 3], sim_rpt[, 3])
+) |>
+  dplyr::mutate(
+    pct_med = 100 * (model_med / paper_med - 1),
+    pct_p95 = 100 * (model_p95 / paper_p95 - 1)
+  )
+tab3 |>
+  dplyr::rename(
+    "Drug" = drug, "Covariate group" = group,
+    "Median, paper" = paper_med, "Median, model" = model_med,
+    "P5, paper" = paper_p5, "P5, model" = model_p5,
+    "P95, paper" = paper_p95, "P95, model" = model_p95,
+    "Median diff (%)" = pct_med, "P95 diff (%)" = pct_p95
+  ) |>
+  knitr::kable(digits = 2, caption = "Model-predicted time to culture conversion (weeks), Table 3 of Gewitz 2021 vs the packaged models.")
+stopifnot(
+  # Every median within 7% of the paper's, the typical one within 4%.
+  max(abs(tab3$pct_med)) < 7,
+  abs(median(tab3$pct_med)) < 4,
+  # The upper tail of the IIV distribution agrees as closely.
+  max(abs(tab3$pct_p95)) < 5,
+  all(tab3$pct_med > 0)
+)
+```
+
+The medians are reproduced within 0.2-5.4%, with the model a little
+slower than the paper in every row, rifampicin included; the 95th
+percentiles agree within 2.5%. The 5th percentiles are the least stable
+quantity (a difference of two log-normal terms, near zero for the fastest
+groups) and are shown without an assertion.
+
+## Scaling of the AUC term
+
+Supplementary Table 1 prints the exposure effect as
+`t_shift = t_shift,pop (1 - beta PK_meas)` and Table 2 prints
+`beta = 0.301`, but neither gives the units in which `PK_meas` enters.
+With AUC0-24 in ug*h/mL (the units of Figure 3 and of Table 3, 169.81 to
+689.63) the product `beta * AUC` would exceed 1 and make `t_shift`
+negative. The Table 3 medians at the 5th and 95th AUC percentiles identify
+the scaling: dividing the AUC by 1000 reproduces both, while other round
+divisors do not.
+
+```{r aucscale}
+ref_cv <- function(a) dplyr::mutate(ref_rpt, AUC_RIFAPENTINE = a)
+scale_chk <- do.call(rbind, lapply(c(500, 1000, 2000, 10000), function(d) {
+  med <- vapply(auc_hilo, function(a) {
+    stats::median(tcc_dist(typ_rpt(ref_cv(a), d), om(ini_rpt, "etalalpha"), om(ini_rpt, "etalt50")))
+  }, numeric(1))
+  data.frame(divisor = d, high = med[[1]], low = med[[2]])
+}))
+scale_chk |>
+  dplyr::mutate(sse = (high - 5.28)^2 + (low - 6.56)^2) |>
+  dplyr::rename("AUC divisor" = divisor, "Median TCC, AUChigh" = high, "Median TCC, AUClow" = low, "Squared error vs Table 3" = sse) |>
+  knitr::kable(digits = 3, caption = "Reference-group median TCC (weeks) under candidate AUC scalings; Table 3 gives 5.28 (AUChigh) and 6.56 (AUClow).")
+sse <- (scale_chk$high - 5.28)^2 + (scale_chk$low - 6.56)^2
+stopifnot(scale_chk$divisor[which.min(sse)] == 1000)
+```
+
+# Proportion culture-negative over time (Figure 2)
+
+Figure 2 compares the observed proportion of culture-negative participants
+(TTP at the 44-day limit) at each visit with the proportion simulated from
+each model. For a proportional residual error the probability that an
+observation exceeds 44 days is `1 - pnorm((44 / pred - 1) / propSd)`.
+Averaging it over the random-effect grid and over the covariate
+distribution of Table 1 (covariates taken as independent; AUC0-24
+log-normal through the Table 3 5th and 95th percentiles) gives the model's
+expected proportion with no simulation noise. The dashed lines of
+Figure 2 (final models) were digitised by the maintainers.
+
+```{r vpc_expected}
+zq40 <- stats::qnorm((seq_len(40) - 0.5) / 40)
+eg40 <- expand.grid(za = zq40, zt = zq40)
+weeks <- c(2, 4, 6, 8, 12, 16, 20, 24)
+p_censored <- function(p, w, om_a, om_t, sd, form = "prop") {
+  # p: one row of typical parameters; w: weight of that covariate cell.
+  out <- vapply(weeks, function(t) {
+    pred <- ttp_closed(t, p$rbase, p$rmax, p$alpha * exp(sqrt(om_a) * eg40$za), p$t50 * exp(sqrt(om_t) * eg40$zt))
+    pc <- if (form == "prop") {
+      1 - stats::pnorm((44 / pred - 1) / sd)
+    } else {
+      1 - stats::pnorm(log(44 / pred) / sd)
+    }
+    mean(pc)
+  }, numeric(1))
+  out * w
+}
+
+cells_rif <- expand.grid(ext = c("limited", "moderate", "extensive"), smear_low = 0:1, cough = c("productive", "nonproductive", "none")) |>
+  dplyr::mutate(
+    w = c(limited = 65, moderate = 103, extensive = 85)[ext] / 253 *
+      ifelse(smear_low == 1, 98 / 253, 155 / 253) *
+      c(productive = 225, nonproductive = 19, none = 10)[cough] / 254,
+    CHEST_XRAY_EXTENT_LIMITED = as.numeric(ext == "limited"),
+    CHEST_XRAY_EXTENT_EXTENSIVE = as.numeric(ext == "extensive"),
+    SPUTUM_SMEAR_LOW = smear_low,
+    COUGH_NONPRODUCTIVE = as.numeric(cough == "nonproductive"),
+    COUGH_NONE = as.numeric(cough == "none")
+  )
+auc_q <- exp(stats::qnorm((seq_len(20) - 0.5) / 20,
+  mean = mean(log(auc_hilo)), sd = diff(log(rev(auc_hilo))) / (2 * stats::qnorm(0.95))
+))
+cells_rpt <- expand.grid(AUC_RIFAPENTINE = auc_q, REGION_AFRICA = 0:1, SPUTUM_SMEAR_LOW = 0:1, cough_np = 0:1) |>
+  dplyr::mutate(
+    w = (1 / length(auc_q)) * ifelse(REGION_AFRICA == 1, 0.54, 0.46) *
+      ifelse(SPUTUM_SMEAR_LOW == 1, 157 / 405, 248 / 405) *
+      ifelse(cough_np == 1, 41 / 408, 367 / 408),
+    COUGH_NONPRODUCTIVE = cough_np, COUGH_NONE = 0
+  )
+expected <- function(cells, typ, ini, form = "prop") {
+  pr <- typ(cells)
+  tot <- 0
+  for (i in seq_len(nrow(cells))) {
+    tot <- tot + p_censored(pr[i, ], cells$w[i], om(ini, "etalalpha"), om(ini, "etalt50"), om(ini, "propSd"), form)
+  }
+  tot / sum(cells$w)
+}
+vpc <- rbind(
+  data.frame(drug = "Rifampicin", week = weeks, model = expected(cells_rif, typ_rif, ini_rif),
+             lognormal = expected(cells_rif, typ_rif, ini_rif, "lnorm"),
+             paper = c(0.12, 0.26, 0.48, 0.73, 0.92, 0.95, 0.95, 0.95)),
+  data.frame(drug = "Rifapentine", week = weeks, model = expected(cells_rpt, typ_rpt, ini_rpt),
+             lognormal = expected(cells_rpt, typ_rpt, ini_rpt, "lnorm"),
+             paper = c(0.10, 0.30, 0.58, 0.80, 0.94, 0.965, 0.97, 0.97))
+)
+vpc |>
+  dplyr::rename("Drug" = drug, "Week" = week, "Model (proportional error)" = model,
+                "Alternative: log-normal SD" = lognormal, "Figure 2 simulated (digitised)" = paper) |>
+  knitr::kable(digits = 3, caption = "Expected proportion of culture-negative samples (TTP at the 44-day limit).")
+
+rpt <- vpc[vpc$drug == "Rifapentine", ]
+rif <- vpc[vpc$drug == "Rifampicin", ]
+stopifnot(
+  # Rifapentine: the whole digitised curve within 0.04.
+  max(abs(rpt$model - rpt$paper)) < 0.04,
+  # Rifampicin: weeks 6-24 within 0.04; weeks 2-4 run below the figure (see text).
+  max(abs(rif$model - rif$paper)[rif$week >= 6]) < 0.04,
+  # Plateau: the proportional reading reaches ~0.96-0.97, the log-normal one ~1.
+  all(abs(vpc$model - vpc$paper)[vpc$week == 24] < abs(vpc$lognormal - vpc$paper)[vpc$week == 24])
+)
+```
+
+```{r vpc_plot, fig.cap = "Replicates the simulated (dashed) curves of Figure 2 of Gewitz 2021, final models: expected proportion of culture-negative samples (solid) against the digitised figure (points)."}
+ggplot(vpc, aes(week)) +
+  geom_line(aes(y = model)) +
+  geom_point(aes(y = paper), shape = 1) +
+  facet_wrap(~drug) +
+  scale_x_continuous(breaks = c(0, 2, 4, 6, 8, 12, 16, 20, 24)) +
+  labs(x = "Time on treatment (weeks)", y = "Proportion culture negative") +
+  theme_bw()
+```
+
+The residual error in Table 2 is a single "RUV" value of 0.39 with no
+stated form. A proportional error with SD 0.39 leaves about 3% of samples
+culture-positive even when the prediction is at the 152-162-day maximum,
+which is the plateau of the simulated curves in Figure 2 (0.95-0.97). A
+log-normal error with SD 0.39 would leave almost none (the "Alternative"
+column), so the models use the proportional form.
+
+# Stochastic simulation with censoring
+
+A simulated trial of 200 participants per drug, with covariates drawn from
+Table 1 and residual error, censored at the 44-day limit as in the
+analysis.
+
+```{r stochastic}
+rxode2::rxSetSeed(2021)
+set.seed(2021)
+n <- 200L
+sim_weeks <- c(2, 4, 6, 8, 12, 16, 20, 24)
+ext <- sample(c("limited", "moderate", "extensive"), n, TRUE, c(65, 103, 85))
+cough <- sample(c("productive", "nonproductive", "none"), n, TRUE, c(225, 19, 10))
+cov_s_rif <- data.frame(
+  id = seq_len(n),
+  CHEST_XRAY_EXTENT_LIMITED = as.numeric(ext == "limited"),
+  CHEST_XRAY_EXTENT_EXTENSIVE = as.numeric(ext == "extensive"),
+  SPUTUM_SMEAR_LOW = stats::rbinom(n, 1, 98 / 253),
+  COUGH_NONPRODUCTIVE = as.numeric(cough == "nonproductive"),
+  COUGH_NONE = as.numeric(cough == "none")
+)
+cough_p <- sample(c("productive", "nonproductive", "none"), n, TRUE, c(367, 27, 14))
+cov_s_rpt <- data.frame(
+  id = seq_len(n),
+  AUC_RIFAPENTINE = exp(stats::rnorm(n, mean(log(auc_hilo)), diff(log(rev(auc_hilo))) / (2 * stats::qnorm(0.95)))),
+  REGION_AFRICA = stats::rbinom(n, 1, 0.54),
+  SPUTUM_SMEAR_LOW = stats::rbinom(n, 1, 157 / 405),
+  COUGH_NONPRODUCTIVE = as.numeric(cough_p == "nonproductive"),
+  COUGH_NONE = as.numeric(cough_p == "none")
+)
+stoch_events <- function(cov) {
+  merge(cov, data.frame(time = sim_weeks)) |>
+    dplyr::mutate(evid = 0L, amt = 0) |>
+    dplyr::arrange(id, time)
+}
+s_rif <- rxode2::rxSolve(mod_rif, stoch_events(cov_s_rif), returnType = "data.frame") |>
+  dplyr::mutate(drug = "Rifampicin")
+s_rpt <- rxode2::rxSolve(mod_rpt, stoch_events(cov_s_rpt), returnType = "data.frame") |>
+  dplyr::mutate(drug = "Rifapentine")
+stoch <- dplyr::bind_rows(s_rif, s_rpt) |>
+  dplyr::mutate(ttp_obs = pmin(sim, 44), censored = sim >= 44)
+stoch_prop <- stoch |>
+  dplyr::group_by(drug, time) |>
+  dplyr::summarise(simulated = mean(censored), .groups = "drop") |>
+  dplyr::left_join(dplyr::rename(vpc, time = week), by = c("drug", "time"))
+knitr::kable(
+  dplyr::rename(dplyr::select(stoch_prop, drug, time, simulated, model),
+                "Drug" = drug, "Week" = time, "Simulated (n = 200)" = simulated, "Expected" = model),
+  digits = 3, caption = "Proportion censored in one simulated trial of 200 per drug vs the expected proportion."
+)
+stopifnot(
+  nrow(stoch) == 2 * n * length(sim_weeks),
+  # A trial of 200 sits around the exact expectation (binomial SE <= 0.035).
+  abs(median(stoch_prop$simulated - stoch_prop$model)) < 0.05
+)
+```
+
+```{r stochastic_plot, fig.cap = "Simulated individual TTP trajectories (censored at the 44-day MGIT limit, dashed line), 200 participants per drug."}
+ggplot(stoch, aes(time, ttp_obs, group = id)) +
+  geom_line(alpha = 0.15) +
+  geom_hline(yintercept = 44, linetype = "dashed") +
+  facet_wrap(~drug) +
+  scale_x_continuous(breaks = c(0, 2, 4, 6, 8, 12, 16, 20, 24)) +
+  labs(x = "Time on treatment (weeks)", y = "MGIT time to positivity (days)") +
+  theme_bw()
+```
+
+# Covariate trajectories for rifapentine (Figure 4)
+
+Figure 4 shows, for two covariate combinations at high and low AUC, the
+median trajectory and the 90% range of trajectories from the IIV on
+`t_shift` alone. Because TTP falls monotonically as `t50` rises, those
+percentile curves are the trajectories at `t50 exp(+-1.645 omega)`.
+
+```{r fig4, fig.cap = "Replicates Figure 4 of Gewitz 2021: rifapentine median (red) and 5th/95th-percentile (blue) trajectories from IIV on t_shift only; log y-axis; dashed line at the 44-day limit."}
+combos <- data.frame(
+  combo = rep(c("African, high smear, productive cough", "Non-African, low smear, non-productive cough"), each = 2),
+  exposure = rep(c("High (689.63)", "Low (169.81)"), 2),
+  AUC_RIFAPENTINE = rep(unname(auc_hilo), 2),
+  REGION_AFRICA = rep(c(1, 0), each = 2),
+  SPUTUM_SMEAR_LOW = rep(c(0, 1), each = 2),
+  COUGH_NONPRODUCTIVE = rep(c(0, 1), each = 2),
+  COUGH_NONE = 0
+)
+tgrid <- seq(0, 25, by = 0.1)
+z_t <- c(p05 = stats::qnorm(0.95), median = 0, p95 = -stats::qnorm(0.95))
+fig4 <- do.call(rbind, lapply(seq_len(nrow(combos)), function(i) {
+  p <- typ_rpt(combos[i, ])
+  do.call(rbind, lapply(names(z_t), function(q) {
+    data.frame(
+      combo = combos$combo[i], exposure = combos$exposure[i], curve = q, time = tgrid,
+      ttp = ttp_closed(tgrid, p$rbase, p$rmax, p$alpha, p$t50 * exp(sqrt(om(ini_rpt, "etalt50")) * z_t[[q]]))
+    )
+  }))
+}))
+ggplot(fig4, aes(time, ttp, group = curve, colour = curve == "median")) +
+  geom_line() +
+  geom_hline(yintercept = 44, linetype = "dashed") +
+  facet_grid(combo ~ exposure, labeller = label_wrap_gen(22)) +
+  scale_y_log10(breaks = c(12.5, 44, 160)) +
+  scale_colour_manual(values = c(`TRUE` = "#E7472E", `FALSE` = "#1FB5B5"), guide = "none") +
+  labs(x = "Time on treatment (weeks)", y = "Assay time (days)") +
+  theme_bw()
+
+cross44 <- fig4 |>
+  dplyr::filter(curve == "median") |>
+  dplyr::group_by(combo, exposure) |>
+  dplyr::summarise(tcc = min(time[ttp >= 44]), .groups = "drop")
+# Read from Figure 4 by the maintainers: where each red median curve meets
+# the dashed 44-day line.
+cross44$figure <- c(5.3, 6.7, 2.3, 3.2)
+knitr::kable(dplyr::rename(cross44, "Covariates" = combo, "AUC0-24 (ug*h/mL)" = exposure,
+                           "Median curve reaches 44 days, model (week)" = tcc, "Figure 4 (week, digitised)" = figure),
+             caption = "Week at which the median trajectory of each Figure 4 panel reaches the 44-day limit.")
+stopifnot(max(abs(cross44$tcc - cross44$figure)) < 0.5)
+```
+
+The median curves reach the 44-day limit 0.2-0.3 weeks later than in
+Figure 4, the same small delay as the Table 3 medians.
+
+# Exposure-response (Figure 3)
+
+```{r fig3, fig.cap = "Typical-value time to culture conversion against rifapentine AUC0-24 for the reference covariates of the final rifapentine model (Figure 3 of Gewitz 2021 shows the same relation for the base model with AUC)."}
+auc_axis <- seq(100, 1000, by = 10)
+er <- data.frame(AUC_RIFAPENTINE = auc_axis, REGION_AFRICA = 1, SPUTUM_SMEAR_LOW = 0, COUGH_NONPRODUCTIVE = 0, COUGH_NONE = 0)
+pe <- typ_rpt(er)
+er$tcc <- tcc_closed(pe$rbase, pe$rmax, pe$alpha, pe$t50)
+ggplot(er, aes(AUC_RIFAPENTINE, tcc)) +
+  geom_line() +
+  labs(x = "Exposure (AUC0-24, ug*h/mL)", y = "Typical time to culture conversion (weeks)") +
+  theme_bw()
+er_drop <- er$tcc[er$AUC_RIFAPENTINE == 100] - er$tcc[er$AUC_RIFAPENTINE == 1000]
+stopifnot(all(diff(er$tcc) < 0), er_drop > 2, er_drop < 3)
+```
+
+Figure 3 of the paper is drawn from the base model with AUC as the only
+covariate, whose parameter estimates are not printed, so it is not a
+quantitative target for the final model. Over 100 to 1000 ug*h/mL the
+final model's typical TCC falls linearly by `r round(er_drop, 1)` weeks;
+the Figure 3 base-model curve falls by about 2.8 weeks (5.75 to 2.95).
+
+# NCA
+
+No NCA is performed: the models describe a culture biomarker against time
+on treatment, with no drug concentrations and no dosing events, so PKNCA
+does not apply. The checks above (closed form, Table 3, Figure 2, Figure 4)
+take its place.
+
+# Assumptions and deviations
+
+* **AUC scaling.** The rifapentine model divides the AUC0-24 in ug*h/mL by
+  1000 before multiplying by `beta = 0.301`. The paper does not print the
+  scaling; the maintainers identified it from the Table 3 medians at the
+  5th and 95th AUC percentiles (section "Scaling of the AUC term").
+* **Residual-error form.** Table 2 gives only "RUV" (0.390 rifampicin,
+  0.381 rifapentine). It is encoded as a proportional SD, the reading that
+  reproduces the plateau of the Figure 2 simulated curves; a log-normal SD
+  of the same size does not. With an SD near 0.39 a proportional error
+  gives a negative simulated TTP about 0.5% of the time; such values are
+  kept as simulated.
+* **IIV scale.** Table 2 prints IIV as %CV; the variances are
+  `log(1 + CV^2)`. The Table 3 percentiles do not distinguish this from
+  `CV^2` (both reproduce them to within a few percent).
+* **Covariate coding.** The three-level radiographic extent and cough
+  variables are decomposed into binary indicators with the paper's
+  reference levels (moderate extent; productive cough). The rifapentine
+  model pools non-productive and no cough, which enters as
+  `COUGH_NONPRODUCTIVE + COUGH_NONE`. Smear grade is grouped as negative or
+  1+ against 3+ or 4+; Table 1 has no 2+ category.
+* **Censoring.** The M3 likelihood for observations above 44 days is a
+  property of the estimation, not of the model: fit with `CENS = -1`,
+  `DV = 44` on censored records. The simulations here censor at 44 days
+  after the fact.
+* **Validation cohort.** The covariates of Table 1 are treated as
+  independent in the Figure 2 and stochastic checks, and the AUC0-24 as
+  log-normal through the Table 3 percentiles; the paper does not give
+  their joint distribution. This may be why the rifampicin curve at weeks
+  2-4 sits up to 0.07 below the digitised Figure 2.
+* **Table 3 medians.** The packaged models give medians 0.2-5.4% longer
+  than Table 3 in every row, for both drugs, including rifampicin, which
+  has no AUC term, so the shift is not caused by the AUC scaling. It is
+  left as found, without tuning.
+* **Base models.** Only the final models of Table 2 are packaged.

@@ -1,0 +1,416 @@
+---
+title: "Enrofloxacin in black vultures (Waxman 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enrofloxacin in black vultures (Waxman 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Waxman 2021 studied the pharmacokinetics of a single 10 mg/kg intramuscular dose
+of enrofloxacin in six American black vultures (*Coragyps atratus*) and used the
+result in a Monte Carlo probability-of-target-attainment (PTA) analysis against
+published *Escherichia coli* and *Mycoplasma synoviae* MIC distributions. The
+plasma profiles were "best fitted to a monocompartmental model" with first-order
+absorption, fitted bird by bird in PCNonlin 4.0.
+
+* Article: <https://doi.org/10.3390/antibiotics10080957>
+
+```{r model-description}
+mod <- readModelDb("Waxman_2021_enrofloxacin_vulture")
+mod_ui <- rxode2::rxode2(mod)
+cat(mod_ui$description, "\n\n")
+cat(mod_ui$reference, "\n")
+```
+
+# Population
+
+Six healthy adult black vultures weighing 1.8 to 2.2 kg, housed at the Buenos
+Aires Zoological Garden, Argentina (Materials and Methods). Health was confirmed
+by physical examination, haematology, stable body weight and normal acceptance of
+daily meals, and no drugs had been given for at least two months. Each bird
+received a single 10 mg/kg intramuscular dose of 5% enrofloxacin (Baytril, Bayer,
+Argentina). Blood was drawn from the medial tarsal vein at 0, 10, 15 and 35 min
+and 1, 2, 4, 6, 8, 11, 24, 29, 34 and 48 h; plasma enrofloxacin and ciprofloxacin
+were measured by HPLC-UV (LOQ 0.025 ug/mL for enrofloxacin).
+
+The same information is available from the model's `population` metadata
+(`readModelDb("Waxman_2021_enrofloxacin_vulture")()$population`). Dosing is per
+kilogram, so no body-weight covariate is needed.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source; the table
+collects them.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (ka) | ln(2)/0.24 = 2.888 1/h | Table 1, monocompartmental, T1/2K01 harmonic mean 0.24 h |
+| `lcl` (CL/F) | 10/75.79 = 0.1319 L/h/kg | Table 1, monocompartmental, AUCinf mean 75.79 ug*h/mL; dose 10 mg/kg (Materials and Methods) |
+| `lvc` (V/F) | 0.1319/(ln(2)/18.16) = 3.457 L/kg | Table 1, monocompartmental, T1/2K10 harmonic mean 18.16 h |
+| `addSd` | 0 (fixed) | Not reported (individual fits, no population model) |
+| `d/dt(depot) <- -ka * depot` | | Results ("monocompartmental model"); Materials and Methods (absorption half-life T1/2K01) |
+| `d/dt(central) <- ka * depot - kel * central` | | Results; Materials and Methods (elimination half-life T1/2K10) |
+| `Cc <- central / vc` | | mg/kg / (L/kg) = mg/L = ug/mL |
+
+# Typical-value profile and closed-form check against Table 1
+
+The packaged model contains no between-bird variability, so the typical profile
+is a single deterministic solve. Its compartmental summaries are compared with
+the "Monocompartmental" block of Table 1. Only AUCinf and the two half-lives were
+used to build the model; Tmax and Cmax are independent checks.
+
+```{r typical}
+t_paper <- c(0, 10, 15, 35) / 60
+t_paper <- c(t_paper, 1, 2, 4, 6, 8, 11, 24, 29, 34, 48)
+t_fine <- sort(unique(c(seq(0, 3, by = 0.01), seq(3, 48, by = 0.25), t_paper)))
+
+ev_typ <- rxode2::et(amt = 10, cmt = "depot") |>
+  rxode2::et(t_fine, cmt = "central")
+sim_typ <- rxode2::rxSolve(mod, ev_typ, returnType = "data.frame")
+
+typ <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::summarise(Tmax = time[which.max(Cc)], Cmax = max(Cc))
+
+th <- mod_ui$theta
+ka <- exp(th[["lka"]])
+kel <- exp(th[["lcl"]]) / exp(th[["lvc"]])
+
+check_typ <- tibble::tribble(
+  ~parameter,              ~model,                     ~published,
+  "Tmax (h)",              typ$Tmax,                   1.53,
+  "Cmax (ug/mL)",          typ$Cmax,                   2.72,
+  "AUCinf (ug*h/mL)",      10 / exp(th[["lcl"]]),      75.79,
+  "T1/2K01 (h)",           log(2) / ka,                0.24,
+  "T1/2K10 (h)",           log(2) / kel,               18.16
+) |>
+  dplyr::mutate(pct_diff = 100 * (model - published) / published)
+
+check_typ |>
+  dplyr::rename("Parameter" = parameter, "Model" = model,
+                "Waxman 2021 Table 1 (mean)" = published,
+                "Difference (%)" = pct_diff) |>
+  knitr::kable(digits = c(0, 3, 2, 1),
+               caption = "Typical-value model against the Table 1 monocompartmental summaries.")
+
+# Deterministic solve against the model's own defining values and two
+# independent summaries; the grid resolves Tmax to 0.01 h.
+stopifnot(
+  all(abs(check_typ$pct_diff) < 1.5)
+)
+```
+
+All five summaries agree within 1.5%. Tmax and Cmax were not used to build the
+model, so their agreement shows that the Table 1 means of the individual
+estimates hang together as one typical profile.
+
+# Monte Carlo cohort (replicates Figure 1)
+
+Waxman 2021 simulated 100 birds by Monte Carlo from "the descriptive statistical
+data obtained for pharmacokinetic parameters", assuming log-normal distributions,
+and drew the 95% band of Figure 1 from them. The paper does not say which
+parameters were sampled. This vignette samples the three that define the model,
+independently and log-normally, with the CVs of Table 1: T1/2K01 (29.2%),
+T1/2K10 (10.2%) and AUCinf (14.8%). The draws use a Halton sequence instead of a
+random-number generator, so the cohort is the same on every machine.
+
+The packaged model has no etas, so each bird's parameters are passed as event
+columns named after the `ini()` parameters (`lka`, `lcl`, `lvc`), which override
+the typical values for that bird.
+
+```{r cohort}
+halton <- function(n, base) {
+  vapply(seq_len(n), function(i) {
+    f <- 1
+    r <- 0
+    while (i > 0) {
+      f <- f / base
+      r <- r + f * (i %% base)
+      i <- i %/% base
+    }
+    r
+  }, numeric(1))
+}
+
+sdlog_from_cv <- function(cv) sqrt(log(1 + cv^2))
+
+n_birds <- 100L  # Waxman 2021 Materials and Methods: 'subjects = 100'
+birds <- tibble::tibble(
+  id    = seq_len(n_birds),
+  z_ka  = qnorm(halton(n_birds, 2)),
+  z_kel = qnorm(halton(n_birds, 3)),
+  z_auc = qnorm(halton(n_birds, 5))
+) |>
+  dplyr::mutate(
+    ka_i  = log(2) / 0.24 * exp(sdlog_from_cv(0.292) * z_ka),
+    kel_i = log(2) / 18.16 * exp(sdlog_from_cv(0.102) * z_kel),
+    auc_i = 75.79 * exp(sdlog_from_cv(0.148) * z_auc),
+    lka   = log(ka_i),
+    lcl   = log(10 / auc_i),
+    lvc   = log(10 / auc_i / kel_i)
+  )
+
+ev_one <- as.data.frame(ev_typ) |>
+  dplyr::select(-dplyr::any_of("id"))
+ev_cohort <- dplyr::cross_join(dplyr::select(birds, id, lka, lcl, lvc), ev_one) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_cohort <- withCallingHandlers(
+  rxode2::rxSolve(mod, ev_cohort, returnType = "data.frame"),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  }
+)
+stopifnot(length(unique(sim_cohort$id)) == n_birds, !anyNA(sim_cohort$Cc))
+```
+
+```{r figure-1}
+band <- sim_cohort |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(lo = quantile(Cc, 0.025), med = median(Cc),
+                   hi = quantile(Cc, 0.975), .groups = "drop")
+
+ggplot(band, aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey85") +
+  geom_line(aes(y = med), colour = "steelblue", linewidth = 0.8) +
+  geom_line(data = dplyr::filter(sim_typ, !is.na(Cc)), aes(y = Cc),
+            linetype = "dashed") +
+  coord_cartesian(ylim = c(0, 5)) +
+  labs(x = "Time (h)", y = "Enrofloxacin (ug/mL)",
+       title = "Enrofloxacin 10 mg/kg IM in black vultures",
+       caption = paste0("Replicates Figure 1 of Waxman 2021: median (blue) and 95% interval\n",
+                        "(grey) of 100 simulated birds; typical-value profile dashed."))
+```
+
+The simulated median peaks near 2.7 ug/mL between 1 and 2 h and falls to about
+1.2 ug/mL at 24 h and 0.47 ug/mL at 48 h, the course of the model line in
+Figure 1. The observed points in Figure 1 scatter up to about 3.3-3.7 ug/mL
+around 1-2 h, above the model line; that mismatch belongs to the published fit
+(Table 1 non-compartmental Cmax 3.26 ug/mL against compartmental Cmax 2.72
+ug/mL) and is carried into the comparison below.
+
+From about 10 h on, the simulated 95% interval matches the width of the Figure 1
+band. Around the peak it is wider (about 1.9-3.7 ug/mL against roughly 2.2-3.0
+ug/mL in Figure 1), because ka, kel and AUC are sampled independently; the PTA
+section below shows the same over-spread in Cmax.
+
+# PKNCA validation against the non-compartmental results
+
+Non-compartmental analysis is run on the simulated cohort at the paper's own
+sampling times, which is what the Table 1 non-compartmental values were computed
+from.
+
+```{r pknca}
+nca_conc <- sim_cohort |>
+  dplyr::filter(!is.na(Cc), time %in% t_paper) |>
+  dplyr::mutate(treatment = "10 mg/kg IM") |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Time-zero rows are present because the observation grid includes t = 0.
+stopifnot(all(tapply(nca_conc$time, nca_conc$id, min) == 0))
+
+nca_dose <- birds |>
+  dplyr::transmute(id, time = 0, amt = 10, treatment = "10 mg/kg IM")
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id,
+                             concu = "ug/mL", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id,
+                             doseu = "mg/kg", route = "extravascular")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE, half.life = TRUE, aucinf.obs = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Waxman 2021 Table 1. Cmax, Tmax and AUCt are the non-compartmental means;
+# AUCinf is the monocompartmental mean (the paper did not report a
+# non-compartmental AUCinf); T1/2 is the non-compartmental harmonic mean.
+published <- tibble::tribble(
+  ~treatment,    ~cmax, ~tmax, ~auclast, ~half.life, ~aucinf.obs,
+  "10 mg/kg IM", 3.26,  1.75,  60.41,    19.58,      75.79
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", tmax = "h", auclast = "h*ug/mL",
+            half.life = "h", aucinf.obs = "h*ug/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published NCA (Waxman 2021 Table 1). * differs from reference by >20%.")
+```
+
+```{r pknca-assert}
+nca_ind <- as.data.frame(nca_res) |>
+  dplyr::select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+stopifnot(
+  # AUC and half-life follow the model's defining values and must sit close.
+  abs(median(nca_ind$auclast) / 60.41 - 1) < 0.10,
+  abs(median(nca_ind$half.life) / 19.58 - 1) < 0.15,
+  abs(median(nca_ind$aucinf.obs) / 75.79 - 1) < 0.10,
+  # The compartmental fit under-predicts the observed peak (2.72 vs 3.26 ug/mL
+  # in Table 1); the model must reproduce the fit, not the observations.
+  abs(median(nca_ind$cmax) / 2.72 - 1) < 0.05
+)
+```
+
+AUC0-t, the terminal half-life and AUCinf fall within 10% of Table 1. Cmax is
+about 18% below the non-compartmental value. That difference is in the published
+fit itself: Table 1 lists a compartmental Cmax of 2.72 ug/mL against the
+non-compartmental 3.26 ug/mL, and the model reproduces the compartmental value
+(previous section). Tmax lands on the 2-h sample because the model peaks at
+1.5 h, between the 1-h and 2-h sampling times; the observed non-compartmental
+Tmax (mean 1.75 h, median 2.08 h) spreads over the same two samples. The non-compartmental
+half-life (19.58 h) is longer than the compartmental elimination half-life
+(18.16 h) in the paper as well.
+
+# Probability of target attainment (replicates Table 2)
+
+Waxman 2021 took AUC and Cmax from the simulated curves and computed the fraction
+of a 10,000-bird population reaching Cmax/MIC > 10 and AUC/MIC > 30, 50 and 125 at
+each MIC. The paper does not name the AUC. The AUC over the 48-h simulated window
+(AUC0-48) reproduces Table 2 and AUCinf does not: Table 2 puts the 50% point of
+AUC/MIC > 125 at MIC 0.5 ug/mL for *M. synoviae*, i.e. a median AUC near 62.5
+ug*h/mL, which is AUC0-48 of the typical profile (63.7) and well below AUCinf
+(75.8).
+
+The PTA below is computed on the 100-bird cohort above, with AUC0-48 (linear
+trapezoids) and Cmax taken from the 0.01-0.25 h simulation grid.
+
+```{r pta}
+pk_bird <- sim_cohort |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    cmax = max(Cc),
+    auc48 = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  )
+
+pta <- function(x, threshold, mic) {
+  vapply(mic, function(m) 100 * mean(x / m > threshold), numeric(1))
+}
+
+mic_syn <- c(0.1, 0.25, 0.5, 1, 2.5, 10)
+mic_coli <- c(0.008, 0.016, 0.03, 0.06, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16)
+
+# Waxman 2021 Table 2, M. synoviae block (PTA, %).
+tab2_syn <- tibble::tribble(
+  ~index,           ~`0.1`, ~`0.25`, ~`0.5`, ~`1`, ~`2.5`, ~`10`,
+  "AUC/MIC > 125",  100,    100,     50.87,  0,    0,      0,
+  "AUC/MIC > 50",   100,    100,     100,    100,  0,      0,
+  "AUC/MIC > 30",   100,    100,     100,    100,  7.27,   0,
+  "Cmax/MIC > 10",  100,    87.2,    0,      0,    0,      0
+)
+
+sim_syn <- rbind(
+  pta(pk_bird$auc48, 125, mic_syn),
+  pta(pk_bird$auc48, 50, mic_syn),
+  pta(pk_bird$auc48, 30, mic_syn),
+  pta(pk_bird$cmax, 10, mic_syn)
+)
+colnames(sim_syn) <- as.character(mic_syn)
+
+dplyr::bind_rows(
+  dplyr::mutate(tab2_syn, source = "Waxman 2021"),
+  dplyr::mutate(tibble::as_tibble(sim_syn), index = tab2_syn$index,
+                source = "Simulated")
+) |>
+  dplyr::arrange(index, dplyr::desc(source)) |>
+  dplyr::relocate(index, source) |>
+  dplyr::rename("PK/PD index" = index, "Source" = source) |>
+  knitr::kable(digits = 1,
+               caption = "PTA (%) by M. synoviae MIC (ug/mL): Waxman 2021 Table 2 against the simulated cohort.")
+```
+
+```{r pta-assert}
+# The AUC thresholds discriminate the AUC definition: with AUC0-48 the
+# 50%-attainment MIC for AUC/MIC > 125 is 0.5 ug/mL, as in Table 2.
+stopifnot(
+  abs(median(pk_bird$auc48) / 62.5 - 1) < 0.10,
+  sim_syn[1, "0.25"] > 90, sim_syn[1, "1"] < 10,
+  sim_syn[1, "0.5"] > 25, sim_syn[1, "0.5"] < 75
+)
+```
+
+The AUC rows match Table 2 to within about six birds of the 100: attainment is
+complete up to the threshold MIC, close to half at the boundary MIC (AUC/MIC >
+125 at 0.5 ug/mL) and absent above it. The Cmax/MIC > 10 row is lower than
+Table 2 at MIC 0.25 ug/mL, because sampling ka, kel and AUC independently spreads
+Cmax wider than the 6.6% CV of the individual compartmental Cmax values in
+Table 1; the paper's sampling evidently preserved a narrower Cmax.
+
+The *E. coli* block of Table 2 is not reproduced line by line. It is internally
+inconsistent with the *M. synoviae* block computed from the same simulated birds:
+at MIC 0.25 ug/mL, which both grids share, Table 2 gives 50.12% for AUC/MIC > 125
+(*E. coli*) against 100% (*M. synoviae*), and 94.31% against 87.2% for Cmax/MIC >
+10. The *E. coli* AUC/MIC > 125 row matches the *M. synoviae* row shifted by one
+MIC step. The *E. coli* AUC/MIC > 30 and > 50 rows at MIC 2 ug/mL (69.71% and
+0.15%) are consistent with AUC0-48:
+
+```{r pta-coli}
+tibble::tibble(
+  "PK/PD index" = c("AUC/MIC > 30", "AUC/MIC > 50"),
+  "Waxman 2021, E. coli MIC 2" = c(69.71, 0.15),
+  "Simulated, MIC 2" = c(pta(pk_bird$auc48, 30, 2), pta(pk_bird$auc48, 50, 2))
+) |>
+  knitr::kable(digits = 1)
+```
+
+The cumulative fractions of response in Table 2 need the full MIC distributions
+of the cited *E. coli* and *M. synoviae* isolate studies, which Waxman 2021 does
+not print, so they are not recomputed here.
+
+# Assumptions and deviations
+
+* **Typical values derived from Table 1 summaries.** Waxman 2021 reports the
+  monocompartmental results as half-lives and AUCinf, not as V/F and CL/F. The
+  model uses ka = ln(2)/T1/2K01, CL/F = dose/AUCinf and V/F = CL/F x T1/2K10/ln(2).
+  The half-lives are harmonic means, so their ln(2)-reciprocals are the
+  arithmetic means of the individual rate constants; AUCinf is the arithmetic
+  mean. Using the geometric-mean AUCinf (75.05) instead would raise CL/F and V/F
+  by 1%.
+* **Apparent parameters.** CL and V are per unit of bioavailable dose. The
+  Discussion estimates the intramuscular bioavailability at about 90% by
+  comparison with an earlier intravenous study in black vultures; that estimate
+  is not part of this model and no bioavailability term is included.
+* **No between-bird variability or residual error in the model.** The paper
+  fitted each bird separately and reports variability only as the CV of the
+  individual estimates; residual error is not reported. The model therefore has
+  no etas and `addSd` is fixed at 0. The Monte Carlo cohort in this vignette
+  samples ka, kel and AUCinf independently and log-normally from the Table 1
+  CVs; the paper does not say which parameters it sampled or whether it allowed
+  correlation.
+* **AUC in the PTA analysis.** Taken as AUC0-48 of the simulated curve, the
+  reading that reproduces Table 2 (see above). The paper does not name it.
+* **Table 2 inconsistency.** The *E. coli* AUC/MIC > 125 and Cmax/MIC > 10 rows
+  disagree with the *M. synoviae* rows at the shared MIC of 0.25 ug/mL; the
+  *M. synoviae* block is used as the reference.
+* **Abstract vs Results CFR.** The *M. synoviae* CFR for AUC/MIC > 125 is
+  58.57% in the Abstract and Table 2 and 58.58% in the Results text.
+* **Dosing route in Methods.** Materials and Methods says the intramuscular dose
+  "was performed through a 24 G catheter placed in the left ulnar vein", which
+  contradicts the intramuscular route stated everywhere else. The model follows
+  the intramuscular route and the fitted absorption half-life.
+* **Ciprofloxacin.** The active metabolite was quantifiable in only three birds
+  and was not analysed; it is not modelled.
+* **Dose-normalised AUC.** The Discussion quotes an AUC/dose of 7.39 kg*h/L for
+  vultures; Table 1 gives 75.79/10 = 7.58 (AUCinf) or 60.41/10 = 6.04 (AUC0-t),
+  neither of which is 7.39. The model uses the Table 1 values.
+* No erratum or supplement was found for this article (Europe PMC, checked
+  2026-12-04).

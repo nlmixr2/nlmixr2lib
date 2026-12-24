@@ -1,0 +1,321 @@
+---
+title: "UCART19 allogeneic CAR-T immune interplay (Derippe 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{UCART19 allogeneic CAR-T immune interplay (Derippe 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  error = FALSE
+)
+```
+
+```{r libraries, message = FALSE, warning = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+```
+
+## What this paper contributes
+
+Derippe and colleagues (2022) built a mechanistic population PK/PD model of the
+interplay between the host immune system, the homeostatic cytokine IL-7, and
+the allogeneic anti-CD19 CAR-T product **UCART19** in adults with
+relapsed/refractory B-cell acute lymphoblastic leukaemia (the CALM phase I
+trial, NCT02746952). The model ties together four coupled subsystems:
+
+1. **Lymphodepletion PK** -- a two-compartment model for alemtuzumab and a
+   single kinetic-pharmacodynamic (K-PD) compartment standing in for
+   fludarabine + cyclophosphamide (FC), whose individual PK were not measured.
+2. **Host lymphocytes** -- host T and host NK cells, each described by a
+   HemTox-like depletion-and-recovery model with an added transient-expansion
+   compartment. Alemtuzumab and FC drive the depletion.
+3. **IL-7** -- an indirect-response model whose production is stimulated by host
+   T lymphodepletion.
+4. **UCART19** -- the sum of three memory subpopulations (TSCM, TCM, TEM), each
+   present in blood and tissue, following a progressive differentiation model.
+   Expansion is amplified by IL-7 and cells are removed by a host-T-mediated
+   **allogeneic elimination** specific to the allogeneic (off-the-shelf) product.
+
+The central finding is that lymphodepletion governs UCART19 expansion through
+two linked levers: it lifts IL-7 (which drives expansion) and it lowers host T
+cells (which otherwise kill the allogeneic graft). The model reproduces three
+observed temporal patterns -- expansion with persistence, transient expansion,
+and no observable expansion.
+
+This vignette packages the full 18-state ODE system as a single `modellib()`
+model, `Derippe_2022_ucart19`.
+
+## Provenance
+
+Every ODE and rate constant is transcribed from the authors' **deposited
+Monolix code** (Supplementary Code S1), which the paper gives as the complete
+model definition; the main text writes out only the key equations as images.
+Parameter estimates come from Supplementary Table S1 (the PK/PD model, 51
+population parameters, 18 freely estimated) and Supplementary Table S2 (the
+alemtuzumab PK model, fit sequentially). Where the deposited code and the
+printed equations differ in detail, the code -- which is what was fitted -- is
+authoritative.
+
+```{r load-model}
+mod <- modellib("Derippe_2022_ucart19")
+mod
+```
+
+## Population
+
+The CALM study enrolled 25 adults with relapsed/refractory CD19+ B-cell ALL; 3
+were redosed ~80 days apart and treated as separate sets, giving 28 PK/PD sets,
+of which 26 (23 patients) were used after two exclusions. UCART19 was infused at
+three dose levels (6e6, 6-8e7, 1.8-2.4e8 cells); because dose is not a driver of
+expansion magnitude, the model fixes the dose to a nominal 6e6 cells for all
+sets. All but two sets received alemtuzumab (40 mg flat, 60 mg flat, or
+1 mg/kg) split over five days, plus fludarabine and cyclophosphamide.
+
+## Source trace
+
+Model structure and parameters (Supplementary Tables S1/S2, Supplementary Code
+S1, and the key-equation images in the main text):
+
+| Component | Source |
+|---|---|
+| Alemtuzumab 2-cmt PK (`CL`, `Q`, `V1`, `V2`) | Table S2 |
+| FC K-PD (`keFC`), FC effects (`keffFCHostT`, `keffFCHostNK`) | Table S1; Code S1 |
+| Host T/NK HemTox + feedback (`ktrHost*`, `gammaFeedBack*`, `refHostTlast`, `refNKVariation`, `hillRefHostT`) | Table S1; Eq. 1-2 |
+| Host T/NK transient expansion (`xfoldHost*2`, `kelimHost*2`, durations) | Table S1; Eq. 3 |
+| Alemtuzumab effects (`keffAlHostT`, `keffAlHostNK`) | Table S1 |
+| IL-7 indirect response (`kinIL7`, `IL7IncrMax`, `hostTLDP50`, `hillIL7pr`) | Table S1; Eq. 4 |
+| UCART19 distribution / differentiation (`khoming`, `ratioDistrib*`, `kelimCM`, `elim*fold`, `kSCMCM_cplmt`, `kCMEM_low`, `DeltakCMEM`) | Table S1; Eq. 5, 8-9 |
+| UCART19 expansion (`xfoldUCART19preIL7`, `IL7effMax`, `IL7_50`, `hillEffIl7`, `MaxSCM`, `texpanstart`, `tendexpand`, `expansion*fromSCM`) | Table S1; Eq. 6-7 |
+| UCART19 allogeneic elimination (`kHostTvsUCART19`) | Table S1; Eq. 8-9 |
+| UCART19 blood-only truncating elimination (`kElimBlood`, windows) | Table S1; Code S1 |
+
+The model has no classical PK endpoint to validate by non-compartmental
+analysis; its outputs are cell populations and a cytokine governed by coupled
+turnover ODEs. The validation below therefore reproduces the paper's
+mechanistic figures (typical multi-output profiles; the alemtuzumab-dependence,
+allogeneic-elimination, and IL-7 levers) rather than running PKNCA.
+
+## A representative dosing schedule
+
+UCART19 is administered on **model day 14** for all patients (deposited code).
+Lymphodepletion precedes it: alemtuzumab days 7-11 (40 mg total, 2 h infusions)
+and the FC K-PD dose on day 7. The UCART19 dose is split equally across the
+three memory subpopulations and additionally seeds the frozen pre-expansion
+TSCM copy used by the expansion safeguard.
+
+```{r events}
+build_events <- function(alem_mg_per_day = 8, tgrid = seq(0, 100, by = 0.5)) {
+  obs <- data.frame(time = tgrid, evid = 0L, amt = NA_real_, cmt = "IL7")
+  doses <- list(
+    data.frame(time = 7, evid = 1L, amt = 2, cmt = "FC"), # FC K-PD, median normalized dose = 2
+    data.frame(time = 14, evid = 1L, amt = 2e6, cmt = "SCM_BLOOD"),
+    data.frame(time = 14, evid = 1L, amt = 2e6, cmt = "CM_BLOOD"),
+    data.frame(time = 14, evid = 1L, amt = 2e6, cmt = "EM_BLOOD"),
+    data.frame(time = 14, evid = 1L, amt = 2e6, cmt = "SCM_BLOOD2")
+  )
+  if (alem_mg_per_day > 0) {
+    doses <- c(
+      list(data.frame(
+        time = 7:11, evid = 1L, amt = alem_mg_per_day,
+        cmt = "AlCentral", dur = 0.08333 # 2 h infusion (Tk0 = 0.08333 day)
+      )),
+      doses
+    )
+  }
+  dplyr::bind_rows(c(list(obs), doses))
+}
+
+solve_scn <- function(alem_mg_per_day = 8, autologousLike = 0, IL7effMax = 500) {
+  rxode2::rxSolve(
+    mod, build_events(alem_mg_per_day),
+    params = c(autologousLike = autologousLike, IL7effMax = IL7effMax),
+    atol = 1e-10, rtol = 1e-8, maxsteps = 5e5,
+    returnType = "data.frame"
+  )
+}
+```
+
+## Typical multi-output profile (replicates Figure 3/4 behaviour)
+
+```{r typical-sim}
+typ <- solve_scn()
+
+long <- typ |>
+  transmute(
+    time,
+    `Alemtuzumab (ug/mL)` = Cc,
+    `Host T (G/L)` = HostT_obs,
+    `Host NK (G/L)` = HostNK_obs,
+    `IL-7 (ng/L)` = IL7_obs,
+    `Total lymphocytes (G/L)` = LymphTotal_obs,
+    `UCART19 (G/L)` = UCART19Blood_obs
+  ) |>
+  pivot_longer(-time, names_to = "output", values_to = "value")
+```
+
+```{r typical-plot, echo = FALSE, fig.height = 6}
+ggplot(long, aes(time, value)) +
+  geom_line(colour = "#2c7fb8") +
+  geom_vline(xintercept = 14, linetype = "dashed", colour = "grey50") +
+  facet_wrap(~output, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "Observation (log scale)") +
+  theme_bw()
+```
+
+The dashed line marks the UCART19 infusion (day 14). Lymphodepletion (days 7-11)
+drives host T and NK cells to a deep nadir around day 12; IL-7 rises from its
+3.5 ng/L baseline to a peak in the low tens of ng/L as host-T lymphodepletion
+stimulates its production; UCART19 expands after infusion, peaking at the end of
+the expansion window (`tendexpand`), then contracts under host-T-mediated
+allogeneic elimination.
+
+```{r typical-checks}
+stopifnot(
+  # All states finite and essentially non-negative.
+  all(is.finite(typ$UCART19Blood_obs)),
+  all(is.finite(typ$HostT_obs)),
+  min(typ$UCART19Blood_obs) > -1e-6,
+  # Deep host-T lymphodepletion during alemtuzumab dosing.
+  min(typ$HostT_obs) < 0.05,
+  # IL-7 rises materially above its 3.5 ng/L baseline but stays bounded.
+  max(typ$IL7_obs) > 15, max(typ$IL7_obs) < 60,
+  abs(typ$IL7_obs[1] - 3.5) < 1e-6,
+  # UCART19 expands above the infused level and peaks within the expansion window.
+  max(typ$UCART19Blood_obs) > 2 * typ$UCART19Blood_obs[typ$time == 14],
+  typ$time[which.max(typ$UCART19Blood_obs)] > 14,
+  typ$time[which.max(typ$UCART19Blood_obs)] <= 30
+)
+```
+
+## Alemtuzumab is required for expansion (replicates Figure 6)
+
+The paper reports that simulations without alemtuzumab systematically show no
+UCART19 expansion: without lymphodepletion, host T cells stay high and kill the
+allogeneic graft. Removing the alemtuzumab doses collapses the expansion.
+
+```{r alem-dependence}
+no_alem <- solve_scn(alem_mg_per_day = 0)
+hi_alem <- solve_scn(alem_mg_per_day = 12) # 60 mg total
+
+peak <- function(s) max(s$UCART19Blood_obs)
+tab_alem <- data.frame(
+  Scenario = c("No alemtuzumab", "40 mg total", "60 mg total"),
+  `Peak UCART19 (G/L)` = signif(c(peak(no_alem), peak(typ), peak(hi_alem)), 3),
+  check.names = FALSE
+)
+kable(tab_alem)
+
+stopifnot(
+  # Without alemtuzumab there is essentially no expansion relative to the 40 mg case.
+  peak(no_alem) < 0.5 * peak(typ),
+  # More lymphodepletion gives a larger expansion (40 mg < 60 mg).
+  peak(typ) < peak(hi_alem)
+)
+```
+
+## Allogeneic elimination controls persistence (replicates Figure 5B)
+
+Setting the allogeneic-elimination switch (`autologousLike = 1`, i.e. no
+host-T-mediated killing) turns a transient expander into a persistent profile:
+UCART19 remains elevated far beyond the point at which the typical (allogeneic)
+profile has been cleared.
+
+```{r allo-elim}
+persist <- solve_scn(autologousLike = 1)
+
+day_of <- function(s, d) s$UCART19Blood_obs[which.min(abs(s$time - d))]
+tab_allo <- data.frame(
+  Scenario = c("Typical (allogeneic elimination on)", "No allogeneic elimination"),
+  `Peak UCART19 (G/L)` = signif(c(peak(typ), peak(persist)), 3),
+  `UCART19 at day 100 (G/L)` = signif(c(day_of(typ, 100), day_of(persist, 100)), 3),
+  check.names = FALSE
+)
+kable(tab_allo)
+
+stopifnot(
+  # Removing allogeneic elimination yields both a larger peak and long persistence.
+  peak(persist) > peak(typ),
+  day_of(persist, 100) > day_of(typ, 100),
+  day_of(persist, 100) > 1e-3
+)
+```
+
+## IL-7 drives expansion (replicates Figure 5A)
+
+IL-7 multiplies the intrinsic UCART19 proliferation (`xfoldUCART19preIL7`) up to
+`IL7effMax`-fold. Setting `IL7effMax = 0` removes the IL-7 amplification and the
+expansion collapses to near the infused level, confirming IL-7 as a necessary
+driver of the observed expansion.
+
+```{r il7-driver}
+no_il7 <- solve_scn(IL7effMax = 0)
+tab_il7 <- data.frame(
+  Scenario = c("IL-7 amplification on (IL7effMax = 500)", "IL-7 amplification off (IL7effMax = 0)"),
+  `Peak UCART19 (G/L)` = signif(c(peak(typ), peak(no_il7)), 3),
+  check.names = FALSE
+)
+kable(tab_il7)
+
+stopifnot(peak(no_il7) < 0.5 * peak(typ))
+```
+
+## Assumptions and deviations
+
+- **Typical-value model; reported variability not implemented.** The paper
+  reports inter-individual variability on 23 parameters (apparent CV%, Tables
+  S1/S2) and combined additive + proportional residual error on every output.
+  Both are documented here but not implemented: the packaged model is the
+  typical-value structural system, matching the mechanistic use of the model and
+  the sibling QSP extraction (`Derippe_2024_venetoclax_apoptosis_qsp`). Many of
+  the reported omegas are very large (host T/NK baselines ~1800-1900% CV,
+  alemtuzumab Q 3858% CV), so stochastic simulation with the published omegas is
+  not numerically practical. The full residual-error estimates are, for the
+  record: alemtuzumab a = 0.02958 ug/mL, b = 0.2022; UCART19 add = 1.74e-4 G/L,
+  prop = 0.470; IL-7 add = 1.873 ng/L, prop = 0.152; host T add = 4.88e-5 G/L,
+  prop = 0.548; host NK add = 2.54e-4 G/L, prop = 0.541; total lymphocytes
+  add = 0.002617 G/L, prop = 0.441 (Tables S1, S2).
+- **Representative host-T and host-NK baselines.** In the deposited code the
+  initial host T and host NK counts (`refHostT0`, `refHostNK0`) are per-subject
+  regressors (each patient's own pre-lymphodepletion observation), so the paper
+  prints no single typical value. The maintainers set representative baselines
+  of 0.5 and 0.1 G/L, digitised from the t = 0 clusters in Figure 3; these set
+  the absolute scale of the host-T-mediated allogeneic elimination and can be
+  overridden via `rxSolve(params = ...)`.
+- **Alemtuzumab PK uses the typical (population) estimates.** The paper fit
+  alemtuzumab PK sequentially (Table S2) and then used each patient's individual
+  parameters as regressors in the full model. The packaged model instead embeds
+  the alemtuzumab two-compartment PK with the population typical values, so the
+  model is self-contained.
+- **FC lymphodepletion as a K-PD dose.** Fludarabine and cyclophosphamide PK
+  were not measured; they enter as a single virtual K-PD compartment driven by a
+  normalised dose (each drug's dose divided by the CALM median). The typical
+  normalised dose is 2 (both drugs at median), administered on day 7.
+- **UCART19 dose fixed to a nominal 6e6 cells.** Dose is not a driver of
+  expansion magnitude in the data, so the model (and this vignette) fix the dose
+  to the lowest level and split it equally across TSCM/TCM/TEM for the typical
+  simulation. The per-infusion memory-subpopulation fractions used in the fit
+  are not reproduced here.
+- **Blood-only truncating elimination is off by default.** `kElimBlood = 0`.
+  This pathway applied only to two of 26 sets (the "truncated profiles"); its
+  set-specific rates (20 /day) and time windows are recorded in the model file
+  for users who wish to reproduce those profiles.
+- **Scenario switches.** `autologousLike` (0 = allogeneic elimination on, the
+  typical case; 1 = off, the persistence phenotype) is a per-subject regressor
+  in the deposited code and is exposed here as a model parameter.
+- **Frozen-copy ODE transcribed verbatim.** The expansion safeguard uses a
+  frozen pre-expansion TSCM copy (`SCM_TISSUE2` / `SCM_BLOOD2`) whose ODE in the
+  deposited code carries a `+kelimSCM` sign (opposite to the live `SCM_TISSUE`)
+  and references the live `SCM_TISSUE` / `SCM_BLOOD` in its allogeneic-
+  elimination term. These are reproduced exactly as deposited.

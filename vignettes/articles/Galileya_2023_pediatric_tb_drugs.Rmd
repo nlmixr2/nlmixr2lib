@@ -1,0 +1,666 @@
+---
+title: "Rifampicin, isoniazid and pyrazinamide in children (Galileya 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifampicin, isoniazid and pyrazinamide in children (Galileya 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  error = FALSE
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+
+rxode2::rxSetSeed(20231121)
+set.seed(20231121)
+```
+
+Galileya et al. (2023) pooled individual pharmacokinetic data from three
+studies of first-line tuberculosis treatment in children (SHINE, DNDi and
+DATiC) to evaluate the 2010 WHO paediatric weight-band doses. The paper
+develops **three separate population PK models**, one per drug, and this
+package ships them as three model files that share this vignette:
+
+```{r load_models}
+rif <- nlmixr2lib::readModelDb("Galileya_2023_rifampicin")
+inh <- nlmixr2lib::readModelDb("Galileya_2023_isoniazid")
+pza <- nlmixr2lib::readModelDb("Galileya_2023_pyrazinamide")
+```
+
+- **Rifampicin**: one-compartment disposition with a liver compartment,
+  saturable (Michaelis-Menten) intrinsic clearance and structural first-pass
+  extraction; Savic transit absorption.
+- **Isoniazid**: two-compartment disposition, clearance trimodal in NAT2
+  acetylator phenotype; absorption through 11 transit compartments and a
+  first-order absorption compartment.
+- **Pyrazinamide**: one-compartment disposition, first-order absorption with
+  a lag time; fat-free mass rather than weight as the size descriptor.
+
+All three share allometric scaling (exponents 0.75 for clearances and 1 for
+volumes), a sigmoid maturation of clearance with postmenstrual age, and
+between-occasion variability on the absorption parameters. Rifampicin and
+isoniazid bioavailability also rises linearly with age over the first two
+years of life.
+
+Source: Galileya LT, Wasmann RE, Chabala C, et al. Evaluating pediatric
+tuberculosis dosing guidelines: A model-based individual data pooled analysis.
+*PLoS Med.* 2023;20(11):e1004303.
+[doi:10.1371/journal.pmed.1004303](https://doi.org/10.1371/journal.pmed.1004303).
+The equations follow the NONMEM control streams printed in S1 Text (Text E);
+the parameter values are those of Table 3.
+
+## Population
+
+The pooled analysis included 387 children: 116 from SHINE (South Africa,
+Zambia and India; minimal tuberculosis), 91 from DNDi (South Africa; children
+with HIV on super-boosted lopinavir/ritonavir) and 180 from DATiC (Malawi and
+South Africa). Median (range) age was 2.2 (0.2-15.0) years and weight 10.9
+(3.2-59.3) kg; 46.8% were female and 39% were living with HIV, 95% of them on
+antiretroviral therapy (Table 2). NAT2 genotype was known for 142 DATiC
+children (25% slow, 57% intermediate, 18% fast acetylators). Doses followed the
+2010 WHO paediatric guidelines: median rifampicin 14.0, isoniazid 11.7 and
+pyrazinamide 32.1 mg/kg (Table 2). Sampling was intensive at steady state,
+pre-dose to 10-12 h post-dose (Table 1).
+
+## Source trace
+
+| Element | Rifampicin | Isoniazid | Pyrazinamide | Source |
+|---|---|---|---|---|
+| Disposition | 1-cmt + liver cmt, well-stirred, saturable CLint | 2-cmt | 1-cmt | Results; S1 Text control streams |
+| CL (14 kg, mature) | CLint 52.5 L/h | 4.01 / 6.16 / 7.06 L/h (slow / int / fast) | 1.27 L/h (FFM 10 kg) | Table 3 |
+| V (14 kg) | 13.7 L | 13.8 L | 10.8 L (FFM 10 kg) | Table 3 |
+| Q, V2 | - | 0.509 L/h, 5.73 L | - | Table 3 |
+| Liver | QH 90 L/h, VH 1 L (70 kg), fu 0.2, Km 9.39 mg/L | - | - | Table 3 + footnote 2; stream `$DES` |
+| Absorption | MTT 0.515 h, NN 18.5, ka 2.72 1/h | MTT 0.300 h, NN 10 (11 cmts), ka 3.56 1/h | ka 1.89 1/h, lag 0.154 h | Table 3; streams |
+| Size | weight (14 kg; liver 70 kg) | weight (14 kg) | FFM (10 kg) | Methods, Results; streams `TVWT`, `TVFFM` |
+| Maturation of CL | PMA50 11.0 mo, Hill 3.25 | PMA50 10.9 mo, Hill 3.31 | PMA50 11.5 mo, Hill 3.42 | Table 3; PMA = age + 9 months (footnote 6) |
+| Age on F | 48.9% at birth, adult at 27.7 mo | 64.5% at birth, adult at 26.5 mo | - | Table 3; streams `AGE_BIO` |
+| Lopinavir/ritonavir | CL -22.3% | F -39.2% if simultaneous | CL +48.5% | Table 3 |
+| Efavirenz | - | F -37.2% | - | Table 3 |
+| Formulation | R-Cin F -63.3% | McLeod's adult FDC F -33.9% | crushed tablets ka +98.0% | Table 3 + footnotes 3-4 |
+| Study / lab | India lab x1.22 | DNDi BOV-F x1.76 | DNDi F -27.2%; DATiC pre-PK-day F -36.6%; Tygerberg BOV-F x2.74; India lab x1.34 | Table 3 + footnotes 5, 7 |
+| BSV | CL 34.9% | CL 27.3%, V 21.5% | CL 22.0% | Table 3 |
+| BOV (4 occasions) | F 35.4%, MTT 42.1%, ka 162% | F 44.8%, MTT 81.2%, ka 82.0% | F 29.8%, ka 71.3%, lag 91.7% | Table 3; streams `$OMEGA ... SAME` |
+| Residual error | 24.1% + 0.023 mg/L | 14.2% + 0.0195 mg/L | 7.21% + 0.0400 mg/L; +1.10 mg/L pre-dose | Table 3 |
+
+Table 3 percentages for BSV and BOV are standard deviations on the log scale:
+the S1 Text `$OMEGA` values reproduce them as `sqrt(omega)` (for example
+0.122149 gives 34.9% for rifampicin clearance), so each variance is
+`(percent / 100)^2`.
+
+## Shared helpers
+
+The paper does not print the fat-free mass equation. The cohort below uses
+the paediatric formula of Al-Sallami et al. (2015), the Janmahasatian adult
+equation with an age multiplier, which the same group uses for the same
+cohorts (see the Tikiso 2022 ethambutol model in this package).
+
+```{r helpers}
+ffm_al_sallami <- function(WT, HT, AGE, SEXF) {
+  htm <- HT / 100
+  alpha <- ifelse(SEXF == 1, 1.11, 0.88)
+  a50 <- ifelse(SEXF == 1, 7.1, 13.4)
+  gam <- ifelse(SEXF == 1, 1.1, 12.7)
+  whsmax <- ifelse(SEXF == 1, 37.99, 42.92)
+  whs50 <- ifelse(SEXF == 1, 35.98, 30.93)
+  ((AGE^gam + alpha * a50^gam) / (AGE^gam + a50^gam)) *
+    (whsmax * htm^2 * WT / (whs50 * htm^2 + WT))
+}
+
+# Every covariate any of the three models reads, at the values for a new
+# patient: no study, site or laboratory effects, no co-medication.
+default_covs <- data.frame(
+  OCC = 1, ASSAY_LAB_INDIA = 0, STUDY_DNDI = 0, STUDY_DATIC = 0,
+  STUDY_DNDI_TYGERBERG = 0, SAMPLE_PREDOSE = 0, FORM_RIFAMPICIN_RCIN = 0,
+  FORM_ISONIAZID_ADULT_FDC = 0, FORM_CRUSHED_OR_DISPERSED = 0,
+  CONMED_LOPINAVIR = 0, CONMED_LOPINAVIR_SIMULTANEOUS = 0, CONMED_EFV = 0,
+  NAT2_SLOW = 0, NAT2_RAPID = 0
+)
+
+dose_cmt <- c(Rifampicin = "depot", Isoniazid = "transit1", Pyrazinamide = "depot")
+models <- list(Rifampicin = rif, Isoniazid = inh, Pyrazinamide = pza)
+
+# Seven once-daily doses; observations over the last dosing interval
+# (time after the last dose `tad`, 0 to 24 h).
+ss_events <- function(subjects, drug, step = 0.25) {
+  doses <- subjects |>
+    dplyr::select(id, amt) |>
+    tidyr::crossing(time = seq(0, 144, by = 24)) |>
+    dplyr::mutate(evid = 1L, cmt = dose_cmt[[drug]])
+  obs <- subjects |>
+    dplyr::select(id) |>
+    tidyr::crossing(time = 144 + seq(0, 24, by = step)) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::left_join(dplyr::select(subjects, -amt), by = "id")
+}
+
+solve_ss <- function(subjects, drug, typical = FALSE) {
+  mod <- models[[drug]]
+  if (typical) mod <- rxode2::zeroRe(mod)
+  # Tight absolute tolerance: with the default, a fast-clearing child's
+  # rifampicin trough can undershoot to about -1e-9 mg/L.
+  out <- rxode2::rxSolve(mod, ss_events(subjects, drug),
+    returnType = "data.frame", addlKeepsCov = FALSE,
+    atol = 1e-12, rtol = 1e-10
+  )
+  out |>
+    dplyr::filter(time >= 144) |>
+    dplyr::mutate(tad = time - 144)
+}
+
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+```
+
+## Maturation and bioavailability with age (Figure 5)
+
+Clearance matures with postmenstrual age (postnatal age + 9 months) through
+`PMA^g / (PMA^g + PMA50^g)`, and rifampicin and isoniazid bioavailability rises
+linearly from its value at birth to the adult value at 27.7 and 26.5 months.
+The covariate functions are read from a typical-value solve across ages.
+
+```{r fig5, fig.cap = "Maturation of clearance (solid) and bioavailability (dashed) with postnatal age. Replicates Figure 5 of Galileya 2023."}
+ages <- data.frame(id = 1:121, AGE = seq(0, 5, length.out = 121)) |>
+  dplyr::mutate(WT = 14, FFM = 10, amt = 100) |>
+  dplyr::bind_cols(default_covs)
+
+age_fun <- lapply(names(models), function(drug) {
+  ev <- dplyr::bind_rows(
+    dplyr::mutate(ages, time = 0, evid = 1L, cmt = dose_cmt[[drug]]),
+    dplyr::mutate(ages, time = 0.5, evid = 0L, amt = 0, cmt = "central")
+  ) |> dplyr::arrange(id, time)
+  out <- rxode2::rxSolve(rxode2::zeroRe(models[[drug]]), ev,
+    returnType = "data.frame", addlKeepsCov = FALSE
+  )
+  f <- if ("f_age" %in% names(out)) out$f_age else rep(1, nrow(out))
+  data.frame(drug = drug, AGE = out$AGE, maturation = out$mat_cl, fdepot_age = f)
+}) |> dplyr::bind_rows()
+
+age_fun |>
+  tidyr::pivot_longer(c(maturation, fdepot_age), names_to = "what") |>
+  ggplot(aes(AGE * 12, value, colour = drug, linetype = what)) +
+  geom_line() +
+  scale_linetype_manual(
+    values = c(maturation = "solid", fdepot_age = "dashed"),
+    labels = c(fdepot_age = "Bioavailability", maturation = "Clearance")
+  ) +
+  labs(x = "Postnatal age (months)", y = "Fraction of adult value",
+       colour = NULL, linetype = NULL) +
+  theme_bw()
+```
+
+Each function is checked against the value it is built to have. These are
+deterministic properties of the equations, so the bounds are tight.
+
+```{r gate_age}
+at <- function(drug, age_y, what) {
+  d <- age_fun[age_fun$drug == drug, ]
+  stats::approx(d$AGE, d[[what]], age_y)$y
+}
+# Postnatal age at which PMA equals PMA50: (PMA50 - 9) months.
+stopifnot(
+  abs(at("Rifampicin", (11.0 - 9) / 12, "maturation") - 0.5) < 0.005,
+  abs(at("Isoniazid", (10.9 - 9) / 12, "maturation") - 0.5) < 0.005,
+  abs(at("Pyrazinamide", (11.5 - 9) / 12, "maturation") - 0.5) < 0.005,
+  # Abstract: 'neared full maturation around 3 years of age'.
+  all(c(
+    at("Rifampicin", 3, "maturation"), at("Isoniazid", 3, "maturation"),
+    at("Pyrazinamide", 3, "maturation")
+  ) > 0.985),
+  # Table 3: F at birth 48.9% (rifampicin) and 64.5% (isoniazid); adult F
+  # from 27.7 and 26.5 months; pyrazinamide F does not depend on age.
+  abs(at("Rifampicin", 0, "fdepot_age") - 0.489) < 1e-6,
+  abs(at("Isoniazid", 0, "fdepot_age") - 0.645) < 1e-6,
+  abs(at("Rifampicin", 28 / 12, "fdepot_age") - 1) < 1e-6,
+  abs(at("Isoniazid", 27 / 12, "fdepot_age") - 1) < 1e-6,
+  all(age_fun$fdepot_age[age_fun$drug == "Pyrazinamide"] == 1)
+)
+```
+
+## Covariate effects on exposure
+
+The drug-interaction and formulation effects are checked on a typical
+14 kg, 3.5-year-old boy (height 96 cm) dosed by the WHO 12.0-15.9 kg band
+(three paediatric FDC tablets: rifampicin 225 mg, isoniazid 150 mg,
+pyrazinamide 450 mg), at steady state.
+
+```{r ref_child}
+ref_child <- data.frame(id = 1L, WT = 14, AGE = 3.5, HT = 96, SEXF = 0) |>
+  dplyr::mutate(FFM = ffm_al_sallami(WT, HT, AGE, SEXF)) |>
+  dplyr::bind_cols(default_covs)
+ref_child$FFM
+
+dose_ref <- c(Rifampicin = 225, Isoniazid = 150, Pyrazinamide = 450)
+typical_profile <- function(drug, ...) {
+  cov <- ref_child
+  extra <- list(...)
+  amt_factor <- if (is.null(extra$amt_factor)) 1 else extra$amt_factor
+  extra$amt_factor <- NULL
+  for (nm in names(extra)) cov[[nm]] <- extra[[nm]]
+  cov$amt <- dose_ref[[drug]] * amt_factor
+  solve_ss(cov, drug, typical = TRUE)
+}
+exposure <- function(p) c(cmax = max(p$Cc), auc = trap(p$tad, p$Cc))
+
+rif_no <- exposure(typical_profile("Rifampicin"))
+rif_lpv <- exposure(typical_profile("Rifampicin", CONMED_LOPINAVIR = 1))
+rif_rcin <- exposure(typical_profile("Rifampicin", FORM_RIFAMPICIN_RCIN = 1))
+inh_int <- exposure(typical_profile("Isoniazid"))
+inh_lpv <- exposure(typical_profile("Isoniazid", CONMED_LOPINAVIR_SIMULTANEOUS = 1))
+inh_efv <- exposure(typical_profile("Isoniazid", CONMED_EFV = 1))
+pza_no <- exposure(typical_profile("Pyrazinamide"))
+pza_lpv <- exposure(typical_profile("Pyrazinamide", CONMED_LOPINAVIR = 1))
+rif_double <- exposure(typical_profile("Rifampicin", amt_factor = 2))
+
+ratios <- c(
+  rif_lpv_auc = rif_lpv[["auc"]] / rif_no[["auc"]],
+  rif_rcin_auc = rif_rcin[["auc"]] / rif_no[["auc"]],
+  rif_double_dose_auc = rif_double[["auc"]] / rif_no[["auc"]],
+  inh_lpv_auc = inh_lpv[["auc"]] / inh_int[["auc"]],
+  inh_efv_auc = inh_efv[["auc"]] / inh_int[["auc"]],
+  pza_lpv_auc = pza_lpv[["auc"]] / pza_no[["auc"]]
+)
+round(ratios, 3)
+```
+
+Isoniazid and pyrazinamide are linear, so a bioavailability factor moves AUC
+by exactly that factor and a clearance factor by its inverse. Rifampicin is
+saturable: doubling the dose more than doubles AUC. Its oral AUC through the
+well-stirred liver depends on the dose that is absorbed and on
+`fu * CLint`, not on hepatic blood flow, so 22.3% lower intrinsic clearance
+raises AUC by close to 1/0.777. The 63.3% lower bioavailability of R-Cin
+lowers AUC by more than 63.3%, because less drug reaches the saturable liver
+and a larger fraction of it is extracted.
+
+```{r gate_covariates}
+stopifnot(
+  abs(ratios[["inh_lpv_auc"]] - (1 - 0.392)) < 0.002,
+  abs(ratios[["inh_efv_auc"]] - (1 - 0.372)) < 0.002,
+  abs(ratios[["pza_lpv_auc"]] - 1 / 1.485) < 0.002,
+  # Discussion: 'pyrazinamide exposure was 32.2% lower' on lopinavir/ritonavir.
+  abs((1 - ratios[["pza_lpv_auc"]]) - 0.322) < 0.01,
+  # Rifampicin: more than dose-proportional (2.92 on this child), AUC
+  # close to inverse in intrinsic clearance (1.285 vs 1/0.777 = 1.287), and
+  # a larger drop than the R-Cin bioavailability factor (0.26 vs 0.367).
+  ratios[["rif_double_dose_auc"]] > 2.4,
+  abs(ratios[["rif_lpv_auc"]] * (1 - 0.223) - 1) < 0.02,
+  ratios[["rif_rcin_auc"]] < 1 - 0.633
+)
+```
+
+## Concentration-time profiles (Figure 3)
+
+Figure 3 shows simulated steady-state profiles for a 14 kg child on the WHO
+doses, with and without lopinavir/ritonavir (and efavirenz for isoniazid).
+The figure does not state the child's age or acetylator status; the typical
+3.5-year-old above is used, with an intermediate acetylator for isoniazid.
+
+```{r fig3, fig.height = 7, fig.cap = "Typical steady-state profiles for a 14 kg child on the WHO-recommended doses. Dashed grey lines are the adult Cmax ranges quoted in the paper. Replicates Figure 3 of Galileya 2023."}
+fig3 <- dplyr::bind_rows(
+  dplyr::mutate(typical_profile("Rifampicin"), drug = "Rifampicin", arm = "No LPV/r"),
+  dplyr::mutate(typical_profile("Rifampicin", CONMED_LOPINAVIR = 1),
+    drug = "Rifampicin", arm = "On LPV/r"
+  ),
+  dplyr::mutate(typical_profile("Isoniazid"), drug = "Isoniazid", arm = "No ART"),
+  dplyr::mutate(typical_profile("Isoniazid", CONMED_LOPINAVIR_SIMULTANEOUS = 1),
+    drug = "Isoniazid", arm = "On LPV/r (simultaneous)"
+  ),
+  dplyr::mutate(typical_profile("Pyrazinamide"), drug = "Pyrazinamide", arm = "No LPV/r"),
+  dplyr::mutate(typical_profile("Pyrazinamide", CONMED_LOPINAVIR = 1),
+    drug = "Pyrazinamide", arm = "On LPV/r"
+  )
+) |>
+  dplyr::mutate(drug = factor(drug, levels = names(models)))
+adult_cmax <- data.frame(
+  drug = factor(rep(names(models), each = 2), levels = names(models)),
+  y = c(8, 24, 3, 6, 20, 60)
+)
+
+ggplot(fig3, aes(tad, Cc, colour = arm)) +
+  geom_hline(data = adult_cmax, aes(yintercept = y), linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~drug, ncol = 1, scales = "free_y") +
+  labs(x = "Time after dose (h)", y = "Concentration (mg/L)", colour = NULL) +
+  theme_bw()
+```
+
+The peaks read from Figure 3 are about 7.5 and 8.6 mg/L for rifampicin
+without and with lopinavir/ritonavir, 7.7 and 4.8 mg/L for isoniazid without
+antiretrovirals and with simultaneous lopinavir/ritonavir, and 35.5 and
+31.5 mg/L for pyrazinamide.
+
+```{r fig3_table}
+fig3_cmax <- fig3 |>
+  dplyr::group_by(drug, arm) |>
+  dplyr::summarise(cmax = max(Cc), .groups = "drop") |>
+  dplyr::mutate(figure3 = c(7.5, 8.6, 7.7, 4.8, 35.5, 31.5)) |>
+  dplyr::mutate(pct_diff = round(100 * (cmax / figure3 - 1), 1))
+fig3_cmax |>
+  dplyr::rename(
+    "Drug" = drug, "Arm" = arm, "Simulated Cmax (mg/L)" = cmax,
+    "Figure 3 Cmax (mg/L)" = figure3, "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+# Isoniazid and pyrazinamide: the typical peaks fall within 15% of the
+# digitised figure (the child's age and size are not stated). Rifampicin is
+# reported but not gated; see Assumptions and deviations.
+stopifnot(all(abs(fig3_cmax$pct_diff[fig3_cmax$drug != "Rifampicin"]) < 15))
+```
+
+If Figure 3 shows the median of simulated profiles rather than the typical
+individual, the large between-occasion variability on rifampicin ka (162%)
+and MTT flattens the curve. The median profile of 200 replicates of the same
+child:
+
+```{r fig3_median}
+rif_reps <- ref_child[rep(1, 200), ]
+rif_reps$id <- seq_len(200)
+rif_reps$amt <- dose_ref[["Rifampicin"]]
+rif_median_peak <- sapply(c(0, 1), function(lpv) {
+  rif_reps$CONMED_LOPINAVIR <- lpv
+  rxode2::rxSetSeed(20231121)
+  solve_ss(rif_reps, "Rifampicin") |>
+    dplyr::group_by(tad) |>
+    dplyr::summarise(med = stats::median(Cc), .groups = "drop") |>
+    dplyr::pull(med) |>
+    max()
+})
+names(rif_median_peak) <- c("No LPV/r", "On LPV/r")
+round(rif_median_peak, 2)
+# The median profile peaks clearly below the typical individual (about 8.9
+# vs 10.9 mg/L when written).
+stopifnot(rif_median_peak[["No LPV/r"]] < 0.9 * rif_no[["cmax"]])
+```
+
+The isoniazid and pyrazinamide peaks agree with Figure 3 within the
+uncertainty of the unstated age and fat-free mass. The rifampicin typical peak
+is 36-46% above the figure. This difference is examined below under
+Assumptions and deviations.
+
+## Virtual cohort
+
+The paper's simulations used 110,000 African children with uniformly
+distributed weight. Here 150 children are drawn with weight uniform over the
+four WHO paediatric FDC bands (4.0-24.9 kg); the 25.0-36.9 kg band, which
+uses adult formulations, is left out. Age is obtained by inverting an
+approximate WHO median weight-for-age curve scaled down by 0.88 (which maps
+the WHO median weight at 2.2 years onto the cohort median of 10.9 kg), with
+log-normal scatter; height follows the WHO median height-for-age scaled by
+0.95. Half are female.
+
+```{r cohort}
+who <- data.frame(
+  age = c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12),
+  wt = c(3.3, 6.0, 7.6, 8.7, 9.3, 10.6, 11.9, 14.1, 16.1, 18.1, 20.3, 22.6,
+         25.2, 28.2, 31.6, 35.4, 40.0),
+  ht = c(49.5, 60.5, 66.5, 70.9, 74.6, 81.0, 86.8, 95.6, 102.8, 109.6,
+         115.9, 121.8, 127.5, 132.9, 138.4, 143.9, 149.5)
+)
+n_kids <- 150
+bands <- data.frame(
+  band = c("4-7.9", "8-11.9", "12-15.9", "16-24.9"),
+  lo = c(4, 8, 12, 16), hi = c(7.99, 11.99, 15.99, 24.99), tablets = 1:4
+)
+kids <- data.frame(id = seq_len(n_kids), WT = stats::runif(n_kids, 4, 24.99)) |>
+  dplyr::mutate(
+    AGE = pmax(stats::approx(who$wt * 0.88, who$age, WT, rule = 2)$y *
+      exp(stats::rnorm(n_kids, 0, 0.15)), 0.1),
+    HT = stats::approx(who$age, who$ht, AGE, rule = 2)$y * 0.95,
+    SEXF = stats::rbinom(n_kids, 1, 0.5),
+    FFM = ffm_al_sallami(WT, HT, AGE, SEXF),
+    band = as.character(cut(WT, c(bands$lo, 25), labels = bands$band, right = FALSE)),
+    tablets = bands$tablets[match(band, bands$band)]
+  ) |>
+  dplyr::bind_cols(default_covs[rep(1, n_kids), ])
+summary(kids[, c("WT", "AGE", "HT", "FFM")])
+```
+
+## Exposure by weight band and with lopinavir/ritonavir (Figures 1 and 4)
+
+Each child is simulated on the WHO doses with the paediatric FDC
+(rifampicin 75 mg, isoniazid 50 mg, pyrazinamide 150 mg per tablet) for seven
+days, without and with lopinavir/ritonavir (for isoniazid, ingested at the
+same time), with the same random effects in both arms. Isoniazid is simulated in each NAT2 phenotype, as Figure 4 is
+stratified by acetylator status.
+
+```{r simulate}
+per_tab <- c(Rifampicin = 75, Isoniazid = 50, Pyrazinamide = 150)
+arm_kids <- function(drug, lpv, nat2 = "int") {
+  k <- kids
+  k$amt <- k$tablets * per_tab[[drug]]
+  if (drug == "Isoniazid") {
+    k$CONMED_LOPINAVIR_SIMULTANEOUS <- lpv
+    k$NAT2_SLOW <- as.integer(nat2 == "slow")
+    k$NAT2_RAPID <- as.integer(nat2 == "fast")
+  } else {
+    k$CONMED_LOPINAVIR <- lpv
+  }
+  k
+}
+runs <- list(
+  list(drug = "Rifampicin", lpv = 0, nat2 = NA, arm = "No LPV/r"),
+  list(drug = "Rifampicin", lpv = 1, nat2 = NA, arm = "On LPV/r"),
+  list(drug = "Pyrazinamide", lpv = 0, nat2 = NA, arm = "No LPV/r"),
+  list(drug = "Pyrazinamide", lpv = 1, nat2 = NA, arm = "On LPV/r")
+)
+for (ph in c("slow", "int", "fast")) {
+  runs <- c(runs, list(
+    list(drug = "Isoniazid", lpv = 0, nat2 = ph, arm = paste("No LPV/r", ph)),
+    list(drug = "Isoniazid", lpv = 1, nat2 = ph, arm = paste("On LPV/r", ph))
+  ))
+}
+# The same seed before every solve gives the two arms of a drug (and
+# phenotype) the same children with the same random effects, so the
+# with/without lopinavir/ritonavir contrast is not blurred by redrawing.
+sims <- lapply(runs, function(r) {
+  rxode2::rxSetSeed(20231121)
+  solve_ss(arm_kids(r$drug, r$lpv, r$nat2), r$drug) |>
+    dplyr::mutate(drug = r$drug, arm = r$arm, treatment = paste(r$drug, r$arm, sep = ": "))
+}) |>
+  dplyr::bind_rows()
+stopifnot(!anyNA(sims$Cc))
+```
+
+```{r pknca}
+nca_conc <- sims |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, treatment, tad, Cc)
+nca_dose <- nca_conc |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(tad = 0)
+o_conc <- PKNCA::PKNCAconc(nca_conc, Cc ~ tad | treatment + id)
+o_dose <- PKNCA::PKNCAdose(nca_dose, ~ tad | treatment + id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, auclast = TRUE)
+nca_res <- as.data.frame(
+  PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))$result
+) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast"))
+stopifnot(nrow(nca_res) == 2 * n_kids * length(runs), !anyNA(nca_res$PPORRES))
+```
+
+```{r fig1, fig.height = 6, fig.cap = "Simulated steady-state AUC0-24 and Cmax by WHO weight band (no co-medication; isoniazid intermediate acetylators). Shaded: the adult median ranges quoted in the paper. Replicates Figure 1 of Galileya 2023 for the paediatric FDC bands."}
+band_of <- dplyr::select(kids, id, band)
+fig1 <- nca_res |>
+  dplyr::filter(treatment %in% c(
+    "Rifampicin: No LPV/r", "Isoniazid: No LPV/r int", "Pyrazinamide: No LPV/r"
+  )) |>
+  dplyr::left_join(band_of, by = "id") |>
+  dplyr::mutate(
+    drug = factor(sub(":.*", "", treatment), levels = names(models)),
+    band = factor(band, levels = bands$band),
+    PPTESTCD = factor(PPTESTCD, levels = c("auclast", "cmax"),
+      labels = c("AUC0-24 (mg*h/L)", "Cmax (mg/L)"))
+  )
+adult <- data.frame(
+  drug = factor(rep(names(models), 2), levels = names(models)),
+  PPTESTCD = factor(rep(c("AUC0-24 (mg*h/L)", "Cmax (mg/L)"), each = 3),
+    levels = c("AUC0-24 (mg*h/L)", "Cmax (mg/L)")),
+  lo = c(38.7, 11.6, 233, 8, 3, 20), hi = c(72.9, 26.3, 429, 24, 6, 60)
+)
+ggplot(fig1, aes(band, PPORRES)) +
+  geom_rect(data = adult, aes(xmin = -Inf, xmax = Inf, ymin = lo, ymax = hi),
+    inherit.aes = FALSE, fill = "plum", alpha = 0.3) +
+  geom_boxplot(outlier.size = 0.4) +
+  facet_grid(PPTESTCD ~ drug, scales = "free_y") +
+  labs(x = "Weight band (kg)", y = NULL) +
+  theme_bw()
+```
+
+With about 37 children per band these medians are indicative only. As in
+Figure 1, the median rifampicin AUC0-24 lies well below the adult range
+(38.7-72.9 mg*h/L) in the 4.0-7.9 and 8.0-11.9 kg bands and inside it in the
+16.0-24.9 kg band; in the 12.0-15.9 kg band it sits near the lower edge of
+the range, where the paper places it just below. Pyrazinamide lies within or
+close to the adult range (233-429 mg*h/L) in every band, as in the paper.
+Isoniazid is shown for intermediate acetylators only and lies within the
+adult range (11.6-26.3 mg*h/L); the paper's Figure 1 mixes the three
+phenotypes and places the 12.0-24.9 kg medians above the range.
+
+```{r fig4, fig.cap = "Simulated steady-state AUC0-24 without and with lopinavir/ritonavir (isoniazid: ingested simultaneously, by NAT2 phenotype). Replicates Figure 4 of Galileya 2023."}
+nca_res |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::mutate(
+    drug = factor(sub(":.*", "", treatment), levels = names(models)),
+    arm = sub("^[^:]*: ", "", treatment)
+  ) |>
+  ggplot(aes(arm, PPORRES)) +
+  geom_boxplot(outlier.size = 0.4) +
+  facet_wrap(~drug, scales = "free") +
+  labs(x = NULL, y = "AUC0-24 (mg*h/L)") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+Figure 4 reports median AUC0-24 for each group; the medians read from the
+figure are compared with the simulated medians below. The paper's population
+spans 3-36.9 kg, this cohort 4-24.9 kg.
+
+```{r nca_compare}
+published <- data.frame(
+  treatment = c(
+    "Rifampicin: No LPV/r", "Rifampicin: On LPV/r",
+    "Isoniazid: No LPV/r slow", "Isoniazid: No LPV/r int", "Isoniazid: No LPV/r fast",
+    "Isoniazid: On LPV/r slow", "Isoniazid: On LPV/r int", "Isoniazid: On LPV/r fast",
+    "Pyrazinamide: No LPV/r", "Pyrazinamide: On LPV/r"
+  ),
+  auclast = c(34.5, 43, 32, 21, 18, 20, 13.2, 11.3, 338, 228)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res[, c("treatment", "PPTESTCD", "PPORRES")],
+  reference = published,
+  by = "treatment",
+  params = "auclast",
+  tolerance_pct = 20
+)
+cmp |>
+  dplyr::rename("Group" = treatment) |>
+  knitr::kable()
+```
+
+```{r gate_fig4}
+sim_med <- nca_res |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(med = stats::median(PPORRES), .groups = "drop") |>
+  dplyr::left_join(published, by = "treatment") |>
+  dplyr::mutate(pct = 100 * (med / auclast - 1))
+med_of <- function(x) sim_med$med[sim_med$treatment == x]
+fig4_ratio <- function(on, off) {
+  (med_of(on) / med_of(off)) /
+    (published$auclast[published$treatment == on] /
+      published$auclast[published$treatment == off])
+}
+stopifnot(
+  # Centre: a mis-transcribed clearance, volume, dose or unit moves a median
+  # by tens of percent; the cohorts differ in weight range and age mapping.
+  abs(median(sim_med$pct)) < 20,
+  all(abs(sim_med$pct) < 40),
+  # The lopinavir/ritonavir contrasts of Figure 4.
+  abs(fig4_ratio("Rifampicin: On LPV/r", "Rifampicin: No LPV/r") - 1) < 0.15,
+  abs(fig4_ratio("Isoniazid: On LPV/r int", "Isoniazid: No LPV/r int") - 1) < 0.15,
+  abs(fig4_ratio("Pyrazinamide: On LPV/r", "Pyrazinamide: No LPV/r") - 1) < 0.15
+)
+sim_med
+```
+
+## Assumptions and deviations
+
+- **Parameter values.** Every estimated value is taken from Table 3. The S1
+  Text control streams carry `$THETA` values that agree with Table 3 within
+  rounding for most parameters but differ for a few: isoniazid efavirenz
+  effect 0.605 (-39.5%) vs -37.2% in Table 3, isoniazid McLeod's adult FDC
+  0.626 (-37.4%) vs -33.9%, rifampicin lopinavir/ritonavir 0.796 (-20.4%) vs
+  -22.3%, pyrazinamide proportional error 7.56% vs 7.21%. Table 3 is the
+  reported final model; the abstract quotes the Table 3 values.
+- **Rifampicin Ka confidence interval.** Table 3 prints Ka 2.72 1/h with a
+  95% CI of (1.72, 2.29), which does not contain the estimate; the control
+  stream gives exp(1.00456) = 2.73 1/h, so the point estimate is used.
+- **Structure from the control streams.** Rifampicin: the liver compartment
+  equations, `F1 = 0` with the Savic transit input, hepatic blood flow and
+  liver volume scaled to 70 kg and the intrinsic clearance multiplied by fu.
+  Isoniazid: 11 transit compartments with `KTR = (NN + 1) / MTT` and the dose
+  into the first. The streams' zero-variance etas (`0.0001 FIX`) are omitted.
+- **Age on bioavailability.** The rifampicin stream applies the linear age
+  effect to an undefined variable `AGE_ADJ_GEST`; the isoniazid stream uses
+  postnatal age in months. Table 3 ('F at Birth', 'Age at adult F' in months)
+  and the Results ('Bioavailability increased linearly with age') describe
+  postnatal age, which both models use. The rifampicin stream's `THETA(3)`
+  carries log(27.7) under a name that the code then uses on the linear scale;
+  the Table 3 value of 27.7 months is used.
+- **Study scaling of the occasion deviate.** Both the isoniazid (DNDi) and
+  pyrazinamide (Tygerberg site) streams compute a scaled deviate
+  `BOVBIO_DN` but then use the unscaled `BOVBIO` in `BIO`. Table 3 reports
+  both scaling factors as estimated (p < 0.001), so the scaled deviate is
+  used here.
+- **Pyrazinamide pre-dose residual error.** Table 3 lists an extra additive
+  error of 1.10 mg/L on pre-dose samples that the printed stream does not
+  contain. It is added to the additive standard deviation for records with
+  `SAMPLE_PREDOSE = 1`, the same way the streams add the BLQ inflation term.
+- **Residual error by laboratory.** The streams set the additive error to
+  20% of the LLOQ of the laboratory or study (0.117 or 0.250 mg/L for
+  rifampicin; 0.105 or 0.0977 mg/L for isoniazid). The models carry the
+  single fixed values of Table 3 (UCT for rifampicin, DATiC for isoniazid);
+  the difference matters only when fitting the original data. The BLQ
+  handling of the streams (M6-like imputation, error inflation) is also not
+  part of the models.
+- **NAT2 mixture.** The isoniazid model selects the clearance from
+  `NAT2_SLOW` / `NAT2_RAPID`. The authors' `$MIX` model for children without
+  genotype (fixed proportions 44% slow, 42% intermediate, 14% fast) is
+  described in the covariate notes and is not encoded; sample the phenotype
+  with those proportions when it is unknown.
+- **Crushed-tablet flag.** Table 2 lists five administration methods and the
+  pyrazinamide stream one 'CRUSHED' flag. `FORM_CRUSHED_OR_DISPERSED` is 1 for
+  every crushed or dispersed method and 0 for whole tablets; the paper does
+  not print this mapping.
+- **Fat-free mass.** The paper does not print its fat-free mass equation; the
+  cohort uses Al-Sallami (2015). The pyrazinamide reference is the stream's
+  `TVFFM = 10` kg, while Table 3 footnote 1 describes the typical values as
+  those of a 14 kg child.
+- **Cohort.** Weight uniform over 4.0-24.9 kg rather than 3-36.9 kg, age by
+  inverting a scaled WHO weight-for-age curve, one occasion (OCC = 1) for all
+  doses, so each child's bioavailability and absorption deviates are the same
+  every day. The Figure 4 medians were read from the published figure.
+- **Rifampicin Figure 3 peak.** The typical rifampicin peak for the 14 kg
+  child (about 10.9 mg/L without and 11.7 mg/L with lopinavir/ritonavir) is
+  higher than the 7.5 and 8.6 mg/L read from Figure 3, while the median
+  rifampicin AUC0-24 of the cohort agrees with Figure 4. The median of
+  stochastic profiles for the same child, which includes the 162%
+  between-occasion variability on ka, peaks lower (printed above), so Figure 3 may
+  show a population median or a younger child (a 1-year-old has 71% of adult
+  bioavailability). The figure does not say which, so it is reported and not
+  gated.

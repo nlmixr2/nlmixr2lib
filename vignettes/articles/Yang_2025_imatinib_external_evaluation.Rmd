@@ -114,7 +114,7 @@ model_specs <- tibble::tribble(
   ~stem,                        ~label,                 ~primary_year, ~country,        ~n_subj, ~n_obs, ~diagnosis,
   "Judson_2005_imatinib",       "Judson 2005",          2005L,         "Europe + USA",   43L,     517L,   "GIST / STS",
   "Schmidli_2005_imatinib",     "Schmidli 2005",        2005L,         "Multi-country", 371L,    1930L,   "CML",
-  "Widmer_2006_imatinib",       "Widmer 2006",          2006L,         "Switzerland",    59L,     321L,   "GIST / CML / ALL",
+  "Widmer_2006_imatinib_base",  "Widmer 2006",          2006L,         "Switzerland",    59L,     321L,   "GIST / CML / ALL",
   "Petain_2008_imatinib",       "Petain 2008",          2008L,         "France",         67L,     505L,   "Solid tumours / GIST",
   "Demetri_2009_imatinib",      "Demetri 2009",         2009L,         "Europe + USA",   73L,      NA,    "GIST",
   "MenonAndersen_2009_imatinib","Menon-Andersen 2009",  2009L,         "USA",            41L,     842L,   "Ph+ leukemia / solid tumour",
@@ -673,12 +673,13 @@ rather than incidental.
    the same argument on its own covariance; Yamakawa 2011's `omega` entries are
    squared.
 
-3. **Widmer 2006 carries no covariate.** Yang 2025 Table 1 footnote c records
-   that the evaluation used "the demographic base model", so the alpha-1 acid
-   glycoprotein relationship after which the primary is titled is not available
-   from the secondary source. This is the largest single known gap between the
-   transcription and its primary; it is documented in that file's
-   `covariatesDataExcluded`.
+3. **Widmer 2006 base model carries no covariate.** Yang 2025 Table 1 footnote c
+   records that the external evaluation used "the demographic base model", so the
+   transcribed model evaluated here is stored as `Widmer_2006_imatinib_base`.
+   The primary Widmer 2006 paper has been extracted directly from the primary
+   source as `Widmer_2006_imatinib` (final saturable alpha-1 acid glycoprotein
+   model), `Widmer_2006_imatinib_agp_renal` (Appendix IV renal subpopulation
+   model), and `Widmer_2006_imatinib_demographic` (demographic covariates model).
 
 4. **Demetri 2009 repeats its CL/F covariate exponents on Vc/F.** Yang 2025
    Table 1 prints `(ALB/38.3)^1.66 x (WBC/7)^-0.418` on both parameters. This

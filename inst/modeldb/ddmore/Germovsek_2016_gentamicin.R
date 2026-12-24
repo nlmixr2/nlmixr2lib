@@ -16,13 +16,13 @@ Germovsek_2016_gentamicin <- function() {
   ddmore_id <- "DDMODEL00000238"
   replicate_of <- NULL
 
-  # Issue #482: what each ODE state holds, in what amount units, in what
-  # biological matrix. Derived mechanically; verified = FALSE means it has
-  # NOT been checked against the source paper.
+  # What each ODE state holds, in what amount units, in what biological
+  # matrix. Germovsek 2016 assayed gentamicin in serum (Methods, Bioanalytical
+  # techniques; Results, "gentamicin serum concentrations").
   compartmentData <- list(
-    central = list(analyte = "gentamicin", units = "mg", specimen = "plasma", verified = FALSE),
-    peripheral1 = list(analyte = "gentamicin", units = "mg", specimen = "plasma", verified = FALSE),
-    peripheral2 = list(analyte = "gentamicin", units = "mg", specimen = "plasma", verified = FALSE)
+    central = list(analyte = "gentamicin", units = "mg", specimen = "serum", verified = TRUE),
+    peripheral1 = list(analyte = "gentamicin", units = "mg", specimen = "serum", verified = TRUE),
+    peripheral2 = list(analyte = "gentamicin", units = "mg", specimen = "serum", verified = TRUE)
   )
 
   covariateData <- list(
@@ -63,8 +63,9 @@ Germovsek_2016_gentamicin <- function() {
         "Source paper / DDMORE bundle reported PNA in days; the canonical PNA is in months,",
         "so the model converts internally as PNA_days = PNA_months * 30.4375.",
         "P50 = 1.70 days is kept on the source-paper days scale for traceability against the .lst.",
-        "When postnatal age is < 1 day (immediately post-partum), supply a small positive value",
-        "(e.g., the time fraction in days / 30.4375) rather than 0 to avoid PNAF = 0."
+        "Germovsek 2016 counts the day of birth as day 1 (Table 1 footnote), so PNA is at least",
+        "1 day (1 / 30.4375 months) and PNAF is 1 / 2.70 = 0.37 on the day of birth; PNA = 0",
+        "gives PNAF = 0 and CL = 0."
       ),
       source_name = "PNA (days; multiply by 1/30.4375 to obtain canonical PNA in months)"
     ),
@@ -75,7 +76,8 @@ Germovsek_2016_gentamicin <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-varying. Power-form effect on CL relative to a typical PMA-dependent serum",
-        "creatinine TCREA = -2.8488 * PMA_weeks + 166.48 (Cuzzolin 2006, Rudd 1983);",
+        "creatinine TCREA = -2.8488 * PMA_weeks + 166.48 (Cuzzolin 2006, Rudd 1983; the DDMORE",
+        "bundle's slope, printed as -2.849 in Germovsek 2016 equation 3);",
         "the model recomputes TCREA internally from PAGE so users only need to supply CREAT.",
         "Source rule: when CREAT was missing in the original dataset (coded -99), the typical",
         "TCREA was substituted; users should impute missing serum creatinine with the same",

@@ -57,6 +57,7 @@ the registered CL component suffixes:
 - `lcl_ss` — steady-state arm of CL.
 - `lcl_time` — time-varying decay arm of CL.
 - `lcl_renal` / `lcl_nonren` — renal vs non-renal arm (e.g., cefepime additive renal-plus-non-renal).
+- `lk0_elimination` — log of a constant-rate (zero-order) elimination from central (amount / time), bare `k0_elimination`, entering as `- k0_elimination` in the central ODE (Grisic_2020_cetuximab_lcl_zo.R, paper `K0`). Not a zero-order input rate (`lr_<cmt>`) and not the PFOS `lk0`.
 
 Inside `model()` the bare names are `cl_ss`, `cl_time`, `cl_renal`, `cl_nonren`. Source-paper terms like `clinf`, `clss`, `clt`, `clD` map onto these:
 
@@ -526,6 +527,11 @@ The registered absolute-amplitude family is:
   example `Mukherjee_2018_amlodipine.R` (`fcirc = 1.76` cycles/day). A model
   carries `lamp` plus *either* an acrophase or a frequency, not both.
 
+Multi-harmonic FRACTIONAL rhythms on a rate take `<param>_circ_famp<n>` with
+acrophases `tacro<n>`: `kin_circ_famp1/2` on a synthesis rate
+(`Carreno_2025_linerixibat.R`), `k_release_circ_famp1/2` on a pool release rate
+(`vanEsdonk_2020_bim23b065_prl.R`).
+
 Do not confuse these with `cl_circ_famp_day` / `cl_circ_famp_night`, which are
 dimensionless fractional amplitudes on a clearance whose phase is set by a
 day / night window split.
@@ -611,7 +617,8 @@ d/dt(liver) <- q_liver * (Cc - liver / vliver / kp_liver) - ...
 compartment name in `compartment-names.md`, so `lkp_liver` belongs to the
 `liver` compartment. Members in use include `adipose`, `bone`, `brain`, `csf`,
 `gut`, `heart`, `intestine`, `kidney`, `liver`, `lung`, `milk`, `muscle`,
-`other`, `rest`, `skin`, `spleen`, `trachea`. A new anatomical tissue may be
+`other`, `rest`, `skin`, `spleen`, `trachea`, plus the regional-lung `bronchi` and
+`alveolar` (with `lq_trachea` / `lq_bronchi` / `lq_alveolar` flows). A new anatomical tissue may be
 added without a fresh naming sidecar so long as the token matches the canonical
 compartment name. Usually fixed from the paper's physicochemical predictions
 (Rodgers-Rowland, Poulin-Theil) or measured tissue:plasma ratios, but may be
@@ -810,7 +817,10 @@ Rules:
   the suffix exists to remove, and papers of this shape report parallel
   estimates rather than a reference plus an offset.
 - **The suffix names the stratum, not the paper's symbol.** `_agele2` /
-  `_agegt2` (age <= 2 / age > 2), `_center1` / `_center2`, `_ped` / `_adult`.
+  `_agegt2` (age <= 2 / age > 2), `_center1` / `_center2`, `_ped` / `_adult`,
+  `_diab` / `_nodiab` (with / without diabetes, `emax_diab` / `emax_nodiab` in
+  `Park_2021_acute_ischemic_stroke_mrs.R`). The levels `checkModelConventions()`
+  accepts are listed in `inst/references/parameter-names.md`.
   Keep it lower-case and readable; a reader must be able to tell which subgroup
   the number belongs to without opening the paper.
 - **Only suffix what is actually stratum-specific.** Anything the joint fit
@@ -866,6 +876,12 @@ Recommended patterns:
 - `f_<fraction>` — unitless fractional-activity scalars (e.g., `f_pah` = fraction of healthy PAH activity).
 - Response-state and aging-layer rate constants: `k<state>` fills a named state (`kbwloss`, `khba1cred`, `knausea`), `emax_<state>` is its logistic plateau, `kdam` / `krep_clear` / `krep_deg` / `krapa` drive `damage` / `repair`, `kfra` / `kfra_rep` / `kbag` drive `frailty` / `bioagegap`, and `drug_d` / `drug_r` are `fixed()` time-averaged combination-therapy scalars. Founding example: `Goryanin_2026_semaglutide_aging_qsp.R`.
 - `vd` — body-weight-normalized volume of distribution (L/kg) when the paper uses it that way. Don't rename to `vc` if the paper's mechanism makes `vd` meaningful.
+
+Pulsatile hormone secretion (`vanEsdonk_2020_bim23b065_gh.R`): Gaussian pulses
+with `lpulse_width_<hormone>` (pulse SD) and `lamp_<hormone>` (peak secretion
+rate), one amplitude eta per pulse slot `etalamp_<hormone>_t<k>`, pulse times as
+covariates `<HORMONE>_PULSE_T<k>`. A cumulative-exposure inhibition of a
+synthesis rate takes `slope_tol_<output>` (`slope_tol_prl`).
 
 Constants spelled out in the `model()` block (molecular weights, stoichiometric conversion factors, reference weights) should sit at the **top** of `model()` before any derived quantity, with a unit comment.
 
@@ -1031,6 +1047,20 @@ course, which is meaningless in isolation but looks like a clearance value.
 
 Periodic (diurnal / circadian) variation is a different structure and keeps its
 own names; do not fold it into `cl_time_` or `cl_exp_`.
+
+## Time-varying absorption rate
+
+If the absorption rate constant itself changes with the time since the dose,
+both registered forms share the asymptote `kamax` (`lkamax`) and differ in the
+shape of the rise:
+
+| Form | Roles |
+|---|---|
+| Weibull: `ka <- kamax * (1 - exp(-(ra * tad(depot))^gam1))` | `lkamax`, `lra`, `lgam1`. Founding example: `Desai_2016_isavuconazole.R` |
+| Hill: `ka <- kamax * tad(depot)^ka_time_hill / (ka_t50^ka_time_hill + tad(depot)^ka_time_hill)` | `lkamax`, `lka_t50`, `ka_time_hill` (bare unless the source estimated its log, as for `cl_time_hill`); `tad` resets at each dose. Founding example: `Alhadab_2020_venetoclax_ritonavir.R` |
+
+Guard `tad(depot)` with `if (tad(depot) >= 0)`: it is NA before the first dose
+into that depot.
 
 ## Postnatal-age maturation (Anderson-Holford form)
 

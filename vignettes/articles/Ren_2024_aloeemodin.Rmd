@@ -1,0 +1,320 @@
+---
+title: "Aloe-emodin and rhein PBK (Ren 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Aloe-emodin and rhein PBK (Ren 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Ren_2024_aloeemodin_rat"))$reference`
+* Article: <https://doi.org/10.1021/acs.jafc.4c00969>
+* Supplement: Supporting Information -- the complete Berkeley Madonna ODE listings
+  (rat and human) with all physiological, partition, kinetic and scaling
+  parameters (Tables S1, S2), available free of charge at the DOI above.
+
+This is a whole-body, flow-limited physiologically based kinetic (PBK) model for
+the hydroxyanthraquinone **aloe-emodin** and its active metabolite **rhein**,
+built separately for the **rat** (`Ren_2024_aloeemodin_rat`) and the **human**
+(`Ren_2024_aloeemodin_human`). Aloe-emodin distributes over seven flow-limited
+tissue groups and is metabolized in the liver by capacity-limited
+(Michaelis-Menten) conversion to rhein (microsomal) and glucuronidation to three
+aloe-emodin glucuronides (liver S9); it is also eliminated by biliary excretion
+and glomerular filtration. A coupled rhein sub-model receives the formed rhein.
+All kinetic constants were measured in vitro -- aloe-emodin-to-rhein from liver
+microsomes, glucuronidation from liver S9, rhein clearance from primary
+hepatocytes -- and scaled to the whole body, so the model is an
+in vitro-in silico "new approach methodology" (NAM) with no in vivo fitting. The
+rat model was evaluated against reported in vivo kinetic data; the human model,
+for which no in vivo data were available, was used for the paper's quantitative
+in vitro to in vivo extrapolation (QIVIVE) of aloe-emodin intake from food
+supplements and herbal medicines.
+
+# Population
+
+The kinetic constants were derived in vitro rather than from a clinical or animal
+population fit. Aloe-emodin-to-rhein conversion was measured in pooled rat and
+human liver microsomes (Table 1); glucuronidation in pooled rat and human liver
+S9 (Tables 2 and 3); rhein hepatic clearance in primary rat hepatocytes (Figure
+5, rat value 0.00384 mL/min/million cells) and reported as **zero** in primary
+human hepatocytes. Physiological parameters are rat (0.25 kg) and human (60 kg)
+reference values (Table S1); tissue/blood partition coefficients were predicted
+by the Rodgers & Rowland method via the QIVIVE tools v2.0 and divided by the
+blood/plasma ratio (Table S2). Oral absorption (`ka`, `Fa`) was predicted from
+the pkCSM Log Papp QSAR: `ka` = 0.21 /h, `Fa` = 0.26 (rat) and `ka` = 0.14 /h,
+`Fa` = 0.36 (human).
+
+The same information is available programmatically via each model's `population`
+metadata (e.g. `readModelDb("Ren_2024_aloeemodin_rat")()$population`).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its origin (paper
+Table or the Supporting Information Berkeley Madonna code). The table below
+collects the principal entries; the full parameter set is in
+`inst/modeldb/specificDrugs/Ren_2024_aloeemodin_rat.R` and
+`inst/modeldb/specificDrugs/Ren_2024_aloeemodin_human.R`.
+
+| Equation / parameter | Rat | Human | Source location |
+|----------------------|-----|-------|-----------------|
+| Body weight `BW` (kg) | 0.25 | 60 | Table S1 / SI code |
+| Tissue volume fractions (`VFc`,`VLc`,`VKc`,`VBc`,`VRc`,`VSc`) | 0.070/0.034/0.007/0.074/0.091/0.724 | 0.214/0.026/0.004/0.079/0.064/0.613 | Table S1 / SI code |
+| Flow fractions (`QFc`,`QLc`,`QKc`,`QRc`,`QSc`) | 0.090/0.250/0.200/0.316/0.144 | 0.052/0.227/0.175/0.255/0.291 | Table S1 / SI code |
+| Aloe-emodin partitions (`PFAE`,`PLAE`,`PKAE`,`PRAE`,`PSAE`); `BPRAE` | 6.42/1.89/1.85/2.44/2.77; 0.55 | same; 0.55 | Table S2 |
+| Rhein partitions (`PFRH`,`PLRH`,`PKRH`,`PRRH`,`PSRH`); `BPRRH` | 0.14/0.33/0.41/0.39/0.34; 0.95 | 0.14/0.32/0.41/0.39/0.34; 0.96 | Table S2 |
+| Absorption `ka`, `Fa`; biliary `kb`; `GF` (mL/min/kg) | 0.21/0.26; 1; 5.2 | 0.14/0.36; 1; 1.8 | SI code |
+| Scaling `MPL`, `VLS9` (mg/g liver) | 46/165 | 40/120.7 | SI code |
+| Aloe-emodin to rhein `VmaxRHc` (nmol/min/mg), `KmRH` (uM) | 0.4716/4.314 | 0.07859/16.88 | Table 1 / SI code |
+| Glucuronidation `VmaxAG1c`/`AG2c`/`AG3c` (nmol/min/mg) | 0.7993/0.2135/0.1259 | 0.1291/0.1307/0.09611 | Tables 2, 3 |
+| Glucuronidation `KmAG1`/`AG2`/`AG3` (uM) | 11.05/9.914/12.52 | 11.37/9.776/11.39 | Tables 2, 3 |
+| Rhein hepatic clearance | `CLintHepRH` 0.003836 mL/min/Mcell, `CellDL` 1.35e5 Mcell/kg | `CLintRH` = 0 | Figure 5 / Section 3.2 |
+| Michaelis-Menten hepatic ODE terms | n/a | n/a | SI code, Main / sub-model calculations |
+
+# Virtual cohort
+
+This is a **deterministic** PBK model: the publication reports no between-subject
+variability and no residual error, so there is no random cohort to draw.
+Validation is a typical-value replication of the published predictions. An oral
+dose of `D` mg/kg body weight corresponds to `amt = D * BW * 1000 / 270.24` umol
+into the GI lumen (aloe-emodin MW 270.24 g/mol), with bioavailability `Fa`
+applied by the model; an intravenous dose is given into blood.
+
+```{r cohort}
+MW_AE <- 270.24 # g/mol, aloe-emodin
+BW_rat <- 0.25 # kg (rat model default)
+BW_human <- 60 # kg (human model default)
+
+mod_rat <- rxode2::rxode2(readModelDb("Ren_2024_aloeemodin_rat"))
+mod_human <- rxode2::rxode2(readModelDb("Ren_2024_aloeemodin_human"))
+
+dose_umol <- function(mg_per_kg, BW) mg_per_kg * BW * 1000 / MW_AE
+
+# Single dose into the GI lumen (oral, cmt = "gi") or blood (IV, cmt =
+# "blood"), observed over `tmax` h.
+make_events <- function(mg_per_kg, BW, cmt = "gi", tmax = 24, dt = 0.05) {
+  rxode2::et(amt = dose_umol(mg_per_kg, BW), cmt = cmt) |>
+    rxode2::et(seq(0, tmax, by = dt))
+}
+```
+
+# Simulation
+
+```{r simulate}
+# Rat: single IV 5 mg/kg (Figure 6) and single oral 40 / 300 mg/kg (Table 4).
+sim_rat_iv5 <- rxode2::rxSolve(mod_rat, make_events(5, BW_rat, "blood", tmax = 12),
+                               returnType = "data.frame", atol = 1e-10, rtol = 1e-8)
+sim_rat_po40 <- rxode2::rxSolve(mod_rat, make_events(40, BW_rat, "gi"),
+                                returnType = "data.frame", atol = 1e-10, rtol = 1e-8)
+sim_rat_po300 <- rxode2::rxSolve(mod_rat, make_events(300, BW_rat, "gi"),
+                                 returnType = "data.frame", atol = 1e-10, rtol = 1e-8)
+
+# Human: oral dose for a visible profile (40 mg/kg, matching the rat oral dose).
+sim_human_po40 <- rxode2::rxSolve(mod_human, make_events(40, BW_human, "gi"),
+                                  returnType = "data.frame", atol = 1e-10, rtol = 1e-8)
+```
+
+# Replicate published figures
+
+## Figure 6 -- rat blood aloe-emodin and rhein after IV 5 mg/kg
+
+```{r figure-6}
+# Replicates the "Prediction" curves of Figure 6 of Ren 2024: predicted blood
+# concentrations of aloe-emodin (A) and rhein (B) after a single IV 5 mg/kg bw
+# dose of aloe-emodin in rats, within 12 h. (The in vivo data points overlaid in
+# the paper were digitized by the authors; only the model prediction is shown.)
+prof_iv <- dplyr::bind_rows(
+  data.frame(time = sim_rat_iv5$time, conc = sim_rat_iv5$Cc, analyte = "aloe-emodin"),
+  data.frame(time = sim_rat_iv5$time, conc = sim_rat_iv5$Cc_rhein, analyte = "rhein")
+)
+ggplot(prof_iv, aes(time, conc)) +
+  geom_line(color = "steelblue") +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(x = "Time (h)", y = "Blood concentration (uM)",
+       title = "Figure 6 - rat IV 5 mg/kg (prediction)",
+       caption = "Replicates the prediction curves of Figure 6 of Ren 2024.")
+```
+
+## Figure S6 -- rat blood profiles after oral dosing
+
+```{r figure-s6}
+# Replicates the "Prediction" curves of Figure S6 of Ren 2024: predicted blood
+# aloe-emodin and rhein after single oral doses (ka = 0.21 /h, Fa = 0.26).
+prof_po <- dplyr::bind_rows(
+  data.frame(time = sim_rat_po40$time, conc = sim_rat_po40$Cc,
+             analyte = "aloe-emodin", dose = "40 mg/kg"),
+  data.frame(time = sim_rat_po40$time, conc = sim_rat_po40$Cc_rhein,
+             analyte = "rhein", dose = "40 mg/kg"),
+  data.frame(time = sim_rat_po300$time, conc = sim_rat_po300$Cc,
+             analyte = "aloe-emodin", dose = "300 mg/kg")
+)
+ggplot(prof_po, aes(time, conc, color = dose)) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(x = "Time (h)", y = "Blood concentration (uM)",
+       title = "Figure S6 - rat oral prediction",
+       caption = "Replicates the prediction curves of Figure S6 of Ren 2024.")
+```
+
+# PKNCA validation
+
+PKNCA computes Cmax and Tmax on the simulated rat oral blood profiles.
+
+```{r pknca}
+pknca_one <- function(sim, conc_col, label, dose_amt) {
+  d <- data.frame(id = 1L, time = sim$time, Cc = sim[[conc_col]], treatment = label)
+  d <- d |> dplyr::filter(!is.na(Cc))
+  d <- dplyr::bind_rows(d, transform(d[1, ], time = 0, Cc = 0)) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(time)
+  conc_obj <- PKNCA::PKNCAconc(d, Cc ~ time | treatment + id)
+  dose_df <- data.frame(id = 1L, time = 0, amt = dose_amt, treatment = label)
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+  intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE,
+                          auclast = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  as.data.frame(res$result)
+}
+
+nca_ae40 <- pknca_one(sim_rat_po40, "Cc", "aloe-emodin, 40 mg/kg",
+                      dose_umol(40, BW_rat))
+nca_rh40 <- pknca_one(sim_rat_po40, "Cc_rhein", "rhein, 40 mg/kg",
+                      dose_umol(40, BW_rat))
+nca_ae300 <- pknca_one(sim_rat_po300, "Cc", "aloe-emodin, 300 mg/kg",
+                       dose_umol(300, BW_rat))
+
+pknca_summary <- dplyr::bind_rows(nca_ae40, nca_rh40, nca_ae300) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax")) |>
+  tidyr::pivot_wider(id_cols = treatment, names_from = PPTESTCD, values_from = PPORRES)
+
+pknca_summary |>
+  dplyr::rename("Analyte / dose" = treatment, "Cmax (uM)" = cmax, "Tmax (h)" = tmax) |>
+  knitr::kable(digits = 4, caption = "PKNCA Cmax / Tmax from the simulated rat oral profiles.")
+```
+
+## Comparison against published predicted Cmax (Table 4)
+
+Ren 2024 Table 4 reports the model-**predicted** maximum blood concentration
+(Cmax) of aloe-emodin and rhein after single oral doses in rats, alongside the
+reported in vivo values. The packaged model is validated by reproducing the
+paper's own predicted Cmax column (a known-answer check); the paper's predicted
+and reported values differ by the 1.2-1.4 fold the authors discuss.
+
+```{r compare}
+cmax_ae40 <- max(sim_rat_po40$Cc)
+cmax_rh40 <- max(sim_rat_po40$Cc_rhein)
+cmax_ae300 <- max(sim_rat_po300$Cc)
+
+comparison <- tibble::tribble(
+  ~Quantity, ~Simulated, ~`Paper predicted`, ~`Reported in vivo`,
+  "Aloe-emodin Cmax, oral 40 mg/kg (uM)", round(cmax_ae40, 3), 0.12, 0.10,
+  "Rhein Cmax, oral 40 mg/kg (uM)", round(cmax_rh40, 3), 1.00, 0.83,
+  "Aloe-emodin Cmax, oral 300 mg/kg (uM)", round(cmax_ae300, 3), 0.99, 0.70
+)
+knitr::kable(comparison, caption = "Simulated vs. Ren 2024 Table 4 (rat, oral).")
+
+# Known-answer gate: the typical-value predictions reproduce the paper's own
+# predicted Cmax column to within rounding. Deterministic, so a tight bound.
+stopifnot(
+  abs(cmax_ae40 - 0.12) < 0.01,
+  abs(cmax_rh40 - 1.00) < 0.05,
+  abs(cmax_ae300 - 0.99) < 0.05
+)
+```
+
+## Mass balance
+
+The deposited code carries a mass-balance diagnostic. For aloe-emodin, summing
+the parent plus every cumulative metabolite and excretion amount (including the
+amount converted to rhein) must equal the absorbed dose (`dose * Fa`) at all
+times. For rhein, the sum of all rhein states must equal the cumulative amount of
+rhein formed.
+
+```{r massbalance}
+ae_cols <- c("gi", "liver", "a_bile", "a_rhein_formed", "a_aeg1", "a_aeg2",
+             "a_aeg3", "kidney", "a_urine_ae", "fat", "rapid", "slow", "blood")
+rh_cols <- c("liver_rhein", "a_rhein_cleared", "kidney_rhein", "a_urine_rhein",
+             "fat_rhein", "rapid_rhein", "slow_rhein", "blood_rhein")
+
+Fa_rat <- 0.26
+absorbed_ae <- dose_umol(40, BW_rat) * Fa_rat
+ae_total <- rowSums(sim_rat_po40[, ae_cols])
+ae_err <- max(abs(ae_total - absorbed_ae) / absorbed_ae)
+
+rh_formed <- sim_rat_po40$a_rhein_formed
+rh_total <- rowSums(sim_rat_po40[, rh_cols])
+# compare against the cumulative rhein formed, skipping t=0 where both are 0
+rh_err <- max(abs(rh_total[-1] - rh_formed[-1]) / rh_formed[-1])
+
+cat(sprintf("Max relative aloe-emodin mass-balance error: %.3g%%\n", 100 * ae_err))
+cat(sprintf("Max relative rhein mass-balance error: %.3g%%\n", 100 * rh_err))
+stopifnot(ae_err < 1e-4, rh_err < 1e-4)
+```
+
+## Human model -- QIVIVE smoke check
+
+The human model is exercised at an oral 40 mg/kg dose to confirm it solves and
+produces finite aloe-emodin and rhein profiles. The paper applies the human model
+to much lower estimated daily intakes (0.00017-1.9 mg/kg bw per day) for the
+QIVIVE; the dynamics are linear in dose over this range because the venous liver
+concentrations stay far below the Michaelis-Menten `Km` values.
+
+```{r human}
+stopifnot(
+  all(is.finite(sim_human_po40$Cc)),
+  all(is.finite(sim_human_po40$Cc_rhein)),
+  max(sim_human_po40$Cc) > 0,
+  max(sim_human_po40$Cc_rhein) > 0
+)
+cat(sprintf("Human oral 40 mg/kg: aloe-emodin Cmax = %.4f uM, rhein Cmax = %.4f uM\n",
+            max(sim_human_po40$Cc), max(sim_human_po40$Cc_rhein)))
+```
+
+# Assumptions and deviations
+
+- **Intravenous dosing route.** The deposited Berkeley Madonna code routes an IV
+  dose through an instantaneous "needle" compartment (rate constant
+  `kn = 1e6` /h) that empties into blood. The packaged model reproduces this by
+  dosing the `blood` compartment directly as a bolus, which is numerically
+  equivalent and avoids a stiff artificial compartment. The post-bolus blood
+  concentration is therefore `dose / V_blood` at t = 0 (e.g. ~250 uM for the rat
+  IV 5 mg/kg case), redistributing within minutes.
+- **Oral bioavailability.** The code sets the initial GI-lumen amount to
+  `ODOSEumol * Fa`. The packaged model applies `Fa` as the bioavailability of the
+  `gi` compartment (`f(gi) <- Fa`), so a dose of `amt = D * BW * 1000 / 270.24`
+  umol delivers `amt * Fa` to the GI lumen -- identical to the code.
+- **Default rat absorption parameters.** The default `ka` = 0.21 /h and
+  `Fa` = 0.26 are the pkCSM Log Papp QSAR values the authors adopted for both
+  rat and human. An alternative fitted set (`ka` = 4 /h, `Fa` = 0.022) reproduced
+  the oral profile of one in vivo data set (Yu et al.) better but was not the
+  authors' default and is not packaged; it can be reproduced by overriding `ka`
+  and `Fa` via `rxode2::ini()`.
+- **`ka` naming.** The absorption rate constant is kept as the physiological
+  constant `ka` (not the log-transformed popPK `lka`): it is a fixed in silico
+  prediction in a deterministic PBK model, not an estimated structural parameter,
+  so the usual log-transform convention does not apply.
+- **Human hepatic rhein clearance.** The in vitro clearance of rhein in primary
+  human hepatocytes was reported as zero, so the human model's `CLintRH` is fixed
+  at 0 and the human rhein sub-model has no hepatic clearance term. The rat model
+  carries the measured value (`CLintHepRH` = 0.003836 mL/min/million cells,
+  scaled with `CellDL` = 1.35e5 million cells/kg liver to 0.264 L/h).
+- **Enterohepatic circulation.** The in vivo oral profiles show a second blood
+  peak attributed to enterohepatic circulation, which the authors deliberately
+  did not model (the initial Cmax -- the QIVIVE-relevant metric -- is well
+  predicted without it). The packaged model follows the paper and omits it.
+- **No IIV / residual error.** Ren 2024 is a deterministic in vitro-in silico PBK
+  model and reports neither, so the packaged models have no random effects.
+- **Literature check.** No correction or erratum notice was found for this
+  article as of 2026-12-09.
+```

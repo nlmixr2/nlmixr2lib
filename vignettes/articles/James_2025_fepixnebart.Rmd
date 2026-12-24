@@ -120,6 +120,13 @@ params_at <- function(WT = 70, SEXF = 0, CRCL = 88, DIS_DPN = 0, DIS_OA = 0) {
   ev$DIS_DPN <- DIS_DPN
   ev$DIS_OA  <- DIS_OA
   out <- rxode2::rxSolve(mod_typ, ev, omega = NA, returnType = "data.frame")
+  # A subject whose ODE solve fails stops the render, but NaN in an algebraic
+  # output (a non-integer power of a negative value) does not; check every
+  # simulated column used below.
+  stopifnot(
+    all(is.finite(out$cl)),
+    all(is.finite(out$vc))
+  )
   c(cl = out$cl[1], vc = out$vc[1])
 }
 
@@ -189,6 +196,12 @@ for (nm in names(cov_typ)) ev_typ[[nm]] <- cov_typ[[nm]]
 sim_typ    <- rxode2::rxSolve(mod_typ, ev_typ, omega = NA, returnType = "data.frame")
 sim_no_mm  <- rxode2::rxSolve(mod_typ, ev_typ, omega = NA, returnType = "data.frame",
                               params = c(lvmax = log(1e-9)))
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_typ$Cc)),
+  all(is.finite(sim_typ$te)),
+  all(is.finite(sim_no_mm$Cc))
+)
 
 mm_share <- max(abs(sim_no_mm$Cc - sim_typ$Cc) / pmax(sim_typ$Cc, 1e-12))
 sprintf("Removing Vmax changes the typical profile by up to %.1f%%.", 100 * mm_share)
@@ -225,10 +238,14 @@ stopifnot(!anyDuplicated(unique(ev_dose[, c("id", "time", "evid")])))
 
 sim_dose <- rxode2::rxSolve(mod_typ, ev_dose, omega = NA,
                             keep = c("treatment"), returnType = "data.frame")
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_dose$Cc))
+)
 
 sim_dose |>
   mutate(dose = as.numeric(sub(" mg", "", treatment))) |>
-  filter(!is.na(Cc), Cc > 0) |>
+  filter(Cc > 0) |>   # positive values only, for the log scale
   ggplot(aes(time / 168, Cc / dose, colour = treatment)) +
   geom_line() +
   scale_y_log10() +
@@ -240,7 +257,6 @@ sim_dose |>
 
 ```{r nonlinearity-nca}
 nca_dose <- sim_dose |>
-  dplyr::filter(!is.na(Cc)) |>
   dplyr::mutate(Cc = pmax(Cc, 0)) |>   # clamp far-tail solver noise, not a row filter
   dplyr::select(id, time, Cc, treatment)
 
@@ -323,6 +339,12 @@ stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
 sim <- rxode2::rxSolve(mod, events = events,
                        keep = c("treatment", "WT", "SEXF", "CRCL"),
                        returnType = "data.frame")
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim$Cc)),
+  all(is.finite(sim$Epi)),
+  all(is.finite(sim$te))
+)
 ```
 
 # Replicate Figure 5
@@ -333,7 +355,6 @@ simulated fepixnebart concentration (panel a), epiregulin concentration
 
 ```{r figure-5, fig.height = 7}
 fig5 <- sim |>
-  dplyr::filter(!is.na(Cc)) |>
   dplyr::select(id, time, Cc, Epi, te) |>
   dplyr::mutate(`Target engagement (%)` = 100 * te,
                 `Fepixnebart (mg/L)`    = Cc,
@@ -427,7 +448,6 @@ supply an independent steady-state mass-balance check on the model.
 
 ```{r pknca-cohort}
 nca_conc <- sim |>
-  dplyr::filter(!is.na(Cc)) |>
   dplyr::select(id, time, Cc, treatment)
 
 nca_dose_df <- events |>
@@ -492,9 +512,16 @@ sim_ss <- rxode2::rxSolve(mod_typ, ev_ss, omega = NA,
                           keep = c("treatment"), returnType = "data.frame",
                           # steady-state searches for long-half-life subjects exceed the default step budget
                           maxsteps = 1e6)
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_ss$Cc)),
+  all(is.finite(sim_ss$cl)),
+  all(is.finite(sim_ss$vmax)),
+  all(is.finite(sim_ss$km))
+)
 
 nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(
-  PKNCA::PKNCAconc(sim_ss |> dplyr::filter(!is.na(Cc)) |>
+  PKNCA::PKNCAconc(sim_ss |>
                      dplyr::mutate(id = 1L) |>
                      dplyr::select(id, time, Cc, treatment),
                    Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
@@ -513,9 +540,8 @@ auc_lin   <- 500 / cl_typ
 # Mass removed by the saturable arm over the interval, integrated with PKNCA's
 # own AUC routine rather than an inline trapezoid. vmax and km are read back
 # from the solved model, not re-entered by hand.
-obs_ss  <- sim_ss[!is.na(sim_ss$Cc), ]
-mm_rate <- obs_ss$vmax * obs_ss$Cc / (obs_ss$km + obs_ss$Cc)   # mg/h
-mm_mass <- PKNCA::pk.calc.auc.last(conc = mm_rate, time = obs_ss$time)
+mm_rate <- sim_ss$vmax * sim_ss$Cc / (sim_ss$km + sim_ss$Cc)   # mg/h
+mm_mass <- PKNCA::pk.calc.auc.last(conc = mm_rate, time = sim_ss$time)
 lin_mass <- cl_typ * auc_ss
 
 tibble::tibble(

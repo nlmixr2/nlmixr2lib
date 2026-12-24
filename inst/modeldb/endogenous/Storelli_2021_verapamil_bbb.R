@@ -1,0 +1,161 @@
+# Mechanistic (blood-brain barrier transport) model used by Storelli,
+# Anoshchenko & Unadkat 2021 to predict the human steady-state unbound
+# brain interstitial-fluid-to-plasma concentration ratio (Kp,uu,brain)
+# of P-gp substrates from in vitro transport data scaled to in vivo with
+# the proteomics-informed relative expression factor (REF) approach.
+#
+# This file encodes the in vivo "5C" model (Figure 1b and the
+# supplementary differential equations), parameterised for VERAPAMIL.
+# The model is driven by a blood forcing function (the measured plasma
+# concentration enters the `central` compartment, held constant here so
+# the system relaxes to the steady-state Kp,uu,brain). Blood is NOT a
+# mass-balance compartment in the paper: drug effluxed back to blood
+# (CLo and P-gp-mediated CL from the apical membrane) leaves the modelled
+# system, matching the paper's forcing-function treatment.
+#
+# The four ODE states (apical membrane, intracellular, basal membrane,
+# brain) come verbatim from the supplement. At steady state the solve
+# reduces to the paper's Eq 7, Kp,uu,brain = CLi / (CLi + CLP-gp)
+# (CLo = CLi), independent of the membrane volumes and unbound fractions,
+# which cancel. Those volumes and fractions are retained because they set
+# the approach-to-steady-state dynamics and the absolute brain amounts.
+#
+# All in vivo clearances are the mean IVIV-extrapolated values from
+# Table 2; the unbound fractions, blood-to-plasma ratio and volumes are
+# from supplementary Table S1.
+
+Storelli_2021_verapamil_bbb <- function() {
+  description <- "Mechanistic (blood-brain barrier transport). In vivo five-compartment BMEC model (blood, apical membrane, intracellular, basal membrane, brain) predicting the human steady-state unbound brain-to-plasma concentration ratio (Kp,uu,brain) of verapamil, a P-gp substrate, from in vitro passive and P-gp-mediated clearances scaled to in vivo with the proteomics-informed relative expression factor (REF) approach. Driven by a plasma forcing function; at steady state Kp,uu,brain = CLi/(CLi+CLP-gp). Deterministic typical-value model (no IIV / residual error)."
+  reference <- "Storelli F, Anoshchenko O, Unadkat JD. Successful Prediction of Human Steady-State Unbound Brain-to-Plasma Concentration Ratio of P-gp Substrates Using the Proteomics-Informed Relative Expression Factor Approach. Clin Pharmacol Ther. 2021 Aug;110(2):432-442. doi:10.1002/cpt.2227. PMID:33675056; PMCID:PMC8360000."
+  vignette <- "Storelli_2021_bbb_pgp_kpuu"
+
+  units <- list(
+    time = "min",
+    dosing = "arbitrary plasma-concentration units (the central compartment carries the total blood concentration forcing function; the reference blood volume is folded to 1 since it cancels in the Kp,uu,brain ratio)",
+    concentration = "arbitrary (same units as dosing); Kpuu is the dimensionless unbound brain-to-unbound-plasma concentration ratio at steady state"
+  )
+  dosing <- c("central")
+
+  # `central` is the canonical blood/plasma compartment (held as a forcing
+  # function). The four brain microvascular endothelial cell (BMEC) and
+  # brain states have no canonical analogue in the register, so each is
+  # declared paper-specific (see inst/references/compartment-names.md,
+  # "Paper-specific compartments").
+  paper_specific_compartments <- c(
+    "apical_membrane",
+    "cellular",
+    "basal_membrane",
+    "brain"
+  )
+  compartmentData <- list(
+    central = list(
+      analyte = "verapamil (total blood)",
+      units = NA_character_,
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    apical_membrane = list(
+      analyte = "verapamil (total)",
+      units = NA_character_,
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    cellular = list(
+      analyte = "verapamil (total)",
+      units = NA_character_,
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    basal_membrane = list(
+      analyte = "verapamil (total)",
+      units = NA_character_,
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    brain = list(
+      analyte = "verapamil (total)",
+      units = NA_character_,
+      specimen = "brain ISF",
+      verified = TRUE
+    )
+  )
+
+  population <- list(
+    species = "human",
+    n_subjects = NA_integer_,
+    n_studies = NA_integer_,
+    disease_state = "In vivo human blood-brain barrier prediction. Model parameters are in vitro transport estimates (human P-gp-transfected MDCK-hMDR1cMDR1-KO cells) scaled to in vivo with human brain microvascular endothelial cell (BMEC) proteomic P-gp abundance; verification used PET imaging data (verapamil, n=11; Eyal et al. 2010).",
+    notes = "Verapamil P-gp fraction transported ft ~ 0.83. Observed Kp,uu,brain = 0.16 (95% CI 0.13-0.20) from the cerebral extraction ratio (Eyal et al. 2010). Predicted Kp,uu,brain(method 2, mean of four independent in vitro experiments) = 0.19."
+  )
+
+  ini({
+    # ---- Unbound fractions and blood-to-plasma ratio (Table S1) ----
+    fu_p <- fixed(0.12)
+    label("Fraction unbound in plasma (unitless)")
+    # Table S1, verapamil fu,p = 0.12
+    bp <- fixed(0.65)
+    label("Blood-to-plasma concentration ratio (unitless)")
+    # Table S1, verapamil B:P = 0.65
+    fu_m <- fixed(0.0005)
+    label("Fraction unbound in the BMEC membranes (unitless)")
+    # Table S1, verapamil fu,m = 0.0005 (mean of in vitro estimates, Table 2)
+    fu_c <- fixed(0.033)
+    label("Fraction unbound in the BMEC intracellular compartment (unitless)")
+    # Table S1, verapamil fu,cell = 0.033 (measured by ultrafiltration)
+    fu_brain <- fixed(0.053)
+    label("Fraction unbound in brain homogenate (unitless)")
+    # Table S1, verapamil fu,brain = 0.053 (measured, lysosomal-trapping corrected)
+
+    # ---- In vivo (IVIV-extrapolated) clearances (Table 2, mean) ----
+    cli <- fixed(179)
+    label("In vivo passive unbound diffusion clearance into/out of the membranes, CLi = CLo (mL/min)")
+    # Table 2, verapamil IVIV-extrapolated CLi = 179 mL/min (CLo = CLi, Eq 7)
+    clpgp <- fixed(1014)
+    label("In vivo P-gp-mediated efflux clearance from the apical membrane to blood (mL/min)")
+    # Table 2, verapamil IVIV-extrapolated CLP-gp = 1014 mL/min
+
+    # ---- Physiologic volumes (Table S1) ----
+    v_bmec <- fixed(7)
+    label("Total brain microvascular endothelial cell volume (mL)")
+    # Table S1, VBMEC = 7 mL (all drugs)
+    v_brain <- fixed(1400)
+    label("Brain volume (interstitial fluid + parenchyma) (mL)")
+    # Table S1, Vbrain = 1400 mL (all drugs)
+  })
+
+  model({
+    # ---- BMEC sub-volumes (Methods / Figure 1 caption) ----
+    # The apical and basal membrane volumes are each 5% of the
+    # intracellular volume (in vitro assumption carried to in vivo), so
+    # VBMEC = Vc + 2*(0.05*Vc) = 1.1*Vc.
+    v_c <- v_bmec / 1.1
+    v_am <- 0.05 * v_c
+    v_bm <- 0.05 * v_c
+    # Passive diffusion into and out of the membranes are equal in vivo
+    # (no microvilli on the luminal BBB membrane; Methods).
+    clo <- cli
+
+    # ---- Unbound concentrations driving each flux ----
+    # Unbound plasma concentration = total blood conc / B:P * fu,p.
+    Cu_blood <- central * fu_p / bp
+    Cu_am <- apical_membrane * fu_m / v_am
+    Cu_c <- cellular * fu_c / v_c
+    Cu_bm <- basal_membrane * fu_m / v_bm
+    Cu_brain <- brain * fu_brain / v_brain
+
+    # ---- ODEs (supplementary differential equations) ----
+    # Blood is a forcing function held at the dosed concentration.
+    d/dt(central) <- 0
+    d/dt(apical_membrane) <-
+      cli * (Cu_blood + Cu_c) - 2 * clo * Cu_am - clpgp * Cu_am
+    d/dt(cellular) <-
+      -2 * cli * Cu_c + clo * (Cu_am + Cu_bm)
+    d/dt(basal_membrane) <-
+      cli * (Cu_c + Cu_brain) - 2 * clo * Cu_bm
+    d/dt(brain) <-
+      clo * Cu_bm - cli * Cu_brain
+
+    # ---- Output: steady-state unbound brain-to-plasma ratio ----
+    Kpuu <- Cu_brain / Cu_blood
+  })
+}

@@ -1,0 +1,481 @@
+---
+title: "Alemtuzumab (Achini-Gutzwiller 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Alemtuzumab (Achini-Gutzwiller 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("AchiniGutzwiller_2023_alemtuzumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("AchiniGutzwiller_2023_alemtuzumab"))$description`
+* Article: [Blood Adv 2023;7(16):4462-4474](https://doi.org/10.1182/bloodadvances.2022009051) (open access, PMC10440472). The supplemental material gives the model-building steps (Table S2), the model diagram (Figure S2) and the cohort's model-estimated PK metrics (Table S1).
+
+The ARTIC study related alemtuzumab exposure to immune reconstitution and
+graft failure in children receiving intravenous alemtuzumab (Campath-1H, an
+anti-CD52 monoclonal antibody) as serotherapy before allogeneic hematopoietic
+stem cell transplantation (HSCT) for nonmalignant diseases. Its population PK
+model is two-compartmental. Distribution from the central into the peripheral
+compartment is saturable (maximum rate T~max~, half-saturation concentration
+T~m~), return is first-order (K~21~), and elimination from the central
+compartment runs through parallel linear (CL) and Michaelis-Menten (V~max~,
+K~m~) pathways (supplement Figure S2). The final covariate model (Table 2;
+supplement Table S2, model 7) is
+
+$$CL_i = CL_{pop} \cdot \left(\frac{WT}{18}\right)^{0.75} \cdot \left(1 + 0.8 \cdot \frac{LY}{LY_{med}}\right) \cdot e^{\eta_{CL}}$$
+
+$$V_i = V_{pop} \cdot \frac{WT}{18} \cdot e^{\eta_{V}}$$
+
+with LY the baseline lymphocyte count. Between-subject variability is
+estimated on CL, V, T~m~ and K~m~.
+
+# Population
+
+The model was fitted to 698 serum alemtuzumab concentrations (7-28 per
+patient) from 53 children transplanted between 2010 and 2019 at the University
+Children's Hospital Zurich and the Leiden University Medical Center (Table 1;
+supplement Table S1). Median age at HSCT was 4.4 years (IQR 0.8-8.7), median
+weight 17.5 kg (IQR 8.76-33.0) and 38% were female. Indications were inborn
+errors of immunity (85%) and severe nonmalignant hematological disorders
+(15%). Alemtuzumab was infused intravenously in at least 2 infusions of 4-12 h
+each, to a total of 0.2-1.5 mg/kg (median cumulative 0.60 mg/kg, median 4
+doses, starting a median of 11 days before HSCT). Baseline lymphocyte count
+averaged 2.24 (SD 1.87) x 10^9^/L. Race was not reported.
+
+The same information is available programmatically via
+`readModelDb("AchiniGutzwiller_2023_alemtuzumab")()$population`.
+
+# Source trace
+
+Every value below is also recorded as an in-file comment next to the matching
+`ini()` entry in `inst/modeldb/specificDrugs/AchiniGutzwiller_2023_alemtuzumab.R`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Two compartments; saturable central-to-peripheral distribution, first-order return, parallel linear + Michaelis-Menten elimination from central | n/a | Supplement Figure S2; Table S2 model 7; Table 2 footnote |
+| `lcl` (CL~pop~) | log(0.214 L/day) | Table 2 `CLpop` |
+| `e_wt_cl` | 0.75 (fixed) | Table 2 `Exponent WTmed on CLpop (fixed)` |
+| `e_lymph_cl` | 0.8 | Table 2 `Linear function LYmed on CLpop` |
+| CL covariate form `(WT/18)^0.75 * (1 + 0.8 * LY/LYmed)` | n/a | Table 2 equation; Table S2 model 7 `(1+(LYB/MLYB)*THETA12)` |
+| Reference weight | 18 kg | Table 2 `WTmed = 18 kg`; Table S2 footnote |
+| Reference lymphocyte count | 2.24 x 10^9^/L (2240 cells/uL) | Table 2 `LYmed` (see Assumptions) |
+| `lvc` (V~pop~) | log(0.985 L) | Table 2 `Vdpop` |
+| `e_wt_vc` | 1 (fixed) | Table 2 `Exponent WTmed on Vd (fixed)` |
+| `lk21` | log(2.63 1/day) | Table 2 `K21` |
+| `lvmax_peripheral1` (T~max~) | log(22.3 mg/day) | Table 2 `Tmax` |
+| `lkm_peripheral1` (T~m~) | log(2.23 ug/mL) | Table 2 `Tm` |
+| `lvmax` (V~max~) | log(0.0438 mg/day) | Table 2 `Vmax` |
+| `lkm` (K~m~) | log(0.633 ug/mL) | Table 2 `Km` |
+| `etalcl` | 0.44053 (74.4% CV) | Table 2 IIV CL |
+| `etalvc` | 0.15890 (41.5% CV) | Table 2 IIV Vd |
+| `etalkm_peripheral1` | 0.83769 (114.5% CV) | Table 2 IIV Tm |
+| `etalkm` | 1.57240 (195.4% CV) | Table 2 IIV Km |
+| `propSd` | 0.279 | Table 2 proportional residual error 27.9% |
+| `addSd` | 0.0231 ug/mL | Table 2 additive residual error |
+
+# Typical-value clearance
+
+`CLpop` = 0.214 L/day is the linear clearance of an 18 kg child at a baseline
+lymphocyte count of zero; the linear lymphocyte term raises it by 80% at the
+reference count. The check below confirms that the packaged model reproduces
+the Table 2 equation deterministically.
+
+```{r typical-cl}
+mod <- readModelDb("AchiniGutzwiller_2023_alemtuzumab")
+theta <- rxode2::rxode(mod)$theta
+
+typ_events <- data.frame(
+  id = 1:3,
+  time = 1,
+  evid = 0L,
+  amt = 0,
+  cmt = "central",
+  WT = c(18, 9, 36),
+  LYMPH_ABS = c(2240, 2240, 0)
+)
+typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = typ_events,
+  keep = c("WT", "LYMPH_ABS"),
+  returnType = "data.frame"
+)
+cl_typ <- typ |>
+  mutate(
+    cl_closed = 0.214 * (WT / 18)^0.75 * (1 + 0.8 * LYMPH_ABS / 2240),
+    vc_closed = 0.985 * WT / 18
+  ) |>
+  select(WT, LYMPH_ABS, cl, cl_closed, vc, vc_closed)
+knitr::kable(cl_typ, digits = 4)
+
+# Same parameter values on both sides, so the difference is pure arithmetic.
+stopifnot(
+  all(abs(cl_typ$cl / cl_typ$cl_closed - 1) < 1e-10),
+  all(abs(cl_typ$vc / cl_typ$vc_closed - 1) < 1e-10)
+)
+```
+
+# Saturable distribution and elimination
+
+The two Michaelis-Menten processes act on very different scales: at the
+typical peak (around 4 ug/mL) distribution into the peripheral compartment
+runs at more than half its 22.3 mg/day maximum, while the saturable
+elimination pathway never exceeds 0.0438 mg/day and is a small fraction of
+linear elimination at all concentrations.
+
+```{r mm-rates, fig.width = 6, fig.height = 4, fig.cap = "Typical rates of the three central-compartment outflows against serum concentration for an 18 kg child at the reference lymphocyte count."}
+rates <- tibble(conc = 10^seq(-3, 1.3, length.out = 200)) |>
+  mutate(
+    `Linear elimination` = 0.214 * 1.8 * conc,
+    `Saturable elimination` = exp(theta[["lvmax"]]) * conc / (exp(theta[["lkm"]]) + conc),
+    `Saturable distribution` = exp(theta[["lvmax_peripheral1"]]) * conc /
+      (exp(theta[["lkm_peripheral1"]]) + conc)
+  ) |>
+  pivot_longer(-conc, names_to = "process", values_to = "rate")
+
+ggplot(rates, aes(conc, rate, colour = process)) +
+  geom_line() +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(x = "Alemtuzumab concentration (ug/mL)", y = "Rate (mg/day)", colour = NULL) +
+  theme_bw()
+```
+
+# Virtual cohort
+
+Observed data are not public. The virtual cohort follows the two centres'
+protocols (supplement Figure S1), with 100 children per protocol:
+
+* **Zurich**: 0.2 mg/kg/day on days -8, -7 and -6 before HSCT (0.6 mg/kg).
+* **Leiden**: 0.2 mg/kg/day on consecutive days, 5 doses below 20 kg, 4 doses
+  at 20-40 kg and 3 doses above 40 kg, starting on day -11 (the cohort median
+  start day in Table 1; the Leiden start day varies with donor, graft and
+  diagnosis).
+
+Body weight is drawn from a log-normal distribution with the published median
+(17.5 kg) and a spread that reproduces the IQR (8.76-33.0 kg); draws outside
+3-80 kg are redrawn. Baseline lymphocyte count is log-normal with the published
+mean (2.24) and SD (1.87) x 10^9^/L, converted to cells/uL. Infusions last
+8 hours (the middle of the published 4-12 h range). Model time 0 is day -16
+relative to HSCT, so the HSCT is at model time 16 days.
+
+```{r cohort}
+set.seed(20230816)
+n_per_arm <- 100
+hsct_t <- 16
+
+draw_wt <- function(n) {
+  sdlog <- (log(33.0) - log(8.76)) / (2 * qnorm(0.75))
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rlnorm(n, log(17.5), sdlog)
+    out <- c(out, x[x >= 3 & x <= 80])
+  }
+  out[seq_len(n)]
+}
+ly_sdlog <- sqrt(log(1 + (1.87 / 2.24)^2))
+ly_meanlog <- log(2.24) - ly_sdlog^2 / 2
+
+cohort <- tibble(
+  id = seq_len(2 * n_per_arm),
+  protocol = rep(c("Zurich", "Leiden"), each = n_per_arm),
+  WT = draw_wt(2 * n_per_arm),
+  LYMPH_ABS = 1000 * rlnorm(2 * n_per_arm, ly_meanlog, ly_sdlog)
+) |>
+  mutate(
+    n_dose = case_when(
+      protocol == "Zurich" ~ 3L,
+      WT < 20 ~ 5L,
+      WT <= 40 ~ 4L,
+      TRUE ~ 3L
+    ),
+    first_day = if_else(protocol == "Zurich", -8, -11)
+  )
+
+dose_rows <- cohort |>
+  rowwise() |>
+  reframe(
+    id = id,
+    time = hsct_t + first_day + seq_len(n_dose) - 1
+  ) |>
+  left_join(cohort, by = "id") |>
+  mutate(evid = 1L, amt = 0.2 * WT, dur = 8 / 24, cmt = "central")
+
+obs_times <- sort(unique(c(
+  seq(0, hsct_t + 1, by = 1 / 12),
+  seq(hsct_t + 1, hsct_t + 160, by = 1)
+)))
+obs_rows <- cohort |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(evid = 0L, amt = 0, dur = 0, cmt = "central")
+
+events <- bind_rows(dose_rows, obs_rows) |>
+  select(id, time, evid, amt, dur, cmt, protocol, WT, LYMPH_ABS) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+
+cohort |>
+  group_by(protocol) |>
+  summarise(
+    n = n(),
+    `Median WT (kg)` = median(WT),
+    `Median doses` = median(n_dose),
+    `Median cumulative dose (mg/kg)` = median(0.2 * n_dose),
+    `Mean LY (cells/uL)` = mean(LYMPH_ABS)
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+# Simulation
+
+```{r simulate}
+rxode2::rxSetSeed(20230816)
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("protocol", "WT", "LYMPH_ABS"),
+  returnType = "data.frame"
+) |>
+  filter(!is.na(Cc)) |>
+  mutate(day_hsct = time - hsct_t)
+
+stopifnot(all(is.finite(sim$Cc)))
+```
+
+`Cc` is the individual prediction (no residual error), which matches the
+paper's "model-estimated" exposure metrics.
+
+## Concentration at the day of HSCT (Figure 1A)
+
+```{r ctx}
+ctx <- sim |>
+  filter(abs(time - hsct_t) < 1e-8) |>
+  select(id, protocol, ctx = Cc) |>
+  mutate(exposure = if_else(ctx > 0.77, "High", "Low"))
+
+below_01 <- sim |>
+  filter(time >= hsct_t, Cc < 0.1) |>
+  group_by(id) |>
+  summarise(day_below_01 = min(day_hsct), .groups = "drop")
+
+ctx_summary <- ctx |>
+  left_join(below_01, by = "id") |>
+  summarise(
+    `Ctx median (ug/mL)` = median(ctx),
+    `Ctx Q1` = quantile(ctx, 0.25),
+    `Ctx Q3` = quantile(ctx, 0.75),
+    `Day post-HSCT < 0.1 ug/mL, median` = median(day_below_01, na.rm = TRUE)
+  )
+knitr::kable(
+  bind_rows(
+    tibble(
+      Source = "Published (supplement Table S1)",
+      `Ctx median (ug/mL)` = 0.77, `Ctx Q1` = 0.33, `Ctx Q3` = 1.82,
+      `Day post-HSCT < 0.1 ug/mL, median` = 35.6
+    ),
+    mutate(ctx_summary, Source = "Simulated")
+  ),
+  digits = 2
+)
+```
+
+The virtual cohort's median concentration at the day of HSCT is above the
+published 0.77 ug/mL, consistent with its later average start (the Zurich
+protocol starts on day -8, while the ARTIC cohort's start day had an IQR of
+day -14 to day -8, Table 1). The simulated median time for the concentration
+to fall below 0.1 ug/mL after HSCT is, however, shorter than the published
+35.6 days despite the higher starting concentration, so the virtual cohort
+declines faster after HSCT than the fitted patients did. The dosing mix does
+not explain this; the per-patient post-hoc estimates behind the published
+metric are not available to check it. Possible contributors are the diagonal
+OMEGA, the CV%-to-variance conversion (see Assumptions) and the shrinkage of
+58% on K~m~ (Table 2), which narrows the published individual estimates
+relative to draws from the population distribution.
+
+```{r fig1a, fig.width = 6, fig.height = 3.5, fig.cap = "Replicates Figure 1A of Achini-Gutzwiller 2023: distribution of the alemtuzumab concentration at the day of HSCT, split at the published median of 0.77 ug/mL."}
+ggplot(ctx, aes(ctx, fill = exposure)) +
+  geom_histogram(bins = 30, boundary = 0.77) +
+  geom_vline(xintercept = 0.77, linetype = "dashed") +
+  scale_x_log10() +
+  scale_fill_manual(values = c(High = "#C0002B", Low = "#0F4C81")) +
+  labs(
+    x = "Alemtuzumab concentration at day of HSCT (ug/mL)",
+    y = "Virtual children", fill = "Exposure"
+  ) +
+  theme_bw()
+```
+
+## Concentration-time profiles (Figure 1B)
+
+```{r fig1b, fig.width = 7, fig.height = 4.5, fig.cap = "Replicates Figure 1B of Achini-Gutzwiller 2023: individual predicted concentration-time curves relative to HSCT, coloured by exposure group at the day of HSCT (60 virtual children shown)."}
+show_ids <- ctx |>
+  group_by(exposure) |>
+  slice_head(n = 30) |>
+  pull(id)
+
+sim |>
+  left_join(select(ctx, id, exposure), by = "id") |>
+  filter(id %in% show_ids, Cc > 1e-3) |>
+  ggplot(aes(day_hsct, Cc, group = id, colour = exposure)) +
+  geom_line(alpha = 0.6) +
+  scale_y_log10(limits = c(1e-3, 20)) +
+  scale_colour_manual(values = c(High = "#C0002B", Low = "#0F4C81")) +
+  coord_cartesian(xlim = c(-16, 155)) +
+  labs(
+    x = "Time relative to HSCT (days)",
+    y = "Alemtuzumab concentration (ug/mL)", colour = "Exposure"
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+The paper reports the cohort's model-estimated cumulative AUC~0-inf~, AUC up
+to the day of HSCT and AUC after the day of HSCT (supplement Table S1). They
+are computed here with PKNCA over the same windows, using the individual
+predictions of the virtual cohort.
+
+```{r pknca}
+# A 6-hourly grid before HSCT and a 2-day grid after it keep the NCA fast.
+conc_df <- sim |>
+  filter(
+    abs(time * 4 - round(time * 4)) < 1e-8 & time <= hsct_t |
+      abs(time / 2 - round(time / 2)) < 1e-8 & time >= hsct_t
+  ) |>
+  select(id, protocol, time, Cc) |>
+  filter(!is.na(Cc))
+dose_df <- dose_rows |>
+  select(id, protocol, time, amt)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | protocol + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | protocol + id)
+
+intervals <- data.frame(
+  start = c(0, 0),
+  end = c(Inf, hsct_t),
+  aucinf.obs = c(TRUE, FALSE),
+  auclast = c(FALSE, TRUE),
+  cmax = c(TRUE, FALSE),
+  half.life = c(TRUE, FALSE)
+)
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+)
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("aucinf.obs", "auclast")) |>
+  select(id, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# AUC after HSCT = cumulative AUC(0-inf) minus AUC(0 to day of HSCT); both come
+# from the same trapezoids, so the difference is exact on this grid.
+nca_long <- bind_rows(
+  transmute(nca_wide, id, window = "Cumulative (first dose to infinity)",
+    PPTESTCD = "aucinf.obs", PPORRES = aucinf.obs),
+  transmute(nca_wide, id, window = "First dose to day of HSCT",
+    PPTESTCD = "auclast", PPORRES = auclast),
+  transmute(nca_wide, id, window = "Day of HSCT to infinity",
+    PPTESTCD = "aucinf.obs", PPORRES = aucinf.obs - auclast)
+)
+
+# Supplement Table S1 medians (mg*day/L), pooled over both centres.
+reference <- data.frame(
+  window = c(
+    "Cumulative (first dose to infinity)",
+    "First dose to day of HSCT",
+    "Day of HSCT to infinity"
+  ),
+  PPTESTCD = c("aucinf.obs", "auclast", "aucinf.obs"),
+  PPORRES = c(32.02, 18.99, 9.31)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_long,
+  reference = reference,
+  by = "window",
+  units = c(aucinf.obs = "mg*day/L", auclast = "mg*day/L"),
+  label_first_column = "NCA parameter"
+)
+knitr::kable(cmp)
+
+pknca_summary <- as.data.frame(nca_res$result) |>
+  filter(start == 0, is.infinite(end), PPTESTCD %in% c("cmax", "half.life")) |>
+  group_by(protocol, PPTESTCD) |>
+  summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  rename("Protocol" = protocol, "Cmax (ug/mL)" = cmax, "Terminal t1/2 (day)" = half.life)
+knitr::kable(pknca_summary, digits = 2)
+```
+
+The published values are medians over the 53 ARTIC children, whose dosing
+varied between 2 and 7 infusions, 0.2 to 1.5 mg/kg in total, and start days
+from about day -16 to day -4; the virtual cohort uses two fixed protocols. A
+difference of a few tens of percent between the columns therefore reflects
+the dosing mix, not the model. The assertion below is structural: a
+mis-transcribed clearance, volume or unit moves the whole exposure
+distribution by far more than a factor of two.
+
+```{r structural-check}
+cum_auc <- nca_long |>
+  filter(window == "Cumulative (first dose to infinity)") |>
+  pull(PPORRES)
+stopifnot(
+  median(ctx$ctx) > 0.77 / 2, median(ctx$ctx) < 0.77 * 2,
+  median(cum_auc) > 32.02 / 2, median(cum_auc) < 32.02 * 2
+)
+```
+
+# Assumptions and deviations
+
+* **Reference lymphocyte count.** Table 2 of the article prints
+  `LYmed = 2.24 x 10^9/L`; the footnote of supplement Table S2 prints the
+  median baseline lymphocyte count as 2.14 x 10^9^/L, and supplement Table S1
+  gives 2.24 x 10^9^/L as the cohort *mean*. The packaged model uses the
+  article's final-model table (2240 cells/uL). With 2140 cells/uL instead, the
+  linear clearance of a child at the cohort mean count would be 2% higher.
+* **Lymphocyte units.** The paper reports lymphocytes in 10^9^/L; the
+  packaged model takes the canonical `LYMPH_ABS` column in cells/uL
+  (10^9^/L x 1000). Only the ratio to the reference enters the model, so the
+  conversion does not change any estimate.
+* **Meaning of `CLpop`.** As printed in Table 2 and supplement Table S2,
+  `CLpop` = 0.214 L/day is multiplied by `(1 + 0.8 * LY/LYmed)`, so the linear
+  clearance at the reference weight and lymphocyte count is 0.385 L/day. The
+  Results text calls 0.214 L/day the "average drug CL". The alternative
+  centred reading, `(1 + 0.8 * (LY/LYmed - 1))`, would make clearance
+  negative for baseline counts below a quarter of the median (560 cells/uL),
+  which children with severe combined immunodeficiency in this cohort can
+  have, so the packaged model follows the printed, uncentred equation.
+* **Lymphocytes on nonlinear clearance.** The Results text says baseline
+  lymphocyte count predicted both linear and nonlinear clearance, but the
+  final model in Table 2 and supplement Table S2 (model 7) carries it on
+  linear clearance only; the packaged model follows the tables.
+* **Bootstrap exponent on volume.** Table 2 lists the fixed weight exponent on
+  volume as 1 in the final model and 0.75 in the bootstrap column. A fixed
+  parameter cannot change across bootstrap runs, and the equation in the same
+  table uses an exponent of 1, so 1 is used.
+* **IIV scale.** Table 2 reports IIV as CV%. The variances were derived as
+  omega^2^ = log(CV^2^ + 1), the log-normal relation; the paper does not say
+  which conversion it used. No covariances were reported, so OMEGA is
+  diagonal.
+* **Residual error.** The combined error model is encoded as the sum of
+  proportional and additive variances (nlmixr2 `prop() + add()`); the paper
+  does not print the `$ERROR` block.
+* **Peripheral compartment.** The model has no peripheral volume: the
+  peripheral state is an amount (mg), filled at the saturable rate
+  T~max~ x C / (T~m~ + C) driven by the central concentration and emptied by
+  K~21~ x A~peripheral~, as in supplement Figure S2.
+* **Virtual cohort.** Dosing follows two representative protocols rather
+  than each patient's actual regimen; infusion duration (8 h), the Leiden start
+  day (day -11) and the log-normal lymphocyte distribution are assumptions.
+  No erratum to the article was found (Europe PMC search, 2026-12-09).

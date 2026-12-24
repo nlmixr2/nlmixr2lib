@@ -1,0 +1,429 @@
+---
+title: "Tenofovir and emtricitabine PrEP in pregnancy (Scott 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tenofovir and emtricitabine PrEP in pregnancy (Scott 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Scott et al. (2023) fitted two independent population PK models, one for plasma
+tenofovir (TFV) and one for plasma emtricitabine (FTC), to data from HIV-negative
+cisgender women taking daily oral tenofovir disoproxil fumarate (TDF) /
+emtricitabine pre-exposure prophylaxis (PrEP), and used them in a clinical trial
+simulation comparing standard and doubled doses during pregnancy. Both models are
+packaged:
+
+* `Scott_2023_tenofovir`: `r rxode2::rxode(readModelDb("Scott_2023_tenofovir"))$description`
+* `Scott_2023_emtricitabine`: `r rxode2::rxode(readModelDb("Scott_2023_emtricitabine"))$description`
+* Citation: `r rxode2::rxode(readModelDb("Scott_2023_tenofovir"))$reference`
+* Article: <https://doi.org/10.3389/frph.2023.1224580> (open access)
+
+# Population
+
+The analysis pooled 128 women from two studies (Scott 2023 Table 1): 12
+non-pregnant, pre-menopausal women in the Coleman et al. intensive steady-state
+study in Baltimore (directly observed TDF/FTC; median age 34 years, median weight
+90 kg, 9 Black, 2 White, 1 Asian), and 116 women in the Partners Demonstration
+Project in Kenya and Uganda (sparse sampling, dosing recorded by MEMS caps), of
+whom 33 became pregnant while on PrEP and contributed 29, 24 and 23 women to the
+1st, 2nd and 3rd trimesters. The final data set held 487 TFV and 465 FTC
+concentrations; values below the 0.31 ng/mL LLOQ were handled with Beal's M3
+method.
+
+The same information is available programmatically via each model's
+`population` metadata, e.g. `readModelDb("Scott_2023_tenofovir")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source; the table
+collects them.
+
+| Model | Parameter | Value | Source location |
+|---|---|---|---|
+| TFV | `lka` | log(2.56) 1/h | Table 2, KA |
+| TFV | `lcl` | log(52.4) L/h | Table 2, CL/F |
+| TFV | `lvc` | log(252) L | Table 2, V2/F |
+| TFV | `lq` | log(295) L/h | Table 2, Q/F |
+| TFV | `lvp` | log(1120) L | Table 2, V3/F (unit printed as L/h) |
+| TFV | `e_tri1_cl`, `e_tri2_cl`, `e_tri3_cl` | 0.214, 0.339, 0.639 | Table 2 CL/F increments; Results 'TFV model' (1.214-, 1.339-, 1.639-fold) |
+| TFV | `etalcl`, `etalvc`, `etalq`, `etalvp`, `etalka` | CV 35.9, 41.4, 67.6, 56.7, 56.4% | Table 2 BSV rows |
+| TFV | `propSd_Cc_study1` | 0.212 | Table 2, sigma1 (prop; Coleman study) |
+| TFV | `propSd_Cc_study2`, `addSd_Cc_study2` | 0.712, 0.109 ng/mL | Table 2, sigma2 (prop / add; Partners) |
+| FTC | `lka` | log(0.616) 1/h | Table 3, KA |
+| FTC | `lcl` | log(16.7) L/h | Table 3, CL/F |
+| FTC | `lvc` | log(58.8) L | Table 3, V2/F |
+| FTC | `lq` | log(13.8) L/h | Table 3, Q/F |
+| FTC | `lvp` | log(190) L | Table 3, V3/F (unit printed as L/h) |
+| FTC | `e_preg_cl` | 0.631 | Table 3, CL/F increment during pregnancy |
+| FTC | `etalcl`, `etalq`, `etalvp`, `etalka` | CV 50.6, 62.5, 41.6, 20.5% | Table 3 BSV rows (no BSV on V2/F) |
+| FTC | `propSd_Cc_study1` | 0.293 | Table 3, sigma1 (prop; Coleman study) |
+| FTC | `propSd_Cc_study2`, `addSd_Cc_study2` | 0.854, 12.5 ng/mL | Table 3, sigma2 (prop / add; Partners) |
+| both | structure | 2-compartment, first-order absorption | Results 'TFV model', 'FTC model'; Methods 'Model development' |
+| both | `P = TVP * exp(eta)` | n/a | Methods 'Model development', first equation |
+| both | study-specific residual error | n/a | Methods 'Model development', second equation |
+
+# Typical clearance by pregnancy stage
+
+Pregnancy enters only through apparent clearance. A typical-value solve (no
+between-subject variability) at each stage returns the individual clearance,
+which must equal the Table 2 and Table 3 values exactly.
+
+```{r typical-cl}
+mod_tfv <- readModelDb("Scott_2023_tenofovir")
+mod_ftc <- readModelDb("Scott_2023_emtricitabine")
+
+stage_tfv <- tibble(
+  id = 1:4,
+  stage = c("Non-pregnant", "1st trimester", "2nd trimester", "3rd trimester"),
+  EGA = c(0, 8, 20, 34)
+)
+ev_tfv <- stage_tfv |>
+  mutate(STUDY_PARTNERSDEMO = 1) |>
+  tidyr::crossing(time = c(0, 1)) |>
+  mutate(evid = 0, amt = 0, cmt = "central")
+cl_tfv <- rxSolve(zeroRe(mod_tfv), events = ev_tfv, keep = "stage") |>
+  as.data.frame() |>
+  filter(time == 0) |>
+  select(stage, cl)
+cl_tfv$expected <- 52.4 * c(1, 1.214, 1.339, 1.639)
+
+ev_ftc <- tibble(id = 1:2, stage = c("Non-pregnant", "Pregnant"), PREG = c(0, 1)) |>
+  mutate(STUDY_PARTNERSDEMO = 1) |>
+  tidyr::crossing(time = c(0, 1)) |>
+  mutate(evid = 0, amt = 0, cmt = "central")
+cl_ftc <- rxSolve(zeroRe(mod_ftc), events = ev_ftc, keep = "stage") |>
+  as.data.frame() |>
+  filter(time == 0) |>
+  select(stage, cl)
+cl_ftc$expected <- 16.7 * c(1, 1.631)
+
+cl_tab <- bind_rows(
+  cl_tfv |> mutate(drug = "TFV"),
+  cl_ftc |> mutate(drug = "FTC")
+)
+# Same parameters on both sides, so only floating-point error separates them.
+stopifnot(nrow(cl_tab) == 6, max(abs(cl_tab$cl / cl_tab$expected - 1)) < 1e-8)
+
+cl_tab |>
+  select(drug, stage, cl, expected) |>
+  rename(
+    "Drug" = drug, "Stage" = stage,
+    "Model CL/F (L/h)" = cl, "Paper CL/F (L/h)" = expected
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical apparent clearance by pregnancy stage.")
+```
+
+# Clinical trial simulation (Figures 5 and 6)
+
+The paper simulated steady-state trough concentrations on standard daily dosing
+(TDF 300 mg / FTC 200 mg) before pregnancy and, during pregnancy, on standard or
+doubled dosing, and compared them with the HPTN 066 protective trough benchmarks
+of 35.5 ng/mL (TFV) and 49.1 ng/mL (FTC). Here each arm is a separate cohort of
+200 virtual women; the trough is the model prediction 24 h after a steady-state
+dose. TDF 300 mg is entered as its 136 mg tenofovir content (see Assumptions and
+deviations).
+
+```{r cts}
+n_arm <- 200
+tfv_dose_std <- 136 # mg tenofovir in TDF 300 mg
+ftc_dose_std <- 200 # mg emtricitabine
+
+make_arm <- function(n, amt, id_offset, ...) {
+  covs <- tibble(id = id_offset + seq_len(n), ...)
+  dose <- covs |> mutate(time = 0, evid = 1, amt = amt, ii = 24, ss = 1, cmt = "depot")
+  obs <- covs |> mutate(time = 24, evid = 0, amt = 0, ii = 0, ss = 0, cmt = "central")
+  bind_rows(dose, obs) |> arrange(id, time, desc(evid))
+}
+
+tfv_arms <- tribble(
+  ~arm, ~EGA, ~mult,
+  "Non-pregnant, standard", 0, 1,
+  "1st trimester, standard", 8, 1,
+  "1st trimester, double", 8, 2,
+  "2nd trimester, standard", 20, 1,
+  "2nd trimester, double", 20, 2,
+  "3rd trimester, standard", 34, 1,
+  "3rd trimester, double", 34, 2
+)
+ev_cts_tfv <- bind_rows(lapply(seq_len(nrow(tfv_arms)), function(i) {
+  make_arm(n_arm,
+    amt = tfv_dose_std * tfv_arms$mult[i], id_offset = (i - 1L) * n_arm,
+    arm = tfv_arms$arm[i], EGA = tfv_arms$EGA[i], STUDY_PARTNERSDEMO = 1
+  )
+}))
+stopifnot(!anyDuplicated(ev_cts_tfv[, c("id", "time", "evid")]))
+
+ftc_arms <- tribble(
+  ~arm, ~PREG, ~mult,
+  "Non-pregnant, standard", 0, 1,
+  "Pregnant, standard", 1, 1,
+  "Pregnant, double", 1, 2
+)
+ev_cts_ftc <- bind_rows(lapply(seq_len(nrow(ftc_arms)), function(i) {
+  make_arm(n_arm,
+    amt = ftc_dose_std * ftc_arms$mult[i], id_offset = (i - 1L) * n_arm,
+    arm = ftc_arms$arm[i], PREG = ftc_arms$PREG[i], STUDY_PARTNERSDEMO = 1
+  )
+}))
+stopifnot(!anyDuplicated(ev_cts_ftc[, c("id", "time", "evid")]))
+
+rxode2::rxSetSeed(20231012)
+trough_tfv <- rxSolve(mod_tfv, events = ev_cts_tfv, keep = "arm", maxsteps = 1e5) |>
+  as.data.frame() |>
+  filter(time == 24)
+trough_ftc <- rxSolve(mod_ftc, events = ev_cts_ftc, keep = "arm", maxsteps = 1e5) |>
+  as.data.frame() |>
+  filter(time == 24)
+stopifnot(
+  nrow(trough_tfv) == nrow(tfv_arms) * n_arm, !anyNA(trough_tfv$Cc),
+  nrow(trough_ftc) == nrow(ftc_arms) * n_arm, !anyNA(trough_ftc$Cc)
+)
+```
+
+```{r figure-5, fig.width = 8, fig.height = 4.5}
+trough_tfv |>
+  mutate(arm = factor(arm, levels = tfv_arms$arm)) |>
+  ggplot(aes(arm, Cc)) +
+  geom_boxplot(outlier.size = 0.6) +
+  geom_hline(yintercept = 35.5, linetype = "dashed") +
+  scale_x_discrete(labels = function(x) sub(", ", "\n", x)) +
+  labs(
+    x = NULL, y = "TFV trough (ng/mL)",
+    title = "Simulated steady-state TFV trough concentrations",
+    caption = "Replicates Figure 5 of Scott 2023; dashed line = 35.5 ng/mL benchmark."
+  ) +
+  theme_bw()
+```
+
+```{r figure-6, fig.width = 6, fig.height = 4.5}
+trough_ftc |>
+  mutate(arm = factor(arm, levels = ftc_arms$arm)) |>
+  ggplot(aes(arm, Cc)) +
+  geom_boxplot(outlier.size = 0.6) +
+  geom_hline(yintercept = 49.1, linetype = "dashed") +
+  scale_x_discrete(labels = function(x) sub(", ", "\n", x)) +
+  labs(
+    x = NULL, y = "FTC trough (ng/mL)",
+    title = "Simulated steady-state FTC trough concentrations",
+    caption = "Replicates Figure 6 of Scott 2023; dashed line = 49.1 ng/mL benchmark."
+  ) +
+  theme_bw()
+```
+
+The published medians and percentages below the benchmark come from the
+Results section 'Clinical trial simulation'.
+
+```{r cts-compare}
+published <- tribble(
+  ~drug, ~arm, ~pub_median, ~pub_pct_below,
+  "TFV", "Non-pregnant, standard", 62.5, 13.9,
+  "TFV", "1st trimester, standard", 45.9, 34.0,
+  "TFV", "1st trimester, double", 91.8, 10.7,
+  "TFV", "2nd trimester, standard", 39.3, 43.8,
+  "TFV", "2nd trimester, double", 78.7, 14.4,
+  "TFV", "3rd trimester, standard", 27.3, 65.1,
+  "TFV", "3rd trimester, double", 54.6, 27.8,
+  "FTC", "Non-pregnant, standard", 158, 16.4,
+  "FTC", "Pregnant, standard", 62.4, 42.1,
+  "FTC", "Pregnant, double", 125, 22.4
+)
+
+sim_summary <- bind_rows(
+  trough_tfv |> mutate(drug = "TFV", thr = 35.5),
+  trough_ftc |> mutate(drug = "FTC", thr = 49.1)
+) |>
+  group_by(drug, arm) |>
+  summarise(
+    sim_median = median(Cc),
+    sim_pct_below = 100 * mean(Cc < thr),
+    .groups = "drop"
+  )
+
+cts_cmp <- published |>
+  left_join(sim_summary, by = c("drug", "arm")) |>
+  mutate(
+    median_pct_diff = 100 * (sim_median / pub_median - 1),
+    below_diff_points = sim_pct_below - pub_pct_below
+  )
+stopifnot(nrow(cts_cmp) == 10, !anyNA(cts_cmp$sim_median))
+
+cts_cmp |>
+  select(drug, arm, pub_median, sim_median, median_pct_diff, pub_pct_below, sim_pct_below) |>
+  rename(
+    "Drug" = drug, "Arm" = arm,
+    "Median, paper (ng/mL)" = pub_median, "Median, model (ng/mL)" = sim_median,
+    "Median diff (%)" = median_pct_diff,
+    "% below benchmark, paper" = pub_pct_below,
+    "% below benchmark, model" = sim_pct_below
+  ) |>
+  knitr::kable(digits = 1, caption = "Steady-state trough concentrations: model vs. Scott 2023.")
+
+# Structural gate: the wrong TDF dose convention (300 or 245 mg instead of
+# 136 mg) moves every TFV median by 80-120%, and a mis-transcribed clearance or
+# a dropped 2nd/3rd-trimester effect moves the affected medians by 30-60%. The median of one 200-subject arm has a sampling SE of about 6%;
+# the 12-point envelope on the proportion below the benchmark is about four
+# binomial SEs.
+stopifnot(
+  abs(median(cts_cmp$median_pct_diff)) < 10,
+  max(abs(cts_cmp$median_pct_diff)) < 25,
+  max(abs(cts_cmp$below_diff_points)) < 12
+)
+```
+
+All ten medians fall close to the published values, and the proportions below
+the benchmark agree within sampling noise for every pregnant arm. For the two
+non-pregnant arms the model puts more TFV troughs (about 19% in large cohorts)
+and fewer FTC troughs (about 11%) below the benchmark than the published 13.9%
+and 16.4%, while their medians reproduce. This is most likely a difference in how
+the authors drew their pre-pregnancy cohort, which the paper does not describe.
+
+# Steady-state profile in the Coleman study (Figures 2 and 4)
+
+The Coleman study sampled intensively over a steady-state dosing interval
+(day 7). A cohort of 200 non-pregnant women at steady state gives the profile
+below, and PKNCA summarises the dosing interval. The paper reports no NCA
+parameters, so there is no published table to compare against. Read by eye, the
+simulated-median band of the Coleman panels of Figures 2 and 4 peaks at about
+150 ng/mL roughly 1.5 h post-dose for TFV and about 900 ng/mL roughly 3 h
+post-dose for FTC. From about 3 h post-dose onward the packaged TFV model follows
+that band (about 117 vs 120 ng/mL at 6 h and 94 vs 95 ng/mL at 12 h), but its
+peak is earlier and higher (median about 310 ng/mL at 0.5 h), and the FTC peak
+is about 1.5-fold above the figure. The difference lies in the absorption phase
+(KA and V2/F, whose RSEs are 91% and 57% for TFV and 56% and 62% for FTC). The
+paper itself notes that its final models over-predict the Coleman
+concentrations (the TFV troughs and the FTC concentrations), and Figures 2 and 4
+are prediction-corrected, binned summaries that a reconstruction without the
+original sampling times cannot reproduce exactly. The Table 2 and Table 3 values
+are used as printed; see Assumptions and deviations.
+
+```{r coleman}
+obs_times <- c(0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24)
+make_ss <- function(n, amt, id_offset, ...) {
+  covs <- tibble(id = id_offset + seq_len(n), ...)
+  dose <- covs |> mutate(time = 0, evid = 1, amt = amt, ii = 24, ss = 1, cmt = "depot")
+  obs <- covs |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0, amt = 0, ii = 0, ss = 0, cmt = "central")
+  bind_rows(dose, obs) |> arrange(id, time, desc(evid))
+}
+ev_ss_tfv <- make_ss(n_arm, tfv_dose_std, 0L, treatment = "TFV", EGA = 0, STUDY_PARTNERSDEMO = 0)
+ev_ss_ftc <- make_ss(n_arm, ftc_dose_std, 0L, treatment = "FTC", PREG = 0, STUDY_PARTNERSDEMO = 0)
+
+ss_tfv <- rxSolve(mod_tfv, events = ev_ss_tfv, keep = "treatment", maxsteps = 1e5) |> as.data.frame()
+ss_ftc <- rxSolve(mod_ftc, events = ev_ss_ftc, keep = "treatment", maxsteps = 1e5) |> as.data.frame()
+ss_all <- bind_rows(ss_tfv, ss_ftc)
+stopifnot(nrow(ss_all) == 2 * n_arm * length(obs_times), !anyNA(ss_all$Cc))
+
+ss_all |>
+  group_by(treatment, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(
+    x = "Time after steady-state dose (h)", y = "Plasma concentration (ng/mL)",
+    title = "Steady-state profile, non-pregnant women (median, 5th-95th percentile)",
+    caption = "Model counterpart of the Coleman panels of Figures 2 and 4 of Scott 2023."
+  ) +
+  theme_bw()
+```
+
+```{r pknca}
+# At steady state the time-0 observation is the pre-dose trough, so the
+# natural time-0 row is kept as simulated.
+conc_df <- ss_all |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- bind_rows(ev_ss_tfv, ev_ss_ftc) |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = 24,
+  cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_res$result) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+stopifnot(nrow(nca_tab) == 2, !anyNA(nca_tab$cmax))
+
+nca_tab |>
+  select(treatment, cmax, tmax, cmin, auclast) |>
+  rename(
+    "Analyte" = treatment, "Cmax (ng/mL)" = cmax, "Tmax (h)" = tmax,
+    "Cmin (ng/mL)" = cmin, "AUC0-24 (ng*h/mL)" = auclast
+  ) |>
+  knitr::kable(digits = 1, caption = "Median steady-state NCA over one 24 h dosing interval (PKNCA).")
+```
+
+# Assumptions and deviations
+
+- **Dose units.** The paper does not state whether doses entered the model as
+  TDF, tenofovir disoproxil or tenofovir. Entering TDF 300 mg as its 136 mg
+  tenofovir content reproduces the published simulated trough medians (62.5,
+  45.9, 39.3 and 27.3 ng/mL) to within a few percent, whereas 300 mg or 245 mg
+  over-predicts them by about 120% and 80%. The model therefore takes doses as mg
+  of tenofovir. FTC is dosed as 200 mg emtricitabine.
+- **Trimester boundaries.** The paper reports trimester categories without week
+  boundaries. The packaged TFV model derives them from maternal gestational age
+  (`EGA`, weeks) with the standard obstetric cut-offs: 1st trimester
+  0 < EGA < 14, 2nd 14 <= EGA < 28, 3rd EGA >= 28; `EGA = 0` is non-pregnant.
+  The FTC model uses the binary `PREG`, matching the paper's pooling of all
+  trimesters. Postpartum women were not modelled separately and take the
+  non-pregnant values.
+- **Residual-error equation.** The printed equation is missing the `+` before
+  the additive term `eps3 * (STUDY - 1)`; the text names that term the additive
+  error of the Partners Demonstration Project, so it is added. The epsilons are
+  independent, so the Partners error is a combined model in which variances add
+  (`combined2()`). The study indicator `STUDY_PARTNERSDEMO` equals the paper's
+  `STUDY - 1`. The `%` residual values are read as standard deviations.
+- **Between-subject variability.** Table 2 and Table 3 report BSV as %CV for an
+  exponential model and give no formula; variances are
+  `omega^2 = log(1 + CV^2)`. No correlations between random effects were
+  reported, so none are included.
+- **Peripheral volume units.** Tables 2 and 3 print the unit of
+  V3/F as L/h; it is a volume and is used in L.
+- **FTC volumes in the text.** The Results text says that removing outliers
+  changed the FTC central volume from 90.7 to 66.9 L and the peripheral volume
+  from 195 to 166 L, whereas Table 3, the final estimates, gives 58.8 L and
+  190 L. Table 3 is used. (For TFV the text's post-removal values, CL/F
+  52.4 L/h, V2/F 252 L and V3/F 1120 L, agree with Table 2.) The two FTC volume
+  sets give the same simulated troughs to within 3%, so the published trial
+  simulation cannot tell them apart.
+- **FTC percentages.** The Results give 42.1% (standard) and 22.4% (double dose)
+  of pregnant FTC troughs below 49.1 ng/mL; the Abstract and the Discussion
+  limitations give 45.2% and 24.1%. The comparison uses the Results values.
+- **Simulated troughs.** The trial-simulation troughs are model predictions
+  without residual error; adding the Partners residual error (71-85%
+  proportional) would widen the distributions far beyond Figures 5 and 6.
+- **Absorption-phase peaks.** The steady-state peaks of the packaged models
+  are higher and earlier than the Coleman pcVPC panels (Figures 2 and 4)
+  suggest, while later concentrations and the published trial-simulation troughs
+  reproduce. No lag time is reported in Tables 2 and 3 (lag time was tested
+  during model building), so none is included. The parameters were not adjusted.
+- **Covariates not retained.** Baseline creatinine clearance and study were
+  tested on the structural parameters but not retained; body weight was not
+  tested (Discussion).
+- **Errata.** No correction notice was found in Europe PMC as of 2026-12-09.

@@ -1,0 +1,386 @@
+---
+title: "Growth hormone and GHRH stimulation (van Esdonk 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Growth hormone and GHRH stimulation (van Esdonk 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("vanEsdonk_2020_growthHormone")()$meta$reference`
+* Description: `r readModelDb("vanEsdonk_2020_growthHormone")()$meta$description`
+* Article: <https://doi.org/10.1111/bcp.14265> (open access, Br J Clin Pharmacol; full text in PMC7373696)
+
+The model is physiology-informed ("middle-out"): the plasma volume, the
+pituitary plasma flow, the volumes of the median eminence and the anterior
+pituitary, the GHRH half-life and the GHRH distribution volume are literature
+values (Table 1), and only the GH kinetics and the GHRH-receptor stimulation
+parameters were estimated. GH kinetics were estimated first, from a 33 ug
+recombinant human GH (rhGH) infusion given under somatostatin (Table 2); with
+those parameters fixed, the GHRH-receptor activation and the GH secretion per
+active receptor were estimated from a 100 ug GHRH stimulation test performed the
+next day (Table 3). Supporting Information 1 gives the differential equations
+and the NONMEM control stream of the final joint model, and the packaged model
+follows that code.
+
+Dosing: rhGH in ug into `central` (plasma GH); GHRH in nmol into
+`central_ghrh` (plasma GHRH). The observation `Cc` is plasma GH in ug/L
+(= ng/mL).
+
+```{r load-model}
+mod_fn <- readModelDb("vanEsdonk_2020_growthHormone")
+mod <- mod_fn()
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+# Population
+
+The GHRH study enrolled 8 healthy normal-weight women and 16 obese women (8
+lower-body, 8 upper-body obese; median age 37 years, IQR 33-42; weight 81.7
+kg, IQR 69.8-95; BMI 30.3 kg/m2, IQR 25.1-43.2). Each received the rhGH
+experiment and, the next day, the GHRH stimulation test. The obese women
+repeated both after losing 50% of their excess weight, and those visits were
+analysed as separate individuals. Fifteen in-house normal-weight women added
+rhGH-experiment data under the same protocol. Height was not reported.
+
+```{r population}
+str(mod$meta$population)
+```
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| `lcl` (GH CL intercept at 70 kg) | 26.5 L/h | Table 2 'CLGH-intercept' |
+| `e_wt_cl` (CL slope on WT - 70) | 0.185 L/h/kg | Table 2 'CLGH-slope'; footnote gives CL = intercept + slope * (WT - 70) |
+| `lvp` (fast SAC volume) | 1.17 L | Table 2 'VSAC-Fast' |
+| `lq` (fast SAC flow; also GHRH plasma-ECF flow) | 10 000 L/h, fixed | Table 2 'QSAC-Fast'; Supporting Information 1 uses QSAC for both |
+| `lvp2` (slow SAC volume) | 2.29 L | Table 2 'VSAC-Slow' |
+| `lq2` (slow SAC flow) | 12.1 L/h | Table 2 'QSAC-Slow' |
+| `lkin` (baseline GH secretion) | 1.04 ug/h | Table 2 'GH baseline' |
+| `lkon` (receptor activation, kact) | 100 /(nmol*h), fixed | Table 3 'kact' |
+| `lkoff` (receptor inactivation, kinact) | 1.46 /h | Table 3 'kinact' |
+| `lemax` (GH secretion per active receptor) | 99.8 mg/h = 99 800 ug/h | Table 3 'GHRH-stimulated secretion'; control stream `THETA(10)*1000` |
+| `etalcl` | 0.0268 | Table 2 omega2 CLGH |
+| `etalvp2` | 0.0714 | Table 2 omega2 VSAC-Slow |
+| `etalkin` | 0.701 | Table 2 omega2 GH baseline |
+| `etalemax` | 0.59 | Table 3 omega2 GHRH-stimulated secretion |
+| `propSd` | sqrt(0.225) | Table 3 sigma2 proportional error (control stream $SIGMA) |
+| Plasma volume | 40.5 HT + 8.4 WT - 4811 mL | Table 1 (Retzlaff) |
+| Red-cell volume | 16.4 HT + 5.7 WT - 1649 mL | Table 1 (Retzlaff) |
+| Pituitary plasma flow | 11.47 mL/min x plasma fraction | Table 1; Results text; control stream `QPit` |
+| Anterior pituitary volume | 367 mm3 (0.00036743 L) | Table 1; control stream `PitVolL` |
+| Median eminence + infundibulum volume | 36 mm3 | Table 1 |
+| GHRH distribution volume (ECF) | 0.247 WT L | Table 1 |
+| GHRH clearance | ln(2) (V_ECF + V_plasma) / (6.8 min) | Table 1 half-life; control stream `GHRHCL` |
+| GHRH and GH flows plasma -> median eminence -> pituitary -> plasma | ODEs | Supporting Information 1 |
+| Receptor pool, total 1; d(active)/dt = kact A_pit,GHRH (1 - active) - kinact active | ODEs | Supporting Information 1; Results text |
+| Pituitary GH input = GH baseline + 99.8 mg/h x active | ODE | Supporting Information 1 control stream `DADT(4)` |
+| Initial GH amounts | steady state of the baseline secretion | Not in the paper; see Assumptions and deviations |
+
+# Checks of the paper's derived statements
+
+The Discussion states two numbers the model must reproduce: GH clearance rises
+linearly from 24.7 L/h at 60 kg to 32.1 L/h at 100 kg, and the total GH
+distribution volume of a 70 kg, 1.7 m subject is 6.1 L (plasma volume plus the
+two SAC volumes).
+
+```{r derived-checks}
+cl_at <- function(wt) 26.5 + 0.185 * (wt - 70)
+vtot_70 <- (40.5 * 170 + 8.4 * 70 - 4811) / 1000 + 1.17 + 2.29
+derived <- data.frame(
+  Quantity = c("CL at 60 kg (L/h)", "CL at 100 kg (L/h)", "Total V, 70 kg / 170 cm (L)"),
+  Paper = c(24.7, 32.1, 6.1),
+  Model = c(cl_at(60), cl_at(100), vtot_70)
+)
+knitr::kable(derived, digits = 2)
+stopifnot(all(abs(derived$Model - derived$Paper) < 0.06))
+```
+
+# Endogenous-system checks
+
+## Steady state of the baseline secretion
+
+With no dose, plasma GH must stay at the baseline steady state
+`kin / CL` (1.04 / 28.0 = 0.037 ug/L for an 81.7 kg woman), and the receptor
+pool must stay fully inactive.
+
+```{r steady-state}
+ev_ss <- data.frame(
+  id = 1, time = seq(0, 24, by = 1), amt = 0, evid = 0, cmt = "central",
+  WT = 81.7, HT = 170
+)
+sim_ss <- rxode2::rxSolve(mod_typ, ev_ss, returnType = "data.frame")
+css_typ <- 1.04 / cl_at(81.7)
+stopifnot(max(abs(sim_ss$Cc / css_typ - 1)) < 1e-4)
+stopifnot(max(abs(sim_ss$ghrhr_inactive - 1)) < 1e-8)
+signif(range(sim_ss$Cc), 4)
+```
+
+## Receptor mass balance after GHRH
+
+The inactive and active receptor fractions are a closed pool fixed to 1.
+
+```{r mass-balance}
+ev_ghrh_typ <- rbind(
+  data.frame(id = 1, time = 0, amt = 100 / 5039.7 * 1000, evid = 1, cmt = "central_ghrh", WT = 81.7, HT = 170),
+  data.frame(id = 1, time = seq(0, 4, by = 0.05), amt = 0, evid = 0, cmt = "central", WT = 81.7, HT = 170)
+)
+sim_ghrh_typ <- rxode2::rxSolve(mod_typ, ev_ghrh_typ, returnType = "data.frame")
+stopifnot(max(abs(sim_ghrh_typ$ghrhr_inactive + sim_ghrh_typ$ghrhr_active - 1)) < 1e-6)
+c(peak_active_fraction = max(sim_ghrh_typ$ghrhr_active))
+```
+
+# Virtual cohort
+
+Body weight is drawn log-normally with the reported median (81.7 kg) and an
+inter-quartile range matching 69.8-95 kg. Height was not reported; it is drawn
+from a normal distribution with mean 168 cm and SD 7 cm, typical of Dutch
+women.
+
+```{r cohort}
+n_sub <- 200
+make_cohort <- function(n, id_offset = 0) {
+  data.frame(
+    id = id_offset + seq_len(n),
+    WT = pmin(pmax(exp(rnorm(n, log(81.7), (log(95) - log(69.8)) / 1.349)), 50), 140),
+    HT = pmin(pmax(rnorm(n, 168, 7), 150), 190)
+  )
+}
+set.seed(2020)
+rxode2::rxSetSeed(2020)
+cohort_gh <- make_cohort(n_sub)
+cohort_ghrh <- make_cohort(n_sub, id_offset = n_sub)
+summary(rbind(cohort_gh, cohort_ghrh)[, c("WT", "HT")])
+```
+
+# Figure 2: rhGH kinetics under somatostatin
+
+33 ug rhGH is infused over 5 minutes at time 0. The rhGH-only fit of Table 2
+had a proportional residual variance of 0.0415, smaller than the 0.225 of the
+final joint model, so that value is used here.
+
+```{r fig2-sim}
+t_obs_gh <- sort(unique(c(seq(0, 1, by = 5 / 60), seq(1, 1.5, by = 10 / 60))))
+ev_gh <- do.call(rbind, lapply(seq_len(nrow(cohort_gh)), function(i) {
+  rbind(
+    data.frame(id = cohort_gh$id[i], time = 0, amt = 33, rate = 33 / (5 / 60), evid = 1, cmt = "central"),
+    data.frame(id = cohort_gh$id[i], time = t_obs_gh, amt = 0, rate = 0, evid = 0, cmt = "central")
+  )
+})) |>
+  dplyr::left_join(cohort_gh, by = "id")
+mod_gh <- mod |> rxode2::ini(propSd = sqrt(0.0415))
+sim_gh <- rxode2::rxSolve(mod_gh, ev_gh, returnType = "data.frame")
+vpc_gh <- sim_gh |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p10 = quantile(sim, 0.1), p50 = quantile(sim, 0.5), p90 = quantile(sim, 0.9),
+    .groups = "drop"
+  )
+```
+
+```{r fig2-plot, fig.cap = "Replicates Figure 2 of van Esdonk 2020: simulated 10th, 50th and 90th percentiles of plasma GH after 33 ug rhGH (5-min IV infusion), 200 virtual women."}
+ggplot(vpc_gh, aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = p50), colour = "firebrick") +
+  scale_y_log10(limits = c(0.01, 10)) +
+  labs(x = "Time after rhGH administration (h)", y = "GH (ng/mL)") +
+  theme_bw()
+```
+
+The figure's median prediction, read from the plot by the maintainers, is about
+3 ng/mL at 5-10 minutes, 0.5 at 0.5 h, 0.15 at 1 h and 0.065 at 1.5 h. The
+typical-value prediction for an 81.7 kg, 170 cm woman is compared below.
+
+```{r fig2-typical}
+ev_gh_typ <- rbind(
+  data.frame(id = 1, time = 0, amt = 33, rate = 33 / (5 / 60), evid = 1, cmt = "central"),
+  data.frame(id = 1, time = c(0.5, 1, 1.5), amt = 0, rate = 0, evid = 0, cmt = "central")
+)
+ev_gh_typ$WT <- 81.7
+ev_gh_typ$HT <- 170
+typ_gh <- rxode2::rxSolve(mod_typ, ev_gh_typ, returnType = "data.frame")
+fig2_cmp <- data.frame(
+  time = c(0.5, 1, 1.5),
+  figure_median = c(0.5, 0.15, 0.065),
+  model_typical = typ_gh$Cc
+)
+knitr::kable(fig2_cmp, digits = 3)
+# Read-off accuracy of a log-scale figure is roughly +/-20%; a wrong clearance,
+# SAC volume or dose unit moves these by a factor of two or more.
+stopifnot(all(abs(log(fig2_cmp$model_typical / fig2_cmp$figure_median)) < log(1.5)))
+```
+
+# Figure 4: GHRH stimulation test
+
+100 ug GHRH is given as an IV bolus at time 0. The paper converts the dose to
+nmol by the molecular weight without naming the peptide; GHRH(1-44)-NH2
+(somatorelin, 5039.7 g/mol) gives 19.84 nmol.
+
+```{r fig4-sim}
+dose_ghrh_nmol <- 100 / 5039.7 * 1000
+t_obs_ghrh <- seq(0, 3.5, by = 10 / 60)
+ev_ghrh <- do.call(rbind, lapply(seq_len(nrow(cohort_ghrh)), function(i) {
+  rbind(
+    data.frame(id = cohort_ghrh$id[i], time = 0, amt = dose_ghrh_nmol, evid = 1, cmt = "central_ghrh"),
+    data.frame(id = cohort_ghrh$id[i], time = t_obs_ghrh, amt = 0, evid = 0, cmt = "central")
+  )
+})) |>
+  dplyr::left_join(cohort_ghrh, by = "id")
+sim_ghrh <- rxode2::rxSolve(mod, ev_ghrh, returnType = "data.frame")
+vpc_ghrh <- sim_ghrh |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p10 = quantile(sim, 0.1), p50 = quantile(sim, 0.5), p90 = quantile(sim, 0.9),
+    .groups = "drop"
+  )
+```
+
+```{r fig4-plot, fig.cap = "Replicates Figure 4 of van Esdonk 2020: simulated 10th, 50th and 90th percentiles of plasma GH after a 100 ug GHRH IV bolus, 200 virtual women."}
+ggplot(vpc_ghrh, aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = p50), colour = "firebrick") +
+  scale_y_log10() +
+  labs(x = "Time after GHRH administration (h)", y = "GH (ng/mL)") +
+  theme_bw()
+```
+
+The figure's median prediction, read from the plot by the maintainers, peaks
+at about 8 ng/mL at 0.5-0.8 h and falls to about 1 at 2.5 h and 0.25 at 3.5 h.
+
+```{r fig4-typical}
+fig4_cmp <- data.frame(
+  time = c(0.5, 2.5, 3.5),
+  figure_median = c(8, 1, 0.25)
+)
+fig4_cmp$model_typical <- vapply(fig4_cmp$time, function(tt) {
+  v <- sim_ghrh_typ$Cc[abs(sim_ghrh_typ$time - tt) < 1e-8]
+  if (length(v) != 1L) stop("no unique typical-value row at t = ", tt)
+  v
+}, numeric(1))
+fig4_cmp$cohort_median <- vapply(fig4_cmp$time, function(tt) {
+  v <- vpc_ghrh$p50[abs(vpc_ghrh$time - tt) < 1e-8]
+  if (length(v) != 1L) stop("no unique cohort row at t = ", tt)
+  v
+}, numeric(1))
+knitr::kable(fig4_cmp, digits = 2)
+stopifnot(all(abs(log(fig4_cmp$model_typical / fig4_cmp$figure_median)) < log(1.5)))
+# Cohort medians: 200 subjects with a 90% CV on the secretion parameter give a
+# median within ~10% of the typical value; 2-fold still catches a unit error
+# in the 99.8 mg/h secretion or the nmol dose.
+stopifnot(all(abs(log(fig4_cmp$cohort_median / fig4_cmp$figure_median)) < log(2)))
+```
+
+# NCA of the rhGH arm (PKNCA)
+
+The paper reports no NCA. Because GH kinetics are linear, the AUC from 0 to
+infinity of the dose-driven GH (plasma GH minus the baseline steady state)
+must equal dose / CL for each subject. PKNCA is run on the baseline-subtracted
+individual predictions on a fine grid out to 12 h.
+
+```{r nca}
+t_nca <- sort(unique(c(seq(0, 0.5, by = 0.01), 5 / 60, seq(0.55, 12, by = 0.05))))
+ev_nca <- do.call(rbind, lapply(seq_len(nrow(cohort_gh)), function(i) {
+  rbind(
+    data.frame(id = cohort_gh$id[i], time = 0, amt = 33, rate = 33 / (5 / 60), evid = 1, cmt = "central"),
+    data.frame(id = cohort_gh$id[i], time = t_nca, amt = 0, rate = 0, evid = 0, cmt = "central")
+  )
+})) |>
+  dplyr::left_join(cohort_gh, by = "id")
+sim_nca <- rxode2::rxSolve(mod, ev_nca, returnType = "data.frame",
+                           keep = c("WT", "HT"))
+sim_nca$treatment <- "rhGH 33 ug IV"
+# The dose-driven GH falls ~12 orders of magnitude by 12 h; drop the
+# post-peak tail below 1e-6 of the peak so the terminal fit does not follow
+# integrator noise around the subtracted baseline.
+conc_nca <- sim_nca |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(css = kin / cl, Cdose = pmax(Cc - css, 0)) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cdose)] | Cdose >= 1e-6 * max(Cdose)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, treatment, time, Cdose, cl)
+dose_nca <- data.frame(id = cohort_gh$id, treatment = "rhGH 33 ug IV", time = 0, amt = 33)
+conc_obj <- PKNCA::PKNCAconc(conc_nca, Cdose ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(dplyr::distinct(conc_nca, id, cl), by = "id") |>
+  dplyr::mutate(auc_expected = 33 / cl, pct_diff = 100 * (aucinf.obs / auc_expected - 1))
+nca_wide |>
+  dplyr::summarise(
+    "Cmax (ug/L), median" = median(cmax),
+    "Tmax (h), median" = median(tmax),
+    "AUC0-inf (ug*h/L), median" = median(aucinf.obs),
+    "Dose/CL (ug*h/L), median" = median(auc_expected),
+    "Terminal t1/2 (h), median" = median(half.life),
+    "AUC vs Dose/CL (%), median" = median(pct_diff)
+  ) |>
+  tidyr::pivot_longer(dplyr::everything(), names_to = "NCA parameter", values_to = "Value") |>
+  knitr::kable(digits = 3)
+stopifnot(
+  abs(median(nca_wide$pct_diff)) < 2,
+  quantile(abs(nca_wide$pct_diff), 0.9) < 5
+)
+```
+
+# Assumptions and deviations
+
+* **Initial GH amounts.** The control stream sets an initial plasma GH
+  amount, `A_0(2) = THETA(11) * 100 * exp(ETA(10))` (345 ug, omega2 3.12), that
+  appears in neither results table. It absorbs the endogenous GH present when
+  each data record starts, at a time the paper does not report, and with a
+  start at the GHRH dose it would put a typical 125 ug/L spike at time 0. The
+  maintainers treat it as a property of the fitting dataset's time origin and
+  do not ship it: every GH state starts at the steady state of the Table 2
+  baseline secretion (`kin / CL` in plasma, with the SAC, median-eminence and
+  pituitary amounts that balance it), and the receptor pool starts fully
+  inactive as Supporting Information 1 states. The model therefore does not
+  reproduce the pre-dose GH of Figures 2 and 4 (about 0.06-0.15 and 1-2
+  ng/mL), which come from endogenous release before somatostatin took effect
+  or before the GHRH test; the dose-driven responses are unaffected because
+  the kinetics are linear.
+* **Early rhGH peak.** At the first post-infusion samples (5 and 6 minutes
+  after the start) the typical prediction is 5.7 and 4.9 ng/mL, above the
+  Figure 2 median of about 3. With the fast SAC fixed to near-instant
+  equilibrium, the peak is governed by the 33 ug dose over plasma plus
+  fast-SAC volume (about 3.9 L for an 81.7 kg, 170 cm woman), so it cannot be
+  lowered without changing a published value. From 15 minutes on the model matches the figure.
+* **Code over the printed equation.** The printed pituitary-GH ODE in
+  Supporting Information 1 is missing a `+` between the stimulated-secretion
+  and median-eminence terms; the control stream (`DADT(4)`) is followed.
+* **Residual error.** The final joint model's proportional variance (0.225,
+  Table 3 and the control stream) ships. The rhGH-only fit of Table 2 had
+  0.0415, which the Figure 2 replication uses through an `ini()` override.
+  The control stream's additive error is fixed to 0 and is not encoded.
+* **Random effects fixed to zero** in the control stream (fast-SAC volume, both
+  SAC flows, kact, kinact) are not encoded.
+* **Baseline secretion on the GHRH day.** The GH baseline was estimated under
+  somatostatin; the control stream keeps it on the GHRH day, and so does the
+  packaged model.
+* **GHRH peptide.** The paper does not say which GHRH was given; GHRH(1-44)-NH2
+  (somatorelin, 5039.7 g/mol, the standard diagnostic GHRH of that period) is
+  assumed for the dose conversion. Assuming GHRH(1-29)-NH2 (sermorelin, 3357.9
+  g/mol) would give 29.8 nmol and a typical peak about 1.5-fold higher than
+  the Figure 4 median.
+* **Height** was not reported; the cohort draws it as described above, and
+  the typical-value checks use 170 cm (the 1.7 m the Discussion uses).
+* **Cohort size.** 200 virtual women per experiment rather than the paper's
+  500 replicates of the original dataset; the figures here are percentile
+  bands of simulated observations, not confidence-interval VPCs.

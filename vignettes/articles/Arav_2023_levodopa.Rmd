@@ -1,0 +1,606 @@
+---
+title: "Levodopa controlled-release absorption (Arav 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levodopa controlled-release absorption (Arav 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Arav_2023_levodopa"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Arav_2023_levodopa"))$description`
+* Article: <https://doi.org/10.1038/s41598-023-42878-5> (open access)
+* Supplementary information: <https://doi.org/10.1038/s41598-023-42878-5> (Supplementary Information PDF: surface-area derivation, individual profiles, Table S1)
+* Authors' solver: <https://github.com/yehudarav/levodopaAbsorption> (OpenFOAM source code; the case files with the run settings are not deposited)
+
+Arav and Zohar built a physiologically based model of oral levodopa absorption
+from a controlled-release formulation (CRF). A single-unit tablet releases
+levodopa first-order; released levodopa dissolves at once. While the tablet is
+in the stomach, dissolved levodopa empties first-order to the small intestine
+(SI), with a transient stop in gastric emptying that produces the double peak
+seen with Sinemet CR. After its gastric residence time the tablet moves down
+the SI at the mean transit velocity, releasing at its own position. The SI is a
+convection-dispersion tube (a partial differential equation in the distance
+from the pylorus) with saturable uptake by the large neutral amino acid (LNAA)
+transporter, whose capacity scales with the fold, villus and microvillus
+amplification of the mucosal surface. Absorbed levodopa enters a
+one-compartment body with first-order elimination.
+
+The paper compared two uptake hypotheses: model A, uptake only in the upper
+third of the SI (the "absorption window"), and model B, uptake along the whole
+SI. Model B reproduced the data and is the final model; it is the one packaged
+here. Model A is rebuilt below by switching off the uptake surface beyond
+L/3, to reproduce the paper's comparison.
+
+# Population
+
+The model was not fitted to a pooled data set: its parameters were compiled
+from the physiological and formulation literature (Table 1), and only the
+Sinemet CR burst size and the Parkinson's disease gastric parameters were
+adjusted by the authors to mean concentration-time data. It was then checked
+against five mean profiles (Figure 3 caption): Sinemet CR 200/50 mg in 7 and
+Sinemet CR 100/25 mg in 8 healthy fasting adults (Arav 2008 thesis data;
+non-smoking healthy men aged 18-55 years, fasted at least 10 h, Supplementary
+Information), an enteric-coated controlled-release (ECCR) levodopa 200 mg
+tablet in 12 healthy fasting adults (Flashner et al. patent data), and Sinemet
+CR 200/50 mg and 100/25 mg in 9 and 9 fasting patients with Parkinson's disease
+(Hammerstad 1994).
+
+```{r population}
+str(rxode2::rxode(readModelDb("Arav_2023_levodopa"))$population)
+```
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Tablet release, `d/dt(tablet) = -krel * tablet` | `krel` = 0.23 /h (both tablets) | Eqs. 1, 13, 16; Table 1 'First order release' |
+| ECCR release delay `trel_eccr` | 2 h | Eq. 16; Table 1 'Release commence' |
+| Sinemet CR burst B (dose into `stomach`) | 60 mg | Eqs. 14-15; Table 1 'Dose dump' |
+| Stomach, `d/dt(stomach) = -ge + release (in stomach)` | Vst = 200 cm^3 cancels in amounts | Eq. 2; Table 1 'Volume' |
+| Gastric emptying `ge = kst * stomach`, 0 during the stop | `kst` = 8.31 (healthy) / 1.38 (PD) /h | Eq. 3; Table 1 'Stomach emptying' |
+| Start of the emptying stop `tlag_ge` | 0.5 (healthy) / 1 (PD) h | Eq. 3; Table 1 'Lag start' |
+| Duration of the emptying stop `dur_ge_lag` | 0.5 h | Eq. 3; Table 1 'Lag duration' |
+| Tablet gastric residence `tres_stomach` | 1 (healthy) / 1.5 (PD) h | Eqs. 2, 4; Table 1 'Stomach residence time' |
+| Tablet position `usi * (tad - tres_stomach)` | | Eq. 5 |
+| SI length `lsi`, radius `rsi` | 282 cm, 2.5 cm | Table 1 |
+| Transit velocity `usi`, dispersion `dsi` | 94 cm/h, 1800 cm^2/h | Eq. 6; Table 1 |
+| Pylorus inflow = gastric emptying | | Eq. 7 |
+| Ileocecal outflow `uout * C`, `uout` = 0 until `tcecum` | `tcecum` = 5.5 (healthy) / 6 (PD) h | Eq. 8; Table 1 'SI emptying time' |
+| Uptake `(2 SA / R) * phimax * C / (Km + C)` | `phimax` = 5.868 mg/h/cm^2, `km_lnaa` = 1.47 mg/cm^3 | Eqs. 10-11; Table 1 'LNAA' |
+| Fold factor: 1 before `ldu/2`, `fold_max` to `lje/2`, linear to 1 at L | `ldu` = 20 cm, `lje` = 104 cm, `fold_max` = 3 | Methods 'The Small Intestine'; Supplementary 'Surface area of the SI'; authors' `LevodopaIntestine.C` |
+| Villus area per unit mucosa: density x (2 pi r^2 + 2 pi r h) | r = 50 um, h = 800 to 500 um, 25 /mm^2 | Supplementary 'Surface area of the SI'; `LevodopaIntestine.C` |
+| Microvillus factor `amp_microvilli` | 25 | Supplementary 'Surface area of the SI' |
+| Blood, `d/dt(central) = uptake - kel * central` | `kel` = 0.4608 /h, Vd = 63 L | Eq. 12; Table 1 'Body' |
+
+# Simulation of the validation scenarios (Figure 3)
+
+Each Figure 3 panel is a single-dose fasting scenario. A Sinemet CR dose `D`
+is two dose records at time zero: the burst of 60 mg into `stomach` and the
+remaining `D - 60` mg into `tablet`. The ECCR tablet has no burst, so all
+200 mg go into `tablet`, with `FORM_LEVODOPA_ENTERIC_CR = 1`. The model is
+deterministic, so one simulated profile per scenario is the model prediction.
+
+```{r scenarios}
+mod_b <- rxode2::rxode(readModelDb("Arav_2023_levodopa"))
+
+# Model A: no uptake surface beyond L/3 = 94 cm, which is the boundary between
+# segments 8 and 9 of the 24-segment small intestine.
+mod_a <- do.call(
+  rxode2::model,
+  c(list(mod_b), lapply(9:24, function(i) str2lang(sprintf("sa%d <- 0", i))))
+)
+
+scenarios <- tibble::tribble(
+  ~panel, ~treatment,                         ~dose, ~burst, ~healthy, ~eccr,
+  "a",    "Sinemet CR 200 mg, healthy",        200,   60,     1,        0,
+  "b",    "Sinemet CR 100 mg, healthy",        100,   60,     1,        0,
+  "c",    "ECCR 200 mg, healthy",              200,   0,      1,        1,
+  "d",    "Sinemet CR 200 mg, Parkinson's",    200,   60,     0,        0,
+  "e",    "Sinemet CR 100 mg, Parkinson's",    100,   60,     0,        0
+)
+
+obs_times <- seq(0, 24, by = 0.02)
+
+make_events <- function(sc, id) {
+  doses <- data.frame(
+    time = 0,
+    amt = c(sc$burst, sc$dose - sc$burst),
+    cmt = c("stomach", "tablet"),
+    evid = 1L
+  )
+  doses <- doses[doses$amt > 0, ]
+  obs <- data.frame(time = obs_times, amt = 0, cmt = "central", evid = 0L)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(
+      id = id,
+      DIS_HEALTHY = sc$healthy,
+      FORM_LEVODOPA_ENTERIC_CR = sc$eccr
+    )
+}
+
+events <- dplyr::bind_rows(lapply(seq_len(nrow(scenarios)), function(i) {
+  make_events(scenarios[i, ], id = i)
+}))
+
+sim_one <- function(mod, label) {
+  as.data.frame(rxode2::rxSolve(mod, events)) |>
+    dplyr::mutate(model = label) |>
+    dplyr::left_join(dplyr::mutate(scenarios, id = dplyr::row_number()), by = "id")
+}
+sim <- dplyr::bind_rows(
+  sim_one(mod_a, "Model A ('absorption window')"),
+  sim_one(mod_b, "Model B (packaged)")
+)
+stopifnot(all(is.finite(sim$Cc)))
+```
+
+```{r fig3, fig.height = 6, fig.cap = "Replicates Figure 3 (model curves) of Arav 2023: blood levodopa after (a) Sinemet CR 200 mg and (b) 100 mg in healthy subjects, (c) ECCR 200 mg in healthy subjects, (d) Sinemet CR 200 mg and (e) 100 mg in Parkinson's disease patients. Red, model A; blue, model B. The observed means of the figure are not reproduced here."}
+ggplot(dplyr::filter(sim, time <= 12), aes(time, Cc, colour = model)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~ paste0("(", panel, ") ", treatment), ncol = 3) +
+  scale_colour_manual(values = c("red", "blue")) +
+  coord_cartesian(ylim = c(0, 1600)) +
+  labs(x = "Hours post administration", y = "Blood levodopa (ng/mL)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The packaged model reproduces the shape of every panel: the double peak of
+Sinemet CR from the gastric emptying stop, the 0.5 h later double peak in
+Parkinson's disease, the release delay of the ECCR tablet, the kink when the
+tablet leaves the SI at the SI emptying time, and the gap between models A
+and B that widens with the share of the dose released beyond the upper third
+of the SI. The values below were read by eye from the model B (blue) curves of
+Figure 3 (resolution about +/- 50 ng/mL).
+
+```{r fig3-points}
+fig3_read <- tibble::tribble(
+  ~panel, ~time, ~paper_model_b,
+  "a",    0.5,   850,
+  "a",    1.0,   700,
+  "a",    1.5,   950,
+  "a",    5.0,   600,
+  "b",    0.5,   700,
+  "b",    1.0,   570,
+  "b",    3.0,   400,
+  "c",    3.0,   700,
+  "c",    4.5,   1000,
+  "c",    7.0,   400,
+  "d",    1.0,   690,
+  "d",    1.5,   550,
+  "d",    2.5,   950,
+  "d",    4.0,   800,
+  "d",    6.0,   540,
+  "e",    1.0,   560,
+  "e",    2.0,   550,
+  "e",    4.0,   350
+)
+fig3_cmp <- sim |>
+  dplyr::filter(model == "Model B (packaged)") |>
+  dplyr::transmute(panel, time = round(time, 6), Cc) |>
+  dplyr::inner_join(fig3_read, by = c("panel", "time")) |>
+  dplyr::mutate(pct_diff = 100 * (Cc / paper_model_b - 1))
+fig3_cmp |>
+  dplyr::mutate(Cc = round(Cc), pct_diff = round(pct_diff)) |>
+  dplyr::rename(
+    "Figure 3 panel" = panel,
+    "Time (h)" = time,
+    "Packaged model B (ng/mL)" = Cc,
+    "Figure 3 model B, read (ng/mL)" = paper_model_b,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable()
+```
+
+```{r fig3-check}
+# The Parkinson's disease panels are reproduced to about the reading error
+# of the figure (+/- 50 ng/mL is 5-15% at these concentrations).
+pd_cmp <- dplyr::filter(fig3_cmp, panel %in% c("d", "e"))
+stopifnot(
+  abs(median(pd_cmp$pct_diff)) < 10,
+  max(abs(pd_cmp$pct_diff)) < 20
+)
+# The healthy Sinemet CR panels agree in shape; their early peaks run high
+# (see Assumptions and deviations).
+hv_cmp <- dplyr::filter(fig3_cmp, panel %in% c("a", "b"))
+stopifnot(abs(median(hv_cmp$pct_diff)) < 15)
+```
+
+The Parkinson's disease panels (d, e) agree with a median difference of
+`r round(median(pd_cmp$pct_diff))`% (largest
+`r round(max(abs(pd_cmp$pct_diff)))`%, the tail of panel e at 4 h). In healthy subjects the packaged model
+runs high over the first hour, by up to
+`r round(max(hv_cmp$pct_diff))`%, and agrees within
+`r round(max(abs(dplyr::filter(hv_cmp, time >= 1.5)$pct_diff)))`% from 1.5 h on. Panel c (ECCR) peaks at
+`r round(max(dplyr::filter(sim, model == "Model B (packaged)", panel == "c")$Cc))`
+ng/mL against about 1000 ng/mL in the figure: with the Table 1 release rate
+(0.23 /h from 2 h), complete absorption of the released drug and the Table 1
+body parameters, the published curve cannot be reached; see Assumptions and
+deviations.
+
+# Non-compartmental analysis and bioavailability
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(model, treatment, id, time, Cc)
+dose_df <- scenarios |>
+  dplyr::mutate(id = dplyr::row_number()) |>
+  tidyr::crossing(model = unique(sim$model)) |>
+  dplyr::transmute(model, treatment, id, time = 0, dose)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | model + treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ time | model + treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- as.data.frame(nca$result) |>
+  dplyr::select(model, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(scenarios, by = "treatment") |>
+  # F = AUCinf * k * Vd / D with AUC in ng*h/mL, Vd = 63 L, k = 0.4608 /h
+  dplyr::mutate(fbio = aucinf.obs / 1000 * 0.4608 * 63 / dose)
+
+nca_wide |>
+  dplyr::transmute(
+    model, treatment,
+    cmax = signif(cmax, 3), tmax, aucinf.obs = signif(aucinf.obs, 4),
+    half.life = signif(half.life, 3), fbio = round(fbio, 3)
+  ) |>
+  dplyr::rename(
+    "Model" = model,
+    "Scenario" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life,
+    "Bioavailability" = fbio
+  ) |>
+  knitr::kable()
+```
+
+The paper reports a predicted bioavailability for Sinemet CR 200 mg in healthy
+subjects of 51% for model A and 77% for model B, against 71-78% in the
+literature (Results, 'Testing model A and model B').
+
+```{r fbio-check}
+f_ab <- nca_wide |>
+  dplyr::filter(treatment == "Sinemet CR 200 mg, healthy") |>
+  dplyr::select(model, fbio)
+f_a <- f_ab$fbio[grepl("Model A", f_ab$model)]
+f_b <- f_ab$fbio[grepl("Model B", f_ab$model)]
+
+# Known answer for model B: everything released before the tablet leaves the
+# SI is absorbed, so F equals the released fraction B + (D - B) * (1 - exp(-krel * tcecum)).
+f_released <- (60 + 140 * (1 - exp(-0.23 * 5.5))) / 200
+
+knitr::kable(data.frame(
+  Quantity = c("F model A", "F model B", "Fraction released before SI emptying"),
+  Packaged = round(c(f_a, f_b, f_released), 3),
+  Paper = c("0.51", "0.77", "-")
+))
+
+stopifnot(
+  abs(f_b - f_released) < 0.005,
+  abs(f_b - 0.77) < 0.05,
+  abs(f_a - 0.51) < 0.08,
+  f_a < f_b - 0.15
+)
+```
+
+Model B absorbs everything the tablet releases before it leaves the SI, so its
+bioavailability equals the released fraction
+(`r round(f_released, 3)`); the paper's 0.77 is
+`r round(100 * (f_b / 0.77 - 1), 1)`% lower. Model A loses the drug released
+beyond the upper third and lands at `r round(f_a, 2)` against the paper's 0.51.
+
+# Rate-limiting processes (Figure 4)
+
+Figure 4 b of the paper splits the absorption of Sinemet CR 200 mg in
+Parkinson's disease into the gastric emptying, release and total uptake rates.
+While the tablet is in the stomach (first 1.5 h), uptake follows gastric
+emptying, and stops during the emptying stop (1-1.5 h); once the stomach has
+emptied, 3-4 h after the dose, uptake approaches the release rate of the
+tablet in the SI.
+
+```{r fig4}
+sim_pd <- as.data.frame(rxode2::rxSolve(
+  mod_b,
+  dplyr::filter(events, id == 4)
+))
+rates <- sim_pd |>
+  dplyr::select(time, ge, rel, uptake, Cc) |>
+  dplyr::filter(time <= 8)
+
+ggplot(tidyr::pivot_longer(rates, c(ge, rel, uptake)), aes(time, value, colour = name)) +
+  geom_line(linewidth = 0.8) +
+  annotate("rect", xmin = 0, xmax = 1.5, ymin = -Inf, ymax = Inf, alpha = 0.08) +
+  scale_colour_manual(
+    values = c(ge = "red", rel = "black", uptake = "darkgreen"),
+    labels = c(ge = "Stomach emptying", rel = "Release", uptake = "Total uptake")
+  ) +
+  labs(x = "Hours post administration", y = "Rate (mg/h)", colour = NULL) +
+  theme_bw()
+```
+
+```{r fig4-check}
+# Once the tablet is in the SI (1.5-6 h), levodopa reaching the SI is taken
+# up almost at once, so total uptake equals gastric emptying plus release
+# (Eq. 21 with d(C_SI)/dt close to 0), the identity the paper's MPERF
+# design rests on.
+in_si <- dplyr::filter(sim_pd, time >= 1.6, time <= 5.9)
+ratio_si <- in_si$uptake / (in_si$ge + in_si$rel)
+stopifnot(max(abs(ratio_si - 1)) < 0.05)
+
+fig4_pts <- dplyr::filter(sim_pd, round(time, 6) %in% c(0, 1.6, 3.5, 4.5)) |>
+  dplyr::transmute(
+    time,
+    ge = round(ge, 1), rel = round(rel, 1), uptake = round(uptake, 1),
+    ratio = round(uptake / rel, 2)
+  )
+fig4_pts |>
+  dplyr::rename(
+    "Time (h)" = time,
+    "Stomach emptying (mg/h)" = ge,
+    "Release (mg/h)" = rel,
+    "Total uptake (mg/h)" = uptake,
+    "Uptake / release" = ratio
+  ) |>
+  knitr::kable()
+```
+
+Between 1.6 and 5.9 h the total uptake equals gastric emptying plus release
+to within `r signif(100 * max(abs(ratio_si - 1)), 2)`%. As the stomach
+empties, uptake converges on the release rate: the uptake-to-release ratio
+falls from `r fig4_pts$ratio[fig4_pts$time == 3.5]` at 3.5 h to
+`r fig4_pts$ratio[fig4_pts$time == 4.5]` at 4.5 h. The rates match the
+published Figure 4 b, which shows release in the SI of about 23 mg/h when
+the tablet leaves the stomach at 1.5 h, total uptake of about 73 mg/h just
+after the emptying stop, and uptake and release of about 17 and 14 mg/h at
+3.5 h (read by eye).
+
+# Multiparticulate formulation design (Table 2, Figure 5)
+
+The paper designs a multiparticulate extended-release formulation (MPERF)
+from lumped forms of the model that assume immediate uptake of everything
+reaching the SI (Eqs. 20-26), with the Parkinson's disease gastric emptying
+rate constant (1.38 /h):
+
+* maintenance release `Release_M = k * C_target * Vd` (Eq. 24), applied as
+  `Release_M * (1 - exp(-beta t))` (Eq. 23) for the 6 h residence in the gut,
+  so `D_M = Release_M * (6 - (1 - exp(-6 beta)) / beta)`;
+* loading particles that empty like dissolved levodopa,
+  `D_L * beta * exp(-beta t)` (Eq. 25), with `D_L` chosen so that the blood
+  concentration 30 min after the dose equals `C_target-loading` (Eq. 26).
+  Blood concentration is linear in `D_L`, so Eq. 26 is solved directly.
+
+The late-day pill starts from the concentration left by the morning pill at
+6 h.
+
+```{r table2}
+k_el <- 0.4608
+vd <- 63
+beta_pd <- 1.38
+t_res <- 6
+
+# Blood concentration (mg/L) at time t after a pill with loading dose dl (mg)
+# and maintenance release rate rm (mg/h), from initial concentration c0.
+cb_lumped <- function(t, dl, rm, c0 = 0) {
+  ekt <- exp(-k_el * t)
+  ebt <- exp(-beta_pd * t)
+  c0 * ekt +
+    (dl * beta_pd * (ebt - ekt) / (k_el - beta_pd) +
+      rm * ((1 - ekt) / k_el - (ebt - ekt) / (k_el - beta_pd))) / vd
+}
+solve_dl <- function(target_ngml, rm, c0) {
+  (target_ngml / 1000 - cb_lumped(0.5, 0, rm, c0)) / cb_lumped(0.5, 1, 0, 0)
+}
+
+table2 <- tibble::tribble(
+  ~stage, ~c_target, ~rm_paper, ~dm_paper, ~cl_morning, ~dl_morning_paper, ~cl_late, ~dl_late_paper,
+  "I",    500,       14.5,      76,        200,         24,                500,       10,
+  "II",   550,       16,        84,        300,         38,                550,       11,
+  "III",  700,       20,        107,       450,         58,                700,       14,
+  "IV",   850,       24,        131,       600,         78,                850,       17
+)
+table2_sim <- table2 |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    rm = k_el * c_target / 1000 * vd,
+    dm = rm * (t_res - (1 - exp(-beta_pd * t_res)) / beta_pd),
+    dl_morning = solve_dl(cl_morning, rm, 0),
+    c6 = cb_lumped(t_res, dl_morning_paper, rm),
+    dl_late = solve_dl(cl_late, rm, c6),
+    # the same calculation with Table 2's rounded Release_M
+    c6_printed = cb_lumped(t_res, dl_morning_paper, rm_paper),
+    dl_late_printed = solve_dl(cl_late, rm_paper, c6_printed)
+  ) |>
+  dplyr::ungroup()
+
+table2_sim |>
+  dplyr::transmute(
+    stage, c_target,
+    rm = sprintf("%.1f (%s)", rm, rm_paper),
+    dm = sprintf("%.0f (%s)", dm, dm_paper),
+    dl_morning = sprintf("%.0f (%s)", dl_morning, dl_morning_paper),
+    c6 = round(1000 * c6),
+    dl_late = sprintf("%.0f (%s)", dl_late, dl_late_paper),
+    dl_late_printed = sprintf("%.0f (%s)", dl_late_printed, dl_late_paper)
+  ) |>
+  dplyr::rename(
+    "H&Y stage" = stage,
+    "C_target (ng/mL)" = c_target,
+    "Release_M, mg/h (Table 2)" = rm,
+    "D_M, mg (Table 2)" = dm,
+    "Morning D_L, mg (Table 2)" = dl_morning,
+    "Blood at 6 h (ng/mL)" = c6,
+    "Late-day D_L, mg (Table 2)" = dl_late,
+    "Late-day D_L from printed Release_M, mg (Table 2)" = dl_late_printed
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  max(abs(table2_sim$rm - table2_sim$rm_paper)) < 0.7,
+  max(abs(table2_sim$dm - table2_sim$dm_paper)) < 1.5,
+  max(abs(table2_sim$dl_morning - table2_sim$dl_morning_paper)) < 1.5,
+  max(abs(table2_sim$dl_late_printed - table2_sim$dl_late_paper)) < 2.5
+)
+```
+
+Release_M, D_M and the morning loading dose reproduce Table 2 to within the
+rounding of its printed values (stage III is computed with
+C_target = 700 ng/mL; see Assumptions and deviations). The late-day loading
+dose is the small difference between the late-day target and the
+concentration the morning pill leaves at 6 h, so it is sensitive to how
+Release_M is rounded: computed from Table 2's printed Release_M it lies within
+`r round(max(abs(table2_sim$dl_late_printed - table2_sim$dl_late_paper)), 1)`
+mg of the printed values, and from the unrounded `k * C_target * Vd` within
+`r round(max(abs(table2_sim$dl_late - table2_sim$dl_late_paper)), 1)` mg.
+
+Figure 5 compares the morning plus late-day MPERF with two Sinemet CR 200 mg
+tablets 6 h apart in Parkinson's disease. The Sinemet CR curve uses the
+packaged model; before the second tablet an `evid = 5` record of `amt = 0`
+clears the unreleased remainder of the first tablet, which has left the gut.
+The MPERF curve uses the paper's lumped design equations.
+
+```{r fig5, fig.height = 6, fig.cap = "Replicates Figure 5 of Arav 2023: blood levodopa after the morning and late-day MPERF of Table 2 (lumped design equations) and after two Sinemet CR 200 mg tablets 6 h apart (packaged model, Parkinson's disease). Dashed line, C_target."}
+t_grid <- seq(0, 14, by = 0.02)
+mperf <- dplyr::bind_rows(lapply(seq_len(nrow(table2_sim)), function(i) {
+  r <- table2_sim[i, ]
+  c6 <- cb_lumped(t_res, r$dl_morning_paper, r$rm)
+  cc <- ifelse(
+    t_grid <= t_res,
+    cb_lumped(t_grid, r$dl_morning_paper, r$rm),
+    cb_lumped(t_grid - t_res, r$dl_late_paper, r$rm, c6)
+  )
+  data.frame(stage = r$stage, c_target = r$c_target, time = t_grid, Cc = 1000 * cc, what = "MPERF (morning + late-day)")
+}))
+
+two_tabs <- dplyr::bind_rows(
+  data.frame(time = 0, amt = c(60, 140), cmt = c("stomach", "tablet"), evid = 1L),
+  data.frame(time = 6, amt = 0, cmt = "tablet", evid = 5L),
+  data.frame(time = 6, amt = c(60, 140), cmt = c("stomach", "tablet"), evid = 1L),
+  data.frame(time = t_grid, amt = 0, cmt = "central", evid = 0L)
+) |>
+  dplyr::mutate(id = 1, DIS_HEALTHY = 0, FORM_LEVODOPA_ENTERIC_CR = 0)
+sinemet2 <- as.data.frame(rxode2::rxSolve(mod_b, two_tabs)) |>
+  dplyr::select(time, Cc) |>
+  dplyr::mutate(what = "2 x Sinemet CR 200 mg")
+stopifnot(all(is.finite(sinemet2$Cc)))
+
+fig5 <- dplyr::bind_rows(
+  mperf,
+  tidyr::crossing(sinemet2, dplyr::distinct(dplyr::select(table2_sim, stage, c_target)))
+)
+ggplot(fig5, aes(time, Cc, colour = what)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(aes(yintercept = c_target), linetype = "dashed") +
+  facet_wrap(~ paste("H&Y stage", stage)) +
+  labs(x = "Hours post administration", y = "Blood levodopa (ng/mL)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r fig5-summary}
+mperf_band <- mperf |>
+  dplyr::filter(time >= 1.5, time <= 12) |>
+  dplyr::summarise(lo = min(Cc / c_target), hi = max(Cc / c_target))
+sinemet_peak <- max(sinemet2$Cc)
+sinemet_trough <- min(dplyr::filter(sinemet2, time >= 1, time <= 12)$Cc)
+```
+
+Two Sinemet CR tablets give a pulsatile profile between
+`r round(sinemet_trough)` and `r round(sinemet_peak)` ng/mL from 1 to 12 h,
+whereas from 1.5 to 12 h the MPERF stays between
+`r round(100 * mperf_band$lo)`% and `r round(100 * mperf_band$hi)`% of
+C_target in every stage, as in Figure 5. The therapeutic and dyskinesia
+thresholds drawn in Figure 5 come from Guebila et al. and are not tabulated in
+the paper, so they are not drawn here.
+
+# Assumptions and deviations
+
+* **Numerical method.** The SI partial differential equation (Eq. 4) is
+  solved by the finite-volume method of lines with 24 equal segments and
+  central differences for convection and dispersion; the authors used the
+  finite-volume method in OpenFOAM with an unpublished mesh. With a cell
+  Peclet number of 94 x 11.75 / 1800 = 0.6, central differencing is
+  non-oscillatory. The blood profile for model B changes by less than 0.1%
+  between 12, 24, 47 and 94 segments; model A bioavailability varies by
+  about 1% between these meshes.
+* **Uptake surface.** `SA_SI(x)` is evaluated at each segment centre. The
+  fold factor follows the deposited solver `LevodopaIntestine.C`: 1 up to
+  half the duodenal length (10 cm), 3 up to half the jejunal length (52 cm
+  from the pylorus), then linear to 1 at the ileocecal end. The supplement's
+  prose ('between the middle duodenum and mid jejunum') is less specific;
+  the code was followed. The villus amplification counts the villus wall and
+  hemispherical tip (density x (2 pi r^2 + 2 pi r h)), as coded. Because
+  uptake is fast relative to transit, the blood profile is insensitive to
+  these surface details.
+* **Model A** is not packaged: the paper rejects it in favour of model B. It
+  is rebuilt above by setting the surface amplification to zero beyond
+  L/3 = 94 cm (`sa9`-`sa24`), which matches the deposited solver's absorption
+  window switch (no uptake for segment centres beyond 0.94 m).
+* **Body.** The paper describes a one-compartment body (Eq. 12), which is
+  what is packaged. The deposited solver also contains a peripheral
+  compartment (`k12`, `k21`), whose values are not reported; it is not used.
+* **Terminal SI.** Following Eq. 8 and Table 1 ('terminal SI residence of
+  1.5 h'), the ileocecal outflow is closed until the SI emptying time and
+  then opens at the transit velocity; the tablet stays at the terminal
+  segment from its arrival (`tres_stomach` + L/u) until the SI emptying
+  time, after which it releases nothing. The deposited solver closes the
+  outflow by zeroing the velocity of the last cell, which also halves the
+  convective flux into that cell; that numerical detail is not reproduced.
+* **Clocks.** All gastrointestinal timings run on time after the most recent
+  dose, which matches the single-dose scenarios of the paper. For repeat
+  dosing, the previous tablet's unreleased remainder must be cleared with an
+  `evid = 5` (replace) record of `amt = 0` on `tablet`, as in the Figure 5
+  simulation above; residual drug in the stomach and SI carries over.
+* **Burst.** The Sinemet CR burst of 60 mg is a dose into `stomach` given at
+  the same time as the remaining `D - 60` mg into `tablet`. The authors
+  fitted it to the 30-min concentration after Sinemet CR 100/25 mg in healthy
+  subjects and used it for both tablet strengths (Table 1).
+* **Gastric emptying stop.** Included in every Sinemet CR scenario, as in the
+  paper (Results: the lag was also applied to panel e although its mean
+  data show a single peak).
+* **Figure 3 reproduction.** The Parkinson's disease panels are reproduced
+  to about the precision of reading the figure. The healthy Sinemet CR
+  profile over the first hour is up to
+  `r round(max(hv_cmp$pct_diff))`% higher than the published model curve,
+  and model B bioavailability is `r round(f_b, 2)` against the reported 0.77. The ECCR
+  curve (panel c) peaks at
+  `r round(100 * max(dplyr::filter(sim, model == "Model B (packaged)", panel == "c")$Cc) / 1000)`%
+  of the published curve (about 1000 ng/mL). Table 1 gives
+  the same release rate (0.23 /h) for both tablets; with it, released drug
+  is absorbed within minutes and the blood concentration is bounded by the
+  release rate, so the published ECCR peak of about 1000 ng/mL is not
+  reachable with the tabulated values. The run settings of the published
+  figures (mesh, time step, case files) are not deposited, so the source of
+  these differences cannot be identified; no parameter was changed to close
+  them.
+* **Table 2, stage III.** Table 2 prints C_target = 750 ng/mL for stage III,
+  but its Release_M (20 mg/h) and D_M (107 mg) both correspond to
+  700 ng/mL (k x 0.75 mg/L x 63 L = 21.8 mg/h, whereas 0.70 mg/L gives
+  20.3 mg/h and D_M = 107 mg). The stage III row above uses 700 ng/mL,
+  which also equals the stage III late-day loading target.
+* **MPERF in the packaged model.** The MPERF is reproduced with the paper's
+  lumped design equations rather than the packaged model, because the
+  spatial release of the particles along the SI is not specified. The lumped
+  equations assume that levodopa reaching the SI is absorbed at once, which
+  is what the packaged model shows for the tablet in the SI (Figure 4 check).
+* **No variability.** The paper reports no between-subject or residual
+  variability; the model is deterministic.

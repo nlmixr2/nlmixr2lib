@@ -1,0 +1,442 @@
+---
+title: "Isoniazid + acetylisoniazid, precision dosing (van Beek 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Isoniazid + acetylisoniazid, precision dosing (van Beek 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("vanBeek_2021_isoniazid"))$reference`
+* Description: `r rxode2::rxode(readModelDb("vanBeek_2021_isoniazid"))$description`
+* Article: [doi:10.1007/s40262-020-00971-2](https://doi.org/10.1007/s40262-020-00971-2)
+  (open access; PMC8249295). The NONMEM control stream of the final model is
+  Electronic Supplementary Material (ESM) 3.
+
+van Beek et al. developed a joint isoniazid (INH) and acetylisoniazid (AcINH)
+population PK model from a large, geographically diverse pool of tuberculosis
+patients, to support model-based therapeutic drug monitoring (TDM) with a
+limited sampling strategy (2 and 4 h after the dose). The structure (Figure 1 of
+the paper and ESM 3) is:
+
+* the oral dose passes through four transit compartments into a well-stirred
+  liver compartment; the five transfers (dose to transit 1, ..., transit 4 to
+  liver) all run at rate `KA`;
+* from the liver, INH returns to a two-compartment plasma disposition (central
+  `V`, peripheral `VP`, inter-compartmental `Q`), is acetylated by NAT2 into
+  AcINH, or is cleared by other pathways;
+* the NAT2 intrinsic clearance follows a two-class mixture (fast vs slow
+  acetylators; NAT2 genotype was not measured), sharing one IIV;
+* AcINH has one compartment and first-order elimination (`VM`, `CLM`);
+* all clearances, flows and volumes scale on fat-free mass (FFM) with exponents
+  0.75 and 1 at a 45 kg reference (see Assumptions for why FFM rather than total
+  body weight).
+
+```{r load-model}
+mod <- readModelDb("vanBeek_2021_isoniazid")
+mod_ui <- rxode2::rxode2(mod)
+mod_ui
+```
+
+# Population
+
+The model was fit to `r mod_ui$meta$population$n_subjects` patients with
+pulmonary tuberculosis from seven studies (Table 1): five clinical trials in
+Tanzania, South Africa and Indonesia, and two TDM cohorts treated in the
+Netherlands. The data comprised 2546 INH and 2236 AcINH concentrations over
+0-24 h after an oral dose. Four studies sampled intensively (9-11 samples) and
+three sparsely (1-3 samples, one with full curves in 9 patients). The paper does
+not tabulate age, weight, sex or the dose given.
+
+```{r population}
+str(mod_ui$meta$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing at Table 2 and the
+matching ESM 3 line. The Table 2 estimates are identical to the ESM 3
+`$THETA` / `$OMEGA` / `$SIGMA` values, so the control stream holds the final
+estimates.
+
+| Parameter | Model name | Value | Source |
+|-----------|-----------|-------|--------|
+| KA (1/h) | `lka` | 5.42 | Table 2; ESM 3 THETA(3) |
+| V (L) | `lvc` | 57.5 | Table 2; ESM 3 THETA(1) |
+| VP (L) | `lvp` | 18.7 | Table 2; ESM 3 THETA(4) |
+| Q (L/h) | `lq` | 2.48 | Table 2; ESM 3 THETA(5) |
+| CLS, slow acetylators (L/h) | `lclint` | 4.31 | Table 2; ESM 3 THETA(9) |
+| CLF, fast acetylators (L/h) | `lclint + e_mix_fast_elim_clint` | 32.7 | Table 2; ESM 3 THETA(2) |
+| CLO, other pathways (L/h) | `lclint_other` | 12.1 | Table 2; ESM 3 THETA(10) |
+| Proportion fast acetylators | `MIX_FAST_ELIM` notes | 0.434 | Table 2; ESM 3 THETA(8) |
+| VH (L), fixed | `lvh` | 1 | Results; ESM 3 `VH = 1 * FV` |
+| QH (L/h), fixed | `lqh` | 49.5 | Results; ESM 3 `QH = 0.55 * 90 * FCL` |
+| fu, fixed | `fu` | 0.9 | ESM 3 `FU = 0.9` |
+| VM (L) | `lvc_acinh` | 39.2 | Table 2; ESM 3 THETA(6) |
+| CLM (L/h) | `lcl_acinh` | 6.65 | Table 2; ESM 3 THETA(7) |
+| Allometric exponents on FFM, reference 45 kg | `e_ffm_cl`, `e_ffm_vc` | 0.75, 1 | Methods; ESM 3 `FCL = (FFM2/45)**0.75`, `FV = (FFM2/45)**1` |
+| IIV V, KA, CLM, VM (variance) | `etalvc`, `etalka`, `etalcl_acinh`, `etalvc_acinh` | 0.0697, 0.692, 0.135, 0.0107 | Table 2 (26.4, 83.2, 36.7, 10.3 %CV); ESM 3 `$OMEGA` 1, 2, 4, 5 |
+| IIV CLF/CLS, CLO, covariance | `etalclint`, `etalclint_other` | 0.331, 0.144, 0.0312 | Table 2 (57.5, 37.9 %CV, r = 0.143); ESM 3 `$OMEGA BLOCK(2)` |
+| Proportional error INH, AcINH | `propSd`, `propSd_acinh` | sqrt(0.141), sqrt(0.0544) | Table 2 (37.5 %, 23.3 %); ESM 3 `$SIGMA BLOCK(2)` |
+| Liver ODE, extraction ratios | `model()` | -- | ESM 3 `EH`, `EH_ACINH`, `K82`, `K28`, `K89`, `K80` |
+| Transit chain | `model()` | -- | ESM 3 `K13 = K34 = K45 = K56 = K68 = KA`; Figure 1 |
+| AcINH molar conversion | `model()` | 179.18 / 137.14 | Methods (molar concentrations); molecular formulas |
+
+The Table 2 IIV values are `100 * sqrt(omega^2)`: `sqrt(0.0697) = 0.264`,
+`sqrt(0.331) = 0.575`, and `0.0312 / sqrt(0.331 * 0.144) = 0.143`, so the
+`$OMEGA` variances are used directly.
+
+# Checks against the clearance fractions stated in the Results
+
+The Results give three derived quantities that follow from the typical values
+alone: slow acetylators have 13 % of the fast acetylators' intrinsic NAT2
+clearance, and the non-NAT2 pathway makes up 74 % (slow) and 27 % (fast) of the
+total intrinsic clearance.
+
+```{r results-fractions}
+p <- mod_ui$theta
+clint_slow <- exp(p[["lclint"]])
+clint_fast <- exp(p[["lclint"]] + p[["e_mix_fast_elim_clint"]])
+clint_other <- exp(p[["lclint_other"]])
+
+fractions <- data.frame(
+  quantity = c(
+    "CLS / CLF",
+    "CLO / (CLS + CLO), slow acetylators",
+    "CLO / (CLF + CLO), fast acetylators"
+  ),
+  model = c(
+    clint_slow / clint_fast,
+    clint_other / (clint_slow + clint_other),
+    clint_other / (clint_fast + clint_other)
+  ),
+  paper = c(0.13, 0.74, 0.27)
+)
+knitr::kable(fractions, digits = 3, caption = "Derived clearance fractions vs the Results text.")
+
+# Pure algebra on the typical values, so a tight bound is correct: the paper
+# rounds to two digits.
+stopifnot(all(abs(fractions$model - fractions$paper) < 0.006))
+```
+
+# Typical-value profiles by acetylator class
+
+A single 300 mg oral dose to a typical patient (FFM at the 45 kg reference) of each
+class, without random effects. The paper's VPCs (Figure 3) are drawn in mmol/L,
+so both units are shown in the table.
+
+```{r typical}
+mod_typ <- rxode2::zeroRe(mod)
+tgrid <- seq(0, 24, by = 0.05)
+
+# Two error-model endpoints: observation rows sit on the INH central state and
+# carry dvid = 1 so rxode2 resolves the endpoint table; both Cc and Cc_acinh are
+# returned on every row.
+make_typical <- function(fast) {
+  data.frame(
+    id = 1L,
+    time = c(0, tgrid),
+    evid = c(1L, rep(0L, length(tgrid))),
+    amt = c(300, rep(0, length(tgrid))),
+    cmt = c("depot", rep("central", length(tgrid))),
+    dvid = c(NA, rep(1L, length(tgrid))),
+    FFM = 45,
+    MIX_FAST_ELIM = fast
+  )
+}
+
+typ <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(mod_typ, make_typical(0))) |> mutate(class = "Slow"),
+  as.data.frame(rxode2::rxSolve(mod_typ, make_typical(1))) |> mutate(class = "Fast")
+)
+
+typ_summary <- typ |>
+  group_by(class) |>
+  summarise(
+    inh_cmax_mgL = max(Cc),
+    inh_tmax = time[which.max(Cc)],
+    inh_cmax_mM = max(Cc) / 137.14,
+    acinh_cmax_mgL = max(Cc_acinh),
+    acinh_tmax = time[which.max(Cc_acinh)],
+    acinh_cmax_mM = max(Cc_acinh) / 179.18,
+    .groups = "drop"
+  )
+typ_summary |>
+  dplyr::rename(
+    "Class" = class,
+    "INH Cmax (mg/L)" = inh_cmax_mgL,
+    "INH Tmax (h)" = inh_tmax,
+    "INH Cmax (mmol/L)" = inh_cmax_mM,
+    "AcINH Cmax (mg/L)" = acinh_cmax_mgL,
+    "AcINH Tmax (h)" = acinh_tmax,
+    "AcINH Cmax (mmol/L)" = acinh_cmax_mM
+  ) |>
+  knitr::kable(digits = c(0, 2, 2, 4, 2, 2, 4), caption = "Typical patient (FFM 45 kg), 300 mg single dose.")
+```
+
+```{r typical-plot, fig.alt = "Typical-value INH and AcINH profiles for slow and fast acetylators"}
+typ |>
+  tidyr::pivot_longer(c(Cc, Cc_acinh), names_to = "analyte", values_to = "conc") |>
+  mutate(analyte = factor(dplyr::recode(analyte, Cc = "Isoniazid", Cc_acinh = "Acetylisoniazid"),
+                          c("Isoniazid", "Acetylisoniazid"))) |>
+  ggplot(aes(time, conc, colour = class)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~analyte) +
+  labs(x = "Time after dose (h)", y = "Concentration (mg/L)", colour = "Acetylator") +
+  theme_bw()
+```
+
+Fast acetylators have the lower, shorter INH profile and the higher AcINH
+profile, as in Figure 3.
+
+# Stochastic cohort and comparison with the VPCs (Figure 3)
+
+Figure 3 of the paper shows prediction-corrected VPCs per mixture class. The
+cohort below draws 150 patients per class with the full between-subject
+variability and residual error. Weights, heights and sex are drawn, FFM is
+computed from them with the Janmahasatian et al. (2005) formula, and the dose
+follows the WHO fixed-dose-combination weight bands (75 mg isoniazid per tablet),
+because the paper reports none of these (see Assumptions).
+
+```{r cohort}
+rxode2::rxSetSeed(20210701)
+set.seed(20210701)
+n_per_class <- 150
+obs_times <- c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 24)
+
+# Janmahasatian et al., Clin Pharmacokinet 2005;44:1051-1065 (kg, m).
+ffm_janmahasatian <- function(wt, ht_m, female) {
+  bmi <- wt / ht_m^2
+  ifelse(female == 1, 9270 * wt / (8780 + 244 * bmi), 9270 * wt / (6680 + 216 * bmi))
+}
+
+make_class <- function(fast, id_offset) {
+  female <- rbinom(n_per_class, 1, 0.35)
+  wt <- pmin(pmax(rnorm(n_per_class, 50, 9), 32), 85)
+  ht <- pmin(pmax(rnorm(n_per_class, ifelse(female == 1, 1.55, 1.65), 0.07), 1.40), 1.90)
+  tabs <- ifelse(wt < 38, 2, ifelse(wt < 55, 3, ifelse(wt < 71, 4, 5)))
+  subj <- data.frame(
+    id = id_offset + seq_len(n_per_class),
+    FFM = ffm_janmahasatian(wt, ht, female),
+    amt_mg = 75 * tabs
+  )
+  dose <- subj |> mutate(time = 0, evid = 1L, amt = amt_mg, cmt = "depot", dvid = NA_integer_)
+  obs <- tidyr::expand_grid(id = subj$id, time = obs_times) |>
+    left_join(subj, by = "id") |>
+    mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+  dplyr::bind_rows(dose, obs) |>
+    mutate(MIX_FAST_ELIM = fast, class = ifelse(fast == 1, "Fast", "Slow")) |>
+    arrange(id, time, desc(evid)) |>
+    select(id, time, evid, amt, cmt, dvid, FFM, MIX_FAST_ELIM, class, amt_mg)
+}
+
+events <- dplyr::bind_rows(make_class(0, 0L), make_class(1, n_per_class))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+summary(events$FFM[events$evid == 1])
+
+sim <- rxode2::rxSolve(mod, events = events, keep = c("class", "FFM", "amt_mg")) |>
+  as.data.frame()
+```
+
+```{r vpc, fig.alt = "Simulated INH and AcINH percentiles by acetylator class in mmol/L"}
+vpc <- sim |>
+  mutate(Isoniazid = Cc / 137.14, Acetylisoniazid = Cc_acinh / 179.18) |>
+  tidyr::pivot_longer(c(Isoniazid, Acetylisoniazid), names_to = "analyte", values_to = "conc") |>
+  group_by(class, analyte, time) |>
+  summarise(
+    p025 = quantile(conc, 0.025),
+    p50 = median(conc),
+    p975 = quantile(conc, 0.975),
+    .groups = "drop"
+  ) |>
+  mutate(analyte = factor(analyte, c("Isoniazid", "Acetylisoniazid")),
+         class = factor(class, c("Slow", "Fast")))
+
+ggplot(vpc, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), fill = "steelblue", alpha = 0.2) +
+  geom_line() +
+  facet_grid(class ~ analyte) +
+  coord_cartesian(ylim = c(0, 0.04)) +
+  labs(x = "Time after dose (h)", y = "Concentration (mmol/L)",
+       caption = "Compare with Figure 3 of van Beek 2021 (axis range 0-0.04 mmol/L).") +
+  theme_bw()
+```
+
+The peak of the observed median in Figure 3, read by eye from the published
+figure, is compared with the peak of the simulated median below. The figure is
+prediction-corrected and its doses and weights are not reported, so this is a
+check on scale and class ordering, not a precise reproduction.
+
+```{r vpc-compare}
+fig3 <- tibble::tribble(
+  ~class, ~analyte,          ~fig3_peak_mM,
+  "Slow", "Isoniazid",       0.015,
+  "Slow", "Acetylisoniazid", 0.0053,
+  "Fast", "Isoniazid",       0.0075,
+  "Fast", "Acetylisoniazid", 0.019
+)
+vpc_cmp <- vpc |>
+  group_by(class, analyte) |>
+  summarise(sim_peak_mM = max(p50), .groups = "drop") |>
+  mutate(class = as.character(class), analyte = as.character(analyte)) |>
+  left_join(fig3, by = c("class", "analyte")) |>
+  mutate(ratio = sim_peak_mM / fig3_peak_mM)
+vpc_cmp |>
+  dplyr::rename(
+    "Class" = class, "Analyte" = analyte,
+    "Simulated median peak (mmol/L)" = sim_peak_mM,
+    "Figure 3 median peak (mmol/L)" = fig3_peak_mM,
+    "Ratio" = ratio
+  ) |>
+  knitr::kable(digits = 4)
+
+# Dose-independent check: the slow/fast ratio of the INH peak and the
+# fast/slow ratio of the AcINH peak. These depend only on the clearance split
+# between the classes, not on the unknown doses.
+class_ratio <- vpc_cmp |>
+  group_by(analyte) |>
+  summarise(
+    sim = ifelse(analyte[1] == "Isoniazid",
+                 sim_peak_mM[class == "Slow"] / sim_peak_mM[class == "Fast"],
+                 sim_peak_mM[class == "Fast"] / sim_peak_mM[class == "Slow"]),
+    fig3 = ifelse(analyte[1] == "Isoniazid",
+                  fig3_peak_mM[class == "Slow"] / fig3_peak_mM[class == "Fast"],
+                  fig3_peak_mM[class == "Fast"] / fig3_peak_mM[class == "Slow"]),
+    .groups = "drop"
+  )
+class_ratio |>
+  dplyr::rename("Analyte" = analyte, "Simulated class ratio" = sim, "Figure 3 class ratio" = fig3) |>
+  knitr::kable(digits = 2, caption = "INH: slow / fast peak; AcINH: fast / slow peak.")
+
+stopifnot(
+  # A swapped class or a mis-transcribed acetylation clearance moves these
+  # ratios by a factor of 2 or more.
+  all(abs(log(class_ratio$sim / class_ratio$fig3)) < log(1.4)),
+  # Absolute scale: 0.82-1.10 when written. Doses and body size behind the
+  # figure are unknown, so the band is wide; a swapped class (0.45 for slow
+  # INH, 2.4 for slow AcINH) or a doubled dose still fails.
+  all(vpc_cmp$ratio > 0.5 & vpc_cmp$ratio < 1.6)
+)
+```
+
+The class ratios match Figure 3 (INH slow/fast about 1.7 vs 2.0; AcINH fast/slow
+about 3.5 vs 3.6). The simulated absolute peaks fall within about 20 % of the
+figure (ratios 0.82-1.10), although the doses and body sizes behind the
+prediction-corrected VPC are not reported; the assumed weight-band doses give
+most patients 225 mg, and the cohort's median FFM is about 39 kg. A 300 mg dose
+to a typical patient at the 45 kg FFM reference (table above) lands at or above
+the figure's peaks.
+
+# PKNCA
+
+Single-dose NCA of the stochastic cohort per class and analyte. The paper reports
+no NCA values (its exposure metric is the model-predicted AUC0-24), so the table
+is descriptive.
+
+```{r pknca}
+nca_one <- function(conc_col) {
+  conc <- sim |>
+    filter(!is.na(.data[[conc_col]])) |>
+    transmute(id, time, conc = .data[[conc_col]], treatment = class)
+  conc <- dplyr::bind_rows(
+    conc,
+    conc |> distinct(id, treatment) |> mutate(time = 0, conc = 0)
+  ) |>
+    distinct(id, treatment, time, .keep_all = TRUE) |>
+    arrange(id, treatment, time)
+  dose <- events |>
+    filter(evid == 1) |>
+    transmute(id, time, amt, treatment = class)
+  conc_obj <- PKNCA::PKNCAconc(conc, conc ~ time | treatment + id)
+  dose_obj <- PKNCA::PKNCAdose(dose, amt ~ time | treatment + id)
+  intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+nca_inh <- nca_one("Cc")
+nca_acinh <- nca_one("Cc_acinh")
+
+nca_tab <- dplyr::bind_rows(
+  as.data.frame(nca_inh$result) |> mutate(analyte = "Isoniazid"),
+  as.data.frame(nca_acinh$result) |> mutate(analyte = "Acetylisoniazid")
+) |>
+  group_by(analyte, treatment, PPTESTCD) |>
+  summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+nca_tab |>
+  dplyr::rename(
+    "Analyte" = analyte, "Class" = treatment,
+    "Cmax (mg/L)" = cmax, "Tmax (h)" = tmax, "AUC0-24 (mg*h/L)" = auclast
+  ) |>
+  knitr::kable(digits = 2, caption = "Median NCA by acetylator class (stochastic cohort).")
+
+inh_auc <- setNames(nca_tab$auclast[nca_tab$analyte == "Isoniazid"],
+                    nca_tab$treatment[nca_tab$analyte == "Isoniazid"])
+# Slow acetylators' total intrinsic clearance (16.4 L/h) is about a third of the
+# fast acetylators' (44.8 L/h); the median INH exposure ratio sits near 2.5-3.
+stopifnot(inh_auc[["Slow"]] / inh_auc[["Fast"]] > 1.8,
+          inh_auc[["Slow"]] / inh_auc[["Fast"]] < 4.5)
+```
+
+# Assumptions and deviations
+
+* **Fat-free mass vs total body weight.** The paper's text and its control
+  stream disagree. The Methods and Results state three times that total body
+  weight was the size descriptor, and that fat-free mass "was not considered
+  because height is not always readily available in TDM practice". The ESM 3
+  control stream, the code that was fitted, reads the size covariate from a
+  dataset column named `FFM` (`FFM2 = FFM`, reference 45 kg, missing values
+  imputed as 45 kg). The maintainers follow the control stream: the model scales
+  on fat-free mass (`FFM`). The equation form is the same either way, so a user
+  who reads the text as authoritative can pass total body weight in the `FFM`
+  column; for a 60 kg patient whose FFM is about 45 kg, that raises the predicted
+  clearances by about 24 % (`(60/45)^0.75`). The paper does not say which FFM
+  equation produced the column; the virtual cohort uses Janmahasatian et al.
+  (2005).
+* **ETA numbering in ESM 3.** The printed `$PK` assigns `ETA(3)` to CLM,
+  `ETA(4)` to VM, `ETA(5)` to CL and `ETA(6)` to CLO, while `$OMEGA` lists
+  V, KA, F (0 FIX), CLM, VM, CL, CLO. Read literally, CLM would carry no IIV and
+  the remaining etas would shift by one; the `$OMEGA` labels match Table 2
+  exactly (`sqrt(0.135) = 0.367` = 'IIV CLM 36.7 %CV', and so on), so the etas
+  are mapped by label. The unused, fixed-to-zero eta on F is omitted.
+* **Correlated residual errors.** Table 2 reports a correlation of 0.601 between
+  the INH and AcINH proportional errors (ESM 3 `$SIGMA BLOCK(2)`). rxode2 cannot
+  correlate residual errors across endpoints, so the two are independent here.
+  This affects only simulated observations, not individual predictions.
+* **BLQ additive errors.** ESM 3 adds a tiny fixed additive error (variances
+  2e-6, 8e-8, 2e-7) only to below-the-limit records, as part of Beal's M6
+  handling. It is not part of the predictive model and is omitted.
+* **Molar formation of AcINH.** The paper modelled molar concentrations. The
+  model carries doses in mg and multiplies the acetylation flux by
+  179.18 / 137.14 (molecular weights of AcINH and INH), so `central_acinh` holds
+  mg of AcINH and `Cc_acinh` is in mg/L, as in the paper's goodness-of-fit plots
+  (Figure 2).
+* **Well-stirred liver as coded.** The liver equations follow ESM 3 exactly:
+  INH returns to plasma at `QH * (1 - EH) / VH` with `EH` from the total
+  intrinsic clearance, is acetylated at `EH_ACINH * QH / VH` with `EH_ACINH`
+  from the NAT2 clearance alone, and leaves by the other pathway at `CLO / VH`.
+  `fu = 0.9` appears only in the control stream.
+* **Figure 3 caption.** The caption assigns panel a to slow and panel b to fast
+  metabolizers, but panel a shows the low INH / high AcINH profile of fast
+  acetylators and panel b the reverse. The comparison above follows the data in
+  the panels. The Results text also refers to the VPCs as Figure 2 and the
+  goodness-of-fit plots as Figure 3, the reverse of the captions.
+* **Cohort.** The paper gives no weight, height or sex distribution and no
+  doses. The cohort draws 35 % women, weights from a normal distribution (mean
+  50 kg, SD 9 kg, truncated to 32-85 kg) and heights from normal distributions
+  (mean 1.55 m for women and 1.65 m for men, SD 0.07 m, truncated to
+  1.40-1.90 m), computes FFM with the Janmahasatian formula, and doses by the
+  WHO fixed-dose-combination weight bands (2-5 tablets of 75 mg).
+* **No inter-occasion variability.** The paper did not estimate IOV (Methods),
+  so none is included.

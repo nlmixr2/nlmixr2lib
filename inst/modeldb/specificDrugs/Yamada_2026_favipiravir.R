@@ -157,9 +157,10 @@ Yamada_2026_favipiravir <- function() {
     Cc_m1 <- central_m1 / vc_m1
 
     # Additive Imax inhibition by favipiravir and M1 (Equation 9 with the
-    # interaction coefficient alpha = 0 in the final model, Section 2.3)
-    occ <- (Cc / ic50_tot)^hill
-    occ_m1 <- (Cc_m1 / ic50_tot_m1)^hill_m1
+    # interaction coefficient alpha = 0 in the final model, Section 2.3).
+    # Cc can dip just below zero in the solve, and a fractional hill then gives NaN.
+    occ <- (max(Cc, 0) / ic50_tot)^hill
+    occ_m1 <- (max(Cc_m1, 0) / ic50_tot_m1)^hill_m1
     edrug <- imax * (occ + occ_m1) / (1 + occ + occ_m1)
 
     # Turnover with zero-order production and first-order elimination that the

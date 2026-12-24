@@ -507,55 +507,35 @@ not something reproducible from typical-value simulation alone -- the validation
 metrics in Table 2 depend on patient-level data that is not distributed with the
 paper.
 
-# A discrepancy with `Frymoyer_2017_infliximab`
+# Agreement with `Frymoyer_2017_infliximab`
 
-The library already contains an independent transcription of the same underlying
-Fasanmade REACH + ACCENT I model, taken from Frymoyer 2017. The two agree on all
-four typical values (5.42 mL/kg/day, 52.4 mL/kg, 19.6 mL/kg, 2.26 mL/kg/day), on
-the albumin exponent (-0.855), and on the ADA (+29%) and immunomodulator (-13.7%)
-effects. They disagree on the **sign of the three body-weight exponents**.
+The library also contains an independent transcription of the same underlying
+Fasanmade REACH + ACCENT I model, taken from Frymoyer 2017's reproduction of its
+equations rather than from Kim 2025's control stream. The two files carry the
+same typical values, albumin exponent and body-weight exponents:
 
-```{r frymoyer-discrepancy, fig.width = 7, fig.height = 4}
-wt_grid <- seq(20, 110, by = 1)
-kim_cl <- 0.3523 * (wt_grid / 65)^(1 - 0.313)       # Kim 2025 Data S1 model #6
-fry_cl <- 0.3523 * (wt_grid / 65)^(1 + 0.313)       # Frymoyer_2017_infliximab
-
-tibble::tibble(
-  WT = rep(wt_grid, 2),
-  CL = c(kim_cl, fry_cl),
-  source = rep(c("Kim 2025 (exponent 0.687)", "Frymoyer 2017 (exponent 1.313)"),
-               each = length(wt_grid))
-) |>
-  ggplot(aes(WT, CL, colour = source)) +
-  geom_line(linewidth = 0.7) +
-  geom_vline(xintercept = 65, linetype = "dashed") +
-  labs(x = "Body weight (kg)", y = "Typical CL (L/day)", colour = NULL,
-       title = "Fasanmade REACH + ACCENT I: two transcriptions of the weight effect",
-       subtitle = "Identical at the 65 kg reference (dashed), divergent away from it") +
-  theme_bw() +
-  theme(legend.position = "bottom")
-
-tibble::tibble(
-  `Body weight (kg)` = c(30, 45, 65, 90),
-  `Kim 2025 CL` = round(0.3523 * (c(30, 45, 65, 90) / 65)^(1 - 0.313), 4),
-  `Frymoyer 2017 CL` = round(0.3523 * (c(30, 45, 65, 90) / 65)^(1 + 0.313), 4)
-) |>
-  mutate(`Difference (%)` = round(100 * (`Frymoyer 2017 CL` / `Kim 2025 CL` - 1), 1)) |>
-  knitr::kable(caption = "Divergence between the two transcriptions.")
+```{r frymoyer-agreement}
+fry_ui <- rxode2::rxode2(readModelDb("Frymoyer_2017_infliximab"))
+kim_ui <- rxode2::rxode2(readModelDb("Kim_2025_infliximab_fasanmade_combined"))
+shared <- c("lcl", "lvc", "lvp", "lq", "e_wt_cl", "e_wt_vc", "e_wt_vp", "e_alb_cl")
+agreement <- tibble::tibble(
+  parameter = shared,
+  `Frymoyer 2017` = unname(fry_ui$theta[shared]),
+  `Kim 2025 model #6` = unname(kim_ui$theta[shared])
+)
+knitr::kable(agreement, digits = 4, caption = "Shared parameters of the two Fasanmade transcriptions.")
+stopifnot(isTRUE(all.equal(agreement$`Frymoyer 2017`, agreement$`Kim 2025 model #6`)))
 ```
 
-The two encodings coincide exactly at 65 kg and diverge away from it -- by about
--38% at 30 kg and +19% at 90 kg. Kim 2025's control stream is explicit
-(`CLWGT = (WGT/65)**THETA(8)` with `THETA(8) = -0.313`, applied on top of
-`TVCL = THETA(1)*WGT/1000`), which yields a **total**-clearance weight exponent of
-0.687 -- close to the canonical allometric 0.75. The Frymoyer transcription
-implies a total exponent of 1.313, i.e. clearance rising faster than
-proportionally with body weight, which is not a plausible allometric relationship
-for a monoclonal antibody. These files follow Kim 2025.
-
-This is flagged rather than resolved here: settling it requires the Fasanmade
-2011 primary publication, which was not available when this model was built.
-`Frymoyer_2017_infliximab` is left untouched here.
+Kim 2025's control stream applies `CLWGT = (WGT/65)**THETA(8)` with
+`THETA(8) = -0.313` on top of `TVCL = THETA(1)*WGT/1000`, so the per-kg exponent
+is negative and the exponent on total clearance is 1 + (-0.313) = 0.687, close to
+the allometric 0.75. Frymoyer 2017 prints the same negative per-kg exponents in
+its rendered equations (p. 640). The two files differ only in how they write the
+ADA and immunomodulator factors: powers in Frymoyer (`1.292^ADA_POS`,
+`0.863^CONMED_IMMUNOMOD`) and linear fractions here (`1 + 0.291 * ADA_POS`,
+`1 - 0.137 * CONMED_IMMUNOMOD`), which coincide for a 0/1 indicator up to the
+rounding of 1.292 vs 1.291.
 
 # Assumptions and deviations
 
@@ -598,6 +578,14 @@ This is flagged rather than resolved here: settling it requires the Fasanmade
   development cohort in the panel -- worth bearing in mind when using it as a
   Bayesian prior. Kim 2025 found it gave the best MAE (0.8 mg/L) but the worst
   rRMSE (294.5%) of the three adult models.
+* **Body-weight exponents on per-kg parameters (Fasanmade models).** Both
+  Fasanmade streams state CL, Vc and Vp per kilogram (`TVCL = THETA(1)*WGT/1000`)
+  and estimate the weight exponent on the per-kg value. Multiplying by `WT` to
+  obtain the total parameter adds 1, so the files write
+  `e_wt_cl <- 1 + (-0.313)` (combined) and `e_wt_cl <- 1 + (-0.34)` (paediatric),
+  and likewise for Vc and Vp, and apply `(WT / ref)^e_wt_cl` in `model()`. Each
+  `e_wt_*` is therefore the exponent on the total parameter, as everywhere else in
+  the library, and the source theta stays visible in the `ini()` line.
 * **IIV scale.** Kim 2025's streams use `OMEGA = CV^2`, not the exact log-normal
   `omega^2 = log(1 + CV^2)`. The published variances are carried through
   unchanged rather than being converted, because the control stream is the

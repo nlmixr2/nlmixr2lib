@@ -1,0 +1,363 @@
+---
+title: "DPHP whole-body PBPK (McNally 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{DPHP whole-body PBPK (McNally 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("McNally_2021_dphp_pbpk")()$reference`
+* Description: `r readModelDb("McNally_2021_dphp_pbpk")()$description`
+* Article: <https://doi.org/10.3389/fphar.2021.692442>
+* Supplement (deposited MCSim model code): <https://www.frontiersin.org/articles/10.3389/fphar.2021.692442/full#supplementary-material>
+
+This is a whole-body physiologically based pharmacokinetic (PBPK) model for the
+plasticiser di-(2-propylheptyl) phthalate (DPHP) and its mono-ester metabolite
+MPHP in adult humans after a single oral dose. The structure and the default
+parameter values are a faithful translation of the authors' deposited GNU MCSim
+model code; the sensitive parameters are replaced by the calibrated posterior
+medians reported in Table 4.
+
+# Population
+
+The model was built against human biomonitoring data from six healthy male
+volunteers (aged 30-64 years, 74-108 kg) each given a single oral dose of DPHP
+of 738 +/- 56 ug/kg (0.639-0.783 mg/kg) as an aqueous emulsion (Klein et al.
+2018; see Table 2). Blood DPHP, blood MPHP and the urinary deposition rates of
+the two second-order metabolites OH-MPHP and cx-MPHP were measured. Five of the
+six volunteers (A, B, C, D, F; E excluded as unusual) were used in the final
+Bayesian calibration. Physiological parameter distributions were drawn with the
+PopGen application for a 100% Caucasian male population spanning the volunteers'
+characteristics (Table 3).
+
+The population metadata is available programmatically:
+
+```{r population}
+readModelDb("McNally_2021_dphp_pbpk")()$population
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/McNally_2021_dphp_pbpk.R`. Structure and
+default values come from the deposited MCSim code; the sensitive parameters are
+the calibrated posterior medians of Table 4.
+
+| Equation / parameter group | Source location |
+|----------------------------|-----------------|
+| Whole-body ODE topology, tissue/flow scaling, well-stirred metabolism, EHR delay | Deposited MCSim model code (Supplementary Material); schematic Figures 2-3 |
+| Fractional tissue volumes (`VfaC`, `VliC`, ...) and blood flows (`QguC`, ...) | MCSim code parameter block (cross-referenced to Table 3) |
+| In-silico tissue:blood partition coefficients (`Pfab`, `Pstb`, `PfaM`, ...) | Table 1 |
+| Calibrated partition coefficients `Pbab`, `Pgub`, `Plib`, `PbaM`, `PliM`, `PguM` | Table 4 (posterior median) |
+| Plasma-protein-bound fractions `FB_DPHP`, `FB_MPHP` | Table 4 (posterior median) |
+| Metabolic half-lives `DPHP_half_life`, `DPHP_GUT_half_life` | Table 4 (posterior median) |
+| `MPHP_half_life` | Table 3 / MCSim (experimental in vitro) |
+| Fractions metabolised `FracMetabMOH`, `FracMetabcx` | Table 4 (posterior median) |
+| Bile/gut/urinary elimination rates `K1_DPHP_LIVER`, `K1_MPHP_LIVER`, `K1_DPHP_GUT`, `K1_MPHP_GUT`, `K1_MOH`, `K1_cx` | Table 4 (posterior median) |
+| Dose split `FracDOSEHep`, `FracDOSELymph`; absorption/gastric rates | Table 3 / MCSim defaults |
+| Enterohepatic bile-transit delay `tau` = 8 h | MCSim Dynamics (`CalcDelay(..., 8)`) |
+| Additive residual SDs (`addSd`, `addSd_Cc_mphp`, `addSd_Rurine_ohmphp`, `addSd_Rurine_cxmphp`) | Table 4 (sigma_DPHP, sigma_MPHP, sigma_OH, sigma_cx) |
+
+# Virtual cohort
+
+The model is deterministic (no between-subject variability); the publication
+reports per-volunteer body weights and doses (Table 2) but the calibrated
+per-volunteer *local* uptake parameters (nine hepatic and three lymphatic) are
+not individually tabulated. The cohort below therefore uses each volunteer's
+body weight and dose with the **default** (final-model) global parameter set.
+
+```{r cohort}
+volunteers <- tibble::tribble(
+  ~volunteer, ~WT, ~dose_mgkg,
+  "A", 83, 0.717,
+  "B", 75, 0.639,
+  "C", 76, 0.781,
+  "D", 74, 0.783,
+  "E", 90, 0.775,
+  "F", 108, 0.733
+) |>
+  dplyr::mutate(id = dplyr::row_number(), amt = dose_mgkg * WT)
+
+endpoints <- c("Cc", "Cc_mphp", "Rurine_ohmphp", "Rurine_cxmphp")
+obs_times <- seq(0, 48, by = 0.25)
+
+make_events <- function(v) {
+  # The oral dose is split across three absorption routes by bioavailability
+  # (hepatic, lymphatic, unabsorbed-to-faeces); each route is a zero-order
+  # input over DRINKTIME, so dose all three compartments with rate = -2.
+  ev <- rxode2::et(amt = v$amt, cmt = "ABellyH", rate = -2) |>
+    rxode2::et(amt = v$amt, cmt = "ABellylymph", rate = -2) |>
+    rxode2::et(amt = v$amt, cmt = "ABowel", rate = -2)
+  for (ep in endpoints) ev <- rxode2::et(ev, obs_times, cmt = ep)
+  ev <- as.data.frame(ev)
+  ev$id <- v$id
+  ev$WT <- v$WT
+  ev$volunteer <- v$volunteer
+  ev
+}
+
+events <- dplyr::bind_rows(lapply(seq_len(nrow(volunteers)), function(i) make_events(volunteers[i, ])))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid", "cmt")])))
+```
+
+# Simulation
+
+Enterohepatic recirculation makes this a delay differential equation system, so
+it is solved with `method = "dop853"`. The dose compartments carry per-dose
+bioavailability and modelled duration, so `addlKeepsCov = FALSE` and an explicit
+`covsInterpolation = "locf"` are set.
+
+```{r simulate}
+mod <- readModelDb("McNally_2021_dphp_pbpk") |> rxode2::zeroRe()
+
+sim <- rxode2::rxSolve(
+  mod, events,
+  method = "dop853", atol = 1e-9, rtol = 1e-9, maxsteps = 1e6,
+  addlKeepsCov = FALSE, covsInterpolation = "locf",
+  keep = c("volunteer")
+) |>
+  as.data.frame()
+
+stopifnot(all(is.finite(sim$Cc)), all(is.finite(sim$Ali)), !anyNA(sim$Aplasm_DPHP))
+```
+
+# Replicate published figures (qualitative)
+
+Figures 6-8 of McNally 2021 show the calibrated fit to individual volunteers
+using their volunteer-specific local parameters. Because those local parameters
+are not published, the panels below are not expected to reproduce the
+per-volunteer fits exactly; they show that the default (final-model) parameter
+set reproduces the **shape and order of magnitude** of all four measured
+outputs. For reference, the observed peaks read from Figure 6 (volunteer A) are
+~0.2 mg/L (blood DPHP), ~0.09 mg/L (blood MPHP), ~0.28 mg/h (OH-MPHP urinary
+rate) and ~0.011 mg/h (cx-MPHP urinary rate).
+
+```{r figure-6to8}
+long <- sim |>
+  dplyr::select(time, volunteer, Cc, Cc_mphp, Rurine_ohmphp, Rurine_cxmphp) |>
+  tidyr::pivot_longer(c(Cc, Cc_mphp, Rurine_ohmphp, Rurine_cxmphp),
+    names_to = "output", values_to = "value"
+  ) |>
+  dplyr::mutate(output = factor(output,
+    levels = c("Cc", "Cc_mphp", "Rurine_ohmphp", "Rurine_cxmphp"),
+    labels = c(
+      "Blood DPHP (mg/L)", "Blood MPHP (mg/L)",
+      "OH-MPHP urinary rate (mg/h)", "cx-MPHP urinary rate (mg/h)"
+    )
+  ))
+
+ggplot(long, aes(time, value, colour = volunteer)) +
+  geom_line() +
+  facet_wrap(~output, scales = "free_y") +
+  labs(
+    x = "Time (hours)", y = NULL, colour = "Volunteer",
+    title = "DPHP / MPHP blood and urinary profiles",
+    caption = "Qualitative reproduction of Figures 6-8 of McNally 2021 (default global parameters)."
+  )
+```
+
+# Mass balance (rigorous validation)
+
+The strongest internal check of a PBPK translation is conservation of mass.
+Every milligram of DPHP dosed must, at any time, be accounted for as DPHP
+remaining somewhere in the body (any of the DPHP compartments, including
+unabsorbed drug in the bowel) plus DPHP that has been metabolised to MPHP
+(the cumulative integrators `AMli` and `AMgu`). This holds exactly for the
+coupled DDE system.
+
+```{r mass-balance}
+dphp_cmts <- c(
+  "Afa", "Agu1", "Agu2", "Ast", "Arpd", "Aspd", "Ali", "ABile", "Alymph",
+  "ARBC_DPHP", "Aplasm_DPHP", "ABellyH", "AGiTractH", "ABowel",
+  "ABellylymph", "AGiTractlymph"
+)
+
+mb <- sim |>
+  dplyr::group_by(volunteer) |>
+  dplyr::filter(time == max(time)) |>
+  dplyr::ungroup() |>
+  dplyr::left_join(volunteers[, c("volunteer", "amt")], by = "volunteer") |>
+  dplyr::mutate(
+    dphp_pool = rowSums(dplyr::across(dplyr::all_of(dphp_cmts))),
+    metabolised = AMli + AMgu,
+    accounted = dphp_pool + metabolised,
+    rel_error = abs(accounted - amt) / amt,
+    frac_faeces = ABowel / amt
+  )
+
+mb |>
+  dplyr::transmute(
+    Volunteer = volunteer,
+    `Dose (mg)` = round(amt, 2),
+    `Accounted (mg)` = round(accounted, 2),
+    `Rel. mass-balance error` = signif(rel_error, 3),
+    `Fraction to faeces` = round(frac_faeces, 3)
+  ) |>
+  knitr::kable(caption = "DPHP mass balance at 48 h, by volunteer.")
+
+# Mass is conserved to machine precision (deterministic solve), and the vast
+# majority of the dose is unabsorbed and excreted in faeces (McNally 2021
+# reports 75-94% unabsorbed; Wittassek & Angerer 2008, Klein et al. 2018).
+stopifnot(
+  all(mb$rel_error < 1e-6),
+  all(mb$frac_faeces > 0.70 & mb$frac_faeces < 0.95)
+)
+```
+
+# Hepatic vs lymphatic route (Figure 9)
+
+Figure 9 compares DPHP entering via the hepatic route (lymphatic fraction set to
+zero) with DPHP entering via the lymphatic route (hepatic fraction set to zero),
+both at otherwise-credible parameters for volunteer A. The paper's key finding
+is that most hepatic-route DPHP is intercepted by first-pass metabolism in the
+liver and never reaches the systemic circulation, whereas the lymphatic route
+bypasses first-pass metabolism; so the lymphatic route contributes to plasma
+DPHP far out of proportion to its small dose fraction. With the default
+fractions (hepatic 0.1, lymphatic 0.05) the lymphatic-only peak is in fact the
+higher of the two despite carrying half the dose.
+
+```{r figure-9}
+vA <- volunteers[volunteers$volunteer == "A", ]
+base_ev <- make_events(vA)
+
+solve_route <- function(frac_hep, frac_lymph, label) {
+  m <- mod |> rxode2::ini(FracDOSEHep = frac_hep, FracDOSELymph = frac_lymph)
+  rxode2::rxSolve(
+    m, base_ev,
+    method = "dop853", atol = 1e-9, rtol = 1e-9, maxsteps = 1e6,
+    addlKeepsCov = FALSE, covsInterpolation = "locf"
+  ) |>
+    as.data.frame() |>
+    dplyr::transmute(time, Cc, route = label)
+}
+
+routes <- dplyr::bind_rows(
+  solve_route(0.1, 0.0, "Hepatic only (lymph = 0)"),
+  solve_route(0.0, 0.05, "Lymphatic only (hepatic = 0)")
+)
+
+ggplot(routes, aes(time, Cc, colour = route)) +
+  geom_line() +
+  labs(
+    x = "Time (hours)", y = "Blood DPHP (mg/L)", colour = NULL,
+    title = "Hepatic vs lymphatic route of DPHP uptake (volunteer A)",
+    caption = "Replicates Figure 9 of McNally 2021."
+  )
+
+# The lymphatic route bypasses first-pass metabolism, so despite carrying half
+# the dose fraction of the hepatic route it produces the higher plasma peak
+# (deterministic solve; the paper's qualitative Figure 9 finding).
+peaks <- routes |>
+  dplyr::group_by(route) |>
+  dplyr::summarise(peak = max(Cc), .groups = "drop")
+peak_hep <- peaks$peak[peaks$route == "Hepatic only (lymph = 0)"]
+peak_lymph <- peaks$peak[peaks$route == "Lymphatic only (hepatic = 0)"]
+stopifnot(peak_lymph > peak_hep, peak_hep > 0)
+```
+
+# PKNCA validation of the blood DPHP profile
+
+PKNCA is used to characterise the simulated blood DPHP profile (Cmax, Tmax,
+AUC, apparent terminal half-life) per volunteer. The paper reports no plasma
+NCA table to compare against directly (it reports *metabolic* half-lives, not a
+plasma terminal half-life), so this section validates that the blood profile is
+well-formed and that Cmax is of the order read from Figures 6-8.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, volunteer)
+
+# Guarantee a time = 0 row per subject (pre-dose blood DPHP is 0).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, volunteer) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, volunteer, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, volunteer, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | volunteer + id)
+
+dose_df <- volunteers |>
+  dplyr::mutate(time = 0) |>
+  dplyr::select(id, time, amt, volunteer)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | volunteer + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(volunteer, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+nca_wide |>
+  dplyr::rename(
+    "Volunteer" = volunteer,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (mg*h/L)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 3, caption = "Simulated blood DPHP NCA, by volunteer.")
+
+# Cmax is of the order observed in Figures 6-8 (volunteer A ~0.2 mg/L); assert
+# every volunteer's simulated blood DPHP Cmax lies in a plausible band.
+stopifnot(all(nca_wide$cmax > 0.02 & nca_wide$cmax < 1))
+```
+
+# Assumptions and deviations
+
+- **Default parameter set.** The packaged model is the final calibrated model:
+  physiological and in-silico constants come from the authors' deposited MCSim
+  code and Tables 1/3, and the parameters that were calibrated (plasma binding,
+  metabolic half-lives, several partition coefficients, metabolite fractions,
+  bile/gut/urinary rate constants) are their Table 4 posterior medians.
+- **Per-volunteer local parameters are not published.** The calibration tuned
+  nine hepatic and three lymphatic uptake parameters per volunteer; only summary
+  statistics are reported, not the individual values. Exact reproduction of the
+  per-volunteer fits (Figures 6-8) is therefore not possible, and this vignette
+  does not attempt it. The maintainers validate instead by mass balance, by the
+  unabsorbed (faecal) fraction, by the hepatic-vs-lymphatic route comparison
+  (Figure 9) and by order-of-magnitude agreement of all four outputs.
+- **Tabulated but unused delay terms.** Table 3 lists `Lymphlag` and `Gutlag`
+  (each 3.01 h), but the deposited MCSim code does not use them in its dynamics;
+  only the 8 h liver-to-gut bile-transit delay (`tau`) is active in the
+  enterohepatic recirculation. The maintainers follow the deposited code, which
+  is what was fitted. One consequence is that the pronounced absorption lag of
+  the published per-volunteer blood DPHP curves (which also used calibrated local
+  uptake parameters) is not reproduced by the default parameter set.
+- **Red-blood-cell concentration name.** In the deposited code the symbol
+  `CRBC_DPHP` is computed in the output block as a nmol/L quantity but is also
+  referenced in the red-blood-cell derivative. In the dynamics it can only be
+  the red-blood-cell amount per red-blood-cell volume (mg/L); the model uses
+  that reading (named `CRBCc_DPHP` / `CRBCc_MPHP` to avoid the collision). The
+  red-blood-cell loading relaxes quickly toward the plasma:red-cell equilibrium
+  set by `Pbab` / `PbaM`, so the exact relaxation coefficient (unity in the
+  code) has negligible effect on the blood concentrations.
+- **MPHP in blood.** The authors themselves report that blood MPHP was fit
+  poorly once urinary data were included in the calibration (an acknowledged
+  model deficiency); the default parameter set likewise reproduces blood MPHP
+  only to order of magnitude, which does not affect the urinary-metabolite
+  predictions that the authors regard as the most reliable readout.
+- **Body weight as a covariate.** `WT` scales every tissue volume and all blood
+  flows. The Table 3 population default is 72.3 kg; set `WT` per subject (the
+  volunteer weights of Table 2 are used above).
+- **No correction notice** for McNally 2021 was found as of 2026-12-04.
+```

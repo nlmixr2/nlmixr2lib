@@ -1,0 +1,669 @@
+---
+title: "BIM23B065 growth hormone and prolactin (van Esdonk 2020)"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{BIM23B065 growth hormone and prolactin (van Esdonk 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+```
+
+```{r setup, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+```
+
+# Background
+
+van Esdonk et al. (2020) quantified how BIM23B065, a subcutaneous
+somatostatin-dopamine chimera, lowers two anterior-pituitary hormones in healthy
+men:
+
+- **Growth hormone (GH)**, `vanEsdonk_2020_bim23b065_gh`: serum GH turns over
+  first-order around a basal level, with Gaussian secretion pulses whose centre
+  times come from a deconvolution analysis of each subject's profile. Every
+  pulse has its own random amplitude. BIM23B065 in an effect compartment
+  inhibits pulse secretion through an Emax function (maximum 64.8%).
+- **Prolactin (PRL)**, `vanEsdonk_2020_bim23b065_prl`: a Movin-Osswald pool
+  model. PRL is synthesized into a lactotroph pool and released into serum at a
+  rate that follows a 24-h + 12-h cosine circadian rhythm. Plasma BIM23B065
+  inhibits the release (maximum 91%), and in the multiple-ascending-dose part
+  the cumulative BIM23B065 exposure also inhibits the pool synthesis.
+
+Both PD models were driven by the individual post-hoc PK of the earlier van
+Esdonk 2019 BIM23B065 / BIM23B133 population PK model. That PK model, with its
+inter-individual variability and residual error, is embedded in both files so
+each can be simulated from doses alone.
+
+- Citation: van Esdonk MJ, Burggraaf J, Dehez M, van der Graaf PH, Stevens J.
+  Quantification of the endogenous growth hormone and prolactin lowering effects
+  of a somatostatin-dopamine chimera using population PK/PD modeling. J
+  Pharmacokinet Pharmacodyn. 2020;47(3):229-239. doi:10.1007/s10928-020-09683-3.
+- PK model: van Esdonk MJ, Stevens J, Stuurman FE, et al. The pharmacodynamic
+  effects of a dopamine-somatostatin chimera agonist on the cardiovascular
+  system. J Cardiovasc Pharmacol. 2019;74(2):128-136.
+  doi:10.1097/FJC.0000000000000695.
+- Article: <https://doi.org/10.1007/s10928-020-09683-3> (open access,
+  PMC7289785).
+
+```{r load-models, message = FALSE}
+mod_gh <- readModelDb("vanEsdonk_2020_bim23b065_gh")
+mod_prl <- readModelDb("vanEsdonk_2020_bim23b065_prl")
+```
+
+# Population
+
+A phase 1, randomized, double-blind, placebo-controlled single (SAD) and 13-day
+multiple ascending dose (MAD) trial at the Centre for Human Drug Research,
+Leiden. 64 healthy men were enrolled and 63 dosed, 6 active + 2 placebo per
+cohort. SAD cohorts received 0.1, 0.4, 0.8, 1.2 or 1.5 mg; MAD cohorts received
+1.2 mg q.d., 0.8 mg b.i.d. or 1.0 mg b.i.d. (b.i.d. at 8 h / 16 h intervals)
+after a 6-day up-titration. GH and PRL were sampled every 20 min for about 14 h
+around the dose on day 1 (SAD) or on days 7 and 12 (MAD). The GH analysis used
+77 profiles from 59 subjects (3054 observations, LLOQ 0.05 ng/mL); the PRL
+analysis used 3116 observations (van Esdonk 2020 Methods and Results). Age and
+body size come from van Esdonk 2019 Table 1 (same trial): BIM23B065-treated
+subjects were 23.8 +/- 5.8 years, 78.2 +/- 10.7 kg, BMI 23.3 +/- 2.5 kg/m^2.
+
+The same information is stored in the model metadata:
+
+```{r population}
+str(rxode2::rxode2(mod_gh)$population)
+```
+
+# Source trace
+
+Values from the main text and tables are from van Esdonk 2020; "2019" marks
+values from van Esdonk 2019 Table 2; "OR6" is van Esdonk 2020 Online Resource 6
+(the NONMEM control streams for both PD models).
+
+| Model element | Value | Source |
+|---|---|---|
+| ka = (intercept + slope * BMI / 23.31) * exp(eta) | 2.41 /h, -1.35 /h; omega2 0.0579 | 2019 Table 2 and footnote |
+| Vc, Vp, Q, CL (BIM23B065) | 8.76 L, 334 L, 41.5 L/h, 21.8 L/h; omega2 CL 0.304 | 2019 Table 2 |
+| Vmax, KM (BIM23B065) | 0.0788 mg/h (78.8 ug/h), 0.673 ug/L; omega2 KM 0.351 | 2019 Table 2 |
+| KT linear, KT non-linear | 0.22 /h, 0.332 /h; omega2 KT non-linear 0.585 | 2019 Table 2 |
+| Vc, Vp, Q (BIM23B133) | 5.51 L, 4230 L, 11.1 L/h; omega2 Vc 0.346 | 2019 Table 2 |
+| CL BIM23B133 (SAD / MAD) | 10.5 / 18.5 L/h; omega2 0.142 / 0.0662 | 2019 Table 2, Results |
+| PK residual error | prop 0.0216, add 1.69e-3 (parent); prop 0.062 (metabolite) (variances) | 2019 Table 2 |
+| PK ODEs (two transit routes to the metabolite) | DADT(1)-DADT(7) | OR6, both models |
+| GH baseline, kel, pulse width, amplitude | 0.056 ng/mL, 3.6 /h, 0.184 h, 1.69 | Table 1; OR6 THETA(1)-(4) |
+| GH IIV baseline, kel, width | 0.0288, 0.225, 0.0434 | Table 1; OR6 $OMEGA |
+| GH BOV kel, width | 0.00775, 0.104 | Table 1; OR6 $OMEGA |
+| Inter-pulse amplitude variance | 3.46 (one eta per pulse and occasion) | Table 1; OR6 $OMEGA BLOCK(1) SAME |
+| Extra initial GH, SAD records | 0.0544 ng/mL, omega2 0.797 | OR6 THETA(5), OMEGA(5) |
+| ke0, EMAX, EC50, gamma (GH) | 1.25 /h, 64.8%, 0.609 ug/L, 1 | Table 1; OR6 THETA(8)-(11) |
+| GH ODE (basal + pulses * (1 - EFF) - kel * GH) | DADT(8), RIN1-RIN14 | OR6 |
+| GH residual error | prop 0.0247 (variance) | Table 1 |
+| kr, kel-PRL, ks-PRL | 0.011 /h, 1.25 /h, 13.3 ng/mL/h | Table 2; OR6 THETA(1), (2), (7) |
+| Cosine amplitudes, phase shifts (24 h, 12 h) | 0.168, 17.3 h, 0.095, 10.2 h | Table 2, Eq. 1; OR6 THETA(3)-(6) |
+| EMAX, EC50 (PRL) | 91%, 1.27 ug/L | Table 2; OR6 THETA(8), (9) |
+| Cumulative-exposure slope | 2.73 per mg*h/L | Table 2, Eq. 2, Results text |
+| PRL IIV ks, amplitude 24 h, amplitude 12 h | 0.0675, 0.566, 0.868 | OR6 $OMEGA (Table 2 rounds to 0.068, 0.57, 0.87) |
+| PRL residual error | prop 0.0493 (variance) | OR6 $SIGMA (Table 2: 0.049) |
+| PRL pool ODEs and initial conditions | DADT(8)-(10), A_0(8) = ks/kel, A_0(9) = ks/kr | OR6 |
+
+# Units and time axes
+
+Doses are in ug and concentrations in ng/mL (= ug/L). Simulating the 2019 PK
+with doses in ug and Vmax in ug/h reproduces Figure 5a of the 2020 paper (below),
+which confirms these units.
+
+- **GH model**: time is the time of the GH record; the figures here put the dose
+  at time 0. Pulse centre times `GH_PULSE_T1` .. `GH_PULSE_T14` are given on the
+  same axis, and an unused slot is set to -1e4 h.
+- **PRL model**: time is hours after 06:00 on the day before the first sampled
+  dose. The control stream starts every record with a 24-h initialization day,
+  so an 08:00 dose on the first sampled day is at t = 26 h.
+
+```{r helpers}
+# Pulse-slot covariates: the supplied pulse times fill the first slots, the rest
+# are parked far outside the simulated window.
+pulse_slots <- function(times) {
+  stopifnot(length(times) <= 14)
+  out <- rep(-1e4, 14)
+  out[seq_along(times)] <- times
+  stats::setNames(as.list(out), paste0("GH_PULSE_T", 1:14))
+}
+
+# Typical-value solve. zeroRe() leaves no omega, which rxode2 reports for every
+# multi-subject solve, and a record that starts before t = 0 triggers a one-off
+# note on where the states initialize (here: at the first record, as intended).
+solve_typical <- function(mod, ev) {
+  withCallingHandlers(
+    suppressMessages(as.data.frame(rxSolve(mod, ev, returnType = "data.frame"))),
+    warning = function(w) {
+      if (grepl("without 'omega'|negative times", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+# Value of `col` at exactly time `tt` for one subject (length-1 or error).
+value_at <- function(sim, tt, col, subject = NULL) {
+  d <- as.data.frame(sim)
+  if (!is.null(subject)) d <- d[d$id == subject, ]
+  v <- d[[col]][abs(d$time - tt) < 1e-8]
+  if (length(v) != 1L) stop("expected one row at time ", tt, ", found ", length(v))
+  v
+}
+```
+
+# Typical-value replication of Figure 5
+
+Figure 5 of the paper shows the typical PK, PRL and GH profiles after placebo,
+0.4, 0.8 or 1.5 mg single doses, or 1.0 mg every 8 h (two doses). The typical
+subject here has BMI 23.31 kg/m^2 (so ka = 1.06 /h) and the
+single-ascending-dose BIM23B133 clearance.
+
+```{r fig5-arms}
+arms <- tibble::tribble(
+  ~id, ~arm,          ~amt1, ~amt2,
+  1,   "Placebo",      0,     0,
+  2,   "0.4 mg",       400,   0,
+  3,   "0.8 mg",       800,   0,
+  4,   "1.5 mg",       1500,  0,
+  5,   "1.0 mg q8",    1000,  1000
+)
+arm_levels <- arms$arm
+```
+
+## Figure 5a and 5b: PK and prolactin
+
+The PRL figure doses at 08:00 and 16:00 (t = 26 h and 34 h on the model axis).
+
+```{r fig5-prl}
+prl_typ <- suppressMessages(rxode2::zeroRe(mod_prl))
+obs_t <- sort(unique(c(seq(0, 42, by = 0.05), 26 + c(0, 3, 16))))
+ev_prl <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  a <- arms[i, ]
+  doses <- data.frame(
+    id = a$id, time = c(26, 34), amt = c(a$amt1, a$amt2), evid = 1,
+    cmt = "depot"
+  )
+  doses <- doses[doses$amt > 0, ]
+  obs <- data.frame(id = a$id, time = obs_t, amt = 0, evid = 0, cmt = "prolactin")
+  bind_rows(doses, obs)
+})) |>
+  mutate(BMI = 23.31, STUDY_BIM23B065_MAD = 0) |>
+  arrange(id, time, desc(evid))
+
+sim_prl_typ <- solve_typical(prl_typ, ev_prl) |>
+  left_join(arms[, c("id", "arm")], by = "id") |>
+  mutate(arm = factor(arm, levels = arm_levels), tafd = time - 26)
+```
+
+```{r fig5a-plot, fig.cap = "Replicates Figure 5a of van Esdonk 2020: typical BIM23B065 plasma concentration."}
+sim_prl_typ |>
+  filter(arm != "Placebo", tafd >= 0, tafd <= 16) |>
+  mutate(Cc = ifelse(Cc < 0.04, NA_real_, Cc)) |>
+  ggplot(aes(tafd, Cc, colour = arm)) +
+  geom_line(na.rm = TRUE) +
+  scale_y_log10() +
+  labs(x = "Time after first dose (h)", y = "BIM23B065 (ng/mL)", colour = NULL) +
+  theme_bw()
+```
+
+```{r fig5b-plot, fig.cap = "Replicates Figure 5b of van Esdonk 2020: typical serum prolactin, doses at 08:00 (and 16:00 for q8)."}
+sim_prl_typ |>
+  filter(tafd >= -2, tafd <= 16) |>
+  ggplot(aes(tafd, prolactin, colour = arm)) +
+  geom_line() +
+  geom_vline(xintercept = c(0, 8), linetype = "dashed", colour = "grey50") +
+  coord_cartesian(ylim = c(0, 12.5)) +
+  labs(x = "Time after first dose (h)", y = "Typical PRL (ng/mL)", colour = NULL) +
+  theme_bw()
+```
+
+The values below compare against Figure 5 read by eye (the paper prints no
+numbers for these curves).
+
+```{r fig5-prl-check}
+window_min <- function(d, lo, hi, col) {
+  w <- d[d$tafd >= lo & d$tafd <= hi, ]
+  c(value = min(w[[col]]), time = w$tafd[which.min(w[[col]])])
+}
+prl_tab <- sim_prl_typ |>
+  group_by(arm) |>
+  group_modify(function(d, k) {
+    first <- window_min(d, 0, 8, "prolactin")
+    tibble::tibble(
+      cmax = max(d$Cc[d$tafd >= 0 & d$tafd <= 8]),
+      tmax = d$tafd[d$tafd >= 0 & d$tafd <= 8][which.max(d$Cc[d$tafd >= 0 & d$tafd <= 8])],
+      prl_dose = d$prolactin[abs(d$tafd) < 1e-8],
+      prl_nadir = first[["value"]],
+      prl_nadir_time = first[["time"]],
+      prl_16h = d$prolactin[abs(d$tafd - 16) < 1e-8]
+    )
+  }) |>
+  ungroup()
+prl_tab |>
+  dplyr::rename(
+    "Arm" = arm, "Cmax (ng/mL)" = cmax, "tmax (h)" = tmax,
+    "PRL at dose (ng/mL)" = prl_dose, "PRL nadir 0-8 h (ng/mL)" = prl_nadir,
+    "Nadir time (h)" = prl_nadir_time, "PRL at 16 h (ng/mL)" = prl_16h
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical PK and PRL metrics (Figure 5a/5b read by eye: 1.5 mg Cmax about 17 ng/mL at about 0.3 h; PRL 9.7 ng/mL at dosing; nadirs about 8.1 (placebo), 4.8 (0.4 mg), 3.3 (0.8 mg), 2.7 (1.5 mg) ng/mL; about 11.6 ng/mL at 16 h for placebo).")
+
+q8 <- sim_prl_typ[sim_prl_typ$arm == "1.0 mg q8", ]
+second_nadir <- window_min(q8, 8, 16, "prolactin")
+second_nadir
+
+# Within 10% of the values read off Figure 5 (reading error of the figure is
+# of the same order).
+fig5_read <- c("Placebo" = 8.1, "0.4 mg" = 4.8, "0.8 mg" = 3.3, "1.5 mg" = 2.7)
+sim_nadir <- setNames(prl_tab$prl_nadir, as.character(prl_tab$arm))[names(fig5_read)]
+stopifnot(
+  all(abs(sim_nadir / fig5_read - 1) < 0.10),
+  abs(prl_tab$cmax[prl_tab$arm == "1.5 mg"] / 17 - 1) < 0.10,
+  abs(second_nadir[["value"]] / 3.8 - 1) < 0.10
+)
+```
+
+## Figure 5c: growth hormone
+
+The paper simulated GH "with the typical pulse amplitude and pulse frequency,
+without variability between pulses". The typical frequency is the 74-min median
+placebo pulse interval of the deconvolution analysis; read off the figure, a
+pulse peaks 0.6 h before the dose. That gives the train below (14 pulses from
+-0.6 h to 15.4 h, which fills the 14 slots exactly).
+
+```{r fig5-gh}
+gh_typ <- suppressMessages(rxode2::zeroRe(mod_gh))
+train <- seq(-0.6, by = 74 / 60, length.out = 14)
+ev_gh <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  a <- arms[i, ]
+  doses <- data.frame(id = a$id, time = c(0, 8), amt = c(a$amt1, a$amt2), evid = 1, cmt = "depot")
+  doses <- doses[doses$amt > 0, ]
+  obs <- data.frame(id = a$id, time = seq(-2, 16, by = 0.01), amt = 0, evid = 0, cmt = "growth_hormone")
+  bind_rows(doses, obs)
+}))
+# A second OCC level on one row lets rxode2 set up the occasion-nested etas
+# (they are zero in this typical-value solve).
+ev_gh <- bind_rows(ev_gh, data.frame(id = 1, time = 16.5, amt = 0, evid = 2, cmt = "growth_hormone")) |>
+  mutate(BMI = 23.31, STUDY_BIM23B065_MAD = 0, OCC = ifelse(time > 16.2, 2, 1)) |>
+  bind_cols(as.data.frame(pulse_slots(train))) |>
+  arrange(id, time, desc(evid))
+
+sim_gh_typ <- solve_typical(gh_typ, ev_gh) |>
+  left_join(arms[, c("id", "arm")], by = "id") |>
+  mutate(arm = factor(arm, levels = arm_levels)) |>
+  filter(time <= 16)
+```
+
+```{r fig5c-plot, fig.cap = "Replicates Figure 5c of van Esdonk 2020: typical GH with a regular 74-min pulse train."}
+ggplot(sim_gh_typ, aes(time, growth_hormone, colour = arm)) +
+  geom_line() +
+  geom_vline(xintercept = c(0, 8), linetype = "dashed", colour = "grey50") +
+  labs(x = "Time after first dose (h)", y = "Typical GH (ng/mL)", colour = NULL) +
+  theme_bw()
+```
+
+```{r fig5-gh-check}
+peak_near <- function(arm_, tt) {
+  d <- sim_gh_typ[sim_gh_typ$arm == arm_ & abs(sim_gh_typ$time - tt) < 0.3, ]
+  max(d$growth_hormone)
+}
+gh_tab <- tibble::tibble(
+  arm = arm_levels,
+  peak_4h = vapply(arm_levels, peak_near, numeric(1), tt = train[5]),
+  peak_15h = vapply(arm_levels, peak_near, numeric(1), tt = train[14]),
+  trough_4_6h = vapply(arm_levels, function(a) {
+    d <- sim_gh_typ[sim_gh_typ$arm == a & sim_gh_typ$time > 4 & sim_gh_typ$time < 6, ]
+    min(d$growth_hormone)
+  }, numeric(1))
+)
+gh_tab |>
+  dplyr::rename(
+    "Arm" = arm, "Pulse peak near 4.3 h (ng/mL)" = peak_4h,
+    "Pulse peak near 15.4 h (ng/mL)" = peak_15h, "Trough 4-6 h (ng/mL)" = trough_4_6h
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical GH metrics (Figure 5c read by eye: placebo peaks about 0.38 and troughs about 0.11 ng/mL; peaks near 4.3 h about 0.32 (0.4 mg), 0.27 (0.8 mg) and 0.225 (1.5 mg) ng/mL).")
+
+fig5c_read <- c("Placebo" = 0.38, "0.4 mg" = 0.32, "0.8 mg" = 0.27, "1.5 mg" = 0.225)
+sim_peak <- setNames(gh_tab$peak_4h, gh_tab$arm)[names(fig5c_read)]
+stopifnot(all(abs(sim_peak / fig5c_read - 1) < 0.10))
+```
+
+Late pulses (15.4 h) run 0.02-0.05 ng/mL above the figure for the active arms;
+the early pulses that carry the drug effect at its peak agree.
+
+# Stochastic simulations
+
+## PK and NCA
+
+A virtual cohort of 100 subjects per SAD arm, with BMI drawn from the treated
+cohort's distribution (23.3 +/- 2.5 kg/m^2).
+
+```{r pk-cohort}
+rxode2::rxSetSeed(20200617)
+n_per_arm <- 100
+pk_arms <- tibble::tibble(treatment = c("0.4 mg", "0.8 mg", "1.5 mg"), amt = c(400, 800, 1500))
+cohort <- tibble::tibble(
+  id = seq_len(n_per_arm * nrow(pk_arms)),
+  treatment = rep(pk_arms$treatment, each = n_per_arm),
+  amt = rep(pk_arms$amt, each = n_per_arm),
+  BMI = pmin(pmax(stats::rnorm(n_per_arm * nrow(pk_arms), 23.3, 2.5), 18), 30)
+)
+pk_times <- c(0, 0.083, 0.17, 0.25, 0.33, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24)
+ev_pk <- bind_rows(
+  cohort |> transmute(id, time = 26, amt, evid = 1, cmt = "depot", BMI),
+  cohort |> select(id, BMI) |> tidyr::crossing(tt = pk_times) |>
+    transmute(id, time = 26 + tt, amt = 0, evid = 0, cmt = "prolactin", BMI)
+) |>
+  mutate(STUDY_BIM23B065_MAD = 0) |>
+  arrange(id, time, desc(evid))
+
+sim_pk <- as.data.frame(rxSolve(mod_prl, ev_pk, returnType = "data.frame")) |>
+  left_join(cohort[, c("id", "treatment")], by = "id") |>
+  mutate(tafd = time - 26)
+```
+
+```{r pk-nca}
+nca_conc <- sim_pk |>
+  filter(!is.na(Cc)) |>
+  select(id, treatment, time = tafd, Cc)
+nca_dose <- cohort |> transmute(id, treatment, time = 0, amt)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+The papers report no NCA for this trial. van Esdonk 2019 (Discussion) quotes a
+Cmax of 8.1 ng/mL after a single 0.8 mg subcutaneous dose from the
+first-in-human study, which is the one value available for comparison:
+
+```{r pk-nca-compare}
+published_nca <- tibble::tribble(
+  ~treatment, ~PPTESTCD, ~PPORRES,
+  "0.8 mg",   "cmax",    8.1
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_nca,
+  by = "treatment",
+  units = c(cmax = "ng/mL")
+)
+knitr::kable(cmp, caption = "Simulated median Cmax vs the value quoted in van Esdonk 2019.")
+
+cmax_med <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "cmax") |>
+  group_by(treatment) |>
+  summarise(med = stats::median(PPORRES), .groups = "drop")
+stopifnot(abs(cmax_med$med[cmax_med$treatment == "0.8 mg"] / 8.1 - 1) < 0.20)
+```
+
+## Prolactin: placebo and 0.8 mg cohorts
+
+```{r prl-cohort}
+rxode2::rxSetSeed(20200618)
+prl_arms <- tibble::tibble(treatment = c("Placebo", "0.8 mg"), amt = c(0, 800))
+prl_cohort <- tibble::tibble(
+  id = seq_len(n_per_arm * 2),
+  treatment = rep(prl_arms$treatment, each = n_per_arm),
+  amt = rep(prl_arms$amt, each = n_per_arm),
+  BMI = pmin(pmax(stats::rnorm(n_per_arm * 2, 23.3, 2.5), 18), 30)
+)
+ev_prl_coh <- bind_rows(
+  prl_cohort |> filter(amt > 0) |> transmute(id, time = 26, amt, evid = 1, cmt = "depot", BMI),
+  prl_cohort |> select(id, BMI) |> tidyr::crossing(time = seq(24, 40, by = 1 / 3)) |>
+    mutate(amt = 0, evid = 0, cmt = "prolactin")
+) |>
+  mutate(STUDY_BIM23B065_MAD = 0) |>
+  arrange(id, time, desc(evid))
+sim_prl_coh <- as.data.frame(rxSolve(mod_prl, ev_prl_coh, returnType = "data.frame")) |>
+  left_join(prl_cohort[, c("id", "treatment")], by = "id") |>
+  mutate(clock = 6 + time - 24)
+```
+
+```{r prl-cohort-plot, fig.cap = "Simulated serum PRL (with residual error) over clock time: median and 10th-90th percentiles; compare the shape with the pcVPC of Online Resource 5."}
+sim_prl_coh |>
+  group_by(treatment, clock) |>
+  summarise(
+    p10 = stats::quantile(sim, 0.1), p50 = stats::median(sim), p90 = stats::quantile(sim, 0.9),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(clock, p50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), alpha = 0.2, colour = NA) +
+  geom_line() +
+  labs(x = "Clock time (h)", y = "PRL (ng/mL)", colour = NULL, fill = NULL) +
+  theme_bw()
+```
+
+```{r prl-cohort-check}
+# The cohort median at the 08:00 dose time sits near the typical value (9.77
+# ng/mL); the 0.8 mg median nadir is far below the placebo median.
+med_by <- sim_prl_coh |>
+  group_by(treatment, time) |>
+  summarise(med = stats::median(prolactin), .groups = "drop")
+med_dose <- med_by$med[med_by$treatment == "Placebo" & abs(med_by$time - 26) < 1e-8]
+nadir_08 <- min(med_by$med[med_by$treatment == "0.8 mg" & med_by$time >= 26 & med_by$time <= 34])
+c(placebo_median_at_dose = med_dose, median_nadir_0.8mg = nadir_08)
+stopifnot(abs(med_dose / 9.77 - 1) < 0.15, nadir_08 < 0.6 * med_dose)
+```
+
+## Growth hormone: placebo subjects on two occasions
+
+Pulse times are an input to the GH model. To mimic deconvolution output, each
+subject-occasion here gets pulses whose intervals are log-normal with the
+placebo median of 74 min and an interquartile range of 44-160 min (Results),
+capped at 14 pulses per 12-h occasion. The two occasions mirror the MAD design
+(day 7 at 144-156 h and day 12 at 264-276 h after the first dose), so every
+pulse amplitude and the between-occasion effects on kel and pulse width are
+redrawn on the second occasion.
+
+```{r gh-cohort}
+rxode2::rxSetSeed(20200619)
+n_gh <- 100
+sdlog_int <- (log(160) - log(44)) / (2 * stats::qnorm(0.75))
+draw_pulses <- function(start, end) {
+  tt <- start - stats::runif(1, 0, 74 / 60)
+  out <- numeric(0)
+  repeat {
+    tt <- tt + stats::rlnorm(1, log(74 / 60), sdlog_int)
+    if (tt > end || length(out) == 14) break
+    out <- c(out, tt)
+  }
+  out
+}
+occasions <- tibble::tibble(OCC = 1:2, start = c(143, 263), end = c(155, 275))
+ev_gh_coh <- bind_rows(lapply(seq_len(n_gh), function(i) {
+  bind_rows(lapply(seq_len(nrow(occasions)), function(k) {
+    o <- occasions[k, ]
+    data.frame(
+      id = i, time = seq(o$start, o$end, by = 1 / 3), amt = 0, evid = 0,
+      cmt = "growth_hormone", OCC = o$OCC
+    ) |>
+      bind_cols(as.data.frame(pulse_slots(draw_pulses(o$start, o$end))))
+  }))
+})) |>
+  mutate(BMI = 23.3, STUDY_BIM23B065_MAD = 1)
+
+sim_gh_coh <- as.data.frame(rxSolve(mod_gh, ev_gh_coh, returnType = "data.frame"))
+
+# Every occasion-nested eta is drawn once per subject and occasion.
+nlmixr2lib:::assertDrawsPerLevel(
+  sim_gh_coh,
+  eta = c(
+    "etaiov_lkel_growth_hormone", "etaiov_lpulse_width_growth_hormone",
+    "etalamp_growth_hormone_t1", "etalamp_growth_hormone_t2", "etalamp_growth_hormone_t3",
+    "etalamp_growth_hormone_t4", "etalamp_growth_hormone_t5", "etalamp_growth_hormone_t6",
+    "etalamp_growth_hormone_t7", "etalamp_growth_hormone_t8", "etalamp_growth_hormone_t9",
+    "etalamp_growth_hormone_t10", "etalamp_growth_hormone_t11", "etalamp_growth_hormone_t12",
+    "etalamp_growth_hormone_t13", "etalamp_growth_hormone_t14"
+  ),
+  by = "OCC"
+)
+```
+
+```{r gh-cohort-plot, fig.cap = "Simulated individual GH profiles of six placebo subjects on day 7 (compare Figure 1a of van Esdonk 2020). Dotted line: LLOQ 0.05 ng/mL."}
+sim_gh_coh |>
+  filter(id <= 6, OCC == 1) |>
+  ggplot(aes(time - 144, sim)) +
+  geom_line(colour = "darkorange") +
+  geom_hline(yintercept = 0.05, linetype = "dotted") +
+  facet_wrap(~id, labeller = label_both) +
+  labs(x = "Time after the day-7 dose time (h)", y = "GH (ng/mL)") +
+  theme_bw()
+```
+
+```{r gh-cohort-check}
+blq <- mean(sim_gh_coh$sim < 0.05)
+subj_median <- sim_gh_coh |>
+  group_by(id, OCC) |>
+  summarise(med = stats::median(sim), .groups = "drop")
+c(fraction_below_lloq = blq, median_of_subject_medians = stats::median(subj_median$med))
+# The paper reports 20% of placebo GH observations below the LLOQ.
+stopifnot(blq > 0.05, blq < 0.40)
+```
+
+The simulated fraction below the LLOQ is of the same order as the 20% the paper
+reports for placebo subjects. The paper set those observations to the LLOQ
+during fitting, which it notes may overestimate the basal GH level.
+
+# Cumulative-exposure inhibition of prolactin synthesis
+
+In the MAD part the model lowers PRL synthesis by
+`I = slope * AUC / (1 + slope * AUC)`, with `AUC` the cumulative BIM23B065
+exposure. The Results give the exposure in mg*h/L. The control stream integrates
+the plasma concentration, whose units are ug/L in a dataset dosed in ug, so a
+literal reading would give an exposure in ug*h/L and a slope 1000 times
+steeper. The two readings differ greatly, so they are compared here against
+Online Resource 4B, which shows the population predictions of the final model
+for the MAD cohorts. In that figure the predictions run from about 3 to about
+11 ng/mL in all three MAD cohorts.
+
+The up-titration doses of the MAD part are not reported, so every dose here is
+the target dose from day 1. This slightly overstates the cumulative exposure.
+
+```{r mad-tolerance}
+mad_arms <- tibble::tribble(
+  ~id, ~arm,          ~amt, ~bid,
+  1,   "1.2 mg q.d.", 1200, FALSE,
+  2,   "0.8 mg b.i.d.", 800, TRUE,
+  3,   "1.0 mg b.i.d.", 1000, TRUE
+)
+ev_mad <- bind_rows(lapply(seq_len(nrow(mad_arms)), function(i) {
+  a <- mad_arms[i, ]
+  dose_t <- 26 + 24 * (0:12)
+  if (a$bid) dose_t <- sort(c(dose_t, dose_t + 8))
+  bind_rows(
+    data.frame(id = a$id, time = dose_t, amt = a$amt, evid = 1, cmt = "depot"),
+    data.frame(id = a$id, time = seq(0, 316, by = 0.25), amt = 0, evid = 0, cmt = "prolactin")
+  )
+})) |>
+  mutate(BMI = 23.31, STUDY_BIM23B065_MAD = 1) |>
+  arrange(id, time, desc(evid))
+
+readings <- list(
+  "mg*h/L (packaged)" = prl_typ,
+  "ug*h/L (control stream literal)" = suppressMessages(rxode2::ini(prl_typ, slope_tol_prl = 2730)),
+  "no synthesis inhibition" = suppressMessages(rxode2::ini(prl_typ, slope_tol_prl = 0))
+)
+# Sampling windows: 1 h before to 11 h after the day-7 (t = 170 h) and day-12
+# (t = 290 h) morning doses.
+mad_tab <- bind_rows(lapply(names(readings), function(nm) {
+  s <- solve_typical(readings[[nm]], ev_mad) |>
+    left_join(mad_arms[, c("id", "arm")], by = "id")
+  s$day <- ifelse(s$time >= 169 & s$time <= 181, "day 7",
+    ifelse(s$time >= 289 & s$time <= 301, "day 12", NA)
+  )
+  s |>
+    filter(!is.na(day)) |>
+    group_by(arm, day) |>
+    summarise(min = min(prolactin), max = max(prolactin), .groups = "drop") |>
+    mutate(reading = nm)
+}))
+mad_tab |>
+  mutate(range = sprintf("%.1f-%.1f", min, max)) |>
+  select(reading, arm, day, range) |>
+  tidyr::pivot_wider(names_from = day, values_from = range) |>
+  select(reading, arm, `day 7`, `day 12`) |>
+  dplyr::rename("Exposure units of the slope" = reading, "Cohort" = arm) |>
+  knitr::kable(caption = "Typical PRL range (ng/mL) in the MAD sampling windows under each reading of the slope (Online Resource 4B: about 3-11 ng/mL).")
+
+pkg <- mad_tab[mad_tab$reading == "mg*h/L (packaged)", ]
+lit <- mad_tab[mad_tab$reading == "ug*h/L (control stream literal)", ]
+stopifnot(
+  all(pkg$min > 2), all(pkg$max > 7.5),
+  all(lit$max < 4)
+)
+```
+
+Under the literal control-stream reading the lactotroph pool empties within days
+and typical PRL stays below about 3 ng/mL from day 7 onwards. That is far below
+Online Resource 4B. The mg*h/L reading leaves PRL in the 2.4-10 ng/mL range and
+lowers the evening peak from day 7 to day 12, which matches the reduction the
+paper describes. The packaged model therefore uses the mg*h/L reading.
+
+# Assumptions and deviations
+
+- **PK embedded from van Esdonk 2019.** The PD fits used individual post-hoc PK
+  parameters. Here the population PK model of van Esdonk 2019 (Table 2, with its
+  IIV and residual error) is embedded in both files so they can be simulated from
+  doses. The units (doses in ug, Vmax 0.0788 mg/h = 78.8 ug/h, KM in ug/L) are
+  confirmed by Figure 5a. The table and the control stream do not say whether the
+  ka IIV multiplies the BMI-adjusted ka or only the intercept; it multiplies the
+  whole ka here. The metabolite is formed mass-for-mass (no molecular-weight
+  conversion), as in the control stream.
+- **GH effect compartment driven by concentration.** The control stream drives
+  the effect compartment with the central AMOUNT (`DADT(9) = KE0*A(2) -
+  KE0*A(9)`), but Table 1 and the text give EC50 = 0.609 ug/L, a concentration.
+  The amount-driven form makes the drug effect about twice as strong as Figure 5c
+  shows, so the effect compartment here follows the plasma concentration, which
+  reproduces Figure 5c.
+- **GH pulse input.** The model takes up to 14 pulse centre times per occasion
+  as covariates `GH_PULSE_T1` .. `GH_PULSE_T14`, as the control stream does
+  (`Loc1`..`Loc14`), and gives every pulse slot its own amplitude eta (variance
+  3.46) that is redrawn on each occasion. The control stream gives occasion 2 at
+  most 9 pulse etas; all 14 slots are available on every occasion here. The
+  control stream also adds two pulses at fixed times just before the day-7 and
+  day-12 records (THETA(6) = 143 h, THETA(7) = 263 h, flags MADFLAG1/MADFLAG2,
+  with their own etas whose variances are not reported). They are not separate
+  parameters here; pass such pulses through a free slot. The control stream
+  assigns the second of them to `RINMAD1` (`IF(MADFLAG2.EQ.1) RINMAD1 = ...`),
+  which overwrites the first pulse when both flags are set; this appears to be a
+  typing error and has no counterpart here.
+- **GH structural parameters.** The Methods say the placebo population
+  parameters and variances were held at the placebo estimates while the drug
+  effect was fitted (Table 1 footnote a). The control stream lists THETA(1)-(4)
+  and their variances without FIX, so they are not marked fixed here; only the
+  Hill coefficient (FIX 1), the between-occasion variances and the inter-pulse
+  amplitude variance, which the control stream fixes, are.
+- **Extra initial GH.** The control stream estimates an extra initial GH amount
+  for SAD records (THETA(5) = 0.0544, omega2 0.797) that Table 1 does not list;
+  it is kept as `lc0_growth_hormone` and switched off when
+  `STUDY_BIM23B065_MAD = 1`. Figure 5c starts GH at the basal level; the
+  replication above includes the extra amount, which has decayed before the
+  first post-dose pulse.
+- **Cumulative-exposure units.** The slope of the PRL synthesis inhibition is
+  applied to the exposure in mg*h/L (Results text) rather than the ug*h/L the
+  control stream would integrate in a ug-dosed dataset; see the comparison with
+  Online Resource 4B above.
+- **PRL variances.** The IIV and residual variances use the control-stream
+  values (0.0675, 0.566, 0.868, 0.0493), of which Table 2 prints rounded
+  versions (0.068, 0.57, 0.87, 0.049).
+- **Time origin of the PRL model.** Hours after 06:00, with a 24-h
+  initialization day before the first sampled dose, as in the source. The pool
+  and serum PRL start at their non-circadian steady state.
+- **Unreported inputs in the simulations above.** The MAD up-titration doses
+  are not reported (target dose used throughout). Pulse times for the stochastic
+  GH cohort are synthetic (log-normal intervals matching the reported median and
+  interquartile range).

@@ -1,0 +1,327 @@
+---
+title: "Procainamide + NAPA whole-body PBPK in rats (Balla 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Procainamide + NAPA whole-body PBPK in rats (Balla 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Balla_2021_procainamide_rat_pbpk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Balla_2021_procainamide_rat_pbpk"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics13081133>
+* Supplement (ADAPT 5 model code): <https://www.mdpi.com/article/10.3390/pharmaceutics13081133/s1>
+
+Balla 2021 is a whole-body physiologically-based pharmacokinetic (PBPK) model
+for procainamide (PA) and its major active metabolite N-acetylprocainamide
+(NAPA) after a single 10 mg/kg intravenous bolus of PA hydrochloride to male
+Sprague-Dawley rats. PA and NAPA are organic-cation-transporter (rOCT) and
+multidrug-and-toxin-extrusion (rMATE1) substrates; the study measured how
+pre-treatment with 1alpha,25-dihydroxyvitamin D3 (1,25(OH)2D3) alters renal
+transporter expression and, in turn, the disposition of both compounds. The
+structural model (twelve perfusion-limited tissues per compound plus a
+semi-mechanistic kidney with basolateral uptake and apical efflux) is inherited
+from Yoon 2013 (the paper's reference 22); the only data-fitted quantity is a
+single overall active-uptake fold change, Ract, for the treated scenario.
+
+The packaged model carries the **vehicle-control** parameterization. The
+1,25(OH)2D3-treated scenario is reproduced below by overriding a small set of
+parameters with their treated-group values (Table 3 of the paper).
+
+# Population
+
+The pharmacokinetic study dosed `r readModelDb("Balla_2021_procainamide_rat_pbpk")()$population$n_subjects`
+rats per group (control and 1,25(OH)2D3-treated), 7-8 weeks old and 260-320 g,
+with 10 mg/kg PA hydrochloride intravenously through the femoral vein; plasma
+was sampled from 0 to 480 min (Methods 2.5, Table 1). A separate cohort
+(n = 7-9) collected urine to 24 h for cumulative-excretion profiles (Methods
+2.6, Figure 4), and a tissue-distribution cohort (n = 5) provided the
+steady-state tissue-to-plasma partition coefficients Kp,ss (Methods 2.7,
+Table 2). The physiological volumes and blood flows are those of a ~250 g rat
+(Yoon 2013).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Balla_2021_procainamide_rat_pbpk")()$population`).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source. The table
+below collects the key quantities; the full physiological constant set (flows,
+volumes, GFR sub-fractions) is transcribed verbatim from the Supplementary
+ADAPT 5 model code and reproduced as literals in the model body.
+
+| Equation / parameter | Control value | Source location |
+|----------------------|---------------|-----------------|
+| `ROCT` (Ract active-uptake fold change) | 1 (0.675 treated) | Table 3 footnote d; Eq A14 |
+| `RMATE` (rMATE1 apical-efflux fold change) | 1 (0.312 treated) | Table 3 footnote c |
+| `CLintL` (PA hepatic CLu,int) | 47.9 mL/min (25 treated) | Table 3, Non-Renal Elimination |
+| `FORM` (FNAPA) | 0.562 (0.845 treated) | Table 3, FNAPA |
+| `NCLintL` (NAPA hepatic CLu,int) | 4.04 mL/min | Table 3 |
+| `CLintKbase` / `NCLintKbase` (CLu,int,r) | 4.67 / 9.16 mL/min | Table 3, Semi-Mechanistic Kidney |
+| `KpL` / `NKpL` (liver Kp) | 1.44 / 9.62 | Table 3, Distribution (Kp) |
+| `KpB`,`KpH`,`KpG`,`KpS` (PA brain/heart/lung/spleen) | 0.3904 / 2.362 / 0.9077 / 2.027 | Table 3 (Kp,ss) |
+| `KpI`,`KpM`,`KpA`,`KpSk`,`KpBo` (predicted) | 4.87 / 3.93 / 0.721 / 2.96 / 1.96 | Table 3 (Predicted, ref 43) |
+| `fup` / `Nfup` | 0.87 / 0.688 | Table 3, Blood Binding |
+| `MW` / `NMW` | 235.325 / 277.362 g/mol | Table 3 |
+| `PP`,`PSin_pa`,`PSin_napa`,`SK` (renal permeability terms) | 3.1e-7 / 9e-7 / 3.91e-7 / 397000 | Supplementary ADAPT code (DIFFEQ) |
+| ODEs `d/dt(...)` (whole body + kidney) | n/a | Appendix A, Eqs A1-A23; Supplementary ADAPT code |
+
+# Simulation
+
+The model is deterministic (naive-pooled ADAPT fit): a single typical-value
+trajectory per scenario, with no between-subject variability. We dose 2500 ug
+(= 10 mg/kg for a ~250 g rat, the amount used in the Supplementary code) as an
+intravenous bolus into the venous-blood compartment, and reproduce the treated
+scenario by overriding the treated-group parameters.
+
+```{r simulate}
+mod <- rxode2::rxode2(readModelDb("Balla_2021_procainamide_rat_pbpk"))
+
+dose_amt <- 2500 # ug; 10 mg/kg for a ~250 g rat (Supplementary ADAPT code)
+MW <- 235.325
+NMW <- 277.362
+
+# Treated-group (1,25(OH)2D3) parameter overrides, Table 3 treatment column.
+trt_override <- c(
+  ROCT = 0.675, RMATE = 0.312, CLintL = 25, FORM = 0.845,
+  KpL = 0.649, NKpL = 7.25, KpB = 0.2861, NKpB = 0.2458,
+  KpH = 1.658, NKpH = 2.29, KpG = 0.9282, NKpG = 4.191,
+  KpS = 1.507, NKpS = 5.186
+)
+
+# One subject per scenario. The venous-blood output has a sharp sub-minute
+# mixing peak after the IV bolus, so the early grid must be dense for the
+# trapezoidal AUC to converge; the grid then coarsens over the terminal and
+# cumulative-urinary (to 24 h) windows.
+grid <- sort(unique(c(
+  seq(0, 5, by = 0.05),
+  seq(5, 60, by = 0.5),
+  seq(60, 1440, by = 4)
+)))
+make_events <- function() {
+  dplyr::bind_rows(
+    data.frame(time = 0, evid = 1L, amt = dose_amt, rate = 0, cmt = "venous", dvid = NA_integer_),
+    data.frame(time = grid, evid = 0L, amt = 0, rate = 0, cmt = "venous", dvid = 1L)
+  ) |>
+    dplyr::mutate(id = 1L)
+}
+ev <- make_events()
+
+sim_ctrl <- rxode2::rxSolve(mod, ev) |>
+  as.data.frame() |>
+  dplyr::mutate(scenario = "Control")
+sim_trt <- rxode2::rxSolve(mod, ev, params = trt_override) |>
+  as.data.frame() |>
+  dplyr::mutate(scenario = "1,25(OH)2D3")
+
+sim <- dplyr::bind_rows(sim_ctrl, sim_trt) |>
+  dplyr::mutate(
+    scenario = factor(scenario, levels = c("Control", "1,25(OH)2D3")),
+    # Cumulative urinary recovery as % of the (molar-equivalent) PA dose.
+    fe_pa = ae / dose_amt * 100,
+    fe_napa = ae_napa / (dose_amt * NMW / MW) * 100
+  )
+```
+
+# Replicate published figures
+
+## Figure 6A, 6B -- plasma concentration-time profiles
+
+```{r figure-6ab}
+# Replicates Figure 6A (PA) and 6B (NAPA) of Balla 2021: simulated venous-plasma
+# concentration over 0-480 min, control vs 1,25(OH)2D3-treated.
+sim |>
+  dplyr::filter(time <= 480, time > 0) |>
+  dplyr::select(time, scenario, PA = Cc, NAPA = Cc_napa) |>
+  tidyr::pivot_longer(c(PA, NAPA), names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(analyte = factor(analyte, levels = c("PA", "NAPA"))) |>
+  ggplot(aes(time, conc, colour = scenario)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~analyte, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time (min)", y = "Plasma concentration (ug/mL)", colour = NULL,
+    title = "Figure 6A/6B -- PA and NAPA plasma profiles",
+    caption = "Replicates Figure 6A,B of Balla 2021."
+  ) +
+  theme(legend.position = "top")
+```
+
+## Figure 6C, 6D -- cumulative urinary excretion
+
+```{r figure-6cd}
+# Replicates Figure 6C (PA) and 6D (NAPA): cumulative urinary recovery (% dose).
+sim |>
+  dplyr::select(time, scenario, PA = fe_pa, NAPA = fe_napa) |>
+  tidyr::pivot_longer(c(PA, NAPA), names_to = "analyte", values_to = "fe") |>
+  dplyr::mutate(analyte = factor(analyte, levels = c("PA", "NAPA"))) |>
+  ggplot(aes(time, fe, colour = scenario)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(
+    x = "Time (min)", y = "Cumulative urinary recovery (% of dose)", colour = NULL,
+    title = "Figure 6C/6D -- cumulative urinary excretion",
+    caption = "Replicates Figure 6C,D of Balla 2021."
+  ) +
+  theme(legend.position = "top")
+```
+
+# PKNCA validation
+
+Non-compartmental analysis of the simulated plasma profiles, one block per
+analyte, grouped by scenario so the results line up with Table 1 of the paper.
+The input filter is `!is.na(Cc)` only, and a time-zero row is guaranteed per
+subject.
+
+```{r pknca-pa}
+pa_conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id = 1L, scenario = as.character(scenario), time, Cc)
+pa_conc <- dplyr::bind_rows(
+  pa_conc,
+  pa_conc |> dplyr::distinct(id, scenario) |> dplyr::mutate(time = 0, Cc = dose_amt / (15.32 * 2 / 3))
+) |>
+  dplyr::distinct(id, scenario, time, .keep_all = TRUE) |>
+  dplyr::arrange(scenario, id, time)
+
+pa_dose <- sim |>
+  dplyr::distinct(scenario) |>
+  dplyr::mutate(id = 1L, time = 0, amt = dose_amt, scenario = as.character(scenario))
+
+pa_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(pa_conc, Cc ~ time | scenario + id),
+  PKNCA::PKNCAdose(pa_dose, amt ~ time | scenario + id),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, half.life = TRUE)
+))
+```
+
+```{r pknca-napa}
+napa_conc <- sim |>
+  dplyr::filter(!is.na(Cc_napa)) |>
+  dplyr::transmute(id = 1L, scenario = as.character(scenario), time, Cc = Cc_napa)
+napa_conc <- dplyr::bind_rows(
+  napa_conc,
+  napa_conc |> dplyr::distinct(id, scenario) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, scenario, time, .keep_all = TRUE) |>
+  dplyr::arrange(scenario, id, time)
+
+napa_dose <- pa_dose
+napa_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(napa_conc, Cc ~ time | scenario + id),
+  PKNCA::PKNCAdose(napa_dose, amt ~ time | scenario + id),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+))
+```
+
+## Comparison against published NCA (Table 1)
+
+```{r nca-compare-pa}
+pub_pa <- tibble::tribble(
+  ~scenario,      ~aucinf.obs, ~half.life,
+  "Control",      146.6,       52.01,
+  "1,25(OH)2D3",  208.5,       68.09
+)
+cmp_pa <- nlmixr2lib::ncaComparisonTable(
+  simulated = pa_nca, reference = pub_pa, by = "scenario",
+  units = c(aucinf.obs = "ug*min/mL", half.life = "min"), tolerance_pct = 25
+)
+knitr::kable(cmp_pa, caption = "PA: simulated vs. Table 1. * differs by >25%.")
+```
+
+```{r nca-compare-napa}
+pub_napa <- tibble::tribble(
+  ~scenario,      ~cmax,  ~tmax,  ~aucinf.obs, ~half.life,
+  "Control",      0.9958, 23.33,  196.7,       132.3,
+  "1,25(OH)2D3",  1.740,  16.67,  402.5,       151.6
+)
+cmp_napa <- nlmixr2lib::ncaComparisonTable(
+  simulated = napa_nca, reference = pub_napa, by = "scenario",
+  units = c(cmax = "ug/mL", tmax = "min", aucinf.obs = "ug*min/mL", half.life = "min"),
+  tolerance_pct = 25
+)
+knitr::kable(cmp_napa, caption = "NAPA: simulated vs. Table 1. * differs by >25%.")
+```
+
+The packaged model reproduces the observed exposures closely: PA AUC0-inf is
+within 0.3% of Table 1 in both scenarios, NAPA AUC0-inf within ~20%, and both
+half-lives within ~20%. The only starred (>25%) rows are NAPA Tmax, which the
+whole-body model places earlier (~6 min) than the sparse observed data (17-23
+min): the metabolite is formed in the liver and reaches venous blood quickly, so
+its predicted peak leads the observed one. This is a structural feature of the
+authors' model (whose predictions match the full profiles only to an absolute
+average fold error of 1.43-1.83, Section 3.7), not a transcription artefact, and
+is left as published rather than tuned. The direction of every 1,25(OH)2D3
+effect -- higher PA and NAPA exposure, lower PA renal recovery -- is reproduced.
+
+```{r sanity-checks}
+# Structural guards robust to the model's reported accuracy: the 1,25(OH)2D3
+# scenario raises PA and NAPA exposure and lowers PA urinary recovery relative
+# to control. These are deterministic (no RNG), so the bounds only need to be
+# loose enough to absorb numerical extrapolation.
+auc_pa <- as.data.frame(pa_nca)[as.data.frame(pa_nca)$PPTESTCD == "aucinf.obs", ]
+fe_pa_last <- sim |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(fe = max(fe_pa), .groups = "drop")
+stopifnot(
+  # PA exposure increases with 1,25(OH)2D3 (observed +42%, Table 1).
+  auc_pa$PPORRES[auc_pa$scenario == "1,25(OH)2D3"] >
+    auc_pa$PPORRES[auc_pa$scenario == "Control"],
+  # PA urinary recovery falls with 1,25(OH)2D3 (observed 20.1% -> 14.8%).
+  fe_pa_last$fe[fe_pa_last$scenario == "1,25(OH)2D3"] <
+    fe_pa_last$fe[fe_pa_last$scenario == "Control"],
+  # Control PA exposure is within a factor of two of the observed 146.6.
+  abs(log(auc_pa$PPORRES[auc_pa$scenario == "Control"] / 146.6)) < log(2)
+)
+```
+
+# Assumptions and deviations
+
+- **Vehicle-control parameterization is the default.** The packaged model holds
+  the control-group values (Table 3, Control column). The 1,25(OH)2D3-treated
+  scenario is reproduced by the `trt_override` parameter vector above (Table 3,
+  treatment column); the structure is identical between scenarios.
+- **Structure and constants from the authors' ADAPT code.** The whole-body and
+  semi-mechanistic-kidney ODEs and all physiological constants (cardiac output
+  80 mL/min and its tissue-flow fractions, tissue volumes, GFR sub-flows,
+  nephron sub-volumes, the renal permeability terms `PP`, `PSin_pa`,
+  `PSin_napa`, `SK`, and the `60` unit factor in the proximal-tubule uptake
+  clearance) are transcribed verbatim from the Supplementary ADAPT 5 model code,
+  which outranks the printed equations. The kidney partition coefficients
+  `KpK` / `NKpK` are computed inside the model from the active-uptake fold change
+  exactly as the code does (`PK/PP * KpKpass`), so both scenarios follow the
+  code's own formula; the small rounding differences versus the Table 3
+  kidney-Kp entries (e.g. treated PA 8.9 computed vs 10.7 tabulated) are the
+  paper's, not an added deviation.
+- **Renal-permeability terms sourced from the supplement, not the main text.**
+  `PP`, `PSin_pa`, `PSin_napa` and `SK` appear only in the Supplementary ADAPT
+  code's DIFFEQ block, not in Table 3; they are taken from there.
+- **No between-subject variability.** The model was fitted naive-pooled in ADAPT
+  (a single Ract estimate, CV 61.6%), so no eta parameters are identifiable and
+  none are encoded; the model is a typical-value prediction.
+- **Residual error nominal.** The ADAPT combined additive + proportional
+  variance-model parameters (sigma1, sigma2) are not reported in Balla 2021, so
+  each plasma output carries a nominal 10% proportional residual SD. It is not
+  used by the deterministic simulations here and should be replaced with a
+  measured value before any stochastic use.
+- **B/P ratio fixed at 1.** The model (and Table 3) sets the blood-to-plasma
+  ratio to 1 for both PA and NAPA, so venous-blood and plasma concentrations are
+  equal; blood states are reported as "whole blood" in the compartment metadata.
+- **Dose amount.** The example dose of 2500 ug is the amount used in the
+  Supplementary code (10 mg/kg for a ~250 g rat); no explicit PA-hydrochloride
+  salt correction is applied, matching the code. Urinary recovery is expressed
+  as a percentage of the PA dose (PA) and of its molar-equivalent NAPA mass
+  (NAPA), following the code's output equations.
+- No correction notice for Balla 2021 was found as of 2026-12-04.
