@@ -3818,6 +3818,8 @@ navbar:
         href: articles/Mo_2025_everolimus.html
       - text: "Everolimus (Park 2023)"
         href: articles/Park_2023_everolimus.html
+      - text: "Everolimus (Stein 2012)"
+        href: articles/Stein_2012_everolimus.html
       - text: "Everolimus (TerHeine 2018)"
         href: articles/TerHeine_2018_everolimus.html
       - text: "Everolimus (deWit 2016)"
@@ -14377,6 +14379,7 @@ articles:
   - articles/Steffens_2025_amikacin
   - articles/Steichert_2025_enalapril_enalaprilat_pediatric
   - articles/Steichert_2025_enalaprilat_angiotensin
+  - articles/Stein_2012_everolimus
   - articles/Stein_2018_mAb_nonlinear_PK
   - articles/Stein_2019_Tisagenlecleucel
   - articles/Stemkens_2024_clofazimine
