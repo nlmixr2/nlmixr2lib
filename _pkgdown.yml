@@ -5802,6 +5802,8 @@ navbar:
         href: articles/Jin_2022_lithium.html
       - text: "Lithium (Yuan 2021)"
         href: articles/Yuan_2021_lithium.html
+      - text: "Lithium pbpk (Horton 2012)"
+        href: articles/Horton_2012_lithium_pbpk.html
       - text: "LngIus52mg (Jensen 2023)"
         href: articles/Jensen_2023_lngIus52mg.html
       - text: "Lobaplatin (Cheng 2019)"
@@ -12759,6 +12761,7 @@ articles:
   - articles/Horita_2018_rifampicin
   - articles/Hornik_2019_methylprednisolone
   - articles/Hornik_2025_furosemide
+  - articles/Horton_2012_lithium_pbpk
   - articles/Hosawi_2026_hydroxyurea
   - articles/Hosey_2022_t2dm_growth
   - articles/Hosoi_2026_fluoroquinolones_elf_mouse
