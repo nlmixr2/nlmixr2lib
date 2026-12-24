@@ -6942,6 +6942,14 @@ The `depot_<route>` pattern distinguishes parallel dosing routes when a model ca
 - **Example models:** `Fan_2025_nb457trimer_mouse.R` (founding example), `Fan_2025_ibalizumab_mouse.R`, `Fan_2025_nb457trimer_human.R`, `Fan_2025_ibalizumab_human.R`, `Lindemalm_2005_cladribine.R` (alongside `depot_oral`).
 - **Notes:** A single-route subcutaneous model should keep the bare canonical `depot`; use `depot_sc` only when the model carries a second, explicitly named dosing route.
 
+### depot_vaginal (**canonical vaginal-mucosal application depot**)
+- **Type:** compartment
+- **Role:** Product-reservoir depot holding chemical resident in a product applied to the vaginal mucosa (a tampon), draining by first-order release across the mucosa into the systemic blood pool. Member of the `depot_<route>` family, naming the application route exactly as the `vagina` tissue entry anticipates ("a vaginally applied dose would go into a `depot_<site>` state"). Distinct from the `vagina` tissue compartment, which is the sampled mucosal tissue itself; `depot_vaginal` is the unabsorbed chemical still in the product. The vaginal mucosa is assigned a 10-fold higher permeability than vulvar skin, so this depot drains at `10 * Kp/l` where the vulvar `depot_td_<source>` depots drain at `Kp/l`.
+- **Source aliases:**
+  - `M_product_tampon` -- Lin 2025 (published R code, `PBTK_model`; `dM_product_tampon <- -10*K_p/l*M_product_tampon`).
+- **Example models:** `Lin_2025_pcymene_pbtk.R` (founding example) and the seven sibling `Lin_2025_<voc>_pbtk.R` VOC parameterisations.
+- **Notes:** Ratified by the maintainers with the Lin 2025 extraction (PMC12180445). Spelled-out route token (`vaginal`) matching the adjectival `depot_nasal` / `depot_buccal` spelling. The adjective form `depot_vaginal` is used rather than `depot_vagina` to parallel `depot_nasal`/`depot_buccal` and to keep it visually distinct from the `vagina` tissue canonical.
+
 ### depot_td (**canonical transdermal depot**)
 - **Type:** compartment
 - **Role:** Transdermal (patch) depot used in parallel-route popPK models, typically alongside `depot_oral` when one integrated model describes both a patch and an oral formulation feeding the same central compartment. The state holds the drug still resident in the *formulation reservoir* -- the patch matrix -- and is drained by a release rate constant into whatever absorption structure the paper puts between the patch and plasma (commonly a transit chain). It is therefore an unabsorbed-drug depot, not a skin *tissue* compartment: use the separately registered `skin` / `a_skin` / `vp_skin` canonicals for the perfused skin organ in a PBPK model, and `depot_td` for the drug that has not yet left the patch.
@@ -6965,6 +6973,38 @@ The `depot_<route>` pattern distinguishes parallel dosing routes when a model ca
   - `SSD2` -- Karrer 2018 (deposited deSolve code, "Skin surface depot PCPs").
 - **Example models:** `Karrer_2018_bisphenolA_pbpk.R` (founding example), `Karrer_2018_bisphenolS_pbpk.R`, `Karrer_2018_bisphenolF_pbpk.R`, `Karrer_2018_bisphenolAF_pbpk.R`.
 - **Notes:** See `depot_td_thermalpaper`. Spelled-out source qualifier (`personalcare`, not `pcp`) per the maintainers' standing preference to spell canonical tokens out.
+
+### depot_td_pad (**canonical transdermal skin-surface depot, menstrual-pad source**)
+- **Type:** compartment
+- **Role:** Skin-surface (vulvar) reservoir holding the volatile organic compound resident in a menstrual pad, draining by first-order penetration across the skin at `Kp/l` into the systemic blood pool. Member of the `depot_td_<source>` sub-family of `depot_td`.
+- **Source aliases:**
+  - `M_product_pad` -- Lin 2025 (published R code, `PBTK_model`; `dM_product_pad <- -K_p/l*M_product_pad`).
+- **Example models:** `Lin_2025_pcymene_pbtk.R` (founding example) and the seven sibling `Lin_2025_<voc>_pbtk.R` VOC parameterisations.
+- **Notes:** Registered alongside `depot_td_wash`, `depot_td_wipe` and `depot_td_moisturizer` (Lin 2025, PMC12180445) because the four vulvar feminine-hygiene products cannot be collapsed into one state: they carry different per-use amounts and different use schedules (pad and wipe are replaced every 4 h, wash is washed off after 6 min, moisturizer stays on for 23.9 h). The vaginal-mucosal tampon reservoir is the separate `depot_vaginal` (10-fold permeability). Source-named form preferred over a numbered depot, matching `depot_td_thermalpaper` / `depot_td_personalcare`.
+
+### depot_td_wash (**canonical transdermal skin-surface depot, feminine-wash source**)
+- **Type:** compartment
+- **Role:** Skin-surface (vulvar) reservoir holding the volatile organic compound resident in a feminine wash, draining by first-order penetration across the skin at `Kp/l`. Short contact (washed off after 6 min, then the depot is reset to zero). Member of the `depot_td_<source>` sub-family of `depot_td`.
+- **Source aliases:**
+  - `M_product_wash` -- Lin 2025 (published R code, `PBTK_model`; `dM_product_wash <- -K_p/l*M_product_wash`).
+- **Example models:** `Lin_2025_pcymene_pbtk.R` (founding example) and the seven sibling `Lin_2025_<voc>_pbtk.R` VOC parameterisations.
+- **Notes:** See `depot_td_pad`.
+
+### depot_td_wipe (**canonical transdermal skin-surface depot, feminine-wipe source**)
+- **Type:** compartment
+- **Role:** Skin-surface (vulvar) reservoir holding the volatile organic compound resident in a feminine wipe residue, draining by first-order penetration across the skin at `Kp/l`. Replaced every 4 h across all 28 days. Member of the `depot_td_<source>` sub-family of `depot_td`.
+- **Source aliases:**
+  - `M_product_wipe` -- Lin 2025 (published R code, `PBTK_model`; `dM_product_wipe <- -K_p/l*M_product_wipe`).
+- **Example models:** `Lin_2025_pcymene_pbtk.R` (founding example) and the seven sibling `Lin_2025_<voc>_pbtk.R` VOC parameterisations.
+- **Notes:** See `depot_td_pad`.
+
+### depot_td_moisturizer (**canonical transdermal skin-surface depot, feminine-moisturizer source**)
+- **Type:** compartment
+- **Role:** Skin-surface (vulvar) reservoir holding the volatile organic compound resident in a feminine moisturizer, draining by first-order penetration across the skin at `Kp/l`. Remains on the skin for 23.9 h without a 4-h reset. Member of the `depot_td_<source>` sub-family of `depot_td`.
+- **Source aliases:**
+  - `M_product_moisturizer` -- Lin 2025 (published R code, `PBTK_model`; `dM_product_moisturizer <- -K_p/l*M_product_moisturizer`).
+- **Example models:** `Lin_2025_pcymene_pbtk.R` (founding example) and the seven sibling `Lin_2025_<voc>_pbtk.R` VOC parameterisations.
+- **Notes:** See `depot_td_pad`.
 
 ---
 
