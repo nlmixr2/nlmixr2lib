@@ -1,0 +1,655 @@
+---
+title: "mRNA COVID-19 booster binding-antibody kinetics (Ponce 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{mRNA COVID-19 booster binding-antibody kinetics (Ponce 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Ponce et al. (2025) modelled binding IgG and IgA antibodies against the
+wild-type (WT, ancestral) and Omicron BA.1 SARS-CoV-2 spike proteins for one
+year after a third-dose mRNA booster (BNT162b2 or mRNA-1273). Each of the four
+antibody read-outs was fitted as its own nonlinear mixed-effects model in
+Monolix 2023R1, with the same structure and its own covariate model, so the
+package carries four models:
+
+* `Ponce_2025_covid19Vaccine_wtIgG` -- WT IgG (Supporting Table S1)
+* `Ponce_2025_covid19Vaccine_wtIgA` -- WT IgA (Supporting Table S2)
+* `Ponce_2025_covid19Vaccine_ba1IgG` -- BA.1 IgG (Supporting Table S3)
+* `Ponce_2025_covid19Vaccine_ba1IgA` -- BA.1 IgA (Supporting Table S4)
+
+The response `A(t)` starts at `A0` on the booster day, grows at rate `k1` for
+`phi = 21` days, then decays at `k2`. After a breakthrough infection at day
+`tau_i` it grows at `k3` for another 21 days and then decays at `k4`
+(Equation 1); a subject who stays uninfected remains in the `k2` phase
+(Equation 2).
+
+```{r model-load}
+stems <- c(
+  wtIgG = "Ponce_2025_covid19Vaccine_wtIgG",
+  wtIgA = "Ponce_2025_covid19Vaccine_wtIgA",
+  ba1IgG = "Ponce_2025_covid19Vaccine_ba1IgG",
+  ba1IgA = "Ponce_2025_covid19Vaccine_ba1IgA"
+)
+isotype_label <- c(wtIgG = "WT IgG", wtIgA = "WT IgA", ba1IgG = "BA.1 IgG", ba1IgA = "BA.1 IgA")
+mods <- lapply(stems, function(s) rxode2::rxode(readModelDb(s)))
+```
+
+* Citation: `r mods$wtIgG$reference`
+* Article: <https://doi.org/10.1002/jmv.70521>
+* Correction (author list and affiliations only, no model content):
+  <https://doi.org/10.1002/jmv.70590>
+* Monolix result folders deposited by the authors:
+  <https://github.com/SherryYuqianWang/Antibody>
+
+# Population
+
+The models were fitted to 86 adults in Singapore from the PRIBIVAC randomized,
+subject-blinded booster trial, all infection-naive after a two-dose BNT162b2
+primary series, who received a BNT162b2 (n = 43) or mRNA-1273 (n = 43) booster
+between October and December 2021. Age was 21 to 84 years (median 54.5; 39
+subjects, 45.3%, aged 60 or older); 48 (55.8%) were female and 77 (89.5%)
+Chinese. Plasma was sampled on the booster day and 28, 180 and 360 days later.
+Breakthrough infections (confirmed by anti-nucleocapsid serology) occurred in
+59 subjects: 29 between day 28 and day 180 ("early") and 30 between day 180 and
+day 360 ("late"); 27 stayed uninfected (Table 1 and Methods of Ponce 2025).
+
+Antibody binding is the percentage of spike-expressing (GFP-positive) cells
+that were also positive for IgG or IgA in an S protein flow-based assay, so all
+four outputs are on a 0-100 % scale.
+
+```{r population}
+str(mods$wtIgG$population)
+```
+
+# Source trace
+
+All four models share the structure; their parameter values come from the
+authors' deposited Monolix `populationParameters.txt` files, which hold the
+unrounded final estimates that Supporting Tables S1-S4 print rounded.
+
+| Element | Source | Notes |
+|---|---|---|
+| Piecewise ODE (`kgrow_vacc`, `kwane_vacc`, `kgrow_inf`, `kwane_inf`) | Equations 1 and 2; Figure 1B | `k1`, `k2`, `k3`, `k4` in the paper |
+| `tpeak` = 21 days, fixed | Methods ('phi, was fixed at 21 days') | |
+| `rbase` (A0) | Tables S1-S4 row 'Median of fixed effects'; deposit `A0_pop` | |
+| `lkgrow_vacc`, `lkwane_vacc`, `lkgrow_inf`, `lkwane_inf` | Tables S1-S4; deposit `k1_pop` ... `k4_pop` | |
+| Covariate effects `e_<covariate>_<parameter>` | Tables S1-S4 'Covariate effects', footnote c; deposit `beta_*` | Additive on the log scale |
+| IIV SDs | Tables S1-S4 'Standard deviation of random effects'; deposit `omega_*` | Variance = SD^2 |
+| A0-k1 correlation | Deposit `corr_k1_A0` only | Not printed in Tables S1-S4 |
+| WT IgG residual error: constant `a` | Table S1 footnote e; deposit `a` | `add(addSd)` |
+| WT IgA, BA.1 IgA residual error: proportional `b` | Tables S2, S4 footnote e; deposit `b` | `prop(propSd)` |
+| BA.1 IgG residual error: combined `a + b f` | Table S3 footnote e; deposit `a`, `b`; Monolix `combined1` | `add + prop + combined1()` |
+
+Covariates retained in each final model (Tables S1-S4; Monolix project
+files):
+
+| Model | A0 | k1 | k2 | k3 | k4 |
+|---|---|---|---|---|---|
+| WT IgG | -- | late, uninfected | BNT162b2 | late, BNT162b2 | BNT162b2 |
+| WT IgA | BNT162b2 | BNT162b2 | BNT162b2 | late, BNT162b2 | BNT162b2 |
+| BA.1 IgG | -- | late, uninfected | BNT162b2 | late, BNT162b2, male, age >= 60 | -- |
+| BA.1 IgA | -- | late, uninfected | BNT162b2 | late, male, age >= 60 | male |
+
+```{r ini-tables}
+for (s in names(mods)) {
+  cat("\n", isotype_label[[s]], "\n")
+  print(mods[[s]]$iniDf[, c("name", "est", "fix")], row.names = FALSE)
+}
+```
+
+# Scenario grid
+
+The covariates are the booster product (`TRT_TOZINAMERAN`: 1 = BNT162b2,
+0 = mRNA-1273), the infection stratum (`SARS_INFECTION_LATE`,
+`SARS_UNINFECTED`; both 0 = early infection), the infection day
+(`T_INFECTION`), sex (`SEXF`) and age group (`AGE_GE60`). Following Figure 3
+of the paper, the infection day is set to the group means, day 112 for early
+and day 264 for late infection.
+
+```{r scenario-helpers}
+obs_times <- sort(unique(c(seq(0, 360, by = 2), 21, 28, 112, 133, 180, 264, 285, 360)))
+
+infection_strata <- tibble::tibble(
+  infection = factor(c("Early infection", "Late infection", "Uninfected"),
+    levels = c("Early infection", "Late infection", "Uninfected")
+  ),
+  SARS_INFECTION_LATE = c(0, 1, 0),
+  SARS_UNINFECTED = c(0, 0, 1),
+  T_INFECTION = c(112, 264, 0)
+)
+
+# One observation record per time on the antibody state; the response is
+# returned as the algebraic output ab_binding.
+make_events <- function(subjects) {
+  subjects |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0, cmt = "antibody", amt = 0) |>
+    arrange(id, time)
+}
+```
+
+# Typical-value trajectories against the closed form
+
+The ODE is piecewise linear in `A`, so the solution has a closed form. With
+the random effects zeroed, the solved trajectory must equal it; both sides use
+the same individual rates (read back from the solve), so the only difference
+is numerical error and the bound is tight.
+
+```{r closed-form}
+closed_form <- function(t, a0, k1, k2, k3, k4, tinf, uninf, tp = 21) {
+  a_peak <- a0 * exp(k1 * tp)
+  a_vacc <- ifelse(t <= tp, a0 * exp(k1 * t), a_peak * exp(-k2 * (t - tp)))
+  a_inf <- a_peak * exp(-k2 * (tinf - tp))
+  a_inf_peak <- a_inf * exp(k3 * tp)
+  a_post <- ifelse(
+    t <= tinf + tp,
+    a_inf * exp(k3 * (t - tinf)),
+    a_inf_peak * exp(-k4 * (t - tinf - tp))
+  )
+  ifelse(uninf == 1 | t <= tinf, a_vacc, a_post)
+}
+
+typical_subjects <- tidyr::crossing(
+  infection_strata,
+  TRT_TOZINAMERAN = c(0, 1),
+  SEXF = c(0, 1),
+  AGE_GE60 = c(0, 1)
+) |>
+  mutate(id = dplyr::row_number())
+
+typical <- dplyr::bind_rows(lapply(names(mods), function(s) {
+  sim <- rxode2::rxSolve(
+    rxode2::zeroRe(mods[[s]]),
+    events = make_events(typical_subjects),
+    keep = c("infection", "TRT_TOZINAMERAN", "SEXF", "AGE_GE60", "T_INFECTION", "SARS_UNINFECTED"),
+    returnType = "data.frame"
+  )
+  sim$model <- s
+  sim
+}))
+
+typical <- typical |>
+  mutate(
+    closed = closed_form(
+      time, rbase, kgrow_vacc, kwane_vacc, kgrow_inf, kwane_inf,
+      T_INFECTION, SARS_UNINFECTED
+    ),
+    rel_err = (ab_binding - closed) / closed
+  )
+
+closed_check <- typical |>
+  group_by(model) |>
+  summarise(max_abs_rel_err = max(abs(rel_err)), .groups = "drop")
+knitr::kable(closed_check, digits = 8)
+
+stopifnot(
+  !anyNA(typical$ab_binding),
+  all(closed_check$max_abs_rel_err < 1e-4)
+)
+```
+
+The typical values reproduce the turning points read off Figure 3A (reference
+subject: male, under 60 years): for example the WT IgG response with an
+mRNA-1273 booster rises from 19.3 % to about 47 % by day 21, is close to 45 %
+at the day-112 infection and settles near 54 % after the infection boost.
+
+```{r typical-points}
+typical_points <- typical |>
+  filter(SEXF == 0, AGE_GE60 == 0, time %in% c(0, 21, 28, 112, 133, 180, 264, 285, 360)) |>
+  mutate(
+    isotype = isotype_label[model],
+    booster = ifelse(TRT_TOZINAMERAN == 1, "BNT162b2", "mRNA-1273")
+  ) |>
+  select(isotype, booster, infection, time, ab_binding) |>
+  tidyr::pivot_wider(names_from = time, values_from = ab_binding, names_prefix = "day ")
+knitr::kable(typical_points, digits = 1)
+
+wt_igg_early_mod <- typical |>
+  filter(model == "wtIgG", TRT_TOZINAMERAN == 0, infection == "Early infection", SEXF == 0, AGE_GE60 == 0)
+stopifnot(
+  abs(wt_igg_early_mod$ab_binding[wt_igg_early_mod$time == 0] - 19.3) < 0.05,
+  abs(wt_igg_early_mod$ab_binding[wt_igg_early_mod$time == 21] - 46.9) < 0.1,
+  abs(wt_igg_early_mod$ab_binding[wt_igg_early_mod$time == 360] - 53.5) < 0.5
+)
+```
+
+# Individual predictions against the deposited Monolix fit
+
+The authors' deposit includes each subject's estimated individual parameters
+(`estimatedIndividualParameters.txt`, SAEM estimates) and Monolix's individual
+predictions from them (`predictions.txt`, column `indivPred_SAEM`). Solving the
+packaged models with those parameters (one early-infected, one late-infected
+and one uninfected subject per antibody, the first of each in the deposit)
+must reproduce Monolix's predictions. This checks the switching structure of
+Equations 1 and 2, including when the infection boost starts, against the
+fitted Monolix model itself. The individual parameters are supplied as the
+model's log-scale typical values with every covariate effect set to zero and
+the random effects zeroed.
+
+```{r monolix-individual}
+# Spliced from the deposited Monolix result folders (r11_wt_igg_03,
+# r11_wt_iga_07, r11_ba1_igg_14, r11_ba1_iga_03); subject codes replaced by
+# sequence numbers.
+kat_params <- tibble::tribble(
+  ~model, ~subject, ~group, ~T_INFECTION, ~infected, ~A0, ~k1, ~k2, ~k3, ~k4,
+  "wtIgG", "wtIgG_1", "Early", 126, 1, 19.7382, 0.0458427, 0.000407021, 0.00819335, 5.06639e-06,
+  "wtIgG", "wtIgG_2", "Late", 196, 1, 25.2943, 0.0324367, 0.000446705, 0.0133766, 4.74503e-06,
+  "wtIgG", "wtIgG_3", "Uninfected", 0, 0, 18.1765, 0.0458047, 0.00060699, 0.0182356, 4.90676e-06,
+  "wtIgA", "wtIgA_1", "Early", 126, 1, 0.897892, 0.18557, 0.00171957, 0.0226945, 0.000665562,
+  "wtIgA", "wtIgA_2", "Late", 196, 1, 15.2107, 0.0592173, 0.00288444, 0.0370469, 0.000693781,
+  "wtIgA", "wtIgA_3", "Uninfected", 0, 0, 10.9229, 0.0700037, 0.0028615, 0.0733283, 0.000687639,
+  "ba1IgG", "ba1IgG_1", "Early", 126, 1, 6.79997, 0.0941011, 0.00144892, 0.0147355, 3.26958e-05,
+  "ba1IgG", "ba1IgG_2", "Late", 196, 1, 5.07629, 0.090256, 0.00241397, 0.0289675, 3.12906e-05,
+  "ba1IgG", "ba1IgG_3", "Uninfected", 0, 0, 8.67547, 0.081158, 0.0030254, 0.0728813, 5.62637e-05,
+  "ba1IgA", "ba1IgA_1", "Early", 126, 1, 1.00798, 0.149475, 0.00521731, 0.0689942, 0.00395382,
+  "ba1IgA", "ba1IgA_2", "Late", 196, 1, 4.01664, 0.0821477, 0.00731601, 0.12653, 0.00221331,
+  "ba1IgA", "ba1IgA_3", "Uninfected", 0, 0, 1.24164, 0.142248, 0.00951885, 0.455454, 0.00419569
+)
+kat_monolix <- tibble::tribble(
+  ~subject, ~time, ~monolix_ipred,
+  "wtIgG_1", 0, 19.7382,
+  "wtIgG_1", 28, 52.2157,
+  "wtIgG_1", 180, 59.6332,
+  "wtIgG_1", 360, 59.5789,
+  "wtIgG_2", 0, 25.2943,
+  "wtIgG_2", 28, 50.7685,
+  "wtIgG_2", 180, 47.4434,
+  "wtIgG_2", 360, 62.6112,
+  "wtIgG_3", 0, 18.1765,
+  "wtIgG_3", 28, 48.0196,
+  "wtIgG_3", 180, 43.7938,
+  "wtIgG_3", 360, 39.2667,
+  "wtIgA_1", 0, 0.897892,
+  "wtIgA_1", 28, 43.9489,
+  "wtIgA_1", 180, 57.5583,
+  "wtIgA_1", 360, 51.067,
+  "wtIgA_2", 0, 15.2107,
+  "wtIgA_2", 28, 51.7816,
+  "wtIgA_2", 180, 33.4039,
+  "wtIgA_2", 360, 62.7913,
+  "wtIgA_3", 0, 10.9229,
+  "wtIgA_3", 28, 46.8951,
+  "wtIgA_3", 180, 30.3582,
+  "wtIgA_3", 360, 18.1464,
+  "ba1IgG_1", 0, 6.79997,
+  "ba1IgG_1", 28, 47.9316,
+  "ba1IgG_1", 180, 56.2296,
+  "ba1IgG_1", 360, 55.8998,
+  "ba1IgG_2", 0, 5.07629,
+  "ba1IgG_2", 28, 33.1168,
+  "ba1IgG_2", 180, 22.945,
+  "ba1IgG_2", 360, 40.1307,
+  "ba1IgG_3", 0, 8.67547,
+  "ba1IgG_3", 28, 46.9851,
+  "ba1IgG_3", 180, 29.6777,
+  "ba1IgG_3", 360, 17.2241,
+  "ba1IgA_1", 0, 1.00798,
+  "ba1IgA_1", 28, 22.5103,
+  "ba1IgA_1", 180, 50.7093,
+  "ba1IgA_1", 360, 24.9048,
+  "ba1IgA_2", 0, 4.01664,
+  "ba1IgA_2", 28, 21.5491,
+  "ba1IgA_2", 180, 7.09517,
+  "ba1IgA_2", 360, 65.1658,
+  "ba1IgA_3", 0, 1.24164,
+  "ba1IgA_3", 28, 23.1867,
+  "ba1IgA_3", 180, 5.46416,
+  "ba1IgA_3", 360, 0.986728
+)
+
+kat_events <- kat_params |>
+  mutate(
+    id = dplyr::row_number(),
+    lrbase = log(A0), lkgrow_vacc = log(k1), lkwane_vacc = log(k2),
+    lkgrow_inf = log(k3), lkwane_inf = log(k4),
+    SARS_UNINFECTED = 1 - infected, SARS_INFECTION_LATE = 0,
+    TRT_TOZINAMERAN = 0, SEXF = 1, AGE_GE60 = 0
+  ) |>
+  inner_join(kat_monolix, by = "subject", relationship = "one-to-many") |>
+  mutate(evid = 0, cmt = "antibody", amt = 0) |>
+  arrange(id, time)
+
+kat <- dplyr::bind_rows(lapply(names(mods), function(s) {
+  ev <- kat_events |> filter(model == s)
+  zero_effects <- grep("^e_", names(mods[[s]]$theta), value = TRUE)
+  for (nm in zero_effects) ev[[nm]] <- 0
+  sim <- rxode2::rxSolve(
+    rxode2::zeroRe(mods[[s]]),
+    events = ev,
+    keep = c("subject", "group", "monolix_ipred"),
+    returnType = "data.frame"
+  )
+  sim$model <- s
+  sim
+})) |>
+  mutate(rel_diff = (ab_binding - monolix_ipred) / monolix_ipred)
+
+kat |>
+  mutate(model = isotype_label[model], pct_diff = 100 * rel_diff) |>
+  select(model, group, time, monolix_ipred, ab_binding, pct_diff) |>
+  dplyr::rename(
+    "Antibody" = model, "Infection group" = group, "Day" = time,
+    "Monolix (%)" = monolix_ipred, "Packaged model (%)" = ab_binding,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+# Both sides use the same individual parameters, so the difference is
+# numerical only (Monolix integrates across the rate switches with its own
+# ODE solver); a wrong switch time or phase moves a prediction by tens of
+# percent.
+stopifnot(
+  nrow(kat) == nrow(kat_monolix),
+  !anyNA(kat$ab_binding),
+  median(abs(kat$rel_diff)) < 0.01,
+  max(abs(kat$rel_diff)) < 0.03
+)
+```
+
+# Replicating Figure 3
+
+Figure 3 shows typical trajectories with 50 % and 90 % prediction intervals
+from 1000 parameter sets sampled from the population distribution. Here each
+stratum uses 200 simulated subjects (random effects only; no residual error,
+as in the figure).
+
+```{r figure3-sim}
+rxode2::rxSetSeed(20250807)
+n_per_stratum <- 200
+
+simulate_strata <- function(s, strata) {
+  subjects <- strata |>
+    mutate(stratum = dplyr::row_number()) |>
+    tidyr::crossing(rep = seq_len(n_per_stratum)) |>
+    mutate(id = dplyr::row_number())
+  sim <- rxode2::rxSolve(
+    mods[[s]],
+    events = make_events(subjects),
+    keep = c("stratum"),
+    returnType = "data.frame"
+  )
+  stopifnot(!anyNA(sim$ab_binding))
+  sim |>
+    group_by(stratum, time) |>
+    summarise(
+      q05 = quantile(ab_binding, 0.05), q25 = quantile(ab_binding, 0.25),
+      q75 = quantile(ab_binding, 0.75), q95 = quantile(ab_binding, 0.95),
+      .groups = "drop"
+    ) |>
+    left_join(mutate(strata, stratum = dplyr::row_number()), by = "stratum") |>
+    mutate(model = s)
+}
+
+# Figure 3A: booster product x infection stratum (male, under 60 years).
+strata_a <- tidyr::crossing(infection_strata, TRT_TOZINAMERAN = c(0, 1)) |>
+  mutate(SEXF = 0, AGE_GE60 = 0)
+fig3a_pi <- dplyr::bind_rows(lapply(names(mods), simulate_strata, strata = strata_a))
+fig3a_typ <- typical |> filter(SEXF == 0, AGE_GE60 == 0)
+```
+
+```{r figure3a, fig.height = 7, fig.cap = "Replicates Figure 3A of Ponce 2025: typical WT and BA.1 IgG / IgA trajectories by booster product and infection stratum (male, under 60 years), with 50 % and 90 % prediction intervals."}
+lab_booster <- function(x) factor(ifelse(x == 1, "BNT162b2 (Pfizer)", "mRNA-1273 (Moderna)"))
+ggplot(
+  mutate(fig3a_pi, booster = lab_booster(TRT_TOZINAMERAN), isotype = factor(isotype_label[model], levels = isotype_label)),
+  aes(time)
+) +
+  geom_ribbon(aes(ymin = q05, ymax = q95, fill = booster), alpha = 0.15) +
+  geom_ribbon(aes(ymin = q25, ymax = q75, fill = booster), alpha = 0.3) +
+  geom_line(
+    data = mutate(fig3a_typ, booster = lab_booster(TRT_TOZINAMERAN), isotype = factor(isotype_label[model], levels = isotype_label)),
+    aes(y = ab_binding, colour = booster), linewidth = 0.8
+  ) +
+  facet_grid(isotype ~ infection) +
+  coord_cartesian(ylim = c(0, 75)) +
+  labs(x = "Days after booster vaccination", y = "Binding antibody (%)", colour = "Booster", fill = "Booster") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure3b-sim}
+# Figure 3B: age group and sex for the BA.1 models (BNT162b2 booster).
+strata_age <- tidyr::crossing(infection_strata, AGE_GE60 = c(0, 1)) |>
+  mutate(SEXF = 0, TRT_TOZINAMERAN = 1, panel = "Age")
+strata_sex <- tidyr::crossing(infection_strata, SEXF = c(0, 1)) |>
+  mutate(AGE_GE60 = 0, TRT_TOZINAMERAN = 1, panel = "Sex")
+strata_b <- dplyr::bind_rows(strata_age, strata_sex)
+fig3b_pi <- dplyr::bind_rows(lapply(c("ba1IgG", "ba1IgA"), simulate_strata, strata = strata_b))
+fig3b_typ <- dplyr::bind_rows(
+  typical |> filter(model %in% c("ba1IgG", "ba1IgA"), TRT_TOZINAMERAN == 1, SEXF == 0) |> mutate(panel = "Age"),
+  typical |> filter(model %in% c("ba1IgG", "ba1IgA"), TRT_TOZINAMERAN == 1, AGE_GE60 == 0) |> mutate(panel = "Sex")
+)
+lab_group <- function(panel, age, sexf) {
+  ifelse(panel == "Age", ifelse(age == 1, ">= 60 years", "< 60 years"), ifelse(sexf == 1, "Female", "Male"))
+}
+```
+
+```{r figure3b, fig.height = 7, fig.cap = "Replicates Figure 3B of Ponce 2025: typical BA.1 IgG / IgA trajectories by age group (male) and by sex (under 60 years), BNT162b2 booster, with 50 % and 90 % prediction intervals."}
+ggplot(
+  mutate(fig3b_pi,
+    group = lab_group(panel, AGE_GE60, SEXF),
+    row = paste(isotype_label[model], panel)
+  ),
+  aes(time)
+) +
+  geom_ribbon(aes(ymin = q05, ymax = q95, fill = group), alpha = 0.15) +
+  geom_ribbon(aes(ymin = q25, ymax = q75, fill = group), alpha = 0.3) +
+  geom_line(
+    data = mutate(fig3b_typ,
+      group = lab_group(panel, AGE_GE60, SEXF),
+      row = paste(isotype_label[model], panel)
+    ),
+    aes(y = ab_binding, colour = group), linewidth = 0.8
+  ) +
+  facet_grid(row ~ infection) +
+  coord_cartesian(ylim = c(0, 75)) +
+  labs(x = "Days after booster vaccination", y = "Binding antibody (%)", colour = NULL, fill = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The direction of every covariate effect in Figure 3 is reproduced: a
+BNT162b2 booster wanes faster after vaccination and rises more steeply after
+infection (WT IgG, WT IgA, BA.1 IgG); late infection is followed by a steeper
+rise than early infection; and for BA.1 the post-infection rise is steeper in
+subjects aged 60 or older and in females.
+
+```{r figure3-directions}
+post_inf_peak <- function(m, ...) {
+  typical |>
+    filter(model == m, infection == "Early infection", time == 133, ...) |>
+    pull(ab_binding)
+}
+stopifnot(
+  post_inf_peak("ba1IgA", TRT_TOZINAMERAN == 0, SEXF == 0, AGE_GE60 == 1) >
+    post_inf_peak("ba1IgA", TRT_TOZINAMERAN == 0, SEXF == 0, AGE_GE60 == 0),
+  post_inf_peak("ba1IgA", TRT_TOZINAMERAN == 0, SEXF == 1, AGE_GE60 == 0) >
+    post_inf_peak("ba1IgA", TRT_TOZINAMERAN == 0, SEXF == 0, AGE_GE60 == 0),
+  post_inf_peak("wtIgG", TRT_TOZINAMERAN == 1, SEXF == 0, AGE_GE60 == 0) >
+    post_inf_peak("wtIgG", TRT_TOZINAMERAN == 0, SEXF == 0, AGE_GE60 == 0)
+)
+```
+
+# Simulated cohort against the observed medians (Table 2)
+
+A virtual cohort matching Table 1 (half of each infection group per booster
+product, 55.8 % female, 45.3 % aged 60 or older) is simulated with residual
+error and compared with the observed median binding levels at day 28, by
+infection group (Table 2). Day 28 precedes every infection, so it tests the
+post-booster part of the model without depending on the unknown individual
+infection days. Days 180 and 360 are listed for information: their observed
+medians depend on the individual infection days, which are replaced here by
+the group means.
+
+```{r cohort}
+rxode2::rxSetSeed(20250808)
+n_cohort <- 200
+cohort_subjects <- infection_strata |>
+  tidyr::crossing(rep = seq_len(n_cohort)) |>
+  mutate(
+    id = dplyr::row_number(),
+    TRT_TOZINAMERAN = rep(c(0, 1), length.out = dplyr::n()),
+    SEXF = rbinom(dplyr::n(), 1, 0.558),
+    AGE_GE60 = rbinom(dplyr::n(), 1, 0.453)
+  )
+cohort_events <- make_events(cohort_subjects) |> filter(time %in% c(0, 28, 180, 360))
+
+cohort <- dplyr::bind_rows(lapply(names(mods), function(s) {
+  sim <- rxode2::rxSolve(mods[[s]], events = cohort_events, keep = "infection", returnType = "data.frame")
+  sim$model <- s
+  sim
+}))
+stopifnot(!anyNA(cohort$sim))
+
+observed_table2 <- tibble::tribble(
+  ~model, ~infection, ~time, ~observed,
+  "wtIgG", "Uninfected", 28, 52.1,
+  "wtIgG", "Early infection", 28, 49.1,
+  "wtIgG", "Late infection", 28, 49.5,
+  "wtIgA", "Uninfected", 28, 34.1,
+  "wtIgA", "Early infection", 28, 36.3,
+  "wtIgA", "Late infection", 28, 35.1,
+  "ba1IgG", "Uninfected", 28, 44.0,
+  "ba1IgG", "Early infection", 28, 42.9,
+  "ba1IgG", "Late infection", 28, 39.1,
+  "ba1IgA", "Uninfected", 28, 24.7,
+  "ba1IgA", "Early infection", 28, 19.6,
+  "ba1IgA", "Late infection", 28, 17.7,
+  "wtIgG", "Uninfected", 180, 43.9,
+  "wtIgG", "Early infection", 180, 57.7,
+  "wtIgG", "Late infection", 180, 42.0,
+  "wtIgA", "Uninfected", 180, 21.5,
+  "wtIgA", "Early infection", 180, 45.3,
+  "wtIgA", "Late infection", 180, 22.3,
+  "ba1IgG", "Uninfected", 180, 25.7,
+  "ba1IgG", "Early infection", 180, 54.8,
+  "ba1IgG", "Late infection", 180, 16.6,
+  "ba1IgA", "Uninfected", 180, 3.4,
+  "ba1IgA", "Early infection", 180, 44.4,
+  "ba1IgA", "Late infection", 180, 1.8,
+  "wtIgG", "Uninfected", 360, 44.7,
+  "wtIgG", "Early infection", 360, 53.9,
+  "wtIgG", "Late infection", 360, 57.8,
+  "wtIgA", "Uninfected", 360, 12.8,
+  "wtIgA", "Early infection", 360, 37.9,
+  "wtIgA", "Late infection", 360, 45.4,
+  "ba1IgG", "Uninfected", 360, 16.8,
+  "ba1IgG", "Early infection", 360, 45.7,
+  "ba1IgG", "Late infection", 360, 50.0,
+  "ba1IgA", "Uninfected", 360, 2.8,
+  "ba1IgA", "Early infection", 360, 24.8,
+  "ba1IgA", "Late infection", 360, 32.4
+)
+
+cohort_cmp <- cohort |>
+  group_by(model, infection = as.character(infection), time) |>
+  summarise(simulated = median(sim), .groups = "drop") |>
+  inner_join(observed_table2, by = c("model", "infection", "time")) |>
+  mutate(pct_diff = 100 * (simulated - observed) / observed)
+
+cohort_cmp |>
+  mutate(model = isotype_label[model]) |>
+  arrange(time, model, infection) |>
+  dplyr::rename(
+    "Antibody" = model, "Infection group" = infection, "Day" = time,
+    "Simulated median (%)" = simulated, "Observed median (%)" = observed,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+
+day28 <- cohort_cmp |> filter(time == 28)
+stopifnot(
+  # The published model runs about 9 % below the observed day-28 medians
+  # (see below); a mis-transcribed A0, k1 or covariate effect moves the
+  # post-booster level by tens of percent.
+  abs(median(day28$pct_diff)) < 15,
+  quantile(abs(day28$pct_diff), 0.9) < 25,
+  # The model must not overshoot the observed day-28 level in any group.
+  all(day28$pct_diff < 10)
+)
+
+# Reference BA.1 IgA subject (mRNA-1273, early infection) at day 28 against
+# the deposited Monolix population prediction, 16.955 %.
+ba1iga_ref_d28 <- typical |>
+  filter(model == "ba1IgA", TRT_TOZINAMERAN == 0, infection == "Early infection", time == 28) |>
+  pull(ab_binding)
+stopifnot(all(abs(ba1iga_ref_d28 / 16.955 - 1) < 0.01))
+```
+
+At day 28 the simulated medians sit below the observed medians in every
+group: by about 1 % for WT IgG, 5-12 % for WT IgA and 6-18 % for BA.1 IgG and
+IgA. The typical values themselves are those of the deposited fit (the
+Monolix population prediction at day 28 for the reference BA.1 IgA subject,
+`popPred_medianCOV` in the deposit, is 16.955 %; the packaged model gives
+16.87 %, checked below), so the offset is a property of the published
+population model rather than of its encoding; the population medians fitted across all
+four sampling days do not reproduce the day-28 medians exactly. The day-180
+and day-360 comparison is coarser, because each infected subject's own
+infection day is replaced by its group mean, but it reproduces the observed
+pattern: post-infection levels above the uninfected group, and the near-total
+waning of BA.1 IgA in the uninfected group.
+
+# Non-compartmental analysis
+
+The models describe an endogenous immune response with no administered drug
+amount, so NCA (PKNCA) does not apply. The validation instead uses the
+closed-form check of the piecewise-exponential solution, the replication of
+Figure 3 and the comparison with the observed medians of Table 2.
+
+# Assumptions and deviations
+
+* **Unrounded deposited estimates.** All values come from the authors'
+  deposited Monolix `populationParameters.txt` files (the folders
+  `r11_wt_igg_03`, `r11_wt_iga_07`, `r11_ba1_igg_14` and `r11_ba1_iga_03`),
+  which agree with Supporting Tables S1-S4 to the printed precision except
+  where noted below.
+* **A0-k1 correlation.** Each Monolix project estimates a correlation between
+  the random effects of A0 and k1 (`corr_k1_A0` between -0.84 and -0.96).
+  Tables S1-S4 do not print it; it is taken from the deposit and encoded as an
+  `etalrbase` / `etalkgrow_vacc` covariance block.
+* **Table S4 IIV SD of k3.** Table S4 prints the SD of the random effect on k3
+  for BA.1 IgA as 6.95e-4; the deposited estimate is 6.945e-3 (CV 0.69 %).
+  The packaged model uses the deposited value, treating the table entry as a
+  misprint by a factor of 10. The random effect is negligible either way.
+* **Uninfected effect on k3.** The Monolix projects include an
+  `Infection = Uninfected` coefficient on k3 (e.g. 0.82 for WT IgG), but by
+  Equation 2 an uninfected subject never enters the k3 phase, and Tables
+  S1-S4 print these entries as NA. They are not carried in the packaged
+  models.
+* **Infection timing.** The Monolix model file (`k1k2k3k4_21.txt`) is not
+  part of the deposit; the piecewise switching follows Equations 1 and 2 and
+  the authors' deposited R simulation code (`antibody_function.R`). The rates
+  switch at `t <= 21`, `21 < t <= T_INFECTION`, `T_INFECTION < t <=
+  T_INFECTION + 21` and `t > T_INFECTION + 21`. A `T_INFECTION` earlier than
+  day 21 is outside the data (no infection occurred before day 28) and makes
+  the boost start before the vaccine peak is reached.
+* **Infection strata are covariates.** The timing-of-infection categories
+  (early, late, uninfected) are covariates of the fitted models, so they are
+  known only in retrospect. For a prospective simulation choose the scenario
+  to be simulated, as Figure 3 does.
+* **Sex.** The source codes female as the reference and estimates male
+  effects. The packaged models keep the published coefficients and apply them
+  as `(1 - SEXF)`, so every `ini()` value equals the published estimate.
+* **Figure 3 reference subject.** Figure 3's caption gives the reference
+  category as "< 60 years, male, Pfizer"; Tables S1-S4 use female and
+  mRNA-1273 (Moderna) as reference levels. The replications above follow the
+  figure's description of each panel.
+* **Residual error.** Monolix `constant(a)` is encoded as `add(addSd)`,
+  `proportional(b)` as `prop(propSd)` and `combined1(a, b)` (SD = a + b f) as
+  `add(addSd) + prop(propSd) + combined1()`.
+* **Survival and protection analysis not packaged.** The infection-risk
+  analysis (Cox proportional-hazards regressions on antibody levels, Figures 5
+  and 6) is a semi-parametric statistical model whose baseline hazard is not
+  reported, so it cannot be simulated from the paper and is not included.

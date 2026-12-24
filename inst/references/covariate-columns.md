@@ -155,7 +155,7 @@ A register entry whose unit is chosen per model (a dose whose unit differs by dr
 - **Reference category:** 0 (< 60 years).
 - **Source aliases:**
   - `OLD` -- derived from the continuous `AGE` column via `AGE_GE60 = as.integer(AGE >= 60)`; used in `Jayanti_2026_pyrazinamide.R` (Jayanti 2026 Methods "geriatric (>= 60 years) with DM" and the deposited NONMEM dataset S2 File, whose `OLD` column spans ages 17-59 where it is 0 and 60-80 where it is 1).
-- **Example models:** `Jayanti_2026_pyrazinamide.R` (enters only as the product `AGE_GE60 * DIS_DIAB`, giving Korean patients who are both diabetic and >= 60 years old a 26% higher CL/F; never a main effect).
+- **Example models:** `Jayanti_2026_pyrazinamide.R` (enters only as the product `AGE_GE60 * DIS_DIAB`, giving Korean patients who are both diabetic and >= 60 years old a 26% higher CL/F; never a main effect); `Ponce_2025_covid19Vaccine_ba1IgG.R`, `Ponce_2025_covid19Vaccine_ba1IgA.R` (log-scale shift on the post-infection antibody growth rate k3; source `age_cat = '>=60'`).
 - **Notes:** Sibling to `AGE_GT60`, `AGE_GT65` and `AGE_GE70`, registered under the standing instruction in the `AGE_GT60` and `AGE_GE70` entries to register a separate canonical for each threshold and each inequality rather than reusing a neighbouring one. The `GE` (greater or equal) rather than `GT` spelling is load-bearing and **distinguishes this entry from `AGE_GT60`**: a subject aged exactly 60 belongs to the indicator group here but to the reference group under `AGE_GT60`. Match the spelling to the inequality the source actually uses, and be aware that a paper may print both forms inconsistently -- Jayanti 2026 prints "Age > 60 years old" in its Table 1 row header and its S3 / S4 Table footnotes but ">= 60 years" in Methods, Results and the Fig 3 caption, and only the deposited dataset resolves it. When a paper is ambiguous and no dataset is available, prefer the form used in the Methods / Results text that describes the covariate model over the form used in a demographics-table row header. As with the sibling entries, the threshold is paper-chosen rather than physiological, so an effect size estimated at this cut point is not transportable to another one. The underlying continuous `AGE` may still be recorded alongside for downstream re-derivation.
 
 ### AGE_GT64 (**canonical for age > 64 years indicator**)
@@ -11447,6 +11447,17 @@ Geographical study-site region indicators. Distinct from race / ethnicity (`RACE
 - **Example models:** `Dings_2026_cafedrine_theodrenaline_ephedrine.R` (second of the two intraoperative stimulation events; see `T_INCISION`).
 - **Notes:** Specific scope -- uterotomy is meaningful only for caesarean-section cohorts.
 
+### T_INFECTION (**canonical for time from model time zero to an intercurrent infection**)
+- **Description:** Time of an intercurrent (breakthrough) infection relative to model time zero, time-fixed per subject. Used inside `model()` to switch an immune-response model into its post-infection phase as `t > T_INFECTION`. Member of the auto-approved `T_<event>` family.
+- **Units:** day
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a. In the founding study, the time from the booster dose to a breakthrough SARS-CoV-2 infection: no infection before day 28, median 181 days (IQR 120-251) among the 59 infected subjects (Ponce 2025 Table 1); the model's population curves set it to the group means, day 112 (early) and day 264 (late).
+- **Source aliases:**
+  - `DoI` / `tau_i` -- Ponce 2025 Monolix regressor and Eq. 1.
+- **Example models:** `Ponce_2025_covid19Vaccine_wtIgG.R`, `Ponce_2025_covid19Vaccine_wtIgA.R`, `Ponce_2025_covid19Vaccine_ba1IgG.R`, `Ponce_2025_covid19Vaccine_ba1IgA.R` (start of the post-infection growth phase k3, which lasts 21 days and is followed by decay at k4).
+- **Notes:** General scope: any infection-boosted response model can use it. For a subject with no infection, the founding models carry a separate indicator (`SARS_UNINFECTED`) and ignore this value; a model without such an indicator should take a time beyond the simulation horizon, as for `T_SURG_START`.
+
 ### T_CORDCLAMP_SAMPLING (**canonical for time from umbilical-cord clamping to blood sampling**)
 - **Description:** Delay between clamping the umbilical cord and drawing the umbilical-arterial blood-gas sample. A pre-analytical covariate rather than a physiological one: continued anaerobic metabolism in the sampled blood raises measured lactate with elapsed time, so this delay must be adjusted for when comparing neonatal acid-base results. Member of the auto-approved `T_<event>` family.
 - **Units:** min
@@ -13684,6 +13695,28 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
   - `isConvalesced` / `C` (convalesced = history of COVID-19 infection before the first vaccine dose) -- de Pillis 2025 data column and Eqs. 4 and 8.
 - **Example models:** `Lin_2024_casirivimab.R` (multiplicative fractional change on CL), `dePillis_2025_covid19Vaccine.R` (additive logit-scale shifts on the four NAb rate constants and on the initial NAb level), `dePillis_2025_covid19Vaccine_lme.R` (intercept and quadratic-term shifts of logit NAb decay).
 - **Notes:** SARS-CoV-2-specific. The exact assay (anti-spike vs anti-nucleocapsid; vendor) varies by study; document per-model in `covariateData[[SARS_SEROPOS]]$notes`. In de Pillis 2025 the indicator is convalesced status from the subject's COVID-19 history rather than an assay result; because all subjects were vaccine-naive at baseline and nucleocapsid-seropositive subjects without a known infection were excluded, 1 there means seropositive from prior infection and 0 means nucleocapsid-seronegative.
+
+### SARS_INFECTION_LATE (**canonical for late SARS-CoV-2 breakthrough-infection indicator**)
+- **Description:** 1 = the subject's breakthrough SARS-CoV-2 infection occurred late in follow-up, 0 = otherwise (an early breakthrough infection, or no infection). In the founding study "late" means between day 180 and day 360 after the booster dose; the window is study-specific and is documented per model.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0. With the sibling `SARS_UNINFECTED`, both indicators 0 = early breakthrough infection (day 28 to day 180 in Ponce 2025), the reference level of the source's three-level `Infection` covariate.
+- **Source aliases:**
+  - `Infection = 'Late'` -- Ponce 2025 Monolix categorical covariate `Infection` (levels `Early` = reference, `Late`, `Uninfected`) and Supporting Tables S1-S4 row 'Timing of infection: Late infection'.
+- **Example models:** `Ponce_2025_covid19Vaccine_wtIgG.R`, `Ponce_2025_covid19Vaccine_wtIgA.R`, `Ponce_2025_covid19Vaccine_ba1IgG.R`, `Ponce_2025_covid19Vaccine_ba1IgA.R` (log-scale shifts on the post-booster growth rate k1 and the post-infection growth rate k3).
+- **Notes:** Specific scope. One of two decomposed indicators of a three-level categorical; use with `SARS_UNINFECTED`, and supply the infection time itself as `T_INFECTION`. The two indicators are mutually exclusive. Spelled out (`INFECTION`, not `INF`) because the register already holds `INFLUENZA_*`, `INFARCT_*` and `INFUSION_*` columns.
+
+### SARS_UNINFECTED (**canonical for no SARS-CoV-2 infection during follow-up indicator**)
+- **Description:** 1 = the subject had no SARS-CoV-2 infection during the study follow-up, 0 = the subject had a breakthrough infection (at time `T_INFECTION`). In the founding study the follow-up ran 360 days after the booster dose and infections were confirmed by anti-nucleocapsid serology.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (breakthrough infection; early infection when `SARS_INFECTION_LATE` is also 0).
+- **Source aliases:**
+  - `Infection = 'Uninfected'` -- Ponce 2025 Monolix categorical covariate `Infection` and Supporting Tables S1-S4 row 'Timing of infection: Uninfected'.
+- **Example models:** `Ponce_2025_covid19Vaccine_wtIgG.R`, `Ponce_2025_covid19Vaccine_wtIgA.R`, `Ponce_2025_covid19Vaccine_ba1IgG.R`, `Ponce_2025_covid19Vaccine_ba1IgA.R` (selects Eq. 2, in which the antibody never enters the post-infection boost-and-wane phases; in the WT IgG, BA.1 IgG and BA.1 IgA models also a log-scale shift on the post-booster growth rate k1).
+- **Notes:** Specific scope. Companion to `SARS_INFECTION_LATE`. It is a structural switch as well as a covariate: when it is 1 the model ignores `T_INFECTION`. Being a whole-follow-up classification, it is known only in retrospect; for a prospective simulation set it from the scenario being simulated.
 
 ### OXYSUP_LOW (**canonical for low-flow supplemental oxygen indicator**)
 - **Description:** 1 = subject is receiving low-flow supplemental oxygen at baseline (e.g., nasal cannula, simple face mask), 0 = no supplemental oxygen at baseline.
@@ -25628,14 +25661,14 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Notes:** Specific scope (a per-drug arm indicator). The `TRT_` prefix distinguishes a patient-level randomised / assigned treatment indicator from the bare-INN MBMA arm indicators (`NAPROXEN`, `TRAMADOL`, `TAPENTADOL`) and from the `CONMED_<INN>` concomitant-medication family; use `TRT_<INN>` when the drug is the study treatment under investigation. Pairs with `TRT_CAFEDRINE_THEODRENALINE`; the two are mutually exclusive per subject.
 
 ### TRT_TOZINAMERAN (**canonical for BNT162b2 (tozinameran) vaccine-product indicator**)
-- **Description:** Binary vaccine-product indicator: 1 = the subject's mRNA COVID-19 primary series was BNT162b2 (tozinameran, Pfizer-BioNTech Comirnaty), 0 = it was another vaccine. A per-subject property of the vaccine received.
+- **Description:** Binary vaccine-product indicator: 1 = the subject's mRNA COVID-19 vaccine (the primary series, or the booster where the model is of a booster response; documented per model) was BNT162b2 (tozinameran, Pfizer-BioNTech Comirnaty), 0 = it was another vaccine. A per-subject property of the vaccine received.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
-- **Reference category:** 0. **The reference differs by model and must be documented per model**; in `dePillis_2025_covid19Vaccine.R` every subject received one of two mRNA vaccines, so 0 means mRNA-1273 (elasomeran, Moderna).
+- **Reference category:** 0. **The reference differs by model and must be documented per model**; in `dePillis_2025_covid19Vaccine.R` every subject received one of two mRNA vaccines, so 0 means mRNA-1273 (elasomeran, Moderna). In the Ponce 2025 models the indicator is the *booster* product (every subject's primary series was BNT162b2), and 0 again means mRNA-1273.
 - **Source aliases:**
   - `dose1Type` (`Pfizer` vs `Moderna`) / `D` -- de Pillis 2025 data column and Eq. 8.
-- **Example models:** `dePillis_2025_covid19Vaccine.R` (additive logit-scale shifts on the NAb initiation, boost and logistic growth rate constants r1, r2 and r3).
+- **Example models:** `dePillis_2025_covid19Vaccine.R` (additive logit-scale shifts on the NAb initiation, boost and logistic growth rate constants r1, r2 and r3); `Ponce_2025_covid19Vaccine_wtIgG.R`, `Ponce_2025_covid19Vaccine_wtIgA.R`, `Ponce_2025_covid19Vaccine_ba1IgG.R`, `Ponce_2025_covid19Vaccine_ba1IgA.R` (third-dose booster product, BNT162b2 vs mRNA-1273, after a two-dose BNT162b2 primary series: log-scale shifts on the post-booster decay rate k2 and on the post-infection rates k3 and k4; in the WT IgA model also on the day-0 level A0 and the post-booster growth rate k1).
 - **Notes:** Specific scope. Well-formed member of the `TRT_<INN>` family (`TRT_EPHEDRINE`, `TRT_RIFAMPICIN`), named with the INN of the vaccine's active substance. Register `TRT_ELASOMERAN` as the sibling when a model takes mRNA-1273 as the non-reference product.
 
 ### TRT_RIFAMPICIN (**canonical for rifampicin treatment-group indicator**)

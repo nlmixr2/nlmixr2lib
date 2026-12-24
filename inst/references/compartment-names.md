@@ -2832,6 +2832,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `dePillis_2025_covid19Vaccine.R`, `dePillis_2025_covid19Vaccine_lme.R`.
 - **Notes:** Deliberately not the bare `nab`, which is registered as a metabolite-suffix token for an anti-drug neutralizing-antibody species in monoclonal-antibody popPK (`<canonical>_nab`); a bare `nab` observation would collide with that suffix. A vaccine-response titre or antibody concentration in assay units (e.g. U/mL) with no neutralization read-out is not this output. Fraction-bounded outputs typically carry a logit-normal residual error (`logitNorm()`), with bounds slightly outside `[0, 1]` where the source fit used them.
 
+### ab_binding (**canonical binding-antibody response PD output**)
+- **Type:** compartment
+- **Role:** Serum or plasma binding (not neutralizing) antibody response, the observed output of a vaccine or infection immunogenicity model, on the assay's own scale; the units are stated in the model's `units` metadata. Typically the algebraic image of an ODE antibody state (`ab_binding <- antibody`). The isotype (IgG, IgA, ...) and the antigen (variant, protein) are recorded in `compartmentData`, not in the name, so models of several isotypes or variants from one paper share the output.
+- **Source aliases:** `A(t)`, `binding antibody response (%)` (Ponce 2025, the percentage of spike-expressing cells bound by IgG or IgA in an S protein flow-based assay).
+- **Example models:** `Ponce_2025_covid19Vaccine_wtIgG.R`, `Ponce_2025_covid19Vaccine_wtIgA.R`, `Ponce_2025_covid19Vaccine_ba1IgG.R`, `Ponce_2025_covid19Vaccine_ba1IgA.R`.
+- **Notes:** Distinct from `nab_activity`, which is reserved for a neutralization read-out; a binding assay says nothing about neutralization, so the two must not be merged. Distinct from `Cc`, which by standing ruling is the central-compartment drug concentration.
+
 ### `prob_<endpoint>` (**canonical landmark exposure-response probability output shape**)
 - **Type:** compartment
 - **Role:** Event probability in `[0, 1]` output by a landmark (static, no time dimension) exposure-response model -- typically a binomial / Bernoulli logistic regression of a clinical event on a scalar exposure metric (`AUC`, `Cmax`, `Ctrough`) plus baseline covariates, written as `prob_<endpoint> <- expit(logit_<endpoint>)`. The endpoint token is the paper's clinical endpoint definition in lowercase snake_case (`prob_orr_central`, `prob_teae_grade3`, `prob_hivrna_decr05log`).
