@@ -6240,6 +6240,12 @@ navbar:
         href: articles/Tosca_2023_men1611_trastuzumab.html
       - text: "Mepolizumab (Cao 2013)"
         href: articles/Cao_2013_mepolizumab.html
+      - text: "Mepolizumab dose response (Pouliquen 2015)"
+        href: articles/Pouliquen_2015_mepolizumab.html
+      - text: "Mepolizumab iv (Pouliquen 2015)"
+        href: articles/Pouliquen_2015_mepolizumab.html
+      - text: "Mepolizumab sc (Pouliquen 2015)"
+        href: articles/Pouliquen_2015_mepolizumab.html
       - text: "Mercaptopurine (Gebhard 2023)"
         href: articles/Gebhard_2023_leukemia_maintenance_therapy.html
       - text: "Mercaptopurine (Hawwa 2008)"
@@ -13957,6 +13963,7 @@ articles:
   - articles/PonceBobadilla_2023_upadacitinib
   - articles/Por_2021_imipenem
   - articles/Porchet_1987_nicotine_pbpk
+  - articles/Pouliquen_2015_mepolizumab
   - articles/Pouzin_2022_tusamitamab
   - articles/Pouzin_2023_tusamitamab
   - articles/Powderly_2021_budigalimab

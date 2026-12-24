@@ -4299,7 +4299,7 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Reference category:** n/a -- used with power scaling `(EOS / ref)^exponent`.
 - **Source aliases:**
   - `BEOS` (baseline EOS) -- used in `Kotani_2022_astegolimab.R`.
-- **Example models:** `Kotani_2022_astegolimab.R` (reference 180 cells/uL, baseline), `Briggs_2023_dupilumab_easi.R` / `Briggs_2023_dupilumab_iga.R` (reference 481 cells/uL, converted from the paper's 0.481 x 10^9/L; baseline), `Zecchin_2026_depemokimab.R` (baseline, power effects on the indirect-response baseline and Imax via `log(EOS / 260)`), `Zecchin_2026_depemokimab_dose_time.R` (baseline, log-linear `log(EOS / 1000)` = log GI/L).
+- **Example models:** `Kotani_2022_astegolimab.R` (reference 180 cells/uL, baseline), `Briggs_2023_dupilumab_easi.R` / `Briggs_2023_dupilumab_iga.R` (reference 481 cells/uL, converted from the paper's 0.481 x 10^9/L; baseline), `Zecchin_2026_depemokimab.R` (baseline, power effects on the indirect-response baseline and Imax via `log(EOS / 260)`), `Zecchin_2026_depemokimab_dose_time.R` (baseline, log-linear `log(EOS / 1000)` = log GI/L), `Pouliquen_2015_mepolizumab_iv.R` / `Pouliquen_2015_mepolizumab_sc.R` (baseline, power effect `(EOS / 1000)^0.701` on the indirect-response baseline KRO), `Pouliquen_2015_mepolizumab_dose_response.R` (baseline, `log10(EOS / 1000)` = log10 GI/L on the intercept of a week-12 dose-response model).
 - **Notes:** Used as a surrogate of inflammatory burden that correlates with protein turnover and therefore mAb clearance. Canonical name drops the `B` prefix to match the `SCORE_EASI` / `AGE` / `WT` / `ALB` pattern; baseline-vs-time-varying status is documented in `covariateData[[EOS]]$notes`.
 
 ### FENO (**canonical for fractional exhaled nitric oxide concentration**)
@@ -9948,6 +9948,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
   - `DOSE` / `LNDOSE = log(DOSE)` -- used in `Zecchin_2026_depemokimab_dose_time.R` (Zecchin 2026 Table 1).
 - **Example models:** `Zecchin_2026_depemokimab_dose_time.R` (algebraic Bayesian dose-time response model of log blood eosinophil count after a single dose of 2-300 mg; the 2 mg dose carries its own relative potency F).
 - **Notes:** Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family. The founding model is a single-dose model: the column is the one dose given at time 0, not a per-administration amount of a repeated regimen.
+
+### DOSE_MEPOLIZUMAB_MG (**canonical for the mepolizumab dose per administration in mg, as an SC or SC-equivalent dose**)
+- **Description:** Mepolizumab (anti-IL-5 monoclonal antibody) dose per administration of the subject's arm, in mg, expressed as a subcutaneous dose; an intravenous dose enters as its SC-equivalent (IV dose divided by the assumed SC bioavailability).
+- **Units:** mg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- 0 would be no drug; the founding model has no placebo arm.
+- **Source aliases:**
+  - `D` -- used in `Pouliquen_2015_mepolizumab_dose_response.R` (Pouliquen 2015 Figure 5 caption: 'D = Dose (mg) (SC or SC dose equivalent)'; 75 mg IV counted as 100 mg SC).
+- **Example models:** `Pouliquen_2015_mepolizumab_dose_response.R` (algebraic week-12 Imax dose-response model of the change from baseline in log10 blood eosinophils after three every-4-week doses of 12.5, 125 or 250 mg SC or 75 mg IV).
+- **Notes:** Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family. The founding model is a repeated-dose landmark model: the column is the amount of each of the identical q4w administrations, not a cumulative dose.
 
 ### CONC_LUMEFANTRINE_168H (**canonical for the individual capillary whole-blood lumefantrine concentration at the 168-hour (day 7) landmark from an upstream population PK fit**)
 - **Description:** Individual capillary whole-blood concentration of the antimalarial lumefantrine at the fixed 168 h (day 7) landmark after the first of the six twice-daily artemether-lumefantrine doses, carried as a per-episode exposure metric that drives a downstream exposure-response model. Member of the `CONC_` family in the drug-and-landmark-specific form `CONC_<ANALYTE>_<LANDMARK>` documented under [[CONC_SOTRO_168H]] -- the analyte and the landmark hour are both carried in the name rather than out-of-band in per-model notes. Not an observation in the downstream model: it is either the measured day 7 sample or the value read off the subject's own predicted profile from the companion population PK fit, depending on which the source analysis used.
