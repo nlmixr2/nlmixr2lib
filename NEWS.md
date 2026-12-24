@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jansen 2022 posaconazole ([doi:10.1016/j.cmi.2022.01.029](https://doi.org/10.1016/j.cmi.2022.01.029)) -- adult haematology patients on IV and solid oral tablet posaconazole, with and without severe intestinal mucositis.
+- Add Jauslin 2007 integrated glucose-insulin model for the IVGTT and OGTT ([doi:10.1177/0091270007302168](https://doi.org/10.1177/0091270007302168)) -- adults with type 2 diabetes.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
