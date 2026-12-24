@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Rodallec 2026 paclitaxel and subcutaneous paclitaxel-polyacrylamide polymer prodrug (Ptx-PAAm) population PK and reduced-Gompertz / Simeoni tumor growth inhibition model ([doi:10.1002/adhm.202505872](https://doi.org/10.1002/adhm.202505872)) -- BALB/c mice (PK) and BALB/c nude mice bearing MCF-7 human breast cancer xenografts (PD).
+- Add Behrens 2026 isavuconazole ([doi:10.1016/j.aicoj.2026.100082](https://doi.org/10.1016/j.aicoj.2026.100082)) -- critically ill adults undergoing continuous renal replacement therapy with and without acute-on-chronic liver failure.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

@@ -6258,6 +6258,8 @@ navbar:
         href: articles/Thai_2023_isatuximab.html
       - text: "Isavuconazole (Arrieta 2021)"
         href: articles/Arrieta_2021_isavuconazole.html
+      - text: "Isavuconazole (Behrens 2026)"
+        href: articles/Behrens_2026_isavuconazole.html
       - text: "Isavuconazole (Cojutti 2021)"
         href: articles/Cojutti_2021_isavuconazole.html
       - text: "Isavuconazole (Desai 2016)"
@@ -14082,6 +14084,7 @@ articles:
   - articles/Beaulieu_2024_tixagevimab_cilgavimab
   - articles/Beck_2022_elagolix
   - articles/Beguin_2024_carboplatin_dog
+  - articles/Behrens_2026_isavuconazole
   - articles/Beijer_2026_cloxacillin
   - articles/Beliveau_2026_tenofovir_alafenamide_implant
   - articles/Bell_2026_pirtobrutinib
