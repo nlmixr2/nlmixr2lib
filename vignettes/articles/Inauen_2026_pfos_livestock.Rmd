@@ -1,0 +1,472 @@
+---
+title: "Growth-integrated PFOS PBK model in livestock (Inauen 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Growth-integrated PFOS PBK model in livestock (Inauen 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This paper develops a single generic physiologically based kinetic (PBK) model
+and applies it, with species-specific parameter values, to three food-producing
+species. nlmixr2lib packages it as three self-contained model files that share
+the same structure:
+
+* `Inauen_2026_pfos_cattle_pbpk`  -  beef cattle.
+* `Inauen_2026_pfos_sheep_pbpk`  -  dairy sheep (adds a mammary tissue compartment
+  and a milk reservoir).
+* `Inauen_2026_pfos_chicken_pbpk`  -  chicken (broiler Gompertz growth by default;
+  a `isGompertz = 0` switch selects laying-chicken Richards growth).
+
+* Citation: `r rxode2::rxode2(readModelDb("Inauen_2026_pfos_cattle_pbpk"))$reference`
+* Article: [Arch Toxicol (2026) doi:10.1007/s00204-026-04421-z](https://doi.org/10.1007/s00204-026-04421-z)
+* Supplement (equations, parameters, deposited simulation results): Online
+  Resource 1 and 2, also deposited at
+  [doi:10.5281/zenodo.18877253](https://doi.org/10.5281/zenodo.18877253).
+
+Perfluorooctanesulfonic acid (PFOS) is a persistent environmental contaminant
+with a long half-life in animals. For fast-growing livestock, body-weight gain
+dilutes tissue concentrations over the animal's life, so the authors couple a
+sigmoidal Richards growth curve to a flow-limited whole-body PBK model whose
+tissue volumes, blood flows, renal clearance and bile flow all scale with the
+time-varying body weight. The primary excretion routes are feces (via
+first-order gut absorption of a fraction `Fa`, with enterohepatic recycling) and
+urine (via glomerular filtration with saturable Michaelis-Menten tubular
+reabsorption); dairy animals also lose PFOS in milk.
+
+# Population
+
+The structural PFOS-specific parameters were fitted to short-term controlled
+feeding studies and validated against independent long-term studies (Table 2 of
+the paper):
+
+* **Beef cattle**  -  3 male cattle, single oral bolus 8000 ug/kg, 28 days
+  (Lupton et al. 2014, fitting); 2-4 cattle, single oral bolus 98 or 9090 ug/kg,
+  343 days (Lupton et al. 2015, validation).
+* **Dairy sheep**  -  2 lactating sheep, oral 1.16 and 1.45 ug/kg/day for 21 days
+  (Kowalczyk et al. 2012, fitting); non-dairy sheep, oral 0.0208 ug/kg/day for up
+  to 112 days (Zafeiraki et al. 2016, validation).
+* **Chicken**  -  6 male broilers, oral 0.085 ug/kg/day (Tarazona et al. 2015,
+  fitting); male laying chickens, oral 100 or 1000 ug/kg/dose for ten doses
+  (Yeung et al. 2009, validation).
+
+Growth-curve parameters come from Inauen et al. 2025 (BMC Vet Res). Each model's
+`population` metadata holds these details, e.g.
+`readModelDb("Inauen_2026_pfos_cattle_pbpk")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to Table 1 (physico-
+chemical, partition, growth), Table S2 (physiology) or the fitted estimates. The
+differential equations are from Online Resource Table S1. Key items:
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Gut lumen / gut / liver / tissue / kidney / urine / blood / mammary / milk ODEs | n/a | Online Resource Table S1 |
+| Richards growth curve | n/a | Eq. 1 (Gompertz special case Eq. 2); `BW(t) = Growth(t0 + t)` Eq. 3 |
+| Saturable renal reabsorption | n/a | Eq. 6, `Jmax/(Km + Curine) * Curine * (BW/70)^0.75` |
+| Cattle `ka` / `Fa` / `Jmaxinvivo` / `Km` | 0.012 / 0.954 / 4163 / 24.27 | Table 1 (fitted) |
+| Cattle `Kliver` / `Kkidney` / `Kmuscle` | 1.25 / 0.37 / 0.06 | Table 1 / Table S3 |
+| Sheep `ka` / `Fa` / `Kmammary` | 0.098 / 0.974 / 0.0031 | Table 1 (fitted) |
+| Chicken `ka` / `Jmaxinvivo` / `Fa` | 0.005 / 64 / 0.990 | Table 1 (ka, Jmax fitted; Fa Kowalczyk 2020) |
+| Growth A / W0 / kU / d (cattle) | 714 / 38 / 0.0014 / 0.67 | Table 1 (Inauen et al. 2025) |
+| Physiological volume/flow fractions, CO, Qurine, Qbile, Qmilk | various | Table S2 |
+
+# Helpers: growth curve and body-weight age
+
+The age `t0` (days) at the start of each study is the root of
+`Growth(t0) = BW_study`, solved once per study, exactly as the authors did with
+`pracma::bisect`. During a solve the model evaluates body weight internally as
+`Growth(t0 + t/24)`.
+
+```{r growth-helpers}
+# Unified Richards curve (Tjorve and Tjorve 2017), time t in days.
+growth_richards <- function(t, A, W0, kU, d) {
+  A * (1 + ((W0 / A)^(1 - d) - 1) * exp(-kU * t / d^(d / (1 - d))))^(1 / (1 - d))
+}
+# d = 0 special case (monomolecular), used for sheep.
+growth_mono <- function(t, A, W0, kU) A * (1 + (W0 / A - 1) * exp(-kU * t))
+# Gompertz (d -> 1), used for broiler chicken.
+growth_gompertz <- function(t, A, W0, kU) A * (W0 / A)^(exp(-exp(1) * kU * t))
+
+find_t0 <- function(fn, bw_study, interval = c(0.001, 6000)) {
+  stats::uniroot(function(t) fn(t) - bw_study, interval)$root
+}
+```
+
+Reproducing the predicted study-end body weights of Table S5 is the first gate:
+a mis-transcribed growth parameter moves these by tens of percent.
+
+```{r growth-gate}
+t0_cattle_l14 <- find_t0(function(t) growth_richards(t, 714, 38, 0.0014, 0.67), 329)
+t0_cattle_l15 <- find_t0(function(t) growth_richards(t, 714, 38, 0.0014, 0.67), 308)
+t0_sheep_z16  <- find_t0(function(t) growth_mono(t, 88, 4, 0.003), 24)
+t0_broiler    <- find_t0(function(t) growth_gompertz(t, 5.06, 0.04, 0.0207), 1.5)
+t0_laying     <- find_t0(function(t) growth_richards(t, 1.91, 0.03, 0.0075, 0.75), 0.04)
+
+bw_end <- c(
+  cattle_l14 = growth_richards(t0_cattle_l14 + 28, 714, 38, 0.0014, 0.67),
+  cattle_l15 = growth_richards(t0_cattle_l15 + 343, 714, 38, 0.0014, 0.67),
+  sheep_z16  = growth_mono(t0_sheep_z16 + 112, 88, 4, 0.003),
+  broiler    = growth_gompertz(t0_broiler + 231, 5.06, 0.04, 0.0207),
+  laying     = growth_richards(t0_laying + 42, 1.91, 0.03, 0.0075, 0.75)
+)
+# Table S5 predicted study-end BW (kg): 354, 550, 42.3, 5.06, 0.467
+tableS5 <- c(cattle_l14 = 354, cattle_l15 = 550, sheep_z16 = 42.3,
+             broiler = 5.06, laying = 0.467)
+knitr::kable(
+  tibble::tibble(
+    study = names(bw_end), predicted = round(bw_end, 2),
+    tableS5 = tableS5, pct_diff = round(100 * (bw_end - tableS5) / tableS5, 1)
+  ),
+  caption = "Reproduced vs. Table S5 predicted study-end body weights (kg)."
+)
+stopifnot(all(abs(bw_end - tableS5) / tableS5 < 0.02))
+```
+
+# Beef cattle: single oral bolus (fitting study, Lupton et al. 2014)
+
+```{r cattle-sim}
+cattle <- readModelDb("Inauen_2026_pfos_cattle_pbpk")
+
+# Oral bolus dose = ug/kg * BW at dosing / 1000 (mg).
+dose_cattle_8000 <- 8000 * 329 / 1000
+ev_c8000 <- rxode2::et(amt = dose_cattle_8000, cmt = "lumen")
+ev_c8000 <- rxode2::add.sampling(ev_c8000, sort(unique(c(
+  seq(0, 72, 2), seq(96, 672, 24), 1, 4, 24, 72, 240, 413, 672
+))))
+sim_c8000 <- as.data.frame(rxode2::rxSolve(
+  cattle, c(t0 = t0_cattle_l14), ev_c8000, atol = 1e-9, rtol = 1e-9
+))
+# Model concentrations are mg/L; the deposited data are ng/mL (= ug/L). Use
+# distinct column names so the compartment-amount columns (liver, kidney,
+# muscle) are preserved for the mass-balance check below.
+sim_c8000 <- sim_c8000 |>
+  dplyr::mutate(plasma_ng = Cc * 1000, liver_ng = Cliver * 1000,
+                kidney_ng = Ckidney * 1000, muscle_ng = Cmuscle * 1000)
+```
+
+The authors' own simulated plasma predictions are deposited in Online Resource 2
+(sheet `Concentration_curves_growth`). Reproducing them is the central gate; the
+observed data (which the authors did not use for fitting) are shown for context.
+
+```{r cattle-plasma-gate}
+# Deposited observed / predicted plasma PFOS (ng/mL), Lupton 2014 8000 ug/kg.
+cattle_plasma <- tibble::tribble(
+  ~time,  ~obs,   ~pred_auth,
+  1,      16,     867.0453,
+  4,      1612,   3340.7865,
+  24,     13239,  17195.0937,
+  72,     35240,  37068.4634,
+  240,    34095,  52270.5988,
+  413,    21643,  51352.3451,
+  672,    52597,  48282.1684
+)
+chk <- cattle_plasma |>
+  dplyr::left_join(
+    sim_c8000 |> dplyr::select(time, plasma_ng), by = "time"
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (plasma_ng - pred_auth) / pred_auth)
+knitr::kable(chk, digits = c(0, 0, 1, 1, 1),
+             caption = "Cattle plasma: packaged model vs. the authors' deposited predictions (ng/mL).")
+
+ggplot(sim_c8000, aes(time, plasma_ng)) +
+  geom_line(color = "forestgreen") +
+  geom_point(data = cattle_plasma, aes(time, obs), color = "red") +
+  labs(x = "Time (h)", y = "Plasma PFOS (ng/mL)",
+       title = "Figure 3a - beef cattle, 8000 ug/kg single oral bolus",
+       caption = "Line: packaged model (with growth). Points: observed (Lupton 2014).")
+
+# Gate: reproduce the authors' deposited predictions. Residuals reflect the
+# 2-3 significant-figure rounding of the printed ka/Fa/partition coefficients.
+stopifnot(
+  stats::median(abs(chk$pct_diff)) < 10,
+  max(abs(chk$pct_diff)) < 20
+)
+```
+
+Tissue concentrations at the end of the 28-day study (Table 3 reports the
+fold-errors; Online Resource 2 holds the predictions):
+
+```{r cattle-tissue-gate}
+cattle_tissue <- tibble::tribble(
+  ~tissue,  ~obs,   ~pred_auth, ~fe_auth,
+  "liver",  17900,  57467.45,   3.21,
+  "kidney", 3700,   17863.11,   4.83,
+  "muscle", 1100,   3088.599,   2.81
+)
+end <- sim_c8000[sim_c8000$time == 672, ]
+cattle_tissue <- cattle_tissue |>
+  dplyr::mutate(
+    pred_model = c(end$liver_ng, end$kidney_ng, end$muscle_ng),
+    fe_model = pred_model / obs,
+    pct_vs_auth = 100 * (pred_model - pred_auth) / pred_auth
+  )
+knitr::kable(cattle_tissue, digits = c(0, 0, 1, 2, 1, 2, 1),
+             caption = "Cattle tissue at day 28: model vs. authors' predictions and fold-errors.")
+# The published fold-errors (liver 3.2, kidney 4.8, muscle 2.8) are reproduced,
+# and the model matches the authors' own predictions within rounding.
+stopifnot(max(abs(cattle_tissue$pct_vs_auth)) < 15)
+```
+
+Feces and urine are the quantities the cattle model was actually fitted to
+(Table S6): the authors report accumulated fitted feces 282009 ug and urine
+16794 ug over 28 days.
+
+```{r cattle-excreta-gate}
+excreta <- c(feces_mg = end$Feces, urine_mg = end$Urine)
+# Table S6 fitted amounts converted to mg.
+s6 <- c(feces_mg = 282.009, urine_mg = 16.794)
+knitr::kable(
+  tibble::tibble(route = names(excreta), model_mg = round(excreta, 2),
+                 tableS6_mg = s6, pct_diff = round(100 * (excreta - s6) / s6, 1)),
+  caption = "Cumulative excreted PFOS at day 28 vs. the Table S6 fitted amounts."
+)
+stopifnot(all(abs(excreta - s6) / s6 < 0.10))
+```
+
+# Beef cattle: long-term validation (Lupton et al. 2015, 9090 ug/kg)
+
+```{r cattle-validation}
+ev_c9090 <- rxode2::et(amt = 9090 * 308 / 1000, cmt = "lumen")
+ev_c9090 <- rxode2::add.sampling(ev_c9090, c(2520, 8232))
+sim_c9090 <- as.data.frame(rxode2::rxSolve(
+  cattle, c(t0 = t0_cattle_l15), ev_c9090, atol = 1e-9, rtol = 1e-9
+))
+val_tissue <- tibble::tribble(
+  ~tissue,  ~time, ~obs,  ~pred_auth,
+  "liver",  2520,  8760,  41870.21,
+  "kidney", 2520,  3960,  12775.958,
+  "muscle", 2520,  713,   2264.8531,
+  "liver",  8232,  4740,  13904.09
+)
+val_tissue <- val_tissue |>
+  dplyr::rowwise() |>
+  dplyr::mutate(pred_model = 1000 * dplyr::case_when(
+    tissue == "liver"  ~ sim_c9090$Cliver[sim_c9090$time == time],
+    tissue == "kidney" ~ sim_c9090$Ckidney[sim_c9090$time == time],
+    tissue == "muscle" ~ sim_c9090$Cmuscle[sim_c9090$time == time]
+  )) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(pct_vs_auth = 100 * (pred_model - pred_auth) / pred_auth)
+knitr::kable(val_tissue, digits = c(0, 0, 0, 1, 1, 1),
+             caption = "Cattle validation tissue (9090 ug/kg): model vs. authors' predictions (ng/mL).")
+stopifnot(max(abs(val_tissue$pct_vs_auth)) < 15)
+```
+
+As the authors note, these tissue concentrations are over-predicted relative to
+the observed data (the chosen steady-state partition coefficients exceed the
+single-bolus liver:plasma ratios); the packaged model reproduces that behaviour.
+
+# Dairy sheep (Kowalczyk et al. 2012, 1.45 ug/kg/day)
+
+```{r sheep-sim}
+sheep <- readModelDb("Inauen_2026_pfos_sheep_pbpk")
+t0_sheep <- find_t0(function(t) growth_mono(t, 88, 4, 0.003), 63)
+
+# 21 daily oral doses; dose = 1.45 ug/kg/day * BW at dose time / 1000 mg.
+dose_days <- 0:20
+bw_dose <- growth_mono(t0_sheep + dose_days, 88, 4, 0.003)
+amt_sheep <- 1.45 * bw_dose / 1000
+ev_sheep <- rxode2::et()
+for (i in seq_along(dose_days)) {
+  ev_sheep <- rxode2::add.dosing(
+    ev_sheep, dose = amt_sheep[i], cmt = "lumen",
+    start.time = dose_days[i] * 24, nbr.doses = 1
+  )
+}
+ev_sheep <- rxode2::add.sampling(ev_sheep, 504)
+sim_sheep <- as.data.frame(rxode2::rxSolve(
+  sheep, c(t0 = t0_sheep), ev_sheep, atol = 1e-10, rtol = 1e-10
+))
+sheep_tissue <- tibble::tribble(
+  ~tissue,  ~obs, ~pred_auth,
+  "liver",  1172, 260.2762,
+  "kidney", 286,  80.76431,
+  "muscle", 35,   13.88823
+)
+sheep_tissue <- sheep_tissue |>
+  dplyr::mutate(
+    pred_model = 1000 * c(sim_sheep$Cliver, sim_sheep$Ckidney, sim_sheep$Cmuscle),
+    pct_vs_auth = 100 * (pred_model - pred_auth) / pred_auth
+  )
+knitr::kable(sheep_tissue, digits = c(0, 0, 1, 1, 1),
+             caption = "Dairy sheep tissue at day 21 (1.45 ug/kg/day): model vs. authors' predictions (ng/mL).")
+# Sheep tissue is under-predicted relative to observed (the paper's central
+# finding); the model reproduces the authors' predictions within rounding.
+stopifnot(max(abs(sheep_tissue$pct_vs_auth)) < 20)
+
+# Milk is a fitted endpoint: Table S6 reports 12 ug fitted over 21 days.
+stopifnot(abs(sim_sheep$Milk * 1000 - 12) / 12 < 0.30)
+```
+
+# Chicken: broiler fitting (Tarazona et al. 2015) and laying validation (Yeung et al. 2009)
+
+```{r chicken-broiler}
+chicken <- readModelDb("Inauen_2026_pfos_chicken_pbpk")
+
+# Broiler: Gompertz growth (default), daily 0.085 ug/kg/day for 102 days.
+days_b <- 0:101
+bw_b <- growth_gompertz(t0_broiler + days_b, 5.06, 0.04, 0.0207)
+amt_b <- 0.085 * bw_b / 1000
+ev_b <- rxode2::et()
+for (i in seq_along(days_b)) {
+  ev_b <- rxode2::add.dosing(ev_b, dose = amt_b[i], cmt = "lumen",
+                             start.time = days_b[i] * 24, nbr.doses = 1)
+}
+ev_b <- rxode2::add.sampling(ev_b, c(263, 1934, 2946, 5536))
+sim_b <- as.data.frame(rxode2::rxSolve(
+  chicken, c(t0 = t0_broiler), ev_b, atol = 1e-10, rtol = 1e-10
+))
+broiler_plasma <- tibble::tribble(
+  ~time, ~obs,  ~pred_auth,
+  263,   2.51,  1.223011,
+  1934,  18.48, 15.281215,
+  2946,  21.80, 19.748031,
+  5536,  10.84, 10.501978
+)
+broiler_plasma <- broiler_plasma |>
+  dplyr::mutate(pred_model = sim_b$Cc * 1000,
+                pct_vs_auth = 100 * (pred_model - pred_auth) / pred_auth)
+knitr::kable(broiler_plasma, digits = c(0, 2, 2, 2, 1),
+             caption = "Broiler plasma (0.085 ug/kg/day): model vs. authors' predictions (ng/mL).")
+stopifnot(max(abs(broiler_plasma$pct_vs_auth)) < 15)
+```
+
+```{r chicken-laying}
+# Laying chicken: Richards growth (isGompertz = 0), ten oral doses on
+# days 1, 3, ..., 19; blood and tissue at days 7, 14, 21, 28, 35, 42.
+pc_lay <- c(isGompertz = 0, gA = 1.91, gW0 = 0.03, gkU = 0.0075, gd = 0.75,
+            t0 = t0_laying)
+dose_days_l <- seq(1, 19, by = 2)
+bw_l <- growth_richards(t0_laying + dose_days_l, 1.91, 0.03, 0.0075, 0.75)
+amt_l <- 100 * bw_l / 1000
+ev_l <- rxode2::et()
+for (i in seq_along(dose_days_l)) {
+  ev_l <- rxode2::add.dosing(ev_l, dose = amt_l[i], cmt = "lumen",
+                             start.time = dose_days_l[i] * 24, nbr.doses = 1)
+}
+ev_l <- rxode2::add.sampling(ev_l, c(168, 336, 504, 672, 840, 1008))
+sim_l <- as.data.frame(rxode2::rxSolve(
+  chicken, pc_lay, ev_l, atol = 1e-10, rtol = 1e-10
+))
+laying_blood <- tibble::tribble(
+  ~time, ~obs,   ~pred_auth,
+  168,   324.06, 121.4615,
+  504,   284.99, 362.2912,
+  672,   595.12, 377.8675,
+  1008,  313.40, 208.7903
+)
+laying_blood <- laying_blood |>
+  dplyr::left_join(
+    sim_l |> dplyr::transmute(time, pred_model = Cblood * 1000), by = "time"
+  ) |>
+  dplyr::mutate(pct_vs_auth = 100 * (pred_model - pred_auth) / pred_auth)
+knitr::kable(laying_blood, digits = c(0, 1, 1, 1, 1),
+             caption = "Laying chicken blood (100 ug/kg/dose): model vs. authors' predictions (ng/mL).")
+# Validation study; the dosing schedule is reconstructed as ten alternate-day
+# doses. The model reproduces the deposited predictions within rounding plus
+# residual schedule uncertainty.
+stopifnot(stats::median(abs(laying_blood$pct_vs_auth)) < 20)
+```
+
+# PKNCA summary of the cattle single-bolus plasma profile
+
+The paper reports fold-errors and GMFE rather than NCA parameters, so there is
+no published NCA table to compare against; the NCA below characterises the
+packaged model's single-bolus plasma profile for reference.
+
+```{r pknca}
+sim_nca <- sim_c8000 |>
+  dplyr::transmute(id = 1L, time, Cc = plasma_ng, treatment = "8000 ug/kg") |>
+  dplyr::filter(!is.na(Cc))
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- data.frame(id = 1L, time = 0, amt = dose_cattle_8000,
+                      treatment = "8000 ug/kg")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 672, cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+knitr::kable(
+  as.data.frame(nca_res$result)[, c("PPTESTCD", "PPORRES")],
+  caption = "PKNCA summary of the cattle 8000 ug/kg plasma profile (Cc in ng/mL)."
+)
+```
+
+# Mass balance
+
+Because the flow fractions are printed to two decimals, the packaged model uses
+the summed tissue flows (not `CO * BW`) as the blood-pool arterial outflow, so
+total PFOS (all compartments plus the feces and urine accumulators) equals the
+cumulative dose at all times.
+
+```{r mass-balance}
+states <- c("lumen", "gut", "fecalex", "liver", "kidney", "adipose", "bone",
+            "brain", "heart", "lung", "muscle", "central", "urine", "urineex")
+# Evaluate after the t = 0 bolus record (the t = 0 observation row is captured
+# before the dose is added).
+post <- sim_c8000[sim_c8000$time > 0, ]
+total <- rowSums(post[, states])
+stopifnot(max(abs(total - dose_cattle_8000) / dose_cattle_8000) < 1e-3)
+cat(sprintf("Cattle 8000 ug/kg: dose = %.2f mg; max mass-balance error = %.2e mg\n",
+            dose_cattle_8000, max(abs(total - dose_cattle_8000))))
+```
+
+# Assumptions and deviations
+
+- **Deterministic model.** The PBK model has no between-subject or residual-error
+  component. The authors represented parameter uncertainty by sampling the
+  liver/kidney/muscle partition coefficients over their literature confidence
+  intervals (Table S3); that prediction band is not reproduced here, only the
+  median (typical-value) prediction.
+- **Reproduction residuals.** The packaged model reproduces the authors'
+  deposited predictions to within roughly 1-15% on plasma and tissue. The
+  residuals are consistent with the 2-3 significant-figure rounding of the
+  printed `ka`, `Fa`, `Jmaxinvivo` and partition coefficients; no parameters
+  were tuned to the targets. The feces and urine amounts that the cattle model
+  was actually fitted to are reproduced to within ~2%.
+- **Mass conservation.** Online Resource Table S2 prints the tissue blood-flow
+  fractions to two decimals; for chicken they sum to 1.0004 rather than exactly
+  1. The source model treats cardiac output as the sum of the tissue flows (a
+  standard whole-body PBK requirement), so the packaged model uses the summed
+  tissue flows for the blood-pool arterial outflow. Using `CO * BW` instead
+  would create mass at ~0.04% per circulation and diverge over the long
+  (hundreds of days) horizons.
+- **Dairy-sheep mammary volume.** Table S2 lists a dairy-sheep-only `Vother`
+  fraction (2.19 %BW) with no separate mammary volume; the dairy flows include a
+  mammary blood flow and the non-dairy column drops both. The maintainers read
+  `Vother` as the mammary compartment volume, the only reading under which the
+  dairy volume fractions sum to 100% while adding the mammary compartment the
+  paper describes.
+- **Laying-chicken dosing schedule.** Yeung et al. 2009 gave "ten doses" over 21
+  days; the exact calendar is not restated in Inauen et al. 2026. The maintainers
+  reconstructed it as ten alternate-day oral doses (days 1, 3, ..., 19), which
+  reproduces the deposited blood-concentration time course (peak near day 28).
+- **Non-dairy sheep.** The sheep file encodes the dairy configuration (mammary +
+  milk). The non-dairy validation (Zafeiraki et al. 2016) is obtained by setting
+  `qmilk = 0` and rescaling the tissue volume and blood-flow fractions without
+  the mammary, as the paper describes; it is not reproduced as a separate
+  packaged model.
+- **Units.** Model amounts are mg and concentrations mg/L; the deposited
+  predictions and observed data are ng/mL (= ug/L), so the vignette multiplies
+  the model concentrations by 1000 before comparison.
+- No correction or erratum notice was found for this article as of 2026-12-24.
