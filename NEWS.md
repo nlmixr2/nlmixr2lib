@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hemperly 2025 infliximab ([doi:10.3390/jcm14227968](https://doi.org/10.3390/jcm14227968)) -- children and young adults with inflammatory bowel disease during infliximab induction.
+- Add Jung 2025 MDM hydantoin (MDMH) and metabolite DMH toxicokinetics with dermal formaldehyde-formation prediction ([doi:10.3390/toxics13110917](https://doi.org/10.3390/toxics13110917)) -- preclinical, male Sprague-Dawley rats dosed intravenously and transdermally.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
