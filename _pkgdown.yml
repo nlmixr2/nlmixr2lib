@@ -3022,6 +3022,10 @@ navbar:
         href: articles/Lee_2017_doripenem.html
       - text: "Doripenem (Nonoshita 2020)"
         href: articles/Nonoshita_2020_doripenem.html
+      - text: "Doripenem cvvh (Samtani 2012)"
+        href: articles/Samtani_2012_doripenem_crrt.html
+      - text: "Doripenem cvvhdf (Samtani 2012)"
+        href: articles/Samtani_2012_doripenem_crrt.html
       - text: "Doripenem qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
       - text: "Dorzagliatin (Jin 2025)"
@@ -14127,6 +14131,7 @@ articles:
   - articles/Samineni_2022_venetoclax
   - articles/Sampson_2014_azithromycin
   - articles/Sampson_2014_gentamicin
+  - articles/Samtani_2012_doripenem_crrt
   - articles/Samuels_2025_infliximab
   - articles/Sanche_2017_hiv_virological_failure
   - articles/Sanches_2022_piperacillin
