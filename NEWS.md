@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sethuramalingam 2026 biosimilar native E. coli asparaginase and pegylated asparaginase ([doi:10.1186/s12885-026-16362-y](https://doi.org/10.1186/s12885-026-16362-y)) -- Indian children with newly diagnosed acute lymphoblastic leukemia.
+- Add Wickramasinghe 2026 ribociclib and LEQ803 ([doi:10.3390/cancers18162667](https://doi.org/10.3390/cancers18162667)) -- adults with primary brain cancer (glioblastoma or meningioma).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
