@@ -1,0 +1,325 @@
+---
+title: "Vancomycin (Bai 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Bai 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Bai_2026_vancomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Bai_2026_vancomycin"))$description`
+* Article: <https://doi.org/10.3389/fphar.2026.2000197> (open access, PMC13771256)
+
+Bai 2026 reports a one-compartment population PK model of intravenous
+vancomycin in hospitalised adults with liver dysfunction, built in Phoenix NLME
+from routine therapeutic-drug-monitoring (TDM) concentrations. Clearance
+depends on CKD-EPI eGFR and the volume of distribution on serum albumin. The
+headline finding is the very large volume of distribution (147.47 L, about
+2.33 L/kg), which the authors attribute to the fluid shifts of decompensated
+liver disease.
+
+# Population
+
+105 adults (77 male, 28 female; 19-79 years, mean 54.35) treated with
+vancomycin at Beijing YouAn Hospital of Capital Medical University between
+September 2023 and December 2025 contributed 163 plasma concentrations
+(Results 'Patient characteristics' and Table 1). Most samples were troughs
+taken 0.5 h before the next infusion, and 72 patients had a single sample.
+Liver disease was advanced: 55.2% had decompensated cirrhosis, 45.7%
+hepatocellular carcinoma or intrahepatic cholangiocarcinoma, 20.0%
+acute-on-chronic liver failure, and 58.1% were ALBI grade 3. Albumin was low
+(30.86 +/- 3.39 g/L, range 18.9-40.4), and CKD-EPI eGFR spanned
+3.3-188.9 mL/min/1.73 m^2 (mean 97.89, median 101.7); 47.6% had concurrent
+renal dysfunction. Body weight averaged 63.40 kg.
+
+```{r population}
+str(rxode2::rxode(readModelDb("Bai_2026_vancomycin"))$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: one compartment, first-order elimination, IV into `central` | n/a | Results 'PopPK model building'; Supplementary Figure S3 |
+| `CL = 4.40 * (eGFR/101.7)^1.26 * exp(eta_CL)` | n/a | Results 'Covariate analysis', first printed equation |
+| `V = 147.47 * (ALB/30.5)^1.36 * exp(eta_V)` | n/a | Results 'Covariate analysis', second printed equation |
+| `lcl` | log(4.40 L/h) | Table 3, exp(theta1) (RSE 7.18%) |
+| `lvc` | log(147.47 L) | Table 3, exp(theta2) (RSE 14.22%) |
+| `e_crcl_cl` | 1.26 | Table 3, theta3 (RSE 11.58%) |
+| `e_alb_vc` | 1.36 | Table 3, theta4 (RSE 23.04%) |
+| `etalcl` | 0.2697 | Table 3, CL 'Inter-individual variability%' 26.97, read as omega^2 x 100 (see below) |
+| `etalvc` | 0.6146 | Table 3, V 'Inter-individual variability%' 61.46, read as omega^2 x 100 (see below) |
+| `propSd` | 0.42 | Table 3, sigma1 'Proportional residual error' |
+| No eta covariance | n/a | Figure 3 and Results 'Model validation' |
+
+# Typical-value checks
+
+At the reference covariates (eGFR 101.7 mL/min/1.73 m^2, ALB 30.5 g/L) the
+model must return exactly the Table 3 typical values. The Discussion also
+states that V corresponds to about 2.33 L/kg at the mean weight of 63.4 kg.
+
+```{r typical}
+mod <- readModelDb("Bai_2026_vancomycin")
+mod_typical <- rxode2::zeroRe(mod)
+
+ref <- data.frame(id = 1L, time = c(0, 1), amt = c(1000, NA), evid = c(1L, 0L),
+                  cmt = "central", CRCL = 101.7, ALB = 30.5)
+sim_ref <- rxode2::rxSolve(mod_typical, events = ref) |> as.data.frame()
+
+stopifnot(
+  abs(sim_ref$cl[1] / 4.40 - 1) < 1e-8,
+  abs(sim_ref$vc[1] / 147.47 - 1) < 1e-8,
+  # Discussion: 147.47 L / 63.4 kg = 2.33 L/kg
+  abs(sim_ref$vc[1] / 63.4 - 2.33) < 0.005
+)
+c(CL = sim_ref$cl[1], V = sim_ref$vc[1], V_per_kg = sim_ref$vc[1] / 63.4,
+  half_life_h = log(2) * sim_ref$vc[1] / sim_ref$cl[1])
+```
+
+The typical half-life is about 23 h, a consequence of the large volume.
+
+## Covariate effects
+
+The covariate relationships are evaluated across the observed Table 1 ranges.
+Each is checked against the printed power law in closed form; since both sides
+use the same inputs, the bound is numerical.
+
+```{r covariates}
+grid <- dplyr::bind_rows(
+  tibble::tibble(CRCL = c(3.3, 30, 60, 97.89, 101.7, 150, 188.9), ALB = 30.5, panel = "eGFR"),
+  tibble::tibble(CRCL = 101.7, ALB = c(18.9, 25, 30.5, 30.86, 35, 40.4), panel = "ALB")
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+ev_grid <- grid |>
+  dplyr::rowwise() |>
+  dplyr::reframe(id = id, time = c(0, 1), amt = c(1000, NA), evid = c(1L, 0L), cmt = "central") |>
+  dplyr::left_join(grid, by = "id")
+sim_grid <- rxode2::rxSolve(mod_typical, events = ev_grid, keep = "panel") |>
+  as.data.frame() |>
+  dplyr::distinct(id, .keep_all = TRUE) |>
+  dplyr::mutate(
+    cl_closed = 4.40 * (CRCL / 101.7)^1.26,
+    vc_closed = 147.47 * (ALB / 30.5)^1.36
+  )
+stopifnot(
+  nrow(sim_grid) == nrow(grid),
+  max(abs(sim_grid$cl / sim_grid$cl_closed - 1)) < 1e-8,
+  max(abs(sim_grid$vc / sim_grid$vc_closed - 1)) < 1e-8
+)
+
+sim_grid |>
+  dplyr::transmute(panel, CRCL, ALB, cl = round(cl, 2), vc = round(vc, 1),
+                   t_half = round(log(2) * vc / cl, 1)) |>
+  dplyr::rename("Covariate varied" = panel, "eGFR (mL/min/1.73 m^2)" = CRCL,
+                "ALB (g/L)" = ALB, "CL (L/h)" = cl, "V (L)" = vc,
+                "Half-life (h)" = t_half) |>
+  knitr::kable(caption = "Typical CL and V across the observed covariate ranges.")
+```
+
+# Virtual cohort
+
+The paper publishes no individual doses, so its VPC (Figure 4) cannot be
+reproduced. As an illustration, 200 virtual patients receive 1 g every 12 h
+as 1-h infusions. eGFR and ALB are drawn independently from normal
+distributions with the Table 1 means and SDs and re-drawn until they fall inside
+the Table 1 ranges.
+
+```{r cohort}
+rtnorm <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  while (any(out <- x < lo | x > hi)) x[out] <- rnorm(sum(out), mean, sd)
+  x
+}
+set.seed(2026)
+n_sub <- 200L
+cohort <- tibble::tibble(
+  id = seq_len(n_sub),
+  CRCL = rtnorm(n_sub, 97.89, 34.39, 3.3, 188.9),
+  ALB = rtnorm(n_sub, 30.86, 3.39, 18.9, 40.4),
+  treatment = "1 g q12h"
+)
+summary(cohort[, c("CRCL", "ALB")])
+
+tau <- 12
+n_dose <- 14L # 7 days
+t_last <- (n_dose - 1) * tau
+ev <- dplyr::bind_rows(
+  cohort |> dplyr::rowwise() |> dplyr::reframe(id = id, time = seq(0, t_last, by = tau), amt = 1000,
+                           rate = 1000, evid = 1L),
+  cohort |> dplyr::rowwise() |> dplyr::reframe(id = id, time = sort(unique(c(seq(0, t_last + tau, by = 1), t_last - 0.5,
+                                                          t_last + seq(0, tau, by = 0.25)))),
+                           amt = NA_real_, rate = NA_real_, evid = 0L)
+) |>
+  dplyr::mutate(cmt = "central") |>
+  dplyr::left_join(cohort, by = "id") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+rxode2::rxSetSeed(2026)
+sim <- rxode2::rxSolve(mod, events = ev, keep = "treatment") |> as.data.frame()
+stopifnot(!anyNA(sim$Cc))
+```
+
+```{r cohort-plot}
+sim |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Vancomycin concentration (mg/L)",
+       title = "1 g q12h (1-h infusion) in the virtual liver-dysfunction cohort",
+       caption = "Median and 90% interval of 200 simulated patients (with residual error).")
+```
+
+Troughs 0.5 h before the 14th dose (156 h, day 7), as in the TDM protocol,
+are shown next to the pooled observed concentrations in Results.
+The observed values come from individually titrated regimens and any sampling
+day, so this is context, not a check.
+
+```{r troughs}
+trough_time <- t_last - 0.5
+troughs <- sim |> dplyr::filter(abs(time - trough_time) < 1e-6)
+stopifnot(nrow(troughs) == n_sub)
+tibble::tibble(
+  Source = c("Simulated, 1 g q12h, trough before dose 14", "Observed, all 163 samples (Results)"),
+  "Mean (mg/L)" = c(round(mean(troughs$Cc), 1), 17.04),
+  "SD (mg/L)" = c(round(sd(troughs$Cc), 1), 10.49)
+) |>
+  knitr::kable(caption = "Simulated troughs against the observed concentration summary.")
+```
+
+# PKNCA validation
+
+PKNCA is run on the last 12-h dosing interval (day 7). The AUC over that
+interval is checked subject by subject against its mass-balance closed form,
+`AUC = (Dose + A(start) - A(end)) / CL`. In a one-compartment model everything
+eliminated during the interval leaves through CL, so this holds whether or not
+the patient has reached steady state; patients with a very low eGFR are still
+accumulating on day 7. The individual (eta-including) clearance and amounts
+are used, and the solve omits residual error, so only trapezoidal error
+separates the two sides and the bound is tight.
+
+```{r pknca}
+rxode2::rxSetSeed(2026)
+sim_nores <- rxode2::rxSolve(rxode2::zeroRe(mod, which = "sigma"), events = ev,
+                             keep = "treatment") |>
+  as.data.frame()
+stopifnot(!anyNA(sim_nores$Cc))
+
+nca_conc <- sim_nores |>
+  dplyr::filter(time >= t_last, time <= t_last + tau, !is.na(Cc)) |>
+  dplyr::mutate(time = time - t_last) |>
+  dplyr::select(id, time, Cc, central, treatment, cl, vc)
+nca_dose <- cohort |> dplyr::transmute(id, treatment, time = 0, amt = 1000)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = tau, cmax = TRUE, cmin = TRUE,
+                        tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+mass_balance <- nca_conc |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    cl = dplyr::first(cl),
+    vc = dplyr::first(vc),
+    a_start = central[abs(time) < 1e-9],
+    a_end = central[abs(time - tau) < 1e-9],
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(closed_form = (1000 + a_start - a_end) / cl,
+                frac_ss = closed_form / (1000 / cl))
+
+auc_check <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(mass_balance, by = "id") |>
+  dplyr::mutate(pct = 100 * (PPORRES / closed_form - 1))
+stopifnot(nrow(auc_check) == n_sub)
+# Same drawn parameters on both sides: only trapezoid error separates them.
+stopifnot(max(abs(auc_check$pct)) < 1)
+
+reference_auc <- auc_check |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(auclast = median(closed_form), .groups = "drop")
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference_auc,
+  by = "treatment",
+  params = "auclast",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Day-7 AUC over one dosing interval: PKNCA versus the mass-balance closed form (median).")
+
+c(median_fraction_of_steady_state = median(auc_check$frac_ss))
+
+as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "tmax")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), p05 = quantile(PPORRES, 0.05),
+                   p95 = quantile(PPORRES, 0.95), .groups = "drop") |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) round(x, 1))) |>
+  dplyr::rename("Regimen" = treatment, "Parameter" = PPTESTCD, "Median" = median,
+                "5th pct" = p05, "95th pct" = p95) |>
+  knitr::kable(caption = "Day-7 Cmax, Cmin (mg/L) and Tmax (h) in the virtual cohort.")
+```
+
+The paper reports no NCA parameters, so there is no published value to
+compare against.
+
+# Assumptions and deviations
+
+- **IIV scale.** Table 3 prints 'Inter-individual variability%' as 26.97 (CL)
+  and 61.46 (V). Read as log-normal CVs these would give omega^2 = 0.070 and
+  0.320. The maintainers instead read them as the Phoenix Omega variances
+  x 100 (omega^2 = 0.2697 and 0.6146). The Figure 2 Q-Q plots of the final-model
+  etas have slopes, which estimate the EBE standard deviation, of about 0.35
+  (CL) and 0.45 (V). Under the variance reading, the implied shrinkages
+  1 - SD(EBE)/omega are 33% and 43%, matching the printed 33.26% and 42.95%.
+  Under the CV reading, the CL omega SD (0.265) would be smaller than the EBE
+  SD, which is impossible with a positive shrinkage. The paper's other '%'
+  labels are also loose: the proportional residual error is labelled '(%)'
+  and printed as 0.42.
+- **Residual error.** sigma1 = 0.42 is taken as the SD of a proportional
+  error (a 42% CV), as Phoenix NLME reports it.
+- **eGFR column.** CKD-EPI eGFR indexed to 1.73 m^2 is supplied in the
+  canonical `CRCL` column (mL/min/1.73 m^2). The printed equation calls it
+  'GFR'; Table 3 calls it 'eGFR'.
+- **Covariates at sampling.** The paper matched each concentration to the
+  nearest serum creatinine (within 7 days); it does not say how albumin was
+  timed. Both are treated as constant within a patient here.
+- **Dosing in the illustration.** Individual doses, infusion durations and
+  dosing times are not published (Supplementary Table S1 lists only sampling
+  times and concentrations), so Figure 4 cannot be replicated. The 1 g q12h
+  regimen with 1-h infusions is an illustrative choice by the maintainers, not
+  a regimen from the paper.
+- **Virtual-cohort covariates.** eGFR and ALB are sampled independently from
+  normal distributions with the Table 1 means and SDs, re-drawn to stay
+  inside the Table 1 ranges. eGFR is right-skewed in the source (median above
+  mean, minimum 3.3), and the joint distribution is not reported.
+- **Body weight.** Weight was screened but not retained. V does not scale
+  with weight in this model; the 2.33 L/kg figure applies only at the cohort
+  mean of 63.4 kg.
+- **Bootstrap.** Table 4's bootstrap medians differ markedly from the final
+  estimates (CL 3.14 vs 4.40 L/h; V 195.21 vs 147.47 L). The final-model
+  estimates (Table 3) are used.
+- **Units.** Doses in mg and volume in L give `Cc` in mg/L, identical to the
+  ug/mL used in the paper.
+- **Errata.** Europe PMC lists no correction linked to Bai 2026 (PMID
+  43041578) as of 2026-12-24.
