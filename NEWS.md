@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yu 2026 miRNA55 microneedle PK/PD at acupoints ST36, GB34 and a non-acupoint control ([doi:10.3389/fneur.2026.1754856](https://doi.org/10.3389/fneur.2026.1754856)) -- New Zealand rabbits with ovalbumin-induced rheumatoid arthritis.
+- Add Higashiyama 2026 pembrolizumab ([doi:10.1136/jitc-2026-015204](https://doi.org/10.1136/jitc-2026-015204)) -- Japanese adults with advanced NSCLC switching from 200 mg Q3W to 400 mg Q6W.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
