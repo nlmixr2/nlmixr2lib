@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Marchiori 2026 LNA-i-miR-221 rat three-compartment popPK ([doi:10.1002/psp4.70359](https://doi.org/10.1002/psp4.70359)) -- Sprague-Dawley rats (preclinical).
+- Add Wach 2026 levodopa and carbidopa from Sinemet IR, Sinemet CR and IPX203 ([doi:10.1007/s00702-026-03233-w](https://doi.org/10.1007/s00702-026-03233-w)) -- healthy Asian adult men.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
