@@ -1970,6 +1970,14 @@ navbar:
         href: articles/Sahasrabudhe_2026_ceftibuten_avibactam.html
       - text: "Ceftiofur dog (Wang 2019)"
         href: articles/Wang_2019_ceftiofur_dog.html
+      - text: "Ceftiofur killrate (Zhang 2026)"
+        href: articles/Zhang_2026_ceftiofur.html
+      - text: "Ceftiofur lung aucmic (Zhang 2026)"
+        href: articles/Zhang_2026_ceftiofur.html
+      - text: "Ceftiofur lung cmaxmic (Zhang 2026)"
+        href: articles/Zhang_2026_ceftiofur.html
+      - text: "Ceftiofur lung tmic (Zhang 2026)"
+        href: articles/Zhang_2026_ceftiofur.html
       - text: "Ceftiofur pkpd balf (Mi 2022)"
         href: articles/Mi_2022_ceftiofur.html
       - text: "Ceftiofur pkpd plasma (Mi 2022)"
@@ -15141,6 +15149,7 @@ articles:
   - articles/Zhang_2025_olanzapine
   - articles/Zhang_2025_remdesivir
   - articles/Zhang_2026_SYHA1805
+  - articles/Zhang_2026_ceftiofur
   - articles/Zhang_2026_linezolid
   - articles/Zhang_2026_ribociclib
   - articles/Zhang_2026_tacrolimus

@@ -1,0 +1,291 @@
+---
+title: "Ceftiofur against Klebsiella pneumoniae in chicks (Zhang 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ceftiofur against Klebsiella pneumoniae in chicks (Zhang 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Zhang 2026 studied intramuscular ceftiofur sodium against the chicken-derived
+*Klebsiella pneumoniae* isolate GZJC2922 (ceftiofur MIC 0.5 ug/mL) in a chick
+pulmonary infection model. Two pharmacodynamic layers are packaged, sharing this
+vignette:
+
+* an **in vitro** inhibitory sigmoid Emax model of the average net
+  growth/killing rate at static ceftiofur concentrations (Table 1, Figure 2);
+* three **in vivo** inhibitory sigmoid Emax PK/PD-index models relating the lung
+  AUC0-24h/MIC, Cmax/MIC and T%>MIC to the change in lung bacterial burden
+  (Table 3, Figure 6).
+
+| Model file | Layer | Driver | R^2 | AIC |
+|---|---|---|---|---|
+| `Zhang_2026_ceftiofur_killrate`   | in vitro | ceftiofur concentration | - | - |
+| `Zhang_2026_ceftiofur_lung_aucmic`| in vivo  | lung AUC0-24h/MIC | 0.89 | 90.17 |
+| `Zhang_2026_ceftiofur_lung_cmaxmic`| in vivo | lung Cmax/MIC | 0.62 | 154.93 |
+| `Zhang_2026_ceftiofur_lung_tmic`  | in vivo  | lung T%>MIC | **0.90** | **85.36** |
+
+The paper reports its pharmacokinetics non-compartmentally (Phoenix WinNonlin
+8.1, Table 2) and builds the repeated-dose exposures by nonparametric
+superposition. It publishes **no structural (compartmental) PK model**, so there
+is no PK ODE to package and no PKNCA section in this vignette: the three in vivo
+models take the PK/PD index as an externally supplied covariate, exactly as the
+`Wei_2026_enrofloxacin_cefquinome` and `Wei_2024_enrofloxacin` siblings do.
+
+# Population
+
+The in vitro layer used static time-kill cultures of GZJC2922 in
+cation-adjusted Mueller-Hinton broth (MIC 0.5 ug/mL, MBC 2 ug/mL). The in vivo
+efficacy cohort was 60 chicks (baseline, saline control and eight treatment
+groups, n = 6 each); a separate 312-chick cohort supplied the Table 2 PK. The
+pretreatment pulmonary burden was 7.79 log10 CFU/g and the untreated endpoint
+burden 6.35 log10 CFU/g.
+
+# Source trace
+
+| Quantity | Source location | Value |
+|---|---|---|
+| Kgrowth, Emax, EC50, gamma (in vitro) | Table 1 | 0.661 1/h, 2.01 1/h, 0.295 ug/mL, 1.39 |
+| Starting inoculum (in vitro) | Results, in vitro bactericidal activity | 6.83 log10 CFU/mL |
+| E0, Emax, EC50, gamma (AUC0-24h/MIC) | Table 3 | -1.46, 3.51, 69.88, 1.44 |
+| E0, Emax, EC50, gamma (Cmax/MIC) | Table 3 | -1.44, 3.08, 8.66, 1.02 |
+| E0, Emax, EC50, gamma (T%>MIC) | Table 3 | -1.41, 3.95, 61.88, 2.20 |
+| Challenge-strain MIC | PK/PD integration and modeling | 0.5 ug/mL |
+| Pretreatment burden | Results, dose and frequency | 7.79 log10 CFU/g |
+| 2-log / 3-log targets | Results; Table 3 | see target gate below |
+| Candidate BID dose | Results; Discussion | 2.98 mg/kg q12h |
+
+The inhibitory sigmoid Emax equation (Materials and methods, "PK/PD integration
+and modeling") is
+`E = E0 - Emax * Ce^gamma / (EC50^gamma + Ce^gamma)`, where `E` is the change in
+pulmonary burden (log10 CFU/g) from the pretreatment baseline, `E0` the change at
+zero exposure (negative, because the untreated burden also fell) and `Ce` the
+PK/PD index. The packaged models add the fixed pretreatment burden of 7.79 so
+the output `log_cfu` is the endpoint burden.
+
+# Part 1 - In vitro net growth/killing rate (`Zhang_2026_ceftiofur_killrate`)
+
+The in vitro model integrates the bacterial density on the natural-log scale at
+the net rate `psi(C) = Kgrowth - Emax * C^gamma / (EC50^gamma + C^gamma)`.
+
+```{r killrate-curve, fig.cap = "Replicates Figure 2B of Zhang 2026: average net growth/killing rate against ceftiofur concentration. Points read from the figure by the maintainers."}
+mod_kill <- rxode2::rxode(readModelDb("Zhang_2026_ceftiofur_killrate"))
+pk <- mod_kill$theta
+kgrow <- exp(pk[["lkgrow"]])
+emax_k <- exp(pk[["lemax"]])
+ec50_k <- exp(pk[["lec50"]])
+hill_k <- exp(pk[["lhill"]])
+psi <- function(conc) kgrow - emax_k * conc^hill_k / (ec50_k^hill_k + conc^hill_k)
+
+# GATE 1a: the two asymptotes of Figure 2B are the Table 1 parameters directly.
+# psi(0) is the drug-free growth rate; psi(inf) = Kgrowth - Emax is the maximal
+# kill rate (the plateau the figure approaches near -1.35 1/h).
+stopifnot(abs(psi(0) - 0.661) < 1e-9)
+stopifnot(abs((kgrow - emax_k) - (-1.349)) < 1e-3)
+# GATE 1b: EC50 is the concentration at half the maximal rate drop.
+stopifnot(abs(psi(ec50_k) - (kgrow - emax_k / 2)) < 1e-9)
+
+# Average net rate read from Figure 2B by the maintainers (ln scale, 1/h).
+fig2b <- tibble::tibble(
+  conc = c(0, 0.25, 0.5, 1, 2, 4, 8, 16),
+  rate_fig = c(0.65, -0.20, -0.75, -1.10, -1.15, -1.30, -1.32, -1.40)
+) |>
+  mutate(rate_model = psi(conc))
+# Loose bound: these are digitised points, replicate agreement, not a transcription.
+stopifnot(max(abs(fig2b$rate_fig - fig2b$rate_model)) < 0.2)
+
+curve2b <- tibble::tibble(conc = seq(0, 17, length.out = 200)) |>
+  mutate(rate = psi(conc))
+ggplot(curve2b, aes(conc, rate)) +
+  geom_line(colour = "blue") +
+  geom_point(data = fig2b, aes(conc, rate_fig), shape = 1, colour = "red", size = 3) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50") +
+  labs(x = "Ceftiofur (ug/mL)", y = "Average net rate (1/h)",
+       caption = "Replicates Figure 2B of Zhang 2026.")
+```
+
+The ODE moves `log10(bact)` at exactly `psi(C) / ln(10)` per hour, which we
+confirm against the closed-form rate over the early (0-8 h) window the fit
+describes:
+
+```{r killrate-ode, fig.cap = "Static time-kill trajectories over the fitting window (Figure 2A, early phase)."}
+mic_tk <- 0.5
+mult <- c(0, 0.5, 1, 2, 4, 8, 16, 32)
+ev_kill <- bind_rows(lapply(seq_along(mult), function(i) {
+  bind_rows(
+    data.frame(id = i, time = 0, amt = mult[i] * mic_tk, evid = 1, cmt = "ceftiofur"),
+    data.frame(id = i, time = c(0, 2, 4, 8), amt = 0, evid = 0, cmt = "bact")
+  )
+})) |>
+  mutate(xmic = mult[id])
+sim_kill <- as.data.frame(rxode2::rxSolve(mod_kill, ev_kill, keep = "xmic"))
+stopifnot(!anyNA(sim_kill$log_cfu))
+
+ode_chk <- sim_kill |>
+  filter(time == 8) |>
+  mutate(
+    change_ode = log10(bact) - 6.83,
+    change_closed = 8 * psi(xmic * mic_tk) / log(10)
+  )
+# GATE 1c: the ODE realises the closed-form net rate exactly over 0-8 h.
+stopifnot(all(abs(ode_chk$change_ode - ode_chk$change_closed) < 1e-4))
+# The drug-free control rises about 2.3 log10 CFU/mL over 8 h (Figure 2A: ~6.8 -> ~9.1).
+stopifnot(abs(ode_chk$change_ode[ode_chk$xmic == 0] - 2.297) < 0.01)
+
+ggplot(sim_kill, aes(time, log_cfu, colour = factor(xmic))) +
+  geom_line() +
+  labs(x = "Time (h)", y = "log10 CFU/mL", colour = "x MIC",
+       caption = "Early-window static time-kill (Figure 2A). The fit describes 0-8 h.")
+```
+
+# Part 2 - In vivo PK/PD-index models (Figure 6, Table 3)
+
+Each index model predicts the change in lung burden from the pretreatment
+baseline. We solve each packaged model across its exposure range to reproduce the
+three panels of Figure 6.
+
+```{r index-curves, fig.cap = "Replicates Figure 6 of Zhang 2026: change in lung burden against each PK/PD index. The open circle marks the model-estimated 3-log target."}
+cov_of <- c(aucmic = "AUC_CEFTIOFUR_LUNG",
+            cmaxmic = "CMAX_CEFTIOFUR_LUNG",
+            tmic = "FTMIC_CEFTIOFUR_LUNG")
+# For AUC/MIC and Cmax/MIC the covariate is the absolute exposure; the model
+# divides by mic = 0.5 internally, so feed index * 0.5. T%>MIC is already the
+# percentage the model consumes directly.
+solve_index <- function(stem, kind, index_values) {
+  mod <- readModelDb(stem)
+  mult <- if (kind == "tmic") 1 else 0.5
+  ev <- data.frame(id = seq_along(index_values), time = 1, evid = 0, amt = NA_real_)
+  ev[[cov_of[[kind]]]] <- index_values * mult
+  out <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  stopifnot(nrow(out) == length(index_values), !anyNA(out$log_cfu))
+  # log_cfu is the endpoint burden; subtract the baseline to get the change E.
+  tibble(index = index_values, change = out$log_cfu - 7.79)
+}
+
+panels <- tibble::tribble(
+  ~kind,      ~stem,                               ~hi,  ~xlab,
+  "aucmic",   "Zhang_2026_ceftiofur_lung_aucmic",  150,  "AUC0-24h/MIC",
+  "cmaxmic",  "Zhang_2026_ceftiofur_lung_cmaxmic", 30,   "Cmax/MIC",
+  "tmic",     "Zhang_2026_ceftiofur_lung_tmic",    100,  "%T > MIC"
+)
+curves <- bind_rows(lapply(seq_len(nrow(panels)), function(i) {
+  p <- panels[i, ]
+  solve_index(p$stem, p$kind, seq(0, p$hi, length.out = 120)) |>
+    mutate(xlab = p$xlab)
+}))
+ggplot(curves, aes(index, change)) +
+  geom_line(colour = "blue") +
+  facet_wrap(~ xlab, scales = "free_x") +
+  labs(x = "PK/PD index", y = expression(Delta * " log10 CFU/g"),
+       caption = "Replicates Figure 6 of Zhang 2026.")
+```
+
+## Validation gate: the published 2-log and 3-log targets
+
+The strongest tune-free check inverts each packaged model to recover the index
+value giving a 2-log and a 3-log reduction. Those targets are printed in Results
+and Table 3, in a different place from the parameters, so a single wrong digit
+in any `E0`, `Emax`, `EC50` or `gamma` moves them off the printed value.
+
+```{r target-gate}
+invert <- function(stem, kind, target_change, upper) {
+  f <- function(x) solve_index(stem, kind, x)$change - target_change
+  uniroot(f, c(1e-9, upper), tol = 1e-10)$root
+}
+targets <- tibble::tribble(
+  ~kind,     ~stem,                               ~upper, ~t2_pub, ~t3_pub,
+  "aucmic",  "Zhang_2026_ceftiofur_lung_aucmic",  1e4,    21.39,   58.90,
+  "cmaxmic", "Zhang_2026_ceftiofur_lung_cmaxmic", 1e4,    1.98,    8.88,
+  "tmic",    "Zhang_2026_ceftiofur_lung_tmic",    100,    28.06,   51.71
+) |>
+  rowwise() |>
+  mutate(t2 = invert(stem, kind, -2, upper), t3 = invert(stem, kind, -3, upper)) |>
+  ungroup()
+knitr::kable(
+  targets |>
+    transmute(Index = kind, `2-log (model)` = round(t2, 2), `2-log (paper)` = t2_pub,
+              `3-log (model)` = round(t3, 2), `3-log (paper)` = t3_pub),
+  caption = "Model-inverted PK/PD targets versus Zhang 2026 Table 3 / Results."
+)
+# GATE 2: every target reproduces the printed value to two decimals.
+stopifnot(max(abs(targets$t2 - targets$t2_pub)) < 0.01)
+stopifnot(max(abs(targets$t3 - targets$t3_pub)) < 0.01)
+```
+
+## Validation gate: structural behaviour
+
+```{r structural-gate}
+chk <- bind_rows(lapply(seq_len(nrow(panels)), function(i) {
+  p <- panels[i, ]
+  s <- solve_index(p$stem, p$kind, seq(0, p$hi, length.out = 60))
+  tibble(kind = p$kind,
+         monotone = all(diff(s$change) <= 1e-9),
+         at_zero = s$change[1])
+}))
+# GATE 3: every curve is monotone decreasing (more exposure, more kill) and
+# starts exactly at the model's E0 (the change at zero exposure).
+stopifnot(all(chk$monotone))
+stopifnot(all(abs(chk$at_zero - c(-1.46, -1.44, -1.41)) < 1e-9))
+```
+
+## Validation gate: the candidate BID dose
+
+Zhang 2026 converts the 51.71% T%>MIC target to a candidate q12h dose with
+`DoseBID = MIC * exp(k*(P*tau - Tmax)) / (alpha * sum_{j=0}^{n-1} exp(-j*k*tau))`,
+where `alpha` is the dose-normalised pulmonary Cmax, `k` the pulmonary terminal
+rate, `P` the target fraction, `tau = 12 h` and `n = 6` doses. The inputs come
+from the lung block of Table 2: `alpha` is the mean dose-normalised lung Cmax
+(mean of 1.50/2, 4.93/5, 7.39/10, 13.70/20 = 0.79 g/mL per mg/kg), `k` is the
+2 mg/kg lung terminal rate (0.29 1/h) and Tmax is 0.75 h.
+
+```{r dose-gate}
+P <- targets$t3[targets$kind == "tmic"] / 100   # fraction, from the packaged model
+mic <- 0.5; tau <- 12; n <- 6
+cmax <- c(1.50, 4.93, 7.39, 13.70); dose <- c(2, 5, 10, 20)  # Table 2, lung Cmax
+alpha <- mean(cmax / dose)                        # mean dose-normalised lung Cmax
+k <- 0.29; tmax <- 0.75                            # Table 2, lung lambda_z and Tmax
+dose_bid <- mic * exp(k * (P * tau - tmax)) / (alpha * sum(exp(-(0:(n - 1)) * k * tau)))
+cat(sprintf("Candidate BID dose: %.2f mg/kg q12h (Zhang 2026: 2.98 mg/kg)\n", dose_bid))
+# GATE 4: reproduces the paper's candidate dose from the Table 2 lung inputs.
+stopifnot(abs(dose_bid - 2.98) < 0.02)
+```
+
+# Assumptions and deviations
+
+* **No PK model is packaged.** Zhang 2026 analysed its PK non-compartmentally
+  (Table 2) and published no compartmental PK model, so the three in vivo models
+  take the PK/PD index as a covariate and there is no PKNCA section. This matches
+  the `Wei_2026_enrofloxacin_cefquinome` and `Wei_2024_enrofloxacin` siblings.
+* **In vitro rate scale and window.** The paper does not state the log base or
+  averaging window of the "average net growth/killing rate". The reading that
+  reproduces Figure 2 is a natural-log rate: `psi(0) = 0.661 1/h` and the plateau
+  `psi(inf) = -1.349 1/h` match the two asymptotes of Figure 2B, and the 0-8 h
+  window reproduces the drug-free control rise of about 2.3 log10 CFU/mL. The fit
+  describes the early phase only; it has no carrying capacity, so it must not be
+  used to extrapolate the control past about 8 h (the observed 24 h control
+  reached 10.13 log10 CFU/mL, below unbounded exponential growth).
+* **Baseline-referenced effect.** `E` is the change from the *pretreatment*
+  burden (7.79 log10 CFU/g), not from the untreated endpoint; `E0` is therefore
+  negative because the untreated burden fell by 1.44 log10 CFU/g over the study.
+  The packaged `log_cfu` output adds the fixed 7.79 baseline.
+* **Figure 2B points are digitised** by the maintainers for the overlay only;
+  the validation gates use the Table 1 asymptotes and the Table 3 targets, both
+  transcribed numbers.
+* **No variability or residual error** was reported for either layer, so the
+  models carry no etas and `addSd` is fixed at 0 for deterministic typical-value
+  simulation.
+* **Candidate-dose inputs.** The dose-equation gate takes alpha as the mean
+  dose-normalised lung Cmax (0.79) and k as the 2 mg/kg lung terminal rate
+  (0.29 1/h) from Table 2, with Tmax 0.75 h; this combination reproduces the
+  paper's 2.98 mg/kg candidate exactly. The paper does not state which single k
+  it used, but only the 2 mg/kg value (0.29 1/h) reproduces the printed dose.
