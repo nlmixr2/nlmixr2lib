@@ -1,0 +1,585 @@
+---
+title: "Lysergide (LSD) sublingual microdose PK, heart rate and VAS feel effect (Morse 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lysergide (LSD) sublingual microdose PK, heart rate and VAS feel effect (Morse 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Lysergic acid diethylamide (LSD, INN lysergide) was studied at a microdose of
+10 ug administered sublingually (held for 30 s before swallowing) in a Phase 1
+double-blind, placebo-controlled, parallel-groups trial in healthy adult male
+volunteers (MDLSD, ANZCTR 381476; University of Auckland Clinical Research
+Centre). Morse et al. (2025) developed a one-compartment population
+pharmacokinetic (popPK) model with theory-based allometric weight scaling and
+first-order absorption (parameterised by absorption half-life) and elimination,
+together with two effect-compartment sigmoid-Emax and exponential placebo
+population PK-PD models for heart rate and the visual analogue scale (VAS)
+"feel effect" rating ("Do you feel a drug effect right now?", 0-100).
+
+The paper contributes three models matching the authors' separate PK and
+endpoint-specific PK-PD analyses:
+
+- `Morse_2025_lysergide` -- one-compartment popPK model (Table 1, Figure 2).
+- `Morse_2025_lysergide_hr` -- heart-rate effect-compartment sigmoid-Emax and
+  decoupled exponential placebo PK-PD model (Supplementary Table S3, Figure 5).
+- `Morse_2025_lysergide_anydrugeffect` -- VAS "feel effect" effect-compartment
+  sigmoid-Emax and decoupled exponential placebo PK-PD model (Supplementary
+  Table S3, Figure 6).
+
+```{r load-models}
+model_names <- c(
+  "Morse_2025_lysergide",
+  "Morse_2025_lysergide_hr",
+  "Morse_2025_lysergide_anydrugeffect"
+)
+mods <- lapply(stats::setNames(model_names, model_names), function(m) {
+  rxode2::rxode(readModelDb(m))
+})
+```
+
+* Citation: `r mods$Morse_2025_lysergide$reference`
+* PK description: `r mods$Morse_2025_lysergide$description`
+* Article: [J Psychopharmacol 39(9):976-989 (2025)](https://doi.org/10.1177/02698811251330747)
+* Open-access full text: [PMC12371133](https://pmc.ncbi.nlm.nih.gov/articles/PMC12371133/)
+
+# Population
+
+Eighty healthy adult male volunteers aged 25-56 years were randomised 1:1 to
+sublingual LSD 10 ug (n = 40) or matched distilled-water placebo (n = 40) at
+the University of Auckland Clinical Research Centre (Supplementary Table S1).
+All participants were male (0% female); 30% in each arm were psychedelic-naive.
+In the LSD arm, median (SD, range) age was 37.4 (9.2, 25-56) years, body weight
+was 85.1 (14.9, 64-129) kg, and BMI was 26.4 (1.9, 20-39) kg/m^2. In the
+placebo arm, median (SD, range) age was 36.3 (7.2, 25-56) years, body weight
+was 83.3 (13.7, 55-112) kg, and BMI was 25.9 (1.9, 19-34) kg/m^2. Self-reported
+ethnicities (participants could select multiple categories) were New Zealand
+European (60% LSD / 72.5% placebo), Other European (27.5% / 12.5%), Asian
+(15% / 10%), Pasifika (10% / 0%), Maori (2.5% / 5%), Latin American/Caribbean
+(0% / 7.5%), and Other (2.5% / 7.5%).
+
+Plasma PK samples were collected at 0.5, 1, 2, 4, and 6 h post-dose and assayed
+by LC-MS/MS (LLOQ 0.025 ng/mL). Blood samples were obtained from 39 of 40
+participants in the LSD arm (one cannula failure) with two missed samples (one
+at 2 h, one at 6 h), yielding 193/200 quantifiable concentrations (100% of
+collected active-arm samples). Vital signs (heart rate, blood pressure) and 16
+VAS ratings (0-100, "not at all" to "extremely") were recorded at 0, 0.5, 1, 2,
+4, and 6 h. CYP2D6, CYP1A2, CYP2B6, CYP2C9, CYP2C19, and CYP3A4 genotypes were
+evaluated qualitatively and not incorporated into the popPK model.
+
+The same metadata are accessible programmatically via
+`readModelDb("Morse_2025_lysergide")()$population` (and on the companion PD
+models).
+
+# Source trace
+
+The per-parameter provenance is recorded inline in each model file under
+`inst/modeldb/specificDrugs/`. The table below gathers every equation and
+parameter value across all three models.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| All | Eq. 1: `Fsize = (WT / 70)^Exp` | `Exp = 0.75` (CL), `1` (V1) | Methods, Eq. (1), p. 978 (fixed theory-based exponents) |
+| All | Eq. 5: `Pi = PTV * exp(eta_i)` | `omega^2 = PPV^2` | Methods, Eq. (5) and PKPD computation text (`PPV = sqrt(omega^2)`) |
+| All | Eqs. 6-7: `SDij = sqrt((Obs*CV)^2 + SD^2) * exp(eta_RUV)` | Combined + BSV on RUV | Methods, Eqs. (6)-(7), p. 978-979 |
+| PK / PD | `lcl` (`CL/F`) | `log(7.78)` (7.78 L/h/70 kg) | Table 1 (95% CI 6.75, 8.77) |
+| PK / PD | `lvc` (`V1/F`) | `log(32.9)` (32.9 L/70 kg) | Table 1 (95% CI 30.1, 36.0) |
+| PK / PD | `ltabs` (`T1/2 ABS`) | `log(0.47)` (0.47 h; `ka = ln(2)/tabs`) | Table 1 `T_ABS` (95% CI 0.36, 0.57); Methods defines `T1/2 ABS` |
+| PK / PD | `e_wt_cl`, `e_wt_vc` | `fixed(0.75)`, `fixed(1)` | Methods, Eq. (1) |
+| PK / PD | `etalcl`, `etalvc`, `etaltabs`, `etaRUV` | `0.1369`, `0.1089`, `0.1521`, `0.0256` | Table 1 PPVs `0.37`, `0.33`, `0.39`, `0.16` (`PPV^2`) |
+| PK / PD | `propSd`, `addSd` | `0.146` (14.6%), `0.001` ug/L | Table 1 (95% CI 7.1-17.5%, 0.001-0.009 ug/L) |
+| HR / VAS | Eq. 2: `T1/2eq = ln(2) / keq` | `d/dt(effect) = keq * (Cc - effect)` | Methods, Eq. (2), p. 978 |
+| HR / VAS | Eq. 3: `Effect = E0 + EMAX * Ce^Hill / (C50^Hill + Ce^Hill)` | Active arm (`PLACEBO = 0`) | Methods, Eq. (3), p. 978; confirmed against Figs. 5(a), 6(a) |
+| HR / VAS | Eq. 4: `Effect = E0_placebo + PMAX * (1 + exp(-KPL * t))` | Placebo arm (`PLACEBO = 1`), `KPL = ln(2)/TPL` | Methods, Eq. (4), p. 978; Table S3; confirmed against Figs. 5(b), 6(b) |
+| HR | `le0`, `le0_placebo` | `log(63.1)`, `log(62.1)` bpm | Table S3 HR (95% CI 60.1-66.2, 58.4-64.7) |
+| HR | `lec50`, `lemax`, `hill` | `log(0.27)` ug/L, `log(99.6)` bpm, `2.6` | Table S3 HR (95% CI 0.04-0.45, 3.04-120, 2.3-14.9) |
+| HR | `lke0` (`T1/2 eq = 7.9 h`) | `log(log(2) / 7.9)` (0.0877 /h) | Table S3 HR (95% CI 1.5, 8 h) |
+| HR | `lpmax`, `lthalf_onset` (`TPL`) | `log(1.3)` bpm, `log(0.02)` h | Table S3 HR (`PMAX` 95% CI 0.01-3.1; `TPL` CI not reported) |
+| HR | `etale0`, `etale0_placebo`, `etalec50`, `etalemax` | `0.0169`, `0.0289`, `1.6e-5`, `1.6e-5` | Table S3 HR PPVs `0.13`, `0.17`, `0.004`, `0.004` (`PPV^2`) |
+| HR | `propSd_hr`, `addSd_hr`, `etaRUV_hr` | `0.073` (7.3%), `0.005` bpm, `0.16` | Table S3 HR active RUV (PPV `0.4`) |
+| HR | `propSd_hr_placebo`, `addSd_hr_placebo`, `etaRUV_hr_placebo` | `0.078` (7.8%), `0.006` bpm, `0.0225` | Table S3 HR placebo RUV (PPV `0.15`) |
+| VAS | `le0`, `le0_placebo` | `log(8.8)`, `log(4.8)` VAS units | Table S3 VAS (95% CI 4.7-10.6, 0.9-8.7) |
+| VAS | `lec50`, `lemax`, `hill` | `log(0.1)` ug/L, `log(8.2)` VAS, `11` | Table S3 VAS (95% CI 0.08-0.13, 4.4-17.2, 3.3-15) |
+| VAS | `lke0` (`T1/2 eq = 0.001 h`) | `log(log(2) / 0.001)` (693.1 /h) | Table S3 VAS (95% CI 0.001, 0.00104 h) |
+| VAS | `lpmax`, `lthalf_onset` (`TPL`) | `log(4.7)` VAS, `log(1.1)` h | Table S3 VAS (95% CI 2.2-9.4, 0.3-4.4 h) |
+| VAS | `etale0`, `etale0_placebo`, `etalec50`, `etalemax` | `0.0001`, `1.44`, `9e-6`, `1.2769` | Table S3 VAS PPVs `0.01`, `1.2`, `0.003`, `1.13` (`PPV^2`) |
+| VAS | `propSd_anydrugeffectvas`, `addSd_anydrugeffectvas`, `etaRUV_anydrugeffectvas` | `0.483` (48.3%), `0.11` VAS, `1.6e-5` | Table S3 VAS active RUV (PPV `0.004`) |
+| VAS | `propSd_anydrugeffectvas_placebo`, `addSd_anydrugeffectvas_placebo`, `etaRUV_anydrugeffectvas_placebo` | `0.43` (43%), `2.3` VAS, `2.5e-5` | Table S3 VAS placebo RUV (PPV `0.005`) |
+
+# Virtual cohort
+
+Individual subject data are not publicly available. Below we generate virtual
+cohorts of 200 healthy adult males per arm matching the Supplementary Table S1
+body-weight distributions (active LSD: median 85.1 kg, SD 14.9 kg, range
+64-129 kg; placebo: median 83.3 kg, SD 13.7 kg, range 55-112 kg).
+
+```{r cohort}
+set.seed(202509)
+
+rtrunc_norm <- function(n, mean, sd, low, high) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    draw <- stats::rnorm(n * 2L, mean = mean, sd = sd)
+    out <- c(out, draw[draw >= low & draw <= high])
+  }
+  out[seq_len(n)]
+}
+
+n_per_arm <- 200L
+
+make_pk_cohort <- function(n, wt_mean, wt_sd, wt_min, wt_max, obs_times,
+                           dose_ug = 10, treatment = "LSD 10 ug", id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = rtrunc_norm(n, wt_mean, wt_sd, wt_min, wt_max),
+    treatment = treatment
+  )
+  doses <- subj |>
+    dplyr::mutate(time = 0, amt = dose_ug, evid = 1L, cmt = "depot")
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+make_pd_cohort <- function(n, wt_mean, wt_sd, wt_min, wt_max, obs_times,
+                           placebo_flag, dvid_val, dose_ug, arm_label,
+                           id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = rtrunc_norm(n, wt_mean, wt_sd, wt_min, wt_max),
+    PLACEBO = placebo_flag,
+    arm = arm_label
+  )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = NA_character_, dvid = dvid_val)
+  if (dose_ug > 0) {
+    doses <- subj |>
+      dplyr::mutate(time = 0, amt = dose_ug, evid = 1L, cmt = "depot", dvid = NA_integer_)
+    out <- dplyr::bind_rows(doses, obs)
+  } else {
+    out <- obs
+  }
+  out |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# PK VPC grid matching study sampling times (0.5, 1, 2, 4, 6 h) plus 0 h
+pk_times_vpc <- c(0, 0.5, 1, 1.5, 2, 3, 4, 5, 6)
+events_pk_vpc <- make_pk_cohort(
+  n = n_per_arm, wt_mean = 85.1, wt_sd = 14.9, wt_min = 64, wt_max = 129,
+  obs_times = pk_times_vpc, dose_ug = 10, treatment = "LSD 10 ug", id_offset = 0L
+)
+stopifnot(!anyDuplicated(unique(events_pk_vpc[, c("id", "time", "evid")])))
+
+# Dense PK grid over 0-24 h for single-dose PKNCA (Cmax, Tmax, t1/2, AUC0-inf)
+pk_times_nca <- c(0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 6, 8, 12, 18, 24)
+events_pk_nca <- make_pk_cohort(
+  n = n_per_arm, wt_mean = 85.1, wt_sd = 14.9, wt_min = 64, wt_max = 129,
+  obs_times = pk_times_nca, dose_ug = 10, treatment = "LSD 10 ug", id_offset = 0L
+)
+stopifnot(!anyDuplicated(unique(events_pk_nca[, c("id", "time", "evid")])))
+
+# Two-arm (active LSD + placebo) PD event table for HR and VAS (dvid = 2 selects PD endpoint)
+pd_times <- c(0, 0.5, 1, 2, 4, 6)
+events_pd <- dplyr::bind_rows(
+  make_pd_cohort(
+    n = n_per_arm, wt_mean = 85.1, wt_sd = 14.9, wt_min = 64, wt_max = 129,
+    obs_times = pd_times, placebo_flag = 0, dvid_val = 2L, dose_ug = 10,
+    arm_label = "Active (LSD 10 ug)", id_offset = 0L
+  ),
+  make_pd_cohort(
+    n = n_per_arm, wt_mean = 83.3, wt_sd = 13.7, wt_min = 55, wt_max = 112,
+    obs_times = pd_times, placebo_flag = 1, dvid_val = 2L, dose_ug = 0,
+    arm_label = "Placebo", id_offset = n_per_arm
+  )
+)
+stopifnot(!anyDuplicated(unique(events_pd[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We simulate stochastic cohorts with full between-subject variability and
+combined residual error (with BSV on RUV) for the VPC figures, as well as
+typical-value profiles (`rxode2::zeroRe(..., which = "omega")`) for a median
+85.1 kg (LSD) or 83.3 kg (placebo) participant.
+
+```{r simulate}
+# 1. PK VPC and NCA solves
+sim_pk_vpc <- rxode2::rxSolve(
+  mods$Morse_2025_lysergide,
+  events = events_pk_vpc,
+  keep = c("treatment", "WT")
+) |> as.data.frame()
+
+sim_pk_nca <- rxode2::rxSolve(
+  mods$Morse_2025_lysergide,
+  events = events_pk_nca,
+  keep = c("treatment", "WT")
+) |> as.data.frame()
+
+# Typical-value PK profile (WT = 85.1 kg median of LSD arm)
+ev_pk_typ <- make_pk_cohort(
+  n = 1L, wt_mean = 85.1, wt_sd = 0, wt_min = 85.1, wt_max = 85.1,
+  obs_times = seq(0, 6, by = 0.1), dose_ug = 10, treatment = "LSD 10 ug", id_offset = 0L
+)
+sim_pk_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mods$Morse_2025_lysergide, which = "omega"),
+  events = ev_pk_typ
+) |> as.data.frame()
+
+# 2. Heart-rate PK-PD stochastic + typical solves
+sim_hr <- rxode2::rxSolve(
+  mods$Morse_2025_lysergide_hr,
+  events = events_pd,
+  keep = c("arm", "WT", "PLACEBO")
+) |> as.data.frame()
+
+ev_pd_typ <- dplyr::bind_rows(
+  make_pd_cohort(
+    n = 1L, wt_mean = 85.1, wt_sd = 0, wt_min = 85.1, wt_max = 85.1,
+    obs_times = seq(0, 6, by = 0.1), placebo_flag = 0, dvid_val = 2L,
+    dose_ug = 10, arm_label = "Active (LSD 10 ug)", id_offset = 0L
+  ),
+  make_pd_cohort(
+    n = 1L, wt_mean = 83.3, wt_sd = 0, wt_min = 83.3, wt_max = 83.3,
+    obs_times = seq(0, 6, by = 0.1), placebo_flag = 1, dvid_val = 2L,
+    dose_ug = 0, arm_label = "Placebo", id_offset = 1L
+  )
+)
+
+sim_hr_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mods$Morse_2025_lysergide_hr, which = "omega"),
+  events = ev_pd_typ,
+  keep = c("arm", "PLACEBO")
+) |> as.data.frame()
+
+# 3. VAS 'feel effect' PK-PD stochastic + typical solves
+sim_vas <- rxode2::rxSolve(
+  mods$Morse_2025_lysergide_anydrugeffect,
+  events = events_pd,
+  keep = c("arm", "WT", "PLACEBO")
+) |> as.data.frame()
+
+sim_vas_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mods$Morse_2025_lysergide_anydrugeffect, which = "omega"),
+  events = ev_pd_typ,
+  keep = c("arm", "PLACEBO")
+) |> as.data.frame()
+
+# Basic sanity checks (non-NaN and no numerical undershoot beyond solver noise)
+stopifnot(
+  !anyNA(sim_pk_nca$Cc),
+  all(sim_pk_nca$Cc >= -1e-6 * max(sim_pk_nca$Cc)),
+  !anyNA(sim_hr$hr),
+  !anyNA(sim_vas$anydrugeffectvas)
+)
+```
+
+# Replicate published figures
+
+## Figure 2 -- Visual predictive check for LSD pharmacokinetics
+
+In Morse et al. (2025) Figure 2, simulated plasma LSD concentrations after a
+10 ug sublingual dose peak near 0.17 ng/mL (ug/L) at 1-2 h (median) with a
+90% prediction interval spanning approximately 0.05-0.25 ng/mL at 0.5 h,
+0.07-0.31 ng/mL at 1-2 h, and 0.04-0.15 ng/mL at 6 h.
+
+```{r figure-2}
+# Replicates Figure 2 of Morse 2025: VPC of plasma LSD concentration (0.5-6 h)
+pk_vpc_sum <- sim_pk_vpc |>
+  dplyr::filter(time >= 0.5) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(sim, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(sim, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(sim, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(pk_vpc_sum, ggplot2::aes(x = time)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), fill = "#3B6FA0", alpha = 0.22) +
+  ggplot2::geom_line(ggplot2::aes(y = Q05), linetype = "dashed", colour = "#1F4E79") +
+  ggplot2::geom_line(ggplot2::aes(y = Q95), linetype = "dashed", colour = "#1F4E79") +
+  ggplot2::geom_line(ggplot2::aes(y = Q50), linewidth = 0.9, colour = "#1F4E79") +
+  ggplot2::geom_line(
+    data = sim_pk_typ |> dplyr::filter(time >= 0.5),
+    ggplot2::aes(x = time, y = Cc),
+    linewidth = 0.7, linetype = "dotted", colour = "#B22222"
+  ) +
+  ggplot2::scale_x_continuous(breaks = 0:6, limits = c(0, 6)) +
+  ggplot2::coord_cartesian(ylim = c(0, 0.6)) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "LSD plasma concentration (ug/L = ng/mL)",
+    title = "Figure 2 replication -- LSD PK visual predictive check (10 ug sublingual)",
+    subtitle = "Solid/dashed blue: simulated median and 90% PI (n = 200); dotted red: typical 85.1 kg profile",
+    caption = "Replicates Figure 2 of Morse et al. (2025)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 5 -- Visual predictive check for heart rate (active and placebo)
+
+In Morse et al. (2025) Figure 5, active-arm heart rate stays near 63 bpm
+through 2 h and rises modestly to ~65 bpm at 6 h (90% PI roughly 48-83 bpm),
+whereas the placebo arm starts near 64.7 bpm at 0 h (`E0_placebo + 2 * PMAX`)
+and settles immediately to ~63.4 bpm from 0.5 to 6 h (90% PI roughly 47-85 bpm).
+
+```{r figure-5}
+# Replicates Figure 5 of Morse 2025: VPC of heart rate in active (a) and placebo (b) arms
+hr_vpc_sum <- sim_hr |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(sim, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(sim, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(sim, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(hr_vpc_sum, ggplot2::aes(x = time)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), fill = "#3B6FA0", alpha = 0.22) +
+  ggplot2::geom_line(ggplot2::aes(y = Q05), linetype = "dashed", colour = "#1F4E79") +
+  ggplot2::geom_line(ggplot2::aes(y = Q95), linetype = "dashed", colour = "#1F4E79") +
+  ggplot2::geom_line(ggplot2::aes(y = Q50), linewidth = 0.9, colour = "#1F4E79") +
+  ggplot2::geom_line(
+    data = sim_hr_typ,
+    ggplot2::aes(x = time, y = hr),
+    linewidth = 0.7, linetype = "dotted", colour = "#B22222"
+  ) +
+  ggplot2::facet_wrap(~arm, ncol = 1) +
+  ggplot2::scale_x_continuous(breaks = 0:6, limits = c(0, 6)) +
+  ggplot2::coord_cartesian(ylim = c(0, 110)) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Heart rate (beats/min)",
+    title = "Figure 5 replication -- Heart rate VPC by treatment arm",
+    subtitle = "Solid/dashed blue: simulated median and 90% PI (n = 200/arm); dotted red: typical profile",
+    caption = "Replicates Figure 5(a) and 5(b) of Morse et al. (2025)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 6 -- Visual predictive check for VAS "feel effect" (active and placebo)
+
+In Morse et al. (2025) Figure 6 (plotted from 0.5 to 6 h, matching the
+post-dose VAS ratings > 0 retained during modelling), the active-arm simulated
+median rises to ~15-16 at 1-2 h and returns to ~10 at 6 h (upper 90% PI
+reaching ~45-55 at 1-2 h), whereas the placebo-arm simulated median declines
+monotonically from ~13 at 0.5 h toward ~9.5 at 6 h.
+
+```{r figure-6}
+# Replicates Figure 6 of Morse 2025: VPC of VAS 'feel effect' in active (a) and placebo (b) arms
+vas_vpc_sum <- sim_vas |>
+  dplyr::filter(time >= 0.5) |>
+  dplyr::mutate(sim_bounded = pmin(pmax(sim, 0), 100)) |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(sim_bounded, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(sim_bounded, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(sim_bounded, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(vas_vpc_sum, ggplot2::aes(x = time)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), fill = "#3B6FA0", alpha = 0.22) +
+  ggplot2::geom_line(ggplot2::aes(y = Q05), linetype = "dashed", colour = "#1F4E79") +
+  ggplot2::geom_line(ggplot2::aes(y = Q95), linetype = "dashed", colour = "#1F4E79") +
+  ggplot2::geom_line(ggplot2::aes(y = Q50), linewidth = 0.9, colour = "#1F4E79") +
+  ggplot2::geom_line(
+    data = sim_vas_typ |> dplyr::filter(time >= 0.5),
+    ggplot2::aes(x = time, y = anydrugeffectvas),
+    linewidth = 0.7, linetype = "dotted", colour = "#B22222"
+  ) +
+  ggplot2::facet_wrap(~arm, ncol = 1) +
+  ggplot2::scale_x_continuous(breaks = 0:6, limits = c(0, 6)) +
+  ggplot2::coord_cartesian(ylim = c(0, 100)) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "VAS 'feel effect' (0-100)",
+    title = "Figure 6 replication -- VAS 'feel effect' VPC by treatment arm",
+    subtitle = "Solid/dashed blue: simulated median and 90% PI (n = 200/arm, clamped to 0-100); dotted red: typical profile",
+    caption = "Replicates Figure 6(a) and 6(b) of Morse et al. (2025)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` on the dense 0-24 h
+single-dose simulated concentration-time profiles (`Cc`, individual predicted
+concentrations without residual noise, matching the paper's model-predicted
+`Cmax`, `Tmax`, and `T1/2` reported in the Abstract and Results).
+
+```{r pknca}
+# Keep only !is.na(Cc) (never filter time > 0 or Cc > 0, which drops t = 0)
+sim_nca_in <- sim_pk_nca |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 row per (id, treatment) for extravascular dosing
+sim_nca_in <- dplyr::bind_rows(
+  sim_nca_in,
+  sim_nca_in |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca_in,
+  Cc ~ time | treatment + id,
+  concu = "ug/L",
+  timeu = "h"
+)
+
+dose_df <- events_pk_nca |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  auclast = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+# Also compute 0-6 h partial AUC for comparison against Supplementary Table S4
+intervals_6h <- data.frame(start = 0, end = 6, auclast = TRUE)
+nca_6h <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_6h))
+auc0_6_med <- stats::median(as.data.frame(nca_6h$result)$PPORRES, na.rm = TRUE)
+aucinf_med <- stats::median(
+  as.data.frame(nca_res$result) |>
+    dplyr::filter(PPTESTCD == "aucinf.obs") |>
+    dplyr::pull(PPORRES),
+  na.rm = TRUE
+)
+```
+
+## Comparison against published NCA
+
+Morse et al. (2025) report model-predicted `Cmax = 0.20 ug/L` (SD 0.13;
+Discussion notes 204 pg/mL), `Tmax = 1.51 h` (SD 0.66), and elimination
+half-life `T1/2 = 3.09 h` (SD 0.37; Abstract reports 3.08 h).
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,  ~cmax, ~tmax, ~half.life,
+  "LSD 10 ug",  0.20,  1.51,       3.09
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/L", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA for 10 ug sublingual LSD. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+All three published PK metrics (`Cmax`, `Tmax`, and `t1/2`) agree closely with
+the published values (simulated medians within 20% of reference). Simulated
+median `AUC0-inf` is `r sprintf("%.2f", aucinf_med)` ug*h/L (analytic typical
+`Dose / CL = 10 / (7.78 * (85.1 / 70)^0.75) = 1.11` ug*h/L for an 85.1 kg
+adult), and simulated median `AUC0-6h` is `r sprintf("%.2f", auc0_6_med)` ug*h/L
+(`r sprintf("%.0f", auc0_6_med * 1000)` pg*h/mL, consistent with the
+individual 0-6 h AUCs tabulated in Supplementary Table S4).
+
+```{r pk-assertions, include = FALSE}
+# Deterministic typical-value checks for an 85.1 kg adult (independent of RNG/threads)
+typ_cmax <- max(sim_pk_typ$Cc)
+typ_tmax <- sim_pk_typ$time[which.max(sim_pk_typ$Cc)]
+typ_t12 <- log(2) * (32.9 * (85.1 / 70)) / (7.78 * (85.1 / 70)^0.75)
+stopifnot(
+  abs(typ_cmax - 0.1782) < 0.005,
+  abs(typ_tmax - 1.50) < 0.15,
+  abs(typ_t12 - 3.08) < 0.05
+)
+# Stochastic PKNCA agreement check with generous headroom across thread counts
+# (typical median Cmax ~0.18-0.19 vs published arithmetic mean 0.20 ug/L, ~10% gap)
+pct_vals <- as.numeric(gsub("[^0-9.-]", "", cmp$`% diff`))
+stopifnot(
+  length(pct_vals) == 3L,
+  all(!is.na(pct_vals)),
+  all(abs(pct_vals) < 25)
+)
+```
+
+# Assumptions and deviations
+
+- **PPV-to-variance conversion.** Methods explicitly state that population
+  parameter variability (PPV) is expressed as an apparent coefficient of
+  variation obtained from the square root of the variance estimate
+  (`PPV = sqrt(omega^2)`). Table 1 and Supplementary Table S3 report PPV on a
+  fractional scale (e.g., `0.37` for CL, `1.2` for placebo VAS `E0`), so every
+  omega variance in `ini()` is encoded as `PPV^2`.
+- **Absorption parameterisation.** Table 1 reports `T_ABS = 0.47 h` and Methods
+  define this parameter as absorption half-life `T1/2 ABS`, yielding
+  `ka = log(2) / tabs` with no lag time (TLAG was investigated during model
+  building and not retained in Table 1). This reproduces the published
+  `Tmax = 1.51 h` and Figure 2 VPC closely.
+- **Decoupled active and placebo PD models.** Methods Eq. (4) gives the placebo
+  model as `PMAX * (1 + exp(-KPL * Time))`, and Table S3 tabulates separate
+  `E0 Active` and `E0 Placebo` baselines and arm-specific residual error terms
+  alongside `PMAX` and `TPL` (onset half-time, `KPL = log(2) / TPL`). Comparison
+  against Figures 5(a)-(b) and 6(a)-(b) confirms that the active arm uses Eq.
+  (3) alone (`E0_active + Emax * Ce^Hill / (C50^Hill + Ce^Hill)`, without the
+  placebo term) and the placebo arm uses `E0_placebo + PMAX * (1 + exp(-KPL * t))`.
+  The canonical `PLACEBO` indicator (`0 = active`, `1 = placebo`) selects
+  between the two arms in both PD models.
+- **Heart-rate `TPL = 0.02 h` uncertainty.** Supplementary Table S3 prints
+  `Estimate = 0.02`, `Bootstrap median = 0.02`, and `-` for the 95% CI on heart
+  rate `TPL` (as well as `-` on all residual-error CIs). Because the paper does
+  not state that `TPL` was fixed, it is encoded as estimated (`lthalf_onset <- log(0.02)`).
+- **VAS "feel effect" output name and positivity.** The VAS question ("Do you
+  feel a drug effect right now?", 0-100 unipolar scale from "not at all" to
+  "extremely") corresponds to the library's canonical `anydrugeffectvas`
+  endpoint used in `Dolder_2017_lysergide_anydrugeffect` and
+  `Holze_2021_lysergide_anydrugeffect`. During estimation, Morse et al. (2025)
+  retained only VAS observations > 0; because the combined additive +
+  proportional residual error is large (48.3% active, 43% placebo), raw
+  simulated draws can fall outside `[0, 100]` and are clamped to `[0, 100]`
+  when plotting the Figure 6 VPC.
+- **Virtual cohort approximation.** Individual participant body weights were
+  not published; the virtual cohorts sample body weight from truncated normal
+  distributions matched to the Table S1 medians, SDs, and ranges. Published
+  `Cmax` (`0.20 ug/L +/- 0.13`) is reported as a mean +/- SD across subjects,
+  whereas `ncaComparisonTable()` summarises simulated subjects by median, which
+  accounts for the modest (~10%) difference on `Cmax` under log-normal IIV.
+- **Errata check.** No published errata or corrigenda were noted in the
+  EuropePMC / PMC JATS source metadata (PMC12371133) at the time of extraction.
