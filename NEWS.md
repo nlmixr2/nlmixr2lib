@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Mishina 2025 erlotinib tumor-size models (BiExp, LExp and TGI) ([doi:10.1002/psp4.70095](https://doi.org/10.1002/psp4.70095)) -- adults with previously treated advanced non-small cell lung cancer.
+- Add Cha 2025 bacteriophage (MP-A, PP-A, PP-B) therapy against multidrug-resistant *Pseudomonas aeruginosa* ([doi:10.1128/msystems.01384-25](https://doi.org/10.1128/msystems.01384-25)) -- three mechanistic phage-bacteria QSP models (in vitro strain 15-4, in vivo mouse with lung PK and innate immunity, and 12 clinical isolates).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
