@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Klima 2026 tamoxifen, Z-endoxifen and Z4'-endoxifen ([doi:10.1002/cpt.70560](https://doi.org/10.1002/cpt.70560)) -- breast-cancer patients from the international CEPAM database (registers the `lcl_2d6` clearance arm, the `z4endox` / `totendox` metabolite suffixes, and the `NONADHERENT` / `CONMED_CYP2D6_INH_WEAKMOD` / `CONMED_CYP2D6_INH_STRONG` covariates).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

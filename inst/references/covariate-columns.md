@@ -19815,6 +19815,28 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Riggs_2012_albinterferon.R` (multiplicative effect 1.05 on apparent clearance of the albumin-interferon fusion protein albinterferon alfa-2b, per Table I row "CYP 2D6 inhibitor present"; the paper never enumerates which agents it classified into the class. Note that albinterferon is cleared by proteolysis rather than by cytochrome-P450 metabolism, so in that model the indicator is best read as a marker of comedication burden or of the condition prompting it rather than as a mechanistic interaction -- the estimated effect's bootstrap 95% CI, 0.979 to 1.12, sits inside the authors' +/-25% no-clinical-relevance band).
 - **Notes:** Per-model `covariateData[[CONMED_CYP2D6_INH]]$notes` must document which inhibitor strengths and which specific drug examples the source pooled into the `= 1` category, since inclusion criteria vary by study; when the paper does not say, record that gap explicitly. Future models needing strength-stratified encoding should register companion canonicals (`CONMED_CYP2D6_INH_STRONG`, `CONMED_CYP2D6_INH_MOD`) rather than overloading this entry, mirroring the `CONMED_CYP3A4_INH_STRONG` / `CONMED_CYP3A4_INH_MOD` pattern. A CYP2D6-inducer sibling would be `CONMED_CYP2D6_IND`, following `CONMED_CYP3A4_IND`.
 
+### CONMED_CYP2D6_INH_STRONG (**canonical for concomitant strong CYP2D6 inhibitor coadministration indicator**)
+- **Description:** 1 = subject / dose-record with concomitant coadministration of a strong CYP2D6 inhibitor (FDA/EMA classification of "strong": AUC increase >= 5-fold for a sensitive CYP2D6 substrate; representative agents include bupropion, fluoxetine, paroxetine, and quinidine), 0 = no strong CYP2D6 inhibitor coadministration during the observation window (whether no CYP2D6 inhibitor at all, or a weak/moderate inhibitor only). Time-varying per record. Strength-stratified companion to the broader binary `CONMED_CYP2D6_INH`, mirroring the `CONMED_CYP3A4_INH_STRONG` family; paired with `CONMED_CYP2D6_INH_WEAKMOD` (or `CONMED_CYP2D6_INH_MOD` / `CONMED_CYP2D6_INH_WEAK`) when the source estimates separate effects by inhibitor-strength tier. Reference = no inhibitor (both strength indicators 0).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (no strong CYP2D6 inhibitor coadministration; subject may still be on a weak or moderate CYP2D6 inhibitor).
+- **Source aliases:**
+  - `INH_2D6 == 3` -- Klima 2026 NONMEM control stream (`tam_endx.mod`; `IF(INH_2D6.EQ.3) CYP2D6INH = THETA(15)`, with THETA(15) fixed to 0 = complete inhibition). Strong CYP2D6 inhibitor coadministration during a tamoxifen PK record; inhibitor strength classified per the Flockhart Table.
+- **Example models:** `Klima_2026_tamoxifen.R` (relative CYP2D6 activity multiplier on the CYP2D6-dependent Z-endoxifen formation clearance; the strong-inhibitor estimate was fixed to 0, i.e. complete abolition of CYP2D6-mediated endoxifen formation).
+- **Notes:** Companion canonical to `CONMED_CYP2D6_INH` (which pools any inhibitor strength into a single 0/1 indicator). Paired in `Klima_2026_tamoxifen.R` with `CONMED_CYP2D6_INH_WEAKMOD`, which pools weak and moderate inhibitors because the source estimated a single coefficient for them (only n=7 moderate patients). Per-model `notes` must document which specific agents and FDA/EMA strength tier the source pooled into the `= 1` category.
+
+### CONMED_CYP2D6_INH_WEAKMOD (**canonical for concomitant weak-or-moderate CYP2D6 inhibitor coadministration indicator**)
+- **Description:** 1 = subject / dose-record with concomitant coadministration of a weak OR moderate CYP2D6 inhibitor (FDA/EMA "weak": AUC increase 1.25- to <2-fold; "moderate": 2- to <5-fold for a sensitive CYP2D6 substrate), 0 = no weak/moderate CYP2D6 inhibitor coadministration (whether no CYP2D6 inhibitor at all, or a strong inhibitor only). Time-varying per record. The pooled weak+moderate member of the `CONMED_CYP2D6_INH_*` strength family, registered because a source pooled the two tiers into one estimated effect (too few moderate records to separate them); paired with `CONMED_CYP2D6_INH_STRONG`. Reference = no inhibitor (both strength indicators 0).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (no weak or moderate CYP2D6 inhibitor coadministration).
+- **Source aliases:**
+  - `INH_2D6 %in% c(1, 2)` -- Klima 2026 NONMEM control stream (`tam_endx.mod`; `IF(INH_2D6.EQ.1) CYP2D6INH = THETA(14)` and `IF(INH_2D6.EQ.2) CYP2D6INH = THETA(14)`, the same THETA(14) for weak and moderate). Weak or moderate CYP2D6 inhibitor coadministration during a tamoxifen PK record; inhibitor strength classified per the Flockhart Table.
+- **Example models:** `Klima_2026_tamoxifen.R` (relative CYP2D6 activity multiplier 0.682 on the CYP2D6-dependent Z-endoxifen formation clearance; weak and moderate inhibitors pooled because only n=7 moderate patients were present).
+- **Notes:** The pooled weak+moderate member exists because a source estimated a single coefficient across both tiers; a future model that separates them should use `CONMED_CYP2D6_INH_WEAK` and `CONMED_CYP2D6_INH_MOD` instead (the `CONMED_CYP3A4_INH_*` pattern). Per-model `notes` must document which agents and strength tiers the source pooled into the `= 1` category.
+
 ### CONMED_CYP3A4_INH (**canonical for concomitant CYP3A4 inhibitor coadministration indicator**)
 - **Description:** 1 = subject coadministered any CYP3A4 inhibitor during the study, 0 = no concomitant CYP3A4 inhibitor. Distinct from the `CYP3A4` continuous-activity-score canonical above: `CONMED_CYP3A4_INH` captures concomitant-medication exposure (a drug-drug-interaction indicator), not intrinsic enzyme activity. Use this canonical when the source paper enters CYP3A4-inhibitor coadministration into the popPK model as a binary indicator, regardless of which inhibitor strengths (strong / moderate / weak) the paper pools into the `1` category.
 - **Units:** (binary)
@@ -31050,6 +31072,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `Adherence score` / `Adherence VAS` -- Ngara 2020 Tables 2, 3 and 5 ('Adherence by visual inspection of analogue scale', Table 1).
 - **Example models:** `Ngara_2020_atazanavir.R`, `Ngara_2020_ritonavir.R` (PsN-linear effect +0.02 per unit on the hair-deposition fraction `fhair`, centred on 84%).
 - **Notes:** `VAS` is kept as the standard abbreviation of the instrument. Distinct from `SELFADMIN` (whether a single dose was observed) and from objective adherence measures such as pill counts or electronic monitoring, which deserve their own canonicals if a paper uses them. Ratified by the maintainers with the Ngara 2020 extraction.
+
+### NONADHERENT (**canonical for reported-non-adherence indicator**)
+- **Description:** 1 = patient was reported as non-adherent to the prescribed regimen in the source database (a recorded adherence flag, not a surrogate derived from drug concentration), 0 = adherent (reference). Binary; time-fixed per patient in the known example (a single reported-adherence status). Distinct from the continuous `ADHERENCE_VAS` (a 0-100% self-reported visual-analogue score) and from the per-dosing-occasion `SELFADMIN` (whether a single dose was directly observed, opposite polarity): `NONADHERENT` is a direct reported-non-adherence flag that enters the model as a fractional change on bioavailability.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (adherent; reference bioavailability).
+- **Source aliases:**
+  - `NONADH` -- Klima 2026 NONMEM control stream (`tam_endx.mod`; `GRF1 = TVF1 * (1 + THETA(33)*NONADH)`, THETA(33) = -0.726, so a non-adherent patient has F reduced to 0.274 of the reference). Reported non-adherence in the CEPAM database.
+- **Example models:** `Klima_2026_tamoxifen.R` (fractional change on tamoxifen bioavailability: `fdepot <- 1 + e_nonadherent_fdepot * NONADHERENT`, `e_nonadherent_fdepot = -0.726`).
+- **Notes:** Registered with the Klima 2026 tamoxifen extraction. Use `NONADHERENT` (1 = non-adherent) rather than an inverted `ADHERENT` indicator so the source `NONADH` column maps straight through without value inversion, and so the estimated coefficient sign is preserved as reported. A model reporting a continuous adherence score keeps `ADHERENCE_VAS`; a per-occasion directly-observed-therapy flag keeps `SELFADMIN`.
 
 ### SELFADMIN (**canonical for self-administered (not directly observed) dosing-occasion indicator**)
 - **Description:** 1 = the dosing occasion was self-administered, i.e. taken by the patient or a caregiver without direct supervision by study or clinic staff; 0 = the dosing occasion was directly observed therapy (DOT). Per-DOSING-OCCASION and time-varying within a subject -- a subject typically contributes both observed and unobserved occasions. Acts as an adherence proxy on relative oral bioavailability: an apparent reduction in F on unobserved occasions is the pharmacokinetic signature of missed or partial doses and should be interpreted as such rather than as a true absorption effect unless the source argues otherwise.

@@ -7905,10 +7905,27 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 
 ### endox (**canonical endoxifen suffix**)
 - **Type:** metabolite-suffix
-- **Role:** Endoxifen (4-hydroxy-N-desmethyltamoxifen), major active metabolite of tamoxifen.
+- **Role:** Endoxifen (Z-endoxifen, (Z)-4-hydroxy-N-desmethyltamoxifen), major active metabolite of tamoxifen.
 - **Source aliases:**
   - `endx` -- prior canonical name (pre-2026-06-19 readability standardization).
-- **Example models:** `TerHeine_2014_tamoxifen.R`.
+  - `Z-ENDX` / `END` -- Klima 2026 (main text and `tam_endx.mod` compartment `END`).
+- **Example models:** `TerHeine_2014_tamoxifen.R`, `Klima_2026_tamoxifen.R`.
+
+### z4endox (**canonical Z4'-endoxifen suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Z4'-endoxifen (Z-4'-hydroxy-N-desmethyltamoxifen), the less active positional isomer of endoxifen and the second N-desmethyltamoxifen hydroxylation product. Carries `central_z4endox` and the `Cc_z4endox` observation. Pairs with the active isomer `endox` (Z-endoxifen); some bioanalytical assays cannot chromatographically separate the two isomers and instead report their sum (see `totendox`).
+- **Source aliases:**
+  - `Z4'-ENDX` / `PRIMEND` / `PRIMENDX` -- Klima 2026 (main text Figure 2a and `tam_endx.mod` compartment `PRIMEND`).
+- **Example models:** `Klima_2026_tamoxifen.R` (founding example; semi-mechanistic parent-metabolite model forming Z4'-endoxifen from tamoxifen in parallel with Z-endoxifen).
+- **Notes:** Ratified by the maintainers 2026-12-24 (PMC13755603, sidecar q1 option A). Spelled `z4endox` (the prime dropped) because rxode2 state names allow neither an apostrophe nor a leading digit; the `z4` keeps the 4'-position unambiguous against the 4-position `ohtam` (4-hydroxytamoxifen) species.
+
+### totendox (**canonical total-endoxifen summed-observable suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Total endoxifen: the summed observable Z-endoxifen + Z4'-endoxifen (`Cc_endox + Cc_z4endox`), NOT a distinct molecular species. Used for the `Cc_totendox` output of parent-metabolite tamoxifen models whose datasets include records from bioanalytical assays that cannot separate the two endoxifen isomers and therefore report their sum, which carries its own residual-error magnitude.
+- **Source aliases:**
+  - `TOTENDX` / `total ENDX` -- Klima 2026 (`tam_endx.mod` `$ERROR` variable `TOTENDX = ENDX + PRIMENDX`, the observation for records flagged `ENDX_FLAG == 1`).
+- **Example models:** `Klima_2026_tamoxifen.R` (founding example; `Cc_totendox <- Cc_endox + Cc_z4endox`, observed with its own log-normal residual error for the isomer-nonseparating assays).
+- **Notes:** Ratified by the maintainers 2026-12-24 (PMC13755603). A summed-observable suffix, not a molecular metabolite -- the same pattern as `tab` (total antibody = drug-loaded + unconjugated antibody in ADC popPK). Register a new summed-observable suffix only when a source reports the sum as a separately measured endpoint with its own residual error.
 
 ### ndmtam (**canonical N-desmethyltamoxifen suffix**)
 - **Type:** metabolite-suffix

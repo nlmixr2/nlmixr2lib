@@ -9918,6 +9918,8 @@ navbar:
         href: articles/Gong_2025_talquetamab.html
       - text: "Tamibarotene pediatric (Azechi 2024)"
         href: articles/Azechi_2024_tamibarotene_pediatric.html
+      - text: "Tamoxifen (Klima 2026)"
+        href: articles/Klima_2026_tamoxifen.html
       - text: "Tamoxifen pbpk (Nakamura 2018)"
         href: articles/Nakamura_2018_tamoxifen_pbpk.html
       - text: "Tamsulosin (Tsuda 2010)"
@@ -13079,6 +13081,7 @@ articles:
   - articles/Klein_2026_alprazolam
   - articles/Kletting_2015_antiCD66_pbpk
   - articles/Kletting_2016_lu177psmaIT_pbpk
+  - articles/Klima_2026_tamoxifen
   - articles/Kloft_2004_sibrotuzumab
   - articles/Kloos_2021_pegasparaginase
   - articles/Kloosterboer_2020_pipamperone

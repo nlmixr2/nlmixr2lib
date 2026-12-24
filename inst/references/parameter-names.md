@@ -674,6 +674,15 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Heathman_2024_efavirenz.R`.
 - **Notes:** Founding example: `Heathman_2024_efavirenz.R` (parent CL-EFV,2A6 = 0.0947 L/h; modulated dynamically by `enzyme_2a6(t)`).
 
+### lcl_2d6 (**canonical log-transformed CYP2D6-mediated clearance arm**)
+- **Type:** log-transformed-pk
+- **Role:** CYP2D6-mediated metabolic clearance arm of a total clearance decomposed by metabolic route. Direct isoform sibling of `lcl_2b6` / `lcl_2a6` / `lcl_2c9` / `lcl_3a4`, and the arm a CYP2D6 phenotype / genotype activity score or a CYP2D6 inhibitor acts on. Combined with a metabolite suffix (`lcl_2d6_endox`) to express the same CYP2D6-mediated arm as a parent-to-metabolite formation clearance. In an activity-aware model the entry holds the arm at the reference activity and the CYP2D6 activity and inhibitor effects enter as multiplicative relative activities, so the arm itself stays a single canonical parameter.
+- **Source aliases:**
+  - `CL_CYP2D6` / `CL231` -- Klima 2026 paper notation and `tam_endx.mod` symbol (the CYP2D6-dependent Z-endoxifen formation clearance from tamoxifen).
+  - `CL2D6` -- used bare-numbered as `lcl_2d6_1` / `lcl_2d6_2` in `TerHeine_2014_dextromethorphan.R` (the dextromethorphan -> dextrorphan and 3-methoxymorphinan -> 3-hydroxymorphinan CYP2D6 O-demethylation arms).
+- **Example models:** `Klima_2026_tamoxifen.R` (`lcl_2d6_endox` = log(0.478) L/h, the CYP2D6-dependent endoxifen-formation arm, scaled by the continuous `CYP2D6` diplotype percentage activity and by weak/moderate or strong CYP2D6-inhibitor relative-activity multipliers), `TerHeine_2014_dextromethorphan.R` (`lcl_2d6_1` / `lcl_2d6_2`).
+- **Notes:** Registered 2026-12-24 with the Klima 2026 tamoxifen extraction as the direct isoform sibling of the already-registered `lcl_2b6` / `lcl_2a6` / `lcl_2c9` / `lcl_3a4`, backfilling a name `TerHeine_2014_dextromethorphan.R` already shipped with the same meaning. The bare counterpart is `cl_2d6`. Do not confuse with the covariate column `CYP2D6` (an individual metabolic-activity score) registered in `covariate-columns.md`.
+
 ### lcl_2c9 (**canonical log-transformed CYP2C9-mediated clearance arm**)
 - **Type:** log-transformed-pk
 - **Role:** CYP2C9-mediated metabolic clearance arm of a total clearance decomposed by metabolic route. Sibling of `lcl_2b6` / `lcl_2a6`, and the arm a CYP2C9 diplotype or a CYP2C9 inhibitor / inducer acts on. In a genotype-aware model the entry holds the arm in the reference diplotype and the genotype effect enters as a multiplicative relative activity (`e_cyp2c9_<diplotype>_cl`), so the arm itself stays a single canonical parameter.

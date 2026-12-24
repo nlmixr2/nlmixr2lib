@@ -1,0 +1,396 @@
+---
+title: "Tamoxifen, Z-endoxifen and Z4'-endoxifen (Klima 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tamoxifen, Z-endoxifen and Z4'-endoxifen (Klima 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Klima_2026_tamoxifen"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Klima_2026_tamoxifen"))$description`
+* Article: <https://doi.org/10.1002/cpt.70560>
+* Authors' NONMEM control stream: <https://github.com/Kloft-Lab/Klima-et-al-2026-model-code>
+
+Klima et al. 2026 developed a framework to estimate continuous CYP2D6 allelic
+percentage activity (CYP2D6-APA) using tamoxifen (TAM) and its active
+metabolite Z-endoxifen (Z-ENDX) as a model substrate, built on the
+international CEPAM database (7,097 breast-cancer patients, 31 clinical
+studies). The pharmacokinetic backbone is a joint parent-metabolite population
+PK model: oral tamoxifen is absorbed first-order with a lag, is eliminated to
+other metabolites, and forms two N-desmethyltamoxifen hydroxylation products in
+parallel -- the active Z-endoxifen and the less active isomer Z4'-endoxifen.
+Z-endoxifen formation is split into a CYP2D6-dependent arm (scaled by the
+diplotype-averaged CYP2D6 percentage activity and by CYP2D6-inhibitor
+comedication) and a CYP2D6-independent arm (scaled by CYP2C9 phenotype), so
+CYP2D6-dependent formation can drop to zero in a poor metabolizer while a
+residual Z-endoxifen concentration remains.
+
+This vignette packages the final joint parent-metabolite PK model. The
+allele-by-allele CYP2D6-APA estimates (Table 2) and the limited-genotyping
+bias correction (Equations 1-3) are data-preparation steps that convert a
+diplotype into the single continuous `CYP2D6` covariate the model consumes;
+they are reproduced here only as the diplotype activity values used to drive
+the covariate scenarios.
+
+# Population
+
+```{r population}
+pop <- rxode2::rxode2(readModelDb("Klima_2026_tamoxifen"))$meta$population
+pop[c("n_subjects", "n_studies", "age_range", "weight_range", "sex_female_pct", "disease_state", "dose_range")]
+```
+
+The analysis dataset comprised 7,097 female breast-cancer patients at tamoxifen
+steady state from 31 pooled clinical studies (Klima 2026 Table 1). Dosing was
+predominantly 20 mg once daily (93.7% of PK samples). Z-endoxifen was measured
+in 86.5% of patients, total endoxifen (for assays that cannot separate the
+isomers) in 13.5%, and Z4'-endoxifen in 19.4%. The reference patient for the
+typical-value parameters (Klima 2026 Table 3 footnote) is a 70 kg, 50-year-old,
+adherent, CYP2D6\*1/\*1, CYP3A4 and CYP2C9 normal-metabolizer woman on no CYP2D6
+inhibitor.
+
+# Source trace
+
+Every structural parameter, covariate effect, inter-individual-variability and
+residual-error term is taken from Klima 2026 Table 3 and the authors' NONMEM
+control stream `tam_endx.mod`. The CYP2D6 allelic percentage activities that
+drive the covariate scenarios below are from Table 2.
+
+| Quantity | Source | Value |
+| --- | --- | --- |
+| Absorption rate constant `ka` | Table 3 / THETA(4) | 1.18 1/h |
+| Absorption lag `tlag` | Table 3 / THETA(3) | 0.401 h |
+| Tamoxifen volume VTAM,C/F | Table 3 / THETA(2) | 770 L |
+| Tamoxifen CL to other metabolites CLTAM/F | Table 3 / THETA(1) | 6.05 L/h |
+| CYP2D6-dependent Z-ENDX formation CLCYP2D6/F | Table 3 / THETA(5) | 0.478 L/h |
+| CYP2D6-independent Z-ENDX formation CLother/F | Table 3 / THETA(6) | 0.160 L/h |
+| Z4'-ENDX formation CLZ4'MET/F | Table 3 / THETA(9) | 0.315 L/h |
+| Z-ENDX volume / CL (fixed) | Table 3 / THETA(7,8) | 400 L / 5.10 L/h |
+| Z4'-ENDX volume / CL (fixed) | Table 3 / THETA(10) | 400 L / 5.10 L/h |
+| Age on CLTAM/F (power) | Table 3 / THETA(11) | -0.269 |
+| Weight on CLTAM/F (power) | Table 3 / THETA(12) | 0.170 |
+| CYP3A4 on CLTAM/F (exponential, NM-centered) | Table 3 / THETA(13) | 0.163 |
+| CYP2C9 on CLother/F (exponential, NM-centered) | Table 3 / THETA(35) | 0.378 |
+| Weight on CLZ-ENDX/F (power) | Table 3 / THETA(34) | 0.406 |
+| Weight on CLZ4'-ENDX/F (power) | Table 3 / THETA(36) | 0.234 |
+| Non-adherence on F (fractional) | Table 3 / THETA(33) | -0.726 |
+| Weak/moderate CYP2D6 inhibitor (relative activity) | Table 3 / THETA(14) | 0.682 |
+| Strong CYP2D6 inhibitor (relative activity, fixed) | Table 3 / THETA(15) | 0 |
+| IIV CLTAM/F (variance) | Table 3 / OMEGA(1) | 0.244 (52.6% CV) |
+| IIV joint Z-ENDX formation (variance) | Table 3 / OMEGA(2) | 0.0755 (28.0% CV) |
+
+# Reference-patient steady-state profiles
+
+The model is driven with named covariate columns on every record; observations
+are placed on the `central` compartment with `dvid = 1` and `rxSolve()` returns
+each algebraic observable (`Cc`, `Cc_endox`, `Cc_z4endox`, `Cc_totendox`) as a
+column. Covariates are held constant per record and `covsInterpolation = "locf"`
+is set explicitly.
+
+```{r refprofile}
+mod <- readModelDb("Klima_2026_tamoxifen")
+modTyp <- rxode2::zeroRe(mod)
+
+refCov <- list(
+  CYP2D6 = 1, CYP3A4 = 2, CYP2C9 = 2,
+  CONMED_CYP2D6_INH_WEAKMOD = 0, CONMED_CYP2D6_INH_STRONG = 0,
+  NONADHERENT = 0, SAMPLE_INTENSIVE = 1, AGE = 50, WT = 70
+)
+
+buildEvents <- function(cov, ndose = 30, dose = 20,
+                        obs_times = seq(0, 24, by = 0.5), last_only = FALSE) {
+  dosing <- tibble(
+    id = 1L, time = seq(0, 24 * (ndose - 1), by = 24),
+    evid = 1L, amt = dose, cmt = "depot", dvid = NA_integer_
+  )
+  ot <- if (last_only) 24 * ndose else 24 * (ndose - 1) + obs_times
+  obs <- tibble(id = 1L, time = ot, evid = 0L, amt = 0,
+                cmt = "central", dvid = 1L)
+  ev <- bind_rows(dosing, obs) |> arrange(time, desc(evid))
+  for (nm in names(cov)) ev[[nm]] <- cov[[nm]]
+  ev
+}
+
+evRef <- buildEvents(refCov)
+simRef <- rxode2::rxSolve(modTyp, evRef, returnType = "data.frame",
+                          covsInterpolation = "locf")
+ssRef <- simRef |>
+  filter(time >= 24 * 29) |>
+  mutate(tad = time - 24 * 29) |>
+  select(tad, `Tamoxifen` = Cc, `Z-endoxifen` = Cc_endox,
+         `Z4'-endoxifen` = Cc_z4endox, `Total endoxifen` = Cc_totendox) |>
+  pivot_longer(-tad, names_to = "Analyte", values_to = "conc")
+
+ggplot(ssRef, aes(tad, conc, colour = Analyte)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time after last dose (h)", y = "Concentration (ng/mL)",
+       title = "Reference-patient steady-state profiles (20 mg QD)") +
+  theme_bw()
+```
+
+The reference-patient steady-state Z-endoxifen concentration is about 14 ng/mL
+(~38 nM), within the range of the goodness-of-fit endoxifen predictions in Klima
+2026 Figure 2b (roughly 1-100 ng/mL per 20 mg, bulk near 5-20 ng/mL).
+
+```{r refcheck}
+zendoxTrough <- simRef$Cc_endox[nrow(simRef)]
+stopifnot(
+  !anyNA(simRef[, c("Cc", "Cc_endox", "Cc_z4endox", "Cc_totendox")]),
+  # Total endoxifen is exactly the sum of the two isomers at every time.
+  max(abs(simRef$Cc_totendox - (simRef$Cc_endox + simRef$Cc_z4endox))) < 1e-8,
+  # Reference steady-state Z-endoxifen in a physiologically plausible band.
+  zendoxTrough > 5, zendoxTrough < 40
+)
+```
+
+# Replicate Figure S4: covariate effects on minimal Z-endoxifen
+
+Klima 2026 Figure S4 (Supplementary) reports, for each univariate covariate
+change, the fold change in minimal (24 h post-dose) steady-state Z-endoxifen
+concentration relative to the reference patient. Those simulated medians carry
+parameter uncertainty but no inter-individual or residual variability, so each
+one equals the typical-value (point-estimate) fold change the packaged model
+produces. Reproducing them is a deterministic known-answer check on the whole
+covariate structure at once. The CYP2D6 diplotype activity for each scenario is
+the mean of the two allelic percentage activities from Table 2 (each decreased /
+no-function allele paired with the reference \*1 allele).
+
+```{r forest}
+minZendox <- function(cov) {
+  ev <- buildEvents(modifyList(refCov, cov), last_only = TRUE)
+  s <- rxode2::rxSolve(modTyp, ev, returnType = "data.frame",
+                       covsInterpolation = "locf")
+  s$Cc_endox[nrow(s)]
+}
+refMin <- minZendox(list())
+
+# allele -> CYP2D6 allelic percentage activity (Table 2, with limited genotyping)
+apa <- c(`*2` = 0.642, `*35` = 0.683, `*39` = 0.703, `*17` = 0.294,
+         `*29` = 0.291, `*9` = 0.521, `*10` = 0.232, `*41` = 0.162,
+         `*7` = 0.162, nonfunctional = 0)
+sf_cnv <- 0.684 # Table 3 / THETA(16): relative activity of each extra copy
+
+scen <- tibble(
+  label = c(paste0("*1/", names(apa)), "*1x2/*1 (dup)",
+            "CYP2D6 inhibitor weak/moderate", "CYP2D6 inhibitor strong",
+            "Non-adherent", "CYP3A4 IM", "CYP3A4 PM", "CYP2C9 IM",
+            "CYP2C9 PM", "Age 36 y", "Age 71 y", "Weight 97 kg",
+            "Weight 52 kg"),
+  published = c(0.88, 0.89, 0.90, 0.75, 0.75, 0.83, 0.73, 0.71, 0.71, 0.65,
+                1.23, 0.78, 0.27, 0.27, 1.15, 1.31, 0.93, 0.88, 0.93, 1.08,
+                0.83, 1.18)
+)
+covList <- c(
+  lapply(apa, function(a) list(CYP2D6 = (1 + a) / 2)),
+  list(
+    dup = list(CYP2D6 = ((1 + 1 * (2 - 1) * sf_cnv) + 1) / 2),
+    inhWM = list(CONMED_CYP2D6_INH_WEAKMOD = 1),
+    inhS = list(CONMED_CYP2D6_INH_STRONG = 1),
+    nonadh = list(NONADHERENT = 1),
+    cyp3a4im = list(CYP3A4 = 1), cyp3a4pm = list(CYP3A4 = 0),
+    cyp2c9im = list(CYP2C9 = 1), cyp2c9pm = list(CYP2C9 = 0),
+    age36 = list(AGE = 36), age71 = list(AGE = 71),
+    wt97 = list(WT = 97), wt52 = list(WT = 52)
+  )
+)
+scen$simulated <- round(vapply(covList, function(cv) minZendox(cv) / refMin,
+                               numeric(1)), 3)
+scen$abs_diff <- round(abs(scen$simulated - scen$published), 3)
+
+scen |>
+  rename("Scenario" = label, "Published (Fig S4)" = published,
+         "Simulated" = simulated, "Abs. diff" = abs_diff) |>
+  knitr::kable(digits = 3)
+```
+
+```{r forest-gate}
+# Deterministic typical-value fold changes must match the published medians.
+# These are point-estimate solves (no random draw), so the agreement is tight
+# and machine-independent; the small tolerance only absorbs the 2-decimal
+# rounding of the published values.
+stopifnot(all(scen$abs_diff <= 0.02))
+```
+
+```{r forest-plot}
+ggplot(scen, aes(simulated, reorder(label, simulated))) +
+  geom_vline(xintercept = 1, linetype = 2, colour = "grey50") +
+  geom_point(aes(x = published), colour = "grey60", size = 3, shape = 1) +
+  geom_point(colour = "#2c7fb8", size = 2) +
+  scale_x_log10() +
+  labs(x = "Fold change in minimal Z-endoxifen vs reference (log scale)",
+       y = NULL,
+       title = "Replicates Klima 2026 Figure S4",
+       subtitle = "Filled = packaged model (typical value); open = published median") +
+  theme_bw()
+```
+
+# PKNCA check on the tamoxifen parent
+
+The paper reports no non-compartmental tables, so there is no published NCA to
+compare against. Instead we use PKNCA to confirm an internal closed-form
+identity for the parent: after a single oral dose with F fixed to 1, the
+tamoxifen AUC extrapolated to infinity must equal dose divided by the total
+tamoxifen clearance (the sum of the elimination arm and the two formation
+arms), `AUCinf = Dose / (CLTAM + CLCYP2D6 + CLother + CLZ4'MET)`. For the
+reference patient that total is `6.05 + 0.478 + 0.160 + 0.315 = 7.003` L/h.
+
+```{r pknca}
+totalClTam <- 6.05 + 0.478 + 0.160 + 0.315 # L/h, reference patient
+aucClosedForm <- 20 / totalClTam * 1000     # 20 mg dose; *1000 -> ng*h/mL
+
+sdDose <- tibble(
+  id = 1L, time = 0, evid = 1L, amt = 20, cmt = "depot", dvid = NA_integer_
+)
+sdObs <- tibble(
+  id = 1L, time = c(seq(0, 48, by = 0.25), seq(49, 720, by = 1)),
+  evid = 0L, amt = 0, cmt = "central", dvid = 1L
+)
+evSd <- bind_rows(sdDose, sdObs) |> arrange(time, desc(evid))
+for (nm in names(refCov)) evSd[[nm]] <- refCov[[nm]]
+simSd <- rxode2::rxSolve(modTyp, evSd, returnType = "data.frame",
+                         covsInterpolation = "locf")
+
+conc <- simSd |>
+  filter(!is.na(Cc)) |>
+  transmute(id = 1L, time, conc = Cc, treatment = "tamoxifen_20mg")
+dosing <- tibble(id = 1L, time = 0, dose = 20, treatment = "tamoxifen_20mg")
+
+oConc <- PKNCA::PKNCAconc(conc, conc ~ time | id / treatment)
+oDose <- PKNCA::PKNCAdose(dosing, dose ~ time | treatment + id)
+oData <- PKNCA::PKNCAdata(
+  oConc, oDose,
+  intervals = data.frame(start = 0, end = Inf,
+                         cmax = TRUE, tmax = TRUE,
+                         auclast = TRUE, aucinf.obs = TRUE,
+                         half.life = TRUE)
+)
+res <- suppressWarnings(PKNCA::pk.nca(oData))
+ncaTab <- as.data.frame(res$result)
+ncaWide <- ncaTab |>
+  select(PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+tibble(
+  Metric = c("Cmax (ng/mL)", "Tmax (h)", "t1/2 (h)",
+             "AUCinf,obs (ng*h/mL)", "Closed-form Dose/CL (ng*h/mL)"),
+  Value = c(ncaWide$cmax, ncaWide$tmax, ncaWide$half.life,
+            ncaWide$aucinf.obs, aucClosedForm)
+) |>
+  knitr::kable(digits = 1)
+```
+
+```{r pknca-gate}
+# The simulated single-dose tamoxifen AUCinf must reproduce the closed-form
+# Dose / total-clearance identity. This compares a solve against its own
+# analytic value, so the bound is tight (numerical + extrapolation error only).
+stopifnot(
+  abs(ncaWide$aucinf.obs - aucClosedForm) / aucClosedForm < 0.01
+)
+```
+
+# Stochastic cohort: steady-state Z-endoxifen distribution
+
+A modest virtual cohort (200 subjects, the maximum this package simulates per
+arm) with the model's two inter-individual random effects reproduces the spread
+of steady-state Z-endoxifen. The two etas (on tamoxifen clearance and on joint
+Z-endoxifen formation) are drawn in base R and passed as event-data columns so
+the result does not depend on the solver thread count; the model is solved with
+`omega = NA`.
+
+```{r cohort}
+set.seed(2026)
+nsub <- 200
+omCl <- 0.244    # variance, IIV CLTAM
+omForm <- 0.0755 # variance, IIV joint Z-ENDX formation
+cohort <- tibble(
+  id = seq_len(nsub),
+  etalcl = rnorm(nsub, 0, sqrt(omCl)),
+  etalcl_form_endox = rnorm(nsub, 0, sqrt(omForm))
+)
+
+dosingC <- cohort |>
+  tidyr::expand(id, time = seq(0, 24 * 29, by = 24)) |>
+  mutate(evid = 1L, amt = 20, cmt = "depot", dvid = NA_integer_)
+obsC <- cohort |>
+  tidyr::expand(id, time = 24 * 30) |>
+  mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+evC <- bind_rows(dosingC, obsC) |>
+  arrange(id, time, desc(evid)) |>
+  left_join(cohort, by = "id")
+for (nm in names(refCov)) evC[[nm]] <- refCov[[nm]]
+
+simC <- rxode2::rxSolve(mod, evC, omega = NA, returnType = "data.frame",
+                        covsInterpolation = "locf")
+trough <- simC |> filter(time == 24 * 30)
+
+summ <- trough |>
+  summarise(
+    median = median(Cc_endox),
+    p10 = quantile(Cc_endox, 0.10),
+    p90 = quantile(Cc_endox, 0.90)
+  )
+knitr::kable(summ, digits = 2, col.names = c("Median", "10th pct", "90th pct"))
+```
+
+```{r cohort-gate}
+# Assert on the centre and robust quantiles, never the extremes (per the
+# repo's vignette-assertion guidance): a mis-transcribed clearance, formation
+# clearance or dose would move the whole distribution. The cohort median
+# tracks the typical-value trough; the IIV spread is modest (28-53% CV).
+stopifnot(
+  abs(summ$median - zendoxTrough) / zendoxTrough < 0.25,
+  summ$p90 / summ$p10 > 1.1,
+  summ$p90 / summ$p10 < 6
+)
+```
+
+# Assumptions and deviations
+
+* **Structural source.** The authors' NONMEM control stream `tam_endx.mod`
+  (public GitHub deposit) is the authoritative structure; every value was
+  cross-checked against Klima 2026 Table 3. Where the paper text and the code
+  agree, values are from Table 3's final estimates.
+* **Bioavailability.** F was fixed to 1 (no intravenous data); non-adherence
+  enters as a fractional change on F (`fdepot = 1 - 0.726 * NONADHERENT`), so a
+  non-adherent patient has 27.4% of the reference bioavailability.
+* **Metabolite mass tracking.** Metabolite amounts are carried in
+  tamoxifen-mass-equivalents (1 mole tamoxifen forms 1 mole metabolite); the
+  observed Z-endoxifen and Z4'-endoxifen concentrations apply the Mendx/Mtam
+  molar-mass ratio (373.48738 / 371.51456), matching the `tam_endx.mod` S3/S4
+  scaling.
+* **CYP2D6 percentage activity as a covariate.** The per-allele CYP2D6-APA
+  estimates (Table 2) and the limited-genotyping bias correction (Equations
+  1-3) are upstream data-preparation steps; the model consumes only the
+  diplotype-averaged value as the continuous `CYP2D6` covariate (reference 1.0 =
+  \*1/\*1). Gene duplications enter through the same covariate with each extra
+  copy contributing 68.4% of the first copy's activity (Table 3 scaling factor).
+* **Fixed metabolite disposition.** Z-endoxifen and Z4'-endoxifen volumes
+  (400 L) and base elimination clearances (5.10 L/h) were fixed by the authors
+  to literature values (Ahmad et al. 2010), assuming similar PK of the two
+  isomers, because no data from metabolite administration were available.
+* **Residual error.** The exponential (log-additive) residuals are encoded as
+  `lnorm` with the log-scale SD = sqrt(reported variance). Separate residuals
+  for single-timepoint (monosample) and multiple-timepoint (multisample)
+  studies are switched by `SAMPLE_INTENSIVE` (1 = multisample / intensive,
+  0 = monosample / sparse). Total endoxifen (for isomer-nonseparating assays)
+  is `Cc_endox + Cc_z4endox` with its own residual.
+* **Screened-but-excluded covariates.** The paper screened CYP3A4 inducer
+  comedication on CLTAM, age on VTAM, CYP2C19 and CYP2B6; none was retained in
+  the final model, so they are not encoded.
+* **Allele interaction and CNV complexity.** The exploratory \*1/\*10 allele
+  interaction (CYP2D6\*1 estimated at 144% when paired with \*10) and the
+  assumption that all duplicated copies are the same allele are discussed in the
+  paper but are not part of the final model and are not encoded.
+```
