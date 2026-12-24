@@ -173,6 +173,13 @@ activeGateStateResponse <- function(pieces, gate) {
   for (cv in ui$allCovs) {
     dat[[cv]] <- activeGateCovariateValue(cv)
   }
+  # An `eta ~ v | OCC` model needs an `id` column and two levels of the
+  # grouping variable, as in probeEvents() (helper-solveProbe.R); the zeroed
+  # etas make the level irrelevant to the solved values.
+  for (g in .probeGroupingVars(ui)) {
+    dat$id <- 1L
+    dat[[g]] <- c(rep(1L, nrow(dat) - 1L), 2L)
+  }
   solveAt <- function(value) {
     dat[[gate]] <- value
     as.matrix(

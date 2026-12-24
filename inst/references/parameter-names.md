@@ -5345,13 +5345,13 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Example models:** `Campagne_2019_cyclophosphamide_mouse.R`, `Chu_2024_paromomycin.R`.
 - **Notes:** Usually held fixed at the in-vitro equilibrium-dialysis-derived value. The BBB transfer term is `CLin * fu * Cp`. Distinct from `fe` (fraction excreted unchanged in urine, a whole-body mass-balance fraction). When the source reports fu as a *function of concentration* rather than a single number, use the saturable family `fumin` / `fumax` / `cup50` below instead of a scalar `fu`; the derived `model`-block quantity is still named `fu`.
 
-### freab (**canonical fraction of filtered drug undergoing renal tubular reabsorption**)
+### logitfu_prefilter, logitfu_postfilter (**canonical logit-transformed plasma unbound fractions upstream and downstream of an extracorporeal filter**)
 - **Type:** paper-named-param
-- **Role:** Dimensionless fraction (in [0, 1]) of glomerularly filtered drug (`fu * GFR`) diverted into renal tubular reabsorption rather than irreversible urinary excretion (`1 - freab`).
+- **Role:** Logit-scale constant unbound fractions estimated separately for plasma sampled at the pre-filter (arterial / access) and post-filter (return) ports of a renal-replacement circuit. Inside `model()` the bare forms are `fu_prefilter <- expit(logitfu_prefilter)` and `fu_postfilter <- expit(logitfu_postfilter)`, and the unbound observables are `Cu <- Cc * fu_prefilter` and `Cupostfilter <- Cpostfilter * fu_postfilter`. The logit form keeps each fraction in (0, 1) and matches a Monolix `logitNormal` individual-parameter distribution.
 - **Source aliases:**
-  - `FR` -- Chu 2024 Eqs. 3-4 and Table 4 (`Fraction tubular reabsorption (FR)` = 0.30).
-- **Example models:** `Chu_2024_paromomycin.R` (splits filtered paromomycin clearance into irreversible renal excretion `fu * eGFR_adjusted * (1 - freab)` and saturable megalin-mediated tubular uptake `fu * eGFR_adjusted * freab * (1 - renal_cortex / bmax)`).
-- **Notes:** Distinct from `fr`, which is registered as the fraction of mean absorption time allocated to the transit-delay component (`Svensson_2016_bedaquiline.R`). Joins the bare `f<process>` fraction family (`fu`, `fe`, `fa`, `fm`, `frel`, `fbal`) and pairs with the `_reab` renal-tubular stem (`lvmax_reab`, `lkm_reab`, `lkreab`).
+  - `fu,pre`, `fu,post` -- Roberts 2025 Supplement 1 Tables E and F and the p. 8 equations ('fCp(pre) = Cp(pre) x fu,pre').
+- **Example models:** `Roberts_2025_piperacillin.R` (founding example; 0.95 pre- and post-filter), `Roberts_2025_tazobactam.R` (0.96 pre-, 0.95 post-filter). Neither carries random effects on the fractions.
+- **Notes:** Ratified by the maintainers 2026-12-23 (PMC12405346) in the `logit<stem>` family beside the bare `fu`. The suffixes are spelled out because `postfilter` is the register's established token (`circuit_postfilter`, `vpostfilter`, the `Cpostfilter` observable) and `pre` in suffix position is reserved for a PRECURSOR. Use the bare `fu` when a paper estimates a single unbound fraction for the whole plasma compartment.
 
 ### fumin, fumax, cup50 (**canonical saturable concentration-dependent unbound fraction**)
 - **Type:** paper-named-param

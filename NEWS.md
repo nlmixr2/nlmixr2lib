@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Edhlund 2025 PFOS beef-cattle daily accumulation model ([doi:10.3390/toxics13080649](https://doi.org/10.3390/toxics13080649)) -- beef cattle from birth to slaughter (registers the covariates `CONC_PFOS_FEED_NGKG`, `CONC_PFOS_SOIL_NGKG` and `CONC_PFOS_WATER_NGL`).
+- Add Roberts 2025 meropenem, piperacillin and tazobactam ([doi:10.1007/s00134-025-08067-w](https://doi.org/10.1007/s00134-025-08067-w)) -- critically ill adults receiving continuous renal replacement therapy or SLED.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
