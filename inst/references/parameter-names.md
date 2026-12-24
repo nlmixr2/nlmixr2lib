@@ -2774,37 +2774,13 @@ The form is valid only over the time span the source studied.
 
 Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across published models. Each entry is treated as a canonical bare name; the log-transformed form (`l<name>`) is acceptable wherever the parameter is strictly positive and the source paper reports an exponential typical-value form. Add to this list rather than introducing a new ad-hoc pattern.
 
-### kdiss_nonsink (**canonical non-sink dissolution rate coefficient**)
+### alpha_syn (**canonical bare combination-interaction exponent for Bliss-referenced synergy models**)
 - **Type:** paper-named-param
-- **Role:** Second-order rate coefficient `kd` of a solubility-limited (non-sink, Noyes-Whitney-type) dissolution equation `dM/dt = -kd * M * (cs - (Dose - M) / Vdiss)`, where `M` is the undissolved amount, `cs` the solubility (`csol`) and `Vdiss` the medium volume (`vdiss`). Units are volume per amount per time (mL/mg/h). Log form `lkdiss_nonsink`; formulation-suffixed log members `lkdiss_nonsink_<formulation>`.
+- **Role:** Dimensionless interaction exponent that bends a multi-drug combination response away from Bliss independence, applied as a power on a product of single-drug Hill unaffected fractions (`fu_D = 1 - D^n / (ic50^n + D^n)`). Two shapes share the name: the empirical Bliss PD efficacy surface `E = Emax * (1 - prod(fu_D)^alpha_syn)` (the exponent sits on the product, so at `alpha_syn = 1` it collapses to the Bliss-independent expectation `Emax * (1 - prod(fu_D))`), and a mechanistic viral-dynamics model where the fractions act on biological rates raised to the same exponent (`beta_eff = beta * fu_C^alpha_syn`, `p_eff = p * (fu_B * fu_E)^alpha_syn`). `alpha_syn = 1` reproduces the Bliss-independent reference, `alpha_syn > 1` is synergistic and `alpha_syn < 1` antagonistic. Carried bare because it is estimated directly on its natural scale (nonlinear least squares) and is the only parameter fitted from the combination data, the single-drug Hill parameters being held fixed.
 - **Source aliases:**
-  - `kd` -- Coutinho 2025 Eq. 2 and Table V; the same units as the z-factor dissolution model.
-- **Example models:** `Coutinho_2025_itraconazole_ivivc.R` (founding example).
-- **Notes:** Ratified by the maintainers 2026-12-24. Deliberately NOT the bare `kdiss` stem: `kdiss` / `lkdiss` appears in many shipped models as a FIRST-ORDER dissolution rate constant in 1/h (and once as a dissociation constant), so a second-order coefficient with different units takes the `_nonsink` qualifier.
-
-### csol (**canonical drug solubility in a dissolution medium**)
-- **Type:** paper-named-param
-- **Role:** Solubility `cs` (maximum dissolved concentration, mg/mL) that bounds a non-sink dissolution equation (see `kdiss_nonsink`). Log form `lcsol`; formulation-suffixed log members `lcsol_<formulation>`.
-- **Source aliases:**
-  - `cs` -- Coutinho 2025 Eq. 2 and Table V ('taken as the highest drug concentration from the dissolution model').
-- **Example models:** `Coutinho_2025_itraconazole_ivivc.R` (founding example).
-- **Notes:** Ratified by the maintainers 2026-12-24.
-
-### kprec (**canonical precipitation coefficient of dissolved drug**)
-- **Type:** paper-named-param
-- **Role:** Coefficient `kpp` with which dissolved drug precipitates, applied as `kprec * Md / Vdiss` (amount per time) to the dissolved amount `Md`; units volume per time. Log form `lkprec`; formulation-suffixed log members `lkprec_<formulation>`.
-- **Source aliases:**
-  - `kpp` -- Coutinho 2025 Eqs. 3 and 9 and Table V (fast tablet only; printed in 'mL/mg per h', which Eq. 3 does not balance dimensionally).
-- **Example models:** `Coutinho_2025_itraconazole_ivivc.R` (founding example).
-- **Notes:** Ratified by the maintainers 2026-12-24.
-
-### vdiss (**canonical dissolution-medium volume**)
-- **Type:** paper-named-param
-- **Role:** Volume of the dissolution medium (`Vdiss`, mL) in a non-sink dissolution equation; normally fixed at the vessel volume of the test. Log form `lvdiss`.
-- **Source aliases:**
-  - `Vdiss` -- Coutinho 2025 Eq. 2 (900 mL USP II vessel).
-- **Example models:** `Coutinho_2025_itraconazole_ivivc.R` (founding example).
-- **Notes:** Ratified by the maintainers 2026-12-24.
+  - `alpha` -- Jeong 2026 Methods and Table 1 (one value per combination, reported separately for the Bliss PD and viral-dynamics models).
+- **Example models:** `Jeong_2026_sarscov2_antiviral_bliss_pd.R` (Bliss PD benchmark; C+B+E default 8.31, pairwise C+E 4.36, B+E 4.72, C+B 5.72) and `Jeong_2026_sarscov2_antiviral_viral_qsp.R` (mechanistic T-I-V model; C+B+E default 4.37, pairwise C+E 2.43, B+E 2.36, C+B 2.77).
+- **Notes:** Named `alpha_syn`, not bare `alpha`, because `alpha` is already this register's canonical for the fast biexponential hybrid rate constant (`lalpha`); the `_syn` suffix marks the synergy-interaction role. The paper fits a separate value per combination; a packaged model carries one default (the triple-combination value) and the per-combination values are set in the vignette. Distinct from a Hill/sigmoidicity exponent (`hill`), which shapes a single drug's own dose-response, whereas `alpha_syn` shapes the deviation of the combined response from independence.
 
 ### ka_fast, ka_slow (**canonical bare rate constants of a parallel two-route depot release**)
 - **Type:** bare-pk

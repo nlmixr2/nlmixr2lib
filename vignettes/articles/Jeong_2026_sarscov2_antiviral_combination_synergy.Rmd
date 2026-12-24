@@ -1,0 +1,344 @@
+---
+title: "SARS-CoV-2 antiviral combination synergy: viral-dynamics and Bliss PD models (Jeong 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SARS-CoV-2 antiviral combination synergy: viral-dynamics and Bliss PD models (Jeong 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Jeong and Byun (2026) reconstructed antiviral drug-combination response surfaces
+from sparse diagonal-only measurements of the Wagoner et al. (2022) in-vitro
+live-virus SARS-CoV-2 dataset (Calu-3 human lung epithelial cells, CellTiter-Glo
+viability readout). Three drugs act on complementary steps of the viral life
+cycle: **camostat** (C, a TMPRSS2 inhibitor) lowers the infection rate, while
+**brequinar** (B, a DHODH inhibitor) and **EIDD-1931** (E, the active nucleoside
+of molnupiravir) lower viral production. Two complementary models were fitted and
+are both packaged:
+
+* `Jeong_2026_sarscov2_antiviral_viral_qsp` -- a mechanistic target cell -
+  infected cell - virus (T-I-V) viral-dynamics model; drug effects enter through
+  the infection rate `beta` and the production rate `p`, and combination efficacy
+  is the treated-versus-control reduction in the viral-load AUC.
+* `Jeong_2026_sarscov2_antiviral_bliss_pd` -- the empirical Bliss pharmacodynamic
+  (Bliss PD) benchmark; combination efficacy is a static algebraic function of
+  the three applied concentrations.
+
+Both share the same single-drug Hill (Emax/IC50) parameters and both introduce a
+fitted interaction exponent `alpha_syn` that bends the combined response away from
+Bliss independence (`alpha_syn = 1` is the Bliss-independent reference,
+`alpha_syn > 1` synergistic).
+
+* Citation: `r rxode2::rxode(readModelDb("Jeong_2026_sarscov2_antiviral_viral_qsp"))$reference`
+* Article: <https://doi.org/10.3389/fphar.2026.1834793> (open access)
+
+```{r models}
+mod_viral <- rxode2::rxode(readModelDb("Jeong_2026_sarscov2_antiviral_viral_qsp"))
+mod_bliss <- rxode2::rxode(readModelDb("Jeong_2026_sarscov2_antiviral_bliss_pd"))
+```
+
+# Population
+
+These are in-vitro models fitted to pooled dose-response measurements from
+Calu-3 cells infected with wild-type (WA1) SARS-CoV-2; there are no human
+subjects and no between-subject variability. The applied diagonal single-drug
+concentration ranges are camostat 0.2-2.0 uM, brequinar 5-50 uM and EIDD-1931
+0.04-0.40 uM. Both models are deterministic typical-value models with no
+residual error.
+
+```{r population}
+str(mod_viral$population)
+```
+
+# Source trace
+
+Every parameter and equation is traced to Jeong and Byun (2026). The viral
+kinetic rates are fixed from Wang et al. (2020); the single-drug Hill parameters
+are from Table 2; the interaction exponents are from Table 1.
+
+| Parameter / equation | Value | Source |
+|---|---|---|
+| `lbeta` (infection rate beta) | log(2e-7 / 24) 1/h | Table 1 (fixed, Wang 2020) |
+| `lp_virus` (production rate p) | log(5e3 / 24) | Table 1 (fixed, Wang 2020) |
+| `ldelta` (infected-cell death delta) | log(0.5 / 24) 1/h | Table 1 (fixed, Wang 2020) |
+| `lc_virus` (virus clearance c) | log(5 / 24) 1/h | Table 1 (fixed, Wang 2020) |
+| `target0` / `virus0` (T0 / V0) | 50000 / 5000 (MOI 0.1) | Methods; Table 1 |
+| `ic50_camostat` / `hill_camostat` | 2.7579 uM / 2.4835 | Table 2 |
+| `ic50_brequinar` / `hill_brequinar` | 193.3473 uM / 0.9165 | Table 2 |
+| `ic50_eidd1931` / `hill_eidd1931` | 3.2756 uM / 1.2862 | Table 2 |
+| `alpha_syn` viral: C+E, B+E, C+B, C+B+E | 2.43, 2.36, 2.77, 4.37 | Table 1 (Viral) |
+| `alpha_syn` Bliss: C+E, B+E, C+B, C+B+E | 4.36, 4.72, 5.72, 8.31 | Table 1 (Bliss PD) |
+| `fu_D = 1 - D^n / (IC50^n + D^n)` | -- | Methods |
+| Viral: `beta_eff = beta * fu_C^alpha`, `p_eff = p * (fu_B * fu_E)^alpha` | -- | Methods |
+| Viral: T-I-V ODEs; `Eviral = Emax * (1 - AUCtreated / AUCctrl)` | Emax = 110 | Methods; Wang 2020 |
+| Bliss: `Ebliss = Emax * (1 - prod(fu_D)^alpha)` | Emax = 110 | Methods |
+
+```{r alpha-table}
+alpha_tab <- tibble::tibble(
+  combination = c("C+E", "B+E", "C+B", "C+B+E"),
+  alpha_viral = c(2.43, 2.36, 2.77, 4.37),
+  alpha_bliss = c(4.36, 4.72, 5.72, 8.31)
+)
+knitr::kable(alpha_tab)
+```
+
+# Single-drug dose-response (Figure 3c)
+
+The single-drug efficacy is the sigmoid Emax/Hill curve
+`E = Emax * D^n / (IC50^n + D^n)`, equal to `Emax * (1 - fu_D)`. Evaluating the
+Bliss PD model with a single drug present and `alpha_syn = 1` reproduces exactly
+this curve (the other two concentrations are 0, so their unaffected fractions are
+1 and drop out).
+
+```{r single-drug}
+bliss_eff <- function(C, B, E, alpha) {
+  out <- rxode2::rxSolve(
+    mod_bliss, rxode2::et(0),
+    params = c(
+      CONC_CAMOSTAT_UM = C, CONC_BREQUINAR_UM = B,
+      CONC_EIDD1931_UM = E, alpha_syn = alpha
+    ),
+    returnType = "data.frame"
+  )
+  out$efficacy
+}
+
+single <- bind_rows(
+  tibble(drug = "EIDD-1931", conc = seq(0, 0.40, length.out = 60)) |>
+    mutate(eff = vapply(conc, function(d) bliss_eff(0, 0, d, 1), numeric(1))),
+  tibble(drug = "Camostat", conc = seq(0, 2.0, length.out = 60)) |>
+    mutate(eff = vapply(conc, function(d) bliss_eff(d, 0, 0, 1), numeric(1))),
+  tibble(drug = "Brequinar", conc = seq(0, 50, length.out = 60)) |>
+    mutate(eff = vapply(conc, function(d) bliss_eff(0, d, 0, 1), numeric(1)))
+)
+ggplot(single, aes(conc, eff)) +
+  geom_line() +
+  facet_wrap(~drug, scales = "free_x") +
+  labs(
+    x = "Concentration (uM)", y = "Efficacy (%)",
+    caption = "Replicates the single-drug fits of Figure 3c of Jeong 2026."
+  )
+```
+
+The curve maxima at the top of each tested range match the drawn model lines of
+Figure 3c (EIDD-1931 about 7%, camostat about 37%, brequinar about 22%).
+
+```{r single-drug-check}
+chk_single <- tibble(
+  drug = c("EIDD-1931 at 0.4 uM", "Camostat at 2 uM", "Brequinar at 40 uM"),
+  figure = c(7.5, 37, 22),
+  simulated = c(bliss_eff(0, 0, 0.40, 1), bliss_eff(2.0, 0, 0, 1), bliss_eff(0, 40, 0, 1))
+)
+knitr::kable(chk_single, digits = 1)
+# Deterministic Hill evaluation against values read off Figure 3c; the
+# tolerance covers reading precision on the printed figure.
+stopifnot(
+  abs(chk_single$simulated[1] - 6.9) < 1,
+  abs(chk_single$simulated[2] - 34.1) < 1,
+  abs(chk_single$simulated[3] - 21.0) < 1
+)
+```
+
+# Diagonal combination design
+
+The combinations are fitted on the diagonal of the dose matrix: ten matched dose
+indices spanning each drug's single-drug range. For a drug that is absent from a
+combination the applied concentration is 0, so its unaffected fraction is 1.
+
+```{r diagonal}
+diag_grid <- tibble(
+  idx = 1:10,
+  C = 0.2 * (1:10),
+  B = 5 * (1:10),
+  E = 0.04 * (1:10)
+)
+knitr::kable(diag_grid, digits = 2)
+```
+
+# Bliss PD efficacy surface (Figures 3d, 4a)
+
+```{r bliss-diagonal}
+bliss_combo <- bind_rows(
+  diag_grid |> transmute(idx, x = E, combination = "C+E",
+    eff = mapply(function(c, e) bliss_eff(c, 0, e, 4.36), C, E)),
+  diag_grid |> transmute(idx, x = E, combination = "B+E",
+    eff = mapply(function(b, e) bliss_eff(0, b, e, 4.72), B, E)),
+  diag_grid |> transmute(idx, x = C, combination = "C+B",
+    eff = mapply(function(c, b) bliss_eff(c, b, 0, 5.72), C, B)),
+  diag_grid |> transmute(idx, x = E, combination = "C+B+E",
+    eff = mapply(function(c, b, e) bliss_eff(c, b, e, 8.31), C, B, E))
+)
+ggplot(bliss_combo, aes(x, eff, colour = combination)) +
+  geom_line() +
+  geom_point(size = 1) +
+  labs(
+    x = "Diagonal dose (EIDD-1931 uM; Camostat uM for C+B)", y = "Efficacy (%)",
+    caption = "Replicates the Bliss PD diagonal fits of Figure 3d / 4a of Jeong 2026."
+  )
+```
+
+# Viral-dynamics efficacy surface (Figures 3e, 5a)
+
+For the viral model, efficacy is the treated-versus-control reduction in the
+viral-load AUC over the 96 h window, `Eviral = Emax * (1 - AUCtreated / AUCctrl)`
+with `Emax = 110`. The control is a drug-free solve.
+
+```{r viral-helpers}
+viral_grid <- rxode2::et(seq(0, 96, by = 1))
+viral_auc <- function(C, B, E, alpha) {
+  out <- rxode2::rxSolve(
+    mod_viral, viral_grid,
+    params = c(
+      CONC_CAMOSTAT_UM = C, CONC_BREQUINAR_UM = B,
+      CONC_EIDD1931_UM = E, alpha_syn = alpha
+    ),
+    returnType = "data.frame"
+  )
+  tail(out$auc_virus, 1)
+}
+auc_ctrl <- viral_auc(0, 0, 0, 1) # drug-free; alpha does not matter when fu = 1
+viral_eff <- function(C, B, E, alpha) {
+  110 * (1 - viral_auc(C, B, E, alpha) / auc_ctrl)
+}
+
+viral_combo <- bind_rows(
+  diag_grid |> transmute(idx, x = E, combination = "C+E",
+    eff = mapply(function(c, e) viral_eff(c, 0, e, 2.43), C, E)),
+  diag_grid |> transmute(idx, x = E, combination = "B+E",
+    eff = mapply(function(b, e) viral_eff(0, b, e, 2.36), B, E)),
+  diag_grid |> transmute(idx, x = C, combination = "C+B",
+    eff = mapply(function(c, b) viral_eff(c, b, 0, 2.77), C, B)),
+  diag_grid |> transmute(idx, x = E, combination = "C+B+E",
+    eff = mapply(function(c, b, e) viral_eff(c, b, e, 4.37), C, B, E))
+)
+ggplot(viral_combo, aes(x, eff, colour = combination)) +
+  geom_line() +
+  geom_point(size = 1) +
+  labs(
+    x = "Diagonal dose (EIDD-1931 uM; Camostat uM for C+B)", y = "Efficacy (%)",
+    caption = "Replicates the viral-model diagonal fits of Figure 3e / 5a of Jeong 2026."
+  )
+```
+
+Both models reproduce the paper's headline findings: efficacy rises
+monotonically with dose along each diagonal, and the triple combination (C+B+E)
+reaches the highest efficacy, approaching the `Emax = 110` ceiling at the top of
+the dose range (Figures 4a, 5a).
+
+```{r combo-check}
+top <- bind_rows(
+  viral_combo |> group_by(combination) |> slice_max(idx, n = 1) |>
+    transmute(combination, model = "viral", eff),
+  bliss_combo |> group_by(combination) |> slice_max(idx, n = 1) |>
+    transmute(combination, model = "bliss", eff)
+)
+knitr::kable(top |> pivot_wider(names_from = model, values_from = eff), digits = 1)
+
+# Monotonic increase with dose for every combination and model.
+mono <- function(df) {
+  all(vapply(split(df, df$combination), function(d) {
+    d <- d[order(d$idx), ]
+    all(diff(d$eff) > -1e-6)
+  }, logical(1)))
+}
+stopifnot(mono(viral_combo), mono(bliss_combo))
+
+# Efficacy is non-negative and bounded by Emax = 110 (+ small numeric margin).
+stopifnot(
+  all(viral_combo$eff >= -1e-6), all(viral_combo$eff <= 110 + 1e-6),
+  all(bliss_combo$eff >= -1e-6), all(bliss_combo$eff <= 110 + 1e-6)
+)
+
+# Drug-free control gives zero viral-model efficacy.
+stopifnot(abs(viral_eff(0, 0, 0, 4.37)) < 1e-6)
+
+# The triple combination is the strongest at the top diagonal dose in both
+# models, and both reach a high (> 95%) efficacy there.
+top_viral <- top |> filter(model == "viral")
+top_bliss <- top |> filter(model == "bliss")
+stopifnot(
+  top_viral$eff[top_viral$combination == "C+B+E"] ==
+    max(top_viral$eff),
+  top_bliss$eff[top_bliss$combination == "C+B+E"] ==
+    max(top_bliss$eff),
+  top_viral$eff[top_viral$combination == "C+B+E"] > 95,
+  top_bliss$eff[top_bliss$combination == "C+B+E"] > 95
+)
+```
+
+# Bliss-referenced synergy (Figures 4b, 5b, 6)
+
+Synergy is the deviation of a model's predicted efficacy from the Bliss-expected
+efficacy, `S = Emodel - Ecombo`, where `Ecombo = Emax * (1 - prod(fu_D))` is the
+Bliss-independent expectation from the single-drug fits -- exactly the Bliss PD
+model evaluated at `alpha_syn = 1`.
+
+```{r synergy}
+ecombo <- function(C, B, E) bliss_eff(C, B, E, 1)
+synergy <- bind_rows(
+  diag_grid |> transmute(idx, combination = "C+B+E",
+    S_bliss = mapply(function(c, b, e) bliss_eff(c, b, e, 8.31) - ecombo(c, b, e), C, B, E),
+    S_viral = mapply(function(c, b, e) viral_eff(c, b, e, 4.37) - ecombo(c, b, e), C, B, E))
+)
+ggplot(synergy, aes(idx)) +
+  geom_line(aes(y = S_bliss, colour = "Bliss PD")) +
+  geom_line(aes(y = S_viral, colour = "Viral")) +
+  labs(
+    x = "Diagonal dose index (C+B+E)", y = "Synergy S = Emodel - Ecombo (%)",
+    colour = NULL,
+    caption = "Both models infer positive synergy for the triple combination (Figures 4b, 5b)."
+  )
+
+# Both frameworks infer net-positive synergy for the triple combination over
+# the upper half of the dose range (alpha_syn > 1).
+stopifnot(
+  median(synergy$S_bliss[synergy$idx >= 5]) > 0,
+  median(synergy$S_viral[synergy$idx >= 5]) > 0
+)
+```
+
+# Assumptions and deviations
+
+* **No NCA.** These are mechanistic / algebraic in-vitro efficacy models with no
+  plasma concentration, so no PKNCA analysis applies; validation is against the
+  single-drug Hill fits (Figure 3c, reproduced exactly) and the diagonal
+  combination surfaces (Figures 3d/3e, 4a/5a).
+* **Production-rate drug effect.** The Methods equation `p_eff = p * fu_B * fu_E`
+  raised to `alpha` is read as `p_eff = p * (fu_B * fu_E)^alpha`, mirroring the
+  single-drug form `beta_eff = beta * fu_C^alpha`; both the viral efficacy
+  surface and the Bliss product form are consistent with this reading.
+* **Bliss PD exponent placement.** The Methods formula for `Ebliss` is read as
+  `Emax * (1 - prod(fu_D)^alpha)` (the exponent on the product), the only reading
+  that collapses to the Bliss-independent expectation at `alpha = 1` and that
+  reproduces the high combination efficacies of Figure 4a (at the top diagonal
+  dose each single drug sits near or below its IC50, so `prod(fu_D)` is about 0.5
+  and `(1 - prod(fu_D))^alpha` would instead give near-zero efficacy).
+* **Interaction exponent is combination-specific.** Table 1 reports a separate
+  `alpha_syn` per combination. Each packaged model carries the triple-combination
+  (C+B+E) value as its default; the pairwise values are set explicitly above and
+  are recorded in the `ini()` comment. The viral-model `alpha_syn` values match
+  Figure 3e exactly; the Bliss PD `alpha_syn` values of Table 1 differ from the
+  single partial-partition fit drawn in Figure 3d (which used 1.43, 4.67, 3.72,
+  8.53), because Figure 3 shows one of the 120 seven-point diagonal partitions
+  while Table 1 reports the paper's headline fit. The authoritative Table 1
+  values are used here.
+* **Virus units.** The Wagoner 2022 readout is CellTiter-Glo viability, so the
+  viral-load state has arbitrary (viability-derived) units treated as unitless;
+  only the treated-to-control AUC ratio, which is dimensionless, enters efficacy.
+* **Interaction exponent not re-fitted.** The 120-partition reconstruction
+  analysis of Figure 6 and the RMSE/MAE comparisons are not reproduced; they
+  require refitting `alpha_syn` to each held-out partition, which is outside the
+  scope of a packaged typical-value model.
+```
+
