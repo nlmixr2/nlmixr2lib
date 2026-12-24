@@ -190,8 +190,9 @@ Jin_2010_escitalopram <- function() {
     #   CL 48.5% -> 0.235225; V 62.0% -> 0.3844; Ka 78.9% -> 0.622521.
     # The off-diagonal rows ('omega cl,v %' 9.4, 'omega cl,Ka %' 47.8,
     # 'omega V,Ka %' 81.3) are correlations: read as covariances (on any
-    # scale of the diagonal) the block is not positive definite (implied
-    # r(V,Ka) between 1.04 and 2.05), whereas as correlations it is. Covariance
+    # scale of the diagonal) the block is not positive definite (negative
+    # eigenvalue; implied r(V,Ka) up to 2.05), whereas as correlations it is
+    # under every diagonal reading. Covariance
     # = r x omega_i x omega_j:
     #   CL-V  0.094 x 0.485 x 0.620 = 0.0282658
     #   CL-Ka 0.478 x 0.485 x 0.789 = 0.18291387
