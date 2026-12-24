@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jia 2026 aprocitentan blood-pressure circadian PK/PD ([doi:10.5646/ch.2026.32.e47](https://doi.org/10.5646/ch.2026.32.e47)) -- elderly Chinese patients with resistant hypertension.
+- Add Konishi 2026 ustekinumab biosimilar DMB-3115 PK and Cmax exposure-response ([doi:10.1007/s12325-026-03756-4](https://doi.org/10.1007/s12325-026-03756-4)) -- healthy adults and adults with moderate-to-severe chronic plaque psoriasis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
