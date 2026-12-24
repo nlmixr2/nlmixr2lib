@@ -32195,6 +32195,17 @@ is the experimental condition itself, held constant for the whole solve.
 - **Example models:** `Kim_2019_sildenafil_dog.R` (in vivo Vmax/dose 0.219 1/h), `Kim_2019_sildenafil_dog_ivivc.R`, `Kim_2019_sildenafil_invitro.R` (in vitro Vmax/dose 0.124 1/h).
 - **Notes:** Sibling of `FORM_SILDENAFIL_SRFAST`, whose Notes apply here.
 
+### FORM_MIL12ABP_ALUM (**canonical for the alum-anchored mIL-12-ABP (mANK-101) versus free mIL-12-ABP formulation indicator**)
+- **Description:** 1 = alum-anchored murine IL-12-ABP complex (mANK-101: 5 ug mIL-12-ABP physiochemically linked to 50 ug aluminum hydroxide), 0 = unanchored free mIL-12-ABP protein. Per-subject / per-dose formulation indicator.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (unanchored free mIL-12-ABP protein).
+- **Source aliases:**
+  - `TRT` -- treatment label in Mistry 2025 Supplement 5 `Figure2_data.csv` (`5ug mIL12/ABP+Alum SC` / `IT` vs `5ug mIL12/ABP SC` / `IT`).
+- **Example models:** `Mistry_2025_mANK101_mouse.R`.
+- **Notes:** Switches both the extravascular absorption rate constant (`ka,1` = 0.09 1/h free vs `ka,2` = 0.007 1/h alum-anchored) and apparent central volume (`V1/F` = 0.003 L free vs `V2/F` = 0.026 L alum-anchored) while sharing systemic disposition micro-constants (`ke`, `k12`, `k21`) across formulations and routes (SC in tumor-naive C57BL/6 mice and IT in MC38 tumor-bearing C57BL/6 mice; Mistry 2025 Supplementary Table S2).
+
 ### STUDY_FIH_MAD (**canonical for the GLPG1690 first-in-human multiple-ascending-dose study-part indicator**)
 - **Description:** 1 = record from the multiple-ascending-dose (MAD) part of the GLPG1690 first-in-human study NCT02179502 (healthy male volunteers; 150 mg twice daily, 600 mg or 1000 mg once daily for 14 days), 0 = any other study or study part. Subject-level (time-fixed).
 - **Units:** (binary)

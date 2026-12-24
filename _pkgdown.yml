@@ -6002,6 +6002,10 @@ navbar:
         href: articles/Li_2016_MAB2_quality_attributes.html
       - text: "MAB2 man5 (Li 2016)"
         href: articles/Li_2016_MAB2_quality_attributes.html
+      - text: "MANK101 mouse (Mistry 2025)"
+        href: articles/Mistry_2025_mANK101.html
+      - text: "MANK101 tgi mouse (Mistry 2025)"
+        href: articles/Mistry_2025_mANK101.html
       - text: "MAb combined (Betts 2018)"
         href: articles/Betts_2018_mAb_linear_PK.html
       - text: "MAb cyno (Betts 2018)"
@@ -13610,6 +13614,7 @@ articles:
   - articles/Minocha_2019_placebo_cardiovascular
   - articles/Minucci_2024_CART_qsp
   - articles/Mistry_2018_melanoma_lesion_dynamics
+  - articles/Mistry_2025_mANK101
   - articles/Mitra_2026_ziftomenib
   - articles/Miura_2026_pulmonary_arterial_hypertension
   - articles/Miyagi_2011_ugt1a1_ugt1a6_hepatic_ontogeny
