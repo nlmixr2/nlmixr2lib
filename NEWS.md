@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Babaev 2025b losartan ([doi:10.3390/pharmaceutics17070935](https://doi.org/10.3390/pharmaceutics17070935)) -- healthy Korean adults with CYP2C9 and ABCB1 polymorphisms. Distinct from the same authors' earlier same-year CYP2C9-only analysis carried as `Babaev_2025a_losartan`.
+- Add Yarnvitayalert 2025 andrographolide within-host SARS-CoV-2 viral-dynamics QSP models, innate and adaptive immune variants ([doi:10.3390/v17070891](https://doi.org/10.3390/v17070891)) -- hospitalized Thai adults with mild COVID-19.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
