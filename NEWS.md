@@ -2,7 +2,7 @@
 
 # development version
 
-- Add de Sousa 2010 hepatitis B / hepatitis delta virus dynamics with lamivudine and interferon therapy ([doi:10.1371/journal.pone.0012512](https://doi.org/10.1371/journal.pone.0012512)) -- simulated adults with HBV/HDV co-infection or super-infection.
+- Add Owen 2010 bendamustine, M3 and M4 PK and nausea / vomiting exposure-safety ([doi:10.1007/s00280-010-1254-8](https://doi.org/10.1007/s00280-010-1254-8)) -- adults with rituximab-refractory indolent B-cell non-Hodgkin's lymphoma.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
