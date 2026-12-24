@@ -3620,30 +3620,16 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `Nayak_2026_marstacimab.R` (linear `1 + e_dis_hemophilia_b_cl * DIS_HEMOPHILIA_B` on CL).
 - **Notes:** Follows the `DIS_<disease>` pattern of `DIS_HEMOPHILIA_A_MILD`. It encodes hemophilia type, not severity; a model that tests severity within hemophilia B registers a `DIS_HEMOPHILIA_B_<stage>` sibling. A model whose reference category is hemophilia B uses `1 - DIS_HEMOPHILIA_B` for a hemophilia-only population; in a population that also contains healthy volunteers the hemophilia A indicator is `(1 - DIS_HEMOPHILIA_B) * (1 - DIS_HEALTHY)`.
 
-### DIS_VON_WILLEBRAND_TYPE2 (**canonical for von Willebrand disease type 2 (any subtype) indicator**)
-- **Description:** 1 = von Willebrand disease (VWD) type 2, any subtype (2A, 2B, 2M or 2N pooled); 0 = VWD type 1 or type 3. Time-fixed per subject. Used together with `DIS_VON_WILLEBRAND_TYPE3`: type 1 = `DIS_VON_WILLEBRAND_TYPE2 = 0, DIS_VON_WILLEBRAND_TYPE3 = 0`; type 2 = `1, 0`; type 3 = `0, 1`.
+### DIS_HEMOPHILIA_B_MOD (**canonical for moderate (vs severe) hemophilia B severity indicator**)
+- **Description:** 1 = moderate hemophilia B (endogenous FIX activity 0.01-0.05 IU/mL, i.e. 1-5 IU/dL); 0 = severe hemophilia B (< 0.01 IU/mL). Time-fixed per subject.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** general
-- **Reference category:** model-specific; document per model. In `Bukkems_2021_vwfFviii_humateP.R` the reference is type 1 (both indicators 0).
+- **Reference category:** 0 (severe hemophilia B).
 - **Source aliases:**
-  - `VWD type 2` -- Bukkems 2021 Table 2 ('VWD type 2 on baseline VWF' 0.39, 'VWD type 2 on CL FVIII' 0.44) and the Table 2 footnote formulas (`0.39^VWD type 2`, `0.44^VWD type 2`). From a VWD-type column: `DIS_VON_WILLEBRAND_TYPE2 = as.integer(substr(type, 1, 1) == "2")`.
-- **Example models:** `Bukkems_2021_vwfFviii_humateP.R` (multiplicative factors 0.39 on the VWF:Act baseline and 0.44 on FVIII clearance).
-- **Notes:** Sibling of `DIS_VON_WILLEBRAND_TYPE3`, on the `DIS_<CONDITION>_<SUBTYPE>` pattern of `DIS_HEMOPHILIA_A_MILD`, spelled out (`VON_WILLEBRAND`) rather than abbreviated to VWD. The subtypes are pooled because the founding source estimated one coefficient for all of type 2 (its cohort had 2A 32, 2B 9, 2M 11 and 2N 3 patients). A paper that estimates subtype-specific effects registers `DIS_VON_WILLEBRAND_TYPE2A`-style siblings rather than reusing this column. Classification as diagnosed locally (ISTH classification of Sadler 2006). Distinct from `VWF` (a measured von Willebrand factor level) and from `TRT_PDFVIII_VWF` (which product was given).
-
-### DIS_VON_WILLEBRAND_TYPE3 (**canonical for von Willebrand disease type 3 indicator**)
-- **Description:** 1 = von Willebrand disease (VWD) type 3 (virtual absence of von Willebrand factor); 0 = VWD type 1 or type 2. Time-fixed per subject.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** general
-- **Reference category:** model-specific; document per model. In `Leebeek_2024_vonicogAlfa.R` the typical patient is type 3 (indicator 1) and types 1/2 carry multiplicative or replacement values.
-  - In `Bukkems_2021_vwfFviii_humateP.R` the reference is type 1 (`DIS_VON_WILLEBRAND_TYPE2` and `DIS_VON_WILLEBRAND_TYPE3` both 0).
-- **Source aliases:**
-  - `VWD type`, `VWD type 3`, `VWD type 1/2` -- Leebeek 2024 Supplementary Tables S1, S5 and S6. From a type column: `DIS_VON_WILLEBRAND_TYPE3 = as.integer(type == "3")`.
-  - `VWD type 3` -- Bukkems 2021 Table 2 ('VWD type 3 on baseline VWF' 0.18, 'VWD type 3 on CL FVIII' 0.34) and the Table 2 footnote formulas (`0.18^VWD type 3`, `0.34^VWD type 3`). From a type column: `DIS_VON_WILLEBRAND_TYPE3 = as.integer(type == "3")`.
-- **Example models:** `Bukkems_2021_vwfFviii_humateP.R` (multiplicative factors 0.18 on the VWF:Act baseline and 0.34 on FVIII clearance; reference type 1), `Leebeek_2024_vonicogAlfa.R` (endogenous VWF:RCo 0.5 IU/dL fixed for type 3 vs 8.94 IU/dL for types 1/2; baseline FVIII:C 3.76 vs 33.9 IU/dL; Hill x0.589 for types 1/2), `Leebeek_2024_vonicogAlfa_bleed.R` (endogenous VWF:RCo of the embedded PK model).
-- **Notes:** Follows the `DIS_<CONDITION>_<SUBTYPE>` pattern of `DIS_HEMOPHILIA_A_MILD`, spelled out (`VON_WILLEBRAND`) rather than abbreviated to VWD. It pools types 1 and 2 (including 2A/2B) in the 0 level because the founding paper does; a model that separates type 2 subtypes registers `DIS_VON_WILLEBRAND_TYPE2A`-style siblings.
-  - It pools types 1 and 2 (including 2A/2B) in the 0 level because the founding paper does; a model that separates type 2 subtypes registers `DIS_VON_WILLEBRAND_TYPE2A`-style siblings.
+  - `moderate hemophilia`, `moderate hemophilia patient` -- Preijers 2018 Table 2 ('V1, if moderate hemophilia patient (%) 89.5') and the final-model equation for V1 (`... * 0.895^moderate hemophilia`); severity bands from Table 1 ('Severe hemophilia B (< 0.01 IU/mL)'). From a severity column: `DIS_HEMOPHILIA_B_MOD = as.integer(severity == "moderate")`.
+- **Example models:** `Preijers_2018_factorix.R` (multiplicative `0.895^DIS_HEMOPHILIA_B_MOD` on V1).
+- **Notes:** The `DIS_HEMOPHILIA_B_<stage>` sibling anticipated under `DIS_HEMOPHILIA_B`; `_MOD` is the register's established "moderate" token (`RENALIMP_MOD`, `HEPIMP_MOD`, `DIS_GRAVES_MOD`). Preijers 2018 enrolled only moderate and severe patients, so mild hemophilia B (> 0.05-0.40 IU/mL) is outside the fitted range; a model that also separates mild patients registers `DIS_HEMOPHILIA_B_MILD` with the same band definitions as `DIS_HEMOPHILIA_A_MILD`.
 
 ### DDIMER (**canonical for plasma D-dimer concentration**)
 - **Description:** Plasma D-dimer protein concentration, the fibrin-degradation peptide produced by plasmin-mediated cleavage of cross-linked fibrin. Used in vascular / coagulation-pathology models as a circulating biomarker of fibrin turnover, intra-aneurysmal thrombus burden, or systemic fibrinolytic activity.
@@ -29894,6 +29880,16 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `PROD` -- used in `Abrantes_2017_moroctocog.R` (Abrantes 2017 Table 2 footnote g and Methods: F multiplier `1.38^PROD` so Xyntha effectively delivers 1.38x the labelled dose in CSA-reference units).
 - **Example models:** `Abrantes_2017_moroctocog.R` (multiplicative effect on F: `(1 + 0.38 * FORM_XYNTHA)` -- equivalent to `1.38^FORM_XYNTHA` when binary; the model anchors F = 1 for the CSA-reference Refacto/Refacto AF products and applies the +38.0% multiplier when the product administered is Xyntha).
 - **Notes:** Specific scope because the contrast is tied to the Pfizer / Wyeth moroctocog-alfa product line (Refacto, Refacto AF, and Xyntha). Mirrors the `FORM_<drug>_<variant>` family pattern (`FORM_LEB_NS0` lebrikizumab cell-line, `FORM_SAR_DP2` sarilumab drug-product version, `FORM_DOX_DORYX_MPC` doxycycline Doryx-MPC). Per-observation (per-row) when a subject could switch between products across trials (e.g., Abrantes 2017 study B1831066 enrolled both Refacto and Refacto AF in the same protocol); subject-level otherwise. The 1.38 OSA-vs-CSA potency ratio for B-domain-deleted FVIII is documented in Mikaelsson 1998 and Hubbard 2013 (cited in Abrantes 2017 reference 13).
+
+### FORM_FIX_PD (**canonical for plasma-derived (vs recombinant) factor IX product indicator**)
+- **Description:** 1 = the administered factor IX (FIX) concentrate is plasma-derived (e.g. AlphaNine SD, Replenine, Haemonine, Mononine, Nonafact); 0 = a recombinant FIX product (e.g. BeneFix). Per surgical occasion or per dose record when a patient switches products.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (recombinant FIX product).
+- **Source aliases:** `Plasma-derived product`, `pdFIX` -- Preijers 2018 Table 2 ('CL, plasma-derived product (%) 88.8', 'V1, plasma-derived product (%) 82.7') and the final-model equations (`0.888^Plasma-derived product` on CL, `0.827^Plasma-derived product` on V1).
+- **Example models:** `Preijers_2018_factorix.R` (multiplicative `0.888^FORM_FIX_PD` on CL and `0.827^FORM_FIX_PD` on V1).
+- **Notes:** Auto-approved member of the `FORM_<drug>_<formulation>` family. The reference group is standard half-life recombinant FIX (BeneFix in Preijers 2018, after the IXinity occasions were excluded); extended half-life recombinant products (Fc fusion, albumin fusion, PEGylated) are distinct molecules and are not covered by the 0 level.
 
 ### FORM_FVIII_BDD (**canonical for B-domain-deleted (vs full-length) recombinant factor VIII product indicator**)
 - **Description:** 1 = the administered factor VIII (FVIII) concentrate is a B-domain-deleted recombinant product (e.g., Refacto, Refacto AF, Xyntha -- moroctocog alfa); 0 = the administered product is a full-length recombinant FVIII (e.g., Kogenate FS, Helixate FS, Advate, Recombinate) or a plasma-derived FVIII (e.g., Aafact, Hemofil M). Per-observation (per-row) binary indicator. B-domain-deleted recombinant FVIII proteins retain the FVIII coagulation activity but omit the heavily glycosylated central B-domain; the one-stage clotting assay (OSA) commonly used clinically under-detects B-domain-deleted FVIII activity in plasma by a well-documented ~30-50 % relative to full-length FVIII (mechanism: sub-optimal thrombin-mediated activation kinetics in the OSA reagent milieu), so PK models that pool observations across BDD and full-length products commonly include this indicator as a multiplicative correction on the predicted plasma concentration to reconcile the assay artefact. Note: Xyntha vs Refacto/Refacto AF is a separate potency-calibration contrast within the BDD product family (see `FORM_XYNTHA`); the two canonicals are independent and can coexist in a single dataset.

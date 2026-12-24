@@ -4486,6 +4486,8 @@ navbar:
         href: articles/Brekkan_2016_factorIX.html
       - text: "Factorix (Koopman 2023)"
         href: articles/Koopman_2023_factorix.html
+      - text: "Factorix (Preijers 2018)"
+        href: articles/Preijers_2018_factorix.html
       - text: "Factorviia dog (Larsen 2018)"
         href: articles/Larsen_2018_haemophilia_animal_popPK.html
       - text: "Factorviia monkey (Larsen 2018)"
@@ -16073,6 +16075,7 @@ articles:
   - articles/Powderly_2021_budigalimab
   - articles/PradoVelasco_2020_tacrolimus
   - articles/Prasanchaimontri_2024_favipiravir
+  - articles/Preijers_2018_factorix
   - articles/Preijers_2021_factor_viii
   - articles/Press_2010_ciclosporin
   - articles/Pressiat_2022_amikacin

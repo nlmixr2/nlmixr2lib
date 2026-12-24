@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Poulin & Theil 2002 mechanism-based tissue-composition Vss calculator ([doi:10.1002/jps.10005](https://doi.org/10.1002/jps.10005)) -- static predictors of steady-state volume of distribution for the adult human (70 kg) and adult male rat (250 g).
+- Add Preijers 2018 perioperative factor IX ([doi:10.1111/jth.14292](https://doi.org/10.1111/jth.14292)) -- children and adults with moderate or severe hemophilia B undergoing surgery (registers the covariates `FORM_FIX_PD` and `DIS_HEMOPHILIA_B_MOD`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
