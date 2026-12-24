@@ -2,7 +2,7 @@
 
 # development version
 
-- Add McClean 2026 BTZ-043 TB-MBLA and joint-biomarker (pPCA PC1) bacterial-load exposure-response ([doi:10.1002/psp4.70311](https://doi.org/10.1002/psp4.70311)) -- adults with drug-susceptible pulmonary tuberculosis.
+- Add Mahadevan 2026 inhaled polymyxin B whole-body PBPK (rabbit and human-scaled) and a mechanism-based bacterial-killing model ([doi:10.1007/s11095-026-04194-1](https://doi.org/10.1007/s11095-026-04194-1)) -- New Zealand White rabbits and critically ill adults with multidrug-resistant Gram-negative pneumonia; Acinetobacter baumannii time-kill.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
