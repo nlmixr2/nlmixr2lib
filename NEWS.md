@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yang 2025 Plasma-Lyte A (2-VOFS) and 6% tetrastarch 130/0.4 (1-VOFS) population volume kinetic models ([doi:10.1371/journal.pone.0333135](https://doi.org/10.1371/journal.pone.0333135)) -- healthy anesthetized and conscious domestic shorthair cats (promotes `ANESTH_GA` to `Scope: general`).
+- Add Hanafin 2025 belantamab mafodotin DREAMM-8 exposure-response (>= CR, MRD negativity, >= VGPR and three grade >= 2 ocular-event Cox models) ([doi:10.1007/s11523-025-01174-0](https://doi.org/10.1007/s11523-025-01174-0)) -- adults with relapsed/refractory multiple myeloma on belantamab mafodotin, pomalidomide and dexamethasone (registers the covariate `PRIOR_ANTICD38`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
