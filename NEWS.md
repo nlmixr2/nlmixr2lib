@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hossain 2025 S-XL6 ([doi:10.1038/s41467-025-56985-6](https://doi.org/10.1038/s41467-025-56985-6)) -- transgenic SOD1G93A familial ALS mice.
+- Add Matsuki 2025 vancomycin nephrotoxicity exposure-safety models ([doi:10.1186/s40780-025-00416-7](https://doi.org/10.1186/s40780-025-00416-7)) -- Japanese adult inpatients.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
