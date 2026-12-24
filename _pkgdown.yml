@@ -10884,6 +10884,8 @@ navbar:
         href: articles/Li_2021_vancomycin.html
       - text: "Vancomycin (Lin 2021)"
         href: articles/Lin_2021_vancomycin.html
+      - text: "Vancomycin (LlopisSalvia 2006)"
+        href: articles/LlopisSalvia_2006_vancomycin.html
       - text: "Vancomycin (Ma 2020)"
         href: articles/Ma_2020_vancomycin.html
       - text: "Vancomycin (Ma 2024)"
@@ -13429,6 +13431,7 @@ articles:
   - articles/LlanosPaez_2021_danirixin
   - articles/Llanos_2017_gentamicin
   - articles/LledoGarcia_2022_rozanolixizumab
+  - articles/LlopisSalvia_2006_vancomycin
   - articles/Lo_2021_revefenacin
   - articles/Lodise_2018_iclaprim
   - articles/Lohmer_2026_buprenorphine
