@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Li 2025 fospropofol disodium exhaled-propofol and BIS PK-PD models (15, 30, and 60 mg/kg dose-arm fits) ([doi:10.1186/s12917-025-04570-w](https://doi.org/10.1186/s12917-025-04570-w)) -- ventilated healthy male beagles.
+- Add Ouerdani 2025 ibrutinib covalent BTK-occupancy model ([doi:10.1007/s00280-025-04753-0](https://doi.org/10.1007/s00280-025-04753-0)) -- adults with chronic lymphocytic leukemia.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

@@ -5522,6 +5522,8 @@ navbar:
         href: articles/Morschhauser_2018_ibritumomabTiuxetan.html
       - text: "Ibrutinib (OlssonGisleskog 2025)"
         href: articles/OlssonGisleskog_2025_ibrutinib.html
+      - text: "Ibrutinib (Ouerdani 2025)"
+        href: articles/Ouerdani_2025_ibrutinib.html
       - text: "Ibrutinib bp (Ibrahim 2025)"
         href: articles/Ibrahim_2025_ibrutinib.html
       - text: "Ibrutinib cll (Cadot 2024)"
@@ -16110,6 +16112,7 @@ articles:
   - articles/Oualha_2018_enoxaparin
   - articles/Ouerdani_2015_pazopanib
   - articles/Ouerdani_2015_pazopanib_mouse
+  - articles/Ouerdani_2025_ibrutinib
   - articles/Ousey_2026_plozasiran
   - articles/Overbeek_2025_cobicistat_olaparib_boosting
   - articles/Overgaard_2016_liraglutide
