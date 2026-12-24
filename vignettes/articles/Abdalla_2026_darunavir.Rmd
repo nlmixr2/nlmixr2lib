@@ -1,0 +1,527 @@
+---
+title: "Darunavir (Abdalla 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Darunavir (Abdalla 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Abdalla_2026_darunavir"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Abdalla_2026_darunavir"))$description`
+* Article: <https://doi.org/10.1097/QAI.0000000000003956> (open access,
+  PMC13764264)
+
+The model updates the darunavir/ritonavir pediatric population PK model that
+was submitted to the US FDA (packaged here as `Brochot_2015_darunavir`) with
+data from the CHAPAS-4 trial. It keeps that model's structure -- two
+compartments, first-order absorption and elimination, an affinity-form effect
+of alpha-1-acid glycoprotein (AAG) on apparent intrinsic clearance and
+power-of-weight scaling of CL/F and Vc/F -- and adds an absorption lag time for
+the tablet formulations. The paper then uses the model to choose once- and
+twice-daily doses of a darunavir/ritonavir 120/20 mg fixed-dose combination
+tablet for the four WHO weight bands between 10 and 35 kg.
+
+# Population
+
+The model was fitted to 1521 steady-state darunavir plasma concentrations from
+162 children with HIV (Table 2): 79 from DELPHI (aged 6-16 years, 20-75 kg,
+twice-daily tablets), 26 from ARIEL (aged 3-5 years, 12-19 kg, twice-daily 100
+mg/mL oral suspension; 10 switched to once daily) and 57 from CHAPAS-4 (aged
+4-15 years, 15-47 kg, once-daily 600 or 800 mg tablets). Overall the children
+were aged 3-16 years (median 11), weighed 12-75 kg (median 30), were 41%
+female, and had AAG of 32-374 mg/dL (median 83). Ritonavir boosting was given
+as oral solution, capsules or tablets; doses were taken with food.
+
+The same information is available programmatically via
+`readModelDb("Abdalla_2026_darunavir")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (apparent intrinsic clearance CLint/F at 70 kg) | log(35.2 L/h) | Table 3 'CL/F (L/h/70 kg)'; Equation 1 'TVCLINT/F' |
+| `lvc` (Vc/F at 70 kg) | log(158 L) | Table 3 'Vc/F (L/70 kg)' |
+| `lq` (Q/F) | log(3.83 L/h) | Table 3 'Q/F (L/h)' |
+| `lvp` (Vp/F) | log(40 L) | Table 3 'Vp/F (L)' |
+| `lka` | log(0.787 1/h) | Table 3 'KA (hours-1)' |
+| `ltlag` (tablet only) | log(0.528 h) | Table 3 'LAG time (hours) on DRV tablet'; Results |
+| `e_wt_cl` | 0.471 | Table 3 'theta for WT on clearance parameters'; Equation 1 |
+| `e_wt_vc` | 0.588 | Table 3 'theta for WT on volume parameters'; Equation 2 |
+| `e_aag_cl` (KAFF) | 2.54 L/g | Table 3 'KAFF of AAG 0.0254'; Results '0.0254 dL/mg'; x 100 for AAG in g/L |
+| `etalcl` | 0.0634 | Table 3 'omega2 CL/F' |
+| `etalvc` | 0.103 | Table 3 'omega2 Vc/F' |
+| `propSd` | 0.39 | Table 3 'Proportional error (CV%) 39%' |
+| `cl <- exp(lcl + etalcl) / (1 + e_aag_cl * AAG) * (WT / 70)^e_wt_cl` | n/a | Equation 1 |
+| `vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc` | n/a | Equation 2 |
+| Two-compartment first-order absorption and elimination | n/a | Methods 'Darunavir Population Pharmacokinetic Model'; Results |
+| `alag(depot) <- exp(ltlag) * FORM_TABLET` | n/a | Results ('lag time for the darunavir tablet formulation versus the oral suspension') |
+
+# Structural check: trough-to-AUC ratio by weight band
+
+At steady state AUC over a dosing interval equals F * Dose / CL whatever the
+distribution parameters, so AUC alone cannot check `lq`, `lvp`, `lka` or the
+lag. The ratio of the trough concentration to AUC over the interval does
+depend on them, and only weakly on clearance, so it checks the distribution
+and absorption half of the model largely independently of the unknown AAG
+distribution of the paper's virtual population. The typical child at each band
+midpoint is solved deterministically on the fixed-dose combination tablet.
+
+```{r ratio-check}
+mod <- readModelDb("Abdalla_2026_darunavir")
+mod_typ <- rxode2::zeroRe(mod)
+
+bands <- tibble::tribble(
+  ~band,      ~wt_lo, ~wt_hi, ~dose_od, ~dose_bid,
+  "10-<14 kg", 10,     14,     480,      240,
+  "14-<20 kg", 14,     20,     600,      360,
+  "20-<25 kg", 20,     25,     600,      360,
+  "25-<35 kg", 25,     35,     600,      480
+) |>
+  mutate(band = factor(band, levels = band))
+
+# Table 4 of Abdalla 2026: geometric mean (CV%) in the virtual population.
+table4 <- tibble::tribble(
+  ~regimen,      ~band,       ~auclast, ~ctrough,
+  "Once daily",  "10-<14 kg", 102.8,    2.1,
+  "Once daily",  "14-<20 kg", 111.9,    2.2,
+  "Once daily",  "20-<25 kg",  90.1,    1.7,
+  "Once daily",  "25-<35 kg",  88.9,    1.8,
+  "Twice daily", "10-<14 kg",  51.4,    3.0,
+  "Twice daily", "14-<20 kg",  67.2,    3.9,
+  "Twice daily", "20-<25 kg",  54.0,    3.0,
+  "Twice daily", "25-<35 kg",  71.2,    4.2
+) |>
+  mutate(band = factor(band, levels = levels(bands$band)))
+
+regimens <- tibble::tibble(
+  regimen = c("Once daily", "Twice daily"),
+  tau = c(24, 12)
+)
+
+# One steady-state dose at time 0 (ss = 1), then the dosing interval observed
+# on the central compartment. Time 0 and time tau both carry the trough.
+ss_events <- function(design) {
+  obs_grid <- function(tau) seq(0, tau, by = 0.1)
+  doses <- design |>
+    mutate(time = 0, evid = 1L, cmt = "depot", ss = 1L, ii = tau)
+  obs <- design |>
+    select(-amt) |>
+    reframe(across(everything(), unique), time = obs_grid(tau), .by = id) |>
+    mutate(evid = 0L, cmt = "central", amt = 0, ss = 0L, ii = 0)
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    as.data.frame()
+}
+
+typ_design <- tidyr::crossing(bands, regimens) |>
+  mutate(
+    id = row_number(),
+    WT = (wt_lo + wt_hi) / 2,
+    AAG = 0.83, # cohort median 83 mg/dL (Table 2)
+    FORM_TABLET = 1L,
+    amt = ifelse(regimen == "Once daily", dose_od, dose_bid)
+  ) |>
+  select(id, band, regimen, tau, WT, AAG, FORM_TABLET, amt)
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ss_events(typ_design),
+  keep = c("band", "regimen", "tau"),
+  addlKeepsCov = FALSE,
+  rtol = 1e-8, atol = 1e-10, ssRtol = 1e-8, ssAtol = 1e-10
+) |>
+  as.data.frame()
+
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+typ_summary <- sim_typ |>
+  group_by(band, regimen) |>
+  summarise(
+    auc = trap(time, Cc),
+    ctau = Cc[time == max(time)],
+    ratio = ctau / auc,
+    .groups = "drop"
+  ) |>
+  left_join(
+    table4 |> mutate(ratio_paper = ctrough / auclast),
+    by = c("band", "regimen")
+  ) |>
+  mutate(pct_diff = 100 * (ratio / ratio_paper - 1))
+
+typ_summary |>
+  transmute(
+    regimen, band,
+    "Ctau / AUCtau, model (1/h)" = signif(ratio, 3),
+    "Ctau / AUCtau, Table 4 (1/h)" = signif(ratio_paper, 3),
+    "% diff" = round(pct_diff, 1)
+  ) |>
+  knitr::kable(caption = paste(
+    "Typical child at the band-midpoint weight, AAG 0.83 g/L, fixed-dose",
+    "combination tablet. Table 4 ratio = geometric mean Ctau / geometric",
+    "mean AUCtau."
+  ))
+```
+
+```{r ratio-gate}
+# Deterministic solve; the residual differences come from the one-decimal
+# rounding of Table 4's Ctau (1.7 +/- 0.05 is +/- 3%) and from the ratio of
+# geometric means not being exactly the typical-child ratio.
+stopifnot(
+  nrow(typ_summary) == 8L,
+  !anyNA(typ_summary$pct_diff),
+  max(abs(typ_summary$pct_diff)) < 10
+)
+
+# Alternative reading: the weight exponents also scale Q/F and Vp/F. Passed as
+# per-child shifts of lq and lvp on the same typical solve.
+ini_typ <- rxode2::rxode(mod)$iniDf
+th <- setNames(ini_typ$est, ini_typ$name)
+alt_params <- typ_design |>
+  transmute(
+    id,
+    lq = th[["lq"]] + th[["e_wt_cl"]] * log(WT / 70),
+    lvp = th[["lvp"]] + th[["e_wt_vc"]] * log(WT / 70)
+  )
+alt_summary <- rxode2::rxSolve(
+  mod_typ,
+  events = ss_events(typ_design),
+  params = alt_params,
+  keep = c("band", "regimen"),
+  addlKeepsCov = FALSE,
+  rtol = 1e-8, atol = 1e-10, ssRtol = 1e-8, ssAtol = 1e-10
+) |>
+  as.data.frame() |>
+  group_by(band, regimen) |>
+  summarise(ratio_alt = Cc[time == max(time)] / trap(time, Cc), .groups = "drop") |>
+  left_join(typ_summary, by = c("band", "regimen")) |>
+  mutate(pct_alt = 100 * (ratio_alt / ratio_paper - 1))
+alt_od_light <- alt_summary$pct_alt[alt_summary$regimen == "Once daily" &
+  alt_summary$band == "10-<14 kg"]
+round(alt_od_light, 1)
+# The alternative reading misses the lightest once-daily band by more than
+# the packaged model misses any band.
+stopifnot(alt_od_light < -12, max(abs(typ_summary$pct_diff)) < abs(alt_od_light))
+```
+
+The ratios agree within a few percent in every band. Table 3 labels the
+weight exponents "theta for WT on clearance parameters" and "on volume
+parameters" in the plural, which could be read as scaling Q/F and Vp/F as well;
+Equations 1-2, the Table 3 units (CL/F 'L/h/70 kg' and Vc/F 'L/70 kg' against
+Q/F 'L/h' and Vp/F 'L') and the Results text scale only CL/F and Vc/F. Scaling
+Q/F and Vp/F too puts the once-daily ratio in the 10-<14 kg band
+`r round(alt_od_light)`% from Table 4 (printed above), well outside the
+agreement of the packaged model in any band, so the packaged model scales only
+CL/F and Vc/F.
+
+# Virtual cohort
+
+The paper simulated 200 children per WHO weight band from a standardised in
+silico population of African children with HIV, with AAG imputed from the
+distribution observed in the three trials; neither distribution is published.
+Here each band has 200 children (the paper's per-band size), whose weights are
+drawn uniformly within the band and whose AAG is drawn from a log-normal
+distribution with median 0.83 g/L (the Table 2 median of 83 mg/dL) and
+log-scale SD 0.35, redrawn outside the observed 0.32-3.74 g/L range. All
+children take the fixed-dose combination tablet (`FORM_TABLET = 1`).
+
+The between-subject random effects are drawn in base R and passed as
+per-subject shifts of `lcl` and `lvc` to the typical-value model, so the cohort
+is identical on every machine. The same 800 children are simulated on both
+regimens.
+
+```{r cohort}
+set.seed(20261224)
+n_per_band <- 200L
+ini_tab <- rxode2::rxode(mod)$iniDf
+omega <- function(nm) ini_tab$est[ini_tab$name == nm]
+theta <- function(nm) ini_tab$est[ini_tab$name == nm]
+
+draw_aag <- function(n) {
+  x <- exp(rnorm(n, log(0.83), 0.35))
+  bad <- x < 0.32 | x > 3.74
+  while (any(bad)) {
+    x[bad] <- exp(rnorm(sum(bad), log(0.83), 0.35))
+    bad <- x < 0.32 | x > 3.74
+  }
+  x
+}
+
+children <- bands |>
+  slice(rep(seq_len(n()), each = n_per_band)) |>
+  mutate(
+    child = row_number(),
+    WT = runif(n(), wt_lo, wt_hi),
+    AAG = draw_aag(n()),
+    eta_cl = rnorm(n(), 0, sqrt(omega("etalcl"))),
+    eta_vc = rnorm(n(), 0, sqrt(omega("etalvc")))
+  )
+
+cohort <- tidyr::crossing(children, regimens) |>
+  arrange(regimen, child) |>
+  mutate(
+    id = row_number(),
+    FORM_TABLET = 1L,
+    amt = ifelse(regimen == "Once daily", dose_od, dose_bid),
+    lcl = theta("lcl") + eta_cl,
+    lvc = theta("lvc") + eta_vc
+  )
+stopifnot(!anyDuplicated(cohort$id), nrow(cohort) == 2L * 4L * n_per_band)
+
+cohort |>
+  distinct(child, band, WT, AAG) |>
+  group_by(band) |>
+  summarise(
+    n = n(),
+    "Weight median (kg)" = round(median(WT), 1),
+    "AAG median (g/L)" = round(median(AAG), 2),
+    "AAG range (g/L)" = paste(round(range(AAG), 2), collapse = "-")
+  ) |>
+  knitr::kable(caption = "Virtual cohort by WHO weight band (per regimen).")
+```
+
+# Simulation
+
+```{r simulate}
+events <- ss_events(
+  cohort |> select(id, band, regimen, tau, WT, AAG, FORM_TABLET, amt)
+)
+params <- cohort |> select(id, lcl, lvc)
+
+sim <- rxode2::rxSolve(
+  mod_typ,
+  events = events,
+  params = params,
+  keep = c("band", "regimen"),
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+
+# The params shifts reach the solve: log(CL) spread matches omega^2.
+cl_check <- sim |> distinct(id, cl, WT, AAG)
+resid_lcl <- log(cl_check$cl) -
+  (theta("lcl") - log(1 + theta("e_aag_cl") * cl_check$AAG) +
+    theta("e_wt_cl") * log(cl_check$WT / 70))
+stopifnot(abs(var(resid_lcl) / omega("etalcl") - 1) < 0.15)
+```
+
+```{r figure-1, fig.width = 7, fig.height = 4}
+# Concentration-time profile over one steady-state dosing interval, in the
+# style of the Figure 1 pcVPC (5th, 50th and 95th percentiles).
+sim |>
+  filter(!is.na(Cc)) |>
+  group_by(regimen, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~regimen, scales = "free_x") +
+  labs(
+    x = "Time after dose (h)", y = "Darunavir (mg/L)",
+    title = "Simulated steady-state darunavir, children 10-<35 kg",
+    caption = paste(
+      "Median and 5th-95th percentiles; compare Figure 1 of Abdalla 2026",
+      "(pcVPC of the trial data, which this does not reproduce exactly)."
+    )
+  )
+```
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  mutate(treatment = paste(regimen, band, sep = " | ")) |>
+  select(id, time, Cc, treatment)
+
+dose_df <- events |>
+  filter(evid == 1) |>
+  mutate(treatment = paste(regimen, band, sep = " | ")) |>
+  select(id, time, amt, ii, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- bind_rows(
+  data.frame(
+    treatment = unique(sim_nca$treatment[grepl("^Once", sim_nca$treatment)]),
+    start = 0, end = 24
+  ),
+  data.frame(
+    treatment = unique(sim_nca$treatment[grepl("^Twice", sim_nca$treatment)]),
+    start = 0, end = 12
+  )
+) |>
+  mutate(auclast = TRUE, cmax = TRUE, ctrough = TRUE)
+
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+)
+nca_ind <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("auclast", "cmax", "ctrough")) |>
+  select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  tidyr::separate(treatment, c("regimen", "band"), sep = " \\| ") |>
+  mutate(band = factor(band, levels = levels(bands$band)))
+stopifnot(nrow(nca_ind) == nrow(cohort), !anyNA(nca_ind$auclast), !anyNA(nca_ind$ctrough))
+```
+
+## Comparison against published values (Table 4)
+
+Table 4 reports geometric means, so the simulated per-child NCA is summarised
+by geometric mean before comparison.
+
+```{r nca-compare}
+gm <- function(x) exp(mean(log(x)))
+sim_gm <- nca_ind |>
+  group_by(regimen, band) |>
+  summarise(auclast = gm(auclast), ctrough = gm(ctrough), .groups = "drop") |>
+  mutate(band = as.character(band))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_gm,
+  reference = table4 |> mutate(band = as.character(band)),
+  by = c("regimen", "band"),
+  units = c(auclast = "mg*h/L", ctrough = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated vs. published geometric mean AUCtau and Ctau (Table 4).",
+    "* differs from reference by >20%."
+  )
+)
+```
+
+```{r nca-gate}
+auc_cmp <- sim_gm |>
+  left_join(
+    table4 |> mutate(band = as.character(band)),
+    by = c("regimen", "band"), suffix = c("_sim", "_ref")
+  ) |>
+  mutate(
+    pct_auc = 100 * (auclast_sim / auclast_ref - 1),
+    pct_ctau = 100 * (ctrough_sim / ctrough_ref - 1)
+  )
+# Base-R draws make this cohort identical on every machine, so these are
+# deterministic checks (realised: |AUC| <= 8.5%, |Ctau| <= 13.2%). The
+# residual differences come from the paper's unpublished weight and AAG
+# distributions within each band; a mis-transcribed clearance, exponent or
+# KAFF moves every band by far more.
+target_lo <- c("Once daily" = 71.8, "Twice daily" = 49.84)
+target_hi <- c("Once daily" = 116.6, "Twice daily" = 80.99)
+stopifnot(
+  nrow(auc_cmp) == 8L,
+  max(abs(auc_cmp$pct_auc)) < 10,
+  max(abs(auc_cmp$pct_ctau)) < 15,
+  all(auc_cmp$auclast_sim < target_hi[auc_cmp$regimen]),
+  # Only the 10-<14 kg twice-daily band falls below the target, and by < 5%.
+  sum(auc_cmp$auclast_sim < target_lo[auc_cmp$regimen]) <= 1L,
+  all(auc_cmp$auclast_sim > 0.95 * target_lo[auc_cmp$regimen])
+)
+```
+
+Geometric mean AUCtau and Ctau fall within 10% and 15% of Table 4 in every
+band. Every band but one lies inside the adult target range, as in the paper;
+the exception is the 10-<14 kg twice-daily band, whose simulated geometric
+mean (about 49 mg*h/L) sits just under the 49.84 mg*h/L lower bound where the
+paper's 51.4 sits just above it, a 5% difference of the size seen in the other
+bands. The paper's 20-<25 and 25-<35 kg once-daily bands have nearly equal
+exposure, which the authors attribute to the imputed AAG in their virtual
+population; with the AAG distribution here the heavier band has the lower
+exposure, as weight alone would predict.
+
+```{r figure-2, fig.width = 7, fig.height = 4}
+# Replicates Figure 2 of Abdalla 2026: geometric mean AUCtau by WHO weight
+# band against the 80%-130% adult target range.
+targets <- tibble::tibble(
+  regimen = c("Twice daily", "Once daily"),
+  lo = c(49.84, 71.8),
+  hi = c(80.99, 116.6)
+)
+bind_rows(
+  sim_gm |> transmute(regimen, band, auc = auclast, source = "Simulated (this model)"),
+  table4 |> transmute(regimen, band = as.character(band), auc = auclast, source = "Abdalla 2026 Table 4")
+) |>
+  mutate(band = factor(band, levels = levels(bands$band))) |>
+  ggplot(aes(band, auc, colour = source)) +
+  geom_hline(data = targets, aes(yintercept = lo), linetype = "dotted") +
+  geom_hline(data = targets, aes(yintercept = hi), linetype = "dotted") +
+  geom_point(size = 2.5, position = position_dodge(width = 0.4)) +
+  facet_wrap(~regimen) +
+  labs(
+    x = "WHO weight band", y = "Geometric mean AUCtau (mg*h/L)", colour = NULL,
+    caption = "Replicates Figure 2 of Abdalla 2026; dotted lines = 80%-130% of the adult mean."
+  ) +
+  theme(legend.position = "bottom", axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+```{r target-attainment}
+attain <- nca_ind |>
+  group_by(regimen) |>
+  summarise(
+    "% Ctau >= 0.055 mg/L" = round(100 * mean(ctrough >= 0.055), 1),
+    "% Ctau >= 0.55 mg/L" = round(100 * mean(ctrough >= 0.55), 1),
+    .groups = "drop"
+  )
+knitr::kable(attain, caption = paste(
+  "Trough target attainment across all bands. Table 4 overall: once daily",
+  "100% >= 0.055 mg/L and 96.1% >= 0.55 mg/L; twice daily 99.9% >= 0.55 mg/L."
+))
+stopifnot(
+  attain$`% Ctau >= 0.55 mg/L`[attain$regimen == "Once daily"] > 88,
+  attain$`% Ctau >= 0.55 mg/L`[attain$regimen == "Twice daily"] > 97
+)
+```
+
+# Assumptions and deviations
+
+- **Clearance is the apparent intrinsic clearance.** Table 3 labels the 35.2
+  L/h estimate 'CL/F (L/h/70 kg)', but Equation 1 parameterises clearance as
+  TVCLINT/F divided by (1 + KAFF * AAG), as in the FDA-submission model
+  (`Brochot_2015_darunavir`, whose CLint/F is 51.0 L/h). Only the intrinsic
+  reading reproduces the Table 4 exposures: at the median AAG of 83 mg/dL the
+  AAG term divides clearance by about 3.1.
+- **KAFF units.** Table 3 prints the unit of KAFF as 'mg/dL'; the Results give
+  0.0254 dL/mg, and KAFF * AAG must be dimensionless with AAG in mg/dL. The
+  value is converted to 2.54 L/g for AAG in the canonical g/L.
+- **Weight scaling of Q/F and Vp/F.** Not applied; see the structural check
+  above for the reasons and the numerical evidence.
+- **Equation 1 typesetting.** The exponent theta is printed over the product of
+  the AAG term and the weight ratio; Table 3 ('theta for WT on clearance
+  parameters') and the Results (power models of weight) make clear it applies
+  to (WT/70) only.
+- **No relative bioavailability term.** The paper reports none, and none is
+  applied; the FDA-submission model's fixed formulation factor (1.18) is not
+  part of this model.
+- **Residual error.** Table 3 gives the proportional error as a CV of 39%; it
+  is encoded as `propSd = 0.39`.
+- **IIV.** Table 3 reports omega^2 for CL/F and Vc/F only and no covariance;
+  the two random effects are independent.
+- **Virtual population.** The paper's in silico population of African children
+  and its imputed AAG distribution are not published. The uniform-within-band
+  weights and the log-normal AAG (median 0.83 g/L, log-scale SD 0.35) used here
+  are the maintainers' assumptions, which is why the Table 4 comparison uses a
+  loose bound; the trough-to-AUC check, which is insensitive to them, carries
+  the tighter gate.
+- **Figure 1** is a pcVPC of the trial data, which are not available; the
+  steady-state profile plot above is a qualitative counterpart only.
+- No erratum or correction notice was found for this article as of
+  2026-12-24.
