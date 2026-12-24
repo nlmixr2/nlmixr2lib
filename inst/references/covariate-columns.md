@@ -5019,27 +5019,16 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Example models:** `Shah_2026_rrmm_neutropenia_mbma.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. MBMA study-arm-level: the source normalised dose intensities to the FDA-approved dosing frequency (once daily on days 1-21 of a 28-day cycle for lenalidomide). Ignored on arms of other regimens. Distinct from the `COMBO_LEN_DEX` co-administration flag, which carries no dose.
 
-### DOSE_NINTEDANIB_MG (**canonical for nintedanib dose per administration, twice daily**)
-- **Description:** Nintedanib dose per oral administration, in mg, on a twice-daily schedule; 0 = placebo.
+### DOSE_VEBICORVIR_MG (**canonical for once-daily vebicorvir dose of a treatment arm**)
+- **Description:** The vebicorvir (ABI-H0731) once-daily oral dose of a treatment arm during the on-treatment period, in mg.
 - **Units:** mg
 - **Type:** categorical
 - **Scope:** specific
-- **Reference category:** 0 (placebo).
+- **Reference category:** 100 (the lowest fitted dose). Only 0, 100, 200 and 300 are meaningful; the column selects the typical drug effectiveness during treatment (100 mg -> 0.907, 200 mg -> 0.970, 300 mg -> 0.984) and 0 switches the drug effect off.
 - **Source aliases:**
-  - `DOSE` -- the dose-level arm of the Tang 2020 disease-progression models (Supplementary Table S1: placebo, 50, 100 and 150 mg bid).
-- **Example models:** `Tang_2020_nintedanib_fvc.R`, `Tang_2020_nintedanib_fvcpp.R` (selects one of four dose-level annual slopes `slope_placebo`, `slope_dose50mg`, `slope_dose100mg`, `slope_dose150mg`; only 0, 50, 100 and 150 are valid).
-- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. The amount PER ADMINISTRATION, not per day: 150 mg twice daily is 150, not 300. May be time-varying when a dose reduction (150 to 100 mg in INPULSIS) is carried.
-
-### DOSE_TBI223_MGKG (**canonical for administered TBI-223 oral dose per kilogram of body weight**)
-- **Description:** The oral TBI-223 dose of the record's dose group, normalised to body weight and expressed in mg/kg. Per-dose-record covariate selecting the categorical dose-level bioavailability relative to intravenous dosing (`F25`, `F100`, `F250`, `F500` mg/kg). Not used for intravenous doses into `central`.
-- **Units:** mg/kg
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- threshold-selected categorical bioavailability in `Strydom_2024_tbi223_mouse_dog.R` (Appendix A Table 1A: `< 100` mg/kg takes `F25 = 0.638`, `100 to < 250` takes `F100 = 0.317`, `250 to < 500` takes `F250 = 0.150`, `>= 500` takes `F500 = 0.0955`).
-- **Source aliases:**
-  - `DOSE (mg/kg)` -- Strydom 2024 Appendix A Table 1A and Section 4.3.
-- **Example models:** `Strydom_2024_tbi223_mouse_dog.R`.
-- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_CARBOPLATIN_MGKG`, `DOSE_MTX_MGM2`). Required alongside `amt` (in mg) because the interspecies model doses total mg into `depot` while bioavailability was estimated categorically by weight-normalised mg/kg dose group across mice and beagle dogs.
+  - `Dose` -- the Iyaniwura 2025 dose cohort (100, 200 or 300 mg), a categorical covariate on the logit-normal drug effectiveness.
+- **Example models:** `Iyaniwura_2025_vebicorvir.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_LENALIDOMIDE_MG`). Used as a discrete selector rather than a continuous regressor because the source fitted an independent effectiveness per dose cohort (three estimated values, not a dose-response slope); a dose not in {100, 200, 300} yields a typical logit effectiveness of 0 and must not be simulated. Constant within a subject over the 28-day treatment window.
 
 ### DOSE_CARBOPLATIN_MGKG (**canonical for administered carboplatin dose per kilogram of body weight**)
 - **Description:** The carboplatin dose administered on the current dose record, normalised to body weight and expressed in mg/kg. Per-dose-record covariate.

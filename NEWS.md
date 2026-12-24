@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Miroshnichenko 2025 modular immune-response QSP model of within-host SARS-CoV-2 infection ([doi:10.3390/v17050589](https://doi.org/10.3390/v17050589)) -- middle-aged adults with moderate, severe and critical COVID-19.
+- Add Iyaniwura 2025 vebicorvir multiscale HBV viral-dynamics QSP model ([doi:10.1371/journal.pcbi.1012322](https://doi.org/10.1371/journal.pcbi.1012322)) -- adults with chronic hepatitis B.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
