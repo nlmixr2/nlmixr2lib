@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Iyaniwura 2025 vebicorvir multiscale HBV viral-dynamics QSP model ([doi:10.1371/journal.pcbi.1012322](https://doi.org/10.1371/journal.pcbi.1012322)) -- adults with chronic hepatitis B.
+- Add Ngara 2025 BTZ-043 monotherapy PK/PD and bedaquiline, pretomanid, and linezolid combotherapy DDI models ([doi:10.1093/infdis/jiaf088](https://doi.org/10.1093/infdis/jiaf088)) -- BALB/c mice infected with Mycobacterium tuberculosis H37Rv.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
