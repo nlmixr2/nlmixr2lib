@@ -3144,6 +3144,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Hibma_2023_DMD_NSAA.R` (founding example; modified indirect response integrated over age from birth, `d/dt(nsaa) <- kin - kout * t * nsaa` with `nsaa(0) = 0`, joined to a log-normal loss-of-ambulation hazard).
 - **Notes:** Follows the lowercase run-together instrument convention of `pasi` / `ipss` / `das28`. The founding model lets the predicted score exceed 34 (the scale's ceiling is a test limit, not a limit on motor function); the authors capped simulated scores at 34 only in post-processing. Distinct from `walk_dist` (6-minute walk distance, a different DMD ambulatory endpoint).
 
+### sara (**canonical SARA total-score output**)
+- **Type:** compartment
+- **Role:** Scale for the Assessment and Rating of Ataxia (SARA) total score as a modelled output: the sum of eight clinician-rated items (gait, stance, sitting, speech, finger chase, nose-finger test, fast alternating hand movements, heel-shin slide), 0-40 points, higher is more severe. Holds the ABSOLUTE total score, not a change from baseline; a model fitting the change directly should register a companion `saracfb`.
+- **Source aliases:** `SARA` -- Hendrickx 2024 (dependent variable `y` of Eq. 1; Zenodo data column `SARA`).
+- **Example models:** `Hendrickx_2024_arsacs_sara.R` (founding example; algebraic four-parameter logistic of time since onset of symptoms in ARSACS, `sara ~ add(addSd)`).
+- **Notes:** Follows the lowercase run-together instrument convention of `nsaa` / `madrs` / `pasi`. The founding model's logistic approaches its plateau `rmax_sara` asymptotically and stays inside the scale for typical values, but an additive residual error can put a simulated observation below 0 or above 40; truncate in post-processing if bounded draws are needed.
+
 ### ff_vl (**canonical vastus lateralis muscle fat fraction output**)
 - **Type:** compartment
 - **Role:** Fat fraction of the vastus lateralis muscle measured by single-voxel MR spectroscopy, fat / (fat + water) peak area, as a fraction from 0 to 1. A disease-progression output for muscular dystrophies, where fat replaces muscle as the disease advances.

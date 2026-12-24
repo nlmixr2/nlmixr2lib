@@ -20845,6 +20845,17 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
 - **Example models:** `Rachedi_2025_avalglucosidaseAlfa_gmfm88.R`, `Rachedi_2025_avalglucosidaseAlfa_qmft.R`.
 - **Notes:** Disease-agnostic: the disease is the one the model's population is defined by, so record it in `covariateData[["AGE_DIAGNOSIS"]]$notes`. Distinct from `AGE` (age at the time of observation or first dose) and from the `T_DIAG_<disease>` family (time elapsed SINCE diagnosis). Must be strictly positive where it enters through `log()`; infantile cohorts have values well below one year, so keep years with decimals rather than rounding.
 
+### AGE_ONSET_GE15 (**canonical for age at symptom onset >= 15 years indicator**)
+- **Description:** 1 = the subject's age at onset of symptoms of the disease under study was 15 years or more, 0 = onset before 15 years. Time-fixed per subject. Used when the source paper reports the age-at-onset effect as a threshold indicator rather than as a continuous age at onset.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (onset before 15 years, early onset).
+- **Source aliases:**
+  - `AOO_15_`, `AOO > 15` -- Hendrickx 2024 Zenodo code (`AOO_15_ = between(ONSET, 15, 100)`, i.e. onset at 15 years or more) and Table II row `beta_AOO>15,T50`; derived from the reported age at onset (AOO, years) via `AGE_ONSET_GE15 = as.integer(AOO >= 15)`.
+- **Example models:** `Hendrickx_2024_arsacs_sara.R` (log-scale effect of -0.43 on the half-progression time `t50max` of the SARA score in ARSACS).
+- **Notes:** Follows the `AGE_GE70` threshold-indicator pattern; register a sibling (`AGE_ONSET_GE<n>`) for another cut point. Age at onset is the patient- or caregiver-reported age at which the first symptoms appeared, so it differs from `AGE_DIAGNOSIS` (age at diagnosis, often years later) and from `AGE` (age at the observation). The founding paper code uses `between(ONSET, 15, 100)`, which includes 15; its text writes the class as 'AOO > 15' and Table I as '15+ yr'. The paper imputed missing age at onset to the cohort median (2 years), which places those subjects in the reference group.
+
 ### T_PRIOR_ALGLUCOSIDASE_ALFA (**canonical for duration of alglucosidase alfa treatment before study entry**)
 - **Description:** Duration of alglucosidase alfa enzyme-replacement therapy received before entry into the modelled study. Time-fixed; 0 for treatment-naive patients.
 - **Units:** years
