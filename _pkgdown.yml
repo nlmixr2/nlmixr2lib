@@ -8920,6 +8920,8 @@ navbar:
         href: articles/Willmann_2021_rivaroxaban.html
       - text: "Rivaroxaban (Willmann 2022)"
         href: articles/Willmann_2022_rivaroxaban.html
+      - text: "Rivaroxaban (Xu 2012)"
+        href: articles/Xu_2012_rivaroxaban.html
       - text: "Rivaroxaban human (Ngo 2023)"
         href: articles/Ngo_2023_rivaroxaban.html
       - text: "Rivaroxaban rat (Ngo 2023)"
@@ -14922,6 +14924,7 @@ articles:
   - articles/Xiong_2021_tepotinib
   - articles/Xiong_2022_tepotinib
   - articles/Xu_2011_sirukumab
+  - articles/Xu_2012_rivaroxaban
   - articles/Xu_2013_ranibizumab
   - articles/Xu_2017_daptomycin
   - articles/Xu_2019_sarilumab
