@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Fadini 2026 oral semaglutide exposure-response for HbA1c, body weight and GI side effects ([doi:10.1111/dom.70840](https://doi.org/10.1111/dom.70840)) -- real-world adults with type 2 diabetes.
+- Add Ekstrand 2026 trimethoprim, sulfadiazine and sulfamethoxazole ([doi:10.1186/s12917-026-05604-7](https://doi.org/10.1186/s12917-026-05604-7)) -- healthy Beagle dogs.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
