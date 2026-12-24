@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yang 2026 serum ALT and AST during first-line tuberculosis treatment ([doi:10.1093/cid/ciag141](https://doi.org/10.1093/cid/ciag141)) -- adults with drug-susceptible pulmonary tuberculosis in the HIRIF trial.
+- Add Yang 2026 serum ALT and AST during first-line tuberculosis treatment ([doi:10.1093/cid/ciag141](https://doi.org/10.1093/cid/ciag141)) -- adults with drug-susceptible pulmonary tuberculosis in the HIRIF trial (ratifies the new `slope_time` linear-in-time endpoint slope canonical).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

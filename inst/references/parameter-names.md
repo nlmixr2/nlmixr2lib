@@ -4660,7 +4660,7 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Source aliases:**
   - 'Slope, low elevation (IU/L*day)', 'Slope, high elevation (IU/L*day)' -- Yang 2026 Supplementary Table 4.
 - **Example models:** `Yang_2026_tuberculosis_alt.R` (founding example; serum ALT slope 0.021 IU/L/day in the low-elevation and 3.49 IU/L/day in the high-elevation subpopulation during first-line tuberculosis treatment, the low class with an additive eta, the high class log-normal), `Yang_2026_tuberculosis_ast.R` (serum AST, 0.0716 and 3.91 IU/L/day).
-- **Notes:** Distinct from the plain `slope` / `lslope`, which is the steepness of a logistic exposure-response sigmoid, and from `cl_time_slope` (a fractional change in clearance per unit time).
+- **Notes:** Ratified 2026-12-24 alongside the Yang 2026 HIRIF transaminase extraction (PMC13647239; the maintainers chose `slope_time` over `slope_drift` and over reusing `slope_placebo`). Distinct from the plain `slope` / `lslope`, which is the steepness of a logistic exposure-response sigmoid, and from `cl_time_slope` (a fractional change in clearance per unit time).
 
 ### slope_placebo, slope_drug (**canonical linear placebo and drug effect slopes**)
 - **Type:** paper-named-param
