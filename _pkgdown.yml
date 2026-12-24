@@ -10488,6 +10488,10 @@ navbar:
         href: articles/Singh_2019_trastuzumab_vc_mmae.html
       - text: "TrastuzumabDeruxtecan (Yin 2021)"
         href: articles/Yin_2021_trastuzumabDeruxtecan.html
+      - text: "TrastuzumabDeruxtecan QTcF DXd (Shimomura 2023)"
+        href: articles/Shimomura_2023_trastuzumabDeruxtecan_QTc.html
+      - text: "TrastuzumabDeruxtecan QTcF parent (Shimomura 2023)"
+        href: articles/Shimomura_2023_trastuzumabDeruxtecan_QTc.html
       - text: "TrastuzumabDeruxtecan invitro qsp (Vasalou 2024)"
         href: articles/Vasalou_2024_trastuzumabDeruxtecan.html
       - text: "TrastuzumabDeruxtecan mbma (Asiimwe 2025)"
@@ -14257,6 +14261,7 @@ articles:
   - articles/Shiau_2026_vancomycin
   - articles/Shigetome_2025_paroxetine
   - articles/Shimizu_2021_lusutrombopag
+  - articles/Shimomura_2023_trastuzumabDeruxtecan_QTc
   - articles/Shin_2006_quinidine_QT
   - articles/Shin_2014_sevoflurane
   - articles/Shin_2017_levetiracetam
