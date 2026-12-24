@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lacampagne 2026 amoxicillin ([doi:10.1016/j.vas.2026.100698](https://doi.org/10.1016/j.vas.2026.100698)) -- healthy post-weaning piglets.
+- Add Jansen 2026 rimteravimab ([doi:10.1371/journal.pmed.1004609](https://doi.org/10.1371/journal.pmed.1004609)) -- healthy adults and adults hospitalised for mild-to-moderate COVID-19.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
