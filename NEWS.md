@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Andrean 2025 doxorubicin in vitro cellular PK/PD ([doi:10.1186/s13062-025-00626-x](https://doi.org/10.1186/s13062-025-00626-x)) -- MM1R human multiple myeloma cells.
+- Add Hong 2025 cyclophosphamide ([doi:10.1186/s40364-025-00749-3](https://doi.org/10.1186/s40364-025-00749-3)) -- pediatric patients undergoing haploidentical hematopoietic stem cell transplantation with post-transplantation cyclophosphamide.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
