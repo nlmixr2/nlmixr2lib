@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Suzuki 2025 remimazolam ([doi:10.1186/s40560-025-00840-9](https://doi.org/10.1186/s40560-025-00840-9)) -- mechanically ventilated Japanese adults after major surgery, 24-h ICU infusion.
+- Add Hartmann 2026 adult nintedanib PK and FVC exposure-efficacy meta-models ([doi:10.1002/psp4.70132](https://doi.org/10.1002/psp4.70132)) -- adults with IPF, SSc-ILD and other progressive fibrosing ILDs.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

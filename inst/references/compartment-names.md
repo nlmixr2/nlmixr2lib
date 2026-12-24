@@ -3706,25 +3706,18 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Jakobsson_2026_velsecorat.R`.
 - **Notes:** Ratified by the maintainers 2026-11-20 (PMC13245144). A model carrying this state is simulation-only: the latent path is a random draw rather than being marginalised by the forward recursion, so an nlmixr2 fit of it would use the wrong likelihood. Distinct from the continuous-time `s_<state>` multistate namespace, whose states are probabilities solved as ODEs.
 
-### state_ada (**canonical latent state of a three-state anti-drug-antibody hidden Markov model**)
+### FVC (**canonical absolute forced vital capacity**)
 - **Type:** compartment
-- **Role:** Simulated latent state of a discrete-time ADA hidden Markov chain: 1 = transient ADA negative, 2 = transient ADA positive, 3 = absorbing non-ADA developer. Carried from record to record with `state_prev <- lag(state_ada)` and switched with an `rxunif()` draw against the per-record transition probabilities. Not an ODE state and not observed; returned as an output column for inspecting simulated latent paths.
-- **Source aliases:** `HMS` (Leisegang 2024 supplement File S1 simulation block; Markov states of Figure 1).
-- **Example models:** `Leisegang_2024_satralizumab.R`.
-- **Notes:** Ratified by the maintainers 2026-12-24 (PMC11646947). A model carrying this state is simulation-only, as for `state_low`. Distinct from the continuous-time `s_adaneg` / `s_adapos` probabilities, which are solved as ODEs, and from the binary output `ada_status`.
-
-### ada_titer (**canonical simulated log2 anti-drug-antibody titer output**)
-- **Type:** compartment
-- **Role:** Simulated anti-drug-antibody titer on the log2 step scale, an integer count drawn in `model()` from a Poisson distribution with the current latent state's rate (`rxpois()`), right-censored at the assay's top step (10 in the founding model). Zero is an ADA-negative sample.
-- **Source aliases:** `DV`, `SDV2` (Leisegang 2024 supplement File S1; 'ADA titers', log(2) scale).
-- **Example models:** `Leisegang_2024_satralizumab.R`.
-- **Notes:** Ratified by the maintainers 2026-12-24 (PMC11646947). An OUTPUT. The input covariate `ADA_TITER` is an observed titer column; `ada_status` is a binary status endpoint. Because the value is drawn in `model()`, a model emitting it has no residual-error line for it and is simulation-only.
+- **Role:** Absolute forced vital capacity, a spirometric lung volume -- the absolute-volume sibling of `fvcpp`, and the endpoint of the fibrosing interstitial-lung-disease trials when it is analysed in litres or millilitres rather than as percent of predicted.
+- **Source aliases:** `FVC`, `absolute FVC`.
+- **Example models:** `Hartmann_2026_nintedanib_adult_fvc.R` (single `FVC` output in mL; ODE state starting at an individual baseline that scales with height, age, sex and ethnicity and changing at a linear placebo slope plus an additive concentration-driven Emax).
+- **Notes:** Registered with the uppercase spelling, following `FEV1`. Holds a volume in whichever unit the source reports; the per-model `units` field fixes the scale. Not interconvertible with `fvcpp` or `fvcz` without the reference equation. Residual error on this output uses the `<param>_FVC` suffix form (`addSd_FVC`, `propSd_FVC`).
 
 ### fvcpp (**canonical FVC percent predicted**)
 - **Type:** compartment
 - **Role:** Forced vital capacity expressed as a percentage of a reference-equation predicted value -- the primary efficacy endpoint of the fibrosing interstitial-lung-disease trials (INPULSIS-1/2, SENSCIS, INBUILD, InPedILD) and the basis of nintedanib's approved labelling in adults and children.
 - **Source aliases:** `FVC%pred`, `FVCpp`, `FVC (% predicted)`.
-- **Example models:** `Hartmann_2026_nintedanib_fvcpp.R` (single `fvcpp` output; linear annual decline with a concentration-driven slope effect; FVC percent predicted is dimensionless), `Walker_2023_efzofitimod_fvcpp.R` (static landmark linear regression of the ABSOLUTE Week-24 ppFVC on time-averaged efzofitimod AUC and baseline `FVC_PCTPRED` in pulmonary sarcoidosis; the source labels the equation a percent change from baseline, but its values are the absolute score).
+- **Example models:** `Hartmann_2026_nintedanib_adult_fvcpp.R` (adult meta-model and prior of the pediatric sibling; single `fvcpp` output; linear annual decline plus an additive concentration-driven Emax), `Hartmann_2026_nintedanib_fvcpp.R` (single `fvcpp` output; linear annual decline with a concentration-driven slope effect; FVC percent predicted is dimensionless), `Walker_2023_efzofitimod_fvcpp.R` (static landmark linear regression of the ABSOLUTE Week-24 ppFVC on time-averaged efzofitimod AUC and baseline `FVC_PCTPRED` in pulmonary sarcoidosis; the source labels the equation a percent change from baseline, but its values are the absolute score).
 - **Notes:** The direct FVC sibling of `fev1pp` -- same percent-of-predicted construct, different spirometric volume (vital capacity rather than one-second expiratory volume). Dimensionless, and **not** interconvertible with an absolute FVC volume without the reference equation, for the same reason `fev1pp` is not interconvertible with `FEV1`. Registered lowercase to match `fev1pp` rather than the uppercase `FEV1` form, because the percent-predicted endpoints are written lowercase throughout the register. Distinct from `fvcz`, which standardises the same measurement for age, sex and height as a Z-score.
 
 ### uprocfb (**canonical change-from-baseline daily urinary protein excretion**)
@@ -3780,7 +3773,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Forced vital capacity standardised for age, sex, height and ethnicity as a Z-score (GLI reference equations) -- the growth-robust form of the FVC endpoint, preferred over percent predicted in pediatric populations where a child's reference value changes as they grow.
 - **Source aliases:** `FVC Z-score`, `zFVC`, `FVC SDS`.
-- **Example models:** `Hartmann_2026_nintedanib_fvcz.R` (single `fvcz` output; linear annual decline with a concentration-driven slope effect).
+- **Example models:** `Hartmann_2026_nintedanib_adult_fvcz.R` (adult meta-model and prior of the pediatric sibling; single `fvcz` output), `Hartmann_2026_nintedanib_fvcz.R` (single `fvcz` output; linear annual decline with a concentration-driven slope effect).
 - **Notes:** A standardised score, so it is dimensionless and **signed** -- values are typically negative in fibrosing-ILD populations and a treatment benefit is a less-negative slope, which means sign-sensitive validation assertions on this state must not assume positivity. Registered alongside `fvcpp` because the two are reported as co-primary forms of the same measurement (Hartmann 2026 models both), but they are separate states: converting between them requires the GLI reference equation and the subject's age, sex and height, so never treat one as a rescaling of the other. This is the register's first Z-score-standardised endpoint; a further standardised endpoint (e.g. a height or weight Z-score) should follow the `<endpoint>z` form established here.
 
 ### ksqlung (**canonical absolute King's Sarcoidosis Questionnaire-Lung score output**)
