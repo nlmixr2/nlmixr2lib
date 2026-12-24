@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Nyang'wa 2026 moxifloxacin and bedaquiline population PK and MGIT time-to-positivity bacillary-clearance model ([doi:10.1038/s41467-026-74335-y](https://doi.org/10.1038/s41467-026-74335-y)) -- adolescents and adults with rifampicin-resistant pulmonary tuberculosis in TB-PRACTECAL.
+- Add Wolie 2026 amoxicillin with and without probenecid ([doi:10.1093/jacamr/dlag165](https://doi.org/10.1093/jacamr/dlag165)) -- healthy adult volunteers.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
