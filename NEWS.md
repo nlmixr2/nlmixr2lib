@@ -2,7 +2,7 @@
 
 # development version
 
-- Add DeSantes 2025 enoblituzumab ([doi:10.1158/2767-9764.CRC-25-0293](https://doi.org/10.1158/2767-9764.CRC-25-0293)) -- children and young adults with B7-H3-expressing relapsed or refractory solid tumours.
+- Add Ferro 2025 ceftaroline hollow-fibre exposure-response ([doi:10.5588/ijtldopen.25.0173](https://doi.org/10.5588/ijtldopen.25.0173)) -- in vitro hollow-fibre model of Mycobacterium abscessus lung disease.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
