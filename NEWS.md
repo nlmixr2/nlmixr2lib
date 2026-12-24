@@ -2,6 +2,8 @@
 
 # development version
 
+- Add van Dijkman 2019 dexmedetomidine, pilot and adjusted fits ([doi:10.1007/s00228-019-02708-y](https://doi.org/10.1007/s00228-019-02708-y)) -- mechanically ventilated preterm and term neonates (PMA 34-44 weeks).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

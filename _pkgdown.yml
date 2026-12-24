@@ -2796,8 +2796,12 @@ navbar:
         href: articles/Wang_2019_dexmedetomidine.html
       - text: "Dexmedetomidine (Wiczling 2016)"
         href: articles/Wiczling_2016_dexmedetomidine.html
+      - text: "Dexmedetomidine (vanDijkman 2019)"
+        href: articles/vanDijkman_2019_dexmedetomidine.html
       - text: "Dexmedetomidine piglet (Ezzati 2014)"
         href: articles/Ezzati_2014_dexmedetomidine_piglet.html
+      - text: "Dexmedetomidine pilot (vanDijkman 2019)"
+        href: articles/vanDijkman_2019_dexmedetomidine.html
       - text: "Dextroamphetamine (Castelli 2022)"
         href: articles/Castelli_2022_dextroamphetamine.html
       - text: "Dextromethorphan (Rezaee 2025)"
@@ -15262,6 +15266,7 @@ articles:
   - articles/oncology_sdm_lobo_2002
   - articles/oncology_xenograft_simeoni_2004
   - articles/phenylalanine_charbonneau_2021
+  - articles/vanDijkman_2019_dexmedetomidine
   - articles/vanDyk_2026_atazanavir
   - articles/vanEijk_2022_paclitaxel
   - articles/vanErp_2010_sunitinib
