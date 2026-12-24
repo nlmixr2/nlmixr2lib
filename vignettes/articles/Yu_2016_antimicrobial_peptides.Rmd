@@ -1,0 +1,345 @@
+---
+title: "Antimicrobial peptide combinations against E. coli (Yu 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Antimicrobial peptide combinations against E. coli (Yu 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Yu 2016 measured in-vitro time-kill curves of *Escherichia coli* MG1655 exposed
+to six antimicrobial peptides (AMPs) and every two- and three-AMP combination,
+and fitted each treatment's net bacterial growth rate as a function of
+concentration with the Regoes (2004) pharmacodynamic Hill function. There are
+**41 independent fits** (6 single AMPs, 15 two-AMP combinations, 20 three-AMP
+combinations), each packaged here as its own model file sharing one structural
+form.
+
+* Citation: `r rxode2::rxode(readModelDb("Yu_2016_pexiganan"))$reference`
+* Example model description: `r rxode2::rxode(readModelDb("Yu_2016_pexiganan"))$description`
+* Article: <https://doi.org/10.1128/AAC.02434-15>
+* Supplement (Tables S1-S2, from which all parameters are taken):
+  <https://doi.org/10.1128/AAC.02434-15> (file `AAC.02434-15_zac003164937so1.pdf`)
+
+The structural pharmacodynamic function (Yu 2016 Materials and Methods,
+equations 1-4) is
+
+$$\mu(a) = (\psi_{max} - \psi_{min})\,\frac{(a/zMIC)^\kappa}{(a/zMIC)^\kappa - \psi_{min}/\psi_{max}}, \qquad \psi(a) = \psi_{max} - \mu(a),$$
+
+where `a` is the AMP(s) concentration expressed in multiples of the
+broth-microdilution MIC, `zMIC` is the pharmacodynamic MIC at which net growth
+is zero, `kappa` is the Hill steepness, `psimax` is the drug-free net growth
+rate and `psimin` is the saturating net kill rate (negative). The net growth
+rate drives the (linear) bacterial density as
+`d/dt(bacteria) = log(10) * psi * bacteria`, so `log10(bacteria)` changes at the
+rate `psi` (log10 CFU/mL per hour). A static `central` compartment
+(`d/dt(central) = 0`) holds the AMP(s) concentration, in multiples of MIC.
+
+The maximal drug effect of the Regoes function is `Emax = psimax - psimin`
+(equation 3), so `psimin` is the net-growth asymptote, not the increment.
+
+# Population
+
+*E. coli* MG1655 was grown in Mueller-Hinton broth at 37 C. For the killing
+curves an AMP(s) 2-fold concentration gradient starting at 100x MIC was exposed
+to approximately 2e6 log-phase bacteria in 100 uL (2e7 CFU/mL), and viable CFU
+were plated every 20 min within the first hour (limit of detection 100 CFU). The
+four pharmacodynamic parameters per treatment were estimated by MCMC (`rjags`).
+
+The broth-microdilution MICs that scale the concentration axis are
+(Table S1): Cecropin A 1, LL 17-29 16, Melittin 4, Pexiganan 2, Indolicidin 4,
+Apidaecin IB 4 ug/mL.
+
+```{r population}
+str(readModelDb("Yu_2016_pexiganan")()$population)
+```
+
+# Source trace
+
+Every model's four estimated parameters are the MCMC posterior medians of
+Yu 2016 Table S2 (concentration axis in multiples of MIC per Table S2 footnote
+a). Each file also fixes `log10_cfu0 = 7.3` (the 2e7 CFU/mL starting inoculum,
+Methods) and `addSd = 0` (no residual-error magnitude is reported). The model
+equations are equations 1-4 of Materials and Methods.
+
+```{r source-trace}
+amp_tab <- tibble::tribble(
+  ~model, ~label, ~n_amp, ~zmic, ~hill, ~psimax_printed, ~psimax, ~psimin,
+  "Yu_2016_apidaecin", "Api", 1L, 46.4, 4.82, 0.18, 0.18, -3.29,
+  "Yu_2016_apidaecin_cecropinA", "ApiCec", 2L, 0.59, 3.97, 0.25, 0.25, -5.86,
+  "Yu_2016_apidaecin_LL1729", "ApiLL", 2L, 13.73, 2.42, 0.25, 0.25, -7.29,
+  "Yu_2016_apidaecin_melittin", "ApiMel", 2L, 8.94, 2.98, 0.2, 0.2, -5.9,
+  "Yu_2016_apidaecin_pexiganan", "ApiPex", 2L, 11.0, 7.37, 0.32, 0.32, -5.82,
+  "Yu_2016_cecropinA", "Cec", 1L, 0.32, 6.02, 0.12, 0.12, -5.83,
+  "Yu_2016_cecropinA_indolicidin", "CecInd", 2L, 0.27, 4.65, 0.19, 0.19, -5.83,
+  "Yu_2016_cecropinA_LL1729", "CecLL", 2L, 0.25, 6.09, 0.13, 0.13, -5.83,
+  "Yu_2016_cecropinA_melittin", "CecMel", 2L, 0.37, 5.12, 0.23, 0.23, -5.84,
+  "Yu_2016_cecropinA_pexiganan", "CecPex", 2L, 0.39, 5.84, 0.13, 0.13, -5.84,
+  "Yu_2016_indolicidin", "Ind", 1L, 5.2, 3.73, 0.3, 0.3, -5.78,
+  "Yu_2016_indolicidin_apidaecin", "IndApi", 2L, 11.44, 4.45, 0.28, 0.28, -5.79,
+  "Yu_2016_indolicidin_LL1729", "IndLL", 2L, 5.11, 3.58, 0.27, 0.27, -5.93,
+  "Yu_2016_indolicidin_pexiganan", "IndPex", 2L, 1.94, 7.39, 0.24, 0.24, -5.83,
+  "Yu_2016_LL1729", "LL", 1L, 10.23, 3.42, 0.23, 0.23, -6.08,
+  "Yu_2016_melittin", "Mel", 1L, 7.22, 4.13, 0.17, 0.17, -5.64,
+  "Yu_2016_melittin_indolicidin", "MelInd", 2L, 3.32, 2.69, 0.32, 0.32, -5.9,
+  "Yu_2016_melittin_LL1729", "MelLL", 2L, 3.46, 3.34, 0.31, 0.31, -5.81,
+  "Yu_2016_melittin_pexiganan", "MelPex", 2L, 1.34, 3.23, 0.2, 0.2, -5.85,
+  "Yu_2016_pexiganan", "Pex", 1L, 4.19, 4.84, 0.27, 0.27, -5.83,
+  "Yu_2016_pexiganan_LL1729", "PexLL", 2L, 4.03, 3.69, 0.27, 0.27, -5.83,
+  "Yu_2016_cecropinA_indolicidin_apidaecin", "CecIndApi", 3L, 0.74, 7.42, 0.21, 0.21, -5.82,
+  "Yu_2016_cecropinA_LL1729_apidaecin", "CecLLApi", 3L, 0.35, 5.24, 0.17, 0.17, -5.82,
+  "Yu_2016_cecropinA_LL1729_indolicidin", "CecLLInd", 3L, 0.25, 5.88, 0.06, 0.06, -5.83,
+  "Yu_2016_cecropinA_LL1729_melittin", "CecLLMel", 3L, 0.14, 7.05, 0.0, 0.0025, -5.83,
+  "Yu_2016_cecropinA_LL1729_pexiganan", "CecLLPex", 3L, 0.28, 7.5, 0.07, 0.07, -5.83,
+  "Yu_2016_cecropinA_melittin_apidaecin", "CecMelApi", 3L, 0.65, 6.63, 0.22, 0.22, -5.83,
+  "Yu_2016_cecropinA_melittin_indolicidin", "CecMelInd", 3L, 0.51, 7.15, 0.2, 0.2, -5.84,
+  "Yu_2016_cecropinA_melittin_pexiganan", "CecMelPex", 3L, 0.49, 5.21, 0.3, 0.3, -5.83,
+  "Yu_2016_cecropinA_pexiganan_apidaecin", "CecPexApi", 3L, 0.69, 5.79, 0.16, 0.16, -5.82,
+  "Yu_2016_cecropinA_pexiganan_indolicidin", "CecPexInd", 3L, 0.27, 7.97, 0.32, 0.32, -5.97,
+  "Yu_2016_LL1729_indolicidin_apidaecin", "LLIndApi", 3L, 5.99, 2.32, 0.42, 0.42, -5.91,
+  "Yu_2016_LL1729_melittin_apidaecin", "LLMelApi", 3L, 3.18, 4.67, 0.24, 0.24, -5.8,
+  "Yu_2016_LL1729_melittin_indolicidin", "LLMelInd", 3L, 2.0, 5.65, 0.09, 0.09, -5.79,
+  "Yu_2016_LL1729_melittin_pexiganan", "LLMelPex", 3L, 1.58, 7.19, 0.15, 0.15, -5.77,
+  "Yu_2016_LL1729_pexiganan_apidaecin", "LLPexApi", 3L, 14.94, 4.9, 0.34, 0.34, -5.89,
+  "Yu_2016_LL1729_pexiganan_indolicidin", "LLPexInd", 3L, 3.61, 3.65, 0.29, 0.29, -5.86,
+  "Yu_2016_melittin_indolicidin_apidaecin", "MelIndApi", 3L, 8.62, 4.47, 0.15, 0.15, -5.87,
+  "Yu_2016_melittin_pexiganan_apidaecin", "MelPexApi", 3L, 2.71, 5.21, 0.13, 0.13, -5.78,
+  "Yu_2016_melittin_pexiganan_indolicidin", "MelPexInd", 3L, 1.58, 8.05, 0.19, 0.19, -5.83,
+  "Yu_2016_pexiganan_indolicidin_apidaecin", "PexIndApi", 3L, 3.82, 6.3, 0.28, 0.28, -5.83,
+)
+
+amp_tab |>
+  dplyr::rename(
+    "Model" = model, "Table S2 row" = label, "AMPs" = n_amp,
+    "zMIC (xMIC)" = zmic, "kappa" = hill, "psimax (printed)" = psimax_printed,
+    "psimax (used)" = psimax, "psimin" = psimin
+  ) |>
+  knitr::kable(caption = "Yu 2016 Table S2 (all 41 fits) and the packaged model each row maps to.")
+```
+
+The packaged registry must contain exactly these 41 models, and no other value
+in them.
+
+```{r registry-fidelity}
+# All 41 fits are registered (the registry also holds an unrelated Yu 2016
+# cefquinome model, so check membership rather than set-equality).
+stopifnot(all(amp_tab$model %in% nlmixr2lib::modeldb$name))
+
+# Read each packaged model's parameters back and confirm they equal Table S2.
+read_par <- function(nm) {
+  th <- rxode2::rxode(readModelDb(nm))$theta
+  c(zmic = th[["zmic"]], hill = th[["hill"]], psimax = th[["psimax"]],
+    psimin = th[["psimin"]], log10_cfu0 = th[["log10_cfu0"]])
+}
+pars <- t(vapply(amp_tab$model, read_par, numeric(5)))
+stopifnot(
+  all(abs(pars[, "zmic"] - amp_tab$zmic) < 1e-9),
+  all(abs(pars[, "hill"] - amp_tab$hill) < 1e-9),
+  all(abs(pars[, "psimax"] - amp_tab$psimax) < 1e-9),
+  all(abs(pars[, "psimin"] - amp_tab$psimin) < 1e-9),
+  all(abs(pars[, "log10_cfu0"] - 7.3) < 1e-9)
+)
+cat("All 41 packaged models carry their Table S2 parameters exactly.\n")
+```
+
+# Validation: the net-growth curve has the right shape for all 41 fits
+
+The Regoes function has three defining properties: as the concentration tends
+to zero the net growth rate is `psimax`; at `a = zMIC` it is exactly zero (that
+is the definition of `zMIC`); and at saturating concentration it tends to
+`psimin`. The closed form below evaluates `psi(a)` for every fit at `a = 0`,
+`a = zMIC` and `a -> Inf`, confirming each fit's parameters place the curve
+correctly.
+
+```{r asymptotes-closedform}
+psi_fun <- function(a, zmic, hill, psimax, psimin) {
+  ratio <- (a / zmic)^hill
+  psimax - (psimax - psimin) * ratio / (ratio - psimin / psimax)
+}
+shape <- amp_tab |>
+  dplyr::mutate(
+    psi_at_0    = psi_fun(0, zmic, hill, psimax, psimin),
+    psi_at_zmic = psi_fun(zmic, zmic, hill, psimax, psimin),
+    psi_at_inf  = psi_fun(1e6 * zmic, zmic, hill, psimax, psimin)
+  )
+stopifnot(
+  all(abs(shape$psi_at_0 - shape$psimax) < 1e-9),   # psi(0) = psimax
+  all(abs(shape$psi_at_zmic) < 1e-9),               # psi(zMIC) = 0 (defines zMIC)
+  all(abs(shape$psi_at_inf - shape$psimin) < 1e-6)  # psi(Inf) = psimin
+)
+cat(sprintf("All %d fits: psi(0)=psimax, psi(zMIC)=0, psi(Inf)=psimin.\n",
+            nrow(shape)))
+```
+
+Because every model is built from the same template, the packaged ODE wiring is
+identical across the 41 fits; the registry check above confirmed each carries
+its own Table S2 parameters. The next chunk confirms the packaged **ODE** (not
+just the closed form) reproduces `psi(a)` as the slope of `log_cfu`, for four
+fits that span the parameter range: the extreme `psimin` (apidaecin, -3.29), the
+shallowest and steepest `kappa` (LL+Ind+Api, 2.32; Mel+Pex+Ind, 8.05) and the
+singularity-fixed `psimax` (Cec+LL+Mel). Since the concentration is static,
+`d(log10 bacteria)/dt` equals `psi(a)` exactly.
+
+```{r asymptotes-ode}
+psi_slope <- function(mod, a, dt = 0.2) {
+  ev <- data.frame(id = 1L, time = c(0, 0, dt),
+                   amt = c(a, 0, 0), evid = c(1, 0, 0),
+                   cmt = c("central", "central", "central"))
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame", addlKeepsCov = FALSE)
+  (s$log_cfu[s$time == dt] - s$log_cfu[s$time == 0]) / dt
+}
+reps <- c("Yu_2016_apidaecin", "Yu_2016_LL1729_indolicidin_apidaecin",
+          "Yu_2016_melittin_pexiganan_indolicidin",
+          "Yu_2016_cecropinA_LL1729_melittin")
+for (nm in reps) {
+  p <- amp_tab[amp_tab$model == nm, ]
+  mod <- readModelDb(nm)
+  stopifnot(
+    abs(psi_slope(mod, 0) - p$psimax) < 1e-4,
+    abs(psi_slope(mod, p$zmic)) < 1e-3,
+    abs(psi_slope(mod, 100 * p$zmic) - p$psimin) < 0.06
+  )
+}
+cat("ODE reproduces psi(a) for the four representative fits.\n")
+```
+
+# Figure 2: net-growth pharmacodynamic curves
+
+Yu 2016 Figure 2 plots the net growth rate against concentration. The curves
+below reproduce it for the six single AMPs and two illustrative combinations
+(the concentration axis is in multiples of each treatment's MIC).
+
+```{r figure2}
+examples <- c("Yu_2016_cecropinA", "Yu_2016_LL1729", "Yu_2016_melittin",
+              "Yu_2016_pexiganan", "Yu_2016_indolicidin", "Yu_2016_apidaecin",
+              "Yu_2016_cecropinA_LL1729_melittin",
+              "Yu_2016_LL1729_pexiganan_apidaecin")
+
+curve_one <- function(nm) {
+  p <- amp_tab[amp_tab$model == nm, ]
+  a <- 10^seq(-2, 2.5, length.out = 120)   # multiples of MIC
+  ratio <- (a / p$zmic)^p$hill
+  mu <- (p$psimax - p$psimin) * ratio / (ratio - p$psimin / p$psimax)
+  data.frame(model = nm, label = p$label, a = a, psi = p$psimax - mu)
+}
+curves <- dplyr::bind_rows(lapply(examples, curve_one))
+curves$label <- factor(curves$label,
+                       levels = amp_tab$label[match(examples, amp_tab$model)])
+
+ggplot(curves, aes(a, psi)) +
+  geom_hline(yintercept = 0, colour = "grey70") +
+  geom_line(colour = "steelblue") +
+  facet_wrap(~label) +
+  scale_x_log10() +
+  labs(
+    x = "AMP(s) concentration (multiples of MIC)",
+    y = "Net growth rate psi (log10 CFU/mL/h)",
+    caption = "Reproduces Figure 2 of Yu 2016: net growth falls from psimax to psimin, crossing zero at zMIC."
+  )
+```
+
+Three-AMP combinations have the steepest curves (largest `kappa`), as Yu 2016
+report (the narrow dose range over which killing switches on).
+
+```{r kappa-trend}
+kappa_by_n <- amp_tab |>
+  dplyr::group_by(n_amp) |>
+  dplyr::summarise(mean_kappa = mean(hill), .groups = "drop")
+kappa_by_n
+# Mean kappa rises with the number of AMPs combined (Yu 2016 Figure 3 / Results).
+stopifnot(
+  kappa_by_n$mean_kappa[kappa_by_n$n_amp == 3] >
+    kappa_by_n$mean_kappa[kappa_by_n$n_amp == 1]
+)
+```
+
+# Figure S1: simulated time-kill curves
+
+Supplement Figure S1 shows viable CFU falling over the first hour at the higher
+concentrations and rising slightly at the lower ones. The typical-value
+time-kill curves below, for pexiganan at a range of concentrations, show the
+same behaviour.
+
+```{r timekill}
+mod <- readModelDb("Yu_2016_pexiganan")
+conc_levels <- c(0, 0.5, 1, 2, 5, 20)   # multiples of MIC
+
+make_arm <- function(i) {
+  a <- conc_levels[i]
+  obs <- data.frame(id = i, time = seq(0, 1, by = 1 / 60),
+                    amt = 0, evid = 0, cmt = "central")
+  dose <- data.frame(id = i, time = 0, amt = a, evid = 1, cmt = "central")
+  out <- dplyr::bind_rows(dose, obs)
+  out$conc <- a
+  out
+}
+ev <- dplyr::bind_rows(lapply(seq_along(conc_levels), make_arm)) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim <- rxode2::rxSolve(mod, ev, keep = "conc", returnType = "data.frame",
+                       addlKeepsCov = FALSE)
+
+ggplot(sim, aes(time, log_cfu, group = conc,
+                colour = factor(conc))) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "log10 CFU/mL", colour = "xMIC",
+    caption = "Reproduces Figure S1 of Yu 2016 (pexiganan, typical values): kill at >=1x MIC, slight growth below."
+  )
+
+# Known-answer checks on the kill curve.
+end1 <- sim$log_cfu[sim$conc == 20 & sim$time == 1]
+end0 <- sim$log_cfu[sim$conc == 0 & sim$time == 1]
+stopifnot(
+  # At 20x MIC (well above zMIC = 4.19) the inoculum is driven down by several
+  # logs within the hour.
+  end1 < 7.3 - 3,
+  # With no drug the density grows at psimax = 0.27 log10/h.
+  abs(end0 - (7.3 + 0.27)) < 1e-3
+)
+```
+
+# Assumptions and deviations
+
+- **CecLLMel psimax.** Table S2 prints `psimax = 0.00` (95% CI 0.00-0.10) for the
+  cecropin A + LL 17-29 + melittin fit. Taken literally this makes equation 4
+  singular (division by `psimax`). The value rounds a small positive drug-free
+  growth rate to zero at two decimals; the packaged model uses
+  `psimax = 0.0025`, the midpoint of the [0.000, 0.005) interval that rounds to
+  0.00, so `psi(a)` is well-defined. The choice affects only the
+  near-zero-concentration plateau and is immaterial to the kill curve.
+- **Concentration units.** The concentration axis `a` and `zMIC` are both in
+  multiples of the broth-microdilution MIC (Table S2 footnote a), not ug/mL. The
+  measured MICs (Table S1: 1-16 ug/mL) are recorded in each model's
+  `population$organism` field so a user can convert to mass units if required.
+  For combinations, the MIC is the Loewe-additive combined MIC, so the axis is
+  in multiples of that combined MIC.
+- **Starting inoculum.** `log10_cfu0` is fixed at 7.3 (2e6 bacteria in 100 uL =
+  2e7 CFU/mL, Methods). The inoculum sets the absolute CFU level of a time-kill
+  simulation but not the fitted rates (`psimax`, `psimin`, `kappa`, `zMIC`),
+  which are slopes.
+- **No variability.** Each treatment is a single in-vitro MCMC fit. Yu 2016
+  reports only 95% credible intervals, with no between-replicate variability and
+  no residual-error magnitude, so the models carry no `eta` terms and
+  `addSd = 0`. Simulations are therefore typical-value.
+- **AMP naming.** The peptide is labelled "LL 17-29" in supplement Table S1 (the
+  authoritative identity table) and in the abstract; the main-text Methods
+  section writes "LL 19-27" for the same peptide. The maintainers use the
+  Table S1 name, LL 17-29.
+- **Static concentration.** There is no pharmacokinetic model: `a` is the fixed
+  well concentration, held in the `central` compartment with `d/dt(central) = 0`
+  and set by a bolus dose. The observation `log_cfu = log10(bacteria)`.
+- No erratum or correction notice was found for this article (checked
+  2026-12-24).
+```

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Yu 2016 antimicrobial-peptide net-growth pharmacodynamics ([doi:10.1128/AAC.02434-15](https://doi.org/10.1128/AAC.02434-15)) -- 41 in-vitro time-kill fits (6 single AMPs and all two- and three-AMP combinations) against *Escherichia coli* MG1655 (registers the parameters `zmic`, `psimax`, `psimin`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

@@ -1,0 +1,81 @@
+Yu_2016_cecropinA_LL1729_indolicidin <- function() {
+  description <- "In vitro (Escherichia coli MG1655). Pharmacodynamic net-growth Hill model (Regoes 2004) for the three-AMP combination Cecropin A + LL 17-29 + Indolicidin against E. coli MG1655 in Yu 2016's in-vitro time-kill assay. The net bacterial growth rate psi(a) = psimax - (psimax - psimin) * (a/zmic)^hill / ((a/zmic)^hill - psimin/psimax) (Yu 2016 equation 4), where a is the AMP(s) concentration in multiples of the broth-microdilution MIC, drives log10 CFU/mL as d/dt(bacteria) = log(10) * psi * bacteria. zmic is the pharmacodynamic MIC at which net growth is zero, hill (kappa) the steepness, psimax the drug-free net growth rate and psimin the saturating net kill rate (signed negative). Parameters are the MCMC posterior medians from Yu 2016 Table S2, row CecLLInd. Single in-vitro organism: Yu 2016 reports only 95% credible intervals, with no between-replicate variability or residual-error magnitude, so there are no eta terms and addSd is held at zero for typical-value simulation."
+  reference <- paste(
+    "Yu G, Baeder DY, Regoes RR, Rolff J. (2016).",
+    "Combination effects of antimicrobial peptides.",
+    "Antimicrobial Agents and Chemotherapy 60(3):1717-1724.",
+    "doi:10.1128/AAC.02434-15. PMCID: PMC4775937.",
+    "Parameters from Table S2 of the supplement",
+    "(AAC.02434-15_zac003164937so1.pdf).",
+    sep = " "
+  )
+  vignette <- "Yu_2016_antimicrobial_peptides"
+  units <- list(
+    time = "h",
+    dosing = "multiples of the broth-microdilution MIC (AMP(s) concentration, dosed into the static central compartment)",
+    concentration = "log10 CFU/mL (observation)"
+  )
+
+  compartmentData <- list(
+    central = list(
+      analyte = "Cecropin A + LL 17-29 + Indolicidin (1:1:1 by volume of each 100x MIC stock)",
+      units = "multiples of MIC",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    bacteria = list(
+      analyte = "Escherichia coli MG1655",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    )
+  )
+
+  population <- list(
+    species = "in vitro (Escherichia coli MG1655 culture)",
+    n_subjects = NA_integer_,
+    n_studies = 1L,
+    organism = "Escherichia coli MG1655 in Mueller-Hinton broth at 37 C; broth-microdilution MICs for this treatment (Yu 2016 Table S1): Cecropin A 1 ug/mL, LL 17-29 16 ug/mL, Indolicidin 4 ug/mL",
+    disease_state = "Not applicable (in-vitro culture)",
+    dose_range = "AMP(s) 2-fold concentration gradient starting at 100x MIC; this fit is the three-AMP combination Cecropin A + LL 17-29 + Indolicidin",
+    regions = "Germany / Switzerland (Freie Universitat Berlin; ETH Zurich)",
+    sampling = "Viable CFU plated every 20 min within the first hour of exposure; limit of detection 100 CFU",
+    notes = "zmic is reported in multiples of the broth-microdilution MIC, not in ug/mL (Yu 2016 Table S2 footnote a). Biological replicates per treatment are shown as separate traces in supplement Figure S1; Yu 2016 reports no replicate count or residual-error magnitude, only 95% credible intervals from the rjags MCMC fit."
+  )
+
+  ini({
+    zmic <- 0.25
+    label("Pharmacodynamic MIC zMIC, net growth zero, in multiples of MIC (unitless)") # Yu 2016 Table S2, row 'CecLLInd', zMIC = 0.25 (95% CI 0.06,0.28); multiples of the measured MIC
+    hill <- 5.88
+    label("Hill steepness coefficient kappa of the net-growth curve (unitless)") # Yu 2016 Table S2, row 'CecLLInd', kappa = 5.88 (95% CI 5.55,6.40)
+    psimax <- 0.06
+    label("Drug-free net bacterial growth rate psimax = psi(0) (log10 CFU/mL/h)") # Yu 2016 Table S2, row 'CecLLInd', psi_max = 0.06 (95% CI 0.00,0.11)
+    psimin <- -5.83
+    label("Saturating net kill rate psimin = psi(Inf); negative (log10 CFU/mL/h)") # Yu 2016 Table S2, row 'CecLLInd', psi_min = -5.83 (95% CI -5.87,-5.79)
+
+    log10_cfu0 <- fixed(7.3)
+    label("log10 starting E. coli density (log10 CFU/mL)") # Yu 2016 Methods: 2x10^6 bacteria in 100 uL = 2x10^7 CFU/mL, log10 = 7.3
+
+    addSd <- fixed(0)
+    label("Additive residual SD on log10 CFU/mL; not reported by Yu 2016 (log10 CFU/mL)") # Yu 2016 Table S2 reports 95% CIs only, no residual SD
+  })
+
+  model({
+    # AMP(s) concentration a, held static in the central compartment (no PK);
+    # expressed in multiples of the broth-microdilution MIC.
+    amp <- central
+    ratio <- (amp / zmic)^hill
+
+    # Regoes (2004) net-growth Hill function (Yu 2016 equations 3-4).
+    mu <- (psimax - psimin) * ratio / (ratio - psimin / psimax)
+    psi <- psimax - mu
+
+    d/dt(central) <- 0
+    # Net growth / kill of log10(bacteria): d(log10 N)/dt = psi.
+    d/dt(bacteria) <- log(10) * psi * bacteria
+    bacteria(0) <- 10^log10_cfu0
+
+    log_cfu <- log10(bacteria)
+    log_cfu ~ add(addSd)
+  })
+}
