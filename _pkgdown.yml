@@ -1650,6 +1650,8 @@ navbar:
         href: articles/DeCarlo_2026_carboplatin.html
       - text: "Carboplatin (Ekhart 2008)"
         href: articles/Ekhart_2008_carboplatin.html
+      - text: "Carboplatin (Kloft 2003)"
+        href: articles/Kloft_2003_carboplatin.html
       - text: "Carboplatin (Zandvliet 2008)"
         href: articles/Zandvliet_2008_carboplatin.html
       - text: "Carboplatin dog (Beguin 2024)"
@@ -13079,6 +13081,7 @@ articles:
   - articles/Klein_2026_alprazolam
   - articles/Kletting_2015_antiCD66_pbpk
   - articles/Kletting_2016_lu177psmaIT_pbpk
+  - articles/Kloft_2003_carboplatin
   - articles/Kloft_2004_sibrotuzumab
   - articles/Kloos_2021_pegasparaginase
   - articles/Kloosterboer_2020_pipamperone

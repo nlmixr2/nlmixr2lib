@@ -1,0 +1,485 @@
+---
+title: "High-dose carboplatin (Kloft 2003)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{High-dose carboplatin (Kloft 2003)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+```
+
+```{r setup}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(PKNCA)
+```
+
+# High-dose carboplatin population PK
+
+Kloft et al. (2003) developed a population PK model for high-dose
+carboplatin in 29 adult patients with poor-risk relapsed or refractory germ
+cell cancer who received 500 mg/m^2/day carboplatin as a 1-h IV infusion on
+three consecutive days (1500 mg/m^2 in total) as part of high-dose
+chemotherapy with autologous stem cell rescue. Platinum was measured in
+plasma ultrafiltrate and multiplied by the carboplatin:platinum molar-mass
+ratio 1.903, so the model describes ultrafiltrable (unbound) carboplatin.
+The model was fitted with P-Pharm and has an unusual parameterisation that
+the packaged model keeps as published:
+
+* the structural parameters (CL, Vc, k12, k21) are on the linear scale;
+* covariates enter as uncentred linear regressions,
+  `P = a + b1 * z1 + ... + bn * zn` (Eq. 1);
+* interindividual variability is additive and normally distributed, with
+  the variances in the parameters' own units;
+* residual error is proportional.
+
+The paper uses the model to derive a clearance prediction equation
+(Eq. 7) and an individualised dosing equation (Eq. 8) for a target total
+AUC of 26.6 mg min/mL; both are reproduced below.
+
+- Citation: Kloft C, Siegert W, Beyer J, Jaehde U. Individualised dosing
+  strategy for high-dose carboplatin in patients with germ cell cancer.
+  Br J Cancer. 2003;89(5):787-794.
+- Article: <https://doi.org/10.1038/sj.bjc.6601215>
+
+```{r load-model}
+mod <- readModelDb("Kloft_2003_carboplatin")
+ui <- rxode2::rxode(mod)
+```
+
+## Population
+
+```{r population}
+str(ui$population)
+```
+
+The 29 patients (Table 1) had a mean age of 34.0 years (range 20-54), mean
+weight 76.7 kg (SD 14.5), mean height 178.5 cm (SD 7.1), mean body surface
+area 1.9 m^2 and mean serum creatinine 0.96 mg/dL. All had creatinine
+clearance of at least 70 mL/min; six with 70-85 mL/min received a dose
+reduced by 20%. Twelve received the CEI regimen (with ifosfamide) and 17
+the CET regimen (with thiotepa). In total 557 ultrafiltrate concentrations
+(13-23 per patient) were available.
+
+## Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structure: two-compartment, zero-order input, first-order elimination from central | -- | Results, 'Population PK' |
+| Covariate model form `P = a + sum(b_n * z_n)` | -- | Eq. 1 |
+| `cl_int` | -124.4 mL/min | Table 2, final model, CL intercept |
+| `e_crcl_cl` | 0.408 | Table 2, CL coefficient 'CLCR24h' |
+| `e_ht_cl` | 1.05 mL/min/cm | Table 2, CL coefficient 'Height' |
+| `vc_int` | 12.9 L | Table 2, Vc intercept |
+| `e_wt_vc` | 0.091 L/kg | Table 2, Vc coefficient 'Weight' |
+| `k12_int` | -2.6e-2 1/h | Table 2, k12 intercept |
+| `e_wt_k12` | -4.7e-4 1/h/kg | Table 2, k12 coefficient 'Weight' |
+| `e_ht_k12` | 7.5e-4 1/h/cm | Table 2, k12 coefficient 'Height' |
+| `e_age_k12` | -6.4e-4 1/h/year | Table 2, k12 coefficient 'Age' |
+| `e_crcl_k12` | -8.1e-5 1/h/(mL/min) | Table 2, k12 coefficient 'CLCR24h' |
+| `k21` | 0.023 1/h | Table 2, final model k21 mean |
+| `etacl` | variance 171 (mL/min)^2 | Table 2, final model CL variance |
+| `etavc` | variance 2.5 L^2 | Table 2, final model Vc variance |
+| `etak12` | variance 6.6e-5 (1/h)^2 | Table 2, final model k12 variance |
+| `etak21` | variance 2.1e-5 (1/h)^2 | Table 2, final model k21 variance |
+| `propSd` | 0.068 | Results, 'Population PK' ('residual variability was 6.8%') and Methods (proportional error) |
+| Additive normal IIV, proportional residual error | -- | Methods, 'Population pharmacokinetic data analysis' |
+| CL prediction equation (Eq. 7) | `0.41 x CLCR24h + 1.05 x height - 124.4` | Eq. 7 |
+| Dosing equation (Eq. 8) | `11 x CLCR24h + 28 x height - 3309` mg | Eq. 8 |
+
+## Typical values at the cohort mean covariates
+
+Table 2 prints the final-model means "for a patient with average values of
+the covariates": CL 110.5 mL/min, Vc 19.9 L and k12 0.042 1/h. Table 1 gives
+the mean weight, height and age, but not the mean 24-h urine creatinine
+clearance; it is back-solved here from the CL regression
+(`(110.5 + 124.4 - 1.05 x 178.5) / 0.408`).
+
+```{r typical-values}
+th <- ui$theta
+mean_cov <- c(WT = 76.7, HT = 178.5, AGE = 34.0)
+crcl_mean <- (110.5 - th[["cl_int"]] - th[["e_ht_cl"]] * mean_cov[["HT"]]) /
+  th[["e_crcl_cl"]]
+
+typ <- data.frame(
+  parameter = c("Vc (L)", "k12 (1/h)"),
+  table2 = c(19.9, 0.042),
+  packaged = c(
+    th[["vc_int"]] + th[["e_wt_vc"]] * mean_cov[["WT"]],
+    th[["k12_int"]] + th[["e_wt_k12"]] * mean_cov[["WT"]] +
+      th[["e_ht_k12"]] * mean_cov[["HT"]] + th[["e_age_k12"]] * mean_cov[["AGE"]] +
+      th[["e_crcl_k12"]] * crcl_mean
+  )
+) |>
+  mutate(pct_diff = 100 * (packaged / table2 - 1))
+knitr::kable(typ, digits = c(0, 3, 4, 1),
+  caption = paste0("Typical values at the Table 1 mean covariates and a back-solved ",
+    "mean CLCR24h of ", round(crcl_mean, 1), " mL/min."))
+
+stopifnot(
+  # Vc depends only on weight, whose mean is printed: exact to rounding.
+  abs(typ$pct_diff[1]) < 0.5,
+  # k12 is a difference of five terms printed to two significant figures,
+  # so its value at the means carries a few percent of rounding error.
+  abs(typ$pct_diff[2]) < 5
+)
+```
+
+Vc reproduces Table 2 to rounding. The k12 regression gives
+`r signif(typ$packaged[2], 3)` 1/h against the printed 0.042; the
+coefficients are printed to two significant figures, and the
+creatinine-clearance mean used here is itself back-solved, so this is
+within the rounding of the printed table.
+
+## Virtual cohort
+
+The cohort reproduces the Table 1 means and standard deviations. The 24-h
+urine creatinine clearance is not tabulated. Its mean is the back-solved
+value above. Its SD of 40 mL/min is chosen so that, with the printed height
+SD and the final-model CL variance of 171, the total CL variance in the
+cohort is close to the basic-model CL variance of 493 (Table 2):
+`0.408^2 x 40^2 + 1.05^2 x 7.1^2 + 171 = 493`, assuming creatinine
+clearance and height are independent. Values below the 70 mL/min
+eligibility limit are redrawn.
+
+```{r cohort}
+set.seed(2003)
+n_sub <- 200
+
+draw_bounded <- function(n, mean, sd, lower, upper) {
+  x <- rnorm(n, mean, sd)
+  repeat {
+    bad <- x < lower | x > upper
+    if (!any(bad)) break
+    x[bad] <- rnorm(sum(bad), mean, sd)
+  }
+  x
+}
+
+cohort <- tibble(
+  id = seq_len(n_sub),
+  WT = draw_bounded(n_sub, 76.7, 14.5, 50, 130),
+  HT = draw_bounded(n_sub, 178.5, 7.1, 160, 200),
+  AGE = draw_bounded(n_sub, 34.0, 8.7, 20, 54),
+  CRCL = draw_bounded(n_sub, crcl_mean, 40, 70, 250)
+) |>
+  mutate(
+    BSA = 0.007184 * WT^0.425 * HT^0.725,
+    # Protocol dose: 500 mg/m^2/day, reduced by 20% for CLCR 70-85 mL/min
+    dose_day = 500 * BSA * ifelse(CRCL < 85, 0.8, 1),
+    dose_total = 3 * dose_day,
+    # Eq. 8: individualised total dose for a target AUC of 26.6 mg*min/mL
+    dose_ind_total = 11 * CRCL + 28 * HT - 3309,
+    cl_typ_mlmin = th[["cl_int"]] + th[["e_crcl_cl"]] * CRCL + th[["e_ht_cl"]] * HT
+  )
+
+summary(cohort[, c("WT", "HT", "AGE", "CRCL", "BSA", "dose_total", "dose_ind_total")])
+```
+
+## Simulation
+
+Three daily 1-h infusions at 0, 24 and 48 h, sampled densely around each
+infusion and out to two weeks so that the AUC extrapolation is small.
+
+```{r events}
+day_grid <- c(0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16, 20)
+obs_times <- sort(unique(c(
+  as.vector(outer(day_grid, c(0, 24, 48), `+`)),
+  seq(72, 336, by = 4)
+)))
+
+make_events <- function(cohort, dose_col) {
+  doses <- cohort |>
+    select(id, WT, HT, AGE, CRCL, amt_day = all_of(dose_col)) |>
+    tidyr::crossing(time = c(0, 24, 48)) |>
+    mutate(amt = amt_day / 3, evid = 1L, cmt = "central", rate = amt / 1) |>
+    select(-amt_day)
+  obs <- cohort |>
+    select(id, WT, HT, AGE, CRCL) |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = "central", rate = 0)
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    as.data.frame()
+}
+
+ev_bsa <- make_events(cohort, "dose_total")
+ev_ind <- make_events(cohort, "dose_ind_total")
+
+rxode2::rxSetSeed(2003)
+sim_bsa <- rxode2::rxSolve(mod, events = ev_bsa, returnType = "data.frame",
+  keep = c("CRCL", "HT"))
+sim_ind <- rxode2::rxSolve(mod, events = ev_ind, returnType = "data.frame",
+  keep = c("CRCL", "HT"))
+typ_bsa <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_bsa,
+  returnType = "data.frame", rtol = 1e-10, atol = 1e-12)
+typ_ind <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_ind,
+  returnType = "data.frame", rtol = 1e-10, atol = 1e-12)
+
+# Sampled individual parameters stay positive for every subject
+stopifnot(all(sim_bsa$cl > 0), all(sim_bsa$vc > 0),
+  all(sim_bsa$k12 > 0), all(sim_bsa$k21_i > 0))
+```
+
+## Concentration-time profiles (Figure 1)
+
+```{r fig1, fig.cap = "Simulated ultrafiltrable carboplatin after three daily 1-h infusions of 500 mg/m^2 (median and 5th-95th percentiles). Compare with Figure 1 of Kloft 2003."}
+sim_bsa |>
+  filter(time > 0, time <= 150) |>
+  group_by(time) |>
+  summarise(
+    q05 = quantile(Cc, 0.05), q50 = median(Cc), q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.3) +
+  geom_line() +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 144, by = 24)) +
+  labs(x = "Time (h)", y = "Carboplatin in plasma ultrafiltrate (ug/mL)")
+```
+
+```{r half-lives}
+# Disposition half-lives at the Table 2 typical values (mean covariates)
+kel_typ <- 110.5 * 60 / 1000 / 19.9
+k12_typ <- 0.042
+k21_typ <- th[["k21"]]
+sum_k <- kel_typ + k12_typ + k21_typ
+disc <- sqrt(sum_k^2 - 4 * kel_typ * k21_typ)
+hl <- log(2) / c(alpha = (sum_k + disc) / 2, beta = (sum_k - disc) / 2)
+hl
+med_49 <- median(typ_bsa$Cc[typ_bsa$time == 49])
+med_144 <- median(typ_bsa$Cc[typ_bsa$time == 144])
+```
+
+The biexponential shape of Figure 1 is reproduced: a fast phase with a
+half-life of `r round(hl[["alpha"]], 1)` h after each infusion, and a slow
+terminal phase (half-life `r round(hl[["beta"]])` h) that keeps the
+concentration measurable for days. At 144 h the typical concentration is
+`r signif(100 * med_144 / med_49, 2)`% of the third end-of-infusion peak,
+of the same order as the ratio of the late and peak concentrations in
+Figure 1. The absolute scale of Figure 1 does not match the paper's other
+figures (see "Assumptions and deviations").
+
+## Population-predicted peaks (Figure 2)
+
+Figure 2 plots population-predicted against measured concentrations; the
+population predictions reach about 23 ug/mL. The packaged model's
+typical-value peaks are shown below both as carboplatin and divided by the
+molar-mass ratio 1.903 (platinum).
+
+```{r fig2-peaks}
+peaks <- typ_bsa |>
+  filter(time %in% c(1, 25, 49)) |>
+  summarise(
+    `Carboplatin (ug/mL), median` = median(Cc),
+    `Carboplatin (ug/mL), max` = max(Cc),
+    `Platinum (ug/mL), median` = median(Cc) / 1.903,
+    `Platinum (ug/mL), max` = max(Cc) / 1.903
+  )
+knitr::kable(peaks, digits = 1,
+  caption = "Typical-value end-of-infusion concentrations across the virtual cohort.")
+```
+
+The highest typical-value peak in the cohort is
+`r round(peaks[["Carboplatin (ug/mL), max"]], 1)` ug/mL as carboplatin and
+`r round(peaks[["Platinum (ug/mL), max"]], 1)` ug/mL as platinum. The axis
+of Figure 2 therefore most likely shows platinum, before the 1.903
+conversion; this does not affect CL or the volumes, which are the same for
+either unit when dose and concentration are expressed consistently.
+
+## NCA with PKNCA
+
+The paper's exposure measure is the total AUC over the three infusions in
+mg min/mL. PKNCA computes it here in mg h/L, which is converted
+(`x 60 / 1000`). The AUC is taken from the first dose to 336 h, about
+eight terminal half-lives after the last infusion; the Dose / CL check below
+confirms that this captures the whole exposure, so no extrapolation is
+needed.
+
+```{r pknca}
+run_nca <- function(sim, events, regimen) {
+  conc <- sim |>
+    filter(!is.na(Cc)) |>
+    mutate(Cc = pmax(Cc, 0), treatment = regimen) |>
+    select(id, time, Cc, treatment)
+  dose <- events |>
+    filter(evid == 1) |>
+    group_by(id) |>
+    summarise(amt = sum(amt), time = 0, .groups = "drop") |>
+    mutate(treatment = regimen)
+  conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+  dose_obj <- PKNCA::PKNCAdose(dose, amt ~ time | treatment + id)
+  intervals <- data.frame(start = 0, end = 336, cmax = TRUE, auclast = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  as.data.frame(res$result)
+}
+
+nca_typ <- run_nca(typ_bsa, ev_bsa, "BSA dosing, typical value")
+nca_bsa <- run_nca(sim_bsa, ev_bsa, "BSA dosing")
+nca_ind <- run_nca(sim_ind, ev_ind, "Eq. 8 dosing")
+
+auc_mgmin <- function(nca) {
+  nca |>
+    filter(PPTESTCD == "auclast") |>
+    transmute(id, treatment, auc = PPORRES * 60 / 1000)
+}
+```
+
+### Typical-value AUC against Dose / CL
+
+For a linear model the total AUC must equal the total dose divided by CL.
+This checks the CL unit conversion (mL/min to L/h) and the event table.
+
+```{r auc-identity}
+chk <- auc_mgmin(nca_typ) |>
+  left_join(cohort |> select(id, dose_total, cl_typ_mlmin), by = "id") |>
+  mutate(
+    auc_expected = dose_total / cl_typ_mlmin,
+    pct_diff = 100 * (auc / auc_expected - 1)
+  )
+summary(chk$pct_diff)
+stopifnot(nrow(chk) == n_sub, all(abs(chk$pct_diff) < 2))
+```
+
+### Exposure after BSA-based dosing
+
+The paper reports individual total AUCs from 16.4 to 42.0 mg min/mL, with
+about 75% of the values between 21.7 and 29.2 mg min/mL; the midpoint of
+that central range (25.45 mg min/mL) is used as the reference value below.
+
+```{r auc-bsa}
+auc_bsa <- auc_mgmin(nca_bsa)
+auc_bsa_q <- quantile(auc_bsa$auc, c(0.05, 0.125, 0.5, 0.875, 0.95))
+auc_bsa_q
+
+sim_cmp <- data.frame(
+  treatment = "BSA dosing",
+  PPTESTCD = "auclast",
+  PPORRES = median(auc_bsa$auc)
+)
+ref_cmp <- data.frame(treatment = "BSA dosing", auclast = (21.7 + 29.2) / 2)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_cmp,
+  reference = ref_cmp,
+  by = "treatment",
+  units = c(auclast = "mg*min/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Median simulated total AUC against the midpoint of the paper's central",
+  "75% AUC range (Results, 'Correlation of PK and toxicity')."))
+
+stopifnot(
+  # The centre of the simulated distribution lies inside the paper's
+  # central 75% range
+  median(auc_bsa$auc) > 21.7, median(auc_bsa$auc) < 29.2,
+  # and the simulated central 75% overlaps it substantially
+  auc_bsa_q[["12.5%"]] > 16.4, auc_bsa_q[["87.5%"]] < 42.0
+)
+```
+
+### Individualised dosing (Eq. 7 and Eq. 8)
+
+Eq. 8 multiplies the clearance prediction of Eq. 7 by the target AUC of
+26.6 mg min/mL and rounds the coefficients. Without random effects, the
+packaged model should therefore return close to 26.6 mg min/mL for every
+subject dosed with Eq. 8.
+
+```{r auc-ind}
+chk_ind <- auc_mgmin(run_nca(typ_ind, ev_ind, "Eq. 8 dosing, typical value"))
+summary(chk_ind$auc)
+stopifnot(abs(median(chk_ind$auc) / 26.6 - 1) < 0.03)
+
+auc_ind <- auc_mgmin(nca_ind)
+cv <- function(x) sd(x) / mean(x)
+spread <- data.frame(
+  regimen = c("BSA dosing (1500 mg/m^2)", "Eq. 8 dosing"),
+  median_auc = c(median(auc_bsa$auc), median(auc_ind$auc)),
+  cv_pct = 100 * c(cv(auc_bsa$auc), cv(auc_ind$auc)),
+  mean_dose_mg = c(mean(cohort$dose_total), mean(cohort$dose_ind_total))
+)
+knitr::kable(spread, digits = c(0, 1, 1, 0),
+  caption = "Simulated total AUC (mg min/mL) and mean total dose by dosing strategy.")
+```
+
+Dosing with Eq. 8 centres the simulated AUC on the 26.6 mg min/mL target
+and reduces its coefficient of variation from
+`r round(spread$cv_pct[1], 1)`% to `r round(spread$cv_pct[2], 1)`%; what
+remains is the unexplained CL variability (variance 171 (mL/min)^2). Table 5
+of the paper reports a mean total dose of 2757 mg with BSA dosing and
+2859 mg with Eq. 8 in the 29 study patients; the virtual cohort gives
+`r round(spread$mean_dose_mg[1])` mg and `r round(spread$mean_dose_mg[2])` mg.
+Both means depend on the assumed creatinine clearance distribution, which
+the paper does not report: it sets the Eq. 8 dose directly, and it decides
+how many subjects fall in the 70-85 mL/min band that received the reduced
+BSA dose (`r round(100 * mean(cohort$CRCL < 85))`% of the virtual cohort
+against 6 of 29, 21%, in the study).
+
+```{r auc-plot, fig.cap = "Simulated total carboplatin AUC by dosing strategy. Dashed lines: the paper's central 75% AUC range (21.7-29.2 mg min/mL); solid line: the 26.6 mg min/mL target."}
+bind_rows(auc_bsa, auc_ind) |>
+  ggplot(aes(auc, fill = treatment)) +
+  geom_histogram(bins = 30, alpha = 0.5, position = "identity") +
+  geom_vline(xintercept = c(21.7, 29.2), linetype = "dashed") +
+  geom_vline(xintercept = 26.6) +
+  labs(x = "Total AUC (mg*min/mL)", y = "Subjects", fill = NULL)
+```
+
+## Assumptions and deviations
+
+* **Exposure-toxicity analyses not encoded.** The paper relates AUC to the
+  frequency of nephrotoxicity, ototoxicity and peripheral neurotoxicity in
+  five AUC groups (Figure 3) and to a summed WHO toxicity score (Figure 4,
+  Pearson r = 0.77). These are exploratory analyses ("no further
+  statistical analysis was performed") without estimated model parameters,
+  so they are not part of the packaged model; the target AUC of
+  26.6 mg min/mL they motivate is used above.
+* **Linear parameterisation kept.** CL, Vc, k12 and k21 are on the linear
+  scale with additive normal random effects, as fitted in P-Pharm. The CL and
+  k12 intercepts are negative, so a log-scale encoding is not possible, and
+  converting the additive variances to log-normal ones would change the
+  model. For the same reason `k21` is a bare linear-scale parameter rather
+  than the usual `lk21`.
+* **Residual error.** Only the basic-model residual variability (6.8%) is
+  printed; it is used for the final model as well.
+* **CL unit.** CL is reported in mL/min and the rate constants in 1/h; the
+  model converts CL to L/h internally, so model time is in hours and the
+  concentration is in ug/mL (mg/L) for doses in mg.
+* **Unreported creatinine-clearance distribution.** The mean 24-h urine
+  creatinine clearance (`r round(crcl_mean, 1)` mL/min) is back-solved from
+  the CL regression at the Table 1 mean height, and its SD (40 mL/min) from
+  the basic- and final-model CL variances, as described under "Virtual
+  cohort". The Table 2 k12 regression evaluated at the means implies a
+  somewhat lower mean, and the Table 5 mean individualised dose
+  (2859 mg) implies about 107 mL/min; the regressions were probably fitted
+  on the 26 patients with a 24-h urine collection, whose means are not
+  printed.
+* **Covariate CLCR24h.** Stored in the canonical `CRCL` column in raw
+  mL/min (not normalised to 1.73 m^2); it must be the creatinine clearance
+  measured by 24-h urine collection, not a Cockcroft-Gault estimate.
+* **Sex.** Not tabulated; the cohort is taken to be male because the paper
+  applies the male forms of the Calvert and Chatelut equations to all
+  patients.
+* **Body surface area.** The paper does not name its BSA formula; the
+  Du Bois formula is used for the protocol doses here.
+* **Figure scales.** Figure 2 population predictions reach about
+  23 ug/mL, which matches the packaged model's peaks expressed as platinum
+  rather than carboplatin (see "Population-predicted peaks"). Figure 1's
+  measured concentrations peak at about 7 ug/mL, lower than the measured
+  values of up to about 35 ug/mL in Figure 2, so the two figures cannot both
+  be on the carboplatin scale; neither figure is used as a numerical gate.
+  The total AUCs, which the paper reports in mg min/mL of carboplatin and
+  which equal dose / CL, are consistent with the packaged model.
+* **No erratum** was found for this article (Europe PMC, checked
+  2026-12-24).
