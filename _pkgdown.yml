@@ -2424,6 +2424,8 @@ navbar:
         href: articles/Li_2019_cyclosporine.html
       - text: "Cyclosporine (Liu 2019)"
         href: articles/Liu_2019_cyclosporine.html
+      - text: "Cyclosporine (Moes 2014)"
+        href: articles/Moes_2014_cyp3a_immunosuppressants.html
       - text: "Cyclosporine (Philippe 2015)"
         href: articles/Philippe_2015_cyclosporine.html
       - text: "Cyclosporine (Umpierrez 2021)"
@@ -3816,6 +3818,8 @@ navbar:
         href: articles/Itohara_2022_everolimus.html
       - text: "Everolimus (Mo 2025)"
         href: articles/Mo_2025_everolimus.html
+      - text: "Everolimus (Moes 2014)"
+        href: articles/Moes_2014_cyp3a_immunosuppressants.html
       - text: "Everolimus (Park 2023)"
         href: articles/Park_2023_everolimus.html
       - text: "Everolimus (TerHeine 2018)"
@@ -9796,6 +9800,8 @@ navbar:
         href: articles/Martial_2021_tacrolimus.html
       - text: "Tacrolimus (Miano 2024)"
         href: articles/Miano_2024_tacrolimus.html
+      - text: "Tacrolimus (Moes 2014)"
+        href: articles/Moes_2014_cyp3a_immunosuppressants.html
       - text: "Tacrolimus (Moes 2016)"
         href: articles/Moes_2016_tacrolimus.html
       - text: "Tacrolimus (Mohamed 2026)"
@@ -13628,6 +13634,7 @@ articles:
   - articles/Moein_2024_apitolisib
   - articles/Moein_2025_etrolizumab
   - articles/Moein_2026_crohns_sescd
+  - articles/Moes_2014_cyp3a_immunosuppressants
   - articles/Moes_2016_tacrolimus
   - articles/Moes_2022_tocilizumab
   - articles/Moffett_2017_antithrombin
