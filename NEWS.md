@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Strathe 2026 semaglutide ([doi:10.1111/dom.70678](https://doi.org/10.1111/dom.70678)) -- adolescents (STEP TEENS) and adults (STEP 1) with overweight or obesity.
+- Add Singh 2026 sulbactam-durlobactam hollow-fiber exposure-response and PK models ([doi:10.1128/aac.01437-25](https://doi.org/10.1128/aac.01437-25)) -- in vitro hollow fiber system of *Mycobacterium abscessus* lung disease (registers the covariates `FTMIC_SULBACTAM` / `FTMIC_DURLOBACTAM`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
