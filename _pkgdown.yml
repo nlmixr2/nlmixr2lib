@@ -692,6 +692,8 @@ navbar:
         href: articles/Birgersson_2016_artemisinin.html
       - text: "Artemisinin (Sidhu 1998)"
         href: articles/Sidhu_1998_artemisinin.html
+      - text: "Artesunate (Adehin 2026)"
+        href: articles/Adehin_2026_artesunate.html
       - text: "Artesunate (Guidi 2019)"
         href: articles/Guidi_2019_artesunate_mefloquine.html
       - text: "Artesunate (Hendriksen 2013)"
@@ -11555,6 +11557,7 @@ articles:
   - articles/Adamiszak_2025_ceftaroline
   - articles/Adamiszak_2025_fluconazole
   - articles/Adams_1998_zalcitabine
+  - articles/Adehin_2026_artesunate
   - articles/Adeojo_2024_levonorgestrel
   - articles/Adiwijaya_2017_irinotecan_liposomal
   - articles/Admiraal_2019_alemtuzumab
