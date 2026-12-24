@@ -2452,6 +2452,8 @@ navbar:
         href: articles/Liesenfeld_2013_dabigatran.html
       - text: "Dabigatran (Liu 2022)"
         href: articles/Liu_2022_dabigatran.html
+      - text: "Dabigatran (Ollier 2015)"
+        href: articles/Ollier_2015_dabigatran.html
       - text: "Dabigatran (Yang 2024)"
         href: articles/Yang_2024_dabigatran.html
       - text: "Dabigatran ECT (Liesenfeld 2006)"
@@ -13810,6 +13812,7 @@ articles:
   - articles/Oliveira_2026_antiretroviral_implant_rabbit
   - articles/Olivo_2024_methotrexate
   - articles/Olivo_2025_vancomycin
+  - articles/Ollier_2015_dabigatran
   - articles/Ollier_2015_ropivacaine
   - articles/Olmos_2019_clozapine
   - articles/OlssonGisleskog_2021_nicotine

@@ -929,6 +929,14 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Leven_2020_roscovitine.R` (founding example; `CV1 = 0.542`, `CV2 = 0.354`; the pre-systemic metabolite input shares `CV1`).
 - **Notes:** Deliberately suffixed rather than a bare `lcv`, which would read as a generic coefficient of variation (for example of a random effect) rather than as a structural input-shape parameter.
 
+### lmat_invgauss, lcv_invgauss (**canonical log-transformed mean absorption time and coefficient of variation of a single inverse-Gaussian input density**)
+- **Type:** log-transformed-pk
+- **Role:** Log of the mean absorption time `MAT` (time) and of the unitless coefficient of variation `CV` of a SINGLE inverse-Gaussian absorption input density, `IG(t) = Dose * F * sqrt(MAT / (2 * pi * CV^2 * t^3)) * exp(-(t - MAT)^2 / (2 * CV^2 * MAT * t))`, where `CV^2` is the density's relative variance of absorption time. Bare counterparts inside `model` are `mat_invgauss` / `cv_invgauss`.
+- **Source aliases:**
+  - `MAT`, `CV` -- Ollier 2015 Table II; `MAT`, `CV` -- Doodnaught 2017 Results (subcutaneous input).
+- **Example models:** `Ollier_2015_dabigatran.R` (founding example; `MAT = 1.04` h with 25% interoccasion variability and `CV = 0.329` held, a single inverse-Gaussian input delivering the whole bioavailable dabigatran dose into `central`); `Doodnaught_2017_buprenorphine_cat.R` (shipped the pair earlier, `MAT = 7.21` h, `CV = 5.46`, for the inverse-Gaussian arm of a biphasic subcutaneous input).
+- **Notes:** The unnumbered `_invgauss` suffix marks a SINGLE inverse-Gaussian input, as opposed to the numbered `lcv_invgauss1` / `lcv_invgauss2` (and `ltpeak_invgauss1` / `ldtpeak_invgauss2`), which parameterise a weighted SUM of two inverse-Gaussian densities and therefore need an index. `lmat_invgauss` parameterises the input directly by its mean absorption time, whereas the numbered family parameterises each density by its PEAK time (`ltpeak_invgauss<n>`) because that is where the source papers put the random effects; the two are related by `MAT = tpeak / (sqrt(1 + 9/4 * CV^4) - 3/2 * CV^2)` but are not interchangeable once a random effect or covariate acts on one of them. Distinct from `lmat` / `lmtt`, which are the mean absorption / transit times of TRANSIT-chain absorption models, not of an inverse-Gaussian density. Ratified by the maintainers alongside the Ollier 2015 dabigatran extraction (sidecar request-001, q2 option A), documenting names already shipped by `Doodnaught_2017_buprenorphine_cat.R`.
+
 ### logitfrel (**canonical logit-transformed release-process fraction**)
 - **Type:** log-transformed-pk
 - **Role:** Logit-scale encoding of the fraction of a dose entering the **first** process of a multi-phase release input function (unitless, bounded in (0, 1)); the remaining `1 - frel` enters the second process. Inside `model` the bare form is `frel = 1 / (1 + exp(-logitfrel_ind))` where `logitfrel_ind` collects the fixed effect, covariate shifts, and IIV on the logit scale -- so IIV is additive on the logit, not multiplicative. Collect the fixed effect and eta on their own line (`logitfrel_ind <- logitfrel + etalogitfrel`) so the term stays in a mu-referenced position; rxode2 otherwise warns that the eta defaulted to non-mu-referenced.
@@ -2050,6 +2058,13 @@ The form is valid only over the time span the source studied.
 - **Source aliases:**
   - `T1max`, `dT2max`, `CV1`, `CV2` -- Leven 2020.
 - **Example models:** `Leven_2020_roscovitine.R` (founding example).
+
+### mat_invgauss, cv_invgauss (**canonical bare single inverse-Gaussian input-density parameters**)
+- **Type:** bare-pk
+- **Role:** Bare counterparts of `lmat_invgauss` / `lcv_invgauss`: the mean absorption time (time) and the unitless coefficient of variation of a SINGLE inverse-Gaussian absorption input density. Used inside `model` after exponentiation and any random effect.
+- **Source aliases:**
+  - `MAT`, `CV` -- Ollier 2015 Table II; Doodnaught 2017.
+- **Example models:** `Ollier_2015_dabigatran.R` (founding example); `Doodnaught_2017_buprenorphine_cat.R`.
 
 ### frel (**canonical bare release-process fraction**)
 - **Type:** bare-pk
