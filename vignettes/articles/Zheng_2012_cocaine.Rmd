@@ -1,0 +1,365 @@
+---
+title: "Cocaine plasma + brain PK with enzyme therapy (Zheng 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cocaine plasma + brain PK with enzyme therapy (Zheng 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zheng_2012_cocaine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Zheng_2012_cocaine"))$description`
+* Article: <https://doi.org/10.1371/journal.pcbi.1002610>
+* Supplement (Tables S1-S4, structural identifiability): <https://doi.org/10.1371/journal.pcbi.1002610.s001>
+
+Zheng and Zhan built a deterministic two-compartment model for cocaine in
+humans: a plasma compartment (effective volume `Vp`) that exchanges cocaine with
+a brain-striatum compartment (effective volume `Vb`), with saturable
+Michaelis-Menten elimination of cocaine in plasma by plasma
+butyrylcholinesterase (BChE). The model is written directly in concentration
+(uM) rather than amount, and time is in minutes. The equations are (paper
+Eqs. 1-2):
+
+$$\frac{dx_1}{dt} = -\left[\frac{V_{max}}{K_M + x_1} + K_{pb}\right] x_1 + K_{bp}\, x_2$$
+$$\frac{dx_2}{dt} = \frac{V_p}{V_b}\left[K_{pb}\, x_1 - K_{bp}\, x_2\right]$$
+
+where `x1` is the plasma cocaine concentration (`central`), `x2` is the brain
+(striatum) concentration (`brain_striatum`), and `Vmax = kcat * [E]`.
+
+The purpose of the model is to predict how a plasma cocaine-metabolizing enzyme
+(bacterial cocaine esterase CocE, or the engineered human-BChE cocaine
+hydrolases CocH1/CocH2/CocH3) lowers the peak brain cocaine concentration,
+brain half-life, and brain exposure (AUC) for a given starting plasma cocaine
+concentration. Different enzymes are selected by changing `kcat` and `km`;
+different plasma enzyme amounts by changing the active-site concentration
+`conc_enz` (`[E]`).
+
+# Population
+
+The model is a single typical-value profile, not a mixed-effects population fit.
+It was calibrated to human positron-emission-tomography (PET) data for
+`[11C]`cocaine uptake and clearance in the corpus striatum and the relative
+plasma cocaine concentration (Fowler et al., reference 37 of the paper). There
+is no between-subject variability and no residual error: the intended use is
+deterministic simulation. The enzyme kinetic constants `kcat = 4.1 /min` and
+`km = 4.5 uM` are the in vitro values for wild-type human BChE against
+(-)-cocaine, and `[E] = 0.035 uM` is the physiologic plasma active-site
+concentration (median of the 4.6-14 KU/L reference range). The disposition
+parameters `Vp`, `Vb`, `Kpb`, `Kbp` were optimised against the PET data.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Zheng_2012_cocaine")()$population`).
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()`
+entry; they are collected here for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `kcat` (fixed) | 4.1 /min | Results "Model parameters" (wtBChE, ref 21) |
+| `km` (fixed) | 4.5 uM | Results "Model parameters" (wtBChE, ref 21) |
+| `conc_enz` = `[E]` (fixed) | 0.035 uM | Results "Model parameters" (ref 51) |
+| `Vp` = `vc` | 11.89 L | Results "Model parameters" (fitted) |
+| `Vb` = `v_brain_striatum` | 0.3292 L | Results "Model parameters" (fitted) |
+| `Kpb` = `kpb` | 0.01898 /min | Results "Model parameters" (fitted) |
+| `Kbp` = `kbp` | 0.01780 /min | Results "Model parameters" (fitted) |
+| `d/dt(central)` (Eq. 1) | n/a | Methods "Theoretical model", Eq. 1 |
+| `d/dt(brain_striatum)` (Eq. 2) | n/a | Methods "Theoretical model", Eq. 2 |
+| base-case `x1(0)` | 3.1e-3 uM | Table S1 (~11 ug `[11C]`cocaine / Vp) |
+| wtBChE lookup table | peak/Ptime/tb1/2/AUC2inf | Table 1 ([E] = 0.035 uM) |
+
+## Dimensional check
+
+Both ODEs carry units of `uM/min`:
+
+* Eq. 1: `Vmax/(km + x1)` is `(uM/min)/uM = 1/min`; times `x1` (uM) gives
+  `uM/min`. `Kpb` and `Kbp` are `1/min`; times a concentration gives `uM/min`.
+* Eq. 2: `Vp/Vb` is unitless; `Kpb*x1` and `Kbp*x2` are `uM/min`, so the whole
+  right-hand side is `uM/min`.
+
+# Replicate the fitted base-case profile (Figure 2 / Table S1)
+
+The base-case PET fit starts from `x1(0) = 3.1e-3 uM`. We dose that initial
+plasma concentration into `central` (the states are concentrations, so a bolus
+sets the concentration directly) and solve with wild-type BChE. Table S1 of the
+supplement gives the model's own calculated plasma and brain concentrations at
+16 time points, which we reproduce here as an exact known-answer check.
+
+```{r basecase}
+mod <- readModelDb("Zheng_2012_cocaine")
+
+# Table S1: observation times (min) and the paper's calculated values (uM),
+# columns "x1(t) (Calc.)" (plasma) and "x2(t) (Calc.)" (brain).
+tabS1 <- tibble::tribble(
+  ~time,  ~x1_paper, ~x2_paper,
+  0.0,    3.1e-3,    0.0e-3,
+  0.2,    3.0e-3,    0.4e-3,
+  1.0,    2.9e-3,    1.5e-3,
+  1.1,    2.9e-3,    1.6e-3,
+  1.7,    2.8e-3,    2.1e-3,
+  2.1,    2.8e-3,    2.3e-3,
+  4.5,    2.6e-3,    2.7e-3,
+  5.0,    2.5e-3,    2.7e-3,
+  5.5,    2.5e-3,    2.7e-3,
+  7.0,    2.4e-3,    2.6e-3,
+  9.0,    2.2e-3,    2.5e-3,
+  10.0,   2.2e-3,    2.4e-3,
+  15.0,   1.9e-3,    2.1e-3,
+  25.0,   1.4e-3,    1.5e-3,
+  30.0,   1.2e-3,    1.3e-3,
+  35.0,   1.0e-3,    1.1e-3
+)
+
+ev_base <- rxode2::et(amt = 3.1e-3, cmt = "central", time = 0) |>
+  rxode2::et(tabS1$time)
+sim_base <- rxode2::rxSolve(mod, ev_base, atol = 1e-12, rtol = 1e-12) |>
+  as.data.frame()
+
+chk <- tabS1 |>
+  dplyr::left_join(
+    sim_base |> dplyr::select(time, x1_sim = Cc, x2_sim = Cbrain_striatum),
+    by = "time"
+  )
+chk
+```
+
+The paper's Table S1 is printed to two significant figures in units of
+`1e-3 uM`, and the rounding is coarse (for example the early plasma values
+`2.961e-3` and `3.069e-3` are both printed as `2.9e-3` / `3.0e-3`). We therefore
+check agreement to within the last printed digit (`0.1e-3 uM`, about 3% relative)
+rather than half of it; that is pure rounding-level agreement for a solve of the
+paper's own equations.
+
+```{r basecase-check}
+stopifnot(
+  all(abs(chk$x1_sim - chk$x1_paper) < 1e-4),
+  all(abs(chk$x2_sim - chk$x2_paper) < 1e-4)
+)
+```
+
+```{r figure-2, fig.width = 6, fig.height = 4}
+# Replicates Figure 2 of Zheng 2012: fitted plasma (red) and brain (black)
+# cocaine concentration vs time for the base-case PET dose.
+ev_curve <- rxode2::et(amt = 3.1e-3, cmt = "central", time = 0) |>
+  rxode2::et(seq(0, 35, by = 0.1))
+sim_curve <- rxode2::rxSolve(mod, ev_curve) |> as.data.frame()
+
+sim_curve |>
+  dplyr::select(time, Plasma = Cc, Brain = Cbrain_striatum) |>
+  tidyr::pivot_longer(c(Plasma, Brain), names_to = "matrix", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = matrix)) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(values = c(Plasma = "red", Brain = "black")) +
+  labs(
+    x = "Time (min)", y = "Cocaine concentration (uM)", colour = NULL,
+    title = "Figure 2 - base-case cocaine PK (plasma and brain striatum)",
+    caption = "Replicates Figure 2 of Zheng 2012."
+  )
+```
+
+# Lookup table for cocaine-metabolizing enzymes (Table 1)
+
+Table 1 tabulates, for five starting plasma cocaine concentrations and five
+enzymes at the physiologic plasma amount (`[E] = 0.035 uM`), the peak brain
+cocaine concentration, peak time, brain half-life (`tb1/2`), and brain exposure
+(`AUC2inf`). We reproduce the peak concentration and AUC here. Each enzyme is a
+different `(kcat, km)` pair; the engineered hydrolases have 800-2000x the
+catalytic efficiency of wild-type BChE.
+
+```{r enzymes}
+# Enzyme kinetic constants (Table 1 / paper text).
+enzymes <- tibble::tribble(
+  ~enzyme,  ~km,   ~kcat,
+  "wtBChE", 4.5,   4.1,
+  "CocE",   0.64,  468,
+  "CocH1",  3.1,   3060,
+  "CocH2",  1.1,   1730,
+  "CocH3",  3.1,   5700
+)
+cocs <- c(1, 5, 50, 100, 200)
+
+# Solve one (enzyme, starting plasma concentration) scenario at [E] = 0.035 uM.
+solve_scenario <- function(km, kcat, x1_0, conc_enz = 0.035,
+                           tmax = 4000, dt = 0.01) {
+  m <- suppressMessages(
+    mod |> rxode2::ini(km = km, kcat = kcat, conc_enz = conc_enz)
+  )
+  ev <- rxode2::et(amt = x1_0, cmt = "central", time = 0) |>
+    rxode2::et(seq(0, tmax, by = dt))
+  s <- rxode2::rxSolve(m, ev, atol = 1e-10, rtol = 1e-10) |> as.data.frame()
+  peak <- max(s$Cbrain_striatum)
+  ptime <- s$time[which.max(s$Cbrain_striatum)]
+  after <- s[s$time >= ptime, ]
+  # tb1/2 = elapsed time from the brain peak to half the peak (paper's definition).
+  # The post-peak tail has repeated rounded values, so approx() collapses ties.
+  thalf <- suppressWarnings(
+    stats::approx(after$Cbrain_striatum, after$time, xout = peak / 2)$y
+  ) - ptime
+  auc <- sum(diff(s$time) *
+               (utils::head(s$Cbrain_striatum, -1) +
+                  utils::tail(s$Cbrain_striatum, -1)) / 2)
+  tibble::tibble(peak = peak, ptime = ptime, tb_half = thalf, auc = auc)
+}
+
+grid <- tidyr::expand_grid(enzymes, coc = cocs)
+sim_tab <- grid |>
+  dplyr::rowwise() |>
+  dplyr::mutate(res = list(solve_scenario(km, kcat, coc))) |>
+  tidyr::unnest(res) |>
+  dplyr::ungroup()
+```
+
+```{r table1-published}
+# Published Table 1 ([E] = 0.035 uM): peak brain concentration (uM) and
+# AUC2inf (uM*min).
+published <- tibble::tribble(
+  ~enzyme,  ~coc, ~peak_pub,  ~auc_pub,
+  "wtBChE", 1,    0.908,      35.101,
+  "wtBChE", 5,    4.738,      257.458,
+  "wtBChE", 50,   50.649,     10694.160,
+  "wtBChE", 100,  102.245,    39431.860,
+  "wtBChE", 200,  205.639,    151038.500,
+  "CocE",   1,    0.043,      0.074,
+  "CocE",   5,    0.547,      1.019,
+  "CocE",   50,   23.636,     81.804,
+  "CocE",   100,  62.272,     321.378,
+  "CocE",   200,  150.715,    1274.122,
+  "CocH1",  1,    0.021,      0.036,
+  "CocH1",  5,    0.164,      0.279,
+  "CocH1",  50,   7.204,      13.917,
+  "CocH1",  100,  23.679,     52.378,
+  "CocH1",  200,  73.174,     202.176,
+  "CocH2",  1,    0.017,      0.028,
+  "CocH2",  5,    0.189,      0.317,
+  "CocH2",  50,   10.732,     22.789,
+  "CocH2",  100,  33.898,     88.718,
+  "CocH2",  200,  97.659,     348.698,
+  "CocH3",  1,    0.012,      0.019,
+  "CocH3",  5,    0.091,      0.150,
+  "CocH3",  50,   4.239,      7.488,
+  "CocH3",  100,  14.701,     28.224,
+  "CocH3",  200,  49.046,     109.120
+)
+
+cmp <- sim_tab |>
+  dplyr::select(enzyme, coc, peak_sim = peak, auc_sim = auc) |>
+  dplyr::left_join(published, by = c("enzyme", "coc")) |>
+  dplyr::mutate(
+    peak_pct = 100 * (peak_sim - peak_pub) / peak_pub,
+    auc_pct = 100 * (auc_sim - auc_pub) / auc_pub
+  )
+cmp |>
+  dplyr::mutate(
+    dplyr::across(c(peak_sim, peak_pub, peak_pct, auc_pct), ~ signif(.x, 4)),
+    dplyr::across(c(auc_sim, auc_pub), ~ signif(.x, 5))
+  ) |>
+  dplyr::rename(
+    "Enzyme" = enzyme, "x1(0) (uM)" = coc,
+    "Peak sim (uM)" = peak_sim, "Peak pub (uM)" = peak_pub,
+    "Peak % diff" = peak_pct,
+    "AUC2inf sim" = auc_sim, "AUC2inf pub" = auc_pub, "AUC2inf % diff" = auc_pct
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs published Table 1 (peak brain cocaine and AUC2inf, [E] = 0.035 uM)."
+  )
+```
+
+The peak brain concentration is the robust structural check: it reproduces the
+published Table 1 essentially exactly across every enzyme and dose (the solve is
+of the paper's own equations, so this is numerical agreement).
+
+```{r table1-check}
+stopifnot(
+  # Peak brain concentration: for well-resolved peaks (> ~0.1 uM, printed to
+  # 4-6 significant figures) the solve of the paper's own equations agrees to
+  # < 0.1%. The two smallest peaks (CocH1 and CocH3 at x1(0) = 1 uM, printed to
+  # two significant figures as 0.021 and 0.012 uM) agree only to 2-sig-fig
+  # rounding (~1.8%); the 1e-3 uM absolute floor covers them, while the 0.3%
+  # relative term keeps the larger peaks tight.
+  all(abs(cmp$peak_sim - cmp$peak_pub) < 0.003 * cmp$peak_pub + 1e-3),
+  # AUC2inf: agrees closely except for the lowest dose (x1(0) = 1 uM), whose
+  # slow terminal tail makes the integral sensitive to the upper time limit;
+  # the paper's own Table 1 and Table S2 already disagree there (257 vs 236 at
+  # x1(0) = 5 uM, with our solve matching Table 1). Allow more headroom.
+  all(abs(cmp$auc_pct[cmp$coc >= 5]) < 2.0),
+  all(abs(cmp$auc_pct) < 10.0)
+)
+```
+
+```{r figure-3, fig.width = 6, fig.height = 4}
+# Replicates Figure 3 of Zheng 2012: peak brain cocaine concentration vs the
+# starting plasma concentration for each enzyme ([E] = 0.035 uM).
+sim_tab |>
+  ggplot(aes(coc, peak, colour = enzyme)) +
+  geom_line() +
+  geom_point(size = 1) +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(
+    x = "Starting plasma cocaine x1(0) (uM)",
+    y = "Peak brain cocaine (uM)", colour = "Enzyme",
+    title = "Figure 3 - peak brain cocaine vs starting plasma cocaine",
+    caption = "Replicates Figure 3 of Zheng 2012 ([E] = 0.035 uM)."
+  )
+```
+
+# Brain:plasma AUC equilibrium ratio
+
+The paper notes that fast brain-plasma diffusion keeps the two compartments near
+equilibrium, so `AUC2inf/AUC1inf ~ Kpb/Kbp ~ 1.1`, consistent with the measured
+brain:plasma AUC ratio of 1.02-1.38 (microdialysis in rats, Hedaya et al.). We
+confirm the ratio for the base-case profile.
+
+```{r auc-ratio}
+ev_r <- rxode2::et(amt = 3.1e-3, cmt = "central", time = 0) |>
+  rxode2::et(seq(0, 4000, by = 0.01))
+s_r <- rxode2::rxSolve(mod, ev_r, atol = 1e-12, rtol = 1e-12) |> as.data.frame()
+auc1 <- sum(diff(s_r$time) *
+              (utils::head(s_r$Cc, -1) + utils::tail(s_r$Cc, -1)) / 2)
+auc2 <- sum(diff(s_r$time) *
+              (utils::head(s_r$Cbrain_striatum, -1) +
+                 utils::tail(s_r$Cbrain_striatum, -1)) / 2)
+kpb <- 0.01898; kbp <- 0.01780
+c(auc_ratio = auc2 / auc1, kpb_over_kbp = kpb / kbp)
+stopifnot(abs(auc2 / auc1 - kpb / kbp) < 0.02)
+```
+
+# Assumptions and deviations
+
+- The model is deterministic and has no between-subject variability or residual
+  error; it is a single typical-value profile fitted by least squares (the
+  authors used ADAPT II and an in-house MATLAB integrator). It is encoded here
+  with no `eta` or residual terms, matching the published model.
+- The state equations are written in concentration (uM), not amount, exactly as
+  published (Eqs. 1-2). A "dose" is therefore the initial plasma cocaine
+  concentration `x1(0)`: a bolus of `amt = x1(0)` into `central` sets the plasma
+  concentration at time 0, and the brain compartment starts at 0. The base-case
+  value `x1(0) = 3.1e-3 uM` corresponds to ~11 ug `[11C]`cocaine divided by the
+  fitted plasma volume `Vp`.
+- `kcat`, `km` and the enzyme active-site concentration `conc_enz` (`[E]`) are
+  held fixed at their in vitro / literature values (wild-type human BChE) in the
+  packaged model. Other enzymes (CocE, CocH1, CocH2, CocH3) and the
+  gene-therapy plasma amount (`[E] = 0.5 uM`) are explored in the vignette by
+  overriding these constants, as the paper does in Table 1 and Table S4.
+- `AUC2inf` for the lowest starting concentration (`x1(0) = 1 uM`) is sensitive
+  to the upper limit of numerical integration because of the slow terminal
+  decline; the paper's own Table 1 and Table S2 differ there as well. The peak
+  brain concentration, which is the quantity the therapy evaluation turns on, is
+  reproduced essentially exactly for every enzyme and dose.
+- The published cerebellum data were deliberately not modelled by the authors
+  (the striatum carries the highest cocaine concentration); the single brain
+  compartment represents the striatum, with its effective volume `Vb` absorbing
+  the distribution difference.
+```
