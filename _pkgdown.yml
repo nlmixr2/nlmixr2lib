@@ -328,6 +328,10 @@ navbar:
         href: articles/Klein_2026_alprazolam.html
       - text: "Alteplase rat (Raigani 2017)"
         href: articles/Raigani_2017_mtpa.html
+      - text: "Alternariol pig (denHollander 2025)"
+        href: articles/denHollander_2025_alternariol_ame_pig.html
+      - text: "AlternariolMonomethylEther pig (denHollander 2025)"
+        href: articles/denHollander_2025_alternariol_ame_pig.html
       - text: "Alverine mouse (Cho 2026)"
         href: articles/Cho_2026_alverine_mouse.html
       - text: "Alvespimycin (Aregbe 2012)"
@@ -15257,6 +15261,7 @@ articles:
   - articles/deWinter_2009_mycophenolic_acid
   - articles/deWit_2016_everolimus
   - articles/deWitte_2018_morphine_rat_eeg
+  - articles/denHollander_2025_alternariol_ame_pig
   - articles/elDesoky_1997_theophylline_pediatric_asthma
   - articles/leNoble_2024_lormetazepam
   - articles/oncology_sdm_lobo_2002
