@@ -1,0 +1,335 @@
+Hu_2026_trametinib_qsp <- function() {
+  description <- "QSP (preclinical, mouse NCI-H1395 cell-derived xenograft). Class II BRAF-mutant NSCLC quantitative systems pharmacology model from Hu 2026, encoded from the authors' deposited MATLAB SimBiology model (Zenodo). A 34-state intracellular signaling network couples EGFR, FGFR1 and IGF1R receptor-tyrosine-kinase inputs through the RAS/RAF/MEK/ERK (MAPK) and PI3K/AKT/mTOR cascades (mass-action and Hill-type kinetics); class II mutant BRAF (RAS-independent dimer) drives MEK phosphorylation. Phosphorylated ERK and mTOR drive a logistic tumour-cell-number state (net growth minus death), reported as tumour volume (mm3). The MEK inhibitor trametinib is given by a two-compartment oral PK model; the intratumoural drug level is a fixed fraction (Kp 0.15) of plasma and inhibits MEK phosphorylation. Parameterised to the class II NCI-H1395 CDX scenario and reproduces the trametinib tumour-growth-inhibition curves of Figure 5F. In vivo ligand concentrations (EGF, IGF1, FGF2) are zero, so the receptor-ligand arms are quiescent and FGFR1 signals via ligand-independent autophosphorylation."
+  reference <- "Hu Y, et al. (2026). Quantitative systems pharmacology modeling of class I-III BRAF-mutant NSCLC enables subgroup treatment analysis and combination therapy design. iScience. doi:10.1016/j.isci.2026.117854. Model structure and parameter values encoded from the authors' deposited runnable MATLAB SimBiology code (Zenodo, doi:10.5281/zenodo.20852473): the full set of reactions, species fluxes and parameters is Table S1 of the supplement, and the as-run class II in-vivo values are run_BRAF_II_TGI_Trametinib.m."
+  vignette <- "Hu_2026_brafNsclc_qsp"
+
+  units <- list(
+    time = "day",
+    dosing = "nmol (amount dosed into the trametinib depot)",
+    concentration = "Cc is the trametinib plasma concentration (dose amount / Vc); tumour_vol is tumour volume in mm3; signaling species are relative protein levels (nmol/L in the authors' model, normalised arms)"
+  )
+
+  dosing <- c("depot")
+
+  population <- list(
+    species = "mouse (BALB/c nude; NCI-H1395 cell-derived xenograft)",
+    disease_state = "class II BRAF-mutant (RAS-independent dimer) non-small cell lung cancer, cell-derived xenograft",
+    n_subjects = NA_integer_,
+    dose_range = "trametinib 0.3 mg/kg oral once daily (9.75 nmol per dose in the deposited scenario); control = no drug",
+    notes = "Preclinical tumour-growth-inhibition scenario (Hu 2026 Figure 5F). The weight of a mouse was taken as ~20 g to convert mg/kg doses to amounts. Figure 5F plots tumour volume relative to its starting value (tumour_vol minus the baseline 200 mm3)."
+  )
+
+  paper_specific_compartments <- c(
+    "transit1",
+    "IGF1R",
+    "IGF1_IGF1R",
+    "IGF1_IGF1R_p",
+    "EGF_EGFR",
+    "EGF_EGFR_p",
+    "EGFR",
+    "FGFR1",
+    "FGF2_FGFR1",
+    "FGF2_FGFR1_p",
+    "FGFR1_Dimer_p",
+    "FRS2",
+    "FRS2_p",
+    "IRS1",
+    "IRS1_p",
+    "SHP2",
+    "SHP2_p",
+    "RASGTP",
+    "RASGDP",
+    "NF1_a",
+    "GAB1",
+    "GAB1_p",
+    "MEK",
+    "MEK_p",
+    "ERK",
+    "ERK_p",
+    "CRAF",
+    "CRAF_p",
+    "PI3K",
+    "PI3K_p",
+    "AKT",
+    "AKT_p",
+    "mTOR",
+    "mTOR_p",
+    "cell"
+  )
+
+  compartmentData <- list(
+    depot = list(analyte = "trametinib (gut depot)", units = "nmol", specimen = "administration site", verified = TRUE),
+    transit1 = list(
+      analyte = "trametinib (absorption transit)",
+      units = "nmol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
+    central = list(analyte = "trametinib (central)", units = "nmol", specimen = "plasma", verified = TRUE),
+    peripheral1 = list(analyte = "trametinib (peripheral)", units = "nmol", specimen = "plasma", verified = TRUE),
+    EGFR = list(analyte = "EGFR", units = "relative level", specimen = "tumor", verified = TRUE),
+    EGF_EGFR = list(analyte = "EGF:EGFR complex", units = "relative level", specimen = "tumor", verified = TRUE),
+    EGF_EGFR_p = list(
+      analyte = "phosphorylated EGF:EGFR complex",
+      units = "relative level",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    IGF1R = list(analyte = "IGF1R", units = "relative level", specimen = "tumor", verified = TRUE),
+    IGF1_IGF1R = list(analyte = "IGF1:IGF1R complex", units = "relative level", specimen = "tumor", verified = TRUE),
+    IGF1_IGF1R_p = list(
+      analyte = "phosphorylated IGF1:IGF1R complex",
+      units = "relative level",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    FGFR1 = list(analyte = "FGFR1", units = "relative level", specimen = "tumor", verified = TRUE),
+    FGF2_FGFR1 = list(analyte = "FGF2:FGFR1 complex", units = "relative level", specimen = "tumor", verified = TRUE),
+    FGF2_FGFR1_p = list(
+      analyte = "phosphorylated FGF2:FGFR1 complex",
+      units = "relative level",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    FGFR1_Dimer_p = list(
+      analyte = "autophosphorylated FGFR1 dimer",
+      units = "relative level",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    FRS2 = list(analyte = "FRS2", units = "relative level", specimen = "tumor", verified = TRUE),
+    FRS2_p = list(analyte = "phosphorylated FRS2", units = "relative level", specimen = "tumor", verified = TRUE),
+    IRS1 = list(analyte = "IRS-1", units = "relative level", specimen = "tumor", verified = TRUE),
+    IRS1_p = list(analyte = "phosphorylated IRS-1", units = "relative level", specimen = "tumor", verified = TRUE),
+    SHP2 = list(analyte = "SHP2", units = "relative level", specimen = "tumor", verified = TRUE),
+    SHP2_p = list(analyte = "phosphorylated SHP2", units = "relative level", specimen = "tumor", verified = TRUE),
+    GAB1 = list(analyte = "GAB1", units = "relative level", specimen = "tumor", verified = TRUE),
+    GAB1_p = list(analyte = "phosphorylated GAB1", units = "relative level", specimen = "tumor", verified = TRUE),
+    RASGDP = list(analyte = "RAS-GDP (inactive)", units = "relative level", specimen = "tumor", verified = TRUE),
+    RASGTP = list(analyte = "RAS-GTP (active)", units = "relative level", specimen = "tumor", verified = TRUE),
+    NF1_a = list(analyte = "active NF1", units = "relative level", specimen = "tumor", verified = TRUE),
+    CRAF = list(analyte = "CRAF", units = "relative level", specimen = "tumor", verified = TRUE),
+    CRAF_p = list(analyte = "phosphorylated CRAF", units = "relative level", specimen = "tumor", verified = TRUE),
+    MEK = list(analyte = "MEK", units = "relative level", specimen = "tumor", verified = TRUE),
+    MEK_p = list(analyte = "phosphorylated MEK", units = "relative level", specimen = "tumor", verified = TRUE),
+    ERK = list(analyte = "ERK", units = "relative level", specimen = "tumor", verified = TRUE),
+    ERK_p = list(analyte = "phosphorylated ERK", units = "relative level", specimen = "tumor", verified = TRUE),
+    PI3K = list(analyte = "PI3K", units = "relative level", specimen = "tumor", verified = TRUE),
+    PI3K_p = list(analyte = "phosphorylated PI3K", units = "relative level", specimen = "tumor", verified = TRUE),
+    AKT = list(analyte = "AKT", units = "relative level", specimen = "tumor", verified = TRUE),
+    AKT_p = list(analyte = "phosphorylated AKT", units = "relative level", specimen = "tumor", verified = TRUE),
+    mTOR = list(analyte = "mTOR", units = "relative level", specimen = "tumor", verified = TRUE),
+    mTOR_p = list(analyte = "phosphorylated mTOR", units = "relative level", specimen = "tumor", verified = TRUE),
+    cell = list(analyte = "viable tumour cell number", units = "cells", specimen = "tumor", verified = TRUE)
+  )
+
+  ini({
+    # --- IGF1R/EGFR receptor turnover and ligand binding (ligands = 0 in vivo; arms quiescent, SBML default 1 retained) ---
+    kon2 <- fixed(1); label("kon2 (L/nmol/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    Koff2 <- fixed(1); label("Koff2 (1/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    k2on <- fixed(1); label("k2on (1/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    k2off <- fixed(1); label("k2off (1/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    ks2 <- fixed(1); label("ks2 (nmol/L/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    kd2 <- fixed(1); label("kd2 (1/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    kd6p <- fixed(1); label("kd6p (1/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    ks1 <- fixed(1); label("ks1 (nmol/L/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    kd1 <- fixed(1); label("kd1 (1/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    Koff1 <- fixed(1); label("Koff1 (1/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    kon1 <- fixed(1); label("kon1 (L/nmol/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    kd1p <- fixed(1); label("kd1p (1/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    k1on <- fixed(1); label("k1on (1/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    k1off <- fixed(1); label("k1off (1/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+
+    # --- FGFR1 pathway (active in vivo via ligand-independent autophosphorylation) ---
+    kon3 <- fixed(16.646); label("kon3 (L/nmol/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    Koff3 <- fixed(257.760); label("Koff3 (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    k3on <- fixed(36.720); label("k3on (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    k3off <- fixed(19.872); label("k3off (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    kd3 <- fixed(14.4); label("kd3 (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    ks3 <- fixed((14.4*3.8)); label("ks3 (nmol/L/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    kd3p <- fixed(28.080); label("kd3p (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    k4on <- fixed(0.037); label("k4on (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    k4off <- fixed(198.72); label("k4off (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    kd4 <- fixed(28.080); label("kd4 (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    km19 <- fixed((1/1)); label("km19 (unitless)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    km31 <- fixed(1); label("km31 (unitless)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+
+    # --- FRS2 / SHP2 / IRS1 adaptors ---
+    kon_FRS2 <- fixed(36.720); label("kon_FRS2 (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    koff_FRS2 <- fixed(198.720); label("koff_FRS2 (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    kon_SHP2 <- fixed(36.72); label("kon_SHP2 (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    koff_SHP2 <- fixed(1987.2); label("koff_SHP2 (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    km2 <- fixed(1); label("km2 (unitless)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    km20 <- fixed((1/1.05)); label("km20 (unitless)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    k2 <- fixed((1/10)); label("k2 (unitless)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    kon_IRS1 <- fixed(1); label("kon_IRS1 (1/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    koff_IRS1 <- fixed(1); label("koff_IRS1 (1/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    km12 <- fixed(1); label("km12 (unitless)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+
+    # --- RAS cycling and NF1 feedback (RAS = 0 in vivo; class II drives MEK directly via BRAF_II) ---
+    kon_RAS_GDP <- fixed(1); label("kon_RAS_GDP (1/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    koff_RAS_GTP <- fixed(1); label("koff_RAS_GTP (1/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    km3 <- fixed(1); label("km3 (unitless)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    km17 <- fixed(1); label("km17 (unitless)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    k3 <- fixed(1); label("k3 (unitless)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    km4 <- fixed(1); label("km4 (unitless)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    k_nf1 <- fixed(1); label("k_nf1 (1/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    k1 <- fixed(1); label("k1 (unitless)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    n3 <- fixed(1); label("n3 (unitless)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    km8 <- fixed(1); label("km8 (unitless)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    kd7 <- fixed(1); label("kd7 (1/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+
+    # --- CRAF (class III driver; inactive in class II) ---
+    kon_CRAF <- fixed(1); label("kon_CRAF (1/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    koff_CRAF <- fixed(1); label("koff_CRAF (1/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    km21 <- fixed(1); label("km21 (unitless)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    km32 <- fixed(1); label("km32 (unitless)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+
+    # --- MEK / ERK core (class-specific) ---
+    kon_MEK <- fixed(3.67E+02); label("kon_MEK (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    koff_MEK <- fixed(5.52E+02); label("koff_MEK (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    km15 <- fixed(24.94); label("km15 (unitless)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    kon_ERK <- fixed(3.67E+02); label("kon_ERK (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    koff_ERK <- fixed(2.34E+02); label("koff_ERK (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    km7 <- fixed((1/15)); label("km7 (unitless)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    n2 <- fixed(2); label("n2 (unitless)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+
+    # --- GAB1 ---
+    kon_GAB1 <- fixed(1); label("kon_GAB1 (1/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    koff_GAB1 <- fixed(1); label("koff_GAB1 (1/day)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    km1 <- fixed(1); label("km1 (unitless)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+
+    # --- PI3K / AKT / mTOR ---
+    kon_PI3K <- fixed(36.720); label("kon_PI3K (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    koff_PI3K <- fixed(1.99E+04); label("koff_PI3K (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    km9 <- fixed((1/1)); label("km9 (unitless)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    km18 <- fixed((1/10)); label("km18 (unitless)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    k5 <- fixed((1/1)); label("k5 (unitless)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    km10 <- fixed((1/0.01)); label("km10 (unitless)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    kon_AKT <- fixed(3.67); label("kon_AKT (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    koff_AKT <- fixed(1.99E+03); label("koff_AKT (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    km11 <- fixed((1/20000)); label("km11 (unitless)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    kon_mTOR <- fixed(3.67); label("kon_mTOR (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    koff_mTOR <- fixed(1.99E+02); label("koff_mTOR (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    km13 <- fixed((1/3000)); label("km13 (unitless)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+
+    # --- Tumour growth / death (class-specific; mouse CDX calibration) ---
+    umax <- fixed(0.11); label("umax (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    dmax <- fixed(0.079); label("dmax (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    km23 <- fixed(5e-13); label("km23 (unitless)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    w1 <- fixed(0.0006); label("w1 (unitless)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    w2 <- fixed((1.5/30)); label("w2 (unitless)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    n4 <- fixed(3); label("n4 (unitless)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    maxcell <- fixed(1e+9); label("maxcell (cells)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+
+    # --- Drug-target inhibition constants km (tumour-cell drug = 0.15 x plasma); only trametinib dosed here ---
+    km24 <- fixed((1/6.5)); label("km24 (unitless)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    km25 <- fixed(1); label("km25 (unitless)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    km26 <- fixed(1); label("km26 (unitless)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    km27 <- fixed(1); label("km27 (unitless)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    km28 <- fixed(1); label("km28 (unitless)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    km29 <- fixed(1); label("km29 (unitless)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+    km30 <- fixed(1); label("km30 (unitless)") # SBML default 1 (not set in the deposited in-vivo script; term carries zero flux in this scenario)
+
+    # --- Trametinib two-compartment PK (mouse; deposited run script) ---
+    ka_tra1 <- fixed(4); label("ka_tra1 (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    ka_tra2 <- fixed(4); label("ka_tra2 (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    kcl_tra <- fixed(6000); label("kcl_tra (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    Q_tra <- fixed(0.0926); label("Q_tra (L/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    Vc <- fixed(0.001); label("Vc (L)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    Vp_tra <- fixed(0.007); label("Vp_tra (L)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+
+    # --- Mutant BRAF drivers and boundary species (constant in this scenario) ---
+    BRAF_II <- fixed(37.45); label("BRAF_II (nM)") # class II mutant BRAF level; deposited class II run script initial amount 37.45
+    BRAF_III <- fixed(0); label("BRAF_III (nM)") # class III CRAF-driver BRAF; 0 in class II (deposited script does not set it)
+    PTEN <- fixed(1); label("PTEN (nM)") # PTEN level; constant (catalyses PI3K dephosphorylation); SBML default 1
+    NF1_i <- fixed(0); label("NF1_i (nM)") # inactive NF1 pool; 0 in vivo, so ERK->NF1 feedback is off
+    EGF <- fixed(0); label("EGF (nM)") # EGF ligand; 0 in vivo (no exogenous ligand)
+    IGF1 <- fixed(0); label("IGF1 (nM)") # IGF1 ligand; 0 in vivo (no exogenous ligand)
+    FGF2 <- fixed(0); label("FGF2 (nM)") # FGF2 ligand; 0 in vivo (no exogenous ligand)
+
+    # --- Residual error (deterministic simulation model; the paper reports goodness of fit, no residual error) ---
+    addSd_tumor_vol <- fixed(0); label("Additive residual SD on tumour volume (mm^3)") # simulation-only QSP model
+  })
+
+  model({
+    # ================= Trametinib two-compartment oral PK (amount form; dose into depot) =================
+    k12 <- Q_tra / Vc
+    k21 <- Q_tra / Vp_tra
+    d/dt(depot) <- -ka_tra1 * depot
+    d/dt(transit1) <- ka_tra1 * depot - ka_tra2 * transit1
+    d/dt(central) <- ka_tra2 * transit1 - kcl_tra * central - k12 * central + k21 * peripheral1
+    d/dt(peripheral1) <- k12 * central - k21 * peripheral1
+    Cc <- central / Vc
+
+    # ================= Intratumoural drug levels (Kp = 0.15 x plasma; only trametinib dosed here) =================
+    trametinib_tum <- 0.15 * Cc
+    vemurafenib_tum <- 0
+    cobimetinib_tum <- 0
+    dabrafenib_tum <- 0
+    encorafenib_tum <- 0
+    ravoxertinib_tum <- 0
+    ulixertinib_tum <- 0
+    BGJ398_tum <- 0
+
+    # ================= Intracellular signaling network (Hu 2026 Table S1 reactions; class II driver) =================
+    d/dt(IGF1R) <- -(((kon2 * IGF1 * IGF1R) - (Koff2 * IGF1_IGF1R)) ) -(kd2 * IGF1R ) +(ks2 )
+    d/dt(IGF1_IGF1R) <- +(((kon2 * IGF1 * IGF1R) - (Koff2 * IGF1_IGF1R)) ) -(((k2on * IGF1_IGF1R) - (k2off * IGF1_IGF1R_p)) )
+    d/dt(IGF1_IGF1R_p) <- +(((k2on * IGF1_IGF1R) - (k2off * IGF1_IGF1R_p)) ) -(kd6p * IGF1_IGF1R_p ) -(kon_IRS1 * IRS1 * (IGF1_IGF1R_p / (km12 + IGF1_IGF1R_p)) ) +(kon_IRS1 * IRS1 * (IGF1_IGF1R_p / (km12 + IGF1_IGF1R_p)) )
+    d/dt(EGF_EGFR_p) <- -(kd1p * EGF_EGFR_p ) +(((k1on * EGF_EGFR) - (k1off * EGF_EGFR_p)) ) -(kon_GAB1 * GAB1 * (EGF_EGFR_p / (km1 + EGF_EGFR_p)) ) +(kon_GAB1 * GAB1 * (EGF_EGFR_p / (km1 + EGF_EGFR_p)) )
+    d/dt(EGF_EGFR) <- -(((k1on * EGF_EGFR) - (k1off * EGF_EGFR_p)) ) +(((kon1 * EGF * EGFR) - (Koff1 * EGF_EGFR)) )
+    d/dt(EGFR) <- +(ks1 ) -(kd1 * EGFR ) -(((kon1 * EGF * EGFR) - (Koff1 * EGF_EGFR)) )
+    d/dt(FGFR1) <- -(((kon3 * FGF2 * FGFR1) - (Koff3 * FGF2_FGFR1)) ) +(ks3 ) -(kd3 * FGFR1 ) -(k4on * FGFR1 * FGFR1 * (1 - (BGJ398_tum / (km31 + BGJ398_tum))) ) +(k4off * FGFR1_Dimer_p )
+    d/dt(FGF2_FGFR1) <- +(((kon3 * FGF2 * FGFR1) - (Koff3 * FGF2_FGFR1)) ) -(k3on * FGF2_FGFR1 ) +(k3off * FGF2_FGFR1_p )
+    d/dt(FGF2_FGFR1_p) <- +(k3on * FGF2_FGFR1 ) -(kd3p * FGF2_FGFR1_p ) -(kon_FRS2 * FRS2 * ((FGF2_FGFR1_p + FGFR1_Dimer_p) / (km19 + FGF2_FGFR1_p + FGFR1_Dimer_p)) ) +(kon_FRS2 * FRS2 * ((FGF2_FGFR1_p + FGFR1_Dimer_p) / (km19 + FGF2_FGFR1_p + FGFR1_Dimer_p)) ) -(k3off * FGF2_FGFR1_p )
+    d/dt(FRS2) <- -(kon_FRS2 * FRS2 * ((FGF2_FGFR1_p + FGFR1_Dimer_p) / (km19 + FGF2_FGFR1_p + FGFR1_Dimer_p)) ) +(koff_FRS2 * FRS2_p )
+    d/dt(FRS2_p) <- +(kon_FRS2 * FRS2 * ((FGF2_FGFR1_p + FGFR1_Dimer_p) / (km19 + FGF2_FGFR1_p + FGFR1_Dimer_p)) ) -(kon_SHP2 * SHP2 * (((GAB1_p * km2) + (FRS2_p * km20)) / (k2 + (GAB1_p * km2) + (FRS2_p * km20))) ) +(kon_SHP2 * SHP2 * (((GAB1_p * km2) + (FRS2_p * km20)) / (k2 + (GAB1_p * km2) + (FRS2_p * km20))) ) -(koff_FRS2 * FRS2_p )
+    d/dt(IRS1_p) <- +(kon_IRS1 * IRS1 * (IGF1_IGF1R_p / (km12 + IGF1_IGF1R_p)) ) -(koff_IRS1 * IRS1_p ) -(kon_RAS_GDP * RASGDP * (((SHP2_p * km3) + (IRS1_p * km17)) / (k3 + (SHP2_p * km3) + (IRS1_p * km17))) ) +(kon_RAS_GDP * RASGDP * (((SHP2_p * km3) + (IRS1_p * km17)) / (k3 + (SHP2_p * km3) + (IRS1_p * km17))) ) -(kon_PI3K * PI3K * ((((SHP2_p ^ 1) * km9) + (IRS1_p * km18)) / (k5 + ((SHP2_p ^ 1) * km9) + (IRS1_p * km18))) ) +(kon_PI3K * PI3K * ((((SHP2_p ^ 1) * km9) + (IRS1_p * km18)) / (k5 + ((SHP2_p ^ 1) * km9) + (IRS1_p * km18))) )
+    d/dt(IRS1) <- -(kon_IRS1 * IRS1 * (IGF1_IGF1R_p / (km12 + IGF1_IGF1R_p)) ) +(koff_IRS1 * IRS1_p )
+    d/dt(SHP2) <- -(kon_SHP2 * SHP2 * (((GAB1_p * km2) + (FRS2_p * km20)) / (k2 + (GAB1_p * km2) + (FRS2_p * km20))) ) +(koff_SHP2 * SHP2_p )
+    d/dt(SHP2_p) <- +(kon_SHP2 * SHP2 * (((GAB1_p * km2) + (FRS2_p * km20)) / (k2 + (GAB1_p * km2) + (FRS2_p * km20))) ) -(koff_SHP2 * SHP2_p ) -(kon_RAS_GDP * RASGDP * (((SHP2_p * km3) + (IRS1_p * km17)) / (k3 + (SHP2_p * km3) + (IRS1_p * km17))) ) +(kon_RAS_GDP * RASGDP * (((SHP2_p * km3) + (IRS1_p * km17)) / (k3 + (SHP2_p * km3) + (IRS1_p * km17))) ) -(kon_PI3K * PI3K * ((((SHP2_p ^ 1) * km9) + (IRS1_p * km18)) / (k5 + ((SHP2_p ^ 1) * km9) + (IRS1_p * km18))) ) +(kon_PI3K * PI3K * ((((SHP2_p ^ 1) * km9) + (IRS1_p * km18)) / (k5 + ((SHP2_p ^ 1) * km9) + (IRS1_p * km18))) )
+    d/dt(RASGTP) <- -(koff_RAS_GTP * RASGTP * (1 + (NF1_a / (km4 + NF1_a))) ) +(kon_RAS_GDP * RASGDP * (((SHP2_p * km3) + (IRS1_p * km17)) / (k3 + (SHP2_p * km3) + (IRS1_p * km17))) ) -(kon_CRAF * CRAF * (BRAF_III / (km21 + BRAF_III)) * (1 + (RASGTP / (km32 + RASGTP))) ) +(kon_CRAF * CRAF * (BRAF_III / (km21 + BRAF_III)) * (1 + (RASGTP / (km32 + RASGTP))) )
+    d/dt(RASGDP) <- +(koff_RAS_GTP * RASGTP * (1 + (NF1_a / (km4 + NF1_a))) ) -(kon_RAS_GDP * RASGDP * (((SHP2_p * km3) + (IRS1_p * km17)) / (k3 + (SHP2_p * km3) + (IRS1_p * km17))) )
+    d/dt(NF1_a) <- -(koff_RAS_GTP * RASGTP * (1 + (NF1_a / (km4 + NF1_a))) ) +(koff_RAS_GTP * RASGTP * (1 + (NF1_a / (km4 + NF1_a))) ) +(k_nf1 * NF1_i * ((k1 * (ERK_p ^ n3)) / (km8 + (ERK_p ^ n3))) ) -(kd7 * NF1_a )
+    d/dt(MEK_p) <- -(koff_MEK * MEK_p ) +(kon_MEK * MEK * (BRAF_II / (km15 + BRAF_II)) * (1 - (trametinib_tum / (km24 + trametinib_tum))) * (1 - (cobimetinib_tum / (km27 + cobimetinib_tum))) * (1 - (vemurafenib_tum / (km25 + vemurafenib_tum))) * (1 - ((dabrafenib_tum ^ 1) / (km26 + (dabrafenib_tum ^ 1)))) * (1 - ((encorafenib_tum ^ 1) / (km28 + (encorafenib_tum ^ 1)))) ) -(kon_ERK * ERK * ((MEK_p ^ n2) / (km7 + (MEK_p ^ n2))) * (1 - (ravoxertinib_tum / (km29 + ravoxertinib_tum))) * (1 - (ulixertinib_tum / (km30 + ulixertinib_tum))) ) +(kon_ERK * ERK * ((MEK_p ^ n2) / (km7 + (MEK_p ^ n2))) * (1 - (ravoxertinib_tum / (km29 + ravoxertinib_tum))) * (1 - (ulixertinib_tum / (km30 + ulixertinib_tum))) )
+    d/dt(MEK) <- +(koff_MEK * MEK_p ) -(kon_MEK * MEK * (BRAF_II / (km15 + BRAF_II)) * (1 - (trametinib_tum / (km24 + trametinib_tum))) * (1 - (cobimetinib_tum / (km27 + cobimetinib_tum))) * (1 - (vemurafenib_tum / (km25 + vemurafenib_tum))) * (1 - ((dabrafenib_tum ^ 1) / (km26 + (dabrafenib_tum ^ 1)))) * (1 - ((encorafenib_tum ^ 1) / (km28 + (encorafenib_tum ^ 1)))) )
+    d/dt(ERK) <- -(kon_ERK * ERK * ((MEK_p ^ n2) / (km7 + (MEK_p ^ n2))) * (1 - (ravoxertinib_tum / (km29 + ravoxertinib_tum))) * (1 - (ulixertinib_tum / (km30 + ulixertinib_tum))) ) +(koff_ERK * ERK_p )
+    d/dt(ERK_p) <- +(kon_ERK * ERK * ((MEK_p ^ n2) / (km7 + (MEK_p ^ n2))) * (1 - (ravoxertinib_tum / (km29 + ravoxertinib_tum))) * (1 - (ulixertinib_tum / (km30 + ulixertinib_tum))) ) -(koff_ERK * ERK_p ) -(umax * (((((w1 * ERK_p) + (w2 * mTOR_p)) ^ n4) / (km23 + (((w1 * ERK_p) + (w2 * mTOR_p)) ^ n4))) + 0) * (1 - (cell / maxcell)) * cell ) +(umax * (((((w1 * ERK_p) + (w2 * mTOR_p)) ^ n4) / (km23 + (((w1 * ERK_p) + (w2 * mTOR_p)) ^ n4))) + 0) * (1 - (cell / maxcell)) * cell ) -(k_nf1 * NF1_i * ((k1 * (ERK_p ^ n3)) / (km8 + (ERK_p ^ n3))) ) +(k_nf1 * NF1_i * ((k1 * (ERK_p ^ n3)) / (km8 + (ERK_p ^ n3))) )
+    d/dt(cell) <- +(umax * (((((w1 * ERK_p) + (w2 * mTOR_p)) ^ n4) / (km23 + (((w1 * ERK_p) + (w2 * mTOR_p)) ^ n4))) + 0) * (1 - (cell / maxcell)) * cell ) -(dmax * cell )
+    d/dt(mTOR_p) <- -(umax * (((((w1 * ERK_p) + (w2 * mTOR_p)) ^ n4) / (km23 + (((w1 * ERK_p) + (w2 * mTOR_p)) ^ n4))) + 0) * (1 - (cell / maxcell)) * cell ) +(umax * (((((w1 * ERK_p) + (w2 * mTOR_p)) ^ n4) / (km23 + (((w1 * ERK_p) + (w2 * mTOR_p)) ^ n4))) + 0) * (1 - (cell / maxcell)) * cell ) -(koff_mTOR * mTOR_p ) +(kon_mTOR * mTOR * ((AKT_p ^ 2) / (km13 + (AKT_p ^ 2))) )
+    d/dt(mTOR) <- +(koff_mTOR * mTOR_p ) -(kon_mTOR * mTOR * ((AKT_p ^ 2) / (km13 + (AKT_p ^ 2))) )
+    d/dt(AKT) <- -(kon_AKT * AKT * ((PI3K_p ^ 0.5) / (km11 + (PI3K_p ^ 0.5))) ) +(koff_AKT * AKT_p )
+    d/dt(AKT_p) <- -(kon_mTOR * mTOR * ((AKT_p ^ 2) / (km13 + (AKT_p ^ 2))) ) +(kon_mTOR * mTOR * ((AKT_p ^ 2) / (km13 + (AKT_p ^ 2))) ) +(kon_AKT * AKT * ((PI3K_p ^ 0.5) / (km11 + (PI3K_p ^ 0.5))) ) -(koff_AKT * AKT_p )
+    d/dt(CRAF_p) <- -(kon_MEK * MEK * (BRAF_II / (km15 + BRAF_II)) * (1 - (trametinib_tum / (km24 + trametinib_tum))) * (1 - (cobimetinib_tum / (km27 + cobimetinib_tum))) * (1 - (vemurafenib_tum / (km25 + vemurafenib_tum))) * (1 - ((dabrafenib_tum ^ 1) / (km26 + (dabrafenib_tum ^ 1)))) * (1 - ((encorafenib_tum ^ 1) / (km28 + (encorafenib_tum ^ 1)))) ) +(kon_MEK * MEK * (BRAF_II / (km15 + BRAF_II)) * (1 - (trametinib_tum / (km24 + trametinib_tum))) * (1 - (cobimetinib_tum / (km27 + cobimetinib_tum))) * (1 - (vemurafenib_tum / (km25 + vemurafenib_tum))) * (1 - ((dabrafenib_tum ^ 1) / (km26 + (dabrafenib_tum ^ 1)))) * (1 - ((encorafenib_tum ^ 1) / (km28 + (encorafenib_tum ^ 1)))) ) +(kon_CRAF * CRAF * (BRAF_III / (km21 + BRAF_III)) * (1 + (RASGTP / (km32 + RASGTP))) ) -(koff_CRAF * CRAF_p )
+    d/dt(PI3K_p) <- -(kon_AKT * AKT * ((PI3K_p ^ 0.5) / (km11 + (PI3K_p ^ 0.5))) ) +(kon_AKT * AKT * ((PI3K_p ^ 0.5) / (km11 + (PI3K_p ^ 0.5))) ) -(koff_PI3K * PI3K_p * (PTEN / (km10 + PTEN)) ) +(kon_PI3K * PI3K * ((((SHP2_p ^ 1) * km9) + (IRS1_p * km18)) / (k5 + ((SHP2_p ^ 1) * km9) + (IRS1_p * km18))) )
+    d/dt(PI3K) <- +(koff_PI3K * PI3K_p * (PTEN / (km10 + PTEN)) ) -(kon_PI3K * PI3K * ((((SHP2_p ^ 1) * km9) + (IRS1_p * km18)) / (k5 + ((SHP2_p ^ 1) * km9) + (IRS1_p * km18))) )
+    d/dt(GAB1_p) <- -(kon_SHP2 * SHP2 * (((GAB1_p * km2) + (FRS2_p * km20)) / (k2 + (GAB1_p * km2) + (FRS2_p * km20))) ) +(kon_SHP2 * SHP2 * (((GAB1_p * km2) + (FRS2_p * km20)) / (k2 + (GAB1_p * km2) + (FRS2_p * km20))) ) +(kon_GAB1 * GAB1 * (EGF_EGFR_p / (km1 + EGF_EGFR_p)) ) -(koff_GAB1 * GAB1_p )
+    d/dt(GAB1) <- -(kon_GAB1 * GAB1 * (EGF_EGFR_p / (km1 + EGF_EGFR_p)) ) +(koff_GAB1 * GAB1_p )
+    d/dt(FGFR1_Dimer_p) <- -(kon_FRS2 * FRS2 * ((FGF2_FGFR1_p + FGFR1_Dimer_p) / (km19 + FGF2_FGFR1_p + FGFR1_Dimer_p)) ) +(kon_FRS2 * FRS2 * ((FGF2_FGFR1_p + FGFR1_Dimer_p) / (km19 + FGF2_FGFR1_p + FGFR1_Dimer_p)) ) +(k4on * FGFR1 * FGFR1 * (1 - (BGJ398_tum / (km31 + BGJ398_tum))) ) -(kd4 * FGFR1_Dimer_p ) -(k4off * FGFR1_Dimer_p )
+    d/dt(CRAF) <- -(kon_CRAF * CRAF * (BRAF_III / (km21 + BRAF_III)) * (1 + (RASGTP / (km32 + RASGTP))) ) +(koff_CRAF * CRAF_p )
+
+
+    # ================= Tumour outputs =================
+    tumor_vol <- cell / 5e8 * 1000
+    tumor_diam <- (6 * tumor_vol / pi)^(1 / 3)
+
+    # ================= Initial conditions (deposited class II NCI-H1395 scenario) =================
+    FGFR1(0) <- 3.8
+    FGFR1_Dimer_p(0) <- 0.0023
+    FRS2(0) <- 1
+    FRS2_p(0) <- 4.3e-4
+    SHP2(0) <- 1
+    SHP2_p(0) <- 7.53e-5
+    MEK(0) <- 0.7149
+    MEK_p(0) <- 0.2851
+    ERK(0) <- 0.5262
+    ERK_p(0) <- 0.4738
+    PI3K(0) <- 1
+    AKT(0) <- 1
+    mTOR(0) <- 1
+    cell(0) <- 1e8
+
+    # ================= Observations =================
+    tumor_vol ~ add(addSd_tumor_vol)
+  })
+}
