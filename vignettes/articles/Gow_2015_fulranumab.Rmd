@@ -1,0 +1,402 @@
+---
+title: "Fulranumab (AMG 403) in healthy volunteers and knee osteoarthritis (Gow 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fulranumab (AMG 403) in healthy volunteers and knee osteoarthritis (Gow 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+PKNCA::PKNCA.options(progress = FALSE)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Gow_2015_fulranumab"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Gow_2015_fulranumab"))$description`
+* Article: [Arthritis Res Ther. 2015;17:282](https://doi.org/10.1186/s13075-015-0797-9)
+  (open access, PMC4599327). The only supplementary file lists the ethics
+  committees; it holds no model code or parameter table. No erratum was found
+  (Europe PMC search, 2026-12-24).
+
+AMG 403 is the Amgen development code of fulranumab, a fully human anti-nerve
+growth factor IgG2 monoclonal antibody (Discussion: "AMG 403 (now
+fulranumab)").
+
+# Population
+
+Gow 2015 pooled the individual PK data from two phase I, randomized,
+placebo-controlled, double-blind studies:
+
+* **Single-ascending dose** in healthy volunteers aged 18-55 years: a single
+  1, 3, 10 or 30 mg dose as a 1-hour IV infusion, or 10 or 30 mg SC, with
+  follow-up to day 49 (1 and 3 mg) or day 91 (10 and 30 mg).
+* **Multiple-ascending dose** in adults aged 18-65 years with knee
+  osteoarthritis (VAS pain >= 30 mm): 3, 10 or 20 mg SC every 4 weeks for four
+  doses, with follow-up to about day 211. Three subjects in the 20-mg group did
+  not receive the fourth dose because a protocol stopping rule was triggered.
+
+Forty-eight AMG 403-treated subjects contributed to the population PK
+analysis (Fig. 3c: 30 healthy volunteers and 18 knee OA patients). Mean
+weight was 71-83 kg by healthy-volunteer arm and 93-112 kg by knee-OA arm
+(Table 1); the covariate analysis spanned 57.0-124.5 kg. Across both studies
+77% of subjects were male and all but three were Caucasian.
+
+The same information is available programmatically via
+`readModelDb("Gow_2015_fulranumab")$population`.
+
+# Source trace
+
+The paper prints no parameter table. Every value is in the Results section
+"Population pharmacokinetic modeling with exploratory covariate analysis".
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure: 2-compartment, first-order SC absorption, SC bioavailability, linear elimination | -- | Methods 'Population PK modeling with covariate analysis'; Results; Fig. 2 caption |
+| ka (1/day) | 0.175 | Results 'ka = 0.175 day-1' |
+| CL (L/day) | 0.254 | Results 'CL = 0.254 L/day' |
+| Vc (L) | 3.89 | Results 'Vc = 3.89 L' |
+| Vp (L) | 2.92 | Results 'Vp = 2.92 L' |
+| Q (L/day) | 0.784 | Results 'Q = 0.784 L/day' |
+| F, SC (fraction) | 0.736 | Results 'F = 73.6 %' |
+| BSV on ka | 82% (omega^2 = 0.5143) | Results 'except for ka (82 %)' |
+| BSV on CL, Vc, Vp, Q | 31-34%; 32.5% used (omega^2 = 0.1004) | Results 'BSV for each parameter was 31 % to 34 %' |
+| BSV on F | 31-34%; not encoded | see Assumptions |
+| Covariates (weight on CL and Vc; knee OA and ADA on CL) | tested, none retained | Results; Fig. 3 |
+| Residual error | not reported; `propSd` fixed to 0 | -- |
+
+# Virtual cohort and simulation
+
+The model carries no covariates, so a virtual subject is defined by its dose
+and route alone. Each of the nine dose groups in Fig. 2 is simulated with 40
+subjects. IV doses are 1-hour infusions. The knee-OA groups all receive four
+SC doses on days 0, 28, 56 and 84 (see Assumptions for the 20-mg group).
+
+```{r simulate}
+mod <- rxode2::rxode2(readModelDb("Gow_2015_fulranumab"))
+n_per_arm <- 40
+
+arms <- tibble::tribble(
+  ~treatment,          ~route, ~dose, ~ndose, ~tend,
+  "1 mg IV (HV)",      "IV",   1,     1,      49,
+  "3 mg IV (HV)",      "IV",   3,     1,      49,
+  "10 mg IV (HV)",     "IV",   10,    1,      91,
+  "10 mg SC (HV)",     "SC",   10,    1,      91,
+  "30 mg IV (HV)",     "IV",   30,    1,      91,
+  "30 mg SC (HV)",     "SC",   30,    1,      91,
+  "3 mg SC Q4W (OA)",  "SC",   3,     4,      210,
+  "10 mg SC Q4W (OA)", "SC",   10,    4,      210,
+  "20 mg SC Q4W (OA)", "SC",   20,    4,      210
+)
+
+make_arm <- function(i, n = n_per_arm, step = 1) {
+  a <- arms[i, ]
+  id <- (i - 1) * n + seq_len(n)
+  dose_times <- 28 * (seq_len(a$ndose) - 1)
+  obs_times <- sort(unique(c(
+    seq(0, a$tend, by = step),
+    seq(0, 1, by = 1 / 24),
+    dose_times + 1 / 24
+  )))
+  obs_times <- obs_times[obs_times <= a$tend]
+  doses <- tidyr::crossing(id = id, time = dose_times) |>
+    mutate(
+      evid = 1L,
+      cmt = if (a$route == "SC") "depot" else "central",
+      amt = a$dose,
+      rate = if (a$route == "SC") 0 else a$dose * 24
+    )
+  obs <- tidyr::crossing(id = id, time = obs_times) |>
+    mutate(evid = 0L, cmt = "central", amt = 0, rate = 0)
+  bind_rows(doses, obs) |>
+    mutate(treatment = a$treatment) |>
+    arrange(id, time, desc(evid))
+}
+events <- bind_rows(lapply(seq_len(nrow(arms)), make_arm))
+
+rxode2::rxSetSeed(20151009)
+sim <- rxode2::rxSolve(mod, events, keep = "treatment",
+                       returnType = "data.frame") |>
+  mutate(treatment = factor(treatment, levels = arms$treatment))
+
+# Typical-value (no IIV) solve of the same design, one subject per arm, on a
+# finer grid (used for the trapezoidal AUC identity below).
+events_tv <- bind_rows(lapply(seq_len(nrow(arms)), make_arm, n = 1, step = 0.25))
+sim_tv <- rxode2::rxSolve(rxode2::zeroRe(mod), events_tv, keep = "treatment",
+                          returnType = "data.frame") |>
+  mutate(treatment = factor(treatment, levels = arms$treatment))
+```
+
+## Visual predictive check (Figure 2)
+
+```{r fig2, fig.height = 7, fig.cap = "Replicates Figure 2 of Gow 2015: simulated median (line) and 80% prediction interval (shaded) by dose group. The observed concentrations of the paper are not reproduced here."}
+vpc <- sim |>
+  filter(time > 0) |>
+  group_by(treatment, time) |>
+  summarise(
+    med = median(Cc), lo = quantile(Cc, 0.1), hi = quantile(Cc, 0.9),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey75") +
+  geom_line() +
+  scale_y_log10(limits = c(1e-3, 10)) +
+  facet_wrap(~treatment, scales = "free_x") +
+  labs(x = "Time (day)", y = "AMG 403 (ug/mL)")
+```
+
+The paper's VPC median lines can be read off Fig. 2 at a few landmarks. The
+readings below are approximate (log axis, by eye) and are compared with the
+typical-value solve, which is the model's median prediction.
+
+```{r fig2-check}
+fig2_read <- tibble::tribble(
+  ~treatment,      ~time, ~fig2_median,
+  "1 mg IV (HV)",  49,    0.025,
+  "3 mg IV (HV)",  49,    0.07,
+  "10 mg IV (HV)", 91,    0.06,
+  "30 mg IV (HV)", 91,    0.2,
+  "10 mg SC (HV)", 7,     0.65,
+  "30 mg SC (HV)", 7,     2
+)
+fig2_cmp <- fig2_read |>
+  left_join(
+    sim_tv |> mutate(treatment = as.character(treatment)) |>
+      select(treatment, time, Cc),
+    by = c("treatment", "time")
+  ) |>
+  mutate(ratio = Cc / fig2_median)
+fig2_cmp |>
+  mutate(Cc = signif(Cc, 3), ratio = round(ratio, 2)) |>
+  rename(
+    "Dose group" = treatment, "Time (day)" = time,
+    "Fig. 2 median, read by eye (ug/mL)" = fig2_median,
+    "Typical-value prediction (ug/mL)" = Cc, "Ratio" = ratio
+  ) |>
+  knitr::kable(caption = "Typical-value prediction vs the VPC median of Gow 2015 Fig. 2 at landmark times.")
+# Deterministic solve against approximate figure readings: a mis-transcribed
+# CL, V or F moves these by far more than the reading error.
+stopifnot(nrow(fig2_cmp) == 6, !anyNA(fig2_cmp$Cc), all(abs(log(fig2_cmp$ratio)) < log(1.4)))
+```
+
+## Mean profiles (Figure 1)
+
+```{r fig1, fig.cap = "Replicates Figure 1 of Gow 2015: simulated mean concentration by dose group (A: single dose in healthy volunteers; B: Q4W SC in knee OA)."}
+mean_prof <- sim |>
+  filter(time > 0) |>
+  group_by(treatment, time) |>
+  summarise(Cc = mean(Cc), .groups = "drop") |>
+  mutate(panel = ifelse(grepl("OA", treatment), "B: knee OA, Q4W SC",
+                        "A: healthy volunteers, single dose"))
+ggplot(mean_prof, aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  scale_y_log10(limits = c(0.01, 10)) +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(x = "Time (day)", y = "AMG 403 (ug/mL)", colour = NULL)
+```
+
+# PKNCA validation
+
+Single-dose groups: NCA from 0 to infinity. Knee-OA groups: NCA over the
+first (days 0-28) and fourth (days 84-112) dosing intervals.
+
+```{r pknca}
+conc_df <- sim |>
+  filter(!is.na(Cc)) |>
+  mutate(treatment = as.character(treatment)) |>
+  select(id, time, Cc, treatment)
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+sd_arms <- arms |> filter(ndose == 1)
+md_arms <- arms |> filter(ndose == 4)
+intervals <- bind_rows(
+  sd_arms |>
+    transmute(treatment, start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+              aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE),
+  md_arms |> transmute(treatment, start = 0, end = 28, cmax = TRUE, tmax = TRUE,
+                       auclast = TRUE),
+  md_arms |> transmute(treatment, start = 84, end = 112, cmax = TRUE, tmax = TRUE,
+                       auclast = TRUE)
+) |>
+  mutate(across(where(is.logical), ~ tidyr::replace_na(.x, FALSE)))
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                      intervals = as.data.frame(intervals)))
+nca_res <- as.data.frame(nca$result)
+stopifnot(!anyNA(nca_res$PPORRES[nca_res$PPTESTCD %in% c("cmax", "auclast", "aucinf.obs")]))
+```
+
+## Comparison against the published NCA
+
+The paper reports the non-compartmental results only as ranges across dose
+groups (Results, Pharmacokinetics): mean CL 0.232-0.329 L/day and mean
+half-life 19.6-25.8 days after a single dose, mean SC bioavailability
+77.0-88.5%, a 1.8- to 2.4-fold increase in AUC0-t from the first to the
+fourth dose, and median Tmax of 7.5-9.0 days after the fourth dose. Per-group
+values are not printed, so the simulated group means and medians are compared
+with these ranges rather than group by group.
+
+```{r nca-compare}
+sd_res <- nca_res |>
+  filter(treatment %in% sd_arms$treatment)
+cl_iv <- sd_res |>
+  filter(PPTESTCD == "cl.obs", grepl("IV", treatment)) |>
+  group_by(treatment) |>
+  summarise(value = mean(PPORRES), .groups = "drop")
+hl <- sd_res |>
+  filter(PPTESTCD == "half.life") |>
+  group_by(treatment) |>
+  summarise(value = mean(PPORRES, na.rm = TRUE), .groups = "drop")
+auc_sd <- sd_res |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  group_by(treatment) |>
+  summarise(auc = mean(PPORRES), .groups = "drop") |>
+  left_join(arms |> select(treatment, route, dose), by = "treatment")
+f_ratio <- auc_sd |>
+  filter(dose %in% c(10, 30)) |>
+  select(route, dose, auc) |>
+  pivot_wider(names_from = route, values_from = auc) |>
+  mutate(value = 100 * SC / IV)
+
+md_res <- nca_res |>
+  filter(treatment %in% md_arms$treatment) |>
+  select(id, treatment, start, PPTESTCD, PPORRES)
+acc <- md_res |>
+  filter(PPTESTCD == "auclast") |>
+  pivot_wider(names_from = start, values_from = PPORRES, names_prefix = "auc") |>
+  mutate(ratio = auc84 / auc0) |>
+  group_by(treatment) |>
+  summarise(value = mean(ratio), .groups = "drop")
+tmax4 <- md_res |>
+  filter(PPTESTCD == "tmax", start == 84) |>
+  group_by(treatment) |>
+  summarise(value = median(PPORRES), .groups = "drop") # tmax is relative to the interval start
+
+range_tbl <- bind_rows(
+  tibble(quantity = "CL, IV groups (L/day; mean)", lo = 0.232, hi = 0.329,
+         sim_lo = min(cl_iv$value), sim_hi = max(cl_iv$value)),
+  tibble(quantity = "Terminal half-life, single dose (day; mean)", lo = 19.6, hi = 25.8,
+         sim_lo = min(hl$value), sim_hi = max(hl$value)),
+  tibble(quantity = "SC bioavailability, AUC ratio of group means (%)", lo = 77.0, hi = 88.5,
+         sim_lo = min(f_ratio$value), sim_hi = max(f_ratio$value)),
+  tibble(quantity = "Accumulation, AUC dose 4 / dose 1 (mean)", lo = 1.8, hi = 2.4,
+         sim_lo = min(acc$value), sim_hi = max(acc$value)),
+  tibble(quantity = "Tmax after dose 4 (day; median)", lo = 7.5, hi = 9.0,
+         sim_lo = min(tmax4$value), sim_hi = max(tmax4$value))
+)
+range_tbl |>
+  mutate(
+    published = paste(lo, "-", hi),
+    simulated = paste(signif(sim_lo, 3), "-", signif(sim_hi, 3))
+  ) |>
+  select(quantity, published, simulated) |>
+  rename("NCA parameter" = quantity, "Published range across groups" = published,
+         "Simulated range across groups" = simulated) |>
+  knitr::kable(caption = "Simulated group-level NCA vs the ranges reported in the Results of Gow 2015.")
+```
+
+CL and half-life fall inside the published ranges. The other three rows are
+discussed below; none of them is a transcription problem.
+
+* **SC bioavailability.** The model's F is 73.6%, below the 77.0-88.5% the
+  NCA gives. The NCA value is a ratio of group-mean AUCs from different
+  subjects (five or six per group), so it carries the between-group
+  differences in CL as well as F; the population estimate pools every subject.
+* **Accumulation.** The typical subject (19.8-day terminal half-life,
+  28-day interval) accumulates AUC 1.74-fold over the dosing interval, just
+  below the published 1.8-2.4; the simulated group means, which include
+  between-subject variability, lie in the lower part of the published range.
+  The observed ratio uses AUC0-t, whose end time after the fourth dose is not
+  stated and may be longer than the dosing interval.
+* **Tmax after the fourth dose.** The observed median of 7.5-9.0 days is
+  read at the study's sampling times; the simulated median comes from a
+  daily grid and sits about one to two days earlier. With ka = 0.175/day
+  the typical-value Tmax after the first dose is about 8.5 days, inside the
+  published range.
+
+```{r nca-check}
+# Closed-form terminal half-life of the typical subject: a mis-transcribed CL,
+# Q or volume moves it out of the published range.
+p <- c(cl = 0.254, vc = 3.89, vp = 2.92, q = 0.784)
+k10 <- p[["cl"]] / p[["vc"]]
+k12 <- p[["q"]] / p[["vc"]]
+k21 <- p[["q"]] / p[["vp"]]
+s <- k10 + k12 + k21
+beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+thalf_tv <- log(2) / beta
+thalf_tv
+stopifnot(thalf_tv > 19.6, thalf_tv < 25.8)
+
+# Typical-value AUC(0, inf) after an IV dose is Dose / CL exactly.
+auc_tv <- sim_tv |>
+  filter(treatment == "30 mg IV (HV)") |>
+  summarise(auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2))
+auc_tail <- sim_tv |>
+  filter(treatment == "30 mg IV (HV)", time == 91) |>
+  pull(Cc) / beta
+stopifnot(abs((auc_tv$auc + auc_tail) / (30 / 0.254) - 1) < 0.01)
+
+# Typical-value accumulation over the dosing interval and first-dose Tmax for
+# the Q4W SC regimen (the figures quoted in the text above).
+tv_md <- sim_tv |> filter(treatment == "10 mg SC Q4W (OA)")
+auc_window <- function(d, a, b) {
+  x <- d[d$time >= a & d$time <= b, ]
+  sum(diff(x$time) * (head(x$Cc, -1) + tail(x$Cc, -1)) / 2)
+}
+acc_tv <- auc_window(tv_md, 84, 112) / auc_window(tv_md, 0, 28)
+first <- tv_md[tv_md$time <= 28, ]
+tmax1_tv <- first$time[which.max(first$Cc)]
+c(accumulation = acc_tv, tmax_first_dose = tmax1_tv)
+stopifnot(abs(acc_tv - 1.74) < 0.02, tmax1_tv >= 8, tmax1_tv <= 9)
+
+# Cohort group means and medians: robust to which subjects land in the tails.
+stopifnot(
+  all(cl_iv$value > 0.232 * 0.95 & cl_iv$value < 0.329 * 1.05),
+  median(hl$value) > 19.6 * 0.95, median(hl$value) < 25.8 * 1.05,
+  all(abs(f_ratio$value - 73.6) < 15),
+  median(acc$value) > 1.5, median(acc$value) < 2.4
+)
+```
+
+# Assumptions and deviations
+
+* **Between-subject variability on CL, Vc, Vp and Q.** The Results give only
+  the range "31 % to 34 %" for every parameter except ka. Each of the four is
+  set to the 32.5% midpoint of the printed range; the error is at most 1.5
+  percentage points of CV. BSV is read as a log-normal CV, so
+  omega^2 = log(1 + CV^2). No covariances are reported and the OMEGA matrix is
+  diagonal.
+* **Between-subject variability on ka.** 82%, omega^2 = log(1 + 0.82^2) =
+  0.5143. If the paper's percentages were sqrt(omega^2) instead, omega^2 would
+  be 0.672 for ka and 0.106 for the others.
+* **Between-subject variability on F.** The paper says BSV was estimated for
+  "each parameter", which includes F, but does not state whether it was on the
+  log or logit scale. A log-normal 32.5% BSV on F = 0.736 would give F > 1 in
+  about one subject in six, so the F variability is not encoded and every
+  subject has F = 0.736. SC simulations therefore understate the spread of
+  exposure slightly.
+* **Residual error.** Not reported. `propSd` is fixed to 0, so simulated
+  concentrations are individual predictions without measurement error, and
+  the prediction intervals in the Fig. 2 replicate are narrower than the
+  paper's.
+* **Covariates.** Weight (on CL and Vc), knee-OA diagnosis and binding ADA
+  (each on CL) were tested and none was retained; they are listed in
+  `covariatesDataExcluded`.
+* **20-mg Q4W group.** Three of the six subjects did not receive the fourth
+  dose; the simulation gives all subjects four doses.
+* **IV infusion.** One hour, as stated in the Methods.
+* **Figure readings.** The Fig. 2 landmark values were read by eye from the
+  published log-scale figure and are approximate; the check allows a 1.4-fold
+  difference.
