@@ -4851,7 +4851,7 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Source aliases:**
   - `TOLmax_slope`, `TOLmax1`, `TOLmax2` -- Seo 2026 Table 5 and Supplementary Material S4 (on Slope, Emax and EC50 respectively).
 - **Example models:** `Seo_2026_efpeglenatide_nv_obesity.R` (`tolmax_slope = 0.996`), `Seo_2026_efpeglenatide_nv_total.R` (`tolmax_emax = 0.829`, `tolmax_ec50 = 0.996`).
-- **Notes:** `<target>` is the bare name of the parameter the tolerance acts on (`slope`, `emax`, `ec50`). The exposure midpoint is `lauc50` (cumulative AUC). Distinct from `ktol`, a tolerance-pool RATE constant, and from `emax` / `imax`, which are drug-effect magnitudes rather than a fractional modifier of another parameter.
+- **Notes:** `<target>` is the bare name of the parameter the tolerance acts on (`slope`, `emax`, `ec50`). The exposure midpoint is `lauc50` (cumulative AUC). Distinct from `ktol`, a tolerance-pool RATE constant, and from `emax` / `imax`, which are drug-effect magnitudes rather than a fractional modifier of another parameter. Ratified 2026-12-24 with the Seo 2026 extraction.
 
 ### lcc_offset, cc_offset (**canonical concentration offset inside a log-linear concentration effect**)
 - **Type:** paper-named-param
@@ -4859,7 +4859,7 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Source aliases:**
   - `Intercept` / `theta_Intercept` -- Seo 2026 Table 5 ('Intercept of concentration effect', ng/mL).
 - **Example models:** `Seo_2026_efpeglenatide_nv_obesity.R` (0.634 ng/mL).
-- **Notes:** Not an intercept on the effect scale despite the source's name: at `Cc = 0` the effect is `slope * log(cc_offset)`, which is nonzero unless `cc_offset = 1`. A model that fixes the offset at 1 (`log(Cc + 1)`, as in `Snelder_2020_finerenone_potassium.R`) writes the constant inline and does not need this parameter.
+- **Notes:** Not an intercept on the effect scale despite the source's name: at `Cc = 0` the effect is `slope * log(cc_offset)`, which is nonzero unless `cc_offset = 1`. A model that fixes the offset at 1 (`log(Cc + 1)`, as in `Snelder_2020_finerenone_potassium.R`) writes the constant inline and does not need this parameter. Ratified 2026-12-24 with the Seo 2026 extraction.
 
 ### kdam, krep_clear, krep_deg, krapa (**canonical damage-repair aging-layer rate constants**)
 - **Type:** paper-named-param
