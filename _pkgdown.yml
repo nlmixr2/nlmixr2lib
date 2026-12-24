@@ -2238,12 +2238,16 @@ navbar:
         href: articles/Nijstad_2021_clofarabine.html
       - text: "Clofazimine (Abdelwahab 2020)"
         href: articles/Abdelwahab_2020_clofazimine.html
+      - text: "Clofazimine (Hughes 2025)"
+        href: articles/Hughes_2025_clofazimine.html
       - text: "Clofazimine (Stemkens 2024)"
         href: articles/Stemkens_2024_clofazimine.html
       - text: "Clofazimine (Upton 2025)"
         href: articles/Upton_2025_cycloserine_clofazimine.html
       - text: "Clofazimine (Zhang 2024)"
         href: articles/Zhang_2024_clofazimine.html
+      - text: "Clofazimine QTcF (Hughes 2025)"
+        href: articles/Hughes_2025_clofazimine.html
       - text: "Clomethiazole (Zingmark 2003)"
         href: articles/Zingmark_2003_clomethiazole.html
       - text: "Clonazepam (Kruizinga 2022)"
@@ -12792,6 +12796,7 @@ articles:
   - articles/Hughes_2022_brepocitinib
   - articles/Hughes_2023_chemotherapy_gcsf_anc
   - articles/Hughes_2024_vancomycin
+  - articles/Hughes_2025_clofazimine
   - articles/Hughes_2025_ervogastat_clesacostat
   - articles/Huh_2021_sorafenib
   - articles/Huh_2024_ritlecitinib
