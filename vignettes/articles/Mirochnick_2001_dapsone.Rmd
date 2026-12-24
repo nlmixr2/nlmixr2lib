@@ -430,22 +430,39 @@ standard curve (Methods), so it was never observed directly.
 
 # Assumptions and deviations
 
-* **Covariate combining rule on CL/F (not printed).** The Table III
-  footnote defines theta4, theta5 and theta6 as the increase in CL/F for
-  children taking rifabutin, for Black children and for children younger
-  than 2 years, but the CL/F equation itself is not printed anywhere in the
-  paper. The packaged model multiplies the three `(1 + theta)` factors, the
-  usual NONMEM parameterisation. An additive form,
-  `1 + theta4 * RIF + theta5 * BLACK + theta6 * AGE<2`, gives identical
-  values for children with at most one of the three characteristics and
-  values 8-21% lower when two or three are present (see the covariate table
-  above). No figure or table in the paper separates the two.
-* **IIV scale.** The paper models interpatient variability with a "constant
-  coefficient of variation" and reports %CV without confidence intervals.
-  In NONMEM's constant-CV model the CV is the standard deviation of eta, so
-  the packaged variances are `(CV/100)^2` (0.2430 for CL/F, 0.0888 for V/F)
-  rather than `log(1 + CV^2)` (0.2183 and 0.0851). The random effects are
-  exponential (log-normal) in the packaged model.
+* **Covariate combining rule on CL/F (not printed).**
+  *What the source prints:* Table III gives theta4 = 49.6%, theta5 = 38.6%
+  and theta6 = 38.0% under CL/F, and its footnote reads "CL/F modeled as
+  follows: theta4, increase in CL/F for children taking rifabutin; theta5,
+  increase in CL/F for black children; theta6, increase in CL/F for children
+  younger than 2 years old." The equation that should follow "as follows" is
+  not printed there or anywhere else in the paper.
+  *Encoded reading:* the product of the three factors,
+  `CL/F = theta2 * WT * (1 + theta4 * RIF) * (1 + theta5 * BLACK) * (1 + theta6 * AGE<2)`,
+  the standard NONMEM proportional-factor structure.
+  *Rejected alternative:* the additive sum
+  `CL/F = theta2 * WT * (1 + theta4 * RIF + theta5 * BLACK + theta6 * AGE<2)`.
+  Both readings give the same CL/F for children with none or one of the
+  characteristics. With two or three, the additive reading gives lower
+  CL/F: Black and under 2 years 1.766 vs 1.913 times the reference (-7.7%),
+  rifabutin and Black 1.882 vs 2.074 (-9.2%), rifabutin and under 2 years
+  1.876 vs 2.065 (-9.1%), all three 2.262 vs 2.861 (-21%); see the covariate
+  table above. No figure or table in the paper separates the two (Figure 2
+  shows individual empirical Bayes CL/F with 49% interindividual
+  variability; Table IV does not give the covariate mix of each arm).
+  Only the authors can settle this, and a query asking for the equation
+  has been recorded for them.
+* **IIV scale.** *What the source prints:* "Interpatient variability for
+  CL/F and V/F were modeled with a constant coefficient of variation"
+  (Results), with 49.3 %CV (CL/F) and 29.8 %CV (V/F) in Table III and no
+  confidence intervals. *Encoded reading:* in NONMEM's constant-CV model,
+  `P = TVP * (1 + eta)`, the CV is the standard deviation of eta, so the
+  printed %CV is `100 * omega` and the packaged variances are `(CV/100)^2`:
+  0.2430 for CL/F and 0.0888 for V/F, with the random effects encoded as
+  exponential (log-normal), which matches `1 + eta` to first order. The same
+  reading is used for `Gatti_1996_dapsone`. *Rejected alternative:* the
+  exact log-normal conversion `log(1 + CV^2)` would give 0.2183 and 0.0851,
+  about 10% and 4% smaller variances.
 * **Residual error.** The combined model is encoded as
   `add(addSd) + prop(propSd)` with the Table III proportional %CV read as
   the proportional standard deviation and the additive value (printed in
@@ -460,5 +477,8 @@ standard curve (Methods), so it was never observed directly.
   the Table I medians and ranges using growth-chart medians, and the
   covariates are drawn independently; the paper gives no joint
   distribution.
-* **Errata.** No erratum or correction for this article was found in a
-  literature search on 2026-12-24.
+* **Errata.** Checked on 2026-12-24: the PubMed record (PMID 11452241)
+  carries no erratum, correction or retraction link, and the abstract's
+  CL/F 0.0283 L/kg/h, V/F 1.40 L/kg, Ka 2.66 1/h and the 50%, 39% and 38%
+  covariate effects agree with Table III. A web search found no correction
+  notice either. The Table III values are used as printed.
