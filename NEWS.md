@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Matsuki 2025 vancomycin nephrotoxicity exposure-safety models ([doi:10.1186/s40780-025-00416-7](https://doi.org/10.1186/s40780-025-00416-7)) -- Japanese adult inpatients.
+- Add Casanova 2025 eribulin ([doi:10.1016/j.esmoop.2024.104129](https://doi.org/10.1016/j.esmoop.2024.104129)) -- pooled pediatric (relapsed/refractory solid tumors and sarcomas) and adult (soft tissue sarcoma and advanced solid tumors) cancer patients.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
