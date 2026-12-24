@@ -4256,6 +4256,14 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** IDR / TGI template family.
 - **Notes:** Codified 2026-05-28 per the naming audit (replaces the five legacy names listed above).
 
+### rbase_slope (**canonical bare linear time slope of a baseline concentration**)
+- **Type:** paper-named-param
+- **Role:** Rate of change per unit time of an additive baseline (background) concentration that is modelled as a straight line in time, `rbase + rbase_slope * (t - t_ref)`, where `rbase` is the level at the reference time `t_ref`. Units are concentration per time. Kept on the bare scale because the slope can take either sign; IIV is additive (`etarbase_slope`). Covariate effects follow the `e_<cov>_rbase_slope` grammar.
+- **Source aliases:**
+  - `a` -- Goudie 2015 'accumulation rate' of residual insulin (pmol/L/min), with `b` (`rbase`) the level 5 h after the meal.
+- **Example models:** `Goudie_2015_insulinAspart.R` (residual long-acting insulin in plasma drifting linearly over a meal profile; typical slopes -0.034 to 0.056 pmol/L/min by study and mealtime).
+- **Notes:** Distinct from `slope_placebo` (a placebo-effect slope of an endpoint, which pairs with a drug-effect slope) and from `cl_time_slope` (a fractional drift of a clearance). The baseline it drifts is an additive concentration term, not an ODE state, so `rbase` here is not an initial condition.
+
 ### fe (**canonical fraction of drug excreted unchanged in urine**)
 - **Type:** paper-named-param
 - **Role:** Fraction of systemically available drug excreted unchanged in the urine; unitless, in [0, 1]. The renal share of total clearance, and therefore the natural coefficient for splitting a total clearance into a renal and a non-renal (usually hepatic-metabolic) arm: `CLi = CL * (fe * RENALFUNC_REL + (1 - fe) * HEPFUNC_REL)`. Normally held `fixed`, because it is a mass-balance property of the compound (a urinary-recovery or radiolabel ADME measurement, or -- where no human value exists -- an animal renal-clearance-to-total-clearance ratio) rather than a quantity the model estimates.

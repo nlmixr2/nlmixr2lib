@@ -20744,6 +20744,17 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
 - **Example models:** `Baron_2016_empagliflozin.R` (power-form effects centred at 2 years on BFPG: `(T_DIAG_DIAB / 2)^0.0512`, on Gmax: `(T_DIAG_DIAB / 2)^0.0117`, on kHbA1cout: `(T_DIAG_DIAB / 2)^-0.577`).
 - **Notes:** Disease-progression marker complementary to the binary `DIS_DIAB` indicator -- `DIS_DIAB` records the comorbidity at baseline (1/0) while `T_DIAG_DIAB` quantifies how long that diabetes has been present. The covariate is a time-since-event under the canonical `T_<event>` family. Distinct from `T_NUT_SUPP` (time on nutritional supplementation) and `T_POST_ECMO` (time after ECMO decannulation) which are different `T_<event>` siblings. For a baseline-only continuous power-form effect, a 0-year subject (newly diagnosed at study entry) yields `(0/2)^theta = 0` -- supply at least a small floor value (e.g. 0.1 year) for newly-diagnosed subjects in simulation; the floor convention should be documented in the per-model `covariateData[[T_DIAG_DIAB]]$notes`.
 
+### T_DIAG_T1D (**canonical for duration of type 1 diabetes**)
+- **Description:** Time elapsed since the diagnosis of type 1 diabetes mellitus, in years. Continuous, time-fixed per subject. Member of the auto-approved `T_<event>` family; the type 1 counterpart of `T_DIAG_DIAB` (type 2 diabetes), whose Notes reserved this name.
+- **Units:** years
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- enters as a centred log-linear effect `exp(e * (T_DIAG_T1D - ref))`. Reference value observed: 18 years (Goudie 2015 Table 1 mean, SD 8.6).
+- **Source aliases:**
+  - `Duration of diabetes` -- Goudie 2015 Table 1 / Table 2 (pregnant women with type 1 diabetes).
+- **Example models:** `Goudie_2015_insulinAspart.R` (insulin aspart time-to-peak falls 1.1% per year of diabetes duration, carried as `e_t_diag_t1d_ka = -log(1 - 0.011)` on `ka = 1/tmax`).
+- **Notes:** Distinct from `T_DIAG_DIAB` (type 2 diabetes) because the two diseases differ in residual beta-cell function, which the Goudie 2015 discussion cites as a possible mechanism (loss of residual C-peptide activity).
+
 ### T_DIAG_CANCER (**canonical for time since primary cancer diagnosis**)
 - **Description:** Time elapsed between the patient's primary cancer diagnosis (histopathology / imaging confirmation date recorded in the clinical database) and study entry / re-baseline, in days. Continuous time-fixed covariate; supply the per-subject duration in days. Cancer-nonspecific (gastric, GEJC, NSCLC, breast, etc. all use this same canonical). Distinct from `T_DIAG_DIAB` (T2DM-specific; different disease and different reference form).
 - **Units:** days
@@ -23900,6 +23911,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Guan_2021_yimitasvir.R` (exponential effects on ka, `exp(-1.71 * MEAL_PREDOSE_4H)`, and on relative bioavailability, `exp(-0.341 * MEAL_PREDOSE_4H)`; steady-state AUC 28.9% and Cmax 46.1% lower than after an overnight fast, Guan 2021 Figure 5).
 - **Notes:** Encode the protocol, not the label: Guan 2021 calls level 1 "fasted at least 4 h", but the design contrast is a dose after an evening meal versus a dose after an overnight fast, i.e. a meal-then-dose interval, which is this family. In Guan 2021 the level-1 subjects also dosed in the evening rather than the morning, so the indicator absorbs any time-of-day effect as well; the paper attributes the difference to slower gastric emptying after dinner. Distinct from `FASTED_STRICT` (how tightly food is excluded on both sides of the dose) and from `DOSETIME_EVENING` (clock-time of dosing in a chronopharmacokinetic model).
 
+### MEAL_BREAKFAST (**canonical for breakfast-vs-dinner meal-profile indicator**)
+- **Description:** 1 = the concentration profile is centred on breakfast; 0 = it is centred on the evening meal (dinner). Time-fixed within a profile.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (dinner).
+- **Source aliases:**
+  - `Breakfast [baseline dinner]` -- Goudie 2015 Table 1 (44 of 88 profiles).
+- **Example models:** `Goudie_2015_insulinAspart.R` (selects the breakfast values of the study-stratified typical values: insulin aspart time-to-peak 41 vs 57 min in study 2).
+- **Notes:** Distinct from `MEAL_FLAG` (a time-varying in-meal-window indicator) and from the `FED_*` / `MEAL_*` dosing-condition indicators, which describe the meal given with an oral dose; this one says which meal of the day a profile belongs to.
+
 ### MULTI_DOSE_PT (**canonical for multiple-dose-phase-in-patients indicator**)
 - **Description:** 1 = dose record from the multiple-dose phase of a clinical-pharmacology study in patients, 0 = otherwise (single-dose run-in records, healthy-volunteer records, or first-dose records in patient studies). Captures any systematic shift in apparent bioavailability between the controlled run-in and the longer multiple-dose phase, typically driven by variable food-restriction compliance over many dosing days.
 - **Units:** (binary)
@@ -26868,6 +26890,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Ismaeil_2026_cariprazine.R` (proportional residual SD 0.107 / 0.0688 / 0.0470 for cariprazine / DCAR / DDCAR in full-profile studies vs 0.154 / 0.141 / 0.0875 fixed for the other studies).
 - **Notes:** Member of the `STUDY_<id>` family. A study-level indicator, so pre-dose samples of a full-profile study carry 1; this is why `SAMPLE_INTENSIVE` (per-observation sampling window) does not apply. Every observation of the Ismaeil 2026 model-development dataset carries 1.
 
+### STUDY_ASPART_PREGNANCY2 (**canonical for the second (exercise) study of the Goudie 2015 insulin aspart pregnancy analysis**)
+- **Description:** 1 = the profile comes from study 2 of Goudie 2015 (12 pregnant women with type 1 diabetes studied twice in mid gestation, 12-33 weeks, with standardised meals, snacks and exercise: three 20-min walks and two 50-min treadmill sessions); 0 = study 1 (10 women studied in early, 12-16 weeks, and late, 28-32 weeks, gestation under sedentary conditions).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (study 1).
+- **Source aliases:**
+  - `Study 1 [baseline study 2]` -- Goudie 2015 Table 1, coded the other way round (1 = study 1); `STUDY_ASPART_PREGNANCY2 = 1 - Study1`.
+- **Example models:** `Goudie_2015_insulinAspart.R` (selects the study-stratified typical values `_study1` / `_study2`; with `MEAL_BREAKFAST` it reproduces the four study/mealtime values of Table 2).
+- **Notes:** Member of the `STUDY_<id>` family. The two studies are Murphy et al. 2011 (closed loop in early and late pregnancy) and Murphy et al. 2012 (closed loop with exercise) as cited by Goudie 2015.
+
 ### STUDY_WX0593_002 (**canonical for the WX-0593-002 food-effect crossover study cohort indicator in the Yang 2025 iruplinalkib pooled analysis**)
 - **Description:** 1 = the observation record originates from WX-0593-002 (CTR20190737), the randomized two-period crossover food-effect study in 16 healthy Chinese volunteers dosed 120 mg fasted then fed (or the reverse) with a 7-day washout; 0 = the record originates from one of the three solid-tumor studies in the pooled analysis (WX-0593-001 phase 1 dose escalation/expansion, WX-0593-003 single-arm phase 2, WX-0593-004 randomized phase 3; 376 subjects). In the earlier two-study analysis (`Yang_2025b_iruplinalkib.R`) the only other study is WX-0593-001, so 0 = WX-0593-001. Used to switch the proportional residual-error magnitude between the two study groups.
 - **Units:** (binary)
@@ -28869,6 +28902,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Mistry_2018_vemurafenib_tumor.R`, `Mistry_2018_dabrafenib_tumor.R`, `Mistry_2018_trametinib_tumor.R` (piecewise-linear longest diameter of each target lesion in BRAF-mutant metastatic melanoma; between-patient (BP) and within-patient (WP) random effects on the log baseline diameter and on the shrinkage and regrowth slopes); `Krishnan_2021_docetaxel.R` (Claret tumor growth inhibition model of each target lesion; inter-lesion eta on the log baseline diameter only, with a larger variance for 'other sites', and the organ in the `LESION_SITE_*` indicators).
 - **Notes:** Same nesting role as `MD_CATHETER` (simultaneous within-subject units), and distinct from `OCC`, whose levels are successive occasions. Distinct from `NTARGET`, the count of target lesions a patient has. The lesion numbering is positional; it does not identify an anatomical site.
 
+### PROFILE (**canonical for the meal-profile index within a subject**)
+- **Description:** Integer identifier (`1`, `2`, ...) of the meal-centred concentration profile a record belongs to, when a model gives each profile of a subject its own random effect below the visit level. Constant within a profile.
+- **Units:** (count)
+- **Type:** categorical
+- **Scope:** general
+- **Reference category:** n/a -- used as a random-effect nesting level in `ini()` (`etalka_profile ~ var | PROFILE`). Not referenced in `model()`. rxode2 requires the event table to contain at least two distinct values, also when the random effects are zeroed.
+- **Source aliases:**
+  - `k` -- the meal subscript of Goudie 2015 (`theta_ijk`, woman i, visit j, meal k).
+- **Example models:** `Goudie_2015_insulinAspart.R` (within-visit random effects on log tmax, log MCR, a and b of a three-level woman / visit (`OCC`) / profile model).
+- **Notes:** Use together with `OCC` when profiles nest within visits; number profiles uniquely within a subject (1-4 for two visits of two meals) so that rxode2 draws one value per (subject, profile).
+
 ### MONTH1 (**canonical for first-month-of-treatment landmark indicator**)
 - **Description:** Binary within-subject landmark indicator: 1 = the observation falls within the first 30 days after treatment initiation, 0 = subsequent months. Time-varying within subject -- gates a transient step change in typical-value CL that the source paper attributes to higher Erwinia asparaginase clearance in the first month of pediatric ALL therapy.
 - **Units:** (binary)
@@ -29015,6 +29059,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - none as a column -- Nassar 2022's NONMEM control stream hard-codes the perpetrator windows on its midazolam-time axis (`TIME.GT.2.AND.TIME.LE.3` for the first voriconazole hour), so `T_CONMED = 2` and `TIME - 2` is the paper's "time relative to perpetrator administration".
 - **Example models:** `Nassar_2022_midazolam.R` (locates the time-interval fractional changes in midazolam clearance for oral and intravenous voriconazole, efavirenz and rifampicin, e.g. `tconmed <- t - T_CONMED` and `e_conmed_efv_cl_t2to3 * (tconmed > 2) * (tconmed <= 3)`; the windows are left-open, right-closed as in the control stream).
 - **Notes:** General scope. Pair it with the indicator of the perpetrator it times (`CONMED_<INN>` or a qualified member); it is irrelevant when every perpetrator indicator is 0. For a repeatedly dosed perpetrator it marks the FIRST dose, so windows after later doses are expressed relative to the first (Nassar 2022 rifampicin windows (22, 24] ... (30, 34] h, second dose at 24 h). Distinct from `T_FIRSTDOSE` (time since the first dose of the modelled drug, a time-varying clock) and from `T_INCISION` (a non-drug event on the same time-fixed-offset pattern, which it mirrors).
+
+### T_MEAL (**canonical for time of a meal relative to model time zero**)
+- **Description:** Time of the meal (the start of its prandial dose) that a meal-centred concentration profile belongs to, on the model integration axis. Time-fixed within a profile. Used inside `model()` to place a profile-specific time reference, e.g. `t - (T_MEAL + 300)`. Member of the auto-approved `T_<event>` family.
+- **Units:** min
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- an offset on the time axis. Values observed: 1080 min (18:00 dinner on day 1) and about 1860 min (07:00 breakfast on day 2) with model time zero at midnight before day 1 (Goudie 2015).
+- **Source aliases:**
+  - `t_end - 300` -- Goudie 2015 Section 3.1.1, where `t_end` is the time 5 h after the meal at which the residual insulin term equals `b`.
+- **Example models:** `Goudie_2015_insulinAspart.R` (residual insulin term `a * (t - t_end) + b` with `t_end = T_MEAL + 300`).
+- **Notes:** General scope: a meal time on the model clock means the same for any drug. Distinct from `MEAL_FLAG` (a time-varying in-meal-window indicator) and from `MEAL_BREAKFAST` (which meal it is). Mirrors the time-fixed-offset pattern of `T_CONMED` and `T_SURG_START`.
 
 ### T_LASTDOSE (**canonical for nominal time elapsed since the most recent dose**)
 - **Description:** Nominal (protocol-scheduled) time elapsed since the subject's most recent administration of the modelled drug. Resets to 0 at each dosing event, in contrast to `T_FIRSTDOSE`, which measures time since the start of the treatment course and never resets. Exists for **PD-only models that carry no dosing records** -- an algebraic exposure-response model driven by an externally supplied concentration column has no dose events for rxode2's native `tad` to key off, so the time-after-dose clock has to be supplied as a covariate. Models that DO carry dosing records must use `tad` and must not duplicate it into this column.
@@ -30164,6 +30219,39 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `INSDT` -- "Insulin Dose Type" abbreviation used in Johnston 2019 Table 2 (the two-level categorical column decomposed into the binary CSII indicator with MDI as the reference category).
 - **Example models:** `Johnston_2019_empagliflozin.R` (M-EASE-2 covariate multiplier on baseline HbA1c, Emax, and placebo rate; CSII shifts placebo drift upward by a factor of 1.47 vs MDI -- a moderate effect on the placebo-adjusted HbA1c change), `Johnston_2021_empagliflozin_MEASE1.R` (M-EASE-1 covariate multiplier on Emax_MDG in T1D; the reported CSII / MDI effect is very close to 1 (0.995) and is documented as retained-but-negligible in the full-covariate model).
 - **Notes:** Specific scope because the CSII-vs-MDI contrast and reference category are study-specific. Follows the `<COLUMN>_<LEVEL>` decomposition pattern used for `REGI_BID` / `TUMTP_GLIO`. A future paper that retains the same INSDT covariate but with more than two levels (e.g., CSII vs MDI vs continuous glucose monitoring + open-loop algorithm) would register sibling canonicals (e.g., `INSDT_CGM`) rather than overload this entry.
+
+### INSULIN_BOLUS_PEAK_RATE (**canonical for the peak prandial insulin bolus rate of a meal profile**)
+- **Description:** Peak rate of prandial insulin bolus delivery in the meal-centred concentration profile, in U/h, as recorded from the insulin pump. Time-fixed within a profile.
+- **Units:** U/h
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as a centred linear effect. Reference value observed: 9.3 U/h (Goudie 2015 Table 1 mean, SD 5.0).
+- **Source aliases:**
+  - `Peak bolus rate` -- Goudie 2015 Table 1 / Table 2.
+- **Example models:** `Goudie_2015_insulinAspart.R` (residual insulin slope `a` rises 0.012 pmol/L/min per U/h).
+- **Notes:** Specific scope because the paper does not define the rate beyond 'peak bolus rate (units/hour)'; its mean (9.3 U/h) is close to the median bolus dose (8.9 U), which suggests the units delivered in the peak hour rather than the instantaneous pump rate of a 1-min bolus.
+
+### INSULIN_DAILY_DOSE_EXPECTED (**canonical for the expected total daily insulin dose**)
+- **Description:** Expected total daily insulin dose of the subject, in U/day (not normalised to body weight). Time-fixed per subject or visit.
+- **Units:** U/day
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as a centred linear effect. Reference value observed: 55 U/day (Goudie 2015 Table 1 mean, SD 18).
+- **Source aliases:**
+  - `Expected total daily dose`, `Expected total dose` -- Goudie 2015 Table 1 / Table 2.
+- **Example models:** `Goudie_2015_insulinAspart.R` (residual insulin slope `a` falls 0.0027 pmol/L/min per U/day).
+- **Notes:** Distinct from `INSDOSE_BL` (actual baseline daily dose per kg, U/kg/day). The paper does not say how the expected dose was derived.
+
+### INSULIN_BOLUS_MULTIPLE (**canonical for the multiple-insulin-boluses-in-profile indicator**)
+- **Description:** 1 = more than one insulin bolus was delivered in the meal-centred concentration profile (for example a correction bolus after the prandial bolus); 0 = a single prandial bolus. Time-fixed within a profile.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (single bolus).
+- **Source aliases:**
+  - `Multiple boluses` -- Goudie 2015 Table 1 (17 of 88 profiles) / Table 2.
+- **Example models:** `Goudie_2015_insulinAspart.R` (residual insulin slope `a` rises 0.12 pmol/L/min).
+- **Notes:** Distinct from `MULTI_DOSE` (record within a repeated-dose regimen after its first dose): this flags several boluses around one meal.
 
 ### LSCI (**canonical for amplitude of an inverse-Bateman lifestyle-change / placebo effect on energy intake in body-composition modelling**)
 - **Description:** Per-subject (or per-study-arm) amplitude of the inverse-Bateman lifestyle-change (LSC) effect on energy intake (EI) in body-composition models. Drives the magnitude of the placebo / dietary-restriction-induced fractional reduction in EI; combined with onset rate Kdiet and reduction rate Kred to form the LSC effect `LSCeff(t) = 1 - LSCI * Kdiet * (exp(-Kdiet * t) - exp(-Kred * t)) / (Kred - Kdiet)` applied multiplicatively to EI. Subjects in the same study arm typically share the same LSCI value; the column is time-fixed at study entry (a single LSCI per subject per arm). Units: 0..1; can be negative for arms that report a paradoxical increase in EI.

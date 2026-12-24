@@ -5114,6 +5114,8 @@ navbar:
         href: articles/Ruppel_2017_insulin.html
       - text: "Insulin typical rat (Miyazaki 2020)"
         href: articles/Miyazaki_2020_insulin_rat.html
+      - text: "InsulinAspart (Goudie 2015)"
+        href: articles/Goudie_2015_insulinAspart.html
       - text: "Interferon alfa 2b (Chatelut 1999)"
         href: articles/Chatelut_1999_interferon_alfa_2b.html
       - text: "InterferonAlfa2a (Jeon 2013)"
@@ -12555,6 +12557,7 @@ articles:
   - articles/Goti_2018_vancomycin
   - articles/Gotta_2025_cefepime_infant_neurotoxicity
   - articles/Gotz_2025_fosfomycin
+  - articles/Goudie_2015_insulinAspart
   - articles/Goulooze_2020_DRL17822
   - articles/Goulooze_2021_iatrogenicWithdrawal
   - articles/Goulooze_2022_finerenone
