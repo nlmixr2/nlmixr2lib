@@ -2946,6 +2946,12 @@ navbar:
         href: articles/Krishnan_2021_docetaxel.html
       - text: "Docetaxel therapeutic (HeermavanVoss 2024)"
         href: articles/HeermavanVoss_2024_docetaxel.html
+      - text: "Dofetilide JTpeakc (Johannesen 2014)"
+        href: articles/Johannesen_2014_multichannel_block.html
+      - text: "Dofetilide QTcF (Johannesen 2014)"
+        href: articles/Johannesen_2014_multichannel_block.html
+      - text: "Dofetilide TpeakTend (Johannesen 2014)"
+        href: articles/Johannesen_2014_multichannel_block.html
       - text: "Dolutegravir (Chandasana 2023)"
         href: articles/Chandasana_2023_dolutegravir.html
       - text: "Dolutegravir (Chandasana 2024)"
@@ -8422,8 +8428,16 @@ navbar:
         href: articles/Fattinger_1991_quinidine.html
       - text: "Quinidine (Westerhout 2013)"
         href: articles/Westerhout_2013_quinidine.html
+      - text: "Quinidine HR (Johannesen 2014)"
+        href: articles/Johannesen_2014_multichannel_block.html
+      - text: "Quinidine JTpeakc (Johannesen 2014)"
+        href: articles/Johannesen_2014_multichannel_block.html
       - text: "Quinidine QT (Shin 2006)"
         href: articles/Shin_2006_quinidine_QT.html
+      - text: "Quinidine QTcF (Johannesen 2014)"
+        href: articles/Johannesen_2014_multichannel_block.html
+      - text: "Quinidine TpeakTend (Johannesen 2014)"
+        href: articles/Johannesen_2014_multichannel_block.html
       - text: "Quinidine horse (Kuroda 2024)"
         href: articles/Kuroda_2024_quinidine_horse.html
       - text: "Quinidine mouse pbpk (Saleh 2023)"
@@ -8548,6 +8562,10 @@ navbar:
         href: articles/Xu_2013_ranibizumab.html
       - text: "Ranitidine (Hawwa 2013)"
         href: articles/Hawwa_2013_ranitidine.html
+      - text: "Ranolazine PR (Johannesen 2014)"
+        href: articles/Johannesen_2014_multichannel_block.html
+      - text: "Ranolazine TpeakTend (Johannesen 2014)"
+        href: articles/Johannesen_2014_multichannel_block.html
       - text: "Realgar indigo (Zhang 2021)"
         href: articles/Zhang_2021_realgar_indigo.html
       - text: "Reboxetine apparent qsp (Benson 2010)"
@@ -11126,6 +11144,10 @@ navbar:
         href: articles/Wang_2022_venlafaxine.html
       - text: "Venlafaxine fluoxetine mbma (Maringwa 2025)"
         href: articles/Maringwa_2025_venlafaxine_fluoxetine_mbma.html
+      - text: "Verapamil HR (Johannesen 2014)"
+        href: articles/Johannesen_2014_multichannel_block.html
+      - text: "Verapamil PR (Johannesen 2014)"
+        href: articles/Johannesen_2014_multichannel_block.html
       - text: "Verapamil rat (Syvanen 2011)"
         href: articles/Syvanen_2011_verapamil_rat.html
       - text: "Vericiguat (Ruehs 2021)"
@@ -12920,6 +12942,7 @@ articles:
   - articles/Jin_2026_colistinSulfate
   - articles/Jo_2021_ugt1a9_ontogeny
   - articles/Joerger_2006_methotrexate
+  - articles/Johannesen_2014_multichannel_block
   - articles/Johnson_2011_olanzapine_rat
   - articles/Johnson_2024_osimertinib_exposure_response
   - articles/Johnson_2025_levetiracetam
