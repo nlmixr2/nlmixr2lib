@@ -19106,6 +19106,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Langeskov_2022_paracetamol.R` (fractional reduction `ka * (1 - 0.525 * CONMED_SEMAGLUTIDE)`, Table 2), `Langeskov_2022_atorvastatin.R` (fractional reductions of ka by 0.829 and of ktr by 0.791, Table 3); both at steady-state once-weekly SC semaglutide 1.0 mg, per-occasion indicator in a crossover.
 - **Notes:** Auto-approved member of the `CONMED_<INN>` family. Distinct from the semaglutide dose covariates `DOSE_SEMAGLUTIDE_MG`, `DOSE_SEMAGLUTIDE_INJ_MG` and `DOSE_SEMAGLUTIDE_PO_MG`, which carry an assigned semaglutide dose for models of semaglutide itself; this column flags semaglutide as the perpetrator in a DDI analysis of another drug. Record per-model the semaglutide regimen and whether steady state was reached before the victim dose. A future model pooling GLP-1 receptor agonists as a class should register a class sibling rather than overload this single-agent name.
 
+### CONMED_SERTRALINE (**canonical for concomitant sertraline coadministration indicator**)
+- **Description:** 1 = the subject is co-prescribed sertraline (a selective serotonin reuptake inhibitor; a mild-to-moderate CYP2D6 inhibitor and a UGT substrate/inhibitor at clinical doses) at the PK observation; 0 = no concomitant sertraline.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (no concomitant sertraline).
+- **Source aliases:**
+  - `Sertraline` -- used in `Li_2026_quetiapine.R` (Li 2026 Equation 5 term `(1 + Sertraline * 0.412)`; same 0/1 orientation).
+- **Example models:** `Li_2026_quetiapine.R` (linear-shift effect on apparent oral clearance `cl *= (1 + e_sertraline_cl * CONMED_SERTRALINE)` with `e_sertraline_cl = 0.412`, i.e. concomitant sertraline raises quetiapine CL/F by 41.2%; 31 of 210 patients exposed; founding example).
+- **Notes:** Auto-approved member of the `CONMED_<INN>` family. Use only for sertraline as the perpetrator on another drug. Distinct from `CP_SERTRALINE_NGML` (sertraline plasma concentration as a PD driver) and from `CONMED_UGT_INH`, which pools sertraline with other UGT inhibitors when a paper does not separate them. Li 2026 calls the effect exploratory (RSE 64%; bootstrap 95% CI 0.024-0.491), since sertraline is not a recognised inducer of CYP3A4, quetiapine's main clearance pathway. Specific scope until a second model registers it.
+
 ### CONMED_AMANTADINE (**canonical for concomitant amantadine coadministration indicator**)
 - **Description:** 1 = the subject is receiving amantadine (an NMDA-receptor antagonist with weak dopaminergic activity, used as an anti-Parkinson adjunct and in particular against levodopa-induced dyskinesia) as a concomitant medication; 0 = not.
 - **Units:** (binary)

@@ -8416,6 +8416,8 @@ navbar:
         href: articles/Yaghini_2021_quantumDot.html
       - text: "Quercetin rabbit (DominguezMore 2024)"
         href: articles/DominguezMore_2024_rutin_physalis.html
+      - text: "Quetiapine (Li 2026)"
+        href: articles/Li_2026_quetiapine.html
       - text: "Quetiapine rat (Dias 2024)"
         href: articles/Dias_2024_quetiapine_rat.html
       - text: "Quinidine (Fattinger 1991)"
@@ -13350,6 +13352,7 @@ articles:
   - articles/Li_2026_levonorgestrel
   - articles/Li_2026_meropenem_vaborbactam
   - articles/Li_2026_microdose_cocktail_t2d
+  - articles/Li_2026_quetiapine
   - articles/Li_2026_timolol
   - articles/Liang_2023_polymyxinB
   - articles/Liang_2024_lenalidomide
