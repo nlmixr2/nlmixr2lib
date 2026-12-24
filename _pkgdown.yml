@@ -8300,8 +8300,10 @@ navbar:
         href: articles/Zhou_2026_nipocalimab.html
       - text: "Niraparib (Gaffney 2026)"
         href: articles/Gaffney_2026_niraparib.html
-      - text: "Niraparib thrombocytopenia (Akce 2021)"
-        href: articles/Akce_2021_niraparib.html
+      - text: "Niraparib (Quesada 2025)"
+        href: articles/Quesada_2025_niraparib.html
+      - text: "Niraparib dlt (Quesada 2025)"
+        href: articles/Quesada_2025_niraparib.html
       - text: "Nirmatrelvir (Chan 2023)"
         href: articles/Chan_2023_nirmatrelvir.html
       - text: "Nirmatrelvir (Chen 2024)"
@@ -16325,6 +16327,7 @@ articles:
   - articles/Qu_2022_aditoprim
   - articles/Quartino_2016_trastuzumab
   - articles/Quartino_2019_trastuzumab
+  - articles/Quesada_2025_niraparib
   - articles/Quinney_2013_midazolam_ketoconazole
   - articles/Quintairos_2021_tacrolimus_mycophenolic_acid
   - articles/Rabie_2020_abacavir
