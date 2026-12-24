@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Djabarouti 2026 pazopanib Gompertz tumour growth models ([doi:10.1007/s00280-026-04996-5](https://doi.org/10.1007/s00280-026-04996-5)) -- mice bearing JR588 undifferentiated pleomorphic sarcoma and IB114 myxofibrosarcoma xenografts.
+- Add Djabarouti 2026 pazopanib Gompertz tumour growth models ([doi:10.1007/s00280-026-04996-5](https://doi.org/10.1007/s00280-026-04996-5)) -- mice bearing JR588 undifferentiated pleomorphic sarcoma and IB114 myxofibrosarcoma xenografts (ratifies the new `TUMOR_TO_BLOOD_RATIO` covariate canonical).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
