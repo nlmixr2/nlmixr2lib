@@ -1628,6 +1628,8 @@ navbar:
         href: articles/Straube_2025_TMDD_high_vs_low_affinity.html
       - text: "Caplacizumab 2cmt (Straube 2025)"
         href: articles/Straube_2025_TMDD_high_vs_low_affinity.html
+      - text: "Capsaicin (Martini 2012)"
+        href: articles/Martini_2012_capsaicin.html
       - text: "Captopril pbpk (Gu 2025)"
         href: articles/Gu_2025_heart_failure_pbpk.html
       - text: "Captopril rat (Kiriyama 2024)"
@@ -13533,6 +13535,7 @@ articles:
   - articles/Martin_2018_zorifertinib
   - articles/MartinezCasanova_2023_piperacillin
   - articles/Martinez_2019_alirocumab
+  - articles/Martini_2012_capsaicin
   - articles/Martson_2020_caspofungin
   - articles/Mascarenhas_2015_pentadecanoic_triheptadecanoic
   - articles/Maseda_2018_micafungin
