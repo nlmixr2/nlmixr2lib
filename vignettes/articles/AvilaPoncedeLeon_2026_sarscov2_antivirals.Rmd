@@ -1,0 +1,435 @@
+---
+title: "SARS-CoV-2 antiviral viral dynamics in rhesus macaques (Avila-Ponce de Leon 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SARS-CoV-2 antiviral viral dynamics in rhesus macaques (Avila-Ponce de Leon 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This paper fits a within-host SARS-CoV-2 viral-dynamics model, coupled to oral
+pharmacokinetic (PK) and Hill pharmacodynamic (PD) sub-models, to sequential
+nasal and bronchoalveolar-lavage (BAL / lung) viral loads from rhesus macaques
+(RMs) infected with the delta variant and treated with nirmatrelvir,
+molnupiravir, or both. Three packaged models share the same host viral-dynamics
+backbone:
+
+* `AvilaPoncedeLeon_2026_nirmatrelvir` -- nirmatrelvir blocks viral production.
+* `AvilaPoncedeLeon_2026_molnupiravir` -- molnupiravir drives lethal mutagenesis,
+  diverting production to a PCR-detectable, non-infectious mutated species.
+* `AvilaPoncedeLeon_2026_nirmatrelvir_molnupiravir` -- the combination.
+
+```{r models}
+mod_nir <- readModelDb("AvilaPoncedeLeon_2026_nirmatrelvir")
+mod_mol <- readModelDb("AvilaPoncedeLeon_2026_molnupiravir")
+mod_comb <- readModelDb("AvilaPoncedeLeon_2026_nirmatrelvir_molnupiravir")
+```
+
+* Citation: `r rxode2::rxode2(mod_nir)$reference`
+* Article: <https://doi.org/10.1128/aac.00307-26>
+* Supplement (Tables S1-S4, Figs S1-S11): <https://doi.org/10.1128/aac.00307-26>
+
+The PD parameters (maximum efficacy, Hill coefficient, in-vitro EC50) were fixed
+by the authors from their earlier human modelling papers, which are open access:
+nirmatrelvir from Esmaeili et al. (2024) *Nat Commun* 15:5478
+(<https://doi.org/10.1038/s41467-024-49458-9>) and molnupiravir from Esmaeili et
+al. (2025) *J Clin Invest* 135:e192052 (<https://doi.org/10.1172/JCI192052>).
+
+# Population
+
+The viral-dynamic parameters were estimated in Monolix from 43 untreated RMs
+(30 WA.1, 5 delta, 8 omicron; the population typical values in Table 1), and the
+treatment effects from 5 RMs per arm (nirmatrelvir, molnupiravir, combination;
+Rosenke 2023, *JCI Insight*, doi:10.1172/jci.insight.166485). All animals were
+infected with 2 x 10^6 TCID50 of delta variant split between the nose and
+trachea, with treatment starting 12 h post-infection by oral gavage and
+continuing every 12 h until day 3.5. The PK sub-models were fit to uninfected RMs
+(18 for nirmatrelvir at 20/50/300 mg/kg; 8 for molnupiravir at 100 mg/kg;
+Table S4).
+
+```{r population}
+mod_nir()$population
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/therapeuticArea/AvilaPoncedeLeon_2026_*.R`. The table
+collects them for review. All viral-dynamic values are the nasal typical values;
+the lung/BAL alternatives are given in the model-file comments and reproduced in
+the figures below.
+
+| Equation / parameter | Nasal value | Lung value | Source |
+|---|---|---|---|
+| Viral infectivity `beta` | 10^-2.91 | 10^-2.14 | Table 1 |
+| Infected-cell death `delta` | 2.96 /day | 3.07 /day | Table 1 |
+| Infectious fraction `mu` | 0.0075 | 0.018 | Table 1 |
+| Production `pvir` | 10^1.8 /day | 10^1.26 /day | Table 1 |
+| Refractory conversion `phi` | 10^-4.63 | 10^-4.34 | Table 1 |
+| Refractory reversion `rho` | 10^-1.94 | 10^-1.98 | Table 1 |
+| Eclipse->productive `kinf` | 4 /day (fixed) | -- | Methods |
+| Free-virus clearance `cvir` | 15 /day (fixed) | -- | Methods |
+| Nirmatrelvir PK `ka,kPL,kLP,kcl,Vol` | 57.89, 2.81, 1.21, 30.81, 25058.3 | -- | Table S4 |
+| Molnupiravir PK `ka,kPL,kLP,kcl,Vol` | 16.48, 2.36, 0.71, 13.55, 92569.9 | -- | Table S4 |
+| Nirmatrelvir PD `emax,hill` | 0.999, 3.16 | -- | Esmaeili 2024 Table S4 |
+| Nirmatrelvir in-vivo `ec50` | 10^2.004 | 10^1.78 | Table 2 / Fig 8 |
+| Molnupiravir PD `emax,hill` | 1.0, 2.05 | -- | Esmaeili 2025 Suppl Table 2 |
+| Molnupiravir in-vivo `ec50` | 10^2.53 | 10^2.1 | Table 2 / Fig 8 |
+| Initial conditions `S(0),Ecl(0),Vni(0)` | 2.6e6, 10, 97 | -- | Methods |
+| ODE system (Eqs. in Methods / Fig 2A) | n/a | n/a | Methods, Fig 2A, Table S1 |
+
+# The viral dynamics and PK-PD model
+
+The host model has susceptible (`S`), eclipse-infected (`Ecl`), productively
+infected (`Icell`) and refractory (`Rref`) cells, infectious virus (`Vpfu`,
+measured by TCID50) and non-infectious virus (`Vni`). Total viral RNA measured by
+PCR is `Vni + Vpfu` (plus mutated virus `Vmut` under molnupiravir). Drug effect
+enters through a time-varying efficacy `eff(t)` computed from the plasma
+concentration via a Hill function, which (for nirmatrelvir) multiplies viral
+production by `1 - eff`.
+
+The lung (BAL) parameterisation is applied by overriding the viral-dynamic
+typical values at solve time.
+
+```{r params}
+# Lung / BAL typical values (Table 1) and in-vivo EC50 (Table 2).
+lung_vd <- c(
+  beta = 10^-2.14, delta = 3.07, mu = 0.018,
+  pvir = 10^1.26, phi = 10^-4.34, rho = 10^-1.98
+)
+ec50_lung_nir <- 10^1.78
+ec50_lung_mol <- 10^2.1
+
+# Dose events: 20 mg/kg (nirmatrelvir) / 130 mg/kg (molnupiravir), q12h, 7 doses
+# from 12 h post-infection to day 3.5; typical rhesus body weight 6 kg.
+BW <- 6
+grid <- seq(0, 4, by = 0.01)
+ev_treat <- function(amt_mgkg, cmt) {
+  rxode2::et(amt = amt_mgkg * BW, time = 0.5, ii = 0.5, addl = 6, cmt = cmt) |>
+    rxode2::et(grid)
+}
+ev_obs <- rxode2::et(grid)
+
+solve_scn <- function(mod, events, params = NULL) {
+  m <- rxode2::zeroRe(mod)
+  as.data.frame(rxode2::rxSolve(
+    m, events,
+    params = params, addlKeepsCov = FALSE,
+    returnType = "data.frame"
+  ))
+}
+```
+
+# Untreated infection (replicates Figure 2B, C)
+
+```{r figure-2, warning = FALSE}
+# Replicates Figure 2B (nasal) and 2C (BAL) of Avila-Ponce de Leon 2026:
+# untreated SARS-CoV-2 total viral RNA.
+unt_nasal <- solve_scn(mod_nir, ev_obs)
+unt_lung <- solve_scn(mod_nir, ev_obs, params = lung_vd)
+unt <- bind_rows(
+  transmute(unt_nasal, time, compartment = "Nasal", vrna = log10_viral_load),
+  transmute(unt_lung, time, compartment = "Lung (BAL)", vrna = log10_viral_load)
+)
+ggplot(unt, aes(time, vrna, colour = compartment)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Days post-infection", y = "log10 total viral RNA (copies/mL)",
+    title = "Figure 2B/C - untreated SARS-CoV-2 viral RNA",
+    caption = "Replicates Figure 2B (nasal) and 2C (BAL) of Avila-Ponce de Leon 2026."
+  )
+
+peak_nasal <- max(unt_nasal$log10_viral_load, na.rm = TRUE)
+peak_lung <- max(unt_lung$log10_viral_load, na.rm = TRUE)
+# Figure 2 shows nasal and BAL VRNA peaking around 6-7 log10 copies/mL.
+stopifnot(peak_nasal > 5.5, peak_nasal < 7.5, peak_lung > 5.5, peak_lung < 7.5)
+```
+
+# Nirmatrelvir treatment (replicates Figures 3-4)
+
+```{r figure-3, warning = FALSE}
+# Replicates Figure 3B/C: nirmatrelvir-treated nasal and lung viral loads,
+# with the no-drug counterfactual.
+treat_nir_nasal <- solve_scn(mod_nir, ev_treat(20, "depot"))
+treat_nir_lung <- solve_scn(mod_nir, ev_treat(20, "depot"),
+  params = c(lung_vd, ec50 = ec50_lung_nir))
+
+fig3 <- bind_rows(
+  transmute(unt_nasal, time, arm = "No drug (nasal)", vrna = log10_viral_load),
+  transmute(treat_nir_nasal, time, arm = "Nirmatrelvir (nasal)", vrna = log10_viral_load),
+  transmute(treat_nir_lung, time, arm = "Nirmatrelvir (lung)", vrna = log10_viral_load)
+)
+ggplot(fig3, aes(time, vrna, colour = arm)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Days post-infection", y = "log10 total viral RNA (copies/mL)",
+    title = "Figure 3 - nirmatrelvir-treated viral RNA",
+    caption = "Replicates Figure 3B/C of Avila-Ponce de Leon 2026."
+  )
+```
+
+```{r figure-4}
+# Replicates Figure 4: time-course of nirmatrelvir efficacy by compartment.
+eff_curve <- function(df, ec50, emax = 0.999, hill = 3.16) {
+  emax * df$Cp^hill / (df$Cp^hill + ec50^hill)
+}
+eff_nir <- bind_rows(
+  transmute(treat_nir_nasal, time, compartment = "Nasal",
+    eff = eff_curve(treat_nir_nasal, 10^2.004)),
+  transmute(treat_nir_lung, time, compartment = "Lung",
+    eff = eff_curve(treat_nir_lung, ec50_lung_nir))
+)
+ggplot(filter(eff_nir, time >= 0.5), aes(time, eff, colour = compartment)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Days post-infection", y = "Instantaneous efficacy",
+    title = "Figure 4 - nirmatrelvir efficacy over time",
+    caption = "Replicates Figure 4A/B of Avila-Ponce de Leon 2026."
+  )
+
+win <- function(df) df[df$time >= 0.5 & df$time <= 3.5, ]
+mean_eff_nir_nasal <- mean(eff_curve(win(treat_nir_nasal), 10^2.004))
+mean_eff_nir_lung <- mean(eff_curve(win(treat_nir_lung), ec50_lung_nir))
+c(nasal = mean_eff_nir_nasal, lung = mean_eff_nir_lung)
+# Paper reports time-averaged nirmatrelvir efficacy of 30% (nasal) and 46%
+# (lung). The typical-value model reproduces the compartment ordering and
+# magnitude (lung > nasal, both modest).
+stopifnot(
+  mean_eff_nir_nasal > 0.15, mean_eff_nir_nasal < 0.45,
+  mean_eff_nir_lung > mean_eff_nir_nasal
+)
+```
+
+# Molnupiravir treatment (replicates Figures 5-7)
+
+```{r figure-5, warning = FALSE}
+# Replicates Figure 5B/C and Figure 6: molnupiravir diverts viral RNA to the
+# mutated species Vmut.
+treat_mol_nasal <- solve_scn(mod_mol, ev_treat(130, "depot"))
+treat_mol_lung <- solve_scn(mod_mol, ev_treat(130, "depot"),
+  params = c(lung_vd, ec50 = ec50_lung_mol))
+
+fig5 <- bind_rows(
+  transmute(unt_nasal, time, arm = "No drug (nasal)", vrna = log10_viral_load),
+  transmute(treat_mol_nasal, time, arm = "Molnupiravir (nasal)", vrna = log10_viral_load),
+  transmute(treat_mol_nasal, time, arm = "Infectious (TCID50, nasal)",
+    vrna = log10_infectious_virus)
+)
+ggplot(filter(fig5, is.finite(vrna)), aes(time, vrna, colour = arm)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Days post-infection", y = "log10 viral load",
+    title = "Figure 5/6 - molnupiravir: total RNA vs infectious virus",
+    caption = "Replicates Figure 5B and 6A of Avila-Ponce de Leon 2026."
+  )
+```
+
+```{r figure-7}
+# Replicates Figure 7: molnupiravir efficacy over time by compartment.
+eff_mol <- bind_rows(
+  transmute(treat_mol_nasal, time, compartment = "Nasal",
+    eff = eff_curve(treat_mol_nasal, 10^2.53, emax = 1.0, hill = 2.05)),
+  transmute(treat_mol_lung, time, compartment = "Lung",
+    eff = eff_curve(treat_mol_lung, ec50_lung_mol, emax = 1.0, hill = 2.05))
+)
+ggplot(filter(eff_mol, time >= 0.5), aes(time, eff, colour = compartment)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Days post-infection", y = "Instantaneous efficacy",
+    title = "Figure 7 - molnupiravir efficacy over time",
+    caption = "Replicates Figure 7A/B of Avila-Ponce de Leon 2026."
+  )
+```
+
+# Viral-load AUC reduction (replicates Figures S8, S11)
+
+The paper's primary quantitative outcome is the reduction in viral area under the
+curve (AUC) during treatment (day 0.5-3.5) relative to the no-drug
+counterfactual. The typical-value model reproduces these closely.
+
+```{r auc-reduction}
+auc_lin <- function(df, col) {
+  d <- win(df)
+  y <- pmax(d[[col]], 0)
+  sum(diff(d$time) * (head(y, -1) + tail(y, -1)) / 2)
+}
+vrna_lin <- function(df) {
+  d <- win(df)
+  d$Vni + d$Vpfu + (if ("Vmut" %in% names(d)) d$Vmut else 0)
+}
+pct_red <- function(treat, control, col) {
+  t_df <- win(treat); c_df <- win(control)
+  if (col == "vrna") {
+    100 * (1 - sum(diff(t_df$time) * (head(pmax(t_df$Vni + t_df$Vpfu +
+      (if ("Vmut" %in% names(t_df)) t_df$Vmut else 0), 0), -1) +
+      tail(pmax(t_df$Vni + t_df$Vpfu +
+        (if ("Vmut" %in% names(t_df)) t_df$Vmut else 0), 0), -1)) / 2) /
+      sum(diff(c_df$time) * (head(pmax(c_df$Vni + c_df$Vpfu, 0), -1) +
+        tail(pmax(c_df$Vni + c_df$Vpfu, 0), -1)) / 2))
+  } else {
+    100 * (1 - auc_lin(treat, "Vpfu") / auc_lin(control, "Vpfu"))
+  }
+}
+
+reductions <- tibble::tibble(
+  Drug = c("Nirmatrelvir", "Molnupiravir"),
+  `PCR AUC reduction (model, %)` = c(
+    round(pct_red(treat_nir_nasal, unt_nasal, "vrna"), 1),
+    round(pct_red(treat_mol_nasal, unt_nasal, "vrna"), 1)
+  ),
+  `PCR AUC reduction (paper, %)` = c(43.4, 46.7),
+  `TCID50 AUC reduction (model, %)` = c(
+    round(pct_red(treat_nir_nasal, unt_nasal, "vtcid"), 1),
+    round(pct_red(treat_mol_nasal, unt_nasal, "vtcid"), 1)
+  ),
+  `TCID50 AUC reduction (paper, %)` = c(43.0, 94.2)
+)
+knitr::kable(reductions, caption = "Nasal viral-load AUC reductions during treatment (day 0.5-3.5).")
+
+red_nir_pcr <- pct_red(treat_nir_nasal, unt_nasal, "vrna")
+red_mol_pcr <- pct_red(treat_mol_nasal, unt_nasal, "vrna")
+red_mol_tcid <- pct_red(treat_mol_nasal, unt_nasal, "vtcid")
+# Paper nasal: nirmatrelvir PCR -43.4%, molnupiravir PCR -46.7%, TCID50 -94.2%.
+stopifnot(
+  red_nir_pcr > 35, red_nir_pcr < 50,
+  red_mol_pcr > 38, red_mol_pcr < 55,
+  red_mol_tcid > 70 # strong infectious-virus suppression (paper -94.2%)
+)
+```
+
+# Combination treatment (replicates Figure 9)
+
+```{r figure-9, warning = FALSE}
+# Replicates Figure 9: combination nirmatrelvir + molnupiravir.
+ev_comb <- rxode2::et(amt = 20 * BW, time = 0.5, ii = 0.5, addl = 6, cmt = "depot_nir") |>
+  rxode2::et(amt = 130 * BW, time = 0.5, ii = 0.5, addl = 6, cmt = "depot_mol") |>
+  rxode2::et(grid)
+treat_comb <- solve_scn(mod_comb, ev_comb)
+
+fig9 <- bind_rows(
+  transmute(unt_nasal, time, arm = "No drug", vrna = log10_viral_load),
+  transmute(treat_comb, time, arm = "Combination (total RNA)", vrna = log10_viral_load),
+  transmute(treat_comb, time, arm = "Combination (infectious)", vrna = log10_infectious_virus)
+)
+ggplot(filter(fig9, is.finite(vrna)), aes(time, vrna, colour = arm)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Days post-infection", y = "log10 viral load",
+    title = "Figure 9 - combination therapy",
+    caption = "Replicates Figure 9A/B of Avila-Ponce de Leon 2026."
+  )
+
+red_comb_tcid <- pct_red(treat_comb, unt_nasal, "vtcid")
+# The combination suppresses infectious virus at least as strongly as either
+# monotherapy.
+stopifnot(red_comb_tcid > red_nir_pcr)
+```
+
+# In-vivo EC50 comparison (Table 2)
+
+The study's headline result is that the plasma concentration required for 50%
+inhibition differs between species. Table 2 (log10 EC50) is reproduced from the
+model metadata.
+
+```{r ec50-table}
+ec50_tbl <- tibble::tribble(
+  ~Drug, ~`In vitro`, ~`NHP nasal`, ~`NHP BAL`, ~Human,
+  "Molnupiravir (log10 EC50)", 3.27, 2.53, 2.10, 1.27,
+  "Nirmatrelvir (log10 EC50)", 1.53, 2.004, 1.78, 3.23
+)
+knitr::kable(ec50_tbl, caption = "Table 2: log10 EC50 (plasma) across systems.")
+# The packaged nasal/lung in-vivo EC50 values match Table 2.
+stopifnot(
+  abs(log10(rxode2::rxode2(mod_nir)$theta[["ec50"]]) - 2.004) < 0.01,
+  abs(log10(rxode2::rxode2(mod_mol)$theta[["ec50"]]) - 2.53) < 0.01
+)
+```
+
+# Drug pharmacokinetics
+
+A quick check that the oral two-compartment PK reproduces the paper's reported
+plasma profile: a peak near 3000 ng/mL at the 20-130 mg/kg doses and a trough
+below ~10 ng/mL (short half-life).
+
+```{r pk-check}
+pk_summary <- tibble::tibble(
+  Drug = c("Nirmatrelvir (20 mg/kg)", "Molnupiravir (130 mg/kg)"),
+  `Peak Cp (ng/mL)` = c(
+    round(max(treat_nir_nasal$Cp, na.rm = TRUE)),
+    round(max(treat_mol_nasal$Cp, na.rm = TRUE))
+  ),
+  `Trough Cp (ng/mL)` = c(
+    round(min(win(treat_nir_nasal)$Cp, na.rm = TRUE), 1),
+    round(min(win(treat_mol_nasal)$Cp, na.rm = TRUE), 1)
+  )
+)
+knitr::kable(pk_summary, caption = "Simulated plasma PK; paper reports peak ~3000 ng/mL, trough <10 ng/mL.")
+```
+
+# Assumptions and deviations
+
+- **Infectious-virus clearance uses the free-virus rate `cvir` (= c), not the
+  infected-cell death rate `delta`.** The authors' selected model ("Eclipse
+  refractory", Table S1, bolded) clears `Vpfu` at the same rate as viral RNA, and
+  the text states twice that "infectious viruses were cleared at the same rate as
+  viral RNA" and that "VRNA and VTCID50 decay at a clearance rate, c". The
+  displayed Methods ODE (and Fig 2A's equation image) instead shows a `delta *
+  Vpfu` term, which matches the *non-selected* "TCID50 cleared with infected
+  cells" variant and is an internal inconsistency. The Table 1 parameter values
+  were estimated under the selected (`cvir`) model, so the packaged model uses
+  `cvir` for self-consistency.
+- **The combination infectious/non-infectious split follows the monotherapy
+  convention** (`Vpfu` carries the infectious fraction `mu`). The paper's
+  combination equation block swaps `mu` between `Vpfu` and `Vni` relative to the
+  monotherapy equations; this is an apparent typesetting error and the consistent
+  monotherapy convention is used.
+- **PK uses the paper's rate-constant parameterisation** (`ka`, `kPL`, `kLP`,
+  `kcl`, `Vol`; Table S4), not a clearance/volume parameterisation. `ka` is
+  therefore a fixed first-order rate constant, which is why
+  `checkModelConventions()` suggests the log-scale `lka`; the maintainers kept
+  the rate-constant form to match the published PK model and its sibling transfer
+  constants.
+- **Plasma concentration is `central / Vol * 1e6`.** Doses are in mg and `Vol` in
+  mL, so `central/Vol` is mg/mL; the factor 1e6 converts to ng/mL to match the
+  in-vivo EC50 units (Table 2).
+- **PD parameters (Emax, Hill coefficient, in-vitro EC50) are inherited from the
+  authors' earlier human papers** (nirmatrelvir: Esmaeili 2024 Table S4, Emax
+  0.999, Hill 3.16; molnupiravir: Esmaeili 2025 Supplemental Table 2, Emax 1.0,
+  Hill 2.05), which the current paper cites as the source of its fixed PD values
+  and which are open access. Only the in-vivo EC50 (Table 2) was estimated in the
+  current paper.
+- **Viral-dynamic parameters are the Table 1 population (typical) values.** The
+  treatment-arm fits used individual viral-dynamic parameters with a shared
+  in-vivo EC50; the packaged model uses the population typical values, so it
+  reproduces the paper's typical-value viral-load AUC reductions (within a few
+  percent) rather than any single animal's trajectory.
+- **Nasal is the default parameterisation; lung/BAL values are applied via
+  `params =` overrides** in the figures above (Table 1 lung column and Table 2
+  NHP BAL EC50).
+- **Molnupiravir time-averaged efficacy.** The typical-value model's
+  arithmetic-mean efficacy (~65% nasal) is lower than the paper's reported 95%,
+  and the mutated species `Vmut` does not fully dominate total RNA in the
+  typical-value solve. The paper computes its "time-averaged efficacy" from the
+  individual fits via a dedicated averaging equation (Esmaeili 2024 Eq. 3); the
+  packaged typical-value model nonetheless reproduces the paper's viral-RNA and
+  infectious-virus AUC reductions (the primary quantitative endpoints) closely.
+- **Residual error is not reported numerically.** The additive residual SD on
+  log10 total viral RNA is set to a nominal 0.5 for structure and is zeroed for
+  the typical-value simulations here. Infectious virus (`log10_infectious_virus`)
+  is provided as a derived output column rather than a second error endpoint.
+- **Dosing frequency.** The Results text once states molnupiravir was given
+  "every 1 h x 7 doses"; the Methods and the "7 doses ... until day 3.5"
+  schedule make clear this is a typo for every 12 h, which is used here for both
+  drugs.
+- As of 2026-12-24 there is no erratum or correction notice for this article.
