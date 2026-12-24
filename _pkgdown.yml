@@ -5004,6 +5004,8 @@ navbar:
         href: articles/Dumas_2026_immunoglobulin.html
       - text: "Imr687 (Byrne 2022)"
         href: articles/Byrne_2022_imr687.html
+      - text: "Inavolisib mouse (BalaguerLluna 2026)"
+        href: articles/BalaguerLluna_2026_inavolisib.html
       - text: "Inclisiran renalmild (Sten 2023)"
         href: articles/Sten_2023_galnacSirna.html
       - text: "Inclisiran renalmoderate (Sten 2023)"
@@ -11704,6 +11706,7 @@ articles:
   - articles/Baker_2020_eptinezumab
   - articles/Baklouti_2021_iohexol_dog
   - articles/Baklouti_2026_amoxicillin
+  - articles/BalaguerLluna_2026_inavolisib
   - articles/Balakirouchenane_2020_dabrafenib_trametinib
   - articles/Balice_2022_daptomycin
   - articles/Balis_2025_busulfan
