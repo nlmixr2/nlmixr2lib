@@ -8004,6 +8004,61 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Gupta_2020_brigatinib_QTcF.R`, `Gupta_2020_brigatinib_PR.R`, `Gupta_2020_brigatinib_HR.R` (linear change-from-baseline QTcF, PR interval and heart rate in the phase I/II brigatinib trial).
 - **Notes:** Member of the `CP_<DRUG>_<UNITS>` pattern (siblings [[CP_IPTACOPAN_NGML]], [[CP_PERAMPANEL_NGML]]). Distinct from the brigatinib AUC metrics (`AUC_BRIG_SCAN`, `AUC_BRIG_EVT`, `AUC_BRIG_D8_14`, `AUC_BRIG_DAY`), which are daily exposures in `ug*h/mL/day`, not concentrations.
 
+### CP_SC75416_NGML (**canonical for instantaneous SC-75416 plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous plasma concentration of SC-75416 (a benzopyran selective COX-2 inhibitor) supplied per record as a time-varying covariate, driving a concentration-effect pain relief model. Observed concentrations in the founding fit; for predictions, a measured or upstream-model profile.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters an Emax term `emax * C / (ec50 + C)` on the cumulative logits of the pain relief score, with `ec50 = 5500 ng/mL` (Kowalski 2008 Table 1, Model IA). Reference values: median about 5,800-6,900 ng/mL from 0.5 to 6 h after a 60 mg oral solution in healthy volunteers (Kowalski 2008 Figure 2). Set to 0 for subjects not given SC-75416.
+- **Source aliases:**
+  - `c_1ij` -- Kowalski 2008 equation (4), compound l = 1.
+- **Example models:** `Kowalski_2008_SC75416_painrelief.R` (Model IA, fitted EC50), `Kowalski_2008_valdecoxib_painrelief.R` (Model IIA, EC50 taken from Model IA for the clinical trial simulations).
+- **Notes:** Member of the `CP_<DRUG>_<UNITS>` family, as `CP_MGL`'s Notes prescribe for a new drug. The drug token is the development code without its hyphen, matching the model file names.
+
+### CP_ROFECOXIB_NGML (**canonical for instantaneous rofecoxib plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous rofecoxib plasma concentration supplied per record as a time-varying covariate, driving a concentration-effect pain relief model.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters an Emax term with `ec50 = 284 ng/mL` (Kowalski 2008 Table 1, Model IA). Set to 0 for subjects not given rofecoxib.
+- **Source aliases:**
+  - `c_2ij` -- Kowalski 2008 equation (4), compound l = 2.
+- **Example models:** `Kowalski_2008_SC75416_painrelief.R` (Model IA).
+- **Notes:** Member of the `CP_<DRUG>_<UNITS>` family. In the founding source rofecoxib was not measured; the values were predictions of a one-compartment model with first-order absorption (ka = 0.781 1/h, CL/F = 4.43 L/h, V/F = 111 L) fitted to mean concentrations after 50 mg rofecoxib, so a user reproducing that analysis supplies the same closed-form profile.
+
+### CP_VALDECOXIB_NGML (**canonical for instantaneous valdecoxib plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous valdecoxib plasma concentration supplied per record as a time-varying covariate, driving a concentration-effect pain relief model.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters an Emax term with `ec50 = 68.1 ng/mL` (Kowalski 2008 Table 1, Model IIA). Set to 0 for subjects not given valdecoxib.
+- **Source aliases:**
+  - `c_3ij` -- Kowalski 2008 equation (4), compound l = 3.
+- **Example models:** `Kowalski_2008_valdecoxib_painrelief.R` (Model IIA).
+- **Notes:** Member of the `CP_<DRUG>_<UNITS>` family. Valdecoxib only; its prodrug parecoxib, if modelled through its own concentration, needs a separate column.
+
+### CP_IBUPROFEN_NGML (**canonical for instantaneous ibuprofen plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous ibuprofen plasma concentration (racemate as assayed) supplied per record as a time-varying covariate, driving a concentration-effect pain relief model.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters an Emax term with `ec50 = 6840 ng/mL` (Kowalski 2008 Table 1, Model IIA). Set to 0 for subjects not given ibuprofen.
+- **Source aliases:**
+  - `c_4ij` -- Kowalski 2008 equation (4), compound l = 4.
+- **Example models:** `Kowalski_2008_valdecoxib_painrelief.R` (Model IIA).
+- **Notes:** Member of the `CP_<DRUG>_<UNITS>` family. Distinct from `FORM_APAPIBU_SUSP` (a formulation indicator) and from the `Cc` output of the ibuprofen PK models, whose concentration units must be checked before that output is supplied here.
+
+### SCORE_PAIN_RELIEF (**canonical for the most recently observed categorical pain relief score**)
+- **Description:** Pain relief score on the 5-point categorical (Likert) scale used in acute-pain analgesic trials, 0 = no pain relief to 4 = complete pain relief, taking the value of the most recent assessment and carried forward until the next. Used as the conditioner of a dropout (rescue medication) hazard that depends on the current observed score.
+- **Units:** (score)
+- **Type:** count
+- **Scope:** general
+- **Reference category:** n/a -- selects one of five baseline hazards `lambda_m` (m = 0..4); integer values only.
+- **Source aliases:**
+  - `PR_ij = m` -- Kowalski 2008 equations (5)-(6).
+- **Example models:** `Kowalski_2008_SC75416_dropout.R` (Model IB), `Kowalski_2008_valdecoxib_dropout.R` (Model IIB).
+- **Notes:** Member of the `SCORE_<instrument>` family. Scope general because the same 0-4 pain relief scale and the score-dependent dropout hazard (Sheiner 1994, Mandema and Stanski 1996, Sheiner, Beal and Dunne 1997) recur across analgesic dental-pain analyses. Distinct from `PAIN` (a 0-100 mm pain-intensity VAS, where larger is worse) and from `PREV_AE_SCORE` (a previous-step adverse-event grade used as a Markov state).
+
 ### STIM_QUININE_MM (**canonical for applied quinine HCl dihydrate stimulus concentration in a brief-access taste aversion experiment**)
 - **Description:** Applied sipper-tube concentration of quinine HCl dihydrate (mM) directly presented to the rat during an 8-second brief-access taste aversion (BATA) trial. This is the experimental stimulus level that contacts the taste receptors in solution -- not a systemic plasma concentration of an absorbed drug. Drives the sigmoid-Emax effect on the logistic mixing probability in Sheng 2016's two-generalized-Poisson mixture model for bimodal lick-count data.
 - **Units:** mM

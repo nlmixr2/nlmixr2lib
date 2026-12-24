@@ -9078,6 +9078,10 @@ navbar:
         href: articles/Burlot_2026_S65487.html
       - text: "SAL003 (Peng 2024)"
         href: articles/Peng_2024_SAL003.html
+      - text: "SC75416 dropout (Kowalski 2008)"
+        href: articles/Kowalski_2008_cox2_dental_pain.html
+      - text: "SC75416 painrelief (Kowalski 2008)"
+        href: articles/Kowalski_2008_cox2_dental_pain.html
       - text: "SCR430 rat control pbpk (Kim 2022)"
         href: articles/Kim_2022_SCR430_rat_pbpk.html
       - text: "SCR430 rat repeatedDosing pbpk (Kim 2022)"
@@ -10736,6 +10740,10 @@ navbar:
         href: articles/Nguyen_2025_valbenazine_huntington_chorea.html
       - text: "Valbenazine tmc (Nguyen 2025)"
         href: articles/Nguyen_2025_valbenazine_huntington_chorea.html
+      - text: "Valdecoxib dropout (Kowalski 2008)"
+        href: articles/Kowalski_2008_cox2_dental_pain.html
+      - text: "Valdecoxib painrelief (Kowalski 2008)"
+        href: articles/Kowalski_2008_cox2_dental_pain.html
       - text: "Valemetostat (Inoue 2025)"
         href: articles/Inoue_2025_valemetostat_ptcl.html
       - text: "Valemetostat QTcF (Tachibana 2025)"
@@ -13138,6 +13146,7 @@ articles:
   - articles/Kovalenko_2025_alirocumab
   - articles/Kovanda_2017_isavuconazole
   - articles/Kovar_2020_buprenorphine
+  - articles/Kowalski_2008_cox2_dental_pain
   - articles/Kozielska_2012_risperidone_rat
   - articles/Kratochwil_2018_antiIL17_mouse
   - articles/Kratochwil_2021_petesicatib
