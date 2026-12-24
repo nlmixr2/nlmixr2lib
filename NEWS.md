@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hendrickx 2024 ARSACS SARA disease progression ([doi:10.1208/s12248-024-00925-7](https://doi.org/10.1208/s12248-024-00925-7)) -- patients with autosomal-recessive spastic ataxia of Charlevoix-Saguenay in the ARCA registry.
+- Add Huang 2019 busulfan test dose ([doi:10.1002/jcph.1354](https://doi.org/10.1002/jcph.1354)) -- Chinese adults receiving twice-daily IV busulfan conditioning for haematopoietic cell transplantation.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
