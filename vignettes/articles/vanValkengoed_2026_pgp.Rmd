@@ -1,0 +1,328 @@
+---
+title: "P-glycoprotein expression-activity relationship (van Valkengoed 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{P-glycoprotein expression-activity relationship (van Valkengoed 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("vanValkengoed_2026_pgp_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("vanValkengoed_2026_pgp_qsp"))$description`
+* Article: [J Pharmacokinet Pharmacodyn (2026)](https://doi.org/10.1007/s10928-025-10015-6)
+
+This is a mechanistic, deterministic simulation model, not a population PK
+model. It is the P-glycoprotein (P-gp) membrane kinetic binding model derived by
+Tran et al. (reference [36] of the paper), which van Valkengoed and colleagues
+used to explore how P-gp efflux **activity** responds to changes in P-gp
+**expression** (the "expression-activity relationship", EAR). The model
+represents the common *in vitro* transwell permeability assay: a monolayer of
+P-gp-expressing MDCKII-MDR1 cells separates an apical chamber from a basolateral
+chamber, drug is dosed into the apical chamber, and drug moves across the
+monolayer by passive permeability while interacting with P-gp.
+
+Because the paper runs a theoretical simulation study and estimates no
+parameters, there are no random effects and no residual-error terms: every value
+is held constant. Validation here is therefore the mechanistic kind -- a
+structural conservation check, reproduction of the paper's reported activity
+numbers, and reproduction of Figure 3 -- rather than an NCA comparison.
+
+# Population
+
+There is no study population: the work is a theoretical *in vitro* simulation.
+The "system" is a transwell permeability assay with a monolayer of MDCKII-MDR1
+cells. The reference (100%) P-gp expression of 1000 uM is the concentration
+estimated by Lumen et al. (reference [38]) for MDCKII-MDR1 cells, which the paper
+notes falls within the 155-1515 uM range of membrane P-gp concentrations
+reported by Mlejnek et al. across human leukaemia cell lines. Drug-specific
+kinetic and partition parameters for the seven P-gp substrates are from Lumen et
+al. (Table 2), fitted to *in vitro* data (the partition coefficients were
+measured in unilamellar liposomes).
+
+The same metadata is available programmatically via
+`readModelDb("vanValkengoed_2026_pgp_qsp")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/pharmacokinetics/vanValkengoed_2026_pgp_qsp.R`. The
+default `ini()` values are amprenavir's.
+
+| Equation / parameter | Value (amprenavir default) | Source location |
+|----------------------|------|-----------------|
+| `k1` (kon) | 1e8 1/M/s | Table 2, amprenavir |
+| `k2` (koff) | 7e4 1/s | Table 2, amprenavir |
+| `ke` | 30 1/s | Table 2, amprenavir |
+| `PAC` | 350 nm/s | Table 2, amprenavir |
+| `PBC` | 420 nm/s | Table 2, amprenavir |
+| `KAO` | 150 | Table 2, amprenavir |
+| `KBO` | 200 | Table 2, amprenavir |
+| `KIL` | 100 | Table 2, amprenavir |
+| `SAA`, `SAB` | 2.26e-2 dm^2 | Table 1 |
+| `VA` | 5e-4 dm^3 | Table 1 |
+| `VAO`, `VBO` | 5e-10 dm^3 | Table 1 |
+| `VB` | 1.5e-3 dm^3 | Table 1 |
+| `VC` | 1e-6 dm^3 | Table 1 |
+| `VIL` | 1e-9 dm^3 | Table 1 |
+| `kv` | 1e-6 1/s | Table 1 (amprenavir, negligible loss) |
+| `Dose` = CAC(0) | 1e-6 mol/L (1 uM) | "Determining the EAR for P-gp substrates" |
+| `Cpgptot` = CPgp,free(0) | 1e-3 mol/L (1000 uM) | reference 100% P-gp expression |
+| d/dt(apical) | n/a | Equation 6 |
+| d/dt(cytoplasm) | n/a | Equation 7 |
+| d/dt(basolateral) | n/a | Equation 8 |
+| d/dt(pgp_free) | n/a | Equation 9 |
+| d/dt(pgp_bound) | n/a | Equation 10 |
+| d/dt(efflux) | n/a | Equations 19-20 |
+| VA,tot / VB,tot / VC,tot | n/a | Equations 11-13 |
+| PAC [nm/s] -> [dm/s] | x 1e-8 | Table 1 (dm/s) vs Table 2 (nm/s) |
+
+## Units of every ODE term
+
+Concentrations are in mol/L (M), volumes in dm^3 (= L), surface areas in dm^2,
+time in seconds. The passive-permeability clearance `P*SA` has units
+(dm/s)(dm^2) = dm^3/s = L/s, so `P*SA*(C - C)` is L/s * M = mol/s; dividing by
+the total volume (L) gives M/s, the concentration rate. The binding term
+`k1*KIL*C*C` is (1/M/s)(1)(M)(M) = M/s. Every ODE line is therefore
+dimensionally M/s (concentrations) or mol/s (the `efflux` accumulator,
+`ke*CPgp,bound*0.5*VIL` = (1/s)(M)(L) = mol/s).
+
+# Seven P-gp substrates
+
+Table 2 of the paper gives kinetic and partition parameters for seven
+substrates. The default model carries amprenavir's; the other six are supplied
+here as parameter overrides.
+
+```{r substrates}
+substrates <- tibble::tribble(
+  ~drug,          ~k1,  ~k2,   ~ke,  ~PAC, ~PBC, ~KAO, ~KBO, ~KIL,
+  "amprenavir",   1e8,  7e4,   30,   350,  420,  150,  200,  100,
+  "digoxin",      1e8,  3e4,   3,    40,   50,   100,  100,  100,
+  "ketoconazole", 1e8,  3e4,   0.2,  730,  680,  400,  400,  1000,
+  "loperamide",   1e8,  2e4,   0.4,  320,  320,  300,  450,  1500,
+  "quinidine",    1e8,  4e3,   3,    670,  670,  100,  100,  350,
+  "verapamil",    1e8,  2e4,   0.1,  540,  580,  200,  300,  650,
+  "vinblastine",  1e8,  5e4,   3,    55,   90,   200,  200,  200
+)
+knitr::kable(substrates, caption = "Table 2 parameters for the seven P-gp substrates.")
+```
+
+# Simulation helper
+
+P-gp activity is the cumulative amount of drug effluxed by P-gp over the
+`tend = 21600 s` (6 h) window (Equations 19-20); this is the `efflux` state. A
+single solve to `tend` returns it.
+
+```{r helper}
+mod <- readModelDb("vanValkengoed_2026_pgp_qsp")
+tend <- 21600 # seconds (6 h), per the paper
+
+# Cumulative P-gp efflux (moles) at tend, for one drug, at a given P-gp
+# expression (% of the 1000 uM reference) and apical drug concentration (uM).
+efflux_cum <- function(drug, pgp_pct, dose_uM = 1, ref_uM = 1000) {
+  p <- substrates |> dplyr::filter(drug == !!drug)
+  pars <- c(
+    k1 = p$k1, k2 = p$k2, ke = p$ke, PAC = p$PAC, PBC = p$PBC,
+    KAO = p$KAO, KBO = p$KBO, KIL = p$KIL,
+    Dose = dose_uM * 1e-6, Cpgptot = ref_uM * 1e-6 * pgp_pct / 100
+  )
+  s <- rxode2::rxSolve(
+    mod, params = pars, events = rxode2::et(time = c(0, tend)),
+    atol = 1e-12, rtol = 1e-10, method = "lsoda"
+  )
+  tail(s$efflux, 1)
+}
+
+# Relative EAR: activity at x% expression as a percentage of activity at 100%.
+rEAR <- function(drug, pgp_pct, dose_uM = 1, ref_uM = 1000) {
+  100 * efflux_cum(drug, pgp_pct, dose_uM, ref_uM) /
+    efflux_cum(drug, 100, dose_uM, ref_uM)
+}
+```
+
+# Structural check: P-gp mass is conserved
+
+The free and bound P-gp states form a closed pair
+(`d/dt(pgp_free) + d/dt(pgp_bound) = 0`), so their sum must equal the total P-gp
+concentration `Cpgptot` at every time point. This is the model's clearest
+structural invariant.
+
+```{r conservation}
+p <- substrates |> dplyr::filter(drug == "amprenavir")
+pars <- c(
+  k1 = p$k1, k2 = p$k2, ke = p$ke, PAC = p$PAC, PBC = p$PBC,
+  KAO = p$KAO, KBO = p$KBO, KIL = p$KIL, Dose = 1e-6, Cpgptot = 1e-3
+)
+s <- rxode2::rxSolve(
+  mod, params = pars,
+  events = rxode2::et(seq(0, tend, length.out = 200)),
+  atol = 1e-12, rtol = 1e-10, method = "lsoda"
+)
+pgp_total <- s$pgp_free + s$pgp_bound
+rel_err <- max(abs(pgp_total - pars[["Cpgptot"]]) / pars[["Cpgptot"]])
+cat(sprintf("Max relative deviation of (free + bound) P-gp from Cpgptot: %.2e\n", rel_err))
+# Pure numerical error against an exact conservation law -> a tight bound is
+# correct here (the two sides share the same drawn parameters).
+stopifnot(rel_err < 1e-6)
+```
+
+# Reproduce the reported relative activity (rEAR)
+
+The paper reports the relative P-gp activity at 50% expression (rEAR50%) for all
+seven substrates and at 300% expression (rEAR300%) for several. A linear EAR
+would give rEAR50% = 50% and rEAR300% = 300%; the further these depart, the more
+non-linear the response. The values below are read from the Results text
+("The P-gp EAR is drug dependent") and are reproduced by the packaged model.
+
+```{r reproduce-rear}
+reported <- tibble::tribble(
+  ~drug,          ~rEAR50_reported, ~rEAR300_reported,
+  "amprenavir",   NA,               NA,    # "between 91% and 96%" (group)
+  "digoxin",      NA,               NA,    # "between 91% and 96%" (group)
+  "ketoconazole", 54,               216,
+  "loperamide",   79,               NA,
+  "quinidine",    NA,               103,
+  "verapamil",    53,               240,
+  "vinblastine",  NA,               NA     # "between 91% and 96%" (group)
+)
+
+sim <- substrates |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    rEAR50_sim = rEAR(drug, 50),
+    rEAR300_sim = rEAR(drug, 300)
+  ) |>
+  dplyr::ungroup()
+
+cmp <- sim |>
+  dplyr::left_join(reported, by = "drug") |>
+  dplyr::select(drug, rEAR50_sim, rEAR50_reported, rEAR300_sim, rEAR300_reported)
+
+cmp |>
+  dplyr::mutate(dplyr::across(dplyr::where(is.numeric), ~ round(.x, 1))) |>
+  dplyr::rename(
+    "Drug" = drug,
+    "rEAR50% (simulated)" = rEAR50_sim,
+    "rEAR50% (paper)" = rEAR50_reported,
+    "rEAR300% (simulated)" = rEAR300_sim,
+    "rEAR300% (paper)" = rEAR300_reported
+  ) |>
+  knitr::kable(caption = "Simulated vs. reported relative P-gp activity.")
+```
+
+The four "non-linear" substrates (amprenavir, digoxin, quinidine, vinblastine)
+all fall in the paper's reported 91-96% band at 50% expression; the two "linear"
+substrates (ketoconazole, verapamil) sit near 53-54%, and loperamide is
+intermediate at ~79%. The checks below pin each number.
+
+```{r assert-rear}
+get <- function(d, col) sim[[col]][sim$drug == d]
+
+# Non-linear group: the paper states rEAR50% lies between 91% and 96%.
+for (d in c("amprenavir", "digoxin", "quinidine", "vinblastine")) {
+  stopifnot(get(d, "rEAR50_sim") > 90, get(d, "rEAR50_sim") < 97)
+}
+# Drugs with an explicit reported value: reproduce within ~1 percentage point
+# (the paper reports whole-percent rounded numbers; this is a deterministic
+# solve of the same model, so the residual is pure rounding/numerical error).
+stopifnot(abs(get("ketoconazole", "rEAR50_sim") - 54) < 1.2)
+stopifnot(abs(get("verapamil", "rEAR50_sim") - 53) < 1.2)
+stopifnot(abs(get("loperamide", "rEAR50_sim") - 79) < 1.2)
+stopifnot(abs(get("quinidine", "rEAR300_sim") - 103) < 1.5)
+stopifnot(abs(get("verapamil", "rEAR300_sim") - 240) < 2)
+stopifnot(abs(get("ketoconazole", "rEAR300_sim") - 216) < 2)
+```
+
+# Replicate Figure 3
+
+Figure 3 plots the relative P-gp activity (rEAR) against P-gp expression for the
+seven substrates at 1 uM apical drug and a 1000 uM reference expression. The
+dashed line is the linear (proportional) reference.
+
+```{r figure-3, fig.cap = "Replicates Figure 3 of van Valkengoed 2026."}
+pct_grid <- c(2, 7, 15, 30, 50, 100, 200, 300)
+
+fig3 <- tidyr::expand_grid(drug = substrates$drug, pct = pct_grid) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(rEAR = rEAR(drug, pct)) |>
+  dplyr::ungroup()
+
+ggplot(fig3, aes(pct, rEAR, colour = drug)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+  geom_line() +
+  geom_point(size = 1.2) +
+  labs(
+    x = "P-gp expression (% of 1000 uM reference)",
+    y = "Relative P-gp activity, rEAR (%)",
+    colour = "Substrate",
+    title = "P-gp expression-activity relationship",
+    caption = "Replicates Figure 3 of van Valkengoed 2026 (dashed = linear EAR)."
+  ) +
+  theme_bw()
+```
+
+As in the paper, verapamil and ketoconazole track close to the linear reference,
+while amprenavir, digoxin, quinidine and vinblastine flatten markedly below it as
+expression falls -- their activity barely changes over a wide expression range.
+
+# Drug concentration and P-gp efflux efficiency
+
+The paper identifies the ratio `koff/ke` (P-gp efflux efficiency) as the key
+determinant of the EAR shape, and shows that a non-linear EAR is more likely
+when the reference P-gp expression exceeds the drug concentration. The table
+below shows the efflux-efficiency ratio alongside each substrate's simulated
+rEAR50%, reproducing the correlation reported in the paper's Figure 4C.
+
+```{r efficiency}
+sim |>
+  dplyr::mutate(koff_ke = k2 / ke, rEAR50 = round(rEAR50_sim, 1)) |>
+  dplyr::arrange(koff_ke) |>
+  dplyr::select(drug, koff_ke, rEAR50) |>
+  dplyr::rename(
+    "Drug" = drug,
+    "koff/ke (efflux efficiency)" = koff_ke,
+    "rEAR50% (simulated)" = rEAR50
+  ) |>
+  knitr::kable(caption = "Efflux efficiency vs. relative activity at 50% expression.")
+```
+
+Low `koff/ke` (efficiently effluxed drugs: amprenavir, digoxin, quinidine,
+vinblastine) goes with a non-linear EAR (rEAR50% near 95%), while high `koff/ke`
+(inefficiently effluxed: ketoconazole, verapamil) goes with a near-linear EAR
+(rEAR50% near 50%).
+
+# Assumptions and deviations
+
+- This is a theoretical, deterministic *in vitro* simulation model. It has no
+  subjects, no between-subject variability and no residual error, because the
+  source paper estimates nothing -- it simulates a fixed kinetic model. All
+  parameters are therefore held constant (`fixed()`).
+- The model structure (Equations 1-18) and the fixed system constants (Table 1)
+  originate in Tran et al. (reference [36]); the paper reproduces them. The
+  drug-specific kinetic and partition parameters (Table 2) originate in Lumen et
+  al. (reference [38]). Both are cited in the model's `reference` field.
+- Table 2 reports the passive permeabilities `PAC` / `PBC` in nm/s, whereas the
+  model equations (Table 1) use dm/s. The conversion `1 nm = 1e-8 dm` is applied
+  inside `model()` (`PACdm <- PAC * 1e-8`), so the `ini()` values match Table 2
+  exactly.
+- The default `ini()` carries amprenavir's drug parameters (the first substrate
+  in Table 2, and the drug Tran et al. used to set the negligible-loss rate
+  `kv`). The six other substrates are reproduced in this article as parameter
+  overrides, exactly as the paper does with a single kinetic model.
+- The "dose" is an initial apical concentration set as a model initial condition
+  (`apical(0) <- Dose`), not an event-table dose, matching Equations 14-18.
+- The paper's reported rEAR values are whole-percent rounded; the simulated
+  values reproduce them to within ~1 percentage point. The paper gives amprenavir
+  / digoxin / quinidine / vinblastine only as a group ("between 91% and 96%"), so
+  those are checked against that band rather than a single number.
+- No correction or erratum notice was found for this article as of 2026-12-22.

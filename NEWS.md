@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kamigaso 2026 vornorexant oral PK and translational OX1/OX2 receptor occupancy model ([doi:10.1002/prp2.70217](https://doi.org/10.1002/prp2.70217)) -- healthy Japanese adults (two-stage one-compartment fasting PK coupled to rat-derived sigmoid Emax OX1/OX2 receptor occupancy).
+- Add van Valkengoed 2026 P-glycoprotein expression-activity QSP model ([doi:10.1007/s10928-025-10015-6](https://doi.org/10.1007/s10928-025-10015-6)) -- in vitro MDCKII-MDR1 transwell P-gp efflux kinetics (seven substrates).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
