@@ -91,6 +91,13 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - **Example models:** `Watson_2019_fexinidazole.R` (founding example; ln of the fexinidazole sulfone M2 concentration in nmol/L, integrated in days, so units ln(nmol/L)*day. Watson 2019 does not print the formula; the truncation at 1 nmol/L and the day time unit were reconstructed and checked against the paper's Figure 2 and its statement that 400 mg/kg corresponds to an AUlogC of about 300 -- see that model's vignette).
 - **Notes:** Distinct from `auc_central`, which integrates the LINEAR concentration: the two differ by orders of magnitude and are not interchangeable as the driver of an exposure-response curve. The value depends on the concentration unit inside the logarithm (changing from nmol/L to umol/L shifts every `ln C` by `ln 1000` and moves where the truncation bites), so record that unit and the time unit in `compartmentData` and in the model's comments. Named in the `auc_` family so it sorts beside `auc_central`; the `_log` qualifier names the transform of the integrand.
 
+### auc_ttc (**canonical cumulative area under the transformed-trough-concentration trajectory accumulator**)
+- **Type:** compartment
+- **Role:** Integrator state `d/dt(auc_ttc) <- ttc_hat` carrying the cumulative area under a subject's error-free `ttc` trajectory from treatment start. Divided by time it gives the average `ttc` over `[0, t]`, the JMbayes2 `area()` functional form that links a longitudinal outcome to a hazard. A bookkeeping output with no volume and no outflow, like `auc_central`; units are `ttc` units x time (month, since `ttc` is unitless).
+- **Source aliases:** `area(effect)` -- JMbayes2 functional form in Lin 2024 Supplementary Figures S6-S7 ('the area under the historical TTC trajectory divided by the time').
+- **Example models:** `Lin_2024_alectinib.R` (founding example; average `ttc` enters the log relative hazard of progression with coefficient -0.1150).
+- **Notes:** Named in the `auc_` family so it sorts beside `auc_central`; the `_ttc` qualifier names the integrand, as `auc_log_central` names its transform. Distinct from `auc_central`: the integrand is the sigmoid-transformed trough concentration on a 0-100 scale, not a concentration, so the two are not interchangeable. Integrating the ODE keeps the average correct when the dose covariate changes within a subject.
+
 ### presystemic (**canonical pre-systemic first-pass compartment**)
 - **Type:** compartment
 - **Role:** Pre-systemic (gut-wall / portal) compartment for oral models that resolve first-pass metabolism as an explicit structural step rather than folding it into bioavailability. Absorbed drug lands here first and then drains by two or more competing first-order routes -- typically intact parent onward to the parent's `central` compartment, and pre-systemically formed metabolite directly into the metabolite's `central_<metab>` compartment -- so the pre-systemic and systemic metabolite-formation pathways are separately identifiable. Every absorption arm (zero-order, first-order, transit) delivers into this state rather than into `central`.
@@ -3175,13 +3182,12 @@ Each entry below is a paper-mechanistic PD endpoint registered as a canonical co
 
 One family in this section is validated by shape rather than by enumeration -- see `prob_<endpoint>` immediately below. Its per-endpoint entries are retained as documentation of what each endpoint means, but `checkModelConventions()` no longer requires an entry to exist before accepting the name.
 
-### headache_pain_2h (**canonical 2-hour migraine headache pain ordinal response output**)
+### ttc (**canonical sigmoid-transformed trough concentration output**)
 - **Type:** compartment
-- **Role:** Three-category ordinal response to an acute migraine treatment, read from the 4-point IHS headache pain intensity (0 none, 1 mild, 2 moderate, 3 severe) 2 hours after a single dose: category 1 = pain freedom (intensity 0), 2 = pain relief without freedom (intensity 1), 3 = no pain relief (intensity 2 or 3). Ordinal PD output: a proportional-odds model whose observation is the rxode2 ordinal endpoint `headache_pain_2h ~ c(prob_headache_free_2h, prob_headache_relief_not_free_2h)`.
-- **Source aliases:**
-  - `DV` (0 = PF, 1 = PR without PF, 2 = no PR) -- Li 2020 Equation 1 and supplementary NONMEM code; the packaged categories are the paper's DV plus one.
-- **Example models:** `Li_2020_ubrogepant.R`, `Li_2020_ubrogepant_placebodelinked.R` (founding examples; both cumulative logits carry an Emax function of the typical-individual plasma ubrogepant concentration 2 hours after the dose).
-- **Notes:** One ordinal variable rather than two binary endpoints, so that every pain-free responder is also a pain-relief responder. The `_2h` suffix is part of the name because the IHS pain-freedom and pain-relief definitions are landmark-specific; a model of the same scale at another landmark gets its own name. Its cumulative probabilities are [[prob_headache_free_2h]] (category 1) and [[prob_headache_relief_2h]] (categories 1 and 2); the middle category is [[prob_headache_relief_not_free_2h]]. Distinct from the prophylaxis count outputs `migraine_days` and `ms_headache_days`.
+- **Role:** Sigmoid-transformed trough concentration, `ttc = 100 * Ctrough^gamma / (EC50^gamma + Ctrough^gamma)`, a unitless 0-100 score used as the longitudinal outcome of an exposure-response joint model. The transform is a fixed normalisation (EC50 and gamma set, not estimated) chosen so the outcome is approximately normal for a linear mixed-effects sub-model; it is not an Emax concentration-effect relationship.
+- **Source aliases:** `TTC`, 'transformed trough concentration', `effect` (the JMbayes2 outcome variable) -- Lin 2024.
+- **Example models:** `Lin_2024_alectinib.R` (founding example; EC50 = 600 ng/mL, gamma = 1.5, alectinib Ctrough in ng/mL; additive residual SD 8.9946 on the 0-100 scale).
+- **Notes:** The abbreviation TTC is also used for unrelated quantities (time to clearance, threshold of toxicological concern); here it is always the sigmoid-transformed trough concentration, and each model records its EC50, gamma and concentration unit in its description. The value depends on those transform constants, so `ttc` from two models with different EC50 or gamma is not comparable. A model packaging the transform as its output observes `ttc`; the drug concentration itself remains `Cc`.
 
 ### gametocyte_density (**canonical circulating Plasmodium gametocyte density output**)
 - **Type:** compartment
