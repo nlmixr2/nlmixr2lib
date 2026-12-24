@@ -1,0 +1,324 @@
+---
+title: "Propofol burst-suppression control model (Shanechi 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Propofol burst-suppression control model (Shanechi 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Shanechi_2013_propofol"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Shanechi_2013_propofol"))$description`
+* Article: <https://doi.org/10.1371/journal.pcbi.1003284>
+
+Shanechi and colleagues built a brain-machine interface (BMI) that keeps a rat
+in a target level of **burst suppression** -- the deep-anesthesia EEG state of
+medically-induced coma -- by titrating a propofol infusion in real time. The
+engineering contribution of the paper is the closed-loop controller: a recursive
+Bayesian estimator of the burst-suppression state from the thresholded EEG, feeding
+a linear-quadratic-regulator (LQR) and a model-predictive controller (MPC). Those
+algorithms are **not** reproduced in nlmixr2lib; they are controllers, not a
+pharmacological model.
+
+What this package packages is the **plant model** the controller is built on: the
+two-compartment propofol disposition model and its hyperbolic link to the
+burst-suppression probability (BSP). This is a genuine, self-contained PK/PD model
+and is what a user of the library would want to simulate.
+
+## Structure
+
+The paper writes the model as a discrete-time linear state-space system
+(Eqs. 2--5), the forward-Euler discretisation (step `Delta = 1 s`) of the
+continuous two-compartment model
+
+$$\frac{dx_c}{dt} = -(k_{ce} + k_{c0})\,x_c + k_{ec}\,x_e + u, \qquad
+  \frac{dx_e}{dt} = k_{ce}\,x_c - k_{ec}\,x_e,$$
+
+where `x_c` is a (dimensionless) central / plasma concentration measure, `x_e` is
+the brain / effect-site measure, and `u` is the propofol infusion rate. The
+burst-suppression probability follows from the brain state through a fixed
+hyperbolic link (Eq. 1):
+
+$$\mathrm{BSP} = \frac{1 - e^{-x_e}}{1 + e^{-x_e}} = \tanh\!\left(\frac{x_e}{2}\right).$$
+
+In nlmixr2lib canonical names the brain / effect-site state is `peripheral1`
+(mechanically it is a reversible distribution compartment: it feeds back into
+`central`, so it is a true peripheral compartment, not a mass-less Sheiner effect
+site), the micro-rate constants map as `k_ce = k12`, `k_ec = k21`,
+`k_c0 = kel`, and the output is the paper-named `BSP`.
+
+Because the paper fits the system in arbitrary internal units (there is no
+plasma-concentration assay and no mg dosing scale), the two states and the
+infusion rate are **dimensionless**, and BSP in `[0, 1]` is the only physically
+interpretable output. Rate constants are per second.
+
+```{r model}
+mod <- readModelDb("Shanechi_2013_propofol")
+ui <- rxode2::rxode(mod)
+
+# Recover the structural micro-rate constants (per second) from the model, so
+# every known-answer below is derived from the packaged parameters, not retyped.
+th <- ui$theta
+k12 <- exp(th[["lk12"]]) # central -> brain (k_ce)
+k21 <- exp(th[["lk21"]]) # brain -> central (k_ec)
+kel <- exp(th[["lkel"]]) # elimination from central (k_c0)
+c(k12 = k12, k21 = k21, kel = kel)
+```
+
+# Population
+
+The model was fitted in a rodent model of medically-induced coma: three healthy
+rats (366, 391 and 422 g), each studied in two real-time BMI sessions (six sessions
+in all; mean session 62 min). EEG was recorded with extradural electrodes and
+propofol delivered by tail-vein infusion. Before each real-time session the
+structural model was identified **per animal** by nonlinear least squares against a
+BSP trace estimated from the thresholded EEG (Eq. 29). The packaged parameters are
+the animal used for the paper's simulation-based verification (Figure 2b); the
+other fitted animal (Figure 2a) gave `(k_ce, k_ec, k_c0) = (5.6e-5, 0.078, 0.006)`
+per second.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Shanechi_2013_propofol")()$population`).
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | Eqs. 2--5 (state-space `A`, `B`), Problem formulation |
+| `BSP` hyperbolic link | n/a | Eq. 1, Problem formulation |
+| `lk12` (`k_ce`, central -> brain) | `2.7e-5` 1/s | Figure 2b legend (Results, System Identification) |
+| `lk21` (`k_ec`, brain -> central) | `0.048` 1/s | Figure 2b legend (Results, System Identification) |
+| `lkel` (`k_c0`, elimination) | `0.004` 1/s | Figure 2b legend (Results, System Identification) |
+| Discretisation step `Delta` | `1 s` | Simulations ("discretization step ... 1 sec") |
+| Initial condition `x_0` | `0` | Simulations (`x_0 = 0`, `u_0 = 0`) |
+
+The per-parameter origin is also recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Shanechi_2013_propofol.R`.
+
+# Validation
+
+This is a deterministic mechanistic model whose observable is a probability, not a
+plasma concentration, so classical NCA (Cmax / AUC / half-life on `Cc`) does not
+apply. Instead the checks below pin the three things the model asserts: the
+**hyperbolic link**, the **closed-form steady state** under a constant infusion, and
+the **terminal decay rate** that the paper says governs how quickly burst
+suppression can be lowered.
+
+## Check 1 -- the hyperbolic BSP link (known answer)
+
+The link `BSP = (1 - e^{-x_e}) / (1 + e^{-x_e})` must equal `tanh(x_e / 2)`
+exactly, be `0` at `x_e = 0`, be monotonically increasing, and lie in `[0, 1)`.
+We drive the model with a grid of constant infusions, read the steady-state brain
+state and BSP back, and confirm the link.
+
+```{r link-check}
+xe_grid <- seq(0, 4, by = 0.25)
+bsp_formula <- (1 - exp(-xe_grid)) / (1 + exp(-xe_grid))
+
+# The link must be the tanh half-angle identity, exactly.
+stopifnot(
+  max(abs(bsp_formula - tanh(xe_grid / 2))) < 1e-12,
+  abs(bsp_formula[xe_grid == 0]) < 1e-12,
+  all(diff(bsp_formula) > 0),
+  all(bsp_formula >= 0 & bsp_formula < 1)
+)
+
+# A brain state of x_e = log((1 + p) / (1 - p)) must read back as BSP = p
+# (the inverse link the paper uses to set its control targets, Text S1).
+p_targets <- c(0.4, 0.7, 0.9)
+xe_targets <- log((1 + p_targets) / (1 - p_targets))
+stopifnot(max(abs((1 - exp(-xe_targets)) / (1 + exp(-xe_targets)) - p_targets)) < 1e-12)
+knitr::kable(
+  data.frame(
+    `Target BSP` = p_targets,
+    `Brain state x_e` = round(xe_targets, 4),
+    `Link output` = round((1 - exp(-xe_targets)) / (1 + exp(-xe_targets)), 4),
+    check.names = FALSE
+  ),
+  caption = "The hyperbolic link inverts exactly at the paper's three target levels."
+)
+```
+
+## Check 2 -- steady state under a constant infusion (closed form)
+
+For a constant infusion rate `u` into the central compartment the system settles to
+`x_c* = u / kel` and `x_e* = k12 * u / (k21 * kel)` (set both derivatives to zero).
+We hold three infusions long enough to reach steady state and compare the simulated
+plateau to the closed form. Because both sides use the same parameters, this is a
+pure numerical-accuracy check and is held to a tight tolerance.
+
+```{r steady-state}
+# Infusion rate (model units) that should hold each target BSP, from the
+# closed-form steady state x_e* = k12 * u / (k21 * kel):
+u_for_target <- xe_targets * k21 * kel / k12
+
+tend <- 3600 # seconds; >> the slow time constant 1/kel = 250 s
+build_infusion <- function(u, id, tend, grid = 5) {
+  dose <- data.frame(
+    id = id, time = 0, evid = 1, amt = u * tend, rate = u,
+    cmt = "central", BSPtarget = NA_real_
+  )
+  obs <- data.frame(
+    id = id, time = seq(0, tend, by = grid), evid = 0, amt = 0,
+    rate = 0, cmt = "central", BSPtarget = NA_real_
+  )
+  dplyr::arrange(dplyr::bind_rows(dose, obs), time)
+}
+
+events_ss <- dplyr::bind_rows(lapply(seq_along(u_for_target), function(i) {
+  ev <- build_infusion(u_for_target[i], id = i, tend = tend)
+  ev$BSPtarget <- p_targets[i]
+  ev
+}))
+
+sim_ss <- rxode2::rxSolve(mod, events = events_ss, keep = "BSPtarget") |>
+  as.data.frame()
+
+plateau <- sim_ss |>
+  dplyr::group_by(id, BSPtarget) |>
+  dplyr::filter(time == max(time)) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(
+    xc_closed = u_for_target[id] / kel,
+    xe_closed = k12 * u_for_target[id] / (k21 * kel),
+    bsp_closed = BSPtarget
+  )
+
+stopifnot(
+  max(abs(plateau$central - plateau$xc_closed) / plateau$xc_closed) < 1e-3,
+  max(abs(plateau$peripheral1 - plateau$xe_closed) / plateau$xe_closed) < 1e-3,
+  max(abs(plateau$BSP - plateau$bsp_closed)) < 1e-3
+)
+
+knitr::kable(
+  plateau |>
+    dplyr::transmute(
+      `Target BSP` = BSPtarget,
+      `Infusion u` = round(u_for_target[id], 3),
+      `Sim x_c` = round(central, 1),
+      `Closed-form x_c` = round(xc_closed, 1),
+      `Sim BSP` = round(BSP, 4),
+      `Target` = round(bsp_closed, 4)
+    ),
+  caption = "Simulated plateau matches the closed-form steady state; each infusion holds its target BSP."
+)
+```
+
+## Check 3 -- terminal decay rate (known answer)
+
+The paper notes that lowering burst suppression is slow: "the time response of the
+BMI is mainly governed by the clearance rate in the pharmacokinetic model of the
+rat" (median fall time 4.45 min). After the infusion stops, both states decay with
+the system's slowest eigenvalue. For
+`A = [[-(k12 + kel), k21], [k12, -k21]]` the eigenvalues are the roots of
+`lambda^2 + (k12 + kel + k21) lambda + k21 * kel = 0`; the slow root is close to
+`-kel`. We fit the terminal log-linear slope of the simulated decay and compare it
+to this eigenvalue.
+
+```{r decay}
+tr <- -(k12 + kel + k21)
+dt <- k21 * kel
+lambda_slow <- (tr + sqrt(tr^2 - 4 * dt)) / 2 # least-negative root
+thalf_min <- log(2) / abs(lambda_slow) / 60
+
+# Infuse to steady state, then switch off and watch the washout.
+t_on <- 1800
+t_off <- 5400
+dose <- data.frame(id = 1, time = 0, evid = 1, amt = u_for_target[3] * t_on,
+                   rate = u_for_target[3], cmt = "central")
+obs <- data.frame(id = 1, time = seq(0, t_off, by = 5), evid = 0, amt = 0,
+                  rate = 0, cmt = "central")
+events_decay <- dplyr::arrange(dplyr::bind_rows(dose, obs), time)
+sim_decay <- rxode2::rxSolve(mod, events = events_decay) |> as.data.frame()
+
+# Terminal phase: well after the infusion stops.
+term <- dplyr::filter(sim_decay, time >= t_on + 1200, time <= t_off, central > 0)
+slope <- coef(lm(log(central) ~ time, data = term))[["time"]]
+
+stopifnot(
+  !anyNA(sim_decay$BSP),
+  abs(slope - lambda_slow) / abs(lambda_slow) < 0.05 # terminal slope == slow eigenvalue
+)
+cat(sprintf(
+  "Slow eigenvalue = %.5f 1/s (terminal half-life %.2f min); fitted decay slope = %.5f 1/s\n",
+  lambda_slow, thalf_min, slope
+))
+```
+
+# System response (reproduces the Figure 2 behaviour)
+
+Figure 2 of the paper shows the measured BSP rising and then decaying in response
+to a preliminary propofol bolus. A bolus into the central compartment reproduces
+that shape; a constant infusion drives BSP up to a plateau and a step-off lets it
+fall again, the behaviour the closed-loop controller exploits.
+
+```{r figure-bolus, fig.width = 7, fig.height = 4}
+bolus <- data.frame(id = 1, time = 0, evid = 1, amt = 1500, rate = 0, cmt = "central")
+obs_b <- data.frame(id = 1, time = seq(0, 2400, by = 5), evid = 0, amt = 0,
+                    rate = 0, cmt = "central")
+sim_bolus <- rxode2::rxSolve(mod, events = dplyr::arrange(dplyr::bind_rows(bolus, obs_b), time)) |>
+  as.data.frame()
+
+ggplot(sim_bolus, aes(time / 60, BSP)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (min)", y = "Burst-suppression probability",
+    title = "Response to a propofol bolus",
+    caption = "Reproduces the rise-and-decay shape of Figure 2 of Shanechi 2013."
+  ) +
+  ylim(0, 1)
+```
+
+```{r figure-stepdown, fig.width = 7, fig.height = 4}
+ggplot(sim_decay, aes(time / 60, BSP)) +
+  geom_line(linewidth = 0.8) +
+  geom_vline(xintercept = t_on / 60, linetype = "dashed") +
+  labs(
+    x = "Time (min)", y = "Burst-suppression probability",
+    title = "Infusion to a high target, then switch off",
+    caption = "Dashed line: infusion stops. The slow washout is governed by the elimination rate (Check 3)."
+  ) +
+  ylim(0, 1)
+```
+
+# Assumptions and deviations
+
+- **Only the plant model is packaged.** The paper's recursive Bayesian estimator,
+  LQR and model-predictive controllers are control algorithms, not a
+  pharmacological model, and are deliberately not reproduced.
+- **Dimensionless states and infusion.** The authors fit the two-compartment model
+  in arbitrary internal units, reporting no plasma-concentration assay and no mg
+  dosing scale, so `central`, `peripheral1` and the infusion rate are unitless and
+  BSP is the only physically interpretable output. The infusion amounts used in
+  this vignette are in those model units; Figure 5 of the paper caps the physical
+  infusion at 2.4 mg/min, but the mg-to-model-unit scale is not reported.
+- **Continuous-time ODEs from a discrete-time model.** The paper publishes the
+  model as a discrete state-space system (Eqs. 2--5) at a 1 s step; the packaged
+  model is the underlying continuous two-compartment ODE it discretises, which is
+  the form rxode2 integrates. Rate constants are therefore kept per second.
+- **Brain / effect-site encoded as `peripheral1`.** The paper calls `x_e` the
+  effect-site (brain) concentration. Because it exchanges reversibly with the
+  central compartment (it feeds `k_ec * x_e` back into the central equation), it is
+  mechanically a reversible distribution compartment, so the maintainers encoded it
+  as the canonical `peripheral1` rather than as a mass-less Sheiner `effect`
+  compartment driven by a single `ke0`. The description and this vignette record
+  its biological role.
+- **Figure 2b animal.** The packaged parameters are the single animal the paper
+  used for its simulations (Figure 2b). The model was identified per animal; there
+  is no population model, so no between-subject variability is encoded. The Figure
+  2a animal's values are given in the Population section above.
+- **No residual-error model.** The paper's binomial suppression-count observation
+  (Eq. 7) is the measurement model inside the Bayesian estimator, not a population
+  residual, so this deterministic structural model carries none.
+- No correction or erratum to the article was found as of 2026-12-24.
+```

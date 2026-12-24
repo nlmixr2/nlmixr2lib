@@ -8324,6 +8324,8 @@ navbar:
         href: articles/Koo_2012_propofol.html
       - text: "Propofol (Przybylowski 2015)"
         href: articles/Przybylowski_2015_propofol.html
+      - text: "Propofol (Shanechi 2013)"
+        href: articles/Shanechi_2013_propofol.html
       - text: "Propofol (Wahlquist 2024)"
         href: articles/Wahlquist_2024_propofol.html
       - text: "Propofol (Wang 2012)"
@@ -14227,6 +14229,7 @@ articles:
   - articles/Shah_2026_rrmm_mbma
   - articles/Shahraz_2024_falbikitug
   - articles/Shahraz_2026_savolitinib
+  - articles/Shanechi_2013_propofol
   - articles/Shao_2023_bedaquiline
   - articles/Sharma_2016_hydroxyprogesteroneCaproate
   - articles/Sharma_2016_tetracyclines_wolbachia
