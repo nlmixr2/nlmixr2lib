@@ -8572,6 +8572,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Srivastava_2016_streptomycin_mrsa_ph73.R`, `Srivastava_2016_streptomycin_mrsa_ph50.R` (4-h MRSA ATCC 33591 burden at pH 7.3 and 5.0, MIC 2 mg/L).
 - **Notes:** Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family. Each founding model divides the column by its own strain `mic`.
 
+### CONC_TETRACYCLINE_MGL (**canonical for static in-vitro tetracycline concentration driving an antibacterial PD model**)
+- **Description:** Static (time-invariant) tetracycline concentration in the growth medium of an in-vitro concentration-effect experiment, supplied as an exogenous covariate. Applied experimental concentration in the in-vitro matrix; distinct from `Cc`.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for drug-free controls (then the net growth rate equals the drug-free maximum).
+- **Source aliases:**
+  - `tetracycline concentration` -- Ahmad 2015 Figure 2b and Figure 3 x-axes (also plotted as a multiple of the strain MIC in Figure 2b).
+- **Example models:** `Ahmad_2015_tetracycline_ecoli_susceptible.R`, `Ahmad_2015_tetracycline_ecoli_resistant.R` (net growth rate of porcine commensal *Escherichia coli* under a static tetracycline concentration, sigmoid Emax; EC50 driven by the strain MIC through the Figure 3d log-log line).
+- **Notes:** Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_STREPTOMYCIN_MGL`, `CONC_AMIKACIN_MGL`, `CONC_VANCOMYCIN_MGL`). Here the PD effect is bacteriostatic: the covariate reduces the net growth rate toward zero rather than driving a kill term. mg/L and ug/mL are numerically identical.
+
 ### CONC_VANCOMYCIN_MGL (**canonical for unbound vancomycin concentration driving an antibacterial PD model**)
 - **Description:** Unbound vancomycin concentration driving a bacterial-kill PD effect and, where the model carries one, an adaptive-resistance transition. Supplied as an exogenous covariate rather than derived from a PK state. Distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<DRUG>` plasma-PD-driver family: this is an applied or externally-predicted concentration presented to an in-vitro-derived PD model.
 - **Units:** mg/L
