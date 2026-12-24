@@ -148,10 +148,11 @@ er_times <- sort(unique(c(seq(0, 4, by = 0.02), 0.21, 0.5, 1, 1.5, 2, 3, 4)))
 er_doses <- c(3, 6, 9, 12, 15)
 ev <- bind_rows(lapply(seq_along(er_doses), function(i) ev_conv(i, er_doses[i], er_times)))
 ev_t <- bind_rows(lapply(seq_along(er_doses), function(i) ev_er_trad(i, er_doses[i], er_times)))
-sim_er <- bind_rows(
-  as.data.frame(solve_typical(mod_er, ev, returnType = "data.frame")) |> mutate(model = "Convolution"),
-  as.data.frame(solve_typical(mod_er_trad, ev_t, returnType = "data.frame")) |> mutate(model = "Traditional")
-) |>
+sim_er_conv <- as.data.frame(solve_typical(mod_er, ev, returnType = "data.frame")) |>
+  mutate(model = "Convolution")
+sim_er_trad <- as.data.frame(solve_typical(mod_er_trad, ev_t, returnType = "data.frame")) |>
+  mutate(model = "Traditional")
+sim_er <- bind_rows(sim_er_conv, sim_er_trad) |>
   mutate(dose = factor(paste(er_doses[id], "mg"), levels = paste(er_doses, "mg")))
 
 # Mean 15 mg data read off Figure 2a by the maintainers (about 0.5 ng/mL).
@@ -195,10 +196,11 @@ pp1m_times <- sort(unique(c(seq(0, 126, by = 0.5), 2, 3, 5, 15, 28, 56, 84, 126)
 pp1m_doses <- c(25, 50, 100, 150)
 ev <- bind_rows(lapply(seq_along(pp1m_doses), function(i) ev_conv(i, pp1m_doses[i], pp1m_times)))
 ev_t <- bind_rows(lapply(seq_along(pp1m_doses), function(i) ev_pp1m_trad(i, pp1m_doses[i], pp1m_times)))
-sim_pp1m <- bind_rows(
-  as.data.frame(solve_typical(mod_pp1m, ev, returnType = "data.frame")) |> mutate(model = "Convolution"),
-  as.data.frame(solve_typical(mod_pp1m_trad, ev_t, returnType = "data.frame")) |> mutate(model = "Traditional")
-) |>
+sim_pp1m_conv <- as.data.frame(solve_typical(mod_pp1m, ev, returnType = "data.frame")) |>
+  mutate(model = "Convolution")
+sim_pp1m_trad <- as.data.frame(solve_typical(mod_pp1m_trad, ev_t, returnType = "data.frame")) |>
+  mutate(model = "Traditional")
+sim_pp1m <- bind_rows(sim_pp1m_conv, sim_pp1m_trad) |>
   mutate(dose = factor(paste(pp1m_doses[id], "mg eq."), levels = paste(pp1m_doses, "mg eq.")))
 
 # Mean 150 mg eq. data read off Figure 2b by the maintainers (about 0.5 ng/mL).
@@ -315,11 +317,13 @@ Figure 2 are the arms' individual predictions.
 
 ```{r release}
 rel_times <- seq(0, 30, by = 0.05)
-release <- bind_rows(
-  as.data.frame(solve_typical(mod_er, ev_conv(1, 1, rel_times), returnType = "data.frame")) |> mutate(product = "ER"),
-  as.data.frame(solve_typical(mod_pp1m, ev_conv(1, 1, rel_times), returnType = "data.frame")) |> mutate(product = "PP1M"),
-  as.data.frame(solve_typical(rxode2::zeroRe(mod_pp3m), ev_conv(1, 1, rel_times), returnType = "data.frame")) |> mutate(product = "PP3M")
-) |>
+rel_er <- as.data.frame(solve_typical(mod_er, ev_conv(1, 1, rel_times), returnType = "data.frame")) |>
+  mutate(product = "ER")
+rel_pp1m <- as.data.frame(solve_typical(mod_pp1m, ev_conv(1, 1, rel_times), returnType = "data.frame")) |>
+  mutate(product = "PP1M")
+rel_pp3m <- as.data.frame(solve_typical(rxode2::zeroRe(mod_pp3m), ev_conv(1, 1, rel_times), returnType = "data.frame")) |>
+  mutate(product = "PP3M")
+release <- bind_rows(rel_er, rel_pp1m, rel_pp3m) |>
   mutate(released = 1 - (depot + depot2))
 
 ggplot(release, aes(time, released, colour = product)) +
@@ -365,12 +369,11 @@ mod_pp12m <- rxode2::zeroRe(mod_pp3m) |>
     logitfrel = log(0.2768 / (1 - 0.2768))
   )
 times_3y <- seq(0, 154 * 7, by = 1)
-scen <- bind_rows(
-  as.data.frame(solve_typical(rxode2::zeroRe(mod_pp3m), ev_conv(1, 350, times_3y, dose_times = 91 * (0:11)), returnType = "data.frame")) |>
-    mutate(product = "PP3M 350 mg eq. every 13 weeks"),
-  as.data.frame(solve_typical(mod_pp12m, ev_conv(1, 1600, times_3y, dose_times = 364 * (0:2)), returnType = "data.frame")) |>
-    mutate(product = "PP12M 1600 mg eq. every 52 weeks")
-)
+scen_pp3m <- as.data.frame(solve_typical(rxode2::zeroRe(mod_pp3m), ev_conv(1, 350, times_3y, dose_times = 91 * (0:11)), returnType = "data.frame")) |>
+  mutate(product = "PP3M 350 mg eq. every 13 weeks")
+scen_pp12m <- as.data.frame(solve_typical(mod_pp12m, ev_conv(1, 1600, times_3y, dose_times = 364 * (0:2)), returnType = "data.frame")) |>
+  mutate(product = "PP12M 1600 mg eq. every 52 weeks")
+scen <- bind_rows(scen_pp3m, scen_pp12m)
 
 ggplot(scen, aes(time / 7, Cc, colour = product)) +
   geom_line() +
