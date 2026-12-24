@@ -1434,6 +1434,8 @@ navbar:
         href: articles/Powderly_2021_budigalimab.html
       - text: "Bumetanide pbpk (Gu 2025)"
         href: articles/Gu_2025_heart_failure_pbpk.html
+      - text: "Bupivacaine (Eljebari 2014)"
+        href: articles/Eljebari_2014_bupivacaine.html
       - text: "Buprenorphine (Bjornsson 2023)"
         href: articles/Bjornsson_2023_buprenorphine.html
       - text: "Buprenorphine (Gu 2023)"
@@ -12337,6 +12339,7 @@ articles:
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke_diabetes
   - articles/Elias_2025_glimepiride_pbpk
   - articles/Elishmereni_2011_il21
+  - articles/Eljebari_2014_bupivacaine
   - articles/Elkomy_2015_morphine
   - articles/Elmokadem_2023_mavoglurant_pbpk
   - articles/Eloot_2016_uremicToxins
