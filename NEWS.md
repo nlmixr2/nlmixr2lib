@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Li 2024 rituximab ([doi:10.3389/fphar.2024.1526936](https://doi.org/10.3389/fphar.2024.1526936)) -- children with idiopathic nephrotic syndrome (registers the covariate `IMMUNOGLOBULIN_A`).
+- Add Maritaz 2025 nivolumab ([doi:10.1136/jitc-2024-010059](https://doi.org/10.1136/jitc-2024-010059)) -- adults with metastatic renal cell carcinoma or metastatic melanoma.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

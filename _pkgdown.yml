@@ -8294,6 +8294,8 @@ navbar:
         href: articles/Bajaj_2017_nivolumab.html
       - text: "Nivolumab (Hu 2024)"
         href: articles/Hu_2024_nivolumab_ipilimumab_pediatric.html
+      - text: "Nivolumab (Maritaz 2025)"
+        href: articles/Maritaz_2025_nivolumab.html
       - text: "Nivolumab (Tohi 2023)"
         href: articles/Tohi_2023_nivolumab.html
       - text: "Nivolumab (Zhang 2019)"
@@ -15732,7 +15734,7 @@ articles:
   - articles/Marier_2014_dutogliptin
   - articles/Marier_2021_teduglutide
   - articles/Maringwa_2025_venlafaxine_fluoxetine_mbma
-  - articles/Markovic_2024_vedolizumab
+  - articles/Maritaz_2025_nivolumab
   - articles/Marouille_2021_palbociclib
   - articles/MarquesMinana_2010_vancomycin
   - articles/Marques_2024_salbutamol
