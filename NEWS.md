@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jeong 2024 amoxicillin ex vivo sigmoid Emax PK/PD-integration models against *Staphylococcus pseudintermedius* strains KCTC 3344, B-2, and B-8 ([doi:10.3390/pathogens13121121](https://doi.org/10.3390/pathogens13121121)) -- healthy beagle dogs (registers the covariate `AUC_AMOXICILLIN`).
+- Add Huang 2024 pralurbactam (FL058) + meropenem PK and %fT > 1 mg/L PK/PD models ([doi:10.3389/fmicb.2024.1516979](https://doi.org/10.3389/fmicb.2024.1516979)) -- neutropenic thigh-infected mice against carbapenemase-producing *Klebsiella pneumoniae* and *Escherichia coli*.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
