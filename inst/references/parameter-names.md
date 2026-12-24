@@ -2841,6 +2841,46 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Source aliases:** none.
 - **Example models:** paper-mechanistic decay PD models.
 
+### kgrow_prim, kgrow_sub (**canonical first-order growth rates of an event-driven immune-response biomarker after the primary and after later immunity-conferring events**)
+- **Type:** paper-named-param
+- **Role:** First-order growth rate constants (1 / time) of an immunological biomarker during the rising phase that follows an immunity-conferring event, in an exponential immunodynamic model `dA/dt = kgrow * A` for `phi_m < t <= phi_m + tpeak_rise` and `dA/dt = -kdecay * A` afterwards. `kgrow_prim` applies after the primary vaccination series (event 1) and `kgrow_sub` after every later event (breakthrough infection, booster, reinfection), which the source fit constrains to share one value. Log-transformed primaries `lkgrow_prim` / `lkgrow_sub`; etas `etalkgrow_prim` / `etalkgrow_sub`.
+- **Source aliases:**
+  - `k1a` (`kgrow_prim`), `k2a = k3a = k4a` (`kgrow_sub`) -- Liao 2026 Eq. 1 and Supplementary Table S2.
+- **Example models:** `Liao_2026_tozinameran_igg.R` (founding example), `Liao_2026_tozinameran_nab.R`.
+- **Notes:** `_prim` / `_sub` name the event, not a subgroup of subjects: one subject passes through both regimes, so these are not stratum levels and do not take the `<stem>_<level>` reading. Distinct from `kgrow` (a life-cycle-anchored multiplication rate of a proliferating population) and from `kin_prim` / `kin_sub` (a zero-order production rate). Pairs with `kdecay_prim` / `kdecay_sub` and `tpeak_rise`. Ratified by the maintainers with the Liao 2026 extraction (PMC13196138).
+
+### kdecay_prim, kdecay_sub (**canonical first-order decay rates of an immune-response biomarker after the primary and after later immunity-conferring events**)
+- **Type:** paper-named-param
+- **Role:** First-order waning rate constants (1 / time) of an immunological biomarker after an immunity-conferring event: the post-peak decay of the exponential immunodynamic model (`dA/dt = -kdecay * A` after `phi_m + tpeak_rise`) and the competing loss term of the inactivation model (`dA/dt = kin * exp(-kinact * (t - phi_m)) - kdecay * A`). `kdecay_prim` applies after the primary vaccination series and `kdecay_sub` after every later event, which the source fit constrains to share one value. Log-transformed primaries `lkdecay_prim` / `lkdecay_sub`; etas `etalkdecay_prim` / `etalkdecay_sub`.
+- **Source aliases:**
+  - `k1b` / `beta1` (`kdecay_prim`), `k2b = k3b = k4b` / `beta2 = beta3 = beta4` (`kdecay_sub`) -- Liao 2026 Eqs. 1-2 and Supplementary Tables S2-S3.
+- **Example models:** `Liao_2026_tozinameran_igg.R` (founding example), `Liao_2026_tozinameran_nab.R`, `Liao_2026_tozinameran_mbc.R`, `Liao_2026_tozinameran_ifng.R`, `Liao_2026_tozinameran_il2.R`.
+- **Notes:** The event-specific members of `kdecay`. Deliberately not `lalpha` / `lbeta`, which are the macro-exponential disposition constants of a PK model. `_prim` / `_sub` name the event, not a subgroup of subjects (see `kgrow_prim`). Ratified by the maintainers with the Liao 2026 extraction (PMC13196138).
+
+### tpeak_rise (**canonical duration of the rising phase of an event-driven immune response**)
+- **Type:** paper-named-param
+- **Role:** Time (after each immunity-conferring event) for which an exponential immunodynamic model grows at `kgrow_prim` / `kgrow_sub` before switching to decay, so the peak falls at `phi_m + tpeak_rise`. Log-transformed primary `ltpeak_rise`; eta `etaltpeak_rise`.
+- **Source aliases:**
+  - `tau` -- Liao 2026 Eq. 1 and Supplementary Table S2 ('Peak timing after each immunity-conferring event'), shared by all events.
+- **Example models:** `Liao_2026_tozinameran_igg.R` (founding example), `Liao_2026_tozinameran_nab.R`.
+- **Notes:** A switch time of a piecewise growth/decay law, not the peak time of an absorption input density (`ltpeak_invgauss1`) and not an observed Tmax. Ratified by the maintainers with the Liao 2026 extraction (PMC13196138).
+
+### kin_prim, kin_sub (**canonical initial production rates of an inactivation-type immune-response model after the primary and after later immunity-conferring events**)
+- **Type:** paper-named-param
+- **Role:** Initial (maximum) zero-order production rate of an immunological biomarker after an immunity-conferring event, in biomarker units per time, in the inactivation immunodynamic model `dA/dt = kin * exp(-kinact * (t - phi_m)) - kdecay * A`. `kin_prim` applies after the primary vaccination series and `kin_sub` after every later event, which the source fit constrains to share one value. Log-transformed primaries `lkin_prim` / `lkin_sub`; etas `etalkin_prim` / `etalkin_sub`.
+- **Source aliases:**
+  - `alpha1` (`kin_prim`), `alpha2 = alpha3 = alpha4` (`kin_sub`) -- Liao 2026 Eq. 2 and Supplementary Table S3 ('Maximum growth rate').
+- **Example models:** `Liao_2026_tozinameran_ifng.R` (founding example), `Liao_2026_tozinameran_il2.R`, `Liao_2026_tozinameran_mbc.R` (`kin_prim` only).
+- **Notes:** The event-specific members of the `kin` production rate. `prim` / `sub` are not compartments, so these are not members of the `kin_<compartment>` tissue-exchange family, and they name the event rather than a subgroup of subjects (see `kgrow_prim`). Ratified by the maintainers with the Liao 2026 extraction (PMC13196138).
+
+### kinact_prim, kinact_sub (**canonical decay rates of the production rate of an inactivation-type immune-response model after the primary and after later immunity-conferring events**)
+- **Type:** paper-named-param
+- **Role:** First-order rate constant (1 / time) at which the production rate of an immunological biomarker falls after an immunity-conferring event, `kin * exp(-kinact * (t - phi_m))`, in the inactivation immunodynamic model. `kinact_prim` applies after the primary vaccination series and `kinact_sub` after every later event, which the source fit constrains to share one value. Log-transformed primaries `lkinact_prim` / `lkinact_sub`; etas `etalkinact_prim` / `etalkinact_sub`.
+- **Source aliases:**
+  - `gamma1` (`kinact_prim`), `gamma2 = gamma3 = gamma4` (`kinact_sub`) -- Liao 2026 Eq. 2 and Supplementary Table S3 ('Degradation rate of the growth rate').
+- **Example models:** `Liao_2026_tozinameran_ifng.R` (founding example), `Liao_2026_tozinameran_il2.R`, `Liao_2026_tozinameran_mbc.R` (`kinact_prim` only).
+- **Notes:** The name follows the source's 'inactivation model'. It is a different concept from the bare `kinact` used in mechanism-based (time-dependent) enzyme inhibition models (`He_2021_schisandrinA_cyp3a.R`, `Almond_2016_rifampicin_invivo.R`), where it is the maximal inactivation rate of an enzyme by a drug; here nothing is inactivated by a drug -- the stimulus-driven production term simply wanes. Read the model body, not the stem. `_prim` / `_sub` name the event, not a subgroup of subjects (see `kgrow_prim`). Ratified by the maintainers with the Liao 2026 extraction (PMC13196138).
+
 ### kdec (**canonical ADC deconjugation rate**)
 - **Type:** paper-named-param
 - **Role:** First-order rate constant (1 / time) at which a single cytotoxic payload molecule detaches from an antibody-drug conjugate in circulation. Deconjugation is one of the two major ADC catabolism routes alongside proteolytic degradation, and it is the route that distinguishes the conjugate's disposition from the antibody's: it destroys conjugated drug without destroying antibody, so it appears as an extra loss term on the conjugate's central compartment and nowhere in the total-antibody equations. Log-transform prefix `lkdec`, IIV partner `etalkdec`. A per-DAR-species chain takes the numbered form `lkdec1` ... `lkdec8`, and a model estimating a separate rate per molecule takes a stratum suffix (`lkdec_pina` / `lkdec_pola`).

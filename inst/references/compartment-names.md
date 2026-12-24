@@ -2829,7 +2829,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Serum neutralizing-antibody (NAb) activity, the observed output of a vaccine or infection immunogenicity model. The default scale is the fraction of neutralization in a surrogate-virus or pseudovirus neutralization assay, bounded in `[0, 1]` (an assay reporting percent neutralization is divided by 100); a model that carries the activity on another assay scale states the units in its `units` metadata. Either the algebraic image of an ODE antibody-activity state (`nab_activity <- antibody`) or a closed-form time curve with no state (a logit-linear mixed-effects model).
 - **Source aliases:** `NAb`, `NAb activity`, `AditxtScore` (de Pillis 2025, percent neutralization / 100).
-- **Example models:** `dePillis_2025_covid19Vaccine.R`, `dePillis_2025_covid19Vaccine_lme.R`.
+- **Example models:** `dePillis_2025_covid19Vaccine.R`, `dePillis_2025_covid19Vaccine_lme.R`, `Liao_2026_tozinameran_nab.R` (sVNT50 IC50 titer, a state with event-driven exponential growth and decay).
 - **Notes:** Deliberately not the bare `nab`, which is registered as a metabolite-suffix token for an anti-drug neutralizing-antibody species in monoclonal-antibody popPK (`<canonical>_nab`); a bare `nab` observation would collide with that suffix. A vaccine-response titre or antibody concentration in assay units (e.g. U/mL) with no neutralization read-out is not this output. Fraction-bounded outputs typically carry a logit-normal residual error (`logitNorm()`), with bounds slightly outside `[0, 1]` where the source fit used them.
 
 ### `prob_<endpoint>` (**canonical landmark exposure-response probability output shape**)
@@ -5327,8 +5327,16 @@ Indirect-response state variables of the Xiang 2018 baicalein anti-inflammatory 
 - **Role:** Interferon-gamma turnover state, in whatever mass or activity concentration units the source assay reports (pg/mL in the founding example). Endogenous zero-order production plus a stimulated production term, with first-order elimination. IFN-gamma is one of the three mediators (with IL-6 and IL-10) whose elevation defines cytokine release syndrome after CAR T-cell infusion.
 - **Source aliases:**
   - `IFNY`, `IFN-gamma`, `IFNg`, `IFN gamma` -- prose, table and figure-axis notation.
-- **Example models:** `Hardiansyah_2019_CART_upn1_qsp.R` (founding example -- `d/dt(ifng) <- difng * bl_ifng + pifng * 1e6 * b_pb * carte_pb * fd_il10 - difng * ifng`, where `fd_il10` is the IL-10 inhibition bracket), `Hardiansyah_2019_CART_upn3_qsp.R`.
+- **Example models:** `Hardiansyah_2019_CART_upn1_qsp.R` (founding example -- `d/dt(ifng) <- difng * bl_ifng + pifng * 1e6 * b_pb * carte_pb * fd_il10 - difng * ifng`, where `fd_il10` is the IL-10 inhibition bracket), `Hardiansyah_2019_CART_upn3_qsp.R`, `Liao_2026_tozinameran_ifng.R` (IFN-gamma released by spike-reactive T cells in a whole-blood cytokine release assay; event-driven waning production and first-order loss, no endogenous turnover term).
 - **Notes:** The sibling name anticipated by the `ifna` entry below, which ratified the interferon-subtype-letter convention on 2026-09-02 precisely so that IFN-beta and IFN-gamma would get `ifnb` and `ifng` without an asymmetric retrofit. No separate ratification by the maintainers was sought for `ifng`: it is the name the existing register entry names in advance, applied to the analyte that entry describes. The residual-error name is the standard non-parent-output form `addSd_ifng` / `propSd_ifng`.
+
+### il2 (**canonical IL-2 state**)
+- **Type:** compartment
+- **Role:** Interleukin-2 state, in whatever mass concentration units the source assay reports (pg/mL in the founding example). In the founding example it is the IL-2 released by spike-reactive T cells in a whole-blood cytokine release assay after peptide stimulation, a readout of the antigen-specific T-cell response, modelled with event-driven production that wanes after each vaccination or infection and first-order loss.
+- **Source aliases:**
+  - `IL2`, `IL-2` -- prose, table and figure-axis notation.
+- **Example models:** `Liao_2026_tozinameran_il2.R` (founding example).
+- **Notes:** A well-formed member of the inflammatory-mediator family alongside `il6` / `il10` / `ifng`, following the same lowercase analyte-named-state convention; ratified by the maintainers with the Liao 2026 extraction (PMC13196138). Distinct namespace from any future `IL2` covariate column, exactly as `il6` is from `IL6`.
 
 ### inos (**canonical iNOS-expression indirect-response state**)
 - **Type:** compartment
@@ -5760,9 +5768,9 @@ Standard clinical-biomarker / endogenous-output compartments. Widely-recognised 
 
 ### igg (**canonical IgG endogenous turnover compartment**)
 - **Type:** compartment
-- **Role:** IgG endogenous turnover compartment.
+- **Role:** IgG endogenous turnover compartment, or a serum IgG level of a stated specificity whose time course a model carries as a state.
 - **Source aliases:** none.
-- **Example models:** `igg_kim_2006.R`.
+- **Example models:** `igg_kim_2006.R`, `Liao_2026_tozinameran_igg.R` (anti-spike IgG after mRNA vaccination, U/mL; event-driven exponential growth and decay).
 
 ### total_igg (**canonical total serum IgG compartment**)
 - **Type:** compartment
@@ -5937,6 +5945,14 @@ Standard clinical-biomarker / endogenous-output compartments. Widely-recognised 
 - **Role:** B-lymphocyte peripheral pool. Paired with `bcell`.
 - **Source aliases:** none.
 - **Example models:** `Yu_2022_ofatumumab.R`.
+
+### bcell_memory (**canonical antigen-specific memory B-cell pool**)
+- **Type:** compartment
+- **Role:** Antigen-specific memory B cells, in the units the source reports: a percentage of total B cells by flow cytometry in the founding example, or a cell count in a mechanistic humoral-response model. Distinct from the total B-lymphocyte pools `bcell` / `bcell_periph`, which carry all B cells regardless of specificity.
+- **Source aliases:**
+  - `S+ MBC`, `MBC`, `Mem B` -- prose, table and figure-axis notation.
+- **Example models:** `Liao_2026_tozinameran_mbc.R` (founding example; spike-specific memory B cells, % of total B cells).
+- **Notes:** Named on the `bcell` stem with a spelled-out qualifier, like `bcell_periph`, rather than the abbreviation `mbc`. `Dari_2023_ad26cov2s_selisa.R` and `Dari_2023_ad26cov2s_wtvna.R` use the same state name for spike-specific memory B cells (cells) and list it under `paper_specific_compartments`, which predates this entry. Ratified by the maintainers with the Liao 2026 extraction (PMC13196138).
 
 ### pbmc (**canonical peripheral blood mononuclear cells**)
 - **Type:** compartment

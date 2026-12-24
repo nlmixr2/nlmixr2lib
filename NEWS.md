@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Liao 2026 tozinameran (BNT162b2) immunodynamics of anti-S IgG, neutralizing antibodies, S+ memory B cells, IFN-gamma and IL-2 ([doi:10.1186/s12916-026-04852-6](https://doi.org/10.1186/s12916-026-04852-6)) -- SARS-CoV-2-naive children aged 5-12 years.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
