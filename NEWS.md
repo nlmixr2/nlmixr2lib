@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Muller 2026 mycophenolic acid ([doi:10.3390/pharmaceutics18111351](https://doi.org/10.3390/pharmaceutics18111351)) -- children, adolescents and young adults (1.6-23.5 years) on oral mycophenolate mofetil, mostly with kidney transplants or nephrotic syndrome.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

@@ -1,0 +1,441 @@
+---
+title: "Mycophenolic acid (Muller 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mycophenolic acid (Muller 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Muller_2026_mycophenolic_acid"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Muller_2026_mycophenolic_acid"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics18111351>
+* Supplement (Table S1 and the NONMEM control file):
+  <https://www.mdpi.com/article/10.3390/pharmaceutics18111351/s1>
+
+# Population
+
+Muller et al. analysed routine therapeutic-drug-monitoring (TDM) data of
+mycophenolic acid (MPA) from 169 outpatients of the paediatric nephrology unit
+of the University Hospital of Cologne, Germany, who received oral
+mycophenolate mofetil (MMF) twice daily. Age ranged from 1.6 to 23.5 years
+(median 10.9) and body weight from 8.5 to 177 kg (median 35); 60.4% were male.
+The main indications were kidney transplantation (40.2%) and nephrotic syndrome
+(33.7%). Median eGFR (Counahan-Barratt) was 107 mL/min/1.73 m^2 and median
+serum albumin 44 g/L. Each of the 456 TDM occasions supplied a steady-state
+trough, a 0.5 h and a 2 h sample (1368 concentrations). The median MMF dose was
+500 mg per 12 h (100-1500 mg); cyclosporine was co-administered on 16.7% and
+tacrolimus on 38.4% of occasions (Table 1 of the paper).
+
+The same information is available programmatically:
+
+```{r population}
+str(readModelDb("Muller_2026_mycophenolic_acid")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries a trailing comment in
+`inst/modeldb/specificDrugs/Muller_2026_mycophenolic_acid.R`. They are
+collected here.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` | `fixed(log(5.16))` 1/h | Table 2 'ka 5.16 FIX'; control file THETA(3) 5.16 FIX (from Zhao 2010, paper ref 19) |
+| `lcl` | `log(13.5)` L/h | Table 2 CL/F |
+| `lvc` | `log(5.09)` L | Table 2 Vc/F |
+| `lq` | `log(40.6)` L/h | Table 2 Q/F |
+| `lvp` | `log(142)` L | Table 2 Vp/F |
+| `e_wt_cl`, `e_wt_q` | `fixed(0.75)` | Table S1 footnote b; control file THETA(8), THETA(10) FIX |
+| `e_wt_vc`, `e_wt_vp` | `fixed(1)` | Table S1 footnote b; control file THETA(9), THETA(11) FIX |
+| `e_alb_cl` | 1.63 | Table 2 'Effect of albumin on CL/F' |
+| `e_crcl_cl` | 0.317 | Table 2 'Effect of eGFR on CL/F' |
+| `etalcl` | 0.09063 | Table 2 IIV CL/F 30.8% CV; `log(1 + 0.308^2)` |
+| `etalq` | 0.1561 | Table 2 IIV Q/F 41.1% CV; `log(1 + 0.411^2)` |
+| `etaiov_lcl` | 0.07496, nested in `OCC` | Table 2 IOV CL/F 27.9% CV; `log(1 + 0.279^2)`; control file ETA(6)-ETA(9) |
+| `propSd` | 0.46 | Table 2 proportional error 46.0%; control file THETA(6) 'Prop.RE (sd)' |
+| `addSd` | 0.215 mg/L | Table 2 additive error; control file THETA(7) 'Add.RE (sd)' |
+| `cl` | `13.5 * (WT/70)^0.75 * (44/ALB)^1.63 * (CRCL/107)^0.317` | Table 2 footnote; control file `TVCL` |
+| `vc`, `q`, `vp` | `5.09 * WT/70`, `40.6 * (WT/70)^0.75`, `142 * WT/70` | Table 2 footnote; control file `TVV2`, `TVQ`, `TVV3` |
+| Structure | two compartments, first-order absorption | Results 3.2; control file `ADVAN4 TRANS4` |
+| Residual error | `sqrt(propSd^2 * IPRED^2 + addSd^2)` | control file `$ERROR` (combined2) |
+
+# Deterministic checks against the paper's derived values
+
+The Results quote typical values for a 35 kg child at the median albumin and
+eGFR, a terminal half-life and two covariate effect sizes. These follow from the
+fixed effects alone, so they are compared without any random draws.
+
+```{r typical-values}
+mod <- readModelDb("Muller_2026_mycophenolic_acid")
+ui <- rxode2::rxode(mod)
+th <- ui$theta
+
+typ <- function(wt, alb = 44, crcl = 107) {
+  cl <- exp(th[["lcl"]]) * (wt / 70)^th[["e_wt_cl"]] *
+    (44 / alb)^th[["e_alb_cl"]] * (crcl / 107)^th[["e_crcl_cl"]]
+  vc <- exp(th[["lvc"]]) * (wt / 70)^th[["e_wt_vc"]]
+  q <- exp(th[["lq"]]) * (wt / 70)^th[["e_wt_q"]]
+  vp <- exp(th[["lvp"]]) * (wt / 70)^th[["e_wt_vp"]]
+  c(cl = cl, vc = vc, q = q, vp = vp)
+}
+
+p35 <- typ(35)
+k10 <- p35[["cl"]] / p35[["vc"]]
+k12 <- p35[["q"]] / p35[["vc"]]
+k21 <- p35[["q"]] / p35[["vp"]]
+beta <- ((k10 + k12 + k21) - sqrt((k10 + k12 + k21)^2 - 4 * k10 * k21)) / 2
+thalf <- log(2) / beta
+
+alb30 <- typ(70, alb = 30)[["cl"]] / typ(70)[["cl"]] - 1
+crcl60 <- typ(70, crcl = 60)[["cl"]] / typ(70)[["cl"]] - 1
+
+checks <- tibble::tibble(
+  Quantity = c(
+    "CL/F at 35 kg (L/h)", "Vc/F at 35 kg (L)", "Q/F at 35 kg (L/h)",
+    "Vp/F at 35 kg (L)", "Terminal half-life (h)",
+    "CL/F change at ALB 30 g/L (%)", "CL/F change at eGFR 60 (%)"
+  ),
+  Model = c(
+    p35[["cl"]], p35[["vc"]], p35[["q"]], p35[["vp"]], thalf,
+    100 * alb30, 100 * crcl60
+  ),
+  Paper = c(8.03, 2.55, 24.1, 71.0, 8.33, 87, -17)
+)
+knitr::kable(checks, digits = 3, caption = "Typical values quoted in Results 3.2.")
+
+# The quoted values are rounded to 3 significant figures (2 for the effect
+# sizes); a mis-transcribed fixed effect or exponent moves them by far more.
+stopifnot(
+  abs(checks$Model[1:5] / checks$Paper[1:5] - 1) < 0.005,
+  abs(checks$Model[6:7] - checks$Paper[6:7]) < 1
+)
+```
+
+Table 3 of the paper lists post hoc medians by age group. Vc/F and Vp/F carry
+no random effect and both scale linearly with weight, so their ratio is fixed
+at 142 / 5.09 = 27.9 in every patient, and the published Vc/F median of each
+group gives the group's median body weight exactly. At that weight the typical
+Q/F (whose random effect has median zero) should sit close to the published
+median Q/F.
+
+```{r table3-structure}
+table3 <- tibble::tribble(
+  ~group, ~vc_med, ~vc_q1, ~vc_q3, ~vp_med, ~q_med, ~cl_med, ~dose, ~auc_med,
+  "IF (<= 2 y)", 0.792, 0.705, 0.803, 22.2, 9.30, 10.8, 180, 34.4,
+  "YC (2-5 y)", 1.15, 0.952, 1.36, 32.1, 12.8, 5.46, 360, 62.0,
+  "OC (5-12 y)", 1.89, 1.64, 2.37, 52.9, 18.3, 6.83, 500, 59.9,
+  "AD (12-17 y)", 4.00, 3.09, 4.72, 112, 31.9, 10.0, 500, 52.1,
+  "YA (17-24 y)", 4.00, 3.56, 4.98, 112, 37.0, 9.67, 500, 52.5
+) |>
+  mutate(
+    group = factor(group, levels = group),
+    wt_med = 70 * vc_med / exp(th[["lvc"]]),
+    vp_vc_paper = vp_med / vc_med,
+    q_typ = exp(th[["lq"]]) * (wt_med / 70)^th[["e_wt_q"]],
+    q_pct_diff = 100 * (q_typ / q_med - 1)
+  )
+
+table3 |>
+  select(group, wt_med, vp_vc_paper, q_med, q_typ, q_pct_diff) |>
+  rename(
+    "Age group" = group,
+    "Implied median WT (kg)" = wt_med,
+    "Vp/F / Vc/F (Table 3)" = vp_vc_paper,
+    "Median Q/F, Table 3 (L/h)" = q_med,
+    "Typical Q/F at implied WT (L/h)" = q_typ,
+    "Difference (%)" = q_pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Structure of the weight scaling checked against Table 3.")
+
+stopifnot(
+  # Vp/Vc fixed by the two thetas; Table 3 medians are rounded to 3 digits.
+  abs(table3$vp_vc_paper / (exp(th[["lvp"]]) / exp(th[["lvc"]])) - 1) < 0.01,
+  # A 0.75 exponent on Q/F matches every group within ~9%; an exponent of 1
+  # would put the youngest groups 25-30% low.
+  abs(table3$q_pct_diff) < 15
+)
+```
+
+# Virtual cohort
+
+The observed data are not public. The cohort below has five age groups of 150
+patients. Body weight is log-normal with each group's median and interquartile
+range taken from the Table 3 Vc/F quartiles (Vc/F is exactly proportional to
+weight). Every patient in a group receives the group's median MMF dose from
+Table 3 every 12 h for 7 days. Albumin and eGFR are not reported by age group
+and are drawn from whole-cohort distributions centred on the Table 1 medians
+(see Assumptions).
+
+```{r cohort}
+set.seed(20261208)
+n_per_group <- 150L
+tau <- 12
+n_dose <- 14L
+t_last <- tau * (n_dose - 1L)
+
+draw_bounded <- function(n, rfun, lo, hi) {
+  x <- rfun(n)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- rfun(sum(bad))
+    bad <- x < lo | x > hi
+  }
+  x
+}
+
+subjects <- table3 |>
+  mutate(sdlog = log(vc_q3 / vc_q1) / (2 * qnorm(0.75))) |>
+  select(group, wt_med, sdlog, dose) |>
+  tidyr::uncount(n_per_group) |>
+  group_by(group) |>
+  mutate(WT = draw_bounded(
+    n(), function(k) rlnorm(k, log(wt_med[1]), sdlog[1]), 8.5, 177
+  )) |>
+  ungroup() |>
+  mutate(
+    id = seq_len(n()),
+    ALB = draw_bounded(n(), function(k) rnorm(k, 44, 5), 16, 53),
+    CRCL = draw_bounded(n(), function(k) rlnorm(k, log(107), 0.4), 11.6, 255)
+  )
+```
+
+```{r events}
+obs_times <- t_last + sort(unique(c(seq(0, 1, by = 0.02), seq(1, tau, by = 0.1))))
+
+events <- bind_rows(
+  subjects |>
+    tidyr::crossing(time = tau * (seq_len(n_dose) - 1)) |>
+    mutate(evid = 1L, amt = dose, cmt = "depot"),
+  subjects |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central"),
+  # A second occasion level per subject, after the last observation, so the
+  # inter-occasion effect is drawn per subject and occasion (see OCC notes).
+  subjects |>
+    mutate(time = t_last + tau + 1, evid = 2L, amt = 0, cmt = "central")
+) |>
+  mutate(OCC = ifelse(evid == 2L, 2L, 1L)) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, evid, amt, cmt, WT, ALB, CRCL, OCC, group)
+
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+sim_all <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = "group",
+  returnType = "data.frame"
+)
+
+# The occasion effect must be drawn per subject and occasion, not shared by
+# every subject on an occasion.
+nlmixr2lib:::assertDrawsPerLevel(sim_all, eta = "etaiov_lcl", by = "OCC")
+
+sim <- sim_all |>
+  filter(time >= t_last, time <= t_last + tau) |>
+  mutate(tad = time - t_last)
+```
+
+# Replicate published figures
+
+## Figure 2: concentrations over the TDM sampling window
+
+The paper's prediction-corrected VPC covers trough, 0.5 h and 2 h after the
+dose; the observed median was about 13 mg/L at 0.5 h and about 5 mg/L at 2 h.
+The simulated steady-state percentiles (residual error included) are shown
+over the whole dosing interval with the three sampling times marked.
+
+```{r figure-2, fig.width = 7, fig.height = 4.5}
+sim |>
+  group_by(tad) |>
+  summarise(
+    Q05 = quantile(sim, 0.05),
+    Q50 = quantile(sim, 0.50),
+    Q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "steelblue4") +
+  geom_vline(xintercept = c(0, 0.5, 2), linetype = "dotted") +
+  labs(
+    x = "Time after the most recent dose (h)",
+    y = "MPA concentration (mg/L)",
+    caption = "Median and 5th-95th percentiles of the simulated cohort. Compare Figure 2 of Muller 2026."
+  )
+```
+
+## Figure 3: apparent clearance by age group
+
+```{r figure-3, fig.width = 7, fig.height = 4.5}
+cl_ind <- sim |>
+  filter(tad == 0) |>
+  select(id, group, cl)
+
+ggplot(cl_ind, aes(group, cl)) +
+  geom_boxplot(outlier.size = 0.8) +
+  geom_point(
+    data = table3, aes(group, cl_med), colour = "red", shape = 4, size = 3
+  ) +
+  labs(
+    x = NULL, y = "Apparent clearance (L/h)",
+    caption = "Simulated individual CL/F; red crosses are the Table 3 post hoc medians. Compare Figure 3 of Muller 2026."
+  )
+```
+
+# PKNCA validation
+
+The steady-state AUC0-12h is computed with PKNCA over the last dosing interval
+(times shifted so that the last dose is at time 0).
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, group, time = tad, Cc)
+
+dose_df <- subjects |>
+  transmute(id, group, time = 0, amt = dose)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | group + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | group + id)
+intervals <- data.frame(
+  start = 0, end = tau,
+  auclast = TRUE, cmax = TRUE, tmax = TRUE, cmin = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+At steady state the AUC over one interval equals dose / CL for every patient,
+using that patient's own clearance (random effects included). This checks the
+dosing, the compartment wiring and the units of the packaged model:
+
+```{r auc-identity}
+auc_ind <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, group, auc_nca = PPORRES) |>
+  left_join(cl_ind |> select(id, cl), by = "id") |>
+  left_join(subjects |> select(id, dose), by = "id") |>
+  mutate(auc_theory = dose / cl, pct_diff = 100 * (auc_nca / auc_theory - 1))
+
+summary(auc_ind$pct_diff)
+
+# Both sides use the same drawn parameters; the only difference is the
+# trapezoidal error on the dense grid, so a tight bound is correct.
+stopifnot(
+  !anyNA(auc_ind$pct_diff),
+  abs(median(auc_ind$pct_diff)) < 0.5,
+  quantile(abs(auc_ind$pct_diff), 0.9) < 1
+)
+```
+
+## Comparison against published exposure
+
+Table 3 reports the median NONMEM post hoc AUC0-12h (dose / CL/F with each
+occasion's clinically used dose) and the median CL/F by age group. The
+simulation uses one median dose per group and whole-cohort albumin and eGFR
+distributions, so close agreement is not expected; rows more than 20% off are
+starred.
+
+```{r nca-compare}
+published <- table3 |>
+  transmute(group = as.character(group), auclast = auc_med)
+
+nca_tbl <- nca_res
+nca_tbl$result$group <- as.character(nca_tbl$result$group)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_tbl,
+  reference = published,
+  by = "group",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published median AUC0-12h at steady state. * differs by >20%.")
+
+cl_cmp <- cl_ind |>
+  group_by(group) |>
+  summarise(sim_cl = median(cl), .groups = "drop") |>
+  left_join(table3 |> select(group, cl_med), by = "group") |>
+  mutate(pct_diff = 100 * (sim_cl / cl_med - 1))
+
+cl_cmp |>
+  rename(
+    "Age group" = group,
+    "Simulated median CL/F (L/h)" = sim_cl,
+    "Table 3 median CL/F (L/h)" = cl_med,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Median apparent clearance by age group.")
+```
+
+For the four groups from 2 to 24 years the simulated clearance follows the
+published age pattern, lower in the 2-12 year groups than in adolescents and
+young adults, which the paper attributes to the weight allometry rather than to
+an age effect. The simulated medians sit about 10% below Table 3 in the
+children and 12-19% above it in the adolescents and young adults. Albumin and
+eGFR are not reported by age group, so every simulated group draws them from
+the same whole-cohort distribution; a lower eGFR among the older patients or a
+lower albumin among the younger ones would move the simulated medians towards
+Table 3.
+The three infants are the exception: their Table 3 median clearance (10.8 L/h)
+is about three times the allometric prediction at their 10.9 kg median weight,
+which a group of three patients cannot resolve.
+
+The exposure comparison inherits these clearance differences and adds a dose
+difference: every simulated patient in a group receives the group's median
+dose, while the paper's AUC is the median over occasions of each occasion's own
+dose divided by its own clearance. In the 5-12 year group, for example, the
+median dose of 500 mg is about 25% above the median weight-based dose
+(15.4 mg/kg x 26 kg = 400 mg), which accounts for most of that group's +34%
+difference.
+
+# Assumptions and deviations
+
+- **CV% to variance.** Table 2 prints the IIV and IOV as CV% and its footnote
+  writes the conversion as `sqrt(e^omega^2) x 100`, which as printed would give
+  values above 100% for every variance. The standard log-normal relation
+  `CV = sqrt(exp(omega^2) - 1)` is used, so `omega^2 = log(1 + CV^2)`.
+- **Residual error.** The control file's `$ERROR` is
+  `W = SQRT(THETA(6)^2 * IPRED^2 + THETA(7)^2)` with `$SIGMA 1 FIX`, so
+  THETA(6) and THETA(7) are standard deviations whose variances add; this is
+  `combined2` in nlmixr2.
+- **Occasions.** The control file has one IOV eta for each of occasions 1-3
+  and a fourth shared by every occasion from 4 on. With `OCC` capped at 4
+  (`pmin(OCC, 4)`) the packaged model reproduces that structure. The control
+  file also carries zero-variance (`0 FIX`) etas on Vc/F, ka and Vp/F, which
+  were removed during model building (Table S1 footnotes); they are omitted.
+- **ka.** Fixed at 5.16 1/h from Zhao 2010 (`Zhao_2010_mycophenolic_acid`).
+  The main text cites it as reference 19 and the Table S1 footnote as
+  reference 20; reference 19 of the main text is the Zhao 2010 paper, whose
+  final estimate is 5.16 1/h. There is no absorption lag time.
+- **Dose units.** Doses are in mg of MMF and concentrations in mg/L of MPA;
+  the conversion from the prodrug (including the molecular-weight ratio) is
+  absorbed into the apparent parameters, as in the source model. Two
+  adolescents received enteric-coated mycophenolate sodium; the paper did not
+  model the formulation separately.
+- **Virtual cohort.** Albumin (normal, mean 44 g/L, SD 5 g/L, restricted to
+  16-53 g/L) and eGFR (log-normal, median 107 mL/min/1.73 m^2, SD of log 0.4,
+  restricted to 11.6-255) are drawn from whole-cohort distributions centred on
+  the Table 1 medians and bounded by its ranges; the spreads are the
+  maintainers' choice because the paper reports only medians and ranges. Group
+  median body weights and spreads are derived from the Table 3 Vc/F quartiles.
+  Every patient in a group receives the Table 3 median dose of that group.
+- **Errata.** No correction notice for this article was found on Europe PMC
+  as of 2026-12-24.

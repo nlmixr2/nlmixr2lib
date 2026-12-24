@@ -6838,6 +6838,8 @@ navbar:
         href: articles/Jiao_2008_mycophenolic_acid.html
       - text: "Mycophenolic acid (Mizaki 2023)"
         href: articles/Mizaki_2023_mycophenolic_acid.html
+      - text: "Mycophenolic acid (Muller 2026)"
+        href: articles/Muller_2026_mycophenolic_acid.html
       - text: "Mycophenolic acid (Park 2023)"
         href: articles/Park_2023_mycophenolic_acid.html
       - text: "Mycophenolic acid (Quintairos 2021)"
@@ -13686,6 +13688,7 @@ articles:
   - articles/Muller_2008_amoxicillin
   - articles/Muller_2009_amoxicillin
   - articles/Muller_2010_clindamycin
+  - articles/Muller_2026_mycophenolic_acid
   - articles/Mulubwa_2020_vancomycin
   - articles/Mulyukov_2018_ranibizumab
   - articles/Munana_2018_levetiracetam_dog
