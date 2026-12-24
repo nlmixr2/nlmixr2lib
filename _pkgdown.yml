@@ -1918,6 +1918,8 @@ navbar:
         href: articles/Shukla_2020_busulfan.html
       - text: "Busulfan (Xu 2023)"
         href: articles/Xu_2023_busulfan.html
+      - text: "Busulfan (Yang 2026)"
+        href: articles/Yang_2026_busulfan.html
       - text: "Busulfan (Yuan 2021)"
         href: articles/Yuan_2021_busulfan.html
       - text: "Busulfan (vanHoogdalem 2020)"
@@ -18306,6 +18308,7 @@ articles:
   - articles/Yang_2025_venetoclax
   - articles/Yang_2025b_iruplinalkib
   - articles/Yang_2026_APTM
+  - articles/Yang_2026_busulfan
   - articles/Yang_2026_copd_fev1
   - articles/Yang_2026_deha
   - articles/Yang_2026_encorafenib

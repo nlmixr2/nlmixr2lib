@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Benecke 2026 extended-release metformin ([doi:10.1002/cpt.70565](https://doi.org/10.1002/cpt.70565)) -- obese Black South African women living with HIV on dolutegravir.
+- Add Yang 2026 busulfan ([doi:10.1007/s40262-026-01702-9](https://doi.org/10.1007/s40262-026-01702-9)) -- children receiving once-daily IV busulfan conditioning before haematopoietic stem cell transplantation.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
