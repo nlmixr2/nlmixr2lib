@@ -3260,6 +3260,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Source aliases:** none.
 - **Example models:** `FiedlerKelly_2020_fremanezumab_cm.R` (and its sibling `FiedlerKelly_2020_fremanezumab_em.R`), `Schlachter_2026b_atogepant.R` (episodic and chronic migraine in one model; additive normal residual error, simulated values compressed into 0-28 days/month).
 
+### migraine_dayscfb (**canonical change-from-baseline monthly migraine days**)
+- **Type:** compartment
+- **Role:** Change from baseline in monthly migraine days (days/month; negative = fewer migraine days), used as the modelled endpoint by models whose structural equation targets the change score directly rather than the absolute count. Change-score sibling of `migraine_days`, named by the library-wide `<state>cfb` convention (see `bcvacfb`). In a model-based meta-analysis of placebo-controlled trials the modelled quantity may be the PLACEBO-CORRECTED change -- the active-minus-placebo difference -- and each model's `units` entry states which.
+- **Source aliases:** `MMD change from baseline`, `delta MMD`, `MMD_Delta_Mean` -- translate to `migraine_dayscfb`.
+- **Example models:** `Nakamura_2026_migraine_mbma.R` (the PLACEBO-CORRECTED arm-mean change for four anti-CGRP monoclonal antibodies: a drug-specific time-invariant effect plus a high-dose increment, scaled by `(MIGRAINE_DAYS_BL / 9.3)^0.512`. The absolute change is not recoverable from this model because Nakamura 2026 estimated the placebo response as one free parameter per trial per month and did not tabulate it).
+- **Notes:** Signed and continuous; a simulated arm mean is not bounded at minus its baseline. Distinct from `migraine_days`, the absolute monthly count, and from the covariate `MIGRAINE_DAYS_BL`, the baseline count supplied as an input.
+
 ### dysphagia_days (**canonical dysphagia-day count in a diary window**)
 - **Type:** compartment
 - **Role:** Number of days with dysphagia symptoms out of the `NDAYS` evaluable days of a patient diary window (nominally 14 days) in eosinophilic esophagitis. In the founding model it is not an ODE state but the name of a custom-likelihood endpoint, `ll(dysphagia_days) ~ ...`: the count follows a combined uniform-binomial (CUB) distribution, `pi * Binomial(k | NDAYS, xi) + (1 - pi) / (NDAYS + 1)`, with the daily dysphagia probability `xi` driven by a latent disease variable on the logit scale, and the observed count is read from `DV`.
