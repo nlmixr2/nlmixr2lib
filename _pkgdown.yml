@@ -146,6 +146,8 @@ navbar:
         href: articles/Franke_2015_oxycodone_acetaminophen.html
       - text: "Acetaminophen hepatocyte qsp (Sluka 2016)"
         href: articles/Sluka_2016_acetaminophen.html
+      - text: "Acetaminophen hepatotoxicity qsp (Ghosh 2026)"
+        href: articles/Ghosh_2026_acetaminophen_hepatotoxicity_qsp.html
       - text: "Acetaminophen human (Yamamoto 2017b)"
         href: articles/Yamamoto_2017b_cns_distribution.html
       - text: "Acetaminophen microdialysis rat pbpk (Hirasawa 2022)"
@@ -12519,6 +12521,7 @@ articles:
   - articles/Germovsek_2018_meropenem
   - articles/Gevertz_2025_teclistamab
   - articles/Ghoneim_2021_gentamicin
+  - articles/Ghosh_2026_acetaminophen_hepatotoxicity_qsp
   - articles/Giacometti_2025_dalbavancin
   - articles/Gibbs_2011_amg221
   - articles/Gibbs_2017_evolocumab

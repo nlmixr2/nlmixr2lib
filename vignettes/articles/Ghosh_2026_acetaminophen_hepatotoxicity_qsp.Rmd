@@ -1,0 +1,304 @@
+---
+title: "Acetaminophen-induced liver injury (Ghosh 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Acetaminophen-induced liver injury (Ghosh 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ghosh_2026_acetaminophen_hepatotoxicity_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Ghosh_2026_acetaminophen_hepatotoxicity_qsp"))$description`
+* Article: [Front Pharmacol 2026;17:1789797](https://doi.org/10.3389/fphar.2026.1789797)
+  (open access, with supplementary tables and the zonation figures)
+
+Ghosh et al. built a multiscale, zonation-resolved model of acetaminophen
+(APAP)-induced liver injury with three layers:
+
+1. a patient-specific PBPK model (adapted from Sluka et al. 2016) that sets the
+   APAP concentration entering the liver;
+2. a lobule blood-flow model (a transient-pressure CFD solver coupled to
+   advection-diffusion over 5,114 hepatocytes arranged in three zones) that
+   delivers a per-hepatocyte extracellular APAP concentration; and
+3. a per-hepatocyte cellular-injury ODE model (Equations 2 to 11) describing
+   APAP metabolism and a four-state hepatocyte health cascade.
+
+Only the third layer is a system of ODEs. The packaged model is that
+single-hepatocyte module, extending the metabolism network of
+`Sluka_2016_acetaminophen_hepatocyte_qsp` with a PAPS co-substrate pool, three
+CYP450 isoenzymes, reverse oxidation, a NAPQI-cysteine protein-adduct pathway,
+and a healthy / damaged / lysed / regenerated cell-state cascade. The PBPK and
+lobule blood-flow layers are not ODE systems in rxode2 terms (the blood-flow
+layer is a CFD / agent solver over thousands of cells) and are not reproduced
+here; in the standalone module the extracellular APAP pool is set by a
+user-supplied bolus rather than by those layers.
+
+Metabolic zonation (paper Tables 1 to 3, Figures 4 and 5) is a sensitivity
+analysis that rescales the baseline rate constants by zone (plus or minus 0, 20,
+50 and 80 percent) and counts necrotic cells per zone across the 5,114-cell
+lobule. Those spatial outputs depend on the non-ported blood-flow layer; the
+packaged model ships the non-zonated baseline, which is the common starting
+point of every zonation level.
+
+# Population
+
+No population model was fitted. The parent study used four representative severe
+APAP-overdose cases (patients A to D; 6.1, 10.5, 20.5 and 27.1 g ingested) drawn
+from the 52-patient hepatotoxicity cohort of Remien et al. 2012 to drive the
+PBPK and lobule layers. The packaged single-hepatocyte module carries no
+between-subject variability and no residual error; it starts from a biological
+baseline and is driven by a user-supplied APAP input.
+
+```{r population}
+str(readModelDb("Ghosh_2026_acetaminophen_hepatotoxicity_qsp")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The structural
+rate constants are tabulated in Supplementary Table S1; the non-zonated baseline
+values of the zonated parameters also appear in the 0 percent column of Tables 2
+and 3. The equations are Equations 2 to 11 of the main text.
+
+## Parameters (Supplementary Table S1)
+
+| Parameter | Value | Unit | Source location |
+|---|---|---|---|
+| `ku` (APAP uptake) | 8.33e-05 | 1/s | Table S1 `k_u` (approximated); Table 2 H1 0% |
+| `ksulf` (sulfation) | 2.62e+09 | cell/mol/s | Table S1 `k_s`; Table 2 H2 0% |
+| `kgluc` (glucuronidation) | 3.46e-05 | 1/s | Table S1 `k_G`; Table 2 H3 portal 0% |
+| `kcyp1a2` | 2.60e-06 | 1/s | Table S1 `k_CYP1A2`; Table 3 0% |
+| `kcyp2e1` | 2.80e-06 | 1/s | Table S1 `k_CYP2E1`; Table 3 0% |
+| `kcyp3a4` | 5.60e-06 | 1/s | Table S1 `k_CYP3A4`; Table 3 0% |
+| `krevox` (reverse oxidation) | 3.65e-07 | 1/s | Table S1 `k_N` |
+| `bpaps` (basal PAPS synthesis) | 3.07e-19 | mol/cell/s | Table S1 `b_S` |
+| `dpaps` (PAPS degradation) | 2.31e-05 | 1/s | Table S1 `d_S` |
+| `kgsh` (NAPQI-GSH conjugation) | 1.85e+13 | cell/mol/s | Table S1 `k_GSH`; Table 2 H6 0% |
+| `kcys` (NAPQI-Cys formation) | 1.27e-03 | 1/s | Table S1 `k_PSH`; Table 2 H7 0% |
+| `bgsh` (basal GSH synthesis) | 1.59e-19 | mol/cell/s | Table S1 `b_G`; Table 2 H5 production 0% |
+| `dgsh` (GSH degradation) | 2.31e-05 | 1/s | Table S1 `d_G` |
+| `dcys` (NAPQI-Cys removal) | 3.00e-05 | 1/s | Table S1 `d_C` (calibrated) |
+| `rregen` (regeneration) | 1.16e-05 | 1/s | Table S1 `r` |
+| `kdamage` (damage by adducts) | 6.02e+08 | cell/mol/s | Table S1 `eta` |
+| `klyse` (damaged -> lysed) | 5.79e-05 | 1/s | Table S1 `delta_Z` |
+
+The two co-substrate pools start at their synthesis / degradation turnover
+steady states: PAPS at `bpaps / dpaps` = 1.33e-14 mol/cell and GSH at
+`bgsh / dgsh` = 6.88e-15 mol/cell, which matches the 6.87e-15 initial GSH
+tabulated in Table 2 (0 percent zonation). The cell starts fully healthy
+(`healthy(0)` = 1).
+
+## Equations and units
+
+The ODE state amounts are in mol/cell for the six chemical species and are
+dimensionless fractions for the four hepatocyte health states. Every term below
+reduces to the state's amount divided by time (per `d/dt`).
+
+| Equation | ODE | Dimensional check (RHS -> state/time) |
+|---|---|---|
+| Eq 2 | `d/dt(hep_apap_ext) = -ku * hep_apap_ext` | (1/s)(mol/cell) = mol/cell/s |
+| Eq 3 | `d/dt(hep_apap) = uptake - sulf - gluc - ox + revox` | each term mol/cell/s |
+| Eq 4 | `d/dt(hep_paps) = -sulf + bpaps - dpaps*hep_paps` | (cell/mol/s)(mol/cell)(mol/cell) = mol/cell/s; bpaps mol/cell/s |
+| Eq 5 | `d/dt(hep_napqi) = ox - revox - gshbind - cys` | each term mol/cell/s |
+| Eq 6 | `d/dt(hep_gsh) = -gshbind + bgsh - dgsh*hep_gsh` | mol/cell/s |
+| Eq 7 | `d/dt(hep_napqicys) = cys - dcys*hep_napqicys` | mol/cell/s |
+| Eq 8 | `d/dt(healthy) = regen - damage` | regen (1/s)(frac); damage (cell/mol/s)(mol/cell)(frac) = frac/s |
+| Eq 9 | `d/dt(damaged) = damage - klyse*damaged` | frac/s |
+| Eq 10 | `d/dt(lysed) = klyse*damaged - regen` | frac/s |
+| Eq 11 | `d/dt(regenerated) = regen` | frac/s |
+
+The oxidation flux uses the mean of the three CYP450 isoenzyme rate constants
+(`(kcyp1a2 + kcyp2e1 + kcyp3a4) / 3`, per Equations 3 and 5), which routes about
+5 to 10 percent of APAP to NAPQI (Figure 2); the remainder is sulfated or
+glucuronidated.
+
+```{r build}
+mod <- rxode2::rxode(readModelDb("Ghosh_2026_acetaminophen_hepatotoxicity_qsp"))
+```
+
+# Steady-state check (no drug)
+
+With no APAP input the cell must sit at its biological baseline indefinitely:
+the GSH and PAPS pools held at their turnover steady states, and every cell
+healthy. A robust absolute tolerance is set because the state amounts are of
+order 1e-14.
+
+```{r steady-state}
+t_grid <- seq(0, 7 * 86400, by = 3600) # 7 days, seconds
+ev0 <- rxode2::et(amt = 0, cmt = "hep_apap_ext", time = 0) |>
+  rxode2::et(t_grid)
+s0 <- rxode2::rxSolve(mod, ev0, atol = 1e-18, rtol = 1e-8, returnType = "data.frame")
+
+gsh_ss <- 1.59e-19 / 2.31e-05
+paps_ss <- 3.07e-19 / 2.31e-05
+
+stopifnot(
+  # GSH and PAPS stay at their synthesis/degradation baselines.
+  max(abs(s0$hep_gsh - gsh_ss)) < 1e-6 * gsh_ss,
+  max(abs(s0$hep_paps - paps_ss)) < 1e-6 * paps_ss,
+  # No cell is damaged, lysed or regenerated without drug.
+  max(s0$healthy) - 1 < 1e-9 && 1 - min(s0$healthy) < 1e-9,
+  max(s0$lysed) < 1e-9,
+  max(s0$damaged) < 1e-9
+)
+cat("Steady state holds: GSH =", signif(gsh_ss, 4),
+    "mol/cell, PAPS =", signif(paps_ss, 4), "mol/cell, healthy = 1\n")
+```
+
+# Mass-balance check
+
+The healthy, damaged and lysed fractions are a closed population: Equations 8 to
+10 sum to zero, so `healthy + damaged + lysed` is conserved at 1 for any input
+(`regenerated` is a separate cumulative counter of regeneration events). This is
+a structural identity that any correct translation must satisfy.
+
+```{r mass-balance}
+ev_mb <- rxode2::et(amt = 1e-12, cmt = "hep_apap_ext", time = 0) |>
+  rxode2::et(seq(0, 7 * 86400, by = 3600))
+s_mb <- rxode2::rxSolve(mod, ev_mb, atol = 1e-18, rtol = 1e-8, returnType = "data.frame")
+massbal <- s_mb$healthy + s_mb$damaged + s_mb$lysed
+stopifnot(max(abs(massbal - 1)) < 1e-6)
+cat("healthy + damaged + lysed conserved at 1 (max deviation",
+    signif(max(abs(massbal - 1)), 3), ")\n")
+```
+
+# Dose-dependent hepatocellular injury
+
+The paper's central finding is that the extent of hepatocellular necrosis rises
+with the APAP overdose (patient A, a 6.1 g overdose, reached about 0.9 percent
+necrosis of the lobule, while patient D, a 27.1 g overdose, reached about 34
+percent; Results and Figure 4). The absolute necrosis counts come from the
+non-ported lobule layer, but the single-cell module reproduces the underlying
+mechanism: a larger APAP input saturates the non-toxic sulfation and
+glucuronidation routes, sends more APAP through CYP450 to NAPQI, depletes the
+GSH reserve, and accumulates NAPQI-cysteine adducts that drive the health
+cascade from healthy to lysed.
+
+Following the paper's convention, injury is read at the time of maximum necrosis
+(the lysed fraction peaks and then falls as regeneration restores healthy
+cells). The extracellular APAP input here is an illustrative bolus spanning a
+mild-to-severe range; it is not the PBPK-derived absolute input, so the
+numbers show the dose-ordering of the mechanism rather than the paper's exact
+per-patient counts.
+
+```{r dose-response}
+doses <- c(low = 1e-13, medium = 3e-13, high = 1e-12, severe = 2e-12)
+t_dr <- seq(0, 7 * 86400, by = 1800)
+
+sim_one <- function(d, lab) {
+  ev <- rxode2::et(amt = d, cmt = "hep_apap_ext", time = 0) |>
+    rxode2::et(t_dr)
+  s <- rxode2::rxSolve(mod, ev, atol = 1e-18, rtol = 1e-8, returnType = "data.frame")
+  s$dose <- lab
+  s$dose_amt <- d
+  s
+}
+
+sim <- dplyr::bind_rows(Map(sim_one, doses, names(doses)))
+
+summary_tbl <- sim |>
+  dplyr::group_by(dose, dose_amt) |>
+  dplyr::summarise(
+    peak_necrotic_pct = 100 * max(lysed),
+    min_gsh_fraction = min(hep_gsh) / gsh_ss,
+    peak_napqi = max(hep_napqi),
+    .groups = "drop"
+  ) |>
+  dplyr::arrange(dose_amt)
+
+summary_tbl |>
+  dplyr::rename(
+    "Input level" = dose,
+    "APAP bolus (mol/cell)" = dose_amt,
+    "Peak necrosis (%)" = peak_necrotic_pct,
+    "Min GSH (fraction of baseline)" = min_gsh_fraction,
+    "Peak NAPQI (mol/cell)" = peak_napqi
+  ) |>
+  knitr::kable(
+    digits = c(0, 20, 2, 3, 20),
+    caption = "Single-hepatocyte injury vs. APAP input. Peak necrosis rises and the GSH reserve is progressively depleted as the input increases, reproducing the paper's dose-dependent mechanism."
+  )
+
+# The dose-ordering is a deterministic, structural property of the model:
+# a larger APAP input must not produce less peak necrosis or leave more GSH.
+stopifnot(
+  all(diff(summary_tbl$peak_necrotic_pct) > 0),
+  all(diff(summary_tbl$min_gsh_fraction) < 0)
+)
+```
+
+```{r figure-health, fig.width = 7, fig.height = 4.5}
+sim |>
+  dplyr::mutate(dose = factor(dose, levels = names(doses))) |>
+  dplyr::select(time, dose, healthy, damaged, lysed) |>
+  tidyr::pivot_longer(c(healthy, damaged, lysed), names_to = "state", values_to = "fraction") |>
+  dplyr::mutate(day = time / 86400) |>
+  ggplot(aes(day, fraction, colour = state)) +
+  geom_line() +
+  facet_wrap(~dose) +
+  labs(
+    x = "Time (days)", y = "Hepatocyte fraction", colour = "Cell state",
+    title = "Hepatocyte health cascade by APAP input",
+    caption = "Mechanism underlying Figures 4 and 5 of Ghosh 2026 at the single-cell scale."
+  )
+```
+
+```{r figure-gsh, fig.width = 7, fig.height = 4}
+sim |>
+  dplyr::mutate(dose = factor(dose, levels = names(doses)), day = time / 86400) |>
+  ggplot(aes(day, hep_gsh / gsh_ss, colour = dose)) +
+  geom_line() +
+  labs(
+    x = "Time (days)", y = "GSH (fraction of baseline)", colour = "APAP input",
+    title = "Glutathione depletion by APAP input",
+    caption = "A larger APAP overdose depletes the GSH reserve faster (Ghosh 2026 Discussion)."
+  )
+```
+
+# Assumptions and deviations
+
+- The packaged model is the single-hepatocyte cellular-injury ODE module
+  (Equations 2 to 11) only. The paper's PBPK layer and its lobule blood-flow /
+  advection-diffusion layer (a transient-pressure CFD solver over 5,114 cells in
+  three zones) are not systems of ODEs in rxode2 and are not reproduced; in the
+  full model they set the per-hepatocyte extracellular APAP concentration that
+  the standalone module here receives as a user-supplied bolus.
+- Metabolic zonation is a sensitivity analysis that rescales the baseline rate
+  constants by zone (paper Tables 1 to 3). The packaged model ships the
+  non-zonated baseline (the 0 percent column), which is shared by every zonation
+  level. A zonation scenario can be reproduced by scaling the relevant rate
+  constant to the Table 2 or Table 3 central / portal value.
+- The initial PAPS and GSH amounts are taken as the synthesis / degradation
+  turnover steady states (`bpaps / dpaps` and `bgsh / dgsh`). The paper does not
+  tabulate a separate initial PAPS; the GSH steady state `bgsh / dgsh` =
+  6.88e-15 mol/cell matches the 6.87e-15 initial GSH in Table 2 (0 percent),
+  confirming the construction.
+- Supplementary Table S1 lists the unit of the basal PAPS synthesis rate `b_S`
+  as `cell/mol/s`; this is read as a transcription slip for `mol/cell/s`, the
+  only unit that makes Equation 4 dimensionally consistent and that matches the
+  GSH synthesis rate `b_G` (`mol/cell/s`).
+- The oxidation of APAP to NAPQI uses the mean of the three CYP450 isoenzyme
+  rate constants divided by three, exactly as written in Equations 3 and 5.
+- The whole-liver hepatocyte count `H_max` = 1.6e11 cells (Table S1) scales the
+  fractions to the whole organ but does not appear in the single-cell equations,
+  so it is recorded in the model notes rather than as a parameter.
+- The model is deterministic: the source reports no between-subject variability
+  and no residual-error magnitudes for this module, so no etas and no error
+  model are encoded.
+- The absolute APAP inputs in the dose-response section are illustrative (they
+  span a mild-to-severe range) rather than the PBPK-derived per-patient inputs,
+  which require the non-ported upstream layers. The section demonstrates the
+  dose-dependent mechanism the paper reports, not its exact per-patient necrosis
+  counts.
+- No correction or erratum notice was found for this article as of 2026-12-24.
