@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Karanam 2025 lamotrigine steady-state pregnancy and postpartum apparent-clearance model ([doi:10.1002/phar.4640](https://doi.org/10.1002/phar.4640)) -- pregnant and nonpregnant women with epilepsy (MONEAD cohort), with gestational Emax increase, postpartum exponential return, a 9.04% no-change mixture subpopulation, and estrogen / enzyme-inducing ASM effects (registers the covariates `EGA_DELIVERY`, `CONMED_ESTROGEN`, and `MIX_NO_PREGNANCY_CLEARANCE_CHANGE`).
+- Add Walle 2025 cumyl-5F-P7AICA ([doi:10.1007/s00204-024-03906-z](https://doi.org/10.1007/s00204-024-03906-z)) -- pigs given an intravenous or pulmonary (nebulized) synthetic-cannabinoid dose (preclinical toxicokinetics, with human allometric projection).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
