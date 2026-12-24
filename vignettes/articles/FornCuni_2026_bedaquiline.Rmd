@@ -1,0 +1,316 @@
+---
+title: "Bedaquiline in zebrafish larvae (Forn-Cuni 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bedaquiline in zebrafish larvae (Forn-Cuni 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FornCuni_2026_bedaquiline"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FornCuni_2026_bedaquiline"))$description`
+* Article: <https://doi.org/10.1002/cpt.70567>
+
+This is a preclinical New Approach Methodology (NAM) model. Zebrafish (*Danio
+rerio*) embryos were infected with *Mycobacterium marinum* and treated with
+waterborne bedaquiline over the 3-5 days-post-fertilization (dpf) window. A
+sequential PKPD model describes:
+
+* **PK** -- a reversible two-state exchange between the exposure medium and the
+  whole-body larva. The larva absorbs drug from the medium and effluxes it back;
+  the only true sink is first-order degradation of bedaquiline in the medium.
+  Nominal-concentration-dependent dose-correcting factors scale the delivered
+  medium dose, and the larval efflux rate rises at 5 dpf.
+* **PD** -- the whole-body internal concentration drives an Emax reduction of a
+  delayed logistic *M. marinum* growth, with the maximum effect rising from 3
+  days post-infection.
+
+The clinical translation of this zebrafish exposure-response relationship is a
+separate model, `modellib("vanLieshout_2026_bedaquiline")`.
+
+**Time axis.** The model is written on a single clock, hours after infection
+(Figure 2a). Infection is at time 0; waterborne treatment starts at 3 dpf, which
+is 48 h after infection on this clock, so the dose into the `medium` compartment
+is given at `time = 48`. Bacterial growth is switched on only after the 48 h
+delay. Internal-exposure (PK) figures in the paper use a second clock, hours
+*post incubation* (time since treatment start); below these are obtained as
+`time - 48`.
+
+# Population
+
+The exposure-response relationship was quantified from zebrafish larvae infected
+as embryos (~30-32 h post-fertilization) with *M. marinum* expressing mWasabi
+fluorescence. The PD dataset comprised 60 larvae with longitudinal bacterial
+burden (integrated fluorescence intensity) at 0, 48, 72 and 96 h post-infection,
+at nominal waterborne bedaquiline concentrations of 0, 0.5, 1, 5, 10 and 50 uM
+(at least 5 larvae per dose x time). Internal exposure was quantified from 45
+medium samples and 120 whole-body homogenates of 5 larvae each, in triplicate
+(Forn-Cuni 2026, Results "Bedaquiline"). Drug was removed from the medium after
+48 h of incubation (96 h post-infection).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("FornCuni_2026_bedaquiline")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/FornCuni_2026_bedaquiline.R`. The model
+structure and all fixed values come from the Supplementary Materials NONMEM
+model code; the point estimates are tabulated in Table 1. The table below
+collects the provenance in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lkdeg` (medium degradation) | 0.0189 1/h | Table 1 `k10`; code `TVK10 = THETA(1)/1e2` |
+| `lka` (medium -> larva absorption) | 0.000941 1/h | Table 1 `k12`; code `TVK12 = THETA(4)/1e3` |
+| `lkel` (larva -> medium efflux) | 0.089 1/h | Table 1 `k21`; code `TVK21 = THETA(5)/1e1` |
+| `dkel_5dpf` (efflux increase at 5 dpf) | +0.122 1/h | Table 1 `k21,5dpf`; code `IF(DPF.GT.4) K21 = K21 + THETA(6)` |
+| `fdcf_mid` (DCF, 0.5 < DOSE <= 10 uM) | 0.299 | Table 1 `DCF 0.5<x<=10`; code `THETA(2)` |
+| `fdcf_high` (DCF, DOSE > 10 uM) | 0.216 | Table 1 `DCF 10<x`; code `THETA(3)` |
+| `lrbase` (inoculum) | 10^6.52 RFU | Table 1 `B0`; code `TVINOC = 10**THETA(8)` |
+| `lkgrow` (growth rate) | 0.0853 1/h | Table 1 `kg`; code `TVKGROWTH = THETA(7)/1e1` |
+| `lcap` (carrying capacity) | 10^8.19 RFU | Table 1 `K`; code `TVBMAX = 10**THETA(9)` |
+| `tgrowdelay` (growth delay) | 48 h | Table 1 `tdelay`; code `IF(T.LT.TLAG_KG)` |
+| `emax_early` / `emax_late` | 1.09 / 1.37 | Table 1 `Emax` / `Emax 3dpi`; code `IF(DPF.GE.4) EMAX = THETA(13)` |
+| `lec50` | 26.5 ug/mL = 26500 ng/mL | Table 1 `EC50`; code `TVEC50 = THETA(12)*1000` |
+| `etalkgrow` / `etalrbase` | 0.442 / 1.5 (var) | `$OMEGA`; Table 1 CV 74.6% / 186.6% |
+| residual (`propSd_Cmedium`, `propSd_amt_larva`, `addSd_amt_larva`, `addSd_log_bacteria`) | sqrt of 0.381 / 0.247 / 11.1 / 0.0443 | `$SIGMA` (variances); Table 1 |
+| larval volume (3/4/5 dpf) | 0.000253 / 0.000263 / 0.0003 mL | Methods, reference 27 (3D tomographic microscopy); code `VOLUME` |
+| medium (well) volume | 2 mL | code `V1 = 2`, `S1 = V1` |
+| `d/dt(medium)`, `d/dt(central)`, `d/dt(bacteria)` | n/a | Supplementary Materials `$DES` |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The figures below use the
+nominal dose groups the study ran, on the model's hours-after-infection clock.
+A larva ages during the experiment, so `AGE_DPF` is a time-varying covariate
+(3 dpf at treatment start, 4 dpf from 72 h, 5 dpf from 96 h post-infection).
+
+```{r cohort}
+mw_bdq <- 555.5 # g/mol; nominal uM in a 2 mL well -> ng is uM * 0.002 L * 555.5 ng/nmol = uM * 1111 ng
+doses_uM <- c(0, 0.5, 1, 5, 10, 50)
+obs_times <- seq(0, 96, by = 2)
+
+# One cohort (one nominal dose group). Observation rows carry a valid endpoint
+# cmt so the multi-endpoint model solves; all predicted outputs (Cmedium,
+# amt_larva, Cc, log_bacteria) are returned as columns regardless.
+make_cohort <- function(n, uM, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "bacteria", dvid = 3L)
+  dose <- tibble(id = ids, time = 48, evid = 1L, amt = uM * 1111, cmt = "medium", dvid = NA_integer_)
+  bind_rows(dose, obs) |>
+    mutate(
+      DOSE_BEDAQUILINE_UM = uM,
+      AGE_DPF = ifelse(time < 72, 3, ifelse(time < 96, 4, 5)),
+      dose_lab = factor(paste0(uM, " uM"), levels = paste0(doses_uM, " uM"))
+    ) |>
+    arrange(id, time, desc(evid))
+}
+
+# Typical-value cohort (one larva per dose) for the structural curves.
+events_typ <- bind_rows(lapply(seq_along(doses_uM), function(k) {
+  make_cohort(n = 1, uM = doses_uM[k], id_offset = k)
+}))
+
+# Stochastic cohort for the PD prediction interval (IIV on growth rate and
+# inoculum only; PK carries no IIV). 150 larvae per dose, well under the 200/arm
+# cap.
+n_per_arm <- 150
+events_vpc <- bind_rows(lapply(seq_along(doses_uM), function(k) {
+  make_cohort(n = n_per_arm, uM = doses_uM[k], id_offset = (k - 1L) * n_per_arm)
+}))
+stopifnot(!anyDuplicated(unique(events_vpc[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("FornCuni_2026_bedaquiline")
+
+# Typical-value structural curves (reproduce the fitted lines of Figures 2a-c).
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), events_typ,
+  covsInterpolation = "locf", addlKeepsCov = FALSE,
+  keep = c("DOSE_BEDAQUILINE_UM", "dose_lab"), returnType = "data.frame"
+)
+
+# Stochastic PD prediction interval.
+rxode2::rxSetSeed(2026)
+sim_vpc <- rxode2::rxSolve(
+  mod, events_vpc,
+  covsInterpolation = "locf", addlKeepsCov = FALSE,
+  keep = c("DOSE_BEDAQUILINE_UM", "dose_lab"), returnType = "data.frame"
+)
+```
+
+# Replicate published figures
+
+## Figure 2c / 4a: internal bedaquiline exposure
+
+The whole-body amount (ng/larva) over the treatment window, on the hours-post-
+incubation clock (`time - 48`). Higher nominal doses reach higher internal
+exposure, with the dose-correcting factors flattening the top of the range --
+reproducing the dose ordering and ng/larva magnitudes of Figure 2c.
+
+```{r figure-2c}
+# Replicates Figure 2c of Forn-Cuni 2026: internal exposure during incubation.
+pk_typ <- sim_typ |>
+  filter(time >= 48, DOSE_BEDAQUILINE_UM > 0) |>
+  mutate(t_incub = time - 48)
+ggplot(pk_typ, aes(t_incub, amt_larva, colour = dose_lab)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time post incubation (h)", y = "Bedaquiline amount (ng/larva)",
+    colour = "Nominal dose",
+    caption = "Replicates Figure 2c of Forn-Cuni 2026 (typical-value prediction)."
+  )
+```
+
+## Figure 2a / 4b: bacterial burden over time
+
+The typical-value bacterial-burden trajectories (solid lines, as the paper's
+fitted "BDQ medium" lines) with the stochastic prediction interval (IIV on the
+growth rate and inoculum). Growth is postponed for 48 h after infection, then
+higher bedaquiline exposure progressively suppresses the logistic growth --
+reproducing the dose-dependent separation of Figure 2a.
+
+```{r figure-2a}
+# Replicates Figure 2a of Forn-Cuni 2026: bacterial burden (log10 fluorescence).
+vpc <- sim_vpc |>
+  group_by(dose_lab, time) |>
+  summarise(
+    lo = quantile(log_bacteria, 0.05),
+    med = median(log_bacteria),
+    hi = quantile(log_bacteria, 0.95),
+    .groups = "drop"
+  )
+typ_pd <- sim_typ |> select(dose_lab, time, log_bacteria)
+ggplot(vpc, aes(time, med, colour = dose_lab, fill = dose_lab)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.12, colour = NA) +
+  geom_line(data = typ_pd, aes(time, log_bacteria), linewidth = 0.9) +
+  coord_cartesian(xlim = c(48, 96)) +
+  labs(
+    x = "Time after infection (h)", y = "Bacterial burden (log10 RFU)",
+    colour = "Nominal dose", fill = "Nominal dose",
+    caption = "Replicates Figure 2a of Forn-Cuni 2026 (lines: typical value; ribbon: 5-95% with IIV)."
+  )
+```
+
+# Mechanistic validation
+
+NCA is not the right check for this model (waterborne exposure, whole-body
+homogenate, a bacterial-dynamics PD). Instead the structural behaviour is pinned
+directly.
+
+## Internal-exposure dose ordering and pseudo-steady-state
+
+At pseudo-steady state the reversible exchange gives
+`central / medium_amount = ka / kel`, i.e. the whole-body amount tracks the
+medium amount (`Cmedium * 2 mL`) scaled by `ka/kel`. Internal exposure is
+monotonic in the *effective* (dose-correcting-factor-adjusted) dose: because the
+factor `fdcf_mid` applies only above 0.5 uM, nominal 1 uM delivers less than
+nominal 0.5 uM, so the checks below order on the bands that share a factor
+({1, 5, 10 uM}, plus 50 uM) rather than on the raw nominal series.
+
+```{r validate-pk}
+ka <- 0.000941
+kel <- 0.089
+pk_late <- sim_typ |> filter(time == 90) # ~42 h post-dose, equilibrated; 4 dpf (kel increment is at 5 dpf)
+# Internal exposure increases across doses sharing the DCF bands.
+ex <- pk_late |>
+  filter(DOSE_BEDAQUILINE_UM %in% c(1, 5, 10, 50)) |>
+  arrange(DOSE_BEDAQUILINE_UM) |>
+  pull(amt_larva)
+stopifnot(all(diff(ex) > 0))
+stopifnot(pk_late$amt_larva[pk_late$DOSE_BEDAQUILINE_UM == 50] == max(pk_late$amt_larva))
+stopifnot(pk_late$amt_larva[pk_late$DOSE_BEDAQUILINE_UM == 0] < 1e-6)
+# Pseudo-steady-state ratio central/(Cmedium*vmedium) ~ ka/kel (the medium is
+# slowly declining, so the lagged larva sits a little above the ratio).
+chk <- pk_late |> filter(DOSE_BEDAQUILINE_UM == 50)
+ratio <- chk$amt_larva / (chk$Cmedium * 2)
+stopifnot(abs(ratio - ka / kel) / (ka / kel) < 0.30)
+# Medium concentration 2 h after dosing matches the nominal, DCF-corrected dose.
+# 50 uM = 27775 ng/mL nominal; fdcf_high 0.216 -> 5999 ng/mL at dosing; the
+# medium then loses drug at (kdeg + ka).
+cmed50 <- (sim_typ |> filter(time == 50, DOSE_BEDAQUILINE_UM == 50))$Cmedium
+stopifnot(abs(cmed50 - 5999 * exp(-(0.0189 + ka) * 2)) / cmed50 < 0.05)
+```
+
+## Dose-dependent growth suppression
+
+The paper's central finding is a clear exposure-response: higher bedaquiline
+suppresses *M. marinum* growth. On the typical-value trajectories the burden at
+96 h post-infection falls as the effective dose rises (again ordering on the
+shared-DCF bands, so the 0.5-vs-1 uM inversion is expected), and the drug-free
+arm grows above the inoculum.
+
+```{r validate-pd}
+pd96 <- sim_typ |>
+  filter(time == 96) |>
+  arrange(DOSE_BEDAQUILINE_UM)
+# Drug-free arm grows above the inoculum (6.52 log10 RFU) and is the least
+# suppressed of all arms.
+stopifnot(pd96$log_bacteria[pd96$DOSE_BEDAQUILINE_UM == 0] > 6.52)
+stopifnot(pd96$log_bacteria[pd96$DOSE_BEDAQUILINE_UM == 0] == max(pd96$log_bacteria))
+# Burden decreases across doses sharing the DCF bands (deterministic).
+pd_band <- pd96 |>
+  filter(DOSE_BEDAQUILINE_UM %in% c(1, 5, 10, 50)) |>
+  pull(log_bacteria)
+stopifnot(all(diff(pd_band) < 0))
+# The top dose suppresses growth to near the inoculum (structural: a
+# mis-transcribed Emax/EC50 or growth rate moves this well outside the band).
+stopifnot(pd96$log_bacteria[pd96$DOSE_BEDAQUILINE_UM == 50] < 6.8)
+# Growth is postponed: the drug-free burden barely moves over the first 48 h.
+drugfree <- sim_typ |> filter(DOSE_BEDAQUILINE_UM == 0)
+stopifnot(abs(drugfree$log_bacteria[drugfree$time == 48] -
+  drugfree$log_bacteria[drugfree$time == 0]) < 0.05)
+```
+
+# Assumptions and deviations
+
+- **Time axis.** The model is encoded on the paper's hours-after-infection clock
+  (Figure 2a). Treatment (the dose into `medium`) is given at 48 h, the start of
+  the 3-5 dpf window; the 48 h growth delay (`tgrowdelay`) is on this same clock.
+  Internal-exposure figures are shown on the hours-post-incubation clock as
+  `time - 48`.
+- **Reversible exchange.** The authors label `k12` "absorption" and `k21`
+  "elimination", but their `$DES` returns the larval efflux to the medium
+  (`DADT(1)` gains `K21*A(2)`), so the medium and larva exchange reversibly and
+  the only true sink is medium degradation (`k10`). The model reproduces that
+  structure; `lkel` names the larva-to-medium efflux.
+- **Larval volume.** The whole-body-amount-to-concentration conversion uses the
+  measured larval volumes (0.000253 / 0.000263 / 0.0003 mL at 3 / 4 / 5 dpf;
+  Methods and reference 27), hardcoded as fixed structural constants and selected
+  by `AGE_DPF`. The well (medium) volume is fixed at 2 mL.
+- **All parameters fixed.** Every `$THETA`, `$OMEGA` and `$SIGMA` in the
+  Supplementary Materials model code is `FIX`, so all values are reproduced as
+  `fixed()`. Inter-individual variability was estimable only on the two PD
+  parameters informed by repeated per-larva observations (growth rate and
+  inoculum); the destructive single-sample PK design supports residual
+  variability only, so the PK figure is a typical-value prediction.
+- **Dose grouping.** The nominal medium concentration (`DOSE_BEDAQUILINE_UM`, uM)
+  is carried as a covariate because the dose-correcting-factor bands are defined
+  on the nominal concentration. The administered amount into `medium` is in ng
+  (nominal uM x 2 mL x 555.5 g/mol = nominal uM x 1111 ng).
+- **Washout not shown.** The elimination phase (Figure 2d, drug removed from the
+  medium after 48 h of incubation) is not reproduced here; it requires replacing
+  the medium with drug-free medium mid-simulation. The absorption and
+  pseudo-steady-state phases (Figure 2b-c) and the full PD time course (Figure
+  2a) are reproduced.
+- **Bacterial burden units.** The burden is in integrated fluorescence intensity
+  (RFU), calibrated to colony-forming units in Figure S1; parameter labels use
+  `unitless` because arbitrary assay units carry no dimensioned symbol.
+- No correction notice for this article was found as of 2026-12-24.
+```
