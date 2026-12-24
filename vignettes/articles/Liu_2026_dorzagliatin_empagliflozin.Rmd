@@ -563,7 +563,10 @@ in line with the PRED-vs-observed spread of Figure S5.
   maintainers ship the printed bootstrap median 0.76, which reproduces the
   tabulated predictions to a median of 1.3% and a maximum of 2.5%. A one-parameter
   back-solve against those predictions gives 0.778; it is not used, since 0.76 is
-  printed.
+  printed. The glucose control stream printed in Supplementary Appendix B is the
+  dorzagliatin-period run (its `$OMEGA` and `$SIGMA` initial values 0.392, 0.0436,
+  0.547 and 0.00435 sit next to that period's final 0.394, 0.0441, 0.548 and
+  0.00434) and starts F/VG at 0.776, which also points to a value near 0.76-0.78.
 - **Fixed variances without a FIX flag.** Table S1 IIVP2 = 0.01 (combination and
   dorzagliatin periods) and Table S2 S2 = 0.1 (all periods) are printed without RSE
   or shrinkage while their estimated neighbours carry both, and P2 itself is
