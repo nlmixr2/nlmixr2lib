@@ -2549,6 +2549,17 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `Pohl_2022_linzagolix_e2.R` (additive oestradiol increment of 1.58 pg/mL per week on add-back therapy).
 - **Notes:** Member of the `T_<event>` time-since-event family (`T_NUT_SUPP`, `T_ECMO`, `T_POST_ECMO`, `T_POST_HEMODIAL`). A time-since-event column rather than a binary flag because the published Pohl 2022 effect is a RATE (pg/mL per week), so the covariate must carry elapsed time; a bare on/off indicator cannot express it. This also handles the delayed-add-back arm of 17-OBE2109-008 correctly, where dosing of linzagolix and of add-back therapy start at different times. Specific scope because the column is meaningful only for GnRH-modulator models in endometriosis and uterine fibroids. CAUTION for anyone reusing this column from Pohl 2022: the functional form of the add-back term is not printed anywhere in that source -- the Supporting Information equation omits the term entirely and only the tabulated pg/mL/week unit implies an additive linear-in-time increment.
 
+### T_LAST_HF (**canonical for time since the last heart-failure event prior to randomization**)
+- **Description:** Time elapsed between the subject's most recent heart-failure event (urgent HF visit or HF hospitalization) and randomization, carried as a per-subject baseline covariate of disease recency. Supply the continuous time; a subject with no prior heart-failure event (or no information) takes a sentinel value above every band used by the model (e.g. 9999 days), which places them in the reference category. The source paper bands this time (for example <= 7, 7-90, 90-180, 180-270, 270-365, 365-730, > 730 days), and different endpoints apply the effect over different bands, so the model code applies the paper's banding thresholds to the continuous value.
+- **Units:** days
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** no prior heart-failure event / timing beyond the model's banded window (encode as a sentinel value above all bands).
+- **Source aliases:**
+  - `HFE` -- Eissing 2027 FINEARTS-HF NONMEM control streams (integer band codes 1-7 with -0.999 = none/missing).
+- **Example models:** `Eissing_2027_finerenone_potassium.R` (multiplicative deviation 1 + (-0.00724) on baseline serum potassium for an event <= 270 days before randomization, and 1 + 0.119 on Emax for <= 180 days), `Eissing_2027_finerenone_ntprobnp.R` (multiplicative deviation 1 + 0.222 on baseline NT-proBNP for an event 90-365 days before randomization).
+- **Notes:** Member of the `T_<event>` time-since-event family (`T_ABT`, `T_NUT_SUPP`, `T_ECMO`, `T_POST_HEMODIAL`). A continuous time-since-event column rather than a set of band indicators so that one canonical serves the several per-endpoint bandings a dose-exposure-response paper uses; the per-model `notes` record which bands carry which effect.
+
 ### T_ECMO (**canonical for time since ECMO cannulation start (beginning of extracorporeal circulation)**)
 - **Description:** Wall-clock time elapsed since the patient was cannulated onto ECMO (the beginning of extracorporeal circulation). Zero before cannulation; positive and monotonically increasing throughout the ECMO support period. Time-varying. Whether the value continues to increase after decannulation, resets at decannulation, or is censored at decannulation is paper-specific and must be documented in `covariateData[[T_ECMO]]$notes`; when the source model uses a saturating Hill / Emax form (Kleiber 2017) it does not matter whether T_ECMO continues past decannulation because the effect is already saturated.
 - **Units:** hour
@@ -10802,6 +10813,16 @@ readable.
 - **Source aliases:** none formally; source NONMEM control streams typically use ad-hoc names (e.g., `INDIAN`, `RACE.EQ.I`).
 - **Example models:** `Schmid_2017_nintedanib.R` (multiplicative effect 1.90 on BIBF 1202 relative bioavailability F2; paired with a non-Indian-Asian indicator at 1.20; reference category Caucasian / Black); `Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk.R` and `Takita_2021_coproporphyrin_I_liverSynthesis_pbpk.R` (Asian-Indian vs Caucasian reference, fractional decrease 0.417 / 0.323 in CPI hepatic active uptake clearance; Takita 2021 Eq. 10, Table 2).
 - **Notes:** Parallels `RACE_CHINESE` / `RACE_JAPANESE` / `RACE_KOREAN` -- individual South / East Asian nationality indicators when the source paper distinguishes them as distinct subgroups. **DISTINCT** from `RACE_ASIAN_AMIND_OTH` and `RACE_ASIAN_AMIND_MULTI`, both of which use "AmInd" / "AMIND" to mean American Indian / Alaska Native (a North American indigenous population), not South Asian Indian. This is a recurring source of confusion in race-canonical lookups; reviewers should verify the meaning whenever a paper mentions "Indian" patients in a popPK cohort.
+
+### RACE_AMIND (**canonical for American Indian or Alaska Native race indicator**)
+- **Description:** 1 = subject self-identifies as American Indian or Alaska Native (a North American indigenous population), 0 = any other race. Used when a source retains American Indian / Alaska Native as a standalone race subgroup with its own estimated effect, distinct from the composite groupings that fold it in.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (any other race; document the paper-specific reference composition per-model in the covariate's notes -- FINEARTS-HF lumps all non-AmInd races with White).
+- **Source aliases:** none formally; source NONMEM control streams use ad-hoc codings (e.g. `RACEASIA = 4`, `RACA = 4`).
+- **Example models:** `Eissing_2027_finerenone.R` (FINEARTS-HF popPK; multiplicative 0.857 on CL/F and inversely on F1), `Eissing_2027_finerenone_ntprobnp.R` (multiplicative deviation 1 + (-0.239) on baseline NT-proBNP).
+- **Notes:** **DISTINCT** from `RACE_INDIAN` (South Asian Indian heritage) -- "Indian" in a popPK cohort is a recurring source of confusion; this entry is the North American indigenous population. Also distinct from the composites `RACE_ASIAN_AMIND_OTH` / `RACE_ASIAN_AMIND_MULTI`, which fold American Indian / Alaska Native into a larger group; use this bare canonical when the source keeps it standalone.
 
 ### RACE_COLOURED (**canonical for Coloured (South African population group) race indicator**)
 - **Description:** 1 = subject self-identifies as Coloured, the South African census population group of mixed ancestry that is the majority group in the Western Cape; 0 = any other self-identified race. Registered because South African clinical-trial cohorts routinely report Black / Coloured / White as their three self-identified race strata, and the Coloured stratum has no existing canonical: it is neither `RACE_BLACK` nor `RACE_WHITE` nor `RACE_MULTI` (which denotes a subject reporting more than one race on a US-style form, not a distinct census group).
@@ -25096,11 +25117,61 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Description:** 1 = subject was receiving a calcium-channel blocker (CCB) as a co-medication during the study, 0 = no CCB. Captures the documented CYP3A4-inhibition CCB-tacrolimus interaction (CCBs reduce tacrolimus apparent oral clearance because amlodipine, diltiazem, and verapamil inhibit CYP3A4 in the gut wall and liver where tacrolimus is metabolised).
 - **Units:** (binary)
 - **Type:** binary
-- **Scope:** specific
+- **Scope:** general
 - **Reference category:** 0 (no CCB).
 - **Source aliases:** none.
-- **Example models:** `Passey_2011_tacrolimus.R` (multiplicative effect on apparent oral CL: `cl_typ * e_ccb_cl^CONMED_CCB` with `e_ccb_cl = 0.812`, i.e. CCB coadministration reduces tacrolimus CL/F by ~19% in adult kidney transplant recipients; Passey 2011 final model Table 4 row "CCB"), `Saqr_2024_tacrolimus.R` (multiplicative `e_ccb_cl^CONMED_CCB` with `e_ccb_cl = 0.93` on steady-state CL/F in adult kidney transplant recipients, DeKAF Genomics cohort; agents not recorded individually; Saqr 2024 Table 3 'CCB use').
-- **Notes:** Specific scope because the CCB-tacrolimus interaction is documented for CYP3A4 substrates and the magnitude is drug-pair specific. Future popPK models for CYP3A4 substrates that need a CCB conmed indicator should reuse this canonical.
+- **Example models:** `Passey_2011_tacrolimus.R` (multiplicative effect on apparent oral CL: `cl_typ * e_ccb_cl^CONMED_CCB` with `e_ccb_cl = 0.812`, i.e. CCB coadministration reduces tacrolimus CL/F by ~19% in adult kidney transplant recipients; Passey 2011 final model Table 4 row "CCB"), `Saqr_2024_tacrolimus.R` (multiplicative `e_ccb_cl^CONMED_CCB` with `e_ccb_cl = 0.93` on steady-state CL/F in adult kidney transplant recipients, DeKAF Genomics cohort; agents not recorded individually; Saqr 2024 Table 3 'CCB use'), `Eissing_2027_finerenone_ntprobnp.R` (FINEARTS-HF; multiplicative deviation 1 + (-0.126) on baseline NT-proBNP; CALCHB = 1).
+- **Notes:** Scope promoted from specific to general on 2026-12-24 when the FINEARTS-HF NT-proBNP model reused it as a heart-failure baseline covariate; the CCB class indicator is not intrinsically tied to the tacrolimus CYP3A4 interaction. The magnitude of any CCB effect is drug-pair specific, so re-estimate rather than transport a coefficient between models.
+
+### CONMED_BETABLOCKER (**canonical for concomitant beta-blocker coadministration indicator**)
+- **Description:** 1 = subject was receiving a beta-adrenergic receptor blocker (e.g. bisoprolol, carvedilol, metoprolol, nebivolol) as a co-medication at the record, 0 = no beta-blocker. Pooled drug-class indicator; the agents are rarely recorded individually. Standard background therapy in heart failure.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** paper-specific; document per-model. In `Eissing_2027_finerenone_ntprobnp.R` the reference is beta-blocker use (1) and the estimated effect is carried by the NO-use group (0).
+- **Source aliases:** none formally; source NONMEM control streams use ad-hoc names (e.g. `BETAB`).
+- **Example models:** `Eissing_2027_finerenone_ntprobnp.R` (FINEARTS-HF; multiplicative deviation 1 + (-0.124) on baseline NT-proBNP for subjects NOT on a beta-blocker; founding example).
+- **Notes:** Member of the drug-class arm of the `CONMED_<X>` family (`CONMED_STATIN`, `CONMED_CCB`, `CONMED_DIURETIC`, `CONMED_RAS_INHIBITOR`, ...). A model needing a single named agent registers `CONMED_<INN>` instead.
+
+### CONMED_NITRATE (**canonical for concomitant nitrate (organic nitrate vasodilator) coadministration indicator**)
+- **Description:** 1 = subject was receiving an organic nitrate vasodilator (e.g. isosorbide mononitrate/dinitrate, nitroglycerin) as a co-medication at the record, 0 = no nitrate. Pooled drug-class indicator.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (no nitrate).
+- **Source aliases:** none formally; source NONMEM control streams use ad-hoc names (e.g. `NITRATE`).
+- **Example models:** `Eissing_2027_finerenone_ntprobnp.R` (FINEARTS-HF; multiplicative deviation 1 + 0.130 on baseline NT-proBNP for nitrate use; founding example).
+- **Notes:** Member of the drug-class arm of the `CONMED_<X>` family.
+
+### CONMED_POTASSIUM_SUPP (**canonical for concomitant potassium-supplement use indicator**)
+- **Description:** 1 = subject was taking an oral potassium supplement (e.g. potassium chloride) as a co-medication at the record, 0 = no potassium supplement. Pooled indicator. Relevant to mineralocorticoid-receptor-antagonist and RAAS programmes where serum potassium drives dose titration.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (no potassium supplement).
+- **Source aliases:** none formally; source NONMEM control streams use ad-hoc names (e.g. `POTASSUP`).
+- **Example models:** `Eissing_2027_finerenone_potassium.R` (FINEARTS-HF; multiplicative deviation 1 + (-0.0252) on baseline serum potassium; founding example).
+- **Notes:** Member of the `CONMED_<X>` family. Distinct from the `POT` covariate (measured serum potassium concentration) and the `serum_k` compartment.
+
+### CONMED_THIAZIDE (**canonical for concomitant thiazide-diuretic coadministration indicator**)
+- **Description:** 1 = subject was receiving a thiazide or thiazide-like diuretic (e.g. hydrochlorothiazide, chlortalidone, indapamide) as a co-medication at the record, 0 = no thiazide. Sibling of `CONMED_LOOP_DIUR`, used when a source resolves diuretics by class rather than pooling them in `CONMED_DIURETIC`.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (no thiazide).
+- **Source aliases:** none formally; source NONMEM control streams use ad-hoc names (e.g. `TLDIURE`).
+- **Example models:** `Eissing_2027_finerenone_potassium.R` (FINEARTS-HF; multiplicative deviation 1 + (-0.0138) on baseline serum potassium; founding example).
+- **Notes:** Member of the `CONMED_<X>` family; the class-resolved sibling that `CONMED_DIURETIC`'s notes anticipate. Distinct from the pooled `CONMED_DIURETIC`.
+
+### CONMED_LOOP_DIUR (**canonical for concomitant loop-diuretic coadministration indicator**)
+- **Description:** 1 = subject was receiving a loop diuretic (e.g. furosemide, torasemide, bumetanide) as a co-medication at the record, 0 = no loop diuretic. Sibling of `CONMED_THIAZIDE`, used when a source resolves diuretics by class rather than pooling them in `CONMED_DIURETIC`.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** paper-specific; document per-model. In `Eissing_2027_finerenone_ntprobnp.R` the reference is loop-diuretic use (1) and the estimated effect is carried by the NO-use group (0).
+- **Source aliases:** none formally; source NONMEM control streams use ad-hoc names (e.g. `LDIURE`).
+- **Example models:** `Eissing_2027_finerenone_ntprobnp.R` (FINEARTS-HF; multiplicative deviation 1 + (-0.154) on baseline NT-proBNP for subjects NOT on a loop diuretic; founding example).
+- **Notes:** Member of the `CONMED_<X>` family; the class-resolved sibling that `CONMED_DIURETIC`'s notes anticipate. Distinct from the pooled `CONMED_DIURETIC`.
 
 ### CONMED_ACEI (**canonical for concomitant angiotensin-converting enzyme inhibitor indicator**)
 - **Description:** 1 = subject is receiving an angiotensin-converting enzyme (ACE) inhibitor (e.g. lisinopril, enalapril, ramipril) at the record, 0 = no ACE inhibitor. Pooled drug-class indicator; the agents are rarely recorded individually.

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Eissing 2027 finerenone population PK, serum-potassium PK/PD and NT-proBNP PK/PD models ([doi:10.1111/dom.71493](https://doi.org/10.1111/dom.71493)) -- adults with heart failure and mildly reduced or preserved ejection fraction (FINEARTS-HF).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

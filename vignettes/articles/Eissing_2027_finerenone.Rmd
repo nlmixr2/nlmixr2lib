@@ -1,0 +1,379 @@
+---
+title: "Finerenone dose-exposure-response in heart failure (Eissing 2027, FINEARTS-HF)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Finerenone dose-exposure-response in heart failure (Eissing 2027, FINEARTS-HF)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 4.5, dpi = 90
+)
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(1027)
+```
+
+# Model and source
+
+* Citation: Eissing T, Mc Causland FR, Vaduganathan M, Goulooze SC, Marostica E, Berkhout J, van den Berg P, Snelder N, Claggett BL, McMurray JJV, Solomon SD, Garmann D, Lippert J, Brinker M. Dose-Exposure-Response Analysis of Finerenone on Serum Potassium and Cardiovascular Outcomes Among Patients With Heart Failure: Insights From FINEARTS-HF. *Diabetes Obes Metab.* 2027.
+* Article: <https://doi.org/10.1111/dom.71493>
+* Parameter values: Supplementary Tables S1-S3 and the FINEARTS-HF NONMEM control streams in the Supporting Information.
+
+FINEARTS-HF randomised 6001 patients with heart failure and a mildly reduced or
+preserved ejection fraction (HFmrEF/HFpEF) to finerenone or placebo, with an
+eGFR-guided starting/target dose (10->20 mg if baseline eGFR <= 60 mL/min/1.73
+m^2; 20->40 mg if > 60) and protocol titration by serum potassium and eGFR. The
+paper fitted a population PK model and sequential PK/PD models for serum
+potassium and for NT-proBNP (plus a repeated time-to-event model for the
+cardiovascular composite outcome, which is not packaged here -- see *Assumptions
+and deviations*). This package contributes three model files, all loaded through
+`modellib()`:
+
+* `Eissing_2027_finerenone` -- the population PK model;
+* `Eissing_2027_finerenone_potassium` -- the serum-potassium PK/PD model;
+* `Eissing_2027_finerenone_ntprobnp` -- the NT-proBNP PK/PD model.
+
+The two PK/PD models reuse the PK layer reduced to its typical apparent clearance
+(23.3 L/h) and drive the pharmacology through the steady-state exposure
+AUC$_\text{ss} = F \cdot \text{DOSE} / \text{CL}$, reconstructed via
+`podo(depot) / cl` so that a titration / interruption event simply changes the
+most-recent depot dose amount.
+
+```{r load-models}
+pk <- modellib("Eissing_2027_finerenone")
+pot <- modellib("Eissing_2027_finerenone_potassium")
+bnp <- modellib("Eissing_2027_finerenone_ntprobnp")
+```
+
+# Source trace
+
+Every structural parameter traces to Supplementary Table S1 (PK), S2 (potassium)
+or S3 (NT-proBNP) and the matching NONMEM control stream; the in-file `ini()`
+comments carry the per-parameter page/table/code reference. Load-bearing values:
+
+| Quantity | Value | Source |
+|---|---|---|
+| CL/F | 23.3 L/h | Table S1 |
+| Vc/F | 96.4 L; Vp/F = Vc/F (ratio fixed 1) | Table S1 |
+| Ka (4 transit steps) | 30.8 /h | Table S1 |
+| Absorption lag | 0.150 h (fixed) | Table S1 |
+| Terminal half-life | 2-3 h | Results, Pharmacokinetics |
+| Potassium baseline / kin / Emax / EC50 | 4.37 mmol/L / 0.0153 mmol/L/h / 0.0715 / 0.471 mg*h/L | Table S2 |
+| Potassium max effect | +7.7% (0.34 mmol/L), half-max at AUC 0.471 mg*h/L | Discussion |
+| NT-proBNP baselines (pop 2/1/3) | 643 / 1440 / 63.8 pg/mL | Table S3 |
+| NT-proBNP Emax (logit) / EC50 | -1.19 (0.233) / 0.621 mg*h/L | Table S3 |
+
+# Population PK
+
+The PK model is a two-compartment disposition with a four-transit-compartment
+delayed first-order absorption (`depot -> transit1 -> transit2 -> transit3 ->
+central`, shared rate Ka), eGFR-, weight-, ALT-, bilirubin-, NYHA- and
+race-dependent clearance/volume, and proportional residual error.
+
+## Single-dose profile and NCA
+
+A dense-sampling, typical-covariate single 20 mg dose confirms the reported
+short half-life (2-3 h) and the two-compartment shape.
+
+```{r pk-sim}
+pk_cov <- list(WT = 80.5, CRCL = 61.7, ALT = 17, TBILI = 0.5,
+               DIS_CHF_NYHA3 = 0, RACE_AMIND = 0)
+pk_typ <- rxode2::zeroRe(pk)
+ev <- rxode2::et(amt = 20, cmt = "depot") |>
+  rxode2::et(seq(0, 48, by = 0.25))
+ev <- as.data.frame(ev)
+for (nm in names(pk_cov)) ev[[nm]] <- pk_cov[[nm]]
+pk_sim <- rxode2::rxSolve(pk_typ, ev, returnType = "data.frame")
+
+ggplot(pk_sim, aes(time, Cc)) +
+  geom_line(colour = "#2c6fbb", linewidth = 0.9) +
+  labs(x = "Time (h)", y = "Finerenone plasma concentration (ug/L)",
+       title = "Typical-subject single 20 mg oral finerenone") +
+  theme_bw()
+```
+
+```{r pk-nca}
+conc <- pk_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = "20 mg", ID = 1L)
+dose <- data.frame(ID = 1L, time = 0, amt = 20, treatment = "20 mg")
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | ID / treatment)
+o_dose <- PKNCA::PKNCAdose(dose, amt ~ time | ID)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, aucinf.obs = TRUE,
+  half.life = TRUE
+)
+res <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+nca <- as.data.frame(res)[, c("PPTESTCD", "PPORRES")]
+knitr::kable(nca, digits = 3, caption = "NCA of the typical-subject 20 mg profile")
+```
+
+The dominant elimination half-life, $\log 2 / (\text{CL}/\text{Vc})$, matches the
+reported 2-3 h, and AUC$_\infty \times$ CL/F recovers the dose. (The NCA *terminal*
+half-life is longer because the very small inter-compartmental clearance Q = 0.283
+L/h produces a slow deep-peripheral phase that carries negligible AUC; the
+reported 2-3 h is the clinically dominant half-life, not the terminal slope.)
+
+```{r pk-check}
+aucinf <- nca$PPORRES[nca$PPTESTCD == "aucinf.obs"]
+thalf_nca <- nca$PPORRES[nca$PPTESTCD == "half.life"]
+thalf_dom <- log(2) / (23.3 / 96.4) # central elimination half-life
+cat(sprintf("dominant half-life = %.2f h (reported 2-3 h)\n", thalf_dom))
+cat(sprintf("NCA terminal half-life = %.2f h (slow deep-peripheral phase)\n",
+            thalf_nca))
+# AUC in ug*h/L; dose 20 mg = 20000 ug; CL/F = 23.3 L/h -> AUCinf ~ 20000/23.3
+cat(sprintf("AUCinf = %.0f ug*h/L; dose/CL = %.0f ug*h/L\n",
+            aucinf, 20000 / 23.3))
+stopifnot(thalf_dom > 2, thalf_dom < 3, abs(aucinf - 20000 / 23.3) / (20000 / 23.3) < 0.05)
+```
+
+# Serum potassium
+
+Finerenone slows the first-order potassium loss term through a sigmoid Emax
+(Hill fixed to 1), raising serum potassium toward a plateau. Baseline potassium
+and Emax both decline with higher eGFR.
+
+## Table 1: predicted potassium by CKD stage
+
+Table 1 of the paper tabulates, for the median eGFR and average AUC$_\text{ss}$ of
+each CKD stage, the baseline potassium, Emax, predicted potassium and predicted
+change from baseline. Driving the packaged model to steady state at each stage's
+dose reproduces the baseline and Emax exactly and the predicted potassium to
+within rounding.
+
+```{r pot-table1}
+pot_typ <- rxode2::zeroRe(pot)
+tab1 <- data.frame(
+  stage = 1:4, egfr = c(96, 72, 48, 27), dose = c(40, 40, 20, 20),
+  bslK_paper = c(4.32, 4.35, 4.40, 4.47),
+  emax_paper = c(0.0613, 0.0676, 0.0776, 0.0943),
+  predK_paper = c(4.53, 4.59, 4.64, 4.79)
+)
+pot_cov <- function(df, egfr) {
+  df$CRCL_BASE <- egfr; df$AGE <- 73; df$UACR <- 18; df$T_LAST_HF <- 9999
+  df$SEXF <- 0; df$RACE_JAPANESE <- 0; df$DIS_AF <- 0; df$CONMED_THIAZIDE <- 0
+  df$CONMED_RAS_INHIBITOR <- 0; df$CONMED_POTASSIUM_SUPP <- 0; df$DIS_DIAB <- 0
+  df$ON_TREATMENT <- 1; df
+}
+pot_ss <- function(egfr, dose) {
+  ev <- rxode2::et(amt = dose, ii = 24, until = 24 * 120, cmt = "depot") |>
+    rxode2::et(seq(0, 24 * 120, by = 24))
+  ev <- pot_cov(as.data.frame(ev), egfr)
+  s <- rxode2::rxSolve(pot_typ, ev, returnType = "data.frame",
+                       addlKeepsCov = FALSE, covsInterpolation = "locf")
+  s[nrow(s), c("baseK", "emax", "serum_k")]
+}
+got <- do.call(rbind, Map(pot_ss, tab1$egfr, tab1$dose))
+tab1$bslK_model <- round(got$baseK, 2)
+tab1$emax_model <- round(got$emax, 4)
+tab1$predK_model <- round(got$serum_k, 2)
+knitr::kable(
+  tab1 |>
+    dplyr::rename(
+      "CKD stage" = stage, "eGFR" = egfr, "Dose (mg)" = dose,
+      "Baseline K (paper)" = bslK_paper, "Baseline K (model)" = bslK_model,
+      "Emax (paper)" = emax_paper, "Emax (model)" = emax_model,
+      "Predicted K (paper)" = predK_paper, "Predicted K (model)" = predK_model
+    ),
+  caption = "Table 1 reproduction: serum potassium by CKD stage"
+)
+stopifnot(
+  max(abs(tab1$bslK_model - tab1$bslK_paper)) < 0.01,
+  max(abs(tab1$emax_model - tab1$emax_paper)) < 0.001,
+  max(abs(tab1$predK_model - tab1$predK_paper)) < 0.06
+)
+```
+
+Baseline potassium and Emax match to the printed precision; the small residual
+on predicted potassium is the eGFR-on-exposure path, which lives in the PK layer
+(this file uses the typical CL/F of 23.3 L/h, the same clearance the paper's own
+Figure 2B simulation uses).
+
+## Figure 2B: intrinsic dose-response (no titration)
+
+Without the titration algorithm, higher finerenone doses raise steady-state
+serum potassium, saturating at a maximum rise of about 7.7% (0.34 mmol/L) with
+the half-maximal effect near an AUC$_\text{ss}$ of 0.471 mg*h/L (around a 10 mg
+dose).
+
+```{r pot-fig2b}
+doses <- seq(0, 80, by = 5)
+pot_dose <- function(d) {
+  s <- pot_ss(61, d) # typical median eGFR
+  data.frame(dose = d, K = s$serum_k)
+}
+dr <- do.call(rbind, lapply(doses, pot_dose))
+dr$auc <- dr$dose / 23.3
+ggplot(dr, aes(dose, K)) +
+  geom_line(colour = "#b2182b", linewidth = 0.9) +
+  geom_hline(yintercept = 4.37, linetype = "dotted") +
+  labs(x = "Finerenone dose (mg/day)", y = "Steady-state serum potassium (mmol/L)",
+       title = "Intrinsic dose-response without titration (typical subject)") +
+  theme_bw()
+maxrise <- (max(dr$K) - dr$K[dr$dose == 0]) / dr$K[dr$dose == 0]
+cat(sprintf("max fractional rise approached = %.1f%% (reported ~7.7%%)\n",
+            100 * maxrise))
+```
+
+## Stochastic cohort
+
+A small cohort (with inter-individual variability) confirms the model simulates
+the expected spread of baseline potassium and the modest drug-induced rise.
+
+```{r pot-vpc}
+n <- 150
+coh <- data.frame(id = seq_len(n))
+coh$CRCL_BASE <- stats::rlnorm(n, log(61), 0.3)
+coh$AGE <- round(stats::runif(n, 55, 85))
+coh$UACR <- stats::rlnorm(n, log(18), 0.8)
+coh$T_LAST_HF <- 9999
+coh$SEXF <- stats::rbinom(n, 1, 0.45)
+coh$RACE_JAPANESE <- 0; coh$DIS_AF <- stats::rbinom(n, 1, 0.3)
+coh$CONMED_THIAZIDE <- 0; coh$CONMED_RAS_INHIBITOR <- 1
+coh$CONMED_POTASSIUM_SUPP <- 0; coh$DIS_DIAB <- stats::rbinom(n, 1, 0.4)
+coh$ON_TREATMENT <- 1
+ev <- rxode2::et(amt = 20, ii = 24, until = 24 * 90, cmt = "depot") |>
+  rxode2::et(seq(0, 24 * 90, by = 24 * 7)) |>
+  rxode2::et(id = seq_len(n))
+ev <- as.data.frame(ev) |> dplyr::left_join(coh, by = "id")
+pot_coh <- rxode2::rxSolve(pot, ev, returnType = "data.frame",
+                          addlKeepsCov = FALSE, covsInterpolation = "locf")
+qs <- pot_coh |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(p05 = quantile(sim, 0.05), med = median(sim),
+                   p95 = quantile(sim, 0.95), .groups = "drop") |>
+  dplyr::mutate(day = time / 24)
+ggplot(qs, aes(day)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2, fill = "#b2182b") +
+  geom_line(aes(y = med), colour = "#b2182b", linewidth = 0.9) +
+  labs(x = "Day", y = "Serum potassium (mmol/L)",
+       title = "Simulated potassium, 20 mg finerenone (150 subjects)") +
+  theme_bw()
+stopifnot(abs(median(qs$med) - 4.4) < 0.4)
+```
+
+# Serum NT-proBNP
+
+Finerenone inhibits NT-proBNP production through a bounded Emax; the response is
+delayed through a four-stage signal-transduction transit chain. A three-population
+mixture gives distinct baselines (643, 1440 and 63.8 pg/mL) and steady-state
+trajectories.
+
+## Figure 3C: exposure-response
+
+At steady state the ratio of active to placebo NT-proBNP equals
+$1 - \text{EFF}$ with $\text{EFF} = E_\max \cdot \text{AUC}_\text{ss} / (\text{EC50} +
+\text{AUC}_\text{ss})$. For a typical subject (median LVEF) $E_\max = 0.233$ and
+EC50 = 0.621 mg*h/L; the curve falls with exposure and plateaus, as in Figure 3C.
+
+```{r bnp-er}
+logit_emax <- -1.19
+emax <- exp(logit_emax) / (1 + exp(logit_emax)) # median LVEF -> lvef_emax = 1
+ec50 <- 0.621
+auc <- seq(0, 5, by = 0.05)
+er <- data.frame(auc = auc, ratio = 1 - emax * auc / (ec50 + auc))
+typ_auc <- c("10 mg" = 10, "20 mg" = 20, "40 mg" = 40) / 23.3
+ggplot(er, aes(auc, ratio)) +
+  geom_line(colour = "#2c6fbb", linewidth = 0.9) +
+  geom_vline(xintercept = typ_auc, linetype = "dashed", colour = "grey50") +
+  labs(x = expression("AUC"[ss] * " (mg*h/L)"),
+       y = "Steady-state NT-proBNP ratio (active / placebo)",
+       title = "Exposure-response of finerenone on NT-proBNP (typical LVEF)") +
+  theme_bw()
+cat(sprintf("Emax (max fractional reduction) = %.1f%%\n", 100 * emax))
+cat(sprintf("ratio at 40 mg (AUC %.2f) = %.3f\n",
+            typ_auc[["40 mg"]], er$ratio[which.min(abs(er$auc - typ_auc[["40 mg"]]))]))
+```
+
+## Simulated mixture cohort
+
+A placebo and a 40 mg cohort (each with an `amt = 0` or `amt = 40` depot dose so
+the exposure metric is defined) show the mixture of baselines and the
+exposure-driven decline of NT-proBNP over 12 months.
+
+```{r bnp-cohort}
+n <- 200
+mk_bnp_cov <- function(df) {
+  df$CRCL_BASE <- 61.8; df$AGE <- round(stats::runif(nrow(df), 55, 85))
+  df$WT <- 80.5; df$LVEF_BL <- 53; df$DIS_CHF_NYHA3 <- 0; df$RACE_AMIND <- 0
+  df$T_LAST_HF <- 9999; df$CONMED_BETABLOCKER <- 1; df$CONMED_LOOP_DIUR <- 1
+  df$CONMED_NITRATE <- 0; df$CONMED_CCB <- 0; df$DIS_AF <- 0
+  df
+}
+bnp_arm <- function(dose) {
+  ev <- rxode2::et(amt = dose, ii = 24, until = 24 * 365, cmt = "depot") |>
+    rxode2::et(seq(0, 24 * 365, by = 24 * 14)) |>
+    rxode2::et(id = seq_len(n))
+  ev <- mk_bnp_cov(as.data.frame(ev))
+  s <- rxode2::rxSolve(bnp, ev, returnType = "data.frame",
+                       addlKeepsCov = FALSE, covsInterpolation = "locf")
+  s$arm <- if (dose == 0) "placebo" else paste0(dose, " mg")
+  s
+}
+bnp_sim <- dplyr::bind_rows(bnp_arm(0), bnp_arm(40))
+bq <- bnp_sim |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(med = median(sim), .groups = "drop") |>
+  dplyr::mutate(month = time / (24 * 30.4))
+ggplot(bq, aes(month, med, colour = arm)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Month", y = "Median NT-proBNP (pg/mL)", colour = NULL,
+       title = "Simulated NT-proBNP, placebo vs 40 mg finerenone") +
+  theme_bw()
+# active vs placebo ratio of medians at 12 months
+r12 <- bq |> dplyr::filter(abs(month - 12) == min(abs(month - 12)))
+ratio12 <- r12$med[r12$arm == "40 mg"] / r12$med[r12$arm == "placebo"]
+cat(sprintf("median NT-proBNP ratio (40 mg / placebo) at ~12 months = %.3f\n",
+            ratio12))
+stopifnot(ratio12 < 1) # finerenone lowers NT-proBNP
+```
+
+# Assumptions and deviations
+
+* **PK layer reduced to typical clearance in the PK/PD models.** The paper drives
+  the potassium and NT-proBNP models with each subject's individual post hoc
+  AUC$_\text{ss} = F \cdot \text{DOSE} / \text{CL}$. The packaged PK/PD files use
+  the typical apparent clearance (23.3 L/h) and compute AUC$_\text{ss}$ from the
+  current depot dose, the same reduction the paper uses in its Table 1 and Figure
+  2B simulations. The eGFR-on-exposure path (which raises AUC at lower eGFR) is
+  therefore not carried in the PK/PD exposure; the eGFR effects on baseline
+  potassium, Emax, baseline NT-proBNP and kout are carried exactly. To reproduce
+  individual exposures, drive the models with per-subject CL/F from the PK model.
+* **Potassium residual.** The paper uses a Student-t proportional residual (df =
+  6.48); this is approximated by a Gaussian proportional residual (the same
+  approximation used by the sibling `Goulooze_2022_finerenone` model). The
+  local-laboratory vs central-laboratory mean offset (-2.23%, a per-observation
+  measurement bias) is omitted; central-laboratory values (the reference) are
+  simulated.
+* **NT-proBNP mixture probabilities.** rxode2's `mix()` requires the class
+  probabilities to be fixed scalars, so the three-population mixing probabilities
+  are reproduced at the typical subject (age 73, reference HF-event timing):
+  population 1 = 1.26%, population 3 = 0.44%, population 2 = remainder. The
+  source makes these probabilities age- and HF-timing-dependent; that dependence
+  is documented in the model file but not simulated. The covariate *effects* on
+  the baseline itself (age, weight, LVEF, NYHA, race, HF timing, co-medications,
+  eGFR, atrial fibrillation) are carried exactly.
+* **NT-proBNP baseline IIV.** The two baseline omegas (`etabsl_noaf`,
+  `etabsl_af`) are selected per subject by atrial-fibrillation status, matching
+  the paper's two-omega structure; because the baseline is a population mixture
+  there is no single baseline fixed-effect parameter for them to pair with, which
+  is why `checkModelConventions()` reports a naming note for these two etas.
+* **Exposure metric requires a depot dose.** AUC$_\text{ss}$ is read from
+  `podo(depot)`, so every subject -- placebo included -- needs a depot dose
+  record (`amt = 0` for placebo); otherwise the exposure metric is undefined.
+* **Repeated time-to-event (CV outcome) model not packaged here.** The paper's
+  fourth model, a parametric repeated time-to-event model for the composite of
+  heart-failure events and cardiovascular death, uses a cross-arm dose
+  percentile-rank covariate (AVDOSE5) that cannot be derived from a single
+  subject's data and requires a new canonical covariate; it is left for a
+  separate extraction.
+```
