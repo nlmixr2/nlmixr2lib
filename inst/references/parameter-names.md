@@ -1389,6 +1389,14 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Kaikousidis_2023_donepezil_intranasal_meandata_mouse.R` (`ka = 0.173 1/min`), `Kaikousidis_2023_donepezil_intranasal_rawdata_mouse.R`, `Kaikousidis_2023_donepezil_combined_mouse.R`.
 - **Notes:** Distinct from `lka`, the systemic (gut-to-blood) absorption rate, which a model with both routes carries alongside it. `Stevens_2012_remoxipride.R` encodes the same depot-to-brain step as the paper-named `lk24`.
 
+### lka_td, ka_td (**canonical log-transformed transdermal absorption rate constant**)
+- **Type:** log-transformed-pk
+- **Role:** First-order absorption rate constant (1 / time) out of the canonical transdermal depot `depot_td` into the `skin` compartment. A site-resolved member of the constant-`ka` shape, named by the compartment it drains in the way `lka_gluteal` / `lka_thigh` drain `depot_im_gluteal` / `depot_im_thigh` and `lka_brain` drains `depot_brain`; the bare form `ka_td` is used inside `model()`.
+- **Source aliases:**
+  - `ka_skin` -- the symbol in the authors' deposited mrgsolve code (Wieland 2026), the rate out of the stratum-corneum depot into the skin tissue compartment.
+- **Example models:** `Wieland_2026_acetamiprid_pbpk.R` (`lka_td = fixed(log(2))` 1/h, dosing `depot_td` for the dermal route; the oral route uses `lka` draining `gut_lumen`; doi:10.1007/s00204-026-04459-z).
+- **Notes:** Distinct from `lka`, the systemic (gut-to-blood) oral absorption rate, which a model with both routes carries alongside it. Ratification was required because the `lka_<qualifier>` family is deliberately not self-extending (see the stratified-suffix note above). Ratified by the maintainers 2026-12-24 (PMC13453981, sidecar q2 option A): `td` is the compartment register's own ratified token (`depot_td`), not a new abbreviation.
+
 ### lka_small_intestine (**canonical log-transformed lumped small-intestinal absorption rate constant**)
 - **Type:** log-transformed-pk
 - **Role:** First-order rate constant for absorption out of the lumped post-duodenal small intestine (`a_small_intestine`) into the systemic or portal circulation (1 / time). Sibling of `lka_duodenum`.
@@ -5412,12 +5420,14 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Example models:** `Campagne_2019_cyclophosphamide_mouse.R`, `Chu_2024_paromomycin.R`.
 - **Notes:** Usually held fixed at the in-vitro equilibrium-dialysis-derived value. The BBB transfer term is `CLin * fu * Cp`. Distinct from `fe` (fraction excreted unchanged in urine, a whole-body mass-balance fraction). When the source reports fu as a *function of concentration* rather than a single number, use the saturable family `fumin` / `fumax` / `cup50` below instead of a scalar `fu`; the derived `model`-block quantity is still named `fu`.
 
-### fu_lung, fu_mps, fu_kidney, fu_other (**canonical per-organ unbound (freely circulating) fractions**)
+### bpr (**canonical blood:plasma concentration ratio**)
 - **Type:** paper-named-param
-- **Role:** Bare dimensionless fractions (in [0, 1]) giving, for each named organ, the share of the compartment's material that is freely circulating (unbound) and therefore available to leave the organ by perfusion, `fu_<organ> * Q * C`; the complementary bound share `(1 - fu_<organ>)` is what undergoes first-order excretion. Founded by the Parrot 2025 silica-nanoparticle mPBPK, where the unbound fraction is the central determinant of biodistribution. The token after `fu_` is a canonical **organ** compartment (`lung`, `mps`, `kidney`, `other`); the derived `model()`-block quantity keeps the same name.
-- **Source aliases:** `f_lu`, `f_mps`, `f_k`, `f_0` -- Parrot 2025 Table 3 and Equations 1-7 (fractions of freely circulating / unbound nanoparticles in lungs, MPS, kidneys and the rest-of-body compartment).
-- **Example models:** `Parrot_2025_silica_meso_mouse.R` (and the five sibling mouse silica-nanoparticle models plus `Parrot_2025_silica_cdots_human.R`; founding examples).
-- **Notes:** Registered 2026-12-24 with the Parrot 2025 extraction (PMC12825016; maintainers' ruling in answer to the naming sidecar). Bare, paralleling the plasma `fu` and its relatives (`fumin`, `fumax`, `fucoef`, `fupow`), which are all bare; a logit form would be the only transformed member of the family. An **organ** token (`fu_lung`) is a per-tissue unbound fraction of this family; a **species** token (`fu_mouse` / `fu_human`) is a plasma-`fu` stratum from the stratifier ratified 2026-12-19 -- the shared `fu_<token>` shape is two distinct concepts, distinguished by whether the token is an organ or a species. They cannot collapse onto `kp_<tissue>` partition coefficients, because `(1 - fu_<organ>)` drives the bound-fraction excretion terms, not a partition equilibrium.
+- **Role:** Blood-to-plasma concentration ratio (unitless, > 0): the equilibrium ratio of whole-blood to plasma drug concentration, a physiologic constant of whole-body PBPK models. Converts between the blood concentrations carried by the arterial / venous compartments and the plasma concentrations the tissue:plasma partition coefficients `lkp_<tissue>` reference, entering each flow-limited distribution term as `Ctissue / (kp_tissue / bpr)`. Metabolite form `bpr_<metab>` (e.g. `bpr_ndmace`). Normally `fixed()` -- measured in vitro or, where no measurement exists, assumed 1.
+- **Source aliases:**
+  - `BP` / `mBP` -- the parent / metabolite symbols in the Wieland 2026 deposited mrgsolve code.
+  - `B:P`, `Rb`, `blood:plasma partitioning` -- common names in the PBPK literature and in Wieland 2026 Supplementary Table S4.
+- **Example models:** `Wieland_2026_acetamiprid_pbpk.R` (`bpr = fixed(1.0)`, `bpr_ndmace = fixed(1.0)`; a blood:plasma ratio of 1 was assumed in the absence of experimental data, and the paper's global sensitivity analysis identifies this parameter as the single most influential input on urinary metabolite exposure; doi:10.1007/s00204-026-04459-z).
+- **Notes:** A mechanistic physiologic constant of a whole-body PBPK model, distinct from the estimated popPK scale factors in the `lratio_<numerator>_<denominator>` family (e.g. `lratio_plasma_central`), which map between assay matrices as a fitted parameter rather than a measured blood:plasma equilibrium. Carried as a bare linear parameter (not log-transformed) because it is a fixed physiologic ratio near 1. Endorsed by the maintainers alongside the Wieland 2026 extraction (response to sidecar q1, 2026-12-24, which names `bpr_ndmace` as a mirrored sub-model parameter).
 
 ### fumin, fumax, cup50 (**canonical saturable concentration-dependent unbound fraction**)
 - **Type:** paper-named-param

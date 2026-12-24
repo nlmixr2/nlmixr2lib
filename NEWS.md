@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Campanile 2026 multiscale mRNA-LNP and two-pore antibody PBPK models in mice ([doi:10.1016/j.omtn.2026.103002](https://doi.org/10.1016/j.omtn.2026.103002)) -- five independent mouse PBPK models (B7H3 x CD3 BiTE, RiboMab02.1, XA-1, pembrolizumab, and trastuzumab) coupling Sepp et al. (2019) whole-body antibody trafficking to a transit-chain LNP-mRNA hepatic translation layer.
+- Add Wieland 2026 acetamiprid whole-body PBPK with an acetamiprid-N-desmethyl (ACE-DEM) metabolite sub-model for reverse dosimetry ([doi:10.1007/s00204-026-04459-z](https://doi.org/10.1007/s00204-026-04459-z)) -- healthy adult human volunteers (oral and dermal exposure).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
