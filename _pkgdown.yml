@@ -548,6 +548,8 @@ navbar:
         href: articles/Li_2026_anakinra.html
       - text: "Anakinra (Urien 2013)"
         href: articles/Urien_2013_anakinra.html
+      - text: "Anakinra qsp (Palmer 2014)"
+        href: articles/Palmer_2014_anakinra_qsp.html
       - text: "Andrographolide (Songvut 2026)"
         href: articles/Songvut_2026_andrographolide.html
       - text: "Angiotensin (BuchwalderCsajka 1999)"
@@ -13852,6 +13854,7 @@ articles:
   - articles/Paiboonvong_2025_sitafloxacin
   - articles/Paioni_2021_gentamicin
   - articles/Pais_2026_cefepime_rat
+  - articles/Palmer_2014_anakinra_qsp
   - articles/Palmer_2025_moxifloxacin
   - articles/Pan_2015_Hu714MuXHu_cyno
   - articles/Pan_2019_fentanyl_lumping

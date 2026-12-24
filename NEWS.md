@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Palmer 2014 anakinra QSP ([doi:10.1038/psp.2014.16](https://doi.org/10.1038/psp.2014.16)) -- adults with type 2 diabetes mellitus (IL-1beta/IL-1Ra beta-cell turnover, insulin secretion, proinsulin/insulin ratio, and 12-transit HbA1c model).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
