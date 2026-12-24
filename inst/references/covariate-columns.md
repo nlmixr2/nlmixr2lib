@@ -10420,6 +10420,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Abbas_2020_desmethylsertraline_dQTcF.R` (PD-only concentration-DeltaQTcF model in healthy adults).
 - **Notes:** Specific scope; plasma matrix. Named by the metabolite's own chemical name rather than the parent-qualified M-code form (`CP_FRUQUINTINIB_M11_NGML`): the parent-qualified form exists because M-codes are drug-local identifiers, whereas "desmethylsertraline" already names the parent and cannot collide with another drug's metabolite. Distinct from `CP_SERTRALINE_NGML`. No N-desmethylsertraline population PK model exists in the registry, so a user must supply the trajectory.
 
+### CP_EPLONTERSEN_NGML (**canonical for instantaneous eplontersen plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous eplontersen-equivalent plasma concentration (total full-length antisense oligonucleotide: intact plus partially conjugated and unconjugated eplontersen), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in the PD-only linear mixed-effects concentration-DeltaDeltaQTcF model of Yu 2026.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as the linear term `slope * CP_EPLONTERSEN_NGML` (Yu 2026 reports the slope in ms per ng/mL, so no in-model unit rescaling is needed). Set to 0 for placebo. Reference value observed: geometric-mean Cmax 0.503 ug/mL (503 ng/mL) after the supratherapeutic 120 mg SC dose (Yu 2026 Results).
+- **Source aliases:**
+  - `ION-682884 plasma concentration (ng/mL)` (Yu 2026 Figure 4 caption; observed hybridization-ECL concentration time-matched to the ECGs, no value transformation) -- used in `Yu_2026_eplontersen_ddQTcF.R`.
+- **Example models:** `Yu_2026_eplontersen_ddQTcF.R` (PD-only concentration-QTcF model in healthy adults).
+- **Notes:** Specific scope; plasma matrix. Follows the `CP_<drug>_<units>` family. `Yu_2026_eplontersen.R` and `Diep_2022_eplontersen.R` return the same quantity as `Cc` (ng/mL) and can supply the trajectory.
+
 ### CAV_DACLATASVIR (**canonical for daclatasvir average plasma concentration in a model that also carries another drug's average concentration**)
 - **Description:** Individual average steady-state plasma concentration of daclatasvir (Cav,ss = AUC(tau,ss) / tau), supplied as a per-subject data column derived from a population PK model. Drug-suffixed member of the `CAV_<full INN>` family, used when a single model carries the average concentrations of two or more drugs. Units: document per-model via `covariateData[[CAV_DACLATASVIR]]$units`.
 - **Units:** ng/mL

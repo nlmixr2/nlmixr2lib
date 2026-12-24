@@ -3618,6 +3618,10 @@ navbar:
         href: articles/Janssen_2023_pregnancy_cytotoxics.html
       - text: "Eplontersen (Diep 2022)"
         href: articles/Diep_2022_eplontersen.html
+      - text: "Eplontersen (Yu 2026)"
+        href: articles/Yu_2026_eplontersen.html
+      - text: "Eplontersen ddQTcF (Yu 2026)"
+        href: articles/Yu_2026_eplontersen.html
       - text: "EpoetinAlfa (PerezRuixo 2008)"
         href: articles/PerezRuixo_2008_epoetinAlfa.html
       - text: "EpoetinAlfa erythroferrone cia rat (Zhang 2025)"
@@ -15058,6 +15062,7 @@ articles:
   - articles/Yu_2025b_vancomycin
   - articles/Yu_2026_dexamethasone_horse_mpbpk
   - articles/Yu_2026_dexamethasone_horse_poppkpd
+  - articles/Yu_2026_eplontersen
   - articles/Yu_2026_lacosamide
   - articles/Yu_2026_tacrolimus
   - articles/Yu_2026_tenofovir
