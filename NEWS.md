@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Riley 2026 amantadine ([doi:10.1186/s12917-026-05672-9](https://doi.org/10.1186/s12917-026-05672-9)) -- healthy adult Thoroughbred horses (IV and oral).
+- Add Mahomed 2026 PGDM1400LS, PGT121.414.LS and VRC07-523LS ([doi:10.1016/S2352-3018(25)00356-X](https://doi.org/10.1016/S2352-3018(25)00356-X)) -- healthy adults without HIV-1 in the USA and sub-Saharan Africa (HVTN 140/HPTN 101).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
