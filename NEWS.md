@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jansen 2026 rimteravimab ([doi:10.1371/journal.pmed.1004609](https://doi.org/10.1371/journal.pmed.1004609)) -- healthy adults and adults hospitalised for mild-to-moderate COVID-19.
+- Add Park 2026 tigecycline whole-body PBPK (mouse base model) ([doi:10.3389/ftubr.2026.1762713](https://doi.org/10.3389/ftubr.2026.1762713)) -- healthy C57BL/6 mice (IV, SC and intrapulmonary-aerosol dosing).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

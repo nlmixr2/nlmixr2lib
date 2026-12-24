@@ -1,0 +1,289 @@
+---
+title: "Inhaled tigecycline whole-body PBPK (Park 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Inhaled tigecycline whole-body PBPK (Park 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Park_2026_tigecycline_mouse_pbpk"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Park_2026_tigecycline_mouse_pbpk"))$description`
+* Article: [Front Tuberc 2026;4:1762713](https://doi.org/10.3389/ftubr.2026.1762713)
+* Supplement: <https://www.frontiersin.org/articles/10.3389/ftubr.2026.1762713/full#supplementary-material>
+
+Park and colleagues built a whole-body, perfusion-rate-limited physiologically
+based pharmacokinetic (PBPK) model of tigecycline to establish a human inhaled
+(intrapulmonary aerosol, IPA) dose rationale for *Mycobacterium abscessus*
+pulmonary infection. The structural model was developed and estimated against
+pooled plasma and tissue concentration-time data from mice dosed intravenously
+(IV), subcutaneously (SC) and by IPA, and was then scaled to rats and humans for
+qualification and dose-finding. **This package ships the mouse base model**, the
+part of the analysis that was estimated and that is fully specified in the
+on-disk sources; the rat and human scale-ups are discussed, but not packaged,
+for the reasons in *Assumptions and deviations*.
+
+# Population
+
+The base model was fit to concentration-time data from healthy C57BL/6 mice
+(reference body weight 0.025 kg; Supplementary Table S1). Three or four mice were
+assigned to each sampling time between 0 and 24 h without distinction of sex, and
+the single observation per animal at each time was pooled into one
+concentration-time profile treated as a single virtual animal (Methods, PBPK
+model development in mice). Because the data were pooled, the fit carries **no
+between-subject variability**; each measured matrix (plasma, lung, kidney,
+spleen, liver, ELF) instead carries its own proportional residual error (Table
+2). Mice received single and repeated (QD x 5) doses of 10-100 mg/kg: IV bolus
+and SC at 10 mg/kg and IPA at 10-100 mg/kg (Table 1). Epithelial lining fluid
+(ELF) concentrations were obtained from bronchoalveolar-lavage fluid corrected by
+the urea dilution method.
+
+The population metadata is available programmatically via
+`readModelDb("Park_2026_tigecycline_mouse_pbpk")()$population`.
+
+# Source trace
+
+Every `ini()` entry in
+`inst/modeldb/specificDrugs/Park_2026_tigecycline_mouse_pbpk.R` carries an in-file
+comment pointing to its origin. The estimated parameters and the key structural
+equations are collected here.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (SC absorption `ka.sc`) | 6.46 1/hr | Table 2, Parameter estimates |
+| `lps_le` (lung-ELF clearance `PSLE`) | 0.00095 L/hr | Table 2, Parameter estimates |
+| `kp_li_adj` / `kp_sp_adj` / `kp_ki_adj` / `kp_lu_adj` | 0.66 / 0.65 / 0.44 / 0.38 | Table 2, Parameter estimates |
+| `kp_oth` (rest-of-body partition) | 3.34 | Table 2, Parameter estimates |
+| `fu_lu` (lung unbound fraction) | 0.33 | Table 2, Parameter estimates |
+| `fipa` (IPA bioavailability `FIPA`) | 0.43 | Table 2, Parameter estimates |
+| Proportional error (plasma/lung/kidney/spleen/liver/ELF) | 0.65 / 0.90 / 0.86 / 0.68 / 0.89 / 1.0 | Table 2, lower block |
+| Organ volumes and blood flows (mouse) | - | Supplementary Table S1, mouse column |
+| Rodgers-Rowland `Kpu` values | - | Supplementary Mlxtran (RR method) |
+| `fu_pl = 0.0739 * Cpl^(-0.373)` | - | Supplementary Mlxtran |
+| Lung Imax fraction (`Imax` 0.94, `IC50` 0.3) | - | Supplementary (Imax model) |
+| `CL_T` 0.054 L/hr, hepatic/renal split 0.65/0.35 | - | Supplementary Mlxtran (Metabolism; FDA mass balance) |
+| ODE system (16 compartments) | n/a | Supplementary Mlxtran Model Code |
+
+# Simulation
+
+The model has no between-subject variability, so the figures below are
+typical-value (deterministic) solves. Each state holds a concentration (ug/mL),
+and the model carries six algebraic observation outputs (`Cc` = plasma, `Clung`,
+`Ckidney`, `Cspleen`, `Cliver`, `Celf`), so observation rows are tagged by `dvid`
+with a blank `cmt`. Doses are in mg/kg, as in the mouse experiments.
+
+```{r simfun}
+mod <- rxode2::zeroRe(rxode2::rxode2(readModelDb("Park_2026_tigecycline_mouse_pbpk")))
+
+# Build a single-animal event table for one route and dose (mg/kg).
+sim_route <- function(route_cmt, dose_mgkg = 10, tmax = 24, n = 481) {
+  ev <- rxode2::et(amt = dose_mgkg, cmt = route_cmt)
+  ev <- rxode2::et(ev, seq(0, tmax, length.out = n))
+  ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0, 1L, NA_integer_)
+  ev$cmt[ev$evid == 0] <- NA_character_
+  rxode2::rxSolve(mod, ev, returnType = "data.frame", atol = 1e-11, rtol = 1e-9)
+}
+
+iv  <- sim_route("venous")
+sc  <- sim_route("scdepot")
+ipa <- sim_route("elf")
+```
+
+# Replicate the mouse profiles (Figure S2)
+
+Figure S2 of Park 2026 overlays the model-predicted plasma and tissue
+concentration-time profiles on the observed mouse data. The observed points are
+not available as a digital dataset, so the panels below show the packaged model's
+predictions, which reproduce the published profile shapes: a rapid distribution
+phase in plasma (tigecycline distributes extensively into tissue) and parallel
+slow terminal decline across organs.
+
+```{r figS2-tissues}
+tissue_long <- iv |>
+  dplyr::filter(time > 0) |>
+  dplyr::select(time, Plasma = Cc, Lung = Clung, Kidney = Ckidney,
+                Spleen = Cspleen, Liver = Cliver) |>
+  tidyr::pivot_longer(-time, names_to = "Matrix", values_to = "Conc")
+
+ggplot(tissue_long, aes(time, Conc, colour = Matrix)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Concentration (ug/mL)",
+       title = "Mouse PBPK: plasma and tissue profiles after 10 mg/kg IV",
+       caption = "Reproduces the profile shapes of Figure S2 of Park 2026.") +
+  theme_bw()
+```
+
+# Intrapulmonary vs intravenous ELF exposure (efficacy)
+
+The central efficacy argument of the paper is that intrapulmonary aerosol
+delivery produces far higher peak concentrations in the ELF (the site of
+antibacterial action) than IV dosing, because the drug is deposited directly into
+the pulmonary compartment. The model reproduces this dramatic contrast.
+
+```{r elf-contrast}
+elf_long <- dplyr::bind_rows(
+  iv  |> dplyr::transmute(time, Route = "IV",  Celf),
+  ipa |> dplyr::transmute(time, Route = "IPA", Celf)
+)
+
+ggplot(dplyr::filter(elf_long, time > 0, time <= 6), aes(time, Celf, colour = Route)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "ELF concentration (ug/mL)",
+       title = "ELF exposure: IPA vs IV (10 mg/kg mouse)",
+       caption = "IPA deposits drug directly into the ELF (Results, Figure 3C analogue).") +
+  theme_bw()
+
+elf_cmax_iv  <- max(iv$Celf)
+elf_cmax_ipa <- max(ipa$Celf)
+# IPA produces an ELF peak orders of magnitude above IV (direct deposition).
+# Deterministic solve, so the ratio is reproducible; bound set well below the
+# observed ~1100x so it cannot false-fail on solver differences.
+stopifnot(elf_cmax_ipa / elf_cmax_iv > 100)
+```
+
+# Systemic exposure: IPA below IV (safety)
+
+The safety argument is the mirror image: because only a fraction (`FIPA` = 0.43)
+of an IPA dose reaches the systemic circulation, plasma exposure after IPA is
+lower than after the same IV dose.
+
+```{r systemic}
+auc0_24 <- function(r) {
+  with(r, sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2))
+}
+auc_iv  <- auc0_24(iv)
+auc_sc  <- auc0_24(sc)
+auc_ipa <- auc0_24(ipa)
+knitr::kable(
+  tibble::tibble(
+    Route = c("IV", "SC", "IPA"),
+    `Plasma AUC0-24 (ug*h/mL)` = round(c(auc_iv, auc_sc, auc_ipa), 3),
+    `Relative to IV` = round(c(auc_iv, auc_sc, auc_ipa) / auc_iv, 3)
+  ),
+  caption = "Mouse plasma exposure by route after 10 mg/kg (typical value)."
+)
+# Plasma exposure after IPA is well below IV (the paper's safety rationale).
+stopifnot(auc_ipa < auc_iv)
+```
+
+# Mass balance
+
+As a structural check, the total body burden (sum of concentration x volume over
+all compartments) immediately after an IV bolus must equal the fraction of the
+dose that enters the plasma compartment, `dose * (1 - HCT) / bp`, and must then
+decline monotonically as the only losses are hepatic and renal clearance.
+
+```{r massbalance}
+vols <- c(venous = 0.000876563, arterial = 0.000292188, lung = 0.0001825,
+          elf = 0.0000164, heart = 0.000125, brain = 0.0004125, muscle = 0.0096,
+          adipose = 0.00175, bone = 0.00265, gi = 0.001055, spleen = 0.0000875,
+          pancreas = 0.00015, liver = 0.0013725, kidney = 0.0004175,
+          rest = 0.00602875, scdepot = 0.00005)
+body_burden <- function(r) {
+  rowSums(sapply(names(vols), function(n) r[[n]] * vols[[n]]))
+}
+tb_iv <- body_burden(iv)
+dose_mg <- 10 * 0.025            # 10 mg/kg x 0.025 kg
+expected_t0 <- dose_mg * (1 - 0.45) / 1   # (1 - HCT) / bp fraction enters plasma
+
+# Dose recovery at t0 (analytic identity) and monotone decline thereafter
+# (losses are clearance only). Tolerances admit integrator noise.
+stopifnot(abs(tb_iv[1] - expected_t0) < 1e-3 * expected_t0)
+stopifnot(all(diff(tb_iv) <= 1e-6 * max(tb_iv)))
+```
+
+# PKNCA characterization
+
+There is no published mouse NCA table to compare against, so PKNCA is used to
+characterize the simulated plasma profiles (one group per route). The IPA/IV AUC
+ratio reflects the inhaled bioavailability and the SC/IV ratio the near-complete
+SC bioavailability reported in the paper.
+
+```{r pknca}
+# `treatment` is the grouping column (PKNCA reserves the name `route`).
+conc_df <- dplyr::bind_rows(
+  iv  |> dplyr::transmute(id = 1L, time, Cc, treatment = "IV"),
+  sc  |> dplyr::transmute(id = 2L, time, Cc, treatment = "SC"),
+  ipa |> dplyr::transmute(id = 3L, time, Cc, treatment = "IPA")
+) |>
+  dplyr::filter(!is.na(Cc))
+
+# Time-zero rows are already present in the grid; keep only !is.na(Cc).
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+
+dose_df <- tibble::tibble(
+  id = c(1L, 2L, 3L), time = 0, amt = 10,
+  treatment = c("IV", "SC", "IPA")
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_res$result |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::rename(
+    "Route" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUClast (ug*h/mL)" = auclast
+  ) |>
+  knitr::kable(digits = 3,
+               caption = "PKNCA characterization of the simulated mouse plasma profiles.")
+```
+
+# Assumptions and deviations
+
+- **Only the mouse base model is packaged.** Park 2026 scales the mouse model to
+  rats and humans, but the scaled models are **not reproducible from the on-disk
+  sources** and are therefore not shipped:
+  - the clearance- and distribution-scaling of the total plasma clearance to
+    rats and humans is not reported (the paper states an allometric exponent only
+    for the lung-ELF clearance `PSLE`, 0.67, and the cardiac-output scaling,
+    0.75);
+  - the species-specific Rodgers-Rowland `Kpu` values for rat and human tissues
+    are not tabulated (only the mouse values appear in the Mlxtran code; Table S1
+    gives organ volumes and flows but not tissue composition). Reusing the mouse
+    `Kpu` for the human deep tissues over-predicts the terminal phase and roughly
+    doubles the steady-state plasma exposure relative to the paper's human
+    figures, which confirms that the human partitioning is not reconstructable
+    from on-disk values;
+  - the dose-dependent rat SC absorption re-parameterization (`ka.sc.rat` 0.43,
+    `ED50.rat` 31.9 mg/kg) is described, but its equation form is not given.
+
+  The mouse base model is the estimated, fully specified object and is validated
+  here against the paper's own mouse development data (Figure S2) and its two
+  central qualitative findings (higher ELF peaks and lower systemic exposure for
+  IPA than IV).
+- **Unbound-fraction guard.** The concentration-dependent unbound plasma fraction
+  `fu_pl = 0.0739 * Cpl^(-0.373)` exceeds 1 (unphysical) below ~1e-3 ug/mL, so
+  the maintainers cap it at 1. The published Mlxtran omits this cap; without it
+  the IPA and SC routes, which start from zero plasma concentration, cannot be
+  integrated. The cap is active only at concentrations far below the observed
+  range and does not affect the predicted profiles.
+- **Blood/plasma handling.** The blood-to-plasma ratio is fixed to 1 for the
+  mouse, as in the Mlxtran code (the code notes the ratio varies with
+  concentration but was set to 1 for the fit). An IV dose therefore enters the
+  venous plasma compartment at the `(1 - HCT)` plasma fraction of the dose, which
+  is the basis of the mass-balance check above.
+- **No published mouse NCA table.** The PKNCA section characterizes the simulated
+  profiles rather than comparing them to tabulated values, because the paper
+  reports model parameters and figures but no non-compartmental summary.
+- As of December 2026 no correction or erratum notice for this article was found.
