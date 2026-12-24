@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Iihara 2026 netupitant and aprepitant PK and NK1 receptor occupancy ([doi:10.1007/s00520-026-11175-y](https://doi.org/10.1007/s00520-026-11175-y)) -- healthy adults.
+- Add Khoei 2026 dolutegravir, iPK, WIHS and MACS cohort models ([doi:10.1111/hiv.70278](https://doi.org/10.1111/hiv.70278)) -- ART-experienced, virally suppressed adults with HIV in the United States.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
