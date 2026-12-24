@@ -1,0 +1,419 @@
+---
+title: "Vancomycin in CRRT (Tong 2026, Ther Drug Monit)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin in CRRT (Tong 2026, Ther Drug Monit)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 96
+)
+```
+
+```{r libraries, message = FALSE, warning = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+```
+
+## The model
+
+Tong, Keizer and Hughes (Ther Drug Monit 2026;48(6):780-788,
+doi:10.1097/FTD.0000000000001432) developed a two-compartment population PK
+model for intravenous vancomycin in adults receiving continuous renal
+replacement therapy (CRRT). It was fitted in NONMEM to routine-care
+concentrations from US hospitals, pooling the CRRT patients with matched
+patients who were not on dialysis so that the covariate effects on renal
+clearance could be estimated stably. The final model is:
+
+- body (renal) clearance
+  `CL_renal = 4.225 * (FFM/70)^0.75 * (AGE/55)^-0.4 * (eGFR/100)^0.841`,
+  where eGFR is the CKD-EPI 2021 creatinine equation and FFM is
+  Janmahasatian fat-free mass;
+- an additive CRRT clearance arm `CL_CRRT = 1.025 * CRRT` with its own IIV,
+  so `CL = CL_renal + CL_CRRT`;
+- `V1 = 72.973 * (FFM/70)^0.6`, `Q = 2.438 * (FFM/70)^0.75`,
+  `V2 = 46.306 * (FFM/70)^0.6`;
+- combined proportional and additive residual error, with both SDs multiplied
+  by `1 + ERRFAC = 1.702` for observations taken while on CRRT.
+
+This is a different analysis from the same group's JAC Antimicrobial
+Resistance 2026 model-switch study, whose four MIPD models ship as
+`Tong_2026_vancomycin_*` (see the "Vancomycin MIPD model switch (Tong 2026)"
+article). That study's vignette name was already taken, so this model is
+`Tong_2026b_vancomycin`.
+
+```{r load-model}
+mod <- readModelDb("Tong_2026b_vancomycin")
+mod_ui <- rxode2::rxode2(mod)
+```
+
+## Population
+
+Data from 2409 adults treated at 91 US sites were entered in the InsightRX Nova
+precision-dosing platform (Table 1): 821 patients who had at least one CRRT
+session and no intermittent hemodialysis, and 1588 matched patients
+(same hospital, same time of first dose) not on dialysis. Median (range) age
+was 62 (18-100) years, weight 89 (28-350) kg, fat-free mass 60 (22-120) kg,
+and 902 patients (37.4%) were female. Median CKD-EPI eGFR was 24 mL/min/1.73
+m^2 in CRRT patients and 67 in the others. Most CRRT was continuous
+venovenous hemodiafiltration (CVVHDF, 615 patients). The model was fitted to a
+70% training split (1685 patients, 5084 concentrations; Supplemental
+Table S1) and evaluated on the remaining 30%.
+
+```{r population}
+str(mod_ui$population)
+```
+
+## Source trace
+
+| Element | Value in model | Source |
+|---|---|---|
+| `lcl` | log(4.225) L/h | Table 2 'CL'; supplement code `$THETA(1)` |
+| `lcl_hemodialysis` | log(1.025) L/h | Table 2 'CLCRRT'; `$THETA(6)` |
+| `lvc` | log(72.973) L | Table 2 'V1'; `$THETA(2)` |
+| `lq` | log(2.438) L/h | Table 2 'Q'; `$THETA(3)` |
+| `lvp` | log(46.306) L | Table 2 'V2'; `$THETA(4)` |
+| `e_ffm_cl` | 0.75 (fixed) | Results text; code `(FFM/70) ** 0.75` on CL and Q |
+| `e_ffm_vc` | 0.6 (fixed) | Results text; code `(FFM/70) ** 0.6` on V1 and V2 |
+| `e_crcl_cl` | 0.841 | Table 2 'CKDEPICL'; `$THETA(5)` |
+| `e_age_cl` | -0.4 | Table 2 'AGECL'; `$THETA(8)` |
+| IIV block CL, V1, CL_CRRT | 0.132; 0.046, 0.0888; 0.115, 0.0879, 0.275 | supplement `$OMEGA BLOCK(3)`; Table 2 %CV = 100 * sqrt(element) |
+| `etalvp` | 0.706 | supplement `$OMEGA`; Table 2 'IIV V2' 84.039 |
+| `propSd` | sqrt(0.0111) = 0.10536 | supplement `$SIGMA` PROP (see Assumptions) |
+| `addSd` | sqrt(2.64) = 1.6248 mg/L | supplement `$SIGMA` ADD (see Assumptions) |
+| `e_rrt_crrt_active_sd` | 0.702 | Table 2 'ERRFAC'; `$THETA(7)` |
+| CL equation | `CL_renal + CRRT * CL_CRRT` | Results structural equations; supplement `$PK` |
+| Residual error | `Y = C(1 + ERRFAC*eps1) + ERRFAC*eps2` | supplement `$ERROR` |
+| CKD-EPI 2021, CG eGFR | covariate derivation | Methods equations |
+
+## Covariate helpers
+
+The model takes FFM and CKD-EPI eGFR as data columns, as the authors' dataset
+did. The two helpers below derive them from the routinely collected
+demographics used in the paper.
+
+```{r covariate-helpers}
+# Janmahasatian 2005 fat-free mass (kg); WT in kg, HT in cm.
+ffm_janmahasatian <- function(wt, ht, sexf) {
+  bmi <- wt / (ht / 100)^2
+  ifelse(sexf == 1, 9270 * wt / (8780 + 244 * bmi), 9270 * wt / (6680 + 216 * bmi))
+}
+
+# CKD-EPI 2021 creatinine equation (mL/min/1.73 m^2); SCR in mg/dL.
+ckdepi_2021 <- function(scr, age, sexf) {
+  kappa <- ifelse(sexf == 1, 0.7, 0.9)
+  alpha <- ifelse(sexf == 1, -0.241, -0.302)
+  fsex <- ifelse(sexf == 1, 1.012, 1)
+  142 * pmin(scr / kappa, 1)^alpha * pmax(scr / kappa, 1)^-1.2 * 0.9938^age * fsex
+}
+```
+
+## Replicate Figure 3: clearance against serum creatinine
+
+Figure 3 of Tong 2026 plots each model's vancomycin clearance as a function of
+serum creatinine for a 55-year-old male weighing 70 kg and 170 cm tall, on CRRT
+and off dialysis. The packaged model's typical clearance is computed by
+solving one record per creatinine value with the random effects zeroed.
+
+```{r fig3-data}
+fig3_scr <- round(seq(0.2, 10, by = 0.05), 2)
+fig3_cov <- tidyr::expand_grid(SCR = fig3_scr, RRT_CRRT_ACTIVE = c(0, 1)) |>
+  mutate(
+    id = row_number(),
+    time = 0,
+    evid = 0,
+    AGE = 55,
+    FFM = ffm_janmahasatian(70, 170, 0),
+    CRCL = ckdepi_2021(SCR, AGE, 0)
+  )
+fig3_sim <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_ui),
+  events = as.data.frame(fig3_cov),
+  keep = c("SCR", "RRT_CRRT_ACTIVE", "FFM", "CRCL"),
+  returnType = "data.frame"
+)
+
+# Closed form from the paper's structural equations (Results), same inputs.
+fig3_sim$cl_paper <- 4.225 * (fig3_sim$FFM / 70)^0.75 * (55 / 55)^-0.4 *
+  (fig3_sim$CRCL / 100)^0.841 + 1.025 * fig3_sim$RRT_CRRT_ACTIVE
+stopifnot(max(abs(fig3_sim$cl - fig3_sim$cl_paper)) < 1e-3)
+```
+
+```{r fig3-plot}
+ggplot(fig3_sim, aes(SCR, cl, linetype = factor(RRT_CRRT_ACTIVE, c(1, 0), c("CRRT", "no HD")))) +
+  geom_line(colour = "#3B2F8F") +
+  labs(
+    x = "Serum creatinine (mg/dL)",
+    y = "Vancomycin clearance (L/h)",
+    linetype = "HD",
+    caption = "Replicates the 'Tong' curves of Figure 3 of Tong 2026 (Ther Drug Monit)."
+  ) +
+  coord_cartesian(ylim = c(0, 8.5)) +
+  theme_minimal()
+```
+
+The published curves start at about 5.2 L/h (off dialysis) and 6.2 L/h (on
+CRRT) at a creatinine of 0.2 mg/dL, show a kink at 0.9 mg/dL (the male CKD-EPI
+knot), and fall to about 0.3 and 1.3 L/h at 10 mg/dL. The packaged model gives:
+
+```{r fig3-check}
+fig3_pts <- fig3_sim |>
+  filter(SCR %in% c(0.2, 0.9, 10)) |>
+  select(SCR, RRT_CRRT_ACTIVE, cl) |>
+  tidyr::pivot_wider(names_from = RRT_CRRT_ACTIVE, values_from = cl, names_prefix = "crrt_")
+fig3_pts |>
+  dplyr::rename("Serum creatinine (mg/dL)" = SCR, "CL off dialysis (L/h)" = crrt_0, "CL on CRRT (L/h)" = crrt_1) |>
+  knitr::kable(digits = 2)
+
+# Values read from Figure 3 (to the nearest 0.1 L/h).
+stopifnot(
+  abs(fig3_pts$crrt_0[fig3_pts$SCR == 0.2] - 5.2) < 0.15,
+  abs(fig3_pts$crrt_1[fig3_pts$SCR == 0.2] - 6.2) < 0.15,
+  abs(fig3_pts$crrt_0[fig3_pts$SCR == 10] - 0.3) < 0.1,
+  abs(fig3_pts$crrt_1[fig3_pts$SCR == 10] - 1.3) < 0.1
+)
+```
+
+## Virtual cohort
+
+Two arms of 200 patients each, matching the Table 1 medians: a CRRT arm (CRRT
+running throughout) and a non-CRRT arm. Weight, height, age and serum
+creatinine are drawn log-normally around the Table 1 medians and truncated to
+the published ranges; FFM and CKD-EPI eGFR are then derived from them.
+
+```{r cohort}
+rxode2::rxSetSeed(20261208)
+set.seed(20261208)
+n_arm <- 200
+
+make_arm <- function(n, crrt, scr_median, id_offset) {
+  sexf <- rbinom(n, 1, 0.374)
+  wt <- pmin(pmax(rlnorm(n, log(89), 0.28), 40), 200)
+  ht <- pmin(pmax(rnorm(n, ifelse(sexf == 1, 163, 176), 7), 140), 200)
+  age <- pmin(pmax(rnorm(n, 62, 15), 18), 95)
+  scr <- pmin(pmax(rlnorm(n, log(scr_median), 0.6), 0.3), 12)
+  data.frame(
+    id = id_offset + seq_len(n),
+    treatment = ifelse(crrt == 1, "CRRT", "non-CRRT"),
+    RRT_CRRT_ACTIVE = crrt,
+    SEXF = sexf, WT = wt, HT = ht, AGE = age, SCR = scr,
+    FFM = ffm_janmahasatian(wt, ht, sexf),
+    CRCL = ckdepi_2021(scr, age, sexf)
+  )
+}
+cohort <- bind_rows(
+  make_arm(n_arm, 1, 2.6, 0),
+  make_arm(n_arm, 0, 1.1, n_arm)
+)
+cohort |>
+  group_by(treatment) |>
+  summarise(
+    across(c(AGE, WT, FFM, SCR, CRCL), ~ round(median(.x), 1)),
+    female_pct = round(100 * mean(SEXF), 1)
+  ) |>
+  knitr::kable()
+```
+
+## Simulation
+
+Dosing is illustrative, since the paper reports routine care with a median
+dose of 1250 mg: a 1250 mg 1-hour infusion every 24 h on CRRT and every 12 h
+off dialysis, for four days.
+
+```{r events}
+build_events <- function(cov, tau, n_dose) {
+  dose_times <- seq(0, by = tau, length.out = n_dose)
+  obs_times <- sort(unique(c(seq(0, 96, by = 0.5))))
+  bind_rows(
+    tidyr::expand_grid(id = cov$id, time = dose_times) |>
+      mutate(evid = 1, amt = 1250, rate = 1250, cmt = "central"),
+    tidyr::expand_grid(id = cov$id, time = obs_times) |>
+      mutate(evid = 0, amt = 0, rate = 0, cmt = "central")
+  ) |>
+    left_join(cov, by = "id") |>
+    arrange(id, time, desc(evid))
+}
+ev_crrt <- build_events(filter(cohort, treatment == "CRRT"), tau = 24, n_dose = 4)
+ev_non <- build_events(filter(cohort, treatment == "non-CRRT"), tau = 12, n_dose = 8)
+events <- bind_rows(ev_crrt, ev_non)
+
+sim <- rxode2::rxSolve(
+  mod_ui,
+  events = events,
+  keep = c("treatment"),
+  returnType = "data.frame"
+)
+```
+
+```{r vpc-plot}
+sim |>
+  group_by(treatment, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25, fill = "#3B2F8F") +
+  geom_line(colour = "#3B2F8F") +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time (h)", y = "Vancomycin concentration (mg/L)",
+    caption = "Median and 90% prediction interval of the individual predictions (no residual error)."
+  ) +
+  theme_minimal()
+```
+
+## The CRRT switch changes the solved system
+
+The CRRT arm is a time-varying gate. A typical patient (FFM 60 kg, age 62,
+eGFR 24 mL/min/1.73 m^2) given 1250 mg every 24 h with CRRT stopped at 48 h
+should clear more slowly once it stops.
+
+```{r gate}
+gate_ev <- build_events(
+  data.frame(id = 1, AGE = 62, FFM = 60, CRCL = 24, RRT_CRRT_ACTIVE = 1),
+  tau = 24, n_dose = 4
+) |>
+  mutate(RRT_CRRT_ACTIVE = ifelse(time >= 48, 0, 1))
+gate_ev_on <- mutate(gate_ev, RRT_CRRT_ACTIVE = 1)
+gate_sim <- bind_rows(
+  rxode2::rxSolve(rxode2::zeroRe(mod_ui), events = gate_ev, returnType = "data.frame") |>
+    mutate(scenario = "CRRT stopped at 48 h"),
+  rxode2::rxSolve(rxode2::zeroRe(mod_ui), events = gate_ev_on, returnType = "data.frame") |>
+    mutate(scenario = "CRRT throughout")
+)
+ggplot(gate_sim, aes(time, Cc, colour = scenario)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Vancomycin concentration (mg/L)", colour = NULL) +
+  theme_minimal()
+
+c96 <- gate_sim |> filter(time == 96)
+stopifnot(c96$Cc[c96$scenario == "CRRT stopped at 48 h"] > 1.2 * c96$Cc[c96$scenario == "CRRT throughout"])
+```
+
+## PKNCA validation
+
+The paper reports no NCA, so the NCA check here is internal. First, a
+single 1250 mg dose solved with the random effects zeroed for a typical CRRT
+and non-CRRT patient: PKNCA's `aucinf.obs` must equal dose / CL.
+
+```{r nca-typical}
+typ_cov <- data.frame(
+  id = 1:2, treatment = c("CRRT", "non-CRRT"), RRT_CRRT_ACTIVE = c(1, 0),
+  AGE = 62, FFM = 60, CRCL = c(24, 67)
+)
+typ_obs <- c(seq(0, 24, by = 0.25), seq(25, 600, by = 1))
+typ_ev <- bind_rows(
+  mutate(typ_cov, time = 0, evid = 1, amt = 1250, rate = 1250, cmt = "central"),
+  tidyr::expand_grid(id = typ_cov$id, time = typ_obs) |>
+    mutate(evid = 0, amt = 0, rate = 0, cmt = "central") |>
+    left_join(typ_cov, by = "id")
+) |>
+  arrange(id, time, desc(evid))
+typ_sim <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_ui),
+  events = typ_ev, keep = "treatment", returnType = "data.frame"
+)
+
+typ_conc <- typ_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+typ_dose <- typ_cov |>
+  mutate(time = 0, amt = 1250) |>
+  select(id, time, amt, treatment)
+typ_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(typ_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(typ_dose, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cmax = TRUE, half.life = TRUE)
+))
+typ_auc <- as.data.frame(typ_nca$result) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  left_join(
+    typ_sim |> group_by(treatment) |> summarise(cl = first(cl)),
+    by = "treatment"
+  ) |>
+  mutate(auc_closed = 1250 / cl, pct_diff = 100 * (PPORRES - auc_closed) / auc_closed)
+typ_auc |>
+  select(treatment, cl, PPORRES, auc_closed, pct_diff) |>
+  dplyr::rename(
+    "Group" = treatment, "CL (L/h)" = cl, "PKNCA AUC0-inf (mg*h/L)" = PPORRES,
+    "Dose/CL (mg*h/L)" = auc_closed, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(all(abs(typ_auc$pct_diff) < 1))
+```
+
+Second, PKNCA over the stochastic cohort's final 24-hour interval (72-96 h),
+grouped by arm.
+
+```{r nca-cohort}
+sim_conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+sim_dose <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+nca_cohort <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(sim_dose, amt ~ time | treatment + id),
+  intervals = data.frame(start = 72, end = 96, auclast = TRUE, cmax = TRUE, cmin = TRUE)
+))
+as.data.frame(nca_cohort$result) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(
+    median = median(PPORRES), p05 = quantile(PPORRES, 0.05), p95 = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::rename("Group" = treatment, "NCA parameter" = PPTESTCD) |>
+  knitr::kable(digits = 1)
+```
+
+## Assumptions and deviations
+
+- **Residual SDs come from the supplement code, not Table 2.** Table 2 prints
+  PROP 0.138 and ADD 2.119 mg/L. The supplement's final NONMEM code
+  (`$ESTIMATION MAXEVAL=0` with the final estimates) has `$SIGMA` variances
+  0.0111 and 2.64, whose square roots are 0.105 and 1.625. The Table 2 values
+  equal `sqrt(0.0111 * 1.702) = 0.137` and `sqrt(2.64 * 1.702) = 2.120`, that
+  is, each variance multiplied once by `1 + ERRFAC`. They describe neither
+  the off-CRRT SDs (0.105, 1.625) nor the on-CRRT SDs
+  (`1.702 * 0.105 = 0.179`, `1.702 * 1.625 = 2.765`), which is what the
+  code's `$ERROR` block implies. The model uses the code's variances as the
+  off-CRRT SDs, with the factor applied to both SDs on CRRT, as in the code.
+- **Table 2 IIV "%CV" is sqrt(variance).** Every IIV and covariance entry in
+  Table 2 equals 100 times the square root of the corresponding `$OMEGA`
+  element. The model uses the `$OMEGA` values.
+- **Supplemental Table S4 has a misprint for V1.** Its "Tong (this model)"
+  row gives `V1 = 58.4 * (FFM/70)^0.6` with "IIV on V1: 73.0%CV", which repeats
+  the modified Goti V1 and swaps in the typical value as the CV. The main text,
+  Table 2 and the code all give V1 = 72.973 L with an IIV variance of 0.0888.
+- **The V1/V2 exponent of 0.6 is fixed.** The Results say it was estimated at
+  0.6 during covariate building, but the final code hardcodes 0.6 with no
+  THETA and Table 2 does not list it, so it is encoded as `fixed(0.6)`.
+- **The CKD-EPI exponent condition is garbled in the article text.** The
+  rendered Methods equation reads "-1.2 if CR < K", which inverts the
+  published CKD-EPI 2021 equation (exponent -1.2 when creatinine is *above*
+  kappa). The helper above uses the published 2021 form, which also reproduces
+  the kink at 0.9 mg/dL in Figure 3.
+- **CRRT is time-varying.** The authors' dataset recorded CRRT session
+  timing, and `RRT_CRRT_ACTIVE` should be 1 only while CRRT is running.
+  The virtual CRRT arm keeps CRRT on throughout.
+- **Virtual cohort and dosing are illustrative.** The paper reports routine
+  care with no per-patient demographics or dosing regimen, so distributions
+  are centred on the Table 1 medians and the regimens are typical clinical
+  ones. The cohort is not a reproduction of the study population.
+- **Validation is limited to Figure 3.** Figures 1 and 2 (goodness of fit and
+  Bayesian forecasting performance against other models) need the
+  proprietary patient data and cannot be reproduced.
+- No erratum to the article was found when this model was extracted
+  (December 2026).

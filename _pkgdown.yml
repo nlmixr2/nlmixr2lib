@@ -10932,6 +10932,8 @@ navbar:
         href: articles/Takada_2025_vancomycin.html
       - text: "Vancomycin (Tanaka 2026)"
         href: articles/Tanaka_2026_vancomycin.html
+      - text: "Vancomycin (Tong 2026b)"
+        href: articles/Tong_2026b_vancomycin.html
       - text: "Vancomycin (Tsai 2024)"
         href: articles/Tsai_2024_vancomycin.html
       - text: "Vancomycin (Tseng 2026)"
@@ -14582,6 +14584,7 @@ articles:
   - articles/Tompkins_2026_romidepsin
   - articles/Tong_2026_amikacin_gentamicin_tobramycin
   - articles/Tong_2026_vancomycin
+  - articles/Tong_2026b_vancomycin
   - articles/Tornoe_2006_HPG_axis
   - articles/Tortorici_2017_a1pi
   - articles/Tosca_2023_men1611_trastuzumab
