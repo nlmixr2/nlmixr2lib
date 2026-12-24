@@ -2952,6 +2952,8 @@ navbar:
         href: articles/Chandasana_2024_dolutegravir_lamivudine.html
       - text: "Dolutegravir (Chandasana 2024b)"
         href: articles/Chandasana_2024_abacavir_dolutegravir_lamivudine_pediatric.html
+      - text: "Dolutegravir (Chanruang 2026)"
+        href: articles/Chanruang_2026_dolutegravir.html
       - text: "Dolutegravir (Dickinson 2021)"
         href: articles/Dickinson_2021_dolutegravir.html
       - text: "Dolutegravir (Dickinson 2026)"
@@ -11985,6 +11987,7 @@ articles:
   - articles/Chang_2023_trastuzumab_vc_mmae
   - articles/Chang_2024_mavacamten
   - articles/Chang_2024_tofacitinib
+  - articles/Chanruang_2026_dolutegravir
   - articles/Chantharit_2019_voriconazole
   - articles/Chanu_2010_methoxyPolyethyleneGlycolEpoetinBeta
   - articles/Charles_2007_tafenoquine
