@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gottipati 2017 MDS-UPDRS item response theory disease progression ([doi:10.1208/s12248-017-0058-8](https://doi.org/10.1208/s12248-017-0058-8)) -- adults with de novo Parkinson's disease (PPMI).
+- Add Gupta 1999 oxybutynin dose-response models for weekly urge urinary incontinence episodes (Poisson) and dry mouth severity (proportional odds) ([doi:10.1016/S0009-9236(99)90089-9](https://doi.org/10.1016/S0009-9236(99)90089-9)) -- adults with urge urinary incontinence on oxybutynin XL, immediate-release oxybutynin or placebo (registers `uui_count`, `dry_mouth`, `kplacebo` / `lkplacebo`, `logitfplacebo` and `FORM_OXYBUTYNIN_IR`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
