@@ -1,0 +1,371 @@
+---
+title: "Rhizoxin (McLeod 1996)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rhizoxin (McLeod 1996)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("McLeod_1996_rhizoxin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("McLeod_1996_rhizoxin"))$description`
+* Article: [Br J Cancer 1996;74(12):1944-1948](https://doi.org/10.1038/bjc.1996.657)
+  (open access, PMC2074819)
+
+Rhizoxin is a macrocyclic lactone that binds tubulin at the
+vinblastine/maytansine site. McLeod and colleagues collected plasma samples in
+the EORTC phase II trials of rhizoxin 2 mg/m^2 given as a 5-min intravenous
+infusion, and pooled them with seven patients of the Glasgow phase I trial for
+a NONMEM population analysis. A two-compartment model fitted better
+(chi-square 44 on 2 d.f.), but distribution was complete within 10 min of the
+end of the infusion and only the 5-min sample carried information on it, so
+the authors censored every concentration up to and including 5 min after the
+end of the infusion and fitted a one-compartment model to the remainder
+(Table I). The packaged model is that one-compartment model; it describes the
+post-distribution decline, not the first minutes after the infusion.
+
+# Population
+
+43 patients contributed to the population fit: 7 from the phase I trial
+(Bissett 1992) and 36 evaluable phase II patients from four EORTC trials
+(breast 5, head and neck 9, melanoma 11, non-small-cell lung cancer 11;
+Table II), treated at 14 centres in seven European countries. Phase II
+patients received 1.5-2.0 mg/m^2 over 5 min (actual 1-10 min); samples were
+drawn before the dose and 5, 10, 20 and 30 min after the end of the infusion
+of the first course. Rhizoxin was measured by HPLC-UV with a limit of
+detection of 1 ng/mL. Age, weight, sex and body surface area of the cohort are
+not reported.
+
+The same information is available programmatically via
+`readModelDb("McLeod_1996_rhizoxin")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL)           | 7.6 L/min/m^2 | Table I, 'Clearance (l min-1 m-2)', SE 0.93 |
+| `lvc` (V)            | 128.0 L/m^2 | Table I, 'Volume of central compartment (l m-2)', SE 41.4 |
+| `etalcl`             | 0.375 (61% CV) | Table I, 'omega2 clearance (% CV)', SE 0.146 |
+| `etalvc`             | 0.395 (63% CV) | Table I, 'omega2 volume (% CV)', SE 0.293 |
+| `propSd`             | sqrt(0.033) = 0.182 | Table I, 'sigma1^2 (% CV)' = 0.033 (18%), SE 0.0153 |
+| `addSd`              | sqrt(0.394) = 0.628 ng/mL | Table I, 'sigma2^2 (ng ml-1)' = 0.394, SE 0.0347 |
+| `cl = exp(lcl + etalcl) * BSA`, `vc = exp(lvc + etalvc) * BSA` | per-m^2 parameters | Table I units; Methods 'P_i = P exp(eta_i)' |
+| `d/dt(central) = -kel * central` | one compartment | Results, paragraph on the censored one-compartment fit |
+| `Cc ~ add(addSd) + prop(propSd)` | C = C_hat (1 + eps1) + eps2 | Methods, residual intrasubject variability |
+| AUC = dose / CL      | validation target | Methods, 'Rhizoxin AUC was calculated as: AUC = dose/systemic clearance' |
+| Individual medians (CL 8.4, V 122, t1/2 10.4, AUC 241) | validation targets | Table II, 'All patients' |
+
+# Virtual cohort
+
+The between-subject random effects are drawn in base R and passed to the
+typical-value model as event-data columns, so the cohort is the same on every
+machine. 200 subjects receive rhizoxin 2 mg/m^2 over 5 min. Body surface area
+only converts the per-m^2 dose and parameters to absolute amounts and does not
+change any concentration, so it is drawn from a plausible adult range.
+
+```{r cohort}
+set.seed(19961944)
+n_sub <- 200L
+t_inf <- 5 # min
+dose_m2 <- 2 # mg/m^2
+
+cohort <- tibble::tibble(
+  id = seq_len(n_sub),
+  BSA = round(runif(n_sub, 1.5, 2.2), 2),
+  etalcl = rnorm(n_sub, 0, sqrt(0.375)),
+  etalvc = rnorm(n_sub, 0, sqrt(0.395))
+)
+
+obs_times <- sort(unique(c(seq(0, 20, by = 0.5), seq(21, 240, by = 1))))
+
+events <- dplyr::bind_rows(
+  cohort |>
+    dplyr::mutate(
+      time = 0, evid = 1L, amt = dose_m2 * BSA, dur = t_inf,
+      cmt = "central"
+    ),
+  tidyr::crossing(cohort, time = obs_times) |>
+    dplyr::mutate(evid = 0L, amt = 0, dur = 0, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  as.data.frame()
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("McLeod_1996_rhizoxin")
+mod_typ <- rxode2::zeroRe(mod)
+
+sim <- withCallingHandlers(
+  rxode2::rxSolve(mod_typ, events = events, omega = NA,
+                  keep = c("BSA", "etalcl", "etalvc")),
+  warning = function(w) {
+    if (grepl("omega", conditionMessage(w))) invokeRestart("muffleWarning")
+  }
+) |>
+  as.data.frame()
+
+# The per-subject random effects must have been applied.
+ind_par <- sim |>
+  dplyr::distinct(id, cl, vc, BSA) |>
+  dplyr::mutate(cl_m2 = cl / BSA, vc_m2 = vc / BSA)
+stopifnot(
+  nrow(ind_par) == n_sub,
+  sd(log(ind_par$cl_m2)) > 0.4,
+  sd(log(ind_par$vc_m2)) > 0.4
+)
+
+# Typical-value profile for the deterministic checks.
+events_typ <- events |>
+  dplyr::filter(id == 1L) |>
+  dplyr::mutate(
+    BSA = 1, etalcl = 0, etalvc = 0,
+    amt = ifelse(evid == 1L, dose_m2, 0)
+  )
+sim_typ <- rxode2::rxSolve(mod_typ, events = events_typ) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+Figure 1 of the paper shows the observed concentrations of 37 phase II
+patients with more than one detectable sample, between about 5 and 40 min.
+The simulated individual profiles below are drawn over the same window (time
+after the end of the 5-min infusion), with the median and the 5th-95th
+percentile band of the 200-subject cohort.
+
+```{r figure-1, fig.width = 6, fig.height = 4}
+sim_post <- sim |>
+  dplyr::mutate(tpost = time - t_inf) |>
+  dplyr::filter(tpost >= 5, tpost <= 40)
+
+band <- sim_post |>
+  dplyr::group_by(tpost) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot() +
+  geom_line(
+    data = dplyr::filter(sim_post, id <= 37),
+    aes(tpost, Cc, group = id), colour = "grey60", linewidth = 0.3
+  ) +
+  geom_ribbon(data = band, aes(tpost, ymin = p05, ymax = p95),
+              fill = "steelblue", alpha = 0.2) +
+  geom_line(data = band, aes(tpost, p50), colour = "steelblue",
+            linewidth = 1) +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  scale_y_log10(limits = c(0.1, 1000)) +
+  labs(
+    x = "Time after end of infusion (min)", y = "Rhizoxin (ng/mL)",
+    caption = paste(
+      "Replicates Figure 1 of McLeod 1996. Grey: 37 simulated subjects;",
+      "band: 5th-95th percentile; dashed: 1 ng/mL limit of detection."
+    )
+  )
+```
+
+```{r figure-1-numbers}
+band_at <- function(t) band[band$tpost == t, ]
+c5_typ <- sim_typ$Cc[sim_typ$time == t_inf + 5]
+```
+
+Five minutes after the infusion the simulated 5th-95th percentile band runs
+from `r signif(band_at(5)$p05, 2)` to `r signif(band_at(5)$p95, 2)` ng/mL, and
+at 20 min from `r signif(band_at(20)$p05, 2)` to
+`r signif(band_at(20)$p95, 2)` ng/mL. That covers the bulk of the observed
+profiles in Figure 1, most of which lie between about 3 and 20 ng/mL; the
+handful of profiles between 40 and 140 ng/mL lie above the band and include
+the two patients from one centre whose high concentrations the authors flag in
+the Discussion. The typical concentration 5 min
+after the end of the infusion is `r signif(c5_typ, 3)` ng/mL, close to the
+observed median of 10 ng/mL quoted in the Discussion; that sample was censored
+from the fit, so the agreement is not forced by the estimation.
+
+```{r detectability}
+lod_tab <- sim |>
+  dplyr::mutate(tpost = time - t_inf) |>
+  dplyr::filter(tpost %in% c(10, 20, 30)) |>
+  dplyr::group_by(tpost) |>
+  dplyr::summarise(
+    `Simulated median (ng/mL)` = signif(median(Cc), 3),
+    `Simulated % >= 1 ng/mL` = round(100 * mean(Cc >= 1)),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(`Observed % detectable` = c("70%", "25%", "4 patients")) |>
+  dplyr::rename(`Minutes after infusion` = tpost)
+knitr::kable(lod_tab, caption = "Detectability of rhizoxin after the infusion.")
+```
+
+The paper reports that rhizoxin was detectable in 70%, 25% and only four
+patients at 10, 20 and 30 min. The model, fitted to the detectable
+concentrations only, predicts a larger detectable fraction at every time. The
+paper does not say whether the denominators include samples that were not
+drawn, and censoring of undetectable samples biases a fit towards the
+detectable subjects, so this comparison is shown for information and not used
+as a gate.
+
+# PKNCA validation
+
+```{r pknca}
+nca_conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = "2 mg/m^2 over 5 min") |>
+  dplyr::select(id, time, Cc, treatment)
+nca_conc <- dplyr::bind_rows(
+  nca_conc,
+  nca_conc |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+
+# Dose per m^2 in ug/m^2, so that cl.obs is in L/min/m^2 and vz.obs in L/m^2
+# when AUC is in ng*min/mL (= ug*min/L).
+nca_dose <- cohort |>
+  dplyr::transmute(id, time = 0, amt = dose_m2 * 1000,
+                   treatment = "2 mg/m^2 over 5 min")
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE,
+  vz.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+)
+```
+
+## Typical-value check
+
+For a one-compartment model the area under the curve is dose / CL and the
+half-life is ln(2) V / CL, so the typical subject has AUC = 2 / 7.6 x 1000 =
+263.2 ng min/mL and t1/2 = 11.67 min. The PKNCA estimates on the
+typical-value profile must reproduce these closed forms.
+
+```{r typical}
+typ_conc <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L) |>
+  dplyr::select(id, time, Cc)
+typ_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(typ_conc, Cc ~ time | id),
+  PKNCA::PKNCAdose(data.frame(id = 1L, time = 0, amt = dose_m2 * 1000),
+                   amt ~ time | id),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE,
+                         half.life = TRUE)
+)) |>
+  as.data.frame()
+typ_auc <- typ_res$PPORRES[typ_res$PPTESTCD == "aucinf.obs"]
+typ_hl <- typ_res$PPORRES[typ_res$PPTESTCD == "half.life"]
+auc_closed <- dose_m2 / 7.6 * 1000
+hl_closed <- log(2) * 128 / 7.6
+data.frame(
+  quantity = c("AUC0-inf (ng min/mL)", "t1/2 (min)"),
+  closed_form = signif(c(auc_closed, hl_closed), 4),
+  PKNCA = signif(c(typ_auc, typ_hl), 4)
+) |>
+  knitr::kable()
+stopifnot(
+  abs(typ_auc / auc_closed - 1) < 0.01,
+  abs(typ_hl / hl_closed - 1) < 0.01
+)
+```
+
+## Comparison against published individual estimates
+
+Table II reports the median of the Bayesian individual estimates of the 36
+phase II patients. The simulated medians come from the 200-subject cohort.
+
+```{r nca_compare}
+published <- data.frame(
+  treatment = "2 mg/m^2 over 5 min",
+  aucinf.obs = 241, half.life = 10.4, cl.obs = 8.4, vz.obs = 122
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = c("aucinf.obs", "half.life", "cl.obs", "vz.obs"),
+  units = c(aucinf.obs = "ng*min/mL", half.life = "min",
+            cl.obs = "L/min/m^2", vz.obs = "L/m^2"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated cohort medians vs. Table II medians (all phase II patients).",
+    "* differs from the reference by more than 20%."
+  )
+)
+
+sim_med <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life", "cl.obs",
+                                "vz.obs")) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(sim = median(PPORRES), .groups = "drop")
+ref <- c(aucinf.obs = 241, half.life = 10.4, cl.obs = 8.4, vz.obs = 122)
+pct <- 100 * (sim_med$sim / ref[sim_med$PPTESTCD] - 1)
+stopifnot(all(abs(pct) < 30))
+```
+
+The simulated medians of AUC, clearance and volume are within
+`r round(max(abs(pct[sim_med$PPTESTCD != "half.life"])))`% of the Table II
+medians and the half-life is `r round(pct[sim_med$PPTESTCD == "half.life"])`%
+longer. PKNCA labels the clearance and volume rows 'CL/F' and 'Vz/F'; for an
+intravenous dose they are the systemic clearance and volume. Two effects
+explain the differences. The population typical clearance (7.6 L/min/m^2) is
+lower than the median of the phase II individual estimates (8.4 L/min/m^2)
+because the population fit also includes the phase I patients, whose median
+clearance was 4.2 L/min/m^2 (Discussion); the typical half-life is therefore
+ln(2) x 128 / 7.6 = 11.7 min against the phase II median of 10.4 min (+12%).
+The rest is sampling: the half-life depends on both random effects (log-scale
+SD sqrt(0.375 + 0.395) = 0.88), so the median of 200 simulated subjects
+scatters by about 8% around the typical value. The gate above therefore
+allows 30% rather than the 20% flag of the table. It catches unit and
+dose-scaling errors; the exact transcription of clearance and volume is pinned
+by the typical-value check above.
+
+# Assumptions and deviations
+
+- The model is the one-compartment model fitted after censoring every
+  concentration up to and including 5 min after the end of the infusion. It
+  does not describe the rapid distribution phase, and concentrations it
+  predicts during and immediately after the infusion are not supported by
+  the data.
+- Clearance and volume are reported per m^2 of body surface area and are
+  encoded as linear in `BSA`. With a mg/m^2 dose every concentration is
+  independent of BSA. The cohort BSA distribution is not reported; the
+  vignette draws it from 1.5-2.2 m^2, which affects only absolute amounts.
+- Table I labels the additive residual-error row 'sigma2^2 (ng ml-1)'. The
+  row label and the column of variances it sits in (sigma1^2 = 0.033 is
+  reported as 18% CV, i.e. a variance) identify 0.394 as a variance, so the
+  additive standard deviation is sqrt(0.394) = 0.628 ng/mL; the unit printed
+  in the label is read as that of the standard deviation.
+- No covariance between the clearance and volume random effects is reported;
+  the two are independent.
+- The residual-error model C = C_hat (1 + eps1) + eps2 is encoded as
+  `add(addSd) + prop(propSd)` with the variances summed.
+- The paper reports no covariate effects: the age-AUC correlation was not
+  significant, and the tumour-type difference in median AUC did not survive
+  Bonferroni correction. The exposure-response and toxicity analyses
+  (Tables III, Figure 2) are Mann-Whitney / Kruskal-Wallis comparisons of AUC
+  between groups, not models, so no pharmacodynamic model is packaged.
+- The NONMEM version and estimation method are not stated.
+- No erratum or correction for this article was found in Europe PMC as of
+  2026-12-24.
