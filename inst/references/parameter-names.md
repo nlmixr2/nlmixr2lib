@@ -1134,6 +1134,14 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Mukap_2025_amoxicillin.R` (founding example; 0.783, RSE 7%, IIV 47.7%; plasma = ratio x DBS encoded as the paper prints it, although its paired samples (DBS/plasma 0.48) indicate DBS = ratio x plasma -- see that model's vignette).
 - **Notes:** Member of the `lratio_<numerator>_<denominator>` family founded by `lratio_pbmc_central`: numerator `plasma` (the `plasma` suffix of the paired `Cc_plasma` output), denominator the `central` compartment, whose matrix here is whole blood. Use it when a paper fits the PK model to DBS or whole blood and maps a secondary plasma sample through an estimated scale factor. A model that fits plasma and derives a DBS or whole-blood output would use the reverse orientation, `lratio_<blood-matrix>_central`. Distinct from a mechanistic blood-to-plasma ratio derived from haematocrit and red-cell partitioning, which is a physiologic constant rather than an estimated scale factor.
 
+### lratio_urine_central (**canonical log-transformed urine:central (plasma) concentration ratio**)
+- **Type:** log-transformed-pk
+- **Role:** Log of the unitless ratio of the drug concentration in urine to the concentration in the central (plasma) compartment, used to derive a urine-concentration observable algebraically (`Curine <- ratio_urine_central * Cc`) when urine is treated as a matrix in pseudo-equilibrium with plasma rather than as an excretion state. May carry IIV (`etalratio_urine_central`). The bare counterpart inside `model` is `ratio_urine_central`.
+- **Source aliases:**
+  - `Rss` -- Toutain 2010 Table 1 and Eq. 5 ('urine to plasma ratio', mean 10).
+- **Example models:** `Toutain_2010_iv1cmt_shortdt_horse.R`, `Toutain_2010_iv1cmt_longdt_horse.R` (founding examples; fixed at log(10) with a normal inter-horse CV of 30 % in a methodology model of equine urine detection times).
+- **Notes:** Member of the `lratio_<numerator>_<denominator>` family founded by `lratio_pbmc_central`, with numerator `urine`. Distinct from the `urine` compartment, which is a cumulative excretion amount fed by a renal clearance: a model with that state computes a urine concentration from the collected amount and volume (see `corr_urine_vol`), whereas this ratio maps the plasma concentration straight onto a spot-urine concentration and so carries no renal clearance of its own.
+
 ### lfdepot_exp_kdes (**canonical log-transformed decay-rate constant of a time-varying relative bioavailability**)
 - **Type:** log-transformed-pk
 - **Role:** Log-scale rate constant governing how fast a time-varying relative bioavailability relaxes from its value at the first dose toward its steady-state asymptote, in the `_exp_` family form `fdepot(t) = fdepot_exp_inf + fdepot_exp_component * exp(-fdepot_exp_kdes * t)` (1 / time), with `t` the time since the first dose (`T_FIRSTDOSE`). `log(2) / fdepot_exp_kdes` is the half-life of the transition.
@@ -2164,6 +2172,14 @@ The form is valid only over the time span the source studied.
   - `R_C:PBMC` -- Agergaard 2025 tacrolimus.
 - **Example models:** `Agergaard_2025_tacrolimus.R` (founding example).
 - **Notes:** See `lratio_pbmc_central` above for the `lratio_<numerator>_<denominator>` family shape and the distinction from `f<matrix>`, `cmpr` and `kp_<tissue>`.
+
+### ratio_urine_central (**canonical bare urine:central (plasma) concentration ratio**)
+- **Type:** bare-pk
+- **Role:** Bare counterpart of `lratio_urine_central`. Unitless ratio of the urine to the plasma drug concentration, computed in `model` and applied as `Curine <- ratio_urine_central * Cc`.
+- **Source aliases:**
+  - `Rss` -- Toutain 2010.
+- **Example models:** `Toutain_2010_iv1cmt_shortdt_horse.R`, `Toutain_2010_iv1cmt_longdt_horse.R` (founding examples).
+- **Notes:** See `lratio_urine_central` above for the distinction from the `urine` excretion compartment.
 
 ### cl_residual (**canonical bare residual body clearance during extracorporeal therapy**)
 - **Type:** bare-pk
