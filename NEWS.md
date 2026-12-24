@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hanafin 2025 belantamab mafodotin DREAMM-8 exposure-response (>= CR, MRD negativity, >= VGPR and three grade >= 2 ocular-event Cox models) ([doi:10.1007/s11523-025-01174-0](https://doi.org/10.1007/s11523-025-01174-0)) -- adults with relapsed/refractory multiple myeloma on belantamab mafodotin, pomalidomide and dexamethasone (registers the covariate `PRIOR_ANTICD38`).
+- Add Lon 2025 elranatamab exposure-efficacy (ORR, CRR, PFS, DOR) ([doi:10.1007/s11523-025-01168-y](https://doi.org/10.1007/s11523-025-01168-y)) -- adults with relapsed or refractory multiple myeloma.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
