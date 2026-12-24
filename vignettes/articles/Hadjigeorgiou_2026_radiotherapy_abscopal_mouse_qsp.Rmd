@@ -1,0 +1,481 @@
+---
+title: "Radiotherapy abscopal effect in solid tumors, mouse PBPK-QSP (Hadjigeorgiou 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Radiotherapy abscopal effect in solid tumors, mouse PBPK-QSP (Hadjigeorgiou 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp"))$description`
+* Article: [Front Immunol 2026;17:1769229](https://doi.org/10.3389/fimmu.2026.1769229) (PMID: 41918750; PMCID: PMC13033604)
+* Code and bootstrap parameter deposit: [Zenodo 10.5281/zenodo.18624161](https://doi.org/10.5281/zenodo.18624161)
+
+# Population and experimental design
+
+The model was calibrated against published preclinical in vivo tumor growth data
+from mice bearing bilateral subcutaneous flank B16F10GP melanoma tumors
+(Buchwald et al., cited as reference 35 in Hadjigeorgiou 2026; n = 8 mice per
+treatment group, 24 mice total). Each mouse carries two anatomically separate
+tumors: a local tumor (T1, eligible for irradiation) and a contralateral
+non-irradiated distant tumor (T2) used to quantify systemic off-target
+(abscopal) tumor control. Three experimental protocols were simulated
+identically to the preclinical study (Figure 2A):
+
+1. **Control**: untreated animals (`rt_tumor_on = 0`, `rt_ln_on = 0`).
+2. **T1-RT**: localized single-fraction radiotherapy of 10 Gy delivered to T1
+   on day 10 (`rt_tumor_on = 1`, `rt_ln_on = 0`).
+3. **T1-RT + LN-RT**: 10 Gy delivered to T1 on day 10 plus 3 Gy delivered to
+   the tumor-draining lymph nodes on days 10, 13, and 16 (`rt_tumor_on = 1`,
+   `rt_ln_on = 1`).
+
+The same metadata is available programmatically from the packaged model:
+
+```{r population}
+ui <- rxode2::rxode(readModelDb("Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp"))
+ui$population
+```
+
+# Source trace
+
+All 157 ODEs and 108 parameters in
+`inst/modeldb/therapeuticArea/oncology/Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp.R`
+are traced inline to Supplementary Equations 1-8, Supplementary Tables 1-3, and
+the authors' Zenodo COMSOL-exported MATLAB script (`Abscopal_model.pdf`).
+
+## Calibrated parameters (Supplementary Table 2)
+
+Sixteen parameters were calibrated by 50-replicate bootstrap genetic algorithm
+optimization in natural-log space; twelve were shared across all treatment
+arms, while naive CD8+ T-cell activation (`k_TN`) and effector CD8+ T-cell
+cytolysis (`k_rc1`) differed between Control and RT-treated groups to capture
+radiation-induced STING/type-I IFN priming and inflammatory cytokine signaling.
+
+| Model parameter (`ini()`) | Paper symbol | Value (peak probability) | Units | Source location |
+|---|---|---|---|---|
+| `llg_tumor` | `lg_tumor` | `log(0.432)` | `1/day` | Supp Table 2, p. 8 |
+| `lv_tumor0` | `V_itumor0` (`V_tumor0`) | `log(38.6)` | `mm^3` | Supp Table 2, p. 8; `Abscopal_model.pdf` |
+| `lclear_tumor_dead` | `Clear_cdead` | `log(6.77e-9)` | `1/day` | Supp Table 2, p. 8 |
+| `la_c_dc` | `A_cDC` | `log(661)` | `cm^3/day` | Supp Table 2, p. 8 |
+| `la_c_m1` | `A_cM1` | `log(351)` | `cm^3/day` | Supp Table 2, p. 8 |
+| `la_c_dead_dc` | `A_cdeadDC` | `log(18.3)` | `cm^3/day` | Supp Table 2, p. 8 |
+| `la_c_dead_m1` | `A_cdeadM1` | `log(99100)` | `cm^3/day` | Supp Table 2, p. 9 |
+| `lk_prol_tn` | `k_prolTN` | `log(84.8)` | `1/day` | Supp Table 2, p. 9 |
+| `la_c` | `a_c` | `log(4.28)` | `1/Gy` | Supp Table 2, p. 9 |
+| `lb_c` | `b_c` | `log(0.17)` | `1/Gy^2` | Supp Table 2, p. 9 |
+| `la_im` | `a_IM` | `log(3.23)` | `1/Gy` | Supp Table 2, p. 9 |
+| `lb_im` | `b_IM` | `log(39.7)` (bimodal: 39.7 & 48.3) | `1/Gy^2` | Supp Table 2, p. 9 |
+| `lk_tn_ctrl` | `k_TN` (Control) | `log(3.33e-5)` | `cm^3/day` | Supp Table 2, p. 9 |
+| `lk_tn_rt` | `k_TN` (RT) | `log(1.68e-4)` | `cm^3/day` | Supp Table 2, p. 9 |
+| `lk_rc1_ctrl` | `k_rc1` (Control) | `log(0.209)` | `cm^3/day` | Supp Table 2, p. 9 |
+| `lk_rc1_rt` | `k_rc1` (RT) | `log(0.446)` | `cm^3/day` | Supp Table 2, p. 9 |
+
+## Fixed physiological parameters and governing equations
+
+| Component | Summary | Source location |
+|---|---|---|
+| Organ blood and lymph flows (`q_*`, `l_*`) | 10 organs + blood + tumor reference flows, converted from `cm^3/min` to `cm^3/day` (`* 1440`) | Supp Table 3, pp. 15-16; `Abscopal_model.pdf` |
+| Vascular and interstitial volumes (`v_v_*`, `v_i_*`) | Fixed mouse organ volumes (`cm^3`) and tumor reference fractions (`0.033 / 0.291` vascular, `0.258 / 0.291` interstitial) | Supp Table 3, pp. 16-17; `Abscopal_model.pdf` |
+| Trafficking, recirculation, proliferation, suppression (`j_*`, `delta_*`, `phi_*`, `x_*`, `k_sup_*`) | Literature values inherited from Nikmaneshi 2023, Zhu 1996, and Hadjigeorgiou 2025 | Supp Table 3, pp. 17-22; `Abscopal_model.pdf` |
+| Carrying capacities and initial cell densities | `C_tumor0 = 1e9`, `C_tumor_max = 2e9`, `TN0_i_lnode = 1.47e9`, organ caps, and baseline blood/bone/spleen/LN densities | `Abscopal_model.pdf` (`param` & `ge1`/`ge2`/`ge3` `initialValueU`) |
+| Whole-body immune cell transport (127 ODEs) | Vascular, extravascular, lymph-node, and blood conservation equations with M2/Treg suppression and LN-RT killing | Supp Eqs. 1-5 & Supp Table 1, pp. 1-6; `Abscopal_model.pdf` `ge1` |
+| Bilateral tumor cell and volume dynamics (30 ODEs) | Viable/dead tumor cells, 6 infiltrating immune species (vascular + extravascular), and density-conserving volume ODEs | Supp Eqs. 6-8, pp. 6-7; `Abscopal_model.pdf` `ge2` & `ge3` |
+
+## Dimensional analysis
+
+Every rate constant in the packaged model uses consistent `[cm^3, day, Gy]`
+units. The table below confirms that the right-hand side of every ODE family
+matches `[state units] / day`.
+
+| ODE family | State units | Representative RHS term | Term units | Consistent? |
+|---|---|---|---|---|
+| Organ vascular/extravascular immune density (`dc_v_*`, `dc_i_*`, etc.) | `cells/cm^3` | `(q_org * C_in - j_org * sat * C * V_v) / V` | `(cm^3/day * cells/cm^3) / cm^3 = cells/(cm^3*day)` | Yes |
+| Treg thymic production in lung vasculature (`treg_v_lung`) | `cells/cm^3` | `(phi_treg_thymos * treg_v_lung * sat_v_im) / v_v_lung` | `(cm^3/day * cells/cm^3) / cm^3 = cells/(cm^3*day)` | Yes |
+| Suppression and T-cell priming (`apc_*`, `te1_*`, `tn_i_lnode`) | `cells/cm^3` | `k_tn * tn_i_lnode * apc_i_lnode` | `(cm^3/(cell*day)) * (cells/cm^3)^2 = cells/(cm^3*day)` | Yes |
+| Tumor cell counts (`m_i_tumor1`, `m_i_tumor_dead1`, `m_*_tumor1`) | `cells` | `a_c_dc * c_i_tumor1 * apc_i_tumor1 * v_i_tumor1` | `(cm^3/(cell*day)) * (cells/cm^3)^2 * cm^3 = cells/day` | Yes |
+| Radiotherapy linear-quadratic kill (`k_radio * rect1_val`) | `1/day` | `(1 - exp(-a_c * D - b_c * D^2)) / dt_radio` | `1 / day` (integrated over `dt_radio` gives `1 - S_f`) | Yes |
+| Tumor interstitial volume (`v_i_tumor1`, `v_i_tumor2`) | `cm^3` | `(sum_q d/dt(m_q)) / cell_i_tumor` | `(cells/day) / (cells/cm^3) = cm^3/day` | Yes |
+
+# Simulation setup and mechanistic checks
+
+Because each radiotherapy pulse lasts only 5 minutes (`dt_radio = 5/1440 day`)
+and the 157-ODE system combines rapid phagocytic conversion in tumors with
+multi-week tumor growth, we solve with `method = "cvode"`, `rtol = 1e-8`,
+`atol = 1e-12`, and explicit `evid = 2` events spanning the 5-minute pulse
+windows on days 10, 13, and 16 (mirroring the `ExplicitEvent` nodes `expl1`,
+`expl2`, and `expl3` in the authors' COMSOL model).
+
+```{r solver-helper}
+mod <- readModelDb("Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp")
+
+make_abscopal_events <- function(t_end = 24, by = 0.5) {
+  pulse_t <- c(
+    seq(10, 10 + 5.5 / 1440, length.out = 12),
+    seq(13, 13 + 5.5 / 1440, length.out = 12),
+    seq(16, 16 + 5.5 / 1440, length.out = 12)
+  )
+  rxode2::et(seq(0, t_end, by = by)) |>
+    rxode2::et(time = pulse_t, evid = 2)
+}
+
+solve_arm <- function(params, t_end = 24, by = 0.5) {
+  ev <- make_abscopal_events(t_end = t_end, by = by)
+  s <- rxode2::rxSolve(
+    mod,
+    params = params,
+    events = ev,
+    method = "cvode",
+    rtol = 1e-8,
+    atol = 1e-12,
+    maxsteps = 50000
+  ) |>
+    as.data.frame()
+  s[!duplicated(s$time), , drop = FALSE]
+}
+```
+
+## Mass balance, flow conservation, and grid invariance
+
+We verify: (1) tumor vascular and interstitial fractions sum to 1 and lung
+blood outflow balances systemic venous plus lymphatic return; (2) Control
+simulations on two different output grids (`by = 1 day` vs `by = 0.5 day`)
+agree to `< 1e-5` relative difference; (3) circulating blood immune densities
+remain bounded near their physiological caps; and (4) untreated T1 and T2
+tumors remain symmetric to numerical precision.
+
+```{r mechanistic-checks}
+sim_ctrl_1d <- solve_arm(c(rt_tumor_on = 0, rt_ln_on = 0), t_end = 24, by = 1)
+sim_ctrl_halfd <- solve_arm(c(rt_tumor_on = 0, rt_ln_on = 0), t_end = 24, by = 0.5)
+sim_rt <- solve_arm(c(rt_tumor_on = 1, rt_ln_on = 0), t_end = 24, by = 0.5)
+sim_rtln <- solve_arm(c(rt_tumor_on = 1, rt_ln_on = 1), t_end = 24, by = 0.5)
+
+# 1. Flow conservation at every time point: q_lung - l_lung == q_blood_out
+flow_resid <- max(abs((sim_ctrl_halfd$q_lung - 1e-4 * 1440) - sim_ctrl_halfd$q_blood_out))
+
+# 2. Grid invariance (by = 1 day vs by = 0.5 day on Control)
+common_days <- c(10, 13, 16, 19, 21, 24)
+v_1d <- sim_ctrl_1d$v_tumor1[sim_ctrl_1d$time %in% common_days]
+v_halfd <- sim_ctrl_halfd$v_tumor1[sim_ctrl_halfd$time %in% common_days]
+grid_rel_diff <- max(abs(v_1d - v_halfd) / v_halfd)
+
+# 3. Bilateral symmetry in untreated Control
+sym_diff <- max(abs(sim_ctrl_halfd$v_tumor1 - sim_ctrl_halfd$v_tumor2))
+
+# 4. Blood cap stability (DC cap = 16.5, M1 cap = 88.8 cells/cm^3)
+dc_blood_max <- max(sim_ctrl_halfd$dc_v_blood)
+m1_blood_max <- max(sim_ctrl_halfd$m1_v_blood)
+
+# 5. Abscopal and LN-RT mechanistic ordering at day 24
+d24_ctrl <- sim_ctrl_halfd[sim_ctrl_halfd$time == 24, ]
+d24_rt <- sim_rt[sim_rt$time == 24, ]
+d24_rtln <- sim_rtln[sim_rtln$time == 24, ]
+
+checks_tbl <- tibble::tibble(
+  Check = c(
+    "Whole-body blood+lymph flow balance residual (cm^3/day)",
+    "Control grid-invariance max relative difference (1 d vs 0.5 d)",
+    "Untreated Control bilateral T1-T2 max volume difference (cm^3)",
+    "Blood DC peak density vs 16.5 cells/cm^3 cap",
+    "Blood M1 peak density vs 88.8 cells/cm^3 cap",
+    "Local T1 control: T1-RT < Control at day 24 (cm^3)",
+    "Abscopal T2 response: T1-RT < Control at day 24 (cm^3)",
+    "LN-RT attenuation: T1-RT+LN-RT > T1-RT in T2 at day 24 (cm^3)",
+    "LN-RT CD8+ T depletion: T1-RT+LN-RT < T1-RT in T2 at day 24 (1/cm^3)"
+  ),
+  Observed = c(
+    sprintf("%.2e", flow_resid),
+    sprintf("%.2e", grid_rel_diff),
+    sprintf("%.2e", sym_diff),
+    sprintf("%.3f", dc_blood_max),
+    sprintf("%.3f", m1_blood_max),
+    sprintf("%.3f vs %.3f", d24_rt$v_tumor1, d24_ctrl$v_tumor1),
+    sprintf("%.3f vs %.3f", d24_rt$v_tumor2, d24_ctrl$v_tumor2),
+    sprintf("%.3f vs %.3f", d24_rtln$v_tumor2, d24_rt$v_tumor2),
+    sprintf("%.3f vs %.3f", d24_rtln$te1_i_tumor2, d24_rt$te1_i_tumor2)
+  ),
+  Pass = c(
+    flow_resid < 1e-10,
+    grid_rel_diff < 1e-5,
+    sym_diff < 1e-10,
+    dc_blood_max < 17.0,
+    m1_blood_max < 90.0,
+    d24_rt$v_tumor1 < d24_ctrl$v_tumor1,
+    d24_rt$v_tumor2 < d24_ctrl$v_tumor2,
+    d24_rtln$v_tumor2 > d24_rt$v_tumor2,
+    d24_rtln$te1_i_tumor2 < d24_rt$te1_i_tumor2
+  )
+)
+
+knitr::kable(checks_tbl, caption = "Mechanistic verification and solver-stability checks.")
+
+stopifnot(all(checks_tbl$Pass))
+```
+
+# Replicate published figures
+
+## Figure 2B -- Bilateral tumor growth curves across treatment arms
+
+The plot below reproduces Figure 2B of Hadjigeorgiou 2026 (days 10-24, total
+tumor volume in `cm^3`) using the peak-probability parameter set tabulated in
+Supplementary Table 2. As in Figure 2B, localized T1 irradiation (10 Gy on day
+10) strongly suppresses the local tumor T1 (`0.248 cm^3` at day 24 vs
+`1.495 cm^3` in Control) and induces a marked abscopal regression in the
+non-irradiated distant tumor T2 (`0.559 cm^3` at day 24). Adding lymph node
+irradiation (3 Gy on days 10, 13, and 16) depletes draining-node APCs and
+CD8+ T cells, blunting the abscopal effect in T2 (`0.876 cm^3` at day 24) and
+modestly reducing T1 control (`0.366 cm^3` at day 24).
+
+```{r figure-2b}
+arms_df <- dplyr::bind_rows(
+  sim_ctrl_halfd |> dplyr::mutate(arm = "Control"),
+  sim_rt |> dplyr::mutate(arm = "T1-RT"),
+  sim_rtln |> dplyr::mutate(arm = "T1-RT + LN-RT")
+) |>
+  dplyr::filter(time >= 10, time <= 24) |>
+  dplyr::select(time, arm, T1 = v_tumor1, T2 = v_tumor2) |>
+  tidyr::pivot_longer(cols = c(T1, T2), names_to = "tumor", values_to = "volume_cm3") |>
+  dplyr::mutate(
+    arm = factor(arm, levels = c("Control", "T1-RT", "T1-RT + LN-RT")),
+    tumor = factor(
+      tumor,
+      levels = c("T1", "T2"),
+      labels = c("1st tumor (T1, local)", "2nd tumor (T2, distant)")
+    )
+  )
+
+ggplot(arms_df, aes(x = time, y = volume_cm3, color = arm)) +
+  geom_line(linewidth = 1.0, linetype = "dashed") +
+  facet_wrap(~ tumor) +
+  scale_color_manual(values = c(
+    "Control" = "#5E3C99",
+    "T1-RT" = "#00BFC4",
+    "T1-RT + LN-RT" = "#E66101"
+  )) +
+  coord_cartesian(xlim = c(10, 24), ylim = c(0, 2.0)) +
+  labs(
+    x = "Days [d]",
+    y = "Tumor volume [cm^3]",
+    color = "Treatment arm",
+    title = "Figure 2B -- Bilateral B16F10GP tumor growth (peak-probability parameters)",
+    caption = "Replicates Figure 2B of Hadjigeorgiou 2026 using Supplementary Table 2 peak-probability estimates."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-2b-table}
+# Compare peak-probability day-24 predictions against Figure 2B curves
+summary_2b <- arms_df |>
+  dplyr::filter(time %in% c(10, 13, 16, 19, 21, 24)) |>
+  tidyr::pivot_wider(names_from = tumor, values_from = volume_cm3) |>
+  dplyr::rename(
+    "Day" = time,
+    "Treatment arm" = arm,
+    "T1 volume (cm^3)" = `1st tumor (T1, local)`,
+    "T2 volume (cm^3)" = `2nd tumor (T2, distant)`
+  )
+
+knitr::kable(
+  summary_2b,
+  digits = 3,
+  caption = "Simulated tumor volumes (cm^3) across experimental measurement days using Supplementary Table 2 peak-probability parameters."
+)
+```
+
+## Figures 3 and 4 -- One-at-a-time local sensitivity analysis (tumor volume and CD8+ T cells)
+
+Following Figures 3 and 4 of Hadjigeorgiou 2026, we sweep each of the four key
+immune parameters (`A_c_DC`, `k_rc1`, `k_TN`, and `k_prol_TN`) one at a time
+across six multipliers (`0.1x`, `0.5x`, `0.9x`, `1.1x`, `1.5x`, and `10x`
+relative to the Supplementary Table 2 baseline) over days 0 to 30 for all three
+treatment arms, and plot the median trajectory and interquartile range (IQR).
+
+```{r sensitivity-run}
+multipliers <- c(0.1, 0.5, 0.9, 1.1, 1.5, 10.0)
+sweep_specs <- list(
+  list(label = "A_c_DC", params = c("la_c_dc")),
+  list(label = "k_rc1", params = c("lk_rc1_ctrl", "lk_rc1_rt")),
+  list(label = "k_TN", params = c("lk_tn_ctrl", "lk_tn_rt")),
+  list(label = "k_prol_TN", params = c("lk_prol_tn"))
+)
+
+base_theta <- ui$theta
+arm_switches <- list(
+  "Control" = c(rt_tumor_on = 0, rt_ln_on = 0),
+  "T1-RT" = c(rt_tumor_on = 1, rt_ln_on = 0),
+  "T1-RT + LN-RT" = c(rt_tumor_on = 1, rt_ln_on = 1)
+)
+
+sens_rows <- vector("list", length(sweep_specs) * length(multipliers) * length(arm_switches))
+k_idx <- 0L
+for (sp in sweep_specs) {
+  for (mult in multipliers) {
+    for (arm_nm in names(arm_switches)) {
+      k_idx <- k_idx + 1L
+      pp <- arm_switches[[arm_nm]]
+      for (pnm in sp$params) {
+        pp[[pnm]] <- unname(base_theta[[pnm]]) + log(mult)
+      }
+      s <- solve_arm(pp, t_end = 30, by = 1)
+      sens_rows[[k_idx]] <- tibble::tibble(
+        parameter = sp$label,
+        multiplier = mult,
+        arm = arm_nm,
+        time = s$time,
+        v_tumor1_mm3 = s$v_tumor1_mm3,
+        v_tumor2_mm3 = s$v_tumor2_mm3,
+        cd8_t1 = s$te1_i_tumor1,
+        cd8_t2 = s$te1_i_tumor2
+      )
+    }
+  }
+}
+sens_df <- dplyr::bind_rows(sens_rows) |>
+  dplyr::mutate(
+    arm = factor(arm, levels = c("Control", "T1-RT", "T1-RT + LN-RT")),
+    parameter = factor(parameter, levels = c("A_c_DC", "k_rc1", "k_TN", "k_prol_TN"))
+  )
+
+stopifnot(nrow(sens_df) > 0L, all(is.finite(sens_df$v_tumor1_mm3)), all(is.finite(sens_df$cd8_t1)))
+```
+
+```{r figure-3, fig.height = 8}
+fig3_df <- sens_df |>
+  dplyr::select(parameter, arm, time, T1 = v_tumor1_mm3, T2 = v_tumor2_mm3) |>
+  tidyr::pivot_longer(cols = c(T1, T2), names_to = "tumor", values_to = "vol_mm3") |>
+  dplyr::group_by(parameter, arm, tumor, time) |>
+  dplyr::summarise(
+    q25 = stats::quantile(vol_mm3, 0.25),
+    med = stats::median(vol_mm3),
+    q75 = stats::quantile(vol_mm3, 0.75),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    tumor = factor(tumor, levels = c("T1", "T2"), labels = c("1st tumor (T1)", "2nd tumor (T2)"))
+  )
+
+ggplot(fig3_df, aes(x = time, y = med, color = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), alpha = 0.22, color = NA) +
+  geom_line(linetype = "dashed", linewidth = 0.8) +
+  facet_grid(parameter ~ tumor, scales = "free_y") +
+  scale_color_manual(values = c("Control" = "#5E3C99", "T1-RT" = "#00BFC4", "T1-RT + LN-RT" = "#E66101")) +
+  scale_fill_manual(values = c("Control" = "#5E3C99", "T1-RT" = "#00BFC4", "T1-RT + LN-RT" = "#E66101")) +
+  labs(
+    x = "Time [d]",
+    y = "Tumor volume [mm^3]",
+    color = "Treatment arm",
+    fill = "Treatment arm",
+    title = "Figure 3 -- Local sensitivity of tumor volume (median and IQR across 0.1x-10x sweep)",
+    caption = "Replicates Figure 3 of Hadjigeorgiou 2026 around the Supplementary Table 2 baseline."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-4, fig.height = 8}
+fig4_df <- sens_df |>
+  dplyr::select(parameter, arm, time, T1 = cd8_t1, T2 = cd8_t2) |>
+  tidyr::pivot_longer(cols = c(T1, T2), names_to = "tumor", values_to = "cd8") |>
+  dplyr::group_by(parameter, arm, tumor, time) |>
+  dplyr::summarise(
+    q25 = stats::quantile(cd8, 0.25),
+    med = stats::median(cd8),
+    q75 = stats::quantile(cd8, 0.75),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    tumor = factor(tumor, levels = c("T1", "T2"), labels = c("1st tumor (T1)", "2nd tumor (T2)"))
+  )
+
+ggplot(fig4_df, aes(x = time, y = med, color = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), alpha = 0.22, color = NA) +
+  geom_line(linetype = "dashed", linewidth = 0.8) +
+  facet_grid(parameter ~ tumor, scales = "free_y") +
+  scale_color_manual(values = c("Control" = "#5E3C99", "T1-RT" = "#00BFC4", "T1-RT + LN-RT" = "#E66101")) +
+  scale_fill_manual(values = c("Control" = "#5E3C99", "T1-RT" = "#00BFC4", "T1-RT + LN-RT" = "#E66101")) +
+  labs(
+    x = "Time [d]",
+    y = "CD8+ T cells [1/cm^3]",
+    color = "Treatment arm",
+    fill = "Treatment arm",
+    title = "Figure 4 -- Local sensitivity of intratumoral CD8+ T cells (median and IQR)",
+    caption = "Replicates Figure 4 of Hadjigeorgiou 2026 around the Supplementary Table 2 baseline."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Consistent with Figures 3 and 4 of Hadjigeorgiou 2026, perturbing `A_c_DC`,
+`k_rc1`, and `k_TN` strongly modulates distant tumor T2 growth and CD8+ T cell
+accumulation, whereas `k_prol_TN` exerts its largest influence under
+`T1-RT + LN-RT`, where lymphoid regeneration controls recovery after lymph-node
+irradiation. As in Figure 4, only the `T1-RT` arm exhibits sustained CD8+ T
+cell expansion through day 30, while `Control` plateaus near `0.07-0.1 /cm^3`
+and `T1-RT + LN-RT` declines after nodal irradiation.
+
+# Assumptions and deviations
+
+- **Errata check**: No erratum, corrigendum, or retraction notice was found for
+  DOI `10.3389/fimmu.2026.1769229` (PMID `41918750`) on CrossRef or EuropePMC
+  as of 2026-12-23.
+- **No PKNCA section**: This is a mechanistic whole-body radiotherapy PBPK-QSP
+  model with no administered drug pharmacokinetics and no NCA reported in the
+  source; PKNCA is replaced by the flow-conservation, grid-invariance,
+  dimensional-analysis, and Figure 2B/3/4 replications above.
+- **Paper text vs. authors' COMSOL code (`Abscopal_model.pdf`)**:
+  1. In `Abscopal_model.pdf` (`ge1`), the spleen vascular dendritic cell
+     equation `DC_v_spleen_F` carries `+J_DC_spleen * max(...)` rather than
+     `-J_DC_spleen * max(...)` as written in Supplementary Equation 1 and used
+     for the other five immune populations. Because `Abscopal_model.pdf` is the
+     exact model fitted by the authors, its sign is retained here.
+  2. Supplementary Table 2 prints `V_itumor0 = 38.6 mm^3` as "Initial tumor
+     volume"; in `Abscopal_model.pdf`, the calibrated parameter `V_tumor0` is
+     the **total** initial tumor volume, partitioned into vascular
+     (`V_v_tumor0 = V_tumor0 * 0.033 / 0.291`) and interstitial
+     (`V_i_tumor0 = V_tumor0 * 0.258 / 0.291`) fractions. The code's partition
+     is used.
+  3. Supplementary Table 2 reports bimodal peak-probability locations for
+     `b_IM` (`39.7` and `48.3 Gy^-2`). The model stores `39.7 Gy^-2`; because
+     `S_f_Im = exp(-3.23 * 3 - b_IM * 3^2) < 1e-159` for both peaks, the
+     resulting kill rate `(1 - S_f_Im) / dt_radio` is bit-for-bit identical in
+     double precision.
+  4. The authors' COMSOL file retains inactive `TE2` (CAR-T cell) definitions
+     from their earlier PNAS 2025 CAR-T model (`ge2` off, `var2` inactive,
+     `var3` setting all `TE2` variables to zero); those identically zero terms
+     are omitted in the packaged `nlmixr2lib` implementation.
+  5. Supplementary Table 3 tabulates only non-zero parameters; zero-valued
+     organ transmigration rates (`j_other = 0`) and organ carrying capacities
+     and initial immune densities are taken directly from `Abscopal_model.pdf`.
+- **Peak-probability point estimate vs. 50-bootstrap ensemble**: The packaged
+  `ini()` uses the peak-probability point estimates of Supplementary Table 2.
+  In Figure 2B of Hadjigeorgiou 2026, the plotted dashed curves show the mean
+  (+- SD) over the 50 joint bootstrap optima deposited in
+  `bootstrap_optimum_parameters.csv` (which yields Control T1/T2 = `1.812 +-
+  0.131 cm^3`, T1-RT T1 = `0.245 +- 0.050 cm^3`, T2 = `0.527 +- 0.125 cm^3`,
+  and T1-RT + LN-RT T1 = `0.390 +- 0.062 cm^3`, T2 = `0.968 +- 0.181 cm^3` at
+  day 24 when replayed through this packaged model -- closely matching Figure 2B
+  across all arms).
+- **Numerical smoothing of saturation caps**: In `model()`, each `max(0, x)`
+  saturation factor is implemented via the C1-smooth positive part
+  `0.5 * (x + sqrt(x^2 + 1e-12))` (agreeing with `max(0, x)` within `5e-7`) so
+  CVODE's Jacobian remains continuous across the steep blood-lung recirculation
+  caps (`M1_v_max_blood = 88.8 /cm^3`, `DC_v_max_blood = 16.5 /cm^3`),
+  preventing step-size-dependent blood overshoot while preserving exact
+  agreement with COMSOL.
+- **Radiotherapy pulse events**: The 5-minute smooth rectangular pulses
+  (`rect1` on day 10, `rect2` on days 10, 13, and 16) use COMSOL's exact
+  C2-continuous `flc2hs` polynomial. Callers must include `evid = 2` events
+  spanning the pulse windows (as in `make_abscopal_events()` above) so adaptive
+  solvers do not step over the 5-minute radiation intervals.

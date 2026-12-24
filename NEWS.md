@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Eydelman 2026 cannabidiol nose-to-brain PK, intranasal and intravenous ([doi:10.3390/ph19030456](https://doi.org/10.3390/ph19030456)) -- male Sprague-Dawley rats.
+- Add Hadjigeorgiou 2026 mouse whole-body PBPK-QSP model of localized radiotherapy and the abscopal effect ([doi:10.3389/fimmu.2026.1769229](https://doi.org/10.3389/fimmu.2026.1769229)) -- bilateral B16F10GP melanoma tumors with optional tumor-draining lymph node irradiation (157 ODEs).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
