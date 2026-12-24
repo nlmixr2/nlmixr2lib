@@ -4868,6 +4868,8 @@ navbar:
         href: articles/Yang_2025_imatinib_external_evaluation.html
       - text: "Imatinib (MenonAndersen 2009)"
         href: articles/Yang_2025_imatinib_external_evaluation.html
+      - text: "Imatinib (Park 2016)"
+        href: articles/Park_2016_imatinib.html
       - text: "Imatinib (Petain 2008)"
         href: articles/Yang_2025_imatinib_external_evaluation.html
       - text: "Imatinib (Qin 2026)"
@@ -13876,6 +13878,7 @@ articles:
   - articles/Park_2001_ketoprofen
   - articles/Park_2014_SKL10406
   - articles/Park_2014_triflusal
+  - articles/Park_2016_imatinib
   - articles/Park_2023_bevacizumab
   - articles/Park_2023_everolimus
   - articles/Park_2023_mycophenolic_acid
