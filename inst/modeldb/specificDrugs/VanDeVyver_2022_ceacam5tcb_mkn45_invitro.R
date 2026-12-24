@@ -1,0 +1,130 @@
+VanDeVyver_2022_ceacam5tcb_mkn45_invitro <- function() {
+  description <- "In vitro (MKN45 CEA-high gastric-carcinoma cells co-cultured with human PBMCs at E:T 10:1). Delayed tumor-kill PK/PD model of the high-affinity CEACAM5 x CD3 T-cell bispecific CEACAM5-TCB: a static drug concentration drives a sigmoidal Emax killing rate that is passed through three transit compartments (signal-transduction delay, transit time tau) before acting on a logistically growing tumor-cell pool (carrying capacity K). Fit in Monolix 2019R2 (Van De Vyver 2022 Eqs 4-8, Supplemental Table S1, Figure S4)."
+  reference <- paste(
+    "Van De Vyver A, Eigenmann M, Ovacik M, Pohl C, Herter S, Weinzierl T,",
+    "Fauti T, Klein C, Lehmann S, Walz AC, Bacac M, Schumacher F.",
+    "A Novel Approach for Quantifying the Pharmacological Activity of T-Cell",
+    "Engagers Utilizing In Vitro Time Course Experiments and Streamlined Data",
+    "Analysis. AAPS J. 2022;24(1):7. doi:10.1208/s12248-021-00637-2",
+    sep = " "
+  )
+  vignette <- "VanDeVyver_2022_cibisatamab_ceacam5tcb"
+  # Time is hours. The drug concentration is a static (time-invariant) covariate
+  # CONC_CEACAM5TCB_NM (nM), converted to pM inside model() so that lec50 keeps
+  # Table S1's exact pM value. Cell states hold tumor-cell concentration
+  # (cells/uL); the three effect compartments carry the delayed killing-rate
+  # signal (1/h).
+  units <- list(time = "h", concentration = "cells/uL")
+
+  covariateData <- list(
+    CONC_CEACAM5TCB_NM = list(
+      description = "Static in-vitro CEACAM5-TCB concentration applied to the co-culture",
+      units = "nM",
+      type = "continuous",
+      reference_category = NULL,
+      notes = paste(
+        "Time-invariant applied drug concentration. Converted to pM inside model()",
+        "(* 1000) because Table S1 reports EC50 in pM. Tested levels (Methods, p. 3):",
+        "0, 1, 6, 32, 160, 800, 4000 and 20000 pM = 0, 0.001, 0.006, 0.032, 0.16,",
+        "0.8, 4 and 20 nM. Set to 0 for the drug-free control well, where the tumor",
+        "pool grows logistically to K with no killing."
+      ),
+      source_name = "TCB"
+    )
+  )
+
+  compartmentData <- list(
+    effect1 = list(
+      analyte = "delayed CEACAM5-TCB killing-rate signal, transit stage 1",
+      units = "1/h",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    effect2 = list(
+      analyte = "delayed CEACAM5-TCB killing-rate signal, transit stage 2",
+      units = "1/h",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    effect3 = list(
+      analyte = "delayed CEACAM5-TCB killing-rate signal, transit stage 3",
+      units = "1/h",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tumor = list(
+      analyte = "CEA+ MKN45 tumor cells",
+      units = "cells/uL",
+      specimen = "tumor",
+      verified = TRUE
+    )
+  )
+
+  population <- list(
+    species = "in vitro (MKN45 CEA-high gastric-carcinoma cell line co-cultured with human PBMCs)",
+    n_subjects = NA_integer_,
+    n_studies = 1,
+    disease_state = "CEA-expressing tumor cell line (MKN45, high CEA copy number 230000-690000 per cell)",
+    dose_range = "CEACAM5-TCB 0, 1, 6, 32, 160, 800, 4000 and 20000 pM (0 to 20 nM)",
+    notes = paste(
+      "T-cell-dependent cellular cytotoxicity (TDCC) assay: 30000 target cells per",
+      "well in 200 uL at an effector-to-target ratio of 10:1 with human PBMCs",
+      "(Methods, p. 3, and Table S2). Tumor cell counts measured by FACS at 24, 48,",
+      "72, 96 and 168 h. Delayed tumor-kill model fit in Monolix 2019R2 with a",
+      "combined error model; the standard errors of the random effects were fixed to",
+      "10% (Methods, p. 4). Table S1 reports the fixed-effect estimates with %RSE."
+    )
+  )
+
+  ini({
+    # Structural parameters (Supplemental Table S1, row 'CEACAM5 MKN45 (high-high)';
+    # all fixed effects, no distributional parameters reported, so all fixed()).
+    lec50 <- fixed(log(2.1))
+    label("Killing-rate EC50 (pM)") # Table S1 CEACAM5 MKN45: EC50 = 2.1 pM (RSE 44.6%)
+    lkmax <- fixed(log(0.114))
+    label("Maximum killing rate kmax (1/h)") # Table S1 CEACAM5 MKN45: kmax = 0.114 1/h (RSE 16.5%)
+    ltau <- fixed(log(18.5))
+    label("Transit time of the killing-signal delay tau (h)") # Table S1 CEACAM5 MKN45: tau = 18.5 h (RSE 16.5%)
+    lkg <- fixed(log(0.0686))
+    label("Logistic tumor growth rate kg (1/h)") # Table S1 CEACAM5 MKN45: kg = 0.0686 1/h (RSE 7.17%)
+    ltsmax <- fixed(log(414))
+    label("Tumor carrying capacity K (cells/uL)") # Table S1 CEACAM5 MKN45: K = 414 cells/uL (RSE 10.8%)
+
+    # Initial tumor-cell concentration Tumor(0): not reported in Eq. 8, Methods,
+    # or Table S1. Back-derived by the maintainers from the paper's own
+    # supplement (MOESM2 FACS tumor-cell counts at 24/48/72/168 h) and Figure
+    # S4, fitting only Tumor(0) with the Table S1 parameters fixed (least
+    # squares on the cell-count scale). See the vignette Assumptions section.
+    lrbase <- fixed(log(5.81))
+    label("Initial tumor-cell concentration Tumor(0) (cells/uL)") # maintainer-derived from MOESM2 + Figure S4 (not printed)
+  })
+
+  model({
+    ec50 <- exp(lec50)
+    kmax <- exp(lkmax)
+    tau <- exp(ltau)
+    kg <- exp(lkg)
+    tsmax <- exp(ltsmax)
+    rbase <- exp(lrbase)
+
+    # Static applied drug concentration, nM -> pM (Table S1 EC50 is in pM).
+    conc <- CONC_CEACAM5TCB_NM * 1000
+
+    # Eq. 4: sigmoidal killing rate driven by the actual drug concentration.
+    kel <- kmax * conc / (ec50 + conc)
+
+    # Eqs. 5-7: three transit compartments give the delayed drug effect;
+    # k1(0) = k2(0) = k3(0) = 0 (Methods, p. 4).
+    d/dt(effect1) <- (kel - effect1) / tau
+    d/dt(effect2) <- (effect1 - effect2) / tau
+    d/dt(effect3) <- (effect2 - effect3) / tau
+
+    # Eq. 8: logistic tumor growth minus delayed killing. The printed Eq. 8
+    # drops the '* Tumor' factor on the growth term; the Table S1 units (kg in
+    # 1/h) and Figure S4 (S-shaped growth, drug-free plateau at K and treated
+    # plateaus at K * (1 - k3/kg)) confirm standard logistic growth
+    # kg * Tumor * (1 - Tumor/K).
+    d/dt(tumor) <- kg * (1 - tumor / tsmax) * tumor - effect3 * tumor
+    tumor(0) <- rbase
+  })
+}

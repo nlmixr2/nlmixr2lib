@@ -1,0 +1,382 @@
+---
+title: "Cibisatamab and CEACAM5-TCB in-vitro tumor killing (Van De Vyver 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cibisatamab and CEACAM5-TCB in-vitro tumor killing (Van De Vyver 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("VanDeVyver_2022_cibisatamab_cx1_invitro"))$reference`
+* Article: [AAPS J. 2022;24(1):7](https://doi.org/10.1208/s12248-021-00637-2) (open access, CC BY 4.0; PMCID PMC8817205)
+* Supplement: [Electronic supplementary material](https://doi.org/10.1208/s12248-021-00637-2) (Sections S1-S3, Tables S1-S3, Figures S1-S7, and the raw FACS cell-count data used here)
+
+Van De Vyver et al. quantify the in-vitro pharmacological activity of two CD3
+T-cell engagers that redirect T cells against the tumor antigen CEA: the
+clinical candidate **cibisatamab** (CEA-TCB, RO6958688) and a higher-affinity
+variant, **CEACAM5-TCB**. Each was tested in a T-cell-dependent cellular
+cytotoxicity (TDCC) assay against a CEA-high cell line (MKN45) and a CEA-low
+cell line (CX1), co-cultured with human PBMCs at an effector-to-target ratio of
+10:1. Tumor-cell counts were followed over time by FACS, and a **delayed
+tumor-kill model** (Eqs. 4-8) was fit to the four drug x cell-line scenarios in
+Monolix 2019R2.
+
+This article packages the four scenario fits as four model files and checks
+that each reproduces the paper's Table S1 kinetics, its Figure S4 time courses,
+and the paper's own supplementary cell-count data.
+
+```{r models}
+models <- c(
+  "VanDeVyver_2022_cibisatamab_cx1_invitro",
+  "VanDeVyver_2022_cibisatamab_mkn45_invitro",
+  "VanDeVyver_2022_ceacam5tcb_cx1_invitro",
+  "VanDeVyver_2022_ceacam5tcb_mkn45_invitro"
+)
+labels <- c(
+  "Cibisatamab / CX1 (low-low)",
+  "Cibisatamab / MKN45 (low-high)",
+  "CEACAM5-TCB / CX1 (high-low)",
+  "CEACAM5-TCB / MKN45 (high-high)"
+)
+names(labels) <- models
+knitr::kable(
+  data.frame(Model = models, Scenario = unname(labels)),
+  caption = "The four delayed tumor-kill fits packaged from Van De Vyver 2022."
+)
+```
+
+# Population
+
+The models are in-vitro fits. Each scenario is a 96-well TDCC assay with 30,000
+target cells per well (200 uL) and human PBMCs at an effector-to-target ratio of
+10:1 (Methods, p. 3, and Table S2). CX1 is a CEA-low colon-carcinoma line (2,000
+-11,000 CEA copies per cell); MKN45 is a CEA-high gastric-carcinoma line
+(230,000-690,000 CEA copies per cell). Tumor-cell counts were measured by FACS
+at 24, 48, 72, 96 and 168 h. Each model's `population` metadata records these
+details, e.g. `readModelDb("VanDeVyver_2022_cibisatamab_cx1_invitro")()$population`.
+
+# Model structure
+
+The drug concentration is held constant across the incubation, so it enters each
+model as the time-invariant covariate `CONC_CIBISATAMAB_NM` (or
+`CONC_CEACAM5TCB_NM`) in nM. Inside `model()` it is converted to pM (`* 1000`),
+because Table S1 reports the killing-rate `EC50` in pM.
+
+The killing rate (Eq. 4) is a sigmoidal function of the drug concentration,
+`kel = kmax * C / (EC50 + C)`. It is passed through three transit compartments
+(Eqs. 5-7, transit time `tau`; `effect1`, `effect2`, `effect3`) to give a
+delayed drug effect, and the delayed signal `effect3` acts as a first-order
+kill rate on a logistically growing tumor-cell pool (Eq. 8):
+
+$$\frac{d\,\mathrm{Tumor}}{dt} = k_g\left(1 - \frac{\mathrm{Tumor}}{K}\right)\mathrm{Tumor} - \mathrm{effect3}\cdot\mathrm{Tumor}.$$
+
+The printed Eq. 8 omits the `* Tumor` factor on the logistic growth term. The
+Table S1 units (`kg` in 1/h) and Figure S4 (S-shaped growth with a drug-free
+plateau at `K` and treated plateaus at `K(1 - k3/kg)`) identify this as a
+transcription slip: the plateau of the drug-free Cibisatamab/CX1 arm is `K = 295`
+cells/uL, and the 100 nM arm plateaus at `295*(1 - 0.0895/0.128) = 88.7` cells/uL
+against Figure S4's ~90. The maintainers therefore implement the standard
+logistic growth term `kg * Tumor * (1 - Tumor/K)`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its Table S1 row. The
+table below collects the four fits (Supplemental Table S1); all parameters are
+fixed effects (no distributional parameters were reported).
+
+| Parameter | Cibi / CX1 | Cibi / MKN45 | CEACAM5 / CX1 | CEACAM5 / MKN45 | Source |
+|-----------|-----------:|-------------:|--------------:|----------------:|--------|
+| `EC50` (pM) | 2400 | 28.0 | 15.8 | 2.1 | Table S1 |
+| `kmax` (1/h) | 0.0895 | 0.133 | 0.148 | 0.114 | Table S1 |
+| `tau` (h) | 15 | 22.8 | 12.5 | 18.5 | Table S1 |
+| `kg` (1/h) | 0.128 | 0.0658 | 0.145 | 0.0686 | Table S1 |
+| `K` (cells/uL) | 295 | 367 | 258 | 414 | Table S1 |
+| `Tumor(0)` (cells/uL) | 1.03 | 5.68 | 0.80 | 5.81 | maintainer-derived (see Assumptions) |
+| `d/dt(effect1..3)` | -- | -- | -- | -- | Eqs. 5-7 |
+| `d/dt(tumor)` | -- | -- | -- | -- | Eq. 8 (growth term corrected) |
+
+# Observed cell-count data
+
+The paper's open-access supplement (MOESM2) reports the FACS tumor-cell counts
+(cells/uL) behind Figure S4. A compact subset -- the drug-free control well and
+the highest-concentration well of each scenario -- is transcribed here to overlay
+on the simulated curves.
+
+```{r observed}
+observed <- tibble::tribble(
+  ~model,                                       ~conc_nM,  ~time, ~obs,
+  "VanDeVyver_2022_cibisatamab_cx1_invitro",    0,         24,    15.57,
+  "VanDeVyver_2022_cibisatamab_cx1_invitro",    0,         48,    122.68,
+  "VanDeVyver_2022_cibisatamab_cx1_invitro",    0,         72,    290.46,
+  "VanDeVyver_2022_cibisatamab_cx1_invitro",    0,         96,    163.49,
+  "VanDeVyver_2022_cibisatamab_cx1_invitro",    0,         168,   261.12,
+  "VanDeVyver_2022_cibisatamab_cx1_invitro",    100,       24,    37.13,
+  "VanDeVyver_2022_cibisatamab_cx1_invitro",    100,       48,    132.56,
+  "VanDeVyver_2022_cibisatamab_cx1_invitro",    100,       72,    147.14,
+  "VanDeVyver_2022_cibisatamab_cx1_invitro",    100,       96,    99.38,
+  "VanDeVyver_2022_cibisatamab_cx1_invitro",    100,       168,   147.14,
+  "VanDeVyver_2022_cibisatamab_mkn45_invitro",  0,         24,    22.46,
+  "VanDeVyver_2022_cibisatamab_mkn45_invitro",  0,         48,    82.41,
+  "VanDeVyver_2022_cibisatamab_mkn45_invitro",  0,         72,    175.18,
+  "VanDeVyver_2022_cibisatamab_mkn45_invitro",  0,         96,    152.72,
+  "VanDeVyver_2022_cibisatamab_mkn45_invitro",  0,         168,   345.03,
+  "VanDeVyver_2022_cibisatamab_mkn45_invitro",  100,       24,    34.11,
+  "VanDeVyver_2022_cibisatamab_mkn45_invitro",  100,       48,    28.99,
+  "VanDeVyver_2022_cibisatamab_mkn45_invitro",  100,       72,    27.98,
+  "VanDeVyver_2022_cibisatamab_mkn45_invitro",  100,       96,    14.15,
+  "VanDeVyver_2022_cibisatamab_mkn45_invitro",  100,       168,   33.07,
+  "VanDeVyver_2022_ceacam5tcb_cx1_invitro",     0,         24,    18.23,
+  "VanDeVyver_2022_ceacam5tcb_cx1_invitro",     0,         48,    127.45,
+  "VanDeVyver_2022_ceacam5tcb_cx1_invitro",     0,         72,    294.61,
+  "VanDeVyver_2022_ceacam5tcb_cx1_invitro",     0,         96,    161.63,
+  "VanDeVyver_2022_ceacam5tcb_cx1_invitro",     0,         168,   260.42,
+  "VanDeVyver_2022_ceacam5tcb_cx1_invitro",     20,        24,    35.84,
+  "VanDeVyver_2022_ceacam5tcb_cx1_invitro",     20,        48,    39.62,
+  "VanDeVyver_2022_ceacam5tcb_cx1_invitro",     20,        72,    55.31,
+  "VanDeVyver_2022_ceacam5tcb_cx1_invitro",     20,        96,    26.80,
+  "VanDeVyver_2022_ceacam5tcb_cx1_invitro",     20,        168,   24.00,
+  "VanDeVyver_2022_ceacam5tcb_mkn45_invitro",   0,         24,    28.40,
+  "VanDeVyver_2022_ceacam5tcb_mkn45_invitro",   0,         48,    100.38,
+  "VanDeVyver_2022_ceacam5tcb_mkn45_invitro",   0,         72,    206.35,
+  "VanDeVyver_2022_ceacam5tcb_mkn45_invitro",   0,         96,    178.32,
+  "VanDeVyver_2022_ceacam5tcb_mkn45_invitro",   0,         168,   406.48,
+  "VanDeVyver_2022_ceacam5tcb_mkn45_invitro",   20,        24,    34.99,
+  "VanDeVyver_2022_ceacam5tcb_mkn45_invitro",   20,        48,    18.17,
+  "VanDeVyver_2022_ceacam5tcb_mkn45_invitro",   20,        72,    18.85,
+  "VanDeVyver_2022_ceacam5tcb_mkn45_invitro",   20,        96,    3.29,
+  "VanDeVyver_2022_ceacam5tcb_mkn45_invitro",   20,        168,   19.79
+) |>
+  dplyr::mutate(scenario = labels[model])
+```
+
+# Simulation
+
+Each model is deterministic (no between-subject variability and no residual
+error were reported, so none is encoded). The static drug concentration is
+supplied through the covariate column, and the tumor-cell count is read from the
+`tumor` state. The helper below solves one scenario across the concentrations
+the paper tested in that assay.
+
+```{r simulate}
+# Static-concentration event table: a single subject per concentration,
+# observed on a dense grid 0-168 h. cmt = "tumor" reads the tumor-cell state.
+make_events <- function(concs, conc_col, tmax = 168, by = 1) {
+  times <- seq(0, tmax, by = by)
+  ev <- do.call(rbind, lapply(seq_along(concs), function(i) {
+    data.frame(
+      id = i,
+      time = times,
+      evid = 0,
+      cmt = "tumor",
+      conc_nM = concs[i]
+    )
+  }))
+  dplyr::rename(ev, !!conc_col := conc_nM)
+}
+
+# Concentrations tested per drug (nM), from Methods p. 3.
+concs_cibi <- c(0, 0.006, 0.032, 0.16, 0.8, 4, 20, 100)
+concs_cea  <- c(0, 0.001, 0.006, 0.032, 0.16, 0.8, 4, 20)
+
+simulate_scenario <- function(model, concs, conc_col) {
+  mod <- rxode2::rxode2(readModelDb(model))
+  ev <- make_events(concs, conc_col)
+  rxode2::rxSolve(mod, events = ev, keep = conc_col, returnType = "data.frame") |>
+    dplyr::mutate(
+      model = model,
+      scenario = labels[model],
+      conc_nM = .data[[conc_col]]
+    )
+}
+
+sim <- dplyr::bind_rows(
+  simulate_scenario(models[1], concs_cibi, "CONC_CIBISATAMAB_NM"),
+  simulate_scenario(models[2], concs_cibi, "CONC_CIBISATAMAB_NM"),
+  simulate_scenario(models[3], concs_cea,  "CONC_CEACAM5TCB_NM"),
+  simulate_scenario(models[4], concs_cea,  "CONC_CEACAM5TCB_NM")
+)
+```
+
+# Replicate Figure S4
+
+Figure S4 of Van De Vyver 2022 overlays the fitted tumor-cell time courses
+(lines) on the observed FACS counts (dots). The panels below reproduce the
+simulated curves for every tested concentration and overlay the transcribed
+control and top-concentration observations.
+
+```{r figure-s4}
+sim |>
+  dplyr::mutate(conc_lbl = factor(conc_nM)) |>
+  ggplot(aes(time, tumor, group = conc_lbl, colour = conc_lbl)) +
+  geom_line() +
+  geom_point(
+    data = observed,
+    aes(time, obs, group = factor(conc_nM)),
+    inherit.aes = FALSE,
+    colour = "black", size = 1.6
+  ) +
+  facet_wrap(~scenario, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Tumor cell count (cells/uL)",
+    colour = "Conc (nM)",
+    title = "Figure S4 - simulated tumor-kill time courses",
+    caption = "Lines: packaged models at each tested concentration. Dots: observed FACS counts (control and top concentration) from MOESM2."
+  )
+```
+
+The drug-free arm grows logistically from the back-derived `Tumor(0)` to the
+carrying capacity `K`, and the top concentration suppresses the tumor-cell count
+in each scenario, tracking the observed data. The 96 h control dip visible in
+the data is measurement noise (the smooth logistic model does not reproduce it,
+as in the paper's own fit).
+
+# Quantitative validation
+
+## Killing EC50 and kmax recovered from the signal state
+
+At steady state the delayed signal `effect3` equals the instantaneous killing
+rate `kel = kmax*C/(EC50 + C)` (Eq. 4). Solving each model to steady state and
+reading `effect3` therefore recovers the transcribed `EC50` and `kmax` directly
+from the dynamics, independent of the growth parameters. At `C = EC50` the signal
+equals exactly `kmax/2`. This is a solve-against-its-own-closed-form check, so the
+tolerance is tight.
+
+```{r ec50}
+effect_check <- function(model, conc_col) {
+  mod <- rxode2::rxode2(readModelDb(model))
+  pars <- mod$theta
+  kmax <- exp(pars[["lkmax"]]); ec50_pM <- exp(pars[["lec50"]])
+  # Probe below, at, and above EC50 (concentrations in nM; model converts * 1000).
+  conc_nM <- ec50_pM * c(0.1, 1, 10) / 1000
+  conc_pM <- conc_nM * 1000
+  ev <- make_events(conc_nM, conc_col, tmax = 2000, by = 10)
+  s <- rxode2::rxSolve(mod, events = ev, returnType = "data.frame")
+  e3 <- tapply(s$effect3, ev$id, function(x) tail(x, 1))
+  tibble::tibble(
+    model = model,
+    conc_over_ec50 = c(0.1, 1, 10),
+    kel_closed = kmax * conc_pM / (ec50_pM + conc_pM),
+    effect3_ss = as.numeric(e3)
+  )
+}
+
+effect <- dplyr::bind_rows(
+  effect_check(models[1], "CONC_CIBISATAMAB_NM"),
+  effect_check(models[2], "CONC_CIBISATAMAB_NM"),
+  effect_check(models[3], "CONC_CEACAM5TCB_NM"),
+  effect_check(models[4], "CONC_CEACAM5TCB_NM")
+) |>
+  dplyr::mutate(scenario = labels[model], abs_diff = abs(effect3_ss - kel_closed))
+
+knitr::kable(
+  effect |> dplyr::select(scenario, conc_over_ec50, kel_closed, effect3_ss, abs_diff),
+  digits = 5,
+  caption = "Steady-state signal effect3 vs. the closed-form killing rate kmax*C/(EC50+C)."
+)
+
+# At C = EC50 the signal equals kmax/2.
+at_ec50 <- effect |> dplyr::filter(conc_over_ec50 == 1)
+kmax_vec <- vapply(models, function(m)
+  exp(rxode2::rxode2(readModelDb(m))$theta[["lkmax"]]), numeric(1))
+stopifnot(
+  all(effect$abs_diff < 1e-4),
+  max(abs(at_ec50$effect3_ss - kmax_vec / 2)) < 1e-4
+)
+```
+
+## Treated steady-state plateau matches the closed form
+
+For concentrations that only partially suppress growth (`kel < kg`), the tumor
+settles at `T_ss = K(1 - kel/kg)`; the drug-free arm (`kel = 0`) settles at the
+carrying capacity `K`. This validates `kg`, `K` and the logistic growth term.
+(At higher concentrations, where `kel >= kg`, the tumor is instead driven toward
+zero -- the kill regime shown in the Figure S4 panels.)
+
+```{r plateau}
+# Partial-suppression concentrations per scenario (kel < kg).
+plateau_concs <- list(
+  VanDeVyver_2022_cibisatamab_cx1_invitro   = c(0, 0.8, 100),
+  VanDeVyver_2022_cibisatamab_mkn45_invitro = c(0, 0.004, 0.01),
+  VanDeVyver_2022_ceacam5tcb_cx1_invitro    = c(0, 0.1, 0.3),
+  VanDeVyver_2022_ceacam5tcb_mkn45_invitro  = c(0, 0.001, 0.002)
+)
+
+plateau_check <- function(model, conc_col) {
+  mod <- rxode2::rxode2(readModelDb(model))
+  pars <- mod$theta
+  kmax <- exp(pars[["lkmax"]]); ec50 <- exp(pars[["lec50"]])
+  kg <- exp(pars[["lkg"]]); K <- exp(pars[["ltsmax"]])
+  conc_nM <- plateau_concs[[model]]
+  conc_pM <- conc_nM * 1000
+  kel <- kmax * conc_pM / (ec50 + conc_pM)
+  closed <- K * (1 - kel / kg) # kel < kg for every concentration here
+  ev <- make_events(conc_nM, conc_col, tmax = 4000, by = 20)
+  s <- rxode2::rxSolve(mod, events = ev, returnType = "data.frame")
+  sim_ss <- tapply(s$tumor, ev$id, function(x) tail(x, 1))
+  tibble::tibble(model = model, scenario = labels[model], conc_nM = conc_nM,
+                 closed_form = closed, simulated = as.numeric(sim_ss))
+}
+
+plateau <- dplyr::bind_rows(
+  plateau_check(models[1], "CONC_CIBISATAMAB_NM"),
+  plateau_check(models[2], "CONC_CIBISATAMAB_NM"),
+  plateau_check(models[3], "CONC_CEACAM5TCB_NM"),
+  plateau_check(models[4], "CONC_CEACAM5TCB_NM")
+) |>
+  dplyr::mutate(abs_diff = abs(simulated - closed_form))
+
+knitr::kable(
+  plateau |> dplyr::select(scenario, conc_nM, closed_form, simulated, abs_diff),
+  digits = 3,
+  caption = "Simulated tumor plateau vs. the closed form K(1 - kel/kg)."
+)
+
+stopifnot(all(plateau$abs_diff < 0.1))
+```
+
+The head-to-head potency ordering reported by the paper is reproduced by the
+`EC50` values themselves: against the CEA-high MKN45 line the high-affinity
+CEACAM5-TCB is the most potent (`EC50 = 2.1` pM) and against the CEA-low CX1 line
+the low-affinity cibisatamab is the least potent (`EC50 = 2400` pM).
+
+# Assumptions and deviations
+
+- **Initial tumor-cell concentration `Tumor(0)` is maintainer-derived.** It is
+  not reported in Eq. 8, the Methods, or Table S1. The nominal seeding density
+  (30,000 cells / 200 uL = 150 cells/uL) is on a different scale from the FACS
+  cell counts in Figure S4 and MOESM2 (observed counts are 15-65 cells/uL at
+  24 h). The maintainers back-derived `Tumor(0)` for each scenario by fitting
+  only that one value -- with the Table S1 kinetics held fixed -- to the paper's
+  own supplementary FACS counts (MOESM2) at 24, 48, 72 and 168 h (the 96 h point
+  was excluded as the noisiest), reproducing all four panels of Figure S4. The
+  derived values are 1.03 (Cibi/CX1), 5.68 (Cibi/MKN45), 0.80 (CEACAM5/CX1) and
+  5.81 (CEACAM5/MKN45) cells/uL.
+- **Logistic growth term corrected.** The printed Eq. 8 drops the `* Tumor`
+  factor on the growth term `kg(1 - Tumor/K)`. The Table S1 units and the Figure
+  S4 plateaus (`K` for the drug-free arm, `K(1 - k3/kg)` for treated arms)
+  confirm standard logistic growth; the maintainers implement
+  `kg * Tumor * (1 - Tumor/K)`.
+- **No residual error or IIV encoded.** The paper states a combined error model
+  was used and the random-effect standard errors were fixed to 10% during
+  fitting, but the combined-error coefficients and the random-effect magnitudes
+  are not reported in the main text, Table S1, or any of the five supplementary
+  files. The models are therefore packaged as the deterministic typical-value
+  fits, which is sufficient to reproduce the published time courses and
+  potencies.
+- **Head-to-head affinity variant.** CEACAM5-TCB is a higher-affinity anti-CEA
+  (CEACAM5) T-cell bispecific tested against cibisatamab. It is registered as its
+  own applied-concentration covariate (`CONC_CEACAM5TCB_NM`) rather than reusing
+  cibisatamab's.
+- No correction notice for this article was found on PubMed or CrossRef as of
+  2026-12-24.
