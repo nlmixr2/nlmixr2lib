@@ -1,0 +1,393 @@
+---
+title: "Dose-schedule drivers of neutropenia (Patel 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dose-schedule drivers of neutropenia (Patel 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Patel 2014 is a systems-pharmacology study of **why the schedule of a
+cytotoxic drug, not just its total dose, drives the severity of
+neutropenia**. The authors coupled published population PK models for three
+chemotherapeutics to the Friberg 2002 semi-mechanistic myelosuppression model,
+simulated the absolute neutrophil count (ANC) under many dose schedules at a
+fixed total dose, and showed that the nadir is predicted not by `Cmax` or total
+`AUC` but by the maximum of a short-window **moving-average concentration**. The
+finding was then confirmed in a rat experiment with the PLK inhibitor TAK-960.
+
+The package reproduces the paper as four models, all contributing to this
+article:
+
+* `Patel_2014_docetaxel`  -  docetaxel 3-compartment PK + Friberg PD (inhibitory
+  Emax effect).
+* `Patel_2014_topotecan`  -  topotecan 2-compartment PK + Friberg PD (linear
+  effect).
+* `Patel_2014_etoposide`  -  etoposide 2-compartment PK + Friberg PD (inhibitory
+  Emax effect; the strongly nonlinear case).
+* `Patel_2014_tak960_rat`  -  preclinical rat 1-compartment oral PK for TAK-960.
+
+* Citation: `r rxode2::rxode(readModelDb("Patel_2014_docetaxel"))$reference`
+* Article: <https://doi.org/10.1371/journal.pone.0109892> (PMCID: PMC4215876, open access)
+
+```{r load-models}
+doc <- readModelDb("Patel_2014_docetaxel") |> rxode2::zeroRe()
+top <- readModelDb("Patel_2014_topotecan") |> rxode2::zeroRe()
+eto <- readModelDb("Patel_2014_etoposide") |> rxode2::zeroRe()
+rat <- readModelDb("Patel_2014_tak960_rat") |> rxode2::zeroRe()
+```
+
+# Population
+
+The three human models are **simulation models**, not fits to a new cohort. The
+Friberg PD parameters are taken from Friberg et al. 2006 (docetaxel, etoposide)
+and Kloft et al. 2006 (topotecan), and the PK parameters from the cited
+literature popPK models (Table S1). Population simulations in the paper used
+1000 virtual patients with inter-individual variability on baseline ANC
+(`Circ0`), mean transit time (`MTT`) and the drug-effect parameters; the
+variance magnitudes are not reported in this paper, so the packaged models are
+typical-value only.
+
+The rat model was fitted (Phoenix) to plasma TAK-960 from male Sprague-Dawley
+rats (8-10 weeks) given single oral 7 and 14 mg/kg doses.
+
+Each model's metadata is available via `readModelDb("<model>")()$population`.
+
+# Source trace
+
+Pharmacodynamics  -  Friberg model, Table 2 (per drug):
+
+| Parameter | Docetaxel | Topotecan | Etoposide | Source |
+|-----------|-----------|-----------|-----------|--------|
+| `Circ0` (10^9/L) | 5.05 | 5.02 | 5.45 | Table 2 |
+| `MTT` (h) | 88.7 | 137 | 135 | Table 2 |
+| `gamma` | 0.161 | 0.101 | 0.174 | Table 2 |
+| Effect form | Imax=83.9, IC50=7.17 uM | Slope=60.8 uM^-1 | Imax=1.57, IC50=5.2 uM | Table 2 |
+
+Pharmacokinetics  -  Table S1:
+
+| Parameter | Docetaxel (3-cmt) | Topotecan (2-cmt) | Etoposide (2-cmt) | Source |
+|-----------|-------------------|-------------------|-------------------|--------|
+| `CL` (L/h) | 39.5 | 25.48 | 1.14 | Table S1 |
+| `Vc` (L) | 11.1 | 39.9 | 6 | Table S1 |
+| `Q`/`Q2` (L/h) | 8.76 / 31.3 | 49.9 | 0.84 (= K12 x Vc) | Table S1 |
+| `Vp`/`Vp2` (L) | 15.4 / 2340 | 44.5 | 14 (= Q / K21) | Table S1 |
+
+Etoposide was reported with micro-rate constants K12 = 0.14 1/h and
+K21 = 0.06 1/h; these are re-expressed as the canonical `Q` and `Vp` above.
+
+Rat TAK-960 PK  -  Figure S4C: `Ka` = 0.17 1/h, `Vc/F` = 8167.19 mL/kg,
+`Ke` = 0.29 1/h (so `CL/F` = Ke x Vc/F).
+
+Model structure (Figure 1a, Methods S1): proliferating pool `prol`, three
+transit compartments `transit1..3`, circulating pool `circ`, with
+`ktr = 4 / MTT`, feedback `(Circ0/circ)^gamma`, and
+`d/dt(prol) = ktr*prol*(1 - Edrug)*(Circ0/circ)^gamma - ktr*prol`.
+
+# Dimensional check
+
+Concentrations enter the drug effect in **uM**, matching the units of `IC50`
+(uM) and `Slope` (uM^-1): the PK amounts are carried in umol and divided by the
+central volume in L, so `Cc = central/vc` is umol/L = uM. `ktr = 4/MTT` has
+units 1/h (MTT in h), so every maturation flux `ktr * state` is
+(10^9 cells/L)/h, matching `d/dt(circ)`. The feedback term and `Edrug` are
+dimensionless.
+
+# Steady-state check
+
+With no drug, each model must hold ANC at its reported baseline `Circ0`
+indefinitely.
+
+```{r steady-state}
+grid84 <- seq(0, 84 * 24, by = 24) # 84 days in hours
+ss <- function(mod, circ0) {
+  ev <- et(amt = 0, cmt = "central", time = 0) |> et(grid84)
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  stopifnot(all(abs(s$ANC - circ0) < 1e-6))
+  range(s$ANC)
+}
+ss(doc, 5.05)
+ss(top, 5.02)
+ss(eto, 5.45)
+```
+
+All three models hold exactly at baseline.
+
+# Perturbation and recovery
+
+A single docetaxel dose must drop the ANC to a nadir and then let the feedback
+pull it back toward baseline.
+
+```{r perturb}
+# 100 mg/m^2 ~ 180 mg; 180 mg / 807.9 g/mol = 223 umol (docetaxel molar mass).
+ev1 <- et(amt = 223, cmt = "central", time = 0) |> et(seq(0, 60 * 24, by = 6))
+s1 <- rxode2::rxSolve(doc, ev1, returnType = "data.frame")
+nadir <- min(s1$ANC)
+t_nadir <- s1$time[which.min(s1$ANC)] / 24
+recov <- tail(s1$ANC, 1)
+stopifnot(
+  nadir < 5.05, # ANC falls below baseline
+  t_nadir > 3 & t_nadir < 20, # nadir within ~ 1-3 weeks, consistent with MTT
+  recov > 0.95 * 5.05 # recovers to near baseline by day 60
+)
+c(nadir = nadir, day_of_nadir = t_nadir, recovered = recov)
+
+ggplot(s1, aes(time / 24, ANC)) +
+  geom_line(color = "firebrick") +
+  geom_hline(yintercept = 5.05, linetype = 2) +
+  labs(
+    x = "Time (days)", y = "ANC (10^9/L)",
+    title = "Docetaxel: single-dose neutrophil nadir and recovery",
+    caption = "Reproduces the single-dose ANC dynamics underlying Figure 1b of Patel 2014."
+  )
+```
+
+# Schedule dependence at a fixed total dose (Figures 1b, 2)
+
+The paper's central claim: for a **fixed total dose**, fractionating it into
+frequent small doses produces a **shallower** (less severe) nadir than a few
+large doses. We redistribute the same total docetaxel dose across several
+days-on/days-off schedules over 84 days and compare the ANC nadir.
+
+```{r schedule-helper}
+total_umol <- 4 * 223 # ~ 100 mg/m^2 every 3 weeks over 84 days (4 cycles)
+obs_grid <- seq(0, 84 * 24, by = 6)
+
+# One schedule: `days_on` consecutive daily doses, repeated every `period` days,
+# over 84 days, with `total_umol` split evenly across all doses.
+simulate_schedule <- function(mod, days_on, period, total = total_umol) {
+  cycle_starts <- seq(0, 84 - 1, by = period)
+  dose_days <- unlist(lapply(cycle_starts, function(s) s + seq_len(days_on) - 1))
+  dose_days <- dose_days[dose_days < 84]
+  per_dose <- total / length(dose_days)
+  ev <- et(amt = per_dose, cmt = "central", time = dose_days * 24) |> et(obs_grid)
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  s[, c("time", "Cc", "ANC")]
+}
+
+schedules <- tibble::tribble(
+  ~label,         ~days_on, ~period,
+  "QD (28 on)",   28,       28,
+  "7 on / 21 off", 7,       28,
+  "4 on / 18 off", 4,       22,
+  "1 on / 9 off",  1,       10,
+  "4 on / 24 off", 4,       28,
+  "1 on / 27 off", 1,       28
+)
+
+sched_sims <- schedules |>
+  rowwise() |>
+  mutate(sim = list(simulate_schedule(doc, days_on, period))) |>
+  ungroup()
+
+nadirs <- sched_sims |>
+  mutate(nadir = vapply(sim, function(d) min(d$ANC), numeric(1))) |>
+  select(label, days_on, period, nadir)
+nadirs
+```
+
+```{r schedule-check}
+qd_nadir <- nadirs$nadir[nadirs$label == "QD (28 on)"]
+punctuated_nadir <- nadirs$nadir[nadirs$label == "1 on / 27 off"]
+# Continuous (daily) dosing is the least severe; a single large dose per cycle
+# is the most severe. Deterministic typical-value solves, so a strict ordering
+# is appropriate here.
+stopifnot(qd_nadir > punctuated_nadir)
+c(QD = qd_nadir, punctuated = punctuated_nadir)
+```
+
+```{r schedule-figure}
+sched_sims |>
+  select(label, sim) |>
+  tidyr::unnest(sim) |>
+  ggplot(aes(time / 24, ANC, color = label)) +
+  geom_line() +
+  geom_hline(yintercept = 5.05, linetype = 2) +
+  labs(
+    x = "Time (days)", y = "ANC (10^9/L)", color = "Schedule",
+    title = "Docetaxel ANC by schedule at a fixed total dose",
+    caption = "Reproduces the schedule dependence in Figures 1b and 2 of Patel 2014."
+  )
+```
+
+# The moving-average concentration predicts the nadir (Figure 3)
+
+The paper shows that the **maximum of the 16-day moving-average concentration**,
+`max(Cavg,16day)`, predicts the docetaxel ANC nadir across schedules far better
+than `Cmax` or total `AUC` (Figure 3c). Equation 1 defines the moving average
+over a window `ndays` as the integral of the concentration over the preceding
+window divided by the window length, with pre-treatment concentrations taken as
+zero. We evaluate it across a dense grid of days-on/days-off schedules (the
+layout of the Figure 2 heat maps) at a fixed total dose.
+
+```{r moving-average}
+# Maximum of the n-day moving-average concentration from a profile sampled on a
+# regular grid (Eq. 1): the integral over a fixed window of length `ndays`,
+# zero-padded before treatment, divided by the window length.
+dt_grid <- 6 # hours between obs_grid points
+max_moving_avg <- function(time, conc, ndays) {
+  win <- ndays * 24
+  vapply(time, function(t) {
+    sel <- time > (t - win) & time <= t
+    sum(conc[sel]) * dt_grid / win
+  }, numeric(1)) |> max()
+}
+
+# Dense schedule grid: days_on consecutive daily doses per period, 84 days.
+sched_grid <- expand.grid(days_on = c(1, 2, 4, 7, 14, 21, 28),
+                          period = c(7, 10, 14, 21, 28))
+sched_grid <- sched_grid[sched_grid$days_on <= sched_grid$period, ]
+
+grid_sims <- lapply(seq_len(nrow(sched_grid)), function(i) {
+  simulate_schedule(doc, sched_grid$days_on[i], sched_grid$period[i])
+})
+ma_tbl <- sched_grid |>
+  mutate(
+    nadir = vapply(grid_sims, function(d) min(d$ANC), numeric(1)),
+    cmax = vapply(grid_sims, function(d) max(d$Cc), numeric(1)),
+    cavg16 = vapply(grid_sims, function(d) max_moving_avg(d$time, d$Cc, 16), numeric(1))
+  ) |>
+  select(days_on, period, nadir, cmax, cavg16)
+
+r_cavg <- cor(ma_tbl$nadir, ma_tbl$cavg16)
+r_cmax <- cor(ma_tbl$nadir, ma_tbl$cmax)
+# max(Cavg,16day) is negatively correlated with the nadir (deeper nadir = higher
+# moving-average exposure) and predicts it more strongly than Cmax -- the paper's
+# central comparison. Deterministic typical-value solves over this grid give
+# r ~ -0.70 (R^2 ~ 0.50) for the moving average vs r ~ -0.34 for Cmax; the
+# paper's R^2 = 0.86 reflects the population-median nadir over 1000 patients
+# pooled across two total-dose levels, which the typical-value model does not
+# reproduce. Bounds set inside the observed values.
+stopifnot(
+  r_cavg < -0.5,
+  abs(r_cavg) > abs(r_cmax)
+)
+c(r_nadir_vs_cavg16 = r_cavg, r_nadir_vs_cmax = r_cmax,
+  n_schedules = nrow(ma_tbl))
+```
+
+```{r moving-average-figure}
+ggplot(ma_tbl, aes(cavg16, nadir)) +
+  geom_point(size = 2.5, color = "steelblue", alpha = 0.8) +
+  geom_smooth(method = "lm", se = FALSE, color = "grey40", linetype = 2) +
+  labs(
+    x = "max(Cavg, 16 day) (uM)", y = "ANC nadir (10^9/L)",
+    title = "Moving-average concentration predicts the docetaxel ANC nadir",
+    caption = "Reproduces Figure 3c of Patel 2014 (deeper nadir at higher moving-average exposure)."
+  )
+```
+
+# Rat TAK-960 PK and NCA (Figure S4, Table S2)
+
+The rat model reproduces the single-dose exposure metrics the paper reports in
+Table S2. We simulate the 7 and 14 mg/kg single oral doses and compare Cmax and
+AUC against the published values via PKNCA. Concentrations are converted to
+ng/mL (1 mg/L = 1000 ng/mL) to match the paper's units.
+
+```{r rat-sim}
+rat_grid <- sort(unique(c(seq(0, 24, by = 0.1), seq(24, 24 * 14, by = 1))))
+rat_events <- dplyr::bind_rows(
+  tibble(id = 1L, time = 0, amt = 7, evid = 1, cmt = "depot", arm = "7 mg/kg"),
+  tibble(id = 2L, time = 0, amt = 14, evid = 1, cmt = "depot", arm = "14 mg/kg")
+)
+rat_obs <- tidyr::expand_grid(
+  id = c(1L, 2L), time = rat_grid, amt = 0, evid = 0, cmt = "central"
+) |>
+  mutate(arm = ifelse(id == 1L, "7 mg/kg", "14 mg/kg"))
+rat_ev <- dplyr::bind_rows(rat_events, rat_obs) |> arrange(id, time, dplyr::desc(evid))
+
+rat_sim <- rxode2::rxSolve(rat, rat_ev, keep = "arm") |>
+  as.data.frame() |>
+  mutate(Cc_ngml = Cc * 1000)
+
+ggplot(rat_sim, aes(time, Cc_ngml, color = arm)) +
+  geom_line() +
+  coord_cartesian(xlim = c(0, 24)) +
+  labs(
+    x = "Time (h)", y = "Plasma TAK-960 (ng/mL)", color = "Dose",
+    title = "Rat TAK-960 single-dose PK",
+    caption = "Reproduces Figure S4A of Patel 2014 (tmax near 4 h)."
+  )
+```
+
+```{r rat-nca}
+sim_nca <- rat_sim |>
+  dplyr::filter(!is.na(Cc_ngml)) |>
+  dplyr::transmute(id, time, Cc = Cc_ngml, arm)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, arm) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, arm, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, arm, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | arm + id)
+dose_df <- rat_events |> dplyr::select(id, time, amt, arm)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Table S2 (single-dose schedules): AUC in ng*h/mL, Cmax in ng/mL.
+published <- tibble::tribble(
+  ~arm,        ~cmax,    ~aucinf.obs,
+  "7 mg/kg",   238.508,  2945.281,
+  "14 mg/kg",  477.015,  5890.559
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "arm",
+  units = c(cmax = "ng/mL", aucinf.obs = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Rat TAK-960: simulated vs. Table S2. * differs by >20%.")
+```
+
+The simulated Cmax and AUC match Table S2 to within a few percent (AUC follows
+Dose / (CL/F) exactly), confirming the rat PK transcription.
+
+# Assumptions and deviations
+
+- **Inter-individual variability is not encoded.** The paper simulated 1000
+  virtual patients with IIV on `Circ0`, `MTT` and the drug-effect parameters,
+  but the variance magnitudes are not reported in this paper (they come from
+  Friberg et al. 2006 and Kloft et al. 2006, which are not reproduced here). The
+  packaged human models are therefore typical-value only, and the validations
+  above are deterministic typical-value solves rather than population medians.
+- **No residual error is reported** for the simulation models; each carries a
+  small fixed placeholder proportional residual purely so rxode2 accepts the
+  observation declaration. It is zeroed with `rxode2::zeroRe()` for all
+  simulations in this article.
+- **Concentration units.** The drug effect uses concentrations in uM to match
+  the `IC50` (uM) and `Slope` (uM^-1) reported in Table 2, so amounts are
+  carried in umol. Converting a mg dose uses the molar masses docetaxel
+  807.9, topotecan (free base) 421.45 and etoposide 588.6 g/mol; these are
+  standard molar masses, not values from the paper.
+- **Etoposide PK parameterization.** Table S1 reports etoposide with the
+  micro-rate constants K12 = 0.14 1/h and K21 = 0.06 1/h; the maintainers
+  re-expressed them as the canonical `Q` = K12 x Vc = 0.84 L/h and
+  `Vp` = Q / K21 = 14 L, which is algebraically identical.
+- **Rat variability.** Figure S4C reports CV% for Ka, V and Ke. With only three
+  rats and the values printed in a single parameter table, the maintainers read
+  these as estimate precision (RSE), not between-rat variability, and did not
+  encode them as IIV.
+- **Absolute concentrations in Figure 1b** are not reproduced quantitatively:
+  the figure's plasma axis reflects a differently scaled simulation dose, and
+  the paper does not report the exact per-subject mg doses or body-surface area
+  used. The schedule dependence of the nadir (the paper's conclusion) is
+  reproduced instead, which is robust to the absolute dose.
+- **No correction notice** for Patel 2014 was found as of 2026-12-24.
+```

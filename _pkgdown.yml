@@ -2930,6 +2930,8 @@ navbar:
         href: articles/Krishnan_2021_docetaxel.html
       - text: "Docetaxel (Ozawa 2007)"
         href: articles/Ozawa_2007_docetaxel.html
+      - text: "Docetaxel (Patel 2014)"
+        href: articles/Patel_2014_neutropenia_schedule.html
       - text: "Docetaxel (Puisset 2007)"
         href: articles/Puisset_2007_docetaxel.html
       - text: "Docetaxel (Rietveld 2025)"
@@ -3786,6 +3788,8 @@ navbar:
         href: articles/Hoch_2014_etirinotecanPegol.html
       - text: "Etoposide (Freyer 2000)"
         href: articles/Freyer_2000_AVI_regimen.html
+      - text: "Etoposide (Patel 2014)"
+        href: articles/Patel_2014_neutropenia_schedule.html
       - text: "Etoposide (Toffoli 2001)"
         href: articles/Toffoli_2001_etoposide.html
       - text: "Etranacogene (Li 2026)"
@@ -9908,6 +9912,8 @@ navbar:
         href: articles/Saravanakumar_2026_tak_500.html
       - text: "Tak 500 human (Saravanakumar 2026)"
         href: articles/Saravanakumar_2026_tak_500.html
+      - text: "Tak960 rat (Patel 2014)"
+        href: articles/Patel_2014_neutropenia_schedule.html
       - text: "Talazoparib enzalutamide (Hadigol 2026)"
         href: articles/Hadigol_2026_talazoparib_enzalutamide.html
       - text: "TaldefgrobepAlfa qsp (Nguyen 2020)"
@@ -10396,6 +10402,8 @@ navbar:
         href: articles/Smania_2016_topiramate.html
       - text: "Topotecan (Leger 2004)"
         href: articles/Leger_2004_topotecan.html
+      - text: "Topotecan (Patel 2014)"
+        href: articles/Patel_2014_neutropenia_schedule.html
       - text: "Topotecan (Roberts 2016)"
         href: articles/Roberts_2016_topotecan.html
       - text: "Topotecan mouse pbpk (Saleh 2023)"
@@ -13892,6 +13900,7 @@ articles:
   - articles/Passey_2011_tacrolimus
   - articles/Pastuszak_2021_testosteroneUndecanoate
   - articles/Patel_2011_fluconazole
+  - articles/Patel_2014_neutropenia_schedule
   - articles/Patel_2015_oseltamivir
   - articles/Patel_2017_selumetinib
   - articles/Patel_2020_sapanisertib
