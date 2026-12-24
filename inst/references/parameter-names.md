@@ -1158,6 +1158,14 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `BravoPadros_2026_odronextamab.R` (founding example; `lvmax_exp_finf = log(0.262)`, so the target-mediated Vmax of odronextamab falls to 26% of baseline, with fractional covariate effects -0.133 for follicular lymphoma and -0.292 for other B-NHL histologies applied as `(1 + e)`).
 - **Notes:** The multiplicative counterpart of the signed `_exp_famp` role (`finf = 1 + famp`). Use `_exp_finf` when the source estimates the asymptote as a positive ratio on the log scale with multiplicative covariate effects, which `_exp_famp` cannot carry without re-parameterising the published estimates; use `_exp_famp` when the source estimates a signed fractional change. Unlike `lvmax_exp_kdes` alone (Ferl 2018), where Vmax decays to zero, this form keeps a non-zero asymptote while still leaving the bare `vmax` as the value at t = 0. The stem transposes to other parameters (`lcl_exp_finf`) by the same rule.
 
+### lvmax_exp_inf (**canonical log-transformed asymptote of a time-varying Michaelis-Menten Vmax**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale value that a time-varying Michaelis-Menten maximum elimination velocity approaches as t -> infinity, in the form `vmax(t) = vmax_exp_inf + (vmax - vmax_exp_inf) * exp(-vmax_exp_kdes * t)`, with the bare `vmax` the value at t = 0 (same units as `vmax`).
+- **Source aliases:**
+  - `Vm,inf` -- Theodore 2026 Table 3 ('Final maximal velocity of the non-linear elimination') and Methods (`Vm(t) = Vm,inf + (Vm,0 - Vm,inf) exp(-vk t)`).
+- **Example models:** `Theodore_2026_10E8iMab_plwoh.R` (founding example; `lvmax_exp_inf = log(19.95)` ug/mL/day, the CD4-mediated elimination velocity of the anti-CD4 bispecific antibody 10E8.4/iMab falling from Vm,0 = 104.99 at a rate vk = 11.49/day in adults living without HIV).
+- **Notes:** The Vmax member of the absolute-asymptote `_exp_inf` role, alongside `cl_exp_inf` and `fdepot_exp_inf`. Use it when the source estimates the asymptote itself as a typical value; use [[lvmax_exp_finf]] when it estimates the asymptote-to-baseline ratio. The two are not interchangeable re-encodings: each keeps the source's estimate and RSE one-to-one in `ini()`. Bare form `vmax_exp_inf`.
+
 ### lcl_exp_finf (**canonical log-transformed asymptote-to-baseline ratio of a time-varying clearance**)
 - **Type:** log-transformed-pk
 - **Role:** Log of the fraction of the clearance at t = 0 that remains as t -> infinity, in the form `cl(t) = cl * (cl_exp_finf + (1 - cl_exp_finf) * exp(-cl_exp_kdes * t))`, so `cl(0) = cl` and `cl(inf) = cl * cl_exp_finf` (unitless). The clearance transposition of [[lvmax_exp_finf]], which that entry pre-authorises.
@@ -2202,6 +2210,14 @@ The form is valid only over the time span the source studied.
   - `Rv` -- Bravo Padros 2026.
 - **Example models:** `BravoPadros_2026_odronextamab.R` (`vmax_exp_finf = exp(lvmax_exp_finf) = 0.262` for the DLBCL reference).
 - **Notes:** Bare counterpart of `lvmax_exp_finf`; see that entry for the functional form.
+
+### vmax_exp_inf (**canonical bare asymptote of a time-varying Michaelis-Menten Vmax**)
+- **Type:** bare-pk
+- **Role:** Bare (natural-scale) form of `lvmax_exp_inf`: the value a time-varying Michaelis-Menten Vmax approaches as t -> infinity, `vmax(t) = vmax_exp_inf + (vmax - vmax_exp_inf) * exp(-vmax_exp_kdes * t)` (same units as `vmax`).
+- **Source aliases:**
+  - `Vm,inf` -- Theodore 2026.
+- **Example models:** `Theodore_2026_10E8iMab_plwoh.R` (`vmax_exp_inf = exp(lvmax_exp_inf) = 19.95 ug/mL/day`).
+- **Notes:** Bare counterpart of `lvmax_exp_inf`; see that entry for the functional form.
 
 ### vc_pna_kdes (**canonical bare postnatal-age decay-rate constant of a birth excess in volume**)
 - **Type:** bare-pk

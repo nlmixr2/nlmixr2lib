@@ -26,6 +26,12 @@ navbar:
       text: Specific drug models
       menu:
       # AUTOGEN:specific_drugs:BEGIN
+      - text: "10E8iMab plwh (Theodore 2026)"
+        href: articles/Theodore_2026_10E8iMab.html
+      - text: "10E8iMab plwoh (Theodore 2026)"
+        href: articles/Theodore_2026_10E8iMab.html
+      - text: "10E8iMab viralLoad (Theodore 2026)"
+        href: articles/Theodore_2026_10E8iMab.html
       - text: "3methoxydaidzein rat (Liu 2024)"
         href: articles/Liu_2024_spatholobiCaulis.html
       - text: "5hydroxysaxagliptin rat (Wang 2024)"
@@ -14544,6 +14550,7 @@ articles:
   - articles/Tham_2017_insulin
   - articles/Themans_2019_meropenem
   - articles/Themans_2020_hydroxychloroquine
+  - articles/Theodore_2026_10E8iMab
   - articles/Thiel_2018_cox2_pge2_painrelief
   - articles/Thomaseth_1998_tcdd
   - articles/Thomson_1989_lisinopril
