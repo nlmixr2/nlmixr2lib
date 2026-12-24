@@ -6650,6 +6650,8 @@ navbar:
         href: articles/An_2012_mitoxantrone_pbpk.html
       - text: "Mitoxantrone mouse pbpk (An 2012)"
         href: articles/An_2012_mitoxantrone_pbpk.html
+      - text: "Mitozolomide mouse (Goddard 1985)"
+        href: articles/Goddard_1985_mitozolomide_mouse.html
       - text: "Mizoribine (Honda 2006)"
         href: articles/Honda_2006_mizoribine.html
       - text: "MkAsodnLiposome human pbpk (Bai 2021)"
@@ -12536,6 +12538,7 @@ articles:
   - articles/Glatard_2025_octreotide
   - articles/Glazar_2025_glioma_tgi
   - articles/Glerum_2018_gabapentin
+  - articles/Goddard_1985_mitozolomide_mouse
   - articles/Goel_2016_Sonidegib
   - articles/Goeyvaerts_2026_canagliflozin
   - articles/Goeyvaerts_2026_mosnodenvir
