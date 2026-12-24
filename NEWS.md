@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Daniel 2026 high-purity von Willebrand factor ([doi:10.1182/bloodadvances.2025017898](https://doi.org/10.1182/bloodadvances.2025017898)) -- patients with von Willebrand disease undergoing surgery.
+- Add Kreig 2026 biphasic HIV-1 decay under ART ([doi:10.1128/jvi.01321-25](https://doi.org/10.1128/jvi.01321-25)) -- humanized mice (myeloid-only, T-cell-only and BLT) infected with R5- or X4-tropic HIV-1.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
