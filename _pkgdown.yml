@@ -1180,6 +1180,8 @@ navbar:
         href: articles/Krzyzanski_2021_corticosteroids.html
       - text: "Betamethasone (Schoenmakers 2025)"
         href: articles/Schoenmakers_2025_betamethasone.html
+      - text: "Betamethasone horse (Sullivan 2026)"
+        href: articles/Sullivan_2026_betamethasone_horse.html
       - text: "Bevacizumab (Han 2015)"
         href: articles/Han_2015_bevacizumab.html
       - text: "Bevacizumab (Han 2016)"
@@ -14423,6 +14425,7 @@ articles:
   - articles/Sulaiman_2026_piperacillin_tazobactam
   - articles/Suleiman_2018_risankizumab
   - articles/Suleiman_2019_risankizumab
+  - articles/Sullivan_2026_betamethasone_horse
   - articles/Sun_2021_olanzapine_samidorphan
   - articles/Sun_2023_maribavir
   - articles/Sun_2024_tacrolimus
