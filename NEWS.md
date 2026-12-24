@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Park 2026 Duchenne muscular dystrophy timed-function-test velocity and muscle fat fraction models, six TFT-muscle pairs ([doi:10.1002/psp4.70378](https://doi.org/10.1002/psp4.70378)) -- ambulatory boys with Duchenne muscular dystrophy.
+- Add Li 2026 quetiapine ([doi:10.2147/DDDT.S626667](https://doi.org/10.2147/DDDT.S626667)) -- Chinese hospitalized psychiatric patients aged 13-86 years.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
