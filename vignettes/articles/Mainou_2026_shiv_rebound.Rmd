@@ -1,0 +1,337 @@
+---
+title: "SHIV acute infection and viral rebound (Mainou 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SHIV acute infection and viral rebound (Mainou 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Mainou_2026_shiv_rebound_qsp")()$reference`
+* Description: `r readModelDb("Mainou_2026_shiv_rebound_qsp")()$description`
+* Article: [Viruses 18(10):1076](https://doi.org/10.3390/v18101076)
+* Supplement: <https://www.mdpi.com/article/10.3390/v18101076/s1>
+
+Mainou 2026 fits the **standard within-host viral-dynamics model**
+(target-cell-limited) in a nonlinear mixed-effects framework to plasma
+viral-load measurements from ten postnatally SHIV-infected, ART-treated infant
+rhesus macaques, contrasting **acute infection** (pre-ART) with **post-ATI
+viral rebound** in the same animals. The paper does not select a single best
+model: it analyses an ensemble of 13 comparably-supported parameterizations,
+all sharing the identical three-ODE backbone, that differ only in which
+parameters carry the acute-vs-rebound covariate. The packaged model reproduces
+the author's fully-reported worked example (main-text Table 2 = Supplementary
+Figure S2 = ensemble model code **111AC1**), in which the composite production
+term `pT0` and the mass-action infectivity `beta` each shift between the two
+infection phases and the random effects of the clearance `c` and `log10(beta)`
+are correlated.
+
+# Population
+
+The study followed 30 infant Indian rhesus macaques (*Macaca mulatta*) orally
+challenged with SHIV.C.CH505.375H.dCT at 4-5 weeks of age. The modelling
+analysis uses the "Late ART" arm (n = 10), the only arm with enough acute-phase
+longitudinal viral-load data for the comparison: ART (subcutaneous
+dolutegravir + tenofovir + emtricitabine) started 8 weeks post-infection and
+continued at least 52 weeks, followed by analytic treatment interruption (ATI)
+and monitoring to a common endpoint of 168 days post-ATI. Plasma viral load was
+measured weekly before ART (acute phase) and twice weekly after ATI (rebound
+phase); the assay limit of detection was 60 copies/mL, and values below it were
+treated as censored in the fit (Mainou 2026 Methods 2.1, Figure 1).
+
+The same information is available programmatically via
+`readModelDb("Mainou_2026_shiv_rebound_qsp")()$population`.
+
+# The model
+
+Target cells `T`, infected cells `I` and free virus `V` follow the standard
+viral-dynamics system (Mainou 2026 Methods 2.2, Figure 2):
+
+```
+dT/dt = lambda - d*T - beta*T*V
+dI/dt = beta*T*V - delta*I
+dV/dt = p*I - c*V
+```
+
+Mainou 2026 rescales `T` and `I` by the initial target-cell number `T0`
+(so `target(0) = 1`), assumes pre-infection equilibrium `lambda = d*T0`, and
+fixes the target-cell death rate `d = 0.01/day`. The viral production rate `p`
+and `T0` are structurally unidentifiable, so only the composite `pT0 = p*T0` is
+estimated. Five parameters are estimated by fitting plasma viral load: the
+mass-action infectivity `beta`, the infected-cell death rate `delta`, the
+composite `pT0`, the virion clearance rate `c` (fixed at the population level to
+3, 6 or 12/day across the ensemble; 3/day in the packaged model, with
+between-subject variability retained), and `tstart`, the onset of exponential
+viral growth. Infection stage enters as the binary covariate `REBOUND`
+(0 = acute, 1 = post-ATI rebound) acting additively on `log10(pT0)` and
+`log10(beta)`.
+
+After rescaling, the packaged `model()` block is:
+
+```
+d/dt(target)   = d_target*(1 - target) - beta*target*virus
+d/dt(infected) = beta*target*virus - delta*infected
+d/dt(virus)    = pT0*infected - c*virus
+```
+
+with `target(0) = 1`, `infected(0) = 0`, `virus(0) = virus0` and the dynamics
+gated to begin at `tstart`. The observation is
+`log10_viral_load = log10(virus)` with a constant (additive) residual error on
+the log10 scale.
+
+# Source trace
+
+The per-parameter origin is recorded next to each `ini()` entry in
+`inst/modeldb/therapeuticArea/Mainou_2026_shiv_rebound_qsp.R`. Values are the
+population estimates of ensemble model 111AC1 (Supplementary Table S7),
+consistent with the rounded main-text Table 2.
+
+| Parameter | Value | Scale / distribution | Source |
+|-----------|-------|----------------------|--------|
+| `ldelta` (delta) | 0.17 /day | log-normal, SD(log) 0.867 | Table S7 (111AC1), Table 2 |
+| `log10pt0` | 6.416 | Normal, SD 0.21 | Table S7 (111AC1), Table 2 |
+| `rebound_log10pt0` | -2.107 | additive on log10(pT0) | Table S7 (111AC1), Table 2 (-2.1) |
+| `lc` (c) | 3 /day (fixed pop) | log-normal BSV, SD(log) 1.909 | Methods 2.3; Table S7 (111AC1) |
+| `log10beta` | -4.946 | Normal, SD 0.469 | Table S7 (111AC1), Table 2 (-4.94) |
+| `rebound_log10beta` | 1.185 | additive on log10(beta) | Table S7 (111AC1), Table 2 (1.18) |
+| `ltstart` (tstart) | 3.114 day | log-normal, SD(log) 0.799 | Table S7 (111AC1), Table 2 (3.11) |
+| `ld_target` (d) | 0.01 /day (fixed) | - | Methods 2.2 (Stafford 2000) |
+| correlation c-log10(beta) | 0.922 | random-effect correlation | Table S7 (111AC1), Table 2 (0.92) |
+| `addSd` (a) | 0.59 | additive, log10 scale | Table S7 (111AC1), Table 2 (0.58) |
+| `virus0` | 1 copy/mL | fixed seed (non-identifiable) | maintainers' convention; see Errata |
+
+Dimensional note: because `target` and `infected` are rescaled by `T0` (and so
+are dimensionless), `beta` multiplies the dimensionless `target` by `virus`
+(copies/mL); `pT0` carries the production of `virus` (copies/mL/day) per unit
+rescaled infected cell. This matches the paper's rescaled formulation; the
+Table 1 unit labels (`beta` mL/day, `pT0` day^-1) are for the unscaled model.
+
+# Typical-value dynamics: acute vs rebound
+
+The deterministic (typical-value) trajectory is reproducible across machines
+and `rxode2` versions, so the structural checks below are asserted on it.
+
+```{r typical}
+mod <- readModelDb("Mainou_2026_shiv_rebound_qsp")
+mod_typ <- rxode2::zeroRe(mod)
+
+grid <- rxode2::et(seq(0, 45, by = 0.1))
+sim_typ <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(mod_typ, grid, params = c(REBOUND = 0))) |>
+    dplyr::mutate(phase = "Acute infection"),
+  as.data.frame(rxode2::rxSolve(mod_typ, grid, params = c(REBOUND = 1))) |>
+    dplyr::mutate(phase = "Viral rebound")
+)
+
+ggplot(sim_typ, aes(time, log10_viral_load, colour = phase)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = log10(60), linetype = "dashed") +
+  labs(
+    x = "Time since growth onset (days)",
+    y = "log10 viral load (copies/mL)",
+    colour = NULL,
+    title = "Typical-value SHIV dynamics: acute infection vs viral rebound",
+    caption = "Dashed line: assay limit of detection, 60 copies/mL. Reproduces the contrast of Mainou 2026 Figure 1."
+  ) +
+  theme(legend.position = "top")
+```
+
+```{r typical-summary}
+peaks <- sim_typ |>
+  group_by(phase) |>
+  summarise(
+    peak_log10 = max(log10_viral_load),
+    t_peak = time[which.max(log10_viral_load)],
+    min_target = min(target),
+    .groups = "drop"
+  )
+knitr::kable(peaks, digits = 2, caption = "Typical-value peak viral load, time to peak and minimum target-cell fraction.")
+```
+
+Mainou 2026's central finding is that viral rebound is governed by a markedly
+**lower** composite production term `pT0` (a universal ~2 log10 decrease across
+all 13 selected models; Figure 6A) alongside an **increased** infectivity
+`beta` (Figure 6B). In the packaged model the acute typical-value viral peak
+(~`r round(peaks$peak_log10[peaks$phase == "Acute infection"], 1)` log10
+copies/mL) is far higher than the rebound peak
+(~`r round(peaks$peak_log10[peaks$phase == "Viral rebound"], 1)` log10
+copies/mL), the acute phase depletes target cells far more deeply, and rebound
+growth emerges later -- consistent with the observed acute peaks of 10^6-10^7
+and the lower, more heterogeneous rebound in Figure 1.
+
+```{r typical-checks}
+acute <- peaks[peaks$phase == "Acute infection", ]
+rebound <- peaks[peaks$phase == "Viral rebound", ]
+
+# Structural, version-independent assertions on the deterministic solve.
+stopifnot(
+  # Acute peak within the observed acute band (~10^6-10^7), allowing for the
+  # typical-value central estimate sitting at the lower edge.
+  acute$peak_log10 > 5.3, acute$peak_log10 < 6.6,
+  # Rebound peak much lower, in the observed 10^3-10^4 typical range.
+  rebound$peak_log10 > 2.9, rebound$peak_log10 < 4.3,
+  # Acute viral load peaks well above rebound (the paper's pT0 result).
+  acute$peak_log10 - rebound$peak_log10 > 1.5,
+  # Acute infection depletes target cells more deeply (higher R0).
+  acute$min_target < rebound$min_target,
+  # Rebound growth emerges later than acute growth.
+  rebound$t_peak > acute$t_peak
+)
+```
+
+# Covariate effect and basic reproductive number
+
+The acute-to-rebound parameter shifts and the resulting basic reproductive
+number `R0 = pT0 * beta / (c * delta)` (with `target = 1`) make the direction
+of the dynamics explicit.
+
+```{r r0}
+th <- function(ui) setNames(ui$theta, names(ui$theta))
+ui <- rxode2::rxode2(readModelDb("Mainou_2026_shiv_rebound_qsp"))
+tv <- th(ui)
+
+derive <- function(rb) {
+  pt0 <- 10^(tv[["log10pt0"]] + tv[["rebound_log10pt0"]] * rb)
+  beta <- 10^(tv[["log10beta"]] + tv[["rebound_log10beta"]] * rb)
+  c <- exp(tv[["lc"]])
+  delta <- exp(tv[["ldelta"]])
+  data.frame(
+    phase = ifelse(rb == 0, "Acute infection", "Viral rebound"),
+    pT0 = pt0, beta = beta, R0 = pt0 * beta / (c * delta)
+  )
+}
+r0tab <- rbind(derive(0), derive(1))
+knitr::kable(r0tab, digits = c(0, 0, 7, 1), caption = "Typical-value pT0, beta and basic reproductive number R0 by infection phase.")
+
+stopifnot(
+  # pT0 decreases in rebound (universal finding, Figure 6A).
+  r0tab$pT0[2] < r0tab$pT0[1],
+  # beta increases in rebound (Figure 6B).
+  r0tab$beta[2] > r0tab$beta[1],
+  # Both phases are above the growth threshold R0 > 1 ...
+  all(r0tab$R0 > 1),
+  # ... with a far larger reproductive number in acute infection.
+  r0tab$R0[1] > 5 * r0tab$R0[2]
+)
+```
+
+# Between-subject variability
+
+A virtual cohort illustrates the heterogeneity Mainou 2026 emphasises
+(especially the wide, partly sub-detection rebound distribution). Assertions
+here use robust summaries (medians, quantiles), not extremes, because the
+sampled cohort depends on the `rxode2` build and thread count.
+
+```{r cohort}
+rxode2::rxSetSeed(20261224)
+n_arm <- 150L # <= 200 per arm
+grid2 <- rxode2::et(seq(0, 60, by = 0.5))
+
+cohort <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(mod, grid2, params = c(REBOUND = 0), nSub = n_arm)) |>
+    dplyr::mutate(phase = "Acute infection"),
+  as.data.frame(rxode2::rxSolve(mod, grid2, params = c(REBOUND = 1), nSub = n_arm)) |>
+    dplyr::mutate(phase = "Viral rebound")
+)
+
+peak_by_id <- cohort |>
+  group_by(phase, sim.id) |>
+  summarise(peak = max(log10_viral_load), .groups = "drop")
+
+cohort |>
+  group_by(phase, time) |>
+  summarise(
+    Q10 = quantile(log10_viral_load, 0.10),
+    Q50 = quantile(log10_viral_load, 0.50),
+    Q90 = quantile(log10_viral_load, 0.90),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50, colour = phase, fill = phase)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = log10(60), linetype = "dashed") +
+  labs(
+    x = "Time since growth onset (days)", y = "log10 viral load (copies/mL)",
+    colour = NULL, fill = NULL,
+    title = "Simulated cohort (median and 10-90% band) by infection phase",
+    caption = "Dashed line: limit of detection. n = 150 per phase."
+  ) +
+  theme(legend.position = "top")
+```
+
+```{r cohort-checks}
+med <- peak_by_id |> group_by(phase) |>
+  summarise(med_peak = median(peak), q90 = quantile(peak, 0.9), .groups = "drop")
+knitr::kable(med, digits = 2, caption = "Simulated per-subject peak viral load (median and 90th percentile) by phase.")
+
+acute_med <- med$med_peak[med$phase == "Acute infection"]
+rebound_med <- med$med_peak[med$phase == "Viral rebound"]
+acute_q90 <- med$q90[med$phase == "Acute infection"]
+
+stopifnot(
+  # No solver failures across the cohort.
+  !anyNA(cohort$log10_viral_load),
+  # Median acute peak sits in the observed acute band; its upper tail reaches
+  # the 10^6+ cluster of Figure 1.
+  acute_med > 5, acute_med < 6.6, acute_q90 > 6,
+  # The acute cohort peaks well above the rebound cohort (central finding).
+  acute_med - rebound_med > 1.5
+)
+```
+
+# Assumptions and deviations
+
+- **Ensemble and model choice.** Mainou 2026 deliberately does not select a
+  single best-fit model; it reports an ensemble of 13 comparably-supported
+  parameterizations (Supplementary Table S7) sharing the identical three-ODE
+  backbone and differing only in which parameters carry the acute-vs-rebound
+  covariate. The maintainers packaged the author's fully-reported worked
+  example (main-text Table 2 = Supplementary Figure S2 = ensemble code 111AC1),
+  in which `log10(pT0)` and `log10(beta)` carry the covariate, `c` is fixed to
+  3/day, and the random effects of `c` and `log10(beta)` are correlated. Other
+  ensemble members (e.g. the lowest-AIC 324AC1, with `c` fixed to 12/day and
+  the covariate also on `tstart`) fit comparably; the structural dynamics are
+  identical.
+- **Parameter values.** Taken from Supplementary Table S7 (model 111AC1), which
+  reports more significant figures than the rounded main-text Table 2; the two
+  agree. The constant error-model value is `a = 0.59` in Table S7 (`0.58` in
+  the rounded Table 2).
+- **Viral seed `virus0`.** The initial viral inoculum at growth onset is not
+  reported. Because the standard viral-dynamics model is linear during the
+  growth phase, the seed and `tstart` trade off exactly: changing the seed only
+  shifts the absolute onset time, which `tstart` absorbs, and it does not change
+  the viral peak (set by target-cell depletion) or the growth and decline
+  rates. The maintainers fixed `virus0 = 1 copy/mL` (a single-copy convention,
+  far below the 60 copies/mL assay limit of detection). Absolute onset timing is
+  therefore illustrative; the validated quantities (peak magnitude and ordering,
+  parameter-shift direction, reproductive number) are seed-independent.
+- **Onset gating.** `tstart` is implemented by gating the ODE right-hand side
+  with `(t >= tstart)` so exponential growth begins at the onset time, matching
+  the paper's interpretation of `tstart` as the onset of exponential viral
+  growth. Before `tstart` the system is held at its pre-growth seed.
+- **`REBOUND` covariate.** The acute-vs-rebound infection stage is documented as
+  a paper-specific covariate rather than added to the canonical covariate
+  register: it indexes the infection epoch within the same animal, not a
+  subject-level demographic. `checkModelConventions()` emits an advisory warning
+  for it.
+- **No PKNCA.** This is a mechanistic within-host viral-dynamics model with no
+  dose and no absorption-distribution-elimination profile, so NCA is not an
+  appropriate validation target. Validation uses the deterministic peak /
+  ordering / reproductive-number structural checks and a cohort heterogeneity
+  check against the observed Figure 1 viral-load ranges.
+- **Censoring.** Mainou 2026 treated viral loads below 60 copies/mL as censored
+  during estimation. The packaged model simulates the continuous latent viral
+  load; the detection limit is drawn only as a reference line.
+- **Erratum check.** No correction notice for this article was found as of
+  2026-12-24.

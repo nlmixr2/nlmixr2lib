@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lim 2026 osimertinib and AZ5104 ([doi:10.3390/pharmaceutics18101332](https://doi.org/10.3390/pharmaceutics18101332)) -- virtual adults with EGFR-mutation-positive NSCLC pooled from four published popPK models.
+- Add Mainou 2026 SHIV within-host viral-dynamics model of acute infection and post-ATI viral rebound ([doi:10.3390/v18101076](https://doi.org/10.3390/v18101076)) -- postnatally SHIV-infected, ART-treated infant rhesus macaques.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
