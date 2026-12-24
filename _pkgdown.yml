@@ -9718,6 +9718,8 @@ navbar:
         href: articles/Andrews_2020_tacrolimus.html
       - text: "Tacrolimus (Antignac 2007)"
         href: articles/Antignac_2007_tacrolimus.html
+      - text: "Tacrolimus (Asberg 2013)"
+        href: articles/Asberg_2013_tacrolimus.html
       - text: "Tacrolimus (Bai 2024)"
         href: articles/Bai_2024_tacrolimus.html
       - text: "Tacrolimus (Benkali 2010)"
@@ -9874,6 +9876,8 @@ navbar:
         href: articles/Itohara_2019_tacrolimus.html
       - text: "Tacrolimus pbpk (Pei 2023)"
         href: articles/Pei_2023_tacrolimus.html
+      - text: "Tacrolimus reduced (Asberg 2013)"
+        href: articles/Asberg_2013_tacrolimus.html
       - text: "Tacrolimus sheep (Leber 2023)"
         href: articles/Leber_2023_immunosuppressants_hemoperfusion.html
       - text: "Tacrolimus startingdose (Andrews 2019)"
@@ -11661,6 +11665,7 @@ articles:
   - articles/Aruldhas_2021_methadone
   - articles/Asaumi_2019_rifampicin_ddi_pbpk
   - articles/Asaumi_2022_rifampicin_pgp_ddi_pbpk
+  - articles/Asberg_2013_tacrolimus
   - articles/Asberg_2020_iohexol
   - articles/Ashraf_2018_s_ketamine_ticlopidine
   - articles/Ashraf_2024_codeine
