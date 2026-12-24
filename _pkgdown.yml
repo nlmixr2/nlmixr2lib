@@ -10238,6 +10238,8 @@ navbar:
         href: articles/Lei_2018_tildipirosin.html
       - text: "Tilmicosin (Chen 2023)"
         href: articles/Chen_2023_tilmicosin.html
+      - text: "Tilmicosin (Zhang 2016)"
+        href: articles/Zhang_2016_tilmicosin.html
       - text: "Tilmicosin aucmic (Huang 2019)"
         href: articles/Huang_2019_tilmicosin.html
       - text: "Tilmicosin invitro pk (Huang 2019)"
@@ -15097,6 +15099,7 @@ articles:
   - articles/Zhang_2016_burosumab
   - articles/Zhang_2016_doxycycline
   - articles/Zhang_2016_rilotumumab
+  - articles/Zhang_2016_tilmicosin
   - articles/Zhang_2017_danofloxacin_chicken
   - articles/Zhang_2018_flurbiprofen
   - articles/Zhang_2018_sunitinib
