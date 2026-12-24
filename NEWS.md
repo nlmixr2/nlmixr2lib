@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yang 2007 arachidonic acid metabolic network QSP ([doi:10.1371/journal.pcbi.0030055](https://doi.org/10.1371/journal.pcbi.0030055)) -- stimulated human polymorphonuclear leukocytes in vitro, with COX-2 and 5-LOX inhibition.
+- Add Kim 2007 naphthalene dermal + inhalation PBTK ([doi:10.1289/ehp.9778](https://doi.org/10.1289/ehp.9778)) -- U.S. Air Force personnel occupationally exposed to JP-8 jet fuel.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
