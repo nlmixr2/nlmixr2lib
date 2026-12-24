@@ -6082,6 +6082,8 @@ navbar:
         href: articles/Kastrissios_2012_managlinatDialanetil.html
       - text: "ManaglinatDialanetil linked (Kastrissios 2012)"
         href: articles/Kastrissios_2012_managlinatDialanetil.html
+      - text: "Mangiferin rat (Hou 2010)"
+        href: articles/Hou_2010_mangiferin.html
       - text: "Mannac (VanWart 2021)"
         href: articles/VanWart_2021_mannac.html
       - text: "Maraviroc (Chan 2008)"
@@ -12763,6 +12765,7 @@ articles:
   - articles/Hosey_2022_t2dm_growth
   - articles/Hosoi_2026_fluoroquinolones_elf_mouse
   - articles/Hosseini_2024_flt3lfc
+  - articles/Hou_2010_mangiferin
   - articles/HourcadePotelleret_2014_trastuzumab
   - articles/Howden_2025_antisecretory_mbma
   - articles/Hu_2014_bapineuzumab
