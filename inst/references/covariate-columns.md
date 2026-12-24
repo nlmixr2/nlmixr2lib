@@ -3831,20 +3831,10 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Reference category:** n/a -- in the founding model it is not centred; it sets the individual baseline directly (`rbase <- PASI_BL + etarbase`, the Dansirikul 2008 B2 method). Reference values observed: 11.6 +/- 5.8 (range 2-27.5) in Rodriguez-Fernandez 2024.
 - **Source aliases:**
   - `PASIi,0` -- Rodriguez-Fernandez 2024 Section 2.4 Eq. 1 ('the individual observed baseline').
-- **Example models:** `RodriguezFernandez_2024_secukinumab.R` (founding example; initial condition of the four pre-PASI transits and the PASI compartment of a type I indirect-response model, with a baseline random component whose variance equals the residual variance), `Sun_2005_efalizumab.R` (power exponent 0.220 on efalizumab CL/F centred on the median 17.1, range 5.6-70.8, in 1088 adults with moderate-to-severe plaque psoriasis; Sun 2005 Table I 'thetaPASI').
-- **Notes:** Takes `_BL` rather than `_BASE` because PASI is the model's output, not a time-varying covariate paired with it. Distinct from `SPGA_BL`, a 0-4 / 0-5 categorical physician's global grade, and from models that estimate the baseline PASI as a population parameter (`rbase` in `Zhang_2025_drugA.R`).
-
-### PASI_BL (**canonical for baseline Psoriasis Area and Severity Index score**)
-- **Description:** Psoriasis Area and Severity Index (PASI) of plaque psoriasis at baseline, the continuous 0-72 composite of erythema, induration and desquamation weighted by the body-surface area involved in each of four regions. Time-fixed per subject; used as an exogenous covariate (for example on clearance of a biologic), not as a modelled PASI time course.
-- **Units:** (score)
-- **Type:** continuous
-- **Scope:** general
-- **Reference category:** n/a -- typically enters as a power term `(PASI_BL / ref)^exponent` against the paper's median (17.1 in the founding model).
-- **Source aliases:**
   - `PASI` -- Sun 2005 final CL/F equation ('(PASI/17.1)^thetaPASI'), baseline score.
   - `BPASI`, `PASI0` -- common NONMEM column names for the baseline score; same semantics, no value transformation.
-- **Example models:** `Sun_2005_efalizumab.R` (power exponent 0.220 on efalizumab CL/F centred on the median 17.1, range 5.6-70.8, in 1088 adults with moderate-to-severe plaque psoriasis; Sun 2005 Table I 'thetaPASI').
-- **Notes:** Member of the `<scale>_BL` baseline-score family alongside `SPGA_BL`, `SOFA_BL`, `IPSS_BL` and `DSST_BL`; the scale acronym is kept because it is the universal clinical name of the instrument. Distinct from `SPGA_BL` (a 0-4 / 0-5 physician global grade, not an area-weighted index) and from a PASI time course that a model predicts as its output (an observation variable, not a covariate). A change-from-baseline or PASI75 / PASI90 response is an endpoint, not this column.
+- **Example models:** `RodriguezFernandez_2024_secukinumab.R` (founding example; initial condition of the four pre-PASI transits and the PASI compartment of a type I indirect-response model, with a baseline random component whose variance equals the residual variance), `Sun_2005_efalizumab.R` (power exponent 0.220 on efalizumab CL/F centred on the median 17.1, range 5.6-70.8, in 1088 adults with moderate-to-severe plaque psoriasis; Sun 2005 Table I 'thetaPASI').
+- **Notes:** Takes `_BL` rather than `_BASE` because PASI is the model's output, not a time-varying covariate paired with it. Distinct from `SPGA_BL`, a 0-4 / 0-5 categorical physician's global grade, and from models that estimate the baseline PASI as a population parameter (`rbase` in `Zhang_2025_drugA.R`).
 
 ### OCULAR_ITCH_BL (**canonical for baseline conjunctival-allergen-challenge ocular itching score of the eye**)
 - **Description:** Baseline ocular itching score of one eye at the screening conjunctival allergen challenge (CAC): the mean of every itching score recorded for that eye at the screening challenge(s), each rated 0-4 in 0.5-unit steps at 3, 5 and 7 min after the allergen instillation. Per-eye and time-fixed; a surrogate of the patient's allergen (histamine) sensitivity. Units: 0-4.
@@ -8519,17 +8509,6 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Reference category:** n/a -- 0 when linezolid is not given. Typical founding-model values (70 kg patient, `modellib('Mockeliunas_2022_linezolid')` without random effects): about 57, 117 and 236 mg*h/L at 300, 600 and 1200 mg once daily at steady state.
 - **Source aliases:**
   - `AUC0-24h`, `AUC0-24h,ss` -- Keutzer 2023 Methods 4.2, Table 6 and Figure 3.
-- **Example models:** `Keutzer_2023_linezolid_platelets.R` (founding example; drives a linear inhibition of thrombocyte production, `kin * (1 - kinhib * AUC_LINEZOLID_TOTAL)`, in an indirect-response model of thrombocyte counts in drug-resistant tuberculosis), `Brooks_2024_linezolid_anemia.R` (time-fixed steady-state daily total plasma linezolid AUC0-24 driving a proportional-odds ordinal logistic model of DAIDS anemia grade in children with rifampicin-resistant tuberculosis).
-- **Notes:** Member of the `AUC_<DRUG>` family. Registered as a parallel canonical to `AUC_LINEZOLID` because that name was taken first by a FREE (hollow-fiber, protein-free) exposure; the family convention is that a plain `AUC_<DRUG>` is total and an unbound exposure carries `AUCU_` (`AUCU_VALE`), so the total linezolid exposure carries an explicit `_TOTAL` suffix rather than overloading the free entry. Do not substitute one for the other: the linezolid fraction unbound is about 0.7, so the two differ by about 1.4-fold in the plasma alone, and `AUC_LINEZOLID` is additionally an epithelial-lining-fluid-equivalent exposure.
-
-### AUC_LINEZOLID_TOTAL (**canonical for total linezolid plasma AUC over 0-24 h**)
-- **Description:** Total (bound + unbound) linezolid plasma area under the concentration-time curve over 0-24 h, supplied as a data column to an exposure-response model that has no PK ODE of its own. In the founding model it is TIME-VARYING: the AUC0-24h of each treatment day, predicted from the empirical-Bayes parameters of the upstream linezolid population PK model, so it follows dose changes and the time-dependent auto-inhibition of linezolid clearance, and it is 0 after linezolid is stopped. In `Brooks_2024_linezolid_anemia.R` it is supplied as a time-fixed steady-state daily value predicted from the companion pediatric popPK model (`modellib('Brooks_2024_linezolid')`), and set to 0 for participants receiving no long-term linezolid. Units: Document per-model via `covariateData[[AUC_LINEZOLID_TOTAL]]$units`.
-- **Units:** mg*h/L
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- 0 when linezolid is not given. Typical founding-model values (70 kg patient, `modellib('Mockeliunas_2022_linezolid')` without random effects): about 57, 117 and 236 mg*h/L at 300, 600 and 1200 mg once daily at steady state.
-- **Source aliases:**
-  - `AUC0-24h`, `AUC0-24h,ss` -- Keutzer 2023 Methods 4.2, Table 6 and Figure 3.
   - `AVGDAILYAUC` -- Brooks 2024 Supplemental Equation 1.
 - **Example models:** `Keutzer_2023_linezolid_platelets.R` (founding example; drives a linear inhibition of thrombocyte production, `kin * (1 - kinhib * AUC_LINEZOLID_TOTAL)`, in an indirect-response model of thrombocyte counts in drug-resistant tuberculosis), `Brooks_2024_linezolid_anemia.R` (time-fixed steady-state daily total plasma linezolid AUC0-24 driving a proportional-odds ordinal logistic model of DAIDS anemia grade in children with rifampicin-resistant tuberculosis).
 - **Notes:** Member of the `AUC_<DRUG>` family. Registered as a parallel canonical to `AUC_LINEZOLID` because that name was taken first by a FREE (hollow-fiber, protein-free) exposure; the family convention is that a plain `AUC_<DRUG>` is total and an unbound exposure carries `AUCU_` (`AUCU_VALE`), so the total linezolid exposure carries an explicit `_TOTAL` suffix rather than overloading the free entry. Do not substitute one for the other: the linezolid fraction unbound is about 0.7, so the two differ by about 1.4-fold in the plasma alone, and `AUC_LINEZOLID` is additionally an epithelial-lining-fluid-equivalent exposure.
@@ -10987,17 +10966,6 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Example models:** `ReigLopez_2020_mbq167_her2_mouse_tgi.R`, `ReigLopez_2020_mbq167_tnbc_mouse_tgi.R` (Simeoni TGI in HER2+ MDA-MB-435 and triple-negative MDA-MB-231 orthotopic xenografts in athymic nude mice).
 - **Notes:** Specific scope; MBQ-167-specific. Follows the established `CP_<drug>_<units>` family (`CP_TUVUSERTIB_NGML`, `CP_FBX_NGML`, `CP_BMS911543_UM`); the name keeps the development code because no INN exists. Reig-Lopez 2020 generated the trajectory with a Simcyp Animal V19 whole-body PBPK model whose modified mouse physiology is not published, so users must supply it. With the published Hill coefficient of 0.5, the kill rate is sensitive to the low-concentration tail of each dosing interval; supply the full profile on a fine grid with linear covariate interpolation.
 
-### CP_BEDAQUILINE_M2_NGML (**canonical for instantaneous bedaquiline M2 metabolite plasma concentration as a time-varying PD driver**)
-- **Description:** Instantaneous total plasma concentration of M2 (N-desmethyl bedaquiline), the active metabolite of bedaquiline, supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in PD-only concentration-QTc models where M2, not the parent, drives the QTcF effect.
-- **Units:** ng/mL
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- enters a competitive-interaction Emax drug-effect term (`EE_M2 = Emax * CP_BEDAQUILINE_M2_NGML / (EC50,M2 * (1 + CP_DM6705_NGML / EC50,DM6705) + CP_BEDAQUILINE_M2_NGML)`). Set to 0 to recover the metabolite-free prediction.
-- **Source aliases:**
-  - `CONCM2` -- Tanneau 2022 control stream CPT-112-873-s001.mod `$INPUT` column (model-predicted individual M2 concentration at each ECG time).
-- **Example models:** `Tanneau_2022_bedaquiline_delamanid_QTcF.R` (M2 drives one arm of the competitive-interaction drug effect, with EC50,M2 = 695 ng/mL), `Vongjarudech_2025_bedaquiline_hr.R` (Emax 0.179, EC50 2600 ng/mL with 883% CV IIV, on the composite heart rate).
-- **Notes:** Follows the `CP_<drug>_<units>` precedent, with the drug-and-metabolite token matching `AUC_BEDAQUILINE_M2` and the `CP_<drug>_M<n>_<units>` form of `CP_FRUQUINTINIB_M11_NGML`. Deliberately distinct from `CP_M2_NGML` (abemaciclib's LSN3106726 metabolite), whose bare `M2` token is tied to that paper's nomenclature. M2 is the metabolite responsible for bedaquiline's QTcF prolongation (Tanneau 2022 Results). Can be fed from an upstream bedaquiline/M2 PK model.
-
 ### CP_DELAMANID_NGML (**canonical for instantaneous delamanid plasma concentration as a time-varying PD driver**)
 - **Description:** Instantaneous total plasma concentration of delamanid, supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in PD-only linear mixed-effects concentration-QTc models.
 - **Units:** ng/mL
@@ -11312,7 +11280,8 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Reference category:** n/a -- enters a hyperbolic Emax term `emax * CP_BEDAQUILINE_M2_NGML / (ec50 + CP_BEDAQUILINE_M2_NGML)` that multiplies the heart rate by `(1 - effect)`. Set to 0 for placebo records and before the first dose. Reference values observed: an M2 concentration of about 300 ng/mL, close to the observed mean at week 2 of the bedaquiline loading phase, lowers heart rate by about 2% (Vongjarudech 2025 Results).
 - **Source aliases:**
   - `CONCM2` -- Vongjarudech 2025 Supplement S3 NONMEM data item (a missing value, -99, is set to 0).
-- **Example models:** `Vongjarudech_2025_bedaquiline_hr.R` (Emax 0.179, EC50 2600 ng/mL with 883% CV IIV, on the composite heart rate).
+  - `CONCM2` -- Tanneau 2022 control stream CPT-112-873-s001.mod `$INPUT` column (model-predicted individual M2 concentration at each ECG time).
+- **Example models:** `Vongjarudech_2025_bedaquiline_hr.R` (Emax 0.179, EC50 2600 ng/mL with 883% CV IIV, on the composite heart rate), `Tanneau_2022_bedaquiline_delamanid_QTcF.R` (M2 drives one arm of the competitive-interaction drug effect, with EC50,M2 = 695 ng/mL).
 - **Notes:** Specific scope; plasma matrix. Parent-qualified following the `CP_FRUQUINTINIB_M11_NGML` convention, because the bare `CP_M2_NGML` is already the abemaciclib metabolite M2: the two are unrelated molecules that share a drug-local M-code, and must never be substituted for one another. Distinct from `AUC_BEDAQUILINE_M2`, a per-subject day-14 AUC0-24 exposure summary (mg*h/L) rather than an instantaneous concentration. A trajectory can be generated with `modellib('Svensson_2016_bedaquiline')`, whose `Cc_m2` output is in mg/L (multiply by 1000 for ng/mL).
 
 ### CP_OZANIMOD_PM (**canonical for instantaneous parent ozanimod plasma concentration as a time-varying PD driver**)
@@ -22100,6 +22069,7 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Reference category:** 0 (anti-CD38-naive).
 - **Source aliases:**
   - `Prior anti-CD38 treatment` -- Papathanasiou 2026 Table 1, Supplementary Tables 1-3 and 7.
+  - `Prior anti-CD38 treatment` -- Hanafin 2025 Table 1 and Supplementary Table S1.
 - **Example models:** `Papathanasiou_2026_belantamab_vgpr.R` (log-odds -1.47 on very good partial response or better), `Papathanasiou_2026_belantamab_cr.R` (log-odds -2.28 on complete response or better), `Papathanasiou_2026_belantamab_pfs.R` (log hazard ratio 1.04 for progression-free survival), `Papathanasiou_2026_belantamab_dor.R` (log hazard ratio 1.46 for duration of response), `Hanafin_2025_belantamab_cr.R` (log-odds shift `log(0.183)` on the probability of complete response or better, odds ratio 0.183, 95% CI 0.0606-0.476; 36 of 150 DREAMM-8 patients on belantamab mafodotin, pomalidomide and dexamethasone); pooled DREAMM-6 Arm B and DREAMM-7, belantamab mafodotin with bortezomib and dexamethasone.
 - **Notes:** Member of the `PRIOR_<class>` pattern (`PRIOR_ALKI`, `PRIOR_CHECKPOINT_INHIBITOR`, `PRIOR_CART`, `PRIOR_BENDAMUSTINE`). Distinct from `LAST_PRIOR_ANTICD38`, which flags an anti-CD38 antibody in the LAST prior regimen only: a patient exposed to daratumumab two lines earlier is 1 here and 0 there. In the founding paper the flag is almost entirely a DREAMM-6 Arm B attribute (57.0% vs 1.2% in DREAMM-7), so its coefficient is partly a study effect, as the authors caution.
 ### LAST_PRIOR_CHECKPOINT_INHIBITOR (**canonical for an immune checkpoint inhibitor in the last prior line of therapy indicator**)
@@ -22191,17 +22161,6 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
   - `TKI-pretreated` / `TKI-naive` -- narrative subgroup labels.
 - **Example models:** `Du_2025_repotrectinib_orr_ros1.R` (log-odds of objective response -1.92, odds ratio 0.147, prior ROS1 TKI), `Du_2025_repotrectinib_orr_ntrk.R` (-1.054, prior TRK TKI), `Du_2025_repotrectinib_pfs_ros1.R` and `Du_2025_repotrectinib_pfs_ntrk.R` (log hazard ratios 1.499 and 1.232), and the five Du 2025 Cox safety models (TKI-naive versus pretreated, pooled across ROS1, NTRK and ALK cohorts).
 - **Notes:** Member of the `PRIOR_<class>` prior-therapy family. Driver-matched rather than class-wide: a ROS1-positive patient who once received an EGFR TKI is not `PRIOR_TKI = 1` under this definition.
-
-### PRIOR_ANTICD38 (**canonical for any prior anti-CD38 monoclonal antibody therapy indicator**)
-- **Description:** 1 = the subject received an anti-CD38 monoclonal antibody (daratumumab or isatuximab) in any prior line of therapy before the study treatment; 0 = anti-CD38-naive. Time-fixed per subject.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (anti-CD38-naive).
-- **Source aliases:**
-  - `Prior anti-CD38 treatment` -- Hanafin 2025 Table 1 and Supplementary Table S1.
-- **Example models:** `Hanafin_2025_belantamab_cr.R` (log-odds shift `log(0.183)` on the probability of complete response or better, odds ratio 0.183, 95% CI 0.0606-0.476; 36 of 150 DREAMM-8 patients on belantamab mafodotin, pomalidomide and dexamethasone).
-- **Notes:** Member of the `PRIOR_<class>` prior-therapy family. **Distinct from `LAST_PRIOR_ANTICD38`**, which is restricted to an anti-CD38 antibody in the LAST prior regimen: a patient treated with daratumumab two lines ago is `PRIOR_ANTICD38 = 1` and `LAST_PRIOR_ANTICD38 = 0`. In relapsed/refractory multiple myeloma, anti-CD38 exposure marks more heavily pretreated and more refractory disease, so an effect on response may reflect disease biology rather than a pharmacological interaction. `PRIOR_ALKI` is the ALK-specific special case, registered earlier for a model whose population is ALK-positive only; use `PRIOR_ALKI` there and `PRIOR_TKI` where one indicator spans several driver-defined cohorts or the driver is not ALK.
 
 ### PRIOR_RADIATION (**canonical for prior radiotherapy exposure indicator**)
 - **Description:** 1 = subject received any prior radiotherapy (external-beam, brachytherapy, or radionuclide-targeted) before the start of the analyzed treatment; 0 = radiotherapy-naive. Time-fixed per subject.
@@ -26708,20 +26667,10 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
-- **Reference category:** 0 (IV or SC administration in Cloesmeijer 2026, with IV the structural reference when `ROUTE_SC` and `ROUTE_INTRANASAL` are both 0).
-- **Source aliases:**
-  - `intranasal`, `i.n.` -- Cloesmeijer 2026 Eq. 4 and Table 3 (route of desmopressin administration).
-- **Example models:** `Cloesmeijer_2026_desmopressin.R` (multiplies the relative amount of FVIII released by desmopressin by `1 + e_route_intranasal_fdepot * ROUTE_INTRANASAL` with `e_route_intranasal_fdepot = -0.266`, 73.4% of IV; intranasal doses share the SC release rate `lka_extravascular`), `Kuroda_2026_betamethasone_horse.R` (selects the intranasal-jet residual-error pair for plasma and urine betamethasone, `propSd_Cc_intranasal` / `addSd_Cc_intranasal` and `propSd_Curine_intranasal` / `addSd_Curine_intranasal`, per Kuroda 2026 Table 1; the dose itself enters `depot_nasal`).
-- **Notes:** Supplies the route stratum level `intranasal`. The founding cohort had only 40 intranasal patients (3%), which the source names as a limitation. Distinct from intranasal direct-to-brain dosing into `depot_brain`, which is a compartment choice, not a covariate.
-
-### ROUTE_INTRANASAL (**canonical for intranasal administration route indicator**)
-- **Description:** 1 = dose administered intranasally, 0 = another route (the reference route is paper-specific; see below). Per-dose-record / per-occasion covariate flagging intranasal delivery when a population analysis pools intranasal with other routes.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
 - **Reference category:** 0 (intravenous or intramuscular administration in Kuroda 2026, with intramuscular the reference when `ROUTE_IV` and `ROUTE_INTRANASAL` are both 0).
 - **Source aliases:**
   - `INJ` (intranasal jet) / `IH` -- Kuroda 2026 Table 1 and Data S1 Phoenix code (nebulised aerosol delivered to the laryngopharynx through a tube inserted through the nostril; the paper also calls the route "inhalation").
+  - `intranasal`, `i.n.` -- Cloesmeijer 2026 Eq. 4 and Table 3 (route of desmopressin administration).
 - **Example models:** `Kuroda_2026_betamethasone_horse.R` (selects the intranasal-jet residual-error pair for plasma and urine betamethasone, `propSd_Cc_intranasal` / `addSd_Cc_intranasal` and `propSd_Curine_intranasal` / `addSd_Curine_intranasal`, per Kuroda 2026 Table 1; the dose itself enters `depot_nasal`), `Cloesmeijer_2026_desmopressin.R` (multiplies the relative amount of FVIII released by desmopressin by `1 + e_route_intranasal_fdepot * ROUTE_INTRANASAL` with `e_route_intranasal_fdepot = -0.266`, 73.4% of IV; intranasal doses share the SC release rate `lka_extravascular`).
 - **Notes:** Supplies the route stratum level `intranasal`. Distinct from intranasal direct-to-brain dosing into `depot_brain`, which is a compartment choice, not a covariate.
 
@@ -28269,17 +28218,6 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `MULTI` -- Wojciechowski 2022 Online Resource 2 (`Single or multiple dosing (0 = single dose, 1 = repeated dose)`).
 - **Example models:** `Wojciechowski_2022_abrocitinib.R` (founding example; additive shift of +0.241 on logit absolute bioavailability, which also raises clearance through the effective-daily-dose term, so a single-dose subject keeps `MULTI_DOSE = 0` after the dose), `Wang_2024_leritrelvir.R` (subject-level gate on two time-based occasion indicators, `oc1 = MULTI_DOSE * (t >= 12)` and `oc2 = MULTI_DOSE * (t >= 96)` with `t` the time since the regimen's first dose, mirroring the control stream's `IF (DOSESCH.GT.1.AND.TIME.GE.12)`; the indicators carry an auto-inhibition step (`exp(-0.469)`) and an auto-induction step (`exp(0.412)`) on CL/F plus occasion-gated etas on CL/F and Vc/F. Without the flag a single-dose subject's post-dose samples beyond 12 h would switch the occasions on). `Stepniewska_2009_artesunate.R` and `Stepniewska_2009_artesunate_activity.R` (ADDITIVE step on per-kilogram apparent clearance, `CL/F = 0.636 + 0.760 * MULTI_DOSE` L/kg/h for DHA and `0.616 + 0.662 * MULTI_DOSE` for total artemisinin activity, reflecting recovery from acute malaria; the source covariate was 0 for samples after dose 1 and 1 after dose 3 of a 3-day course, with no samples after dose 2, so the value for the second dosing interval is not informed by the data).
 - **Notes:** The population-independent form of [[MULTI_DOSE_PT]], whose 0 side explicitly includes healthy-volunteer records. Use `MULTI_DOSE_PT` only when a source restricts the contrast to the multiple-dose phase in patients. Carry it as a data column rather than deriving it from time when the source does: a time-derived flag cannot tell a single-dose subject's post-dose records from a repeated-dose subject's.
-
-### FORM_CRYSTALLOID_SALINE (**canonical for 0.9% saline vs Ringer's crystalloid fluid-type indicator**)
-- **Description:** 1 = the infused crystalloid fluid was isotonic (0.9%) saline; 0 = Ringer's acetate or lactate (the two Ringer's variants are pooled, a previous analysis having shown the acetate/lactate choice to have negligible influence on fluid kinetics). Captures the known difference in fluid handling between saline and balanced crystalloid -- saline reduces the urinary output -- within a volume-kinetic model. Per-experiment (one value per infusion).
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (Ringer's acetate/lactate).
-- **Source aliases:**
-  - `Rac_0_Rlack_1_NaCl_2` -- used in `Hahn_2025_ringers.R`; although the column name suggests a three-level coding (0 = Ringer's acetate, 1 = Ringer's lactate, 2 = saline), in the delivered Hahn 2025 dataset the 15 saline experiments carry value 1 and both Ringer's variants carry 0, and the Supplementary File 1 program code tests `(Rac_0_Rlack_1_NaCl_2 == 1)` for the saline effect. Derive the indicator as `FORM_CRYSTALLOID_SALINE = (Rac_0_Rlack_1_NaCl_2 == 1)` for this dataset.
-- **Example models:** `Hahn_2025_ringers.R` (exponential effect on the urinary elimination rate constant `k10`, `e_saline_kel = -0.347`, so 0.9% saline reduces elimination to ~71% of the Ringer's value; 15 of 262 experiments used saline), `Hahn_2024_crystalloid_1000_2000mL.R` (founding example; exponential covariate on urinary elimination rate constant `kel * exp(-1.2740473 * FORM_CRYSTALLOID_SALINE)` adjusting the slower elimination of 0.9% saline relative to Ringer's solution).
-- **Notes:** Well-formed member of the auto-approved `FORM_<drug>_<formulation>` family, with the infused crystalloid solution as the "drug" of a volume-kinetic model and the saline-vs-Ringer's choice as its formulation. Distinct from `CONMED_IV_FLUIDS` (a binary prophylactic-hydration co-medication indicator that carries no fluid identity) and from the volume canonicals `DOSE_CRYSTALLOID_ML`, `PFA` and `FLUID_IN_24H` (which carry amounts, not fluid type). Specific scope until a second volume-kinetic model ratifies the name.
 
 ### FORM_TABLET (**canonical for tablet vs non-tablet oral liquid formulation indicator**)
 - **Description:** 1 = tablet formulation, 0 = the per-paper non-tablet oral liquid comparator (solution or suspension). Document the reference oral liquid form per-model in `covariateData[[FORM_TABLET]]$notes`.
@@ -33752,7 +33690,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Reference category:** 0 (Ringer's acetate or Ringer's lactate).
 - **Source aliases:**
   - `NacL11` -- Hahn 2024 Supplementary Material Section 7 (`dKedNacL11 = -1.2740473` on `k10`).
-- **Example models:** `Hahn_2024_crystalloid_1000_2000mL.R` (founding example; exponential covariate on urinary elimination rate constant `kel * exp(-1.2740473 * FORM_CRYSTALLOID_SALINE)` adjusting the slower elimination of 0.9% saline relative to Ringer's solution).
+  - `Rac_0_Rlack_1_NaCl_2` -- used in `Hahn_2025_ringers.R`; although the column name suggests a three-level coding (0 = Ringer's acetate, 1 = Ringer's lactate, 2 = saline), in the delivered Hahn 2025 dataset the 15 saline experiments carry value 1 and both Ringer's variants carry 0, and the Supplementary File 1 program code tests `(Rac_0_Rlack_1_NaCl_2 == 1)` for the saline effect. Derive the indicator as `FORM_CRYSTALLOID_SALINE = (Rac_0_Rlack_1_NaCl_2 == 1)` for this dataset.
+- **Example models:** `Hahn_2024_crystalloid_1000_2000mL.R` (founding example; exponential covariate on urinary elimination rate constant `kel * exp(-1.2740473 * FORM_CRYSTALLOID_SALINE)` adjusting the slower elimination of 0.9% saline relative to Ringer's solution), `Hahn_2025_ringers.R` (exponential effect on the urinary elimination rate constant `k10`, `e_saline_kel = -0.347`, so 0.9% saline reduces elimination to ~71% of the Ringer's value; 15 of 262 experiments used saline).
 - **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family.
 
 ### TRT_ALECTINIB (**canonical for alectinib treatment-arm indicator**)
