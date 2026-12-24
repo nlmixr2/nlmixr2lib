@@ -8368,6 +8368,8 @@ navbar:
         href: articles/Olafuyi_2025_propyleneGlycol.html
       - text: "PropyleneGlycol neonate (Olafuyi 2025)"
         href: articles/Olafuyi_2025_propyleneGlycol.html
+      - text: "ProteinC (Li 2025a)"
+        href: articles/Li_2025a_proteinC.html
       - text: "Prucalopride pediatric (vanSchaick 2016)"
         href: articles/vanSchaick_2016_prucalopride_pediatric.html
       - text: "Pyrazinamide (Alsultan 2017)"
@@ -13341,6 +13343,7 @@ articles:
   - articles/Li_2025_polymyxinB
   - articles/Li_2025_rivaroxaban
   - articles/Li_2025_tetrahydrocannabinol
+  - articles/Li_2025a_proteinC
   - articles/Li_2026_PF06804103
   - articles/Li_2026_alvespimycin
   - articles/Li_2026_anakinra

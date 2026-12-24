@@ -3349,6 +3349,18 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `Nayak_2026_marstacimab.R` (linear `1 + e_dis_hemophilia_b_cl * DIS_HEMOPHILIA_B` on CL).
 - **Notes:** Follows the `DIS_<disease>` pattern of `DIS_HEMOPHILIA_A_MILD`. It encodes hemophilia type, not severity; a model that tests severity within hemophilia B registers a `DIS_HEMOPHILIA_B_<stage>` sibling. A model whose reference category is hemophilia B uses `1 - DIS_HEMOPHILIA_B` for a hemophilia-only population; in a population that also contains healthy volunteers the hemophilia A indicator is `(1 - DIS_HEMOPHILIA_B) * (1 - DIS_HEALTHY)`.
 
+### DIS_PROTEIN_C_DEFICIENCY_CONGENITAL (**canonical for severe congenital (vs severe acquired) protein C deficiency indicator**)
+- **Description:** 1 = severe congenital protein C deficiency (SCPCD; homozygous or compound heterozygous); 0 = severe acquired protein C deficiency (SAPCD, e.g. secondary to sepsis-associated purpura fulminans or meningococcal septic shock). Time-fixed per subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (severe acquired protein C deficiency). The complement is defined only within a population of patients with severe protein C deficiency; it does not stand for healthy subjects.
+- **Source aliases:**
+  - `SCPCD indication` / `SCPCD` / `congenital` -- Li 2025 (Res Pract Thromb Haemost) Table 4, 'Effect of SCPCD indication on CL' = -0.575 and 'Effect of SCPCD indication on ENDO' = -0.967, footnote: fractional change relative to the SAPCD indication, the reference indication; Supplementary Methods formulas `(1 - {0 if acquired; 0.575 if congenital})`. Applied as `(1 + effect * DIS_PROTEIN_C_DEFICIENCY_CONGENITAL)`.
+  - `SAPCD` / `acquired` -- the reference group; from an indication column `DIS_PROTEIN_C_DEFICIENCY_CONGENITAL = as.integer(indication == "congenital")`.
+- **Example models:** `Li_2025a_proteinC.R` (linear fractional effects on CL, `1 + e_dis_protein_c_deficiency_congenital_cl * DIS_PROTEIN_C_DEFICIENCY_CONGENITAL`, and on the endogenous protein C production rate, `1 + e_dis_protein_c_deficiency_congenital_ksyn * DIS_PROTEIN_C_DEFICIENCY_CONGENITAL`; intravenous popPK in 58 patients).
+- **Notes:** Member of the `DIS_<CONDITION>` family, spelled out rather than the paper acronyms (`DIS_SCPCD`, `DIS_PCD_CONGENITAL`), with the qualifier last as in `DIS_HEART_CONGENITAL_ACQUIRED`. Encodes the aetiology of a severe deficiency, not its severity; both groups are severe by construction. Covariate-effect parameter form `e_dis_protein_c_deficiency_congenital_<param>`. Scope: specific because the reference category is defined only within a severe protein C deficiency population.
+
 ### DDIMER (**canonical for plasma D-dimer concentration**)
 - **Description:** Plasma D-dimer protein concentration, the fibrin-degradation peptide produced by plasmin-mediated cleavage of cross-linked fibrin. Used in vascular / coagulation-pathology models as a circulating biomarker of fibrin turnover, intra-aneurysmal thrombus burden, or systemic fibrinolytic activity.
 - **Units:** ng/mL
