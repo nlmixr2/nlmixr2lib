@@ -1,0 +1,256 @@
+---
+title: "Cholesterol-conjugated anti-HCV-NS5B RNA aptamer (Lee 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cholesterol-conjugated anti-HCV-NS5B RNA aptamer (Lee 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Lee_2015_cholAptamerNS5B"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Lee_2015_cholAptamerNS5B"))$description`
+* Article: [Mol Ther Nucleic Acids 2015;4(10):e254](https://doi.org/10.1038/mtna.2015.30)
+
+Lee and colleagues conjugated cholesterol and an inverted d(T) to a 29-nucleotide
+2'-F-pyrimidine RNA aptamer directed against the hepatitis C virus NS5B
+polymerase, to extend its residence in plasma for in-vivo use. The plasma
+pharmacokinetics of the cholesterol-conjugated aptamer (chol-aptamer) were
+characterised in BALB/c mice with a two-compartment linear disposition model
+fitted in NONMEM (ADVAN3). This vignette reproduces that population model
+(Table 2, Figure 5a) and checks its simulated exposures against the
+noncompartmental parameters the authors report for the intravenous arms
+(Table 1).
+
+# Population
+
+The population model was fitted to the nine mice dosed intravenously through the
+tail vein (three each at 1, 10 and 100 mg/kg), yielding 72 plasma concentrations
+sampled at 0, 0.25, 0.5, 1, 2, 4, 8, 12 and 24 h (Methods, "Aptamer
+administration"; "Population pharmacokinetic analyses"). The animals were
+18-week-old male BALB/c mice weighing 24.2-26.8 g (mean 25.55, SD 0.65). Body
+weight was screened as a covariate but did not improve the objective function,
+convergence or diagnostics, so no covariate was retained in the final model. The
+intraperitoneal arm and the non-conjugated-aptamer arm (Table 1) were summarised
+by noncompartmental analysis only and are not part of this model.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Lee_2015_cholAptamerNS5B")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Lee_2015_cholAptamerNS5B.R`. The table below
+collects them in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (Vc)           | 3.30 mL | Table 2, Estimates column |
+| `lkel` (k10)         | 0.967 1/h | Table 2, Estimates column |
+| `lk12` (k12)         | 2.70 1/h | Table 2, Estimates column |
+| `lk21` (k21)         | 0.00232 1/h | Table 2, Estimates column |
+| `etalkel` (IIV k10)  | 53.0% CV | Table 2, IIV column |
+| `etalk12` (IIV k12)  | 187.1% CV | Table 2, IIV column |
+| `expSd` (residual)   | sigma^2 = 0.585 | Table 2, Estimates column |
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | Figure 5a; Methods Eq. 4, ADVAN3 |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The cohort below reproduces
+the three intravenous dose groups the authors studied (1, 10 and 100 mg/kg),
+each as a bolus into the central compartment. The dose in absolute mass is the
+dose in mg/kg times the mean body weight (25.55 g), because body weight enters
+the model only through the dose.
+
+```{r cohort}
+# set.seed() seeds R's RNG; rxode2's simulation RNG is partitioned per solver
+# thread, so the cohort is reproducible on this machine but may differ on a
+# machine with a different thread count. Every assertion below is written to
+# hold for any cohort the model can produce.
+set.seed(20151030)
+
+WT_KG <- 0.02555 # mean body weight (25.55 g), Methods "Animals"
+obs_times <- c(0.25, 0.5, 1, 2, 4, 8, 12, 24) # Methods sampling schedule
+
+make_cohort <- function(n, dose_mgkg, id_offset = 0L) {
+  amt_ug <- dose_mgkg * WT_KG * 1000 # mg/kg * kg * 1000 = ug
+  lab <- paste0(dose_mgkg, " mg/kg")
+  dplyr::bind_rows(
+    tibble::tibble(id = id_offset + seq_len(n), time = 0, evid = 1,
+                   amt = amt_ug, cmt = "central", dose_mgkg = dose_mgkg,
+                   treatment = lab),
+    tidyr::expand_grid(id = id_offset + seq_len(n), time = obs_times) |>
+      dplyr::mutate(evid = 0, amt = 0, cmt = "central",
+                    dose_mgkg = dose_mgkg, treatment = lab)
+  ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(200, 1, id_offset = 0L),
+  make_cohort(200, 10, id_offset = 200L),
+  make_cohort(200, 100, id_offset = 400L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Lee_2015_cholAptamerNS5B")
+sim <- rxode2::rxSolve(mod, events = events, keep = c("treatment", "dose_mgkg")) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+```{r figure-5d, fig.width = 7, fig.height = 4}
+# Replicates Figure 5d of Lee 2015: predictive check of plasma chol-aptamer
+# after 100 mg/kg IV (the dose shown in the paper's VPC).
+sim |>
+  dplyr::filter(dose_mgkg == 100, time > 0) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q025 = quantile(Cc, 0.025, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.5, na.rm = TRUE),
+    Q975 = quantile(Cc, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), alpha = 0.25) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Chol-aptamer in plasma (ug/mL)",
+    title = "Figure 5d - predictive check, 100 mg/kg IV",
+    caption = "Replicates Figure 5d of Lee 2015 (95% prediction interval)."
+  )
+```
+
+# PKNCA validation
+
+The authors computed noncompartmental parameters by linear-trapezoidal
+integration over the observed window (Methods, "Noncompartmental analyses").
+The NCA below is run on the simulated concentrations at the same sampling times,
+grouped by dose.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per subject; an IV bolus has no measured C0 (the
+# authors' first sample is 0.25 h), so set Cc = 0 at t = 0 for AUC anchoring.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE,
+  auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+suppressWarnings(nca_res <- PKNCA::pk.nca(nca_data))
+```
+
+## Comparison against published NCA
+
+The paper's Table 1 reports Cmax, Tmax, AUClast, AUCinf and terminal half-life
+for the three intravenous chol-aptamer dose groups. Cmax and AUC are reported in
+mass concentration (ug/mL); because the simulated AUC here is in ug*h/mL per
+subject, the comparison is on the per-dose exposures directly.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~auclast, ~aucinf.obs, ~half.life,
+  "1 mg/kg", 2.7, 0.25, 2.0, 2.6, 10,
+  "10 mg/kg", 46, 0.25, 13, 13, 14,
+  "100 mg/kg", 728, 0.25, 382, 385, 11
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", auclast = "ug*h/mL", aucinf.obs = "ug*h/mL",
+            tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA (Lee 2015 Table 1). * differs from reference by >20%."
+)
+```
+
+The simulated exposures differ from the published noncompartmental values, and
+the differences are a genuine property of the model the authors fitted rather
+than an extraction error:
+
+- The population fit has a very fast central-to-peripheral rate
+  (`k12 = 2.70` 1/h) and a very slow return (`k21 = 0.00232` 1/h). By the first
+  sampling time (0.25 h) the typical-value model has already distributed most of
+  the dose out of plasma, so its concentration at 0.25 h is about 310 ug/mL at
+  100 mg/kg, well below the extrapolated initial concentration (dose / Vc of
+  roughly 774 ug/mL). The noncompartmental Cmax the authors report (728 ug/mL)
+  is essentially that initial concentration, i.e. the observed 0.25 h sample
+  showed little distribution. The two-compartment model therefore under-predicts
+  the noncompartmental Cmax at 10 and 100 mg/kg.
+- The same very slow `k21` holds a large fraction of drug in the peripheral
+  compartment and releases it over many hours, producing the near-constant
+  plasma tail seen in the paper's Figure 4a and Figure 5d. Trapezoidal AUC over
+  the 0-24 h window is dominated by that plateau, so the simulated AUC runs
+  higher than the noncompartmental AUC, and the noncompartmental half-life
+  (read from the flat terminal segment, mean of three animals per dose) is not
+  directly comparable to the model's disposition.
+
+These rows are reported as-is; no parameter was tuned to match.
+
+# Assumptions and deviations
+
+- The residual error is Methods Eq. 5, an additive error on the natural-log
+  concentration axis (Figure 5b plots "LNDV, natural log of data"), so it is
+  coded as a log-normal residual (`Cc ~ lnorm(expSd)`) with the log-scale SD
+  equal to the square root of the tabulated variance (`sigma^2 = 0.585`, so
+  `expSd = sqrt(0.585)`).
+- Table 2 reports IIV as "%CV" without defining the transform; the exact
+  log-normal form `omega^2 = log(1 + CV^2)` is used for both random effects
+  (k10 53.0%, k12 187.1%). IIV was estimated only on k10 and k12; Vc and k21
+  carry no between-subject random effect in the final model.
+- Body weight was screened and not retained in the final model, so no covariate
+  is coded. The dose enters as an absolute amount (mg/kg times body weight); the
+  virtual cohort uses the reported mean body weight of 25.55 g.
+- The central volume `Vc` is an absolute volume in mL (3.30 mL for a ~25 g
+  mouse), not a per-kilogram volume, so `Cc = central / Vc` is in ug/mL, the
+  assay units.
+- The noncompartmental parameters in Table 1 and the population model in Table 2
+  are not fully mutually consistent in the source: the model's fast `k12`
+  implies early distribution that the 0.25 h noncompartmental Cmax does not show.
+  The model is coded exactly as the authors reported it (Table 2, Figure 5a); the
+  discrepancy is documented in the NCA comparison above and not resolved by
+  tuning.
+- No correction or erratum to Lee 2015 was found as of 2026-12-24.

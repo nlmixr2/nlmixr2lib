@@ -2094,6 +2094,8 @@ navbar:
         href: articles/AbdRahman_2020_chloroquine.html
       - text: "Chloroquine wholeblood (AbdRahman 2020)"
         href: articles/AbdRahman_2020_chloroquine.html
+      - text: "CholAptamerNS5B (Lee 2015)"
+        href: articles/Lee_2015_cholAptamerNS5B.html
       - text: "Cholecalciferol (Lang 2023)"
         href: articles/Lang_2023_cholecalciferol.html
       - text: "Cholecalciferol (Tuey 2024)"
@@ -13237,6 +13239,7 @@ articles:
   - articles/Lee_2011_parkinson_progression
   - articles/Lee_2013_colistin
   - articles/Lee_2013_fingolimod
+  - articles/Lee_2015_cholAptamerNS5B
   - articles/Lee_2015_sumatriptan
   - articles/Lee_2016_raltegravir
   - articles/Lee_2017_doripenem
