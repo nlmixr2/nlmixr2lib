@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lepak 2026 posaconazole murine pulmonary aspergillosis PK/PD-index model ([doi:10.1128/aac.01643-25](https://doi.org/10.1128/aac.01643-25)) -- neutropenic corticosteroid-immunosuppressed mice infected with *Aspergillus fumigatus*.
+- Add Nakada 2026 inebilizumab + rituximab B cell differentiation QSP ([doi:10.1002/psp4.70221](https://doi.org/10.1002/psp4.70221)) -- adults with systemic sclerosis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
