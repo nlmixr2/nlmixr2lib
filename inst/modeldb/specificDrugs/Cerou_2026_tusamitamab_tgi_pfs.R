@@ -326,8 +326,21 @@ Cerou_2026_tusamitamab_tgi_pfs <- function() {
     shape <- exp(lshape)
     haz0 <- (shape / scale) * (t / scale)^(shape - 1) / (1 + (t / scale)^shape)
     hazmult <- exp(e_alpr_haz * log(ALPR / 0.75) + e_bmi_haz * log(BMI / 22.747) + e_sexf_haz * SEXF)
-    haz <- haz0 * hazmult * exp(e_slope_haz * dts)
-    d/dt(cumhaz) <- haz
+    # Numerical guards, not part of the source model: in fast-growing tumours
+    # exp(5.031 * dTS/dt) overflows and the solver fails. Capping the link term
+    # at exp(30) and freezing cumhaz once it exceeds 50 change sur only where
+    # it is already below exp(-50), about 2e-22.
+    slope_term <- e_slope_haz * dts
+    if (slope_term > 30) {
+      slope_term <- 30
+    }
+    haz <- haz0 * hazmult * exp(slope_term)
+    if (cumhaz > 50) {
+      dcumhaz <- 0
+    } else {
+      dcumhaz <- haz
+    }
+    d/dt(cumhaz) <- dcumhaz
     cumhaz(0) <- 0
     sur <- exp(-cumhaz)
 

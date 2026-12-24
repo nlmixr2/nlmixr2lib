@@ -1,0 +1,698 @@
+---
+title: "Tusamitamab ravtansine drug-disease benefit-risk framework (Cerou 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tusamitamab ravtansine drug-disease benefit-risk framework (Cerou 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Cerou et al. (2026) built a drug-disease modelling framework for the
+benefit-risk evaluation of tusamitamab ravtansine (Tusa, SAR408701), an
+antibody-drug conjugate (ADC) against CEACAM5 carrying the maytansinoid DM4,
+in non-squamous non-small-cell lung cancer (nsq NSCLC). The framework links
+four models, each packaged here as its own file:
+
+| Model file | Source | Data | What it describes |
+|---|---|---|---|
+| `Cerou_2026_tusamitamab_dmae` | Table 3 (safety), Data S1-S2 | Phase I, N = 254 | Dose-modifying adverse events (DMAE): corneal and non-corneal repeated-time-to-event hazards, grade, duration |
+| `Cerou_2026_tusamitamab_pfs` | Appendix S1 Table S3 | Phase I, N = 254 | Exposure-PFS log-logistic hazard driven by the ADC trough |
+| `Cerou_2026_tusamitamab_tgi_pfs` | Table 3 (efficacy), Data S3-S4 | Phase I nsq NSCLC, N = 88 | Joint PK / tumour size (TS) / PFS model |
+| `Cerou_2026_tusamitamab_poppk` | Appendix S1 Table S2 | Phase I + III, N = 447 | Two-compartment population PK used for the Phase III simulations |
+
+In the joint model the ADC concentration comes from the semi-mechanistic
+population PK model of Pouzin et al. (2022), Cerou 2026 reference 16 and
+already in the library as `Pouzin_2022_tusamitamab`. Its DAR1-DAR8 ADC chains
+are carried in the joint model file with the Pouzin 2022 values fixed. The
+tumour grows exponentially and shrinks by log-kill in proportion to the
+conjugated-ADC molar concentration, with an effect that decays over time
+(Claret resistance):
+
+d/dt(TS) = (kge - kkill * C_ADC * exp(-lambda * t)) * TS
+
+PFS follows a log-logistic baseline hazard multiplied by exp(beta * dTS/dt),
+so a growing tumour raises the hazard of progression.
+
+The DMAE and exposure-PFS models take their exposure as data: the current-cycle
+ADC Cmax and the previous-cycle ADC Ctrough, both derived from each patient's
+Pouzin 2022 PK predictions and updated at each dose. Those two inputs are the
+`CMAX` and `CTROUGH` covariate columns.
+
+```{r load-models}
+mod_poppk <- readModelDb("Cerou_2026_tusamitamab_poppk")
+mod_dmae <- readModelDb("Cerou_2026_tusamitamab_dmae")
+mod_pfs <- readModelDb("Cerou_2026_tusamitamab_pfs")
+mod_joint <- readModelDb("Cerou_2026_tusamitamab_tgi_pfs")
+```
+
+# Population
+
+The Phase I first-in-human trial TED13751 (NCT02187848) enrolled 254 patients
+with advanced CEACAM5-expressing solid tumours: 74 in dose escalation (5-190
+mg/m^2, every 2 or 3 weeks, or a loading dose) and 180 in expansion cohorts at
+100 mg/m^2 every 2 weeks (colorectal 46, nsq NSCLC with high CEACAM5 64, nsq
+NSCLC with moderate CEACAM5 28, gastric 16, SCLC 26) (Table 1). All 254 entered
+the safety and exposure-PFS models; the 88 nsq NSCLC patients with at least two
+tumour-size measurements entered the joint TS/PFS model. Phase I patients had
+a median age of 62 years (31-91), 38.6% were female, 82.3% Caucasian and 17.7%
+Asian, and 94.5% had received three or more prior regimens (Table 2).
+
+The Phase III trial CARMEN-LC03 (NCT04154956) compared Tusa 100 mg/m^2 every
+2 weeks with docetaxel in previously treated metastatic nsq NSCLC (194 patients
+in the Tusa arm). Its PK data were pooled with the Phase I data to build the
+two-compartment population PK model (N = 447), and its baseline
+characteristics (median age 64, 36.6% female, median baseline tumour size 66
+mm, 13.4% with three or more prior regimens) were used for the Phase III
+simulations.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its table row. The
+equations trace as follows.
+
+| Element | Source | Model file |
+|---|---|---|
+| Corneal / non-corneal hazards `rate * h_iiv * exp(beta * Cmax_ADC)`, Weibull shape fixed to 1 | Data S1 RTTE block; Table 3 | `dmae` |
+| Grade model `logit(P(grade <= 2)) = th1` | Data S1 ordinal block; Table 3 | `dmae` |
+| Log-normal durations, constant error on the log scale | Data S1 duration block; Data S2 `y16`, `y17` | `dmae` |
+| Covariate forms `log(COV / median)` and medians 62, 0.64, 24.102 | Data S2 `[COVARIATE]` and `[INDIVIDUAL]` | `dmae` |
+| Log-logistic PFS hazard with covariates and Ctrough | Table S3; Data S1 dropout block | `pfs` |
+| Centring medians 0.863 (ALKN), 2.333 months, 84 mm | Data S2 `[COVARIATE]` | `pfs` |
+| DAR1-DAR8 PK chains, F_DAR split, kdec7 = kdec8 = kdec6 | Data S3 PK block; Pouzin 2022 Table 4 | `tgi_pfs` |
+| `CM_ADC = C_ADC / 150000 * 1000` | Data S3 | `tgi_pfs` |
+| Claret TS model with log-kill and resistance, TS cap at 1e12 | Data S3; Methods equation | `tgi_pfs` |
+| PFS hazard `basehaz * E * exp(betaSlopeTS * dTS/dt)` | Data S3; Methods equations | `tgi_pfs` |
+| Covariates on kge and E, medians 0.296, 22.747, 0.75 | Table 3; Data S4 `[INDIVIDUAL]` | `tgi_pfs` |
+| Combined (a + b * TS) residual error | Data S4 `combined1(a1, b1)`; Table 3 | `tgi_pfs` |
+| Two-compartment PK, covariates, IIV, residual error | Table S2 | `poppk` |
+
+# Shared helpers
+
+The joint model splits each administration over the eight DAR chains, so a
+dose is eight records carrying the total milligrams; `f()` in the model
+applies each chain's fraction. Infusions are taken as 1 hour.
+
+```{r helpers}
+dar_cmts <- paste0("dar", 1:8, "_central")
+inf_dur <- 1 / 24 # 1-hour infusion, days
+dose_times <- seq(0, 350, by = 14) # 26 administrations every 2 weeks
+
+joint_events <- function(cohort, dose_mgm2, obs_times) {
+  doses <- merge(
+    cohort,
+    expand.grid(time = dose_times, cmt = dar_cmts, stringsAsFactors = FALSE)
+  )
+  doses$amt <- dose_mgm2 * doses$BSA
+  doses$dur <- inf_dur
+  doses$evid <- 1
+  obs <- merge(cohort, data.frame(time = obs_times, cmt = "tumor_size", stringsAsFactors = FALSE))
+  obs$amt <- 0
+  obs$dur <- 0
+  obs$evid <- 0
+  out <- rbind(doses, obs)
+  out[order(out$id, out$time, -out$evid), ]
+}
+
+# Time at which a decreasing survival curve crosses 0.5 (linear interpolation
+# between the two bracketing grid points).
+median_time <- function(time, S) {
+  i <- which(S < 0.5)[1]
+  if (is.na(i)) NA_real_ else approx(S[(i - 1):i], time[(i - 1):i], xout = 0.5)$y
+}
+```
+
+# Pooled population PK model (Table S2)
+
+## Typical profiles and closed-form checks
+
+At the reference covariates the clearance is the Table S2 value, and the
+Phase I drug product (P1F1) raises clearance by exp(0.212). For a single dose
+AUC(0-inf) = dose / CL, so the P1F1 : P2F2 AUC ratio must be exp(-0.212) = 0.809.
+
+```{r poppk-typical}
+ref_cov <- data.frame(
+  ALB = 40, ALPR = 0.863, BSA = 1.784, LDHR = 1.11,
+  CARCINOEMBRYONIC_ANTIGEN = 56.53, TUM_SLD = 84, SEXF = 0,
+  TUMTP_NSCLC_NSQ_CEACAM5_MODERATE = 0
+)
+typ_events <- bind_rows(lapply(c(0, 1), function(p1) {
+  ev <- data.frame(
+    id = p1 + 1, time = c(0, 0, inf_dur, seq(0.25, 200, by = 0.25)), amt = c(178.4, rep(0, 802)),
+    dur = c(inf_dur, rep(0, 802)), evid = c(1, rep(0, 802)), cmt = "central"
+  )
+  cbind(ev, ref_cov, FORM_TUSAMITAMAB_P1F1 = p1)
+}))
+typ <- rxSolve(zeroRe(mod_poppk), typ_events, returnType = "data.frame") |>
+  mutate(product = ifelse(FORM_TUSAMITAMAB_P1F1 == 1, "P1F1 (Phase I)", "P2F2 (Phase III)"))
+
+typ_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(select(typ, id, time, Cc, product), Cc ~ time | product + id),
+  PKNCA::PKNCAdose(distinct(typ_events, id, FORM_TUSAMITAMAB_P1F1) |>
+    mutate(time = 0, amt = 178.4, product = ifelse(FORM_TUSAMITAMAB_P1F1 == 1, "P1F1 (Phase I)", "P2F2 (Phase III)")),
+  amt ~ time | product + id),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cmax = TRUE)
+))
+typ_auc <- as.data.frame(typ_nca$result) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(product, PPORRES)
+auc_ratio <- typ_auc$PPORRES[typ_auc$product == "P1F1 (Phase I)"] /
+  typ_auc$PPORRES[typ_auc$product == "P2F2 (Phase III)"]
+cl_numeric <- 178.4 / typ_auc$PPORRES[typ_auc$product == "P2F2 (Phase III)"]
+knitr::kable(data.frame(
+  Check = c("CL at reference covariates (L/day)", "AUC ratio P1F1 / P2F2"),
+  Simulated = signif(c(cl_numeric, auc_ratio), 4),
+  Expected = signif(c(0.411, exp(-0.212)), 4)
+))
+# The solve and its closed form use the same parameters, so the only
+# difference is the trapezoid / extrapolation error of a 200-day profile.
+stopifnot(
+  abs(cl_numeric / 0.411 - 1) < 0.01,
+  abs(auc_ratio / exp(-0.212) - 1) < 0.01
+)
+```
+
+```{r poppk-typical-plot, fig.cap = "Typical conjugated-ADC profiles after a single 178.4 mg dose (100 mg/m^2 at the reference BSA) for the two drug products."}
+ggplot(typ, aes(time, Cc, colour = product)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (day)", y = "Conjugated ADC (ug/mL)", colour = NULL) +
+  theme_bw()
+```
+
+## Variability and exposure at 100 mg/m^2 every 2 weeks
+
+A virtual Phase III-like cohort of 200 patients receives the Phase III drug
+product. The covariate distributions are centred on the Phase I medians the
+model uses; where the paper gives no spread, the assumed log-normal spreads are
+listed under Assumptions and deviations.
+
+```{r poppk-cohort}
+set.seed(20261)
+rxode2::rxSetSeed(20261)
+n_pk <- 200
+pk_cohort <- data.frame(
+  id = seq_len(n_pk),
+  ALB = exp(rnorm(n_pk, log(40), 0.12)),
+  ALPR = exp(rnorm(n_pk, log(0.863), 0.45)),
+  BSA = pmin(pmax(rnorm(n_pk, 1.8, 0.2), 1.3), 2.5),
+  LDHR = exp(rnorm(n_pk, log(1.11), 0.4)),
+  CARCINOEMBRYONIC_ANTIGEN = exp(rnorm(n_pk, log(56.53), 1.5)),
+  TUM_SLD = exp(rnorm(n_pk, log(66), 0.6)),
+  SEXF = rbinom(n_pk, 1, 0.366),
+  TUMTP_NSCLC_NSQ_CEACAM5_MODERATE = rbinom(n_pk, 1, 0.464),
+  FORM_TUSAMITAMAB_P1F1 = 0
+)
+# Troughs are read just before the next dose (14 and 168 days).
+pk_obs_times <- sort(unique(c(
+  seq(0, 14, by = 0.25), 154 + seq(0, 14, by = 0.25), 14 - 1e-4, 168 - 1e-4
+)))
+pk_events <- bind_rows(
+  merge(pk_cohort, data.frame(time = seq(0, 154, by = 14))) |>
+    mutate(amt = 100 * BSA, dur = inf_dur, evid = 1, cmt = "central"),
+  merge(pk_cohort, data.frame(time = pk_obs_times)) |>
+    mutate(amt = 0, dur = 0, evid = 0, cmt = "central")
+) |> arrange(id, time, desc(evid))
+pk_sim <- rxSolve(mod_poppk, pk_events, returnType = "data.frame", keep = "BSA")
+```
+
+```{r poppk-vpc, fig.cap = "Simulated conjugated-ADC concentrations (median and 90% interval) in cycle 1 and cycle 12 at 100 mg/m^2 every 2 weeks."}
+pk_sim |>
+  mutate(cycle = ifelse(time < 154, "Cycle 1", "Cycle 12"), tad = time - ifelse(time < 154, 0, 154)) |>
+  group_by(cycle, tad) |>
+  summarise(lo = quantile(sim, 0.05), med = median(sim), hi = quantile(sim, 0.95), .groups = "drop") |>
+  ggplot(aes(tad, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~cycle) +
+  labs(x = "Time after dose (day)", y = "Conjugated ADC (ug/mL)") +
+  theme_bw()
+```
+
+PKNCA gives cycle-1 and cycle-12 exposure. Cerou 2026 reports no NCA values,
+so there is no published table to compare against. The text gives one
+indirect anchor: a 0.05 uM increase in Ctrough corresponds to "roughly a 50%
+increase in dose", which puts the typical trough near 0.1 uM (15 ug/mL).
+
+```{r poppk-nca}
+pk_conc <- pk_sim |>
+  filter(!is.na(Cc)) |>
+  mutate(treatment = "100 mg/m2 Q2W, P2F2") |>
+  select(id, time, Cc, treatment)
+pk_dose <- pk_events |>
+  filter(evid == 1) |>
+  mutate(treatment = "100 mg/m2 Q2W, P2F2") |>
+  select(id, time, amt, treatment)
+pk_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(pk_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(pk_dose, amt ~ time | treatment + id),
+  intervals = data.frame(
+    start = c(0, 154), end = c(14, 168),
+    cmax = TRUE, auclast = TRUE
+  )
+))
+pk_trough <- pk_sim |>
+  filter(abs(time - (14 - 1e-4)) < 1e-6 | abs(time - (168 - 1e-4)) < 1e-6) |>
+  transmute(start = ifelse(time < 100, 0, 154), PPTESTCD = "ctrough", PPORRES = Cc)
+pk_nca_tab <- as.data.frame(pk_nca$result) |>
+  select(start, PPTESTCD, PPORRES) |>
+  bind_rows(pk_trough) |>
+  group_by(start, PPTESTCD) |>
+  summarise(median = median(PPORRES), p05 = quantile(PPORRES, 0.05), p95 = quantile(PPORRES, 0.95), .groups = "drop") |>
+  mutate(Cycle = ifelse(start == 0, "Cycle 1", "Cycle 12"),
+         Parameter = recode(PPTESTCD, cmax = "Cmax (ug/mL)", auclast = "AUC0-14d (ug*day/mL)", ctrough = "Ctrough before the next dose (ug/mL)"))
+pk_nca_tab |>
+  transmute(Cycle, Parameter, `Median` = signif(median, 3), `5th percentile` = signif(p05, 3), `95th percentile` = signif(p95, 3)) |>
+  knitr::kable()
+```
+
+# Exposure metrics from the Pouzin 2022 PK
+
+Cerou 2026 derived the DMAE and PFS exposure inputs from each patient's
+Pouzin 2022 PK predictions: the Cmax expected over the current dosing
+interval, and the Ctrough of the previous interval (Appendix S1). The joint
+model file carries the same PK, so one solve gives both the tumour dynamics
+and the exposure inputs. Each virtual patient is dosed every 2 weeks for a
+year without dose modifications; Cmax is read at the end of each infusion and
+Ctrough just before each dose.
+
+```{r exposure-cohorts}
+make_efficacy_cohort <- function(n, bmi, alpr, femfrac, seed) {
+  set.seed(seed)
+  data.frame(
+    id = seq_len(n),
+    BSA = pmin(pmax(rnorm(n, 1.8, 0.2), 1.3), 2.5),
+    BMI = exp(rnorm(n, log(bmi), 0.18)),
+    ALPR = exp(rnorm(n, log(alpr), 0.45)),
+    TBILIR = exp(rnorm(n, log(0.296), 0.4)),
+    SEXF = rbinom(n, 1, femfrac)
+  )
+}
+# Phase I nsq NSCLC (Table 2 'Nsq NSCLC' column) and Phase III Tusa arm.
+coh_ph1 <- make_efficacy_cohort(200, 22.75, 0.76, 0.489, 20262)
+coh_ph3 <- make_efficacy_cohort(200, 24.72, 0.77, 0.366, 20263)
+
+expo_times <- sort(unique(c(
+  seq(0, 364, by = 7), dose_times + inf_dur, pmax(dose_times - 1e-4, 0)
+)))
+# Re-seeding before each arm gives every arm the same random effects, so the
+# arms differ only in dose.
+joint_sim <- bind_rows(lapply(c(80, 100, 120), function(dose) {
+  rxode2::rxSetSeed(20264)
+  rxSolve(mod_joint, joint_events(coh_ph3, dose, expo_times),
+    returnType = "data.frame", keep = "BSA"
+  ) |> mutate(dose = dose)
+}))
+
+# Per-cycle exposure inputs for the DMAE and PFS models (uM).
+cycle_expo <- joint_sim |>
+  group_by(dose, id) |>
+  reframe(
+    cycle_start = dose_times,
+    CMAX = approx(time, cm_adc, xout = dose_times + inf_dur)$y,
+    CTROUGH = c(0, approx(time, cm_adc, xout = dose_times[-1] - 1e-4)$y)
+  )
+cycle_expo |>
+  filter(cycle_start %in% c(0, 14, 140)) |>
+  group_by(dose, cycle_start) |>
+  summarise(`Median CMAX (uM)` = signif(median(CMAX), 3), `Median CTROUGH (uM)` = signif(median(CTROUGH), 3), .groups = "drop") |>
+  rename(`Dose (mg/m^2)` = dose, `Cycle start (day)` = cycle_start) |>
+  knitr::kable()
+stopifnot(!anyNA(cycle_expo$CMAX), !anyNA(cycle_expo$CTROUGH))
+```
+
+# Joint tumour-size / PFS model
+
+## Internal evaluation population (Figure 3C-D)
+
+```{r joint-ph1}
+rxode2::rxSetSeed(20265)
+ph1_sim <- rxSolve(mod_joint, joint_events(coh_ph1, 100, seq(0, 364, by = 7)),
+  returnType = "data.frame", keep = "BSA"
+)
+ph1_surv <- ph1_sim |>
+  group_by(time) |>
+  summarise(S = mean(sur), .groups = "drop")
+med_pfs_ph1 <- median_time(ph1_surv$time, ph1_surv$S) / 30.4375
+```
+
+```{r joint-ph1-plot, fig.cap = "Population PFS curve at 100 mg/m^2 every 2 weeks for a Phase I nsq NSCLC-like cohort. Compare Figure 3D of Cerou 2026, whose Kaplan-Meier curve crosses 0.5 near 4 months and falls to about 0.12 at 12 months."}
+ggplot(ph1_surv, aes(time / 30.4375, S)) +
+  geom_line(colour = "firebrick") +
+  geom_hline(yintercept = 0.5, linetype = 3) +
+  labs(x = "Time (months)", y = "Progression-free survival") +
+  theme_bw()
+```
+
+The simulated median PFS is `r round(med_pfs_ph1, 2)` months; Figure 3D's
+observed and predicted curves cross 0.5 near 4 months. The vignette's cohort
+has no dose modifications and its covariate spreads are assumed, and the
+published curve also reflects the observed dropout pattern; the shortfall is
+recorded under Assumptions and deviations rather than tuned away.
+
+```{r joint-ph1-check}
+# A mis-transcribed hazard scale, shape or slope link moves the median PFS by
+# months; the bound is wide enough for cohort-to-cohort sampling.
+stopifnot(med_pfs_ph1 > 2.5, med_pfs_ph1 < 6)
+```
+
+```{r joint-ts-plot, fig.cap = "Simulated tumour size (5th, 50th and 95th percentiles of patients still progression-free) at 100 mg/m^2 every 2 weeks. Compare Figure 3C."}
+set.seed(20266)
+ph1_evt <- ph1_sim |>
+  left_join(data.frame(id = coh_ph1$id, u = runif(nrow(coh_ph1))), by = "id") |>
+  group_by(id) |>
+  mutate(t_event = if (any(sur < u)) time[which(sur < u)[1]] else Inf) |>
+  ungroup()
+ph1_evt |>
+  filter(time < t_event, time %% 56 == 0) |>
+  group_by(time) |>
+  summarise(p05 = quantile(tumor_size, 0.05), p50 = median(tumor_size), p95 = quantile(tumor_size, 0.95), .groups = "drop") |>
+  pivot_longer(-time) |>
+  ggplot(aes(time / 30.4375, value, linetype = name)) +
+  geom_line() +
+  labs(x = "Time (months)", y = "Tumour size (mm)", linetype = "Percentile") +
+  theme_bw()
+```
+
+## Dose comparison with Phase III characteristics (Figure 4C-D)
+
+Each virtual patient's progression time is drawn from its own survival curve.
+The target-lesion objective response is a decrease of at least 30% from
+baseline tumour size at any 8-weekly assessment before progression (the
+RECIST assessment schedule of the trial).
+
+```{r joint-dose}
+set.seed(20267)
+u_ph3 <- data.frame(id = coh_ph3$id, u = runif(nrow(coh_ph3)))
+dose_summary <- joint_sim |>
+  filter(time %in% seq(0, 364, by = 7)) |>
+  left_join(u_ph3, by = "id") |>
+  group_by(dose, id) |>
+  mutate(
+    t_event = if (any(sur < u)) time[which(sur < u)[1]] else Inf,
+    ts0 = tumor_size[time == 0][1]
+  ) |>
+  summarise(
+    responder = any(time > 0 & time %% 56 == 0 & time < t_event & tumor_size <= 0.7 * ts0),
+    .groups = "drop"
+  ) |>
+  group_by(dose) |>
+  summarise(orr = 100 * mean(responder), .groups = "drop")
+pfs_by_dose <- joint_sim |>
+  filter(time %in% seq(0, 364, by = 7)) |>
+  group_by(dose, time) |>
+  summarise(S = mean(sur), .groups = "drop") |>
+  group_by(dose) |>
+  summarise(med_pfs = median_time(time, S) / 30.4375, .groups = "drop")
+dose_tab <- left_join(dose_summary, pfs_by_dose, by = "dose") |>
+  mutate(
+    orr_pub = c(20, 24, 28),
+    pfs_pub = c(4.3, 4.4, 4.6)
+  )
+dose_tab |>
+  transmute(
+    `Dose (mg/m^2 Q2W)` = dose,
+    `ORR simulated (%)` = round(orr, 1),
+    `ORR Cerou 2026 (%)` = orr_pub,
+    `Median PFS simulated (months)` = round(med_pfs, 2),
+    `Median PFS Cerou 2026 (months)` = pfs_pub
+  ) |>
+  knitr::kable()
+```
+
+The simulated ORR is lower than the published one and the median PFS about
+a month shorter, at every dose. Cerou 2026 drew the Phase III exposures from the
+pooled population PK model (Table S2), whose conjugated-ADC exposure under the
+Phase III drug product is about 30% above the Pouzin 2022 PK carried here (the
+typical Cmax is about 65 vs 50 ug/mL after a 178 mg dose), and simulated 500 trials of
+225 patients with Phase III baseline data that are not public. The direction
+of the dose effect is reproduced: response rises with dose while PFS barely
+moves.
+
+```{r joint-dose-check}
+# The typical patient's nadir tumour size must fall as the dose rises, because
+# the kill term is proportional to the ADC concentration. Same parameters in
+# every arm, so the ordering is deterministic.
+typ_coh <- data.frame(id = 1, BSA = 1.8, BMI = 22.747, ALPR = 0.75, TBILIR = 0.296, SEXF = 0)
+typ_nadir <- sapply(c(80, 100, 120), function(dose) {
+  s <- rxSolve(zeroRe(mod_joint), joint_events(typ_coh, dose, seq(0, 364, by = 1)), returnType = "data.frame")
+  min(s$tumor_size)
+})
+stopifnot(all(diff(typ_nadir) < 0))
+# Stochastic central-tendency check: the median PFS stays within a wide band.
+stopifnot(all(dose_tab$med_pfs > 2.5), all(dose_tab$med_pfs < 6.5))
+```
+
+# Dose-modifying adverse events
+
+The DMAE model reads the current-cycle Cmax derived above as a step function
+updated at each dose. Age, normalized AST and BMI are drawn around the Phase I
+medians.
+
+```{r dmae-sim}
+set.seed(20268)
+n_ae <- 200
+ae_cov <- data.frame(
+  id = seq_len(n_ae),
+  AGE = pmin(pmax(rnorm(n_ae, 62, 10), 31), 91),
+  ASTR = exp(rnorm(n_ae, log(0.64), 0.4)),
+  BMI = exp(rnorm(n_ae, log(24.1), 0.18))
+)
+ae_grid <- seq(0, 364, by = 7)
+ae_events <- cycle_expo |>
+  filter(id <= n_ae) |>
+  group_by(dose, id) |>
+  reframe(time = ae_grid, CMAX = CMAX[findInterval(ae_grid, cycle_start)]) |>
+  left_join(ae_cov, by = "id") |>
+  # Two algebraic duration endpoints: observation rows name the first one by
+  # dvid rather than by a compartment.
+  mutate(evid = 0, amt = 0, dvid = 1)
+ae_sim <- bind_rows(lapply(c(80, 100, 120), function(d) {
+  ev <- filter(ae_events, dose == d) |> select(-dose)
+  rxode2::rxSetSeed(20269) # same random effects in every arm
+  rxSolve(mod_dmae, ev, returnType = "data.frame", covsInterpolation = "locf") |>
+    mutate(dose = d)
+}))
+ae_tab <- ae_sim |>
+  filter(time %in% c(182, 364)) |>
+  group_by(dose, time) |>
+  summarise(
+    corneal_mean = mean(cumhaz_corneal),
+    corneal_any = 100 * mean(1 - exp(-cumhaz_corneal)),
+    noncorneal_mean = mean(cumhaz_noncorneal),
+    noncorneal_any = 100 * mean(1 - exp(-cumhaz_noncorneal)),
+    .groups = "drop"
+  )
+ae_tab |>
+  transmute(
+    `Dose (mg/m^2)` = dose,
+    `Time (months)` = round(time / 30.4375),
+    `Mean corneal events` = signif(corneal_mean, 3),
+    `P(>= 1 corneal) (%)` = round(corneal_any, 1),
+    `Mean non-corneal events` = signif(noncorneal_mean, 3),
+    `P(>= 1 non-corneal) (%)` = round(noncorneal_any, 1)
+  ) |>
+  knitr::kable()
+```
+
+These are event rates for patients who stay on a fixed schedule for a year;
+the paper's own predictions also remove patients at progression and at
+discontinuation and modify doses after each event. For comparison, Figure
+3A-B shows a mean of roughly 0.5 corneal and 0.4 non-corneal events per nsq
+NSCLC patient at 6 months, close to the simulated 100 mg/m^2 means in the
+table, and Figure 4A shows 5%, 8% and 12% of patients
+needing at least one dose reduction for corneal events at 80, 100 and 120
+mg/m^2. As in the paper, the corneal risk rises with dose and the non-corneal
+risk does not depend on it.
+
+```{r dmae-check}
+# Deterministic: the corneal hazard scales as exp(7.6 * CMAX), so for a typical
+# patient the hazard ratio between two exposures is exact.
+dmae_typ <- rxSolve(zeroRe(mod_dmae), data.frame(
+  id = 1:2, time = 0, evid = 0, amt = 0, dvid = 1,
+  AGE = 62, ASTR = 0.64, BMI = 24.102, CMAX = c(0.30, 0.40)
+), returnType = "data.frame")
+stopifnot(abs(dmae_typ$haz_corneal[2] / dmae_typ$haz_corneal[1] / exp(7.6 * 0.1) - 1) < 1e-8)
+# Same virtual patients in every arm, and CMAX rises with dose for each of
+# them, so the mean corneal count increases with dose.
+m6 <- ae_tab$corneal_mean[ae_tab$time == 182]
+stopifnot(all(diff(m6) > 0))
+# The non-corneal hazard has no exposure term: identical across arms.
+nc6 <- ae_tab$noncorneal_mean[ae_tab$time == 182]
+stopifnot(max(nc6) - min(nc6) < 1e-8)
+```
+
+Grade and duration, per event:
+
+```{r dmae-grade}
+knitr::kable(data.frame(
+  Endpoint = c("Corneal", "Non-corneal"),
+  `Typical P(grade <= 2)` = round(plogis(c(2.23, 1.74)), 3),
+  `Observed (Results)` = c("84%", "80%"),
+  `Typical duration (day)` = c(15.29, 13.31),
+  check.names = FALSE
+))
+```
+
+# Exposure-PFS model (Table S3)
+
+The exposure-PFS model was fitted to all 254 Phase I patients and the authors
+used it as the progression dropout when simulating the safety model. Here it
+reads the previous-cycle Ctrough derived above.
+
+```{r pfs-sim}
+set.seed(20270)
+n_pfs <- 200
+pfs_cov <- data.frame(
+  id = seq_len(n_pfs),
+  TUMTP_NSCLC = rbinom(n_pfs, 1, 92 / 254),
+  ALPR = exp(rnorm(n_pfs, log(0.863), 0.45)),
+  T_DIAG_CANCER = exp(rnorm(n_pfs, log(2.333 * 30.4375), 0.6)),
+  TUM_SLD = exp(rnorm(n_pfs, log(84), 0.6)),
+  N_PRIOR_LINES_GE3 = rbinom(n_pfs, 1, 0.945)
+)
+pfs_events <- cycle_expo |>
+  filter(id <= n_pfs) |>
+  group_by(dose, id) |>
+  reframe(time = ae_grid, CTROUGH = CTROUGH[findInterval(ae_grid, cycle_start)]) |>
+  left_join(pfs_cov, by = "id") |>
+  mutate(evid = 0, amt = 0, cmt = "cumhaz")
+pfs_sim <- bind_rows(lapply(c(80, 100, 120), function(d) {
+  ev <- filter(pfs_events, dose == d) |> select(-dose)
+  rxSolve(mod_pfs, ev, returnType = "data.frame", covsInterpolation = "locf") |>
+    mutate(dose = d)
+}))
+pfs_curve <- pfs_sim |>
+  group_by(dose, time) |>
+  summarise(S = mean(sur), .groups = "drop")
+```
+
+```{r pfs-plot, fig.cap = "Population progression-free survival from the exposure-PFS model, all-tumour Phase I-like cohort, by dose."}
+ggplot(pfs_curve, aes(time / 30.4375, S, colour = factor(dose))) +
+  geom_line() +
+  labs(x = "Time (months)", y = "Progression-free survival", colour = "Dose (mg/m^2)") +
+  theme_bw()
+```
+
+```{r pfs-check}
+# Text: a 0.05 increase in Ctrough reduces progression risk by about 1.4-fold.
+# The model has no random effects, so the hazard ratio is exact.
+pfs_typ <- rxSolve(mod_pfs, data.frame(
+  id = 1:2, time = 30, evid = 0, amt = 0, cmt = "cumhaz",
+  TUMTP_NSCLC = 0, ALPR = 0.863, T_DIAG_CANCER = 2.333 * 30.4375, TUM_SLD = 84,
+  N_PRIOR_LINES_GE3 = 1, CTROUGH = c(0.10, 0.15)
+), returnType = "data.frame")
+hr_005 <- pfs_typ$haz[1] / pfs_typ$haz[2]
+hr_005
+stopifnot(abs(hr_005 / exp(6.51 * 0.05) - 1) < 1e-8, abs(hr_005 - 1.4) < 0.05)
+# Higher dose gives higher troughs for the same patients, so PFS at 6 months
+# cannot fall with dose.
+s6 <- pfs_curve$S[pfs_curve$time == 182]
+stopifnot(all(diff(s6) >= 0))
+```
+
+# Assumptions and deviations
+
+Each entry states what the source prints, what is encoded and why, and what
+the rejected alternative would have given.
+
+- **Pooled PopPK centring values (Table S2).** Table S2 prints the covariate
+  coefficients but not the covariate equation or the N = 447 medians it was
+  centred on, and it is described as part of an internal report. Following
+  the Methods ("continuous covariates were log-transformed and
+  median-centered") every continuous covariate enters as
+  `beta * log(COV / reference)`. The references are the Phase I (N = 254)
+  medians printed in the Data S2 Monolix project: ALKN 0.863, BSA 1.784 m^2,
+  LDHN 1.11, CEA 56.53 ng/mL and TSBASE 84 mm. Albumin appears in Table S2 in
+  g/L but Data S2 centres only the ULN-normalized ALBN (0.709), so ALB is
+  centred on 40 g/L, a standard adult value and not a published median. The
+  rejected alternative was rounded clinical standards throughout (ALKN 1,
+  BSA 1.8, LDHN 1, CEA 50 ng/mL, 75 mm); it changes only the typical values
+  reported at the reference patient, by about 3% on CL. Only the
+  authors can supply the pooled medians.
+- **CEA term on clearance.** Table S2 prints "+betaLOGSHED = 0.238" with
+  "LOGSHED: LOG10 value of circulating CEA (pg/mL)". Because LOGSHED is
+  already a logarithm, it is encoded linearly:
+  `exp(0.238 * (log10(CEA_pg/mL) - 4.752))`, a power law in CEA with
+  exponent 0.238 / ln(10) = 0.103, centred on log10(56530). The rejected
+  reading applies the usual log transform once more,
+  `(LOGSHED / 4.752)^0.238`, a log of a logarithm, which would make the
+  effect almost vanish (a 10-fold CEA change would alter CL by about 5%
+  instead of 27%). The covariate column holds the concentration in ng/mL; the
+  model converts it to pg/mL.
+- **Tumour-type indicator on Vp.** Table S2 prints
+  "+betaTUMOR_TYPE (ref = NSQ-NSCLC-high) = -0.433" with
+  "TUMOR_TYPE: NSQ-NSCLC-moderate/high". It is encoded as an indicator equal to
+  1 for nsq NSCLC with moderate CEACAM5 expression. How the Phase I
+  colorectal, gastric and SCLC patients were coded is not reported; a reading
+  in which every non-"NSQ-NSCLC-high" patient takes the shift would apply it to
+  those tumour types as well.
+- **PopPK IIV and residual error.** Table S2 gives IIV as CV%; the variances
+  are log(1 + CV^2). It gives an additive (580 ng/mL) and a proportional (11%)
+  residual error without saying how they combine; they are added in variance
+  (nlmixr2's default `add + prop`).
+- **Joint-model covariates follow Table 3, not the Data S4 project.** Table 3
+  and the Results put normalized bilirubin and BMI on the growth rate kge and
+  report no covariate on TS0. The Data S4 Monolix project instead puts only
+  BILN on kge and a tumour-site covariate (`LSNBORG_cut1`) on TS0, with initial
+  values. The model follows Table 3 and the Results, which hold the final
+  estimates; the TS0 covariate has no reported value and is omitted.
+- **Joint-model PK layer.** In the fit the Pouzin 2022 individual PK
+  parameters were regressors. The model file carries the Pouzin 2022 typical
+  values and IIV, fixed, so that new patients can be simulated. The DM4,
+  MeDM4 and naked-antibody states of Data S3 are omitted because none of them
+  enters the tumour or PFS equations; the naked-antibody fraction still
+  enters the normalisation of the dosed DAR fractions, as in Data S3.
+- **Time origin.** Data S3 writes the drug effect and the PFS hazard in
+  `t - Tstart`, Tstart being the first-dose time. The model files take
+  t = 0 at the first dose. The DMAE and exposure-PFS hazards likewise start at
+  the first dose.
+- **Exposure units.** Table 3 gives kkill in "day-1" and Table S3 calls the
+  Ctrough step "0.05 mM". The authors' code computes the ADC exposure as
+  `C_ADC / 150000 * 1000`, i.e. uM, and only uM gives plausible hazards and
+  kill rates with the printed coefficients (0.05 uM is about half of the
+  typical trough, matching the "roughly 50% increase in dose" in the text).
+  kkill is therefore in 1/(uM*day), the CMAX and CTROUGH columns in uM, and
+  "mM" is read as a misprint.
+- **Numerical guards in the joint model.** In fast-growing virtual tumours
+  `exp(5.031 * dTS/dt)` overflows and the solver fails. The model caps the
+  link term at exp(30) and stops integrating the cumulative hazard once it
+  exceeds 50; both change the survival probability only where it is already
+  below exp(-50). The TS cap at 1e12 mm is in the authors' code.
+- **Time since diagnosis.** Table 2 gives it in months (Phase I median 2.33).
+  The canonical column is in days, converted with 30.4375 days per month.
+- **Lung-cohort indicator.** Table S3's "betaLungCohort (Yes) = -0.63" is
+  encoded as 1 for the nsq NSCLC expansion cohorts. Table 2's Phase I rows
+  appear swapped (the 92 nsq NSCLC patients are listed under "No"), but the
+  Phase III column (all nsq NSCLC, "Yes") and the Results ("nsq NSCLC tumor
+  type tended to have lower progression risk") agree with this reading.
+- **Shape parameter of the exposure-PFS model.** Table S3 prints s = 2.4 with
+  an RSE of "NaN"; it is treated as estimated, not fixed.
+- **Prior-regimen indicator.** Table S3's "NPRIOR (3 or 4)" is the indicator
+  of three or more prior regimens, matching Table 2's "< 3 / >= 3" split.
+- **Virtual cohorts.** The paper does not publish the spread of BILN, ALKN,
+  ASTN, LDHN, albumin or CEA; the vignette draws them from log-normal
+  distributions centred on the medians the models use (SD on the log scale
+  0.4-0.45, 1.5 for CEA), with BSA normal (mean 1.8 m^2, SD 0.2). Infusions are
+  1 hour and doses are not modified after adverse events.
+- **Comparison with the published simulations.** The vignette under-predicts
+  the published Phase III ORR (simulated values in the table above vs 20%,
+  24% and 28%) and gives a median PFS about a month shorter. In the Phase I
+  nsq NSCLC-like cohort, which used the same Pouzin 2022 PK as the fit, the
+  simulated median PFS is also below the roughly 4 months of Figure 3D. The published
+  simulations took exposure from the pooled PopPK model and included dose
+  modifications, discontinuations and the real Phase III baseline data; the
+  library models are not tuned to close the gap.
+- **Errata.** No erratum for Cerou 2026 was found (literature check
+  2026-12-24).

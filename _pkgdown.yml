@@ -10602,6 +10602,14 @@ navbar:
         href: articles/Pouzin_2022_tusamitamab.html
       - text: "Tusamitamab (Pouzin 2023)"
         href: articles/Pouzin_2023_tusamitamab.html
+      - text: "Tusamitamab dmae (Cerou 2026)"
+        href: articles/Cerou_2026_tusamitamab.html
+      - text: "Tusamitamab pfs (Cerou 2026)"
+        href: articles/Cerou_2026_tusamitamab.html
+      - text: "Tusamitamab poppk (Cerou 2026)"
+        href: articles/Cerou_2026_tusamitamab.html
+      - text: "Tusamitamab tgi pfs (Cerou 2026)"
+        href: articles/Cerou_2026_tusamitamab.html
       - text: "Tuvusertib (Mukker 2026)"
         href: articles/Mukker_2026_tuvusertib.html
       - text: "Tuvusertib HR (Mukker 2026)"
@@ -11956,6 +11964,7 @@ articles:
   - articles/Centanni_2025_sunitinib_thrombocytopenia
   - articles/Centanni_2026_vincristine
   - articles/Cerou_2024_amcenestrant
+  - articles/Cerou_2026_tusamitamab
   - articles/Cerqueira_2025_resveratrol
   - articles/Cha_2024_zolpidem
   - articles/Chae_2012_metformin
