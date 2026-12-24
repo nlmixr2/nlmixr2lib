@@ -1,0 +1,319 @@
+---
+title: "[177Lu]Lu-PSMA-617 radiopharmaceutical therapy for mCRPC (Italia 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{[177Lu]Lu-PSMA-617 radiopharmaceutical therapy for mCRPC (Italia 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Italia_2026_lu177psma617_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Italia_2026_lu177psma617_qsp"))$description`
+* Article: <https://doi.org/10.1371/journal.pcbi.1013847>
+* Deposited source code (MATLAB): <https://github.com/matteo-italia94/radiopharmaecutical-therapy-for-metastatic-prostate-cancer>
+
+Italia et al. extend the compartmental radiopharmaceutical-therapy (RPT) model
+of Zaid et al. (2021) into a coupled pharmacokinetic-pharmacodynamic (PK-PD)
+framework for [177Lu]Lu-PSMA-617 therapy of metastatic castration-resistant
+prostate cancer (mCRPC). A tumor-mass module (proliferating, sublethally
+damaged and lethally damaged cell mass) is driven by the tumor absorbed-dose
+rate, which is in turn set by six first-order activity compartments (tumor,
+kidneys, parotid glands, lacrimal glands, red marrow, remaining body). Each
+intravenous injection partitions across the compartments by SUVmean-weighted
+mass fractions that depend on the live tumor mass, giving a nonlinear feedback
+between tumor regression and radiopharmaceutical uptake.
+
+# Population
+
+The model is mechanistic and is **not** fitted to an individual cohort.
+Parameters were compiled from the literature as uniform ranges (Table 2,
+"stochastic"), fixed physical/radiobiological constants (Table 3) or analytical
+formulae (Table 4). The clinical context is men with PSMA-avid mCRPC receiving
+[177Lu]Lu-PSMA-617; the standard of care is six cycles of 7.4 GBq every six
+weeks (44.4 GBq total). The paper benchmarks the model against four published
+trials: Violet et al. (N = 30, four cycles of 7.8 GBq), Scarpa et al. (N = 10,
+two-three cycles of ~6 GBq), the TheraP [177Lu]Lu-PSMA-617 arm (N = 99,
+de-escalating 8.5 to 6.0 GBq) and LuPSMA (N = 30, ~6 GBq).
+
+The parameter values packaged in the model file are the **representative median
+virtual patient** of Section 3.2 (the midpoint of each Table 2 range). The
+`population` metadata is available programmatically:
+
+```{r population}
+readModelDb("Italia_2026_lu177psma617_qsp")()$population[c("species", "disease_state", "dose_range")]
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source table;
+the model equations map one-to-one onto the paper's Eqs. (5a)-(5k), with the
+injection partitioning of Eqs. (4) and (6) encoded as a state-dependent
+bioavailability. Units of the key quantities:
+
+| Quantity | Symbol | Value / formula | Units | Source |
+|----------|--------|-----------------|-------|--------|
+| Tumor-mass states | MTP, MTSD, MTD | ODE | g | Eqs. 5a-5c |
+| Activity states | AT, AK, APG, ALG, ARM, ARB | ODE | MBq | Eqs. 5e-5j |
+| Tumor dose rate | Dtumor = Ee*MT^-0.99*AT | n/a | Gy/h | Table 4 (ST) |
+| Organ S-value | SX = Ee/MX | n/a | Gy/MBq/h | Table 4 |
+| Growth rate | kg | 0.001 | 1/h | Table 2 midpoint |
+| LQ coefficients | alpha, beta | 0.08, 0.0305 | 1/Gy, 1/Gy^2 | Table 2 midpoints |
+| Sublethal yield | p = sqrt(beta/eps) | n/a | 1/Gy | Table 4 (code form) |
+| Repair rate (tumor) | muT | 0.365 | 1/h | Table 3 |
+| Physical decay | lambda_phy | 0.0044 | 1/h | Table 3 |
+| Emitted energy | Ee | 0.0849 | mJ/MBq/h | Table 3 |
+| WB gamma S-value | S_gamma,WB | 1.85e-6 | Gy*kg^0.667/MBq/h | Table 3 |
+
+```{r model}
+mod <- readModelDb("Italia_2026_lu177psma617_qsp")
+dose_cmts <- c("actTumor", "actKidney", "actParotid", "actLacrimal", "actMarrow", "actRestBody")
+cmt_idx <- stats::setNames(match(dose_cmts, rxode2::rxode(mod)$state), dose_cmts)
+```
+
+# Validation 1: untreated tumor growth (analytic known-answer)
+
+With no injected activity, all damage rates vanish and the proliferating
+compartment grows purely exponentially, `MT(t) = MT(0) * exp(kg * t)`. For the
+median patient (`MT(0) = 50 g`, `kg = 0.001 /h`) the lethal threshold of 1000 g
+is reached at `log(20) / kg = 2996 h = 17.84 weeks`, matching the paper's
+Fig 2a statement that the untreated tumor reaches 1000 g "in under 20 weeks".
+
+```{r untreated}
+ev0 <- rxode2::et(seq(0, 4000, by = 20))
+s0 <- rxode2::rxSolve(mod, ev0, returnType = "data.frame")
+cross_h <- s0$time[which(s0$tumorMass >= 1000)[1]]
+analytic_h <- log(1000 / 50) / 0.001
+c(simulated_weeks = cross_h / 168, analytic_weeks = analytic_h / 168)
+stopifnot(
+  # Solver crossing must match the closed form to within the 20 h output grid.
+  abs(cross_h - analytic_h) < 25,
+  # And the paper's "under 20 weeks" statement.
+  cross_h / 168 < 20
+)
+```
+
+# Validation 2: standard-regimen dynamics (Fig 2)
+
+The median patient under the standard regimen (six cycles of 7.4 GBq every six
+weeks) shows stepwise tumor suppression during treatment followed by regrowth.
+Each injection delivers 7400 MBq, split across the six activity compartments by
+the state-dependent fractions.
+
+```{r standard}
+tinj <- (0:5) * 6 * 168
+mk_doses <- function(times, amt) {
+  do.call(rbind, lapply(dose_cmts, function(cm) {
+    data.frame(id = 1L, time = times, amt = amt, evid = 1L, cmt = cmt_idx[[cm]])
+  }))
+}
+obs <- data.frame(id = 1L, time = seq(0, 70 * 168, by = 84), amt = 0, evid = 0L, cmt = 1L)
+ev <- rbind(mk_doses(tinj, 7400), obs)
+ev <- ev[order(ev$time, -ev$evid), ]
+s <- rxode2::rxSolve(mod, ev, returnType = "data.frame", maxsteps = 5e5)
+
+min_during <- min(s$tumorMass[s$time <= max(tinj)])
+regrow_h <- s$time[which(s$tumorMass >= 1000 & s$time > max(tinj))[1]]
+c(min_mass_g = min_during, regrowth_weeks = regrow_h / 168)
+stopifnot(
+  # Treatment suppresses the tumor below its starting mass.
+  min_during < 50,
+  # Regrowth to the lethal threshold is delayed well beyond the untreated
+  # 17.8 weeks (paper Fig 2a: ~55 weeks; figure read, so a wide window).
+  regrow_h / 168 > 45,
+  regrow_h / 168 < 75
+)
+```
+
+```{r fig-mass, fig.width = 6, fig.height = 4, fig.cap = "Total tumor mass of the median virtual patient under the standard six-cycle regimen (replicates Fig 2a, treated curve)."}
+ggplot(s, aes(time / 168, tumorMass)) +
+  geom_line() +
+  geom_hline(yintercept = 1000, linetype = "dashed") +
+  labs(x = "Time (weeks)", y = "Total tumor mass (g)") +
+  theme_bw()
+```
+
+```{r fig-activity, fig.width = 6, fig.height = 4, fig.cap = "Tumor and organ-at-risk activity kinetics under the standard regimen: instantaneous spikes at each injection followed by exponential clearance (replicates Fig 2c)."}
+act_long <- s |>
+  select(time, actTumor, actKidney, actParotid, actLacrimal, actMarrow) |>
+  tidyr::pivot_longer(-time, names_to = "compartment", values_to = "activity")
+ggplot(act_long, aes(time / 168, activity, colour = compartment)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (weeks)", y = "Activity (MBq)", colour = NULL) +
+  theme_bw()
+```
+
+# Validation 3: injection mass conservation
+
+The six uptake fractions share a common denominator equal to the sum of their
+numerators, so `sum(fX) = 1` exactly at every injection (paper note after
+Eq. 4). Equivalently, the total activity deposited across the six compartments
+by one injection equals the administered activity. Reading the activity states
+immediately before and after the first injection confirms this.
+
+```{r conservation}
+ev_c <- rbind(
+  mk_doses(0, 7400),
+  data.frame(id = 1L, time = c(0, 1e-6), amt = 0, evid = 0L, cmt = 1L)
+)
+ev_c <- ev_c[order(ev_c$time, -ev_c$evid), ]
+sc <- rxode2::rxSolve(mod, ev_c, returnType = "data.frame")
+deposited <- sum(as.numeric(sc[1, dose_cmts]))
+c(deposited_MBq = deposited, administered_MBq = 7400)
+stopifnot(abs(deposited - 7400) < 1e-3)
+```
+
+# Validation 4: dosimetry benchmark (Table B, Violet cohort)
+
+The strongest check reproduces the paper's own numbers. The 30 virtual patients
+of the Violet-et-al. benchmark (Virtual Cohort 1, seed 1) are taken verbatim
+from the deposited S1 File and solved through the packaged model under the
+Violet protocol (four cycles of 7.8 GBq every six weeks). The cohort-mean
+absorbed dose per administered activity (Gy/GBq) must reproduce Table B
+(cohort 1): kidneys 0.4679, lacrimal 0.2987, parotid 0.4501, red marrow 0.0524,
+tumor 2.1418. Because the injected activity has fully decayed within months, the
+absorbed-dose accumulators are integrated to one year (identical result to the
+paper's longer horizon, without the late-time tumor overflow in the fastest-
+growing patients).
+
+```{r cohort-data}
+violet <- read.csv(text =
+'mt0,mKidney,mParotid,mLacrimal,mMarrow,alphaLQ,betaLQ,epsInteract,muTumor,kc,kg,lambdaPhy,bcrTumor,bcrKidney,bcrParotid,bcrLacrimal,bcrMarrow,bcrRestBody,mWholeBody,suvTumor,suvParotid,suvLacrimal,suvKidney,suvMarrow,suvWholeBody
+62.941466,417.972973,46.747128,1.22182,1872.20584,0.081899,0.035434,0.926621,0.3648,0.000869,0.001332,0.0044,0.036344,0.028739,0.012713,0.0204,0.029039,0.016296,84035.12601,32.232132,14.483709,6.458339,7.040635,0.6094,1
+22.843998,362.719058,36.253977,1.116843,2018.962094,0.080835,0.024902,0.416381,0.3648,0.000922,0.001771,0.0044,0.034287,0.015734,0.029647,0.0204,0.04279,0.023291,95206.98233,79.975653,10.66995,8.21736,4.534275,1.171403,1
+44.029265,390.585066,42.981397,1.487852,1639.830261,0.147386,0.006279,0.395378,0.3648,0.000692,0.001572,0.0044,0.014057,0.023948,0.026847,0.0204,0.024283,0.022006,66555.68861,18.408694,11.422594,7.341736,10.889396,1.217818,1
+65.6777,426.256597,49.153982,1.409401,2372.674964,0.135465,0.007589,0.82366,0.3648,0.000316,0.000822,0.0044,0.010205,0.028811,0.025125,0.0204,0.017254,0.022137,90261.8203,21.210384,7.055599,5.966509,4.134492,0.743197,1
+73.801342,423.919053,30.876168,1.225509,1720.868383,0.148344,0.019367,0.958285,0.3648,0.000669,0.001098,0.0044,0.044158,0.020259,0.018477,0.0204,0.038098,0.009549,83271.40125,51.954811,11.398513,7.565217,4.668419,0.854347,1
+6.604879,242.718948,37.256921,1.465304,1889.991038,0.021269,0.046718,0.960802,0.3648,0.00056,0.001059,0.0044,0.009385,0.007147,0.020931,0.0204,0.009159,0.024785,74974.08402,77.043141,14.402863,5.556971,8.898828,1.178514,1
+4.13654,415.046933,57.837724,1.22866,2700.563668,0.069702,0.025931,0.25392,0.3648,0.000951,0.001161,0.0044,0.030139,0.025229,0.025362,0.0204,0.033062,0.017342,98610.64953,27.914789,8.43255,5.694648,7.258776,0.66863,1
+0.998938,421.080838,43.179747,1.150961,1931.846374,0.132534,0.055374,0.803287,0.3648,0.00029,0.001521,0.0044,0.043398,0.031914,0.022441,0.0204,0.017156,0.020504,63394.32481,67.969487,6.900242,7.976759,10.951771,0.892095,1
+35.432263,338.007878,32.366134,1.396659,1560.634247,0.138694,0.039511,0.536017,0.3648,0.00088,0.001638,0.0044,0.028016,0.018797,0.012887,0.0204,0.03347,0.022504,64734.44009,31.4227,7.581403,6.657704,12.569925,1.235915,1
+95.873597,419.164976,54.489652,1.331138,1968.02388,0.023309,0.048338,0.338801,0.3648,0.000979,0.000989,0.0044,0.036834,0.010569,0.022171,0.0204,0.027093,0.021006,81311.16845,61.79965,5.544869,6.004336,7.071791,1.182932,1
+94.60825,242.302839,37.458855,1.044053,2313.468393,0.027804,0.044767,0.184735,0.3648,0.000193,0.001297,0.0044,0.017708,0.009804,0.015107,0.0204,0.010448,0.011125,89455.61599,51.079659,11.845557,7.777097,5.446805,1.246085,1
+96.521629,285.588508,31.1393,1.281684,2201.173338,0.015372,0.049972,0.723994,0.3648,0.00064,0.001051,0.0044,0.023517,0.03007,0.015469,0.0204,0.037224,0.010663,90284.95671,21.194409,14.307103,6.023121,5.466318,0.859983,1
+61.168911,273.068045,49.52374,1.357288,2747.065697,0.058918,0.030551,0.720688,0.3648,0.000982,0.001735,0.0044,0.0156,0.005177,0.023244,0.0204,0.010612,0.01596,73214.98016,42.1171,11.882138,6.663875,9.601745,0.791234,1
+36.810778,321.553295,37.707222,1.491541,2176.000645,0.023156,0.042036,0.249994,0.3648,0.000167,0.000881,0.0044,0.039165,0.01043,0.02137,0.0204,0.042329,0.015534,80741.68721,50.506204,9.936396,7.951114,8.41224,1.07074,1
+25.736121,283.017733,30.494405,1.546662,2382.897118,0.145844,0.052739,0.296451,0.3648,0.000885,0.001263,0.0044,0.000407,0.023957,0.025332,0.0204,0.032786,0.004794,66865.46408,6.792412,6.966292,7.039099,4.096283,1.378403,1
+51.985251,365.75643,52.289083,1.365948,2881.753056,0.071645,0.04823,0.325568,0.3648,0.000271,0.000673,0.0044,0.005987,0.021657,0.018013,0.0204,0.006574,0.026296,68090.10584,33.185708,11.837357,7.642055,9.023299,1.084525,1
+75.971976,345.009932,41.678118,1.007887,1677.502757,0.032307,0.0216,0.266224,0.3648,0.000322,0.000929,0.0044,0.01421,0.025522,0.022176,0.0204,0.007577,0.004101,83784.89561,65.382741,5.122743,6.989774,7.358797,0.864252,1
+8.590677,263.403806,31.792481,1.449593,2847.583826,0.082954,0.035403,0.093033,0.3648,0.000942,0.000215,0.0044,0.038103,0.006396,0.01217,0.0204,0.018902,0.004628,87272.92831,35.316726,8.862484,8.043161,5.290617,1.066663,1
+20.817247,314.184126,52.340876,1.104686,2865.693999,0.127109,0.023661,0.83805,0.3648,0.000772,0.000944,0.0044,0.042923,0.017248,0.025515,0.0204,0.028276,0.023503,76362.49092,60.327325,12.147076,6.65363,6.862221,0.989622,1
+96.821686,260.437537,32.16361,1.30944,2192.100747,0.058393,0.007764,0.654656,0.3648,0.000771,0.001097,0.0044,0.030818,0.023688,0.014817,0.0204,0.018932,0.015677,88652.50575,30.739558,5.933219,8.142191,8.800373,0.993756,1
+44.655687,300.144481,44.017644,1.305602,2548.238091,0.134865,0.040243,0.995953,0.3648,0.000467,0.000611,0.0044,0.035666,0.028379,0.022135,0.0204,0.009343,0.003414,85015.49992,27.127421,13.738634,6.643905,9.172915,1.043871,1
+72.150126,470.044391,47.997673,1.554395,1965.54365,0.027069,0.005766,0.280611,0.3648,0.000832,0.000181,0.0044,0.031888,0.012525,0.011944,0.0204,0.038853,0.027935,91157.13577,31.457513,8.379768,5.893692,9.571214,1.282073,1
+60.228089,282.846638,35.416459,1.045788,1560.594114,0.081155,0.011189,0.851867,0.3648,0.000991,0.00126,0.0044,0.042909,0.031217,0.02102,0.0204,0.009095,0.018429,95298.75677,44.741806,9.427717,6.979876,9.825126,1.269826,1
+26.789746,326.226355,34.027794,1.208587,2656.165572,0.105069,0.028805,0.513634,0.3648,0.000763,0.000919,0.0044,0.016262,0.028582,0.021414,0.0204,0.034456,0.003316,64152.67307,66.469022,13.771025,8.16006,10.342459,1.217539,1
+84.530227,429.407202,46.336138,1.264383,1945.902611,0.114538,0.011417,0.482284,0.3648,0.00089,0.001273,0.0044,0.014848,0.006151,0.028085,0.0204,0.032539,0.010586,60440.86915,41.948926,12.85892,6.207694,11.964072,0.77581,1
+35.062575,343.295228,50.610106,1.054073,1599.848391,0.110973,0.044561,0.906746,0.3648,0.000536,0.000855,0.0044,0.010212,0.011568,0.02872,0.0204,0.018676,0.006797,68613.52933,76.564113,7.115226,7.974738,5.400188,1.269016,1
+41.373756,437.807044,43.72007,1.43569,1872.133427,0.122428,0.037528,0.255919,0.3648,0.000161,0.000787,0.0044,0.006555,0.027194,0.013552,0.0204,0.037359,0.004967,82811.08767,20.563788,10.615017,6.707975,13.335873,1.216479,1
+70.435595,352.765456,46.903259,1.11847,2417.359088,0.024305,0.046533,0.816288,0.3648,0.000259,0.001482,0.0044,0.01305,0.01592,0.013006,0.0204,0.034658,0.00747,98186.51362,60.823408,8.910705,6.530382,13.444056,1.095157,1
+18.911778,472.384591,32.327487,1.091402,2072.090606,0.105059,0.008769,0.231914,0.3648,0.00052,0.000228,0.0044,0.016219,0.008269,0.017216,0.0204,0.024314,0.017599,88901.98199,62.373932,11.166292,6.49751,5.35888,1.221215,1
+62.285699,273.955534,56.434028,1.449448,2689.901308,0.037379,0.011748,0.279966,0.3648,0.000483,0.000869,0.0044,0.039643,0.007619,0.014368,0.0204,0.034657,0.004475,65197.82072,25.082382,6.717527,6.801804,11.086398,1.278935,1')
+nrow(violet)
+```
+
+```{r cohort-solve}
+n_inj <- 4L
+dose_mbq <- 7.8e3
+tot_gbq <- n_inj * 7.8
+tinj_v <- (0:(n_inj - 1)) * 6 * 168
+tend <- 52 * 7 * 24
+pars_keep <- setdiff(names(violet), "suvWholeBody") # suvWholeBody is also a model theta
+
+solve_vp <- function(v) {
+  pr <- c(
+    mt0 = v$mt0, mKidney = v$mKidney, mParotid = v$mParotid, mLacrimal = v$mLacrimal,
+    mMarrow = v$mMarrow, alphaLQ = v$alphaLQ, betaLQ = v$betaLQ, epsInteract = v$epsInteract,
+    muTumor = v$muTumor, kc = v$kc, kg = v$kg, lambdaPhy = v$lambdaPhy,
+    bcrTumor = v$bcrTumor, bcrKidney = v$bcrKidney, bcrParotid = v$bcrParotid,
+    bcrLacrimal = v$bcrLacrimal, bcrMarrow = v$bcrMarrow, bcrRestBody = v$bcrRestBody,
+    mWholeBody = v$mWholeBody, suvTumor = v$suvTumor, suvParotid = v$suvParotid,
+    suvLacrimal = v$suvLacrimal, suvKidney = v$suvKidney, suvMarrow = v$suvMarrow,
+    suvWholeBody = v$suvWholeBody, eeLu177 = 0.0849, sGammaWB = 1.85e-6
+  )
+  dd <- do.call(rbind, lapply(dose_cmts, function(cm) {
+    data.frame(time = tinj_v, amt = dose_mbq, evid = 1L, cmt = cmt_idx[[cm]])
+  }))
+  oo <- data.frame(time = c(tinj_v, tend), amt = 0, evid = 0L, cmt = 1L)
+  evv <- rbind(dd, oo)
+  evv <- evv[order(evv$time, -evv$evid), ]
+  sv <- rxode2::rxSolve(mod, evv, params = pr, returnType = "data.frame",
+                        maxsteps = 1e6, atol = 1e-10, rtol = 1e-8)
+  e <- sv[nrow(sv), ]
+  c(K = e$adKidney, LG = e$adLacrimal, PG = e$adParotid, RM = e$adMarrow, Tumor = e$adTumor) / tot_gbq
+}
+
+ad <- t(vapply(seq_len(nrow(violet)), function(i) solve_vp(violet[i, ]), numeric(5)))
+sim_mean <- colMeans(ad)
+published <- c(K = 0.4679, LG = 0.2987, PG = 0.4501, RM = 0.0524, Tumor = 2.1418)
+cmp <- data.frame(
+  organ = names(published),
+  published_Gy_per_GBq = published,
+  simulated_Gy_per_GBq = round(sim_mean, 4),
+  pct_diff = round(100 * (sim_mean - published) / published, 2)
+)
+cmp
+```
+
+```{r cohort-assert}
+stopifnot(
+  # The packaged model reproduces the deposited cohort's published mean
+  # absorbed doses to better than 1% -- a deterministic known-answer check
+  # (the inputs are the exact deposited virtual patients, not a fresh draw).
+  all(abs(cmp$pct_diff) < 1)
+)
+```
+
+# Assumptions and deviations
+
+* **Scope.** This file packages the mechanistic PK-PD ODE system (paper
+  Eqs. 5a-5k) with the SUVmean-weighted injection partitioning (Eqs. 4, 6) and
+  cumulative absorbed-dose accumulators (Table 4). The downstream analytics that
+  the paper computes *from* the solved trajectories -- the biologically
+  effective dose (BED, Eq. 7, which carries a per-cycle quadratic term),
+  the probability-of-toxicity (Eq. 8) and the overall-survival endpoint -- are
+  post-processing steps, not states, and are left to the user; the absorbed-dose
+  states provide their required inputs.
+* **`p = sqrt(beta/eps)`.** Printed Table 4 gives the sublethal-lesion yield as
+  `p = beta/eps`, but both the deposited MATLAB code and the S1 File parameter
+  spreadsheet define `p = sqrt(beta/eps)`. The square-root form is the as-run
+  definition that produced every published figure and table, so it is used here;
+  the printed `beta/eps` is a typographical error.
+* **Activity units are MBq.** The paper quotes injected activity in GBq, but the
+  deposited code converts to MBq before solving (7.4 GBq = 7400 MBq), which is
+  the unit in which the emitted-energy constant `Ee = 0.0849 mJ/MBq/h` and the
+  S-values `Ee/M` are consistent. All activity states and injected amounts in
+  this model are therefore in MBq.
+* **Representative median patient.** The `ini()` values are the midpoint of each
+  Table 2 range (the Section 3.2 median virtual patient), with the Table 3 fixed
+  constants. The lacrimal biological clearance, whole-body SUV and the physical
+  constants are genuine fixed constants (Table 3); the remaining values are
+  range midpoints, so the source-trace comments point to the Table 2 range.
+* **Cohort-sampling ranges.** The deposited code samples a few parameters over
+  ranges that differ slightly from the printed Table 2 (e.g. lacrimal-gland SUV
+  `(1.5, 7)` in code vs `(4.8, 8.4)` printed; red-marrow biological clearance
+  upper bound `0.0438` in code vs `0.077` printed). These affect only the
+  stochastic cohort generator, not the structural model. The dosimetry benchmark
+  above sidesteps the discrepancy entirely by using the exact deposited virtual
+  patients rather than re-sampling.
+* **Remaining-body mass and SUV** are derived once per patient from the
+  whole-body mass balance (Eqs. 2-3) using the initial tumor mass, matching the
+  deposited code (which fixes both per patient from `MT(0)`).
+* **Integration horizon for absorbed dose.** The injected activity decays to
+  negligible levels within a few months, so the absorbed-dose accumulators are
+  complete well before one year; the benchmark integrates to one year, which
+  gives the paper's result without the late-time numerical overflow that the
+  fastest-growing tumors produce over the paper's full 50-month horizon.
+* **No IIV / no residual error.** The model is deterministic; interpatient
+  variability is produced by sampling the Table 2 ranges, as shown in the
+  benchmark, not by random effects.
