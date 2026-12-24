@@ -254,6 +254,13 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Example models:** `Bukkems_2021_raltegravir.R`, `Vong_2021_tofacitinib.R`, `Xie_2019_tofacitinib.R` (`propSd_Cc_early` / `propSd_Cc_late`), `Chang_2024_tofacitinib.R` (`expSd_Cc_early` / `expSd_Cc_late`), `Lalovic_2020_lemborexant.R` and `Ou_2021_zanubrutinib.R` (proportional and additive), `Morcos_2023_copanlisib.R` (`expSd_Cc_early` for the first 20 min of an infusion beside `expSd_Cc_phase12` / `expSd_Cc_phase3`).
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
 
+### hr1 (**HIGHRIF1 study stratum level**)
+- **Type:** stratum-level (study)
+- **Role:** Subgroup of a parameter or residual error estimated separately in the HIGHRIF1 rifampicin dose-ranging study (Cape Town, South Africa), the complement of `STUDY_KIDH` (`STUDY_KIDH` = 0). The KIDH subgroup takes the level `kidh` derived from that covariate.
+- **Source aliases:** `HR1`, `HIGHRIF1`.
+- **Example models:** `Petermann_2026_rifampicin.R` (`propSd_Cc_hr1` beside `propSd_Cc_kidh`).
+- **Notes:** A complement level of a `STUDY_<X>` indicator, registered as the section above requires.
+
 ---
 
 ## Log-transformed structural PK parameters

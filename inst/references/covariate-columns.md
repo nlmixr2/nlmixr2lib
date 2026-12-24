@@ -22948,6 +22948,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Salinger_2019_pretomanid.R` (the most structurally load-bearing `STUDY_` member in the registry: it supplies a 1.54-fold relative-bioavailability effect, inflates the bioavailability random effect via `exp(0.919 * STUDY_NIXTB)`, selects between two pairs of Box-Cox shape parameters for the clearance and central-volume random effects, and gates a SECOND piecewise-constant clearance breakpoint at week 6 through `clStep2 <- STUDY_NIXTB * (tafdNow >= tclchange2)`).
 - **Notes:** Well-formed member of the auto-approved `STUDY_<id>` canonical family. Nix-TB was added at the final stage of Salinger 2019's staged model build, after a visual predictive check showed the pre-Nix model could not describe it, so the study indicator carries structure rather than only a nuisance offset -- in particular it is the only condition under which the model's `lcl_late2` / `ltclchange2` second clearance step is active, and it changes the SHAPE of two random-effect distributions rather than just their location. The step-up in clearance from week 6 was retained after the alternative explanation (rising body weight as patients recovered) was tested and rejected. Sibling to `STUDY_NC003` and `STUDY_NC005`.
 
+### STUDY_KIDH (**canonical for the Kibong'oto Infectious Diseases Hospital (KIDH / TuberXpert) rifampicin cohort indicator**)
+- **Description:** 1 = patient from the observational prospective rifampicin study at Kibong'oto Infectious Diseases Hospital, Tanzania (the KIDH or TuberXpert cohort); 0 = patient from the HIGHRIF1 (HR1) dose-ranging study in Cape Town, South Africa. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (HIGHRIF1 study).
+- **Source aliases:**
+  - `KIDH`, `TuberXpert` -- Petermann 2026 Table 2 (`Vm-HR1`, `beta Vm-KIDH`, `sigma prop-KIDH`, `sigma prop-HR1`).
+- **Example models:** `Petermann_2026_rifampicin.R` (multiplies Vmax by `exp(e_kidh_vmax * STUDY_KIDH)`, `e_kidh_vmax = 0.65`, so Vmax is 381 mg/h in KIDH against 199 mg/h in HR1, and selects the per-study proportional residual error `propSd_Cc_kidh` / `propSd_Cc_hr1`).
+- **Notes:** Well-formed member of the auto-approved `STUDY_<id>` canonical family. The source attributes the study effect to the two cohorts' different sampling days (KIDH days 1-3 and 12-16, HR1 days 7 and 14) and dose ranges, and to the KIDH cohort's comorbidity burden (HIV, diabetes mellitus, malnutrition); no individual covariate was tested. The complement level `hr1` is registered in `parameter-names.md`.
+
 ### STUDY_CL002 (**canonical for the sorfequiline CL-002 (NCT05526911) phase 1 drug-drug-interaction study indicator**)
 - **Description:** 1 = subject enrolled in study CL-002 (NCT05526911), the open-label phase 1 study of sorfequiline's CYP3A4 / P-gp interaction potential in healthy volunteers; 0 = subject from study CL-001 (NCT04493671), the SAD / MAD / relative-bioavailability study. Subject-level (time-fixed).
 - **Units:** (binary)
