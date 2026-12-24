@@ -81,7 +81,7 @@ VanDeVyver_2022_cibisatamab_mkn45_invitro <- function() {
     # all fixed effects, no distributional parameters reported, so all fixed()).
     lec50 <- fixed(log(28.0))
     label("Killing-rate EC50 (pM)") # Table S1 Cibi MKN45: EC50 = 28.0 pM (RSE 53.4%)
-    lkmax <- fixed(log(0.133))
+    lkkill <- fixed(log(0.133))
     label("Maximum killing rate kmax (1/h)") # Table S1 Cibi MKN45: kmax = 0.133 1/h (RSE 26.6%)
     ltau <- fixed(log(22.8))
     label("Transit time of the killing-signal delay tau (h)") # Table S1 Cibi MKN45: tau = 22.8 h (RSE 20.5%)
@@ -101,7 +101,7 @@ VanDeVyver_2022_cibisatamab_mkn45_invitro <- function() {
 
   model({
     ec50 <- exp(lec50)
-    kmax <- exp(lkmax)
+    kmax <- exp(lkkill)
     tau <- exp(ltau)
     kg <- exp(lkg)
     tsmax <- exp(ltsmax)

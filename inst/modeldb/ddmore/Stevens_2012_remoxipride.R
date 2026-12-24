@@ -68,7 +68,7 @@ Stevens_2012_remoxipride <- function() {
     lcl       <- fixed(log(1.12));      label("Plasma clearance CL3 (L/h)")                                 # TH3 FIX, .lst L1283
     lvc       <- fixed(log(0.0881));    label("Central (plasma) volume V3 (L/kg)")                          # TH4 FIX
     lq_brain  <- fixed(log(0.700));     label("Plasma <-> brain-ECF intercompartmental clearance Q4 (L/h)") # TH5 FIX
-    lvbrain   <- fixed(log(0.873));     label("Brain-ECF (microdialysis) volume V4 (L/kg)")                 # TH6 FIX
+    lv_brain   <- fixed(log(0.873));     label("Brain-ECF (microdialysis) volume V4 (L/kg)")                 # TH6 FIX
     lq        <- fixed(log(1.20));      label("Plasma <-> peripheral intercompartmental clearance Q5 (L/h)") # TH7 FIX
     lvp       <- fixed(log(0.417));     label("Peripheral volume V5 (L/kg)")                                # TH8 FIX
     lfk40     <- fixed(log(0.302));     label("FK40 = K40/K30 ratio; brain-ECF outflow rate as a fraction of plasma elimination rate (unitless)") # TH9 FIX
@@ -120,7 +120,7 @@ Stevens_2012_remoxipride <- function() {
     cl       <- exp(lcl)
     vc       <- exp(lvc)
     q_brain  <- exp(lq_brain)
-    vbrain   <- exp(lvbrain)
+    vbrain   <- exp(lv_brain)
     q        <- exp(lq)
     vp       <- exp(lvp)
     fk40     <- exp(lfk40)

@@ -292,7 +292,7 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     # Physiological parameters -- SI2 code block 'Physiological parameters'
     # (Brown et al. 1997, reference 1 in SI2)
     # =====================================================================
-    BW <- fixed(70)
+    bw <- fixed(70)
     label("Body weight (kg)") # SI2, BW = 70 {Kg}
     VSIc <- fixed(0.0091)
     label("Small-intestine tissue volume as fraction of body weight (unitless)") # SI2, VSIc
@@ -440,12 +440,12 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     # Scaling calculations (SI2)
     # =====================================================================
     # ---- tissue volumes (L) ---------------------------------------------
-    VSI <- VSIc * BW
-    VL <- VLc * BW
-    VR <- VRc * BW
-    VS <- VSc * BW
-    VF <- VFc * BW
-    VB <- VBc * BW
+    VSI <- VSIc * bw
+    VL <- VLc * bw
+    VR <- VRc * bw
+    VS <- VSc * bw
+    VF <- VFc * bw
+    VB <- VBc * bw
     # ---- gram-of-tissue-per-kg factors used in the S9 Vmax scaling ------
     SI <- VSIc * 1000
     L <- VLc * 1000
@@ -458,20 +458,20 @@ Wang_2022_daidzein_equol_pbpk <- function() {
 
     # ---- scaled Vmax values (umol/h) ------------------------------------
     # Small-intestine S9: nmol/min/mg -> umol/h over the whole SI S9 pool.
-    VmaxSIDAI7G <- VmaxSIDAI7Gc / 1000 * 60 * S9SI * SI * BW
-    VmaxSIDAI4iG <- VmaxSIDAI4iGc / 1000 * 60 * S9SI * SI * BW
-    VmaxSIDAIS <- VmaxSIDAISc / 1000 * 60 * S9SI * SI * BW
+    VmaxSIDAI7G <- VmaxSIDAI7Gc / 1000 * 60 * S9SI * SI * bw
+    VmaxSIDAI4iG <- VmaxSIDAI4iGc / 1000 * 60 * S9SI * SI * bw
+    VmaxSIDAIS <- VmaxSIDAISc / 1000 * 60 * S9SI * SI * bw
     # Large-intestine microbiota: umol/h/g feces -> umol/h over fecal mass.
-    VmaxLIDHD <- VmaxLIDHDc * 1000 * VMB * BW
-    VmaxLIEQU <- VmaxLIEQUc * 1000 * VMB * BW
-    VmaxLIODMA <- VmaxLIODMAc * 1000 * VMB * BW
+    VmaxLIDHD <- VmaxLIDHDc * 1000 * VMB * bw
+    VmaxLIEQU <- VmaxLIEQUc * 1000 * VMB * bw
+    VmaxLIODMA <- VmaxLIODMAc * 1000 * VMB * bw
     # Liver S9: nmol/min/mg -> umol/h over the whole liver S9 pool.
-    VmaxLDAI7G <- VmaxLDAI7Gc / 1000 * 60 * VLS9 * L * BW
-    VmaxLDAI4iG <- VmaxLDAI4iGc / 1000 * 60 * VLS9 * L * BW
-    VmaxLDAIS <- VmaxLDAISc / 1000 * 60 * VLS9 * L * BW
-    VmaxLEQUG1 <- VmaxLEQUG1c / 1000 * 60 * VLS9 * L * BW
-    VmaxLEQUG2 <- VmaxLEQUG2c / 1000 * 60 * VLS9 * L * BW
-    VmaxLEQUS <- VmaxLEQUSc / 1000 * 60 * VLS9 * L * BW
+    VmaxLDAI7G <- VmaxLDAI7Gc / 1000 * 60 * VLS9 * L * bw
+    VmaxLDAI4iG <- VmaxLDAI4iGc / 1000 * 60 * VLS9 * L * bw
+    VmaxLDAIS <- VmaxLDAISc / 1000 * 60 * VLS9 * L * bw
+    VmaxLEQUG1 <- VmaxLEQUG1c / 1000 * 60 * VLS9 * L * bw
+    VmaxLEQUG2 <- VmaxLEQUG2c / 1000 * 60 * VLS9 * L * bw
+    VmaxLEQUS <- VmaxLEQUSc / 1000 * 60 * VLS9 * L * bw
 
     # =====================================================================
     # Concentrations (umol/L). CV* are venous-equilibrium concentrations
@@ -479,7 +479,7 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     # =====================================================================
     CSIDAI <- si_tissue / VSI
     CVSIDAI <- CSIDAI / PIDAI
-    CLIDAI <- li_lumen / (VMB * BW)
+    CLIDAI <- li_lumen / (VMB * bw)
     CLDAI <- liver / VL
     CVLDAI <- CLDAI / PLDAI
     CF <- fat / VF

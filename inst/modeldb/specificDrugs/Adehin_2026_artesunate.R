@@ -159,7 +159,7 @@ Adehin_2026_artesunate <- function() {
     # and Simulations; EC50 restated as 8.63 ng/mL = 30.4 nM DHA). Mixture
     # class 1 is the artemisinin-sensitive and class 2 the artemisinin-resistant
     # parasite population, as in Lohy Das 2018 Eq. 6.
-    lkgrowth <- fixed(log(log(10) / 48))
+    lkgrow <- fixed(log(log(10) / 48))
     label("First-order parasite growth rate, tenfold per 48 h cycle (1/h)") # Lohy Das 2018 Table 2 'KGROWTH (48 h-1)' = 10 fix
     lke0 <- fixed(log(0.123))
     label("Effect-compartment equilibration rate constant (1/h)") # Lohy Das 2018 Table 2 'ke0 (h-1)' = 0.123
@@ -219,7 +219,7 @@ Adehin_2026_artesunate <- function() {
     k12_dihydroart <- q_dihydroart / vc_dihydroart
     k21_dihydroart <- q_dihydroart / vp_dihydroart
 
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     ke0 <- exp(lke0)
     ec50 <- exp(lec50)
     emax_mix1 <- exp(lemax_mix1)

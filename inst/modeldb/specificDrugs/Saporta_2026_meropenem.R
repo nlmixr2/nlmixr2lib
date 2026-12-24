@@ -96,7 +96,7 @@ Saporta_2026_meropenem <- function() {
     lq_elf_lung <- log(2.48); label("Log apparent ELF-to-lung inter-compartmental clearance (L/h/kg)")         # Table 1: Q2 = 2.48 L/(h.kg), RSE 13%
 
     # ---- Bacterial system (Table 1) --------------------------------------
-    lkgrowth <- log(0.372); label("Log bacterial growth rate constant (1/h)")                                  # Table 1: kgrowth = 0.372 1/h, RSE 11%
+    lkgrow <- log(0.372); label("Log bacterial growth rate constant (1/h)")                                  # Table 1: kgrowth = 0.372 1/h, RSE 11%
     lkdeath <- fixed(log(0.179)); label("Log bacterial natural death rate constant, all states (1/h)")         # Table 1: kdeath = 0.179 1/h, Fixed
     # Bmax is tabulated on the log10 CFU/lung scale but enters kSD on the
     # LINEAR CFU scale, so it is carried here as log(10^9.59).
@@ -171,7 +171,7 @@ Saporta_2026_meropenem <- function() {
     v_lung <- exp(lv_lung)
     q_elf <- exp(lq_elf)
     q_elf_lung <- exp(lq_elf_lung)
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     emax <- exp(lemax)

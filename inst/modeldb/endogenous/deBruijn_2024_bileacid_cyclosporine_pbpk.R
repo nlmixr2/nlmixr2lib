@@ -225,7 +225,7 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     # pars list. Tissue volumes and blood flows are fractions of body weight
     # and cardiac output; all fixed.
     # =====================================================================
-    BW <- fixed(70)
+    bw <- fixed(70)
     label("Body weight (kg)") # run script, BW = 70
     FVad <- fixed(0.21)
     label("Adipose volume fraction of BW (unitless)") # run script, FVad
@@ -409,27 +409,27 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     # tissue groups (slow, rapid) and the blood/portal split follow the
     # deposited code (functions/20230713_cmp_liver_cBA_work.R).
     # =====================================================================
-    Vad <- BW * FVad
-    Vbo <- BW * FVbo
-    Vbr <- BW * FVbr
-    Vgu <- BW * FVgu
-    Vhe <- BW * FVhe
-    Vki <- BW * FVki
-    Vli <- BW * FVli
-    Vliw <- BW * FVliw
-    Vlew <- BW * FVlew
-    Vlu <- BW * FVlu
-    Vmu <- BW * FVmu
-    Vsk <- BW * FVsk
-    Vsp <- BW * FVsp
-    Vte <- BW * FVte
-    Vve <- BW * FVve
-    Var <- BW * FVar
-    Vpv <- BW * FVpv
-    Vre <- BW * FVre
-    Vbl <- BW * (FVve + FVar - FVpv)
-    Vslp <- BW * (FVbo + FVsk + FVre)
-    Vra <- BW * (1 - FVad - FVgu - FVli - FVve - FVar - FVbo - FVsk - FVre)
+    Vad <- bw * FVad
+    Vbo <- bw * FVbo
+    Vbr <- bw * FVbr
+    Vgu <- bw * FVgu
+    Vhe <- bw * FVhe
+    Vki <- bw * FVki
+    Vli <- bw * FVli
+    Vliw <- bw * FVliw
+    Vlew <- bw * FVlew
+    Vlu <- bw * FVlu
+    Vmu <- bw * FVmu
+    Vsk <- bw * FVsk
+    Vsp <- bw * FVsp
+    Vte <- bw * FVte
+    Vve <- bw * FVve
+    Var <- bw * FVar
+    Vpv <- bw * FVpv
+    Vre <- bw * FVre
+    Vbl <- bw * (FVve + FVar - FVpv)
+    Vslp <- bw * (FVbo + FVsk + FVre)
+    Vra <- bw * (1 - FVad - FVgu - FVli - FVve - FVar - FVbo - FVsk - FVre)
 
     Qad <- QC * FQad
     Qbo <- QC * FQbo

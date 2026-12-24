@@ -1622,7 +1622,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     label("Victim drug: pKa 1 (unitless)") # bictegravir.m line 25: DRUG.pka1 = 9.81
     pka2 <- fixed(0)
     label("Victim drug: pKa 2 (0 when not used) (unitless)") # bictegravir.m line 26: DRUG.pka2 = 0.0
-    bp <- fixed(0.64)
+    bpr <- fixed(0.64)
     label("Victim drug: blood:plasma concentration ratio (unitless)") # bictegravir.m line 29: DRUG.BP = 0.64
     fu <- fixed(0.0025)
     label("Victim drug: fraction unbound in plasma at the reference binding-protein concentration (unitless)") # bictegravir.m line 32: DRUG.fu = 0.0025
@@ -2681,7 +2681,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     }
     if (strong == 1) {
       logd <- 1.115 * abs(logp) - 1.35 - log10(krio_plasma) # vegetable oil:water, adipose only
-      kpurbc <- ((bp * hct) + (1 - 0.91 * hct)) / fup
+      kpurbc <- ((bpr * hct) + (1 - 0.91 * hct)) / fup
       kaap <- (kpurbc - ((krio_rbc / krio_plasma) * 0.666) - ((logp * 0.17 + (0.3 * logp + 0.7) * 0.29) / krio_plasma)) *
         (krio_rbc / (0.44 * (krio_rbc - 1)))
       kpu_lung <- abs((krio_660 * 0.463 / krio_plasma + 0.348 + kaap * 0.5 * (krio_660 - 1) / krio_plasma + (logp * 0.003 + (0.3 * logp + 0.7) * 0.009) / krio_plasma) * kpscalar)
@@ -3519,64 +3519,64 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
       (vmax1_cyp2c19_perpetrator2 / (km1_cyp2c19_perpetrator2 * comg_cyp2c19_il_perpetrator2 + cuil_perpetrator2) + clint_cyp2c19_perpetrator2 / comg_cyp2c19_il_perpetrator2) * abg_cyp2c19_ileum +
       (vmax1_cyp2d6_perpetrator2 / (km1_cyp2d6_perpetrator2 * comg_cyp2d6_il_perpetrator2 + cuil_perpetrator2) + clint_cyp2d6_perpetrator2 / comg_cyp2d6_il_perpetrator2) * abg_cyp2d6_ileum) * 60e-6
     # --- victim block ODEs (PBPK_ODE_solution.m rhs_function, amount form) ---
-    d/dt(lung_vas) <- q_lung * c_venous - ql_lung * cv_lung - p_lung * fin_all * jin_adipose * cv_lung / bp + (p_lung - l_lung) * ce_lung
-    d/dt(lung_ew) <- p_lung * fin_all * jin_adipose * cv_lung / bp - (p_lung - l_lung) * ce_lung - l_lung * ce_lung -
+    d/dt(lung_vas) <- q_lung * c_venous - ql_lung * cv_lung - p_lung * fin_all * jin_adipose * cv_lung / bpr + (p_lung - l_lung) * ce_lung
+    d/dt(lung_ew) <- p_lung * fin_all * jin_adipose * cv_lung / bpr - (p_lung - l_lung) * ce_lung - l_lung * ce_lung -
       clin_lung * jin_all * ce_lung * fuint_lung + clin_lung * ci_lung * fucel_lung
     d/dt(lung_iw) <- clin_lung * jin_all * ce_lung * fuint_lung - clin_lung * ci_lung * fucel_lung
-    d/dt(adipose_vas) <- q_adipose * c_arterial - ql_adipose * cv_adipose - p_adipose * fin_all * cv_adipose / bp + (p_adipose - l_adipose) * ce_adipose
-    d/dt(adipose_ew) <- p_adipose * fin_all * cv_adipose / bp - (p_adipose - l_adipose) * ce_adipose - l_adipose * ce_adipose -
+    d/dt(adipose_vas) <- q_adipose * c_arterial - ql_adipose * cv_adipose - p_adipose * fin_all * cv_adipose / bpr + (p_adipose - l_adipose) * ce_adipose
+    d/dt(adipose_ew) <- p_adipose * fin_all * cv_adipose / bpr - (p_adipose - l_adipose) * ce_adipose - l_adipose * ce_adipose -
       clin_adipose * jin_all * jin_adipose * ce_adipose * fuint_adipose + clin_adipose * ci_adipose * fucel_adipose
     d/dt(adipose_iw) <- clin_adipose * jin_all * jin_adipose * ce_adipose * fuint_adipose - clin_adipose * ci_adipose * fucel_adipose
-    d/dt(bone_vas) <- q_bone * c_arterial - ql_bone * cv_bone - p_bone * fin_all * cv_bone / bp + (p_bone - l_bone) * ce_bone
-    d/dt(bone_ew) <- p_bone * fin_all * cv_bone / bp - (p_bone - l_bone) * ce_bone - l_bone * ce_bone -
+    d/dt(bone_vas) <- q_bone * c_arterial - ql_bone * cv_bone - p_bone * fin_all * cv_bone / bpr + (p_bone - l_bone) * ce_bone
+    d/dt(bone_ew) <- p_bone * fin_all * cv_bone / bpr - (p_bone - l_bone) * ce_bone - l_bone * ce_bone -
       clin_bone * jin_all * ce_bone * fuint_bone + clin_bone * ci_bone * fucel_bone
     d/dt(bone_iw) <- clin_bone * jin_all * ce_bone * fuint_bone - clin_bone * ci_bone * fucel_bone
-    d/dt(brain_vas) <- q_brain * c_arterial - ql_brain * cv_brain - p_brain * fin_all * cv_brain / bp + (p_brain - l_brain) * ce_brain
-    d/dt(brain_ew) <- p_brain * fin_all * cv_brain / bp - (p_brain - l_brain) * ce_brain - l_brain * ce_brain -
+    d/dt(brain_vas) <- q_brain * c_arterial - ql_brain * cv_brain - p_brain * fin_all * cv_brain / bpr + (p_brain - l_brain) * ce_brain
+    d/dt(brain_ew) <- p_brain * fin_all * cv_brain / bpr - (p_brain - l_brain) * ce_brain - l_brain * ce_brain -
       clin_brain * jin_all * ce_brain * fuint_brain + clin_brain * ci_brain * fucel_brain
     d/dt(brain_iw) <- clin_brain * jin_all * ce_brain * fuint_brain - clin_brain * ci_brain * fucel_brain
-    d/dt(gonads_vas) <- q_gonads * c_arterial - ql_gonads * cv_gonads - p_gonads * fin_all * cv_gonads / bp + (p_gonads - l_gonads) * ce_gonads
-    d/dt(gonads_ew) <- p_gonads * fin_all * cv_gonads / bp - (p_gonads - l_gonads) * ce_gonads - l_gonads * ce_gonads -
+    d/dt(gonads_vas) <- q_gonads * c_arterial - ql_gonads * cv_gonads - p_gonads * fin_all * cv_gonads / bpr + (p_gonads - l_gonads) * ce_gonads
+    d/dt(gonads_ew) <- p_gonads * fin_all * cv_gonads / bpr - (p_gonads - l_gonads) * ce_gonads - l_gonads * ce_gonads -
       clin_gonads * jin_all * ce_gonads * fuint_gonads + clin_gonads * ci_gonads * fucel_gonads
     d/dt(gonads_iw) <- clin_gonads * jin_all * ce_gonads * fuint_gonads - clin_gonads * ci_gonads * fucel_gonads
-    d/dt(heart_vas) <- q_heart * c_arterial - ql_heart * cv_heart - p_heart * fin_all * cv_heart / bp + (p_heart - l_heart) * ce_heart
-    d/dt(heart_ew) <- p_heart * fin_all * cv_heart / bp - (p_heart - l_heart) * ce_heart - l_heart * ce_heart -
+    d/dt(heart_vas) <- q_heart * c_arterial - ql_heart * cv_heart - p_heart * fin_all * cv_heart / bpr + (p_heart - l_heart) * ce_heart
+    d/dt(heart_ew) <- p_heart * fin_all * cv_heart / bpr - (p_heart - l_heart) * ce_heart - l_heart * ce_heart -
       clin_heart * jin_all * ce_heart * fuint_heart + clin_heart * ci_heart * fucel_heart
     d/dt(heart_iw) <- clin_heart * jin_all * ce_heart * fuint_heart - clin_heart * ci_heart * fucel_heart
-    d/dt(kidney_vas) <- q_kidney * c_arterial - ql_kidney * cv_kidney - p_kidney * fin_all * jin_muscle * cv_kidney / bp + (p_kidney - l_kidney) * ce_kidney - clr * cv_kidney
-    d/dt(kidney_ew) <- p_kidney * fin_all * jin_muscle * cv_kidney / bp - (p_kidney - l_kidney) * ce_kidney - l_kidney * ce_kidney -
+    d/dt(kidney_vas) <- q_kidney * c_arterial - ql_kidney * cv_kidney - p_kidney * fin_all * jin_muscle * cv_kidney / bpr + (p_kidney - l_kidney) * ce_kidney - clr * cv_kidney
+    d/dt(kidney_ew) <- p_kidney * fin_all * jin_muscle * cv_kidney / bpr - (p_kidney - l_kidney) * ce_kidney - l_kidney * ce_kidney -
       clin_kidney * jin_all * ce_kidney * fuint_kidney + clin_kidney * ci_kidney * fucel_kidney
     d/dt(kidney_iw) <- clin_kidney * jin_all * ce_kidney * fuint_kidney - clin_kidney * ci_kidney * fucel_kidney
-    d/dt(muscle_vas) <- q_muscle * c_arterial - ql_muscle * cv_muscle - p_muscle * fin_all * cv_muscle / bp + (p_muscle - l_muscle) * ce_muscle
-    d/dt(muscle_ew) <- p_muscle * fin_all * cv_muscle / bp - (p_muscle - l_muscle) * ce_muscle - l_muscle * ce_muscle -
+    d/dt(muscle_vas) <- q_muscle * c_arterial - ql_muscle * cv_muscle - p_muscle * fin_all * cv_muscle / bpr + (p_muscle - l_muscle) * ce_muscle
+    d/dt(muscle_ew) <- p_muscle * fin_all * cv_muscle / bpr - (p_muscle - l_muscle) * ce_muscle - l_muscle * ce_muscle -
       clin_muscle * jin_all * jin_muscle * ce_muscle * fuint_muscle + clin_muscle * ci_muscle * fucel_muscle
     d/dt(muscle_iw) <- clin_muscle * jin_all * jin_muscle * ce_muscle * fuint_muscle - clin_muscle * ci_muscle * fucel_muscle
-    d/dt(skin_vas) <- q_skin * c_arterial - ql_skin * cv_skin - p_skin * fin_all * cv_skin / bp + (p_skin - l_skin) * ce_skin
-    d/dt(skin_ew) <- p_skin * fin_all * cv_skin / bp - (p_skin - l_skin) * ce_skin - l_skin * ce_skin -
+    d/dt(skin_vas) <- q_skin * c_arterial - ql_skin * cv_skin - p_skin * fin_all * cv_skin / bpr + (p_skin - l_skin) * ce_skin
+    d/dt(skin_ew) <- p_skin * fin_all * cv_skin / bpr - (p_skin - l_skin) * ce_skin - l_skin * ce_skin -
       clin_skin * jin_all * ce_skin * fuint_skin + clin_skin * ci_skin * fucel_skin
     d/dt(skin_iw) <- clin_skin * jin_all * ce_skin * fuint_skin - clin_skin * ci_skin * fucel_skin
-    d/dt(thymus_vas) <- q_thymus * c_arterial - ql_thymus * cv_thymus - p_thymus * fin_all * cv_thymus / bp + (p_thymus - l_thymus) * ce_thymus
-    d/dt(thymus_ew) <- p_thymus * fin_all * cv_thymus / bp - (p_thymus - l_thymus) * ce_thymus - l_thymus * ce_thymus -
+    d/dt(thymus_vas) <- q_thymus * c_arterial - ql_thymus * cv_thymus - p_thymus * fin_all * cv_thymus / bpr + (p_thymus - l_thymus) * ce_thymus
+    d/dt(thymus_ew) <- p_thymus * fin_all * cv_thymus / bpr - (p_thymus - l_thymus) * ce_thymus - l_thymus * ce_thymus -
       clin_thymus * jin_all * ce_thymus * fuint_thymus + clin_thymus * ci_thymus * fucel_thymus
     d/dt(thymus_iw) <- clin_thymus * jin_all * ce_thymus * fuint_thymus - clin_thymus * ci_thymus * fucel_thymus
-    d/dt(spleen_vas) <- q_spleen * c_arterial - ql_spleen * cv_spleen - p_spleen * fin_all * cv_spleen / bp + (p_spleen - l_spleen) * ce_spleen
-    d/dt(spleen_ew) <- p_spleen * fin_all * cv_spleen / bp - (p_spleen - l_spleen) * ce_spleen - l_spleen * ce_spleen -
+    d/dt(spleen_vas) <- q_spleen * c_arterial - ql_spleen * cv_spleen - p_spleen * fin_all * cv_spleen / bpr + (p_spleen - l_spleen) * ce_spleen
+    d/dt(spleen_ew) <- p_spleen * fin_all * cv_spleen / bpr - (p_spleen - l_spleen) * ce_spleen - l_spleen * ce_spleen -
       clin_spleen * jin_all * ce_spleen * fuint_spleen + clin_spleen * ci_spleen * fucel_spleen
     d/dt(spleen_iw) <- clin_spleen * jin_all * ce_spleen * fuint_spleen - clin_spleen * ci_spleen * fucel_spleen
-    d/dt(pancreas_vas) <- q_pancreas * c_arterial - ql_pancreas * cv_pancreas - p_pancreas * fin_all * jin_liver * cv_pancreas / bp + (p_pancreas - l_pancreas) * ce_pancreas
-    d/dt(pancreas_ew) <- p_pancreas * fin_all * jin_liver * cv_pancreas / bp - (p_pancreas - l_pancreas) * ce_pancreas - l_pancreas * ce_pancreas -
+    d/dt(pancreas_vas) <- q_pancreas * c_arterial - ql_pancreas * cv_pancreas - p_pancreas * fin_all * jin_liver * cv_pancreas / bpr + (p_pancreas - l_pancreas) * ce_pancreas
+    d/dt(pancreas_ew) <- p_pancreas * fin_all * jin_liver * cv_pancreas / bpr - (p_pancreas - l_pancreas) * ce_pancreas - l_pancreas * ce_pancreas -
       clin_pancreas * jin_all * ce_pancreas * fuint_pancreas + clin_pancreas * ci_pancreas * fucel_pancreas
     d/dt(pancreas_iw) <- clin_pancreas * jin_all * ce_pancreas * fuint_pancreas - clin_pancreas * ci_pancreas * fucel_pancreas
-    d/dt(other_vas) <- q_other * c_arterial - ql_other * cv_other - p_other * fin_all * cv_other / bp + (p_other - l_other) * ce_other
-    d/dt(other_ew) <- p_other * fin_all * cv_other / bp - (p_other - l_other) * ce_other - l_other * ce_other -
+    d/dt(other_vas) <- q_other * c_arterial - ql_other * cv_other - p_other * fin_all * cv_other / bpr + (p_other - l_other) * ce_other
+    d/dt(other_ew) <- p_other * fin_all * cv_other / bpr - (p_other - l_other) * ce_other - l_other * ce_other -
       clin_other * jin_all * ce_other * fuint_other + clin_other * ci_other * fucel_other
     d/dt(other_iw) <- clin_other * jin_all * ce_other * fuint_other - clin_other * ci_other * fucel_other
-    d/dt(gut_vas) <- q_gut * c_arterial - ql_gut * cv_gut - p_gut * fin_all * cv_gut / bp + (p_gut - l_gut) * ce_gut
-    d/dt(gut_ew) <- p_gut * fin_all * cv_gut / bp - (p_gut - l_gut) * ce_gut - l_gut * ce_gut +
+    d/dt(gut_vas) <- q_gut * c_arterial - ql_gut * cv_gut - p_gut * fin_all * cv_gut / bpr + (p_gut - l_gut) * ce_gut
+    d/dt(gut_ew) <- p_gut * fin_all * cv_gut / bpr - (p_gut - l_gut) * ce_gut - l_gut * ce_gut +
       clin_gut * fgp * fucel_gut * (cent_duodenum + cent_jejunum + cent_ileum + cent_colon)
     d/dt(liver_vas) <- ql_gut * cv_gut + ql_spleen * cv_spleen + ql_pancreas * cv_pancreas + (q_ha + q_by) * c_arterial -
-      ql_liver * cv_liver - p_liver * fin_all * cv_liver / bp + (p_liver - l_liver) * ce_liver
-    d/dt(liver_ew) <- p_liver * fin_all * cv_liver / bp - (p_liver - l_liver) * ce_liver - l_liver * ce_liver -
+      ql_liver * cv_liver - p_liver * fin_all * cv_liver / bpr + (p_liver - l_liver) * ce_liver
+    d/dt(liver_ew) <- p_liver * fin_all * cv_liver / bpr - (p_liver - l_liver) * ce_liver - l_liver * ce_liver -
       clin_liver * jin_all * jin_liver * ce_liver * fuint_liver + clin_liver * ci_liver * fucel_liver
     d/dt(liver_iw) <- clin_liver * jin_all * jin_liver * ce_liver * fuint_liver - clin_liver * ci_liver * fucel_liver -
       clmet_liver * ci_liver * fucel_liver

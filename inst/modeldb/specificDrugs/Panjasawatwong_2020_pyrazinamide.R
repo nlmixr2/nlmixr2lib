@@ -81,7 +81,7 @@ Panjasawatwong_2020_pyrazinamide <- function() {
     lfdepot <- fixed(log(1)); label("Relative oral bioavailability F (unitless)") # Table 4 F = 1 (fixed)
 
     # Postmenstrual-age maturation of clearance (Methods Eq 4)
-    ltm50_cl <- log(12.1); label("Postmenstrual age at 50% maturation of clearance MAT50 (month)") # Table 4 MAT50 = 12.1 months (RSE 7.26%)
+    ltmat50 <- log(12.1); label("Postmenstrual age at 50% maturation of clearance MAT50 (month)") # Table 4 MAT50 = 12.1 months (RSE 7.26%)
     lhill_cl <- log(2.73); label("Hill coefficient of the clearance maturation function (unitless)") # Table 4 HILL = 2.73 (RSE 29.0%)
 
     # CSF distribution
@@ -120,7 +120,7 @@ Panjasawatwong_2020_pyrazinamide <- function() {
     # Postmenstrual age in months (Methods: full-term gestation 9.33 months)
     pma <- AGE * 12 + 9.33
     hill_cl <- exp(lhill_cl)
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     mf <- pma^hill_cl / (pma^hill_cl + tm50_cl^hill_cl)
     # Typical patient of Table 4 footnote b is 3 years old (PMA 45.33 months)
     mf_ref <- 45.33^hill_cl / (45.33^hill_cl + tm50_cl^hill_cl)

@@ -181,7 +181,7 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     # =================================================================
 
     # ---------------- Anatomy / compartment fractions ----------------
-    BW   <- fixed(0.025);  label("Mouse body weight (kg)")                                  # Const!BW
+    bw   <- fixed(0.025);  label("Mouse body weight (kg)")                                  # Const!BW
     BRC  <- fixed(0.017);  label("Brain mass fraction of body weight (unitless)")            # Const!BRC
     BIFC <- fixed(0.19);   label("Interstitial-fluid fraction of brain (unitless)")          # Const!BIFC
     CSFC <- fixed(0.0017); label("CSF fraction of body weight (unitless)")                   # Const!CSFC
@@ -315,9 +315,9 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     # 1. Compartment volumes (L). Heta Compartment sheet, evaluated in
     #    dependency order: each line consumes the volumes above it.
     # =================================================================
-    BR     <- BRC * BW                                  # Record!BR
-    PL     <- PLC * BW                                  # Compartment!PL
-    CSF    <- CSFC * BW                                 # Compartment!CSF
+    BR     <- BRC * bw                                  # Record!BR
+    PL     <- PLC * bw                                  # Compartment!PL
+    CSF    <- CSFC * bw                                 # Compartment!CSF
     BIFstr <- BIFC * STRC * BR                          # Compartment!BIFstr
     STR    <- BCC * (STRC * BR - BIFstr)                # Compartment!STR
     BIF    <- BIFC * (BR - STR - BIFstr)                # Compartment!BIF
@@ -636,7 +636,7 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     Cc <- Ig_nM                                        # plasma antibody (nM)
     Ig_nM_ISF <- Ig_nM_ISFtot - AB_complex_Asyn        # Record!Ig_nM_ISF; free brain-ISF antibody (nM)
     Ig_nM_BR  <- nM_mg * isf / BR / Mr_BP              # Record!Ig_nM_BR
-    Dose_Ig   <- Dose_Ig0 * BW                         # Record!Dose_Ig; mg per administration
+    Dose_Ig   <- Dose_Ig0 * bw                         # Record!Dose_Ig; mg per administration
 
     aSyn_BR <- (aSyn_STR * STR + aSyn_BIF * BIF + aSyn_BC * BC + aSyn_MG * MG +
       aSyn_MGstr * MGstr + aSyn_BIFstr * BIFstr) / BR                            # Record!aSyn_BR

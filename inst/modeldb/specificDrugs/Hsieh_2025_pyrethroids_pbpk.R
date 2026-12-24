@@ -251,11 +251,11 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
 
     # Tissue volume fractions of body weight (Tornero-Velez et al. 2012).
     # Slowly-perfused fraction is derived as 0.85 minus the sum of these seven.
-    fv_blood <- fixed(0.079) ; label("Blood volume, fraction of body weight (fraction)") # gPYR_pbk.model VOLBLDC = 0.079
-    fv_brain <- fixed(0.020) ; label("Brain volume, fraction of body weight (fraction)") # gPYR_pbk.model VOLBRNC = 0.020
-    fv_fat <- fixed(0.214) ; label("Fat volume, fraction of body weight (fraction)") # gPYR_pbk.model VOLFATC = 0.214
-    fv_gut <- fixed(0.017) ; label("GI-tract volume, fraction of body weight (fraction)") # gPYR_pbk.model VOLGIC = 0.017
-    fv_liver <- fixed(0.026) ; label("Liver volume, fraction of body weight (fraction)") # gPYR_pbk.model VOLLIVC = 0.026
+    fvol_blood <- fixed(0.079) ; label("Blood volume, fraction of body weight (fraction)") # gPYR_pbk.model VOLBLDC = 0.079
+    fvol_brain <- fixed(0.020) ; label("Brain volume, fraction of body weight (fraction)") # gPYR_pbk.model VOLBRNC = 0.020
+    fvol_fat <- fixed(0.214) ; label("Fat volume, fraction of body weight (fraction)") # gPYR_pbk.model VOLFATC = 0.214
+    fvol_gut <- fixed(0.017) ; label("GI-tract volume, fraction of body weight (fraction)") # gPYR_pbk.model VOLGIC = 0.017
+    fvol_liver <- fixed(0.026) ; label("Liver volume, fraction of body weight (fraction)") # gPYR_pbk.model VOLLIVC = 0.026
     fv_ve <- fixed(0.037) ; label("Viable epidermis volume, fraction of body weight (fraction)") # gPYR_pbk.model VOLVEC = 0.037
     fv_rapid <- fixed(0.017) ; label("Rapidly-perfused tissue volume, fraction of body weight (fraction)") # gPYR_pbk.model VOLRPC = 0.017
     f_vascular_tissue <- fixed(0.05) ; label("Vascular plasma fraction of diffusion-limited tissues (fraction)") # gPYR_pbk.model VTBC = 0.05
@@ -436,15 +436,15 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     qalv <- (tidal_vol - dead_space) * breath_freq
 
     # Slowly-perfused volume is the balance of the 85% perfused body mass.
-    fv_slow <- 0.85 - (fv_blood + fv_ve + fv_brain + fv_fat + fv_rapid + fv_liver + fv_gut)
+    fv_slow <- 0.85 - (fvol_blood + fv_ve + fvol_brain + fvol_fat + fv_rapid + fvol_liver + fvol_gut)
     v_slow <- fv_slow * WT
-    v_blood <- fv_blood * WT
+    v_blood <- fvol_blood * WT
     v_pls <- v_blood * (1 - hct)
     v_ve <- fv_ve * WT
-    v_brain <- fv_brain * WT
-    v_fat <- fv_fat * WT
-    v_gut <- fv_gut * WT
-    v_liver <- fv_liver * WT
+    v_brain <- fvol_brain * WT
+    v_fat <- fvol_fat * WT
+    v_gut <- fvol_gut * WT
+    v_liver <- fvol_liver * WT
     v_rapid <- fv_rapid * WT
 
     # Rapidly-perfused flow is the balance of total plasma cardiac output.

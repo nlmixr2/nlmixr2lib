@@ -253,7 +253,7 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
     # size 80.75 mm (the source centering value) and AUC_PEMBRO = 7079
     # mg*day/L. All values from supplementary Table 4C.
     # ---------------------------------------------------------------------
-    lkgrowth <- log(0.000512)
+    lkgrow <- log(0.000512)
     label("log first-order tumor growth rate constant kgrowth of the resistant fraction (1/day)") # Supplementary Table 4C: kgrowth = 0.000512 1/day, |RSE| 12.3%
 
     lkdeath <- log(0.00609)
@@ -330,7 +330,7 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
     # 0.386 (kdeath,f); the matrix is positive definite (eigenvalues 6.47,
     # 1.83, 0.254).
     # ---------------------------------------------------------------------
-    etalkgrowth + etalkdeath + etalogitfresp ~ c(
+    etalkgrow + etalkdeath + etalogitfresp ~ c(
       1.64,
       -1.24, 1.39,
       -1.54, 1.07, 5.53
@@ -357,7 +357,7 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
     # -------------------------------------------------------------------
     # 2. Individual tumor-dynamics parameters
     # -------------------------------------------------------------------
-    kgrowth <- exp(lkgrowth + etalkgrowth) *
+    kgrowth <- exp(lkgrow + etalkgrow) *
       (1 + e_braf_mut_kgrowth * TUM_BRAF_MUT)
 
     # Exposure exponent selected by prior-ipilimumab status (source control

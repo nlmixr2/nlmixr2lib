@@ -113,7 +113,7 @@ Karakitsios_2025_bedaquiline_dog_pbpk <- function() {
     # =====================================================================
     # 4. Drug- AND species-related parameters (Table S4).
     # =====================================================================
-    bp        <- fixed(1.0)    ; label("Blood-to-plasma concentration ratio B/P (unitless)")     # Table S4 dog blood to plasma ratio = 1.0
+    bpr        <- fixed(1.0)    ; label("Blood-to-plasma concentration ratio B/P (unitless)")     # Table S4 dog blood to plasma ratio = 1.0
     fu_plasma <- fixed(6.9e-4) ; label("Fraction unbound in plasma fupls (unitless)")            # Table S4 dog fupls = 6.9E-4
     fu_ew     <- fixed(1.1e-3) ; label("Fraction unbound in lung extracellular water fuEW (fraction)")      # Table S4 dog fuEW = 1.1E-3
     fu_iw     <- fixed(1.0)    ; label("Fraction unbound in lung intracellular water fuIW (fraction)")      # Supporting Information: "a fixed value of 1 was used for fuIW"
@@ -171,7 +171,7 @@ Karakitsios_2025_bedaquiline_dog_pbpk <- function() {
     v_ew_eff <- (v_ew + v_pb / kewb) / fu_ew
     v_iw_eff <- v_iw + kp_lysosome * v_lysosome
 
-    cblood <- (central / vc) * bp
+    cblood <- (central / vc) * bpr
     jperm  <- ps * (lung_ew * fi_ew - fu_iw * lung_iw * fi_iw)
 
     # 4. Plasma ODEs.

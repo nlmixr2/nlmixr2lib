@@ -203,7 +203,7 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     # Physiological parameters -- Supplementary Table S1 / mouse model code
     # (mouse reference values; Hall et al., Brown et al.)
     # =====================================================================
-    BW <- fixed(0.03)
+    bw <- fixed(0.03)
     label("Body weight (kg)") # Table S1, mouse BW = 0.03
 
     # ---- tissue volume fractions (unitless) -----------------------------
@@ -276,13 +276,13 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     # Scaling calculations (mouse model code)
     # =====================================================================
     # ---- tissue volumes (L) ---------------------------------------------
-    VF <- VFc * BW
-    VL <- VLc * BW
-    VB <- VBc * BW
-    VR <- VRc * BW
-    VS <- VSc * BW
+    VF <- VFc * bw
+    VL <- VLc * bw
+    VB <- VBc * bw
+    VR <- VRc * bw
+    VS <- VSc * bw
     # ---- cardiac output and blood flows (L/h) ---------------------------
-    QC <- QCc * BW^0.75 # mouse QC = 15.4 * BW^0.75
+    QC <- QCc * bw^0.75 # mouse QC = 15.4 * BW^0.75
     QF <- QFc * QC
     QL <- QLc * QC
     QR <- QRc * QC

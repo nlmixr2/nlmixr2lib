@@ -102,7 +102,7 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     # ===================================================================
     # Body size and blood (Table S1, mouse column).
     # ===================================================================
-    BW <- fixed(0.025); label("Body weight (kg)") # Table S1 'Body weight' mouse = 0.025 kg
+    bw <- fixed(0.025); label("Body weight (kg)") # Table S1 'Body weight' mouse = 0.025 kg
     HCT <- fixed(0.45); label("Hematocrit (fraction)") # Table S1 'Hematocrit' mouse = 0.45
 
     # ===================================================================
@@ -132,7 +132,7 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     # q_lu is the cardiac (plasma) output. q_hp is the hepatic artery; the
     # total liver flow q_li is hepatic artery + spleen + GI + pancreas.
     # ===================================================================
-    co <- fixed(0.570560419); label("Cardiac plasma output (L/h)") # Table S1 'Cardiac Output' mouse
+    qc <- fixed(0.570560419); label("Cardiac plasma output (L/h)") # Table S1 'Cardiac Output' mouse
     q_lu <- fixed(0.570560419); label("Lung blood flow (L/h)") # Table S1 'Lung' flow mouse
     q_ki <- fixed(0.051920998); label("Kidney blood flow (L/h)") # Table S1 'Kidney' flow mouse
     q_hp <- fixed(0.011411208); label("Hepatic artery blood flow (L/h)") # Table S1 'Hepatic artery' flow mouse
@@ -181,7 +181,7 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     cl_t <- fixed(0.054); label("Total plasma clearance (L/h)") # Mlxtran CL_T = 0.054 L/hr (2.16 L/hr/kg x 0.025 kg)
     fh <- fixed(0.65); label("Hepatic fraction of clearance (fraction)") # Mlxtran Fh = 0.65 (FDA Clin Pharm Rev & mass balance)
     fr <- fixed(0.35); label("Renal fraction of clearance (fraction)") # Mlxtran Fr = 0.35 (FDA Clin Pharm Rev & mass balance)
-    bp <- fixed(1); label("Blood-to-plasma ratio (unitless)") # Mlxtran mo_bp = 1 (mouse)
+    bpr <- fixed(1); label("Blood-to-plasma ratio (unitless)") # Mlxtran mo_bp = 1 (mouse)
     fu_elf <- fixed(1); label("Unbound fraction in ELF (fraction)") # Supplement: fu_elf = 1 (negligible ELF albumin)
     fsc <- fixed(1); label("Subcutaneous bioavailability (fraction)") # Mlxtran F = 1 (SC bioavailability ~100%)
 
@@ -254,7 +254,7 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
       q_ht * (heart / kp_ht) + q_br * (brain / kp_br) + q_ms * (muscle / kp_ms) +
       q_ad * (adipose / kp_ad) + q_bn * (bone / kp_bn) + q_li * (liver / kp_li) +
       q_ki * (kidney / kp_ki) + q_oth * (rest / kp_oth) - q_lu * venous) / v_pl
-    d/dt(arterial) <- (q_lu * lung / kp_lu - co * arterial) / v_pla
+    d/dt(arterial) <- (q_lu * lung / kp_lu - qc * arterial) / v_pla
     d/dt(lung) <- (q_lu * (venous - lung / kp_lu) -
       ps_le * (fu_lu * lung - fu_elf * elf)) / v_lu
     d/dt(elf) <- (ps_le * (fu_lu * lung - fu_elf * elf)) / v_elf
@@ -274,9 +274,9 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     # Dose-to-concentration scaling (Mlxtran depot p-factors). Event-table
     # amounts are in mg/kg; multiplying by BW and dividing by the entry volume
     # (and, for IV, the blood:plasma ratio) yields a concentration increment.
-    f(venous) <- BW / v_bl / bp
-    f(scdepot) <- fsc * BW / v_sc
-    f(elf) <- fipa * BW / v_elf
+    f(venous) <- bw / v_bl / bpr
+    f(scdepot) <- fsc * bw / v_sc
+    f(elf) <- fipa * bw / v_elf
 
     # Observations: plasma concentration and the five measured tissue matrices.
     Cc <- venous

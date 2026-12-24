@@ -216,7 +216,7 @@ Galileya_2023_rifampicin <- function() {
 
     # Clearance maturation on postmenstrual age (sigmoid Emax). The control
     # stream estimates log(PMA50) and log(gamma) with NWPRI priors.
-    ltm50_cl <- log(11.0)
+    ltmat50 <- log(11.0)
     label("Postmenstrual age at 50% of adult intrinsic clearance (month)") # Table 3 'Post-menstrual age at 50% adult CL' 11.0 months (9.90-12.3); control stream THETA(1) = 2.3969 (exp = 11.0)
     lhill_cl <- log(3.25)
     label("Shape (Hill) coefficient of the clearance maturation function (unitless)") # Table 3 'Gamma' 3.25 (2.72-3.89); control stream THETA(2) = 1.18484 (exp = 3.27), used as EXP(GAMMA)
@@ -283,7 +283,7 @@ Galileya_2023_rifampicin <- function() {
 
     # Sigmoid maturation of intrinsic clearance:
     # MATCL = 1/(1+EXP(-EXP(GAMMA)*(LOG(PGA)-LOGPGA50))).
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     hill_cl <- exp(lhill_cl)
     mat_cl <- pma^hill_cl / (pma^hill_cl + tm50_cl^hill_cl)
 

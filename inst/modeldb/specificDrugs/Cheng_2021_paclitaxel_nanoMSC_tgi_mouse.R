@@ -116,7 +116,7 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
     lrbase_msc <- log(0.227); label("Baseline tumor bioluminescence, nano-MSC arm TVBLMSC (10^6 photon/s)") # Table 2: 0.227 (14%)
 
     # Tumor kill (Table 2; NONMEM THETA 1-3 and fixed IC50s)
-    lkmax <- log(0.00343); label("Maximal kill rate by free PTX KmaxPTX (1/h)") # Table 2: 0.00343 (26%)
+    lkkill <- log(0.00343); label("Maximal kill rate by free PTX KmaxPTX (1/h)") # Table 2: 0.00343 (26%)
     lkmax_np <- log(0.000427); label("Maximal kill rate by NP-encapsulated PTX KmaxNP (1/h)") # Table 2: 0.000427 (372%)
     lkkill_msc <- log(4.35e-6); label("Linear kill rate constant of MSC-carried PTX KMSC (1/h/(ng/mL))") # Table 2: 4.35e-6 (30%)
     lic50 <- fixed(log(1.5)); label("Free PTX tumor concentration for half-maximal kill IC50PTX (ng/mL)") # Table 2: 1.5, literature [16]
@@ -178,7 +178,7 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
 
     kge <- exp(lkge_arm)
     rbase <- exp(lrbase_arm + etalrbase)
-    kmax <- exp(lkmax)
+    kmax <- exp(lkkill)
     kmax_np <- exp(lkmax_np)
     kkill_msc <- exp(lkkill_msc)
     ic50 <- exp(lic50)

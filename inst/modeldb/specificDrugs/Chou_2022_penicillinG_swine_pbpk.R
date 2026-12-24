@@ -163,17 +163,17 @@ Chou_2022_penicillinG_swine_pbpk <- function() {
     label("Fraction of cardiac output to the rest of body QRestC (unitless)") # Table 2 QRestC = 1-QLC-QKC-QMC-QFC = 0.143
     hct <- fixed(0.412)
     label("Hematocrit Htc (unitless)") # Table 2 Htc 0.412 (0.05)
-    fv_blood <- fixed(0.0412)
+    fvol_blood <- fixed(0.0412)
     label("Blood volume as a fraction of body weight, Table 2 'Plasma' VPC (unitless)") # Table 2 VPC 0.0412 (0.0046)
-    fv_liver <- fixed(0.0204)
+    fvol_liver <- fixed(0.0204)
     label("Liver volume as a fraction of body weight VLC (unitless)") # Table 2 VLC 0.0204 (0.0033)
-    fv_kidney <- fixed(0.0037)
+    fvol_kidney <- fixed(0.0037)
     label("Kidney volume as a fraction of body weight VKC (unitless)") # Table 2 VKC 0.0037 (0.0011)
-    fv_muscle <- fixed(0.3632)
+    fvol_muscle <- fixed(0.3632)
     label("Muscle volume as a fraction of body weight VMC (unitless)") # Table 2 VMC 0.3632 (0.0266)
-    fv_fat <- fixed(0.1544)
+    fvol_fat <- fixed(0.1544)
     label("Fat volume as a fraction of body weight VFC (unitless)") # Table 2 VFC 0.1544 (0.0265)
-    fv_remainder <- fixed(0.4171)
+    fvol_remainder <- fixed(0.4171)
     label("Rest-of-body volume as a fraction of body weight VRestC (unitless)") # Table 2 VRestC = 1-VPC-VLC-VKC-VMC-VFC = 0.4171
 
     # ---------------------------------------------------------------
@@ -267,17 +267,17 @@ Chou_2022_penicillinG_swine_pbpk <- function() {
     # default CV 30% (SD 0.0429), log-normal: log(1 + (0.0429/0.143)^2)
     etahct ~ fixed(0.0025)
     # Table 2 SD 0.05 on mean 0.412, normal: SD^2 = 0.05^2
-    etafv_blood ~ fixed(2.116e-05)
+    etafvol_blood ~ fixed(2.116e-05)
     # Table 2 SD 0.0046 on mean 0.0412, normal: SD^2 = 0.0046^2
-    etafv_liver ~ fixed(1.089e-05)
+    etafvol_liver ~ fixed(1.089e-05)
     # Table 2 SD 0.0033 on mean 0.0204, normal: SD^2 = 0.0033^2
-    etafv_kidney ~ fixed(1.21e-06)
+    etafvol_kidney ~ fixed(1.21e-06)
     # Table 2 SD 0.0011 on mean 0.0037, normal: SD^2 = 0.0011^2
-    etafv_muscle ~ fixed(0.00070756)
+    etafvol_muscle ~ fixed(0.00070756)
     # Table 2 SD 0.0266 on mean 0.3632, normal: SD^2 = 0.0266^2
-    etafv_fat ~ fixed(0.00070225)
+    etafvol_fat ~ fixed(0.00070225)
     # Table 2 SD 0.0265 on mean 0.1544, normal: SD^2 = 0.0265^2
-    etafv_remainder ~ fixed(0.0156575)
+    etafvol_remainder ~ fixed(0.0156575)
     # default CV 30% (SD 0.1251), normal: SD^2 = 0.1251^2
     etalka_im ~ fixed(0.0861777)
     # CV 30%, log-normal: log(1 + 0.3^2)
@@ -352,18 +352,18 @@ Chou_2022_penicillinG_swine_pbpk <- function() {
     # takes the fat flow and volume too (code `QRest1C`, `VRest1C`).
     q_remainder_metab <- q_co - q_liver - q_kidney - q_muscle
 
-    fv_blood_e <- fv_blood + etafv_blood
-    fv_blood_i <- min(max(fv_blood_e, fv_blood - 0.009016), fv_blood + 0.009016)
-    fv_liver_e <- fv_liver + etafv_liver
-    fv_liver_i <- min(max(fv_liver_e, fv_liver - 0.006468), fv_liver + 0.006468)
-    fv_kidney_e <- fv_kidney + etafv_kidney
-    fv_kidney_i <- min(max(fv_kidney_e, fv_kidney - 0.002156), fv_kidney + 0.002156)
-    fv_muscle_e <- fv_muscle + etafv_muscle
-    fv_muscle_i <- min(max(fv_muscle_e, fv_muscle - 0.05214), fv_muscle + 0.05214)
-    fv_fat_e <- fv_fat + etafv_fat
-    fv_fat_i <- min(max(fv_fat_e, fv_fat - 0.05194), fv_fat + 0.05194)
-    fv_remainder_e <- fv_remainder + etafv_remainder
-    fv_remainder_i <- min(max(fv_remainder_e, fv_remainder - 0.2453), fv_remainder + 0.2453)
+    fv_blood_e <- fvol_blood + etafvol_blood
+    fv_blood_i <- min(max(fv_blood_e, fvol_blood - 0.009016), fvol_blood + 0.009016)
+    fv_liver_e <- fvol_liver + etafvol_liver
+    fv_liver_i <- min(max(fv_liver_e, fvol_liver - 0.006468), fvol_liver + 0.006468)
+    fv_kidney_e <- fvol_kidney + etafvol_kidney
+    fv_kidney_i <- min(max(fv_kidney_e, fvol_kidney - 0.002156), fvol_kidney + 0.002156)
+    fv_muscle_e <- fvol_muscle + etafvol_muscle
+    fv_muscle_i <- min(max(fv_muscle_e, fvol_muscle - 0.05214), fvol_muscle + 0.05214)
+    fv_fat_e <- fvol_fat + etafvol_fat
+    fv_fat_i <- min(max(fv_fat_e, fvol_fat - 0.05194), fvol_fat + 0.05194)
+    fv_remainder_e <- fvol_remainder + etafvol_remainder
+    fv_remainder_i <- min(max(fv_remainder_e, fvol_remainder - 0.2453), fvol_remainder + 0.2453)
     fv_sum <- fv_blood_i + fv_liver_i + fv_kidney_i + fv_muscle_i + fv_fat_i + fv_remainder_i
     v_blood <- WT * fv_blood_i / fv_sum
     v_liver <- WT * fv_liver_i / fv_sum

@@ -251,7 +251,7 @@ Galileya_2023_pyrazinamide <- function() {
     e_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on volume (unitless)") # Methods; control stream ALLMV_FFM = (FFM/TVFFM)
 
-    ltm50_cl <- log(11.5)
+    ltmat50 <- log(11.5)
     label("Postmenstrual age at 50% of adult clearance (month)") # Table 3 'Post-menstrual age at 50% adult CL' 11.5 months (10.2-12.2); control stream THETA(1) = 2.42562 (exp = 11.3)
     lhill_cl <- log(3.42)
     label("Shape (Hill) coefficient of the clearance maturation function (unitless)") # Table 3 'Gamma' 3.42 (2.29-5.11); control stream THETA(2) = 1.23651 (exp = 3.44), used as EXP(GAMMA)
@@ -309,7 +309,7 @@ Galileya_2023_pyrazinamide <- function() {
       oc3 * etaiov_tlag_3 + oc4 * etaiov_tlag_4
 
     pma <- AGE * 12 + 9
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     hill_cl <- exp(lhill_cl)
     mat_cl <- pma^hill_cl / (pma^hill_cl + tm50_cl^hill_cl)
 

@@ -82,7 +82,7 @@ Karakitsios_2024_rifampicin_mouse_pbpk <- function() {
     # =====================================================================
     # 4. Drug- and species-related parameters (Table S6).
     # =====================================================================
-    bp        <- fixed(0.58)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S6 RIF blood to plasma ratio = 0.58
+    bpr        <- fixed(0.58)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S6 RIF blood to plasma ratio = 0.58
     fu_plasma <- fixed(0.029) ; label("Fraction unbound in plasma fupls (unitless)")         # Table S6 RIF fu plasma = 0.029
     fu_ew     <- fixed(1)     ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S6 RIF fu EW = 1; Table 3 footnote d
 
@@ -115,7 +115,7 @@ Karakitsios_2024_rifampicin_mouse_pbpk <- function() {
     fu_iw      <- exp(lfu_iw)
 
     # 3. Lung constants (instantaneous PB-EW equilibrium; PS in mL/h).
-    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bp)
+    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bpr)
     ps_cells <- perm_cells * sa_cells * 1e4
     v_ew_eff <- v_ew + v_pb / kewb
 

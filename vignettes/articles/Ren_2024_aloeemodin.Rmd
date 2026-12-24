@@ -99,12 +99,12 @@ BW_human <- 60 # kg (human model default)
 mod_rat <- rxode2::rxode2(readModelDb("Ren_2024_aloeemodin_rat"))
 mod_human <- rxode2::rxode2(readModelDb("Ren_2024_aloeemodin_human"))
 
-dose_umol <- function(mg_per_kg, BW) mg_per_kg * BW * 1000 / MW_AE
+dose_umol <- function(mg_per_kg, bw) mg_per_kg * bw * 1000 / MW_AE
 
 # Single dose into the GI lumen (oral, cmt = "gi") or blood (IV, cmt =
 # "blood"), observed over `tmax` h.
-make_events <- function(mg_per_kg, BW, cmt = "gi", tmax = 24, dt = 0.05) {
-  rxode2::et(amt = dose_umol(mg_per_kg, BW), cmt = cmt) |>
+make_events <- function(mg_per_kg, bw, cmt = "gi", tmax = 24, dt = 0.05) {
+  rxode2::et(amt = dose_umol(mg_per_kg, bw), cmt = cmt) |>
     rxode2::et(seq(0, tmax, by = dt))
 }
 ```

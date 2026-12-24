@@ -35,7 +35,7 @@ Ernest_2026_rifalazil_rabbit <- function() {
     lka <- log(1.15); label("Absorption rate constant, infected rabbits (1/h)") # Supp Table 6: Ka 1.15 (15), infected only
     lcl <- log(69.5); label("Plasma clearance CL/F (L/h)") # Supp Table 6: CL 69.5 (9.0)
     lvc <- log(3330); label("Central volume of distribution Vc/F, infected rabbits (L)") # Supp Table 6: Vc 3330 (10.3), infected only
-    lalag <- log(0.729); label("Absorption lag time (h)") # Supp Table 6: ALAG 0.729 (10)
+    ltlag <- log(0.729); label("Absorption lag time (h)") # Supp Table 6: ALAG 0.729 (10)
 
     lke0_lung <- fixed(log(10)); label("Plasma-to-uninvolved-lung equilibration rate (1/h)") # Supp Table 6: Lung Kpl 10 FIX
     lkp_lung <- log(9.38); label("Uninvolved-lung:plasma partition coefficient (unitless)") # Supp Table 6: Lung PC 9.38 (32)
@@ -66,7 +66,7 @@ Ernest_2026_rifalazil_rabbit <- function() {
     kp_caseum <- exp(lkp_caseum)
 
     kel <- cl / vc
-    alag(depot) <- exp(lalag)
+    alag(depot) <- exp(ltlag)
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central

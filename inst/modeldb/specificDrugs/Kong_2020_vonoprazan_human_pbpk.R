@@ -164,7 +164,7 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     kp_gw      <- fixed(2.43);  label("Gut-wall:plasma partition coefficient, all five segments (unitless)") # Table 1 Duodenum..Colon; supplement tvKpintestines
 
     # ---- Drug-specific disposition parameters ----------------------------
-    bp     <- fixed(0.91);   label("Blood-to-plasma concentration ratio Rb (unitless)")   # Methods 'Rb was assumed to be 0.91'
+    bpr     <- fixed(0.91);   label("Blood-to-plasma concentration ratio Rb (unitless)")   # Methods 'Rb was assumed to be 0.91'
     fu     <- fixed(0.15);   label("Fraction unbound in plasma (unitless)")               # Methods 'fu were ... 0.15 (human)'
     vmax   <- fixed(0.24);   label("Microsomal Vmax of M-I formation; per mg protein (nmol/min/mg)") # Results 'Vmax,M-I ... 0.24 nmol/min/mg protein' (human)
     km     <- fixed(13.60);  label("Microsomal Km of M-I formation (uM)")                 # Results 'Km,M-I ... 13.60 (human) uM'
@@ -220,21 +220,21 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
 
     # Emergent venous-blood concentrations of each perfusion-limited tissue
     # (C_t / (Kt:p / Rb), Eq 2).
-    cv_lung    <- lung    / v_lung    / (kp_lung    / bp)
-    cv_heart   <- heart   / v_heart   / (kp_heart   / bp)
-    cv_brain   <- brain   / v_brain   / (kp_brain   / bp)
-    cv_muscle  <- muscle  / v_muscle  / (kp_muscle  / bp)
-    cv_adipose <- adipose / v_adipose / (kp_adipose / bp)
-    cv_skin    <- skin    / v_skin    / (kp_skin    / bp)
-    cv_kidney  <- kidney  / v_kidney  / (kp_kidney  / bp)
-    cv_spleen  <- spleen  / v_spleen  / (kp_spleen  / bp)
-    cv_liver   <- liver   / v_liver   / (kp_liver   / bp)
-    cv_other   <- other   / v_other   / (kp_other   / bp)
-    cv_gw_duodenum <- gw_duodenum / v_gw_duodenum / (kp_gw / bp)
-    cv_gw_jejunum  <- gw_jejunum  / v_gw_jejunum  / (kp_gw / bp)
-    cv_gw_ileum    <- gw_ileum    / v_gw_ileum    / (kp_gw / bp)
-    cv_gw_cecum    <- gw_cecum    / v_gw_cecum    / (kp_gw / bp)
-    cv_gw_colon    <- gw_colon    / v_gw_colon    / (kp_gw / bp)
+    cv_lung    <- lung    / v_lung    / (kp_lung    / bpr)
+    cv_heart   <- heart   / v_heart   / (kp_heart   / bpr)
+    cv_brain   <- brain   / v_brain   / (kp_brain   / bpr)
+    cv_muscle  <- muscle  / v_muscle  / (kp_muscle  / bpr)
+    cv_adipose <- adipose / v_adipose / (kp_adipose / bpr)
+    cv_skin    <- skin    / v_skin    / (kp_skin    / bpr)
+    cv_kidney  <- kidney  / v_kidney  / (kp_kidney  / bpr)
+    cv_spleen  <- spleen  / v_spleen  / (kp_spleen  / bpr)
+    cv_liver   <- liver   / v_liver   / (kp_liver   / bpr)
+    cv_other   <- other   / v_other   / (kp_other   / bpr)
+    cv_gw_duodenum <- gw_duodenum / v_gw_duodenum / (kp_gw / bpr)
+    cv_gw_jejunum  <- gw_jejunum  / v_gw_jejunum  / (kp_gw / bpr)
+    cv_gw_ileum    <- gw_ileum    / v_gw_ileum    / (kp_gw / bpr)
+    cv_gw_cecum    <- gw_cecum    / v_gw_cecum    / (kp_gw / bpr)
+    cv_gw_colon    <- gw_colon    / v_gw_colon    / (kp_gw / bpr)
 
     # ================= Hepatic metabolism (Eq 9) =========================
     # Unbound liver concentration as coded in the supplement
@@ -261,8 +261,8 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
 
     # ================= Stomach wall, permeability-limited (Eqs 12-13) ====
     d/dt(vp_stomach) <- q_stomach * (c_arterial - c_vp_stomach) -
-      ps_stomach * (c_vp_stomach - c_ev_stomach / (kp_stomach / bp))
-    d/dt(ev_stomach) <- ps_stomach * (c_vp_stomach - c_ev_stomach / (kp_stomach / bp))
+      ps_stomach * (c_vp_stomach - c_ev_stomach / (kp_stomach / bpr))
+    d/dt(ev_stomach) <- ps_stomach * (c_vp_stomach - c_ev_stomach / (kp_stomach / bpr))
 
     # ================= Perfusion-limited tissues (Eq 2) ==================
     d/dt(heart)   <- q_heart   * (c_arterial - cv_heart)
@@ -282,7 +282,7 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     # these organs act as extra elimination; they reproduce the paper's
     # published oral predictions exactly (see the vignette Errata).
     d/dt(liver) <- q_ha * c_arterial +
-      q_stomach * c_vp_stomach / (kp_stomach / bp) +
+      q_stomach * c_vp_stomach / (kp_stomach / bpr) +
       q_gw_duodenum * cv_gw_duodenum + q_gw_jejunum * cv_gw_jejunum + q_gw_ileum * cv_gw_ileum +
       q_spleen * cv_spleen -
       q_liver * cv_liver - met_liver
@@ -301,7 +301,7 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     d/dt(inhibition) <- kon * cu_stomach_um * (imax - inhibition) - kd * inhibition
 
     # ================= Outputs ===========================================
-    Cc <- 1e6 * c_venous / bp            # venous plasma, ng/mL (supplement Cvenous / Rb)
+    Cc <- 1e6 * c_venous / bpr            # venous plasma, ng/mL (supplement Cvenous / Rb)
     Cstomach <- 1e6 * c_ev_stomach       # extravascular stomach wall, ng/g (Fig 5d)
     gastric_ph <- ph_basal + inhibition  # intragastric pH (Fig 5e)
 

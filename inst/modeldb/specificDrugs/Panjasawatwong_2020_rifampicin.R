@@ -78,7 +78,7 @@ Panjasawatwong_2020_rifampicin <- function() {
     lfdepot <- fixed(log(1)); label("Relative oral bioavailability F (unitless)") # Table 3 F = 1 (fixed)
 
     # Postmenstrual-age maturation of clearance (Methods Eq 4)
-    ltm50_cl <- log(6.81); label("Postmenstrual age at 50% maturation of clearance MAT50 (month)") # Table 3 MAT50 = 6.81 months (RSE 25.0%)
+    ltmat50 <- log(6.81); label("Postmenstrual age at 50% maturation of clearance MAT50 (month)") # Table 3 MAT50 = 6.81 months (RSE 25.0%)
     lhill_cl <- log(1.38); label("Hill coefficient of the clearance maturation function (unitless)") # Table 3 HILL = 1.38 (RSE 33.0%)
 
     # Enzyme-turnover autoinduction (Methods Eqs 2-3), fixed to Smythe 2012
@@ -112,7 +112,7 @@ Panjasawatwong_2020_rifampicin <- function() {
     # Postmenstrual age in months (Methods: full-term gestation 9.33 months)
     pma <- AGE * 12 + 9.33
     hill_cl <- exp(lhill_cl)
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     mf <- pma^hill_cl / (pma^hill_cl + tm50_cl^hill_cl)
     # Typical patient of Table 3 footnote b is 3 years old (PMA 45.33 months)
     mf_ref <- 45.33^hill_cl / (45.33^hill_cl + tm50_cl^hill_cl)

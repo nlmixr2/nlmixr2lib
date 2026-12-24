@@ -298,7 +298,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     # Physiological parameters -- Supplement 2 'Physiological parameters'
     # (ICRP reference adult female, Valentin 2002, reference 1 in SI2)
     # =====================================================================
-    BW <- fixed(60)
+    bw <- fixed(60)
     label("Body weight (kg)") # SI2, BW = 60 (mean Caucasian female)
     VGc <- fixed(0.014666)
     label("Gut (small-intestine) tissue volume, fraction of BW (unitless)") # SI2, VGc
@@ -512,16 +512,16 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     # Derived physiological quantities (SI2 'calculated' lines)
     # =====================================================================
     # ---- tissue volumes (L) ---------------------------------------------
-    VG <- VGc * BW
-    VL <- VLc * BW
-    VP <- VPc * BW
-    VR <- VRc * BW
-    VS <- VSc * BW
-    VF <- VFc * BW
-    VK <- VKc * BW
-    VB <- VBc * BW
-    VU <- VUc * BW
-    VBr <- VBrc * BW
+    VG <- VGc * bw
+    VL <- VLc * bw
+    VP <- VPc * bw
+    VR <- VRc * bw
+    VS <- VSc * bw
+    VF <- VFc * bw
+    VK <- VKc * bw
+    VB <- VBc * bw
+    VU <- VUc * bw
+    VBr <- VBrc * bw
     # ---- blood flows (L/h) ----------------------------------------------
     QG <- QGc * QC
     QP <- QPc * QC
@@ -550,14 +550,14 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
 
     # ---- scaled Vmax values (umol/h) ------------------------------------
     # Liver / SI S9: nmol/min/mg -> umol/h over the whole tissue S9 pool.
-    VmaxLIXNGlucs <- VmaxLIXNGluc / 1000 * 60 * VLS9 * L * BW
-    VmaxGIXNGlucs <- VmaxGIXNGluc / 1000 * 60 * VGS9 * G * BW
-    VmaxL8PNs <- VmaxL8PN / 1000 * 60 * VLS9 * L * BW
-    VmaxG8PNs <- VmaxG8PN / 1000 * 60 * VGS9 * G * BW
+    VmaxLIXNGlucs <- VmaxLIXNGluc / 1000 * 60 * VLS9 * L * bw
+    VmaxGIXNGlucs <- VmaxGIXNGluc / 1000 * 60 * VGS9 * G * bw
+    VmaxL8PNs <- VmaxL8PN / 1000 * 60 * VLS9 * L * bw
+    VmaxG8PNs <- VmaxG8PN / 1000 * 60 * VGS9 * G * bw
     # Hepatic CYP1A2: pmol/min/pmol CYP1A2 -> umol/h via ISEF and abundance.
-    VmaxLiXN8PNs <- (VmaxLiXN8PNc * cCYP1A2 * SFmprot * ISEF) / 1000000 * 60 * L * BW
+    VmaxLiXN8PNs <- (VmaxLiXN8PNc * cCYP1A2 * SFmprot * ISEF) / 1000000 * 60 * L * bw
     # Microbial: umol/h/g feces -> umol/h over total fecal mass.
-    VmaxM8PNs <- VmaxM8PN * 1000 * VMB * BW
+    VmaxM8PNs <- VmaxM8PN * 1000 * VMB * bw
 
     # =====================================================================
     # Concentrations (umol/L). C* = amount / volume; CV* = venous-equilibrium

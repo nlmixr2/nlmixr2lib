@@ -123,7 +123,7 @@ Bigonne_2025_bisphenolA_pbpk <- function() {
     # (L/min). To simulate woman/child/toddler, override these with that
     # column of Table S2 (see the vignette).
     # =====================================================================
-    co <- fixed(6.5); label("Table S2, man cardiac output (L/min)")
+    qc <- fixed(6.5); label("Table S2, man cardiac output (L/min)")
     height_m <- fixed(1.76); label("Table S2, man body height (m)")
     sasi <- fixed(2917.5); label("Table S2, man small-intestine surface area (dm^2)")
     sali <- fixed(107.8); label("Table S2, man large-intestine surface area (dm^2)")
@@ -133,19 +133,19 @@ Bigonne_2025_bisphenolA_pbpk <- function() {
     ls9 <- fixed(107.3); label("deposited code, human hepatic S9 content per gram liver (mg/g)")
     sfg <- fixed(1); label("Table S2, UGT2B15 ontogeny scaling factor for glucuronidation; man = 1 (unitless)")
 
-    fv_liver <- fixed(0.032); label("physiology_parameters.csv, man liver volume; fraction of body weight (fraction)")
-    fv_rapidly_perfused <- fixed(0.027); label("man rapidly-perfused volume; fraction of body weight (fraction)")
-    fv_slowly_perfused <- fixed(0.556); label("man slowly-perfused volume; fraction of body weight (fraction)")
-    fv_fat <- fixed(0.204); label("man adipose volume; fraction of body weight (fraction)")
-    fv_skin <- fixed(0.047); label("man skin volume; fraction of body weight (fraction)")
-    fv_brain <- fixed(0.021); label("man brain volume; fraction of body weight (fraction)")
+    fvol_liver <- fixed(0.032); label("physiology_parameters.csv, man liver volume; fraction of body weight (fraction)")
+    fvol_rapidly_perfused <- fixed(0.027); label("man rapidly-perfused volume; fraction of body weight (fraction)")
+    fvol_slowly_perfused <- fixed(0.556); label("man slowly-perfused volume; fraction of body weight (fraction)")
+    fvol_fat <- fixed(0.204); label("man adipose volume; fraction of body weight (fraction)")
+    fvol_skin <- fixed(0.047); label("man skin volume; fraction of body weight (fraction)")
+    fvol_brain <- fixed(0.021); label("man brain volume; fraction of body weight (fraction)")
     fv_testes <- fixed(0.0005); label("man testes volume; fraction of body weight; must stay > 0 (fraction)")
     fv_breast <- fixed(0.008333333); label("woman breast volume held as female standby; must stay > 0 (fraction)")
     fv_thyroid <- fixed(0.0003); label("man thyroid volume; fraction of body weight (fraction)")
-    fv_plasma <- fixed(0.07260274); label("man plasma volume; fraction of body weight (fraction)")
+    fvol_plasma <- fixed(0.07260274); label("man plasma volume; fraction of body weight (fraction)")
     fv_gut_lumen <- fixed(0.00890411); label("man gut-lumen volume; fraction of body weight (fraction)")
-    fv_gut <- fixed(0.013972603); label("man gut-tissue volume; fraction of body weight (fraction)")
-    fv_kidney <- fixed(0.006); label("man kidney volume; fraction of body weight (fraction)")
+    fvol_gut <- fixed(0.013972603); label("man gut-tissue volume; fraction of body weight (fraction)")
+    fvol_kidney <- fixed(0.006); label("man kidney volume; fraction of body weight (fraction)")
 
     fq_liver <- fixed(0.065); label("physiology_parameters.csv, man liver blood flow; fraction of cardiac output (fraction)")
     fq_fat <- fixed(0.05); label("man adipose blood flow; fraction of cardiac output (fraction)")
@@ -202,7 +202,7 @@ Bigonne_2025_bisphenolA_pbpk <- function() {
     #    fraction of cardiac output; the rapidly-perfused fraction exceeds
     #    1 because it lumps the lung (deposited physiology table).
     # -------------------------------------------------------------------
-    co_lh <- co * 60
+    co_lh <- qc * 60
     q_liver <- fq_liver * co_lh
     q_fat <- fq_fat * co_lh
     q_rapidly <- fq_rapidly_perfused * co_lh
@@ -218,19 +218,19 @@ Bigonne_2025_bisphenolA_pbpk <- function() {
     # -------------------------------------------------------------------
     # 2. Compartment volumes (L); tissue fractions of body weight.
     # -------------------------------------------------------------------
-    v_liver <- fv_liver * WT
-    v_fat <- fv_fat * WT
-    v_rapidly <- fv_rapidly_perfused * WT
-    v_slowly <- fv_slowly_perfused * WT
-    v_skin <- fv_skin * WT
-    v_brain <- fv_brain * WT
+    v_liver <- fvol_liver * WT
+    v_fat <- fvol_fat * WT
+    v_rapidly <- fvol_rapidly_perfused * WT
+    v_slowly <- fvol_slowly_perfused * WT
+    v_skin <- fvol_skin * WT
+    v_brain <- fvol_brain * WT
     v_testes <- fv_testes * WT
     v_breast <- fv_breast * WT
     v_thyroid <- fv_thyroid * WT
-    v_plasma <- fv_plasma * WT
+    v_plasma <- fvol_plasma * WT
     v_gut_lumen <- fv_gut_lumen * WT
-    v_gut <- fv_gut * WT
-    v_kidney <- fv_kidney * WT
+    v_gut <- fvol_gut * WT
+    v_kidney <- fvol_kidney * WT
 
     # -------------------------------------------------------------------
     # 3. Body surface area (m^2, Mosteller) and glomerular filtration (L/h,

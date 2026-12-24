@@ -169,7 +169,7 @@ sim_cf <- rxode2::rxSolve(das_typ, ev_cf, returnType = "data.frame")
 p <- as.list(setNames(ui_das$iniDf$est, ui_das$iniDf$name))
 de_cf <- exp(p$lauc50) / (exp(p$lauc50) + ev_cf$AUC_PEFICITINIB)
 closed <- 5.3 * (de_cf + (1 - de_cf) * exp(-exp(p$lkout) * ev_cf$time)) +
-  p$pmax * (1 - exp(-exp(p$lkpbo) * ev_cf$time))
+  p$pmax * (1 - exp(-exp(p$lkplacebo) * ev_cf$time))
 max(abs(sim_cf$das28 - closed))
 stopifnot(max(abs(sim_cf$das28 - closed)) < 1e-4)
 ```

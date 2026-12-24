@@ -72,7 +72,7 @@ Choi_2019_CKD519_human_brw <- function() {
     lra <- fixed(log(1 / 4.51)); label("Weibull absorption rate-scaling parameter, 1/alpha (1/h)") # Table 6 Brain weight-corrected: alpha = 4.51 h; ra = 1/alpha
     lgam1 <- fixed(log(3.11)); label("Weibull absorption shape parameter beta (unitless)") # Table 6 Brain weight-corrected: beta = 3.11
     lfdepot_max <- fixed(log(0.192)); label("Maximum oral bioavailability Fmax (fraction)") # Table 6 Brain weight-corrected: Fmax = 0.192
-    ld50_fdepot <- fixed(log(10.6)); label("Dose at which bioavailability is half of Fmax, F50 (mg/kg)") # Table 6 Brain weight-corrected: F50 = 10.6
+    lfdepot_dose50 <- fixed(log(10.6)); label("Dose at which bioavailability is half of Fmax, F50 (mg/kg)") # Table 6 Brain weight-corrected: F50 = 10.6
 
     # CETP inhibition (Section 2.5): % inhibition = 100 * C / (IC50 + C).
     lic50 <- fixed(log(22.24)); label("CKD519 plasma concentration for 50% CETP inhibition, IC50 (ng/mL)") # Section 2.5: 37 nM = 22.24 ng/mL (anacetrapib 22 nM = 13.22 ng/mL x 1.7)
@@ -114,7 +114,7 @@ Choi_2019_CKD519_human_brw <- function() {
     # Equations 3 and 5: the oral dose times F enters the absorption
     # compartment; F50 and the dose are in mg/kg.
     fdepot_max <- exp(lfdepot_max)
-    d50_fdepot <- exp(ld50_fdepot)
+    d50_fdepot <- exp(lfdepot_dose50)
     f(depot) <- fdepot_max * (1 - DOSE_CKD519_MGKG / (d50_fdepot + DOSE_CKD519_MGKG))
 
     # Dose in mg over volume in L gives mg/L; x 1000 gives ng/mL.

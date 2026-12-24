@@ -97,7 +97,7 @@ Martson_2022_ganciclovir <- function() {
     # Table 4 prints the Kkmax unit as 'log10 copies/mL/h', but Equation 5
     # multiplies Kkmax by the viral load X4 (copies/mL), so it acts as a
     # first-order rate constant in 1/h.
-    lkmax <- log(0.01)
+    lkkill <- log(0.01)
     label("Maximal first-order rate of drug-induced viral kill Kkmax (1/h)") # Table 4 Kkmax mean 0.01 (median 0.01, SD 0.01)
     hill <- 2.56
     label("Hill coefficient of the kill function Hk (unitless)") # Table 4 Hk mean 2.56 (median 1.74, SD 3.24)
@@ -118,7 +118,7 @@ Martson_2022_ganciclovir <- function() {
     etae_crcl_cl_renal ~ 0.209946 # Table 3 CL1 CV 48.3%
     etalk12 ~ 0.441129 # Table 3 KCP CV 74.5%
     etalk21 ~ 0.583719 # Table 3 KPC CV 89.0%
-    etalkmax ~ 0.693147 # Table 4 Kkmax CV 100%
+    etalkkill ~ 0.693147 # Table 4 Kkmax CV 100%
     etahill ~ 0.956206 # Table 4 Hk CV 126.6%
     etalrbase_virus ~ 2.06574 # Table 4 IC CV 262.5%
     etalec50 ~ 0.289428 # Table 4 EC50 CV 57.9%
@@ -146,7 +146,7 @@ Martson_2022_ganciclovir <- function() {
     k21 <- exp(lk21 + etalk21)
     kel <- cl / vc
 
-    kmax <- exp(lkmax + etalkmax)
+    kmax <- exp(lkkill + etalkkill)
     hill_i <- hill * exp(etahill)
     rbase <- exp(lrbase_virus + etalrbase_virus)
     ec50 <- exp(lec50 + etalec50)

@@ -203,7 +203,7 @@ Suzuki_2024_mycophenolic_acid <- function() {
     # -------------------------------------------------------------------------
     # Absorption: sequential zero-order (over D1, after a lag) then first-order.
     # -------------------------------------------------------------------------
-    ltabs <- log(0.0453)
+    lthalf_abs <- log(0.0453)
     label("Absorption half-life TABS; ka = ln(2)/TABS (h)")
     # Suzuki 2024 Table 2: 0.0453 h (%RSE 67.6; bootstrap 95% CI 0.0102-0.1285).
     # Appendix S1 $THETA '(0,0.0453,) ; POP_TABS h, Absorption half-life' and
@@ -286,7 +286,7 @@ Suzuki_2024_mycophenolic_acid <- function() {
     # Appendix S1 '$OMEGA BLOCK(1) 0.337 ; PPV_V2'. Table 2 'Apparent central
     # volume of distribution 58.1 CV%' = 100 * sqrt(0.337).
 
-    etaltabs ~ 0.534
+    etalthalf_abs ~ 0.534
     # Appendix S1 '$OMEGA BLOCK(1) 0.534 ; PPV_TABS'. Table 2 'Absorption
     # half-life 73.1 CV%' = 100 * sqrt(0.534).
 
@@ -370,7 +370,7 @@ Suzuki_2024_mycophenolic_acid <- function() {
 
     # Absorption. ka is derived from the absorption half-life, which is where
     # the paper places the BSV (Appendix S1 'KA=LOG(2)/TABS').
-    tabs <- exp(ltabs + etaltabs)
+    tabs <- exp(lthalf_abs + etalthalf_abs)
     ka   <- log(2) / tabs
     tlag <- exp(ltlag + etaltlag)
     d1   <- exp(ld1 + etald1)

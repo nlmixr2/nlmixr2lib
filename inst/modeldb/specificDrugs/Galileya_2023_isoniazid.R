@@ -320,7 +320,7 @@ Galileya_2023_isoniazid <- function() {
     e_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V and V2 (unitless)") # Methods; control stream ALLMV_WT = (WT/TVWT)
 
-    ltm50_cl <- log(10.9)
+    ltmat50 <- log(10.9)
     label("Postmenstrual age at 50% of adult clearance (month)") # Table 3 'Post-menstrual age at 50% adult CL' 10.9 months (10.1-11.7); control stream THETA(1) = 2.3885 (exp = 10.9)
     lhill_cl <- log(3.31)
     label("Shape (Hill) coefficient of the clearance maturation function (unitless)") # Table 3 'Gamma' 3.31 (2.86-3.95); control stream THETA(2) = 1.19336 (exp = 3.30), used as EXP(GAMMA)
@@ -380,7 +380,7 @@ Galileya_2023_isoniazid <- function() {
     agem <- AGE * 12
     pma <- agem + 9
 
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     hill_cl <- exp(lhill_cl)
     mat_cl <- pma^hill_cl / (pma^hill_cl + tm50_cl^hill_cl)
 

@@ -93,7 +93,7 @@ Storelli_2021_metoclopramide_bbb <- function() {
     fu_p <- fixed(0.22)
     label("Fraction unbound in plasma (unitless)")
     # Table S1, metoclopramide fu,p = 0.22
-    bp <- fixed(1.00)
+    bpr <- fixed(1.00)
     label("Blood-to-plasma concentration ratio (unitless)")
     # Table S1, metoclopramide B:P = 1.00
     fu_m <- fixed(1)
@@ -137,7 +137,7 @@ Storelli_2021_metoclopramide_bbb <- function() {
 
     # ---- Unbound concentrations driving each flux ----
     # Unbound plasma concentration = total blood conc / B:P * fu,p.
-    Cu_blood <- central * fu_p / bp
+    Cu_blood <- central * fu_p / bpr
     Cu_am <- apical_membrane * fu_m / v_am
     Cu_c <- cellular * fu_c / v_c
     Cu_bm <- basal_membrane * fu_m / v_bm

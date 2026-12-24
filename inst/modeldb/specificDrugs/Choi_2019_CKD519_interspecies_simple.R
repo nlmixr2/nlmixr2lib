@@ -89,7 +89,7 @@ Choi_2019_CKD519_interspecies_simple <- function() {
     lra <- log(1 / 4.50); label("Weibull absorption rate-scaling parameter, 1/alpha (1/h)") # Table 5 Simple Allometry: alpha = 4.50 h (4.21-4.80); ra = 1/alpha
     lgam1 <- log(3.01); label("Weibull absorption shape parameter beta (unitless)") # Table 5 Simple Allometry: beta = 3.01 (bootstrap median 3.10, 2.89-3.32)
     lfdepot_max <- log(0.183); label("Maximum oral bioavailability Fmax (fraction)") # Table 5 Simple Allometry: Fmax = 0.183 (0.151-0.219)
-    ld50_fdepot <- log(11.9); label("Dose at which bioavailability is half of Fmax, F50 (mg/kg)") # Table 5 Simple Allometry: F50 = 11.9 (9.55-16.2)
+    lfdepot_dose50 <- log(11.9); label("Dose at which bioavailability is half of Fmax, F50 (mg/kg)") # Table 5 Simple Allometry: F50 = 11.9 (9.55-16.2)
 
     # IIV: Table 5 reports omega (%) for CL, Q, alpha and beta; read as
     # omega = SD of eta in percent, so variance = (omega/100)^2.
@@ -130,7 +130,7 @@ Choi_2019_CKD519_interspecies_simple <- function() {
     # Equations 3 and 5: the oral dose times F enters the absorption
     # compartment; F50 and the dose are in mg/kg.
     fdepot_max <- exp(lfdepot_max)
-    d50_fdepot <- exp(ld50_fdepot)
+    d50_fdepot <- exp(lfdepot_dose50)
     f(depot) <- fdepot_max * (1 - DOSE_CKD519_MGKG / (d50_fdepot + DOSE_CKD519_MGKG))
 
     # Dose in mg over volume in L gives mg/L; x 1000 gives ng/mL.

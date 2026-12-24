@@ -130,7 +130,7 @@ Gaohua_2012_pregnancy_pbpk_midazolam <- function() {
     # serum albumin = 44.9 g/L (Gaohua 2012 Tables 2-3). Held constant over
     # GA in this implementation; see Assumptions in the vignette.
     fu        <- fixed(0.032);         label("Fraction unbound in plasma; basal, held constant over GA (fraction)")  # Gaohua 2012 Table 3 (midazolam fu = 0.032)
-    bp        <- fixed(0.664);         label("Blood:plasma concentration ratio; basal, held constant (unitless)")    # Gaohua 2012 Table 3 (midazolam B:P = 0.664)
+    bpr        <- fixed(0.664);         label("Blood:plasma concentration ratio; basal, held constant (unitless)")    # Gaohua 2012 Table 3 (midazolam B:P = 0.664)
 
     # Hepatic intrinsic clearance at basal CYP activity, log-transformed so
     # that any user re-fit retains positivity (paper value is fixed here).
@@ -276,18 +276,18 @@ Gaohua_2012_pregnancy_pbpk_midazolam <- function() {
     C_art     <- arterial / V_arterial
     C_ven     <- venous   / V_venous
 
-    Cb_adipose <- C_adipose * bp / kp_adipose
-    Cb_bone    <- C_bone    * bp / kp_bone
-    Cb_brain   <- C_brain   * bp / kp_brain
-    Cb_heart   <- C_heart   * bp / kp_heart
-    Cb_kidney  <- C_kidney  * bp / kp_kidney
-    Cb_gut     <- C_gut     * bp / kp_gut
-    Cb_liver   <- C_liver   * bp / kp_liver
-    Cb_lung    <- C_lung    * bp / kp_lung
-    Cb_muscle  <- C_muscle  * bp / kp_muscle
-    Cb_skin    <- C_skin    * bp / kp_skin
-    Cb_spleen  <- C_spleen  * bp / kp_spleen
-    Cb_preg    <- C_preg    * bp / kp_preg
+    Cb_adipose <- C_adipose * bpr / kp_adipose
+    Cb_bone    <- C_bone    * bpr / kp_bone
+    Cb_brain   <- C_brain   * bpr / kp_brain
+    Cb_heart   <- C_heart   * bpr / kp_heart
+    Cb_kidney  <- C_kidney  * bpr / kp_kidney
+    Cb_gut     <- C_gut     * bpr / kp_gut
+    Cb_liver   <- C_liver   * bpr / kp_liver
+    Cb_lung    <- C_lung    * bpr / kp_lung
+    Cb_muscle  <- C_muscle  * bpr / kp_muscle
+    Cb_skin    <- C_skin    * bpr / kp_skin
+    Cb_spleen  <- C_spleen  * bpr / kp_spleen
+    Cb_preg    <- C_preg    * bpr / kp_preg
 
     # ===== ODE system (Gaohua 2012 Eqs. 4-6 generalised across the 14
     # maternal + 1 fetoplacental compartments; depot adds oral absorption) =====
@@ -352,7 +352,7 @@ Gaohua_2012_pregnancy_pbpk_midazolam <- function() {
     # (clinical sampling site). C_ven is the whole-blood concentration in
     # the venous pool; divide by B:P to get the plasma concentration the
     # paper reports against clinical observations.
-    Cc <- C_ven / bp
+    Cc <- C_ven / bpr
     Cc ~ prop(propSd)
   })
 }

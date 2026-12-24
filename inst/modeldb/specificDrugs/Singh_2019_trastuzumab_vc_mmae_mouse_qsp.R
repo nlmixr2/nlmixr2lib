@@ -240,14 +240,14 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
     # ---- Tumor growth and tubulin-occupancy-driven kill (estimated from TGI) ----
     ldt_n87 <- log(13.5); label("Doubling time of N87 tumors DTN87 (day)") # Table 1: 13.5 (11.4%)
     ldt_mcf7 <- log(10.6); label("Doubling time of GFP-MCF7 tumors DTMCF7 (day)") # Table 1: 10.6 (18.7%)
-    lkmax <- log(1.03); label("Maximum kill rate Kmax (1/day)") # Table 1: 1.03 (31.3%)
+    lkkill <- log(1.03); label("Maximum kill rate Kmax (1/day)") # Table 1: 1.03 (31.3%)
     lkc50 <- log(96.8); label("Tubulin occupancy giving half-maximal kill KC50 (%)") # Table 1: 96.8 (13.2%)
     ltau <- log(2.03); label("Transit time of the death chain tau (day)") # Table 1: 2.03
     lhill <- log(15.02); label("Sigmoidicity of the occupancy-kill relationship gamma (unitless)") # Table 1: 15.02 (38.6%)
 
     # Between-mouse variability (Monolix log-normal; Table 1 reports the omega
     # as a percentage with its RSE in parentheses).
-    etalkmax ~ 0.01032 # Table 1: IIVKmax 10.16 (47%) -> omega 0.1016, omega^2 = 0.01032
+    etalkkill ~ 0.01032 # Table 1: IIVKmax 10.16 (47%) -> omega 0.1016, omega^2 = 0.01032
     etaltau ~ 0.03764 # Table 1: IIVtau 19.4 (32%) -> omega 0.194, omega^2 = 0.03764
 
     # Residual error magnitudes are not reported (Eq 24 gives only the ADAPT
@@ -293,7 +293,7 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
 
     # ---- tumor growth and kill parameters ----
     kg <- 0.693 / dt_tumor # Eq (15); also the intracellular dilution rate
-    kmax <- exp(lkmax + etalkmax)
+    kmax <- exp(lkkill + etalkkill)
     kc50 <- exp(lkc50)
     tau <- exp(ltau + etaltau)
     hill <- exp(lhill)

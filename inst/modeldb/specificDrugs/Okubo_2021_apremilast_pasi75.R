@@ -61,7 +61,7 @@ Okubo_2021_apremilast_pasi75 <- function() {
     # covariate effects'). Logit-scale parameters are printed untransformed.
     bsl_pbo <- -7.83; label("Baseline logit of PASI-75 response at time 0 (unitless)") # Table S2: Intercept -7.83 (RSE 8.5%)
     asym_pbo <- 5.38; label("Asymptotic placebo effect on the PASI-75 logit (unitless)") # Table S2: Placebo effect, logit 5.38 (RSE 9.1%)
-    lkpbo <- log(0.183); label("First-order onset rate constant of the placebo effect (1/week)") # Table S2: K placebo 0.183 1/week (RSE 16.8%)
+    lkplacebo <- log(0.183); label("First-order onset rate constant of the placebo effect (1/week)") # Table S2: K placebo 0.183 1/week (RSE 16.8%)
     emax <- 3.38; label("Maximum apremilast effect on the PASI-75 logit (unitless)") # Table S2: Emax 3.38 (RSE 15.6%)
     lauc50 <- log(1733); label("Steady-state AUCtau giving half the maximum drug effect (ng*h/mL)") # Table S2: E50 1733 ng*h/mL (RSE 44.0%)
 
@@ -72,7 +72,7 @@ Okubo_2021_apremilast_pasi75 <- function() {
   })
 
   model({
-    kpbo <- exp(lkpbo)
+    kpbo <- exp(lkplacebo)
     auc50 <- exp(lauc50)
 
     # Appendix S5: placebo effect with an exponential onset in time (weeks)

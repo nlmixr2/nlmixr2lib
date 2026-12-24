@@ -136,7 +136,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     label("Power exponent of non-blood CD123 versus blood CD123 at baseline (unitless)") # Table 1 NHP: beta = 0.21 (RSE 0.842%)
 
     # Synapse-driven killing (Table 1 NHP; carried from the in vitro model)
-    lkmax <- fixed(log(0.332))
+    lkkill <- fixed(log(0.332))
     label("Maximal CD123+ cell killing rate constant of the synapse (1/h)") # Table 1 NHP: kmax = 0.332 (from in vitro model, footnote g)
     lec50 <- fixed(log(1.46e-9))
     label("Synapse concentration at half-maximal killing rate (nmol/L)") # Table 1 NHP: EC50 = 1.46E-9 (from in vitro model, footnote g)
@@ -198,7 +198,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     ksyn <- exp(lksyn + etalksyn)
     target_scale <- exp(ltarget_scale + etaltarget_scale)
     target_exp <- exp(ltarget_exp)
-    kmax <- exp(lkmax)
+    kmax <- exp(lkkill)
     ec50 <- exp(lec50)
     hill <- exp(lhill)
     kg <- exp(lkg + etalkg)

@@ -95,7 +95,7 @@ Karakitsios_2024_rifampicin_rabbit_pbpk <- function() {
     # =====================================================================
     # 4. Drug- and species-related parameters (Table S7).
     # =====================================================================
-    bp        <- fixed(0.66178) ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S7 RIF blood to plasma ratio = 0.66178
+    bpr        <- fixed(0.66178) ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S7 RIF blood to plasma ratio = 0.66178
     fu_plasma <- fixed(0.0605)  ; label("Fraction unbound in plasma fupls (unitless)")         # Table S7 RIF fu plasma = 0.0605 (Sarathy 2016)
     fu_ew     <- fixed(1)       ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S7 RIF fu EW = 1; Table 3 footnote d: assumed 1 for moderate-to-strong bases
 
@@ -141,11 +141,11 @@ Karakitsios_2024_rifampicin_rabbit_pbpk <- function() {
     #    when the unbound non-ionised concentrations of plasma and EW are
     #    equal (instantaneous PB-EW equilibrium). PS converts m^2 to cm^2,
     #    giving mL/h.
-    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bp)
+    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bpr)
     ps_cells <- perm_cells * sa_cells * 1e4
     v_ew_eff <- v_ew + v_pb / kewb
 
-    cblood <- central / vc * bp
+    cblood <- central / vc * bpr
     jcells <- ps_cells * (lung_ew * fni_ew - fu_iw * lung_iw * fni_iw)
 
     # 4. Healthy/uninvolved lung, equations (1) and (2). lung_ew holds the

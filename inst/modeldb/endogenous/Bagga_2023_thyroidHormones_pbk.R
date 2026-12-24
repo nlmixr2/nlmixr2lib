@@ -121,20 +121,20 @@ Bagga_2023_thyroidHormones_pbk <- function() {
 
   ini({
     # --- Body size and hematocrit -----------------------------------------
-    BW <- fixed(75)
+    bw <- fixed(75)
     label("Body weight (kg)") # Table S1, 'Body weight' = 75 kg
     HCT <- fixed(0.44)
     label("Hematocrit (fraction)") # Table S1, 'Hematocrit' = 0.44 (Davies and Morris 1993)
     # --- Fractional blood flows of cardiac output -------------------------
     QTC <- fixed(0.015)
     label("Thyroid fractional blood flow of QC (fraction)") # Table S1 (Brown 1997)
-    QLC <- fixed(0.25)
+    fq_liver <- fixed(0.25)
     label("Liver fractional blood flow of QC (fraction)") # Table S1 (Brown 1997)
     # QRBC = 1 - QTC - QLC derived in model()
     # --- Fractional tissue volumes of body weight -------------------------
     VTC <- fixed(0.0003)
     label("Thyroid fractional tissue volume of BW (fraction)") # Table S1 (Brown 1997)
-    VLC <- fixed(0.0257)
+    fvol_liver <- fixed(0.0257)
     label("Liver fractional tissue volume of BW (fraction)") # Table S1 (Brown 1997)
     VPC <- fixed(0.0424)
     label("Plasma fractional volume of BW (fraction)") # Table S1 (Poulin and Theil 2002)
@@ -244,16 +244,16 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     # =====================================================================
     # Derived physiological quantities (MATLAB TH_PBK_Nonspatial_CMD.m)
     # =====================================================================
-    QRBC <- 1 - QTC - QLC # Table S1, QRBC = 1 - QTC - QLC
-    VRBC <- 0.91 - VTC - VLC - VPC # Table S1, VRBC = 0.91 - VTC - VLC - VPC
-    QC <- 15 * BW^0.74 / 3600 * (1 - HCT) # Table S1 footnote a, plasma cardiac output (L/s)
+    QRBC <- 1 - QTC - fq_liver # Table S1, QRBC = 1 - QTC - QLC
+    VRBC <- 0.91 - VTC - fvol_liver - VPC # Table S1, VRBC = 0.91 - VTC - VLC - VPC
+    QC <- 15 * bw^0.74 / 3600 * (1 - HCT) # Table S1 footnote a, plasma cardiac output (L/s)
     QT <- QTC * QC # plasma flow to Thyroid (L/s)
-    QL <- QLC * QC # plasma flow to Liver (L/s)
+    QL <- fq_liver * QC # plasma flow to Liver (L/s)
     QRB <- QRBC * QC # plasma flow to RB (L/s)
-    VPtot <- VPC * BW # total plasma volume (L)
-    VT <- VTC * BW # thyroid tissue volume (L)
-    VRB <- VRBC * BW # RB tissue volume (L)
-    VL <- VLC * BW # liver tissue volume (L)
+    VPtot <- VPC * bw # total plasma volume (L)
+    VT <- VTC * bw # thyroid tissue volume (L)
+    VRB <- VRBC * bw # RB tissue volume (L)
+    VL <- fvol_liver * bw # liver tissue volume (L)
     VTB <- VT * VTBC * (1 - HCT) # thyroid blood plasma volume (L)
     VRBB <- VRB * VRBBC * (1 - HCT) # RB blood plasma volume (L)
     VRBT <- VRB * (1 - VRBBC) # RB tissue-proper volume (L)

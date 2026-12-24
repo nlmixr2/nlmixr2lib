@@ -149,7 +149,7 @@ Wattanakul_2024_primaquine_motherinfant <- function() {
     # estimable (all but one infant primaquine sample was below the LLOQ).
     # ------------------------------------------------------------------
     lmtt_infant <- fixed(log(0.706)); label("Infant mean transit absorption time (h)")                                        # Methods, 'Predicting infant concentrations': fixed to a paediatric literature model (reference 13) to account for more rapid absorption; $PK 'INFMTT=0.706'
-    pma_tm50    <- fixed(7.6);        label("Postmenstrual age at 50% mature MAO-A-mediated infant primaquine clearance (month)")  # Methods, Eq. 4 and 'Predicting infant concentrations': derived from the literature to reflect 55% enzyme activity at full-term birth; $PK 'TM50=7.6'
+    tmat50    <- fixed(7.6);        label("Postmenstrual age at 50% mature MAO-A-mediated infant primaquine clearance (month)")  # Methods, Eq. 4 and 'Predicting infant concentrations': derived from the literature to reflect 55% enzyme activity at full-term birth; $PK 'TM50=7.6'
 
     # ------------------------------------------------------------------
     # Maternal inter-individual variability. The infant carries none:
@@ -230,7 +230,7 @@ Wattanakul_2024_primaquine_motherinfant <- function() {
     # Hyperbolic (Hill exponent 1) MAO-A maturation. At birth
     # (AGE_INFANT = 0) this gives 9.2 / (7.6 + 9.2) = 0.548, the "55%
     # of adult activity at full-term birth" the TM50 was chosen to match.
-    mf_infant <- pma_infant / (pma_tm50 + pma_infant)
+    mf_infant <- pma_infant / (tmat50 + pma_infant)
 
     # Infant clearances and volumes are scaled from the MOTHER'S
     # INDIVIDUAL values (cl, vc, cl_cpq, vc_cpq already carry her etas),

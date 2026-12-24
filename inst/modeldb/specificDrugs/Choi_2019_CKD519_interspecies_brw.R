@@ -104,7 +104,7 @@ Choi_2019_CKD519_interspecies_brw <- function() {
     lra <- log(1 / 4.51); label("Weibull absorption rate-scaling parameter, 1/alpha (1/h)") # Table 5 Brain Weight-Corrected: alpha = 4.51 h (4.21-4.80); ra = 1/alpha
     lgam1 <- log(3.11); label("Weibull absorption shape parameter beta (unitless)") # Table 5 Brain Weight-Corrected: beta = 3.11 (2.79-3.38)
     lfdepot_max <- log(0.192); label("Maximum oral bioavailability Fmax (fraction)") # Table 5 Brain Weight-Corrected: Fmax = 0.192 (0.159-0.229)
-    ld50_fdepot <- log(10.6); label("Dose at which bioavailability is half of Fmax, F50 (mg/kg)") # Table 5 Brain Weight-Corrected: F50 = 10.6 (8.89-14.8)
+    lfdepot_dose50 <- log(10.6); label("Dose at which bioavailability is half of Fmax, F50 (mg/kg)") # Table 5 Brain Weight-Corrected: F50 = 10.6 (8.89-14.8)
 
     # IIV: Table 5 reports omega (%) for CL, Q, alpha and beta; read as
     # omega = SD of eta in percent, so variance = (omega/100)^2.
@@ -146,7 +146,7 @@ Choi_2019_CKD519_interspecies_brw <- function() {
     # Equations 3 and 5: the oral dose times F enters the absorption
     # compartment; F50 and the dose are in mg/kg.
     fdepot_max <- exp(lfdepot_max)
-    d50_fdepot <- exp(ld50_fdepot)
+    d50_fdepot <- exp(lfdepot_dose50)
     f(depot) <- fdepot_max * (1 - DOSE_CKD519_MGKG / (d50_fdepot + DOSE_CKD519_MGKG))
 
     # Dose in mg over volume in L gives mg/L; x 1000 gives ng/mL.

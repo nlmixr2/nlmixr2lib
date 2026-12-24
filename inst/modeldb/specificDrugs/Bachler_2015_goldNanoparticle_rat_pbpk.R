@@ -159,13 +159,13 @@ Bachler_2015_goldNanoparticle_rat_pbpk <- function() {
     v_blood <- fixed(0.016); label("Rat total blood volume (L)")                 # Additional file 1 Table S3, Rat Blood = 0.016 +/- 0.001 kg (Lee & Blaufox 1985; density 1 kg/L)
 
     # Organ weight fractions of total body weight (Table S3 Rat Weight [%]/100)
-    fv_liver <- fixed(0.0366); label("Liver weight fraction of body weight (fraction)")         # Additional file 1 Table S3, Rat Liver Weight = 3.66 +/- 0.65%
-    fv_kidney <- fixed(0.0073); label("Kidneys weight fraction of body weight (fraction)")      # Additional file 1 Table S3, Rat Kidneys Weight = 0.73 +/- 0.11%
+    fvol_liver <- fixed(0.0366); label("Liver weight fraction of body weight (fraction)")         # Additional file 1 Table S3, Rat Liver Weight = 3.66 +/- 0.65%
+    fvol_kidney <- fixed(0.0073); label("Kidneys weight fraction of body weight (fraction)")      # Additional file 1 Table S3, Rat Kidneys Weight = 0.73 +/- 0.11%
     fv_spleen <- fixed(0.0020); label("Spleen weight fraction of body weight (fraction)")       # Additional file 1 Table S3, Rat Spleen Weight = 0.20 +/- 0.05%
     fv_heart <- fixed(0.0033); label("Heart weight fraction of body weight (fraction)")         # Additional file 1 Table S3, Rat Heart Weight = 0.33 +/- 0.04%
-    fv_brain <- fixed(0.0057); label("Brain weight fraction of body weight (fraction)")         # Additional file 1 Table S3, Rat Brain Weight = 0.57 +/- 0.14%
-    fv_lung <- fixed(0.0050); label("Lung weight fraction of body weight (fraction)")           # Additional file 1 Table S3, Rat Lung Weight = 0.50 +/- 0.09%
-    fv_remainder <- fixed(0.9401); label("Remainder weight fraction of body weight (fraction)") # Additional file 1 Table S3, Rat Remainder Weight = 94.01 +/- 0.68%
+    fvol_brain <- fixed(0.0057); label("Brain weight fraction of body weight (fraction)")         # Additional file 1 Table S3, Rat Brain Weight = 0.57 +/- 0.14%
+    fvol_lung <- fixed(0.0050); label("Lung weight fraction of body weight (fraction)")           # Additional file 1 Table S3, Rat Lung Weight = 0.50 +/- 0.09%
+    fvol_remainder <- fixed(0.9401); label("Remainder weight fraction of body weight (fraction)") # Additional file 1 Table S3, Rat Remainder Weight = 94.01 +/- 0.68%
 
     # Organ blood flow fractions of cardiac output (Table S3 Rat Blood Flow [%]/100)
     fq_liver <- fixed(0.1830); label("Liver blood flow fraction of cardiac output (fraction)")         # Additional file 1 Table S3, Rat Liver Blood Flow = 18.30 +/- 2.50%
@@ -216,13 +216,13 @@ Bachler_2015_goldNanoparticle_rat_pbpk <- function() {
     q_remainder <- qc * fq_remainder
 
     m_blood <- v_blood * 1000
-    m_liver <- bw * 1000 * fv_liver
-    m_kidney <- bw * 1000 * fv_kidney
+    m_liver <- bw * 1000 * fvol_liver
+    m_kidney <- bw * 1000 * fvol_kidney
     m_spleen <- bw * 1000 * fv_spleen
     m_heart <- bw * 1000 * fv_heart
-    m_brain <- bw * 1000 * fv_brain
-    m_lung <- bw * 1000 * fv_lung
-    m_remainder <- bw * 1000 * fv_remainder
+    m_brain <- bw * 1000 * fvol_brain
+    m_lung <- bw * 1000 * fvol_lung
+    m_remainder <- bw * 1000 * fvol_remainder
 
     # ---------------------------------------------------------------------
     # 2. Translocation rate constants (1/min) -- Equation S1 and Table S5

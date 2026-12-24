@@ -111,10 +111,10 @@ Lin_2025_benzene_pbtk <- function() {
     fq_fat       <- fixed(0.085)  ; label("Adipose blood flow, fraction of cardiac output (fraction)")  # text/Table S2, QAT = 8.5% of QC (ICRP 2002)
     fq_kidney    <- fixed(0.17)   ; label("Kidney blood flow, fraction of cardiac output (fraction)")   # text/Table S2, QK = 17% of QC (ICRP 2002)
     fq_liver     <- fixed(0.27)   ; label("Liver blood flow, fraction of cardiac output (fraction)")    # text/Table S2, QL = 27% of QC (ICRP 2002)
-    fv_fat       <- fixed(0.30)   ; label("Adipose volume, fraction of body weight (fraction)")         # text/Table S2, VAT = 30% of BW (ICRP 2002)
-    fv_blood     <- fixed(0.068)  ; label("Blood volume, fraction of body weight (fraction)")           # text/Table S2, VB = 6.8% of BW (ICRP 2002)
-    fv_kidney    <- fixed(0.00458); label("Kidney volume, fraction of body weight (fraction)")          # text/Table S2, VK = 0.458% of BW (ICRP 2002)
-    fv_liver     <- fixed(0.0233) ; label("Liver volume, fraction of body weight (fraction)")           # text/Table S2, VL = 2.33% of BW (ICRP 2002)
+    fvol_fat       <- fixed(0.30)   ; label("Adipose volume, fraction of body weight (fraction)")         # text/Table S2, VAT = 30% of BW (ICRP 2002)
+    fvol_blood     <- fixed(0.068)  ; label("Blood volume, fraction of body weight (fraction)")           # text/Table S2, VB = 6.8% of BW (ICRP 2002)
+    fvol_kidney    <- fixed(0.00458); label("Kidney volume, fraction of body weight (fraction)")          # text/Table S2, VK = 0.458% of BW (ICRP 2002)
+    fvol_liver     <- fixed(0.0233) ; label("Liver volume, fraction of body weight (fraction)")           # text/Table S2, VL = 2.33% of BW (ICRP 2002)
     fv_body      <- fixed(0.91)   ; label("Total tissue volume, fraction of body weight (fraction)")    # Table S2, VRB = 0.91 x BW - sum(organs) (Smith et al. 2020)
     l_skin       <- fixed(0.2)    ; label("Skin thickness (cm)")                                        # text, l = 0.2 cm
 
@@ -164,10 +164,10 @@ Lin_2025_benzene_pbtk <- function() {
     q_liver     <- fq_liver  * qc
     q_remainder <- qc - q_fat - q_kidney - q_liver
 
-    v_fat       <- fv_fat    * WT * 1000
-    v_blood     <- fv_blood  * WT * 1000
-    v_kidney    <- fv_kidney * WT * 1000
-    v_liver     <- fv_liver  * WT * 1000
+    v_fat       <- fvol_fat    * WT * 1000
+    v_blood     <- fvol_blood  * WT * 1000
+    v_kidney    <- fvol_kidney * WT * 1000
+    v_liver     <- fvol_liver  * WT * 1000
     v_remainder <- fv_body   * WT * 1000 - (v_fat + v_blood + v_kidney + v_liver)
 
     ka          <- perm_skin / l_skin

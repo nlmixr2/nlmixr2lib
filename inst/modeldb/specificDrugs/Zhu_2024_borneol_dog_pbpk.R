@@ -97,7 +97,7 @@ Zhu_2024_borneol_dog_pbpk <- function() {
     # Body weight. Enters ONLY the per-kilogram intrinsic-clearance terms
     # (Equations 14-16 multiply CLint,in vivo,u by W).
     # ------------------------------------------------------------------
-    BW <- fixed(8.5) ; label("Body weight (kg)")                                     # Table 1 column header 'Dog (8.5 kg)'
+    bw <- fixed(8.5) ; label("Body weight (kg)")                                     # Table 1 column header 'Dog (8.5 kg)'
 
     # ------------------------------------------------------------------
     # Organ volumes (mL) -- Table 1, dog Volume column, transcribed verbatim.
@@ -277,9 +277,9 @@ Zhu_2024_borneol_dog_pbpk <- function() {
     #    organ clearances (Results 3.1.3: dog liver 37.8, kidney 5.50
     #    mL/min/kg). The intestinal term is identically zero for the dog.
     # ================================================================
-    elim_liver     <- CLintLiver     * 1e-3 * BW * fup * c_liver     / Kpliver
-    elim_kidney    <- CLintKidney    * 1e-3 * BW * fup * c_kidney    / Kpkidney
-    elim_intestine <- CLintIntestine * 1e-3 * BW * fup * c_intestine / Kpintestine
+    elim_liver     <- CLintLiver     * 1e-3 * bw * fup * c_liver     / Kpliver
+    elim_kidney    <- CLintKidney    * 1e-3 * bw * fup * c_kidney    / Kpkidney
+    elim_intestine <- CLintIntestine * 1e-3 * bw * fup * c_intestine / Kpintestine
 
     # ================================================================
     # 5. Perfusion-rate-limited, non-eliminating tissues (Equation 7).

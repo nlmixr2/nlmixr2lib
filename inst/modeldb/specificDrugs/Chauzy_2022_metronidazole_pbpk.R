@@ -84,7 +84,7 @@ Chauzy_2022_metronidazole_pbpk <- function() {
     ps_csf <- fixed(3.2); label("Passive permeability-surface-area product across the blood-CSF barrier (L/h)") # Table 1: PSCSF 3.2, footnote d: assumed half of PSECF
 
     # ---- System-specific physiological parameters (Table 4) ----
-    co <- fixed(312); label("Cardiac output (L/h)") # Table 4: CO 312 L/h
+    qc <- fixed(312); label("Cardiac output (L/h)") # Table 4: CO 312 L/h
     q_brain <- fixed(42); label("Brain blood flow (L/h)") # Table 4: Qbrain 42 L/h
     q_bulk <- fixed(0.0105); label("Bulk flow from brain ECF to CSF (L/h)") # Table 4: Qbulk 0.0105 L/h
     q_sink_physio <- fixed(0.024); label("Physiological CSF sink (absorption) flow (L/h)") # Table 4: Qsink,physio 0.024 L/h
@@ -128,9 +128,9 @@ Chauzy_2022_metronidazole_pbpk <- function() {
     c_csf <- brain_csf / v_csf
 
     # Eq. 1: blood; the IV infusion enters here.
-    d/dt(central) <- fd * co * c_tissue / kp + q_brain * c_brain_vasc - c_blood * (fd * co + q_brain + cl)
+    d/dt(central) <- fd * qc * c_tissue / kp + q_brain * c_brain_vasc - c_blood * (fd * qc + q_brain + cl)
     # Eq. 2: perfusion-limited, well-stirred non-CNS tissue.
-    d/dt(res_tis) <- fd * co * (c_blood - c_tissue / kp)
+    d/dt(res_tis) <- fd * qc * (c_blood - c_tissue / kp)
     # Eq. 3: brain vasculature.
     d/dt(brain_vascular) <- q_brain * c_blood + ps_ecf * c_ecf + c_csf * (ps_csf + q_sink) - c_brain_vasc * (q_brain + ps_ecf + ps_csf)
     # Eq. 4: brain ECF.

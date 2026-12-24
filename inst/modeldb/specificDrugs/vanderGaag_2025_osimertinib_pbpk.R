@@ -152,7 +152,7 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
     label("Vegetable oil:water partition coefficient, log10, adipose only (unitless)")   # Table S6: LogPV 2.22 = 1.115*LogD - 1.35
     fu <- fixed(0.0535)
     label("Fraction unbound in plasma (fraction)")                                       # Table S6: Fu 5.35%
-    bp <- fixed(0.77)
+    bpr <- fixed(0.77)
     label("Blood-to-plasma concentration ratio (unitless)")                              # Table S6: bp 0.77 = 1 / plasma-to-blood 1.30
     kabc <- fixed(38.5)
     label("Association constant of basic compounds to acidic phospholipids (unitless)")  # Table S6: Ka_bc 38.5
@@ -587,19 +587,19 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
 
     # Suppl Eq 6: Kp = Kpu * Fu. The ODEs divide by Kp/BP throughout, so
     # the composite tissue-to-BLOOD partition coefficient is formed once.
-    kb_adipose  <- kpu_adipose  * fu / bp
-    kb_brain    <- kpu_brain    * fu / bp
-    kb_gut      <- kpu_gut      * fu / bp
-    kb_heart    <- kpu_heart    * fu / bp
-    kb_kidney   <- kpu_kidney   * fu / bp
-    kb_liver    <- kpu_liver    * fu / bp
-    kb_lung     <- kpu_lung     * fu / bp
-    kb_tumor    <- kpu_tumor    * fu / bp
-    kb_pancreas <- kpu_pancreas * fu / bp
-    kb_muscle   <- kpu_muscle   * fu / bp
-    kb_skin     <- kpu_skin     * fu / bp
-    kb_spleen   <- kpu_spleen   * fu / bp
-    kb_other    <- kpu_other    * fu / bp
+    kb_adipose  <- kpu_adipose  * fu / bpr
+    kb_brain    <- kpu_brain    * fu / bpr
+    kb_gut      <- kpu_gut      * fu / bpr
+    kb_heart    <- kpu_heart    * fu / bpr
+    kb_kidney   <- kpu_kidney   * fu / bpr
+    kb_liver    <- kpu_liver    * fu / bpr
+    kb_lung     <- kpu_lung     * fu / bpr
+    kb_tumor    <- kpu_tumor    * fu / bpr
+    kb_pancreas <- kpu_pancreas * fu / bpr
+    kb_muscle   <- kpu_muscle   * fu / bpr
+    kb_skin     <- kpu_skin     * fu / bpr
+    kb_spleen   <- kpu_spleen   * fu / bpr
+    kb_other    <- kpu_other    * fu / bpr
 
     # =================================================================
     # 4. Emergent blood concentrations
@@ -747,8 +747,8 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
     # unit total tissue volume, matching what PET measures. occ_<tissue>
     # is fractional EGFR occupancy, the quantity plotted in Figure 4C.
     # =================================================================
-    Cc          <- cven / bp
-    Cc_arterial <- cart / bp
+    Cc          <- cven / bpr
+    Cc_arterial <- cart / bpr
     Cblood      <- cven
 
     Ct_adipose  <- (adipose  + adipose_complex)  / v_adipose

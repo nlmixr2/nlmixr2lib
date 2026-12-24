@@ -97,7 +97,7 @@ Kalaria_2020_topiramate_bef <- function() {
     # weekly binge episodes.
     lrbase <- log(5.4); label("Baseline normalized weekly binge-eating episode frequency BSL (events/week)") # Table 1 BEF 'BSL (unit)' 5.4 (95% CI 4.65-6.12)
     pmax <- 0.57; label("Maximum proportional placebo response Pmax (fraction)") # Table 1 BEF 'Pmax' 0.57 (0.45-0.81)
-    lkpbo <- log(0.54); label("Placebo response rate constant kp (1/week)") # Table 1 BEF 'kp (week-1)' 0.54 (0.24-0.80)
+    lkplacebo <- log(0.54); label("Placebo response rate constant kp (1/week)") # Table 1 BEF 'kp (week-1)' 0.54 (0.24-0.80)
     limax <- fixed(log(1)); label("Maximum proportional topiramate effect Imax (fraction)") # Results 'Disease-drug model': Imax estimated ~1 and then fixed to 1
     led50 <- log(170); label("Daily topiramate dose for half the maximal drug effect ID50 (mg/day)") # Table 1 BEF 'ID50 (mg/day)' 170 (125-308)
 
@@ -116,7 +116,7 @@ Kalaria_2020_topiramate_bef <- function() {
     # reported as an SD (Results 'Disease model').
     etalrbase ~ 0.1844 # Table 1 BEF 'IIV BSL (CV%)' 45 -> log(0.45^2 + 1)
     etapmax ~ 0.0961 # Table 1 BEF 'IIV Pmax (SD)' 0.31 -> 0.31^2
-    etalkpbo ~ 0.8129 # Table 1 BEF 'IIV kp (CV%)' 112 -> log(1.12^2 + 1)
+    etalkplacebo ~ 0.8129 # Table 1 BEF 'IIV kp (CV%)' 112 -> log(1.12^2 + 1)
     etaled50 ~ 1.1135 # Table 1 BEF 'IIV ID50 (CV%)' 143 -> log(1.43^2 + 1)
     etalrbase_weight ~ 0.03189 # Table S3 'IIV WT BSL (%CV)' 18 -> log(0.18^2 + 1)
     etaslope_weight ~ 0.0784 # Table S3 'IIV Slope Placebo (%CV)' 28, read as an additive normal SD of 0.28 kg/week on the total slope; see vignette
@@ -129,7 +129,7 @@ Kalaria_2020_topiramate_bef <- function() {
     # Binge-eating episode frequency (Kalaria 2020 Eq. 3; time in weeks).
     rbase <- exp(lrbase + etalrbase)
     pmax_i <- pmax + etapmax
-    kpbo <- exp(lkpbo + etalkpbo)
+    kpbo <- exp(lkplacebo + etalkplacebo)
     imax <- exp(limax)
     ed50 <- exp(led50 + etaled50)
 

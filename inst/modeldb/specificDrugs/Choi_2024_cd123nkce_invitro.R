@@ -75,7 +75,7 @@ Choi_2024_cd123nkce_invitro <- function() {
 
   ini({
     # Synapse-driven killing (Table 1, in vitro column; estimated)
-    lkmax <- log(0.332)
+    lkkill <- log(0.332)
     label("Maximal CD123+ cell killing rate constant of the synapse (1/h)") # Table 1 in vitro: kmax = 0.332 (RSE 8.42%)
     lec50 <- log(1.46e-9)
     label("Synapse concentration at half-maximal killing rate (nmol/L)") # Table 1 in vitro: EC50 = 1.46E-9 (RSE 21.7%)
@@ -115,7 +115,7 @@ Choi_2024_cd123nkce_invitro <- function() {
     # Avogadro's number per nmol (Appendix S1 Table S2: NA = 6.022e14 #/nmol)
     navo <- 6.022e14
 
-    kmax <- exp(lkmax)
+    kmax <- exp(lkkill)
     ec50 <- exp(lec50 + etalec50)
     hill <- exp(lhill)
 

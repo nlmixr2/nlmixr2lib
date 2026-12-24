@@ -128,7 +128,7 @@ Mead_2025_florfenicol_Gparasuis <- function() {
 
   ini({
     # --- Bacterial growth system (Mead 2025 Table 4, typical values) ---
-    lkgrowth <- log(1.171)
+    lkgrow <- log(1.171)
     label("Log maximal growth rate constant of susceptible bacteria kgrowth (1/h)") # Table 4: Kgrowth = 1.171 1/h (bootstrap median 1.176, 95% CI 1.114-1.251)
     lkdeath <- fixed(log(0.179))
     label("Log natural death rate constant, both bacterial states kdeath (1/h)") # Table 4: Kdeath = 0.179 1/h (fixed; Appendix B ref 67)
@@ -170,7 +170,7 @@ Mead_2025_florfenicol_Gparasuis <- function() {
   })
 
   model({
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     emax <- exp(lemax + etalemax)

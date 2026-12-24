@@ -194,7 +194,7 @@ Chigutsa_2020_abemaciclib_updated <- function() {
     e_form_c3_tlag <- 1.06; label("Fractional increase in lag time for the C3 capsule (unitless)") # Table S2: THETA20 = 1.06 (footnote e)
     e_form_c3_tmax_abs <- -0.16; label("Fractional change in ka,max for the C3 capsule (unitless)") # Table S2: THETA21 = -0.16 (footnote f)
     fu <- fixed(0.027); label("Fraction unbound of abemaciclib in plasma (unitless)") # control stream: FU = 0.027 (measured)
-    bp <- fixed(0.84); label("Blood-to-plasma concentration ratio of abemaciclib (unitless)") # control stream: EH uses FU/0.84
+    bpr <- fixed(0.84); label("Blood-to-plasma concentration ratio of abemaciclib (unitless)") # control stream: EH uses FU/0.84
     fu_m2 <- fixed(0.107); label("Fraction unbound of M2 in plasma (unitless)") # control stream: FUMET2 = 0.107 (measured)
     bp_m2 <- fixed(0.815); label("Blood-to-plasma concentration ratio of M2 (unitless)") # control stream: EHEP_MET2 uses FUMET2/0.815
     fu_m20 <- fixed(0.064); label("Fraction unbound of M20 in plasma (unitless)") # control stream: FUM20 = 0.064 (measured)
@@ -284,7 +284,7 @@ Chigutsa_2020_abemaciclib_updated <- function() {
     clint_form_m2 <- exp(lclint_form_m2 + etalclint_form_m2) * exp(bsv_clint + iov_clint) * (WT / 70)^0.75
     clint_form_m20 <- exp(lclint_form_m20 + etalclint_form_m20) * exp(bsv_clint + iov_clint) * (WT / 70)^0.75
     clint <- clint_form_m2 + clint_form_m20
-    eh <- clint * (fu / bp) / (qh + clint * fu / bp)
+    eh <- clint * (fu / bpr) / (qh + clint * fu / bpr)
     eh_form_m2 <- eh * clint_form_m2 / clint
     eh_form_m20 <- eh * clint_form_m20 / clint
 

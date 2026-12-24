@@ -64,7 +64,7 @@ Choi_2019_CKD519_monkey <- function() {
     lra <- log(1 / 5.44); label("Weibull absorption rate-scaling parameter, 1/alpha (1/h)") # Table 3 monkey: alpha = 5.44 h (RSE 11.8%); ra = 1/alpha
     lgam1 <- log(3.54); label("Weibull absorption shape parameter beta (unitless)") # Table 3 monkey: beta = 3.54 (RSE 6.50%)
     lfdepot_max <- log(0.18); label("Maximum oral bioavailability Fmax (fraction)") # Table 3 monkey: Fmax = 0.18 (RSE 27.4%)
-    ld50_fdepot <- log(12.3); label("Dose at which bioavailability is half of Fmax, F50 (mg/kg)") # Table 3 monkey: F50 = 12.3 (RSE 35.4%)
+    lfdepot_dose50 <- log(12.3); label("Dose at which bioavailability is half of Fmax, F50 (mg/kg)") # Table 3 monkey: F50 = 12.3 (RSE 35.4%)
 
     propSd <- fixed(0); label("Proportional residual error; not reported (fraction)") # not reported for the per-species fits
   })
@@ -95,7 +95,7 @@ Choi_2019_CKD519_monkey <- function() {
     # Equations 3 and 5: the oral dose times F enters the absorption
     # compartment; F50 and the dose are in mg/kg.
     fdepot_max <- exp(lfdepot_max)
-    d50_fdepot <- exp(ld50_fdepot)
+    d50_fdepot <- exp(lfdepot_dose50)
     f(depot) <- fdepot_max * (1 - DOSE_CKD519_MGKG / (d50_fdepot + DOSE_CKD519_MGKG))
 
     # Dose in mg over volume in L gives mg/L; x 1000 gives ng/mL.

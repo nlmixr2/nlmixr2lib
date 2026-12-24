@@ -98,10 +98,10 @@ CL/F by B:P therefore gives `fu,B x CLint` directly, and the plasma fraction
 unbound cancels:
 
 ```{r reduction}
-bp <- 0.605
+bpr <- 0.605
 qh <- 90
 reduce <- function(clpo) {
-  clint_b <- clpo / bp
+  clint_b <- clpo / bpr
   fh <- qh / (qh + clint_b)
   c(CLpo = clpo, fH = fh, CL = fh * clpo)
 }

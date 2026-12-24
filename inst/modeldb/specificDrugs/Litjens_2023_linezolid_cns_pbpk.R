@@ -256,7 +256,7 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
     lcl   <- fixed(log(3.95))  ; label("Total plasma clearance (L/h)")                             # Suppl. Table S2, Alffenaar 2010 adult MDR-TB arms: Cl 3.95; entered as Simcyp 'additional clearance'
 
     # ---- Blood binding (Supplementary Table S1, "Blood binding properties")
-    bp    <- fixed(0.603)      ; label("Blood:plasma concentration ratio (unitless)")                         # Suppl. Table S1: Blood-to-plasma ratio 0.603 [14, 15]
+    bpr    <- fixed(0.603)      ; label("Blood:plasma concentration ratio (unitless)")                         # Suppl. Table S1: Blood-to-plasma ratio 0.603 [14, 15]
     fu    <- fixed(0.69)       ; label("Fraction unbound in plasma (fraction)")                               # Suppl. Table S1: Fraction unbound in plasma 0.69 [14, 15]
 
     # ---- Brain model unbound fractions (Supplementary Table S1, "Brain model")
@@ -362,7 +362,7 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
     # state carries a blood (not plasma) concentration. Verscheijden 2019
     # S1 File line "Fubb = Fupl/1.09  # Fraction unbound blood (Fupl/BP)".
     # For linezolid B:P < 1 (drug excluded from erythrocytes), so fu_bb > fu.
-    fu_bb <- fu / bp
+    fu_bb <- fu / bpr
 
     # Paediatric permeability-surface-area products are scaled by the ratio
     # of brain volume to the adult reference brain (1.36 kg / 1.04 kg/L =
@@ -387,7 +387,7 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
     # Concentrations. All states hold AMOUNT of linezolid (mg).
     # =======================================================================
     Cp    <- central / v_c        # plasma concentration (mg/L)
-    Cbla  <- Cp * bp              # arterial blood concentration entering the brain (mg/L)
+    Cbla  <- Cp * bpr              # arterial blood concentration entering the brain (mg/L)
     Cbb   <- brain_blood / v_bb   # brain blood concentration (mg/L)
     Cbm   <- brain_mass / v_bm    # brain mass concentration (mg/L)
     Cccsf <- csf_cranial / v_ccsf # cranial CSF concentration (mg/L)

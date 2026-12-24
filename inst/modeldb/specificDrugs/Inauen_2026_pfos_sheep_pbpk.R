@@ -122,7 +122,7 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
     # --- Physico-chemical and absorption (Table 1, sheep) ----------------
     lka      <- fixed(log(0.098)) ; label("First-order gut absorption rate constant ka (1/h)")              # Table 1 sheep ka = 0.098, 'Fitted'
     fa       <- fixed(0.974)      ; label("Fraction of ingested PFOS absorbed from gut lumen (unitless)")    # Table 1 sheep Fa = 0.974, 'Fitted'
-    bp       <- fixed(0.45)       ; label("Blood-to-plasma concentration ratio BP (unitless)")              # Table 1 sheep BP = 0.45 (Ehresman et al. 2007, as cattle)
+    bpr       <- fixed(0.45)       ; label("Blood-to-plasma concentration ratio BP (unitless)")              # Table 1 sheep BP = 0.45 (Ehresman et al. 2007, as cattle)
     fup      <- fixed(0.006)      ; label("Fraction unbound in plasma fup (unitless)")                      # Table 1 sheep fup = 0.006 (Lobell and Sivarajah 2003, as cattle)
     clrenal  <- fixed(0.108)      ; label("Glomerular filtration clearance per body weight (L/h/kg)")       # Table 1 sheep CLrenal = 0.108 (Nesje et al. 1997)
     jmax     <- fixed(4163)       ; label("Maximal tubular reabsorption rate at 70 kg Jmaxinvivo (mg/h)")   # Table 1 sheep Jmaxinvivo = 4163 ('Cattle fitted value')
@@ -141,17 +141,17 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
     lkp_mammary <- fixed(log(0.0031)) ; label("Mammary:plasma partition coefficient Kmammary (unitless)")   # Table 1 sheep Kmammary = 0.0031, 'Fitted (female dairy sheep)'
 
     # --- Physiological fractions (Table S2, dairy sheep) -----------------
-    co       <- fixed(6.60)   ; label("Cardiac output per body weight (L/h/kg)")                 # Table S2 dairy sheep CO = 6.60 (Dorne et al. 2023)
-    fv_blood   <- fixed(0.0585) ; label("Blood volume, fraction of body weight (fraction)")      # Table S2 dairy sheep Vblood = 5.85 %BW
+    qc       <- fixed(6.60)   ; label("Cardiac output per body weight (L/h/kg)")                 # Table S2 dairy sheep CO = 6.60 (Dorne et al. 2023)
+    fvol_blood   <- fixed(0.0585) ; label("Blood volume, fraction of body weight (fraction)")      # Table S2 dairy sheep Vblood = 5.85 %BW
     fv_adipose <- fixed(0.2405) ; label("Adipose volume, fraction of body weight (fraction)")    # Table S2 dairy sheep Vadipose = 24.05 %BW
-    fv_brain   <- fixed(0.0031) ; label("Brain volume, fraction of body weight (fraction)")      # Table S2 dairy sheep Vbrain = 0.31 %BW
+    fvol_brain   <- fixed(0.0031) ; label("Brain volume, fraction of body weight (fraction)")      # Table S2 dairy sheep Vbrain = 0.31 %BW
     fv_bone    <- fixed(0.1233) ; label("Bone volume, fraction of body weight (fraction)")       # Table S2 dairy sheep Vbone = 12.33 %BW
     fv_heart   <- fixed(0.0057) ; label("Heart volume, fraction of body weight (fraction)")      # Table S2 dairy sheep Vheart = 0.57 %BW
-    fv_gut     <- fixed(0.0680) ; label("Gut volume, fraction of body weight (fraction)")        # Table S2 dairy sheep Vgut = 6.80 %BW
-    fv_kidney  <- fixed(0.0031) ; label("Kidney volume, fraction of body weight (fraction)")     # Table S2 dairy sheep Vkidney = 0.31 %BW
-    fv_liver   <- fixed(0.0189) ; label("Liver volume, fraction of body weight (fraction)")      # Table S2 dairy sheep Vliver = 1.89 %BW
-    fv_lung    <- fixed(0.0138) ; label("Lung volume, fraction of body weight (fraction)")       # Table S2 dairy sheep Vlung = 1.38 %BW
-    fv_muscle  <- fixed(0.4432) ; label("Muscle volume, fraction of body weight (fraction)")     # Table S2 dairy sheep Vmuscle = 44.32 %BW
+    fvol_gut     <- fixed(0.0680) ; label("Gut volume, fraction of body weight (fraction)")        # Table S2 dairy sheep Vgut = 6.80 %BW
+    fvol_kidney  <- fixed(0.0031) ; label("Kidney volume, fraction of body weight (fraction)")     # Table S2 dairy sheep Vkidney = 0.31 %BW
+    fvol_liver   <- fixed(0.0189) ; label("Liver volume, fraction of body weight (fraction)")      # Table S2 dairy sheep Vliver = 1.89 %BW
+    fvol_lung    <- fixed(0.0138) ; label("Lung volume, fraction of body weight (fraction)")       # Table S2 dairy sheep Vlung = 1.38 %BW
+    fvol_muscle  <- fixed(0.4432) ; label("Muscle volume, fraction of body weight (fraction)")     # Table S2 dairy sheep Vmuscle = 44.32 %BW
     fv_mammary <- fixed(0.0219) ; label("Mammary volume, fraction of body weight (fraction)")    # Table S2 dairy sheep Vother = 2.19 %BW (the dairy-specific mammary mass; see Errata)
     fq_adipose <- fixed(0.0202) ; label("Adipose blood flow, fraction of cardiac output (fraction)")   # Table S2 dairy sheep Qadipose = 2.02 %CO
     fq_bone    <- fixed(0.0579) ; label("Bone blood flow, fraction of cardiac output (fraction)")      # Table S2 dairy sheep Qbone = 5.79 %CO
@@ -198,18 +198,18 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
     bw <- gA * (1 + (gW0 / gA - 1) * exp(-gkU * tday))
 
     # Volumes (L) and flows (L/h) scaled to the current body weight.
-    vblood   <- fv_blood * bw
+    vblood   <- fvol_blood * bw
     vadipose <- fv_adipose * bw
-    vbrain   <- fv_brain * bw
+    vbrain   <- fvol_brain * bw
     vbone    <- fv_bone * bw
     vheart   <- fv_heart * bw
-    vgut     <- fv_gut * bw
-    vkidney  <- fv_kidney * bw
-    vliver   <- fv_liver * bw
-    vlung    <- fv_lung * bw
-    vmuscle  <- fv_muscle * bw
+    vgut     <- fvol_gut * bw
+    vkidney  <- fvol_kidney * bw
+    vliver   <- fvol_liver * bw
+    vlung    <- fvol_lung * bw
+    vmuscle  <- fvol_muscle * bw
     vmammary <- fv_mammary * bw
-    qc       <- co * bw
+    qc       <- qc * bw
     qadipose <- fq_adipose * qc
     qbone    <- fq_bone * qc
     qbrain   <- fq_brain * qc
@@ -224,17 +224,17 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
 
     # Concentrations (mg/L).
     cart     <- central / vblood
-    cvliver  <- (liver / vliver) / kliver * bp
-    cvgut    <- (gut / vgut) / kgut * bp
-    cvkidney <- (kidney / vkidney) / kkidney * bp
-    cvadipose <- (adipose / vadipose) / kadipose * bp
-    cvbone   <- (bone / vbone) / kbone * bp
-    cvbrain  <- (brain / vbrain) / kbrain * bp
-    cvheart  <- (heart / vheart) / kheart * bp
-    cvlung   <- (lung / vlung) / klung * bp
-    cvmuscle <- (muscle / vmuscle) / kmuscle * bp
+    cvliver  <- (liver / vliver) / kliver * bpr
+    cvgut    <- (gut / vgut) / kgut * bpr
+    cvkidney <- (kidney / vkidney) / kkidney * bpr
+    cvadipose <- (adipose / vadipose) / kadipose * bpr
+    cvbone   <- (bone / vbone) / kbone * bpr
+    cvbrain  <- (brain / vbrain) / kbrain * bpr
+    cvheart  <- (heart / vheart) / kheart * bpr
+    cvlung   <- (lung / vlung) / klung * bpr
+    cvmuscle <- (muscle / vmuscle) / kmuscle * bpr
     cmammary <- mammary / vmammary
-    cvmammary <- cmammary / kmammary * bp
+    cvmammary <- cmammary / kmammary * bpr
 
     # Venous return to the blood pool (Table S1), including the mammary venous
     # outflow for the dairy sheep. Gut drains through the liver, so the liver
@@ -273,15 +273,15 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
     d/dt(lung)    <- qlung * (cart - cvlung)
     d/dt(muscle)  <- qmuscle * (cart - cvmuscle)
     d/dt(mammary) <- qmammary * (cart - cvmammary) - qmilk * cmammary
-    d/dt(kidney)  <- qkidney * (cart - cvkidney) - clrenal * bw * (cv / bp) * fup + reabs
-    d/dt(urine)   <- clrenal * bw * (cv / bp) * fup - reabs - curine * qurine
+    d/dt(kidney)  <- qkidney * (cart - cvkidney) - clrenal * bw * (cv / bpr) * fup + reabs
+    d/dt(urine)   <- clrenal * bw * (cv / bpr) * fup - reabs - curine * qurine
     d/dt(urineex) <- curine * qurine
     d/dt(milk)    <- qmilk * cmammary - qmilk * cmilk
     d/dt(milkex)  <- qmilk * cmilk
     d/dt(central) <- venousret - qsum * cart
 
     # Outputs. Cc is plasma concentration (blood pool concentration / BP).
-    Cc      <- cart / bp
+    Cc      <- cart / bpr
     Cblood  <- cart
     Cliver  <- liver / vliver
     Ckidney <- kidney / vkidney

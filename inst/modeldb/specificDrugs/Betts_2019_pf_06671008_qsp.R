@@ -120,7 +120,7 @@ Betts_2019_pf_06671008_qsp <- function() {
     psi_switch  <- fixed(20);        label("Switch exponent between exponential and linear tumor growth (unitless)")     # Table II p6: psi = 20 (fixed based on Simeoni ref 22)
 
     # Tumor kill (HCT-116 T-cell engrafted; Betts 2019 Table II p7 col a)
-    lkmax  <- log(2.71);           label("Maximum tumor kill rate kmax (1/day)")                              # Table II p7 col a: kmax = 2.71 (14% CV)
+    lkkill  <- log(2.71);           label("Maximum tumor kill rate kmax (1/day)")                              # Table II p7 col a: kmax = 2.71 (14% CV)
     lkc50  <- log(2.0e-4);         label("Trimer concentration at half-maximum kill rate kc50 (nM)")          # Table II p7 col a: kC50 = 2.0e-4 (15% CV)
     ltau   <- log(2.25);           label("Transduction time between tumor compartments tau (day)")            # Table II p7 col a: tau = 2.25 (3% CV)
 
@@ -157,7 +157,7 @@ Betts_2019_pf_06671008_qsp <- function() {
     kg0_i  <- exp(lkg0 + etalkg0)                    # 1/day
     kg_i   <- exp(lkg  + etalkg)                     # mm^3/day
     mmax   <- exp(lmmax)                             # mm^3
-    kmax_i <- exp(lkmax)                             # 1/day
+    kmax_i <- exp(lkkill)                             # 1/day
     kc50_i <- exp(lkc50)                             # nM
     tau_i  <- exp(ltau)                              # day
 

@@ -188,7 +188,7 @@ Granda_2024_oseltamivircarboxylate_pbpk <- function() {
     ## ---- Drug-specific in vitro inputs (Granda 2024 Table 2) ----------
     fup  <- fixed(0.97)
     label("Unbound fraction in plasma (fraction)")  # Granda 2024 Table 2 (footnote c) and Methods ("set as ... 97% for all subjects based on literature")
-    bp   <- fixed(0.67)
+    bpr   <- fixed(0.67)
     label("Blood-to-plasma concentration ratio (unitless)")  # Granda 2024 Table 2 (footnote f)
     papp <- fixed(1.49)
     label("Apparent passive permeability (10^-6 cm/s)")  # Granda 2024 Table 2 (footnote g)
@@ -330,7 +330,7 @@ Granda_2024_oseltamivircarboxylate_pbpk <- function() {
     ##    applied to basolateral uptake and to apical efflux.
     ## =====================================================================
     vc     <- exp(lvc)
-    fupbp  <- fup / bp
+    fupbp  <- fup / bpr
     fucell <- fup
     clsec  <- exp(lclintsec) * secscalar / 3
 
@@ -484,7 +484,7 @@ Granda_2024_oseltamivircarboxylate_pbpk <- function() {
     ## =====================================================================
     ## 8. Systemic compartment and bladder.
     ## =====================================================================
-    d/dt(central) <- qk * (c_cd5_blood - cb) - clh * cb / bp
+    d/dt(central) <- qk * (c_cd5_blood - cb) - clh * cb / bpr
     d/dt(urine)   <- q_urine * c_cd5_lumen
 
     ## =====================================================================
@@ -493,7 +493,7 @@ Granda_2024_oseltamivircarboxylate_pbpk <- function() {
     ##    times 1000/60 to convert L/h to mL/min), which is the quantity the
     ##    paper tabulates in Tables 3 and 4.
     ## =====================================================================
-    Cc  <- cb / bp
+    Cc  <- cb / bpr
     CLr <- 1000 / 60 * q_urine * c_cd5_lumen / Cc
     Cc ~ prop(propSd)
   })

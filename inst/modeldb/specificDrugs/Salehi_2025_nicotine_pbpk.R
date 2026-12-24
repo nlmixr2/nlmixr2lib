@@ -177,7 +177,7 @@ Salehi_2025_nicotine_pbpk <- function() {
     VHC    <- fixed(0.0044)  ; label("Heart volume; fraction of body weight (fraction)")               # Rostami 2022 Table 1 VHC
     VBC    <- fixed(0.02)    ; label("Brain volume; fraction of body weight (fraction)")               # Rostami 2022 Table 1 VBC
     VFC    <- fixed(0.258)   ; label("Fat volume; fraction of body weight (fraction)")                 # Rostami 2022 Table 1 VFC
-    VLC    <- fixed(0.024)   ; label("Liver volume; fraction of body weight (fraction)")               # Rostami 2022 Table 1 VLC
+    fvol_liver    <- fixed(0.024)   ; label("Liver volume; fraction of body weight (fraction)")               # Rostami 2022 Table 1 VLC
     VSKC   <- fixed(0.042)   ; label("Skin volume; fraction of body weight (fraction)")                # Rostami 2022 Table 1 VSKC
     VMC    <- fixed(0.34)    ; label("Muscle volume; fraction of body weight (fraction)")              # Rostami 2022 Table 1 VMC
     VABC   <- fixed(0.02)    ; label("Arterial blood volume; fraction of body weight (fraction)")      # Rostami 2022 Table 1 VABC
@@ -190,7 +190,7 @@ Salehi_2025_nicotine_pbpk <- function() {
     QHC    <- fixed(0.04)    ; label("Heart blood flow; fraction of cardiac output (fraction)")        # Rostami 2022 Table 1 QHC
     QSKC   <- fixed(0.05)    ; label("Skin blood flow; fraction of cardiac output (fraction)")         # Rostami 2022 Table 1 QSKC
     QMC    <- fixed(0.14)    ; label("Muscle blood flow; fraction of cardiac output (fraction)")       # Rostami 2022 Table 1 QMC
-    QLC    <- fixed(0.26)    ; label("Liver blood flow; fraction of cardiac output (fraction)")        # Rostami 2022 Table 1 QLC
+    fq_liver    <- fixed(0.26)    ; label("Liver blood flow; fraction of cardiac output (fraction)")        # Rostami 2022 Table 1 QLC
     QRC    <- fixed(0.19)    ; label("Rapidly perfused blood flow; fraction of cardiac output (fraction)")  # Rostami 2022 Table 1 QRC
     QSC    <- fixed(0.08)    ; label("Slowly perfused blood flow; fraction of cardiac output (fraction)")   # Rostami 2022 Table 1 QSC
     QBUC   <- fixed(0.0215)  ; label("Buccal cavity blood flow; fraction of cardiac output (fraction)")     # Rostami 2022 Table 1 QBUC (Corley et al.)
@@ -268,12 +268,12 @@ Salehi_2025_nicotine_pbpk <- function() {
     vpul    <- SAPUL * WTPUL / 1000
     vbu     <- SABU * WTBU / 1000
     vlu     <- vca + vta + vpul
-    vtotalc <- (vlu + vbu) / WT + VHC + VBC + VFC + VSKC + VMC + VABC + VVBC + VSLOWC + VRC + VLC
+    vtotalc <- (vlu + vbu) / WT + VHC + VBC + VFC + VSKC + VMC + VABC + VVBC + VSLOWC + VRC + fvol_liver
     vf      <- VFC * WT / vtotalc
     vb      <- VBC * WT / vtotalc
     vh      <- VHC * WT / vtotalc
     vr      <- VRC * WT / vtotalc
-    vl      <- VLC * WT / vtotalc
+    vl      <- fvol_liver * WT / vtotalc
     vsk     <- VSKC * WT / vtotalc
     vm      <- VMC * WT / vtotalc
     vs      <- VSLOWC * WT / vtotalc
@@ -308,11 +308,11 @@ Salehi_2025_nicotine_pbpk <- function() {
     cvvb    <- a_venous / vvb
     eout    <- HRO + SPD * cvvb / (1 + effect / CANT50)
     qc      <- eout * 60 * sv
-    qtotalc <- QFC + QBC + QRC + QLC + QHC + QSKC + QMC + QSC + QBUC + QTAC + QCAC
+    qtotalc <- QFC + QBC + QRC + fq_liver + QHC + QSKC + QMC + QSC + QBUC + QTAC + QCAC
     qf   <- QFC * qc / qtotalc
     qb   <- QBC * qc / qtotalc
     qr   <- QRC * qc / qtotalc
-    ql   <- QLC * qc / qtotalc
+    ql   <- fq_liver * qc / qtotalc
     qh   <- QHC * qc / qtotalc
     qsk  <- QSKC * qc / qtotalc
     qm   <- QMC * qc / qtotalc

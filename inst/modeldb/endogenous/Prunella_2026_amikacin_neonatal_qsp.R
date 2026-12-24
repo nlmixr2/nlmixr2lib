@@ -141,7 +141,7 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     # --- PBPK physiology: representative Fig. 2b neonate (deposited code) -
     #     BW, CO, CL and Vdss are the per-neonate quantities; the volume,
     #     flow and partition fractions below are structural constants.
-    BW   <- fixed(0.79)    ; label("Current body weight (kg)")                      # Fig. 2b caption BW = 0.79 kg
+    bw   <- fixed(0.79)    ; label("Current body weight (kg)")                      # Fig. 2b caption BW = 0.79 kg
     CO   <- fixed(17.871)  ; label("Cardiac output (L/h)")                          # reconstructed from code: HR 155 bpm * SV_index 22.3 mL/m2 * BSA 0.0862 m2 / 1000 * 60 (computeHemodynamicParamsRow.m, mean, GA 25 / PNA 4 / female)
     CL   <- fixed(0.037)   ; label("Renal clearance of amikacin (L/h)")             # reconstructed from code Schwartz eGFR = 0.33 * Ht 33.7 cm / sCr 0.9 mg/dL, CL = eGFR * BSA/1.73 (representative early-preterm sCr; see Errata)
     Vdss <- fixed(0.32706) ; label("Target apparent volume of distribution (L)")    # code pickVdPerKg: 0.414 L/kg for GA <= 28 & PNA < 7; Vd = 0.414 * 0.79 kg (Hughes 2017)
@@ -158,10 +158,10 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     #    Flow fractions of cardiac output (Methods): heart 5%, kidney 20%,
     #    remainder 75%.
     # ===================================================================
-    Vb <- BW * 0.106
-    Vh <- 0.007 * BW
-    Vk <- 0.010 * BW
-    Vr <- BW - Vh - Vk
+    Vb <- bw * 0.106
+    Vh <- 0.007 * bw
+    Vk <- 0.010 * bw
+    Vr <- bw - Vh - Vk
     Qh <- 0.05 * CO
     Qk <- 0.20 * CO
     Qr <- 0.75 * CO

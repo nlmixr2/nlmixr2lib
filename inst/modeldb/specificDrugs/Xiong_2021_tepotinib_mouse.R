@@ -73,7 +73,7 @@ Xiong_2021_tepotinib_mouse <- function() {
     # ---- Simeoni TGI (Supplementary Table S2) ----
     ltumorExpGrowth <- log(0.00678); label("Exponential tumour growth rate L0 (1/h)") # Table S2 'L0' = 0.00678 1/h (CV 11.5%)
     ltumorLinGrowth <- log(3.99); label("Linear tumour growth rate L1 (mm^3/h)") # Table S2 'L1' = 3.99 (CV 6.9%); units printed as 1/h, zero-order rate so mm^3/h
-    lkmax <- log(0.0088); label("Maximum drug-induced kill rate Kmax (1/h)") # Table S2 'Kmax' = 0.0088 1/h (CV 12.5%)
+    lkkill <- log(0.0088); label("Maximum drug-induced kill rate Kmax (1/h)") # Table S2 'Kmax' = 0.0088 1/h (CV 12.5%)
     lkc50 <- log(23.9); label("Plasma tepotinib concentration at half-maximal kill rate KC50 (ng/mL)") # Table S2 'KC50' = 23.9 ng/mL (CV 44.4%)
     ldamageTransit <- log(0.136); label("Damaged-cell transit rate constant K1 (1/h)") # Table S2 'K1' = 0.136 1/h (CV 85.9%)
     lrbase_tumor <- log(239); label("Tumour volume at the start of treatment TV0 (mm^3)") # Table S2 'TV0' = 239 mm^3 (CV 7.4%)
@@ -92,7 +92,7 @@ Xiong_2021_tepotinib_mouse <- function() {
     q <- exp(lq)
     tumorExpGrowth <- exp(ltumorExpGrowth)
     tumorLinGrowth <- exp(ltumorLinGrowth)
-    kmax <- exp(lkmax)
+    kmax <- exp(lkkill)
     kc50 <- exp(lkc50)
     damageTransit <- exp(ldamageTransit)
     rbase_tumor <- exp(lrbase_tumor)

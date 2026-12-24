@@ -93,7 +93,7 @@ Storelli_2021_ndesmethylloperamide_bbb <- function() {
     fu_p <- fixed(0.15)
     label("Fraction unbound in plasma (unitless)")
     # Table S1, N-desmethyl loperamide fu,p = 0.15
-    bp <- fixed(0.86)
+    bpr <- fixed(0.86)
     label("Blood-to-plasma concentration ratio (unitless)")
     # Table S1, N-desmethyl loperamide B:P = 0.86 (estimated from Kp,brain/Kb,brain ratios in mice; no human data, Table S1 footnote a)
     fu_m <- fixed(0.0004)
@@ -137,7 +137,7 @@ Storelli_2021_ndesmethylloperamide_bbb <- function() {
 
     # ---- Unbound concentrations driving each flux ----
     # Unbound plasma concentration = total blood conc / B:P * fu,p.
-    Cu_blood <- central * fu_p / bp
+    Cu_blood <- central * fu_p / bpr
     Cu_am <- apical_membrane * fu_m / v_am
     Cu_c <- cellular * fu_c / v_c
     Cu_bm <- basal_membrane * fu_m / v_bm

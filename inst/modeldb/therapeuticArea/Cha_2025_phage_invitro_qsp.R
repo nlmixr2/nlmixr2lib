@@ -104,7 +104,7 @@ Cha_2025_phage_invitro_qsp <- function() {
     # logNormal inter-plate variability -> log-transformed typical values.
     lB0 <- log(0.0162725491302306)
     label("Initial bacterial load B0, in OD600 units (unitless)") # Table 1 B0 = 0.0163 OD600
-    lkgrowth <- log(0.854232123484738)
+    lkgrow <- log(0.854232123484738)
     label("Bacterial growth rate constant kgrowth (1/h)") # Table 1 kgrowth = 0.854 /h
     lkdeath <- log(0.0207353445269554)
     label("Bacterial death rate constant kdeath (1/h)") # Table 1 kdeath = 0.0207 /h
@@ -164,7 +164,7 @@ Cha_2025_phage_invitro_qsp <- function() {
     # Correlated block (Table S1 correlation matrix): B0, kdeath, kgrowth,
     # kDP, log10C. Covariances = corr * sd_i * sd_j (verified positive
     # definite). Order matches the block LHS below.
-    etalB0 + etalkdeath + etalkgrowth + etalkDP + etalog10C ~ c(
+    etalB0 + etalkdeath + etalkgrow + etalkDP + etalog10C ~ c(
       0.7385279,
       -0.2586569, 1.667865,
       -0.09421491, 0.1349079, 0.09782959,
@@ -195,7 +195,7 @@ Cha_2025_phage_invitro_qsp <- function() {
   model({
     # ---- Individual parameters -------------------------------------------
     B0 <- exp(lB0 + etalB0)
-    kgrowth <- exp(lkgrowth + etalkgrowth)
+    kgrowth <- exp(lkgrow + etalkgrow)
     kdeath <- exp(lkdeath + etalkdeath)
     kDP <- exp(lkDP + etalkDP)
     C <- 10^(log10C + etalog10C)

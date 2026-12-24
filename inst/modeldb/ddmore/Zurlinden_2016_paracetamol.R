@@ -214,8 +214,8 @@ Zurlinden_2016_paracetamol <- function() {
 
     # Tissue volume fractions (fraction of body weight, dimensionless)
     VFC            <- 0.214   ; label("Fat tissue volume fraction (kg/kg)")              # line 27
-    VKC            <- 0.0044  ; label("Kidney tissue volume fraction (kg/kg)")           # line 28
-    VLC            <- 0.0257  ; label("Liver tissue volume fraction (kg/kg)")            # line 30
+    fvol_kidney            <- 0.0044  ; label("Kidney tissue volume fraction (kg/kg)")           # line 28
+    fvol_liver            <- 0.0257  ; label("Liver tissue volume fraction (kg/kg)")            # line 30
     VMC            <- 0.4     ; label("Muscle tissue volume fraction (kg/kg)")           # line 31
     VBLAC          <- 0.0243  ; label("Arterial-blood volume fraction (kg/kg)")          # line 32
     VBLVC          <- 0.0557  ; label("Venous-blood volume fraction (kg/kg)")            # line 33
@@ -228,7 +228,7 @@ Zurlinden_2016_paracetamol <- function() {
 
     # Tissue blood-flow fractions (fraction of cardiac output)
     QFC            <- 0.052   ; label("Fat blood-flow fraction (unitless)")              # line 39
-    QKC            <- 0.175   ; label("Kidney blood-flow fraction (unitless)")           # line 40
+    fq_kidney            <- 0.175   ; label("Kidney blood-flow fraction (unitless)")           # line 40
     QGC            <- 0.181   ; label("Gut blood-flow fraction; gut joins the liver via QL = QG + QLB (unitless)")  # line 41
     QLBC           <- 0.046   ; label("Hepatic-artery blood-flow fraction (unitless)")   # line 42
     QMC            <- 0.191   ; label("Muscle blood-flow fraction (unitless)")           # line 43
@@ -321,8 +321,8 @@ Zurlinden_2016_paracetamol <- function() {
     #    behaviour is preserved.
     # ---------------------------------------------------------------------
     VF   <- VFC   * WT
-    VK   <- VKC   * WT
-    VL   <- VLC   * WT
+    VK   <- fvol_kidney   * WT
+    VL   <- fvol_liver   * WT
     VM   <- VMC   * WT
     VBLA <- VBLAC * WT
     VBLV <- VBLVC * WT
@@ -344,7 +344,7 @@ Zurlinden_2016_paracetamol <- function() {
     # ---------------------------------------------------------------------
     QC  <- QCC * WT^0.75
     QF  <- QFC  * QC
-    QK  <- QKC  * QC
+    QK  <- fq_kidney  * QC
     QG  <- QGC  * QC
     QM  <- QMC  * QC
     QLB <- QLBC * QC

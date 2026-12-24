@@ -76,7 +76,7 @@ Panjasawatwong_2020_isoniazid <- function() {
     lfdepot <- fixed(log(1)); label("Relative oral bioavailability F (unitless)") # Table 2 F = 1 (fixed)
 
     # Postmenstrual-age maturation of clearance (Methods Eq 4)
-    ltm50_cl <- log(12.7); label("Postmenstrual age at 50% maturation of clearance MAT50 (month)") # Table 2 MAT50 = 12.7 months (RSE 6.85%)
+    ltmat50 <- log(12.7); label("Postmenstrual age at 50% maturation of clearance MAT50 (month)") # Table 2 MAT50 = 12.7 months (RSE 6.85%)
     lhill_cl <- log(4.7); label("Hill coefficient of the clearance maturation function (unitless)") # Table 2 HILL = 4.7 (RSE 13.5%)
 
     # CSF distribution
@@ -104,7 +104,7 @@ Panjasawatwong_2020_isoniazid <- function() {
     # Postmenstrual age in months (Methods: full-term gestation 9.33 months)
     pma <- AGE * 12 + 9.33
     hill_cl <- exp(lhill_cl)
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     mf <- pma^hill_cl / (pma^hill_cl + tm50_cl^hill_cl)
     # Typical patient of Table 2 footnote b is 3 years old (PMA 45.33 months)
     mf_ref <- 45.33^hill_cl / (45.33^hill_cl + tm50_cl^hill_cl)

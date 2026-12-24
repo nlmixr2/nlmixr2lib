@@ -239,9 +239,9 @@ Dobrev_2002_tce_perc_mc_pbpk <- function() {
     label("Slowly perfused tissue volume, fraction of body weight (unitless)") # Table 1, 'Fraction slowly perfused' 0.651
     fv_rapid <- fixed(0.118)
     label("Richly perfused tissue volume, fraction of body weight (unitless)") # Table 1, 'Fraction richly perfused' 0.118
-    fv_fat <- fixed(0.214)
+    fvol_fat <- fixed(0.214)
     label("Fat volume, fraction of body weight (unitless)") # Table 1, 'Fraction fat' 0.214
-    fv_liver <- fixed(0.026)
+    fvol_liver <- fixed(0.026)
     label("Liver volume, fraction of body weight (unitless)") # Table 1, 'Fraction liver' 0.026
 
     # =====================================================================
@@ -356,10 +356,10 @@ Dobrev_2002_tce_perc_mc_pbpk <- function() {
     # -------------------------------------------------------------------
     # 1. Scaled volumes (L), blood flows (L/h) and metabolic capacities.
     # -------------------------------------------------------------------
-    v_fat <- fv_fat * WT
+    v_fat <- fvol_fat * WT
     v_rapid <- fv_rapid * WT
     v_slow <- fv_slow * WT
-    v_liver <- fv_liver * WT
+    v_liver <- fvol_liver * WT
 
     qc <- qc_per_kg * WT^e_wt_flow
     qp <- qp_per_kg * WT^e_wt_flow

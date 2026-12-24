@@ -114,7 +114,7 @@ Tomita_2022_imeglimin <- function() {
     lvp <- log(374); label("Apparent peripheral volume Vp/F (L)") # Table 3: Vp/F = 374 L (RSE 6.56%)
 
     # Dose nonlinearity (labelled imeglimin hydrochloride dose, mg)
-    ld50_fdepot <- log(2410); label("Labelled dose at 50% of the maximal decrease in F, D50 (mg)") # Table 3: D50 = 2410 mg (RSE 13.0%); Equation 7
+    lfdepot_dose50 <- log(2410); label("Labelled dose at 50% of the maximal decrease in F, D50 (mg)") # Table 3: D50 = 2410 mg (RSE 13.0%); Equation 7
     e_dose_ka <- -0.138; label("Power exponent on (labelled dose / 1000 mg) for ka (unitless)") # Table 3: theta ka,Dose = -0.138 (RSE 20.5%); Equation 1
 
     # Renal function, body size and age
@@ -157,7 +157,7 @@ Tomita_2022_imeglimin <- function() {
     if (is.na(dose_label) || dose_label <= 0) {
       dose_label <- 1000
     }
-    d50_fdepot <- exp(ld50_fdepot)
+    d50_fdepot <- exp(lfdepot_dose50)
     # Equation 7: inhibitory Emax normalised to F = 1 at 1000 mg
     f_dose <- 1 - (dose_label / (dose_label + d50_fdepot) - 1000 / (1000 + d50_fdepot))
 

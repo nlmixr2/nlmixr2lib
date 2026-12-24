@@ -96,7 +96,7 @@ Calvier_2018_iv1cmt_dispersion <- function() {
     dn <- fixed(0.17); label("Dispersion number DN of the hepatic dispersion model (unitless)") # Methods text after eq 6 'taken to be 0.17'; Table I Theta DN 0.17 Fixed; Supp. material 2 Dn <- 0.17
     fu <- fixed(1); label("Fraction unbound in plasma of drug A (unitless)") # Table I Theta fu 1 Fixed; Supp. material 2 FuA <- 1
     fu_drugb <- fixed(1); label("Fraction unbound in plasma of drug B (unitless)") # Table I Theta fu 1 Fixed; Supp. material 2 FuB <- 1
-    bp <- fixed(1); label("Blood-to-plasma ratio B:P of drug A (unitless)") # Table I Theta B:P 1 Fixed; Supp. material 2 BPA <- 1
+    bpr <- fixed(1); label("Blood-to-plasma ratio B:P of drug A (unitless)") # Table I Theta B:P 1 Fixed; Supp. material 2 BPA <- 1
     bp_drugb <- fixed(1); label("Blood-to-plasma ratio B:P of drug B (unitless)") # Table I Theta B:P 1 Fixed; Supp. material 2 BPB <- 1
     lvc <- fixed(log(4)); label("Volume of distribution of drug A, VA (L)") # Table I Theta VA 4 L; Supp. material 3 beta VA = 4
     lvc_drugb <- fixed(log(4)); label("Volume of distribution of drug B, VB (L)") # Table I Theta VB 4 L; Supp. material 3 beta VB = 4
@@ -123,11 +123,11 @@ Calvier_2018_iv1cmt_dispersion <- function() {
     # Dispersion model (equations 1-6): efficiency number rn, hepatic
     # availability fh, extraction ratio eh, total plasma clearance
     # CLp = Qh * ER * B:P. Written exactly as the deposited PFIM model.
-    rn <- (fu / bp) * clint / qh
+    rn <- (fu / bpr) * clint / qh
     a_disp <- sqrt(1 + 4 * rn * dn)
     fh <- 4 * a_disp / ((1 + a_disp)^2 * exp((a_disp - 1) / (2 * dn)) - (1 - a_disp)^2 * exp(-(a_disp + 1) / (2 * dn)))
     eh <- 1 - fh
-    cl <- qh * eh * bp
+    cl <- qh * eh * bpr
 
     rn_drugb <- (fu_drugb / bp_drugb) * clint_drugb / qh
     a_disp_drugb <- sqrt(1 + 4 * rn_drugb * dn)

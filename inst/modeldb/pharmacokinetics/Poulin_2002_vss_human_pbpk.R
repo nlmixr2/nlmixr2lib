@@ -101,7 +101,7 @@ Poulin_2002_vss_human_pbpk <- function() {
     label("log10 olive-oil:buffer partition coefficient of nonionized + ionized species at pH 7.4 (log10 unitless)") # Tables 2-3 'Log Dvo:w*'; Eq. 3
     fup <- fixed(1)
     label("Fraction unbound in plasma (fraction)") # Tables 2-3 'fup'; Eqs. 2-3
-    bp <- fixed(1)
+    bpr <- fixed(1)
     label("Blood:plasma concentration ratio (unitless)") # Tables 2-3 'B:P'; Eq. 6
 
     # ================ Physiological constants (human) ================
@@ -178,7 +178,7 @@ Poulin_2002_vss_human_pbpk <- function() {
 
     # Erythrocyte:plasma ratio from the blood:plasma ratio and haematocrit
     # (Eq. 6: E:P = [B:P - (1 - Ht)]/Ht).
-    ep <- (bp - (1 - ht)) / ht
+    ep <- (bpr - (1 - ht)) / ht
 
     # Partition coefficients are computed on the linear scale (Methods:
     # log Po:w and log Dvo:w* are back-transformed before use in Eqs. 2-3).

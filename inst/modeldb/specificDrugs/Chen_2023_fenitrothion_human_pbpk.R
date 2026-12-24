@@ -185,29 +185,29 @@ Chen_2023_fenitrothion_human_pbpk <- function() {
     # =====================================================================
     bw <- fixed(70)
     label("Body weight (kg)") # code BW = 70 (Table S1)
-    vfc <- fixed(0.214)
+    fvol_fat <- fixed(0.214)
     label("Fat volume fraction of body weight (unitless)") # code VFc = 0.214 (Table S1 21.4%)
     vlc <- fixed(0.026)
     label("Liver volume fraction of body weight (unitless)") # code VLc = 0.026 (Table S1 2.6%)
-    vkc <- fixed(0.004)
+    fvol_kidney <- fixed(0.004)
     label("Kidney volume fraction of body weight (unitless)") # code VKc = 0.004 (Table S1 0.4%)
     vbc <- fixed(0.079)
     label("Blood volume fraction of body weight (unitless)") # code VBc = 0.079 (Table S1 7.9%)
-    vrc <- fixed(0.064)
+    fvol_rapidly_perfused <- fixed(0.064)
     label("Rapidly-perfused-tissue volume fraction of body weight (unitless)") # code VRc = 0.064 (Table S1 6.4%)
-    vsc <- fixed(0.613)
+    fvol_slowly_perfused <- fixed(0.613)
     label("Slowly-perfused-tissue volume fraction of body weight (unitless)") # code VSc = 0.613 (Table S1 61.3%)
     qc_coef <- fixed(15.0)
     label("Cardiac-output scaling coefficient; QC = qc_coef * BW^0.74 (L/h/kg^0.74)") # code QC = 15*BW^0.74 (Table S1)
-    qfc <- fixed(0.052)
+    fq_fat <- fixed(0.052)
     label("Fraction of cardiac output to fat (unitless)") # code QFc = 0.052 (Table S1 5.2%)
-    qlc <- fixed(0.227)
+    fq_liver <- fixed(0.227)
     label("Fraction of cardiac output to liver (unitless)") # code QLc = 0.227 (Table S1 22.7%)
-    qkc <- fixed(0.175)
+    fq_kidney <- fixed(0.175)
     label("Fraction of cardiac output to kidney (unitless)") # code QKc = 0.175 (Table S1 17.5%)
-    qrc <- fixed(0.195)
+    fq_rapidly_perfused <- fixed(0.195)
     label("Fraction of cardiac output to rapidly-perfused tissue (unitless)") # code QRc = 0.195 (Table S1 19.5%)
-    qsc <- fixed(0.351)
+    fq_slowly_perfused <- fixed(0.351)
     label("Fraction of cardiac output to slowly-perfused tissue (unitless)") # code QSc = 0.351 (Table S1 35.1%)
 
     # =====================================================================
@@ -319,19 +319,19 @@ Chen_2023_fenitrothion_human_pbpk <- function() {
     # ==================================================================
     # Derived physiological volumes (L) and flows (L/h). Tissue density 1.
     # ==================================================================
-    v_fat <- vfc * bw
+    v_fat <- fvol_fat * bw
     v_liver <- vlc * bw
-    v_kidney <- vkc * bw
+    v_kidney <- fvol_kidney * bw
     v_blood <- vbc * bw
-    v_rapid <- vrc * bw
-    v_slow <- vsc * bw
+    v_rapid <- fvol_rapidly_perfused * bw
+    v_slow <- fvol_slowly_perfused * bw
 
     qc <- qc_coef * bw^0.74 # cardiac output (L/h)
-    q_fat <- qfc * qc
-    q_liver <- qlc * qc
-    q_kidney <- qkc * qc
-    q_rapid <- qrc * qc
-    q_slow <- qsc * qc
+    q_fat <- fq_fat * qc
+    q_liver <- fq_liver * qc
+    q_kidney <- fq_kidney * qc
+    q_rapid <- fq_rapidly_perfused * qc
+    q_slow <- fq_slowly_perfused * qc
     q_sum <- q_fat + q_liver + q_kidney + q_slow + q_rapid # = qc (fractions sum to 1)
 
     # ==================================================================

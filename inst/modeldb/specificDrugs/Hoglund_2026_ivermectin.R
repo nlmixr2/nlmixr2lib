@@ -144,7 +144,7 @@ Hoglund_2026_ivermectin <- function() {
     label("Ivermectin apparent peripheral volume Vp/F (L)") # Table 1 Vp/F = 616; code tvvp_IVM = 616.33
     lmtt <- log(3.6639)
     label("Ivermectin mean transit absorption time MTT (h)") # Table 1 MTT = 3.66; code tvmtt = 3.6639
-    nn_fix <- fixed(3)
+    ntr <- fixed(3)
     label("Number of transit absorption compartments N, integer (unitless)") # Table 1 row 'N' = '3 fix'
     lfdepot <- fixed(log(1))
     label("Ivermectin relative oral bioavailability F, with estimated IIV (fraction)") # Table 1 row 'F (%)' = '100 fix'
@@ -247,7 +247,7 @@ Hoglund_2026_ivermectin <- function() {
     q <- exp(lq) * (WT / 60)^e_wt_cl
     vp <- exp(lvp + etalvp) * (1 + e_sexf_vp * SEXF) * (WT / 60)^e_wt_vc
     mtt <- exp(lmtt + etalmtt) * (1 + e_conmed_piperaquine_mtt * CONMED_PIPERAQUINE)
-    ktr <- (nn_fix + 1) / mtt
+    ktr <- (ntr + 1) / mtt
 
     # --- Individual metabolite PK parameters ---
     cl_m1 <- exp(lcl_m1 + etalcl_m1) * (WT / 60)^e_wt_cl

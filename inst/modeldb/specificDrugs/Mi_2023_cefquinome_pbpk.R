@@ -223,7 +223,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     qcc <- fixed(4.944)
     label("Cardiac output QCC (L/h/kg)")                                                   # Mi 2023 Table 3 (QCC = 4.944 L/h/kg, ref [29]); S1 Text `QCC = 4.944`
 
-    qkc <- fixed(0.1398)
+    fq_kidney <- fixed(0.1398)
     label("Fraction of cardiac output to the kidney QKC (unitless)")                       # Mi 2023 Table 3 (QKC = 0.1398, ref [29]); S1 Text `QKC = 0.1398`
 
     # ---------------------------------------------------------------
@@ -250,7 +250,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     # ---------------------------------------------------------------
     etaqcc ~ fixed(2.199882)
     # Mi 2023 Table 4 (QCC, Normal, CV 0.3): SD = 4.944 * 0.3 = 1.4832; 1.4832^2 = 2.199882
-    etaqkc ~ fixed(0.001758964)
+    etafq_kidney ~ fixed(0.001758964)
     # Mi 2023 Table 4 (QKC, Normal, CV 0.3): SD = 0.1398 * 0.3 = 0.04194; 0.04194^2 = 0.001758964
 
     etalkp_liver ~ fixed(0.03922071)
@@ -300,7 +300,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     # not the 0.3055 printed in Mi 2023 Table 3; see vignette Errata E5.
     qlc_frac <- 0.3053                                # Mi 2023 Table 3 (QLC = 0.3053)
     qmc_frac <- 0.2524                                # Mi 2023 Table 3 (QMC = 0.2524)
-    qkc_frac <- qkc + etaqkc                          # Mi 2023 Table 3 / Table 4 (QKC = 0.1398)
+    qkc_frac <- fq_kidney + etafq_kidney                          # Mi 2023 Table 3 / Table 4 (QKC = 0.1398)
     qrc_frac <- 1 - qlc_frac - qkc_frac - qmc_frac    # S1 Text `QRC = 1 - QLC - QKC - QMC`
 
     q_liver <- qlc_frac * q_co

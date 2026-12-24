@@ -112,7 +112,7 @@ scen <- data.frame(
 pred_urine <- function(ug_kg, bw) {
   ev <- rxode2::et(amt = don_umol(ug_kg, bw), cmt = "stomach") |>
     rxode2::et(seq(0, 24, by = 0.05))
-  s <- rxode2::rxSolve(rxode2::ini(mod_don, BW = bw), ev,
+  s <- rxode2::rxSolve(rxode2::ini(mod_don, bw = bw), ev,
     atol = 1e-10, rtol = 1e-8, returnType = "data.frame"
   )
   tail(s$urine, 1)

@@ -83,7 +83,7 @@ Karakitsios_2024_ethambutol_rabbit_pbpk <- function() {
     # =====================================================================
     # 4. Drug- and species-related parameters (Table S7).
     # =====================================================================
-    bp        <- fixed(0.92872) ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S7 ETH blood to plasma ratio = 0.92872
+    bpr        <- fixed(0.92872) ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S7 ETH blood to plasma ratio = 0.92872
     fu_plasma <- fixed(0.802)   ; label("Fraction unbound in plasma fupls (unitless)")         # Table S7 ETH fu plasma = 0.802 (Sarathy 2016)
     fu_ew     <- fixed(1)       ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S7 ETH fu EW = 1; Table 3 footnote d
 
@@ -129,11 +129,11 @@ Karakitsios_2024_ethambutol_rabbit_pbpk <- function() {
     fu_iw      <- exp(lfu_iw)
 
     # 3. Lung constants (instantaneous PB-EW equilibrium; PS in mL/h).
-    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bp)
+    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bpr)
     ps_cells <- perm_cells * sa_cells * 1e4
     v_ew_eff <- v_ew + v_pb / kewb
 
-    cblood <- central / vc * bp
+    cblood <- central / vc * bpr
     jcells <- ps_cells * (lung_ew * fni_ew - fu_iw * lung_iw * fni_iw)
 
     # 4. Healthy/uninvolved lung, equations (1) and (2). lung_ew holds the

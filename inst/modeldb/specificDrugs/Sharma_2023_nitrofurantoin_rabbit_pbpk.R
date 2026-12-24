@@ -85,7 +85,7 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     # 0.631 vs 0.62), so the deposited value is used. All literature-sourced
     # or study-design constants -> fixed().
     # ------------------------------------------------------------------
-    BW         <- fixed(2.5)      ; label("Body weight (kg)")                                          # Table S2 'Body weight'; deposited file BW = 2.5
+    bw         <- fixed(2.5)      ; label("Body weight (kg)")                                          # Table S2 'Body weight'; deposited file BW = 2.5
     QCC        <- fixed(15.96)    ; label("Cardiac output coefficient (L/h/kg^0.75)")                   # Table S2 'Cardiac blood output' (Brown 1997; Davies and Morris 1993)
     FQliver    <- fixed(0.1245)   ; label("Fraction of cardiac output to liver (unitless)")             # Table S2 'Fractional liver blood flow'
     FQkidney   <- fixed(0.151)    ; label("Fraction of cardiac output to kidney (unitless)")            # Table S2 'Fractional kidney blood flow'
@@ -168,7 +168,7 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     #    (QCplasma = QCblood * (1 - HCT)) is commented out in every deposited
     #    model file, so HCT is NOT used and is not declared in ini().
     # ================================================================
-    qc_plasma <- QCC * BW^0.75
+    qc_plasma <- QCC * bw^0.75
     q_liver   <- FQliver  * qc_plasma
     q_gut     <- FQgut    * qc_plasma
     q_kidney  <- FQkidney * qc_plasma
@@ -182,26 +182,26 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     #    (i.e. it excludes the ~16% of body mass -- bone, and other
     #    non-perfused mass -- that the model does not distribute drug into).
     # ================================================================
-    v_gut      <- Fgut      * BW
-    v_liver    <- Fliver    * BW
-    v_kidney   <- Fkidney   * BW
-    v_filtrate <- Ffiltrate * BW
-    v_fat      <- Ffat      * BW
-    v_plasma   <- Fplasma   * BW
-    v_rest     <- 0.84 * BW - v_liver - v_kidney - v_fat - v_plasma - v_gut - v_filtrate
+    v_gut      <- Fgut      * bw
+    v_liver    <- Fliver    * bw
+    v_kidney   <- Fkidney   * bw
+    v_filtrate <- Ffiltrate * bw
+    v_fat      <- Ffat      * bw
+    v_plasma   <- Fplasma   * bw
+    v_rest     <- 0.84 * bw - v_liver - v_kidney - v_fat - v_plasma - v_gut - v_filtrate
 
     # ================================================================
     # 3. Body-weight scaling of the fitted rate parameters (deposited
     #    Initialize{} block). Vmax additionally converts mg/h/g liver to
     #    mg/h for the whole liver: * 1000 g/kg * v_liver (L ~ kg).
     # ================================================================
-    qurine    <- QurineC * BW
-    tr        <- Trc     * BW
-    tm        <- Tmc     * BW
+    qurine    <- QurineC * bw
+    tr        <- Trc     * bw
+    tm        <- Tmc     * bw
     vmax      <- VmaxC   * 1000 * v_liver
-    vehr      <- Vehrc   * BW
-    kbile_s   <- kbile   * BW
-    kgutabs_s <- kgutabs * BW
+    vehr      <- Vehrc   * bw
+    kbile_s   <- kbile   * bw
+    kgutabs_s <- kgutabs * bw
 
     # ================================================================
     # 4. Tissue concentrations (mg/L)

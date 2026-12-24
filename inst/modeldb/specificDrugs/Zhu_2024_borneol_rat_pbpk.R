@@ -108,7 +108,7 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     # (Equations 14-16 multiply CLint,in vivo,u by W). Organ volumes and
     # blood flows below are absolute for this reference animal.
     # ------------------------------------------------------------------
-    BW <- fixed(0.25) ; label("Body weight (kg)")                                    # Table 1 column header 'Rat (0.25 kg)'
+    bw <- fixed(0.25) ; label("Body weight (kg)")                                    # Table 1 column header 'Rat (0.25 kg)'
 
     # ------------------------------------------------------------------
     # Organ volumes (mL) -- Table 1, rat Volume column, transcribed verbatim.
@@ -312,9 +312,9 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     #    own well-stirred organ clearances (Results 3.1.3: liver 46.6,
     #    kidney 24.4, intestine 3.90 mL/min/kg for the rat).
     # ================================================================
-    elim_liver     <- CLintLiver     * 1e-3 * BW * fup * c_liver     / Kpliver
-    elim_kidney    <- CLintKidney    * 1e-3 * BW * fup * c_kidney    / Kpkidney
-    elim_intestine <- CLintIntestine * 1e-3 * BW * fup * c_intestine / Kpintestine
+    elim_liver     <- CLintLiver     * 1e-3 * bw * fup * c_liver     / Kpliver
+    elim_kidney    <- CLintKidney    * 1e-3 * bw * fup * c_kidney    / Kpkidney
+    elim_intestine <- CLintIntestine * 1e-3 * bw * fup * c_intestine / Kpintestine
 
     # ================================================================
     # 5. Perfusion-rate-limited, non-eliminating tissues (Equation 7).

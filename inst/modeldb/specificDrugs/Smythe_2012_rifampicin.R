@@ -100,7 +100,7 @@ Smythe_2012_rifampicin <- function() {
 
     # --- Transit absorption (Savic / Wilkins parameterization) ---
     lmtt      <- log(0.713)             ; label("Mean transit time MTT (h)")                                          # Smythe 2012 Table 3: MTT = 0.713 h (RSE 1.6%)
-    nn_fix    <- fixed(1)               ; label("Number of transit compartments N (unitless)")               # Smythe 2012 Table 3: 'No. of transit compartments = 1 FIX'
+    ntr    <- fixed(1)               ; label("Number of transit compartments N (unitless)")               # Smythe 2012 Table 3: 'No. of transit compartments = 1 FIX'
 
     # --- Autoinduction enzyme-pool turnover (Hassan-type, unity baseline) ---
     # d(enz_pool)/dt = kENZ * (1 + EFF) - kENZ * enz_pool, with the baseline
@@ -176,7 +176,7 @@ Smythe_2012_rifampicin <- function() {
     ec50 <- exp(lec50 + etalec50)
     kenz <- exp(lkenz)
     mtt  <- exp(lmtt + iov_mtt)
-    nn   <- nn_fix
+    nn   <- ntr
     ktr  <- (nn + 1) / mtt
 
     # --- 4. Plasma concentration (mg/L) and effective time-varying clearance.

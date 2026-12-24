@@ -171,7 +171,7 @@ Rabie_2020_abacavir <- function() {
     label("Allometric exponent of body weight on Vc and Vp (unitless)") # Methods, Statistical analysis (i)
 
     # Maturation of CL on postmenstrual age (Rabie 2020 Eq. 1)
-    ltm50_cl <- log(10.7)
+    ltmat50 <- log(10.7)
     label("Postmenstrual age at 50% maturation of CL (month)") # Table 2 PMAGE50 10.7 (10.5-11.0) months from conception
     lhill_cl <- log(4.35)
     label("Hill coefficient of the CL maturation function (unitless)") # Table 2 gamma 4.35 (3.23-5.50)
@@ -250,7 +250,7 @@ Rabie_2020_abacavir <- function() {
     # as printed: not normalised to a reference age, so lcl is the fully
     # mature value. Half maturation at 10.7 months PMA (about 1.7 months
     # postnatal); about 0.99 at 2 years postnatal.
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     hill_cl <- exp(lhill_cl)
     fmat <- PAGE^hill_cl / (tm50_cl^hill_cl + PAGE^hill_cl)
 

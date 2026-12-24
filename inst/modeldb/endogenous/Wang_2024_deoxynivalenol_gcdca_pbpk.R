@@ -224,7 +224,7 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     # (Brown et al. 1997; gall bladder Van Erpecum 1992). Fractions of body
     # weight and of cardiac output. All fixed.
     # =====================================================================
-    BW <- fixed(70)
+    bw <- fixed(70)
     label("Body weight (kg)") # S3, BW = 70 {Kg}
     VFc <- fixed(0.214)
     label("Fat tissue volume fraction of BW (unitless)") # S3, VFc
@@ -370,15 +370,15 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     # et al. 1997). The DON rapidly perfused volume lumps the gall-bladder
     # fraction (S3 VRDON = (VRc + VGc) * BW).
     # =====================================================================
-    VF <- VFc * BW
-    VL <- VLc * BW
-    VR <- VRc * BW
-    VS <- VSc * BW
-    VB <- VBc * BW
-    VI <- VIc * BW
-    VRDON <- (VRc + VGc) * BW
+    VF <- VFc * bw
+    VL <- VLc * bw
+    VR <- VRc * bw
+    VS <- VSc * bw
+    VB <- VBc * bw
+    VI <- VIc * bw
+    VRDON <- (VRc + VGc) * bw
 
-    QC <- 15 * BW^0.74
+    QC <- 15 * bw^0.74
     QF <- QFc * QC
     QL <- QLc * QC
     QS <- QSc * QC
@@ -420,12 +420,12 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     # =====================================================================
     CBfs <- CBfs0 * sens # fasting plasma GCDCA (umol/L)
     Gdose <- Gdose0 * sens # gall-bladder GCDCA content at start (umol)
-    WL <- liverGPerKg * BW # liver weight (g)
+    WL <- liverGPerKg * bw # liver weight (g)
     SF <- aBSEP * MWBSEP * Hep * WL * 60 * 1e-9 # mg BSEP / entire liver
     VmaxBSEP <- VmaxBSEPc * SF # umol/h/entire liver
 
-    CLintDON <- CLintDONc * VLM * (VLc * 1000) * BW * 60 / 1000 # L/h
-    GF <- GFR / 1000 * BW * 60 # L/h
+    CLintDON <- CLintDONc * VLM * (VLc * 1000) * bw * 60 / 1000 # L/h
+    GF <- GFR / 1000 * bw * 60 # L/h
 
     # =====================================================================
     # DON concentrations (umol/L). CV* are venous-equilibrium concentrations.

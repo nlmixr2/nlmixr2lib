@@ -218,7 +218,7 @@ Thorsted_2020_cefuroxime_endotoxin <- function() {
 
   ini({
     # Bacterial dynamics (Table 1)
-    lkgrowth <- log(1.45); label("Bacterial growth rate kgrowth (1/h)") # Table 1 'kgrowth' 1.45 (RSE 5.1%)
+    lkgrow <- log(1.45); label("Bacterial growth rate kgrowth (1/h)") # Table 1 'kgrowth' 1.45 (RSE 5.1%)
     lkdeath <- fixed(log(0.179)); label("Bacterial natural death rate kdeath (1/h)") # Table 1 'kdeath' 0.179 (fix); fixed from Nielsen 2007
     lbmax <- log(1.42e8); label("Bacterial system capacity Bmax (CFU/mL)") # Table 1 'Bmax' 1.42e8 (RSE 19%)
     ltsr <- log(7.01e7); label("Threshold for the S-to-R transition step, TSR (CFU/mL)") # Table 1 'TSR' 7.01e7 (RSE 14%)
@@ -248,7 +248,7 @@ Thorsted_2020_cefuroxime_endotoxin <- function() {
   })
   model({
     # ---- Back-transform --------------------------------------------------
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     tsr <- exp(ltsr)

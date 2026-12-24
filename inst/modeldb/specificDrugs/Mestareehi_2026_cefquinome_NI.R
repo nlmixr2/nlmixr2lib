@@ -110,7 +110,7 @@ Mestareehi_2026_cefquinome_NI <- function() {
     # ================================================================
     lkgrow <- log(0.67)
     label("Intrinsic bacterial growth rate constant k0 (1/h)") # Mestareehi 2026 Table 2, NI: k0 = 0.67 1/h (SD 0.09)
-    lkmax <- log(1.39)
+    lkkill <- log(1.39)
     label("Maximum cefquinome-induced bacterial killing rate kmax (1/h)") # Mestareehi 2026 Table 2, NI: kmax = 1.39 1/h (SD 0.24)
     lec50 <- log(0.08)
     label("Cefquinome concentration giving half-maximal killing EC50 (ug/mL)") # Mestareehi 2026 Table 2, NI: EC50 = 0.08 ug/mL (SD 0.06)
@@ -135,7 +135,7 @@ Mestareehi_2026_cefquinome_NI <- function() {
     q <- exp(lq)
     vp <- exp(lvp)
     kgrow <- exp(lkgrow)
-    kmax <- exp(lkmax)
+    kmax <- exp(lkkill)
     ec50 <- exp(lec50)
     nmax <- exp(lnmax)
     inoc <- exp(linoc)

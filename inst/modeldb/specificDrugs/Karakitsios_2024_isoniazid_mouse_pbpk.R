@@ -107,7 +107,7 @@ Karakitsios_2024_isoniazid_mouse_pbpk <- function() {
     # 4. Drug- and species-related parameters (Table S6). fuIW follows
     #    from an acidic-phospholipid affinity of 0 (Table 3 footnote c).
     # =====================================================================
-    bp        <- fixed(0.84)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S6 INH blood to plasma ratio = 0.84
+    bpr        <- fixed(0.84)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S6 INH blood to plasma ratio = 0.84
     fu_plasma <- fixed(0.396) ; label("Fraction unbound in plasma fupls (unitless)")         # Table S6 INH fu plasma = 0.396
     fu_iw     <- fixed(0.97)  ; label("Fraction unbound in lung intracellular water fuIW (fraction)")   # Table 3 / Table S6 INH mice fuIW = 0.97 (predicted)
 
@@ -142,7 +142,7 @@ Karakitsios_2024_isoniazid_mouse_pbpk <- function() {
     fu_ew      <- exp(lfu_ew)
 
     # 3. Lung constants (instantaneous PB-EW equilibrium; PS in mL/h).
-    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bp)
+    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bpr)
     ps_cells <- perm_cells * sa_cells * 1e4
     v_ew_eff <- v_ew + v_pb / kewb
 

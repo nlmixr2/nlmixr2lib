@@ -96,8 +96,8 @@ ui$ini
 A single 16 mg/kg dose (1-h infusion) into the representative neonate.
 
 ```{r pk-sim}
-BW <- 0.79
-dose <- 16 * BW # mg
+bw <- 0.79
+dose <- 16 * bw # mg
 ev1 <- rxode2::et(amt = dose, rate = dose, cmt = "central") |>
   rxode2::et(seq(0, 48, by = 0.25))
 pk <- rxode2::rxSolve(ui, ev1)

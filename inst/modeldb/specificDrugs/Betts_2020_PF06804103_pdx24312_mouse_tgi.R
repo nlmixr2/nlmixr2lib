@@ -94,7 +94,7 @@ Betts_2020_PF06804103_pdx24312_mouse_tgi <- function() {
     # Vmax came from the unperturbed-growth fit and was then held fixed (Methods).
     ltsmax <- fixed(log(5000)); label("Maximum tumor volume Vmax (mm^3)") # Table 2, 24312 PDX: Vmax = 5000 mm3 (CV -% in the growth-only fit)
     ltau <- log(1.66); label("Transduction time tau (day)") # Table 2, 24312 PDX: tau = 1.66 day (CV 1%)
-    lkmax <- log(0.721); label("Maximum kill rate kk,max (1/day)") # Table 2, 24312 PDX: kk,max = 0.721 1/day (CV 0%)
+    lkkill <- log(0.721); label("Maximum kill rate kk,max (1/day)") # Table 2, 24312 PDX: kk,max = 0.721 1/day (CV 0%)
     lkc50 <- log(15.8); label("ADC plasma concentration at half-maximal kill rate kc50 (ug/mL)") # Table 2, 24312 PDX: kc50 = 15.8 ug/mL (CV 5%)
     lhill <- fixed(log(2.6)); label("Hill coefficient n of the kill-rate function (unitless)") # Table 2, 24312 PDX: n = 2.6 (-), fixed
     psi <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Table 2, 24312 PDX: psi = 20 (-); Methods: fixed to 20 in all cases
@@ -112,7 +112,7 @@ Betts_2020_PF06804103_pdx24312_mouse_tgi <- function() {
     tumorLinGrowth <- exp(ltumorLinGrowth + etaltumorLinGrowth)
     tsmax <- exp(ltsmax)
     tau <- exp(ltau)
-    kmax <- exp(lkmax)
+    kmax <- exp(lkkill)
     kc50 <- exp(lkc50)
     hill <- exp(lhill)
 

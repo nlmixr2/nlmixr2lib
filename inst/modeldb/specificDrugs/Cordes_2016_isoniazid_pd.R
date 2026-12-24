@@ -149,7 +149,7 @@ Cordes_2016_isoniazid_pd <- function() {
     # own beta0: it would put the untreated immunocompetent growth rate at
     # 0.048 - 0.0219 = 0.0261 rather than the 0.0209 log10 CFU/day the
     # supplement derives from the literature. See the vignette Errata.
-    lkgrowth <- fixed(log(0.0428))
+    lkgrow <- fixed(log(0.0428))
     label("Log M. tuberculosis growth rate with no immune contribution (log10 CFU/day)")
 
     lkimm <- fixed(log(0.0219))
@@ -222,7 +222,7 @@ Cordes_2016_isoniazid_pd <- function() {
   })
 
   model({
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     kimm <- exp(lkimm)
     emax <- exp(lemax)
     ec50 <- exp(lec50)

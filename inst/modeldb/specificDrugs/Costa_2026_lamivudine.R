@@ -93,7 +93,7 @@ Costa_2026_lamivudine <- function() {
     label("Power exponent of body weight on V, reference 18.2 kg (unitless)") # Table 3 'WT effect on V (exponent)' = 0.818 (%RSE 5.62)
 
     # Sigmoid Emax maturation of CL on postmenstrual age in weeks.
-    ltm50_cl <- log(51.4)
+    ltmat50 <- log(51.4)
     label("Postmenstrual age at 50% CL maturation, TM50 (week)") # Table 3 TM50 = 51.4 weeks (%RSE 6.83)
     lhill_cl <- log(4.81)
     label("Hill coefficient of the CL maturation function (unitless)") # Table 3 Hill = 4.81 (%RSE 28.2)
@@ -136,7 +136,7 @@ Costa_2026_lamivudine <- function() {
     # Maturation on postmenstrual age in weeks; postnatal age in years plus a
     # fixed 40-week gestation (control stream PMA = AGE*52 + 40).
     pma <- AGE * 52 + 40
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     hill_cl <- exp(lhill_cl)
     fmat <- pma^hill_cl / (pma^hill_cl + tm50_cl^hill_cl)
 

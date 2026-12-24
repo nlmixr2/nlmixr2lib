@@ -304,7 +304,7 @@ shows how far the Figure 2 percentiles move:
 
 ```{r omega-scale}
 cl_mod_om <- cl_mod |>
-  rxode2::ini(etalcl ~ 0.113^2, etaltm50_cl ~ 0.174^2, etalhill ~ 1.02^2)
+  rxode2::ini(etalcl ~ 0.113^2, etaltmat50 ~ 0.174^2, etalhill ~ 1.02^2)
 rxode2::rxSetSeed(20160801)
 sim_om <- rxode2::rxSolve(cl_mod_om, vpc_data, keep = "PAGE") |>
   as.data.frame()

@@ -63,7 +63,7 @@ Karakitsios_2024_ethambutol_mouse_pbpk <- function() {
     lq      <- fixed(log(1760 / 1000)) ; label("Inter-compartmental clearance Q (L/h/kg)")        # Chen 2016 Table 5 EMB Q = 1760 mL/h/kg
     lvp     <- fixed(log(4910 / 1000)) ; label("Peripheral volume V2 (L/kg)")                     # Chen 2016 Table 5 EMB V2 = 4910 mL/kg
     lfdepot <- fixed(log(0.64))        ; label("Oral bioavailability F (fraction)")               # Chen 2016 Table 5 EMB F = 64.0%
-    lalag   <- fixed(log(0.0577))      ; label("Absorption lag time Tlag (h)")                    # Chen 2016 Table 5 EMB Tlag = 0.0577 h (3.5 min, Results 3.3)
+    ltlag   <- fixed(log(0.0577))      ; label("Absorption lag time Tlag (h)")                    # Chen 2016 Table 5 EMB Tlag = 0.0577 h (3.5 min, Results 3.3)
 
     # =====================================================================
     # 2. Drug-related parameters, independent of species (Table S5).
@@ -87,7 +87,7 @@ Karakitsios_2024_ethambutol_mouse_pbpk <- function() {
     # =====================================================================
     # 4. Drug- and species-related parameters (Table S6).
     # =====================================================================
-    bp        <- fixed(1.08)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S6 ETH blood to plasma ratio = 1.08
+    bpr        <- fixed(1.08)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S6 ETH blood to plasma ratio = 1.08
     fu_plasma <- fixed(0.826) ; label("Fraction unbound in plasma fupls (unitless)")         # Table S6 ETH fu plasma = 0.826
     fu_ew     <- fixed(1)     ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S6 ETH fu EW = 1; Table 3 footnote d
 
@@ -111,7 +111,7 @@ Karakitsios_2024_ethambutol_mouse_pbpk <- function() {
       q / vc * central + q / vp * peripheral1
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
     f(depot) <- exp(lfdepot)
-    alag(depot) <- exp(lalag)
+    alag(depot) <- exp(ltlag)
 
     # 2. Ionisation (diprotic base; product form reproduces Table S6 fni).
     x_plasma <- (1 + 10^(pka1 - ph_plasma)) * (1 + 10^(pka2 - ph_plasma))
@@ -125,7 +125,7 @@ Karakitsios_2024_ethambutol_mouse_pbpk <- function() {
     fu_iw      <- exp(lfu_iw)
 
     # 3. Lung constants (instantaneous PB-EW equilibrium; PS in mL/h).
-    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bp)
+    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bpr)
     ps_cells <- perm_cells * sa_cells * 1e4
     v_ew_eff <- v_ew + v_pb / kewb
 

@@ -158,12 +158,12 @@ Vaccari_2024_pfos_pbpk <- function() {
     fil_frac   <- fixed(0.2)   ; label("Filtrate flow, fraction of kidney plasma flow (fraction)")    # Qfil = 0.2*QK
 
     # --- Physiology: tissue volumes (Brown et al. 1997) -----------------
-    fv_liver   <- fixed(0.026)  ; label("Liver volume, fraction of body weight (fraction)")           # VLC = 0.026
-    fv_fat     <- fixed(0.214)  ; label("Fat volume, fraction of body weight (fraction)")             # VFC = 0.214
-    fv_kidney  <- fixed(0.004)  ; label("Kidney volume, fraction of body weight (fraction)")          # VKC = 0.004
+    fvol_liver   <- fixed(0.026)  ; label("Liver volume, fraction of body weight (fraction)")           # VLC = 0.026
+    fvol_fat     <- fixed(0.214)  ; label("Fat volume, fraction of body weight (fraction)")             # VFC = 0.214
+    fvol_kidney  <- fixed(0.004)  ; label("Kidney volume, fraction of body weight (fraction)")          # VKC = 0.004
     fv_filtrate <- fixed(0.0004); label("Filtrate volume, fraction of body weight (fraction)")        # VfilC = 0.0004
-    fv_gut     <- fixed(0.0171) ; label("Gut volume, fraction of body weight (fraction)")             # VGC = 0.0171
-    fv_plasma  <- fixed(0.0428) ; label("Plasma volume, fraction of body weight (fraction)")          # VPlasC = 0.0428 (58% of blood)
+    fvol_gut     <- fixed(0.0171) ; label("Gut volume, fraction of body weight (fraction)")             # VGC = 0.0171
+    fvol_plasma  <- fixed(0.0428) ; label("Plasma volume, fraction of body weight (fraction)")          # VPlasC = 0.0428 (58% of blood)
     htc        <- fixed(0.44)   ; label("Haematocrit (fraction)")                                     # Htc = 0.44
     f_perfused <- fixed(0.84)   ; label("Fraction of body weight available as perfused tissue (fraction)")  # VR = 0.84*BW - ...
     v_skin     <- fixed(0.0005) ; label("Skin volume (L)")                                            # VSk = Skinarea*Skinthickness/1000 = 5*0.1/1000
@@ -253,12 +253,12 @@ Vaccari_2024_pfos_pbpk <- function() {
     qsk <- 0                      # dermal route off (Dermconc = 0)
     qr  <- qcp - ql - qf - qk - qfil - qg - qsk
 
-    v_liver    <- fv_liver    * WT
-    v_fat      <- fv_fat      * WT
-    v_kidney   <- fv_kidney   * WT
+    v_liver    <- fvol_liver    * WT
+    v_fat      <- fvol_fat      * WT
+    v_kidney   <- fvol_kidney   * WT
     v_filtrate <- fv_filtrate * WT
-    v_gut      <- fv_gut      * WT
-    v_plasma   <- fv_plasma   * WT
+    v_gut      <- fvol_gut      * WT
+    v_plasma   <- fvol_plasma   * WT
     v_rest     <- f_perfused * WT - v_liver - v_fat - v_kidney - v_filtrate -
                   v_gut - v_plasma - v_skin
 

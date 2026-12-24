@@ -123,8 +123,8 @@ errors here are (1) mass balance, (2) reproduction of the published REP values
 
 ```{r load}
 mod <- readModelDb("Widjaja_2023_senecionineNoxide_rat_pbpk")
-BW <- 0.25
-dose_umol <- 55 * BW # nominal 55 umol/kg bw
+bw <- 0.25
+dose_umol <- 55 * bw # nominal 55 umol/kg bw
 
 # Solve one arm; `cmt` selects which compound is dosed and `Lslope2c`
 # sets the 7-GS-DHP kcat (reduced to mimic GSH depletion when dosing SEN).
@@ -229,7 +229,7 @@ residual_kcat <- function(dose_per_kg) {
 
 doses_per_kg <- c(0.1, 1, 5, 20, 55)
 rep_by_dose <- lapply(doses_per_kg, function(dpk) {
-  d <- dpk * BW
+  d <- dpk * bw
   s_seno <- run_arm("si_seno", Lslope2c = 0.0023, dose = d)
   s_sen <- run_arm("si_sen", Lslope2c = residual_kcat(dpk), dose = d)
   m1 <- tail(s_seno$auc_sen, 1) / tail(s_sen$auc_sen, 1)

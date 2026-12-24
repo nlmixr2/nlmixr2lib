@@ -152,7 +152,7 @@ Hui_2022_vancomycin <- function() {
 
     # PMA maturation of CL (Hill). Table 3 footnote b: parameters were
     # estimated on the logarithmic scale, so the Hill coefficient is lhill.
-    ltm50_cl <- log(197); label("Postmenstrual age at 50% clearance maturation (day)") # Table 3 'theta PMA,CL,Mat50, days' = 197 (188-206)
+    ltmat50 <- log(197); label("Postmenstrual age at 50% clearance maturation (day)") # Table 3 'theta PMA,CL,Mat50, days' = 197 (188-206)
     lhill <- log(7.02); label("Hill coefficient of the PMA maturation of clearance (unitless)") # Table 3 'theta PMA,CL,Hill' = 7.02 (5.05-9.76)
 
     # Serum creatinine: power of the inverted ratio (40 / SCr).
@@ -180,7 +180,7 @@ Hui_2022_vancomycin <- function() {
     # with PMA in days and SCr in umol/L.
     pma_days <- PAGE * 7
     hill <- exp(lhill)
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     f_mat_cl <- pma_days^hill / (pma_days^hill + tm50_cl^hill)
 
     cl <- exp(lcl + etalcl + etaiov_lcl) * (WT / 1.7)^e_wt_cl * f_mat_cl * (40 / CREAT)^e_creat_cl

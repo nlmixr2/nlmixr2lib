@@ -60,7 +60,7 @@ Mohamed_2012_gentamicin <- function() {
     # --- Bacterial population dynamics (Table 1) -----------------------------
     kgrowth <- 2.00          ; label("Rate constant of bacterial growth (1/h)")                              # Table 1: k_growth = 2.00 (95% CI 1.89-2.27)
     kdeath  <- fixed(0.179)  ; label("Rate constant of natural bacterial death (1/h)")               # Table 1: k_death = 0.179 (fix; from Nielsen 2007 / ref 36)
-    bp      <- 2.09e6        ; label("Breakpoint total bacteria for k_SR > 0 (CFU/mL)")                     # Table 1: BP = 2.09e6 (95% CI 1.01e6-3.32e6)
+    bpr      <- 2.09e6        ; label("Breakpoint total bacteria for k_SR > 0 (CFU/mL)")                     # Table 1: BP = 2.09e6 (95% CI 1.01e6-3.32e6)
     bmax    <- 8.26e8        ; label("Stationary-phase total bacterial count B_max (CFU/mL)")               # Table 1: B_max = 8.26e8 (95% CI 6.18e8-11.10e8)
 
     # --- Gentamicin Emax model on the susceptible compartment (Table 1) ------
@@ -109,7 +109,7 @@ Mohamed_2012_gentamicin <- function() {
     #    B_max = (k_growth - k_death) / beta.
     total_bact <- bact_growing + bact_resting
     beta <- (kgrowth - kdeath) / bmax
-    ksr  <- beta * total_bact * (total_bact > bp)
+    ksr  <- beta * total_bact * (total_bact > bpr)
 
     # 4. Bacterial population ODEs (Eqs 1 + 5: drug acts only on S; no
     #    transfer R -> S, paper fixed k_RS = 0).

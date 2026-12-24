@@ -80,7 +80,7 @@ Morse_2025_lysergide_hr <- function() {
     # PK layer (Table 1; identical to Morse_2025_lysergide)
     lcl <- log(7.78); label("Apparent elimination clearance CL/F for a 70 kg adult (L/h)") # Table 1: CL = 7.78 L/h/70 kg (95% CI 6.75, 8.77)
     lvc <- log(32.9); label("Apparent central volume of distribution V1/F for a 70 kg adult (L)") # Table 1: V1 = 32.9 L/70 kg (95% CI 30.1, 36.0)
-    ltabs <- log(0.47); label("First-order absorption half-life T1/2 ABS (h)") # Table 1: T_ABS = 0.47 h (95% CI 0.36, 0.57)
+    lthalf_abs <- log(0.47); label("First-order absorption half-life T1/2 ABS (h)") # Table 1: T_ABS = 0.47 h (95% CI 0.36, 0.57)
     e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)") # Methods Eq. 1: fixed at 3/4
     e_wt_vc <- fixed(1); label("Allometric exponent on V1/F (unitless)") # Methods Eq. 1: fixed at 1
 
@@ -97,7 +97,7 @@ Morse_2025_lysergide_hr <- function() {
     # PK population parameter variability (Table 1; omega^2 = PPV^2)
     etalcl ~ 0.1369 # Table 1: CL PPV = 0.37 -> 0.37^2
     etalvc ~ 0.1089 # Table 1: V1 PPV = 0.33 -> 0.33^2
-    etaltabs ~ 0.1521 # Table 1: T_ABS PPV = 0.39 -> 0.39^2
+    etalthalf_abs ~ 0.1521 # Table 1: T_ABS PPV = 0.39 -> 0.39^2
     etaRUV ~ 0.0256 # Table 1: PK RUV PPV = 0.16 -> 0.16^2
 
     # Heart-rate PD population parameter variability (Table S3 HR; omega^2 = PPV^2)
@@ -124,7 +124,7 @@ Morse_2025_lysergide_hr <- function() {
 
     cl <- exp(lcl + etalcl) * fsize_cl
     vc <- exp(lvc + etalvc) * fsize_vc
-    tabs <- exp(ltabs + etaltabs)
+    tabs <- exp(lthalf_abs + etalthalf_abs)
     ka <- log(2) / tabs
     kel <- cl / vc
 

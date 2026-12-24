@@ -166,7 +166,7 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     # parameters'); Table S2 (Brown et al. 1997). Fractions of body weight
     # and of cardiac output. All fixed.
     # =====================================================================
-    BW <- fixed(70)
+    bw <- fixed(70)
     label("Body weight (kg)") # S2, BW = 70 {Kg}; Table S2
     VLc <- fixed(0.026)
     label("Liver tissue volume fraction of BW (unitless)") # S2, VLc; Table S2
@@ -257,14 +257,14 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     # Scaled volumes (L) and blood flows (L/h). QC = 15 * BW^0.74 (Brown
     # et al. 1997).
     # =====================================================================
-    VL <- VLc * BW
-    VR <- VRc * BW
-    VS <- VSc * BW
-    VF <- VFc * BW
-    VB <- VBc * BW
-    VI <- VIc * BW
+    VL <- VLc * bw
+    VR <- VRc * bw
+    VS <- VSc * bw
+    VF <- VFc * bw
+    VB <- VBc * bw
+    VI <- VIc * bw
 
-    QC <- 15 * BW^0.74
+    QC <- 15 * bw^0.74
     QL <- QLc * QC
     QR <- QRc * QC
     QS <- QSc * QC
@@ -300,8 +300,8 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     # per kg (VLc * 1000) and whole-body scaling (S2 CLintDON). Renal:
     # mL/min/kg -> L/h (S2 GF).
     # =====================================================================
-    CLintDON <- CLintDONc * VLM * (VLc * 1000) * BW * 60 / 1000 # L/h
-    GF <- GFR / 1000 * BW * 60 # L/h
+    CLintDON <- CLintDONc * VLM * (VLc * 1000) * bw * 60 / 1000 # L/h
+    GF <- GFR / 1000 * bw * 60 # L/h
 
     # =====================================================================
     # Concentrations (umol/L). CV* are venous-equilibrium concentrations

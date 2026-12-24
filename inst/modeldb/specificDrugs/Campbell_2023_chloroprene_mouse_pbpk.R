@@ -193,18 +193,18 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     e_wt_flow <- fixed(0.75); label("Allometric exponent on flows and Vmax (unitless)") # supplement code, pow(BW,0.75)
     e_wt_kp <- fixed(-0.3); label("Allometric exponent on GSH turnover KP (unitless)") # Table 1, KPC units '/hr*kg BW^-0.3'
 
-    qlc <- fixed(0.161); label("Flow to liver, fraction of cardiac output (fraction)") # Table S2, QLC
-    qfc <- fixed(0.07); label("Flow to fat, fraction of cardiac output (fraction)") # Table S2, QFC
-    qsc <- fixed(0.159); label("Flow to slowly-perfused tissue, fraction of cardiac output (fraction)") # Table S2, QSC
-    qkc <- fixed(0.09); label("Flow to kidney, fraction of cardiac output (fraction)") # Table S2, QKC
-    qrc <- fixed(0.52); label("Flow to rapidly-perfused tissue, fraction of cardiac output (fraction)") # supplement code, QRC
+    fq_liver <- fixed(0.161); label("Flow to liver, fraction of cardiac output (fraction)") # Table S2, QLC
+    fq_fat <- fixed(0.07); label("Flow to fat, fraction of cardiac output (fraction)") # Table S2, QFC
+    fq_slowly_perfused <- fixed(0.159); label("Flow to slowly-perfused tissue, fraction of cardiac output (fraction)") # Table S2, QSC
+    fq_kidney <- fixed(0.09); label("Flow to kidney, fraction of cardiac output (fraction)") # Table S2, QKC
+    fq_rapidly_perfused <- fixed(0.52); label("Flow to rapidly-perfused tissue, fraction of cardiac output (fraction)") # supplement code, QRC
 
     vlc <- fixed(0.0549); label("Liver volume, fraction of body weight (fraction)") # Table S2, VLC
     vluc <- fixed(0.0073); label("Lung volume, fraction of body weight (fraction)") # Table S2, VLUC
-    vfc <- fixed(0.1); label("Fat volume, fraction of body weight (fraction)") # Table S2, VFC
-    vrc <- fixed(0.08098); label("Rapidly-perfused volume, fraction of body weight (fraction)") # Table S2, VRC
-    vsc <- fixed(0.384); label("Slowly-perfused volume, fraction of body weight (fraction)") # Table S2, VSC
-    vkc <- fixed(0.0167); label("Kidney volume, fraction of body weight (fraction)") # Table S2, VKC
+    fvol_fat <- fixed(0.1); label("Fat volume, fraction of body weight (fraction)") # Table S2, VFC
+    fvol_rapidly_perfused <- fixed(0.08098); label("Rapidly-perfused volume, fraction of body weight (fraction)") # Table S2, VRC
+    fvol_slowly_perfused <- fixed(0.384); label("Slowly-perfused volume, fraction of body weight (fraction)") # Table S2, VSC
+    fvol_kidney <- fixed(0.0167); label("Kidney volume, fraction of body weight (fraction)") # Table S2, VKC
     vtot_b <- fixed(0.64398); label("Perfused-tissue fraction used to normalise tissue volumes (fraction)") # supplement code, VTOT_B
 
     # --- Partition coefficients, parent CP, mouse (Table S3) -----------------
@@ -285,21 +285,21 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     # -------------------------------------------------------------------
     qp <- qp_per_kg * WT^e_wt_flow
     qci <- qcc * WT^e_wt_flow
-    qtot_frac <- qrc + qlc + qkc + qfc + qsc
-    ql <- qlc * qci / qtot_frac
-    qf <- qfc * qci / qtot_frac
-    qs <- qsc * qci / qtot_frac
-    qk <- qkc * qci / qtot_frac
-    qr <- qrc * qci / qtot_frac
+    qtot_frac <- fq_rapidly_perfused + fq_liver + fq_kidney + fq_fat + fq_slowly_perfused
+    ql <- fq_liver * qci / qtot_frac
+    qf <- fq_fat * qci / qtot_frac
+    qs <- fq_slowly_perfused * qci / qtot_frac
+    qk <- fq_kidney * qci / qtot_frac
+    qr <- fq_rapidly_perfused * qci / qtot_frac
     qc <- ql + qf + qs + qk + qr
 
-    vtot <- vlc + vluc + vfc + vsc + vrc + vkc
+    vtot <- vlc + vluc + fvol_fat + fvol_slowly_perfused + fvol_rapidly_perfused + fvol_kidney
     vl <- vlc * WT * (vtot_b / vtot)
     vlu <- vluc * WT * (vtot_b / vtot)
-    vf <- vfc * WT * (vtot_b / vtot)
-    vs <- vsc * WT * (vtot_b / vtot)
-    vr <- vrc * WT * (vtot_b / vtot)
-    vk <- vkc * WT * (vtot_b / vtot)
+    vf <- fvol_fat * WT * (vtot_b / vtot)
+    vs <- fvol_slowly_perfused * WT * (vtot_b / vtot)
+    vr <- fvol_rapidly_perfused * WT * (vtot_b / vtot)
+    vk <- fvol_kidney * WT * (vtot_b / vtot)
 
     vmax <- vmaxc * WT^e_wt_flow
     vmaxlu <- vmaxclu * WT^e_wt_flow

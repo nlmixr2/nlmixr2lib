@@ -60,7 +60,7 @@ Karakitsios_2024_ethambutol_human_fromRabbit_pbpk <- function() {
     # =====================================================================
     # 1. Serum layer: Table S11, the authors' human two-compartment model.
     # =====================================================================
-    lalag <- log(0.38)   ; label("Absorption lag time Tlag (h)")                   # Table S11 Tlag = 0.38 h (RSE 8.25%)
+    ltlag <- log(0.38)   ; label("Absorption lag time Tlag (h)")                   # Table S11 Tlag = 0.38 h (RSE 8.25%)
     lka   <- log(0.51)   ; label("Absorption rate constant ka (1/h)")              # Table S11 Ka = 0.51 1/h (RSE 23.7%)
     lcl   <- log(59.52)  ; label("Apparent clearance CL/F (L/h)")                  # Table S11 Cl = 59.52 L/h (RSE 24.5%)
     lvc   <- log(214.62) ; label("Apparent central volume V1/F (L)")               # Table S11 V1 = 214.62 L (RSE 23.6%)
@@ -88,7 +88,7 @@ Karakitsios_2024_ethambutol_human_fromRabbit_pbpk <- function() {
     # =====================================================================
     # 4. Drug- and species-related parameters (Tables S8 and S12).
     # =====================================================================
-    bp        <- fixed(1.04)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S8 ETH blood to plasma ratio = 1.04
+    bpr        <- fixed(1.04)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S8 ETH blood to plasma ratio = 1.04
     fu_plasma <- fixed(0.853) ; label("Fraction unbound in plasma fupls (unitless)")         # Table S8 ETH fu plasma = 0.853
     fu_ew     <- fixed(1)     ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S8 / Table S12 ETH fu EW = 1 (assumed)
     fu_iw     <- fixed(0.25)  ; label("Fraction unbound in lung intracellular water fuIW (fraction)")   # Table S8 / Table S12 ETH fu IW = 0.25 (from rabbits, equations 5-6)
@@ -118,7 +118,7 @@ Karakitsios_2024_ethambutol_human_fromRabbit_pbpk <- function() {
     d/dt(central) <- ka * depot - cl / vc * central -
       q / vc * central + q / vp * peripheral1
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
-    alag(depot) <- exp(lalag)
+    alag(depot) <- exp(ltlag)
 
     # 2. Ionisation (diprotic base; product form reproduces Table S8 fni).
     x_plasma <- (1 + 10^(pka1 - ph_plasma)) * (1 + 10^(pka2 - ph_plasma))
@@ -131,11 +131,11 @@ Karakitsios_2024_ethambutol_human_fromRabbit_pbpk <- function() {
     perm_cells <- exp(lperm_cells)
 
     # 3. Lung constants (instantaneous PB-EW equilibrium; PS in mL/h).
-    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bp)
+    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bpr)
     ps_cells <- perm_cells * sa_cells * 1e4
     v_ew_eff <- v_ew + v_pb / kewb
 
-    cblood <- central / vc * bp
+    cblood <- central / vc * bpr
     jcells <- ps_cells * (lung_ew * fni_ew - fu_iw * lung_iw * fni_iw)
 
     # 4. Healthy lung, equations (1) and (2). lung_ew holds the UNBOUND EW

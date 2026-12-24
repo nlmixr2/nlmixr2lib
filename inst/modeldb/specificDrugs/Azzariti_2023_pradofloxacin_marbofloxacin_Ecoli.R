@@ -92,7 +92,7 @@ Azzariti_2023_pradofloxacin_marbofloxacin_Ecoli <- function() {
     inoc <- fixed(5e5); label("Starting inoculum SLoad; experimental design input (CFU/mL)") # Methods 4.2: final inoculum of 5 x 10^5 CFU/mL
 
     # ---- Bacterial growth system (Table 1, E. coli) ------------------------
-    lkgrowth <- log(2.00); label("Growth rate constant kgrowthmax, constant from time 0 (1/h)") # Table 1: KGROWTHMAX = 2.00 1/h (CV 2.57%, 1.90-2.10); no alpha for E. coli (Results 2.3)
+    lkgrow <- log(2.00); label("Growth rate constant kgrowthmax, constant from time 0 (1/h)") # Table 1: KGROWTHMAX = 2.00 1/h (CV 2.57%, 1.90-2.10); no alpha for E. coli (Results 2.3)
     lkdeath <- fixed(log(0.179)); label("Natural death rate constant of S1, S2 and P (1/h)") # Table 1: KDEATH = 0.179 Fixed; Text S1 (fixed from Nielsen 2011)
     lbmax <- log(6.84e9); label("Maximum bacterial density Bmax (CFU/mL)") # Table 1: BMAX = 6.84 x 10^9 CFU/mL (CV 15.96%, 4.70e9-8.98e9)
     fsusc1 <- 0.99999998; label("Fraction F1 of the starting inoculum in the dominant susceptible subpopulation S1 (fraction)") # Table 4 footnote: F = 99.999998%; Results 2.3 rounds it to 0.99
@@ -131,7 +131,7 @@ Azzariti_2023_pradofloxacin_marbofloxacin_Ecoli <- function() {
     expSd <- 2.17; label("Exponential residual error SD on the natural-log viable count (unitless)") # Supplementary Table S5: 'Error term stdev (Ln domain)' = 2.17
   })
   model({
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
 

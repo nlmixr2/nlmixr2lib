@@ -235,7 +235,7 @@ He_2021_psoriasis_pasi90_mbma <- function() {
     # Supplementary Table S2, 'Asymptote of placebo effect (A)' = 6.32
     # (RSE 9.5%). Placebo plateau logit -10.2 + 6.32 = -3.88, a 2.0% PASI90 rate.
 
-    lkpbo <- log(0.259)
+    lkplacebo <- log(0.259)
     label("Log placebo-effect onset rate constant; paper: kpbo; back-transform 0.259 /week (1/week)")
     # Supplementary Table S2, 'Rate of onset of placebo effect (kpbo)' = 0.259
     # (RSE 7.4%).
@@ -393,7 +393,7 @@ He_2021_psoriasis_pasi90_mbma <- function() {
 
     # Equation 4: placebo component; the between-study effect scales the
     # onset rate inside the exponent.
-    kpbo <- exp(lkpbo + eta_study_lkpbo)
+    kpbo <- exp(lkplacebo + eta_study_lkpbo)
     e0 <- bsl_pbo + asym_pbo * wtAsym * (1 - exp(-kpbo * time))
 
     # Equation 5 with c = 1, one term per drug; a zero dose makes the drug's

@@ -137,7 +137,7 @@ Daryani_2016_fluorouracil_scaled_adult <- function() {
     e_study_exp23_kgrow <- fixed(0.102); label("Additive change in exponential growth rate for mouse experiments two and three (1/h)") # Table 1 theta_Kexp,m,2/3 = 0.102
     lkgrow_lin <- fixed(log(214000)); label("Linear tumor growth rate (1/h)") # Table 1 Klin,m = 214,000
     psi <- fixed(0.0936); label("Exponent switching tumor growth from exponential to linear (unitless)") # Table 1 Psi_m = 0.0936
-    lkmax <- fixed(log(0.658)); label("Maximum 5-FU kill rate of proliferating tumor cells (1/h)") # Table 1 Kmax,m = 0.658
+    lkkill <- fixed(log(0.658)); label("Maximum 5-FU kill rate of proliferating tumor cells (1/h)") # Table 1 Kmax,m = 0.658
     lec50 <- fixed(log(2.12)); label("Tumor ECF 5-FU concentration giving half-maximal kill rate (umol/L)") # Table 1 IC50,m = 2.12
     hill <- fixed(1.22); label("Hill coefficient of the kill-rate Emax model (unitless)") # Table 1 Hm = 1.22
     lktr <- fixed(log(0.946)); label("Transit rate constant through the damaged-cell compartments (1/h)") # Table 1 Kdel,m = 0.946
@@ -164,7 +164,7 @@ Daryani_2016_fluorouracil_scaled_adult <- function() {
 
     kgrow <- exp(lkgrow) + e_study_exp23_kgrow * STUDY_EXP23
     kgrow_lin <- exp(lkgrow_lin)
-    kmax <- exp(lkmax)
+    kmax <- exp(lkkill)
     ec50 <- exp(lec50)
     ktr <- exp(lktr)
 

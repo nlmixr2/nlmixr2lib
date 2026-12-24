@@ -73,7 +73,7 @@ Clewe_2015_rifampicin <- function() {
     # turnover); identical numbers also appear in Svensson 2016 Table 2.
     # =========================================================================
     lmtt    <- fixed(log(0.71))         ; label("Mean transit time (h)")                                                      # Clewe 2015 Table 1: MTT = 0.71 h FIX; carried from Smythe 2012
-    nn_fix  <- fixed(1)                 ; label("Number of transit compartments, integer-valued (unitless)")                                       # Clewe 2015 Table 1: N = 1 FIX; carried from Smythe 2012
+    ntr  <- fixed(1)                 ; label("Number of transit compartments, integer-valued (unitless)")                                       # Clewe 2015 Table 1: N = 1 FIX; carried from Smythe 2012
     lemax   <- fixed(log(1.04))         ; label("Maximal fractional increase in enzyme production rate (unitless)")                         # Clewe 2015 Table 1: EMAX = 1.04 FIX; carried from Smythe 2012
     lec50   <- fixed(log(0.0705))       ; label("Rifampicin plasma concentration producing half EMAX (mg/L)")                                # Clewe 2015 Table 1: EC50 = 0.0705 mg/L FIX; carried from Smythe 2012
     lkenz   <- fixed(log(0.0036))       ; label("First-order degradation rate of the enzyme pool (1/h)")                                    # Clewe 2015 Table 1: kENZ = 0.0036/h FIX; carried from Smythe 2012
@@ -146,7 +146,7 @@ Clewe_2015_rifampicin <- function() {
 
     # --- 3. Transit-compartment rate constant. Savic-Karlsson convention:
     #        ktr = (N + 1) / MTT. With N = 1, ktr = 2 / 0.71 = 2.817/h.
-    nn  <- nn_fix
+    nn  <- ntr
     ktr <- (nn + 1) / mtt
 
     # --- 4. Plasma concentration (mg/L) and effective clearance. The

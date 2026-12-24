@@ -102,7 +102,7 @@ Zhu_2024_borneol_human_pbpk <- function() {
     # Body weight. Enters ONLY the per-kilogram intrinsic-clearance terms
     # (Equations 14-16 multiply CLint,in vivo,u by W).
     # ------------------------------------------------------------------
-    BW <- fixed(70) ; label("Body weight (kg)")                                      # Table 1 column header 'Human (70 kg)'
+    bw <- fixed(70) ; label("Body weight (kg)")                                      # Table 1 column header 'Human (70 kg)'
 
     # ------------------------------------------------------------------
     # Organ volumes (mL) -- Table 1, human Volume column, transcribed
@@ -277,9 +277,9 @@ Zhu_2024_borneol_human_pbpk <- function() {
     #    organ clearances (Results 3.1.3: human liver 20.4, kidney 6.14,
     #    intestine 0.109 mL/min/kg).
     # ================================================================
-    elim_liver     <- CLintLiver     * 1e-3 * BW * fup * c_liver     / Kpliver
-    elim_kidney    <- CLintKidney    * 1e-3 * BW * fup * c_kidney    / Kpkidney
-    elim_intestine <- CLintIntestine * 1e-3 * BW * fup * c_intestine / Kpintestine
+    elim_liver     <- CLintLiver     * 1e-3 * bw * fup * c_liver     / Kpliver
+    elim_kidney    <- CLintKidney    * 1e-3 * bw * fup * c_kidney    / Kpkidney
+    elim_intestine <- CLintIntestine * 1e-3 * bw * fup * c_intestine / Kpintestine
 
     # ================================================================
     # 5. Perfusion-rate-limited, non-eliminating tissues (Equation 7).

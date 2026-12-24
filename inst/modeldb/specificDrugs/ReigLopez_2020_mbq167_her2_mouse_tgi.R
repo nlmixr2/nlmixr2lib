@@ -106,7 +106,7 @@ ReigLopez_2020_mbq167_her2_mouse_tgi <- function() {
     psi <- 0.7; label("Shape factor of the exponential-to-linear growth switch, Psi (unitless)") # Table 2 'Psi' = 0.7 (c)
     ldamageTransit <- log(0.39); label("Transit rate of damaged cells through the death chain, k1 (1/day)") # Table 2 'k1 (day-1)' = 0.39 (c)
     lic50 <- log(0.0187); label("Total plasma MBQ-167 concentration giving half of Kmax, IC50 (umol/L)") # Table 2 'IC50 (uM)' = 0.0187 (b)
-    lkmax <- log(0.3683); label("Maximum drug-induced kill rate of cycling cells, Kmax (1/day)") # Table 2 'Kmax (day-1)' = 0.3683 (b)
+    lkkill <- log(0.3683); label("Maximum drug-induced kill rate of cycling cells, Kmax (1/day)") # Table 2 'Kmax (day-1)' = 0.3683 (b)
     lhill <- log(0.5); label("Hill coefficient of the drug effect (unitless)") # Table 2 'H' = 0.5 (c)
 
     # No residual error is reported: Simcyp parameter estimation used weighted
@@ -120,7 +120,7 @@ ReigLopez_2020_mbq167_her2_mouse_tgi <- function() {
     tumorLinGrowth <- exp(ltumorLinGrowth)
     damageTransit <- exp(ldamageTransit)
     ic50 <- exp(lic50)
-    kmax <- exp(lkmax)
+    kmax <- exp(lkkill)
     hill <- exp(lhill)
 
     # Total plasma concentration (ng/mL) to umol/L; MW 338.414 g/mol (Table 1).

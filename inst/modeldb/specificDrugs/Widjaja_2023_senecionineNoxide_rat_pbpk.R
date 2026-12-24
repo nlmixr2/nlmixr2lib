@@ -274,7 +274,7 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # Physiological parameters -- Supplementary Table 1S / code block
     # 'Physiological parameters' (Brown et al. 1997)
     # =====================================================================
-    BW <- fixed(0.250)
+    bw <- fixed(0.250)
     label("Body weight of rat (kg)") # Table 1S, BW = 0.25
     VFc <- fixed(0.070)
     label("Fat tissue volume as fraction of body weight (unitless)") # Table 1S, VFc
@@ -391,12 +391,12 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # Scaling calculations (Supplementary Material code)
     # =====================================================================
     # ---- tissue volumes (L) ---------------------------------------------
-    VF <- VFc * BW
-    VL <- VLc * BW
-    VB <- VBc * BW
-    VK <- VKc * BW
-    VR <- VRc * BW
-    VS <- VSc * BW
+    VF <- VFc * bw
+    VL <- VLc * bw
+    VB <- VBc * bw
+    VK <- VKc * bw
+    VR <- VRc * bw
+    VS <- VSc * bw
     # ---- grams of liver per kg bw, used in the S9 Vmax scaling ----------
     L <- VLc * 1000
     # ---- blood flows (L/h) ----------------------------------------------
@@ -407,19 +407,19 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     QS <- QSc * QC
     # ---- scaled rate constants (umol/h, or L/h for first-order slopes) --
     # Gut microbiota: umol/h/g feces -> umol/h over the fecal mass.
-    VmaxLIM1 <- VmaxLIM1c * FBW * BW * 1000
+    VmaxLIM1 <- VmaxLIM1c * FBW * bw * 1000
     # Liver S9 first-order slopes: mL/min/mg -> L/h over the whole S9 pool.
-    Lslope <- Lslopec / 1000 * 60 * S9L * L * BW
-    Lslope2 <- Lslope2c / 1000 * 60 * S9L * L * BW
+    Lslope <- Lslopec / 1000 * 60 * S9L * L * bw
+    Lslope2 <- Lslope2c / 1000 * 60 * S9L * L * bw
     # Liver S9 capacity-limited Vmax: nmol/min/mg -> umol/h over the S9 pool.
-    VmaxLM2 <- VmaxLM2c / 1000 * 60 * S9L * L * BW
+    VmaxLM2 <- VmaxLM2c / 1000 * 60 * S9L * L * bw
 
     # =====================================================================
     # Concentrations (umol/L). CV* are venous-equilibrium concentrations
     # leaving each tissue (tissue concentration / partition coefficient).
     # Lumen concentrations use the fecal mass FBW*BW.
     # =====================================================================
-    CLI_seno <- li_seno / (FBW * BW)
+    CLI_seno <- li_seno / (FBW * bw)
     CL_seno <- liver_seno / VL
     CVL_seno <- CL_seno / PLseno
     CF_seno <- fat_seno / VF

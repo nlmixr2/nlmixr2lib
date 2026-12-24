@@ -76,7 +76,7 @@ Bartelink_2022_erlotinib_pbpk <- function() {
     label("Log10 octanol:water partition coefficient (unitless)") # Table 3: Log P 3.3 (Colclough 2021)
     pka <- fixed(5.5)
     label("Acid dissociation constant of the conjugate acid (unitless)") # Table 3: pKa 5.5
-    bp <- fixed(0.95)
+    bpr <- fixed(0.95)
     label("Blood-to-plasma concentration ratio (unitless)") # Table 3: B:P ratio 0.95 (van de Stadt 2021 PET data)
     kd <- fixed(2164)
     label("Equilibrium dissociation constant for wild-type EGFR (nM)") # Table 3: Kd EGFR 2164 nM (Joly-Tonetti 2021)
@@ -194,11 +194,11 @@ Bartelink_2022_erlotinib_pbpk <- function() {
     # ---- Tissue-to-blood ratios (Supplement S-II Eq 4) ----
     # pTBR = Fvasc/perf x (Kpu(1) + EGFR binding) x fu / B:P. The
     # perfusion coefficient applies to the tumor only.
-    kp_brain <- kpu_brain * fu / bp
-    kp_lung <- (kpu_lung + kpu_egfr_lung) * fu / bp
-    kp_spleen <- (kpu_spleen + kpu_egfr_spleen) * fu / bp
-    kp_kidney <- (kpu_kidney + kpu_egfr_kidney) * fu / bp
-    kp_bone <- kpu_bone * fu / bp
-    kp_tumor <- fperf_tumor * (kpu_tumor + kpu_egfr_tumor) * fu / bp
+    kp_brain <- kpu_brain * fu / bpr
+    kp_lung <- (kpu_lung + kpu_egfr_lung) * fu / bpr
+    kp_spleen <- (kpu_spleen + kpu_egfr_spleen) * fu / bpr
+    kp_kidney <- (kpu_kidney + kpu_egfr_kidney) * fu / bpr
+    kp_bone <- kpu_bone * fu / bpr
+    kp_tumor <- fperf_tumor * (kpu_tumor + kpu_egfr_tumor) * fu / bpr
   })
 }

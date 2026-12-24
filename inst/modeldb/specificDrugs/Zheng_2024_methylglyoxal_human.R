@@ -204,7 +204,7 @@ Zheng_2024_methylglyoxal_human <- function() {
     # Physiological parameters -- Supplementary Table S1 / human model code
     # (human reference values; Brown et al.)
     # =====================================================================
-    BW <- fixed(70)
+    bw <- fixed(70)
     label("Body weight (kg)") # Table S1, human BW = 70
 
     # ---- tissue volume fractions (unitless) -----------------------------
@@ -274,13 +274,13 @@ Zheng_2024_methylglyoxal_human <- function() {
     # Scaling calculations (human model code)
     # =====================================================================
     # ---- tissue volumes (L) ---------------------------------------------
-    VF <- VFc * BW
-    VL <- VLc * BW
-    VB <- VBc * BW
-    VR <- VRc * BW
-    VS <- VSc * BW
+    VF <- VFc * bw
+    VL <- VLc * bw
+    VB <- VBc * bw
+    VR <- VRc * bw
+    VS <- VSc * bw
     # ---- cardiac output and blood flows (L/h) ---------------------------
-    QC <- QCc * BW^0.74 # human QC = 15 * BW^0.74
+    QC <- QCc * bw^0.74 # human QC = 15 * BW^0.74
     QF <- QFc * QC
     QL <- QLc * QC
     QR <- QRc * QC

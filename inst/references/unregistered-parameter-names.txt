@@ -83,7 +83,6 @@ BRN
 BSA
 BSAP_0
 BTK_0
-BW
 BWrabbit
 BWrat
 BaselineHDLc
@@ -1056,9 +1055,7 @@ QGC
 QHC
 QIbfrac
 QIc
-QKC
 QLBC
-QLC
 QLc
 QMC
 QRC
@@ -1326,8 +1323,6 @@ VGDC
 VGc
 VHC
 VIc
-VKC
-VLC
 VLN
 VLS9
 VLc
@@ -2395,7 +2390,6 @@ bmi_nw
 bmvpgb
 bodyfat_ref_female
 bodyfat_ref_male
-bp
 bp1_drop
 bpV
 bp_aca
@@ -2729,7 +2723,6 @@ cnt_diameter
 cnt_length
 cnt_volume
 cnt_water_reabs_fraction
-co
 coExp
 coScale
 co_allom
@@ -4292,11 +4285,9 @@ fvRl
 fvRm
 fvRt
 fv_arterial
-fv_blood
 fv_body
 fv_body_fet
 fv_bone
-fv_brain
 fv_diaphragm
 fv_ent_cecum
 fv_ent_colon
@@ -4307,38 +4298,27 @@ fv_ent_ileum
 fv_ent_ileum_f
 fv_ent_jejunum
 fv_enterocytes
-fv_fat
 fv_fat_f
 fv_filtrate
 fv_gonad
 fv_gonad_f
 fv_gonads
-fv_gut
 fv_gut_vascular
 fv_heart
 fv_heart_f
-fv_kidney
 fv_kidney_plasma
 fv_kidney_tissue
 fv_kidney_tubule
 fv_large_intestine
-fv_liver
-fv_lung
 fv_mammary
-fv_muscle
-fv_plasma
 fv_plasma_fet
 fv_portal
 fv_rapid
-fv_rapidly_perfused
 fv_rbc
-fv_remainder
 fv_rich
 fv_rich_tot
-fv_skin
 fv_slow
 fv_slow_tot
-fv_slowly_perfused
 fv_small_intestine
 fv_spleen
 fv_stomach
@@ -7662,7 +7642,6 @@ lage_hinge_9oh
 lagtime
 lagtime_perpetrator
 lagtime_perpetrator2
-lalag
 lalag1
 lalag2
 lalag_adult
@@ -8101,7 +8080,6 @@ ld3
 ld4
 ld5
 ld50
-ld50_fdepot
 ld50_ffo
 ld50_frel
 ld50_ltr
@@ -9508,7 +9486,6 @@ lkgl
 lkgl_r
 lkgl_s
 lkgp
-lkgrowth
 lkgrowth1
 lkgs
 lkgs2
@@ -9735,7 +9712,6 @@ lkmat_3
 lkmat_anc
 lkmat_plt
 lkmat_rbc
-lkmax
 lkmaxKill_per_s
 lkmax_dexrazoxane
 lkmax_dox
@@ -9932,7 +9908,6 @@ lkpass_in
 lkpass_in_eltrombopag
 lkpass_out
 lkpass_out_eltrombopag
-lkpbo
 lkpbo_hba1c
 lkpbo_psa
 lkpbo_pso
@@ -11125,7 +11100,6 @@ lt_stop
 lt_switch
 lt_switch_desrpt
 ltab
-ltabs
 ltada
 ltarget0
 ltarget_exp
@@ -11222,7 +11196,6 @@ ltlag3
 ltlag3_f1
 ltlag3_f2
 ltm50
-ltm50_cl
 ltm50_cl_form_m1
 ltm50_cl_m1
 ltm50_kin_aag
@@ -11395,7 +11368,6 @@ lvblood
 lvbr
 lvbr1
 lvbr2
-lvbrain
 lvbv
 lvcCom
 lvcInt
@@ -12026,7 +11998,6 @@ ninoc
 nkp46_receptors
 nmax
 nn
-nn_fix
 nn_rtv
 noise_1a
 noise_1b
@@ -12391,7 +12362,6 @@ pma50_hce1
 pma50_renal
 pma_hill
 pma_ref
-pma_tm50
 pmage50
 pmage50_mat
 pmax
@@ -12643,7 +12613,6 @@ qf_neut
 qf_poorp
 qf_wellp
 qfat
-qfc
 qfrac_adipose
 qfrac_gut
 qfrac_kidney
@@ -12661,11 +12630,9 @@ qh_coef
 qh_per_kg075
 qhep
 qka
-qkc
 qkid
 qkidney_c1
 qkidney_c2
-qlc
 qliver
 qlung
 qlymph
@@ -12687,9 +12654,7 @@ qperf_lung
 qperf_spleen
 qr
 qrapid
-qrc
 qremainder
-qsc
 qsink
 qskin
 qslow
@@ -14026,7 +13991,6 @@ vent_alveolar
 vf_fat
 vf_kidney
 vfat
-vfc
 vfrac_tu_int_men
 vfrac_tu_int_net
 vfrac_tu_v_men
@@ -14062,7 +14026,6 @@ visc_int
 visc_slope
 visf
 vk
-vkc
 vkidPerKg
 vkidney
 vkidney_bw
@@ -14200,10 +14163,8 @@ vportal
 vqRatio
 vrapid
 vratio_blood
-vrc
 vremainder
 vrr
-vsc
 vskin
 vslow
 vspleen

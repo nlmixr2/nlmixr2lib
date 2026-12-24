@@ -93,7 +93,7 @@ Samant_2017_desipramine_pbpk <- function() {
 
   ini({
     # ===== Drug-specific parameters =====
-    bp <- fixed(1.03); label("Blood-to-plasma concentration ratio used in simulation (unitless)") # Table 1 'B/P ratio 1.03'; Methods: reverted to 1.03 after the Kp values were computed; mdb Drugs.RatioBloodPlasma = 1.03
+    bpr <- fixed(1.03); label("Blood-to-plasma concentration ratio used in simulation (unitless)") # Table 1 'B/P ratio 1.03'; Methods: reverted to 1.03 after the Kp values were computed; mdb Drugs.RatioBloodPlasma = 1.03
     fup <- fixed(0.178); label("Fraction unbound in plasma, adjusted (fraction)") # Supplementary Table, 'Fup' column, adults = 17.8 (GastroPlus adjusted fup; Table 1 unadjusted fu = 0.19)
     cl_kg <- fixed(508); label("Total plasma clearance per kg body weight (mL/h/kg)") # Supplementary Table, 34.5 years, Males, 'CL (mL/h/kg)' = 508
 
@@ -198,15 +198,15 @@ Samant_2017_desipramine_pbpk <- function() {
     # Renal: fu x GFR on the plasma leaving the kidney (Methods: 'renal
     # clearance was estimated as fu*GFR'). In blood-flow terms the
     # intrinsic renal clearance is fup * GFR / BP.
-    clint_renal <- fup * gfr * 3.6 / bp
-    cl_renal_plasma <- bp * q_kidney * clint_renal / (q_kidney + clint_renal)
+    clint_renal <- fup * gfr * 3.6 / bpr
+    cl_renal_plasma <- bpr * q_kidney * clint_renal / (q_kidney + clint_renal)
     # Hepatic: the total plasma clearance is taken from the paper's
     # Supplementary Table (cl_kg, mL/h/kg) and the renal share removed; the
     # remaining blood clearance is inverted through the well-stirred liver
     # model to the intrinsic clearance acting on liver venous blood. This
     # needs cl_hepatic_blood < q_liver.
     cl_total_plasma <- cl_kg / 1000 * wt
-    cl_hepatic_blood <- (cl_total_plasma - cl_renal_plasma) / bp
+    cl_hepatic_blood <- (cl_total_plasma - cl_renal_plasma) / bpr
     clint_hepatic <- q_liver * cl_hepatic_blood / (q_liver - cl_hepatic_blood)
 
     # ===== Concentrations (mg/L) =====
@@ -214,19 +214,19 @@ Samant_2017_desipramine_pbpk <- function() {
     c_venous <- venous / v_venous
     # Blood leaving a perfusion-limited tissue: c_tissue / Kp is the plasma
     # concentration, times BP for whole blood.
-    cb_lung <- lung / v_lung / kp_lung * bp
-    cb_adipose <- adipose / v_adipose / kp_adipose * bp
-    cb_muscle <- muscle / v_muscle / kp_muscle * bp
-    cb_liver <- liver / v_liver / kp_liver * bp
-    cb_spleen <- spleen / v_spleen / kp_spleen * bp
-    cb_heart <- heart / v_heart / kp_heart * bp
-    cb_brain <- brain / v_brain / kp_brain * bp
-    cb_kidney <- kidney / v_kidney / kp_kidney * bp
-    cb_skin <- skin / v_skin / kp_skin * bp
-    cb_reproductive_organs <- reproductive_organs / v_reproductive_organs / kp_reproductive_organs * bp
-    cb_red_marrow <- red_marrow / v_red_marrow / kp_red_marrow * bp
-    cb_yellow_marrow <- yellow_marrow / v_yellow_marrow / kp_yellow_marrow * bp
-    cb_other <- other / v_other / kp_other * bp
+    cb_lung <- lung / v_lung / kp_lung * bpr
+    cb_adipose <- adipose / v_adipose / kp_adipose * bpr
+    cb_muscle <- muscle / v_muscle / kp_muscle * bpr
+    cb_liver <- liver / v_liver / kp_liver * bpr
+    cb_spleen <- spleen / v_spleen / kp_spleen * bpr
+    cb_heart <- heart / v_heart / kp_heart * bpr
+    cb_brain <- brain / v_brain / kp_brain * bpr
+    cb_kidney <- kidney / v_kidney / kp_kidney * bpr
+    cb_skin <- skin / v_skin / kp_skin * bpr
+    cb_reproductive_organs <- reproductive_organs / v_reproductive_organs / kp_reproductive_organs * bpr
+    cb_red_marrow <- red_marrow / v_red_marrow / kp_red_marrow * bpr
+    cb_yellow_marrow <- yellow_marrow / v_yellow_marrow / kp_yellow_marrow * bpr
+    cb_other <- other / v_other / kp_other * bpr
 
     # ===== Mass balance (mg/h) =====
     d/dt(venous) <- q_adipose * cb_adipose + q_muscle * cb_muscle +
@@ -257,6 +257,6 @@ Samant_2017_desipramine_pbpk <- function() {
     # ===== Observation =====
     # Venous plasma concentration (GastroPlus 'Venous Return' plasma),
     # mg/L x 1000 = ng/mL.
-    Cc <- c_venous / bp * 1000
+    Cc <- c_venous / bpr * 1000
   })
 }

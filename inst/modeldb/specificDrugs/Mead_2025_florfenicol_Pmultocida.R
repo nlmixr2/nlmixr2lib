@@ -120,7 +120,7 @@ Mead_2025_florfenicol_Pmultocida <- function() {
 
   ini({
     # --- Bacterial growth system (Mead 2025 Table 3, typical values) ---
-    lkgrowth <- log(2.140)
+    lkgrow <- log(2.140)
     label("Log maximal growth rate constant of susceptible bacteria kgrowth (1/h)") # Table 3: Kgrowth = 2.140 1/h (bootstrap median 2.132, 95% CI 1.936-2.620)
     lkdeath <- fixed(log(0.179))
     label("Log natural death rate constant, both bacterial states kdeath (1/h)") # Table 3: Kdeath = 0.179 1/h (fixed; Appendix B ref 67)
@@ -157,7 +157,7 @@ Mead_2025_florfenicol_Pmultocida <- function() {
   })
 
   model({
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     emax <- exp(lemax)

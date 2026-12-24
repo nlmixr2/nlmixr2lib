@@ -114,7 +114,7 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     # --- Physico-chemical and absorption (Table 1, beef cattle) ----------
     lka      <- fixed(log(0.012)) ; label("First-order gut absorption rate constant ka (1/h)")              # Table 1 cattle ka = 0.012, 'Fitted'
     fa       <- fixed(0.954)      ; label("Fraction of ingested PFOS absorbed from gut lumen (unitless)")    # Table 1 cattle Fa = 0.954, 'Fitted'
-    bp       <- fixed(0.45)       ; label("Blood-to-plasma concentration ratio BP (unitless)")              # Table 1 cattle BP = 0.45 (Ehresman et al. 2007)
+    bpr       <- fixed(0.45)       ; label("Blood-to-plasma concentration ratio BP (unitless)")              # Table 1 cattle BP = 0.45 (Ehresman et al. 2007)
     fup      <- fixed(0.006)      ; label("Fraction unbound in plasma fup (unitless)")                      # Table 1 cattle fup = 0.006 (Lobell and Sivarajah 2003)
     clrenal  <- fixed(0.13)       ; label("Glomerular filtration clearance per body weight (L/h/kg)")       # Table 1 cattle CLrenal = 0.13 (Murayama et al. 2014)
     jmax     <- fixed(4163)       ; label("Maximal tubular reabsorption rate at 70 kg Jmaxinvivo (mg/h)")   # Table 1 cattle Jmaxinvivo = 4163, 'Fitted'
@@ -132,17 +132,17 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     lkp_lung    <- fixed(log(0.21)) ; label("Lung:plasma partition coefficient Klung (unitless)")           # Table 1 cattle Klung = 0.21 (Rodgers and Rowland 2006)
 
     # --- Physiological fractions (Table S2, beef cattle) -----------------
-    co       <- fixed(6.82)   ; label("Cardiac output per body weight (L/h/kg)")                 # Table S2 cattle CO = 6.82 (Dorne et al. 2023)
-    fv_blood   <- fixed(0.0440) ; label("Blood volume, fraction of body weight (fraction)")      # Table S2 cattle Vblood = 4.40 %BW
+    qc       <- fixed(6.82)   ; label("Cardiac output per body weight (L/h/kg)")                 # Table S2 cattle CO = 6.82 (Dorne et al. 2023)
+    fvol_blood   <- fixed(0.0440) ; label("Blood volume, fraction of body weight (fraction)")      # Table S2 cattle Vblood = 4.40 %BW
     fv_adipose <- fixed(0.2125) ; label("Adipose volume, fraction of body weight (fraction)")    # Table S2 cattle Vadipose = 21.25 %BW
-    fv_brain   <- fixed(0.0012) ; label("Brain volume, fraction of body weight (fraction)")      # Table S2 cattle Vbrain = 0.12 %BW
+    fvol_brain   <- fixed(0.0012) ; label("Brain volume, fraction of body weight (fraction)")      # Table S2 cattle Vbrain = 0.12 %BW
     fv_bone    <- fixed(0.1478) ; label("Bone volume, fraction of body weight (fraction)")       # Table S2 cattle Vbone = 14.78 %BW
     fv_heart   <- fixed(0.0046) ; label("Heart volume, fraction of body weight (fraction)")      # Table S2 cattle Vheart = 0.46 %BW
-    fv_gut     <- fixed(0.0196) ; label("Gut volume, fraction of body weight (fraction)")        # Table S2 cattle Vgut = 1.96 %BW
-    fv_kidney  <- fixed(0.0028) ; label("Kidney volume, fraction of body weight (fraction)")     # Table S2 cattle Vkidney = 0.28 %BW
-    fv_liver   <- fixed(0.0150) ; label("Liver volume, fraction of body weight (fraction)")      # Table S2 cattle Vliver = 1.50 %BW
-    fv_lung    <- fixed(0.0096) ; label("Lung volume, fraction of body weight (fraction)")       # Table S2 cattle Vlung = 0.96 %BW
-    fv_muscle  <- fixed(0.5429) ; label("Muscle volume, fraction of body weight (fraction)")     # Table S2 cattle Vmuscle = 54.29 %BW
+    fvol_gut     <- fixed(0.0196) ; label("Gut volume, fraction of body weight (fraction)")        # Table S2 cattle Vgut = 1.96 %BW
+    fvol_kidney  <- fixed(0.0028) ; label("Kidney volume, fraction of body weight (fraction)")     # Table S2 cattle Vkidney = 0.28 %BW
+    fvol_liver   <- fixed(0.0150) ; label("Liver volume, fraction of body weight (fraction)")      # Table S2 cattle Vliver = 1.50 %BW
+    fvol_lung    <- fixed(0.0096) ; label("Lung volume, fraction of body weight (fraction)")       # Table S2 cattle Vlung = 0.96 %BW
+    fvol_muscle  <- fixed(0.5429) ; label("Muscle volume, fraction of body weight (fraction)")     # Table S2 cattle Vmuscle = 54.29 %BW
     fq_adipose <- fixed(0.0928) ; label("Adipose blood flow, fraction of cardiac output (fraction)")   # Table S2 cattle Qadipose = 9.28 %CO
     fq_bone    <- fixed(0.0409) ; label("Bone blood flow, fraction of cardiac output (fraction)")      # Table S2 cattle Qbone = 4.09 %CO
     fq_brain   <- fixed(0.0123) ; label("Brain blood flow, fraction of cardiac output (fraction)")     # Table S2 cattle Qbrain = 1.23 %CO
@@ -188,17 +188,17 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
       exp(-gkU * tday / gd^(gd / (1 - gd))))^(1 / (1 - gd))
 
     # Volumes (L) and flows (L/h) scaled to the current body weight.
-    vblood   <- fv_blood * bw
+    vblood   <- fvol_blood * bw
     vadipose <- fv_adipose * bw
-    vbrain   <- fv_brain * bw
+    vbrain   <- fvol_brain * bw
     vbone    <- fv_bone * bw
     vheart   <- fv_heart * bw
-    vgut     <- fv_gut * bw
-    vkidney  <- fv_kidney * bw
-    vliver   <- fv_liver * bw
-    vlung    <- fv_lung * bw
-    vmuscle  <- fv_muscle * bw
-    qc       <- co * bw
+    vgut     <- fvol_gut * bw
+    vkidney  <- fvol_kidney * bw
+    vliver   <- fvol_liver * bw
+    vlung    <- fvol_lung * bw
+    vmuscle  <- fvol_muscle * bw
+    qc       <- qc * bw
     qadipose <- fq_adipose * qc
     qbone    <- fq_bone * qc
     qbrain   <- fq_brain * qc
@@ -215,15 +215,15 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     # (Table S1). The urine-reservoir concentration uses the reservoir volume
     # = one hour of urine production (Table S1, timestep = 1 h).
     cart     <- central / vblood
-    cvliver  <- (liver / vliver) / kliver * bp
-    cvgut    <- (gut / vgut) / kgut * bp
-    cvkidney <- (kidney / vkidney) / kkidney * bp
-    cvadipose <- (adipose / vadipose) / kadipose * bp
-    cvbone   <- (bone / vbone) / kbone * bp
-    cvbrain  <- (brain / vbrain) / kbrain * bp
-    cvheart  <- (heart / vheart) / kheart * bp
-    cvlung   <- (lung / vlung) / klung * bp
-    cvmuscle <- (muscle / vmuscle) / kmuscle * bp
+    cvliver  <- (liver / vliver) / kliver * bpr
+    cvgut    <- (gut / vgut) / kgut * bpr
+    cvkidney <- (kidney / vkidney) / kkidney * bpr
+    cvadipose <- (adipose / vadipose) / kadipose * bpr
+    cvbone   <- (bone / vbone) / kbone * bpr
+    cvbrain  <- (brain / vbrain) / kbrain * bpr
+    cvheart  <- (heart / vheart) / kheart * bpr
+    cvlung   <- (lung / vlung) / klung * bpr
+    cvmuscle <- (muscle / vmuscle) / kmuscle * bpr
 
     # Venous return to the blood pool (Table S1). Gut drains through the
     # liver, so the liver term carries (qliver + qgut). cv is the mixed venous
@@ -256,14 +256,14 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     d/dt(heart)   <- qheart * (cart - cvheart)
     d/dt(lung)    <- qlung * (cart - cvlung)
     d/dt(muscle)  <- qmuscle * (cart - cvmuscle)
-    d/dt(kidney)  <- qkidney * (cart - cvkidney) - clrenal * bw * (cv / bp) * fup + reabs
-    d/dt(urine)   <- clrenal * bw * (cv / bp) * fup - reabs - curine * qurine
+    d/dt(kidney)  <- qkidney * (cart - cvkidney) - clrenal * bw * (cv / bpr) * fup + reabs
+    d/dt(urine)   <- clrenal * bw * (cv / bpr) * fup - reabs - curine * qurine
     d/dt(urineex) <- curine * qurine
     d/dt(central) <- venousret - qsum * cart
 
     # Outputs. Cc is plasma concentration (blood pool concentration / BP);
     # Cblood is whole-blood concentration (matches blood-matrix observations).
-    Cc      <- cart / bp
+    Cc      <- cart / bpr
     Cblood  <- cart
     Cliver  <- liver / vliver
     Ckidney <- kidney / vkidney

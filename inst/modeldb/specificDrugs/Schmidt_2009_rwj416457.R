@@ -95,7 +95,7 @@ Schmidt_2009_rwj416457 <- function() {
     # 'Mathematical modeling', Eqs 1-3).
     # =================================================================
     lks   <- log(1.19);   label("Log growth-rate constant ks (1/h)")                    # Table 1: ks = 1.19 +/- 0.061
-    lkmax <- log(1.65);   label("Log maximum drug-induced kill-rate constant kmax (1/h)") # Table 1: kmax = 1.65 +/- 0.065
+    lkkill <- log(1.65);   label("Log maximum drug-induced kill-rate constant kmax (1/h)") # Table 1: kmax = 1.65 +/- 0.065
 
     # EC50 is the only structural parameter that differs between the two
     # oxazolidinones in the joint fit; this file carries the RWJ-416457 value.
@@ -173,7 +173,7 @@ Schmidt_2009_rwj416457 <- function() {
   model({
     # ---- Back-transform structural parameters from the log scale ----
     ks    <- exp(lks   + etalks)
-    kmax  <- exp(lkmax)
+    kmax  <- exp(lkkill)
     ec50  <- exp(lec50)
     nmax  <- exp(lnmax + etalnmax)
     dgs   <- exp(ldgs  + etaldgs)

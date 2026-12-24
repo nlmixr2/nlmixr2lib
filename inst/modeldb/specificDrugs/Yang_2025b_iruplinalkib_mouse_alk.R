@@ -76,7 +76,7 @@ Yang_2025b_iruplinalkib_mouse_alk <- function() {
     ltumorExpGrowth <- log(0.006515); label("First-order (exponential-phase) tumor growth rate lambda0 (1/h)")  # Table 1 ALK: lambda0 = 0.006515 1/h (RSE 8.4%)
     ltumorLinGrowth <- log(3.17); label("Zero-order (linear-phase) tumor growth rate lambda1 (mm^3/h)")        # Table 1 ALK: lambda1 = 3.17 mm3/h (RSE 2.9%)
     psi <- fixed(20); label("Exponential-to-linear growth switch sharpness psi (unitless)")                    # Table 1 ALK: psi = 20 (FIX)
-    lkmax <- log(0.092); label("Maximal tumor cell killing rate Kmax (1/h)")                                 # Table 1 ALK: Kmax = 0.092 1/h (RSE 37.8%)
+    lkkill <- log(0.092); label("Maximal tumor cell killing rate Kmax (1/h)")                                 # Table 1 ALK: Kmax = 0.092 1/h (RSE 37.8%)
     lkc50 <- log(1674); label("Plasma concentration giving half of Kmax, KC50 (ng/mL)")                       # Table 1 ALK: KC50 = 1674 ng/mL (RSE 42.7%)
     ldamageTransit <- log(0.0524); label("Damaged-cell transit rate constant k1 (1/h)")                        # Table 1 ALK: K1 = 0.0524 1/h (RSE 46.5%)
     lrbase_tumor <- log(200); label("Tumor volume at the start of the model time axis E0 (mm^3)")             # Table 1 ALK: E0 = 200 mm3 (RSE 6.8%)
@@ -100,7 +100,7 @@ Yang_2025b_iruplinalkib_mouse_alk <- function() {
 
     tumorExpGrowth <- exp(ltumorExpGrowth)
     tumorLinGrowth <- exp(ltumorLinGrowth)
-    kmax <- exp(lkmax)
+    kmax <- exp(lkkill)
     kc50 <- exp(lkc50)
     damageTransit <- exp(ldamageTransit)
     rbase_tumor <- exp(lrbase_tumor)

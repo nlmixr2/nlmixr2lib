@@ -239,18 +239,18 @@ Echterhof_2026_phage_rat_pbpk <- function() {
 
     # Organ volume as a fraction of body weight (unitless). Carcass closes the
     # balance against 1, so no F_V_Crs row is needed.
-    fv_lung             <- fixed(0.005)   ; label("Lung volume as a fraction of body weight (unitless)")            # Table S3 F V_Lun, Rat
-    fv_brain            <- fixed(0.00057)   ; label("Brain volume as a fraction of body weight (unitless)")           # Table S3 F V_Brn, Rat
-    fv_liver            <- fixed(0.0366)   ; label("Liver volume as a fraction of body weight (unitless)")           # Table S3 F V_Lvr, Rat
+    fvol_lung             <- fixed(0.005)   ; label("Lung volume as a fraction of body weight (unitless)")            # Table S3 F V_Lun, Rat
+    fvol_brain            <- fixed(0.00057)   ; label("Brain volume as a fraction of body weight (unitless)")           # Table S3 F V_Brn, Rat
+    fvol_liver            <- fixed(0.0366)   ; label("Liver volume as a fraction of body weight (unitless)")           # Table S3 F V_Lvr, Rat
     fv_spleen           <- fixed(0.002)    ; label("Spleen volume as a fraction of body weight (unitless)")          # Table S3 F V_Spn, Rat (row captioned "Fraction of BW as Lung" -- a copy-paste label error; the row is spleen, see Errata)
     fv_small_intestine  <- fixed(0.014)   ; label("Small-intestine volume as a fraction of body weight (unitless)") # Table S3 F V_SI, Rat
     fv_large_intestine  <- fixed(0.0084)   ; label("Large-intestine volume as a fraction of body weight (unitless)") # Table S3 F V_LI, Rat
-    fv_kidney           <- fixed(0.0073)   ; label("Kidney volume as a fraction of body weight (unitless)")          # Table S3 F V_Kid, Rat
-    fv_muscle           <- fixed(0.4043)    ; label("Muscle volume as a fraction of body weight (unitless)")          # Table S3 F V_Msc, Rat
-    fv_skin             <- fixed(0.1903)   ; label("Skin volume as a fraction of body weight (unitless)")            # Table S3 F V_Ski, Rat
+    fvol_kidney           <- fixed(0.0073)   ; label("Kidney volume as a fraction of body weight (unitless)")          # Table S3 F V_Kid, Rat
+    fvol_muscle           <- fixed(0.4043)    ; label("Muscle volume as a fraction of body weight (unitless)")          # Table S3 F V_Msc, Rat
+    fvol_skin             <- fixed(0.1903)   ; label("Skin volume as a fraction of body weight (unitless)")            # Table S3 F V_Ski, Rat
     fv_bone             <- fixed(0.02)     ; label("Bone volume as a fraction of body weight (unitless)")            # Table S3 F V_Mar, Rat
     fv_stomach          <- fixed(0.0046)    ; label("Stomach volume as a fraction of body weight (unitless)")         # Table S3 Fr_V_Sto, Rat
-    fv_blood            <- fixed(0.074) ; label("Blood volume as a fraction of body weight (unitless)")           # Table S3 F V_Pla, Rat
+    fvol_blood            <- fixed(0.074) ; label("Blood volume as a fraction of body weight (unitless)")           # Table S3 F V_Pla, Rat
 
     # Vascular (capillary blood) fraction of each organ's volume (unitless).
     bv_lung             <- fixed(0.36)   ; label("Vascular fraction of lung volume (unitless)")             # Table S3 F V_Lun_Bld, Rat
@@ -376,18 +376,18 @@ Echterhof_2026_phage_rat_pbpk <- function() {
     # ================================================================
     # 2. Organ volumes (mL). Carcass closes the volume balance.
     # ================================================================
-    v_lung             <- fv_lung             * WT * 1000
-    v_brain            <- fv_brain            * WT * 1000
-    v_liver            <- fv_liver            * WT * 1000
+    v_lung             <- fvol_lung             * WT * 1000
+    v_brain            <- fvol_brain            * WT * 1000
+    v_liver            <- fvol_liver            * WT * 1000
     v_spleen           <- fv_spleen           * WT * 1000
     v_small_intestine  <- fv_small_intestine  * WT * 1000
     v_large_intestine  <- fv_large_intestine  * WT * 1000
-    v_kidney           <- fv_kidney           * WT * 1000
-    v_muscle           <- fv_muscle           * WT * 1000
-    v_skin             <- fv_skin             * WT * 1000
+    v_kidney           <- fvol_kidney           * WT * 1000
+    v_muscle           <- fvol_muscle           * WT * 1000
+    v_skin             <- fvol_skin             * WT * 1000
     v_bone             <- fv_bone             * WT * 1000
     v_stomach          <- fv_stomach          * WT * 1000
-    v_blood            <- fv_blood            * WT * 1000
+    v_blood            <- fvol_blood            * WT * 1000
 
     v_remainder <- WT * 1000 - v_lung - v_brain - v_liver - v_spleen -
       v_small_intestine - v_large_intestine - v_kidney - v_muscle -

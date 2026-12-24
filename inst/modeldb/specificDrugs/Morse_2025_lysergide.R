@@ -70,7 +70,7 @@ Morse_2025_lysergide <- function() {
     # Structural PK parameters (Table 1); CL/F and V1/F standardised to 70 kg.
     lcl <- log(7.78); label("Apparent elimination clearance CL/F for a 70 kg adult (L/h)") # Table 1: CL = 7.78 L/h/70 kg (95% CI 6.75, 8.77)
     lvc <- log(32.9); label("Apparent central volume of distribution V1/F for a 70 kg adult (L)") # Table 1: V1 = 32.9 L/70 kg (95% CI 30.1, 36.0)
-    ltabs <- log(0.47); label("First-order absorption half-life T1/2 ABS (h)") # Table 1: T_ABS = 0.47 h (95% CI 0.36, 0.57); Methods defines T1/2 ABS
+    lthalf_abs <- log(0.47); label("First-order absorption half-life T1/2 ABS (h)") # Table 1: T_ABS = 0.47 h (95% CI 0.36, 0.57); Methods defines T1/2 ABS
 
     # Theory-based allometric exponents (Methods Eq. 1)
     e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)") # Methods Eq. 1: theory-based exponent fixed at 3/4
@@ -79,7 +79,7 @@ Morse_2025_lysergide <- function() {
     # Population parameter variability (Table 1; Methods: PPV = sqrt(omega^2), so omega^2 = PPV^2)
     etalcl ~ 0.1369 # Table 1: CL PPV = 0.37 -> 0.37^2 = 0.1369
     etalvc ~ 0.1089 # Table 1: V1 PPV = 0.33 -> 0.33^2 = 0.1089
-    etaltabs ~ 0.1521 # Table 1: T_ABS PPV = 0.39 -> 0.39^2 = 0.1521
+    etalthalf_abs ~ 0.1521 # Table 1: T_ABS PPV = 0.39 -> 0.39^2 = 0.1521
     etaRUV ~ 0.0256 # Table 1: RUV PPV = 0.16 -> 0.16^2 = 0.0256 (Eq. 6 eta on residual SD)
 
     # Combined residual error (Table 1, Eqs. 6-7)
@@ -95,7 +95,7 @@ Morse_2025_lysergide <- function() {
     # 2. Individual PK parameters (Eq. 5)
     cl <- exp(lcl + etalcl) * fsize_cl
     vc <- exp(lvc + etalvc) * fsize_vc
-    tabs <- exp(ltabs + etaltabs)
+    tabs <- exp(lthalf_abs + etalthalf_abs)
     ka <- log(2) / tabs
 
     # 3. Micro-constants

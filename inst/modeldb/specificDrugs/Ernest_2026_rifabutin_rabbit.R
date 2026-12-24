@@ -38,7 +38,7 @@ Ernest_2026_rifabutin_rabbit <- function() {
     lvc <- log(13.48); label("Central volume of distribution Vc/F (L)") # Supp Table 6: Vc 13.48 (39)
     lq <- log(8.44); label("Intercompartmental clearance Q/F (L/h)") # Supp Table 6: Q 8.44 (14.9)
     lvp <- log(194.4); label("Peripheral volume of distribution Vp/F (L)") # Supp Table 6: Vp 194.4 (25)
-    lalag <- log(0.328); label("Absorption lag time (h)") # Supp Table 6: ALAG 0.328 (10.7)
+    ltlag <- log(0.328); label("Absorption lag time (h)") # Supp Table 6: ALAG 0.328 (10.7)
 
     lke0_lung <- log(0.154); label("Plasma-to-uninvolved-lung equilibration rate (1/h)") # Supp Table 6: Lung Kpl 0.154 (37)
     lkp_lung <- log(29.0); label("Uninvolved-lung:plasma partition coefficient (unitless)") # Supp Table 6: Lung PC 29.0 (18)
@@ -49,7 +49,7 @@ Ernest_2026_rifabutin_rabbit <- function() {
 
     lfdepot <- fixed(log(1)); label("Bioavailability F (unitless)") # Supp Table 6 footnote: F fixed to 1
     etalcl ~ 0.051548 # Supp Table 6: CL IIV 23.0% CV
-    etalalag ~ 0.083445 # Supp Table 6: ALAG IIV 29.5% CV
+    etaltlag ~ 0.083445 # Supp Table 6: ALAG IIV 29.5% CV
     etalfdepot ~ 0.043558 # Supp Table 6: F IIV 21.1% CV
 
     propSd <- 0.220; label("Plasma proportional residual error (fraction)") # Supp Table 6: Prop Error 22.0%
@@ -74,7 +74,7 @@ Ernest_2026_rifabutin_rabbit <- function() {
     kel <- cl / vc
     k12 <- q / vc
     k21 <- q / vp
-    alag(depot) <- exp(lalag + etalalag)
+    alag(depot) <- exp(ltlag + etaltlag)
     f(depot) <- exp(lfdepot + etalfdepot)
 
     d/dt(depot) <- -ka * depot

@@ -495,7 +495,7 @@ con_cohort <- data.frame(
   PDL1_TUM_POS = as.integer(con_pdl1 == "pos"),
   PDL1_TUM_MISSING = as.integer(con_pdl1 == "unk"),
   TUM_BRAF_MUT = con_braf,
-  etalkgrowth = con_e3[, 1], etalkdeath = con_e3[, 2], etalogitfresp = con_e3[, 3]
+  etalkgrow = con_e3[, 1], etalkdeath = con_e3[, 2], etalogitfresp = con_e3[, 3]
 )
 con_cohort_ev <- rxode2::et(seq(0, 24 * 7, by = 7)) |>
   rxode2::et(amt = 0, cmt = "growth", time = 0) |>

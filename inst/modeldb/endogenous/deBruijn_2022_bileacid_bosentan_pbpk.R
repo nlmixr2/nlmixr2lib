@@ -234,7 +234,7 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     # fractions of body weight and of cardiac output (Brown et al. 1997;
     # gall bladder Van Erpecum et al. 1992). All fixed.
     # =====================================================================
-    BW <- fixed(70)
+    bw <- fixed(70)
     label("Body weight (kg)") # Suppl. II, BW = 70 {Kg}
     VFc <- fixed(0.214)
     label("Fat tissue volume fraction of BW (unitless)") # Suppl. II, VFc
@@ -384,15 +384,15 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     # et al. 1997). Bosentan / metabolite lump intestine into rapidly
     # perfused and gall bladder + lumen into slowly perfused (Suppl. II).
     # =====================================================================
-    VF <- VFc * BW
-    VL <- VLc * BW
-    VR <- VRc * BW
-    VS <- VSc * BW
-    VB <- VBc * BW
-    VI <- VIc * BW
-    VLu <- VLuc * BW
+    VF <- VFc * bw
+    VL <- VLc * bw
+    VR <- VRc * bw
+    VS <- VSc * bw
+    VB <- VBc * bw
+    VI <- VIc * bw
+    VLu <- VLuc * bw
 
-    QC <- 15 * BW^0.74
+    QC <- 15 * bw^0.74
     QF <- QFc * QC
     QL <- QLc * QC
     QS <- QSc * QC
@@ -400,8 +400,8 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     QI <- QIc * QC
 
     # bosentan / metabolite lumped tissue groups
-    VRbos <- (VRc + VIc) * BW
-    VSbos <- (VSc + VGc + VLuc) * BW
+    VRbos <- (VRc + VIc) * bw
+    VSbos <- (VSc + VGc + VLuc) * bw
     QRbos <- (QRc + QIc) * QC
 
     # =====================================================================
@@ -431,7 +431,7 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     CBfs <- CBfs0 * sens # fasting plasma GCDCA (umol/L)
     Gdose <- Gdose0 * sens # gall-bladder GCDCA content at start (umol)
 
-    WL <- liverGPerKg * BW # liver weight (g)
+    WL <- liverGPerKg * bw # liver weight (g)
     # scaling factor (mg BSEP/entire liver); 60 min/h, 1e-9 pg->mg (Suppl. II Eq. 2)
     SF <- aBSEP * MWBSEP * Hep * WL * 60 * 1e-9
     VmaxBSEP <- VmaxBSEPc * SF # umol/h/entire liver

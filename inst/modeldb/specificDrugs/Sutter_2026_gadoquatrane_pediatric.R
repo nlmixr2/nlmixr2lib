@@ -82,7 +82,7 @@ Sutter_2026_gadoquatrane_pediatric <- function() {
     lq <- log(2.63); label("Intercompartmental clearance Q2 at the adult median LBM (L/h)") # Table 1 pediatric: TVQ2 = 2.63 L/h
     lvp <- log(3.46); label("Peripheral volume V2 at the adult median LBM (L)") # Table 1 pediatric: TVV2 = 3.46 L
 
-    ltm50_cl <- log(462); label("Postmenstrual age at 50% of mature CL, TM50 (day)") # Table 1 pediatric: TM50 = 462 PMA days
+    ltmat50 <- log(462); label("Postmenstrual age at 50% of mature CL, TM50 (day)") # Table 1 pediatric: TM50 = 462 PMA days
     hill_cl <- 1.34; label("Hill coefficient of the CL maturation function (unitless)") # Table 1 pediatric: Hill = 1.34
 
     e_lbm_cl <- 0.656; label("Power exponent of LBM on CL and Q2 (unitless)") # Table 1 pediatric: 'LBM on CL/Q2' = 0.656
@@ -95,7 +95,7 @@ Sutter_2026_gadoquatrane_pediatric <- function() {
   })
   model({
     lbm_ratio <- LBM / 51.0
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     fmat_cl <- PAGE^hill_cl / (PAGE^hill_cl + tm50_cl^hill_cl)
 
     cl <- exp(lcl + etalcl) * lbm_ratio^e_lbm_cl * fmat_cl

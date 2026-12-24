@@ -124,7 +124,7 @@ Choi_2024_cd123nkce_human <- function() {
     label("Power exponent of non-blood CD123 versus blood CD123 at baseline (unitless)") # Table 1 AML: beta = 0.21 (footnote n: estimated in NHP)
 
     # Synapse-driven killing (Table 1 AML; from the in vitro model)
-    lkmax <- fixed(log(0.332))
+    lkkill <- fixed(log(0.332))
     label("Maximal CD123+ cell killing rate constant of the synapse (1/h)") # Table 1 AML: kmax = 0.332 (footnote g: in vitro estimate)
     lec50 <- fixed(log(1.46e-9))
     label("Synapse concentration at half-maximal killing rate (nmol/L)") # Table 1 AML: EC50 = 1.46E-9 (footnote g: in vitro estimate)
@@ -164,7 +164,7 @@ Choi_2024_cd123nkce_human <- function() {
     ksyn <- exp(lksyn)
     target_scale <- exp(ltarget_scale)
     target_exp <- exp(ltarget_exp)
-    kmax <- exp(lkmax)
+    kmax <- exp(lkkill)
     ec50 <- exp(lec50)
     hill <- exp(lhill)
     kg <- exp(lkg)

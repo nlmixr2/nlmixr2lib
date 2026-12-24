@@ -241,7 +241,7 @@ Cody_2023_nogapendekinAlfaInbakicept_monkey <- function() {
     label("Pre-treatment SIV-specific fraction of CD8+ T cells, Cohort 2 (fraction)") # row 8317; Table 1 range (0.03, 0.3)
 
     # Virus and CD8+ T cell constants (Table 2)
-    lkgrowth <- log(0.167802)
+    lkgrow <- log(0.167802)
     label("Viral growth rate constant q (1/day)") # row 8317; Table 2 range (0.01, 1)
     lv50_s <- log(143458)
     label("SIV RNA for 50% activation of SIV-specific CD8+ T cells V50,S, CEQ (copies/mL)") # row 8317; Table 2 range (10, 1000) CEQ/uL
@@ -297,7 +297,7 @@ Cody_2023_nogapendekinAlfaInbakicept_monkey <- function() {
     cd8_0_2 <- exp(lcd8_0_study2)
     fsiv_1 <- exp(lfsiv_study1)
     fsiv_2 <- exp(lfsiv_study2)
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     v50_s <- exp(lv50_s)
     v50_n <- exp(lv50_n)
     krev_s <- exp(lkrev_s)

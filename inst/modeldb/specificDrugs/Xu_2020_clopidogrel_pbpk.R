@@ -354,7 +354,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
 
     # ---- Clopidogrel physicochemistry and Kt/p (Table 2, 'CLOP') ----------
     fu <- fixed(0.02);     label("Clopidogrel fraction unbound in plasma (unitless)")          # Table 2 fup
-    bp <- fixed(0.57);     label("Clopidogrel blood-to-plasma ratio Rbp (unitless)")           # Table 2 Rbp
+    bpr <- fixed(0.57);     label("Clopidogrel blood-to-plasma ratio Rbp (unitless)")           # Table 2 Rbp
     fumic <- fixed(0.015); label("Clopidogrel fraction unbound in hepatic microsomes (unitless)") # Table 2 fumic
     fu_gut <- fixed(0.02); label("Clopidogrel fraction unbound in gut wall fugut (unitless)")   # Methods 'In gut lumen': fugut 0.02
     lkp_adipose <- fixed(log(6.634)); label("Clopidogrel adipose:plasma partition coefficient (unitless)") # Table 2 Adipose
@@ -530,19 +530,19 @@ Xu_2020_clopidogrel_pbpk <- function() {
     # All states are amounts in mg and concentrations in mg/L. The
     # venous-equivalent concentration leaving tissue t is C_t / Kt/b.
     # ---- clopidogrel: tissue-to-blood partition coefficients Kt/b = Kt/p / Rbp ----
-    kb_lung <- exp(lkp_lung) / bp
-    kb_heart <- exp(lkp_heart) / bp
-    kb_brain <- exp(lkp_brain) / bp
-    kb_muscle <- exp(lkp_muscle) / bp
-    kb_adipose <- exp(lkp_adipose) / bp
-    kb_skin <- exp(lkp_skin) / bp
-    kb_kidney <- exp(lkp_kidney) / bp
-    kb_spleen <- exp(lkp_spleen) / bp
-    kb_liver <- exp(lkp_liver) / bp
-    kb_other <- exp(lkp_other) / bp
-    kb_gut <- exp(lkp_gut) / bp
+    kb_lung <- exp(lkp_lung) / bpr
+    kb_heart <- exp(lkp_heart) / bpr
+    kb_brain <- exp(lkp_brain) / bpr
+    kb_muscle <- exp(lkp_muscle) / bpr
+    kb_adipose <- exp(lkp_adipose) / bpr
+    kb_skin <- exp(lkp_skin) / bpr
+    kb_kidney <- exp(lkp_kidney) / bpr
+    kb_spleen <- exp(lkp_spleen) / bpr
+    kb_liver <- exp(lkp_liver) / bpr
+    kb_other <- exp(lkp_other) / bpr
+    kb_gut <- exp(lkp_gut) / bpr
     kb_stomach <- kb_gut # stomach-wall Kt/p not printed; the gut value is assumed
-    fub <- fu / bp
+    fub <- fu / bpr
 
     c_arterial <- arterial / v_arterial
     c_venous <- venous / v_venous
@@ -787,7 +787,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
 
     # ================= Outputs ============================================
     # Venous plasma concentrations in ng/mL (blood mg/L / Rbp x 1000).
-    Cc <- 1000 * c_venous / bp
+    Cc <- 1000 * c_venous / bpr
     Cc_oxoclop <- 1000 * c_venous_oxoclop / bp_oxoclop
     Cc_h4 <- 1000 * c_venous_h4 / bp_h4
     IPA <- (1 - aggregation) * 100

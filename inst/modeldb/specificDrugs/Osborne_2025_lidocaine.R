@@ -71,7 +71,7 @@ Osborne_2025_lidocaine <- function() {
   ini({
     # Unbound lidocaine PK, standardised to 70 kg. Values from supplementary
     # model code 1 $THETA (final estimates; they match Table 2).
-    ltabs <- log(0.543); label("Intraperitoneal absorption half-life (h)") # Code 1 POP_TABS_IP = 0.543; Table 2 t1/2abs = 0.54 h
+    lthalf_abs <- log(0.543); label("Intraperitoneal absorption half-life (h)") # Code 1 POP_TABS_IP = 0.543; Table 2 t1/2abs = 0.54 h
     lfdepot <- log(0.664); label("Fraction of the intraperitoneal dose reaching plasma (fraction)") # Code 1 POP_FFPM = 0.664; Table 2 F = 0.66
     lcl <- log(121); label("Unbound clearance; for a 70 kg reference (L/h)") # Table 2 CLU = 121 L/h/70 kg
     lvc <- log(103); label("Central volume of unbound lidocaine; for a 70 kg reference (L)") # Table 2 V1 = 103 L/70 kg
@@ -104,7 +104,7 @@ Osborne_2025_lidocaine <- function() {
     # IIV. Table 2 / 3 %PPV = sqrt(omega) * 100. The BLOCK(5) carries FIX on its
     # last element in code 1, which in NONMEM holds the whole block constant.
     # Order: TABS, CLU, VU, Q, V2.
-    etaltabs + etalcl + etalvc + etalq + etalvp ~ fixed(c(
+    etalthalf_abs + etalcl + etalvc + etalq + etalvp ~ fixed(c(
       0.385,
       -0.11, 0.058,
       -0.197, 0.00722, 0.195,
@@ -139,7 +139,7 @@ Osborne_2025_lidocaine <- function() {
     fmat <- PAGE^hill_kin_aag / (PAGE^hill_kin_aag + tm50_kin_aag^hill_kin_aag)
 
     # Unbound lidocaine PK
-    tabs <- exp(ltabs + etaltabs) * fsz_t
+    tabs <- exp(lthalf_abs + etalthalf_abs) * fsz_t
     ka <- log(2) / tabs
     fdepot <- exp(lfdepot)
     cl <- exp(lcl + etalcl) * fsz_cl

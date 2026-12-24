@@ -223,7 +223,7 @@ Chigutsa_2026_abemaciclib <- function() {
     e_form_c3_tlag <- 1.06; label("Fractional increase in lag time for the C3 capsule (unitless)") # Chigutsa 2020 Table S2: THETA20 = 1.06
     e_form_c3_tmax_abs <- -0.16; label("Fractional change in ka,max for the C3 capsule (unitless)") # Chigutsa 2020 Table S2: THETA21 = -0.16
     fu <- fixed(0.027); label("Fraction unbound of abemaciclib in plasma (unitless)") # Chigutsa 2020 control stream: FU = 0.027 (measured, ADME study)
-    bp <- fixed(0.84); label("Blood-to-plasma concentration ratio of abemaciclib (unitless)") # Chigutsa 2020 / 2026 control streams: EH uses FU/0.84
+    bpr <- fixed(0.84); label("Blood-to-plasma concentration ratio of abemaciclib (unitless)") # Chigutsa 2020 / 2026 control streams: EH uses FU/0.84
 
     # PK IIV: omega^2 = log(1 + CV^2) from Chigutsa 2020 Table S2 %CV.
     etaltmax_abs ~ 0.316342 # Table S2: ka,max BSV 61.0%
@@ -314,7 +314,7 @@ Chigutsa_2026_abemaciclib <- function() {
     clint_form_m2 <- exp(lclint_form_m2 + etalclint_form_m2)
     clint_form_m20 <- exp(lclint_form_m20 + etalclint_form_m20)
     clint <- (clint_form_m2 + clint_form_m20) * exp(etalclint) * (WT / 70)^0.75 * hweek
-    eh <- clint * (fu / bp) / (qh + clint * fu / bp)
+    eh <- clint * (fu / bpr) / (qh + clint * fu / bpr)
     k_liver_central <- qh * (1 - eh) / vliv
     k_liver_elim <- qh * eh / vliv
     k_central_liver <- qh / vc

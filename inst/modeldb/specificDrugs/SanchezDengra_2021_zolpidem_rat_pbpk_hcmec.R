@@ -82,7 +82,7 @@ SanchezDengra_2021_zolpidem_rat_pbpk_hcmec <- function() {
     # Methods 2.4, from Ball et al. (ref 14) and Engelhard et al. (ref 15).
     # The flows are printed in cm^3/s; they are used as printed because the
     # fitted profiles of Figure 2 are reproduced with them (see vignette).
-    lvbrain <- fixed(log(1.28)); label("Brain volume Vb (mL)") # Methods 2.4: Vb = 1.28 cm^3 (ref 14)
+    lv_brain <- fixed(log(1.28)); label("Brain volume Vb (mL)") # Methods 2.4: Vb = 1.28 cm^3 (ref 14)
     lvcsf <- fixed(log(0.25)); label("CSF volume VCSF (mL)") # Methods 2.4: VCSF = 0.25 cm^3 (ref 14)
     qbulk <- fixed(0.012); label("Brain interstitial bulk flow to CSF Qbulk (mL/s)") # Methods 2.4: Qbulk = 0.012 cm^3/s (ref 14)
     qsink <- fixed(0.132); label("CSF sink (drainage) flow back to plasma Qsink (mL/s)") # Methods 2.4: Qsink = 0.132 cm^3/s (ref 14)
@@ -92,7 +92,7 @@ SanchezDengra_2021_zolpidem_rat_pbpk_hcmec <- function() {
   model({
     vc <- exp(lvc)
     kel <- exp(lkel)
-    vbrain <- exp(lvbrain)
+    vbrain <- exp(lv_brain)
     vcsf <- exp(lvcsf)
 
     # Barrier permeability-surface-area products (mL/s), Equations 10-13.

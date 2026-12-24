@@ -92,9 +92,9 @@ dose in umol is `D [mg/kg] * BW [kg] * 1000 / 72.06` (MW of MGO).
 
 ```{r mouse-sim}
 mouse <- readModelDb("Zheng_2024_methylglyoxal_mouse")
-BW <- 0.03
+bw <- 0.03
 MW <- 72.06
-dose_umol <- function(mgkg) mgkg * BW * 1000 / MW
+dose_umol <- function(mgkg) mgkg * bw * 1000 / MW
 
 # The six Table 1 scenarios: dose, CLapp, fa, and the paper's reported and
 # predicted Cmax (reported Cmax corrected for the 13.7 uM basal level).

@@ -150,7 +150,7 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     # =====================================================================
     # 4. Drug- AND species-related parameters (Table S4).
     # =====================================================================
-    bp        <- fixed(1.0)     ; label("Blood-to-plasma concentration ratio B/P (unitless)")      # Table S4 mouse blood to plasma ratio = 1.0 (Janssen R&D data)
+    bpr        <- fixed(1.0)     ; label("Blood-to-plasma concentration ratio B/P (unitless)")      # Table S4 mouse blood to plasma ratio = 1.0 (Janssen R&D data)
     fu_plasma <- fixed(7.2e-4)  ; label("Fraction unbound in plasma fupls (unitless)")             # Table S4 mouse fupls = 7.2E-4, derived from albumin binding via equations (S5)-(S6)
     fu_ew     <- fixed(1.1e-3)  ; label("Fraction unbound in lung extracellular water fuEW (fraction)")       # Table S4 mouse fuEW = 1.1E-3, from equation (S7)
     fu_iw     <- fixed(1.0)     ; label("Fraction unbound in lung intracellular water fuIW (fraction)")       # Supporting Information: "a fixed value of 1 was used for fuIW"; sensitivity analysis in Table S9
@@ -280,7 +280,7 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     f_iw    <- v_iw / (v_pb + v_ew + v_iw + v_lysosome)
     r_lys   <- flys_cell / f_iw                # the 0.078/fIW term of equations (S11)-(S12)
 
-    cblood <- (central / vc) * bp
+    cblood <- (central / vc) * bpr
     jperm  <- ps * (lung_ew * fi_ew - fu_iw * lung_iw * fi_iw)
 
     # -------------------------------------------------------------------

@@ -275,8 +275,8 @@ pman <- phys_params("man")
 mc <- data.frame(
   id = seq_len(n_mc),
   WT = rlN(n_mc, 73, 0.20),       # Table S8 lognormal CV 20%
-  co = rNn(n_mc, 6.5, 0.22),      # normal CV 22%
-  fv_liver = rNn(n_mc, 0.032, 0.25),
+  qc = rNn(n_mc, 6.5, 0.22),      # normal CV 22%
+  fvol_liver = rNn(n_mc, 0.032, 0.25),
   fq_liver = rNn(n_mc, 0.065, 0.32),
   vmax_liver_gluc = rlN(n_mc, 4.058, 0.50),
   km_liver_gluc = rlN(n_mc, 13100, 0.20),

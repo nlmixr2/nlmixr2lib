@@ -109,18 +109,18 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     # et al. (1997)'s rat TOTAL BLOOD volume fraction and the PBPK equations
     # use it as the volume of the well-mixed blood pool that supplies Cart.
     # Carried verbatim; see the vignette Errata.
-    fv_plasma          <- fixed(0.074)     ; label("Blood-pool volume, fraction of body weight; Table 1 'Plasma' (fraction)")  # Table 1
+    fvol_plasma          <- fixed(0.074)     ; label("Blood-pool volume, fraction of body weight; Table 1 'Plasma' (fraction)")  # Table 1
     fv_thyroid_total   <- fixed(0.00005)   ; label("Total thyroid volume, fraction of body weight (fraction)")            # Table 1, Thyroid Total
     fv_thyroid_blood   <- fixed(0.18)      ; label("Thyroid blood sub-compartment, fraction of TOTAL THYROID volume (fraction)")  # Table 1, Thyroid Blood
-    fv_fat             <- fixed(0.070)     ; label("Fat volume, fraction of body weight (fraction)")                      # Table 1
-    fv_muscle          <- fixed(0.4043)    ; label("Muscle volume, fraction of body weight (fraction)")                   # Table 1
-    fv_skin            <- fixed(0.1903)    ; label("Skin volume, fraction of body weight (fraction)")                     # Table 1
-    fv_liver           <- fixed(0.05)      ; label("Liver volume, fraction of body weight (fraction)")                    # Table 1
-    fv_gut             <- fixed(0.026925)  ; label("GI-tract tissue volume, fraction of body weight (fraction)")          # Table 1, GI tract
-    fv_kidney          <- fixed(0.0073)    ; label("Kidney volume, fraction of body weight (fraction)")                   # Table 1
-    fv_brain           <- fixed(0.0057)    ; label("Brain volume, fraction of body weight (fraction)")                    # Table 1
-    fv_slowly_perfused <- fixed(0.073)     ; label("Slowly-perfused tissue volume, fraction of body weight (fraction)")   # Table 1 (footnote 2: assumed mainly bone)
-    fv_rapidly_perfused <- fixed(0.122)    ; label("Rapidly-perfused tissue volume, fraction of body weight (fraction)")  # Table 1 (footnote 3: remaining body weight)
+    fvol_fat             <- fixed(0.070)     ; label("Fat volume, fraction of body weight (fraction)")                      # Table 1
+    fvol_muscle          <- fixed(0.4043)    ; label("Muscle volume, fraction of body weight (fraction)")                   # Table 1
+    fvol_skin            <- fixed(0.1903)    ; label("Skin volume, fraction of body weight (fraction)")                     # Table 1
+    fvol_liver           <- fixed(0.05)      ; label("Liver volume, fraction of body weight (fraction)")                    # Table 1
+    fvol_gut             <- fixed(0.026925)  ; label("GI-tract tissue volume, fraction of body weight (fraction)")          # Table 1, GI tract
+    fvol_kidney          <- fixed(0.0073)    ; label("Kidney volume, fraction of body weight (fraction)")                   # Table 1
+    fvol_brain           <- fixed(0.0057)    ; label("Brain volume, fraction of body weight (fraction)")                    # Table 1
+    fvol_slowly_perfused <- fixed(0.073)     ; label("Slowly-perfused tissue volume, fraction of body weight (fraction)")   # Table 1 (footnote 2: assumed mainly bone)
+    fvol_rapidly_perfused <- fixed(0.122)    ; label("Rapidly-perfused tissue volume, fraction of body weight (fraction)")  # Table 1 (footnote 3: remaining body weight)
 
     # Blood flows, fraction of cardiac output.
     # Table 1's "Liver 0.174" is the TOTAL hepatic venous outflow and equals
@@ -271,19 +271,19 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     #    Table 1's "Thyroid Blood 0.18" is a fraction of the TOTAL thyroid
     #    volume (0.00005 of body weight), not of body weight.
     # -------------------------------------------------------------------
-    v_blood            <- fv_plasma           * WT
+    v_blood            <- fvol_plasma           * WT
     v_thyroid_total    <- fv_thyroid_total    * WT
     v_thyroid_blood    <- fv_thyroid_blood    * v_thyroid_total
     v_thyroid_tissue   <- v_thyroid_total - v_thyroid_blood
-    v_fat              <- fv_fat              * WT
-    v_muscle           <- fv_muscle           * WT
-    v_skin             <- fv_skin             * WT
-    v_liver            <- fv_liver            * WT
-    v_gut              <- fv_gut              * WT
-    v_kidney           <- fv_kidney           * WT
-    v_brain            <- fv_brain            * WT
-    v_slowly_perfused  <- fv_slowly_perfused  * WT
-    v_rapidly_perfused <- fv_rapidly_perfused * WT
+    v_fat              <- fvol_fat              * WT
+    v_muscle           <- fvol_muscle           * WT
+    v_skin             <- fvol_skin             * WT
+    v_liver            <- fvol_liver            * WT
+    v_gut              <- fvol_gut              * WT
+    v_kidney           <- fvol_kidney           * WT
+    v_brain            <- fvol_brain            * WT
+    v_slowly_perfused  <- fvol_slowly_perfused  * WT
+    v_rapidly_perfused <- fvol_rapidly_perfused * WT
 
     # -------------------------------------------------------------------
     # 3. Hepatic clearance and renal filtration (L/h).

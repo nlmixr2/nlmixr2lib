@@ -220,14 +220,14 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     # --------------------------------------------------------------------- #
     lkgl <- log(3.08); label("Zero-order (linear-phase) tumor growth kgl (mm^3/h)") # Table 1: 3.08 (24.7%)
     lkge <- log(0.0018); label("First-order (exponential-phase) tumor growth kge (1/h)") # Table 1: 0.0018 (3.21%)
-    lkmax <- log(0.00673); label("Maximum cell-killing rate Kmax (1/h)") # Table 1: 0.00673 (6.18%)
+    lkkill <- log(0.00673); label("Maximum cell-killing rate Kmax (1/h)") # Table 1: 0.00673 (6.18%)
     lec50 <- log(17.9); label("Percent tubulin engagement giving 50% kill EC50 (%)") # Table 1: 17.9 (1.17%)
     ltau <- log(19.3); label("Mean transit time of the cell-death chain tau (h)") # Table 1: 19.3 (21.6%)
 
     # Between-mouse variability (Monolix SAEM population variability, Table 1,
     # reported as CV%); omega^2 = log(1 + CV^2) for the log-normal random effect.
     etalkgl ~ log(1 + 0.538^2); label("IIV on kgl (Table 1 Var_kgl 53.8%)") # 0.254
-    etalkmax ~ log(1 + 0.432^2); label("IIV on Kmax (Table 1 Var_Kmax 43.2%)") # 0.171
+    etalkkill ~ log(1 + 0.432^2); label("IIV on Kmax (Table 1 Var_Kmax 43.2%)") # 0.171
     etaltau ~ log(1 + 1.31^2); label("IIV on tau (Table 1 Var_tau 131%)") # 0.999
 
     # Residual error. Per-analyte residual magnitudes are NOT reported in the
@@ -277,7 +277,7 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
 
     kgl <- exp(lkgl + etalkgl)
     kge <- exp(lkge)
-    kmax <- exp(lkmax + etalkmax)
+    kmax <- exp(lkkill + etalkkill)
     ec50 <- exp(lec50)
     tau <- exp(ltau + etaltau)
 

@@ -84,18 +84,18 @@ Zhu_2023_pfos_mouse_nasal_pbpk <- function() {
     Tmc     <- fixed(1.20e5)  ; label("Maximal renal reabsorption rate (ng/h/g^0.75)")        # Table S7 PFOS 1.20E+05
     Kt      <- fixed(1.67e4)  ; label("Renal transporter affinity constant (ng/mL)")          # Table S7 PFOS 1.67E+04
 
-    BW     <- fixed(33)     ; label("Body weight (g)")                              # Table S6 BW = 33 (this study)
+    bw     <- fixed(33)     ; label("Body weight (g)")                              # Table S6 BW = 33 (this study)
     QCC    <- fixed(16.5)   ; label("Cardiac output (mL/h/g^0.75)")                 # Table S6 QCC (Brown et al.)
-    QLC    <- fixed(0.161)  ; label("Fractional blood flow to liver (fraction)")    # Table S6 QLC
-    QKC    <- fixed(0.091)  ; label("Fractional blood flow to kidney (fraction)")   # Table S6 QKC
+    fq_liver    <- fixed(0.161)  ; label("Fractional blood flow to liver (fraction)")    # Table S6 QLC
+    fq_kidney    <- fixed(0.091)  ; label("Fractional blood flow to kidney (fraction)")   # Table S6 QKC
     QLungC <- fixed(0.005)  ; label("Fractional blood flow to lung (fraction)")     # Table S6 QLungC
     QSkinC <- fixed(0.058)  ; label("Fractional blood flow to skin (fraction)")     # Table S6 QSkinC
     QFilC  <- fixed(0.045)  ; label("Fractional plasma flow to filtrate (fraction)")  # Table S6 QFilC = 50% of QKC
     QpC    <- fixed(69.9)   ; label("Alveolar ventilation rate (mL/h/g)")           # Table S6 QpC = 69.9 (Brown et al.)
     Htc    <- fixed(0.48)   ; label("Hematocrit (unitless)")                        # Table S6 Htc
     VplasC <- fixed(0.049)  ; label("Fractional volume of plasma (mL/g)")           # Table S6 VplasC
-    VLC    <- fixed(0.059)  ; label("Fractional volume of liver (fraction)")        # Table S6 VLC
-    VKC    <- fixed(0.017)  ; label("Fractional volume of kidney (fraction)")       # Table S6 VKC
+    fvol_liver    <- fixed(0.059)  ; label("Fractional volume of liver (fraction)")        # Table S6 VLC
+    fvol_kidney    <- fixed(0.017)  ; label("Fractional volume of kidney (fraction)")       # Table S6 VKC
     VFilC  <- fixed(0.0017) ; label("Fractional volume of filtrate (mL/g)")         # Table S6 VFilC = 10% of VKC
     VLungC <- fixed(0.0077) ; label("Fractional volume of lung (fraction)")         # Table S6 VLungC
     VSkinC <- fixed(0.1653) ; label("Fractional volume of skin (fraction)")         # Table S6 VSkinC
@@ -105,24 +105,24 @@ Zhu_2023_pfos_mouse_nasal_pbpk <- function() {
   })
 
   model({
-    QCP   <- QCC * BW^0.75 * (1 - Htc)
-    QL    <- QLC * QCP
-    QK    <- QKC * QCP
+    QCP   <- QCC * bw^0.75 * (1 - Htc)
+    QL    <- fq_liver * QCP
+    QK    <- fq_kidney * QCP
     QLung <- QLungC * QCP
     QSkin <- QSkinC * QCP
     QFil  <- QFilC * QCP
-    QRest <- (1 - (QLC + QKC + QLungC + QSkinC)) * QCP
-    Qp    <- QpC * BW
-    VPlas <- VplasC * BW
-    VL    <- VLC * BW
-    VK    <- VKC * BW
-    VFil  <- VFilC * BW
-    VLung <- VLungC * BW
-    VSkin <- VSkinC * BW
-    VRest <- (perfused_frac - (VplasC + VLC + VKC + VLungC + VSkinC + VSTC + VSIC)) * BW
-    Kbile  <- KbileC * BW^(-0.25)
-    Kurine <- KurineC * BW^(-0.25)
-    Tm     <- Tmc * BW^0.75
+    QRest <- (1 - (fq_liver + fq_kidney + QLungC + QSkinC)) * QCP
+    Qp    <- QpC * bw
+    VPlas <- VplasC * bw
+    VL    <- fvol_liver * bw
+    VK    <- fvol_kidney * bw
+    VFil  <- VFilC * bw
+    VLung <- VLungC * bw
+    VSkin <- VSkinC * bw
+    VRest <- (perfused_frac - (VplasC + fvol_liver + fvol_kidney + VLungC + VSkinC + VSTC + VSIC)) * bw
+    Kbile  <- KbileC * bw^(-0.25)
+    Kurine <- KurineC * bw^(-0.25)
+    Tm     <- Tmc * bw^0.75
     PL     <- exp(lPL)
     PK     <- exp(lPK)
     PLung  <- exp(lPLung)

@@ -102,7 +102,7 @@ ev_ref <- rxode2::et(amt = 1, cmt = "birth", time = 0) |>
 
 solve_scenario <- function(row) {
   p <- c(
-    lkin = log(row$kin), lcl = log(row$cl), ltm50_cl = log(row$tm50),
+    lkin = log(row$kin), lcl = log(row$cl), ltmat50 = log(row$tm50),
     lhill_cl = log(row$hill), lthalf_birth = log(row$telb),
     ltlag = log(row$tlag), lslope_birth = log(row$slope),
     WT = 3.36, PAGE = 40

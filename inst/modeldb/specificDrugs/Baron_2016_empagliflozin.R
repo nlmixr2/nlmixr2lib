@@ -241,7 +241,7 @@ Baron_2016_empagliflozin <- function() {
     lq  <- log(6.34);   label("Apparent inter-compartmental clearance Q/F (L/h)")               # Table S1 row Q/F = 6.34 L/h
     lvp <- log(70.6);   label("Apparent peripheral volume V3/F for the reference subject; renamed V3 -> vp per canonical compartment-name conventions (L)")  # Table S1 row TV_V3 = 70.6 L
     lka <- log(0.196);  label("First-order absorption rate constant ka for the reference subject (1/h)")  # Table S1 row TV_ka = 0.196 1/h
-    lalag <- fixed(log(0.500)); label("Absorption lag time ALAG1; per Baron 2016 Methods (h)")  # Table S1 row ALAG1 = 0.500 h; FIX per Methods "The absorption lag time was fixed to 0.5 h"
+    ltlag <- fixed(log(0.500)); label("Absorption lag time ALAG1; per Baron 2016 Methods (h)")  # Table S1 row ALAG1 = 0.500 h; FIX per Methods "The absorption lag time was fixed to 0.5 h"
 
     # ---- PK covariate effects on CL/F (Table S1) ----
     # Power-form continuous effects exp(theta * log(cov / ref))
@@ -448,7 +448,7 @@ Baron_2016_empagliflozin <- function() {
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     # Absorption lag time (FIX 0.5 h per Methods)
-    alag(depot) <- exp(lalag)
+    alag(depot) <- exp(ltlag)
 
     # ---- Individual FPG / PD parameters ----
     # Predicted individual baseline FPG (BFPG) per Table S3:

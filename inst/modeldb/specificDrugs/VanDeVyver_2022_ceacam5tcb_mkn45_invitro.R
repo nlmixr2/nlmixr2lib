@@ -81,7 +81,7 @@ VanDeVyver_2022_ceacam5tcb_mkn45_invitro <- function() {
     # all fixed effects, no distributional parameters reported, so all fixed()).
     lec50 <- fixed(log(2.1))
     label("Killing-rate EC50 (pM)") # Table S1 CEACAM5 MKN45: EC50 = 2.1 pM (RSE 44.6%)
-    lkmax <- fixed(log(0.114))
+    lkkill <- fixed(log(0.114))
     label("Maximum killing rate kmax (1/h)") # Table S1 CEACAM5 MKN45: kmax = 0.114 1/h (RSE 16.5%)
     ltau <- fixed(log(18.5))
     label("Transit time of the killing-signal delay tau (h)") # Table S1 CEACAM5 MKN45: tau = 18.5 h (RSE 16.5%)
@@ -101,7 +101,7 @@ VanDeVyver_2022_ceacam5tcb_mkn45_invitro <- function() {
 
   model({
     ec50 <- exp(lec50)
-    kmax <- exp(lkmax)
+    kmax <- exp(lkkill)
     tau <- exp(ltau)
     kg <- exp(lkg)
     tsmax <- exp(ltsmax)

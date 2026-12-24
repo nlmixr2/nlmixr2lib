@@ -200,7 +200,7 @@ Gaohua_2015_lung_pbpk_ethambutol <- function() {
 
     # ================= Compound file: ethambutol =================
     # Supplementary Table S2 unless noted.
-    bp       <- fixed(1.3);   label("Blood:plasma concentration ratio (unitless)")               # Table S2 "B/P"
+    bpr       <- fixed(1.3);   label("Blood:plasma concentration ratio (unitless)")               # Table S2 "B/P"
     fup      <- fixed(0.75);  label("Unbound fraction in plasma (fraction)")                     # Table S2 "fu p" (main plasma binding protein albumin)
     pka1     <- fixed(9.55);  label("First pKa; diprotic base (unitless)")                      # Table S2 "pKa" (9.55, 6.5); compound type "Diprotic Base"
     pka2     <- fixed(6.5);   label("Second pKa; diprotic base (unitless)")                     # Table S2 "pKa" (9.55, 6.5)
@@ -319,7 +319,7 @@ Gaohua_2015_lung_pbpk_ethambutol <- function() {
 
     # =============== 4. Compartment concentrations ===============
     Cc   <- central / vc
-    Cvb  <- Cc * bp
+    Cvb  <- Cc * bpr
     Cab  <- arterial / vArterial
     Cpbr <- lung_pbr / vPbrTotal
 
@@ -351,7 +351,7 @@ Gaohua_2015_lung_pbpk_ethambutol <- function() {
     # is passively permeable (Methods "Passive permeability estimates"), so
     # every passive term is written on fu * (1/ionisation) * C.  fu in blood
     # follows from the definition of the blood:plasma ratio.
-    fuBlood <- fup / bp
+    fuBlood <- fup / bpr
 
     uElf_rt   <- fniFluid * fuFluid * Celf_rt
     uElf_rm   <- fniFluid * fuFluid * Celf_rm

@@ -86,7 +86,7 @@ Azzariti_2023_pradofloxacin_marbofloxacin_Saureus <- function() {
     inoc <- fixed(5e5); label("Starting inoculum; experimental design input (CFU/mL)") # Methods 4.2: final inoculum of 5 x 10^5 CFU/mL
 
     # ---- Bacterial growth system (Table 1, S. aureus) ----------------------
-    lkgrowth <- log(1.36); label("Maximal growth rate constant kgrowthmax (1/h)") # Table 1: KGROWTHMAX = 1.36 1/h (bootstrap median 1.36, 1.23-1.50)
+    lkgrow <- log(1.36); label("Maximal growth rate constant kgrowthmax (1/h)") # Table 1: KGROWTHMAX = 1.36 1/h (bootstrap median 1.36, 1.23-1.50)
     lkdeath <- fixed(log(0.179)); label("Natural death rate constant of S and P (1/h)") # Table 1: KDEATH = 0.179 Fixed; Text S1 (fixed from Nielsen 2011)
     lalpha_growth <- log(0.77); label("Rate constant of the delay to maximal growth rate, alpha (1/h)") # Table 1: Alpha = 0.77 1/h (bootstrap median 0.79, 0.58-9.99)
     lbmax <- log(6.60e9); label("Maximum bacterial density Bmax (CFU/mL)") # Table 1: BMAX = 6.60 x 10^9 CFU/mL (bootstrap median 7.16e9, 5.59e9-1.07e10)
@@ -122,7 +122,7 @@ Azzariti_2023_pradofloxacin_marbofloxacin_Saureus <- function() {
     expSd <- 1.53; label("Exponential residual error SD on the natural-log viable count (unitless)") # Supplementary Table S4: 'Error term stdev (Ln domain)' = 1.53
   })
   model({
-    kgrowthmax <- exp(lkgrowth)
+    kgrowthmax <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     alpha_growth <- exp(lalpha_growth)
     bmax <- exp(lbmax + etalbmax)

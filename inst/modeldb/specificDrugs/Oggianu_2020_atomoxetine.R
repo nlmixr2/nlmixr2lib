@@ -149,7 +149,7 @@ Oggianu_2020_atomoxetine <- function() {
     # Methods, text below Equation 2: 'QH is the blood flow in the
     # hepatic vein (90 L/hour)'.
 
-    bp <- fixed(0.605)
+    bpr <- fixed(0.605)
     label("Blood-to-plasma concentration ratio B:P (unitless)")
     # Table 2 'B/P' = 0.605, 'Predicted by Simcyp'.
 
@@ -175,7 +175,7 @@ Oggianu_2020_atomoxetine <- function() {
     # Well-stirred liver with fa = fG = 1 and no renal clearance: the
     # oral blood clearance equals fub * CLint, so the plasma fraction
     # unbound cancels and only B:P and QH are needed.
-    clint_b <- clpo / bp
+    clint_b <- clpo / bpr
     fh <- qh / (qh + clint_b)
     cl <- fh * clpo
 

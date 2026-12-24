@@ -103,15 +103,15 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     label("Liver fractional volume (unitless)") # ICRP
     vpc <- fixed(0.0064)
     label("Portal-vein-perfused (spleen/stomach/pancreas) fractional volume (unitless)") # ICRP
-    vrc <- fixed(0.0199)
+    fvol_rapidly_perfused <- fixed(0.0199)
     label("Rapidly-perfused (heart/lung) fractional volume (unitless)") # ICRP
-    vsc <- fixed(0.1748)
+    fvol_slowly_perfused <- fixed(0.1748)
     label("Slowly-perfused (bone/skin) fractional volume (unitless)") # ICRP
-    vfc <- fixed(0.3055)
+    fvol_fat <- fixed(0.3055)
     label("Fat (adipose) fractional volume (unitless)") # ICRP
     vmc <- fixed(0.2985)
     label("Muscle fractional volume (unitless)") # ICRP
-    vkc <- fixed(0.0059)
+    fvol_kidney <- fixed(0.0059)
     label("Kidney fractional volume (unitless)") # ICRP
     vsic <- fixed(0.0125)
     label("Small-intestine-tissue fractional volume (unitless)") # ICRP
@@ -131,17 +131,17 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     label("Cardiac output (L/min)") # ICRP
     qportc <- fixed(0.05)
     label("Portal-perfused fractional blood flow (unitless)") # ICRP
-    qlc <- fixed(0.065)
+    fq_liver <- fixed(0.065)
     label("Hepatic-arterial fractional blood flow (unitless)") # ICRP
-    qrc <- fixed(1.05)
+    fq_rapidly_perfused <- fixed(1.05)
     label("Rapidly-perfused fractional blood flow (unitless)") # ICRP
-    qsc <- fixed(0.1)
+    fq_slowly_perfused <- fixed(0.1)
     label("Slowly-perfused fractional blood flow (unitless)") # ICRP
-    qfc <- fixed(0.085)
+    fq_fat <- fixed(0.085)
     label("Fat fractional blood flow (unitless)") # ICRP
     qmc <- fixed(0.12)
     label("Muscle fractional blood flow (unitless)") # ICRP
-    qkc <- fixed(0.17)
+    fq_kidney <- fixed(0.17)
     label("Kidney fractional blood flow (unitless)") # ICRP
     qsic <- fixed(0.11)
     label("Small-intestine fractional blood flow (unitless)") # ICRP
@@ -215,23 +215,23 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     # ================================================================
     vl <- vlc * bw
     vport <- vpc * bw
-    vr <- vrc * bw
-    vs <- vsc * bw
-    vf <- vfc * bw
+    vr <- fvol_rapidly_perfused * bw
+    vs <- fvol_slowly_perfused * bw
+    vf <- fvol_fat * bw
     vmus <- vmc * bw
-    vk <- vkc * bw
+    vk <- fvol_kidney * bw
     vb <- vbc * bw
     vsi <- vsic * bw
     vu <- vuc * bw
 
     qc <- qcc * 60
     qp <- qportc * qc
-    ql <- qlc * qc
-    qr <- qrc * qc
-    qs <- qsc * qc
-    qf <- qfc * qc
+    ql <- fq_liver * qc
+    qr <- fq_rapidly_perfused * qc
+    qs <- fq_slowly_perfused * qc
+    qf <- fq_fat * qc
     qm <- qmc * qc
-    qk <- qkc * qc
+    qk <- fq_kidney * qc
     qsi <- qsic * qc
     qu <- quc * qc
 

@@ -84,7 +84,7 @@ fixef_of <- function(name) {
 }
 p23 <- fixef_of("Chen_2023_vancomycin")
 p26 <- fixef_of("Chen_2026_vancomycin")
-show <- c(lcl = "theta_CL (L/h)", lvc = "theta_V (L)", pma_tm50 = "TM50 (weeks)",
+show <- c(lcl = "theta_CL (L/h)", lvc = "theta_V (L)", tmat50 = "TM50 (weeks)",
           pma_hill = "Hill", e_crcl_cl = "theta_eGFR", e_cts_cl = "theta_1 (CTS)",
           e_alb_vc = "theta_ALB", propSd = "Exponential/proportional", addSd = "Additive (mg/L)")
 back <- function(p) ifelse(names(p) %in% c("lcl", "lvc"), exp(p), p)

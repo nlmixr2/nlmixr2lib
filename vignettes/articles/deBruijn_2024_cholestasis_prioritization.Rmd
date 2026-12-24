@@ -137,8 +137,8 @@ resolved.
 
 ```{r cohort}
 MW_cyclosporine <- 1203 # g/mol
-BW <- 70 # kg (reference)
-dose_umol <- function(mg_per_kg) mg_per_kg * BW * 1000 / MW_cyclosporine
+bw <- 70 # kg (reference)
+dose_umol <- function(mg_per_kg) mg_per_kg * bw * 1000 / MW_cyclosporine
 
 mod <- rxode2::rxode2(readModelDb("deBruijn_2024_bileacid_cyclosporine_pbpk"))
 

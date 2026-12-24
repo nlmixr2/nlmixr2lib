@@ -98,7 +98,7 @@ Maiga_2024_cabamiquine_pyronaridine <- function() {
     # ---- Parasite growth and baseline ----
     ln0 <- fixed(log(909))
     label("Assay signal at experiment initiation, N0 (count)")  # Maiga 2024 Table 1, N0 = 909 (fixed to experimental value)
-    lkgrowth <- log(0.015)
+    lkgrow <- log(0.015)
     label("First-order parasite growth rate, kgrowth (1/h)")  # Maiga 2024 Table 1, kgrowth = 0.015 (CI 0.0082-0.0237)
     lbaseline <- log(115)
     label("Minimum assay signal after full killing, baseline (count)")  # Maiga 2024 Table 1, Baseline = 115 (CI 86-214)
@@ -128,7 +128,7 @@ Maiga_2024_cabamiquine_pyronaridine <- function() {
     # ---- Interparasite variability (log-normal; omega^2 = ln(CV^2 + 1)) ----
     # CV% values from Maiga 2024 Table 1, 'Interparasite variability'.
     etaln0 ~ fixed(0.248363)          # 'omega N0' = 53.1% CV, experimentally determined: ln(0.531^2 + 1)
-    etalkgrowth ~ 0.434742            # 'omega kgrowth' = 73.8% CV (CI 48.3-139): ln(0.738^2 + 1)
+    etalkgrow ~ 0.434742            # 'omega kgrowth' = 73.8% CV (CI 48.3-139): ln(0.738^2 + 1)
     etalec50_cab_t0 ~ 0.152610        # 'omega EC50,cabamiquine,t=0' = 40.6% CV (CI 5.9-74.0): ln(0.406^2 + 1)
     etalmaxadapt ~ 0.577454           # 'omega MAXadapt' = 88.4% CV (CI 38.3-131): ln(0.884^2 + 1)
     etalec50_pyr ~ 0.234437           # 'omega EC50,Pyr' = 51.4% CV (CI 26.1-78.2): ln(0.514^2 + 1)
@@ -142,7 +142,7 @@ Maiga_2024_cabamiquine_pyronaridine <- function() {
   model({
     # ---- Individual parameters ----
     n0 <- exp(ln0 + etaln0)
-    kgrowth <- exp(lkgrowth + etalkgrowth)
+    kgrowth <- exp(lkgrow + etalkgrow)
     baseline <- exp(lbaseline + etalbaseline)
     ec50_cab_t0 <- exp(lec50_cab_t0 + etalec50_cab_t0)
     kadapt <- exp(lkadapt)

@@ -164,15 +164,15 @@ Gearhart_1994_dfp_mouse_pbpk <- function() {
     label("Alveolar ventilation (L/h)") # Table 4, Alveolar ventilation, mouse = 1.04 l/hr
 
     # ---- tissue volumes, fraction of body weight (Table 4) --------------
-    fv_brain <- fixed(0.0147)
+    fvol_brain <- fixed(0.0147)
     label("Brain volume, fraction of body weight (fraction)") # Table 4, Brain, mouse = 1.47%
-    fv_liver <- fixed(0.0617)
+    fvol_liver <- fixed(0.0617)
     label("Liver volume, fraction of body weight (fraction)") # Table 4, Liver, mouse = 6.17%
-    fv_kidney <- fixed(0.0173)
+    fvol_kidney <- fixed(0.0173)
     label("Kidney volume, fraction of body weight (fraction)") # Table 4, Kidney, mouse = 1.73%
     fv_rich <- fixed(0.0200)
     label("Richly perfused volume, fraction of body weight (fraction)") # Table 4, Richly perfused, mouse = 2.00%
-    fv_fat <- fixed(0.0800)
+    fvol_fat <- fixed(0.0800)
     label("Fat volume, fraction of body weight (fraction)") # Table 4, Fat, mouse = 8.00%
     fv_slow <- fixed(0.6574)
     label("Slowly perfused volume, fraction of body weight (fraction)") # Table 4, Slowly perfused, mouse = 65.74%
@@ -281,11 +281,11 @@ Gearhart_1994_dfp_mouse_pbpk <- function() {
     # -------------------------------------------------------------------
     # 1. Scaled volumes (L) and blood flows (L/h). Density 1 kg/L.
     # -------------------------------------------------------------------
-    v_brain <- fv_brain * bw
-    v_liver <- fv_liver * bw
-    v_kidney <- fv_kidney * bw
+    v_brain <- fvol_brain * bw
+    v_liver <- fvol_liver * bw
+    v_kidney <- fvol_kidney * bw
     v_rich <- fv_rich * bw
-    v_fat <- fv_fat * bw
+    v_fat <- fvol_fat * bw
     v_slow <- fv_slow * bw
     v_diaphragm <- fv_diaphragm * bw
     v_venous <- fv_venous * bw

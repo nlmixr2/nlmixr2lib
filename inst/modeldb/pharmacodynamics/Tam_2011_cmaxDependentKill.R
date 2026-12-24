@@ -77,7 +77,7 @@ Tam_2011_cmaxDependentKill <- function() {
     lkgrow <- fixed(log(1.0)); label("Growth rate of the target pathogen Kg (1/h)")  # Methods 'Basic assumptions': growth rate (Kg) of 1.0 h-1
 
     # ---- Sigmoid Emax kill function (Equation 1; Figure 3 caption) ----
-    lkmax <- fixed(log(40)); label("Maximum kill rate Kk (1/h)")  # Figure 3 caption: Kk = 40.0 h-1
+    lkkill <- fixed(log(40)); label("Maximum kill rate Kk (1/h)")  # Figure 3 caption: Kk = 40.0 h-1
     lkc50 <- fixed(log(100)); label("Concentration for 50% of the maximum kill rate C50 (mg/L)")  # Figure 3 caption: C50 = 100.0 mg/l
     hill <- fixed(4); label("Sigmoidicity of the kill function H (unitless)")  # Figure 3 caption: H = 4.0
   })
@@ -86,7 +86,7 @@ Tam_2011_cmaxDependentKill <- function() {
     vc <- exp(lvc)
     kel <- exp(lkel)
     kgrow <- exp(lkgrow)
-    kmax <- exp(lkmax)
+    kmax <- exp(lkkill)
     kc50 <- exp(lkc50)
 
     d/dt(central) <- -kel * central

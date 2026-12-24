@@ -123,7 +123,7 @@ Mead_2025_florfenicol_Apleuropneumoniae <- function() {
 
   ini({
     # --- Bacterial growth system (Mead 2025 Table 2, typical values) ---
-    lkgrowth <- log(1.949)
+    lkgrow <- log(1.949)
     label("Log maximal growth rate constant of susceptible bacteria kgrowth (1/h)") # Table 2: Kgrowth = 1.949 1/h (bootstrap median 1.943, 95% CI 1.622-2.236)
     lkdeath <- fixed(log(0.179))
     label("Log natural death rate constant, both bacterial states kdeath (1/h)") # Table 2: Kdeath = 0.179 1/h (fixed; Appendix B ref 67)
@@ -160,7 +160,7 @@ Mead_2025_florfenicol_Apleuropneumoniae <- function() {
   })
 
   model({
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     emax <- exp(lemax)

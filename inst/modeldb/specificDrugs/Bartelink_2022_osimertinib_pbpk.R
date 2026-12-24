@@ -76,7 +76,7 @@ Bartelink_2022_osimertinib_pbpk <- function() {
     label("Log10 octanol:water partition coefficient (unitless)") # Table 3: Log P 3.2 (Colclough 2021)
     pka <- fixed(9.0)
     label("Acid dissociation constant of the conjugate acid (unitless)") # Table 3: pKa 9.0
-    bp <- fixed(0.79)
+    bpr <- fixed(0.79)
     label("Blood-to-plasma concentration ratio (unitless)") # Table 3: B:P ratio 0.79 (van de Stadt 2021 PET data)
     kd <- fixed(155)
     label("Equilibrium dissociation constant for wild-type EGFR (nM)") # Table 3: Kd EGFR 155 nM (Joly-Tonetti 2021)
@@ -160,7 +160,7 @@ Bartelink_2022_osimertinib_pbpk <- function() {
     xew_tumor <- (1 + 10^(pka - ph_ew_tumor)) / dp
 
     # ---- Acidic-phospholipid affinity from red cells (S-III Eq 8-9) ----
-    kpu_bc <- (hct - 1 + bp) / (fu * hct)
+    kpu_bc <- (hct - 1 + bpr) / (fu * hct)
     kaap <- (kpu_bc - (1 + 10^(pka - ph_bc)) / dp * fiw_bc -
       (pow * fnl_bc + (0.3 * pow + 0.7) * fnp_bc) / dp) *
       dp / (ap_bc * 10^(pka - ph_bc))
@@ -234,11 +234,11 @@ Bartelink_2022_osimertinib_pbpk <- function() {
     # ---- Tissue-to-blood ratios (S-III Eq 10) ----
     # pTBR = Fvasc/perf x (Kpu(2) + EGFR binding + lysosomal term) x
     # fu / B:P. The perfusion coefficient applies to the tumor only.
-    kp_brain <- (kpu_brain + kpu_lys_brain) * fu / bp
-    kp_lung <- (kpu_lung + kpu_egfr_lung + kpu_lys_lung) * fu / bp
-    kp_spleen <- (kpu_spleen + kpu_egfr_spleen + kpu_lys_spleen) * fu / bp
-    kp_kidney <- (kpu_kidney + kpu_egfr_kidney + kpu_lys_kidney) * fu / bp
-    kp_bone <- kpu_bone * fu / bp
-    kp_tumor <- fperf_tumor * (kpu_tumor + kpu_egfr_tumor + kpu_lys_tumor) * fu / bp
+    kp_brain <- (kpu_brain + kpu_lys_brain) * fu / bpr
+    kp_lung <- (kpu_lung + kpu_egfr_lung + kpu_lys_lung) * fu / bpr
+    kp_spleen <- (kpu_spleen + kpu_egfr_spleen + kpu_lys_spleen) * fu / bpr
+    kp_kidney <- (kpu_kidney + kpu_egfr_kidney + kpu_lys_kidney) * fu / bpr
+    kp_bone <- kpu_bone * fu / bpr
+    kp_tumor <- fperf_tumor * (kpu_tumor + kpu_egfr_tumor + kpu_lys_tumor) * fu / bpr
   })
 }

@@ -264,7 +264,7 @@ Riggs_2014_empagliflozin <- function() {
     lvp <- log(60.4)  ; label("Apparent peripheral volume V3/F at the 70 kg reference weight; V3 -> vp per canonical compartment names (L)") # Riggs 2014 Results: peripheral volume = 60.4 L
     lq  <- log(5.16)  ; label("Apparent inter-compartmental clearance Q/F at the 70 kg reference weight (L/h)")  # Riggs 2014 Results: inter-compartmental clearance = 5.16 L/h
     lka <- log(0.224) ; label("First-order oral absorption rate constant ka (1/h)")                            # Riggs 2014 Results: ka = 0.224 1/h
-    lalag <- fixed(log(0.5)) ; label("Absorption lag time ALAG1 (h)")                                          # Riggs 2014 Results: "Following a 0.5 h lag"; FIXED in the companion popPK model (Riggs 2013 Table 3)
+    ltlag <- fixed(log(0.5)) ; label("Absorption lag time ALAG1 (h)")                                          # Riggs 2014 Results: "Following a 0.5 h lag"; FIXED in the companion popPK model (Riggs 2013 Table 3)
 
     # Imposed allometric weight exponents. Riggs 2014 says only that "weight
     # was included allometrically on each of these parameters"; the exponents
@@ -398,7 +398,7 @@ Riggs_2014_empagliflozin <- function() {
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
-    alag(depot)       <- exp(lalag)
+    alag(depot)       <- exp(ltlag)
 
     # Plasma empagliflozin in nmol/L; the central state holds mg.
     Cc <- central / vc * nmol_per_mg

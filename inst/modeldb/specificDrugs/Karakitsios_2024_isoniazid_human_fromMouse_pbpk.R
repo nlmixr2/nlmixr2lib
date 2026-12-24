@@ -64,7 +64,7 @@ Karakitsios_2024_isoniazid_human_fromMouse_pbpk <- function() {
     #    with lagged first-order absorption. Apparent values, held constant.
     # =====================================================================
     lka   <- fixed(log(0.738)) ; label("Absorption rate constant ka (1/h)")             # Strydom 2019 Table 2 INH rate of absorption = 0.738 1/h
-    lalag <- fixed(log(0.130)) ; label("Absorption lag time (h)")                       # Strydom 2019 Table 2 INH lag time = 0.130 h
+    ltlag <- fixed(log(0.130)) ; label("Absorption lag time (h)")                       # Strydom 2019 Table 2 INH lag time = 0.130 h
     # Cohort-weighted acetylator clearance: 11 fast (38.1), 2 intermediate
     # (24.0) and 2 slow (9.41 L/h) of 15 patients = 32.4 L/h. This value
     # reproduces the Table 4 'Observed' isoniazid lung AUC, Cmax and Tmax.
@@ -93,7 +93,7 @@ Karakitsios_2024_isoniazid_human_fromMouse_pbpk <- function() {
     # =====================================================================
     # 4. Drug- and species-related parameters (Tables S8 and S12).
     # =====================================================================
-    bp        <- fixed(0.89)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S8 INH blood to plasma ratio = 0.89
+    bpr        <- fixed(0.89)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S8 INH blood to plasma ratio = 0.89
     fu_plasma <- fixed(0.516) ; label("Fraction unbound in plasma fupls (unitless)")         # Table S8 INH fu plasma = 0.516
     fu_ew     <- fixed(0.64)  ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S8 / Table S12 INH fu EW = 0.64 (equations 8-9)
     fu_iw     <- fixed(0.984) ; label("Fraction unbound in lung intracellular water fuIW (fraction)")   # Table S8 / Table S12 INH fu IW = 0.984 (acidic-phospholipid affinity 0)
@@ -118,7 +118,7 @@ Karakitsios_2024_isoniazid_human_fromMouse_pbpk <- function() {
     d/dt(central) <- ka * depot - cl / vc * central -
       q / vc * central + q / vp * peripheral1
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
-    alag(depot) <- exp(lalag)
+    alag(depot) <- exp(ltlag)
 
     # 2. Ionisation (monoprotic base).
     x_plasma <- 1 + 10^(pka - ph_plasma)
@@ -131,11 +131,11 @@ Karakitsios_2024_isoniazid_human_fromMouse_pbpk <- function() {
     perm_cells <- exp(lperm_cells)
 
     # 3. Lung constants (instantaneous PB-EW equilibrium; PS in mL/h).
-    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bp)
+    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bpr)
     ps_cells <- perm_cells * sa_cells * 1e4
     v_ew_eff <- v_ew + v_pb / kewb
 
-    cblood <- central / vc * bp
+    cblood <- central / vc * bpr
     jcells <- ps_cells * (lung_ew * fni_ew - fu_iw * lung_iw * fni_iw)
 
     # 4. Healthy/uninvolved lung, equations (1) and (2). lung_ew holds the

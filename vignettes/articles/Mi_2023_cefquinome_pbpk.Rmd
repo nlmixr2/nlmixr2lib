@@ -244,7 +244,7 @@ mc_params <- function(n, seed) {
   data.frame(
     id            = seq_len(n),
     qcc           = rtruncnorm(n, 4.944, 4.944 * 0.30),
-    qkc           = rtruncnorm(n, 0.1398, 0.1398 * 0.30),
+    fq_kidney           = rtruncnorm(n, 0.1398, 0.1398 * 0.30),
     lkp_liver     = log(rtrunclnorm(n, 6.00, 0.20)),
     lkp_kidney    = log(rtrunclnorm(n, 15.2, 0.20)),
     lkp_muscle    = log(rtrunclnorm(n, 0.10, 0.20)),

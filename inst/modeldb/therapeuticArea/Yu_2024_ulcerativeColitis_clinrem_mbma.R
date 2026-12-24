@@ -218,7 +218,7 @@ Yu_2024_ulcerativeColitis_clinrem_mbma <- function() {
     label("Asymptote (plateau increment) of the placebo effect on the remission logit scale; paper: A (unitless)")
     # Results 'Clinical remission model': 'asymptote estimated as 37.04
     # (95CI%: -66.38-140.45)'. Code parameter 'A'.
-    lkpbo <- log(0.66)
+    lkplacebo <- log(0.66)
     label("Log of the placebo onset rate constant; back-transform 0.66 /week (1/week)")
     # Results 'Clinical remission model': 'rate constant estimated as 0.66
     # (95%CI: 0.34-1.27)'. Code: exp(kp).
@@ -297,7 +297,7 @@ Yu_2024_ulcerativeColitis_clinrem_mbma <- function() {
     durDrug <- (T_DIAG_UC / 7.53)^e_t_diag_uc_emax
 
     # Equation 4: exponential placebo time course on the logit scale.
-    kpbo <- exp(lkpbo)
+    kpbo <- exp(lkplacebo)
     e0_clinrem <- (a_pbo + b_pbo * (1 - exp(-kpbo * t))) * durPbo
 
     # Equation 6 onset for the three drugs with an estimated k; the others

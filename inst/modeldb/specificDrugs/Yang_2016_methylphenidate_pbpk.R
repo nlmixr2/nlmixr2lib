@@ -458,15 +458,15 @@ Yang_2016_methylphenidate_pbpk <- function() {
     fq_rich_tot <- fixed(0.76); label("Richly perfused + liver + gonad + brain blood flow; fraction of QC (fraction)") # S1 File 'QR = 0.76*QC - QLiver - Qgonad - Qbrain'
 
     # ---- Tissue volumes (fraction of body weight, L/kg) ----
-    fv_plasma <- fixed(0.0435); label("Plasma volume; fraction of BW (fraction)") # S1 File VplasmaC = 0.0435
-    fv_fat <- fixed(0.213); label("Fat volume, male; fraction of BW (fraction)") # S1 File VFatC = 0.213
+    fvol_plasma <- fixed(0.0435); label("Plasma volume; fraction of BW (fraction)") # S1 File VplasmaC = 0.0435
+    fvol_fat <- fixed(0.213); label("Fat volume, male; fraction of BW (fraction)") # S1 File VFatC = 0.213
     fv_fat_f <- fixed(0.327); label("Fat volume, female; fraction of BW (fraction)") # S1 File VFatC comment 'female: 0.327'
-    fv_brain <- fixed(0.02); label("Brain volume; fraction of BW (fraction)") # S1 File VbrainC = 0.02
+    fvol_brain <- fixed(0.02); label("Brain volume; fraction of BW (fraction)") # S1 File VbrainC = 0.02
     fv_gonad <- fixed(0.0007); label("Gonad volume, male; fraction of BW (fraction)") # S1 File VgonadC = 0.0007
     fv_gonad_f <- fixed(0.0027); label("Gonad volume, female; fraction of BW (fraction)") # S1 File VgonadC comment 'female: 0.0027'
     fv_heart <- fixed(0.0045); label("Heart volume, male; fraction of BW (fraction)") # S1 File VHeartC = 0.0045
     fv_heart_f <- fixed(0.0042); label("Heart volume, female; fraction of BW (fraction)") # S1 File VHeartC comment 'female: 0.0042'
-    fv_liver <- fixed(0.026); label("Liver volume; fraction of BW (fraction)") # S1 File VLiverC = 0.026
+    fvol_liver <- fixed(0.026); label("Liver volume; fraction of BW (fraction)") # S1 File VLiverC = 0.026
     fv_slow_tot <- fixed(0.60); label("Slowly perfused + fat + heart volume; fraction of BW (fraction)") # S1 File 'VS = 0.60*BW - VFat - Vheart'
     fv_rich_tot <- fixed(0.33); label("Richly perfused + liver + plasma + gonad + brain + gut-wall volume; fraction of BW (fraction)") # S1 File 'VR = 0.33*BW - VLiver - Vplasma - ...'
     fv_body <- fixed(0.6); label("Ritalinic acid distribution volume; fraction of BW (fraction)") # S1 File VbodyC = 0.6
@@ -597,12 +597,12 @@ Yang_2016_methylphenidate_pbpk <- function() {
     qslow <- fq_slow_tot * qc - qfat - qheart
     qrich <- fq_rich_tot * qc - qliver - qgonad - qbrain
 
-    vplasma <- fv_plasma * WT
-    vfat <- (fv_fat * (1 - SEXF) + fv_fat_f * SEXF) * WT
-    vbrain <- fv_brain * WT
+    vplasma <- fvol_plasma * WT
+    vfat <- (fvol_fat * (1 - SEXF) + fv_fat_f * SEXF) * WT
+    vbrain <- fvol_brain * WT
     vgonad <- (fv_gonad * (1 - SEXF) + fv_gonad_f * SEXF) * WT
     vheart <- (fv_heart * (1 - SEXF) + fv_heart_f * SEXF) * WT
-    vliver <- fv_liver * WT
+    vliver <- fvol_liver * WT
     vbody <- fv_body * WT
     vent_duodenum <- (fv_ent_duodenum * (1 - SEXF) + fv_ent_duodenum_f * SEXF) * WT
     vent_jejunum1 <- fv_ent_jejunum * WT

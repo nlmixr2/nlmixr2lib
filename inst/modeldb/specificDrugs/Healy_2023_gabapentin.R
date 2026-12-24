@@ -69,7 +69,7 @@ Healy_2023_gabapentin <- function() {
     # constants of the printed equation, not Healy 2023 estimates.
     ldmax_fdepot <- fixed(log(2340))
     label("Dmax: maximal absorbed gabapentin amount per day (mg/day)") # Supplement equation 1, 2340
-    ld50_fdepot <- fixed(log(3080))
+    lfdepot_dose50 <- fixed(log(3080))
     label("D50: daily dose at which absorption is 50% saturated (mg/day)") # Supplement equation 1, 3080
 
     # Inter-individual variability: Table S2 Omega1-Omega4, exponential
@@ -111,7 +111,7 @@ Healy_2023_gabapentin <- function() {
     # dose; 900 mg/day is the maintainers' normalisation, chosen because it
     # reproduces Table 3 (see the vignette Assumptions).
     dmax_fdepot <- exp(ldmax_fdepot)
-    d50_fdepot <- exp(ld50_fdepot)
+    d50_fdepot <- exp(lfdepot_dose50)
     fabs_dose <- dmax_fdepot / (d50_fdepot + DOSE_GABAPENTIN_MGD)
     fabs_ref <- dmax_fdepot / (d50_fdepot + 900)
     f(depot) <- fabs_dose / fabs_ref

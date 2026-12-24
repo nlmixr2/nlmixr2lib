@@ -236,7 +236,7 @@ Ren_2024_aloeemodin_rat <- function() {
     # =====================================================================
     # Physiological parameters -- Table S1 / SI PBK code (rat)
     # =====================================================================
-    BW <- fixed(0.25)
+    bw <- fixed(0.25)
     label("Body weight (kg)") # SI code, BW = 0.250 {Kg} (variable by study)
     VFc <- fixed(0.070)
     label("Fat volume as fraction of body weight (unitless)") # SI code, VFc; Table S1 fat 7.0%
@@ -353,21 +353,21 @@ Ren_2024_aloeemodin_rat <- function() {
     # Scaling calculations (SI PBK code)
     # =====================================================================
     # ---- tissue volumes (L) ---------------------------------------------
-    VF <- VFc * BW
-    VL <- VLc * BW
-    VK <- VKc * BW
-    VB <- VBc * BW
-    VR <- VRc * BW
-    VS <- VSc * BW
+    VF <- VFc * bw
+    VL <- VLc * bw
+    VK <- VKc * bw
+    VB <- VBc * bw
+    VR <- VRc * bw
+    VS <- VSc * bw
     # ---- cardiac output and blood flows (L/h) ---------------------------
-    QC <- 15 * BW^0.74
+    QC <- 15 * bw^0.74
     QF <- QFc * QC
     QL <- QLc * QC
     QK <- QKc * QC
     QR <- QRc * QC
     QS <- QSc * QC
     # ---- scaled glomerular filtration rate (L/h) ------------------------
-    GFR <- GF / 1000 * BW * 60
+    GFR <- GF / 1000 * bw * 60
     # ---- scaled Vmax values (umol/h) ------------------------------------
     # Microsomal: nmol/min/mg -> umol/h over the whole liver microsomal pool.
     VmaxRH <- VmaxRHc / 1000 * 60 * MPL * VL * 1000

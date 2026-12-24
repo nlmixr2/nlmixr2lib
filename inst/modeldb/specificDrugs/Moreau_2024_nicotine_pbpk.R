@@ -148,7 +148,7 @@ Moreau_2024_nicotine_pbpk <- function() {
     # All values are fixed (deterministic PBPK, no estimation).
     # =====================================================================
     qc <- fixed(423.37); label("Cardiac output (L/h)") # Supp Mat 1 'QC = 423.37'; Table 2 QC = 423.37 (ScitoVation database)
-    qlc <- fixed(0.235); label("Liver blood flow; fraction of cardiac output (fraction)") # Supp Mat 1 'QLc = 0.235'; Table 2 QLc = 0.235
+    fq_liver <- fixed(0.235); label("Liver blood flow; fraction of cardiac output (fraction)") # Supp Mat 1 'QLc = 0.235'; Table 2 QLc = 0.235
     qurtc <- fixed(0.00247); label("Upper respiratory tract blood flow; fraction of cardiac output (fraction)") # Supp Mat 1 'QURTc = 0.00247'; Table 2 QURTc = 0.00247 (Campbell 2015)
     qtbc <- fixed(0.0075); label("Tracheobronchial blood flow; fraction of cardiac output (fraction)") # Supp Mat 1 'QTBc = 0.0075'; Table 2 QTBc = 0.0075 (Campbell 2015)
     qalvc <- fixed(0.0067); label("Pulmonary (alveolar) blood flow; fraction of cardiac output (fraction)") # Supp Mat 1 'QALVc = 0.0067'; Table 2 QALVc = 0.0067 (Butler 1992)
@@ -216,7 +216,7 @@ Moreau_2024_nicotine_pbpk <- function() {
     # 1. FLOWS (L/h) -- Supplementary Material 1
     # =====================================================================
     qp <- (tv - ds) * br # alveolar ventilation (L/h)
-    ql <- qlc * qc
+    ql <- fq_liver * qc
     qurt <- qurtc * qc
     qtb <- qtbc * qc
     qalv <- qalvc * qc

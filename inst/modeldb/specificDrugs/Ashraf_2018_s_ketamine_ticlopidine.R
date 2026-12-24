@@ -253,7 +253,7 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
     fu_tic <- fixed(0.02)
     label("Ticlopidine fraction unbound in plasma (unitless)") # Table 1, f u,TIC = 0.02 (Ito 1992)
 
-    bp <- fixed(0.50)
+    bpr <- fixed(0.50)
     label("S-ketamine blood-to-plasma concentration ratio (unitless)") # Table 1, BP RATIO = 0.50 for S-ketamine (Launiainen 2014)
 
     bp_snk <- fixed(1)
@@ -364,7 +364,7 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
 
     # Unbound fractions in BLOOD, fu,b = fu,plasma / (blood:plasma ratio)
     # (control stream KFUB / NKFUB / TFUB).
-    fub <- fu / bp
+    fub <- fu / bpr
     fub_snk <- fu_snk / bp_snk
     fub_tic <- fu_tic / bp_tic
 

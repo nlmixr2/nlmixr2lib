@@ -155,15 +155,15 @@ subjects$cl_kg[subjects$id == "F30"] <-
 # hematocrit; holding the adult erythrocyte:plasma ratio constant gives
 # B/P = 1 - HCT + HCT * E:P, which returns 1.03 at the adult HCT of 0.45.
 ep_adult <- (1.03 - (1 - 0.45)) / 0.45
-subjects$bp <- 1 - subjects$hct + subjects$hct * ep_adult
+subjects$bpr <- 1 - subjects$hct + subjects$hct * ep_adult
 
 param_cols <- setdiff(names(subjects), c("id", "age", "sexf", "hct", "vss_kg"))
 knitr::kable(
   subjects |>
-    select(id, age, sexf, wt, hct, bp, fup, cl_kg, vss_kg) |>
+    select(id, age, sexf, wt, hct, bpr, fup, cl_kg, vss_kg) |>
     rename(
       "Individual" = id, "Age (y)" = age, "Female" = sexf, "Weight (kg)" = wt,
-      "HCT" = hct, "B/P" = bp, "fu,p" = fup,
+      "HCT" = hct, "B/P" = bpr, "fu,p" = fup,
       "CL (mL/h/kg)" = cl_kg, "Suppl. Vss (L/kg)" = vss_kg
     ),
   digits = 3,
@@ -187,7 +187,7 @@ tissues <- c(
 )
 vss_alg <- function(row) {
   vblood <- (row$vol_arterial + row$vol_venous) / 1000
-  ep <- (row$bp - (1 - row$hct)) / row$hct
+  ep <- (row$bpr - (1 - row$hct)) / row$hct
   vtis <- sum(vapply(tissues, function(t) row[[paste0("vol_", t)]] / 1000 * row[[paste0("kp_", t)]], numeric(1)))
   vblood * (1 - row$hct) + vblood * row$hct * ep + vtis
 }
