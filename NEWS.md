@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Panetta 2010 methotrexate intracellular polyglutamation ([doi:10.1371/journal.pcbi.1001019](https://doi.org/10.1371/journal.pcbi.1001019)) -- children with acute lymphoblastic leukemia.
+- Add Tam 2011 average-kill-rate antimicrobial dosing-intensity models ([doi:10.1371/journal.pcbi.1001043](https://doi.org/10.1371/journal.pcbi.1001043)) -- methodology reference with a hypothetical antimicrobial (AUC/MIC, Cmax/MIC and %T>MIC kill profiles).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

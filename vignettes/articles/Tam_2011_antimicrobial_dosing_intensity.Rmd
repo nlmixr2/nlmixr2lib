@@ -1,0 +1,375 @@
+---
+title: "Antimicrobial dosing intensity: average kill rate (Tam 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Antimicrobial dosing intensity: average kill rate (Tam 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.2
+)
+```
+
+```{r setup}
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Tam and Nikolaou (2011) propose the **average kill rate** of a dosing regimen
+as a continuous measure of its dosing intensity, in place of the categorical
+labels "concentration-dependent" (AUC/MIC or Cmax/MIC) and "time-dependent"
+(%T>MIC) killing. The instantaneous kill rate is a sigmoid Emax function of
+the drug concentration, and the average kill rate `D` over a dosing interval
+`tau` is its time average (Equation 1):
+
+```
+D = (1 / tau) * integral_0^tau  Kk * C(t)^H / (C(t)^H + C50^H)  dt
+```
+
+A regimen whose `D` exceeds the growth rate `Kg` of the most resistant cells
+is expected to suppress the bacterial population; one with `D < Kg` is
+expected to let resistance emerge.
+
+The paper illustrates the idea with a **hypothetical** antimicrobial: linear
+one-compartment i.v. bolus PK with a volume of 20 L and a 1 h half-life,
+negligible protein binding, a pathogen growing at `Kg = 1.0 1/h`, and three
+sets of kill-function parameters that give the three classical profiles
+(Figures 2-4). The three profiles are packaged as three model files that share
+one structure:
+
+| Model | Figure | Kk (1/h) | C50 (mg/L) | H | Classical label |
+|---|---|---|---|---|---|
+| `Tam_2011_aucDependentKill` | 2 | 60 | 600 | 1 | concentration dependent, AUC/MIC |
+| `Tam_2011_cmaxDependentKill` | 3 | 40 | 100 | 4 | concentration dependent, Cmax/MIC |
+| `Tam_2011_timeDependentKill` | 4 | 4 | 10 | 4 | time dependent, %T>MIC |
+
+Each model carries an extra state, `cumkill`, the running integral of the
+kill rate, so `D` over any window is the change in `cumkill` divided by the
+window length. The output `netkill` is `kill - Kg`.
+
+- Citation: Tam VH, Nikolaou M. A novel approach to pharmacodynamic
+  assessment of antimicrobial agents: new insights to dosing regimen design.
+  PLoS Comput Biol. 2011;7(1):e1001043.
+- Article: <https://doi.org/10.1371/journal.pcbi.1001043>
+
+# Population
+
+There is none. The paper is a methodology reference: the drug, the pathogen
+and every parameter value are chosen by the authors for illustration, and no
+data are fitted. The supporting hollow-fibre experiments the paper summarises
+in Table 2 (levofloxacin, gentamicin, amikacin, meropenem) are cited from
+earlier studies and contribute no parameters here. The `population` metadata
+of each model records this.
+
+# Source trace
+
+| Item | Value | Source location |
+|---|---|---|
+| PK structure | one-compartment, i.v. bolus, linear | Methods, Basic assumptions |
+| `lvc` | log(20) L | Methods, Basic assumptions ("volume of distribution ... 20 liters") |
+| `lkel` | log(ln(2) / 1) 1/h | Methods, Basic assumptions ("elimination half-life of 1 hour") |
+| `lkgrow` | log(1.0) 1/h | Methods, Basic assumptions ("growth rate (Kg) of 1.0 h-1") |
+| Kill function | `Kk * C^H / (C^H + C50^H)` | Equation 1 (integrand) |
+| `cumkill`, `D` | `D = delta cumkill / tau` | Equation 1 |
+| `lkmax`, `lkc50`, `hill` (AUC profile) | 60 1/h, 600 mg/L, 1 | Figure 2 caption |
+| `lkmax`, `lkc50`, `hill` (Cmax profile) | 40 1/h, 100 mg/L, 4 | Figure 3 caption |
+| `lkmax`, `lkc50`, `hill` (time profile) | 4 1/h, 10 mg/L, 4 | Figure 4 caption |
+| Regimens | 6000 mg q24h, 3000 mg q12h, 1500 mg q6h | Methods, Basic assumptions; Table 1 |
+
+All values are author-chosen constants and are encoded with `fixed()`.
+
+# Simulation helpers
+
+Each regimen is one `id`, dosed into `central` from time 0 for 24 h. With a
+1 h half-life, the drug left over from earlier doses is small but not zero
+for q6h (1/64 of a dose at the next dose).
+
+```{r helpers}
+profiles <- c(
+  "AUC/MIC (Figure 2)" = "Tam_2011_aucDependentKill",
+  "Cmax/MIC (Figure 3)" = "Tam_2011_cmaxDependentKill",
+  "%T>MIC (Figure 4)" = "Tam_2011_timeDependentKill"
+)
+mods <- lapply(profiles, function(nm) rxode2::rxode2(readModelDb(nm)))
+
+make_events <- function(regimens, obs_times) {
+  doses <- regimens |>
+    rowwise() |>
+    reframe(
+      id = id,
+      time = seq(0, 24 - tau, by = tau),
+      amt = daily / (24 / tau)
+    ) |>
+    mutate(evid = 1L, cmt = "central")
+  obs <- tidyr::crossing(id = regimens$id, time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    as.data.frame()
+}
+
+solve_profile <- function(mod, regimens, obs_times) {
+  ev <- make_events(regimens, obs_times)
+  sim <- rxode2::rxSolve(mod, ev, rtol = 1e-10, atol = 1e-10, returnType = "data.frame")
+  # rxSolve() drops the id column when the data hold a single subject.
+  sim$id <- if (is.null(sim$id)) regimens$id[1] else as.integer(as.character(sim$id))
+  left_join(sim, regimens, by = "id")
+}
+
+regimens <- tibble(
+  id = 1:3,
+  tau = c(24, 12, 6),
+  daily = 6000,
+  regimen = factor(c("6000 mg q24h", "3000 mg q12h", "1500 mg q6h"),
+                   levels = c("6000 mg q24h", "3000 mg q12h", "1500 mg q6h"))
+)
+grid <- round(seq(0, 24, by = 0.05), 10)
+```
+
+# Concentration-time profiles (Figure 1 and Table 1)
+
+```{r figure1, fig.cap = "Replicates Figure 1 of Tam 2011: serum concentrations of 6000 mg daily given q24h, q12h and q6h."}
+conc <- solve_profile(mods[[1]], regimens, grid)
+ggplot(conc, aes(time, Cc, colour = regimen)) +
+  geom_line() +
+  geom_hline(yintercept = 4, linetype = "dashed") +
+  scale_x_continuous(breaks = seq(0, 24, 6)) +
+  labs(x = "Time (h)", y = "Concentration (mg/L)", colour = NULL)
+```
+
+## PKNCA
+
+Table 1 reports the Cmax of one dose and an AUC24 of 433 mg*h/L for every
+regimen, which is the daily dose divided by clearance (the paper's footnote
+recommends AUC0-infinity for that reason). Each regimen's single dose is
+therefore analysed on its own, and its AUC0-inf is compared against AUC24
+divided by the number of doses per day (433, 216.5 and 108.25 mg*h/L).
+
+```{r pknca}
+single_dose <- regimens |>
+  mutate(daily = daily * tau / 24, tau = 24)
+nca_sim <- solve_profile(mods[[1]], single_dose, round(seq(0, 48, by = 0.05), 10)) |>
+  mutate(regimen = as.character(regimen))
+nca_conc <- nca_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, regimen, time, Cc)
+nca_dose <- make_events(single_dose, numeric(0)) |>
+  left_join(select(regimens, id, regimen), by = "id") |>
+  mutate(regimen = as.character(regimen)) |>
+  select(id, regimen, time, amt)
+
+conc_obj <- PKNCAconc(nca_conc, Cc ~ time | regimen + id)
+dose_obj <- PKNCAdose(nca_dose, amt ~ time | regimen + id, route = "intravascular")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference <- data.frame(
+  regimen = c("6000 mg q24h", "3000 mg q12h", "1500 mg q6h"),
+  cmax = c(300, 150, 75),
+  aucinf.obs = 433 / c(1, 2, 4),
+  half.life = 1
+)
+nca_tbl <- ncaComparisonTable(
+  nca_res, reference,
+  by = "regimen",
+  units = c(cmax = "mg/L", aucinf.obs = "mg*h/L", half.life = "h")
+)
+knitr::kable(nca_tbl, caption = "Simulated single-dose NCA against Table 1 and the Methods of Tam 2011.")
+
+sim_nca <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  select(regimen, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(reference, by = "regimen", suffix = c("_sim", "_ref"))
+stopifnot(
+  nrow(sim_nca) == 3L,
+  # Cmax is dose / V for an i.v. bolus.
+  all(abs(sim_nca$cmax_sim / sim_nca$cmax_ref - 1) < 1e-3),
+  # Dose / CL = 432.8 mg*h/L per day against the printed 433.
+  all(abs(sim_nca$aucinf.obs_sim / sim_nca$aucinf.obs_ref - 1) < 0.005),
+  all(abs(sim_nca$half.life_sim - 1) < 0.01)
+)
+```
+
+## Time above 4 mg/L
+
+Table 1 reports 25%, 42% and 67% of the 24 h above 4 mg/L. The continuous
+values are slightly higher. The table values are reproduced, after rounding,
+when each dose's hours 1, 2, ..., tau are counted as above 4 mg/L by the
+concentration at the end of that hour, which is how a 1-hour output grid
+reads the profile. Both are computed from one dose of each regimen and
+scaled to the 24 h; the carry-over between doses is negligible here.
+
+```{r tmic}
+tmic <- nca_sim |>
+  left_join(select(regimens, regimen = regimen, tau_reg = tau) |>
+              mutate(regimen = as.character(regimen)), by = "regimen") |>
+  group_by(regimen, tau_reg) |>
+  summarise(
+    # The single-dose profile declines monotonically, so the crossing of
+    # 4 mg/L is read off it by interpolation.
+    continuous = 100 * approx(Cc, time, xout = 4)$y / tau_reg[1],
+    hourly_grid = 100 * sum(Cc[time %in% seq_len(tau_reg[1])] > 4) / tau_reg[1],
+    .groups = "drop"
+  ) |>
+  arrange(desc(tau_reg)) |>
+  mutate(published = c(25, 42, 67))
+tmic |>
+  select(-tau_reg) |>
+  rename(
+    "Regimen" = regimen,
+    "Continuous %T>4 mg/L" = continuous,
+    "Hourly-grid %T>4 mg/L" = hourly_grid,
+    "Table 1" = published
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(
+  all(abs(round(tmic$hourly_grid) - tmic$published) < 1e-8),
+  # log(C0 / 4) / kel as a share of tau: 25.95%, 43.57%, 70.48%.
+  all(abs(tmic$continuous - c(25.95, 43.57, 70.48)) < 0.05)
+)
+```
+
+# Kill rate against concentration (Figures 2-4, top-left panels)
+
+```{r killcurves, fig.cap = "Replicates the top-left panels of Figures 2-4 of Tam 2011: kill rate against concentration, with the growth rate Kg = 1.0 1/h dashed. The q24h simulation spans 0-300 mg/L."}
+kill_curves <- bind_rows(lapply(names(mods), function(p) {
+  solve_profile(mods[[p]], regimens[1, ], grid) |>
+    mutate(profile = p)
+}))
+ggplot(kill_curves, aes(Cc, kill)) +
+  geom_line() +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  facet_wrap(~profile, scales = "free_y") +
+  labs(x = "Concentration (mg/L)", y = "Kill rate (1/h)")
+```
+
+# Average kill rates at 6000 mg daily (Figure 2-4 captions)
+
+`D` is the average kill rate over the 24 h, `cumkill(24) / 24`. For q12h and
+q6h this is the mean of the per-interval averages, which includes the small
+carry-over between doses; it reproduces all nine published values to within
+the third decimal (the paper's ADAPT II integration sits at most 0.001 above
+the exact value).
+
+```{r avgkill}
+avg_kill <- bind_rows(lapply(names(mods), function(p) {
+  solve_profile(mods[[p]], regimens, c(0, 24)) |>
+    filter(time == 24) |>
+    transmute(profile = p, regimen, D = cumkill / 24)
+}))
+published_D <- tibble(
+  profile = rep(names(profiles), each = 3),
+  regimen = rep(levels(regimens$regimen), 3),
+  published = c(1.463, 1.610, 1.690, 2.650, 2.168, 0.689, 0.818, 1.303, 1.950)
+)
+d_tbl <- avg_kill |>
+  mutate(regimen = as.character(regimen)) |>
+  left_join(published_D, by = c("profile", "regimen")) |>
+  mutate(diff = D - published)
+d_tbl |>
+  rename(
+    "Profile" = profile,
+    "Regimen" = regimen,
+    "Simulated D (1/h)" = D,
+    "Published D (1/h)" = published,
+    "Difference" = diff
+  ) |>
+  knitr::kable(digits = 4)
+stopifnot(
+  nrow(d_tbl) == 9L,
+  !anyNA(d_tbl$D),
+  # Every published value is reproduced to its printed precision.
+  all(abs(d_tbl$diff) < 0.0015)
+)
+```
+
+The q6h values differ from those of a single isolated dose (1.671, 0.661 and
+1.938 1/h for the three profiles) by more than the printed precision, which
+is how the 24 h, carry-over-inclusive definition was identified as the one
+the paper used.
+
+# Dose-interval response (Figures 2-4, lower panels)
+
+The lower panels of Figures 2-4 mark the daily doses and dosing intervals
+whose average kill rate exceeds `Kg = 1.0 1/h`. The grid below uses dosing
+intervals that divide 24 h.
+
+```{r surface, fig.cap = "Average kill rate against daily dose for dosing intervals of 4-24 h; dashed line is Kg = 1.0 1/h (cross-section of Figures 2-4)."}
+surface_regimens <- tidyr::crossing(
+  tau = c(4, 6, 8, 12, 24),
+  daily = seq(1000, 16000, by = 500)
+) |>
+  mutate(id = row_number(), regimen = paste0("q", tau, "h"))
+surface <- bind_rows(lapply(names(mods), function(p) {
+  solve_profile(mods[[p]], surface_regimens, c(0, 24)) |>
+    filter(time == 24) |>
+    transmute(profile = p, tau, daily, D = cumkill / 24)
+}))
+ggplot(surface, aes(daily, D, colour = factor(tau))) +
+  geom_line() +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  facet_wrap(~profile, scales = "free_y") +
+  labs(x = "Daily dose (mg)", y = "Average kill rate D (1/h)", colour = "Interval (h)")
+```
+
+The paper's statements about these surfaces are checked directly:
+
+```{r surfacechecks}
+d_at <- function(p, dd) surface$D[surface$profile == p & surface$daily == dd & surface$tau %in% c(6, 8, 12, 24)]
+stopifnot(
+  # Figure 3 caption: at 16000 mg daily every regimen suppresses (D > Kg);
+  # at 2000 mg daily every regimen is associated with regrowth (D < Kg).
+  all(d_at("Cmax/MIC (Figure 3)", 16000) > 1),
+  all(d_at("Cmax/MIC (Figure 3)", 2000) < 1),
+  # Results, Figure 4: above 14000 mg or below 2000 mg daily the dosing
+  # interval no longer decides the outcome.
+  all(d_at("%T>MIC (Figure 4)", 14000) > 1),
+  all(d_at("%T>MIC (Figure 4)", 2000) < 1)
+)
+
+# Figure 2 lower panel: the D = Kg boundary rises gently from about 3400 mg
+# daily at short intervals to about 3800 mg at q24h.
+boundary <- surface |>
+  filter(profile == "AUC/MIC (Figure 2)") |>
+  group_by(tau) |>
+  summarise(boundary_mg = approx(D, daily, xout = 1)$y, .groups = "drop")
+knitr::kable(boundary |> rename("Interval (h)" = tau, "Daily dose at D = Kg (mg)" = boundary_mg), digits = 0)
+stopifnot(all(boundary$boundary_mg > 3300 & boundary$boundary_mg < 3900))
+```
+
+# Assumptions and deviations
+
+- **No population, no variability.** The paper's model is deterministic and
+  illustrative; the models carry no IIV and no residual error, and every
+  value is `fixed()`.
+- **Kill-rate integral as a state.** Equation 1 is implemented by integrating
+  the kill rate in the ODE state `cumkill`. This adds no parameter; it is the
+  integrand of Equation 1 accumulated over time.
+- **Averaging window.** The paper does not say whether `D` is taken over the
+  first dosing interval, at steady state, or over the 24 h. The 24 h average
+  from the first dose, including carry-over between doses, is the only one of
+  the three that reproduces all nine published values to their printed
+  precision (see above); it is the one used here.
+- **Time above 4 mg/L.** Table 1's %T>4 mg/L values match a count on a
+  1-hour grid (hours 1-24, rounded); the continuous values are 26%, 44%
+  and 70%.
+- **Net growth.** The paper compares `D` with `Kg` but writes no bacterial
+  population ODE, so none is packaged; `netkill = kill - Kg` is provided as
+  the instantaneous comparison.
+- **Response surfaces.** Figures 2-4 plot `D` over a continuous dosing
+  interval axis; only intervals that divide 24 h are simulated here.
+- **Errata.** No correction notice for this article was found in Europe PMC
+  (checked 2026-12-24).
