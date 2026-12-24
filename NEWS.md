@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Pei 2026 polymyxin B literature-informed CRRT framework ([doi:10.3389/fphar.2026.1955923](https://doi.org/10.3389/fphar.2026.1955923)) -- critically ill adults on continuous renal replacement therapy with polysulfone or OXIRIS filters.
+- Add Buet 2026 desmopressin (DDAVP) mechanism-based PK/PD ([doi:10.1016/j.rpth.2026.107022](https://doi.org/10.1016/j.rpth.2026.107022)) -- males with mild hemophilia A and symptomatic female carriers.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
