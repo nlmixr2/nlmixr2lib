@@ -6778,6 +6778,8 @@ navbar:
         href: articles/Gosselin_2015_motesanib.html
       - text: "Moxidectin (Smit 2022)"
         href: articles/Smit_2022_moxidectin.html
+      - text: "Moxidectin wombat (Stott 2026)"
+        href: articles/Stott_2026_moxidectin_wombat.html
       - text: "Moxifloxacin (Carral 2023)"
         href: articles/Carral_2023_cap_nonadherence.html
       - text: "Moxifloxacin (Colin 2014)"
@@ -14400,6 +14402,7 @@ articles:
   - articles/Stott_2018_fluconazole
   - articles/Stott_2022_amphotericinB_liposomal
   - articles/Stott_2023_flucytosine
+  - articles/Stott_2026_moxidectin_wombat
   - articles/Straube_2025_TMDD_high_vs_low_affinity
   - articles/Stricker_2013_aminocaproicAcid
   - articles/Stricker_2015_aminocaproic_acid

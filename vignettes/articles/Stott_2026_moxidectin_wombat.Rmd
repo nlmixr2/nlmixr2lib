@@ -1,0 +1,562 @@
+---
+title: "Moxidectin in bare-nosed wombats (Stott 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Moxidectin in bare-nosed wombats (Stott 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Stott_2026_moxidectin_wombat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Stott_2026_moxidectin_wombat"))$description`
+* Article: <https://doi.org/10.1111/jvp.70074> (open access, PMC13552517)
+
+Stott et al. dosed captive bare-nosed wombats with moxidectin by three
+routes and fitted all of the data jointly with a Bayesian hierarchical
+model in Stan. The final model is a two-compartment disposition model with,
+for each extravascular route, a bioavailable fraction `F` that is split
+between a fast and a slow parallel first-order absorption depot. The paper
+reports that about 80% of the bioavailable subcutaneous (SC) dose is absorbed
+slowly (half-life about 631 h), and that transdermal (TD) bioavailability is
+only 0.59%.
+
+Everything is expressed per kg of body weight, as in the source: doses in
+mg/kg, volumes in mL/kg, clearances in mL/min/kg, and time in minutes. Plasma
+concentrations are in ng/mL.
+
+# Population
+
+Thirteen wombats from sanctuaries and zoos in Victoria and New South Wales,
+Australia, were enrolled in two non-overlapping phases (Methods, Sampling;
+Data S2). In Phase 1, five wombats received a single 0.25 mg/kg IV bolus.
+One of them was excluded because the dose appeared to have been given
+extravascularly, leaving four (three male, one female; 8.8-18.7 kg). In
+Phase 2, eight wombats (seven male, one female; 8-28.8 kg) received
+0.15 or 0.25 mg/kg SC (Cydectin Injection, 10 g/L) and, 28 days later,
+5 mg/kg (sub-adults) or 10 mg/kg (adults) TD (Cydectin Pour-on, 5 g/L) on
+the skin between the shoulder blades. All animals were healthy (no sarcoptic
+mange) and were anaesthetised with isoflurane for dosing and sampling.
+
+```{r population}
+str(readModelDb("Stott_2026_moxidectin_wombat")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | log(1.48 mL/min/kg) | Table 1, plasma clearance, 50% |
+| `lq` | log(1.36 mL/min/kg) | Table 1, intercompartmental clearance, 50% |
+| `lvc` | log(720 mL/kg) | Table 1, central volume, 50% |
+| `lvp` | log(2163 mL/kg) | Table 1, peripheral volume, 50% |
+| `lka_fast_sc` | log(4.86e-3 1/min) | Table 1, SC fast absorption rate, 50%; Results (t1/2 143 min) |
+| `lka_slow_sc` | log(1.83e-5 1/min) | Table 1, SC slow absorption rate, 50%; Results (t1/2 631 h) |
+| `logitfdepot_sc` | logit(0.957) | Table 1, SC bioavailability, 50% |
+| `logitfrel_sc` | logit(0.151) | Table 1, SC fast-absorbed fraction, 50% |
+| `lka_fast_td` | log(5.30e-4 1/min) | Table 1, TD fast absorption rate, 50%; Results (t1/2 1306 min) |
+| `lka_slow_td` | log(4.16e-5 1/min) | Table 1, TD slow absorption rate, 50% |
+| `logitfdepot_td` | logit(0.0059) | Table 1, TD bioavailability, 50% |
+| `logitfrel_td` | logit(0.459) | Table 1, TD fast-absorbed fraction, 50% |
+| `etalcl`, `etalq`, `etalvc`, `etalvp` | 0.37^2, 0.25^2, 0.17^2, 0.27^2 | Table 1, between-subject SD (linear-predictor scale), 50% |
+| `etalka_fast_sc + etalka_slow_sc` | c(0.21^2, 0.21^2, 0.21^2 + 0.22^2) | Table 1 BSV rows for SC fast and slow absorption rate; Data S5 (`ka2 = ka1 * exp(-ka2_dif)`) |
+| `etalka_fast_td + etalka_slow_td` | c(0.72^2, 0.72^2, 0.72^2 + 0.38^2) | Table 1 BSV rows for TD fast and slow absorption rate; Data S5 |
+| `etalogitfdepot_sc`, `etalogitfdepot_td` | 0.32^2, 0.23^2 | Table 1, BSV for SC and TD bioavailability (logit scale) |
+| `etalogitfrel_sc`, `etalogitfrel_td` | 0.75^2, 0.36^2 | Table 1, BSV for SC and TD fast-absorbed fraction (logit scale) |
+| `expSd_Cc_phase1` | 0.46 | Table 1, residual error scale, IV study |
+| `expSd_Cc_phase2` | 0.57 | Table 1, residual error scale, SC/TD study |
+| Dual-depot ODEs, `d/dt(depot)` ... `d/dt(peripheral1)` | n/a | Data S5, `interdose_dual()`; Methods, Statistical Analysis |
+| Dose split `f(depot) = F * frac1`, `f(depot2) = F * (1 - frac1)` | n/a | Data S5, `dual_PK_mod()` (`y_init`) |
+| Logit-normal `F` and `frac1`; log-normal other parameters | n/a | Methods, Statistical Analysis; Data S5 (`plogis(F_SC_mu)`) |
+| Log-normal residual by phase, `Cc ~ lnorm(expSd)` | n/a | Methods, Statistical Analysis |
+
+# Dosing records
+
+An SC administration is two dose records at the same time, each carrying the
+full dose: one into `depot` (fast) and one into `depot2` (slow). The model's
+`f()` statements split the dose between them. A TD administration is likewise
+two records, into `depot3` and `depot4`. An IV bolus is one record into
+`central`. `ROUTE_IV` is 1 for the IV-phase animals and 0 for the SC/TD-phase
+animals; it selects only the residual SD.
+
+```{r helpers}
+mod <- readModelDb("Stott_2026_moxidectin_wombat")
+mod_typ <- rxode2::zeroRe(mod)
+day <- 1440 # minutes per day
+
+dose_records <- function(id, time, amt, route) {
+  cmts <- switch(route,
+    iv = "central",
+    sc = c("depot", "depot2"),
+    td = c("depot3", "depot4")
+  )
+  tidyr::expand_grid(
+    data.frame(id = id, time = time, amt = amt, evid = 1L),
+    cmt = cmts
+  )
+}
+
+obs_records <- function(id, times) {
+  data.frame(id = id, time = times, amt = 0, evid = 0L, cmt = "central")
+}
+
+finish_events <- function(d) {
+  d |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    as.data.frame()
+}
+```
+
+# Typical-value replication of Figures 3 and 6
+
+Figures 3 (top panels) and 6 show the posterior median of the predicted
+concentration for a hypothetical typical wombat. The packaged model uses the
+posterior median of each parameter instead; the two are close where the
+parameters are well identified (IV and SC) and differ for the TD route, as
+discussed below.
+
+```{r typical-design}
+t_grid <- sort(unique(c(seq(0, 2 * day, by = 15), seq(2 * day, 70 * day, by = 120))))
+
+typ_events <- dplyr::bind_rows(
+  # Figure 3, IV phase: 0.25 mg/kg IV bolus
+  dose_records(1, 0, 0.25, "iv") |> dplyr::mutate(ROUTE_IV = 1L),
+  obs_records(1, t_grid) |> dplyr::mutate(ROUTE_IV = 1L),
+  # Figure 3, SC/TD phase: 0.25 mg/kg SC then 10 mg/kg TD at day 28
+  dose_records(2, 0, 0.25, "sc") |> dplyr::mutate(ROUTE_IV = 0L),
+  dose_records(2, 28 * day, 10, "td") |> dplyr::mutate(ROUTE_IV = 0L),
+  obs_records(2, t_grid) |> dplyr::mutate(ROUTE_IV = 0L),
+  # Figure 3, SC/TD phase: 0.15 mg/kg SC then 5 mg/kg TD at day 28
+  dose_records(3, 0, 0.15, "sc") |> dplyr::mutate(ROUTE_IV = 0L),
+  dose_records(3, 28 * day, 5, "td") |> dplyr::mutate(ROUTE_IV = 0L),
+  obs_records(3, t_grid) |> dplyr::mutate(ROUTE_IV = 0L),
+  # Figure 6: single 0.25 mg/kg SC and single 10 mg/kg TD
+  dose_records(4, 0, 0.25, "sc") |> dplyr::mutate(ROUTE_IV = 0L),
+  obs_records(4, t_grid) |> dplyr::mutate(ROUTE_IV = 0L),
+  dose_records(5, 0, 10, "td") |> dplyr::mutate(ROUTE_IV = 0L),
+  obs_records(5, t_grid) |> dplyr::mutate(ROUTE_IV = 0L)
+) |>
+  dplyr::mutate(
+    regimen = c(
+      "1" = "IV 0.25 mg/kg",
+      "2" = "SC 0.25 then TD 10 mg/kg",
+      "3" = "SC 0.15 then TD 5 mg/kg",
+      "4" = "SC 0.25 mg/kg (single)",
+      "5" = "TD 10 mg/kg (single)"
+    )[as.character(id)]
+  ) |>
+  finish_events()
+
+typ <- rxode2::rxSolve(
+  mod_typ, typ_events,
+  keep = "regimen", atol = 1e-14, rtol = 1e-10, returnType = "data.frame"
+) |>
+  dplyr::filter(!is.na(Cc))
+```
+
+```{r figure-3-top, fig.width = 8, fig.height = 4}
+# Replicates the top panels of Figure 3 of Stott 2026 (typical subject).
+typ |>
+  dplyr::filter(id %in% 1:3, Cc > 0) |>
+  dplyr::mutate(phase = ifelse(id == 1, "IV phase", "SC/TD phase")) |>
+  ggplot(aes(time / day, Cc, colour = regimen)) +
+  geom_line() +
+  geom_hline(yintercept = 0.2, linetype = "dashed", alpha = 0.5) +
+  facet_wrap(~phase) +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(0.01, 1000)) +
+  scale_x_continuous(breaks = seq(0, 70, 7)) +
+  labs(
+    x = "Time since first dose (days)", y = "Moxidectin (ng/mL)", colour = NULL,
+    caption = "Replicates Figure 3 (top) of Stott 2026. Dashed line: 0.2 ng/mL."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-6, fig.width = 8, fig.height = 4}
+# Replicates the wombat curves of Figure 6 of Stott 2026 (typical subject).
+typ |>
+  dplyr::filter(id %in% 4:5, Cc > 0) |>
+  ggplot(aes(time / day, Cc)) +
+  geom_line() +
+  facet_wrap(~regimen) +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(0, 56), ylim = c(0.03, 80)) +
+  scale_x_continuous(breaks = seq(0, 56, 7)) +
+  labs(
+    x = "Time since first dose (days)", y = "Moxidectin (ng/mL)",
+    caption = "Replicates the wombat curves of Figure 6 of Stott 2026."
+  ) +
+  theme_bw()
+```
+
+The maintainers digitised the posterior-median curves of Figure 6 (SC panel)
+and Figure 3 (IV panel) at a few landmark points. The SC and IV values below
+are the structural check: a mis-transcribed clearance, volume, dose split or
+absorption rate moves them by far more than the tolerance. Expected agreement
+is about 15%, because the figure is the median of the posterior curves rather
+than the curve at the median parameters.
+
+```{r figure-gate}
+interp_c <- function(sim_id, d) {
+  s <- typ[typ$id == sim_id, ]
+  exp(approx(s$time, log(pmax(s$Cc, 1e-12)), xout = d * day)$y)
+}
+# First time the post-peak IV profile falls to `level` (log-linear
+# interpolation; the IV profile decreases monotonically after the bolus)
+crossing_day <- function(sim_id, level) {
+  s <- typ[typ$id == sim_id & typ$time > 0 & typ$Cc > 0, ]
+  i <- which(s$Cc <= level)[1]
+  stopifnot(!is.na(i), i > 1)
+  t <- s$time[c(i - 1, i)]
+  lc <- log(s$Cc[c(i - 1, i)])
+  (t[1] + (log(level) - lc[1]) / (lc[2] - lc[1]) * (t[2] - t[1])) / day
+}
+
+sc_single <- typ[typ$id == 4, ]
+td_single <- typ[typ$id == 5, ]
+
+landmarks <- tibble::tribble(
+  ~check, ~digitised, ~packaged,
+  "SC 0.25 mg/kg: Cmax (ng/mL)", 18.8, max(sc_single$Cc),
+  "SC 0.25 mg/kg: Cc at day 14 (ng/mL)", 1.69, interp_c(4, 14),
+  "SC 0.25 mg/kg: Cc at day 28 (ng/mL)", 1.19, interp_c(4, 28),
+  "SC 0.25 mg/kg: Cc at day 56 (ng/mL)", 0.53, interp_c(4, 56),
+  "IV 0.25 mg/kg: day Cc falls to 0.2 ng/mL", 11.6, crossing_day(1, 0.2),
+  "IV 0.25 mg/kg: day Cc falls to 0.01 ng/mL", 19.0, crossing_day(1, 0.01),
+  "TD 10 mg/kg: Cmax (ng/mL)", 5.6, max(td_single$Cc),
+  "TD 10 mg/kg: Cc at day 7 (ng/mL)", 0.75, interp_c(5, 7),
+  "TD 10 mg/kg: Cc at day 14 (ng/mL)", 0.19, interp_c(5, 14),
+  "TD 10 mg/kg: Cc at day 21 (ng/mL)", 0.04, interp_c(5, 21)
+) |>
+  dplyr::mutate(ratio = packaged / digitised)
+
+landmarks |>
+  dplyr::rename(
+    "Landmark" = check,
+    "Digitised from figure" = digitised,
+    "Packaged model" = packaged,
+    "Ratio" = ratio
+  ) |>
+  knitr::kable(digits = 3)
+
+sc_iv <- landmarks[grepl("^(SC|IV)", landmarks$check), ]
+stopifnot(all(abs(log(sc_iv$ratio)) < log(1.25)))
+```
+
+The TD rows are not gated. The packaged model's TD peak is about 20% below
+the figure, and its slow TD tail sits above the figure's median curve by a
+factor that grows with time (about 1.3-fold at day 7, 2.3-fold at day 14 and
+7-fold at day 21). This is not a transcription error: the TD absorption parameters are
+barely identified (the 90% credible interval of the fast-absorbed fraction
+runs from 0.58% to 99.1%, and that of the slow rate constant spans three
+orders of magnitude, Table 1). When the posterior is this wide and its
+parameters are correlated, the median of the predicted curves (what the
+figure shows) is not the curve at the median parameters (what a
+point-estimate model can encode). At day 21 the packaged model's typical value lies between the upper edges
+of the figure's 50% and 90% credible bands. Treat the packaged
+TD tail as one plausible typical profile within that uncertainty, not as the
+paper's central prediction.
+
+# Figure 7: repeated transdermal dosing
+
+```{r figure-7, fig.width = 8, fig.height = 4}
+# Replicates the wombat curves of Figure 7 of Stott 2026: 10 mg/kg TD once
+# weekly (5 doses, days 0-28) or twice weekly (9 doses, every 3.5 days).
+rep_events <- dplyr::bind_rows(
+  dose_records(1, seq(0, 28, by = 7) * day, 10, "td"),
+  obs_records(1, seq(0, 56 * day, by = 60)),
+  dose_records(2, seq(0, 28, by = 3.5) * day, 10, "td"),
+  obs_records(2, seq(0, 56 * day, by = 60))
+) |>
+  dplyr::mutate(
+    ROUTE_IV = 0L,
+    regimen = ifelse(id == 1, "TD 10 mg/kg once weekly", "TD 10 mg/kg twice weekly")
+  ) |>
+  finish_events()
+
+rep_sim <- rxode2::rxSolve(mod_typ, rep_events, keep = "regimen", returnType = "data.frame")
+
+rep_sim |>
+  dplyr::filter(Cc > 0) |>
+  ggplot(aes(time / day, Cc)) +
+  geom_line() +
+  facet_wrap(~regimen) +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(0.03, 80)) +
+  scale_x_continuous(breaks = seq(0, 56, 7)) +
+  labs(
+    x = "Time since first dose (days)", y = "Moxidectin (ng/mL)",
+    caption = "Replicates the wombat curves of Figure 7 of Stott 2026."
+  ) +
+  theme_bw()
+```
+
+The peaks after each dose are reproduced: 4.5-6.2 ng/mL once weekly and
+4.5-9.1 ng/mL twice weekly, against about 5.5-6.5 and up to 10 ng/mL in the
+figure. Because the packaged model carries the larger slow TD component
+discussed above, its troughs and its decline after the last dose are higher
+than the figure's median curve (about 0.5 ng/mL at day 56 after weekly
+dosing, against about 0.04 ng/mL in the figure).
+
+# Between-subject variability
+
+The paper's individual fits (Figure 2) cover 4 IV and 8 SC/TD wombats. The
+simulation below draws 100 virtual wombats per Phase 2 design arm and 100 for
+the IV design, with between-subject variability but without residual error,
+and plots the 5th, 50th and 95th percentiles.
+
+```{r vpc, fig.width = 8, fig.height = 4}
+rxode2::rxSetSeed(20261208)
+n_arm <- 100L
+vpc_times <- sort(unique(c(seq(0, 2 * day, by = 60), seq(2 * day, 56 * day, by = 360))))
+
+make_arm <- function(n, id_offset, arm) {
+  ids <- id_offset + seq_len(n)
+  recs <- switch(arm,
+    "IV 0.25 mg/kg" = dose_records(ids, 0, 0.25, "iv"),
+    "SC 0.25 then TD 10 mg/kg" = dplyr::bind_rows(
+      dose_records(ids, 0, 0.25, "sc"),
+      dose_records(ids, 28 * day, 10, "td")
+    ),
+    "SC 0.15 then TD 5 mg/kg" = dplyr::bind_rows(
+      dose_records(ids, 0, 0.15, "sc"),
+      dose_records(ids, 28 * day, 5, "td")
+    )
+  )
+  obs <- dplyr::bind_rows(lapply(ids, obs_records, times = vpc_times))
+  dplyr::bind_rows(recs, obs) |>
+    dplyr::mutate(arm = arm, ROUTE_IV = as.integer(arm == "IV 0.25 mg/kg"))
+}
+
+vpc_events <- dplyr::bind_rows(
+  make_arm(n_arm, 0L, "IV 0.25 mg/kg"),
+  make_arm(n_arm, n_arm, "SC 0.25 then TD 10 mg/kg"),
+  make_arm(n_arm, 2L * n_arm, "SC 0.15 then TD 5 mg/kg")
+) |>
+  finish_events()
+stopifnot(!anyDuplicated(unique(vpc_events[, c("id", "time", "evid", "cmt")])))
+
+vpc <- rxode2::rxSolve(
+  mod, vpc_events,
+  keep = "arm", returnType = "data.frame"
+) |>
+  dplyr::filter(!is.na(Cc))
+
+vpc |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    q05 = quantile(Cc, 0.05), q50 = median(Cc), q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::filter(q50 > 0) |>
+  ggplot(aes(time / day, q50)) +
+  geom_ribbon(aes(ymin = pmax(q05, 1e-3), ymax = q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~arm) +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(0.01, 1000)) +
+  scale_x_continuous(breaks = seq(0, 56, 14)) +
+  labs(
+    x = "Time since first dose (days)", y = "Moxidectin (ng/mL)",
+    caption = "Median and 90% interval of 100 virtual wombats per design."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+The paper reports no NCA table. Two of its values can still be checked with
+NCA on single-dose typical-value profiles:
+
+* Exposure: with linear elimination, `AUC(0-inf) = F * Dose / CL`. For an IV
+  dose `F = 1`; for SC and TD `F` is the Table 1 bioavailability. The
+  reference values below are computed from the paper's estimates.
+* The SC terminal half-life: the paper reports that the slow SC absorption
+  phase has a half-life of about 631 h. Because that absorption is much
+  slower than elimination, it sets the terminal slope after an SC dose
+  (flip-flop kinetics).
+
+```{r pknca-sim}
+nca_times <- sort(unique(c(
+  seq(0, 2 * day, by = 30),
+  seq(2 * day, 30 * day, by = 360),
+  seq(30 * day, 300 * day, by = 2 * day)
+)))
+nca_design <- tibble::tribble(
+  ~id, ~treatment, ~route, ~amt,
+  1, "IV 0.25 mg/kg", "iv", 0.25,
+  2, "SC 0.25 mg/kg", "sc", 0.25,
+  3, "TD 10 mg/kg", "td", 10
+)
+nca_events <- dplyr::bind_rows(lapply(seq_len(nrow(nca_design)), function(i) {
+  r <- nca_design[i, ]
+  dplyr::bind_rows(
+    dose_records(r$id, 0, r$amt, r$route),
+    obs_records(r$id, nca_times)
+  ) |>
+    dplyr::mutate(treatment = r$treatment, ROUTE_IV = as.integer(r$route == "iv"))
+})) |>
+  finish_events()
+
+nca_sim <- rxode2::rxSolve(
+  mod_typ, nca_events,
+  keep = "treatment", atol = 1e-14, rtol = 1e-10, returnType = "data.frame"
+) |>
+  dplyr::filter(!is.na(Cc))
+
+# Floor solver round-off far below the profile (pattern: relative floor)
+nca_sim <- nca_sim |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time == 0 | Cc > 1e-9 * max(Cc)) |>
+  dplyr::ungroup()
+```
+
+```{r pknca}
+conc_df <- nca_sim |>
+  dplyr::select(id, time, Cc, treatment)
+conc_df <- dplyr::bind_rows(
+  conc_df,
+  conc_df |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+# One dose row per administration (the two records of an SC or TD dose are
+# one administration of the full amount)
+dose_df <- nca_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::distinct(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life", "adj.r.squared")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES)
+nca_tbl |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (min)" = tmax,
+    "Adj. R2 (half-life fit)" = adj.r.squared,
+    "t1/2 (min)" = half.life,
+    "AUC0-inf (ng*min/mL)" = aucinf.obs
+  ) |>
+  knitr::kable(digits = 3, caption = "PKNCA results for typical-value single doses.")
+```
+
+## Comparison against values implied by the paper
+
+```{r nca-compare}
+par_med <- list(cl = 1.48, f_sc = 0.957, f_td = 0.0059)
+reference <- tibble::tribble(
+  ~treatment, ~PPTESTCD, ~PPORRES,
+  "IV 0.25 mg/kg", "aucinf.obs", 1e6 * 0.25 / par_med$cl,
+  "SC 0.25 mg/kg", "aucinf.obs", 1e6 * par_med$f_sc * 0.25 / par_med$cl,
+  "TD 10 mg/kg", "aucinf.obs", 1e6 * par_med$f_td * 10 / par_med$cl,
+  "SC 0.25 mg/kg", "half.life", 631 * 60
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "treatment",
+  params = c("aucinf.obs", "half.life"),
+  units = c(aucinf.obs = "ng*min/mL", half.life = "min"),
+  tolerance_pct = 5
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated vs. paper-implied values. AUC references are F x Dose / CL",
+    "from Table 1; the SC half-life reference is the 631 h slow-absorption",
+    "half-life from Results. * differs by more than 5%."
+  )
+)
+
+sim_auc <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::select(treatment, sim = PPORRES) |>
+  dplyr::inner_join(
+    reference |> dplyr::filter(PPTESTCD == "aucinf.obs") |> dplyr::select(treatment, ref = PPORRES),
+    by = "treatment"
+  )
+sim_hl_sc <- as.data.frame(nca_res$result) |>
+  dplyr::filter(treatment == "SC 0.25 mg/kg", PPTESTCD == "half.life") |>
+  dplyr::pull(PPORRES)
+stopifnot(
+  # Mass balance: linear elimination returns exactly F * Dose / CL
+  all(abs(sim_auc$sim / sim_auc$ref - 1) < 0.02),
+  # Flip-flop terminal phase is set by the 631 h slow SC absorption
+  abs(sim_hl_sc / (631 * 60) - 1) < 0.05
+)
+```
+
+# Assumptions and deviations
+
+- **Point estimates are posterior medians.** The model was fitted by Bayesian
+  MCMC. Table 1 gives the 5th-95th percentiles of the posterior of each
+  population parameter; the packaged model uses the 50th percentile for the
+  typical values and for the between-subject SDs. Posterior uncertainty is not
+  carried. Figures 3, 6 and 7 plot the median of the posterior predictive
+  curves, which differs from the curve at the median parameters wherever the
+  posterior is wide (see the TD discussion above).
+- **Units in Table 1.** Table 1 labels the clearances `mL h-1 kg-1` and the
+  absorption rates `h-1`. The Abstract and Results (plasma clearance
+  1.11-1.85 mL/min/kg; SC fast absorption half-life 143 min; TD half-life
+  1306 min), the Figure 5 axis labels and the row names in the authors' code
+  (Data S5) all give per-minute units, and the half-lives follow from the
+  tabulated rates only if those are per minute. The model uses per-minute
+  units.
+- **Table 1 misprint.** The 75th percentile of the SC fast absorption rate is
+  printed as 0.909e-3, below its own median (4.86e-3); 9.09e-3 is presumably
+  meant. Only the median is used.
+- **Correlated BSV on the slow absorption rates.** The authors' code
+  (Data S5) parameterises each slow rate as `ka_slow = ka_fast * exp(-ka2_dif)`
+  and builds the Table 1 rows "SC slow absorption rate" and "TD slow absorption
+  rate" from the SD of `ka2_dif` (`ka2_dif_SC_sd`, `ka2_dif_TD_sd`). With
+  independent random effects on `log(ka_fast)` and `ka2_dif`, as the Methods
+  state ("correlations between the parameters were not implemented"), the
+  individual `log(ka_slow)` has variance `sd_fast^2 + sd_dif^2` and covariance
+  `sd_fast^2` with `log(ka_fast)`. The model encodes that implied 2 x 2 block.
+  The Stan model file itself (`wombat_PK_dual_updated.stan`) is not part of
+  the supplement, so this rests on the R driver code. The alternative reading,
+  independent `log(ka_slow)` variances of 0.22^2 and 0.38^2, gives the same
+  typical-value predictions but less variability in the slow absorption rate.
+- **Residual error by study phase.** The paper estimated the log-normal
+  residual SD separately for the IV phase and the SC/TD phase (two analytical
+  methods). The two phases had no animals in common, so the phase is a
+  per-animal indicator; the model uses `ROUTE_IV` (1 = IV-phase animal) to
+  select between `expSd_Cc_phase1` and `expSd_Cc_phase2`.
+- **Censoring.** Observations below the limit of quantification (5 of 49 in
+  the IV phase, none in the SC/TD phase) were handled as left-censored
+  likelihood contributions in the fit. This affects estimation only, not
+  simulation.
+- **Per-kg model.** Disposition parameters are per kg and no body-weight
+  covariate was retained, so the model predicts the same concentration for
+  any weight at a given mg/kg dose, as the source does.
+- **Route-stratified names.** Parameters estimated separately for each route
+  carry the route as a suffix (`_sc`, `_td`). The maintainers added `td` to the
+  route stratum levels for this model, matching the registered `depot_td`
+  compartment.
+- **Errata.** Europe PMC listed no correction notice for the article as of
+  2026-12-24.
