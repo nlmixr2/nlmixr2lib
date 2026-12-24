@@ -524,7 +524,7 @@ A register entry whose unit is chosen per model (a dose whose unit differs by dr
 - **Source aliases:**
   - `BL_VA` / `AFCV` (age at the first clinic visit) -- Ramesh 2025 Supplementary S2 Monolix column and paper wording; used in `Ramesh_2025_adtkd_umod_egfr.R`, `Ramesh_2025_adtkd_muc1_egfr.R`, `Ramesh_2025_adtkd_umod_kf.R` and `Ramesh_2025_adtkd_muc1_kf.R`.
   - `BAGE` (baseline age; `BAGECAT` = 1 young / 2 old is the derived group) -- Kim 2023 Duchenne muscular dystrophy Supplement 2 Monolix data columns; used in `Kim_2023_DMD_6MWD_FFVL.R` and `Kim_2023_DMD_6MWD_FFSOL.R`.
-- **Example models:** `Ramesh_2025_adtkd_umod_egfr.R`, `Ramesh_2025_adtkd_muc1_egfr.R` (power effects on the inflection age `t50max` and the post-inflection Hill coefficient `hill_late` of the eGFR-versus-age sigmoid), `Ramesh_2025_adtkd_umod_kf.R`, `Ramesh_2025_adtkd_muc1_kf.R` (power effect on the Weibull characteristic age at kidney failure), `Kim_2023_DMD_6MWD_FFVL.R`, `Kim_2023_DMD_6MWD_FFSOL.R` (founding examples; model time = age at assessment, `AGE_BASE < 7` selects the young-group exponent and centring value of each baseline-score power covariate).
+- **Example models:** `Ramesh_2025_adtkd_umod_egfr.R`, `Ramesh_2025_adtkd_muc1_egfr.R` (power effects on the inflection age `t50max` and the post-inflection Hill coefficient `hill_late` of the eGFR-versus-age sigmoid), `Ramesh_2025_adtkd_umod_kf.R`, `Ramesh_2025_adtkd_muc1_kf.R` (power effect on the Weibull characteristic age at kidney failure), `Kim_2023_DMD_6MWD_FFVL.R`, `Kim_2023_DMD_6MWD_FFSOL.R` (founding examples; model time = age at assessment, `AGE_BASE < 7` selects the young-group exponent and centring value of each baseline-score power covariate), `Park_2026_DMD_TMW_FFSOL.R`, `Park_2026_DMD_STS_FFSOL.R`, `Park_2026_DMD_CFS_FFSOL.R`, `Park_2026_DMD_TMW_FFVL.R`, `Park_2026_DMD_STS_FFVL.R`, `Park_2026_DMD_CFS_FFVL.R` (same young/old split for timed-function-test velocities and fat fractions).
 - **Notes:** Use `AGE_BASE`, never `AGE`, when the age at entry acts as a covariate in a model whose time axis is the current age: a user who supplies the time-varying visit age in `AGE` would make the baseline effect drift with time. Distinct from `AGE`, the subject's age at each record. Group thresholds belong in the model, not in a pre-thresholded indicator column, so the boundary choice is visible in `model()`. Ratified by the maintainers with the Kim 2023 Duchenne muscular dystrophy and Ramesh 2025 ADTKD extractions, both Monolix natural-history models from the same group with model time = age.
 
 ### BSA_AFFECTED_PCT (**canonical for baseline percentage of body surface area affected by a skin disease**)
@@ -3809,10 +3809,11 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Units:** (fraction)
 - **Type:** continuous
 - **Scope:** specific
-- **Reference category:** n/a -- entered as a power term `(FF_VL_BL / ref)^beta`. Reference values observed: 0.04 (Kim 2023, boys younger than 7 years at baseline) and 0.17 (older boys).
+- **Reference category:** n/a -- entered as a power term `(FF_VL_BL / ref)^beta`. Reference values observed: 0.04 (Kim 2023, boys younger than 7 years at baseline) and 0.17 (older boys); Park 2026 used the same split, and its unprinted centring values recovered from its Figure 4 are also 0.04 and 0.17.
 - **Source aliases:**
   - `BSFFVL`, `BSFFVLYOUNG`, `BSFFVLOLD` -- Kim 2023 Supplement 2 Monolix columns (split by baseline-age group; derive the group from `AGE_BASE`).
-- **Example models:** `Kim_2023_DMD_6MWD_FFVL.R` (founding example; baseline FFVL shortens the ages at half-maximal 6MWD decrease and FFVL increase, with exponents -0.05 to -0.17).
+  - `BSVL`, `BSVLYOUNG`, `BSVLOLD` -- Park 2026 Supplement S2 Monolix column naming.
+- **Example models:** `Kim_2023_DMD_6MWD_FFVL.R` (founding example; baseline FFVL shortens the ages at half-maximal 6MWD decrease and FFVL increase, with exponents -0.05 to -0.17), `Park_2026_DMD_TMW_FFVL.R`, `Park_2026_DMD_STS_FFVL.R`, `Park_2026_DMD_CFS_FFVL.R` (baseline FFVL sets the FFVL intercept in the young group with exponents near 0.9 and modifies the timed-function-test and FFVL trajectory parameters).
 - **Notes:** A fraction, not a percentage: a source reporting percent fat must be divided by 100. MR spectroscopy (single-voxel) and imaging-based (Dixon) fat fractions of the same muscle are not interchangeable; record the method per model. Distinct from `FF_SOL_BL` (soleus).
 
 ### FF_SOL_BL (**canonical for the subject's own baseline soleus fat fraction supplied as a covariate to a model whose output is that fat fraction**)
@@ -3820,11 +3821,45 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Units:** (fraction)
 - **Type:** continuous
 - **Scope:** specific
-- **Reference category:** n/a -- entered as a power term `(FF_SOL_BL / ref)^beta`. Reference values observed: 0.06 (Kim 2023, boys younger than 7 years at baseline) and 0.09 (older boys).
+- **Reference category:** n/a -- entered as a power term `(FF_SOL_BL / ref)^beta`. Reference values observed: 0.06 (Kim 2023 and Park 2026, boys younger than 7 years at baseline) and 0.09 (older boys).
 - **Source aliases:**
   - `BSFFSOL`, `BSFFSOLYOUNG`, `BSFFSOLOLD` -- Kim 2023 Supplement 2 Monolix columns (split by baseline-age group; derive the group from `AGE_BASE`).
-- **Example models:** `Kim_2023_DMD_6MWD_FFSOL.R` (founding example; baseline FFSOL sets the FFSOL intercept with exponents near 1 and shortens the ages at half-maximal 6MWD decrease and FFSOL increase).
+  - `BSSOL`, `BSSOLYOUNG`, `BSSOLOLD` -- Park 2026 Supplement S2 Monolix columns.
+- **Example models:** `Kim_2023_DMD_6MWD_FFSOL.R` (founding example; baseline FFSOL sets the FFSOL intercept with exponents near 1 and shortens the ages at half-maximal 6MWD decrease and FFSOL increase), `Park_2026_DMD_TMW_FFSOL.R`, `Park_2026_DMD_STS_FFSOL.R`, `Park_2026_DMD_CFS_FFSOL.R` (baseline FFSOL sets the FFSOL intercept with exponents 0.76-0.96 in both baseline-age groups).
 - **Notes:** A fraction, not a percentage. Distinct from `FF_VL_BL` (vastus lateralis); further muscles extend the pattern as `FF_<MUSCLE>_BL`, paired with an `ff_<muscle>` output.
+
+### WALK_RUN_VEL_BL (**canonical for the subject's own baseline 10-m walk/run velocity supplied as a covariate to a model whose output is that velocity**)
+- **Description:** The subject's own 10-metre walk/run timed-function-test result at the baseline visit, converted from the time taken to a velocity (10 m divided by the seconds taken), supplied as a time-fixed covariate column to a model whose output is the same velocity (`walk_run_vel`). A member of the `<MEASURE>_BL` family named after the output uppercased.
+- **Units:** m/s
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- entered as a power term `(WALK_RUN_VEL_BL / ref)^beta`. Reference values observed: 1.818 m/s (Park 2026, boys younger than 7 years at baseline) and 1.724 m/s (older boys).
+- **Source aliases:**
+  - `BSTMW`, `BSTMWYOUNG`, `BSTMWOLD` -- Park 2026 Supplement S2 Monolix columns (split by baseline-age group; derive the group from `AGE_BASE`).
+- **Example models:** `Park_2026_DMD_TMW_FFSOL.R`, `Park_2026_DMD_TMW_FFVL.R` (founding examples; baseline velocity sets the maximum attainable velocity with exponents 0.85-1.05 and, in the soleus model, delays the age at half-maximal decline).
+- **Notes:** A velocity, not the raw time: a source reporting seconds must be converted (10 / seconds). Missing values from boys who can no longer perform the test are censored, not zero. Distinct from `WALK_DIST_BL` (6-minute walk distance).
+
+### SUPINE_STAND_VEL_BL (**canonical for the subject's own baseline rise-from-supine-to-stand velocity supplied as a covariate to a model whose output is that velocity**)
+- **Description:** The subject's own rise-from-supine-to-stand (Gowers) timed-function-test result at the baseline visit, converted from the time taken to a velocity in tasks per second (1 / seconds), supplied as a time-fixed covariate column to a model whose output is the same velocity (`supine_stand_vel`). A member of the `<MEASURE>_BL` family.
+- **Units:** 1/s
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- entered as a power term `(SUPINE_STAND_VEL_BL / ref)^beta`. Reference values: Park 2026 does not print them; 0.22 (boys younger than 7 years at baseline) and 0.17 (older boys) were recovered from its Figure 4B.
+- **Source aliases:**
+  - `BSSTS`, `BSSTSYOUNG`, `BSSTSOLD` -- Park 2026 Supplement S2 Monolix column naming.
+- **Example models:** `Park_2026_DMD_STS_FFSOL.R`, `Park_2026_DMD_STS_FFVL.R` (founding examples; baseline velocity sets the maximum attainable velocity in the young group and delays the ages at half-maximal velocity decline and fat-fraction rise).
+- **Notes:** Units are tasks per second, written `1/s`. A velocity, not the raw time (velocity = 1 / seconds). Missing values from boys who can no longer rise are censored.
+
+### STAIR_CLIMB_VEL_BL (**canonical for the subject's own baseline climb-4-stairs velocity supplied as a covariate to a model whose output is that velocity**)
+- **Description:** The subject's own climb-4-stairs timed-function-test result at the baseline visit, converted from the time taken to a velocity in tasks per second (1 / seconds), supplied as a time-fixed covariate column to a model whose output is the same velocity (`stair_climb_vel`). A member of the `<MEASURE>_BL` family.
+- **Units:** 1/s
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- entered as a power term `(STAIR_CLIMB_VEL_BL / ref)^beta`. Reference values: Park 2026 does not print them; 0.27 (boys younger than 7 years at baseline) and 0.26 (older boys) were recovered from its Figure 4C.
+- **Source aliases:**
+  - `BSCFS`, `BSCFSYOUNG`, `BSCFSOLD` -- Park 2026 Supplement S2 Monolix column naming.
+- **Example models:** `Park_2026_DMD_CFS_FFSOL.R`, `Park_2026_DMD_CFS_FFVL.R` (founding examples; baseline velocity sets the maximum attainable velocity with exponents 0.81-0.96 and modifies the ages at half-maximal change).
+- **Notes:** Units are tasks per second, written `1/s`. A velocity, not the raw time. Missing values from boys who can no longer climb are censored.
 
 ### SCORE_GMFM88 (**canonical for Gross Motor Function Measure-88 total percent score**)
 - **Description:** Gross Motor Function Measure-88 (GMFM-88) total percent score: 88 observed items each scored 0-3, converted to a percent of the maximum attainable score within each assessed dimension, and averaged over the dimensions assessed. Range 0-100; higher values = better gross motor function. Units: percent score.
