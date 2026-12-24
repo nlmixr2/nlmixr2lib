@@ -2,7 +2,7 @@
 
 # development version
 
-- Add den Hollander 2025 alternariol (AOH) and alternariol monomethyl ether (AME) intravenous toxicokinetic models ([doi:10.1007/s00204-025-04050-y](https://doi.org/10.1007/s00204-025-04050-y)) -- clinically healthy 4-week-old piglets (Seghers Hybrid, n = 6 per compound, 2 mg/kg IV bolus; two-compartment AOH with maintainer-recovered intercompartmental clearance Q from Figure 2a, one-compartment AME).
+- Add Hubenak 2025 olanzapine and N-desmethylolanzapine ([doi:10.1093/ijnp/pyaf036](https://doi.org/10.1093/ijnp/pyaf036)) -- control and LPS-challenged male C57BL/6N mice (registers the `ndmolz` metabolite suffix).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
