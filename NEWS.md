@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Assefa 2026 tazobactam ([doi:10.1186/s13054-026-06321-1](https://doi.org/10.1186/s13054-026-06321-1)) -- critically ill adults without renal replacement therapy, pooled from nine studies (registers the covariate `CONMED_CEFTOLOZANE`).
+- Add Shen 2026 hydroxychloroquine ([doi:10.3389/fphar.2026.1984722](https://doi.org/10.3389/fphar.2026.1984722)) -- Chinese adults with systemic lupus erythematosus on maintenance therapy (whole-blood TDM).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
