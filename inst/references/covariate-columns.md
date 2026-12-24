@@ -4447,6 +4447,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Beguin_2024_carboplatin_thrombocytopenia_dog.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_MTX_MGM2`, `DOSE_EMPA_MGD`), so no separate ratification was required. A dedicated column rather than the general `DOSE` canonical, and rather than a `podo()`-derived amount, for two reasons: the model's `amt` is in ug per kg (the unit its ug/L concentration state demands) while the published regression is calibrated in mg/kg, so one shared column would silently mix units by a factor of 1000; and Beguin 2024 fitted the dose arm to the PRESCRIBED dose rather than to an amount reconstructed from the infusion record, so the covariate must remain evaluable when the PK layer is not solved. Convert with `amt [ug/kg] = DOSE_CARBOPLATIN_MGKG [mg/kg] * 1000`. Note that the paper prescribed on body-surface area, `BSA(m2) = 0.1 * WT(kg)^(2/3)` (Beguin 2024 Eq. 1), and reports the per-kg equivalent; the paper's own conclusion is that the per-kg figure is the better toxicity predictor of the two.
 
+### DOSE_MRK560_UMOLKG (**canonical for administered MRK-560 dose per kilogram of body weight**)
+- **Description:** The MRK-560 dose administered on the current dose record, expressed in umol/kg. Per-dose-record covariate.
+- **Units:** umol/kg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the vehicle-1 oral dose-dependent bioavailability `F = theta1 + theta2 * DOSE^theta3` (Parkinson 2013 Eq. 1 and Table 2, `theta2 = 0.22`, `theta3 = 0.5`, `theta1` study-specific in 0.0001-0.2). Mouse dose range 0.5-70 umol/kg.
+- **Source aliases:**
+  - `Doses (umol/kg)` -- Parkinson 2013 Table 1 column heading. Same orientation and units, no value transformation.
+- **Example models:** `Parkinson_2013_MRK560.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_CARBOPLATIN_MGKG`, `DOSE_MTX_MGM2`), so no separate ratification was required. A dedicated column rather than the general `DOSE` canonical because the published bioavailability function is a non-linear function of the dose level itself (`DOSE^0.5`), so the dose must be readable as a covariate on each record; set it equal to the `amt` (umol/kg) of the dose record. Applies to vehicle-1 oral dosing only; the paper used a constant relative bioavailability for vehicles 2 and 3 and for the s.c. route.
+
 ### DOSE_MF_CUM_MGKG (**canonical for cumulative administered miltefosine dose per kilogram of body weight**)
 - **Description:** Running total of the oral miltefosine dose administered to the subject up to and including the current record, divided by body weight, in mg/kg. Time-varying per-record covariate.
 - **Units:** mg/kg
