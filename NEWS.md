@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Pool 2026 horse anti-thymocyte globulin (ATGAM) active and total population PK models ([doi:10.3324/haematol.2025.300002](https://doi.org/10.3324/haematol.2025.300002)) -- treatment-naive adults with immune-mediated aplastic anemia.
+- Add Eaton 2026 dabigatran + idarucizumab integrated PK/PD ([doi:10.1177/02676591251406086](https://doi.org/10.1177/02676591251406086)) -- anaesthetised sheep pooled on and off cardiopulmonary bypass (registers the covariate `Q_CPB`, the idarucizumab sibling-drug suffix `ida`, and the competitive-antagonist potency parameter `lea50`/`ea50`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

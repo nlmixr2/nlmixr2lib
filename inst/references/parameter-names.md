@@ -3358,13 +3358,19 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Source aliases:** none.
 - **Example models:** widespread sigmoid-Emax PD extractions.
 
-### ec50_hill (**canonical EC50 raised to the Hill coefficient**)
+### lea50 (**canonical log-transformed competitive-antagonist potency concentration**)
 - **Type:** paper-named-param
-- **Role:** The half-maximal constant of a sigmoid Emax / Imax term written as `ec50_hill + C^hill` rather than `ec50^hill + C^hill`, i.e. EC50 already raised to the Hill coefficient, in (concentration units)^hill. Kept on that scale when the source estimated it there, so the packaged value is the published estimate; the concentration at half-maximal effect is `ec50_hill^(1 / hill)`.
+- **Role:** Log-transformed concentration of a competitive antagonist that produces a 2-fold rightward shift of the agonist's apparent EC50 in a Gaddum / Schild interaction, where the antagonist raises the apparent potency of the sigmoid-Emax agonist term through the denominator factor `1 + C_antagonist / ea50`: `effect = e0 + emax * Ce^hill / (ec50^hill * (1 + C_antagonist / ea50) + Ce^hill)`. Concentration units (same as the antagonist's concentration). Inside `model()` the bare name is `ea50`; IIV is `etalea50`.
 - **Source aliases:**
-  - `DEC50` -- Chan 2021 Data S1 PK-PD control stream (`DEC50 + PKCONC**DGAM`) and Table S12, where it is labelled ng/mL.
-- **Example models:** `Chan_2021_gdc0334.R` (founding example; `ec50_hill = 1480` (ng/mL)^1.48 with `hill = 1.48`, an EC50 of 138.7 ng/mL).
-- **Notes:** Distinct from `ec50` / `lec50`, which are in concentration units. Changing `hill` with `ec50_hill` held fixed moves the half-maximal concentration; the two are not interchangeable unless the value is converted. Bare (natural-scale) because the founding source estimated it on the natural scale.
+  - `EA50` -- Eaton 2026 Eq. 3, Table 2 and supplement NM-TRAN (`ANTAG = 1 + CI/EA50`).
+- **Example models:** `Eaton_2026_dabigatran_idarucizumab_sheep_cpb.R` (founding example; `lea50 = log(29.9)` mg/L, idarucizumab shifting the dabigatran R-time concentration-response).
+- **Notes:** Ratified by the maintainers 2026-12-24 (PMC13323899). Distinct from `lec50` / `ec50`, which is the agonist's own half-maximal concentration appearing elsewhere in the SAME equation (reusing `lec50_ida` would mislabel an antagonist potency as an agonist EC50). Distinct from `kd` (an equilibrium dissociation constant entering a competitive-occupancy fraction, Snelder 2019) and from the `k1` / `k2` / `kd` binding triple (Kleijn 2011), which carry dynamic or equilibrium binding kinetics rather than a Schild EC50-shift concentration.
+
+### ea50 (**canonical bare competitive-antagonist potency concentration**)
+- **Type:** paper-named-param
+- **Role:** Bare counterpart of `lea50`; the competitive-antagonist Schild EC50-shift concentration on the linear scale, used in `model()` as `antag <- 1 + C_antagonist / ea50`.
+- **Source aliases:** none.
+- **Example models:** `Eaton_2026_dabigatran_idarucizumab_sheep_cpb.R`.
 
 ### lauc50, auc50 (**canonical log-transformed exposure (AUC) producing half-maximal effect**)
 - **Type:** paper-named-param
