@@ -7346,6 +7346,14 @@ navbar:
         href: articles/Chiang_2024_ondansetron.html
       - text: "Ontamalimab (Wang 2020)"
         href: articles/Wang_2020_ontamalimab.html
+      - text: "OrganicChemicals onecompartmentA (Stadnicka 2012)"
+        href: articles/Stadnicka_2012_fish_toxicokinetics.html
+      - text: "OrganicChemicals onecompartmentB (Stadnicka 2012)"
+        href: articles/Stadnicka_2012_fish_toxicokinetics.html
+      - text: "OrganicChemicals pbtk fatheadMinnow (Stadnicka 2012)"
+        href: articles/Stadnicka_2012_fish_toxicokinetics.html
+      - text: "OrganicChemicals pbtk rainbowTrout (Stadnicka 2012)"
+        href: articles/Stadnicka_2012_fish_toxicokinetics.html
       - text: "Orin1001 (Li 2024)"
         href: articles/Li_2024_orin1001.html
       - text: "Orismilast (Warren 2025)"
@@ -14369,6 +14377,7 @@ articles:
   - articles/Stachanow_2023_hydrocortisone
   - articles/Stader_2021_bictegravir_ddi_pbpk
   - articles/Stader_2021_bictegravir_pbpk
+  - articles/Stadnicka_2012_fish_toxicokinetics
   - articles/Stanczyk_2022_levonorgestrel_ethinylestradiol
   - articles/Standing_2008_diclofenac
   - articles/Standing_2012_oseltamivir
