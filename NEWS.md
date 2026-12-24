@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Terry-Lorenzo 2025 VMAT2 PET target occupancy of NBI-750142, NBI-98782 (valbenazine active metabolite) and NBI-751508 ([doi:10.1038/s41386-024-02046-3](https://doi.org/10.1038/s41386-024-02046-3)) -- cynomolgus monkeys and healthy men.
+- Add Vongjarudech 2025 bedaquiline heart-rate model ([doi:10.1016/j.ijantimicag.2025.107460](https://doi.org/10.1016/j.ijantimicag.2025.107460)) -- adults with drug-resistant tuberculosis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

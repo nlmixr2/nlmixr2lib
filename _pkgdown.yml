@@ -1232,6 +1232,8 @@ navbar:
         href: articles/Tanneau_2022_bedaquiline_delamanid_QTcF.html
       - text: "Bedaquiline dog pbpk (Karakitsios 2025)"
         href: articles/Karakitsios_2025_bedaquiline_lung_pbpk.html
+      - text: "Bedaquiline hr (Vongjarudech 2025)"
+        href: articles/Vongjarudech_2025_bedaquiline_hr.html
       - text: "Bedaquiline human pbpk (Karakitsios 2025)"
         href: articles/Karakitsios_2025_bedaquiline_lung_pbpk.html
       - text: "Bedaquiline lpvr (Svensson 2014)"
@@ -17150,6 +17152,7 @@ articles:
   - articles/Voller_2019_midazolam
   - articles/Vollmer_2023_cefepime_enmetazobactam
   - articles/Vong_2021_tofacitinib
+  - articles/Vongjarudech_2025_bedaquiline_hr
   - articles/Vonk_2025_tezacaftor_ivacaftor
   - articles/Vora_2021_oxypurinol
   - articles/Vorontsova_2022_misoprostol
