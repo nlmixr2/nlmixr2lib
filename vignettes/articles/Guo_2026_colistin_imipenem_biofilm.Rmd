@@ -1,0 +1,668 @@
+---
+title: "Colistin and imipenem in vitro Pseudomonas aeruginosa biofilms (Guo 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Colistin and imipenem in vitro Pseudomonas aeruginosa biofilms (Guo 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 4.8
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Guo et al. (2026) developed four separate semi-mechanistic in vitro
+pharmacodynamic (PD) models describing bacterial growth, killing, and
+resistance emergence in planktonic and alginate-bead biofilm cultures of
+*Pseudomonas aeruginosa* PAO1 exposed to colistin or imipenem, paired with
+drug-specific in vitro binding and degradation models. Following the authors'
+independent estimation design, the four drug-by-lifestyle models are packaged
+as four companion model files:
+
+```{r load-models}
+mod_names <- c(
+  "Guo_2026_colistin_planktonic",
+  "Guo_2026_colistin_biofilm",
+  "Guo_2026_imipenem_planktonic",
+  "Guo_2026_imipenem_biofilm"
+)
+uis <- setNames(
+  lapply(mod_names, function(nm) rxode2::rxode(readModelDb(nm))),
+  mod_names
+)
+```
+
+* Citation: `r uis$Guo_2026_colistin_planktonic$reference`
+* Article: [Biofilm 2026;12:100387](https://doi.org/10.1016/j.bioflm.2026.100387)
+* Companion models:
+  - `Guo_2026_colistin_planktonic`: `r uis$Guo_2026_colistin_planktonic$description`
+  - `Guo_2026_colistin_biofilm`: `r uis$Guo_2026_colistin_biofilm$description`
+  - `Guo_2026_imipenem_planktonic`: `r uis$Guo_2026_imipenem_planktonic$description`
+  - `Guo_2026_imipenem_biofilm`: `r uis$Guo_2026_imipenem_biofilm$description`
+
+# Population and experimental system
+
+The models were fitted to previously published static in vitro time-kill assay
+datasets of *Pseudomonas aeruginosa* reference strain PAO1 grown either as
+planktonic cultures (Hengzhuang et al. 2011) or embedded in 50--100 um seaweed
+alginate beads as a biofilm model (Hengzhuang et al. 2013; Supplementary
+Table S1 of Guo et al. 2026). All cultures were grown in lysogeny broth (LB)
+medium at a nominal starting inoculum of $10^6$ CFU/mL and sampled over 24 h
+at 0, 1, 2, 4, 8, 12, and 24 h (126 samples each for colistin planktonic and
+biofilm across 0--256 mg/L; 168 samples each for imipenem planktonic across
+0--32 mg/L and biofilm across 0--2048 mg/L). Strain PAO1 susceptibility values
+were MIC = 2 mg/L and MBIC = 8 mg/L for colistin, and MIC = 1 mg/L and
+MBIC = 8 mg/L for imipenem. Colony counts were log10-transformed with a lower
+limit of quantification (LLOQ) of 10 CFU/mL (1 log10 CFU/mL), handled with
+Beal's M3 method in NONMEM 7.5.
+
+To account for substantial in vitro drug loss over 24 h, Guo et al. (2026)
+coupled each PD model to an in vitro PK submodel (Supplementary Eqs. S1--S3,
+Table S3): colistin exhibits instantaneous irreversible binding (`F1 = 0.836`),
+reversible saturable binding to polystyrene microwell surfaces (`kon`, `koff`,
+`M`), and slow first-order degradation (`k = 0.005 /h`, fitted to Karvanen et
+al. 2017); imipenem undergoes first-order thermal degradation (`k = 0.198 /h`,
+averaged from Swanson et al. 1986 and White et al. 1996).
+
+The same metadata are stored programmatically in each model's `population`
+list (for example, `rxode2::rxode(readModelDb("Guo_2026_colistin_biofilm"))$population`).
+
+# Source trace
+
+Per-parameter provenance is recorded in trailing comments inside `ini()` of
+each model file. The tables below collect all structural equations, parameter
+values, and dimensional checks across the four models.
+
+## Structural equations
+
+| Component | Equation | Source location |
+|-----------|----------|-----------------|
+| In vitro colistin unbound broth concentration (`cdrug`) | `d/dt(cdrug) = -kon * cdrug * (m_bind - cdrug_bound) + koff * cdrug_bound - kel * cdrug`; `f(cdrug) = f1` | Supplementary Eq. S1, Table S3 |
+| In vitro colistin plate-bound concentration (`cdrug_bound`) | `d/dt(cdrug_bound) = kon * cdrug * (m_bind - cdrug_bound) - koff * cdrug_bound` | Supplementary Eq. S2, Table S3 |
+| In vitro imipenem broth concentration (`cdrug`) | `d/dt(cdrug) = -kel * cdrug` | Supplementary Eq. S3, Table S3 |
+| Biofilm diffusion-retardation transit chain (`effect1`..`effectn`) | `d/dt(effect1) = ktr * (cdrug - effect1)`; `d/dt(effecti) = ktr * (effect(i-1) - effecti)` for `i = 2..n` (`n = 1` colistin, `n = 4` imipenem); `MTT = (n + 1) / ktr` | Main text Eqs. 5--6, Fig. 1, Table 1 |
+| Bacterial growth and killing (`S`, `R`) | `d/dt(S) = (1 - (S + R)/bmax) * kgs * S - ksr * S - edrug_s * S`; `d/dt(R) = (1 - (S + R)/bmax) * kgr * R + ksr * S - edrug_r * R`; `S(0) = 10^log10b0`, `R(0) = 0`; `ksr = 0` when drug absent | Main text Eqs. 1, 7--8, Fig. 1 |
+| Drug kill functions (`edrug_s`, `edrug_r`) | Linear `Slope * C` (Eq. 2); Power `Slope * C^Power` (Eq. 3, colistin planktonic S); Emax `Emax * C / (EC50 + C)` (Eq. 4, colistin planktonic R and imipenem biofilm S) | Main text Eqs. 2--4, Fig. 1, Table 1 |
+| Observation (`log_cfu`) | `log_cfu = log10(max(S + R, 1e-30))` with additive residual SD `addSd` | Methods, Table 1, Fig. 2 |
+
+## Parameter values across the four models
+
+| Parameter (`ini()` name) | Colistin planktonic | Colistin biofilm | Imipenem planktonic | Imipenem biofilm | Units | Source location |
+|--------------------------|---------------------|------------------|---------------------|------------------|-------|-----------------|
+| `f1` (fixed) | 0.836 | 0.836 | -- | -- | fraction | Table S3 (RSE 1%) |
+| `kon` (fixed) | 10.4 | 10.4 | -- | -- | L/(mg*h) | Table S3 (RSE 47%) |
+| `koff` (fixed) | 0.602 | 0.602 | -- | -- | 1/h | Table S3 (RSE 144%) |
+| `m_bind` (fixed) | 0.656 | 0.656 | -- | -- | mg/L | Table S3 (RSE 19%) |
+| `lkel` (`exp`, fixed) | `log(0.005)` | `log(0.005)` | `log(0.198)` | `log(0.198)` | 1/h | Table S3 (colistin RSE 22%; imipenem literature mean) |
+| `kgs` | 0.9 | 0.572 | 0.9 | 0.572 | 1/h | Table 1 footnote a (RSE 8%, 8%) |
+| `kgr` | `= kgs` (0.9) | 0.6 | `fixed(0)` | `fixed(0)` | 1/h | Table 1 footnotes b, c (colistin biofilm RSE 5%) |
+| `log10b0` | 5.67 | 5.9 | 5.67 | 5.9 | log10 CFU/mL | Table 1 footnote a (RSE 2%, 2%) |
+| `log10bmax` | 9.52 | 9.24 | 9.52 | 9.24 | log10 CFU/mL | Table 1 footnote a (RSE 1%, 2%) |
+| `neglog10ksr` (`ksr = 10^-x`) | 3.79 | 4.14 | 1.46 | 2.3 | -log10(h^-1) | Table 1 (RSE 9%, 4%, 8%, 7%) |
+| `slope_s` | 1.21 | 0.831 | 0.857 | -- | L/(mg*h) | Table 1 (RSE 11%, 3%, 4%) |
+| `power_s` | 1.39 | -- | -- | -- | unitless | Table 1 (RSE 8%) |
+| `emax_s` | -- | -- | -- | 54.6 | 1/h | Table 1 (RSE 16%) |
+| `ec50_s` | -- | -- | -- | 170 | mg/L | Table 1 (RSE 12%) |
+| `slope_r` | -- | 0.0054 | 0.135 | 0.0021 | L/(mg*h) | Table 1 (RSE 6%, 4%, 14%) |
+| `emax_r` | 9.33 | -- | -- | -- | 1/h | Table 1 (RSE 30%) |
+| `ec50_r` | 35.1 | -- | -- | -- | mg/L | Table 1 (RSE 37%) |
+| `lktr` (`exp`, N compartments) | -- | `log(4.27)` (N=1) | -- | `log(1.57)` (N=4) | 1/h | Table 1 (RSE 27%, 9%) |
+| `addSd` | 0.537 | 0.788 | 1.25 | 0.977 | log10 CFU/mL | Table 1 `RES` (RSE 10%, 8%, 7%, 6%), verified as SD via Fig. 2 |
+
+## Dimensional analysis
+
+| ODE / derived term | Expression | Term units | LHS units | Consistent? |
+|--------------------|------------|------------|-----------|-------------|
+| `d/dt(cdrug)` (colistin) | `-kon * cdrug * (m_bind - cdrug_bound) + koff * cdrug_bound - kel * cdrug` | `[L/(mg*h)]*[mg/L]*[mg/L] + [1/h]*[mg/L] - [1/h]*[mg/L]` | `mg/(L*h)` | Yes |
+| `d/dt(cdrug_bound)` (colistin) | `kon * cdrug * (m_bind - cdrug_bound) - koff * cdrug_bound` | `[L/(mg*h)]*[mg/L]*[mg/L] - [1/h]*[mg/L]` | `mg/(L*h)` | Yes |
+| `d/dt(cdrug)` (imipenem) | `-kel * cdrug` | `[1/h]*[mg/L]` | `mg/(L*h)` | Yes |
+| `d/dt(effecti)` (biofilm) | `ktr * (c_prev - effecti)` | `[1/h]*[mg/L]` | `mg/(L*h)` | Yes |
+| Linear kill rate `edrug` | `slope * c_eff` | `[L/(mg*h)]*[mg/L]` | `1/h` | Yes |
+| Emax kill rate `edrug` | `emax * c_eff / (ec50 + c_eff)` | `[1/h]*[mg/L]/[mg/L]` | `1/h` | Yes |
+| Power kill rate `edrug_s` | `slope_s * c_eff^power_s` | `[1/(h*(mg/L)^1.39)]*[(mg/L)^1.39]` (Table 1 prints nominal `L/mg*h`) | `1/h` | Yes (empirical power law) |
+| `d/dt(S)`, `d/dt(R)` | `(1 - (S+R)/bmax)*kg*S - ksr*S - edrug*S` | `[1]*[1/h]*[CFU/mL]` | `CFU/(mL*h)` | Yes |
+
+# In vitro drug pharmacokinetics and PKNCA validation
+
+First we verify the in vitro colistin binding/degradation model (Supplementary
+Figure S2 upper and Figure S12) and the in vitro imipenem degradation model
+(Supplementary Figure S2 lower), and compute standard exposure metrics over
+0--24 h using `PKNCA`.
+
+```{r invitro-pk-sim}
+pk_times <- seq(0, 24, by = 0.25)
+
+build_pk_events <- function(concs, times) {
+  rows <- lapply(seq_along(concs), function(i) {
+    c0 <- concs[[i]]
+    dose_row <- tibble::tibble(
+      id = as.integer(i),
+      time = 0,
+      amt = c0,
+      evid = 1L,
+      cmt = "cdrug",
+      conc_init = c0
+    )
+    obs_rows <- tibble::tibble(
+      id = as.integer(i),
+      time = times,
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "cdrug",
+      conc_init = c0
+    )
+    dplyr::bind_rows(dose_row, obs_rows)
+  })
+  ev <- dplyr::bind_rows(rows)
+  stopifnot(!anyDuplicated(unique(ev[, c("id", "time", "evid")])))
+  ev
+}
+
+col_concs <- c(1, 4, 16, 64, 256)
+imi_concs <- c(0.5, 1, 2, 4, 8, 16, 32, 128, 512, 2048)
+
+ev_col_pk <- build_pk_events(col_concs, pk_times)
+ev_imi_pk <- build_pk_events(imi_concs, pk_times)
+
+sim_col_pk <- rxode2::rxSolve(
+  uis$Guo_2026_colistin_planktonic,
+  events = ev_col_pk,
+  sigma = NA,
+  keep = "conc_init",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(drug = "Colistin")
+
+sim_imi_pk <- rxode2::rxSolve(
+  uis$Guo_2026_imipenem_planktonic,
+  events = ev_imi_pk,
+  sigma = NA,
+  keep = "conc_init",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(drug = "Imipenem")
+
+# Verify exact analytical imipenem decay C(t) = C0 * exp(-0.198 * t)
+imi_err <- sim_imi_pk |>
+  dplyr::mutate(expected = conc_init * exp(-0.198 * time),
+                rel_err = abs(cdrug - expected) / expected)
+stopifnot(max(imi_err$rel_err) < 1e-6)
+
+# Verify colistin t = 0 unbound concentration equals C0 * F1 (F1 = 0.836)
+col_t0 <- sim_col_pk |> dplyr::filter(time == 0)
+stopifnot(max(abs(col_t0$cdrug / (col_t0$conc_init * 0.836) - 1)) < 1e-6)
+
+# Verify colistin 1 mg/L drops due to saturable plastic binding (M = 0.656 mg/L)
+col_1_24 <- sim_col_pk |> dplyr::filter(conc_init == 1, time == 24) |> dplyr::pull(cdrug)
+stopifnot(col_1_24 > 0.20, col_1_24 < 0.35)
+```
+
+```{r figure-s2, fig.cap = "Simulated in vitro drug concentration-time profiles for colistin (top) and imipenem (bottom) over 24 h. Replicates Supplementary Figure S2 of Guo et al. (2026)."}
+pk_plot_df <- dplyr::bind_rows(sim_col_pk, sim_imi_pk) |>
+  dplyr::mutate(
+    conc_label = factor(
+      vapply(conc_init, format, character(1), trim = TRUE),
+      levels = vapply(sort(unique(conc_init)), format, character(1), trim = TRUE)
+    )
+  )
+
+ggplot(pk_plot_df, aes(x = time, y = cdrug, colour = conc_label)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey55") +
+  scale_y_log10() +
+  facet_wrap(~ drug, scales = "free_y", ncol = 1) +
+  labs(
+    x = "Time (h)",
+    y = "Unbound drug concentration (mg/L)",
+    colour = "Nominal C0 (mg/L)",
+    title = "Supplementary Figure S2 replication -- in vitro drug kinetics",
+    caption = "Replicates Supplementary Figure S2 of Guo et al. (2026)."
+  ) +
+  theme_bw()
+```
+
+```{r pknca-invitro}
+# Compute PKNCA exposure metrics on the in vitro drug profiles (0-24 h)
+run_invitro_nca <- function(sim_df, ev_df, drug_label) {
+  conc_df <- sim_df |>
+    dplyr::filter(!is.na(cdrug)) |>
+    dplyr::mutate(
+      treatment = paste0(drug_label, " ", vapply(conc_init, format, character(1), trim = TRUE), " mg/L"),
+      Cc = pmax(cdrug, 0)
+    ) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1) |>
+    dplyr::mutate(
+      treatment = paste0(drug_label, " ", vapply(conc_init, format, character(1), trim = TRUE), " mg/L")
+    ) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+  intervals <- data.frame(
+    start = 0,
+    end = 24,
+    cmax = TRUE,
+    auclast = TRUE,
+    half.life = TRUE
+  )
+  nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+  res <- PKNCA::pk.nca(nca_data)
+  as.data.frame(res$result) |>
+    dplyr::select(treatment, PPTESTCD, PPORRES) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+}
+
+nca_col <- run_invitro_nca(sim_col_pk, ev_col_pk, "Colistin")
+nca_imi <- run_invitro_nca(sim_imi_pk, ev_imi_pk, "Imipenem")
+arm_levels <- c(
+  paste0("Colistin ", vapply(col_concs, format, character(1), trim = TRUE), " mg/L"),
+  paste0("Imipenem ", vapply(imi_concs, format, character(1), trim = TRUE), " mg/L")
+)
+nca_all <- dplyr::bind_rows(nca_col, nca_imi) |>
+  dplyr::mutate(treatment = factor(treatment, levels = arm_levels)) |>
+  dplyr::arrange(treatment)
+
+# Analytical verification of imipenem half-life (log(2)/0.198 = 3.501 h) and AUC0-24
+imi_t12_ref <- log(2) / 0.198
+stopifnot(max(abs(nca_imi$half.life - imi_t12_ref) / imi_t12_ref) < 0.01)
+
+imi_ref_df <- tibble::tibble(
+  treatment = paste0("Imipenem ", vapply(imi_concs, format, character(1), trim = TRUE), " mg/L"),
+  auc_ref = imi_concs * (1 - exp(-0.198 * 24)) / 0.198
+)
+imi_chk <- dplyr::left_join(nca_imi, imi_ref_df, by = "treatment")
+stopifnot(
+  nrow(imi_chk) == length(imi_concs),
+  !anyNA(imi_chk$auc_ref),
+  max(abs(imi_chk$auclast - imi_chk$auc_ref) / imi_chk$auc_ref) < 0.01
+)
+
+nca_all |>
+  dplyr::select(treatment, cmax, auclast, half.life) |>
+  dplyr::rename(
+    "In vitro arm" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "AUC0-24 (mg*h/L)" = auclast,
+    "Terminal half-life (h)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "PKNCA exposure summary of simulated in vitro colistin and imipenem concentration-time profiles (0-24 h)."
+  )
+```
+
+For imipenem, the PKNCA terminal half-life (`r round(mean(nca_imi$half.life), 3)` h)
+matches $\ln(2)/0.198 = 3.501$ h to within 0.1%, and $\text{AUC}_{0\text{--}24}$
+matches $C_0 (1 - e^{-0.198 \times 24})/0.198$ within 0.1% across all ten
+concentrations. For colistin, the unbound fraction at $t = 0$ is $F_1 = 0.836$,
+followed by rapid reversible plate binding that depletes a large proportion of
+the 1 mg/L arm while leaving high concentrations (64--256 mg/L) nearly
+unaffected except for slow degradation ($t_{1/2} \approx \ln(2)/0.005 = 139$ h).
+
+# Natural growth controls and carrying-capacity check
+
+In the absence of antibiotic (`C0 = 0`), drug-induced resistance transition
+(`ksr`) is inactive, `R(t) = 0` for all $t$, and susceptible bacteria grow
+logistically from $B_0$ to the stationary-phase carrying capacity $B_{\max}$
+(Supplementary Figure S3).
+
+```{r figure-s3, fig.cap = "Simulated natural growth kinetics (median and 10th-90th percentile prediction interval, n = 100 replicates) for planktonic and biofilm control cultures. Replicates Supplementary Figure S3 of Guo et al. (2026)."}
+set.seed(20260803)
+n_rep_ctrl <- 100L
+ctrl_times <- c(0, 1, 2, 4, 8, 12, 24)
+
+make_ctrl_events <- function(n_rep, times, id_offset = 0L) {
+  ev <- tidyr::crossing(
+    id = id_offset + seq_len(n_rep),
+    time = times
+  ) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "S")
+  stopifnot(!anyDuplicated(unique(ev[, c("id", "time", "evid")])))
+  ev
+}
+
+# Deterministic carrying-capacity steady-state check over 72 h
+ev_ss <- tibble::tibble(id = 1L, time = c(0, 12, 24, 48, 72), amt = NA_real_, evid = 0L, cmt = "S")
+ss_plank <- rxode2::rxSolve(uis$Guo_2026_colistin_planktonic, ev_ss, sigma = NA, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+ss_bio <- rxode2::rxSolve(uis$Guo_2026_colistin_biofilm, ev_ss, sigma = NA, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+stopifnot(
+  all(ss_plank$R == 0),
+  all(ss_bio$R == 0),
+  abs(ss_plank$log_cfu[ss_plank$time == 72] - 9.52) < 1e-4,
+  abs(ss_bio$log_cfu[ss_bio$time == 72] - 9.24) < 1e-4
+)
+
+# Stochastic VPC for Figure S3
+sim_ctrl_p <- rxode2::rxSolve(
+  uis$Guo_2026_colistin_planktonic,
+  make_ctrl_events(n_rep_ctrl, ctrl_times, id_offset = 0L)
+) |>
+  as.data.frame() |>
+  dplyr::mutate(lifestyle = "Planktonic")
+
+sim_ctrl_b <- rxode2::rxSolve(
+  uis$Guo_2026_colistin_biofilm,
+  make_ctrl_events(n_rep_ctrl, ctrl_times, id_offset = n_rep_ctrl)
+) |>
+  as.data.frame() |>
+  dplyr::mutate(lifestyle = "Biofilm")
+
+ctrl_vpc <- dplyr::bind_rows(sim_ctrl_p, sim_ctrl_b) |>
+  dplyr::mutate(lifestyle = factor(lifestyle, levels = c("Planktonic", "Biofilm"))) |>
+  dplyr::group_by(lifestyle, time) |>
+  dplyr::summarise(
+    q10 = stats::quantile(sim, 0.10, na.rm = TRUE),
+    q50 = stats::quantile(sim, 0.50, na.rm = TRUE),
+    q90 = stats::quantile(sim, 0.90, na.rm = TRUE),
+    pred = mean(log_cfu, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(ctrl_vpc, aes(x = time)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = pred), colour = "firebrick", linewidth = 0.8) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey55") +
+  facet_wrap(~ lifestyle) +
+  coord_cartesian(ylim = c(0, 10.5)) +
+  labs(
+    x = "Time (h)",
+    y = "Bacteria count (log10 CFU/mL)",
+    title = "Supplementary Figure S3 replication -- natural growth controls",
+    caption = "Replicates Supplementary Figure S3 of Guo et al. (2026)."
+  ) +
+  theme_bw()
+```
+
+# Visual predictive checks of the four pharmacodynamic models
+
+We next simulate all 24 antibiotic-treated time-kill arms from Supplementary
+Table S1 across the four models (`n = 100` stochastic replicates per arm,
+within the 200-replicate cap) to replicate Figure 2A (colistin) and Figure 2B
+(imipenem). Each plot displays the model-predicted typical trajectory (red line)
+and the 10th--90th percentile prediction interval (blue ribbon) alongside the
+1 log10 CFU/mL LLOQ (dashed line).
+
+```{r simulate-fig2}
+set.seed(20260804)
+n_rep_vpc <- 100L
+tk_times <- c(0, 1, 2, 4, 8, 12, 24)
+
+simulate_arm_vpc <- function(ui, concs, n_rep, times, drug_label, life_label) {
+  ev_list <- lapply(seq_along(concs), function(i) {
+    c0 <- concs[[i]]
+    id_off <- (i - 1L) * n_rep
+    ids <- id_off + seq_len(n_rep)
+    dose_df <- tibble::tibble(
+      id = ids,
+      time = 0,
+      amt = c0,
+      evid = 1L,
+      cmt = "cdrug",
+      conc_init = c0
+    )
+    obs_df <- tidyr::crossing(id = ids, time = times) |>
+      dplyr::mutate(
+        amt = NA_real_,
+        evid = 0L,
+        cmt = "S",
+        conc_init = c0
+      )
+    dplyr::bind_rows(dose_df, obs_df)
+  })
+  ev <- dplyr::bind_rows(ev_list)
+  stopifnot(!anyDuplicated(unique(ev[, c("id", "time", "evid")])))
+
+  sim <- rxode2::rxSolve(ui, events = ev, keep = "conc_init", rtol = 1e-8, atol = 1e-10) |>
+    as.data.frame()
+  stopifnot(!anyNA(sim$log_cfu), all(is.finite(sim$log_cfu)))
+
+  sim |>
+    dplyr::group_by(conc_init, time) |>
+    dplyr::summarise(
+      pred = mean(log_cfu, na.rm = TRUE),
+      q10 = stats::quantile(sim, 0.10, na.rm = TRUE),
+      q90 = stats::quantile(sim, 0.90, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      drug = drug_label,
+      lifestyle = life_label,
+      panel = factor(
+        paste0(vapply(conc_init, format, character(1), trim = TRUE), " mg/L"),
+        levels = paste0(vapply(concs, format, character(1), trim = TRUE), " mg/L")
+      )
+    )
+}
+
+vpc_col_p <- simulate_arm_vpc(
+  uis$Guo_2026_colistin_planktonic,
+  c(1, 4, 16, 64, 256), n_rep_vpc, tk_times, "Colistin", "Planktonic"
+)
+vpc_col_b <- simulate_arm_vpc(
+  uis$Guo_2026_colistin_biofilm,
+  c(1, 4, 16, 64, 256), n_rep_vpc, tk_times, "Colistin", "Biofilm"
+)
+vpc_imi_p <- simulate_arm_vpc(
+  uis$Guo_2026_imipenem_planktonic,
+  c(0.5, 1, 2, 4, 8, 16, 32), n_rep_vpc, tk_times, "Imipenem", "Planktonic"
+)
+vpc_imi_b <- simulate_arm_vpc(
+  uis$Guo_2026_imipenem_biofilm,
+  c(0.5, 2, 8, 32, 128, 512, 2048), n_rep_vpc, tk_times, "Imipenem", "Biofilm"
+)
+
+# Deterministic benchmark assertions matching Figure 2 and Results text:
+# 1. Colistin planktonic 4 mg/L: nadir near 4 h (~1.66) followed by regrowth at 24 h (~4.05)
+cp4 <- vpc_col_p |> dplyr::filter(conc_init == 4)
+stopifnot(
+  cp4$pred[cp4$time == 4] < 2.0,
+  cp4$pred[cp4$time == 24] > cp4$pred[cp4$time == 4] + 2.0
+)
+
+# 2. Colistin biofilm 16 mg/L: nadir near 2 h (~1.58) followed by regrowth to >6 at 24 h
+cb16 <- vpc_col_b |> dplyr::filter(conc_init == 16)
+stopifnot(
+  cb16$pred[cb16$time == 2] < 2.0,
+  cb16$pred[cb16$time == 24] > 6.0
+)
+
+# 3. Imipenem planktonic 4 mg/L: nadir near 8 h (~3.22) then regrowth to >7 at 24 h;
+#    8 mg/L suppresses to ~1.2 at 24 h
+ip4 <- vpc_imi_p |> dplyr::filter(conc_init == 4)
+ip8 <- vpc_imi_p |> dplyr::filter(conc_init == 8)
+stopifnot(
+  ip4$pred[ip4$time == 8] < 3.6,
+  ip4$pred[ip4$time == 24] > 7.0,
+  ip8$pred[ip8$time == 24] > 0.8,
+  ip8$pred[ip8$time == 24] < 1.6
+)
+
+# 4. Imipenem biofilm 32 mg/L: persister plateau near 3.8-3.9 log10 CFU/mL from 4 to 24 h;
+#    512 mg/L declines to ~1.23 at 24 h; 2048 mg/L drops below LLOQ by 8 h
+ib32 <- vpc_imi_b |> dplyr::filter(conc_init == 32)
+ib512 <- vpc_imi_b |> dplyr::filter(conc_init == 512)
+ib2048 <- vpc_imi_b |> dplyr::filter(conc_init == 2048)
+stopifnot(
+  abs(ib32$pred[ib32$time == 24] - 3.83) < 0.1,
+  abs(ib512$pred[ib512$time == 24] - 1.23) < 0.1,
+  ib2048$pred[ib2048$time == 8] < 0
+)
+
+# 5. Biofilm diffusion mean transit time (Eq. 6: MTT = (n + 1) / ktr)
+mtt_col <- (1 + 1) / exp(as.numeric(uis$Guo_2026_colistin_biofilm$theta["lktr"]))
+mtt_imi <- (4 + 1) / exp(as.numeric(uis$Guo_2026_imipenem_biofilm$theta["lktr"]))
+stopifnot(abs(mtt_col - 0.4684) < 0.01, abs(mtt_imi - 3.1847) < 0.01)
+```
+
+```{r figure-2a, fig.height = 5.4, fig.cap = "Visual predictive check of the colistin planktonic (top) and biofilm (bottom) pharmacodynamic models across 1-256 mg/L. Replicates Figure 2A of Guo et al. (2026)."}
+dplyr::bind_rows(vpc_col_p, vpc_col_b) |>
+  dplyr::mutate(lifestyle = factor(lifestyle, levels = c("Planktonic", "Biofilm"))) |>
+  ggplot(aes(x = time)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = pred), colour = "firebrick", linewidth = 0.8) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey55") +
+  facet_grid(lifestyle ~ panel) +
+  coord_cartesian(ylim = c(0, 10.5)) +
+  labs(
+    x = "Time (h)",
+    y = "Bacteria count (log10 CFU/mL)",
+    title = "Figure 2A replication -- colistin time-kill VPC",
+    caption = "Replicates Figure 2A of Guo et al. (2026)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-2b, fig.height = 5.8, fig.cap = "Visual predictive check of the imipenem planktonic (top) and biofilm (bottom) pharmacodynamic models across their respective experimental concentration ranges. Replicates Figure 2B of Guo et al. (2026)."}
+p_imi_p <- ggplot(vpc_imi_p, aes(x = time)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = pred), colour = "firebrick", linewidth = 0.8) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey55") +
+  facet_wrap(~ panel, nrow = 1) +
+  coord_cartesian(ylim = c(0, 10.5)) +
+  labs(x = "Time (h)", y = "log10 CFU/mL", title = "Figure 2B replication -- imipenem planktonic") +
+  theme_bw()
+
+p_imi_b <- ggplot(vpc_imi_b, aes(x = time)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = pred), colour = "firebrick", linewidth = 0.8) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey55") +
+  facet_wrap(~ panel, nrow = 1) +
+  coord_cartesian(ylim = c(0, 10.5)) +
+  labs(
+    x = "Time (h)",
+    y = "log10 CFU/mL",
+    title = "Figure 2B replication -- imipenem biofilm",
+    caption = "Replicates Figure 2B of Guo et al. (2026)."
+  ) +
+  theme_bw()
+
+print(p_imi_p)
+print(p_imi_b)
+```
+
+# Local parameter sensitivity analysis
+
+Guo et al. (2026) evaluated local sensitivity (Eq. 9, Supplementary Figure S10)
+as the relative change in the area under the 0--24 h bacterial curve (AUBC)
+upon a 10% increase in each PD parameter, reporting that `SlopeR` exerts a
+prominent negative influence in the colistin biofilm and both imipenem models.
+We verify this directional sensitivity using `PKNCA` (`auclast` of
+`pmax(log_cfu, 0)` over 0--24 h) at representative mid-range concentrations
+(16 mg/L colistin biofilm, 8 mg/L imipenem planktonic, 512 mg/L imipenem
+biofilm).
+
+```{r sensitivity-check}
+compute_aubc <- function(ui, c0, param_override = NULL) {
+  ev <- dplyr::bind_rows(
+    tibble::tibble(id = 1L, time = 0, amt = c0, evid = 1L, cmt = "cdrug"),
+    tibble::tibble(id = 1L, time = seq(0, 24, by = 0.5), amt = NA_real_, evid = 0L, cmt = "S")
+  )
+  th <- ui$theta
+  if (!is.null(param_override)) {
+    for (nm in names(param_override)) th[[nm]] <- param_override[[nm]]
+  }
+  s <- rxode2::rxSolve(ui, events = ev, params = th, sigma = NA, rtol = 1e-10, atol = 1e-12) |>
+    as.data.frame() |>
+    dplyr::mutate(id = 1L, arm = "arm1", y = pmax(log_cfu, 0))
+  conc_obj <- PKNCA::PKNCAconc(s, y ~ time | arm + id)
+  nca_data <- PKNCA::PKNCAdata(conc_obj, intervals = data.frame(start = 0, end = 24, auclast = TRUE))
+  as.data.frame(PKNCA::pk.nca(nca_data)$result)$PPORRES[[1L]]
+}
+
+sens_rows <- tibble::tribble(
+  ~model_name,                    ~c0,  ~param,
+  "Guo_2026_colistin_biofilm",     16,  "slope_r",
+  "Guo_2026_imipenem_planktonic",   8,  "slope_r",
+  "Guo_2026_imipenem_biofilm",    512,  "slope_r"
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    aubc_base = compute_aubc(uis[[model_name]], c0),
+    aubc_plus10 = compute_aubc(
+      uis[[model_name]],
+      c0,
+      stats::setNames(as.numeric(uis[[model_name]]$theta[param]) * 1.10, param)
+    ),
+    sens = ((aubc_plus10 - aubc_base) / aubc_base) / 0.10
+  ) |>
+  dplyr::ungroup()
+
+stopifnot(all(sens_rows$sens < 0))
+
+sens_rows |>
+  dplyr::rename(
+    "Model" = model_name,
+    "Nominal C0 (mg/L)" = c0,
+    "Perturbed parameter" = param,
+    "Baseline AUBC (log10 CFU*h/mL)" = aubc_base,
+    "+10% AUBC (log10 CFU*h/mL)" = aubc_plus10,
+    "Local sensitivity (Eq. 9)" = sens
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Local sensitivity of 0-24 h AUBC to a +10% perturbation in SlopeR (consistent with Supplementary Figure S10)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Residual error scale (`RES` in Table 1):** The footnote to Table 1 glosses
+  `RES` as "residual variance error", while the table body describes it as
+  "Additive residual error in bacteria experiment (log10 scale)" (`0.537`,
+  `1.25`, `0.788`, `0.977`). Because the in vitro PD models carry no
+  inter-individual variability, the 10th--90th percentile prediction bands in
+  Figure 2 have theoretical full width $2 \times 1.2816 \times \text{SD}$.
+  Direct measurement of the four Figure 2 VPC ribbons yields implied SDs of
+  0.53, 1.25, 0.82, and 0.96 log10 CFU/mL, matching `RES` directly on the SD
+  scale rather than $\sqrt{\text{RES}}$ (0.73, 1.12, 0.89, 0.99). Each model
+  therefore encodes `addSd <- RES`.
+- **External clinical population PK models not bundled:** In Figures 3--5 and
+  Table 2, Guo et al. (2026) coupled these four PD models to previously
+  published clinical plasma/ELF population PK models for colistin (Boisson et
+  al. 2014) and imipenem (van Hasselt et al. 2016) to simulate clinical dosing
+  regimens and ELF PK/PD indices. Neither clinical PK model's equations nor
+  parameter estimates are tabulated in Guo et al. (2026) (only covariate
+  medians and ranges appear in Supplementary Table S2), so the packaged models
+  implement the complete, self-contained in vitro PK/PD models developed and
+  estimated in the article.
+- **In vitro colistin PK units (Supplementary Table S3):** Table S3 omits an
+  explicit units column for `kon`, `koff`, `M`, and `k`. Dimensional analysis
+  of Supplementary Eqs. S1--S2 together with exact visual replication of
+  Supplementary Figures S2 and S12 confirms units of `L/(mg*h)`, `1/h`,
+  `mg/L`, and `1/h`, respectively.
+- **Colistin planktonic `kgr` and power-law units:** Per Table 1 footnote b,
+  `kgr` is set equal to `kgs` inside `model()` for `Guo_2026_colistin_planktonic`
+  so both subpopulations share the same maximal growth rate. For the power-law
+  kill term `slope_s * c_eff^power_s` (`power_s = 1.39`), the label carries the
+  nominal `L/(mg*h)` unit printed in Table 1 while its strict dimensional unit
+  is `1/(h*(mg/L)^1.39)`.
+- **Numerical guards:** In `model()`, the effective drug concentration is
+  floored at zero (`c_eff <- max(..., 0)`) so the fractional power
+  `c_eff^power_s` cannot evaluate on tiny negative ODE undershoot, and
+  `log_cfu <- log10(max(S + R, 1e-30))` keeps the log10 bacterial count finite
+  when eradication drives `S + R` below `1e-30` CFU/mL.
+- **Errata check:** No published erratum or corrigendum for doi:10.1016/j.bioflm.2026.100387
+  was present in the publisher or PMC record as of December 2026.

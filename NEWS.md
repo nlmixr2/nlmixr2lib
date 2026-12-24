@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ji 2026 ribociclib population PK and concentration-QTcF models ([doi:10.1007/s40262-026-01643-3](https://doi.org/10.1007/s40262-026-01643-3)) -- adults with HR+/HER2- early breast cancer (NATALEE popPK) and pooled early/advanced breast cancer and advanced cancer (PK-QTcF; registers `CONMED_FULVESTRANT` and `TUMTP_NON_EBC` and promotes `CP_RIB_NGML` to general scope).
+- Add Guo 2026 colistin and imipenem planktonic and biofilm PK/PD models ([doi:10.1016/j.bioflm.2026.100387](https://doi.org/10.1016/j.bioflm.2026.100387)) -- in vitro Pseudomonas aeruginosa PAO1 planktonic and alginate-bead biofilm time-kill cultures.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
