@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhang 2025 clozapine ([doi:10.2147/DDDT.S557624](https://doi.org/10.2147/DDDT.S557624)) -- adults with bipolar disorder on routine therapeutic drug monitoring.
+- Add Sullivan 2025 intramuscular isoflupredone ([doi:10.1186/s12917-025-05135-7](https://doi.org/10.1186/s12917-025-05135-7)) -- healthy adult Thoroughbred horses.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
