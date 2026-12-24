@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sullivan 2026 betamethasone ([doi:10.1111/jvp.70052](https://doi.org/10.1111/jvp.70052)) -- exercised Thoroughbred horses given a single intramuscular dose (three-compartment PK coupled to a cortisol indirect-response model).
+- Add Park 2026 tigecycline biofilm PK/PD ([doi:10.3389/fmicb.2026.1799565](https://doi.org/10.3389/fmicb.2026.1799565)) -- in vitro Mycobacterium abscessus hollow fiber infection model (mechanistic QSP).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
