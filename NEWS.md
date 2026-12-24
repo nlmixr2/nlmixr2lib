@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Levitt 2002 propranolol whole-body PBPK (PKQuest) ([doi:10.1186/1472-6904-2-5](https://doi.org/10.1186/1472-6904-2-5)) -- healthy adults (standard-human physiology; perfusion-limited flow-limited PBPK).
+- Add Zhang 2025 clozapine ([doi:10.2147/DDDT.S557624](https://doi.org/10.2147/DDDT.S557624)) -- adults with bipolar disorder on routine therapeutic drug monitoring.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
