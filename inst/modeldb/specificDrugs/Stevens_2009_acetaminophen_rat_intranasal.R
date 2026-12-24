@@ -3,19 +3,20 @@ Stevens_2009_acetaminophen_rat_intranasal <- function() {
     "Preclinical (rat). Intranasal arm of a two-compartment population PK model",
     "for acetaminophen (paracetamol) in freely-moving male Wistar rats, with a",
     "first-order nasal absorption depot feeding the central compartment and a",
-    "brain distribution compartment (the paper's 'effect compartment') sampled",
-    "by intracerebral microdialysis and exchanging with plasma through an",
-    "intercompartmental clearance Q3 and volume V3 (Stevens 2009, Pharm Res).",
-    "A 200 ug dose in 20-40 uL saline was given as a 1-min intranasal infusion;",
-    "plasma and brain extracellular-fluid concentrations were followed to",
-    "180 min. The intravenous arm of the same paper is the sibling model",
+    "brain effect compartment (the paper's term) sampled by intracerebral",
+    "microdialysis and linked to plasma by a single intercompartmental",
+    "clearance Q3 and volume V3 (Stevens 2009, Pharm Res). A 200 ug dose in",
+    "20-40 uL saline was given as a 1-min intranasal infusion; plasma and brain",
+    "extracellular-fluid concentrations were followed to 180 min. The",
+    "intravenous arm of the same paper is the sibling model",
     "Stevens_2009_acetaminophen_rat_iv. Absolute bioavailability was about 95%",
     "(equal plasma AUCs after intranasal and intravenous dosing), so complete",
     "nasal absorption is assumed (no fitted F). NOTE: as for the IV arm, the",
-    "reported brain Q3 and V3 give a symmetric brain-to-plasma distribution",
-    "(partition approximately 1), so the model's brain concentrations track",
-    "plasma and sit above the recovery-affected microdialysate of Fig. 3 (see",
-    "the vignette Assumptions and deviations)."
+    "brain is a non-depleting effect compartment and a single symmetric Q3",
+    "forces the brain-to-plasma partition toward 1, overpredicting the absolute",
+    "brain microdialysate of Fig. 3 by roughly 30-fold; encoded as printed, not",
+    "tuned (operator-ratified verbatim extraction). See the vignette",
+    "Assumptions and deviations."
   )
   reference <- paste(
     "Stevens J, Suidgeest E, van der Graaf PH, Danhof M, de Lange ECM.",
@@ -136,11 +137,16 @@ Stevens_2009_acetaminophen_rat_intranasal <- function() {
     v_brain <- exp(lv_brain + etalv_brain)
 
     # Micro-constants from the clearance/volume parameterisation. The brain is
-    # the paper's 'effect compartment', encoded as a distribution compartment
-    # exchanging bidirectionally with central through the single clearance Q3
-    # (k_central_brain = Q3/vc, k_brain_central = Q3/v_brain). Absolute
-    # bioavailability was about 95%; complete nasal absorption is assumed so
-    # the depot delivers the full dose (no fitted F).
+    # the paper's 'effect compartment': a NON-depleting link driven by the
+    # plasma concentration (d/dt(brain) = k_central_brain*central -
+    # k_brain_central*brain, k_central_brain = Q3/vc, k_brain_central =
+    # Q3/v_brain). There is NO mirror term in central: the 2-compartment blood
+    # model is the standalone fit and brain exchange does not alter plasma. A
+    # single symmetric Q3 forces the brain-to-plasma partition toward 1, which
+    # overpredicts the absolute microdialysate level by roughly 30-fold vs
+    # Fig. 3; encoded as printed, not tuned. Absolute bioavailability was about
+    # 95%; complete nasal absorption is assumed so the depot delivers the full
+    # dose (no fitted F).
     kel <- cl / vc
     k12 <- q / vc
     k21 <- q / vp
@@ -151,8 +157,7 @@ Stevens_2009_acetaminophen_rat_intranasal <- function() {
     d/dt(central) <-
       ka * depot -
       kel * central -
-      k12 * central + k21 * peripheral1 -
-      k_central_brain * central + k_brain_central * brain
+      k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     d/dt(brain) <- k_central_brain * central - k_brain_central * brain
 
