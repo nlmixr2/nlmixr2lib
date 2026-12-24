@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhao 2026 AC02 (synthetic ACTH1-39 analog) PK and baseline-adjusted free cortisol indirect-response PD model ([doi:10.3390/pharmaceutics18070860](https://doi.org/10.3390/pharmaceutics18070860)) -- healthy adult volunteers (SAD 0.02-0.16 mg/kg and MAD 0.04-0.08 mg/kg 2-h IV infusions).
+- Add Clark 2026 AVB-001 encapsulated IL-2-secreting cells ([doi:10.1158/1078-0432.CCR-25-4142](https://doi.org/10.1158/1078-0432.CCR-25-4142)) -- women with platinum-resistant high-grade serous ovarian carcinoma (single intraperitoneal implantation).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
