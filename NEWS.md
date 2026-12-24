@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Raaijmakers 2025 M. avium hollow-fiber kill, clofazimine-azithromycin-ethambutol regimen +/- bedaquiline ([doi:10.1128/aac.01464-24](https://doi.org/10.1128/aac.01464-24)) -- in vitro intracellular and extracellular M. avium in THP-1 macrophages.
+- Add Guo 2025 colistimethate (CMS) and CMS-E2 toxicokinetic PK-toxicodynamic nephrotoxicity models ([doi:10.1038/s41598-025-96407-7](https://doi.org/10.1038/s41598-025-96407-7)) -- male Sprague-Dawley rats (prodrug + active-metabolite PK linked to creatinine and blood urea nitrogen via effect compartments).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
