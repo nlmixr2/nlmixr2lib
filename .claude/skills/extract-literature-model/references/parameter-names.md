@@ -647,6 +647,18 @@ that registered suffix. Keep them untransformed. Founding examples:
 the same as `slope_drug` / `slope_placebo` (PD slopes) or `ka_slope` (time
 ramp).
 
+## Linear fractional disease-progression slope
+
+`slope_dp` is the signed linear time slope of a disease-progression model
+written as a fractional change of the baseline, `S(t) = rbase * (1 +
+slope_dp * t)`, so its units are 1/time; use `lslope_dp` (IIV
+`etalslope_dp`) when the slope is constrained positive, and `slope_dp *
+exp(etaslope_dp)` for a signed slope with log-normal IIV. Covariates that
+scale the whole trajectory are `e_<cov>_rbase`. Examples:
+`Aziz_2025_T2DM_egfr.R` (-0.0041 per year on eGFR), `Mori_2018_zoledronicAcid.R`.
+Not the same as `slope_placebo` / `slope_drug` (absolute slopes, `S0 +
+slope * t`).
+
 ## Transform prefixes
 
 - `l` — natural log (`lka`, `lcl`, `lfdepot`)
