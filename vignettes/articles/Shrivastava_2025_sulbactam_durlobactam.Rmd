@@ -1,0 +1,328 @@
+---
+title: "Sulbactam-durlobactam with beta-lactams against Mycobacterium abscessus (Shrivastava 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sulbactam-durlobactam with beta-lactams against Mycobacterium abscessus (Shrivastava 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Shrivastava 2025 tested whether the beta-lactamase inhibitor combination
+sulbactam-durlobactam (Sul/Dur, a fixed 1:1 ratio, marketed as XACDURO) restores
+the activity of beta-lactam antibiotics against *Mycobacterium abscessus* (MAB),
+whose class A beta-lactamase Bla_Mab hydrolyses penicillins and cephalosporins.
+Alongside MIC work on 63 clinical isolates, the paper ran static 72-h
+concentration-response ("abbreviated time-kill") studies against the reference
+strain MAB ATCC 19977 and fitted each with an inhibitory sigmoid Emax model in
+GraphPad Prism v10.4.2,
+
+$$\text{log}_{10}\,\text{CFU/mL} = E_{con} - \frac{E_{max}\, C^{H}}{C^{H} + EC_{50}^{H}},$$
+
+where `C` is the static drug concentration (mg/L), `Econ` the drug-free burden,
+`Emax` the maximal reduction (both log10 CFU/mL), `H` the Hill coefficient and
+`EC50` the concentration at half-maximal effect (mg/L). The paper contributes
+**19 independent fits** (Table 1): Sul/Dur alone, and nine beta-lactams each
+alone and in combination with a fixed 4 mg/L Sul/Dur.
+
+All 19 are algebraic: no ODE, no time dependence, the concentration enters as a
+covariate. Each beta-lactam + Sul/Dur model carries the 4 mg/L Sul/Dur as a
+design constant (documented in its metadata) and the beta-lactam concentration
+is the varying driver.
+
+* Citation: `r rxode2::rxode(readModelDb("Shrivastava_2025_sulbactam_durlobactam"))$reference`
+* Article: <https://doi.org/10.1128/spectrum.01492-25> (open access, PMC12502692)
+
+```{r load-models}
+drugs <- c("amoxicillin", "cefdinir", "ceftriaxone", "cefalexin", "cefuroxime",
+           "imipenem", "meropenem", "faropenem", "tebipenem")
+cov_of_drug <- c(
+  amoxicillin = "CONC_AMOXICILLIN_MGL", cefdinir = "CONC_CEFDINIR_MGL",
+  ceftriaxone = "CONC_CEFTRIAXONE_MGL", cefalexin = "CONC_CEFALEXIN_MGL",
+  cefuroxime = "CONC_CEFUROXIME_MGL", imipenem = "CONC_IMIPENEM_MGL",
+  meropenem = "CONC_MEROPENEM_MGL", faropenem = "CONC_FAROPENEM_MGL",
+  tebipenem = "CONC_TEBIPENEM_MGL"
+)
+
+# Map a key -> (model stem, covariate carrying the concentration).
+stems <- c(
+  suldur = "Shrivastava_2025_sulbactam_durlobactam",
+  setNames(paste0("Shrivastava_2025_", drugs), drugs),
+  setNames(paste0("Shrivastava_2025_", drugs, "_sulbactam_durlobactam"), paste0(drugs, "_sd"))
+)
+cov_of <- c(
+  suldur = "CONC_SULBACTAM_DURLOBACTAM_MGL",
+  cov_of_drug,
+  setNames(unname(cov_of_drug), paste0(drugs, "_sd"))
+)
+stopifnot(setequal(names(stems), names(cov_of)))
+
+mods <- lapply(stems, function(s) rxode2::rxode(readModelDb(s)))
+# Every model advertises exactly the covariate it is driven by.
+stopifnot(all(vapply(names(mods),
+  function(k) identical(mods[[k]]$allCovs, cov_of[[k]]), logical(1))))
+```
+
+# Population
+
+There are no patients. All concentration-response data come from one laboratory
+reference strain, *Mycobacterium abscessus* ATCC 19977, grown to log phase in
+Middlebrook 7H9 broth with 10% OADC. Each 5 mL culture was started at about
+10^5 CFU/mL, co-incubated with drug for 72 h at 30 C with gentle shaking, then
+washed twice in saline, serially diluted and plated on 7H10 agar for CFU counts
+after a further 72 h. Two replicates were run per concentration, across the same
+0.06-256 mg/L two-fold dilution series used for the MICs. The MIC work used a
+wider panel (the reference strain plus 63 clinical isolates), but only the
+reference strain feeds the Table 1 Emax fits packaged here.
+
+# Source trace
+
+Every parameter is read from Table 1 of Shrivastava 2025. `Econ`, `Emax` and
+`EC50` are mapped to `le0`, `lemax` and `lec50` on the log scale; `H` is `lhill`
+(held at 1 for ceftriaxone and cefalexin, with and without Sul/Dur, exactly as
+Table 1 fixes it). No residual error or between-replicate variability was
+reported (Table 1 gives r^2 and parameter SDs only), so `addSd` is fixed at 0 in
+every model and there are no etas.
+
+```{r source-trace}
+ini_val <- function(key, nm) {
+  d <- mods[[key]]$iniDf
+  v <- d$est[d$name == nm]
+  stopifnot(length(v) == 1)
+  v
+}
+trace <- lapply(names(mods), function(k) {
+  tibble(
+    model = stems[[k]],
+    Econ = round(exp(ini_val(k, "le0")), 4),
+    Emax = round(exp(ini_val(k, "lemax")), 4),
+    H = round(exp(ini_val(k, "lhill")), 4),
+    EC50_mgL = signif(exp(ini_val(k, "lec50")), 5)
+  )
+}) |> bind_rows()
+trace |>
+  rename("Model" = model, "Econ (log10 CFU/mL)" = Econ,
+         "Emax (log10 CFU/mL)" = Emax, "Hill H" = H, "EC50 (mg/L)" = EC50_mgL) |>
+  knitr::kable(caption = "Packaged inhibitory sigmoid Emax parameters, read from Shrivastava 2025 Table 1.")
+```
+
+# The packaged solve reproduces the inhibitory sigmoid Emax formula
+
+Each model is deterministic, so the `rxode2` solve must reproduce the closed-form
+inhibitory sigmoid Emax it encodes. For every model the solved burden is compared
+with the formula evaluated directly in R across the tested concentration range;
+agreement to the solver tolerance confirms the packaged parameters and the
+equation. The drug-free burden (concentration 0) equals `Econ` exactly.
+
+```{r solve-helper}
+solve_at <- function(key, conc) {
+  ev <- data.frame(id = seq_along(conc), time = 0, evid = 0, amt = NA_real_)
+  ev[[cov_of[[key]]]] <- conc
+  out <- suppressMessages(rxode2::rxSolve(mods[[key]], ev, returnType = "data.frame"))
+  stopifnot(nrow(out) == length(conc), !anyNA(out$log_cfu))
+  out$log_cfu
+}
+# Closed-form inhibitory sigmoid Emax for a model, evaluated in plain R.
+closed_form <- function(key, conc) {
+  e0 <- exp(ini_val(key, "le0"))
+  emax <- exp(ini_val(key, "lemax"))
+  hill <- exp(ini_val(key, "lhill"))
+  ec50 <- exp(ini_val(key, "lec50"))
+  e0 - emax * conc^hill / (conc^hill + ec50^hill)
+}
+
+conc_check <- c(0, 0.06, 0.25, 1, 4, 16, 64, 256)
+recon <- lapply(names(mods), function(k) {
+  tibble(
+    key = k,
+    zero_err = abs(solve_at(k, 0) - exp(ini_val(k, "le0"))),
+    max_form_err = max(abs(solve_at(k, conc_check) - closed_form(k, conc_check)))
+  )
+}) |> bind_rows()
+stopifnot(
+  # Drug-free burden is exactly Econ.
+  all(recon$zero_err < 1e-6),
+  # The solve matches the closed-form Emax across the tested range.
+  all(recon$max_form_err < 1e-6)
+)
+cat("All", nrow(recon), "models reproduce the closed-form Emax (max error",
+    signif(max(recon$max_form_err), 2), "log10 CFU/mL) and give Econ at zero.\n")
+```
+
+# EC50 fold reductions match the paper's text
+
+The clinical message of the paper is how far Sul/Dur lowers each beta-lactam's
+EC50. For every beta-lactam the fold reduction is the ratio of the alone EC50 to
+the combination EC50, computed from two independently packaged models. Four of
+these ratios are quoted explicitly in the Results and are reproduced here as a
+cross-model check; both sides are deterministic, so the tolerance is just the
+rounding of the printed fold values.
+
+```{r ec50-fold}
+fold <- tibble(
+  drug = c("cefdinir", "ceftriaxone", "cefuroxime", "meropenem"),
+  reported = c(26.5, 2872, 135.5, 14)
+) |>
+  rowwise() |>
+  mutate(
+    ec50_alone = exp(ini_val(drug, "lec50")),
+    ec50_combo = exp(ini_val(paste0(drug, "_sd"), "lec50")),
+    packaged = ec50_alone / ec50_combo
+  ) |>
+  ungroup() |>
+  mutate(pct_diff = 100 * (packaged - reported) / reported)
+stopifnot(all(abs(fold$pct_diff) < 1.5))
+fold |>
+  mutate(packaged = round(packaged, 1), ec50_alone = signif(ec50_alone, 4),
+         ec50_combo = signif(ec50_combo, 4), pct_diff = round(pct_diff, 2)) |>
+  rename("Drug" = drug, "EC50 alone (mg/L)" = ec50_alone,
+         "EC50 + Sul/Dur (mg/L)" = ec50_combo, "Fold reduction, packaged" = packaged,
+         "Fold reduction, Shrivastava 2025" = reported, "Difference (%)" = pct_diff) |>
+  knitr::kable(caption = "EC50 fold reductions reproduce the values stated in the Results.")
+```
+
+# Replicating the concentration-response figures
+
+The packaged curves are the inhibitory sigmoid Emax lines of Figures 1C-D, 4A-D
+and 5A-D. Each beta-lactam panel overlays the drug alone and the drug with
+4 mg/L Sul/Dur; the Sul/Dur-alone fit (Figure 1C) is shown on its own. The
+x-axis is the static drug concentration on a log scale; the curve approaches
+`Econ` as the concentration falls below `EC50`.
+
+```{r fig-curves, fig.height = 8, fig.cap = "Replicates Figures 1C-D, 4A-D and 5A-D of Shrivastava 2025: static 72-h M. abscessus burden against each drug concentration, alone and with 4 mg/L sulbactam-durlobactam."}
+grid <- 10^seq(log10(0.03), log10(256), length.out = 200)
+curve_for <- function(key) tibble(conc = grid, log_cfu = solve_at(key, grid))
+
+panels <- bind_rows(
+  lapply(drugs, function(d) {
+    bind_rows(
+      mutate(curve_for(d), drug = d, arm = "alone"),
+      mutate(curve_for(paste0(d, "_sd")), drug = d, arm = "+ Sul/Dur")
+    )
+  })
+)
+panels$drug <- factor(panels$drug, levels = drugs)
+ggplot(panels, aes(conc, log_cfu, colour = arm)) +
+  geom_line() +
+  facet_wrap(~drug, ncol = 3) +
+  scale_x_log10() +
+  coord_cartesian(ylim = c(0, 8)) +
+  labs(x = "Static drug concentration (mg/L)", y = "Burden (log10 CFU/mL)",
+       colour = NULL) +
+  theme(legend.position = "top")
+```
+
+```{r fig-suldur, fig.height = 3.5, fig.cap = "Replicates Figure 1C of Shrivastava 2025: the sulbactam-durlobactam (1:1) concentration-response fit."}
+ggplot(curve_for("suldur"), aes(conc, log_cfu)) +
+  geom_line() +
+  scale_x_log10() +
+  coord_cartesian(ylim = c(0, 8)) +
+  labs(x = "Sulbactam-durlobactam concentration (mg/L, per component)",
+       y = "Burden (log10 CFU/mL)")
+```
+
+# Diagnostic: five rows whose printed Emax does not match the drawn curve
+
+For five rows the Emax printed in Table 1 does not reproduce the curve drawn in
+the figure; setting `Emax = Econ` (a full descent to a zero-CFU asymptote) matches
+the plotted line instead. The packaged models keep the **printed Table 1 Emax**
+(a value fitted to a digitised figure does not replace a printed estimate); the
+overlay below shows the `Emax = Econ` alternative purely as a diagnostic, so a
+reader can see which branch each paper figure drew. The affected rows are listed
+in the Errata.
+
+```{r fig-emax-diagnostic, fig.height = 5.5, fig.cap = "Diagnostic only: packaged curve (printed Table 1 Emax, solid) versus the Emax = Econ branch (dashed) for the five rows whose printed Emax contradicts the drawn figure."}
+disc <- tibble(
+  key = c("amoxicillin_sd", "imipenem_sd", "meropenem_sd", "faropenem_sd", "faropenem"),
+  label = c("Amoxicillin + Sul/Dur (Fig 1D)", "Imipenem + Sul/Dur (Fig 5A)",
+            "Meropenem + Sul/Dur (Fig 5B)", "Faropenem + Sul/Dur (Fig 5D)",
+            "Faropenem alone (Fig 5D)")
+)
+solve_emax_econ <- function(key, conc) {
+  e0 <- exp(ini_val(key, "le0"))
+  hill <- exp(ini_val(key, "lhill"))
+  ec50 <- exp(ini_val(key, "lec50"))
+  e0 - e0 * conc^hill / (conc^hill + ec50^hill)
+}
+diag_df <- bind_rows(lapply(seq_len(nrow(disc)), function(i) {
+  k <- disc$key[i]
+  bind_rows(
+    tibble(label = disc$label[i], conc = grid, log_cfu = solve_at(k, grid), branch = "packaged (printed Emax)"),
+    tibble(label = disc$label[i], conc = grid, log_cfu = solve_emax_econ(k, grid), branch = "Emax = Econ (figure)")
+  )
+}))
+diag_df$label <- factor(diag_df$label, levels = disc$label)
+ggplot(diag_df, aes(conc, log_cfu, linetype = branch)) +
+  geom_line() +
+  facet_wrap(~label, ncol = 2) +
+  scale_x_log10() +
+  coord_cartesian(ylim = c(0, 8)) +
+  labs(x = "Static drug concentration (mg/L)", y = "Burden (log10 CFU/mL)",
+       linetype = NULL) +
+  theme(legend.position = "top")
+```
+
+# Why there is no NCA
+
+The packaged models contain no pharmacokinetics: each maps a static applied
+concentration to a 72-h bacterial burden. A PKNCA analysis would have no
+concentration-time profile to act on, so the deterministic checks above (the
+boundary reproduction and the EC50 fold-reduction cross-check) take its place.
+`PKNCA` is loaded only for consistency with the other articles.
+
+# Assumptions and deviations
+
+* **Static concentration as a covariate.** The models take the absolute applied
+  concentration in mg/L directly (Table 1 reports EC50 in mg/L, not as a
+  multiple of the MIC), so no MIC normalisation is applied.
+* **4 mg/L Sul/Dur is a design constant in the combination models.** Each
+  beta-lactam + Sul/Dur fit was run at a single fixed 4 mg/L Sul/Dur while the
+  beta-lactam concentration varied, so Sul/Dur does not enter those models as a
+  covariate; the 4 mg/L is recorded in the model metadata.
+* **No residual error or variability.** Table 1 gives r^2 and parameter SDs
+  only. `addSd` is fixed at 0 and there are no etas; the models are for
+  typical-value prediction.
+* **Printed Table 1 estimates kept verbatim.** Where the printed Emax does not
+  match the drawn curve (see the diagnostic above and the Errata), the packaged
+  model keeps the printed Table 1 value rather than a figure-digitised one.
+* **Tebipenem alone is a poor fit.** Table 1 reports `Econ = Emax = 6.68` with a
+  Hill coefficient of 0.29 and an EC50 of 10827 mg/L, far above the tested range;
+  the authors call this fit poor. It is packaged verbatim for completeness.
+
+## Errata
+
+* **Five Emax values contradict the drawn curve.** For Amoxicillin + Sul/Dur
+  (Fig 1D), Imipenem + Sul/Dur (Fig 5A), Meropenem + Sul/Dur (Fig 5B),
+  Faropenem + Sul/Dur (Fig 5D) and Faropenem alone (Fig 5D), the printed Table 1
+  Emax predicts a curve 0.8-1.6 log10 CFU/mL above the line drawn in the figure,
+  whereas `Emax = Econ` reproduces the drawn line (see the diagnostic above). The
+  packaged models keep the printed Table 1 Emax; the figure branch is shown only
+  as a diagnostic.
+* **Imipenem and Meropenem share one dataset.** Table 1 prints identical `Econ`,
+  `Emax`, `H` and `r^2` for imipenem and meropenem, both alone (7.01 / 4.35 /
+  1.87 / 0.97) and with Sul/Dur (6.96 / 5.36 / 0.17 / 0.94); only the EC50 differs,
+  by exactly a factor of two (alone 1.69 vs 0.85; + Sul/Dur 0.12 vs 0.06).
+  Figures 5A and 5B show the same points, error bars and fitted line with the
+  x-axis scaled by two. The two drugs are packaged as separate models exactly as
+  printed; the apparent duplication is flagged for the authors.
+* **Cefdinir r^2 typo.** Table 1 prints the cefdinir-alone r^2 as 0.095; from the
+  fit quality and the figure this is a typo for 0.95.
+* **Results prose differs slightly from Table 1.** The Results give Ceftriaxone
+  Emax as 3.83 +/- 0.14 (Table 1: +/- 1.51), Imipenem EC50 as 0.84 +/- 0.09
+  mg/L (Table 1: 0.85 +/- 0.34), Amoxicillin + Sul/Dur EC50 as 238.5 (Table 1:
+  239.5) and Tebipenem + Sul/Dur Emax as 4.78 (Table 1: 4.79). The packaged
+  models use the Table 1 values.
+* **Erratum check.** A PubMed check of PMID 40928226 (doi
+  10.1128/spectrum.01492-25) on 2026-12-23 found no erratum, corrigendum or
+  correction notice; the on-disk PMC12502692 XML is treated as authoritative.

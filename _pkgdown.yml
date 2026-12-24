@@ -480,6 +480,8 @@ navbar:
         href: articles/Muller_2008_amoxicillin.html
       - text: "Amoxicillin (Muller 2009)"
         href: articles/Muller_2009_amoxicillin.html
+      - text: "Amoxicillin (Shrivastava 2025)"
+        href: articles/Shrivastava_2025_sulbactam_durlobactam.html
       - text: "Amoxicillin (Tang 2019)"
         href: articles/Tang_2019_amoxicillin.html
       - text: "Amoxicillin (Zhang 2023)"
@@ -490,6 +492,8 @@ navbar:
         href: articles/Franck_2021_amoxicillin_mpla_pneumonia.html
       - text: "Amoxicillin mpla mouse (Franck 2021)"
         href: articles/Franck_2021_amoxicillin_mpla_pneumonia.html
+      - text: "Amoxicillin sulbactam durlobactam (Shrivastava 2025)"
+        href: articles/Shrivastava_2025_sulbactam_durlobactam.html
       - text: "Amphenmulin chicken (Wang 2024)"
         href: articles/Wang_2024_amphenmulin.html
       - text: "Amphenmulin killrate (Wang 2024)"
@@ -1742,6 +1746,10 @@ navbar:
         href: articles/Tan_2021_cefadroxil_pbpk.html
       - text: "Cefadroxil rat pbpk (Tan 2021)"
         href: articles/Tan_2021_cefadroxil_pbpk.html
+      - text: "Cefalexin (Shrivastava 2025)"
+        href: articles/Shrivastava_2025_sulbactam_durlobactam.html
+      - text: "Cefalexin sulbactam durlobactam (Shrivastava 2025)"
+        href: articles/Shrivastava_2025_sulbactam_durlobactam.html
       - text: "Cefathiamidine (Du 2021)"
         href: articles/Du_2021_cefathiamidine.html
       - text: "Cefathiamidine (Zhi 2018)"
@@ -1776,6 +1784,10 @@ navbar:
         href: articles/vanHasselt_2014_cefazolin.html
       - text: "Cefazolin semiphysiological (vanHasselt 2014)"
         href: articles/vanHasselt_2014_cefazolin.html
+      - text: "Cefdinir (Shrivastava 2025)"
+        href: articles/Shrivastava_2025_sulbactam_durlobactam.html
+      - text: "Cefdinir sulbactam durlobactam (Shrivastava 2025)"
+        href: articles/Shrivastava_2025_sulbactam_durlobactam.html
       - text: "Cefepime (Alvarez 2021)"
         href: articles/Alvarez_2021_cefepime.html
       - text: "Cefepime (Capparelli 2005)"
@@ -2022,10 +2034,14 @@ navbar:
         href: articles/Nel_2026_ceftriaxone.html
       - text: "Ceftriaxone (RoubaudBaudron 2025)"
         href: articles/RoubaudBaudron_2025_ceftriaxone.html
+      - text: "Ceftriaxone (Shrivastava 2025)"
+        href: articles/Shrivastava_2025_sulbactam_durlobactam.html
       - text: "Ceftriaxone (Standing 2018)"
         href: articles/Standing_2018_ceftriaxone_metronidazole.html
       - text: "Ceftriaxone (Tsai 2023)"
         href: articles/Tsai_2023_ceftriaxone.html
+      - text: "Ceftriaxone sulbactam durlobactam (Shrivastava 2025)"
+        href: articles/Shrivastava_2025_sulbactam_durlobactam.html
       - text: "Cefuroxime (Alqahtani 2018)"
         href: articles/Alqahtani_2018_cefuroxime.html
       - text: "Cefuroxime (Mouton 2025)"
@@ -2034,10 +2050,14 @@ navbar:
         href: articles/Nielsen_2011_antibacterial_efficacy.html
       - text: "Cefuroxime (Schouwenburg 2026)"
         href: articles/Schouwenburg_2026_cefuroxime.html
+      - text: "Cefuroxime (Shrivastava 2025)"
+        href: articles/Shrivastava_2025_sulbactam_durlobactam.html
       - text: "Cefuroxime (Viberg 2006)"
         href: articles/Viberg_2006_cefuroxime.html
       - text: "Cefuroxime axetil (Bulitta 2009)"
         href: articles/Bulitta_2009_cefuroxime_axetil.html
+      - text: "Cefuroxime sulbactam durlobactam (Shrivastava 2025)"
+        href: articles/Shrivastava_2025_sulbactam_durlobactam.html
       - text: "Celecoxib cockatiel iv (Dhondt 2017)"
         href: articles/Dhondt_2017_cox2inhibitors_cockatiel.html
       - text: "Celecoxib cockatiel oral cf (Dhondt 2017)"
@@ -3940,6 +3960,10 @@ navbar:
         href: articles/Jiang_2025_fanastomig.html
       - text: "Farletuzumab (Farrell 2012)"
         href: articles/Farrell_2012_farletuzumab.html
+      - text: "Faropenem (Shrivastava 2025)"
+        href: articles/Shrivastava_2025_sulbactam_durlobactam.html
+      - text: "Faropenem sulbactam durlobactam (Shrivastava 2025)"
+        href: articles/Shrivastava_2025_sulbactam_durlobactam.html
       - text: "Fasiglifam (Naik 2013)"
         href: articles/Naik_2013_fasiglifam.html
       - text: "Favezelimab (Gaurav 2026)"
@@ -4928,6 +4952,8 @@ navbar:
         href: articles/Por_2021_imipenem.html
       - text: "Imipenem (Qiao 2026)"
         href: articles/Qiao_2026_imipenem.html
+      - text: "Imipenem (Shrivastava 2025)"
+        href: articles/Shrivastava_2025_sulbactam_durlobactam.html
       - text: "Imipenem (Truong 2025)"
         href: articles/Zhang_2025_imipenem_model_review.html
       - text: "Imipenem (Wang 2024)"
@@ -4962,6 +4988,8 @@ navbar:
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
       - text: "Imipenem recovery (Lafaurie 2023)"
         href: articles/Zhang_2025_imipenem_model_review.html
+      - text: "Imipenem sulbactam durlobactam (Shrivastava 2025)"
+        href: articles/Shrivastava_2025_sulbactam_durlobactam.html
       - text: "Imipenem tobramycin PA001 (Yadav 2017)"
         href: articles/Yadav_2017_imipenem_aminoglycoside_pseudomonas.html
       - text: "Imipenem tobramycin PA022 (Yadav 2017)"
@@ -6304,6 +6332,8 @@ navbar:
         href: articles/Saporta_2026_meropenem.html
       - text: "Meropenem (Shekar 2014)"
         href: articles/Shekar_2014_meropenem.html
+      - text: "Meropenem (Shrivastava 2025)"
+        href: articles/Shrivastava_2025_sulbactam_durlobactam.html
       - text: "Meropenem (Tao 2025)"
         href: articles/Tao_2025_meropenem.html
       - text: "Meropenem (Tien 2024)"
@@ -6336,6 +6366,8 @@ navbar:
         href: articles/Fratoni_2025_humanized_exposures_mouse.html
       - text: "Meropenem qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
+      - text: "Meropenem sulbactam durlobactam (Shrivastava 2025)"
+        href: articles/Shrivastava_2025_sulbactam_durlobactam.html
       - text: "Meropenem tobramycin PAO1 (Landersdorfer 2018)"
         href: articles/Landersdorfer_2018_meropenem_tobramycin.html
       - text: "Meropenem tobramycin PAOmutS (Landersdorfer 2018)"
@@ -9632,6 +9664,8 @@ navbar:
         href: articles/Setiawan_2023_ampicillin_sulbactam.html
       - text: "Sulbactam durlobactam (Cammarata 2024)"
         href: articles/Cammarata_2024_sulbactam_durlobactam.html
+      - text: "Sulbactam durlobactam (Shrivastava 2025)"
+        href: articles/Shrivastava_2025_sulbactam_durlobactam.html
       - text: "Sulbactam durlobactam pediatric allometry (Larson 2026)"
         href: articles/Larson_2026_sulbactam_durlobactam_pediatric.html
       - text: "Sulbactam durlobactam pediatric allometry crcl (Larson 2026)"
@@ -9996,8 +10030,12 @@ navbar:
         href: articles/Ebihara_2025_tebipenem.html
       - text: "Tebipenem (Ganesan 2023)"
         href: articles/Ganesan_2023_tebipenem.html
+      - text: "Tebipenem (Shrivastava 2025)"
+        href: articles/Shrivastava_2025_sulbactam_durlobactam.html
       - text: "Tebipenem (Zhang 2026)"
         href: articles/Zhang_2026_tebipenem.html
+      - text: "Tebipenem sulbactam durlobactam (Shrivastava 2025)"
+        href: articles/Shrivastava_2025_sulbactam_durlobactam.html
       - text: "Teclistamab (Miao 2023)"
         href: articles/Miao_2023_teclistamab.html
       - text: "Teclistamab qsp (ChandralayamAyyappaMenon 2026)"
@@ -14267,6 +14305,7 @@ articles:
   - articles/Shoji_2017_fosdagrocorat_p1np
   - articles/Shoji_2021_vancomycin
   - articles/Shortal_2018_propofol_mouse
+  - articles/Shrivastava_2025_sulbactam_durlobactam
   - articles/Shu_2024_posaconazole
   - articles/Shuai_2026_chikusetsusaponinIVa_rat
   - articles/Shukla_2020_busulfan

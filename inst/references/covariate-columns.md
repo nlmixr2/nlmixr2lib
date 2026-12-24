@@ -8502,6 +8502,86 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `LopezArguello_2023_sulbactam_qsp.R` (static 4 mg/L, a fixed concentration within the clinically relevant range; MIC not determined for beta-lactamase inhibitors; Lopez-Arguello 2023 Table 1).
 - **Notes:** Specific scope because the value is bound to sulbactam and to the in-vitro assay design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_RIFAMPICIN_MGL`, `CONC_ISONIAZID_MGL`, `CONC_ETHAMBUTOL_MGL`, `CONC_IMIPENEM_MGL`, `CONC_TOB_MGL`).
 
+### CONC_SULBACTAM_DURLOBACTAM_MGL (**canonical for static in-vitro sulbactam-durlobactam (1:1) combination concentration driving an antibacterial PD model**)
+- **Description:** Static (time-invariant) concentration of the fixed 1:1 sulbactam-durlobactam combination applied to the growth medium of an in-vitro antibacterial experiment, supplied as an exogenous covariate that drives the inhibitory sigmoid Emax concentration-effect. The value is the concentration of each of the two components (given 1:1). Distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<DRUG>` plasma-PD-driver family: this is an applied experimental concentration in the in-vitro matrix.
+- **Units:** mg/L (concentration of each component of the 1:1 combination)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the inhibitory sigmoid Emax function; set to 0 for drug-free controls. In the beta-lactam + Sul/Dur combination models it is a fixed design constant held at 4 mg/L while the beta-lactam concentration is the varying driver, so it does not enter those models as a covariate.
+- **Source aliases:** Shrivastava 2025 writes `Sul/Dur` and `sulbactam-durlobactam (1:1 ratio)`.
+- **Example models:** `Shrivastava_2025_sulbactam_durlobactam.R` (Sul/Dur alone against M. abscessus ATCC 19977; static concentration-response fitted with an inhibitory sigmoid Emax model; Shrivastava 2025 Table 1).
+- **Notes:** Specific scope because the value is bound to the fixed 1:1 sulbactam-durlobactam combination and to the in-vitro assay design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_SULBACTAM_MGL`, `CONC_IMIPENEM_MGL`, `CONC_MEROPENEM_MGL`). Distinct from `CONC_SULBACTAM_MGL` (sulbactam alone).
+
+### CONC_AMOXICILLIN_MGL (**canonical for static in-vitro amoxicillin concentration driving an antibacterial PD model**)
+- **Description:** Static (time-invariant) amoxicillin concentration in the growth medium of an in-vitro antibacterial concentration-response experiment, supplied as an exogenous covariate that drives the inhibitory sigmoid Emax bacterial-kill effect. Distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<DRUG>` plasma-PD-driver family: this is an applied experimental concentration in the in-vitro matrix.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the inhibitory sigmoid Emax function; set to 0 for drug-free controls.
+- **Source aliases:** Shrivastava 2025 writes `amoxicillin` (Methods, Table 1).
+- **Example models:** `Shrivastava_2025_amoxicillin.R` and `Shrivastava_2025_amoxicillin_sulbactam_durlobactam.R` (amoxicillin alone and in combination with 4 mg/L sulbactam-durlobactam against M. abscessus ATCC 19977; Shrivastava 2025 Table 1).
+- **Notes:** Specific scope because the value is bound to amoxicillin and to the in-vitro assay design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family.
+
+### CONC_CEFDINIR_MGL (**canonical for static in-vitro cefdinir concentration driving an antibacterial PD model**)
+- **Description:** Static (time-invariant) cefdinir concentration in the growth medium of an in-vitro antibacterial concentration-response experiment, supplied as an exogenous covariate that drives the inhibitory sigmoid Emax bacterial-kill effect. Distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<DRUG>` plasma-PD-driver family: this is an applied experimental concentration in the in-vitro matrix.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the inhibitory sigmoid Emax function; set to 0 for drug-free controls.
+- **Source aliases:** Shrivastava 2025 writes `cefdinir` (Methods, Table 1).
+- **Example models:** `Shrivastava_2025_cefdinir.R` and `Shrivastava_2025_cefdinir_sulbactam_durlobactam.R` (cefdinir alone and in combination with 4 mg/L sulbactam-durlobactam against M. abscessus ATCC 19977; Shrivastava 2025 Table 1).
+- **Notes:** Specific scope because the value is bound to cefdinir and to the in-vitro assay design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family.
+
+### CONC_CEFTRIAXONE_MGL (**canonical for static in-vitro ceftriaxone concentration driving an antibacterial PD model**)
+- **Description:** Static (time-invariant) ceftriaxone concentration in the growth medium of an in-vitro antibacterial concentration-response experiment, supplied as an exogenous covariate that drives the inhibitory sigmoid Emax bacterial-kill effect. Distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<DRUG>` plasma-PD-driver family: this is an applied experimental concentration in the in-vitro matrix.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the inhibitory sigmoid Emax function; set to 0 for drug-free controls.
+- **Source aliases:** Shrivastava 2025 writes `ceftriaxone` (Methods, Table 1).
+- **Example models:** `Shrivastava_2025_ceftriaxone.R` and `Shrivastava_2025_ceftriaxone_sulbactam_durlobactam.R` (ceftriaxone alone and in combination with 4 mg/L sulbactam-durlobactam against M. abscessus ATCC 19977; Shrivastava 2025 Table 1).
+- **Notes:** Specific scope because the value is bound to ceftriaxone and to the in-vitro assay design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family.
+
+### CONC_CEFALEXIN_MGL (**canonical for static in-vitro cefalexin concentration driving an antibacterial PD model**)
+- **Description:** Static (time-invariant) cefalexin (cephalexin) concentration in the growth medium of an in-vitro antibacterial concentration-response experiment, supplied as an exogenous covariate that drives the inhibitory sigmoid Emax bacterial-kill effect. Distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<DRUG>` plasma-PD-driver family: this is an applied experimental concentration in the in-vitro matrix.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the inhibitory sigmoid Emax function; set to 0 for drug-free controls.
+- **Source aliases:** Shrivastava 2025 writes `cefalexin` (Methods, Table 1); also spelled `cephalexin` (INN `cefalexin`).
+- **Example models:** `Shrivastava_2025_cefalexin.R` and `Shrivastava_2025_cefalexin_sulbactam_durlobactam.R` (cefalexin alone and in combination with 4 mg/L sulbactam-durlobactam against M. abscessus ATCC 19977; Shrivastava 2025 Table 1).
+- **Notes:** Specific scope because the value is bound to cefalexin and to the in-vitro assay design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family.
+
+### CONC_CEFUROXIME_MGL (**canonical for static in-vitro cefuroxime concentration driving an antibacterial PD model**)
+- **Description:** Static (time-invariant) cefuroxime concentration in the growth medium of an in-vitro antibacterial concentration-response experiment, supplied as an exogenous covariate that drives the inhibitory sigmoid Emax bacterial-kill effect. Distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<DRUG>` plasma-PD-driver family: this is an applied experimental concentration in the in-vitro matrix.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the inhibitory sigmoid Emax function; set to 0 for drug-free controls.
+- **Source aliases:** Shrivastava 2025 writes `cefuroxime` (Methods, Table 1).
+- **Example models:** `Shrivastava_2025_cefuroxime.R` and `Shrivastava_2025_cefuroxime_sulbactam_durlobactam.R` (cefuroxime alone and in combination with 4 mg/L sulbactam-durlobactam against M. abscessus ATCC 19977; Shrivastava 2025 Table 1).
+- **Notes:** Specific scope because the value is bound to cefuroxime and to the in-vitro assay design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family.
+
+### CONC_FAROPENEM_MGL (**canonical for static in-vitro faropenem concentration driving an antibacterial PD model**)
+- **Description:** Static (time-invariant) faropenem concentration in the growth medium of an in-vitro antibacterial concentration-response experiment, supplied as an exogenous covariate that drives the inhibitory sigmoid Emax bacterial-kill effect. Distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<DRUG>` plasma-PD-driver family: this is an applied experimental concentration in the in-vitro matrix.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the inhibitory sigmoid Emax function; set to 0 for drug-free controls.
+- **Source aliases:** Shrivastava 2025 writes `faropenem` (Methods, Table 1).
+- **Example models:** `Shrivastava_2025_faropenem.R` and `Shrivastava_2025_faropenem_sulbactam_durlobactam.R` (faropenem alone and in combination with 4 mg/L sulbactam-durlobactam against M. abscessus ATCC 19977; Shrivastava 2025 Table 1).
+- **Notes:** Specific scope because the value is bound to faropenem and to the in-vitro assay design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family.
+
+### CONC_TEBIPENEM_MGL (**canonical for static in-vitro tebipenem concentration driving an antibacterial PD model**)
+- **Description:** Static (time-invariant) tebipenem concentration in the growth medium of an in-vitro antibacterial concentration-response experiment, supplied as an exogenous covariate that drives the inhibitory sigmoid Emax bacterial-kill effect. Distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<DRUG>` plasma-PD-driver family: this is an applied experimental concentration in the in-vitro matrix.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the inhibitory sigmoid Emax function; set to 0 for drug-free controls.
+- **Source aliases:** Shrivastava 2025 writes `tebipenem` (Methods, Table 1).
+- **Example models:** `Shrivastava_2025_tebipenem.R` and `Shrivastava_2025_tebipenem_sulbactam_durlobactam.R` (tebipenem alone and in combination with 4 mg/L sulbactam-durlobactam against M. abscessus ATCC 19977; Shrivastava 2025 Table 1).
+- **Notes:** Specific scope because the value is bound to tebipenem and to the in-vitro assay design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family.
+
 ### CONC_TAZOBACTAM_MGL (**canonical for static in-vitro tazobactam concentration driving a receptor-binding or antibacterial PD model**)
 - **Description:** Static (time-invariant) tazobactam concentration applied to the medium of an in-vitro bacterial experiment, supplied as an exogenous covariate that drives target-receptor binding or bacterial kill. Distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<DRUG>` plasma-PD-driver family: this is an applied experimental concentration in the in-vitro matrix.
 - **Units:** mg/L
