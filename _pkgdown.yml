@@ -5238,6 +5238,8 @@ navbar:
         href: articles/Cojutti_2021_isavuconazole.html
       - text: "Isavuconazole (Desai 2016)"
         href: articles/Desai_2016_isavuconazole.html
+      - text: "Isavuconazole (Hatzl 2026)"
+        href: articles/Hatzl_2026_isavuconazole.html
       - text: "Isavuconazole (Kovanda 2017)"
         href: articles/Kovanda_2017_isavuconazole.html
       - text: "Isavuconazole (MartinCerezuela 2024)"
@@ -5246,8 +5248,12 @@ navbar:
         href: articles/Caballero_2023_isavuconazole_echinocandins.html
       - text: "Isavuconazole caspofungin (Caballero 2023)"
         href: articles/Caballero_2023_isavuconazole_echinocandins.html
+      - text: "Isavuconazole cohort (Hatzl 2026)"
+        href: articles/Hatzl_2026_isavuconazole.html
       - text: "Isavuconazole micafungin (Caballero 2023)"
         href: articles/Caballero_2023_isavuconazole_echinocandins.html
+      - text: "Isavuconazole prior (Hatzl 2026)"
+        href: articles/Hatzl_2026_isavuconazole.html
       - text: "Isavuconazole secure (Desai 2016)"
         href: articles/Desai_2016_isavuconazole_secure.html
       - text: "Isb2001 qsp (ChandralayamAyyappaMenon 2026)"
@@ -12667,6 +12673,7 @@ articles:
   - articles/Hashimoto_1994_zonisamide
   - articles/Hassan_2020_meropenem
   - articles/Hassouneh_2024_dasatinib
+  - articles/Hatzl_2026_isavuconazole
   - articles/Hawwa_2008_mercaptopurine
   - articles/Hawwa_2013_ranitidine
   - articles/Hayashi_1998_epoetinBeta
