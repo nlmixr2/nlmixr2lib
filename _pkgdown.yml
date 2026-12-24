@@ -7946,6 +7946,10 @@ navbar:
         href: articles/Jeong_2021_metformin_interspecies.html
       - text: "Methadone (Watt 2026)"
         href: articles/Watt_2026_methadone.html
+      - text: "Methanol (Perkins 1995)"
+        href: articles/Perkins_1995_methanol.html
+      - text: "Methanol ethanol (Perkins 1995)"
+        href: articles/Perkins_1995_methanol.html
       - text: "Methotrexate (Arshad 2021)"
         href: articles/Arshad_2021_methotrexate.html
       - text: "Methotrexate (Aumente 2006)"
@@ -17170,6 +17174,7 @@ articles:
   - articles/PerezRuixo_2025_posdinemab
   - articles/Periclou_2020_cariprazine
   - articles/Periclou_2021_cariprazine
+  - articles/Perkins_1995_methanol
   - articles/Perlstein_2022_risperidone_tv46000
   - articles/Perlstein_2025_risperidone_tv46000
   - articles/Perlstein_2026_olanzapine

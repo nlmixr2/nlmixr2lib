@@ -8327,21 +8327,12 @@ K-PD (kinetic-pharmacodynamic) models treat dose as entering a hypothetical body
 - **Example models:** `Bruno_2012_capecitabine_docetaxel_tgi.R` (docetaxel as one of two additive K-PD drug-effect arms of a tumor-growth-inhibition model), `Schneider_2025_bevacizumab_nsclc_tgi.R` (docetaxel as the second member of the microtubule mechanism-of-action group, weighted relative to paclitaxel, with two-compartment PK and the cumulative-exposure accumulator `auc_central_docetaxel`).
 - **Notes:** Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan` / `olaparib` / `ethinylestradiol`. Docetaxel already appears in the library as a parent analyte with bare canonical names (`Koolen_2010_docetaxel.R`, `Ozawa_2007_docetaxel.R`, `Puisset_2007_docetaxel.R`, `Janssen_2023_docetaxel.R`, `Rietveld_2025_docetaxel.R`, `Netterberg_2017_docetaxel.R`); this suffix is for combination models in which neither drug can claim the bare names.
 
-### bortezomib (**canonical bortezomib K-PD drug-name suffix**)
+### ethanol (**canonical ethanol sibling-drug suffix**)
 - **Type:** metabolite-suffix
-- **Role:** Bortezomib drug-name suffix for combination K-PD compartments and drug-effect parameters (`depot_kpd_bortezomib`, `lkkill_bortezomib`, `kkill_bortezomib`, `etalkkill_bortezomib`) in multi-agent regimens where no single drug claims the bare canonical names.
-- **Source aliases:**
-  - `Bor`, `d3` / `k3` -- Otani 2024 paper notation (`Bor(t)`, `k_bor`) and Monolix model state / parameter (`d3`, `k3`, `TNUM = 3`).
-- **Example models:** `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (bortezomib as one of three additive K-PD drug-effect arms in the VRd multiple myeloma M-protein TGI model).
-- **Notes:** Full INN name (lowercase), matching `sunitinib` / `irinotecan` / `capecitabine` / `docetaxel` for co-administered agents in oncology combination models. Standalone bortezomib models (`Hanley_2017_bortezomib.R`, `Ramakrishnan_2019_bortezomib_*.R`) keep bare canonical names.
-
-### lenalidomide (**canonical lenalidomide K-PD drug-name suffix**)
-- **Type:** metabolite-suffix
-- **Role:** Lenalidomide drug-name suffix for combination K-PD compartments and drug-effect parameters (`depot_kpd_lenalidomide`, `lkkill_lenalidomide`, `kkill_lenalidomide`, `etalkkill_lenalidomide`) in multi-agent regimens where no single drug claims the bare canonical names.
-- **Source aliases:**
-  - `Len`, `d8` / `k8` -- Otani 2024 paper notation (`Len(t)`, `k_len`) and Monolix model state / parameter (`d8`, `k8`, `TNUM = 8`).
-- **Example models:** `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (lenalidomide as one of three additive K-PD drug-effect arms in the VRd multiple myeloma M-protein TGI model).
-- **Notes:** Full INN name (lowercase), matching `bortezomib` / `capecitabine` / `docetaxel` for co-administered agents in oncology combination models. Standalone lenalidomide models (`Liang_2024_lenalidomide.R`, `Ma_2025_lenalidomide.R`, `Kim_2026_lenalidomide.R`) keep bare canonical names.
+- **Role:** Ethanol drug-name suffix for combination / drug-drug-interaction models in which ethanol is co-administered with another agent that holds the bare canonical names, covering its PK state and Michaelis-Menten elimination parameters (`central_ethanol`, `vmax_ethanol`, `km_ethanol`, `vd_ethanol`, `Cc_ethanol`).
+- **Source aliases:** none.
+- **Example models:** `Perkins_1995_methanol_ethanol.R` (ethanol dosed IV-like into `central_ethanol` and eliminated by its own saturable kinetics; its blood molar concentration competitively inhibits methanol's alcohol-dehydrogenase metabolism, lowering the effective methanol Vmax).
+- **Notes:** Full INN name (lowercase), matching the precedent set by `sunitinib` / `bevacizumab` / `capecitabine` for whole co-administered agents. A standalone ethanol model would keep the bare canonical names.
 
 ### bevacizumab (**canonical bevacizumab sibling-drug suffix**)
 - **Type:** metabolite-suffix
