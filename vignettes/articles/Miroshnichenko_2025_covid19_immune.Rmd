@@ -1,0 +1,361 @@
+---
+title: "Modular immune-response model of COVID-19 (Miroshnichenko 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Modular immune-response model of COVID-19 (Miroshnichenko 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+## The model
+
+Miroshnichenko, Kolpakov and Akberdin (2025, *Viruses* **17**(5):589,
+[doi:10.3390/v17050589](https://doi.org/10.3390/v17050589)) built a modular
+quantitative-systems-pharmacology (QSP) model of the within-host immune response
+to SARS-CoV-2 infection. It couples four anatomical compartments -- the upper
+airways, the lungs, and a draining lymph node for each -- into a single system
+of **35 ordinary differential equations with 112 rate parameters**, integrating
+a Marino--Kirschner-type innate / antigen-presenting-cell module with a Lee-type
+adaptive (humoral and cellular) module.
+
+The model tracks, per compartment: susceptible, exposed and infected airway /
+lung epithelium; free virus; resting and activated macrophages; immature and
+mature dendritic cells; naive and effector CD4+ (Th1, Tfh) and CD8+ (CTL) T
+cells; naive B and plasma cells; anti-spike IgA / IgG / IgM; and the cytokines
+IL-2, IL-6, IL-12 and IFN-gamma. Virus migrates from the upper airways to the
+lungs; IFN-gamma inhibits epithelial infection and IL-6 inhibits CTL-mediated
+clearance of infected cells. Dendritic-cell maturation and migration to the
+lymph node, and CTL migration back to the epithelium, carry explicit time
+delays, so the system is a **delay differential equation (DDE)** model.
+
+The model was developed in BioUML (SBML, solved with JVODE) and reproduced in
+Julia; it is deposited in BioModels as `MODEL2503040001`. The nlmixr2lib model
+`Miroshnichenko_2025_covid19_immune_qsp` was flattened by the maintainers from
+the authors' deposited hierarchical SBML (Supplementary File S4, `.omex`); the
+per-compartment equation counts (upper airways 6, upper-airway lymph node 6,
+lungs 8, lung lymph node 15 = 35) and the parameter count (112) match the
+authors' Supplementary File S1 exactly.
+
+The parameter set shipped here is the **MOPSO baseline**, which the paper fits to
+time-series data for *moderate* COVID-19 progression. It is a deterministic
+typical-value model: there is no between-subject variability and no residual
+error. (The paper instead propagates parameter uncertainty by Monte-Carlo
+sampling over the 95% confidence intervals tabulated in Supplementary Table S1 --
+a feature not reproduced here.) Because the model contains delays, it is solved
+with `method = "dop853"` and a large `maxsteps`.
+
+```{r load}
+mod <- modellib("Miroshnichenko_2025_covid19_immune_qsp")
+```
+
+## Population and calibration data
+
+The baseline is calibrated to published time-series for a middle-aged adult with
+moderate COVID-19 (Section 2.2 of the paper): upper-airway viral load from the
+Killingley (2022) human-challenge study (nasal RNA copies/mL), lower-airway
+viral load from Wolfel (2020) sputum, anti-spike IgM / IgA / IgG, CD4+ and CD8+
+T cells (Bergamaschi 2021 and the healthy-control arm of an HIV/SARS-CoV-2
+coinfection cohort), and IL-6. An average 6-day incubation period is added to the
+experimental time axis so that `time = 0` is the moment of virus exposure, seeded
+with an infectious dose of 1000 virions in the upper airways
+(`V0_ua = 1000 copies/mL`).
+
+## Source trace
+
+Every structural equation comes from Supplementary File S1 (Mathematical Model
+Description) and the deposited SBML (File S4); every parameter value from
+Supplementary Table S1; every initial value from Supplementary Table S2. The
+model-file `ini()` block carries a per-parameter source comment, and
+`compartmentData` records the analyte, units and specimen for each of the 35
+states.
+
+```{r source-trace, echo = FALSE}
+st <- tibble::tribble(
+  ~Quantity, ~Source,
+  "35 ODE states (4 coupled compartments)", "File S1; SBML File S4 (BioModels MODEL2503040001)",
+  "112 rate parameters", "Table S1 (parameter values)",
+  "Initial state values; infectious dose = 1000 virions", "Table S2; Section 2.2.1",
+  "Upper-airway / lung viral-load calibration", "Killingley 2022; Wolfel 2020 (Table S3)",
+  "Antibody (IgM/IgA/IgG) calibration", "LOESS fit, early-strain spike (Section 2.2.2)",
+  "T-cell and IL-6 calibration", "Bergamaschi 2021; coinfection control (Table S3)",
+  "Age-related efficacy processes (severity modes)", "Table 3 (process map), Table 4 (values)"
+)
+knitr::kable(st)
+```
+
+## Baseline solution (moderate COVID-19)
+
+Solve the baseline model over 60 days and reproduce the trajectories of
+Figures 5 and 7.
+
+```{r baseline-solve}
+obs_times <- seq(0, 60, by = 0.25)
+ev <- rxode2::et(obs_times)
+base <- rxode2::rxSolve(
+  mod, ev,
+  method = "dop853", maxsteps = 1e7, atol = 1e-12, rtol = 1e-10
+)
+base <- as.data.frame(base)
+```
+
+```{r fig-viral, echo = FALSE, fig.cap = "Viral load in the upper airways and lungs (reproduces Figure 5 / 7)."}
+base |>
+  dplyr::select(time, `Upper airways` = V_ua, `Lungs` = V_lung) |>
+  tidyr::pivot_longer(-time, names_to = "Compartment", values_to = "Viral load") |>
+  dplyr::filter(`Viral load` > 0) |>
+  ggplot2::ggplot(ggplot2::aes(time, `Viral load`, colour = Compartment)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(x = "Days since exposure", y = "Viral load (RNA copies/mL)") +
+  ggplot2::theme_bw()
+```
+
+```{r fig-adaptive, echo = FALSE, fig.cap = "Antibody and effector-cell dynamics in the lung lymph node (reproduces Figure 7)."}
+base |>
+  dplyr::transmute(
+    time,
+    IgM = IgM_ln, IgA = IgA_ln, IgG = IgG_ln
+  ) |>
+  tidyr::pivot_longer(-time, names_to = "Antibody", values_to = "conc") |>
+  ggplot2::ggplot(ggplot2::aes(time, conc, colour = Antibody)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::labs(x = "Days since exposure", y = "Anti-spike antibody (ug/mL)") +
+  ggplot2::theme_bw()
+```
+
+```{r fig-cells, echo = FALSE, fig.cap = "T-cell, IL-6 and epithelial-damage dynamics."}
+base |>
+  dplyr::transmute(
+    time,
+    `Th1 (lymph node)` = Th1_ln,
+    `CTL (lymph node)` = CTL_ln,
+    `IL-6 (pg/mL)` = IL6_ln
+  ) |>
+  tidyr::pivot_longer(-time, names_to = "Variable", values_to = "value") |>
+  ggplot2::ggplot(ggplot2::aes(time, value, colour = Variable)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::labs(x = "Days since exposure", y = "Concentration") +
+  ggplot2::theme_bw()
+```
+
+### Quantitative comparison with the paper's reported baseline
+
+Section 3.3 of the paper reports the peak value and peak day of each key output
+of the baseline (MOPSO) solution. The table below places the simulated peak
+beside the reported peak. These are the author's model outputs (not the raw
+data), so agreement is the correct validation that the flattened model
+reproduces the deposited one.
+
+```{r peak-table, echo = FALSE}
+peak_of <- function(col) {
+  i <- which.max(base[[col]])
+  c(value = base[[col]][i], day = base$time[i])
+}
+cmp <- tibble::tribble(
+  ~Output,                      ~col,       ~paper_value, ~paper_day,
+  "Viral load, upper airways",  "V_ua",     3.95e7,       9,
+  "Viral load, lungs",          "V_lung",   1.2e8,        13,
+  "IgM (anti-spike)",           "IgM_ln",   12.0,         28,
+  "IgA (anti-spike)",           "IgA_ln",   14.5,         30,
+  "IgG (anti-spike)",           "IgG_ln",   16.3,         32,
+  "Th1 (CD4+)",                 "Th1_ln",   2.5e5,        18,
+  "Tfh (CD4+)",                 "Tfh_ln",   1.9e5,        17,
+  "CTL (CD8+)",                 "CTL_ln",   1.1e5,        21,
+  "IL-2",                       "IL2_ln",   6.5,          18,
+  "IL-6",                       "IL6_ln",   300,          14,
+  "IL-12",                      "IL12_ln",  50,           14,
+  "IFN-gamma",                  "IFNg_ln",  270,          15,
+  "Activated macrophages",      "Ma_lung",  8.2e4,        14,
+  "Mature dendritic cells",     "MDC_ln",   2.5e5,        15
+)
+sim <- t(vapply(cmp$col, peak_of, numeric(2)))
+cmp$`Simulated peak` <- signif(sim[, "value"], 3)
+cmp$`Simulated day` <- round(sim[, "day"], 1)
+cmp |>
+  dplyr::transmute(
+    Output,
+    `Paper peak` = signif(paper_value, 3),
+    `Paper day` = paper_day,
+    `Simulated peak`,
+    `Simulated day`
+  ) |>
+  knitr::kable()
+```
+
+The epithelial damage and virus-clearance landmarks also match the paper
+(Section 3.3: ~20% alveolar epithelial damage; virus cleared by ~day 24):
+
+```{r landmarks}
+damage_pct <- 100 * (base$EP_lung[base$time == 0] - min(base$EP_lung)) /
+  base$EP_lung[base$time == 0]
+v_day24 <- base$V_lung[base$time == 24]
+cat(sprintf("Peak alveolar epithelial damage: %.1f%% (paper ~20%%)\n", damage_pct))
+cat(sprintf("Lung viral load at day 24: %.3g copies/mL (effectively cleared)\n", v_day24))
+
+stopifnot(
+  # Structural: a mis-transcribed rate, dose or unit moves these peaks by
+  # orders of magnitude. Loose multiplicative bounds around the reported peaks.
+  abs(log10(max(base$V_ua)) - log10(3.95e7)) < 0.3,
+  abs(log10(max(base$V_lung)) - log10(1.2e8)) < 0.3,
+  max(base$IgG_ln) > 12 && max(base$IgG_ln) < 22,
+  max(base$IL6_ln) > 200 && max(base$IL6_ln) < 450,
+  damage_pct > 15 && damage_pct < 30,
+  v_day24 < 1e4
+)
+```
+
+## Disease-severity modes
+
+The paper's central result (Section 3.4) is that moderate, severe and critical
+COVID-19 arise from the same model by (i) scaling the eight age-related immune
+efficacy processes of Table 3 and (ii) reducing the naive-lymphocyte counts
+(Table 4). Severe uses an efficacy multiplier of 0.9 with naive counts at 80% of
+baseline; critical uses 0.8 with naive counts at 70%. The efficacy processes map
+to these rate parameters:
+
+- CD4+ / CD8+ / B-cell proliferation: `p_CD4_lnl`, `p_CD8_lnl`, `p_CD8_lnua`,
+  `p_B_lnl`, `p_B_lnua`
+- CD8+ differentiation into CTL: `a_CD8_CTL_lnl`, `a_CD8_CTL_lnua`
+- Dendritic-cell maturation / migration: `m_IDC_ln_lnl`, `m_IDC_ln_lnua`
+- Virion neutralization by antibody: `e_V_IgA_l`, `e_V_IgG_l`, `e_V_IgM_l`,
+  `e_V_Ig_ua`
+- Infected-epithelium elimination by CTL: `e_EPi_CTL_l`, `e_EPi_CTL_ua`
+- Macrophage activation: `a_Mr_Ma_l`
+
+```{r severity}
+eff_params <- c(
+  "p_CD4_lnl", "p_CD8_lnl", "p_CD8_lnua", "p_B_lnl", "p_B_lnua",
+  "a_CD8_CTL_lnl", "a_CD8_CTL_lnua", "m_IDC_ln_lnl", "m_IDC_ln_lnua",
+  "e_V_IgA_l", "e_V_IgG_l", "e_V_IgM_l", "e_V_Ig_ua",
+  "e_EPi_CTL_l", "e_EPi_CTL_ua", "a_Mr_Ma_l"
+)
+naive_params <- c("B_0_lnl", "CD8_0_lnl", "CD4_0_lnl", "B_0_lnua", "CD8_0_lnua")
+
+base_params <- rxode2::rxode2(mod)$theta
+
+make_params <- function(eff, naive) {
+  p <- base_params
+  p[eff_params] <- p[eff_params] * eff
+  p[naive_params] <- p[naive_params] * naive
+  p
+}
+
+solve_mode <- function(eff, naive, label) {
+  p <- make_params(eff, naive)
+  s <- as.data.frame(rxode2::rxSolve(
+    mod, ev, params = p,
+    method = "dop853", maxsteps = 1e7, atol = 1e-12, rtol = 1e-10
+  ))
+  s$Mode <- label
+  s
+}
+
+modes <- dplyr::bind_rows(
+  solve_mode(1.0, 1.0, "Moderate"),
+  solve_mode(0.9, 0.8, "Severe"),
+  solve_mode(0.8, 0.7, "Critical")
+)
+modes$Mode <- factor(modes$Mode, levels = c("Moderate", "Severe", "Critical"))
+```
+
+```{r fig-severity, echo = FALSE, fig.cap = "Lung viral load across the three severity modes (reproduces Figure 8)."}
+ggplot2::ggplot(
+  dplyr::filter(modes, V_lung > 0),
+  ggplot2::aes(time, V_lung, colour = Mode)
+) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(x = "Days since exposure", y = "Lung viral load (RNA copies/mL)") +
+  ggplot2::theme_bw()
+```
+
+As the immune response is degraded, peak lung viral load rises, peak IL-6 rises,
+and the healthy-epithelium fraction falls -- the directions the paper's Table 2
+severity criteria use to grade disease:
+
+```{r severity-table, echo = FALSE}
+summ <- modes |>
+  dplyr::group_by(Mode) |>
+  dplyr::summarise(
+    `Peak lung viral load (copies/mL)` = signif(max(V_lung), 3),
+    `Peak IL-6 (pg/mL)` = signif(max(IL6_ln), 3),
+    `Min healthy epithelium (%)` = round(min(100 * EP_lung / EP_lung[time == 0]), 1),
+    .groups = "drop"
+  )
+knitr::kable(summ)
+```
+
+```{r severity-check}
+sev <- dplyr::filter(modes, Mode == "Severe")
+crit <- dplyr::filter(modes, Mode == "Critical")
+# Degrading immunity must worsen all three severity indicators monotonically.
+stopifnot(
+  max(sev$V_lung) > max(base$V_lung),
+  max(crit$V_lung) > max(sev$V_lung),
+  max(crit$IL6_ln) > max(base$IL6_ln),
+  min(crit$EP_lung) < min(sev$EP_lung)
+)
+```
+
+## Assumptions and deviations
+
+- **Deterministic typical-value model.** The deposited model has no
+  between-subject variability and no residual error; this file reproduces it as
+  a deterministic simulation. The paper's 90% trajectory envelopes (Figures 5
+  and 7) come from Monte-Carlo sampling of each parameter over the 95% CIs in
+  Table S1; that uncertainty propagation is not packaged here. There is no
+  `~` residual-error endpoint.
+- **Flattened from hierarchical SBML.** The deposited model is a four-module
+  BioUML composite (SBML `comp` package). The maintainers flattened it into a
+  single 35-state system: module-shared species linked by the composite's port
+  connections were merged, and module-local parameters that share a name across
+  compartments (for example `d_CTL`, `a_EPe_EPi`) were given compartment
+  suffixes (`_l` lungs, `_lnl` lung lymph node, `_ua` upper airways, `_lnua`
+  upper-airway lymph node). The flattened per-compartment counts (6/6/8/15 = 35
+  states; 112 parameters) match File S1 exactly, and the baseline peaks match
+  Section 3.3 (table above), which together verify the flattening.
+- **Antibody and cytokine compartment.** In the model, anti-spike antibodies and
+  cytokines are produced in, and tracked within, the lymph-node compartment;
+  their concentrations are reported as lymph-node states. The antibody secretion
+  rate already incorporates the dilution into 5 L of blood (Section 2.2.3), so
+  the values are directly comparable to the serum measurements the paper
+  calibrated against.
+- **Severity modes.** Severe and critical progressions are produced by scaling
+  the Table 3 efficacy processes (uniform multiplier 0.9 / 0.8) and the naive
+  counts (0.8 / 0.7); the baseline file holds the moderate case. Scaling a
+  baseline count parameter (`B_0_lnl`, etc.) reduces both the initial naive pool
+  and its homeostatic replenishment target, matching the sustained
+  immunosenescent reduction the paper intends.
+- **Apparent swap in Table 4.** Table 4 lists the upper-airway baseline naive
+  counts as `Bn(ua) = 16,000` and `Tn(ua) = 33,000`, but Section 2.2.1 and the
+  deposited SBML give naive B = 33,000 and naive CD8 = 16,000 in the
+  upper-airway lymph node (`B_0_lnua = 33000`, `CD8_0_lnua = 16000`). The file
+  follows the text and the SBML; the severity-mode scaling factors (0.8, 0.7)
+  are unaffected by the labelling.
+- **No PKNCA.** This is a mechanistic infection-dynamics model with no dose and
+  no concentration-time profile to integrate, so NCA is not an appropriate
+  validation; the baseline peak-reproduction table and the severity-direction
+  checks serve instead.
+
+## Session info
+
+```{r session-info}
+sessionInfo()
+```
