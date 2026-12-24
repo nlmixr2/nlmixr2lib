@@ -4320,6 +4320,10 @@ navbar:
         href: articles/Silvola_2025_gabapentin.html
       - text: "Gabapentin mpr (Silvola 2025)"
         href: articles/Silvola_2025_gabapentin.html
+      - text: "Gadoquatrane adult (Sutter 2026)"
+        href: articles/Sutter_2026_gadoquatrane.html
+      - text: "Gadoquatrane pediatric (Sutter 2026)"
+        href: articles/Sutter_2026_gadoquatrane.html
       - text: "Gadoxetate rat pbpk (Melillo 2023)"
         href: articles/Melillo_2023_gadoxetate_rat_pbpk.html
       - text: "Gadoxetate rat pbpk (Scotcher 2021)"
@@ -14438,6 +14442,7 @@ articles:
   - articles/Sunnaker_2026_mitiperstat
   - articles/Suri_2018_brentuximab
   - articles/Suri_2019_brentuximab
+  - articles/Sutter_2026_gadoquatrane
   - articles/Suyagh_2011_metronidazole
   - articles/Suyagh_2012_canrenone
   - articles/Suzuki_2020_tofacitinib
