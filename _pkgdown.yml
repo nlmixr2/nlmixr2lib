@@ -1076,6 +1076,10 @@ navbar:
         href: articles/Papathanasiou_2025_belantamab.html
       - text: "Belantamab (Rathi 2021)"
         href: articles/Rathi_2021_belantamab.html
+      - text: "Belantamab corneal grade2 (Hanafin 2025)"
+        href: articles/Hanafin_2025_belantamab_exposure_response.html
+      - text: "Belantamab cr (Hanafin 2025)"
+        href: articles/Hanafin_2025_belantamab_exposure_response.html
       - text: "Belantamab kva (Carreno 2026)"
         href: articles/Carreno_2026_belantamab.html
       - text: "Belantamab mprotein (Collins 2023)"
@@ -1084,6 +1088,14 @@ navbar:
         href: articles/Carreno_2026_belantamab.html
       - text: "Belantamab mprotein bvd (Carreno 2026)"
         href: articles/Carreno_2026_belantamab.html
+      - text: "Belantamab mrd neg (Hanafin 2025)"
+        href: articles/Hanafin_2025_belantamab_exposure_response.html
+      - text: "Belantamab oae grade2 (Hanafin 2025)"
+        href: articles/Hanafin_2025_belantamab_exposure_response.html
+      - text: "Belantamab oef grade2 (Hanafin 2025)"
+        href: articles/Hanafin_2025_belantamab_exposure_response.html
+      - text: "Belantamab vgpr (Hanafin 2025)"
+        href: articles/Hanafin_2025_belantamab_exposure_response.html
       - text: "Belatacept (Shen 2013)"
         href: articles/Shen_2013_belatacept.html
       - text: "Belimumab (Dimelow 2023)"
@@ -12631,6 +12643,7 @@ articles:
   - articles/Han_2025_cyp3a4_pediatric_geriatric_pbpk
   - articles/Han_2025_fluoxetine
   - articles/Hanafin_2021_remdesivir
+  - articles/Hanafin_2025_belantamab_exposure_response
   - articles/Hanan_2026_peginterferon_alfa_hbsag_loss
   - articles/Hanberg_2018_meropenem
   - articles/Hand_2019_benzathine_benzylpenicillin_g

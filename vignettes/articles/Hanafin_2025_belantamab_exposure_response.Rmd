@@ -1,0 +1,512 @@
+---
+title: "Belantamab mafodotin exposure-response in DREAMM-8 (Hanafin 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Belantamab mafodotin exposure-response in DREAMM-8 (Hanafin 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hanafin_2025_belantamab_cr"))$reference`
+* Article: <https://doi.org/10.1007/s11523-025-01174-0>
+
+Belantamab mafodotin is an anti-BCMA antibody-drug conjugate (ADC) carrying a
+monomethyl auristatin F payload. In the phase 3 DREAMM-8 trial (NCT04484623)
+patients with relapsed/refractory multiple myeloma received belantamab
+mafodotin 2.5 mg/kg IV on day 1 of cycle 1 and 1.9 mg/kg every 4 weeks
+thereafter, with pomalidomide and dexamethasone (BPd). Hanafin et al. related
+**cycle 1** ADC exposure, derived from the individual post hoc parameters of
+the population PK model of Papathanasiou 2025
+(`modellib("Papathanasiou_2025_belantamab")`), to efficacy and safety, using
+binomial logistic regression for probabilities and Cox proportional-hazards
+regression for times to first event, with stepwise covariate selection
+(forward alpha 0.01, backward alpha 0.001).
+
+The paper contributes six packaged models, all driven by the cycle 1 average
+ADC concentration over the first 28-day interval (Cavg28, data column `CAV`,
+ug/mL):
+
+| Model | Endpoint | Form | Source of the coefficients |
+|---|---|---|---|
+| `Hanafin_2025_belantamab_cr` | Probability of complete response or better (>= CR) | logistic, Cavg28 + prior anti-CD38 therapy | Table S1 odds ratios; intercept back-solved from Table 2 |
+| `Hanafin_2025_belantamab_mrd_neg` | Probability of MRD negativity at sCR/CR | logistic, Cavg28 | Table S1 odds ratio; intercept digitised from Figure 2 |
+| `Hanafin_2025_belantamab_vgpr` | Probability of very good partial response or better (>= VGPR) | logistic, Cavg28 (exposure-only curve of Figures 2 and 4) | digitised from Figure 2 |
+| `Hanafin_2025_belantamab_oae_grade2` | Time to first grade >= 2 ocular adverse event (CTCAE) | Cox, relative hazard | Table S3 hazard ratio |
+| `Hanafin_2025_belantamab_oef_grade2` | Time to first grade >= 2 ophthalmic exam finding (KVA) | Cox, relative hazard | Table S3 hazard ratio |
+| `Hanafin_2025_belantamab_corneal_grade2` | Time to first grade >= 2 corneal exam finding (KVA) | Cox, relative hazard | Table S3 hazard ratio |
+
+All odds and hazard ratios are printed for a change of 2.0 ug/mL in Cavg28
+(Supplementary Methods), so each per-ug/mL coefficient is `log(ratio) / 2`.
+The Cox models return the relative hazard `hr` (and `lhr`) against Cavg28 = 0;
+the baseline hazard is not published.
+
+Endpoints whose final model had no exposure term (overall response, PFS, DOR,
+TTR and most safety endpoints) and five exposure-containing binary safety
+models whose intercepts are neither printed nor recoverable are not packaged;
+see Assumptions and deviations.
+
+# Population
+
+The analysis set was the 150 BPd-treated patients of DREAMM-8 (data cutoff 29
+January 2024) with at least one belantamab mafodotin dose and a measurable PK
+sample; all 150 also had measurable disease (Table 1). Median age was 66 years
+(range 40-82), 65.3% were male, median body weight 76.8 kg (46-123), 53.3% had
+one prior line of therapy, 13.3% had extramedullary disease (EMD), 24.0% had
+received an anti-CD38 antibody, and median baseline soluble BCMA was 38.3
+ng/mL (0.975-741). Responses: 99 (66%) >= VGPR, 62 (41%) >= CR and 37 (25%)
+MRD-negative at >= CR. Grade >= 2 events: 105 (70.0%) ocular adverse events,
+131 (87.3%) ophthalmic exam findings and 120 (80.0%) corneal exam findings
+(Supplementary Table S2).
+
+# Source trace
+
+```{r source-trace, echo = FALSE}
+trace <- tribble(
+  ~Model, ~Quantity, ~Value, ~Source,
+  "cr", "e_cav_logit", "log(3.4) / 2 per ug/mL", "Table S1, >= CR final model, Cavg28 OR 3.4 (1.98-6.24); delta 2.0 ug/mL from Supplementary Methods",
+  "cr", "e_prior_anticd38_logit", "log(0.183)", "Table S1, >= CR final model, prior anti-CD38 OR 0.183 (0.0606-0.476)",
+  "cr", "logit_ref", "-4.296", "Back-solved from Table 2 (>= CR 23.5% at Cavg 5.09 ug/mL, 45.1% at 6.70 ug/mL)",
+  "mrd_neg", "e_cav_logit", "log(2.53) / 2 per ug/mL", "Table S1, MRD negativity final model, Cavg28 OR 2.53 (1.48-4.58)",
+  "mrd_neg", "logit_ref", "-4.425", "Figure 2 MRD(-) curve, digitised with the slope held at Table S1",
+  "vgpr", "logit_ref", "-2.358", "Figure 2 >= VGPR curve (univariate, p = 0.0004), digitised",
+  "vgpr", "e_cav_logit", "0.4484 per ug/mL", "Figure 2 >= VGPR curve, digitised",
+  "oae_grade2", "e_cav_haz", "log(1.71) / 2 per ug/mL", "Table S3, time to first grade >= 2 oAE (CTCAE), Cavg28 HR 1.71 (1.3-2.25)",
+  "oef_grade2", "e_cav_haz", "log(1.57) / 2 per ug/mL", "Table S3, time to first grade >= 2 OEF (KVA), Cavg28 HR 1.57 (1.26-1.95)",
+  "corneal_grade2", "e_cav_haz", "log(1.55) / 2 per ug/mL", "Table S3, time to first grade >= 2 corneal exam finding (KVA), Cavg28 HR 1.55 (1.23-1.95)",
+  "all logistic", "logit(P) = logit_ref + sum(beta * X)", "", "Methods, Statistical Analysis (binomial logistic regression)",
+  "all Cox", "h(t) = h0(t) * exp(e_cav_haz * CAV)", "", "Methods, Statistical Analysis (Cox proportional hazards)",
+  "all", "CAV = cycle 1 Cavg28", "", "Methods, Exposure Measures; Figure 2 x-axis; Table S1 'Belantamab mafodotin Cavg28'"
+)
+knitr::kable(trace)
+```
+
+```{r load-models}
+er_names <- c(
+  "Hanafin_2025_belantamab_cr", "Hanafin_2025_belantamab_mrd_neg",
+  "Hanafin_2025_belantamab_vgpr", "Hanafin_2025_belantamab_oae_grade2",
+  "Hanafin_2025_belantamab_oef_grade2", "Hanafin_2025_belantamab_corneal_grade2"
+)
+er <- lapply(er_names, function(nm) rxode2::rxode(readModelDb(nm)))
+names(er) <- sub("Hanafin_2025_belantamab_", "", er_names)
+
+# Every packaged model points at this vignette.
+stopifnot(all(vapply(er, function(m) m$meta$vignette, "") ==
+  "Hanafin_2025_belantamab_exposure_response"))
+
+# One observation row per scenario; the static models have no time axis, so
+# time is only an index.
+er_eval <- function(model, output, covs) {
+  ev <- data.frame(id = 1L, time = seq_len(nrow(covs)), amt = 0, evid = 0L)
+  ev <- cbind(ev, covs)
+  # Only the logistic models carry a (placeholder) residual error.
+  if (startsWith(output, "prob")) model <- rxode2::zeroRe(model, which = "sigma")
+  s <- as.data.frame(rxode2::rxSolve(model, events = ev, returnType = "data.frame"))
+  stopifnot(nrow(s) == nrow(covs))
+  s[[output]]
+}
+odds <- function(p) p / (1 - p)
+```
+
+# Deterministic checks of the printed ratios
+
+Each packaged model is evaluated at Cavg28 = 6.70 ug/mL and at 6.70 - 2.0
+ug/mL; the ratio of the outputs must equal the printed odds or hazard ratio.
+These checks compare the model against its own closed form, so the tolerance
+is numerical.
+
+```{r ratio-checks}
+x <- data.frame(CAV = c(4.70, 6.70), PRIOR_ANTICD38 = 0)
+ratio_tbl <- tibble::tibble(
+  Model = names(er),
+  Output = c("prob_cr", "prob_mrd_neg", "prob_vgpr", "hr", "hr", "hr"),
+  Printed = c(3.4, 2.53, NA, 1.71, 1.57, 1.55)
+) |>
+  rowwise() |>
+  mutate(
+    Model_ratio = {
+      v <- er_eval(er[[Model]], Output, x)
+      if (startsWith(Output, "prob")) odds(v[2]) / odds(v[1]) else v[2] / v[1]
+    }
+  ) |>
+  ungroup()
+
+anticd38 <- er_eval(
+  er$cr, "prob_cr",
+  data.frame(CAV = c(6.70, 6.70), PRIOR_ANTICD38 = c(0, 1))
+)
+anticd38_or <- odds(anticd38[2]) / odds(anticd38[1])
+
+ratio_tbl |>
+  mutate(Model_ratio = signif(Model_ratio, 4)) |>
+  rename("Printed ratio per 2.0 ug/mL" = Printed, "Model ratio" = Model_ratio) |>
+  knitr::kable()
+
+stopifnot(
+  all(abs(ratio_tbl$Model_ratio - ratio_tbl$Printed) < 1e-6, na.rm = TRUE),
+  abs(anticd38_or - 0.183) < 1e-6
+)
+```
+
+The >= VGPR curve has no printed ratio; its digitised odds ratio per 2.0 ug/mL
+is `r signif(ratio_tbl$Model_ratio[ratio_tbl$Model == "vgpr"], 3)`.
+
+# Table 2: benefit-risk at 1.9 versus 2.5 mg/kg
+
+Table 2 predicts the typical-patient probabilities at the cycle 1 exposures of
+the two candidate initial doses (Cavg 6.70 ug/mL at 2.5 mg/kg, 5.09 ug/mL at
+1.9 mg/kg). The >= CR rows determined the back-solved intercept, so
+reproducing them checks the transcription and the algebra; the safety rows are
+null (exposure-free) final models and are flat across doses by construction.
+
+```{r table2}
+dose_cav <- data.frame(Dose = c("1.9 mg/kg", "2.5 mg/kg"), CAV = c(5.09, 6.70))
+p_cr <- er_eval(er$cr, "prob_cr", data.frame(CAV = dose_cav$CAV, PRIOR_ANTICD38 = 0))
+p_vgpr <- er_eval(er$vgpr, "prob_vgpr", data.frame(CAV = dose_cav$CAV))
+p_mrd <- er_eval(er$mrd_neg, "prob_mrd_neg", data.frame(CAV = dose_cav$CAV))
+
+table2 <- tibble::tibble(
+  Endpoint = c(">= CR", ">= VGPR", "MRD negativity"),
+  `Table 2, 1.9 mg/kg (%)` = c(23.5, 74.5, NA),
+  `Table 2, 2.5 mg/kg (%)` = c(45.1, 80.0, NA),
+  `Model, 1.9 mg/kg (%)` = round(100 * c(p_cr[1], p_vgpr[1], p_mrd[1]), 1),
+  `Model, 2.5 mg/kg (%)` = round(100 * c(p_cr[2], p_vgpr[2], p_mrd[2]), 1)
+)
+knitr::kable(table2)
+
+# The >= CR intercept was back-solved from these two rows.
+stopifnot(max(abs(100 * p_cr - c(23.5, 45.1))) < 0.05)
+```
+
+The packaged >= VGPR model is the exposure-only curve of Figures 2 and 4,
+which pools patients with and without EMD; Table 2's >= VGPR row instead uses
+the full model with Ctau28 and EMD = 0, so the two do not agree and are not
+expected to (see Assumptions and deviations). The model predicts a
+`r round(100 * (p_cr[2] - p_cr[1]), 1)` percentage-point drop in >= CR from 2.5
+to 1.9 mg/kg (Table 2: 21.6).
+
+The three Cox models give the relative hazard of the first grade >= 2 event at
+2.5 versus 1.9 mg/kg:
+
+```{r cox-dose}
+cox_tbl <- tibble::tibble(Model = c("oae_grade2", "oef_grade2", "corneal_grade2")) |>
+  rowwise() |>
+  mutate(`Hazard ratio, 2.5 vs 1.9 mg/kg` = {
+    h <- er_eval(er[[Model]], "hr", data.frame(CAV = dose_cav$CAV))
+    round(h[2] / h[1], 3)
+  }) |>
+  ungroup()
+knitr::kable(cox_tbl)
+```
+
+# Exposure: the upstream PK model
+
+Table 2 takes the 2.5 mg/kg cycle 1 exposures from post hoc simulation of the
+Papathanasiou 2025 model and scales them linearly to 1.9 mg/kg. The packaged
+PK model is solved for one typical DREAMM-8 patient (Table 1 medians: 76.8 kg,
+BMI 26.8 kg/m^2, albumin 41 g/L, IgG 11.6 g/L, sBCMA 38.3 ng/mL;
+combination-therapy Imax; 30-minute infusion), and PKNCA computes Cavg and the
+concentration at day 28 over the first 28-day interval.
+
+```{r pk-sim}
+pk <- rxode2::zeroRe(rxode2::rxode(readModelDb("Papathanasiou_2025_belantamab")))
+wt <- 76.8
+obs_t <- seq(0, 28, by = 0.25)
+pk_events <- bind_rows(lapply(seq_along(dose_cav$Dose), function(i) {
+  mgkg <- c(1.9, 2.5)[i]
+  dose_mg <- mgkg * wt
+  bind_rows(
+    data.frame(id = i, time = 0, amt = dose_mg, rate = dose_mg / (30 / 1440),
+               evid = 1L, cmt = "central"),
+    data.frame(id = i, time = obs_t, amt = 0, rate = 0, evid = 0L, cmt = "central")
+  ) |>
+    mutate(treatment = dose_cav$Dose[i])
+})) |>
+  mutate(WT = wt, BMI = 26.8, ALB = 41, IGG = 11.6, SBCMA = 38.3,
+         RACE_ASIAN = 0, RACE_BLACK = 0, COMBO_BELAMAF = 1)
+
+# Two typical-value subjects; the between-subject variability is zeroed on
+# purpose, so the warning about a multi-subject solve without omega is muffled.
+pk_sim <- withCallingHandlers(
+  as.data.frame(rxode2::rxSolve(pk, events = pk_events, keep = "treatment",
+                                returnType = "data.frame")),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+  }
+)
+
+conc <- pk_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- pk_events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+o_conc <- PKNCAconc(conc, Cc ~ time | treatment + id)
+o_dose <- PKNCAdose(dose_df, amt ~ time | treatment + id)
+o_data <- PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = 0, end = 28, cav = TRUE, ctrough = TRUE)
+)
+nca <- suppressMessages(pk.nca(o_data))
+nca_res <- as.data.frame(nca$result)
+
+reference <- data.frame(
+  treatment = c("1.9 mg/kg", "2.5 mg/kg"),
+  cav = c(5.09, 6.70),
+  ctrough = c(1.19, 1.57)
+)
+cmp <- ncaComparisonTable(
+  nca_res, reference,
+  by = "treatment",
+  units = c(cav = "ug/mL", ctrough = "ug/mL")
+)
+knitr::kable(cmp)
+
+# A deterministic typical-value solve. A mis-specified dose, weight scaling
+# or clearance moves Cavg by tens of percent; Ctau28 is more sensitive to the
+# terminal phase and is held to a wider envelope.
+is_cav <- nca_res$PPTESTCD == "cav"
+is_ctr <- nca_res$PPTESTCD == "ctrough"
+cav_ref <- reference$cav[match(nca_res$treatment[is_cav], reference$treatment)]
+ctr_ref <- reference$ctrough[match(nca_res$treatment[is_ctr], reference$treatment)]
+stopifnot(
+  all(abs(nca_res$PPORRES[is_cav] / cav_ref - 1) < 0.05),
+  all(abs(nca_res$PPORRES[is_ctr] / ctr_ref - 1) < 0.15)
+)
+```
+
+```{r pk-plot, fig.cap = "Typical cycle 1 belantamab mafodotin ADC concentrations for the two candidate initial doses (Papathanasiou 2025 model, DREAMM-8 median covariates)."}
+ggplot(filter(conc, time > 0), aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time since first dose (day)", y = "ADC concentration (ug/mL)",
+       colour = "Initial dose") +
+  theme_bw()
+```
+
+# Virtual cohort
+
+The individual Cavg28 values are not published. A 150-patient cohort is
+reconstructed from the Figure 2 quartile summaries, median (min, max): Q1 5.17
+(2.53, 5.91), Q2 6.35 (5.94, 6.71), Q3 7.34 (6.75, 8.16), Q4 8.66 (8.18,
+11.70) ug/mL. Within each quartile, evenly spaced quantiles are placed on a
+piecewise-linear profile through the minimum, median and maximum. Prior
+anti-CD38 therapy (36 of 150) is assigned independently of exposure, because
+the paper gives no joint distribution.
+
+```{r cohort}
+quart <- data.frame(
+  q = paste0("Q", 1:4),
+  n = c(38L, 37L, 38L, 37L),
+  lo = c(2.53, 5.94, 6.75, 8.18),
+  med = c(5.17, 6.35, 7.34, 8.66),
+  hi = c(5.91, 6.71, 8.16, 11.70)
+)
+quart_cav <- function(n, lo, med, hi) {
+  u <- (seq_len(n) - 0.5) / n
+  ifelse(u < 0.5, lo + (med - lo) * u / 0.5, med + (hi - med) * (u - 0.5) / 0.5)
+}
+cohort <- bind_rows(lapply(seq_len(nrow(quart)), function(i) {
+  data.frame(quartile = quart$q[i],
+             CAV = quart_cav(quart$n[i], quart$lo[i], quart$med[i], quart$hi[i]))
+}))
+cohort$PRIOR_ANTICD38 <- as.integer(seq_len(nrow(cohort)) %% 25 %in% c(1, 5, 9, 13, 17, 21))
+stopifnot(nrow(cohort) == 150, sum(cohort$PRIOR_ANTICD38) == 36)
+
+cohort$prob_cr <- er_eval(er$cr, "prob_cr", cohort[c("CAV", "PRIOR_ANTICD38")])
+cohort$prob_mrd_neg <- er_eval(er$mrd_neg, "prob_mrd_neg", cohort["CAV"])
+cohort$prob_vgpr <- er_eval(er$vgpr, "prob_vgpr", cohort["CAV"])
+```
+
+# Event-count check
+
+A logistic regression with an intercept reproduces the observed number of
+events when its fitted probabilities are summed over the analysis set. Summed
+over the reconstructed cohort, the packaged models should therefore land near
+the observed counts; a mis-transcribed slope or intercept would miss by many
+events.
+
+```{r event-count}
+ev_cnt <- tibble::tibble(
+  Endpoint = c(">= CR", "MRD negativity", ">= VGPR"),
+  Observed = c(62, 37, 99),
+  Predicted = round(c(sum(cohort$prob_cr), sum(cohort$prob_mrd_neg),
+                      sum(cohort$prob_vgpr)), 1)
+)
+knitr::kable(ev_cnt)
+# The cohort is reconstructed from quartile summaries and the anti-CD38 flag
+# is placed independently of exposure, so a few events of discrepancy are
+# expected; a wrong coefficient misses by ten or more. The cohort is built
+# without random numbers, so these sums do not change between runs.
+stopifnot(all(abs(ev_cnt$Predicted - ev_cnt$Observed) < 4))
+```
+
+# Figure 2: probability of response versus cycle 1 Cavg
+
+```{r fig2-digitised}
+fig2_digitised <- data.frame(
+  CAV = c(3, 4, 5, 6, 7, 8, 9, 10, 11),
+  vgpr = c(0.267, 0.362, 0.472, 0.582, 0.686, 0.773, 0.842, 0.894, 0.929),
+  cr_univariate = c(0.069, 0.114, 0.184, 0.286, 0.414, 0.555, NA, NA, NA),
+  mrd_neg = c(NA, 0.071, 0.108, 0.162, 0.235, NA, NA, NA, NA)
+)
+```
+
+```{r fig2-check}
+grid <- data.frame(CAV = fig2_digitised$CAV)
+fig2_cmp <- fig2_digitised |>
+  mutate(
+    vgpr_model = er_eval(er$vgpr, "prob_vgpr", grid),
+    mrd_neg_model = er_eval(er$mrd_neg, "prob_mrd_neg", grid)
+  )
+# Both curves are the final (or packaged) models; digitisation error is about
+# 0.005 in probability.
+stopifnot(
+  max(abs(fig2_cmp$vgpr_model - fig2_cmp$vgpr), na.rm = TRUE) < 0.01,
+  max(abs(fig2_cmp$mrd_neg_model - fig2_cmp$mrd_neg), na.rm = TRUE) < 0.01
+)
+```
+
+```{r fig2, fig.cap = "Replicates Figure 2 of Hanafin 2025 for the three packaged response endpoints: model curves (lines) with the observed proportions per Cavg28 quartile read from Figure 2 (points, plotted at the quartile median). The >= CR curve is the final model for an anti-CD38-naive patient, not the univariate curve of Figure 2 (dashed, digitised)."}
+curve_x <- data.frame(CAV = seq(2.5, 11.7, by = 0.1))
+curves <- bind_rows(
+  data.frame(curve_x, endpoint = ">= VGPR",
+             p = er_eval(er$vgpr, "prob_vgpr", curve_x)),
+  data.frame(curve_x, endpoint = ">= CR",
+             p = er_eval(er$cr, "prob_cr", cbind(curve_x, PRIOR_ANTICD38 = 0))),
+  data.frame(curve_x, endpoint = "MRD(-)",
+             p = er_eval(er$mrd_neg, "prob_mrd_neg", curve_x))
+)
+observed <- data.frame(
+  CAV = rep(quart$med, 3),
+  endpoint = rep(c(">= VGPR", ">= CR", "MRD(-)"), each = 4),
+  p = c(0.42, 0.70, 0.73, 0.79, 0.18, 0.32, 0.49, 0.66, 0.13, 0.08, 0.38, 0.40)
+)
+univ_cr <- fig2_digitised |>
+  filter(!is.na(cr_univariate)) |>
+  transmute(CAV, p = cr_univariate, endpoint = ">= CR")
+
+ggplot(curves, aes(CAV, p, colour = endpoint)) +
+  geom_line() +
+  geom_line(data = univ_cr, linetype = "dashed") +
+  geom_point(data = observed, size = 2) +
+  geom_vline(xintercept = c(5.91, 6.71, 8.16), linetype = "dotted") +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Cycle 1 ADC Cavg28 (ug/mL)", y = "Probability", colour = NULL) +
+  theme_bw()
+```
+
+# Figure 4: integrated benefit-risk
+
+Figure 4 overlays the >= VGPR curve with univariate curves for grade >= 3
+ocular adverse events, grade >= 3 KVA findings and BCVA worsening to 20/50 or
+worse in both eyes. None of those three exposure slopes was significant
+(p = 0.06-0.86), their final models are null, and Table 2 uses the null
+models, so they are drawn here as flat lines at the observed incidences.
+
+```{r fig4, fig.cap = "Replicates Figure 4 of Hanafin 2025: packaged >= VGPR curve with the null final models of the three grade >= 3 safety endpoints (Table 2 incidences)."}
+safety_null <- data.frame(
+  endpoint = c("Grade >= 3 oAE (CTCAE)", "BCVA worsening in both eyes",
+               "Grade >= 3 KVA scale"),
+  p = c(0.427, 0.400, 0.773)
+)
+ggplot(filter(curves, endpoint == ">= VGPR"), aes(CAV, p)) +
+  geom_line(aes(colour = ">= VGPR")) +
+  geom_hline(data = safety_null, aes(yintercept = p, colour = endpoint),
+             linetype = "dashed") +
+  geom_vline(xintercept = c(5.91, 6.71, 8.16), linetype = "dotted") +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Cycle 1 ADC Cavg28 (ug/mL)", y = "Probability", colour = NULL) +
+  theme_bw()
+```
+
+# Cox models: relative hazard across the observed exposure range
+
+```{r cox-plot, fig.cap = "Relative hazard of the first grade >= 2 ocular event against the median cycle 1 Cavg28 of the reconstructed cohort, over the observed exposure range."}
+med_cav <- median(cohort$CAV)
+cox_curve <- bind_rows(lapply(c("oae_grade2", "oef_grade2", "corneal_grade2"), function(m) {
+  h <- er_eval(er[[m]], "hr", curve_x)
+  h_ref <- er_eval(er[[m]], "hr", data.frame(CAV = med_cav))
+  data.frame(curve_x, endpoint = m, rel_hr = h / h_ref)
+}))
+ggplot(cox_curve, aes(CAV, rel_hr, colour = endpoint)) +
+  geom_line() +
+  geom_hline(yintercept = 1, linetype = "dotted") +
+  scale_y_log10() +
+  labs(x = "Cycle 1 ADC Cavg28 (ug/mL)", y = "Hazard relative to the median Cavg28",
+       colour = NULL) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **>= CR intercept back-solved.** Table S1 prints the odds ratios but no
+  intercept. With the printed slope, Table 2's two typical-patient predictions
+  give intercepts of -4.2948 and -4.2963; their mean, rounded to -4.296, is
+  used. The intercept assumes Table 2's typical patient is anti-CD38-naive
+  (`PRIOR_ANTICD38 = 0`); the Supplementary Methods typical patient lists no
+  prior-therapy history, and anti-CD38-naive is the 76% majority and the usual
+  reference level. The two Table 2 rows also imply an odds ratio of 3.39 per
+  2.0 ug/mL, consistent with the printed 3.4.
+* **MRD negativity intercept digitised.** The final model has Cavg28 only, so
+  the Figure 2 MRD(-) curve is that model: a free fit to the digitised curve
+  gives an odds ratio of 2.52 per 2.0 ug/mL against the printed 2.53. The
+  intercept, -4.425, is the fit with the slope held at the printed value.
+* **>= VGPR is the exposure-only curve, not the final model.** The stepwise
+  final >= VGPR model retained only EMD (odds ratio 0.0378, 95% CI
+  0.00581-0.14) and no exposure; its intercept is not printed, so it cannot be
+  encoded. The packaged model is the univariate Cavg28 curve that the paper
+  plots in Figures 2 and 4 and uses as its depth-of-response metric for the
+  benefit-risk overlay; intercept -2.358 and slope 0.4484 per ug/mL were
+  digitised from Figure 2 (odds ratio 2.45 per 2.0 ug/mL). It pools patients
+  with and without EMD, and EMD patients had lower Cavg28 (p = 0.0005), so
+  part of its slope reflects that confounding. Table 2's >= VGPR row comes
+  from yet another model, the full model before backward elimination, with
+  Ctau28 (odds ratio 1.52 per 0.5 ug/mL, Table S1 footnote a) and EMD; its EMD
+  coefficient is not printed. For an EMD-free patient, the two Table 2 rows
+  (74.5% at Ctau28 1.19 ug/mL, 80.0% at 1.57 ug/mL) back-solve to
+  `logit(P) = 0.0736 + log(1.52) / 0.5 * Ctau28`, implying an odds ratio of
+  1.51 per 0.5 ug/mL. That form is not packaged because it is valid only for
+  EMD = 0 and is not a published final model.
+* **Cox models return the relative hazard only.** The baseline hazard of each
+  Cox model is unspecified and the paper prints no survival or cumulative
+  incidence predictions from which to recover it, so `hr` is relative to a
+  patient with Cavg28 = 0; use ratios between exposures, as in the plot above.
+* **Exposure is supplied, not simulated.** Cavg28 is a single cycle 1 value
+  per patient after the 2.5 mg/kg first dose; it is not a time-varying or
+  steady-state exposure. Reproduce it with
+  `modellib("Papathanasiou_2025_belantamab")` as in the PK section. With the
+  DREAMM-8 median covariates, the typical patient there gives Cavg28 within
+  1% and Ctau28 about 8% above the Table 2 values; Table 2 is derived from
+  the individual post hoc estimates, not a single typical patient.
+* **Placeholder residual error.** The logistic models carry a fixed additive
+  residual SD of 0.001 on the probability so rxode2 has an error model; the
+  source likelihood is Bernoulli.
+* **Not packaged.** Endpoints whose final model had no exposure term are not
+  packaged: overall response, PFS (sBCMA), DOR (sBCMA, prior anti-CD38), TTR
+  (myeloma IgG type, EMD), time to first grade >= 3 oAE (age group), and the
+  covariate-only grade >= 2 BCVA, grade >= 3 BCVA, thrombocytopenia, dose
+  reduction and discontinuation models. Five final binary models do contain
+  exposure but print neither an intercept nor a plotted curve, and only the
+  marginal incidence is known, so their intercepts cannot be recovered:
+  probability of grade >= 2 OEF (Cavg28 OR 2.73), grade >= 2 corneal exam
+  finding (Cavg28 OR 2.83), dose delay (Cavg28 OR 1.95), BCVA 20/50 or worse
+  in one eye (cys-mcMMAF Cmax OR 0.752 per 0.22 ng/mL) and dose modification
+  due to a TEAE (cys-mcMMAF Cmax OR 0.723 per 0.22 ng/mL).
+* **Figure 2 observed proportions** were read from the figure and are shown
+  for orientation only; the quartile sizes (38, 37, 38, 37) are the split of
+  150 that matches the printed event totals.
+* **Errata.** No erratum or correction was found (Crossref and Europe PMC,
+  checked 2026-12-24).

@@ -6614,6 +6614,27 @@ The Li 2015 taspoglutide MBMA model maintains separate placebo and drug arms for
 - **Example models:** `Connarn_2023_idecabtageneVicleucel_cr.R` (linear logit in the natural log of the ide-cel transgene-level AUC0-28, slope 0.67, with a -1.68 shift for baseline serum M-protein above 10 g/L; KarMMa Independent Response Committee, IMWG criteria; 41 responders in 125 patients); `Sathe_2025b_sacituzumab_cr.R` (linear, uncentred logit in the average serum concentration of intact sacituzumab govitecan, intercept -8.89 and slope 0.309 per ug/mL; blinded independent central review in metastatic triple-negative breast cancer, 11 complete responders in 277 patients).; `Sinnollareddy_2026_epcoritamab_cr.R` (Emax logistic on the Cycle 1-3 average epcoritamab concentration, IRC-assessed Lugano complete response; digitised from Sinnollareddy 2026 Figure 2B).
 - **Notes:** A probability output in `[0, 1]`; regex-validated, so this entry is documentation rather than a gate. Nested within `prob_orr_central` (every complete responder is an overall responder), so a consumer must not treat the two as competing outcomes; they were fitted as separate models in the founding paper and are not constrained to stay ordered at every exposure and covariate combination. Distinct from `prob_pet_cr` (an imaging-defined complete metabolic response) and `prob_chr` (a complete haematologic response). An investigator-assessed version would be `prob_cr_investigator`.
 
+### prob_cr (**canonical complete-response-or-better probability output, adjudication route not stated**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient achieves a complete response or better (including stringent CR) in a static landmark exposure-response logistic model whose source does not say whether response was adjudicated by independent central review or by the investigator. The unqualified complete-response counterpart of `prob_orr`.
+- **Source aliases:** `>= CR`, `complete response or better` -- Hanafin 2025.
+- **Example models:** `Hanafin_2025_belantamab_cr.R` (IMWG complete response or better in relapsed/refractory multiple myeloma on belantamab mafodotin, pomalidomide and dexamethasone, DREAMM-8; linear logit in the cycle 1 Cavg28 with odds ratio 3.4 per 2.0 ug/mL and a `log(0.183)` shift for prior anti-CD38 therapy; 62 of 150 with the event).
+- **Notes:** A probability output in `[0, 1]`; regex-validated, so this entry is documentation rather than a gate. Use `prob_cr_central` or `prob_cr_investigator` whenever the source states the adjudication route, as for `prob_orr`. Nested within `prob_vgpr` and `prob_orr` in a myeloma response hierarchy; fitted as separate models, so they are not constrained to stay ordered at every exposure.
+
+### prob_vgpr (**canonical very-good-partial-response-or-better probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient with multiple myeloma achieves a very good partial response or better (VGPR, CR or sCR by IMWG criteria) in a static landmark exposure-response logistic model. The adjudication route is not encoded in the name; add `_central` or `_investigator` when a source fits one route, as for `prob_orr`.
+- **Source aliases:** `>= VGPR` -- Hanafin 2025.
+- **Example models:** `Hanafin_2025_belantamab_vgpr.R` (exposure-only logistic curve of Hanafin 2025 Figures 2 and 4 for belantamab mafodotin, pomalidomide and dexamethasone in DREAMM-8; linear logit in the cycle 1 Cavg28, coefficients digitised; 99 of 150 with the event).
+- **Notes:** A probability output in `[0, 1]`; regex-validated, so this entry is documentation rather than a gate. A myeloma-specific depth-of-response level between `prob_orr` (partial response or better) and `prob_cr`; the three are nested, but fitted as separate models.
+
+### prob_mrd_neg (**canonical minimal-residual-disease-negativity probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient is minimal residual disease (MRD) negative, in a static landmark exposure-response logistic model. In the founding model the event is MRD negativity in a patient who also has a complete response or better, and every other patient, including one who is MRD-negative without CR, counts as a non-event.
+- **Source aliases:** `MRD(-)`, `MRD negativity at >= CR`, `Probability of MRD negativity (sCR/CR)` -- Hanafin 2025.
+- **Example models:** `Hanafin_2025_belantamab_mrd_neg.R` (belantamab mafodotin, pomalidomide and dexamethasone in DREAMM-8; linear logit in the cycle 1 Cavg28, odds ratio 2.53 per 2.0 ug/mL; 37 of 150 with the event).
+- **Notes:** A probability output in `[0, 1]`; regex-validated, so this entry is documentation rather than a gate. The MRD assay and threshold (for example next-generation sequencing at 10^-5) and whether a CR is required are part of the endpoint; record them in the model's `description`. Nested within `prob_cr` when the definition requires CR.
+
 ### prob_cr_investigator (**canonical investigator-assessed complete-response probability output**)
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient achieves a complete response as assessed by the study investigator, in a static landmark exposure-response logistic model. The investigator-assessed counterpart of `prob_cr_central`, and the complete-response counterpart of `prob_orr_investigator`.
