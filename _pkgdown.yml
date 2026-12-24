@@ -8704,6 +8704,8 @@ navbar:
         href: articles/Abdelgawad_2025_rifampicin.html
       - text: "Rifampicin (Aruldhas 2019)"
         href: articles/Aruldhas_2019_tuberculosis.html
+      - text: "Rifampicin (AyounAlsoud 2023)"
+        href: articles/AyounAlsoud_2023_rifampicin.html
       - text: "Rifampicin (Barnett 2018)"
         href: articles/Barnett_2018_rifampicin.html
       - text: "Rifampicin (Chigutsa 2011)"
@@ -8764,6 +8766,8 @@ navbar:
         href: articles/Bilal_2024_rifampicin.html
       - text: "Rifampicin survival (Svensson 2020)"
         href: articles/Svensson_2020_rifampicin.html
+      - text: "Rifampicin ttp (AyounAlsoud 2023)"
+        href: articles/AyounAlsoud_2023_rifampicin.html
       - text: "Rifapentine (Francis 2019)"
         href: articles/Francis_2019_rifapentine.html
       - text: "Rifapentine (Janssen 2025)"
@@ -11681,6 +11685,7 @@ articles:
   - articles/Augustin_2023_warfarin_qsp
   - articles/Avachat_2025_vancomycin
   - articles/Axelsen_2024_selexipag
+  - articles/AyounAlsoud_2023_rifampicin
   - articles/Ayyar_2022_il17a_target_engagement
   - articles/Ayyar_2024_givosiran
   - articles/Ayyoub_2016_pyronaridine
