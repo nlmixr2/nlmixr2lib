@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yang 2026 serum ALT and AST during first-line tuberculosis treatment ([doi:10.1093/cid/ciag141](https://doi.org/10.1093/cid/ciag141)) -- adults with drug-susceptible pulmonary tuberculosis in the HIRIF trial.
+- Add Rodallec 2026 docetaxel-trastuzumab antibody nanoconjugate PK/PD and free-docetaxel comparator ([doi:10.1002/psp4.70348](https://doi.org/10.1002/psp4.70348)) -- preclinical MDA-MB-231 breast xenograft mice.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
