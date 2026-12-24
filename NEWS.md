@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Roberts 2025 meropenem, piperacillin and tazobactam ([doi:10.1007/s00134-025-08067-w](https://doi.org/10.1007/s00134-025-08067-w)) -- critically ill adults receiving continuous renal replacement therapy or SLED.
+- Add Hermes 2025 aflibercept and ranibizumab central subfield thickness ([doi:10.1167/tvst.14.9.2](https://doi.org/10.1167/tvst.14.9.2)) -- eyes with neovascular or intermediate age-related macular degeneration monitored by home OCT.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
