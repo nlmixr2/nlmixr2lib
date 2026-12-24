@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yogi 2026 FC5Fc-neurotensin and A20.1Fc-neurotensin blood-brain-barrier-carrier fusion-protein serum PK ([doi:10.3390/cells15191770](https://doi.org/10.3390/cells15191770)) -- male cynomolgus monkeys.
+- Add Yang 2026 voriconazole ([doi:10.2147/IDR.S636395](https://doi.org/10.2147/IDR.S636395)) -- hospitalised Chinese adults in ICU and non-ICU wards.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
