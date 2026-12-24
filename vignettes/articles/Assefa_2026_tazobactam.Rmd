@@ -1,0 +1,593 @@
+---
+title: "Tazobactam in critically ill adults (Assefa 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tazobactam in critically ill adults (Assefa 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Assefa_2026_tazobactam"))
+```
+
+* Citation: `r mod$reference`
+* Article: <https://doi.org/10.1186/s13054-026-06321-1>
+* PubMed Central: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13818525/>
+
+`r mod$description`
+
+The Monolix model in Supplementary Text S1 is
+
+```
+Cfree  = pkmodel(V = V1, Cl, k12 = Q/V1, k21 = Q/V2)
+Ctotal = Cfree / fu
+```
+
+so the disposition parameters are referenced to the **unbound** plasma
+concentration: `Cu = central / vc` is the model's primary prediction and the
+total concentration is `Cc = Cu / fu`. Both were fitted jointly, the unbound
+concentrations with a proportional residual error and the total ones with a
+combined additive + proportional error.
+
+# Population
+
+Individual patient data from nine studies conducted in nine countries were
+pooled: 421 critically ill adults not receiving renal replacement therapy, with
+1771 plasma tazobactam concentrations (72% total, the rest unbound). The
+cohort's median age was 66 years (Q1-Q3 55-76), median weight 74 kg (65-82),
+median serum creatinine 0.99 mg/dL and median CKD-EPI eGFR 78.7 (41.2-104.2).
+Patients had intra-abdominal infections, bloodstream infections and
+hospital-acquired pneumonia, or were on ECMO, after neurosurgery, with an open
+abdomen, or with severe burns. 399 patients (94.8%) received
+piperacillin/tazobactam and 22 (5.2%, the two Sime studies) received
+ceftolozane/tazobactam; 80% were on continuous infusion (Assefa 2026 Table 1
+and Results, 'Data and patient characteristics'). The sex distribution is not
+reported.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Structure | 2-compartment, linear elimination, IV infusion | Results 'Pharmacokinetic model'; Supplementary Table S1 model 8; Supplementary Text S1 |
+| Unbound / total link | `Cc = Cu / fu` | Methods 'Population pharmacokinetics model development'; Supplementary Text S1 |
+| `lcl` | log(8.47 L/h) | Table 3 |
+| `lvc` | log(16.62 L) | Table 3 |
+| `lq` | log(12.68 L/h) | Table 3 |
+| `lvp` | log(9.96 L) | Table 3 |
+| `lfu` | log(0.94) | Table 3 |
+| `e_crcl_cl` | 0.92 on (eGFR / 80) | Table 3; Results display equation |
+| `e_wt_cl` | 0.67 on (WT / 74) | Table 3; Results display equation |
+| `e_conmed_ceftolozane_cl` | 0.57 (exp: x1.77) | Table 3; Results display equation and text '77% higher' |
+| `etalcl` | log(0.3253^2 + 1) = 0.10046 | Table 3 'IIVCL (%)' 32.53 |
+| `propSd_Cu` | 0.30 | Table 3 'ProportionFree' 30.0% |
+| `addSd` | 0.18 mg/L | Table 3 'AdditiveTotal' |
+| `propSd` | 0.24 | Table 3 'ProportionTotal' 24.0% |
+
+# Typical-value profiles
+
+Steady-state profiles for the standard regimens, 0.5 g tazobactam as a 0.5 h
+infusion every 6 h with piperacillin and as a 1 h infusion every 8 h with
+ceftolozane, for a 74 kg patient at the three renal-function levels of the
+paper's simulations.
+
+```{r typical}
+mod_typ <- rxode2::zeroRe(mod)
+
+make_events <- function(id, amt, tinf, tau, ndose, obs) {
+  dose <- data.frame(
+    id = id, time = tau * (seq_len(ndose) - 1), amt = amt, rate = amt / tinf,
+    evid = 1L, cmt = "central", dvid = NA_integer_
+  )
+  ob <- data.frame(
+    id = id, time = obs, amt = 0, rate = 0, evid = 0L, cmt = NA_character_,
+    dvid = 1L
+  )
+  dplyr::arrange(rbind(dose, ob), time, -evid)
+}
+
+scen <- tidyr::expand_grid(
+  partner = c("piperacillin", "ceftolozane"),
+  CRCL = c(40, 80, 140)
+) |>
+  mutate(id = row_number())
+ev_typ <- do.call(rbind, lapply(seq_len(nrow(scen)), function(i) {
+  s <- scen[i, ]
+  pip <- s$partner == "piperacillin"
+  e <- make_events(
+    s$id, 500, if (pip) 0.5 else 1, if (pip) 6 else 8, if (pip) 13 else 10,
+    seq(48, 72, by = 0.1)
+  )
+  e$CRCL <- s$CRCL
+  e$WT <- 74
+  e$CONMED_CEFTOLOZANE <- as.integer(!pip)
+  e
+}))
+sim_typ <- as.data.frame(rxSolve(mod_typ, ev_typ, returnType = "data.frame")) |>
+  mutate(id = as.integer(as.character(id))) |>
+  select(-any_of(setdiff(names(scen), "id"))) |>
+  left_join(scen, by = "id")
+
+sim_typ |>
+  select(id, time, partner, CRCL, `Unbound (Cu)` = Cu, `Total (Cc)` = Cc) |>
+  pivot_longer(c(`Unbound (Cu)`, `Total (Cc)`), names_to = "analyte", values_to = "conc") |>
+  ggplot(aes(time - 48, conc, colour = factor(CRCL), linetype = analyte)) +
+  geom_line() +
+  facet_wrap(~partner) +
+  scale_y_log10() +
+  labs(
+    x = "Time after 48 h (h)", y = "Tazobactam (mg/L)",
+    colour = "eGFR", linetype = NULL,
+    title = "Typical-value steady state, 0.5 g tazobactam, 74 kg"
+  )
+```
+
+## Closed-form check
+
+The model is linear, so during a continuous infusion the steady-state unbound
+concentration of a typical patient is `rate / CL` and the total concentration
+is that divided by `fu`. A 2 g/24 h infusion is solved to 72 h and compared
+with the closed form.
+
+```{r closed-form}
+ci <- tidyr::expand_grid(CRCL = c(40, 80, 140), CONMED_CEFTOLOZANE = 0:1) |>
+  mutate(id = row_number())
+ev_ci <- do.call(rbind, lapply(seq_len(nrow(ci)), function(i) {
+  e <- make_events(ci$id[i], 2000 * 4, 96, 96, 1, c(0, 72))
+  e$CRCL <- ci$CRCL[i]
+  e$WT <- 74
+  e$CONMED_CEFTOLOZANE <- ci$CONMED_CEFTOLOZANE[i]
+  e
+}))
+cf <- as.data.frame(rxSolve(mod_typ, ev_ci, returnType = "data.frame")) |>
+  filter(time == 72) |>
+  mutate(id = as.integer(as.character(id))) |>
+  select(-any_of(setdiff(names(ci), "id"))) |>
+  left_join(ci, by = "id") |>
+  mutate(
+    cl_closed = 8.47 * (CRCL / 80)^0.92 * exp(0.57 * CONMED_CEFTOLOZANE),
+    cu_closed = (2000 / 24) / cl_closed,
+    cc_closed = cu_closed / 0.94
+  )
+cf |>
+  transmute(
+    eGFR = CRCL, Partner = ifelse(CONMED_CEFTOLOZANE == 1, "ceftolozane", "piperacillin"),
+    `CL (L/h)` = signif(cl, 4), `Cu simulated` = signif(Cu, 4),
+    `Cu = rate/CL` = signif(cu_closed, 4), `Cc simulated` = signif(Cc, 4),
+    `Cc = Cu/fu` = signif(cc_closed, 4)
+  ) |>
+  knitr::kable(caption = "Steady state of a 2 g/24 h infusion at 72 h, 74 kg (mg/L).")
+stopifnot(
+  # Same drawn (typical) parameters on both sides: pure numerical error.
+  all(abs(cf$cl / cf$cl_closed - 1) < 1e-6),
+  all(abs(cf$Cu / cf$cu_closed - 1) < 0.005),
+  all(abs(cf$Cc / cf$cc_closed - 1) < 0.005)
+)
+```
+
+# Simulated steady-state exposure versus the observed data (PKNCA)
+
+Table 2 of the paper summarises the observed peak and trough concentrations of
+each intermittent-infusion study (mean of the observations). Each of those
+studies is simulated here at its own regimen and renal function with 100
+virtual patients (IIV on CL only, as in the model) and the third-day dosing
+interval is analysed with PKNCA. The comparison is on the analyte each study
+measured: unbound for the two Sime studies, total for the others.
+
+```{r pknca-cohort}
+studies <- tibble::tribble(
+  ~study, ~partner, ~amt, ~tinf, ~tau, ~CRCL, ~WT, ~analyte, ~cmax_ref, ~cmin_ref,
+  "Cheng [28]", "piperacillin", 500, 0.5, 6, 98.1, 80, "total", 23.3, 2.1,
+  "Kumta [29]", "piperacillin", 500, 0.5, 6, 101.9, 70, "total", 24.1, 1.5,
+  "Sime [31]", "ceftolozane", 1000, 1, 8, 104.2, 75, "unbound", 21.8, 0.8,
+  "Wulkersdorfer [32]", "piperacillin", 500, 0.5, 8, 86.3, 82, "total", 25.2, 2.2,
+  "PNEUDOS [21]", "piperacillin", 500, 0.5, 6, 87.2, 72, "total", 28.2, 3.0
+)
+n_per <- 100
+rxode2::rxSetSeed(20261224)
+ev_coh <- do.call(rbind, lapply(seq_len(nrow(studies)), function(k) {
+  s <- studies[k, ]
+  ids <- (k - 1) * n_per + seq_len(n_per)
+  start <- 48
+  obs <- start + c(0, seq(0.25, s$tau, by = 0.25))
+  e <- do.call(rbind, lapply(ids, make_events,
+    amt = s$amt, tinf = s$tinf, tau = s$tau,
+    ndose = 72 / s$tau, obs = obs
+  ))
+  e$CRCL <- s$CRCL
+  e$WT <- s$WT
+  e$CONMED_CEFTOLOZANE <- as.integer(s$partner == "ceftolozane")
+  e$study <- s$study
+  e
+}))
+sim_coh <- as.data.frame(rxSolve(mod, ev_coh, returnType = "data.frame", keep = "study"))
+stopifnot(!anyNA(sim_coh$Cu))
+
+conc <- sim_coh |>
+  left_join(select(studies, study, analyte, tau), by = "study") |>
+  mutate(
+    conc = ifelse(analyte == "unbound", Cu, Cc),
+    tad = time - 48
+  ) |>
+  filter(!is.na(conc)) |>
+  select(id, study, tad, conc, tau)
+doses <- conc |>
+  distinct(id, study, tau) |>
+  mutate(tad = 0, amt = 1)
+
+conc_obj <- PKNCAconc(conc, conc ~ tad | study + id)
+dose_obj <- PKNCAdose(doses, amt ~ tad | study + id)
+intervals <- studies |>
+  transmute(study, start = 0, end = tau, cmax = TRUE, cmin = TRUE)
+nca <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+ref <- studies |> transmute(study, cmax = cmax_ref, cmin = cmin_ref)
+cmp <- ncaComparisonTable(nca, ref,
+  by = "study",
+  units = c(cmax = "mg/L", cmin = "mg/L")
+)
+knitr::kable(cmp, caption = "Simulated median vs. observed mean (Assefa 2026 Table 2), third dosing interval.")
+```
+
+The simulated peaks of the four piperacillin studies are within 8% of the
+observed means. The unbound peak of the ceftolozane study (Sime [31], 1 g
+tazobactam over 1 h every 8 h) is about 40% above the observed mean of
+21.8 mg/L; the same model reproduces the paper's own ceftolozane PTAs closely
+(next section), so this is a difference between the model and that study's
+observed peaks, not an encoding difference. The Table 2 values are means of the
+highest and lowest sampled concentrations, so a sampling time after the end of
+the infusion lowers the observed peak, and their sampling day is not stated. The
+troughs are not comparable one for one either: they are dominated by the
+patients with low renal function inside each study, while the simulation places
+every virtual patient at the study's mean eGFR. The comparison is a check of
+scale and direction, not of fit.
+
+```{r pknca-check}
+cmax_sim <- as.data.frame(nca$result) |>
+  filter(PPTESTCD == "cmax") |>
+  group_by(study) |>
+  summarise(cmax = median(PPORRES)) |>
+  left_join(ref, by = "study", suffix = c("_sim", "_ref"))
+stopifnot(
+  # Structural: a wrong volume, dose unit or fu would move every peak by far
+  # more than this.
+  abs(median(cmax_sim$cmax_sim / cmax_sim$cmax_ref) - 1) < 0.25
+)
+```
+
+# Probability of target attainment (replicates Table 4)
+
+Table 4 gives the probability of attaining five unbound-concentration targets
+between 48 and 72 h for 24 regimens at eGFR 80 and 140 mL/min. The paper
+simulated with Simulx; the patient weight is not stated, so 74 kg (the median)
+is used here.
+
+Only clearance carries a random effect, and every target is monotone in
+clearance: a patient with a lower clearance always has a longer time above any
+threshold. The PTA is therefore `Phi(eta_crit / omega)`, where `eta_crit` is the
+clearance shift at which the target is exactly met. This is solved without
+random numbers: each regimen is simulated over a grid of clearance shifts and
+`eta_crit` is interpolated.
+
+```{r pta-solve}
+pta_regimens <- tibble::tribble(
+  ~partner, ~dose, ~label_inf, ~tinf, ~tau, ~ld,
+  "piperacillin", 0.5, "0.5 h", 0.5, 6, 0,
+  "piperacillin", 0.5, "3 h", 4, 6, 0,
+  "piperacillin", 1.0, "0.5 h", 0.5, 6, 0,
+  "piperacillin", 1.0, "3 h", 4, 6, 0,
+  "piperacillin", 1.5, "0.5 h", 0.5, 6, 0,
+  "piperacillin", 1.5, "3 h", 4, 6, 0,
+  "piperacillin", 2.0, "0.5 h", 0.5, 6, 0,
+  "piperacillin", 2.0, "3 h", 4, 6, 0,
+  "piperacillin", 2.0, "CI + 0.5 g LD", 24, 24, 0.5,
+  "piperacillin", 4.0, "CI + 1.0 g LD", 24, 24, 1.0,
+  "piperacillin", 6.0, "CI + 1.5 g LD", 24, 24, 1.5,
+  "piperacillin", 8.0, "CI + 2.0 g LD", 24, 24, 2.0,
+  "ceftolozane", 0.5, "0.5 h", 0.5, 8, 0,
+  "ceftolozane", 0.5, "4 h", 4, 8, 0,
+  "ceftolozane", 1.0, "1 h", 1, 8, 0,
+  "ceftolozane", 1.0, "4 h", 4, 8, 0,
+  "ceftolozane", 1.5, "1 h", 1, 8, 0,
+  "ceftolozane", 1.5, "4 h", 4, 8, 0,
+  "ceftolozane", 2.0, "1 h", 1, 8, 0,
+  "ceftolozane", 2.0, "4 h", 4, 8, 0,
+  "ceftolozane", 1.5, "CI + 0.5 g LD", 24, 24, 0.5,
+  "ceftolozane", 3.0, "CI + 1.0 g LD", 24, 24, 1.0,
+  "ceftolozane", 4.5, "CI + 1.5 g LD", 24, 24, 1.5,
+  "ceftolozane", 6.0, "CI + 2.0 g LD", 24, 24, 2.0
+) |>
+  mutate(row = row_number())
+
+# The 3-h piperacillin rows as labelled, kept to show why the 4-h reading is used.
+pta_regimens_3h <- pta_regimens |>
+  filter(label_inf == "3 h") |>
+  mutate(tinf = 3)
+# The first ceftolozane row is '0.5 h' in Table 4 but '1 h' in Supplementary
+# Tables S3 and S4.
+pta_regimens_ceft1h <- pta_regimens |>
+  filter(partner == "ceftolozane", dose == 0.5, label_inf == "0.5 h") |>
+  mutate(tinf = 1)
+
+pta_events <- function(reg, egfr, lm_grid, id0) {
+  out <- vector("list", length(lm_grid))
+  obs <- seq(48, 72, by = 0.1)
+  for (k in seq_along(lm_grid)) {
+    id <- id0 + k
+    if (reg$ld > 0) {
+      d <- data.frame(
+        id = id, time = c(0, 1), amt = c(reg$ld, reg$dose) * 1000,
+        rate = c(reg$ld * 1000, reg$dose * 1000 / 24), ii = c(0, 24),
+        addl = c(0L, 3L)
+      )
+    } else {
+      d <- data.frame(
+        id = id, time = 0, amt = reg$dose * 1000,
+        rate = reg$dose * 1000 / reg$tinf, ii = reg$tau, addl = as.integer(72 / reg$tau)
+      )
+    }
+    d$evid <- 1L
+    d$cmt <- "central"
+    d$dvid <- NA_integer_
+    o <- data.frame(
+      id = id, time = obs, amt = 0, rate = 0, ii = 0, addl = 0L, evid = 0L,
+      cmt = NA_character_, dvid = 1L
+    )
+    e <- rbind(d, o)
+    e$lcl <- log(8.47) + lm_grid[k]
+    out[[k]] <- e
+  }
+  e <- do.call(rbind, out)
+  e$CRCL <- egfr
+  e$WT <- 74
+  e$CONMED_CEFTOLOZANE <- as.integer(reg$partner == "ceftolozane")
+  e
+}
+
+lm_grid <- seq(-1.6, 1.6, by = 0.08)
+jobs <- bind_rows(
+  tidyr::expand_grid(pta_regimens, egfr = c(80, 140)) |> mutate(variant = "as run"),
+  tidyr::expand_grid(pta_regimens_3h, egfr = c(80, 140)) |> mutate(variant = "3 h as labelled"),
+  tidyr::expand_grid(pta_regimens_ceft1h, egfr = c(80, 140)) |> mutate(variant = "1 h per S3")
+) |>
+  mutate(job = row_number())
+ev_pta <- do.call(rbind, lapply(seq_len(nrow(jobs)), function(j) {
+  e <- pta_events(jobs[j, ], jobs$egfr[j], lm_grid, (j - 1) * length(lm_grid))
+  e$job <- j
+  e
+}))
+sim_pta <- as.data.frame(rxSolve(mod_typ, ev_pta, returnType = "data.frame", keep = "job")) |>
+  mutate(id = as.integer(as.character(id)))
+stopifnot(!anyNA(sim_pta$Cu))
+
+# The supplied lcl column is honoured: clearance tracks the grid exactly.
+cl_chk <- sim_pta |>
+  group_by(id) |>
+  slice(1) |>
+  ungroup() |>
+  left_join(select(jobs, job, egfr, partner), by = "job") |>
+  mutate(
+    k = (id - 1) %% length(lm_grid) + 1,
+    cl_exp = 8.47 * exp(lm_grid[k]) * (egfr / 80)^0.92 *
+      exp(0.57 * (partner == "ceftolozane"))
+  )
+stopifnot(all(abs(cl_chk$cl / cl_chk$cl_exp - 1) < 1e-6))
+```
+
+```{r pta-compute}
+# For each grid point: fraction of 48-72 h above each threshold, and the minimum.
+grid_metrics <- sim_pta |>
+  group_by(job, id) |>
+  summarise(
+    f1 = mean(Cu > 1), f2 = mean(Cu > 2), cmin = min(Cu), .groups = "drop"
+  ) |>
+  mutate(lm = lm_grid[(id - 1) %% length(lm_grid) + 1])
+
+# Largest clearance shift at which a decreasing metric still meets its goal,
+# by linear interpolation between grid points.
+crit_shift <- function(lm, metric, goal) {
+  ok <- metric >= goal
+  if (all(ok)) {
+    return(Inf)
+  }
+  if (!any(ok)) {
+    return(-Inf)
+  }
+  i <- max(which(ok))
+  lm[i] + (lm[i + 1] - lm[i]) * (metric[i] - goal) / (metric[i] - metric[i + 1])
+}
+
+eta_crit <- grid_metrics |>
+  arrange(job, lm) |>
+  group_by(job) |>
+  summarise(
+    t20_1 = crit_shift(lm, f1, 0.2),
+    t50_2 = crit_shift(lm, f2, 0.5),
+    t85_2 = crit_shift(lm, f2, 0.85),
+    t100_2 = crit_shift(lm, log(cmin), log(2)),
+    t100_4 = crit_shift(lm, log(cmin), log(4)),
+    .groups = "drop"
+  )
+
+omega <- sqrt(0.10046)
+# Wider spread: IIV plus the total-concentration proportional residual SD.
+spread_res <- sqrt(omega^2 + 0.24^2)
+
+pta_long <- eta_crit |>
+  pivot_longer(-job, names_to = "target", values_to = "eta_crit") |>
+  left_join(jobs, by = "job") |>
+  mutate(
+    pta_iiv = 100 * pnorm(eta_crit / omega),
+    pta_res = 100 * pnorm(eta_crit / spread_res)
+  )
+```
+
+The published values (Table 4) are transcribed below.
+
+```{r pta-paper}
+targets <- c("t20_1", "t50_2", "t85_2", "t100_2", "t100_4")
+paper80 <- rbind(
+  c(100, 98.4, 83.2, 75.1, 44.6), c(100, 100, 99.1, 97.2, 79.4),
+  c(100, 99.9, 95.6, 91.1, 75.2), c(100, 100, 100, 99.3, 95.9),
+  c(100, 100, 98.3, 97, 89.6), c(100, 100, 100, 100, 98.9),
+  c(100, 100, 99.6, 98.5, 92.6), c(100, 100, 100, 99.9, 99.3),
+  c(100, 100, 100, 100, 99.1), c(100, 100, 100, 100, 100),
+  c(100, 100, 100, 100, 100), c(100, 100, 100, 100, 100),
+  c(100, 58.3, 11.7, 7, 1.6), c(100, 97.3, 33.5, 20.9, 3.4),
+  c(100, 84.2, 31.3, 22.3, 6.3), c(100, 100, 66.5, 48.9, 19.7),
+  c(100, 92.2, 45.8, 35.1, 14.8), c(100, 100, 79.2, 64.9, 36.4),
+  c(100, 96.7, 54.3, 44.2, 23.8), c(100, 100, 85.3, 73.5, 46.9),
+  c(99.9, 96.8, 96.8, 96.8, 56), c(100, 100, 100, 100, 97.8),
+  c(100, 100, 100, 100, 99.9), c(100, 100, 100, 100, 100)
+)
+paper140 <- rbind(
+  c(99.9, 80.8, 34, 26, 6.1), c(100, 99.9, 82.2, 67.6, 29.1),
+  c(99.9, 95.7, 63.5, 51.8, 26.3), c(100, 100, 96, 90, 65.5),
+  c(100, 98.9, 78, 67.7, 43.1), c(100, 100, 98.9, 96.4, 82.1),
+  c(100, 99.6, 84.2, 77.1, 54.8), c(100, 100, 99.2, 97.3, 89.3),
+  c(100, 99.8, 99.8, 99.8, 86.6), c(100, 100, 100, 100, 99.9),
+  c(100, 100, 100, 100, 100), c(100, 100, 100, 100, 100),
+  c(96.1, 13.4, 0.6, 0.2, 0), c(100, 73.7, 2.8, 1.1, 0),
+  c(99.2, 37.3, 3.1, 1.1, 0), c(100, 99.4, 15.7, 8.9, 1),
+  c(99.9, 54.2, 7.3, 4.5, 0.7), c(100, 99.9, 28.7, 15.7, 3.8),
+  c(100, 65.1, 11.6, 7.3, 2.2), c(100, 100, 37.6, 22.3, 8.3),
+  c(99, 72.3, 72.3, 72.3, 10.3), c(100, 99.4, 99.4, 99.4, 74.9),
+  c(100, 100, 100, 100, 95.7), c(100, 100, 100, 100, 99.5)
+)
+paper <- bind_rows(
+  as.data.frame(paper80) |> setNames(targets) |> mutate(row = row_number(), egfr = 80),
+  as.data.frame(paper140) |> setNames(targets) |> mutate(row = row_number(), egfr = 140)
+) |>
+  pivot_longer(all_of(targets), names_to = "target", values_to = "pta_paper")
+
+pta_cmp <- pta_long |>
+  inner_join(paper, by = c("row", "egfr", "target")) |>
+  mutate(d_iiv = pta_iiv - pta_paper, d_res = pta_res - pta_paper)
+```
+
+```{r pta-table}
+target_labels <- c(
+  t20_1 = "20% fT>1", t50_2 = "50% fT>2", t85_2 = "85% fT>2",
+  t100_2 = "100% fT>2", t100_4 = "100% fT>4"
+)
+pta_cmp |>
+  filter(variant == "as run") |>
+  mutate(
+    cell = sprintf("%.1f / %.1f / %.1f", pta_paper, pta_iiv, pta_res),
+    target = target_labels[target]
+  ) |>
+  select(partner, dose, label_inf, egfr, target, cell) |>
+  pivot_wider(names_from = target, values_from = cell) |>
+  arrange(egfr, desc(partner), dose) |>
+  rename(
+    Partner = partner, `Dose (g)` = dose, Infusion = label_inf, eGFR = egfr
+  ) |>
+  knitr::kable(caption = paste(
+    "PTA (%) at 48-72 h: Table 4 / model, IIV only / model, IIV plus total-concentration",
+    "proportional residual. Unbound targets in mg/L; 74 kg."
+  ))
+```
+
+```{r pta-agreement}
+mid <- pta_cmp |> filter(variant == "as run", pta_paper > 5, pta_paper < 95)
+agree <- mid |>
+  summarise(
+    n = n(),
+    `median |diff|, IIV only` = median(abs(d_iiv)),
+    `90th pct |diff|, IIV only` = quantile(abs(d_iiv), 0.9),
+    `median |diff|, IIV + residual` = median(abs(d_res)),
+    `90th pct |diff|, IIV + residual` = quantile(abs(d_res), 0.9)
+  )
+knitr::kable(agree, digits = 2, caption = "Agreement on the Table 4 cells between 5% and 95% (percentage points).")
+
+three_h <- pta_cmp |>
+  filter(label_inf == "3 h", target %in% c("t100_2", "t100_4")) |>
+  select(variant, dose, egfr, target, pta_paper, pta_res) |>
+  pivot_wider(names_from = variant, values_from = pta_res) |>
+  mutate(target = target_labels[target]) |>
+  rename(
+    `Dose (g)` = dose, eGFR = egfr, Target = target, `Table 4` = pta_paper,
+    `Model, 3 h infusion` = `3 h as labelled`, `Model, 4 h infusion` = `as run`
+  )
+knitr::kable(three_h, digits = 1, caption = "Piperacillin rows labelled '3 h': the published values follow a 4 h infusion.")
+
+ceft_first <- pta_cmp |>
+  filter(partner == "ceftolozane", dose == 0.5, label_inf == "0.5 h") |>
+  select(variant, egfr, target, pta_paper, pta_res) |>
+  pivot_wider(names_from = variant, values_from = pta_res) |>
+  mutate(target = target_labels[target]) |>
+  rename(
+    eGFR = egfr, Target = target, `Table 4` = pta_paper,
+    `Model, 0.5 h infusion` = `as run`, `Model, 1 h infusion` = `1 h per S3`
+  )
+knitr::kable(ceft_first, digits = 1, caption = "Ceftolozane 0.5 g every 8 h: '0.5 h' in Table 4, '1 h' in Supplementary Table S3.")
+
+stopifnot(
+  # Deterministic (no random numbers): tight bounds are appropriate.
+  agree$`median |diff|, IIV + residual` < 4,
+  agree$`90th pct |diff|, IIV + residual` < 10,
+  agree$`median |diff|, IIV only` < 6
+)
+```
+
+The model reproduces Table 4: across the cells between 5% and 95%, the median
+absolute difference is `r round(agree[["median |diff|, IIV + residual"]], 1)`
+percentage points when the spread includes the residual error and
+`r round(agree[["median |diff|, IIV only"]], 1)` with the IIV alone. With the IIV
+alone the model's distribution is narrower than the published one: it
+overshoots PTAs above 50% and undershoots those below 50%. Adding the 24%
+proportional residual SD of the total concentrations to the log-scale spread
+removes most of that pattern, which suggests the published simulation kept the
+residual error. The paper does not say.
+
+# Assumptions and deviations
+
+* **Piperacillin "3 h" infusions.** Table 4, Supplementary Table S3 and
+  Supplementary Table S4 label four piperacillin regimens as 3 h infusions
+  every 6 h. The published PTAs for those rows are reproduced by a 4 h
+  infusion, which comes within 5 percentage points of every published
+  trough target, and not by a 3 h infusion, which falls 5-19 points short at
+  eGFR 140. The replication above uses 4 h for these rows; both versions are
+  shown.
+* **Ceftolozane 0.5 g every 8 h.** Table 4 gives a 0.5 h infusion for this
+  row, Supplementary Tables S3 and S4 a 1 h infusion. The two readings give
+  PTAs within about 8 points of each other and neither fits the published row
+  clearly better; Table 4's 0.5 h is used.
+* **eGFR units.** The source reports the CKD-EPI eGFR in 'mL/min' and
+  describes no de-indexing by body surface area, so it is stored in the
+  canonical `CRCL` column as the equation's native mL/min/1.73 m^2. The
+  reference value 80 is the cohort median.
+* **Combined residual error.** The paper names a 'combined' error model for
+  the total concentrations without giving its form. Monolix's default
+  combined model, `combined1` (SD = a + b * f), is used.
+* **Unbound fraction.** `fu` was logit-normally distributed in Monolix but has
+  no random effect, so only its typical value matters; it is stored as `lfu`
+  on the log scale, which gives the same value.
+* **IIV.** Table 3 gives the IIV on CL as a coefficient of variation (32.53%),
+  converted with `omega^2 = log(CV^2 + 1)`.
+* **Table 3, V2 bootstrap.** The 97.5th percentile of V2 is printed as 10.26 L,
+  equal to the bootstrap median; it is presumably a typesetting error and does
+  not affect the model, which uses the final estimate 9.96 L.
+* **PTA simulation inputs.** The weight used in the published PTA simulations
+  is not stated; 74 kg (the median) is used here.
+* **Table 2.** Its footnote describes the concentrations as mean (min-max),
+  unlike the median (Q1-Q3) of Table 1; they are treated as means. Some ranges
+  in it are inconsistent (Wulkersdorfer eGFR '86.3 (33.5-31.1)').
+* **Sex.** The sex distribution of the pooled cohort is not reported; sex was
+  screened and not retained.
+* **Supplementary Table S5 versus Table 4.** The same regimen gives slightly
+  different PTAs in the two tables (piperacillin 2.0 g continuous infusion at
+  eGFR 140, 100% fT > 4 mg/L: 86.6% versus 84.4%), consistent with two separate
+  Monte Carlo runs. Table 4 is used here.

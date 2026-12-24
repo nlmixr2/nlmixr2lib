@@ -9938,6 +9938,8 @@ navbar:
         href: articles/Li_2015_taspoglutide_mbma.html
       - text: "Taurine rat (CatalanLatorre 2018)"
         href: articles/CatalanLatorre_2018_taurine_rat.html
+      - text: "Tazobactam (Assefa 2026)"
+        href: articles/Assefa_2026_tazobactam.html
       - text: "Tazobactam (Chandorkar 2015)"
         href: articles/Chandorkar_2015_ceftolozane_tazobactam.html
       - text: "Tazobactam (CohenWolkowiez 2014)"
@@ -11667,6 +11669,7 @@ articles:
   - articles/Asiimwe_2025_trastuzumab_ADCs_mbma
   - articles/Asimus_2007_artemisinin
   - articles/AsinPrieto_2021_hepatitisB_qsp
+  - articles/Assefa_2026_tazobactam
   - articles/Assmus_2022_emodepside
   - articles/Assmus_2025_benznidazole
   - articles/Assmus_2025_benznidazole_mouse

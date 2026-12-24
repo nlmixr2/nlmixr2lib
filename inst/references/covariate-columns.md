@@ -1645,6 +1645,7 @@ Do **not** collapse the two onto one column, and do not use a single `_PRE` suff
   - `GFR` (Chinese-modified MDRD-type eGFR, raw mL/min) -- serum-creatinine eGFR with a 0.742 female factor and a 1.233 Chinese correction, reported in mL/min and NOT BSA-normalized. Used in `Ma_2020_vancomycin.R` (adult kidney transplant recipients; power term `(CRCL / 36.67)^0.698` on CL, where 36.67 is not the Table 1 per-patient median of 39.91 mL/min). The source's typeset estimating equation has lost its exponent formatting, so the equation cannot be reconstructed from that paper; users supply the eGFR value directly.
   - `eGFR` (creatinine CKD-EPI as printed with a 144 multiplier for both sexes, raw mL/min) -- Wei 2022 Eq. (4) writes `144 x (Scr/a)^b x 0.993^age` (Scr in mg/dL; a = 0.7 female / 0.9 male) with no sex-specific 141 multiplier and no 1.73 m^2 term, and labels the result mL/min. Used in `Wei_2022_vancomycin.R` (postoperative neurosurgical adults; power term `(CRCL / 115.2)^0.80` on CL, 115.2 mL/min being the cohort median). Supply the value exactly as that equation computes it.
   - `GFR CKDEPI` (De Carlo 2026; CKD-EPI creatinine eGFR, 2009 equation per the main text and 2021 per the Table S1.1 footnote, labelled 'mL/min' in the source but taken here as the equation's native mL/min/1.73 m^2) -- power term `(CRCL / 100)^-0.602` on the neutrophil drug-effect slope of a carboplatin Friberg myelosuppression model, 100 being a reference the authors chose within the normal range. Used in `DeCarlo_2026_carboplatin.R`.
+  - `eGFR` (Assefa 2026; creatinine CKD-EPI eGFR, labelled 'mL/min' in the source with no de-indexing by body surface area described, taken here as the equation's native mL/min/1.73 m^2) -- power term `(CRCL / 80)^0.92` on tazobactam clearance in critically ill adults, 80 being the cohort median. Used in `Assefa_2026_tazobactam.R`.
   - `1.73*CrCl/BSA` -- the formula form appearing in Xu 2019 Eq. for Vm.
   - `cGFR` -- calculated/estimated GFR, BSA-normalized; used in `Li_2019_abatacept.R`.
   - `eGFR-LMR18rel` / `LMR18rel` -- the **Lund-Malmo Revised 2018** creatinine-based estimating equation, BSA-normalized (mL/min/1.73 m^2). A Scandinavian-derived alternative to MDRD and CKD-EPI; used in `Beijer_2026_cloxacillin.R`. The companion `LMR18abs` / `eGFR-LMR18abs` is the SAME equation de-normalized back to absolute mL/min via a Du Bois BSA, so the two are not interchangeable -- see the Notes on size normalisation below.
@@ -30499,6 +30500,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:** none.
 - **Example models:** `Shen_2024_vancomycin.R` (screened on vancomycin CL because it was coadministered in more than 10% of patients -- 25.72% of records -- and not retained; declared in `covariatesDataExcluded` to preserve the screen -- founding example), `Li_2021_vancomycin.R` (retained: multiplies vancomycin CL by 1.46 in infants with septicemia, applied as `1.46^CONMED_CEFTRIAXONE`; source column `DC`).
 - **Notes:** Named-drug member of the `CONMED_<INN>` family. Ceftriaxone's high albumin binding makes it a plausible displacement interactant as well as a coeliminated antibacterial, which is why sources screen it by name rather than pooling it into a class indicator.
+
+### CONMED_CEFTOLOZANE (**canonical for ceftolozane co-administration indicator**)
+- **Description:** 1 = the modelled drug is given together with ceftolozane, 0 = it is not. For tazobactam, which is only marketed in fixed combinations, 0 in practice means the piperacillin/tazobactam combination.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** model-specific; document it per model. In `Assefa_2026_tazobactam.R` the reference is 0 (tazobactam with piperacillin).
+- **Source aliases:**
+  - `CEFT` -- Assefa 2026 categorical covariate 'CEFTi' (0 = piperacillin, 1 = ceftolozane); no value transformation.
+- **Example models:** `Assefa_2026_tazobactam.R` (tazobactam CL `* exp(0.57 * CONMED_CEFTOLOZANE)`, 77% higher with ceftolozane; founding example). `Chandorkar_2015_tazobactam.R` declares it in `covariatesDataExcluded` (screened as the ceftolozane-tazobactam drug-drug-interaction covariate and rejected).
+- **Notes:** Named-drug member of the `CONMED_<INN>` family. Piperacillin and tazobactam compete for OAT1/OAT3 tubular secretion while ceftolozane does not, which is the mechanism Assefa 2026 gives for the higher tazobactam clearance with ceftolozane. Distinct from the `CONMED_PIPTAZO` indicator, which marks piperacillin-tazobactam as a co-medication of some other modelled drug.
 
 ### CONMED_CEFTIBUTEN (**canonical for ceftibuten co-administration indicator**)
 - **Description:** 1 = ceftibuten is co-administered with the modelled dose, 0 = the modelled drug is given without ceftibuten. Varies by dosing occasion in crossover designs.
