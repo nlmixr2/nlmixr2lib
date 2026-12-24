@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wang 2026 subcutaneous aqueous progesterone ([doi:10.1007/s13318-026-01048-4](https://doi.org/10.1007/s13318-026-01048-4)) -- healthy Chinese postmenopausal women.
+- Add Lin 2026 levetiracetam ([doi:10.2147/DDDT.S657670](https://doi.org/10.2147/DDDT.S657670)) -- Chinese adults with epilepsy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
