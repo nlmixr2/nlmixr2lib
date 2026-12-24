@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Naidoo 2025 dolutegravir ([doi:10.1016/S2352-3018(24)00312-6](https://doi.org/10.1016/S2352-3018(24)00312-6)) -- South African children weighing 20-35 kg with HIV and tuberculosis, with and without rifampicin (ORCHID).
+- Add Santurio 2025 CAR-T cell therapy and macrophage-mediated cytokine release QSP model ([doi:10.1371/journal.pcbi.1012908](https://doi.org/10.1371/journal.pcbi.1012908)) -- patients with CD19-directed CAR-T therapy for B-cell malignancies (featured patient M44, pediatric B-ALL antigen-negative relapse).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
