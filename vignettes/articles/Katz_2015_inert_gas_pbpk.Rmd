@@ -1,0 +1,506 @@
+---
+title: "Inert-gas PBPK: xenon and argon (Katz 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Inert-gas PBPK: xenon and argon (Katz 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Katz_2015_xenon_pbpk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Katz_2015_xenon_pbpk"))$description`
+* Article: [Med Gas Res. 2015;5:8](https://doi.org/10.1186/s13618-015-0029-z) (PMCID: PMC4480577)
+
+Katz and colleagues built a whole-body, perfusion-limited physiologically based
+pharmacokinetic (PBPK) model for the inhaled inert gases **xenon** and **argon**,
+following the classical gas-uptake model of Lockwood. The paper's purpose is to
+show that inhaled gas therapies, dosed as a volume percent, deliver very
+different *pharmacokinetic* doses (Cmax, AUC) across species and across gases,
+and that chronic once-daily xenon dosing in humans builds a residual reservoir
+in fat that is equivalent to a low continuous exposure -- a phenomenon that is
+absent in small animals because their kinetics are roughly ten times faster.
+
+The packaged model `Katz_2015_xenon_pbpk` is the headline human/xenon
+parameterisation. The identical structure reparameterises for pig, rat and
+mouse, and for argon, by swapping the Table 1 physiology and partition
+coefficients; this vignette does exactly that to reproduce the paper's Table 2
+and Figures 4-7.
+
+# Model structure
+
+The gas is driven not by a compartment dose but by an inhaled molar
+concentration computed from the inhaled volume percent via the ideal-gas law
+(Equation 2):
+
+$$C_{inhaled} = \frac{P_{total}}{R\,T}\cdot\frac{\%gas}{100}.$$
+
+Arterial blood leaving the lung is an *algebraic* function of the inhaled gas
+and the mixed-venous return, with a 10% pulmonary shunt and 90/10 exhaled-gas
+mixing (Equation 1):
+
+$$C_{arterial} = 0.9\cdot\frac{0.9\,AV\,C_{inhaled} + CO\,C_{venous}}{CO + 0.9\,AV/PC_{blood:gas}} + 0.1\,C_{venous}.$$
+
+Each tissue is a perfusion-limited compartment in instantaneous blood:tissue
+equilibrium set by its partition coefficient (Equations 3-4):
+
+$$C_{venous,tissue} = \frac{C_{tissue}}{PC_{tissue:blood}}, \qquad
+  \frac{dC_{tissue}}{dt} = \frac{Q_{tissue}\left(C_{arterial} - C_{tissue}/PC_{tissue:blood}\right)}{V_{tissue}}.$$
+
+The mixed-venous concentration returning to the lung is the flow-weighted
+average of each tissue's venous effluent, normalised by cardiac output (the
+quantity $CO\,C_{venous}$ in Equation 1).
+
+# Population
+
+The reference subject is a 70 kg adult male, with physiology taken from
+Lockwood (Table 1, Human Adult Male column). The model is deterministic: the
+paper reports no between-subject variability and no residual error. Intersubject
+variability is explored by *scaling* the physiological parameters with size,
+sex and age (Figure 7), not as random effects. The same structure is
+parameterised for mouse (0.025 kg), rat (0.25 kg) and pig (25 kg) from Table 1.
+
+The `population` metadata is available programmatically via
+`readModelDb("Katz_2015_xenon_pbpk")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its Table 1 / equation
+location. The table below collects the structural equations and the key
+quantities; the full per-parameter trace is in
+`inst/modeldb/specificDrugs/Katz_2015_xenon_pbpk.R`.
+
+| Equation / parameter | Value (human, xenon) | Units | Source |
+|---|---|---|---|
+| Inhaled concentration (Eq. 2) | n/a | mol/L | main text Eq. 2 |
+| Arterial-blood lung equation (Eq. 1) | n/a | mol/L | main text Eq. 1 |
+| Venous equilibrium (Eq. 3) | n/a | mol/L | main text Eq. 3 |
+| Tissue ODE (Eq. 4) | n/a | mol/L/min | main text Eq. 4 |
+| Total pressure `ptotal` | 1.01325e5 | Pa | Eq. 2 text (1 atm) |
+| Gas constant `rgas` | 8314.4621 | Pa*L/mol/K | Eq. 2 text |
+| Temperature `temp` | 298 | K | Eq. 2 text |
+| Body weight `bw` | 70 | kg | Table 1 |
+| Cardiac output `co` | 6.0 | L/min | Table 1 |
+| Alveolar ventilation `av` | 4.875 | L/min | Table 1 |
+| Perfusion fractions | 0.04 / 0.01 / 0.26 / 0.3303 / 0.01 / 0.24 / 0.093 | unitless | Table 1 |
+| Volume fractions | 0.09 / 0.09 / 0.06 / 0.0624 / 0.24 / 0.44 / 0.0176 | unitless | Table 1 |
+| Xe blood:gas `pc_blood_gas` | 0.14 | unitless | Table 1 (Xenon) |
+| Xe fat:blood `pc_fat` | 9.287 | unitless | Table 1 (Xenon) |
+| Xe tissue:blood (liver/rich/poor/muscle) | 1.071 | unitless | Table 1 (Xenon) |
+| Xe brain:blood `pc_brain` | 1.123 | unitless | Table 1 (Xenon) |
+
+# Reparameterisation helper
+
+The packaged model defaults to human + xenon. We define the Table 1 physiology
+for each species and the partition coefficients for each gas, and override them
+on `rxSolve()` to reproduce the other cases. Small-animal compartments that the
+paper does not resolve (poorly-perfused fat for pig/rat/mouse; poorly-perfused
+tissue for rat/mouse) are switched off by setting their perfusion fraction to
+zero; their volume fraction is left at a nominal positive value so the
+concentration state (which never receives inflow) stays identically zero.
+
+```{r helper}
+mod <- readModelDb("Katz_2015_xenon_pbpk")
+
+# Table 1 physiology (body weight, cardiac output, alveolar ventilation,
+# perfusion fractions, tissue volume fractions). Order of the 7 tissues:
+# fat_rich, fat_poor, liver, rich_perf, poor_perf, muscle, brain.
+phys <- list(
+  human = c(
+    bw = 70, co = 6.0, av = 4.875,
+    frac_fat_rich = 0.04, frac_fat_poor = 0.01, frac_liver = 0.26,
+    frac_rich_perf = 0.3303, frac_poor_perf = 0.01, frac_muscle = 0.24, frac_brain = 0.093,
+    vf_fat_rich = 0.09, vf_fat_poor = 0.09, vf_liver = 0.06,
+    vf_rich_perf = 0.0624, vf_poor_perf = 0.24, vf_muscle = 0.44, vf_brain = 0.0176
+  ),
+  pig = c(
+    bw = 25, co = 2.060, av = 2.34,
+    frac_fat_rich = 0.1747, frac_fat_poor = 0, frac_liver = 0.3052,
+    frac_rich_perf = 0.1829, frac_poor_perf = 0.0553, frac_muscle = 0.2523, frac_brain = 0.0296,
+    vf_fat_rich = 0.3, vf_fat_poor = 0.09, vf_liver = 0.0294,
+    vf_rich_perf = 0.0697, vf_poor_perf = 0.1269, vf_muscle = 0.4, vf_brain = 0.004
+  ),
+  rat = c(
+    bw = 0.25, co = 0.083, av = 0.117,
+    frac_fat_rich = 0.09, frac_fat_poor = 0, frac_liver = 0.25,
+    frac_rich_perf = 0.484, frac_poor_perf = 0, frac_muscle = 0.15, frac_brain = 0.026,
+    vf_fat_rich = 0.07, vf_fat_poor = 0.09, vf_liver = 0.04,
+    vf_rich_perf = 0.0497, vf_poor_perf = 0.24, vf_muscle = 0.676, vf_brain = 0.0003
+  ),
+  mouse = c(
+    bw = 0.025, co = 0.017, av = 0.025,
+    frac_fat_rich = 0.09, frac_fat_poor = 0, frac_liver = 0.25,
+    frac_rich_perf = 0.415, frac_poor_perf = 0, frac_muscle = 0.15, frac_brain = 0.095,
+    vf_fat_rich = 0.10, vf_fat_poor = 0.09, vf_liver = 0.055,
+    vf_rich_perf = 0.0454, vf_poor_perf = 0.24, vf_muscle = 0.66, vf_brain = 0.0046
+  )
+)
+
+# Table 1 partition coefficients per gas and species (blood:gas, fat:blood,
+# liver, rich_perf, poor_perf, muscle, brain).
+pc <- list(
+  xenon = list(
+    human = c(pc_blood_gas = 0.14, pc_fat = 9.287, pc_liver = 1.071, pc_rich_perf = 1.071, pc_poor_perf = 1.071, pc_muscle = 1.071, pc_brain = 1.123),
+    pig = c(pc_blood_gas = 0.11, pc_fat = 11.8182, pc_liver = 1.3636, pc_rich_perf = 1.3774, pc_poor_perf = 1.3636, pc_muscle = 1.3636, pc_brain = 1.1233),
+    rat = c(pc_blood_gas = 0.207, pc_fat = 6.2802, pc_liver = 0.7246, pc_rich_perf = 0.7229, pc_poor_perf = 0.7246, pc_muscle = 0.7246, pc_brain = 1.015),
+    mouse = c(pc_blood_gas = 0.207, pc_fat = 6.2802, pc_liver = 0.7246, pc_rich_perf = 0.6951, pc_poor_perf = 0.7246, pc_muscle = 0.7246, pc_brain = 1.1233)
+  ),
+  argon = list(
+    human = c(pc_blood_gas = 0.037, pc_fat = 4.162, pc_liver = 0.754, pc_rich_perf = 1.028, pc_poor_perf = 0.999, pc_muscle = 0.720, pc_brain = 0.675)
+  )
+)
+
+make_params <- function(species, gas, extra = NULL) {
+  c(phys[[species]], pc[[gas]][[species]], extra)
+}
+
+solve_case <- function(species, gas, ev, extra = NULL) {
+  rxode2::rxSolve(
+    mod, ev,
+    params = make_params(species, gas, extra),
+    returnType = "data.frame", atol = 1e-10, rtol = 1e-8
+  )
+}
+```
+
+# Replicate Figure 4a: single-exposure xenon in humans
+
+A single 60-minute exposure to 50% xenon in the adult human, showing the
+arterial blood concentration (which tracks the inhaled gas and falls promptly at
+the end of exposure) and the two fat compartments (which rise slowly and lag far
+behind), reproducing the very different absorption time scales of Figure 4a.
+
+```{r fig4a}
+ev_single <- rxode2::et(seq(0, 480, by = 0.5))
+s_hx <- solve_case("human", "xenon", ev_single)
+
+s_hx |>
+  dplyr::select(time, Arterial = Cart, `Fat (richly perfused)` = fat_rich, `Fat (poorly perfused)` = fat_poor) |>
+  tidyr::pivot_longer(-time, names_to = "Compartment", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = Compartment)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (min)", y = "Xenon concentration (mol/L)",
+    title = "Figure 4a -- single 60-min 50% xenon exposure (human)",
+    caption = "Replicates Figure 4a of Katz 2015."
+  )
+```
+
+# Replicate Figure 4b/c: chronic once-daily xenon and the residual dose
+
+Repeating the 60-minute 50% xenon exposure once per day builds a residual dose
+in the poorly-perfused fat reservoir. The residual (the concentration just
+before the next exposure) rises for about five days before reaching a plateau,
+while the arterial residual stays very low -- the paper's central result.
+
+```{r fig4bc}
+# Chronic: on for 60 min out of every 1440 min (once daily), 10 days.
+ev_chronic <- rxode2::et(seq(0, 10 * 1440, by = 2))
+s_chr <- solve_case("human", "xenon", ev_chronic, extra = c(tau_exp = 1440, t_exp = 60))
+
+# Figure 4b: poorly-perfused fat concentration over the 10 days.
+ggplot(s_chr, aes(time / 1440, fat_poor)) +
+  geom_line(linewidth = 0.7, colour = "#1b7837") +
+  labs(
+    x = "Time (days)", y = "Poorly-perfused fat xenon (mol/L)",
+    title = "Figure 4b -- poorly-perfused fat under once-daily 50% xenon",
+    caption = "Replicates Figure 4b of Katz 2015."
+  )
+
+# Figure 4c: residual (pre-exposure) concentration just before each day's dose.
+residual <- data.frame(day = 1:10) |>
+  dplyr::mutate(
+    t = day * 1440 - 1,
+    fat_poor = approx(s_chr$time, s_chr$fat_poor, xout = t)$y,
+    arterial = approx(s_chr$time, s_chr$Cart, xout = t)$y
+  )
+
+residual |>
+  dplyr::select(day, `Poorly-perfused fat` = fat_poor, Arterial = arterial) |>
+  tidyr::pivot_longer(-day, names_to = "Compartment", values_to = "conc") |>
+  ggplot(aes(day, conc, colour = Compartment)) +
+  geom_line(linewidth = 0.8) +
+  geom_point() +
+  facet_wrap(~Compartment, scales = "free_y") +
+  labs(
+    x = "Day", y = "Residual xenon concentration (mol/L)",
+    title = "Figure 4c -- residual (pre-dose) concentration, 10 days",
+    caption = "Replicates Figure 4c of Katz 2015: residual plateaus after ~5 days."
+  ) +
+  theme(legend.position = "none")
+```
+
+```{r fig4c-check}
+# The residual in poorly-perfused fat should rise monotonically toward a
+# plateau over the 10 days (a structural consequence of the slow fat reservoir).
+stopifnot(all(diff(residual$fat_poor) > 0))
+# Later-day increments should be smaller than early-day ones (approaching plateau).
+d <- diff(residual$fat_poor)
+stopifnot(d[length(d)] < d[1])
+```
+
+# Replicate Figure 5: arterial xenon across species
+
+The human and pig arterial profiles are similar, while the rat is roughly twice
+as high and about ten times faster (the mouse, not plotted, is close to the
+rat). This is Figure 5 of the paper.
+
+```{r fig5}
+ev5 <- rxode2::et(seq(0, 120, by = 0.25))
+species5 <- c("human", "pig", "rat")
+s5 <- dplyr::bind_rows(lapply(species5, function(sp) {
+  d <- solve_case(sp, "xenon", ev5)
+  data.frame(time = d$time, Arterial = d$Cart, Species = sp)
+}))
+
+ggplot(s5, aes(time, Arterial, colour = Species)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (min)", y = "Arterial xenon concentration (mol/L)",
+    title = "Figure 5 -- arterial xenon after 60-min 50% exposure by species",
+    caption = "Replicates Figure 5 of Katz 2015."
+  )
+```
+
+# Replicate Figure 6: xenon vs argon in humans
+
+Equivalent 50% / 60-minute delivered doses give very different pharmacokinetic
+doses: the arterial xenon concentration is several-fold higher than argon, driven
+by the much larger blood:gas partition coefficient of xenon (0.14 vs 0.037).
+
+```{r fig6}
+ev6 <- rxode2::et(seq(0, 120, by = 0.25))
+s6 <- dplyr::bind_rows(
+  data.frame(time = ev6$time, Arterial = solve_case("human", "xenon", ev6)$Cart, Gas = "Xenon"),
+  data.frame(time = ev6$time, Arterial = solve_case("human", "argon", ev6)$Cart, Gas = "Argon")
+)
+
+ggplot(s6, aes(time, Arterial, colour = Gas)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (min)", y = "Arterial concentration (mol/L)",
+    title = "Figure 6 -- arterial xenon vs argon (human)",
+    caption = "Replicates Figure 6 of Katz 2015."
+  )
+```
+
+# Replicate Figure 7: brain half-life varies with body weight
+
+Cmax is governed by the partition coefficients and barely varies between
+subjects, whereas the kinetics (half-life) depend on the relative volume
+distribution and so vary strongly with weight. Here we scale the human reference
+with body weight (tissue volumes proportional to weight; cardiac output and
+alveolar ventilation scaled allometrically with an exponent of 0.75) and plot
+the brain-compartment washout half-life as a percentage of the 70 kg value,
+reproducing the qualitative finding of Figure 7.
+
+```{r fig7}
+ev7 <- rxode2::et(seq(0, 480, by = 0.1))
+weights <- seq(50, 120, by = 5)
+
+brain_thalf <- function(wt) {
+  f <- (wt / 70)
+  p <- phys$human
+  p["bw"] <- wt
+  p["co"] <- 6.0 * f^0.75
+  p["av"] <- 4.875 * f^0.75
+  d <- rxode2::rxSolve(
+    mod, ev7, params = c(p, pc$xenon$human),
+    returnType = "data.frame", atol = 1e-10, rtol = 1e-8
+  )
+  # Washout half-life: time after Cmax for brain to fall to half of Cmax,
+  # interpolated off the trace (robust to the output grid spacing).
+  imax <- which.max(d$brain)
+  cmax <- d$brain[imax]
+  post <- d[seq(imax, nrow(d)), ]
+  thalf <- stats::approx(post$brain, post$time, xout = cmax / 2)$y - d$time[imax]
+  list(cmax = cmax, thalf = thalf)
+}
+
+f7 <- lapply(weights, brain_thalf)
+f7df <- data.frame(
+  weight = weights,
+  cmax = vapply(f7, `[[`, numeric(1), "cmax"),
+  thalf = vapply(f7, `[[`, numeric(1), "thalf")
+)
+ref <- f7df$thalf[f7df$weight == 70]
+f7df$thalf_pct <- 100 * f7df$thalf / ref
+
+ggplot(f7df, aes(weight, thalf_pct)) +
+  geom_line(linewidth = 0.8) +
+  geom_point() +
+  labs(
+    x = "Body weight (kg)", y = "Brain half-life (% of 70 kg value)",
+    title = "Figure 7 -- brain xenon half-life vs weight (illustrative scaling)",
+    caption = "Reproduces the qualitative finding of Figure 7 of Katz 2015."
+  )
+```
+
+```{r fig7-check}
+# The paper's Figure 7 message: Cmax is governed by the partition coefficients
+# and is nearly weight-invariant, while the kinetics (half-life) depend on the
+# volume distribution and vary with weight. The model is deterministic (no RNG),
+# so these ranges are reproducible across machines.
+cmax_rel <- (max(f7df$cmax) - min(f7df$cmax)) / stats::median(f7df$cmax)
+thalf_rel <- (max(f7df$thalf) - min(f7df$thalf)) / stats::median(f7df$thalf)
+# Cmax varies by <1% across 50-120 kg; half-life varies ~21% (observed 0.21).
+stopifnot(cmax_rel < 0.02)
+stopifnot(thalf_rel > 0.1)
+stopifnot(thalf_rel > cmax_rel)
+```
+
+# Known-answer validation against Table 2
+
+Because the model is deterministic, the strongest validation is to reproduce the
+published Table 2 peak concentrations (Cmax) directly, compartment by
+compartment. We do this for the three fully-reported cases with human-scale
+kinetics -- **xenon in humans**, **xenon in pigs**, and **argon in humans** --
+and assert agreement to within 5%.
+
+```{r table2}
+ev_t2 <- rxode2::et(seq(0, 480, by = 0.5))
+
+cmax_vec <- function(species, gas) {
+  d <- solve_case(species, gas, ev_t2)
+  c(
+    `Blood (arterial)` = max(d$Cart),
+    `Blood (venous)` = max(d$Cven),
+    Liver = max(d$liver),
+    Muscle = max(d$muscle),
+    `Fat (richly perfused)` = max(d$fat_rich),
+    `Richly perfused tissue` = max(d$rich_perf),
+    Brain = max(d$brain)
+  )
+}
+
+# Table 2 reported Cmax (mol/L).
+published <- list(
+  `xenon human` = c(2.78e-3, 2.54e-3, 2.98e-3, 2.73e-3, 5.46e-3, 2.94e-3, 3.12e-3),
+  `xenon pig`   = c(2.16e-3, 1.77e-3, 2.95e-3, 2.61e-3, 5.37e-3, 2.97e-3, 2.43e-3),
+  `argon human` = c(7.49e-4, 7.02e-4, 5.64e-4, 5.26e-4, 1.30e-3, 7.70e-4, 5.05e-4)
+)
+
+cases <- list(c("human", "xenon"), c("pig", "xenon"), c("human", "argon"))
+comp_tbl <- dplyr::bind_rows(lapply(cases, function(cs) {
+  key <- paste(cs[2], cs[1])
+  sim <- cmax_vec(cs[1], cs[2])
+  data.frame(
+    Case = key,
+    Compartment = names(sim),
+    Simulated = as.numeric(sim),
+    Published = published[[key]],
+    check.names = FALSE
+  )
+})) |>
+  dplyr::mutate(`Pct diff` = 100 * (Simulated - Published) / Published)
+
+comp_tbl |>
+  dplyr::mutate(
+    Simulated = signif(Simulated, 3),
+    Published = signif(Published, 3),
+    `Pct diff` = round(`Pct diff`, 1)
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published (Table 2) Cmax, mol/L.",
+    align = c("l", "l", "r", "r", "r")
+  )
+```
+
+```{r table2-check}
+# Every compartment in the three human-scale cases must reproduce Table 2 to
+# within 5% -- this is the deterministic known-answer gate.
+stopifnot(all(abs(comp_tbl$`Pct diff`) < 5))
+```
+
+# Rat and mouse: fast small-animal kinetics
+
+The rat Table 2 Cmax values do **not** reconcile with a 60-minute peak under the
+Table 1 rat parameters: run to 60 minutes, the slow rat compartments (fat,
+muscle) reach near-equilibrium and far exceed the reported Table 2 values. They
+*do* reconcile with an early (~5 minute) read-out, consistent with the paper's
+statement that small-animal kinetics are roughly ten times faster and with the
+authors' tmax definition (four times the exponential time constant). The maintainers
+therefore validate the rat on the arterial profile (Figure 5, above), which
+matches, and record the slow-compartment discrepancy as a read-out timing
+difference rather than tuning any parameter.
+
+```{r rat-early}
+ev_rat <- rxode2::et(seq(0, 60, by = 0.1))
+r_rat <- solve_case("rat", "xenon", ev_rat)
+early <- r_rat[which.min(abs(r_rat$time - 4.6)), ]
+data.frame(
+  Compartment = c("Blood (arterial)", "Brain", "Fat", "Muscle"),
+  `Simulated (t=4.6 min)` = signif(c(early$Cart, early$brain, early$fat_rich, early$muscle), 3),
+  `Table 2 (rat)` = c(4.05e-3, 4.11e-3, 7.15e-3, 1.14e-3),
+  check.names = FALSE
+) |>
+  knitr::kable(
+    caption = "Rat xenon: Table 2 values match an early (~5 min) read-out.",
+    align = c("l", "r", "r")
+  )
+```
+
+# Assumptions and deviations
+
+- **One packaged model, reparameterised in this vignette.** Following the
+  nlmixr2lib convention for a generic PBPK structure driven by a parameter
+  table, the package ships the headline human/xenon case
+  (`Katz_2015_xenon_pbpk`) and this vignette reparameterises the identical
+  structure for pig, rat, mouse and argon from Table 1. No model structure or
+  value is changed between cases -- only the Table 1 physiology and partition
+  coefficients.
+- **Blood as an algebraic quantity.** The published Equations 1-4 give ODEs only
+  for the tissue compartments; arterial and mixed-venous blood are algebraic
+  (instantaneous equilibrium), so the arterial, venous and lung-blood *volume*
+  fractions tabulated in Table 1 (0.0209, 0.0545, 0.00245 of body weight) are
+  not used by the model and are omitted from `ini()`. Minute ventilation
+  (7.5 L/min) is likewise unused: Equation 1 is written in terms of alveolar
+  ventilation (4.875 L/min).
+- **Mixed-venous normalisation.** The mixed-venous return is the flow-weighted
+  tissue effluent divided by cardiac output, matching the use of CO in
+  Equation 1. For the human the Table 1 perfusion fractions sum to 0.9833 rather
+  than exactly 1.0 (a feature of the published physiological data); this ~1.7%
+  non-closure is carried as published and not adjusted.
+- **Pulmonary shunt and exhaled-gas mixing.** The 0.9 and 0.1 constants in
+  Equation 1 are the stated 10% pulmonary shunt (10% of cardiac output bypasses
+  gas exchange) and the 90/10 exhaled-gas mixing (exhaled gas is 90% alveolar,
+  10% inhaled); they are structural, not fitted, and are hard-coded in the model.
+- **Small-animal structure.** The paper does not resolve a poorly-perfused fat
+  compartment for pig, rat or mouse, nor a poorly-perfused tissue compartment
+  for rat or mouse. In this vignette those compartments are switched off by
+  setting their perfusion fraction to zero (their volume fraction is left at a
+  nominal positive value so the never-filled concentration state stays at zero).
+- **Rat / mouse Table 2 read-out.** As shown above, the rat (and, by the paper's
+  statement, the mouse) Table 2 Cmax values correspond to an early (~5 minute)
+  read-out, not the 60-minute peak, reflecting the ~10x faster small-animal
+  kinetics. This is recorded as a known read-out-timing difference; no parameter
+  was tuned. The mouse is not packaged separately because the paper reports no
+  mouse results (Figure 5 notes the mouse is "close to the rat").
+- **Argon atmospheric baseline.** The paper notes that argon's residual-dose
+  accumulation matters less than xenon's because atmospheric argon is ~1%,
+  giving a non-zero baseline. The simulations here start every gas from a
+  gas-free state (fresh exposure), matching the xenon treatment; the argon
+  atmospheric baseline is not added.
+- **Figure 7 scaling is illustrative.** The paper scales arterial blood volume,
+  cardiac output and ventilatory parameters from literature correlations that
+  are not all given as explicit numeric relations. The Figure 7 reproduction
+  here uses a transparent scaling (tissue volumes proportional to body weight,
+  cardiac output and alveolar ventilation allometric with exponent 0.75) that
+  reproduces the qualitative finding (weight-invariant Cmax, weight-dependent
+  half-life) rather than the exact published curve.
+- **Figures 2 and 3** validate the model against Lockwood's published numerical
+  xenon-uptake data (human) and Nalos et al.'s experimental pig blood
+  measurements. Those external digitised datasets are not redistributed here;
+  the human and pig uptake curves this model produces (Figures 4a and 5) are the
+  same quantities those figures compare against.
+```

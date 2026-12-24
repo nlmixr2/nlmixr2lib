@@ -11292,6 +11292,8 @@ navbar:
         href: articles/Offman_2023_XTMAB16.html
       - text: "XZP5610 (Zhang 2024)"
         href: articles/Zhang_2024_XZP5610.html
+      - text: "Xenon pbpk (Katz 2015)"
+        href: articles/Katz_2015_inert_gas_pbpk.html
       - text: "YH12852 (Kim 2021)"
         href: articles/Kim_2021_YH12852.html
       - text: "YPEGrhGH (He 2025)"
@@ -12996,6 +12998,7 @@ articles:
   - articles/Kathman_2022_bentracimab
   - articles/Kato_2017_amikacin
   - articles/Kato_2021_amikacin
+  - articles/Katz_2015_inert_gas_pbpk
   - articles/Kaufman_1999_phenylalanine
   - articles/Kaushal_2024_mRNA0184
   - articles/Kawaguchi_2018_cefiderocol
