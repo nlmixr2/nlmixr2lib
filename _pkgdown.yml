@@ -8892,6 +8892,8 @@ navbar:
         href: articles/Liang_2024_rituximab.html
       - text: "Rivaroxaban (Choi 2016)"
         href: articles/Choi_2016_gcc4401c_rivaroxaban.html
+      - text: "Rivaroxaban (Girgis 2014)"
+        href: articles/Girgis_2014_rivaroxaban.html
       - text: "Rivaroxaban (Gu 2025)"
         href: articles/Gu_2025_rivaroxaban.html
       - text: "Rivaroxaban (Jia 2026)"
@@ -12532,6 +12534,7 @@ articles:
   - articles/Gijsen_2022_meropenem
   - articles/Gilkey_2015_DiRnanoparticle
   - articles/Girard_2012_pimasertib
+  - articles/Girgis_2014_rivaroxaban
   - articles/Gisleskog_1999_dutasteride
   - articles/Glatard_2025_octreotide
   - articles/Glazar_2025_glioma_tgi

@@ -1,0 +1,422 @@
+---
+title: "Rivaroxaban PK/PD in atrial fibrillation (Girgis 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rivaroxaban PK/PD in atrial fibrillation (Girgis 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r load-model}
+ui <- rxode2::rxode(readModelDb("Girgis_2014_rivaroxaban"))
+```
+
+# Model and source
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1002/jcph.288>
+
+Girgis 2014 reports the population PK/PD analysis of the ROCKET AF PK/PD
+substudy: 161 patients with non-valvular atrial fibrillation (25 with moderate
+renal impairment on the reduced 15 mg once-daily dose, the rest on 20 mg once
+daily) who contributed time-matched plasma and pharmacodynamic samples at
+steady state. The structural PK and PK/PD models were carried over from the
+earlier DVT phase II analysis (the paper's reference 12) and re-estimated on the
+AF data. The packaged model couples one PK and three PD outputs:
+
+* **PK** -- an oral one-compartment model with first-order absorption, with age
+  and serum creatinine on CL/F and lean body mass and age on V/F
+  (Table 2, "AF re-estimated" column).
+* **Prothrombin time (PT, s)** and **prothrombinase-induced clotting time
+  (PiCT, s)** -- each a direct linear-intercept model with a concentration-
+  declining exponent,
+  `Base * (1 - e_crcl * (CrCl - 76)) + Slope * Cc^(1 - n_eff * Cc)`, where
+  `n_eff = n * (1 + e_crcl_exp * (CrCl - 76))`; creatinine clearance acts on
+  both the baseline and the exponent-decline rate (Table 3 AF columns and
+  footnote equations).
+* **Factor Xa activity (FXa, % of control plasma)** -- an inhibitory Emax
+  model, `E0 * (1 - Emax * Cc / (EC50 + Cc))`, that falls with concentration
+  (Methods; Results, p. 924).
+
+Two source documents were read: the main article (Tables 1-3, the Table 2 and
+Table 3 footnote equations, and the Results) and the rendered figures
+(Figures 1-3). The Online Supplement (Figure S1 PK covariate plots, Table S1
+exposure ratios, Figure S2 AUC/Cmax distributions) carries no model equations or
+parameter values and was not required. No erratum or corrigendum was located
+(the publisher landing page and PubMed were checked on 2026-12-24; the article
+is paywalled and was supplied by the maintainers).
+
+# Population
+
+```{r population}
+str(ui$population)
+```
+
+The model was fitted to 161 ROCKET AF patients with time-matched PK and PD
+samples: 801 PK, 786 PT, 742 PiCT and 799 factor Xa activity observations
+(Methods; Table 1). Mean age was 65 years (SD 9.5), mean lean body mass 57.5 kg
+(SD 9.9) and mean baseline serum creatinine 1.09 mg/dL (SD 0.29); the 25
+moderate-renal-impairment patients were on average 10 years older with roughly
+9 kg less lean body mass. Samples were drawn at steady state on once-daily
+rivaroxaban taken in the evening with food.
+
+# Source trace
+
+```{r source-trace, echo = FALSE}
+trace <- tibble::tribble(
+  ~Item, ~Value, ~Source,
+  "Structure: 1-cmt oral, first-order absorption", "-", "Methods; Table 2",
+  "Ka", "1.16 1/h", "Table 2 AF (14.1% SE)",
+  "CL/F", "6.10 L/h", "Table 2 AF (3.9% SE)",
+  "V/F", "79.7 L", "Table 2 AF (6.1% SE)",
+  "Age on CL/F (ref 65 y)", "-0.011 /y", "Table 2 AF (26.3% SE)",
+  "Serum creatinine on CL/F (ref 1.05 mg/dL)", "-0.194 dL/mg", "Table 2 AF (34.0% SE)",
+  "LBM on V/F (ref 56 kg)", "0.0118 /kg", "Table 2 AF (32.4% SE)",
+  "Age on V/F (ref 65 y)", "-0.00133 /y", "Table 2 AF (187% SE)",
+  "IIV CL/F / V/F", "35.2% / 17.6% CV", "Table 2 AF",
+  "PK proportional residual", "47.9% CV", "Table 2 AF (6.2% SE)",
+  "PT Base (ref CrCl 76)", "11.40 s", "Table 3 AF (2.0% SE)",
+  "PT Slope", "0.0426 s/(ug/L)", "Table 3 AF footnote equation",
+  "PT exponent-decline n", "0.0000551 (ug/L)^-1", "Table 3 AF (55.0% SE)",
+  "CrCl on PT baseline", "-0.000192 min/mL", "Table 3 AF footnote equation",
+  "CrCl on PT exponent", "0.0174 min/mL", "Table 3 AF (100.6% SE)",
+  "IIV PT Base / exponent", "22.6% / 4.42% CV", "Table 3 AF",
+  "PT proportional residual", "12.9% CV", "Table 3 AF (18.4% SE)",
+  "PiCT Base (ref CrCl 76)", "7.97 s", "Table 3 AF (5.2% SE)",
+  "PiCT Slope", "0.0954 s/(ug/L)", "Table 3 AF footnote equation",
+  "PiCT exponent-decline n", "0.000263 (ug/L)^-1", "Table 3 AF (8.4% SE)",
+  "CrCl on PiCT baseline", "-0.0016 min/mL", "Table 3 AF footnote equation",
+  "CrCl on PiCT exponent", "0.00293 min/mL", "Table 3 AF (55.6% SE)",
+  "IIV PiCT Base / exponent", "46.2% / 5.56% CV", "Table 3 AF",
+  "PiCT proportional residual", "22.1% CV", "Table 3 AF (21.6% SE)",
+  "FXa baseline E0", "104% (IIV 16.61%)", "Results p. 924",
+  "FXa Emax", "1.07", "Results p. 924",
+  "FXa EC50", "760 ug/L (IIV 5.97%)", "Results p. 924",
+  "FXa age on E0", "not published (held 0)", "Results p. 924 (coefficient not reported)",
+  "FXa proportional residual", "10.05% CV", "Results p. 924"
+)
+knitr::kable(trace)
+```
+
+# Deterministic gates
+
+With all random effects zero and the covariates at their reference values
+(age 65, serum creatinine 1.05 mg/dL, lean body mass 56 kg, creatinine
+clearance 76 mL/min), the packaged model must reproduce the paper's published
+equations exactly. These are pure algebraic identities (same error-free
+concentration on both sides), so a tight tolerance is correct here.
+
+```{r events-helper}
+ref_cov <- data.frame(AGE = 65, CREAT = 1.05, LBM = 56, CRCL = 76)
+
+# One subject: `dose_mg` every 24 h for `n_dose` doses, observed on the central
+# compartment over `obs_times`. Observing the ODE state returns every algebraic
+# output (Cc, PT, PiCT, FXa) as a column at each observation row; `dvid = 1` is
+# required on observation rows because the model declares four endpoints.
+make_events <- function(id, dose_mg, n_dose, obs_times, cov) {
+  doses <- data.frame(
+    id = id, time = (seq_len(n_dose) - 1) * 24, evid = 1L,
+    amt = dose_mg, cmt = "depot", dvid = NA_integer_
+  )
+  obs <- data.frame(
+    id = id, time = obs_times, evid = 0L, amt = NA_real_,
+    cmt = "central", dvid = 1L
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::cross_join(cov) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+t_last <- 9 * 24
+obs_grid <- seq(t_last, t_last + 24, by = 0.25)
+ev_ref <- make_events(1L, 20, 10, obs_grid, ref_cov)
+
+sim_ref <- rxode2::rxSolve(
+  ui, ev_ref,
+  omega = NA, sigma = NA, returnType = "data.frame"
+)
+```
+
+```{r gate-pk}
+# PK: steady-state typical-patient exposure matches the paper's reported
+# geometric means for the 20 mg normal/mild-renal subgroup (Cmax 249 ug/L,
+# AUC0-24 3164 ug*h/L; Discussion p. 924 / Table S1).
+cmax_ref <- max(sim_ref$Cc)
+auc_ref <- sum(diff(sim_ref$time) * (head(sim_ref$Cc, -1) + tail(sim_ref$Cc, -1)) / 2)
+c(cmax = cmax_ref, auc0_24 = auc_ref)
+stopifnot(
+  abs(cmax_ref / 249 - 1) < 0.05,
+  abs(auc_ref / 3164 - 1) < 0.06
+)
+```
+
+```{r gate-pd}
+# PD: each output reproduces its published equation at the reference patient.
+Cc <- sim_ref$Cc
+pt_closed <- 11.40 + 0.0426 * Cc^(1 - 0.0000551 * Cc)
+pict_closed <- 7.97 + 0.0954 * Cc^(1 - 0.000263 * Cc)
+fxa_closed <- 104 * (1 - 1.07 * Cc / (760 + Cc))
+stopifnot(
+  max(abs(sim_ref$PT - pt_closed)) < 1e-7,
+  max(abs(sim_ref$PiCT - pict_closed)) < 1e-7,
+  max(abs(sim_ref$FXa - fxa_closed)) < 1e-7
+)
+# The anticoagulant effect is still present at 24 h post-dose (Figure 3):
+# PT and PiCT are prolonged above baseline and FXa is below E0 at trough.
+trough <- sim_ref[sim_ref$time == t_last + 24, ]
+stopifnot(trough$PT > 11.40, trough$PiCT > 7.97, trough$FXa < 104)
+c(PT_trough = trough$PT, PiCT_trough = trough$PiCT, FXa_trough = trough$FXa)
+```
+
+The direction of each response matches the paper: PT and PiCT rise and factor Xa
+activity falls as concentration increases, and all three effects persist to the
+end of the 24 h dosing interval.
+
+# Virtual cohort
+
+The AF cohort reproduces the Table 1 marginal demographics of the PK/PD subset:
+age 65 years (SD 9.5), lean body mass 57.5 kg (SD 9.9), serum creatinine
+1.09 mg/dL (SD 0.29). Creatinine clearance (the PD covariate) is drawn around the
+cohort median of 76 mL/min with a spread covering the 30-150 mL/min range the
+paper describes; the ROCKET AF dose rule is applied (15 mg once daily at
+CrCl 30-49 mL/min, otherwise 20 mg). Random effects are drawn in base R from the
+model's own `$omega` and passed as data columns, so the cohort is identical on
+every machine.
+
+```{r cohort}
+set.seed(20140801)
+n_sub <- 200 # one arm; validation cohorts are capped at 200 per arm
+
+cohort <- tibble::tibble(
+  id = seq_len(n_sub),
+  AGE = pmax(40, rnorm(n_sub, 65, 9.5)),
+  LBM = pmax(35, rnorm(n_sub, 57.5, 9.9)),
+  CREAT = pmax(0.4, rnorm(n_sub, 1.09, 0.29)),
+  CRCL = pmax(20, rnorm(n_sub, 76, 24))
+) |>
+  dplyr::mutate(dose = ifelse(CRCL < 50, 15, 20))
+
+omega <- ui$omega
+eta <- matrix(rnorm(n_sub * nrow(omega)), n_sub) %*% chol(omega)
+colnames(eta) <- rownames(omega)
+eta <- tibble::as_tibble(eta) |> dplyr::mutate(id = cohort$id)
+
+stopifnot(
+  all(c("etalcl", "etalvc", "etalrbase_PT", "etaexp_PT") %in% colnames(omega)),
+  abs(mean(cohort$CRCL) - 76) < 15
+)
+table(cohort$dose)
+```
+
+# Simulation
+
+Ten days of once-daily dosing reach steady state (typical half-life
+`r round(log(2) * 79.7 / 6.10, 1)` h). The final dosing interval is observed
+every 0.25 h.
+
+```{r simulate}
+events <- cohort |>
+  dplyr::group_by(id) |>
+  dplyr::group_modify(\(d, k) {
+    make_events(k$id, d$dose, 10, obs_grid, dplyr::select(d, -dose)) |>
+      dplyr::select(-id)
+  }) |>
+  dplyr::ungroup() |>
+  dplyr::relocate(id, time, evid, amt, cmt) |>
+  as.data.frame()
+
+# Covariate-only solve (all etas zero) and individual solve (etas as data
+# columns override the zero etas under omega = NA).
+sim_cov <- rxode2::rxSolve(
+  ui, events,
+  omega = NA, sigma = NA, returnType = "data.frame"
+)
+sim_ind <- rxode2::rxSolve(
+  ui, dplyr::left_join(events, eta, by = "id"),
+  omega = NA, sigma = NA, returnType = "data.frame"
+)
+
+stopifnot(
+  nrow(sim_ind) == n_sub * length(obs_grid),
+  !anyNA(sim_ind$Cc), !anyNA(sim_ind$PT), !anyNA(sim_ind$PiCT),
+  !anyNA(sim_ind$FXa), all(sim_ind$Cc >= 0),
+  # the eta columns really were applied: individual CL/F differs from the
+  # covariate-only CL/F for essentially every subject
+  mean(abs(sim_ind$cl / sim_cov$cl - 1) > 1e-6) > 0.99
+)
+```
+
+# Replicate published figures
+
+```{r fig-profiles, fig.width = 7, fig.height = 5, fig.cap = "Simulated steady-state profiles over one dosing interval in the atrial fibrillation cohort (median and 5th-95th percentiles, individual predictions): rivaroxaban concentration and the three pharmacodynamic outputs. The concentration and PT/PiCT panels correspond to the predicted profiles of Figure 3 of Girgis 2014; the factor Xa activity panel shows the inhibitory relationship of Figure 1F."}
+sim_ind |>
+  dplyr::mutate(tad = time - t_last) |>
+  tidyr::pivot_longer(c(Cc, PT, PiCT, FXa), names_to = "endpoint") |>
+  dplyr::mutate(endpoint = factor(
+    dplyr::recode(
+      endpoint,
+      Cc = "Rivaroxaban (ug/L)", PT = "Prothrombin time (s)",
+      PiCT = "PiCT (s)", FXa = "Factor Xa activity (%)"
+    ),
+    levels = c("Rivaroxaban (ug/L)", "Prothrombin time (s)", "PiCT (s)", "Factor Xa activity (%)")
+  )) |>
+  dplyr::group_by(endpoint, tad) |>
+  dplyr::summarise(
+    lo = quantile(value, 0.05), med = median(value),
+    hi = quantile(value, 0.95), .groups = "drop"
+  ) |>
+  ggplot(aes(tad, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Time after dose (h)", y = NULL) +
+  theme_bw()
+```
+
+```{r fig-conc-response, fig.width = 7, fig.height = 3, fig.cap = "Simulated concentration-response relationships (individual predictions, error-free), replicating the near-linear PT and PiCT relationships of Figures 1D and 1E and the inhibitory factor Xa relationship of Figure 1F of Girgis 2014."}
+sim_cov |>
+  tidyr::pivot_longer(c(PT, PiCT, FXa), names_to = "endpoint") |>
+  dplyr::mutate(endpoint = factor(
+    dplyr::recode(
+      endpoint, PT = "Prothrombin time (s)", PiCT = "PiCT (s)",
+      FXa = "Factor Xa activity (%)"
+    ),
+    levels = c("Prothrombin time (s)", "PiCT (s)", "Factor Xa activity (%)")
+  )) |>
+  ggplot(aes(Cc, value)) +
+  geom_point(alpha = 0.2, size = 0.6) +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Rivaroxaban concentration (ug/L)", y = NULL) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+The covariate-only steady-state exposures (all random effects zero) for the
+20 mg normal/mild-renal subgroup are compared against the geometric-mean Cmax
+and AUC0-24 the paper reports for that subgroup (Cmax 249 ug/L,
+AUC0-24 3164 ug*h/L; Discussion p. 924). A defensive time-zero record is added
+so PKNCA computes the interval from the start of the dose.
+
+```{r pknca}
+nca_conc <- sim_cov |>
+  dplyr::left_join(dplyr::select(cohort, id, dose), by = "id") |>
+  dplyr::filter(dose == 20) |>
+  dplyr::mutate(
+    nca_time = time - t_last,
+    treatment = "AF, 20 mg o.d. (CrCl >= 50)"
+  ) |>
+  dplyr::select(id, treatment, nca_time, Cc) |>
+  dplyr::filter(!is.na(Cc))
+
+nca_dose <- cohort |>
+  dplyr::filter(dose == 20) |>
+  dplyr::transmute(id, treatment = "AF, 20 mg o.d. (CrCl >= 50)", nca_time = 0, dose)
+
+conc_obj <- PKNCA::PKNCAconc(
+  as.data.frame(nca_conc), Cc ~ nca_time | treatment + id,
+  concu = "ug/L", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  as.data.frame(nca_dose), dose ~ nca_time | treatment + id,
+  doseu = "mg"
+)
+intervals <- data.frame(
+  start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE, ctrough = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tbl <- as.data.frame(nca_res$result)
+stopifnot(
+  all(c("cmax", "auclast", "ctrough") %in% nca_tbl$PPTESTCD),
+  !anyNA(nca_tbl$PPORRES[nca_tbl$PPTESTCD %in% c("cmax", "auclast", "ctrough")])
+)
+```
+
+```{r nca-comparison}
+reference <- data.frame(
+  treatment = "AF, 20 mg o.d. (CrCl >= 50)",
+  auclast = 3164, cmax = 249
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  nca_tbl |> dplyr::filter(PPTESTCD %in% c("auclast", "cmax")),
+  reference,
+  by = "treatment",
+  units = c(auclast = "ug*h/L", cmax = "ug/L")
+)
+knitr::kable(cmp, caption = "Median covariate-only steady-state exposure in the 20 mg normal/mild-renal atrial fibrillation subgroup: simulated vs the geometric means reported on p. 924. AUC0-24 is PKNCA auclast over the 0-24 h interval.")
+attr(cmp, "footnote")
+
+sim_med <- nca_tbl |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax")) |>
+  dplyr::summarise(med = median(PPORRES), .by = PPTESTCD)
+pct <- with(sim_med, med[match(c("auclast", "cmax"), PPTESTCD)]) / c(3164, 249) - 1
+round(100 * pct, 1)
+# Centre of the distribution only (assertion style for cohorts): a wrong CL/F,
+# V/F or unit factor moves these by tens of percent.
+stopifnot(all(abs(pct) < 0.15))
+```
+
+# Assumptions and deviations
+
+* **Table 2 vs Table 2 footnote.** The paper's Table 2 footnote prints the
+  *original DVT* CL/F and V/F equations (CL/F = 7.16, V/F = 68.69, LBM centred
+  at 56.62 kg). The packaged model uses the re-estimated **AF** values from the
+  Table 2 body cells (CL/F 6.10, V/F 79.7) with the AF example-column centring
+  values age 65, serum creatinine 1.05 mg/dL and lean body mass 56 kg. The DVT
+  footnote equation and its 56.62 kg centre are not used.
+* **Table 3 vs Table 3 footnote.** The Table 3 body cells print the AF
+  CrCl-on-baseline coefficients without a minus sign (0.000192 for PT,
+  0.0016 for PiCT) and the slopes to two significant figures (0.043, 0.096). The
+  Table 3 footnote AF equations instead print minus signs
+  (`1 - 0.000192 * (CrCl - 76)`, `1 - 0.0016 * (CrCl - 76)`) and the slopes to
+  three figures (0.0426, 0.0954). The footnote equations are used: their minus
+  signs match the DVT and ACS rows and the p. 924 prose, which states PT and
+  PiCT vary about 8.5% and 6.1% across the CrCl range at 250 ug/L (reproduced
+  by the minus sign; the plus sign gives only ~6.0% and ~2%), and the slopes
+  carry an extra significant digit.
+* **PD exponent IIV acts on the whole exponent.** Table 3 lists the exponent
+  IIV (4.42% PT, 5.56% PiCT) indented under the exponent-decline rate `n`. It is
+  applied here to the full concentration exponent, `(1 - n_eff * Cc) * exp(eta)`,
+  matching the upstream Mueck/Xu NONMEM parameterisation and reproducing the
+  5th-95th percentile spread of Figures 1D and 1E; applied literally to `n` it
+  would shift the exponent by less than 0.002 and give visibly narrower upper
+  percentiles. The two etas (`etaexp_PT`, `etaexp_PiCT`) are declared as
+  `paper_specific_etas` because they multiply an exponent expression rather than
+  a single `ini()` parameter.
+* **Factor Xa age effect unreported.** The Results state that age had a moderate
+  effect on the factor Xa baseline (factor Xa activity "varied approximately
+  30% for the age range"), but no numeric coefficient, functional form or
+  reference age is given anywhere in the paper. The age-on-E0 coefficient
+  `e_age_rbase_FXa` is therefore held at `fixed(0)`, so the packaged factor Xa
+  model carries no age effect; the remaining factor Xa parameters (E0 104% with
+  16.61% IIV, Emax 1.07, EC50 760 ug/L with 5.97% IIV, 10.05% proportional
+  residual) are the published values. The missing coefficient is recorded for
+  author correspondence.
+* **IIV reported as % CV.** All interindividual variabilities are reported as
+  % CV and converted to log-normal variances as `omega^2 = log(1 + CV^2)`. PK
+  and the three PD endpoints were fitted separately, so all random effects are
+  independent (no cross-endpoint covariance block).
+* **Serum creatinine vs creatinine clearance.** The PK model uses baseline serum
+  creatinine (the paper's "SCrE"); the PD models use Cockcroft-Gault creatinine
+  clearance. They are two distinct covariate columns. In the virtual cohort both
+  are drawn from their reported marginal distributions rather than derived from
+  one another, so the cohort does not enforce the physiological correlation
+  between them; this affects only the width of the simulated cohort, not the
+  typical-value gates.
+* **Factor Xa activity (FXa) vs anti-factor-Xa activity (antiFXa).** The FXa
+  output here is the chromogenic *residual* factor Xa activity expressed as a
+  percentage of control plasma (DiaPharma Factor X kit), which starts near 104%
+  and **falls** with drug. It is not the anti-factor-Xa activity assay (IU/mL or
+  ng/mL) used elsewhere, which **rises** with drug because it measures the
+  drug's inhibitory capacity against a rivaroxaban standard.
+```
