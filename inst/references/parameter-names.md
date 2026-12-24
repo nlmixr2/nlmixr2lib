@@ -2326,13 +2326,13 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Chan_2021_pregabalin_lsr28.R` (`rmax_lsr28` = -0.924, common to children and adults, with population-specific intercepts 0.110 (adults) and -0.409 (children)).
 - **Notes:** Do not use `emax` here. Because the level is shared while the intercepts differ, the implied increment `int - rmax_lsr28` is 1.034 for adults and 0.515 for children; encoding the paper's value as an increment would give both populations the same drug effect, which is not the fitted model.
 
-### lrmin_alt, lrmin_ast, lrmin_egfr (**canonical log-transformed asymptotic plateau level of a declining PD output**)
+### lrmin_alt, lrmin_ast, lrmin_egfr, lrmin_hr (**canonical log-transformed asymptotic plateau level of a declining PD output**)
 - **Type:** paper-named-param
 - **Role:** Log-transformed level that a DECLINING PD endpoint approaches as time goes to infinity, in the endpoint's own clinical units -- the floor counterpart of the `lrmax_<output>` ceiling. It is an asymptotic PLATEAU, not the pre-treatment value: in a decline-to-asymptote model `y(t) = rmin + amplitude * g(t)` with `g(0) = 1` and `g(Inf) = 0`, the pre-treatment value is `rmin + amplitude`. Inside `model()` the bare names are `rmin_alt`, `rmin_ast` (or a bare `rmin` when the file has one output); the per-output suffix follows the `lrmax_<output>` precedent.
 - **Source aliases:**
   - `eGFRstable` -- Kosinski 2023 Table 2 (the value the long-term eGFR trajectory decays to).
   - `Baseline` -- Tran 2026 Table 2 label for the term outside the Weibull exponential. Despite the label it is the asymptote: the pre-treatment arm means are Baseline + A = 73.0 U/L (ALT) and 45.7 U/L (AST), and the plateaus are 33.9 and 29.6 U/L.
-- **Example models:** `Tran_2026_pioglitazone_alt_mbma.R` (`rmin_alt` = 33.9 U/L), `Tran_2026_pioglitazone_ast_mbma.R` (`rmin_ast` = 29.6 U/L), each with the Weibull amplitude `lwamp_<output>`; `Kosinski_2023_kidneyTransplant_egfr.R` (`rmin_egfr` = 8.85 mL/min/1.73 m^2, the paper's `eGFRstable`, with the exponential amplitude `lamp_decline_egfr`).
+- **Example models:** `Tran_2026_pioglitazone_alt_mbma.R` (`rmin_alt` = 33.9 U/L), `Tran_2026_pioglitazone_ast_mbma.R` (`rmin_ast` = 29.6 U/L), each with the Weibull amplitude `lwamp_<output>`; `Kosinski_2023_kidneyTransplant_egfr.R` (`rmin_egfr` = 8.85 mL/min/1.73 m^2, the paper's `eGFRstable`, with the exponential amplitude `lamp_decline_egfr`); `Vongjarudech_2025_bedaquiline_hr.R` (`rmin_hr` = 73.1 beats/min, the paper's 'Recovered HR', which heart rate approaches from the pre-treatment `rbase` = 78.2 beats/min as tuberculosis resolves, with `k_recovery_hr`).
 - **Notes:** Do not use `lrbase` for this quantity even when the source calls it "Baseline": `lrbase` is the pre-treatment level, and the two differ by the whole amplitude of the decline (39.1 U/L for the founding ALT model). Register additional `lrmin_<output>` members as new endpoints appear rather than reusing an existing one.
 
 ### lwamp_alt, lwamp_ast (**canonical log-transformed amplitude of a Weibull decline to a plateau**)
@@ -2504,7 +2504,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Role:** Acrophase (time units; the time at which harmonic `<n>` peaks, measured on the model's own time axis) of harmonic `<n>` of a multi-harmonic cosine rhythm, paired with the amplitude `<param>_circ_famp<n>`. Numbered members of the `tacro` family for a rhythm with more than one harmonic.
 - **Source aliases:**
   - `Tpeak`, `Tpeak2` / `Acrophase1`, `Acrophase2` -- Carreno 2025 Supplementary Equation 1 and Table 2 (5.77 h and 21.7 h).
-- **Example models:** `Carreno_2025_linerixibat.R` (founding example).
+- **Example models:** `Carreno_2025_linerixibat.R` (founding example); `Vongjarudech_2025_bedaquiline_hr.R` (24-h and 12-h heart-rate harmonics peaking at clock times 15.7 h and 10.1 h, paired with the ABSOLUTE amplitudes `lamp1` / `lamp2` in beats/min, the numbered form of `lamp`, which share one Box-Cox eta `etalamp1` with shape `boxcox_lamp1`; the time origin there is clock time, `TCLOCK`).
 - **Notes:** Carried on the linear scale because the source estimates them untransformed; use `ltacro<n>` if a future paper estimates them on the log scale. An acrophase longer than its harmonic's period, such as Carreno 2025's 21.7 h on a 12-h harmonic, is equivalent to the acrophase modulo the period; keep the printed value so it matches the source table. The time origin is the model's time axis (for Carreno 2025, time after the first dose), not clock time, unless the model says otherwise.
 
 ### e_rbase_kin_circ_famp1 (**canonical linear effect of the individual baseline on a circadian fractional amplitude**)
@@ -3940,6 +3940,14 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
   - `ka`, `ke` -- Kosinski 2023 Table 1 and Table 2 ('rate of exponential growth and decay').
 - **Example models:** `Kosinski_2023_kidneyTransplant_egfr.R` (founding example; `k_recovery_egfr` = 44.7 1/year, a recovery half-life of about 6 days for a deceased-donor graft; `k_decline_egfr` = 0.0034 1/year).
 - **Notes:** Spelled-out stems, as for `lk_recovery_te` / `lk_suppression_te`. The source's `ka` / `ke` are NOT absorption and elimination rate constants -- nothing is dosed -- so `lka` / `lkel` would mislead. Distinct from `lkrec` / `lthalfrec` (recovery of an effect-compartment or indirect-response pool). For another endpoint, swap the output suffix.
+
+### lk_recovery_hr, k_recovery_hr (**canonical rate constant for disease-driven recovery of heart rate**)
+- **Type:** paper-named-param
+- **Role:** First-order rate constant (1 / time) at which heart rate falls from its pre-treatment level `rbase` toward the recovered level `rmin_hr` as the disease resolves on treatment: `hr(t) = rmin_hr + (rbase - rmin_hr) * exp(-k_recovery_hr * t)`, with `t` the time since the start of treatment. Log-transformed `ini()` primary is `lk_recovery_hr`.
+- **Source aliases:**
+  - `Tprog` -- Vongjarudech 2025 Eq. 2 and Table 2, printed as the half-life of the recovery (7.74 weeks); `k_recovery_hr = log(2) / Tprog`. Supplement S3 `KPROG = LOG(2)/TPROG`.
+- **Example models:** `Vongjarudech_2025_bedaquiline_hr.R` (founding example; Tprog = 7.74 weeks, written `lk_recovery_hr <- log(log(2) / (7.74 * 168))` in 1/h).
+- **Notes:** The heart-rate member of the `lk_recovery_<output>` family of `lk_recovery_te` and `lk_recovery_egfr`. The source estimated a half-life with no random effect, which the `lcl_exp_thalf` ruling allows to be carried as the rate; keep the printed half-life visible in the `ini()` expression so the source value can be read off. Not a drug effect: the decline is the tachycardia of active tuberculosis resolving, and the same model applies to the placebo arm.
 
 ### lkin_stomach_deep, lkout_stomach_deep, kin_stomach_deep, kout_stomach_deep (**canonical stomach deep-pool exchange rate constants**)
 - **Type:** paper-named-param
