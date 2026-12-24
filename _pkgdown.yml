@@ -1596,6 +1596,8 @@ navbar:
         href: articles/Kosinsky_2022_camostat.html
       - text: "Camptothecin (Schmidt 2020)"
         href: articles/Schmidt_2020_camptothecin.html
+      - text: "Canagliflozin (Demin 2014)"
+        href: articles/Demin_2014_sglt2_inhibitors.html
       - text: "Canagliflozin (Goeyvaerts 2026)"
         href: articles/Goeyvaerts_2026_canagliflozin.html
       - text: "Canagliflozin mbma (Yao 2023)"
@@ -2526,6 +2528,8 @@ navbar:
         href: articles/Xiao_2018_danofloxacin_rabbit.html
       - text: "Danoprevir (Canini 2015)"
         href: articles/Canini_2015_danoprevir.html
+      - text: "Dapagliflozin (Demin 2014)"
+        href: articles/Demin_2014_sglt2_inhibitors.html
       - text: "Dapagliflozin (Kobuchi 2025)"
         href: articles/Kobuchi_2025_dapagliflozin.html
       - text: "Dapagliflozin (Sokolov 2023)"
@@ -3406,6 +3410,8 @@ navbar:
         href: articles/Assmus_2022_emodepside.html
       - text: "Empagliflozin (Baron 2016)"
         href: articles/Baron_2016_empagliflozin.html
+      - text: "Empagliflozin (Demin 2014)"
+        href: articles/Demin_2014_sglt2_inhibitors.html
       - text: "Empagliflozin (Fayette 2023)"
         href: articles/Fayette_2023_empagliflozin.html
       - text: "Empagliflozin (Jiang 2024)"
@@ -5168,6 +5174,8 @@ navbar:
         href: articles/Hu_2024_nivolumab_ipilimumab_pediatric.html
       - text: "Ipilimumab (Sanghavi 2020)"
         href: articles/Sanghavi_2020_ipilimumab.html
+      - text: "Ipragliflozin (Demin 2014)"
+        href: articles/Demin_2014_sglt2_inhibitors.html
       - text: "Ipragliflozin (Saito 2019)"
         href: articles/Saito_2019_ipragliflozin.html
       - text: "Ipragliflozin uge (Saito 2019)"
@@ -10366,6 +10374,8 @@ navbar:
         href: articles/Menon_2025_tofacitinib.html
       - text: "Tofacitinib hb decrease (Menon 2025)"
         href: articles/Menon_2025_tofacitinib.html
+      - text: "Tofogliflozin (Demin 2014)"
+        href: articles/Demin_2014_sglt2_inhibitors.html
       - text: "Tolcapone fluctuators (Jorga 2000)"
         href: articles/Jorga_2000_tolcapone.html
       - text: "Tolcapone nonfluctuators (Jorga 2000)"
@@ -12217,6 +12227,7 @@ articles:
   - articles/DelFrari_2018_propranolol
   - articles/Delattre_2010_amikacin
   - articles/Delor_2013_alzheimer
+  - articles/Demin_2014_sglt2_inhibitors
   - articles/Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp
   - articles/Deng_2024_magnesiumSulfate
   - articles/Denti_2010_glucoseMinimal
