@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jayachandran 2026 rifapentine and desacetyl rifapentine in plasma and breast milk ([doi:10.1002/cpt.70479](https://doi.org/10.1002/cpt.70479)) -- pregnant and postpartum women with latent tuberculosis infection, with or without HIV.
+- Add Jayachandran 2026 rifapentine and desacetyl rifapentine in plasma and breast milk ([doi:10.1002/cpt.70479](https://doi.org/10.1002/cpt.70479)) -- pregnant and postpartum women with latent tuberculosis infection, with or without HIV (ratifies the HIV x pregnancy-status stratum levels `hiv_neg_antepartum`, `hiv_neg_postpartum`, `hiv_pos_antepartum` and `hiv_pos_postpartum`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

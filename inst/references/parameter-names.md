@@ -176,6 +176,7 @@ Level vocabulary per stratifier:
 | assay or matrix | `elisa`, `eclia`, `lcms`, `immuno`, `ria`, `cmia`, `emit`, `dbs` | entry below |
 | sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
 | time window after dose | `early`, `late` | entry below |
+| HIV x pregnancy status | `hiv_neg_antepartum`, `hiv_neg_postpartum`, `hiv_pos_antepartum`, `hiv_pos_postpartum` | entry below (`HIV_POS` and `PREG`) |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
 
 A level derived from a covariate family is the lower-cased remainder of the
@@ -253,6 +254,13 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Source aliases:** `TAD <= x h` / `TAD > x h`; `TFDS < 5 h`.
 - **Example models:** `Bukkems_2021_raltegravir.R`, `Vong_2021_tofacitinib.R`, `Xie_2019_tofacitinib.R` (`propSd_Cc_early` / `propSd_Cc_late`), `Chang_2024_tofacitinib.R` (`expSd_Cc_early` / `expSd_Cc_late`), `Lalovic_2020_lemborexant.R` and `Ou_2021_zanubrutinib.R` (proportional and additive), `Morcos_2023_copanlisib.R` (`expSd_Cc_early` for the first 20 min of an infusion beside `expSd_Cc_phase12` / `expSd_Cc_phase3`).
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
+
+### hiv_neg_antepartum, hiv_neg_postpartum, hiv_pos_antepartum, hiv_pos_postpartum (**HIV x pregnancy-status stratum levels**)
+- **Type:** stratum-level (HIV x pregnancy status)
+- **Role:** Subgroup of a parameter estimated once per cell of HIV status (`HIV_POS` = 1 / 0) crossed with pregnancy status (`PREG` = 1 antepartum, 0 postpartum), where the cell values are not factorial (no shared HIV or postpartum ratio), so they cannot be written as two independent effects.
+- **Source aliases:** `HIV-uninfected, antepartum`, `HIV-infected, postpartum`; `AP` / `PP`.
+- **Example models:** `Jayachandran_2026_rifapentine.R` (`lcl_hiv_neg_antepartum`, `lcl_hiv_neg_postpartum`, `lcl_hiv_pos_antepartum`, `lcl_hiv_pos_postpartum`).
+- **Notes:** Ratified 2026-12-24 as one composite stratifier, not two separately parsed ones. `hiv_pos` / `hiv_neg` mirror `ada_pos` / `ada_neg`; `antepartum` / `postpartum` are spelled out. A parameter estimated by HIV status alone or by pregnancy status alone is a new stratifier and needs its own ruling.
 
 ---
 
