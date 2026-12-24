@@ -7080,6 +7080,8 @@ navbar:
         href: articles/OlssonGisleskog_2021_nicotine.html
       - text: "Nicotine human pbpk (Porchet 1987)"
         href: articles/Porchet_1987_nicotine_pbpk.html
+      - text: "Nicotine human pbpk (Yamazaki 2010)"
+        href: articles/Yamazaki_2010_nicotine_pbpk.html
       - text: "Nicotine inhaler (OlssonGisleskog 2021)"
         href: articles/OlssonGisleskog_2021_nicotine.html
       - text: "Nicotine iv (OlssonGisleskog 2021)"
@@ -7098,6 +7100,8 @@ navbar:
         href: articles/Salehi_2025_nicotine_pbpk.html
       - text: "Nicotine rabbit pbpk (Porchet 1987)"
         href: articles/Porchet_1987_nicotine_pbpk.html
+      - text: "Nicotine rat pbpk (Yamazaki 2010)"
+        href: articles/Yamazaki_2010_nicotine_pbpk.html
       - text: "Nicotine transdermal (OlssonGisleskog 2021)"
         href: articles/OlssonGisleskog_2021_nicotine.html
       - text: "NicotinicAcid lean rat (Andersson 2017)"
@@ -14950,6 +14954,7 @@ articles:
   - articles/Yamamoto_2017b_cns_distribution
   - articles/Yamamoto_2023_tominersen
   - articles/Yamazaki_2008_crizotinib_mouse
+  - articles/Yamazaki_2010_nicotine_pbpk
   - articles/Yan_2017_cyadox
   - articles/Yan_2019_benralizumab
   - articles/Yan_2022_inebilizumab
