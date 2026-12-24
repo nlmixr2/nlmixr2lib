@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Pfister 2003 efavirenz, indinavir and nelfinavir PK and efavirenz virological-failure Cox model ([doi:10.1128/aac.47.1.130-137.2003](https://doi.org/10.1128/aac.47.1.130-137.2003)) -- protease-inhibitor-experienced adults with HIV-1 infection (AACTG 398).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

@@ -3294,6 +3294,8 @@ navbar:
         href: articles/Mukonzo_2009_efavirenz.html
       - text: "Efavirenz (Olagunju 2018)"
         href: articles/Olagunju_2018_efavirenz.html
+      - text: "Efavirenz (Pfister 2003)"
+        href: articles/Pfister_2003_efavirenz_nelfinavir_indinavir.html
       - text: "Efavirenz (Robarge 2017)"
         href: articles/Robarge_2017_efavirenz.html
       - text: "Efavirenz (Salem 2014)"
@@ -3318,6 +3320,8 @@ navbar:
         href: articles/Sanche_2017_hiv_virological_failure.html
       - text: "Efavirenz tenofovir emtricitabine qsp tauleap (Sanche 2017)"
         href: articles/Sanche_2017_hiv_virological_failure.html
+      - text: "Efavirenz virological failure (Pfister 2003)"
+        href: articles/Pfister_2003_efavirenz_nelfinavir_indinavir.html
       - text: "Efineptakin alfa (Jeon 2025)"
         href: articles/Jeon_2025_efineptakin_alfa.html
       - text: "Efineptakin alfa (Park 2025)"
@@ -5020,6 +5024,8 @@ navbar:
         href: articles/Csajka_2004_indinavir.html
       - text: "Indinavir (Kappelhoff 2005)"
         href: articles/Kappelhoff_2005_indinavir.html
+      - text: "Indinavir (Pfister 2003)"
+        href: articles/Pfister_2003_efavirenz_nelfinavir_indinavir.html
       - text: "Indisulam (Keizer 2015)"
         href: articles/Keizer_2015_indisulam.html
       - text: "IndocyanineGreen pbpk (Koller 2021)"
@@ -6984,6 +6990,8 @@ navbar:
         href: articles/Hirt_2006_nelfinavir.html
       - text: "Nelfinavir (Hirt 2007)"
         href: articles/Hirt_2007_nelfinavir.html
+      - text: "Nelfinavir (Pfister 2003)"
+        href: articles/Pfister_2003_efavirenz_nelfinavir_indinavir.html
       - text: "Nemolizumab (Takechi 2025)"
         href: articles/Takechi_2025_nemolizumab.html
       - text: "Nemolizumab mbma iga (Takechi 2025)"
@@ -13932,6 +13940,7 @@ articles:
   - articles/Petrov_2024_romiplostim
   - articles/Pettersen_2009_pantoprazole
   - articles/Pfaffendorf_2026_fosmidomycin_clindamycin
+  - articles/Pfister_2003_efavirenz_nelfinavir_indinavir
   - articles/Phee_2019_colistin_fusidicAcid
   - articles/Philippe_2015_cyclosporine
   - articles/PichardoAlmarza_2017_simvastatin_qsp
