@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Li 2025 subcutaneous protein C concentrate ([doi:10.1055/a-2731-5372](https://doi.org/10.1055/a-2731-5372)) -- neonates to adults with severe congenital protein C deficiency.
+- Add Hutchinson 2025 eciskafusp alfa (PD1-IL2v) cis-binding / TMDD / PK QSP model ([doi:10.1002/psp4.70112](https://doi.org/10.1002/psp4.70112)) -- adults with advanced solid tumours (checkpoint-inhibitor-naive).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

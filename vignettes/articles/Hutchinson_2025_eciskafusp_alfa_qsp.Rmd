@@ -1,0 +1,300 @@
+---
+title: "Eciskafusp alfa (PD1-IL2v) cis-binding QSP (Hutchinson 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Eciskafusp alfa (PD1-IL2v) cis-binding QSP (Hutchinson 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r model}
+modelName <- "Hutchinson_2025_eciskafusp_alfa_qsp"
+ui <- rxode2::rxode(readModelDb(modelName))
+mod <- readModelDb(modelName)
+```
+
+# Model and source
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.1002/psp4.70112>
+* Supplement (Data S1: full ODE system Eqs. 1-28, Table S1 variables, Table S2
+  parameters): distributed with the article (`psp470112-sup-0001-Supinfo.pdf`).
+
+Eciskafusp alfa (PD1-IL2v) is an immunocytokine: a bivalent anti-PD-1 antibody
+fused to an engineered IL-2 variant (IL-2v) that binds the IL-2Rbg receptor but
+not the IL-2Ra chain. The design goal is *cis*-binding -- one molecule engaging
+the IL-2Rbg receptor **and** at least one PD-1 receptor on the same cell at the
+same time -- which anchors IL-2v delivery to PD-1-high CD8 T cells while sparing
+CD25-driven regulatory T cell stimulation.
+
+Hutchinson et al. build a geometrically-driven multivalent binding model
+(after Kaufman and Jain's avidity theory), couple it to IL-2Rbg
+target-mediated drug disposition (TMDD) and a one-compartment plasma PK, and
+extend it with a tumour compartment. The central prediction is that *cis*-binding
+is **bell-shaped** in dose: too little drug leaves receptors unoccupied, but too
+much drives monovalent binding (to PD-1 **or** IL-2R, not both), so the fraction
+of receptors held in a *cis*-complex falls at high concentration. This implies a
+maximum *as well as* a minimum pharmacologically active dose.
+
+The packaged model is the fully specified checkpoint-inhibitor-**naive** model
+(Data S1 Eqs. 1-28, Table S2). The prior-nivolumab (CPI-experienced) extension
+of Data S1 section 2.3 is **not** packaged: the paper lists five nivolumab rate
+constants but does not report the nivolumab ODEs, its central volume, the
+tumour-transfer scaling, or the internalization rules, so that layer cannot be
+reproduced from the sources without borrowing a structural volume from another
+paper.
+
+Nothing in `ini()` is estimated with reported uncertainty: `konP`, `konI` and
+the avidity constant `Av` were fitted to in-vitro receptor-occupancy data,
+`Vblood` and `kel` to Phase I clinical PK, and the remaining 20 parameters are
+fixed from literature / SPR / in-house data / protocol / assumption. The paper
+published no inter-individual variances or residual error, so this is the
+deterministic typical-value model (no etas, no error model).
+
+# Molar units and the molecular-weight overlay
+
+The model is written entirely in the paper's own molar units: every ODE state
+is a concentration in nM, doses enter in nmol, and time is in hours. The paper's
+figures, however, plot plasma concentration in ug/mL and dose in mg. Converting
+between the two needs the molecular weight of eciskafusp alfa, which **is not
+printed anywhere in the paper or supplement**. Eciskafusp alfa is an
+IgG1-IL2v fusion; a value of ~160 kDa reproduces the Figure 3C 10 mg plasma
+peak and the Figure 5D/E dose-AUC curves to within a few percent, and is used
+here **only** for the figure overlays below -- it is not part of the model
+file. This assumption is recorded in *Assumptions and deviations*.
+
+```{r mw}
+MW_kDa <- 160 # unprinted; see Assumptions and deviations
+mg_to_nmol <- function(mg) mg / MW_kDa * 1000 # 1 mg = 6.25 nmol at 160 kDa
+nM_to_ugml <- function(nM) nM * MW_kDa / 1000 # 1 nM = 0.16 ug/mL at 160 kDa
+```
+
+# Population
+
+Pharmacokinetic data from the 30 patients of Part One (single-agent dose
+escalation) of the Phase I study NCT04303858 in advanced / metastatic solid
+tumours were used to estimate `Vblood` and `kel` in Monolix 2023R1 (SAEM). The
+binding parameters (`konP`, `konI`, `Av`) were estimated from in-vitro
+receptor-occupancy assays on fresh and 3-day-activated human CD4 T cells. No
+animal data were used.
+
+```{r population}
+pop <- ui$population
+tibble::tibble(Field = names(pop), Value = vapply(pop, as.character, character(1)))
+```
+
+# Source trace
+
+Every model equation and `ini()` parameter traces to a specific location in the
+article or its Data S1 supplement.
+
+```{r source-trace, echo = FALSE}
+knitr::kable(tibble::tribble(
+  ~Component, ~`Source location`,
+  "Multivalent binding reactions (Ab + RP/RI and secondary/tertiary events)", "Data S1 Eqs. 2-8",
+  "Avidity geometric factor A (Eq. 9); effective on-rates konPeffP/konIeffP/konPeffI (Eqs. 10-12)", "Data S1 Eqs. 9-12",
+  "T-cell binding ODEs (8 species)", "Data S1 Eqs. 13-20",
+  "PK + IL-2R TMDD (elimination, turnover, recycling, internalization)", "Data S1 Eqs. 21-26",
+  "Tumour uptake (blood <-> tumour free-drug exchange)", "Data S1 Eqs. 27-28",
+  "cis-binding definition Xcis and occupancy ROcis", "Main text Eqs. 3-4",
+  "konP, konI, Av (fitted, in-vitro)", "Table S2",
+  "Vblood, kel (fitted, clinical)", "Table S2 + main text Results",
+  "koffP, koffI (SPR); rcell, rpp, rpi (geometry)", "Table S2",
+  "Receptor counts per cell; cell densities Nblood/Ntum", "Table S2",
+  "kintI, krecyI, koutI, kintP, krecyP (TMDD); Vtum, kinup, koutup (uptake)", "Table S2 (refs [2],[6]; assumed)"
+))
+```
+
+# Validation 1: drug-free steady state
+
+With no dose, the receptor system must sit at its biological baseline: the
+IL-2R turnover is parameterised as `kinI = koutI * RI(0)`, and PD-1 is
+conserved, so every state should hold constant. This is a deterministic
+identity, so the tolerance is tight.
+
+```{r steady-state}
+ev0 <- rxode2::et(seq(0, 504, by = 6)) # three weeks, no dose
+s0 <- rxode2::rxSolve(mod, ev0, atol = 1e-12, rtol = 1e-10) |> as.data.frame()
+drift <- c(
+  ri_tcell_blood = max(abs(s0$ri_tcell_blood / s0$ri_tcell_blood[1] - 1)),
+  ri_nk_blood = max(abs(s0$ri_nk_blood / s0$ri_nk_blood[1] - 1)),
+  ri_tcell_tumour = max(abs(s0$ri_tcell_tumour / s0$ri_tcell_tumour[1] - 1)),
+  ab_blood = max(s0$ab_blood)
+)
+drift
+stopifnot(drift["ri_tcell_blood"] < 1e-6, drift["ri_nk_blood"] < 1e-6, drift["ab_blood"] == 0)
+```
+
+# Validation 2: PD-1 mass balance
+
+PD-1 receptors are recycled but never synthesised or degraded (`krecyP = 1`),
+so the total PD-1 across all configurations
+(`RP + XP + 2 XP2 + XP1I + 2 XP2I`) must be conserved after a dose. Checked on
+the blood T-cell module after a 1 mg dose.
+
+```{r mass-balance}
+ev1 <- rxode2::et(amt = mg_to_nmol(1), cmt = "ab_blood", time = 0) |>
+  rxode2::et(seq(0, 168, by = 1))
+s1 <- rxode2::rxSolve(mod, ev1, atol = 1e-12, rtol = 1e-10) |> as.data.frame()
+pd1_total <- with(
+  s1,
+  rp_tcell_blood + xp_tcell_blood + 2 * xp2_tcell_blood + xp1i_tcell_blood + 2 * xp2i_tcell_blood
+)
+pd1_rel_range <- max(abs(pd1_total / pd1_total[1] - 1))
+pd1_rel_range
+stopifnot(pd1_rel_range < 1e-5)
+```
+
+# Validation 3: nonlinear plasma PK (Figure 3C)
+
+Three one-week cycles (one dose per cycle, cycle length 168 h) at 0.1, 1 and
+10 mg. The free-drug plasma concentration (`Cc`, nM, overlaid in ug/mL) shows
+strong TMDD at the lowest dose -- the 0.1 mg profile falls below assay
+detection within days, while the 10 mg profile saturates the receptors and
+decays slowly. The 10 mg peak reproduces the ~4 ug/mL value in Figure 3C.
+
+```{r pk-sim}
+doses_mg <- c(0.1, 1, 10)
+pk <- lapply(doses_mg, function(d) {
+  ev <- rxode2::et(amt = mg_to_nmol(d), cmt = "ab_blood", time = c(0, 168, 336)) |>
+    rxode2::et(seq(0, 504, by = 1))
+  rxode2::rxSolve(mod, ev, atol = 1e-12, rtol = 1e-10) |>
+    as.data.frame() |>
+    dplyr::transmute(time_d = time / 24, dose = paste0(d, " mg"), ugml = nM_to_ugml(Cc))
+}) |> dplyr::bind_rows()
+
+peak10 <- max(pk$ugml[pk$dose == "10 mg"])
+peak10
+# Deterministic solve: the 10 mg peak is ~4.2 ug/mL (Figure 3C shows ~4).
+stopifnot(peak10 > 3.5, peak10 < 5)
+
+ggplot(pk, aes(time_d, pmax(ugml, 1e-5), colour = dose)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    title = "Plasma PK over three weekly cycles (replicates Figure 3C)",
+    x = "time (days)", y = "concentration (ug/mL)", colour = "dose"
+  )
+```
+
+# Validation 4: bell-shaped cis-binding in blood (Figure 3D)
+
+Cis-binding receptor occupancy on blood CD8 T cells over the same regimen.
+The headline nonlinearity: 1 mg produces **more** sustained cis-binding than
+10 mg, because at 10 mg the receptors are driven into monovalent binding. The
+peak cis-occupancy is highest at 1 mg -- the bell-shape -- which this
+deterministic solve reproduces exactly.
+
+```{r cis-blood}
+cb <- lapply(doses_mg, function(d) {
+  ev <- rxode2::et(amt = mg_to_nmol(d), cmt = "ab_blood", time = c(0, 168, 336)) |>
+    rxode2::et(seq(0, 504, by = 1))
+  rxode2::rxSolve(mod, ev, atol = 1e-12, rtol = 1e-10) |>
+    as.data.frame() |>
+    dplyr::transmute(time_d = time / 24, dose = paste0(d, " mg"), ROcis = ROcis_blood)
+}) |> dplyr::bind_rows()
+
+peak_by_dose <- cb |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(peak = max(ROcis), .groups = "drop")
+peak_by_dose
+# Bell-shape: the 1 mg peak exceeds both the 0.1 mg and the 10 mg peak.
+p1 <- peak_by_dose$peak[peak_by_dose$dose == "1 mg"]
+p01 <- peak_by_dose$peak[peak_by_dose$dose == "0.1 mg"]
+p10 <- peak_by_dose$peak[peak_by_dose$dose == "10 mg"]
+stopifnot(p1 > p01, p1 > p10)
+
+ggplot(cb, aes(time_d, ROcis, colour = dose)) +
+  geom_line() +
+  labs(
+    title = "Blood CD8 cis-binding occupancy (replicates Figure 3D)",
+    x = "time (days)", y = "cis receptor occupancy (%)", colour = "dose"
+  )
+```
+
+# Validation 5: pharmacological dose window (Figure 5D/E)
+
+The paper's core deliverable: the single-dose area under the *cis*-binding
+occupancy curve as a function of dose, in the tumour (high PD-1 CD8 cells) and
+in circulating blood (low PD-1 CD8 cells). Both are bell-shaped and peak near
+**1 mg**, and the tumour exceeds the blood at every dose -- the PD-1-driven
+tumour-targeting effect. This reproduces Figure 5E (and the CPI-naive curve of
+Figure 5D).
+
+```{r dose-window}
+trapz <- function(x, y) sum(diff(x) * (utils::head(y, -1) + utils::tail(y, -1)) / 2)
+doses_scan <- c(0.1, 0.3, 1, 3, 10, 30, 100, 300, 1000)
+auc <- lapply(doses_scan, function(d) {
+  ev <- rxode2::et(amt = mg_to_nmol(d), cmt = "ab_blood", time = 0) |>
+    rxode2::et(seq(0, 168, by = 0.5))
+  s <- rxode2::rxSolve(mod, ev, atol = 1e-12, rtol = 1e-10) |> as.data.frame()
+  tibble::tibble(
+    dose_mg = d,
+    tumour = trapz(s$time, s$ROcis_tumour),
+    blood = trapz(s$time, s$ROcis_blood)
+  )
+}) |> dplyr::bind_rows()
+auc
+
+# Both curves peak at 1 mg (deterministic), and tumour > blood everywhere.
+stopifnot(
+  auc$dose_mg[which.max(auc$tumour)] == 1,
+  auc$dose_mg[which.max(auc$blood)] == 1,
+  all(auc$tumour > auc$blood)
+)
+
+auc |>
+  tidyr::pivot_longer(c(tumour, blood), names_to = "site", values_to = "AUC") |>
+  ggplot(aes(dose_mg, AUC, colour = site)) +
+  geom_line() +
+  geom_point() +
+  scale_x_log10() +
+  labs(
+    title = "Single-dose cis-binding AUC vs dose (replicates Figure 5E)",
+    x = "dose (mg)", y = "cis-binding AUC (%*h)", colour = "CD8 site"
+  )
+```
+
+# Assumptions and deviations
+
+* **Molecular weight (160 kDa) is not printed in the paper.** The model file is
+  kept entirely in the paper's molar units (nmol doses, nM states) and carries
+  **no** MW constant. The ~160 kDa value is used in this vignette only, to
+  convert mg <-> nmol and nM <-> ug/mL for the figure overlays. It reproduces the
+  Figure 3C 10 mg peak and the Figure 5D/E dose-AUC curves to within a few
+  percent. The exact MW is the subject of an author query.
+* **No inter-individual variability or residual error.** The paper's figures
+  show bands from 100 virtual patients, but the Monolix omega (on `Vblood` and
+  `kel`) and sigma were not reported in the text, Data S1, or any figure panel.
+  Per the operator ruling, no IIV or residual error is fabricated: this is the
+  deterministic typical-value model. The unreported variances are the subject of
+  an author query.
+* **Prior-nivolumab (CPI-experienced) extension not packaged.** Data S1 section
+  2.3 describes competition for PD-1 from recent nivolumab and lists five
+  nivolumab rate constants (Table S2), but omits the nivolumab ODEs, its central
+  volume, the tumour-transfer scaling, and the internalization rules. Those
+  cannot be reconstructed without importing a structural volume from another
+  publication, so only the CPI-naive model is packaged. The CPI-experienced
+  layer is the subject of an author query.
+* **`kel` is carried on the log scale** (`lkel`, back-transformed as
+  `kel <- exp(lkel)`) to satisfy the library's log-transform convention for a
+  fixed-effect elimination rate; the fitted value (0.0197 1/h) is unchanged.
+* **The 7e8 /L in-vitro cell density (`Ninvitro`, Table S2) is not carried.**
+  It parameterises the separate in-vitro binding simulation (Figure 2), not the
+  clinical full model packaged here; the full model uses the blood and tumour
+  cell densities `Nblood` and `Ntum`.
+* **Binding rate-constant time units.** `konP`, `konI`, `koffP`, `koffI` are
+  printed in per-second units (Table S2) while the PK/TMDD rates are per-hour;
+  the model converts the per-second binding rates to per-hour (x3600) inside
+  `model()`, so the whole system integrates in hours.
+```
