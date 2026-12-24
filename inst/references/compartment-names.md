@@ -4077,33 +4077,12 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Chan_2020_fenebrutinib_acr.R` (fenebrutinib; ACR20, ACR50 and ACR70 fitted jointly with a shared placebo Emax time course, a shared AUC-driven Emax drug effect and a Markov term on the previous response); continuous-time Markov form: `Mohamed_2019_upadacitinib_tnfir.R` and `Mohamed_2019_upadacitinib_mtxir.R` (upadacitinib; five-state no-response / ACR20 / ACR50 / ACR70 / dropout Markov chain solved as state-occupancy ODEs, the output summing the occupancy of every state at or above the threshold, so dropouts count as non-responders). Landmark (static) form in psoriatic arthritis: `Dumortier_2025_secukinumab_psa_w16_acr70.R` and `Dumortier_2025_secukinumab_psa_w52_acr70.R` (secukinumab; see `prob_acr20`); `Menon_2025_tofacitinib_acr.R` (tofacitinib in psoriatic arthritis; a four-category ordered-categorical logit model at Month 3 only, so the output does not vary with time), arm-level MBMA form in psoriatic arthritis: `Javidi_2026_psa_acr50_acr70_wk16_mbma.R` and `Javidi_2026_psa_acr50_acr70_wk24_mbma.R` (see `prob_acr50`). Landmark form in psoriatic arthritis also: `Muensterman_2022_upadacitinib_acr70.R` (week-12 Emax logistic in Cavg with hsCRP on Emax), `Suzuki_2020_tofacitinib_acr70.R` (tofacitinib in rheumatoid arthritis; landmark logit-domain Emax model of the randomized dose per administration at Week 12, with a multiplicative Japanese-study effect on Emax, fitted separately for each threshold).
 - **Notes:** A probability, not a measured score; carries a placeholder additive residual because the source likelihood is Bernoulli (or, in the landmark ordered-categorical form, multinomial). The name is not restricted to rheumatoid arthritis: the ACR criteria are also the standard joint endpoint in psoriatic arthritis, and the disease is recorded in each model's `population`. Distinct from the cumulative-probit ACR outputs of `Williams_2016_rituximab_acr.R` and from arm-level MBMA responder percentages.
 
-### prob_jia_acr30 (**canonical landmark JIA-ACR30 responder probability output**)
+### prob_pathologic_response (**canonical pathological-response-at-resection probability output**)
 - **Type:** compartment
-- **Role:** Probability (0..1) that a patient meets the juvenile idiopathic arthritis ACR30 criteria (JIA-ACR30: at least 3 of the 6 JIA core-set variables improved by at least 30% from baseline, with no more than one remaining variable worsened by 30% or more) at a landmark visit, in a landmark logistic exposure-response model. Distinct from `prob_acr20`: the adult ACR criteria use seven components and require improvement in both tender and swollen joint counts, so the two endpoints are not interchangeable even at the same threshold.
-- **Source aliases:** `JIA-ACR30`, `ACR30` (Xu 2026 Table 3, Supplemental Tables S2 and S7).
-- **Example models:** `Xu_2026_sarilumab_jia_acr30.R` (sarilumab in polyarticular-course JIA; logistic regression on ln(week-12 Ctrough) and baseline covariates).
-- **Notes:** A probability, not a measured score; carries a placeholder additive residual because the source likelihood is Bernoulli. Dropouts were counted as non-responders in the founding model. Xu 2026 also applies the JIA-ACR definition to adult RA data for bridging, so the name describes the response criteria, not the age of the patient.
-
-### prob_jia_acr50 (**canonical landmark JIA-ACR50 responder probability output**)
-- **Type:** compartment
-- **Role:** Probability (0..1) that a patient meets the juvenile idiopathic arthritis ACR50 criteria (JIA-ACR50: at least 3 of the 6 JIA core-set variables improved by at least 50% from baseline, with no more than one remaining variable worsened by 30% or more) at a landmark visit, in a landmark logistic exposure-response model. Distinct from `prob_acr50`: the adult ACR criteria use seven components and require improvement in both tender and swollen joint counts, so the two endpoints are not interchangeable even at the same threshold.
-- **Source aliases:** `JIA-ACR50`, `ACR50` (Xu 2026 Table 3, Supplemental Tables S2 and S7).
-- **Example models:** `Xu_2026_sarilumab_jia_acr50.R` (sarilumab in polyarticular-course JIA; logistic regression on ln(week-12 Ctrough) and baseline covariates).
-- **Notes:** A probability, not a measured score; carries a placeholder additive residual because the source likelihood is Bernoulli. Dropouts were counted as non-responders in the founding model. Xu 2026 also applies the JIA-ACR definition to adult RA data for bridging, so the name describes the response criteria, not the age of the patient.
-
-### prob_jia_acr70 (**canonical landmark JIA-ACR70 responder probability output**)
-- **Type:** compartment
-- **Role:** Probability (0..1) that a patient meets the juvenile idiopathic arthritis ACR70 criteria (JIA-ACR70: at least 3 of the 6 JIA core-set variables improved by at least 70% from baseline, with no more than one remaining variable worsened by 30% or more) at a landmark visit, in a landmark logistic exposure-response model. Distinct from `prob_acr70`: the adult ACR criteria use seven components and require improvement in both tender and swollen joint counts, so the two endpoints are not interchangeable even at the same threshold.
-- **Source aliases:** `JIA-ACR70`, `ACR70` (Xu 2026 Table 3, Supplemental Tables S2 and S7).
-- **Example models:** `Xu_2026_sarilumab_jia_acr70.R` (sarilumab in polyarticular-course JIA; logistic regression on ln(week-12 Ctrough) and baseline covariates).
-- **Notes:** A probability, not a measured score; carries a placeholder additive residual because the source likelihood is Bernoulli. Dropouts were counted as non-responders in the founding model. Xu 2026 also applies the JIA-ACR definition to adult RA data for bridging, so the name describes the response criteria, not the age of the patient.
-
-### anccfb (**canonical percentage change from baseline in absolute neutrophil count output**)
-- **Type:** compartment
-- **Role:** Percentage change in absolute neutrophil count from the patient's own pre-treatment value, `100 * (ANC(t) - ANC(0)) / ANC(0)`, used as a neutrophil-lowering safety endpoint (for example of IL-6 receptor blockade). Negative values are decreases. Algebraic output in the founding model (no ODE state).
-- **Source aliases:** `ANC % change from baseline`, `Neutrophils percentage change` (Xu 2026 Table 3 and Supplemental Table S7).
-- **Example models:** `Xu_2026_sarilumab_anc.R` (landmark linear regression at week 12 on baseline ANC, ln(Ctrough), baseline weight and a baseline-ANC x ln(Ctrough) interaction).
-- **Notes:** The `cfb` suffix follows the `crcfb` / `hdlcfb` / `ldlcfb` percent-change precedent. This is a PERCENT change; a model of the absolute ANC uses the `anc` cell-type names instead.
+- **Role:** Probability (0..1) that a patient has a pathological response in the resection specimen after neoadjuvant (pre-operative) therapy, in a static landmark exposure-response logistic model evaluated at surgery. The response definition is the source's: in Zielhuis 2026 (urothelial cancer, NABUCCO) a responder has ypT0/Tis/Ta/T1N0 disease, and a non-responder ypT2 or higher or node-positive disease.
+- **Source aliases:** `PResponse` -- Zielhuis 2026 Equation 3; `PROB` in its control stream.
+- **Example models:** `Zielhuis_2026_ipilimumab_nivolumab_response.R` (founding example; logit linear in the sum of the relative total pre-operative ipilimumab AUC and the relative inverse nivolumab baseline clearance).
+- **Notes:** A probability output in `[0, 1]`, following the `prob_<endpoint>` shape. Distinct from the imaging-based tumour-response outputs `prob_orr_central` / `prob_orr_investigator`: the outcome is read from the surgical specimen once, at resection, not from serial scans. A pathological complete response (ypT0N0) only would be a narrower endpoint and should take its own name.
 
 ### prob_orr_central (**canonical central-assessment overall-response probability output**)
 - **Type:** compartment
@@ -8541,6 +8520,20 @@ K-PD (kinetic-pharmacodynamic) models treat dose as entering a hypothetical body
 - **Source aliases:** `TZB` -- Tosca 2023 abbreviation (`k1,TZB`, `k2,TZB`, `C_TZB`).
 - **Example models:** `Tosca_2023_men1611_trastuzumab_kpl4_mouse.R` (founding example) and its six sibling per-xenograft files `Tosca_2023_men1611_trastuzumab_<line>_mouse.R`.
 - **Notes:** Full INN name (lowercase) per the `sunitinib` / `irinotecan` / `osimertinib` / `sorafenib` precedent for whole co-administered agents; the abbreviation `tzb` is not used. Standalone trastuzumab models (`Tosca_2023_trastuzumab_mouse.R`, `Bruno_2005_trastuzumab.R`, ...) keep bare canonical names because trastuzumab is their sole analyte.
+
+### ipilimumab (**canonical ipilimumab drug-name suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Ipilimumab drug-name suffix for two-drug ipilimumab + nivolumab models, covering its compartments (`central_ipilimumab`, `peripheral1_ipilimumab`, `auc_central_ipilimumab`), parameters (`lcl_ipilimumab`, `lvc_ipilimumab`, `lq_ipilimumab`, `lvp_ipilimumab`, `cl_time_max_ipilimumab`, `lcl_t50_ipilimumab`, `cl_time_hill_ipilimumab`, `etalcl_ipilimumab`, ...), the output `Cc_ipilimumab` and its residual SDs `propSd_ipilimumab` / `addSd_ipilimumab`.
+- **Source aliases:** `IPI` -- Zielhuis 2026 control-stream prefix (`IPI_CL`, `IPI_V1`, `IPICENTRAL`).
+- **Example models:** `Zielhuis_2026_ipilimumab_nivolumab.R` (founding example; one NONMEM fit of both antibodies with correlated baseline-clearance etas).
+- **Notes:** Full INN name (lowercase) per the `sunitinib` / `sorafenib` / `trastuzumab` precedent for whole co-administered agents. Both arms are suffixed because the two antibodies enter the combined model symmetrically. Standalone ipilimumab models (`Sanghavi_2020_ipilimumab.R`, `Feng_2014_ipilimumab.R`, ...) keep bare canonical names.
+
+### nivolumab (**canonical nivolumab drug-name suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Nivolumab drug-name suffix for two-drug ipilimumab + nivolumab models, covering its compartments (`central_nivolumab`, `peripheral1_nivolumab`, `auc_central_nivolumab`), parameters (`lcl_nivolumab`, `lvc_nivolumab`, `lq_nivolumab`, `lvp_nivolumab`, `cl_time_max_nivolumab`, `etalcl_nivolumab`, ...), the output `Cc_nivolumab` and its residual SDs `propSd_nivolumab` / `addSd_nivolumab`.
+- **Source aliases:** `NIVO` -- Zielhuis 2026 control-stream prefix (`NIVO_CL`, `NIVO_V1`, `NIVOCENTRAL`).
+- **Example models:** `Zielhuis_2026_ipilimumab_nivolumab.R` (founding example).
+- **Notes:** Full INN name (lowercase), paired with `ipilimumab`. Standalone nivolumab models (`Zhang_2019_nivolumab.R`, `Bajaj_2017_nivolumab.R`, ...) keep bare canonical names.
 
 ### drugc1 (**canonical Terranova 2013 coded compound Drug C1 suffix**)
 - **Type:** metabolite-suffix

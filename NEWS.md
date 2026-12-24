@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Abdalla 2026 darunavir ([doi:10.1097/QAI.0000000000003956](https://doi.org/10.1097/QAI.0000000000003956)) -- children with HIV aged 3-16 years weighing 12-75 kg taking ritonavir-boosted darunavir.
+- Add Zielhuis 2026 ipilimumab + nivolumab PK and pathological response ([doi:10.1111/cts.70777](https://doi.org/10.1111/cts.70777)) -- adults with locoregionally advanced urothelial cancer given pre-operative ipilimumab and nivolumab (NABUCCO).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
