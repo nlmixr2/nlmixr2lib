@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zitzmann 2026 bemnifosbuvir HCV viral kinetics ([doi:10.1002/cpt.70342](https://doi.org/10.1002/cpt.70342)) -- adults with chronic HCV infection on 7 days of bemnifosbuvir monotherapy.
+- Add Almquist 2026 anifrolumab PK, proteinuria (UPCR24) and dropout ([doi:10.1002/cpt.70307](https://doi.org/10.1002/cpt.70307)) -- adults with active lupus nephritis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

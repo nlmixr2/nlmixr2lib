@@ -664,6 +664,8 @@ navbar:
         href: articles/Liu_2018_pneumocystis_qsp.html
       - text: "Anifrolumab (Almquist 2022)"
         href: articles/Almquist_2022_anifrolumab.html
+      - text: "Anifrolumab (Almquist 2026)"
+        href: articles/Almquist_2026_anifrolumab.html
       - text: "Anrukinzumab (Hua 2015)"
         href: articles/Hua_2015_anrukinzumab.html
       - text: "Anthracycline troponinT (deVriesSchultink 2018)"
@@ -14027,6 +14029,7 @@ articles:
   - articles/Almquist_2016_ticagrelor
   - articles/Almquist_2020_azd8601_wound_healing
   - articles/Almquist_2022_anifrolumab
+  - articles/Almquist_2026_anifrolumab
   - articles/Alqahtani_2018_cefuroxime
   - articles/Alqahtani_2018_vancomycin
   - articles/Alqahtani_2021_micafungin
