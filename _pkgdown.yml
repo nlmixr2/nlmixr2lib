@@ -5390,6 +5390,8 @@ navbar:
         href: articles/Wang_2021_kukoamineB.html
       - text: "Kynurenicacid pbpk (Granda 2024)"
         href: articles/Granda_2024_kidney_pbpk.html
+      - text: "LNAimiR221 rat (Marchiori 2026)"
+        href: articles/Marchiori_2026_LNAimiR221.html
       - text: "LY2510924 (Bihorel 2017)"
         href: articles/Bihorel_2017_LY2510924.html
       - text: "Lacosamide (Jang 2025)"
@@ -13512,6 +13514,7 @@ articles:
   - articles/Marathe_2023_belzutifan
   - articles/Marcantonio_2022_efa
   - articles/Marchand_2017_nicotine
+  - articles/Marchiori_2026_LNAimiR221
   - articles/Marianski_2026_ceftriaxone
   - articles/Marier_2002_tobramycin_rat_conventional
   - articles/Marier_2002_tobramycin_rat_liposomal
