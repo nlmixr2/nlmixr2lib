@@ -2274,6 +2274,8 @@ navbar:
         href: articles/Li_2012_clozapine.html
       - text: "Clozapine (Olmos 2019)"
         href: articles/Olmos_2019_clozapine.html
+      - text: "CmsE2 rat (Guo 2025)"
+        href: articles/Guo_2025_cms_nephrotoxicity.html
       - text: "Cobicistat (Overbeek 2025)"
         href: articles/Overbeek_2025_cobicistat_olaparib_boosting.html
       - text: "Cobimetinib (Duong 2026)"
@@ -2300,6 +2302,8 @@ navbar:
         href: articles/Saleh_2023_leicns_pk30_mouse_brain.html
       - text: "Colecalciferol (Wan 2022)"
         href: articles/Wan_2022_colecalciferol.html
+      - text: "Colistimethate rat (Guo 2025)"
+        href: articles/Guo_2025_cms_nephrotoxicity.html
       - text: "Colistin (Jacobs 2016)"
         href: articles/Jacobs_2016_colistin.html
       - text: "Colistin (Karaiskos 2015)"
@@ -12589,6 +12593,7 @@ articles:
   - articles/Guo_2020_valproic_acid
   - articles/Guo_2022_PF_06939999
   - articles/Guo_2022_ciprofloxacin
+  - articles/Guo_2025_cms_nephrotoxicity
   - articles/Guo_2025_glp1ReceptorAgonists_mbma
   - articles/Guo_2025_mucus_spatial_pkpd
   - articles/Gupta_2006_peginterferon_alfa_2b
