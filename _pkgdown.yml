@@ -12986,6 +12986,10 @@ navbar:
         href: articles/Smith_2026_VRC07523LS.html
       - text: "Vaborbactam (Trang 2021)"
         href: articles/Trang_2021_meropenem_vaborbactam.html
+      - text: "VaccineTumor mc38 qsp (Ibrahim 2026)"
+        href: articles/Ibrahim_2026_neoantigen_vaccine.html
+      - text: "VaccineTumor tc1 qsp (Ibrahim 2026)"
+        href: articles/Ibrahim_2026_neoantigen_vaccine.html
       - text: "Valbenazine (Nguyen 2025)"
         href: articles/Nguyen_2025_valbenazine_huntington_chorea.html
       - text: "Valbenazine tmc (Nguyen 2025)"
@@ -15444,6 +15448,7 @@ articles:
   - articles/Ibrahim_2019_oral2cmt_zeroorder_mm
   - articles/Ibrahim_2023_ibrutinib
   - articles/Ibrahim_2025_ibrutinib
+  - articles/Ibrahim_2026_neoantigen_vaccine
   - articles/Ibrahim_2026_paclitaxel_rodent
   - articles/Ide_2009_pravastatin
   - articles/Ide_2020_elotuzumab
