@@ -3160,35 +3160,13 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Example models:** `Lee_2013_fingolimod_lymphocytes.R` (founding example; `rbase * (1 - f)` with `f` a sigmoid Imax of the steady-state fingolimod-phosphate trough, a constant for interferon beta-1a, and 0 on placebo).
 - **Notes:** Sibling of `nadir_lymphocyte_count`: same analyte and the same spelled-out `lymphocyte_count` stem, but the steady-state MEAN rather than the post-dose minimum, so the two are not interchangeable (the nadir sits below the steady-state mean). A longitudinal circulating-lymphocyte time course still belongs in `circ` (or `circ_<celltype>`). As an observation it is the absolute count, not a percentage of white cells; the matching covariate column, when a later model consumes the count, is `LYMPH_ABS`. The maintainers ratified the name (2026-11-20) over `ss_lymphocyte_count` and the landmark-free `lymphocyte_count`, keeping the landmark in the name.
 
-### log_endotoxin (**canonical log endotoxin PD output**)
+### inhalant_mac (**canonical inhalant minimum alveolar concentration PD output**)
 - **Type:** compartment
-- **Role:** Log-transformed endotoxin (lipopolysaccharide) concentration output, in endotoxin units (EU) per mL from a Limulus amebocyte lysate assay. The endotoxin companion of `log_cfu` in bacterial time-kill models that link antibiotic killing to endotoxin release.
-- **Source aliases:** `log10(EU/mL)` -- Thorsted 2020 Figures 1, 3 and 4.
-- **Example models:** `Thorsted_2020_cefuroxime_endotoxin.R` (founding example; log10 of the observed baseline `ENDOTOXIN_BL` plus the endotoxin released by growth and drug-induced killing, additive residual error on the log10 scale).
-- **Notes:** Transform base follows the `log_cfu` convention: documented per model (log10 in the founding model). The analyte token is spelled out (`endotoxin`, not `etx`). Distinct from a linear-scale endotoxin concentration such as the `Cc` of `Thorsted_2019_endotoxin.R`, where endotoxin is the administered drug rather than a bacterial product.
-
-### rcmoaa (**canonical recoded MOAA/S sedation-state observation of a discrete-time Markov model**)
-- **Type:** compartment
-- **Role:** The observed recoded MOAA/S (RCMOAA) state at a scoring: 4 = not sedated (MOAA/S 5), 3 = light (MOAA/S 4), 2 = moderate (MOAA/S 3 or 2), 1 = deep (MOAA/S 1 or 0), 6 = inadequate sedation requiring rescue medication. The ordinal observation variable of a discrete-time Markov model, `rcmoaa ~ c(prob_rcmoaa_deep, prob_rcmoaa_moderate, prob_rcmoaa_light, prob_rcmoaa_awake)`, whose probabilities are the row of the transition matrix selected by the previous state `PDV`.
-- **Source aliases:** `RCMOAA`, `RCMOAAS` -- Zhou 2021 (Clin Transl Sci 14:1554) Figure 1 and Figure S1 (`DV`).
-- **Example models:** `Zhou_2021_remimazolam_moaas.R` (founding example; remimazolam and fentanyl effect-site concentrations under a Minto response surface drive one Emax on the downward and one on the upward transition logits).
-- **Notes:** **The rxode2 category index is not the RCMOAA code**: categories 1-4 are RCMOAA 1-4 and the unlisted fifth category, rescue, is RCMOAA 6, so a dataset coding rescue as 6 must recode it to 5 before fitting. Rescue is absorbing. Distinct from `moaas`, the unrecoded six-level score of proportional-odds models: the recoding pools MOAA/S 3 with 2 and 1 with 0 and adds the rescue state, and the probabilities are conditional on the previous state rather than marginal.
-
-### nadir_log_cfu_change (**canonical nadir of the control-matched change in log CFU**)
-- **Type:** compartment
-- **Role:** Per-experiment scalar endpoint: the most negative value, over the sampling days of an experiment, of the treated-arm log10 CFU/mL minus the log10 CFU/mL of the untreated control sampled at the same time (`nadir_log_cfu_change = min_t [log10 CFU_treated(t) - log10 CFU_control(t)]`), a signed quantity in log10 CFU/mL. Used as the observation of a PK/PD-index model with one value per hollow-fiber or flask experiment, so the output is algebraic rather than an ODE state.
+- **Role:** Minimum alveolar concentration (MAC) of an inhaled volatile anaesthetic -- the end-tidal concentration (% atm, i.e. volume percent at one atmosphere) that prevents gross purposeful movement to a supramaximal noxious stimulus in 50% of subjects -- as the single algebraic output of a direct-effect PD model in which a co-administered drug lowers MAC. Agent-general: the specific volatile agent (isoflurane, sevoflurane, desflurane, halothane) is named in the model file, not the token. Not an ODE state.
 - **Source aliases:**
-  - `DeltaCFUmax` -- Gibson 2024 Results, Table 1 and Figure 3 ('the maximum decrease in CFU compared to control samples obtained at the same timepoint').
-- **Example models:** `Gibson_2024_amikacin_hfim_tmic_dcfumax.R`, `Gibson_2024_amikacin_hfim_aucmic_dcfumax.R`.
-- **Notes:** Follows the `nadir_hr_change` form: the `nadir_` prefix names the summary statistic and the rest names the time-matched change. Distinct from `log_cfu` (a burden, or a time course of it) and from a change from the inoculum over a fixed window, which is a change in `log_cfu` with no control subtraction. Ratified by the maintainers 2026-12-10 with the Gibson 2024 extraction (PMC10846206), as a member of the `nadir_` summary family beside the `log_cfu` / `auc_log_cfu` CFU outputs.
-
-### growth_recovery_day (**canonical day of bacterial growth recovery**)
-- **Type:** compartment
-- **Role:** Per-experiment scalar endpoint: the day after inoculation on which the treated-arm count has rebounded by a stated amount (1 log10 CFU/mL in the founding paper) above its minimum, linearly interpolated between sampling days. A marker of the emergence of resistance in hollow-fiber monotherapy experiments; it rises as exposure delays regrowth. Units: day. Algebraic output, one value per experiment.
-- **Source aliases:**
-  - `DGR`, `day of growth recovery` -- Gibson 2024 Methods, Table 1 and Figure 3.
-- **Example models:** `Gibson_2024_amikacin_hfim_tmic_dgr.R`, `Gibson_2024_amikacin_hfim_aucmic_dgr.R`.
-- **Notes:** State the rebound threshold per model. Not a time-to-event output: there is no hazard and no censoring, and every arm in the founding data regrew within 14 days. The spelled-out name was ratified by the maintainers 2026-12-10 with the Gibson 2024 extraction (PMC10846206) over the paper's abbreviation `dgr`; it founds the per-experiment day-of-event summary, which no earlier output family covered.
+  - `MAC` / `MACC` -- Barter 2025 Abstract / Results / Figure 3 ('MACC = MAC0 - Imax * C / (IC50 + C)'), used in `Barter_2025_ketamine_rabbit.R`.
+- **Example models:** `Barter_2025_ketamine_rabbit.R` (founding example; inhibitory Emax reduction of isoflurane MAC by plasma ketamine in isoflurane-anaesthetised New Zealand White rabbits, `inhalant_mac = MAC0 - Imax * CP_KETAMINE_UGML / (IC50 + CP_KETAMINE_UGML)`).
+- **Notes:** Agent-general by maintainer ruling (2026-12-24) so sevoflurane / desflurane / halothane MAC-sparing models reuse one slot; bare `mac` was declined (a three-letter acronym with clinical homonyms) and `effect` names the biophase effect compartment, not a named endpoint. Measured in % atm (end-tidal volume percent). A model observing it carries the anaesthetic-adjunct drug exposure as a covariate driver (e.g. `CP_KETAMINE_UGML`) rather than an `effect`-compartment concentration, because the source PD model takes the measured adjunct concentration as input and fits MAC directly. Distinct from the end-tidal concentration of the inhaled agent itself when that agent is the drug being dosed, which models carry as the central concentration `Cc` (see `Cbreath` Notes): here the inhaled agent's MAC is the response being measured, not the dosed drug.
 
 ## Steady-state dose-prediction outputs
 

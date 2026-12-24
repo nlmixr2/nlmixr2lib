@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zborowsky 2025 bacteriophage PAK_P1 pulmonary phage therapy QSP ([doi:10.1038/s41467-025-61268-1](https://doi.org/10.1038/s41467-025-61268-1)) -- adult male BALB/c mice with acute Pseudomonas aeruginosa pneumonia, immunocompetent and clodronate-induced alveolar macrophage-depleted.
+- Add Barter 2025 ketamine effect on isoflurane MAC ([doi:10.3389/fvets.2025.1604553](https://doi.org/10.3389/fvets.2025.1604553)) -- isoflurane-anaesthetised New Zealand White rabbits (registers the covariate `CP_KETAMINE_UGML` and the PD output `inhalant_mac`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
