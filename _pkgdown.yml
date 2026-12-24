@@ -1076,6 +1076,22 @@ navbar:
         href: articles/Papathanasiou_2025_belantamab.html
       - text: "Belantamab (Rathi 2021)"
         href: articles/Rathi_2021_belantamab.html
+      - text: "Belantamab bcva 2050 both eyes (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab bcva 2050 one eye (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab bcva worsening (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab cr (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab cr dreamm7 (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab dor (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab dor dreamm7 (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab dose interruption (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
       - text: "Belantamab kva (Carreno 2026)"
         href: articles/Carreno_2026_belantamab.html
       - text: "Belantamab mprotein (Collins 2023)"
@@ -1084,6 +1100,48 @@ navbar:
         href: articles/Carreno_2026_belantamab.html
       - text: "Belantamab mprotein bvd (Carreno 2026)"
         href: articles/Carreno_2026_belantamab.html
+      - text: "Belantamab oef bcva grade2 (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab oef bcva grade3 (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab oef corneal grade2 (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab oef corneal grade3 (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab oef grade2 (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab oef grade3 (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab orr (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab orr dreamm7 (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab pfs (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab pfs dreamm7 (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab plt decrease (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab time oef bcva grade2 (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab time oef bcva grade3 (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab time oef corneal grade2 (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab time oef corneal grade3 (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab time oef grade2 (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab time oef grade3 (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab ttr (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab ttr dreamm7 (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab vgpr (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
+      - text: "Belantamab vgpr dreamm7 (Papathanasiou 2026)"
+        href: articles/Papathanasiou_2026_belantamab_exposure_response.html
       - text: "Belatacept (Shen 2013)"
         href: articles/Shen_2013_belatacept.html
       - text: "Belimumab (Dimelow 2023)"
@@ -13868,6 +13926,7 @@ articles:
   - articles/Papasouliotis_2022_evobrutinib
   - articles/Papathanasiou_2021_somatropin
   - articles/Papathanasiou_2025_belantamab
+  - articles/Papathanasiou_2026_belantamab_exposure_response
   - articles/Parasrampuria_2025_temsavir
   - articles/Parasuraman_2021_vancomycin
   - articles/Pardridge_2023_brain_plasma_protein_binding

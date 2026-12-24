@@ -1,0 +1,519 @@
+---
+title: "Belantamab mafodotin exposure-response with bortezomib and dexamethasone (Papathanasiou 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Belantamab mafodotin exposure-response with bortezomib and dexamethasone (Papathanasiou 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Papathanasiou 2026 (Br J Cancer 135:60-68, doi:10.1038/s41416-026-03437-7)
+reports the exposure-response (E-R) analyses of belantamab mafodotin given with
+bortezomib and dexamethasone (BVd) to patients with relapsed/refractory
+multiple myeloma (RRMM) in the dose-finding DREAMM-6 Arm B study (1.9-3.4 mg/kg
+on four schedules) and the phase III DREAMM-7 study (2.5 mg/kg every 3 weeks).
+The exposure is the Cycle 1 average belantamab mafodotin (antibody-drug
+conjugate) concentration over the first 21 days (Cavg, ug/mL), taken from the
+individual post hoc estimates of the population PK model packaged as
+`Papathanasiou_2025_belantamab`; one safety model also uses the Cycle 1 peak
+concentration of the payload catabolite cys-mcMMAF.
+
+Binary endpoints were fitted by logistic regression and time-to-event endpoints
+by Cox proportional-hazards regression, with stepwise covariate selection
+(forward p < 0.01, backward p < 0.001). Every final model with at least one
+covariate is packaged as its own model file: 29 in all.
+
+```{r models}
+P <- "Papathanasiou_2026_belantamab_"
+erModels <- tibble::tribble(
+  ~suffix, ~endpoint, ~population, ~type,
+  "orr", "Overall response (>=PR)", "pooled", "logistic",
+  "vgpr", ">=VGPR", "pooled", "logistic",
+  "cr", ">=CR", "pooled", "logistic",
+  "pfs", "Progression-free survival", "pooled", "Cox",
+  "dor", "Duration of response", "pooled", "Cox",
+  "ttr", "Time to response", "pooled", "Cox",
+  "orr_dreamm7", "Overall response (>=PR)", "DREAMM-7", "logistic",
+  "vgpr_dreamm7", ">=VGPR", "DREAMM-7", "logistic",
+  "cr_dreamm7", ">=CR", "DREAMM-7", "logistic",
+  "pfs_dreamm7", "Progression-free survival", "DREAMM-7", "Cox",
+  "dor_dreamm7", "Duration of response", "DREAMM-7", "Cox",
+  "ttr_dreamm7", "Time to response", "DREAMM-7", "Cox",
+  "oef_grade2", "Grade >=2 OEF (KVA)", "pooled", "logistic",
+  "oef_grade3", "Grade >=3 OEF (KVA)", "pooled", "logistic",
+  "oef_bcva_grade2", "Grade >=2 BCVA event (KVA)", "pooled", "logistic",
+  "oef_bcva_grade3", "Grade >=3 BCVA event (KVA)", "pooled", "logistic",
+  "oef_corneal_grade2", "Grade >=2 corneal exam finding (KVA)", "pooled", "logistic",
+  "oef_corneal_grade3", "Grade >=3 corneal exam finding (KVA)", "pooled", "logistic",
+  "bcva_worsening", "BCVA worsening >=0.3 logMAR, better eye", "pooled", "logistic",
+  "dose_interruption", "Dose delay/interruption", "pooled", "logistic",
+  "plt_decrease", "Grade >=3 thrombocytopenia", "pooled", "logistic",
+  "bcva_2050_both_eyes", "BCVA to 20/50 or worse, both eyes", "DREAMM-7", "logistic",
+  "bcva_2050_one_eye", "BCVA to 20/50 or worse, one eye", "DREAMM-7", "logistic",
+  "time_oef_grade2", "Time to grade >=2 OEF (KVA)", "pooled", "Cox",
+  "time_oef_grade3", "Time to grade >=3 OEF (KVA)", "pooled", "Cox",
+  "time_oef_bcva_grade2", "Time to grade >=2 BCVA event (KVA)", "pooled", "Cox",
+  "time_oef_bcva_grade3", "Time to grade >=3 BCVA event (KVA)", "pooled", "Cox",
+  "time_oef_corneal_grade2", "Time to grade >=2 corneal exam finding (KVA)", "pooled", "Cox",
+  "time_oef_corneal_grade3", "Time to grade >=3 corneal exam finding (KVA)", "pooled", "Cox"
+) |>
+  mutate(model = paste0(P, suffix))
+stopifnot(all(erModels$model %in% modeldb$name))
+erModels |>
+  select(Model = model, Endpoint = endpoint, Population = population, Regression = type) |>
+  knitr::kable()
+```
+
+OEF = ophthalmic exam finding; KVA = the Keratopathy and Visual Acuity scale
+used in the belantamab mafodotin programme, which grades each eye on a corneal
+examination finding and on the change in best-corrected visual acuity (BCVA)
+and takes the worse of the two.
+
+Seven further endpoints ended with a null (intercept-only) final model and are
+not packaged, because a null model carries no exposure-response or covariate
+information beyond the observed incidence: minimal residual disease negativity
+among complete responders (DREAMM-7), probability of and time to grade >= 2 and
+grade >= 3 ocular adverse events by CTCAE (DREAMM-7; observed incidence 58.7%
+and 32.2%), grade 3-4 treatment-emergent adverse events, dose discontinuation
+and dose reduction. Infusion-related reactions, fatal serious adverse events
+(incidence <= 10%) and dose modification due to adverse events (>= 90%) were
+not modelled.
+
+Logistic models output `prob_<endpoint>`, the probability of the event, with a
+fixed placeholder residual. Cox models output the relative hazard `hr` (and its
+log, `lhr`) against a reference patient; a Cox fit leaves the baseline hazard
+unspecified, so no survival curve can be generated from these files alone.
+
+# Population
+
+The pooled analysis set had 349 patients treated with BVd: 107 from DREAMM-6
+Arm B (3.4 mg/kg Q3W n = 16, 3.4 mg/kg split Q3W n = 12, 2.5 mg/kg Q3W n = 18,
+2.5 mg/kg Q6W n = 12, 2.5 mg/kg step-down to 1.9 mg/kg Q6W n = 12, 2.5 mg/kg
+split Q3W n = 13, 1.9 mg/kg Q3W n = 12, 1.9 mg/kg Q6W n = 12) and 242 from
+DREAMM-7 (Papathanasiou 2026 Results and Table 1). Median age was 65 years
+(range 32-86), median weight 75.7 kg, 43.6% were female, 85.7% White, 9.2%
+Asian and 4.9% Black; 45.6% resided in Europe. Extramedullary disease was
+present in 10.0% (20.6% in DREAMM-6 Arm B vs 5.4% in DREAMM-7) and 18.3% had
+received an anti-CD38 antibody (57.0% vs 1.2%). Median baseline IgG was 15.6
+g/L, LDH 191 U/L and platelet count 175 x 10^9/L; median baseline BCVA was 0
+logMAR in both the better and the worse eye.
+
+# Source trace
+
+Each `ini()` value carries its source location as a trailing comment in the
+model file; the table below collects them.
+
+```{r source-trace}
+modelFile <- function(m) {
+  system.file("modeldb", "specificDrugs", paste0(m, ".R"), package = "nlmixr2lib")
+}
+iniTrace <- function(m) {
+  txt <- readLines(modelFile(m))
+  hit <- grep("^\\s*[A-Za-z_][A-Za-z0-9_]* <- .*; label\\(.*\\) # ", txt, value = TRUE)
+  data.frame(
+    Model = sub(P, "", m, fixed = TRUE),
+    Parameter = sub("^\\s*([A-Za-z0-9_]+) <- .*$", "\\1", hit),
+    Value = sub("^\\s*[A-Za-z0-9_]+ <- (.*?); label\\(.*$", "\\1", hit),
+    Source = sub("^.*\\) # ", "", hit)
+  )
+}
+trace <- bind_rows(lapply(erModels$model, iniTrace))
+stopifnot(nrow(trace) > 0, !any(trace$Source == ""))
+knitr::kable(trace)
+```
+
+| Equation | Source |
+|---|---|
+| `logit(p) = b0 + sum(bk * Xk)` | Supplementary Methods, binary endpoints |
+| `h(t / X) = h0(t) * exp(sum(bk * Xk))` | Supplementary Methods, time-to-event endpoints |
+| `OR = exp(b * delta)`, `HR = exp(b * delta)` | Supplementary Methods; deltas listed under 'Deltas for odds ratio and hazard ratio computation' |
+| Typical Cavg 7.8318 ug/mL (2.5 mg/kg) and 5.9522 ug/mL (1.9 mg/kg) | Table 2 footnote |
+| Cavg quartile medians and ranges | Figure 1 legend |
+
+# Odds and hazard ratios
+
+Each model is solved for two virtual patients that differ only in one
+covariate, by the paper's delta (2 ug/mL for Cavg, 3 g/L for IgG, 50 U/L for
+LDH, 25 x 10^9/L for platelets, 0.22 ng/mL for cys-mcMMAF Cmax, 1 otherwise).
+The ratio of their odds, or of their hazards, is compared with the value
+printed in Supplementary Tables 2, 3, 5 and 7.
+
+```{r helpers}
+solveRows <- function(modelName, covs) {
+  ev <- data.frame(id = seq_len(nrow(covs)), time = 0, amt = 0, evid = 0L)
+  ev <- cbind(ev, covs)
+  s <- as.data.frame(rxode2::rxSolve(
+    rxode2::rxode(readModelDb(modelName)),
+    events = ev, returnType = "data.frame"
+  ))
+  stopifnot(nrow(s) == nrow(covs))
+  s
+}
+allCovs <- c(
+  "CAV", "DIS_EMD", "PRIOR_ANTICD38", "IGG", "LDH", "PLT", "REGION_EUROPE",
+  "REGI_SPLIT_Q3W", "REGI_Q6W", "REGI_Q6W_STEPDOWN",
+  "BCVA_LOGMAR_BETTER_EYE", "BCVA_LOGMAR_WORSE_EYE", "CMAX_CYSMCMMAF"
+)
+basePatient <- data.frame(
+  CAV = 7.8318, DIS_EMD = 0, PRIOR_ANTICD38 = 0, IGG = 15, LDH = 191, PLT = 175,
+  REGION_EUROPE = 0, REGI_SPLIT_Q3W = 0, REGI_Q6W = 0, REGI_Q6W_STEPDOWN = 0,
+  BCVA_LOGMAR_BETTER_EYE = 0, BCVA_LOGMAR_WORSE_EYE = 0, CMAX_CYSMCMMAF = 0.917
+)
+outCol <- function(s) {
+  pc <- grep("^prob_", names(s), value = TRUE)
+  if (length(pc)) pc[1] else "hr"
+}
+ratioFor <- function(m, cov, delta) {
+  pts <- rbind(basePatient, basePatient)
+  pts[[cov]][2] <- pts[[cov]][2] + delta
+  s <- solveRows(m, pts)
+  y <- s[[outCol(s)]]
+  if (outCol(s) == "hr") y[2] / y[1] else (y[2] / (1 - y[2])) / (y[1] / (1 - y[1]))
+}
+deltaOf <- c(CAV = 2, IGG = 3, LDH = 50, PLT = 25, CMAX_CYSMCMMAF = 0.22)
+printed <- tibble::tribble(
+  ~suffix, ~cov, ~printed,
+  "orr", "DIS_EMD", 0.0676, "orr", "CAV", 1.97,
+  "vgpr", "DIS_EMD", 0.12, "vgpr", "CAV", 1.95, "vgpr", "PRIOR_ANTICD38", 0.23,
+  "cr", "PRIOR_ANTICD38", 0.102, "cr", "IGG", 0.903,
+  "pfs", "PRIOR_ANTICD38", 2.82, "pfs", "DIS_EMD", 3.17, "pfs", "LDH", 1.08,
+  "dor", "PRIOR_ANTICD38", 4.32, "ttr", "CAV", 1.33,
+  "orr_dreamm7", "DIS_EMD", 0.0722,
+  "vgpr_dreamm7", "DIS_EMD", 0.0992, "vgpr_dreamm7", "CAV", 1.77,
+  "cr_dreamm7", "IGG", 0.896, "pfs_dreamm7", "LDH", 1.25, "dor_dreamm7", "LDH", 1.29,
+  "ttr_dreamm7", "CAV", 1.52,
+  "oef_grade2", "CAV", 2.84, "oef_grade3", "CAV", 2.05,
+  "oef_bcva_grade2", "CAV", 2.49, "oef_bcva_grade3", "CAV", 1.56,
+  "oef_corneal_grade2", "CAV", 2.06, "oef_corneal_grade3", "CAV", 1.78,
+  "bcva_worsening", "CAV", 1.54, "dose_interruption", "CAV", 1.73,
+  "plt_decrease", "PLT", 0.684,
+  "bcva_2050_both_eyes", "BCVA_LOGMAR_BETTER_EYE", 5.02,
+  "bcva_2050_one_eye", "BCVA_LOGMAR_WORSE_EYE", 2.49,
+  "bcva_2050_one_eye", "CMAX_CYSMCMMAF", 0.785,
+  "time_oef_grade2", "CAV", 1.49, "time_oef_grade3", "CAV", 1.48,
+  "time_oef_bcva_grade2", "CAV", 1.41,
+  "time_oef_bcva_grade3", "REGI_SPLIT_Q3W", 0.285,
+  "time_oef_bcva_grade3", "REGI_Q6W", 0.574,
+  "time_oef_bcva_grade3", "REGI_Q6W_STEPDOWN", 0.286,
+  "time_oef_corneal_grade2", "CAV", 1.45,
+  "time_oef_corneal_grade2", "REGI_SPLIT_Q3W", 1.3,
+  "time_oef_corneal_grade2", "REGI_Q6W", 2.72,
+  "time_oef_corneal_grade2", "REGI_Q6W_STEPDOWN", 2.55,
+  "time_oef_corneal_grade3", "CAV", 1.34,
+  "time_oef_corneal_grade3", "REGION_EUROPE", 0.624
+)
+ratios <- printed |>
+  rowwise() |>
+  mutate(
+    delta = if (cov %in% names(deltaOf)) deltaOf[[cov]] else 1,
+    model = ratioFor(paste0(P, suffix), cov, delta),
+    pct_diff = 100 * (model / printed - 1)
+  ) |>
+  ungroup()
+ratios |>
+  mutate(model = signif(model, 3), pct_diff = round(pct_diff, 2)) |>
+  rename(Model = suffix, Covariate = cov, Delta = delta, Printed = printed, Packaged = model, `Difference (%)` = pct_diff) |>
+  knitr::kable()
+# Every model term must be covered, and every ratio must agree with the
+# printed value to within the 3-significant-figure rounding of the table.
+stopifnot(
+  setequal(unique(ratios$suffix), erModels$suffix),
+  all(abs(ratios$pct_diff) < 1)
+)
+```
+
+Every printed ratio is reproduced to within 1%; the residual differences come
+from the rounding of the printed coefficients (for example `exp(-2.69) =
+0.0679` against the printed 0.0676).
+
+# Model-predicted benefit-risk (Table 2)
+
+Table 2 of the paper gives model predictions for the 1.9 and 2.5 mg/kg starting
+doses (Cavg 5.9522 and 7.8318 ug/mL) for a patient without extramedullary
+disease or prior anti-CD38 therapy and with better-eye BCVA 0 logMAR. The
+grade >= 3 ocular adverse event (CTCAE) and >= CR rows are observed DREAMM-7
+incidences rather than model predictions (null model, Table 2 footnote b) and
+are not packaged models.
+
+```{r table2}
+doses <- data.frame(dose = c("1.9 mg/kg", "2.5 mg/kg"), CAV = c(5.9522, 7.8318))
+pts <- basePatient[c(1, 1), ]
+pts$CAV <- doses$CAV
+pred <- data.frame(
+  Endpoint = c(">=VGPR", "BCVA worsening in both eyes to 20/50 or worse", "Grade >=3 OEFs (KVA)"),
+  Model = c("vgpr", "bcva_2050_both_eyes", "oef_grade3"),
+  Output = c("prob_vgpr", "prob_bcva_2050_both_eyes", "prob_oef_grade3"),
+  published_19 = c(53.1, 37.9, 61.5),
+  published_25 = c(68.0, 37.9, 75.8)
+)
+sim <- t(vapply(seq_len(nrow(pred)), function(i) {
+  100 * solveRows(paste0(P, pred$Model[i]), pts)[[pred$Output[i]]]
+}, numeric(2)))
+pred$packaged_19 <- round(sim[, 1], 1)
+pred$packaged_25 <- round(sim[, 2], 1)
+pred |>
+  select(Endpoint,
+    `Published 1.9 mg/kg (%)` = published_19, `Packaged 1.9 mg/kg (%)` = packaged_19,
+    `Published 2.5 mg/kg (%)` = published_25, `Packaged 2.5 mg/kg (%)` = packaged_25
+  ) |>
+  knitr::kable()
+# The printed coefficients carry three significant figures; rounding of the
+# slope alone (0.333 +/- 0.0005 at Cavg 7.83) moves the >=VGPR prediction by
+# about 0.1 percentage point, hence the 0.2-point allowance.
+stopifnot(
+  all(abs(sim[, 1] - pred$published_19) < 0.2),
+  all(abs(sim[, 2] - pred$published_25) < 0.2)
+)
+```
+
+The >= VGPR row is a test of the printed intercept and slopes (67.9% against
+the printed 68.0% at 2.5 mg/kg is coefficient rounding). The other two rows
+are reproduced by construction, because their intercepts were back-solved from
+these Table 2 values (see Assumptions and deviations).
+
+# Reconstructed cohort and observed incidences
+
+The paper does not print individual exposures. The Cavg distribution of the
+349 analysed patients is reconstructed, here on a 200-point grid, from the Figure 1 legend: the quartile medians (6.1, 7.63,
+9.11 and 11.3 ug/mL) are placed at the 12.5th, 37.5th, 62.5th and 87.5th
+percentiles, the quartile boundaries at the 25th, 50th and 75th, and the
+observed extremes (2.98 and 15.7 ug/mL) at the ends, with linear interpolation
+in between. The cohort is deterministic, so every check below gives the same
+numbers on every machine.
+
+```{r cohort}
+qp <- c(0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1)
+qv <- c(2.98, 6.1, (6.84 + 6.87) / 2, 7.63, (8.28 + 8.31) / 2, 9.11, (9.9 + 9.91) / 2, 11.3, 15.7)
+nPat <- 200
+cohort <- basePatient[rep(1, nPat), ]
+cohort$CAV <- approx(qp, qv, xout = (seq_len(nPat) - 0.5) / nPat)$y
+cohort$quartile <- rep(paste0("Q", 1:4), each = nPat / 4)
+# 10.0% with extramedullary disease, spread evenly over exposure
+cohort$DIS_EMD[round(seq(5, nPat - 5, length.out = nPat / 10))] <- 1
+summary(cohort$CAV)
+```
+
+## Overall response by Cavg quartile
+
+The Figure 1 time-to-response panel lists the confirmed responders in each Cavg
+quartile at time zero (57, 69, 73 and 77 of 88, 87, 87 and 87 patients), which
+gives the observed overall response rate per quartile. The pooled overall
+response model is evaluated over the reconstructed cohort.
+
+```{r orr-quartile}
+cohort$prob_orr <- solveRows(paste0(P, "orr"), cohort[, allCovs])$prob_orr
+orrQ <- cohort |>
+  group_by(quartile) |>
+  summarise(predicted = 100 * mean(prob_orr), .groups = "drop") |>
+  mutate(observed = 100 * c(57, 69, 73, 77) / c(88, 87, 87, 87))
+orrQ |>
+  mutate(across(c(predicted, observed), \(x) round(x, 1))) |>
+  rename(`Cavg quartile` = quartile, `Predicted ORR (%)` = predicted, `Observed ORR (%)` = observed) |>
+  knitr::kable()
+overallPred <- 100 * mean(cohort$prob_orr)
+overallObs <- 100 * 276 / 349
+c(predicted = overallPred, observed = overallObs)
+stopifnot(
+  # A mis-transcribed intercept or slope moves the marginal response rate by
+  # many points; the reconstruction and the even spread of extramedullary
+  # disease over exposure are approximations, hence the 4-point allowance.
+  abs(overallPred - overallObs) < 4,
+  all(abs(orrQ$predicted - orrQ$observed) < 6)
+)
+```
+
+## Safety incidences
+
+Supplementary Table 7 prints only odds ratios for the safety endpoints, so
+their intercepts were back-solved (Assumptions and deviations). A
+maximum-likelihood logistic fit with an intercept reproduces the observed
+incidence as the mean fitted probability; the check below confirms that each
+packaged safety model does so over the reconstructed cohort. The intercepts
+were solved on a 349-point grid of the same distributions, so the 200-point
+grid used here agrees to within a few hundredths of a percentage point.
+
+```{r safety-incidence}
+safety <- tibble::tribble(
+  ~suffix, ~events, ~n,
+  "oef_grade2", 305, 349, "oef_grade3", 269, 349,
+  "oef_bcva_grade2", 277, 349, "oef_bcva_grade3", 196, 349,
+  "oef_corneal_grade2", 294, 349, "oef_corneal_grade3", 254, 349,
+  "bcva_worsening", 166, 349, "dose_interruption", 306, 349
+)
+safety$predicted <- vapply(safety$suffix, function(sfx) {
+  s <- solveRows(paste0(P, sfx), cohort[, allCovs])
+  100 * mean(s[[grep("^prob_", names(s), value = TRUE)[1]]])
+}, numeric(1))
+pltCohort <- basePatient[rep(1, nPat), ]
+pltCohort$PLT <- qlnorm((seq_len(nPat) - 0.5) / nPat,
+  meanlog = log(183) - log(1 + (69.9 / 183)^2) / 2, sdlog = sqrt(log(1 + (69.9 / 183)^2))
+)
+safety <- bind_rows(safety, data.frame(
+  suffix = "plt_decrease", events = 264, n = 348,
+  predicted = 100 * mean(solveRows(paste0(P, "plt_decrease"), pltCohort[, allCovs])$prob_plt_decrease)
+))
+safety$observed <- 100 * safety$events / safety$n
+safety |>
+  mutate(across(c(predicted, observed), \(x) round(x, 1))) |>
+  rename(Model = suffix, Events = events, N = n, `Mean predicted (%)` = predicted, `Observed (%)` = observed) |>
+  knitr::kable()
+```
+
+The grade >= 3 OEF model takes its intercept from Table 2 rather than from this
+score equation, so it is the one row that tests the back-solve procedure: the
+score equation over the reconstructed cohort gives an intercept of -1.650,
+against -1.669 from the Table 2 predictions, and the mean predicted incidence
+above lands within half a percentage point of the observed 77.1%.
+
+```{r safety-assert}
+stopifnot(
+  all(abs(safety$predicted[safety$suffix != "oef_grade3"] -
+    safety$observed[safety$suffix != "oef_grade3"]) < 0.3),
+  abs(safety$predicted[safety$suffix == "oef_grade3"] - 77.1) < 0.5
+)
+```
+
+# Integrated exposure-response (Figure 2B)
+
+Figure 2B of the paper overlays the >= VGPR curve with the ocular-safety curves
+across the observed Cycle 1 Cavg range for a patient without extramedullary
+disease or prior anti-CD38 therapy and with better-eye BCVA 0 logMAR. Grade
+>= 3 ocular adverse events (CTCAE) had a null model and are drawn at the
+observed DREAMM-7 incidence of 32.2%.
+
+```{r fig2b, fig.cap = "Replicates Figure 2B of Papathanasiou 2026 (model curves only)."}
+grid <- basePatient[rep(1, 60), ]
+grid$CAV <- seq(3, 16, length.out = 60)
+curves <- bind_rows(
+  data.frame(CAV = grid$CAV, p = solveRows(paste0(P, "vgpr"), grid[, allCovs])$prob_vgpr, Endpoint = ">=VGPR (pooled)"),
+  data.frame(CAV = grid$CAV, p = solveRows(paste0(P, "vgpr_dreamm7"), grid[, allCovs])$prob_vgpr, Endpoint = ">=VGPR (DREAMM-7)"),
+  data.frame(CAV = grid$CAV, p = solveRows(paste0(P, "oef_grade3"), grid[, allCovs])$prob_oef_grade3, Endpoint = "Grade >=3 OEF (KVA)"),
+  data.frame(CAV = grid$CAV, p = solveRows(paste0(P, "bcva_2050_both_eyes"), grid[, allCovs])$prob_bcva_2050_both_eyes, Endpoint = "BCVA 20/50 or worse, both eyes"),
+  data.frame(CAV = grid$CAV, p = 0.322, Endpoint = "Grade >=3 ocular AE (CTCAE), observed")
+)
+ggplot(curves, aes(CAV, 100 * p, colour = Endpoint)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = c(5.9522, 7.8318), linetype = "dashed", colour = "grey50") +
+  labs(x = "Cycle 1 belantamab mafodotin Cavg (ug/mL)", y = "Probability (%)", colour = NULL) +
+  coord_cartesian(ylim = c(0, 100)) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(ncol = 2))
+```
+
+Within the observed exposure range the probability of >= VGPR stays above the
+probability of BCVA worsening to 20/50 or worse in both eyes and of grade >= 3
+ocular adverse events, while the probability of grade >= 3 OEF rises with
+exposure, as the paper reports.
+
+# Relative hazards across exposure
+
+```{r cox-quartiles}
+quartileCav <- c(Q1 = 6.1, Q2 = 7.63, Q3 = 9.11, Q4 = 11.3)
+qPts <- basePatient[rep(1, 4), ]
+qPts$CAV <- quartileCav
+coxCav <- c("ttr", "ttr_dreamm7", "time_oef_grade2", "time_oef_grade3",
+  "time_oef_bcva_grade2", "time_oef_corneal_grade2", "time_oef_corneal_grade3")
+hrTab <- t(vapply(coxCav, function(sfx) solveRows(paste0(P, sfx), qPts[, allCovs])$hr, numeric(4)))
+colnames(hrTab) <- paste0(names(quartileCav), " (", quartileCav, " ug/mL)")
+knitr::kable(signif(hrTab, 3), caption = "Relative hazard at the Figure 1 Cavg quartile medians, against the 2.5 mg/kg typical Cavg (7.8318 ug/mL).")
+stopifnot(all(apply(hrTab, 1, function(x) all(diff(x) > 0))))
+```
+
+All exposure-dependent hazards increase with Cavg: higher exposure gives a
+faster response and an earlier first ophthalmic exam finding.
+
+# PKNCA
+
+These models have no PK layer: exposure enters as data (Cycle 1 Cavg and
+cys-mcMMAF Cmax from the population PK model), so there is no concentration
+profile on which to run a noncompartmental analysis. The checks above (printed
+ratios, Table 2 predictions, observed incidences) replace the PKNCA comparison.
+The PK model that produces the exposures is validated in the
+`Papathanasiou_2025_belantamab` article.
+
+# Assumptions and deviations
+
+- **Alternative models with Cavg.** For overall response and time to response
+  (pooled) and for >= VGPR and time to response (DREAMM-7), the stepwise search
+  selected the first-dose Cmax or the Day-21 concentration; the paper replaced
+  it with Cavg for comparability across endpoints and reports the Cavg models'
+  estimates (Supplementary Tables 3 and 5). Those are the models packaged.
+- **LDH coefficients.** Supplementary Tables 3 and 5 print the Cox LDH
+  coefficients to one significant figure (0.002, 0.004, 0.005 per U/L). The
+  models use the midpoints of the printed symmetric Wald 95% intervals
+  (0.001565, 0.004495, 0.0051), which reproduce the printed hazard ratios per
+  50 U/L (1.08, 1.25, 1.29); the logistic intervals are profile intervals and
+  asymmetric, so their printed estimates are used as printed.
+- **Safety slopes.** Supplementary Table 7 prints only the odds or hazard
+  ratios of the safety models. Slopes are `log(ratio) / delta` with the
+  Supplementary Methods deltas; BCVA has no listed delta, so the stated default
+  of 1 logMAR unit applies.
+- **Safety intercepts (not printed).** The intercepts of the logistic safety
+  models were back-solved by the maintainers:
+  - grade >= 3 OEF: from the two Table 2 predictions with the printed slope
+    (both give -1.668 to -1.669; the model uses -1.6686);
+  - BCVA to 20/50 or worse in both eyes: `logit(0.379)`, the Table 2
+    prediction at better-eye BCVA 0 logMAR;
+  - the other seven Cavg-driven endpoints: the logistic score equation (mean
+    fitted probability equals the Supplementary Table 6 incidence) over the
+    reconstructed Cavg cohort above. Applied to the grade >= 3 OEF endpoint,
+    this procedure gives -1.650 against the Table 2 value -1.669. A cruder
+    reconstruction (uniform within each quartile range, ignoring the medians)
+    moves the intercepts by up to 0.17 logit units and misses that check by
+    0.08, which is why the median-anchored reconstruction is used;
+  - grade >= 3 thrombocytopenia: the score equation over a lognormal baseline
+    platelet distribution matched to the Table 1 mean and SD (183 and 69.9 x
+    10^9/L); 264 events in 348 patients (75.9%);
+  - BCVA to 20/50 or worse in one eye: the paper prints neither the intercept
+    nor the cys-mcMMAF Cmax distribution, so the intercept is the logit of the
+    DREAMM-7 incidence (155/242) at the mean covariate values (worse-eye BCVA
+    0.123 logMAR; Cmax 0.917 ng/mL, the 2.5 mg/kg value implied by the 0.22
+    ng/mL difference between 2.5 and 1.9 mg/kg under dose proportionality).
+    Spreads of 20-40% CV in Cmax and the Table 1 SD in BCVA move it by less
+    than 0.03 logit units.
+  Predicted probabilities from these models are therefore approximate in
+  absolute level; the exposure and covariate effects (the printed ratios) are
+  exact.
+- **Payload Cmax sign.** For BCVA worsening to 20/50 or worse in one eye,
+  Supplementary Table 7 prints a cys-mcMMAF Cmax odds ratio of 0.785 (95% CI
+  0.669-0.903) per 0.22 ng/mL, i.e. a LOWER risk at higher payload exposure,
+  while the Results text says Cmax was associated with a HIGHER probability.
+  The model follows the table (the printed estimate and its interval agree with
+  each other); a user who reads the text as authoritative would reverse the
+  sign of `e_cmax_cysmcmmaf_logit`.
+- **Discrepancy in BCVA both eyes.** At the DREAMM-7 mean better-eye BCVA
+  (0.051 logMAR) the model gives 39.9%, against the observed 43.4%; the
+  better-eye BCVA distribution is strongly right-skewed (median 0, maximum 2.0
+  logMAR), which raises the mean predicted probability above the prediction at
+  the mean, so this gap does not by itself indicate a transcription error.
+- **Cox centring.** Cox regressions leave the baseline hazard unspecified, so
+  the packaged files return only the relative hazard. Cavg is centred at the
+  2.5 mg/kg typical value (7.8318 ug/mL) and LDH at the analysis-population
+  median (191 U/L pooled, 186 U/L DREAMM-7), so `hr = 1` for a reference
+  patient at those values with every binary covariate 0; centring does not
+  change any hazard ratio.
+- **Dosing schedules.** The three schedule indicators are mutually exclusive
+  (`REGI_SPLIT_Q3W`, `REGI_Q6W`, `REGI_Q6W_STEPDOWN`), all 0 for the standard
+  Q3W schedule; they occur only in DREAMM-6 Arm B.
+- **Prior anti-CD38 therapy** is almost entirely a DREAMM-6 Arm B attribute
+  (61 of 64 patients); the authors caution that its effect is confounded with
+  study.
+- **Placeholder residual.** Each logistic model carries
+  `addSd_prob_<endpoint> = fixed(0.001)` so that the nlmixr2 observation
+  machinery accepts the deterministic probability; the source likelihood is
+  Bernoulli with no residual error. Binary outcomes can be simulated with
+  `rbinom(n, 1, prob_<endpoint>)` on the solved output.
+- **No erratum** was found for Papathanasiou 2026 (literature check, December
+  2026).
