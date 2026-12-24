@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kovarik 2001 basiliximab ([doi:10.1067/mcp.2001.114887](https://doi.org/10.1067/mcp.2001.114887)) -- adult de novo liver transplant recipients.
+- Add Kowalski 2008 SC-75416 / rofecoxib and valdecoxib / ibuprofen pain relief and dropout models ([doi:10.1038/sj.clpt.6100374](https://doi.org/10.1038/sj.clpt.6100374)) -- adults with acute pain after oral (dental) surgery (registers the covariates `CP_SC75416_NGML`, `CP_ROFECOXIB_NGML`, `CP_VALDECOXIB_NGML`, `CP_IBUPROFEN_NGML` and `SCORE_PAIN_RELIEF`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
