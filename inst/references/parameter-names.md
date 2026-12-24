@@ -833,7 +833,7 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Type:** log-transformed-pk
 - **Role:** Influx / efflux permeation clearance pair across a membrane INSIDE a resolved tissue, i.e. between two named sub-spaces of one organ rather than between plasma and a tissue (volume / time). Destination-suffixed members of the bare `lclin` / `lclef` pair, added for the same reason the `lq_<destination>` family exists: bare `lclin` / `lclef` are scoped to "plasma central to a tissue ECF compartment", so a transfer whose donor is itself a tissue sub-space needs its own token or a reader will mis-assign the donor compartment.
 - **Source aliases:** `fb*PSinf` (influx), `fu*PSeff` (efflux) -- Yoshii 2016 Table I and eqs. (3), (4).
-- **Example models:** `Yoshii_2016_acotiamide_rat_pbpk.R` (`lclin_stomach` = `fb*PSinf` = 0.174 mL/min fixed from the authors' earlier integration-plot analysis; `lclef_stomach` = `fu*PSeff` = 0.00600 mL/min fitted); `Dias_2026_vildagliptin_rat.R` and `Dias_2026_vildagliptin_human.R` (plasma-to-tissue use: `lclin_muscle` / `lclef_muscle` = Qin,muscle / Qout,muscle and `lclin_liver` / `lclef_liver` = Qin,liver / Qout,liver, Dias 2026 Table 1, with `lv_muscle` / `lv_liver` for the tissue volumes).
+- **Example models:** `Yoshii_2016_acotiamide_rat_pbpk.R` (`lclin_stomach` = `fb*PSinf` = 0.174 mL/min fixed from the authors' earlier integration-plot analysis; `lclef_stomach` = `fu*PSeff` = 0.00600 mL/min fitted); `Dias_2026_vildagliptin_rat.R` and `Dias_2026_vildagliptin_human.R` (plasma-to-tissue use: `lclin_muscle` / `lclef_muscle` = Qin,muscle / Qout,muscle and `lclin_liver` / `lclef_liver` = Qin,liver / Qout,liver, Dias 2026 Table 1, with `lv_muscle` / `lv_liver` for the tissue volumes); `Liu_2026_vancomycin.R` (plasma-to-synovial-fluid use: `lclin_synovial` = PS1 = 0.0064 L/h and `lclef_synovial` = PS2 = 0.0067 L/h, each with its own IIV, and a power age effect `e_age_clef_synovial` on the efflux leg, Liu 2026 Table II).
 - **Notes:** The two legs are independent, not a single clearance applied in both directions -- in the founding example influx exceeds efflux by a factor of 29, which is what makes the drug accumulate in the organ. A permeation clearance of this kind is typically a *permeability-surface-area product multiplied by a free fraction*, so it is blood-flow independent; that independence is the usual published evidence for carrier-mediated rather than perfusion-limited uptake, and it is why such a model carries this pair ALONGSIDE `lq_<organ>` rather than instead of it. **Second use: plasma central to more than one named tissue.** A compartmental model in which plasma `central` exchanges with two or more named tissue compartments, each through its own influx and efflux clearance (typically microdialysis models sampling several tissues), cannot use the bare `lclin` / `lclef` pair, which names only one tissue. There the suffix names the tissue compartment that exchanges with `central`: `clin_<tissue>` moves drug from `central` into `<tissue>` (`clin_<tissue> / vc * central`) and `clef_<tissue>` moves it back (`clef_<tissue> / v_<tissue> * <tissue>`). Read the donor of each leg off the model's ODEs: in this use it is always `central`, whereas in the founding PBPK use it is another sub-space of the same organ.
 
 ### lkamax (**canonical log-transformed Weibull-absorption asymptotic maximum rate constant**)
@@ -3460,6 +3460,30 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
   - `V1`, `V5` -- Bihorel 2026 Table 1 ('V1 and V5: Volume of study and fellow eye').
 - **Example models:** `Bihorel_2026_aflibercept.R` (founding example; 4 mL, fixed).
 - **Notes:** Follows `lv_elf` / `lv_lung`: the bare volume canonicals `lvc` / `lvp` / `lvp2` belong to classical central and peripheral compartments, so a named physiological space takes the `lv_<compartment>` form.
+
+### lv_synovial (**canonical log-transformed synovial-fluid volume**)
+- **Type:** log-transformed-pk
+- **Role:** Volume of the `synovial` compartment (volume). The bare form `v_synovial` is used inside `model()`, `Csynovial <- synovial / v_synovial`.
+- **Source aliases:**
+  - `V2` -- Liu 2026 Table II ('theta V2, L' = 0.02, fixed).
+- **Example models:** `Liu_2026_vancomycin.R` (founding example; 0.02 L fixed to the average drainage-fluid volume).
+- **Notes:** Member of the `lv_<compartment>` family (`lv_elf`, `lv_vitreous`). Ratified 2026-12-23 with the Liu 2026 extraction.
+
+### lv_joint_tissue (**canonical log-transformed intra-articular tissue volume**)
+- **Type:** log-transformed-pk
+- **Role:** Volume of the `joint_tissue` compartment (volume). The bare form `v_joint_tissue` is used inside `model()`.
+- **Source aliases:**
+  - `V3` -- Liu 2026 Table II ('theta V3, L' = 0.076).
+- **Example models:** `Liu_2026_vancomycin.R` (founding example).
+- **Notes:** Member of the `lv_<compartment>` family. Ratified 2026-12-23 with the Liu 2026 extraction.
+
+### lq_joint_tissue (**canonical log-transformed synovial-fluid to intra-articular tissue distribution clearance**)
+- **Type:** log-transformed-pk
+- **Role:** Bidirectional distribution clearance (volume / time) between `synovial` and `joint_tissue`: `q_joint_tissue / v_synovial` out of synovial fluid and `q_joint_tissue / v_joint_tissue` back. The bare form `q_joint_tissue` is used inside `model()`.
+- **Source aliases:**
+  - `PS3` -- Liu 2026 Table II ('theta PS3, L/h' = 0.161) and Methods Eqs. 2-3.
+- **Example models:** `Liu_2026_vancomycin.R` (founding example).
+- **Notes:** A member of the `lq_<destination>` family whose donor is `synovial` rather than `central`. A single destination token suffices because `joint_tissue` exchanges only with `synovial`, so the donor is unambiguous; contrast `lq_elf_lung`, where `lung` could also exchange with `central`. Distinct from the `lclin_synovial` / `lclef_synovial` pair, which carries the asymmetric plasma-to-synovial-fluid exchange. Ratified 2026-12-23 with the Liu 2026 extraction.
 
 ### lf_vitreous (**canonical log-transformed bioavailability of an intravitreal dose**)
 - **Type:** log-transformed-pk

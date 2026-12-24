@@ -286,6 +286,23 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - **Example models:** `Nguyen_2026_linezolid.R` (founding example; oral linezolid in MDR-TB, saliva carried as a driven hypothetical effect compartment sharing the central volume), `Kruizinga_2022_clonazepam.R` (oral-solution residue left in the mouth: dosed directly with the fraction `fcontam_saliva` of the dose, emptied by `kel_saliva`, 1 mL fixed volume, not connected to `central`; the plasma-driven part of the saliva concentration is algebraic, `Cc * fsaliva`).
 - **Notes:** Distinct from two neighbours that are deliberately different things. `salivary_gland` is the lumped salivary-gland *tissue* state of PSMA radioligand dosimetry models (`Siebinga_2023_lu177psma617.R`) -- gland parenchyma, not the secreted fluid. `fsaliva` / `lfsaliva` in `parameter-names.md` is the saliva:plasma *scale factor* for the no-kinetics case (`Xu_2023_busulfan.R`), and that entry rules itself out whenever a paper retains a separate compartment with its own rate constants, which is exactly the `saliva` case. The two structures are genuinely competing model forms and papers split both ways on the same question: Xu 2023 selected the scale factor over a distinct saliva compartment for busulfan (dOFV = -82.52), while Nguyen 2026 selected the distinct compartment over the scale factor for linezolid (d-2LL = -43.084, 2 df, p < 0.001). The canonical name carries no commitment as to whether the saliva state is mass-balance-coupled to central or driven (non-depleting) -- Nguyen 2026 is the latter -- nor to whether it has its own volume; when it shares the central volume, write `Csaliva <- saliva / vc`. Registered alongside the bare fluid-matrix compartments `csf`, `isf`, `ecf`, `elf`, `milk` and `urine`; `saliva` was already in the `specimenVocabulary` of `R/conventions.R` as a matrix before it became a compartment. Ratified 2026-09-02 with the Nguyen 2026 extraction.
 
+### synovial (**canonical synovial-fluid compartment**)
+- **Type:** compartment
+- **Role:** Synovial fluid of a joint as a kinetically distinct, mass-balanced state: the space an intra-articular dose is injected into and the matrix a joint aspirate samples. Exchanges with plasma `central` through the influx / efflux permeation pair `clin_synovial` / `clef_synovial` (see `lclin_<tissue>` in `parameter-names.md`), has its own volume `v_synovial`, and is observed as `Csynovial` with a `propSd_Csynovial` residual.
+- **Source aliases:**
+  - `C2` / `V2` -- Liu 2026 Methods Eqs. 1-3 and Figure 1 ('Synovial fluid (V2)').
+  - `joint` -- `Yu_2026_dexamethasone_horse_mpbpk.R` names the same space with an unregistered paper-specific `joint` (and `joint_inflamed1..3`), already observed there as `Csynovial` / `propSd_Csynovial`.
+- **Example models:** `Liu_2026_vancomycin.R` (founding example; IV and intra-articular vancomycin in periprosthetic joint infection, 0.02 L fixed volume).
+- **Notes:** Registered alongside the other bare fluid-matrix compartments (`csf`, `isf`, `ecf`, `elf`, `saliva`, `milk`, `vitreous`). The single word `synovial` keeps the pairing with the shipped `Csynovial` observation name; the two-word specimen label `synovial fluid` lives separately in `specimenVocabulary` (`R/conventions.R`). Distinct from a non-depleting Holford-Sheiner effect compartment used to drive a synovial-fluid concentration, as in `Park_2001_ketoprofen.R`, which stays `effect`. Ratified 2026-12-23 with the Liu 2026 extraction.
+
+### joint_tissue (**canonical intra-articular tissue compartment**)
+- **Type:** compartment
+- **Role:** The tissues of a joint cavity other than the synovial fluid (synovium, capsule, cartilage, periprosthetic tissue) lumped into one distribution compartment that exchanges only with `synovial`, never directly with `central`. Volume `v_joint_tissue`; exchange clearance `q_joint_tissue`.
+- **Source aliases:**
+  - `C3` / `V3` -- Liu 2026 Methods Eqs. 2-3 and Figure 1 ('Other tissues in joint cavity (V3)').
+- **Example models:** `Liu_2026_vancomycin.R` (founding example; 0.076 L).
+- **Notes:** Not sampled in the founding example; it is identified from the shape of the synovial-fluid profile. Ratified 2026-12-23 with the Liu 2026 extraction.
+
 ---
 
 ## Brain-region namespace

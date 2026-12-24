@@ -1,0 +1,487 @@
+---
+title: "Vancomycin (Liu 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Liu 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Liu_2026_vancomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Liu_2026_vancomycin"))$description`
+* Article: <https://doi.org/10.1302/2046-3758.158.BJR-2025-0536.R2>
+  (open access; PMC13433011)
+
+Liu 2026 modelled vancomycin given intravenously and by intra-articular
+injection to adults with periprosthetic joint infection (PJI). Plasma
+concentrations are described by a single central compartment. Intra-articular
+doses go into a synovial-fluid compartment with a fixed 0.02 L volume. That
+compartment exchanges with plasma through two separately estimated
+permeability-surface-area clearances, PS1 (plasma to synovial fluid) and PS2
+(synovial fluid to plasma), and with a compartment for the other tissues of
+the joint cavity through PS3. Creatinine clearance (Cockcroft-Gault) acts on
+the plasma clearance and age acts on PS2.
+
+# Population
+
+Retrospective therapeutic-drug-monitoring data from Nanjing Drum Tower
+Hospital (China). The model was developed on 109 patients (June 2022 to March
+2024; 301 plasma and synovial-fluid samples) and validated externally on 52
+patients (April 2024 to December 2025; 149 samples). In the modelling cohort
+(Liu 2026 Table I) 58.7% were female, the median age was 68 years (IQR 59 to
+73), median body weight 67 kg (IQR 58 to 74), and median Cockcroft-Gault
+creatinine clearance 104.5 mL/min (IQR 80.6 to 128.4). Knee joints made up
+59.6% of the infections and hips 40.4%; 91.7% of patients had a one-stage
+revision. Intra-articular vancomycin was typically 500 mg in 20 mL of normal
+saline once daily, for a median of 10 days.
+
+The same information is available programmatically via
+`readModelDb("Liu_2026_vancomycin")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL) | log(4.28) L/h at CRCL 104 mL/min | Table II 'theta CL'; Results equation for CL |
+| `e_crcl_cl` | 0.762 | Table II 'theta CLCR'; Results equation `(CLCR/104)^0.762` |
+| `lvc` (V1) | log(61.4) L | Table II 'theta V1' |
+| `lclin_synovial` (PS1) | log(0.0064) L/h | Table II 'theta PS1' |
+| `lclef_synovial` (PS2) | log(0.0067) L/h at age 68 | Table II 'theta PS2' |
+| `e_age_clef_synovial` | -0.204 | Table II 'Theta age'; Results equation `(AGE/68)^-0.204` |
+| `lq_joint_tissue` (PS3) | log(0.161) L/h | Table II 'theta PS3' |
+| `lv_synovial` (V2) | log(0.02) L, fixed | Table II 'theta V2' (fixed); Methods |
+| `lv_joint_tissue` (V3) | log(0.076) L | Table II 'theta V3' |
+| `etalcl` | 0.033998 (18.6% CV) | Table II 'omega CL'; `log(1 + CV^2)` |
+| `etalclin_synovial` | 0.020806 (14.5% CV) | Table II 'omega PS1' |
+| `etalclef_synovial` | 0.014774 (12.2% CV) | Table II 'omega PS2' |
+| `propSd` | 0.195 | Table II 'eps Prop1' (plasma) |
+| `propSd_Csynovial` | 0.193 | Table II 'eps Prop2' (synovial fluid) |
+| `d/dt(central)` | n/a | Methods Eq. 1 |
+| `d/dt(synovial)` | n/a | Methods Eq. 2 with the PS3 signs of Figure 1 (see Assumptions) |
+| `d/dt(joint_tissue)` | n/a | Methods Eq. 3 |
+| IV dose into `central`, intra-articular dose into `synovial` | n/a | Figure 1 |
+
+# Helper functions and covariate cohort
+
+The Monte Carlo cohort draws its random effects in base R and passes them to
+the typical-value model through `params`, so the cohort is the same on every
+machine. Creatinine clearance and age are drawn from normal distributions
+matching the Table I medians and interquartile ranges, rejecting and redrawing
+values outside the range the model was fitted on (creatinine clearance 25 to
+250 mL/min, age 18 to 95 years).
+
+```{r helpers}
+mod <- readModelDb("Liu_2026_vancomycin")
+mod_typ <- rxode2::zeroRe(mod)
+ini_df <- rxode2::rxode(mod)$iniDf
+omega_of <- function(eta) ini_df$est[!is.na(ini_df$neta1) & ini_df$name == eta]
+
+draw_trunc <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- rnorm(sum(bad), mean, sd)
+    bad <- x < lo | x > hi
+  }
+  x
+}
+
+draw_cohort <- function(n, id_offset = 0L, CRCL = NULL, AGE = NULL) {
+  data.frame(
+    id = id_offset + seq_len(n),
+    CRCL = if (is.null(CRCL)) draw_trunc(n, 104.5, (128.4 - 80.6) / 1.349, 25, 250) else CRCL,
+    AGE = if (is.null(AGE)) draw_trunc(n, 68, (73 - 59) / 1.349, 18, 95) else AGE,
+    etalcl = rnorm(n, 0, sqrt(omega_of("etalcl"))),
+    etalclin_synovial = rnorm(n, 0, sqrt(omega_of("etalclin_synovial"))),
+    etalclef_synovial = rnorm(n, 0, sqrt(omega_of("etalclef_synovial")))
+  )
+}
+
+# Intra-articular regimen: `n_dose` bolus doses into the synovial fluid every
+# `tau` hours, observed every `dt` hours. With two error endpoints each
+# observation row nominates one through `dvid`; rxode2 returns both Cc and
+# Csynovial as columns at every observation record.
+ia_events <- function(ids, dose, tau, n_dose, dt = 1, tend = tau * n_dose) {
+  dosing <- tidyr::expand_grid(id = ids, time = seq(0, by = tau, length.out = n_dose)) |>
+    dplyr::mutate(amt = dose, evid = 1L, cmt = "synovial", dvid = NA_integer_)
+  obs <- tidyr::expand_grid(id = ids, time = seq(0, tend, by = dt)) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = NA_character_, dvid = 1L)
+  dplyr::bind_rows(dosing, obs) |> dplyr::arrange(id, time, dplyr::desc(evid))
+}
+```
+
+# Plasma exposure after intra-articular dosing (Figure 3)
+
+## Profiles over the first week (Figure 3A and 3B)
+
+```{r figure-3ab}
+set.seed(20261208)
+fig3_arms <- tidyr::expand_grid(dose = c(500, 1000), CRCL = c(30, 50, 80, 100))
+n_arm <- 200L
+fig3 <- lapply(seq_len(nrow(fig3_arms)), function(i) {
+  pars <- draw_cohort(n_arm, id_offset = (i - 1L) * n_arm, CRCL = fig3_arms$CRCL[i])
+  ev <- ia_events(pars$id, fig3_arms$dose[i], tau = 24, n_dose = 7, dt = 1, tend = 168)
+  rxode2::rxSolve(mod_typ, events = ev, params = pars, returnType = "data.frame") |>
+    dplyr::mutate(dose = fig3_arms$dose[i], CRCL = fig3_arms$CRCL[i])
+}) |> dplyr::bind_rows()
+stopifnot(!anyDuplicated(fig3[, c("id", "time")]))
+
+fig3 |>
+  dplyr::group_by(dose, CRCL, time) |>
+  dplyr::summarise(
+    lo = quantile(Cc, 0.05), med = median(Cc), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    panel = paste0("CLCR = ", CRCL, " mL/min"),
+    regimen = paste(dose, "mg IA daily")
+  ) |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey70") +
+  geom_line() +
+  facet_grid(regimen ~ panel, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Vancomycin plasma concentration (mg/L)",
+    caption = "Replicates Figure 3A-B of Liu 2026: median and 5th-95th percentiles, age varying as in Table I."
+  )
+```
+
+## Steady-state plasma trough against renal function (Figure 3C and 3D)
+
+The black line of Figure 3C was digitised by the maintainers at ten
+creatinine-clearance values (500 mg daily). The typical-value model, solved
+at age 68 years, is compared with it; Figure 3D (1,000 mg daily) is the same
+curve doubled because the model is linear.
+
+```{r figure-3cd}
+fig3c_digitised <- data.frame(
+  CRCL = c(25, 30, 35, 40, 50, 60, 70, 80, 90, 100),
+  paper = c(12.16, 10.56, 9.32, 8.46, 7.04, 5.99, 5.25, 4.63, 4.20, 3.70)
+)
+
+crcl_grid <- seq(25, 100, by = 5)
+typ_trough <- function(dose, crcl, age = 68, day = 7) {
+  pars <- data.frame(id = seq_along(crcl), CRCL = crcl, AGE = age)
+  ev <- ia_events(pars$id, dose, tau = 24, n_dose = day, dt = 24, tend = 24 * day)
+  s <- rxode2::rxSolve(mod_typ, events = ev, params = pars, returnType = "data.frame")
+  out <- s[s$time == 24 * day, c("id", "Cc", "Csynovial")] |>
+    dplyr::mutate(CRCL = crcl[id], dose = dose)
+  rownames(out) <- NULL
+  out
+}
+css <- dplyr::bind_rows(typ_trough(500, crcl_grid), typ_trough(1000, crcl_grid))
+
+ggplot(css, aes(CRCL, Cc)) +
+  geom_line() +
+  geom_point(
+    data = dplyr::bind_rows(
+      fig3c_digitised |> dplyr::mutate(dose = 500),
+      fig3c_digitised |> dplyr::mutate(dose = 1000, paper = 2 * paper)
+    ),
+    aes(y = paper), colour = "red"
+  ) +
+  facet_wrap(~ paste(dose, "mg IA daily"), scales = "free_y") +
+  labs(
+    x = "Creatinine clearance (mL/min)", y = "Plasma trough on day 7 (mg/L)",
+    caption = "Line: packaged model, typical value at age 68. Points: Figure 3C of Liu 2026 (digitised; doubled for 3D)."
+  )
+
+fig3c_check <- typ_trough(500, fig3c_digitised$CRCL) |>
+  dplyr::mutate(paper = fig3c_digitised$paper, pct_diff = 100 * (Cc / paper - 1))
+knitr::kable(
+  fig3c_check |>
+    dplyr::select(CRCL, paper, Cc, pct_diff) |>
+    dplyr::rename(
+      "CLCR (mL/min)" = CRCL, "Figure 3C (mg/L)" = paper,
+      "Packaged model (mg/L)" = Cc, "Difference (%)" = pct_diff
+    ),
+  digits = 2,
+  caption = "Day-7 plasma trough after 500 mg intra-articular vancomycin daily."
+)
+
+# A transcription error in CL, its CLCR exponent, V1 or the PS2 leg shifts the
+# whole curve by tens of percent. The digitised points are a cohort median and
+# the model line a typical value, which accounts for the ~5-8% offset.
+stopifnot(
+  abs(median(fig3c_check$pct_diff)) < 15,
+  all(abs(fig3c_check$pct_diff) < 20)
+)
+```
+
+The paper's Discussion reports a mean steady-state plasma trough of
+2.88 mg/L (SD 0.65) for 500 mg daily with creatinine clearance above
+80 mL/min and 10.4 mg/L (SD 1.72) below 30 mL/min. Neither cohort's
+creatinine-clearance distribution is reported; the typical values bracketing
+those strata are shown for orientation.
+
+```{r discussion-strata}
+knitr::kable(
+  typ_trough(500, c(25, 30, 80, 104, 130, 160)) |>
+    dplyr::select(CRCL, Cc) |>
+    dplyr::rename("CLCR (mL/min)" = CRCL, "Typical day-7 plasma trough (mg/L)" = Cc),
+  digits = 2
+)
+```
+
+# Synovial-fluid target attainment (Table III)
+
+Liu 2026 defines target attainment as a steady-state synovial-fluid trough
+above the minimum biofilm eradication concentration (MBEC). The paper used
+1,000 virtual patients per regimen; 200 are used here, sharing one set of
+covariate and random-effect draws across regimens as the paper evidently did
+(its PTA values repeat exactly when dose and MBEC double together). Troughs
+are individual predictions without residual error, read at the end of the
+last dosing interval of a 7-day (8-day for every 48 hours) course.
+
+```{r table-3}
+set.seed(20261209)
+pta_pars <- draw_cohort(200L)
+regimens <- data.frame(
+  regimen = c("1,000 mg q48h", "250 mg qd", "500 mg qd", "250 mg q12h", "1,000 mg qd", "500 mg q12h"),
+  dose = c(1000, 250, 500, 250, 1000, 500),
+  tau = c(48, 24, 24, 12, 24, 12)
+)
+mbec <- c(64, 128, 256, 512, 1024, 2048)
+
+troughs <- lapply(seq_len(nrow(regimens)), function(i) {
+  r <- regimens[i, ]
+  # At least 7 days of dosing; the trough is read one interval after the last dose.
+  n_dose <- ceiling(168 / r$tau)
+  tend <- r$tau * n_dose
+  ev <- ia_events(pta_pars$id, r$dose, tau = r$tau, n_dose = n_dose, dt = r$tau, tend = tend)
+  s <- rxode2::rxSolve(mod_typ, events = ev, params = pta_pars, returnType = "data.frame")
+  last <- s$time == tend
+  stopifnot(sum(last) == nrow(pta_pars))
+  data.frame(
+    regimen = r$regimen, id = s$id[last], CRCL = pta_pars$CRCL,
+    Csyn = s$Csynovial[last], Cc = s$Cc[last]
+  )
+}) |> dplyr::bind_rows()
+
+pta <- tidyr::expand_grid(regimen = regimens$regimen, mbec = mbec) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(sim = 100 * mean(troughs$Csyn[troughs$regimen == regimen] > mbec)) |>
+  dplyr::ungroup()
+
+paper_pta <- tibble::tribble(
+  ~regimen,        ~`64`, ~`128`, ~`256`, ~`512`, ~`1024`, ~`2048`,
+  "1,000 mg q48h", 99.85,  97.69,  77.45,  20.64,    0.25,    0,
+  "250 mg qd",     100,    100,    99.29,  60.04,    0.20,    0,
+  "500 mg qd",     100,    100,    100,    99.28,   60.04,    0.20,
+  "250 mg q12h",   100,    100,    100,    100,     99.03,    4.33,
+  "1,000 mg qd",   100,    100,    100,    100,     99.28,   60.04,
+  "500 mg q12h",   100,    100,    100,    100,     100,     99.03
+) |>
+  tidyr::pivot_longer(-regimen, names_to = "mbec", values_to = "paper") |>
+  dplyr::mutate(mbec = as.numeric(mbec))
+
+pta_cmp <- dplyr::left_join(pta, paper_pta, by = c("regimen", "mbec")) |>
+  dplyr::mutate(cell = sprintf("%.1f (%.2f)", sim, paper))
+pta_cmp |>
+  dplyr::select(regimen, mbec, cell) |>
+  tidyr::pivot_wider(names_from = mbec, values_from = cell) |>
+  dplyr::rename("Regimen" = regimen) |>
+  knitr::kable(caption = "PTA (%) by MBEC (mg/L): packaged model (Liu 2026 Table III in brackets).")
+
+syn_500 <- troughs$Csyn[troughs$regimen == "500 mg qd"]
+quantile(syn_500, c(0.05, 0.5, 0.95))
+```
+
+The packaged model puts the 500 mg daily synovial trough at a median of about
+`r round(median(syn_500))` mg/L. Every cell the paper reports at 97% or above,
+or at 0.25% or below, is reproduced. The intermediate cells, where the MBEC
+lies close to the median trough, depend on the spread of the trough
+distribution, and the packaged cohort's attainment there is 5 to 15 points
+higher than the paper's, apart from the 250 mg every-12-hours cell discussed
+next. Reading the paper's cells as log-normal quantiles
+puts its median troughs at about 360 mg/L (1,000 mg every 48 hours),
+1,110 mg/L (500 mg daily) and 1,530 mg/L (250 mg every 12 hours); the
+packaged model's typical values are about 400, 1,210 and 1,960 mg/L. The
+first two agree within about 10%, but the 250 mg every-12-hours regimen
+sits about 28% above the paper, which is why its 2,048 mg/L cell is far
+above the published 4.33%. No single elimination rate out of the joint
+reproduces all three published medians, so the paper's simulation for the
+twice-daily regimens probably differed in a way the article does not
+describe (see Assumptions and deviations).
+
+```{r table-3-check}
+# Cells the paper reports at >= 97% or <= 0.25% are far from the median trough
+# and insensitive to the trough spread; a 2-fold error in V2, V3, PS2 or PS3
+# moves the median trough across one of the doubling MBEC steps and fails one
+# of them.
+far <- pta_cmp |> dplyr::filter(paper >= 97 | paper <= 0.25)
+stopifnot(
+  all(far$sim[far$paper >= 97] >= 90),
+  all(far$sim[far$paper <= 0.25] <= 5),
+  # The PTA-implied median of the 500 mg qd trough lies between 1,024 mg/L
+  # (60% attain it) and 2,048 mg/L (0.2% attain it).
+  median(syn_500) > 1024, median(syn_500) < 2048
+)
+```
+
+```{r discussion-subgroup, include = FALSE}
+hi_crcl <- troughs$Cc[troughs$regimen == "500 mg qd" & troughs$CRCL > 80]
+```
+
+For 500 mg daily, the Discussion reports a mean steady-state plasma trough
+of 2.88 mg/L (SD 0.65) in patients with creatinine clearance above
+80 mL/min, and 10.4 mg/L (SD 1.72) below 30 mL/min. In the virtual cohort
+above, the subgroup above 80 mL/min has a mean of
+`r sprintf("%.2f", mean(hi_crcl))` mg/L (SD `r sprintf("%.2f", sd(hi_crcl))`),
+`r round(100 * (mean(hi_crcl) / 2.88 - 1))`% above the paper. The
+Discussion figures do not appear to come from the Figure 3 simulation: its
+mean below 30 mL/min (10.4 mg/L) is lower than Figure 3C's own curve
+anywhere between 25 and 30 mL/min (10.6 to 12.2 mg/L). The paper gives
+neither subgroup's creatinine-clearance distribution, so this comparison is
+reported but not used as a check.
+
+# Closed-form checks
+
+At steady state every milligram of an intra-articular dose leaves the body
+through the plasma clearance, so `CL x AUC_tau(plasma) = dose`. After
+intravenous dosing alone, the joint space is a closed loop off the plasma
+compartment, so at steady state the synovial-to-plasma AUC ratio equals
+`PS1 / PS2` whatever PS3 and V3 are. PKNCA computes the AUCs over the last
+dosing interval of a 14-day course.
+
+```{r closed-form}
+set.seed(20261210)
+cf_pars <- draw_cohort(100L)
+ia_ev <- ia_events(cf_pars$id, 500, tau = 24, n_dose = 14, dt = 0.25, tend = 336) |>
+  dplyr::mutate(treatment = "500 mg IA qd")
+iv_ev <- ia_ev |>
+  dplyr::mutate(
+    id = id + 100L,
+    cmt = dplyr::if_else(evid == 1L, "central", cmt),
+    amt = dplyr::if_else(evid == 1L, 1000, amt),
+    rate = dplyr::if_else(evid == 1L, 1000, NA_real_), # 1-h infusion
+    treatment = "1,000 mg IV qd"
+  )
+cf_ev <- dplyr::bind_rows(ia_ev, iv_ev) |> dplyr::arrange(id, time, dplyr::desc(evid))
+cf_all_pars <- dplyr::bind_rows(cf_pars, cf_pars |> dplyr::mutate(id = id + 100L))
+stopifnot(!anyDuplicated(cf_ev[cf_ev$evid == 0L, c("id", "time")]))
+
+cf_sim <- rxode2::rxSolve(
+  mod_typ, events = cf_ev, params = cf_all_pars, keep = "treatment",
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+
+nca_long <- cf_sim |>
+  dplyr::filter(time >= 312) |>
+  dplyr::select(id, time, treatment, Cc, Csynovial) |>
+  tidyr::pivot_longer(c(Cc, Csynovial), names_to = "analyte", values_to = "conc") |>
+  dplyr::filter(!is.na(conc))
+dose_df <- cf_ev |>
+  dplyr::filter(evid == 1L, time == 312) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(nca_long, conc ~ time | treatment + id / analyte)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 312, end = 336, auclast = TRUE, cmax = TRUE, cmin = TRUE, cav = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, id, analyte, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = c(analyte, PPTESTCD), values_from = PPORRES)
+
+indiv <- cf_sim |>
+  dplyr::filter(time == 336) |>
+  dplyr::select(id, cl, clin_synovial, clef_synovial)
+cf <- dplyr::left_join(nca_wide, indiv, by = "id") |>
+  dplyr::mutate(
+    dose = dplyr::if_else(treatment == "500 mg IA qd", 500, 1000),
+    mass_balance = Cc_auclast * cl / dose,
+    ratio_err = (Csynovial_auclast / Cc_auclast) / (clin_synovial / clef_synovial) - 1
+  )
+
+cf |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    `Plasma Cmax (mg/L)` = median(Cc_cmax),
+    `Plasma Cmin (mg/L)` = median(Cc_cmin),
+    `Synovial Cmax (mg/L)` = median(Csynovial_cmax),
+    `Synovial Cmin (mg/L)` = median(Csynovial_cmin),
+    `CL x AUCtau / dose` = median(mass_balance),
+    `Synovial:plasma AUC ratio` = median(Csynovial_auclast / Cc_auclast),
+    .groups = "drop"
+  ) |>
+  dplyr::rename("Regimen" = treatment) |>
+  knitr::kable(digits = 3, caption = "Steady-state NCA over day 14 (median of 100 virtual patients per regimen).")
+
+range(cf$mass_balance - 1)
+range(cf$ratio_err[cf$treatment == "1,000 mg IV qd"])
+
+# Both identities hold for each subject; the residual is trapezoid error on a
+# 15-minute grid (largest just after the IV infusion), measured below 0.05%.
+# A 1% bound still fails on any mass leak in the ODEs (the printed Eq. 2 sign
+# error creates drug) or a swap of the PS1 / PS2 legs in the ODEs.
+stopifnot(
+  all(abs(cf$mass_balance - 1) < 0.01),
+  all(abs(cf$ratio_err[cf$treatment == "1,000 mg IV qd"]) < 0.01)
+)
+```
+
+After intravenous dosing alone the synovial fluid reaches only about
+`r round(100 * median(cf$Csynovial_auclast[cf$treatment == "1,000 mg IV qd"] / cf$Cc_auclast[cf$treatment == "1,000 mg IV qd"]))`%
+of the plasma exposure (PS1 / PS2 = 0.0064 / 0.0067 at age 68), whereas
+intra-articular dosing gives synovial concentrations two orders of magnitude
+above plasma.
+
+# Assumptions and deviations
+
+- **Methods Eq. 2 sign error.** Eq. 2 prints the joint-tissue exchange as
+  `+ C2*PS3 - C3*PS3`, which, read with Eq. 3, creates drug (synovial fluid
+  and joint tissue both gain `C2*PS3`) and makes the system diverge. The
+  maintainers use the mass-balanced `- C2*PS3 + C3*PS3` that Figure 1 draws
+  and Eq. 3 implies; it reproduces Figure 3 and Table III. The mass-balance
+  check above would fail on the printed form.
+- **Supplementary Material not on file.** The supplement (assay methods,
+  candidate structural models, covariate-search steps in Table S2, MBEC
+  distributions in Table S1, Figures S2 to S4) could not be retrieved. The
+  final model is fully specified by the Methods equations, Figure 1 and
+  Table II, so no model value depends on it; the cumulative fraction of
+  response (Table IV), which needs the MBEC distributions, is not
+  reproduced.
+- **Residual error as a fraction.** Table II lists the proportional errors
+  as 19.5 and 19.3 (percent); they are encoded as 0.195 and 0.193.
+- **IIV as %CV.** Table II reports omega as %CV; the log-scale variances are
+  `log(1 + CV^2)`.
+- **Covariate cohort.** The paper sampled covariates from the observed data,
+  which are not public. Creatinine clearance and age were drawn from normal
+  distributions matching the Table I medians and IQRs, truncated by
+  rejection to 25 to 250 mL/min and 18 to 95 years. Figure 3C was
+  replicated at age 68 years, since the paper does not state the age used.
+- **Aspiration before each dose.** The clinical protocol aspirates the joint
+  before each intra-articular injection. The model, as published, does not
+  remove synovial fluid at dosing, and the simulations here do not either.
+- **Twice-daily regimens in Table III.** The packaged model reproduces the
+  Table III medians implied for 1,000 mg every 48 hours and 500 mg daily
+  within about 10% but puts the 250 mg every-12-hours synovial trough about
+  28% higher than the paper (published PTA at 2,048 mg/L 4.33%; packaged
+  model about 45%). Removing the synovial-fluid content before each dose,
+  as the clinical aspiration would, brings that regimen's typical trough
+  down to about 1,700 mg/L, but the article does not say its simulation did
+  this, and the packaged model does not remove anything at dosing. The
+  values were checked against Table II and the Methods equations and are
+  not adjusted.
+- **IV infusion duration.** The paper does not state it; the closed-form
+  check uses a 1-h infusion, which does not affect either identity.
+- **No published NCA.** The paper reports no NCA table, so the PKNCA output
+  above is checked against the two closed-form identities instead of a
+  published comparison.
+- No erratum or correction notice was found for this article as of
+  2026-12-24.
