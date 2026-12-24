@@ -6244,6 +6244,8 @@ navbar:
         href: articles/Gebhard_2023_leukemia_maintenance_therapy.html
       - text: "Mercaptopurine (Hawwa 2008)"
         href: articles/Hawwa_2008_mercaptopurine.html
+      - text: "Mercaptopurine (Jayachandran 2015)"
+        href: articles/Jayachandran_2015_mercaptopurine.html
       - text: "Mercaptopurine anc (Gebhard 2023)"
         href: articles/Gebhard_2023_leukemia_maintenance_therapy.html
       - text: "Meropenem (Abulfathi 2021)"
@@ -12868,6 +12870,7 @@ articles:
   - articles/Jarugula_2025_apixaban
   - articles/Javidi_2026_psoriaticDisease_mbma
   - articles/Jaworowicz_2006_levalbuterol
+  - articles/Jayachandran_2015_mercaptopurine
   - articles/Jayachandran_2021_tenofovir
   - articles/Jayanti_2026_pyrazinamide
   - articles/Jelliffe_2014_digoxin
