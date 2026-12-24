@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Matsumura 2004 micellar doxorubicin NK911 ([doi:10.1038/sj.bjc.6602204](https://doi.org/10.1038/sj.bjc.6602204)) -- Japanese adults with refractory solid tumours.
+- Add Huang 2008 butyrylcholinesterase-albumin fusion and tetramer comparator ([doi:10.1186/1472-6750-8-50](https://doi.org/10.1186/1472-6750-8-50)) -- juvenile pigs after a single 10 mg/kg IV dose.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
