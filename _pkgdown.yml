@@ -1096,6 +1096,8 @@ navbar:
         href: articles/Struemper_2017_belimumab.html
       - text: "Belimumab (Wu 2025)"
         href: articles/Wu_2025_belimumab.html
+      - text: "Belimumab (Wu 2026)"
+        href: articles/Wu_2026_belimumab.html
       - text: "Belimumab (Zhou 2021)"
         href: articles/Zhou_2021_belimumab.html
       - text: "Belimumab sri (Wu 2025)"
@@ -14897,6 +14899,7 @@ articles:
   - articles/Wu_2025_mavacamten
   - articles/Wu_2025_paracetamol
   - articles/Wu_2025_sitafloxacin
+  - articles/Wu_2026_belimumab
   - articles/Wu_2026_bosutinib
   - articles/Wu_2026_contezolid
   - articles/Wu_2026_linezolid
