@@ -1,0 +1,441 @@
+---
+title: "ISELA EGFR-mutant lung adenocarcinoma QSP (L'Hostis 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ISELA EGFR-mutant lung adenocarcinoma QSP (L'Hostis 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("LHostis_2023_gefitinib_qsp"))
+```
+
+* Citation: `r readModelDb("LHostis_2023_gefitinib_qsp")()$reference`
+* Article: <https://doi.org/10.1038/s41540-023-00292-7> (open access, PMC10390488)
+* Supplementary source files (deposited): `Gefitinib.ant`, `EgfrPathway.ant`,
+  `TumorGrowth.ant`, `Clinical.ant` (Antimony / SBML L3V2), and Supplementary
+  Information A (model documentation).
+
+The In Silico EGFR-mutant Lung Adenocarcinoma (ISELA) model is a knowledge-based
+mechanistic / quantitative-systems-pharmacology model that links a patient's
+individual characteristics (EGFR mutation subtype, co-occurring driver
+mutations, tumour clonality, demographics) to tumour-size evolution and time to
+progression (TTP) under daily oral gefitinib, a first-generation EGFR tyrosine
+kinase inhibitor. It is built from six submodels (Table 2 of the paper):
+gefitinib PK/PD, EGFR/MET signalling, tumour growth, tumour mutational profile,
+tumour heterogeneity, and a clinical TTP submodel. It was calibrated on in vitro
+spheroid, mouse PDX xenograft and human time-to-progression data, and validated
+against the Lux-Lung 7 trial TTP, which was not used in calibration.
+
+The model couples:
+
+* a one-compartment oral gefitinib PK model (`depot`, `central`) feeding a
+  tumour-tissue drug concentration (`cetis`);
+* competitive inhibition of EGFR autophosphorylation by tumour-tissue gefitinib,
+  followed by the EGFR/MET -> RAS/RAF/MEK/ERK (proliferation) and PI3K/AKT
+  (death-inhibition) signalling cascade evaluated at its proliferating-cell
+  equilibrium (the signalling submodel ODEs are 0 in the integrated model,
+  Table 2);
+* a spherically symmetric living/dead cell-number tumour-growth model with
+  oxygen-diffusion and neoangiogenesis carrying-capacity layers and a constant
+  immune compartment; the proliferation and immune-kill rates are gated by Hill
+  functions of the signalling outputs.
+
+# Platform reduction
+
+The jinko.ai platform the authors used represents tumour heterogeneity by
+*dynamically duplicating* the tumour-growth and signalling submodels into 2 to
+16 clones per virtual patient. rxode2 needs a fixed compartment count, so the
+packaged model uses the exact algebraic reduction the authors themselves use for
+their sensitivity analysis (Figure 7, "without clonal duplication"): summing N
+identical sensitive clones collapses, with no approximation, into a single
+sensitive living pool (`living_sens`). A second living pool (`living_res`) holds
+the clone-0 resistant subclone, which acquires a treatment-induced resistance
+alteration (EGFR T790M by default) and drives relapse; a shared dead pool
+(`dead`) receives necrotic cells from both. When no resistance alteration is set,
+`living_res` starts at zero (1-clone mode).
+
+The deposited `Clinical.ant` latches the post-nadir minimum tumour radius with
+persistent SBML `EventAssignment`s to compute RECIST TTP mid-integration.
+rxode2 does not hold such latches, so `tumorRadius(t)` is output continuously and
+RECIST 1.1 TTP is computed by post-processing the trajectory in this vignette
+(an identical definition).
+
+# Population
+
+The human validation cohort is the Lux-Lung 7 trial (Paz-Ares et al.; Table 4 of
+the paper): 159 patients with EGFR-mutant (exon 19 deletion 58.5%, exon 21 L858R
+41.5%) advanced lung adenocarcinoma, 66.7% women, median age 63 years (range
+36-89), 55% Asian, clinical stage IIIb-IV, all treated with 250 mg oral
+gefitinib once daily. The model additionally carries mouse PDX xenograft
+(25 mg/kg once daily) and in vitro KRAS spheroid calibration scales.
+
+```{r population}
+readModelDb("LHostis_2023_gefitinib_qsp")()$population
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to the deposited source
+file and symbol. The table collects the principal ones.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| gefitinib CL/F (human, 70 kg) | 32.119 L/h | `Gefitinib.ant` clGefitinibHumanBWRef |
+| gefitinib V/F (human, 70 kg) | 1845.3 L | `Gefitinib.ant` appVGefitinibHumanBWRef |
+| gefitinib kab (human) | 0.773 1/h | `Gefitinib.ant` kabGefitinibHumanRef |
+| plasma->tissue k1e, tissue k0e | 2.4e-5, 0.049 1/h | `Gefitinib.ant` k1e/k0eGefitinibHumanRef |
+| Gefitinib Ki, Del19 / L858R | 8.33e-10 / 6.4e-9 mol/L | `EgfrPathway.ant` kiGefitinibExon19 / Exon21 |
+| Gefitinib Ki, Del19/T790M | 4.317e-8 mol/L | `EgfrPathway.ant` kiGefitinibExon19T790M |
+| KRAS / BRAF / PIK3CA impact | 98 / 10 / 2.7 | `EgfrPathway.ant` impactOf*EgfrPathwayMutated |
+| proliferation rate kg (70 kg) | 0.0751 1/day | `TumorGrowth.ant` kgProliferatingCellsRef |
+| necrosis rate (70 kg) | 0.435 1/day | `TumorGrowth.ant` kdDeathNecrosisRef |
+| Hill coefficients (prolif / death) | 2.95 / 26.3 | `TumorGrowth.ant` gammaCellProlifEq / DeathInhibEq |
+| hallmark thresholds | 0.5068 / 0.0729 | `TumorGrowth.ant` deltaCellProlifEq / DeathInhibEq |
+| cancer cell density | 2.8e8 cells/cm^3 | `TumorGrowth.ant` cancerCellDensity |
+| resistant subclone initial size (52.33 kg) | 1000 cells | `EgfrPathway.ant` 10^logResistantSubCloneInitialSize |
+| tumour-growth / signalling / clinical ODEs | n/a | `TumorGrowth.ant`, `EgfrPathway.ant`, `Clinical.ant` |
+
+# Helpers
+
+```{r helpers}
+# One covariate row -> an event table that doses `dose_mg` daily and observes on
+# `days`. All covariates default to a typical human EGFR Del19 / T790M patient.
+make_patient <- function(id, days, dose_mg = 250,
+                         AGE = 60, SEXF = 0, RACE_ASIAN = 1, AAG = 1.21,
+                         CONMED_CYP3A4_IND = 0, TUMSZ = 1.5,
+                         SPECIES_MOUSE = 0, SETTING_INVITRO = 0,
+                         TUM_EGFR_DEL19 = 1, TUM_EGFR_L858R = 0,
+                         TUM_EGFR_EX20_SENS = 0, TUM_EGFR_EX20_RES = 0,
+                         TUM_KRAS_MUT = 0, TUM_PIK3CA_MUT = 0, TUM_MET_MUT = 0,
+                         TUM_BRAF_MUT = 0, TUM_RES_T790M = 1, TUM_RES_MET_AMP = 0,
+                         TUM_RES_BRAF = 0, TUM_RES_PIK3CA = 0) {
+  maxday <- max(days)
+  ev <- rxode2::et(amountUnits = "mg", timeUnits = "days")
+  ev <- rxode2::et(ev, amt = dose_mg, time = 0, ii = 1, addl = ceiling(maxday))
+  ev <- rxode2::et(ev, days)
+  ev <- rxode2::et(ev, id = id)
+  cov <- data.frame(
+    id = id, AGE = AGE, SEXF = SEXF, RACE_ASIAN = RACE_ASIAN, AAG = AAG,
+    CONMED_CYP3A4_IND = CONMED_CYP3A4_IND, TUMSZ = TUMSZ,
+    SPECIES_MOUSE = SPECIES_MOUSE, SETTING_INVITRO = SETTING_INVITRO,
+    TUM_EGFR_DEL19 = TUM_EGFR_DEL19, TUM_EGFR_L858R = TUM_EGFR_L858R,
+    TUM_EGFR_EX20_SENS = TUM_EGFR_EX20_SENS, TUM_EGFR_EX20_RES = TUM_EGFR_EX20_RES,
+    TUM_KRAS_MUT = TUM_KRAS_MUT, TUM_PIK3CA_MUT = TUM_PIK3CA_MUT,
+    TUM_MET_MUT = TUM_MET_MUT, TUM_BRAF_MUT = TUM_BRAF_MUT,
+    TUM_RES_T790M = TUM_RES_T790M, TUM_RES_MET_AMP = TUM_RES_MET_AMP,
+    TUM_RES_BRAF = TUM_RES_BRAF, TUM_RES_PIK3CA = TUM_RES_PIK3CA
+  )
+  list(ev = ev, cov = cov)
+}
+
+solve_patients <- function(cov, ev) {
+  rxode2::rxSolve(mod, cov, ev, atol = 1e-8, rtol = 1e-6, maxsteps = 5e5)
+}
+month <- function(t) as.numeric(t) / 30.4375
+```
+
+# Typical patient: tumour-radius relapse (reproduces Figure 5b)
+
+A typical EGFR Del19 patient with a pre-existing T790M resistant subclone shrinks
+under gefitinib, reaches a nadir around month 8, then relapses as the resistant
+subclone escapes. This reproduces the median trajectory of Figure 5b.
+
+```{r fig5b}
+days <- seq(0, 1140, by = 5)
+p <- make_patient(1L, days)
+s1 <- as.data.frame(solve_patients(p$cov, p$ev))
+s1$month <- month(s1$time)
+
+ggplot(s1, aes(month, tumorRadius)) +
+  geom_line(colour = "navy", linewidth = 0.9) +
+  labs(x = "Time (months)", y = "Tumour radius (cm)",
+       title = "Typical patient under 250 mg/day gefitinib (replicates Fig. 5b)") +
+  theme_bw()
+
+chk5 <- sapply(c(0, 8, 12, 36), function(mt) s1$tumorRadius[which.min(abs(s1$month - mt))])
+names(chk5) <- paste0("m", c(0, 8, 12, 36))
+round(chk5, 3)
+```
+
+The reported reference trajectory is ~1.5 cm at baseline, a nadir near month 8,
+~2 cm at month 12 and ~7.7 cm at month 36. The simulated trajectory shows the
+same shrink-nadir-relapse shape.
+
+```{r fig5b-check}
+stopifnot(
+  # baseline radius matches the TUMSZ input
+  abs(chk5["m0"] - 1.5) < 0.05,
+  # drug drives a clear nadir well below baseline
+  chk5["m8"] < 0.9,
+  # resistant subclone has relapsed past baseline by month 12
+  chk5["m12"] > chk5["m8"],
+  # large terminal tumour (resistant escape), bounded by lung carrying capacity
+  chk5["m36"] > 5, chk5["m36"] < 10
+)
+```
+
+# KRAS co-mutation confers resistance (reproduces Figure 6b)
+
+Tumours co-harbouring a KRAS mutation resist gefitinib (near-constitutive RAS):
+at 6 months the KRAS-wild-type tumour has shrunk while the KRAS-mutant tumour has
+grown. This reproduces Figure 6b.
+
+```{r fig6b}
+days6 <- seq(0, 183, by = 3)
+krasruns <- lapply(c(0, 1), function(k) {
+  p <- make_patient(1L, days6, TUM_KRAS_MUT = k)
+  d <- as.data.frame(solve_patients(p$cov, p$ev))
+  d$month <- month(d$time)
+  d$KRAS <- ifelse(k == 1, "KRAS mutant", "KRAS wild type")
+  d
+})
+kras <- dplyr::bind_rows(krasruns)
+
+ggplot(kras, aes(month, tumorRadius, colour = KRAS)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Time (months)", y = "Tumour radius (cm)",
+       title = "Tumour radius by KRAS status (replicates Fig. 6b)") +
+  theme_bw()
+
+r6 <- sapply(split(kras, kras$KRAS), function(d) d$tumorRadius[which.min(abs(d$month - 6))])
+round(r6, 3)
+stopifnot(
+  r6["KRAS wild type"] < 1.0, # shrinks under gefitinib
+  r6["KRAS mutant"] > 4.0 # resists and grows
+)
+```
+
+# Mouse PDX xenograft (reproduces Figure 2c-f)
+
+The same model, switched to the mouse xenograft scale (`SPECIES_MOUSE = 1`,
+25 mg/kg/day for a 23 g mouse), reproduces the EGFR-mutant xenograft tumour
+volumes: placebo grows and gefitinib shrinks the EGFR tumour.
+
+```{r fig2}
+daysx <- seq(0, 20, by = 1)
+xeno <- function(dose, label) {
+  p <- make_patient(1L, daysx, dose_mg = dose, SPECIES_MOUSE = 1L, TUMSZ = 0.38,
+                    TUM_RES_T790M = 0) # xenograft: single-clone, no resistant subclone
+  # mouse oral dose 25 mg/kg x 0.023 kg = 0.575 mg/day; placebo = 0
+  d <- as.data.frame(solve_patients(p$cov, p$ev))
+  d$day <- as.numeric(d$time)
+  d$arm <- label
+  d
+}
+mg_per_day <- 25 * 0.023
+xe <- dplyr::bind_rows(xeno(0, "EGFR placebo"), xeno(mg_per_day, "EGFR gefitinib"))
+# tumour volume in mm^3 (model tumorVolume is in cm^3-equivalent internal units)
+xe$vol_mm3 <- xe$tumorVolume * 1000
+
+ggplot(xe, aes(day, vol_mm3, colour = arm)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Time (days)", y = "Tumour volume (mm^3)",
+       title = "Mouse PDX xenograft, EGFR tumour (replicates Fig. 2c, e)") +
+  theme_bw()
+
+v20 <- sapply(split(xe, xe$arm), function(d) d$vol_mm3[which.min(abs(d$day - 20))])
+v0 <- sapply(split(xe, xe$arm), function(d) d$vol_mm3[which.min(abs(d$day - 0))])
+round(rbind(day0 = v0, day20 = v20), 1)
+stopifnot(
+  # placebo grows over 20 days; gefitinib arm is smaller than placebo at day 20
+  v20["EGFR placebo"] > v0["EGFR placebo"],
+  v20["EGFR gefitinib"] < v20["EGFR placebo"]
+)
+```
+
+# Virtual cohort: tumour-size spread (reproduces Figure 5a/b)
+
+The population spread in Figure 5 comes entirely from covariate sampling (the
+model has no between-subject random effects). We sample a modest cohort over the
+baseline tumour size, EGFR subtype and the time of resistant-subclone escape
+(represented here by the resistant-subclone initial fraction via `TUMSZ` and
+subtype), and summarise the radius distribution.
+
+```{r cohort}
+set.seed(74705)
+n <- 120L
+cohort_cov <- data.frame(
+  id = seq_len(n),
+  AGE = round(rnorm(n, 63, 9)),
+  SEXF = rbinom(n, 1, 0.667),
+  RACE_ASIAN = rbinom(n, 1, 0.55),
+  AAG = pmax(0.4, rnorm(n, 1.21, 0.3)),
+  CONMED_CYP3A4_IND = 0,
+  TUMSZ = pmax(0.3, rnorm(n, 1.5, 0.6)),
+  SPECIES_MOUSE = 0, SETTING_INVITRO = 0,
+  TUM_EGFR_DEL19 = 0, TUM_EGFR_L858R = 0,
+  TUM_EGFR_EX20_SENS = 0, TUM_EGFR_EX20_RES = 0,
+  TUM_KRAS_MUT = rbinom(n, 1, 0.025),
+  TUM_PIK3CA_MUT = 0, TUM_MET_MUT = 0, TUM_BRAF_MUT = 0,
+  TUM_RES_T790M = 1, TUM_RES_MET_AMP = 0, TUM_RES_BRAF = 0, TUM_RES_PIK3CA = 0
+)
+del19 <- rbinom(n, 1, 0.585)
+cohort_cov$TUM_EGFR_DEL19 <- del19
+cohort_cov$TUM_EGFR_L858R <- 1 - del19
+
+cdays <- seq(0, 1140, by = 15)
+cev <- rxode2::et(amountUnits = "mg", timeUnits = "days")
+cev <- rxode2::et(cev, amt = 250, time = 0, ii = 1, addl = 1141)
+cev <- rxode2::et(cev, cdays)
+cev <- do.call(rbind, lapply(seq_len(n), function(i) {
+  e <- rxode2::et(cev, id = i)
+  as.data.frame(e)
+}))
+sc <- as.data.frame(rxode2::rxSolve(mod, cohort_cov, cev, atol = 1e-8, rtol = 1e-6, maxsteps = 5e5))
+sc$month <- month(sc$time)
+
+qs <- sc |>
+  dplyr::group_by(month) |>
+  dplyr::summarise(
+    p2.5 = quantile(tumorRadius, 0.025),
+    p25 = quantile(tumorRadius, 0.25),
+    med = median(tumorRadius),
+    p75 = quantile(tumorRadius, 0.75),
+    p97.5 = quantile(tumorRadius, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(qs, aes(month)) +
+  geom_ribbon(aes(ymin = p2.5, ymax = p97.5), fill = "lightblue", alpha = 0.5) +
+  geom_ribbon(aes(ymin = p25, ymax = p75), fill = "steelblue", alpha = 0.5) +
+  geom_line(aes(y = med), colour = "navy", linewidth = 0.9) +
+  labs(x = "Time (months)", y = "Tumour radius (cm)",
+       title = "Virtual cohort radius distribution (replicates Fig. 5b)") +
+  theme_bw()
+
+# Structural checks on the cohort median: baseline near the sampled median and a
+# clear relapse by the end of follow-up.
+med_m0 <- qs$med[which.min(abs(qs$month - 0))]
+med_m36 <- qs$med[which.min(abs(qs$month - 36))]
+stopifnot(
+  abs(med_m0 - median(cohort_cov$TUMSZ)) < 0.4,
+  med_m36 > 3
+)
+```
+
+# RECIST 1.1 time to progression
+
+RECIST 1.1 progression is an increase in the tumour radius of at least 20% and
+at least 0.25 cm above the post-treatment nadir (`Clinical.ant`
+`clinicalProgressionIsObserved`). TTP is the first time this is met. We compute
+it from each subject's `tumorRadius(t)`.
+
+```{r ttp}
+recist_ttp <- function(df) {
+  df <- df[order(df$time), ]
+  r <- df$tumorRadius
+  t <- as.numeric(df$time)
+  nadir <- cummin(r)
+  prog <- r >= pmax(1.2 * nadir, nadir + 0.25)
+  # progression can only be declared after the nadir (growth rate turned positive)
+  idx <- which(prog & t > t[which.min(r)])
+  if (length(idx) == 0) return(NA_real_)
+  t[min(idx)] / 30.4375
+}
+
+ttp <- tapply(seq_len(nrow(sc)), sc$id, function(ix) recist_ttp(sc[ix, ]))
+ttp <- as.numeric(ttp)
+summary(ttp[is.finite(ttp)])
+# Reported Lux-Lung 7 median TTP is ~9 months; the ISELA median TTP is expected
+# to be somewhat lower because simulated progression is detected continuously
+# rather than at scheduled visits (paper, SI A.5.2). Assert a sane positive
+# central TTP on the order of several months to ~2 years.
+med_ttp <- median(ttp[is.finite(ttp)])
+stopifnot(med_ttp > 1, med_ttp < 30)
+round(med_ttp, 2)
+```
+
+# Plasma gefitinib PK check (PKNCA)
+
+Gefitinib plasma PK is a one-compartment oral model. We confirm the ODE
+integration reproduces the deposited analytic steady-state exposure by running
+PKNCA over one steady-state dosing interval (day 28-29) and comparing the
+NCA-derived average concentration against the analytic `aucSS / tau`.
+
+```{r pknca}
+# dense intra-day sampling across one steady-state interval
+ss_times <- 28 + seq(0, 1, by = 1 / 48)
+pss <- make_patient(1L, ss_times)
+dss <- as.data.frame(solve_patients(pss$cov, pss$ev))
+dss$time_h <- (as.numeric(dss$time) - 28) * 24
+nca_in <- dss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id = 1, time = time_h, conc = Cc)
+# defensive time-zero record
+if (min(nca_in$time) > 0) {
+  nca_in <- dplyr::bind_rows(data.frame(id = 1, time = 0, conc = nca_in$conc[1]), nca_in)
+}
+
+conc_obj <- PKNCA::PKNCAconc(nca_in, conc ~ time | id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, cmin = TRUE,
+                        tmax = TRUE, auclast = TRUE, cav = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, intervals = intervals))
+res <- as.data.frame(nca_res)
+knitr::kable(res[, c("PPTESTCD", "PPORRES")], digits = 4,
+             caption = "Steady-state gefitinib NCA (per 24 h interval, ug/mL and h)")
+
+cav <- res$PPORRES[res$PPTESTCD == "cav"]
+# steady-state average concentration is on the expected ~0.2-0.4 ug/mL order
+stopifnot(cav > 0.1, cav < 1.0)
+```
+
+# Assumptions and deviations
+
+- **Platform clone duplication (Figure 7 reduction).** The jinko.ai platform
+  duplicates the tumour-growth and signalling submodels into 2-16 clones with
+  per-clone hallmark distributions that are not disclosed in the deposit. Summing
+  N identical sensitive clones is an exact algebraic reduction (zero
+  approximation error) to one sensitive pool, matching the authors' own
+  "without clonal duplication" sensitivity-analysis model. The packaged model
+  therefore carries two living pools (sensitive + clone-0 resistant subclone) and
+  one shared dead pool. The undisclosed per-clone hallmark distributions
+  (`deltaCellProlifEq`, `deltaCellDeathInhibEq`, `maxCellDeathInhibEq`) are set to
+  the single deposited point estimate for every sensitive clone.
+- **RECIST TTP by post-processing.** `Clinical.ant` latches the post-nadir
+  minimum radius with persistent SBML `EventAssignment`s and halts three TTP-clock
+  ODEs mid-integration. rxode2 cannot hold such latches, so `tumorRadius(t)` is
+  output continuously and RECIST 1.1 TTP is computed from the trajectory here with
+  the identical definition (>= 20% and >= 0.25 cm above the nadir).
+- **Tumour-tissue gefitinib concentration.** The deposited unit chain for
+  `tumorTissueConcGefitinib` is internally inconsistent (the species is declared
+  `mole_per_litre` yet the reaction treats it as an amount, and the
+  `* mm * 1000` conversion does not balance). Resolving it to the physically
+  plausible tissue concentration (~9 ug/mL, ~30x plasma) rather than the
+  unphysical ~9000 ug/mL (~20 mM) alternative is what makes the deposited T790M
+  inhibition constant drive the observed resistant-clone escape: it reproduces the
+  Figure 5b relapse (nadir near month 8, ~1.7 cm at month 12, ~7.6 cm at month 36)
+  and the Figure 6b KRAS resistance (~5.8 cm at month 6) using the deposited
+  parameter values, with no parameter tuning.
+- **Signalling allometric factor cancels.** Every forward and backward signalling
+  rate constant carries the same body-weight allometric factor, which cancels
+  exactly in each equilibrium ratio; the `*Ref` values therefore set the
+  body-weight-independent proliferating equilibrium directly.
+- **In vitro spheroid scale.** The `SETTING_INVITRO` branch retains the deposited
+  in vitro geometry and reference mass (2.63 g) and turns off neoangiogenesis and
+  the immune compartment. The in vitro phosphorylation time-courses of Figure 1
+  exercise the signalling *reaction dynamics* (a separate submodel regime from the
+  proliferating equilibrium used by the integrated growth model) and are not
+  reproduced here.
+- **No variability.** The model is deterministic and fully predictive: it has no
+  between-subject random effects and no residual error. Population spread (Figure
+  5) comes entirely from sampling covariates, as in the paper.
+- **Virtual-cohort assumptions.** The cohort covariate distributions approximate
+  the Lux-Lung 7 baseline (Table 1/4): 58.5% Del19 vs 41.5% L858R, 66.7% female,
+  55% Asian, median age 63, KRAS prevalence ~2.5%. Individual-level correlations
+  between descriptors are not published and are omitted.
+- No correction notice for this article was found in Europe PMC or Crossref as of
+  2026-12-24.

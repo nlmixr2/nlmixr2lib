@@ -16074,6 +16074,127 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Chatterjee_2017_pembrolizumab_consolidated.R` (fractional-deviation effect on the tumour growth rate of a bi-exponential tumour-size model: `kgrowth * (1 + 0.702 * TUM_BRAF_MUT)`, i.e. the resistant fraction of a BRAF-mutant melanoma grows about 70% faster than wild type; supplementary Table 4C `BRAF_1 on kgrowth`, |RSE| 37.9%).
 - **Notes:** A source paper that carries a separate "unknown" BRAF level must be read carefully before assuming it needs a companion missingness column. Chatterjee 2017 maps unknown status to the wild-type reference multiplier inside `$PRED` (`IF(BRAFMN.EQ.-99) KGROWBRAFMN = 1`), so the unknown stratum is pooled into the reference and `TUM_BRAF_MUT = 0` reproduces the source exactly; only 11 of 1366 subjects (0.81%) were affected. Register a `TUM_BRAF_MUT_MISSING` companion (following `TUM_EGFR_MUT_MISSING`) only for a source that estimates a distinct coefficient for the unknown stratum. General scope because BRAF genotype is a standard stratification factor in melanoma, thyroid and colorectal oncology analyses. Do not conflate this tumour-genotype column with a BRAF-inhibitor co-medication indicator (`CONMED_<INN>`), which records what the patient received rather than what the tumour carries.
 
+### TUM_KRAS_MUT (**canonical for tumour KRAS mutation indicator**)
+- **Description:** Binary indicator of tumour-cell KRAS (Kirsten rat sarcoma viral oncogene homolog) mutational status as assessed in the source paper. 1 = KRAS-mutant tumour; 0 = KRAS wild-type tumour. Time-fixed per subject (a somatic tumour-genotype call made at diagnosis). KRAS mutations impair the GTPase activity of RAS, locking it in a constitutively active form and conferring resistance to upstream EGFR tyrosine-kinase inhibition.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general (oncology)
+- **Reference category:** 0 (KRAS wild-type, the majority class in EGFR-mutant NSCLC; KRAS co-mutation prevalence is roughly 2.5%).
+- **Source aliases:**
+  - `isKRASmutated` -- L'Hostis 2023 deposited `EgfrPathway.ant` / `TumorGrowth.ant` clonal-driver flag.
+- **Example models:** `LHostis_2023_gefitinib_qsp.R` (reduces RAS deactivation by the factor `impactOfKRAS = 98`, so a KRAS-mutant tumour resists gefitinib; replicates Figure 6b, where the KRAS-mutant tumour grows under treatment while the KRAS wild-type tumour shrinks).
+- **Notes:** Member of the `TUM_<GENE>_MUT` somatic-tumour-genotype family (`TUM_EGFR_MUT`, `TUM_BRAF_MUT`, `TUM_NRAS_MUT`, `TUM_ALK_MUT`), NOT of the `SNP_<GENE>_RS<rsid>` germline family. In the ISELA mechanistic model KRAS is a clonal driver present in all clones; its effect is mechanistic (near-constitutive RAS) rather than an empirical covariate coefficient.
+
+### TUM_PIK3CA_MUT (**canonical for tumour PIK3CA mutation indicator**)
+- **Description:** Binary indicator of tumour-cell PIK3CA (phosphatidylinositol-4,5-bisphosphate 3-kinase catalytic subunit alpha) mutational status as assessed in the source paper. 1 = PIK3CA-mutant tumour; 0 = PIK3CA wild-type. Time-fixed per subject. PIK3CA mutations increase PI3K kinase activity, strengthening the PI3K/AKT survival (death-inhibition) signal.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general (oncology)
+- **Reference category:** 0 (PIK3CA wild-type).
+- **Source aliases:**
+  - `isPIK3CAmutated` -- L'Hostis 2023 deposited `EgfrPathway.ant` clonal-driver flag.
+- **Example models:** `LHostis_2023_gefitinib_qsp.R` (increases PIP2->PIP3 phosphorylation by `impactOfPIK3CA = 2.7`; the EGFR-PIK3CA xenograft of Figure 2d/f is a co-driver cohort).
+- **Notes:** Member of the `TUM_<GENE>_MUT` somatic-tumour-genotype family. Distinct from the `SNP_<GENE>_RS<rsid>` germline family.
+
+### TUM_MET_MUT (**canonical for tumour MET exon-14 mutation indicator**)
+- **Description:** Binary indicator of tumour-cell MET (mesenchymal-epithelial transition factor; hepatocyte growth factor receptor) mutational status as assessed in the source paper. 1 = MET-mutant tumour (MET exon 14 skipping / deletion); 0 = MET wild-type. Time-fixed per subject. MET exon 14 mutation decreases receptor internalization and degradation and is associated with increased MET gene copy number, raising MET signalling.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general (oncology)
+- **Reference category:** 0 (MET wild-type).
+- **Source aliases:**
+  - `isMETmutated` -- L'Hostis 2023 deposited `EgfrPathway.ant` clonal-driver flag.
+- **Example models:** `LHostis_2023_gefitinib_qsp.R` (decreases MET deactivation by `impactOfMETMutated = 0.87` and raises total MET 3.7-fold via `impactOfMETMutatedOnAmplification`).
+- **Notes:** Member of the `TUM_<GENE>_MUT` somatic-tumour-genotype family. A driver MET mutation (this column) is distinct from an acquired MET amplification resistance mechanism (`TUM_RES_MET_AMP`), which arises in a clone-0 subclone under treatment.
+
+### TUM_EGFR_DEL19 (**canonical for tumour EGFR exon 19 deletion indicator**)
+- **Description:** Binary indicator, 1 = tumour carries an EGFR exon 19 deletion (a sensitising kinase-domain mutation); 0 = not Del19. Time-fixed per subject. One of a set of mutually exclusive EGFR-subtype one-hot indicators (`TUM_EGFR_DEL19`, `TUM_EGFR_L858R`, `TUM_EGFR_EX20_SENS`, `TUM_EGFR_EX20_RES`); all four 0 means EGFR wild type. Decomposes the integer `mutEGFR` descriptor of the ISELA model into binary indicators because each subtype carries its own gefitinib inhibition constant (Ki) and ATP Michaelis constant.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** all four `TUM_EGFR_*` = 0 (EGFR wild type).
+- **Source aliases:**
+  - `mutEGFR == 19` -- L'Hostis 2023 deposited `EgfrPathway.ant` integer EGFR-subtype descriptor.
+- **Example models:** `LHostis_2023_gefitinib_qsp.R` (selects the sensitive-clone gefitinib Ki 8.33e-10 mol/L and ATP Km 1.29e-4 mol/L; Del19 is 58.5% of the Lux-Lung 7 cohort).
+- **Notes:** Opens the `TUM_EGFR_<SUBTYPE>` one-hot sub-family of the `TUM_EGFR_MUT` indicator: use `TUM_EGFR_MUT` when a source only records mutant-vs-wild-type, and the subtype indicators when the model's effect depends on which EGFR mutation (as the ISELA Ki/Km selection does). The two are consistent: `TUM_EGFR_MUT = max(TUM_EGFR_DEL19, TUM_EGFR_L858R, TUM_EGFR_EX20_SENS, TUM_EGFR_EX20_RES)`.
+
+### TUM_EGFR_L858R (**canonical for tumour EGFR exon 21 L858R point-mutation indicator**)
+- **Description:** Binary indicator, 1 = tumour carries the EGFR exon 21 L858R point mutation (a sensitising kinase-domain mutation); 0 = not L858R. Time-fixed per subject. Member of the mutually exclusive `TUM_EGFR_<SUBTYPE>` one-hot set (all four 0 = EGFR wild type).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** all four `TUM_EGFR_*` = 0 (EGFR wild type).
+- **Source aliases:**
+  - `mutEGFR == 21` -- L'Hostis 2023 deposited `EgfrPathway.ant`.
+- **Example models:** `LHostis_2023_gefitinib_qsp.R` (selects the sensitive-clone gefitinib Ki 6.4e-9 mol/L and ATP Km 1.48e-4 mol/L; L858R is 41.5% of the Lux-Lung 7 cohort). Also selects the L858R/T790M double-mutant Ki when the clone-0 resistant subclone acquires T790M.
+- **Notes:** See `TUM_EGFR_DEL19` for the one-hot sub-family conventions.
+
+### TUM_EGFR_EX20_SENS (**canonical for tumour EGFR exon 20 insertion, gefitinib-sensitive variant indicator**)
+- **Description:** Binary indicator, 1 = tumour carries a gefitinib-sensitive EGFR exon 20 insertion; 0 = not this variant. Time-fixed per subject. Member of the mutually exclusive `TUM_EGFR_<SUBTYPE>` one-hot set.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** all four `TUM_EGFR_*` = 0 (EGFR wild type).
+- **Source aliases:**
+  - `mutEGFR == 20` with `isExon20Resistant == 0` -- L'Hostis 2023 deposited `EgfrPathway.ant`.
+- **Example models:** `LHostis_2023_gefitinib_qsp.R` (selects gefitinib Ki 2.5e-9 mol/L and ATP Km 1.92e-5 mol/L).
+- **Notes:** Distinguished from `TUM_EGFR_EX20_RES` by the deposited `isExon20Resistant` flag; the model documentation (SI A.6.3) models exon 20 insertions as either a sensitive or a generic resistant isoform.
+
+### TUM_EGFR_EX20_RES (**canonical for tumour EGFR exon 20 insertion, gefitinib-resistant variant indicator**)
+- **Description:** Binary indicator, 1 = tumour carries a gefitinib-resistant (generic) EGFR exon 20 insertion; 0 = not this variant. Time-fixed per subject. Member of the mutually exclusive `TUM_EGFR_<SUBTYPE>` one-hot set.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** all four `TUM_EGFR_*` = 0 (EGFR wild type).
+- **Source aliases:**
+  - `mutEGFR == 20` with `isExon20Resistant == 1` -- L'Hostis 2023 deposited `EgfrPathway.ant`.
+- **Example models:** `LHostis_2023_gefitinib_qsp.R` (selects gefitinib Ki 2.57e-8 mol/L and ATP Km 3.68e-5 mol/L -- a markedly higher Ki than the sensitising subtypes).
+- **Notes:** See `TUM_EGFR_EX20_SENS`.
+
+### TUM_RES_T790M (**canonical for clone-0 acquired EGFR T790M resistance alteration indicator**)
+- **Description:** Binary indicator, 1 = a pre-existing resistant subclone (clone 0) carries the EGFR T790M gatekeeper mutation; 0 = no T790M subclone. Time-fixed per subject in the ISELA model (the subclone pre-exists and is selected under treatment). Member of the mutually exclusive `TUM_RES_<MECHANISM>` one-hot set (`TUM_RES_T790M`, `TUM_RES_MET_AMP`, `TUM_RES_BRAF`, `TUM_RES_PIK3CA`); all four 0 means no resistant subclone (the model runs in single-clone mode, `living_res = 0`).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** all four `TUM_RES_*` = 0 (no resistant subclone).
+- **Source aliases:**
+  - `willEGFRT790MbeTreatmentInduced` -- L'Hostis 2023 deposited `EgfrPathway.ant`.
+- **Example models:** `LHostis_2023_gefitinib_qsp.R` (raises the clone-0 gefitinib Ki to 4.317e-8 mol/L on a Del19 background, or 2.86e-8 on an L858R background, and ATP Km to 8.4e-6 mol/L, so gefitinib no longer inhibits the subclone; this clone-0 escape drives the Figure 5b relapse).
+- **Notes:** Opens the `TUM_RES_<MECHANISM>` family of acquired (treatment-induced) resistance alterations borne by the ISELA clone-0 subclone, distinct from the clonal-driver `TUM_<GENE>_MUT` family present in all clones from baseline. T790M cannot co-occur with an exon 20 insertion in the model (both lie on exon 20).
+
+### TUM_RES_MET_AMP (**canonical for clone-0 acquired MET amplification resistance alteration indicator**)
+- **Description:** Binary indicator, 1 = the resistant subclone (clone 0) carries an acquired MET amplification; 0 = not a MET-amplified subclone. Time-fixed per subject. Member of the mutually exclusive `TUM_RES_<MECHANISM>` one-hot set.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** all four `TUM_RES_*` = 0 (no resistant subclone).
+- **Source aliases:**
+  - `treatmentInducedAlteration` (MET amplification level) -- L'Hostis 2023 deposited `EgfrPathway.ant`.
+- **Example models:** `LHostis_2023_gefitinib_qsp.R` (raises clone-0 total MET by `impactOfMETAmplified = 12`, a MET-bypass resistance mechanism).
+- **Notes:** An acquired MET amplification in the clone-0 subclone, distinct from a clonal MET exon-14 driver mutation (`TUM_MET_MUT`) present in all clones. Member of the `TUM_RES_<MECHANISM>` family; see `TUM_RES_T790M`.
+
+### TUM_RES_BRAF (**canonical for clone-0 acquired BRAF resistance alteration indicator**)
+- **Description:** Binary indicator, 1 = the resistant subclone (clone 0) carries an acquired BRAF mutation; 0 = not a BRAF-mutant subclone. Time-fixed per subject. Member of the mutually exclusive `TUM_RES_<MECHANISM>` one-hot set.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** all four `TUM_RES_*` = 0 (no resistant subclone).
+- **Source aliases:**
+  - `treatmentInducedAlteration` (BRAF level) -- L'Hostis 2023 deposited `EgfrPathway.ant`.
+- **Example models:** `LHostis_2023_gefitinib_qsp.R` (raises clone-0 MEK activation by `impactOfBRAF = 10`).
+- **Notes:** An acquired BRAF alteration in the clone-0 subclone, distinct from the clonal `TUM_BRAF_MUT` driver present in all clones. Member of the `TUM_RES_<MECHANISM>` family; see `TUM_RES_T790M`.
+
+### TUM_RES_PIK3CA (**canonical for clone-0 acquired PIK3CA resistance alteration indicator**)
+- **Description:** Binary indicator, 1 = the resistant subclone (clone 0) carries an acquired PIK3CA mutation; 0 = not a PIK3CA-mutant subclone. Time-fixed per subject. Member of the mutually exclusive `TUM_RES_<MECHANISM>` one-hot set.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** all four `TUM_RES_*` = 0 (no resistant subclone).
+- **Source aliases:**
+  - `treatmentInducedAlteration` (PIK3CA level) -- L'Hostis 2023 deposited `EgfrPathway.ant`.
+- **Example models:** `LHostis_2023_gefitinib_qsp.R` (raises clone-0 PIP2->PIP3 phosphorylation by `impactOfPIK3CA = 2.7`).
+- **Notes:** An acquired PIK3CA alteration in the clone-0 subclone, distinct from the clonal `TUM_PIK3CA_MUT` driver present in all clones. Member of the `TUM_RES_<MECHANISM>` family; see `TUM_RES_T790M`.
+
 ### TUM_IDH1_MUT (**canonical for tumour IDH1 mutation indicator**)
 - **Description:** Binary indicator of tumour-cell IDH1 (isocitrate dehydrogenase 1) somatic mutational status as assessed in the source paper. 1 = IDH1-mutant tumour, 0 = IDH1 wild type. Time-fixed per subject. Member of the `TUM_<GENE>_MUT` somatic-genotype family alongside `TUM_EGFR_MUT`, `TUM_ALK_MUT`, `TUM_TP53_MUT` and `TUM_BRAF_MUT`.
 - **Units:** (binary)
@@ -29591,6 +29712,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `SPC` / `SPECIES` (categorical column, level "mouse") -- decomposed into a binary indicator.
 - **Example models:** `Ibrahim_2026_paclitaxel_rodent.R` (founding example; joint rat-and-mouse paclitaxel PK model with every clearance and volume scaled by body weight to a 0.300 kg rat, where the indicator only switches the brain weight from 1.8 g x WT/0.300 for rats to a fixed 0.4 g for mice).
 - **Notes:** Strain is not encoded; a model whose mouse cohort differs by strain in a load-bearing way (e.g. a knockout or a xenograft host) should add a separate genotype or strain covariate rather than split this indicator. When body weight already carries most of the species difference through allometry, as in the founding example, the indicator may select only the few physiological constants that do not scale with weight; record which ones in `covariateData[[SPECIES_MOUSE]]$notes`. A `SPECIES_RAT` sibling should be registered when a model needs rat as a non-reference species.
+
+### SETTING_INVITRO (**canonical for in-vitro experimental-setting indicator**)
+- **Description:** Binary indicator of the experimental setting a subject belongs to in a multi-scale model that spans in-vitro and in-vivo systems. 1 = in-vitro system (here a tumour-cell spheroid culture); 0 = in-vivo (a whole animal or human). Time-fixed per subject. Selects the in-vitro reference mass/geometry and switches off whole-organism-only mechanisms (neoangiogenesis, the immune compartment) that have no counterpart in a dish.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (in vivo). The in-vivo system is the modelling reference; the in-vitro branch is the deviation that calibrates mechanisms in isolation.
+- **Source aliases:**
+  - `inVitro` -- L'Hostis 2023 deposited `Gefitinib.ant` / `TumorGrowth.ant` / `EgfrPathway.ant` flag.
+- **Example models:** `LHostis_2023_gefitinib_qsp.R` (selects the in-vitro spheroid reference mass 2.63 g and the spheroid carrying volume, and turns off neoangiogenesis and the immune compartment, so the same tumour-growth equations calibrate on the in-vitro KRAS spheroid of Figure 2a-b alongside the mouse xenograft and human clinical scales).
+- **Notes:** Opens a new experimental-setting family distinct from the `SPECIES_<NAME>` family: `SPECIES_MOUSE` answers "which organism", `SETTING_INVITRO` answers "in an organism at all, or in culture". A model that spans in-vitro, mouse and human carries both (`SETTING_INVITRO` and `SPECIES_MOUSE`), with all-zero meaning the human in-vivo reference. This is a model-system descriptor, not a tumour-biology or host covariate; it does not belong to the `TUM_<...>` or `SPECIES_<...>` families. Register a sibling such as `SETTING_EXVIVO` or `SETTING_ORGANOID` when a model needs a further non-reference setting.
 
 ### CNSREG_PFC (**canonical for medial-prefrontal-cortex sampling-region indicator in regional-CNS PK-PD models**)
 - **Description:** 1 = the observation was sampled from the medial prefrontal cortex; 0 = it was sampled from the reference CNS region. Member of the `CNSREG_<region>` family, which identifies the anatomical central-nervous-system region (brain nucleus, cortical area, or spinal-cord segment) a per-observation measurement was taken from, in models that fit one joint structural model across several CNS sampling sites and let a region indicator select region-specific typical values. Per-observation rather than per-subject: a single animal commonly contributes one sample from each region.
