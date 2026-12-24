@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Costa 2026 efavirenz in-vitro oxidative-stress Hill-Emax model ([doi:10.3390/pharmaceutics18101253](https://doi.org/10.3390/pharmaceutics18101253)) -- in vitro (Hep3B human hepatoma cells), MitoSOX mitochondrial-oxidative-stress concentration-response.
+- Add Lim 2026 osimertinib and AZ5104 ([doi:10.3390/pharmaceutics18101332](https://doi.org/10.3390/pharmaceutics18101332)) -- virtual adults with EGFR-mutation-positive NSCLC pooled from four published popPK models.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
