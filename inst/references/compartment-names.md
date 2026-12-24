@@ -166,6 +166,14 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - **Example models:** `Byun_2024_HL2351_tmdd.R` (founding example: forms in `abs_site`, recycled to `central` at `krec`), `Byun_2024_efineptakin_alfa_tmdd.R` (forms in `endosome`, recycled at `krec` and split between `central` and `isf` by the recycling fraction).
 - **Notes:** Use only when the complex is an ODE state. Quasi-steady-state and Michaelis-Menten approximations of the same binding carry no complex state -- the bound amount is an algebraic function of the total -- and so need no compartment name (`Byun_2024_HL2351_qtmdd.R`). The partner-named `complex_<partner>` shape is also used, via `paper_specific_compartments`, for the soluble-target complexes `complex_scd38` / `complex_sbcma` in `ChandralayamAyyappaMenon_2026_isb2001_qsp.R`.
 
+### complex_covalent (**canonical covalently bound (irreversibly inactivated) drug-target complex compartment**)
+- **Type:** compartment
+- **Role:** Drug-target adduct formed by covalent bond formation from the reversible complex in two-step covalent-inhibitor kinetics: free `target` binds drug reversibly into `complex` (`kon`, `koff`), and `complex` is converted at the first-order rate `kinact` into `complex_covalent`, which no longer dissociates and leaves only by turnover of the target protein (`d/dt(complex_covalent) <- kinact * complex - kdeg * complex_covalent`). Concentration or amount, as the model's `target` and `complex`.
+- **Source aliases:**
+  - `BTKcc` -- Ouerdani 2025 Eq. 8, 'covalently bound ibrutinib-BTK complex'.
+- **Example models:** `Ouerdani_2025_ibrutinib.R` (founding example: ibrutinib-BTK, nM, degraded at the free-BTK rate so total BTK stays at baseline).
+- **Notes:** Coexists with the reversible `complex` in the same model, which is why the qualifier names the bond type rather than a location or binding partner. Target occupancy in these models counts both complexes. One-step irreversible-binding models that write the loss as `kirrev * Cc * target` carry no complex state and need no name for it. `Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp.R` uses the paper-specific `btk_<drug>_inact_<tissue>` states for the same species in a multi-drug, multi-tissue QSP model.
+
 ### total_target (**canonical total target compartment**)
 - **Type:** compartment
 - **Role:** Total target species (free + drug-bound complex) used by quasi-steady-state TMDD parameterisations.
@@ -2336,6 +2344,15 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Source aliases:** none.
 - **Example models:** `Jung_2024_clopidogrel.R` (`d/dt(pru)`, `pru(0) <- kin / kout`, observed as `PRU <- pru`).
 - **Notes:** Exactly parallel to the registered `ANC` / `anc` pair: the uppercase form is the biomarker observable, the lowercase form is the state.
+
+### ro (**canonical target (receptor) occupancy PD output**)
+- **Type:** compartment
+- **Role:** Percentage (0-100) or fraction (0-1) of a drug target or receptor pool that is occupied by drug, used as the observation output of target-engagement and receptor-occupancy models. Usually an algebraic output computed from the free-target and drug-target-complex states, `ro <- 100 * (complex + ...) / (target + complex + ...)`; the scale (percent or fraction) follows the source and is stated in the `label()` of its residual error. Its residual error parameters follow the output suffix (`addSd_ro`, `propSd_ro`).
+- **Source aliases:**
+  - `BTK_OCC`, `BTKocc` -- Ouerdani 2025 Eq. 9, percent BTK occupancy.
+  - `RO`, `TO`, `receptor occupancy`, `target occupancy`, `target engagement` -- common source notations.
+- **Example models:** `Ouerdani_2025_ibrutinib.R` (founding example: percent BTK occupancy counting the reversible `complex` and the `complex_covalent` states, additive residual SD on the 0-100 scale).
+- **Notes:** Use the bare `ro` for the single occupancy endpoint of a model; a model with occupancy outputs for several targets or variants suffixes the target, as the algebraic `ro_wt`, `ro_l858r` outputs of `Liang_2024b_osimertinib_qsp.R` and `Stites_2018_kras_g12c_qsp.R` do. The fraction of target left UNOCCUPIED is a different quantity (`1 - ro` on the fraction scale; `Papasouliotis_2022_evobrutinib.R` observes it on the `target` state). The mu-opioid fractions `RL_op` / `RL_antag` keep their own names because they are ODE states of a competitive two-ligand model, not a derived output.
 
 ### TXB2 (**canonical serum thromboxane B2 concentration**)
 - **Type:** compartment
