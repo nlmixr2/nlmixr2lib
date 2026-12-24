@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wang 2025 8-methyl-benzo[a]pyrene (8-MBaP) and 3-hydroxy-8-methyl-benzo[a]pyrene (3-OH-8-MBaP) rat PBK model ([doi:10.1007/s00204-025-04115-y](https://doi.org/10.1007/s00204-025-04115-y)) -- whole-body rat PBK model supporting intravenous, intratracheal and oral dosing (`Wang_2025_8mbap_rat_pbpk`).
+- Add Chu 2025 fosravuconazole (ravuconazole) and itraconazole + hydroxyitraconazole ([doi:10.1093/infdis/jiaf279](https://doi.org/10.1093/infdis/jiaf279)) -- Sudanese adults with eumycetoma.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
