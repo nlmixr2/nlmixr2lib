@@ -1,0 +1,331 @@
+---
+title: "Acetaminophen intranasal vs intravenous, rat (Stevens 2009)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Acetaminophen intranasal vs intravenous, rat (Stevens 2009)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Stevens 2009 developed a minimal-stress, freely-moving rat model for
+intranasal (IN) drug administration and used acetaminophen (paracetamol) as the
+model compound to compare IN with intravenous (IV) dosing. Plasma and brain
+extracellular-fluid (intracerebral microdialysis in the olfactory bulb)
+concentrations were followed to 180 min after a 200 ug dose. A two-compartment
+plasma model with an added brain distribution compartment (the paper's "effect
+compartment", parameterised by an intercompartmental clearance Q3 and a volume
+V3) was fitted separately to the IV and IN data; the IN model adds a first-order
+nasal absorption depot. The two fits are packaged as two model files.
+
+* Article: [Pharm Res 2009;26(8):1911-1917](https://doi.org/10.1007/s11095-009-9907-1)
+
+```{r models}
+mod_iv <- readModelDb("Stevens_2009_acetaminophen_rat_iv")
+mod_in <- readModelDb("Stevens_2009_acetaminophen_rat_intranasal")
+```
+
+* IV citation: `r rxode2::rxode(mod_iv)$reference`
+* IV description: `r rxode2::rxode(mod_iv)$description`
+* IN description: `r rxode2::rxode(mod_in)$description`
+
+# Population
+
+The study used healthy adult male Wistar WU rats (Charles River, The
+Netherlands; 245 +/- 18 g), housed individually after surgery and studied freely
+moving. Each rat was chronically instrumented with a femoral-artery cannula
+(serial blood sampling), a femoral-vein cannula (IV dosing), a bespoke
+intranasal cannula into the right nasal cavity (IN dosing) and a CMA/12
+intracerebral microdialysis probe in the olfactory bulb (brain
+extracellular-fluid sampling). A single 200 ug acetaminophen dose was given as a
+30-s IV infusion (control arm) or a 1-min IN infusion in 20, 30 or 40 uL saline.
+The paper does not tabulate the exact number of animals contributing to each PK
+fit. The `population` metadata of each model records these details
+programmatically (`readModelDb("Stevens_2009_acetaminophen_rat_iv")()$population`).
+
+# Source trace
+
+Every `ini()` value is traced in-file to Stevens 2009 Table II; the table below
+collects the structural estimates (population typical values). Amounts are in
+ug and volumes in L, so concentrations are ug/L = ng/mL and clearances are L/h.
+
+| Parameter | IV value | IN value | Source location |
+|-----------|----------|----------|-----------------|
+| `lcl` (CL1) | 0.86 L/h | 0.89 L/h | Table II, CL1 |
+| `lvc` (V1) | 0.19 L | 0.17 L | Table II, V1 |
+| `lq` (CL2) | 0.27 L/h | 0.40 L/h | Table II, CL2 |
+| `lvp` (V2) | 0.07 L | 0.13 L | Table II, V2 |
+| `lka` (KA) | n/a | 86.3 /h | Table II, KA (header "mg/h" is a units misprint) |
+| `lq_brain` (Q3) | 8.32 L/h | 2.63 L/h | Table II, Q3 |
+| `lv_brain` (V3) | 1.05 L | 0.886 L | Table II, V3 (1050 / 886 mL) |
+| IIV (eta^2) | CL1,V1,Q3,V3 | CL1,V1,V2,Q3,V3 | Table II, eta^2 rows |
+| Residual (eps^2, CCV) | blood 0.01, brain 0.05 | blood 0.02, brain 0.06 | Table II, eps^2 rows |
+| `d/dt(central/peripheral1/brain)` | n/a | n/a | 2-cmt plasma + brain effect compartment (Methods) |
+
+# Virtual cohort and simulation
+
+Original observed data are not publicly available. A deterministic typical-value
+profile (random effects zeroed) reproduces the published mean profiles; a small
+stochastic cohort (100 rats per route, well under the 200/arm cap) illustrates
+the interindividual variability. A single 200 ug dose is given as a 30-s IV
+infusion or a 1-min IN infusion.
+
+```{r events}
+# The models carry two residual-error outputs (Cc, Cbrain). Observation rows
+# sit on the `central` ODE state with dvid = 1 (the first `~` line); rxSolve
+# then populates the algebraic Cc AND Cbrain columns on every row, which is
+# what the typical-value figures and PKNCA read. The infusion is a short
+# zero-order input (30 s IV into central, 1 min IN into the depot).
+grid <- sort(unique(c(seq(0, 0.5, by = 1 / 600), seq(0, 3, by = 1 / 120))))
+
+make_events <- function(n, dose_cmt, inf_dur_h, id_offset = 0L) {
+  dose <- data.frame(
+    id = id_offset + seq_len(n), time = 0, amt = 200,
+    rate = 200 / inf_dur_h, evid = 1L, cmt = dose_cmt, dvid = NA_integer_
+  )
+  obs <- tidyr::crossing(id = id_offset + seq_len(n), time = grid) |>
+    dplyr::mutate(amt = NA_real_, rate = NA_real_, evid = 0L,
+                  cmt = "central", dvid = 1L)
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_iv1 <- make_events(1L, "central", 0.5 / 60)
+ev_in1 <- make_events(1L, "depot", 1 / 60)
+
+# Deterministic typical-value profiles (zeroRe).
+typ_iv <- rxode2::rxSolve(rxode2::zeroRe(mod_iv), events = ev_iv1,
+                          returnType = "data.frame")
+typ_in <- rxode2::rxSolve(rxode2::zeroRe(mod_in), events = ev_in1,
+                          returnType = "data.frame")
+
+typ <- dplyr::bind_rows(
+  typ_iv |> dplyr::transmute(time, Cc, Cbrain, route = "IV"),
+  typ_in |> dplyr::transmute(time, Cc, Cbrain, route = "IN")
+)
+
+# Stochastic cohort (100 rats/route) for the variability ribbon. The ribbon is
+# illustrative (no assertion depends on it), so the exact draw is immaterial.
+rxode2::rxSetSeed(2009)
+ev_iv100 <- make_events(100L, "central", 0.5 / 60)
+ev_in100 <- make_events(100L, "depot", 1 / 60)
+vpc <- dplyr::bind_rows(
+  rxode2::rxSolve(mod_iv, events = ev_iv100, returnType = "data.frame") |>
+    dplyr::mutate(route = "IV"),
+  rxode2::rxSolve(mod_in, events = ev_in100, returnType = "data.frame") |>
+    dplyr::mutate(route = "IN")
+)
+```
+
+# Replicate Figure 3
+
+Figure 3 of Stevens 2009 shows plasma (solid) and brain microdialysate (dotted)
+acetaminophen concentration-time profiles after IV and IN administration, on a
+log scale from 0 to 180 min. The typical-value plasma profiles below peak near
+700-900 ng/mL and decline over 180 min; the brain profile peaks later than
+plasma and earlier for IV than for IN, matching the paper's observation that the
+microdialysate C_max is reached a little earlier after IV dosing.
+
+```{r figure-3, fig.cap = "Replicates Figure 3 of Stevens 2009: typical-value plasma and brain profiles (0-180 min)."}
+plot_df <- typ |>
+  dplyr::mutate(minutes = time * 60) |>
+  tidyr::pivot_longer(c(Cc, Cbrain), names_to = "matrix", values_to = "conc") |>
+  dplyr::mutate(
+    matrix = dplyr::recode(matrix, Cc = "plasma", Cbrain = "brain"),
+    conc = dplyr::if_else(conc < 0.1, NA_real_, conc)
+  )
+
+ggplot(plot_df, aes(minutes, conc, colour = route, linetype = matrix)) +
+  geom_line() +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(0, 180)) +
+  labs(
+    x = "Time (minutes)", y = "Acetaminophen (ng/mL)",
+    colour = "Route", linetype = "Matrix",
+    caption = "Replicates Figure 3 of Stevens 2009 (typical-value profiles)."
+  )
+```
+
+```{r figure-3-vpc, fig.cap = "Plasma concentration VPC ribbon (median and 5th-95th percentiles, 100 rats/route)."}
+vpc |>
+  dplyr::mutate(minutes = time * 60) |>
+  dplyr::group_by(route, minutes) |>
+  dplyr::summarise(
+    lo = quantile(Cc, 0.05, na.rm = TRUE),
+    md = quantile(Cc, 0.50, na.rm = TRUE),
+    hi = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::filter(md > 0.1) |>
+  ggplot(aes(minutes, md, fill = route)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line(aes(colour = route)) +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(0, 180)) +
+  labs(x = "Time (minutes)", y = "Plasma acetaminophen (ng/mL)",
+       caption = "Plasma VPC, 100 simulated rats per route.")
+```
+
+# PKNCA validation of plasma exposure
+
+The paper reports plasma areas under the curve (linear trapezoidal, 0-180 min,
+of the geometric-mean data) of 10.5 (IV), 11.6 (IN-20), 8.8 (IN-30) and 9.6
+(IN-40) ug*min/mL, with no significant differences between groups. Equal plasma
+AUCs after IV and IN dosing imply near-complete nasal absorption (the paper
+quotes an absolute bioavailability of about 95%). For a linear disposition model
+the plasma AUC extrapolated to infinity equals Dose / CL exactly, which is the
+strong closed-form check below; the reported truncated (0-180 min) trapezoidal
+AUC is the structural comparison.
+
+PKNCA is run on the deterministic typical-value plasma profiles. AUC is computed
+with the linear trapezoidal rule to match the paper.
+
+```{r pknca}
+PKNCA::PKNCA.options(auc.method = "linear")
+
+nca_one <- function(df) {
+  d <- df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::transmute(id = 1L, time, Cc)
+  d <- dplyr::bind_rows(
+    d,
+    d |> dplyr::distinct(id) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, time)
+  dose <- data.frame(id = 1L, time = 0, amt = 200)
+  conc_obj <- PKNCA::PKNCAconc(d, Cc ~ time | id,
+                               concu = "ng/mL", timeu = "h")
+  dose_obj <- PKNCA::PKNCAdose(dose, amt ~ time | id, doseu = "ug")
+  ivs <- data.frame(start = 0, end = 3, auclast = TRUE,
+                    aucinf.obs = TRUE, cmax = TRUE, tmax = TRUE,
+                    half.life = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = ivs))$result
+}
+
+res_iv <- nca_one(typ_iv)
+res_in <- nca_one(typ_in)
+
+pick <- function(res, param) res$PPORRES[res$PPTESTCD == param]
+
+# Convert PKNCA AUC (ng*h/mL) to the paper's unit (ug*min/mL): *60 min/h / 1000 ng/ug.
+to_ugmin <- function(auc_nghml) auc_nghml * 60 / 1000
+
+nca_tbl <- tibble::tibble(
+  Route = c("IV", "IN"),
+  `Cmax (ng/mL)` = round(c(pick(res_iv, "cmax"), pick(res_in, "cmax"))),
+  `Tmax (min)` = round(60 * c(pick(res_iv, "tmax"), pick(res_in, "tmax")), 1),
+  `t1/2 (min)` = round(60 * c(pick(res_iv, "half.life"), pick(res_in, "half.life")), 1),
+  `AUC0-180 sim (ug*min/mL)` = round(to_ugmin(c(pick(res_iv, "auclast"), pick(res_in, "auclast"))), 1),
+  `AUC0-180 paper (ug*min/mL)` = c("10.5", "8.8-11.6 (mean ~10.0)"),
+  `AUCinf sim (ug*min/mL)` = round(to_ugmin(c(pick(res_iv, "aucinf.obs"), pick(res_in, "aucinf.obs"))), 1),
+  `Dose/CL (ug*min/mL)` = round(to_ugmin(200 / c(0.86, 0.89)), 1)
+)
+knitr::kable(nca_tbl, caption = "Simulated plasma NCA vs Stevens 2009 Table/Figure values.")
+```
+
+The simulated AUC extrapolated to infinity matches the closed-form Dose / CL,
+and the truncated 0-180 min AUC is within the scatter of the reported per-group
+values.
+
+```{r pknca-gate}
+auc_iv_inf <- to_ugmin(pick(res_iv, "aucinf.obs"))
+auc_in_inf <- to_ugmin(pick(res_in, "aucinf.obs"))
+auc_iv_180 <- to_ugmin(pick(res_iv, "auclast"))
+auc_in_180 <- to_ugmin(pick(res_in, "auclast"))
+
+stopifnot(
+  # Strong closed-form check: AUCinf == Dose/CL for a linear system (lambda_z
+  # extrapolation only, so a tight bound is correct here).
+  abs(auc_iv_inf - to_ugmin(200 / 0.86)) / to_ugmin(200 / 0.86) < 0.03,
+  abs(auc_in_inf - to_ugmin(200 / 0.89)) / to_ugmin(200 / 0.89) < 0.03,
+  # Structural check: truncated AUC within 30% of the paper's reported exposure
+  # (a mis-transcribed dose, clearance or unit would move this by >100%).
+  abs(auc_iv_180 - 10.5) / 10.5 < 0.30,
+  abs(auc_in_180 - 10.0) / 10.0 < 0.30
+)
+```
+
+# Brain compartment: a documented limitation
+
+Stevens 2009 reports the brain as an "effect compartment" with a single
+intercompartmental clearance Q3 and a volume V3. A single symmetric clearance
+forces the brain-to-plasma concentration (and AUC) ratio toward 1, so the
+packaged model reproduces the brain distribution delay and terminal kinetics but
+predicts brain exposure close to plasma exposure. The paper's recovery-corrected
+brain AUC (2.54 ug*min/mL for IV, 2.55 for IN-20) is about four-fold lower than
+plasma, a ratio the reported Q3 / V3 cannot produce because the paper reports no
+separate brain-elimination clearance and no recovery scaling relating the model
+state to the measured microdialysate. The brain prediction is therefore shown
+for structure (delay, shape) and is not gated on its absolute level; see
+Assumptions and deviations.
+
+```{r brain-shape}
+# The brain tmax is later than plasma, and earlier for IV than IN (paper text).
+tmax_brain <- function(df) df$time[which.max(df$Cbrain)] * 60
+tmax_plasma <- function(df) df$time[which.max(df$Cc)] * 60
+tibble::tibble(
+  Route = c("IV", "IN"),
+  `Plasma tmax (min)` = round(c(tmax_plasma(typ_iv), tmax_plasma(typ_in)), 1),
+  `Brain tmax (min)` = round(c(tmax_brain(typ_iv), tmax_brain(typ_in)), 1)
+) |>
+  knitr::kable(caption = "Brain distribution delay (typical-value profiles).")
+
+stopifnot(
+  # Brain peaks after plasma, and the brain peak is not earlier for IN than IV
+  # (paper: microdialysate Cmax reached a little earlier after IV).
+  tmax_brain(typ_iv) >= tmax_plasma(typ_iv),
+  tmax_brain(typ_in) >= tmax_plasma(typ_in),
+  tmax_brain(typ_in) >= tmax_brain(typ_iv)
+)
+```
+
+# Assumptions and deviations
+
+- **Brain partition.** The reported brain intercompartmental clearance Q3 and
+  volume V3 are a single symmetric distribution clearance, which gives a
+  brain-to-plasma partition of about 1. The model therefore predicts brain
+  concentrations close to plasma, whereas the paper's recovery-corrected
+  microdialysate sits about four-fold lower. Reproducing the lower observed
+  brain exposure would require an asymmetric brain clearance (a separate
+  brain-elimination term, as the same group's later Stevens 2012 remoxipride
+  model uses) or a microdialysis recovery factor relating the model state to the
+  measured dialysate; neither is reported in Stevens 2009. The brain compartment
+  is encoded exactly as parameterised and its absolute level is not tuned.
+- **Brain is encoded as a mass-balance distribution compartment** exchanging
+  bidirectionally with plasma (the standard reading of an intercompartmental
+  clearance plus volume), following the registered rat brain-distribution
+  convention (bare `brain` compartment with `lq_brain` / `lv_brain`).
+- **KA units.** Stevens 2009 Table II prints the intranasal absorption rate
+  constant KA with the header unit "mg/h". For a first-order absorption rate
+  constant this is a misprint; the value (86.3) is used as 1/h, consistent with
+  the very rapid intranasal absorption the paper describes.
+- **Interindividual-variability correlations.** The paper states that
+  clearance-volume correlations were included for compartments 1 and 3 but
+  reports no covariance or correlation coefficients, so the interindividual
+  variability is encoded as independent (diagonal). Only the reported diagonal
+  variances are used.
+- **Bioavailability.** No bioavailability parameter is tabulated. The measured
+  absolute bioavailability was about 95% and plasma AUCs were equal after IV and
+  IN dosing, so complete nasal absorption is assumed (F = 1; the depot delivers
+  the full 200 ug dose).
+- **Dose.** The methods state a 200 ug dose; the Table II caption reads "200 mg",
+  which is inconsistent with the methods, the reported AUCs and the figures and
+  is read here as a caption typo. 200 ug is used.
+- **Residual error.** The paper used a constant-coefficient-of-variation
+  (proportional) residual model and tabulates the variance (eps^2); the
+  proportional SD is encoded as sqrt(eps^2) for each of plasma and brain.
+- As of this writing (December 2026) no correction notice for Stevens 2009 was
+  found.
+```

@@ -3453,6 +3453,14 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Bihorel_2026_aflibercept.R` (founding example; `QE = 0.608 mL/day` for the 2 mg drug product, 39.4% slower for the 8 mg drug product, power age effect).
 - **Notes:** Not an alias of `lq` / `lq2`, which mean exchange with `peripheral1` / `peripheral2`; Bihorel 2026 carries all three clearances in one model. After an intravitreal dose the systemic profile is limited by this clearance, so it sets the apparent terminal half-life in plasma.
 
+### lq_brain, q_brain (**canonical log-transformed central-to-brain inter-compartmental clearance**)
+- **Type:** log-transformed-pk
+- **Role:** Bidirectional distribution clearance (volume / time) between a central (plasma) compartment and the bare `brain` compartment of a compartmental brain-distribution PK model: `d/dt(brain) = q_brain / vc * central - q_brain / v_brain * brain`, with the mirror term in `central`. A member of the `lq_<destination>` family (`lq_milk`, `lq_elf`, `lq_vitreous`), where the destination token is the compartment name; it pairs with the brain-volume canonical `lv_brain` / `v_brain`. Use it when the source estimates a single symmetric intercompartmental clearance to the brain (one parameter, one interindividual-variability term), rather than the two free rate constants `k_central_brain` / `k_brain_central`. The bare form `q_brain` is used inside `model()`.
+- **Source aliases:**
+  - `Q3` -- Stevens 2009 Table II ('Brain pharmacokinetic model', intercompartmental clearance Q).
+- **Example models:** `Stevens_2009_acetaminophen_rat_iv.R` and `Stevens_2009_acetaminophen_rat_intranasal.R` (founding examples; `Q3 = 8.32 L/h` IV, `2.63 L/h` intranasal, each with its own interindividual variance). Precedent in `inst/modeldb/ddmore/Stevens_2012_remoxipride.R`, which uses the equivalent `lq_brain` with a `brain_csf` compartment for the same Leiden intracerebral-microdialysis paradigm.
+- **Notes:** A single symmetric clearance forces the brain-to-plasma partition toward 1, so this parameterisation reproduces the brain distribution delay and terminal kinetics but not a brain exposure that is systematically lower than plasma; a model that needs an asymmetric partition uses the separate `k_central_brain` / `k_brain_central` rate constants (plus `keff_brain` for a brain sink) instead. Metabolite forms take the standard suffix (`lq_brain_<metab>`) when a paper estimates parent and metabolite brain-transfer clearances separately.
+
 ### lv_vitreous (**canonical log-transformed vitreous volume**)
 - **Type:** log-transformed-pk
 - **Role:** Volume of the vitreous humor of one eye (volume). Usually a fixed physiological constant rather than an estimate. In a two-eye model one `v_vitreous` serves both `vitreous` and `vitreous_fellow`. The bare form `v_vitreous` is used inside `model`.
