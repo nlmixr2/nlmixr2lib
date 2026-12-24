@@ -1,0 +1,305 @@
+---
+title: "6-mercaptopurine leukemia chemotherapy QSP (Jayachandran 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{6-mercaptopurine leukemia chemotherapy QSP (Jayachandran 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Jayachandran_2014_mercaptopurine_qsp"))
+```
+
+* Citation: `r mod$reference`
+* Article (open access): <https://doi.org/10.1371/journal.pone.0109623>
+* PMCID: PMC4195683
+
+Jayachandran 2014 is a semi-mechanistic systems-pharmacology model built to
+individualize oral 6-mercaptopurine (6-MP) maintenance therapy in childhood
+acute lymphoblastic leukemia (ALL). It couples three published sub-models into
+one fifteen-state ODE system:
+
+1. **6-MP metabolism** (Eqn. 2, Table 1): gut and plasma 6-MP, and the two
+   intracellular red-blood-cell metabolites, active 6-thioguanine nucleotide
+   (6-TGN) and inactive methyl-mercaptopurine (MeMP). The split between the two
+   pathways is set by the patient's relative TPMT enzyme activity (Eqn. 3).
+2. **Leukopoiesis** (Eqn. 4-6, Table 2): a Friberg-type proliferation /
+   maturation / circulation cascade whose proliferating pool is suppressed by
+   6-TGN (Hill effect) and amplified by a saturating cytokine feedback. The
+   circulating leukocyte count is the dose-limiting toxicity.
+3. **Erythropoiesis and MCV** (Eqn. 7-9, Table 3): a mirror-image erythroid
+   cascade feeding the red-cell mean corpuscular volume (MCV), used as an
+   efficacy surrogate.
+
+The published model is a deterministic least-squares (genetic-algorithm) fit to
+average-patient data; it carries **no inter-individual variability and no
+residual-error model**, so every parameter in the library file is held `fixed()`
+and the model is used here as a simulation model.
+
+# Population
+
+```{r population}
+mod$population[c("species", "n_subjects", "disease_state", "dose_range")]
+```
+
+The 6-MP and leukopoiesis parameters were estimated from a "per protocol"
+cohort of eight pediatric ALL patients during maintenance therapy (Hawwa et al.,
+refs 50 and 55); the 6-MP dose schedule for the metabolism fit was assumed for a
+70 kg patient. The MCV parameters were estimated from literature data (Decaux
+et al., ref 23) and validated against de-identified MCV measurements from
+pediatric ALL patients at Riley Hospital for Children, Indianapolis (IRB
+0505002519). Patient-specific parameter sets (Table 5) are individual fits, not
+a random-effects distribution.
+
+# Source trace
+
+Per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Jayachandran_2014_mercaptopurine_qsp.R`.
+The table below collects the structural equations and parameters in one place.
+
+| Equation / parameter | Value | Source |
+|---|---|---|
+| 6-MP metabolism ODEs | Eqn. 2 | Jayachandran 2014, p. 6 |
+| TPMT relative activity `erel = e/emax` | Eqn. 3 | p. 6 |
+| `ka` (1/day) | 4.8 | Table 1 |
+| `ke` (1/day) | 5.0 | Table 1 |
+| `kpt` (pmol/day) | 29.8 | Table 1 |
+| `km_tgn` (pmol) | 4.04e5 | Table 1 (Kt) |
+| `kpm` (pmol/day) | 655.8 | Table 1 |
+| `km_memp` (pmol) | 3.28e5 | Table 1 (Km) |
+| `kte` (1/day) | 0.0714 | Table 1 |
+| `kme` (1/day) | 0.06 | Table 1 |
+| `e`, `emax` (U/mL) | 13, 26 | Table 1 |
+| `vpt`, `vpm` | 1, 1 | Table 1 (unit-consistency factors) |
+| Leukopoiesis ODEs | Eqn. 4 | p. 7 |
+| Leukocyte feedback `kpl(L)` | Eqn. 5 | p. 7 |
+| Leukocyte drug effect `ELdrug` | Eqn. 6 | p. 7 |
+| `kpl_max`, `rho`, `gammal` | 0.3287, 8.2e9, 0.4368 | Table 2 |
+| `ELmax`, `ECL50` | 0.0782, 84 | Table 2 |
+| `ktl`, `kdl` | 0.1207, 0.5346 | Table 2 |
+| Erythropoiesis / MCV ODEs | Eqn. 7 | p. 8 |
+| Erythroid feedback `kpr(R)` | Eqn. 8 | p. 9 |
+| Erythroid drug effect `ERdrug` | Eqn. 9 | p. 9 |
+| `kpr_max`, `psi`, `gammar` | 1.4, 4.02e11, 0.1 | Table 3 |
+| `ERmax`, `ECR50` | 0.0022, 82.2 | Table 3 |
+| `ktr`, `kdr`, `alpha`, `M0` | 0.702, 0.0085, 0.055, 85 | Table 3 |
+| leukocyte unit conversion `conv_wbc` (kg/L) | 15.5 | Results 3.1.2 |
+
+**Units table (ODE dimensional check).** 6-MP amounts (`depot`, `central`) are
+in pmol; the intracellular metabolites (`rbc_tgn`, `rbc_memp`) in pmol/8e8
+cells; the bone-marrow pools (`prol_*`, `mat_*`) and circulating erythrocytes in
+cells/kg; circulating leukocytes in cells/L (converted from the cells/kg
+bone-marrow inflow with `conv_wbc`); MCV in fL; time in days. Each ODE term
+therefore resolves to `[state unit]/day`.
+
+# Steady-state check
+
+Without drug, the model is initialized at the closed-form untreated steady state
+(proliferation balances maturation transfer, `kpl = ktl` and `kpr = ktr`). A
+no-dose solve must hold every state flat.
+
+```{r steady-state}
+grid <- rxode2::et(seq(0, 200, by = 1))
+ss <- rxode2::rxSolve(mod, grid, returnType = "data.frame")
+
+baseline <- ss[1, c("tgn", "memp", "leukocytes", "mcv")]
+drift <- vapply(
+  c("leukocytes", "mcv"),
+  function(v) max(abs(ss[[v]] - ss[[v]][1])) / abs(ss[[v]][1]),
+  numeric(1)
+)
+drift
+baseline
+
+stopifnot(
+  # untreated system is at rest: no drift in the circulating outputs
+  all(drift < 1e-3),
+  # no drug -> no metabolite and no MCV change from the 85 fL baseline
+  max(ss$tgn) < 1e-6,
+  abs(ss$mcv[nrow(ss)] - 85) < 1e-6
+)
+```
+
+# 6-MP metabolism: 6-TGN and MeMP accumulation (Figure 4)
+
+A patient on a stable daily oral 6-MP dose accumulates 6-TGN and MeMP in red
+cells over several weeks. We dose a standard 75 mg/day (6-MP molar mass
+152.18 g/mol) into the gut compartment.
+
+```{r metabolism}
+mw_6mp <- 152.18
+# 75 mg = 75e-3 g / 152.18 g/mol = 4.928e-4 mol; 1 mol = 1e12 pmol
+dose_pmol <- 75e-3 / mw_6mp * 1e12
+dose_pmol
+
+ev <- rxode2::et(amt = dose_pmol, cmt = "depot", ii = 1, until = 140, time = 0) |>
+  rxode2::et(seq(0, 140, by = 1))
+sim <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+
+ggplot(sim, aes(time)) +
+  geom_line(aes(y = tgn, colour = "6-TGN (active)")) +
+  geom_line(aes(y = memp / 25, colour = "MeMP/25 (inactive)")) +
+  labs(
+    x = "Time (days)", y = "RBC metabolite (pmol/8e8 cells)",
+    colour = NULL,
+    title = "Replicates Figure 4 of Jayachandran 2014"
+  ) +
+  theme_bw()
+```
+
+Because the Michaelis-Menten conversion runs deep in saturation at clinical
+6-MP doses, the average-patient metabolite plateaus are structural constants,
+independent of dose: 6-TGN approaches `kpt*(1-erel)/kte` and MeMP approaches
+`kpm*erel/kme`, with `erel = e/emax = 0.5`.
+
+```{r metabolism-plateau}
+erel <- 13 / 26
+tgn_plateau <- 29.8 * (1 - erel) / 0.0714
+memp_plateau <- 655.8 * erel / 0.06
+c(tgn_plateau = tgn_plateau, memp_plateau = memp_plateau)
+
+tgn_end <- sim$tgn[nrow(sim)]
+memp_end <- sim$memp[nrow(sim)]
+c(tgn_end = tgn_end, memp_end = memp_end)
+
+stopifnot(
+  abs(tgn_end - tgn_plateau) / tgn_plateau < 0.01,
+  abs(memp_end - memp_plateau) / memp_plateau < 0.01
+)
+```
+
+The structural average-patient 6-TGN plateau is `r round(tgn_plateau, 1)`
+pmol/8e8 cells. Jayachandran 2014 Table 6 reports a model-predicted mean of
+172.2 (published clinical value 176.0) across seven individually-fitted patients
+(Fig. 7); the structural value sits at the upper edge of that distribution, as
+expected since the mean reflects individual `kpt`/`kte` estimates below the
+average-patient values.
+
+# TPMT pharmacogenomics shifts the active-metabolite exposure (Figure 12)
+
+Patients with lower TPMT activity methylate less 6-MP, so a larger fraction
+reaches the active 6-TGN pathway. Lowering `e` (actual TPMT activity) raises the
+6-TGN plateau, which is the mechanistic basis for the paper's TPMT-guided dose
+reduction.
+
+```{r tpmt}
+tpmt_levels <- c(low = 6.5, median = 13, high = 19.5)
+tgn_by_tpmt <- sapply(tpmt_levels, function(ei) {
+  m2 <- rxode2::rxSolve(mod, ev, params = c(e = ei), returnType = "data.frame")
+  m2$tgn[nrow(m2)]
+})
+tgn_by_tpmt
+
+stopifnot(
+  # lower TPMT activity -> more active 6-TGN
+  tgn_by_tpmt["low"] > tgn_by_tpmt["median"],
+  tgn_by_tpmt["median"] > tgn_by_tpmt["high"]
+)
+```
+
+# Leukopoiesis: nadir and feedback recovery (Figure 5)
+
+During continuous 6-MP exposure the circulating leukocyte count falls to a
+nadir and then partially recovers as the saturating cytokine feedback raises
+progenitor proliferation.
+
+```{r leukocytes}
+ggplot(sim, aes(time, leukocytes / 1e9)) +
+  geom_line(colour = "#1b6ca8") +
+  labs(
+    x = "Time (days)", y = "Circulating leukocytes (10^9 cells/L)",
+    title = "Leukocyte dynamics under 6-MP (cf. Figure 5)"
+  ) +
+  theme_bw()
+
+nadir <- min(sim$leukocytes)
+baseline_wbc <- sim$leukocytes[1]
+c(baseline = baseline_wbc, nadir = nadir, nadir_fraction = nadir / baseline_wbc)
+
+stopifnot(
+  # the drug suppresses leukocytes below baseline, then feedback lifts the
+  # count back off the nadir before the end of the window
+  nadir < baseline_wbc,
+  sim$leukocytes[nrow(sim)] > nadir
+)
+```
+
+# Erythropoiesis: MCV rise to a new steady state (Figure 6)
+
+MCV rises slowly (red-cell lifespan ~120 days) toward a 6-TGN-dependent plateau.
+Over a long horizon the change from baseline approaches `alpha * 6-TGN`.
+
+```{r mcv}
+ev_long <- rxode2::et(amt = dose_pmol, cmt = "depot", ii = 1, until = 500, time = 0) |>
+  rxode2::et(seq(0, 500, by = 2))
+sim_long <- rxode2::rxSolve(mod, ev_long, returnType = "data.frame")
+
+ggplot(sim_long, aes(time, deltaMCV)) +
+  geom_line(colour = "#b1283a") +
+  labs(
+    x = "Time (days)", y = "Change in MCV from baseline (fL)",
+    title = "Replicates Figure 6 of Jayachandran 2014"
+  ) +
+  theme_bw()
+
+dmcv_end <- sim_long$deltaMCV[nrow(sim_long)]
+dmcv_predicted <- 0.055 * sim_long$tgn[nrow(sim_long)]
+c(dmcv_end = dmcv_end, alpha_times_tgn = dmcv_predicted)
+
+stopifnot(
+  # MCV rises above baseline and approaches the alpha * 6-TGN scale
+  dmcv_end > 5,
+  abs(dmcv_end - dmcv_predicted) / dmcv_predicted < 0.1
+)
+```
+
+At the average-patient 6-TGN plateau the model reaches a delta-MCV of about
+`r round(dmcv_end, 1)` fL. Jayachandran 2014 (Fig. 6, fit at 6-TGN = 158
+pmol/8e8 cells) reports a plateau near 8 fL and a cohort mean (Table 6) of
+5.95 fL; the structural plateau tracks `alpha * 6-TGN` and is higher here
+because the average-patient 6-TGN plateau (`r round(tgn_plateau, 0)`) exceeds
+the 158 value used for the figure.
+
+# Assumptions and deviations
+
+* **Deterministic model, no IIV / residual error.** The paper fits average- and
+  individual-patient parameters by least squares; it reports no random-effects
+  or residual-error model. All parameters are `fixed()` and the library model is
+  a simulation model with no endpoint `~` error term.
+* **Leukocyte unit conversion (`conv_wbc = 15.5` kg/L).** The bone-marrow pools
+  are in cells/kg while the circulating leukocyte count is in cells/L. Results
+  section 3.1.2 states a conversion factor of 15.5 kg/L was used "in the equation
+  for leukocytes"; the printed Eqn. 4 omits it. The factor is applied here to
+  the leukocyte inflow term, per the text.
+* **Untreated leukocyte baseline.** With the published feedback parameters the
+  closed-form untreated steady state is about 2.85e10 cells/L, higher than the
+  ~1.0e10 cells/L pre-treatment level shown in Figure 5. The figure reflects the
+  authors' own (unpublished) initial conditions for the average-patient
+  simulation; the library model starts from the equations' self-consistent
+  steady state so that the untreated system is exactly at rest. The suppression-
+  and-recovery *dynamics* are preserved; only the absolute pre-treatment level
+  differs.
+* **Saturating metabolism makes the metabolite plateaus dose-independent.** At
+  clinical 6-MP doses the Michaelis-Menten conversions are saturated, so the
+  average-patient 6-TGN and MeMP plateaus are structural constants. Dose and
+  TPMT activity change the active-metabolite exposure at sub-saturating doses and
+  through `erel`, which is the paper's basis for individualized dosing (Figs. 12-14).
+* **Dose units.** The gut compartment holds 6-MP in pmol; the vignette converts
+  the clinical 75 mg/day dose using a molar mass of 152.18 g/mol.
+* **Nonlinear model predictive control (NMPC).** The paper's dose-optimization
+  layer (Section 2.5, Figs. 12-14) is an external control algorithm applied to
+  this model, not part of the ODE system; it is out of scope for the library
+  model, which supplies the plant (the ODEs) that such a controller would act on.
+```
