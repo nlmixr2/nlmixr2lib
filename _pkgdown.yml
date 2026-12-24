@@ -2426,8 +2426,14 @@ navbar:
         href: articles/Liu_2019_cyclosporine.html
       - text: "Cyclosporine (Philippe 2015)"
         href: articles/Philippe_2015_cyclosporine.html
+      - text: "Cyclosporine (Sarem 2014)"
+        href: articles/Sarem_2014_cyclosporine.html
       - text: "Cyclosporine (Umpierrez 2021)"
         href: articles/Umpierrez_2021_cyclosporine.html
+      - text: "Cyclosporine base additive (Sarem 2014)"
+        href: articles/Sarem_2014_cyclosporine.html
+      - text: "Cyclosporine base combined (Sarem 2014)"
+        href: articles/Sarem_2014_cyclosporine.html
       - text: "Cysteamine (Belldina 2003)"
         href: articles/Belldina_2003_cysteamine.html
       - text: "Cysteamine (Berends 2021)"
@@ -14154,6 +14160,7 @@ articles:
   - articles/Sarashina_2005_epinastine
   - articles/Sarathy_2019_fluoroquinolones_rabbit
   - articles/Saravanakumar_2026_tak_500
+  - articles/Sarem_2014_cyclosporine
   - articles/Sasaki_2022_delamanid
   - articles/Sassen_2017_crisantaspase
   - articles/Sathe_2024_sacituzumab

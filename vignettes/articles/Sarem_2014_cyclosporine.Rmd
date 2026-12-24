@@ -1,0 +1,458 @@
+---
+title: "Cyclosporine (Sarem 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cyclosporine (Sarem 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Sarem_2014_cyclosporine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Sarem_2014_cyclosporine"))$description`
+* Article: <https://doi.org/10.1186/1742-4682-11-39> (open access)
+
+Sarem et al. developed a population PK model of intravenous and oral
+cyclosporine in children after hematopoietic stem cell transplantation (HSCT)
+and used it to build Bayesian limited-sampling strategies (B-LSS) for
+AUC0-12h. Three of the paper's models are packaged, all fitted to the same
+62 steady-state profiles:
+
+| Model file | Paper model | Residual error | Covariates | Source |
+|---|---|---|---|---|
+| `Sarem_2014_cyclosporine` | Model 1 (final covariate model) | combined | WT, AGE, ALP, time post transplantation, dosage form | Appendix Table 5 |
+| `Sarem_2014_cyclosporine_base_combined` | Model 4 (structural) | combined | none | Appendix Table 4, left |
+| `Sarem_2014_cyclosporine_base_additive` | Model 6 (structural) | additive | none | Appendix Table 4, right |
+
+The final model has the lowest objective function value; the authors found
+that the structural models nevertheless predicted AUC better under B-LSS
+and recommend Model 4 for intravenous and Model 6 for oral profiles
+(Table 2). Models 2, 3 and 5 of Table 2 have no published parameter
+estimates and are not packaged.
+
+All three share the structure of the final model: two compartments, a 2-h
+intravenous infusion into `central`, and oral dosing into `depot` with an
+absorption lag time, first-order absorption and estimated bioavailability F.
+
+# Population
+
+Twenty-five pediatric HSCT patients (aged under 19 years) treated at the
+Centre Hospitalier Universitaire Sainte-Justine, Montreal, between August
+2009 and August 2010 contributed 23 intravenous profiles (19 patients) and
+39 oral profiles (20 patients; 19 suspension and 20 capsule profiles); 18
+patients had both. Median (range) weight was 33 (10-81) kg for IV and 38
+(8-83) kg for PO profiles, age at profile 10.4 (1-17.9) and 11.9 (1.2-18.3)
+years, and time post transplantation 0.13 (0.1-1.7) and 1.28 (0.7-9.1)
+months. Median daily doses were 2.5 mg/kg/day IV and 4.2 mg/kg/day PO,
+given twice daily. Whole-blood cyclosporine was measured by immunoassay
+(Sarem 2014 Table 1 and Methods).
+
+The same information is available programmatically via
+`readModelDb("Sarem_2014_cyclosporine")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Sarem_2014_cyclosporine*.R`.
+
+## Final covariate model (Model 1, Table 5)
+
+| Parameter | Value | Source location |
+|---|---|---|
+| `lcl` | log(15.66) L/h | Table 5, theta1 |
+| `lvc` | log(36.68) L | Table 5, theta2 |
+| `lq` | log(14.71) L/h | Table 5, theta3 |
+| `lvp` | log(105) L | Table 5, theta4 |
+| `lka` | log(0.8) 1/h | Table 5, theta5 |
+| `ltlag` | log(0.46) h | Table 5, theta6 |
+| `lfdepot` | log(0.59) | Table 5, theta7 |
+| `e_wt_cl` | 0.75 (fixed) | Table 5 CL equation; Results |
+| `e_wt_vc` | 1 (fixed) | Table 5 Vc equation; Results |
+| `e_age_cl` | -0.32 | Table 5, theta10 |
+| `e_alp_cl` | 0.0017 L/U | Table 5, theta11 |
+| `e_age_vc` | -0.39 | Table 5, theta13 |
+| `e_wt_q` | 0.023 1/kg | Table 5, theta12 |
+| `e_pod_tlag` | 0.005 1/week | Table 5, theta8 |
+| `e_form_susp_tlag` | -0.39 | Table 5, theta9 (suspension) |
+| `e_form_cap_tlag` | -0.022 | Table 5, theta9 (capsule) |
+| `e_age_tlag` | -0.014 1/year | Table 5, theta14 |
+| IIV CL, Vc, Q, KA, F | 17, 2, 55, 72, 30 % | Table 5 |
+| `propSd`, `addSd` | 0.16, 19 ng/mL | Table 5 residual error |
+| CL, Vc, Q, Vp, KA, ALAG, F equations | n/a | Table 5 footnote |
+
+## Structural models (Models 4 and 6, Table 4)
+
+| Parameter | Model 4 (combined) | Model 6 (additive) | Source location |
+|---|---|---|---|
+| CL (L/h) | 14.82 | 14.49 | Table 4 |
+| Vc (L) | 31.8 | 24.91 | Table 4 |
+| Q (L/h) | 13.49 | 13.14 | Table 4 |
+| Vp (L) | 104.6 | 86.15 | Table 4 |
+| KA (1/h) | 0.71 | 0.58 | Table 4 |
+| ALAG (h) | 0.39 | 0.39 | Table 4 |
+| F | 0.61 | 0.61 | Table 4 |
+| `sd_ratio_vc` (theta8) | 0.86 | 1.02 | Table 4 and footnote |
+| IIV CL, Q, KA, F (%) | 31, 80, 83, 32 | 32, 100, 75, 29 | Table 4 |
+| Cov (CL, Q) | 44 | 48 | Table 4 |
+| Proportional error | 17.5 % | none | Table 4 |
+| Additive error (ng/mL) | 15 | 100 | Table 4 |
+
+# Virtual cohort
+
+Observed data are not available. The virtual children below approximate the
+Table 1 demographics: age uniform over 1-18 years, weight from an
+approximate median weight-for-age curve with 15 % log-normal scatter
+(truncated to the observed 8-83 kg), alkaline phosphatase log-normal
+around 99 U/L, and time post transplantation near the IV (about 4 days)
+and PO (about 39 days) medians. Half of the oral profiles are suspension
+and half capsule.
+
+Table 1 gives the median dose as 2.5 mg/kg/day IV and 4.2 mg/kg/day PO,
+with twice-daily administration. Read as daily totals (1.25 and 2.1 mg/kg
+every 12 h), the packaged models under-predict the Figure 2 profiles by
+about a factor of two on both routes and at every time point (shown in
+"Dose reading" below); read as the amount per administration, they
+reproduce them. The main simulations therefore give 2.5 mg/kg IV (2-h
+infusion) and 4.2 mg/kg PO every 12 h. Fourteen doses are given and the
+last interval (156-168 h) is treated as steady state.
+
+```{r cohort}
+set.seed(20141108)
+n_per_arm <- 150
+# mg/kg per administration, every 12 h (see the text above).
+dose_mgkg <- c(IV = 2.5, PO = 4.2)
+
+age_knots <- c(1, 2, 4, 6, 8, 10, 12, 14, 16, 18)
+wt_knots <- c(10, 12, 16, 21, 26, 32, 40, 50, 58, 64)
+
+make_cohort <- function(n, route, id_offset) {
+  age <- runif(n, 1, 18)
+  wt <- approx(age_knots, wt_knots, xout = age)$y * exp(rnorm(n, 0, 0.15))
+  alp <- pmin(pmax(99 * exp(rnorm(n, 0, 0.3)), 40), 300)
+  pod <- if (route == "IV") runif(n, 3, 10) else runif(n, 21, 90)
+  form <- if (route == "IV") rep(0L, n) else rep_len(c(1L, 0L), n)
+  tibble(
+    id = id_offset + seq_len(n),
+    route = route,
+    AGE = age,
+    WT = pmin(pmax(wt, 8), 83),
+    ALP = alp,
+    POD = pod,
+    FORM_CYCLOSPORINE_SUSP = form
+  )
+}
+
+subjects <- bind_rows(
+  make_cohort(n_per_arm, "IV", 0L),
+  make_cohort(n_per_arm, "PO", n_per_arm)
+)
+
+tau <- 12
+n_dose <- 14
+t_ss <- (n_dose - 1) * tau
+obs_times <- t_ss + c(0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5,
+                      2.75, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 11, 12)
+
+doses <- subjects |>
+  tidyr::crossing(dose_n = seq_len(n_dose)) |>
+  mutate(
+    time = (dose_n - 1) * tau,
+    evid = 1L,
+    amt = unname(dose_mgkg[route]) * WT,
+    cmt = ifelse(route == "IV", "central", "depot"),
+    rate = ifelse(route == "IV", amt / 2, 0)
+  ) |>
+  select(-dose_n)
+
+obs <- subjects |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(evid = 0L, amt = 0, cmt = "central", rate = 0)
+
+events <- bind_rows(doses, obs) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+stopifnot(!anyDuplicated(subjects$id))
+```
+
+# Simulation
+
+```{r simulate}
+mod_final <- readModelDb("Sarem_2014_cyclosporine")
+mod_comb <- readModelDb("Sarem_2014_cyclosporine_base_combined")
+mod_add <- readModelDb("Sarem_2014_cyclosporine_base_additive")
+
+keep_cols <- c("route", "WT", "FORM_CYCLOSPORINE_SUSP")
+sim_one <- function(m, label) {
+  rxode2::rxSolve(m, events = events, keep = keep_cols,
+                  addlKeepsCov = FALSE, covsInterpolation = "locf") |>
+    as.data.frame() |>
+    mutate(model = label, tad = time - t_ss)
+}
+
+sim <- bind_rows(
+  sim_one(mod_final, "Model 1 (final)"),
+  sim_one(mod_comb, "Model 4 (structural, combined)"),
+  sim_one(mod_add, "Model 6 (structural, additive)")
+)
+```
+
+# Replicate published figures
+
+Figure 2 of Sarem 2014 shows the observed steady-state profiles. Visually,
+IV concentrations peak at roughly 700-2100 ng/mL at the end of the 2-h
+infusion and fall to about 50-350 ng/mL at 12 h; oral profiles peak at
+roughly 400-2300 ng/mL between 1 and 3 h. The packaged models' simulated
+5th-95th percentile bands (individual predictions without residual error)
+should cover the same territory.
+
+```{r figure-2, fig.width = 8, fig.height = 6}
+sim |>
+  group_by(model, route, tad) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_grid(route ~ model) +
+  labs(x = "Time after dose (h)", y = "Whole-blood cyclosporine (ng/mL)",
+       caption = "Compare with Figure 2 of Sarem 2014 (observed profiles).")
+```
+
+```{r figure-2-check}
+peaks <- sim |>
+  group_by(model, route, id) |>
+  summarise(cmax = max(Cc), c12 = Cc[tad == 12][1], .groups = "drop") |>
+  group_by(model, route) |>
+  summarise(median_cmax = median(cmax), median_c12 = median(c12),
+            .groups = "drop")
+knitr::kable(peaks, digits = 0,
+             caption = "Median simulated steady-state Cmax and C12 (ng/mL).")
+
+# Centre-of-distribution checks against the Figure 2 envelopes: a wrong
+# dose, unit or clearance moves the median far outside these ranges.
+stopifnot(
+  all(peaks$median_cmax > 500 & peaks$median_cmax < 2000),
+  all(peaks$median_c12 > 50 & peaks$median_c12 < 400)
+)
+```
+
+## Dose reading
+
+The same final-model cohort dosed with the Table 1 medians read as daily
+totals (1.25 mg/kg IV and 2.1 mg/kg PO every 12 h). The model is linear in
+dose, so the medians are about half those of the main simulation and fall
+below the Figure 2 profiles (IV peaks roughly 700-2100 ng/mL, troughs
+about 50-350 ng/mL).
+
+```{r dose-reading}
+events_daily <- events |>
+  mutate(amt = amt / 2, rate = rate / 2)
+sim_daily <- rxode2::rxSolve(mod_final, events = events_daily,
+                             keep = keep_cols, addlKeepsCov = FALSE,
+                             covsInterpolation = "locf") |>
+  as.data.frame() |>
+  mutate(tad = time - t_ss)
+
+sim_daily |>
+  group_by(route, id) |>
+  summarise(cmax = max(Cc), c12 = Cc[tad == 12][1], .groups = "drop") |>
+  group_by(route) |>
+  summarise(median_cmax = median(cmax), median_c12 = median(c12),
+            .groups = "drop") |>
+  knitr::kable(digits = 0, caption = paste(
+    "Final model, Table 1 doses read as mg/kg/day: median steady-state",
+    "Cmax and C12 (ng/mL)."
+  ))
+```
+
+## Typical-value profiles
+
+The three models' typical-value profiles for a reference child (36.1 kg,
+11.82 years, ALP 99 U/L, 26 days post transplantation, capsule) show how
+close the structural fits are to the final model.
+
+```{r typical, fig.width = 8, fig.height = 4}
+ref_ev <- events |>
+  filter(id %in% c(1, n_per_arm + 2)) |>
+  mutate(WT = 36.1, AGE = 11.82, ALP = 99, POD = 3.71 * 7,
+         FORM_CYCLOSPORINE_SUSP = 0L,
+         amt = ifelse(evid == 1, unname(dose_mgkg[route]) * 36.1, 0),
+         rate = ifelse(evid == 1 & route == "IV", amt / 2, 0))
+
+typ <- bind_rows(
+  lapply(list(
+    "Model 1 (final)" = mod_final,
+    "Model 4 (structural, combined)" = mod_comb,
+    "Model 6 (structural, additive)" = mod_add
+  ), function(m) {
+    rxode2::rxSolve(rxode2::zeroRe(m), events = ref_ev, keep = "route",
+                    addlKeepsCov = FALSE, covsInterpolation = "locf") |>
+      as.data.frame()
+  }),
+  .id = "model"
+) |>
+  mutate(tad = time - t_ss)
+
+ggplot(typ, aes(tad, Cc, colour = model)) +
+  geom_line() +
+  facet_wrap(~route) +
+  labs(x = "Time after dose (h)", y = "Cyclosporine (ng/mL)", colour = NULL) +
+  theme(legend.position = "bottom")
+
+# The typical clearance of the final model at its reference covariates is
+# theta1 exactly (all covariate factors equal 1 there).
+cl_ref <- typ |> filter(model == "Model 1 (final)") |> pull(cl) |> unique()
+stopifnot(abs(cl_ref - 15.66) < 1e-8)
+```
+
+# PKNCA validation
+
+Steady-state AUC over one dosing interval must equal F x Dose / CL for each
+simulated child (IV: F = 1). The PKNCA trapezoidal AUC0-12 is compared with
+that closed form using each subject's own drawn CL and F.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  mutate(treatment = paste(model, route, sep = " | ")) |>
+  select(id, treatment, tad, Cc)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ tad | treatment + id)
+
+dose_df <- sim_nca |>
+  distinct(id, treatment) |>
+  left_join(subjects |> select(id, route, WT), by = "id") |>
+  mutate(tad = 0, amt = unname(dose_mgkg[route]) * WT) |>
+  select(id, treatment, tad, amt)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ tad | treatment + id)
+
+intervals <- data.frame(start = 0, end = 12, cmax = TRUE, tmax = TRUE,
+                        cmin = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                          intervals = intervals))
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+nca_tbl |>
+  group_by(treatment) |>
+  summarise(
+    cmax = median(cmax), tmax = median(tmax), cmin = median(cmin),
+    auclast = median(auclast), .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Model | route" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "Cmin (ng/mL)" = cmin,
+    "AUC0-12 (ng*h/mL)" = auclast
+  ) |>
+  knitr::kable(digits = 1, caption = "Median simulated steady-state NCA.")
+```
+
+```{r auc-closed-form}
+exact <- sim |>
+  filter(tad == 0) |>
+  mutate(
+    treatment = paste(model, route, sep = " | "),
+    dose = unname(dose_mgkg[route]) * WT,
+    auc_exact = 1000 * ifelse(route == "IV", 1, fdepot) * dose / cl
+  ) |>
+  select(id, treatment, auc_exact)
+
+chk <- nca_tbl |>
+  inner_join(exact, by = c("id", "treatment")) |>
+  mutate(pct_diff = 100 * (auclast - auc_exact) / auc_exact)
+
+chk |>
+  group_by(treatment) |>
+  summarise(median_pct_diff = median(pct_diff),
+            p90_abs_pct_diff = quantile(abs(pct_diff), 0.9),
+            .groups = "drop") |>
+  knitr::kable(digits = 2,
+               caption = "PKNCA AUC0-12 vs F x Dose / CL (percent difference).")
+
+# The trapezoidal AUC on a 0.25-1 h grid differs from the exact integral only
+# by discretisation error around the peak; a wrong clearance, F, dose or unit
+# scale would shift the whole distribution by tens of percent.
+stopifnot(
+  abs(median(chk$pct_diff)) < 1,
+  quantile(abs(chk$pct_diff), 0.9) < 2
+)
+```
+
+The paper reports B-LSS prediction errors rather than NCA summary values,
+so there is no published NCA table to compare against.
+
+# Assumptions and deviations
+
+- **Unit of time post transplantation.** The final model's lag-time equation
+  is `ALAG = THETA(6) * EXP(THETA(8) * (TPT - 3.71)) * ...`. The paper does
+  not state the unit of TPT in that equation (Table 1 reports it in
+  months). The centring values for weight (36.1 kg), age (11.82 years) and
+  alkaline phosphatase (99 U/L) are pooled medians lying between the Table 1
+  IV and PO medians; 3.71 is consistent with that only in weeks (IV median
+  0.13 months = 0.6 weeks, PO median 1.28 months = 5.5 weeks), whereas it
+  would lie far above both medians in months and below the IV median in
+  days. The packaged model therefore takes the canonical `POD` column in
+  days and uses `POD / 7` weeks. The effect is small: 0.005 per week
+  changes the lag time by about 19 % over 35 weeks.
+- **Inter-individual variability.** Tables 4 and 5 report "Inter-individual
+  variability %"; these are read as coefficients of variation and converted
+  with omega^2 = log(1 + CV^2).
+- **Cov (CL, Q) of the structural models.** Table 4 prints 44 (Model 4) and
+  48 (Model 6) in the "Inter-individual variability %" column without
+  further definition. A raw covariance of 0.44 is impossible here (it
+  exceeds the product of the CL and Q standard deviations), so the entries
+  are read as correlation coefficients of 0.44 and 0.48. Reading them as
+  the square root of the covariance instead would raise the implied
+  correlations to about 0.78 and 0.72; only the spread of simulated CL and
+  Q, not their typical values, depends on this choice.
+- **Vc random effect in the structural models.** The Table 4 footnote gives
+  IIV(Vc) = IIV(CL) x theta8; this is encoded as
+  `vc <- exp(lvc + sd_ratio_vc * etalcl)`, a perfectly correlated Vc random
+  effect.
+- **Vc IIV in the final model.** Table 5 reports a Vc IIV of 2 % (RSE 7 %)
+  as a separate random effect (`ETA(2)` in the Vc equation); it is packaged
+  as printed. No covariance is reported for the final model, so its random
+  effects are independent.
+- **Dosage form coefficients.** Table 5 prints theta9 = -0.39 for the
+  suspension and -0.022 for the capsule, so both forms carry a coefficient
+  multiplying the lag time as `(1 + theta9)`; both are packaged
+  (`e_form_susp_tlag`, `e_form_cap_tlag`).
+- **Vp in the final model** is not weight-scaled (Table 5 footnote
+  `Vp = THETA(4)`), although the Results describe weight scaling of
+  "volume"; the equation is followed.
+- **Structural models** carry no weight scaling: Table 2 describes Models 4
+  and 6 as "no covariates", and the Discussion quotes the structural CL of
+  14.8 L/h as an absolute value.
+- **Dose per administration.** Table 1 labels the median doses (2.5 IV,
+  4.2 PO) as mg/kg/day for twice-daily dosing. Simulated as daily totals,
+  all three packaged models under-predict the Figure 2 profiles by about
+  half on both routes, at the peak (governed by Vc), at the trough and over
+  the whole interval (governed by CL and F) alike. A uniform factor of two
+  across independent parameters and both routes points to the dose column
+  rather than to the model estimates, so the validation simulations use the
+  Table 1 values as mg/kg per administration. The model parameters are as
+  published; only the dose of the virtual cohort depends on this reading.
+- **Virtual cohort.** Age and weight distributions, alkaline phosphatase and
+  time post transplantation are approximations of Table 1, not resampled
+  data. Doses are the median mg/kg/day of Table 1 split twice daily.
+- **Errata.** No correction notice is linked to this article in Europe PMC
+  (PMID 25192585) as of 2026-12-24.
