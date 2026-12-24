@@ -7874,61 +7874,19 @@ The Li 2015 taspoglutide MBMA model maintains separate placebo and drug arms for
 - **Example models:** `AlHuniti_2017_naloxegol.R` (founding example; linear in the daily naloxegol `DOSE` on the logit with an additive eta on E0, no time trend; fitted jointly with a Weibull dropout model whose output is `sur`).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct from the `sbm` output of `AlHuniti_2016_naloxegol_sbm.R`, which is the ordinal daily SBM COUNT, not a weekly responder probability. The source likelihood is Bernoulli, so the model carries a fixed placeholder additive residual.
 
-### prob_crcri (**canonical complete-remission / CRi probability output**)
+### prob_motor_block (**canonical motor nerve block probability output**)
 - **Type:** compartment
-- **Role:** Probability (0..1) that an acute lymphoblastic leukemia (ALL) patient achieves complete remission or complete remission with incomplete hematologic recovery (CR/CRi: `< 5%` bone marrow blasts and absence of peripheral-blood leukemic blasts, with or without full neutrophil/platelet recovery) in a static landmark logistic exposure-response or treatment-response model.
-- **Source aliases:** `P` (CR/CRi Probability) -- Chen 2021 Results, Tables 3-4, Figures 1a and 2.
-- **Example models:** `Chen_2021_inotuzumabOzogamicin_crcri_er.R` (founding example; exposure-response logistic model driven by `log(CAV)` and `BLAST_CD22_PCT`), `Chen_2021_inotuzumabOzogamicin_crcri_trt.R` (treatment-response logistic model driven by `TRT`, `ECOG_GE1`, and `log(BLSTABL * 1e9 + 1)`).
-- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape (`conv$probOutputRegex`). Distinct from `prob_cr_central` / `prob_cr_investigator`, which represent strict complete response (without CRi) in solid tumors or lymphomas. The source likelihood is Bernoulli, so each model carries a fixed placeholder additive residual.
+- **Role:** Probability (0..1) that a patient receiving regional local-anesthetic nerve blockade exhibits motor nerve block (defined clinically in the founding study as impairment of plantar/dorsiflexion of the ankle relative to complete foot movement) at time `t`, driven by an effect-compartment sigmoidal Emax relationship with Emax fixed at 1.
+- **Source aliases:** `Probability` (Motor Block) -- Sessler 2025 Exposure-Response Analysis, Table S2 and Figure S4.
+- **Example models:** `Sessler_2025_bupivacaine_motor_block.R` (founding example; liposomal bupivacaine and bupivacaine HCl popliteal sciatic nerve block for bunionectomy, EC50 = 33.8 ng/mL, keq = 1.38 1/h, Hill = 1.60).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct from `prob_sensory_block`, which tracks loss of pinprick sensation along the nerve distribution with a faster effect-compartment equilibration rate. The source likelihood is binary/Bernoulli, so the model carries a fixed placeholder additive residual (`addSd_prob_motor_block`).
 
-### prob_mrd_negative (**canonical minimal-residual-disease-negativity probability output**)
+### prob_sensory_block (**canonical sensory nerve block probability output**)
 - **Type:** compartment
-- **Role:** Probability (0..1) that a leukemia patient achieves minimal residual disease (MRD) negativity (`< 1e-4` leukemic blasts per mononuclear or nucleated cell by central flow cytometry in bone marrow, among patients achieving CR/CRi) in a static landmark logistic exposure-response or treatment-response model.
-- **Source aliases:** `P` (MRD Probability) -- Chen 2021 Results, Tables 3-4, Figures 1b/1d and 2.
-- **Example models:** `Chen_2021_inotuzumabOzogamicin_mrd_er.R` (founding example; exposure-response logistic model driven by `log(CAV)`, `BLAST_CD22_PCT`, `TUM_CYTOGENETIC_COMPLEX_T411`, and `TUM_CYTOGENETIC_MISSING`), `Chen_2021_inotuzumabOzogamicin_mrd_trt.R` (treatment-response logistic model driven by `TRT`, `ECOG_GE1`, `TUM_CYTOGENETIC_COMPLEX_T411`, `TUM_CYTOGENETIC_MISSING`, `log(BLSTABL * 1e9 + 1)`, and `HCT_PRIOR`).
-- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape (`conv$probOutputRegex`). The source likelihood is Bernoulli, so each model carries a fixed placeholder additive residual.
-
-### prob_vod_sos (**canonical hepatic VOD/SOS probability output**)
-- **Type:** compartment
-- **Role:** Probability (0..1) that a patient develops hepatic veno-occlusive disease / sinusoidal obstruction syndrome (VOD/SOS, any severity, adjudicated by the Hepatic Event Adjudication Board in Chen 2021) in a static landmark logistic exposure-safety model.
-- **Source aliases:** `P` (VOD/SOS HEAB-Assessed Probability) -- Chen 2021 Results, Table 3, and Figure 1c.
-- **Example models:** `Chen_2021_inotuzumabOzogamicin_vod_sos.R` (founding example; exposure-safety logistic model driven by `log(AUC_INOTUZUMAB_OZOGAMICIN)`, `ALT`, `TBILI`, and `HCT_POST`).
-- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape (`conv$probOutputRegex`). Distinct from continuous liver-function laboratory states (`ALT`, `TBILI`) or composite hepatic AE clusters (`prob_hepatic_imae_grade34`). The source likelihood is Bernoulli, so the model carries a fixed placeholder additive residual.
-
-### prob_bleeding (**canonical all-bleeding adverse-event probability output**)
-- **Type:** compartment
-- **Role:** Probability (0..1) that an anticoagulated patient experiences any bleeding event (major, clinically relevant nonmajor, or minor bleeding combined) over the trial follow-up period, in a static landmark exposure-safety logistic regression model.
-- **Source aliases:** `p`, `Observed bleeding risk`, `bleeding risk` -- Song 2014 Methods (p. 912: `logit(p) = int + slp * beta`), Results, Table 3, and Figure 2.
-- **Example models:** `Song_2014_edoxaban_bleeding.R` (founding example; univariate logistic regression on `T_IFXA_LE15`, the hours per 24-hour steady-state dosing period with intrinsic FXa activity <= 15%, in 585 NVAF patients treated for 3 months in phase 2 study PRT018; intercept -3.24, slope 0.0674 /h, p = 0.000126).
-- **Notes:** A probability output in `[0, 1]`; follows the regex-validated `prob_<endpoint>` output shape. Distinct from hemophilia repeated-time-to-bleed hazard models (`Bukkems_2023_lonoctocogAlfa_bleed.R`, `Wong_2025_efanesoctocog_bleed_*.R`) and from bleed-severity conditional probabilities (`prob_bleedsev_*` in `Abrantes_2020_octocogAlfa.R`): here the endpoint is the landmark incidence of any bleeding adverse event induced by anticoagulant therapy, not a conditional severity grade or a time-to-event hazard. The source likelihood is Bernoulli, so the model carries a fixed placeholder additive residual (`addSd_prob_bleeding`).
-
-### prob_q8w_w48 (**canonical probability of Q8W dosing regimen at week 48 output**)
-- **Type:** compartment
-- **Role:** Probability (0..1) that a patient with neovascular age-related macular degeneration (nAMD) on a disease-activity-guided faricimab dosing algorithm remains on an every-8-week (Q8W) dosing interval at Week 48 rather than extending to Q12W or Q16W, in a static landmark exposure-durability logistic regression.
-- **Source aliases:** `Probability of Q8W Dosing` -- Diack 2024 Figure 4 and Supplementary Table S2.
-- **Example models:** `Diack_2024_faricimab_namd_q8w.R` (founding example; multivariate logistic regression on `THALF_VITREOUS`, `PIGMENT_EPITHELIAL_DETACHMENT_THICKNESS_BL`, and `ADA_POS` in phase 3 TENAYA/LUCERNE nAMD patients).
-- **Notes:** A probability output in `[0, 1]`. Follows the shape-validated `prob_<endpoint>` family. Source likelihood is Bernoulli; the model carries a fixed placeholder additive residual.
-
-### prob_q4w_w52 (**canonical probability of Q4W dosing regimen at week 52 output**)
-- **Type:** compartment
-- **Role:** Probability (0..1) that a patient with diabetic macular edema (DME) on a treat-and-extend personalized treatment interval (PTI) faricimab regimen requires every-4-week (Q4W) dosing at Week 52, in a static landmark exposure-durability logistic regression.
-- **Source aliases:** `Q4W at W52` -- Diack 2024 Supplementary Table S3.
-- **Example models:** `Diack_2024_faricimab_dme_q4w.R` (founding example; multivariate logistic regression on `THALF_VITREOUS` and `CENTRAL_SUBFIELD_THICKNESS_BL` in phase 3 YOSEMITE/RHINE DME patients).
-- **Notes:** A probability output in `[0, 1]`. Follows the shape-validated `prob_<endpoint>` family. First of three cumulative dosing-interval thresholds in Diack 2024 Table S3 (sibling to `prob_q4w_q8w_w52` and `prob_q4w_q8w_q12w_w52`).
-
-### prob_q4w_q8w_w52 (**canonical probability of Q4W or Q8W dosing regimen at week 52 output**)
-- **Type:** compartment
-- **Role:** Probability (0..1) that a patient with diabetic macular edema (DME) on a treat-and-extend personalized treatment interval (PTI) faricimab regimen requires every-4-week or every-8-week (Q4W or Q8W) dosing at Week 52 rather than extending to Q12W or Q16W, in a static landmark exposure-durability logistic regression.
-- **Source aliases:** `Q4W, Q8W at W52` -- Diack 2024 Figure 5 and Supplementary Table S3.
-- **Example models:** `Diack_2024_faricimab_dme_q4w_q8w.R` (founding example; multivariate logistic regression on `THALF_VITREOUS`, `CENTRAL_SUBFIELD_THICKNESS_BL`, and `TREATMENT_NAIVE` in phase 3 YOSEMITE/RHINE DME patients).
-- **Notes:** A probability output in `[0, 1]`. Follows the shape-validated `prob_<endpoint>` family. Second of three cumulative dosing-interval thresholds in Diack 2024 Table S3.
-
-### prob_q4w_q8w_q12w_w52 (**canonical probability of Q4W, Q8W, or Q12W dosing regimen at week 52 output**)
-- **Type:** compartment
-- **Role:** Probability (0..1) that a patient with diabetic macular edema (DME) on a treat-and-extend personalized treatment interval (PTI) faricimab regimen requires Q4W, Q8W, or Q12W dosing at Week 52 rather than extending to Q16W, in a static landmark exposure-durability logistic regression.
-- **Source aliases:** `Q4W, Q8W, or Q12W at W52` -- Diack 2024 Supplementary Table S3.
-- **Example models:** `Diack_2024_faricimab_dme_q4w_q8w_q12w.R` (founding example; multivariate logistic regression on `THALF_VITREOUS`, `CENTRAL_SUBFIELD_THICKNESS_BL`, and `PRIOR_CATARACT_SURGERY` in phase 3 YOSEMITE/RHINE DME patients).
-- **Notes:** A probability output in `[0, 1]`. Follows the shape-validated `prob_<endpoint>` family. Third of three cumulative dosing-interval thresholds in Diack 2024 Table S3.
+- **Role:** Probability (0..1) that a patient receiving regional local-anesthetic nerve blockade exhibits sensory nerve block (defined clinically in the founding study as loss of sensation to pinprick along the sciatic nerve distribution below the level of the block compared with the contralateral leg) at time `t`, driven by an effect-compartment sigmoidal Emax relationship with Emax fixed at 1.
+- **Source aliases:** `Probability` (Sensory Block) -- Sessler 2025 Exposure-Response Analysis, Table S3 and Figure S5.
+- **Example models:** `Sessler_2025_bupivacaine_sensory_block.R` (founding example; liposomal bupivacaine and bupivacaine HCl popliteal sciatic nerve block for bunionectomy, EC50 = 32.9 ng/mL, keq = 3.18 1/h, Hill = 1.57).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct from `prob_motor_block`, which tracks motor impairment of plantar/dorsiflexion of the ankle. The source likelihood is binary/Bernoulli, so the model carries a fixed placeholder additive residual (`addSd_prob_sensory_block`).
 
 ## Placebo kinetic-system compartments
 

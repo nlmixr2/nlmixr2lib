@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Dupont 2025 amikacin ([doi:10.1186/s13613-025-01461-z](https://doi.org/10.1186/s13613-025-01461-z)) -- critically ill adults on intermittent or continuous renal replacement therapy.
+- Add Sessler 2025 liposomal bupivacaine and bupivacaine HCl population PK with sequential motor-block and sensory-block exposure-response models ([doi:10.1002/jcph.6159](https://doi.org/10.1002/jcph.6159)) -- adults undergoing bunionectomy with ultrasound-guided popliteal sciatic nerve block (documents `prob_motor_block` and `prob_sensory_block`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
