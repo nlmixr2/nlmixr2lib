@@ -1888,6 +1888,8 @@ navbar:
         href: articles/Wei_2026_enrofloxacin_cefquinome.html
       - text: "Cefquinome foal (Gao 2025)"
         href: articles/Gao_2025_cefquinome.html
+      - text: "Cefquinome goat (ElHewaity 2014)"
+        href: articles/ElHewaity_2014_cefquinome.html
       - text: "Cefquinome mouse aucmic (Yu 2016)"
         href: articles/Yu_2016_cefquinome.html
       - text: "Cefquinome mouse tmic (Yu 2016)"
@@ -1896,6 +1898,8 @@ navbar:
         href: articles/Mi_2023_cefquinome_pbpk.html
       - text: "Cefquinome pkpd index (Gao 2025)"
         href: articles/Gao_2025_cefquinome.html
+      - text: "Cefquinome sheep (ElHewaity 2014)"
+        href: articles/ElHewaity_2014_cefquinome.html
       - text: "Ceftaroline (Adamiszak 2025)"
         href: articles/Adamiszak_2025_ceftaroline.html
       - text: "Ceftaroline (Chauzy 2022)"
@@ -12331,6 +12335,7 @@ articles:
   - articles/Eissing_2024_finerenone
   - articles/Ekhart_2008_carboplatin
   - articles/Ekobena_2025_bictegravir
+  - articles/ElHewaity_2014_cefquinome
   - articles/ElKhateeb_2023_tacrolimus
   - articles/ElassaissSchaap_2017_pembrolizumab
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke
