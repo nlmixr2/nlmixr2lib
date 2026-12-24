@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Barrett 2008 methotrexate ([doi:10.1186/1472-6947-8-6](https://doi.org/10.1186/1472-6947-8-6)) -- patients aged 1-80 years receiving high-dose methotrexate, with normal or reduced (mixture) clearance.
+- Add Amrite 2008 celecoxib periocular retinal delivery ([PMID:18334929](https://pubmed.ncbi.nlm.nih.gov/18334929/)) -- Sprague-Dawley rats; deterministic mechanistic ocular distribution model simulating particle-size and release-rate effects on retinal drug levels.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
