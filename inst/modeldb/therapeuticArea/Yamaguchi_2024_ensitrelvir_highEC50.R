@@ -71,12 +71,37 @@ Yamaguchi_2024_ensitrelvir_highEC50 <- function() {
     depot = list(analyte = "ensitrelvir", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "ensitrelvir", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "ensitrelvir", units = "mg", specimen = "plasma", verified = TRUE),
-    target = list(analyte = "uninfected upper-respiratory-tract epithelial target cells", units = "cells/mL", specimen = "tissue", verified = TRUE),
-    eclipse = list(analyte = "eclipse-phase (non-productively infected) epithelial cells", units = "cells/mL", specimen = "tissue", verified = TRUE),
-    infected = list(analyte = "productively infected epithelial cells", units = "cells/mL", specimen = "tissue", verified = TRUE),
+    target = list(
+      analyte = "uninfected upper-respiratory-tract epithelial target cells",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    eclipse = list(
+      analyte = "eclipse-phase (non-productively infected) epithelial cells",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    infected = list(
+      analyte = "productively infected epithelial cells",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     virus_inf = list(analyte = "infectious SARS-CoV-2 virus", units = "virus/mL", specimen = "tissue", verified = TRUE),
-    virus_noninf = list(analyte = "non-infectious SARS-CoV-2 virus", units = "virus/mL", specimen = "tissue", verified = TRUE),
-    immune = list(analyte = "immune effector promoting loss of productively infected cells (latent, unitless level)", units = "arbitrary units", specimen = "not applicable", verified = TRUE)
+    virus_noninf = list(
+      analyte = "non-infectious SARS-CoV-2 virus",
+      units = "virus/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    immune = list(
+      analyte = "immune effector promoting loss of productively infected cells (latent, unitless level)",
+      units = "arbitrary units",
+      specimen = "not applicable",
+      verified = TRUE
+    )
   )
 
   covariateData <- list(
@@ -285,8 +310,8 @@ Yamaguchi_2024_ensitrelvir_highEC50 <- function() {
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
-    # Plasma ensitrelvir concentration (mg / L = ug/mL; all PK params apparent).
-    Cp <- central / vc
+    # Plasma ensitrelvir concentration Cc (mg / L = ug/mL; all PK params apparent).
+    Cc <- central / vc
 
     # ---- Viral-dynamic parameters ----
     # Vaccination selects the unvaccinated / vaccinated typical values.
@@ -313,7 +338,7 @@ Yamaguchi_2024_ensitrelvir_highEC50 <- function() {
     # Drug effect: free-concentration Emax promotion of viral clearance, scaled
     # by the exponential time effect of treatment delay (Eq. for c'). The
     # maximum effect emaxi applies at T_SYMPTOM_ONSET = 0 and decays with delay.
-    drugeff <- emaxi * (fu * Cp) / (ec50 + fu * Cp) *
+    drugeff <- emaxi * (fu * Cc) / (ec50 + fu * Cc) *
       exp(teff * T_SYMPTOM_ONSET)
     ceff <- c * (1 + drugeff)
 
