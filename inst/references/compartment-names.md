@@ -8229,6 +8229,14 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Example models:** `Rhee_2022_sildenafil.R` (one-compartment metabolite formed by complete conversion of the parent's apparent clearance; `central_ndmsil`, `lcl_ndmsil` / `lvc_ndmsil`, `e_wt_cl_ndmsil`, `etalcl_ndmsil`, `Cc_ndmsil`, `expSd_ndmsil`; doi:10.1038/s41598-022-11038-6).
 - **Notes:** Follows the `ndm<drug>` contraction of `ndmsel`, `ndmima`, `ndmclb` and `ndmenz`, so the suffix reads as `n-desmethyl-sil`. The founding model assumes every sildenafil molecule eliminated forms the metabolite, on a molar basis; the metabolite volume and clearance are apparent with respect to that assumption (the paper's `F'`), so the predicted concentration is the measured one even if the true fraction metabolised is lower.
 
+### ndmolz (**canonical N-desmethylolanzapine suffix**)
+- **Type:** metabolite-suffix
+- **Role:** N-desmethylolanzapine (desmethylolanzapine, DMO; MW 298.41 g/mol), the primary CYP1A2-formed N-demethylated metabolite of olanzapine (MW 312.43 g/mol). Used as the metabolite suffix on compartments (`depot_ndmolz`, `central_ndmolz`, `peripheral1_ndmolz`), PK parameters (`lka_ndmolz`, `lcl_ndmolz`, `lq_ndmolz`, `lvc_ndmolz`, `lvp_ndmolz`), observation variable (`Cc_ndmolz`), and residual SD (`propSd_ndmolz`) in joint parent-metabolite olanzapine models.
+- **Source aliases:**
+  - `DMO` -- the abbreviation used throughout Hubenak 2025 (`V1DMO`, `V2DMO`, `CLDMO`, `QDMO`, `kaDMO`).
+- **Example models:** `Hubenak_2025_olanzapine_mouse_control.R`, `Hubenak_2025_olanzapine_mouse_lps.R` (two-compartment parent and two-compartment metabolite with presystemic first-pass formation and systemic `kmet` conversion in control and LPS-challenged C57BL/6N mice; doi:10.1093/ijnp/pyaf036).
+- **Notes:** Follows the `ndm<parent>` N-desmethyl contraction cluster (`ndmtam`, `ndmsel`, `ndmima`, `ndmclb`, `ndmenz`, `ndmsil`) and avoids the acronym ambiguity of bare `dmo` (which also reads as desmethylomeprazole). Ratified by the maintainers 2026-12-23.
+
 ### tepa (**canonical TEPA thiotepa metabolite suffix**)
 - **Type:** metabolite-suffix
 - **Role:** TEPA (N,N',N''-triethylenethiophosphoramide), the active alkylating metabolite formed from thiotepa by CYP2B6 / CYP3A4-mediated oxidative desulfuration. Use it as the compartment suffix (`central_tepa`), the observation suffix (`Cc_tepa`) and the parameter suffix (`lcl_tepa`, `lvc_tepa`, `propSd_tepa`) when a model carries plasma TEPA as its own species; thiotepa itself, as the parent, keeps the bare canonical names.
