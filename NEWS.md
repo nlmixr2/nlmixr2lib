@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Rodriguez-Fernandez 2024 secukinumab PASI exposure-response ([doi:10.3390/pharmaceutics16121576](https://doi.org/10.3390/pharmaceutics16121576)) -- adults with moderate-to-severe chronic plaque psoriasis in routine clinical practice.
+- Add Jeong 2024 amoxicillin ex vivo sigmoid Emax PK/PD-integration models against *Staphylococcus pseudintermedius* strains KCTC 3344, B-2, and B-8 ([doi:10.3390/pathogens13121121](https://doi.org/10.3390/pathogens13121121)) -- healthy beagle dogs (registers the covariate `AUC_AMOXICILLIN`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

@@ -560,6 +560,12 @@ navbar:
         href: articles/Zhang_2023_aztreonam_amoxicillin_clavulanate.html
       - text: "Amoxicillin dog (VegasComitre 2021)"
         href: articles/VegasComitre_2021_amoxicillin_dog.html
+      - text: "Amoxicillin dog pkpd b2 (Jeong 2024)"
+        href: articles/Jeong_2024_amoxicillin.html
+      - text: "Amoxicillin dog pkpd b8 (Jeong 2024)"
+        href: articles/Jeong_2024_amoxicillin.html
+      - text: "Amoxicillin dog pkpd kctc3344 (Jeong 2024)"
+        href: articles/Jeong_2024_amoxicillin.html
       - text: "Amoxicillin mouse (Franck 2021)"
         href: articles/Franck_2021_amoxicillin_mpla_pneumonia.html
       - text: "Amoxicillin mpla mouse (Franck 2021)"
@@ -15020,6 +15026,7 @@ articles:
   - articles/Jeong_2022_torsemide
   - articles/Jeong_2022_torsemide_pbpk
   - articles/Jeong_2023_rabeprazole
+  - articles/Jeong_2024_amoxicillin
   - articles/Jeong_2024_levocetirizine
   - articles/Jeong_2025_imc002
   - articles/Jeong_2026_sirolimus
