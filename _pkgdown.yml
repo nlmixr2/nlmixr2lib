@@ -7988,6 +7988,8 @@ navbar:
         href: articles/Dong_2026_piperacillin.html
       - text: "Piperacillin (Felton 2014)"
         href: articles/Felton_2014_piperacillin.html
+      - text: "Piperacillin (Greppmair 2026)"
+        href: articles/Greppmair_2026_piperacillin.html
       - text: "Piperacillin (Hahn 2021)"
         href: articles/Hahn_2021_piperacillin_tazobactam.html
       - text: "Piperacillin (Ishihara 2020)"
@@ -12565,6 +12567,7 @@ articles:
   - articles/Grasela_1985_phenobarbital
   - articles/Green_2003_enoxaparin
   - articles/Green_2005_enoxaparin
+  - articles/Greppmair_2026_piperacillin
   - articles/Grevel_2019_sorafenib
   - articles/Grimm_2023
   - articles/Grimsley_1999_vancomycin
