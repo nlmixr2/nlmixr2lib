@@ -6604,6 +6604,8 @@ navbar:
         href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Isoprenaline rat (vanSteeg 2007)"
         href: articles/vanSteeg_2007_atenolol_isoprenaline_rat.html
+      - text: "Isotretinoin (Veal 2007)"
+        href: articles/Veal_2007_isotretinoin.html
       - text: "Istradefylline dizziness (Knebel 2012)"
         href: articles/Knebel_2012_istradefylline.html
       - text: "Istradefylline dyskinesia (Knebel 2012)"
@@ -18048,6 +18050,7 @@ articles:
   - articles/Vasalou_2024_trastuzumabDeruxtecan
   - articles/Vaskeikina_2026_systemicSclerosis
   - articles/VasquezBahena_2009_lumiracoxib_rat
+  - articles/Veal_2007_isotretinoin
   - articles/VegaVilla_2013_sodium_nitrite_qsp
   - articles/VegasComitre_2021_amoxicillin_dog
   - articles/Veinstein_2013_gentamicin
