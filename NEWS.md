@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tanneau 2022 bedaquiline + delamanid QTcF interaction ([doi:10.1002/cpt.2685](https://doi.org/10.1002/cpt.2685)) -- adults with multidrug-resistant tuberculosis (DELIBERATE trial); registers the covariate `CP_BEDAQUILINE_M2_NGML` and the parameters `amp1` / `amp2`, `qtmax` and `thalf_qtmax`.
+- Add Toutain 2010 equine detection-time methodology models, short and long detection time ([doi:10.1111/j.2042-3306.2010.00028.x](https://doi.org/10.1111/j.2042-3306.2010.00028.x)) -- hypothetical horse population (Monte Carlo simulation, no real drug).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
