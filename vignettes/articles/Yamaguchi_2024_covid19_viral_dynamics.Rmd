@@ -1,0 +1,319 @@
+---
+title: "SARS-CoV-2 viral load and viral titer dynamics (Yamaguchi 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SARS-CoV-2 viral load and viral titer dynamics (Yamaguchi 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Yamaguchi_2024_covid19_viral_dynamics"))$reference`
+* Article: [CPT Pharmacometrics Syst Pharmacol 2024;13(8):1354-1365](https://doi.org/10.1002/psp4.13164)
+  (open access, PMC11330184). The model equations are Eqs. 1-8; the authors'
+  NONMEM control stream (`3_model_code.txt`) and an example dataset
+  (`PSP4-13-1354-s002.csv`) are in Data S1.
+
+Yamaguchi et al. extended the target-cell-limited model with an eclipse phase
+and an immune-effector compartment so that it describes SARS-CoV-2 **viral
+load** (viral RNA, log10 copies/mL) and **viral titer** (infectious virus,
+log10 TCID50/mL) at the same time. The distinguishing feature is that
+productively infected cells produce only infectious virus `virus_inf` (Vi),
+which then loses infectivity at rate `kia` to become non-infectious virus
+`virus_noninf` (Vni); viral load is `log10(Vi + Vni)` and viral titer is
+`log10(Vi)`. The immune effector `immune` (F), produced by productively infected
+cells, promotes their loss through the power function
+`delta * (1 + immune^immpow)`.
+
+```{r model}
+mod <- readModelDb("Yamaguchi_2024_covid19_viral_dynamics")
+```
+
+The model is expressed in **days since infection**. Each patient's time from
+infection to symptom onset `tinf` (3.04 days unvaccinated, 3.58 days vaccinated)
+is estimated and exposed as a model variable so simulations can place a
+symptom-onset reference on the trajectory. There is no drug: the data are the
+placebo arms of the ensitrelvir programme, and `SARS_VACCINATED` is the only
+retained covariate, acting on `tinf` and on the immune power exponent `immpow`.
+
+# Population
+
+The analysis used the placebo patients of the phase IIa / IIb / III ensitrelvir
+study (jRCT2031210350), conducted in Japan, South Korea and Vietnam from late
+2021 to the end of 2022 during the Omicron wave (Table 1): 720 patients with
+mild-to-moderate COVID-19, 5212 viral-load and 5216 viral-titer measurements.
+Ages 12-69 years (median 34), weight 36.7-140 kg, 54.3% male, 99.6% Asian; 89.0%
+Omicron and 1.5% Delta; 90.8% vaccinated (of whom 98.5% received two or three
+mRNA doses) and 9.2% unvaccinated. Measurements below the part-specific LLOQ
+(22.7% of viral load, 85.8% of viral titer) were excluded from the fit.
+
+```{r population}
+str(mod()$population[c("species", "n_subjects", "n_observations", "disease_state")])
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `dT/dt = -beta Vi T` | structural | Eq. 1; Data S1 `$DES` DADT(4) |
+| `dI1/dt = beta Vi T - k I1` | structural | Eq. 2; Data S1 DADT(5) |
+| `dI2/dt = k I1 - delta (1 + F^immpow) I2` | structural | Eq. 3; Data S1 DADT(6) |
+| `dVi/dt = p I2 - kia Vi - c Vi` | structural | Eq. 4; Data S1 DADT(7) |
+| `dVni/dt = kia Vi - c Vni` | structural | Eq. 5; Data S1 DADT(8) |
+| `dF/dt = 24 I2 - dF F` | structural | Eq. 6; Data S1 DADT(9) (see deviations) |
+| `T(0)=T0, I1(0)=0, I2(0)=1/30, Vi(0)=Vni(0)=0, F(0)=0` | initial conditions | Methods; Data S1 `A_0()` |
+| viral load `log10(Vi + Vni)`, viral titer `log10(Vi)` | outputs | Eqs. 7-8; Data S1 `$ERROR` |
+| `tinf` unvaccinated / vaccinated | 73 h / 86 h | Table 2 |
+| `beta` (mL/virion/day) | 1.78e-3 | Table 2 |
+| `p` (virions/cell/day) | 2.89e3 | Table 2 |
+| `delta` (1/day) | 0.0266 | Table 2 |
+| `c` (1/day) | 3.92 | Table 2 |
+| `kia` (1/day) | 9.32e4 | Table 2 (0.0932) x 10^6 per Data S1 MU_7 (see deviations) |
+| `immpow` (theta) unvaccinated / vaccinated | 0.295 / 0.318 | Table 2 |
+| `k` (1/day) | 3 fixed | Table 2 |
+| `dF` (1/day) | 0.4 fixed | Table 2 |
+| `T0` (cells/mL) | 1.33e5 fixed | Methods |
+| IIV CV% on `tinf`, `p`, `immpow` | 19.3, 15.9, 9.5 | Table 2 |
+| Additive residual SD, viral load / titer | 0.676 / 0.902 | Table 2 |
+
+# Deterministic typical-value dynamics
+
+Solve the typical-value model (IIV and residual error set to zero) from
+infection, for a vaccinated and an unvaccinated patient. The two-endpoint model
+is observed on the `viral_load` endpoint; `rxSolve()` returns every model
+variable, including `viral_titer`, the six states and `tinf`, as columns.
+
+```{r typical}
+grid <- data.frame(time = seq(0, 25, by = 0.02), evid = 0L, dvid = 1L)
+solve_typ <- function(vac) {
+  ev <- within(grid, SARS_VACCINATED <- vac)
+  rxode2::rxSolve(rxode2::zeroRe(mod), events = ev, returnType = "data.frame") |>
+    mutate(vaccinated = vac)
+}
+typ <- bind_rows(solve_typ(0L), solve_typ(1L)) |>
+  mutate(promotion = 1 + immune^immpow)
+
+summary_typ <- typ |>
+  group_by(vaccinated) |>
+  summarise(
+    tinf_days = tinf[1],
+    load_peak = max(viral_load),
+    titer_peak = max(viral_titer),
+    Vi_max = max(virus_inf),
+    Vni_max = max(virus_noninf),
+    ratio_Vi_Vni = max(virus_inf) / max(virus_noninf),
+    promotion_max = max(promotion),
+    .groups = "drop"
+  )
+knitr::kable(summary_typ,
+  digits = c(0, 2, 2, 2, 0, 0, 7, 2),
+  caption = "Typical-value peaks by vaccination status."
+)
+```
+
+Structural checks tied to statements in the paper. These are deterministic
+typical-value solves (no random cohort), so exact bounds are appropriate.
+
+```{r typical-checks}
+unvac <- summary_typ[summary_typ$vaccinated == 0L, ]
+vac <- summary_typ[summary_typ$vaccinated == 1L, ]
+
+# Discussion: the observed and simulated median Vi/Vni ratios were about
+# 0.000021 and 0.000043; at quasi-steady state the ratio is c/kia.
+ck <- exp(mod()$theta[["lc"]]) / exp(mod()$theta[["lkia"]])
+stopifnot(
+  # Vi/Vni ratio matches the paper's simulated ~4.3e-5 and the c/kia identity;
+  # had kia been the Table's 0.0932 rather than 0.0932e6 the ratio would be ~42.
+  abs(vac$ratio_Vi_Vni / 4.3e-5 - 1) < 0.15,
+  abs(ck / 4.3e-5 - 1) < 0.15,
+  # Figure 4 (1000 vaccinated virtual patients): peak Vi ~1000, Vni ~2.3e7.
+  vac$Vi_max > 500 & vac$Vi_max < 3000,
+  vac$Vni_max > 1e7 & vac$Vni_max < 6e7,
+  # tinf: unvaccinated 3.04 d, vaccinated 3.58 d (Table 2, Discussion).
+  abs(unvac$tinf_days - 73 / 24) < 1e-6,
+  abs(vac$tinf_days - 86 / 24) < 1e-6,
+  # Vaccination delays symptom onset and strengthens the immune promotion, so
+  # vaccinated peaks are lower (Figure 5, Discussion).
+  vac$load_peak < unvac$load_peak,
+  vac$titer_peak < unvac$titer_peak
+)
+
+# Figure 5a: the maximum immune promotion of productive-cell loss is about
+# 1.3x stronger in vaccinated than unvaccinated patients.
+promotion_ratio <- vac$promotion_max / unvac$promotion_max
+stopifnot(promotion_ratio > 1.1 & promotion_ratio < 1.6)
+promotion_ratio
+```
+
+# Figure 3: viral load and viral titer by vaccination status
+
+The typical trajectories of viral load and viral titer, the red mean curves of
+Figure 3. The peak viral load is near `r round(vac$load_peak, 1)` log10
+copies/mL, consistent with the 7.01 log10 copies/mL observed at randomization
+and the 8.33 maximum; the peak viral titer is near
+`r round(vac$titer_peak, 1)` log10 TCID50/mL.
+
+```{r fig3-plot, fig.width = 8, fig.height = 3.5}
+typ_long <- typ |>
+  select(time, vaccinated, viral_load, viral_titer) |>
+  pivot_longer(c(viral_load, viral_titer), names_to = "output", values_to = "log10") |>
+  mutate(
+    output = recode(output,
+      viral_load = "Viral load (log10 copies/mL)",
+      viral_titer = "Viral titer (log10 TCID50/mL)"
+    ),
+    status = ifelse(vaccinated == 1L, "vaccinated", "unvaccinated")
+  )
+ggplot(typ_long, aes(time, log10, colour = status)) +
+  geom_line() +
+  facet_wrap(~output, scales = "free_y") +
+  labs(
+    x = "Time since infection (days)", y = NULL, colour = NULL,
+    caption = "Replicates the typical (mean) curves of Figure 3 of Yamaguchi 2024."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# Figure 4: dynamics of each compartment
+
+The six states of the vaccinated typical patient, the compartment dynamics of
+Figure 4. The immune effector peaks later than the viruses, as the paper notes.
+
+```{r fig4-plot, fig.width = 8, fig.height = 5}
+states <- c("target", "eclipse", "infected", "virus_inf", "virus_noninf", "immune")
+fig4 <- typ |>
+  filter(vaccinated == 1L) |>
+  select(time, all_of(states)) |>
+  pivot_longer(all_of(states), names_to = "state", values_to = "amount") |>
+  mutate(state = factor(state, levels = states))
+ggplot(fig4, aes(time, pmax(amount, 1e-3))) +
+  geom_line() +
+  facet_wrap(~state, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time since infection (days)", y = "Amount (cells/mL, virus/mL, or F/mL)",
+    caption = "Replicates Figure 4 of Yamaguchi 2024 (1000 vaccinated virtual patients)."
+  )
+```
+
+# Figure 5: vaccinated vs unvaccinated difference
+
+The immune promotion of productive-cell loss `1 + F^immpow`, and the viral load
+and viral titer, for the two vaccination strata, the comparison of Figure 5. The
+maximum promotion is `r round(promotion_ratio, 2)`x stronger in vaccinated
+patients (Figure 5a reports about 1.3x).
+
+```{r fig5-plot, fig.width = 8, fig.height = 3.5}
+fig5 <- typ |>
+  mutate(status = ifelse(vaccinated == 1L, "vaccinated", "unvaccinated"))
+ggplot(fig5, aes(time, promotion, colour = status)) +
+  geom_line() +
+  labs(
+    x = "Time since infection (days)",
+    y = "Immune promotion of I2 loss, 1 + F^immpow",
+    colour = NULL,
+    caption = "Replicates Figure 5a of Yamaguchi 2024."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# Virtual cohort with inter-individual variability
+
+Simulate 150 patients per vaccination stratum (the paper used 1000 per
+covariate; 150 is ample for the mean and 90% interval and keeps the vignette
+within its time budget). The IIV acts on `tinf`, `p` and `immpow`.
+
+```{r cohort, fig.width = 8, fig.height = 3.5}
+rxode2::rxSetSeed(20240524)
+n_arm <- 150L
+sim_cohort <- function(vac) {
+  ids <- seq_len(n_arm)
+  ev <- tidyr::expand_grid(id = ids, time = seq(0, 25, by = 0.1)) |>
+    mutate(evid = 0L, dvid = 1L, SARS_VACCINATED = vac)
+  rxode2::rxSolve(mod, events = ev, returnType = "data.frame") |>
+    mutate(vaccinated = vac)
+}
+cohort <- bind_rows(sim_cohort(0L), sim_cohort(1L)) |>
+  mutate(status = ifelse(vaccinated == 1L, "vaccinated", "unvaccinated"))
+
+cohort_band <- cohort |>
+  group_by(status, time) |>
+  summarise(
+    med = median(viral_load),
+    lo = quantile(viral_load, 0.05),
+    hi = quantile(viral_load, 0.95),
+    .groups = "drop"
+  )
+ggplot(cohort_band, aes(time, med, colour = status, fill = status)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  labs(
+    x = "Time since infection (days)", y = "Viral load (log10 copies/mL)",
+    colour = NULL, fill = NULL,
+    caption = "Median and 90% interval, 150 virtual patients per stratum."
+  ) +
+  theme(legend.position = "bottom")
+
+# Robust cohort checks: the median peak sits near the typical-value peak, and
+# the vaccinated median peak is no higher than the unvaccinated one.
+peak_med <- cohort_band |>
+  group_by(status) |>
+  summarise(peak = max(med), .groups = "drop")
+stopifnot(
+  all(peak_med$peak > 6 & peak_med$peak < 9),
+  peak_med$peak[peak_med$status == "vaccinated"] <=
+    peak_med$peak[peak_med$status == "unvaccinated"] + 0.3
+)
+```
+
+# Assumptions and deviations
+
+* **`kia` is `0.0932 x 10^6 = 9.32e4` /day, not the `0.0932` printed in Table
+  2.** The NONMEM control stream (Data S1, `MU_7 = LOG(THETA(7)*10**6)`) applies
+  a `x 10^6` scaling that Table 2 omits for this parameter (it keeps the
+  scalings for `beta`, `x 10^-3`, and `p`, `x 10^4`). The paper's own
+  quasi-steady-state identity fixes it: the simulated Vi/Vni ratio of about
+  `4.3e-5` equals `c / kia = 3.92 / 9.32e4`, whereas the printed `0.0932` would
+  give a ratio of about 42 (Vi larger than Vni), contradicting both the figures
+  and the Discussion. The authors' as-run code is followed here, per the policy
+  of preferring published model code to the printed table.
+* **The immune-effector production term carries a factor of 24.** The control
+  stream integrates in hours and divides every rate constant by 24 except the
+  production term of `dF/dt` (`DADT(9) = LOCK*PINC - DF*IMMU`), where the
+  coefficient on `I2` stays at 1 per hour. Expressed in the per-day units of
+  Eqs. 1-6 used here, that coefficient is `24` per day while every other rate is
+  the Table 2 per-day value directly. This is the single structural difference
+  from the printed Eq. 6 (which writes the coefficient as 1 per day); the as-run
+  form is reproduced because the published figures come from it.
+* **IIV reported as CV% was converted to log-normal variance** by
+  `omega^2 = log(1 + CV^2)`: `tinf` 19.3% -> 0.0366, `p` 15.9% -> 0.0250,
+  `immpow` 9.5% -> 0.0090 (Table 2 footnote: CV%). The control stream's
+  `$OMEGA` carries only the 0.1 initial variances, not the final estimates.
+* **Time from infection to symptom onset.** The control stream estimates `tinf`
+  as a model-event time anchored to a fixed data clock (`tinf = 240 h - MTIME`)
+  so that each patient's dynamics start at their own infection time; here the
+  dynamics simply start at infection (model time 0) and `tinf` is exposed as a
+  model variable (73 h unvaccinated, 86 h vaccinated) for aligning a
+  symptom-onset reference. The reported IIV CV is applied to `tinf` directly.
+* **No dosing / no PKNCA.** The data are the placebo cohort; the model has no
+  drug and no concentration-time PK, so NCA is not applicable and the validation
+  is the deterministic structural checks and figure replication above. The three
+  vestigial PK compartments of the control stream (gut / central / peripheral,
+  all rate constants fixed to 1 and never dosed in the placebo fit) are not part
+  of the viral dynamic model and are omitted.
+* **Covariate screen.** Age, body weight, sex, race, number of vaccinations,
+  variant and enrolled country were tested and not retained (Discussion); only
+  vaccination status was significant, on `tinf` and `immpow`.
+* **`k = 3` /day and `dF = 0.4` /day are fixed** to literature values and
+  `T0 = 1.33e5` cells/mL and `I2(0) = 1/30` cells/mL to assumed initial
+  conditions, exactly as in the paper.

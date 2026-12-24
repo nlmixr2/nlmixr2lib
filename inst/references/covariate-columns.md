@@ -16055,60 +16055,16 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
 - **Example models:** `Lin_2024_casirivimab.R` (multiplicative fractional change on CL), `dePillis_2025_covid19Vaccine.R` (additive logit-scale shifts on the four NAb rate constants and on the initial NAb level), `dePillis_2025_covid19Vaccine_lme.R` (intercept and quadratic-term shifts of logit NAb decay).
 - **Notes:** SARS-CoV-2-specific. The exact assay (anti-spike vs anti-nucleocapsid; vendor) varies by study; document per-model in `covariateData[[SARS_SEROPOS]]$notes`. In de Pillis 2025 the indicator is convalesced status from the subject's COVID-19 history rather than an assay result; because all subjects were vaccine-naive at baseline and nucleocapsid-seropositive subjects without a known infection were excluded, 1 there means seropositive from prior infection and 0 means nucleocapsid-seronegative.
 
-### SARS_NEUTRALIZING_TITER_BL (**canonical for SARS-CoV-2 neutralizing-antibody titer at the model's time zero**)
-- **Description:** Per-subject SARS-CoV-2 serum neutralizing-antibody titer (50% inhibitory dilution, ID50, in a pseudovirus neutralization assay) at the anchor time of a vaccine-response kinetic model, typically the day of the last priming dose. Used as the initial condition of an antibody-titer state (`antibody(0) <- SARS_NEUTRALIZING_TITER_BL`).
-- **Units:** (reciprocal dilution)
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- subject-level anchor value supplied as a covariate column. Must be strictly positive when the model takes the logarithm of the titer.
-- **Source aliases:**
-  - `initial condition` / nAb titer at day 0 -- Stoddard 2023 Section 2.1 and Figure S1A (day 0 is the second mRNA-1273 dose).
-- **Example models:** `Stoddard_2023_mrna1273_nab.R` (initial condition of the `antibody` state; screened as a covariate on the kinetic parameters and not retained).
-- **Notes:** Member of the `<ANALYTE>_BL` anchor-value family (`HGB_BL`, `ANTIDSDNA_BL`) with the `SARS_` prefix of the SARS-CoV-2 covariates. "Baseline" here is the model's time zero, not a pre-vaccination value: after a priming dose the titer is already above the assay floor. Neutralization titers from different assays (pseudovirus vs live virus, ID50 vs ID80, vendor) are not interchangeable; record the assay per model. Distinct from `SARS_SEROPOS`, a binary serostatus, and from `SARS_IGG_TITER_BL`, a binding (not neutralizing) titer.
-
-### SARS_IGG_TITER_BL (**canonical for SARS-CoV-2 binding IgG titer at the model's time zero**)
-- **Description:** Per-subject anti-SARS-CoV-2 (spike or receptor-binding-domain) binding IgG titer at the anchor time of a vaccine-response kinetic model, typically the day of the last priming dose. Used as the initial condition of an IgG-titer state and, where the source estimated it, as a continuous covariate on the kinetic parameters.
-- **Units:** (reciprocal dilution)
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- subject-level anchor value supplied as a covariate column. Effects estimated on the raw titer (uncentred) depend on the assay scale, so supply the titer on the scale the source fitted.
-- **Source aliases:**
-  - `initial` -- Stoddard 2023 Supplementary Table S1 rows 'beta kel, initial' and 'beta Tin, initial'.
-- **Example models:** `Stoddard_2023_mrna1273_igg.R` (initial condition of the `antibody` state and uncentred log-scale effects on the elimination rate and the production duration; ELISA end-point titer scale, of order 1e5 at the second dose).
-- **Notes:** Member of the `<ANALYTE>_BL` anchor-value family with the `SARS_` prefix. Binding titers are reported as ELISA end-point dilution titers, electrochemiluminescence (ECLIA) units or WHO binding antibody units (BAU/mL) depending on the assay; the scales differ by orders of magnitude, so record the assay and scale per model. Distinct from `SARS_NEUTRALIZING_TITER_BL` (functional neutralization) and from `SARS_SEROPOS` (binary serostatus).
-
-### SARS_VACCINE_GE1DOSE (**canonical for SARS-CoV-2 vaccination indicator, >= 1 dose**)
-- **Description:** 1 = subject received at least one SARS-CoV-2 vaccine dose before infection (partially or fully vaccinated), 0 = unvaccinated.
+### SARS_VACCINATED (**canonical for SARS-CoV-2 vaccination status**)
+- **Description:** 1 = patient vaccinated against SARS-CoV-2, 0 = unvaccinated. Vaccination *history*, ascertained from the subject record, not an antibody assay. In the founding paper 654 (90.8%) were vaccinated and 66 (9.2%) unvaccinated, with 98.5% of the vaccinated having received two or three doses of an mRNA SARS-CoV-2 vaccine.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
 - **Reference category:** 0 (unvaccinated).
 - **Source aliases:**
-  - `Fully or partially vaccinated` (Beaulieu 2024 Table 1 and Results text; abbreviated `Fully vaccinated` vs `Unvaccinated` in Supplementary Table S1 row labels) -- used in `Beaulieu_2024_tixagevimab_cilgavimab.R`.
-- **Example models:** `Beaulieu_2024_tixagevimab_cilgavimab.R` (multiplicative shift on the endogenous maximal serum neutralization activity `ED50_bar` in the sigmoid Gompertz model: 6272 for `SARS_VACCINE_GE1DOSE = 1` vs 1501 for `SARS_VACCINE_GE1DOSE = 0`, a 4.18-fold increase).
-- **Notes:** Sibling of `SARS_VACCINE_GE2DOSES` (which uses a >= 2-dose primary-series threshold); `SARS_VACCINE_GE1DOSE` uses the >= 1-dose threshold (pooling partially and fully vaccinated subjects against unvaccinated subjects). Distinct from `SARS_SEROPOS`, which records baseline assay seropositivity (arising from either prior infection or vaccination, tabulated separately from vaccination history in Beaulieu 2024 Table 1 at 63-66% seropositive vs 45-49% vaccinated).
-
-### SARS_VARIANT_OMICRON_BA1 (**canonical for SARS-CoV-2 Omicron BA.1 infecting-variant indicator**)
-- **Description:** 1 = patient infected with SARS-CoV-2 Omicron sublineage BA.1 (B.1.1.529 / BA.1), 0 = infected with another SARS-CoV-2 lineage (Pre-Omicron reference or Omicron BA.2/5 when paired with `SARS_VARIANT_OMICRON_BA2`).
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (non-BA.1; Pre-Omicron when paired with `SARS_VARIANT_OMICRON_BA2 = 0`).
-- **Source aliases:**
-  - `Omicron BA.1` (Beaulieu 2024 Table 1, Results, and Supplementary Table S1 row `D{Omicron BA.1}`) -- used in `Beaulieu_2024_tixagevimab_cilgavimab.R`.
-- **Example models:** `Beaulieu_2024_tixagevimab_cilgavimab.R` (shifts the Evusheld serum neutralization increment `D` from the Pre-Omicron reference 5956 down to 263, a 0.0442-fold factor).
-- **Notes:** Sublineage member of the `SARS_VARIANT_<lineage>` family alongside the broader `SARS_VARIANT_OMICRON` (any Omicron sublineage). Mutually exclusive with `SARS_VARIANT_OMICRON_BA2` (at most one of the two indicators may equal 1 for a given subject; `(0, 0)` denotes Pre-Omicron). Separate sublineage indicators are required when a therapy's neutralization activity differs markedly across Omicron sublineages (tixagevimab/cilgavimab retains potent activity against BA.2/5 while losing most activity against BA.1).
-
-### SARS_VARIANT_OMICRON_BA2 (**canonical for SARS-CoV-2 Omicron BA.2/5 infecting-variant indicator**)
-- **Description:** 1 = patient infected with SARS-CoV-2 Omicron sublineage BA.2 (pooling BA.5 in Beaulieu 2024 based on equivalent in vitro neutralization), 0 = infected with another SARS-CoV-2 lineage (Pre-Omicron reference or Omicron BA.1 when paired with `SARS_VARIANT_OMICRON_BA1`).
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (non-BA.2; Pre-Omicron when paired with `SARS_VARIANT_OMICRON_BA1 = 0`).
-- **Source aliases:**
-  - `Omicron BA.2` / `Omicron BA.2/5` (Beaulieu 2024 Table 1 "Omicron BA.2/5" with footnote "Including one patient infected with Omicron BA.5"; Supplementary Table S1 row `D{Omicron BA.2}`) -- used in `Beaulieu_2024_tixagevimab_cilgavimab.R`.
-- **Example models:** `Beaulieu_2024_tixagevimab_cilgavimab.R` (shifts the Evusheld serum neutralization increment `D` from the Pre-Omicron reference 5956 to 4325, a 0.726-fold factor).
-- **Notes:** Sublineage member of the `SARS_VARIANT_<lineage>` family alongside the broader `SARS_VARIANT_OMICRON` (any Omicron sublineage). Mutually exclusive with `SARS_VARIANT_OMICRON_BA1` (at most one of the two indicators may equal 1 for a given subject; `(0, 0)` denotes Pre-Omicron). In Beaulieu 2024 this stratum pools 21 Omicron BA.2 patients and 1 Omicron BA.5 patient because in vitro studies showed similar Evusheld neutralization against BA.2 and BA.5.
+  - `VAC` -- used in `Yamaguchi_2024_covid19_viral_dynamics.R` (Data S1 NONMEM control stream `IF(VAC.EQ.1)` switches and `PSP4-13-1354-s002.csv` `VAC` column).
+- **Example models:** `Yamaguchi_2024_covid19_viral_dynamics.R` (selects between unvaccinated and vaccinated typical values of the infection-to-symptom-onset time `tinf` and the immune-effect power exponent `immpow`; vaccinated patients have longer `tinf` (86 vs 73 h) and a larger immune power exponent (0.318 vs 0.295)).
+- **Notes:** The name is spelled out (not abbreviated `SARS_VACC`) per the standing operator rule that a brand-new covariate token is written in full. Keeps the `SARS_` family prefix (`SARS_VLOAD`, `SARS_SEROPOS`). **Distinct from `SARS_SEROPOS`:** this is vaccination history, whereas `SARS_SEROPOS` is a baseline antibody assay result (positive from prior infection *or* vaccination). A subject can be vaccinated (`SARS_VACCINATED = 1`) yet seronegative, or unvaccinated yet seropositive from a prior infection, so the two are not interchangeable; the founding paper explicitly could not evaluate prior-infection history and so used vaccination status only. Register `SARS_VACC_N` separately if a future model carries the number of vaccine doses as a continuous or ordinal covariate (the founding paper tested it but did not retain it). Specific scope; promote to `general` when a second SARS-CoV-2 model retains vaccination history as a covariate under the same semantics.
 
 ### OXYSUP_LOW (**canonical for low-flow supplemental oxygen indicator**)
 - **Description:** 1 = subject is receiving low-flow supplemental oxygen at baseline (e.g., nasal cannula, simple face mask), 0 = no supplemental oxygen at baseline.
