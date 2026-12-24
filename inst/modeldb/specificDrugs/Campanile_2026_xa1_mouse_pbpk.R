@@ -1,0 +1,327 @@
+Campanile_2026_xa1_mouse_pbpk <- function() {
+  description <- paste0(
+    "PBPK (whole-body two-pore, 16 tissues including tumour and lymph node, 54 ODE states). ",
+    "Preclinical (mouse, 28 g standard physiology). ",
+    "Multiscale model for mRNA-LNP-encoded and recombinant XA-1 (PD-L1 x PD-1 bispecific antibody) ",
+    "calibrated to Wu et al. (2021). ",
+    "Couples the Sepp et al. (2019) two-pore antibody PBPK platform (without FcRn binding (FcRn-negative construct)) ",
+    "to a phenomenological LNP-mRNA circulation chain (Nc = 4 compartments), hepatic endosomal escape, ",
+    "intracellular mRNA degradation, and translation into the liver interstitium. ",
+    "Dose lnp_blood (ug mRNA) for the mRNA-LNP formulation or plasma (ug antibody) for the recombinant ",
+    "protein; Cc reports blood antibody concentration (ug/mL), matching the SimBiology active observable Plasma_g_L."
+  )
+  reference <- paste0(
+    "Campanile E, Pettina E, Giampiccolo S, Leonardelli L, Marchetti L. ",
+    "Physiologically based pharmacokinetic modeling of mRNA therapeutics: ",
+    "A multiscale framework for LNP and antibody trafficking in mice. ",
+    "Mol Ther Nucleic Acids. 2026;37(3):103002. doi:10.1016/j.omtn.2026.103002. ",
+    "MATLAB SimBiology deposit at https://github.com/cosbi-research/Campanile_et_al_PBPKmRNATherapeutics ",
+    "(model PBPK_mRNA_Wu2021, variant mouse_Wu21_chain4)."
+  )
+  vignette <- "Campanile_2026_mRNA_antibodies_pbpk"
+  units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
+  dosing <- c("lnp_blood", "plasma")
+
+  # Sepp 2019 resolves the lumped gut vascular space (vp_gut) and full
+  # vascular/interstitial/endosomal subcompartments of the lymph node
+  # (*_lnode), and Campanile 2026 adds a phenomenological LNP circulation
+  # chain (lnp_blood, lnp_other2..Nc) not in the canonical compartment list.
+  paper_specific_compartments <- c("vp_gut", "vp_lnode", "is_lnode", "eu_lnode", "lnp_blood", "lnp_other2", "lnp_other3", "lnp_other4")
+
+  # All antibody and LNP/mRNA ODE states are amounts in ug; free endosomal
+  # FcRn states (when present) are amounts in pmol.
+  compartmentData <- list(
+    plasma = list(analyte = "XA-1", units = "ug", specimen = "plasma", verified = TRUE),
+    vp_heart = list(analyte = "XA-1", units = "ug", specimen = "plasma", verified = TRUE),
+    vp_lung = list(analyte = "XA-1", units = "ug", specimen = "plasma", verified = TRUE),
+    vp_muscle = list(analyte = "XA-1", units = "ug", specimen = "plasma", verified = TRUE),
+    vp_skin = list(analyte = "XA-1", units = "ug", specimen = "plasma", verified = TRUE),
+    vp_adipose = list(analyte = "XA-1", units = "ug", specimen = "plasma", verified = TRUE),
+    vp_bone = list(analyte = "XA-1", units = "ug", specimen = "plasma", verified = TRUE),
+    vp_brain = list(analyte = "XA-1", units = "ug", specimen = "plasma", verified = TRUE),
+    vp_thymus = list(analyte = "XA-1", units = "ug", specimen = "plasma", verified = TRUE),
+    vp_other = list(analyte = "XA-1", units = "ug", specimen = "plasma", verified = TRUE),
+    vp_kidney = list(analyte = "XA-1", units = "ug", specimen = "plasma", verified = TRUE),
+    vp_liver = list(analyte = "XA-1", units = "ug", specimen = "plasma", verified = TRUE),
+    vp_gut = list(analyte = "XA-1", units = "ug", specimen = "plasma", verified = TRUE),
+    vp_pancreas = list(analyte = "XA-1", units = "ug", specimen = "plasma", verified = TRUE),
+    vp_spleen = list(analyte = "XA-1", units = "ug", specimen = "plasma", verified = TRUE),
+    vp_lnode = list(analyte = "XA-1", units = "ug", specimen = "plasma", verified = TRUE),
+    vp_tumor = list(analyte = "XA-1", units = "ug", specimen = "plasma", verified = TRUE),
+    is_heart = list(analyte = "XA-1", units = "ug", specimen = "tissue", verified = TRUE),
+    is_lung = list(analyte = "XA-1", units = "ug", specimen = "tissue", verified = TRUE),
+    is_muscle = list(analyte = "XA-1", units = "ug", specimen = "tissue", verified = TRUE),
+    is_skin = list(analyte = "XA-1", units = "ug", specimen = "tissue", verified = TRUE),
+    is_adipose = list(analyte = "XA-1", units = "ug", specimen = "tissue", verified = TRUE),
+    is_bone = list(analyte = "XA-1", units = "ug", specimen = "tissue", verified = TRUE),
+    is_brain = list(analyte = "XA-1", units = "ug", specimen = "tissue", verified = TRUE),
+    is_thymus = list(analyte = "XA-1", units = "ug", specimen = "tissue", verified = TRUE),
+    is_other = list(analyte = "XA-1", units = "ug", specimen = "tissue", verified = TRUE),
+    is_kidney = list(analyte = "XA-1", units = "ug", specimen = "tissue", verified = TRUE),
+    is_liver = list(analyte = "XA-1", units = "ug", specimen = "tissue", verified = TRUE),
+    is_gut = list(analyte = "XA-1", units = "ug", specimen = "tissue", verified = TRUE),
+    is_pancreas = list(analyte = "XA-1", units = "ug", specimen = "tissue", verified = TRUE),
+    is_spleen = list(analyte = "XA-1", units = "ug", specimen = "tissue", verified = TRUE),
+    is_lnode = list(analyte = "XA-1", units = "ug", specimen = "lymph", verified = TRUE),
+    is_tumor = list(analyte = "XA-1", units = "ug", specimen = "tumor", verified = TRUE),
+    eu_heart = list(analyte = "XA-1", units = "ug", specimen = "endosome", verified = TRUE),
+    eu_lung = list(analyte = "XA-1", units = "ug", specimen = "endosome", verified = TRUE),
+    eu_muscle = list(analyte = "XA-1", units = "ug", specimen = "endosome", verified = TRUE),
+    eu_skin = list(analyte = "XA-1", units = "ug", specimen = "endosome", verified = TRUE),
+    eu_adipose = list(analyte = "XA-1", units = "ug", specimen = "endosome", verified = TRUE),
+    eu_bone = list(analyte = "XA-1", units = "ug", specimen = "endosome", verified = TRUE),
+    eu_brain = list(analyte = "XA-1", units = "ug", specimen = "endosome", verified = TRUE),
+    eu_thymus = list(analyte = "XA-1", units = "ug", specimen = "endosome", verified = TRUE),
+    eu_other = list(analyte = "XA-1", units = "ug", specimen = "endosome", verified = TRUE),
+    eu_kidney = list(analyte = "XA-1", units = "ug", specimen = "endosome", verified = TRUE),
+    eu_liver = list(analyte = "XA-1", units = "ug", specimen = "endosome", verified = TRUE),
+    eu_gut = list(analyte = "XA-1", units = "ug", specimen = "endosome", verified = TRUE),
+    eu_pancreas = list(analyte = "XA-1", units = "ug", specimen = "endosome", verified = TRUE),
+    eu_spleen = list(analyte = "XA-1", units = "ug", specimen = "endosome", verified = TRUE),
+    eu_lnode = list(analyte = "XA-1", units = "ug", specimen = "endosome", verified = TRUE),
+    eu_tumor = list(analyte = "XA-1", units = "ug", specimen = "endosome", verified = TRUE),
+    lnp_blood = list(analyte = "LNP-mRNA", units = "ug", specimen = "whole blood", verified = TRUE),
+    lnp_other2 = list(analyte = "LNP-mRNA", units = "ug", specimen = "tissue", verified = TRUE),
+    lnp_other3 = list(analyte = "LNP-mRNA", units = "ug", specimen = "tissue", verified = TRUE),
+    lnp_other4 = list(analyte = "LNP-mRNA", units = "ug", specimen = "tissue", verified = TRUE),
+    mrna_liver = list(analyte = "mRNA", units = "ug", specimen = "tissue", verified = TRUE)
+  )
+
+  covariateData <- list()
+
+  population <- list(
+    species = "mouse (28 g standard physiology)",
+    n_subjects = NA_integer_,
+    n_studies = 1L,
+    weight_range = "28 g reference mouse (Sepp et al. 2019 physiological parameter set; doses normalized as d * 28 g / w)",
+    disease_state = "Oncology preclinical mouse model (PD-L1 x PD-1 bispecific antibody XA-1 from Wu et al. 2021; 0.225 mL tumour compartment carried in the Sepp 2019 physiology).",
+    dose_range = "IV bolus (28 g mouse): recombinant XA-1 10 mg/kg (280 ug); mRNA-LNP training 2 mg/kg (56 ug) single dose; validation 2 mg/kg (56 ug) every 28 days for 3 doses.",
+    notes = paste0(
+      "Calibrated in two sequential steps to published mouse PK profiles from Wu et al. (2021) ",
+      "(Table 2 and Figure 4): Step 1 estimates antibody-specific PBPK parameters on recombinant ",
+      "antibody data; Step 2 fixes those parameters and estimates the LNP-mRNA layer parameters ",
+      "on single-dose mRNA-LNP data with chain length Nc chosen by modified BIC (BICnew). ",
+      "Validated against independent dose levels or multi-dose schedules."
+    ),
+    scope_note = paste0(
+      "Deterministic mechanistic PBPK platform: no between-subject random effects and no ",
+      "residual-error magnitude are reported. The shaded validation bands in Figure 4 come from ",
+      "a 10,000-replicate Monte Carlo parameter perturbation (normal N(mu, (0.2*mu)^2) on kup, ",
+      "kd, kdeg, kdegmRNA, kchain, ktransfer, and ktranslate), reproduced in the vignette ",
+      "rather than encoded as etas here."
+    )
+  )
+
+  ini({
+    # --- Antibody-specific PBPK parameters (Step 1 calibration, Table 3) ---
+    lkup <- log(0.11067); label("Non-specific endosomal pinocytotic uptake rate constant (1/h)")  # Table 3 kup = 0.1107 1/h; deposit mouse_Wu21_chain4 Kup = 0.11067
+    iadj <- 0.5; label("Interstitial volume scaling factor (unitless)")  # Table 3 Iadj = 0.5 (fitted on [0.5, 1]); deposit I_adjust = 0.5
+
+    # --- LNP-mRNA layer fitted parameters (Step 2 calibration, Table 3 & Table S1) ---
+    lkchain <- log(0.019371); label("LNP circulation transit-chain rate constant (1/h)")  # Table 3 kchain = 0.01937 1/h (95% CI [0.0020032, 0.040488]); deposit kchain_LNP = 0.019371
+    lktransfer <- log(0.013902); label("LNP transfer rate from blood to liver hepatocytes (1/h)")  # Table 3 ktransfer = 0.01390 1/h (95% CI [0.0048987, 0.024849]); deposit ktransfer_LNP = 0.013902
+    lktranslate <- log(61.3); label("Hepatic mRNA translation and secretion efficacy rate (1/h)")  # Table 3 ktranslate = 61.30 1/h (95% CI [41.263, 81.336]); deposit keff_mRna = 61.3
+
+    # --- Literature-fixed LNP-mRNA parameters (Table 1) ---
+    fr_escape <- fixed(0.02); label("Endosomal escape fraction of LNP-delivered mRNA in hepatocytes (fraction)")  # Table 1 FRescape = 0.02 (Liu et al.); deposit k_escape_LNP = 0.02
+    lkdeg_mrna <- fixed(log(0.0693)); label("Hepatic mRNA degradation rate constant (1/h)")  # Table 1 kdegmRNA = 0.0693 1/h (Yang et al.); deposit kdeg_mRna = 0.0693
+
+    # --- Upstream Sepp et al. (2019) system constants (from authors deposit) ---
+    lkdeg <- fixed(log(152.8)); label("Endosomal antibody lysosomal degradation rate constant (1/h)")  # Deposit kdeg = 152.8 1/h (Sepp et al. 2019)
+
+    # No residual-error magnitude is reported; deterministic least-squares fit.
+    propSd <- fixed(0); label("Proportional residual error; magnitude not reported (fraction)")
+  })
+
+  model({
+    # === 1. Back-transform parameters =========================================
+    kup <- exp(lkup)
+    kchain <- exp(lkchain)
+    ktransfer <- exp(lktransfer)
+    ktranslate <- exp(lktranslate)
+    kdeg_mrna <- exp(lkdeg_mrna)
+    kdeg <- exp(lkdeg)
+    fr <- 0.715  # Deposit FR = 0.715 (endosomal uptake/recycling split)
+
+    # === 2. Mouse (28 g) physiology & pre-evaluated two-pore constants ========
+    # Exact double-precision two-pore transport coefficients for MW = 150.0 kDa
+    # (Stokes radius ae_Drug = 5.696172 nm) evaluated from the Sepp (2019) /
+    # Campanile (2026) SimBiology rules: v2Pi_org = conv_org * c_va + diff_org * (c_va - c_in),
+    # where conv_org = (1 - sL)*JL + (1 - sS)*JS and diff_org = PSL*PeL/(exp(PeL)-1) + PSS*PeS/(exp(PeS)-1).
+    # Volumes in mL, flows and clearances in mL/h.
+    v_bl <- 0.379493538182      # Table 1 Vbl = 0.379 mL; deposit bl
+    v_bl_va <- 0.208721446  # Deposit bl_va = 0.55 * bl
+    s_i <- 0.204287232362              # Interstitial reflection coefficient (rI = 25 nm)
+    cl_gfr <- 2.64564692369e-07        # Renal glomerular clearance Qgfr * Tgfr (Qgfr = 14.4 mL/h, Tgfr = 1.83725e-08)
+    c_bl_va <- plasma / v_bl_va
+
+    # heart (deposit 'he')
+    v_va_he <- 0.005698; v_in_he <- iadj * 0.0217; v_en_he <- 0.0007602
+    q_he <- 36.498; l_he <- 0.0047321030058
+    c_va_he <- vp_heart / v_va_he; c_in_he <- is_heart / v_in_he
+    v2pi_he <- 0.00166413215087 * c_va_he + 8.04451334429e-06 * (c_va_he - c_in_he)
+    v2e_he <- fr * kup * v_en_he; i2e_he <- (1 - fr) * kup * v_en_he
+    # lung (deposit 'lu')
+    v_va_lu <- 0.0295; v_in_lu <- iadj * 0.0384; v_en_lu <- 0.00102
+    q_lu <- 372.999; l_lu <- 0.00240284876821
+    c_va_lu <- vp_lung / v_va_lu; c_in_lu <- is_lung / v_in_lu
+    v2pi_lu <- 0.00119037537935 * c_va_lu + 7.5157271415e-06 * (c_va_lu - c_in_lu)
+    v2e_lu <- fr * kup * v_en_lu; i2e_lu <- (1 - fr) * kup * v_en_lu
+    # muscle (deposit 'mu')
+    v_va_mu <- 0.243936; v_in_mu <- iadj * 1.47; v_en_mu <- 0.0565936
+    q_mu <- 86.13; l_mu <- 0.201777324667
+    c_va_mu <- vp_muscle / v_va_mu; c_in_mu <- is_muscle / v_in_mu
+    v2pi_mu <- 0.050376090361 * c_va_mu + 0.000225794206813 * (c_va_mu - c_in_mu)
+    v2e_mu <- fr * kup * v_en_mu; i2e_mu <- (1 - fr) * kup * v_en_mu
+    # skin (deposit 'sk')
+    v_va_sk <- 0.18557; v_in_sk <- iadj * 1.66; v_en_sk <- 0.0250936
+    q_sk <- 27.819; l_sk <- 0.047734600725
+    c_va_sk <- vp_skin / v_va_sk; c_in_sk <- is_skin / v_in_sk
+    v2pi_sk <- 0.0119175064068 * c_va_sk + 5.34162910824e-05 * (c_va_sk - c_in_sk)
+    v2e_sk <- fr * kup * v_en_sk; i2e_sk <- (1 - fr) * kup * v_en_sk
+    # adipose (deposit 'ad')
+    v_va_ad <- 0.024486; v_in_ad <- iadj * 0.337; v_en_ad <- 0.0099078
+    q_ad <- 13.431; l_ad <- 0.0097960102677
+    c_va_ad <- vp_adipose / v_va_ad; c_in_ad <- is_adipose / v_in_ad
+    v2pi_ad <- 0.00344494944779 * c_va_ad + 1.66530895931e-05 * (c_va_ad - c_in_ad)
+    v2e_ad <- fr * kup * v_en_ad; i2e_ad <- (1 - fr) * kup * v_en_ad
+    # bone (deposit 'bo')
+    v_va_bo <- 0.044506; v_in_bo <- iadj * 0.525; v_en_bo <- 0.0141204
+    q_bo <- 15.18; l_bo <- 0.102579168935
+    c_va_bo <- vp_bone / v_va_bo; c_in_bo <- is_bone / v_in_bo
+    v2pi_bo <- 0.0714905202051 * c_va_bo + 0.00498793137676 * (c_va_bo - c_in_bo)
+    v2e_bo <- fr * kup * v_en_bo; i2e_bo <- (1 - fr) * kup * v_en_bo
+    # brain (deposit 'br')
+    v_va_br <- 0.009702; v_in_br <- iadj * 0.0791784; v_en_br <- 0.0021994
+    q_br <- 11.781; l_br <- 0.00066910288271
+    c_va_br <- vp_brain / v_va_br; c_in_br <- is_brain / v_in_br
+    v2pi_br <- 0.000235302489821 * c_va_br + 1.13746616717e-06 * (c_va_br - c_in_br)
+    v2e_br <- fr * kup * v_en_br; i2e_br <- (1 - fr) * kup * v_en_br
+    # thymus (deposit 'th')
+    v_va_th <- 0.000616; v_in_th <- iadj * 0.00153; v_en_th <- 4.76e-05
+    q_th <- 1.188; l_th <- 6.23206992111e-05
+    c_va_th <- vp_thymus / v_va_th; c_in_th <- is_thymus / v_in_th
+    v2pi_th <- 2.19162345145e-05 * c_va_th + 1.05944375221e-07 * (c_va_th - c_in_th)
+    v2e_th <- fr * kup * v_en_th; i2e_th <- (1 - fr) * kup * v_en_th
+    # other (deposit 'ot')
+    v_va_ot <- 0.00759375; v_in_ot <- iadj * 0.0161165456322; v_en_ot <- 0.0004123959
+    q_ot <- 1.0889999995; l_ot <- 0.000268925083927
+    c_va_ot <- vp_other / v_va_ot; c_in_ot <- is_other / v_in_ot
+    v2pi_ot <- 9.45725141211e-05 * c_va_ot + 4.57169132543e-07 * (c_va_ot - c_in_ot)
+    v2e_ot <- fr * kup * v_en_ot; i2e_ot <- (1 - fr) * kup * v_en_ot
+    # kidney (deposit 'ki')
+    v_va_ki <- 0.028952; v_in_ki <- iadj * 0.0788; v_en_ki <- 0.0026278
+    q_ki <- 68.508; l_ki <- 0.00114588706704
+    c_va_ki <- vp_kidney / v_va_ki; c_in_ki <- is_kidney / v_in_ki
+    v2pi_ki <- 0.000174246733626 * c_va_ki + 5.29479522371e-09 * (c_va_ki - c_in_ki)
+    v2e_ki <- fr * kup * v_en_ki; i2e_ki <- (1 - fr) * kup * v_en_ki
+    # liver (deposit 'li')
+    v_va_li <- 0.109186; v_in_li <- iadj * 0.385; v_en_li <- 0.0096264
+    q_li <- 10.263; l_li <- 0.107955121641
+    c_va_li <- vp_liver / v_va_li; c_in_li <- is_liver / v_in_li
+    v2pi_li <- 0.075237183972 * c_va_li + 0.00524933808786 * (c_va_li - c_in_li)
+    v2e_li <- fr * kup * v_en_li; i2e_li <- (1 - fr) * kup * v_en_li
+    # gut (deposit 'gi')
+    v_va_gi <- 0.018942; v_in_gi <- iadj * 0.457443101568; v_en_gi <- 0.0121254
+    q_gi <- 83.952; l_gi <- 0.035112092629
+    c_va_gi <- vp_gut / v_va_gi; c_in_gi <- is_gut / v_in_gi
+    v2pi_gi <- 0.0144897875402 * c_va_gi + 0.000385707150984 * (c_va_gi - c_in_gi)
+    v2e_gi <- fr * kup * v_en_gi; i2e_gi <- (1 - fr) * kup * v_en_gi
+    # pancreas (deposit 'pa')
+    v_va_pa <- 0.00385; v_in_pa <- iadj * 0.0169; v_en_pa <- 0.0004872
+    q_pa <- 6.237; l_pa <- 0.00154020729956
+    c_va_pa <- vp_pancreas / v_va_pa; c_in_pa <- is_pancreas / v_in_pa
+    v2pi_pa <- 0.000594551590761 * c_va_pa + 4.95886874339e-06 * (c_va_pa - c_in_pa)
+    v2e_pa <- fr * kup * v_en_pa; i2e_pa <- (1 - fr) * kup * v_en_pa
+    # spleen (deposit 'sp')
+    v_va_sp <- 0.015092; v_in_sp <- iadj * 0.0254; v_en_sp <- 0.0006328
+    q_sp <- 8.184; l_sp <- 0.000699677624932
+    c_va_sp <- vp_spleen / v_va_sp; c_in_sp <- is_spleen / v_in_sp
+    v2pi_sp <- 0.000355072710425 * c_va_sp + 2.34117707523e-05 * (c_va_sp - c_in_sp)
+    v2e_sp <- fr * kup * v_en_sp; i2e_sp <- (1 - fr) * kup * v_en_sp
+    # lnode (deposit 'ln')
+    v_va_ln <- 0.001055054; v_in_ln <- iadj * 0.0440076; v_en_ln <- 0.0005642
+    q_ln <- 1.65; l_ln <- 0.000407462248562
+    c_va_ln <- vp_lnode / v_va_ln; c_in_ln <- is_lnode / v_in_ln
+    v2pi_ln <- 0.000143291688128 * c_va_ln + 6.92680504171e-07 * (c_va_ln - c_in_ln)
+    v2e_ln <- fr * kup * v_en_ln; i2e_ln <- (1 - fr) * kup * v_en_ln
+    # tumor (deposit 'ta')
+    v_va_ta <- 0.00759375; v_in_ta <- iadj * 0.0161165456322; v_en_ta <- 0.0004123959
+    q_ta <- 1.0889999995; l_ta <- 0.0114550450563
+    c_va_ta <- vp_tumor / v_va_ta; c_in_ta <- is_tumor / v_in_ta
+    v2pi_ta <- 0.00798336678436 * c_va_ta + 0.000557003719678 * (c_va_ta - c_in_ta)
+    v2e_ta <- fr * kup * v_en_ta; i2e_ta <- (1 - fr) * kup * v_en_ta
+
+    l_to <- l_he + l_lu + l_mu + l_sk + l_ad + l_bo + l_br + l_th + l_ot + l_ki + l_li + l_gi + l_pa + l_sp + l_ln + l_ta
+    q_li_out <- q_li - l_li + q_sp - l_sp + q_pa - l_pa + q_gi - l_gi
+
+    # === 3. Antibody PBPK ODEs (amounts in ug; fr_* in pmol) ==================
+    d/dt(plasma) <- (q_he - l_he) * c_va_he + (q_mu - l_mu) * c_va_mu + (q_sk - l_sk) * c_va_sk + (q_ad - l_ad) * c_va_ad + (q_bo - l_bo) * c_va_bo +
+      (q_br - l_br) * c_va_br + (q_th - l_th) * c_va_th + (q_ot - l_ot) * c_va_ot + (q_ki - l_ki) * c_va_ki + (q_ln - l_ln) * c_va_ln + (q_ta - l_ta) * c_va_ta +
+      q_li_out * c_va_li + l_to * c_in_ln - q_lu * c_bl_va
+
+    d/dt(vp_heart) <- q_he * c_va_lu - (q_he - l_he) * c_va_he - v2pi_he - v2e_he * c_va_he
+    d/dt(vp_lung) <- q_lu * c_bl_va - (q_he + q_mu + q_sk + q_ad + q_bo + q_br + q_th + q_ot + q_ki + q_li + q_gi + q_pa + q_sp + q_ln + q_ta) * c_va_lu - v2pi_lu - v2e_lu * c_va_lu
+    d/dt(vp_muscle) <- q_mu * c_va_lu - (q_mu - l_mu) * c_va_mu - v2pi_mu - v2e_mu * c_va_mu
+    d/dt(vp_skin) <- q_sk * c_va_lu - (q_sk - l_sk) * c_va_sk - v2pi_sk - v2e_sk * c_va_sk
+    d/dt(vp_adipose) <- q_ad * c_va_lu - (q_ad - l_ad) * c_va_ad - v2pi_ad - v2e_ad * c_va_ad
+    d/dt(vp_bone) <- q_bo * c_va_lu - (q_bo - l_bo) * c_va_bo - v2pi_bo - v2e_bo * c_va_bo
+    d/dt(vp_brain) <- q_br * c_va_lu - (q_br - l_br) * c_va_br - v2pi_br - v2e_br * c_va_br
+    d/dt(vp_thymus) <- q_th * c_va_lu - (q_th - l_th) * c_va_th - v2pi_th - v2e_th * c_va_th
+    d/dt(vp_other) <- q_ot * c_va_lu - (q_ot - l_ot) * c_va_ot - v2pi_ot - v2e_ot * c_va_ot
+    d/dt(vp_kidney) <- q_ki * c_va_lu - (q_ki - l_ki) * c_va_ki - v2pi_ki - v2e_ki * c_va_ki - cl_gfr * c_va_ki
+    d/dt(vp_liver) <- q_li * c_va_lu + (q_gi - l_gi) * c_va_gi + (q_pa - l_pa) * c_va_pa + (q_sp - l_sp) * c_va_sp - q_li_out * c_va_li - v2pi_li - v2e_li * c_va_li
+    d/dt(vp_gut) <- q_gi * c_va_lu - (q_gi - l_gi) * c_va_gi - v2pi_gi - v2e_gi * c_va_gi
+    d/dt(vp_pancreas) <- q_pa * c_va_lu - (q_pa - l_pa) * c_va_pa - v2pi_pa - v2e_pa * c_va_pa
+    d/dt(vp_spleen) <- q_sp * c_va_lu - (q_sp - l_sp) * c_va_sp - v2pi_sp - v2e_sp * c_va_sp
+    d/dt(vp_lnode) <- q_ln * c_va_lu - (q_ln - l_ln) * c_va_ln - v2pi_ln - v2e_ln * c_va_ln
+    d/dt(vp_tumor) <- q_ta * c_va_lu - (q_ta - l_ta) * c_va_ta - v2pi_ta - v2e_ta * c_va_ta
+
+    d/dt(is_heart) <- v2pi_he - i2e_he * c_in_he - l_he * (1 - s_i) * c_in_he
+    d/dt(is_lung) <- v2pi_lu - i2e_lu * c_in_lu - l_lu * (1 - s_i) * c_in_lu
+    d/dt(is_muscle) <- v2pi_mu - i2e_mu * c_in_mu - l_mu * (1 - s_i) * c_in_mu
+    d/dt(is_skin) <- v2pi_sk - i2e_sk * c_in_sk - l_sk * (1 - s_i) * c_in_sk
+    d/dt(is_adipose) <- v2pi_ad - i2e_ad * c_in_ad - l_ad * (1 - s_i) * c_in_ad
+    d/dt(is_bone) <- v2pi_bo - i2e_bo * c_in_bo - l_bo * (1 - s_i) * c_in_bo
+    d/dt(is_brain) <- v2pi_br - i2e_br * c_in_br - l_br * (1 - s_i) * c_in_br
+    d/dt(is_thymus) <- v2pi_th - i2e_th * c_in_th - l_th * (1 - s_i) * c_in_th
+    d/dt(is_other) <- v2pi_ot - i2e_ot * c_in_ot - l_ot * (1 - s_i) * c_in_ot
+    d/dt(is_kidney) <- v2pi_ki - i2e_ki * c_in_ki - l_ki * (1 - s_i) * c_in_ki
+    d/dt(is_liver) <- v2pi_li - i2e_li * c_in_li - l_li * (1 - s_i) * c_in_li + ktranslate * mrna_liver
+    d/dt(is_gut) <- v2pi_gi - i2e_gi * c_in_gi - l_gi * (1 - s_i) * c_in_gi
+    d/dt(is_pancreas) <- v2pi_pa - i2e_pa * c_in_pa - l_pa * (1 - s_i) * c_in_pa
+    d/dt(is_spleen) <- v2pi_sp - i2e_sp * c_in_sp - l_sp * (1 - s_i) * c_in_sp
+    d/dt(is_lnode) <- v2pi_ln - i2e_ln * c_in_ln + l_he * (1 - s_i) * c_in_he + l_lu * (1 - s_i) * c_in_lu + l_mu * (1 - s_i) * c_in_mu + l_sk * (1 - s_i) * c_in_sk + l_ad * (1 - s_i) * c_in_ad + l_bo * (1 - s_i) * c_in_bo + l_br * (1 - s_i) * c_in_br +
+      l_th * (1 - s_i) * c_in_th + l_ot * (1 - s_i) * c_in_ot + l_ki * (1 - s_i) * c_in_ki + l_li * (1 - s_i) * c_in_li + l_gi * (1 - s_i) * c_in_gi + l_pa * (1 - s_i) * c_in_pa + l_sp * (1 - s_i) * c_in_sp - l_to * c_in_ln
+    d/dt(is_tumor) <- v2pi_ta - i2e_ta * c_in_ta
+
+    d/dt(eu_heart) <- v2e_he * c_va_he + i2e_he * c_in_he - kdeg * eu_heart
+    d/dt(eu_lung) <- v2e_lu * c_va_lu + i2e_lu * c_in_lu - kdeg * eu_lung
+    d/dt(eu_muscle) <- v2e_mu * c_va_mu + i2e_mu * c_in_mu - kdeg * eu_muscle
+    d/dt(eu_skin) <- v2e_sk * c_va_sk + i2e_sk * c_in_sk - kdeg * eu_skin
+    d/dt(eu_adipose) <- v2e_ad * c_va_ad + i2e_ad * c_in_ad - kdeg * eu_adipose
+    d/dt(eu_bone) <- v2e_bo * c_va_bo + i2e_bo * c_in_bo - kdeg * eu_bone
+    d/dt(eu_brain) <- v2e_br * c_va_br + i2e_br * c_in_br - kdeg * eu_brain
+    d/dt(eu_thymus) <- v2e_th * c_va_th + i2e_th * c_in_th - kdeg * eu_thymus
+    d/dt(eu_other) <- v2e_ot * c_va_ot + i2e_ot * c_in_ot - kdeg * eu_other
+    d/dt(eu_kidney) <- v2e_ki * c_va_ki + i2e_ki * c_in_ki - kdeg * eu_kidney
+    d/dt(eu_liver) <- v2e_li * c_va_li + i2e_li * c_in_li - kdeg * eu_liver
+    d/dt(eu_gut) <- v2e_gi * c_va_gi + i2e_gi * c_in_gi - kdeg * eu_gut
+    d/dt(eu_pancreas) <- v2e_pa * c_va_pa + i2e_pa * c_in_pa - kdeg * eu_pancreas
+    d/dt(eu_spleen) <- v2e_sp * c_va_sp + i2e_sp * c_in_sp - kdeg * eu_spleen
+    d/dt(eu_lnode) <- v2e_ln * c_va_ln + i2e_ln * c_in_ln - kdeg * eu_lnode
+    d/dt(eu_tumor) <- v2e_ta * c_va_ta + i2e_ta * c_in_ta - kdeg * eu_tumor
+
+    # === 4. LNP-mRNA trafficking and hepatic translation (Equations 1-6, Nc = 4) ===
+    d/dt(lnp_blood) <- -(ktransfer + kchain) * lnp_blood + kchain * lnp_other4
+    d/dt(lnp_other2) <- kchain * lnp_blood - kchain * lnp_other2
+    d/dt(lnp_other3) <- kchain * lnp_other2 - kchain * lnp_other3
+    d/dt(lnp_other4) <- kchain * lnp_other3 - kchain * lnp_other4
+    d/dt(mrna_liver) <- fr_escape * ktransfer * lnp_blood - kdeg_mrna * mrna_liver
+
+    # === 5. Observation =======================================================
+    # Blood antibody concentration in ug/mL, matching SimBiology Plasma_g_L.
+    Cc <- plasma / v_bl
+    Cc ~ prop(propSd)
+  })
+}
