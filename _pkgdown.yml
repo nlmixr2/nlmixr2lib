@@ -3280,6 +3280,8 @@ navbar:
         href: articles/Dumond_2017_unbound_antiretrovirals.html
       - text: "Efavirenz (Duwal 2019)"
         href: articles/Duwal_2019_efavirenz.html
+      - text: "Efavirenz (Gengiah 2012)"
+        href: articles/Gengiah_2012_efavirenz.html
       - text: "Efavirenz (Heathman 2024)"
         href: articles/Heathman_2024_efavirenz.html
       - text: "Efavirenz (Hirt 2009)"
@@ -12514,6 +12516,7 @@ articles:
   - articles/Geerts_2018_amyloidNeurotransmission_qsp
   - articles/Geldof_2008_fluvoxamine_rat
   - articles/Geldof_2008_fluvoxamine_sert_occupancy
+  - articles/Gengiah_2012_efavirenz
   - articles/Georges_2009_ceftazidime
   - articles/Germovsek_2016_gentamicin
   - articles/Germovsek_2018_meropenem
