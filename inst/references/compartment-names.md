@@ -3206,6 +3206,14 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Example models:** `Lee_2013_fingolimod_lymphocytes.R` (founding example; `rbase * (1 - f)` with `f` a sigmoid Imax of the steady-state fingolimod-phosphate trough, a constant for interferon beta-1a, and 0 on placebo).
 - **Notes:** Sibling of `nadir_lymphocyte_count`: same analyte and the same spelled-out `lymphocyte_count` stem, but the steady-state MEAN rather than the post-dose minimum, so the two are not interchangeable (the nadir sits below the steady-state mean). A longitudinal circulating-lymphocyte time course still belongs in `circ` (or `circ_<celltype>`). As an observation it is the absolute count, not a percentage of white cells; the matching covariate column, when a later model consumes the count, is `LYMPH_ABS`. The maintainers ratified the name (2026-11-20) over `ss_lymphocyte_count` and the landmark-free `lymphocyte_count`, keeping the landmark in the name.
 
+### inhalant_mac (**canonical inhalant minimum alveolar concentration PD output**)
+- **Type:** compartment
+- **Role:** Minimum alveolar concentration (MAC) of an inhaled volatile anaesthetic -- the end-tidal concentration (% atm, i.e. volume percent at one atmosphere) that prevents gross purposeful movement to a supramaximal noxious stimulus in 50% of subjects -- as the single algebraic output of a direct-effect PD model in which a co-administered drug lowers MAC. Agent-general: the specific volatile agent (isoflurane, sevoflurane, desflurane, halothane) is named in the model file, not the token. Not an ODE state.
+- **Source aliases:**
+  - `MAC` / `MACC` -- Barter 2025 Abstract / Results / Figure 3 ('MACC = MAC0 - Imax * C / (IC50 + C)'), used in `Barter_2025_ketamine_rabbit.R`.
+- **Example models:** `Barter_2025_ketamine_rabbit.R` (founding example; inhibitory Emax reduction of isoflurane MAC by plasma ketamine in isoflurane-anaesthetised New Zealand White rabbits, `inhalant_mac = MAC0 - Imax * CP_KETAMINE_UGML / (IC50 + CP_KETAMINE_UGML)`).
+- **Notes:** Agent-general by maintainer ruling (2026-12-24) so sevoflurane / desflurane / halothane MAC-sparing models reuse one slot; bare `mac` was declined (a three-letter acronym with clinical homonyms) and `effect` names the biophase effect compartment, not a named endpoint. Measured in % atm (end-tidal volume percent). A model observing it carries the anaesthetic-adjunct drug exposure as a covariate driver (e.g. `CP_KETAMINE_UGML`) rather than an `effect`-compartment concentration, because the source PD model takes the measured adjunct concentration as input and fits MAC directly. Distinct from the end-tidal concentration of the inhaled agent itself when that agent is the drug being dosed, which models carry as the central concentration `Cc` (see `Cbreath` Notes): here the inhaled agent's MAC is the response being measured, not the dosed drug.
+
 ## Normalized / baseline-referenced PD response states
 
 ### response_norm (**canonical dimensionless baseline-normalized K-PD / IDR response state**)
@@ -6086,6 +6094,48 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Chae_2024_rocuronium_mepcv.R` (founding example; derived alongside `sd_mep_<muscle>` as `cvamp_fast * exp(-MEP_MEAN / amp50_fast) + cvamp_slow * exp(-MEP_MEAN / amp50_slow)`).
 - **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. Expressed as a dimensionless fraction (e.g., 0.25 for 25% CV).
 
+### state_ada (**canonical latent state of a three-state anti-drug-antibody hidden Markov model**)
+- **Type:** compartment
+- **Role:** Simulated latent state of a discrete-time ADA hidden Markov chain: 1 = transient ADA negative, 2 = transient ADA positive, 3 = absorbing non-ADA developer. Carried from record to record with `state_prev <- lag(state_ada)` and switched with an `rxunif()` draw against the per-record transition probabilities. Not an ODE state and not observed; returned as an output column for inspecting simulated latent paths.
+- **Source aliases:** `HMS` (Leisegang 2024 supplement File S1 simulation block; Markov states of Figure 1).
+- **Example models:** `Leisegang_2024_satralizumab.R`.
+- **Notes:** Ratified by the maintainers 2026-12-24 (PMC11646947). A model carrying this state is simulation-only, as for `state_low`. Distinct from the continuous-time `s_adaneg` / `s_adapos` probabilities, which are solved as ODEs, and from the binary output `ada_status`.
+
+### ada_titer (**canonical simulated log2 anti-drug-antibody titer output**)
+- **Type:** compartment
+- **Role:** Simulated anti-drug-antibody titer on the log2 step scale, an integer count drawn in `model()` from a Poisson distribution with the current latent state's rate (`rxpois()`), right-censored at the assay's top step (10 in the founding model). Zero is an ADA-negative sample.
+- **Source aliases:** `DV`, `SDV2` (Leisegang 2024 supplement File S1; 'ADA titers', log(2) scale).
+- **Example models:** `Leisegang_2024_satralizumab.R`.
+- **Notes:** Ratified by the maintainers 2026-12-24 (PMC11646947). An OUTPUT. The input covariate `ADA_TITER` is an observed titer column; `ada_status` is a binary status endpoint. Because the value is drawn in `model()`, a model emitting it has no residual-error line for it and is simulation-only.
+
+### prob_jia_acr30 (**canonical landmark JIA-ACR30 responder probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient meets the juvenile idiopathic arthritis ACR30 criteria (JIA-ACR30: at least 3 of the 6 JIA core-set variables improved by at least 30% from baseline, with no more than one remaining variable worsened by 30% or more) at a landmark visit, in a landmark logistic exposure-response model. Distinct from `prob_acr20`: the adult ACR criteria use seven components and require improvement in both tender and swollen joint counts, so the two endpoints are not interchangeable even at the same threshold.
+- **Source aliases:** `JIA-ACR30`, `ACR30` (Xu 2026 Table 3, Supplemental Tables S2 and S7).
+- **Example models:** `Xu_2026_sarilumab_jia_acr30.R` (sarilumab in polyarticular-course JIA; logistic regression on ln(week-12 Ctrough) and baseline covariates).
+- **Notes:** A probability, not a measured score; carries a placeholder additive residual because the source likelihood is Bernoulli. Dropouts were counted as non-responders in the founding model. Xu 2026 also applies the JIA-ACR definition to adult RA data for bridging, so the name describes the response criteria, not the age of the patient.
+
+### prob_jia_acr50 (**canonical landmark JIA-ACR50 responder probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient meets the juvenile idiopathic arthritis ACR50 criteria (JIA-ACR50: at least 3 of the 6 JIA core-set variables improved by at least 50% from baseline, with no more than one remaining variable worsened by 30% or more) at a landmark visit, in a landmark logistic exposure-response model. Distinct from `prob_acr50`: the adult ACR criteria use seven components and require improvement in both tender and swollen joint counts, so the two endpoints are not interchangeable even at the same threshold.
+- **Source aliases:** `JIA-ACR50`, `ACR50` (Xu 2026 Table 3, Supplemental Tables S2 and S7).
+- **Example models:** `Xu_2026_sarilumab_jia_acr50.R` (sarilumab in polyarticular-course JIA; logistic regression on ln(week-12 Ctrough) and baseline covariates).
+- **Notes:** A probability, not a measured score; carries a placeholder additive residual because the source likelihood is Bernoulli. Dropouts were counted as non-responders in the founding model. Xu 2026 also applies the JIA-ACR definition to adult RA data for bridging, so the name describes the response criteria, not the age of the patient.
+
+### prob_jia_acr70 (**canonical landmark JIA-ACR70 responder probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient meets the juvenile idiopathic arthritis ACR70 criteria (JIA-ACR70: at least 3 of the 6 JIA core-set variables improved by at least 70% from baseline, with no more than one remaining variable worsened by 30% or more) at a landmark visit, in a landmark logistic exposure-response model. Distinct from `prob_acr70`: the adult ACR criteria use seven components and require improvement in both tender and swollen joint counts, so the two endpoints are not interchangeable even at the same threshold.
+- **Source aliases:** `JIA-ACR70`, `ACR70` (Xu 2026 Table 3, Supplemental Tables S2 and S7).
+- **Example models:** `Xu_2026_sarilumab_jia_acr70.R` (sarilumab in polyarticular-course JIA; logistic regression on ln(week-12 Ctrough) and baseline covariates).
+- **Notes:** A probability, not a measured score; carries a placeholder additive residual because the source likelihood is Bernoulli. Dropouts were counted as non-responders in the founding model. Xu 2026 also applies the JIA-ACR definition to adult RA data for bridging, so the name describes the response criteria, not the age of the patient.
+
+### anccfb (**canonical percentage change from baseline in absolute neutrophil count output**)
+- **Type:** compartment
+- **Role:** Percentage change in absolute neutrophil count from the patient's own pre-treatment value, `100 * (ANC(t) - ANC(0)) / ANC(0)`, used as a neutrophil-lowering safety endpoint (for example of IL-6 receptor blockade). Negative values are decreases. Algebraic output in the founding model (no ODE state).
+- **Source aliases:** `ANC % change from baseline`, `Neutrophils percentage change` (Xu 2026 Table 3 and Supplemental Table S7).
+- **Example models:** `Xu_2026_sarilumab_anc.R` (landmark linear regression at week 12 on baseline ANC, ln(Ctrough), baseline weight and a baseline-ANC x ln(Ctrough) interaction).
+- **Notes:** The `cfb` suffix follows the `crcfb` / `hdlcfb` / `ldlcfb` percent-change precedent. This is a PERCENT change; a model of the absolute ANC uses the `anc` cell-type names instead.
+
 ## Wound-healing states
 
 ### area_healed (**canonical healed (re-epithelialised) wound-area state**)
@@ -8691,6 +8741,22 @@ K-PD (kinetic-pharmacodynamic) models treat dose as entering a hypothetical body
 - **Notes:** Full INN name (lowercase); see the `artefenomel` entry for why both arms are suffixed. The registry's standalone piperaquine popPK models correctly use bare canonical names because piperaquine is their sole analyte; this suffix must not be retrofitted onto them.
 
 ---
+
+### bortezomib (**canonical bortezomib K-PD drug-name suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Bortezomib drug-name suffix for combination K-PD compartments and drug-effect parameters (`depot_kpd_bortezomib`, `lkkill_bortezomib`, `kkill_bortezomib`, `etalkkill_bortezomib`) in multi-agent regimens where no single drug claims the bare canonical names.
+- **Source aliases:**
+  - `Bor`, `d3` / `k3` -- Otani 2024 paper notation (`Bor(t)`, `k_bor`) and Monolix model state / parameter (`d3`, `k3`, `TNUM = 3`).
+- **Example models:** `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (bortezomib as one of three additive K-PD drug-effect arms in the VRd multiple myeloma M-protein TGI model).
+- **Notes:** Full INN name (lowercase), matching `sunitinib` / `irinotecan` / `capecitabine` / `docetaxel` for co-administered agents in oncology combination models. Standalone bortezomib models (`Hanley_2017_bortezomib.R`, `Ramakrishnan_2019_bortezomib_*.R`) keep bare canonical names.
+
+### lenalidomide (**canonical lenalidomide K-PD drug-name suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Lenalidomide drug-name suffix for combination K-PD compartments and drug-effect parameters (`depot_kpd_lenalidomide`, `lkkill_lenalidomide`, `kkill_lenalidomide`, `etalkkill_lenalidomide`) in multi-agent regimens where no single drug claims the bare canonical names.
+- **Source aliases:**
+  - `Len`, `d8` / `k8` -- Otani 2024 paper notation (`Len(t)`, `k_len`) and Monolix model state / parameter (`d8`, `k8`, `TNUM = 8`).
+- **Example models:** `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (lenalidomide as one of three additive K-PD drug-effect arms in the VRd multiple myeloma M-protein TGI model).
+- **Notes:** Full INN name (lowercase), matching `bortezomib` / `capecitabine` / `docetaxel` for co-administered agents in oncology combination models. Standalone lenalidomide models (`Liang_2024_lenalidomide.R`, `Ma_2025_lenalidomide.R`, `Kim_2026_lenalidomide.R`) keep bare canonical names.
 
 ## In-vitro single-cell mRNA-translation states (Frohlich 2018 QSP)
 
@@ -11986,3 +12052,32 @@ Suffixes for models that carry several insulin products at once, each with its o
   - `E-3174` / `E3174` / `[Ccc]` / `C_m` -- Babaev 2025 Tables S1-S4 and BioModels `MODEL2504020001`; Tensil 2026 (`Cc_e3174`, `liver_e3174`, `venous_e3174`).
 - **Example models:** `Babaev_2025b_losartan.R`, `Tensil_2026_losartan_pbpk.R`.
 - **Notes:** Regularises the `_e3174` suffix already shipped in `Tensil_2026_losartan_pbpk.R`. Keeps the abbreviated token `e3174` rather than spelling out `carboxylosartan` to stay synchronised with existing losartan models.
+
+## Immunomodulatory sibling-drug suffixes
+
+### pomalidomide (**canonical pomalidomide drug-name suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Pomalidomide drug-name suffix covering its K-PD or PK compartments (`depot_kpd_pomalidomide`, `depot_pomalidomide`, `central_pomalidomide`), parameters (`lkel_pomalidomide`, `lslope_pomalidomide`), and outputs when co-administered alongside a primary agent such as isatuximab.
+- **Source aliases:**
+  - `Pom`, `KDEp`, `KD_pom`, `kPom` -- Pitoy 2024 pomalidomide K-PD notation (`Ap`, `Cp`, `CpM`).
+- **Example models:** `Pitoy_2024_isatuximab.R` (founding example; pomalidomide K-PD arm `depot_kpd_pomalidomide` / `lkel_pomalidomide` / `lslope_pomalidomide` co-administered with isatuximab and dexamethasone in RRMM).
+
+---
+
+## Neuromuscular blockade pharmacodynamic states
+
+### cmap (**canonical compound muscle action potential output compartment**)
+- **Type:** compartment
+- **Role:** Compound muscle action potential (CMAP) amplitude used as a neuromuscular-blockade pharmacodynamic endpoint (typically expressed as % of pre-treatment baseline, or in mV; the model's `units` say which). In an indirect-response K-PD model of botulinum neurotoxin type A, the virtual drug-infusion rate inhibits CMAP production (`Kin`), reducing amplitude from baseline until the virtual drug pool decays.
+- **Source aliases:**
+  - `CMAP`, `A(2)` -- Ryu 2024 Figure 1 and Equation 2.
+- **Example models:** `Ryu_2024_botulinumToxinA_mouse.R`, `Ryu_2024_botulinumToxinA_rat.R`, `Ryu_2024_botulinumToxinA_human.R` (founding examples; % of baseline CMAP amplitude).
+- **Notes:** Standard electrophysiological acronym with no collision in the register. Multi-endpoint models suffix CMAP-specific IDR parameters with `_cmap` (`lemax_cmap`, `ledk50_cmap`, `lkin_cmap`, `lrbase_cmap`, `addSd_cmap`).
+
+### digit_abduction_score (**canonical rodent digit abduction score output compartment**)
+- **Type:** compartment
+- **Role:** Rodent Digit Abduction Score (DAS), a 0-4 neuromuscular-weakness score measuring reduction in hindlimb digit abduction and leg extension following intramuscular botulinum neurotoxin administration (0 = normal, 4 = maximal reduction). Modelled as a continuous indirect-response state in the founding models, where the virtual drug-infusion rate stimulates score production (`Kin`) above a small positive baseline (`Kin / Kout`).
+- **Source aliases:**
+  - `DAS`, `A(3)` -- Ryu 2024 Figure 1 and Equation 3.
+- **Example models:** `Ryu_2024_botulinumToxinA_mouse.R`, `Ryu_2024_botulinumToxinA_rat.R` (founding examples).
+- **Notes:** Spelled out as `digit_abduction_score` rather than `das` to avoid conceptual collision with the registered rheumatoid-arthritis Disease Activity Score states (`das28` / `das28cfb`), following the spelled-out form for K-PD biomarker compartments. Multi-endpoint models suffix DAS-specific IDR parameters with `_digit_abduction_score` (`lemax_digit_abduction_score`, `ledk50_digit_abduction_score`, `lkin_digit_abduction_score`, `lkout_digit_abduction_score`, `addSd_digit_abduction_score`).
