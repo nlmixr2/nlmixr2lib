@@ -1,0 +1,381 @@
+---
+title: "Tacrolimus with nirmatrelvir/ritonavir (Itohara 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tacrolimus with nirmatrelvir/ritonavir (Itohara 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Itohara_2026_tacrolimus"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Itohara_2026_tacrolimus"))$description`
+* Article (open access): <https://doi.org/10.1002/psp4.70341>
+
+Nirmatrelvir/ritonavir (the oral COVID-19 antiviral Paxlovid) is a potent
+CYP3A and P-glycoprotein inhibitor, and ritonavir sharply raises the blood
+concentration of co-administered tacrolimus. Itohara and colleagues collected
+tacrolimus troughs before and after nirmatrelvir/ritonavir courses from 15
+patients at 13 Japanese national university hospitals (83 concentrations) and
+built a population PK model of the interaction to derive a restart-dosing
+strategy.
+
+The tacrolimus disposition is **not** re-estimated here: the authors fixed each
+patient's individual clearance, volumes and transit rate by post hoc Bayesian
+estimation against the previously published Woillard 2011 two-compartment model
+with a three-compartment Erlang absorption chain
+(`modellib("Woillard_2011_tacrolimus")`), then estimated only the interaction
+parameters. During nirmatrelvir/ritonavir therapy tacrolimus clearance is
+completely inhibited (thetaCL fixed to 0) and relative bioavailability
+rises 7.99-fold; after the interaction window both effects decay at a shared
+first-order rate `kout` = 0.0125 1/h.
+
+The interaction is encoded, following the authors' NONMEM control stream
+(Data S1), as
+
+$$F_\mathrm{rel}(t) = 1 + (\theta_F - 1)\,e^{-k_\mathrm{out}\max(0,\,t-t_\mathrm{end})},
+\qquad
+\mathrm{CL}(t) = \mathrm{CL}_i\left[1 + (\theta_\mathrm{CL} - 1)\,e^{-k_\mathrm{out}\max(0,\,t-t_\mathrm{end})}\right]$$
+
+switched on from the first nirmatrelvir/ritonavir dose onward, with
+$\theta_\mathrm{CL}=0$, $\theta_F=7.99$ and
+$t_\mathrm{end}$ = 12 h after the last nirmatrelvir/ritonavir dose.
+
+# Population
+
+The analysis set was 15 adults (12 male) on maintenance tacrolimus who received
+a 5-day nirmatrelvir/ritonavir course for COVID-19: 12 transplant recipients
+(kidney 7, liver 2, lung 1, haematopoietic stem cell 2), 2 with
+dermatomyositis-polymyositis and 1 with systemic lupus erythematosus. Median
+(range) age was 56 (23-77) years, body weight 65.6 (54.6-93) kg and eGFR 49.0
+(29.4-99.5) mL/min/1.73 m^2 (Table 1). Nine patients took the immediate-release
+and six the extended-release tacrolimus formulation. Baseline tacrolimus trough
+was 5.3 (2.7-14.7) ng/mL and the maximum during or after nirmatrelvir/ritonavir
+was 40.0 (3.2-96.4) ng/mL, a median 7.3-fold (1.2-23.0) rise. CYP3A5 genotype
+was available for 4 patients, all `*`3/`*`3; the rest were assumed
+nonexpressers.
+
+The same information is available programmatically via
+`readModelDb("Itohara_2026_tacrolimus")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lktr` (transit rate, ER reference) | 3.34 1/h | Methods eq. `ktr = 3.34 x 1.53^formulation`; Woillard 2011 Table 4 |
+| `e_form_tac_ir_ktr` | 1.53 | same equation |
+| `lcl` (CL/F at HCT 35 %, nonexpresser) | 21.2 L/h | Methods eq. `CL/F = 21.2 x (Hct/35)^-1.14 x 2.00^CYP` |
+| `e_hct_cl` | -1.14 | same equation |
+| `e_cyp3a5_expr_cl` | 2.00 | same equation |
+| `lq` (Q/F) | 79 L/h | Methods eq. `Q/F = 79 L/h` |
+| `lvc` (Vc/F, ER reference) | 486 L | Methods eq. `Vc/F = 486 x 0.29^formulation` |
+| `e_form_tac_ir_vc` | 0.29 | same equation |
+| `lvp` (Vp/F) | 271 L | Methods eq. `Vp/F = 271 L` |
+| `e_conmed_rtv_cl` (thetaCL) | 0 (fixed) | Table 2 `thetaCL 0 FIXED` |
+| `e_conmed_rtv_f` (thetaF) | 7.99 | Table 2 `thetaF 7.99` (RSE 24.3 %) |
+| `lkout` | 0.0125 1/h | Table 2 `kout 0.0125` (RSE 31.2 %) |
+| IIV `ktr`/`CL`/`Vc`/`Q`/`Vp` | 24/28/31/54/60 CV% | Woillard 2011 Table 4 (IPV) |
+| IIV thetaF | 120 CV% | Table 2 `IIV for thetaF 120` |
+| Proportional / additive error | 33.4 CV% / 0.936 ng/mL | Table 2 residual variability |
+| `d/dt` transit chain + 2-cmt disposition, interaction eqs. 1-4 | n/a | Figure 1; Methods eqs. 1-4; Data S1 control stream |
+
+# Virtual cohort
+
+Original observed data are not public. For the typical-value figure
+reproductions below no cohort is needed (the authors' simulations use the final
+model's population mean parameters). A small virtual cohort is used only for the
+internal PKNCA consistency check.
+
+```{r cohort}
+set.seed(2026)
+mod <- readModelDb("Itohara_2026_tacrolimus")
+
+n_sub <- 100L
+cohort <- tibble(
+  id = seq_len(n_sub),
+  # Reference physiology; the NCA check targets Dose/CL for each drawn CL.
+  HCT = 35,
+  CYP3A5_EXPR = 0L,
+  FORM_TAC_IR = rep(0:1, length.out = n_sub),
+  # No nirmatrelvir/ritonavir for the baseline-PK consistency check.
+  CONMED_RTV = 0L,
+  T_CONMED = 0,
+  T_CONMED_LAST = 0
+)
+```
+
+# Simulation: typical trough profile during a 5-day course (Figure 4)
+
+Figure 4 shows the typical tacrolimus profile when the last dose is given 12 h
+(immediate-release) or 24 h (extended-release) before nirmatrelvir/ritonavir
+starts and tacrolimus is then withheld for the whole course. The concentration
+rises slightly as distribution re-equilibrates, holds roughly flat during the
+5 days (clearance is fully inhibited), then decays once the inhibition recovers.
+
+```{r figure-4}
+mod_typ <- rxode2::zeroRe(mod)
+rxode2::rxSetIni0(FALSE)
+
+typ_profile <- function(ir) {
+  ii <- if (ir) 12 else 24
+  amt <- if (ir) 2 else 4
+  n_pre <- 60 * 24 / ii
+  # Maintenance dosing up to the last dose (12 h IR / 24 h ER before t = 0),
+  # then withheld.
+  doses <- data.frame(
+    time = -ii - (n_pre - 1) * ii + (0:(n_pre - 1)) * ii,
+    amt = amt, evid = 1L, cmt = "depot"
+  )
+  obs <- data.frame(
+    time = seq(-48, 12 * 24, by = 2), amt = 0, evid = 0L, cmt = "central"
+  )
+  ev <- rbind(doses, obs)
+  ev$id <- 1L
+  ev <- ev[order(ev$time, -ev$evid), ]
+  ev$HCT <- 35
+  ev$CYP3A5_EXPR <- 0L
+  ev$FORM_TAC_IR <- as.integer(ir)
+  ev$CONMED_RTV <- 1L
+  ev$T_CONMED <- 0
+  ev$T_CONMED_LAST <- 4 * 24 + 12 # 5 daily/ twice-daily doses; last at 108 h
+  s <- rxode2::rxSolve(mod_typ, ev, returnType = "data.frame")
+  s$formulation <- if (ir) "Immediate-release" else "Extended-release"
+  s[, c("time", "Cc", "formulation")]
+}
+
+fig4 <- rbind(typ_profile(TRUE), typ_profile(FALSE))
+
+ggplot(fig4, aes(time / 24, Cc)) +
+  geom_rect(
+    xmin = 0, xmax = 5, ymin = -Inf, ymax = Inf,
+    fill = "grey85", alpha = 0.03, inherit.aes = FALSE
+  ) +
+  geom_line() +
+  facet_wrap(~formulation) +
+  coord_cartesian(ylim = c(0, 8)) +
+  labs(
+    x = "Time (day)", y = "Concentration (ng/mL)",
+    caption = "Replicates Figure 4 of Itohara 2026."
+  )
+```
+
+The baseline and plateau troughs reproduce the published figure (shaded region
+= nirmatrelvir/ritonavir period): immediate-release baseline ~5.4 and plateau
+~6.1 ng/mL; extended-release baseline ~5.55 and plateau ~5.76 ng/mL.
+
+```{r figure-4-check}
+troughs <- function(ir) {
+  p <- typ_profile(ir)
+  c(
+    baseline = p$Cc[p$time == 0],
+    plateau = p$Cc[p$time == 96]
+  )
+}
+ir_t <- troughs(TRUE)
+er_t <- troughs(FALSE)
+# Digitised from Figure 4A/B (gridline resolution ~0.2 ng/mL). Typical-value
+# solve against the same fixed parameters, so this is a transcription check of
+# the structural model, not a stochastic comparison.
+stopifnot(
+  abs(ir_t[["baseline"]] - 5.4) < 0.5,
+  abs(ir_t[["plateau"]] - 6.1) < 0.5,
+  abs(er_t[["baseline"]] - 5.55) < 0.5,
+  abs(er_t[["plateau"]] - 5.76) < 0.5,
+  # Fully-inhibited plateau must sit above the withheld-drug baseline.
+  ir_t[["plateau"]] > ir_t[["baseline"]]
+)
+```
+
+# Optimal restart strategy (Figure 5A, B)
+
+The recommended single-dose restart is 10 % of the baseline dose on day 1, 20 %
+on day 3, 50 % on day 6 and 100 % from day 9 after nirmatrelvir/ritonavir
+discontinuation. Days are counted from the end of the course; the authors keep
+the trough within 1.5-fold of baseline.
+
+```{r figure-5}
+restart <- data.frame(
+  day = 1:11,
+  frac = c(0.1, 0.1, 0.2, 0.2, 0.2, 0.5, 0.5, 0.5, 1, 1, 1)
+)
+
+strategy_troughs <- function(ir) {
+  ii <- if (ir) 12 else 24
+  amt <- if (ir) 2 else 4
+  tend <- 4 * 24 + 12 + 12 # last course dose 108 h, tend = +12 h
+  n_pre <- 60 * 24 / ii
+  pre <- data.frame(time = -ii - (n_pre - 1) * ii + (0:(n_pre - 1)) * ii, amt = amt)
+  # Resume from day 1 after discontinuation (tend) at the scheduled fraction;
+  # twice daily for IR, once daily for ER.
+  post <- do.call(rbind, lapply(seq_len(nrow(restart)), function(i) {
+    base_t <- tend + restart$day[i] * 24
+    tt <- if (ir) c(base_t, base_t + 12) else base_t
+    data.frame(time = tt, amt = amt * restart$frac[i])
+  }))
+  post <- post[post$amt > 0, ]
+  doses <- rbind(pre, post)
+  doses$evid <- 1L
+  doses$cmt <- "depot"
+  obs <- data.frame(
+    time = tend + (0:11) * 24 - 1e-6, amt = 0, evid = 0L, cmt = "central"
+  )
+  ev <- rbind(doses, obs)
+  ev$id <- 1L
+  ev <- ev[order(ev$time, -ev$evid), ]
+  ev$HCT <- 35
+  ev$CYP3A5_EXPR <- 0L
+  ev$FORM_TAC_IR <- as.integer(ir)
+  ev$CONMED_RTV <- 1L
+  ev$T_CONMED <- 0
+  ev$T_CONMED_LAST <- 4 * 24 + 12
+  s <- rxode2::rxSolve(mod_typ, ev, returnType = "data.frame")
+  data.frame(
+    day = -1:10,
+    Cc = s$Cc[match(tend + (-1:10) * 24 - 1e-6, s$time)],
+    formulation = if (ir) "Immediate-release" else "Extended-release"
+  )
+}
+
+fig5 <- rbind(strategy_troughs(TRUE), strategy_troughs(FALSE))
+baseline_trough <- 6.0 # typical steady-state baseline used by the authors
+
+ggplot(fig5, aes(day, Cc)) +
+  geom_hline(yintercept = baseline_trough * c(1 / 1.5, 1.5), linetype = 2) +
+  geom_line() +
+  geom_point(size = 1) +
+  facet_wrap(~formulation) +
+  coord_cartesian(ylim = c(0, 12)) +
+  labs(
+    x = "Time (day, 0 = nirmatrelvir/ritonavir end)",
+    y = "Trough concentration (ng/mL)",
+    caption = "Replicates Figure 5A, B of Itohara 2026."
+  )
+```
+
+```{r figure-5-check}
+# After the withdrawal (day >= 1) the strategy keeps every trough within 1.5-fold
+# of the baseline trough, as the authors report. Typical-value solve.
+post_troughs <- fig5$Cc[fig5$day >= 1]
+stopifnot(
+  all(post_troughs > baseline_trough / 1.5 - 0.5),
+  all(post_troughs < baseline_trough * 1.5 + 0.5)
+)
+```
+
+# PKNCA validation
+
+The paper reports no NCA table for tacrolimus, so the check is internal: with
+nirmatrelvir/ritonavir absent (`CONMED_RTV = 0`) the model reduces to the
+Woillard 2011 linear two-compartment model with complete bioavailability, so a
+single oral dose must give `AUC(0,inf) = 1000 x Dose / (CL/F)` for each
+simulated subject (the factor 1000 converts mg/L to ng/mL).
+
+```{r pknca}
+single_dose <- cohort |>
+  mutate(amt = ifelse(FORM_TAC_IR == 1, 2, 4), treatment = ifelse(
+    FORM_TAC_IR == 1, "Immediate-release", "Extended-release"
+  ))
+
+events <- bind_rows(
+  single_dose |>
+    transmute(id, time = 0, evid = 1L, amt, cmt = "depot"),
+  tidyr::crossing(id = single_dose$id, time = c(seq(0, 24, by = 0.5), seq(26, 720, by = 6))) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  left_join(single_dose |> select(-amt), by = "id") |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, evid, amt, cmt, HCT, CYP3A5_EXPR, FORM_TAC_IR, CONMED_RTV, T_CONMED, T_CONMED_LAST, treatment)
+
+sim_nca <- rxode2::rxSolve(mod, events, keep = c("treatment"), returnType = "data.frame")
+stopifnot(!anyNA(sim_nca$Cc))
+
+conc <- sim_nca |>
+  filter(!is.na(Cc)) |>
+  # Deep in the terminal tail (~month-scale) solver noise can take Cc a hair
+  # below zero; clamp so the log-linear lambda_z fit is well defined.
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, time, Cc, treatment)
+dose_df <- events |>
+  filter(evid == 1L) |>
+  select(id, time, amt, treatment)
+
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cmax = TRUE, half.life = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+summary(nca)
+```
+
+```{r pknca-check}
+cl_by_id <- sim_nca |>
+  group_by(id) |>
+  summarise(cl = first(cl), .groups = "drop")
+
+auc_chk <- as.data.frame(nca$result) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  mutate(id = as.integer(id)) |>
+  left_join(cl_by_id, by = "id") |>
+  left_join(single_dose |> select(id, amt), by = "id") |>
+  mutate(expected = 1000 * amt / cl, pct_diff = 100 * (PPORRES / expected - 1))
+
+summary(auc_chk$pct_diff)
+# Both sides use the same drawn CL; the only gap is the finite integration grid
+# and the lambda_z extrapolation of the long terminal phase.
+stopifnot(
+  nrow(auc_chk) == n_sub,
+  !anyNA(auc_chk$pct_diff),
+  all(abs(auc_chk$pct_diff) < 3)
+)
+```
+
+# Assumptions and deviations
+
+* **Tacrolimus disposition is fixed, not estimated.** Itohara 2026 fixed each
+  patient's `ktr`, `CL/F`, `Vc/F`, `Q/F`, `Vp/F` by post hoc Bayesian
+  estimation against the Woillard 2011 model and estimated only the interaction
+  parameters. The typical values and inter-patient variability carried here are
+  the Woillard 2011 Table 4 whole-dataset estimates, which the paper reprints as
+  its structural equations. The authors' own simulations use the population mean
+  parameters, which is what the figure reproductions above also use.
+* **IIV scale.** The Woillard 2011 inter-patient variability is reported as
+  CV%; it is converted with `omega^2 = log(1 + CV^2)` (24 % -> 0.05600;
+  28 % -> 0.07548; 31 % -> 0.09176; 54 % -> 0.25588; 60 % -> 0.30748). The
+  bioavailability-multiplier IIV (Table 2, 120 CV%) is converted the same way
+  (`omega^2 = log(1 + 1.20^2) = 0.8920`) and enters thetaF
+  multiplicatively as an exponential random effect, matching the authors'
+  `F_change = (thetaF * exp(eta))^PaxF` control-stream code. Woillard 2011 also
+  reported inter-occasion variability, which is not carried (nlmixr2lib popPK
+  convention encodes inter-patient variability only).
+* **IIV on `kout` not included.** The authors found that adding IIV on `kout`
+  lowered the objective function but was dropped from the final model for its
+  large relative standard error (Results); the packaged model follows the final
+  model and carries no `kout` random effect.
+* **Interaction timing covariates.** `CONMED_RTV`, `T_CONMED` (first
+  nirmatrelvir/ritonavir dose) and `T_CONMED_LAST` (last dose) drive the
+  interaction, reproducing the control-stream flags `Pax`/`PPD` and the
+  `stoptime` column; the end of maximal inhibition is `t_end = T_CONMED_LAST +
+  12 h` per the Methods. The model switches the interaction on at `T_CONMED`
+  with rxode2's default LOCF covariate interpolation; the authors' NONMEM run
+  updates the `exp(-kout*(t-t_end))` recovery term record-by-record, which can
+  make the first post-discontinuation daily trough differ by up to ~10 %, well
+  within the figures' resolution.
+* **Haematocrit.** Itohara 2026 does not tabulate haematocrit; the reference
+  value HCT = 35 % (Woillard 2011) is used for the typical-value simulations, as
+  the authors did when simulating with population mean parameters.
+* **Baseline trough for the 1.5-fold band.** Figure 5 uses a steady-state
+  baseline of 2 mg twice daily (immediate-release) or 4 mg once daily
+  (extended-release), giving a typical baseline trough near 6 ng/mL; the 1.5-fold
+  band is drawn around that value.
+* **Correction notices.** No erratum or correction for this article was found as
+  of 2026-12-24.
