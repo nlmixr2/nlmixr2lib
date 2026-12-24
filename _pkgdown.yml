@@ -10398,8 +10398,12 @@ navbar:
         href: articles/Leger_2004_topotecan.html
       - text: "Topotecan (Roberts 2016)"
         href: articles/Roberts_2016_topotecan.html
+      - text: "Topotecan lactone (Kerbusch 2004)"
+        href: articles/Kerbusch_2004_topotecan.html
       - text: "Topotecan mouse pbpk (Saleh 2023)"
         href: articles/Saleh_2023_leicns_pk30_mouse_brain.html
+      - text: "Topotecan total (Kerbusch 2004)"
+        href: articles/Kerbusch_2004_topotecan.html
       - text: "Torasemide dog (Pelligand 2020)"
         href: articles/Pelligand_2020_torasemide_dog.html
       - text: "Torasemide pbpk (Gu 2025)"
@@ -13017,6 +13021,7 @@ articles:
   - articles/Kengo_2025_atazanavir_ritonavir_rifampicin
   - articles/Kenmotsu_2017_docetaxel
   - articles/Kerbusch_2000_ifosfamide
+  - articles/Kerbusch_2004_topotecan
   - articles/Kervezee_2014_quinidine_rat
   - articles/Ketharanathan_2023_pentobarbital
   - articles/Keunecke_2020_regorafenib

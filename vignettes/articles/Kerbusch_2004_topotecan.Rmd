@@ -1,0 +1,376 @@
+---
+title: "Topotecan PK and myelosuppression exposure-response (Kerbusch 2004)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Topotecan PK and myelosuppression exposure-response (Kerbusch 2004)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Kerbusch and colleagues ran a phase I dose-escalation study of topotecan given
+as a 30-min intravenous infusion daily for 3 or 5 days in combination with a
+fixed dose of ifosfamide, every 3 weeks, in 36 adults with refractory solid
+tumours. They described topotecan disposition with two separate two-compartment
+population PK models -- one for the active **lactone** (closed-ring) form and one
+for **total** topotecan (lactone plus the open-ring carboxylate) -- and related
+the per-course topotecan AUC to the percentage decrease at nadir in absolute
+neutrophil count (ANC) and in thrombocytes (THR) with landmark
+sigmoidal-Emax exposure-response models.
+
+* Article: [Br J Cancer 2004;90(12):2268-2276](https://doi.org/10.1038/sj.bjc.6601861)
+
+Two model files are packaged from this paper, both linking to this article:
+
+```{r models}
+mod_total <- readModelDb("Kerbusch_2004_topotecan_total")
+mod_lactone <- readModelDb("Kerbusch_2004_topotecan_lactone")
+cat(mod_total()$description)
+```
+
+The ifosfamide + metabolite (2DCE, 3DCE, 4OHIF, IFM) integrated autoinduction
+model that this paper also reports (Table 7) is **not** packaged here: the paper
+re-uses the identical model of Kerbusch et al. 2001 (Drug Metab Dispos
+29:967-975; Cancer Chemother Pharmacol 48:53-61) and prints only its estimates,
+not the metabolite differential equations, so the structure cannot be
+reproduced faithfully from this article alone. See *Assumptions and deviations*.
+
+# Population
+
+The analysis pooled 36 patients (83% female; median age 57 years, range 32-77)
+with advanced solid tumours refractory to standard therapy, predominantly
+ovarian cancer (61%), treated at the Netherlands Cancer Institute and University
+Medical Center Utrecht (Kerbusch 2004 Table 1). Topotecan was escalated from 0.4
+to 1.4 mg/m^2/day; the recommended dose was 1.0 mg/m^2/day for 3 days. Total
+topotecan PK was obtained in 32 (course 1) and 17 (course 2) patients; lactone PK
+in 16 and 15; and the exposure-response relationships in 23 patients over the two
+courses.
+
+```{r population}
+str(mod_total()$population, max.level = 1)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source location;
+the table collects them.
+
+| Parameter | Lactone | Total | Source |
+|---|---|---|---|
+| CL (L/h) | 68.0 | 24.9 | Table 6 |
+| V central (L) | 29.5 | 16.6 | Table 6 |
+| Vss (L) -> Vp = Vss - V (L) | 133 -> 103.5 | 80.0 -> 63.4 | Table 6 |
+| Q (L/h) | 66.3 | 129 | Table 6 |
+| IIV CL / V / Vss / Q (%CV) | 16 / 22 / 16 / 4 | 23 / 45 / 17 / 12 | Table 6 |
+| IOV CL (%CV) | 9 | 12 | Table 6 |
+| Proportional / additive RV | 15.9% / 0.150 | 13.0% / 0.392 | Table 6 |
+| AUC50 ANC (nmol/L*h) | 105 | 263 | Table 8 |
+| Hill ANC | 4.54 | 4.11 | Table 8 |
+| IOV AUC50 ANC (%CV) | 22 | 29 | Table 8 |
+| AE ANC (%) | 0.4 | 0.1 | Table 8 |
+| AUC50 THR (nmol/L*h) | 131 | 376 | Table 8 |
+| Hill THR | 1.77 | 1.09 | Table 8 |
+| IOV AUC50 THR (%CV) | 41 | 64 | Table 8 |
+| AE THR (%) | -- (not estimable) | 8.9 | Table 8 |
+| Emax (%) | 100 fixed | 100 fixed | Table 8 |
+| `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt IV | 2-cmt IV | "Pharmacokinetic evaluation" |
+| `decANC`, `decTHR` = Emax*AUC^gamma/(AUC50^gamma + AUC^gamma) | | | Methods eq. 2, Table 8 |
+
+Doses are handled in nmol (topotecan free-base MW 421.45 g/mol), so
+concentrations are in nmol/L (nM) and AUC in nmol/L*h, matching the nM / nM*h
+axes of Figures 1, 2 and 4.
+
+```{r mw}
+MW_topotecan <- 421.45 # g/mol, topotecan free base (C23H23N3O5)
+mgm2_to_nmol <- function(mgm2, bsa = 1.8) mgm2 * bsa / MW_topotecan * 1e6
+```
+
+# PK: reproduce the structural parameters (Table 6)
+
+A single 30-min IV infusion at the recommended 1.0 mg/m^2 dose is solved at the
+typical-parameter level (`zeroRe()`), and PKNCA recovers clearance and
+steady-state volume. For a 2-compartment IV infusion `AUCinf = dose/CL` and
+`Vss = CL * (MRT - T/2)` (T the infusion duration), so the NCA values must match
+Table 6.
+
+```{r pk-sim}
+dose_nmol <- mgm2_to_nmol(1.0) # recommended 1.0 mg/m2, BSA 1.8 m2
+
+sim_pk <- function(mod) {
+  ev <- rxode2::et(amt = dose_nmol, cmt = "central",
+                   rate = dose_nmol / 0.5) |>          # 30-min infusion
+    rxode2::et(c(seq(0, 2, by = 0.02), seq(2.1, 48, by = 0.1)), cmt = "central") |>
+    as.data.frame()
+  ev$OCC <- 1
+  rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame")
+}
+
+infusion_dur <- 0.5 # h (30-min infusion)
+
+nca_one <- function(mod, dose_nmol) {
+  s <- sim_pk(mod)
+  conc <- s |> dplyr::filter(!is.na(Cc)) |> dplyr::transmute(id = 1L, time, Cc)
+  conc <- dplyr::bind_rows(conc,
+                           dplyr::tibble(id = 1L, time = 0, Cc = 0)) |>
+    dplyr::distinct(id, time, .keep_all = TRUE) |>
+    dplyr::arrange(time)
+  cobj <- PKNCA::PKNCAconc(conc, Cc ~ time | id)
+  dobj <- PKNCA::PKNCAdose(
+    dplyr::tibble(id = 1L, time = 0, amt = dose_nmol, duration = infusion_dur),
+    amt ~ time | id
+  )
+  iv <- data.frame(start = 0, end = Inf,
+                   cmax = TRUE, aucinf.obs = TRUE,
+                   cl.obs = TRUE, mrt.obs = TRUE, half.life = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(cobj, dobj, intervals = iv))
+  out <- tidyr::pivot_wider(as.data.frame(res$result),
+                            id_cols = c(),
+                            names_from = PPTESTCD, values_from = PPORRES)
+  # Steady-state volume for a constant-rate infusion: Vss = CL * (MRT - T/2),
+  # subtracting the mean input (infusion) time. PKNCA's vss.obs = CL * MRT does
+  # not apply this correction, so compute it explicitly.
+  out$vss_ss <- out$cl.obs * (out$mrt.obs - infusion_dur / 2)
+  out
+}
+
+nca_total <- nca_one(mod_total, dose_nmol)
+nca_lactone <- nca_one(mod_lactone, dose_nmol)
+```
+
+```{r pk-compare}
+published <- tibble::tribble(
+  ~analyte,     ~cl_pub, ~vss_pub,
+  "Total",      24.9,    80.0,
+  "Lactone",    68.0,    133.0
+)
+simulated <- dplyr::bind_rows(
+  dplyr::transmute(nca_total, analyte = "Total", cl_sim = cl.obs, vss_sim = vss_ss),
+  dplyr::transmute(nca_lactone, analyte = "Lactone", cl_sim = cl.obs, vss_sim = vss_ss)
+)
+cmp <- dplyr::left_join(simulated, published, by = "analyte")
+cmp |>
+  dplyr::transmute(
+    Analyte = analyte,
+    `CL sim (L/h)` = round(cl_sim, 1),
+    `CL Table 6 (L/h)` = cl_pub,
+    `Vss sim (L)` = round(vss_sim, 1),
+    `Vss Table 6 (L)` = vss_pub
+  ) |>
+  knitr::kable(caption = "PKNCA clearance and steady-state volume vs Kerbusch 2004 Table 6.")
+
+# Structural checks: NCA clearance = dose / AUCinf must equal the model CL, and
+# the infusion-corrected steady-state volume must equal V + Vp = the model Vss.
+stopifnot(
+  abs(nca_total$cl.obs   - 24.9) / 24.9  < 0.02,
+  abs(nca_lactone$cl.obs - 68.0) / 68.0  < 0.02,
+  abs(nca_total$vss_ss   - 80.0) / 80.0  < 0.02,
+  abs(nca_lactone$vss_ss - 133.0) / 133.0 < 0.02
+)
+```
+
+# Figure 2: AUC increases proportionally with dose
+
+Figure 2 of Kerbusch 2004 plots the per-course AUC against the total topotecan
+dose. Because disposition is linear, the model's per-course AUC (read from the
+`auc` integrator after a 3-day course) is exactly `dose_course / CL`.
+
+```{r figure-2}
+course_auc <- function(mod, mgm2_day) {
+  d <- mgm2_to_nmol(mgm2_day)
+  ev <- rxode2::et(amt = d, cmt = "central", rate = d / 0.5,
+                   ii = 24, addl = 2) |>            # 3 daily infusions
+    rxode2::et(seq(0, 24 * 21, by = 6), cmt = "central") |>
+    as.data.frame()
+  ev$OCC <- 1
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame")
+  max(s$auc, na.rm = TRUE)
+}
+
+dose_levels <- c(0.4, 0.6, 0.8, 1.0, 1.2, 1.4) # mg/m2/day, 3-day schedule
+fig2 <- tidyr::expand_grid(
+  analyte = c("Total", "Lactone"),
+  mgm2_day = dose_levels
+) |>
+  dplyr::mutate(
+    total_dose_mg = mgm2_day * 3 * 1.8,
+    auc = mapply(function(a, d) {
+      course_auc(if (a == "Total") mod_total else mod_lactone, d)
+    }, analyte, mgm2_day)
+  )
+
+ggplot(fig2, aes(total_dose_mg, auc, colour = analyte)) +
+  geom_line() + geom_point() +
+  labs(x = "Total topotecan dose per course (mg)",
+       y = "Per-course AUC (nmol/L*h)", colour = NULL,
+       title = "Figure 2 - per-course AUC vs dose",
+       caption = "Replicates the proportionality in Figure 2 of Kerbusch 2004.") +
+  theme(legend.position = "top")
+
+# Linear disposition => AUC is exactly proportional to dose.
+auc_total <- dplyr::filter(fig2, analyte == "Total")
+stopifnot(
+  isTRUE(all.equal(
+    auc_total$auc / auc_total$total_dose_mg,
+    rep(auc_total$auc[1] / auc_total$total_dose_mg[1], nrow(auc_total)),
+    tolerance = 1e-4
+  ))
+)
+```
+
+# Figure 4: the myelosuppression exposure-response curves
+
+The packaged `decANC` / `decTHR` outputs implement the modified Hill equation of
+Table 8. Evaluating them over a grid of per-course AUCs reproduces the
+sigmoidal curves of Figure 4 (and Figure 5 for thrombocytes), and the curve
+passes through 50% at AUC = AUC50.
+
+```{r figure-4}
+hill <- function(auc, auc50, gamma) 100 * auc^gamma / (auc50^gamma + auc^gamma)
+
+er <- dplyr::bind_rows(
+  tidyr::expand_grid(analyte = "Total", auc = seq(0, 1000, by = 5)) |>
+    dplyr::mutate(ANC = hill(auc, 263, 4.11), THR = hill(auc, 376, 1.09)),
+  tidyr::expand_grid(analyte = "Lactone", auc = seq(0, 300, by = 2)) |>
+    dplyr::mutate(ANC = hill(auc, 105, 4.54), THR = hill(auc, 131, 1.77))
+) |>
+  tidyr::pivot_longer(c(ANC, THR), names_to = "endpoint", values_to = "pct")
+
+ggplot(er, aes(auc, pct, colour = endpoint)) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_x") +
+  labs(x = "Per-course AUC (nmol/L*h)", y = "% decrease at nadir", colour = NULL,
+       title = "Figure 4/5 - ANC and thrombocyte exposure-response",
+       caption = "Replicates Figures 4 and 5 of Kerbusch 2004.") +
+  theme(legend.position = "top")
+```
+
+The packaged model must return the same values its parameters imply. A
+typical-value (`zeroRe`) 3-day course at the recommended dose is solved and the
+plateau `decANC` / `decTHR` are read back and checked against the Hill equation
+evaluated at the model's own per-course AUC.
+
+```{r er-check}
+plateau <- function(mod) {
+  d <- dose_nmol
+  ev <- rxode2::et(amt = d, cmt = "central", rate = d / 0.5, ii = 24, addl = 2) |>
+    rxode2::et(c(0, seq(1, 24 * 14, by = 6)), cmt = "central") |>
+    as.data.frame()
+  ev$OCC <- 1
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame")
+  tail(s[, c("auc", "decANC", "decTHR")], 1)
+}
+
+pt <- plateau(mod_total)
+pl <- plateau(mod_lactone)
+
+stopifnot(
+  abs(pt$decANC - hill(pt$auc, 263, 4.11)) < 1e-4,
+  abs(pt$decTHR - hill(pt$auc, 376, 1.09)) < 1e-4,
+  abs(pl$decANC - hill(pl$auc, 105, 4.54)) < 1e-4,
+  abs(pl$decTHR - hill(pl$auc, 131, 1.77)) < 1e-4
+)
+
+# At AUC = AUC50 the decrease is exactly 50%.
+stopifnot(
+  abs(hill(263, 263, 4.11) - 50) < 1e-9,
+  abs(hill(105, 105, 4.54) - 50) < 1e-9
+)
+```
+
+# A stochastic cohort
+
+A modest virtual cohort (100 subjects, course 1) shows the between-subject
+variability in total-topotecan concentration after the recommended dose. Doses
+are drawn across the studied BSA range.
+
+```{r vpc}
+set.seed(2004)
+n <- 100
+coh <- dplyr::tibble(id = seq_len(n), bsa = runif(n, 1.4, 2.2)) |>
+  dplyr::mutate(amt = mgm2_to_nmol(1.0, bsa))
+ev <- coh |>
+  dplyr::group_by(id) |>
+  dplyr::reframe(
+    time = c(0, seq(0.05, 24, by = 0.25)),
+    amt = c(amt[1], rep(NA_real_, 96)),
+    evid = c(1L, rep(0L, 96)),
+    rate = c(amt[1] / 0.5, rep(NA_real_, 96)),
+    cmt = "central",
+    OCC = 1L
+  )
+sim <- rxode2::rxSolve(mod_total, ev, returnType = "data.frame")
+
+sim |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    lo = quantile(Cc, 0.1, na.rm = TRUE),
+    md = quantile(Cc, 0.5, na.rm = TRUE),
+    hi = quantile(Cc, 0.9, na.rm = TRUE), .groups = "drop"
+  ) |>
+  ggplot(aes(time, md)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Total topotecan (nmol/L)",
+       title = "Total topotecan after 1.0 mg/m^2, 100-subject cohort (10-50-90%)")
+
+stopifnot(nrow(sim) > 0, all(is.finite(sim$Cc)))
+```
+
+# Assumptions and deviations
+
+- **Concentration units.** Figures 1, 2 and 4 give topotecan in nM and AUC in
+  nM*h, and the long concentration tail reaches ~0.006 nM (Figure 1). The
+  additive residual error in Table 6 (0.150 and 0.392) and the AUC50 values in
+  Table 8 are therefore in nmol/L and nmol/L*h respectively; the "(um)" labels
+  in those tables are unit typos (0.150 uM would exceed most of the observed
+  data, and van Warmerdam's cited AUC50 of 173 is explicitly nM*h). The models
+  are built consistently in nmol / nmol/L / nmol/L*h.
+- **Peripheral volume.** Table 6 reports CL, central volume V, steady-state
+  volume Vss and Q, each with its own IIV. The two-compartment model is
+  parameterised by the peripheral volume Vp, computed as `Vss - V`
+  (103.5 L lactone, 63.4 L total). The reported Vss IIV (16% / 17%) is used as
+  the peripheral-volume IIV, as the closest available representation of
+  distribution-volume variability.
+- **Interoccasion variability.** Courses 1 and 2 are the two occasions (`OCC`).
+  IOV is carried on CL (Table 6) and on the exposure-response AUC50 terms
+  (Table 8); AUC50 has IOV but no between-subject IIV in the paper. Set
+  `OCC = 1` for single-occasion simulation.
+- **Exposure-response encoding.** The paper fitted the sigmoidal-Emax models to
+  the observed per-course AUC. The packaged models integrate the plasma AUC
+  (`d/dt(auc) = Cc`) so the `decANC` / `decTHR` outputs are driven by the model's
+  own exposure; after a course they reach the value the Hill equation gives for
+  that course AUC. The plasma concentration `Cc` is the single fitted endpoint;
+  `decANC` and `decTHR` are **deterministic derived PD outputs**. The small
+  additive residual errors Table 8 reports for the percentage-decrease
+  relationships (ANC 0.4% lactone / 0.1% total; THR 8.9% total; the lactone THR
+  residual was confounded with IIV and not estimable) are observation-level
+  noise and are not encoded; the structural exposure-response and the
+  interoccasion variability on AUC50 are retained. The additive combined-moiety
+  model of Methods equation 3 is not packaged: the paper reports it was tested
+  but "none of the models achieved a successful description of the additivity",
+  so it is not a final model.
+- **Ifosfamide + metabolites model not packaged.** The integrated autoinduction
+  model for ifosfamide and its 2DCE, 3DCE, 4OHIF and IFM metabolites (Table 7)
+  re-uses the identical model of Kerbusch et al. 2001 (Drug Metab Dispos
+  29:967-975 and Cancer Chemother Pharmacol 48:53-61). This article prints the
+  estimates but not the metabolite differential equations, and neither 2001
+  source is open access, so the metabolite structure cannot be reproduced
+  faithfully from the material at hand. The standalone ifosfamide autoinduction
+  PK model is already available as `Kerbusch_2000_ifosfamide`.
+- **BSA.** A reference BSA of 1.8 m^2 is used to convert the mg/m^2 doses to
+  nmol for the deterministic checks; the paper reports doses per m^2 and does not
+  tabulate individual BSA.
+```
