@@ -1,0 +1,329 @@
+---
+title: "DDT and DDE body burden (Ritter 2009)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{DDT and DDE body burden (Ritter 2009)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ritter_2009_ddt"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Ritter_2009_ddt"))$description`
+* Article: <https://doi.org/10.1289/ehp.0900648>
+
+Ritter and colleagues present a multi-individual pharmacokinetic (toxicokinetic)
+framework for interpreting time trends of persistent organic pollutants (POPs) in
+human populations. The structural model is a one-compartment body-burden model
+for a single average individual, driven by an exponentially declining dietary
+intake. From this single-individual solution the authors derive three
+concentration-time relationships -- longitudinal data (LD) for one individual,
+cross-sectional trend data (CSTD) across birth cohorts at a fixed age, and
+cross-sectional data (CSD) across ages at a fixed calendar time -- and use them
+to show that, in a post-ban period, the half-life obtained by exponential
+fitting of CSTD equals the half-life of the *intake* decline and is independent
+of the human *elimination* half-life. The framework is applied to a case study of
+p,p'-DDT and its metabolite p,p'-DDE using Swedish and UK biomonitoring data.
+
+This article packages the structural model (Equation 2) and demonstrates the
+framework's analytical relationships.
+
+# Population
+
+The model represents an average adult individual in the general population under
+background (dietary) exposure to a persistent organic pollutant; body burden is
+expressed as a lipid-normalized whole-body concentration (ng/g lipid). It carries
+no between-subject variability and no residual error: each curve is a typical-value
+mechanism (Ritter 2009, Methods). The DDT/DDE case study draws its cross-sectional
+trend data from primiparous women of median age 28.8 years in Uppsala County,
+Sweden (Ritter 2009, "Data quality and availability"; Glynn et al. 2007), and from a
+second cohort in the United Kingdom (Ritter 2009 Supplemental Material).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Ritter_2009_ddt")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Ritter_2009_ddt.R`. The table below collects
+them in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Intake decline `I(t) = I0 * exp(-kdecint * t)` | n/a | Ritter 2009 Equation 1 |
+| Body burden ODE `dC/dt = -kelim*C + U*Ea*I(t)/(bw*flipid)` | n/a | Ritter 2009 Equation 2 |
+| Closed form (born at t0) `C(t) = U*Ea/((kelim-kdecint)*bw*flipid)*I0*(exp(-kdecint*t)-exp(-kelim*t))` | n/a | Ritter 2009 Equation 3 |
+| `kelim` | 0.0866434 /year | Fig 2: t1/2elim = 8 y (illustrative chemical 1); `ln(2)/8` |
+| `kdecint` | 0.0577623 /year | Fig 2: t1/2dec = 12 y; `ln(2)/12` |
+| `i0` | 20000 ng/person/day | Fig 2 caption (I0 = 20,000 ng/person/day) |
+| `ea` | 0.9 | Methods, Eq 2 (Moser & McLachlan 2001) |
+| `uconv` (U) | 0.36525 day*kg/(year*g) | Methods (U units); `365.25 / 1000` |
+| `bw` | 70 kg | Standard adult reference (see Assumptions) |
+| `flipid` | 0.28 | Back-calculated from the Figure 2 concentration scale (see Assumptions) |
+
+Case-study elimination and intake-decline half-lives (applied below):
+
+| Chemical | t1/2 elimination (y) | t1/2 intake-decline (y) | Source |
+|----------|----------------------|-------------------------|--------|
+| p,p'-DDE (Sweden) | 6.2 | 8.8 | Ritter 2009 Results |
+| p,p'-DDT (Sweden) | 2.2 | 6.3 | Ritter 2009 Results |
+| p,p'-DDE (UK) | 7.6 | n/a | Ritter 2009 Results |
+| p,p'-DDT (UK) | 2.1 | n/a | Ritter 2009 Results |
+
+# The model
+
+```{r model}
+mod <- readModelDb("Ritter_2009_ddt")
+mod
+```
+
+Convenience helpers that recover the default parameters and the analytical
+constant `K` of Equation 3:
+
+```{r params}
+p <- list(kelim = 0.0866434, kdecint = 0.0577623, i0 = 20000,
+          ea = 0.9, bw = 70, flipid = 0.28, uconv = 0.36525)
+hl <- function(k) log(2) / k
+# analytical constant K of Eq 3 (concentration scale per unit I0)
+Kconst <- function(kelim, kdecint, ea, bw, flipid, uconv) {
+  uconv * ea / ((kelim - kdecint) * bw * flipid)
+}
+```
+
+# Validation 1 -- ODE reproduces the closed-form solution (Equation 3)
+
+The packaged ODE (Equation 2) is solved for an individual born at the reference
+time t0 (boundary condition C(t0) = 0) and compared against the analytical
+solution of Equation 3. The two must agree to numerical-integration tolerance.
+
+```{r closed-form}
+tt <- seq(0, 60, by = 0.5)
+sim <- rxode2::rxSolve(mod, rxode2::et(tt), returnType = "data.frame")
+
+cf <- with(p, Kconst(kelim, kdecint, ea, bw, flipid, uconv) * i0 *
+             (exp(-kdecint * tt) - exp(-kelim * tt)))
+
+rel_err <- abs(sim$Cc - cf) / pmax(abs(cf), 1e-9)
+max_rel <- max(rel_err[tt > 0])
+max_rel
+
+# The ODE and the analytical solution are the same function, so the only
+# difference is numerical-integration error: a tight bound is correct here.
+stopifnot(max_rel < 1e-5)
+```
+
+```{r fig-single-individual}
+data.frame(t = tt, ODE = sim$Cc, Equation3 = cf) |>
+  tidyr::pivot_longer(c(ODE, Equation3)) |>
+  ggplot(aes(t, value, colour = name, linetype = name)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Years since t0", y = "Body burden (ng/g lipid)",
+       colour = NULL, linetype = NULL,
+       title = "Single-individual body burden (born at t0)",
+       caption = "Packaged ODE (Equation 2) vs. analytical Equation 3 of Ritter 2009.")
+```
+
+# Validation 2 -- CSTD slope equals the intake-decline rate, independent of elimination (Figure 2)
+
+The central result of Ritter 2009 is Equation 7: the cross-sectional trend data
+(CSTD), formed by sampling each birth cohort at a fixed "characteristic age"
+`tcage`, decline log-linearly with a slope of exactly `-kdecint` -- the
+intake-decline rate -- and this slope is *independent* of the elimination rate
+`kelim`.
+
+An individual born at `tbirth` experiences the same dynamics as an individual
+born at t0 but with the reference intake scaled by `exp(-kdecint * tbirth)`
+(Equation 4). We build the CSTD by solving the packaged model for a series of
+birth cohorts and reading the body burden at `tcage`.
+
+```{r cstd-helper}
+# Body burden at age `tcage` for an individual born at calendar time `tbirth`.
+cstd_point <- function(model, tbirth, tcage, kdecint, i0, ...) {
+  s <- rxode2::rxSolve(
+    model, rxode2::et(c(0, tcage)),
+    params = c(i0 = i0 * exp(-kdecint * tbirth), ...),
+    returnType = "data.frame")
+  s$Cc[s$time == tcage]
+}
+
+tbirths <- seq(0, 40, by = 2)
+
+cstd_grid <- function(kelim, tcage) {
+  v <- vapply(tbirths, function(tb)
+    cstd_point(mod, tb, tcage, p$kdecint, p$i0, kelim = kelim),
+    numeric(1))
+  data.frame(tbirth = tbirths, Cc = v, kelim = kelim, tcage = tcage)
+}
+
+# Two elimination rates (fast and slow) and two characteristic ages, as in Fig 2A.
+cstd <- dplyr::bind_rows(
+  cstd_grid(log(2) / 8, 20),
+  cstd_grid(log(2) / 8, 40),
+  cstd_grid(log(2) / 3, 20),
+  cstd_grid(log(2) / 3, 40)
+)
+```
+
+```{r cstd-slopes}
+# Fit log-linear slope for each (kelim, tcage) combination.
+slopes <- cstd |>
+  dplyr::group_by(kelim, tcage) |>
+  dplyr::summarise(slope = coef(lm(log(Cc) ~ tbirth))[2], .groups = "drop")
+slopes
+
+# Every CSTD slope must equal -kdecint regardless of kelim or tcage (Eq 7).
+stopifnot(max(abs(slopes$slope - (-p$kdecint))) < 1e-6)
+```
+
+All four slopes equal `-kdecint` (`r signif(-p$kdecint, 5)` /year, i.e. an intake
+half-life of `r signif(hl(p$kdecint), 3)` years), reproducing the paper's result
+that the CSTD slope is governed only by the decline in intake. The lines differ
+only in their *intercept* (higher body burden for slower elimination and older
+characteristic age), exactly the parallel shift shown in Figure 2A.
+
+```{r fig-cstd}
+cstd |>
+  mutate(chemical = ifelse(kelim == log(2) / 8, "t1/2elim = 8 y", "t1/2elim = 3 y"),
+         age = paste0("tcage = ", tcage, " y")) |>
+  ggplot(aes(tbirth, Cc, colour = chemical, linetype = age)) +
+  geom_line(linewidth = 1) +
+  scale_y_log10() +
+  labs(x = "Birth year relative to t0", y = "Body burden at tcage (ng/g lipid)",
+       colour = NULL, linetype = NULL,
+       title = "Modeled CSTD -- parallel log-linear decline",
+       caption = "Replicates Figure 2A of Ritter 2009 (t1/2dec = 12 y for all four lines).")
+```
+
+# Validation 3 -- CSD versus age (Figure 2B)
+
+Equation 9 describes the body burden measured in a cross-sectional study at a
+fixed calendar time `tm`, as a function of age. For a slowly eliminated chemical
+(`kelim > kdecint`) the relationship rises with age; for a rapidly eliminated one
+it is nearly flat. We evaluate the packaged model at `tm` corresponding to the
+year 2002 (t0 = 1960, so `tm = 42`), reading each age's cohort.
+
+```{r csd}
+tm <- 42
+ages <- seq(20, 45, by = 1)
+
+csd_grid <- function(kelim) {
+  v <- vapply(ages, function(a)
+    cstd_point(mod, tbirth = tm - a, tcage = a, p$kdecint, p$i0, kelim = kelim),
+    numeric(1))
+  data.frame(age = ages, Cc = v, kelim = kelim)
+}
+
+csd <- dplyr::bind_rows(
+  csd_grid(log(2) / 8) |> mutate(chemical = "t1/2elim = 8 y (slow)"),
+  csd_grid(log(2) / 3) |> mutate(chemical = "t1/2elim = 3 y (fast)")
+)
+
+# Slow chemical rises appreciably with age; fast chemical is nearly flat (Fig 2B).
+rise <- csd |>
+  dplyr::group_by(chemical) |>
+  dplyr::summarise(ratio = max(Cc) / min(Cc), .groups = "drop")
+rise
+stopifnot(rise$ratio[rise$chemical == "t1/2elim = 8 y (slow)"] > 1.4)
+stopifnot(rise$ratio[rise$chemical == "t1/2elim = 3 y (fast)"] < 1.2)
+```
+
+```{r fig-csd}
+ggplot(csd, aes(age, Cc, colour = chemical)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Age (years)", y = "Body burden at tm = 2002 (ng/g lipid)",
+       colour = NULL,
+       title = "Modeled CSD vs. age",
+       caption = "Replicates Figure 2B of Ritter 2009 (calculated for the year 2002).")
+```
+
+For the slow chemical the body burden rises from
+`r round(min(csd$Cc[csd$chemical == "t1/2elim = 8 y (slow)"]))` to
+`r round(max(csd$Cc[csd$chemical == "t1/2elim = 8 y (slow)"]))` ng/g lipid across
+ages 20-45, matching the shape and scale of Ritter 2009 Figure 2B (chemical 1).
+
+# DDT / DDE case study (Figure 3)
+
+The paper estimates human elimination half-lives for p,p'-DDE and p,p'-DDT by
+fitting Equation 7 to Swedish CSTD. The intake-decline half-lives come from
+log-linear regression of the CSTD themselves; the elimination half-lives are then
+the single fitted parameter. We apply these half-lives to the packaged model via
+parameter overrides and show the resulting single-individual body-burden curves.
+Absolute levels use the illustrative reference intake (`i0`), because the
+chemical-specific reference intakes `I0` for DDE and DDT are reported only in the
+Supplemental Material (see Assumptions).
+
+```{r ddt-dde}
+case <- tibble::tribble(
+  ~chemical,          ~t12elim, ~t12dec,
+  "p,p'-DDE (Sweden)", 6.2,      8.8,
+  "p,p'-DDT (Sweden)", 2.2,      6.3
+)
+
+ddt_curves <- case |>
+  dplyr::rowwise() |>
+  dplyr::reframe({
+    s <- rxode2::rxSolve(
+      mod, rxode2::et(tt),
+      params = c(kelim = log(2) / t12elim, kdecint = log(2) / t12dec),
+      returnType = "data.frame")
+    data.frame(chemical = chemical, t = tt, Cc = s$Cc)
+  })
+
+ggplot(ddt_curves, aes(t, Cc, colour = chemical)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Years since t0", y = "Body burden (ng/g lipid)", colour = NULL,
+       title = "Single-individual body burden for the DDT/DDE case-study half-lives",
+       caption = "Elimination and intake-decline half-lives from Ritter 2009 (Swedish case study).")
+```
+
+The relative peak and decline differ between DDE (slow elimination, 6.2 y) and
+DDT (fast elimination, 2.2 y), consistent with the measured human-milk trends in
+Figure 3B. A faithful absolute reproduction of Figure 3 requires the Swedish and
+UK intake estimates (`I0`) and the empirical CSTD tables from the Supplemental
+Material, which are noted below.
+
+# Assumptions and deviations
+
+- **Default parameters are the Figure 2 illustrative chemical, not DDT itself.**
+  The packaged defaults are Ritter 2009 Figure 2's slowly-eliminated chemical 1
+  (`kelim` from t1/2elim = 8 y, `kdecint` from t1/2dec = 12 y, `i0` = 20,000
+  ng/person/day from the Figure 2 caption). This is the only fully specified
+  numerical parameterization in the main text and reproduces Figure 2. The
+  DDT/DDE case-study half-lives are applied above via parameter overrides.
+- **Body weight `bw` = 70 kg** is the standard adult reference. The paper defines
+  `bw` symbolically in Equation 2 but gives its numeric value only in the
+  Supplemental Material.
+- **Lipid fraction `flipid` = 0.28** was back-calculated by the maintainers from
+  the body-burden scale of Figure 2B/2C (which fixes the lipid mass
+  `bw * flipid` at about 19.6 kg); the exact value is in the Supplemental
+  Material. `bw` and `flipid` enter only as the product `bw * flipid`, which sets
+  the absolute body-burden scale and does not affect any half-life -- the
+  quantitative content of the paper. The CSTD slope and the elimination/intake
+  half-lives are independent of this choice.
+- **Unit conversion factor `U` = 0.36525** `day*kg/(year*g)` is derived from the
+  units stated for `U` in Equation 2: `365.25` days per year divided by `1000`
+  grams per kilogram. The paper does not print a numeric value.
+- **Supplemental Material not available.** Ritter 2009 Supplemental Material
+  (doi:10.1289/ehp.0900648.S1) holds the physiological constants (`bw`, `flipid`),
+  the chemical-specific reference intakes `I0` for DDE and DDT, and the empirical
+  CSTD / total-diet tables (Tables S1-S3). As of the maintainers' check
+  (December 2026) this file was unretrievable: the EHP host no longer resolves and
+  the supplement DOI redirects only to a generic legacy-content landing page.
+  Because the model's dynamics are fully specified by the main text, the model is
+  packaged with the scale constants sourced as above; an absolute reproduction of
+  Figure 3 and the Sweden/UK elimination-half-life estimates would benefit from the
+  supplement.
+- **No between-subject variability and no residual error.** The model is a
+  deterministic typical-value mechanism, matching the paper's analytical fit of
+  cohort means (Ritter 2009, Methods). It carries no dosing events; the body
+  burden starts at zero at birth.
+- No correction notice for this article was found as of December 2026.
