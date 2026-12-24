@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hazra 2008 methylprednisolone urea-cycle gene-regulation QSP model ([PMC2733100](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2733100/)) -- adrenalectomized male Wistar rats (acute IV bolus and chronic infusion).
+- Add Raina 2008 ciprofloxacin ([doi:10.4142/jvs.2008.9.3.241](https://doi.org/10.4142/jvs.2008.9.3.241)) -- healthy goats (preclinical).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
