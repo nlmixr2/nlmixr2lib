@@ -3766,6 +3766,8 @@ navbar:
         href: articles/Lim_2017_ethanol.html
       - text: "Ethanol (Nemoto 2017)"
         href: articles/Nemoto_2017_ethanol.html
+      - text: "Ethanol pbpk (HuynhDelerme 2012)"
+        href: articles/HuynhDelerme_2012_ethanol.html
       - text: "Ethanol pbpk (Zhu 2021)"
         href: articles/Zhu_2021_ethanol.html
       - text: "Ethaselen (Ye 2017)"
@@ -12807,6 +12809,7 @@ articles:
   - articles/Huth_2019_siponimod
   - articles/HuttonSmith_2018_ranibizumab
   - articles/Huygens_2024_antiSarsCov2IgG
+  - articles/HuynhDelerme_2012_ethanol
   - articles/Huynh_2026_VRC07523LS
   - articles/Hwang_2022_tremelimumab
   - articles/Hwang_2023_carvedilol
