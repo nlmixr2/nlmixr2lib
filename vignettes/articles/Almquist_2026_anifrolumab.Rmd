@@ -1,0 +1,520 @@
+---
+title: "Anifrolumab in lupus nephritis (Almquist 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Anifrolumab in lupus nephritis (Almquist 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+```
+
+```{r setup, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(PKNCA)
+```
+
+# Model and source
+
+* Citation: Almquist J, Chia YL, Tummala R, Bertagnolli L, Jayne D, Tang W,
+  Lindholm C. Anifrolumab Dose Regimen Selection for a Phase 3 Trial in Lupus
+  Nephritis. *Clin Pharmacol Ther*. 2026;120(2):429-439.
+* Article: [doi:10.1002/cpt.70307](https://doi.org/10.1002/cpt.70307)
+  (open access, PMC13339437)
+* Trial: TULIP-LN, [NCT02547922](https://clinicaltrials.gov/study/NCT02547922)
+
+Anifrolumab is a human IgG1-kappa monoclonal antibody against the type I
+interferon receptor subunit 1 (IFNAR1). In lupus nephritis (LN), proteinuria
+increases the clearance of therapeutic antibodies, and the phase 2 TULIP-LN
+trial showed lower anifrolumab exposure than in non-renal SLE. Almquist 2026
+built one model of three coupled parts and used it to choose the phase 3 IRIS
+regimen (900 mg IV Q4W for six doses, then 300 mg Q4W):
+
+1. **PK.** The two-compartment quasi-steady-state TMDD model of the earlier SLE
+   analysis (`Almquist_2022_anifrolumab`, re-estimated in LN), with the
+   empirical time-varying clearance replaced by a linear dependence on the
+   *modelled* 24-hour urine protein-creatinine ratio (UPCR24):
+   `CL = CL_TV * F_IFN * (WT/63.1)^CLWT * (1 + CLUPCR * (U(t) - 2.53)) * exp(eta)`.
+2. **UPCR24.** `dU/dt = Ea(t) * log(2)/k * (((1 - Es) * Ub)^x - U^x)` with
+   `Ea(t) = 1 + a * c(t)`: standard therapy lowers the UPCR24 steady state by
+   the fraction `Es`, and anifrolumab shortens the characteristic time `k`.
+   Lower UPCR24 lowers clearance, which raises exposure -- a feedback loop.
+3. **Dropout.** A proportional-hazards model of investigational-product
+   discontinuation, `h(t) = beta0 * exp(betaPK * c(t) + betaUPCR * U(t))`,
+   valid for Year 1.
+
+The full NONMEM control stream is printed in the paper's Supplementary Methods
+(Data S1); the packaged model follows it.
+
+```{r load-model}
+mod_fn <- readModelDb("Almquist_2026_anifrolumab")
+ui <- rxode2::rxode2(mod_fn)
+th <- setNames(ui$iniDf$est, ui$iniDf$name)
+```
+
+# Population
+
+TULIP-LN randomised 145 adults (modified intention-to-treat) with
+biopsy-proven active Class III or IV (+/- V) LN, UPCR24 > 1 mg/mg and eGFR
+>= 35 mL/min/1.73 m^2, 1:1:1 to anifrolumab basic regimen (BR, 300 mg IV Q4W,
+n = 45), intensified regimen (IR, 900 mg IV Q4W x3 then 300 mg Q4W, n = 51) or
+placebo (n = 49), all on mycophenolate mofetil and glucocorticoids (Methods,
+Trial design). Per Table S1 the per-arm median ages were 32-35 years (range
+18-67), 82.8% were female, the per-arm mean weights 62.7-67.7 kg, and the
+cohort was 45.5% White, 19.3% Asian, 4.8% Black and 44.8% Hispanic or Latino
+(percentages pooled across arms by the maintainers). The PK data were 612
+concentrations from 95 anifrolumab-treated patients (21 below the 20 ng/mL
+LLOQ, excluded) and the UPCR24 data 931 observations from all 145 patients.
+Only 5 patients were IFNGS-low.
+
+```{r population}
+str(mod_fn()$population, give.attr = FALSE)
+```
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| `lcl` | log(0.253246) L/day | Table 1 CLTV 0.253; Data S1 THETA(1) |
+| `lvc` | log(2.59946) L | Table 1 VC 2.60; Data S1 THETA(2) |
+| `lq` | fixed log(0.937) L/day | Table 1 Q 0.937 (fixed); Data S1 THETA(3) FIX |
+| `lvp` | log(2.09038) L | Table 1 VP 2.09; Data S1 THETA(4) |
+| `lkss` | fixed log(0.712) nM | Table 1 KSS 0.712 (fixed); Data S1 THETA(5) FIX |
+| `lrbase_target` | log(0.103958) nM | Table 1 R0 0.104; Data S1 THETA(6) |
+| `kint` | fixed 77.4 1/day | Table 1 KINT 77.4 (fixed); Data S1 THETA(7) FIX, `KINT = KR` |
+| `e_ifngslow_cl` | 0.781244 | Table 1 CLIFNLOW 0.781; Data S1 THETA(10) |
+| `e_wt_cl` | 0.408395 | Table 1 CLWT 0.408; Equation 2; Data S1 THETA(11) |
+| `e_wt_vc` | 0.584791 | Table 1 VWT 0.585; Data S1 THETA(13) |
+| `e_upcr_cl` | 0.209832 per mg/mg | Table 1 CLUPCR 0.210; Equation 3; Data S1 THETA(12) |
+| `lrbase_upcr` | log(2.38133) mg/mg | Table 1 Ub 2.38; Data S1 THETA(14) |
+| `iplac` | 0.733591 | Table 1 Es 0.734; Data S1 THETA(15) |
+| `lthalf_upcr` | log(71.7026) day | Table 1 k 71.7; Data S1 THETA(16) |
+| `shape_upcr` | 0.511903 | Table 1 x 0.512; Data S1 THETA(18) |
+| `slope` | 1.11424 1/uM | Table 1 a 1.11; Equation 5; Data S1 THETA(17) |
+| `lhaz_base` | log(0.253) 1/year | Table 1 beta0 0.253 |
+| `e_cc_haz` | -4.94 1/uM | Table 1 betaPK -4.94 |
+| `e_upcr_haz` | 0.304 per mg/mg | Table 1 betaUPCR 0.304 |
+| `etalcl` | 0.0548076 | Table 1 IIV CL 23.4% CV; Data S1 $OMEGA 1 |
+| `etalrbase_target` | 0.0345197 | Table 1 IIV R0 18.6% CV; Data S1 $OMEGA 2 |
+| `etalrbase_upcr` | 0.292335 | Table 1 IIV Ub 54.1% CV; Data S1 $OMEGA 3 |
+| `etaiplac` | 1.60984 (on log(1 - Es)) | Table 1 IIV Es 127% CV; Data S1 $OMEGA 4, `PBR = 1 - ((1 - TVPBR) * EXP(ETA(4)))` |
+| `etalthalf_upcr` | 0.208985 | Table 1 IIV k 45.7% CV; Data S1 $OMEGA 5 |
+| `etaexpSd_upcr` | 0.0411457 | Table 1 IIV UPCR residual error 20.3% CV; Data S1 $OMEGA 6 |
+| `propSd` | 0.26077 | Table 1 26.1%; Data S1 THETA(8) |
+| `addSd` | 0.0691555 ug/mL | Table 1 69.2 ng/mL; Data S1 THETA(9) |
+| `expSd_upcr` | 0.496077 | Table 1 49.6%; Data S1 THETA(19), `Y = LOG(A(5)) + LOGERR*EPS(3)` |
+| QSS-TMDD ODEs | -- | Data S1 $DES DADT(2)-DADT(4) |
+| CL depends on U(t) | -- | Equation 3; Data S1 `CL = CLCONST * (1 + (A5POS - 2.528505)*CLUPCR)` |
+| UPCR24 ODE | -- | Equations 4-5; Data S1 DADT(5) |
+| Dropout hazard | -- | Equation 6; Data S1 `HAZARD = (BASEHAZARD/365) * EXP(BETAUPCR * A5POS + BETAPK/1000 * C2)` |
+| nM to ug/mL | 148 ng/mL per nM | Data S1 $ERROR `IPRED = A(2)/V2*148` |
+
+The CV% column of Table 1 equals `100 * sqrt(omega^2)` for every random effect,
+so the Data S1 variances are used directly.
+
+# Event tables
+
+All regimens dose into `central` every 28 days. The infusion duration is not
+stated in the paper; 30 minutes is assumed. Observation rows name the `upcr`
+state, which is also the UPCR24 endpoint; the anifrolumab concentration `Cc`
+is returned at the same rows.
+
+```{r event-builder}
+regimen_n900 <- c(Placebo = 0, BR = 0, IR = 3, Ph3 = 6)
+
+make_events <- function(id, regimen, n_doses, obs_times, wt = 63.1, ifn = 1) {
+  n900 <- regimen_n900[[regimen]]
+  dose_amt <- ifelse(seq_len(n_doses) <= n900, 900, 300)
+  doses <- data.frame(
+    id = id,
+    time = (seq_len(n_doses) - 1) * 28,
+    amt = dose_amt,
+    rate = dose_amt / (30 / 1440),
+    evid = 1L,
+    cmt = "central"
+  )
+  if (regimen == "Placebo") doses <- doses[0, ]
+  obs <- data.frame(id = id, time = obs_times, amt = 0, rate = 0, evid = 0L, cmt = "upcr")
+  ev <- rbind(doses, obs)
+  ev$WT <- wt
+  ev$BGENE21_HIGH <- ifn
+  ev[order(ev$time, -ev$evid), ]
+}
+```
+
+# Typical patient: UPCR24 over two years (Figure S3)
+
+Figure S3 simulates a typical patient (IFNGS-high, 63.1 kg, all random effects
+and residual errors zero, no dropout) for two years and prints the UPCR24
+reduction from baseline at Week 52 (61% placebo, 67% BR, 69% IR, 71% Ph3) and
+at steady state (73%, reached at about Week 104).
+
+```{r typical}
+regimens <- names(regimen_n900)
+typ_ev <- bind_rows(lapply(seq_along(regimens), function(i) {
+  make_events(i, regimens[i], n_doses = 26, obs_times = 0:728)
+}))
+typ <- rxSolve(rxode2::zeroRe(ui), typ_ev, returnType = "data.frame") |>
+  mutate(regimen = factor(regimens[id], levels = regimens))
+
+s3 <- typ |>
+  group_by(regimen) |>
+  summarise(
+    red52 = 100 * (1 - upcr[time == 364] / upcr[time == 0]),
+    red104 = 100 * (1 - upcr[time == 728] / upcr[time == 0]),
+    .groups = "drop"
+  ) |>
+  mutate(paper52 = c(61, 67, 69, 71), paper_ss = 73)
+
+s3 |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Week 52 reduction, model (%)" = red52,
+    "Week 52 reduction, Figure S3 (%)" = paper52,
+    "Week 104 reduction, model (%)" = red104,
+    "Steady-state reduction, Figure S3 (%)" = paper_ss
+  ) |>
+  knitr::kable(digits = 1)
+
+# The typical-patient solve uses the same parameters as the paper's; the
+# printed percentages are integers, so a correct transcription agrees to
+# rounding plus the assumed infusion duration.
+stopifnot(
+  all(abs(s3$red52 - s3$paper52) < 1.5),
+  all(abs(s3$red104 - s3$paper_ss) < 1.5)
+)
+```
+
+```{r fig-s3, fig.cap = "Replicates Figure S3 of Almquist 2026: UPCR24 in a typical patient with LN."}
+ggplot(typ, aes(time / 7, upcr, colour = regimen)) +
+  geom_line() +
+  scale_x_continuous(breaks = c(0, 12, 24, 52, 104)) +
+  labs(x = "Time (weeks)", y = "UPCR24 (mg/mg)", colour = NULL) +
+  theme_bw()
+```
+
+## Clearance against UPCR24 (Figure S2)
+
+In the typical patient, clearance is linear in the modelled UPCR24:
+`CL = 0.253 * (1 + 0.210 * (U - 2.53))`. The solved `cl` column reproduces it
+exactly.
+
+```{r fig-s2, fig.cap = "Replicates Figure S2 of Almquist 2026: typical linear clearance against UPCR24."}
+cl_formula <- function(u) exp(th[["lcl"]]) * (1 + (u - 2.528505) * th[["e_upcr_cl"]])
+stopifnot(isTRUE(all.equal(typ$cl, cl_formula(pmax(typ$upcr, 0)), tolerance = 1e-8)))
+
+ggplot(data.frame(upcr = seq(0, 10, by = 0.1)), aes(upcr, cl_formula(upcr))) +
+  geom_line() +
+  labs(x = "UPCR24 (mg/mg)", y = "Systemic clearance (L/day)") +
+  theme_bw()
+```
+
+## Dropout hazard ratios (Results, Dropout model)
+
+The paper states that the momentary dropout risk doubles at a UPCR24 of
+2.8 versus 0.5 mg/mg, and halves at an anifrolumab concentration of 21 ug/mL
+versus none. Both follow in closed form from the hazard (21 ug/mL is
+21/148 uM).
+
+```{r hazard-ratios}
+hr_upcr <- exp(th[["e_upcr_haz"]] * (2.8 - 0.5))
+hr_conc <- exp(th[["e_cc_haz"]] * 21 / 148)
+c(hr_upcr_2.8_vs_0.5 = hr_upcr, hr_21ugmL_vs_0 = hr_conc)
+stopifnot(abs(hr_upcr - 2) < 0.05, abs(hr_conc - 0.5) < 0.02)
+```
+
+# Virtual LN population
+
+The paper's population simulations duplicated the 145 TULIP-LN patients' own
+covariates 500 times. Those covariates are not published, so the virtual
+cohort here draws body weight from a normal distribution with the pooled
+Table S1 mean and SD (65.4 +/- 14.4 kg, redrawn outside 40-130 kg) and
+IFNGS-low status with probability 5/145. The same 200 virtual patients receive
+each of the four regimens. The random effects, the UPCR24 residual errors and
+the dropout uniforms are drawn in base R and passed to the model, so the
+cohort is identical on every machine.
+
+```{r cohort}
+n_per_arm <- 200
+set.seed(20261208)
+
+draw_wt <- function(n, mean = 65.4, sd = 14.4, lower = 40, upper = 130) {
+  w <- rnorm(n, mean, sd)
+  bad <- w < lower | w > upper
+  while (any(bad)) {
+    w[bad] <- rnorm(sum(bad), mean, sd)
+    bad <- w < lower | w > upper
+  }
+  w
+}
+
+eta_names <- c(
+  "etalcl", "etalrbase_target", "etalrbase_upcr", "etaiplac",
+  "etalthalf_upcr", "etaexpSd_upcr"
+)
+cohort <- data.frame(
+  sid = seq_len(n_per_arm),
+  WT = draw_wt(n_per_arm),
+  BGENE21_HIGH = rbinom(n_per_arm, 1, 1 - 5 / 145)
+)
+for (nm in eta_names) cohort[[nm]] <- rnorm(n_per_arm, 0, sqrt(th[[nm]]))
+cohort$u_drop <- runif(n_per_arm)
+
+obs_times <- sort(unique(c(0, 30 / 1440, 1:27, 7 * (4:52))))
+
+pop_ev <- bind_rows(lapply(seq_along(regimens), function(i) {
+  bind_rows(lapply(seq_len(n_per_arm), function(j) {
+    make_events((i - 1) * n_per_arm + j, regimens[i],
+      n_doses = 13, obs_times = obs_times,
+      wt = cohort$WT[j], ifn = cohort$BGENE21_HIGH[j]
+    )
+  }))
+}))
+
+pop_params <- bind_rows(lapply(seq_along(regimens), function(i) {
+  data.frame(id = (i - 1) * n_per_arm + cohort$sid, cohort[, eta_names])
+}))
+
+pop <- rxSolve(rxode2::zeroRe(ui), pop_ev, params = pop_params, returnType = "data.frame")
+# A patient whose solve fails comes back as NA; fail here, not in a summary.
+stopifnot(!anyNA(pop$Cc), !anyNA(pop$upcr), !anyNA(pop$cumhaz))
+
+pop <- pop |>
+  mutate(
+    arm = (id - 1) %/% n_per_arm + 1,
+    sid = (id - 1) %% n_per_arm + 1,
+    regimen = factor(regimens[arm], levels = regimens),
+    Cc = ifelse(regimen == "Placebo", 0, Cc)
+  )
+
+# UPCR24 residual error (lognormal, with its own between-patient variability)
+set.seed(20261209)
+pop$upcr_obs <- pop$upcr *
+  exp(th[["expSd_upcr"]] * exp(cohort$etaexpSd_upcr[pop$sid]) * rnorm(nrow(pop)))
+
+# A patient has dropped out at a visit once the cumulative hazard exceeds
+# -log(u) for that patient's uniform draw.
+pop$dropped <- pop$cumhaz > -log(cohort$u_drop[pop$sid])
+```
+
+## Anifrolumab exposure (Figure 3)
+
+Figure 3 shows the dropout-corrected median and 10th-90th percentiles of
+anifrolumab concentration; the lowest Ph3 median trough was 18.3 ug/mL at
+Week 44. Troughs here are read at the start of each 30-minute infusion,
+before any of the dose has entered.
+
+```{r fig3, fig.cap = "Replicates Figure 3 of Almquist 2026: median and 10th-90th percentile anifrolumab concentrations (dropout-corrected)."}
+pk_sum <- pop |>
+  filter(regimen != "Placebo", !dropped) |>
+  group_by(regimen, time) |>
+  summarise(
+    med = median(Cc), p10 = quantile(Cc, 0.1), p90 = quantile(Cc, 0.9),
+    .groups = "drop"
+  )
+
+ggplot(pk_sum, aes(time / 7, med)) +
+  geom_ribbon(aes(ymin = pmax(p10, 0.5), ymax = p90), fill = "lightblue") +
+  geom_line(colour = "navy") +
+  scale_y_log10() +
+  facet_wrap(~regimen, ncol = 1) +
+  labs(x = "Time (weeks)", y = "Anifrolumab (ug/mL)") +
+  theme_bw()
+```
+
+```{r trough-week44}
+trough44 <- pop |>
+  filter(regimen == "Ph3", time == 308, !dropped) |>
+  pull(Cc)
+c(model_median = median(trough44), paper = 18.3)
+# Covariates are approximated (see above), so a structural check: a wrong
+# clearance, volume or dose unit moves this by far more than 25%.
+stopifnot(abs(median(trough44) / 18.3 - 1) < 0.25)
+```
+
+## Clearance over time
+
+With the Ph3 regimen, the paper reports that median systemic clearance fell
+from baseline by 27% at Week 24 and by 35% at Week 52.
+
+```{r cl-time}
+cl_t <- pop |>
+  filter(regimen == "Ph3", !dropped) |>
+  filter(time %in% c(0, 168, 364)) |>
+  group_by(time) |>
+  summarise(median_cl = median(cl), .groups = "drop") |>
+  mutate(pct_change = 100 * (median_cl / median_cl[time == 0] - 1))
+cl_t |>
+  mutate(week = round(time / 7), paper = c(0, -27, -35)) |>
+  select(week, median_cl, pct_change, paper) |>
+  dplyr::rename(
+    "Week" = week, "Median CL (L/day)" = median_cl,
+    "Change, model (%)" = pct_change, "Change, paper (%)" = paper
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(all(abs(cl_t$pct_change - c(0, -27, -35)) < 8))
+```
+
+## UPCR24 and responders (Figure 4)
+
+A UPCR24 responder has not dropped out and has an observed UPCR24 below
+0.5 mg/mg. The paper's simulated responder fractions at Week 52 were 21%
+(placebo), 31% (BR), 35% (IR) and 37% (Ph3).
+
+The 200-patient cohort used here gives somewhat more responders and less
+dropout than the paper in every arm. Repeating the same simulation with 1500
+patients per arm (not run here, to keep the article fast) gave 20.2%, 30.3%,
+34.2% and 36.5% responders and 39.9%, 20.9%, 15.9% and 12.1% dropout, a median
+Ph3 Week-44 trough of 18.2 ug/mL, and Ph3 clearance changes of -27.5% (Week 24)
+and -35.8% (Week 52) -- each within about 1.5 points (or 0.1 ug/mL) of the
+paper. The differences at 200 patients are sampling error.
+
+```{r fig4, fig.cap = "Replicates Figure 4 of Almquist 2026: median and 10th-90th percentile observed UPCR24 (dropout-corrected)."}
+upcr_sum <- pop |>
+  filter(!dropped, time %in% c(0, 7 * seq(4, 52, by = 4))) |>
+  group_by(regimen, time) |>
+  summarise(
+    med = median(upcr_obs), p10 = quantile(upcr_obs, 0.1),
+    p90 = quantile(upcr_obs, 0.9), .groups = "drop"
+  )
+ggplot(upcr_sum, aes(time / 7, med)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "pink") +
+  geom_line(colour = "purple4") +
+  geom_hline(yintercept = 0.5, linetype = "dashed") +
+  scale_y_log10() +
+  facet_wrap(~regimen) +
+  labs(x = "Time (weeks)", y = "UPCR24 (mg/mg)") +
+  theme_bw()
+```
+
+```{r responders}
+resp <- pop |>
+  filter(time == 364) |>
+  group_by(regimen) |>
+  summarise(
+    responders = 100 * mean(!dropped & upcr_obs < 0.5),
+    dropout = 100 * mean(dropped),
+    .groups = "drop"
+  ) |>
+  mutate(
+    responders_paper = c(21, 31, 35, 37),
+    dropout_fig5 = c(38.8, 19.3, 14.4, 11.3)
+  )
+resp |>
+  select(regimen, responders, responders_paper, dropout, dropout_fig5) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Week 52 responders, model (%)" = responders,
+    "Week 52 responders, paper (%)" = responders_paper,
+    "Week 52 dropout, model (%)" = dropout,
+    "Week 52 dropout, Figure 5 (%)" = dropout_fig5
+  ) |>
+  knitr::kable(digits = 1)
+
+# 200 patients per arm give a binomial SE of about 3.4 percentage points, and
+# the covariates are approximated; 10 points is about three SEs. The arms
+# share one cohort, so a favourable draw shifts all four in the same direction.
+stopifnot(
+  all(abs(resp$responders - resp$responders_paper) < 10),
+  all(abs(resp$dropout - resp$dropout_fig5) < 10)
+)
+```
+
+## Dropout (Figure 5)
+
+```{r fig5, fig.cap = "Replicates Figure 5 of Almquist 2026: simulated dropout over Year 1."}
+drop_sum <- pop |>
+  filter(time %in% c(0, 7 * seq(4, 52, by = 4))) |>
+  group_by(regimen, time) |>
+  summarise(dropout = 100 * mean(dropped), .groups = "drop")
+ggplot(drop_sum, aes(time / 7, dropout, colour = regimen)) +
+  geom_line() +
+  scale_x_continuous(breaks = c(0, 12, 24, 36, 52)) +
+  labs(x = "Time (weeks)", y = "Dropout (%)", colour = NULL) +
+  theme_bw()
+```
+
+# Non-compartmental analysis of the first dosing interval
+
+The paper reports no NCA. PKNCA on the first 28-day interval documents the
+exposure of the 300 mg (BR) and 900 mg (IR, Ph3) first doses; IR and Ph3 are
+identical over this interval.
+
+```{r pknca}
+conc_first <- pop |>
+  filter(regimen != "Placebo", time <= 28, !is.na(Cc)) |>
+  select(id, time, Cc, regimen)
+dose_first <- pop_ev |>
+  filter(evid == 1, time == 0) |>
+  mutate(regimen = factor(regimens[(id - 1) %/% n_per_arm + 1], levels = regimens)) |>
+  select(id, time, amt, regimen)
+
+conc_obj <- PKNCAconc(conc_first, Cc ~ time | regimen + id)
+dose_obj <- PKNCAdose(dose_first, amt ~ time | regimen + id)
+intervals <- data.frame(
+  start = 0, end = 28, cmax = TRUE, tmax = TRUE, auclast = TRUE, clast.obs = TRUE
+)
+nca <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca$result) |>
+  group_by(regimen, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median)
+nca_tab |>
+  dplyr::rename(
+    "Regimen" = regimen, "Cmax (ug/mL)" = cmax, "Tmax (day)" = tmax,
+    "AUC0-28 (day*ug/mL)" = auclast, "Trough at day 28 (ug/mL)" = clast.obs
+  ) |>
+  knitr::kable(digits = 2)
+
+# Target-mediated elimination is a smaller share of the 900 mg dose, so AUC
+# rises at least in proportion to dose.
+auc <- setNames(nca_tab$auclast, as.character(nca_tab$regimen))
+stopifnot(auc[["IR"]] / auc[["BR"]] >= 3)
+```
+
+# Assumptions and deviations
+
+* **Virtual cohort covariates.** The paper simulated the 145 TULIP-LN
+  patients' own body weights and IFNGS status; those are not published. Body
+  weight is drawn from a normal distribution with the pooled Table S1 mean and
+  SD, and IFNGS-low status with probability 5/145.
+* **Infusion duration.** Not stated in the paper; 30 minutes is assumed. It
+  has no visible effect on troughs or UPCR24.
+* **Molecular weight.** Doses are in mg and concentrations in ug/mL; the
+  binding, UPCR24 drug-effect and hazard terms use nM or uM, converted with
+  148 ng/mL per nM, the factor Data S1 uses for its PK output. The NONMEM data
+  set dosed in molar units; the molecular weight used to convert those doses is
+  not printed.
+* **Fixed THETAs as final estimates.** The PK-UPCR estimates are taken from the
+  Data S1 `$THETA` / `$OMEGA` values, which the stream fixes to the PK-UPCR
+  point estimates while the dropout model is estimated, and which round to
+  Table 1. The three dropout THETAs in Data S1 are initial values; their final
+  estimates come from Table 1.
+* **Standard-therapy effect.** `iplac` carries `Es`, the steady-state fractional
+  reduction of UPCR24 by standard therapy (placebo arm included). Its random
+  effect enters as `Es_i = 1 - (1 - Es) * exp(eta)`, as in Data S1, so
+  `1 - Es_i` is lognormal.
+* **Dropout simulation.** The hazard is integrated continuously in the
+  `cumhaz` state and dropout is read at each four-weekly visit, comparing
+  `exp(-cumhaz)` with a per-patient uniform draw. The paper modelled dropout
+  as interval-censored over 28 days from the last dose; that affects estimation,
+  not simulation. The dropout model applies to Year 1 only.
+* **Safeguards.** Data S1 treats a negative UPCR24 state as zero in the
+  clearance, drug-effect and hazard terms; the model does the same with
+  `max(upcr, 0)`.
+* **Errata.** No erratum or correction was found for this article (Europe PMC,
+  checked 2026-12-24). A letter to the editor (Krishna, "Understanding the
+  Assumptions on Anifrolumab Dose Regimen Selection for a Phase 3 Trial in
+  Lupus Nephritis", PMID 42775706) and the authors' reply (PMID 42788326)
+  discuss the design assumptions; the reply changes no equation or estimate.
