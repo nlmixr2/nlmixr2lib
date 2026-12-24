@@ -170,6 +170,7 @@ Level vocabulary per stratifier:
 | ADA status | `ada_pos`, `ada_neg` | entries below (`ADA_POS` = 1 / 0) |
 | regimen | `mono`, `combo` | entries below (`COMBO_<drug>` = 0 / 1) |
 | route | `iv`, `sc`, `im`, `oral`, and every `ROUTE_<X>` covariate as `<x>` | entries below plus covariate-columns.md |
+| IV administration mode | `ivpush`, `ivinf` | entry below (`REGIMEN_IVPUSH` = 1 / 0) |
 | tumour type | every `TUMTP_<X>` covariate as `<x>` (`hcc`, `crc`, `nsclc_squam`, `mcc`, `scchn`, `lymph`, `other`), plus `nsclc_nonsquam` | covariate-columns.md plus the entry below |
 | study or phase | every `STUDY_<X>` covariate as `<x>` (`micp220`, `ames`); paper-local `study<n>` (`study1`, `study101`, `study2b`); pooled phases `phase<n>` (`phase1`, `phase3`, `phase12`, `phase23`) | covariate-columns.md plus `R/conventions.R::stratumLevelPatterns` |
 | population | `hv`, `patient` | entry below (`DIS_HEALTHY` = 1 / 0, or the paper's disease indicator) |
@@ -219,6 +220,13 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Source aliases:** `IV` / `SC` / `IM` / `PO` suffixes (`CcpropSdIv`, `expSdIm`).
 - **Example models:** `FiedlerKelly_2019_fremanezumab.R` (`lvc_iv` / `lvc_sc`, `propSd_Cc_iv` / `propSd_Cc_sc`, `addSd_Cc_sc`), `Wang_2021_pertuzumab.R` (`propSd_Cc_iv` / `propSd_Cc_sc`), `Clegg_2024_cilgavimab.R` and `Clegg_2024_tixagevimab.R` (`expSd_Cc_im` / `expSd_Cc_iv`), `Thoueille_2024_rilpivirine.R` (`propSd_Cc_im`, `addSd_Cc_oral`), `PerezRuixo_2020_esketamine.R` (`lka_oral`), `Kaikousidis_2023_donepezil_combined_mouse.R` (`addSd_Cc_oral` / `addSd_Cc_intranasal`), `Jayachandran_2021_tenofovir.R` (`propSd_Cc_oral` / `propSd_Cc_rectal`).
 - **Notes:** `oral`, not `po`.
+
+### ivpush, ivinf (**intravenous administration-mode stratum levels**)
+- **Type:** stratum-level (IV administration mode)
+- **Role:** Subgroup of a parameter estimated separately for a short intravenous injection (push, `ivpush`, `REGIMEN_IVPUSH` = 1) and for an intravenous infusion (`ivinf`, `REGIMEN_IVPUSH` = 0) of the same drug.
+- **Source aliases:** `injection` / `infusion`; `D1 (injection)` / `D1 (infusion)`.
+- **Example models:** `Chakraborty_2009_daptomycin.R` and `Chakraborty_2009_daptomycin_renal.R` (`ld1_ivpush` / `ld1_ivinf`, `etalvc_ivpush` / `etalvc_ivinf`).
+- **Notes:** Both modes are intravenous, so these are not route levels (`iv`); `ivinf` is not the continuous infusion of `REGIMEN_CONTINF`.
 
 ### nsclc_nonsquam (**non-squamous NSCLC tumour-type stratum level**)
 - **Type:** stratum-level (tumour)

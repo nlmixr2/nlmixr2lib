@@ -2548,6 +2548,8 @@ navbar:
         href: articles/Hall_2017_dapsone.html
       - text: "Daptomycin (Balice 2022)"
         href: articles/Balice_2022_daptomycin.html
+      - text: "Daptomycin (Chakraborty 2009)"
+        href: articles/Chakraborty_2009_daptomycin.html
       - text: "Daptomycin (GarciaMartinez 2022)"
         href: articles/GarciaMartinez_2022_daptomycin.html
       - text: "Daptomycin (Garonzik 2016)"
@@ -2558,6 +2560,8 @@ navbar:
         href: articles/Wu_2024_daptomycin.html
       - text: "Daptomycin (Xu 2017)"
         href: articles/Xu_2017_daptomycin.html
+      - text: "Daptomycin renal (Chakraborty 2009)"
+        href: articles/Chakraborty_2009_daptomycin.html
       - text: "Daratumumab (Luo 2021)"
         href: articles/Luo_2021_daratumumab.html
       - text: "Daratumumab (Xu 2020)"
@@ -11963,6 +11967,7 @@ articles:
   - articles/Chae_2026_teicoplanin
   - articles/Chai_2026_metoprolol
   - articles/Chairat_2016_oseltamivir
+  - articles/Chakraborty_2009_daptomycin
   - articles/Chakraborty_2012_canakinumab
   - articles/Chakravartula_2024_fentanyl_pediatric_respiratory_depression
   - articles/Chala_2023_efavirenz
