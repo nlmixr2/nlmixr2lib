@@ -5492,6 +5492,13 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
 - **Example models:** `Gebreyesus_2024_cefazolin.R` (founding example; estimated at 0.679, which the authors read as the plasma proportion of whole blood)
 - **Notes:** Ratified by the maintainers 2026-11-06 (PMC11881764). Carried bare, like `fdepot`, because it is estimated without between-subject variability on a bounded scale. Distinct from `hct` (a measured haematocrit; a value of 1 - `hct` would be a derived plasma fraction, not an estimate), from `krbc` (a red-cell partition ratio) from the `sf<n>` Kpu scaling factors, whose entry forbids reuse for a generic scaling factor, and from the `f<matrix>` concentration ratios (`circuit` is not a sampled matrix; nothing is measured in it). One factor scales both volume and flow, so the circuit's exchange rate constant out of the circuit (`qcircuit / vcircuit`) does not depend on it; a paper that scales the two separately needs two parameters.
 
+### sc (**canonical hemofilter sieving coefficient**)
+- **Type:** paper-named-param
+- **Role:** Ratio of the drug concentration in the filtrate-dialysate (effluent) to that in plasma entering the filter, a bare fraction. Converts a circuit flow into an extracorporeal clearance when the circuit is carried as a clearance term rather than as structure: `cl_crrt <- RRT_CRRT_EFFLUENT_FLOW / 1000 * sc`.
+- **Source aliases:** `SC`, `sieving coefficient`, `Sd` / `saturation coefficient` (the diffusive analogue in a dialysate stream)
+- **Example models:** `Akashita_2015_biapenem.R` (founding example; continuous hemodiafiltration with a polysulfone membrane, `sc` fixed to the non-compartmental mean 1.00 = AUC_FD / AUC_plasma, Table 2)
+- **Notes:** A measured property of the drug-membrane pair, usually held `fixed()` at a non-compartmental estimate. Distinct from `fu`: a paper that sets the coefficient to the unbound fraction without measuring it (`Nonoshita_2020_doripenem.R`) uses `fu`. Distinct from the structural-circuit parameters above, which resolve transport across the membrane instead of summarising it.
+
 ## Neural-ODE (NODE) network parameters
 
 ### nn_w1_rc_1, nn_w1_rc_2, nn_w1_rc_3, nn_w1_rc_4, nn_w1_rc_5 (**canonical NODE input-to-hidden weights, response-compartment production network**)

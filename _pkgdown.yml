@@ -1216,6 +1216,8 @@ navbar:
         href: articles/Ooi_2023_bevurogant.html
       - text: "Bhma mouse (Benson 2010)"
         href: articles/Benson_2010_bhma_mouse.html
+      - text: "Biapenem (Akashita 2015)"
+        href: articles/Akashita_2015_biapenem.html
       - text: "Biapenem (Chen 2024)"
         href: articles/Chen_2024_biapenem.html
       - text: "Bictegravir (Ekobena 2025)"
@@ -11585,6 +11587,7 @@ articles:
   - articles/AitOudhia_2016_sunitinib
   - articles/AitOudhia_2024_sotatercept
   - articles/AjavonHartmann_2025_apixaban
+  - articles/Akashita_2015_biapenem
   - articles/Akbar_2025_voriconazole
   - articles/Akil_2016_citalopram
   - articles/Aksenov_2018_uricAcid
