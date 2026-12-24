@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Xu 2026 sarilumab PopPK and JIA-ACR30/50/70 and ANC exposure-response ([doi:10.1007/s10928-026-10024-z](https://doi.org/10.1007/s10928-026-10024-z)) -- children with polyarticular-course juvenile idiopathic arthritis and adults with rheumatoid arthritis.
+- Add van den Berg 2026 polymyxin B ([doi:10.1093/jac/dkag097](https://doi.org/10.1093/jac/dkag097)) -- neutropenic mice with Acinetobacter baumannii thigh infection (population PK and eight per-isolate exposure-response models).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
