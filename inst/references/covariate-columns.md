@@ -13339,6 +13339,22 @@ These are deliberately **not** registered under the `DIS_<CONDITION>` family. `D
   - `Darwish_2025b_trofinetide.R` (the 14-study update: `e_diarrhea_f = -0.157`, Darwish 2025b Table 2, a 15.7% reduction in F1 while diarrhea is present).
 - **Notes:** Founding member of the `AE_<EVENT>` family. Carry the flag per dose record when the source models it as time-varying (the Darwish 2025 form) and per subject only when the source collapses it to an ever-experienced flag; state which in the per-model `notes`. Distinct from `DIS_UC`, `DIS_DUOD_ULCER`, and the other gastrointestinal `DIS_*` entries, which denote a pre-existing gastrointestinal disease rather than a treatment-emergent event.
 
+## Ophthalmology: ocular biometry
+
+Anatomic dimensions of the eye measured by optical biometry or ultrasound A-scan. Recorded per eye: the value belongs to the treated (injected or study) eye, and a subject with both eyes in the data set carries one value per eye record. Distinct from the geographic-atrophy lesion descriptors below (`DIS_GA_*`, `DRUSEN_GT20`), which grade disease rather than anatomy, and from `BCVA_ETDRS` (a functional visual-acuity score).
+
+### AXIAL_LENGTH (**canonical for ocular axial length of the treated eye**)
+- **Description:** Axial length of the treated eye, from the anterior corneal surface to the retina along the visual axis, as measured by optical biometry (partial-coherence or swept-source interferometry) or ultrasound A-scan. Continuous; time-fixed per eye in the absence of surgery or progressive myopia. In intravitreal pharmacokinetics it sets the vitreous cavity volume and therefore the initial vitreous concentration of a fixed injected dose.
+- **Units:** mm
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** NULL. Reference values observed: Borkenstein 2026 archetype eyes 20 mm (small hyperopic), 23.5 mm (emmetropic) and 30 mm (large myopic), with a Monte Carlo population AL ~ Normal(23.5, 2.5) mm.
+- **Source aliases:**
+  - `AL` -- Borkenstein 2026 notation in the VIVEX vitreous-volume formula `V = AL^3 (pi/6) [0.76 + 0.012 (AL - 24)]` (V in mm^3, AL in mm); used in `Borkenstein_2026_triamcinolone.R` and `Borkenstein_2026_vancomycin.R`.
+  - `AXL` -- common biometry-report abbreviation; no transformation.
+- **Example models:** `Borkenstein_2026_triamcinolone.R`, `Borkenstein_2026_vancomycin.R` (the vitreous volume `v_vitreous` is computed from `AXIAL_LENGTH` with the VIVEX formula and divided by 1000 to give mL; no estimated covariate effect, the dependence is purely geometric).
+- **Notes:** General scope -- axial length is part of every pre-operative biometry and is the natural size covariate for any ocular-compartment model (vitreous, aqueous, retina). Per-eye semantics: when a model has records for both eyes, carry the axial length of the eye each record belongs to rather than a subject-level mean. Spelled out per the naming ruling for new covariates; the `EYE_` prefix was considered and not adopted, since the per-eye meaning is carried here. Distinct from anterior-chamber depth, lens thickness and corneal diameter, which would each need their own entry. Values outside roughly 18-35 mm are outside the range of human eyes and indicate a unit error (e.g. cm or micrometres).
+
 ## Ophthalmology: geographic atrophy lesion characteristics
 
 Baseline morphology and laterality descriptors of a geographic atrophy (GA) lesion secondary to age-related macular degeneration, as graded on fundus autofluorescence imaging of the study eye. All members are time-fixed per subject and are graded on the study eye; the fellow (non-randomised) eye carries no covariate in the models that use these columns. Distinct from the `TUM*` oncology lesion-burden family (`TUM_SLD`, `TUMSZ`, `NTARGET_GE3`), which describes solid-tumour burden under RECIST, and from `BCVA_ETDRS` (a functional visual-acuity score rather than an anatomic lesion descriptor).
