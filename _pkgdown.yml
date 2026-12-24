@@ -12576,6 +12576,8 @@ navbar:
         href: articles/Chiesa_2020_treosulfan.html
       - text: "Treprostinil (Wu 2022)"
         href: articles/Wu_2022_treprostinil.html
+      - text: "Triamcinolone (Borkenstein 2026)"
+        href: articles/Borkenstein_2026_intravitreal_geometry.html
       - text: "Triapine (Lee 2026)"
         href: articles/Lee_2026_triapine.html
       - text: "Triazolam (Okada 2024)"
@@ -12950,6 +12952,8 @@ navbar:
         href: articles/Back_2019_pediatric_size_maturation.html
       - text: "Vancomycin (Bae 2019)"
         href: articles/Bae_2019_vancomycin.html
+      - text: "Vancomycin (Borkenstein 2026)"
+        href: articles/Borkenstein_2026_intravitreal_geometry.html
       - text: "Vancomycin (Buelga 2005)"
         href: articles/Buelga_2005_vancomycin.html
       - text: "Vancomycin (Capparelli 2001)"
@@ -14099,6 +14103,7 @@ articles:
   - articles/Boone_2025_vinylchloride
   - articles/Bordeau_2022_trastuzumab_bsb
   - articles/Borghardt_2016_olodaterol
+  - articles/Borkenstein_2026_intravitreal_geometry
   - articles/BorsukDeMoor_2018_tigecycline
   - articles/BorsukDeMoor_2020_caspofungin
   - articles/Bosch_2022_liraglutide_qsp

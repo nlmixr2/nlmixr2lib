@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van den Heuvel 2026 oxaliplatin, intravenous and intraperitoneal ePIPAC with saturable albumin binding ([doi:10.1245/s10434-025-18874-6](https://doi.org/10.1245/s10434-025-18874-6)) -- adults with unresectable colorectal peritoneal metastases.
+- Add Borkenstein 2026 intravitreal triamcinolone acetonide and vancomycin ([doi:10.2147/OPTH.S584374](https://doi.org/10.2147/OPTH.S584374)) -- theoretical adult eyes spanning axial lengths 20-30 mm.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
