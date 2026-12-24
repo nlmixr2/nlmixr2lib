@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Goutelle 2025 rifampicin and 25-deacetylrifampicin ([doi:10.1007/s40262-025-01479-3](https://doi.org/10.1007/s40262-025-01479-3)) -- adults with drug-susceptible pulmonary tuberculosis (promotes `IBW` to general scope).
+- Add Krohmer 2025 atorvastatin semi-mechanistic population PK with ritonavir CYP3A4 turnover modulation ([doi:10.1007/s10557-023-07538-w](https://doi.org/10.1007/s10557-023-07538-w)) -- healthy volunteers dosed 10 mg atorvastatin alone and on day 5 of short-course ritonavir (100 mg twice daily).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
