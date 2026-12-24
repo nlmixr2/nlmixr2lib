@@ -5328,12 +5328,16 @@ navbar:
         href: articles/Alshehri_2023_ivermectin.html
       - text: "Ivermectin (Ding 2024)"
         href: articles/Ding_2024_ivermectin.html
+      - text: "Ivermectin (ElTahtawy 2008)"
+        href: articles/ElTahtawy_2008_ivermectin.html
       - text: "Ivermectin (Fimbo 2023)"
         href: articles/Fimbo_2023_ivermectin.html
       - text: "Ivermectin (Gwee 2020)"
         href: articles/Gwee_2020_ivermectin.html
       - text: "Ivermectin estimatedExponents (Gwee 2020)"
         href: articles/Gwee_2020_ivermectin.html
+      - text: "Ivermectin mixture (ElTahtawy 2008)"
+        href: articles/ElTahtawy_2008_ivermectin.html
       - text: "Ivermectin pbpk (Jermain 2020)"
         href: articles/Jermain_2020_ivermectin_pbpk.html
       - text: "Ivosidenib (Jiang 2021)"
@@ -12332,6 +12336,7 @@ articles:
   - articles/Ekhart_2008_carboplatin
   - articles/Ekobena_2025_bictegravir
   - articles/ElKhateeb_2023_tacrolimus
+  - articles/ElTahtawy_2008_ivermectin
   - articles/ElassaissSchaap_2017_pembrolizumab
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke_diabetes

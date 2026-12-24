@@ -1,0 +1,452 @@
+---
+title: "Ivermectin with and without azithromycin (El-Tahtawy 2008)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ivermectin with and without azithromycin (El-Tahtawy 2008)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta, echo = FALSE, results = "asis"}
+for (nm in c("ElTahtawy_2008_ivermectin", "ElTahtawy_2008_ivermectin_mixture")) {
+  ui <- rxode2::rxode(readModelDb(nm))
+  cat("* **", nm, "** -- ", ui$description, "\n\n", sep = "")
+}
+cat("* Citation: ", ui$reference, "\n\n", sep = "")
+```
+
+* Article: <https://doi.org/10.1371/journal.pntd.0000236> (open access,
+  PMC2359853). No supplementary material and no erratum were found
+  (literature check 2026-12-24).
+
+El-Tahtawy et al. reanalysed a phase 1 drug-interaction study (Amsden 2007,
+the paper's reference 5) in which azithromycin had raised mean ivermectin AUC
+and Cmax by 31% and 27% in a noncompartmental analysis. Both arms of the
+crossover were fitted simultaneously in NONMEM V (FOCE with interaction). The
+paper presents two final models, and both are packaged:
+
+* `ElTahtawy_2008_ivermectin` -- the final non-mixture model (Table 1): one
+  population in which azithromycin multiplies ka by 1.42 and relative
+  bioavailability by 1.14.
+* `ElTahtawy_2008_ivermectin_mixture` -- the final mixture model (Table 2),
+  which the authors adopted because the non-mixture etas were not normally
+  distributed. Subpopulation A (55%) shows no change in bioavailability with
+  azithromycin (factor 0.99), subpopulation B (45%) a 37% increase (factor
+  1.37). The mixture improved the objective function by 19.8 points for two
+  extra parameters (Discussion).
+
+# Population
+
+Eighteen healthy Caucasian volunteers (9 male, 9 female; mean (SD) age 39.4
+(10.5) years, weight 78.2 (12.4) kg) received, in random order with 3-week
+washouts, (i) azithromycin 500 mg, (ii) ivermectin 200 ug/kg rounded to the
+nearest 3 mg plus albendazole 400 mg (Baseline Phase) and (iii) all three
+drugs together (Interaction Phase), each with a standardized breakfast. The
+mean (SD) ivermectin dose was 15.5 (2.6) mg. Plasma was sampled predose and
+at 0.5-168 h (19 samples per period) and assayed by LC/MS (range 2.5-1000
+ng/mL). Only the two ivermectin arms were modelled (Methods, "Study Design
+and Data Assembly").
+
+# Source trace
+
+| Quantity | Value (non-mixture / mixture) | Source |
+|---|---|---|
+| Structure: two compartments, first-order absorption and elimination | -- | Results "Model"; Figure 3 |
+| IIV form `P_i = P exp(eta_i)` | -- | Methods Eq. 1 |
+| Residual error `C = C_hat (1 + eps_p) + eps_a`, one set per arm | -- | Methods Eq. 2; Tables 1-2 |
+| Allometry `TVP = theta (WT/70)^allo`, exponents fixed 0.75 (CL, Q) and 1 (Vc, Vp) | -- | Methods Eq. 3 and "Population Pharmacokinetic Model Development" |
+| `lcl` CL/F (L/h) | 11.8 / 12.30 | Table 1 / Table 2 |
+| `lvc` Vc/F (L) | 195 / 190 | Table 1 / Table 2 |
+| `lka` ka (1/h) | 0.24 / 0.24 | Table 1 / Table 2 |
+| `lq` Q/F (L/h) | 18.9 / 19.0 | Table 1 / Table 2 |
+| `lvp` Vp/F (L) | 882 / 841 | Table 1 / Table 2 |
+| `e_conmed_azithromycin_ka` | 1.42 / 1.38 | Table 1 / Table 2 'theta trt effect on Ka' |
+| `e_conmed_azithromycin_fdepot` | 1.14 / -- | Table 1 'theta trt effect on F' |
+| `e_conmed_azithromycin_fdepot_mix1`, `_mix2` | -- / 0.99, 1.37 | Table 2 'theta F1 Subpop A', 'Subpop B' |
+| `p_cohort1` (probability of subpopulation A) | -- / 0.55 | Table 2 'theta mix proportions' |
+| `etalcl`, cov, `etalvc` (variances) | 0.023, -0.011, 0.063 / 0.03721, 0.00508, 0.07728 | Table 1 point estimates / Table 2 %IIV column (see deviations) |
+| `etalfdepot` (variance) | 0.061 / 0.07060 | Table 1 / Table 2 %IIV 26.57 |
+| `propSd` (Baseline Phase) | sqrt(0.099) / sqrt(0.09) | Table 1 / Table 2 'sigma2 Baseline prop' |
+| `propSd_Cc_azithromycin` (Interaction Phase) | sqrt(0.081) / sqrt(0.08) | Table 1 / Table 2 'sigma2 co-admin prop' |
+| Additive residual variances | 0.00 in both arms, omitted | Tables 1-2 |
+
+# Virtual cohort
+
+Two hundred virtual subjects, each dosed in both periods as in the crossover
+(Baseline Phase at 0 h, Interaction Phase 3 weeks later at 504 h). Body
+weight is drawn from a normal distribution with the study's mean and SD and
+redrawn outside 50-110 kg; the dose is 200 ug/kg rounded to the nearest 3 mg.
+
+The random effects are drawn in base R and passed to `rxSolve()` as columns
+of the event data, with `omega = NA`; the mixture subpopulation is likewise
+drawn in base R (probability 0.55 for A) and passed as `mixest`. The
+proportional residual error is added afterwards, also in base R. The
+simulated cohort is therefore identical on every machine and rxode2 version.
+
+```{r cohort}
+set.seed(20080502)
+n_sub <- 200
+draw_wt <- function(n) {
+  wt <- rnorm(n, 78.2, 12.4)
+  bad <- wt < 50 | wt > 110
+  while (any(bad)) {
+    wt[bad] <- rnorm(sum(bad), 78.2, 12.4)
+    bad <- wt < 50 | wt > 110
+  }
+  wt
+}
+cohort <- data.frame(id = seq_len(n_sub), WT = draw_wt(n_sub))
+cohort$dose <- 3 * round(0.2 * cohort$WT / 3)
+
+draw_eta <- function(n, om_clvc, om_f) {
+  z <- matrix(rnorm(2 * n), ncol = 2) %*% chol(om_clvc)
+  data.frame(etalcl = z[, 1], etalvc = z[, 2], etalfdepot = rnorm(n, 0, sqrt(om_f)))
+}
+eta_nonmix <- draw_eta(n_sub, matrix(c(0.023, -0.011, -0.011, 0.063), 2), 0.061)
+eta_mix <- draw_eta(n_sub, matrix(c(0.037210, 0.005084, 0.005084, 0.077284), 2), 0.070596)
+mixest <- ifelse(runif(n_sub) < 0.55, 1L, 2L)
+eps <- rnorm(n_sub * 2 * 19)
+
+summary(cohort$WT)
+summary(cohort$dose)
+table(subpopulation = c("A", "B")[mixest])
+```
+
+```{r events}
+period_start <- c(0, 504)
+obs_tad <- c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 24, 36, 48, 72, 96, 120, 144, 168)
+
+make_events <- function(cohort, etas, mixest = NULL) {
+  ev <- lapply(seq_len(nrow(cohort)), function(i) {
+    dose <- data.frame(
+      id = cohort$id[i], time = period_start, evid = 1L, amt = cohort$dose[i],
+      cmt = "depot", CONMED_AZITHROMYCIN = c(0L, 1L)
+    )
+    obs <- data.frame(
+      id = cohort$id[i], time = rep(period_start, each = length(obs_tad)) + obs_tad,
+      evid = 0L, amt = 0, cmt = "central",
+      CONMED_AZITHROMYCIN = rep(c(0L, 1L), each = length(obs_tad))
+    )
+    out <- rbind(dose, obs)
+    out$WT <- cohort$WT[i]
+    cbind(out, etas[i, , drop = FALSE])
+  })
+  ev <- do.call(rbind, ev)
+  if (!is.null(mixest)) ev$mixest <- mixest[match(ev$id, cohort$id)]
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+ev_nonmix <- make_events(cohort, eta_nonmix)
+ev_mix <- make_events(cohort, eta_mix, mixest)
+```
+
+# Simulation
+
+```{r simulate}
+mod_nonmix <- rxode2::rxode(readModelDb("ElTahtawy_2008_ivermectin"))
+mod_mix <- rxode2::rxode(readModelDb("ElTahtawy_2008_ivermectin_mixture"))
+
+add_ruv <- function(sim, propSd, propSd_az) {
+  sd <- ifelse(sim$CONMED_AZITHROMYCIN == 1, propSd_az, propSd)
+  sim$DV <- sim$Cc * (1 + sd * eps[seq_len(nrow(sim))])
+  sim
+}
+solve_ipred <- function(mod, ev) {
+  as.data.frame(rxSolve(
+    mod, ev,
+    omega = NA, sigma = NA, addlKeepsCov = FALSE,
+    keep = c("WT", "CONMED_AZITHROMYCIN"), returnType = "data.frame"
+  ))
+}
+sim_nonmix <- solve_ipred(mod_nonmix, ev_nonmix) |>
+  add_ruv(sqrt(0.099), sqrt(0.081)) |>
+  mutate(group = "Non-mixture model")
+sim_mix <- solve_ipred(mod_mix, ev_mix) |>
+  add_ruv(sqrt(0.09), sqrt(0.08)) |>
+  mutate(group = ifelse(fdepot_azithromycin < 1.2, "Mixture subpopulation A", "Mixture subpopulation B"))
+
+stopifnot(!anyNA(sim_nonmix$Cc), !anyNA(sim_mix$Cc))
+# The subpopulation pinned by mixest is the one the model used.
+stopifnot(identical(
+  as.integer(tapply(sim_mix$fdepot_azithromycin, sim_mix$id, max) > 1.2) + 1L,
+  mixest
+))
+
+sims <- bind_rows(sim_nonmix, sim_mix) |>
+  mutate(
+    arm = ifelse(CONMED_AZITHROMYCIN == 1, "Interaction (with azithromycin)", "Baseline"),
+    tad = time - period_start[CONMED_AZITHROMYCIN + 1]
+  )
+```
+
+## Figure 6: predictive check of the mixture model
+
+```{r fig6, fig.height = 6}
+sims |>
+  filter(group != "Non-mixture model", tad <= 100) |>
+  group_by(group, arm, tad) |>
+  summarise(
+    lo = quantile(DV, 0.025), med = median(DV), hi = quantile(DV, 0.975),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  facet_grid(group ~ arm) +
+  coord_cartesian(ylim = c(0, 110)) +
+  labs(
+    x = "Time after dose (h)", y = "Ivermectin (ng/mL)",
+    caption = "Replicates Figure 6 of El-Tahtawy 2008: median and 2.5th-97.5th percentiles."
+  )
+```
+
+## Figure 7: simulated Cmax
+
+The Discussion gives the median simulated Cmax of each model, pooled over
+the two arms: 46.0, 34.1 and 40.3 ng/mL for the non-mixture model and
+mixture subpopulations A and B. Simulated Cmax is computed here both from
+the individual predictions (`Cc`) and from the observations with
+proportional residual error added (`DV`), on the study's sampling grid.
+
+```{r fig7-check}
+cmax <- sims |>
+  group_by(group, arm, id) |>
+  summarise(cmax_ipred = max(Cc), cmax_dv = max(DV), .groups = "drop")
+pub_median <- data.frame(
+  group = c("Non-mixture model", "Mixture subpopulation A", "Mixture subpopulation B"),
+  published = c(46.0, 34.1, 40.3)
+)
+cmp_median <- cmax |>
+  group_by(group) |>
+  summarise(ipred = median(cmax_ipred), dv = median(cmax_dv), .groups = "drop") |>
+  left_join(pub_median, by = "group") |>
+  mutate(
+    pct_ipred = 100 * (ipred / published - 1),
+    pct_dv = 100 * (dv / published - 1)
+  )
+cmp_median |>
+  dplyr::rename(
+    "Model / subpopulation" = group, "Published (ng/mL)" = published,
+    "Median Cmax, no residual error" = ipred, "% diff (no residual error)" = pct_ipred,
+    "Median Cmax, with residual error" = dv, "% diff (with residual error)" = pct_dv
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The published non-mixture median is matched by Cmax **with** residual error,
+and the published mixture medians by Cmax **without** it; the other reading
+misses each by about 20%. The per-arm boxes of Figure 7 split the same way
+(non-mixture near 42 and 52 ng/mL; mixture near 31-32 ng/mL at baseline and
+near 50 ng/mL for subpopulation B with azithromycin), so the paper's
+non-mixture simulation included residual error and its mixture simulation
+did not. The check below compares each model on the reading that its
+published simulation used.
+
+```{r fig7-assert}
+matched <- c(
+  cmp_median$pct_dv[cmp_median$group == "Non-mixture model"],
+  cmp_median$pct_ipred[cmp_median$group != "Non-mixture model"]
+)
+# Medians of 200 (non-mixture) or about 100 (per subpopulation) subjects; a
+# mis-transcribed CL, F factor, dose or unit moves them by far more than 10%.
+stopifnot(all(abs(matched) < 10))
+```
+
+```{r fig7, fig.height = 6}
+cmax |>
+  mutate(cmax = ifelse(group == "Non-mixture model", cmax_dv, cmax_ipred)) |>
+  ggplot(aes(cmax, arm, fill = arm)) +
+  geom_boxplot(show.legend = FALSE) +
+  facet_wrap(~group, ncol = 1) +
+  labs(
+    x = "Ivermectin Cmax (ng/mL)", y = NULL,
+    caption = paste(
+      "Replicates the lower panel of Figure 7 of El-Tahtawy 2008",
+      "(non-mixture with residual error, mixture without)."
+    )
+  )
+```
+
+# Typical-value checks
+
+A deterministic typical-value solve (70 kg, 15 mg, all etas zero) checks the
+structural encoding against the closed form `AUC(0-inf) = 1000 F Dose / CL`.
+
+```{r typical}
+typ_events <- function(conmed, mixest = NULL) {
+  tt <- c(0, 0.25, seq(0.5, 24, by = 0.5), seq(25, 2000, by = 5))
+  ev <- rbind(
+    data.frame(id = 1L, time = 0, evid = 1L, amt = 15, cmt = "depot"),
+    data.frame(id = 1L, time = tt, evid = 0L, amt = 0, cmt = "central")
+  )
+  ev$WT <- 70
+  ev$CONMED_AZITHROMYCIN <- conmed
+  ev$etalcl <- 0
+  ev$etalvc <- 0
+  ev$etalfdepot <- 0
+  if (!is.null(mixest)) ev$mixest <- mixest
+  ev
+}
+typ_cases <- list(
+  list("Non-mixture", "Baseline", mod_nonmix, 0L, NULL, 1, 11.8),
+  list("Non-mixture", "Interaction", mod_nonmix, 1L, NULL, 1.14, 11.8),
+  list("Mixture A", "Baseline", mod_mix, 0L, 1L, 1, 12.3),
+  list("Mixture A", "Interaction", mod_mix, 1L, 1L, 0.99, 12.3),
+  list("Mixture B", "Baseline", mod_mix, 0L, 2L, 1, 12.3),
+  list("Mixture B", "Interaction", mod_mix, 1L, 2L, 1.37, 12.3)
+)
+typ <- do.call(rbind, lapply(typ_cases, function(x) {
+  s <- solve_ipred(x[[3]], typ_events(x[[4]], x[[5]]))
+  auc <- sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
+  data.frame(
+    model = x[[1]], arm = x[[2]], cmax = max(s$Cc), tmax = s$time[which.max(s$Cc)],
+    auc_trap = auc, auc_closed = 1000 * x[[6]] * 15 / x[[7]]
+  )
+}))
+typ$pct_diff <- 100 * (typ$auc_trap / typ$auc_closed - 1)
+typ |>
+  dplyr::rename(
+    "Model" = model, "Arm" = arm, "Cmax (ng/mL)" = cmax, "Tmax (h)" = tmax,
+    "AUC trapezoid 0-2000 h" = auc_trap, "1000 F Dose / CL" = auc_closed, "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+# Same parameters on both sides: only trapezoid and truncation error remain.
+stopifnot(all(abs(typ$pct_diff) < 1))
+```
+
+# Noncompartmental analysis
+
+PKNCA on the simulated profiles, by model or subpopulation and by arm
+(time after dose within each period).
+
+```{r pknca}
+nca_conc <- sims |>
+  filter(!is.na(DV)) |>
+  mutate(treatment = paste(group, arm, sep = " / "), conc = pmax(DV, 0)) |>
+  select(id, treatment, group, arm, tad, conc)
+nca_dose <- nca_conc |>
+  distinct(id, treatment, group, arm) |>
+  left_join(cohort[, c("id", "dose")], by = "id") |>
+  mutate(tad = 0)
+
+conc_obj <- PKNCAconc(nca_conc, conc ~ tad | treatment + id)
+dose_obj <- PKNCAdose(nca_dose, dose ~ tad | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_ind <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs")) |>
+  left_join(distinct(nca_conc, treatment, group, arm), by = "treatment")
+```
+
+The Discussion reports observed noncompartmental means for the two
+subpopulations: in the Baseline Phase AUC 1019 (A) and 805 (B) ng.h/mL, Cmax
+52 and 45 ng/mL, Tmax 5.3 and 4.8 h; in the Interaction Phase Cmax 54.3 and
+67.8 ng/mL (printed with the unit ng.h/mL) and Tmax 4.1 and 3.4 h. The
+simulated means are compared with them below.
+
+```{r nca-compare}
+sim_means <- nca_ind |>
+  filter(group != "Non-mixture model") |>
+  mutate(treatment = paste(sub("Mixture subpopulation ", "", group), sub(" .*", "", arm))) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(PPORRES = mean(PPORRES, na.rm = TRUE), .groups = "drop")
+reference <- data.frame(
+  treatment = c("A Baseline", "B Baseline", "A Interaction", "B Interaction"),
+  aucinf.obs = c(1019, 805, NA, NA),
+  cmax = c(52, 45, 54.3, 67.8),
+  tmax = c(5.3, 4.8, 4.1, 3.4)
+)
+tbl <- ncaComparisonTable(
+  sim_means, reference,
+  by = "treatment",
+  units = c(cmax = "ng/mL", aucinf.obs = "ng*h/mL", tmax = "h")
+)
+knitr::kable(tbl)
+```
+
+The flagged rows are expected. The reference values are the observed means
+of about ten subjects (A) and eight subjects (B), while the simulated means
+come from 200 virtual subjects. The mixture model gives both subpopulations
+the same baseline parameters: they differ only in the effect of
+azithromycin. So it cannot reproduce the observed baseline AUC of 1019
+against 805 ng.h/mL, which the authors themselves describe as "similar in
+both subpopulations" (Discussion). The model's first-order absorption also
+gives a later Tmax than was observed with azithromycin in subpopulation B.
+The interaction-to-baseline contrasts that the mixture is built to capture
+are reproduced: Cmax rises by about 10% in A and 50% in B (observed means
+52 to 54.3 and 45 to 67.8 ng/mL).
+
+```{r nca-ratio}
+ratio <- nca_ind |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs")) |>
+  group_by(group, PPTESTCD, arm) |>
+  summarise(m = mean(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  pivot_wider(names_from = arm, values_from = m) |>
+  mutate(ratio = `Interaction (with azithromycin)` / Baseline)
+ratio |>
+  select(group, PPTESTCD, ratio) |>
+  pivot_wider(names_from = PPTESTCD, values_from = ratio) |>
+  dplyr::rename("Model / subpopulation" = group, "AUC ratio" = aucinf.obs, "Cmax ratio" = cmax) |>
+  knitr::kable(digits = 2)
+```
+
+The non-mixture model's interaction-to-baseline ratios are driven by the 1.14
+bioavailability factor and the faster absorption; the observed
+noncompartmental increases were 31% (AUC) and 27% (Cmax) (Results). In the
+mixture model subpopulation A has no change in exposure and subpopulation B a
+37% increase in AUC.
+
+# Assumptions and deviations
+
+* **Treatment-effect forms.** Tables 1 and 2 give the azithromycin effects on
+  ka and F as multiplicative factors ("theta trt effect") without printing
+  the equation. They are encoded as `factor^CONMED_AZITHROMYCIN`, which for a
+  binary indicator equals any multiplicative form. The bioavailability of the
+  Baseline Phase is the reference (fixed at 1): the paper counts no theta for
+  it among the 7 (non-mixture) or 9 (mixture) fixed effects, and Figure 3 and
+  the Discussion describe F as relative to baseline.
+* **Mixture structure.** The mixture model replaces the non-mixture model's
+  single F factor by one factor per subpopulation (Results: the models
+  differ "in only two parameters", the subpopulation bioavailability
+  difference and the mixing proportion). The F of subpopulation A is 0.99 in
+  Table 2 and 0.97 in the Discussion; the table value is used.
+* **IIV on F** applies in both periods with the same eta (no inter-occasion
+  variability is reported).
+* **Table 2 variances.** The point estimates are printed to two decimals
+  (0.04, 0.01, 0.08, 0.07). The values used are recovered from the %IIV
+  column (`100 sqrt(omega^2)`) and round to the printed ones. In that column
+  the entries of 'Cov CL, Vc' (27.80) and 'omegaVc' (7.13) are transposed:
+  read as printed, the covariance would be 0.077 against a printed 0.01, and
+  the %RSE column (SEE 0.08 / 1605.11% = 0.0050 for the covariance; 0.12 /
+  158.91% = 0.076 for omegaVc) confirms the transposition. The covariance
+  sign is taken from the printed +0.01.
+* **Additive residual error.** Both arms report additive variances of 0.00
+  (no standard error); the additive term is omitted.
+* **Arm-specific residual error.** The proportional residual SD of the
+  Interaction Phase is `propSd_Cc_azithromycin`; there is no registered
+  stratum level for a comedication arm.
+* **Published simulations.** The paper's simulated Cmax medians (46.0 ng/mL
+  for the non-mixture model; 34.1 and 40.3 ng/mL for mixture subpopulations
+  A and B) are reproduced only when the non-mixture simulation includes the
+  proportional residual error and the mixture simulation does not. The paper
+  does not say this; the comparison above uses those readings and the
+  parameters are encoded as printed.
+* **Virtual cohort.** Body weight is normal with the study's mean and SD and
+  restricted to 50-110 kg (the range is not reported). The crossover is
+  simulated within subject, with the Interaction Phase dose 504 h (3 weeks)
+  after the baseline dose; the carry-over concentration at that time is
+  about 0.15 ng/mL.
+* **Food.** All doses in the study were given with a standardized breakfast;
+  the parameters describe fed administration.
