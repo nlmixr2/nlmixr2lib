@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Prebonnaud 2025 linezolid hollow-fiber infection model ([doi:10.1128/spectrum.00051-25](https://doi.org/10.1128/spectrum.00051-25)) -- in vitro three-compartment catenary PK model (central reservoir, cartridge intracapillary space, and extracapillary space) reproducing ICU plasma and CSF exposures.
+- Add Aziz 2025 eGFR disease progression in type 2 diabetes ([doi:10.1111/1753-0407.70104](https://doi.org/10.1111/1753-0407.70104)) -- Malaysian adults with type 2 diabetes, with and without diabetic nephropathy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
