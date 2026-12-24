@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Rhodehouse 2026 SIV viral and proviral decay (11 joint controller / non-controller biphasic-decay models of plasma SIV RNA and cell-associated SIV DNA in blood and lymph node) ([doi:10.1084/jem.20251172](https://doi.org/10.1084/jem.20251172)) -- SIVmac239-deltaGY-infected pig-tailed macaques (registers the covariates `VIRAL_NONCONTROLLER` / `T_ART_INIT` and the output `proviral_dna`).
+- Add Li 2025 subcutaneous protein C concentrate ([doi:10.1055/a-2731-5372](https://doi.org/10.1055/a-2731-5372)) -- neonates to adults with severe congenital protein C deficiency.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
