@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ekstrand 2026 trimethoprim, sulfadiazine and sulfamethoxazole ([doi:10.1186/s12917-026-05604-7](https://doi.org/10.1186/s12917-026-05604-7)) -- healthy Beagle dogs.
+- Add Benitez-Cano 2026 ceftolozane/tazobactam and ceftazidime/avibactam plasma and ELF PK ([doi:10.1186/s13054-026-06075-w](https://doi.org/10.1186/s13054-026-06075-w)) -- critically ill adults with nosocomial pneumonia.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
