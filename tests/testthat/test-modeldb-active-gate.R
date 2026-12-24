@@ -182,7 +182,9 @@ activeGateStateResponse <- function(pieces, gate) {
     tail <- dat[nrow(dat), , drop = FALSE]
     tail$time <- max(dat$time) + 1
     tail$evid <- 2L
-    if ("dvid" %in% names(tail)) tail$dvid <- NA_integer_
+    if ("dvid" %in% names(tail)) {
+      tail$dvid <- NA_integer_
+    }
     for (g in groups) {
       dat[[g]] <- 1L
       tail[[g]] <- 2L
