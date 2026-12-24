@@ -3369,7 +3369,14 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Viral load PD output (virology).
 - **Source aliases:** none.
-- **Example models:** `Koloskoff_2025_ganciclovir.R`.
+- **Example models:** `Koloskoff_2025_ganciclovir.R`, `Rhodehouse_2026_SIV_plasma_viralload.R` (linear-scale plasma SIV RNA, copies/mL, as the algebraic output of a biphasic decay model; paired with `proviral_dna` for the cell-associated DNA endpoints of the same study).
+
+### proviral_dna (**canonical cell-associated viral DNA output**)
+- **Type:** compartment
+- **Role:** Cell-associated viral DNA PD output (virology), on the linear scale. Covers both integrated provirus and unintegrated episomal 2-long-terminal-repeat (2LTR) circles: intact proviruses, hypermutated proviruses, and total / env+ / env- 2LTR circles are all reported as copies per 10^6 CD4+ T cells and share this name. The name is deliberately inclusive of 2LTR circles, which are unintegrated DNA rather than true provirus, because the SIV/HIV reservoir assays (IPDA, HPDA, env-2LTRc) quantify them on the same per-cell basis and the decay models treat them identically.
+- **Source aliases:** none.
+- **Example models:** `Rhodehouse_2026_SIV_blood_intact.R`, `Rhodehouse_2026_SIV_blood_hypermutated.R`, `Rhodehouse_2026_SIV_blood_2ltrtotal.R`, `Rhodehouse_2026_SIV_blood_2ltrenvpos.R`, `Rhodehouse_2026_SIV_blood_2ltrenvneg.R`, and their five lymph-node siblings (`Rhodehouse_2026_SIV_ln_*`); each names its specific analyte and species in `compartmentData$proviral_dna$analyte`.
+- **Notes:** Linear scale, paired with `viral_load` (also linear) so a study that reports plasma RNA alongside cell-associated DNA uses the two matched names; the DNA fits were done on the log10 scale (`Y0` is log10 copies/10^6 CD4+ T cells) but output here as the linear quantity, matching the published decay equations and the Figure 2-3 y-axes. Because the exact analyte differs per model (intact provirus vs hypermutant vs the three 2LTR species) and the tissue differs (peripheral blood vs lymph node), the discriminating detail lives in each model's `compartmentData$proviral_dna$analyte` and `$specimen`, not in the shared canonical name. Distinct from `viral_load` (free virion RNA in plasma) and from `log10_viral_load` / `d_viral_load` (log-scale and change-from-baseline RNA outputs). Not an ODE state in the founding models -- they are algebraic in `time` -- so a model using it needs a `compartmentData` entry only to document the analyte, not a `d/dt()`.
 
 ### d_viral_load (**canonical change-from-baseline log viral-load PD output**)
 - **Type:** compartment

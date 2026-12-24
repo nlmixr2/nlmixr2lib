@@ -1,0 +1,305 @@
+---
+title: "SIV viral and proviral decay (Rhodehouse 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SIV viral and proviral decay (Rhodehouse 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Rhodehouse_2026_SIV_plasma_viralload")()$reference`
+* Article: [J Exp Med 2026;223(2):e20251172](https://doi.org/10.1084/jem.20251172)
+  (open access, PMC12679998). Parameter estimates are in Supplementary Tables S1
+  (group fits) and S2 (individual fits).
+
+Rhodehouse et al. followed 9 pig-tailed macaques (*Macaca nemestrina*) infected
+intravenously with barcoded SIVmac239-deltaGY. Six animals spontaneously
+controlled viremia (deltaGY-controllers); three did not (deltaGY-non-controllers) and
+began subcutaneous antiretroviral therapy (ART: tenofovir + emtricitabine +
+dolutegravir) at week 16 after infection. The authors used nonlinear
+mixed-effects modelling (Monolix 2024R1) to describe the decay of plasma SIV RNA
+and of five cell-associated SIV DNA species in two tissues (peripheral blood and
+peripheral lymph nodes).
+
+The two phenotypes were fitted **jointly** with a controller/non-controller
+covariate. Each endpoint x tissue combination is one model in nlmixr2lib
+(11 models), all switched internally by the covariate `VIRAL_NONCONTROLLER` and
+sharing the therapy-initiation time switch `T_ART_INIT`:
+
+| Endpoint | Peripheral blood / plasma | Peripheral lymph node |
+|---|---|---|
+| Plasma SIV RNA (viral load) | `Rhodehouse_2026_SIV_plasma_viralload` | - (not measured) |
+| Intact proviruses (IPDA) | `Rhodehouse_2026_SIV_blood_intact` | `Rhodehouse_2026_SIV_ln_intact` |
+| Hypermutated proviruses (HPDA) | `Rhodehouse_2026_SIV_blood_hypermutated` | `Rhodehouse_2026_SIV_ln_hypermutated` |
+| Total 2LTR circles | `Rhodehouse_2026_SIV_blood_2ltrtotal` | `Rhodehouse_2026_SIV_ln_2ltrtotal` |
+| env+ 2LTR circles | `Rhodehouse_2026_SIV_blood_2ltrenvpos` | `Rhodehouse_2026_SIV_ln_2ltrenvpos` |
+| env- 2LTR circles | `Rhodehouse_2026_SIV_blood_2ltrenvneg` | `Rhodehouse_2026_SIV_ln_2ltrenvneg` |
+
+## Decay equations
+
+For deltaGY-controllers the decay from the acute peak is biphasic (Equation 1):
+
+$$Y(t) = Y_0 \left( A\, e^{a_1 t} + (1-A)\, e^{a_2 t} \right)$$
+
+For deltaGY-non-controllers the decay is single-exponential until ART initiation at
+$t_T$ and biphasic thereafter (Equation 2):
+
+$$Y(t) = \begin{cases}
+Y_0\, e^{a_3 t} & t < t_T \\
+Y_0\, e^{a_3 t_T}\left( B\, e^{b_1 (t-t_T)} + (1-B)\, e^{b_2 (t-t_T)} \right) & t \ge t_T
+\end{cases}$$
+
+The best-supported structure (model 4) fits $a_1 \ne a_3 \ne b_1$ with the
+long-term second phase shared between the groups, $a_2 = b_2$. The models encode
+this by using one shared second-phase rate for both the controller second phase
+and the non-controller post-ART second phase.
+
+```{r model-names}
+blood_dna <- c("intact", "hypermutated", "2ltrtotal", "2ltrenvpos", "2ltrenvneg")
+ln_dna <- blood_dna
+names_blood <- paste0("Rhodehouse_2026_SIV_blood_", blood_dna)
+names_ln <- paste0("Rhodehouse_2026_SIV_ln_", ln_dna)
+all_names <- c("Rhodehouse_2026_SIV_plasma_viralload", names_blood, names_ln)
+uis <- lapply(setNames(all_names, all_names), function(nm) rxode2::rxode(readModelDb(nm)))
+```
+
+# Population
+
+```{r population}
+str(readModelDb("Rhodehouse_2026_SIV_plasma_viralload")()$population[
+  c("species", "n_subjects", "n_controllers", "n_noncontrollers", "age_range", "disease_state")
+])
+```
+
+Model time zero is the day of peak plasma viral load for the blood/plasma models
+and the day of infection for the lymph-node models (the two tissues were sampled
+on different clocks in the source). ART begins at week 16 after infection, which
+is `T_ART_INIT` = 95 days after peak for the blood models and 112 days after
+infection for the lymph-node models. These defaults are per-animal covariates, so
+the published individual peak-to-ART times (range 91-98 days in blood) can be
+supplied if desired.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its Table S1 (or, for the
+truncated fractions, Table S2) source. The equations map to the model as:
+
+| Model element | Source |
+|---|---|
+| Controller biphasic decay `Yctrl = base_ctrl * (A*exp(a1*time) + (1-A)*exp(a2b2*time))` | Equation 1 |
+| Non-controller pre-ART `base_nonctrl * exp(a3*time)` for `time < T_ART_INIT` | Equation 2 (first branch) |
+| Non-controller post-ART `base_nonctrl * exp(a3*tT) * (B*exp(b1*(time-tT)) + (1-B)*exp(a2b2*(time-tT)))` | Equation 2 (second branch) |
+| Shared second phase `a2 = b2` | Model 4 (Modeling of decay processes) |
+| Typical values (Y0, A, B, a1, a3, b1, a2=b2) | Table S1 group fits |
+| First-phase fractions where Table S1 truncated to 0.99 | Table S2 individual logit-means |
+| IIV (log-normal / logit-normal) and residual error | Modeling of decay processes (magnitudes not reported; `fixed(0)`) |
+
+The packaged parameters, read back from the model objects:
+
+```{r param-table}
+param_row <- function(nm) {
+  th <- uis[[nm]]$theta
+  getp <- function(p) if (p %in% names(th)) unname(th[[p]]) else NA_real_
+  tibble(
+    model = sub("Rhodehouse_2026_SIV_", "", nm),
+    Y0_ctrl = 10^getp("y0log10_ctrl"),
+    Y0_nonctrl = 10^getp("y0log10_nonctrl"),
+    A = plogis(getp("lA")),
+    B = plogis(getp("lB")),
+    a1 = -exp(getp("la1")),
+    a3 = -exp(getp("la3")),
+    b1 = -exp(getp("lb1")),
+    a2b2 = -exp(getp("la2b2"))
+  )
+}
+params <- bind_rows(lapply(all_names, param_row))
+knitr::kable(params, digits = 6)
+```
+
+# Figure replication: population decay curves
+
+Typical-value (population) profiles reproduce the population best-fit curves of
+Figures 2 (plasma viral load) and 3 (intact proviruses, blood and lymph node);
+the other DNA species follow Table S1 / Figure legends. All random effects are
+zero (`fixed(0)`), so a single deterministic solve per phenotype is the typical
+curve.
+
+```{r simulate}
+solve_one <- function(nm, nc, tart, tmax = 450) {
+  ui <- uis[[nm]]
+  ev <- as.data.frame(rxode2::et(seq(0, tmax, by = 1)))
+  ev$VIRAL_NONCONTROLLER <- nc
+  ev$T_ART_INIT <- tart
+  ev$id <- 1
+  s <- rxode2::rxSolve(ui, ev, returnType = "data.frame")
+  out <- if ("viral_load" %in% names(s)) "viral_load" else "proviral_dna"
+  tibble(
+    model = sub("Rhodehouse_2026_SIV_", "", nm),
+    time = s$time,
+    y = s[[out]],
+    phenotype = ifelse(nc == 1, "non-controller", "controller")
+  )
+}
+
+tart_of <- function(nm) if (grepl("_ln_", nm)) 112 else 95
+curves <- bind_rows(lapply(all_names, function(nm) {
+  bind_rows(solve_one(nm, 0, tart_of(nm)), solve_one(nm, 1, tart_of(nm)))
+}))
+
+ggplot(curves, aes(time, y, colour = phenotype)) +
+  geom_line() +
+  scale_y_log10() +
+  facet_wrap(~model, scales = "free_y") +
+  labs(
+    x = "Days since peak viral load (blood) or infection (lymph node)",
+    y = "Viral load (copies/mL) or SIV DNA (copies / 1e6 CD4+ T cells)",
+    colour = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+# Known-answer check: half-lives reproduce Table S1
+
+Every reported phase half-life is $t_{1/2} = \ln 2 / |\text{rate}|$ of a rate the
+model encodes, so recomputing $t_{1/2}$ from the packaged `ini()` values and
+comparing against Table S1 tests the transcription of every rate constant at
+once. This is a model-against-its-own-closed-form check, so a tight tolerance is
+appropriate.
+
+```{r half-life-check}
+ln2 <- log(2)
+rates <- params |>
+  transmute(
+    model,
+    ctrl_1st = ln2 / abs(a1),
+    ctrl_2nd = ln2 / abs(a2b2),
+    nonctrl_preART = ln2 / abs(a3),
+    nonctrl_postART_1st = ln2 / abs(b1),
+    nonctrl_2nd = ln2 / abs(a2b2)
+  )
+
+# Table S1 reported half-lives (days). NA where Table S1 gave "not identified".
+reported <- tibble::tribble(
+  ~model,            ~ctrl_1st, ~ctrl_2nd, ~nonctrl_preART, ~nonctrl_postART_1st, ~nonctrl_2nd,
+  "plasma_viralload",     4,        80,        17,            1,                 80,
+  "blood_intact",        20.4,     105,        26.7,         12.2,              105,
+  "blood_hypermutated",  21.0,    1100,        46.2,          365,             1100,
+  "blood_2ltrtotal",     26.7,     148,        63.0,          0.1,              148,
+  "blood_2ltrenvpos",    24.8,     128,        70.7,          0.7,              128,
+  "blood_2ltrenvneg",    34.7,     289,       124,            0.4,              289,
+  "ln_intact",           18.2,     182,       924,           11.4,              182,
+  "ln_hypermutated",      3.9,    2166,      1612,          144,               2166,
+  "ln_2ltrtotal",        57.8,    2166,      2039,           49.5,             2166,
+  "ln_2ltrenvpos",       57.8,    6301,      2039,           46.2,             6301,
+  "ln_2ltrenvneg",       31.5,   22000,      2888,           46.2,            22000
+)
+```
+
+`ln_2ltrenvpos` controller first-phase half-life is compared against **57.8**,
+not the **5.8** printed in Table S1: the printed value is a transcription typo
+(a dropped digit). The model encodes $a_1 = -0.012\,\text{day}^{-1}$, which is the
+rate the Table S1 confidence interval [3.0, 114] days brackets ($\ln 2 / 0.23 =
+3.0$, $\ln 2 / 0.0061 = 114$) and the same rate as its sibling
+`ln_2ltrtotal` controller phase (57.8 days). See Assumptions and deviations.
+
+```{r half-life-compare}
+comp <- rates |>
+  pivot_longer(-model, names_to = "phase", values_to = "model_t12") |>
+  left_join(
+    reported |> pivot_longer(-model, names_to = "phase", values_to = "reported_t12"),
+    by = c("model", "phase")
+  ) |>
+  mutate(
+    rel_diff_pct = 100 * abs(model_t12 - reported_t12) / reported_t12,
+    abs_diff = abs(model_t12 - reported_t12)
+  )
+knitr::kable(
+  comp |> filter(phase %in% c("ctrl_1st", "ctrl_2nd", "nonctrl_postART_1st")),
+  digits = 2
+)
+
+# Strict, rounding-aware gate: each recomputed half-life reproduces Table S1 to
+# within 3%, or to within 0.05 day for the fast post-ART phases Table S1 printed
+# to a single decimal (where 0.139 vs 0.1 is a 39% relative but 0.04-day
+# absolute difference). A genuine transcription error (a dropped or wrong digit
+# moves a rate ~10x) fails both tolerances.
+stopifnot(all(comp$rel_diff_pct < 3 | comp$abs_diff < 0.05))
+```
+
+# Known-answer check: Figure 2 C/D second-phase viral load
+
+The Table S1 first-phase fractions for plasma viral load are printed as
+0.99 [0.99, 0.99]; carried literally, they overpredict the Figure 2 C/D
+second-phase curves by roughly 500x (controllers) and 33x (non-controllers).
+The models instead use the Table S2 individual logit-means (A = 0.999977,
+B = 0.999694), which reproduce the published second-phase curves. At day 400 the
+controller population curve is ~0.65 copies/mL and the non-controller curve is
+~1.39 copies/mL:
+
+```{r knee-check}
+vl <- curves |> filter(model == "plasma_viralload", time == 400)
+knee <- vl |> select(phenotype, y)
+knitr::kable(knee, digits = 3)
+ctrl400 <- knee$y[knee$phenotype == "controller"]
+nc400 <- knee$y[knee$phenotype == "non-controller"]
+stopifnot(
+  abs(ctrl400 - 0.646) < 0.02,
+  abs(nc400 - 1.390) < 0.03,
+  # literal Table S1 0.99 would land near 281 and 45 copies/mL; confirm we are
+  # not in that regime
+  ctrl400 < 5,
+  nc400 < 5
+)
+```
+
+# Assumptions and deviations
+
+* **Table S1 truncated first-phase fractions (A, B).** Table S1 rounds several
+  first-phase fractions to two decimals (0.99), which for the plasma viral load
+  collapses the fraction that governs the second-phase amplitude and shifts the
+  Figure 2 C/D second phase by orders of magnitude. Where Table S1 truncated a
+  fraction to 0.99 **and** the truncation materially changes the curve, the
+  model uses the Table S2 individual-fit logit-mean instead: plasma viral load
+  A = 0.999977 and B = 0.999694, and lymph-node hypermutated-provirus
+  B = 0.99998. All other fractions are the Table S1 group values. The blood
+  hypermutated non-controller fraction B is kept at the Table S1 value 0.99 (its
+  second phase is minor), as is the lymph-node hypermutated controller A = 0.99.
+* **Table S1 half-life typo (`ln_2ltrenvpos`).** The controller first-phase
+  half-life is printed as 5.8 days but its confidence interval [3.0, 114] days
+  and its first-phase rate -0.012/day both correspond to 57.8 days (and match
+  the sibling total-2LTR controller phase). The model encodes the rate -0.012/day
+  (57.8-day half-life); the printed 5.8 is treated as a dropped-digit misprint.
+* **IIV and residual error.** The paper fitted log-normal / logit-normal
+  between-animal random effects and a residual error but reported neither the
+  variances nor the residual magnitude. Following the library convention for
+  unreported variability, all etas and the additive residual SD are carried as
+  `fixed(0)`, so the models reproduce typical (population) trajectories only.
+* **Linear output on a log-fitted model.** The decay models were fitted on the
+  log10 scale (Y0 is reported as log10). The packaged models output the linear
+  quantity (`viral_load` in copies/mL, `proviral_dna` in copies per 1e6 CD4+ T
+  cells) to match Equations 1-2 and the Figure 2-3 axes.
+* **2LTR circles under `proviral_dna`.** 2LTR circles are unintegrated episomal
+  viral DNA, not integrated provirus, but the SIV assays (IPDA, HPDA, env-2LTRc)
+  quantify intact proviruses, hypermutated proviruses and the three 2LTR species
+  on the same per-cell basis, and the decay models treat them identically. They
+  therefore share the `proviral_dna` output; each model names its specific
+  analyte in `compartmentData$proviral_dna$analyte`.
+* **No drug PK.** Antiretroviral therapy enters only as the time switch
+  `T_ART_INIT`; no tenofovir / emtricitabine / dolutegravir pharmacokinetics are
+  modelled.
+* **Model time origin differs by tissue.** Blood/plasma models use days since
+  peak plasma viral load; lymph-node models use days since infection. The
+  `T_ART_INIT` default (95 vs 112 days) follows the same clock.
+```

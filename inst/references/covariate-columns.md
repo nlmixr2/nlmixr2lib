@@ -13763,6 +13763,28 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
 - **Example models:** `Archary_2019_abacavir.R` (multiplicative additive shift on bioavailability F: `f(depot) <- (1 + e_earlyart_f * EARLY_ART) * exp(etalfdepot)` with `e_earlyart_f = 0.31`; the early-arm IIV on F is 21.4%, the delayed-arm IIV on F is fixed at 0 in the source -- see model-file vignette Errata).
 - **Notes:** Specific scope because the early/delayed cutoff (14 days from admission) and the underlying nutritional-rehabilitation context are tied to the MATCH-trial design; future studies that test a similar early-vs-delayed contrast with a different time cutoff or non-nutritional context should register a new canonical (e.g., `EARLY_ART_28D`). Distinct from `TRT_PHASE` (which gates active-vs-baseline study-phase contributions on a per-record basis) and from `DAY14` (which is a within-subject time-since-treatment-initiation landmark, not an enrolment arm).
 
+### VIRAL_NONCONTROLLER (**canonical for spontaneous-viral-controller vs non-controller phenotype indicator**)
+- **Description:** 1 = a viral non-controller, i.e. a subject who does not spontaneously suppress chronic viral replication and is placed on antiretroviral therapy; 0 = a spontaneous viral controller (elite / natural controller) who suppresses viremia without therapy. Time-fixed per subject (one phenotype per subject, established during the acute-to-chronic transition). Used to switch a joint viral / proviral decay model between the controller branch (decay from peak viremia) and the non-controller branch (pre-therapy decay followed by on-therapy decay), typically as `(1 - VIRAL_NONCONTROLLER)` on the controller term and `VIRAL_NONCONTROLLER` on the non-controller term.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (spontaneous viral controller).
+- **Source aliases:**
+  - `Phenotype` -- Rhodehouse 2026 Table 1 (`Controller` = 0, `Non-controller` = 1); the phenotype is defined by plasma SIV RNA still above 10,000 copies/mL at 16 wk after infection.
+- **Example models:** `Rhodehouse_2026_SIV_plasma_viralload.R` and its 10 sibling proviral / 2LTR decay models (joint controller + non-controller biphasic-decay fits of SIVmac239-deltaGY in pig-tailed macaques; the covariate selects Eq. 1 for controllers and Eq. 2 for non-controllers).
+- **Notes:** General scope: the controller / non-controller dichotomy recurs across HIV-1 and SIV reservoir studies and is not tied to one trial. The register already carries an ART-timing arm indicator (`EARLY_ART`) and a Schnider-TCI closed-loop `controller` term in another context; `VIRAL_NONCONTROLLER` is named in full, and positively on the non-controller level, to avoid a bare `CONTROLLER` colliding with either. Distinct from `HIV_POS` (an infection-status comorbidity flag) and from `EARLY_ART` (an early-vs-delayed randomization arm among already-treated subjects). The companion time-of-therapy covariate is `T_ART_INIT`.
+
+### T_ART_INIT (**canonical for the time of antiretroviral-therapy initiation on the model time axis**)
+- **Description:** Time at which antiretroviral therapy begins, relative to model time zero (not a duration since therapy). In the founding model, model time zero is peak plasma viral load, so the value is days from peak to therapy start. Time-fixed per subject. Used to switch a non-controller decay model from its pre-therapy single-exponential phase to its on-therapy biphasic phase as `time >= T_ART_INIT`, with the second phase evaluated on the shifted clock `time - T_ART_INIT`. Member of the auto-approved `T_<event>` family.
+- **Units:** day
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- for a subject who never starts therapy (e.g. a spontaneous controller) the value is irrelevant because the on-therapy branch is gated off by `VIRAL_NONCONTROLLER`; supply a finite placeholder (the cohort default) rather than a missing value so the gated term does not propagate NA. Reference values observed: 95 d after peak viremia in the Rhodehouse 2026 blood/plasma models (therapy at 16 wk post-infection, peak near day 17; individual range 91-98 d), and 112 d (16 wk) in the lymph-node models whose clock is days post-infection.
+- **Source aliases:**
+  - `ART initiation at week 16` -- Rhodehouse 2026 Materials and methods and Eq. 2 time switch `t_T`.
+- **Example models:** `Rhodehouse_2026_SIV_plasma_viralload.R` and its 10 sibling proviral / 2LTR decay models (`t_T` in Eq. 2, the switch from pre-therapy to on-therapy decay for non-controllers).
+- **Notes:** General scope. A time OF an event on the model axis, like `T_SURG_START`, not a time SINCE an event (contrast the dialysis-vintage `T_HEMODIAL_INIT`). Paired with `VIRAL_NONCONTROLLER`, which gates whether the switch is used at all. The model-time origin differs by tissue in the founding study (peak viremia for blood, infection for lymph nodes), so the covariate carries whatever origin the model declares in `units$time`; document it there.
+
 ### BCG_MAINT (**canonical for BCG-maintenance treatment indicator in non-muscle invasive bladder cancer**)
 - **Description:** 1 = the subject received intravesical Bacillus Calmette-Guerin (BCG) MAINTENANCE therapy after the BCG induction course, 0 = BCG induction only (no maintenance). Time-fixed per subject; in a randomized trial it is the treatment-arm assignment. Describes the content of the BCG regimen, so it applies to any non-muscle invasive bladder cancer model whose arms differ by BCG maintenance, regardless of the trial.
 - **Units:** (binary)
