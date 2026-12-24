@@ -1,0 +1,496 @@
+---
+title: "Lamivudine (Costa 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lamivudine (Costa 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Costa_2026_lamivudine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Costa_2026_lamivudine"))$description`
+* Article: <https://doi.org/10.1128/aac.00701-26> (open access; PMC13826007)
+* Supplement: Supplementary Methods, Table S1 and the final NONMEM control
+  stream (`aac.00701-26-s0001.docx`), available from the article page.
+
+Costa 2026 refits the earlier paediatric lamivudine population PK model
+(five studies, 210 children aged 4 months to 19 years; packaged here as
+`Chandasana_2024b_lamivudine`) to a pooled dataset that adds IMPAACT 2019
+(ABC/DTG/3TC fixed-dose combination in children) and PETITE (term
+HIV-exposed neonates). The structure is retained -- one compartment,
+first-order absorption with a lag, linear elimination, formulation-specific
+absolute bioavailability, IIV and IOV on CL, V and Ka -- and two changes are
+made: a sigmoid maturation function of postmenstrual age on CL, and
+estimated (rather than fixed) allometric weight exponents.
+
+# Population
+
+The pooled dataset contains 289 participants and 3,786 plasma concentrations
+from seven studies (Costa 2026 Table 2): ARROW (n = 69), PENTA13 (19), PENTA15
+(17), NUCA2002 (65), NUCA2005 (40), IMPAACT 2019 (55) and PETITE (24). Age
+ranged from 0.0137 years (about 5 days) to 19.1 years (median 5.42) and body
+weight from 2.27 to 65.7 kg (median 17.2); 49.1% were female. The 24 PETITE
+participants were term neonates (median 3.13 kg, range 2.27-4.00; median age
+9 days, range 5-14 days at the first PK visit) who received 15 mg lamivudine
+as the generic ABC-3TC dispersible tablet. Formulations were oral solution
+(51.2% of participants), tablets / capsules / dispersible tablets (48.4%) and,
+in NUCA2002, 1-h intravenous infusions (Table S1).
+
+```{r population}
+str(readModelDb("Costa_2026_lamivudine")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. Table 3 of
+Costa 2026 is the source of all estimates; the equations come from the
+Supplementary Methods and the final NONMEM control stream in the supplement.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL at 18.2 kg, mature) | log(8.90) L/h | Table 3 |
+| `lvc` (V at 18.2 kg) | log(23.0) L | Table 3 |
+| `lka` | log(1.60) 1/h | Table 3 |
+| `ltlag` | log(0.290) h | Table 3 (ALAG) |
+| `lfdepot` (tablet / capsule / DT) | log(0.642) | Table 3 'F, FCT or DT' |
+| `lfdepot_sol` (oral solution) | log(0.493) | Table 3 'F, solution' |
+| `e_wt_cl` | 0.701 | Table 3 'WT effect on CL (exponent)' |
+| `e_wt_vc` | 0.818 | Table 3 'WT effect on V (exponent)' |
+| `ltm50_cl` | log(51.4) weeks | Table 3 TM50 |
+| `lhill_cl` | log(4.81) | Table 3 Hill |
+| `etalcl`, `etalvc`, `etalka` | 0.0771, 0.0983, 0.609 | Table 3 IIV (variances) |
+| `etaiov_cl_1..3`, `etaiov_ka_1..3`, `etaiov_vc_1..3` | 0.0634, 0.284, 0.0351 | Table 3 IOV (variances); control stream `$OMEGA BLOCK(1) SAME` |
+| `addSd` | 0.0563 mg/L | Table 3 'Additive error (mg/L)' |
+| `propSd` | 0.278 | Table 3 'Proportional error' |
+| `cl = CL * (WT/18.2)^0.701 * FMAT` | n/a | Supplementary Methods; control stream `TVCL = THETA(1)*CLW*FMAT` |
+| `vc = V * (WT/18.2)^0.818` | n/a | Supplementary Methods; control stream `TVV = THETA(2)*VWT` |
+| `FMAT = PMA^Hill / (PMA^Hill + TM50^Hill)`, `PMA = AGE*52 + 40` | n/a | Supplementary Methods; control stream `$PK` |
+| `f(depot)` by formulation; IV into `central` with F = 1 | n/a | Supplementary Methods; control stream `F1 = (1-FORM)*FSOL + FTAB*FORM`, `IF (ROUTE.EQ.0) F1 = 1` |
+| `alag(depot)` | n/a | control stream `ALAG1 = THETA(4)` (ADVAN2: compartment 1 is the depot) |
+| `Cc ~ add(addSd) + prop(propSd) + combined2()` | n/a | control stream `W = SQRT(THETA(12)**2 + (IPRED*THETA(5))**2)`, `$SIGMA 1 FIX` |
+
+```{r model}
+mod <- readModelDb("Costa_2026_lamivudine")
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+# Maturation of clearance
+
+Postmenstrual age is computed from postnatal age as `AGE * 52 + 40` weeks, so
+every participant is treated as born at term. With TM50 = 51.4 weeks and Hill
+= 4.81, clearance is about a quarter mature at birth, half mature at about 11
+weeks of postnatal age, and above 95% mature by about 15 months (Results,
+'Final population pharmacokinetics model').
+
+```{r maturation}
+mat <- tibble(age_week = seq(0, 156, by = 0.5)) |>
+  mutate(
+    pma = age_week + 40,
+    fmat = pma^4.81 / (pma^4.81 + 51.4^4.81)
+  )
+fmat_at <- function(age_week) {
+  pma <- age_week + 40
+  pma^4.81 / (pma^4.81 + 51.4^4.81)
+}
+stopifnot(
+  # Half maturation sits at PMA = TM50, i.e. 11.4 weeks of postnatal age.
+  abs(fmat_at(51.4 - 40) - 0.5) < 1e-12,
+  # Term birth: (40/51.4)^4.81 / (1 + (40/51.4)^4.81) = 0.2304.
+  abs(fmat_at(0) - 0.2304) < 1e-3
+)
+ggplot(mat, aes(age_week, fmat)) +
+  geom_line() +
+  geom_vline(xintercept = 51.4 - 40, linetype = "dashed") +
+  labs(
+    x = "Postnatal age (weeks)", y = "Fraction of mature CL (FMAT)",
+    caption = "Sigmoid maturation function of Costa 2026 (TM50 51.4 weeks PMA, Hill 4.81)."
+  )
+```
+
+# Neonatal peak concentrations (PETITE)
+
+The Results report that across the 46 neonatal PK profiles the median
+population-predicted Cmax was 1.36 mg/L, against a median observed Cmax of
+1.71 mg/L (the model under-predicts neonatal peaks by about 18%, a deviation
+the authors attribute to the absorption phase). The population prediction is
+reproduced here with a typical-value solve: 24 virtual neonates whose weights
+span Table 2's PETITE distribution (mean 3.13 kg, SD 0.458) and whose first-visit
+ages span 5 to 14 days, each with a second visit 12 days later (the protocol's
+10-14 days). Each visit is a 15 mg dose of the dispersible tablet sampled at
+1, 2, 4, 8 and 12 h, the Stage 1 schedule (Table S1).
+
+```{r neonate-events}
+neo <- tibble(
+  nid = 1:24,
+  WT = 3.13 + 0.458 * qnorm(ppoints(24)),
+  age1_day = seq(5, 14, length.out = 24)[c(
+    13, 2, 20, 7, 16, 1, 24, 10, 5, 18, 11, 22,
+    3, 14, 8, 19, 6, 23, 12, 4, 17, 9, 21, 15
+  )]
+)
+neo_visits <- bind_rows(
+  neo |> mutate(visit = 1L, age_day = age1_day),
+  neo |> mutate(visit = 2L, age_day = age1_day + 12)
+) |>
+  mutate(id = row_number())
+
+neo_events <- bind_rows(
+  neo_visits |> mutate(time = 0, amt = 15, evid = 1L, cmt = "depot"),
+  neo_visits |>
+    tidyr::crossing(time = c(1, 2, 4, 8, 12)) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  mutate(
+    AGE = age_day / 365.25,
+    FORM_SOLUTION = 0L,
+    OCC = visit,
+    treatment = "PETITE neonates"
+  ) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, evid, cmt, WT, AGE, FORM_SOLUTION, OCC, treatment)
+stopifnot(!anyDuplicated(neo_events[, c("id", "time", "evid")]))
+```
+
+```{r neonate-solve}
+neo_sim <- rxode2::rxSolve(
+  mod_typ,
+  events = neo_events,
+  keep = "treatment",
+  addlKeepsCov = FALSE,
+  returnType = "data.frame"
+)
+```
+
+PKNCA computes Cmax on the sampled times, as an observed-data Cmax would be.
+
+```{r neonate-pknca}
+neo_conc <- neo_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+neo_conc <- bind_rows(
+  neo_conc,
+  neo_conc |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+neo_dose <- neo_events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+neo_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(neo_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(neo_dose, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 12, cmax = TRUE, tmax = TRUE)
+))
+
+neo_ref <- data.frame(treatment = "PETITE neonates", cmax = 1.36)
+neo_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = neo_nca,
+  reference = neo_ref,
+  by = "treatment",
+  params = "cmax",
+  units = c(cmax = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  neo_cmp,
+  caption = paste(
+    "Median typical-value (PRED) Cmax after a 15 mg dispersible-tablet dose in",
+    "neonates: simulated vs the 1.36 mg/L reported in the Costa 2026 Results.",
+    "* differs from reference by >20%."
+  )
+)
+
+neo_cmax <- as.data.frame(neo_nca$result) |>
+  filter(PPTESTCD == "cmax") |>
+  pull(PPORRES)
+stopifnot(
+  length(neo_cmax) == 48,
+  # Typical-value solve over fixed covariates: deterministic. The covariates
+  # are a reconstruction, so the bound allows for that, not for noise.
+  abs(median(neo_cmax) / 1.36 - 1) < 0.15
+)
+```
+
+# Typical exposure by IMPAACT 2019 weight band, and the earlier model
+
+Costa 2026 reports that the refit changed the earlier model's structural
+parameters only slightly. The earlier model is packaged as
+`Chandasana_2024b_lamivudine` (CL 9.16 L/h and V 23.1 L at 18.5 kg, weight
+exponents 0.758 and 0.677, tablet F 0.609, no maturation). The table compares
+the two models' typical steady-state AUC0-24 (`F * Dose / CL`) at the
+IMPAACT 2019 once-daily weight-band doses (Table S1), at a representative
+weight and age for each band.
+
+```{r band-compare}
+bands <- tibble(
+  band = c(">=6 to <10 kg", ">=10 to <14 kg", ">=14 to <20 kg", ">=20 to <25 kg", ">=25 kg"),
+  dose = c(90, 120, 150, 180, 300),
+  WT = c(8, 12, 17, 22.5, 32),
+  AGE = c(1.25, 2.5, 5, 7, 10)
+)
+typical_cl <- function(mod, d) {
+  ev <- d |>
+    mutate(id = row_number(), time = 0, amt = dose, evid = 1L, cmt = "depot") |>
+    bind_rows(d |> mutate(id = row_number(), time = 1, amt = 0, evid = 0L, cmt = "central")) |>
+    arrange(id, time)
+  rxode2::rxSolve(mod, events = ev, addlKeepsCov = FALSE, returnType = "data.frame") |>
+    filter(time == 1) |>
+    select(id, cl)
+}
+ev_cov <- bands |> mutate(FORM_SOLUTION = 0L, OCC = 1L)
+cl_costa <- typical_cl(mod_typ, ev_cov)$cl
+cl_chand <- typical_cl(rxode2::zeroRe(readModelDb("Chandasana_2024b_lamivudine")), ev_cov)$cl
+band_tab <- bands |>
+  mutate(
+    auc_costa = 0.642 * dose / cl_costa,
+    auc_chand = 0.609 * dose / cl_chand,
+    pct = 100 * (auc_costa / auc_chand - 1)
+  )
+band_tab |>
+  dplyr::rename(
+    "Weight band" = band,
+    "Daily dose (mg)" = dose,
+    "WT (kg)" = WT,
+    "Age (years)" = AGE,
+    "AUC0-24,ss Costa 2026 (mg*h/L)" = auc_costa,
+    "AUC0-24,ss earlier model (mg*h/L)" = auc_chand,
+    "% difference" = pct
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical steady-state AUC0-24 by IMPAACT 2019 weight band.")
+stopifnot(
+  # 'Re-estimation resulted in only minor changes to key structural parameters.'
+  all(abs(band_tab$pct) < 15)
+)
+```
+
+# Simulated exposure by age group
+
+The figure below summarises steady-state profiles (day 7 of once-daily dosing)
+of 100 virtual participants per age group, with IIV, IOV and residual error,
+in the age groups of Costa 2026 Figure 4. It is a simulation of representative
+regimens, not a prediction-corrected VPC of the pooled data, so it illustrates
+the spread the model implies in each age group rather than replicating the
+figure's panels.
+
+```{r age-cohort}
+# Approximate sex-averaged WHO median weight-for-age (kg); used only to pair
+# a plausible weight with each simulated age.
+who_age <- c(0, 1 / 12, 0.25, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18)
+who_wt <- c(3.3, 4.3, 6.0, 7.6, 9.3, 12.0, 14.1, 16.1, 18.2, 20.5, 25.5, 31.6, 40.0, 54.5, 62.0)
+
+rxode2::rxSetSeed(20261224)
+set.seed(20261224)
+n_per <- 100
+age_groups <- tibble(
+  group = factor(
+    c("Neonates (<1 month)", "Infants (1 month to <2 yr)", "Children (2 to <6 yr)",
+      "Children (6 to <12 yr)", "Adolescents (12 to <18 yr)"),
+    levels = c("Neonates (<1 month)", "Infants (1 month to <2 yr)", "Children (2 to <6 yr)",
+               "Children (6 to <12 yr)", "Adolescents (12 to <18 yr)")
+  ),
+  age_lo = c(5 / 365.25, 1 / 12, 2, 6, 12),
+  age_hi = c(28 / 365.25, 2, 6, 12, 18)
+)
+subj <- age_groups |>
+  slice(rep(seq_len(n()), each = n_per)) |>
+  mutate(
+    id = row_number(),
+    AGE = runif(n(), age_lo, age_hi),
+    WT = approx(who_age, who_wt, xout = AGE)$y * exp(rnorm(n(), 0, 0.12))
+  ) |>
+  mutate(
+    # Neonates: PETITE 15 mg dispersible tablet; infants: oral solution
+    # 8 mg/kg once daily (PENTA15); otherwise the IMPAACT 2019 weight bands.
+    FORM_SOLUTION = as.integer(group == "Infants (1 month to <2 yr)"),
+    dose = case_when(
+      group == "Neonates (<1 month)" ~ 15,
+      group == "Infants (1 month to <2 yr)" ~ 8 * WT,
+      WT < 10 ~ 90,
+      WT < 14 ~ 120,
+      WT < 20 ~ 150,
+      WT < 25 ~ 180,
+      TRUE ~ 300
+    ),
+    OCC = 1L
+  )
+
+obs_times <- 144 + c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 20, 24)
+age_events <- bind_rows(
+  subj |> mutate(time = 0, amt = dose, evid = 1L, cmt = "depot", ii = 24, addl = 6L),
+  subj |> tidyr::crossing(time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = "central", ii = 0, addl = 0L)
+) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, evid, cmt, ii, addl, WT, AGE, FORM_SOLUTION, OCC, group, dose)
+stopifnot(!anyDuplicated(age_events[, c("id", "time", "evid")]))
+```
+
+```{r age-sim}
+age_sim <- rxode2::rxSolve(
+  mod,
+  events = age_events,
+  keep = c("group", "dose", "WT", "AGE"),
+  addlKeepsCov = FALSE,
+  returnType = "data.frame"
+)
+```
+
+```{r figure-4-analogue}
+age_sim |>
+  filter(time >= 144) |>
+  mutate(tad = time - 144) |>
+  group_by(group, tad) |>
+  summarise(
+    Q05 = quantile(sim, 0.05, na.rm = TRUE),
+    Q50 = quantile(sim, 0.50, na.rm = TRUE),
+    Q95 = quantile(sim, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, Q50)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 1e-3), ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "steelblue4") +
+  facet_wrap(~group, ncol = 3) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)", y = "Lamivudine concentration (mg/L)",
+    caption = paste(
+      "Median and 5th-95th percentiles of simulated observations at steady state,",
+      "by the age groups of Costa 2026 Figure 4 (representative regimens)."
+    )
+  )
+```
+
+# PKNCA validation
+
+PKNCA is run over the last dosing interval (144-168 h) per age group. With
+linear kinetics and IOV held at one occasion, each subject's steady-state
+AUC0-24 must equal `F * Dose / CL` computed from that subject's own simulated
+`cl`; this checks the bioavailability, maturation and clearance code paths
+together.
+
+```{r pknca}
+# Subjects with fast elimination reach the ODE solver's round-off level
+# (|Cc| < 1e-8 mg/L, sometimes negative) before the next dose; a negative
+# value makes PKNCA's log-down trapezoid NaN, so those are set to zero.
+ss_conc <- age_sim |>
+  filter(time >= 144, !is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, time, Cc, group)
+ss_dose <- age_events |>
+  filter(evid == 1) |>
+  select(id, time, amt, ii, addl, group)
+# Expand the once-daily records so PKNCA sees the dose at 144 h.
+ss_dose <- ss_dose |>
+  tidyr::uncount(addl + 1L, .id = "k") |>
+  mutate(time = time + (k - 1) * ii) |>
+  select(id, time, amt, group)
+
+ss_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(ss_conc, Cc ~ time | group + id),
+  PKNCA::PKNCAdose(ss_dose, amt ~ time | group + id),
+  intervals = data.frame(start = 144, end = 168, auclast = TRUE, cmax = TRUE, tmax = TRUE)
+))
+
+ss_res <- as.data.frame(ss_nca$result) |>
+  select(group, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+indiv <- age_sim |>
+  filter(time == 144) |>
+  select(id, cl, dose) |>
+  left_join(subj |> select(id, FORM_SOLUTION), by = "id") |>
+  mutate(auc_cf = ifelse(FORM_SOLUTION == 1, 0.493, 0.642) * dose / cl)
+
+chk <- ss_res |>
+  left_join(indiv, by = "id") |>
+  mutate(pct_diff = 100 * (auclast / auc_cf - 1))
+
+stopifnot(
+  nrow(chk) == nrow(subj),
+  !anyNA(chk$pct_diff),
+  # Linear-up/log-down trapezoids on a 15-point grid against the exact
+  # integral: the centre is near zero and the spread is grid error, not
+  # between-subject noise.
+  abs(median(chk$pct_diff)) < 3,
+  quantile(abs(chk$pct_diff), 0.9) < 6
+)
+
+ss_res |>
+  group_by(group) |>
+  summarise(
+    n = n(),
+    cmax = median(cmax),
+    tmax = median(tmax),
+    auclast = median(auclast),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Age group" = group,
+    "N" = n,
+    "Median Cmax,ss (mg/L)" = cmax,
+    "Median Tmax (h)" = tmax,
+    "Median AUC0-24,ss (mg*h/L)" = auclast
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated steady-state NCA by age group (PKNCA).")
+```
+
+Costa 2026 does not report NCA by age group, so the table above has no
+published comparator; the neonatal Cmax comparison earlier in this article is
+the only published exposure value the paper gives.
+
+# Assumptions and deviations
+
+- **Postmenstrual age.** The model computes PMA as `AGE * 52 + 40` weeks from
+  postnatal age in years, exactly as the authors' control stream does. Every
+  participant is therefore treated as born at 40 weeks gestation; the dataset
+  carries gestational age, but the final model does not use it. Supply `AGE`
+  as postnatal age in years (for neonates, days / 365.25).
+- **Formulation coding.** The control stream's `FORM` column is 1 for a tablet
+  and 0 for solution. The packaged model uses the canonical `FORM_SOLUTION`
+  (1 = oral solution), so `FORM_SOLUTION = 1 - FORM`; capsules and dispersible
+  tablets share the tablet bioavailability (Table 3 'F, FCT or DT').
+- **Route.** In the control stream intravenous doses (`ROUTE = 0`) get F1 = 1.
+  In the packaged model intravenous doses go directly into `central`, where
+  neither `f(depot)` nor the lag time applies; this is the same model.
+- **Occasions.** IOV has three occasions sharing one variance per parameter
+  (`$OMEGA BLOCK(1) SAME`). Records with `OCC` outside 1-3 get no IOV.
+- **Residual error.** The control stream's weight
+  `W = SQRT(THETA(12)**2 + (IPRED*THETA(5))**2)` with `$SIGMA 1 FIX` is the
+  combined error with standard deviations added in quadrature, encoded as
+  `add(addSd) + prop(propSd) + combined2()`. The control stream also defines a
+  variable `DEL` that is not used in `W` or `Y`; it has no effect.
+- **Control-stream initial values.** The supplement's `$THETA` / `$OMEGA`
+  values are initial estimates (for example CL 8.89013, TM50 47.7, Hill 3.40);
+  every packaged value is the final estimate from Table 3.
+- **Neonatal comparison.** Individual PETITE covariates are not published.
+  The 24 virtual neonates use normal quantiles of the Table 2 PETITE weights
+  (which run slightly beyond the observed 2.27-4.00 kg range at the extremes),
+  first-visit ages spread evenly over 5-14 days, the baseline weight at both
+  visits, and the single-dose Stage 1 sampling schedule; Stage 2 neonates were
+  sampled after more than 72 h of once-daily dosing, where accumulation is
+  small at neonatal clearance (`exp(-k * 24)` is about 0.05).
+- **Weight-band and age-group cohorts.** Ages for the weight-band table and
+  the weight-age pairing of the age-group simulation use approximate WHO
+  median weight-for-age values chosen by the maintainers; they do not come
+  from the paper. Infant dosing (oral solution 8 mg/kg once daily) follows
+  PENTA15 (Table S1).
+- **Models not packaged.** The paper reports two sensitivity analyses: the
+  final model with allometric exponents fixed to 0.75 / 1 (only CL, V, TM50
+  and Hill are reported) and a two-compartment model (only CL and TM50 are
+  reported). Neither has a full parameter set, so neither is packaged.
+- No erratum or correction was found for Costa 2026 (Europe PMC search,
+  2026-12-24).
