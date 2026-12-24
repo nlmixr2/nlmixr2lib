@@ -2039,6 +2039,18 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `Cheng_2026_immunoglobulin.R` (g/L, reference 0.21; baseline-only; power exponent 0.11 on baseline IgG (CBAS) -- IgM enters as a humoral-capacity proxy that informs the endogenous-IgG baseline rather than directly modifying clearance).
 - **Notes:** IgM is the immune-globulin class produced by activated B cells before class-switching, so it remains detectable in patients with hypogammaglobulinaemia who still have residual B-cell function. Scope: specific because the relevance of IgM as a covariate depends on the paper's mechanistic interpretation (in Cheng 2026 it acts on the endogenous-IgG baseline; future use cases may differ). Promote to general if a second paper retains IgM with consistent semantics.
 
+### IMMUNOGLOBULIN_G1 (**canonical for serum immunoglobulin G subclass 1**)
+- **Description:** Serum concentration of the IgG1 subclass (baseline or time-varying), measured by a subclass-specific immunoassay. Used in mAb PK analyses as a competition-for-FcRn-recycling covariate on therapeutic-mAb clearance: IgG1 is the dominant IgG subclass and binds FcRn more avidly than IgG3, so a paper may retain IgG1 when total IgG is not significant. Units: SI. US-convention papers report in mg/dL; convert via `IMMUNOGLOBULIN_G1_gL = IgG1_mgdL * 0.01` on data ingestion (1 g/L = 100 mg/dL). Models calibrated to mg/dL apply an inline conversion in `model()` (e.g. `igg1_mgdl <- IMMUNOGLOBULIN_G1 * 100`).
+- **Units:** g/L
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- in its founding use it enters log CL linearly as the ratio to a weighted-mean centring value, `exp(e_igg1_cl * IMMUNOGLOBULIN_G1 * 100 / 1166.3314)` (Tran 2026).
+- **Source aliases:**
+  - `IgG1_mgdL`, `IgG1_mgdL_baseline` -- Tran 2026 analysis-code column names (mg/dL).
+  - `IgG1` -- common prose / table form.
+- **Example models:** `Tran_2026_cis43ls.R` (founding example; baseline IgG1 in mg/dL divided by the weighted mean 1166.3314 mg/dL, coefficient 0.033 on log CL of the anti-PfCSP mAb CIS43LS in Malian adults).
+- **Notes:** Distinct from `IGG` (total serum IgG, all four subclasses): the two are measured by different assays and Tran 2026 screened both, retaining only IgG1, so do not supply a total-IgG value to this column. The name is spelled out rather than abbreviated (`IGG1`) because the maintainers ruled that the serum-immunoglobulin family moves to the spelled-out `IMMUNOGLOBULIN_<CLASS>` form, with the abbreviations kept as aliases. Baseline-only in its founding use.
+
 ### TBILI (**canonical for total bilirubin**)
 - **Description:** Total serum bilirubin concentration. Units: SI; canonical as of 2026-06-19. US-convention papers report in mg/dL; convert via `TBILI_umolL = TBILI_mgdL * 17.1` on data ingestion. 1 mg/dL = 17.1 umol/L. Models calibrated to mg/dL must apply an inline conversion in `model()` (e.g., `tbili_mgdL <- TBILI / 17.1 # SI umol/L -> US-convention mg/dL`).
 - **Units:** umol/L
@@ -4712,6 +4724,18 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
   - `D_Pani` -- Baaz 2023 notation; the Monolix project in Data S1 uses a 0/1 regressor `Dose2` and a per-month rate, equal to `aPani * 6`.
 - **Example models:** `Baaz_2023_panitumumab_folfox.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. A dose-per-cycle exposure surrogate used in place of a PK model; it is not an `amt` and should not be used to dose a PK compartment.
+
+### DOSE_CIS43LS_MGKG (**canonical for the administered CIS43LS dose per kilogram of body weight**)
+- **Description:** The single intravenous CIS43LS dose in mg/kg. Time-fixed per subject.
+- **Units:** mg/kg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters log Vc linearly and uncentred, `exp(e_dose_vc * DOSE_CIS43LS_MGKG)` with `e_dose_vc = -0.0028` (Tran 2026 Table 1). Fitted doses: 10 and 40 mg/kg.
+- **Source aliases:**
+  - `DOSE_CONT` -- Tran 2026 Monolix covariate (`beta_Vc_DOSE_CONT`).
+  - `DOSE_mgkg` -- Tran 2026 analysis-code column.
+- **Example models:** `Tran_2026_cis43ls.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. A covariate, not the dosed amount: the infusion `amt` in mg is `DOSE_CIS43LS_MGKG * WT`, and the two must agree in a simulation.
 
 ### DOSE_CETUXIMAB_MGM2 (**canonical for cetuximab dose per administration per body-surface area**)
 - **Description:** The cetuximab dose per administration in mg/m^2 (every-2-week schedule in the founding use); 0 for a subject or arm not receiving cetuximab. Time-fixed per subject.

@@ -2186,6 +2186,8 @@ navbar:
         href: articles/Wang_2026_ciprofol.html
       - text: "Ciprofol (Zhu 2026)"
         href: articles/Zhu_2026_ciprofol.html
+      - text: "Cis43ls (Tran 2026)"
+        href: articles/Tran_2026_cis43ls.html
       - text: "Cisplatin (Boer 2015)"
         href: articles/Boer_2015_cisplatin.html
       - text: "Cisplatin (Royer 2011)"
@@ -14591,6 +14593,7 @@ articles:
   - articles/Toyoshima_2021_peficitinib
   - articles/Toyoshima_2021_peficitinib_exposure_response
   - articles/Tran_2020_acetaminophen
+  - articles/Tran_2026_cis43ls
   - articles/Tran_2026_pioglitazone_mash
   - articles/Trang_2019_plazomicin
   - articles/Trang_2021_meropenem_vaborbactam
