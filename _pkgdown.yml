@@ -2192,6 +2192,8 @@ navbar:
         href: articles/Royer_2011_cisplatin.html
       - text: "Cisplatin (Urien 2004)"
         href: articles/Urien_2004_cisplatin.html
+      - text: "Cisplatin qsp (Sinek 2009)"
+        href: articles/Sinek_2009_tumor_cell_pkpd.html
       - text: "Citalopram (Akil 2016)"
         href: articles/Akil_2016_citalopram.html
       - text: "Cladribine (Lindemalm 2005)"
@@ -3088,6 +3090,8 @@ navbar:
         href: articles/Choi_2021_doxorubicin_sorafenib_mouse.html
       - text: "Doxorubicin mouse (Gall 2023)"
         href: articles/Gall_2023_intestinal_epithelium_toxicity.html
+      - text: "Doxorubicin qsp (Sinek 2009)"
+        href: articles/Sinek_2009_tumor_cell_pkpd.html
       - text: "Doxorubicin rat qsp (Sang 2021)"
         href: articles/Sang_2021_doxorubicin_cardiotoxicity.html
       - text: "Doxorubicin sorafenib c1 mouse (Choi 2021)"
@@ -14298,6 +14302,7 @@ articles:
   - articles/Simpson_2013_chloroquine
   - articles/Simpson_2013_lumefantrine
   - articles/Simpson_2013_mefloquine
+  - articles/Sinek_2009_tumor_cell_pkpd
   - articles/Singh_2015_erythropoiesis
   - articles/Singh_2016_stamulumab
   - articles/Singh_2019_trastuzumab_vc_mmae
