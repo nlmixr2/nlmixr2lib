@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Mestareehi 2026 cefquinome PK/PD against *Streptococcus suis* serotype 2 under normal-inoculum, high-inoculum and resistant-mutant conditions ([doi:10.3390/medsci14040505](https://doi.org/10.3390/medsci14040505)) -- piglet serum PK driving an ex vivo semi-mechanistic time-kill PD model.
+- Add Riley 2026 amantadine ([doi:10.1186/s12917-026-05672-9](https://doi.org/10.1186/s12917-026-05672-9)) -- healthy adult Thoroughbred horses (IV and oral).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
