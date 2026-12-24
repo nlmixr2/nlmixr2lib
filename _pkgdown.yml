@@ -6378,6 +6378,8 @@ navbar:
         href: articles/Nishiyama_2019_metformin_cimetidine.html
       - text: "Metformin placentaperfusion (Tiley 2026)"
         href: articles/Tiley_2026_metformin_placentaperfusion.html
+      - text: "Methadone (Shiran 2011)"
+        href: articles/Shiran_2011_methadone.html
       - text: "Methadone (Watt 2026)"
         href: articles/Watt_2026_methadone.html
       - text: "Methotrexate (Arshad 2021)"
@@ -14261,6 +14263,7 @@ articles:
   - articles/Shin_2014_sevoflurane
   - articles/Shin_2017_levetiracetam
   - articles/Shinha_2020_irinotecan_invitro
+  - articles/Shiran_2011_methadone
   - articles/Shoji_2011_pregabalin
   - articles/Shoji_2016_cefepime
   - articles/Shoji_2017_fosdagrocorat_oc
