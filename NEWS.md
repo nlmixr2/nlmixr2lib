@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Aziz 2025 eGFR disease progression in type 2 diabetes ([doi:10.1111/1753-0407.70104](https://doi.org/10.1111/1753-0407.70104)) -- Malaysian adults with type 2 diabetes, with and without diabetic nephropathy.
+- Add Li 2025 intravenous protein C concentrate ([doi:10.1016/j.rpth.2025.102859](https://doi.org/10.1016/j.rpth.2025.102859)) -- children and adults with severe congenital or severe acquired protein C deficiency.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
