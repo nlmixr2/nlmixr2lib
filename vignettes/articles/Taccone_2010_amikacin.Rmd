@@ -1,0 +1,297 @@
+---
+title: "Amikacin loading dose in severe sepsis (Taccone 2010)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amikacin loading dose in severe sepsis (Taccone 2010)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Taccone_2010_amikacin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Taccone_2010_amikacin"))$description`
+* Article (open access): <https://doi.org/10.1186/cc8945>
+
+Taccone et al. (2010) gave a single 25 mg/kg (total body weight, TBW)
+amikacin loading dose over 30 minutes to 74 ICU patients with severe sepsis
+or septic shock and sampled serum at 0, 1, 1.5, 4.5, 8 and 24 h after the
+start of the infusion. One- and two-compartment models were fitted to each
+patient's data separately in WinNonlin; the two-compartment model was
+retained, and Table 2 reports the median (IQR) of the individual estimates.
+There is no population (mixed-effects) model, so the packaged model is the
+deterministic typical patient built from those medians.
+
+# Population
+
+Seventy-four adults (50 men, 24 women; age 63 +/- 13 years; BMI
+24.7 +/- 4.6 kg/m^2) in four Belgian ICUs, January 2005 to June 2006
+(Table 1). Median APACHE II was 21 and SOFA 8; 56 had septic shock, 56 were
+mechanically ventilated and 20 had acute renal failure. Cockcroft-Gault
+creatinine clearance (with TBW) was 54 [33-86] mL/min, and 38 patients were
+below 50 mL/min. Chronic dialysis, BMI > 40, burns, cystic fibrosis and
+pregnancy were excluded. Body weight itself is not tabulated; the median dose
+of 1,750 mg (range 1,125 to 3,000 mg) at 25 mg/kg puts the median TBW at
+about 70 kg.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | 2-compartment, IV infusion, first-order elimination from central | Methods 'PK analysis' |
+| Infusion | 25 mg/kg TBW over 30 min, rounded to 125 mg | Methods 'Study design' |
+| `lvc` | log(0.23) L/kg | Table 2 'Vd1 (central)', All |
+| `lvp` | log(0.18) L/kg | Table 2 'Vd2 (peripheral)', All |
+| `lcl` | log(1.98) L/h | Table 2 'CL', All; unit read as L/h (see below) |
+| `lq` | log(10.75) L/h | Derived: solved so the typical profile reaches Table 2 'Cmax' 91.7 ug/mL |
+| `addSd` | fixed(0) | Individual fits only; no residual variance reported |
+| `vc = exp(lvc) * WT`, `vp = exp(lvp) * WT` | | Table 2 reports both volumes per kg TBW |
+| `Cc = central / vc` | mg/L (= ug/mL) | Serum concentration |
+
+# Reading the units of Table 2
+
+Table 2 labels the volumes 'L' and clearance 'ml/min/kg'. The volumes are
+L/kg: Vd1 + Vd2 = 0.23 + 0.18 = 0.41, the Vss row in L/kg. Clearance as
+printed (1.98 mL/min/kg = 0.119 L/h/kg) does not fit the rest of the same
+table, but 1.98 L/h does. Two relations hold in all three columns under the
+L/h reading: (1) for the median 1,750 mg dose, Dose/CL is AUC(0-inf), a little
+above the reported AUC over 24 h; (2) the reported 'elimination half-life'
+equals ln(2) * Vd1 / CL, the half-life of the central elimination rate
+constant k10 that WinNonlin reports, at the median 70 kg. The L/h reading
+also keeps amikacin clearance below the glomerular filtration rate: as
+printed, the CrCl > 50 mL/min group would clear 3.49 mL/min/kg, about
+245 mL/min at 70 kg.
+
+```{r unit-reading}
+tab2 <- data.frame(
+  group = c("All", "CrCl < 50 mL/min", "CrCl > 50 mL/min"),
+  vd1_l_per_kg = c(0.23, 0.23, 0.22),
+  cl_printed = c(1.98, 1.29, 3.49),
+  t_half_h = c(4.6, 7.6, 3.3),
+  auc24 = c(798, 1177, 466)
+)
+dose_mg <- 1750
+wt_kg <- 70
+unit_check <- tab2 |>
+  mutate(
+    auc_inf_lh = dose_mg / cl_printed,
+    auc_inf_mlminkg = (dose_mg / wt_kg) / (cl_printed * 60 / 1000),
+    ratio_lh = auc24 / auc_inf_lh,
+    ratio_mlminkg = auc24 / auc_inf_mlminkg,
+    k10_half_lh = log(2) * vd1_l_per_kg * wt_kg / cl_printed
+  )
+unit_check |>
+  transmute(
+    group,
+    "Reported AUC0-24 (mg*h/L)" = auc24,
+    "Dose/CL, CL in L/h" = round(auc_inf_lh),
+    "Dose/CL, CL in mL/min/kg" = round(auc_inf_mlminkg),
+    "Reported t1/2 (h)" = t_half_h,
+    "ln(2)*Vd1/CL, CL in L/h (h)" = round(k10_half_lh, 1)
+  ) |>
+  knitr::kable(caption = "Table 2 under the two clearance-unit readings.")
+
+stopifnot(
+  # AUC0-24 is a little below AUC(0-inf) = Dose/CL under the L/h reading ...
+  all(unit_check$ratio_lh > 0.8 & unit_check$ratio_lh < 1),
+  # ... and three to four times above it under the printed unit.
+  all(unit_check$ratio_mlminkg > 2.5),
+  all(abs(unit_check$k10_half_lh / unit_check$t_half_h - 1) < 0.25)
+)
+```
+
+# Deriving the intercompartmental clearance
+
+Table 2 gives CL, Vd1 and Vd2 but not the intercompartmental clearance Q.
+With the other three fixed, Q is the one free value. The paper's 'Cmax' is
+the concentration at the end of the 30-minute infusion, extrapolated from the
+fitted distribution phase (Methods 'PK analysis'); Q is solved so the typical
+70-kg patient given 25 mg/kg reaches the reported median Cmax of 91.7 ug/mL.
+The remaining concentrations and AUC below are then independent checks.
+
+```{r q-solve}
+mod <- readModelDb("Taccone_2010_amikacin")
+mod_typ <- rxode2::zeroRe(rxode2::rxode(mod))
+
+ev_one <- function(dose, wt = 70, times = c(0, 0.5, 1, 1.5, 4.5, 8, 24)) {
+  rbind(
+    data.frame(id = 1, time = 0, evid = 1, amt = dose, rate = dose / 0.5, cmt = "central"),
+    data.frame(id = 1, time = times, evid = 0, amt = 0, rate = 0, cmt = "central")
+  ) |>
+    mutate(WT = wt)
+}
+
+cmax_for_q <- function(q) {
+  s <- rxode2::rxSolve(mod_typ, ev_one(25 * 70), params = c(lq = log(q)),
+                       returnType = "data.frame")
+  s$Cc[s$time == 0.5]
+}
+q_solved <- uniroot(function(q) cmax_for_q(q) - 91.7, c(0.1, 100), tol = 1e-8)$root
+q_solved
+stopifnot(abs(q_solved - 10.75) < 0.01)
+```
+
+# Typical-patient profile against the published medians
+
+```{r typical}
+sim_typ <- rxode2::rxSolve(mod_typ, ev_one(25 * 70, times = seq(0, 24, by = 0.05)),
+                           returnType = "data.frame")
+obs_med <- data.frame(
+  time = c(1, 1.5, 4.5, 8, 24),
+  median = c(72.7, 61.5, 37.3, 26.7, 6.7),
+  q1 = c(61.7, 48.5, 27.7, 16.4, 2.1),
+  q3 = c(90.2, 73.1, 46.5, 33.8, 15.4)
+)
+pred_at <- sim_typ |>
+  filter(time %in% c(0.5, obs_med$time)) |>
+  select(time, Cc)
+conc_cmp <- obs_med |>
+  left_join(pred_at, by = "time") |>
+  mutate(pct_diff = round(100 * (Cc / median - 1), 1))
+conc_cmp |>
+  transmute(
+    "Time after start of infusion (h)" = time,
+    "Reported median [IQR] (ug/mL)" = sprintf("%.1f [%.1f-%.1f]", median, q1, q3),
+    "Typical-value model (ug/mL)" = round(Cc, 1),
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(caption = "Results 'Pharmacokinetic data' text and Figure 1.")
+stopifnot(
+  # Distribution phase, independent of the Cmax used to fix Q.
+  all(abs(conc_cmp$pct_diff[conc_cmp$time <= 1.5]) < 10),
+  # Through 4.5 h the typical value lies inside the reported IQR; at 8 h it
+  # sits on the upper quartile and at 24 h inside it (see text).
+  all(conc_cmp$Cc[conc_cmp$time <= 4.5] < conc_cmp$q3[conc_cmp$time <= 4.5]),
+  all(conc_cmp$Cc < 1.02 * conc_cmp$q3)
+)
+```
+
+```{r fig1, fig.cap = "Replicates Figure 1 of Taccone 2010: typical-patient serum amikacin after 25 mg/kg over 30 min (line) with the reported median and IQR (points and bars). Dashed line: 64 ug/mL peak target; dotted line: 8 ug/mL MIC breakpoint."}
+ggplot(sim_typ, aes(time, Cc)) +
+  geom_line() +
+  geom_pointrange(data = obs_med, aes(time, median, ymin = q1, ymax = q3),
+                  inherit.aes = FALSE) +
+  geom_hline(yintercept = 64, linetype = "dashed") +
+  geom_hline(yintercept = 8, linetype = "dotted") +
+  labs(x = "Time after start of infusion (h)", y = "Amikacin (ug/mL)")
+```
+
+The typical patient tracks the medians in the distribution phase (within
+4% at 1 and 1.5 h) but falls more slowly than the median after that: +15%
+at 4.5 h, on the upper quartile at 8 h, and +74% at 24 h, still inside the
+IQR. The medians at each time are medians of a mixed cohort in
+which half the patients had CrCl below 50 mL/min (Table 2 column t1/2 7.6 h)
+and half above (3.3 h); the median of such a mixture at 24 h need not equal
+the profile built from the median parameters.
+
+# Loading-dose regimens
+
+Table 3 reports the number of patients who would reach a 1-h peak above
+64 ug/mL with 15, 25 or 30 mg/kg TBW, simulated from the individual fits.
+The typical patient reproduces the direction of those results: 15 mg/kg falls
+well short of the target, and 25 and 30 mg/kg reach it.
+
+```{r regimens}
+regimens <- c("15 mg/kg" = 15, "25 mg/kg" = 25, "30 mg/kg" = 30)
+ev_reg <- bind_rows(lapply(seq_along(regimens), function(i) {
+  ev_one(regimens[[i]] * 70, times = seq(0, 24, by = 0.25)) |>
+    mutate(id = i, treatment = names(regimens)[i])
+}))
+sim_reg <- rxode2::rxSolve(mod_typ, ev_reg, keep = "treatment",
+                           returnType = "data.frame")
+peak_1h <- sim_reg |>
+  filter(time == 1) |>
+  select(treatment, Cc)
+knitr::kable(peak_1h |> rename("Regimen" = treatment, "Typical 1-h peak (ug/mL)" = Cc),
+             digits = 1)
+stopifnot(
+  peak_1h$Cc[peak_1h$treatment == "15 mg/kg"] < 64,
+  peak_1h$Cc[peak_1h$treatment == "25 mg/kg"] > 64
+)
+```
+
+# NCA against Table 2
+
+```{r pknca}
+conc_nca <- sim_reg |>
+  filter(!is.na(Cc)) |>
+  select(id, treatment, time, Cc)
+dose_nca <- ev_reg |>
+  filter(evid == 1) |>
+  select(id, treatment, time, amt)
+o_conc <- PKNCA::PKNCAconc(conc_nca, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE, clast.obs = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+published <- data.frame(treatment = "25 mg/kg", cmax = 91.7, auclast = 798,
+                        clast.obs = 6.7)
+nca_25 <- as.data.frame(nca_res) |>
+  filter(treatment == "25 mg/kg")
+nca_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_25,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", auclast = "mg*h/L", clast.obs = "ug/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(nca_cmp, caption = paste(
+  "Typical-patient NCA vs. Table 2 medians (All, n = 74). Cmax was used to",
+  "solve Q and so is not an independent check; Clast is the 24-h",
+  "concentration (Cmin in the paper). * differs by >20%."
+))
+auc_sim <- nca_25$PPORRES[nca_25$PPTESTCD == "auclast"]
+stopifnot(abs(auc_sim / 798 - 1) < 0.15)
+```
+
+The 24-h concentration (Cmin) is flagged: the typical patient carries
+11.7 ug/mL at 24 h against a median of 6.7 ug/mL, for the mixture reason given
+under Figure 1. The AUC over 24 h is within 15% of the median.
+
+A closed-form check confirms the encoding: for a linear model, AUC(0-inf)
+must equal Dose/CL exactly.
+
+```{r mass-balance}
+sim_long <- rxode2::rxSolve(mod_typ, ev_one(1750, times = seq(0, 400, by = 0.1)),
+                            returnType = "data.frame")
+auc_inf <- sum(diff(sim_long$time) * (head(sim_long$Cc, -1) + tail(sim_long$Cc, -1)) / 2)
+c(auc_inf = auc_inf, dose_over_cl = 1750 / 1.98)
+stopifnot(abs(auc_inf / (1750 / 1.98) - 1) < 1e-3)
+```
+
+# Assumptions and deviations
+
+* **Clearance unit.** Table 2's clearance row is labelled mL/min/kg; the
+  model reads 1.98 as L/h for the whole patient, the only reading consistent
+  with the same table's AUC and half-life in every column (see "Reading the
+  units of Table 2"). The volume rows labelled 'L' are read as L/kg, since
+  they sum to the Vss row in L/kg.
+* **Intercompartmental clearance.** Not reported; solved from the Table 2
+  median Cmax for a 70-kg patient given 25 mg/kg (Q = 10.75 L/h).
+* **Medians of individual fits.** Typical values are medians of separately
+  fitted individual parameters (a two-stage analysis), not population
+  estimates; they need not be mutually consistent, and the model built from
+  them is not the median profile of the cohort.
+* **Weight scaling.** Volumes scale linearly with TBW because Table 2
+  reports them per kg TBW; clearance and Q are absolute because the L/h
+  reading of CL is not per kg. The paper itself fitted no covariate model;
+  it found no relation between Vd or the peak and any demographic or
+  clinical variable, while CL correlated with CrCl (R^2 = 0.41) with no
+  equation reported.
+* **Renal subgroups.** Table 2's CrCl < 50 and > 50 mL/min columns are
+  descriptive splits of the same individual fits, not a fitted covariate
+  model; they are used above only to check the unit reading.
+* **No variability.** No between-subject or residual variance was estimated;
+  `addSd` is fixed to 0 and the model is deterministic.
+* The same research group's population model of amikacin in critically ill
+  septic patients is packaged as `Delattre_2010_amikacin`.
