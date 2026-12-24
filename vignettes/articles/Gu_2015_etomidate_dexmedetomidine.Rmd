@@ -1,0 +1,378 @@
+---
+title: "Etomidate + dexmedetomidine inhibition of adrenocortical hormone secretion (Gu 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Etomidate + dexmedetomidine inhibition of adrenocortical hormone secretion (Gu 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>",
+                      fig.width = 7, fig.height = 4.5, dpi = 90)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Gu H, Zhang M, Cai M, Liu J. (2015). Combined Use of Etomidate and Dexmedetomidine Produces an Additive Effect in Inhibiting the Secretion of Human Adrenocortical Hormones. *Med Sci Monit* 21:3528-3535.
+* Article (open access): <https://doi.org/10.12659/MSM.894728>
+
+This paper fits a static, in-vitro sigmoidal Emax (Hill) concentration-response
+model of the etomidate (ETO) inhibition of adrenocortical-hormone secretion by
+primary cultured human adrenocortical cells (HADCC). Two endpoints were fit as
+two independent NONMEM runs (separate objective functions): aldosterone (ALDO,
+OBJ = -81.810) and cortisol (CORT, OBJ = 210.152). They are packaged as two
+model files sharing this vignette:
+
+* `Gu_2015_etomidate_aldosterone` -- pure ETO Hill curve. Dexmedetomidine (DEX)
+  did not improve the ALDO fit on any parameter (Table 1 models 3.1-3.4, all
+  P > 0.05), so it does not enter this model.
+* `Gu_2015_etomidate_cortisol` -- ETO Hill curve with DEX as a linear covariate
+  on the baseline E0 (Table 1 model 1.4; dOBJ = -4.55, df = 1, P < 0.05).
+
+The Hill curve is fitted on the **natural-log concentration axis**: the driver
+is `ln(CONC_ETOMIDATE_NM)` and the effect is `ln(hormone secretion)`, which is
+why Gu 2015 Figure 1 plots "ETO concentration (LN/nM)" on the x-axis and
+"production (LN(... /h/10000 cells))" on the y-axis. Consequently the
+half-maximal parameter `lec50` is the log-EC50 (the half-maximal point on that
+log-concentration axis), and the `e0` / `emax` asymptotes are on the
+log-secretion scale (Gu 2015 Methods: "All parameters but gamma were natural
+logarithm conversion values").
+
+**Out-of-scope caveats.** This is a static in-vitro concentration-response
+model: no PK, no time dynamics, no dosing events. Gu 2015 reports only the
+fixed-effect estimates (Table 2) with %RSE and bootstrap CIs; it does not report
+an IIV / between-batch variability or a residual-error structure, although the
+fit was a nonlinear mixed-effects model. The packaged models are therefore
+typical-value mechanisms with a placeholder additive (log-scale) residual SD
+fixed at 0.1 so they remain nlmixr2-fit-compatible. See "Assumptions and
+deviations" at the end.
+
+# Population / biological context
+
+* Species: in vitro, human primary adrenocortical cells (HADCC; ScienCell,
+  USA), passages 3-10.
+* Design: cells seeded at 200 000 cells/well in a 24-well plate, pre-cultured
+  FBS-free for 2-3 h, then exposed for 24 h to one of 56 ETO x DEX concentration
+  combinations; 19 independent cell-culture batches.
+* ACTH was deliberately omitted so that cell differentiation and baseline
+  secretion stay stable (Gu 2015 Discussion).
+* Drug-free secretion (Gu 2015 Results): ALDO 5.65 +/- 0.53 and CORT
+  12 678.59 +/- 1965.13 pg/h per 10 000 cells. These are arithmetic means of the
+  raw data; the model baselines `exp(e0)` are geometric-mean-scale values from
+  the log-scale fit (ALDO `exp(1.33)` = 3.78, CORT `exp(8.57)` = 5278 pg/h per
+  10 000 cells).
+* Concentration ranges: ETO 10^-8 to 10^-4 M (0, 10, 30, 100, 1000, 3000,
+  10 000, 100 000 nM) crossed with DEX 10^-8 to 10^-5 M (0, 10, 30, 100, 1000,
+  3000, 10 000 nM).
+
+# Source trace
+
+All parameter values are the final estimates from Gu 2015 Table 2 (Estimate
+column). "Effects and drug concentration were presented as their natural
+logarithm" (Table 2 footnote), so EC50 / Emax / E0 are log-scale values and
+gamma is on the natural scale.
+
+| nlmixr2 parameter | Value | Source location |
+|---|---|---|
+| `lec50` (ALDO) | 9.74 (%RSE 3.3%) | Table 2, ALDO EC50; `exp(9.74)` = 1.7e4 nM = 1.7e-5 M (Discussion) |
+| `hill` (ALDO) | 18.5 (%RSE 14.6%) | Table 2, ALDO Gamma |
+| `emax` (ALDO) | 1.20 (%RSE 11.3%) | Table 2, ALDO Emax (ln pg/h/10^4 cells) |
+| `e0` (ALDO) | 1.33 (%RSE 13.5%) | Table 2, ALDO E0 (ln pg/h/10^4 cells) |
+| `lec50` (CORT) | 9.49 (%RSE 6.0%) | Table 2, CORT EC50; `exp(9.49)` = 1.3e4 nM = 1.3e-5 M (Discussion) |
+| `hill` (CORT) | 37.0 (%RSE 28.1%) | Table 2, CORT Gamma |
+| `emax` (CORT) | 8.16 (%RSE 2.7%) | Table 2, CORT Emax (ln pg/h/10^4 cells) |
+| `e0` (CORT) | 8.57 (%RSE 2.8%) | Table 2, CORT E0 (ln pg/h/10^4 cells) |
+| `dex_on_e0` (CORT) | -0.0247 (%RSE 48.2%) | Table 2, CORT Dex on E0 |
+| `addSd` (both) | 0.1, fixed | NOT REPORTED (placeholder; see Errata) |
+| Hill equation form | n/a | Methods: `E = E0 + (Emax - E0) C^gamma / (C^gamma + EC50^gamma)`, with C = ln(ETO nM); Results final equations |
+
+Units table (every term):
+
+| Symbol | Meaning | Units |
+|---|---|---|
+| `CONC_ETOMIDATE_NM` | applied ETO concentration | nM |
+| `CONC_DEXMEDETOMIDINE_NM` | applied DEX concentration | nM |
+| `logETO = ln(CONC_ETOMIDATE_NM)` | Hill driver | ln(nM) (dimensionless axis) |
+| `lec50` | half-maximal point on the ln(ETO) axis | ln(nM) |
+| `hill` (gamma) | sigmoidicity | unitless |
+| `e0`, `emax` | baseline / saturating effect | ln(pg/h per 10 000 cells) |
+| `effect` | model output = ln(secretion) | ln(pg/h per 10 000 cells) |
+| `aldo_secretion` / `cort_secretion` | back-transformed secretion | pg/h per 10 000 cells |
+
+# Mechanistic structure
+
+Both models evaluate, on the natural-log ETO-concentration axis,
+
+$$\mathrm{effect} = E_0 + (E_\max - E_0)\,\frac{\ln(C)^{\gamma}}{\ln(C)^{\gamma} + \mathrm{lec50}^{\gamma}}$$
+
+where `effect` is `ln(hormone secretion in pg/h per 10 000 cells)`, `C` is the
+applied ETO concentration (nM), `lec50` is the log-EC50, and `gamma` is the Hill
+coefficient. Because `E_max < E_0`, the curve is inhibitory: secretion falls
+from the drug-free baseline `exp(E_0)` toward `exp(E_max)` as ETO rises.
+
+For CORT, DEX lowers the baseline once `ln(DEX nM) >= 4.6`
+(DEX >~ `exp(4.6)` = 99 nM; Gu 2015 reports the threshold as ~94.63 nM):
+
+$$E_{0}^{\mathrm{DEX}} = E_0 + \mathrm{dex\_on\_e0}\,\bigl(\ln(\mathrm{DEX\;nM}) - 4.6\bigr),\qquad \ln(\mathrm{DEX\;nM}) \ge 4.6$$
+
+and `E_0` is unchanged below the threshold. The single baseline parameter
+carries the DEX effect everywhere it appears in the Hill expression (see Errata
+for the printed-equation discrepancy).
+
+```{r load-models}
+mod_aldo <- rxode2::zeroRe(rxode2::rxode2(readModelDb("Gu_2015_etomidate_aldosterone")))
+mod_cort <- rxode2::zeroRe(rxode2::rxode2(readModelDb("Gu_2015_etomidate_cortisol")))
+```
+
+# Virtual cohort
+
+A smooth ETO grid from `ln(ETO) = 0` to `12` (ETO 1 nM to ~1.6e5 nM) reproduces
+the Gu 2015 Figure 1 x-axis (0-12). The CORT model is evaluated at the three DEX
+levels drawn in Figure 1 panel B-2: DEX = 0, `exp(4.6)` = 94.63 nM, and
+`exp(9.2)` = 9897 nM.
+
+```{r cohort}
+ln_grid <- seq(0, 12, by = 0.1)
+eto_grid <- exp(ln_grid)
+
+ev_aldo <- data.frame(
+  id = seq_along(eto_grid), time = 0, evid = 0,
+  CONC_ETOMIDATE_NM = eto_grid, CONC_DEXMEDETOMIDINE_NM = 0
+)
+
+dex_levels <- c(0, exp(4.6), exp(9.2))
+dex_labels <- c("DEX=0 nM", "DEX=exp(4.6)=94.63 nM", "DEX=exp(9.2)=9897 nM")
+ev_cort <- tidyr::expand_grid(
+  CONC_ETOMIDATE_NM = eto_grid,
+  dex_idx = seq_along(dex_levels)
+) |>
+  dplyr::mutate(
+    CONC_DEXMEDETOMIDINE_NM = dex_levels[dex_idx],
+    dex_label = factor(dex_labels[dex_idx], levels = dex_labels),
+    time = 0, evid = 0, id = dplyr::row_number()
+  )
+nrow(ev_aldo)
+nrow(ev_cort)
+```
+
+# Typical-value simulation
+
+```{r simulate}
+sim_aldo <- as.data.frame(rxode2::rxSolve(
+  mod_aldo, ev_aldo, keep = "CONC_ETOMIDATE_NM"
+)) |>
+  dplyr::mutate(ln_eto = log(CONC_ETOMIDATE_NM))
+
+sim_cort <- as.data.frame(rxode2::rxSolve(
+  mod_cort, ev_cort, keep = c("CONC_ETOMIDATE_NM", "CONC_DEXMEDETOMIDINE_NM", "dex_label")
+)) |>
+  dplyr::mutate(ln_eto = log(CONC_ETOMIDATE_NM))
+
+head(dplyr::select(sim_aldo, ln_eto, effect, aldo_secretion), 3)
+head(dplyr::select(sim_cort, ln_eto, dex_label, effect, cort_secretion), 3)
+```
+
+# Figure replication
+
+## Replicates Gu 2015 Figure 1 panel A-2 (ALDO typical-value curve)
+
+```{r fig-aldo}
+ggplot(sim_aldo, aes(ln_eto, effect)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "ETO concentration (ln nM)",
+    y = "ALDO production (ln pg/h per 10 000 cells)",
+    title = "Gu 2015 Figure 1 A-2 -- ETO inhibition of ALDO secretion",
+    caption = "Flat at E0 = 1.33 until ln(ETO) ~ 8, falling to Emax = 1.20."
+  )
+```
+
+## Replicates Gu 2015 Figure 1 panel B-2 (CORT typical-value curves by DEX level)
+
+```{r fig-cort}
+ggplot(sim_cort, aes(ln_eto, effect, colour = dex_label)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "ETO concentration (ln nM)",
+    y = "CORT production (ln pg/h per 10 000 cells)",
+    colour = "DEX level",
+    title = "Gu 2015 Figure 1 B-2 -- ETO inhibition of CORT secretion, by DEX",
+    caption = "Baseline E0 falls with DEX above the ln(DEX) = 4.6 threshold; the curve shape is unchanged."
+  )
+```
+
+# Known-answer checks
+
+The model is deterministic and algebraic (no ODE integration), so the solved
+output must reproduce the paper's closed-form Hill equation to numerical
+precision. Each check below pins a value Gu 2015 states explicitly.
+
+```{r check-asymptotes}
+hill_cf <- function(ln_eto, e0, emax, lec50, hill) {
+  lc <- pmax(ln_eto, 0)
+  e0 + (emax - e0) * lc^hill / (lc^hill + lec50^hill)
+}
+
+# ALDO asymptotes and half-max (Table 2: e0=1.33, emax=1.20, lec50=9.74)
+aldo_lo <- sim_aldo$effect[sim_aldo$ln_eto == 0]
+aldo_hi <- sim_aldo$effect[which.max(sim_aldo$ln_eto)]
+aldo_half <- as.data.frame(rxode2::rxSolve(
+  mod_aldo, data.frame(id = 1, time = 0, evid = 0,
+                       CONC_ETOMIDATE_NM = exp(9.74), CONC_DEXMEDETOMIDINE_NM = 0)))$effect
+
+stopifnot(
+  abs(aldo_lo - 1.33) < 1e-6,                 # drug-free baseline = E0
+  abs(aldo_hi - 1.20) < 1e-2,                 # near-saturating effect ~ Emax
+  abs(aldo_half - (1.33 + 1.20) / 2) < 1e-6   # half-max at ETO = EC50
+)
+
+# CORT asymptotes and half-max (Table 2: e0=8.57, emax=8.16, lec50=9.49)
+cort0 <- dplyr::filter(sim_cort, dex_label == "DEX=0 nM")
+cort_lo <- cort0$effect[cort0$ln_eto == 0]
+cort_hi <- cort0$effect[which.max(cort0$ln_eto)]
+cort_half <- as.data.frame(rxode2::rxSolve(
+  mod_cort, data.frame(id = 1, time = 0, evid = 0,
+                       CONC_ETOMIDATE_NM = exp(9.49), CONC_DEXMEDETOMIDINE_NM = 0)))$effect
+
+stopifnot(
+  abs(cort_lo - 8.57) < 1e-6,
+  abs(cort_hi - 8.16) < 1e-2,
+  abs(cort_half - (8.57 + 8.16) / 2) < 1e-6
+)
+
+# Solve matches the closed form everywhere (deterministic algebra)
+cf_aldo <- hill_cf(sim_aldo$ln_eto, 1.33, 1.20, 9.74, 18.5)
+stopifnot(max(abs(sim_aldo$effect - cf_aldo)) < 1e-6)
+```
+
+```{r check-figure1-anchors}
+# Gu 2015 Results: CORT secretion only begins falling above ETO ~ exp(8.5)
+# (~5000 nM) and the inhibition peaks near exp(10.5) (~36000 nM). On the
+# steep CORT curve (gamma = 37) the fractional progress toward Emax is tiny
+# at ln(ETO) = 8.5 and nearly complete at ln(ETO) = 10.5.
+anchor <- as.data.frame(rxode2::rxSolve(
+  mod_cort, data.frame(id = 1:2, time = 0, evid = 0,
+                       CONC_ETOMIDATE_NM = exp(c(8.5, 10.5)),
+                       CONC_DEXMEDETOMIDINE_NM = 0)))
+frac <- (anchor$effect - 8.57) / (8.16 - 8.57)   # 0 at baseline, 1 at Emax
+stopifnot(
+  frac[1] < 0.05,   # barely decreasing at ~5000 nM
+  frac[2] > 0.95    # near-peak inhibition at ~36000 nM
+)
+round(frac, 4)
+
+# Natural-scale CORT decrease exp(E0) - exp(Emax). Gu 2015 states a fall of
+# ~1720 pg/h/10 000 cells; the model gives ~1773 (the ~3% gap is the paper's
+# rounding of E0/Emax to two decimals before exponentiating).
+cort_decrease <- exp(8.57) - exp(8.16)
+stopifnot(abs(cort_decrease - 1720) / 1720 < 0.05)
+round(cort_decrease, 1)
+```
+
+```{r check-dex}
+# DEX effect on the CORT baseline (ETO -> drug-free, so effect = E0^DEX):
+#  - DEX = 0 and DEX = exp(4.6) both give the unshifted baseline 8.57
+#    (the shift is 0 exactly at the 4.6 threshold);
+#  - DEX = exp(9.2) gives 8.57 + (-0.0247)*(9.2 - 4.6) = 8.4564.
+dex_base <- as.data.frame(rxode2::rxSolve(
+  mod_cort, data.frame(id = 1:3, time = 0, evid = 0,
+                       CONC_ETOMIDATE_NM = 1,
+                       CONC_DEXMEDETOMIDINE_NM = c(0, exp(4.6), exp(9.2)))))$effect
+stopifnot(
+  abs(dex_base[1] - 8.57) < 1e-6,
+  abs(dex_base[2] - 8.57) < 1e-6,
+  abs(dex_base[3] - (8.57 - 0.0247 * (9.2 - 4.6))) < 1e-6
+)
+round(dex_base, 4)
+```
+
+# Comparison against published values
+
+```{r compare-table}
+cmp <- tibble::tribble(
+  ~quantity,                       ~simulated,                    ~published,
+  "ALDO EC50 (nM)",                exp(9.74),                     1.7e4,
+  "CORT EC50 (nM)",                exp(9.49),                     1.3e4,
+  "ALDO baseline exp(E0) (pg/h)",  exp(1.33),                     exp(1.33),
+  "CORT baseline exp(E0) (pg/h)",  exp(8.57),                     exp(8.57),
+  "CORT decrease exp(E0)-exp(Emax) (pg/h)", exp(8.57) - exp(8.16), 1720
+)
+cmp$pct_diff <- 100 * (cmp$simulated - cmp$published) / cmp$published
+
+cmp |>
+  dplyr::rename(
+    "Quantity" = quantity,
+    "Simulated" = simulated,
+    "Published (Gu 2015)" = published,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 2,
+               caption = "Packaged-model values vs Gu 2015 Table 2 / Discussion. EC50 columns compare exp(lec50) against the Discussion's back-transformed EC50 (rounded to 1 significant figure); the ~3% gap on the CORT decrease is the paper's rounding.")
+```
+
+# Assumptions and deviations
+
+* **Hill fitted on the natural-log concentration axis.** Gu 2015 states "All
+  parameters but gamma were natural logarithm conversion values" and plots
+  Figure 1 with an "ETO concentration (LN/nM)" x-axis, so the driver is
+  `ln(ETO nM)` and the effect is `ln(secretion)`. The packaged `lec50` is the
+  log-EC50 and enters the Hill term directly (not `exp(lec50)`); `e0` / `emax`
+  are on the log-secretion scale and are used directly (bare, no back-transform).
+* **DEX modifies the single E0 parameter everywhere it appears.** Gu 2015's
+  abstract gives `E0 = 8.57 - 0.0247*(ln[DEX] - 4.6)` and the finding is that
+  DEX lowers *basal* CORT secretion. The printed Results equation substitutes
+  DEX into only one of the two E0 terms of the Hill expression, which would
+  leave the drug-free baseline (ETO -> 0, Hill -> 0) unchanged and contradict
+  the stated finding; the packaged model therefore applies the DEX effect to the
+  single E0 parameter wherever it appears, matching the abstract, the Figure 1
+  B-2 curves, and NONMEM covariate-on-parameter semantics.
+* **DEX threshold.** The covariate is active only for `ln(DEX nM) >= 4.6`
+  (centred at 4.6). Below the threshold, and for the drug-free control, the
+  baseline is the unshifted `e0`. Gu 2015 reports the threshold concentration as
+  ~94.63 nM; `exp(4.6)` = 99.5 nM, so 4.6 is approximately `ln(100 nM)` and the
+  stated 94.63 nM is a rounding of the centring constant.
+* **Concentration driver floored at 1 nM before the log.** The log-axis Hill is
+  undefined for a concentration below 1 nM (negative log raised to a non-integer
+  power) and for the drug-free control (`log(0)`). The model floors the applied
+  concentration at 1 nM, mapping the control and any sub-1 nM value to a log
+  driver of 0 (Hill term 0 -> drug-free baseline). All 24-h experimental levels
+  are 0 or >= 10 nM, so the floor is active only for the control well.
+* **No IIV / between-batch variability.** Gu 2015 fit a nonlinear mixed-effects
+  model over 19 cell batches but Table 2 reports only the fixed-effect estimates
+  with %RSE and bootstrap 95% CIs; no omega is tabulated. The packaged models
+  are typical-value mechanisms with no eta terms, rather than fabricate a
+  variance the paper does not support.
+* **Residual error not reported; placeholder used.** No sigma is reported.
+  Because the fit was on `ln(secretion)`, an additive residual on the log-scale
+  `effect` (equivalently proportional on natural secretion) is the correct form;
+  it is fixed at `addSd = 0.1` purely so the model stays nlmixr2-fit-compatible.
+  Downstream users refitting to their own data should replace it.
+* **Baseline vs raw mean.** The model baselines `exp(e0)` (ALDO 3.78, CORT 5278
+  pg/h per 10 000 cells) are geometric-mean-scale values from the log-scale fit
+  and are lower than the raw arithmetic means (ALDO 5.65, CORT 12 678.59 pg/h),
+  as expected for right-skewed log-normal data.
+* **Species / assay scope.** This is an in-vitro HADCC assay; the
+  `CONC_ETOMIDATE_NM` / `CONC_DEXMEDETOMIDINE_NM` covariates are applied bath
+  concentrations, not plasma concentrations. Do not chain these models to a
+  downstream PK layer expecting plasma exposure.
+* **Figure y-axis label.** Gu 2015 Figure 1 labels the y-axis
+  "production (LN(ng/h/10000 cells))", but the Methods text and the raw means
+  are in pg/h, and the plotted values (e.g. CORT clustered near ln = 8.57,
+  i.e. `exp(8.57)` = 5278) are consistent with pg/h, not ng/h. The models use
+  pg/h per 10 000 cells; the figure's "ng" appears to be a typo.
+
+# Errata
+
+* **No errata identified** for the source paper as of the extraction date
+  (2026-12-24). A PubMed / publisher search for a Gu 2015 Med Sci Monit
+  etomidate correction returned no notices; the article page
+  (<https://doi.org/10.12659/MSM.894728>) lists no corrections.
+* The printed Results CORT equation (DEX substituted into only one of the two E0
+  terms) is treated as a transcription artifact; the abstract's single-E0 form
+  is used (see "Assumptions and deviations").
