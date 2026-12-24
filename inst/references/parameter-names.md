@@ -2740,6 +2740,38 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Notes:** Member of the sigmoidal-in-time `<param>_t50` family ([[cl_t50]], [[ec50_t50]]).
   A model that estimates a partial decline would add a `kout_time_max` beside it.
 
+### form_time_max (**canonical signed maximum magnitude of a time-varying change in a metabolite / payload formation rate**)
+- **Type:** paper-named-param
+- **Role:** Signed magnitude, approached as `t >> form_t50`, of a change over time on
+  treatment in the rate at which a metabolite or released payload is formed. In the founding
+  model it is the change in the LOG formation rate,
+  `form <- form0 * exp(form_time_max_i * t / (form_t50 + t))`, so a negative value is a
+  formation rate that declines with time; the per-individual value after IIV is written
+  `form_time_max_i`. Carried bare (signed, never log-transformed), like [[cl_time_max]];
+  an additive eta is `etaform_time_max`. Unitless.
+- **Source aliases:**
+  - `TMAX` -- Chudasama 2026 (CPT) Supplementary Table S1, "maximum extent of decrease in
+    MMAE formation", in `EMPIR(t) = TMAX * t / (TC50 + t)`.
+- **Example models:** `Chudasama_2026_enfortumab_mmae.R` (founding example; -0.6 with an
+  additive eta of variance 0.442 on the formation of unconjugated MMAE from the conjugated
+  ADC).
+- **Notes:** Member of the sigmoidal-in-time `<param>_time_max` / `<param>_t50` family
+  ([[cl_time_max]], [[ec50_time_max]]). The `form` stem names a formation RATE; it is not
+  `fm` (fraction metabolised, the registered `fm_<pathway>` family), whose time-varying
+  member would be a different quantity. Read the model body for whether the change enters
+  as `exp(...)` or `(1 + ...)`.
+
+### form_t50 (**canonical half-time of a time-varying change in a metabolite / payload formation rate**)
+- **Type:** bare-pk
+- **Role:** Time on treatment at which half of [[form_time_max]] has been reached, in the same
+  `t / (form_t50 + t)` form. Log form `lform_t50`. Units are the model's time unit.
+- **Source aliases:**
+  - `TC50` -- Chudasama 2026 (CPT) Supplementary Table S1, "time to reach half-maximal decrease
+    in MMAE formation".
+- **Example models:** `Chudasama_2026_enfortumab_mmae.R` (founding example; `lform_t50 = log(309)` h).
+- **Notes:** Named without a `time` infix because `t50` already denotes a time, matching
+  [[cl_t50]].
+
 ### ec50_time_hill (**canonical Hill coefficient of a sigmoidal-in-time EC50 change**)
 - **Type:** paper-named-param
 - **Role:** Sigmoid steepness exponent of the same time-varying EC50 form. Log form

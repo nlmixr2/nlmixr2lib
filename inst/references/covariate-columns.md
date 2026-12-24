@@ -25024,7 +25024,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Reference category:** 0 (the non-A manufacturing process, which is the reference population of Zuo 2024 Figure 2).
 - **Source aliases:**
   - `Manufacturer process (A)` -- Zuo 2024 (Clin Pharmacol Ther 116:1278) Table 1 row label.
-- **Example models:** `Chudasama_2026_enfortumab.R` (proportional change `(1 - 0.110 * FORM_ENFORTUMAB_PROCESSA)` on the conjugated-ADC clearance, inherited from the Zuo 2024 final population PK model).
+- **Example models:** `Chudasama_2026_enfortumab.R` (proportional change `(1 - 0.110 * FORM_ENFORTUMAB_PROCESSA)` on the conjugated-ADC clearance, inherited from the Zuo 2024 final population PK model), `Chudasama_2026_enfortumab_mmae.R` (the same Zuo 2024 ADC-clearance effect in the ADC layer under the revised unconjugated-MMAE model of Chudasama 2026 CPT; the revised MMAE layer has no manufacturing-process effect).
 - **Notes:** A manufacturing-process comparability indicator in the same family as `FORM_LEC_PROCESSB` and `FORM_FIDANACOGENE_PROCESS1`. Zuo 2024 does not name the other process or say which one is commercial; set 0 to simulate the reference material.
 
 ### FORM_NALIRI_PREVSITE (**canonical for the liposomal irinotecan previous-manufacturing-site drug-product indicator**)
@@ -28779,7 +28779,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Reference category:** 0 (the non-Intertek laboratory).
 - **Source aliases:**
   - `Analytic laboratory (Intertek)` -- Zuo 2024 (Clin Pharmacol Ther 116:1278) Table 1 row label.
-- **Example models:** `Chudasama_2026_enfortumab.R` (proportional change `(1 - 0.355 * ASSAY_LAB_INTERTEK)` on the second peripheral volume V3 of the conjugated ADC, inherited from the Zuo 2024 final population PK model).
+- **Example models:** `Chudasama_2026_enfortumab.R` (proportional change `(1 - 0.355 * ASSAY_LAB_INTERTEK)` on the second peripheral volume V3 of the conjugated ADC, inherited from the Zuo 2024 final population PK model), `Chudasama_2026_enfortumab_mmae.R` (the same Zuo 2024 V3 effect in the ADC layer under the revised unconjugated-MMAE model of Chudasama 2026 CPT).
 - **Notes:** A bioanalytical-site effect, not a patient property: simulations of new patients set it to 0. Distinct from the method-contrast `ASSAY_<method>` entries (`ASSAY_LCMSMS`, `ASSAY_OSA`) because the same ligand-binding assay is assumed at both sites, and from `ASSAY_OSA_LOCAL` (local versus central laboratory). Ratified by the maintainers 2026-11-20, founding the `ASSAY_LAB_<site>` family for named-laboratory indicators (the `LAB_` token separates site identity from the method-contrast members).
 
 ### STUDY_2008_007413_76_TOF (**canonical for the tetralogy of Fallot cohort of the Helsinki paediatric cardiac-surgery methylprednisolone trials (EudraCT 2008-007413-76) indicator**)
