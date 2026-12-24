@@ -166,6 +166,10 @@ navbar:
         href: articles/Westerhout_2012_acetaminophen_rat_pbpk.html
       - text: "Acetaminophen rat pbpk (Yamamoto 2017)"
         href: articles/Yamamoto_2017_cns_pbpk_rat.html
+      - text: "Acetamiprid gpulex (vonAu 2026)"
+        href: articles/vonAu_2026_insecticide_toxicokinetics.html
+      - text: "Acetamiprid hazteca (vonAu 2026)"
+        href: articles/vonAu_2026_insecticide_toxicokinetics.html
       - text: "Aciclovir (DAgate 2024)"
         href: articles/DAgate_2024_aciclovir.html
       - text: "Acotiamide rat pbpk (Yoshii 2016)"
@@ -4190,6 +4194,10 @@ navbar:
         href: articles/Ma_2022_fluorouracil_qsp.html
       - text: "Fluoxetine (Han 2025)"
         href: articles/Han_2025_fluoxetine.html
+      - text: "Flupyradifurone gpulex (vonAu 2026)"
+        href: articles/vonAu_2026_insecticide_toxicokinetics.html
+      - text: "Flupyradifurone hazteca (vonAu 2026)"
+        href: articles/vonAu_2026_insecticide_toxicokinetics.html
       - text: "Flurbiprofen (Kumpulainen 2010)"
         href: articles/Kumpulainen_2010_flurbiprofen.html
       - text: "Flurbiprofen (Zhang 2018)"
@@ -4896,6 +4904,10 @@ navbar:
         href: articles/Huang_2026_coupled_pk_ddi.html
       - text: "Imetelstat (GonzalezSales 2024)"
         href: articles/GonzalezSales_2024_imetelstat.html
+      - text: "Imidacloprid gpulex (vonAu 2026)"
+        href: articles/vonAu_2026_insecticide_toxicokinetics.html
+      - text: "Imidacloprid hazteca (vonAu 2026)"
+        href: articles/vonAu_2026_insecticide_toxicokinetics.html
       - text: "Iminobiotin (Admiraal 2023)"
         href: articles/Admiraal_2023_iminobiotin.html
       - text: "Iminobiotin (Vos 2025)"
@@ -9564,6 +9576,8 @@ navbar:
         href: articles/Ahlberg_2019_spesolimab.html
       - text: "Spesolimab dedrick (Ahlberg 2019)"
         href: articles/Ahlberg_2019_spesolimab.html
+      - text: "Spinosad gpulex (vonAu 2026)"
+        href: articles/vonAu_2026_insecticide_toxicokinetics.html
       - text: "Spiroindolone1 doseresponse (Lakshminarayana 2015)"
         href: articles/Lakshminarayana_2015_spiroindolones.html
       - text: "Spiroindolone2 doseresponse (Lakshminarayana 2015)"
@@ -10196,6 +10210,10 @@ navbar:
         href: articles/Navid_2016_theophylline_pbpk.html
       - text: "Theophylline pediatric asthma (elDesoky 1997)"
         href: articles/elDesoky_1997_theophylline_pediatric_asthma.html
+      - text: "Thiacloprid gpulex (vonAu 2026)"
+        href: articles/vonAu_2026_insecticide_toxicokinetics.html
+      - text: "Thiacloprid hazteca (vonAu 2026)"
+        href: articles/vonAu_2026_insecticide_toxicokinetics.html
       - text: "Thioguanine (Bayoumy 2025)"
         href: articles/Bayoumy_2025_thioguanine.html
       - text: "Thiotepa (Brooks 2026)"
@@ -15305,6 +15323,7 @@ articles:
   - articles/vanderWalt_2013_dapagliflozin
   - articles/vanderWalt_2025_avelumab
   - articles/vanderZeeuw_2026_immunoglobulin
+  - articles/vonAu_2026_insecticide_toxicokinetics
   - articles/vonHentig_2009_saquinavir
   internal: true
 # AUTOGEN:articles:END
