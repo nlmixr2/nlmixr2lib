@@ -3309,6 +3309,7 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
   - Document the source-column name per-model in `covariateData[[FVIIIRECENT]]$source_name`.
 - **Example models:**
   - `Schutte_2018_desmopressin.R` (reference 0.15 IU/mL; exponents +0.74 on baseline FVIII, -0.61 on V1, -0.73 on CL; Schütte 2018 Table 2 final covariate model).
+  - `Cloesmeijer_2026_desmopressin.R` (additive endogenous baseline `Cc = FVIIIRECENT + central / vc`, the FVIII:C measured before desmopressin administration; Cloesmeijer 2026 Methods 'PK modeling and ML', fixed rather than estimated).
   - `Preijers_2021_factor_viii.R` (additive endogenous baseline in the observation equation `Cc = (C_pred + FVIIIRECENT) * (1 - 0.30 * FORM_FVIII_BDD)`; Preijers 2021 Methods Eq. 1). Set to 0 to simulate the drug-attributable FVIII only.
 - **Notes:** General scope since the second model (Preijers 2021) registered it; the two founding models use it in different roles (power-scaled covariate on PK parameters vs. additive observation offset), so always read the per-model `covariateData[[FVIIIRECENT]]$notes`. Time-fixed per treatment episode (one pre-treatment measurement per desmopressin occasion or per surgical procedure). Schütte 2018 additionally defines a binary missing-data branch with flat correction factors (1.2 / 1.1 / 0.78 on baseline FVIII / V1 / CL) when FVIIIRECENT was unavailable for a fitted subject; per the standing nlmixr2lib pattern, the missing branch is documented in the validation vignette deviations rather than encoded as a separate `MISSING_FVIIIRECENT` covariate, and simulation users are expected to supply FVIIIRECENT for every simulated patient. Distinct from `FVIII-lowest` (ever-lowest historical FVIII:C), which Schütte 2018 tested but did NOT retain in the final covariate model; a model whose endogenous baseline is the ever-lowest value uses `FVIII_BL`.
 
@@ -20872,6 +20873,8 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
 
 **Canonical pattern: `SNP_<GENE>_<RSID>`.** Use one binary indicator per SNP genotype that the source paper tests as a model covariate. The `SNP_` prefix makes the category unambiguous; the gene symbol disambiguates rsIDs grouped by gene; the rsID provides a globally unique identifier. Encoding follows the most common pharmacogenomic convention (also used by Papachristos 2020): `1` = mutant allele present (heterozygous or homozygous mutant); `0` = homozygous wild-type. When a paper uses a different encoding (e.g., per-allele dosage `0/1/2`, dominant model with mutant homozygotes only, or recessive model), document the encoding explicitly in `covariateData[[<COL>]]$notes` and consider registering a separate canonical name. SNP indicators default to scope: specific because the parameter on which they act and the encoded reference category are tied to the source paper's analysis plan; promote to general when a second paper ratifies identical semantics.
 
+**Protein-change sub-shape: `SNP_<GENE>_<p.change>`.** The rsID is the anchor whenever the source publishes one (or names a variant whose rsID is unambiguous, as `SNP_LRRK2_RS34637584` does for p.G2019S). When the source names a germline missense variant only by its protein change and gives no rsID, the anchor is the HGVS protein change in one-letter amino-acid codes, written without the `p.` prefix: `SNP_F8_N637S` for F8 p.Asn637Ser. Use the HGVS numbering the source uses and state it in the H3 (for F8 the HGVS position includes the 19-residue signal peptide; the legacy mature-protein numbering is 19 lower). For an X-linked gene in a male cohort the indicator is hemizygous carriage (1 = the patient's variant is this one). Ratified by the maintainers for the F8 variants of `Cloesmeijer_2026_desmopressin.R`.
+
 ### SNP_ABCG2_RS4148157 (**canonical for ABCG2 rs4148157 variant indicator**)
 - **Description:** Binary genotype indicator for the *ABCG2* (BCRP) rs4148157 single-nucleotide polymorphism (G > A; intron 11, population MAF ~0.10). 1 = at least one variant (A) allele present (heterozygous AG or homozygous AA carrier); 0 = homozygous wild-type (GG).
 - **Units:** (binary)
@@ -22275,6 +22278,116 @@ Per-model `covariateData[[CYP2C19]]$notes` must document which orientation is in
 - **Example models:** `Jin_2024_parkinson_progression.R` (additive effect on the SReFT disease-time progression factor with `e_snp_lrrk2_rs76904798_ftdis = -0.104`: carriers progress 10.4% more slowly; the bootstrap 95% CI crosses zero).
 - **Notes:** Member of the `SNP_<GENE>_RS<rsid>` family. Distinct from `SNP_LRRK2_RS34637584` (p.G2019S).
 
+### SNP_F8_T74M (**canonical for F8 p.Thr74Met missense-variant indicator**)
+- **Description:** Binary indicator that the patient's *F8* (factor VIII gene) variant is the missense variant p.Thr74Met (HGVS numbering, which counts the 19-residue signal peptide; legacy mature-protein numbering T55M). 1 = this variant; 0 = any other or unknown *F8* variant. *F8* is X-linked, so in a male cohort the indicator is hemizygous carriage. Time-fixed per subject (germline genotype).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (any other or unknown *F8* variant: the 'reference population' of Cloesmeijer 2026, a statistical construct rather than wild-type FVIII).
+- **Source aliases:**
+  - `Thr74Met` -- Cloesmeijer 2026 (Table 3, Supplementary Table S1; Thr74Met). Same orientation as the canonical, no value transformation.
+- **Example models:** `Cloesmeijer_2026_desmopressin.R` (multiplies the relative amount of FVIII released by desmopressin, `fdepot`, by `1 + e_snp_f8_t74m_fdepot * SNP_F8_T74M` with `e_snp_f8_t74m_fdepot = 1.96`: 296% of the reference population, RSE 17%; 5 carriers).
+- **Notes:** Member of the protein-change sub-shape of the `SNP_<GENE>_` family (no rsID published).
+
+### SNP_F8_E132D (**canonical for F8 p.Glu132Asp missense-variant indicator**)
+- **Description:** Binary indicator that the patient's *F8* (factor VIII gene) variant is the missense variant p.Glu132Asp (HGVS numbering, which counts the 19-residue signal peptide; legacy mature-protein numbering E113D). 1 = this variant; 0 = any other or unknown *F8* variant. *F8* is X-linked, so in a male cohort the indicator is hemizygous carriage. Time-fixed per subject (germline genotype).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (any other or unknown *F8* variant: the 'reference population' of Cloesmeijer 2026, a statistical construct rather than wild-type FVIII).
+- **Source aliases:**
+  - `Glu132Asp` -- Cloesmeijer 2026 (Table 3, Supplementary Table S1; Glu132Asp; Eq. 4 misprints it as `Glu131Asp`). Same orientation as the canonical, no value transformation.
+- **Example models:** `Cloesmeijer_2026_desmopressin.R` (multiplies the relative amount of FVIII released by desmopressin, `fdepot`, by `1 + e_snp_f8_e132d_fdepot * SNP_F8_E132D` with `e_snp_f8_e132d_fdepot = 1.31`: 231% of the reference population, RSE 23%; 6 carriers).
+- **Notes:** Member of the protein-change sub-shape of the `SNP_<GENE>_` family (no rsID published).
+
+### SNP_F8_P149R (**canonical for F8 p.Pro149Arg missense-variant indicator**)
+- **Description:** Binary indicator that the patient's *F8* (factor VIII gene) variant is the missense variant p.Pro149Arg (HGVS numbering, which counts the 19-residue signal peptide; legacy mature-protein numbering P130R). 1 = this variant; 0 = any other or unknown *F8* variant. *F8* is X-linked, so in a male cohort the indicator is hemizygous carriage. Time-fixed per subject (germline genotype).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (any other or unknown *F8* variant: the 'reference population' of Cloesmeijer 2026, a statistical construct rather than wild-type FVIII).
+- **Source aliases:**
+  - `Pro149Arg` -- Cloesmeijer 2026 (Table 3, Supplementary Table S1; Pro149Arg). Same orientation as the canonical, no value transformation.
+- **Example models:** `Cloesmeijer_2026_desmopressin.R` (multiplies the relative amount of FVIII released by desmopressin, `fdepot`, by `1 + e_snp_f8_p149r_fdepot * SNP_F8_P149R` with `e_snp_f8_p149r_fdepot = -0.440`: 56.0% of the reference population, RSE 27%; 13 carriers).
+- **Notes:** Member of the protein-change sub-shape of the `SNP_<GENE>_` family (no rsID published).
+
+### SNP_F8_Y450N (**canonical for F8 p.Tyr450Asn missense-variant indicator**)
+- **Description:** Binary indicator that the patient's *F8* (factor VIII gene) variant is the missense variant p.Tyr450Asn (HGVS numbering, which counts the 19-residue signal peptide; legacy mature-protein numbering Y431N). 1 = this variant; 0 = any other or unknown *F8* variant. *F8* is X-linked, so in a male cohort the indicator is hemizygous carriage. Time-fixed per subject (germline genotype).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (any other or unknown *F8* variant: the 'reference population' of Cloesmeijer 2026, a statistical construct rather than wild-type FVIII).
+- **Source aliases:**
+  - `Tyr450Asn` -- Cloesmeijer 2026 (Table 3, Supplementary Table S1; Tyr450Asn). Same orientation as the canonical, no value transformation.
+- **Example models:** `Cloesmeijer_2026_desmopressin.R` (multiplies the relative amount of FVIII released by desmopressin, `fdepot`, by `1 + e_snp_f8_y450n_fdepot * SNP_F8_Y450N` with `e_snp_f8_y450n_fdepot = -0.758`: 24.2% of the reference population, RSE 5%; 4 carriers).
+- **Notes:** Member of the protein-change sub-shape of the `SNP_<GENE>_` family (no rsID published).
+
+### SNP_F8_G477V (**canonical for F8 p.Gly477Val missense-variant indicator**)
+- **Description:** Binary indicator that the patient's *F8* (factor VIII gene) variant is the missense variant p.Gly477Val (HGVS numbering, which counts the 19-residue signal peptide; legacy mature-protein numbering G458V). 1 = this variant; 0 = any other or unknown *F8* variant. *F8* is X-linked, so in a male cohort the indicator is hemizygous carriage. Time-fixed per subject (germline genotype).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (any other or unknown *F8* variant: the 'reference population' of Cloesmeijer 2026, a statistical construct rather than wild-type FVIII).
+- **Source aliases:**
+  - `Gly477Val` -- Cloesmeijer 2026 (Table 3, Supplementary Table S1; Gly477Val). Same orientation as the canonical, no value transformation.
+- **Example models:** `Cloesmeijer_2026_desmopressin.R` (multiplies the relative amount of FVIII released by desmopressin, `fdepot`, by `1 + e_snp_f8_g477v_fdepot * SNP_F8_G477V` with `e_snp_f8_g477v_fdepot = -0.749`: 25.1% of the reference population, RSE 4%; 4 carriers).
+- **Notes:** Member of the protein-change sub-shape of the `SNP_<GENE>_` family (no rsID published).
+
+### SNP_F8_R550H (**canonical for F8 p.Arg550His missense-variant indicator**)
+- **Description:** Binary indicator that the patient's *F8* (factor VIII gene) variant is the missense variant p.Arg550His (HGVS numbering, which counts the 19-residue signal peptide; legacy mature-protein numbering R531H). 1 = this variant; 0 = any other or unknown *F8* variant. *F8* is X-linked, so in a male cohort the indicator is hemizygous carriage. Time-fixed per subject (germline genotype).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (any other or unknown *F8* variant: the 'reference population' of Cloesmeijer 2026, a statistical construct rather than wild-type FVIII).
+- **Source aliases:**
+  - `Arg550His` -- Cloesmeijer 2026 (Table 3, Supplementary Table S1; Arg550His). Same orientation as the canonical, no value transformation.
+- **Example models:** `Cloesmeijer_2026_desmopressin.R` (multiplies the relative amount of FVIII released by desmopressin, `fdepot`, by `1 + e_snp_f8_r550h_fdepot * SNP_F8_R550H` with `e_snp_f8_r550h_fdepot = 1.52`: 252% of the reference population, RSE 20%; 11 carriers).
+- **Notes:** Member of the protein-change sub-shape of the `SNP_<GENE>_` family (no rsID published). Distinct from p.Arg550Cys at the same position, which stayed in the reference population (opposite sign of its SHAP value in the source).
+
+### SNP_F8_N637S (**canonical for F8 p.Asn637Ser missense-variant indicator**)
+- **Description:** Binary indicator that the patient's *F8* (factor VIII gene) variant is the missense variant p.Asn637Ser (HGVS numbering, which counts the 19-residue signal peptide; legacy mature-protein numbering N618S). 1 = this variant; 0 = any other or unknown *F8* variant. *F8* is X-linked, so in a male cohort the indicator is hemizygous carriage. Time-fixed per subject (germline genotype).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (any other or unknown *F8* variant: the 'reference population' of Cloesmeijer 2026, a statistical construct rather than wild-type FVIII).
+- **Source aliases:**
+  - `Asn637Ser` -- Cloesmeijer 2026 (Table 3, Supplementary Table S1; Asn637Ser; Eq. 4 misprints it as `Asn637Set`). Same orientation as the canonical, no value transformation.
+- **Example models:** `Cloesmeijer_2026_desmopressin.R` (multiplies the relative amount of FVIII released by desmopressin, `fdepot`, by `1 + e_snp_f8_n637s_fdepot * SNP_F8_N637S` with `e_snp_f8_n637s_fdepot = 0.990`: 199% of the reference population, RSE 10%; 113 carriers).
+- **Notes:** Member of the protein-change sub-shape of the `SNP_<GENE>_` family (no rsID published). The most frequent retained variant in the founding cohort (113 patients, 98% complete DDAVP responders).
+
+### SNP_F8_R717L (**canonical for F8 p.Arg717Leu missense-variant indicator**)
+- **Description:** Binary indicator that the patient's *F8* (factor VIII gene) variant is the missense variant p.Arg717Leu (HGVS numbering, which counts the 19-residue signal peptide; legacy mature-protein numbering R698L). 1 = this variant; 0 = any other or unknown *F8* variant. *F8* is X-linked, so in a male cohort the indicator is hemizygous carriage. Time-fixed per subject (germline genotype).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (any other or unknown *F8* variant: the 'reference population' of Cloesmeijer 2026, a statistical construct rather than wild-type FVIII).
+- **Source aliases:**
+  - `Arg717Leu` -- Cloesmeijer 2026 (Table 3, Supplementary Table S1; Arg717Leu). Same orientation as the canonical, no value transformation.
+- **Example models:** `Cloesmeijer_2026_desmopressin.R` (multiplies the relative amount of FVIII released by desmopressin, `fdepot`, by `1 + e_snp_f8_r717l_fdepot * SNP_F8_R717L` with `e_snp_f8_r717l_fdepot = 2.36`: 336% of the reference population, RSE 30%; 3 carriers).
+- **Notes:** Member of the protein-change sub-shape of the `SNP_<GENE>_` family (no rsID published). Distinct from p.Arg717Trp at the same position, which stayed in the reference population. Only 3 carriers; the source calls the estimate preliminary.
+
+### SNP_F8_S2030N (**canonical for F8 p.Ser2030Asn missense-variant indicator**)
+- **Description:** Binary indicator that the patient's *F8* (factor VIII gene) variant is the missense variant p.Ser2030Asn (HGVS numbering, which counts the 19-residue signal peptide; legacy mature-protein numbering S2011N). 1 = this variant; 0 = any other or unknown *F8* variant. *F8* is X-linked, so in a male cohort the indicator is hemizygous carriage. Time-fixed per subject (germline genotype).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (any other or unknown *F8* variant: the 'reference population' of Cloesmeijer 2026, a statistical construct rather than wild-type FVIII).
+- **Source aliases:**
+  - `Ser2030Asn` -- Cloesmeijer 2026 (Table 3, Supplementary Table S1; Ser2030Asn). Same orientation as the canonical, no value transformation.
+- **Example models:** `Cloesmeijer_2026_desmopressin.R` (multiplies the relative amount of FVIII released by desmopressin, `fdepot`, by `1 + e_snp_f8_s2030n_fdepot * SNP_F8_S2030N` with `e_snp_f8_s2030n_fdepot = 1.65`: 265% of the reference population, RSE 20%; 7 carriers).
+- **Notes:** Member of the protein-change sub-shape of the `SNP_<GENE>_` family (no rsID published).
+
+### SNP_F8_F2146S (**canonical for F8 p.Phe2146Ser missense-variant indicator**)
+- **Description:** Binary indicator that the patient's *F8* (factor VIII gene) variant is the missense variant p.Phe2146Ser (HGVS numbering, which counts the 19-residue signal peptide; legacy mature-protein numbering F2127S). 1 = this variant; 0 = any other or unknown *F8* variant. *F8* is X-linked, so in a male cohort the indicator is hemizygous carriage. Time-fixed per subject (germline genotype).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (any other or unknown *F8* variant: the 'reference population' of Cloesmeijer 2026, a statistical construct rather than wild-type FVIII).
+- **Source aliases:**
+  - `Phe2146Ser` -- Cloesmeijer 2026 (Table 3, Supplementary Table S1; Phe2146Ser). Same orientation as the canonical, no value transformation.
+- **Example models:** `Cloesmeijer_2026_desmopressin.R` (multiplies the relative amount of FVIII released by desmopressin, `fdepot`, by `1 + e_snp_f8_f2146s_fdepot * SNP_F8_F2146S` with `e_snp_f8_f2146s_fdepot = 1.19`: 219% of the reference population, RSE 43%; 5 carriers).
+- **Notes:** Member of the protein-change sub-shape of the `SNP_<GENE>_` family (no rsID published). Only 5 carriers; the source calls the estimate preliminary.
+
 ## Lifestyle / medical history
 
 ### CAREGIVER_PARENT (**canonical for parent-as-primary-caregiver indicator**)
@@ -22602,11 +22715,23 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
-- **Reference category:** 0 (IM injection; the structural reference in Kado 2020, whose "Relative structural model parameters for SC administration" are all ratios of SC-value / IM-value with IM's F fixed at 1).
+- **Reference category:** 0 (IM injection; the structural reference in Kado 2020, whose "Relative structural model parameters for SC administration" are all ratios of SC-value / IM-value with IM's F fixed at 1). In Cloesmeijer 2026, 0 = IV or intranasal administration, with IV the structural reference when `ROUTE_SC` and `ROUTE_INTRANASAL` are both 0.
 - **Source aliases:**
   - `SC` / `route = SC` -- Kado 2020 Table 1 SC-relative parameter block (SC vs IM crossover of benzathine benzylpenicillin G).
-- **Example models:** `Kado_2020_benzathine_benzylpenicillin_g.R` (per-dose-record indicator switching the three absorption half-lives (t1/2,abs-1/-2/-3), the transit half-life (t1/2,tr), the two dose-split ratios (RAT-transit, RAT-slowfast), and the relative bioavailability (F_SC = 0.957) between the IM reference and the SC structural values; all IIVs on absorption parameters are also route-specific per Kado 2020 Methods 'PK modelling'), `Tan_2025_cabotegravir.R` (per-dose-record linear-effect `(1 + e_route_sc_ka * ROUTE_SC)` on the typical absorption rate constant of long-acting intramuscular cabotegravir, with theta = -0.563 -> a 56.3% slower ka for a subcutaneous depot per Tan 2025 Table 2 'Effect of subcutaneous location on k a (%)'. Because the drug is flip-flop the slower absorption RAISES the 8-weekly trough. Unlike Kado 2020 the SC value is not an assigned route: every injection was an intended ventrogluteal IM injection and `ROUTE_SC` records where post-injection ultrasound actually found the injectate -- see notes), `Jeon_2025_efineptakin_alfa.R` (assigned route in a single-dose SC / IM cohort design: `ROUTE_SC` selects between two separately estimated apparent injection-site volumes, V_I = 1680 L for SC and 442 L for IM, which set the transfer rate `Q / V_I` from `abs_site` to central; the control stream encodes it as `IF(COHORT.EQ.3) VI = VIIM`), `Byun_2024_efineptakin_alfa_tmdd.R`, `Byun_2024_efineptakin_alfa_mtmdd.R`, `Byun_2024_efineptakin_alfa_qtmdd.R`, `Byun_2024_efineptakin_alfa_ptmdd.R` (per-subject cohort indicator, SC 20 / SC 60 vs IM 60 ug/kg of efineptakin alfa; selects the route-specific volume of the interstitial/vascular absorption space, `VI = VISC` vs `VIIM` in the Byun 2024 S1 Text control streams, while the two routes also dose separate depots).
-- **Notes:** This is the per-dose-record covariate-equation indicator, distinct from the dosing-event `cmt` column that names the target compartment (Kado 2020 doses all routes into the same triple-depot absorption chain; only the parameter values switch by route). Complementary to `ROUTE_IV` (IV-vs-SC, where SC is the reference) and `ROUTE_IP` (IP-vs-non-IP, where non-IP including SC is the reference) -- `ROUTE_SC` fills the SC-vs-IM contrast that neither of those cover. Scope: specific because the IM-vs-SC contrast and the set of parameters that differ by route are paper-specific. The canonical covers two distinct study designs, and the per-model `covariateData` entry states which one applies. In Kado 2020 the route is **assigned** -- a deliberate SC-versus-IM crossover. In Tan 2025 it is **observed**: all injections were intended to be IM, and the column records the depot location found by a post-injection ultrasound, so a value of 1 flags an unintentionally ectopic deposition rather than a chosen route. The observed form can also absorb covariates that would otherwise appear in their own right: Tan 2025 reports that sex and BMI both lost significance once `ROUTE_SC` entered the model, because gluteal subcutaneous fat depth mediates both (see the `covariatesDataExcluded` block of `Tan_2025_cabotegravir.R`). A source that grades deposition on three levels (intramuscular / mixed / subcutaneous) but reports a single coefficient collapses to this binary with the mixed depots in the reference category; record that grouping in the model's `covariateData` notes.
+  - `subcutaneous` -- Cloesmeijer 2026 Eq. 4 and Table 3 (route of desmopressin administration).
+- **Example models:** `Cloesmeijer_2026_desmopressin.R` (three-route desmopressin cohort, IV reference: `ROUTE_SC` multiplies the relative amount of FVIII released by `1 + e_route_sc_fdepot * ROUTE_SC` with `e_route_sc_fdepot = -0.118`, 88.2% of IV, and selects the pooled extravascular release rate `lka_extravascular`; intranasal is flagged by `ROUTE_INTRANASAL`), `Kado_2020_benzathine_benzylpenicillin_g.R` (per-dose-record indicator switching the three absorption half-lives (t1/2,abs-1/-2/-3), the transit half-life (t1/2,tr), the two dose-split ratios (RAT-transit, RAT-slowfast), and the relative bioavailability (F_SC = 0.957) between the IM reference and the SC structural values; all IIVs on absorption parameters are also route-specific per Kado 2020 Methods 'PK modelling'), `Tan_2025_cabotegravir.R` (per-dose-record linear-effect `(1 + e_route_sc_ka * ROUTE_SC)` on the typical absorption rate constant of long-acting intramuscular cabotegravir, with theta = -0.563 -> a 56.3% slower ka for a subcutaneous depot per Tan 2025 Table 2 'Effect of subcutaneous location on k a (%)'. Because the drug is flip-flop the slower absorption RAISES the 8-weekly trough. Unlike Kado 2020 the SC value is not an assigned route: every injection was an intended ventrogluteal IM injection and `ROUTE_SC` records where post-injection ultrasound actually found the injectate -- see notes), `Jeon_2025_efineptakin_alfa.R` (assigned route in a single-dose SC / IM cohort design: `ROUTE_SC` selects between two separately estimated apparent injection-site volumes, V_I = 1680 L for SC and 442 L for IM, which set the transfer rate `Q / V_I` from `abs_site` to central; the control stream encodes it as `IF(COHORT.EQ.3) VI = VIIM`), `Byun_2024_efineptakin_alfa_tmdd.R`, `Byun_2024_efineptakin_alfa_mtmdd.R`, `Byun_2024_efineptakin_alfa_qtmdd.R`, `Byun_2024_efineptakin_alfa_ptmdd.R` (per-subject cohort indicator, SC 20 / SC 60 vs IM 60 ug/kg of efineptakin alfa; selects the route-specific volume of the interstitial/vascular absorption space, `VI = VISC` vs `VIIM` in the Byun 2024 S1 Text control streams, while the two routes also dose separate depots).
+- **Notes:** This is the per-dose-record covariate-equation indicator, distinct from the dosing-event `cmt` column that names the target compartment (Kado 2020 doses all routes into the same triple-depot absorption chain; only the parameter values switch by route). The reference is paper-specific under the `ROUTE_*` policy: IM in Kado 2020, Tan 2025 and the efineptakin alfa models; IV or intranasal in Cloesmeijer 2026, where `ROUTE_SC` is used with `ROUTE_INTRANASAL` to code a three-route design. Complementary to `ROUTE_IV` (IV-vs-SC, where SC is the reference) and `ROUTE_IP` (IP-vs-non-IP, where non-IP including SC is the reference) -- `ROUTE_SC` fills the SC-vs-IM contrast that neither of those cover. Scope: specific because the IM-vs-SC contrast and the set of parameters that differ by route are paper-specific. The canonical covers two distinct study designs, and the per-model `covariateData` entry states which one applies. In Kado 2020 the route is **assigned** -- a deliberate SC-versus-IM crossover. In Tan 2025 it is **observed**: all injections were intended to be IM, and the column records the depot location found by a post-injection ultrasound, so a value of 1 flags an unintentionally ectopic deposition rather than a chosen route. The observed form can also absorb covariates that would otherwise appear in their own right: Tan 2025 reports that sex and BMI both lost significance once `ROUTE_SC` entered the model, because gluteal subcutaneous fat depth mediates both (see the `covariatesDataExcluded` block of `Tan_2025_cabotegravir.R`). A source that grades deposition on three levels (intramuscular / mixed / subcutaneous) but reports a single coefficient collapses to this binary with the mixed depots in the reference category; record that grouping in the model's `covariateData` notes.
+
+### ROUTE_INTRANASAL (**canonical for intranasal administration route indicator**)
+- **Description:** 1 = dose administered intranasally, 0 = another route (the reference route is paper-specific; see below). Per-dose-record / per-occasion covariate flagging intranasal delivery when a population analysis pools intranasal with other routes.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (IV or SC administration in Cloesmeijer 2026, with IV the structural reference when `ROUTE_SC` and `ROUTE_INTRANASAL` are both 0).
+- **Source aliases:**
+  - `intranasal`, `i.n.` -- Cloesmeijer 2026 Eq. 4 and Table 3 (route of desmopressin administration).
+- **Example models:** `Cloesmeijer_2026_desmopressin.R` (multiplies the relative amount of FVIII released by desmopressin by `1 + e_route_intranasal_fdepot * ROUTE_INTRANASAL` with `e_route_intranasal_fdepot = -0.266`, 73.4% of IV; intranasal doses share the SC release rate `lka_extravascular`).
+- **Notes:** Supplies the route stratum level `intranasal`. The founding cohort had only 40 intranasal patients (3%), which the source names as a limitation. Distinct from intranasal direct-to-brain dosing into `depot_brain`, which is a compartment choice, not a covariate.
 
 ### ROUTE_SUBLINGUAL (**canonical for sublingual-vs-buccal oromucosal administration indicator**)
 - **Description:** 1 = the oromucosal dose was directed under the tongue (sublingual), 0 = into the buccal cavity. Per-dose-record indicator for oromucosal products whose absorption rate depends on where in the mouth the dose is placed.

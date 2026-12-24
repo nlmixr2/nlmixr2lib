@@ -1,0 +1,482 @@
+---
+title: "Desmopressin and F8 missense variants (Cloesmeijer 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Desmopressin and F8 missense variants (Cloesmeijer 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Cloesmeijer ME, del Castillo J, Janssen A, Loomans J, van Hest RM,
+  Cnossen MH, Meijer AB, Mathot RAA, Fijnvandraat K; SYMPHONY consortium; RISE
+  consortium. The effect of F8 missense variants on desmopressin response in
+  people with nonsevere hemophilia A investigated using machine learning. Res
+  Pract Thromb Haemost. 2026:106823.
+* Article: <https://doi.org/10.1016/j.rpth.2026.106823>
+* Description: one-compartment apparent population PK model of endogenous
+  factor VIII coagulant activity (FVIII:C) after desmopressin (DDAVP). DDAVP
+  triggers the release of stored FVIII, which the model treats as a unit-dose
+  first-order input. The relative amount released (F) is 100% (fixed) after
+  intravenous DDAVP in a 70 kg patient of the reference population and carries
+  all the interindividual variability. Body weight, route (subcutaneous,
+  intranasal) and ten F8 missense variants scale F. The FVIII:C measured before
+  DDAVP is added to the prediction as a fixed baseline.
+
+The paper screened 55 F8 variants with a random forest and Shapley additive
+explanations (SHAP) and then confirmed them by stepwise NONMEM covariate
+analysis. The machine-learning screen is not part of the packaged model; the
+final NONMEM model is.
+
+# Population
+
+The RISE cohort (Table 1) comprises 1441 people with nonsevere haemophilia A
+(94% mild, 6% moderate) from 24 haemophilia treatment centres in 9 countries in
+Europe, Canada and Australia, contributing 4086 FVIII:C measurements up to 24 h
+after DDAVP. Median age was 24 years (IQR 11-42, range 0.08-87) and median body
+weight 72 kg (IQR 41-82, range 4-143). Median pre-DDAVP FVIII:C was 0.16 IU/mL
+(IQR 0.10-0.25). DDAVP was given intravenously (62%, median 0.30 ug/kg),
+subcutaneously (35%, median 0.30 ug/kg) or intranasally (3%, median 150 ug).
+Patients with an inhibitor, or who had received other haemostatic medication
+within 72 h, were excluded. Sex was not reported. The same information is in
+`readModelDb("Cloesmeijer_2026_desmopressin")()$population`.
+
+# Source trace
+
+Each `ini()` value also carries an in-file comment in
+`inst/modeldb/specificDrugs/Cloesmeijer_2026_desmopressin.R`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| One-compartment model with first-order input, dose fixed to 1 | n/a | Methods 'PK modeling and ML'; Figure 3B |
+| Observed FVIII:C = pre-DDAVP FVIII:C + model prediction | n/a | Methods 'PK modeling and ML' ('FVIII baseline was fixed at the level measured before DDAVP administration'); Results 'PK analysis' |
+| `lka_iv` | log(53.1 1/h), fixed | Table 3 'Intravenous Ka' |
+| `lka_extravascular` | log(2.89 1/h), fixed | Table 3 'Subcutaneous and intranasal Ka', final model |
+| `lcl`, CL/F = theta x (WT/70)^0.75 | log(0.299 L/h) | Table 3; Eq. 2 |
+| `lvc`, V/F = theta x (WT/70) | log(2.48 L) | Table 3; Eq. 3 |
+| `lfdepot` | log(1), fixed | Table 3 'Intravenous relative amount ... (F)' = 100 FIX; Eq. 4 |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Eqs. 2-3; Supplementary Methods Eq. 1 |
+| `e_wt_fdepot` | 1.23 | Table 3 'Exponent body weight'; Eq. 4 |
+| `e_route_sc_fdepot` | -0.118 (88.2% of IV) | Eq. 4; Table 3 |
+| `e_route_intranasal_fdepot` | -0.266 (73.4% of IV) | Eq. 4; Table 3 |
+| `e_snp_f8_p149r_fdepot` | -0.440 (56.0%) | Eq. 4; Table 3 |
+| `e_snp_f8_g477v_fdepot` | -0.749 (25.1%) | Eq. 4; Table 3 |
+| `e_snp_f8_y450n_fdepot` | -0.758 (24.2%) | Eq. 4; Table 3 |
+| `e_snp_f8_n637s_fdepot` | 0.990 (199%) | Eq. 4; Table 3 |
+| `e_snp_f8_f2146s_fdepot` | 1.19 (219%) | Eq. 4; Table 3 |
+| `e_snp_f8_e132d_fdepot` | 1.31 (231%) | Eq. 4; Table 3 |
+| `e_snp_f8_r550h_fdepot` | 1.52 (252%) | Eq. 4; Table 3 |
+| `e_snp_f8_s2030n_fdepot` | 1.65 (265%) | Eq. 4; Table 3 |
+| `e_snp_f8_t74m_fdepot` | 1.96 (296%) | Eq. 4; Table 3 |
+| `e_snp_f8_r717l_fdepot` | 2.36 (336%) | Eq. 4; Table 3 |
+| `etalfdepot` | 78.1% CV, variance log(1 + 0.781^2) = 0.4762 | Table 3 (CV defined in the footnote as sqrt(exp(omega^2) - 1)) |
+| `propSd` | 0.145 | Table 3 'Proportional error (%)' = 14.5 |
+
+# Typical-patient simulations
+
+The paper's typical patient weighs 70 kg with a baseline FVIII:C of 0.16
+IU/mL. Every scenario below is a unit DDAVP "dose" into `depot`; the
+covariates select the route and the variant.
+
+```{r helpers}
+mod <- readModelDb("Cloesmeijer_2026_desmopressin")
+mod_typ <- rxode2::zeroRe(mod)
+
+snp_cols <- c(
+  "SNP_F8_T74M", "SNP_F8_E132D", "SNP_F8_P149R", "SNP_F8_Y450N", "SNP_F8_G477V",
+  "SNP_F8_R550H", "SNP_F8_N637S", "SNP_F8_R717L", "SNP_F8_S2030N", "SNP_F8_F2146S"
+)
+# Table 3, % of the reference population
+variant_pct <- c(
+  SNP_F8_T74M = 296, SNP_F8_E132D = 231, SNP_F8_P149R = 56.0, SNP_F8_Y450N = 24.2,
+  SNP_F8_G477V = 25.1, SNP_F8_R550H = 252, SNP_F8_N637S = 199, SNP_F8_R717L = 336,
+  SNP_F8_S2030N = 265, SNP_F8_F2146S = 219
+)
+variant_label <- c(
+  SNP_F8_T74M = "Thr74Met", SNP_F8_E132D = "Glu132Asp", SNP_F8_P149R = "Pro149Arg",
+  SNP_F8_Y450N = "Tyr450Asn", SNP_F8_G477V = "Gly477Val", SNP_F8_R550H = "Arg550His",
+  SNP_F8_N637S = "Asn637Ser", SNP_F8_R717L = "Arg717Leu", SNP_F8_S2030N = "Ser2030Asn",
+  SNP_F8_F2146S = "Phe2146Ser"
+)
+
+# One typical patient: a unit dose at time 0 into depot and observations on
+# `central` (Cc is computed from it at every observation row).
+make_patient <- function(id, scenario, times, WT = 70, base = 0.16, route = "IV", variant = NA_character_) {
+  d <- data.frame(
+    id = id,
+    time = c(0, times),
+    evid = c(1L, rep(0L, length(times))),
+    amt = c(1, rep(0, length(times))),
+    cmt = c("depot", rep("central", length(times))),
+    scenario = scenario,
+    WT = WT,
+    FVIIIRECENT = base,
+    ROUTE_SC = as.integer(route == "SC"),
+    ROUTE_INTRANASAL = as.integer(route == "IN")
+  )
+  for (v in snp_cols) {
+    d[[v]] <- as.integer(!is.na(variant) && v == variant)
+  }
+  d
+}
+
+fine_times <- seq(0, 24, by = 0.01)
+```
+
+## Reference population after intravenous DDAVP
+
+The Results report, for the reference population with a baseline of 0.16
+IU/mL, a peak of 0.56 IU/mL and FVIII:C above 0.30 IU/mL for 8.8 h.
+
+```{r reference}
+ref <- rxode2::rxSolve(
+  mod_typ,
+  events = make_patient(1, "Reference, IV", fine_times),
+  keep = "scenario", returnType = "data.frame"
+)
+ref_peak <- max(ref$Cc)
+ref_above <- max(ref$time[ref$Cc > 0.30])
+data.frame(
+  Quantity = c("Peak FVIII:C (IU/mL)", "Time above 0.30 IU/mL (h)"),
+  Simulated = signif(c(ref_peak, ref_above), 3),
+  Paper = c(0.56, 8.8)
+) |>
+  knitr::kable(caption = "Reference typical patient (70 kg, baseline 0.16 IU/mL, IV) against Cloesmeijer 2026 Results 'Simulating the effect of missense variants'.")
+
+stopifnot(
+  abs(ref_peak - 0.56) < 0.005,
+  abs(ref_above - 8.8) < 0.1
+)
+```
+
+## Replicating Figure 1
+
+```{r fig1-sims}
+# Figure 1A / 1B: each variant at baseline 0.16 IU/mL (the paper used each
+# variant group's observed median baseline; see Assumptions and deviations).
+fig_ab <- dplyr::bind_rows(
+  make_patient(1, "Reference population", fine_times),
+  lapply(seq_along(snp_cols), function(i) {
+    make_patient(i + 1, variant_label[[snp_cols[i]]], fine_times, variant = snp_cols[i])
+  })
+)
+sim_ab <- rxode2::rxSolve(mod_typ, events = fig_ab, keep = "scenario", returnType = "data.frame")
+
+fig_c <- dplyr::bind_rows(
+  make_patient(1, "Intravenous", fine_times, route = "IV"),
+  make_patient(2, "Subcutaneous", fine_times, route = "SC"),
+  make_patient(3, "Intranasal", fine_times, route = "IN")
+)
+sim_c <- rxode2::rxSolve(mod_typ, events = fig_c, keep = "scenario", returnType = "data.frame")
+
+fig_d <- dplyr::bind_rows(
+  make_patient(1, "90 kg", fine_times, WT = 90),
+  make_patient(2, "70 kg", fine_times, WT = 70),
+  make_patient(3, "50 kg", fine_times, WT = 50),
+  make_patient(4, "30 kg", fine_times, WT = 30)
+)
+sim_d <- rxode2::rxSolve(mod_typ, events = fig_d, keep = "scenario", returnType = "data.frame")
+```
+
+```{r fig1ab, fig.height = 5, fig.cap = "Replicates Figure 1A-B of Cloesmeijer 2026: typical FVIII:C after IV DDAVP by F8 variant (baseline 0.16 IU/mL for every group). The shaded band is the 0.30-0.50 IU/mL partial-response range."}
+ggplot(sim_ab, aes(time, Cc, colour = scenario)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 0.30, ymax = 0.50, alpha = 0.2) +
+  geom_line() +
+  labs(x = "Time (h)", y = "FVIII:C (IU/mL)", colour = "Variant") +
+  theme_bw()
+```
+
+```{r fig1c, fig.cap = "Replicates Figure 1C of Cloesmeijer 2026: typical FVIII:C after IV, SC and intranasal DDAVP."}
+ggplot(sim_c, aes(time, Cc, colour = scenario)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 0.30, ymax = 0.50, alpha = 0.2) +
+  geom_line() +
+  labs(x = "Time (h)", y = "FVIII:C (IU/mL)", colour = "Route") +
+  theme_bw()
+```
+
+```{r fig1d, fig.cap = "Replicates Figure 1D of Cloesmeijer 2026: typical FVIII:C after IV DDAVP at 30, 50, 70 and 90 kg."}
+ggplot(sim_d, aes(time, Cc, colour = scenario)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 0.30, ymax = 0.50, alpha = 0.2) +
+  geom_line() +
+  labs(x = "Time (h)", y = "FVIII:C (IU/mL)", colour = "Body weight") +
+  theme_bw()
+```
+
+The Figure 1D legend gives each weight's response as a percentage of the 70 kg
+peak (90 kg 104%, 50 kg 95%, 30 kg 87%). Those percentages are reproduced to
+the printed precision, which pins the weight exponents: 1.23 on F, 1 on V/F.
+
+```{r fig1d-check}
+peak_d <- sim_d |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(peak = max(Cc), .groups = "drop")
+pct_d <- round(100 * peak_d$peak / peak_d$peak[peak_d$scenario == "70 kg"])
+names(pct_d) <- peak_d$scenario
+pct_d
+stopifnot(identical(unname(pct_d[c("90 kg", "70 kg", "50 kg", "30 kg")]), c(104, 100, 95, 87)))
+```
+
+Figure 1C was read by the maintainers: the SC curve peaks at about 0.47 IU/mL
+and the intranasal curve at about 0.42 IU/mL, both near 1 h. The packaged
+model gives:
+
+```{r fig1c-check}
+peak_c <- sim_c |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(peak = max(Cc), tmax = time[which.max(Cc)], .groups = "drop")
+knitr::kable(peak_c, digits = 3, caption = "Typical peak and time of peak by route.")
+stopifnot(
+  abs(peak_c$peak[peak_c$scenario == "Subcutaneous"] - 0.47) < 0.02,
+  abs(peak_c$peak[peak_c$scenario == "Intranasal"] - 0.42) < 0.02
+)
+```
+
+Figure 1A was also read by the maintainers with each group's own baseline
+(Gly477Val and Tyr450Asn about 0.06 IU/mL, Pro149Arg about 0.09 IU/mL); the
+read peaks are about 0.16, 0.155 and 0.31 IU/mL.
+
+```{r fig1a-check}
+fig_a_read <- dplyr::bind_rows(
+  make_patient(1, "Gly477Val", fine_times, base = 0.06, variant = "SNP_F8_G477V"),
+  make_patient(2, "Tyr450Asn", fine_times, base = 0.06, variant = "SNP_F8_Y450N"),
+  make_patient(3, "Pro149Arg", fine_times, base = 0.09, variant = "SNP_F8_P149R")
+)
+peak_a <- rxode2::rxSolve(mod_typ, events = fig_a_read, keep = "scenario", returnType = "data.frame") |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(peak = max(Cc), .groups = "drop") |>
+  dplyr::mutate(figure_read = c(Gly477Val = 0.16, Pro149Arg = 0.31, Tyr450Asn = 0.155)[scenario])
+knitr::kable(peak_a, digits = 3)
+stopifnot(all(abs(peak_a$peak - peak_a$figure_read) < 0.015))
+```
+
+# PKNCA validation
+
+The paper reports its covariate effects on F, and in a one-compartment model
+with a fixed CL/F the AUC of the DDAVP-released FVIII is proportional to F. So
+the AUC0-inf of the increment over baseline, as a ratio to the IV reference
+patient, must reproduce the Table 3 percentages for every route and variant.
+The NCA is run on the increment (FVIII:C minus the pre-DDAVP baseline) over 96
+h; the peak of the total FVIII:C is compared with the paper as well.
+
+```{r pknca}
+nca_times <- c(seq(0, 2, by = 0.05), seq(2.25, 24, by = 0.25), seq(25, 96, by = 1))
+nca_ev <- dplyr::bind_rows(
+  make_patient(1, "Reference, IV", nca_times),
+  make_patient(2, "Subcutaneous", nca_times, route = "SC"),
+  make_patient(3, "Intranasal", nca_times, route = "IN"),
+  lapply(seq_along(snp_cols), function(i) {
+    make_patient(i + 3, variant_label[[snp_cols[i]]], nca_times, variant = snp_cols[i])
+  })
+)
+nca_sim <- rxode2::rxSolve(mod_typ, events = nca_ev, keep = c("scenario", "FVIIIRECENT"), returnType = "data.frame") |>
+  dplyr::mutate(Cinc = Cc - FVIIIRECENT)
+
+conc_obj <- PKNCA::PKNCAconc(
+  dplyr::filter(nca_sim, !is.na(Cinc)),
+  Cinc ~ time | scenario + id
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dplyr::filter(nca_ev, evid == 1),
+  amt ~ time | scenario + id
+)
+nca_data <- PKNCA::PKNCAdata(
+  conc_obj, dose_obj,
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, half.life = TRUE, aucinf.obs = TRUE)
+)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life")) |>
+  dplyr::select(scenario, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+auc_ref <- nca_wide$aucinf.obs[nca_wide$scenario == "Reference, IV"]
+
+expected_pct <- c(
+  "Reference, IV" = 100, Subcutaneous = 88.2, Intranasal = 73.4,
+  setNames(unname(variant_pct[snp_cols]), unname(variant_label[snp_cols]))
+)
+auc_check <- nca_wide |>
+  dplyr::mutate(
+    sim_pct = 100 * aucinf.obs / auc_ref,
+    table3_pct = expected_pct[scenario],
+    pct_diff = 100 * (sim_pct - table3_pct) / table3_pct
+  )
+auc_check |>
+  dplyr::rename(
+    Scenario = scenario,
+    "AUC0-inf of increment (IU*h/mL)" = aucinf.obs,
+    "Half-life (h)" = half.life,
+    "Simulated F (% of reference)" = sim_pct,
+    "Table 3 (%)" = table3_pct,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "AUC0-inf of the DDAVP-released FVIII:C relative to the IV reference patient, against Cloesmeijer 2026 Table 3.")
+
+stopifnot(
+  all(abs(auc_check$pct_diff) < 1),
+  # Terminal half-life ln(2) x V/CL = ln(2) x 2.48 / 0.299 = 5.75 h
+  all(abs(auc_check$half.life - 5.75) < 0.1)
+)
+```
+
+The paper reports one exposure metric for the typical patient, the 0.56 IU/mL
+peak of the IV reference patient, and Figure 1C shows the SC and intranasal
+peaks (read by the maintainers). PKNCA on the total FVIII:C:
+
+```{r nca-compare}
+conc_tot <- PKNCA::PKNCAconc(dplyr::filter(nca_sim, !is.na(Cc)), Cc ~ time | scenario + id)
+nca_tot <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_tot, dose_obj,
+  intervals = data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE)
+))
+sim_long <- as.data.frame(nca_tot$result) |>
+  dplyr::filter(scenario %in% c("Reference, IV", "Subcutaneous", "Intranasal")) |>
+  dplyr::select(scenario, PPTESTCD, PPORRES)
+ref_tbl <- data.frame(
+  scenario = c("Reference, IV", "Subcutaneous", "Intranasal"),
+  cmax = c(0.56, 0.47, 0.42)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_long,
+  reference = ref_tbl,
+  by = "scenario",
+  units = c(cmax = "IU/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Typical peak FVIII:C (baseline 0.16 IU/mL, 70 kg) against Cloesmeijer 2026: IV from the Results text, SC and intranasal read from Figure 1C.")
+```
+
+```{r nca-footnote, echo = FALSE, results = "asis"}
+if (!is.null(attr(cmp, "footnote"))) cat(attr(cmp, "footnote"), "\n")
+```
+
+# Variability in the DDAVP response
+
+A virtual cohort of 200 patients per route shows the spread that the 78.1% CV
+on F produces. Weights and baselines are drawn to match Table 1 (log-normal,
+redrawn when outside the observed ranges 4-143 kg and 0.01-0.80 IU/mL), and
+each patient's F8 variant is drawn with the frequencies of Supplementary Table
+S1. The individual random effects are drawn in base R and passed to the
+typical-value model, so the cohort is the same on every machine.
+
+```{r cohort}
+set.seed(20261208)
+n_per_route <- 200
+draw_bounded_lognormal <- function(n, median, sdlog, lower, upper) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- exp(rnorm(n, log(median), sdlog))
+    out <- c(out, x[x >= lower & x <= upper])
+  }
+  out[seq_len(n)]
+}
+# Supplementary Table S1: carriers of each retained variant out of 1441
+variant_n <- c(
+  SNP_F8_N637S = 113, SNP_F8_R550H = 11, SNP_F8_S2030N = 7, SNP_F8_E132D = 6,
+  SNP_F8_T74M = 5, SNP_F8_F2146S = 5, SNP_F8_R717L = 3, SNP_F8_P149R = 13,
+  SNP_F8_Y450N = 4, SNP_F8_G477V = 4
+)
+variant_prob <- c(variant_n, reference = 1441 - sum(variant_n)) / 1441
+
+n_tot <- 3 * n_per_route
+cohort <- data.frame(
+  id = seq_len(n_tot),
+  route = rep(c("IV", "SC", "IN"), each = n_per_route),
+  WT = draw_bounded_lognormal(n_tot, 65, 0.55, 4, 143),
+  base = draw_bounded_lognormal(n_tot, 0.16, 0.68, 0.01, 0.80),
+  variant = sample(names(variant_prob), n_tot, replace = TRUE, prob = variant_prob),
+  eta = rnorm(n_tot, 0, sqrt(log(1 + 0.781^2)))
+)
+cohort$variant[cohort$variant == "reference"] <- NA_character_
+
+vpc_times <- seq(0, 24, by = 0.25)
+cohort_ev <- dplyr::bind_rows(lapply(seq_len(n_tot), function(i) {
+  make_patient(
+    cohort$id[i], cohort$route[i], vpc_times,
+    WT = cohort$WT[i], base = cohort$base[i], route = cohort$route[i], variant = cohort$variant[i]
+  )
+}))
+# Individual F: the typical-value model with lfdepot shifted by each patient's eta.
+cohort_params <- data.frame(id = cohort$id, lfdepot = cohort$eta)
+sim_cohort <- rxode2::rxSolve(
+  mod_typ,
+  events = cohort_ev, params = cohort_params,
+  keep = "scenario", returnType = "data.frame"
+)
+```
+
+```{r cohort-plot, fig.cap = "Median and 5th-95th percentiles of model-predicted FVIII:C (no residual error) by route in the virtual cohort."}
+sim_cohort |>
+  dplyr::group_by(scenario, time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~scenario) +
+  labs(x = "Time (h)", y = "FVIII:C (IU/mL)") +
+  theme_bw()
+```
+
+```{r cohort-response}
+cohort_peak <- sim_cohort |>
+  dplyr::group_by(id, scenario) |>
+  dplyr::summarise(peak = max(Cc), .groups = "drop") |>
+  dplyr::mutate(response = cut(peak, c(-Inf, 0.30, 0.50, Inf), labels = c("None (< 0.30)", "Partial (0.30-0.50)", "Complete (> 0.50)")))
+cohort_peak |>
+  dplyr::count(scenario, response) |>
+  dplyr::group_by(scenario) |>
+  dplyr::mutate(pct = round(100 * n / sum(n))) |>
+  knitr::kable(caption = "Simulated DDAVP response class by route (peak FVIII:C thresholds of Cloesmeijer 2026 Methods).")
+```
+
+The eta enters through `lfdepot` because `zeroRe()` fixes the random effect
+to zero; shifting `lfdepot` by the drawn eta gives the same individual F as
+`exp(lfdepot + etalfdepot)`.
+
+# Assumptions and deviations
+
+* **Ka.** Table 3 gives the SC and intranasal Ka as 2.89 1/h (fixed) in the
+  final model and 2.43 1/h in the structural model, while the Results text
+  gives 2.69 1/h. The final-model Table 3 value is used. The three values give
+  nearly the same SC and intranasal peaks (the time of peak moves by under
+  0.1 h), and the Figure 1C peaks are matched with 2.89.
+* **Weight exponent on F.** Table 3 and Eq. 4 give 1.23; the Results text gives
+  1.24. The table value is used; Figure 1D reproduces with 1.23.
+* **Typos in Eq. 4.** The printed equation names `Glu131Asp` and `Asn637Set`;
+  Tables 2-3 and Supplementary Table S1 give Glu132Asp and Asn637Ser.
+* **Form of the covariate terms.** Eq. 4 is typeset as a product of
+  coefficients subscripted by their indicators. Table 3 gives the same effects
+  as percentages of the reference (for example 88.2% = 1 - 0.118, 336% = 1 +
+  2.36), so each indicator multiplies F by (1 + theta), coded as
+  `1 + theta * indicator`, which is identical for a 0/1 indicator.
+* **Route coding.** IV is the reference (both `ROUTE_SC` and
+  `ROUTE_INTRANASAL` 0). Both SC and intranasal doses use the pooled
+  `lka_extravascular`; IV uses `lka_iv`.
+* **Baseline.** The pre-DDAVP FVIII:C is a covariate (`FVIIIRECENT`) added to
+  the prediction and is constant over the 24 h, as in the paper.
+* **Variant baselines in Figure 1A-B.** The paper simulated each variant at its
+  own observed median baseline, which it does not tabulate. The Figure 1A-B
+  replication above uses 0.16 IU/mL for all; the separate Figure 1A check uses
+  baselines read from the figure.
+* **Variants not retained.** Patients with any of the other 45 variants, or an
+  unknown variant, form the reference population (all ten `SNP_F8_*`
+  indicators 0). The variant positions use HGVS numbering, as in the paper.
+* **Covariates screened but not retained.** Age and von Willebrand factor
+  (VWF:Ag and VWF:Act before DDAVP, VWF:Act after DDAVP) are listed in the
+  model's `covariatesDataExcluded`.
+* **Virtual cohort.** Weight and baseline distributions are log-normal
+  approximations of the Table 1 medians and IQRs; the paper does not give the
+  joint distribution, and its cohort included children down to 4 kg.

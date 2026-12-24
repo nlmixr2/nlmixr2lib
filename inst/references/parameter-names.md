@@ -220,6 +220,13 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Example models:** `FiedlerKelly_2019_fremanezumab.R` (`lvc_iv` / `lvc_sc`, `propSd_Cc_iv` / `propSd_Cc_sc`, `addSd_Cc_sc`), `Wang_2021_pertuzumab.R` (`propSd_Cc_iv` / `propSd_Cc_sc`), `Clegg_2024_cilgavimab.R` and `Clegg_2024_tixagevimab.R` (`expSd_Cc_im` / `expSd_Cc_iv`), `Thoueille_2024_rilpivirine.R` (`propSd_Cc_im`, `addSd_Cc_oral`), `PerezRuixo_2020_esketamine.R` (`lka_oral`), `Kaikousidis_2023_donepezil_combined_mouse.R` (`addSd_Cc_oral` / `addSd_Cc_intranasal`), `Jayachandran_2021_tenofovir.R` (`propSd_Cc_oral` / `propSd_Cc_rectal`).
 - **Notes:** `oral`, not `po`.
 
+### extravascular (**pooled non-IV route stratum level**)
+- **Type:** stratum-level (route)
+- **Role:** Subgroup of a parameter estimated once for all non-intravenous routes pooled, beside an `_iv` sibling. Use it only when the source pooled two or more extravascular routes into one estimate; a value for a single route takes that route's own level (`lka_sc`, `lka_oral`).
+- **Source aliases:** "subcutaneous and intranasal Ka" (Cloesmeijer 2026 Table 3).
+- **Example models:** `Cloesmeijer_2026_desmopressin.R` (`lka_iv` / `lka_extravascular`: one desmopressin-triggered FVIII release rate for IV and one shared by SC and intranasal doses).
+- **Notes:** Spelled out, matching the register's own word for non-IV dosing. Not `sc`: `lka_sc` already means a genuinely subcutaneous rate in other models, so reusing it for a pooled value would give it two meanings.
+
 ### nsclc_nonsquam (**non-squamous NSCLC tumour-type stratum level**)
 - **Type:** stratum-level (tumour)
 - **Role:** Non-squamous non-small-cell lung cancer, the complement of `TUMTP_NSCLC_SQUAM` within NSCLC; the other tumour-type levels come from the `TUMTP_<X>` covariates.
