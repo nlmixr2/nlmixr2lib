@@ -1,0 +1,395 @@
+---
+title: "Acetazolamide bicarbonate response (Heming 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Acetazolamide bicarbonate response (Heming 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Heming_2011_acetazolamide"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Heming_2011_acetazolamide"))$description`
+* Article: [Crit Care 2011;15(5):R213](https://doi.org/10.1186/cc10448) (open access; PMCID PMC3334757)
+
+Heming, Faisy and Urien modelled the serum bicarbonate (HCO3-) response to
+acetazolamide in 68 invasively ventilated chronic obstructive pulmonary disease
+(COPD) patients during weaning, using an indirect-response (turnover) model.
+Acetazolamide, a carbonic-anhydrase inhibitor, lowers serum bicarbonate and so
+is used to reverse the metabolic alkalosis that can impede weaning. Because no
+acetazolamide concentrations were measured, the drug is represented by a
+kinetic-pharmacodynamic (K-PD) body amount with a fixed elimination half-life;
+that amount stimulates the first-order elimination of bicarbonate from a
+turnover pool.
+
+# Model structure
+
+The acetazolamide amount `A(t)` (mg) in the K-PD compartment `depot_kpd` falls
+with a fixed elimination half-life of 6 h:
+
+$$\frac{dA}{dt} = -k_{el}\,A, \qquad k_{el} = \frac{\ln 2}{0.25\ \text{day}} = 2.7726\ \text{day}^{-1}.$$
+
+Serum bicarbonate `Bicar(t)` (mmol/L) follows a turnover model in which
+acetazolamide multiplies the first-order loss rate:
+
+$$\frac{d\,\text{Bicar}}{dt} = k_{in} - E_{ACET}\,k_{out}\,\text{Bicar}, \qquad
+E_{ACET} = 1 + E_{max}\,\frac{A(t)}{A(t) + A_{50}}.$$
+
+`Emax` was fixed to 1 (the maximal effect and `A50` were not simultaneously
+identifiable). The drug-free baseline is `Bicar0 = kin / kout`; the model sets
+`kin = Bicar0 * kout` so that, before any dose, the pool rests exactly at
+`Bicar0`. Covariates act on `Bicar0` (SAPS II, serum chloride, systemic
+corticosteroids) and on `kout` (concomitant furosemide).
+
+# Population
+
+The analysis used 68 invasively ventilated COPD patients (median age 74 years,
+range 44-99; 41.1% female; median body weight 61.8 kg) admitted to a single
+French tertiary-care medical ICU over 2000-2010 and treated with acetazolamide
+(250 or 500 mg twice daily) during weaning. They contributed 207 serum
+bicarbonate observations (median 3 per patient). Baseline severity was high
+(median SAPS II 47, range 20-95); median serum chloride was 96 mmol/L (69-108)
+and median serum bicarbonate 37.5 mmol/L (27-58). Furosemide was coadministered
+in 47.1% and systemic glucocorticoids in 14.7%. Baseline characteristics are in
+Heming 2011 Table 1.
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Heming_2011_acetazolamide"))$population`).
+
+# Source trace
+
+Every value below is recorded as an in-file comment next to the corresponding
+`ini()` entry in `inst/modeldb/endogenous/Heming_2011_acetazolamide.R`. All
+estimates are from Heming 2011 Table 2 (final Monolix fit); the structural
+equations are from the Methods ("Pharmacodynamic modeling").
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lkel` (acetazolamide K-PD elimination rate) | `log(2.7726)` 1/day | Methods: half-life fixed at 6 h = 0.25 day; kel = ln(2)/0.25 |
+| `lrbase` (Bicar0, baseline) | `log(35.5)` mmol/L | Table 2 'Bicar0, mmol/L' = 35.5 (2% rse) |
+| `lkout` (bicarbonate turnover-loss rate) | `log(0.395)` 1/day | Table 2 'kout' = 0.395 (17% rse) |
+| `lea50` (A50, half-maximal amount) | `log(117)` mg | Table 2 'A50' = 117 (18% rse) |
+| `led50_furosemide` (Fur50) | `log(187)` mg/day | Table 2 'Fur50' = 187 (21% rse) |
+| `lemax` (Emax) | `fixed(log(1))` | Results: Emax assigned a value of 1 |
+| `e_saps_ii_rbase` | `-0.112` | Table 2 'SAPS II effect (SAPS II/50)' (39% rse) |
+| `e_chloride_rbase` | `-1.18` | Table 2 'Serum chloride effect (chloride/100)' (17% rse) |
+| `e_steroid_rbase` | `1.092` | Table 2 'Corticosteroid effect, if present' (41% rse) |
+| `etalrbase` (Bicar0 BSV) | `0.101^2` | Table 2 Bicar0 BSV omega = 0.101 (shrinkage 0.04) |
+| `etalkout` (kout BSV) | `0.792^2` | Table 2 kout BSV omega = 0.792 (shrinkage 0.27) |
+| `propSd` (proportional residual) | `0.04` | Table 2 'Residual variability' = 0.04 (8% rse) |
+| `d/dt(depot_kpd) = -kel*depot_kpd` | n/a | Methods PK equation (IV route) |
+| `EACET = 1 + Emax*A/(A+A50)` | n/a | Methods EACET equation |
+| `d/dt(Bicar) = kin - EACET*kout*Bicar` | n/a | Methods turnover equation |
+
+## Units table (dimensional analysis)
+
+| Term | Units | Check |
+|------|-------|-------|
+| `kel * depot_kpd` | (1/day) x mg = mg/day | matches `d/dt(depot_kpd)` |
+| `A(t)`, `A50` | mg, mg | ratio `A/(A+A50)` dimensionless, so `EACET` dimensionless |
+| `kin = rbase * kout` | (mmol/L) x (1/day) = mmol/L/day | production rate |
+| `EACET * kout * Bicar` | 1 x (1/day) x (mmol/L) = mmol/L/day | loss rate; matches `d/dt(Bicar)` |
+
+The acetazolamide dose is a mass (mg) while the modelled output is a bicarbonate
+concentration (mmol/L); these are different chemical species, so no
+mass-to-molar conversion links them (the drug amount enters only through the
+dimensionless `A/(A+A50)` ratio). `checkModelConventions()` flags the
+`units$dosing` (mg) vs `units$concentration` (mmol/L) dimension difference as an
+informational note for this reason.
+
+```{r model}
+mod <- readModelDb("Heming_2011_acetazolamide")
+mod_typ <- rxode2::zeroRe(mod) # typical-value model (no between-subject variability)
+
+# Reference typical values implied by the parameters.
+bicar0_ref <- 35.5 # mmol/L, SAPS II = 50, chloride = 100, no corticosteroid
+kout_ref <- 0.395 # 1/day
+kin_ref <- bicar0_ref * kout_ref # mmol/L/day
+c(Bicar0 = bicar0_ref, kout = kout_ref, kin = kin_ref)
+```
+
+# Build event tables
+
+Doses enter the K-PD compartment `depot_kpd` (mg); observations are taken on the
+`bicarbonate` ODE state so rxode2 returns the `Cc` output (serum bicarbonate,
+mmol/L) at those times. Every record carries the four covariate columns.
+
+```{r events}
+build_events <- function(id, dose, chloride = 100, furo = 0, steroid = 0,
+                         saps = 50, dose_times = 0,
+                         obs_times = seq(0, 8, by = 0.1), scenario = NA_character_) {
+  doses <- data.frame(
+    id = id, time = dose_times, evid = 1L, amt = dose, cmt = "depot_kpd"
+  )
+  obs <- data.frame(
+    id = id, time = obs_times, evid = 0L, amt = 0, cmt = "bicarbonate"
+  )
+  ev <- rbind(doses, obs)
+  ev$SAPS_II <- saps
+  ev$CHLORIDE <- chloride
+  ev$CONMED_STEROID <- steroid
+  ev$DOSE_FUROSEMIDE_MGD <- furo
+  ev$dose_mg <- dose
+  ev$scenario <- scenario
+  # Sort a same-time dose ahead of its observation, as rxSolve does.
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+```
+
+# Validation 1 - steady-state hold (no drug)
+
+With no acetazolamide, the bicarbonate pool must rest at its baseline
+indefinitely. For the reference covariate set the baseline is 35.5 mmol/L.
+
+```{r steady-state}
+ss_ev <- build_events(id = 1L, dose = 0, obs_times = seq(0, 60, by = 0.5))
+ss <- rxode2::rxSolve(mod_typ, ss_ev)
+# Deterministic solve: the pool should not drift from the analytic baseline.
+stopifnot(max(abs(ss$Cc - bicar0_ref)) < 1e-3)
+range(ss$Cc)
+```
+
+# Validation 2 - mass-balance / flux check at baseline
+
+At the drug-free steady state the zero-order production `kin` and the
+first-order loss `kout * Bicar0` must cancel exactly.
+
+```{r flux}
+production <- kin_ref
+elimination <- kout_ref * bicar0_ref # EACET = 1 when A = 0
+stopifnot(abs(production - elimination) < 1e-9)
+c(production = production, elimination = elimination, net = production - elimination)
+```
+
+# Validation 3 - perturbation and recovery
+
+A single intravenous dose displaces bicarbonate downward; after the drug is
+eliminated the pool must return to baseline.
+
+```{r perturb}
+pert_ev <- build_events(id = 1L, dose = 500, obs_times = seq(0, 25, by = 0.25))
+pert <- rxode2::rxSolve(mod_typ, pert_ev)
+nadir <- min(pert$Cc)
+recovered <- pert$Cc[nrow(pert)]
+# Drug lowers bicarbonate below baseline, then it recovers toward baseline.
+stopifnot(nadir < bicar0_ref - 1) # a 500 mg dose produces a clear decrease
+stopifnot(abs(recovered - bicar0_ref) < 0.2) # returns to baseline after washout
+c(baseline = bicar0_ref, nadir = nadir, day25 = recovered)
+```
+
+```{r perturb-fig}
+ggplot(pert, aes(time, Cc)) +
+  geom_hline(yintercept = bicar0_ref, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (day)", y = "Serum bicarbonate (mmol/L)",
+    title = "Perturbation and recovery after a single 500 mg acetazolamide dose",
+    caption = "Dashed line: drug-free baseline (35.5 mmol/L)."
+  )
+```
+
+# Validation 4 - dose-response (replicates Figure 1)
+
+Heming 2011 Figure 1 shows the drop in serum bicarbonate 24 h after
+acetazolamide, increasing with the total dose. Here the typical-value model
+gives the 24 h decrease for a single dose of 0, 125, 250, 500 or 1000 mg.
+
+```{r dose-response}
+doses <- c(0, 125, 250, 500, 1000)
+dr <- lapply(seq_along(doses), function(i) {
+  ev <- build_events(id = i, dose = doses[i], obs_times = c(0, 1))
+  s <- rxode2::rxSolve(mod_typ, ev)
+  data.frame(dose_mg = doses[i], decrease = s$Cc[s$time == 0] - s$Cc[s$time == 1])
+}) |> dplyr::bind_rows()
+
+# Higher doses produce larger 24 h decreases (deterministic typical values).
+stopifnot(all(diff(dr$decrease) > 0))
+stopifnot(dr$decrease[dr$dose_mg == 0] == 0) # no drug, no change (exact)
+dr
+```
+
+```{r dose-response-fig}
+ggplot(dr, aes(dose_mg, decrease)) +
+  geom_line() +
+  geom_point(size = 2) +
+  labs(
+    x = "Single acetazolamide dose (mg)",
+    y = "Bicarbonate decrease at 24 h (mmol/L)",
+    title = "Dose-response of the 24 h bicarbonate decrease",
+    caption = "Typical-value prediction. Replicates the dose-response trend of Heming 2011 Figure 1."
+  )
+```
+
+# Validation 5 - covariate effects (replicates Figure 3)
+
+Heming 2011 Figure 3 shows that a higher acetazolamide dose is needed to lower
+serum bicarbonate when serum chloride is high or when furosemide / corticosteroids
+are coadministered. Acetazolamide is given once daily for 7 days (SAPS II fixed
+at 50, as in the figure). Representative low and high serum chloride values
+(90 and 105 mmol/L) are used because the figure legend does not state exact
+levels; both lie within the observed 69-108 mmol/L range.
+
+```{r figure-3-chloride}
+grid <- expand.grid(
+  dose = c(125, 250, 500, 1000),
+  chloride = c(90, 105)
+)
+sims <- lapply(seq_len(nrow(grid)), function(i) {
+  ev <- build_events(
+    id = i, dose = grid$dose[i], chloride = grid$chloride[i],
+    dose_times = 0:6, obs_times = seq(0, 8, by = 0.1),
+    scenario = paste0(grid$dose[i], " mg, Cl ", grid$chloride[i])
+  )
+  s <- rxode2::rxSolve(mod_typ, ev, keep = c("CHLORIDE", "dose_mg"))
+  as.data.frame(s)
+}) |> dplyr::bind_rows()
+
+sims$chloride_lab <- ifelse(sims$CHLORIDE == 90, "Chloride 90 mmol/L", "Chloride 105 mmol/L")
+
+ggplot(sims, aes(time, Cc, colour = factor(dose_mg))) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~chloride_lab) +
+  labs(
+    x = "Time (day)", y = "Serum bicarbonate (mmol/L)",
+    colour = "ACET dose (once daily)",
+    title = "Model-predicted bicarbonate response by dose and serum chloride",
+    caption = "Replicates Figure 3A of Heming 2011 (SAPS II = 50)."
+  )
+```
+
+```{r figure-3-checks}
+# Higher serum chloride lowers the bicarbonate baseline (exponent -1.18),
+# so day-0 predose bicarbonate is lower at chloride 105 than at 90.
+day0 <- sims |>
+  dplyr::filter(time == 0) |>
+  dplyr::group_by(CHLORIDE) |>
+  dplyr::summarise(bicar0 = mean(Cc), .groups = "drop")
+stopifnot(day0$bicar0[day0$CHLORIDE == 105] < day0$bicar0[day0$CHLORIDE == 90])
+
+# Within each chloride level, the end-of-treatment bicarbonate falls as the
+# dose rises (deterministic typical values).
+endtx <- sims |>
+  dplyr::filter(abs(time - 7) < 1e-9) |>
+  dplyr::arrange(CHLORIDE, dose_mg)
+for (cl in unique(endtx$CHLORIDE)) {
+  v <- endtx$Cc[endtx$CHLORIDE == cl]
+  stopifnot(all(diff(v) < 0))
+}
+day0
+```
+
+Furosemide reduces the bicarbonate turnover-loss rate `kout`, so for the same
+acetazolamide dose the bicarbonate decrease is blunted. The furosemide daily
+dose that halves `kout` is Fur50 = 187 mg/day.
+
+```{r figure-3-furosemide}
+furo_grid <- data.frame(furo = c(0, 40, 160))
+furo_sims <- lapply(seq_len(nrow(furo_grid)), function(i) {
+  ev <- build_events(
+    id = i, dose = 500, furo = furo_grid$furo[i],
+    dose_times = 0:6, obs_times = seq(0, 8, by = 0.1)
+  )
+  s <- rxode2::rxSolve(mod_typ, ev, keep = "DOSE_FUROSEMIDE_MGD")
+  as.data.frame(s)
+}) |> dplyr::bind_rows()
+
+# With more furosemide, kout is smaller, so the day-7 bicarbonate is HIGHER
+# (less drug-driven loss) for the same 500 mg acetazolamide dose.
+f7 <- furo_sims |>
+  dplyr::filter(abs(time - 7) < 1e-9) |>
+  dplyr::arrange(DOSE_FUROSEMIDE_MGD)
+stopifnot(all(diff(f7$Cc) > 0))
+f7[, c("DOSE_FUROSEMIDE_MGD", "Cc")]
+```
+
+# Between-subject variability
+
+A stochastic cohort (200 subjects) with between-subject variability on `Bicar0`
+and `kout`, given 500 mg once daily for 7 days at the reference covariate set,
+illustrates the spread of trajectories. Assertions use the cohort median, which
+is robust to the particular random draw (the cohort differs across machines and
+solver-thread counts).
+
+```{r cohort}
+set.seed(74)
+n <- 200
+ev_cohort <- lapply(seq_len(n), function(i) {
+  build_events(id = i, dose = 500, dose_times = 0:6, obs_times = seq(0, 8, by = 0.25))
+}) |> dplyr::bind_rows()
+
+sim_cohort <- rxode2::rxSolve(mod, events = ev_cohort)
+
+qs <- sim_cohort |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    lo = quantile(Cc, 0.1, na.rm = TRUE),
+    med = quantile(Cc, 0.5, na.rm = TRUE),
+    hi = quantile(Cc, 0.9, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Median baseline (t = 0) is near the typical Bicar0 of 35.5 mmol/L; the
+# exponential eta has median 0, so the median subject sits at the typical value.
+med0 <- qs$med[qs$time == 0]
+stopifnot(abs(med0 / bicar0_ref - 1) < 0.1)
+med0
+```
+
+```{r cohort-fig}
+ggplot(qs, aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (day)", y = "Serum bicarbonate (mmol/L)",
+    title = "Between-subject variability: 500 mg once daily",
+    caption = "Median with 10th-90th percentile band (200 subjects)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Emax fixed at 1.** Heming 2011 could not simultaneously identify `Emax` and
+  `A50`, so the authors fixed `Emax = 1`; the packaged model reproduces that
+  choice (`lemax <- fixed(log(1))`).
+- **K-PD disposition, half-life fixed.** No acetazolamide concentrations were
+  measured. The drug is carried as a K-PD body amount in `depot_kpd` with a
+  fixed 6 h (0.25 day) elimination half-life taken from the literature, so
+  `kel = ln(2)/0.25 = 2.7726 /day` is a fixed structural constant, not an
+  estimate. The enteral absorption step the paper also describes did not improve
+  the fit and was dropped by the authors; all doses are modelled as entering the
+  central amount directly (intravenous), as in the published model.
+- **`kout` table unit.** Heming 2011 Table 2 labels `kout` as "mmol/day"; the
+  Methods define `kout` as a first-order rate constant (1/day), and the model
+  uses it as such. The "mmol/day" label is read as a table mislabel.
+- **Between-subject variability as variances.** Table 2 reports the Monolix
+  omega estimates for `Bicar0` (0.101) and `kout` (0.792) as standard deviations
+  of the log-normal random effects; they are encoded in `ini()` as variances
+  (`0.101^2`, `0.792^2`). Between-subject variability was estimable only for
+  these two parameters.
+- **Covariate reference values.** Bicar0 is scaled by `(SAPS_II/50)^-0.112` and
+  `(CHLORIDE/100)^-1.18`; the references 50 and 100 are the standardisation
+  values stated in the Results. The corticosteroid effect is a multiplicative
+  factor of 1.092 applied when a systemic corticosteroid is coadministered.
+- **Figure 3 chloride levels.** The Figure 3 legend contrasts "low" and "high"
+  serum chloride without stating exact values; the maintainers used 90 and
+  105 mmol/L, both within the observed 69-108 mmol/L range, to illustrate the
+  direction and magnitude of the effect.
+- **Screened but not retained covariates.** Body weight, serum creatinine and
+  serum potassium were screened by the authors but not retained in the final
+  model; they are recorded in the model's `covariatesDataExcluded` metadata for
+  provenance and are not used in `model()`.
+- **Dose vs output units.** The acetazolamide dose is a mass (mg) and the
+  modelled output is a serum bicarbonate concentration (mmol/L); these are
+  different chemical species and the drug amount enters only through the
+  dimensionless `A/(A+A50)` ratio, so there is no mass-to-molar conversion. The
+  convention check reports this dimension difference as an informational note.
+- **No correction notice** for Heming 2011 was found as of 2026-12-24.

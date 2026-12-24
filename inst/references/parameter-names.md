@@ -4629,6 +4629,36 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Carreno_2025_linerixibat.R`, `Shoji_2017_fosdagrocorat_oc.R`, `Shoji_2017_fosdagrocorat_p1np.R`.
 
 
+### lea50 (**canonical log-transformed half-maximal drug AMOUNT in an Emax effect**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed drug AMOUNT producing a half-maximal effect in a sigmoid Emax / Imax term whose driver is a dynamic body amount `A(t)` rather than a concentration, a static administered dose, or a dose rate: `effect = emax * A(t) / (A(t) + ea50)`. The amount-axis sibling of `lec50`. Carries amount units (mg, ug, umol), NOT concentration, dose, or rate units. The founding use is a K-PD model with no measured plasma concentration (no `vc`), where the drug amount in the `depot_kpd` compartment drives the effect. Inside `model()` the bare name is `ea50`.
+- **Source aliases:**
+  - `A50` -- Heming 2011 Table 2 and Methods ("A50 is ACET dosage that induces 50% of the maximal effect").
+- **Example models:** `Heming_2011_acetazolamide.R` (founding example; `lea50 <- log(117)` mg, the acetazolamide body amount giving half-maximal stimulation of serum-bicarbonate elimination in a K-PD turnover model).
+- **Notes:** Ratified by the maintainers 2026-12-24 alongside the Heming 2011 acetazolamide extraction (PMC3334757). Distinct from the three existing half-maximal-point canonicals and deliberately added rather than reusing one: `lec50` is a half-maximal CONCENTRATION (needs a volume this model does not estimate), `led50` is a static administered DOSE (whereas the driver here is the time-varying amount `A(t)`, not the amount given at `t = 0`), and `ledk50` is a K-PD dose RATE (`kel * depot_kpd`, amount/time, not an amount). Reusing `ledk50` would force storing the derived `kel * A50` and mislabel an amount as a rate, losing the paper's reported `A50 = 117 mg`. A downstream user must read the amount units off `label()`.
+
+### ea50 (**canonical bare half-maximal drug AMOUNT in an Emax effect**)
+- **Type:** paper-named-param
+- **Role:** Bare counterpart of `lea50`; the half-maximal-effect drug amount on the linear scale, for use inside `model()`.
+- **Source aliases:**
+  - `A50` -- Heming 2011 notation.
+- **Example models:** `Heming_2011_acetazolamide.R`.
+
+### led50_furosemide (**canonical log-transformed half-maximal COMEDICATION dose in a saturable covariate effect**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed daily dose of a named COMEDICATION producing a half-maximal saturable change in a model parameter, where the driver is a comedication-dose covariate column rather than the modelled drug's own dose. The founding use is a saturable fractional reduction of a turnover-loss rate, `kout = TV(kout) * [1 - DOSE_FUR / (DOSE_FUR + ed50_furosemide)]`, which equals `TV(kout)` at zero comedication dose and `0.5 * TV(kout)` when the comedication dose equals `ed50_furosemide`. Carries the units of the comedication-dose covariate (mg/day). Inside `model()` the bare name is `ed50_furosemide`. The drug-name suffix follows the comedication, so a future saturable comedication effect registers its own suffixed sibling (`led50_<INN>`).
+- **Source aliases:**
+  - `Fur50` -- Heming 2011 Table 2 and Results ("Fur50 denotes the dose of furosemide that induces a 50% decrease of kout").
+- **Example models:** `Heming_2011_acetazolamide.R` (founding example; `led50_furosemide <- log(187)` mg/day, the concomitant furosemide daily dose halving the serum-bicarbonate turnover-loss rate `kout`; driver is the `DOSE_FUROSEMIDE_MGD` covariate).
+- **Notes:** Ratified by the maintainers 2026-12-24 alongside the Heming 2011 acetazolamide extraction (PMC3334757). Deliberately suffixed to keep it distinct from the bare `led50` / `ed50`, which is documented as "a structural constant of the bioavailability (or dose-response) model, not a slope on a covariate" of the MODELLED drug; here the saturable form acts on a COMEDICATION-dose covariate, so a drug-name-suffixed canonical records which comedication the half-max belongs to and prevents it being read as a half-maximal dose of acetazolamide. A downstream user must read the dose units off `label()`.
+
+### ed50_furosemide (**canonical bare half-maximal COMEDICATION dose in a saturable covariate effect**)
+- **Type:** paper-named-param
+- **Role:** Bare counterpart of `led50_furosemide`; the half-maximal comedication (furosemide) daily dose on the linear scale, for use inside `model()`.
+- **Source aliases:**
+  - `Fur50` -- Heming 2011 notation.
+- **Example models:** `Heming_2011_acetazolamide.R`.
+
 ### lkadair1, kadair1, lkadair2, kadair2 (**canonical constants of the Adair biphasic effect function**)
 - **Type:** paper-named-param
 - **Role:** The two denominator constants of an Adair biphasic (bell-shaped) drug-effect function, `Sd = Smax * C / (kadair1 + C + kadair2 * C^2)`. `kadair1` is the LINEAR denominator constant and carries concentration units; `kadair2` is the QUADRATIC self-inhibition constant and carries RECIPROCAL concentration units, and it is the term that creates the descending limb, so the effect peaks at `C = sqrt(kadair1 / kadair2)`. Both are strictly positive and are log-transformed in `ini()` as `lkadair1` / `lkadair2`, bare inside `model()`. `Smax` uses the existing `lsmax` / `smax` naming. Use this family for any biphasic concentration-response of Adair or substrate-inhibition shape, not only for the glucose-insulin case.
