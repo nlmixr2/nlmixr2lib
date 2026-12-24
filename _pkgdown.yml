@@ -3108,6 +3108,8 @@ navbar:
         href: articles/Yu_2025_trastuzumab_doxorubicin_cardiotoxicity.html
       - text: "Doxycycline (Hopkins 2017)"
         href: articles/Hopkins_2017_doxycycline.html
+      - text: "Doxycycline (Lv 2026)"
+        href: articles/Lv_2026_doxycycline.html
       - text: "Doxycycline aucmic (Zhang 2019)"
         href: articles/Zhang_2019_doxycycline.html
       - text: "Doxycycline chicken (Petkova 2022)"
@@ -13468,6 +13470,7 @@ articles:
   - articles/Luu_2022_antiVegf
   - articles/Lv_2024_delafloxacin
   - articles/Lv_2025_asc10a
+  - articles/Lv_2026_doxycycline
   - articles/Ly_2023_cabozantinib
   - articles/Lyauk_2016_methylphenidate
   - articles/Lyauk_2021_degarelix_bph_symptom_scales

@@ -1,0 +1,384 @@
+---
+title: "Doxycycline (Lv 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Doxycycline (Lv 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Source and model
+
+```{r model, include = FALSE}
+mod <- readModelDb("Lv_2026_doxycycline")
+meta <- rxode2::rxode2(mod)$meta
+```
+
+* Citation: `r meta$reference`
+* Article (open access): <https://doi.org/10.3390/pharmaceutics18111477>
+* PubMed Central: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13807279/>
+* No supplementary material is published with the article.
+
+Lv 2026 fitted a one-compartment population PK model with first-order
+elimination to sparse, opportunistically sampled plasma concentrations of
+intravenous doxycycline in Chinese children with severe refractory
+*Mycoplasma pneumoniae* pneumonia (SRMPP), using Phoenix NLME 8.4 (FOCE ELS).
+Body weight enters a priori by allometric scaling to 70 kg with fixed exponents
+(0.75 on clearance, 1 on volume). The authors compared this model with a
+data-driven alternative (weight exponent 0.61 estimated on CL, centred at
+30 kg, no covariate on V; Table 2 row PK7) and chose the allometric model
+(Table 2 row PK8; Table 3) as final. Only the final model is packaged here.
+
+# Population
+
+`r meta$population$n_subjects` children contributed
+`r meta$population$n_observations` plasma concentrations (Table 1): age
+1.8-13.2 years (mean 8.00, median 8.10), body weight 12-73 kg (mean 29.8,
+median 26.5, IQR 21.0-35.0), 37 male and 31 female. All were treated at one
+hospital in Zhengzhou, China, between April 2023 and April 2025, and all received
+glucocorticoids as standard SRMPP therapy. Doxycycline was given as a 1-2 h
+intravenous infusion of 2.2 mg/kg every 12 h, at most 200 mg/day (observed
+median daily dose 4.00 mg/kg). Samples were taken 1.3-15.8 h after a dose
+(median 8.3 h) and all 81 concentrations (0.45-5.06 mg/L) lay inside the
+HPLC-MS/MS linear range of 0.0625-10 mg/L. Only one child was younger than 2
+years.
+
+The same information is stored in the model metadata
+(`rxode2::rxode2(readModelDb("Lv_2026_doxycycline"))$meta$population`).
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| One compartment, first-order elimination, IV input to `central` | -- | Results 3.2.1; Table 2 row PK8 |
+| `CL = 5.08 * (WT/70)^0.75 * exp(eta_CL)` | -- | Table 3 footnote; Table 2 footnote (PK8) |
+| `V = 56.57 * (WT/70)` | -- | Table 3 footnote; Table 2 footnote (PK8) |
+| `lcl` = log(5.08 L/h) | 5.08 L/h/70 kg (RSE 4.71%) | Table 3 `thetaCL` |
+| `lvc` = log(56.57 L) | 56.57 L/70 kg (RSE 15.54%) | Table 3 `thetaV` |
+| `e_wt_cl` | 0.75, fixed | Methods 2.3.2; Results 3.2.2 |
+| `e_wt_vc` | 1, fixed | Methods 2.3.2; Results 3.2.2 |
+| `etalcl` (variance) | 0.018 (RSE 28.42%; shrinkage 44.41%) | Table 3 `CL (omega2)` |
+| IIV on V | none (fixed to zero by the authors) | Results 3.2.2 |
+| `propSd` | 0.268 (RSE 7.72%) | Table 3 'Proportional error (%)' = 26.8 |
+| `AUCss,0-24 = DOSE / CL` (exposure metric) | -- | Methods Eq. 2 |
+
+# Typical-value checks against the paper
+
+The authors report that, standardised to the cohort median weight of 26.5 kg,
+the weight-normalised CL and V are 0.092 L/h/kg and 0.81 L/kg (Results 3.2.2).
+The packaged model reproduces both to the printed precision (CL/WT is
+0.0925 L/h/kg, which the paper prints as 0.092).
+
+```{r typical}
+wt_med <- 26.5
+cl_typ <- 5.08 * (wt_med / 70)^0.75
+v_typ <- 56.57 * (wt_med / 70)
+
+sim_typ <- rxSolve(
+  zeroRe(mod),
+  events = et(amt = 2.2 * wt_med, dur = 1, cmt = "central") |>
+    et(seq(0, 12, by = 0.5)) |>
+    as.data.frame() |>
+    mutate(WT = wt_med),
+  returnType = "data.frame"
+)
+cl_mod <- unique(sim_typ$cl)
+v_mod <- unique(sim_typ$vc)
+
+typ_tbl <- data.frame(
+  Quantity = c("CL / WT (L/h/kg)", "V / WT (L/kg)", "Half-life (h)"),
+  Paper = c(0.092, 0.81, NA),
+  Model = c(cl_mod / wt_med, v_mod / wt_med, log(2) * v_mod / cl_mod)
+)
+knitr::kable(typ_tbl, digits = 4)
+
+stopifnot(
+  # No IIV on either side: a rounding-level gate. The model gives
+  # 0.09252 L/h/kg, which the paper prints as 0.092 (truncated rather than
+  # rounded to 0.093), so the CL tolerance is one unit in the last place.
+  abs(cl_mod / wt_med - 0.092) < 0.001,
+  abs(v_mod / wt_med - 0.81) < 0.005,
+  abs(cl_mod - cl_typ) < 1e-8,
+  abs(v_mod - v_typ) < 1e-8
+)
+```
+
+# Virtual cohort
+
+The exposure assessment in Lv 2026 (Methods 2.4; Results 3.3; Figure 5)
+compares three groups: 2 to <8 years, 8 to 14 years with body weight
+< 45 kg, and 8 to 14 years with body weight >= 45 kg (the 200 mg/day cap
+binds at 45.5 kg). The authors resampled the observed patients' weights; those
+individual weights are not published, so the cohort below draws weights from
+log-normal distributions chosen to be consistent with Table 1 (see
+Assumptions and deviations). Inter-individual variability on CL is drawn in
+base R and passed through `params`, so the cohort is identical on every
+machine.
+
+```{r cohort}
+set.seed(20261224)
+n_per_group <- 200
+
+draw_wt <- function(n, median, sdlog, lower, upper) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- exp(rnorm(n, log(median), sdlog))
+    out <- c(out, x[x >= lower & x < upper])
+  }
+  out[seq_len(n)]
+}
+
+groups <- c("2 to <8 years", "8 to 14 years, BW < 45 kg", "8 to 14 years, BW >= 45 kg")
+cohort <- data.frame(
+  id = seq_len(3 * n_per_group),
+  group = factor(rep(groups, each = n_per_group), levels = groups),
+  WT = c(
+    draw_wt(n_per_group, median = 21, sdlog = 0.20, lower = 12, upper = 45),
+    draw_wt(n_per_group, median = 32, sdlog = 0.18, lower = 20, upper = 45),
+    draw_wt(n_per_group, median = 52, sdlog = 0.10, lower = 45, upper = 73)
+  )
+) |>
+  mutate(
+    eta_cl = rnorm(n(), 0, sqrt(0.018)),
+    # 2.2 mg/kg every 12 h, at most 200 mg/day (100 mg per dose)
+    dose = pmin(2.2 * WT, 100),
+    cl_ind = 5.08 * (WT / 70)^0.75 * exp(eta_cl)
+  )
+
+cohort |>
+  group_by(group) |>
+  summarise(
+    n = n(),
+    `WT median (kg)` = median(WT),
+    `WT range (kg)` = sprintf("%.1f-%.1f", min(WT), max(WT)),
+    `Dose per 12 h, median (mg)` = median(dose)
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+# Simulation
+
+Each virtual child receives eleven 1-h infusions every 12 h, so the 108-132 h
+window (two dosing intervals) is at steady state (typical half-life about
+6 h). Clearance carries the base-R eta by shifting `lcl` per subject.
+
+```{r simulate}
+tau <- 12
+dose_times <- seq(0, 120, by = tau)
+obs_times <- sort(unique(c(seq(0, 132, by = 1), 108 + c(0.25, 0.5, 0.75, 1.25, 1.5))))
+
+ev <- bind_rows(
+  cohort |>
+    select(id, WT, dose) |>
+    tidyr::crossing(time = dose_times) |>
+    transmute(id, time, amt = dose, dur = 1, evid = 1L, cmt = "central", WT),
+  cohort |>
+    select(id, WT) |>
+    tidyr::crossing(time = obs_times) |>
+    transmute(id, time, amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central", WT)
+) |>
+  arrange(id, time, desc(evid))
+
+prm <- cohort |>
+  transmute(id, lcl = log(5.08) + eta_cl)
+
+sim <- rxSolve(
+  zeroRe(mod),
+  events = ev,
+  params = prm,
+  returnType = "data.frame"
+) |>
+  left_join(cohort |> select(id, group, cl_ind, dose), by = "id")
+
+stopifnot(
+  !anyNA(sim$Cc),
+  # The solver used the base-R clearance for every subject.
+  max(abs(sim$cl - sim$cl_ind)) < 1e-8
+)
+```
+
+## Steady-state concentration profile
+
+The figure below shows the steady-state profile over one dosing interval
+(108-120 h) for the pooled cohort, with proportional residual error
+(`propSd` = 0.268) added in base R, alongside the observed concentration range
+of Table 1 (0.45-5.06 mg/L). Lv 2026 Figure 4 is a prediction-corrected VPC
+of the observed data with infusions of 1-2 h, so the band here is a
+qualitative comparison only.
+
+```{r profile, fig.cap = "Simulated steady-state doxycycline concentrations after 2.2 mg/kg (max 100 mg) every 12 h as a 1-h infusion; median and 5th-95th percentiles with residual error. Compare Lv 2026 Figure 4A. Dashed lines: observed range in Table 1."}
+set.seed(20261225)
+prof <- sim |>
+  filter(time >= 108, time <= 120) |>
+  mutate(
+    tad = time - 108,
+    Cobs = Cc * (1 + rnorm(n(), 0, 0.268))
+  ) |>
+  group_by(tad) |>
+  summarise(
+    p05 = quantile(Cobs, 0.05),
+    p50 = quantile(Cobs, 0.50),
+    p95 = quantile(Cobs, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(prof, aes(tad)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = p50), colour = "steelblue4") +
+  geom_hline(yintercept = c(0.45, 5.06), linetype = "dashed", colour = "grey40") +
+  labs(x = "Time after dose (h)", y = "Doxycycline (mg/L)") +
+  theme_bw()
+
+# Robust quantiles across the sampled window of the paper (1.3-15.8 h after
+# dose; the 12-h interval here): the bulk of the simulated predictions sits
+# inside the observed concentration range.
+mid <- prof |> filter(tad >= 2, tad <= 12)
+stopifnot(
+  all(mid$p50 > 0.45),
+  all(mid$p50 < 5.06)
+)
+```
+
+# PKNCA validation
+
+PKNCA computes the steady-state AUC over the 24-h window 108-132 h (two
+dosing intervals), which is the paper's `AUCss,0-24 h`. Because the model is
+linear and the window is at steady state, each subject's AUC must equal the
+daily dose divided by that subject's clearance (Methods Eq. 2).
+
+```{r pknca}
+conc_nca <- sim |>
+  filter(!is.na(Cc), time >= 108, time <= 132) |>
+  select(id, time, Cc, group)
+
+dose_nca <- ev |>
+  filter(evid == 1, time >= 108) |>
+  left_join(cohort |> select(id, group), by = "id") |>
+  select(id, time, amt, group)
+
+o_conc <- PKNCAconc(conc_nca, Cc ~ time | group + id)
+o_dose <- PKNCAdose(dose_nca, amt ~ time | group + id)
+intervals <- data.frame(start = 108, end = 132, auclast = TRUE, cmax = TRUE)
+nca <- pk.nca(PKNCAdata(o_conc, o_dose, intervals = intervals))
+
+auc_ind <- as.data.frame(nca) |>
+  filter(PPTESTCD == "auclast") |>
+  left_join(cohort |> select(id, dose, cl_ind), by = "id") |>
+  mutate(auc_closed = 2 * dose / cl_ind, pct = 100 * (PPORRES / auc_closed - 1))
+
+summary(auc_ind$pct)
+
+stopifnot(
+  # Same drawn parameters on both sides; difference is trapezoidal error only.
+  abs(median(auc_ind$pct)) < 1,
+  quantile(abs(auc_ind$pct), 0.9) < 2
+)
+```
+
+## Comparison with the published exposure
+
+Lv 2026 (Results 3.3; Figure 5) reports `AUCss,0-24 h` as mean +/- SD per
+group. The simulated values below are the PKNCA group means.
+
+```{r compare}
+pub <- data.frame(
+  group = factor(groups, levels = groups),
+  auclast = c(45.09, 49.72, 47.28),
+  sd_pub = c(6.05, 7.35, 8.15)
+)
+
+sim_mean <- auc_ind |>
+  group_by(group) |>
+  summarise(auclast = mean(PPORRES), sd_sim = sd(PPORRES), .groups = "drop")
+
+ncaComparisonTable(
+  simulated = sim_mean |> select(group, auclast),
+  reference = pub |> select(group, auclast),
+  by = "group",
+  units = c(auclast = "mg*h/L")
+) |>
+  knitr::kable()
+
+cv_tbl <- pub |>
+  left_join(sim_mean, by = "group") |>
+  transmute(
+    group,
+    cv_pub = 100 * sd_pub / auclast.x,
+    cv_sim = 100 * sd_sim / auclast.y
+  )
+cv_tbl |>
+  rename(
+    Group = group,
+    `Published CV (%)` = cv_pub,
+    `Simulated CV (%)` = cv_sim
+  ) |>
+  knitr::kable(digits = 1)
+
+gmr <- auc_ind |>
+  group_by(group) |>
+  summarise(gm = exp(mean(log(PPORRES))), .groups = "drop") |>
+  mutate(GMR = gm / gm[1])
+knitr::kable(
+  gmr |>
+    mutate(`Published GMR` = c(1, 1.10, 1.04)) |>
+    rename(Group = group, `Simulated geometric mean (mg*h/L)` = gm, `Simulated GMR` = GMR),
+  digits = 3
+)
+
+pct_mean <- 100 * (sim_mean$auclast / pub$auclast - 1)
+stopifnot(
+  # A transcription error in CL, the exponent or the dose cap moves these by
+  # tens of percent; the assumed weight distributions move them by a few.
+  all(abs(pct_mean) < 10),
+  # IIV on CL (omega^2 = 0.018, about 13.5% CV) dominates the published spread.
+  all(abs(cv_tbl$cv_sim - cv_tbl$cv_pub) < 5)
+)
+```
+
+The two weight-dosed groups reproduce the published means to within 1%, and
+the between-subject spread matches the published SDs to within a few CV
+points: the IIV on CL (about 13.5% CV) accounts for nearly all of it. The
+capped group (BW >= 45 kg) comes out about 5% above the published mean, so its
+simulated GMR is about 1.10 against the published 1.04. Under the 100 mg cap
+the AUC scales with `WT^-0.75`, so this group's mean is the one most sensitive
+to the assumed weight distribution (median 52 kg here); the individual
+weights the authors resampled are not published. The weights were not
+adjusted to close the gap.
+
+# Assumptions and deviations
+
+* **Virtual-cohort weights.** The paper resampled the observed patients'
+  weights within each group; the individual weights are not published. The
+  cohort here uses log-normal weights with medians of 21 kg (2 to <8 years),
+  32 kg (8 to 14 years, < 45 kg) and 52 kg (>= 45 kg), consistent with the
+  Table 1 median of 26.5 kg (IQR 21.0-35.0) and maximum of 73 kg. Under the
+  weight-based dose the AUC scales with `WT^0.25`, so a 20% error in an assumed
+  weight moves the group mean AUC by about 5%; under the 200 mg/day cap it
+  scales with `WT^-0.75`.
+* **Infusion duration.** Doses were infused over 1-2 h; the simulation uses
+  1 h. The steady-state AUC does not depend on it.
+* **Dose cap.** "A maximum of 200 mg/day every 12 h" is read as 100 mg per
+  12-h dose, so the cap binds above 45.5 kg, matching the 45 kg split in
+  Figure 5.
+* **Residual error.** Phoenix NLME's proportional model is encoded as
+  `prop(propSd)` with `propSd` = 0.268 (Table 3, 26.8%). Table 2 prints the
+  same value rounded to 0.27.
+* **IIV on V.** The authors fixed it to zero because of shrinkage above 50%
+  (Results 3.2.2); the model carries no `etalvc`.
+* **Screened covariates.** Age, height, sex, liver tests, albumin, urea,
+  creatinine and Schwartz eGFR were screened and not retained; they are listed
+  in `covariatesDataExcluded`. Co-medication with glucocorticoids could not be
+  tested because every patient received them.
+* **Children under 2 years.** Only one child under 2 years was studied and no
+  maturation function was tested; the model should not be used for infants.
+* **Errata.** No erratum or correction was found for this article as of
+  2026-12-24.
