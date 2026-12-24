@@ -6324,6 +6324,8 @@ navbar:
         href: articles/Zylbersztajn_2021_vancomycin_meropenem.html
       - text: "Meropenem (Zyryanov 2023)"
         href: articles/Zyryanov_2023_meropenem.html
+      - text: "Meropenem cfu (deJager 2025)"
+        href: articles/deJager_2025_meropenem_rrtb_eba.html
       - text: "Meropenem ciprofloxacin (Rees 2018)"
         href: articles/Rees_2018_meropenem_ciprofloxacin.html
       - text: "Meropenem colistin polymyxinB (Soeorg 2026)"
@@ -6340,6 +6342,8 @@ navbar:
         href: articles/Landersdorfer_2018_meropenem_tobramycin.html
       - text: "Meropenem tobramycin PAOmutS (Landersdorfer 2018)"
         href: articles/Landersdorfer_2018_meropenem_tobramycin.html
+      - text: "Meropenem ttp (deJager 2025)"
+        href: articles/deJager_2025_meropenem_rrtb_eba.html
       - text: "Meropenem vaborbactam (Reed 2025)"
         href: articles/Reed_2025_meropenem_vaborbactam.html
       - text: "Mesalamine (Cuffari 2016)"
@@ -15244,6 +15248,7 @@ articles:
   - articles/deCastroSuarez_2020_nimotuzumab
   - articles/deHoogd_2017_morphine
   - articles/deJager_2020_factorviii
+  - articles/deJager_2025_meropenem_rrtb_eba
   - articles/deJonge_2005_paclitaxel
   - articles/deKock_2017_sulfadoxinePyrimethamine
   - articles/deKock_2018_sulfadoxinePyrimethamine

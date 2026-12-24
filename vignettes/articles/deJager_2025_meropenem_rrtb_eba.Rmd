@@ -1,0 +1,389 @@
+---
+title: "Meropenem + amoxicillin/clavulanate +/- rifampicin EBA in RR-TB, CFU and TTP models (de Jager 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem + amoxicillin/clavulanate +/- rifampicin EBA in RR-TB, CFU and TTP models (de Jager 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+The rifampicin-resistant cohort of the COMRADE trial (NCT03174184)
+randomised adults with rifampicin-resistant pulmonary tuberculosis (RR-TB)
+3:2 to meropenem 2 g IV every 8 h plus amoxicillin/clavulanate 500/125 mg
+orally every 8 h with rifampicin 20 mg/kg once daily (M-AC-R) or without it
+(M-AC), for 14 days. de Jager et al. (2025) analysed the early bactericidal
+activity (EBA) of the two regimens with two nonlinear mixed-effects models
+fitted in NONMEM, one per sputum biomarker:
+
+* `deJager_2025_meropenem_cfu` -- colony-forming units (CFU) on solid
+  medium: ln CFU falls linearly in time (Supplementary Table S1 and Text S1).
+* `deJager_2025_meropenem_ttp` -- time to positivity (TTP) in MGIT liquid
+  culture: ln TTP rises linearly in time (Supplementary Table S2 and Text S2).
+
+Both arms showed EBA but did not differ, and no pharmacokinetic-
+pharmacodynamic relationship was found, so neither final model has a
+treatment or exposure term. Each is a regression on time since the start of
+treatment (days) with baseline covariates only: no dosing events and no
+differential equations. The drug in the file names is meropenem, the
+backbone common to both arms.
+
+* Citation: `r rxode2::rxode(readModelDb("deJager_2025_meropenem_cfu"))$reference`
+* Article: <https://doi.org/10.1093/cid/ciaf276>
+
+```{r load}
+mod_cfu <- rxode2::rxode(readModelDb("deJager_2025_meropenem_cfu"))
+mod_ttp <- rxode2::rxode(readModelDb("deJager_2025_meropenem_ttp"))
+```
+
+# Population
+
+Table 1 of de Jager 2025: 52 adults enrolled (32 M-AC-R, 20 M-AC) at one
+site in Cape Town, South Africa; median age 37 (IQR 28-46) years; 33%
+female; 42% Black South African and 58% Coloured South African
+(multiracial ancestry); median BMI 18.1 (IQR 17.1-20.0) kg/m^2; 27%
+HIV-positive (CD4 > 100 cells/mm^3 required). Median baseline sputum load
+was 6.20 (IQR 5.05-6.80) log10 CFU/mL and median baseline TTP 120
+(IQR 95.5-157.5) h in the 50 participants who started treatment. The CFU
+model used 47 participants (29 M-AC-R, 18 M-AC; 3 had no positive
+on-treatment CFU result) and the TTP model all 50 (31 M-AC-R, 19 M-AC).
+Body weight is not reported.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| CFU structure `log10 CFU = (B * exp(eta1) - S * exp(eta2) * cov * t) / ln(10)` | -- | Supplementary Text S1 (`IPRED = LOG10(EXP(INTERCEPT1)*EXP(-SLOPE1*TIME))`) |
+| `lrbase_cfu` (B, ln CFU/mL) | log(13.3) | Table S1 'Baseline CFU 13.3'; footnote a 5.78 log10 CFU/mL |
+| `lslope_cfu` (S, 1/day) | log(0.2) | Table S1 'Slope 0.2'; footnote b 0.087 log10 CFU/mL/day |
+| `e_blcfu_lslope_cfu` | 0.411 | Table S1 'Baseline CFU on slope'; centre 5.9 from Text S1 |
+| `etalrbase_cfu`, `etalslope_cfu` | 0.208^2, 0.487^2 | Table S1 omega2 (%CV) 20.8 and 48.7 |
+| `addSd` (log10 CFU/mL) | 0.687 | Table S1 sigma2 (%CV) common 62.6 and replicate 28.3; additive only (Text S1 fixes the proportional sigmas at 0) |
+| TTP structure `TTP = exp(B * exp(eta1) * cav) * exp(S * exp(eta2) * t)` | -- | Supplementary Text S2 (`IPRED = EXP(INTERCEPT1)*EXP(SLOPE1*TIME)`) |
+| `lrbase_ttp` (B, ln h) | log(4.78) | Table S2 'Baseline TTP 4.78'; footnote a 119.1 h |
+| `lslope_ttp` (S, 1/day) | log(0.0351) | Table S2 'Slope 0.0351' |
+| `e_nolargecavity_lrbase_ttp` | 0.0873 | Table S2 cavity row; footnote b 51.85%; reference level `CAVMOD = 2 ; Most common` in Text S2 |
+| `etalrbase_ttp`, `etalslope_ttp` | 0.077^2, 0.588^2 | Table S2 omega2 (%CV) 7.7 and 58.8 |
+| `propSd` (fraction) | 0.1909 | Table S2 sigma2 (%CV) common 18.6 and replicate 4.3; proportional only (Text S2 fixes the additive sigmas at 0) |
+| Time unit (days) | -- | Table S1 footnote b ('log10CFU/mL/day'); slope x 14 reproduces the Figure 1 EBA |
+
+# Typical-value checks
+
+The table footnotes give the back-transformed typical values, and Results
+gives the size of the cavity effect, so the closed forms can be checked
+exactly (allowing for the printed rounding). The 14-day EBA of the
+reference subject is also compared with the Figure 1 medians.
+
+```{r typical}
+ev_typ <- data.frame(
+  id = 1L, time = c(0, 14), evid = 0L, amt = 0,
+  SPUTUM_BL_LOG10CFU = 5.9, LUNG_CAVITY_GE4CM = 1
+)
+typ_cfu <- rxode2::rxSolve(mod_cfu, ev_typ, omega = NA, returnType = "data.frame")
+typ_ttp_large <- rxode2::rxSolve(mod_ttp, ev_typ, omega = NA, returnType = "data.frame")
+typ_ttp_small <- rxode2::rxSolve(mod_ttp, dplyr::mutate(ev_typ, LUNG_CAVITY_GE4CM = 0),
+  omega = NA, returnType = "data.frame"
+)
+typ <- data.frame(
+  quantity = c(
+    "Baseline CFU (log10 CFU/mL)",
+    "CFU slope (log10 CFU/mL/day)",
+    "14-day EBA, CFU (log10 CFU/mL), baseline 5.9",
+    "Baseline TTP, cavities >= 4 cm (h)",
+    "Baseline TTP ratio, none or < 4 cm vs >= 4 cm",
+    "14-day EBA, TTP (log10 h)"
+  ),
+  source = c(
+    "Table S1 footnote a", "Table S1 footnote b", "Figure 1A, arm medians 1.33 / 1.20",
+    "Table S2 footnote a", "Table S2 footnote b (51.85%)", "Figure 1B, arm medians 0.220 / 0.216"
+  ),
+  published = c(5.78, 0.087, mean(c(1.33, 1.20)), 119.1, 1.5185, mean(c(0.220, 0.216))),
+  model = c(
+    typ_cfu$log_cfu[1],
+    (typ_cfu$log_cfu[1] - typ_cfu$log_cfu[2]) / 14,
+    typ_cfu$log_cfu[1] - typ_cfu$log_cfu[2],
+    typ_ttp_large$ttp[1],
+    typ_ttp_small$ttp[1] / typ_ttp_large$ttp[1],
+    log10(typ_ttp_large$ttp[2] / typ_ttp_large$ttp[1])
+  )
+) |>
+  dplyr::mutate(pct_diff = 100 * (model - published) / published)
+typ |>
+  dplyr::rename(
+    "Quantity" = quantity, "Source" = source, "Published" = published,
+    "Model (typical value)" = model, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 3, caption = "Closed-form typical values against the paper.")
+```
+
+```{r typical-assert, include = FALSE}
+# Deterministic solves against printed back-transforms: only the printed
+# rounding separates them. The EBA rows compare a typical value with medians
+# of individual predictions, hence the wider bound.
+stopifnot(
+  abs(typ$pct_diff[1]) < 0.2,
+  abs(typ$pct_diff[2]) < 0.5,
+  abs(typ$pct_diff[4]) < 0.2,
+  abs(typ$pct_diff[5]) < 0.2,
+  abs(typ$pct_diff[3]) < 10,
+  abs(typ$pct_diff[6]) < 10
+)
+```
+
+# Reading of the '(%CV)' column
+
+Tables S1 and S2 head the IIV and residual rows `omega^2 (%CV)` and
+`sigma^2 (%CV)` without defining %CV. The CFU residual is additive on the
+log10 scale, where a log-normal coefficient of variation has no meaning, so
+for that row the number can only be 100 x SD. The whole column is read the
+same way (variance = (value/100)^2). The reading can be checked against the
+observed spread of the baseline values, which the baseline etas carry almost
+alone (shrinkage 2-3%): an eta SD of 0.208 on an intercept of 13.3 ln
+CFU/mL gives a between-subject SD of about 13.3 x 0.208 / ln(10) = 1.2
+log10 CFU/mL, and 0.077 on 4.78 ln h gives an SD of 0.37 on ln TTP. The
+observed Table 1 IQRs (5.05-6.80 log10 CFU/mL; 95.5-157.5 h, i.e. 0.50 on
+the ln scale) correspond to SDs of about 1.3 and 0.37. Reading the numbers
+as variances instead would give eta SDs of 0.456 and 0.277, i.e. 2.6
+log10 CFU/mL and 1.3 on ln TTP, both far wider than the data. The visual
+predictive checks (Supplementary Figures S1 and S2) agree: their simulated
+95% intervals at day 0 span about 3.4-9.3 log10 CFU/mL and 65-250 h, read
+by eye.
+
+# Virtual cohort
+
+200 subjects, pooled over the two arms, because the final models carry no
+arm effect. Observed baseline CFU is drawn from a normal distribution with
+the Table 1 median (6.20 log10 CFU/mL) and the SD implied by its IQR (1.3).
+The proportion of participants with cavities of 4 cm or more is not
+reported (only that it was the most common level), so the TTP cohort is
+split evenly between the two cavity strata and results that depend on the
+split are shown per stratum.
+
+```{r cohort}
+set.seed(2025)
+rxode2::rxSetSeed(2025)
+n_sub <- 200L
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  SPUTUM_BL_LOG10CFU = stats::rnorm(n_sub, 6.20, 1.3),
+  LUNG_CAVITY_GE4CM = rep(c(1, 0), length.out = n_sub)
+)
+obs_events <- function(days) {
+  merge(cohort, data.frame(time = days)) |>
+    dplyr::mutate(evid = 0L, amt = 0) |>
+    dplyr::arrange(id, time)
+}
+summary(cohort$SPUTUM_BL_LOG10CFU)
+```
+
+# Simulation
+
+```{r simulate}
+days <- c(0:4, 6, 8, 10, 12, 14)
+sim_cfu <- rxode2::rxSolve(mod_cfu, obs_events(days), returnType = "data.frame")
+sim_ttp <- rxode2::rxSolve(mod_ttp, obs_events(days),
+  keep = "LUNG_CAVITY_GE4CM", returnType = "data.frame"
+)
+```
+
+## Visual predictive check (Supplementary Figures S1 and S2)
+
+Median and 2.5th/97.5th percentiles of the simulated observations (with
+residual error) over the 14 days of treatment, on the axes of
+Supplementary Figures S1 (log10 CFU/mL) and S2 (TTP, log axis).
+
+```{r vpc, fig.height = 4}
+vpc <- dplyr::bind_rows(
+  sim_cfu |>
+    dplyr::transmute(time, value = sim, panel = "CFU (log10 CFU/mL), Figure S1"),
+  sim_ttp |>
+    dplyr::transmute(time, value = log10(sim), panel = "TTP (log10 h), Figure S2")
+) |>
+  dplyr::group_by(panel, time) |>
+  dplyr::summarise(
+    p025 = quantile(value, 0.025), p50 = median(value), p975 = quantile(value, 0.975),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), fill = "grey85") +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Time since start of treatment (days)", y = NULL,
+    caption = "Simulated median and 95% interval; compare with Supplementary Figures S1 and S2 of de Jager 2025."
+  )
+```
+
+In Figure S1 the confidence band of the simulated median runs from about
+5.4-6.3 log10 CFU/mL at day 0 to about 3.4-4.9 at day 14, and in Figure S2
+from about 103-133 h to about 160-245 h (read by eye from
+prediction-corrected plots). The medians simulated here are
+`r v <- vpc[vpc$time %in% c(0, 14), ]; paste(round(v$p50[grepl("CFU", v$panel)], 2), collapse = " and ")`
+log10 CFU/mL and
+`r paste(round(10^v$p50[grepl("TTP", v$panel)]), collapse = " and ")` h
+at days 0 and 14. The CFU medians fall inside the Figure S1 bands. The TTP
+medians lie above the Figure S2 bands because the cohort is split evenly
+between the cavity strata, whereas large cavitation was the most common
+level in the trial; the large-cavity stratum alone (next table) starts
+inside the band.
+
+```{r baseline-strata}
+sim_ttp |>
+  dplyr::filter(time == 0) |>
+  dplyr::group_by(LUNG_CAVITY_GE4CM) |>
+  dplyr::summarise(median_ttp0 = median(ttp), q25 = quantile(ttp, 0.25), q75 = quantile(ttp, 0.75)) |>
+  dplyr::rename(
+    "Cavities >= 4 cm" = LUNG_CAVITY_GE4CM, "Median baseline TTP (h)" = median_ttp0,
+    "25th pct" = q25, "75th pct" = q75
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated baseline TTP by cavity stratum (observed overall: median 120, IQR 95.5-157.5 h).")
+```
+
+The observed overall median and IQR (120 h, 95.5-157.5 h) are close to the
+simulated large-cavity stratum and well below the small-or-no-cavity
+stratum, consistent with large cavitation being the most common level.
+
+## Predicted 14-day EBA (Figure 1)
+
+Figure 1 reports, per arm, the median and 95% prediction interval of the
+individual 14-day EBA computed from empirical Bayes estimates (EBEs). EBEs
+are shrunk towards the typical value (Tables S1 and S2: 40% shrinkage on
+the CFU slope, 22% on the TTP slope), so a simulation from the full omegas
+spreads the individuals more widely than Figure 1. The cohort is therefore
+also simulated with each slope omega scaled by (1 - shrinkage)^2, which
+approximates the spread of the EBEs. EBA is computed from the individual
+predictions (`log_cfu`, `ttp`), without residual error.
+
+```{r eba}
+eba <- function(sim_c, sim_t) {
+  c0 <- sim_c |> dplyr::filter(time == 0) |> dplyr::arrange(id)
+  c14 <- sim_c |> dplyr::filter(time == 14) |> dplyr::arrange(id)
+  t0 <- sim_t |> dplyr::filter(time == 0) |> dplyr::arrange(id)
+  t14 <- sim_t |> dplyr::filter(time == 14) |> dplyr::arrange(id)
+  list(cfu = c0$log_cfu - c14$log_cfu, ttp = log10(t14$ttp / t0$ttp))
+}
+omega_shrunk <- function(mod, eta_slope, shrink) {
+  om <- mod$omega
+  om[eta_slope, eta_slope] <- om[eta_slope, eta_slope] * (1 - shrink)^2
+  om
+}
+ev14 <- obs_events(c(0, 14))
+sim_cfu_ebe <- rxode2::rxSolve(mod_cfu, ev14,
+  omega = omega_shrunk(mod_cfu, "etalslope_cfu", 0.40), returnType = "data.frame"
+)
+sim_ttp_ebe <- rxode2::rxSolve(mod_ttp, ev14,
+  omega = omega_shrunk(mod_ttp, "etalslope_ttp", 0.22), returnType = "data.frame"
+)
+eba_full <- eba(dplyr::filter(sim_cfu, time %in% c(0, 14)), dplyr::filter(sim_ttp, time %in% c(0, 14)))
+eba_ebe <- eba(sim_cfu_ebe, sim_ttp_ebe)
+summ <- function(x) c(median = median(x), lo = unname(quantile(x, 0.025)), hi = unname(quantile(x, 0.975)))
+fig1 <- dplyr::bind_rows(
+  data.frame(endpoint = "CFU (log10 CFU/mL)", source = "Published, M-AC-R", median = 1.33, lo = -0.15, hi = 3.64),
+  data.frame(endpoint = "CFU (log10 CFU/mL)", source = "Published, M-AC", median = 1.20, lo = 0.05, hi = 2.66),
+  data.frame(endpoint = "CFU (log10 CFU/mL)", source = "Simulated, shrunk omega", t(summ(eba_ebe$cfu))),
+  data.frame(endpoint = "CFU (log10 CFU/mL)", source = "Simulated, full omega", t(summ(eba_full$cfu))),
+  data.frame(endpoint = "TTP (log10 h)", source = "Published, M-AC-R", median = 0.220, lo = 0.098, hi = 0.551),
+  data.frame(endpoint = "TTP (log10 h)", source = "Published, M-AC", median = 0.216, lo = 0.126, hi = 0.505),
+  data.frame(endpoint = "TTP (log10 h)", source = "Simulated, shrunk omega", t(summ(eba_ebe$ttp))),
+  data.frame(endpoint = "TTP (log10 h)", source = "Simulated, full omega", t(summ(eba_full$ttp)))
+)
+fig1 |>
+  dplyr::rename(
+    "Endpoint" = endpoint, "Source" = source, "Median" = median,
+    "2.5th pct" = lo, "97.5th pct" = hi
+  ) |>
+  knitr::kable(digits = 3, caption = "14-day EBA: Figure 1 of de Jager 2025 against the simulated cohort.")
+```
+
+```{r fig1, fig.height = 4}
+ggplot(fig1, aes(median, source)) +
+  geom_vline(xintercept = 0, linetype = 2) +
+  geom_errorbarh(aes(xmin = lo, xmax = hi), height = 0.2) +
+  geom_point(size = 2.5) +
+  facet_wrap(~endpoint, scales = "free_x") +
+  labs(
+    x = "14-day EBA", y = NULL,
+    caption = "Replicates Figure 1 of de Jager 2025 (median and 95% prediction interval)."
+  )
+```
+
+```{r eba-assert, include = FALSE}
+# Centres only: a mis-transcribed slope, time unit or log base moves the
+# median EBA by tens of percent (or by a factor of ln(10) or 24). The tails
+# depend on which subjects land there and on the assumed cohort, so they
+# are not asserted.
+published_cfu <- mean(c(1.33, 1.20))
+published_ttp <- mean(c(0.220, 0.216))
+stopifnot(
+  abs(100 * (median(eba_ebe$cfu) - published_cfu) / published_cfu) < 20,
+  abs(100 * (median(eba_ebe$ttp) - published_ttp) / published_ttp) < 15,
+  abs(100 * (median(eba_full$ttp) - published_ttp) / published_ttp) < 15
+)
+```
+
+The simulated TTP medians are within about 7% of the Figure 1 medians. For
+CFU the simulated median depends on the assumed baseline-CFU distribution
+through the slope covariate (a subject at 6.2 log10 CFU/mL has a 12%
+steeper slope than one at the 5.9 centre); it lands between the two
+published arm medians and close to the M-AC-R one. With the shrunk omegas
+the simulated 95% intervals are of similar width to the published ones.
+The published M-AC-R interval reaches below zero (-0.15 log10 CFU/mL)
+because the slope covariate factor `1 + 0.411 (baseline - 5.9)` turns
+negative for a baseline load below 3.5 log10 CFU/mL; the simulated cohort,
+drawn normally around the Table 1 median, has few such subjects, so its
+lower limit stays above zero.
+
+## NCA
+
+Neither model contains a drug concentration (the outcomes are bacterial-
+load biomarkers driven by time on treatment), so a PKNCA non-compartmental
+analysis does not apply; the closed-form and Figure 1 checks above take its
+place. Table 3 of the paper reports noncompartmental meropenem and
+rifampicin pharmacokinetics, which were not modelled.
+
+# Assumptions and deviations
+
+* **'(%CV)' column.** Read as 100 x SD for every IIV and residual row
+  (variance = (value/100)^2), for the reasons given above. Reading the IIV
+  rows as log-normal CVs (variance = log(1 + CV^2)) would change only the
+  slope omegas (CFU 0.213 instead of 0.237, TTP 0.297 instead of 0.346).
+* **Replicate residual error.** Each NONMEM model has a common residual
+  error shared by the duplicate cultures of one sample and a
+  replicate-specific error for each culture. For one observation per time
+  the two are combined as sqrt(common^2 + replicate^2); the correlation
+  between duplicate cultures is not represented.
+* **Log-scale intercepts with exponential IIV.** In both models the eta acts
+  exponentially on the intercept, which is itself on the natural-log scale
+  (`INTERCEPT1 = THETA(1)*EXP(ETA(1))`). This is kept as coded; it is not
+  the same as a log-normal eta on the baseline CFU or TTP.
+* **Cavity covariate.** `LUNG_CAVITY_GE4CM` = 1 for single or multiple
+  cavities with an aggregate diameter of 4 cm or more, the reference
+  (most common) level. The printed effect applies to the less common level
+  (no cavity or < 4 cm) and enters as `(1 + 0.0873 * (1 - LUNG_CAVITY_GE4CM))`
+  on the log-scale intercept. The maintainers registered this column for
+  the cavity-size split because `LUNG_CAVITY` (any cavity vs none) groups
+  small cavities with large ones.
+* **Missing baseline CFU.** Text S1 sets the slope covariate factor to 1
+  when baseline CFU is missing (coded -99); to reproduce that, set
+  `SPUTUM_BL_LOG10CFU = 5.9`.
+* **No arm effect.** The final models pool the two arms; Figure 1's
+  per-arm intervals differ only through the participants in each arm.
+  The virtual cohort is pooled.
+* **Virtual cohort.** Baseline CFU is drawn independently of each
+  subject's model intercept, and normally around the Table 1 median with
+  the SD implied by its IQR. The cavity strata are split evenly because the
+  proportion is not reported.
+* **Culture limits.** Neither model includes the 42-day MGIT limit or
+  culture-negative results; the paper does not describe their handling in
+  the EBA models beyond excluding three participants with no positive
+  on-treatment CFU result.

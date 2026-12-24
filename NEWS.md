@@ -2,6 +2,8 @@
 
 # development version
 
+- Add de Jager 2025 meropenem + amoxicillin/clavulanate +/- rifampicin sputum CFU and TTP early bactericidal activity ([doi:10.1093/cid/ciaf276](https://doi.org/10.1093/cid/ciaf276)) -- adults with rifampicin-resistant pulmonary tuberculosis.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
