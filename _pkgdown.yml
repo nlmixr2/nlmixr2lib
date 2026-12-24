@@ -6650,6 +6650,10 @@ navbar:
         href: articles/An_2012_mitoxantrone_pbpk.html
       - text: "Mitoxantrone mouse pbpk (An 2012)"
         href: articles/An_2012_mitoxantrone_pbpk.html
+      - text: "Mitozolomide mouse (Brindley 1986)"
+        href: articles/Brindley_1986_mitozolomide_mouse.html
+      - text: "Mitozolomide rostumor mouse (Brindley 1986)"
+        href: articles/Brindley_1986_mitozolomide_mouse.html
       - text: "Mizoribine (Honda 2006)"
         href: articles/Honda_2006_mizoribine.html
       - text: "MkAsodnLiposome human pbpk (Bai 2021)"
@@ -11850,6 +11854,7 @@ articles:
   - articles/Brill_2015_midazolam
   - articles/Brill_2016_midazolam
   - articles/Brillac_2025_isatuximab
+  - articles/Brindley_1986_mitozolomide_mouse
   - articles/Briquet_2026_meropenem
   - articles/Britz_2019_fluvoxamine
   - articles/Brochot_2015_darunavir
