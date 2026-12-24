@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Girgis 2014 rivaroxaban PK/PD ([doi:10.1002/jcph.288](https://doi.org/10.1002/jcph.288)) -- adults with non-valvular atrial fibrillation (ROCKET AF PK/PD substudy).
+- Add Gottipati 2017 MDS-UPDRS item response theory disease progression ([doi:10.1208/s12248-017-0058-8](https://doi.org/10.1208/s12248-017-0058-8)) -- adults with de novo Parkinson's disease (PPMI).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
