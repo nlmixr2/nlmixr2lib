@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Lamirande 2026 ranibizumab ([doi:10.1167/iovs.67.12.31](https://doi.org/10.1167/iovs.67.12.31)) -- intravitreal ocular PK in adult New Zealand White rabbits.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

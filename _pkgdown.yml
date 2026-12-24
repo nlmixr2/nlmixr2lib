@@ -8546,6 +8546,8 @@ navbar:
         href: articles/Mulyukov_2018_ranibizumab.html
       - text: "Ranibizumab (Xu 2013)"
         href: articles/Xu_2013_ranibizumab.html
+      - text: "Ranibizumab rabbit (Lamirande 2026)"
+        href: articles/Lamirande_2026_ranibizumab_rabbit.html
       - text: "Ranitidine (Hawwa 2013)"
         href: articles/Hawwa_2013_ranitidine.html
       - text: "Realgar indigo (Zhang 2021)"
@@ -13195,6 +13197,7 @@ articles:
   - articles/Lallemand_2023_benzylpenicillin_horse
   - articles/Lalovic_2020_lemborexant
   - articles/Lam_2025_ondansetron
+  - articles/Lamirande_2026_ranibizumab_rabbit
   - articles/Lamoth_2009_imipenem
   - articles/Landersdorfer_2007_flucloxacillin
   - articles/Landersdorfer_2009_gemifloxacin
