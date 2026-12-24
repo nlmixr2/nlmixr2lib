@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Singh 2023 asthma time-to-first-exacerbation hazard and ACQ-5 turnover models for fluticasone propionate, fluticasone propionate/salmeterol and budesonide/formoterol ([doi:10.1007/s12325-023-02590-2](https://doi.org/10.1007/s12325-023-02590-2)) -- adults with moderate-to-severe asthma.
+- Add Passey 2023 tisotumab vedotin exposure-safety and exposure-efficacy ([doi:10.1002/psp4.13007](https://doi.org/10.1002/psp4.13007)) -- adults with locally advanced or metastatic solid tumors, and with recurrent or metastatic cervical cancer.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
