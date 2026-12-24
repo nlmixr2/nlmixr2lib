@@ -1,0 +1,594 @@
+---
+title: "Isoniazid, rifampicin and pyrazinamide with adjunctive metformin (Rossouw 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Isoniazid, rifampicin and pyrazinamide with adjunctive metformin (Rossouw 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  error = FALSE
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+
+rxode2::rxSetSeed(20261224)
+set.seed(20261224)
+```
+
+Rossouw et al. (2026) asked whether metformin, under investigation as an
+adjunctive host-directed therapy for tuberculosis, changes the steady-state
+pharmacokinetics of the first-line TB drugs. Participants were adults with
+HIV-associated pulmonary tuberculosis and without diabetes in the METHOD
+randomised trial, half of whom took metformin 500 mg twice daily. The paper
+develops **three separate population PK models**, one per drug, and this
+package ships them as three model files that share this vignette:
+
+```{r load_models}
+inh <- nlmixr2lib::readModelDb("Rossouw_2026_isoniazid")
+rif <- nlmixr2lib::readModelDb("Rossouw_2026_rifampicin")
+pza <- nlmixr2lib::readModelDb("Rossouw_2026_pyrazinamide")
+```
+
+Reference: Rossouw J, Wallis R, Kornfeld H, Singhal A, Maartens G, Wiesner L,
+Denti P, Wasmann RE. The effect of metformin on the pharmacokinetics of
+rifampicin, isoniazid, and pyrazinamide in adults with tuberculosis.
+*Antimicrob Agents Chemother* 2026.
+[doi:10.1128/aac.00748-26](https://doi.org/10.1128/aac.00748-26)
+
+Metformin lowered the bioavailability of isoniazid (by 15.6%) and of
+rifampicin (by 24.0%) and had no retained effect on pyrazinamide. Isoniazid
+clearance is bimodal through a two-class mixture model standing in for the
+unknown NAT2 acetylator phenotype, and fat-free mass is the size descriptor
+for all three drugs.
+
+## Population
+
+| Characteristic | No metformin | Metformin | Overall |
+|---|---|---|---|
+| Participants | 37 | 41 | 78 |
+| Male | 25 (68%) | 24 (59%) | 49 (63%) |
+| Age (years) | 42 (37-49) | 43 (35-47) | 43 (35-49) |
+| Weight (kg) | 62.1 (57.0-70.3) | 57.8 (52.2-64.7) | 60.8 (53.9-67.8) |
+| Height (cm) | 168 (163-175) | 165 (159-171) | 166 (160-172) |
+| Fat-free mass (kg) | 47.6 (43.6-53.0) | 45.2 (40.3-50.5) | 46.7 (41.1-51.8) |
+| On ART at the PK visit | 32 (86%) | 30 (73%) | 62 (79.5%) |
+
+Values are median (IQR) or n (%) from Table 1 of the source. The text of the
+Results gives 43 participants on metformin; Table 1 gives 41. Participants
+took fixed-dose combination tablets once daily (isoniazid 75 mg, rifampicin
+150 mg, pyrazinamide 400 mg, ethambutol 275 mg per tablet) by South African
+weight band (3 tablets at 38-54 kg, 4 at 55-70 kg, 5 at 71 kg or more). At
+week 5, after an overnight fast, 19 participants had intensive sampling
+(pre-dose and 1, 2, 4, 6, 8 and 10 h) and 59 semi-intensive sampling
+(pre-dose, 2 and 6 h).
+
+## Source trace
+
+Every `ini()` value carries an in-file comment naming its source location. The
+table below is the vignette-level summary.
+
+| Quantity | Isoniazid | Rifampicin | Pyrazinamide | Source |
+|---|---|---|---|---|
+| Disposition | 2-cmt, well-stirred liver (no liver volume) | 1-cmt | 1-cmt | Results; supplement S2-S4 |
+| Clearance (L/h, FFM 45 kg) | CLint 10.5 slow / 28.8 fast-intermediate | 15.8 | 3.88 | Table 3 |
+| Mixture probability | 0.305 slow / 0.695 fast-intermediate | - | - | Table 3; S2 `$MIX` |
+| Vc (L) | 41.3 | 50.8 | 40.1 | Table 3 |
+| Vp (L), Q (L/h) | 30.2, 2.97 | - | - | Table 3 |
+| ka (1/h) | 3.14 | 1.03 | 3.45 | Table 3 |
+| Transit chain | - | - | 4 compartments, MTT 0.424 h, KTR = (NN+1)/MTT | Table 3; S4 `$MODEL`, `$PK` |
+| QH, fu | 90 L/h at FFM 56.1 kg, 0.95 | - | - | Methods; S2 `$THETA` 11-12 |
+| Metformin on F | -15.6% | -24.0% | not retained | Table 3 |
+| BSV on clearance | 16.9% | 42.2% | 31.4% | Table 3; `$OMEGA` |
+| BOV on F / ka / MTT | 21.8 / 156 / - % | 31.2 / 31.3 / - % | 16.9 / 96.1 / 267% | Table 3; `$OMEGA` |
+| Residual error | 17.9%, 0.021 mg/L | 32.1%, 0.0234 mg/L | 7.40%, 0.935 mg/L | Table 3; `$ERROR` `ADD = THETA + 0.2*LLOQ` |
+
+The supplement reproduces the three final NONMEM control streams. Their
+`$OMEGA` variances reproduce every between-subject and between-occasion
+percentage in Table 3 as `sqrt(exp(omega) - 1)`, and their `$THETA` values
+match Table 3 except one (the isoniazid metformin effect, below). The control
+streams supply structure and the fixed constants; Table 3 supplies the
+estimated values.
+
+## Structural verification
+
+These checks compare a solve against its own closed form with the same
+parameters on both sides, so the only difference is numerical integration
+and trapezoidal error, and they are asserted tightly.
+
+```{r gate_helpers}
+trap <- function(time, conc) {
+  sum(diff(time) * (utils::head(conc, -1) + utils::tail(conc, -1)) / 2)
+}
+
+# Once-daily oral doses with a fine observation grid over the last dosing
+# interval. Times are returned relative to the last dose.
+typical_last_interval <- function(model, amt, covariates, dose_cmt = "depot",
+                                  n_dose = 10, step = 0.01) {
+  last <- 24 * (n_dose - 1)
+  dose <- data.frame(time = 24 * (seq_len(n_dose) - 1), amt = amt, evid = 1,
+                     cmt = dose_cmt)
+  obs <- data.frame(time = seq(last, last + 24, by = step), amt = NA_real_,
+                    evid = 0, cmt = "central")
+  ev <- rbind(dose, obs)
+  ev <- ev[order(ev$time, -ev$evid), ]
+  for (nm in names(covariates)) ev[[nm]] <- covariates[[nm]]
+  out <- rxode2::rxSolve(rxode2::zeroRe(model), ev, returnType = "data.frame",
+                         rtol = 1e-10, atol = 1e-12)
+  out <- out[out$time >= last, ]
+  out$time <- out$time - last
+  out
+}
+```
+
+**Steady-state AUC identities.** At steady state the amount eliminated over one
+dosing interval equals the amount absorbed. For rifampicin and pyrazinamide
+that gives `AUCtau = F * Dose / CL`. For isoniazid the absorbed dose is scaled
+by the hepatic first-pass fraction `FH = QH / (CLint * fu + QH)` and the
+systemic clearance is `QH * EH`, so the liver terms cancel and
+`AUCtau = F * Dose / (CLint * fu)`: the first-pass structure changes the shape
+of the profile but not its AUC. This pins the unit chain (mg, L, mg/L), the
+dose compartment of the pyrazinamide transit chain, and the liver algebra.
+
+```{r ss_identities}
+covs_ref <- list(FFM = 45, OCC = 0, CONMED_METFORMIN = 0)
+
+inh_slow <- typical_last_interval(inh, 300, c(covs_ref, MIX_FAST_ELIM = 0))
+inh_fast <- typical_last_interval(inh, 300, c(covs_ref, MIX_FAST_ELIM = 1))
+rif_ss <- typical_last_interval(rif, 600, covs_ref)
+pza_ss <- typical_last_interval(pza, 1600, covs_ref, dose_cmt = "transit1")
+
+identity <- data.frame(
+  check = c("Isoniazid slow, 300 mg", "Isoniazid fast/intermediate, 300 mg",
+            "Rifampicin, 600 mg", "Pyrazinamide, 1600 mg"),
+  simulated = c(trap(inh_slow$time, inh_slow$Cc), trap(inh_fast$time, inh_fast$Cc),
+                trap(rif_ss$time, rif_ss$Cc), trap(pza_ss$time, pza_ss$Cc)),
+  closed_form = c(300 / (10.5 * 0.95), 300 / (28.8 * 0.95), 600 / 15.8, 1600 / 3.88)
+)
+identity$rel_diff <- identity$simulated / identity$closed_form - 1
+
+# Same parameters on both sides; the residual is the 0.01 h trapezoid error,
+# measured at about 2e-6.
+stopifnot(all(abs(identity$rel_diff) < 1e-4))
+knitr::kable(identity, digits = c(0, 3, 3, 7))
+```
+
+## Replicating Table 2 for isoniazid
+
+Table 2 of the source lists the geometric-mean AUC0-24 of isoniazid by
+acetylator class and arm. The two no-metformin values are reproduced to the
+printed digit by the typical-value closed form at the reference fat-free mass
+of 45 kg and the 300 mg dose of the 55-70 kg band: 300 / (10.5 x 0.95) = 30.1
+and 300 / (28.8 x 0.95) = 11.0 mg*h/L. They therefore pin the clearances. The
+two metformin values are reproduced to the printed digit only with a -14.3%
+bioavailability effect; the model's -15.6% gives values about 1.7% lower.
+
+```{r table2_inh}
+inh_auc <- function(fast, met) {
+  p <- typical_last_interval(inh, 300, list(FFM = 45, OCC = 0, CONMED_METFORMIN = met,
+                                            MIX_FAST_ELIM = fast))
+  trap(p$time, p$Cc)
+}
+t2 <- expand.grid(fast = c(1, 0), met = c(0, 1))
+t2$simulated <- mapply(inh_auc, t2$fast, t2$met)
+t2$published <- c(11.0, 30.1, 9.43, 25.8)
+t2$sim_if_0143 <- t2$simulated / ifelse(t2$met == 1, 1 - 0.156, 1) *
+  ifelse(t2$met == 1, 1 - 0.143, 1)
+t2$pct_diff <- 100 * (t2$simulated / t2$published - 1)
+
+stopifnot(
+  # Deterministic: the no-metformin rows are the clearances themselves.
+  all(abs(t2$pct_diff[t2$met == 0]) < 0.5),
+  # With metformin the Table 3 effect (-15.6%) gives values 1.6-1.9% below
+  # the printed ones; see the metformin-effect discussion below.
+  all(abs(t2$pct_diff[t2$met == 1]) < 2.5),
+  # A -14.3% effect reproduces the printed metformin rows exactly.
+  all(abs(t2$sim_if_0143[t2$met == 1] / t2$published[t2$met == 1] - 1) < 0.005)
+)
+
+t2 |>
+  dplyr::mutate(
+    fast = ifelse(fast == 1, "Fast/intermediate", "Slow"),
+    met = ifelse(met == 1, "Metformin", "No metformin")
+  ) |>
+  dplyr::rename(
+    "Acetylator class" = fast,
+    "Arm" = met,
+    "Model AUC0-24 (mg*h/L)" = simulated,
+    "Table 2 AUC0-24" = published,
+    "Model with metformin effect -0.143" = sim_if_0143,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+## Replicating Figure 2: typical steady-state profiles
+
+Figure 2 of the source shows typical steady-state profiles (fat-free mass
+45 kg, slow acetylator) after 300 mg isoniazid and 600 mg rifampicin with and
+without metformin. The points below were digitised by the maintainers from
+the published figure.
+
+```{r fig2, fig.cap = "Replicates Figure 2 of Rossouw 2026: typical steady-state profiles (lines, model) with values digitised from the published figure (points)."}
+prof <- dplyr::bind_rows(
+  lapply(c(0, 1), function(m) {
+    covs <- list(FFM = 45, OCC = 0, CONMED_METFORMIN = m, MIX_FAST_ELIM = 0)
+    dplyr::bind_rows(
+      dplyr::mutate(typical_last_interval(inh, 300, covs), drug = "Isoniazid"),
+      dplyr::mutate(typical_last_interval(rif, 600, covs), drug = "Rifampicin")
+    ) |>
+      dplyr::mutate(metformin = ifelse(m == 1, "With metformin", "Without metformin"))
+  })
+) |>
+  dplyr::filter(time <= 12)
+
+digitised <- data.frame(
+  drug = c(rep("Isoniazid", 10), rep("Isoniazid", 4), "Rifampicin", "Rifampicin"),
+  metformin = c(rep("Without metformin", 10), rep("With metformin", 4),
+                "Without metformin", "With metformin"),
+  time = c(0.5, 0.85, 1, 1.5, 3, 4, 5, 6, 8, 10, 0.85, 4, 6, 8, 1.7, 1.7),
+  Cc = c(4.38, 5.03, 4.95, 4.42, 2.82, 2.10, 1.58, 1.22, 0.77, 0.52,
+         4.31, 1.79, 1.04, 0.63, 7.00, 5.30)
+)
+
+ggplot(prof, aes(time, Cc, colour = metformin, linetype = drug)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = digitised, aes(shape = drug), size = 2) +
+  scale_colour_manual(values = c("Without metformin" = "black", "With metformin" = "grey55")) +
+  labs(x = "Time after dose (h)", y = "Concentration (mg/L)", colour = NULL,
+       linetype = NULL, shape = NULL) +
+  theme_bw()
+
+peaks <- prof |>
+  dplyr::group_by(drug, metformin) |>
+  dplyr::summarise(cmax = max(Cc), tmax = time[which.max(Cc)], .groups = "drop")
+peaks$digitised_cmax <- c(4.31, 5.03, 5.30, 7.00)
+knitr::kable(peaks, digits = 3)
+
+rif_peaks <- peaks[peaks$drug == "Rifampicin", ]
+inh_peaks <- peaks[peaks$drug == "Isoniazid", ]
+stopifnot(
+  # Rifampicin: deterministic typical profile against a digitised peak; the
+  # digitising resolution is about 0.02 mg/L, measured agreement 0.6-1.0%.
+  all(abs(rif_peaks$cmax / rif_peaks$digitised_cmax - 1) < 0.03),
+  all(abs(rif_peaks$tmax - 1.7) < 0.15),
+  # Isoniazid: peak time and height agree; the decline does not (see text).
+  all(abs(inh_peaks$tmax - 0.85) < 0.1),
+  all(abs(inh_peaks$cmax / inh_peaks$digitised_cmax - 1) < 0.08)
+)
+```
+
+The rifampicin curves match the figure. For isoniazid the peak time
+(0.85 h) and peak height (5.27 against 5.03 mg/L) agree, but the published
+curve declines faster: by 10 h it is about 35% below the model. Holding the
+rest of the model fixed, a slow-acetylator CLint near 13 L/h (1.25 times the
+printed 10.5 L/h) would reproduce the published curve. Table 2, Table 3 and
+the control stream all give 10.5 L/h, and Table 2's AUC values are reproduced
+exactly with it (previous section), so the package uses the printed value and
+the isoniazid panel of Figure 2 is left unexplained.
+
+## The isoniazid metformin effect
+
+Table 3, the Results text and the Abstract give the isoniazid metformin effect
+on bioavailability as -15.6% (95% CI -4.45 to -26.4%), which is the value
+used in the model. The supplementary control stream carries `THETA(13) = -0.143`,
+and every simulated quantity the paper reports matches -14.3% rather than
+-15.6%:
+
+- the Table 2 metformin-to-no-metformin AUC ratio is 0.857 in both
+  acetylator classes (9.43 / 11.0 and 25.8 / 30.1);
+- the Abstract's isoniazid AUC0-24 falls from 18.2 to 15.6 mg*h/L
+  (ratio 0.857);
+- the digitised Figure 2 isoniazid peak ratio is 0.857 (4.31 / 5.03), while
+  the same digitisation gives 0.757 for rifampicin against its exact 0.760.
+
+The two values differ by 1.3 percentage points of bioavailability. Users who
+want to reproduce the paper's simulations rather than its parameter table can
+set the effect directly:
+
+```{r met_alt}
+inh_as_simulated <- rxode2::ini(inh, e_conmed_metformin_fdepot = -0.143)
+```
+
+## Virtual cohort
+
+The cohort mirrors Table 1. Weight is log-normal around the 60.8 kg median
+with the reported interquartile range and is held within the 38-110 kg range
+of the dosing bands by redrawing; height is drawn by sex around the Table 1
+median; fat-free mass follows from the Janmahasatian formula. Each participant
+gets the weight-band number of tablets. The isoniazid acetylator class is drawn
+with the estimated 0.695 probability of being fast or intermediate. As in the
+paper's own simulations, every virtual participant is solved in both arms
+(200 participants per arm).
+
+Each participant takes seven daily doses. The PK-day dose is occasion 2, and
+the earlier doses (including the one before the pre-dose sample) occasion 1,
+so the between-occasion variability is active on every dose.
+
+```{r cohort}
+n_subj <- 200
+
+draw_weight <- function(n) {
+  wt <- stats::rlnorm(n, log(60.8), 0.170)
+  bad <- wt < 38 | wt > 110
+  while (any(bad)) {
+    wt[bad] <- stats::rlnorm(sum(bad), log(60.8), 0.170)
+    bad <- wt < 38 | wt > 110
+  }
+  wt
+}
+
+sex_f <- stats::rbinom(n_subj, 1, 0.372)
+wt <- draw_weight(n_subj)
+ht <- ifelse(sex_f == 1, stats::rnorm(n_subj, 1.60, 0.06), stats::rnorm(n_subj, 1.70, 0.07))
+ffm <- ifelse(
+  sex_f == 1,
+  37.99 * ht^2 * wt / (35.98 * ht^2 + wt),
+  42.92 * ht^2 * wt / (30.93 * ht^2 + wt)
+)
+n_tab <- cut(wt, c(38, 55, 71, Inf), right = FALSE, labels = FALSE) + 2
+
+cohort <- data.frame(
+  base_id = seq_len(n_subj), FFM = ffm, WT = wt, n_tab = n_tab,
+  MIX_FAST_ELIM = stats::rbinom(n_subj, 1, 0.695)
+)
+cohort <- dplyr::bind_rows(
+  dplyr::mutate(cohort, CONMED_METFORMIN = 0),
+  dplyr::mutate(cohort, CONMED_METFORMIN = 1)
+)
+cohort$id <- seq_len(nrow(cohort))
+
+obs_times <- seq(144, 168, by = 0.1)
+
+cohort_events <- function(mg_per_tablet, dose_cmt) {
+  dose <- data.frame(
+    id = rep(cohort$id, each = 7), time = rep(24 * 0:6, nrow(cohort)),
+    amt = rep(mg_per_tablet * cohort$n_tab, each = 7), evid = 1, cmt = dose_cmt
+  )
+  obs <- data.frame(
+    id = rep(cohort$id, each = length(obs_times)), time = rep(obs_times, nrow(cohort)),
+    amt = NA_real_, evid = 0, cmt = "central"
+  )
+  ev <- rbind(dose, obs)
+  ev <- ev[order(ev$id, ev$time, -ev$evid), ]
+  ev$OCC <- ifelse(ev$time < 144, 1, 2)
+  dplyr::left_join(
+    ev,
+    dplyr::select(cohort, id, FFM, MIX_FAST_ELIM, CONMED_METFORMIN),
+    by = "id"
+  )
+}
+
+solve_drug <- function(model, mg_per_tablet, drug, dose_cmt = "depot") {
+  out <- as.data.frame(rxode2::rxSolve(model, cohort_events(mg_per_tablet, dose_cmt),
+                                       maxsteps = 1e6))
+  out <- out[out$time >= 144, ]
+  out$tad <- out$time - 144
+  out$drug <- drug
+  dplyr::left_join(
+    out[, c("id", "drug", "tad", "Cc", "sim")],
+    dplyr::select(cohort, id, base_id, MIX_FAST_ELIM, CONMED_METFORMIN, n_tab, WT),
+    by = "id"
+  )
+}
+
+sims <- dplyr::bind_rows(
+  solve_drug(inh, 75, "Isoniazid"),
+  solve_drug(rif, 150, "Rifampicin"),
+  solve_drug(pza, 400, "Pyrazinamide", dose_cmt = "transit1")
+)
+
+stopifnot(
+  n_subj <= 200,
+  !anyNA(sims$Cc),
+  # Fat-free mass and weight land near the Table 1 medians.
+  abs(stats::median(cohort$FFM) / 46.7 - 1) < 0.08,
+  abs(stats::median(cohort$WT) / 60.8 - 1) < 0.08
+)
+summary(cohort[cohort$CONMED_METFORMIN == 0, c("WT", "FFM")])
+table(tablets = cohort$n_tab[cohort$CONMED_METFORMIN == 0])
+```
+
+## Replicating Figure 1: visual predictive check
+
+Figure 1 of the source is a VPC of each drug by arm. The percentiles below are
+of simulated observations including residual error; simulated values at or
+below the LLOQ are set to half the LLOQ, as in the figure.
+
+```{r fig1, fig.height = 7, fig.cap = "Replicates Figure 1 of Rossouw 2026: 5th, 50th and 95th percentiles of simulated concentrations after the observed steady-state dose, by arm."}
+lloq <- c(Isoniazid = 0.105, Rifampicin = 0.117, Pyrazinamide = 0.2)
+
+vpc <- sims |>
+  dplyr::filter(tad <= 12) |>
+  dplyr::mutate(
+    obs = ifelse(sim <= lloq[drug], lloq[drug] / 2, sim),
+    arm = ifelse(CONMED_METFORMIN == 1, "Metformin", "No metformin"),
+    tad = round(tad, 1)
+  ) |>
+  dplyr::group_by(drug, arm, tad) |>
+  dplyr::summarise(
+    p05 = stats::quantile(obs, 0.05),
+    p50 = stats::median(obs),
+    p95 = stats::quantile(obs, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(drug = factor(drug, levels = names(lloq)))
+
+ggplot(vpc, aes(tad)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "steelblue4", linewidth = 0.9) +
+  facet_grid(drug ~ arm, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Concentration (mg/L)") +
+  theme_bw()
+```
+
+## NCA and comparison with Table 2
+
+The simulated individual predictions over the 24 h after the PK-day dose are
+run through `PKNCA`, grouped by drug, arm and (for isoniazid) acetylator
+class.
+
+```{r pknca}
+nca_conc <- sims |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(
+    arm = ifelse(CONMED_METFORMIN == 1, "Metformin", "No metformin"),
+    treatment = dplyr::case_when(
+      drug == "Isoniazid" & MIX_FAST_ELIM == 1 ~ "Isoniazid fast/intermediate",
+      drug == "Isoniazid" ~ "Isoniazid slow",
+      TRUE ~ drug
+    )
+  ) |>
+  dplyr::select(id, treatment, arm, tad, Cc)
+nca_dose <- nca_conc |>
+  dplyr::distinct(id, treatment, arm) |>
+  dplyr::mutate(tad = 0)
+
+o_conc <- PKNCA::PKNCAconc(nca_conc, Cc ~ tad | treatment + arm + id)
+o_dose <- PKNCA::PKNCAdose(nca_dose, ~ tad | treatment + arm + id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, auclast = TRUE)
+nca_res <- as.data.frame(
+  PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))$result
+) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast"))
+
+stopifnot(nrow(nca_res) == 3 * 2 * n_subj * 2, !anyNA(nca_res$PPORRES))
+```
+
+Table 2 reports geometric means, so the simulated results are summarised the
+same way before the comparison.
+
+```{r nca_compare}
+sim_gm <- nca_res |>
+  dplyr::group_by(treatment, arm, PPTESTCD) |>
+  dplyr::summarise(PPORRES = exp(mean(log(PPORRES))), .groups = "drop")
+
+published <- data.frame(
+  treatment = rep(c("Isoniazid fast/intermediate", "Isoniazid slow", "Rifampicin",
+                    "Pyrazinamide"), 2),
+  arm = rep(c("No metformin", "Metformin"), each = 4),
+  auclast = c(11.0, 30.1, 35.9, 419, 9.43, 25.8, 27.1, 370),
+  cmax = c(2.96, 4.48, 6.64, 38.1, 3.00, 4.30, 5.06, 36.8)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_gm,
+  reference = published,
+  by = c("treatment", "arm"),
+  params = c("cmax", "auclast"),
+  tolerance_pct = 20
+)
+cmp |>
+  dplyr::rename("Drug" = treatment, "Arm" = arm) |>
+  knitr::kable()
+
+ref_long <- tidyr::pivot_longer(published, c(auclast, cmax), names_to = "PPTESTCD",
+                                values_to = "ref")
+chk <- dplyr::inner_join(sim_gm, ref_long, by = c("treatment", "arm", "PPTESTCD"))
+chk$pct_diff <- 100 * (chk$PPORRES / chk$ref - 1)
+
+# Geometric means of 200-participant arms: a mis-transcribed clearance, dose
+# or unit moves these by tens of percent. Typical agreement is within about
+# 15%; the cohort is drawn, not the study's own participants.
+stopifnot(nrow(chk) == 16, all(abs(chk$pct_diff) < 30))
+```
+
+All rows agree with Table 2 within cohort noise. The simulated arm ratio is,
+by construction, the bioavailability effect (0.844 for isoniazid, 0.760 for
+rifampicin), because each virtual participant is solved in both arms. Table 2's
+pyrazinamide arms differ by 12% although the model has no metformin effect on
+pyrazinamide, which reflects differences between the participants in the two
+arms (the metformin arm was 4 kg lighter) rather than a model term.
+
+## Replicating Figure 3: exposure by weight band
+
+Figure 3 of the source shows AUC0-24 by weight band and arm, including a
+scenario that adds one 150 mg rifampicin capsule in the metformin arm. The
+add-on is simulated here for the typical participant: 750 mg with metformin
+gives an AUC close to 600 mg without it.
+
+```{r fig3, fig.height = 6, fig.cap = "Replicates Figure 3 of Rossouw 2026: AUC0-24 by weight band and arm in the virtual cohort."}
+auc_ind <- nca_res |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(dplyr::distinct(cohort, id, n_tab), by = "id") |>
+  dplyr::mutate(band = factor(n_tab, levels = 3:5,
+                              labels = c("38-54 kg", "55-70 kg", ">=71 kg")))
+
+ggplot(auc_ind, aes(band, PPORRES, fill = arm)) +
+  geom_boxplot(outlier.size = 0.6) +
+  facet_wrap(~treatment, scales = "free_y", ncol = 2) +
+  labs(x = "Weight band", y = "AUC0-24 (mg*h/L)", fill = NULL) +
+  theme_bw()
+
+rif_addon <- c(
+  no_metformin_600 = 600 / 15.8,
+  metformin_600 = 600 * 0.76 / 15.8,
+  metformin_750 = 750 * 0.76 / 15.8
+)
+round(rif_addon, 1)
+
+band_medians <- auc_ind |>
+  dplyr::filter(band == "55-70 kg", arm == "No metformin") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(median_auc = stats::median(PPORRES), .groups = "drop")
+knitr::kable(band_medians, digits = 1)
+```
+
+Read by eye from Figure 3, the published 55-70 kg medians without metformin are
+roughly 30 (slow) and 11 (fast/intermediate) mg*h/L for isoniazid, about
+41 mg*h/L for rifampicin and about 400 mg*h/L for pyrazinamide; compare the
+simulated medians in the table above. These readings are approximate and are
+not asserted.
+
+## Assumptions and deviations
+
+- **Isoniazid clearance is CLint.** Table 3 footnote c says the printed
+  isoniazid clearances are apparent values calculated as CLint x fu. The
+  control stream instead uses `THETA(1)` and `THETA(2)` (28.8 and 10.5) as
+  CLint and multiplies by `FU = 0.95` inside the extraction ratio, and Table 2
+  is reproduced exactly only under that reading (300 / (10.5 x 0.95) = 30.1;
+  reading the footnote literally would give 28.6). The model follows the
+  control stream.
+- **Isoniazid metformin effect.** The model uses the Table 3 estimate of
+  -15.6%. The control stream carries -0.143, and Table 2, the Abstract AUC
+  values and Figure 2 all correspond to -14.3% (see above).
+- **Figure 2 isoniazid profile.** The published curve declines faster than
+  the model; it is consistent with a slow-acetylator CLint about 25% above the
+  printed value. Not reconciled; no parameter was changed.
+- **LLOQ assignment.** Methods give LLOQs of 0.117 mg/L for isoniazid and
+  0.105 mg/L for rifampicin; the control streams use 0.105 for isoniazid and
+  0.117 for rifampicin, and the Figure S1 caption gives 0.105 for isoniazid.
+  The additive residual errors follow the control streams
+  (`ADD = 0 + 0.2 * LLOQ` = 0.021 and 0.0234 mg/L); Table 3 rounds both to
+  0.02 mg/L.
+- **Pyrazinamide transit chain.** The control stream uses five absorption
+  compartments (four transit compartments and the absorption compartment)
+  with `KTR = (NN + 1) / MTT` and `NN = 4` fixed; the model reproduces that
+  chain exactly. Table 3 prints the mean transit time's unit as h-1; it is in
+  hours.
+- **Hepatic blood flow reference.** Table 3 footnote b names a fat-free mass
+  of 56 kg for the 90 L/h standard; the control stream uses 56.1 kg, which
+  the model follows (giving the printed 76.3 L/h at 45 kg).
+- **Mixture model.** The acetylator class is a latent mixture class, carried
+  as the `MIX_FAST_ELIM` covariate; a population simulation must draw it
+  (probability 0.695 of fast/intermediate).
+- **Between-occasion variability.** Only two occasions are modelled (OCC 1
+  and 2). In the virtual cohort every dose before the PK day is occasion 1, so
+  the earlier doses share one draw.
+- **Cohort.** Heights by sex are assumed around the Table 1 median and the
+  weight distribution is restricted to 38-110 kg; the paper's own simulations
+  resampled NHANES adults to match the cohort's weight and height.
+- **Number on metformin.** The Results text gives 43 participants on
+  metformin and Table 1 gives 41; the model metadata follows the text.
