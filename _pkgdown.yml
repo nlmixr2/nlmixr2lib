@@ -1420,6 +1420,10 @@ navbar:
         href: articles/Schoemaker_2017_brivaracetam.html
       - text: "Brodalumab (Timmermann 2019)"
         href: articles/Timmermann_2019_brodalumab.html
+      - text: "Brolucizumab (Mulyukov 2026)"
+        href: articles/Mulyukov_2026_brolucizumab.html
+      - text: "Brolucizumab qsp (Mulyukov 2026)"
+        href: articles/Mulyukov_2026_brolucizumab.html
       - text: "BrownSnakeVenom (Gulati 2014)"
         href: articles/Gulati_2014_brownSnakeVenom.html
       - text: "Btz043 (Koele 2025)"
@@ -13688,6 +13692,7 @@ articles:
   - articles/Muller_2010_clindamycin
   - articles/Mulubwa_2020_vancomycin
   - articles/Mulyukov_2018_ranibizumab
+  - articles/Mulyukov_2026_brolucizumab
   - articles/Munana_2018_levetiracetam_dog
   - articles/Munir_2021_vancomycin
   - articles/Munn_2024_carprofen_moxidectin_internal_standard

@@ -1,0 +1,617 @@
+---
+title: "Brolucizumab ocular QSP and anti-VEGF CSFT/BCVA PK/PD (Mulyukov 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Brolucizumab ocular QSP and anti-VEGF CSFT/BCVA PK/PD (Mulyukov 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Mulyukov et al. (2026) combined two independent models to support an
+alternative brolucizumab loading regimen (two or three doses every 6 weeks)
+in neovascular age-related macular degeneration (nAMD). Both are packaged:
+
+* `Mulyukov_2026_brolucizumab_qsp`: a mechanistic three-compartment ocular
+  QSP model of brolucizumab and VEGF (retina, vitreous, aqueous humour).
+* `Mulyukov_2026_brolucizumab`: a joint population PK/PD model of
+  brolucizumab, aflibercept and ranibizumab effects on central subfield
+  thickness (CSFT) and best-corrected visual acuity (BCVA).
+
+* Citation: `r rxode2::rxode(readModelDb("Mulyukov_2026_brolucizumab"))$reference`
+* Article: <https://doi.org/10.1136/bmjophth-2025-002660>
+* QSP description: `r rxode2::rxode(readModelDb("Mulyukov_2026_brolucizumab_qsp"))$description`
+* PK/PD description: `r rxode2::rxode(readModelDb("Mulyukov_2026_brolucizumab"))$description`
+
+The online supplement holds the PK/PD equations and parameter table
+(supplementary appendix pages 2-4) and the QSP ODE, flux, parameter and
+initial-condition tables (pages 5-11), plus executable MATLAB SimBiology code
+for the QSP model and the Figure 3 simulations (supplement 2).
+
+# Population
+
+The PK/PD model was fitted to 2,100 treatment-naive nAMD patients from four
+trials (Methods, 'Clinical data'; supplementary eTable 1): the phase I/II SEE
+study (N = 194; single dose of ranibizumab 0.5 mg or brolucizumab 0.5, 3, 4.5
+or 6 mg), the phase II OSPREY study (N = 89; aflibercept 2 mg or brolucizumab
+6 mg q8w after three loading doses), and the phase III HAWK (N = 1,078) and
+HARRIER (N = 739) studies (aflibercept 2 mg q8w, or brolucizumab 3 or 6 mg
+q12w/q8w individualised by disease activity, all after three monthly loading
+doses). Demographics are not tabulated in the paper; the covariates are
+centred at a baseline CSFT of 240 um (scaled by 200 um), a baseline BCVA of
+60 letters and an age of 77 years. The QSP model is not fitted to data in
+this paper; its structure and parameters come from Kearns et al. (2023).
+
+```{r population}
+readModelDb("Mulyukov_2026_brolucizumab")()$population$notes
+```
+
+# Source trace
+
+## PK/PD model
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Vitreous PK `dC/dt = -kelim C` | -- | Supplement p2, Eq 1 (printed without the minus sign) |
+| `dr/dt = k r^beta (1 - Emax C/(EC50 + C) - r)`, `r(0) = 1` | -- | Supplement p2, Eq 2 |
+| `CSFT = Rnorm + Rfluid r` | -- | Supplement p2 |
+| `dE/dt = keff (1 - r - E)`, `E(0) = 0` | -- | Supplement p2, Eq 3 |
+| `v = ln(BLVA/(100 - BLVA)) + Vmax E^gamma`; `BCVA = 100 expit(v)` | -- | Supplement p3 |
+| IIV and covariate forms | -- | Supplement p3 |
+| `lv_vitreous` | 4 mL (fixed) | Supplement p4 |
+| `lthalf_brolucizumab` | 4.3 day (fixed) | Supplement p4 |
+| `lthalf_aflibercept` | 5.9 day | Supplement p4 |
+| `lthalf_ranibizumab` | 8.6 day (fixed) | Supplement p4 |
+| `lemax_brolucizumab`, `lemax_aflibercept`, `lemax_ranibizumab` | 1.28, 1.16, 0.88 | Supplement p4 |
+| `lec50` | 60 nM | Supplement p4 |
+| `lrnorm` | 222 um | Supplement p4 |
+| `lrfluid` | 221 um | Supplement p4 |
+| `lk` | 0.13 /day | Supplement p4 |
+| `beta` | 2.0 (fixed) | Supplement p4 |
+| `e_csft_bl_rfluid` (theta1) | 0.92 | Supplement p4 |
+| `lkeff` | 0.030 /day | Supplement p4 |
+| `vmax_bcva` | 0.53 | Supplement p4 |
+| `gamma` | 0.65 | Supplement p4 |
+| `e_score_bcva_vmax` (theta2) | -0.57 | Supplement p4 |
+| `e_age_vmax` (theta3) | -1.14 | Supplement p4 |
+| IIV (% CV) on Rnorm, Rfluid, k, Emax, Vmax, keff, sigma2 | 9.6, 1.0, 192, 87, 121, 1066, 69 | Supplement p4 |
+| `propSd_csft` (sigma1) | 7.2 % | Supplement p4 |
+| `addSd_bcva` (sigma2) | 2.6 letters | Supplement p4 |
+| `e_score_bcva_addSd_bcva` (theta4) | -0.63 | Supplement p4 |
+| Molecular weight of brolucizumab | 26,281 g/mol | Supplement 2, `Drug_MW` |
+| Molecular weights of aflibercept and ranibizumab | 115 kDa, 48.35 kDa | Not printed; see Assumptions |
+
+## QSP model
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| ODEs, fluxes and fraction-free assignments | -- | Supplement pp6-8; supplement 2 `createModel.m` |
+| Permeability, half-life, kel and steady-state rules | -- | Supplement 2 `createModel.m` rules 1-35 |
+| `lkoff` | 21.6 /day | Supplement p9; supplement 2 `Drug_koff` |
+| `lkd` | 2070.5 pM | Supplement p9; supplement 2 `Drug_Kd` |
+| `lvin` | 17.5 fmol/day (low 3.7, high 31.3) | Results; supplement 2 `VEGF_prod` |
+| `lthalf_brol` | 4.4 day | Supplement p9; supplement 2 `Drug_t12_R` |
+| `lcl_aq` | 3.6 mL/day | Supplement p9 |
+| Retina, vitreous, aqueous volumes | 0.22, 4.5, 0.16 mL | Supplement 2 `createModel.m` |
+| Retinal surface area | 9.71 cm^2 | Supplement p9 |
+| Hydrodynamic radii V, R, VR, RVR | 2.39, 2.268, 3.16, 3.66 nm | Supplement p9 |
+| RPE / ILM permeability factors and exponents | 4.04e-7, 2.2e-7 cm/s; -0.48, -0.17 | Supplement p9 |
+| Molecular weight of brolucizumab | 26,281 g/mol | Supplement 2 `Drug_MW` |
+
+# QSP model
+
+```{r qsp-model}
+qsp <- rxode2::rxode2(readModelDb("Mulyukov_2026_brolucizumab_qsp"))
+mw_brol <- 26281
+```
+
+## Printed derived constants and initial conditions
+
+The supplement tabulates the permeabilities, half-lives, elimination rates
+and initial conditions that the SimBiology rules derive from the primary
+parameters. The initial conditions printed there are those of the mean VEGF
+synthesis rate (17.5 fmol/day), although the same table lists vin = 3.7
+fmol/day; the code computes them from vin.
+
+```{r qsp-derived}
+ev_ss <- data.frame(id = 1, time = c(0, 200), amt = 0, evid = 0, cmt = "vegf_ret")
+ss <- as.data.frame(rxode2::rxSolve(qsp, ev_ss, rtol = 1e-10, atol = 1e-12, returnType = "data.frame"))
+printed <- c(
+  prpe_v = 0.022975, prpe_r = 0.02356, prpe_vr = 0.020093, prpe_rvr = 0.018725,
+  pilm_v = 0.016391, pilm_r = 0.016538, pilm_vr = 0.015631, pilm_rvr = 0.015246,
+  ps_rpe_v = 0.22309, ps_rpe_r = 0.22877, ps_rpe_vr = 0.1951, ps_rpe_rvr = 0.18182,
+  ps_ilm_v = 0.15916, ps_ilm_r = 0.16058, ps_ilm_vr = 0.15178, ps_ilm_rvr = 0.14803,
+  thalf_v = 4.6366, thalf_vr = 6.1304, thalf_rvr = 7.1004,
+  lambda_v = 0.14949, lambda_r = 0.15753, lambda_vr = 0.11307, lambda_rvr = 0.097621,
+  kel_v = 0.13024, kel_r = 0.138, kel_vr = 0.095237, kel_rvr = 0.080516,
+  Cc_vegf_ret = 50.25, Cc_vegf_vit = 10.732, Cc_vegf_aq = 1.7471
+)
+derived <- data.frame(
+  quantity = names(printed),
+  printed = unname(printed),
+  model = unname(vapply(names(printed), function(x) ss[[x]][1], numeric(1)))
+) |>
+  mutate(rel_diff = model / printed - 1)
+knitr::kable(derived, digits = c(0, 6, 6, 6))
+# The printed values carry 4-5 significant figures; the model reproduces each
+# to that rounding.
+stopifnot(max(abs(derived$rel_diff)) < 5e-4)
+```
+
+## Steady state and mass balance
+
+With no dose, every VEGF concentration stays at its initial value. After
+dosing, the brolucizumab amount in all free and bound pools plus the eight
+cumulative-loss states equals the dose (each RVR complex carries two
+brolucizumab molecules).
+
+```{r qsp-balance}
+ss_change <- max(abs(unlist(ss[2, c("Cc_vegf_ret", "Cc_vegf_vit", "Cc_vegf_aq")]) /
+  unlist(ss[1, c("Cc_vegf_ret", "Cc_vegf_vit", "Cc_vegf_aq")]) - 1))
+ss_change
+stopifnot(ss_change < 1e-6)
+
+ev_mb <- rbind(
+  data.frame(id = 1, time = c(0, 28, 56), amt = 6, evid = 1, cmt = "brol_vit"),
+  data.frame(id = 1, time = c(14, 70, 168), amt = 0, evid = 0, cmt = "vegf_ret")
+)
+mb <- as.data.frame(rxode2::rxSolve(qsp, ev_mb, rtol = 1e-10, atol = 1e-12, returnType = "data.frame")) |>
+  mutate(
+    drug_fmol = brol_ret + brol_vit + brol_aq + vr_ret + vr_vit + vr_aq +
+      2 * (rvr_ret + rvr_vit + rvr_aq) + deg_brol_ret + deg_brol_aq +
+      deg_vr_ret + deg_vr_aq + 2 * (deg_rvr_ret + deg_rvr_aq),
+    dosed_fmol = 6e12 / mw_brol * c(1, 3, 3)
+  )
+mb$drug_fmol / mb$dosed_fmol
+stopifnot(max(abs(mb$drug_fmol / mb$dosed_fmol - 1)) < 1e-6)
+```
+
+## Figure 3: retinal free VEGF under loading and maintenance regimens
+
+```{r qsp-fig3, fig.height = 7}
+regimens <- list(
+  "3 x Q4W loading" = c(0, 4, 8),
+  "2 x Q6W loading" = c(0, 6),
+  "3 x Q4W loading, Q8W maintenance" = c(0, 4, 8, 16, 24, 32, 40, 48),
+  "3 x Q4W loading, Q12W maintenance" = c(0, 4, 8, 20, 32, 44),
+  "2 x Q6W loading, Q8W maintenance" = c(0, 6, 14, 22, 30, 38, 46),
+  "2 x Q6W loading, Q12W maintenance" = c(0, 6, 18, 30, 42)
+)
+vin_levels <- c(low = 3.7, mean = 17.5, high = 31.3)
+sim_reg <- function(reg_name, vin_name) {
+  wk <- regimens[[reg_name]]
+  tend <- if (length(wk) <= 3) 24 * 7 else 48 * 7
+  ev <- rbind(
+    data.frame(id = 1, time = 7 * wk, amt = 6, evid = 1, cmt = "brol_vit"),
+    data.frame(id = 1, time = seq(0, tend, by = 0.25), amt = 0, evid = 0, cmt = "vegf_ret")
+  )
+  s <- as.data.frame(rxode2::rxSolve(qsp, ev,
+    params = c(lvin = log(vin_levels[[vin_name]])),
+    returnType = "data.frame"
+  ))
+  s <- s[!duplicated(s$time, fromLast = TRUE), ]
+  data.frame(regimen = reg_name, vegf_synthesis = vin_name, time = s$time, vegf_ret = s$Cc_vegf_ret)
+}
+fig3 <- do.call(rbind, lapply(names(regimens), function(r) {
+  do.call(rbind, lapply(names(vin_levels), function(v) sim_reg(r, v)))
+}))
+fig3$regimen <- factor(fig3$regimen, levels = names(regimens))
+fig3$vegf_synthesis <- factor(fig3$vegf_synthesis, levels = names(vin_levels))
+ggplot(fig3, aes(time / 7, vegf_ret, colour = vegf_synthesis)) +
+  geom_line() +
+  facet_wrap(~regimen, ncol = 2) +
+  scale_x_continuous(breaks = seq(0, 48, 8)) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x = "Time (weeks)", y = "Retinal free VEGF (pM)", colour = "VEGF synthesis",
+    caption = "Replicates Figure 3 of Mulyukov 2026."
+  )
+```
+
+The paper reports that free retinal VEGF begins to recover about 6-7 weeks
+after the last loading dose and returns to baseline about 12-13 weeks after
+it, for both loading regimens and all three VEGF synthesis rates. The model
+is deterministic, so the recovery times are checked directly.
+
+```{r qsp-recovery}
+recovery <- fig3 |>
+  filter(regimen %in% c("3 x Q4W loading", "2 x Q6W loading")) |>
+  group_by(regimen, vegf_synthesis) |>
+  summarise(
+    baseline_pM = first(vegf_ret),
+    last_dose_wk = max(regimens[[as.character(first(regimen))]]),
+    onset_wk = min(time[time / 7 > last_dose_wk & vegf_ret > 0.05 * baseline_pM]) / 7 - last_dose_wk,
+    recovered95_wk = min(time[time / 7 > last_dose_wk & vegf_ret > 0.95 * baseline_pM]) / 7 - last_dose_wk,
+    .groups = "drop"
+  )
+knitr::kable(recovery, digits = 2)
+stopifnot(
+  all(recovery$onset_wk > 5.5 & recovery$onset_wk < 8.5),
+  all(recovery$recovered95_wk > 10 & recovery$recovered95_wk < 14)
+)
+```
+
+Figure 3B shows that with q8w maintenance free VEGF only starts to rise
+before each injection, to about 15-17 pM at the high synthesis rate, while
+q12w maintenance lets it return to baseline before the next dose.
+
+```{r qsp-maint}
+predose <- fig3 |>
+  filter(vegf_synthesis == "high", grepl("maintenance", regimen)) |>
+  group_by(regimen) |>
+  summarise(max_after_wk12 = max(vegf_ret[time / 7 > 12]), .groups = "drop")
+knitr::kable(predose, digits = 1)
+q8 <- predose$max_after_wk12[grepl("Q8W", predose$regimen)]
+q12 <- predose$max_after_wk12[grepl("Q12W", predose$regimen)]
+stopifnot(all(q8 > 5 & q8 < 30), all(q12 > 75))
+```
+
+# Population PK/PD model
+
+```{r pkpd-model}
+pkpd <- rxode2::rxode2(readModelDb("Mulyukov_2026_brolucizumab"))
+pkpd_typ <- rxode2::zeroRe(pkpd)
+```
+
+## Vitreous PK: PKNCA check of the half-lives
+
+A single intravitreal dose of each drug is simulated at its clinical dose
+(brolucizumab 6 mg, aflibercept 2 mg, ranibizumab 0.5 mg) and the vitreous
+concentration is analysed with PKNCA. The terminal half-life should equal
+the printed vitreous half-life and Cmax should equal dose / 4 mL.
+
+```{r pk-nca}
+drugs <- data.frame(
+  treatment = c("brolucizumab 6 mg", "aflibercept 2 mg", "ranibizumab 0.5 mg"),
+  dose = c(6, 2, 0.5),
+  TRT_BROLUCIZUMAB = c(1, 0, 0),
+  TRT_AFLIBERCEPT = c(0, 1, 0),
+  TRT_RANIBIZUMAB = c(0, 0, 1)
+)
+obs_t <- c(0, 0.5, 1, 2, 4, 7, 10, 14, 21, 28, 35, 42, 56)
+ev_pk <- do.call(rbind, lapply(seq_len(nrow(drugs)), function(i) {
+  rbind(
+    data.frame(id = i, time = 0, amt = drugs$dose[i], evid = 1L, cmt = "vitreous", dvid = NA_integer_),
+    data.frame(id = i, time = obs_t, amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+  ) |>
+    mutate(
+      treatment = drugs$treatment[i],
+      TRT_BROLUCIZUMAB = drugs$TRT_BROLUCIZUMAB[i],
+      TRT_AFLIBERCEPT = drugs$TRT_AFLIBERCEPT[i],
+      TRT_RANIBIZUMAB = drugs$TRT_RANIBIZUMAB[i],
+      CENTRAL_SUBFIELD_THICKNESS_BL = 440, SCORE_BCVA = 60, AGE = 77
+    )
+}))
+sim_pk <- as.data.frame(rxode2::rxSolve(pkpd_typ, ev_pk,
+  keep = "treatment",
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+))
+
+conc <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  distinct(id, time, .keep_all = TRUE) |>
+  select(id, time, Cc, treatment)
+dose_df <- ev_pk |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference <- data.frame(
+  treatment = drugs$treatment,
+  cmax = drugs$dose / 0.004,
+  half.life = c(4.3, 5.9, 8.6)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  nca_res, reference,
+  by = "treatment",
+  units = c(cmax = "mg/L", half.life = "day")
+)
+knitr::kable(cmp)
+nca_hl <- as.data.frame(nca_res) |> filter(PPTESTCD == "half.life")
+stopifnot(all(abs(nca_hl$PPORRES / reference$half.life[match(nca_hl$treatment, reference$treatment)] - 1) < 0.01))
+```
+
+The Cmax reference is dose / 4 mL, the model's fixed vitreous volume; the
+paper prints no Cmax.
+
+## Virtual cohort
+
+The paper does not tabulate baseline characteristics, so the virtual cohort
+is built from what the paper does show. The baseline CSFT distribution is
+taken from the observed Week-0 CSFT percentiles of the brolucizumab 6 mg arm
+of HAWK in Figure 4 (10th, 50th and 90th percentiles about 305, 420 and
+670 um, digitised by the maintainers), which a shifted log-normal,
+200 + 220 * exp(0.585 * z) um, reproduces. The cohort uses the 200 quantiles
+of that distribution rather than random draws, so its percentiles are fixed.
+Baseline BCVA and age are drawn around the model's centring values: BCVA
+normal with mean 60 and SD 13 letters, redrawn outside 25-80 letters, and age
+normal with mean 77 and SD 8 years, redrawn outside 50-97 years (these spreads
+are assumptions). Random effects are drawn in base R with a fixed seed and
+passed to the typical-value model, so the cohort is identical on every
+machine.
+
+```{r cohort}
+set.seed(20261224)
+n_sub <- 200
+rtrunc_norm <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  while (any(bad <- x < lo | x > hi)) {
+    x[bad] <- rnorm(sum(bad), mean, sd)
+  }
+  x
+}
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  CENTRAL_SUBFIELD_THICKNESS_BL = sample(200 + 220 * exp(0.585 * qnorm(ppoints(n_sub)))),
+  SCORE_BCVA = rtrunc_norm(n_sub, 60, 13, 25, 80),
+  AGE = rtrunc_norm(n_sub, 77, 8, 50, 97),
+  TRT_BROLUCIZUMAB = 1, TRT_AFLIBERCEPT = 0, TRT_RANIBIZUMAB = 0
+)
+ini_df <- pkpd$iniDf
+omega <- ini_df[!is.na(ini_df$neta1) & ini_df$neta1 == ini_df$neta2, c("name", "est")]
+etas <- as.data.frame(lapply(setNames(omega$est, omega$name), function(v) rnorm(n_sub, 0, sqrt(v))))
+etas$id <- cohort$id
+summary(cohort[, c("CENTRAL_SUBFIELD_THICKNESS_BL", "SCORE_BCVA", "AGE")])
+
+make_events <- function(dose_days, obs_days) {
+  do.call(rbind, lapply(cohort$id, function(i) {
+    rbind(
+      if (length(dose_days[[i]]) > 0) {
+        data.frame(id = i, time = dose_days[[i]], amt = 6, evid = 1L, cmt = "vitreous", dvid = NA_integer_)
+      },
+      data.frame(id = i, time = obs_days, amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+    )
+  })) |>
+    left_join(cohort, by = "id") |>
+    arrange(id, time, desc(evid))
+}
+solve_cohort <- function(ev) {
+  as.data.frame(rxode2::rxSolve(pkpd_typ, ev, params = etas, returnType = "data.frame")) |>
+    group_by(id, time) |>
+    slice_tail(n = 1) |>
+    ungroup()
+}
+```
+
+## Baseline CSFT and the Rfluid covariate term
+
+The supplement prints the baseline-CSFT covariate as
+`Rfluid_i = Rfluid * max((BLFT - 240)/200, 1)^theta1 * exp(eta2)`. Read
+literally, every patient with baseline CSFT at or below 440 um (about half of
+the cohort) gets the same Rfluid, so the model's Week-0 CSFT piles up near 440 um
+(10th percentile about 425 um, lower only through the random effect on
+Rnorm). Moving the floor inside the difference,
+`(max(BLFT - 240, 1) / 200)^theta1`, makes the model's Week-0 CSFT track the
+observed baseline. The comparison below uses the cohort above.
+
+```{r rfluid-errata}
+bl <- cohort$CENTRAL_SUBFIELD_THICKNESS_BL
+csft0_literal <- 222 * exp(etas$etalrnorm) + 221 * exp(etas$etalrfluid) * pmax((bl - 240) / 200, 1)^0.92
+csft0_encoded <- 222 * exp(etas$etalrnorm) + 221 * exp(etas$etalrfluid) * (pmax(bl - 240, 1) / 200)^0.92
+week0 <- data.frame(
+  source = c("Figure 4, HAWK observed (digitised)", "Printed equation, literal", "Encoded (corrected) equation"),
+  p10 = c(305, quantile(csft0_literal, 0.1), quantile(csft0_encoded, 0.1)),
+  p50 = c(420, median(csft0_literal), median(csft0_encoded)),
+  p90 = c(670, quantile(csft0_literal, 0.9), quantile(csft0_encoded, 0.9))
+)
+knitr::kable(week0, digits = 0, caption = "Week-0 CSFT percentiles (um)")
+stopifnot(
+  quantile(csft0_literal, 0.1) > 400,
+  abs(quantile(csft0_encoded, 0.1) / 305 - 1) < 0.1
+)
+```
+
+## Figure 4: CSFT and BCVA over the loading phase
+
+The brolucizumab 6 mg arms of HAWK and HARRIER received three monthly
+loading doses (Weeks 0, 4 and 8). Observations up to Week 16 precede any
+maintenance dose. Residual error is added in base R from the same seed.
+
+```{r fig4}
+obs_wk <- c(0, 4, 8, 12, 16)
+sim4 <- solve_cohort(make_events(rep(list(c(0, 28, 56)), n_sub), 7 * obs_wk)) |>
+  mutate(
+    week = time / 7,
+    csft_obs = csft * (1 + 0.072 * rnorm(n())),
+    bcva_change_obs = ifelse(time == 0, 0, bcva_change + sd_bcva * rnorm(n()))
+  )
+pct4 <- sim4 |>
+  group_by(week) |>
+  summarise(
+    csft_p10 = quantile(csft_obs, 0.1), csft_p50 = median(csft_obs), csft_p90 = quantile(csft_obs, 0.9),
+    bcva_p10 = quantile(bcva_change_obs, 0.1), bcva_p50 = median(bcva_change_obs),
+    bcva_p90 = quantile(bcva_change_obs, 0.9),
+    .groups = "drop"
+  )
+# Observed HAWK brolucizumab 6 mg percentiles digitised from Figure 4
+obs4 <- data.frame(
+  week = obs_wk,
+  csft_p10 = c(305, 220, 215, 212, 210), csft_p50 = c(420, 278, 268, 265, 265),
+  csft_p90 = c(670, 435, 395, 375, 445),
+  bcva_p10 = c(0, -5, -5, -5, -4), bcva_p50 = c(0, 3, 5, 7, 6), bcva_p90 = c(0, 14, 17, 19, 18)
+)
+plot4 <- bind_rows(
+  pct4 |> mutate(source = "Simulated"),
+  obs4 |> mutate(source = "Observed (Figure 4, HAWK)")
+) |>
+  pivot_longer(-c(week, source), names_to = c("endpoint", "pct"), names_sep = "_p") |>
+  mutate(endpoint = ifelse(endpoint == "csft", "CSFT (um)", "BCVA change from baseline (letters)"))
+ggplot(plot4, aes(week, value, colour = source, group = interaction(source, pct))) +
+  geom_line(aes(linetype = pct == "50")) +
+  geom_point() +
+  facet_wrap(~endpoint, scales = "free_y") +
+  scale_linetype_manual(values = c("dashed", "solid"), guide = "none") +
+  scale_x_continuous(breaks = obs_wk) +
+  labs(
+    x = "Week", y = NULL, colour = NULL,
+    caption = "Replicates Figure 4 of Mulyukov 2026 (brolucizumab 6 mg, 10th/50th/90th percentiles)."
+  )
+knitr::kable(pct4, digits = 1, caption = "Simulated percentiles")
+post <- pct4$week > 0
+obs_post <- obs4[obs4$week > 0, ]
+stopifnot(
+  # The median CSFT after loading is set by Rnorm, Rfluid, Emax and EC50; a
+  # mis-transcribed value moves it by tens of percent.
+  max(abs(pct4$csft_p50[post] / obs_post$csft_p50 - 1)) < 0.12,
+  max(abs(pct4$bcva_p50[post] - obs_post$bcva_p50)) < 4
+)
+```
+
+## Figure 5: the alternative 2 x q6w loading regimen
+
+The paper's in silico algorithm (Methods; Figure 2) gives brolucizumab 6 mg
+at Weeks 0 and 6. At Week 12 disease activity (DA) is assessed: DA is CSFT
+above 340 um or a CSFT increase from Week 12 above 75 um. A patient with DA
+receives a third loading dose at Week 12 and q8w dosing thereafter. Otherwise
+the patient is dosed at Week 18 regardless of DA and switched to q8w if DA is
+present then; patients without DA continue q12w with DA assessed at the end
+of each 12-week interval, switching to q8w at the first positive assessment.
+The model's individual CSFT prediction is used for the DA assessments.
+
+```{r fig5}
+csft_at <- function(dose_days, day) {
+  s <- solve_cohort(make_events(dose_days, day))
+  s$csft[match(cohort$id, s$id)]
+}
+has_da <- function(csft, csft_wk12) csft > 340 | csft - csft_wk12 > 75
+
+doses <- rep(list(c(0, 42)), n_sub)
+csft12 <- csft_at(doses, 84)
+da12 <- csft12 > 340
+interval <- ifelse(da12, "q8w", "q12w")
+for (i in which(da12)) doses[[i]] <- c(doses[[i]], 84, 140, 196, 252, 308)
+for (i in which(!da12)) doses[[i]] <- c(doses[[i]], 126)
+
+csft18 <- csft_at(doses, 126)
+da18 <- !da12 & has_da(csft18, csft12)
+for (i in which(da18)) doses[[i]] <- c(doses[[i]], 182, 238, 294)
+interval[da18] <- "q8w"
+
+csft30 <- csft_at(doses, 210)
+for (i in which(interval == "q12w")) {
+  if (has_da(csft30[i], csft12[i])) {
+    doses[[i]] <- c(doses[[i]], 210, 266, 322)
+    interval[i] <- "q8w"
+  } else {
+    doses[[i]] <- c(doses[[i]], 210)
+  }
+}
+csft42 <- csft_at(doses, 294)
+for (i in which(interval == "q12w")) {
+  if (has_da(csft42[i], csft12[i])) interval[i] <- "q8w"
+  doses[[i]] <- c(doses[[i]], 294)
+}
+
+sim5 <- solve_cohort(make_events(doses, 7 * seq(0, 48, by = 4))) |>
+  mutate(week = time / 7) |>
+  group_by(id) |>
+  mutate(csft_change = csft - csft[week == 0]) |>
+  ungroup()
+mean5 <- sim5 |>
+  group_by(week) |>
+  summarise(bcva_change = mean(bcva_change), csft_change = mean(csft_change), .groups = "drop")
+ggplot(pivot_longer(mean5, -week), aes(week, value)) +
+  geom_line() +
+  geom_point() +
+  facet_wrap(~name, scales = "free_y", labeller = as_labeller(c(
+    bcva_change = "Mean BCVA change (letters)", csft_change = "Mean CSFT change (um)"
+  ))) +
+  scale_x_continuous(breaks = seq(0, 48, 8)) +
+  labs(x = "Week", y = NULL, caption = "Compare with Figure 5 of Mulyukov 2026 (2 x q6w loading, individualised maintenance).")
+
+w48 <- sim5 |> filter(week == 48)
+fig5 <- data.frame(
+  quantity = c(
+    "Third loading dose at Week 12 (%)", "On q12w at Week 48 (%)",
+    "Mean BCVA change at Week 48 (letters)", "Mean CSFT change at Week 48 (um)",
+    "Third loading dose, baseline CSFT > 500 um (%)"
+  ),
+  paper_HAWK = c(20.4, 51.0, 7.2, -182.0, 41),
+  paper_HARRIER = c(20.4, 50.4, 7.7, -188.8, 41),
+  simulated = c(
+    100 * mean(da12), 100 * mean(interval == "q12w"), mean(w48$bcva_change),
+    mean(w48$csft_change), 100 * mean(da12[bl > 500])
+  )
+)
+knitr::kable(fig5, digits = 1, caption = "Paper values: Results text and Figure 5 table (simulated columns). The 20.4% and 41% figures are pooled over both studies.")
+stopifnot(
+  fig5$simulated[1] > 8 && fig5$simulated[1] < 35,
+  fig5$simulated[2] > 40 && fig5$simulated[2] < 70,
+  abs(fig5$simulated[3] - 7.45) < 2.5,
+  abs(fig5$simulated[4] / -185.4 - 1) < 0.2
+)
+```
+
+The simulated results agree with the paper to within what the cohort can
+deliver: the paper resampled the actual HAWK and HARRIER patients, while the
+cohort here reconstructs baseline CSFT from Figure 4 percentiles and assumes
+the BCVA and age spreads. The share of patients needing a third loading dose
+and the share remaining on q12w depend on the upper tail of baseline CSFT,
+and patients with baseline CSFT above 500 um need a third dose about twice
+as often as the cohort overall, as the paper reports.
+
+# Assumptions and deviations
+
+* **Rfluid covariate term (misprint).** The supplement (page 3) prints
+  `max((BLFT - 240)/200, 1)^theta1`. Read literally it floors the
+  baseline-CSFT factor at 1 for every patient with baseline CSFT at or below
+  440 um, which gives a Week-0 10th percentile of CSFT of about 425 um
+  against about 305 um observed in Figure 4 (table above). The model encodes
+  `(max(BLFT - 240, 1) / 200)^theta1`, which reproduces the Week-0 and later
+  percentiles of Figure 4. The maintainers have recorded this as a misprinted
+  parenthesis and would welcome confirmation from the authors.
+* **Sign of vitreous elimination.** Equation 1 is printed as
+  `dC/dt = kelim C`; elimination (`-kelim C`) is encoded.
+* **CSFT residual error.** Printed as `CSFT_ij = (Rnorm,i + Rfluid,i r_ij)(1 + sigma1) epsilon_ij`;
+  read as a proportional error with SD 7.2%.
+* **BCVA residual error.** The model is written for the BCVA change from
+  baseline with an additive error; the packaged model applies the same
+  additive error to the absolute BCVA output (`bcva`), and reports the change
+  as `bcva_change`. The individual SD
+  `2.6 * exp(-0.63 * (BLVA - 60)/60 + eta7)` carries its own random effect
+  (`etaruv_bcva`).
+* **IIV scale.** The supplement reports IIV as % CV. For the log-normal
+  parameters the variance is `log(1 + CV^2)`. Vmax has an additive normal
+  random effect, for which the CV is read as SD / typical value
+  (SD = 1.21 x 0.53 = 0.64 on the logit scale). The Emax random effect is
+  shared by the three drug-specific Emax values.
+* **Brolucizumab half-life.** The PK/PD parameter table and the main text
+  give 4.3 days (fixed), while the PK/PD description in the supplement and
+  the QSP code give 4.4 days. The PK/PD model uses 4.3 days and the QSP
+  model 4.4 days, each as printed for that model.
+* **Molecular weights.** EC50 is in nM and doses are in mg. The brolucizumab
+  molecular weight (26,281 g/mol) is printed in the authors' code. The
+  aflibercept (115 kDa) and ranibizumab (48.35 kDa) molecular weights are not
+  printed in Mulyukov 2026; they follow the library's other ocular models
+  (`Luu_2022_antiVegf_mbma` uses 115 kDa for aflibercept, and
+  `HuttonSmith_2018_ranibizumab` 48.35 kDa for ranibizumab; Luu 2022 uses
+  48 kDa for ranibizumab).
+* **QSP initial conditions and VEGF synthesis.** The supplement lists
+  vin = 3.7 fmol/day but initial conditions that belong to vin = 17.5
+  fmol/day. The packaged model computes the pre-dose VEGF steady state from
+  vin with the code's own rules and uses the mean rate, 17.5 fmol/day, as
+  the default; the low and high rates are set through `lvin`.
+* **QSP cumulative-loss states.** SimBiology tracks the eight degradation
+  sinks as concentrations; the packaged model tracks them as amounts (fmol),
+  which does not affect any other state.
+* **Numerical floor on E(t).** E(t) cannot become negative because r(t)
+  never exceeds 1; the model floors it at 0 before `E^gamma` only to guard
+  against round-off.
+* **Virtual cohort.** Baseline CSFT comes from the Figure 4 Week-0
+  percentiles; the BCVA and age spreads are assumptions. The DA algorithm
+  uses the individual model CSFT without residual error.
+* **No errata** were found for the article as of 2026-12-24.
