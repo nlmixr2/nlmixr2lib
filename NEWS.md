@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jakob 2025 GRM-01 ([doi:10.3389/fphar.2025.1542351](https://doi.org/10.3389/fphar.2025.1542351)) -- healthy male cynomolgus monkeys (PK and plasma cortisol suppression).
+- Add Andrean 2025 doxorubicin in vitro cellular PK/PD ([doi:10.1186/s13062-025-00626-x](https://doi.org/10.1186/s13062-025-00626-x)) -- MM1R human multiple myeloma cells.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
