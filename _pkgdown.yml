@@ -5746,6 +5746,8 @@ navbar:
         href: articles/Wu_2026_linezolid.html
       - text: "Linezolid (Xu 2024)"
         href: articles/Xu_2024_linezolid.html
+      - text: "Linezolid (Yang 2026)"
+        href: articles/Yang_2026_linezolid.html
       - text: "Linezolid (Zavrelova 2025)"
         href: articles/Zavrelova_2025_linezolid.html
       - text: "Linezolid (Zhang 2022)"
@@ -14991,6 +14993,7 @@ articles:
   - articles/Yang_2026_copd_fev1
   - articles/Yang_2026_deha
   - articles/Yang_2026_encorafenib
+  - articles/Yang_2026_linezolid
   - articles/Yang_2026_lurasidone
   - articles/Yang_2026_pixavir
   - articles/Yano_1993_theophylline
