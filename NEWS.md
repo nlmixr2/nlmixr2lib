@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Carceles-Rodriguez 2026 cefquinome IV, SC and long-acting SC models ([doi:10.3390/vetsci13060580](https://doi.org/10.3390/vetsci13060580)) -- lactating sheep and lactating goats (registers the covariate `FORM_CEFQUINOME_LA`).
+- Add Tsai 2026 vancomycin ([doi:10.1111/nep.70239](https://doi.org/10.1111/nep.70239)) -- First Nations Australian adults on intermittent high-flux haemodialysis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
