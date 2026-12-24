@@ -1024,6 +1024,8 @@ navbar:
         href: articles/Ambery_2015_batefenterol.html
       - text: "Batiraxcept (Bonifacio 2020)"
         href: articles/Bonifacio_2020_batiraxcept.html
+      - text: "Bde209 (Thuresson 2006)"
+        href: articles/Thuresson_2006_bde209.html
       - text: "Bedaquiline (Kurosawa 2021)"
         href: articles/Kurosawa_2021_bedaquiline.html
       - text: "Bedaquiline (Shao 2023)"
@@ -14559,6 +14561,7 @@ articles:
   - articles/Thoueille_2024_rilpivirine
   - articles/Thoueille_2026_salmeterol
   - articles/Thuo_2011_ciprofloxacin
+  - articles/Thuresson_2006_bde209
   - articles/Tian_2025_linezolid
   - articles/Tian_2025_pirtobrutinib
   - articles/Tiede_2021_turoctocogAlfa
