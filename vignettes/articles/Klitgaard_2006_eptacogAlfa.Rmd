@@ -1,0 +1,441 @@
+---
+title: "Eptacog alfa (rFVIIa) in bleeding trauma patients (Klitgaard 2006)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Eptacog alfa (rFVIIa) in bleeding trauma patients (Klitgaard 2006)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+- Citation: Klitgaard T, Tabanera y Palacios R, Boffard KD, et al.
+  Pharmacokinetics of recombinant activated factor VII in trauma patients with
+  severe bleeding. *Crit Care*. 2006;10(4):R104.
+  [doi:10.1186/cc4977](https://doi.org/10.1186/cc4977)
+- Description: two-compartment population PK model of recombinant activated
+  factor VII (rFVIIa, eptacog alfa) fitted to plasma FVII coagulant activity in
+  adult trauma patients with severe bleeding, with a subject-specific
+  endogenous baseline and a power-function effect of the post-dose red blood
+  cell (RBC) transfusion requirement on clearance.
+- Article: [Critical Care, open access](https://doi.org/10.1186/cc4977)
+
+```{r load-model, message = FALSE}
+mod <- readModelDb("Klitgaard_2006_eptacogAlfa")
+ui <- rxode2::rxode2(mod)
+```
+
+## Population
+
+The data came from two parallel randomized, placebo-controlled trials in blunt
+and penetrating trauma. Patients were enrolled after six RBC units within four
+hours and dosed immediately after the eighth unit. The final PK dataset had 230
+patients (123 rFVIIa, 107 placebo): mean age 32 +/- 11 years, 83% men, mean
+Injury Severity Score 28 +/- 13, 48% blunt and 52% penetrating trauma (Results,
+first paragraph). rFVIIa was given as IV boluses of 200, 100 and 100 ug/kg at
+0, 1 and 3 h. Roughly 50 patients were sampled frequently (pre-dose, 0.5, 1,
+2, 3, 4, 6, 8, 12 h) and the rest sparsely. The mean post-dose RBC requirement
+was 8.7 units.
+
+The placebo patients contribute only the endogenous FVII coagulant activity
+baseline, which the one-stage clotting assay cannot separate from rFVIIa.
+
+## Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | 2-compartment, first-order elimination from central, plus endogenous baseline | Materials and methods, Population analysis |
+| `lcl` | log(40.45) mL/h/kg | Results equation `CL = 40.45 x 1.014^(RBC-8.7)`; Table 2 rounds to 40 |
+| `lvc` | log(89) mL/kg | Table 2 |
+| `lq` | log(24) mL/h/kg | Table 2 |
+| `lvp` | log(31) mL/kg | Table 2 |
+| `lrbase` | log(0.29) U/mL | Table 2 (baseline concentration) |
+| `e_transf_rbc_postdose_cl` | 1.014 per RBC unit, centred at 8.7 units | Results equation; Table 2 (Delta Clearance/RBC) |
+| `etalcl` | 30% CV -> variance log(1 + 0.30^2) = 0.0862 | Table 2 |
+| `etalvc` | 32% CV -> 0.0975 | Table 2 |
+| `etalrbase` | 39% CV -> 0.1416 | Table 2 |
+| No IIV on Q, Vp | -- | Materials and methods, Statistical analysis |
+| `expSd` | 32% CV -> sqrt(log(1 + 0.32^2)) = 0.312 | Table 2 footnote; log-normal residual (Statistical analysis) |
+| Observation | `Cc = central / vc + rbase` | Materials and methods (baseline as subject-specific random effect, constant in time) |
+
+# Dose units
+
+The model is per kg and works in FVII coagulant activity units: the dose is
+U/kg and `Cc` is U/mL. The paper doses in ug/kg and does not print the
+conversion between rFVIIa mass and FVII coagulant activity. The maintainers
+back-solved it from the typical profile at time zero in Figures 3 and 4, which
+starts at about 67 U/mL after the 200 ug/kg dose into a central volume of
+89 mL/kg: 67 x 89 / 200 = 30 U/ug. Two other statements in the paper agree:
+the Results equate 65 U/mL with about 43 nM (with rFVIIa at about 50 kDa, 43 nM
+is 2.15 ug/mL, or 30 U/ug), and the non-compartmental clearance of about
+40 mL/h/kg with AUC(0-12h) of about 310 U.h/mL implies about 12,400 U/kg for the
+400 ug/kg total dose (31 U/ug). Use another factor if your assay is calibrated
+differently.
+
+```{r dose-conversion}
+u_per_ug <- 30
+dose_ugkg <- c(200, 100, 100)
+dose_time <- c(0, 1, 3)
+dose_ukg <- dose_ugkg * u_per_ug
+dose_ukg
+```
+
+# Typical-value checks
+
+## Table 3: clearance and terminal half-life against RBC requirement
+
+The terminal half-life follows from the two-compartment micro-constants. This
+check uses the same parameters on both sides, so the tolerance is tight.
+
+```{r table3}
+tv <- function(rbc) {
+  cl <- 40.45 * 1.014^(rbc - 8.7)
+  vc <- 89
+  q <- 24
+  vp <- 31
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  a <- k10 + k12 + k21
+  disc <- sqrt(a^2 - 4 * k10 * k21)
+  data.frame(
+    rbc = rbc,
+    cl = cl,
+    thalf_alpha = log(2) / ((a + disc) / 2),
+    thalf_z = log(2) / ((a - disc) / 2)
+  )
+}
+table3 <- data.frame(
+  rbc = c(0, 8.7, 20, 30, 40),
+  cl_pub = c(36, 40, 47, 54, 62),
+  thalf_pub = c(2.6, 2.4, 2.1, 1.9, 1.7)
+)
+t3 <- dplyr::bind_rows(lapply(table3$rbc, tv)) |>
+  dplyr::left_join(table3, by = "rbc")
+
+t3 |>
+  dplyr::transmute(
+    rbc,
+    cl_pub,
+    cl_model = round(cl, 1),
+    thalf_pub,
+    thalf_model = round(thalf_z, 2)
+  ) |>
+  dplyr::rename(
+    "Post-dose RBC (units)" = rbc,
+    "CL, Table 3 (mL/h/kg)" = cl_pub,
+    "CL, model (mL/h/kg)" = cl_model,
+    "Terminal t1/2, Table 3 (h)" = thalf_pub,
+    "Terminal t1/2, model (h)" = thalf_model
+  ) |>
+  knitr::kable(caption = "Replicates Table 3 of Klitgaard 2006.")
+
+stopifnot(
+  all(abs(t3$cl - t3$cl_pub) < 0.6),
+  all(abs(t3$thalf_z - t3$thalf_pub) < 0.06),
+  # Table 2: initial half-life 0.6 h and terminal half-life 2.4 h
+  abs(tv(8.7)$thalf_alpha - 0.6) < 0.05
+)
+```
+
+## Figure 4: typical profiles at several RBC requirements
+
+```{r figure4, message = FALSE}
+grid <- sort(unique(c(seq(0, 12, by = 0.05), dose_time - 1e-4)))
+grid <- grid[grid >= 0]
+ev_typ <- rxode2::et(amt = dose_ukg, time = dose_time, cmt = "central") |>
+  rxode2::et(grid, cmt = "central") |>
+  as.data.frame()
+
+rbc_levels <- c(Trauma = 8.7, "Trauma RBC20" = 20, "Trauma RBC30" = 30, "Trauma RBC40" = 40)
+typ <- dplyr::bind_rows(lapply(names(rbc_levels), function(nm) {
+  d <- ev_typ
+  d$TRANSF_RBC_POSTDOSE <- rbc_levels[[nm]]
+  s <- rxode2::rxSolve(rxode2::zeroRe(ui), d, returnType = "data.frame")
+  s$profile <- nm
+  s
+}))
+
+ggplot(typ, aes(time, Cc, linetype = profile)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "FVII coagulant activity (U/mL)", linetype = NULL,
+    caption = "Replicates Figure 4 of Klitgaard 2006 (hemophilia profile not reproduced)."
+  ) +
+  theme_bw()
+```
+
+Values read from Figure 4 for the average trauma profile (8.7 units): about
+67 U/mL at time zero, a trough of about 37 U/mL just before the 1 h dose, a peak
+of about 70 U/mL after it, a trough of about 27 U/mL before the 3 h dose, a peak
+of about 60 U/mL after it, and about 3.5 U/mL at 12 h. The paper's text
+describes the peak as "approximately 65 U/mL".
+
+```{r figure4-check}
+at <- function(prof, t) {
+  d <- typ[typ$profile == prof, ]
+  d$Cc[which.min(abs(d$time - t))]
+}
+fig4 <- data.frame(
+  point = c("t = 0", "pre-dose 1 h", "post-dose 1 h", "pre-dose 3 h", "post-dose 3 h", "12 h"),
+  time = c(0, 1 - 1e-4, 1, 3 - 1e-4, 3, 12),
+  digitised = c(67, 37, 70, 27, 60, 3.5)
+)
+fig4$model <- vapply(fig4$time, function(t) at("Trauma", t), numeric(1))
+fig4$pct_diff <- 100 * (fig4$model - fig4$digitised) / fig4$digitised
+fig4 |>
+  dplyr::mutate(model = round(model, 1), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    "Point" = point, "Time (h)" = time,
+    "Figure 4 (U/mL)" = digitised, "Model (U/mL)" = model, "% diff" = pct_diff
+  ) |>
+  knitr::kable(caption = "Typical profile at 8.7 post-dose RBC units against values read from Figure 4.")
+
+stopifnot(all(abs(fig4$pct_diff) < 10))
+```
+
+# Simulated cohort
+
+## Virtual cohort
+
+The paper does not tabulate the distribution of post-dose RBC requirement.
+Figure 2 shows it right-skewed between 0 and 40 units with most patients
+below 10 and a mean of 8.7. The cohort draws it from a negative binomial
+(mean 8.7, size 1), redrawing values above 40. Random effects are drawn in base
+R with the Table 2 variances and passed to the typical-value model as
+event-data columns, so the cohort is the same on every machine. The cohort size
+matches the 123 rFVIIa-treated patients.
+
+```{r cohort, message = FALSE}
+set.seed(2006)
+n_sub <- 123
+draw_rbc <- function(n) {
+  x <- stats::rnbinom(n, mu = 8.7, size = 1)
+  while (any(x > 40)) {
+    bad <- x > 40
+    x[bad] <- stats::rnbinom(sum(bad), mu = 8.7, size = 1)
+  }
+  x
+}
+omega <- c(etalcl = 0.086178, etalvc = 0.097490, etalrbase = 0.141585)
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  TRANSF_RBC_POSTDOSE = draw_rbc(n_sub),
+  etalcl = stats::rnorm(n_sub, 0, sqrt(omega[["etalcl"]])),
+  etalvc = stats::rnorm(n_sub, 0, sqrt(omega[["etalvc"]])),
+  etalrbase = stats::rnorm(n_sub, 0, sqrt(omega[["etalrbase"]]))
+)
+summary(cohort$TRANSF_RBC_POSTDOSE)
+
+ev_one <- rxode2::et(amt = dose_ukg, time = dose_time, cmt = "central") |>
+  rxode2::et(grid, cmt = "central") |>
+  as.data.frame()
+ev_pop <- dplyr::bind_rows(lapply(seq_len(n_sub), function(i) {
+  d <- ev_one
+  d$id <- i
+  d
+})) |>
+  dplyr::left_join(cohort, by = "id")
+
+sim <- withCallingHandlers(
+  rxode2::rxSolve(rxode2::zeroRe(ui), ev_pop, omega = NA, returnType = "data.frame"),
+  warning = function(w) {
+    if (grepl("omega", conditionMessage(w))) invokeRestart("muffleWarning")
+  }
+)
+
+# The event-data etas must reach the solve: clearance varies between subjects
+# that share the same RBC requirement.
+cl_by_id <- sim |>
+  dplyr::distinct(id, cl) |>
+  dplyr::left_join(cohort, by = "id")
+stopifnot(
+  stats::sd(log(cl_by_id$cl[cl_by_id$TRANSF_RBC_POSTDOSE == 0])) > 0.15
+)
+```
+
+## Figure 3: population profile with simulated individual profiles
+
+```{r figure3}
+pi_band <- sim |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p05 = stats::quantile(Cc, 0.05),
+    p50 = stats::median(Cc),
+    p95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+ggplot() +
+  geom_ribbon(data = pi_band, aes(time, ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line(data = pi_band, aes(time, p50), linetype = "dashed") +
+  geom_line(data = typ[typ$profile == "Trauma", ], aes(time, Cc)) +
+  labs(
+    x = "Time (h)", y = "FVII coagulant activity (U/mL)",
+    caption = paste(
+      "Replicates Figure 3 of Klitgaard 2006: solid line, typical profile at",
+      "8.7 RBC units; dashed line and band, median and 5th-95th percentiles",
+      "of the simulated cohort (no residual error)."
+    )
+  ) +
+  theme_bw()
+```
+
+Figure 3 of the paper shows observations between about 20 and 120 U/mL in the
+first hour and almost all below 10 U/mL at 12 h, which the simulated band
+covers.
+
+# Non-compartmental analysis
+
+The paper's NCA (Table 1) used frequently-sampled rFVIIa patients, subtracted
+each patient's pre-dose baseline, and computed Cmax, Tmax and AUC(0-12h) from
+time of first dose; clearance is total dose over AUC. The NCA below uses the
+simulated cohort at the frequent-sampling schedule (pre-dose, 0.5, 1, 2, 3, 4,
+6, 8 and 12 h) with the individual baseline `rbase` subtracted in the same way.
+The paper does not say whether the 1 h and 3 h samples were drawn before or
+after the doses given at those times; here they are drawn just after, and the
+0 h sample is the pre-dose sample.
+
+```{r nca, message = FALSE}
+sched <- c(0, 0.5, 1, 2, 3, 4, 6, 8, 12)
+conc <- sim |>
+  dplyr::filter(round(time, 6) %in% sched) |>
+  dplyr::mutate(
+    treatment = "rFVIIa 200+100+100 ug/kg",
+    # the 0 h sample is the pre-dose sample: baseline only
+    conc_adj = ifelse(time == 0, 0, Cc - rbase)
+  ) |>
+  dplyr::filter(!is.na(conc_adj)) |>
+  dplyr::select(id, time, conc_adj, treatment)
+dose_df <- data.frame(
+  id = rep(seq_len(n_sub), each = 3),
+  time = rep(dose_time, n_sub),
+  amt = rep(dose_ukg, n_sub),
+  treatment = "rFVIIa 200+100+100 ug/kg"
+)
+conc_obj <- PKNCA::PKNCAconc(conc, conc_adj ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = c(0, 0),
+  end = c(12, Inf),
+  cmax = c(TRUE, FALSE),
+  tmax = c(TRUE, FALSE),
+  auclast = c(TRUE, FALSE),
+  aucinf.obs = c(FALSE, TRUE)
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+
+per_id <- nca_res |>
+  dplyr::filter(
+    (end == 12 & PPTESTCD %in% c("cmax", "tmax", "auclast")) |
+      (is.infinite(end) & PPTESTCD == "aucinf.obs")
+  ) |>
+  dplyr::select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(cl = sum(dose_ukg) / aucinf.obs)
+
+geo <- function(x) exp(mean(log(x)))
+sim_wide <- data.frame(
+  cmax = geo(per_id$cmax),
+  tmax = geo(per_id$tmax),
+  auclast = geo(per_id$auclast)
+)
+sim_wide <- dplyr::bind_rows(sim_wide, sim_wide) |>
+  dplyr::mutate(group = c("Blunt (n = 6)", "Penetrating (n = 15)"))
+reference <- data.frame(
+  group = c("Blunt (n = 6)", "Penetrating (n = 15)"),
+  cmax = c(81, 58),
+  tmax = c(0.9, 1.2),
+  auclast = c(305, 311)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_wide,
+  reference = reference,
+  by = "group",
+  units = c(cmax = "U/mL", tmax = "h", auclast = "U*h/mL")
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Geometric means of the baseline-adjusted simulated cohort (123 subjects,",
+    "frequent-sampling schedule) against Klitgaard 2006 Table 1. AUC is AUC(0-12h)",
+    "from the first dose. * marks rows differing by more than 20%."
+  )
+)
+
+cl_tab <- data.frame(
+  group = c("Blunt (n = 6)", "Penetrating (n = 15)", "Simulated cohort"),
+  cl = c(41, 40, round(geo(per_id$cl), 1))
+)
+cl_tab |>
+  dplyr::rename("Group" = group, "Clearance, dose / AUC(0-inf) (mL/h/kg)" = cl) |>
+  knitr::kable(caption = "Non-compartmental clearance, geometric means (Table 1 for the trauma groups).")
+
+stopifnot(
+  # Structural: a mis-transcribed CL, Vc or dose conversion moves AUC and the
+  # NCA clearance by tens of percent.
+  abs(geo(per_id$auclast) / 308 - 1) < 0.15,
+  abs(geo(per_id$cl) / 40.5 - 1) < 0.15
+)
+```
+
+Simulated AUC(0-12h) and the NCA clearance agree with Table 1 within about
+5%. The simulated Cmax and Tmax fall between the blunt and penetrating
+geometric means, whose own difference reflects only 6 and 15 patients; Tmax
+depends on whether the 1 h sample was drawn before or after the second dose,
+which the paper does not state. The virtual cohort's mean post-dose RBC
+requirement is 7.7 units against the paper's 8.7, which lowers its clearance
+slightly.
+
+# Assumptions and deviations
+
+- **Dose units.** The paper doses in ug/kg and reports FVII coagulant activity
+  in U/mL without printing the conversion. The maintainers back-solved
+  30 U/ug from the typical profile at time zero in Figures 3 and 4; the paper's
+  statement that 65 U/mL is about 43 nM and its NCA clearance with AUC are
+  consistent with it. With this factor the typical profile reproduces
+  Figure 4 within 10% at every point read.
+- **Clearance value.** The Results equation gives 40.45 mL/h/kg; Table 2
+  rounds it to 40. The model uses 40.45.
+- **Covariate confidence interval.** Table 2 prints the RBC effect as
+  1.014 (1.003-1.0025); the upper bound is below the estimate and is presumably
+  a misprint (for example 1.025). Only the point estimate is used.
+- **Post-dose RBC requirement.** The covariate is the number of RBC units
+  transfused after the first rFVIIa dose. The paper does not state the
+  counting window. Because it is measured after dosing, it describes how much
+  the patient bled rather than something known when dosing.
+- **IIV and residual error scale.** The paper reports between-patient
+  variability and within-patient (residual) variability as %CV of log-normal
+  distributions. The model converts them with omega^2 = log(1 + CV^2) and
+  residual SD = sqrt(log(1 + CV^2)). No correlations between random effects
+  are reported, so the IIV block is diagonal.
+- **Baseline.** The endogenous FVII coagulant activity baseline is
+  subject-specific and constant in time (the paper's placebo exploration), and
+  is added to the drug activity.
+- **Covariates screened and not retained.** RBC transfusion was the only
+  retained covariate; body weight, injury type, Injury Severity Score, sex, age
+  and ethnicity were screened and dropped. They are documented in
+  `covariatesDataExcluded`.
+- **Hemophilia comparator.** Figures 3 and 4 and Table 3 include a hemophilia
+  profile from a separate two-compartment fit to Novo Nordisk data on file;
+  only its clearance (29 mL/h/kg) and terminal half-life (4.4 h) are printed,
+  so it is not packaged.
+- **Virtual cohort.** The post-dose RBC distribution (negative binomial, mean
+  8.7, capped at 40 by redrawing) is an assumption shaped on Figure 2. The
+  stochastic simulation omits residual error.
+- **Errata.** Europe PMC, which carries the PubMed comment and correction
+  links, lists no erratum or correction for this article, and the article has
+  no supplementary material (checked 2026-12-24).

@@ -2977,6 +2977,17 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `Sakares_2025_deferasirox.R` (converted to a zero-order input into the chelatable-iron pool, `TRANSF_IRON_MGKGD * WT / 55.845 * 1000 / 24 / vol_cfe` umol/L/h).
 - **Notes:** Distinct from `TRANSF_BURDEN_BL` (a count of RBC units over a look-back window used as a severity covariate on PK) and from a transfusion event record. Conversion to an absolute iron input needs body weight; convert units-per-interval with the paper's iron content per unit (commonly about 200 mg per unit of packed red cells).
 
+### TRANSF_RBC_POSTDOSE (**canonical for red-blood-cell units transfused after the first dose**)
+- **Description:** Number of red-blood-cell (RBC) units a patient received after the first dose of the drug, during an acute bleeding episode (trauma, surgery). A per-subject summary of how much the patient bled while on treatment, used as a covariate on clearance of a drug that is lost with blood and diluted by volume replacement. Time-fixed per subject. Because it is counted after dosing it is not known when a dose is chosen; it describes the bleeding course.
+- **Units:** RBC units
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- continuous; 0 for patients transfused no further after the first dose. Reference values observed: centred at 8.7 units, the trauma-population mean (Klitgaard 2006); Figure 2 of that paper spans 0-40 units.
+- **Source aliases:**
+  - `RBC` / `RBC requirement after the first dose` -- Klitgaard 2006 Results equation `CL = 40.45 x 1.014^(RBC-8.7)`.
+- **Example models:** `Klitgaard_2006_eptacogAlfa.R` (power effect `1.014^(TRANSF_RBC_POSTDOSE - 8.7)` on clearance; more post-dose transfusion, higher clearance).
+- **Notes:** Distinct from `TRANSF_BURDEN_BL`, a pre-treatment look-back count in chronic transfusion-dependent anaemia, and from a transfusion event record in a haemoglobin model. Klitgaard 2006 does not state the post-dose counting window; record the window in `covariateData[[TRANSF_RBC_POSTDOSE]]$notes` when a paper gives it, and do not pool models counted over different windows without rescaling.
+
 ### WBC (**canonical for white blood cell count**)
 - **Description:** Total white blood cell count (baseline or time-varying). In chronic lymphocytic leukaemia (CLL) populations the value is elevated because circulating leukaemic B-cells make up the majority of the count, so WBC can serve as a biomarker of target-cell burden rather than general hematology. Units: equivalent to 10^3 cells/uL. Document per-model via `covariateData[[WBC]]$units`.
 - **Units:** 10^9 cells/L

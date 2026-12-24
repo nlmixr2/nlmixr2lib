@@ -3628,6 +3628,8 @@ navbar:
         href: articles/Hayashi_1998_epoetinBeta.html
       - text: "EpoetinDelta (Knebel 2008)"
         href: articles/Knebel_2008_epoetinDelta.html
+      - text: "EptacogAlfa (Klitgaard 2006)"
+        href: articles/Klitgaard_2006_eptacogAlfa.html
       - text: "Eptinezumab (Baker 2020)"
         href: articles/Baker_2020_eptinezumab.html
       - text: "Eravacycline (Ji 2025)"
@@ -13079,6 +13081,7 @@ articles:
   - articles/Klein_2026_alprazolam
   - articles/Kletting_2015_antiCD66_pbpk
   - articles/Kletting_2016_lu177psmaIT_pbpk
+  - articles/Klitgaard_2006_eptacogAlfa
   - articles/Kloft_2004_sibrotuzumab
   - articles/Kloos_2021_pegasparaginase
   - articles/Kloosterboer_2020_pipamperone
