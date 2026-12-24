@@ -5404,6 +5404,8 @@ navbar:
         href: articles/Lindauer_2017_lacosamide.html
       - text: "Lacosamide seizure (Lindauer 2017)"
         href: articles/Lindauer_2017_lacosamide.html
+      - text: "LactatedRingers horse (Muir 2026)"
+        href: articles/Muir_2026_lactatedRingers_horse.html
       - text: "Lamivudine (Archary 2019)"
         href: articles/Archary_2019_lamivudine.html
       - text: "Lamivudine (Bouazza 2010)"
@@ -13672,6 +13674,7 @@ articles:
   - articles/MuellerSchoell_2021_axicabtageneCiloleucel_qsp
   - articles/Mueller_2025_mescaline
   - articles/Muhamad_2025_cholecalciferol_pbpk
+  - articles/Muir_2026_lactatedRingers_horse
   - articles/Mukai_2019_mogamulizumab
   - articles/Mukap_2025_amoxicillin
   - articles/Mukherjee_2018_amlodipine

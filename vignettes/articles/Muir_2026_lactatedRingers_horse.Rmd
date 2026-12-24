@@ -1,0 +1,594 @@
+---
+title: "Lactated Ringer's solution volume kinetics in horses (Muir 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lactated Ringer's solution volume kinetics in horses (Muir 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Muir_2026_lactatedRingers_horse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Muir_2026_lactatedRingers_horse"))$description`
+* Article: <https://doi.org/10.1111/evj.14534> (open access, PMC12699107)
+
+Volume kinetics treats an infused fluid like a drug. The "amount" is the
+infused volume (mL), the central compartment is the expansion of the plasma
+volume above its baseline, and the observed "concentration" is the plasma
+dilution computed from serial albumin concentrations,
+`(Alb0 - Albt) / Albt`, which equals the central expansion divided by the
+baseline central volume `Vc`. The model therefore reports `Cc` in mL of
+infused fluid per mL of baseline plasma (a fraction), and `urine` as the
+cumulative urine volume in mL.
+
+```{r model}
+mod <- readModelDb("Muir_2026_lactatedRingers_horse")
+ui <- rxode2::rxode(mod)
+ui
+```
+
+# Population
+
+Thirteen healthy, conscious, euvolemic adult mares (4-16 years, 400-560 kg,
+mean 463 +/- 56 kg) were premedicated with butorphanol and midazolam
+(0.01 mg/kg IV each) and given 20 mL/kg lactated Ringer's solution IV over
+30 min (9.48 +/- 1.59 L). Plasma albumin and blood haemoglobin were sampled
+at baseline, every 5 min for 60 min and at 70, 90, 110, 130, 150 and 180 min;
+urine was collected by Foley catheter every 30 min for 4 h (Methods). The
+model was fitted in Phoenix NLME 8.4 (FOCE-ELS) to 252 albumin-derived
+dilution values and 92 urine volumes. Six of the 13 horses had a rise in
+blood haemoglobin above baseline 35-50 min after the start of the infusion,
+attributed to splenic contraction, which is why the albumin dilution (and
+not the haemoglobin dilution) was modelled.
+
+```{r population}
+str(mod()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| 2-VOFS ODEs: `d/dt(central) = R - (k10 + k12) * central + k21 * peripheral1`; `d/dt(peripheral1) = k12 * central - k21 * peripheral1`; `d/dt(urine) = k10 * central` | -- | Methods, 'Volume kinetic (VK) analysis' differential equations; Code S1 `deriv(A1)`, `deriv(A2)`, `urinecpt(A0)` |
+| `Cc = central / vc` (plasma dilution) | -- | Code S1 `C = A1 / V`; Methods dilution formula |
+| `lvc` | log(26202 mL) | Table 1 |
+| `lkel` (k10) | log(2.11e-3 /min) | Table 1 |
+| `lk12` | log(51.4e-3 /min) | Table 1 |
+| `lk21` | log(4.15e-3 /min) | Table 1 |
+| `k10 = 2.11e-3 * (SBP / 112.5)^-4.58` | `e_sbp_kel = -4.58` | Table 1 and footnote; centre 112.5 mmHg from Discussion, 'Simulations' |
+| `k12 = 51.4e-3 * (recruited Hb / 152)^0.71` | `e_hgb_recruited_mass_k12 = 0.71` | Table 1 and footnote |
+| `etalvc`, `etalkel`, `etalk12`, `etalk21` | 0.02389, 0.82471, 0.13558, 0.59101 (fixed) | Code S1 `ranef(diag(nV, nKe, nK12, nK21))`, base 2-VOFS model |
+| `addSd` (plasma dilution) | 0.037263 (fixed) | Code S1 `error(CEps)` |
+| `addSd_urine` (mL) | 184.888 (fixed) | Code S1 `error(A0Eps)` |
+
+# Helpers
+
+The model has two error endpoints (`Cc` and `urine`), so each observation
+row nominates the first endpoint with `dvid = 1`; rxode2 still returns every
+state and derived variable as a column. Both covariates are held at their
+reference values (SBP 112.5 mmHg, recruited haemoglobin 152 g) unless stated,
+which is how the authors ran their simulations ("the changes are calculated
+based on the mean values and the exponents", Discussion).
+
+```{r helpers}
+# One subject's event records. `doses` holds start time (min), volume (mL)
+# and rate (mL/min) of each infusion segment.
+make_events <- function(doses, obs_times, id = 1L, SBP = 112.5,
+                        HGB_RECRUITED_MASS = 152) {
+  dose_rows <- data.frame(
+    id = id, time = doses$time, evid = 1L, amt = doses$amt,
+    rate = doses$rate, cmt = "central", dvid = NA_integer_
+  )
+  obs_rows <- data.frame(
+    id = id, time = obs_times, evid = 0L, amt = NA_real_,
+    rate = NA_real_, cmt = NA_character_, dvid = 1L
+  )
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(time, dplyr::desc(evid)) |>
+    dplyr::mutate(SBP = SBP, HGB_RECRUITED_MASS = HGB_RECRUITED_MASS)
+}
+
+mod_typ <- rxode2::zeroRe(ui)
+
+solve_typ <- function(events) {
+  as.data.frame(rxode2::rxSolve(mod_typ, events, returnType = "data.frame"))
+}
+```
+
+# Figure 4: 20 mL/kg over 30 min
+
+Figure 4 of the paper shows the central, peripheral and urine volumes after
+20 mL/kg over 30 min. A 450 kg horse is used here, the body weight of the
+paper's other simulations and of its "20 mL/kg x 450 kg = 9000 mL"
+arithmetic (Discussion, 'Distribution of infused fluid').
+
+```{r fig4}
+wt <- 450
+ev_fig4 <- make_events(
+  doses = data.frame(time = 0, amt = 20 * wt, rate = 20 * wt / 30),
+  obs_times = seq(0, 250, by = 1)
+)
+sim_fig4 <- solve_typ(ev_fig4)
+
+sim_fig4 |>
+  dplyr::select(time, Central = central, Peripheral = peripheral1, Urine = urine) |>
+  tidyr::pivot_longer(-time, names_to = "space", values_to = "volume") |>
+  ggplot(aes(time, volume, colour = space)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (min)", y = "Volume (mL)", colour = NULL,
+    title = "Replicates Figure 4 of Muir 2026",
+    caption = "Typical horse, 450 kg; SBP 112.5 mmHg, recruited Hb 152 g."
+  ) +
+  theme_bw()
+```
+
+```{r fig4-values}
+at <- function(sim, t, col) sim[[col]][match(t, sim$time)]
+fig4_tab <- data.frame(
+  Quantity = c(
+    "Central expansion at 30 min (mL)",
+    "Central expansion at 60 min (mL)",
+    "Peripheral expansion at 90 min (mL)",
+    "Peripheral expansion at 240 min (mL)",
+    "Cumulative urine at 240 min (mL)"
+  ),
+  Simulated = round(c(
+    at(sim_fig4, 30, "central"), at(sim_fig4, 60, "central"),
+    at(sim_fig4, 90, "peripheral1"), at(sim_fig4, 240, "peripheral1"),
+    at(sim_fig4, 240, "urine")
+  )),
+  Paper = c(
+    "about 4,400 (Figure 4; 4.4 L in Discussion)",
+    "about 1,200 (Figure 4); 0.7 L in Discussion",
+    "about 8,000 (Figure 4)",
+    "about 7,700 (Figure 4)",
+    "about 550 (Figure 4)"
+  )
+)
+knitr::kable(fig4_tab)
+```
+
+The peripheral and urine curves and the end-of-infusion central expansion
+agree with Figure 4. The paper's curves carry small steps (at 60 and 110 min,
+for example) that a constant-covariate simulation cannot have; they come from
+the time-varying covariates the authors' simulation carried. The Discussion's
+"0.7 L ... 30 min after the end of the infusion" is lower than both this
+simulation and the 60-min point of the paper's own Figure 4, which crosses
+0.7 L only at about 70 min.
+
+# Derived half-lives and mean residence time
+
+The paper obtained the distribution half-life from the simulated central
+volume (half of the fall between the end of the infusion and the terminal
+expansion) and the body-fluid half-life from the simulated sum of the central
+and peripheral expansions, starting at 100 min when distribution is complete;
+MRT = 1.44 x half-life (Methods). The same procedure is applied here, on a
+1-min grid out to 20 days.
+
+```{r halflives}
+ev_long <- make_events(
+  doses = data.frame(time = 0, amt = 20 * wt, rate = 20 * wt / 30),
+  obs_times = seq(0, 20 * 24 * 60, by = 1)
+)
+sim_long <- solve_typ(ev_long)
+
+total <- sim_long$central + sim_long$peripheral1
+total_100 <- total[sim_long$time == 100]
+t_half_body_h <- (sim_long$time[which(sim_long$time > 100 & total <= total_100 / 2)[1]] - 100) / 60
+mrt_h <- 1.44 * t_half_body_h
+
+# Distribution half-life: end-of-infusion central expansion, terminal
+# expansion taken at 100 min (distribution complete, Methods).
+c_end <- at(sim_long, 30, "central")
+c_term <- at(sim_long, 100, "central")
+t_half_dist <- sim_long$time[which(sim_long$time > 30 &
+  sim_long$central <= (c_end + c_term) / 2)[1]] - 30
+
+# The fast and slow eigenvalues of the typical-value system, for reference.
+k10 <- 2.11e-3
+k12 <- 51.4e-3
+k21 <- 4.15e-3
+a <- k10 + k12 + k21
+lambda <- (a + c(1, -1) * sqrt(a^2 - 4 * k10 * k21)) / 2
+
+hl_tab <- data.frame(
+  Quantity = c(
+    "Distribution half-life (min)", "Body-fluid half-life (h)",
+    "Mean residence time (h)", "Fast-eigenvalue half-life (min)",
+    "Slow-eigenvalue half-life (h)"
+  ),
+  Simulated = signif(c(
+    t_half_dist, t_half_body_h, mrt_h,
+    log(2) / lambda[1], log(2) / lambda[2] / 60
+  ), 4),
+  Paper = c("15.0", "75.8", "109", "--", "--")
+)
+knitr::kable(hl_tab)
+
+stopifnot(
+  # Deterministic solve of the printed estimates: pure numerical agreement
+  # with the paper's own simulated values (rounded to 3 significant figures).
+  abs(t_half_body_h / 75.8 - 1) < 0.005,
+  abs(mrt_h / 109 - 1) < 0.005
+)
+```
+
+The body-fluid half-life and MRT reproduce the paper to its printed
+precision, which pins `k10`, `k12` and `k21` jointly. The distribution
+half-life is shorter than the paper's 15.0 min: the paper does not say which
+time point it took as the "terminal expansion", and its Figure 4 central
+curve (driven by time-varying covariates) falls more slowly after 60 min than
+a constant-covariate simulation does.
+
+# Table 2: infusion schedules that hold a plasma volume expansion
+
+Table 2 gives three-step infusion schedules for a 450 kg horse and the
+resulting infused volume, peripheral expansion and urine at 180 min.
+
+```{r table2}
+schedules <- data.frame(
+  target = c("5%", "10%", "15%"),
+  r1 = c(50, 100, 150), r2 = c(35, 75, 100), r3 = c(25, 50, 75),
+  paper_increase = c(0.75, 1.5, 2.25),
+  paper_infused = c(5.5, 11.3, 16.5),
+  paper_vp = c(4.5, 9, 13.4),
+  paper_urine = c(0.26, 0.52, 0.76)
+)
+
+table2 <- lapply(seq_len(nrow(schedules)), function(i) {
+  s <- schedules[i, ]
+  ev <- make_events(
+    doses = data.frame(
+      time = c(0, 30, 60),
+      amt = c(s$r1 * 30, s$r2 * 30, s$r3 * 120),
+      rate = c(s$r1, s$r2, s$r3)
+    ),
+    obs_times = c(0, 30, 180)
+  )
+  out <- solve_typ(ev)
+  data.frame(
+    target = s$target,
+    sim_increase = at(out, 30, "central") / 1000,
+    paper_increase = s$paper_increase,
+    sim_infused = (s$r1 * 30 + s$r2 * 30 + s$r3 * 120) / 1000,
+    paper_infused = s$paper_infused,
+    sim_vp = at(out, 180, "peripheral1") / 1000,
+    paper_vp = s$paper_vp,
+    sim_urine = at(out, 180, "urine") / 1000,
+    paper_urine = s$paper_urine
+  )
+}) |>
+  dplyr::bind_rows()
+
+table2 |>
+  dplyr::mutate(dplyr::across(dplyr::starts_with("sim_"), \(x) round(x, 2))) |>
+  dplyr::rename(
+    "Target" = target,
+    "Central at 30 min, sim (L)" = sim_increase,
+    "Volume increase, paper (L)" = paper_increase,
+    "Infused, sim (L)" = sim_infused,
+    "Infused, paper (L)" = paper_infused,
+    "Vp at 180 min, sim (L)" = sim_vp,
+    "Vp, paper (L)" = paper_vp,
+    "Urine at 180 min, sim (L)" = sim_urine,
+    "Urine, paper (L)" = paper_urine
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # Deterministic; the paper rounds to 2-3 significant figures.
+  all(abs(table2$sim_vp / table2$paper_vp - 1) < 0.03),
+  all(abs(table2$sim_urine / table2$paper_urine - 1) < 0.03),
+  all(abs(table2$sim_increase / table2$paper_increase - 1) < 0.04)
+)
+```
+
+All three rows reproduce the paper's peripheral expansion and urine volume
+within rounding. Two labelling points in Table 2: the "V<sub>p</sub>
+expansion (L) at 80 min" column matches the simulated peripheral expansion at
+**180** min, not 80 min, and the "Volume increase (L)" column matches the
+central expansion at the end of the first 30-min step (2.9%, 5.9% and 8.8% of
+`Vc`), not the 5%, 10% and 15% row labels.
+
+# Figure 5: bolus plus maintenance in a 450 kg horse
+
+Figure 5 simulates (A) 10 L over 1 h followed by 5 mL/kg/h and (B) 3 L over
+15 min followed by 9 mL/kg/h, with SBP set to 111 mm Hg.
+
+```{r fig5}
+fig5_regimens <- list(
+  "A: 10 L over 1 h, then 5 mL/kg/h" = data.frame(
+    time = c(0, 60), amt = c(10000, 5 * wt / 60 * 190),
+    rate = c(10000 / 60, 5 * wt / 60)
+  ),
+  "B: 3 L over 15 min, then 9 mL/kg/h" = data.frame(
+    time = c(0, 15), amt = c(3000, 9 * wt / 60 * 235),
+    rate = c(3000 / 15, 9 * wt / 60)
+  )
+)
+sim_fig5 <- lapply(names(fig5_regimens), function(nm) {
+  solve_typ(make_events(fig5_regimens[[nm]], seq(0, 250, by = 1), SBP = 111)) |>
+    dplyr::mutate(panel = nm)
+}) |>
+  dplyr::bind_rows()
+
+sim_fig5 |>
+  dplyr::select(panel, time, Central = central, Peripheral = peripheral1, Urine = urine) |>
+  tidyr::pivot_longer(c(Central, Peripheral, Urine), names_to = "space", values_to = "volume") |>
+  ggplot(aes(time, volume, colour = space)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~panel, ncol = 1) +
+  coord_cartesian(ylim = c(0, 10000)) +
+  labs(
+    x = "Time (min)", y = "Volume (mL)", colour = NULL,
+    title = "Replicates Figure 5 of Muir 2026",
+    caption = "450 kg horse; SBP 111 mmHg, recruited Hb 152 g."
+  ) +
+  theme_bw()
+
+fig5_tab <- sim_fig5 |>
+  dplyr::filter(time %in% c(15, 60, 240)) |>
+  dplyr::transmute(
+    panel, time,
+    central = round(central), peripheral = round(peripheral1), urine = round(urine)
+  )
+knitr::kable(fig5_tab)
+```
+
+The simulated curves have the shape of Figure 5. In panel A the peripheral
+expansion passes 10,000 mL at 116 min (about 105 min in the figure) and the
+central expansion peaks at the end of the 1-h bolus, at 3,300 mL against
+about 2,800 mL in the figure, then settles near 1,700 mL (about 2,000 mL in
+the figure). In panel B the central expansion peaks at 2,080 mL at 15 min
+(about 2,050 mL in the figure), the peripheral expansion passes 10,000 mL at
+157 min (about 145 min) and the central expansion reaches 2,330 mL at
+240 min (about 2,900 mL). The paper's central curves again carry
+covariate-driven steps that a constant-covariate simulation does not, and
+the differences are of the size those steps produce.
+
+# Covariate effects
+
+The Discussion works one example: SBP 5 mm Hg above the mean gives
+`2.11 x (117.5 / 112.5)^-4.58 x 10^-3 = 1.73 x 10^-3` /min, an 18% reduction.
+
+```{r covariates}
+kel_at <- function(sbp) 2.11e-3 * (sbp / 112.5)^(-4.58)
+k12_at <- function(hb) 51.4e-3 * (hb / 152)^0.71
+cov_tab <- data.frame(
+  SBP_mmHg = c(95, 107, 112.5, 117.5, 124),
+  k10_per_min = signif(kel_at(c(95, 107, 112.5, 117.5, 124)), 3)
+)
+knitr::kable(cov_tab)
+stopifnot(abs(kel_at(117.5) / 1.73e-3 - 1) < 0.005)
+
+knitr::kable(data.frame(
+  recruited_Hb_g = c(50, 100, 152, 250),
+  k12_per_min = signif(k12_at(c(50, 100, 152, 250)), 3)
+))
+
+sens <- lapply(c(100, 112.5, 125), function(sbp) {
+  solve_typ(make_events(
+    data.frame(time = 0, amt = 20 * wt, rate = 20 * wt / 30),
+    seq(0, 240, by = 2),
+    SBP = sbp
+  )) |>
+    dplyr::mutate(SBP = factor(sbp))
+}) |>
+  dplyr::bind_rows()
+
+ggplot(sens, aes(time, urine, colour = SBP)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (min)", y = "Cumulative urine (mL)", colour = "SBP (mmHg)",
+    title = "Higher SBP lowers k10 and urine output (Muir 2026, Results)"
+  ) +
+  theme_bw()
+```
+
+# Visual predictive check (Figure S2)
+
+Figure S2 (supplement, page 4) is the authors' VPC of the final model. The
+model's random effects are the base-model values from Code S1 (see
+Assumptions), so this check is the evidence that they are usable with the
+final fixed effects. 200 virtual mares are drawn with body weight normal
+(463 +/- 56 kg) restricted to the observed 400-560 kg by redrawing, and each
+receives 20 mL/kg over 30 min. Between-subject and residual draws are made in
+base R and passed to the typical-value model, so the cohort is the same on
+every machine.
+
+```{r vpc}
+set.seed(20261208)
+n_sub <- 200L
+draw_wt <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rnorm(n, 463, 56)
+    out <- c(out, x[x >= 400 & x <= 560])
+  }
+  out[seq_len(n)]
+}
+omega <- c(etalvc = 0.02389072, etalkel = 0.82471347, etalk12 = 0.13558084, etalk21 = 0.59101371)
+etas <- sapply(omega, function(v) rnorm(n_sub, 0, sqrt(v)))
+cohort <- data.frame(id = seq_len(n_sub), WT = draw_wt(n_sub), etas)
+
+obs_t <- c(0, seq(5, 60, by = 5), 70, 90, 110, 130, 150, 180, 210, 240)
+ev_vpc <- lapply(seq_len(n_sub), function(i) {
+  make_events(
+    data.frame(time = 0, amt = 20 * cohort$WT[i], rate = 20 * cohort$WT[i] / 30),
+    obs_t,
+    id = i
+  )
+}) |>
+  dplyr::bind_rows()
+
+ini_typ <- mod_typ$theta
+par_vpc <- cohort |>
+  dplyr::transmute(
+    id,
+    lvc = ini_typ[["lvc"]] + etalvc,
+    lkel = ini_typ[["lkel"]] + etalkel,
+    lk12 = ini_typ[["lk12"]] + etalk12,
+    lk21 = ini_typ[["lk21"]] + etalk21
+  )
+
+# Per-subject parameters travel as event-data columns, which override the
+# typical-value thetas of the same name subject by subject.
+ev_vpc <- dplyr::left_join(ev_vpc, par_vpc, by = "id")
+sim_vpc <- as.data.frame(rxode2::rxSolve(mod_typ, ev_vpc, returnType = "data.frame")) |>
+  dplyr::mutate(
+    dil_obs = Cc + rnorm(dplyr::n(), 0, 0.037263261745364),
+    urine_obs = urine + rnorm(dplyr::n(), 0, 184.888123037488)
+  )
+
+vpc_q <- sim_vpc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    dil_p05 = quantile(dil_obs, 0.05), dil_p50 = median(dil_obs),
+    dil_p95 = quantile(dil_obs, 0.95),
+    ur_p05 = quantile(urine_obs, 0.05), ur_p50 = median(urine_obs),
+    ur_p95 = quantile(urine_obs, 0.95),
+    .groups = "drop"
+  )
+
+vpc_q |>
+  dplyr::select(time, dplyr::starts_with("dil")) |>
+  tidyr::pivot_longer(-time, names_to = "quantile", values_to = "value") |>
+  ggplot(aes(time, value, linetype = quantile)) +
+  geom_line() +
+  labs(
+    x = "Time (min)", y = "Plasma dilution (fraction)", linetype = NULL,
+    title = "Replicates Figure S2 panel B of Muir 2026 (predicted quantiles)"
+  ) +
+  theme_bw()
+
+vpc_q |>
+  dplyr::filter(time >= 30) |>
+  dplyr::select(time, dplyr::starts_with("ur")) |>
+  tidyr::pivot_longer(-time, names_to = "quantile", values_to = "value") |>
+  ggplot(aes(time, value, linetype = quantile)) +
+  geom_line() +
+  labs(
+    x = "Time (min)", y = "Cumulative urine (mL)", linetype = NULL,
+    title = "Replicates Figure S2 panel A of Muir 2026 (predicted quantiles)"
+  ) +
+  theme_bw()
+
+vpc_q |>
+  dplyr::filter(time %in% c(30, 60, 110, 180, 240)) |>
+  dplyr::mutate(dplyr::across(dplyr::starts_with("dil"), \(x) round(x, 3)),
+    dplyr::across(dplyr::starts_with("ur"), \(x) round(x))) |>
+  knitr::kable()
+```
+
+The black (predicted) lines of Figure S2, read off the figure by the
+maintainers, are approximately:
+
+| Quantity | Simulated here | Figure S2 (approx.) |
+|----------|----------------|---------------------|
+| Dilution 5th / 50th / 95th percentile, 30 min | 0.094 / 0.176 / 0.287 | 0.06 / 0.16 / 0.28 |
+| Dilution 5th / 50th / 95th percentile, 110 min | -0.032 / 0.029 / 0.099 | -0.03 / 0.05 / 0.16 |
+| Urine 50th / 95th percentile, 30 min (mL) | 216 / 705 | 260 / 1,000 |
+| Urine 50th / 95th percentile, 240 min (mL) | 653 / 2,249 | 960 / 4,150 |
+
+At the end of the infusion the simulated dilution quantiles match the
+figure, and the lower tail after distribution (below zero, from the additive
+residual error) matches too. After distribution, the simulated median and
+upper tail of the dilution, and the urine median and upper tail, are lower
+than in Figure S2. The authors' VPC simulates each horse with its own
+time-varying SBP and haemoglobin recruitment, and the SBP exponent of -4.58
+alone moves k10 from 2.2 times its typical value at 95 mm Hg to 0.64 times
+at 124 mm Hg (the covariate table above); the simulation here holds both covariates at their reference values,
+which removes that source of spread. The random effects are also base-model
+values (see Assumptions), so this check supports them only at the peak.
+
+```{r vpc-check}
+p30 <- vpc_q[vpc_q$time == 30, ]
+stopifnot(
+  # Centre of the distribution: set by the fixed effects, and close to the
+  # typical-value dilution at the end of the infusion.
+  abs(p30$dil_p50 / (at(sim_fig4, 30, "central") / 26202 * 463 / 450) - 1) < 0.15,
+  # Envelope: the 95th percentile at 30 min sits near 0.28 in Figure S2.
+  p30$dil_p95 > 0.2, p30$dil_p95 < 0.36
+)
+```
+
+# NCA of the plasma dilution
+
+The paper reports no NCA, so there is no published table to compare with.
+PKNCA is run on the simulated plasma-dilution profiles of the VPC cohort over
+the 0-240 min sampling window to summarise the peak dilution, its timing and
+the dilution-time area for this regimen.
+
+```{r nca}
+nca_conc <- sim_vpc |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = "20 mL/kg over 30 min") |>
+  dplyr::select(id, time, Cc, treatment)
+nca_dose <- cohort |>
+  dplyr::transmute(id, time = 0, amt = 20 * WT, treatment = "20 mL/kg over 30 min")
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 240, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+# Assumptions and deviations
+
+* **Random effects and residual error are base-model values.** The paper
+  prints no OMEGA or SIGMA for the final model. Table 1's "CV%" column is the
+  relative standard error of each fixed effect (SE / estimate; for example
+  2411 / 26202 = 9.20% for `Vc`), not between-subject variability, although
+  the Data analysis section calls it the latter. The diagonal OMEGA and the
+  two additive residual SDs are the authors' converged base 2-VOFS values,
+  which Code S1 loads as initial estimates for the covariate search. They
+  are wrapped in `fixed()` to mark that they are not final-model estimates.
+  With covariates held at their reference values they reproduce the spread
+  of the authors' final-model VPC (Figure S2) at the end of the infusion and
+  under-predict its upper tail afterwards (see the VPC section).
+* **Power covariate models.** Table 1 and its footnote give power models for
+  both covariates. Code S1, an intermediate step of the covariate search,
+  carries a linear form for the haemoglobin-recruitment effect on k12 with
+  an initial estimate of 0.001; an exponent of 0.71 on a covariate in grams is
+  only meaningful in the power form, and the Discussion states "Simulations
+  used power models for the covariances". The power form is used.
+* **Recruited haemoglobin is a mass in grams.** Table 1 labels the covariate
+  "Hb (g/dL) recruitment"; Methods defines it as a weight of haemoglobin in
+  grams and the centring value 152 is not a plausible blood haemoglobin
+  concentration, so the column is `HGB_RECRUITED_MASS` in g. The power form
+  needs a positive value; the paper does not say how zero or negative
+  recruitment values (horses without splenic contraction) were handled.
+* **Covariate centring values.** SBP is centred at 112.5 mmHg, the mean of all
+  measurements in all horses (Discussion); Code S1 centres at `mean(SAP)`.
+  Recruited haemoglobin is centred at 152 g (Table 1 footnote); Code S1
+  centres the intermediate linear form at the median.
+* **Covariates were time-varying in the fit** (Phoenix `fcovariate`); the
+  simulations here hold them constant at their reference values, as the
+  paper's own simulations did, which is why the paper's curves have small
+  steps that these do not.
+* **Body weight** does not enter the model; it sets only the infused volume
+  (20 mL/kg). The 450 kg body weight of Figures 4 and 5 and Table 2 follows
+  the paper's simulations.
+* **Table 2 labels.** The peripheral expansion column labelled "at 80 min"
+  matches the simulated value at 180 min, and the "Volume increase" column
+  matches the central expansion at 30 min, not the 5/10/15% row labels.
+* **Distribution half-life.** The simulated value is shorter than the
+  paper's 15.0 min; the paper does not state which time point it used as the
+  terminal expansion. The body-fluid half-life and MRT, which depend on all
+  three rate constants, reproduce exactly.
+* **Errata.** No erratum or correction for this article was found in
+  Europe PMC (correction search and the article's citing records, checked
+  2026-12-24).

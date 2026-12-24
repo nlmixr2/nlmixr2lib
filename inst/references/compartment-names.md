@@ -511,7 +511,7 @@ The corresponding derived observation variables are `Cmilk` / `Cmilk_<metab>` an
 - **Type:** compartment
 - **Role:** Urinary-excretion compartment for renally cleared small molecules. Tracks the cumulative excreted amount of the parent drug.
 - **Source aliases:** none.
-- **Example models:** renally cleared small-molecule popPK extractions.
+- **Example models:** renally cleared small-molecule popPK extractions; `Muir_2026_lactatedRingers_horse.R` (volume kinetics: the state is the cumulative urine VOLUME, in mL, of an infused crystalloid, which is the administered substance in that model).
 - **Notes:** Per-metabolite `urine_<metab>` is accepted via the registered metabolite suffixes (e.g., `urine_apap`, `urine_morphine`). For PBPK extractions, the `a_urine` form on the PBPK organ-amount namespace is used instead.
 
 ### dialysate (**canonical dialysate-excretion compartment**)
