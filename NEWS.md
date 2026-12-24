@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Khoei 2026 dolutegravir, iPK, WIHS and MACS cohort models ([doi:10.1111/hiv.70278](https://doi.org/10.1111/hiv.70278)) -- ART-experienced, virally suppressed adults with HIV in the United States.
+- Add Ulldemolins 2026 vancomycin ([doi:10.1186/s13054-026-06226-z](https://doi.org/10.1186/s13054-026-06226-z)) -- critically ill adults receiving continuous renal replacement therapy or sustained low-efficiency dialysis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

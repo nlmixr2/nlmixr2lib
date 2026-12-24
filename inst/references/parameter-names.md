@@ -5436,14 +5436,13 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Example models:** `Campagne_2019_cyclophosphamide_mouse.R`, `Chu_2024_paromomycin.R`.
 - **Notes:** Usually held fixed at the in-vitro equilibrium-dialysis-derived value. The BBB transfer term is `CLin * fu * Cp`. Distinct from `fe` (fraction excreted unchanged in urine, a whole-body mass-balance fraction). When the source reports fu as a *function of concentration* rather than a single number, use the saturable family `fumin` / `fumax` / `cup50` below instead of a scalar `fu`; the derived `model`-block quantity is still named `fu`.
 
-### bpr (**canonical blood:plasma concentration ratio**)
+### logitfu_postfilter, fu_postfilter (**canonical post-filter plasma unbound fraction in an RRT circuit model**)
 - **Type:** paper-named-param
-- **Role:** Blood-to-plasma concentration ratio (unitless, > 0): the equilibrium ratio of whole-blood to plasma drug concentration, a physiologic constant of whole-body PBPK models. Converts between the blood concentrations carried by the arterial / venous compartments and the plasma concentrations the tissue:plasma partition coefficients `lkp_<tissue>` reference, entering each flow-limited distribution term as `Ctissue / (kp_tissue / bpr)`. Metabolite form `bpr_<metab>` (e.g. `bpr_ndmace`). Normally `fixed()` -- measured in vitro or, where no measurement exists, assumed 1.
+- **Role:** Fraction unbound in plasma leaving the haemofilter or dialyser of a renal-replacement circuit, estimated separately from the pre-filter (systemic) `fu`. Converts the algebraic post-filter total concentration into the post-filter unbound concentration: `Cu_postfilter <- fu_postfilter * Cpostfilter`. `logitfu_postfilter` is the logit-scale `ini()` parameter and `fu_postfilter <- expit(logitfu_postfilter)` its bare `model()` counterpart, the same convention as `logitfu` / `fu`.
 - **Source aliases:**
-  - `BP` / `mBP` -- the parent / metabolite symbols in the Wieland 2026 deposited mrgsolve code.
-  - `B:P`, `Rb`, `blood:plasma partitioning` -- common names in the PBPK literature and in Wieland 2026 Supplementary Table S4.
-- **Example models:** `Wieland_2026_acetamiprid_pbpk.R` (`bpr = fixed(1.0)`, `bpr_ndmace = fixed(1.0)`; a blood:plasma ratio of 1 was assumed in the absence of experimental data, and the paper's global sensitivity analysis identifies this parameter as the single most influential input on urinary metabolite exposure; doi:10.1007/s00204-026-04459-z).
-- **Notes:** A mechanistic physiologic constant of a whole-body PBPK model, distinct from the estimated popPK scale factors in the `lratio_<numerator>_<denominator>` family (e.g. `lratio_plasma_central`), which map between assay matrices as a fitted parameter rather than a measured blood:plasma equilibrium. Carried as a bare linear parameter (not log-transformed) because it is a fixed physiologic ratio near 1. Endorsed by the maintainers alongside the Wieland 2026 extraction (response to sidecar q1, 2026-12-24, which names `bpr_ndmace` as a mirrored sub-model parameter).
+  - `fu Cpost`, `fu,post` -- Ulldemolins 2026 Table 2 and Supplement 5 notation.
+- **Example models:** `Ulldemolins_2026_vancomycin.R` (founding example; 0.75 post-filter vs 0.80 pre-filter, both constant with no IIV, logit-normal per Supplement 5).
+- **Notes:** The `postfilter` token is the one the registers already use for the post-filter limb (`circuit_postfilter`, `vpostfilter`, the `Cpostfilter` observable). Distinct from `fu`, which remains the systemic (pre-filter) unbound fraction; a model with a single unbound fraction uses `fu` alone. Distinct from `logitfu_sct` (`Hanberg_2018_meropenem.R`), a tissue-site unbound fraction.
 
 ### fumin, fumax, cup50 (**canonical saturable concentration-dependent unbound fraction**)
 - **Type:** paper-named-param
