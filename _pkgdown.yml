@@ -4156,6 +4156,8 @@ navbar:
         href: articles/Arshad_2020_fluorouracil.html
       - text: "Fluorouracil (Daryani 2016)"
         href: articles/Daryani_2016_fluorouracil.html
+      - text: "Fluorouracil (Seymour 1994)"
+        href: articles/Seymour_1994_fluorouracil.html
       - text: "Fluorouracil (Tan 2026)"
         href: articles/Tan_2026_fluorouracil.html
       - text: "Fluorouracil (Yamada 2025)"
@@ -14220,6 +14222,7 @@ articles:
   - articles/Setiawan_2023_ampicillin_sulbactam
   - articles/Seurat_2020_cetuximab_drugM_tgi
   - articles/Sexton_2024_lanadelumab_qsp
+  - articles/Seymour_1994_fluorouracil
   - articles/Shah_2012_mAb_PBPK
   - articles/Shah_2019_cefotiam
   - articles/Shah_2023_benzylpenicillin
