@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tsai 2026 vancomycin ([doi:10.1111/nep.70239](https://doi.org/10.1111/nep.70239)) -- First Nations Australian adults on intermittent high-flux haemodialysis.
+- Add Pool 2026 horse anti-thymocyte globulin (ATGAM) active and total population PK models ([doi:10.3324/haematol.2025.300002](https://doi.org/10.3324/haematol.2025.300002)) -- treatment-naive adults with immune-mediated aplastic anemia.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
