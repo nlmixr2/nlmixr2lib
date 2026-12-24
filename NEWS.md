@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kavanagh 2026 lithium ([doi:10.1177/02698811251378508](https://doi.org/10.1177/02698811251378508)) -- euthymic adults with bipolar disorder on once-daily lithium carbonate.
+- Add Fukamatsu 2026 warfarin and diphacinone anticoagulant PK/PD QSP ([doi:10.1292/jvms.26-0177](https://doi.org/10.1292/jvms.26-0177)) -- Sprague-Dawley, FGAR-sensitive and FGAR-resistant black rats and the Egyptian rousette bat.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
