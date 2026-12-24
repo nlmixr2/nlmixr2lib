@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Mehrotra 2012 vancomycin ([doi:10.1002/j.1875-9114.2012.01029.x](https://doi.org/10.1002/j.1875-9114.2012.01029.x)) -- preterm and term neonates.
+- Add Mirochnick 2001 dapsone ([doi:10.1067/mcp.2001.115891](https://doi.org/10.1067/mcp.2001.115891)) -- children aged 2 months to 12 years with HIV infection receiving Pneumocystis carinii pneumonia prophylaxis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
