@@ -1,0 +1,373 @@
+---
+title: "Naphthalene dermal + inhalation PBTK (Kim 2007)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Naphthalene dermal + inhalation PBTK (Kim 2007)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kim_2007_naphthalene_pbpk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kim_2007_naphthalene_pbpk"))$description`
+* Article: <https://doi.org/10.1289/ehp.9778>
+
+Kim et al. (2007) built a physiologically based toxicokinetic (PBTK) model to
+decide how much of the naphthalene measured in the end-exhaled breath of U.S.
+Air Force fuel-cell maintenance workers comes in through the skin and how much
+through the lungs. Naphthalene is used as a surrogate for jet-propulsion fuel
+(JP-8) exposure. The model has five perfusion-limited compartments -- the
+stratum corneum, the viable epidermis, a single combined blood pool, fat, and
+all other tissues (Figure 1 of the paper) -- driven by two exogenous exposure
+routes: a breathing-zone air concentration (inhalation) and a dermal dose
+deposited on the skin.
+
+# Model structure
+
+Writing `A*` for amounts and `C*` for concentrations, with the blood pool
+combining arterial and venous blood:
+
+* Inhalation uptake into blood is `QP * CPBZ` (Equation 1), where `QP` is the
+  pulmonary ventilation rate and `CPBZ` the breathing-zone air concentration.
+* Dermal exposure enters the stratum corneum at a constant rate
+  `Kuptake * DERMDOSE` during the exposure window and diffuses to the viable
+  epidermis by Fick's first law, `(Kpv / Psc:ve) * Aexp * CD` (Equations 2-3).
+* The viable epidermis, fat and other tissues exchange with blood at
+  `Q * (CB - Ctissue / Ptissue:blood)` (perfusion-limited).
+* Elimination is by exhalation (pulmonary clearance `QP / Pb:a`) and first-order
+  hepatic metabolism (`QL * EL`, with the extraction ratio
+  `EL = (Vmax/Km) / (Vmax/Km + QL)`; Equations 4-5).
+
+The end-exhaled breath concentration is `Cexhaled = CB / Pb:a`.
+
+Exposure is a square-wave forcing function controlled by the `conc_air`
+(breathing-zone air, ug/m3), `dermdose` (dermal dose per unit area, ug/cm2),
+`exp_start` and `exp_dur` parameters plus `area_exp` (the dermally exposed
+skin area). These are overridden per scenario via `rxSolve(params = )`; there
+are no dose records. The packaged parameters are deterministic typical values
+(Table 1 physiology; Table 2 10-volunteer means for the skin and partition
+parameters); the paper reports no between-subject model and no residual error.
+
+# Population
+
+The skin parameters were optimized against a controlled laboratory study of
+10 volunteers (5 female, 5 male; mean height 174 cm, weight 61 kg, BMI
+21 kg/m^2) who received a 0.5 h JP-8 exposure on a 20 cm^2 volar-forearm patch.
+The breath prediction was evaluated in 53 U.S. Air Force personnel (13 female,
+40 male; median height 175 cm, range 155-193; median weight 77 kg, range
+52-116) with breathing-zone air concentrations of naphthalene (median
+2.4 ug/m^3) over a median 237 min shift, and in three fuel-cell maintenance
+workers (Table 3) representing the 10th, 50th and 90th percentiles of measured
+breath concentration. Demographics are from the paper's Results and Table 3.
+
+The same information is available programmatically via
+`readModelDb("Kim_2007_naphthalene_pbpk")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source location;
+they are collected here for review. Internal units are amounts in ug, volumes in
+L, concentrations in ug/L (= ng/mL) in blood/tissue and ug/m3 in air, flows in
+L/h and time in h.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `pc_blood_air` (Pb:a) | 10.3 | Table 1, measured (Equation 6) |
+| `p_sc_ve` (Psc:ve) | 1.8 | Table 1 (McCarley & Bunge 2001) |
+| `p_ve_blood` (Pve:b) | 2.8 | Table 1 (McCarley & Bunge 2001) |
+| `p_fat_blood` (Pf:b) | 25.6 | Table 2, 10-volunteer mean |
+| `p_other_blood` (Po:b) | 5.2 | Table 2, 10-volunteer mean |
+| `perm_ve` (Kpv) | 3.0e-3 cm/h | Table 2, 10-volunteer mean |
+| `kuptake` (Kuptake) | 0.0313 /h | Table 2, 10-volunteer mean |
+| `clint_liver` (Vmax/Km) | 698 L/h | Table 1 (Willems 2001) |
+| `qc_coef` (QP, QC) | 15 L/h/kg^0.75 | Table 1 (Brown 1997) |
+| `v_blood_coef` (Vb) | 0.072447 | Table 1 footnote a (Davies & Morris 1993) |
+| `fq_fat`, `fq_liver`, `fq_skin` | 0.05, 0.23, 0.05 | Table 1 (reproduce QF 16.4, QL 75.3, QE 0.017 at QC 327) |
+| `ffat` (Vf) | 0.0902 | Table 1 (Vf 5.5 L / 61 kg) |
+| `area_exp` (Aexp) | 20 cm^2 | Table 1 (lab tape-strip patch) |
+| `td` (Td) | 10 um | Table 1 (McCarley & Bunge 2001) |
+| `td_ve` | 950 um | derived so Vve = 1.9e-3 L at Aexp 20 cm^2 (Table 1; footnote b) |
+| Equations 1-5 (ODEs) | n/a | Figure 1 and Equations 1-5 |
+
+# Headline result: median breath concentration
+
+The paper's central inhalation check (Results): for the 53 personnel with a
+median air concentration of 2.4 ug/m^3 held over the median 237 min shift, the
+predicted end-exhaled breath concentration equals the measured median,
+0.5 ug/m^3.
+
+```{r headline}
+mod <- readModelDb("Kim_2007_naphthalene_pbpk")
+
+breath_at_end <- function(mod, conc_air, exp_dur, WT, HT, dermdose = 0,
+                          area_exp = 20) {
+  ev <- as.data.frame(rxode2::et(seq(0, exp_dur, length.out = 400)))
+  ev$WT <- WT
+  ev$HT <- HT
+  s <- rxode2::rxSolve(
+    mod, ev,
+    params = c(conc_air = conc_air, exp_dur = exp_dur,
+               dermdose = dermdose, area_exp = area_exp),
+    returnType = "data.frame"
+  )
+  s$Cexhaled[which.min(abs(s$time - exp_dur))]
+}
+
+headline <- breath_at_end(mod, conc_air = 2.4, exp_dur = 237 / 60, WT = 77, HT = 175)
+cat(sprintf("Predicted median breath: %.3f ug/m3 (paper: 0.5 ug/m3)\n", headline))
+stopifnot(abs(headline - 0.5) < 0.2)
+```
+
+# Replicate Figure 3: three Air Force workers
+
+Figure 3 shows, for the three workers representing the 10th / 50th / 90th
+breath-concentration percentiles, that predicting from the measured
+breathing-zone air concentration (`INHAL1est`) badly overpredicts the breath
+level -- because the workers wore supply-air respirators, so the passive monitor
+did not measure the air they actually breathed -- while predicting from the
+back-calculated adjusted air concentration (`INHAL1adj`) matches the measured
+breath. Inputs are Table 3 (height, weight, `INHAL1est`, duration) and Table 4
+(`INHAL1adj`, measured breath).
+
+```{r figure-3}
+fig3 <- tibble::tribble(
+  ~pct,  ~WT, ~HT, ~dur_min, ~inhal_est, ~inhal_adj, ~measured,
+  "10th", 81, 175, 224,      499,        7.4,        1.7,
+  "50th", 109, 188, 322,     322,        18.8,       4.7,
+  "90th", 73, 168, 260,      3640,       103,        29.4
+)
+
+fig3 <- fig3 |>
+  rowwise() |>
+  mutate(
+    pred_est = breath_at_end(mod, inhal_est, dur_min / 60, WT, HT),
+    pred_adj = breath_at_end(mod, inhal_adj, dur_min / 60, WT, HT)
+  ) |>
+  ungroup()
+
+fig3 |>
+  dplyr::select(pct, measured, pred_adj, pred_est) |>
+  dplyr::rename(
+    "Percentile" = pct,
+    "Measured breath (ug/m3)" = measured,
+    "Predicted from INHAL1adj (ug/m3)" = pred_adj,
+    "Predicted from INHAL1est (ug/m3)" = pred_est
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Replicates Figure 3 of Kim 2007: INHAL1est overpredicts; INHAL1adj matches the measured breath."
+  )
+
+# INHAL1est must grossly overpredict; INHAL1adj must land near the measured
+# breath. Bounds are deliberately loose (the paper's adjusted air
+# concentrations were themselves back-calculated and rounded).
+stopifnot(all(fig3$pred_est > 3 * fig3$measured))
+stopifnot(all(abs(fig3$pred_adj - fig3$measured) / fig3$measured < 0.35))
+```
+
+```{r figure-3-profiles, fig.cap = "End-exhaled breath time course for the three workers under the adjusted inhalation exposure."}
+profiles <- lapply(seq_len(nrow(fig3)), function(i) {
+  r <- fig3[i, ]
+  ev <- as.data.frame(rxode2::et(seq(0, r$dur_min / 60, length.out = 200)))
+  ev$WT <- r$WT
+  ev$HT <- r$HT
+  s <- rxode2::rxSolve(
+    mod, ev,
+    params = c(conc_air = r$inhal_adj, exp_dur = r$dur_min / 60,
+               dermdose = 0, area_exp = 20),
+    returnType = "data.frame"
+  )
+  data.frame(pct = r$pct, time = s$time, breath = s$Cexhaled,
+             measured = r$measured)
+}) |> dplyr::bind_rows()
+
+ggplot(profiles, aes(time, breath, colour = pct)) +
+  geom_line() +
+  geom_hline(aes(yintercept = measured, colour = pct), linetype = 2) +
+  labs(
+    x = "Time (h)", y = "End-exhaled breath naphthalene (ug/m3)",
+    colour = "Percentile",
+    caption = "Solid: predicted (INHAL1adj). Dashed: measured breath (Kim 2007 Table 4)."
+  )
+```
+
+# Replicate Table 4: dermal contribution to breath
+
+Table 4 quantifies how much of the end-exhaled breath naphthalene comes from the
+dermal route. For each worker the area under the dermal-only breath curve
+(`AUCex`, Equation 11) is computed, then the inhalation air concentration that
+would produce the same `AUCex` (`INHAL1pred`) is found; its ratio to the
+adjusted work air concentration (`INHAL1adj`) is the dermal percentage.
+
+For a whole-body field exposure the dermally exposed area is the body surface
+area, not the 20 cm^2 laboratory patch, so `area_exp` is set to the subject's
+surface area (`SURFA = 71.84 * WT^0.45 * HT^0.725`). Inhalation uptake is linear
+in `conc_air`, so `INHAL1pred` follows from one dermal and one inhalation solve.
+
+```{r table-4}
+surfa <- function(WT, HT) 71.84 * WT^0.45 * HT^0.725
+
+aucex_min <- function(mod, params, WT, HT, exp_dur) {
+  ev <- as.data.frame(rxode2::et(seq(0, exp_dur, length.out = 600)))
+  ev$WT <- WT
+  ev$HT <- HT
+  s <- rxode2::rxSolve(mod, ev, params = params, returnType = "data.frame")
+  tmin <- s$time * 60 # AUCex is reported in ug*min/m3
+  sum(diff(tmin) * (head(s$Cexhaled, -1) + tail(s$Cexhaled, -1)) / 2)
+}
+
+tbl4 <- tibble::tribble(
+  ~pct,   ~WT, ~HT, ~dur_min, ~dermdose, ~inhal_adj, ~aucex_paper, ~ratio_paper,
+  "10th", 81, 175, 224,       3.9e-5,    7.4,        1.7,          1,
+  "50th", 109, 188, 322,      5.5e-4,    18.8,       41.7,         4,
+  "90th", 73, 168, 260,       9.2e-3,    103,        521,          11
+)
+
+tbl4 <- tbl4 |>
+  rowwise() |>
+  mutate(
+    A = surfa(WT, HT),
+    dur_h = dur_min / 60,
+    # Dermal-only AUCex (conc_air = 0, whole-body exposed area).
+    aucex = aucex_min(
+      mod,
+      c(conc_air = 0, dermdose = dermdose, exp_dur = dur_h, area_exp = A),
+      WT, HT, dur_h
+    ),
+    # Inhalation AUCex per 1 ug/m3 of air (linear), to invert for INHAL1pred.
+    aucex_per_air = aucex_min(
+      mod,
+      c(conc_air = 1, dermdose = 0, exp_dur = dur_h, area_exp = A),
+      WT, HT, dur_h
+    ),
+    inhal_pred = aucex / aucex_per_air,
+    ratio_pct = 100 * inhal_pred / inhal_adj
+  ) |>
+  ungroup()
+
+tbl4 |>
+  dplyr::select(pct, aucex, aucex_paper, inhal_pred, ratio_pct, ratio_paper) |>
+  dplyr::rename(
+    "Percentile" = pct,
+    "AUCex dermal (ug*min/m3)" = aucex,
+    "AUCex paper" = aucex_paper,
+    "INHAL1pred (ug/m3)" = inhal_pred,
+    "Dermal % (model)" = ratio_pct,
+    "Dermal % (paper)" = ratio_paper
+  ) |>
+  knitr::kable(
+    digits = c(0, 1, 1, 2, 1, 0),
+    caption = "Replicates Table 4 of Kim 2007: dermal AUCex and the dermal contribution to breath."
+  )
+
+# Dermal AUCex reproduces Table 4 within ~15%; the dermal contribution stays
+# in the 1-11% range the paper reports.
+stopifnot(all(abs(tbl4$aucex - tbl4$aucex_paper) / tbl4$aucex_paper < 0.15))
+stopifnot(all(tbl4$ratio_pct > 0.5), all(tbl4$ratio_pct < 15))
+```
+
+# Mass balance
+
+The model carries cumulative inhaled, exhaled and metabolised integrators, so at
+any time the amount inhaled must equal the amount retained in the five tissues
+plus the amount exhaled plus the amount metabolised.
+
+```{r mass-balance}
+ev <- as.data.frame(rxode2::et(seq(0, 12, by = 0.05)))
+ev$WT <- 77
+ev$HT <- 175
+s <- rxode2::rxSolve(
+  mod, ev,
+  params = c(conc_air = 2.4, exp_dur = 237 / 60, dermdose = 0, area_exp = 20),
+  returnType = "data.frame"
+)
+last <- s[nrow(s), ]
+retained <- with(last, a_sc + a_ve + a_blood + a_fat + a_other)
+resid <- last$a_inhaled - (retained + last$a_exhaled + last$a_metab)
+cat(sprintf("Inhaled = %.5g ug; retained + exhaled + metabolised = %.5g ug; residual = %.2e ug\n",
+            last$a_inhaled, retained + last$a_exhaled + last$a_metab, resid))
+stopifnot(abs(resid) < 1e-6 * last$a_inhaled)
+stopifnot(!anyNA(s$Cexhaled))
+```
+
+# Tissue time constants
+
+The Discussion reports that the fat compartment relaxes with an 8.6 h time
+constant and the other-tissue compartment with a 0.9 h time constant. For a
+perfusion-limited compartment the time constant is `V * P / Q`. Reproducing
+these from the packaged parameters confirms the volume, partition and flow
+values together.
+
+```{r time-constants}
+WT <- 61
+qc <- 15 * WT^0.75
+v_fat <- 0.0902 * WT
+q_fat <- 0.05 * qc
+tau_fat <- v_fat * 25.6 / q_fat
+
+v_blood <- 0.072447 * WT^1.007
+v_sc <- 20 * 10 * 1e-4 * 1e-3
+v_ve <- 20 * 950 * 1e-4 * 1e-3
+v_other <- WT - v_blood - v_sc - v_ve - v_fat
+q_skin <- 0.05 * qc * (20 / (71.84 * WT^0.45 * 174^0.725))
+q_other <- qc - q_skin - q_fat
+tau_other <- v_other * 5.2 / q_other
+
+cat(sprintf("Fat time constant  : %.1f h (paper 8.6 h)\n", tau_fat))
+cat(sprintf("Other time constant: %.1f h (paper 0.9 h)\n", tau_other))
+stopifnot(abs(tau_fat - 8.6) < 0.5, abs(tau_other - 0.9) < 0.2)
+```
+
+# Why not PKNCA?
+
+This is a mechanistic PBTK model driven by an environmental-exposure forcing
+function, not a dosed PK study: there are no dose records and no
+absorption-distribution-elimination profile to integrate, so non-compartmental
+analysis does not apply. The validations above (reproduction of the published
+breath predictions and dermal-contribution table, mass balance, and the tissue
+time constants) are the mechanistic-model equivalents.
+
+# Assumptions and deviations
+
+- **Deterministic typical-value model.** The skin permeability and the
+  fat/other partition coefficients were optimized per volunteer (Table 2); the
+  maintainers packaged the 10-volunteer means. The paper reports no
+  between-subject model and no residual error, so the packaged model carries
+  none.
+- **Dermal input units.** Equation 2 writes the stratum-corneum input as
+  `Kuptake * DERMDOSE`. The maintainers read `DERMDOSE` as the per-unit-area
+  dose reported in Table 3 (ug/cm2), so the mass input rate is
+  `Kuptake * DERMDOSE * Aexp`, which matches Equation 9's
+  `Kps * Aexp * CJP-8`. With this reading the dermal `AUCex` reproduces Table 4
+  to within about 5%.
+- **Exposed area is scenario-dependent.** `Aexp` is the dermally exposed skin
+  area: 20 cm^2 for the controlled laboratory patch study (the default), and the
+  whole-body surface area (`SURFA = 71.84 * WT^0.45 * HT^0.725`) for the
+  whole-body field exposures of Table 4. The stratum-corneum and
+  viable-epidermis volumes and the skin blood flow all scale with `Aexp`.
+- **Viable-epidermis volume.** Table 1's printed scaling formula for `Vve`
+  (`VEC * BW - VD`) is garbled in the open-access source; footnote b describes
+  it in prose as the volume of exposed skin below the stratum corneum. The
+  maintainers therefore scale it with the exposed area as
+  `Vve = Aexp * Td_ve`, choosing `Td_ve = 950 um` so that `Vve = 1.9e-3 L` at
+  the 20 cm^2 reference patch (reproducing Table 1) and so the whole-body field
+  scenario is self-consistent.
+- **Fat volume.** Table 1's printed body-fat formula (`ln BMI - 126.2`) is also
+  garbled in the source. The maintainers use the reference fat fraction
+  `Vf / BW = 5.5 / 61 = 0.0902`, which reproduces Table 1 and the Discussion's
+  8.6 h fat time constant.
+- **Regional blood-flow fractions.** Table 1 lists absolute flows at the 61 kg
+  reference. The maintainers carry them as fractions of cardiac output (fat
+  0.05, liver 0.23, skin 0.05) so they scale with body weight; these reproduce
+  the tabulated absolute flows (16.4, 75.3, 0.017 L/h) at 61 kg.
+- **No correction notice** for Kim 2007 (Environ Health Perspect
+  115(6):894-901) was found as of 2026-12-24.

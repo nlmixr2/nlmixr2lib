@@ -6946,6 +6946,8 @@ navbar:
         href: articles/Yang_2024_naloxone_opioid_reversal.html
       - text: "Naltrexone bupropion (Sharma 2018)"
         href: articles/Sharma_2018_naltrexone_bupropion.html
+      - text: "Naphthalene pbpk (Kim 2007)"
+        href: articles/Kim_2007_naphthalene_pbpk.html
       - text: "Naphthoquine (Ali 2022)"
         href: articles/Ali_2022_artemisinin_naphthoquine.html
       - text: "Naproxcinod (Bjornsson 2011)"
@@ -13031,6 +13033,7 @@ articles:
   - articles/Khwarg_2024_donepezil
   - articles/Khwarg_2024_proguanil
   - articles/Kielbasa_2020_galcanezumab
+  - articles/Kim_2007_naphthalene_pbpk
   - articles/Kim_2008_aripiprazole
   - articles/Kim_2015_paroxetine
   - articles/Kim_2015_valsartan
