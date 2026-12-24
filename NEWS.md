@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Nguyen 2025 molnupiravir SARS-CoV-2 viroimmunologic QSP model ([doi:10.1093/infdis/jiaf158](https://doi.org/10.1093/infdis/jiaf158)) -- COVID-19 outpatients in the PANORAMIC trial.
+- Add Christie 2025 thiafentanil one- and two-compartment IV/IM PK ([doi:10.1111/jvp.13507](https://doi.org/10.1111/jvp.13507)) -- adult goats (Capra hircus).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

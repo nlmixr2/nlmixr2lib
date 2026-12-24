@@ -11902,10 +11902,10 @@ navbar:
         href: articles/Navid_2016_theophylline_pbpk.html
       - text: "Theophylline pediatric asthma (elDesoky 1997)"
         href: articles/elDesoky_1997_theophylline_pediatric_asthma.html
-      - text: "Thiacloprid (Raths 2023)"
-        href: articles/Raths_2023_thiacloprid.html
-      - text: "Thiacloprid dead (Raths 2023)"
-        href: articles/Raths_2023_thiacloprid.html
+      - text: "Thiafentanil 1cmt (Christie 2025)"
+        href: articles/Christie_2025_thiafentanil.html
+      - text: "Thiafentanil 2cmt (Christie 2025)"
+        href: articles/Christie_2025_thiafentanil.html
       - text: "Thioguanine (Bayoumy 2025)"
         href: articles/Bayoumy_2025_thioguanine.html
       - text: "Thiotepa (Brooks 2026)"
@@ -14223,6 +14223,7 @@ articles:
   - articles/Choules_2024_vedotin_ddi
   - articles/Chow_2023_riliprubart
   - articles/Choy_2016_T2DM_WHIG
+  - articles/Christie_2025_thiafentanil
   - articles/Chu_2016_vegf165b
   - articles/Chu_2024_allopurinol
   - articles/Chu_2024_paromomycin_miltefosine
