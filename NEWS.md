@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hammer 2008 fenoldopam PK with Emax (MAP) and linear (HR) hemodynamic PK/PD ([doi:10.1186/1471-2253-8-6](https://doi.org/10.1186/1471-2253-8-6)) -- children 3 weeks to 12.75 years undergoing surgery with deliberate controlled hypotension.
+- Add Jin 2009 escitalopram, MEMS-recorded and self-reported dosing-time models ([doi:10.1177/0091270008327538](https://doi.org/10.1177/0091270008327538)) -- adults with major depression.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
