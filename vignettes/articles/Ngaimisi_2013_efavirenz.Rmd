@@ -1,0 +1,293 @@
+---
+title: "CD4 gain on efavirenz-based HAART in Ethiopia and Tanzania (Ngaimisi 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CD4 gain on efavirenz-based HAART in Ethiopia and Tanzania (Ngaimisi 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model}
+mod_fun <- readModelDb("Ngaimisi_2013_efavirenz_cd4")
+mod <- rxode2::rxode2(mod_fun)
+```
+
+* Citation: `r mod$reference`
+* Article: <https://doi.org/10.1371/journal.pone.0067946> (open access, PMC3702506)
+* Description: `r mod$description`
+
+Ngaimisi 2013 is mainly a pharmacogenetic study of efavirenz exposure. Its
+plasma and intracellular efavirenz analyses (Table 4) are hierarchical
+multiple linear regressions of log10 concentration on genotype and country,
+fitted in SPSS. They are statistical regressions, not pharmacometric models,
+and are not packaged. The one nonlinear mixed-effects model in the paper
+(NONMEM 7.2, covariates selected by PsN stepwise covariate modelling) describes
+the absolute CD4+ T-cell count over the first 48 weeks of HAART (Table 5,
+Figure 5); that is the model packaged here.
+
+# Population
+
+The parallel-group prospective cohort enrolled 494 antiretroviral-naive adults
+with HIV and a CD4 count below 200 cells/uL: 285 in Addis Ababa, Ethiopia, and
+209 in Dar es Salaam, Tanzania (September 2007 to June 2010). Everyone started
+efavirenz-based HAART: efavirenz with lamivudine plus zidovudine, stavudine or
+tenofovir, taken at bedtime without food. Table 1 gives, for Ethiopia and
+Tanzania respectively: 72.6% and 66.6% female, median age 34 and 37 years,
+median weight 51 and 56 kg, and median baseline CD4 count 103 and 95
+cells/uL. CD4 counts were measured at weeks 0, 12, 24, 36 and 48. The CD4 model
+was fitted to 492 patients (Table 5).
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Structural form `e0 + emax * t^hill / (t50max^hill + t^hill)` | sigmoid gain in time | Table 5 parameter descriptions (Base, Emax, gamma, T50) |
+| `le0` | log(100.4) cells/uL, BSV fixed 0 | Table 5 'Base' |
+| `lemax` | log(79.7) cells/uL | Table 5 'Emax' |
+| `hill` | 0.2, fixed | Table 5 'gamma' |
+| `lt50max` | log(235) days, BSV fixed 0 | Table 5 'T50' |
+| `e_cd4_abs_emax` | 0.0055 per cell/uL, centred on 98 | Table 5 'EmaxCD40' |
+| `e_region_tanzania_emax` | 0.495 | Table 5 'EmaxSITE' |
+| `e_cd4_abs_hill` | -0.0025 per cell/uL, centred on 98 | Table 5 'gammaCD40' |
+| `etalemax` | log(1 + 0.57^2) = 0.28135 | Table 5 'Emax' BSV 57% |
+| `etahill` | log(1 + 0.93^2) = 0.62322 | Table 5 'gamma' BSV 93% |
+| `addSd` | 74.3 cells/uL | Table 5 'ADD' |
+| Covariate forms `1 + theta * (CD4_ABS - 98)` and `1 + theta * REGION_TANZANIA` | PsN linear forms | Table 5 descriptions ('fractional increase/decrease ... for every difference between baseline CD4 count and median value of 98'; 'fractional increase in Emax for Tanzanian subjects'); Methods (PsN 3.5.3 stepwise covariate modelling) |
+| Median baseline CD4 98 cells/uL | centring value | Table 5 descriptions; Results text |
+
+# Typical-value trajectories
+
+```{r typical}
+grid_t <- seq(0, 336, by = 2)
+typ_ev <- tidyr::expand_grid(
+  REGION_TANZANIA = c(0, 1),
+  CD4_ABS = c(50, 98, 150),
+  time = grid_t
+) |>
+  mutate(id = as.integer(factor(paste(REGION_TANZANIA, CD4_ABS))), evid = 0)
+
+typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), typ_ev,
+  keep = c("REGION_TANZANIA", "CD4_ABS"), returnType = "data.frame"
+) |>
+  mutate(
+    country = ifelse(REGION_TANZANIA == 1, "Tanzania", "Ethiopia"),
+    baseline = paste("Baseline CD4", CD4_ABS, "cells/uL")
+  )
+
+ggplot(typ, aes(time / 7, blood_cd4_tcells, colour = country)) +
+  geom_line() +
+  facet_wrap(~baseline) +
+  labs(
+    x = "Weeks after HAART start", y = "Typical CD4 count (cells/uL)",
+    colour = NULL,
+    caption = "Typical-value predictions of the Table 5 model."
+  ) +
+  theme_bw()
+```
+
+The shape coefficient of 0.2 makes the curve very shallow. About 45% of the
+maximum gain arrives by week 12 and half of it at day 235. The rest accrues
+slowly, consistent with the paper's report that most of the increase came
+between weeks 0 and 12.
+
+## Closed-form checks
+
+The model is algebraic, so the solved typical values can be checked exactly
+against the equation evaluated by hand from the `ini()` values.
+
+```{r closed-form}
+th <- mod$theta
+hand <- function(t, cd4, tz) {
+  emax <- exp(th[["lemax"]]) * (1 + th[["e_cd4_abs_emax"]] * (cd4 - 98)) *
+    (1 + th[["e_region_tanzania_emax"]] * tz)
+  hill <- th[["hill"]] * (1 + th[["e_cd4_abs_hill"]] * (cd4 - 98))
+  exp(th[["le0"]]) + emax * t^hill / (exp(th[["lt50max"]])^hill + t^hill)
+}
+chk <- typ |>
+  mutate(expected = hand(time, CD4_ABS, REGION_TANZANIA))
+stopifnot(max(abs(chk$blood_cd4_tcells - chk$expected)) < 1e-8)
+
+# At t = T50 the gain is exactly half of emax, whatever the shape coefficient.
+at_t50 <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  data.frame(id = 1:2, time = 235, evid = 0, CD4_ABS = 98, REGION_TANZANIA = c(0, 1)),
+  returnType = "data.frame"
+)
+gain_t50 <- at_t50$blood_cd4_tcells - 100.4
+stopifnot(
+  abs(gain_t50[1] - 79.7 / 2) < 1e-8,
+  abs(gain_t50[2] - 79.7 * 1.495 / 2) < 1e-8
+)
+data.frame(
+  country = c("Ethiopia", "Tanzania"),
+  gain_at_T50 = round(gain_t50, 3),
+  half_emax = c(79.7 / 2, 79.7 * 1.495 / 2)
+) |>
+  knitr::kable()
+```
+
+# Simulated cohort against Figure 4
+
+Figure 4 shows the mean (+/- SE) of the square root of the CD4 count by week
+and country. The means of the "All" panel, read from the figure by the
+maintainers, are compared below with a simulated cohort of 200 patients per
+country. The simulated baseline CD4 counts are log-normal around each country's
+Table 1 median and truncated to the inclusion range (below 200 cells/uL).
+
+```{r cohort}
+rxode2::rxSetSeed(20130707)
+n_arm <- 200
+weeks <- c(0, 12, 24, 36, 48)
+make_arm <- function(tz, median_cd4, id_offset) {
+  cd4 <- pmin(pmax(rlnorm(n_arm, log(median_cd4), 0.6), 5), 199)
+  tidyr::expand_grid(i = seq_len(n_arm), week = weeks) |>
+    transmute(
+      id = i + id_offset, time = week * 7, evid = 0,
+      CD4_ABS = cd4[i], REGION_TANZANIA = tz
+    )
+}
+cohort_ev <- bind_rows(make_arm(0, 103, 0), make_arm(1, 95, n_arm))
+
+sim <- rxode2::rxSolve(
+  mod, cohort_ev,
+  keep = c("REGION_TANZANIA", "CD4_ABS"), returnType = "data.frame"
+) |>
+  mutate(country = ifelse(REGION_TANZANIA == 1, "Tanzania", "Ethiopia"))
+
+sim_summary <- sim |>
+  group_by(country, week = time / 7) |>
+  summarise(
+    sim_mean_sqrt_ipred = mean(sqrt(blood_cd4_tcells)),
+    sim_mean_ipred = mean(blood_cd4_tcells),
+    .groups = "drop"
+  )
+
+fig4 <- tibble::tribble(
+  ~country, ~week, ~fig4_mean_sqrt,
+  "Ethiopia", 0, 9.9,
+  "Ethiopia", 12, 13.2,
+  "Ethiopia", 24, 13.5,
+  "Ethiopia", 48, 14.15,
+  "Tanzania", 0, 9.1,
+  "Tanzania", 12, 14.15,
+  "Tanzania", 24, 14.65,
+  "Tanzania", 36, 15.75,
+  "Tanzania", 48, 15.85
+)
+
+cmp <- left_join(sim_summary, fig4, by = c("country", "week"))
+cmp |>
+  mutate(across(where(is.numeric), \(x) round(x, 2))) |>
+  dplyr::rename(
+    Country = country, Week = week,
+    "Simulated mean sqrt(CD4)" = sim_mean_sqrt_ipred,
+    "Simulated mean CD4 (cells/uL)" = sim_mean_ipred,
+    "Figure 4 mean sqrt(CD4)" = fig4_mean_sqrt
+  ) |>
+  knitr::kable()
+```
+
+```{r fig4-plot}
+ggplot() +
+  geom_line(data = sim_summary, aes(week, sim_mean_sqrt_ipred, colour = country)) +
+  geom_point(data = fig4, aes(week, fig4_mean_sqrt, colour = country), shape = 1, size = 2.5) +
+  labs(
+    x = "Weeks after HAART start", y = "Mean square root of CD4 count",
+    colour = NULL,
+    caption = paste(
+      "Lines: simulated individual predictions, 200 patients per country.",
+      "Open circles: Figure 4 (All panel) of Ngaimisi 2013."
+    )
+  ) +
+  coord_cartesian(ylim = c(8, 18)) +
+  theme_bw()
+```
+
+The simulation reproduces the shape of Figure 4: a jump by week 12, a slow
+rise afterwards, and a larger gain in Tanzanian patients. It does not
+reproduce the size of the gain. With the Table 5 estimates the simulated mean
+count at week 48 is about 150 cells/uL in Ethiopian and 175 cells/uL in
+Tanzanian patients. The observed means implied by Figure 4 are at least 200
+and 250 cells/uL. The model therefore predicts roughly half of the observed
+mean gain. The typical-value predictions also stay below about 200 cells/uL
+for every baseline count in the inclusion range, while the population
+predictions plotted in Figure 5 reach about 300 cells/uL. The values are
+reproduced as published and are not tuned; see Assumptions and deviations.
+
+The between-country contrast is set by the model structure and is checked on
+the centre of the simulated distribution:
+
+```{r contrast}
+gain48 <- sim |>
+  filter(time == 336) |>
+  mutate(gain = blood_cd4_tcells - 100.4) |>
+  group_by(country) |>
+  summarise(median_gain = median(gain), .groups = "drop")
+ratio <- gain48$median_gain[gain48$country == "Tanzania"] /
+  gain48$median_gain[gain48$country == "Ethiopia"]
+# Typical ratio is 1.495 at equal baseline CD4. The baseline distributions
+# differ slightly and the IIV is large, so only the centre is checked.
+stopifnot(ratio > 1.2, ratio < 1.9)
+knitr::kable(gain48, digits = 1)
+```
+
+# Validation approach
+
+This is a disease-progression model with no drug-exposure term and no dosing
+records, so non-compartmental analysis does not apply. The checks above
+replace it: exact closed-form agreement of the solved typical values, the
+half-maximum identity at T50, the between-country contrast, and the comparison
+with the observed means of Figure 4.
+
+# Assumptions and deviations
+
+* **IIV scale.** Table 5 gives the between-subject variability as a
+  percentage (57% on Emax, 93% on gamma) without saying whether it is a
+  coefficient of variation or 100 times the standard deviation of the random
+  effect. It is converted as `omega^2 = log(1 + CV^2)`, giving 0.28135 and
+  0.62322. Under the other reading the variances would be 0.3249 and 0.8649.
+  Exponential random effects are assumed on both parameters because both are
+  positive.
+* **Base and T50 have no random effect.** Table 5 fixes their BSV to 0, so
+  every patient starts at the typical baseline of 100.4 cells/uL whatever
+  their observed baseline count. The observed baseline enters only through
+  the covariate effects on Emax and gamma. Figure 5 shows the same
+  behaviour: all baseline population and individual predictions sit at 100.
+* **Covariate forms.** Table 5 describes the effects as fractional changes
+  per unit difference from the median baseline CD4 of 98 and as a fractional
+  increase for Tanzanian patients. This matches the PsN linear
+  parameterisation: `(1 + theta * (CD4_ABS - 98))` and
+  `(1 + theta * REGION_TANZANIA)`. Ethiopia is the reference country.
+* **Units.** Table 5 labels counts as "Count/mL". Table 1 reports the same
+  counts in cells/uL, which is the clinical unit and the one used here. Time
+  is in days, as for T50.
+* **Under-prediction of Figure 4.** As shown above, the published estimates
+  give about half of the observed mean CD4 gain, and lower population
+  predictions than the range plotted in Figure 5. The maintainers checked
+  two other readings: an exponential covariate form, and time in hours
+  against a T50 in days. Even combined, they raise the simulated week-48
+  means only to about 170 (Ethiopia) and 210 (Tanzania) cells/uL, still
+  short of Figure 4. The paper gives
+  no model code or equation beyond Table 5. The estimates are kept as
+  published.
+* **Simulated baseline counts.** The paper gives only medians of the
+  baseline CD4 count. The simulated cohort draws log-normal values (log-scale
+  SD 0.6) around the Table 1 country medians, truncated to 5-199 cells/uL.
+* **Efavirenz exposure and genotype** do not enter the CD4 model. The paper's
+  regression of CD4 gain on intracellular efavirenz (Table 4, models 7-9) and
+  its plasma and intracellular efavirenz regressions (Table 4, models 1, 2, 5
+  and 6) are linear regressions and are not packaged.
+* **Errata.** No erratum or correction for this article was found in Europe
+  PMC as of 2026-12-24.

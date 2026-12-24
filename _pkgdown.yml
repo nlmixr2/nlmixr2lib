@@ -3308,6 +3308,8 @@ navbar:
         href: articles/Vucicevic_2025_efavirenz.html
       - text: "Efavirenz (Vujkovic 2018)"
         href: articles/Vujkovic_2018_efavirenz.html
+      - text: "Efavirenz cd4 (Ngaimisi 2013)"
+        href: articles/Ngaimisi_2013_efavirenz.html
       - text: "Efavirenz human (Srinivas 2019)"
         href: articles/Srinivas_2019_efavirenz.html
       - text: "Efavirenz invitro (Almond 2016)"
@@ -13741,6 +13743,7 @@ articles:
   - articles/Netterberg_2018_breast_cancer_FN
   - articles/Netterberg_2019_atezolizumab
   - articles/Ng_2018_exendin939
+  - articles/Ngaimisi_2013_efavirenz
   - articles/Ngamprasertwong_2016_propofol_sheep
   - articles/Ngara_2020_atazanavir_ritonavir_hair
   - articles/Ngo_2020_HL2351
