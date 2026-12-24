@@ -3188,6 +3188,10 @@ navbar:
         href: articles/Kapitanov_2025_dupilumab.html
       - text: "Durlobactam (Abouelhassan 2025)"
         href: articles/Abouelhassan_2025_sulbactam_durlobactam_crrt.html
+      - text: "Durlobactam hfs pk (Singh 2026)"
+        href: articles/Singh_2026_sulbactam_durlobactam.html
+      - text: "Durlobactam hfs tmic (Singh 2026)"
+        href: articles/Singh_2026_sulbactam_durlobactam.html
       - text: "Durvalumab (Abegesah 2025)"
         href: articles/Abegesah_2025_durvalumab.html
       - text: "Durvalumab (Ogasawara 2020)"
@@ -9636,6 +9640,10 @@ navbar:
         href: articles/Larson_2026_sulbactam_durlobactam_pediatric.html
       - text: "Sulbactam durlobactam pediatric allometry crcl (Larson 2026)"
         href: articles/Larson_2026_sulbactam_durlobactam_pediatric.html
+      - text: "Sulbactam hfs pk (Singh 2026)"
+        href: articles/Singh_2026_sulbactam_durlobactam.html
+      - text: "Sulbactam hfs tmic (Singh 2026)"
+        href: articles/Singh_2026_sulbactam_durlobactam.html
       - text: "Sulbactam human (Abouelhassan 2024)"
         href: articles/Abouelhassan_2024_sulbactam_elf_pneumonia.html
       - text: "Sulbactam mouse (Abouelhassan 2024)"
@@ -14304,6 +14312,7 @@ articles:
   - articles/Singh_2020_cart_multiscale
   - articles/Singh_2021_idecabtageneVicleucel
   - articles/Singh_2025_donidalorsen
+  - articles/Singh_2026_sulbactam_durlobactam
   - articles/Singkham_2022_rivaroxaban
   - articles/Singley_2026_gepotidacin
   - articles/Singu_2024_gentamicin

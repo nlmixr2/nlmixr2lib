@@ -1,0 +1,431 @@
+---
+title: "Sulbactam-durlobactam for Mycobacterium abscessus lung disease (Singh 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sulbactam-durlobactam for Mycobacterium abscessus lung disease (Singh 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Singh 2026 studied the fixed combination sulbactam-durlobactam (1:1), with and
+without ceftriaxone, against *Mycobacterium abscessus* (MAB) in a hollow fiber
+system model (HFS-MAB), then ran Monte Carlo experiments to choose clinical
+doses by renal function. The paper contributes four models to nlmixr2lib, all
+fitted to the reference strain ATCC 19977 (sulbactam-durlobactam MIC 4 mg/L):
+
+* `Singh_2026_sulbactam_hfs_tmic` and `Singh_2026_durlobactam_hfs_tmic`: the
+  hollow-fiber exposure-response fits. For each sampling day (1, 2, 3, 4, 7, 10,
+  14) there is an inhibitory sigmoid Emax curve of total burden (log10 CFU/mL)
+  against the drug's %T>MIC (Table 1), fitted independently for the sulbactam
+  and the durlobactam component of the combination.
+* `Singh_2026_sulbactam_hfs_pk` and `Singh_2026_durlobactam_hfs_pk`: the
+  one-compartment PK fits to the drug concentrations measured in the HFS-MAB
+  central compartment (Supplementary Results), which were used to compute the
+  exposure indices that drive the exposure-response fits.
+
+The Monte Carlo experiments for clinical dose selection (Figures 4, 5 and S4)
+used the published two-compartment clinical population PK of Cammarata et al.
+(packaged as `Cammarata_2024_sulbactam_durlobactam`), not the HFS-unit PK
+fits; a light cross-check against that model is given at the end. The bacterial
+growth-and-kill ODE of Table 3 (time-to-extinction) is **not** packaged; see
+Assumptions and deviations for why.
+
+* Citation: `r rxode2::rxode2(readModelDb("Singh_2026_sulbactam_hfs_tmic"))$reference`
+* Article: <https://doi.org/10.1128/aac.01437-25> (open access, PMC13148024)
+
+```{r load-models}
+mod_sbt_pd <- readModelDb("Singh_2026_sulbactam_hfs_tmic")
+mod_dur_pd <- readModelDb("Singh_2026_durlobactam_hfs_tmic")
+mod_sbt_pk <- readModelDb("Singh_2026_sulbactam_hfs_pk")
+mod_dur_pk <- readModelDb("Singh_2026_durlobactam_hfs_pk")
+```
+
+# Population
+
+**Hollow fiber system.** One HFS-MAB unit per dose was inoculated with the
+reference strain ATCC 19977 (sulbactam-durlobactam MIC 4 mg/L). Sulbactam-
+durlobactam (the commercial 1:1 combination) was infused over 3 h to mimic the
+intrapulmonary PK of human-equivalent doses in a dose-fractionation design (0,
+3G q24h, 1.5G q12h, 1G q8h, 4.5G q24h, 3G q12h, 1.5G q8h, 6G q24h, 3G q12h, 2G
+q8h, 3G q8h). The central compartment was sampled for drug concentration pre-
+dose and at 3, 5, 8, 11, 16, 19 and 23.5 h; the peripheral compartment was
+sampled for bacterial burden on days 0, 1, 2, 3, 4, 7, 10 and 14. The day-0
+burden (B0) was 4.88 log10 CFU/mL, and non-treated controls grew to 8.46 log10
+CFU/mL by day 14.
+
+**Clinical dose selection (not packaged here).** Monte Carlo experiments
+simulated 480,000 virtual subjects per drug across four creatinine-clearance
+categories, using the Cammarata et al. clinical population PK. The target
+exposures were a sulbactam %T>MIC of about 50% and a durlobactam %T>MIC of
+about 10.5%.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Structure (HFS PD) | per-day inhibitory sigmoid Emax of burden vs %T>MIC | Methods, "Mathematical modeling"; Table 1 |
+| Burden equation | log_cfu = Econ - Emax X^H / (X^H + EC50^H) | Methods, "Mathematical modeling" (inhibitory sigmoid Emax) |
+| `le0_d*`, `lemax_d*`, `lhill_d*`, `lec50_d*` (sulbactam) | per day | Table 1, sulbactam |
+| `le0_d*`, `lemax_d*`, `lhill_d*`, `lec50_d*` (durlobactam) | per day | Table 1, durlobactam |
+| Exposure index | `FTMIC_SULBACTAM` / `FTMIC_DURLOBACTAM` (%T>MIC) | Results; Table 1; Table S3 (PK/PD driver) |
+| Strain MIC (threshold) | 4 mg/L | Results, "MICs"; Supplementary Results |
+| Residual SD (HFS PD) | 0 (fixed) | Table 1 reports r2 only |
+| Structure (HFS PK) | 1-compartment, IV infusion, linear elimination | Supplementary Results, "Exposure-response HFS-MAB PKs" |
+| `lcl` (sulbactam) | 6.93e-3 L/h | Supplementary Results |
+| `lvc` (sulbactam) | 47.19e-3 L | Supplementary Results |
+| `lcl` (durlobactam) | 6.56e-3 L/h | Supplementary Results |
+| `lvc` (durlobactam) | 47.71e-3 L | Supplementary Results |
+| Residual SD (HFS PK) | 0 (fixed) | Supplementary Results reports CL and V only |
+
+# Hollow fiber exposure-response
+
+## Table 1 internal consistency
+
+The EC80 of a sigmoid Emax curve is EC50 x 4^(1/H), where the fraction of Emax
+reached is EC80^H / (EC80^H + EC50^H) = 0.8. Singh 2026 Table 1 prints an EC80
+("target exposure") alongside each day's EC50 and H. Evaluating each packaged
+model at its printed EC80 must reproduce exactly 0.8 of Emax, for all 7 sulbactam
+and all 7 durlobactam day fits, up to the two-decimal rounding of the printed
+EC80. This is a known-answer check of every structural parameter.
+
+```{r hfs-ec80}
+# The HFS PD models have no between-unit variability, so rxode2's notice about a
+# multi-subject solve without omega carries no information here.
+solve_pd <- function(mod, events) {
+  withCallingHandlers(
+    rxode2::rxSolve(mod, events = events, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("omega", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+}
+
+days <- c(1, 2, 3, 4, 7, 10, 14)
+sbt_ec80 <- c(86.24, 15.98, 46.24, 40.52, 47.48, 52.79, 70.12)
+dur_ec80 <- c(6.58, 6.28, 7.04, 33.16, 7.23, 6.91, 6.31)
+
+check_ec80 <- function(mod, cov_name, ec80) {
+  ev <- data.frame(
+    id = seq_along(days), time = days, evid = 0L, cmt = NA_integer_, dvid = 1L
+  )
+  ev[[cov_name]] <- ec80
+  sim <- solve_pd(mod, ev)
+  data.frame(
+    day = days,
+    ec80_printed = ec80,
+    ec80_from_ec50 = sim$ec50 * 4^(1 / sim$hill),
+    fraction_of_emax = (sim$e0 - sim$log_cfu) / sim$emax
+  )
+}
+
+sbt_chk <- check_ec80(mod_sbt_pd, "FTMIC_SULBACTAM", sbt_ec80)
+dur_chk <- check_ec80(mod_dur_pd, "FTMIC_DURLOBACTAM", dur_ec80)
+
+bind_rows(
+  mutate(sbt_chk, drug = "Sulbactam"),
+  mutate(dur_chk, drug = "Durlobactam")
+) |>
+  select(drug, day, ec80_printed, ec80_from_ec50, fraction_of_emax) |>
+  dplyr::rename(
+    "Drug" = drug, "Day" = day, "EC80, Table 1" = ec80_printed,
+    "EC50 x 4^(1/H)" = ec80_from_ec50, "Fraction of Emax at printed EC80" = fraction_of_emax
+  ) |>
+  knitr::kable(digits = 3, caption = "Table 1 EC80 consistency for both drugs (all 14 day fits).")
+
+stopifnot(
+  all(abs(sbt_chk$fraction_of_emax - 0.8) < 0.02),
+  all(abs(dur_chk$fraction_of_emax - 0.8) < 0.02)
+)
+```
+
+The mean target exposure (EC80 averaged over the 7 days) matches the paper: the
+durlobactam mean is 10.5% to the two decimals the paper reports (Table 1 EC80
+values give 10.50), and the sulbactam mean is about 50% (the abstract: "~50%").
+
+```{r hfs-mean-target}
+mean_targets <- c(
+  sulbactam_mean_ec80 = mean(sbt_ec80),
+  durlobactam_mean_ec80 = mean(dur_ec80)
+)
+round(mean_targets, 2)
+# Durlobactam mean EC80 reproduces the paper's 10.5% target tightly; the
+# sulbactam mean is close to the paper's rounded "~50%".
+stopifnot(
+  abs(mean_targets[["durlobactam_mean_ec80"]] - 10.5) < 0.1,
+  abs(mean_targets[["sulbactam_mean_ec80"]] - 50) < 3
+)
+```
+
+## Replicating Figures 2B and 2C
+
+Figure 2B plots total burden against sulbactam %T>MIC by sampling day; Figure
+2C does the same for durlobactam. The steep portion of the durlobactam curves
+lies between 0 and 10% exposure, which the much lower durlobactam EC50 values
+(Table 1) produce.
+
+```{r hfs-curves}
+x_grid <- seq(0, 100, by = 1)
+curve_one <- function(mod, cov_name, drug) {
+  ev <- expand.grid(x = x_grid, day = days) |>
+    mutate(id = seq_len(n()), time = day, evid = 0L, cmt = NA_integer_, dvid = 1L)
+  ev[[cov_name]] <- ev$x
+  sim <- solve_pd(mod, ev |> select(-x, -day))
+  tibble(x = ev$x, day = factor(ev$day, levels = days), log_cfu = sim$log_cfu, drug = drug)
+}
+curves <- bind_rows(
+  curve_one(mod_sbt_pd, "FTMIC_SULBACTAM", "Sulbactam"),
+  curve_one(mod_dur_pd, "FTMIC_DURLOBACTAM", "Durlobactam")
+)
+```
+
+```{r fig2bc, fig.cap = "Replicates Figures 2B (sulbactam) and 2C (durlobactam) of Singh 2026: total M. abscessus burden versus %T>MIC by sampling day (Table 1 parameters). Dotted line: B0 = 4.88 log10 CFU/mL."}
+ggplot(curves, aes(x, log_cfu, colour = day)) +
+  geom_line() +
+  geom_hline(yintercept = 4.88, linetype = "dotted") +
+  facet_wrap(~drug) +
+  coord_cartesian(ylim = c(0, 9)) +
+  labs(x = "%T>MIC", y = "log10 CFU/mL", colour = "Day")
+```
+
+The curves start at each day's non-treated control burden (Econ, rising from
+about 5 on day 1 to about 8.5 on day 14) and fall by up to Emax at saturating
+exposure, matching the published panels.
+
+# Hollow fiber PK
+
+The HFS-unit PK fits are one-compartment IV models. Their half-lives follow
+from CL and V (t1/2 = ln(2) * V / CL) and reproduce the implied half-lives of
+about 4.7 h (sulbactam) and 5.0 h (durlobactam).
+
+```{r pk-halflife}
+th_sbt <- rxode2::rxode2(mod_sbt_pk)$theta
+th_dur <- rxode2::rxode2(mod_dur_pk)$theta
+hl <- function(th) log(2) * exp(th[["lvc"]]) / exp(th[["lcl"]])
+halflives <- c(sulbactam = hl(th_sbt), durlobactam = hl(th_dur))
+round(halflives, 3)
+stopifnot(
+  abs(halflives[["sulbactam"]] - 4.72) < 0.02,
+  abs(halflives[["durlobactam"]] - 5.04) < 0.02
+)
+```
+
+## Simulation and closed-form check
+
+A single 3 h intravenous infusion into the HFS central compartment, observed
+densely. Because the models are deterministic (no residual error), one solve
+per drug suffices. The whole-profile AUC of a linear IV model equals dose / CL,
+which gives a tight closed-form check.
+
+```{r pk-sim}
+amt_mg <- 100
+obs_times <- seq(0, 48, by = 0.25)
+pk_ev <- rxode2::et(amt = amt_mg, dur = 3, cmt = "central") |>
+  rxode2::et(obs_times, cmt = "central") |>
+  as.data.frame()
+sbt_sim <- rxode2::rxSolve(mod_sbt_pk, pk_ev, returnType = "data.frame") |>
+  mutate(drug = "Sulbactam")
+dur_sim <- rxode2::rxSolve(mod_dur_pk, pk_ev, returnType = "data.frame") |>
+  mutate(drug = "Durlobactam")
+pk_sim <- bind_rows(sbt_sim, dur_sim)
+
+auc_trap <- function(d) sum(diff(d$time) * (head(d$Cc, -1) + tail(d$Cc, -1)) / 2)
+auc_chk <- c(
+  sulbactam = auc_trap(sbt_sim) / (amt_mg / exp(th_sbt[["lcl"]])),
+  durlobactam = auc_trap(dur_sim) / (amt_mg / exp(th_dur[["lcl"]]))
+)
+round(auc_chk, 4)
+# The 48 h window captures essentially all of AUCinf (10 half-lives), so the
+# trapezoidal AUC is within a fraction of a percent of dose / CL.
+stopifnot(all(abs(auc_chk - 1) < 0.01))
+```
+
+```{r pk-profile, fig.cap = "Simulated HFS central-compartment concentrations after a single 3 h infusion (qualitative reproduction of the concentration-time decline in Supplementary Figures S1 and S2; the observed points are not tabulated in the source)."}
+pk_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  ggplot(aes(time, Cc, colour = drug)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "HFS central concentration (mg/L)", colour = NULL)
+```
+
+## NCA with PKNCA
+
+```{r pk-nca}
+nca_conc <- pk_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  mutate(id = 1L) |>
+  select(id, time, Cc, drug)
+dose_time <- pk_ev$time[pk_ev$evid != 0][1]
+nca_dose <- tidyr::expand_grid(
+  drug = c("Sulbactam", "Durlobactam"),
+  id = 1L, time = dose_time, amt = amt_mg
+)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | drug + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | drug + id)
+intervals <- data.frame(
+  start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+  aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_res$result) |>
+  select(drug, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+nca_tab |>
+  select(drug, cmax, tmax, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Drug" = drug, "Cmax (mg/L)" = cmax, "Tmax (h)" = tmax,
+    "AUCinf (mg*h/L)" = aucinf.obs, "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 3, caption = "Single-dose NCA of the HFS PK fits (simulated 100 mg, 3 h infusion).")
+
+# The NCA half-life must match the analytic ln(2) * V / CL to within a percent.
+nca_hl <- setNames(nca_tab$half.life, nca_tab$drug)
+stopifnot(
+  abs(nca_hl[["Sulbactam"]] / halflives[["sulbactam"]] - 1) < 0.01,
+  abs(nca_hl[["Durlobactam"]] / halflives[["durlobactam"]] - 1) < 0.01
+)
+```
+
+# Monte Carlo cross-check against the clinical PK (Figures 4 and 5)
+
+The paper's probability-of-target-attainment (PTA) analysis drove sulbactam
+epithelial-lining-fluid (ELF) exposure through the Cammarata et al. clinical
+population PK and asked what fraction of subjects reached the 50% sulbactam
+%T>MIC target at each MIC. A full reproduction needs the 480,000-subject
+Monte Carlo design and the clinical MIC distribution, neither of which is
+packaged. As an orientation check we simulate a modest cohort of 200 virtual
+subjects at the recommended normal-renal-function dose (sulbactam 2G q8h,
+3 h infusion; Table S6, inpatient) and compute each subject's sulbactam ELF
+%T>MIC in the last dosing interval at a low MIC, then compare the PTA to the
+paper's Figure 4A, which shows q8h dosing achieving a high sulbactam PTA at the
+MIC of 2 mg/L under normal renal function.
+
+```{r mce-crosscheck}
+mod_clin <- readModelDb("Cammarata_2024_sulbactam_durlobactam")
+
+n_sub <- 200
+mic <- 2
+rxode2::rxSetSeed(20261224)
+
+# Sulbactam 2000 mg q8h as a 3 h infusion (rate = amt / 3) into the sulbactam
+# central compartment, run to steady state, with a dense observation grid over
+# the last interval (64-72 h). The Cammarata model carries four residual-error
+# channels, so observation rows take cmt = "central" with dvid = 1 and rxode2
+# returns every algebraic observable (including the sulbactam ELF concentration
+# Celf_sbt) as a column. Reference covariates: normal renal function (CRCL 100),
+# 75 kg, no disease flags, Phase 1 error, no renal replacement therapy.
+dose_times_mce <- seq(0, 64, by = 8)
+obs_times_mce <- seq(64, 72, by = 0.2)
+mk_subject <- function(i) {
+  doses <- data.frame(
+    id = i, time = dose_times_mce, evid = 1L, amt = 2000, rate = 2000 / 3,
+    cmt = "central_sbt", dvid = NA_integer_
+  )
+  obs <- data.frame(
+    id = i, time = obs_times_mce, evid = 0L, amt = NA_real_, rate = NA_real_,
+    cmt = "central", dvid = 1L
+  )
+  bind_rows(doses, obs)
+}
+mce_events <- bind_rows(lapply(seq_len(n_sub), mk_subject)) |>
+  mutate(
+    CRCL = 100, WT = 75, DIS_HABP = 0, DIS_VABP = 0, DIS_CUTI = 0,
+    DIS_BACTEREMIA = 0, DIS_AP = 0, RRT_HEMODIAL_ACTIVE = 0,
+    REGION_EASTASIA = 0, RENALIMP_SEV = 0,
+    STUDY_SULDUR_PHASE2 = 0, STUDY_SULDUR_PHASE3 = 0
+  ) |>
+  arrange(id, time, desc(evid))
+
+mce_sim <- rxode2::rxSolve(
+  mod_clin, mce_events,
+  returnType = "data.frame", addlKeepsCov = FALSE
+)
+
+# Per-subject %T>MIC in the last 8 h interval from the structural sulbactam ELF
+# prediction (between-subject variability, no residual measurement error).
+ftmic <- mce_sim |>
+  dplyr::filter(!is.na(Celf_sbt), time >= 64) |>
+  group_by(id) |>
+  summarise(ft = 100 * mean(Celf_sbt > mic), .groups = "drop")
+pta_50 <- 100 * mean(ftmic$ft >= 50)
+c(median_ftmic = median(ftmic$ft), PTA_at_50pct_target = pta_50)
+```
+
+At MIC 2 mg/L under normal renal function, sulbactam 2G q8h attains the 50%
+%T>MIC target in a high proportion of the simulated cohort, consistent with
+Figure 4A (and with Table S6 selecting 2G q8h as the normal-renal inpatient
+dose). This is a qualitative cross-check of direction and magnitude, not a
+reproduction of the published PTA value, which used a much larger cohort and
+the full clinical MIC distribution.
+
+```{r mce-plot, fig.cap = "Distribution of simulated sulbactam ELF %T>MIC (MIC 2 mg/L) in 200 virtual subjects at 2G q8h, normal renal function. Dashed line: the 50% target exposure."}
+ggplot(ftmic, aes(ft)) +
+  geom_histogram(binwidth = 5, boundary = 0, fill = "grey70", colour = "white") +
+  geom_vline(xintercept = 50, linetype = "dashed") +
+  labs(x = "Sulbactam ELF %T>MIC", y = "Virtual subjects")
+```
+
+# Assumptions and deviations
+
+* **Table 3 bacterial growth-and-kill ODE is not packaged.** Singh 2026 Table 3
+  tabulates (B0, r, Kmax, gamma) for a system of ODEs used to compute the
+  time-to-extinction (Figures 3C and 3D), but neither the main text nor the
+  supplement prints the ODE equation(s) or the hollow-fiber-to-patient
+  transformation that the model inherits from its references (Deshpande 2024 and
+  Magombedze 2018). Substituting the Table 3 parameters into the plausible
+  logistic growth-and-kill form of the cited Deshpande 2024 model reproduces
+  neither Figure 3A (the HFS 0-14 day kill) nor Figures 3C/3D (the patient
+  0-52 week extinction): an untreated-control growth rate of r = 0.15 on linear
+  CFU grows far too slowly against Figure 3A, and the combination kill rates
+  reach extinction tens of times faster than the ~27-44 week times the figures
+  show. Because no form that is actually printed reproduces the paper's own
+  figures, the model is withheld pending the missing equation. The maintainers
+  have queued Magombedze 2018 (Clin Infect Dis 2018;67:S349-S358) for
+  acquisition so the Table 3 model can be added with a form that passes its own
+  figure gate.
+* **SDCEM time-to-extinction misprint.** Table 3 lists the SDCEM "time to
+  extinction in 95% of subjects" as "37.8 (95% CI: 37.39-38.21)", which is the
+  *mean* time-to-extinction quoted for SDCEM in the Results text, pasted into
+  the 95%-of-subjects column (every other row in that column is a single value
+  with a wide interval, e.g. SDCEO "33.75 (23.55-37.5)"). This does not affect
+  any packaged model but is noted for provenance.
+* **Exposure carried as %T>MIC.** The PD models take the drug's %T>MIC directly
+  (`FTMIC_SULBACTAM` / `FTMIC_DURLOBACTAM`, on the 0-100 percent scale), the
+  index Singh 2026 identified as the PK/PD driver (Table S3). The threshold is
+  the ATCC 19977 sulbactam-durlobactam MIC of 4 mg/L; it is recorded in the
+  covariate metadata rather than as a model parameter because the index is
+  already formed relative to the MIC and has no ratio to split.
+* **PD models are defined only at the sampling days.** Each sampling day was
+  fitted independently; the packaged model picks the day's parameter set from
+  the simulation time (cut points at 1.5, 2.5, 3.5, 5.5, 8.5 and 12 days), so
+  values between sampling days are a step function, not an interpolation.
+* **No residual error.** Table 1 reports r2 only (0.63-0.93) and the
+  Supplementary Results PK fits report point estimates only, so all residual
+  SDs are fixed at 0 and the models are for typical-value simulation. The PD
+  models have no PK component and no dosing events; exposure enters only as the
+  covariate.
+* **HFS PK is apparatus-scale.** The HFS central-compartment volumes (about
+  47-48 mL) and clearances are specific to the hollow-fiber unit, not clinical
+  disposition parameters. The PK values are reported in the supplement in
+  scientific notation ("6.93 x10-3 L/h"); they were verified by hand against
+  Supplementary Results.
+* **Monte Carlo cross-check is illustrative.** The Figures 4/5/S4 reproduction
+  uses the clinical PK model `Cammarata_2024_sulbactam_durlobactam` with 200
+  virtual subjects at reference covariates and a single MIC, not the paper's
+  480,000-subject design with the full clinical MIC distribution. It checks the
+  direction and rough magnitude of the sulbactam PTA, not its exact value.
+```

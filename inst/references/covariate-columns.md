@@ -10320,6 +10320,28 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Srivastava_2016_amikacin_hfs_tmic.R` (Srivastava 2016 day-14 inhibitory sigmoid Emax exposure-response of amikacin against *M. tuberculosis* H37Ra in the hollow fiber system model of tuberculosis).
 - **Notes:** Member of the `FTMIC_<DRUG>` family (`FTMIC_TZP`, `FTMIC_CEFQ`); INN spelled out. The founding threshold is the H37Ra MIC of 0.5 mg/L.
 
+### FTMIC_SULBACTAM (**canonical for the sulbactam percentage-of-interval-above-MIC PK/PD index**)
+- **Description:** Percentage of the dosing interval during which the sulbactam concentration (the sulbactam component of sulbactam-durlobactam 1:1) exceeds the MIC of the challenge strain (%T>MIC), supplied to an inhibitory sigmoid Emax exposure-response model. A duration statistic already expressed relative to the MIC, so it is carried whole with no `mic` parameter. Units: (0-100), the scale of the fitted EC50. Document per-model via `covariateData[[FTMIC_SULBACTAM]]$units`.
+- **Units:** percent
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for non-treated control records.
+- **Source aliases:**
+  - `%TMIC`, `sulbactam %T>MIC`, `% time sulbactam concentration persists above MIC` -- Singh 2026 Results, Table 1 (EC50 column) and Tables S2/S3.
+- **Example models:** `Singh_2026_sulbactam_hfs_tmic.R` (Singh 2026 per-day inhibitory sigmoid Emax exposure-response of sulbactam against *M. abscessus* ATCC 19977 in the hollow fiber system model of M. abscessus lung disease).
+- **Notes:** Member of the `FTMIC_<DRUG>` family (`FTMIC_AMIKACIN`, `FTMIC_LINEZOLID`, `FTMIC_NEMONOXACIN`, `FTMIC_TZP`, `FTMIC_CEFQ`); INN spelled out per the new-canonical naming policy. The founding threshold is the sulbactam-durlobactam (1:1) MIC of ATCC 19977, 4 mg/L. Paired with `FTMIC_DURLOBACTAM`, the index for the durlobactam component of the same fixed combination, which shares the same 4 mg/L threshold but a distinct EC50.
+
+### FTMIC_DURLOBACTAM (**canonical for the durlobactam percentage-of-interval-above-MIC PK/PD index**)
+- **Description:** Percentage of the dosing interval during which the durlobactam concentration (the durlobactam component of sulbactam-durlobactam 1:1) exceeds the MIC of the challenge strain (%T>MIC), supplied to an inhibitory sigmoid Emax exposure-response model. A duration statistic already expressed relative to the MIC, so it is carried whole with no `mic` parameter. Units: (0-100), the scale of the fitted EC50. Document per-model via `covariateData[[FTMIC_DURLOBACTAM]]$units`.
+- **Units:** percent
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for non-treated control records.
+- **Source aliases:**
+  - `%TMIC`, `durlobactam %T>MIC`, `% time durlobactam concentration persists above MIC` -- Singh 2026 Results, Table 1 (EC50 column) and Tables S2/S3.
+- **Example models:** `Singh_2026_durlobactam_hfs_tmic.R` (Singh 2026 per-day inhibitory sigmoid Emax exposure-response of durlobactam against *M. abscessus* ATCC 19977 in the hollow fiber system model of M. abscessus lung disease).
+- **Notes:** Member of the `FTMIC_<DRUG>` family (`FTMIC_AMIKACIN`, `FTMIC_LINEZOLID`, `FTMIC_NEMONOXACIN`, `FTMIC_TZP`, `FTMIC_CEFQ`); INN spelled out per the new-canonical naming policy. The founding threshold is the sulbactam-durlobactam (1:1) MIC of ATCC 19977, 4 mg/L. Paired with `FTMIC_SULBACTAM`, the index for the sulbactam component of the same fixed combination, which shares the same 4 mg/L threshold but a distinct EC50 (the durlobactam target exposure, %T>MIC about 10.5 percent, is much lower than the sulbactam target of about 50 percent).
+
 ### AUC_CYADOX (**canonical for the 24 h ex vivo exposure AUC of cyadox in ileum fluid**)
 - **Description:** Cyadox area under the free (ultrafiltered) ileum-fluid concentration-time curve over a 24 h exposure window (AUC0-24h), used as the numerator of the AUC0-24h/MIC index that drives an ex vivo inhibitory sigmoid Emax PK/PD-integration model. In Yan 2017's ex vivo design each ileum-fluid sample, collected through an implanted ultrafiltration probe after a single 30 mg/kg oral dose to pigs, holds one fixed concentration C for the whole 24 h incubation, so AUC0-24h = 24 h * C. Units: equivalently `mg*h/L`. Document per-model via `covariateData[[AUC_CYADOX]]$units` if a different exposure unit is reported.
 - **Units:** h*ug/mL
