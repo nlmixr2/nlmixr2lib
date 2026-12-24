@@ -6304,6 +6304,8 @@ navbar:
         href: articles/Saporta_2026_meropenem.html
       - text: "Meropenem (Shekar 2014)"
         href: articles/Shekar_2014_meropenem.html
+      - text: "Meropenem (Sulaiman 2025)"
+        href: articles/Sulaiman_2025_meropenem.html
       - text: "Meropenem (Tao 2025)"
         href: articles/Tao_2025_meropenem.html
       - text: "Meropenem (Tien 2024)"
@@ -14420,6 +14422,7 @@ articles:
   - articles/Suetsugu_2021_voriconazole
   - articles/Sukeishi_2022_remdesivir
   - articles/Suksai_2026_levodopa
+  - articles/Sulaiman_2025_meropenem
   - articles/Sulaiman_2026_piperacillin_tazobactam
   - articles/Suleiman_2018_risankizumab
   - articles/Suleiman_2019_risankizumab
