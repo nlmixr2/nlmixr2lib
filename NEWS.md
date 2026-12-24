@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Alexandre 2025 delafloxacin and ciprofloxacin pH-dependent bacterial killing PK/PD ([doi:10.1128/spectrum.02338-25](https://doi.org/10.1128/spectrum.02338-25)) -- in vitro *Escherichia coli* ATCC 25922, EC02 (*gyrA*-S83L) and EC11 (*qnrB1*) at pH 7.3 and pH 5.0, coupled to literature-adapted human IV pharmacokinetics.
+- Add Rhodehouse 2026 SIV viral and proviral decay (11 joint controller / non-controller biphasic-decay models of plasma SIV RNA and cell-associated SIV DNA in blood and lymph node) ([doi:10.1084/jem.20251172](https://doi.org/10.1084/jem.20251172)) -- SIVmac239-deltaGY-infected pig-tailed macaques (registers the covariates `VIRAL_NONCONTROLLER` / `T_ART_INIT` and the output `proviral_dna`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
