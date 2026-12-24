@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ernest 2026 rabbit site-of-disease PK models for 20 anti-tuberculosis drugs and candidates (BDQ, BTZ-043, CFZ, DLM, GFB, GSK-286, GTX, INH, MXF, PMD, PZA, QBS, RBT, RIF, RPT, RZL, SZD, TBAJ-587, TBAJ-876, TBD-11) linking plasma PK to uninvolved lung, cellular lesion and caseum compartments ([doi:10.1038/s41467-026-78502-z](https://doi.org/10.1038/s41467-026-78502-z)) -- Mycobacterium tuberculosis-infected New Zealand White rabbits.
+- Add Wang 2026 subcutaneous aqueous progesterone ([doi:10.1007/s13318-026-01048-4](https://doi.org/10.1007/s13318-026-01048-4)) -- healthy Chinese postmenopausal women.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
