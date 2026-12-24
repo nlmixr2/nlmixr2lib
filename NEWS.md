@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hooper 2025 iohexol and iopamidol ([doi:10.1002/jcph.70046](https://doi.org/10.1002/jcph.70046)) -- adults with normal, mild, or moderate kidney impairment.
+- Add Arikci 2025 lysergide (LSD) base and tartrate, oral and intravenous, PK and 'any drug effect' PK-PD ([doi:10.1002/cpt.3726](https://doi.org/10.1002/cpt.3726)) -- healthy adults.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
