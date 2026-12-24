@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kerbusch 2004 topotecan lactone and total-topotecan two-compartment PK with myelosuppression (ANC / thrombocyte) exposure-response ([doi:10.1038/sj.bjc.6601861](https://doi.org/10.1038/sj.bjc.6601861)) -- adults with advanced solid tumours receiving topotecan plus ifosfamide.
+- Add Matsumura 2004 micellar doxorubicin NK911 ([doi:10.1038/sj.bjc.6602204](https://doi.org/10.1038/sj.bjc.6602204)) -- Japanese adults with refractory solid tumours.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
