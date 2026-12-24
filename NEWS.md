@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Mahomed 2026 PGDM1400LS, PGT121.414.LS and VRC07-523LS ([doi:10.1016/S2352-3018(25)00356-X](https://doi.org/10.1016/S2352-3018(25)00356-X)) -- healthy adults without HIV-1 in the USA and sub-Saharan Africa (HVTN 140/HPTN 101).
+- Add Yu 2026 emtricitabine with PBMC emtricitabine triphosphate ([doi:10.1002/jcph.70278](https://doi.org/10.1002/jcph.70278)) -- healthy non-pregnant women without HIV, with a fixed second- and third-trimester clearance increase for pregnancy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
