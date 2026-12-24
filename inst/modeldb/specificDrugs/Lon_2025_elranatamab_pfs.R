@@ -6,10 +6,10 @@ Lon_2025_elranatamab_pfs <- function() {
     "with relapsed or refractory multiple myeloma, pooled from ",
     "MagnetisMM-1, -2, -3 and -9 (Lon 2025, Table 3, N = 312, 185 events). ",
     "The hazard is h0(t) * exp(-0.3422 * log10(CAV) + 1.065 * ",
-    "log10(SBCMA) + 0.7482 * PRIOR_BCMA_DIRECTED), where CAV is the ",
+    "log10(SBCMA) + 0.7482 * PRIOR_BCMA), where CAV is the ",
     "time-varying cumulative average FREE elranatamab concentration from ",
     "the first dose to time t (Cave,t), SBCMA the baseline free soluble ",
-    "BCMA concentration in ng/mL, and PRIOR_BCMA_DIRECTED flags prior ",
+    "BCMA concentration in ng/mL, and PRIOR_BCMA flags prior ",
     "BCMA-directed therapy. Each tenfold higher exposure lowers the hazard ",
     "of progression or death by 29 percent; each tenfold higher baseline ",
     "sBCMA raises it 2.9-fold. The baseline hazard h0(t) of a Cox model is ",
@@ -45,7 +45,10 @@ Lon_2025_elranatamab_pfs <- function() {
         "Time-varying: Lon 2025 computed it with mrgsolve from individual",
         "post-hoc parameters of the population PK model and the actual",
         "dosing history (interruptions and reductions included), at every",
-        "event time in the risk set. Enters as log10(CAV). Table 3 labels",
+        "event time in the risk set. Enters as log10(CAV); the base is",
+        "inferred (one analysis pipeline, and the same 'Log free (...)",
+        "(ng/mL)' row label as the Cave,day28 term whose base the paper's",
+        "probabilities pin), not confirmed by the authors. Table 3 labels",
         "it in ng/mL and Figure 4 plots it in ug/mL; the unit does not",
         "change hr ratios, because a unit change adds a constant to the",
         "linear predictor that the baseline hazard absorbs. Must be",
@@ -61,7 +64,7 @@ Lon_2025_elranatamab_pfs <- function() {
       notes = "Median 44.4 ng/mL (range 0.08-606; n = 298 with a baseline value; Supplementary Table 2); the minimum equals the 0.08 ng/mL assay lower limit of quantification (Figure 5 caption); the handling of below-limit values in the analysis is not stated. Enters as log10(SBCMA) (see the vignette's log-base check against the Figure 7A median split).",
       source_name = "Baseline sBCMA ('Log baseline sBCMA', Table 3)"
     ),
-    PRIOR_BCMA_DIRECTED = list(
+    PRIOR_BCMA = list(
       description = "Prior BCMA-directed therapy indicator: 1 = received a BCMA-directed antibody-drug conjugate or BCMA-directed CAR T-cell therapy before elranatamab, 0 = BCMA-therapy-naive.",
       units = "(binary)",
       type = "binary",
@@ -99,7 +102,7 @@ Lon_2025_elranatamab_pfs <- function() {
     # produces. No IIV and no residual error either.
     e_cav_haz <- -0.3422; label("Log hazard ratio for progression or death per unit of log10(Cave,t) (unitless)") # Table 3 'Log free (Cave,t) (ng/mL)' coefficient -0.3422, HR 0.7102 (0.6554-0.7696), p < 0.001
     e_sbcma_haz <- 1.065; label("Log hazard ratio for progression or death per unit of log10(baseline sBCMA) (unitless)") # Table 3 'Log baseline sBCMA' coefficient 1.065, HR 2.901 (2.177-3.866), p < 0.001
-    e_prior_bcma_directed_haz <- 0.7482; label("Log hazard ratio for progression or death after prior BCMA-directed therapy versus none (unitless)") # Table 3 'With prior BCMA therapy' coefficient 0.7482, HR 2.113 (1.548-2.884), p < 0.001
+    e_prior_bcma_haz <- 0.7482; label("Log hazard ratio for progression or death after prior BCMA-directed therapy versus none (unitless)") # Table 3 'With prior BCMA therapy' coefficient 0.7482, HR 2.113 (1.548-2.884), p < 0.001
   })
 
   model({
@@ -108,7 +111,7 @@ Lon_2025_elranatamab_pfs <- function() {
     # hazard is h(t) = h0(t) * hr for any baseline h0(t) the user supplies.
     lhr <- e_cav_haz * log10(CAV) +
       e_sbcma_haz * log10(SBCMA) +
-      e_prior_bcma_directed_haz * PRIOR_BCMA_DIRECTED
+      e_prior_bcma_haz * PRIOR_BCMA
 
     hr <- exp(lhr)
   })

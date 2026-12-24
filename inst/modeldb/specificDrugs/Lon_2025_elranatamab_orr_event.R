@@ -7,7 +7,7 @@ Lon_2025_elranatamab_orr_event <- function() {
     "dose to the first response, or to progression or end of treatment in ",
     "non-responders (Lon 2025, Supplementary Table 3, N = 299). The ",
     "probability of objective response is expit(-13.5 + 4.09 * log10(CAV) ",
-    "- 1.18 * DIS_EMD - 1.01 * PRIOR_BCMA_DIRECTED), CAV in ng/mL. ",
+    "- 1.18 * DIS_EMD - 1.01 * PRIOR_BCMA), CAV in ng/mL. ",
     "Sensitivity analysis to the Day 28 landmark model ",
     "Lon_2025_elranatamab_orr: with the event-driven exposure, baseline ",
     "extramedullary disease is retained as well. The exposure window ends ",
@@ -54,7 +54,7 @@ Lon_2025_elranatamab_orr_event <- function() {
       notes = "Investigator-assessed; 35 percent of the analysis population.",
       source_name = "EMD ('With EMD at Baseline', Supplementary Table 3)"
     ),
-    PRIOR_BCMA_DIRECTED = list(
+    PRIOR_BCMA = list(
       description = "Prior BCMA-directed therapy indicator: 1 = received a BCMA-directed antibody-drug conjugate or BCMA-directed CAR T-cell therapy before elranatamab, 0 = BCMA-therapy-naive.",
       units = "(binary)",
       type = "binary",
@@ -87,7 +87,7 @@ Lon_2025_elranatamab_orr_event <- function() {
     logit_ref <- -13.5; label("Logit of objective response at Cave,event = 1 ng/mL without extramedullary disease and without prior BCMA-directed therapy (unitless)") # Supplementary Table 3 Intercept -13.5 (95% CI -17.5 to -10.1), p < 0.001
     e_cav_logit <- 4.09; label("Log-odds of objective response per unit of log10(Cave,event in ng/mL) (unitless)") # Supplementary Table 3 'Log free (Cave, Event) (ng/mL)' 4.09 (3.12-5.21), OR 59.54
     e_dis_emd_logit <- -1.18; label("Log-odds of objective response with versus without extramedullary disease at baseline (unitless)") # Supplementary Table 3 'With EMD at Baseline' -1.18 (-1.92 to -0.471), OR 0.3066, p = 0.0013
-    e_prior_bcma_directed_logit <- -1.01; label("Log-odds of objective response after prior BCMA-directed therapy versus none (unitless)") # Supplementary Table 3 'With Prior BCMA Therapy' -1.01 (-1.79 to -0.267), OR 0.3628, p = 0.0086
+    e_prior_bcma_logit <- -1.01; label("Log-odds of objective response after prior BCMA-directed therapy versus none (unitless)") # Supplementary Table 3 'With Prior BCMA Therapy' -1.01 (-1.79 to -0.267), OR 0.3628, p = 0.0086
 
     addSd_prob_orr_investigator <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
@@ -96,7 +96,7 @@ Lon_2025_elranatamab_orr_event <- function() {
     logit_orr <- logit_ref +
       e_cav_logit * log10(CAV) +
       e_dis_emd_logit * DIS_EMD +
-      e_prior_bcma_directed_logit * PRIOR_BCMA_DIRECTED
+      e_prior_bcma_logit * PRIOR_BCMA
 
     prob_orr_investigator <- expit(logit_orr)
 

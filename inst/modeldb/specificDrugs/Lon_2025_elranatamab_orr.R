@@ -7,7 +7,7 @@ Lon_2025_elranatamab_orr <- function() {
     "multiple myeloma, pooled from MagnetisMM-1, -2, -3 and -9 (Lon 2025, ",
     "Table 1, N = 299 response-evaluable patients, 158 responders). The ",
     "probability of objective response is expit(-17.5 + 5.28 * ",
-    "log10(CAV) - 1.05 * PRIOR_BCMA_DIRECTED), where CAV is the individual ",
+    "log10(CAV) - 1.05 * PRIOR_BCMA), where CAV is the individual ",
     "average FREE elranatamab concentration from the first dose to Day 28 ",
     "(Cave,day28) in ng/mL. The log is base 10: with it the paper's printed ",
     "probabilities (85 and 45 percent for BCMA-naive patients, 65 and 22 ",
@@ -58,7 +58,7 @@ Lon_2025_elranatamab_orr <- function() {
       ),
       source_name = "Cave,day28 ('Log free (Cave,day28) (ng/mL)', Table 1)"
     ),
-    PRIOR_BCMA_DIRECTED = list(
+    PRIOR_BCMA = list(
       description = "Prior BCMA-directed therapy indicator: 1 = received a BCMA-directed antibody-drug conjugate or BCMA-directed CAR T-cell therapy (approved or investigational) before elranatamab, 0 = BCMA-therapy-naive.",
       units = "(binary)",
       type = "binary",
@@ -111,7 +111,7 @@ Lon_2025_elranatamab_orr <- function() {
     # (printed 0.351).
     logit_ref <- -17.5; label("Logit of objective response at Cave,day28 = 1 ng/mL in a BCMA-therapy-naive patient (unitless)") # Table 1 Intercept -17.5 (95% CI -22 to -13.6), p < 0.001
     e_cav_logit <- 5.28; label("Log-odds of objective response per unit of log10(Cave,day28 in ng/mL) (unitless)") # Table 1 'Log free (Cave,day28) (ng/mL)' 5.28 (4.14-6.59), OR 195.9 (62.7-728.3)
-    e_prior_bcma_directed_logit <- -1.05; label("Log-odds of objective response after prior BCMA-directed therapy versus none (unitless)") # Table 1 'With prior BCMA therapy' -1.05 (-1.79 to -0.333), OR 0.351, p = 0.0047
+    e_prior_bcma_logit <- -1.05; label("Log-odds of objective response after prior BCMA-directed therapy versus none (unitless)") # Table 1 'With prior BCMA therapy' -1.05 (-1.79 to -0.333), OR 0.351, p = 0.0047
 
     # No between-subject variability and no residual error: Bernoulli
     # likelihood. The tiny fixed additive residual exists only so rxode2 has
@@ -125,7 +125,7 @@ Lon_2025_elranatamab_orr <- function() {
     # and the vignette's log-base check.
     logit_orr <- logit_ref +
       e_cav_logit * log10(CAV) +
-      e_prior_bcma_directed_logit * PRIOR_BCMA_DIRECTED
+      e_prior_bcma_logit * PRIOR_BCMA
 
     prob_orr_investigator <- expit(logit_orr)
 

@@ -6,8 +6,8 @@ Lon_2025_elranatamab_dor <- function() {
     "relapsed or refractory multiple myeloma, pooled from MagnetisMM-1, ",
     "-2, -3 and -9 (Lon 2025, Table 4, N = 153 responders, 57 events). The ",
     "hazard is h0(t) * exp(1.080 * log10(SBCMA) + 1.046 * ",
-    "REVISED_ISS_III), where SBCMA is the baseline free soluble BCMA in ",
-    "ng/mL and REVISED_ISS_III flags Revised International Staging System ",
+    "RISS_III), where SBCMA is the baseline free soluble BCMA in ",
+    "ng/mL and RISS_III flags Revised International Staging System ",
     "stage III (versus I-II). Elranatamab exposure (time-varying Cave,t) ",
     "was tested and was NOT significant (univariate p = 0.543), so the ",
     "final model has no exposure term: this is a covariate-only model ",
@@ -39,7 +39,7 @@ Lon_2025_elranatamab_dor <- function() {
       notes = "Median 44.4 ng/mL (range 0.08-606) in the full 312-patient population (Supplementary Table 2); not reported separately for the 153 responders. Enters as log10(SBCMA), the base established for the PFS model.",
       source_name = "Baseline sBCMA ('Log baseline sBCMA', Table 4)"
     ),
-    REVISED_ISS_III = list(
+    RISS_III = list(
       description = "Revised International Staging System (R-ISS) stage III multiple myeloma at baseline: 1 = R-ISS III, 0 = R-ISS I or II.",
       units = "(binary)",
       type = "binary",
@@ -70,12 +70,12 @@ Lon_2025_elranatamab_dor <- function() {
     # exp(1.046) = 2.846 (printed 2.847). No baseline hazard, no IIV and
     # no residual error.
     e_sbcma_haz <- 1.080; label("Log hazard ratio for progression or death after response per unit of log10(baseline sBCMA) (unitless)") # Table 4 'Log baseline sBCMA' coefficient 1.080, HR 2.945 (1.771-4.898), p < 0.001
-    e_revised_iss_iii_haz <- 1.046; label("Log hazard ratio for progression or death after response for R-ISS stage III versus I-II (unitless)") # Table 4 'Disease stage R-ISS of 3 (versus 1-2)' coefficient 1.046, HR 2.847 (1.482-5.471), p = 0.0017
+    e_riss_iii_haz <- 1.046; label("Log hazard ratio for progression or death after response for R-ISS stage III versus I-II (unitless)") # Table 4 'Disease stage R-ISS of 3 (versus 1-2)' coefficient 1.046, HR 2.847 (1.482-5.471), p = 0.0017
   })
 
   model({
     lhr <- e_sbcma_haz * log10(SBCMA) +
-      e_revised_iss_iii_haz * REVISED_ISS_III
+      e_riss_iii_haz * RISS_III
 
     hr <- exp(lhr)
   })

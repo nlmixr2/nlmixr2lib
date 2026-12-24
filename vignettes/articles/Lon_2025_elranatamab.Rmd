@@ -229,8 +229,12 @@ stopifnot(all(abs(log(split_hr$hr_base10 / hr_km)) <
                 abs(log(split_hr$hr_base_e / hr_km))))
 ```
 
-The PFS and DOR models therefore use `log10()` too, and so does the Cave,t
-term, which comes from the same analysis data set. Both Cox tables label
+The PFS and DOR models therefore use `log10()` for sBCMA. The Cave,t term
+has no printed curve or prediction of its own, so its base is an inference:
+the same analysis pipeline produced every exposure term, and Table 3 labels it
+'Log free (Cave,t) (ng/mL)', exactly as Tables 1 and 2 label the Cave,day28
+term whose base is pinned above. It is encoded as `log10()` too; the authors
+have not confirmed it. Both Cox tables label
 Cave,t in ng/mL, while Figure 4 plots it in ug/mL. The unit does not matter
 for a Cox model: rescaling adds a constant to the linear predictor, and the
 baseline hazard absorbs it.
@@ -243,7 +247,7 @@ baseline hazard absorbs it.
 grid <- c(1, seq(100, 22000, length.out = 200))
 curve_ev <- tidyr::expand_grid(CAV = grid, flag = 0:1) |>
   mutate(id = row_number(), time = 0, evid = 0L, amt = 0,
-         PRIOR_BCMA_DIRECTED = flag, DIS_EMD = flag)
+         PRIOR_BCMA = flag, DIS_EMD = flag)
 orr_curve <- rxode2::rxSolve(ui$orr, events = curve_ev,
                              keep = c("CAV", "flag"),
                              returnType = "data.frame") |>
@@ -277,7 +281,7 @@ extramedullary disease.
 ```{r figure-points}
 pts <- data.frame(id = 1:3, time = 0, evid = 0L, amt = 0,
                   CAV = c(10000, 10000, 20000),
-                  PRIOR_BCMA_DIRECTED = c(0, 1, 0), DIS_EMD = 0)
+                  PRIOR_BCMA = c(0, 1, 0), DIS_EMD = 0)
 p_orr <- rxode2::rxSolve(ui$orr, events = pts[1:2, ], returnType = "data.frame")$prob_orr_investigator
 p_crr <- rxode2::rxSolve(ui$crr, events = pts[3, ], returnType = "data.frame")$prob_cr_investigator
 round(c(orr_10000_naive = p_orr[1], orr_10000_prior = p_orr[2], crr_20000 = p_crr), 3)
@@ -402,14 +406,14 @@ set.seed(31)
 resp_ev <- cav28 |>
   filter(regimen == "12/32 mg then 76 mg QW") |>
   mutate(time = 0, evid = 0L, amt = 0,
-         PRIOR_BCMA_DIRECTED = rbinom(n(), 1, 96 / 312),
+         PRIOR_BCMA = rbinom(n(), 1, 96 / 312),
          DIS_EMD = rbinom(n(), 1, 109 / 312))
-resp_orr <- rxode2::rxSolve(ui$orr, events = resp_ev, keep = "PRIOR_BCMA_DIRECTED",
+resp_orr <- rxode2::rxSolve(ui$orr, events = resp_ev, keep = "PRIOR_BCMA",
                             returnType = "data.frame") |> as.data.frame()
 resp_crr <- rxode2::rxSolve(ui$crr, events = resp_ev, keep = "DIS_EMD",
                             returnType = "data.frame") |> as.data.frame()
 bind_rows(
-  resp_orr |> group_by(group = ifelse(PRIOR_BCMA_DIRECTED == 1, "prior BCMA", "BCMA-naive")) |>
+  resp_orr |> group_by(group = ifelse(PRIOR_BCMA == 1, "prior BCMA", "BCMA-naive")) |>
     summarise(endpoint = "ORR", median_p = median(prob_orr_investigator), .groups = "drop"),
   resp_crr |> group_by(group = ifelse(DIS_EMD == 1, "EMD", "no EMD")) |>
     summarise(endpoint = "CRR", median_p = median(prob_cr_investigator), .groups = "drop")
@@ -434,8 +438,8 @@ cav_t <- sim |>
          CAV = auc / time) |>
   ungroup() |>
   filter(time >= 1, time %% 1 == 0) |>
-  mutate(evid = 0L, amt = 0, SBCMA = 44.4, PRIOR_BCMA_DIRECTED = 0L) |>
-  select(id, time, evid, amt, CAV, SBCMA, PRIOR_BCMA_DIRECTED, regimen)
+  mutate(evid = 0L, amt = 0, SBCMA = 44.4, PRIOR_BCMA = 0L) |>
+  select(id, time, evid, amt, CAV, SBCMA, PRIOR_BCMA, regimen)
 hz <- rxode2::rxSolve(ui$pfs, events = cav_t, keep = c("regimen", "CAV"),
                       returnType = "data.frame") |>
   as.data.frame()
@@ -451,8 +455,8 @@ ggplot(hz_sum, aes(time, rel, colour = regimen)) +
 # Deterministic: hr ratios between covariate settings equal the printed
 # hazard ratios.
 two <- data.frame(id = 1:2, time = 0, evid = 0L, amt = 0, CAV = c(1000, 10000),
-                  SBCMA = c(10, 100), PRIOR_BCMA_DIRECTED = c(0, 1),
-                  REVISED_ISS_III = c(0, 1))
+                  SBCMA = c(10, 100), PRIOR_BCMA = c(0, 1),
+                  RISS_III = c(0, 1))
 hr_pfs <- rxode2::rxSolve(ui$pfs, events = two, returnType = "data.frame")$hr
 hr_dor <- rxode2::rxSolve(ui$dor, events = two, returnType = "data.frame")$hr
 stopifnot(abs(hr_pfs[2] / hr_pfs[1] - 0.7102 * 2.901 * 2.113) < 0.01,
@@ -467,8 +471,9 @@ stopifnot(abs(hr_pfs[2] / hr_pfs[1] - 0.7102 * 2.901 * 2.113) < 0.01,
   lines, and the Figure 7A median split. With base e the 76 mg median exposure
   implied by the quoted probabilities would be about 38 ng/mL, and the
   event-driven models would predict near-certain response for the median
-  patient. The Cave,t term of the PFS model takes base 10 because it comes
-  from the same analysis data set. No figure tests it on its own: the
+  patient. The Cave,t term of the PFS model takes base 10 by inference (one
+  analysis pipeline, and a row label identical to the Cave,day28 term's); the
+  authors have not confirmed it. No figure tests it on its own: the
   exposure-quartile Kaplan-Meier curves of Figure 6 are confounded with sBCMA,
   and their lowest quartile includes near-zero exposures.
 * **Relative hazards only.** A Cox model's baseline hazard is nonparametric
@@ -490,10 +495,11 @@ stopifnot(abs(hr_pfs[2] / hr_pfs[1] - 0.7102 * 2.901 * 2.113) < 0.01,
   limit of quantification; the paper does not say how below-limit values
   entered the analysis.
 * **Light-chain-only myeloma reference level.** Supplementary Table 4 prints
-  one coefficient for the type of myeloma, so the reference level is taken as
-  every intact-immunoglobulin type (IgG and non-IgG). The paper does not state
-  the reference level.
-* **R-ISS stage III** is encoded as its own indicator (`REVISED_ISS_III`),
+  one coefficient for the type of myeloma, so `MM_LIGHT_CHAIN` is binary,
+  with every other subtype (IgG and non-IgG intact immunoglobulin) as the
+  reference. The paper does not state the reference level or where
+  non-secretory myeloma was placed.
+* **R-ISS stage III** is encoded as its own indicator (`RISS_III`),
   not as `ISS_III`. R-ISS adds cytogenetics and LDH to the ISS. The R-ISS
   distribution of the population is not reported; Supplementary Table 2
   reports only the derived ISS stage.
