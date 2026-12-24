@@ -3070,6 +3070,8 @@ navbar:
         href: articles/AlZubi_2020_doxorubicin_implant.html
       - text: "Doxorubicin liposomal human qsp (Hendriks 2012)"
         href: articles/Hendriks_2012_doxorubicin_liposomal.html
+      - text: "Doxorubicin liposomal mouse qsp (Gasselhuber 2012)"
+        href: articles/Gasselhuber_2012_doxorubicin_liposomal.html
       - text: "Doxorubicin liposomal mouse qsp (Hendriks 2012)"
         href: articles/Hendriks_2012_doxorubicin_liposomal.html
       - text: "Doxorubicin mdamb231 pd (McKenna 2017)"
@@ -12499,6 +12501,7 @@ articles:
   - articles/Garrett_2019_inotuzumab
   - articles/Gaspar_2023_apixaban
   - articles/Gaspar_2025_fexofenadine
+  - articles/Gasselhuber_2012_doxorubicin_liposomal
   - articles/Gasthuys_2018_desmopressin_piglet
   - articles/Gasthuys_2023_paracetamol
   - articles/Gastine_2019_micafungin
