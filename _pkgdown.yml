@@ -3946,6 +3946,8 @@ navbar:
         href: articles/Gaurav_2026_favezelimab.html
       - text: "Favezelimab orr (Gaurav 2026)"
         href: articles/Gaurav_2026_favezelimab.html
+      - text: "Favipiravir (Erameh 2026)"
+        href: articles/Erameh_2026_lassa_fever.html
       - text: "Favipiravir (Irie 2021)"
         href: articles/Irie_2021_favipiravir.html
       - text: "Favipiravir (Prasanchaimontri 2024)"
@@ -8678,6 +8680,8 @@ navbar:
         href: articles/Dodds_2005_rfxiii_cyno.html
       - text: "Rg7652 (Budha 2015)"
         href: articles/Budha_2015_rg7652.html
+      - text: "Ribavirin (Erameh 2026)"
+        href: articles/Erameh_2026_lassa_fever.html
       - text: "Ribavirin (Mensing 2017)"
         href: articles/Mensing_2017_3D_HCV_regimen.html
       - text: "Ribavirin (Mulder 2025)"
@@ -12342,6 +12346,7 @@ articles:
   - articles/Eloot_2016_uremicToxins
   - articles/Eloy_2020_levofloxacin
   - articles/Emoto_2016_sirolimus
+  - articles/Erameh_2026_lassa_fever
   - articles/Eser_2021_infliximab
   - articles/EudyByrne_2021_buprenorphine
   - articles/Eugene_2016a_metoprolol

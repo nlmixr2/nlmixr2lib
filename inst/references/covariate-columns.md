@@ -25683,6 +25683,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Neant_2023_covid19_news2.R`, `Neant_2023_covid19_news2_highvl.R`, `Neant_2023_covid19_news2_lowvl.R` (multiplies the viral production rate p by `1 - eps * TRT_REMDESIVIR`, where eps is the estimated fractional antiviral efficacy).
 - **Notes:** Specific scope. Well-formed member of the `TRT_<INN>` family (see `TRT_EPHEDRINE`, `TRT_RIFAMPICIN`): the study treatment under investigation, as opposed to `CONMED_<INN>` background co-medication. Unlike the time-fixed arm indicators of that family it switches on at the first dose, because the antiviral effect acts on an infection that started about two weeks before randomisation; supplying a time-fixed 1 for the whole remdesivir arm would apply the effect from infection onward and overstate it. The models carry no remdesivir PK -- the effect is a constant fractional inhibition while the indicator is 1 -- so the same indicator column can represent any antiviral of assumed efficacy by overriding eps, as the source paper does for its 80-99.9% efficacy scenarios.
 
+### TRT_FAVIPIRAVIR (**canonical for favipiravir treatment-arm indicator**)
+- **Description:** Binary randomised treatment-arm indicator: 1 = the subject was randomised to favipiravir, 0 = the comparator arm (in the founding models, intravenous ribavirin as standard of care). A per-subject property of the randomisation, constant within a subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (comparator arm; ribavirin in Erameh 2026).
+- **Source aliases:**
+  - `study drug (favipiravir or ribavirin)` -- Erameh 2026 (SAFARI trial) Methods and Extended Data Table 4, which prints the Ct slope separately per arm ('Theta alpha, ribavirin', 'Theta alpha, favipiravir').
+- **Example models:** `Erameh_2026_lassa_ct_gpc.R`, `Erameh_2026_lassa_ct_l.R` (multiplies the typical rise of the Lassa virus RT-PCR cycle threshold by `1 + e_trt_favipiravir_slope * TRT_FAVIPIRAVIR`; the favipiravir slope is about 35% lower than the ribavirin slope for both target genes).
+- **Notes:** Ratified by the maintainers 2026-12-24. Specific scope. Well-formed member of the `TRT_<INN>` family (see `TRT_EPHEDRINE`, `TRT_RIFAMPICIN`, `TRT_REMDESIVIR`): the study treatment under investigation, as opposed to `CONMED_<INN>` background co-medication. Preferred over the generic `TRT` (a treatment-cohort indicator) because the contrast is a named arm, and over `TRT_RIBAVIRIN` because the source makes ribavirin the reference level. The founding models carry no drug concentration: the arm effect is empirical.
+
 ### TRT_CAFEDRINE_THEODRENALINE (**canonical for cafedrine/theodrenaline treatment-arm indicator**)
 - **Description:** Binary treatment-arm indicator: 1 = the subject received the 20:1 fixed combination of cafedrine and theodrenaline, 0 = the subject did not. A patient-level indicator.
 - **Units:** (binary)
