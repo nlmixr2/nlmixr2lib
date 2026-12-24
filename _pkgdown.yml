@@ -1014,6 +1014,8 @@ navbar:
         href: articles/Decker_2024_baricitinib.html
       - text: "Baricitinib (Decker 2026)"
         href: articles/Decker_2026_baricitinib.html
+      - text: "Basiliximab (Kovarik 2001)"
+        href: articles/Kovarik_2001_basiliximab.html
       - text: "Basimglurant (Cosson 2018)"
         href: articles/Cosson_2018_basimglurant_exposure_dizziness.html
       - text: "Basimglurant dizziness (Cosson 2018)"
@@ -13138,6 +13140,7 @@ articles:
   - articles/Kovalenko_2025_alirocumab
   - articles/Kovanda_2017_isavuconazole
   - articles/Kovar_2020_buprenorphine
+  - articles/Kovarik_2001_basiliximab
   - articles/Kozielska_2012_risperidone_rat
   - articles/Kratochwil_2018_antiIL17_mouse
   - articles/Kratochwil_2021_petesicatib

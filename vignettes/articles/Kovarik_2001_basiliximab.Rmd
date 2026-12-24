@@ -1,0 +1,396 @@
+---
+title: "Basiliximab (Kovarik 2001)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Basiliximab (Kovarik 2001)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kovarik_2001_basiliximab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kovarik_2001_basiliximab"))$description`
+* Article: [Clin Pharmacol Ther 2001;69(4):201-209](https://doi.org/10.1067/mcp.2001.114887)
+
+Basiliximab is a chimeric IgG1 monoclonal antibody against the interleukin-2
+receptor alpha chain (CD25), given for immunoprophylaxis after organ
+transplantation. Kovarik et al. fitted a population PK model in NONMEM IV to the
+intensively sampled phase 2 data of 23 de novo liver transplant recipients
+(Table I) and used it as the Bayesian prior for individual estimates in the
+phase 3 efficacy trial (184 patients, 20 mg IV bolus on day 0 and on day 4).
+The model is a standard two-compartment model with intravenous input to the
+central compartment and first-order elimination, parameterised with the
+central volume and the rate constants k, k12 and k21 (ADVAN3 TRANS1). "This was
+strictly a pharmacokinetic model with no covariates entered."
+
+# Population
+
+The model was developed on the phase 2 study of 23 de novo liver transplant
+recipients (334 serum concentrations, 14.5 +/- 2.2 per patient); the
+demographics of that cohort are given in the original phase 2 report (Kovarik
+1998, Clin Pharmacol Ther 64:66-72), not in this paper. The paper applies the
+model to 184 patients of the phase 3 intent-to-treat population of 188: 124 men
+and 64 women, 49 +/- 10 years old (range 20-68), weighing 78 +/- 18 kg (range
+40-138), 90% white, 4% Asian, 4% black and 2% other, all receiving
+cyclosporine microemulsion and corticosteroids (Results, "Phase 3 study
+population").
+
+The same information is available programmatically via
+`readModelDb("Kovarik_2001_basiliximab")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lkel` | log(0.243) 1/day | Table I, k |
+| `lk12` | log(0.104) 1/day | Table I, k12 |
+| `lk21` | log(0.319) 1/day | Table I, k21 |
+| `lvc` | log(5.47) L | Table I, VC |
+| `etalkel` | 0.174 | Table I, interpatient variance of k (41.7% CV) |
+| `etalk12` | 0.462 | Table I, interpatient variance of k12 (68.0% CV) |
+| `etalk21` | 0.885 | Table I, interpatient variance of k21 (94.1% CV) |
+| `etalvc` | 0.097 | Table I, interpatient variance of VC (31.1% CV) |
+| `propSd` | sqrt(0.034) = 0.184 | Table I, sigma^2 (exponential residual term) |
+| `addSd` | 0.084 ug/mL | Table I, beta (additive error term) |
+| Two-compartment IV structure | n/a | Methods, "Pharmacokinetic evaluation" (ADVAN3 TRANS1) |
+| Exponential IIV | n/a | Methods, "An exponential model was used for quantification of interpatient pharmacokinetic variability" |
+| Exponential + additive residual error | n/a | Methods, "a heteroscedastic model ... consisted of an exponential term and an additive constant error term" |
+| CD25 saturation threshold 0.1 ug/mL | n/a | Methods, "Estimation of the duration of CD25 saturation" |
+
+The printed %CV of every IIV term equals 100 x sqrt(variance), confirming that
+the variances are on the log scale of an exponential (log-normal) model.
+
+# Typical-value profile (Figure 1)
+
+Figure 1 overlays the profile from the population mean parameters on the
+phase 3 concentrations, after 20 mg on day 0 and 20 mg on day 4. The
+typical-value profile is reproduced below with the CD25-saturation threshold of
+0.1 ug/mL.
+
+```{r typical}
+mod <- readModelDb("Kovarik_2001_basiliximab")
+mod_typ <- rxode2::zeroRe(mod)
+
+times <- sort(unique(c(seq(0, 168, by = 0.25), 4 - 1e-6)))
+ev_typ <- rxode2::et(amt = 20, cmt = "central", time = 0) |>
+  rxode2::et(amt = 20, cmt = "central", time = 4) |>
+  rxode2::et(times, cmt = "central")
+sim_typ <- as.data.frame(rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame"))
+```
+
+```{r figure-1, fig.width = 7, fig.height = 3.5}
+ggplot(dplyr::filter(sim_typ, time <= 84), aes(time, Cc)) +
+  geom_line() +
+  geom_hline(yintercept = 0.1, linetype = "dashed") +
+  labs(
+    x = "Time after transplantation (day)",
+    y = "Basiliximab (ug/mL)",
+    caption = paste(
+      "Replicates Figure 1A of Kovarik 2001 (population-mean profile).",
+      "Dashed line: CD25-saturation threshold 0.1 ug/mL."
+    )
+  )
+ggplot(dplyr::filter(sim_typ, time <= 84), aes(time, Cc)) +
+  geom_line() +
+  geom_hline(yintercept = 0.1, linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    x = "Time after transplantation (day)", y = "Basiliximab (ug/mL, log scale)",
+    caption = "Replicates Figure 1B of Kovarik 2001 (population-mean profile)."
+  )
+```
+
+The typical patient has a clearance of `kel * vc` and a steady-state volume
+of `vc * (1 + k12 / k21)`; with dose in mg and volume in L, AUC(0-inf) after the
+two 20-mg doses is 40 / CL. The PKNCA AUC of the typical-value solve is checked
+against that closed form, and the typical clearance against the 55 mL/h the
+paper reports.
+
+```{r typical-check}
+p <- mod_typ$theta
+cl_typ <- exp(p[["lkel"]]) * exp(p[["lvc"]]) # L/day
+vss_typ <- exp(p[["lvc"]]) * (1 + exp(p[["lk12"]]) / exp(p[["lk21"]]))
+auc_closed <- 40 / cl_typ
+
+typ_conc <- PKNCA::PKNCAconc(
+  dplyr::mutate(sim_typ, id = 1L, treatment = "20 mg day 0 + 20 mg day 4"),
+  Cc ~ time | treatment + id
+)
+typ_dose <- PKNCA::PKNCAdose(
+  data.frame(id = 1L, treatment = "20 mg day 0 + 20 mg day 4", time = c(0, 4), amt = 20),
+  amt ~ time | treatment + id
+)
+typ_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  typ_conc, typ_dose,
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE)
+))
+auc_pknca <- as.data.frame(typ_nca) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::pull(PPORRES)
+
+data.frame(
+  quantity = c("CL (mL/h)", "Vss (L)", "AUC(0-inf), closed form (ug*day/mL)", "AUC(0-inf), PKNCA (ug*day/mL)"),
+  value = c(cl_typ * 1000 / 24, vss_typ, auc_closed, auc_pknca)
+) |>
+  knitr::kable(digits = 2, caption = "Typical-value checks.")
+
+stopifnot(
+  # Table I typical values give CL = 0.243 * 5.47 L/day = 55.4 mL/h; the paper
+  # reports 55 mL/h. A mis-transcribed k or VC moves this by >5%.
+  abs(cl_typ * 1000 / 24 - 55) / 55 < 0.02,
+  # Solve against its own closed form: only trapezoid/extrapolation error.
+  abs(auc_pknca - auc_closed) / auc_closed < 0.01
+)
+```
+
+# Virtual cohort
+
+Original observed data are not publicly available. A cohort of 184 virtual
+patients (the size of the phase 3 PK population) receives 20 mg IV bolus on day
+0 and 20 mg on day 4. The model has no covariates, so no demographic sampling is
+needed. Concentrations are observed on the central compartment every 6 h to
+day 14 and daily to day 168, plus a record immediately before the day-4 dose.
+
+```{r cohort}
+rxode2::rxSetSeed(20010401)
+n_sub <- 184L
+times_cohort <- sort(unique(c(seq(0, 14, by = 0.25), seq(15, 168, by = 1), 4 - 1e-6)))
+events <- tidyr::crossing(id = seq_len(n_sub), time = times_cohort) |>
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "central") |>
+  dplyr::bind_rows(
+    tidyr::crossing(id = seq_len(n_sub), time = c(0, 4)) |>
+      dplyr::mutate(evid = 1L, amt = 20, cmt = "central")
+  ) |>
+  dplyr::mutate(treatment = "20 mg day 0 + 20 mg day 4") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events = events, keep = "treatment", returnType = "data.frame")
+```
+
+```{r vpc, fig.width = 7, fig.height = 4}
+sim |>
+  dplyr::filter(time <= 84) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(sim, 0.05), Q50 = quantile(sim, 0.50), Q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 1e-3), ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 0.06, linetype = "dotted") +
+  geom_hline(yintercept = 0.1, linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    x = "Time after transplantation (day)", y = "Basiliximab (ug/mL)",
+    caption = paste(
+      "Simulated median and 90% prediction interval (with residual error),",
+      "for comparison with the phase 3 data of Figure 1B. Dotted: LOQ 0.06 ug/mL;",
+      "dashed: CD25-saturation threshold 0.1 ug/mL."
+    )
+  )
+```
+
+# Individual pharmacokinetic parameters (Table II)
+
+Table II reports the mean +/- SD of the phase 3 individual (empirical Bayes)
+parameters. The simulated cohort's individual parameters are summarised the
+same way. Terminal half-life is ln(2) divided by the slow disposition rate
+constant of each simulated patient.
+
+```{r table-2}
+indiv <- sim |>
+  dplyr::distinct(id, kel, k12, k21, vc) |>
+  dplyr::mutate(
+    cl = kel * vc * 1000 / 24,
+    vss = vc * (1 + k12 / k21),
+    lambda_z = ((kel + k12 + k21) - sqrt((kel + k12 + k21)^2 - 4 * kel * k21)) / 2,
+    thalf = log(2) / lambda_z
+  )
+fmt <- function(x) sprintf("%.2g +/- %.2g", mean(x), sd(x))
+data.frame(
+  Parameter = c("VC (L)", "VSS (L)", "CL (mL/h)", "t1/2 (day)"),
+  `Kovarik 2001 Table II` = c("5.7 +/- 0.9", "9.7 +/- 4.2", "55 +/- 26", "8.7 +/- 6.7"),
+  Simulated = c(fmt(indiv$vc), fmt(indiv$vss), fmt(indiv$cl), fmt(indiv$thalf)),
+  check.names = FALSE
+) |>
+  knitr::kable(caption = "Individual PK parameters, mean +/- SD (simulated vs. Table II).")
+```
+
+# PKNCA validation
+
+The NCA uses a sparser sampling grid than the simulation (every 12 h to day
+14, then every 4 days): PKNCA's half-life search tries every terminal point, so
+a daily grid to day 168 makes it very slow without changing the result.
+
+```{r pknca}
+nca_times <- c(seq(0, 14, by = 0.5), seq(16, 168, by = 4), 4 - 1e-6)
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::filter(vapply(time, function(t) any(abs(t - nca_times) < 1e-9), logical(1))) |>
+  dplyr::select(id, time, Cc, treatment)
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "day")
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(
+  # The first-dose interval ends just before the day-4 dose: an observation
+  # at the dose time reports the post-dose concentration.
+  start = c(0, 0),
+  end = c(4 - 1e-6, Inf),
+  cmax = c(TRUE, FALSE),
+  aucinf.obs = c(FALSE, TRUE),
+  half.life = c(FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tbl <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life"))
+```
+
+## Comparison against published NCA
+
+Table II summarises Cmax, AUC and half-life as means over patients, so the
+simulated per-patient NCA values are aggregated to means before comparison.
+Cmax is the peak of the first dose interval (dose / VC; see the Assumptions).
+
+```{r nca-compare}
+sim_mean <- nca_tbl |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(PPORRES = mean(PPORRES, na.rm = TRUE), .groups = "drop")
+published <- data.frame(
+  treatment = "20 mg day 0 + 20 mg day 4",
+  cmax = 3.6, aucinf.obs = 37, half.life = 8.7
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_mean,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", aucinf.obs = "ug*day/mL", half.life = "day"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published (Table II) means. * differs from reference by >20%.")
+```
+
+Cmax and AUC agree within 12%. The half-life is about 20% shorter than the
+Table II mean, and the simulated steady-state volume is lower too. Table II
+summarises the phase 3 individual estimates, which the phase 3 data pulled
+towards a larger distribution volume and a longer half-life than the phase 2
+population values imply (typical VSS 7.25 L, terminal half-life 4.6 days).
+This is a property of the published estimates, not of the transcription:
+clearance, which sets AUC, is reproduced exactly by the typical values (55.4 vs
+55 mL/h).
+
+# Duration of CD25 saturation (Figure 2) and day-4 trough
+
+The paper reports that receptor-saturating concentrations (>= 0.1 ug/mL) were
+maintained for 38 +/- 16 days (median 36, interquartile range 26-46 days;
+Figure 2), and that the concentration before the second dose on day 4 was
+1.0 +/- 0.7 ug/mL. The paper derived each duration from a log-linear regression
+of the terminal concentrations; here it is the last simulated time at which the
+individual prediction is at or above 0.1 ug/mL.
+
+```{r duration}
+dur <- sim |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    duration = max(time[Cc >= 0.1]),
+    trough_d4 = Cc[abs(time - (4 - 1e-6)) < 1e-9][1],
+    .groups = "drop"
+  )
+dur_summary <- data.frame(
+  Quantity = c(
+    "Duration >= 0.1 ug/mL, mean +/- SD (day)",
+    "Duration, median (day)",
+    "Duration, interquartile range (day)",
+    "Concentration before day-4 dose, mean +/- SD (ug/mL)"
+  ),
+  `Kovarik 2001` = c("38 +/- 16", "36", "26-46", "1.0 +/- 0.7"),
+  Simulated = c(
+    sprintf("%.0f +/- %.0f", mean(dur$duration), sd(dur$duration)),
+    sprintf("%.0f", median(dur$duration)),
+    sprintf("%.0f-%.0f", quantile(dur$duration, 0.25), quantile(dur$duration, 0.75)),
+    sprintf("%.2f +/- %.2f", mean(dur$trough_d4), sd(dur$trough_d4))
+  ),
+  check.names = FALSE
+)
+knitr::kable(dur_summary, caption = "CD25-saturation duration and day-4 trough.")
+```
+
+The day-4 trough agrees with the paper. The simulated saturation durations are
+about 10 days shorter than the published ones, consistent with the shorter
+half-life above: the duration depends mostly on the terminal phase, which the
+phase 3 individual estimates put later than the phase 2 model does.
+
+```{r figure-2, fig.width = 6, fig.height = 2.5}
+ggplot(dur, aes(x = duration, y = "Simulated")) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(height = 0.2, alpha = 0.4, size = 0.8) +
+  labs(
+    x = "Duration of CD25 saturation (days after transplantation)", y = NULL,
+    caption = "Compare with Figure 2 of Kovarik 2001 (median 36, IQR 26-46 days)."
+  )
+```
+
+```{r assertions}
+stopifnot(
+  # Structural centre checks over the cohort: a mis-transcribed k, VC or dose
+  # moves these medians by tens of percent. Medians are robust to which
+  # patients land in the tails of the large k12 / k21 variances.
+  abs(median(indiv$cl) - 55) / 55 < 0.15,
+  abs(median(dur$trough_d4) - 1.0) / 1.0 < 0.35,
+  median(dur$duration) > 20, median(dur$duration) < 45
+)
+```
+
+# Assumptions and deviations
+
+- **Residual-error form.** Table I reports an additive term beta = 0.084
+  ug/mL (with a standard error, so a THETA) and one residual variance sigma^2 =
+  0.034 for the exponential term, but the paper does not print the NONMEM
+  `$ERROR` block. The maintainers encode beta as the SD of an independent
+  additive term and sigma as the proportional SD (the linear-scale equivalent
+  of the exponential term), combined as variances (`add(addSd) + prop(propSd)`).
+  If the authors instead scaled a single epsilon by both terms (`Y = F*exp(EPS)
+  + THETA*EPS`), the additive SD would be beta x sigma = 0.0155 ug/mL; this
+  alternative cannot be ruled out from the paper. The residual error does not
+  affect the typical-value or individual-prediction checks above.
+- **Population.** The model was fitted to the phase 2 cohort of 23 patients
+  whose demographics are in Kovarik 1998, not in this paper; the phase 3
+  demographics above describe the cohort the model was applied to.
+- **Comparison target.** Table II and the saturation durations are summaries of
+  the phase 3 empirical Bayes estimates, which are shrunk towards the phase 2
+  prior but informed by the phase 3 data. The phase 3 patients had a larger
+  steady-state volume and longer half-life (Table II: VSS 9.7 L, t1/2 8.7 days)
+  than the phase 2 typical values imply (VSS 7.25 L, terminal t1/2 4.6 days), so
+  a simulation from the phase 2 model is not expected to reproduce those
+  summaries exactly. Agreement is checked on clearance, the day-4 trough and the
+  centre of the saturation-duration distribution.
+- **Cmax definition.** Table II gives Cmax = 3.6 +/- 0.7 ug/mL, which matches
+  20 mg / VC (5.7 L) and not the peak after the day-4 dose (about 4.8 ug/mL for
+  the typical patient), so it is compared with the first-interval peak.
+- **Duration of saturation.** The paper extrapolated each duration from a
+  log-linear regression of sparse terminal concentrations; the simulation uses
+  the last time the individual prediction is at or above 0.1 ug/mL.
+- **Covariates.** Weight, age, sex, ethnicity, history of alcoholism,
+  hepatitis C status, postoperative bleeding and ascites drainage were screened
+  against the individual estimates by regression but not entered into the
+  model. Weight, age and sex are recorded in `covariatesDataExcluded`.
+- **Errata.** No correction notice for this article was found in Europe PMC
+  as of 2026-12-23.
