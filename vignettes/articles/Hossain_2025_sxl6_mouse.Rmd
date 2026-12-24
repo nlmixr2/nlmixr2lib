@@ -1,0 +1,525 @@
+---
+title: "S-XL6 (Hossain 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{S-XL6 (Hossain 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hossain_2025_sxl6_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hossain_2025_sxl6_mouse"))$description`
+* Article: [Nat Commun. 2025;16:1777](https://doi.org/10.1038/s41467-025-56985-6)
+* Open-access full text: [PMC11839910](https://pmc.ncbi.nlm.nih.gov/articles/PMC11839910/)
+
+Hossain et al. (2025) introduced an intact-protein liquid chromatography mass
+spectrometry (LC-MS) bioanalytical assay and an intact-protein PK/PD (`iPK/PD`)
+compartmental modelling framework for covalent drugs, applied in vivo to the
+cyclic thiosulfinate kinetic stabilizer **S-XL6** (1,2-dithiane-1-oxide)
+targeting human SOD1G93A in a transgenic mouse model of familial amyotrophic
+lateral sclerosis (fALS). Because covalent drugs uncouple free-drug plasma
+concentration from pharmacological effect, the `iPK/PD` framework fits a linear
+two-compartment disposition model directly to whole-blood percent target
+engagement (`%TE`, measured as percent cross-linked SOD1G93A dimer) and
+projects target engagement in brain tissue via a target-specific partition
+coefficient (`Kp(TE)`).
+
+# Population
+
+In vivo experiments were conducted in hemizygous transgenic
+`B6SJL-Tg(SOD1*G93A)1Gur/J` fALS mice (Jackson Laboratory stock 002726), aged
+15-30 weeks (sex not considered; Hossain 2025 Methods, *In vivo dosing and
+tissue sample preparation for mass spectrometry analysis*). The two-compartment
+`iPK/PD` time-course model was fitted to whole-blood `% Dimer` measurements
+collected at 1, 2, 4, 8, 12, 24, 48, 72, and 168 h after a single 10 mg/kg
+intravenous (IV) bolus of S-XL6 (`n = 2` biological replicates; Figure 4c and
+Source Data sheet `Figure_4C`). Brain tissue was additionally sampled at 1 h
+post-IV dose to quantify CNS target engagement and determine the brain-to-blood
+partition coefficient `Kp(TE)` (Figure 4b-c). Separate experimental arms in
+Figure 4 evaluated 150 mg/kg oral (PO) administration (`n = 2`, 1-72 h,
+characterised by NCA only) and 12.5-30 mg/kg subcutaneous (SC) administration
+(1-h snapshots); only the IV two-compartment disposition model was parametrised
+in the source.
+
+The same metadata is available programmatically via
+`rxode2::rxode(readModelDb("Hossain_2025_sxl6_mouse"))$population`.
+
+# Source trace
+
+Every structural parameter, derived micro-constant, and ODE equation in
+`inst/modeldb/specificDrugs/Hossain_2025_sxl6_mouse.R` traces to the published
+article, Supplementary Information (Supplementary Figure 2), and the Nature
+Communications Source Data workbook (`Figure_4C`):
+
+| Equation / parameter | Value | Units | Source location |
+|---|---|---|---|
+| `lalpha` (`alpha`) | `log(0.06248)` (`0.06248`) | `1/h` | Source Data `Figure_4C` cell `S4` (`t1/2,alpha = 11.09 h`, reported as `11 hours` in Fig. 4 and Results D6) |
+| `lbeta` (`beta`) | `log(0.007997)` (`0.007997`) | `1/h` | Source Data `Figure_4C` cell `S5` (`t1/2,beta = 86.68 h`, reported as `87 hours` in Fig. 4 and Results D6) |
+| `A` (fast-pool intercept, `10 mg/kg IV`) | `0.378` (`37.8%`, `59.6%` of `C0`) | `%TE` (fraction in sheet) | Source Data `Figure_4C` cells `S2`, `T2` (Results D6: `60%` of engaged SOD1) |
+| `B` (slow-pool intercept, `10 mg/kg IV`) | `0.256` (`25.6%`, `40.4%` of `C0`) | `%TE` (fraction in sheet) | Source Data `Figure_4C` cells `S3`, `T3` (Results D6: `40%` of engaged SOD1) |
+| `lvc` (`vc = Dref / (100 * (A + B))`) | `log(0.15772871)` (`0.1577`) | `mg/kg/%` | Derived from `Dref = 10 mg/kg` IV (Fig. 4c) and `C0 = 100 * (0.378 + 0.256) = 63.4%` (`Figure_4C` `S2:S3`) |
+| `lk21` (`k21 = (A*beta + B*alpha) / (A + B)`) | `log(0.029996404)` (`0.03000`) | `1/h` | Derived algebraically from `A`, `B`, `alpha`, `beta` (`Figure_4C` `S2:S5`) |
+| `kel = alpha * beta / k21` | `0.01666` (derived) | `1/h` | Standard two-compartment macro-to-micro identity |
+| `k12 = alpha + beta - k21 - kel` | `0.02382` (derived) | `1/h` | Standard two-compartment macro-to-micro identity |
+| `lkp_brain` (`kp_brain`) | `fixed(log(1.01))` (`1.01`) | `unitless` | Fig. 4 IV summary panel (`Kp (Brain): 1.01`; Results D6 text: `Kp[TE]@1hour = 1.0`) |
+| `addSd`, `addSd_Cbrain` | `fixed(0)` | `%` | Deterministic curve fit (`R^2 = 0.9846`); no residual-error model reported |
+| `d/dt(central)` | `-(kel + k12)*central + k21*peripheral1` | `mg/kg/h` | Supplementary Fig. 2 (two-compartment `iPK/PD` schematic and `dTE1/dt`) |
+| `d/dt(peripheral1)` | `k12*central - k21*peripheral1` | `mg/kg/h` | Mammillary two-compartment ODE matching biexponential `C(t) = A*exp(-alpha*t) + B*exp(-beta*t)` in Fig. 4c and Source Data `Figure_4C` (see Assumptions and deviations regarding Supplementary Fig. 2 typo) |
+| `Cc` (whole-blood `%TE`) | `central / vc` | `%` | Fig. 4c (`Dimer (%)`) and Source Data `Figure_4C` (`100 * C(t)`) |
+| `Cbrain` (brain `%TE`) | `Cc * kp_brain` | `%` | Methods (*Avoiding terminal experiments*): `%TE_target_tissue = %TE_blood * Kp(TE)` |
+
+# Virtual cohort
+
+Because `Hossain_2025_sxl6_mouse` is a deterministic, covariate-free
+preclinical model (`n = 2` naive curve fit with no IIV), a single typical
+profile per regimen is simulated:
+
+1. **Single dose (`10 mg/kg IV`)**: dense observation grid from `0` to `720 h`
+   covering every published sampling time (`1, 2, 4, 8, 12, 24, 48, 72, 168 h`)
+   plus the extended terminal tail so PKNCA can evaluate both `AUC0-168` and
+   `AUC0-inf` / `t1/2` cleanly.
+2. **Repeated daily dosing (`10 mg/kg IV Q24h`, 7 doses)**: exploratory
+   multiple-dose trajectory illustrating the paper's Decision 6 (D6) assessment
+   of target engagement across a 24-h dosing interval relative to the 37%
+   minimally effective target engagement (METE) benchmark.
+
+```{r cohort}
+obs_sd <- sort(unique(c(
+  0, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 16, 20, 24,
+  seq(28, 168, by = 4),
+  seq(180, 720, by = 12)
+)))
+
+obs_md <- sort(unique(c(seq(0, 168, by = 1))))
+
+# Two-endpoint model (Cc and Cbrain): observation rows carry an ODE state
+# name (cmt = "central") and dvid = 1L; rxSolve returns both Cc and Cbrain
+# columns at every observation time.
+ev_single <- dplyr::bind_rows(
+  data.frame(
+    id = 1L, time = 0, amt = 10, evid = 1L,
+    cmt = "central", dvid = NA_integer_,
+    treatment = "10 mg/kg IV (single dose)"
+  ),
+  data.frame(
+    id = 1L, time = obs_sd, amt = NA_real_, evid = 0L,
+    cmt = "central", dvid = 1L,
+    treatment = "10 mg/kg IV (single dose)"
+  )
+)
+
+ev_multi <- dplyr::bind_rows(
+  data.frame(
+    id = 2L, time = seq(0, 144, by = 24), amt = 10, evid = 1L,
+    cmt = "central", dvid = NA_integer_,
+    treatment = "10 mg/kg IV Q24h (7 doses)"
+  ),
+  data.frame(
+    id = 2L, time = obs_md, amt = NA_real_, evid = 0L,
+    cmt = "central", dvid = 1L,
+    treatment = "10 mg/kg IV Q24h (7 doses)"
+  )
+)
+
+events <- dplyr::bind_rows(ev_single, ev_multi)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Hossain_2025_sxl6_mouse")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = "treatment",
+  useLinCmt = FALSE,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_sd <- sim |>
+  dplyr::filter(treatment == "10 mg/kg IV (single dose)")
+sim_md <- sim |>
+  dplyr::filter(treatment == "10 mg/kg IV Q24h (7 doses)")
+
+# Exact closed-form verification against Source Data Figure_4C biexponential:
+#   C(t) = 100 * (0.378 * exp(-0.06248 * t) + 0.256 * exp(-0.007997 * t))
+biexp_sd <- 100 * (
+  0.378 * exp(-0.06248 * sim_sd$time) +
+    0.256 * exp(-0.007997 * sim_sd$time)
+)
+max_abs_err <- max(abs(sim_sd$Cc - biexp_sd))
+max_rel_err <- max(abs(sim_sd$Cc / biexp_sd - 1))
+max_kp_err  <- max(abs(sim_sd$Cbrain / sim_sd$Cc - 1.01))
+
+stopifnot(
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc)),
+  max_abs_err < 1e-4,
+  max_rel_err < 1e-5,
+  max_kp_err  < 1e-8
+)
+
+cat(sprintf(
+  "ODE vs biexponential closed form (0-720 h): max abs diff = %.2e %%TE, max rel diff = %.2e\n",
+  max_abs_err, max_rel_err
+))
+```
+
+# Replicate published figures
+
+## Figure 4c: Whole-blood and brain target engagement after 10 mg/kg IV S-XL6
+
+The published observed data from Source Data sheet `Figure_4C` (`10 mg/kg IV`
+whole blood, `n = 2` replicates) and `Figure_4B` (1-h post-IV brain snapshot,
+`64.0% +/- 1.0%`) are overlaid against the packaged model's simulated `Cc`
+(whole blood) and `Cbrain` (1-h brain prediction `61.5%`).
+
+```{r figure-4c}
+obs_fig4c <- tibble::tribble(
+  ~time, ~rep1, ~rep2,  ~mean_te, ~sd_te,
+      1,    63, 60.67,    61.835,  1.648,
+      2,    55, 56.40,    55.700,  0.990,
+      4,    53, 53.12,    53.060,  0.085,
+      8,    51, 48.44,    49.720,  1.810,
+     12,    42, 40.87,    41.435,  0.799,
+     24,    26, 25.59,    25.795,  0.290,
+     48,    20, 21.43,    20.715,  1.011,
+     72,    16, 15.79,    15.895,  0.148,
+    168,     6,  4.52,     5.260,  1.047
+)
+
+obs_brain_1h <- data.frame(time = 1, mean_te = 64.00, sd_te = 1.00)
+
+# Confirm goodness-of-fit R^2 matches Source Data Figure_4C cell P2 (0.9846)
+pred_at_obs <- sim_sd |>
+  dplyr::filter(time %in% obs_fig4c$time) |>
+  dplyr::arrange(time)
+r2_rep1 <- stats::cor(obs_fig4c$rep1, pred_at_obs$Cc)^2
+r2_mean <- stats::cor(obs_fig4c$mean_te, pred_at_obs$Cc)^2
+stopifnot(abs(r2_rep1 - 0.98455) < 1e-3, r2_mean > 0.98)
+
+sim_plot <- sim_sd |>
+  dplyr::filter(time <= 170)
+
+ggplot() +
+  geom_hline(yintercept = 37, linetype = "dashed", colour = "grey45") +
+  geom_line(
+    data = sim_plot,
+    aes(x = time, y = Cc, colour = "2-Compartment iPK/PD model (blood)"),
+    linewidth = 1
+  ) +
+  geom_errorbar(
+    data = obs_fig4c,
+    aes(x = time, ymin = mean_te - sd_te, ymax = mean_te + sd_te),
+    width = 3, colour = "#2b6cb0"
+  ) +
+  geom_point(
+    data = obs_fig4c,
+    aes(x = time, y = mean_te, shape = "Observed 10 mg/kg IV (blood, mean +/- SD)"),
+    size = 2.6, colour = "black"
+  ) +
+  geom_point(
+    data = obs_brain_1h,
+    aes(x = time, y = mean_te, shape = "Observed 10 mg/kg IV (brain, 1 h)"),
+    size = 3.6, colour = "#d9381e"
+  ) +
+  annotate(
+    "text", x = 140, y = 39.5,
+    label = "METE = 37%", size = 3.2, colour = "grey30"
+  ) +
+  scale_colour_manual(
+    name = NULL,
+    values = c("2-Compartment iPK/PD model (blood)" = "#2b6cb0")
+  ) +
+  scale_shape_manual(
+    name = NULL,
+    values = c(
+      "Observed 10 mg/kg IV (blood, mean +/- SD)" = 16,
+      "Observed 10 mg/kg IV (brain, 1 h)" = 8
+    )
+  ) +
+  coord_cartesian(xlim = c(0, 170), ylim = c(0, 72)) +
+  labs(
+    x = "Time (h)",
+    y = "SOD1G93A Dimer / Target Engagement (%)",
+    title = "Figure 4c -- S-XL6 10 mg/kg IV two-compartment iPK/PD profile",
+    subtitle = sprintf("Simulated ODE curve vs. published Source Data (R^2 = %.4f vs. rep 1; %.4f vs. mean)", r2_rep1, r2_mean),
+    caption = "Replicates Figure 4c of Hossain 2025."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.box = "vertical")
+```
+
+## Two-pool decomposition and 24-h dosing-interval check (Decision 6)
+
+Hossain et al. (Results, *Is the predicted dose regimen acceptable (D6)*) note
+that the two-compartment model partitions engaged SOD1G93A into a fast pool
+(60% of initial engagement, `t1/2 = 11.1 h`) and a slow pool (40%, `t1/2 =
+86.7 h`), and evaluate target engagement persistence over a 24-h dosing
+interval against the 37% METE threshold.
+
+```{r figure-4-components}
+comp_df <- sim_sd |>
+  dplyr::filter(time <= 168) |>
+  dplyr::transmute(
+    time = time,
+    Total = Cc,
+    `Fast pool (60%, t1/2 = 11.1 h)` = 37.8 * exp(-0.06248 * time),
+    `Slow pool (40%, t1/2 = 86.7 h)` = 25.6 * exp(-0.007997 * time),
+    `Brain (Kp = 1.01)` = Cbrain
+  ) |>
+  tidyr::pivot_longer(-time, names_to = "Component", values_to = "TE")
+
+ggplot(comp_df, aes(x = time, y = TE, colour = Component, linetype = Component)) +
+  geom_hline(yintercept = 37, linetype = "dotted", colour = "grey45") +
+  geom_line(linewidth = 0.9) +
+  scale_linetype_manual(
+    values = c(
+      "Total" = "solid",
+      "Brain (Kp = 1.01)" = "dashed",
+      "Fast pool (60%, t1/2 = 11.1 h)" = "dotdash",
+      "Slow pool (40%, t1/2 = 86.7 h)" = "longdash"
+    )
+  ) +
+  labs(
+    x = "Time (h)",
+    y = "Target Engagement (%)",
+    title = "Biexponential pool decomposition and brain extrapolation (10 mg/kg IV)",
+    caption = "Derived from Figure 4c and Methods (Kp(TE) = 1.01) of Hossain 2025."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+At 24 h after a single 10 mg/kg IV bolus, predicted whole-blood `%TE` is
+`r sprintf("%.1f%%", sim_sd$Cc[sim_sd$time == 24])` (`r sprintf("%.1f%%", 100 * sim_sd$Cc[sim_sd$time == 24] / sim_sd$Cc[sim_sd$time == 0])` of `C0 = 63.4%`, or
+`r sprintf("%.1f%%", 100 * sim_sd$Cc[sim_sd$time == 24] / sim_sd$Cc[sim_sd$time == 1])` of 1-h `%TE`), while predicted brain `%TE` is
+`r sprintf("%.1f%%", sim_sd$Cbrain[sim_sd$time == 24])`. Under the linear
+approximation, repeating 10 mg/kg IV Q24h would exceed 100% TE after the second
+dose because linear superposition ignores target saturation (see Assumptions
+and deviations); the single-dose profile therefore defines the validated
+operating regime of the published `iPK/PD` model.
+
+# PKNCA validation
+
+Noncompartmental exposure and terminal half-life metrics are computed on the
+simulated single-dose `10 mg/kg IV` whole-blood `%TE` curve using `PKNCA`
+(with `route = "intravascular"` and `time = 0` retained at `Cc = 63.4%`).
+
+```{r pknca}
+sim_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_df <- ev_single |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "%",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg",
+  route = "intravascular"
+)
+
+# Compute AUC0-168 (matching the 168-h sampling window of Fig. 4c) and
+# AUC0-inf / Cmax / terminal t1/2 over the extended 0-720 h horizon.
+intervals_inf <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+nca_inf <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_inf))
+
+intervals_168 <- data.frame(
+  start   = 0,
+  end     = 168,
+  auclast = TRUE
+)
+nca_168 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_168))
+
+intervals_72 <- data.frame(
+  start   = 0,
+  end     = 72,
+  auclast = TRUE
+)
+nca_72 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_72))
+
+nca_summary <- tibble::tibble(
+  metric = c(
+    "Cmax (t = 0 h)",
+    "Predicted %TE at t = 1 h (blood)",
+    "Predicted %TE at t = 1 h (brain)",
+    "AUC0-72 (blood)",
+    "AUC0-168 (blood)",
+    "AUC0-inf (blood)",
+    "Terminal half-life (slow compartment)"
+  ),
+  units = c("%", "%", "%", "%*h", "%*h", "%*h", "h"),
+  simulated = c(
+    nca_inf$result$PPORRES[nca_inf$result$PPTESTCD == "cmax"],
+    sim_sd$Cc[sim_sd$time == 1],
+    sim_sd$Cbrain[sim_sd$time == 1],
+    nca_72$result$PPORRES[nca_72$result$PPTESTCD == "auclast"],
+    nca_168$result$PPORRES[nca_168$result$PPTESTCD == "auclast"],
+    nca_inf$result$PPORRES[nca_inf$result$PPTESTCD == "aucinf.obs"],
+    nca_inf$result$PPORRES[nca_inf$result$PPTESTCD == "half.life"]
+  ),
+  analytic = c(
+    63.40,
+    60.91,
+    61.52,
+    100 * (0.378 / 0.06248 * (1 - exp(-0.06248 * 72)) + 0.256 / 0.007997 * (1 - exp(-0.007997 * 72))),
+    100 * (0.378 / 0.06248 * (1 - exp(-0.06248 * 168)) + 0.256 / 0.007997 * (1 - exp(-0.007997 * 168))),
+    100 * (0.378 / 0.06248 + 0.256 / 0.007997),
+    log(2) / 0.007997
+  )
+)
+
+nca_summary |>
+  dplyr::mutate(
+    simulated = round(simulated, 2),
+    analytic  = round(analytic, 2)
+  ) |>
+  dplyr::rename(
+    "Metric"           = metric,
+    "Units"            = units,
+    "Simulated (PKNCA)" = simulated,
+    "Analytic exact"   = analytic
+  ) |>
+  knitr::kable(
+    caption = "Simulated PKNCA metrics vs. exact biexponential integrals for 10 mg/kg IV S-XL6.",
+    align = c("l", "l", "r", "r")
+  )
+```
+
+## Comparison against published NCA
+
+Figure 4 of Hossain 2025 reports the IV `iPK/PD` summary metrics
+`AUC0-168: 3806` (which equals the fitted model's exact `AUC0-inf = 3806.2 %*h`;
+see Assumptions and deviations) and `t1/2: 87 hours (slow compartment)`
+alongside `t1/2: 11 hours (fast compartment)` and `Kp (Brain): 1.01`.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                 ~aucinf.obs, ~half.life,
+  "10 mg/kg IV (single dose)",       3806,         87
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_inf,
+  reference     = published,
+  by            = "treatment",
+  units         = c(aucinf.obs = "%*h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+# Both AUC0-inf and terminal half-life agree within <1% of published Figure 4
+sim_auc_inf <- nca_inf$result$PPORRES[nca_inf$result$PPTESTCD == "aucinf.obs"]
+sim_thalf   <- nca_inf$result$PPORRES[nca_inf$result$PPTESTCD == "half.life"]
+stopifnot(
+  abs(sim_auc_inf / 3806 - 1) < 0.01,
+  abs(sim_thalf / 87 - 1) < 0.02
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published IV iPK/PD NCA metrics (Figure 4 of Hossain 2025). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+No rows are flagged (`*`): simulated `AUC0-inf` (`r sprintf("%.1f %%*h", sim_auc_inf)`)
+and terminal half-life (`r sprintf("%.2f h", sim_thalf)`) match the published
+Figure 4 values (`3806 %*h` and `87 h`) within 1%. In addition, simulated
+`AUC0-72` (`r sprintf("%.1f %%*h", nca_72$result$PPORRES[nca_72$result$PPTESTCD == "auclast"])`)
+reproduces the authors' oral bioavailability calculation against the published
+150 mg/kg PO `AUC0-72 = 2406 %*h`:
+`(2406 / 150) / (1999.4 / 10) = 8.02%`, matching the `8%` printed in Figure 4.
+
+# Assumptions and deviations
+
+- **Parameter provenance (Source Data workbook).** The main text and Figure 4
+  report the fast and slow half-lives (`11 h` and `87 h`), the relative pool
+  fractions (`60%` and `40%`), `AUC = 3806`, and `Kp (Brain) = 1.01`, while the
+  exact four fitted biexponential constants (`A = 0.378`, `B = 0.256`,
+  `alpha = 0.06248 1/h`, `beta = 0.007997 1/h`, `R^2 = 0.9846`) are published
+  in the accompanying Nature Communications Source Data file (`Figure_4C`
+  sheet, `Two compartment` column). The packaged model transcribes `alpha` and
+  `beta` verbatim and computes `vc = Dref / (100 * (A + B))` and
+  `k21 = (A * beta + B * alpha) / (A + B)` algebraically so that the two-state
+  mammillary ODE system reproduces the authors' published curve identically.
+- **Typographical error in Supplementary Figure 2.** Supplementary Figure 2
+  prints the second-compartment differential equation as
+  `dTE2/dt = k12[TE]*TE1 - k[TE]*TE1` (and the analogous
+  `dC2/dt = k12*C1 - k*C1` in the traditional-PK column), which is inconsistent
+  with the two-compartment schematic printed immediately above it and does not
+  produce a biexponential decay. The authors' Source Data spreadsheet evaluates
+  the exact biexponential `C(t) = A * exp(-alpha * t) + B * exp(-beta * t)` for
+  Figure 4c. Following the authors' spreadsheet and schematic, the packaged
+  model implements the standard mammillary ODE
+  `d/dt(peripheral1) = k12 * central - k21 * peripheral1`.
+- **Figure 4 AUC label (`AUC0-168: 3806`).** Figure 4 prints `AUC0-168: 3806`
+  for the 10 mg/kg IV arm. Evaluating the authors' own fitted biexponential gives
+  `AUC0-168 = 2970.9 %*h` (matching the observed trapezoidal `AUC1-168 = 2971.7
+  %*h` from `Figure_4C`) and `AUC0-inf = 100 * (0.378/0.06248 + 0.256/0.007997)
+  = 3806.2 %*h`. The printed `3806` value is therefore `AUC0-inf`, and the NCA
+  comparison table above pairs it against `aucinf.obs`.
+- **Linear dose-scaling scope and target saturation.** The `iPK/PD` framework
+  applies linear compartmental kinetics directly to `%TE`, which is physically
+  bounded in `[0, 100%]`. Because the model was calibrated to a single
+  `10 mg/kg IV` bolus (`C0 = 63.4%`), extrapolating linearly to single IV doses
+  above `~15.8 mg/kg` or unadjusted repeated IV doses will predict `%TE > 100%`.
+  Use this model within the linear calibration regime or couple it to a
+  saturable target-binding model for high-dose extrapolation.
+- **Oral (PO) and subcutaneous (SC) routes not parametrised.** Figure 4d
+  presents a 150 mg/kg PO time course (`1-72 h`, `n = 2`) with NCA summaries
+  (`%Dimer_max = 51%`, `Tmax = 8 h`, `AUC0-72 = 2406 %*h`, `%F_PO = 7-8%`), and
+  Figure 4b presents 1-h SC snapshots (`%F_SC@1h = 38%`), but the authors did
+  not fit a first-order absorption rate constant (`ka`) or depot compartment.
+  No extravascular absorption parameters were invented; only the IV disposition
+  model and brain partition extrapolation are packaged.
+- **Deterministic model (no IIV or residual-error variance).** The source
+  fitted the biexponential curve to `n = 2` mice without estimating
+  between-subject variability or a residual-error variance. Accordingly, no
+  `eta` terms are declared and both `addSd` and `addSd_Cbrain` are fixed at
+  `0`.
+- **Brain target-engagement extrapolation.** Brain `%TE` (`Cbrain`) is derived
+  algebraically as `Cc * kp_brain` per Methods (`%TE_target_tissue = %TE_blood
+  * Kp(TE)`), using `Kp (Brain) = 1.01` from Figure 4 (main text rounds to
+  `1.0`), which was measured at a single 1-h post-IV time point (`64.0%` brain
+  vs. `65.5%` blood in Figure 4b).
+- **Errata check.** The published Nature Communications JATS full text,
+  Supplementary Information, and Transparent Peer Review File were inspected on
+  2026-12-21; no correction notice or erratum accompanies the 2025 publication
+  record.
