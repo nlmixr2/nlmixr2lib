@@ -11162,6 +11162,8 @@ navbar:
         href: articles/Nijstad_2022_vincristine.html
       - text: "Vincristine (vandeVelde 2020)"
         href: articles/vandeVelde_2020_vincristine.html
+      - text: "Vincristine dog (Hantrakul 2014)"
+        href: articles/Hantrakul_2014_vincristine_dog.html
       - text: "Vincristine mipd (Centanni 2024)"
         href: articles/Centanni_2024_vincristine.html
       - text: "Vinflunine (Schmitt 2018)"
@@ -12647,6 +12649,7 @@ articles:
   - articles/Hansson_2013a_sunitinib
   - articles/Hansson_2013b_sunitinib
   - articles/Hansson_2013c_sunitinib
+  - articles/Hantrakul_2014_vincristine_dog
   - articles/Hanzel_2021_infliximab
   - articles/Hanzel_2022_vedolizumab
   - articles/Hao_2013_azithromycin_mouse
