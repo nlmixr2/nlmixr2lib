@@ -1024,6 +1024,10 @@ navbar:
         href: articles/Ambery_2015_batefenterol.html
       - text: "Batiraxcept (Bonifacio 2020)"
         href: articles/Bonifacio_2020_batiraxcept.html
+      - text: "Bche pig (Huang 2008)"
+        href: articles/Huang_2008_butyrylcholinesterase_pig.html
+      - text: "Bchehsa pig (Huang 2008)"
+        href: articles/Huang_2008_butyrylcholinesterase_pig.html
       - text: "Bedaquiline (Kurosawa 2021)"
         href: articles/Kurosawa_2021_bedaquiline.html
       - text: "Bedaquiline (Shao 2023)"
@@ -12777,6 +12781,7 @@ articles:
   - articles/Hu_2026_pemetrexed_osimertinib_mouse_qsp
   - articles/Hu_2026_utreloxastat
   - articles/Hua_2015_anrukinzumab
+  - articles/Huang_2008_butyrylcholinesterase_pig
   - articles/Huang_2017_vrc01
   - articles/Huang_2019_tilmicosin
   - articles/Huang_2021_cholecalciferol_pbpk

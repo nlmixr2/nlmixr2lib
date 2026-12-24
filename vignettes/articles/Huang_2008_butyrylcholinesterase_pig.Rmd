@@ -1,0 +1,246 @@
+---
+title: "Butyrylcholinesterase-albumin fusion PK in pigs (Huang 2008)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Butyrylcholinesterase-albumin fusion PK in pigs (Huang 2008)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Huang et al. (2008) genetically fused recombinant human butyrylcholinesterase
+(huBChE) to human serum albumin (hSA) to prolong the circulatory half-life of
+the enzyme, which is of interest as a stoichiometric bioscavenger antidote
+against organophosphorus poisoning. The ~150 kDa fusion protein and a
+tetramer-enriched recombinant huBChE comparator were each given as a single
+10 mg/kg intravenous dose to juvenile pigs, and plasma BChE activity was
+followed with the Ellman assay. A two-compartment model fitted in NONMEM
+(version 5) by MDS Pharma Services characterised the disposition of each
+preparation (Huang 2008, Methods; Table 1).
+
+The package ships the two preparations as two model files, both validated here:
+
+* **`Huang_2008_bchehsa_pig`** -- the albumin-fusion protein (terminal
+  half-life ~32 h).
+* **`Huang_2008_bche_pig`** -- the tetramer-enriched comparator (terminal
+  half-life ~3 h).
+
+```{r models}
+fusion <- readModelDb("Huang_2008_bchehsa_pig")
+tetramer <- readModelDb("Huang_2008_bche_pig")
+```
+
+* Citation: `r rxode2::rxode(fusion)$reference`
+* Fusion description: `r rxode2::rxode(fusion)$description`
+* Comparator description: `r rxode2::rxode(tetramer)$description`
+* Article: <https://doi.org/10.1186/1472-6750-8-50>
+
+# Population
+
+The pharmacokinetic study used juvenile pigs of ~20 kg (Huang 2008, Methods
+"Pharmacokinetic study of in vitro purified BChE/hSA"). Two pigs received the
+in-vitro-produced, partially purified BChE/hSA fusion protein and four pigs
+received the transgenically produced tetramer-enriched recombinant BChE, each at
+10 mg/kg i.v. Plasma was sampled at 1, 2.5, 5, 15, 30 min, then 1, 2, 4, 8, 24,
+48, 72 and 96 h and analysed by the Ellman assay with the untreated-plasma
+background activity (~1.6 U/mL) subtracted. The dose was quantified by activity
+using 720 units = 1 mg purified plasma huBChE.
+
+The population metadata are available programmatically, e.g.
+`readModelDb("Huang_2008_bchehsa_pig")()$population`.
+
+# Source trace
+
+Every parameter is also traced in an in-file comment next to its `ini()` entry.
+All values are the average post-hoc Bayesian estimates of Huang 2008 Table 1
+("Summary of the average (CV%) pharmacokinetic parameters from post-hoc bayesian
+estimates following protein i.v. injection in juvenile pigs").
+
+| Parameter | Fusion (BChE/hSA) | Tetramer BChE | Source |
+|-----------|-------------------|---------------|--------|
+| `kel` (K)   | 0.0579 /h (CV 0.0%)   | 0.689 /h (CV 28.4%)        | Table 1 |
+| `k12` (K12) | 0.0993 /h (CV 100%)   | 0.553 /h (CV 18.4%)        | Table 1 |
+| `k21` (K21) | 0.103 /h (CV 99.9%)   | 0.592 /h (CV 0.000845%)    | Table 1 |
+| `vc` (Vc)   | 0.581 L (CV 0.0%)     | 0.120 L (CV 42.9%)         | Table 1 |
+| `bl_bche` (Vehicle) | 1.83 U/mL (CV 0.0%) | 1.45 U/mL (CV 0.0%) | Table 1 |
+| `Thalf` (reported)  | 32.4 h (CV 29.8%)   | 2.74 h (CV 12.6%)   | Table 1 |
+| `d/dt(central)`, `d/dt(peripheral1)` | two-compartment IV | two-compartment IV | Methods, Table 1 |
+
+# Simulation
+
+Both preparations received 10 mg/kg i.v. in a ~20 kg pig, which in activity
+units is `10 * 20 * 720 = 144000` U as an intravenous bolus into the central
+compartment. The deterministic (typical-value) profiles below set the random
+effects to zero.
+
+```{r simulate-typical}
+dose_U <- 10 * 20 * 720 # 10 mg/kg * 20 kg * 720 U/mg
+
+obs_grid <- sort(unique(c(
+  seq(0, 8, by = 0.05),
+  seq(8, 144, by = 0.25)
+)))
+
+ev <- et(amt = dose_U, cmt = "central") |>
+  et(obs_grid)
+
+sim_typical <- bind_rows(
+  rxSolve(zeroRe(fusion), ev, returnType = "data.frame") |>
+    mutate(treatment = "BChE/hSA fusion", bg = 1.83),
+  rxSolve(zeroRe(tetramer), ev, returnType = "data.frame") |>
+    mutate(treatment = "Tetramer BChE", bg = 1.45)
+) |>
+  mutate(drug = Cc - bg) # plasma BChE activity above the assay background
+```
+
+# Replicate published figures
+
+Figure 2 of Huang 2008 plots plasma BChE activity (% above control) versus time
+for each pig and shows the striking difference in persistence between the two
+preparations. The absolute percentage depends on the specific activity of each
+(partially purified) preparation, which is not reported, so the panel below
+plots activity above background on a log scale to reproduce the **shape** and
+the ~10-fold difference in terminal decline rather than the absolute magnitude.
+
+```{r figure-2}
+ggplot(sim_typical, aes(time, drug, colour = treatment)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Plasma BChE activity above background (U/mL)",
+    colour = NULL,
+    title = "Two-compartment IV disposition of the two preparations",
+    caption = "Reproduces the shape of Figure 2 of Huang 2008."
+  ) +
+  theme(legend.position = "top")
+```
+
+The fusion protein sustains a slow terminal decline out to days, whereas the
+tetramer-enriched preparation is cleared within ~1 day.
+
+# PKNCA validation
+
+The paper's single quantitative PK endpoint is the apparent terminal
+elimination half-life (Table 1). We recover it from the deterministic profiles
+with PKNCA, comparing both preparations against Table 1. The IV-bolus
+concentration at `time = 0` is the back-extrapolated peak, so no pre-dose row is
+added.
+
+```{r pknca}
+sim_nca <- sim_typical |>
+  dplyr::filter(!is.na(drug), drug > 0) |>
+  dplyr::transmute(id = 1L, time, conc = drug, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, conc ~ time | treatment + id)
+
+dose_df <- data.frame(
+  id = 1L,
+  time = 0,
+  amt = dose_U,
+  treatment = c("BChE/hSA fusion", "Tetramer BChE")
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published half-life
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,         ~half.life,
+  "BChE/hSA fusion",  32.4,
+  "Tetramer BChE",    2.74
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = "half.life",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published terminal half-life (Huang 2008 Table 1). * differs by >20%."
+)
+```
+
+```{r nca_assertions}
+hl <- as.data.frame(nca_res$result)
+hl <- hl[hl$PPTESTCD == "half.life", c("treatment", "PPORRES")]
+hl_fusion <- hl$PPORRES[hl$treatment == "BChE/hSA fusion"]
+hl_tetra <- hl$PPORRES[hl$treatment == "Tetramer BChE"]
+
+stopifnot(
+  # Structural: a mis-transcribed micro-constant would move these by tens of
+  # percent. The typical-value solve is deterministic, so these bounds are
+  # machine-independent.
+  abs(hl_fusion - 27.3) < 3, # typical-value terminal half-life of the fusion
+  abs(hl_tetra - 2.68) < 0.4, # typical-value terminal half-life of the comparator
+  # The albumin fusion extends the terminal half-life roughly ten-fold, the
+  # paper's central finding.
+  hl_fusion / hl_tetra > 7
+)
+```
+
+The fusion's typical-value terminal half-life (~27 h) is within the reported
+29.8% CV of the Table 1 value of 32.4 h; the small difference arises because the
+reported half-life is the average of the per-animal post-hoc estimates rather
+than the half-life computed from the average micro-constants. The comparator
+matches Table 1 to ~2%.
+
+# Assumptions and deviations
+
+- **Parameterisation.** The model is encoded directly in the micro-rate
+  constants reported in Table 1 (`kel`, `k12`, `k21`, `vc`) rather than in
+  `cl`/`q`/`vp`, because that is the form in which Huang 2008 reports the fit.
+- **Between-subject variability.** Table 1 reports a CV% for each parameter
+  from the post-hoc Bayesian estimates of a very small cohort (n = 2 fusion,
+  n = 4 comparator). These are empirical coefficients of variation, not
+  estimated OMEGA values; the maintainers encoded them as log-normal
+  `omega^2 = log(1 + CV^2)` on the parameters whose reported CV was non-zero
+  (fusion: `k12`, `k21`; comparator: `kel`, `k12`, `vc`) and placed no eta on
+  parameters reported with CV 0.0% (or ~0, as for the comparator's `k21`). The
+  100% CVs on the fusion's intercompartmental constants reflect the two-animal
+  cohort and should be read as illustrative.
+- **Residual error.** Huang 2008 reports only the post-hoc Bayesian parameter
+  summary of an external NONMEM analysis and gives no residual-error model, so
+  `propSd` is held at `fixed(0)`. Validation here is therefore on the
+  deterministic typical-value profile.
+- **Observable and background.** The observation is plasma BChE activity in
+  U/mL; a constant background term (`bl_bche`, the "Vehicle" of Table 1) is
+  added to the drug contribution. The compartment states and dose are in
+  activity units (720 U = 1 mg purified plasma huBChE); `vc` is in L, so the
+  observable divides by 1000 to reach U/mL.
+- **Absolute activity scale.** The administered dose in activity units
+  (144000 U) and the central volume (0.581 L) imply a peak plasma activity far
+  higher than the "% above control" shown in Figure 2, because the specific
+  activity of the partially purified preparations is lower than that of plasma
+  huBChE and is not reported. The maintainers therefore validate the terminal
+  half-life (Table 1, the paper's quantitative PK endpoint) and the profile
+  shape, not the absolute Figure 2 magnitude.
+- **Species.** Both models are preclinical (juvenile pig). No correction notice
+  for Huang 2008 was found as of 2026-12-24.
