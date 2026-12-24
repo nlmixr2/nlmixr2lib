@@ -1836,8 +1836,12 @@ navbar:
         href: articles/Koele_2025_btz043.html
       - text: "Btz043 bacterialload (Koele 2025)"
         href: articles/Koele_2025_btz043.html
-      - text: "Btz043 mouse (Ngara 2025)"
-        href: articles/Ngara_2025_btz043_bpal_mouse.html
+      - text: "Btz043 mbla (McClean 2026)"
+        href: articles/McClean_2026_btz043.html
+      - text: "Btz043 pc1 (McClean 2026)"
+        href: articles/McClean_2026_btz043.html
+      - text: "Btz043 pc1 cfuttp (McClean 2026)"
+        href: articles/McClean_2026_btz043.html
       - text: "Buagafuran rat (Yang 2017)"
         href: articles/Yang_2017_buagafuran.html
       - text: "Budesonide (Simeoli 2024)"
@@ -16599,6 +16603,7 @@ articles:
   - articles/McCann_2025_midazolam
   - articles/McCarthy_2016_artefenomel
   - articles/McCarthy_2026_vancomycin
+  - articles/McClean_2026_btz043
   - articles/McKenna_2017_doxorubicin
   - articles/McKnite_2026_midazolam_crrt
   - articles/McLachlan_1996_fluconazole

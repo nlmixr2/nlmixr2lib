@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ali 2026 dolutegravir in plasma and cerebrospinal fluid ([doi:10.1002/psp4.70345](https://doi.org/10.1002/psp4.70345)) -- South African adults living with HIV, predominantly female and overweight or obese.
+- Add McClean 2026 BTZ-043 TB-MBLA and joint-biomarker (pPCA PC1) bacterial-load exposure-response ([doi:10.1002/psp4.70311](https://doi.org/10.1002/psp4.70311)) -- adults with drug-susceptible pulmonary tuberculosis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
