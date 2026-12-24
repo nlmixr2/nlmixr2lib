@@ -6352,6 +6352,8 @@ navbar:
         href: articles/Mueller_2025_mescaline.html
       - text: "Mescaline gooddrugeffect (Mueller 2025)"
         href: articles/Mueller_2025_mescaline.html
+      - text: "Metal (Argasinski 2012)"
+        href: articles/Argasinski_2012_metal.html
       - text: "Metformin (Chae 2012)"
         href: articles/Chae_2012_metformin.html
       - text: "Metformin (Choi 2018)"
@@ -11653,6 +11655,7 @@ articles:
   - articles/Archary_2019_lamivudine
   - articles/Areberg_2006_escitalopram
   - articles/Aregbe_2012_alvespimycin
+  - articles/Argasinski_2012_metal
   - articles/Arora_2021_letrozole_rat
   - articles/Arrieta_2021_isavuconazole
   - articles/Arshad_2020_fluorouracil

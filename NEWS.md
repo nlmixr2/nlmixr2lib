@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Argasinski 2012 metal toxicokinetics cell demography (TKCD) model ([doi:10.1007/s10646-012-0972-6](https://doi.org/10.1007/s10646-012-0972-6)) -- gut epithelial cells of a terrestrial invertebrate (ground beetle, *Pterostichus oblongopunctatus*).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

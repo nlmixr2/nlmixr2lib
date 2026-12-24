@@ -1,0 +1,294 @@
+---
+title: "Metal toxicokinetics cell demography (Argasinski 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Metal toxicokinetics cell demography (Argasinski 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Argasinski_2012_metal"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Argasinski_2012_metal"))$description`
+* Article: <https://doi.org/10.1007/s10646-012-0972-6>
+
+The toxicokinetics cell demography (TKCD) model is a mechanistic alternative to
+the classic one-compartment two-phase toxicokinetic model for metals in
+terrestrial invertebrates. The classic model fixes an absorption rate constant
+`ka` and an excretion rate constant `ke`, so a body-metal concentration can only
+rise asymptotically to the `ka`/`ke` balance. Real invertebrate data instead
+show three phases: a fast rise (phase I), a decline to a lower equilibrium while
+exposure continues (phase II), and a further fall once the animal is returned to
+clean food (phase III). The TKCD model reproduces this without any phase-specific
+rate constants: the metal poisons the gut epithelial cells that absorb it, and
+the whole-organism absorption and excretion rates emerge from how fast those
+cells die and are replaced.
+
+This is a deterministic, illustrative model. The authors state explicitly that
+fitting a mechanistic model of this kind to observed trajectories is not
+methodologically correct, so the parameter values (five cell-death probabilities
+and a birth rate) were **chosen arbitrarily** to demonstrate the qualitative
+behaviour. There is no inter-individual variability and no residual-error model.
+
+# Biological context
+
+The model reduces an individual to its intestine, and the intestine to a
+population of gut epithelial cells of one type. Each cell can absorb toxic metal
+particles and, carrying more of them, die with higher probability; dead cells
+(which take their accumulated metal with them, e.g. in intracellular granules)
+are replaced by new uncontaminated cells. The cells are grouped into five
+discrete *contamination classes*: class `i` holds the cells carrying `i - 1`
+toxic particles each. The study organism used for comparison is the ground
+beetle *Pterostichus oblongopunctatus*; the high-toxicity scenario is compared
+qualitatively with whole-body nickel concentrations measured in that species fed
+2,500 mg Ni/kg dry food (Bednarska et al. 2011), but the model was **not** fitted
+to those data.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Argasinski_2012_metal")()$population`).
+
+# Source trace
+
+Every value is from the Argasinski 2012 Methods; the model is governed by the
+simplified ordinary-differential-equation system and the arbitrary parameter
+choices stated there.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `brate` (birth rate `b`) | 10 cells/time unit | Methods ("birth rate b = 10") |
+| `ddeath1` (`d1`) | 0.1 | Methods ("d1 = 0.1") |
+| `ddeath2` (`d2`) | 0.11 | Methods ("d2 = 0.11") |
+| `ddeath3` (`d3`) | 0.2 | Methods ("d3 = 0.2") |
+| `ddeath4` (`d4`) | 0.9 | Methods ("d4 = 0.9") |
+| `ddeath5` (`d5`) | 1 | Methods ("d5 = 1"; the top class is certain to die, which drives turnover) |
+| `dc` (`delta_C`) | 1 / 9 / 34 | Figs. 1 / 2 / 3 (low / moderate / high toxicity) |
+| `d/dt(nclass1)` | n/a | Methods, simplified `N1` equation |
+| `d/dt(nclass2..4)` | n/a | Methods, simplified `Ni` equation |
+| `d/dt(nclass5)` | n/a | Methods, simplified `Nl` equation (`d5 = 1`) |
+| `nclass1(0) = brate/ddeath1 = 100` | 100 | Methods ("N1(0) = b/d1 = 100") |
+| `Cint = sum_i N_i*(i-1)` | n/a | Methods (see Errata on the `N_1` typo) |
+| `kelim = sum_i N_i*d_i*(i-1) / sum_i N_i*(i-1)` | n/a | "Classical theory from the TKCD point of view" (Fig. 4) |
+
+## Units / dimensional check
+
+Time is in arbitrary (dimensionless) steps; there is no physical time unit. The
+states are cell counts, scaled so the total at `t = 0` is 100 (a percentage of
+the uncontaminated epithelium). Each ODE term is a (dimensionless) rate times a
+cell count, giving cells per time unit on both sides. `absorp = dc / N` is a
+per-cell probability and is dimensionless as long as `dc <= N`; the authors note
+that biologically sensible scenarios keep `dc / N <= 1`.
+
+# The packaged model
+
+```{r model}
+mod <- readModelDb("Argasinski_2012_metal")
+mod
+```
+
+```{r helper}
+# Solve one exposure scenario. `dc` (the number of toxic particles presented to
+# the gut per time unit) is the only input that changes between the paper's
+# three figures; override it per run. The model is deterministic, so a single
+# solve is the whole prediction -- no cohort, no random effects.
+run_scenario <- function(dc, tmax = 100, by = 0.25) {
+  ev <- rxode2::et(seq(0, tmax, by = by))
+  rxode2::rxSolve(mod, params = c(dc = dc), events = ev, returnType = "data.frame")
+}
+```
+
+# Steady-state check (uncontaminated organism)
+
+With no exposure (`dc = 0`) the gut sits at its uncontaminated steady state:
+class 1 holds all 100 cells, classes 2-5 are empty, and the body burden `Cint`
+stays at 0 indefinitely. This confirms the initial condition
+`nclass1(0) = brate/ddeath1` and the sign of every turnover term.
+
+```{r steady-state}
+ss <- run_scenario(dc = 0, tmax = 200)
+ss_end <- ss[nrow(ss), ]
+stopifnot(
+  abs(ss_end$Cint) < 1e-6,
+  abs(ss_end$Ncells - 100) < 1e-6,
+  abs(ss_end$nclass1 - 100) < 1e-6,
+  all(abs(ss$Cint) < 1e-6)
+)
+```
+
+# Replicate Figures 1-3 (three toxicity scenarios)
+
+Each figure shows the surviving fraction of gut cells (upper panel) and the
+total toxicant burden in the gut (lower panel) over time, for a fixed exposure
+level.
+
+```{r scenarios}
+scen <- bind_rows(
+  run_scenario(1) |> mutate(scenario = "Fig. 1 low (dc = 1)"),
+  run_scenario(9) |> mutate(scenario = "Fig. 2 moderate (dc = 9)"),
+  run_scenario(34) |> mutate(scenario = "Fig. 3 high (dc = 34)")
+) |>
+  mutate(scenario = factor(
+    scenario,
+    levels = c("Fig. 1 low (dc = 1)", "Fig. 2 moderate (dc = 9)", "Fig. 3 high (dc = 34)")
+  ))
+```
+
+```{r fig-cells}
+# Replicates the upper panels of Figs. 1-3 of Argasinski 2012: percentage of
+# surviving gut cells vs. time.
+ggplot(scen, aes(time, Ncells)) +
+  geom_line() +
+  facet_wrap(~scenario, scales = "free_y") +
+  labs(
+    x = "Time (arbitrary units)", y = "Percentage of gut cells",
+    title = "Figures 1-3 (upper panels): gut epithelial cell survival",
+    caption = "Replicates the upper panels of Figs. 1-3 of Argasinski 2012."
+  )
+```
+
+```{r fig-burden}
+# Replicates the lower / middle panels of Figs. 1-3: total toxicant amount in
+# the gut vs. time (the whole-organism body burden Cint).
+ggplot(scen, aes(time, Cint)) +
+  geom_line() +
+  facet_wrap(~scenario, scales = "free_y") +
+  labs(
+    x = "Time (arbitrary units)", y = "Total toxicant amount in gut (Cint)",
+    title = "Figures 1-3 (toxicant panels): gut metal burden",
+    caption = "Replicates the toxicant panels of Figs. 1-3 of Argasinski 2012."
+  )
+```
+
+The published figures give these targets (read from Figs. 1-3): low toxicity
+settles near a burden of 7.5 with ~1% cell loss; moderate toxicity overshoots to
+a burden near 45 and loses ~16% of cells; high toxicity peaks near 85 early,
+then falls back toward the moderate level (~47) while losing ~65% of cells. The
+packaged model reproduces each, and a mis-transcribed birth rate, death
+probability or exposure would move these by tens of percent.
+
+```{r assert-scenarios}
+s1 <- run_scenario(1)
+s9 <- run_scenario(9)
+s34 <- run_scenario(34)
+
+end_of <- function(s) s[nrow(s), ]
+peak_of <- function(s) s[which.max(s$Cint), ]
+
+e1 <- end_of(s1)
+e9 <- end_of(s9)
+p9 <- peak_of(s9)
+e34 <- end_of(s34)
+p34 <- peak_of(s34)
+
+stopifnot(
+  # Fig. 1 low toxicity: burden plateau ~7.5, ~1% cell loss.
+  e1$Cint > 6.5, e1$Cint < 8.5,
+  e1$Ncells > 98.3, e1$Ncells < 99.4,
+  # Fig. 2 moderate: burden overshoot ~44-45 then settle ~42, ~16% cell loss.
+  p9$Cint > 40, p9$Cint < 48,
+  e9$Ncells > 80, e9$Ncells < 86,
+  # Fig. 3 high: burden peak ~85 near t = 6, decline toward the Fig. 2 level
+  # (~47), ~65% cell loss.
+  p34$Cint > 78, p34$Cint < 92,
+  p34$time > 4, p34$time < 9,
+  e34$Cint > 42, e34$Cint < 52,
+  e34$Ncells > 30, e34$Ncells < 38
+)
+```
+
+# Replicate Figure 4 (instantaneous elimination rate)
+
+From the TKCD system an *instantaneous* whole-organism elimination
+(decontamination) rate can be derived, analogous to the classic model's `ke`
+but now a non-constant function of the gut state:
+`kelim = sum_i N_i*d_i*(i-1) / sum_i N_i*(i-1)`. For the high-toxicity scenario
+(Fig. 4 conditions) it starts at `ddeath2 = 0.11` -- the death rate of the
+lowest class holding any toxicant -- and rises to an equilibrium near 0.52 as
+the contamination classes fill up. This is the paper's central point: the
+"elimination rate" is not a constant, so the classic linear-transport assumption
+is not defensible.
+
+```{r fig4}
+# Replicates Figure 4 (upper panel) of Argasinski 2012: trajectory of the
+# instantaneous elimination rate under the high-toxicity (Fig. 3) conditions.
+# Drop the t = 0 point where Cint = 0 leaves kelim undefined.
+f4 <- run_scenario(34) |> filter(Cint > 0)
+ggplot(f4, aes(time, kelim)) +
+  geom_line() +
+  labs(
+    x = "Time (arbitrary units)", y = "Instantaneous decontamination rate",
+    title = "Figure 4 (upper panel): instantaneous elimination rate",
+    caption = "Replicates Figure 4 of Argasinski 2012 (high-toxicity conditions)."
+  )
+
+# Lower panel: evolution of the sizes of the five contamination classes.
+f4 |>
+  select(time, nclass1, nclass2, nclass3, nclass4, nclass5) |>
+  pivot_longer(-time, names_to = "class", values_to = "cells") |>
+  ggplot(aes(time, cells, colour = class)) +
+  geom_line() +
+  labs(
+    x = "Time (arbitrary units)", y = "Sizes of contamination classes",
+    title = "Figure 4 (lower panel): contamination class sizes",
+    caption = "Replicates Figure 4 of Argasinski 2012 (high-toxicity conditions)."
+  )
+```
+
+```{r assert-fig4}
+f4_start <- f4[1, ]
+f4_end <- f4[nrow(f4), ]
+stopifnot(
+  # Starts at the class-2 death rate ddeath2 = 0.11 ...
+  f4_start$kelim > 0.10, f4_start$kelim < 0.15,
+  # ... and rises to a plateau near 0.52 (read from Fig. 4).
+  f4_end$kelim > 0.45, f4_end$kelim < 0.58,
+  f4_end$kelim > f4_start$kelim
+)
+```
+
+# Assumptions and deviations
+
+- **Illustrative, arbitrary parameters.** The five cell-death probabilities and
+  the birth rate were chosen by the authors to demonstrate the model's
+  behaviour, not fitted to data; the Methods state that fitting such a
+  mechanistic model to toxicokinetic trajectories is not methodologically
+  correct. They are therefore all encoded as `fixed()`, and the model carries no
+  IIV and no residual error.
+- **Published typo in the body-burden equation.** The Methods print the gut
+  toxicant burden as `C_int = sum_i N_1*(i - 1)` (with `N_1` inside the sum).
+  That is a typesetting error: with a constant `N_1` the sum would not depend on
+  the contamination distribution at all. The physically meaningful burden -- and
+  the identical denominator that appears in the paper's own elimination-rate
+  equation, which is printed with `N_i` -- is `sum_i N_i*(i - 1)`. The packaged
+  model uses `sum_i N_i*(i - 1)`, which reproduces the published Figs. 1-4; the
+  `N_1` form does not.
+- **Dimensionless time.** The model has no physical time unit; `units$time` is
+  the generic placeholder `time_unit`. The exposure `dc`, the birth rate and the
+  death probabilities are all per this arbitrary step.
+- **Exposure as a parameter, not a dose.** No drug is administered. Metal
+  exposure enters through the constant `dc` parameter (toxic particles presented
+  to the gut per time unit), so the model has no dosing compartment and every
+  state starts at its uncontaminated steady state. The three figures correspond
+  to `dc = 1`, `9` and `34`; the model defaults to the validated high-toxicity
+  value `dc = 34`.
+- **`dc / N <= 1` validity.** The per-cell absorption term `dc / N` is a
+  probability, so the model is only biologically sensible while `dc / N <= 1`.
+  For the three published scenarios this holds throughout (`N` falls toward `dc`
+  only in the high-toxicity case, where it approaches but does not cross 1). A
+  user choosing a much larger `dc` leaves the regime the authors validated.
+- **Nickel comparison is qualitative.** Figure 3's lower panel overlays measured
+  nickel concentrations in *Pterostichus oblongopunctatus* (Bednarska et al.
+  2011); the TKCD curve was generated with the assumed parameters, not fitted to
+  those points. The packaged model reproduces the simulated curve, not the
+  empirical nickel data (which are not distributed here).
+- No correction or erratum to Argasinski 2012 was found as of 2026-12-24.
+```
