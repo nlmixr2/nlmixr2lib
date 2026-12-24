@@ -1860,6 +1860,8 @@ navbar:
         href: articles/Roelofsen_2023_cefotaxime.html
       - text: "Cefotaxime (Swartling 2022)"
         href: articles/Swartling_2022_cefotaxime.html
+      - text: "Cefotaxime buffalo (Sharma 2006)"
+        href: articles/Sharma_2006_cefotaxime_buffalo.html
       - text: "Cefotiam (Shah 2019)"
         href: articles/Shah_2019_cefotiam.html
       - text: "Cefoxitin qsp (LopezArguello 2023)"
@@ -14228,6 +14230,7 @@ articles:
   - articles/Shahraz_2024_falbikitug
   - articles/Shahraz_2026_savolitinib
   - articles/Shao_2023_bedaquiline
+  - articles/Sharma_2006_cefotaxime_buffalo
   - articles/Sharma_2016_hydroxyprogesteroneCaproate
   - articles/Sharma_2016_tetracyclines_wolbachia
   - articles/Sharma_2018_SHetA2

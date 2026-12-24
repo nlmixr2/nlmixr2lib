@@ -1,0 +1,526 @@
+---
+title: "Cefotaxime in buffalo calves (Sharma 2006)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefotaxime in buffalo calves (Sharma 2006)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Sharma_2006_cefotaxime_buffalo"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Sharma_2006_cefotaxime_buffalo"))$description`
+* Article: <https://doi.org/10.4142/jvs.2006.7.2.119> (open access, PMC3242101)
+
+Sharma 2006 gave five buffalo calves a single subcutaneous dose of
+cefotaxime, measured plasma and urine concentrations by microbiological
+assay, fitted each calf with a one-compartment open model with first-order
+absorption,
+
+  Cp = B exp(-beta t) - A1 exp(-Ka t),
+
+and used the mean elimination rate constant and volume to compute priming
+and maintenance doses for 8 h and 12 h dosing intervals (Table 3).
+
+# Population
+
+Five healthy male buffalo calves (Bubalus bubalis), 1-1.5 years old, mean
+body weight 91 kg, were housed in metabolic stalls at the Punjab
+Agricultural University, Ludhiana, India. Each received cefotaxime sodium
+10 mg/kg subcutaneously as a 10% solution. Plasma was sampled from 1 min to
+10 h and urine was collected in 4 h fractions to 24 h (Materials and
+Methods).
+
+```{r population}
+str(readModelDb("Sharma_2006_cefotaxime_buffalo")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (Ka) | log(4.61) 1/h | Table 1, row 'Ka' 4.61 +/- 0.93 (SE, n = 5); Discussion |
+| `lcl` (CL/F) | log(0.6993) L/h/kg | Derived: dose 10 mg/kg / Table 1 'AUC' 14.3 ug.h/mL (printed ClB 0.45 not used) |
+| `lvc` (V/F) | log(1.7839) L/kg | Derived: CL/F / Table 1 'beta' 0.392 1/h (printed Vd(area) 1.17 not used) |
+| `propSd` | fixed(0) | Materials and Methods: individual least-squares fits; no residual variance reported |
+| One-compartment, first-order absorption | n/a | Discussion, Cp = B exp(-beta t) - A1 exp(-Ka t); Materials and Methods, 'one-compartment open model' |
+| Dose 10 mg/kg SC | 10 mg/kg into `depot` | Materials and Methods |
+| Mean observed profile (validation target) | n/a | Figure 1 (digitised by the maintainers); Results text (0.60 ug/mL at 2.5 min, 6.48 at 30 min, 0.12 at 10 h) |
+| Dosage regimen (validation target) | n/a | Table 3; Discussion, D = Cp(min) Vd exp(beta tau) and D' = Cp(min) Vd (exp(beta tau) - 1) |
+
+# Secondary parameters against Table 1
+
+Table 1 lists the means of five individual fits. The packaged model takes
+Ka and beta directly and builds the disposition from the table's AUC with
+the textbook identities the paper cites (Gibaldi and Perrier): CL/F =
+Dose / AUC and V/F = Dose / (beta x AUC). The other Table 1 rows then follow
+in closed form.
+
+```{r secondary}
+mod <- readModelDb("Sharma_2006_cefotaxime_buffalo")
+ui <- rxode2::rxode(mod)
+th <- setNames(ui$iniDf$est, ui$iniDf$name)
+
+dose <- 10 # mg/kg
+ka <- exp(th[["lka"]])
+cl <- exp(th[["lcl"]])
+vc <- exp(th[["lvc"]])
+kel <- cl / vc
+
+one_cmt_sc <- function(ka, kel, vc, dose = 10) {
+  b <- dose * ka / (vc * (ka - kel))
+  c(
+    a_int = b,
+    ka = ka,
+    half_ka = log(2) / ka,
+    b_int = b,
+    beta = kel,
+    half_beta = log(2) / kel,
+    auc = dose / (kel * vc),
+    aumc = b / kel^2 - b / ka^2,
+    vd_area = vc,
+    vd_b = dose / b,
+    clb = kel * vc,
+    mrt = 1 / ka + 1 / kel
+  )
+}
+pk <- one_cmt_sc(ka, kel, vc)
+
+table1 <- c(
+  a_int = 6.90, ka = 4.61, half_ka = 0.173, b_int = 6.33, beta = 0.392,
+  half_beta = 1.77, auc = 14.3, aumc = 40.5, vd_area = 1.17, vd_b = 1.63,
+  clb = 0.45, mrt = 2.83
+)
+labels <- c(
+  a_int = "A* (ug/mL)", ka = "Ka (1/h)", half_ka = "t1/2 Ka (h)",
+  b_int = "B (ug/mL)", beta = "beta (1/h)", half_beta = "t1/2 beta (h)",
+  auc = "AUC (ug.h/mL)", aumc = "AUMC (ug.h^2/mL)",
+  vd_area = "Vd(area) (L/kg)", vd_b = "Vd(B) (L/kg)", clb = "ClB (L/kg/h)",
+  mrt = "MRT (h)"
+)
+
+secondary <- tibble(
+  parameter = labels[names(table1)],
+  model = signif(pk[names(table1)], 4),
+  table1 = table1,
+  pct_diff = round(100 * (pk[names(table1)] / table1 - 1), 1)
+)
+secondary |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Packaged model" = model,
+    "Table 1 mean" = table1,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Secondary parameters implied by the packaged model vs. the Table 1 means of the five individual fits.")
+
+# The packaged pair reproduces AUC exactly and the AUC-linked rows (AUMC, MRT,
+# Vd(B), the B intercept) within a few percent. Vd(area) and ClB as printed
+# are 35% lower; see 'Why not the printed Vd(area) and ClB' below.
+stopifnot(
+  abs(pk[["auc"]] / 14.3 - 1) < 0.001,
+  abs(pk[["mrt"]] / 2.83 - 1) < 0.03,
+  abs(pk[["aumc"]] / 40.5 - 1) < 0.03,
+  abs(pk[["vd_b"]] / 1.63 - 1) < 0.05,
+  abs(pk[["b_int"]] / 6.33 - 1) < 0.05,
+  abs(pk[["half_beta"]] / 1.77 - 1) < 0.01
+)
+```
+
+A one-compartment model forces the absorption and elimination intercepts to
+be equal (A* = B). Table 1's means (6.90 and 6.33) differ by 9%, which is
+the usual spread of means of individually stripped curves; the packaged
+intercept (6.13 ug/mL) sits within 3% of B.
+
+## Why not the printed Vd(area) and ClB
+
+The printed Vd(area) (1.17 L/kg) and ClB (0.45 L/kg/h) agree with each
+other (beta x 1.17 = 0.459) but not with the table's own AUC: Dose /
+(beta x AUC) is 1.78 L/kg and Dose / AUC is 0.70 L/kg/h. Read the other way,
+the printed pair implies a dose of beta x Vd(area) x AUC = 6.56 mg/kg rather
+than the 10 mg/kg given. The Figure 1 overlay below shows which pair the
+measured concentrations support.
+
+```{r vd-check}
+implied_dose <- 0.392 * 1.17 * 14.3
+stopifnot(
+  abs(0.392 * 1.17 / 0.45 - 1) < 0.03, # ClB = beta x Vd(area) as printed
+  abs(implied_dose - 6.56) < 0.01 # well below the 10 mg/kg dose
+)
+implied_dose
+```
+
+# Replicate Figure 1
+
+Figure 1 shows the mean (SE) plasma concentrations of the five calves. The
+maintainers digitised the plotted means from the published image (axis
+calibration on the 0.1/1/10 ug/mL and 0/5/10 h ticks); the 2.5 min, 30 min
+and 10 h values agree with the Results text (0.60, 6.48 and 0.12 ug/mL).
+The 20 min and 7 h samples are not plotted. Three curves are overlaid: the
+packaged model, the paper's own fitted equation with the Table 1 means
+(Cp = 6.33 exp(-0.392 t) - 6.90 exp(-4.61 t)), and the one-compartment
+model with the printed Vd(area) = 1.17 L/kg.
+
+```{r figure-1}
+fig1 <- tibble::tribble(
+  ~time, ~mean,
+  2.5 / 60, 0.59,
+  5 / 60, 1.24,
+  7.5 / 60, 1.99,
+  10 / 60, 2.76,
+  15 / 60, 3.96,
+  30 / 60, 6.50,
+  45 / 60, 5.31,
+  1, 4.69,
+  1.5, 3.82,
+  2, 3.12,
+  3, 1.87,
+  4, 1.34,
+  5, 0.97,
+  6, 0.64,
+  8, 0.26,
+  10, 0.12
+)
+
+t_grid <- sort(unique(c(seq(0, 1, by = 0.01), seq(1, 24, by = 0.05), fig1$time)))
+ev_sd <- rxode2::et(amt = dose, cmt = "depot") |>
+  rxode2::et(t_grid, cmt = "central")
+sim_typ <- rxode2::rxSolve(mod, events = ev_sd) |> as.data.frame()
+sim_vdarea <- rxode2::rxSolve(
+  mod,
+  events = ev_sd,
+  params = c(lvc = log(1.17), lcl = log(0.392 * 1.17))
+) |>
+  as.data.frame()
+
+curves <- dplyr::bind_rows(
+  tibble(time = sim_typ$time, Cc = sim_typ$Cc, curve = "Packaged model"),
+  tibble(
+    time = t_grid,
+    Cc = 6.33 * exp(-0.392 * t_grid) - 6.90 * exp(-4.61 * t_grid),
+    curve = "Printed equation, Table 1 means"
+  ),
+  tibble(time = sim_vdarea$time, Cc = sim_vdarea$Cc, curve = "Printed Vd(area) 1.17 L/kg")
+) |>
+  dplyr::filter(time <= 10, Cc > 0.05)
+
+ggplot() +
+  geom_line(data = curves, aes(time, Cc, colour = curve, linetype = curve)) +
+  geom_point(data = fig1, aes(time, mean)) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)", y = "Cefotaxime plasma concentration (ug/mL)",
+    colour = NULL, linetype = NULL,
+    title = "Figure 1 - mean observed profile and model predictions",
+    caption = "Replicates Figure 1 of Sharma 2006 (points: digitised means of 5 calves)."
+  ) +
+  theme(legend.position = "bottom")
+
+pred_at_obs <- sim_typ |>
+  dplyr::filter(time %in% fig1$time) |>
+  dplyr::select(time, Cc)
+pred_vdarea <- sim_vdarea |>
+  dplyr::filter(time %in% fig1$time) |>
+  dplyr::select(time, Cc_vdarea = Cc)
+fig1_cmp <- fig1 |>
+  dplyr::inner_join(pred_at_obs, by = "time") |>
+  dplyr::inner_join(pred_vdarea, by = "time") |>
+  dplyr::mutate(
+    Cc_eq = 6.33 * exp(-0.392 * time) - 6.90 * exp(-4.61 * time),
+    pct_model = 100 * (Cc / mean - 1),
+    pct_eq = 100 * (Cc_eq / mean - 1),
+    pct_vdarea = 100 * (Cc_vdarea / mean - 1)
+  )
+stopifnot(nrow(fig1_cmp) == nrow(fig1))
+
+fig1_cmp |>
+  dplyr::transmute(
+    time = signif(time, 3), mean,
+    Cc = signif(Cc, 3), pct_model = round(pct_model, 1),
+    pct_eq = round(pct_eq, 1), pct_vdarea = round(pct_vdarea, 1)
+  ) |>
+  dplyr::rename(
+    "Time (h)" = time,
+    "Figure 1 mean (ug/mL)" = mean,
+    "Packaged model (ug/mL)" = Cc,
+    "Packaged model, difference (%)" = pct_model,
+    "Printed equation, difference (%)" = pct_eq,
+    "Printed Vd(area), difference (%)" = pct_vdarea
+  ) |>
+  knitr::kable(caption = "Typical-value predictions vs. the digitised Figure 1 means.")
+
+post_peak <- dplyr::filter(fig1_cmp, time >= 1)
+stopifnot(
+  # The packaged model follows the post-absorption profile (1-10 h).
+  abs(median(post_peak$pct_model)) < 10,
+  # The printed Vd(area) overpredicts every post-absorption point by > 25%.
+  all(post_peak$pct_vdarea > 25),
+  # The packaged model and the paper's own fitted equation agree after 1 h.
+  max(abs(post_peak$Cc / post_peak$Cc_eq - 1)) < 0.05
+)
+```
+
+From 1 h to 10 h the packaged model is within 13% of the mean profile
+(median difference -9%), and it stays within 5% of the paper's own fitted
+equation. Neither the
+packaged model nor the paper's equation reaches the observed 30 min peak:
+both put the peak at about 0.6 h and 4.5 ug/mL against an observed mean of
+6.48 ug/mL at 30 min. This is a property of the published one-compartment
+fit (the mean profile falls faster between 30 min and 1 h than the
+terminal phase does), not of the transcription, and it is not corrected
+here. The printed Vd(area) matches the peak but overpredicts every
+post-absorption concentration by 33-56%.
+
+# PKNCA validation
+
+NCA of the typical-value profile after the 10 mg/kg dose, sampled to 24 h.
+
+```{r pknca}
+sim_nca <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L, treatment = "10 mg/kg SC") |>
+  dplyr::select(id, treatment, time, Cc)
+
+dose_df <- data.frame(id = 1L, treatment = "10 mg/kg SC", time = 0, amt = dose)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+                             route = "extravascular")
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, aumcinf.obs = TRUE,
+  half.life = TRUE, mrt.obs = TRUE, cl.obs = TRUE, vz.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tibble(
+  treatment = "10 mg/kg SC",
+  cmax = 6.48, tmax = 0.5, aucinf.obs = 14.3, aumcinf.obs = 40.5,
+  half.life = 1.77, mrt.obs = 2.83, cl.obs = 0.45, vz.obs = 1.17
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ug/mL", tmax = "h", aucinf.obs = "ug.h/mL",
+    aumcinf.obs = "ug.h^2/mL", half.life = "h", mrt.obs = "h",
+    cl.obs = "L/h/kg", vz.obs = "L/kg"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "NCA of the typical-value profile vs. Table 1 and the Results text (Cmax, tmax). * differs from reference by >20%."
+)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Deterministic checks: NCA of the solved profile recovers the model's own
+# closed-form AUC, apparent clearance and half-life, and the Table 1 AUC.
+stopifnot(
+  abs(nca_wide$aucinf.obs / pk[["auc"]] - 1) < 0.01,
+  abs(nca_wide$cl.obs / cl - 1) < 0.01,
+  abs(nca_wide$half.life / pk[["half_beta"]] - 1) < 0.01,
+  abs(nca_wide$aucinf.obs / 14.3 - 1) < 0.01
+)
+```
+
+Three rows are starred. Cmax is the published one-compartment fit's
+under-prediction of the observed 30 min peak, discussed under Figure 1;
+the matching tmax (0.58 h against the 0.5 h sample) is within tolerance. The clearance and volume rows are starred
+because the reference values are the printed ClB and Vd(area), which the
+table's own AUC does not support (see 'Why not the printed Vd(area) and
+ClB'). AUC, AUMC, half-life and MRT agree within a few percent.
+
+# Dosage regimen (Table 3)
+
+Table 3 applies the Discussion's formulas D = Cp(min) Vd exp(beta tau)
+(priming dose) and D' = Cp(min) Vd (exp(beta tau) - 1) (maintenance dose)
+with beta = 0.392 1/h and the printed Vd(area) = 1.17 L/kg. The arithmetic
+reproduces every Table 3 entry.
+
+```{r table-3}
+table3 <- tibble::tribble(
+  ~cp_min, ~tau, ~priming, ~maintenance,
+  0.05, 8, 1.35, 1.29,
+  0.05, 12, 6.45, 6.40,
+  0.1, 8, 2.69, 2.58,
+  0.1, 12, 12.9, 12.8,
+  0.2, 8, 5.38, 5.16,
+  0.2, 12, 25.8, 25.6,
+  0.4, 8, 10.8, 10.3,
+  0.4, 12, 51.6, 51.2,
+  0.6, 8, 16.1, 15.5,
+  0.6, 12, 77.4, 76.8
+)
+table3_chk <- table3 |>
+  dplyr::mutate(
+    priming_calc = cp_min * 1.17 * exp(0.392 * tau),
+    maintenance_calc = cp_min * 1.17 * (exp(0.392 * tau) - 1)
+  )
+knitr::kable(
+  table3_chk |>
+    dplyr::mutate(dplyr::across(dplyr::ends_with("_calc"), ~ signif(.x, 3))) |>
+    dplyr::rename(
+      "Cp(min) (ug/mL)" = cp_min, "tau (h)" = tau,
+      "Priming, Table 3 (mg/kg)" = priming, "Maintenance, Table 3 (mg/kg)" = maintenance,
+      "Priming, recomputed (mg/kg)" = priming_calc,
+      "Maintenance, recomputed (mg/kg)" = maintenance_calc
+    ),
+  caption = "Table 3 recomputed from beta = 0.392 1/h and Vd(area) = 1.17 L/kg."
+)
+```
+
+```{r table-3-assert}
+stopifnot(
+  max(abs(table3_chk$priming_calc / table3_chk$priming - 1)) < 0.02,
+  max(abs(table3_chk$maintenance_calc / table3_chk$maintenance - 1)) < 0.02
+)
+```
+
+The paper's recommended regimen is 13 mg/kg every 12 h, chosen to keep the
+plasma concentration above 0.1 ug/mL. The simulation below runs that regimen
+for six doses with the packaged model and with the printed Vd(area).
+
+```{r regimen}
+t_reg <- sort(unique(c(seq(0, 72, by = 0.05), seq(12, 72, by = 12))))
+ev_reg <- rxode2::et(amt = 13, cmt = "depot", ii = 12, addl = 5) |>
+  rxode2::et(t_reg, cmt = "central")
+reg_pkg <- rxode2::rxSolve(mod, events = ev_reg) |> as.data.frame()
+reg_vda <- rxode2::rxSolve(
+  mod,
+  events = ev_reg,
+  params = c(lvc = log(1.17), lcl = log(0.392 * 1.17))
+) |>
+  as.data.frame()
+
+troughs <- tibble(
+  model = c("Packaged model", "Printed Vd(area) 1.17 L/kg"),
+  trough_72h = c(
+    reg_pkg$Cc[reg_pkg$time == 72],
+    reg_vda$Cc[reg_vda$time == 72]
+  )
+)
+knitr::kable(
+  troughs |>
+    dplyr::mutate(trough_72h = signif(trough_72h, 3)) |>
+    dplyr::rename("Model" = model, "Trough before a 7th dose at 72 h (ug/mL)" = trough_72h),
+  caption = "Steady-state trough of the recommended 13 mg/kg q12h regimen."
+)
+
+dplyr::bind_rows(
+  dplyr::mutate(reg_pkg, model = "Packaged model"),
+  dplyr::mutate(reg_vda, model = "Printed Vd(area) 1.17 L/kg")
+) |>
+  ggplot(aes(time, Cc, colour = model)) +
+  geom_line() +
+  geom_hline(yintercept = 0.1, linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Cefotaxime plasma concentration (ug/mL)", colour = NULL,
+    title = "13 mg/kg SC every 12 h (Discussion)",
+    caption = "Dashed line: the 0.1 ug/mL target trough of Table 3."
+  ) +
+  theme(legend.position = "bottom")
+
+# Deterministic: with the printed Vd(area) the regimen holds the 0.1 ug/mL
+# trough (the Table 3 design), and with the packaged V/F it does not.
+stopifnot(
+  troughs$trough_72h[2] > 0.1,
+  troughs$trough_72h[1] < 0.1
+)
+```
+
+With the volume implied by the table's own AUC, the recommended regimen
+gives a trough of about 0.07 ug/mL rather than 0.1 ug/mL. Because cefotaxime
+is cleared quickly (half-life 1.77 h) and absorbed quickly, the trough
+scales with the dose divided by the volume, so a dose about 1.5-fold larger
+would be needed to reach the paper's target with the packaged parameters.
+
+# Urinary excretion (Table 2)
+
+Table 2 reports 5.36 +/- 1.19% of the dose recovered in urine over 24 h,
+with most of it in the 8-12 h and 12-16 h collections (2.84% and 2.40%)
+and only 0.12% in 0-4 h. In the packaged model about 77% of the dose has
+been eliminated by 4 h and more than 95% by 8 h, so first-order renal
+excretion from the central compartment would put most of the recovery in
+the first 4 h. The urinary time course therefore cannot be represented by
+a renal fraction of this one-compartment model, and the paper did not model
+it; no urine compartment is packaged.
+
+```{r urine}
+sim_amt <- rxode2::rxSolve(
+  mod,
+  events = rxode2::et(amt = dose, cmt = "depot") |> rxode2::et(c(4, 8, 12), cmt = "central")
+) |>
+  as.data.frame()
+elim <- tibble(
+  time = sim_amt$time,
+  pct_eliminated = 100 * (1 - (sim_amt$depot + sim_amt$central) / dose)
+)
+knitr::kable(
+  elim |> dplyr::mutate(pct_eliminated = round(pct_eliminated, 1)) |>
+    dplyr::rename("Time (h)" = time, "Dose eliminated, packaged model (%)" = pct_eliminated),
+  caption = "Cumulative fraction of the dose eliminated from the body in the packaged model."
+)
+stopifnot(
+  elim$pct_eliminated[elim$time == 4] > 75,
+  elim$pct_eliminated[elim$time == 8] > 95
+)
+```
+
+# Assumptions and deviations
+
+- **Two-stage source, not a population fit.** Table 1 gives the mean and
+  SE of five individual least-squares fits. No population typical values,
+  between-animal variances or residual-error magnitude exist; the model is
+  packaged as a typical calf with no random effects and the proportional
+  residual SD fixed at 0. The SEs (n = 5) describe the precision of the
+  means, not between-animal variability, and are not encoded.
+- **Disposition from AUC, not from the printed Vd(area) and ClB.** Ka and
+  beta are the Table 1 means. CL/F = Dose / AUC = 0.699 L/h/kg and V/F =
+  CL/F / beta = 1.78 L/kg follow from Table 1's AUC by the Gibaldi and
+  Perrier identities the paper cites. The printed Vd(area) (1.17 L/kg) and
+  ClB (0.45 L/kg/h) are about 35% lower, imply a 6.56 mg/kg dose against the
+  table's own AUC, and overpredict the Figure 1 means by 33-56% from 1 h
+  onward, while the AUC-based pair reproduces AUC, AUMC, MRT and Vd(B)
+  within 3% and the post-absorption profile within 13%. No
+  explanation for the printed pair is given in the paper. Averaging
+  individual ratios cannot account for it: the Table 1 SEs put the
+  between-calf CV of beta near 2% and of AUC near 14%, so a mean of
+  individual Dose / (beta x AUC) values exceeds the ratio of the means by a
+  few percent at most, and in the opposite direction.
+- **Apparent parameters.** There was no intravenous arm, so CL and V are
+  apparent values (CL/F, V/F); bioavailability is implicitly 1.
+- **Peak not reproduced.** The one-compartment fit, with the Table 1
+  means, puts the peak at about 0.6 h and 4.5 ug/mL against the observed
+  6.48 ug/mL at 30 min. The packaged model inherits this from the published
+  fit; the parameters were not adjusted to the peak.
+- **Dosage regimen.** Table 3 and the recommended 13 mg/kg every 12 h were
+  computed with the printed Vd(area). With the packaged parameters that
+  regimen gives a trough near 0.07 ug/mL, not 0.1 ug/mL.
+- **Urinary excretion not modelled.** The 24 h urinary recovery (5.36%) and
+  its delayed time course (Table 2) are reported as data only; see above.
+- **Per-kg parameterisation.** Volumes and clearances are per kg body weight
+  as published, so doses are entered in mg/kg. There is no body-weight
+  covariate; the calves' mean weight was 91 kg.
+- **Figure 1 digitised.** The observed means were read from the published
+  figure by the maintainers (precision about 3%); the 2.5 min, 30 min and
+  10 h points match the values printed in the Results.
+- **Errata.** No correction notice for this article was found in Europe PMC
+  (checked 2026-12-24).
