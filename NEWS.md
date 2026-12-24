@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Veal 2007 isotretinoin (13-cis-retinoic acid) ([doi:10.1038/sj.bjc.6603554](https://doi.org/10.1038/sj.bjc.6603554)) -- children with high-risk neuroblastoma.
+- Add Thomson 1999 PK1 (HPMA copolymer-doxorubicin) bound and free doxorubicin ([doi:10.1038/sj.bjc.6690657](https://doi.org/10.1038/sj.bjc.6690657)) -- adults with refractory solid tumours in a phase I study.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
