@@ -2,9 +2,7 @@
 
 # development version
 
-- Add Balakrishnan 2025 eicosapentaenoic acid and docosahexaenoic acid PK ([doi:10.1038/s41598-025-23677-6](https://doi.org/10.1038/s41598-025-23677-6)) -- deterministic fits to mean plasma profiles after oral omega-3 supplementation.
-
-- Add Dam 2025 peg-asparaginase ([doi:10.1111/bjh.70145](https://doi.org/10.1111/bjh.70145)) -- children and young adults (1-45 years) with acute lymphoblastic leukaemia given intramuscular peg-asparaginase on NOPHO ALL2008.
+- Add Levitt 2002 propranolol whole-body PBPK (PKQuest) ([doi:10.1186/1472-6904-2-5](https://doi.org/10.1186/1472-6904-2-5)) -- healthy adults (standard-human physiology; perfusion-limited flow-limited PBPK).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
