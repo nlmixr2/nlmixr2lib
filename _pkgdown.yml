@@ -2396,6 +2396,8 @@ navbar:
         href: articles/Ahmed_2020_cyclophosphamide.html
       - text: "Cyclophosphamide (Jaber 2023)"
         href: articles/Jaber_2023_cyclophosphamide.html
+      - text: "Cyclophosphamide doxorubicin (Ubezio 2008)"
+        href: articles/Ubezio_2008_cyclophosphamide_doxorubicin.html
       - text: "Cyclophosphamide mouse (Campagne 2019)"
         href: articles/Campagne_2019_cyclophosphamide_mouse.html
       - text: "Cyclophosphamide mouse pbpk (Saleh 2023)"
@@ -14623,6 +14625,7 @@ articles:
   - articles/Tuffal_2023_avalglucosidase_alfa
   - articles/Tuo_2025_clobazam
   - articles/Tylutki_2018_amitriptyline
+  - articles/Ubezio_2008_cyclophosphamide_doxorubicin
   - articles/Ueno_2018_daclatasvir_asunaprevir
   - articles/Ueshima_2018_apixaban
   - articles/Ueshima_2025_edoxaban
