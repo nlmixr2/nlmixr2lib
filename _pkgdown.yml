@@ -2136,6 +2136,12 @@ navbar:
         href: articles/Nishiyama_2019_metformin_cimetidine.html
       - text: "Cinacalcet (Chen 2019)"
         href: articles/Chen_2019_cinacalcet.html
+      - text: "Cinacalcet ca mbma (Wang 2025)"
+        href: articles/Wang_2025_cinacalcet_secondary_hyperparathyroidism.html
+      - text: "Cinacalcet p mbma (Wang 2025)"
+        href: articles/Wang_2025_cinacalcet_secondary_hyperparathyroidism.html
+      - text: "Cinacalcet pth mbma (Wang 2025)"
+        href: articles/Wang_2025_cinacalcet_secondary_hyperparathyroidism.html
       - text: "Cinobufotalin rat (Zhang 2019)"
         href: articles/Zhang_2019_cinobufotalin.html
       - text: "Cinpanemab (Kuchimanchi 2020)"
@@ -14780,6 +14786,7 @@ articles:
   - articles/Wang_2024_valproic_acid
   - articles/Wang_2024_voriconazole
   - articles/Wang_2025_aripiprazole_bipolar
+  - articles/Wang_2025_cinacalcet_secondary_hyperparathyroidism
   - articles/Wang_2025_ritlecitinib_eyebrow_eyelash
   - articles/Wang_2025_rivaroxaban
   - articles/Wang_2025_serplulimab
