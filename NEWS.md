@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Esmaeili 2025 molnupiravir SARS-CoV-2 clinical-trial-simulation QSP model ([doi:10.1172/JCI192052](https://doi.org/10.1172/JCI192052)) -- symptomatic Omicron- and pre-Omicron-infected adults (MOVe-OUT, PLATCOV, PANORAMIC trials).
+- Add Felix 2025 enrofloxacin ([doi:10.5455/ovj.2025.v15.i9.52](https://doi.org/10.5455/ovj.2025.v15.i9.52)) -- healthy male Cobb broiler chickens dosed IV or by oral gavage.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
