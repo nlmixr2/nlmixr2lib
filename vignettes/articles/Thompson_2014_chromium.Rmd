@@ -1,0 +1,321 @@
+---
+title: "Hexavalent chromium intestinal carcinogenesis exposure-response (Thompson 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hexavalent chromium intestinal carcinogenesis exposure-response (Thompson 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Thompson 2014 derives a chronic oral reference dose (RfD) protective against
+hexavalent chromium [Cr(VI)]-induced small-intestinal lesions in mice. The
+quantitative core of that derivation is a dose-response model: the incidence of
+three progression endpoints -- diffuse hyperplasia, adenoma and carcinoma -- in
+the small intestine of B6C3F1 mice from the National Toxicology Program (NTP)
+2-year drinking-water bioassay, as a function of the internal dose of Cr(VI).
+
+The internal dose is the Cr(VI) *tissue flux*: the amount of Cr(VI) entering an
+intestinal segment (duodenum, jejunum or ileum) from the gut lumen, normalised
+to small-intestine tissue mass (mg Cr(VI) per kg small intestine per day). The
+authors modelled the response two ways: US EPA benchmark-dose software (BMDS)
+and a constrained nonlinear regression (CNR) in GraphPad Prism. The CNR is the
+single, portable, closed-form model and is what is packaged here as
+`Thompson_2014_chromium_mouse`.
+
+```{r model-overview}
+overview <- tibble::tribble(
+  ~Output, ~Endpoint, ~`Shared parameters`, ~`Endpoint-specific`,
+  "prob_hyperplasia", "Diffuse hyperplasia (duodenum + ileum)", "Hill slope 1.7; max 0.82", "EC05 flux 0.88",
+  "prob_adenoma", "Adenoma (all 3 segments)", "Hill slope 1.7; max 0.82", "EC05 flux 5.9",
+  "prob_carcinoma", "Carcinoma (all 3 segments)", "Hill slope 1.7; max 0.82", "EC05 flux 15.1"
+)
+knitr::kable(overview, caption = "The one packaged model: three endpoints sharing one Hill curve shape.")
+```
+
+* Citation: `r rxode2::rxode(readModelDb("Thompson_2014_chromium_mouse"))$reference`
+* Article: <https://doi.org/10.1002/jat.2907> (open access, PMC4282340)
+
+The CNR fits a single sigmoidal (Hill) curve of extra risk versus flux jointly
+to the three endpoints, **constraining the Hill slope and the maximal response
+to be shared** across endpoints and the minimum to zero; only the potency (the
+effective concentration) differs between endpoints (Thompson 2014 Equations 1-2,
+Table 5). `prob_<endpoint>` is the extra risk -- the incidence above the
+near-zero control background -- in [0, 1].
+
+**What is not packaged.** There is no pharmacokinetic layer. The Cr(VI) tissue
+flux that drives the model was computed in the source with the rodent chromium
+physiologically based pharmacokinetic (PBPK) model of Kirman et al. (2012), and
+the human equivalent doses in the paper's risk-assessment tables came from the
+Kirman et al. (2013) human chromium PBPK model. Those whole-body PBPK models
+(roughly forty states across two chromium valence states, with diurnal gastric
+pH forcing) are separate works, reproduced only as platform (acslX) code in this
+paper's supplement; they are not ported here. The flux enters this model as the
+`DOSE_CRVI_MGKGSID` data column. Likewise the benchmark-dose (BMDS) fits are
+software output rather than a closed-form model and are used below only as an
+independent cross-check of the CNR points of departure.
+
+# Population
+
+```{r population}
+pop <- tibble::tribble(
+  ~Characteristic, ~Value,
+  "Species / strain", "Mouse (B6C3F1)",
+  "Study", "NTP (2008b) TR-546 2-year drinking-water bioassay",
+  "Sex", "Male and female combined (no sex effect)",
+  "Exposure", "Sodium dichromate dihydrate 0-516 mg/L (0-180 mg/L as Cr(VI))",
+  "Dose metric", "Cr(VI) tissue flux 0-26.6 mg/kg SI/day (Table 3)",
+  "n per group-segment", "50 (fewer where animals died before the first tumour)",
+  "Control n", "300 segments (hyperplasia); 294 (tumours)",
+  "Endpoints", "Diffuse hyperplasia, adenoma, carcinoma"
+)
+knitr::kable(pop, caption = "Study population (Thompson 2014 Methods; NTP 2008b).")
+```
+
+Male and female mice were combined because the paper found no main effect of sex
+and no dose-by-sex interaction across the six response-by-segment combinations.
+Assigning the NTP incidence data to each intestinal segment and expressing dose
+as the segment Cr(VI) flux turns four administered-dose groups into 24
+internal-dose groups spanning nearly three orders of magnitude.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Hill model form (extra risk vs log flux) | `Y = emax * flux^slope / (EC50^slope + flux^slope)` | Equation 1 (bottom fixed 0, top shared) |
+| EC05-to-EC50 conversion | `EC50 = EC05 * ((100 - 5) / 5)^(1 / slope)` | Equation 2 (F = 5) |
+| Shared Hill slope | 1.7 | Table 5 |
+| Shared maximal response (Max) | 0.82 | Table 5 |
+| Hyperplasia EC05 flux (duodenum + ileum) | 0.88 | Table 5 |
+| Adenoma EC05 flux (all segments) | 5.9 | Table 5 |
+| Carcinoma EC05 flux (all segments) | 15.1 | Table 5 |
+| Per-segment incidence and flux | Table 3 | Table 3 |
+| Published R-squared | 0.94 / 0.85 / 0.57 | Table 5 |
+| Internal flux driver | Kirman 2012 rodent PBPK (not packaged) | Appendix A |
+
+```{r helper}
+# Solve the static model for a vector of flux values (one row each).
+solveFlux <- function(flux) {
+  mod <- rxode2::rxode(readModelDb("Thompson_2014_chromium_mouse"))
+  ev <- data.frame(
+    id = seq_along(flux), time = 0, amt = 0, evid = 0L,
+    DOSE_CRVI_MGKGSID = flux
+  )
+  as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame"))
+}
+emax <- 0.82
+```
+
+# Known-answer check: the model reproduces the published points of departure
+
+The EC50 of each endpoint is derived inside the model from the published EC05
+(Equation 2), so by construction the model must return exactly 5% of the maximal
+response at each published EC05 flux, and 10% of it at the derived EC10. This
+confirms the conversion is coded correctly.
+
+```{r known-answer}
+ec05 <- c(hyperplasia = 0.88, adenoma = 5.9, carcinoma = 15.1)
+slope <- 1.7
+# Equation 2: EC50 from EC05 (F = 5), then the 10% point from EC50.
+ec50 <- ec05 * ((100 - 5) / 5)^(1 / slope)
+ec10 <- ec50 * (10 / 90)^(1 / slope)
+
+sAt05 <- solveFlux(ec05)
+sAt10 <- solveFlux(ec10)
+poff <- data.frame(
+  Endpoint = names(ec05),
+  `prob at EC05` = c(sAt05$prob_hyperplasia[1], sAt05$prob_adenoma[2], sAt05$prob_carcinoma[3]),
+  `0.05 x max` = 0.05 * emax,
+  `prob at EC10` = c(sAt10$prob_hyperplasia[1], sAt10$prob_adenoma[2], sAt10$prob_carcinoma[3]),
+  `0.10 x max` = 0.10 * emax,
+  check.names = FALSE
+)
+knitr::kable(poff, digits = 5, caption = "Extra risk at the published EC05 and the derived EC10.")
+stopifnot(
+  abs(poff[["prob at EC05"]] - 0.05 * emax) < 1e-6,
+  abs(poff[["prob at EC10"]] - 0.10 * emax) < 1e-6
+)
+```
+
+The derived EC10 values also reproduce the EC10 flux printed in Table 5
+(1.4 / 9.2 / 23.5 mg/kg SI/day) to rounding:
+
+```{r ec10-table5}
+ec10cmp <- data.frame(
+  Endpoint = names(ec10),
+  `Derived EC10` = round(as.numeric(ec10), 2),
+  `Table 5 EC10` = c(1.4, 9.2, 23.5),
+  check.names = FALSE
+)
+ec10cmp$`Diff (%)` <- round(100 * (ec10cmp[["Derived EC10"]] / ec10cmp[["Table 5 EC10"]] - 1), 1)
+knitr::kable(ec10cmp, caption = "Derived EC10 against the published Table 5 EC10.")
+stopifnot(all(abs(ec10cmp$`Diff (%)`) < 5))
+```
+
+# Replicate Figure 5 and the published goodness of fit
+
+Figure 5 overlays the three CNR curves on the observed extra risk at each
+segment flux. Hyperplasia was modelled on the duodenum and ileum only (the
+single jejunal biopsy point is uncertain); the tumour endpoints used all three
+segments. Extra risk uses the control background: 0 for hyperplasia (0 of 300
+control segments) and 1/294 for the tumour endpoints.
+
+```{r table3}
+d <- read.csv(text = "seg,flux,hyp,Ntum,aden,carc
+i,0.0377,0,49,0,0
+i,0.0469,0,49,1,0
+i,0.0943,0,49,0,1
+i,0.143,0,49,0,0
+i,0.236,1,50,0,0
+j,0.312,2,50,1,0
+i,0.351,0,49,0,0
+j,0.389,0,49,0,2
+i,0.485,0,48,0,0
+i,0.701,0,49,0,0
+j,0.760,0,49,0,0
+j,1.10,1,49,0,2
+j,1.75,2,50,0,1
+j,2.48,0,49,2,2
+d,2.88,16,50,0,0
+j,3.29,1,48,3,2
+d,3.56,11,49,0,0
+j,4.58,8,49,5,1
+d,6.50,18,49,1,0
+d,8.69,35,49,2,0
+d,12.8,42,50,5,2
+d,16.6,31,49,13,1
+d,20.5,32,48,15,3
+d,26.6,42,49,12,6")
+p0tum <- 1 / 294
+d <- d |>
+  mutate(
+    er_hyperplasia = (hyp / 50 - 0) / (1 - 0),
+    er_adenoma = pmax((aden / Ntum - p0tum) / (1 - p0tum), 0),
+    er_carcinoma = pmax((carc / Ntum - p0tum) / (1 - p0tum), 0)
+  )
+sObs <- solveFlux(d$flux)
+d <- d |>
+  mutate(
+    pr_hyperplasia = sObs$prob_hyperplasia,
+    pr_adenoma = sObs$prob_adenoma,
+    pr_carcinoma = sObs$prob_carcinoma
+  )
+```
+
+```{r r2}
+r2 <- function(obs, pred) 1 - sum((obs - pred)^2) / sum((obs - mean(obs))^2)
+dHyp <- d |> filter(seg %in% c("d", "i")) # hyperplasia: duodenum + ileum
+r2tab <- data.frame(
+  Endpoint = c("hyperplasia", "adenoma", "carcinoma"),
+  `Model R-squared` = round(c(
+    r2(dHyp$er_hyperplasia, dHyp$pr_hyperplasia),
+    r2(d$er_adenoma, d$pr_adenoma),
+    r2(d$er_carcinoma, d$pr_carcinoma)
+  ), 3),
+  `Published (Table 5)` = c(0.94, 0.85, 0.57),
+  check.names = FALSE
+)
+knitr::kable(r2tab, caption = "Goodness of fit of the packaged model against Table 5.")
+stopifnot(all(abs(r2tab[["Model R-squared"]] - r2tab[["Published (Table 5)"]]) < 0.02))
+```
+
+The model reproduces the published R-squared of all three endpoints to within
+0.01. Because the curve is not refit here -- it uses the Table 5 parameters
+verbatim -- agreement this close is an independent confirmation that the Hill
+slope, maximal response and potencies were transcribed correctly and that the
+extra-risk definition and segment-inclusion rules match the paper.
+
+```{r figure5, fig.height = 4.5}
+grid <- tibble::tibble(flux = 10^seq(-2, 1.6, length.out = 120))
+sGrid <- solveFlux(grid$flux)
+curves <- bind_rows(
+  tibble::tibble(flux = grid$flux, prob = sGrid$prob_hyperplasia, Endpoint = "Diffuse hyperplasia"),
+  tibble::tibble(flux = grid$flux, prob = sGrid$prob_adenoma, Endpoint = "Adenomas"),
+  tibble::tibble(flux = grid$flux, prob = sGrid$prob_carcinoma, Endpoint = "Carcinomas")
+)
+obsPts <- bind_rows(
+  dHyp |> transmute(flux, er = er_hyperplasia, Endpoint = "Diffuse hyperplasia"),
+  d |> transmute(flux, er = er_adenoma, Endpoint = "Adenomas"),
+  d |> transmute(flux, er = er_carcinoma, Endpoint = "Carcinomas")
+)
+ggplot(curves, aes(log10(flux), prob, colour = Endpoint)) +
+  geom_line() +
+  geom_point(data = obsPts, aes(log10(flux), er, colour = Endpoint), shape = 1, size = 2) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "log10(Cr(VI) flux, mg/kg SI/day)", y = "Extra risk",
+    caption = "Replicates Figure 5 of Thompson 2014 (lines: CNR model; open points: observed extra risk)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA
+
+PKNCA does not apply: this is a static landmark exposure-response model with no
+pharmacokinetic layer, no time dimension and no dose events. The Cr(VI) tissue
+flux that drives the model is supplied as data; in the source it was generated by
+the Kirman 2012 rodent chromium PBPK model, which is not packaged here.
+
+# Cross-check against the benchmark-dose points of departure
+
+The paper's second method, US EPA benchmark-dose (BMDS) software, produced points
+of departure (BMDL05) in close agreement with the CNR lower confidence limits
+(ECL05). The CNR EC05 values packaged here (central estimates, not lower bounds)
+bracket those points of departure and preserve the same endpoint ordering
+(hyperplasia < adenoma < carcinoma).
+
+```{r pod-compare}
+podtab <- tibble::tribble(
+  ~Endpoint, ~`CNR EC05 (packaged)`, ~`CNR ECL05 (Table 5)`, ~`BMDS BMDL05 (Table 4)`,
+  "hyperplasia", 0.88, 0.56, 0.84,
+  "adenoma", 5.9, 4.2, 4.5,
+  "carcinoma", 15.1, 9.4, 16.4
+)
+knitr::kable(podtab, caption = "Points of departure (mg Cr(VI)/kg SI/day): packaged central EC05 vs the published lower limits.")
+```
+
+Diffuse hyperplasia is the most sensitive endpoint, consistent with the paper's
+conclusion that an RfD protective of hyperplasia is also protective of the
+tumours it precedes.
+
+# Assumptions and deviations
+
+* **Only the CNR model is packaged.** The benchmark-dose fits are BMDS software
+  output, not a closed-form model, and are shown above only as a cross-check.
+* **No PBPK layer.** The Cr(VI) tissue flux driver (`DOSE_CRVI_MGKGSID`) is an
+  internal dose metric generated in the source by the Kirman 2012 rodent
+  chromium PBPK model. That whole-body PBPK model, and the Kirman 2013 human
+  model used for the human-equivalent doses, are separate works reproduced only
+  as platform (acslX) code in the supplement and are not ported here.
+* **EC50 derived from EC05.** The source reports EC05 and EC10 (effective
+  concentrations for 5% and 10% of the response span), not EC50. The model stores
+  the published EC05 (Table 5) verbatim and converts it to the Hill EC50 inside
+  `model()` using Equation 2 with F = 5. The conversion is slope-dependent; it
+  reproduces the Table 5 EC10 to rounding (checked above).
+* **Extra risk, not raw incidence.** The output is extra risk (the Figure 5
+  y-axis). For hyperplasia the control incidence is zero, so extra risk equals
+  the raw proportion; for the tumour endpoints a 1/294 control background is
+  removed, a negligible shift.
+* **Hyperplasia excludes the jejunum.** Hyperplasia was scored from a single
+  biopsy at the jejunal midpoint, which the authors judged unreliable along the
+  long jejunum, so the hyperplasia fit and the goodness-of-fit check use the
+  duodenum and ileum only; the tumour endpoints use all three segments.
+* **Shared shape.** The Hill slope (1.7) and maximal response (0.82) are
+  constrained to be shared across the three endpoints, as in the source; only the
+  potency differs. These are point estimates; the paper reports no uncertainty on
+  them, so none is encoded.
+* **No residual error or IIV.** The source fit is least squares on group
+  incidence proportions, with no mixed-effects structure. Each output carries a
+  placeholder additive residual (SD 0.001 on the probability) only so the
+  nlmixr2 observation machinery accepts the three endpoints.
+```
