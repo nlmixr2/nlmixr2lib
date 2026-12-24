@@ -22,7 +22,7 @@ library(knitr)
 # Model and source
 
 ```{r model-meta, include = FALSE}
-mod_ui <- rxode2::rxode(readModelDb("Babaev_2025_losartan"))
+mod_ui <- rxode2::rxode(readModelDb("Babaev_2025a_losartan"))
 ```
 
 * Citation: `r mod_ui$reference`
@@ -67,12 +67,12 @@ deterministic typical-individual ODE system with no inter-individual
 variability and no residual-error model.
 
 The same metadata are available programmatically via
-`rxode2::rxode(readModelDb("Babaev_2025_losartan"))$population`.
+`rxode2::rxode(readModelDb("Babaev_2025a_losartan"))$population`.
 
 # Source trace
 
 Every parameter value and structural equation in
-`inst/modeldb/specificDrugs/Babaev_2025_losartan.R` is traced below to its
+`inst/modeldb/specificDrugs/Babaev_2025a_losartan.R` is traced below to its
 exact location in Babaev et al. (2025) and its Supplementary Material.
 
 | Equation / parameter | Value | Source location |
@@ -208,7 +208,7 @@ obs_s7 <- tibble::tribble(
 # Simulation
 
 ```{r simulate}
-mod <- readModelDb("Babaev_2025_losartan")
+mod <- readModelDb("Babaev_2025a_losartan")
 
 # Filter out the internal mtime() switching row (t = 0.819 h), which has
 # NA in character `keep` columns; all requested grid rows (0 to 24 h) remain.

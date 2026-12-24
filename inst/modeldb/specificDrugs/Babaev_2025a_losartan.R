@@ -1,4 +1,4 @@
-Babaev_2025_losartan <- function() {
+Babaev_2025a_losartan <- function() {
   description <- paste(
     "Mechanistic four-compartment pharmacokinetic and exposure-response",
     "pharmacodynamic model for oral losartan potassium and its active",
@@ -32,7 +32,7 @@ Babaev_2025_losartan <- function() {
     "Ther 71(1):89-98.",
     sep = " "
   )
-  vignette <- "Babaev_2025_losartan"
+  vignette <- "Babaev_2025a_losartan"
   units <- list(time = "h", dosing = "mg", concentration = "nmol/L")
   dosing <- c("stomach")
   paper_specific_compartments <- c("central_e3174", "auc_central_e3174")
