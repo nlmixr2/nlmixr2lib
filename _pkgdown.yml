@@ -2702,6 +2702,8 @@ navbar:
         href: articles/Choi_2025_denosumab.html
       - text: "Denosumab (SanchezVidaurre 2025)"
         href: articles/SanchezVidaurre_2025_denosumab.html
+      - text: "Denosumab (Wang 2012)"
+        href: articles/Wang_2012_pamidronate_denosumab.html
       - text: "Denosumab bmd direct (Hasegawa 2018)"
         href: articles/Hasegawa_2018_denosumab_bone_scale_reduction.html
       - text: "Denosumab bmd turnover (Hasegawa 2018)"
@@ -7598,6 +7600,8 @@ navbar:
         href: articles/Yamamoto_2017_cns_pbpk_rat.html
       - text: "Palivizumab (Robbie 2012)"
         href: articles/Robbie_2012_palivizumab.html
+      - text: "Pamidronate (Wang 2012)"
+        href: articles/Wang_2012_pamidronate_denosumab.html
       - text: "Pamiparib (Wickramasinghe 2025)"
         href: articles/Wickramasinghe_2025_pamiparib.html
       - text: "Pamiparib unbound (Wickramasinghe 2025)"
@@ -14719,6 +14723,7 @@ articles:
   - articles/Wang_2010_romiplostim
   - articles/Wang_2011_raltegravir
   - articles/Wang_2012_levetiracetam
+  - articles/Wang_2012_pamidronate_denosumab
   - articles/Wang_2012_propofol
   - articles/Wang_2013_morphine
   - articles/Wang_2014_vatalanib
