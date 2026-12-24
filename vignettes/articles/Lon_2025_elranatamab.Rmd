@@ -1,0 +1,513 @@
+---
+title: "Elranatamab exposure-efficacy: ORR, CRR, PFS and DOR (Lon 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Elranatamab exposure-efficacy: ORR, CRR, PFS and DOR (Lon 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Lon 2025 relates free (unbound) elranatamab exposure to four efficacy
+endpoints in relapsed or refractory multiple myeloma, pooling MagnetisMM-1,
+-2, -3 and -9. Every endpoint is a static regression on an exposure metric
+computed beforehand from the population PK model, so none of the six packaged
+models has an ODE or dose events: the exposure is a data column.
+
+| Model | Endpoint | Exposure | Source |
+|---|---|---|---|
+| `Lon_2025_elranatamab_orr` | Objective response (logistic) | Cave,day28 | Table 1 |
+| `Lon_2025_elranatamab_crr` | Complete response or better (logistic) | Cave,day28 | Table 2 |
+| `Lon_2025_elranatamab_orr_event` | Objective response (logistic) | Cave,event | Supplementary Table 3 |
+| `Lon_2025_elranatamab_crr_event` | Complete response or better (logistic) | Cave,event | Supplementary Table 4 |
+| `Lon_2025_elranatamab_pfs` | Progression-free survival (Cox, relative hazard) | Cave,t (time-varying) | Table 3 |
+| `Lon_2025_elranatamab_dor` | Duration of response (Cox, relative hazard) | none retained | Table 4 |
+
+Cave,day28 is the average free concentration from the first dose to Day 28;
+Cave,event runs from the first dose to the first response, or to progression
+or end of treatment; Cave,t is the cumulative average up to each event time.
+All are free elranatamab in ng/mL, supplied in the `CAV` column. The exposure
+source is the population PK model of Hibma et al., packaged as
+`Hibma_2026_elranatamab`, which this article uses to generate exposures.
+
+```{r load-models}
+mods <- c("orr", "crr", "orr_event", "crr_event", "pfs", "dor")
+ui <- lapply(setNames(mods, mods), function(m) {
+  rxode2::rxode(readModelDb(paste0("Lon_2025_elranatamab_", m)))
+})
+ui_pk <- rxode2::rxode(readModelDb("Hibma_2026_elranatamab"))
+```
+
+* Citation: `r ui$orr$reference`
+* Description (ORR): `r ui$orr$description`
+
+# Population
+
+The analysis population is 312 response-evaluable patients (MagnetisMM-1
+n = 88, MagnetisMM-2 n = 4, MagnetisMM-3 n = 187, MagnetisMM-9 n = 33;
+Supplementary Table 2). Median age was 66 years (36-89), median weight
+71.4 kg (36.5-159.6), and 49% were female. By race, 60% were White, 9% Black,
+15% Asian and 16% not reported. Extramedullary disease was present in 35% of
+patients and high-risk cytogenetics in 26%; 51% had five or more prior lines
+of therapy and 31% had received BCMA-directed therapy. Median baseline free
+sBCMA was 44.4 ng/mL (0.08-606). Of the 312 patients, 299 could be assessed
+for ORR and CRR (158 responders, 96 complete responders), and the 153
+responders formed the DOR analysis. Doses spanned IV 0.1-50 ug/kg and SC
+80-1000 ug/kg weekly in the MagnetisMM-1 escalation, and fixed SC 76 mg
+weekly after priming at 44 mg, 12/32 mg or 4/20 mg. MagnetisMM-3 responders
+switched to dosing every 2 and then every 4 weeks.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Logistic link, `logit(p) = b0 + b1 * Exposure + ...` | -- | Eqs. 1 and 4 |
+| Cox model, `h(t) = h0(t) * exp(theta * Cov)` | -- | Eq. 6 |
+| ORR, Cave,day28: intercept, log10 slope, prior BCMA | -17.5, 5.28, -1.05 | Table 1 |
+| CRR, Cave,day28: intercept, log10 slope, EMD | -13.2, 3.62, -0.882 | Table 2 |
+| ORR, Cave,event: intercept, slope, EMD, prior BCMA | -13.5, 4.09, -1.18, -1.01 | Supplementary Table 3 |
+| CRR, Cave,event: intercept, slope, EMD, light chain only | -11, 2.86, -1.61, 1.2 | Supplementary Table 4 |
+| PFS: log10 Cave,t, log10 sBCMA, prior BCMA | -0.3422, 1.065, 0.7482 | Table 3 |
+| DOR: log10 sBCMA, R-ISS III | 1.080, 1.046 | Table 4 |
+| Log base 10 for every "Log" term | -- | Back-solved below (Results text, Figures 2, 3 and 7A) |
+| Predicted ORR 85/45% (naive), 65/22% (prior BCMA) at 76/44 mg medians | -- | Results, ORR paragraph; Figure 2 |
+| Predicted CRR 49/20% (no EMD), 29/10% (EMD) at 76/44 mg medians | -- | Results, CRR paragraph; Figure 3 |
+| Exposure geometric mean 2730 ng/mL, median 2576 (0-20924) | -- | Results, ORR and CRR paragraph |
+| Placeholder residual `addSd_prob_*` = 0.001 | fixed | Not from the source (Bernoulli likelihood) |
+
+## Odds and hazard ratios
+
+Each table prints the coefficient and its exponential. The check below confirms
+the coefficients are on the natural-log odds or hazard scale (so `exp()`
+recovers the printed ratio), allowing for the rounding of the printed
+coefficient.
+
+```{r ratio-check}
+ratios <- tibble::tribble(
+  ~model, ~term, ~coef, ~printed_ratio,
+  "orr", "Cave,day28", 5.28, 195.9,
+  "orr", "prior BCMA", -1.05, 0.351,
+  "crr", "Cave,day28", 3.62, 37.5,
+  "crr", "EMD", -0.882, 0.4138,
+  "orr_event", "Cave,event", 4.09, 59.54,
+  "orr_event", "EMD", -1.18, 0.3066,
+  "orr_event", "prior BCMA", -1.01, 0.3628,
+  "crr_event", "Cave,event", 2.86, 17.5,
+  "crr_event", "EMD", -1.61, 0.1994,
+  "crr_event", "light chain only", 1.2, 3.329,
+  "pfs", "Cave,t", -0.3422, 0.7102,
+  "pfs", "sBCMA", 1.065, 2.901,
+  "pfs", "prior BCMA", 0.7482, 2.113,
+  "dor", "sBCMA", 1.080, 2.945,
+  "dor", "R-ISS III", 1.046, 2.847
+) |>
+  mutate(
+    exp_coef = exp(coef),
+    # A coefficient printed to d decimals is exact to +/- 0.5 * 10^-d, which
+    # moves exp(coef) by that much in relative terms.
+    half_ulp = 0.5 * 10^-nchar(sub("^[^.]*\\.?", "", vapply(abs(coef), format, ""))),
+    rel_diff = abs(log(exp_coef / printed_ratio))
+  )
+knitr::kable(ratios |> select(model, term, coef, exp_coef, printed_ratio),
+             digits = 4)
+stopifnot(all(ratios$rel_diff <= ratios$half_ulp + 0.002))
+```
+
+# Which logarithm?
+
+Every table labels its exposure and sBCMA terms "Log" without a base. R's
+`log()` is natural, but the paper's own predictions fix the base at 10.
+
+## Logistic models: the Results-text probabilities
+
+The Results quote the predicted probabilities at the median Cave,day28 of the
+76 mg and 44 mg regimens for two covariate groups, in each of the ORR and CRR
+models. Inverting each printed probability through its model gives the
+exposure it implies. Under base 10 the four ORR and four CRR values agree on
+one median per dose, close to the median lines drawn in Figures 2 and 3
+(about 4300 and 1900 ng/mL). Under base e they imply about 38 ng/mL for the
+76 mg dose, against a population geometric mean of 2730 ng/mL.
+
+```{r log-base-logistic}
+quoted <- tibble::tribble(
+  ~model, ~dose, ~group, ~p, ~b0, ~b1, ~shift,
+  "ORR", "76 mg", "BCMA-naive", 0.85, -17.5, 5.28, 0,
+  "ORR", "44 mg", "BCMA-naive", 0.45, -17.5, 5.28, 0,
+  "ORR", "76 mg", "prior BCMA", 0.65, -17.5, 5.28, -1.05,
+  "ORR", "44 mg", "prior BCMA", 0.22, -17.5, 5.28, -1.05,
+  "CRR", "76 mg", "no EMD", 0.49, -13.2, 3.62, 0,
+  "CRR", "44 mg", "no EMD", 0.20, -13.2, 3.62, 0,
+  "CRR", "76 mg", "EMD", 0.29, -13.2, 3.62, -0.882,
+  "CRR", "44 mg", "EMD", 0.10, -13.2, 3.62, -0.882
+) |>
+  mutate(
+    log_c = (qlogis(p) - b0 - shift) / b1,
+    implied_base10 = 10^log_c,
+    implied_base_e = exp(log_c)
+  )
+knitr::kable(quoted |> select(model, dose, group, p, implied_base10, implied_base_e),
+             digits = c(0, 0, 0, 2, 0, 1))
+med_76 <- exp(mean(log(quoted$implied_base10[quoted$dose == "76 mg"])))
+med_44 <- exp(mean(log(quoted$implied_base10[quoted$dose == "44 mg"])))
+c(median_76mg = med_76, median_44mg = med_44)
+# Deterministic: the eight probabilities are quoted to two digits, which
+# moves the implied exposure by under 15%; under base 10 the four values for
+# one dose stay within that, and they sit within 10% of the Figure 2 and 3
+# median lines. Under base e the 76 mg median would be about 38 ng/mL.
+stopifnot(
+  all(abs(log(quoted$implied_base10[quoted$dose == "76 mg"] / med_76)) < 0.15),
+  all(abs(log(quoted$implied_base10[quoted$dose == "44 mg"] / med_44)) < 0.15),
+  abs(med_76 / 4300 - 1) < 0.10, abs(med_44 / 1900 - 1) < 0.10,
+  all(quoted$implied_base_e[quoted$dose == "76 mg"] < 60)
+)
+```
+
+The event-driven models (Supplementary Tables 3 and 4) give the same verdict.
+At the population geometric mean exposure of 2730 ng/mL, a reference patient
+under base 10 has a 63% chance of objective response and a 24% chance of
+complete response, close to the observed 52.8% and 32.1%. Under base e the
+same patient's probabilities are 100% and 100%, which a population with 47%
+non-responders rules out.
+
+```{r log-base-event}
+gm <- 2730.46
+ev_ref <- data.frame(
+  base = c("10", "e"),
+  orr = plogis(-13.5 + 4.09 * c(log10(gm), log(gm))),
+  crr = plogis(-11 + 2.86 * c(log10(gm), log(gm)))
+)
+knitr::kable(ev_ref, digits = 3)
+stopifnot(abs(ev_ref$orr[1] - 0.528) < 0.2, abs(ev_ref$crr[1] - 0.321) < 0.15,
+          ev_ref$orr[2] > 0.999, ev_ref$crr[2] > 0.999)
+```
+
+## Cox models: the Figure 7A median split
+
+Figure 7A splits PFS at the median baseline sBCMA (44.4 ng/mL). Read from the
+curves, the survival probabilities at 10 and 20 months are about 0.63 and 0.52
+below the median, and 0.27 and 0.17 at or above it. That makes the ratio of
+cumulative hazards, a crude marginal hazard ratio, about 2.8. The Cox
+coefficient of 1.065 per unit of log sBCMA implies a hazard ratio between the
+two halves of `exp(1.065 * delta)`, where `delta` is the difference in mean
+log sBCMA between the halves. Figure 1 places about a quarter of patients at
+or above 100 ng/mL, which together with the 44.4 ng/mL median sets the spread
+of a log-normal sBCMA distribution. Base 10 gives a hazard ratio of about 2.4,
+close to the curves. Base e gives about 7.7, far from them. The conclusion
+holds for any plausible share above 100 ng/mL (20-30%).
+
+```{r log-base-cox}
+km <- tibble::tribble(
+  ~month, ~s_low, ~s_high,
+  10, 0.63, 0.27,
+  20, 0.52, 0.17
+) |>
+  mutate(hr_km = log(s_high) / log(s_low))
+hr_km <- exp(mean(log(km$hr_km)))
+split_hr <- tibble::tibble(frac_ge100 = c(0.20, 0.25, 0.30)) |>
+  mutate(
+    sd_log10 = log10(100 / 44.4) / qnorm(1 - frac_ge100),
+    # Difference in mean log10 sBCMA between the upper and lower halves of a
+    # normal distribution: 2 * sd * dnorm(0) / 0.5.
+    delta_log10 = 4 * sd_log10 * dnorm(0),
+    hr_base10 = exp(1.065 * delta_log10),
+    hr_base_e = exp(1.065 * delta_log10 * log(10))
+  )
+knitr::kable(split_hr, digits = 2)
+hr_km
+stopifnot(all(abs(log(split_hr$hr_base10 / hr_km)) <
+                abs(log(split_hr$hr_base_e / hr_km))))
+```
+
+The PFS and DOR models therefore use `log10()` too, and so does the Cave,t
+term, which comes from the same analysis data set. Both Cox tables label
+Cave,t in ng/mL, while Figure 4 plots it in ug/mL. The unit does not matter
+for a Cox model: rescaling adds a constant to the linear predictor, and the
+baseline hazard absorbs it.
+
+# Replicate published figures
+
+## Figures 2 and 3: probability of response against Cave,day28
+
+```{r figures-2-3, fig.height = 4}
+grid <- c(1, seq(100, 22000, length.out = 200))
+curve_ev <- tidyr::expand_grid(CAV = grid, flag = 0:1) |>
+  mutate(id = row_number(), time = 0, evid = 0L, amt = 0,
+         PRIOR_BCMA_DIRECTED = flag, DIS_EMD = flag)
+orr_curve <- rxode2::rxSolve(ui$orr, events = curve_ev,
+                             keep = c("CAV", "flag"),
+                             returnType = "data.frame") |>
+  as.data.frame() |>
+  mutate(endpoint = "ORR (Figure 2)", prob = prob_orr_investigator,
+         group = ifelse(flag == 1, "Prior BCMA", "No prior BCMA"))
+crr_curve <- rxode2::rxSolve(ui$crr, events = curve_ev,
+                             keep = c("CAV", "flag"),
+                             returnType = "data.frame") |>
+  as.data.frame() |>
+  mutate(endpoint = "CRR (Figure 3)", prob = prob_cr_investigator,
+         group = ifelse(flag == 1, "EMD present", "EMD absent"))
+bind_rows(orr_curve, crr_curve) |>
+  ggplot(aes(CAV, prob, linetype = group)) +
+  geom_line() +
+  geom_vline(xintercept = med_44, colour = "blue") +
+  geom_vline(xintercept = med_76, colour = "red") +
+  facet_wrap(~endpoint) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Free Cave,day28 (ng/mL)", y = "Probability", linetype = NULL,
+       caption = paste("Replicates Figures 2 and 3 of Lon 2025; vertical lines",
+                       "are the back-solved 44 mg and 76 mg medians.")) +
+  theme(legend.position = "bottom")
+```
+
+Points read from the published curves check the shape away from the two
+medians. At 10,000 ng/mL Figure 2 shows about 0.97 without prior BCMA therapy
+and 0.93 with it. At 20,000 ng/mL Figure 3 shows about 0.92 without
+extramedullary disease.
+
+```{r figure-points}
+pts <- data.frame(id = 1:3, time = 0, evid = 0L, amt = 0,
+                  CAV = c(10000, 10000, 20000),
+                  PRIOR_BCMA_DIRECTED = c(0, 1, 0), DIS_EMD = 0)
+p_orr <- rxode2::rxSolve(ui$orr, events = pts[1:2, ], returnType = "data.frame")$prob_orr_investigator
+p_crr <- rxode2::rxSolve(ui$crr, events = pts[3, ], returnType = "data.frame")$prob_cr_investigator
+round(c(orr_10000_naive = p_orr[1], orr_10000_prior = p_orr[2], crr_20000 = p_crr), 3)
+stopifnot(abs(p_orr - c(0.97, 0.93)) < 0.03, abs(p_crr - 0.92) < 0.03)
+```
+
+# Exposure from the population PK model
+
+The exposures in Lon 2025 are post-hoc predictions from the population PK
+model in the PAGE 2023 abstract of Hibma et al. (reference 26). The full
+publication of that model is packaged as `Hibma_2026_elranatamab`. Simulating
+the approved regimen through it (12 mg on Day 1, 32 mg on Day 4, then 76 mg
+weekly) gives a Cave,day28 distribution to compare with the 76 mg median
+implied by the logistic models. A cohort of 200 virtual patients carries
+weight, age and sex from Supplementary Table 2. Their IIV comes from the PK
+model, including the IIV on baseline sBCMA, which is a structural parameter
+there.
+
+```{r cohort}
+# rxode2 random streams are partitioned per solver thread, so the cohort
+# differs between machines; assertions below use medians with headroom.
+set.seed(20251208)
+rxode2::rxSetSeed(20251208)
+n_sub <- 200L
+dose_days <- c(0, 3, seq(7, 77, 7))
+regimens <- list(
+  "12/32 mg then 76 mg QW" = c(12, 32, rep(76, length(dose_days) - 2)),
+  "12/32 mg then 44 mg QW" = c(12, 32, rep(44, length(dose_days) - 2))
+)
+covs <- tibble::tibble(
+  SEXF = rbinom(n_sub, 1, 152 / 312),
+  WT = pmin(pmax(71.4 * exp(rnorm(n_sub, 0, 0.22)), 36.5), 159.6),
+  AGE = pmin(pmax(round(rnorm(n_sub, 65, 10)), 36), 89)
+)
+obs_times <- seq(0, 84, 0.25)
+events <- bind_rows(lapply(seq_along(regimens), function(r) {
+  ids <- (r - 1L) * n_sub + seq_len(n_sub)
+  dose <- tidyr::expand_grid(id = ids, k = seq_along(dose_days)) |>
+    mutate(time = dose_days[k], amt = regimens[[r]][k], evid = 1L,
+           cmt = "depot", dvid = NA_integer_) |>
+    select(-k)
+  # The PK model has four observed outputs and no observed ODE state, so
+  # observation rows carry dvid = 1 (free elranatamab) and no cmt.
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+  bind_rows(dose, obs) |>
+    left_join(covs |> mutate(id = ids), by = "id") |>
+    mutate(regimen = names(regimens)[r])
+})) |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(events[events$evid == 1, c("id", "time")]))
+```
+
+```{r simulate}
+sim <- rxode2::rxSolve(ui_pk, events = events, keep = "regimen",
+                       returnType = "data.frame") |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc))
+```
+
+## PKNCA: Cave,day28
+
+`cav` in PKNCA is the AUC over the interval divided by its length, which is
+the definition of Cave,day28 over Days 0-28.
+
+```{r pknca}
+conc_df <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, regimen)
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, regimen)
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | regimen + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | regimen + id)
+intervals <- data.frame(start = 0, end = 28, cav = TRUE, auclast = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals,
+                                       options = list(progress = FALSE)))
+cav28 <- as.data.frame(nca$result) |>
+  filter(PPTESTCD == "cav") |>
+  select(id, regimen, CAV = PPORRES)
+cav_summary <- cav28 |>
+  group_by(regimen) |>
+  summarise(median = median(CAV), geo_mean = exp(mean(log(CAV))),
+            q25 = quantile(CAV, 0.25), q75 = quantile(CAV, 0.75),
+            .groups = "drop")
+```
+
+```{r nca-comparison}
+sim_76 <- cav_summary$median[cav_summary$regimen == "12/32 mg then 76 mg QW"]
+sim_44 <- cav_summary$median[cav_summary$regimen == "12/32 mg then 44 mg QW"]
+cmp <- data.frame(
+  `NCA parameter` = c("Cave,day28 median, 76 mg QW", "Cave,day28 median, 44 mg"),
+  Simulated = c(sim_76, sim_44),
+  `Lon 2025` = c(med_76, med_44),
+  check.names = FALSE
+) |>
+  mutate(`Difference (%)` = 100 * (Simulated / `Lon 2025` - 1))
+knitr::kable(cmp, digits = 0)
+# Structural: a unit error (ug/mL against ng/mL) or a wrong log base moves
+# the reference by 1000-fold or 100-fold. Cave,day28 is wide (interquartile
+# range roughly 2500-7500 ng/mL), so a 200-patient median carries about +/-14%
+# sampling noise at 95%; two cohorts drawn while writing this article gave
+# -13% and +2%. The bound also allows for the PK model version (published
+# 2026 model against the 2023 abstract model behind the paper's exposures).
+stopifnot(abs(log(sim_76 / med_76)) < log(1.35))
+```
+
+The simulated median for the approved 76 mg regimen agrees with the median
+implied by the published probabilities to within the sampling noise of a
+200-patient cohort. The 44 mg row is shown for information only and is not
+asserted. The paper names a "next lower dose of 44 mg" without giving its
+regimen, and 44 mg weekly after the same step-up doses is one guess at it.
+That guess gives a higher median than the implied 1900 ng/mL (table above).
+The 44 mg patients in the analysis may have had a different priming regimen
+or dose history (for example the single 44 mg priming dose of MagnetisMM-1
+part 2A, or dose reductions).
+
+## Predicted response for the simulated 76 mg cohort
+
+```{r predicted-response}
+set.seed(31)
+resp_ev <- cav28 |>
+  filter(regimen == "12/32 mg then 76 mg QW") |>
+  mutate(time = 0, evid = 0L, amt = 0,
+         PRIOR_BCMA_DIRECTED = rbinom(n(), 1, 96 / 312),
+         DIS_EMD = rbinom(n(), 1, 109 / 312))
+resp_orr <- rxode2::rxSolve(ui$orr, events = resp_ev, keep = "PRIOR_BCMA_DIRECTED",
+                            returnType = "data.frame") |> as.data.frame()
+resp_crr <- rxode2::rxSolve(ui$crr, events = resp_ev, keep = "DIS_EMD",
+                            returnType = "data.frame") |> as.data.frame()
+bind_rows(
+  resp_orr |> group_by(group = ifelse(PRIOR_BCMA_DIRECTED == 1, "prior BCMA", "BCMA-naive")) |>
+    summarise(endpoint = "ORR", median_p = median(prob_orr_investigator), .groups = "drop"),
+  resp_crr |> group_by(group = ifelse(DIS_EMD == 1, "EMD", "no EMD")) |>
+    summarise(endpoint = "CRR", median_p = median(prob_cr_investigator), .groups = "drop")
+) |>
+  knitr::kable(digits = 2)
+```
+
+## Relative hazard of progression over time (PFS model)
+
+Cave,t, the cumulative average up to time t, rises over the first weeks as
+weekly dosing builds up exposure. The PFS model's relative hazard falls with
+it. The figure shows the median relative hazard against a BCMA-naive patient
+with sBCMA = 44.4 ng/mL, relative to the same patient at the Day 7 exposure
+of the 76 mg regimen. The early fall is the effect the paper links to the
+initial treatment cycles.
+
+```{r pfs-hazard, fig.height = 4}
+cav_t <- sim |>
+  group_by(id, regimen) |>
+  arrange(time, .by_group = TRUE) |>
+  mutate(auc = cumsum(c(0, diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2)),
+         CAV = auc / time) |>
+  ungroup() |>
+  filter(time >= 1, time %% 1 == 0) |>
+  mutate(evid = 0L, amt = 0, SBCMA = 44.4, PRIOR_BCMA_DIRECTED = 0L) |>
+  select(id, time, evid, amt, CAV, SBCMA, PRIOR_BCMA_DIRECTED, regimen)
+hz <- rxode2::rxSolve(ui$pfs, events = cav_t, keep = c("regimen", "CAV"),
+                      returnType = "data.frame") |>
+  as.data.frame()
+ref_hr <- median(hz$hr[hz$time == 7 & hz$regimen == "12/32 mg then 76 mg QW"])
+hz_sum <- hz |>
+  group_by(regimen, time) |>
+  summarise(rel = median(hr) / ref_hr, .groups = "drop")
+ggplot(hz_sum, aes(time, rel, colour = regimen)) +
+  geom_line() +
+  labs(x = "Day", y = "Relative hazard (vs 76 mg, Day 7)", colour = NULL,
+       caption = "Illustration of the Lon 2025 Table 3 PFS model on simulated Cave,t.") +
+  theme(legend.position = "bottom")
+# Deterministic: hr ratios between covariate settings equal the printed
+# hazard ratios.
+two <- data.frame(id = 1:2, time = 0, evid = 0L, amt = 0, CAV = c(1000, 10000),
+                  SBCMA = c(10, 100), PRIOR_BCMA_DIRECTED = c(0, 1),
+                  REVISED_ISS_III = c(0, 1))
+hr_pfs <- rxode2::rxSolve(ui$pfs, events = two, returnType = "data.frame")$hr
+hr_dor <- rxode2::rxSolve(ui$dor, events = two, returnType = "data.frame")$hr
+stopifnot(abs(hr_pfs[2] / hr_pfs[1] - 0.7102 * 2.901 * 2.113) < 0.01,
+          abs(hr_dor[2] / hr_dor[1] - 2.945 * 2.847) < 0.01)
+```
+
+# Assumptions and deviations
+
+* **Logarithm base.** The tables print "Log" without a base. Every
+  logistic and Cox term is encoded as `log10()`, for three reasons shown above:
+  the eight probabilities quoted in the Results, the Figure 2 and 3 median
+  lines, and the Figure 7A median split. With base e the 76 mg median exposure
+  implied by the quoted probabilities would be about 38 ng/mL, and the
+  event-driven models would predict near-certain response for the median
+  patient. The Cave,t term of the PFS model takes base 10 because it comes
+  from the same analysis data set. No figure tests it on its own: the
+  exposure-quartile Kaplan-Meier curves of Figure 6 are confounded with sBCMA,
+  and their lowest quartile includes near-zero exposures.
+* **Relative hazards only.** A Cox model's baseline hazard is nonparametric
+  and was not published, so `Lon_2025_elranatamab_pfs` and
+  `Lon_2025_elranatamab_dor` return `hr` (and `lhr`) and cannot simulate event
+  times. The reference patient (all covariates 0, with exposure and sBCMA at
+  1 ng/mL) is not a real patient; only ratios of `hr` are meaningful.
+* **DOR model has no exposure term.** Cave,t was tested and was not
+  significant (univariate p = 0.543), so the final DOR model is covariate-only.
+  It is packaged because it is the paper's final model for that endpoint.
+* **Placeholder residual.** The logistic models were fitted with a Bernoulli
+  likelihood (R `glm`). The fixed additive residual SD of 0.001 on each
+  probability is not a published quantity. It is there only so the model has
+  an observation equation.
+* **Exposure of zero.** The Cave,day28 range starts at 0 ng/mL (Results).
+  `log10(0)` is `-Inf`, so the logistic models return a probability of 0 there,
+  which is their limit. The Cox models need strictly positive exposure and
+  sBCMA. The lowest baseline sBCMA reported, 0.08 ng/mL, is the assay's lower
+  limit of quantification; the paper does not say how below-limit values
+  entered the analysis.
+* **Light-chain-only myeloma reference level.** Supplementary Table 4 prints
+  one coefficient for the type of myeloma, so the reference level is taken as
+  every intact-immunoglobulin type (IgG and non-IgG). The paper does not state
+  the reference level.
+* **R-ISS stage III** is encoded as its own indicator (`REVISED_ISS_III`),
+  not as `ISS_III`. R-ISS adds cytogenetics and LDH to the ISS. The R-ISS
+  distribution of the population is not reported; Supplementary Table 2
+  reports only the derived ISS stage.
+* **Investigator-assessed response.** The pooled analysis uses investigator
+  assessment per IMWG criteria. That is why the outputs are
+  `prob_orr_investigator` and `prob_cr_investigator`. MagnetisMM-3 also has
+  BICR-assessed endpoints, but these models were not fitted to them.
+* **Patient counts.** The Results list 85, 4, 177 and 33 patients for the four
+  studies (sum 299, the ORR/CRR count) while Supplementary Table 2 lists 88,
+  4, 187 and 33 (sum 312). The population metadata uses the table.
+* **PK model version.** The paper's exposures come from the 2023 abstract
+  version of the PK model; the comparison above uses the 2026 published
+  version. The cohort is simulated from population IIV, not from the post-hoc
+  estimates of the analysed patients.
+* **44 mg regimen.** The quoted "next lower dose of 44 mg" has no stated
+  regimen. The 44 mg exposure median is back-solved from the quoted
+  probabilities and is not reproduced from a simulated regimen.

@@ -3374,8 +3374,20 @@ navbar:
         href: articles/Ide_2022_elotuzumab.html
       - text: "Elranatamab (Hibma 2026)"
         href: articles/Hibma_2026_elranatamab.html
+      - text: "Elranatamab crr (Lon 2025)"
+        href: articles/Lon_2025_elranatamab.html
+      - text: "Elranatamab crr event (Lon 2025)"
+        href: articles/Lon_2025_elranatamab.html
       - text: "Elranatamab crs (Hibma 2026)"
         href: articles/Hibma_2026_elranatamab.html
+      - text: "Elranatamab dor (Lon 2025)"
+        href: articles/Lon_2025_elranatamab.html
+      - text: "Elranatamab orr (Lon 2025)"
+        href: articles/Lon_2025_elranatamab.html
+      - text: "Elranatamab orr event (Lon 2025)"
+        href: articles/Lon_2025_elranatamab.html
+      - text: "Elranatamab pfs (Lon 2025)"
+        href: articles/Lon_2025_elranatamab.html
       - text: "Elranatamab qsp (Poels 2025)"
         href: articles/Poels_2025_elranatamab.html
       - text: "Eltrombopag (Farrell 2014)"
@@ -13437,6 +13449,7 @@ articles:
   - articles/Lombard_2020_tumorsize_nsclc
   - articles/Lommerse_2019_raltegravir
   - articles/Lon_2013_abatacept
+  - articles/Lon_2025_elranatamab
   - articles/LongBoyle_2015_busulfan
   - articles/Long_2017_necitumumab
   - articles/LopezArguello_2023_pbp_binding_pseudomonas
