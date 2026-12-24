@@ -1,0 +1,455 @@
+---
+title: "SORLA and amyloidogenic APP processing (Lao 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SORLA and amyloidogenic APP processing (Lao 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Lao_2012_sorla_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Lao_2012_sorla_qsp"))$description`
+* Article: <https://doi.org/10.1186/1752-0509-6-74> (open access; the
+  equations and parameter values are in Additional file 1)
+
+Lao and colleagues extended the single-compartment model of SORLA action of
+Schmidt et al. 2012 (EMBO J 31:187, doi:10.1038/emboj.2011.352) into a model
+with three cellular compartments: the trans-Golgi network (TGN), the cell
+surface and the endosomes. APP, alpha-secretase and beta-secretase each split
+between a monomer-processing and a dimer-processing pathway. SORLA binds free
+APP monomer in the TGN; the APP that escapes it moves to the cell surface,
+where alpha-secretase cleaves it into sAPPalpha, and on to the endosomes, where
+beta-secretase cleaves it into sAPPbeta. The authors reduced the reaction
+network by assuming quasi-equilibrium for transport, dimerisation and SORLA
+binding and quasi-steady state for the secretase-APP complexes. What remains is
+algebraic: given the conserved totals of APP, alpha-secretase, beta-secretase
+and SORLA, three conservation equations are solved numerically and the sAPP
+production rates follow.
+
+# Population
+
+The model was fitted to cell-culture dose-response data from Schmidt et
+al. 2012: four biologically independent series without SORLA and five with
+SORLA, 64 data points each, in which the total amount of APP was varied and
+the secreted sAPPalpha and sAPPbeta were measured. Lao 2012 does not describe
+the cell system; the protocol is in Schmidt et al. 2012. The 27 parameters were
+estimated by weighted least squares (MATLAB `lsqnonlin`, 500 random starts),
+and the best set (Additional file 1, Table S4, residual 21.5) is the one
+published. No parameter came from the literature and no uncertainty is
+reported.
+
+```{r population}
+str(readModelDb("Lao_2012_sorla_qsp")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to Table S4 of
+Additional file 1. The model equations map as follows.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `alpha_tot`, `beta_tot` | 5520, 13.1 fmol | Table S4 |
+| `sorla_mono`, `sorla_dim` | 12.3, 2.43e5 fmol | Table S4 (SORLA_monomer, SORLA_dimer) |
+| `keq_g1`, `keq_g2`, `keq_g3` | 1.19e-9, 2.00e-7, 4.45e11 1/fmol | Table S4 (KG1, KG2, KG3) |
+| `keq_cs1`, `keq_cs2`, `keq_e1`, `keq_e2` | 2.01e8, 2.38, 0.0733, 2.41 | Table S4 (KCS1, KCS2, KE1, KE2) |
+| `keq_c1` | 1.80 | Table S4 prints 1.80e1; see Errata |
+| `keq_c2`, `keq_c3` | 1640, 1.52e-5 1/fmol | Table S4 (KC2, KC3) |
+| `keq_b1`, `keq_b2`, `keq_b3` | 23.7, 190, 0.0255 1/fmol | Table S4 (KB1, KB2, KB3) |
+| `keq_s1`, `keq_s2` | 3.16e-9, 8350 1/fmol | Table S4 (KS1, KS2) |
+| `kcat_a1`, `km_a1` | 7.29e-4 1/h, 0.0137 fmol | Table S4 (k6, KM_alpha1) |
+| `kcat_a2`, `km_a2d` | 17.7 1/h, 5910 fmol | Table S4 (k61, KM_alpha2d) |
+| `kcat_b1`, `km_b1` | 525 1/h, 223 fmol | Table S4 (k4, KM_beta1) |
+| `kcat_b2`, `km_b2d` | 0.659 1/h, 65.0 fmol | Table S4 (k41, KM_beta2d) |
+| Quasi-equilibrium relations | n/a | Additional file 1 section 1.3.3-1.3.4; main text Equations 1-3 |
+| Quasi-steady-state complexes | n/a | Additional file 1 section 1.3.1; main text Equation 4 |
+| SORLA-APP complexes | n/a | Additional file 1 section 1.3.2; main text Equation 8 |
+| APP_init from APP_Tot (fzero) | n/a | Additional file 1 Equation 6 |
+| alpha_init, beta_init | n/a | Additional file 1 Equations 7-9 |
+| APP_G1, APP_G2 with SORLA (fzero) | n/a | Additional file 1 Equations 10-11 |
+| alpha_1, alpha_2, beta_1, beta_2 with SORLA | n/a | Additional file 1 Equations 12-15 |
+| sAPP production rates | n/a | Additional file 1 Equations 16-18; main text Equations 5-7 |
+| Accumulated products `d/dt(sappa1)` etc. | n/a | Additional file 1 section 1.2, 'products' |
+
+# Using the model
+
+The totals are set by a bolus at time 0: total APP into `app_tot` and total
+SORLA into `sorla_tot`, both in fmol. SORLA is split between the two pathways in
+the Table S4 proportion, so a dose of `sorla_mono + sorla_dim` = 243012.3 fmol
+is the paper's "100% of SORLA_Tot", and the paper's intermediate levels (3%,
+12%, 30%) are that dose scaled. With no SORLA dose the model is the paper's
+"without SORLA" case. The production rates (`rate_sappa`, `rate_sappb`, and
+their monomer and dimer parts) are constant for given totals; the product
+states integrate them over time.
+
+The paper's figures plot total APP in nM while the model works in fmol. The
+conversion is not printed. It is 50 fmol per nM (derived below from Figure 8).
+
+```{r helpers}
+mod <- rxode2::rxode2(readModelDb("Lao_2012_sorla_qsp"))
+p <- mod$theta
+fmol_per_nM <- 50
+sorla_100 <- unname(p["sorla_mono"] + p["sorla_dim"])
+
+# One subject per (APP, SORLA) pair; totals dosed at t = 0, observed at 1 h.
+make_events <- function(app_nM, sorla_frac) {
+  grid <- expand.grid(app_nM = app_nM, sorla_frac = sorla_frac)
+  grid$id <- seq_len(nrow(grid))
+  doses_app <- data.frame(
+    id = grid$id, time = 0, evid = 1, cmt = "app_tot",
+    amt = grid$app_nM * fmol_per_nM
+  )
+  doses_sorla <- data.frame(
+    id = grid$id, time = 0, evid = 1, cmt = "sorla_tot",
+    amt = grid$sorla_frac * sorla_100
+  )
+  doses_sorla <- doses_sorla[doses_sorla$amt > 0, ]
+  obs <- data.frame(id = grid$id, time = 1, evid = 0, cmt = "sappa1", amt = 0)
+  ev <- rbind(doses_app, doses_sorla, obs)
+  ev <- ev[order(ev$id, ev$time, -ev$evid), ]
+  list(events = ev, grid = grid)
+}
+
+simulate_grid <- function(app_nM, sorla_frac) {
+  e <- make_events(app_nM, sorla_frac)
+  s <- as.data.frame(rxode2::rxSolve(mod, e$events, returnType = "data.frame"))
+  s <- s[s$time == 1, ]
+  # rxSolve() drops the id column when there is only one subject.
+  if (!"id" %in% names(s)) s$id <- 1L
+  dplyr::left_join(e$grid, s, by = "id")
+}
+```
+
+# Validation
+
+## Solver check against an independent root finder
+
+The model solves the paper's three `fzero` steps by bisection inside
+`model()`. The function below solves the same equations with base R's
+`uniroot()`, written directly from Additional file 1 Equations 5-15. The two
+are different algorithms on the same equations, so they must agree to
+numerical precision.
+
+```{r reference}
+pos_root <- function(a, b, tot) 2 * tot / (b + sqrt(b^2 + 4 * a * tot))
+
+ref_solve <- function(app_tot, sorla_tot, p) {
+  with(as.list(p), {
+    s1 <- sorla_tot * sorla_mono / (sorla_mono + sorla_dim)
+    s2 <- sorla_tot * sorla_dim / (sorla_mono + sorla_dim)
+    no_sorla <- function(x) {
+      g1 <- keq_g1 * x; g2 <- keq_g2 * x; g2d <- keq_g3 * g2^2
+      cs1 <- keq_cs1 * g1; cs2d <- keq_cs2 * g2d
+      e1 <- keq_e1 * cs1; e2d <- keq_e2 * cs2d
+      ai <- pos_root(2 * keq_c3 * keq_c2^2 * (1 + cs2d / km_a2d), 1 + keq_c1 * (1 + cs1 / km_a1) + keq_c2, alpha_tot)
+      bi <- pos_root(2 * keq_b3 * keq_b2^2 * (1 + e2d / km_b2d), 1 + keq_b1 * (1 + e1 / km_b1) + keq_b2, beta_tot)
+      a1 <- keq_c1 * ai; a2 <- keq_c2 * ai; a2d <- keq_c3 * a2^2
+      b1 <- keq_b1 * bi; b2 <- keq_b2 * bi; b2d <- keq_b3 * b2^2
+      ca1 <- a1 * cs1 / km_a1; cb1 <- b1 * e1 / km_b1
+      ca2 <- a2d * cs2d / km_a2d; cb2 <- b2d * e2d / km_b2d
+      list(
+        tot = x + g1 + cs1 + e1 + ca1 + cb1 + g2 + 2 * (g2d + cs2d + e2d + ca2 + cb2),
+        app_mono = g1 + cs1 + e1 + ca1 + cb1,
+        app_dim = g2 + 2 * (g2d + cs2d + e2d + ca2 + cb2),
+        a_mono = a1 + ca1, a_dim = a2 + 2 * (a2d + ca2),
+        b_mono = b1 + cb1, b_dim = b2 + 2 * (b2d + cb2)
+      )
+    }
+    x0 <- exp(uniroot(function(l) log(no_sorla(exp(l))$tot / app_tot),
+      c(log(app_tot) - 80, log(app_tot)), tol = 1e-13)$root)
+    n <- no_sorla(x0)
+    mono <- function(x) {
+      cs1 <- keq_cs1 * x; e1 <- keq_e1 * cs1
+      a1 <- n$a_mono / (1 + cs1 / km_a1); b1 <- n$b_mono / (1 + e1 / km_b1)
+      list(
+        tot = x + cs1 + e1 + a1 * cs1 / km_a1 + b1 * e1 / km_b1 + keq_s1 * x * s1 / (1 + keq_s1 * x),
+        ra = kcat_a1 * a1 * cs1 / km_a1, rb = kcat_b1 * b1 * e1 / km_b1
+      )
+    }
+    dim <- function(x) {
+      g2d <- keq_g3 * x^2; cs2d <- keq_cs2 * g2d; e2d <- keq_e2 * cs2d
+      a2 <- pos_root(2 * keq_c3 * (1 + cs2d / km_a2d), 1, n$a_dim)
+      b2 <- pos_root(2 * keq_b3 * (1 + e2d / km_b2d), 1, n$b_dim)
+      ca2 <- keq_c3 * a2^2 * cs2d / km_a2d; cb2 <- keq_b3 * b2^2 * e2d / km_b2d
+      list(
+        tot = x + 2 * (g2d + cs2d + e2d + ca2 + cb2) + keq_s2 * x * s2 / (1 + keq_s2 * x),
+        ra = 2 * kcat_a2 * ca2, rb = 2 * kcat_b2 * cb2
+      )
+    }
+    x1 <- exp(uniroot(function(l) log(mono(exp(l))$tot / n$app_mono),
+      c(log(n$app_mono) - 80, log(n$app_mono)), tol = 1e-13)$root)
+    x2 <- exp(uniroot(function(l) log(dim(exp(l))$tot / n$app_dim),
+      c(log(n$app_dim) - 80, log(n$app_dim)), tol = 1e-13)$root)
+    m <- mono(x1); d <- dim(x2)
+    c(ref_sappa = m$ra + d$ra, ref_sappb = m$rb + d$rb)
+  })
+}
+
+chk <- simulate_grid(app_nM = c(5, 25, 100, 250, 400), sorla_frac = c(0, 0.03, 0.3, 1, 5))
+ref <- t(mapply(ref_solve, chk$app_nM * fmol_per_nM, chk$sorla_frac * sorla_100,
+  MoreArgs = list(p = p)))
+chk <- cbind(chk, ref)
+solver_err <- max(abs(c(chk$rate_sappa / chk$ref_sappa, chk$rate_sappb / chk$ref_sappb) - 1))
+solver_err
+# Same equations, two root finders: pure numerical error, so a tight bound.
+stopifnot(solver_err < 1e-8)
+```
+
+## Mass balance
+
+The conservation laws of Additional file 1 Equations 1-4 and 10 must hold at
+the solution: the species the model reports must add back to the dosed totals.
+The accumulated products must also equal rate times time.
+
+```{r mass-balance}
+mb <- chk %>%
+  mutate(
+    app_rebuilt = app_init + app_g1 + app_cs1 + app_e1 + c_app_alpha1 + c_app_beta1 +
+      c_app_sorla1 + app_g2 + 2 * (app_g2d + app_cs2d + app_e2d + c_app_alpha2d + c_app_beta2d) +
+      c_app_sorla2,
+    alpha_rebuilt = p[["alpha_tot"]] - (alpha_1 + c_app_alpha1 + alpha_2 + 2 * (alpha_2d + c_app_alpha2d)),
+    beta_rebuilt = p[["beta_tot"]] - (beta_1 + c_app_beta1 + beta_2 + 2 * (beta_2d + c_app_beta2d))
+  )
+# alpha_rebuilt / beta_rebuilt are the free alpha_init / beta_init implied by
+# the per-pathway totals; they are positive and below the totals.
+app_err <- max(abs(mb$app_rebuilt / mb$app_tot - 1))
+prod_err <- max(abs(c(mb$sappa / mb$rate_sappa, mb$sappb / mb$rate_sappb) - 1))
+c(app_err = app_err, prod_err = prod_err)
+stopifnot(
+  app_err < 1e-9,
+  prod_err < 1e-6,
+  all(mb$alpha_rebuilt > 0), all(mb$beta_rebuilt > 0)
+)
+```
+
+## The nM to fmol conversion (Figure 8)
+
+Additional file 1 Table S3 says the total APP was "converted from Molar to
+fmol" but does not give the factor. Two statements in the Results pin it,
+independently of each other: with SORLA at 145% of SORLA_Tot the monomer and
+dimer sAPPalpha curves meet at 400 nM (Figure 8C), and at 150% the sAPPbeta
+curves meet at 400 nM (Figure 8D). Solving each for the factor:
+
+```{r conversion}
+crossing_factor <- function(frac, which) {
+  f <- function(cf) {
+    s <- as.data.frame(rxode2::rxSolve(mod,
+      data.frame(
+        id = 1, time = c(0, 0, 1), evid = c(1, 1, 0),
+        cmt = c("app_tot", "sorla_tot", "sappa1"),
+        amt = c(400 * cf, frac * sorla_100, 0)
+      ),
+      returnType = "data.frame"
+    ))
+    s <- s[s$time == 1, ]
+    if (which == "alpha") log(s$rate_sappa1 / s$rate_sappa2) else log(s$rate_sappb1 / s$rate_sappb2)
+  }
+  uniroot(f, c(20, 100), tol = 1e-6)$root
+}
+cf_alpha <- crossing_factor(1.45, "alpha")
+cf_beta <- crossing_factor(1.50, "beta")
+c(cf_alpha = cf_alpha, cf_beta = cf_beta)
+stopifnot(abs(cf_alpha / 50 - 1) < 0.03, abs(cf_beta / 50 - 1) < 0.03)
+```
+
+Both give 50.4-50.5 fmol per nM. The round value of 50 fmol per nM (a 50 uL
+volume) is used throughout. All other figure checks below are independent of
+these two crossings.
+
+## Figure 2: sAPP production without and with SORLA
+
+```{r fig2, fig.height = 6}
+app_grid <- seq(2, 400, by = 4)
+f2 <- simulate_grid(app_grid, c(0, 1)) %>%
+  select(app_nM, sorla_frac, rate_sappa, rate_sappa1, rate_sappa2, rate_sappb, rate_sappb1, rate_sappb2) %>%
+  pivot_longer(-c(app_nM, sorla_frac)) %>%
+  mutate(
+    product = ifelse(grepl("sappa", name), "sAPPalpha", "sAPPbeta"),
+    pathway = case_when(
+      grepl("1$", name) ~ "monomer",
+      grepl("2$", name) ~ "dimer",
+      TRUE ~ "monomer + dimer"
+    ),
+    sorla = ifelse(sorla_frac == 0, "without SORLA", "with SORLA (100%)")
+  )
+ggplot(f2, aes(app_nM, value, colour = pathway)) +
+  geom_line() +
+  facet_wrap(sorla ~ product, scales = "free_y") +
+  scale_colour_manual(values = c("monomer + dimer" = "black", dimer = "darkgreen", monomer = "red")) +
+  labs(x = "Total APP (nM)", y = "Production rate (fmol/h)", colour = NULL)
+```
+
+Replicates Figure 2 of Lao 2012 (simulated lines only; the experimental points
+of Schmidt et al. 2012 are not reproduced). The values at 400 nM read from the
+published figure are compared below. The readings are by eye from a small
+raster, so the bound is 15%.
+
+```{r fig2-anchors}
+at400 <- simulate_grid(400, c(0, 1, 0.25, 0.03))
+anchors <- tribble(
+  ~figure, ~sorla_frac, ~output, ~published,
+  "2A", 0, "rate_sappa", 205,
+  "2A", 0, "rate_sappa1", 3.2,
+  "2B", 0, "rate_sappb", 9.1,
+  "2B", 0, "rate_sappb2", 7.2,
+  "2B", 0, "rate_sappb1", 1.9,
+  "2C", 1, "rate_sappa", 10,
+  "2C", 1, "rate_sappa2", 6.7,
+  "2C", 1, "rate_sappa1", 3.2,
+  "2D", 1, "rate_sappb", 5.0,
+  "2D", 1, "rate_sappb2", 3.1,
+  "2D", 1, "rate_sappb1", 1.9,
+  "8A", 0.25, "rate_sappa", 70,
+  "8B", 0.03, "rate_sappb", 9.1,
+  "8B", 0.03, "rate_sappb2", 7.2
+)
+anchors$model <- mapply(function(fr, out) at400[at400$sorla_frac == fr, out],
+  anchors$sorla_frac, anchors$output)
+anchors$pct_diff <- 100 * (anchors$model / anchors$published - 1)
+anchors %>%
+  dplyr::rename(
+    Figure = figure, "SORLA (x SORLA_Tot)" = sorla_frac, Output = output,
+    "Published (fmol/h)" = published, "Model (fmol/h)" = model, "Difference (%)" = pct_diff
+  ) %>%
+  knitr::kable(digits = 2)
+stopifnot(all(abs(anchors$pct_diff) < 15))
+```
+
+## Figures 3 and 4: intermediate SORLA levels
+
+```{r fig4, fig.height = 6}
+f4 <- simulate_grid(app_grid, c(0, 0.03, 0.12, 0.3, 1)) %>%
+  mutate(
+    c_sorla1_nM = c_app_sorla1 / fmol_per_nM,
+    c_sorla2_nM = c_app_sorla2 / fmol_per_nM,
+    level = factor(sprintf("%.2f x SORLA_Tot", sorla_frac))
+  ) %>%
+  select(app_nM, level, rate_sappa, rate_sappb, c_sorla1_nM, c_sorla2_nM) %>%
+  pivot_longer(-c(app_nM, level))
+ggplot(f4, aes(app_nM, value, colour = level)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Total APP (nM)", y = NULL, colour = NULL)
+```
+
+Replicates Figure 4 of Lao 2012 (and Figure 3 at 100%): sAPPalpha and
+sAPPbeta production (fmol/h) and the APP-SORLA complexes of the monomer and
+dimer pathways (nM). The sAPPalpha curves spread out across the SORLA levels,
+while the sAPPbeta curves cluster near the two extremes, as the paper
+describes.
+
+```{r fig4-anchors}
+f4_400 <- simulate_grid(400, 1)
+c(
+  c_sorla2_nM = f4_400$c_app_sorla2 / fmol_per_nM,
+  c_sorla1_nM = f4_400$c_app_sorla1 / fmol_per_nM
+)
+stopifnot(
+  # Figure 4D: about 290 nM of APP bound to SORLA in dimer processing at 400 nM.
+  abs(f4_400$c_app_sorla2 / fmol_per_nM / 290 - 1) < 0.15,
+  # Figure 4C: about 2e-16 nM in monomer processing (axis x 1e-16).
+  abs(f4_400$c_app_sorla1 / fmol_per_nM / 2e-16 - 1) < 0.15
+)
+```
+
+## Figure 5: secretase pools
+
+At negligible APP the free alpha- and beta-secretase in each pathway depend
+only on the secretase constants, which makes Figure 5 a direct check on
+`keq_c1` (see Errata).
+
+```{r fig5}
+f5 <- simulate_grid(c(0.01, 400), 0) %>%
+  transmute(
+    app_nM,
+    alpha_free_mono = alpha_1,
+    alpha_free_dim = alpha_2 + 2 * alpha_2d,
+    alpha_used_mono = c_app_alpha1,
+    alpha_used_dim = 2 * c_app_alpha2d,
+    beta_free_mono = beta_1,
+    beta_free_dim = beta_2 + 2 * beta_2d
+  )
+knitr::kable(f5, digits = 3)
+f5_0 <- f5[f5$app_nM == 0.01, ]
+f5_400 <- f5[f5$app_nM == 400, ]
+stopifnot(
+  abs(f5_0$alpha_free_mono / 5.2 - 1) < 0.15, # Figure 5A, start of curve
+  abs(f5_0$alpha_free_dim / 5500 - 1) < 0.15, # Figure 5B, start of curve
+  abs(f5_0$beta_free_mono / 1.05 - 1) < 0.15, # Figure 5G, start of curve
+  abs(f5_0$beta_free_dim / 12 - 1) < 0.15, # Figure 5H, start of curve
+  abs(f5_400$alpha_used_dim / 11 - 1) < 0.15, # Figure 5D, solid line at 400 nM
+  abs(f5_400$alpha_free_mono / 1.2 - 1) < 0.15 # Figure 5A at 400 nM
+)
+```
+
+## Figure 8: dimer-to-monomer switch
+
+```{r fig8, fig.height = 6}
+f8 <- bind_rows(
+  simulate_grid(app_grid, 0.25) %>% transmute(app_nM, panel = "A: sAPPalpha, 0.25 x", total = rate_sappa, dimer = rate_sappa2, monomer = rate_sappa1),
+  simulate_grid(app_grid, 0.03) %>% transmute(app_nM, panel = "B: sAPPbeta, 0.03 x", total = rate_sappb, dimer = rate_sappb2, monomer = rate_sappb1),
+  simulate_grid(app_grid, 1.45) %>% transmute(app_nM, panel = "C: sAPPalpha, 1.45 x", total = rate_sappa, dimer = rate_sappa2, monomer = rate_sappa1),
+  simulate_grid(app_grid, 1.50) %>% transmute(app_nM, panel = "D: sAPPbeta, 1.50 x", total = rate_sappb, dimer = rate_sappb2, monomer = rate_sappb1)
+) %>%
+  pivot_longer(c(total, dimer, monomer))
+ggplot(f8, aes(app_nM, value, colour = name)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_y") +
+  scale_colour_manual(values = c(total = "black", dimer = "darkgreen", monomer = "red")) +
+  labs(x = "Total APP (nM)", y = "Production rate (fmol/h)", colour = NULL)
+```
+
+Replicates Figure 8 of Lao 2012.
+
+# Assumptions and deviations
+
+* **`keq_c1` (K_C1) is 1.80, not the 1.80 x 10^1 printed in Table S4.** At
+  negligible APP the free alpha-secretase of the monomer pathway is
+  K_C1 x alpha_init, which depends only on K_C1, K_C2, K_C3 and alpha_Tot.
+  Figure 5A shows about 5.2 fmol; the printed value gives 52 fmol and 1.80
+  gives 5.3 fmol (the other three constants reproduce Figure 5B). With the
+  printed value the dimer-pathway sAPPalpha rate cannot exceed about 3 fmol/h
+  for any APP amount or unit conversion, against the 200 fmol/h of
+  Figure 2A, so the published fit cannot have used it. With 1.80 every figure
+  check above passes. The printed exponent is taken to be a typesetting error.
+* **nM to fmol conversion.** The figures plot APP in nM; the model is in fmol
+  (Table S2). The factor is not printed; 50 fmol per nM is derived above from
+  the Figure 8C and 8D crossings, and every other figure check uses it without
+  further adjustment. It enters only the vignette's event tables, not the
+  model. Schmidt et al. 2012, which holds the experimental protocol, could not
+  be obtained to confirm it.
+* **Numerical method.** The authors solved Equations 6 and 11 with MATLAB
+  `fzero`. The model uses bisection on the logarithm of the free APP,
+  converged to 1e-12 on the log scale, inside `while()` loops in `model()`.
+  Equation 11 is solved as two separate equations, one per pathway, because
+  properties III-IV of the Methods hold the per-pathway APP totals
+  (APP_monomer, APP_dimer) at their values without SORLA; their sum is then
+  APP_Tot automatically.
+* **SORLA input.** The paper varies SORLA as a fraction of SORLA_Tot with
+  both pathway totals scaled together. The model takes the SORLA total as a
+  dose and splits it in the Table S4 proportion (12.3 : 2.43e5), which is the
+  same scaling.
+* **Time.** The published model is a steady-state rate model: it predicts
+  production rates in fmol/h. The product states integrate those rates (the
+  product equations of Additional file 1 section 1.2) and grow linearly in
+  time; they carry no information beyond the rates.
+* **Figure 2 data.** The experimental points of Figure 2 are from Schmidt et
+  al. 2012 and are not reproduced; the checks compare the model with the
+  published simulated curves.
+* **No IIV, no residual error.** The model was fitted by weighted least
+  squares to pooled dose-response series and reports no variability or
+  residual-error model.
+* **No PKNCA.** There is no drug and no concentration-time profile, so
+  non-compartmental analysis does not apply. The solver check, the mass
+  balances and the figure anchors replace it.
