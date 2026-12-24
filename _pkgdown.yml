@@ -1466,6 +1466,8 @@ navbar:
         href: articles/Dadkhah_2022_busulfan.html
       - text: "Busulfan (Du 2022)"
         href: articles/Du_2022_busulfan.html
+      - text: "Busulfan (Hadjibabaie 2011)"
+        href: articles/Hadjibabaie_2011_busulfan.html
       - text: "Busulfan (Huang 2026)"
         href: articles/Huang_2026_busulfan.html
       - text: "Busulfan (Langenhorst 2020)"
@@ -12605,6 +12607,7 @@ articles:
   - articles/Gurski_2026_cabotegravir
   - articles/Gwee_2020_ivermectin
   - articles/Hadigol_2026_talazoparib_enzalutamide
+  - articles/Hadjibabaie_2011_busulfan
   - articles/Hahn_2019_sufentanil
   - articles/Hahn_2021_piperacillin_tazobactam
   - articles/Hajjar_2018_DMD_6MWT
