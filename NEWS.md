@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Borsos 2026 alternariol (AOH) and alternariol monomethyl ether (AME) whole-body PBK models ([doi:10.1007/s00204-026-04485-x](https://doi.org/10.1007/s00204-026-04485-x)) -- mouse (in-vivo evaluation) and four human demographic groups (adult male, adult female, male child, male toddler) per toxin.
+- Add Onita 2026 flomoxef ([doi:10.3390/pharmaceutics18101297](https://doi.org/10.3390/pharmaceutics18101297)) -- adults across a wide range of renal function, pooled from six published Japanese studies.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
