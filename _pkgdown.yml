@@ -11206,6 +11206,8 @@ navbar:
         href: articles/Hu_2023_voriconazole.html
       - text: "Voriconazole (Jiang 2022)"
         href: articles/Jiang_2022_voriconazole.html
+      - text: "Voriconazole (Jiang 2026)"
+        href: articles/Jiang_2026_voriconazole.html
       - text: "Voriconazole (Karlsson 2009)"
         href: articles/Karlsson_2009_voriconazole.html
       - text: "Voriconazole (KhanAsa 2020)"
@@ -12908,6 +12910,7 @@ articles:
   - articles/Jiang_2024_empagliflozin
   - articles/Jiang_2025_fanastomig
   - articles/Jiang_2025_filgrastim
+  - articles/Jiang_2026_voriconazole
   - articles/Jiao_2008_mycophenolic_acid
   - articles/Jiao_2009_sirolimus
   - articles/JimenezToro_2020_ampicillin_ceftriaxone
