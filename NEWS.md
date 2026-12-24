@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lamirande 2026 ranibizumab ([doi:10.1167/iovs.67.12.31](https://doi.org/10.1167/iovs.67.12.31)) -- intravitreal ocular PK in adult New Zealand White rabbits.
+- Add Hu 2026 BRAF-mutant NSCLC QSP (vemurafenib class I, trametinib class II) ([doi:10.1016/j.isci.2026.117854](https://doi.org/10.1016/j.isci.2026.117854)) -- preclinical mouse cell-derived xenografts.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
