@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Schmith 2015 alitretinoin PGA and triglyceride longitudinal dose-response models ([doi:10.1002/psp4.24](https://doi.org/10.1002/psp4.24)) -- adults with severe chronic hand eczema refractory to potent topical corticosteroids.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

@@ -316,6 +316,10 @@ navbar:
         href: articles/Zhou_2018_alisertib.html
       - text: "Alisertib stomatitis (Zhou 2022)"
         href: articles/Zhou_2022_alisertib.html
+      - text: "Alitretinoin pga (Schmith 2015)"
+        href: articles/Schmith_2015_alitretinoin_che.html
+      - text: "Alitretinoin triglyceride (Schmith 2015)"
+        href: articles/Schmith_2015_alitretinoin_che.html
       - text: "Allopurinol (Chu 2024)"
         href: articles/Chu_2024_allopurinol.html
       - text: "Allopurinol (Wright 2013)"
@@ -14187,6 +14191,7 @@ articles:
   - articles/Schmid_2017_nintedanib
   - articles/Schmidt_2009_oxazolidinones
   - articles/Schmidt_2020_camptothecin
+  - articles/Schmith_2015_alitretinoin_che
   - articles/Schmitt_2018_vinflunine
   - articles/Schmitz_2021_cefazolin
   - articles/Schmulenson_2020_capecitabine_hfs
