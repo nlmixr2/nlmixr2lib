@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Huang 2026 colistin sulfate PK and clinical-efficacy exposure-response ([doi:10.2147/DDDT.S641015](https://doi.org/10.2147/DDDT.S641015)) -- critically ill adults with carbapenem-resistant Gram-negative infections.
+- Add Benecke 2026 extended-release metformin ([doi:10.1002/cpt.70565](https://doi.org/10.1002/cpt.70565)) -- obese Black South African women living with HIV on dolutegravir.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
