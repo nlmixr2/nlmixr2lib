@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Fan 2026 atomoxetine, four scenario models (body weight; + CYP2D6 rs1065852, activity score or phenotype) ([doi:10.3390/pharmaceutics18111401](https://doi.org/10.3390/pharmaceutics18111401)) -- Chinese children and adolescents with ADHD.
+- Add Sutter 2026 gadoquatrane adult and pediatric population PK models ([doi:10.1002/cpt.70579](https://doi.org/10.1002/cpt.70579)) -- adults with normal to moderately impaired renal function and children from birth to < 18 years receiving the MRI contrast agent.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
