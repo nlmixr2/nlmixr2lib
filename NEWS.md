@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tong 2026b vancomycin ([doi:10.1097/FTD.0000000000001432](https://doi.org/10.1097/FTD.0000000000001432)) -- adults receiving continuous renal replacement therapy, with matched non-dialysis patients, in routine US hospital care.
+- Add Jia 2026 aprocitentan blood-pressure circadian PK/PD ([doi:10.5646/ch.2026.32.e47](https://doi.org/10.5646/ch.2026.32.e47)) -- elderly Chinese patients with resistant hypertension.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

@@ -780,6 +780,8 @@ navbar:
         href: articles/Kastrissios_2006_apricoxib.html
       - text: "Apricoxib (Rohatagi 2008)"
         href: articles/Rohatagi_2008_apricoxib.html
+      - text: "Aprocitentan pd (Jia 2026)"
+        href: articles/Jia_2026_aprocitentan.html
       - text: "Apx3330 (Silva 2024)"
         href: articles/Silva_2024_apx3330.html
       - text: "Argatroban (Cox 2004)"
@@ -15882,6 +15884,7 @@ articles:
   - articles/Jia_2015_unfractionatedHeparin
   - articles/Jia_2024_rhodiola_crenulata
   - articles/Jia_2025_tak_071
+  - articles/Jia_2026_aprocitentan
   - articles/Jia_2026_rivaroxaban
   - articles/Jian_2025_peginterferon_alfa_2b
   - articles/Jian_2026_peginterferon_alfa_2b_myelosuppression
