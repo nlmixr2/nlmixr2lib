@@ -36,6 +36,8 @@ navbar:
         href: articles/Abuqayyas_2012_8C2.html
       - text: "8Omethylretusin rat (Liu 2024)"
         href: articles/Liu_2024_spatholobiCaulis.html
+      - text: "8mbap rat pbpk (Wang 2025)"
+        href: articles/Wang_2025_8mbap_rat_pbpk.html
       - text: "ABT 102 (Othman 2013)"
         href: articles/Othman_2013_ABT_102.html
       - text: "ACI5891v1 nhp (Ollier 2023)"
@@ -17397,6 +17399,7 @@ articles:
   - articles/Wang_2024_tulathromycin
   - articles/Wang_2024_valproic_acid
   - articles/Wang_2024_voriconazole
+  - articles/Wang_2025_8mbap_rat_pbpk
   - articles/Wang_2025_aripiprazole_bipolar
   - articles/Wang_2025_cinacalcet_secondary_hyperparathyroidism
   - articles/Wang_2025_ritlecitinib_eyebrow_eyelash
