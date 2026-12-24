@@ -2046,6 +2046,8 @@ navbar:
         href: articles/Dhondt_2017_cox2inhibitors_cockatiel.html
       - text: "Celecoxib painrelief (Thiel 2018)"
         href: articles/Thiel_2018_cox2_pge2_painrelief.html
+      - text: "Celecoxib rat (Amrite 2008)"
+        href: articles/Amrite_2008_celecoxib_rat.html
       - text: "Cemiplimab (Nguyen 2022)"
         href: articles/Nguyen_2022_cemiplimab.html
       - text: "Cemiplimab (Yang 2021)"
@@ -11627,6 +11629,7 @@ articles:
   - articles/Amajor_2026_cefepime
   - articles/Ambery_2015_batefenterol
   - articles/Amice_2021_nicotine_pbpk
+  - articles/Amrite_2008_celecoxib_rat
   - articles/An_2012_mitoxantrone_pbpk
   - articles/An_2025_rosuvastatin_ezetimibe
   - articles/Anbari_2023_atezolizumab_cibisatamab_qsp
