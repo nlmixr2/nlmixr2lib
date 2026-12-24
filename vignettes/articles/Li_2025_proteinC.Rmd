@@ -1,0 +1,532 @@
+---
+title: "Protein C concentrate, subcutaneous (Li 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Protein C concentrate, subcutaneous (Li 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Li_2025_proteinC"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Li_2025_proteinC"))$description`
+* Article: [TH Open 2025](https://doi.org/10.1055/a-2731-5372) (open access,
+  with a Supplementary Material PDF)
+
+Human protein C concentrate (Ceprotin) is approved for intravenous use in
+severe congenital protein C deficiency. Li et al. extended their intravenous
+population PK model (Li 2025, *Res Pract Thromb Haemost* 9(3):102859) to
+subcutaneous administration by adding a subcutaneous depot, and estimated only
+the three absorption parameters (bioavailability, duration of the zero-order
+input into the depot and the first-order absorption rate constant) from 86
+protein C activity observations in 13 patients taken from six published case
+reports. Everything else (clearance, volume, the constant endogenous protein C
+production rate, their covariate effects, IIV and residual error) is fixed at
+the intravenous model's estimates, which Table 3 of the paper reprints in
+full.
+
+# Population
+
+The subcutaneous dataset (Table 2) comprised 13 symptomatic patients with
+severe congenital protein C deficiency (SCPCD) from six literature sources:
+median age 0.169 years (range 0.003-18.0), mean body weight 10.3 kg (SD 15.6),
+53.8% female, mean baseline protein C activity 22.8 IU/dL (SD 22.1). No patient
+had severe acquired protein C deficiency (SAPCD); the SCPCD-versus-SAPCD
+effects come from the intravenous model, whose dataset of 58 patients from four
+prospective studies included both. Missing information in the case reports was
+imputed as described in the Supplementary Methods (for example, an age of
+1 day and a body weight of 2.7 kg for neonates without reported values).
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structure: zero-order input of duration D into an SC depot, first-order absorption (KA) into central, constant endogenous source into central, linear CL | -- | Results; Supplementary Fig. S1 |
+| `lcl` (CL, 70 kg, SAPCD) | 7.14 dL/h (fixed) | Table 3 |
+| `lvc` (V, 70 kg, 4.1 years) | 60.7 dL (fixed) | Table 3 |
+| `lksyn` (endogenous production, 4.1 years, SAPCD) | 203 IU/h (fixed) | Table 3 |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed), reference 70 kg | Table 3 footnote |
+| `e_age_vc` | -0.112 (fixed), power model, reference 4.1 years | Table 3 and footnote |
+| `e_age_ksyn` | 0.589 (fixed), power model, reference 4.1 years | Table 3 and footnote |
+| `e_dis_protein_c_congenital_cl` | -0.575 (fixed), fractional change vs SAPCD | Table 3 and footnote |
+| `e_dis_protein_c_congenital_ksyn` | -0.967 (fixed), fractional change vs SAPCD | Table 3 and footnote |
+| `lka` | 0.0379 1/h | Table 3 |
+| `lfdepot` | 0.79 | Table 3 |
+| `ld1` | 4.49 h | Table 3 |
+| `etalcl`, `etalvc`, `etalksyn` | 0.0992, 0.0505, 0.103 (fixed) | Table 3 |
+| `etalka`, `etalfdepot`, `etald1` | 0.00995 each (fixed; 10% CV) | Methods, Simulations |
+| `propSd` | 0.185 (fixed) | Table 3 |
+| `addSd` | 2.5 IU/dL (fixed) | Table 3 |
+| `Cc = central / vc` | IU/dL | units: dose in IU, V in dL |
+
+# Virtual cohort
+
+The paper simulated 2,500 virtual patients generated with PK-Sim from the
+NHANES database: 500 per age group (neonates 0-27 days, infants 28 days to
+<2 years, children 2 to <12 years, adolescents 12 to <16 years, adults
+>=16 years), equal numbers of males and females, and, within each age group,
+half SCPCD and half SAPCD. The PK-Sim population is not published, so the
+cohort below draws age uniformly within each group (adults 16-65 years) and
+body weight from a sex-averaged median weight-for-age curve (WHO medians to
+2 years, CDC medians to 20 years, 80 kg at 80 years) with 15% log-normal
+scatter. The cohort is cut to 100 patients (20 per age group) to keep the
+article fast; the same cohort receives every dosing scenario, as in the paper
+(where scenarios sharing an initial dose have identical post-first-dose
+results).
+
+```{r cohort}
+set.seed(20251208)
+n_per_group <- 20
+age_groups <- data.frame(
+  agegrp = c("0-27 days", "28 days-<2 y", "2-<12 y", "12-<16 y", ">=16 y"),
+  age_lo = c(1 / 365.25, 28 / 365.25, 2, 12, 16),
+  age_hi = c(27 / 365.25, 2, 12, 16, 65)
+)
+wfa <- data.frame(
+  age = c(0, 0.083, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 80),
+  wt = c(3.3, 4.4, 6.1, 7.6, 8.6, 9.4, 10.8, 12.0, 14.2, 16.2, 18.3, 20.6, 25.6, 32.0, 40.5, 50.0, 58.0, 63.5, 67.5, 80)
+)
+cohort <- age_groups |>
+  slice(rep(seq_len(n()), each = n_per_group)) |>
+  mutate(
+    AGE = runif(n(), age_lo, age_hi),
+    WT = exp(approx(wfa$age, log(wfa$wt), AGE)$y + rnorm(n(), 0, 0.15)),
+    DIS_PROTEIN_C_CONGENITAL = rep(c(0, 1), length.out = n()),
+    agegrp = factor(agegrp, levels = age_groups$agegrp),
+    id = seq_len(n())
+  ) |>
+  select(id, agegrp, AGE, WT, DIS_PROTEIN_C_CONGENITAL)
+
+cohort |>
+  group_by(agegrp) |>
+  summarise(
+    n = n(),
+    `median age (y)` = signif(median(AGE), 3),
+    `median weight (kg)` = signif(median(WT), 3),
+    `SCPCD (%)` = 100 * mean(DIS_PROTEIN_C_CONGENITAL)
+  ) |>
+  knitr::kable()
+```
+
+# Dosing scenarios (Table 1)
+
+Scenarios 1-8 are three-stage regimens: an initial dose at 0 h, three
+subsequent doses every 6 hours starting at 12 h (12, 18, 24 h) and maintenance
+doses every 12 hours starting 12 hours after the last subsequent dose (36 h
+onward). Scenarios 9-14 repeat a single dose level throughout. Every
+subcutaneous dose enters the depot with the modelled duration
+(`rate = -2`).
+
+In Table 4, scenarios S2-S7 repeat the values of S1 or S8: the
+post-first-dose window depends only on the initial dose (60 IU/kg in S1-S4,
+120 IU/kg in S5-S8) and the steady-state window only on the maintenance dose
+(45 or 120 IU/kg), and the published medians of the duplicates agree to within
+0.3%. The article therefore simulates the eight distinct scenarios S1, S8 and
+S9-S14, which cover every distinct Table 4 row and every scenario of Figures 2
+and 3.
+
+```{r scenarios}
+scenarios <- tibble::tribble(
+  ~scenario, ~initial, ~subsequent, ~maintenance, ~tau,
+  "S1", 60, 60, 45, 12,
+  "S2", 60, 60, 120, 12,
+  "S3", 60, 80, 45, 12,
+  "S4", 60, 80, 120, 12,
+  "S5", 120, 60, 45, 12,
+  "S6", 120, 60, 120, 12,
+  "S7", 120, 80, 45, 12,
+  "S8", 120, 80, 120, 12,
+  "S9", 50, NA, 50, 12,
+  "S10", 60, NA, 60, 12,
+  "S11", 200, NA, 200, 48,
+  "S12", 250, NA, 250, 48,
+  "S13", 300, NA, 300, 48,
+  "S14", 350, NA, 350, 48
+) |>
+  mutate(scenario = factor(scenario, levels = scenario))
+sim_scenarios <- scenarios |>
+  filter(scenario %in% c("S1", "S8", "S9", "S10", "S11", "S12", "S13", "S14"))
+
+t_end <- 288
+dose_schedule <- function(sc) {
+  if (is.na(sc$subsequent)) {
+    data.frame(time = seq(0, t_end - 1e-9, by = sc$tau), dose_per_kg = sc$initial)
+  } else {
+    maint <- seq(36, t_end - 1e-9, by = 12)
+    data.frame(
+      time = c(0, 12, 18, 24, maint),
+      dose_per_kg = c(sc$initial, rep(sc$subsequent, 3), rep(sc$maintenance, length(maint)))
+    )
+  }
+}
+
+# 0.5 h inside the Table 4 windows (0-48 h and 240-288 h), 2 h elsewhere
+obs_times <- sort(unique(c(seq(0, 48, by = 0.5), seq(48, 240, by = 2), seq(240, t_end, by = 0.5))))
+build_events <- function(sc) {
+  doses <- dose_schedule(sc)
+  dose_rows <- tidyr::crossing(cohort, doses) |>
+    mutate(amt = dose_per_kg * WT, evid = 1L, rate = -2, cmt = "depot") |>
+    select(-dose_per_kg)
+  obs_rows <- tidyr::crossing(cohort, time = obs_times) |>
+    mutate(amt = 0, evid = 0L, rate = 0, cmt = "central")
+  bind_rows(dose_rows, obs_rows) |>
+    arrange(id, time, desc(evid))
+}
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Li_2025_proteinC")
+
+sim <- lapply(seq_len(nrow(sim_scenarios)), function(i) {
+  sc <- sim_scenarios[i, ]
+  rxode2::rxSetSeed(20251208)
+  out <- rxode2::rxSolve(
+    mod,
+    events = build_events(sc),
+    keep = c("agegrp", "DIS_PROTEIN_C_CONGENITAL"),
+    returnType = "data.frame"
+  )
+  out$scenario <- sc$scenario
+  out
+}) |>
+  bind_rows()
+```
+
+## Figure 2: concentration-time profiles
+
+```{r fig2, fig.width = 7, fig.height = 7, fig.cap = "Replicates Figure 2 of Li 2025: median (solid), 5th (dashed) and 95th (dotted) percentiles of simulated protein C activity for scenarios S1, S8 (three-stage) and S10, S12, S14 (one-stage)."}
+fig2 <- sim |>
+  filter(scenario %in% c("S1", "S8", "S10", "S12", "S14")) |>
+  group_by(scenario, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05),
+    p50 = median(Cc),
+    p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(panel = ifelse(scenario %in% c("S1", "S8"), "Three-stage dosing", "One-stage dosing")) |>
+  mutate(panel = factor(panel, levels = c("Three-stage dosing", "One-stage dosing")))
+
+ggplot(fig2, aes(time, colour = scenario)) +
+  annotate("rect", xmin = 0, xmax = 12, ymin = -Inf, ymax = Inf, fill = "gold", alpha = 0.15) +
+  annotate("rect", xmin = 12, xmax = 36, ymin = -Inf, ymax = Inf, fill = "tomato", alpha = 0.15) +
+  geom_line(aes(y = p50)) +
+  geom_line(aes(y = p05), linetype = "dashed") +
+  geom_line(aes(y = p95), linetype = "dotted") +
+  facet_wrap(~panel, ncol = 1) +
+  scale_x_continuous(breaks = c(0, 12, 36, 276), limits = c(0, 276)) +
+  labs(x = "Time (h)", y = "Protein C concentration (IU/dL)", colour = "Scenario") +
+  theme_bw()
+```
+
+# PKNCA: Cmax and Ctrough (Table 4)
+
+Table 4 summarises a post-first-dose window and a steady-state window. In
+Table 4 the post-first-dose "Ctrough" of every every-12-hour scenario equals its
+Cmax to within 0.04 IU/dL, so it is the concentration at the end of the window,
+not the minimum (which is the 0 IU/dL starting value). For the every-48-hour
+scenarios the post-first-dose Ctrough (for example 62.28 IU/dL for S14) matches
+the dip at 48 h in Figure 2, not the value at 12 h, so the Table 4 windows are
+taken here as one dosing interval: 0-12 h and 264-276 h for every-12-hour
+dosing, 0-48 h and 240-288 h (the interval that contains 264-276 h) for
+every-48-hour dosing. Cmax is the maximum and Ctrough the last concentration of
+each interval (PKNCA `cmax` and `clast.obs`).
+
+```{r pknca}
+conc_df <- sim |>
+  filter(!is.na(Cc), time <= 48 | time >= 240) |>
+  select(scenario, id, time, Cc, agegrp, DIS_PROTEIN_C_CONGENITAL)
+
+dose_df <- lapply(seq_len(nrow(sim_scenarios)), function(i) {
+  sc <- sim_scenarios[i, ]
+  tidyr::crossing(select(cohort, id, WT), dose_schedule(sc)) |>
+    mutate(scenario = sc$scenario, amt = dose_per_kg * WT)
+}) |>
+  bind_rows() |>
+  select(scenario, id, time, amt)
+
+intervals <- sim_scenarios |>
+  transmute(
+    scenario,
+    first_start = 0, first_end = tau,
+    ss_start = ifelse(tau == 12, 264, 240), ss_end = ifelse(tau == 12, 276, 288)
+  ) |>
+  tidyr::pivot_longer(-scenario, names_to = c("window", ".value"), names_sep = "_") |>
+  transmute(scenario, start, end, cmax = TRUE, clast.obs = TRUE)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | scenario + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | scenario + id)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_df <- as.data.frame(nca_res) |>
+  mutate(window = ifelse(start == 0, "Post-first dose", "Steady state")) |>
+  left_join(select(cohort, id, agegrp, DIS_PROTEIN_C_CONGENITAL), by = "id")
+```
+
+```{r table4}
+# Table 4 of Li 2025: medians of Cmax and Ctrough (IU/dL)
+table4 <- tibble::tribble(
+  ~scenario, ~window, ~cmax, ~clast.obs,
+  "S1", "Post-first dose", 24.52, 24.51, "S1", "Steady state", 66.64, 64.17,
+  "S2", "Post-first dose", 24.52, 24.51, "S2", "Steady state", 130.79, 124.38,
+  "S3", "Post-first dose", 24.52, 24.51, "S3", "Steady state", 66.67, 64.22,
+  "S4", "Post-first dose", 24.52, 24.51, "S4", "Steady state", 130.79, 124.5,
+  "S5", "Post-first dose", 39.68, 39.64, "S5", "Steady state", 66.66, 64.2,
+  "S6", "Post-first dose", 39.68, 39.64, "S6", "Steady state", 130.79, 124.46,
+  "S7", "Post-first dose", 39.68, 39.64, "S7", "Steady state", 66.67, 64.23,
+  "S8", "Post-first dose", 39.68, 39.64, "S8", "Steady state", 130.8, 124.59,
+  "S9", "Post-first dose", 20.76, 20.75, "S9", "Steady state", 72.41, 69.81,
+  "S10", "Post-first dose", 24.52, 24.51, "S10", "Steady state", 81.3, 78.09,
+  "S11", "Post-first dose", 63.44, 44.39, "S11", "Steady state", 85.17, 53.53,
+  "S12", "Post-first dose", 73.46, 50.35, "S12", "Steady state", 98.63, 60.05,
+  "S13", "Post-first dose", 83.65, 56.49, "S13", "Steady state", 111.7, 66.95,
+  "S14", "Post-first dose", 93.99, 62.28, "S14", "Steady state", 125.06, 73.78
+) |>
+  mutate(scenario = factor(scenario, levels = levels(scenarios$scenario))) |>
+  filter(scenario %in% sim_scenarios$scenario)
+
+sim_nca <- nca_df |>
+  filter(PPTESTCD %in% c("cmax", "clast.obs")) |>
+  select(scenario, window, id, PPTESTCD, PPORRES)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_nca, table4,
+  by = c("scenario", "window"),
+  units = c(cmax = "IU/dL", clast.obs = "IU/dL"),
+  tolerance_pct = 20
+)
+cmp[[1]] <- sub("^Clast", "Ctrough", cmp[[1]])
+knitr::kable(cmp, caption = "Simulated versus published (Table 4) median Cmax and Ctrough.")
+```
+
+`r attr(cmp, "footnote")`
+
+```{r table4-check}
+pct <- sim_nca |>
+  group_by(scenario, window, PPTESTCD) |>
+  summarise(sim = median(PPORRES), .groups = "drop") |>
+  left_join(
+    tidyr::pivot_longer(table4, c(cmax, clast.obs), names_to = "PPTESTCD", values_to = "ref"),
+    by = c("scenario", "window", "PPTESTCD")
+  ) |>
+  mutate(pct_diff = 100 * (sim - ref) / ref)
+
+ss_or_q48 <- pct |>
+  filter(window == "Steady state" | scenario %in% c("S11", "S12", "S13", "S14"))
+stopifnot(
+  # Centre: a mis-transcribed clearance, volume, production rate, F or unit
+  # moves every steady-state median by tens of percent.
+  abs(median(ss_or_q48$pct_diff)) < 10,
+  # Envelope over scenarios, robust to which subjects land in the tails.
+  quantile(abs(ss_or_q48$pct_diff), 0.9) < 20
+)
+```
+
+The post-first-dose concentration of the every-12-hour regimens is bimodal by
+indication (see Assumptions and deviations):
+
+```{r bimodal}
+nca_df |>
+  filter(scenario %in% c("S1", "S8"), window == "Post-first dose", PPTESTCD == "cmax") |>
+  mutate(indication = ifelse(DIS_PROTEIN_C_CONGENITAL == 1, "SCPCD", "SAPCD")) |>
+  group_by(scenario, indication) |>
+  summarise(
+    median = signif(median(PPORRES), 3),
+    p05 = signif(quantile(PPORRES, 0.05), 3),
+    p95 = signif(quantile(PPORRES, 0.95), 3),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    Scenario = scenario, Indication = indication,
+    "Median Cmax 0-12 h (IU/dL)" = median,
+    "5th percentile" = p05, "95th percentile" = p95
+  ) |>
+  knitr::kable()
+```
+
+Target attainment (the paper's Cmax > 100 IU/dL and Ctrough > 25 IU/dL
+columns) for the five scenarios of Figure 2:
+
+```{r attainment}
+attain_ref <- tibble::tribble(
+  ~scenario, ~window, ~ref_cmax100, ~ref_ctrough25,
+  "S1", "Post-first dose", 5.8, 49.4, "S1", "Steady state", 24.4, 91.4,
+  "S8", "Post-first dose", 9.1, 73.3, "S8", "Steady state", 68.3, 99.2,
+  "S10", "Post-first dose", 5.8, 49.4, "S10", "Steady state", 35.4, 95.3,
+  "S12", "Post-first dose", 29.5, 82.1, "S12", "Steady state", 48.6, 87.2,
+  "S14", "Post-first dose", 44.8, 89.0, "S14", "Steady state", 66.2, 92.3
+)
+sim_nca |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  group_by(scenario, window) |>
+  summarise(
+    sim_cmax100 = round(100 * mean(cmax > 100), 1),
+    sim_ctrough25 = round(100 * mean(clast.obs > 25), 1),
+    .groups = "drop"
+  ) |>
+  mutate(scenario = as.character(scenario)) |>
+  inner_join(attain_ref, by = c("scenario", "window")) |>
+  select(scenario, window, ref_cmax100, sim_cmax100, ref_ctrough25, sim_ctrough25) |>
+  dplyr::rename(
+    Scenario = scenario,
+    Window = window,
+    "Cmax > 100, paper (%)" = ref_cmax100,
+    "Cmax > 100, simulated (%)" = sim_cmax100,
+    "Ctrough > 25, paper (%)" = ref_ctrough25,
+    "Ctrough > 25, simulated (%)" = sim_ctrough25
+  ) |>
+  knitr::kable()
+```
+
+## Figure 3: exposure by age group
+
+```{r fig3, fig.width = 8, fig.height = 9, fig.cap = "Replicates Figure 3 of Li 2025: Cmax and Ctrough by age group after the first dose and at steady state for S1, S8, S10, S12 and S14. Dashed lines: 100 IU/dL (Cmax) and 25 IU/dL (Ctrough)."}
+fig3 <- nca_df |>
+  filter(
+    scenario %in% c("S1", "S8", "S10", "S12", "S14"),
+    PPTESTCD %in% c("cmax", "clast.obs")
+  ) |>
+  mutate(
+    metric = ifelse(PPTESTCD == "cmax", "Cmax (IU/dL)", "Ctrough (IU/dL)"),
+    target = ifelse(PPTESTCD == "cmax", 100, 25)
+  )
+
+ggplot(fig3, aes(window, PPORRES, fill = agegrp)) +
+  geom_boxplot(outlier.size = 0.5) +
+  geom_hline(aes(yintercept = target), linetype = "dashed", colour = "red") +
+  facet_grid(scenario ~ metric, scales = "free_y") +
+  labs(x = NULL, y = "Protein C concentration (IU/dL)", fill = "Age group") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+As in the paper, exposure is lowest in patients younger than 2 years, driven by
+the larger volume per kilogram (age exponent -0.112 on V) and the much lower
+endogenous production at young ages (age exponent 0.589).
+
+# Deterministic check: steady-state average concentration
+
+With the random effects removed, the average concentration over a
+steady-state dosing interval of this linear model must equal
+`(F * dose / tau + ksyn) / CL` exactly. Both sides use the same parameters, so
+the difference is numerical error only.
+
+```{r closed-form}
+typ <- data.frame(
+  id = 1:2, AGE = 4.1, WT = 16, DIS_PROTEIN_C_CONGENITAL = c(0, 1)
+)
+dose_kg <- 60
+ev_typ <- bind_rows(
+  tidyr::crossing(typ, time = seq(0, 276 - 1e-9, by = 12)) |>
+    mutate(amt = dose_kg * WT, evid = 1L, rate = -2, cmt = "depot"),
+  tidyr::crossing(typ, time = seq(264, 276, by = 0.05)) |>
+    mutate(amt = 0, evid = 0L, rate = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), ev_typ,
+  returnType = "data.frame", atol = 1e-10, rtol = 1e-10
+)
+
+typ_conc <- sim_typ |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc)
+typ_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(typ_conc, Cc ~ time | id),
+  PKNCA::PKNCAdose(
+    filter(ev_typ, evid == 1) |> select(id, time, amt),
+    amt ~ time | id
+  ),
+  intervals = data.frame(start = 264, end = 276, cav = TRUE)
+))
+cavg_sim <- as.data.frame(typ_nca) |>
+  filter(PPTESTCD == "cav") |>
+  arrange(id) |>
+  pull(PPORRES)
+
+cl_typ <- 7.14 * (16 / 70)^0.75 * (1 - 0.575 * typ$DIS_PROTEIN_C_CONGENITAL)
+ksyn_typ <- 203 * (1 - 0.967 * typ$DIS_PROTEIN_C_CONGENITAL)
+cavg_expected <- (0.79 * dose_kg * 16 / 12 + ksyn_typ) / cl_typ
+
+data.frame(
+  indication = c("SAPCD", "SCPCD"),
+  `Cavg simulated (IU/dL)` = signif(cavg_sim, 5),
+  `Cavg closed form (IU/dL)` = signif(cavg_expected, 5),
+  check.names = FALSE
+) |>
+  knitr::kable()
+stopifnot(all(abs(cavg_sim / cavg_expected - 1) < 0.002))
+```
+
+# Assumptions and deviations
+
+* **Starting value of the central compartment.** Neither the paper nor the
+  supplement states an initial condition. The central compartment starts at
+  0 IU/dL, because Figure 2 and Supplementary Figures S3-S4 start every
+  percentile at 0 IU/dL. Starting at the endogenous steady state `ksyn / kel`
+  would instead put the 95th percentile near 120 IU/dL at time 0 and raise the
+  post-first-dose Cmax > 100 IU/dL attainment further above Table 4. Time 0
+  is therefore not the physiologic pre-dose baseline (Table 2: mean
+  22.8 IU/dL in the SCPCD patients). To simulate a patient who is at
+  endogenous steady state before dosing, add an undosed run-in period of
+  several days before the first dose.
+* **IIV on the absorption parameters.** No IIV was estimated for ka, F or D.
+  The paper's simulations added a fixed 10% CV to "SC absorption parameters";
+  the model encodes it as log-normal variances of `log(1 + 0.1^2)` on ka, F
+  and D, all three of which the paper's Results call absorption parameters.
+  Set them to zero to recover the fitted (estimation) model. With a
+  log-normal F, about 1% of simulated patients have F slightly above 1.
+* **Residual error.** Table 3 gives a proportional CV (0.185) and an additive
+  SD (2.5 IU/dL) without the combination rule; the model uses nlmixr2's
+  default combined form.
+* **Covariate forms.** The power age models, the fractional (1 + effect)
+  disease effects and the 70 kg / 4.1 year references follow the Table 3
+  footnote. Endogenous production is not weight-scaled, because Table 3
+  applies allometry to CL and V only.
+* **Covariate naming.** The SCPCD indicator is `DIS_PROTEIN_C_CONGENITAL`
+  (1 = severe congenital, 0 = severe acquired protein C deficiency, the
+  paper's reference). The endogenous production rate uses the package's
+  canonical name `ksyn`.
+* **Virtual cohort.** The PK-Sim / NHANES population is not published; age is
+  uniform within each age group (adults 16-65 years) and weight follows an
+  approximate median weight-for-age curve with 15% scatter. The cohort is
+  100 patients rather than 2,500, so its medians and percentages carry
+  sampling noise of several percent.
+* **First 12 hours after the first dose.** The steady-state medians of every
+  simulated scenario and the post-first-dose medians of the every-48-hour
+  scenarios agree with Table 4 within a few percent, but the first 12 hours of
+  the every-12-hour scenarios agree less well. With 2,500 patients drawn the
+  same way, the median at 12 h after a 60 IU/kg first dose is about 21 IU/dL
+  (Table 4: 24.52) and the 95th percentile about 126 IU/dL (Table 4: 104.04),
+  so the Cmax > 100 IU/dL attainment after the first dose is about 11%
+  (Table 4: 5.8%); the 5th percentile agrees (about 7.5 versus 7.67 IU/dL). The
+  12-hour concentration is bimodal (table above): in SAPCD patients it is
+  dominated by endogenous production building up from 0 IU/dL, in SCPCD
+  patients by the absorbed dose. The upper tail therefore comes from SAPCD
+  adolescents and adults, whose endogenous production rises with age, and
+  the overall median falls between the two modes, where it is sensitive to the
+  age and indication mix of the cohort. Giving the whole dose as a bolus into
+  the depot (no zero-order phase) raises the 2,500-patient median only to
+  about 22 IU/dL, so the 4.49 h input duration does not explain the gap. The
+  differences are attributed to the unpublished PK-Sim virtual population and
+  are not tuned away; the steady-state and every-48-hour comparisons are the
+  validation gate.
+* **Table 4 windows.** For every-48-hour scenarios, Cmax and Ctrough are taken
+  over the dosing interval (0-48 h, 240-288 h) rather than the 12-hour windows
+  named in the Methods, because Table 4's post-first-dose Ctrough values for
+  these scenarios match the 48 h trough of Figure 2.
+* **Errata.** No erratum or correction was found for the article (checked
+  2026-12-24).
