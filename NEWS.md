@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Koole 2023 padsevonil brain SV2A occupancy ([doi:10.1016/j.nsa.2023.101133](https://doi.org/10.1016/j.nsa.2023.101133)) -- healthy volunteers, [11C]-UCB-J PET.
+- Add Nguyen 2025 molnupiravir SARS-CoV-2 viroimmunologic QSP model ([doi:10.1093/infdis/jiaf158](https://doi.org/10.1093/infdis/jiaf158)) -- COVID-19 outpatients in the PANORAMIC trial.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
