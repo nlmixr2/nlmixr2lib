@@ -11,6 +11,7 @@ Costa_2026_lamivudine <- function() {
     sep = " "
   )
   vignette <- "Costa_2026_lamivudine"
+  dosing <- c("depot", "central")
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   covariateData <- list(
