@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kuroda 2026 betamethasone ([doi:10.1002/dta.70144](https://doi.org/10.1002/dta.70144)) -- healthy Thoroughbred and Standardbred horses given intravenous, intramuscular and intranasal jet betamethasone sodium phosphate.
+- Add Valadez 2026 cefepime ([doi:10.1128/aac.00900-26](https://doi.org/10.1128/aac.00900-26)) -- critically ill adults with pneumonia on continuous renal replacement therapy or intermittent hemodialysis (plasma, CRRT circuit and epithelial lining fluid).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
