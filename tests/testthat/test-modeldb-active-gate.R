@@ -173,23 +173,12 @@ activeGateStateResponse <- function(pieces, gate) {
   for (cv in ui$allCovs) {
     dat[[cv]] <- activeGateCovariateValue(cv)
   }
-  # An `eta ~ v | G` model needs an `id` column and at least two levels of G,
-  # or rxode2 cannot build the nested etas, zeroRe() or not. G is not in
-  # ui$allCovs, so it is added here on a trailing evid = 2 record.
-  groups <- unique(.nestedEtaRows(ui)$group)
-  if (length(groups)) {
+  # An `eta ~ v | OCC` model needs an `id` column and two levels of the
+  # grouping variable, as in probeEvents() (helper-solveProbe.R); the zeroed
+  # etas make the level irrelevant to the solved values.
+  for (g in .probeGroupingVars(ui)) {
     dat$id <- 1L
-    tail <- dat[nrow(dat), , drop = FALSE]
-    tail$time <- max(dat$time) + 1
-    tail$evid <- 2L
-    if ("dvid" %in% names(tail)) {
-      tail$dvid <- NA_integer_
-    }
-    for (g in groups) {
-      dat[[g]] <- 1L
-      tail[[g]] <- 2L
-    }
-    dat <- rbind(dat, tail)
+    dat[[g]] <- c(rep(1L, nrow(dat) - 1L), 2L)
   }
   solveAt <- function(value) {
     dat[[gate]] <- value
