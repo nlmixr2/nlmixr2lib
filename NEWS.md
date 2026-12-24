@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sessler 2025 liposomal bupivacaine and bupivacaine HCl population PK with sequential motor-block and sensory-block exposure-response models ([doi:10.1002/jcph.6159](https://doi.org/10.1002/jcph.6159)) -- adults undergoing bunionectomy with ultrasound-guided popliteal sciatic nerve block (documents `prob_motor_block` and `prob_sensory_block`).
+- Add Hsieh 2025 pyrethroids multi-route life-stage PBPK model ([doi:10.3390/toxics13030216](https://doi.org/10.3390/toxics13030216)) -- human 7-isomer mixture (deltamethrin, cis-/trans-cyfluthrin, cis-/trans-cypermethrin, cis-/trans-permethrin) plus 5 shared urinary metabolites (3PBA, FPBA, DBCA, cis-DCCA, trans-DCCA) across oral, IV, dermal and inhalation routes, verified against human toxicokinetic profiles and applied to NHANES 1999-2016 pediatric risk assessment.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
