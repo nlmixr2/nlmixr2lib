@@ -4084,6 +4084,8 @@ navbar:
         href: articles/SanchezDengra_2021_neuro_pbpk_rat.html
       - text: "Fleroxacin rat pbpk mdckmdr1 (SanchezDengra 2021)"
         href: articles/SanchezDengra_2021_neuro_pbpk_rat.html
+      - text: "Flomoxef (Onita 2026)"
+        href: articles/Onita_2026_flomoxef.html
       - text: "Florfenicol Apleuropneumoniae broth (Dorey 2017)"
         href: articles/Dorey_2017_florfenicol.html
       - text: "Florfenicol Apleuropneumoniae serum (Dorey 2017)"
@@ -13819,6 +13821,7 @@ articles:
   - articles/Oniki_2018_BMI_NAFLD
   - articles/Onita_2025_cefazolin
   - articles/Onita_2025_sulbactam
+  - articles/Onita_2026_flomoxef
   - articles/Ooi_2023_bevurogant
   - articles/Ooi_2026_elafibranor
   - articles/Oosten_2016_fentanyl
