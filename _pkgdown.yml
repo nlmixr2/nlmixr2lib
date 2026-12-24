@@ -5320,6 +5320,8 @@ navbar:
         href: articles/Hennig_2007_itraconazole.html
       - text: "Itraconazole (Jansen 2023)"
         href: articles/Jansen_2023_itraconazole.html
+      - text: "Itraconazole ivivc (Coutinho 2025)"
+        href: articles/Coutinho_2025_itraconazole.html
       - text: "Ivacaftor (Truong 2025)"
         href: articles/Truong_2025_elexacaftor_tezacaftor_ivacaftor.html
       - text: "Ivacaftor (Vonk 2025)"
@@ -12168,6 +12170,7 @@ articles:
   - articles/Courlet_2022_salbutamol_mbma
   - articles/Courlet_2023_cabamiquine
   - articles/Courlet_2023_melanoma_ici_tgi
+  - articles/Coutinho_2025_itraconazole
   - articles/Crass_2024_pegcetacoplan
   - articles/Crass_2025_pegcetacoplan_geographic_atrophy
   - articles/Crass_2025_pegcetacoplan_intravitreal

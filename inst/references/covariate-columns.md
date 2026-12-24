@@ -23970,6 +23970,28 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Hughes_2025_clesacostat.R` (ka multiplied by 2.096, Table S4 'Effect of tablet formulation B on ka').
 - **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family.
 
+### FORM_ITRACONAZOLE_MEDIUM (**canonical for the medium-release itraconazole amorphous solid dispersion tablet indicator**)
+- **Description:** 1 = the tablet dose is the medium-release itraconazole ASD tablet (HPMCAS-M spray-dried dispersion, 4% sodium starch glycolate), 0 = the fast- or slow-release tablet.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (fast-release tablet when `FORM_ITRACONAZOLE_SLOW` is also 0).
+- **Source aliases:**
+  - `Medium` -- Coutinho 2025 Table II and Table V row label.
+- **Example models:** `Coutinho_2025_itraconazole_ivivc.R` (selects the medium tablet's dissolution rate coefficient, solubility and time-scaling factor).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. Fast release is the reference; the oral solution is selected by dosing into `gut_lumen`, not by an indicator.
+
+### FORM_ITRACONAZOLE_SLOW (**canonical for the slow-release itraconazole amorphous solid dispersion tablet indicator**)
+- **Description:** 1 = the tablet dose is the slow-release itraconazole ASD tablet (HPMCAS-M spray-dried dispersion, 1% sodium starch glycolate), 0 = the fast- or medium-release tablet.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (fast-release tablet when `FORM_ITRACONAZOLE_MEDIUM` is also 0).
+- **Source aliases:**
+  - `Slow` -- Coutinho 2025 Table II and Table V row label.
+- **Example models:** `Coutinho_2025_itraconazole_ivivc.R` (selects the slow tablet's dissolution rate coefficient, solubility and time-scaling factor).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. See `FORM_ITRACONAZOLE_MEDIUM`.
+
 ### FORM_SOLIFENACIN_B (**canonical for the solifenacin GIRAFFE single-dose-trial suspension formulation B indicator**)
 - **Description:** 1 = solifenacin succinate suspension formulation B of the GIRAFFE single-ascending-dose trial (905-CL-075), 0 = formulation A (and all other records).
 - **Units:** (binary)

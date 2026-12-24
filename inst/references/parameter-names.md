@@ -905,6 +905,30 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Gomeni_2019_methylphenidate_ivivc.R` (founding example; `B3 = 2.24`), `Kushwah_2021_rivaroxaban.R` (`fixed(log(1))`: the Phoenix correlation is linear in time).
 - **Notes:** Member of the `ivivc_` family ratified 2026-11-25; see `livivc_tscale`. Log-transformed because the exponent is strictly positive in any physical time scaling.
 
+### livivc_tscale_fast, livivc_tscale_medium, livivc_tscale_slow (**canonical formulation-suffixed IVIVC time-scaling factors**)
+- **Type:** log-transformed-pk
+- **Role:** One `livivc_tscale` per formulation, in an IVIVC that carries several formulations at once and picks one with `FORM_<drug>_<formulation>` indicators; inside `model()` the selected value is assembled into the bare `ivivc_tscale`. Follows the formulation-suffix form of the `lra_<formulation>` entry.
+- **Source aliases:**
+  - `Sf` -- Coutinho 2025 Eqs. 8-10 and Table V ('Regression Sf'), the dissolution scaling factor that multiplies the dissolution rate coefficient `kd`.
+- **Example models:** `Coutinho_2025_itraconazole_ivivc.R` (founding example; Regression Sf 0.0178 / 0.213 / 0.217 for the fast / medium / slow tablets).
+- **Notes:** Ratified by the maintainers 2026-12-24 with the Coutinho 2025 extraction. A multiplier on the rate coefficient of an autonomous dissolution ODE (`dM/dt = -Sf * kd * g(M)`) is the same as evaluating the in vitro dissolution on the clock `Sf * t`, so it is the Levy time-scaling factor `b2` with `b3 = 1` and takes this name rather than a separate `sf_diss` family.
+
+### lcsol_fast, lcsol_medium, lcsol_slow, lkprec_fast (**canonical formulation-suffixed solubility and precipitation coefficients**)
+- **Type:** log-transformed-pk
+- **Role:** Formulation-suffixed log members of the paper-named `csol` and `kprec`, selected by `FORM_<drug>_<formulation>` indicators and assembled into the bare `csol` / `kprec` inside `model()`. Only a formulation that precipitates carries a `lkprec_<formulation>` member; the others contribute zero.
+- **Source aliases:**
+  - `cs`, `kpp` -- Coutinho 2025 Table V.
+- **Example models:** `Coutinho_2025_itraconazole_ivivc.R` (founding example; cs 0.0358 / 0.0253 / 0.0211 mg/mL, kpp 45.49 for the fast tablet only).
+- **Notes:** Ratified by the maintainers 2026-12-24.
+
+### lkdiss_nonsink_fast, lkdiss_nonsink_medium, lkdiss_nonsink_slow (**canonical formulation-suffixed non-sink dissolution rate coefficients**)
+- **Type:** log-transformed-pk
+- **Role:** One `lkdiss_nonsink` per formulation, selected by `FORM_<drug>_<formulation>` indicators and assembled into the bare `kdiss_nonsink` inside `model()`. See `lkdiss_nonsink`.
+- **Source aliases:**
+  - `kd` -- Coutinho 2025 Table V (mL/mg per h).
+- **Example models:** `Coutinho_2025_itraconazole_ivivc.R` (founding example; 1807 / 103.6 / 68.67 mL/mg/h).
+- **Notes:** Ratified by the maintainers 2026-12-24. See the paper-named `kdiss_nonsink`.
+
 ### ltpeak_invgauss1 (**canonical log-transformed peak time of the first inverse-Gaussian input density**)
 - **Type:** log-transformed-pk
 - **Role:** Log of the time (after the dose) at which the first inverse-Gaussian absorption input density reaches its maximum, in an input model written as a weighted sum of inverse-Gaussian densities, `IR(t) = Dose * (frel * IG1(t) + (1 - frel) * IG2(t))` with `IG(t) = sqrt(MAT / (2 * pi * CV^2 * t^3)) * exp(-(t - MAT)^2 / (2 * CV^2 * MAT * t))`. The density's mean absorption time follows from its peak time and dispersion, `MAT = tpeak / (sqrt(1 + 9/4 * CV^4) - 3/2 * CV^2)`. Bare counterpart inside `model` is `tpeak_invgauss1` (time).
@@ -2214,6 +2238,38 @@ The form is valid only over the time span the source studied.
 ## Paper-named mechanistic parameters
 
 Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across published models. Each entry is treated as a canonical bare name; the log-transformed form (`l<name>`) is acceptable wherever the parameter is strictly positive and the source paper reports an exponential typical-value form. Add to this list rather than introducing a new ad-hoc pattern.
+
+### kdiss_nonsink (**canonical non-sink dissolution rate coefficient**)
+- **Type:** paper-named-param
+- **Role:** Second-order rate coefficient `kd` of a solubility-limited (non-sink, Noyes-Whitney-type) dissolution equation `dM/dt = -kd * M * (cs - (Dose - M) / Vdiss)`, where `M` is the undissolved amount, `cs` the solubility (`csol`) and `Vdiss` the medium volume (`vdiss`). Units are volume per amount per time (mL/mg/h). Log form `lkdiss_nonsink`; formulation-suffixed log members `lkdiss_nonsink_<formulation>`.
+- **Source aliases:**
+  - `kd` -- Coutinho 2025 Eq. 2 and Table V; the same units as the z-factor dissolution model.
+- **Example models:** `Coutinho_2025_itraconazole_ivivc.R` (founding example).
+- **Notes:** Ratified by the maintainers 2026-12-24. Deliberately NOT the bare `kdiss` stem: `kdiss` / `lkdiss` appears in many shipped models as a FIRST-ORDER dissolution rate constant in 1/h (and once as a dissociation constant), so a second-order coefficient with different units takes the `_nonsink` qualifier.
+
+### csol (**canonical drug solubility in a dissolution medium**)
+- **Type:** paper-named-param
+- **Role:** Solubility `cs` (maximum dissolved concentration, mg/mL) that bounds a non-sink dissolution equation (see `kdiss_nonsink`). Log form `lcsol`; formulation-suffixed log members `lcsol_<formulation>`.
+- **Source aliases:**
+  - `cs` -- Coutinho 2025 Eq. 2 and Table V ('taken as the highest drug concentration from the dissolution model').
+- **Example models:** `Coutinho_2025_itraconazole_ivivc.R` (founding example).
+- **Notes:** Ratified by the maintainers 2026-12-24.
+
+### kprec (**canonical precipitation coefficient of dissolved drug**)
+- **Type:** paper-named-param
+- **Role:** Coefficient `kpp` with which dissolved drug precipitates, applied as `kprec * Md / Vdiss` (amount per time) to the dissolved amount `Md`; units volume per time. Log form `lkprec`; formulation-suffixed log members `lkprec_<formulation>`.
+- **Source aliases:**
+  - `kpp` -- Coutinho 2025 Eqs. 3 and 9 and Table V (fast tablet only; printed in 'mL/mg per h', which Eq. 3 does not balance dimensionally).
+- **Example models:** `Coutinho_2025_itraconazole_ivivc.R` (founding example).
+- **Notes:** Ratified by the maintainers 2026-12-24.
+
+### vdiss (**canonical dissolution-medium volume**)
+- **Type:** paper-named-param
+- **Role:** Volume of the dissolution medium (`Vdiss`, mL) in a non-sink dissolution equation; normally fixed at the vessel volume of the test. Log form `lvdiss`.
+- **Source aliases:**
+  - `Vdiss` -- Coutinho 2025 Eq. 2 (900 mL USP II vessel).
+- **Example models:** `Coutinho_2025_itraconazole_ivivc.R` (founding example).
+- **Notes:** Ratified by the maintainers 2026-12-24.
 
 ### ka_fast, ka_slow (**canonical bare rate constants of a parallel two-route depot release**)
 - **Type:** bare-pk
