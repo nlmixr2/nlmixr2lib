@@ -1,0 +1,286 @@
+---
+title: "Leishmaniasis infection dynamics (Langer 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Leishmaniasis infection dynamics (Langer 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+## The model
+
+Langer et al. (2012, *BMC Systems Biology* **6**:1,
+[doi:10.1186/1752-0509-6-1](https://doi.org/10.1186/1752-0509-6-1))
+built a four-variable disease-progression model of *Leishmania amazonensis*
+infection in BALB/c mice, written in the General Mass Action power-law (GMA-PL)
+formalism. The four normalized state variables are:
+
+| State (file) | Paper symbol | Meaning |
+|---|---|---|
+| `parasites` | `X1` | total parasite load (limiting-dilution assay), normalized to its own infected-group mean |
+| `lymphoprolif` | `X2` | antigen-specific splenocyte proliferation stimulation index, normalized to the uninfected control |
+| `igg1` | `X3` | anti-parasite IgG1 (ELISA), normalized to the uninfected control |
+| `igg2a` | `X4` | anti-parasite IgG2a (ELISA), normalized to the uninfected control |
+
+Each state has one power-law synthesis flux and one power-law loss flux. In the
+GMA-PL formalism (paper equation 1), every flux is a product of powers of the
+states it depends on; the exponents are the *kinetic orders* `g1`...`g14`
+(a negative order is an inhibition, an order fixed at 1 is an ordinary
+first-order dependence), and the leading coefficients are the *rate constants*
+`gamma1`...`gamma8`. Time is in weeks after a subcutaneous footpad inoculation.
+
+There is **no drug in this model.** Langer et al. instead treat therapy as a
+*change in a parameter*: increasing `g1` (parasite self-proliferation order),
+`g6` (lymphocyte self-proliferation order), or `gamma2` (parasite destruction
+rate) each reduces the eventual parasite load, and the paper maps real drug
+classes onto those parameter moves (amphotericin B, antimonials, pentamidine,
+and others act through `gamma2`; immunotherapy acts through the immune-response
+orders). This vignette reproduces the paper's untreated fit and those parameter
+scans directly from the packaged model.
+
+```{r load}
+mod <- readModelDb("Langer_2012_leishmaniasis_mouse_qsp")
+mod
+```
+
+The model is fully deterministic -- the authors fitted group-mean time courses
+with a genetic algorithm and report no between-subject variability and no
+residual-error model -- so every simulation below is a single typical-value
+solve. `rxode2::zeroRe()` is used to make the absence of random effects explicit.
+
+## Population and experimental design
+
+20 BALB/c mice (6-8 weeks old) were infected with 1e3 stationary-phase
+promastigotes in the right hind footpad. Parasite load and lymphocyte
+proliferation were measured on four mice sacrificed at each of weeks 8, 16 and
+24; IgG1 and IgG2a were followed every two weeks in eight mice over 28 weeks.
+All variables were normalized (parasite load to its own infected-group mean,
+the three host variables to the uninfected control group) before fitting. The
+model fit covers the first 24 weeks (Langer 2012, Methods "Mice",
+"Parasites and experimental infection of mice", "Parameter estimation").
+
+## Source trace
+
+Every structural value comes from Langer 2012 equation 2 (the fitted GMA-PL
+system) and the Methods "Parameter estimation" paragraph. The rate constants and
+the free kinetic orders are the genetic-algorithm final estimates (objective
+function 0.0517; the paper reports no standard errors). The four self-loss
+orders `g2`, `g8`, `g11`, `g14` were fixed to 1 before fitting. The
+initial parasite load (`parasites0 = 1e-6`) is stated in the text; the three
+host-variable initial conditions are not printed and were digitized by the
+maintainers from the t = 0 point of the fitted curves in Figure 2 (left column).
+
+| Term | Source |
+|---|---|
+| `dX1/dt = gamma1*X1^g1 - gamma2*X1^g2*X2^g3*X4^g4` | Eq. 2, line 1 |
+| `dX2/dt = gamma3*X1^g5*X2^g6 - gamma4*X1^g7*X2^g8` | Eq. 2, line 2 |
+| `dX3/dt = gamma5*X2^g9*X4^g10 - gamma6*X3^g11` | Eq. 2, line 3 |
+| `dX4/dt = gamma7*X2^g12*X3^g13 - gamma8*X4^g14` | Eq. 2, line 4 |
+| `gamma1..gamma8`, free `g`'s | Eq. 2 coefficients / exponents |
+| `g2 = g8 = g11 = g14 = 1` | Methods, "Parameter estimation" |
+| `parasites0 = 1e-6` | Methods, "Parameter estimation" |
+| `lymphoprolif0`, `igg1_0`, `igg2a_0` | digitized, Figure 2 (left), t = 0 |
+
+### Dimensional note
+
+Every state is dimensionless (normalized), so each kinetic order `g` is
+dimensionless and each rate constant `gamma` carries units of 1/week. Each ODE
+right-hand side therefore has units of (dimensionless)/week, matching
+`d(state)/dt`.
+
+## Figure 2 -- untreated fit of the four variables
+
+The `zeroRe` typical-value solve reproduces the "Model Data Fitting" panels of
+Figure 2: all four variables rise monotonically over the 24-week window, with
+the parasite load reaching about 2.4 (normalized) at week 24.
+
+```{r fig2}
+ev <- et(seq(0, 24, by = 0.5))
+fit <- rxSolve(zeroRe(mod), ev)
+
+fit_long <- fit |>
+  dplyr::select(time, parasites, lymphoprolif, igg1, igg2a) |>
+  tidyr::pivot_longer(-time, names_to = "variable", values_to = "value")
+
+ggplot(fit_long, aes(time, value)) +
+  geom_line() +
+  facet_wrap(~variable, scales = "free_y") +
+  labs(x = "Time (weeks)", y = "Normalized level",
+       title = "Replicates Figure 2 (Model Data Fitting), Langer 2012") +
+  theme_bw()
+
+fit24 <- fit[fit$time == 24, ]
+fit8 <- fit[fit$time == 8, ]
+stopifnot(
+  # Parasite load rises monotonically over the whole fit window.
+  all(diff(fit$parasites) > 0),
+  # The three host variables show the early transient dip seen in Figure 2,
+  # then climb; each ends well above its week-8 value.
+  fit24$lymphoprolif > fit8$lymphoprolif,
+  fit24$igg1 > fit8$igg1,
+  fit24$igg2a > fit8$igg2a,
+  # Week-24 parasite load near the ~2.4 the data dots reach in Figure 2.
+  fit24$parasites > 2.0, fit24$parasites < 2.8,
+  # Host variables in the 1.5-2.5 band shown in Figure 2.
+  fit24$lymphoprolif > 1.3, fit24$lymphoprolif < 2.1,
+  fit24$igg1 > 1.6, fit24$igg1 < 2.6,
+  fit24$igg2a > 1.4, fit24$igg2a < 2.4
+)
+```
+
+## Figure 4 -- scanning `g1` (parasite self-proliferation order)
+
+Figure 4A shows the final (week-24) parasite load as `g1` is swept from 0.01 to
+3: the load rises to a peak below `g1 = 0.5`, then falls to near zero for
+`g1 > 1`. The dot marks the fitted system (`g1 = 0.53`). Figure 4B shows that at
+`g1 = 3` the parasite load declines almost linearly from the start.
+
+```{r fig4}
+g1_grid <- seq(0.01, 3, length.out = 60)
+g1_final <- vapply(g1_grid, function(g) {
+  s <- rxSolve(zeroRe(mod), ev, params = c(g1 = g))
+  s$parasites[s$time == 24]
+}, numeric(1))
+
+ggplot(data.frame(g1 = g1_grid, final = g1_final), aes(g1, final)) +
+  geom_line() +
+  geom_point(data = data.frame(g1 = 0.53,
+                               final = g1_final[which.min(abs(g1_grid - 0.53))]),
+             size = 2) +
+  labs(x = expression(g[1]), y = "Final parasite load (week 24)",
+       title = "Replicates Figure 4A, Langer 2012") +
+  theme_bw()
+
+s_g1_3 <- rxSolve(zeroRe(mod), ev, params = c(g1 = 3))
+ggplot(s_g1_3, aes(time, parasites)) +
+  geom_line() +
+  labs(x = "Time (weeks)", y = "Parasite load",
+       title = expression(paste("Replicates Figure 4B, Langer 2012 (", g[1], " = 3)"))) +
+  theme_bw()
+
+peak_idx <- which.max(g1_final)
+final_at_fit <- g1_final[which.min(abs(g1_grid - 0.53))]
+final_high_g1 <- g1_final[length(g1_final)]  # g1 = 3
+stopifnot(
+  # Non-monotone: the peak is at an interior g1 below the fitted value.
+  g1_grid[peak_idx] < 0.53,
+  g1_final[peak_idx] > final_at_fit,
+  # Raising g1 well above 1 drives the parasite load to near zero.
+  final_high_g1 < 1e-5,
+  # Figure 4B: at g1 = 3 the trajectory strictly decreases from the inoculum.
+  all(diff(s_g1_3$parasites) < 0)
+)
+```
+
+## Figure 5 -- scanning `g6` (lymphocyte self-proliferation order)
+
+Raising `g6` from its fitted 0.022 to 1.02 makes the parasite load climb to a
+maximum near weeks 18-20 and then collapse (Figure 5B).
+
+```{r fig5}
+s_g6 <- rxSolve(zeroRe(mod), ev, params = c(g6 = 1.02))
+ggplot(s_g6, aes(time, parasites)) +
+  geom_line() +
+  labs(x = "Time (weeks)", y = "Parasite load",
+       title = expression(paste("Replicates Figure 5B, Langer 2012 (", g[6], " = 1.02)"))) +
+  theme_bw()
+
+stopifnot(
+  # Rises to a peak in the 1.5-2.3 band Figure 5B shows ...
+  max(s_g6$parasites) > 1.5, max(s_g6$parasites) < 2.3,
+  # ... with the peak in the back half of the window ...
+  s_g6$time[which.max(s_g6$parasites)] > 14,
+  # ... and then crashes to near zero by week 24.
+  s_g6$parasites[s_g6$time == 24] < 0.05
+)
+```
+
+## Figure 6 -- scanning `gamma2` (parasite destruction rate)
+
+`gamma2` is the rate constant most standard leishmaniasis drugs act through.
+Figure 6A shows the final parasite load dropping steeply as `gamma2` increases
+from zero; Figure 6B contrasts the fitted value (0.043, parasites rise to the
+data) with two increased values (0.43 and 4.3, parasites stay suppressed).
+
+```{r fig6}
+gamma2_grid <- seq(0.001, 5, length.out = 60)
+gamma2_final <- vapply(gamma2_grid, function(g) {
+  s <- rxSolve(zeroRe(mod), ev, params = c(gamma2 = g))
+  s$parasites[s$time == 24]
+}, numeric(1))
+
+ggplot(data.frame(gamma2 = gamma2_grid, final = gamma2_final), aes(gamma2, final)) +
+  geom_line() +
+  labs(x = expression(gamma[2]), y = "Final parasite load (week 24)",
+       title = "Replicates Figure 6A, Langer 2012") +
+  theme_bw()
+
+g2_cases <- lapply(c(0.043, 0.43, 4.3), function(g)
+  cbind(rxSolve(zeroRe(mod), ev, params = c(gamma2 = g)), gamma2 = g))
+g2_df <- do.call(rbind, g2_cases)
+g2_df$gamma2 <- factor(g2_df$gamma2)
+ggplot(g2_df, aes(time, parasites, linetype = gamma2)) +
+  geom_line() +
+  labs(x = "Time (weeks)", y = "Parasite load",
+       linetype = expression(gamma[2]),
+       title = "Replicates Figure 6B, Langer 2012") +
+  theme_bw()
+
+final_gamma2 <- function(g) {
+  s <- rxSolve(zeroRe(mod), ev, params = c(gamma2 = g))
+  s$parasites[s$time == 24]
+}
+stopifnot(
+  # Figure 6A: very small gamma2 leaves a high final load (y-axis tops ~3.9) ...
+  gamma2_final[1] > 3.3,
+  # ... monotonically decreasing in gamma2 ...
+  all(diff(gamma2_final) < 0),
+  # Figure 6B: the fitted 0.043 reaches the ~2.4 data level ...
+  final_gamma2(0.043) > 2.0, final_gamma2(0.043) < 2.8,
+  # ... while increased destruction rates hold the load low.
+  final_gamma2(0.43) < 0.3,
+  final_gamma2(4.3) < 0.05
+)
+```
+
+## Assumptions and deviations
+
+- **No drug, no NCA.** This is an untreated disease-progression model, so the
+  standard PKNCA validation does not apply. Validation is by reproduction of the
+  paper's fit (Figure 2) and parameter-scan figures (Figures 4-6). Therapy is
+  represented, as in the paper, by overriding `g1`, `g6` or `gamma2` in
+  `rxSolve(..., params = ...)`.
+- **Deterministic model.** The genetic-algorithm fit targeted group-mean time
+  courses and reports no IIV and no residual-error model, so none is encoded.
+- **Digitized initial conditions.** Langer 2012 prints only the initial parasite
+  load (`1e-6`, normalized). The week-0 values of lymphocyte proliferation
+  (0.30), IgG1 (0.10) and IgG2a (0.30) were read from the t = 0 point of the
+  fitted curves in Figure 2 (left column) by the maintainers. They are exposed
+  as `lymphoprolif0`, `igg1_0`, `igg2a_0` and can be overridden for other
+  initial states.
+- **Normalization.** All four states are normalized (parasite load to its own
+  infected-group mean; the host variables to the uninfected control), so model
+  values are dimensionless and not directly comparable to raw parasite counts or
+  ELISA titres without the paper's normalization constants, which are not
+  reported.
+- **Scope of the fit.** The paper notes the model is reliable over roughly the
+  first 20 weeks after infection; the week-24 endpoint used in the scans is the
+  paper's own "final parasite load" readout.
+- **Parameter scans and solver behaviour.** When `g6` is raised toward 1 the
+  host-variable states can grow very large transiently before the parasite load
+  collapses; this is the model's own behaviour (the parasite trajectory, the
+  only quantity Figure 5B plots, stays well-behaved and matches the figure).
+- **Validation initial load.** Langer 2012 also validated the model against a
+  higher 1e6-promastigote inoculum (Figure 2, right column). That experiment
+  uses a different initial parasite load and its normalization constant is not
+  reported, so it is not reproduced here; the packaged model carries the
+  1e3-inoculum fit.
+```
