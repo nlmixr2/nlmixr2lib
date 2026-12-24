@@ -176,6 +176,7 @@ Level vocabulary per stratifier:
 | assay or matrix | `elisa`, `eclia`, `lcms`, `immuno`, `ria`, `cmia`, `emit`, `dbs` | entry below |
 | sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
 | time window after dose | `early`, `late` | entry below |
+| device configuration | `cytosorb`, `oxiris` | entry below (`HEMOADSORB_ACTIVE` / `FILT_ADSORPTIVE` select the configuration) |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
 
 A level derived from a covariate family is the lower-cased remainder of the
@@ -186,7 +187,7 @@ therefore also ratifies its level. A level for the complement of an indicator
 (`male`, `ada_neg`, `nsclc_nonsquam`, `im`) or for a stratifier with no
 covariate family takes a `stratum-level` entry here. The population, assay,
 sampling-design, time-window and mixture-class stratifiers were ratified
-2026-12-02. A level that names a further assay of the same kind (another
+2026-12-02. The device-configuration stratifier was ratified 2026-12-24. A level that names a further assay of the same kind (another
 immunoassay or chromatographic method) joins the assay entry. A new
 **stratifier** -- age band, centre, formulation, sampling site (venous vs
 capillary), feeding state -- is a new family and needs a maintainers' ruling
@@ -253,6 +254,13 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Source aliases:** `TAD <= x h` / `TAD > x h`; `TFDS < 5 h`.
 - **Example models:** `Bukkems_2021_raltegravir.R`, `Vong_2021_tofacitinib.R`, `Xie_2019_tofacitinib.R` (`propSd_Cc_early` / `propSd_Cc_late`), `Chang_2024_tofacitinib.R` (`expSd_Cc_early` / `expSd_Cc_late`), `Lalovic_2020_lemborexant.R` and `Ou_2021_zanubrutinib.R` (proportional and additive), `Morcos_2023_copanlisib.R` (`expSd_Cc_early` for the first 20 min of an infusion beside `expSd_Cc_phase12` / `expSd_Cc_phase3`).
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
+
+### cytosorb, oxiris (**device-configuration stratum levels**)
+- **Type:** stratum-level (device configuration)
+- **Role:** Subgroup of an extracorporeal-circuit parameter estimated separately for each whole circuit configuration a paper studied: a CRRT hemofilter with a CytoSorb hemoadsorption cartridge in series (`cytosorb`, selected by `HEMOADSORB_ACTIVE` = 1) and the oXiris set, which is both the CRRT hemofilter and the adsorber with no cartridge (`oxiris`, selected by `FILT_ADSORPTIVE` = 1). The value is the overall removal by that configuration (filtration, dialysis and adsorption together), not the increment the adsorptive device adds.
+- **Source aliases:** `CL_CRRT(CytoSorb)` / `CL_CRRT(oXiris)` (Spiric 2026 Table 2).
+- **Example models:** `Spiric_2026_amikacin.R` (founding example; `lcl_crrt_cytosorb` / `lcl_crrt_oxiris`, additive to the intrinsic clearance while `RRT_CRRT_ACTIVE` = 1).
+- **Notes:** Ratified 2026-12-24 (PMC13708431). Vendor names are the levels because each level is a whole circuit configuration rather than a membrane material or device class; a model that compares device classes (any sorbent cartridge vs any adsorptive membrane) uses the covariates `HEMOADSORB_ACTIVE` / `FILT_ADSORPTIVE` as effects instead. A further configuration of the same kind (another named cartridge or adsorptive set) joins this entry.
 
 ---
 
