@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Gong 2011 S-warfarin PK/PD and INR during initiation ([doi:10.1371/journal.pone.0027808](https://doi.org/10.1371/journal.pone.0027808)) -- adults (95% Caucasian) starting warfarin for atrial fibrillation or venous thromboembolism (registers the covariates `PIVKA2_BASE` and `DIS_VTE`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

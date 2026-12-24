@@ -11280,6 +11280,8 @@ navbar:
         href: articles/Hamberg_2007_warfarin_pkpd_pgx.html
       - text: "Warfarin r (Lane 2011)"
         href: articles/Lane_2011_warfarin.html
+      - text: "Warfarin s (Gong 2011)"
+        href: articles/Gong_2011_warfarin.html
       - text: "Warfarin s (Hamberg 2007)"
         href: articles/Hamberg_2007_warfarin_pkpd_pgx.html
       - text: "Warfarin s (Lane 2011)"
@@ -12545,6 +12547,7 @@ articles:
   - articles/Gomeni_2019_methylphenidate
   - articles/Gomes_2017_gentamicin
   - articles/Goncalves_2017_primaquine
+  - articles/Gong_2011_warfarin
   - articles/Gong_2023_pemigatinib
   - articles/Gong_2025_talquetamab
   - articles/GonzalezSales_2015_testosterone
