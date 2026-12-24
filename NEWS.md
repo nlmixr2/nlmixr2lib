@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhang 2026 ceftiofur against *Klebsiella pneumoniae* ([doi:10.1016/j.psj.2026.108011](https://doi.org/10.1016/j.psj.2026.108011)) -- in vitro time-kill and chick pulmonary PK/PD-index models.
+- Add Chen 2026 busulfan ([doi:10.3389/fphar.2026.1974352](https://doi.org/10.3389/fphar.2026.1974352)) -- Chinese pediatric allogeneic HSCT recipients.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
