@@ -1778,6 +1778,8 @@ navbar:
         href: articles/Zheng_2021_CSL112.html
       - text: "Cabamiquine (Courlet 2023)"
         href: articles/Courlet_2023_cabamiquine.html
+      - text: "Cabamiquine ganaplacide invitro (Gal 2025)"
+        href: articles/Gal_2025_cabamiquine_ganaplacide_invitro.html
       - text: "Cabamiquine pk (Courlet 2023)"
         href: articles/Courlet_2023_cabamiquine.html
       - text: "Cabazitaxel (Ferron 2013)"
@@ -14536,9 +14538,7 @@ articles:
   - articles/Gadkar_2022_pi3kiColitis_qsp
   - articles/Gafar_2026_rifampicin
   - articles/Gaffney_2026_niraparib
-  - articles/Galeotti_2021_deferasirox
-  - articles/Galileya_2023_pediatric_tb_drugs
-  - articles/Galimberti_2024_ponatinib
+  - articles/Gal_2025_cabamiquine_ganaplacide_invitro
   - articles/Gall_2023_intestinal_epithelium_toxicity
   - articles/GallegoHernandez_2026_linezolid
   - articles/Gallo_2021_remdesivir_pbpk
