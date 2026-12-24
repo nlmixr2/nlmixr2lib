@@ -8482,6 +8482,14 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Source aliases:** none.
 - **Example models:** `Kimura_2023_glucarpidase.R` (doi:10.21873/anticanres.16351).
 
+### ida (**canonical idarucizumab sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Idarucizumab, the humanized monoclonal antibody fragment given as a specific reversal agent for the direct thrombin inhibitor dabigatran. A co-administered antagonist that binds dabigatran, not a metabolite; the suffix marks the non-parent species in 2-drug dabigatran / idarucizumab PK/PD models. Drives `central_ida` (its own 1-compartment PK, fixed from human estimates), the `lcl_ida` / `lvc_ida` PK parameters and the `Cc_ida` idarucizumab plasma concentration that enters the competitive-interaction term `1 + Cc_ida / ea50`.
+- **Source aliases:**
+  - `IDA` / `CIDA` -- Eaton 2026 supplement NM-TRAN (`COMP(IDA)`, `CI=A(5)/VI`).
+- **Example models:** `Eaton_2026_dabigatran_idarucizumab_sheep_cpb.R` (doi:10.1177/02676591251406086), pooled sheep PK/PD on and off cardiopulmonary bypass. The shipped `Eaton_2025_dabigatran_sheep.R` predates this suffix but already uses the same stem for its K-PD idarucizumab parameters (`lkel_ida` / `ldur_ida` / `lslope_ida`).
+- **Notes:** Parallel to `cpg2` (glucarpidase): a co-administered rescue / reversal agent carried as the non-parent species, dabigatran being the unsuffixed parent. Ratified by the maintainers 2026-12-24 (PMC13323899).
+
 ### acdap (**canonical 3-N-acetyl-3,4-diaminopyridine suffix**)
 - **Type:** metabolite-suffix
 - **Role:** 3-N-acetyl-3,4-diaminopyridine (3-Ac DAP), inactive N-acetyl metabolite of 3,4-diaminopyridine (amifampridine) free base produced by N-acetyltransferases.

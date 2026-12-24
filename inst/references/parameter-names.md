@@ -2637,6 +2637,20 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Source aliases:** none.
 - **Example models:** widespread sigmoid-Emax PD extractions.
 
+### lea50 (**canonical log-transformed competitive-antagonist potency concentration**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed concentration of a competitive antagonist that produces a 2-fold rightward shift of the agonist's apparent EC50 in a Gaddum / Schild interaction, where the antagonist raises the apparent potency of the sigmoid-Emax agonist term through the denominator factor `1 + C_antagonist / ea50`: `effect = e0 + emax * Ce^hill / (ec50^hill * (1 + C_antagonist / ea50) + Ce^hill)`. Concentration units (same as the antagonist's concentration). Inside `model()` the bare name is `ea50`; IIV is `etalea50`.
+- **Source aliases:**
+  - `EA50` -- Eaton 2026 Eq. 3, Table 2 and supplement NM-TRAN (`ANTAG = 1 + CI/EA50`).
+- **Example models:** `Eaton_2026_dabigatran_idarucizumab_sheep_cpb.R` (founding example; `lea50 = log(29.9)` mg/L, idarucizumab shifting the dabigatran R-time concentration-response).
+- **Notes:** Ratified by the maintainers 2026-12-24 (PMC13323899). Distinct from `lec50` / `ec50`, which is the agonist's own half-maximal concentration appearing elsewhere in the SAME equation (reusing `lec50_ida` would mislabel an antagonist potency as an agonist EC50). Distinct from `kd` (an equilibrium dissociation constant entering a competitive-occupancy fraction, Snelder 2019) and from the `k1` / `k2` / `kd` binding triple (Kleijn 2011), which carry dynamic or equilibrium binding kinetics rather than a Schild EC50-shift concentration.
+
+### ea50 (**canonical bare competitive-antagonist potency concentration**)
+- **Type:** paper-named-param
+- **Role:** Bare counterpart of `lea50`; the competitive-antagonist Schild EC50-shift concentration on the linear scale, used in `model()` as `antag <- 1 + C_antagonist / ea50`.
+- **Source aliases:** none.
+- **Example models:** `Eaton_2026_dabigatran_idarucizumab_sheep_cpb.R`.
+
 ### lauc50, auc50 (**canonical log-transformed exposure (AUC) producing half-maximal effect**)
 - **Type:** paper-named-param
 - **Role:** Log-transformed AUC at which an Emax / Imax term reaches half its maximum, for the family of PD models whose driver is an **exposure** metric rather than an instantaneous concentration: `effect = emax * AUC / (AUC + auc50)`. Inside `model()` the bare name is `auc50`. Units are those of the driving AUC (`ug*h/mL`, `nmol*h/L`, `ng*h/mL`, ...) and MUST match the AUC covariate or state feeding the sigmoid, so the ratio is dimensionless.

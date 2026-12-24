@@ -2460,6 +2460,8 @@ navbar:
         href: articles/Liesenfeld_2006_dabigatran.html
       - text: "Dabigatran healthy (Liu 2022)"
         href: articles/Liu_2022_dabigatran.html
+      - text: "Dabigatran idarucizumab sheep cpb (Eaton 2026)"
+        href: articles/Eaton_2026_dabigatran_idarucizumab_sheep_cpb.html
       - text: "Dabigatran sheep (Eaton 2025)"
         href: articles/Eaton_2025_dabigatran_sheep.html
       - text: "Dabrafenib (Balakirouchenane 2020)"
@@ -12318,6 +12320,7 @@ articles:
   - articles/Dvorackova_2026_valganciclovir
   - articles/Easterling_2018_magnesium_sulfate
   - articles/Eaton_2025_dabigatran_sheep
+  - articles/Eaton_2026_dabigatran_idarucizumab_sheep_cpb
   - articles/Ebihara_2025_tebipenem
   - articles/Echterhof_2026_phage_pbpk
   - articles/Eckernas_2022_dimethyltryptamine

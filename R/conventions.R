@@ -548,6 +548,14 @@
     # non-parent species in 2-drug PK/PD models (Kimura 2023
     # doi:10.21873/anticanres.16351).
     "cpg2",
+    # Idarucizumab, the humanized monoclonal antibody fragment given as a
+    # specific reversal agent for the direct thrombin inhibitor dabigatran.
+    # Not a metabolite but a co-administered antagonist that binds
+    # dabigatran; the suffix marks the non-parent species in the 2-drug
+    # dabigatran / idarucizumab PK/PD models (Eaton 2026
+    # doi:10.1177/02676591251406086). Matches the parameter stem already
+    # used by the shipped Eaton_2025_dabigatran_sheep.R (lkel_ida etc.).
+    "ida",
     # 3-N-acetyl-3,4-diaminopyridine (3-Ac DAP), the inactive N-acetyl
     # metabolite of 3,4-diaminopyridine (amifampridine) free base
     # produced by N-acetyltransferases. Used in parent-plus-metabolite
