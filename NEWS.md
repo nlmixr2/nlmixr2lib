@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Clark 2026 AVB-001 encapsulated IL-2-secreting cells ([doi:10.1158/1078-0432.CCR-25-4142](https://doi.org/10.1158/1078-0432.CCR-25-4142)) -- women with platinum-resistant high-grade serous ovarian carcinoma (single intraperitoneal implantation).
+- Add Kroustali 2026 fluconazole 7-day survival and 24-hour fungal burden PK/PD-index models against *Candida auris* and *Candida albicans* ([doi:10.1093/infdis/jiag182](https://doi.org/10.1093/infdis/jiag182)) -- preclinical *Galleria mellonella* larval infection model (registers `AUC_FLUCONAZOLE` and `prob_survival_7d`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
