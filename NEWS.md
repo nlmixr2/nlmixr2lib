@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wu 2026 stealth liposome plasma-skin distribution ([doi:10.1016/j.apsb.2026.03.027](https://doi.org/10.1016/j.apsb.2026.03.027)) -- preclinical ICR mice and Sprague-Dawley rats, with and without anti-PEG antibody stimulation.
+- Add Rossouw 2026 isoniazid, rifampicin and pyrazinamide with adjunctive metformin ([doi:10.1128/aac.00748-26](https://doi.org/10.1128/aac.00748-26)) -- adults with HIV-associated pulmonary tuberculosis without diabetes.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
