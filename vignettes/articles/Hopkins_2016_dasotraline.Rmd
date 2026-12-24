@@ -1,0 +1,707 @@
+---
+title: "Dasotraline (Hopkins 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dasotraline (Hopkins 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hopkins_2016_dasotraline"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hopkins_2016_dasotraline"))$description`
+* Article (open access): <https://doi.org/10.1007/s40261-015-0358-7>
+* Electronic supplementary material (Appendices A-D: model equations and
+  Tables S1-S3): available from the article page.
+
+Dasotraline is a dopamine and norepinephrine reuptake inhibitor with slow
+absorption and a long half-life. Hopkins 2016 developed, in NONMEM 7.1.2, a
+population PK model from three phase I studies in healthy adults and the phase
+II Study 201 in adults with ADHD, and then, sequentially and using the
+individual PK predictions, exposure-response models for plasma
+3,4-dihydroxyphenylglycol (DHPG, a norepinephrine metabolite) and for the ADHD
+Rating Scale IV (ADHD RS-IV) total score. The three models are packaged in one
+file because the paper uses them as one simulation chain (dose -> concentration
+-> DHPG and ADHD RS-IV); a fourth model, a semi-parametric Cox model for time to
+dropout, is not encoded (see Assumptions and deviations).
+
+# Population
+
+* **PK model**: 4570 concentrations from 395 subjects: Study 001 (single
+  ascending doses 0.2-36 mg oral solution, 128 healthy adults, 63 male / 65
+  female, mean weight 72 +/- 13 kg), Study 002 (1, 2 or 3 mg/day for 21 days,
+  27 healthy adults), Study 011 (single 8, 12 or 16 mg doses in a PET study, 19
+  healthy adults) and Study 201 (4 or 8 mg/day capsules for 4 weeks, 221 adults
+  with DSM-IV-TR ADHD). Body weights spanned 40-130 kg (Methods, Results,
+  Discussion).
+* **DHPG model**: 759 DHPG observations from 220 dasotraline-treated Study 201
+  subjects (supplement Appendix C).
+* **ADHD RS-IV model**: 1847 observations from 330 Study 201 subjects, placebo
+  and active arms (Methods; supplement Appendix D).
+
+The same information is in the model's `population` metadata.
+
+# Source trace
+
+The model equations are in the supplement (Appendices B-D). Equation 1 (the
+time-dependent CL/F) is printed as text; Equations 2 and 3 (DHPG and ADHD RS-IV)
+are embedded MathType images. They were read from the image text records and
+are:
+
+* Eq. 2: `DHPG_ij = Baseline_i - SLP_i x (Conc_ij / Mconc)^POW_i`, with
+  `Mconc` = 2.27 ng/mL.
+* Eq. 3: `Emax_i = -10.2 - 0.422 x Cav_ij`;
+  placebo score `= 36.8 + Emax_i x Week_ij^1.14 / (0.762^1.14 + Week_ij^1.14)`;
+  dasotraline score `= 36.8 + Emax_i x Week_ij^1.14 / (1.08^1.14 + Week_ij^1.14)`.
+
+| Model element | Value | Source |
+|---|---|---|
+| One compartment, sequential zero-order (D1) then first-order (ka) absorption, linear + Michaelis-Menten elimination | structure | Results; supplement Appendix B |
+| `lka` | 1.43 1/h | Table S1 |
+| `ld1` | 6.38 h | Table S1 |
+| `lvc` | 2800 L | Table S1 |
+| `lvmax` | 0.0495 mg/h | Table S1 |
+| `lkm` | 4.74 mg (amount scale; 4.74/2800 = 1.7 ng/mL, as the Results state) | Table S1 |
+| `lcl` (CLint, CL/F at time 0) | 4.95 L/h | Table S1; Eq. 1 |
+| `lcl_exp_inf_phase1`, `lcl_exp_inf_phase2` (CLind1, CLind2) | 8.16, 15.0 L/h | Table S1; Eq. 1 |
+| `lcl_exp_kdes` (INDrate) | 0.00644 1/h | Table S1; Eq. 1 |
+| `e_wt_vc`, `e_wt_cl`, `e_wt_cl_exp_inf` | 0.777, 1.64, 1.18 | Table S1; Eq. 1 |
+| `etalka`, `etald1`, `etalvc`, `etalkm`, `etalcl` | 87.7, 32.4, 18.1, 41.6, 69.6 %CV | Table S1 |
+| `propSd_Cc_phase1`, `addSd_Cc_phase1` | sqrt(0.0244); 0.0218 x sqrt(0.0244) ng/mL | Table S1 and its %CV footnote |
+| `propSd_Cc_phase2`, `addSd_Cc_phase2` | sqrt(0.0714); 0.194 x sqrt(0.0714) ng/mL | Table S1 and its %CV footnote |
+| DHPG power model | Eq. 2 | Appendix C |
+| `rbase_dhpg`, `slope_dhpg`, `pow_dhpg` | 863 pg/mL, -92.4 pg/mL, 0.335 | Table S2 |
+| `etarbase_dhpg`, `etapow_dhpg` | 173 SD; 34.0 %CV | Table S2 |
+| `addSd_dhpg` | sqrt(11900) pg/mL | Table S2 |
+| ADHD RS-IV sigmoid Emax time course | Eq. 3 | Appendix D |
+| `rbase`, `emax`, `e_cav_emax`, `hill` | 36.8, -10.2, -0.422 per ng/mL, 1.14 | Table S3; Eq. 3 |
+| `lt50max_placebo`, `lt50max_active` | 0.762, 1.08 weeks | Table S3; Eq. 3 |
+| `etarbase`, `etaemax`, `etalt50max`, `etahill` | 5.98 SD, 9.23 SD, 43.2 %CV, 114 %CV | Table S3 |
+| cov(`etaemax`, `etahill`) | -6.24 | Table S3 |
+| `addSd_adhdrs` | sqrt(15.9) points | Table S3 |
+
+## Scale of the exponential IIV
+
+Table S1-S3 give the exponential IIVs as "%CV" without saying how they were
+computed. Table S3 also prints the covariance of the Hill-coefficient and Emax
+random effects (-6.24) and its correlation, r^2 = 0.351. Only one reading of
+"114 %CV" reproduces that r^2:
+
+```{r iiv-scale}
+cov_s_emax <- -6.24
+var_emax <- 9.23^2
+r2 <- function(var_s) (cov_s_emax / sqrt(var_emax * var_s))^2
+iiv_scale <- data.frame(
+  reading = c("omega^2 = CV^2 (CV = sqrt(omega^2))", "omega^2 = log(1 + CV^2)"),
+  omega2_hill = c(1.14^2, log(1 + 1.14^2))
+)
+iiv_scale$r2 <- r2(iiv_scale$omega2_hill)
+knitr::kable(iiv_scale, digits = 3, caption = "Table S3 prints r^2 = 0.351.")
+stopifnot(abs(iiv_scale$r2[1] - 0.351) < 0.002)
+```
+
+So the tables report `%CV = sqrt(omega^2) x 100`, and every exponential IIV
+variance in the model is `(CV/100)^2`.
+
+# Model set-up
+
+```{r model}
+mod <- readModelDb("Hopkins_2016_dasotraline")
+mod_ui <- rxode2::rxode2(mod)
+mod_typical <- rxode2::zeroRe(mod_ui)
+
+# The model declares three endpoints (Cc, dhpg, adhdrs), so observation rows
+# name an endpoint (cmt = "Cc"); every row returns all three as columns. A
+# declared endpoint already owns its slot, so this does not renumber the ODE
+# states, which this guard pins.
+stopifnot(identical(rxode2::rxModelVars(mod_ui)$state, c("depot", "central")))
+
+dose_rows <- function(id, amt, n_dose, ...) {
+  data.frame(
+    id = id, time = (seq_len(n_dose) - 1) * 24, amt = amt,
+    evid = 1L, cmt = "depot", rate = -2, ...
+  )
+}
+obs_rows <- function(id, times, ...) {
+  data.frame(id = id, time = times, amt = 0, evid = 0L, cmt = "Cc", rate = 0, ...)
+}
+```
+
+Each dose record carries `rate = -2` so that the depot receives the dose as a
+zero-order input over the modelled duration D1.
+
+# Typical-value checks (reference weight, no random effects)
+
+## Single ascending doses in healthy adults (Study 001)
+
+```{r sad}
+sad_doses <- c(0.2, 0.5, 1, 2, 4, 8, 12, 16, 24, 36)
+sad_times <- sort(unique(c(seq(0, 24, by = 0.5), seq(24, 672, by = 6))))
+sad_ev <- bind_rows(lapply(seq_along(sad_doses), function(i) {
+  bind_rows(
+    dose_rows(i, sad_doses[i], 1),
+    obs_rows(i, sad_times)
+  )
+})) |>
+  mutate(WT = 70, STUDY_PHASE2 = 0, PLACEBO = 0) |>
+  arrange(id, time, desc(evid))
+sad_ev$dose <- sad_doses[sad_ev$id]
+
+sad_sim <- rxode2::rxSolve(mod_typical, sad_ev, keep = "dose", returnType = "data.frame")
+
+sad_nca_conc <- sad_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = paste(dose, "mg")) |>
+  dplyr::select(id, time, Cc, treatment)
+sad_nca_conc <- dplyr::bind_rows(
+  sad_nca_conc,
+  sad_nca_conc |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+sad_dose_df <- sad_ev |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(treatment = paste(dose, "mg")) |>
+  dplyr::select(id, time, amt, treatment)
+
+sad_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sad_nca_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(sad_dose_df, amt ~ time | treatment + id),
+  intervals = data.frame(
+    start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+    aucinf.obs = TRUE, half.life = TRUE
+  )
+))
+sad_res <- as.data.frame(sad_nca$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(dose = as.numeric(sub(" mg", "", treatment))) |>
+  dplyr::arrange(dose)
+
+sad_res |>
+  dplyr::select(dose, cmax, tmax, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Dose (mg)" = dose, "Cmax (ng/mL)" = cmax, "Tmax (h)" = tmax,
+    "AUC0-inf (ng*h/mL)" = aucinf.obs, "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical-value single-dose NCA (70 kg, phase I).")
+```
+
+The paper reports, for 9 subjects per cohort, mean peak concentrations from
+0.08 ng/mL (0.2 mg) to 15.5 ng/mL (36 mg), Tmax at about 10-12 h and cohort mean
+half-lives of 47-77 h (Results; Figure 1).
+
+```{r sad-compare}
+published_sad <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax,
+  "0.2 mg", 0.08, 11,
+  "36 mg", 15.5, 11
+)
+cmp_sad <- nlmixr2lib::ncaComparisonTable(
+  simulated = sad_nca,
+  reference = published_sad,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_sad,
+  caption = "Typical value vs. reported cohort means (Tmax reference = midpoint of the reported 10-12 h). * differs by >20%."
+)
+
+stopifnot(
+  all(sad_res$half.life > 47 & sad_res$half.life < 77)
+)
+```
+
+Typical-value Cmax is 16-19% below the reported cohort means and Tmax is about
+9 h rather than 10-12 h. Both comparisons set a single typical subject at 70 kg
+against means of nine subjects with large absorption variability (87.7% CV on
+ka), so the model sits within the expected range but not on the means. The
+typical terminal half-life is inside the reported 47-77 h range at every dose
+and lengthens with dose, as saturation of the Michaelis-Menten pathway predicts.
+
+### Dose proportionality (Figure 2)
+
+Hopkins 2016 fitted log2(exposure) against log2(dose) and reported slopes of
+1.1 for Cmax and 1.4 for AUC (both with lower 95% confidence bounds above 1).
+
+```{r sad-slope}
+slope_cmax <- unname(coef(lm(log2(cmax) ~ log2(dose), data = sad_res))[2])
+slope_auc <- unname(coef(lm(log2(aucinf.obs) ~ log2(dose), data = sad_res))[2])
+data.frame(
+  Exposure = c("Cmax", "AUC0-inf"),
+  "Model slope" = c(slope_cmax, slope_auc),
+  "Reported slope" = c(1.1, 1.4),
+  check.names = FALSE
+) |>
+  knitr::kable(digits = 2, caption = "log2-log2 dose-exposure slopes, 0.2-36 mg.")
+stopifnot(slope_auc > 1.05, slope_auc > slope_cmax)
+```
+
+The typical-value AUC rises more than proportionally (slope above 1) and more
+steeply than Cmax, which is the Michaelis-Menten signature the paper describes.
+The model slope is lower than the reported 1.4; the reported slope comes from
+observed individual AUCs (with the paper's own NCA extrapolation over a 28-day
+sampling window), not from the population model.
+
+## Multiple daily doses in healthy adults (Study 002)
+
+```{r mad}
+mad_doses <- 1:3
+mad_times <- sort(unique(c(seq(0, 24, by = 0.5), seq(480, 504, by = 0.5))))
+mad_ev <- bind_rows(lapply(mad_doses, function(d) {
+  bind_rows(dose_rows(d, d, 21), obs_rows(d, mad_times))
+})) |>
+  mutate(WT = 70, STUDY_PHASE2 = 0, PLACEBO = 0) |>
+  arrange(id, time, desc(evid))
+mad_sim <- rxode2::rxSolve(mod_typical, mad_ev, returnType = "data.frame")
+
+trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+mad_acc <- mad_sim |>
+  dplyr::mutate(day = ifelse(time <= 24, "day1", "day21")) |>
+  dplyr::group_by(id, day) |>
+  dplyr::summarise(cmax = max(Cc), auc = trap(time, Cc), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = day, values_from = c(cmax, auc)) |>
+  dplyr::transmute(
+    "Dose (mg/day)" = id,
+    "Cmax ratio day 21 / day 1" = cmax_day21 / cmax_day1,
+    "AUC0-24 ratio day 21 / day 1" = auc_day21 / auc_day1
+  )
+knitr::kable(mad_acc, digits = 2, caption = "Typical-value accumulation over 21 days (reported: 8- to 11-fold).")
+stopifnot(all(mad_acc[["AUC0-24 ratio day 21 / day 1"]] > 5))
+```
+
+The paper reports 8- to 11-fold accumulation (Cmax or AUC ratios) over 21 days.
+The typical value gives about 6- to 10-fold, increasing with dose; the 1 mg/day
+ratios are below the reported range because the Michaelis-Menten pathway is least
+saturated, and the time-dependent increase in linear CL/F partly offsets
+accumulation at every dose.
+
+## Four weeks of 4 or 8 mg/day in adults with ADHD (Study 201)
+
+```{r ph2}
+ph2_doses <- c(4, 8)
+ph2_times <- sort(unique(c(seq(0, 1344, by = 1))))
+ph2_ev <- bind_rows(lapply(seq_along(ph2_doses), function(i) {
+  bind_rows(dose_rows(i, ph2_doses[i], 28), obs_rows(i, ph2_times))
+})) |>
+  mutate(WT = 70, STUDY_PHASE2 = 1, PLACEBO = 0) |>
+  arrange(id, time, desc(evid))
+ph2_ev$treatment <- paste(ph2_doses[ph2_ev$id], "mg/day")
+ph2_sim <- rxode2::rxSolve(mod_typical, ph2_ev, keep = "treatment", returnType = "data.frame")
+
+ph2_conc <- ph2_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+ph2_conc <- dplyr::bind_rows(
+  ph2_conc,
+  ph2_conc |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+ph2_dose_df <- ph2_ev |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+ph2_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(ph2_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(ph2_dose_df, amt ~ time | treatment + id),
+  intervals = data.frame(
+    start = c(648, 672), end = c(672, 1344),
+    cav = c(TRUE, FALSE), auclast = c(TRUE, FALSE),
+    half.life = c(FALSE, TRUE)
+  ),
+  options = list(auc.method = "linear")
+))
+```
+
+The paper reports, for Study 201: a population mean half-life of 47 h after 4
+weeks of dosing (Figure 5, from simulated washouts); average concentrations of
+about 7 and 16.5 ng/mL for 4 and 8 mg/day (Discussion); week-3 observed
+concentrations with Gaussian means of 6.6 and 18 ng/mL (Figure 3); and an NCA
+apparent clearance with population mean 26 L/h (14-46 L/h, mean +/- SD).
+
+```{r ph2-compare}
+published_ph2 <- tibble::tribble(
+  ~treatment, ~cav, ~half.life,
+  "4 mg/day", 7, 47,
+  "8 mg/day", 16.5, 47
+)
+cmp_ph2 <- nlmixr2lib::ncaComparisonTable(
+  simulated = ph2_nca,
+  reference = published_ph2,
+  by = "treatment",
+  units = c(cav = "ng/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_ph2, caption = "Typical value (70 kg) vs. reported Study 201 values. * differs by >20%.")
+
+ph2_res <- as.data.frame(ph2_nca$result) |>
+  dplyr::filter(PPTESTCD %in% c("cav", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    dose = as.numeric(sub(" mg/day", "", treatment)),
+    cl_f = dose * 1000 / (cav * 24),
+    c_week3 = ph2_sim$Cc[ph2_sim$time == 504]
+  )
+ph2_res |>
+  dplyr::select(treatment, c_week3, cl_f) |>
+  dplyr::mutate(
+    reported_week3 = c(6.6, 18),
+    reported_cl_f = 26
+  ) |>
+  dplyr::rename(
+    "Regimen" = treatment, "Model C at week 3 (ng/mL)" = c_week3,
+    "Reported week-3 mean (ng/mL)" = reported_week3,
+    "Model CL/F = Dose/AUCtau, day 28 (L/h)" = cl_f,
+    "Reported NCA CL/F population mean (L/h)" = reported_cl_f
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  abs(ph2_res$half.life[ph2_res$dose == 4] / 47 - 1) < 0.10,
+  all(ph2_res$half.life > 38 & ph2_res$half.life < 59)
+)
+```
+
+The typical washout half-life is within 5% of the reported 47 h at both dose
+levels. The typical-value
+4 mg/day concentrations are about 20% above the values the paper quotes, and
+the typical CL/F is below the population-mean NCA clearance. The paper's values
+are population summaries of Study 201 subjects whose weights are not reported,
+while these rows are a single 70 kg subject; the stochastic cohort below is the
+like-for-like comparison.
+
+## DHPG and ADHD RS-IV time courses
+
+```{r ph2-pd}
+pd_typ <- ph2_sim |>
+  dplyr::filter(time %in% (c(1, 2, 3, 4) * 168)) |>
+  dplyr::transmute(
+    treatment, week = time / 168, Cc, dhpg,
+    adhdrs_change = adhdrs - 36.8
+  )
+knitr::kable(pd_typ, digits = 1, caption = "Typical-value DHPG and ADHD RS-IV change from baseline.")
+
+dhpg_wk4 <- pd_typ$dhpg[pd_typ$week == 4]
+adhd_wk4 <- pd_typ$adhdrs_change[pd_typ$week == 4]
+# Figure 4b model lines at week 4, read from the figure: about 730 (4 mg/day)
+# and 675 pg/mL (8 mg/day).
+stopifnot(
+  all(abs(dhpg_wk4 / c(730, 675) - 1) < 0.05),
+  all(dhpg_wk4 < 863)
+)
+```
+
+The typical DHPG falls from 863 pg/mL to about 720 and 677 pg/mL by week 4,
+matching the model lines of Figure 4b.
+
+The Discussion works Eq. 3 through for a typical subject: a Cav of 7 ng/mL for 4
+weeks gives a reduction of about 11 points (score about 26) and a Cav of 16.5
+ng/mL a reduction of about 14 (score about 23). Evaluating the packaged
+parameters at those Cav values reproduces both numbers, which confirms the
+reading of Eq. 3 recovered from the supplement images:
+
+```{r adhd-discussion}
+th <- mod_ui$theta
+week_term <- function(week, t50) week^th[["hill"]] / (t50^th[["hill"]] + week^th[["hill"]])
+adhd_change <- function(cav, week) {
+  (th[["emax"]] + th[["e_cav_emax"]] * cav) * week_term(week, exp(th[["lt50max_active"]]))
+}
+adhd_check <- data.frame(
+  cav = c(7, 16.5),
+  model_change = adhd_change(c(7, 16.5), 4),
+  reported_change = c(-11, -14)
+)
+adhd_check$model_score <- th[["rbase"]] + adhd_check$model_change
+knitr::kable(adhd_check, digits = 2, caption = "Week-4 change from baseline at the Discussion's Cav values.")
+stopifnot(all(abs(adhd_check$model_change - adhd_check$reported_change) < 0.6))
+```
+
+In the full typical-value solve the week-4 changes are
+`r round(adhd_wk4[1], 1)` (4 mg/day) and `r round(adhd_wk4[2], 1)` (8 mg/day)
+points, slightly larger than the Discussion's because the 70 kg typical
+concentrations are above the Cav values it assumes.
+
+## Average concentration versus the time-matched concentration
+
+Eq. 3 is driven by `Cav_ij`, the model-predicted average concentration at the
+visit, which the supplement says was obtained by numerical integration for each
+subject at each week. The packaged model uses the time-matched concentration
+`Cc` instead (see Assumptions and deviations). Because dasotraline is absorbed
+slowly and eliminated slowly, the within-day profile is flat, so the two differ
+little:
+
+```{r cav-vs-cc}
+cav_cc <- ph2_sim |>
+  dplyr::filter(time > 0, time <= 672) |>
+  dplyr::mutate(day = ceiling(time / 24)) |>
+  dplyr::group_by(treatment, day) |>
+  dplyr::summarise(cav_day = mean(Cc), c_trough = Cc[time == max(time)], .groups = "drop") |>
+  dplyr::filter(day %in% c(7, 14, 21, 28)) |>
+  dplyr::mutate(
+    week = day / 7,
+    pct_diff = 100 * (c_trough - cav_day) / cav_day,
+    adhd_points = th[["e_cav_emax"]] * (c_trough - cav_day)
+  )
+cav_cc |>
+  dplyr::select(treatment, week, cav_day, c_trough, pct_diff, adhd_points) |>
+  dplyr::rename(
+    "Regimen" = treatment, "Week" = week,
+    "Daily average (ng/mL)" = cav_day, "Cc at the visit (ng/mL)" = c_trough,
+    "Difference (%)" = pct_diff, "Effect on Emax (points)" = adhd_points
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(all(abs(cav_cc$adhd_points) < 0.5))
+```
+
+Using `Cc` at the visit rather than the daily average shifts Emax by less than
+half a point, well below the 3.98-point residual SD of the score.
+
+# Stochastic simulation of Study 201
+
+A virtual Study 201 with 200 subjects per arm (placebo, 4 and 8 mg/day for 4
+weeks, then 4 weeks of washout). Body weight is drawn from a normal
+distribution with the Study 001 mean and SD (72 +/- 13 kg; Study 201 weights are
+not reported) restricted to the reported 40-130 kg range by redrawing.
+
+```{r cohort}
+set.seed(2016)
+n_arm <- 200
+draw_wt <- function(n) {
+  wt <- rnorm(n, 72, 13)
+  bad <- wt < 40 | wt > 130
+  while (any(bad)) {
+    wt[bad] <- rnorm(sum(bad), 72, 13)
+    bad <- wt < 40 | wt > 130
+  }
+  wt
+}
+arms <- data.frame(
+  arm = rep(c("Placebo", "4 mg/day", "8 mg/day"), each = n_arm),
+  dose = rep(c(0, 4, 8), each = n_arm)
+)
+arms$id <- seq_len(nrow(arms))
+arms$WT <- draw_wt(nrow(arms))
+
+vpc_times <- sort(unique(c(
+  seq(0, 1344, by = 24),
+  648 + c(1, 2, 4, 6, 8, 10, 12, 16, 20)
+)))
+vpc_ev <- bind_rows(
+  bind_rows(lapply(arms$id[arms$dose > 0], function(i) {
+    dose_rows(i, arms$dose[i], 28)
+  })),
+  bind_rows(lapply(arms$id, function(i) obs_rows(i, vpc_times)))
+) |>
+  dplyr::left_join(arms, by = "id") |>
+  dplyr::mutate(STUDY_PHASE2 = 1, PLACEBO = as.integer(dose == 0)) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(vpc_ev[, c("id", "time", "evid")]))
+
+rxode2::rxSetSeed(2016)
+vpc_sim <- rxode2::rxSolve(mod, vpc_ev, keep = c("arm", "WT"), returnType = "data.frame")
+vpc_sim$arm <- factor(vpc_sim$arm, levels = c("Placebo", "4 mg/day", "8 mg/day"))
+```
+
+## Concentration, DHPG and ADHD RS-IV over time (Figure 4)
+
+```{r fig4, fig.height = 7}
+weekly <- vpc_sim |>
+  dplyr::filter(time %in% (0:8 * 168)) |>
+  dplyr::mutate(week = time / 168)
+base_score <- weekly |>
+  dplyr::filter(week == 0) |>
+  dplyr::select(id, adhdrs0 = adhdrs)
+weekly <- weekly |>
+  dplyr::left_join(base_score, by = "id") |>
+  dplyr::mutate(adhdrs_cfb = adhdrs - adhdrs0)
+
+fig4 <- weekly |>
+  dplyr::group_by(arm, week) |>
+  dplyr::summarise(
+    "Dasotraline (ng/mL)" = mean(Cc),
+    "DHPG (pg/mL)" = mean(dhpg),
+    "ADHD RS-IV change from baseline" = mean(adhdrs_cfb),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(-c(arm, week), names_to = "quantity", values_to = "value")
+
+ggplot(fig4, aes(week, value, colour = arm)) +
+  geom_line() +
+  geom_point() +
+  facet_wrap(~quantity, ncol = 1, scales = "free_y") +
+  labs(x = "Time (weeks)", y = NULL, colour = NULL) +
+  theme_bw()
+```
+
+Replicates the model lines of Figure 4a-d of Hopkins 2016 (means of the
+simulated Study 201 cohort; dosing stops at week 4, after which the paper's
+figure continues on simulated dosing to week 8).
+
+```{r fig4-diff}
+diff_pbo <- weekly |>
+  dplyr::filter(week <= 4) |>
+  dplyr::group_by(arm, week) |>
+  dplyr::summarise(cfb = mean(adhdrs_cfb), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = arm, values_from = cfb) |>
+  dplyr::transmute(
+    week,
+    "4 mg/day minus placebo" = `4 mg/day` - Placebo,
+    "8 mg/day minus placebo" = `8 mg/day` - Placebo
+  )
+knitr::kable(diff_pbo, digits = 2, caption = "Mean difference from placebo in ADHD RS-IV change from baseline (Figure 4c-d model lines, read from the figure: about -2.5 and -5.5 at week 4).")
+```
+
+At week 1 the 4 mg/day arm is no better than placebo, because the placebo
+response has the shorter T50 (0.762 vs 1.08 weeks); the paper notes the same
+equivalence of the arms at the week-1 visit. By week 4 the 4 mg/day difference
+is close to Figure 4d, and the 8 mg/day difference is about one point larger
+than the Figure 4c model line.
+
+## Steady-state concentrations (Figure 3) and half-life distribution (Figure 5)
+
+```{r fig3-fig5}
+week3 <- vpc_sim |>
+  dplyr::filter(time == 504, arm != "Placebo") |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    geo_mean = exp(mean(log(Cc))),
+    fold_sd = exp(sd(log(Cc))),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(reported_mean = c(6.6, 18), reported_fold_sd = c(1.7, 2.0))
+
+vpc_conc <- vpc_sim |>
+  dplyr::filter(arm != "Placebo", !is.na(Cc)) |>
+  dplyr::select(id, time, Cc, arm)
+vpc_conc <- dplyr::bind_rows(
+  vpc_conc,
+  vpc_conc |> dplyr::distinct(id, arm) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, arm, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+vpc_dose <- vpc_ev |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, arm)
+vpc_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(vpc_conc, Cc ~ time | arm + id),
+  PKNCA::PKNCAdose(vpc_dose, amt ~ time | arm + id),
+  intervals = data.frame(
+    start = c(648, 672), end = c(672, 1344),
+    cav = c(TRUE, FALSE), half.life = c(FALSE, TRUE)
+  ),
+  options = list(auc.method = "linear")
+))
+vpc_ind <- as.data.frame(vpc_nca$result) |>
+  dplyr::filter(PPTESTCD %in% c("cav", "half.life")) |>
+  dplyr::select(id, arm, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(arms[, c("id", "dose")], by = "id") |>
+  dplyr::mutate(cl_f = dose * 1000 / (cav * 24))
+
+pop_summary <- data.frame(
+  quantity = c("Half-life (h)", "CL/F (L/h)"),
+  model_geo_mean = c(exp(mean(log(vpc_ind$half.life))), exp(mean(log(vpc_ind$cl_f)))),
+  model_minus_sd = c(
+    exp(mean(log(vpc_ind$half.life)) - sd(log(vpc_ind$half.life))),
+    exp(mean(log(vpc_ind$cl_f)) - sd(log(vpc_ind$cl_f)))
+  ),
+  model_plus_sd = c(
+    exp(mean(log(vpc_ind$half.life)) + sd(log(vpc_ind$half.life))),
+    exp(mean(log(vpc_ind$cl_f)) + sd(log(vpc_ind$cl_f)))
+  ),
+  reported_mean = c(47, 26),
+  reported_minus_sd = c(38, 14),
+  reported_plus_sd = c(59, 46)
+)
+knitr::kable(week3, digits = 2, caption = "Week-3 concentrations (ng/mL): geometric mean and fold-SD vs. Figure 3.")
+knitr::kable(pop_summary, digits = 1, caption = "Population distributions on the log scale vs. Figure 5 and Results.")
+
+stopifnot(
+  all(abs(log(week3$geo_mean / week3$reported_mean)) < log(1.35)),
+  abs(log(pop_summary$model_geo_mean[1] / 47)) < log(1.2)
+)
+```
+
+```{r fig5-plot}
+ggplot(vpc_ind, aes(half.life)) +
+  geom_histogram(bins = 30, fill = "grey70", colour = "grey30") +
+  geom_vline(xintercept = c(38, 47, 59), linetype = c(2, 1, 2)) +
+  scale_x_log10() +
+  labs(x = "Washout half-life after 4 weeks of dosing (h, log scale)", y = "Subjects") +
+  theme_bw()
+```
+
+Replicates Figure 5 of Hopkins 2016 (lines: reported mean and mean +/- SD).
+
+The simulated week-3 geometric means are within about 10% of the Figure 3
+values, with similar fold-SDs, and the geometric-mean washout half-life is
+within 2% of the reported 47 h. The simulated half-life distribution is wider
+than Figure 5's: Figure 5 was built from the individual (empirical Bayes)
+parameter estimates of the Study 201 subjects, which shrink towards the typical
+value, whereas this cohort draws random effects from the full IIV. The
+geometric-mean CL/F (Dose/AUCtau on day 28) is about 25% below the reported
+population mean of 26 L/h; the paper does not say how its NCA clearance was
+computed, and a CL/F of 26 L/h would put the 8 mg/day average concentration
+near 13 ng/mL, below the 18 ng/mL observed at week 3 (Figure 3), so the
+week-3 concentrations are the more direct check and the model matches them.
+
+# Assumptions and deviations
+
+* **Median weight (MWTKG).** Supplement Eq. 1 normalises weight by "the median
+  weight of the population", which is not printed anywhere in the article or
+  supplement. 70 kg is used. A subject at the reference weight has the
+  published typical values whatever MWTKG is; only the weight scaling of other
+  subjects depends on it.
+* **Sign in the DHPG equation (Errata).** Eq. 2 is printed as
+  `Baseline - SLP x (Conc/Mconc)^POW` while Table S2 gives SLP = -92.4; read
+  literally, DHPG would rise with concentration. The Results, the Discussion
+  ("reductions in plasma DHPG") and the model lines of Figure 4b all show DHPG
+  falling, by about 92 pg/mL at 2.27 ng/mL. The model therefore uses
+  `rbase_dhpg + slope_dhpg x (Cc/2.27)^pow` with `slope_dhpg = -92.4`, which
+  reproduces Figure 4b (checked above).
+* **Cav in the ADHD RS-IV model.** Eq. 3 uses the model-predicted average
+  concentration at each weekly visit, obtained by numerical integration, but
+  does not state the averaging window. The model uses the time-matched
+  concentration `Cc`; the difference in Emax is below 0.5 points (checked
+  above). Placebo subjects receive no doses, so their concentration, and their
+  Cav term, is zero, as the supplement specifies ("Exposure measures were set
+  to 0 for placebo subjects").
+* **Time in the time-dependent clearance and the ADHD model.** `t` is the time
+  since the first record; event tables should start at the first dose (week 0
+  for the ADHD RS-IV score).
+* **IIV on CL.** Table S1 gives a single "IIV on CL" without saying which term
+  of Eq. 1 it acts on. It is applied to the whole linear CL/F (CLint and CLind
+  together).
+* **IIV on ka and D1.** Estimated "in Phase 1 data only"; the random effects are
+  switched off when `STUDY_PHASE2 = 1`.
+* **Sequential zero-/first-order absorption.** Encoded as a zero-order input of
+  duration D1 into the depot, from which drug is absorbed with rate constant ka
+  (the NONMEM `D1` on the depot compartment). Dose records need `rate = -2`.
+* **Residual error.** Table S1's "additive plus constant coefficient of
+  variation" model has variance `sigma^2 x (F^2 + theta^2)`; this is the
+  combined (variance-sum) error with proportional SD `sqrt(sigma^2)` and
+  additive SD `theta x sqrt(sigma^2)`, one pair per study phase.
+* **T50 random effect.** T50 (placebo) and T50A (dasotraline) carry the same
+  IIV magnitude and standard error in Table S3 and are given one shared random
+  effect.
+* **Time to dropout is not encoded.** It was a semi-parametric Cox proportional
+  hazards model (hazard ratio 1.24 per unit Cav; Cav-by-time interaction
+  -0.0063); its baseline hazard is non-parametric and not reported, so it
+  cannot be simulated from the published information.
+* **Simulated weights.** The Study 201 weight distribution is not reported; the
+  virtual cohort uses the Study 001 mean and SD (72 +/- 13 kg) within 40-130 kg.

@@ -2600,6 +2600,8 @@ navbar:
         href: articles/Hassouneh_2024_dasatinib.html
       - text: "Dasatinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
+      - text: "Dasotraline (Hopkins 2016)"
+        href: articles/Hopkins_2016_dasotraline.html
       - text: "Datopotamab (Hong 2025)"
         href: articles/Hong_2025_datopotamab.html
       - text: "Datopotamab dose interruption (Tang 2026)"
@@ -12751,6 +12753,7 @@ articles:
   - articles/Hong_2026_datopotamab_exposure_response
   - articles/Hood_2021_medi7836
   - articles/Hopkins_2015_leflunomide
+  - articles/Hopkins_2016_dasotraline
   - articles/Hopkins_2017_doxycycline
   - articles/Hopkins_2024_amisulpride
   - articles/Horita_2018_ethambutol
