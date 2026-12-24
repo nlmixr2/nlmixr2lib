@@ -1056,6 +1056,8 @@ navbar:
         href: articles/Mehta_2023_tb_lesion_mpbpk.html
       - text: "Bedaquiline nvp (Svensson 2014)"
         href: articles/Svensson_2014_bedaquiline_arv.html
+      - text: "Bedaquiline rabbit (Bustion 2025)"
+        href: articles/Bustion_2025_diarylquinolines_rabbit.html
       - text: "Bedaquiline rat pbpk (Karakitsios 2025)"
         href: articles/Karakitsios_2025_bedaquiline_lung_pbpk.html
       - text: "BeeVenomPLA2 dog (Chae 2025)"
@@ -9980,6 +9982,10 @@ navbar:
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
       - text: "Tbaj587 (Leding 2026)"
         href: articles/Leding_2026_tbaj587.html
+      - text: "Tbaj587 rabbit (Bustion 2025)"
+        href: articles/Bustion_2025_diarylquinolines_rabbit.html
+      - text: "Tbaj876 rabbit (Bustion 2025)"
+        href: articles/Bustion_2025_diarylquinolines_rabbit.html
       - text: "Tbm mortality (Panjasawatwong 2020)"
         href: articles/Panjasawatwong_2020_antituberculosis_tbm.html
       - text: "Tcdd (Thomaseth 1998)"
@@ -11890,6 +11896,7 @@ articles:
   - articles/Busso_2017_exerciseTraining
   - articles/Bustinduy_2016_praziquantel
   - articles/Bustinduy_2020_praziquantel
+  - articles/Bustion_2025_diarylquinolines_rabbit
   - articles/ButraguenoLaiseca_2022_piperacillin
   - articles/ButraguenoLaiseca_2024_meropenem
   - articles/ButraguenoLaiseca_2025_teicoplanin
