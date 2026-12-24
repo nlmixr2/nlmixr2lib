@@ -21323,7 +21323,7 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
 - **Reference category:** 0 together with `OCT1_ASG2 = 0` (group G0, no active OCT1 allele).
 - **Source aliases:**
   - `OCT` = 1 -- Healy 2025 control-stream dataset column `OCT` (values 0 / 1 / 2 for groups G0 / G1 / G2; Table 2 'OCT1 ... 0 active / 1 active / 2 active'). `OCT1_ASG1 = (OCT == 1)`.
-- **Example models:** `Healy_2025_tramadol.R` (selects the group-specific typical O-desmethyltramadol elimination clearance CLMO, 78.7 L/h/70 kg in G1 versus 57.7 in G0 and 62.2 in G2; Healy 2025 Table 5).
+- **Example models:** `Healy_2025_tramadol.R` (selects the group-specific typical O-desmethyltramadol elimination clearance CLMO, 78.7 L/h/70 kg in G1 versus 57.7 in G0 and 62.2 in G2; Healy 2025 Table 5); `Fukuda_2013_morphine.R` (used only to flag the no-active-allele stratum `oct1_asg0 = 1 - OCT1_ASG1 - OCT1_ASG2`, which carries a 0.83 multiplicative factor on morphine clearance; Fukuda 2013 pools wild-type and heterozygous children so the two indicators themselves carry no separate effect).
 - **Notes:** A composite OCT1 activity grouping (number of active alleles across the loss-of-function *SLC22A1* variants), distinct from the single-SNP `SNP_SLC22A1_RS628031_HOM`, `SNP_SLC22A1_RS683369` and `SNP_SLC22A1_RS2282143` indicators. Two independent indicators are required rather than an active-allele count because the founding source's effect is non-monotonic across the three groups (CLMO 57.7 / 78.7 / 62.2 for 0 / 1 / 2 active alleles). Encoded on the paired-indicator pattern of `CYP2D6_ASG2` / `CYP2D6_ASG3`.
 
 ### OCT1_ASG2 (**canonical for OCT1 (SLC22A1) activity group 2 indicator, two active alleles**)
@@ -21334,7 +21334,7 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
 - **Reference category:** 0 together with `OCT1_ASG1 = 0` (group G0, no active OCT1 allele).
 - **Source aliases:**
   - `OCT` = 2 -- Healy 2025 control-stream dataset column `OCT`. `OCT1_ASG2 = (OCT == 2)`.
-- **Example models:** `Healy_2025_tramadol.R` (group-specific CLMO 62.2 L/h/70 kg; Healy 2025 Table 5).
+- **Example models:** `Healy_2025_tramadol.R` (group-specific CLMO 62.2 L/h/70 kg; Healy 2025 Table 5); `Fukuda_2013_morphine.R` (see `OCT1_ASG1`).
 - **Notes:** See `OCT1_ASG1` for the grouping definition.
 
 ### SNP_ABCG2_RS2231137_HOM (**canonical for ABCG2 (BCRP) 34G>A (rs2231137, V12M) homozygous-variant indicator**)

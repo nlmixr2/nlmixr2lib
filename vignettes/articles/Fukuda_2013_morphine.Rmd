@@ -1,0 +1,281 @@
+---
+title: "Morphine (Fukuda 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Morphine (Fukuda 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Fukuda_2013_morphine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Fukuda_2013_morphine"))$description`
+* Article: <https://doi.org/10.2217/pgs.13.94> (open author manuscript: PMC4116670)
+
+# Population
+
+The model was fitted to 329 morphine plasma concentrations from 146 children
+aged 6-15 years (ASA physical status 1-2) undergoing elective outpatient
+adenotonsillectomy at a single US centre (NCT01140724). Each child received one
+intraoperative intravenous morphine bolus and gave 2-4 samples between 5 and
+45 minutes after it. Table 4 of the paper reports 60 boys and 86 girls; 113
+Caucasian, 28 African-American and 5 other children; and mean body weight
+40.0, 39.9 and 33.1 kg in the three OCT1 genotype groups. By OCT1 genotype,
+85 children were wild-type (OCT1\*1/\*1), 52 heterozygous (OCT1\*1/\*2-\*5)
+and 9 homozygous for loss-of-function alleles (OCT1\*2-\*5/\*2-\*5).
+
+The same information is available programmatically via
+`readModelDb("Fukuda_2013_morphine")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: two compartments, IV bolus | n/a | Methods 'Pharmacokinetic parameter estimate' (ADVAN3 TRANS4) |
+| `lcl` (CL, 70 kg) | log(1.2) L/min | Table 5, final model |
+| `lvc` (V1, 70 kg) | log(3.9) L | Table 5, final model |
+| `lq` (Q, 70 kg) | log(1.6) L/min | Table 5, final model |
+| `lvp` (V2, 70 kg) | log(21.2) L | Table 5, final model |
+| `e_oct1_asg0_cl` | log(0.83) | Table 5 'Factor for OCT1 homozygotes' |
+| `e_wt_cl` (CL and Q) | 0.75, fixed | Table 5 gamma CL, gamma Q; Eq. 2 |
+| `e_wt_vc` (V1 and V2) | 1, fixed | Table 5 gamma V1, gamma V2; Eq. 2 |
+| `etalcl` | 0.173^2 | Table 5 'Omega on CL' = 0.173, read as an SD |
+| `propSd` | 0.2478 | Table 5 'Residual error, Proportional', read as an SD |
+| Final covariate model | n/a | Supplement Table 2, run 10 |
+
+# Virtual cohort
+
+Three genotype arms of 150 children each. Body weight is drawn from a normal
+distribution with the Table 4 mean and SD of each arm, truncated to 18-90 kg.
+Every child receives the 0.2 mg/kg protocol bolus at time 0.
+
+```{r cohort}
+set.seed(2013)
+rxode2::rxSetSeed(2013)
+
+arms <- tibble::tribble(
+  ~genotype,      ~wt_mean, ~wt_sd, ~OCT1_ASG1, ~OCT1_ASG2,
+  "Wild-type",    40.0,     15.1,   0,          1,
+  "Heterozygote", 39.9,     14.5,   1,          0,
+  "Homozygote",   33.1,     8.4,    0,          0
+)
+n_per_arm <- 150L
+
+draw_wt <- function(n, m, s) {
+  pmin(pmax(rnorm(n, m, s), 18), 90)
+}
+
+subjects <- arms |>
+  mutate(arm = seq_len(n())) |>
+  rowwise() |>
+  reframe(
+    id = (arm - 1L) * n_per_arm + seq_len(n_per_arm),
+    genotype = genotype,
+    WT = draw_wt(n_per_arm, wt_mean, wt_sd),
+    OCT1_ASG1 = OCT1_ASG1,
+    OCT1_ASG2 = OCT1_ASG2
+  ) |>
+  mutate(genotype = factor(genotype, levels = arms$genotype))
+stopifnot(!anyDuplicated(subjects$id))
+
+obs_times <- c(0, 1, 2, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240)
+
+doses <- subjects |>
+  mutate(time = 0, evid = 1L, amt = 0.2 * WT, cmt = "central")
+obs <- subjects |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(evid = 0L, amt = 0, cmt = "central")
+events <- bind_rows(doses, obs) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Fukuda_2013_morphine")
+sim <- rxode2::rxSolve(mod, events = events) |>
+  as.data.frame() |>
+  left_join(subjects |> select(id, genotype), by = "id")
+```
+
+# Replicate published figures
+
+## Figure 2 and Table 4: clearance standardised to 70 kg
+
+Figure 2 and Table 4 of the paper show the individual post hoc clearances from
+the final genotype model, standardised to a 70 kg child. The equivalent
+simulated quantity is `cl * (70 / WT)^0.75`.
+
+```{r figure-2}
+cl_ind <- sim |>
+  group_by(id, genotype) |>
+  summarise(cl = first(cl), WT = first(WT), .groups = "drop") |>
+  mutate(cl70 = cl * (70 / WT)^0.75)
+
+ggplot(cl_ind, aes(genotype, cl70)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.15, alpha = 0.3, size = 0.8) +
+  labs(
+    x = "OCT1 genotype", y = "CL standardised to 70 kg (L/min)",
+    caption = "Simulated analogue of Figure 2 of Fukuda 2013."
+  )
+```
+
+```{r table-4}
+published_t4 <- tibble::tibble(
+  genotype = factor(arms$genotype, levels = arms$genotype),
+  pub_mean = c(1.22, 1.26, 1.02),
+  pub_sd = c(0.16, 0.13, 0.09)
+)
+
+t4 <- cl_ind |>
+  group_by(genotype) |>
+  summarise(sim_mean = mean(cl70), sim_sd = sd(cl70), .groups = "drop") |>
+  left_join(published_t4, by = "genotype") |>
+  mutate(pct_diff_mean = 100 * (sim_mean / pub_mean - 1))
+
+t4 |>
+  dplyr::rename(
+    "OCT1 genotype" = genotype,
+    "Simulated mean (L/min)" = sim_mean,
+    "Simulated SD (L/min)" = sim_sd,
+    "Published mean (L/min)" = pub_mean,
+    "Published SD (L/min)" = pub_sd,
+    "Mean difference (%)" = pct_diff_mean
+  ) |>
+  knitr::kable(digits = 3, caption = "Clearance standardised to 70 kg: simulation vs. Table 4 (final genotype model).")
+
+ratio_hom <- median(cl_ind$cl70[cl_ind$genotype == "Homozygote"]) /
+  median(cl_ind$cl70[cl_ind$genotype != "Homozygote"])
+
+stopifnot(
+  # Typical clearance and the 0.83 genotype factor: a transcription error in
+  # either moves the group means by far more than these bounds.
+  all(abs(t4$pct_diff_mean) < 10),
+  abs(ratio_hom / 0.83 - 1) < 0.08
+)
+```
+
+The simulated means agree with Table 4. The simulated SDs (about 0.2 L/min)
+are larger than the published SDs of the post hoc estimates, as expected:
+with 2-4 samples per child the post hoc estimates shrink towards the typical
+value. Reading Table 5's 0.173 as a variance instead would give simulated SDs
+of about 0.5 L/min, far wider than the published estimates.
+
+## Concentration-time profiles
+
+```{r profiles}
+sim_plot <- sim[sim$time != 0, ]
+sim_plot |>
+  group_by(time, genotype) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  annotate("rect", xmin = 5, xmax = 45, ymin = 0, ymax = Inf, alpha = 0.08) +
+  facet_wrap(~genotype) +
+  scale_y_log10() +
+  labs(
+    x = "Time after bolus (min)", y = "Morphine Cc (ng/mL)",
+    caption = "Median and 90% interval (no residual error). Shaded band: the paper's 5-45 min sampling window."
+  )
+```
+
+# PKNCA validation
+
+The paper reports no NCA values, so PKNCA is used here as an internal
+consistency check: for a linear model, AUC0-inf equals dose / CL for every
+subject.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, genotype)
+
+dose_df <- doses |>
+  select(id, time, amt, genotype)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | genotype + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | genotype + id, route = "intravascular")
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tbl <- as.data.frame(nca_res$result)
+nca_tbl |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  group_by(genotype, PPTESTCD) |>
+  summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::rename(
+    "OCT1 genotype" = genotype,
+    "Cmax (ng/mL)" = cmax,
+    "AUC0-inf (ng*min/mL)" = aucinf.obs,
+    "Half-life (min)" = half.life
+  ) |>
+  knitr::kable(digits = 1, caption = "Median simulated NCA parameters by OCT1 genotype.")
+
+auc_chk <- nca_tbl |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(id, auc = PPORRES) |>
+  left_join(
+    cl_ind |> select(id, cl) |> left_join(dose_df |> select(id, amt), by = "id"),
+    by = "id"
+  ) |>
+  mutate(
+    auc_exact = 1000 * amt / cl,
+    pct_diff = 100 * (auc / auc_exact - 1)
+  )
+
+stopifnot(
+  # Same drawn parameters on both sides, so the gap is only trapezoidal and
+  # extrapolation error on the sampling grid.
+  abs(median(auc_chk$pct_diff)) < 5,
+  quantile(abs(auc_chk$pct_diff), 0.9) < 10
+)
+```
+
+# Assumptions and deviations
+
+- **Variance or SD.** Table 5 does not say whether 'Omega on CL' (0.173) and
+  the proportional residual error (0.2478) are variances or standard
+  deviations. The maintainers read both as SDs. With an SD of 0.173 on the
+  log scale, the Table 4 spread of post hoc clearances (SD/mean 0.09-0.13)
+  implies about 25-30% eta-shrinkage, in line with the paper's rule of
+  rejecting models with more than 30% shrinkage. A variance of 0.173 (SD 0.42)
+  would imply about 70% shrinkage. The residual error is read on the same
+  scale as the omega in the same table (24.8% proportional).
+- **Short sampling window.** Samples were taken only up to 45 minutes after the
+  bolus, so the peripheral volume and terminal half-life describe the early
+  distribution phase only (Discussion). Simulated half-lives of tens of
+  minutes reflect this and should not be extrapolated to the terminal phase.
+- **OCT1 covariate encoding.** The paper pools wild-type and heterozygous
+  children and applies the 0.83 factor to homozygotes for defective alleles.
+  The model uses the existing `OCT1_ASG1` / `OCT1_ASG2` indicators; the factor
+  applies when both are 0 (no active allele).
+- **Virtual cohort.** Weights are drawn per arm from the Table 4 mean and SD,
+  truncated to 18-90 kg. All children receive the 0.2 mg/kg protocol bolus;
+  the 0.1 mg/kg bolus given to children with obstructive sleep apnea does not
+  affect the clearance comparisons, which are dose-independent.
+- **Race.** A race effect on CL was tested but not retained once OCT1
+  genotype was included (Supplement Table 2), so race is not a model
+  covariate.
+- No erratum or correction notice was found for this article as of
+  2026-12-24.

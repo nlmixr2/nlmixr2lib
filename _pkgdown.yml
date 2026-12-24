@@ -6692,6 +6692,8 @@ navbar:
         href: articles/Elkomy_2015_morphine.html
       - text: "Morphine (Franken 2015)"
         href: articles/Franken_2015_morphine.html
+      - text: "Morphine (Fukuda 2013)"
+        href: articles/Fukuda_2013_morphine.html
       - text: "Morphine (Oosten 2017)"
         href: articles/Oosten_2017_morphine.html
       - text: "Morphine (Pierre 2017)"
@@ -12460,6 +12462,7 @@ articles:
   - articles/Fujita_2026_influenza
   - articles/Fukae_2024_valemetostat_exposure_response
   - articles/Fukaya_2023_glucarpidase
+  - articles/Fukuda_2013_morphine
   - articles/Fukumoto_2023_meropenem
   - articles/Fukushima_2022_soybeanOilLipidEmulsion
   - articles/Fung_2008_butanediol_rat
