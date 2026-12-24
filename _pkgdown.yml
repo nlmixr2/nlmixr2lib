@@ -3374,6 +3374,8 @@ navbar:
         href: articles/Hempel_2003_daunorubicin_liposomal.html
       - text: "Dcds5017a cyno (Lu 2015)"
         href: articles/Lu_2015_dcds5017a_cyno.html
+      - text: "Ddt (Ritter 2009)"
+        href: articles/Ritter_2009_ddt.html
       - text: "Decitabine (Han 2015)"
         href: articles/Han_2015_decitabine.html
       - text: "Deferasirox (Galeotti 2021)"
@@ -17362,6 +17364,7 @@ articles:
   - articles/Riglet_2020_mycophenolic_acid
   - articles/Riley_2026_amantadine_horse
   - articles/Rini_2013_axitinib
+  - articles/Ritter_2009_ddt
   - articles/Rizk_2018_relebactam
   - articles/Robarge_2017_efavirenz
   - articles/Robatel_2003_meropenem
