@@ -3979,21 +3979,38 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Hien_2017_cipargamin.R` (founding example; `kgrow` fixed at ln(10)/48 = 0.0479 /h for the 10-fold per 48-h cycle Plasmodium falciparum multiplication rate), the `Ernest_2023_*_mouse.R` family (Mycobacterium tuberculosis growth in mouse lung, stratified by time after infection as `lkgrow_early` / `lkgrow_late`, with the immune inhibition terms [[kgrow_time_max]] and [[kgrow_bacteria_max]]).
 - **Notes:** Mechanistically distinct from `p` (generic proliferation / growth-rate constant, TGI-family) in that `kgrow` is specifically a life-cycle-anchored multiplication rate constrained by an independently-known cycle time and per-cycle amplification factor -- typically fixed rather than estimated. Also distinct from `kin` / `ksyn` (zero-order production rates into a turnover pool) because `kgrow` is a first-order growth rate proportional to the state itself.
 
-### kgrow_time_max, lkgrow_t50, kgrow_time_hill (**canonical sigmoidal-in-time inhibition of a growth rate**)
+### bwmax (**canonical mature (asymptotic adult) body weight of a growth curve**)
 - **Type:** paper-named-param
-- **Role:** The three parameters of a growth rate that is inhibited by a sigmoidal function of time, `kgrow * (1 - kgrow_time_max * t^kgrow_time_hill / (kgrow_t50^kgrow_time_hill + t^kgrow_time_hill))`. `kgrow_time_max` is the maximal fractional inhibition (unitless, between 0 and 1), `kgrow_t50` the time at half of it (the model's time unit, or the unit named in the label when the model converts) and `kgrow_time_hill` the steepness. Founding use: the adaptive-immune control of Mycobacterium tuberculosis growth in mouse lung, which rises with time since aerosol infection (Ernest 2023 supplement Eq. S1, Table S2 'KT (%)', 'T50 (day)', 'gammaT').
+- **Role:** Upper asymptote of a body-weight-versus-age growth curve: the adult weight the curve approaches as age goes to infinity (kg). Inside `model()` the bare name is `bwmax`; the log-transformed `lbwmax` form is used in `ini()` because the weight is strictly positive. Sex-stratified fits take the stratum suffix (`lbwmax_male`, `lbwmax_female`).
 - **Source aliases:**
-  - `KT`, `T50`, `gammaT` -- Ernest 2023 supplement Eq. S1 and Table S2 (KT printed in percent).
-- **Example models:** the `Ernest_2023_*_mouse.R` family (founding examples; for isoniazid `kgrow_time_max` = 0.66319, `kgrow_t50` = 19.33 day, `kgrow_time_hill` = 5.3599, all fixed from the untreated-control fit).
-- **Notes:** Ratified by the maintainers 2026-12-10. Joins the sigmoidal-in-time family [[cl_time_max]] / [[cl_t50]] / [[cl_time_hill]] (and `ec50_time_*`, `kin_t50`) on the `kgrow` stem, with the same token roles: `time_max` the magnitude, `t50` the half-time (no `time` infix because `t50` already denotes a time), `time_hill` the steepness. The clock is the one the paper's equation uses -- time since infection in the founding model, not time since the first dose. Bare in `ini()` except `lkgrow_t50`, which is a strictly positive time.
+  - `A` -- Inauen 2025 notation for the upper asymptote of the unified Richards curve.
+  - `WMAX` -- Guk 2017 notation for the maximum of the sigmoid (Hill) component of its body-weight model.
+- **Example models:** `Inauen_2025_richardsGrowth_beefCattle.R` (founding example; `A` = 710.1 kg) and the other 26 `Inauen_2025_<curve>Growth_<stratum>.R` files, `Guk_2017_bodyWeight.R` (`lbwmax_male` / `lbwmax_female`, sex-stratified maximum of the sigmoid component in Korean children; the full model multiplies it by a logistic term, so there it is not the adult weight on its own).
+- **Notes:** A growth-curve parameter of a system-physiology layer, not a drug parameter. Distinct from `emax` and the `<x>max` capacity names, which bound a drug effect or a saturable flux. When a curve is fitted to data that stop before maturity, the value is an extrapolation; say so in the model's `population$notes`.
 
-### kgrow_bacteria_max, lkgrow_bacteria50, kgrow_bacteria_hill (**canonical bacterial-number-dependent inhibition of a growth rate**)
+### bw0 (**canonical body weight at age 0 of a growth curve**)
 - **Type:** paper-named-param
-- **Role:** The three parameters of a growth rate inhibited by a sigmoidal function of the bacterial number itself, `kgrow * (1 - kgrow_bacteria_max * bacteria^kgrow_bacteria_hill / (kgrow_bacteria50^kgrow_bacteria_hill + bacteria^kgrow_bacteria_hill))`. `kgrow_bacteria_max` is the maximal fractional inhibition (unitless), `kgrow_bacteria50` the bacterial number at half of it (the units of the `bacteria` state, CFU in the founding model) and `kgrow_bacteria_hill` the steepness. Founding use: the bacterial-load-dependent adaptive-immune control of Mycobacterium tuberculosis growth in mouse lung (Ernest 2023 supplement Eq. S1, Table S2 'KB (%)', 'B50 (log10 CFU)', 'gammaB').
+- **Role:** Value of a body-weight-versus-age growth curve at age 0, i.e. the birth or hatch weight (kg). Kept on the linear scale in `ini()`: a fitted growth curve may return a non-positive intercept, which a log-scale parameter cannot represent.
 - **Source aliases:**
-  - `KB`, `B50`, `gammaB` -- Ernest 2023 supplement Eq. S1 and Table S2 (KB printed in percent, B50 printed in log10 CFU; the Hill term acts on the linear count, so `lkgrow_bacteria50 = log(10^B50)`).
-- **Example models:** the `Ernest_2023_*_mouse.R` family (founding examples; for isoniazid `kgrow_bacteria_max` = 0.24174, `kgrow_bacteria50` = 10^7.0512 CFU, `kgrow_bacteria_hill` = 2.1939, all fixed).
-- **Notes:** Ratified by the maintainers 2026-12-10. The driver token is the registered state name `bacteria`, so the trio reads as the bacterial-number counterpart of [[kgrow_time_max]]; `bact` was declined as an abbreviation of a registered name. A model whose driving pool has another registered name takes that name as the token. `lkgrow_bacteria50` is log-transformed because it is a strictly positive count; the maximum and the Hill coefficient are carried bare.
+  - `W0` -- Inauen 2025 notation.
+- **Example models:** `Inauen_2025_richardsGrowth_beefCattle.R` (founding example; `W0` = 38.5 kg) and the other 26 `Inauen_2025_<curve>Growth_<stratum>.R` files; `Inauen_2025_monomolecularGrowth_layingHen.R` carries the negative estimate `W0` = -0.67 kg that fixes the linear scale.
+- **Notes:** Bare, linear-scale name for the same reason the register keeps a bare `emax` for signed estimates. Distinct from a baseline covariate column such as `WT`: `bw0` is an estimated curve parameter, not a measured property of the subject.
+
+### ku (**canonical maximal relative growth rate of a Richards-family growth curve**)
+- **Type:** paper-named-param
+- **Role:** Maximal growth rate of a unified-Richards-family growth curve relative to its upper asymptote (1 / time): the slope of the curve at its inflection point divided by `bwmax`, so the maximal absolute growth rate is `ku * bwmax`. Inside `model()` the bare name is `ku`; the log-transformed `lku` form is used in `ini()` because the rate is strictly positive.
+- **Source aliases:**
+  - `kU` -- Inauen 2025 notation (the unified-Richards parameterisation of Tjorve and Tjorve 2017).
+- **Example models:** `Inauen_2025_richardsGrowth_beefCattle.R` (founding example; `kU` = 0.0014 1/day) and the other 26 `Inauen_2025_<curve>Growth_<stratum>.R` files.
+- **Notes:** Equal to the first-order rate constant of the curve only in the Monomolecular case (`dshape` = 0); in the other members it is a relative growth rate at the inflection point, which is why it is not filed under `kgrow` (a life-cycle-anchored multiplication rate) or `p` (a TGI proliferation constant). The Guk 2017 body-weight model uses `lkgrow` for its own rate constant and is not an example of this entry.
+
+### dshape (**canonical shape parameter of a unified-Richards growth curve**)
+- **Type:** paper-named-param
+- **Role:** Shape parameter `d` of the unified Richards growth curve (unitless, `d >= 0`). It sets the relative height of the inflection point: `d` = 0 gives the Monomolecular curve, 2/3 the Von Bertalanffy, 3/4 the West, and `d` -> 1 the Gompertz. Bare and linear-scale in `ini()`, since 0 is a valid value.
+- **Source aliases:**
+  - `d` -- Inauen 2025 notation.
+- **Example models:** `Inauen_2025_richardsGrowth_beefCattle.R` (founding example; `d` = 0.69) and the other four `Inauen_2025_richardsGrowth_<stratum>.R` files. The named special cases (`westGrowth`, `vonBertalanffyGrowth`, `monomolecularGrowth`, `gompertzGrowth`) fix `d` inside their closed forms and carry no `dshape`.
+- **Notes:** Distinct from `lhill` (sigmoid Emax exponent) and from `lgamma` (Friberg feedback and TGI growth exponents): `d` is the exponent of the curve itself, not of a drug-effect term. The `shape` suffix avoids the bare `d`, which would read as a duration.
 
 ### kge (**canonical Stein bi-exponential growth-rate constant**)
 - **Type:** paper-named-param

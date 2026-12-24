@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Singh 2026 eravacycline Monte Carlo PK prior, hollow-fiber and static exposure-response ([doi:10.1128/spectrum.03432-25](https://doi.org/10.1128/spectrum.03432-25)) -- adults with Mycobacterium abscessus pulmonary disease (virtual) and in vitro M. abscessus hollow fiber and static studies.
+- Add Inauen 2025 livestock body-weight growth curves for PBTK ([doi:10.1186/s12917-025-04982-8](https://doi.org/10.1186/s12917-025-04982-8)) -- Richards, West, Von Bertalanffy, Monomolecular and Gompertz pooled fits in beef cattle, dairy cattle, laying hens, broiler chickens and sheep.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
