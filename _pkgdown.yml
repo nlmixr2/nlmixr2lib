@@ -3834,6 +3834,8 @@ navbar:
         href: articles/Gisleskog_1999_dutasteride.html
       - text: "Dutogliptin (Marier 2014)"
         href: articles/Marier_2014_dutogliptin.html
+      - text: "Dybutrol cyno (Guenther 2025)"
+        href: articles/Guenther_2025_gadolinium_contrast_agents.html
       - text: "Dyp688 cyno (Khera 2024)"
         href: articles/Khera_2024_dyp688.html
       - text: "Dyp688 fcrnmut mouse (Khera 2024)"
@@ -5150,10 +5152,8 @@ navbar:
         href: articles/Silvola_2025_gabapentin.html
       - text: "Gabapentin mpr (Silvola 2025)"
         href: articles/Silvola_2025_gabapentin.html
-      - text: "Gadoquatrane (Hofmann 2024)"
-        href: articles/Hofmann_2024_gadoquatrane.html
-      - text: "Gadoquatrane QTcF (Hofmann 2024)"
-        href: articles/Hofmann_2024_gadoquatrane.html
+      - text: "Gadoquatrane cyno (Guenther 2025)"
+        href: articles/Guenther_2025_gadolinium_contrast_agents.html
       - text: "Gadoxetate rat pbpk (Melillo 2023)"
         href: articles/Melillo_2023_gadoxetate_rat_pbpk.html
       - text: "Gadoxetate rat pbpk (Scotcher 2021)"
@@ -11760,12 +11760,8 @@ navbar:
         href: articles/TarnokiZach_2023_tb501.html
       - text: "Tbaj587 (Leding 2026)"
         href: articles/Leding_2026_tbaj587.html
-      - text: "Tbi223 combination (Strydom 2024)"
-        href: articles/Strydom_2024_tbi223_linezolid_tuberculosis.html
-      - text: "Tbi223 monotherapy (Strydom 2024)"
-        href: articles/Strydom_2024_tbi223_linezolid_tuberculosis.html
-      - text: "Tbi223 mouse dog (Strydom 2024)"
-        href: articles/Strydom_2024_tbi223_linezolid_tuberculosis.html
+      - text: "Tbdota cyno (Guenther 2025)"
+        href: articles/Guenther_2025_gadolinium_contrast_agents.html
       - text: "Tbm mortality (Panjasawatwong 2020)"
         href: articles/Panjasawatwong_2020_antituberculosis_tbm.html
       - text: "Tcdd (Thomaseth 1998)"
@@ -14921,7 +14917,7 @@ articles:
   - articles/Gu_2025_rivaroxaban
   - articles/Guan_2020_oxitriptan
   - articles/Guan_2021_yimitasvir
-  - articles/Gueorguieva_2025_donanemab
+  - articles/Guenther_2025_gadolinium_contrast_agents
   - articles/Guiastrennec_2016_gastric_emptying
   - articles/Guiastrennec_2018_bile_acids
   - articles/Guidi_2019_artesunate_mefloquine
