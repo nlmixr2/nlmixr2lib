@@ -8626,6 +8626,16 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Zhu_2023_sn38_organoid.R` (96 h static SN-38 exposure of colorectal-cancer PDTOs; cell viability read as the treated-to-vehicle-control organoid volume ratio).
 - **Notes:** Specific scope because the value is bound to SN-38 and to the in-vitro organoid assay design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family; `SN38` matches the registered metabolite suffix `sn38` used for the paired compartment and parameter names.
 
+### CONC_PB28_UM (**canonical for static in-vitro PB28 concentration driving a SARS-CoV-2 viral-inhibition or cell-viability PD model**)
+- **Description:** Static (time-invariant) PB28 concentration in the cell-culture medium of an in-vitro SARS-CoV-2 infection or cell-viability experiment, supplied as an exogenous covariate that drives antiviral inhibition of virus release or cytotoxicity. PB28 is a high-affinity sigma-1 receptor antagonist repurposed as a candidate antiviral. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+- **Units:** uM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the Hill inhibition term `emax * C^hill / (IC50^hill + C^hill)` of the viral-dynamics model and the sigmoidal concentration-response terms of the end-point viral-load and cell-viability models; set to 0 for the untreated control. Reference values observed: Lisowski 2026 tested 0, 0.01, 0.1, 0.2, 0.5, 2, 5 and 10 uM.
+- **Source aliases:** none -- Lisowski 2026 writes `C` in Equations (6), (11) and (13); the model column is the canonical `CONC_PB28_UM`.
+- **Example models:** `Lisowski_2026_PB28_viraldynamics.R` (stage-structured SARS-CoV-2 viral dynamics with Hill inhibition of virus release), `Lisowski_2026_PB28_inhibition.R` (end-point viral-load concentration-response, Equation 11) and `Lisowski_2026_PB28_viability.R` (A549-ACE2 cell-viability concentration-response, Equation 13).
+- **Notes:** Specific scope because the value is bound to PB28 and to the in-vitro A549-ACE2 assay design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (uM siblings `CONC_BAI_UM`, `CONC_OXA_UM`, `CONC_SN38_UM`); the unit suffix is load-bearing because sibling entries such as `CONC_RIFAMPICIN_MGL` are reported in mg/L. PB28 is the compound's only published name, so no INN expansion applies.
+
 ### CONC_FOY251_NM (**canonical for static in-vitro FOY-251 concentration driving a TMPRSS2 covalent-inhibition PD model**)
 - **Description:** Applied (time-invariant during incubation) FOY-251 concentration in the well of an in-vitro TMPRSS2-inhibition / SARS-CoV-2 viral-entry assay, supplied as an exogenous covariate that drives the reversible covalent inhibition of TMPRSS2. FOY-251 is the active metabolite of camostat mesylate. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
 - **Units:** nM

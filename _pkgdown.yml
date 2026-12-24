@@ -7472,6 +7472,12 @@ navbar:
         href: articles/Takeuchi_2023_ozoralizumab.html
       - text: "PAmAb (Cao 2013)"
         href: articles/Cao_2013_PAmAb.html
+      - text: "PB28 inhibition (Lisowski 2026)"
+        href: articles/Lisowski_2026_PB28.html
+      - text: "PB28 viability (Lisowski 2026)"
+        href: articles/Lisowski_2026_PB28.html
+      - text: "PB28 viraldynamics (Lisowski 2026)"
+        href: articles/Lisowski_2026_PB28.html
       - text: "PCoumaricAcid rat (Chen 2024)"
         href: articles/Chen_2024_guhongInjection.html
       - text: "PF 06939999 (Guo 2022)"
@@ -13390,6 +13396,7 @@ articles:
   - articles/Ling_2025_ropivacaine
   - articles/Lioger_2017_rituximab
   - articles/LiricRajlic_2024_mRNA6231
+  - articles/Lisowski_2026_PB28
   - articles/Litjens_2023_linezolid_tuberculous_meningitis
   - articles/Liu_2014_ironOxideNanoparticle
   - articles/Liu_2018_pneumocystis_qsp

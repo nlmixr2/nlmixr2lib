@@ -1,0 +1,333 @@
+---
+title: "PB28 SARS-CoV-2 inhibition (Lisowski 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PB28 SARS-CoV-2 inhibition (Lisowski 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Lisowski et al. (2026) combined in-vitro experiments with mechanistic modeling
+to quantify the antiviral efficacy of PB28 -- a high-affinity sigma-1 receptor
+antagonist -- against SARS-CoV-2 infection in A549-ACE2 cells. The paper
+develops three independent models, each packaged here as a separate model file
+and all sharing the applied PB28 concentration covariate `CONC_PB28_UM`:
+
+* `Lisowski_2026_PB28_viraldynamics` -- a stage-structured viral dynamics ODE
+  model with a Hill-type inhibition of virus production (Equations 1-7,
+  Table 2).
+* `Lisowski_2026_PB28_inhibition` -- a static four-parameter Hill
+  concentration-response of end-point viral load at 73 h (Equation 11,
+  Table 3).
+* `Lisowski_2026_PB28_viability` -- a static three-parameter Hill
+  concentration-response of A549-ACE2 cell viability (Equation 13, Table 1).
+
+* Citation: `r rxode2::rxode(readModelDb("Lisowski_2026_PB28_viraldynamics"))$reference`
+* Article: <https://doi.org/10.1007/s11538-026-01642-2>
+* Authors' Python/MCMC code: <https://github.com/VBernhauer/PB28-inhibition-SARS-CoV-2-model--Supplementary-Code>
+
+```{r load-models}
+mod_vd <- rxode2::rxode(readModelDb("Lisowski_2026_PB28_viraldynamics"))
+mod_inh <- rxode2::rxode(readModelDb("Lisowski_2026_PB28_inhibition"))
+mod_via <- rxode2::rxode(readModelDb("Lisowski_2026_PB28_viability"))
+```
+
+# Population
+
+All three models were fit to in-vitro experiments in A549 cells stably
+expressing ACE2 (A549-ACE2), infected with SARS-CoV-2
+(BetaCoV/France/IDF0372/2020) at a multiplicity of infection of 0.1 PFU per
+cell. End-point infections were performed in 96-well plates with viral load read
+at 73 h post-infection across PB28 at 0, 0.01, 0.1, 0.2, 0.5, 2 and 10 uM;
+time-resolved infections were performed in 6-well plates with viral load read at
+17, 25, 49, 73 and 97 h at PB28 0, 0.5 and 5 uM (Materials and Methods). Viral
+load was measured by RT-qPCR of the N gene and expressed as plaque-forming-unit
+equivalents per mL (PFUe/mL). Cell viability was measured separately with Alamar
+blue 48 h after PB28 treatment, normalized to untreated (100%) and
+ethanol-lysed (0%) controls. Parameters were estimated with the emcee MCMC
+sampler; the packaged values are the reported maximum-likelihood estimates.
+
+The study-design metadata is available programmatically, e.g.
+`readModelDb("Lisowski_2026_PB28_viraldynamics")()$population`.
+
+# Source trace
+
+Viral dynamics model (`Lisowski_2026_PB28_viraldynamics`), joint
+"End-point & time-resolved" column of Table 2:
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lbeta` (beta)       | 2.85e-7 mL/(PFUe*h) | Table 2 |
+| `ltauL` (tauL)       | 11.96 h    | Table 2 |
+| `ltauI` (tauI)       | 4.50 h     | Table 2 |
+| `nlat` (nL, fixed)   | 4          | Table 2 |
+| `lp_virus` (p)       | 3.09e5 PFUe/(h*mL) | Table 2 |
+| `lomega0` (omega0)   | 0.62       | Table 2 |
+| `emax` (fixed)       | 1          | Table 2 |
+| `lic50` (IC50,eps)   | 0.257 uM   | Table 2 |
+| `hill` (N_eps)       | 0.86       | Table 2 |
+| `omega_t` (fixed)    | 1 h        | Methods (washing rate) |
+| `omega_d` (fixed)    | 0.05 h     | Methods (washing rate) |
+| `d/dt(target ... virus)` | n/a    | Equations 1-5 |
+| `eff` (Hill)         | n/a        | Equation 6 |
+| `wash` (Gaussian)    | n/a        | Equation 7 |
+| V0 (96-well / 6-well)| 8,000 / 16,000 PFUe/mL | Methods |
+
+End-point inhibition model (`Lisowski_2026_PB28_inhibition`), Table 3:
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvbot` (Vmin)       | 6.68e3 PFUe/mL | Table 3 |
+| `lvtop` (Vmax)       | 6.61e5 PFUe/mL | Table 3 |
+| `lic50` (IC50)       | 0.151 uM   | Table 3 |
+| `hill` (N)           | 1.41       | Table 3 |
+| concentration-response | n/a      | Equation 11 |
+
+Cell-viability model (`Lisowski_2026_PB28_viability`), Table 1:
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `amin` (Amin, fixed) | 0 %        | Table 1 |
+| `lamax` (Amax)       | 109.25 %   | Table 1 |
+| `lcc50` (CC50)       | 11.305 uM  | Table 1 |
+| `hill` (NA)          | 10.73      | Table 1 |
+| concentration-response | n/a      | Equation 13 |
+
+# Viral dynamics: reproducing Figure 3
+
+The viral dynamics model is deterministic (typical-value, no between-subject
+variability and no residual error). The initial viral inoculum is supplied as a
+bolus into the `virus` compartment (8,000 PFUe/mL for 96-well end-point
+infections, 16,000 PFUe/mL for 6-well time-resolved infections) and the applied
+PB28 concentration is the static covariate `CONC_PB28_UM`. Because the one-time
+medium wash (Equation 7) is a narrow Gaussian centered at 1 h (width 0.05 h), the
+observation grid is densified around 1 h and the solver tolerances are tightened
+so the wash is resolved.
+
+```{r vd-sim}
+obs_times <- sort(unique(c(seq(0, 97, by = 0.5), seq(0.6, 1.4, by = 0.01))))
+
+# One arm = one subject: a dose row (viral inoculum) plus observation rows,
+# carrying the static PB28 concentration and labels as columns.
+make_arm <- function(id, V0, conc, plate) {
+  dose <- data.frame(
+    id = id, time = 0, amt = V0, cmt = "virus", evid = 1L,
+    CONC_PB28_UM = conc, plate = plate, conc_lbl = conc
+  )
+  obs <- data.frame(
+    id = id, time = obs_times, amt = NA_real_, cmt = "virus", evid = 0L,
+    CONC_PB28_UM = conc, plate = plate, conc_lbl = conc
+  )
+  dplyr::bind_rows(dose, obs)
+}
+
+arms <- dplyr::bind_rows(
+  # 96-well end-point infections (V0 = 8,000 PFUe/mL)
+  make_arm(1L, 8000, 0.01, "96-well (end-point)"),
+  make_arm(2L, 8000, 0.10, "96-well (end-point)"),
+  make_arm(3L, 8000, 0.20, "96-well (end-point)"),
+  make_arm(4L, 8000, 0.50, "96-well (end-point)"),
+  make_arm(5L, 8000, 2.00, "96-well (end-point)"),
+  make_arm(6L, 8000, 10.0, "96-well (end-point)"),
+  # 6-well time-resolved infections (V0 = 16,000 PFUe/mL)
+  make_arm(7L, 16000, 0.00, "6-well (time-resolved)"),
+  make_arm(8L, 16000, 0.50, "6-well (time-resolved)"),
+  make_arm(9L, 16000, 5.00, "6-well (time-resolved)")
+)
+
+sim_vd <- rxode2::rxSolve(
+  mod_vd, arms,
+  keep = c("CONC_PB28_UM", "plate", "conc_lbl"),
+  atol = 1e-10, rtol = 1e-8, maxsteps = 100000L
+) |>
+  as.data.frame()
+```
+
+```{r vd-fig3, fig.height = 6}
+# Replicates Figure 3 of Lisowski 2026: log10 viral load over time for each PB28
+# arm, 96-well end-point (panels A-F) and 6-well time-resolved (panels G-I).
+ggplot(sim_vd, aes(time, log10_viral_load, colour = factor(conc_lbl))) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~plate) +
+  labs(
+    x = "Time (hours post-infection)",
+    y = expression(Viral ~ load ~ (log[10] ~ PFU[e] / mL)),
+    colour = "PB28 (uM)",
+    title = "Figure 3 - SARS-CoV-2 viral dynamics under PB28",
+    caption = "Replicates Figure 3 of Lisowski 2026 (joint maximum-likelihood fit, Table 2)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+```{r vd-checks}
+v_at <- function(id_, t_) {
+  d <- sim_vd[sim_vd$id == id_ & sim_vd$evid == 0, ]
+  d$log10_viral_load[which.min(abs(d$time - t_))]
+}
+# Structural checks against the Figure 3 panels. These are deterministic
+# typical-value solves (no random cohort), so exact bounds are appropriate.
+stopifnot(
+  # 96-well untreated-like (0.01 uM) reaches ~6 log10 by 73 h (panel A).
+  abs(v_at(1L, 73) - 6.0) < 0.2,
+  # 96-well 10 uM is suppressed to ~4 log10 at 73 h (panel F).
+  abs(v_at(6L, 73) - 3.96) < 0.2,
+  # Monotone concentration-dependent suppression of the 73 h viral load.
+  v_at(1L, 73) > v_at(2L, 73),
+  v_at(2L, 73) > v_at(4L, 73),
+  v_at(4L, 73) > v_at(5L, 73),
+  v_at(5L, 73) > v_at(6L, 73),
+  # 6-well control plateaus near 6.1 log10 at 97 h (panel G).
+  abs(v_at(7L, 97) - 6.1) < 0.2,
+  # 6-well 5 uM stays near 4.6 log10 at 97 h (panel I).
+  abs(v_at(9L, 97) - 4.6) < 0.3
+)
+```
+
+# End-point viral load: reproducing Figure 1A and Table 3
+
+```{r inh-sim}
+conc_grid <- sort(unique(c(0, 0.151, 10, 10^seq(-3, 1.2, length.out = 120))))
+ev_inh <- data.frame(
+  id = seq_along(conc_grid), time = 0, evid = 0L,
+  CONC_PB28_UM = conc_grid
+)
+sim_inh <- rxode2::rxSolve(mod_inh, ev_inh, keep = "CONC_PB28_UM") |>
+  as.data.frame()
+```
+
+```{r inh-fig1a}
+# Replicates Figure 1A of Lisowski 2026: end-point (73 h) viral load versus PB28
+# concentration (sigmoidal Hill fit, Equation 11 / Table 3).
+plot_inh <- sim_inh[sim_inh$CONC_PB28_UM > 0, ]
+ggplot(plot_inh, aes(CONC_PB28_UM, log10_viral_load)) +
+  geom_line(linewidth = 0.8, colour = "#2e7d32") +
+  geom_vline(xintercept = 0.151, linetype = "dashed") +
+  scale_x_log10() +
+  labs(
+    x = "PB28 (uM)", y = expression(Viral ~ load ~ (log[10] ~ PFU[e] / mL)),
+    title = "Figure 1A - end-point viral load vs PB28",
+    caption = "Dashed line: IC50 = 0.151 uM (Table 3). Replicates Figure 1A of Lisowski 2026."
+  )
+```
+
+```{r inh-checks}
+v_of <- function(c_) sim_inh$viral_load[which.min(abs(sim_inh$CONC_PB28_UM - c_))]
+vmin <- 6.68e3
+vmax <- 6.61e5
+stopifnot(
+  # Untreated control returns the upper plateau Vmax.
+  abs(v_of(0) - vmax) / vmax < 1e-6,
+  # The curve passes through the geometric midpoint at IC50 = 0.151 uM.
+  abs(v_of(0.151) - (vmin + vmax) / 2) / ((vmin + vmax) / 2) < 0.02,
+  # High PB28 approaches the lower plateau Vmin.
+  v_of(10) < 2 * vmin
+)
+```
+
+# Cell viability: reproducing Figure 2 and Table 1
+
+```{r via-sim}
+conc_grid2 <- sort(unique(c(0, 5, 11.305, 50, 10^seq(-2, 1.9, length.out = 120))))
+ev_via <- data.frame(
+  id = seq_along(conc_grid2), time = 0, evid = 0L,
+  CONC_PB28_UM = conc_grid2
+)
+sim_via <- rxode2::rxSolve(mod_via, ev_via, keep = "CONC_PB28_UM") |>
+  as.data.frame()
+```
+
+```{r via-fig2}
+# Replicates Figure 2 of Lisowski 2026: relative A549-ACE2 cell viability versus
+# PB28 concentration (sigmoidal Hill fit, Equation 13 / Table 1).
+plot_via <- sim_via[sim_via$CONC_PB28_UM > 0, ]
+ggplot(plot_via, aes(CONC_PB28_UM, viability)) +
+  geom_line(linewidth = 0.8, colour = "#1565c0") +
+  geom_vline(xintercept = 11.305, linetype = "dashed") +
+  scale_x_log10() +
+  labs(
+    x = "PB28 (uM)", y = "Relative viability (%)",
+    title = "Figure 2 - A549-ACE2 viability vs PB28",
+    caption = "Dashed line: CC50 = 11.305 uM (Table 1). Replicates Figure 2 of Lisowski 2026."
+  )
+```
+
+```{r via-checks}
+a_of <- function(c_) sim_via$viability[which.min(abs(sim_via$CONC_PB28_UM - c_))]
+amax <- 109.25
+stopifnot(
+  # Untreated control returns the upper plateau Amax.
+  abs(a_of(0) - amax) / amax < 1e-6,
+  # Half-maximal viability at CC50 = 11.305 uM.
+  abs(a_of(11.305) - amax / 2) / (amax / 2) < 0.02,
+  # At or above control up to 5 uM (steep Hill, CC50 above the antiviral
+  # test range), consistent with the paper assuming PB28 does not affect
+  # viability in that range.
+  a_of(5) > 0.95 * amax,
+  # Monotone decline into deep suppression well above CC50.
+  a_of(0) > a_of(11.305), a_of(11.305) > a_of(50),
+  a_of(50) < 0.05 * amax
+)
+```
+
+# Dynamic versus end-point IC50
+
+A central observation of the paper is that the inhibition IC50 estimated from the
+time-resolved viral dynamics model (IC50,eps = 0.257 uM, Table 2) is roughly
+twofold higher than the IC50 from the static end-point concentration-response
+(IC50 = 0.151 uM, Table 3).
+
+```{r ic50-compare}
+ic50_dynamic <- exp(readModelDb("Lisowski_2026_PB28_viraldynamics")()$iniDf$est[
+  readModelDb("Lisowski_2026_PB28_viraldynamics")()$iniDf$name == "lic50"
+])
+ic50_endpoint <- exp(readModelDb("Lisowski_2026_PB28_inhibition")()$iniDf$est[
+  readModelDb("Lisowski_2026_PB28_inhibition")()$iniDf$name == "lic50"
+])
+ratio <- ic50_dynamic / ic50_endpoint
+knitr::kable(
+  data.frame(
+    Quantity = c("Dynamic IC50,eps (uM)", "End-point IC50 (uM)", "Ratio"),
+    Value = round(c(ic50_dynamic, ic50_endpoint, ratio), 3)
+  )
+)
+stopifnot(abs(ic50_dynamic - 0.257) < 1e-6, abs(ic50_endpoint - 0.151) < 1e-6, ratio > 1.5, ratio < 1.9)
+```
+
+# Assumptions and deviations
+
+* **Deterministic typical-value models.** All three models were fit by MCMC with
+  the reported maximum-likelihood point estimates. The authors' residual terms
+  (`sigma^virus`, `sigma^A`) are per-concentration / mean standard deviations of
+  the data rather than tabulated model parameters, so the packaged models carry
+  no residual-error term and no between-subject variability; they reproduce the
+  published fitted curves (Figures 1A, 2, 3) rather than a stochastic VPC.
+* **Viral dynamics parameters.** The packaged viral dynamics model uses the joint
+  "End-point & time-resolved" maximum-likelihood column of Table 2. The paper
+  also reports a time-resolved-only fit (used for the Figure S12 cross-validation
+  of end-point predictions); that sensitivity fit is not packaged separately.
+* **Latent-chain length.** The number of latent compartments nL was estimated as
+  an integer and equals 4 for the joint fit, so the latent chain is written out
+  as four states `lat1`-`lat4`.
+* **Initial inoculum.** The initial viral load V0 (8,000 PFUe/mL for 96-well,
+  16,000 PFUe/mL for 6-well) is supplied as a bolus into the `virus` compartment;
+  susceptible cells start at proportion `target(0) = 1`.
+* **Wash term resolution.** The one-time medium wash is a narrow Gaussian
+  (Equation 7, width 0.05 h at 1 h). The simulation uses a densified time grid
+  around 1 h and tightened solver tolerances so the transient is resolved; the
+  fixed timing (omega_t = 1 h) and width (omega_d = 0.05 h) follow Bernhauerova
+  et al. 2021 as stated in Methods.
+* **Static-model concentration range.** The cell-viability Hill coefficient is
+  poorly identified (NA = 10.73, 95% CI [2.83, 438.71]); viability stays at or
+  above control across the antiviral test range (<= 10 uM), which is why the
+  viral dynamics analysis assumes PB28 does not affect viability.
