@@ -2326,14 +2326,23 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Chan_2021_pregabalin_lsr28.R` (`rmax_lsr28` = -0.924, common to children and adults, with population-specific intercepts 0.110 (adults) and -0.409 (children)).
 - **Notes:** Do not use `emax` here. Because the level is shared while the intercepts differ, the implied increment `int - rmax_lsr28` is 1.034 for adults and 0.515 for children; encoding the paper's value as an increment would give both populations the same drug effect, which is not the fitted model.
 
-### lrmin_alt, lrmin_ast, lrmin_egfr (**canonical log-transformed asymptotic plateau level of a declining PD output**)
+### lrmin_alt, lrmin_ast, lrmin_egfr, lrmin_cst (**canonical log-transformed asymptotic plateau level of a declining PD output**)
 - **Type:** paper-named-param
 - **Role:** Log-transformed level that a DECLINING PD endpoint approaches as time goes to infinity, in the endpoint's own clinical units -- the floor counterpart of the `lrmax_<output>` ceiling. It is an asymptotic PLATEAU, not the pre-treatment value: in a decline-to-asymptote model `y(t) = rmin + amplitude * g(t)` with `g(0) = 1` and `g(Inf) = 0`, the pre-treatment value is `rmin + amplitude`. Inside `model()` the bare names are `rmin_alt`, `rmin_ast` (or a bare `rmin` when the file has one output); the per-output suffix follows the `lrmax_<output>` precedent.
 - **Source aliases:**
   - `eGFRstable` -- Kosinski 2023 Table 2 (the value the long-term eGFR trajectory decays to).
   - `Baseline` -- Tran 2026 Table 2 label for the term outside the Weibull exponential. Despite the label it is the asymptote: the pre-treatment arm means are Baseline + A = 73.0 U/L (ALT) and 45.7 U/L (AST), and the plateaus are 33.9 and 29.6 U/L.
-- **Example models:** `Tran_2026_pioglitazone_alt_mbma.R` (`rmin_alt` = 33.9 U/L), `Tran_2026_pioglitazone_ast_mbma.R` (`rmin_ast` = 29.6 U/L), each with the Weibull amplitude `lwamp_<output>`; `Kosinski_2023_kidneyTransplant_egfr.R` (`rmin_egfr` = 8.85 mL/min/1.73 m^2, the paper's `eGFRstable`, with the exponential amplitude `lamp_decline_egfr`).
+  - `CSTMIN` -- Hermes 2025 Eq. 11 and Table: the floor central subfield thickness under maximal anti-VEGF effect.
+- **Example models:** `Tran_2026_pioglitazone_alt_mbma.R` (`rmin_alt` = 33.9 U/L), `Tran_2026_pioglitazone_ast_mbma.R` (`rmin_ast` = 29.6 U/L), each with the Weibull amplitude `lwamp_<output>`; `Kosinski_2023_kidneyTransplant_egfr.R` (`rmin_egfr` = 8.85 mL/min/1.73 m^2, the paper's `eGFRstable`, with the exponential amplitude `lamp_decline_egfr`). `Hermes_2025_aflibercept_ranibizumab.R` (`rmin_cst` = 225 um, the paper's `CSTMIN`, in an indirect-response model where it is the floor approached under maximal drug effect: `kout = kin / (rmin_cst + rspan_cst)` and `emax = rspan_cst / rmin_cst`, so the untreated steady state is `rmin_cst + rspan_cst`; IIV `etalrmin_cst`).
 - **Notes:** Do not use `lrbase` for this quantity even when the source calls it "Baseline": `lrbase` is the pre-treatment level, and the two differ by the whole amplitude of the decline (39.1 U/L for the founding ALT model). Register additional `lrmin_<output>` members as new endpoints appear rather than reusing an existing one.
+
+### lrspan_cst (**canonical log-transformed span between the floor and the untreated ceiling of a PD output**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed distance, in the endpoint's own units, between the floor `rmin_<output>` that maximal drug effect can reach and the untreated steady-state ceiling `rmax = rmin_<output> + rspan_<output>`. Inside `model()` the bare name is `rspan_<output>`; IIV is `etalrspan_<output>`. In an indirect-response model with drug-stimulated loss it fixes `kout = kin / (rmin + rspan)` and `emax = rspan / rmin`, a reparameterisation that keeps the estimated parameters nearly independent and keeps the response above its floor.
+- **Source aliases:**
+  - `CSTDEL` -- Hermes 2025 Eqs. 7-9, 13 and Table (36.6 um).
+- **Example models:** `Hermes_2025_aflibercept_ranibizumab.R` (`rspan_cst` = 36.6 um, IIV variance 1.02).
+- **Notes:** Opens the `lrspan_<output>` family; add members with the output suffix. Kept on the authors' span scale rather than converted to an `lrmax_<output>` ceiling, because the IIV is on the span. Distinct from `lemax` (a unitless ratio or an increment driven by exposure, here derived as `rspan / rmin`), from `lwamp_<output>` and `lamp_decline_egfr` (amplitudes of a Weibull or mono-exponential time course, not tied to a drug-effect floor) and from the maturation span `*_matspan`.
 
 ### lwamp_alt, lwamp_ast (**canonical log-transformed amplitude of a Weibull decline to a plateau**)
 - **Type:** paper-named-param
@@ -4682,6 +4691,14 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
   - `ARI(0)`, `<ANALYTE>(0)` -- NONMEM `A_0(<cmt>)` initial-amount notation, used by Hard 2017 (CNS Drugs ESM Supplemental Table 7) and its predecessor Hard 2017 (J Clin Psychopharmacol Supplemental Table 2). Both tables report the value in ng/mL even though their abbreviation lists gloss it as an "amount", so read the units column, not the gloss.
 - **Example models:** `Qi_2014_sapropterin.R`, `Muntau_2017_sapropterin.R` (additive-offset form), `Hard_2017_aripiprazole_lauroxil.R` (initial-condition form), `Sun_2025_hydroxysafflorYellowA_calycosin_rat.R` (initial-condition form with no dose input: `central(0) <- c0` and `central_calycosin(0) <- c0_calycosin` are the fitted post-injection initial concentrations `C10`, `C20` of a model whose states are concentrations, so the injected dose is carried entirely by `c0`). `Skip_2014_cadmium.R` and `Skip_2014_nickel.R` (initial-condition form, `central(0) <- c0`, for a state that is a whole-body metal concentration; `c0` is the measured pre-exposure concentration CI0, held `fixed()`).
 - **Notes:** Documented 2026-09-16 alongside the Hard 2017 aripiprazole lauroxil extraction; `lc0` / `c0` was already in consistent use in the two sapropterin models without a register entry. May carry IIV as `etalc0` and may be `fixed()` when the source holds it constant. A very large IIV is common and is not a transcription error -- the quantity is a nuisance term mopping up a handful of quantifiable pre-dose samples, so the log-normal it is fitted with has a long tail (Hard 2017 reports a CV of 1898%). Do not use this name for the `c0` of a QSP cytokine baseline that is a state rather than a plasma concentration of the dosed analyte; those models (`Anbari_2023_atezolizumab_cibisatamab_qsp.R` and siblings) carry a paper-specific `c0` documented in their own files.
+
+### la0_vitreous, a0_vitreous (**canonical log-transformed and bare initial drug amount in a compartment**)
+- **Type:** paper-named-param
+- **Role:** Fitted initial AMOUNT of drug in the named compartment at time zero, in the model's dosing units, used as `<cmt>(0) <- a0_<cmt>` when the subjects enter the data already exposed (residual drug from prior chronic dosing) and the model has no volume to turn a concentration into an amount. `la0_<cmt>` is the log-transformed `ini()` form; inside `model()` the bare name is `a0_<cmt>`; IIV is `etala0_<cmt>`.
+- **Source aliases:**
+  - `PK0` -- Hermes 2025 Eq. 5 and Table (0.30 mg in the vitreous).
+- **Example models:** `Hermes_2025_aflibercept_ranibizumab.R` (`a0_vitreous` = 0.30 mg, IIV variance 4.5; set to zero for an untreated eye).
+- **Notes:** Opens the `la0_<cmt>` family; the suffix is the compartment that receives the amount. Distinct from `lc0` / `c0`, which is a baseline CONCENTRATION (applied as an additive offset or as `central(0) <- c0 * vc`); the amount-versus-concentration split follows the library's `Ac` / `Cc` convention. Distinct from `lrbase`, the baseline of a PD state. A very large IIV is expected for the same reason as for `lc0`: the term absorbs each subject's unknown dosing history.
 
 ### rpg0_<sub>, rpg1_<sub>, rpg2_<sub>, rpg3_<sub> (**canonical Royston-Parmar restricted-cubic-spline survival coefficients**)
 - **Type:** paper-named-param

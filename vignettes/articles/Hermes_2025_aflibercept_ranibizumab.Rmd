@@ -1,0 +1,405 @@
+---
+title: "Aflibercept and ranibizumab central subfield thickness (Hermes 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Aflibercept and ranibizumab central subfield thickness (Hermes 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hermes_2025_aflibercept_ranibizumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hermes_2025_aflibercept_ranibizumab"))$description`
+* Article (open access): <https://doi.org/10.1167/tvst.14.9.2>
+
+Hermes 2025 fitted a two-compartment indirect-response PK/PD model to
+near-daily home optical coherence tomography (OCT) measurements of retinal
+central subfield thickness (CST) and then used it in clinical-trial
+simulations to show that dense home monitoring combined with modelling can cut
+the sample size of an early ophthalmology trial by 20% to 40%. This vignette
+reproduces the fitted model and the paper's simulated trial (Figures 3 and 4).
+The sample-size analysis itself (bootstrap refits, Figure 5) is a statistical
+exercise on top of the model and is not reproduced.
+
+# Population
+
+The model was calibrated on data from the prospective home-OCT study of Liu
+2022 (Ophthalmol Retina 2022;6(7):575-585). That study enrolled 15
+participants (mean age 73.4 years, SD 6.5, range 57-81; 53% women) and scanned
+29 eyes, 83% with neovascular age-related macular degeneration (nAMD) and 17%
+with intermediate AMD. nAMD eyes had a mean of 33 (SD 28.7) prior anti-VEGF
+injections at enrolment. Scans were taken 5.7 (SD 0.9) times per week. Five
+early or mild-disease eyes, the single participants treated with bevacizumab
+and with brolucizumab, and one eye that converted from intermediate to
+neovascular AMD were excluded, leaving 20 eyes (17 treated with aflibercept or
+ranibizumab, 3 untreated) and 1628 CST measurements (Hermes 2025 Methods,
+"Home OCT Data").
+
+The same information is available programmatically via
+`readModelDb("Hermes_2025_aflibercept_ranibizumab")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(vitreous)` | `-kel * vitreous` | Eq. 3 |
+| `kel` | `log(2) / T1/2` of the eye's drug | Eq. 4 |
+| `vitreous(0)` | `a0_vitreous = exp(la0_vitreous + etala0_vitreous)` | Eq. 5 |
+| `d/dt(cst)` | `kin - kout * (1 + emax * (A + 1e-8)^hill / (ec50^hill + (A + 1e-8)^hill)) * cst` | Eq. 6 |
+| `kout`, `emax` | `kin / (rmin_cst + rspan_cst)`, `rspan_cst / rmin_cst` | Eqs. 7-8 |
+| `rspan_cst`, `kin`, `rmin_cst`, `hill` | `exp(theta + eta)` | Eqs. 9-12 |
+| `ec50` | `exp(theta_drug + etalec50)`, one eta for both drugs | Eqs. 14-15 |
+| `cst(0)` | `rbase = exp(lrbase + etalrbase)` | Eq. 16 |
+| `cst ~ add(addSd)` | additive error | Eq. 17 |
+| `lrspan_cst` | 3.6 (36.6 um) | Table, `CST DEL` |
+| `lkin` | 4.0 (54.6 um/day) | Table, `K IN` |
+| `lec50_aflibercept` | -1.7 (0.18 mg) | Table, `EC 50,aflibercept` |
+| `lec50_ranibizumab` | -3.8 (0.022 mg) | Table, `EC 50,ranibizumab` |
+| `lrmin_cst` | 5.42 (225 um) | Table, `CST MIN` |
+| `lrbase` | 5.54 (255 um) | Table, `CST 0` |
+| `la0_vitreous` | -1.2 (0.30 mg) | Table, `PK 0` |
+| `lhill` | 0.78 (2.2) | Table, `H` |
+| `lthalf_aflibercept` | log(9 day), fixed | Methods, text after Eq. 4 |
+| `lthalf_ranibizumab` | log(6.5 day), fixed | Methods, text after Eq. 4 |
+| `etalrspan_cst` | 1.02 | Table, `Omega1`; Figure 2B `OMEGA_CSTDEL` |
+| `etalec50` | 2.8 | Table, `Omega3`; Figure 2B `OMEGA_EC50` |
+| `etalrmin_cst` | 0.033 | Table, `Omega4`; Figure 2B `OMEGA_CSTMIN` |
+| `etalrbase` | 0.038 | Table, `Omega5`; Figure 2B `OMEGA_CST0` |
+| `etala0_vitreous` | 4.5 | Table, `Omega6`; Figure 2B `OMEGA_PK0` |
+| `addSd` | 5.5 um | Table, `sigma` |
+
+```{r model}
+mod <- readModelDb("Hermes_2025_aflibercept_ranibizumab")
+ui <- rxode2::rxode(mod)
+ui_typ <- rxode2::zeroRe(ui)
+p <- ui$theta
+```
+
+# Helper: event tables
+
+Doses go into the vitreous (`cmt = "vitreous"`, mg) and observations are taken
+on the CST state (`cmt = "cst"`); rxode2 returns both states at every
+observation row. Each eye carries the two drug indicators on every record.
+
+```{r helpers}
+make_eye <- function(id, dose_days, dose_mg, obs_days, afl = 1, rani = 0) {
+  dose <- NULL
+  if (length(dose_days) > 0) {
+    dose <- data.frame(id = id, time = dose_days, amt = dose_mg, evid = 1L,
+                       cmt = "vitreous")
+  }
+  obs <- data.frame(id = id, time = obs_days, amt = 0, evid = 0L, cmt = "cst")
+  bind_rows(dose, obs) |>
+    arrange(time, desc(evid)) |>
+    mutate(TRT_AFLIBERCEPT = afl, TRT_RANIBIZUMAB = rani)
+}
+```
+
+# Typical-value predictions with the fitted parameters
+
+Hermes 2025 notes that the population predictions of the fitted model "remained
+within a narrow range (230-265 um)" (Results). The reparameterisation makes
+this a structural property: CST cannot fall below `CSTMIN` = 225.9 um, and it
+cannot rise above the larger of `CST0` = 254.7 um and the untreated ceiling
+`CSTMIN + CSTDEL` = 262.5 um. The typical aflibercept eye below enters with the
+estimated 0.30 mg of carried-over drug and receives 2 mg on days 28 and 84; the
+typical ranibizumab eye receives 0.5 mg on the same days; the untreated eye has
+no drug.
+
+```{r typical}
+obs <- seq(0, 112, by = 0.5)
+ev_typ <- bind_rows(
+  make_eye(1, c(28, 84), 2, obs, afl = 1, rani = 0) |> mutate(eye = "aflibercept 2 mg"),
+  make_eye(2, c(28, 84), 0.5, obs, afl = 0, rani = 1) |> mutate(eye = "ranibizumab 0.5 mg"),
+  make_eye(3, numeric(0), 0, obs, afl = 0, rani = 0) |> mutate(eye = "untreated")
+)
+sim_typ <- rxode2::rxSolve(ui_typ, ev_typ, keep = "eye", returnType = "data.frame")
+
+ggplot(sim_typ, aes(time, cst, colour = eye)) +
+  geom_line() +
+  geom_vline(xintercept = c(28, 84), linetype = "dashed", colour = "grey50") +
+  labs(x = "Time (days)", y = "CST (um)", colour = NULL,
+       caption = "Typical-value predictions with the Hermes 2025 Table estimates.")
+
+rmin <- exp(p[["lrmin_cst"]])
+cstmax <- rmin + exp(p[["lrspan_cst"]])
+rng <- range(sim_typ$cst)
+knitr::kable(
+  data.frame(
+    Quantity = c("CSTMIN", "CST0", "CSTMAX = CSTMIN + CSTDEL", "Emax = CSTDEL / CSTMIN",
+                 "Lowest typical prediction", "Highest typical prediction"),
+    Value = signif(c(rmin, exp(p[["lrbase"]]), cstmax, exp(p[["lrspan_cst"]]) / rmin,
+                     rng[1], rng[2]), 4)
+  ),
+  caption = "Derived typical values; the paper reports population predictions within 230-265 um."
+)
+stopifnot(
+  rng[1] >= rmin - 1e-6,
+  rng[2] <= max(exp(p[["lrbase"]]), cstmax) + 1e-6,
+  rng[1] > 225, rng[2] < 265,
+  # Treatment must move CST over most of the band the paper reports.
+  diff(rng) > 25
+)
+```
+
+# Closed-form checks
+
+Both states have closed-form solutions in simple cases, which pin the ODEs and
+the reparameterisation independently of any figure. For an untreated eye,
+`cst(t) = CSTMAX + (CST0 - CSTMAX) * exp(-kout * t)` with
+`kout = kin / CSTMAX`. For a treated eye the vitreous amount is
+`PK0 * exp(-kel * t)` plus `dose * exp(-kel * (t - t_dose))` after each dose.
+
+```{r closed-form}
+kout <- exp(p[["lkin"]]) / cstmax
+unt <- filter(sim_typ, eye == "untreated")
+cst_cf <- cstmax + (exp(p[["lrbase"]]) - cstmax) * exp(-kout * unt$time)
+
+afl <- filter(sim_typ, eye == "aflibercept 2 mg")
+kel <- log(2) / 9
+a_cf <- exp(p[["la0_vitreous"]]) * exp(-kel * afl$time) +
+  2 * exp(-kel * pmax(afl$time - 28, 0)) * (afl$time >= 28) +
+  2 * exp(-kel * pmax(afl$time - 84, 0)) * (afl$time >= 84)
+# The ODE solution against its own closed form: only integration error differs.
+stopifnot(
+  max(abs(unt$cst / cst_cf - 1)) < 1e-5,
+  max(abs(afl$vitreous / a_cf - 1)) < 1e-5
+)
+```
+
+# Replication of the simulated clinical trial (Figures 3 and 4)
+
+Figure 3 of Hermes 2025 is the simulated trial: every patient receives
+aflibercept 2 mg at weeks 4 and 12 (run-in), then arm B continues aflibercept
+2 mg and arm A receives a 2 mg trial drug at weeks 20, 28 and 36; the primary
+end point is CST at week 44. For the simulation the authors replaced the
+fitted `CSTDEL` population mean by 100 um (Results, "Model Calibration and
+Identifiability Analysis") and gave the trial drug the aflibercept PK and
+potency with a 40 um lower `CSTMIN` (226 vs 186 um). Each simulated patient
+starts at `CST0` with the estimated `PK0` of aflibercept.
+
+Between-subject random effects are drawn here in base R from the Table
+variances and passed to the solver as parameters, so the cohort is identical
+on every machine. The same 200 patients are simulated in both arms, so the arm
+difference reflects the drug alone.
+
+```{r trial}
+n_per_arm <- 200
+set.seed(20250902)
+om <- ui$omega
+etas <- as.data.frame(matrix(rnorm(n_per_arm * nrow(om)), n_per_arm) %*% chol(om))
+names(etas) <- colnames(om)
+etas$pid <- seq_len(n_per_arm)
+
+dose_wk <- c(4, 12, 20, 28, 36)
+obs_trial <- sort(unique(c(seq(0, 52 * 7, by = 1), 44 * 7)))
+arms <- tibble::tibble(arm = c("B: aflibercept", "A: trial drug"),
+                       cstmin = c(226, 186))
+ev_trial <- bind_rows(lapply(seq_len(nrow(arms)), function(a) {
+  bind_rows(lapply(seq_len(n_per_arm), function(i) {
+    make_eye((a - 1) * n_per_arm + i, dose_wk * 7, 2, obs_trial) |>
+      mutate(arm = arms$arm[a])
+  }))
+}))
+par_trial <- bind_rows(lapply(seq_len(nrow(arms)), function(a) {
+  etas |>
+    mutate(id = (a - 1) * n_per_arm + pid,
+           lrspan_cst = log(100),
+           lrmin_cst = log(arms$cstmin[a]))
+})) |>
+  select(-pid)
+
+sim_trial <- rxode2::rxSolve(ui_typ, ev_trial, params = par_trial,
+                             keep = "arm", returnType = "data.frame")
+```
+
+The thick lines of Figure 4 were digitised by the maintainers. Their plateau
+after the drug has washed out (about 350 and 300 um) matches the cohort
+**median** of `CSTMIN + CSTDEL` (a mean would sit near 400 and 355 um), so the
+median is compared here.
+
+```{r figure4}
+fig4 <- tibble::tribble(
+  ~arm, ~week, ~cst,
+  "B: aflibercept", 23.2, 258, "B: aflibercept", 24.8, 277,
+  "B: aflibercept", 26.4, 298, "B: aflibercept", 42.4, 289,
+  "B: aflibercept", 44.0, 310, "B: aflibercept", 45.5, 327,
+  "B: aflibercept", 48.8, 346, "B: aflibercept", 50.4, 350,
+  "A: trial drug", 24.8, 228, "A: trial drug", 26.4, 249,
+  "A: trial drug", 42.4, 241, "A: trial drug", 44.0, 263,
+  "A: trial drug", 47.2, 291, "A: trial drug", 48.8, 297,
+  "A: trial drug", 50.4, 301
+)
+
+summ <- sim_trial |>
+  group_by(arm, time) |>
+  summarise(Q10 = quantile(cst, 0.1), Q50 = median(cst), Q90 = quantile(cst, 0.9),
+            .groups = "drop") |>
+  mutate(week = time / 7)
+
+ggplot(filter(summ, week >= 20), aes(week, Q50, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 1) +
+  geom_point(data = fig4, aes(week, cst), shape = 4, size = 2.5) +
+  scale_y_log10() +
+  scale_colour_manual(values = c("B: aflibercept" = "blue", "A: trial drug" = "orange")) +
+  scale_fill_manual(values = c("B: aflibercept" = "blue", "A: trial drug" = "orange")) +
+  labs(x = "Time (weeks)", y = "CST (um)", colour = NULL, fill = NULL,
+       caption = paste("Replicates Figure 4 (home monitoring) of Hermes 2025: median and 10th-90th",
+                       "percentiles of 200 simulated patients per arm; crosses are the digitised medians."))
+```
+
+```{r figure4-check}
+cmp4 <- fig4 |>
+  mutate(time = round(week * 7)) |>
+  left_join(select(summ, arm, time, Q50), by = c("arm", "time")) |>
+  mutate(pct_diff = 100 * (Q50 / cst - 1))
+knitr::kable(
+  cmp4 |>
+    select(arm, week, cst, Q50, pct_diff) |>
+    mutate(Q50 = round(Q50, 1), pct_diff = round(pct_diff, 1)) |>
+    rename("Arm" = arm, "Week" = week, "Figure 4 (um)" = cst,
+           "Simulated median (um)" = Q50, "Difference (%)" = pct_diff),
+  caption = "Simulated median CST against the digitised Figure 4 lines."
+)
+
+wk44 <- sim_trial |>
+  filter(time == 44 * 7) |>
+  select(id, arm, cst) |>
+  mutate(pid = (id - 1) %% n_per_arm + 1) |>
+  select(-id) |>
+  pivot_wider(names_from = arm, values_from = cst)
+effect44 <- mean(wk44[["B: aflibercept"]] - wk44[["A: trial drug"]])
+sd44 <- mean(c(sd(wk44[["B: aflibercept"]]), sd(wk44[["A: trial drug"]])))
+plateau52 <- summ |> filter(time == 52 * 7)
+knitr::kable(
+  data.frame(
+    Quantity = c("Mean CST reduction at week 44, trial drug vs aflibercept (um)",
+                 "Median CST at week 52, aflibercept arm (um)",
+                 "Median CST at week 52, trial-drug arm (um)"),
+    Simulated = round(c(effect44, plateau52$Q50[plateau52$arm == "B: aflibercept"],
+                        plateau52$Q50[plateau52$arm == "A: trial drug"]), 1),
+    Published = c("48 (Results)", "about 350 (Figure 4, digitised)", "about 300 (Figure 4, digitised)")
+  ),
+  caption = "End-point summaries against Hermes 2025."
+)
+stopifnot(
+  # Centre and envelope of the figure comparison; digitising a log axis
+  # carries a few percent of reading error.
+  abs(median(cmp4$pct_diff)) < 8,
+  quantile(abs(cmp4$pct_diff), 0.9) < 15,
+  # Published effect size at the primary end point.
+  abs(effect44 / 48 - 1) < 0.25
+)
+```
+
+The simulated medians follow the digitised Figure 4 lines to within a few
+percent in both arms. The simulated week-44 effect, `r round(effect44, 1)` um,
+is below the published 48 um. Eight weeks after the last dose little drug is
+left, so the arm difference at week 44 is close to the 40 um `CSTMIN` shift
+the authors imposed (about 41 um once the log-normal spread of `CSTMIN` is
+averaged in). The published value comes from two separate 1000-patient arms;
+with the between-patient SD of CST at week 44 simulated here
+(`r round(sd44)` um), that difference carries a standard error of about
+`r round(sqrt(2 / 1000) * sd44, 1)` um, which covers the gap. The paired
+design used here removes that noise.
+
+# PKNCA check of the vitreous PK
+
+The vitreous PK is a single compartment holding drug amount (mg) with a fixed
+drug-specific half-life and no volume. A single 2 mg aflibercept or 0.5 mg
+ranibizumab dose into an eye with no carried-over drug is checked with PKNCA:
+Cmax must equal the dose and the terminal half-life must equal the fixed value.
+
+```{r pknca}
+obs_pk <- c(0, 0.25, 0.5, 1, 2, 4, 7, 10, 14, 21, 28, 35, 42)
+ev_pk <- bind_rows(
+  make_eye(1, 0, 2, obs_pk, afl = 1, rani = 0) |> mutate(treatment = "aflibercept"),
+  make_eye(2, 0, 0.5, obs_pk, afl = 0, rani = 1) |> mutate(treatment = "ranibizumab")
+)
+sim_pk <- rxode2::rxSolve(ui_typ, ev_pk, params = data.frame(id = 1:2, la0_vitreous = log(1e-12)),
+                          keep = "treatment", returnType = "data.frame")
+conc_df <- sim_pk |>
+  filter(!is.na(vitreous)) |>
+  select(id, time, vitreous, treatment)
+dose_df <- ev_pk |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, vitreous ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "intravascular")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~half.life,
+  "aflibercept", 2, 9,
+  "ranibizumab", 0.5, 6.5
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "mg", half.life = "day"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vitreous NCA against the dose and the fixed half-lives (Hermes 2025 Eq. 4). * differs by >20%.")
+
+nca_tab <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(published, by = "treatment", suffix = c("_sim", "_ref"))
+# Closed-form one-compartment decay, so only integration error separates the sides.
+stopifnot(
+  nrow(nca_tab) == 2,
+  all(abs(nca_tab$cmax_sim / nca_tab$cmax_ref - 1) < 1e-3),
+  all(abs(nca_tab$half.life_sim / nca_tab$half.life_ref - 1) < 1e-3)
+)
+```
+
+# Assumptions and deviations
+
+* **Doses in the calibration data.** Hermes 2025 does not print the doses the
+  calibration eyes received during routine care. Doses are entered in mg into
+  the vitreous; the trial simulation uses aflibercept 2 mg as the paper states,
+  and the ranibizumab examples here use the labelled 0.5 mg.
+* **Untreated eyes.** The paper estimates `PK0` but does not say how the 3
+  untreated eyes were handled. In the packaged model an eye with both
+  `TRT_AFLIBERCEPT` and `TRT_RANIBIZUMAB` equal to 0 starts with no vitreous
+  drug and has no drug effect, so its CST relaxes from `CST0` to
+  `CSTMIN + CSTDEL`. Its EC50 takes the aflibercept value only to keep the
+  Emax term defined.
+* **Omega assignment.** The Table lists `Omega1` and `Omega3` to `Omega6`
+  without naming their parameters. They were assigned from the panel labels of
+  the profile-likelihood plot (Figure 2B: `OMEGA_CSTDEL`, `OMEGA_EC50`,
+  `OMEGA_CSTMIN`, `OMEGA_CST0`, `OMEGA_PK0`), whose minima match the tabulated
+  values. They are read as variances of log-normal random effects, the NONMEM
+  convention; read as standard deviations, `Omega5` would give a 4% spread in
+  `CST0`, far below the spread of the observed CST in Figure 2A.
+* **`CST0` is not the untreated level.** Most calibration eyes were under
+  chronic treatment at enrolment, so `CST0` (`lrbase`) is the CST at the first
+  observation, not the untreated steady state `CSTMIN + CSTDEL`.
+* **Trial simulation inputs.** `CSTDEL` = 100 um and `CSTMIN` = 226 / 186 um
+  in the trial simulation are the authors' simulation settings, supplied here
+  as parameter overrides; the packaged model keeps the fitted estimates. Each
+  simulated patient starts at `CST0` with the aflibercept `PK0`, and the
+  trial-drug `CSTMIN` applies from time zero; the paper does not state either
+  choice.
+* **Figure 4 lines.** The paper does not say what the thick lines of Figure 4
+  are. Their plateau matches the median, not the mean, of the simulated
+  cohort, so the median is compared.
+* **No errata** were found for Hermes 2025 (Europe PMC search,
+  checked 2026-12-24).

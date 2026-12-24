@@ -252,6 +252,8 @@ navbar:
         href: articles/Bihorel_2026_aflibercept.html
       - text: "Aflibercept (Thai 2011)"
         href: articles/Thai_2011_aflibercept.html
+      - text: "Aflibercept ranibizumab (Hermes 2025)"
+        href: articles/Hermes_2025_aflibercept_ranibizumab.html
       - text: "Agomelatine (Xie 2019)"
         href: articles/Xie_2019_agomelatine.html
       - text: "Ainuovirine (Han 2024)"
@@ -12705,6 +12707,7 @@ articles:
   - articles/Henthorn_2024_tetrahydrocannabinol
   - articles/Heo_2016_amlodipine_valsartan
   - articles/HerediaOrtiz_2014_benzopyrene
+  - articles/Hermes_2025_aflibercept_ranibizumab
   - articles/HernandezLozano_2019_erlotinib
   - articles/HernandezLozano_2025_apramycin
   - articles/Heuberger_2018_salbutamol
