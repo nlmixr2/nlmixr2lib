@@ -878,6 +878,8 @@ navbar:
         href: articles/Rachedi_2025_avalglucosidaseAlfa.html
       - text: "Avatrombopag (Liu 2025)"
         href: articles/Liu_2025_avatrombopag.html
+      - text: "Avb001 (Clark 2026)"
+        href: articles/Clark_2026_avb001.html
       - text: "Avelumab (Masters 2022)"
         href: articles/Masters_2022_avelumab.html
       - text: "Avelumab (Wilkins 2019)"
@@ -12115,6 +12117,7 @@ articles:
   - articles/CirrincioneDall_2011_tacrolimus
   - articles/Claret_2014_DCR_OS_PFS_nsclc
   - articles/Claret_2014_motesanib_nsclc
+  - articles/Clark_2026_avb001
   - articles/Cleary_2023_risdiplam
   - articles/Cleary_2026_methylprednisolone
   - articles/Clegg_2024_nirsevimab

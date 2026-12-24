@@ -6896,7 +6896,7 @@ The `depot_<route>` pattern distinguishes parallel dosing routes when a model ca
 - **Role:** Intraperitoneal depot used in parallel-route preclinical PK models, typically alongside `depot_sc`. Each route carries its own absorption rate constant (`lka_ip` / `ka_ip`).
 - **Source aliases:**
   - `A1` -- Fan 2025 notation for the IP amount in eq 1.
-- **Example models:** `Fan_2025_nb457trimer_mouse.R` (founding example), `Fan_2025_ibalizumab_mouse.R`, `Fan_2025_nb457trimer_human.R`, `Fan_2025_ibalizumab_human.R`, `DeBonis_2025_il12_ip_qsp.R` and `DeBonis_2025_il12_iplocal_qsp.R` (single-route i.p. models in which the peritoneal cavity is also an observed space: the i.p. concentration is `Cip = depot_ip / v_ip`, so the route-named state is kept rather than a bare `depot`), `Lindemalm_2005_cladribine.R` (alongside `depot_oral`).
+- **Example models:** `Fan_2025_nb457trimer_mouse.R` (founding example), `Fan_2025_ibalizumab_mouse.R`, `Fan_2025_nb457trimer_human.R`, `Fan_2025_ibalizumab_human.R`, `DeBonis_2025_il12_ip_qsp.R` and `DeBonis_2025_il12_iplocal_qsp.R` (single-route i.p. models in which the peritoneal cavity is also an observed space: the i.p. concentration is `Cip = depot_ip / v_ip`, so the route-named state is kept rather than a bare `depot`), `Lindemalm_2005_cladribine.R` (alongside `depot_oral`), `Clark_2026_avb001.R` (peritoneal IL-2 mass fed by in-situ production from `capsule`, not dosed directly).
 - **Notes:** Deliberately preferred over the numbered `depot1` / `depot2` form because the route is load-bearing: the two depots in a parallel-route model are not interchangeable, they carry route-specific absorption rate constants, and a study arm selects exactly one of them.
 
 
@@ -9969,6 +9969,14 @@ Permeability-limited whole-body PBPK subcompartment suffixes. Each tissue carrie
   - `I` / `C_I` -- Ward 2026 eq 4, "a compartment representing the localized tissue in the immediate vicinity of the implant (I)... that will initially absorb Mg(II) ions released from the implant".
 - **Example models:** `Ward_2026_magnesium_pbpk.R` (founding example; `VI` chosen so `VI/VTtot = 1e-4`, giving 5.27 mL per screw, about 20 times the volume of the 3.2 x 32 mm implant itself).
 - **Notes:** Distinct from `depot`, which holds an administered dose awaiting first-order absorption into `central`: `implant_zone` is a physiologic tissue volume with its own bidirectional perfusion exchange, and the release into it is a zero-order corrosion flux rather than a dose. Distinct also from the `<organ>_isf` interstitial-fluid states, which are a permeability-limited sub-compartment of a named organ rather than a spatial neighbourhood of a foreign body. The founding paper anticipates the class generalizing -- its framework "is likely to be applicable to many other degradable implant materials, such as polymers and zinc implants" -- so later degradable-implant extractions should reuse this token rather than minting a per-material variant.
+
+### capsule (**canonical implanted drug-producing capsule count**)
+- **Type:** compartment
+- **Role:** The number of implanted encapsulated-cell units (capsules) that produce the drug in situ. Each living capsule secretes drug at a per-capsule production rate (`kpro`) into the tissue space it was implanted in, and capsules are lost first-order (`kdecay`) as the encapsulated cells die or are cleared. A dose into `capsule` is a capsule count, not an amount of drug, so `units$dosing` is `"capsules"`.
+- **Source aliases:**
+  - `N` -- Clark 2026 Supplementary Text Eq. S1, "Initial number of capsules administered. Set as initial condition for model simulation" (Supplementary Table S5 `N_0`).
+- **Example models:** `Clark_2026_avb001.R` (founding example; AVB-001 capsules implanted intraperitoneally, secreting IL-2 into `depot_ip`).
+- **Notes:** Distinct from `depot`, which holds an administered amount of the drug itself awaiting absorption: `capsule` holds the producers, and drug only appears in the model through the `kpro * capsule` production term. Distinct from `implant_zone`, which is the peri-implant *tissue* that receives material released by an implant, and from `cells`, a generic cell-population PD output. Named for the entity the state counts (capsules) rather than `cell_implant`, because the state counts capsules, not cells.
 
 ## Co-substrate / cofactor depletion pools
 

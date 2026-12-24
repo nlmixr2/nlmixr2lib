@@ -2838,8 +2838,9 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 ### kdecay (**canonical decay rate**)
 - **Type:** paper-named-param
 - **Role:** First-order decay rate constant for a paper-mechanistic state.
-- **Source aliases:** none.
-- **Example models:** paper-mechanistic decay PD models.
+- **Source aliases:**
+  - `lambda` -- Clark 2026 Supplementary Text Eq. S1, the first-order capsule decay rate constant.
+- **Example models:** paper-mechanistic decay PD models; `Clark_2026_avb001.R` (loss of implanted `capsule` units).
 
 ### kdec (**canonical ADC deconjugation rate**)
 - **Type:** paper-named-param
@@ -3072,8 +3073,9 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 ### kpro (**canonical production rate constant**)
 - **Type:** paper-named-param
 - **Role:** Zero-order production rate constant for a paper-mechanistic synthesis term.
-- **Source aliases:** none.
-- **Example models:** synthesis-rate PD models.
+- **Source aliases:**
+  - `kprod` -- Clark 2026 Supplementary Table S5, IL-2 production rate per capsule.
+- **Example models:** synthesis-rate PD models; `Clark_2026_avb001.R` (per-producer rate, pg/capsule/day, multiplied by the `capsule` count; written bare as `kpro <- fixed(15424)` because it is a fixed device constant, log form only when estimated).
 
 ### krmr (**canonical removal-rate parameter**)
 - **Type:** paper-named-param
