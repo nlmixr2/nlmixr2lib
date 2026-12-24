@@ -1398,6 +1398,8 @@ navbar:
         href: articles/Kado_2020_benzathine_benzylpenicillin_g.html
       - text: "Benzathine benzylpenicillin g (Kado 2023)"
         href: articles/Kado_2023_benzathine_benzylpenicillin_g.html
+      - text: "Benzathine benzylpenicillin g (Kaur 2026)"
+        href: articles/Kaur_2026_benzathine_benzylpenicillin_g.html
       - text: "Benzene (Bois 1996)"
         href: articles/Bois_1996_benzene.html
       - text: "Benzene pbtk (Lin 2025)"
@@ -15555,6 +15557,7 @@ articles:
   - articles/Kato_2021_amikacin
   - articles/Katz_2024_argon
   - articles/Kaufman_1999_phenylalanine
+  - articles/Kaur_2026_benzathine_benzylpenicillin_g
   - articles/Kaushal_2024_mRNA0184
   - articles/Kawaguchi_2018_cefiderocol
   - articles/Kawaguchi_2021_cefiderocol

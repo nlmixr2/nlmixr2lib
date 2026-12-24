@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Singh 2026 sulbactam-durlobactam hollow-fiber exposure-response and PK models ([doi:10.1128/aac.01437-25](https://doi.org/10.1128/aac.01437-25)) -- in vitro hollow fiber system of *Mycobacterium abscessus* lung disease (registers the covariates `FTMIC_SULBACTAM` / `FTMIC_DURLOBACTAM`).
+- Add Kaur 2026 benzathine benzylpenicillin G ([doi:10.4103/apc.apc_194_25](https://doi.org/10.4103/apc.apc_194_25)) -- Indian children and adolescents with chronic rheumatic heart disease.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
