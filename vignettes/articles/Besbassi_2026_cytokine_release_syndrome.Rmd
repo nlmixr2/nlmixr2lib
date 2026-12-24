@@ -1,0 +1,490 @@
+---
+title: "Cytokine release syndrome across T cell-activating therapies (Besbassi 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cytokine release syndrome across T cell-activating therapies (Besbassi 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Besbassi 2026 develops a single, PK-driven quantitative systems pharmacology
+(QSP) model of cytokine release syndrome (CRS) and applies it unchanged to
+three mechanistically distinct T cell-activating antibodies. A 17-parameter
+downstream cytokine-amplification network (macrophage-gated STAT3 IL-6 positive
+feedback) is **locked** after calibration; only the drug-specific
+pharmacokinetics and T cell activation parameters differ between drugs. The
+paper therefore contributes three model files that share the identical locked
+network:
+
+* `Besbassi_2026_blinatumomab_qsp` -- blinatumomab (CD19 x CD3 bispecific T cell
+  engager), the **calibration** agent.
+* `Besbassi_2026_theralizumab_qsp` -- theralizumab (development code TGN1412, a
+  CD28 superagonist), the transparently disclosed **development** case.
+* `Besbassi_2026_muromonab_qsp` -- muromonab-CD3 (development code OKT3, an
+  anti-CD3 antibody), the **blind, held-out** validation case.
+
+```{r citation}
+cat(readModelDb("Besbassi_2026_blinatumomab_qsp")()$reference)
+```
+
+* Article: <https://doi.org/10.1002/psp4.70376>
+* The complete 11-state ODE system, the locked 17-parameter table (Table S9),
+  the fixed-constant table (Table S10) and the calibration objective are in the
+  Supplementary Methods (Section S1.4).
+
+The model is deterministic: all parameters are fixed at the published values,
+and the base model carries no between-subject or residual variability. The
+paper's illustrative virtual populations add log-normal variability on the
+T cell activation parameters only; that is reproduced qualitatively at the end
+of this article.
+
+# Population
+
+The three agents are historical, well-characterised T cell engagers rather than
+a single trial cohort. Blinatumomab is dosed as a continuous IV infusion
+(28 ug/day approved) in B-cell acute lymphoblastic leukaemia; TGN1412 was given
+as a 0.1 mg/kg IV bolus to six healthy volunteers in its first-in-human trial
+(all six developed Grade 3-4 CRS, Suntharalingam 2006); OKT3 is given as a 5 mg
+IV bolus to transplant recipients, in whom a first-dose systemic reaction occurs
+in almost all recipients (Chatenoud 1989/1990, Abramowicz 1989; first-dose
+TNF-alpha measured in 35 patients). Each model's `population` metadata records
+these details, e.g.:
+
+```{r population}
+readModelDb("Besbassi_2026_theralizumab_qsp")()$population$disease_state
+```
+
+The shared cytokine network was calibrated against an author-defined mild-CRS
+peak-IL-6 target for blinatumomab (50-200 pg/mL) and the published TGN1412 range
+(3000-100000 pg/mL, Suntharalingam 2006); OKT3 was excluded entirely from
+calibration.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source location.
+The structural equations are Supplement Section S1.4 (recovered by the
+maintainers from the supplement PDF because the full-text converter dropped the
+equation images). The table collects the provenance in one place.
+
+| Equation / parameter group | Source location |
+|----------------------------|-----------------|
+| Drug PK: `CL`, `Vcentral`, `MW` | Table 1 (per drug) |
+| T cell activation: `EC50,act`, `nH`, `kact`, `kprolif`, `kexhaust`, `kdiff`, `Tact,max` | Table 1 (per drug) |
+| Locked cytokine network (17 parameters) | Table S9 |
+| Fixed structural constants (`kdeath,*`, `kturn`, `Trest,ss`, `phi_T`) and cytokine baselines | Table S10 |
+| T cell activation Hill function (Eq. S3) | Supplement S1.4.2 |
+| Macrophage activation fraction and baseline-subtracted drive (Eqs. S4-S5) | Supplement S1.4.2 |
+| Effective macrophage pool with recruitment (Eq. S6) | Supplement S1.4.2 |
+| IL-10 suppression function (Eq. S7) | Supplement S1.4.2 |
+| Drug PK ODE (Eq. S8) | Supplement S1.4.3 |
+| T cell state ODEs (Eqs. S9-S12) | Supplement S1.4.4 |
+| Cytokine network ODEs (Eqs. S13-S17) and STAT3 feedback (Eq. S18) | Supplement S1.4.5 |
+| Initial conditions and cytokine baselines | Supplement S1.4.7 |
+
+```{r build-models}
+# readModelDb() returns the model *function*; rxode2::rxode() builds the ui.
+blin <- rxode2::rxode(readModelDb("Besbassi_2026_blinatumomab_qsp"))
+tgn <- rxode2::rxode(readModelDb("Besbassi_2026_theralizumab_qsp"))
+okt3 <- rxode2::rxode(readModelDb("Besbassi_2026_muromonab_qsp"))
+
+# The paper integrated with LSODA at rtol 1e-8 / atol 1e-10; match that for the
+# point-prediction replications so the comparison is exact rather than
+# solver-limited.
+TOL <- list(atol = 1e-10, rtol = 1e-8)
+
+# Blinatumomab: 28 ug/day = 0.028 mg/day continuous IV infusion, read over a
+# 7-day (168 h) window. TGN1412 and OKT3 are single IV boluses read over 72 h.
+# TGN1412 0.1 mg/kg is taken at the standard 70 kg reference => 7 mg (the base
+# model has no body-weight covariate; see Assumptions).
+ev_infusion <- function(mg_per_day, tmax = 168, by = 0.5) {
+  rxode2::et(amt = mg_per_day / 24 * tmax, rate = mg_per_day / 24, cmt = "central") |>
+    rxode2::et(seq(0, tmax, by = by))
+}
+ev_bolus <- function(mg, tmax = 72, by = 0.5) {
+  rxode2::et(amt = mg, cmt = "central") |>
+    rxode2::et(seq(0, tmax, by = by))
+}
+
+solve_one <- function(ui, ev) {
+  rxode2::rxSolve(ui, ev, atol = TOL$atol, rtol = TOL$rtol, returnType = "data.frame")
+}
+```
+
+# Cross-drug point predictions (Table S1 and Table S8)
+
+The central result: one locked network reproduces the clinically observed CRS
+severity ordering (blinatumomab Grade 1 < OKT3 Grade 2 < TGN1412 Grade 3), a
+roughly 43-fold span in peak IL-6, changing only the drug-specific upstream
+parameters.
+
+```{r point-predictions}
+sim_blin <- solve_one(blin, ev_infusion(0.028, tmax = 168))
+sim_tgn <- solve_one(tgn, ev_bolus(7, tmax = 72))
+sim_okt3 <- solve_one(okt3, ev_bolus(5, tmax = 72))
+
+peaks <- function(s) c(IL6 = max(s$il6), TNF = max(s$tnf), IFNg = max(s$ifng))
+pred <- rbind(
+  Blinatumomab = peaks(sim_blin),
+  TGN1412 = peaks(sim_tgn),
+  OKT3 = peaks(sim_okt3)
+)
+
+# Paper values (Table S1 three-drug comparison; Table S8 quantitative peaks).
+paper <- rbind(
+  Blinatumomab = c(IL6 = 100, TNF = 63, IFNg = 9),
+  TGN1412 = c(IL6 = 4349, TNF = 558, IFNg = 1674),
+  OKT3 = c(IL6 = 671, TNF = 174, IFNg = 207)
+)
+
+cmp <- data.frame(
+  Drug = rownames(pred),
+  `IL6 (sim)` = round(pred[, "IL6"], 0), `IL6 (paper)` = paper[, "IL6"],
+  `TNF (sim)` = round(pred[, "TNF"], 0), `TNF (paper)` = paper[, "TNF"],
+  `IFNg (sim)` = round(pred[, "IFNg"], 0), `IFNg (paper)` = paper[, "IFNg"],
+  check.names = FALSE, row.names = NULL
+)
+knitr::kable(cmp, caption = "Simulated vs. published peak cytokine concentrations (pg/mL).")
+```
+
+```{r point-predictions-gate}
+# Deterministic known-answer gate: the packaged models must reproduce the
+# paper's published peaks. These are NOT stochastic cohort extremes -- they are
+# a fixed-parameter solve against the paper's own point predictions, so a tight
+# relative bound is the correct gate (CLAUDE.md: a deterministic solve against a
+# known answer keeps a tight bound). 1.5% absorbs only rounding in the printed
+# table.
+rel_err <- abs(pred - paper) / paper
+stopifnot(all(rel_err < 0.015))
+
+# CRS grade ordering (peak-IL-6 thresholds 30/200/1000/5000 pg/mL).
+grade <- function(il6) cut(il6, c(-Inf, 30, 200, 1000, 5000, Inf), labels = 0:4, right = TRUE)
+stopifnot(
+  as.integer(as.character(grade(pred["Blinatumomab", "IL6"]))) == 1L,
+  as.integer(as.character(grade(pred["OKT3", "IL6"]))) == 2L,
+  as.integer(as.character(grade(pred["TGN1412", "IL6"]))) == 3L
+)
+```
+
+# Cytokine time-courses (Figure 3)
+
+IL-6, TNF-alpha and IFN-gamma time-courses from the one locked network, on each
+drug's own scale.
+
+```{r figure-3}
+tc <- bind_rows(
+  sim_blin |> transmute(time, il6, tnf, ifng, drug = "Blinatumomab (G1)"),
+  sim_okt3 |> transmute(time, il6, tnf, ifng, drug = "OKT3 (G2)"),
+  sim_tgn |> transmute(time, il6, tnf, ifng, drug = "TGN1412 (G3)")
+) |>
+  pivot_longer(c(il6, tnf, ifng), names_to = "cytokine", values_to = "conc")
+
+ggplot(tc, aes(time, conc, colour = cytokine)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~drug, scales = "free") +
+  labs(
+    x = "Time (h)", y = "Concentration (pg/mL)",
+    title = "Figure 3 - CRS cytokine dynamics from one locked model",
+    caption = "Replicates Figure 3 of Besbassi 2026 (note the free y-axis scales)."
+  )
+```
+
+# T cell mechanism: AICD vs sustained expansion (Figure S1)
+
+The severity difference between the two anti-CD3-like agents follows from the
+cytokine-producing T cell pool. Under activation-induced cell death (OKT3) it
+peaks near 21 h and then declines, capping cytokine output; under sustained
+expansion (TGN1412) it rises continuously.
+
+```{r figure-s1}
+tcyt <- bind_rows(
+  sim_okt3 |> transmute(time, tcell_producing, drug = "OKT3 (AICD)"),
+  sim_tgn |> transmute(time, tcell_producing, drug = "TGN1412 (expansion)")
+)
+ggplot(tcyt, aes(time, tcell_producing, colour = drug)) +
+  geom_line(linewidth = 0.7) +
+  labs(
+    x = "Time (h)", y = "Cytokine-producing T cells (cells/uL)",
+    title = "Figure S1 - T cell mechanism determines CRS severity",
+    caption = "Replicates Figure S1A of Besbassi 2026."
+  )
+
+# OKT3 cytokine-producing pool peaks near 334 cells/uL at ~21 h (paper: 334 at
+# 21 h), then declines; TGN1412 keeps rising. Known-answer checks.
+okt3_peak_tcyt <- max(sim_okt3$tcell_producing)
+okt3_peak_time <- sim_okt3$time[which.max(sim_okt3$tcell_producing)]
+stopifnot(
+  abs(okt3_peak_tcyt - 334) / 334 < 0.02,
+  abs(okt3_peak_time - 21) <= 1.5,
+  # TGN1412 pool is still rising at the end of the window (no interior peak).
+  which.max(sim_tgn$tcell_producing) == nrow(sim_tgn)
+)
+```
+
+# Parameter swap test (Table S4)
+
+Exchanging the single exhaustion-rate parameter `kexhaust` between OKT3 and
+TGN1412 reverses CRS severity in the expected direction, confirming that the
+AICD-vs-expansion distinction -- not arbitrary tuning -- drives the ordering.
+
+```{r parameter-swap}
+# Remove AICD from OKT3 (kexhaust 0.08 -> 0.012) and impose it on TGN1412
+# (kexhaust 0.012 -> 0.08). A one-line ini() override on each packaged model.
+okt3_noAICD <- okt3 |> rxode2::ini(lkexhaust = log(0.012))
+tgn_AICD <- tgn |> rxode2::ini(lkexhaust = log(0.08))
+
+swap <- data.frame(
+  Condition = c(
+    "OKT3 real (AICD, kexhaust=0.08)", "OKT3 without AICD (kexhaust=0.012)",
+    "TGN1412 real (expansion, kexhaust=0.012)", "TGN1412 forced AICD (kexhaust=0.08)"
+  ),
+  `Peak IL6 (sim)` = round(c(
+    max(sim_okt3$il6),
+    max(solve_one(okt3_noAICD, ev_bolus(5))$il6),
+    max(sim_tgn$il6),
+    max(solve_one(tgn_AICD, ev_bolus(7))$il6)
+  ), 0),
+  `Peak IL6 (paper)` = c(671, 1554, 4349, 2358),
+  check.names = FALSE
+)
+knitr::kable(swap, caption = "Parameter swap test (Table S4), peak IL-6 (pg/mL).")
+
+stopifnot(all(abs(swap[["Peak IL6 (sim)"]] - swap[["Peak IL6 (paper)"]]) /
+  swap[["Peak IL6 (paper)"]] < 0.015))
+```
+
+# Tocilizumab rescue (Table S5, Figure 5)
+
+Tocilizumab (anti-IL-6R) is simulated on TGN1412-severity CRS by abolishing the
+STAT3 feedback and reducing IL-6 degradation to 30% of normal from the
+intervention time onward (Supplement S1.4.6). The structural prediction is that
+TNF-alpha and IFN-gamma are completely unaffected -- they are IL-6-independent --
+so tocilizumab alone cannot control the non-IL-6 inflammation, matching ASTCT
+guidance that severe CRS also needs corticosteroids.
+
+```{r tocilizumab}
+# Inline scenario model: the two edited lines gate the STAT3 feedback off and
+# scale IL-6 degradation after `tint`. `tint` is supplied per solve.
+toci <- tgn |>
+  rxode2::model(
+    jfeedback <- kfb * max(il6 - bl_il6, 0) * (il6 / (kmfb + il6)) * fmac * (t < tint)
+  ) |>
+  rxode2::model(
+    d / dt(il6) <- kdegil6 * (1 - 0.7 * (t >= tint)) * bl_il6 +
+      kprodil6mac * dmac * macpool_eff * fil10 +
+      phiT * kprodil6mac * tcell_producing * fil10 +
+      jfeedback - kdegil6 * (1 - 0.7 * (t >= tint)) * il6
+  )
+
+solve_toci <- function(tint_h) {
+  ev <- ev_bolus(7, tmax = 72)
+  s <- rxode2::rxSolve(toci, ev, params = c(tint = tint_h),
+                       atol = TOL$atol, rtol = TOL$rtol, returnType = "data.frame")
+  s$tint <- tint_h
+  s
+}
+toci6 <- solve_toci(6)
+toci24 <- solve_toci(24)
+
+tocifig <- bind_rows(
+  sim_tgn |> transmute(time, il6, arm = "Untreated"),
+  toci6 |> transmute(time, il6, arm = "Tocilizumab @ 6 h"),
+  toci24 |> transmute(time, il6, arm = "Tocilizumab @ 24 h")
+)
+ggplot(tocifig, aes(time, il6, colour = arm)) +
+  geom_line(linewidth = 0.7) +
+  labs(
+    x = "Time (h)", y = "IL-6 (pg/mL)",
+    title = "Figure 5A - Tocilizumab rescue of TGN1412-severity CRS",
+    caption = "Replicates Figure 5A of Besbassi 2026; earlier intervention is more effective."
+  )
+
+# Structural known-answer gate: TNF-alpha and IFN-gamma are IL-6-independent, so
+# tocilizumab leaves them unchanged at any intervention time. They are exactly
+# independent of IL-6 in the equations; the residual difference below is only
+# adaptive-solver noise (the IL-6 state shares the coupled system's step
+# control), so a 0.1% relative bound is the right gate for "completely
+# unaffected".
+reltol <- 1e-3
+stopifnot(
+  abs(max(toci6$tnf) - max(sim_tgn$tnf)) / max(sim_tgn$tnf) < reltol,
+  abs(max(toci6$ifng) - max(sim_tgn$ifng)) / max(sim_tgn$ifng) < reltol,
+  abs(max(toci24$tnf) - max(sim_tgn$tnf)) / max(sim_tgn$tnf) < reltol,
+  abs(max(toci24$ifng) - max(sim_tgn$ifng)) / max(sim_tgn$ifng) < reltol,
+  # Breaking the loop lowers peak IL-6 below the untreated value, and earlier is
+  # better (6 h below 24 h).
+  max(toci6$il6) < max(sim_tgn$il6),
+  max(toci6$il6) < max(toci24$il6)
+)
+```
+
+# Dose-response shapes (Figure 7)
+
+From the same locked network the three agents produce three qualitatively
+distinct dose-response shapes with no dose-specific tuning: blinatumomab
+gradual, TGN1412 switch-like (cooperative nH = 3.0 near the amplification
+threshold), and OKT3 a plateau (the AICD ceiling).
+
+```{r figure-7}
+dr_blin <- tibble(dose = 10^seq(-3, -1, length.out = 10)) |>
+  rowwise() |>
+  mutate(il6 = max(solve_one(blin, ev_infusion(dose, tmax = 168, by = 1))$il6)) |>
+  ungroup() |>
+  mutate(drug = "Blinatumomab (mg/day, gradual)")
+
+dr_okt3 <- tibble(dose = c(0.5, 1, 2, 5, 10, 20)) |>
+  rowwise() |>
+  mutate(il6 = max(solve_one(okt3, ev_bolus(dose, by = 1))$il6)) |>
+  ungroup() |>
+  mutate(drug = "OKT3 (mg bolus, plateau)")
+
+dr_tgn <- tibble(dose_mgkg = c(0.0003, 0.00066, 0.001, 0.0017, 0.003, 0.01, 0.1)) |>
+  rowwise() |>
+  mutate(il6 = max(solve_one(tgn, ev_bolus(dose_mgkg * 70, by = 1))$il6)) |>
+  ungroup() |>
+  mutate(dose = dose_mgkg, drug = "TGN1412 (mg/kg bolus, switch-like)")
+
+bind_rows(
+  dr_blin |> select(dose, il6, drug),
+  dr_okt3 |> select(dose, il6, drug),
+  dr_tgn |> select(dose, il6, drug)
+) |>
+  ggplot(aes(dose, il6)) +
+  geom_line() +
+  geom_point(size = 1) +
+  geom_hline(yintercept = c(30, 200, 1000, 5000), linetype = 3, colour = "grey60") +
+  facet_wrap(~drug, scales = "free_x") +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(
+    x = "Dose (log scale; units per facet)", y = "Peak IL-6 (pg/mL, log scale)",
+    title = "Figure 7 - Three dose-response shapes from one locked model",
+    caption = "Replicates Figure 7 of Besbassi 2026. Dashed lines: CRS grade thresholds."
+  )
+
+# Shape gates, robust to the exact grid:
+# - Blinatumomab rises monotonically and stays mild (71-226 pg/mL in the paper).
+# - OKT3 is a plateau: < 1.3-fold across a 40-fold dose range.
+# - TGN1412 is switch-like: a large fold-change from low to high dose.
+stopifnot(
+  all(diff(dr_blin$il6) > 0),
+  max(dr_blin$il6) < 300,
+  max(dr_okt3$il6) / min(dr_okt3$il6) < 1.3,
+  max(dr_tgn$il6) / min(dr_tgn$il6) > 10
+)
+```
+
+# Illustrative virtual populations (Figure S2)
+
+The paper generates illustrative virtual populations (N = 100 per drug) by
+sampling log-normal variability (CV 25-30%) on the T cell activation parameters
+and the macrophage pool. These are a sensitivity illustration, not a calibrated
+population prediction, so the distributions below are qualitative. Note the
+cohort is drawn from rxode2's thread-partitioned RNG and will differ slightly
+across machines; no exact distribution is asserted.
+
+```{r virtual-population}
+set.seed(20261224)
+n <- 100L
+cv <- 0.275
+draw <- function() exp(stats::rnorm(n, 0, sqrt(log(cv^2 + 1))))
+
+make_vp <- function(ui) {
+  ui |> rxode2::model({
+    kact <- exp(lkact) * mkact
+    kprolif <- exp(lkprolif) * mkprolif
+    kexhaust <- exp(lkexhaust) * mkexhaust
+    ec50act <- exp(lec50act) * mec50
+    tactmax <- exp(ltactmax) * mtactmax
+    macpool <- exp(lmacpool) * mmac
+  })
+}
+
+vp_sim <- function(ui, ev) {
+  mults <- data.frame(
+    id = seq_len(n), mkact = draw(), mkprolif = draw(), mkexhaust = draw(),
+    mec50 = draw(), mtactmax = draw(), mmac = draw()
+  )
+  ev2 <- as.data.frame(rxode2::et(ev) |> rxode2::et(id = seq_len(n))) |>
+    dplyr::left_join(mults, by = "id")
+  s <- rxode2::rxSolve(make_vp(ui), ev2, atol = 1e-8, rtol = 1e-6,
+                       returnType = "data.frame")
+  s |> dplyr::group_by(id) |> dplyr::summarise(pil6 = max(il6), .groups = "drop")
+}
+
+vp <- bind_rows(
+  vp_sim(blin, ev_infusion(0.028, tmax = 168, by = 2)) |> mutate(drug = "Blinatumomab"),
+  vp_sim(okt3, ev_bolus(5, by = 2)) |> mutate(drug = "OKT3"),
+  vp_sim(tgn, ev_bolus(7, by = 2)) |> mutate(drug = "TGN1412")
+) |>
+  mutate(grade = cut(pil6, c(-Inf, 30, 200, 1000, 5000, Inf),
+                     labels = c("<G1", "G1", "G2", "G3", "G4"), right = TRUE))
+
+ggplot(vp, aes(grade, fill = drug)) +
+  geom_bar(position = "dodge") +
+  labs(
+    x = "Predicted CRS grade (peak-IL-6 surrogate)", y = "Virtual subjects (of 100)",
+    title = "Figure S2 - Illustrative CRS grade distributions",
+    caption = "Qualitatively reproduces Figure S2 of Besbassi 2026."
+  )
+
+# Robust ordering check only: median peak IL-6 preserves the cross-drug
+# severity ordering for any reasonable cohort.
+vp_med <- vp |> group_by(drug) |> summarise(m = median(pil6), .groups = "drop")
+stopifnot(
+  vp_med$m[vp_med$drug == "Blinatumomab"] <
+    vp_med$m[vp_med$drug == "OKT3"],
+  vp_med$m[vp_med$drug == "OKT3"] <
+    vp_med$m[vp_med$drug == "TGN1412"]
+)
+```
+
+# Assumptions and deviations
+
+- **Drug concentration units.** The published state `Cdrug` is in nM. The
+  packaged state `central` holds drug mass in mg; the model converts to nM with
+  `Cc <- central / vc * 1e6 / mw` (mg/L to nM for a molecular weight in Da,
+  Table 1). Dosing is therefore in clinical mg, and the Hill `EC50,act` (nM) is
+  dimensionally consistent.
+- **TGN1412 body weight.** The paper gives the TGN1412 trial dose as 0.1 mg/kg.
+  The base model has no body-weight covariate on CL or V (Table 1 reports a
+  single CL and Vcentral per drug), so the maintainers evaluated the point
+  prediction at the standard 70 kg reference (7 mg), which reproduces the
+  paper's TGN1412 peaks exactly.
+- **Diagnostic cumulative-IL-6 state omitted.** The paper lists an eleventh
+  integrator variable (cumulative IL-6 exposure); the supplement states it is a
+  diagnostic output that enters no right-hand side, so it is not carried as a
+  model state.
+- **IL-6 degradation during tocilizumab rescue.** Supplement S1.4.6 reduces
+  `kdeg,IL6` to 30% of normal from the intervention time. Because each cytokine
+  carries a homeostatic source `kdeg,X * baseline`, the scenario model scales
+  both the source and the elimination term of IL-6 by the same factor, which
+  reproduces the published paradoxical raw-IL-6 rise under receptor-mediated
+  clearance blockade.
+- **IL-10 baseline drift.** Per the printed equations (Supplement S1.4.5),
+  macrophage-derived production of IFN-gamma, TNF-alpha, IL-6 and IL-1beta uses
+  the baseline-subtracted macrophage fraction (zero at baseline), whereas IL-10
+  uses the raw fraction. IL-10 is therefore not exactly at steady state at
+  t = 0 (a small upward drift). This is faithful to the paper's equations, not
+  an encoding choice.
+- **Equation source.** The structural ODEs were transcribed from Supplement
+  Section S1.4, which the maintainers recovered from the supplement PDF because
+  the full-text (JATS) converter dropped the equation images.
+- **Virtual populations.** The illustrative cohorts vary only the T cell
+  activation parameters and the macrophage pool (the paper's dominant CRS
+  drivers); the paper's additional body-weight scaling of CL and V is not part
+  of the packaged base model and is omitted. Distributions are illustrative and
+  machine-dependent and are not asserted exactly.
+- **Correction notices.** No correction or erratum to this article was found as
+  of 2026-12-24.
+```

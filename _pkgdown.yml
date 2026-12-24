@@ -1264,6 +1264,8 @@ navbar:
         href: articles/Zhang_2012_bivalirudin.html
       - text: "Blinatumomab (Clements 2020)"
         href: articles/Clements_2020_blinatumomab.html
+      - text: "Blinatumomab qsp (Besbassi 2026)"
+        href: articles/Besbassi_2026_cytokine_release_syndrome.html
       - text: "Bms911543 cyp1a2 tdi (Zhou 2015)"
         href: articles/Zhou_2015_bms911543_invitro.html
       - text: "Bms911543 hlm (Zhou 2015)"
@@ -6816,6 +6818,8 @@ navbar:
         href: articles/Raigani_2017_mtpa.html
       - text: "Mu receptor binding (Mann 2022)"
         href: articles/Laffont_2025_opioid_overdose_reversal_simulation.html
+      - text: "Muromonab qsp (Besbassi 2026)"
+        href: articles/Besbassi_2026_cytokine_release_syndrome.html
       - text: "Mxylene pbpk (McNally 2011)"
         href: articles/McNally_2011_mxylene.html
       - text: "MycophenolateMofetil (Tsyplakova 2025)"
@@ -10196,6 +10200,8 @@ navbar:
         href: articles/Navid_2016_theophylline_pbpk.html
       - text: "Theophylline pediatric asthma (elDesoky 1997)"
         href: articles/elDesoky_1997_theophylline_pediatric_asthma.html
+      - text: "Theralizumab qsp (Besbassi 2026)"
+        href: articles/Besbassi_2026_cytokine_release_syndrome.html
       - text: "Thioguanine (Bayoumy 2025)"
         href: articles/Bayoumy_2025_thioguanine.html
       - text: "Thiotepa (Brooks 2026)"
@@ -11762,6 +11768,7 @@ articles:
   - articles/Bertin_2026_propofol
   - articles/Berton_2024_pregnancy_physiology
   - articles/Bertrand_2011_S33138
+  - articles/Besbassi_2026_cytokine_release_syndrome
   - articles/Betts_2018_mAb_linear_PK
   - articles/Betts_2019_pf_06671008
   - articles/Betts_2020_her2_adc_translation

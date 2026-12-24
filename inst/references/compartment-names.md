@@ -793,6 +793,14 @@ The three canonicals below describe the drug-target-effector-cell mass-action bi
 - **Example models:** `Poels_2025_elranatamab_qsp.R`.
 - **Notes:** Founding example Poels 2025 (Supplementary Eqs 28-29). Baseline marrow T cells are not independent of `tcell_central`: the paper asserts steady state at t = 0, which fixes the ratio at `(k_TC_c_BM * Vc) / (k_TC_BM_c * V_BM)`.
 
+### tcell_resting, tcell_activated, tcell_producing, tcell_exhausted (**canonical T-cell activation-state cascade**)
+- **Type:** compartment
+- **Role:** The four first-order-coupled T-cell activation states (cells/uL) of a cytokine-release-syndrome QSP model. `tcell_resting` is the quiescent pool held at a set point by slow homeostatic turnover; drug binding drives resting cells into `tcell_activated`, which proliferates logistically toward a ceiling; activated cells differentiate into `tcell_producing`, the cytokine-secreting pool that drives the downstream mediator network; and `tcell_producing` cells are removed into `tcell_exhausted` by activation-induced cell death (AICD). The resting -> activated -> producing -> exhausted ordering is the mechanistic backbone shared across T-cell-activating therapies, with only the transition-rate values differing by drug.
+- **Source aliases:**
+  - `Trest`, `Tact`, `Tcyt`, `Texh` -- Besbassi 2026 paper notation (T_rest / T_act / T_cyt / T_exh).
+- **Example models:** `Besbassi_2026_blinatumomab_qsp.R` (founding example), `Besbassi_2026_theralizumab_qsp.R`, `Besbassi_2026_muromonab_qsp.R`.
+- **Notes:** Ratified by the maintainers 2026-12-24 (PMC13762425). These are ACTIVATION-phenotype states, distinct from the LOCATION-based circulating / marrow pools `tcell_central` / `tcell_bonemarrow`: a model may in principle carry both axes, so the activation states are named by phenotype rather than by site. `tcell_producing` names the cytokine-producing phenotype (paper `T_cyt`); the longer `tcell_cytokine_producing` was rejected as needlessly verbose. Distinct from the combinatorial receptor-synapse states of `Abrams_2022_sar442257_qsp.R`, which are genuinely paper-specific and use `paper_specific_compartments`; these four generalise to any CRS / CAR-T / T-cell-engager QSP model and so are registered as canonicals.
+
 ### flc (**canonical involved serum free light chain**)
 - **Type:** compartment
 - **Role:** Involved serum free light chain concentration (mg/L), produced in proportion to total myeloma-cell burden and cleared first-order. Used as the response biomarker for patients whose M-protein is not measurable at baseline (IMWG threshold 0.5 g/dL), so the two states together give an "integrated paraprotein" per patient.
@@ -5350,6 +5358,14 @@ Indirect-response state variables of the Xiang 2018 baicalein anti-inflammatory 
   - `IFN-alpha`, `IFNa`, `IFN` -- prose and figure-axis notation.
 - **Example models:** `Benson_2010_bhma_mouse.R` (founding example -- IFN-alpha induced in male CD-1 mice by the TLR-7 agonist BHMA, `d/dt(ifna) <- smax * Cc / (ec50 + Cc) - kout * ifna` with `ifna(0) <- 0`).
 - **Notes:** Ratified by the maintainers 2026-09-02 (PMC2825998) as a new member of this inflammatory-mediator family, alongside `tnf` / `il6` / `inos` / `no`. The trailing `a` is the interferon SUBTYPE, not a stylistic flourish: IFN-beta and IFN-gamma are distinct, separately-assayed biomarkers that will want the sibling names `ifnb` and `ifng`, so a bare `ifn` (the strict `tnf` analogue -- `tnf` needs no subtype letter because TNF-beta is not a routine biomarker) would have forced an asymmetric retrofit later. Distinct from the generic registered `effect` state, which would erase the analyte from the state name; distinct also from the `cytokine_bonemarrow` / `cytokine_transit1..5` / `cytokine_central` family, which is a cytokine-release-syndrome release-and-delay chain for a generic UNNAMED cytokine rather than a named-analyte biomarker pool. The residual-error name is the standard non-parent-output form `addSd_ifna` / `propSd_ifna`.
+
+### il1b (**canonical IL-1beta indirect-response state**)
+- **Type:** compartment
+- **Role:** Interleukin-1beta turnover state (pg/mL) with endogenous zero-order production holding it at a physiological baseline and first-order elimination, plus a stimulated macrophage-derived production term in cytokine-release-syndrome models. One of the macrophage-amplified pro-inflammatory mediators (with IL-6 and TNF-alpha) released once the macrophage compartment is engaged.
+- **Source aliases:**
+  - `IL1B`, `IL-1beta`, `IL-1b` -- prose, table and figure-axis notation.
+- **Example models:** `Besbassi_2026_blinatumomab_qsp.R` (founding example -- `d/dt(il1b) <- kdegil1b * bl_il1b + kprodil1bmac * dmac * macpool_eff * fil10 - kdegil1b * il1b`), `Besbassi_2026_theralizumab_qsp.R`, `Besbassi_2026_muromonab_qsp.R`.
+- **Notes:** Ratified by the maintainers 2026-12-24 (PMC13762425). A well-formed member of the inflammatory-mediator family alongside `tnf` / `il6` / `il10` / `ifng` / `ifna`, following the same lowercase analyte-named-state convention. The same token `il1b` also exists in a DIFFERENT namespace as the IL-1beta binding-partner metabolite-suffix (Type: metabolite-suffix, `AitOudhia_2012_canakinumab.R`); the two coexist exactly as the `il6` state coexists with the `IL6` covariate, because the register keys compartment canonicals and metabolite suffixes separately (and the per-section duplicate check keys on the `##` section, which differs between the two). The residual-error name is the standard non-parent-output form `addSd_il1b` / `propSd_il1b`.
 
 ---
 
