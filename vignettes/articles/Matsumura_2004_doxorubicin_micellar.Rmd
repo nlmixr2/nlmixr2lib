@@ -1,0 +1,396 @@
+---
+title: "Micellar doxorubicin NK911 (Matsumura 2004)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Micellar doxorubicin NK911 (Matsumura 2004)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+NK911 is a polymeric micelle of a polyethyleneglycol-poly(aspartic acid)
+block copolymer, partly conjugated with doxorubicin (DXR), that physically
+entraps further DXR in its hydrophobic core (diameter about 40 nm). Matsumura
+2004 ran the first-in-human phase I trial at the National Cancer Center
+Hospital, Tokyo: 23 patients with refractory solid tumours received NK911 6 to
+67 mg/m^2 (DXR equivalent) as an intravenous infusion at 10 mg/min every 3
+weeks. Plasma DXR (total: micelle-entrapped plus released) was measured by
+HPLC for 168 h after the first dose.
+
+Each patient's profile was fitted to a **three-compartment model** with
+zero-order infusion input in WinNonlin, and the dose-group means of the
+derived parameters (half-lives, AUC, CLtot, Vss, V1, MRT) were reported in
+Table 4. The packaged file is the typical-value model of the 50 mg/m^2 group
+(n = 11), which is the recommended phase II dose and the largest group.
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Matsumura_2004_doxorubicin_micellar"))
+```
+
+* Citation: `r mod$reference`
+* Article: [Br J Cancer 2004;91:1775-1781](https://doi.org/10.1038/sj.bjc.6602204)
+
+```{r description}
+cat(strwrap(mod$description, 76), sep = "\n")
+```
+
+# Population
+
+```{r population}
+p <- mod$population
+data.frame(
+  Item = c("Species", "N", "Age", "Female (%)", "Disease", "Dose", "Region"),
+  Value = c(
+    p$species, p$n_subjects, p$age_range, p$sex_female_pct,
+    p$disease_state, p$dose_range, p$regions
+  )
+) |>
+  knitr::kable(caption = "Study population (Matsumura 2004 Table 1, Table 5 and Methods).")
+```
+
+Table 1 lists 23 patients (15 male, 8 female; median age 61.5, range 48-72
+years; ECOG PS 0 in 6 and 1 in 17; median 2 prior regimens). Primary tumours
+(Table 5) were pancreas (7), colorectum (7), oesophagus (3), gall bladder (3),
+stomach (2) and a leiomyosarcoma (1). No patient had received an
+anthracycline. Body weight and body-surface area are not reported.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: 3 compartments, zero-order input, elimination from central | -- | Methods, Pharmacokinetic analysis (Equation 1) |
+| Infusion rate 10 mg DXR equivalent per min | -- | Methods, Drug administration |
+| `lcl`: CLtot 6.7 mL/min/kg = 0.402 L/h/kg | log(0.402) | Table 4, 50 mg/m^2 |
+| `lvc`: V1 (L/kg) | log(0.167) | Table 4, 50 mg/m^2 |
+| `lq`, `lvp`: shallow peripheral Q and Vp | log(0.25993), log(0.74167) | Back-solved from Table 4 t1/2alpha, t1/2beta, t1/2gamma and Vss (below) |
+| `lq2`, `lvp2`: deep peripheral Q2 and Vp2 | log(0.24579), log(13.991) | Back-solved from Table 4 t1/2alpha, t1/2beta, t1/2gamma and Vss (below) |
+| `propSd`: not reported, fixed at 0 | 0 | -- |
+| Concentration = 1000 x central / Vc (mg/kg per L/kg to ng/mL) | -- | Units of Table 4 and Figure 2 |
+
+## The peripheral parameters
+
+Table 4 prints, for the 50 mg/m^2 group, six numbers that a mammillary
+three-compartment model must satisfy: the three disposition half-lives, CLtot,
+V1 and Vss. With CL and V1 taken directly, k10 = CL/V1 is fixed and the four
+remaining micro-constants (k12, k21, k13, k31) are the solution of the three
+eigenvalue relations plus V1 x (1 + k12/k21 + k13/k31) = Vss. The positive
+solution is unique up to swapping the two peripheral compartments; the faster
+one is `peripheral1`. The chunk below recovers the half-lives and Vss from the
+packaged parameters, which is the check that the back-solve was done
+correctly, and compares the implied MRT (= Vss/CL) with the independently
+reported MRT0-inf.
+
+```{r backsolve-check}
+th <- exp(mod$theta[c("lcl", "lvc", "lq", "lvp", "lq2", "lvp2")])
+names(th) <- c("cl", "vc", "q", "vp", "q2", "vp2")
+k10 <- th[["cl"]] / th[["vc"]]
+k12 <- th[["q"]] / th[["vc"]]
+k21 <- th[["q"]] / th[["vp"]]
+k13 <- th[["q2"]] / th[["vc"]]
+k31 <- th[["q2"]] / th[["vp2"]]
+rate_matrix <- rbind(
+  c(-(k10 + k12 + k13), k21, k31),
+  c(k12, -k21, 0),
+  c(k13, 0, -k31)
+)
+lambda <- sort(-eigen(rate_matrix)$values, decreasing = TRUE)
+
+check <- data.frame(
+  Quantity = c(
+    "t1/2alpha (min)", "t1/2beta (h)", "t1/2gamma (h)", "Vss (L/kg)",
+    "MRT = Vss/CL (h)"
+  ),
+  model = c(
+    60 * log(2) / lambda[1], log(2) / lambda[2], log(2) / lambda[3],
+    sum(th[c("vc", "vp", "vp2")]),
+    sum(th[c("vc", "vp", "vp2")]) / th[["cl"]]
+  ),
+  table4 = c(7.5, 2.8, 64.2, 14.9, 37.0)
+)
+check$pct <- 100 * (check$model / check$table4 - 1)
+# The first four rows are what the peripheral parameters were solved to
+# reproduce; the residual is the 5-significant-figure rounding of Q and V.
+# MRT is not a fitting target: it agrees because Table 4 satisfies
+# Vss = CL x MRT within rounding.
+stopifnot(
+  all(abs(check$pct[1:4]) < 0.05),
+  abs(check$pct[5]) < 1
+)
+check |>
+  dplyr::mutate(dplyr::across(c(model, pct), \(x) signif(x, 4))) |>
+  dplyr::rename("Packaged model" = model, "Table 4 (50 mg/m^2)" = table4, "Difference (%)" = pct) |>
+  knitr::kable(caption = "Half-lives, Vss and MRT implied by the packaged parameters.")
+```
+
+# Virtual cohort
+
+All parameters are per kg and the model doses in mg/kg, so one typical
+patient per dose group represents the group. The paper doses in mg/m^2 and
+reports neither weight nor body-surface area (BSA), so a conversion is
+needed. Table 4 itself supplies it: for each group, AUC0-inf x CLtot is the
+dose per kg (both are means of individual values, so the identity holds only
+approximately).
+
+```{r bsa-per-kg}
+table4 <- data.frame(
+  dose_m2 = c(36, 50, 67),
+  n = c(3, 11, 6),
+  auc = c(2460.5, 3262.7, 4174.1), # ng h/mL
+  cl = c(6.4, 6.7, 6.8), # mL/min/kg
+  vss = c(12.0, 14.9, 16.3), # L/kg
+  thalf_gamma = c(54.8, 64.2, 73.6), # h
+  mrt = c(32.0, 37.0, 41.2) # h
+)
+table4$dose_mg_per_kg <- table4$auc / 1000 * table4$cl * 60 / 1000
+table4$bsa_per_kg <- table4$dose_mg_per_kg / table4$dose_m2
+knitr::kable(
+  table4[, c("dose_m2", "n", "dose_mg_per_kg", "bsa_per_kg")] |>
+    dplyr::mutate(dplyr::across(c(dose_mg_per_kg, bsa_per_kg), \(x) signif(x, 4))) |>
+    dplyr::rename(
+      "Dose (mg/m^2)" = dose_m2, n = n,
+      "AUC x CL (mg/kg)" = dose_mg_per_kg, "Implied BSA/weight (m^2/kg)" = bsa_per_kg
+    ),
+  caption = "Dose per kg implied by Table 4 (AUC0-inf x CLtot)."
+)
+```
+
+The three groups agree on about 0.026 m^2/kg (within 3%). The 50 mg/m^2
+value, 0.02623 m^2/kg, converts every dose; it corresponds, for example, to a
+61 kg patient with a BSA of 1.6 m^2, which is used to set the infusion
+duration (dose in mg / 10 mg/min). With BSA 1.6 m^2 the infusion lasts 58 s
+at 6 mg/m^2 and 10.7 min at 67 mg/m^2, close to the reported range of 58 s to
+12 min 15 s.
+
+```{r cohort}
+bsa_per_kg <- 0.02623 # m^2/kg, Table 4 50 mg/m^2 AUC x CLtot / dose
+bsa <- 1.6 # m^2, assumed; sets the infusion duration only
+doses <- data.frame(dose_m2 = c(6, 12, 24, 36, 50, 67)) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    amt = dose_m2 * bsa_per_kg, # mg/kg
+    dur = dose_m2 * bsa / 10 / 60 # h, at 10 mg/min
+  )
+```
+
+# Simulation
+
+```{r simulate}
+obs_times <- sort(unique(c(
+  0, seq(1 / 60, 0.5, by = 1 / 60), seq(0.75, 12, by = 0.25),
+  seq(13, 168, by = 1), seq(180, 1200, by = 12)
+)))
+ev <- dplyr::bind_rows(
+  doses |> dplyr::transmute(id, time = 0, amt, dur, evid = 1L, cmt = "central"),
+  tidyr::expand_grid(id = doses$id, time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim <- as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame")) |>
+  dplyr::select(id, time, Cc) |>
+  dplyr::left_join(doses, by = "id")
+```
+
+## Figure 2: mean plasma DXR concentrations
+
+```{r fig2, fig.cap = "Typical-value simulation of the Figure 2 design of Matsumura 2004 (plasma DXR after NK911 6-67 mg/m^2, 0-168 h). The published figure shows observed dose-group means."}
+sim |>
+  dplyr::filter(dplyr::between(time, 1e-6, 168)) |>
+  ggplot(aes(time, Cc, colour = factor(dose_m2))) +
+  geom_line() +
+  scale_y_log10(limits = c(0.1, 1e4)) +
+  scale_x_continuous(breaks = seq(-24, 168, by = 24), limits = c(-24, 168)) +
+  labs(x = "Time (h)", y = "Plasma DXR conc. (ng/mL)", colour = "Dose (mg/m^2)") +
+  theme_bw()
+```
+
+For the upper curves of the published figure (36-67 mg/m^2) the observed
+means are roughly 10-14 ng/mL at 24 h, 6-9 ng/mL at 48 h, 4-6 ng/mL at 72 h and
+1.5-3 ng/mL at 168 h. The typical-value curves give 8-15, 6-11, 4.6-8.5
+and 1.6-3.0 ng/mL at those times. The 6 and 12 mg/m^2 profiles fall below the
+assay's quantifiable range after 48-72 h in the paper, which is why the
+single-patient parameters at those doses are unreliable (Results,
+Pharmacokinetics).
+
+## Figure 3: dose proportionality of AUC and C5min
+
+```{r fig3, fig.cap = "Replicates Figure 3 of Matsumura 2004. Lines: typical-value AUC0-inf and the concentration 5 min after the end of infusion. Points: Table 4 group mean AUC0-inf +/- SD (A); the lowest and highest observed peak concentrations quoted in the Results (B)."}
+c5_exact <- as.data.frame(rxode2::rxSolve(
+  mod,
+  dplyr::bind_rows(
+    doses |> dplyr::transmute(id, time = 0, amt, dur, evid = 1L, cmt = "central"),
+    doses |> dplyr::transmute(id, time = dur + 5 / 60, amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central")
+  ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)),
+  returnType = "data.frame"
+)) |>
+  dplyr::left_join(doses |> dplyr::select(id, dose_m2), by = "id")
+
+auc_sim <- doses |> dplyr::mutate(auc = amt / th[["cl"]] * 1000)
+
+table4_all <- data.frame(
+  dose_m2 = c(6, 12, 24, 36, 50, 67),
+  auc = c(601.4, 495.3, 2257.7, 2460.5, 3262.7, 4174.1),
+  sd = c(NA, NA, NA, 469.9, 425.2, 471.2)
+)
+p_a <- ggplot() +
+  geom_line(data = auc_sim, aes(dose_m2, auc)) +
+  geom_pointrange(
+    data = table4_all,
+    aes(dose_m2, auc, ymin = auc - dplyr::coalesce(sd, 0), ymax = auc + dplyr::coalesce(sd, 0))
+  ) +
+  labs(x = "Dose (mg/m^2)", y = "AUC0-inf (ng h/mL)", title = "A") +
+  theme_bw()
+p_b <- ggplot() +
+  geom_line(data = c5_exact, aes(dose_m2, Cc)) +
+  geom_point(data = data.frame(dose_m2 = c(6, 67), Cc = c(586.8, 6188.2)), aes(dose_m2, Cc), shape = 17, size = 2.5) +
+  labs(x = "Dose (mg/m^2)", y = "C5 min (ng/mL)", title = "B") +
+  theme_bw()
+print(p_a)
+print(p_b)
+```
+
+The typical-value AUC line passes through the 36, 50 and 67 mg/m^2 group
+means, as the dose-proportional model should given Figure 3A. The typical
+C5min (`r paste(round(c5_exact$Cc[c5_exact$dose_m2 %in% c(36, 50, 67)]), collapse = ", ")`
+ng/mL at 36, 50 and 67 mg/m^2) sits in the middle of the individual values
+plotted in Figure 3B (roughly 2,700-3,500, 3,200-5,000 and 3,700-6,200
+ng/mL).
+
+# PKNCA validation
+
+```{r pknca}
+nca_input <- sim |>
+  dplyr::filter(!is.na(Cc))
+stopifnot(all(tapply(nca_input$time, nca_input$dose_m2, min) == 0))
+
+conc_obj <- PKNCA::PKNCAconc(nca_input, Cc ~ time | dose_m2 + id)
+dose_obj <- PKNCA::PKNCAdose(
+  doses |> dplyr::mutate(time = 0, amt_ug = amt * 1000),
+  amt_ug ~ time | dose_m2 + id,
+  duration = "dur",
+  route = "intravascular"
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE,
+  vss.iv.obs = TRUE, mrt.iv.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+Dose is passed in ug/kg and concentration is in ng/mL, so PKNCA reports CL in
+L/h/kg and Vss in L/kg.
+
+## Comparison against published values
+
+The reference values are the Table 4 group means for the three groups with
+more than one patient. Table 4 CLtot is converted to L/h/kg, and the
+terminal half-life is compared with t1/2gamma.
+
+```{r nca-compare}
+published_nca <- table4 |>
+  dplyr::transmute(
+    dose_m2,
+    aucinf.obs = auc, cl.obs = cl * 60 / 1000, vss.iv.obs = vss,
+    half.life = thalf_gamma, mrt.iv.obs = mrt
+  ) |>
+  tidyr::pivot_longer(-dose_m2, names_to = "PPTESTCD", values_to = "PPORRES")
+
+nca_sim <- as.data.frame(nca_res$result) |>
+  dplyr::filter(dose_m2 %in% c(36, 50, 67))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sim,
+  reference = published_nca,
+  by = "dose_m2",
+  params = c("aucinf.obs", "cl.obs", "vss.iv.obs", "half.life", "mrt.iv.obs"),
+  units = c(
+    aucinf.obs = "ng h/mL", cl.obs = "L/h/kg", vss.iv.obs = "L/kg",
+    half.life = "h", mrt.iv.obs = "h"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Simulated typical-value NCA versus Matsumura 2004 Table 4 group means.",
+  "* marks a difference above 20%."
+))
+```
+
+```{r nca-assert}
+pct_tab <- nca_sim |>
+  dplyr::filter(PPTESTCD %in% unique(published_nca$PPTESTCD)) |>
+  dplyr::select(dose_m2, PPTESTCD, sim = PPORRES) |>
+  dplyr::inner_join(published_nca, by = c("dose_m2", "PPTESTCD")) |>
+  dplyr::mutate(pct = 100 * (sim / PPORRES - 1))
+at50 <- dplyr::filter(pct_tab, dose_m2 == 50)
+auc_other <- dplyr::filter(pct_tab, dose_m2 != 50, PPTESTCD == "aucinf.obs")
+# Deterministic solves. At 50 mg/m^2 every compared quantity is built into the
+# packaged parameters (CL, Vss, t1/2gamma) or follows from them (AUC through
+# the dose conversion, MRT = Vss/CL), so the bounds are tight. At 36 and 67
+# mg/m^2 the AUC tests dose proportionality and the dose conversion.
+stopifnot(
+  nrow(at50) == 5,
+  all(abs(at50$pct) < 1.5),
+  nrow(auc_other) == 2,
+  all(abs(auc_other$pct) < 10)
+)
+```
+
+At 50 mg/m^2 the simulated NCA reproduces Table 4 within about 1%. At 36 and
+67 mg/m^2 the dose-proportional typical model gives AUC0-inf within 5% of the
+group means, while the terminal half-life, Vss and MRT of those groups
+differ from the 50 mg/m^2 values by 9-24% (the starred row is the 36
+mg/m^2 Vss, a mean of three patients). The paper found no significant
+difference in these parameters across 36-67 mg/m^2, so a single typical model
+is consistent with it; the group means differ because each is the mean of 3
+to 11 individual fits.
+
+# Assumptions and deviations
+
+* **Two-stage summaries packaged as typical values.** Table 4 reports the
+  mean +/- SD of individual WinNonlin fits per dose group. The 50 mg/m^2
+  group (n = 11, the recommended phase II dose) is packaged. No between-subject
+  variability is encoded: the SDs of individual estimates include estimation
+  error and are not population variance estimates. The residual SD is not
+  reported and is fixed at 0.
+* **Peripheral parameters back-solved.** The micro-constants were estimated
+  per patient but not tabulated. They were solved from the Table 4 half-lives,
+  CLtot, V1 and Vss of the 50 mg/m^2 group (unique positive solution); the
+  check above confirms the packaged values reproduce those numbers.
+* **Per-kg model.** The paper reports parameters per kg, so the states are
+  amounts per kg. Doses in mg/m^2 are converted with 0.02623 m^2/kg, the
+  ratio implied by the 50 mg/m^2 AUC0-inf x CLtot; the 36 and 67 mg/m^2 rows
+  imply the same ratio within 3%. The BSA of 1.6 m^2 is an assumption that
+  only sets the infusion duration.
+* **C5min.** The Results do not define the reference time of C5min. Under a
+  constant 10 mg/min infusion the concentration 5 min after the start of
+  infusion would barely depend on dose, which Figure 3B contradicts, so C5min
+  is taken as 5 min after the end of infusion.
+* **Analyte.** The model describes total plasma DXR (micelle-entrapped plus
+  released), as measured. Entrapped and released DXR are not separated, and
+  the DXR metabolites (doxorubicinol, aglycones) and urinary excretion
+  (7.1-16.6% over 72 h) are not modelled.
+* **Single-patient dose groups.** The 6, 12 and 24 mg/m^2 rows (n = 1 each)
+  are not used as targets; the paper attributes their divergent parameters to
+  concentrations falling below the assay limit before 168 h.
+* **Typesetting in Table 4.** The 24 mg/m^2 CLtot is printed as 46.1
+  mL/min/kg, which is inconsistent with that row's own Vss/MRT (52.3 L/kg /
+  210.9 h = 4.1 mL/min/kg) and AUC; it is probably a misprint of about 4.1-4.6.
+  The 36 mg/m^2 V1 is printed as "0.183.13 +/- 0.030". Neither row is used by
+  the packaged model.
+* **Figure readings.** Concentrations quoted from Figures 2 and 3 are read by
+  eye by the maintainers and used only for narrative comparison, not for any
+  assertion.
+* **Errata.** No erratum or correction was found in Europe PMC for this
+  article as of 2026-12-24.

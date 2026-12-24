@@ -3084,6 +3084,8 @@ navbar:
         href: articles/McKenna_2017_doxorubicin.html
       - text: "Doxorubicin mdamb468 pk (McKenna 2017)"
         href: articles/McKenna_2017_doxorubicin.html
+      - text: "Doxorubicin micellar (Matsumura 2004)"
+        href: articles/Matsumura_2004_doxorubicin_micellar.html
       - text: "Doxorubicin mouse (Choi 2021)"
         href: articles/Choi_2021_doxorubicin_sorafenib_mouse.html
       - text: "Doxorubicin mouse (Gall 2023)"
@@ -13544,6 +13546,7 @@ articles:
   - articles/Matcha_2025_amikacin
   - articles/Mathis_2022_berotralstat
   - articles/Matsumoto_2005_TF_505
+  - articles/Matsumura_2004_doxorubicin_micellar
   - articles/Mauro_2025_nilotinib
   - articles/Mawdsley_2016_triptans_mbma
   - articles/Maximova_2022_acyclovir
