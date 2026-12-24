@@ -1,0 +1,409 @@
+---
+title: "Dexamethasone + moxifloxacin intracameral implant in rabbit aqueous humour (Miranda 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dexamethasone + moxifloxacin intracameral implant in rabbit aqueous humour (Miranda 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Miranda P, Juarez-Ruiz L, Manlla L, Castro A, Palma SD, Mombru AW,
+  Pardo H, Tartara LI. Exploratory Preclinical Evaluation and Model-Based
+  Pharmacokinetics of a Dual-Drug Biodegradable Intracameral Implant in
+  Rabbits. *Pharmaceutics.* 2026;18(11):1439.
+* Article: <https://doi.org/10.3390/pharmaceutics18111439> (open access,
+  [PMC13807777](https://pmc.ncbi.nlm.nih.gov/articles/PMC13807777/))
+
+The paper evaluates a biodegradable poly(lactic-co-glycolic acid) (PLGA)
+implant placed in the anterior chamber of the rabbit eye. Each implant holds
+0.20 mg dexamethasone (DEX) and 1 mg moxifloxacin hydrochloride (MOX HCl).
+Aqueous-humour concentrations were measured in four aphakic eyes (after
+phacoemulsification) and four phakic (non-operated) eyes, and the authors fitted
+a separate Monolix model for each drug and each ocular condition (Section 2.9):
+
+* DEX: two-compartment model with first-order input from the implant, linear
+  clearance and no lag time (Section 3.5, Table 3);
+* MOX HCl: one-compartment model with first-order input from the implant,
+  linear clearance and no lag time (Section 3.6, Table 4).
+
+The four fits are independent, so the package has four models that share this
+article:
+
+```{r models}
+mods <- list(
+  "DEX aphakic" = readModelDb("Miranda_2026_dexamethasone_rabbit_aphakic"),
+  "DEX phakic" = readModelDb("Miranda_2026_dexamethasone_rabbit_phakic"),
+  "MOX aphakic" = readModelDb("Miranda_2026_moxifloxacin_rabbit_aphakic"),
+  "MOX phakic" = readModelDb("Miranda_2026_moxifloxacin_rabbit_phakic")
+)
+doses <- c(
+  "DEX aphakic" = 200, "DEX phakic" = 200,
+  "MOX aphakic" = 1000, "MOX phakic" = 1000
+) # ug per implant (Section 2.1; supplementary datasets 'Dosis' / 'AMOUNT')
+```
+
+The implant is the `depot` compartment and the aqueous humour is `central`, so
+the observation `Cc` is the aqueous-humour concentration in ug/mL. The paper
+stresses that `ka` is an effective transfer-rate constant from the implant
+rather than an absorption-rate constant, and that the volumes and clearances
+are apparent model parameters rather than anatomical ocular spaces (the
+aphakic DEX peripheral volume is 446 mL against an anterior chamber of a few
+hundred microlitres).
+
+# Population
+
+Fifty female New Zealand White rabbits (2.50-3.00 kg) took part in the whole
+study; the pharmacokinetic cohort was eight of them, one study eye each
+(Table 1, Section 2.7). Four eyes underwent phacoemulsification and then
+received the implant (aphakic cohort); four non-operated eyes received the
+implant directly (phakic cohort). Aqueous humour was sampled by paracentesis on
+days 1, 2, 3, 7, 10, 14, 17 and 24. Samples that could not be collected were
+treated as missing. DEX was detectable in every collected sample; MOX HCl was
+mostly non-detectable from day 7 and those samples were entered as
+left-censored at a sample-specific limit of 0.05 ug/mL x 200 / (sample volume
+in uL), 0.20-1.00 ug/mL.
+
+# Source trace
+
+| Item | Aphakic value | Phakic value | Source |
+|---|---|---|---|
+| DEX structure: 2-cmt, first-order input, linear CL, no lag | | | Section 3.5 |
+| DEX `ka` (1/day) | 2.27 | 1.82 | Table 3 |
+| DEX `vc` = VD1 (mL) | 66.17 | 59.15 | Table 3 |
+| DEX `cl` (mL/day) | 4e-6 | 4.86 | Table 3 |
+| DEX `q` (mL/day) | 9.02 | 4.80 | Table 3 |
+| DEX `vp` = VD2 (mL) | 446.48 | 88.95 | Table 3 |
+| DEX omega VD1 (SD) | 0.28 | - | Table 3 |
+| DEX omega Q (SD) | 0.15 | - | Table 3 |
+| DEX omega CL (SD) | - | 0.17 | Table 3 |
+| DEX proportional residual error | 0.19 | 0.14 | Table 3 |
+| MOX HCl structure: 1-cmt, first-order input, linear CL, no lag | | | Section 3.6 |
+| MOX HCl `ka` (1/day) | 1.29 | 2.19 | Table 4 |
+| MOX HCl `vc` = VD (mL) | 43.61 | 29.16 | Table 4 |
+| MOX HCl `cl` (mL/day) | 31.63 | 20.73 | Table 4 |
+| MOX HCl omega ka (SD) | - | 0.72 | Table 4 |
+| MOX HCl omega CL (SD) | 0.33 | - | Table 4 |
+| MOX HCl omega VD (SD) | - | 0.21 | Table 4 |
+| MOX HCl residual error | proportional 0.44 | constant 0.16 ug/mL | Table 4 |
+| Dose: 200 ug DEX, 1000 ug MOX HCl per implant | | | Section 2.1; supplementary datasets |
+
+The omega values are standard deviations of log-normal random effects, as
+Monolix reports them, so each model stores the variance omega^2.
+
+The paper's derived quantities reproduce from these values: DEX Q/VD1 is
+`r round(9.02 / 66.17, 2)` and `r round(4.80 / 59.15, 2)` 1/day and Q/VD2 is
+`r round(9.02 / 446.48, 2)` and `r round(4.80 / 88.95, 2)` 1/day (aphakic and
+phakic; the text gives 0.14 / 0.08 and 0.02 / 0.05), and MOX HCl VD/CL is
+`r round(43.61 / 31.63, 2)` and `r round(29.16 / 20.73, 2)` days (text: 1.38 and
+1.41).
+
+# Observed data
+
+The supplementary material gives the four datasets in Monolix format. They are
+reproduced here to overlay on the simulations; `cens = 1` marks a MOX HCl
+sample with no detectable signal, whose value is its censoring limit.
+
+```{r observed}
+obs_dex <- tibble::tribble(
+  ~id, ~time, ~conc,
+  1, 1, 2.4914763243, 1, 2, 2.1383996865, 1, 3, 2.0457532753, 1, 7, 1.6342604602,
+  1, 10, 1.4507072195, 1, 14, 0.6040847300, 1, 17, 0.5701897015, 1, 24, 0.5453333473,
+  2, 1, 3.3940221864, 2, 2, 2.8707480915, 2, 3, 2.7182934783, 2, 7, 2.3651197660,
+  2, 10, 0.6255621569, 2, 14, 0.6062943287, 2, 24, 0.5302688902,
+  3, 1, 1.9222247270, 3, 2, 1.8529282243, 3, 3, 1.5388342936, 3, 7, 1.0811016120,
+  3, 10, 0.7615083068, 3, 14, 0.7336390612, 3, 17, 0.5627500178, 3, 24, 0.5494304907,
+  4, 1, 2.6569954211, 4, 2, 2.6136833083, 4, 3, 2.0427403839, 4, 7, 1.3229966848,
+  4, 10, 0.7253536098, 4, 14, 0.5174641017, 4, 17, 0.5114383188, 4, 24, 0.3766114277,
+  5, 1, 2.7525588551, 5, 2, 2.6844862567, 5, 3, 2.5353481313, 5, 7, 1.6721547390,
+  5, 10, 0.6987799042, 5, 14, 0.6455119871, 5, 17, 0.5596445816, 5, 24, 0.3766114277,
+  6, 1, 2.8752433079, 6, 2, 2.6679974725, 6, 3, 2.3984472124, 6, 7, 1.3542946940,
+  6, 17, 0.6620828899, 6, 24, 0.3419631764,
+  7, 7, 1.4168121910, 7, 10, 1.1343536202, 7, 14, 0.7426777354, 7, 17, 0.5988121700,
+  7, 24, 0.5536187987,
+  8, 1, 2.2141628509, 8, 2, 1.8350945235, 8, 10, 0.6131234043, 8, 14, 0.6018250615,
+  8, 17, 0.3487421821, 8, 24, 0.2869779079
+) |>
+  mutate(
+    model = ifelse(id <= 4, "DEX aphakic", "DEX phakic"),
+    cens = 0
+  )
+
+obs_mox <- tibble::tribble(
+  ~id, ~time, ~conc, ~cens,
+  1, 1, 9.313992675, 0, 1, 2, 5.425406949, 0, 1, 3, 3.593238272, 0,
+  1, 7, 2.720312764, 0, 1, 10, 0.20, 1, 1, 14, 0.20, 1, 1, 17, 0.20, 1, 1, 24, 0.20, 1,
+  2, 1, 14.63957465, 0, 2, 2, 10.11161524, 0, 2, 3, 6.431430887, 0,
+  2, 7, 0.20, 1, 2, 10, 0.50, 1, 2, 14, 0.40, 1, 2, 24, 0.20, 1,
+  3, 1, 13.36115844, 0, 3, 2, 5.575808856, 0, 3, 3, 4.245435629, 0,
+  3, 7, 0.333333333, 1, 3, 10, 0.20, 1, 3, 14, 0.20, 1, 3, 17, 0.333333333, 1,
+  3, 24, 0.333333333, 1,
+  4, 1, 10.73468502, 0, 4, 2, 7.275350397, 0, 4, 3, 2.12476875, 0,
+  4, 7, 1.00, 1, 4, 10, 0.20, 1, 4, 14, 0.20, 1, 4, 17, 0.20, 1, 4, 24, 0.20, 1,
+  5, 1, 16.40055539, 0, 5, 2, 13.11504623, 0, 5, 3, 7.639049553, 0,
+  5, 7, 0.20, 1, 5, 10, 0.40, 1, 5, 14, 0.20, 1, 5, 17, 0.20, 1, 5, 24, 0.20, 1,
+  6, 1, 17.08003321, 0, 6, 2, 9.835967204, 0, 6, 3, 5.771765527, 0,
+  6, 7, 0.20, 1, 6, 17, 0.20, 1, 6, 24, 0.20, 1,
+  7, 7, 0.20, 1, 7, 10, 0.20, 1, 7, 14, 0.20, 1, 7, 17, 0.20, 1, 7, 24, 0.20, 1,
+  8, 1, 15.67763301, 0, 8, 2, 12.22978639, 0,
+  8, 10, 0.20, 1, 8, 14, 0.20, 1, 8, 17, 0.20, 1, 8, 24, 0.20, 1
+) |>
+  mutate(model = ifelse(id <= 4, "MOX aphakic", "MOX phakic"))
+
+obs <- bind_rows(obs_dex, obs_mox) |>
+  mutate(censored = ifelse(cens == 1, "below LOD (limit shown)", "measured"))
+```
+
+# Typical-value profiles
+
+The typical-value (all random effects zero) profile is checked against the
+paper's analytical anchors before any stochastic simulation.
+
+```{r typical}
+times <- seq(0, 30, by = 0.1) # Section 2.9: 0-30 days, output every 0.1 day
+make_events <- function(dose, id = 1L) {
+  ev_dose <- data.frame(id = id, time = 0, amt = dose, evid = 1L, cmt = "depot")
+  ev_obs <- data.frame(id = id, time = times, amt = 0, evid = 0L, cmt = "central")
+  bind_rows(ev_dose, ev_obs)
+}
+
+typ <- bind_rows(lapply(names(mods), function(nm) {
+  rxode2::rxSolve(rxode2::zeroRe(mods[[nm]]()), events = make_events(doses[[nm]])) |>
+    as.data.frame() |>
+    transmute(model = nm, time, Cc)
+}))
+
+typ_summary <- typ |>
+  group_by(model) |>
+  summarise(cmax = max(Cc), tmax_h = 24 * time[which.max(Cc)], c_day30 = Cc[time == 30])
+knitr::kable(typ_summary, digits = 3)
+```
+
+Closed-form check for the one-compartment MOX HCl models: the solved typical
+profile must equal the Bateman function evaluated with the Table 4 values.
+
+```{r bateman}
+bateman <- function(t, dose, ka, cl, v) {
+  ke <- cl / v
+  dose / v * ka / (ka - ke) * (exp(-ke * t) - exp(-ka * t))
+}
+chk <- typ |>
+  filter(model %in% c("MOX aphakic", "MOX phakic")) |>
+  mutate(
+    closed = ifelse(
+      model == "MOX aphakic",
+      bateman(time, 1000, 1.29, 31.63, 43.61),
+      bateman(time, 1000, 2.19, 20.73, 29.16)
+    )
+  )
+stopifnot(max(abs(chk$Cc - chk$closed)) < 1e-3)
+```
+
+The aphakic DEX clearance is practically zero (4e-6 mL/day), so the
+typical aphakic profile flattens towards the mass-balance plateau
+dose / (VD1 + VD2) = `r signif(200 / (66.17 + 446.48), 3)` ug/mL; Figure 8A
+ends near 0.42 ug/mL at day 30.
+
+```{r dex-plateau}
+dex_aph_day30 <- typ_summary$c_day30[typ_summary$model == "DEX aphakic"]
+stopifnot(abs(dex_aph_day30 / (200 / (66.17 + 446.48)) - 1) < 0.1)
+```
+
+# Simulated cohorts (Figures 8 and 9)
+
+The paper simulated 10,000 virtual eyes per model in Simulx from 0 to 30
+days. Here each model is simulated in 200 eyes. The percentile bands use the
+model prediction `Cc` without residual error, which matches the narrow bands of
+Figure 8B (the phakic DEX model has only a 17% between-eye variability on
+clearance; a 14% proportional residual error would widen the bands visibly).
+
+```{r simulate}
+rxode2::rxSetSeed(2026)
+n_eyes <- 200L
+sim <- bind_rows(lapply(names(mods), function(nm) {
+  ev <- bind_rows(lapply(seq_len(n_eyes), function(i) make_events(doses[[nm]], id = i)))
+  rxode2::rxSolve(mods[[nm]](), events = ev) |>
+    as.data.frame() |>
+    transmute(model = nm, id, time, Cc)
+}))
+
+bands <- sim |>
+  group_by(model, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p20 = quantile(Cc, 0.20), p35 = quantile(Cc, 0.35),
+    p50 = median(Cc),
+    p65 = quantile(Cc, 0.65), p80 = quantile(Cc, 0.80), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+```
+
+```{r fig8, fig.width = 8, fig.height = 4, fig.cap = "Replicates Figure 8 of Miranda 2026: simulated DEX aqueous-humour concentrations (median and 5-95th, 20-80th, 35-65th percentile bands) with the observed concentrations from the supplementary datasets."}
+plot_bands <- function(drug) {
+  b <- filter(bands, grepl(drug, model))
+  o <- filter(obs, grepl(drug, model))
+  ggplot(b, aes(time)) +
+    geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.25) +
+    geom_ribbon(aes(ymin = p20, ymax = p80), fill = "steelblue", alpha = 0.35) +
+    geom_ribbon(aes(ymin = p35, ymax = p65), fill = "steelblue", alpha = 0.5) +
+    geom_line(aes(y = p50)) +
+    geom_point(data = o, aes(y = conc, shape = censored)) +
+    scale_shape_manual(values = c("measured" = 16, "below LOD (limit shown)" = 1)) +
+    facet_wrap(~model, scales = "free_y") +
+    labs(x = "Time (days)", y = "Aqueous-humour concentration (ug/mL)", shape = NULL) +
+    theme_bw() +
+    theme(legend.position = "bottom")
+}
+plot_bands("DEX")
+```
+
+```{r fig9, fig.width = 8, fig.height = 4, fig.cap = "Replicates Figure 9 of Miranda 2026: simulated MOX HCl aqueous-humour concentrations with the observed concentrations; open circles are non-detectable samples plotted at their censoring limit."}
+plot_bands("MOX")
+```
+
+# NCA of the simulated profiles (PKNCA)
+
+The paper analysed each simulated profile by NCA (PK Analix) and reported the
+median Cmax and Tmax per model (Sections 3.5 and 3.6). The same summary is
+computed here with PKNCA on the 200-eye cohorts.
+
+```{r nca}
+conc_df <- sim |> filter(!is.na(Cc))
+dose_df <- sim |>
+  distinct(model, id) |>
+  mutate(time = 0, dose = doses[model])
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | model + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ time | model + id)
+intervals <- data.frame(start = 0, end = 30, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax")) |>
+  mutate(PPORRES = ifelse(PPTESTCD == "tmax", 24 * PPORRES, PPORRES)) |>
+  select(model, PPTESTCD, PPORRES)
+
+reference <- data.frame(
+  model = c("DEX aphakic", "DEX phakic", "MOX aphakic", "MOX phakic"),
+  cmax = c(2.50, 2.70, 10.94, 19.52), # Sections 3.5 and 3.6, median Cmax (ug/mL)
+  tmax = c(31, 36, 24, 19.20) # Sections 3.5 and 3.6, median Tmax (h)
+)
+
+cmp <- ncaComparisonTable(
+  nca_tbl, reference,
+  by = "model",
+  units = c(cmax = "ug/mL", tmax = "h")
+)
+knitr::kable(cmp)
+```
+
+```{r nca-check}
+sim_med <- nca_tbl |>
+  group_by(model, PPTESTCD) |>
+  summarise(med = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  left_join(reference, by = "model", suffix = c("_sim", "_ref"))
+stopifnot(
+  # Cmax medians within 10%: a mis-transcribed volume or dose moves them by far more.
+  all(abs(sim_med$cmax_sim / sim_med$cmax_ref - 1) < 0.10),
+  # Tmax on the 0.1-day (2.4 h) output grid.
+  all(abs(sim_med$tmax_sim - sim_med$tmax_ref) <= 5)
+)
+```
+
+# Time above MIC90 benchmarks (Section 3.6)
+
+The paper reads, from the median simulated MOX HCl profile, the interval above
+two published MIC90 benchmarks: 8 ug/mL from about 9.60 to 51.60 h in aphakic
+eyes, and 16 ug/mL from about 8.60 to 32.40 h in phakic eyes.
+
+The paper's window ends (8.60 and 51.60 h) do not fall on the 0.1-day output
+grid, so the crossing times are linearly interpolated between grid points here.
+
+```{r mic}
+window_above <- function(d, threshold) {
+  s <- sign(d$conc - threshold)
+  i <- which(diff(s) != 0)
+  cross <- d$time[i] + (threshold - d$conc[i]) * diff(d$time)[i] / diff(d$conc)[i]
+  c(start_h = 24 * min(cross), end_h = 24 * max(cross))
+}
+mic <- bind_rows(
+  data.frame(
+    model = "MOX aphakic", threshold = 8, profile = c("typical value", "cohort median"),
+    rbind(
+      window_above(filter(typ, model == "MOX aphakic") |> rename(conc = Cc), 8),
+      window_above(filter(bands, model == "MOX aphakic") |> rename(conc = p50), 8)
+    ),
+    paper_start_h = 9.60, paper_end_h = 51.60
+  ),
+  data.frame(
+    model = "MOX phakic", threshold = 16, profile = c("typical value", "cohort median"),
+    rbind(
+      window_above(filter(typ, model == "MOX phakic") |> rename(conc = Cc), 16),
+      window_above(filter(bands, model == "MOX phakic") |> rename(conc = p50), 16)
+    ),
+    paper_start_h = 8.60, paper_end_h = 32.40
+  )
+)
+knitr::kable(mic, digits = 1)
+
+typ_mic <- filter(mic, profile == "typical value")
+stopifnot(
+  # The typical-value profile is deterministic, so this check does not depend
+  # on the simulated cohort. The paper read its windows off the median of
+  # 10,000 Simulx profiles, which differs slightly from the typical value.
+  all(abs(typ_mic$start_h - typ_mic$paper_start_h) <= 3),
+  all(abs(typ_mic$end_h - typ_mic$paper_end_h) <= 3)
+)
+```
+
+The window starts agree to within about 0.2 h. The ends differ by about 2 h
+(aphakic: about 50 h here against 51.6 h; phakic: about 35 h against 32.4 h).
+For the aphakic model, between-eye variability is on clearance only, and a
+higher clearance lowers the concentration at every time, so the median
+profile should equal the typical-value profile. The remaining 2 h gap
+therefore cannot be explained by the variability. It is small next to the
+24 h gap between the first two samples, and the paper's Cmax and Tmax medians
+above match closely, so it is left unexplained rather than adjusted for.
+
+# Assumptions and deviations
+
+* **Four independent models.** The paper fitted each drug and ocular condition
+  separately and did not test ocular condition as a covariate (Section 2.9), so
+  the package keeps four files rather than one model with a lens-status
+  covariate.
+* **Implant as a first-order depot.** The implant is encoded as a `depot`
+  dosed with the full nominal drug content at time zero (200 ug DEX, 1000 ug MOX
+  HCl), matching the supplementary datasets. The first samples were taken at
+  24 h, so the input phase was not directly observed and `ka` is imprecise
+  (RSE 42-70%).
+* **Aphakic DEX clearance.** Table 3 reports CL = 4 x 10^-6 mL/day with an RSE
+  that could not be estimated. It is kept as an estimated value, not fixed,
+  because the paper did not fix it; the authors attribute the near-zero value
+  to compensation among CL, Q and VD2 and caution against reading it as
+  negligible physiological clearance.
+* **MOX HCl units.** Dose and concentrations are expressed as moxifloxacin
+  hydrochloride, as the implant content and the assay calibration were (Sections
+  2.1 and 2.8). Multiply by the free-base fraction to express them as
+  moxifloxacin.
+* **Censoring.** The MOX HCl models were fitted with non-detectable samples as
+  left-censored observations (Monolix `CENSORING`). The censoring is a property
+  of the estimation data and is not part of the simulation models.
+* **Residual error in the simulated bands.** The percentile bands here use the
+  prediction without residual error; the narrow phakic DEX bands of Figure 8B
+  indicate the paper's Simulx bands did the same.
+* **Cohort size.** 200 simulated eyes per model rather than 10,000, so the
+  outer percentiles are noisier than in the paper; the checks above assert on
+  medians and on the deterministic typical-value profile only.
+* No erratum or correction to the article was found (Europe PMC search,
+  2026-12-24).
