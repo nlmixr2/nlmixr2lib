@@ -3114,6 +3114,12 @@ navbar:
         href: articles/Petkova_2022_doxycycline_chicken.html
       - text: "Doxycycline cmaxmic (Zhang 2019)"
         href: articles/Zhang_2019_doxycycline.html
+      - text: "Doxycycline dog iv (Gutierrez 2012)"
+        href: articles/Gutierrez_2012_doxycycline_dog.html
+      - text: "Doxycycline dog oral (Gutierrez 2012)"
+        href: articles/Gutierrez_2012_doxycycline_dog.html
+      - text: "Doxycycline dog sc (Gutierrez 2012)"
+        href: articles/Gutierrez_2012_doxycycline_dog.html
       - text: "Doxycycline duck ff20 (Li 2025)"
         href: articles/Li_2025_doxycycline_florfenicol_ducks.html
       - text: "Doxycycline duck ff40 (Li 2025)"
@@ -12603,6 +12609,7 @@ articles:
   - articles/Gupta_2025_erenumab_rat
   - articles/Gurjar_2023_raltegravir
   - articles/Gurski_2026_cabotegravir
+  - articles/Gutierrez_2012_doxycycline_dog
   - articles/Gwee_2020_ivermectin
   - articles/Hadigol_2026_talazoparib_enzalutamide
   - articles/Hahn_2019_sufentanil

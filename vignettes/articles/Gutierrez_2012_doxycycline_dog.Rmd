@@ -1,0 +1,535 @@
+---
+title: "Doxycycline IV, oral and long-acting SC in dogs (Gutierrez 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Doxycycline IV, oral and long-acting SC in dogs (Gutierrez 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gutierrez_2012_doxycycline_dog_iv"))$reference`
+* Article: <https://doi.org/10.1186/1751-0147-54-35>
+
+Gutierrez 2012 developed a long-acting subcutaneous preparation of
+doxycycline hyclate (DOX-h-LA: a beta-cyclodextrin inclusion complex in a
+15% poloxamer reverse-gel, 100 mg/mL) and compared its serum profile in dogs
+with an intravenous aqueous solution and an oral tablet, all at 10 mg/kg, in
+a three-period crossover. Each dog's profile was fitted separately by curve
+stripping in PKAnalyst, with a different structural model chosen for each
+route by residual sum of squares and AIC:
+
+| Route | PKAnalyst model | Packaged model |
+|-------|-----------------|----------------|
+| IV bolus, aqueous solution | Model 7, biexponential (Equation 3) | `Gutierrez_2012_doxycycline_dog_iv` |
+| Oral tablet | Model 11, one-compartment first-order input and output (Equation 1) | `Gutierrez_2012_doxycycline_dog_oral` |
+| SC long-acting | Model 13, two-compartment first-order input and output (Equation 2) | `Gutierrez_2012_doxycycline_dog_sc` |
+
+The three fits are independent (different disposition constants for the
+same dogs), so each route is packaged as its own model. Table 1 of the paper
+reports the means of the twelve individual estimates for each route.
+
+```{r models}
+mod_iv <- readModelDb("Gutierrez_2012_doxycycline_dog_iv")
+mod_po <- readModelDb("Gutierrez_2012_doxycycline_dog_oral")
+mod_sc <- readModelDb("Gutierrez_2012_doxycycline_dog_sc")
+
+# Typical values on the natural scale, named without the log prefix
+# (lalpha -> alpha, lvc -> vc, ...).
+theta <- function(mod) {
+  ini_df <- rxode2::rxode(mod)$iniDf
+  ini_df <- ini_df[!is.na(ini_df$ntheta) & startsWith(ini_df$name, "l"), ]
+  setNames(exp(ini_df$est), sub("^l", "", ini_df$name))
+}
+th_iv <- theta(mod_iv)
+th_po <- theta(mod_po)
+th_sc <- theta(mod_sc)
+```
+
+# Population
+
+Twelve clinically healthy mongrel dogs (7 males, 5 bitches) aged 2-9 years
+and weighing 18 +/- 4.2 kg (range 10-23 kg) were studied at the Facultad de
+Medicina Veterinaria y Zootecnia, UNAM, Mexico City. Each dog received
+doxycycline hyclate 10 mg/kg as (i) an intravenous bolus of a freshly made
+10% aqueous solution into the cephalic vein, (ii) a 250 mg tablet scraped to
+the individual dose and concealed in a pork sausage, and (iii) the
+long-acting preparation injected subcutaneously in the costal area in
+volumes of at most 0.3 mL per site, with 21-day washouts. Serum doxycycline
+was measured by microbiological agar diffusion (Bacillus cereus; linear
+0.05-10 ug/mL; LOQ 0.01 ug/mL) for up to 200 h.
+
+```{r population}
+str(mod_iv()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| IV structure, bolus into central, biexponential | n/a | Methods, Equation 3 ('Model 7') |
+| IV `lalpha` | log(2.49) 1/h | Table 1, IV column, row 'alpha' |
+| IV `lbeta` | log(0.09) 1/h | Table 1, IV column, row 'beta' |
+| IV `lvc` | log(0.425713) L/kg | Derived: 10 mg/kg / (A 14.99 + B 8.50 ug/mL), Table 1 IV |
+| IV `lk21` | log(0.958450) 1/h | Derived: (A beta + B alpha) / (A + B), Table 1 IV |
+| Oral structure, one compartment, first-order absorption | n/a | Methods, Equation 1 ('Model 11') |
+| Oral `lka` | log(0.465201) 1/h | Derived: ln(2) / 'K1/2ab' 1.49 h, Table 1 PO |
+| Oral `lcl` (CL/F) | log(0.137193) L/h/kg | Derived: 10 mg/kg / 'AUC0-inf' 72.89 ug*h/mL, Table 1 PO |
+| Oral `lvc` (V/F) | log(1.106418) L/kg | Derived: CL/F / (ln(2) / 'K1/2el' 5.59 h), Table 1 PO |
+| SC structure, two compartments, first-order absorption | n/a | Methods, Equation 2 ('Model 13') |
+| SC `lalpha` | log(0.07) 1/h | Table 1, SC column, row 'alpha' |
+| SC `lbeta` | log(0.005) 1/h | Table 1, SC column, row 'beta' |
+| SC `lka` | log(1.735109) 1/h | Back-solved: peak of Equation 2 at Table 1 SC 'Tmax' 2.11 h |
+| SC `lvc` (V/F) | log(3.412526) L/kg | Derived from Table 1 SC 'B' 0.86 ug/mL and the back-solved ka |
+| SC `lk21` | log(0.0240211) 1/h | Derived from Table 1 SC 'A' / 'B' and the back-solved ka |
+| `propSd` (all routes) | fixed(0) | Not reported for the individual curve-stripping fits |
+| Dose 10 mg/kg, all routes | 10 mg/kg | Methods; Abstract |
+| Mean observed profiles (validation target) | n/a | Figure 1, digitised by the maintainers |
+
+# Secondary parameters against Table 1
+
+Table 1 is a table of means of individual estimates, so its rows are not
+mutually consistent: the mean of a ratio is not the ratio of the means. The
+packaged models are built from the rows that define the concentration-time
+curve itself (the macro-constants and coefficients, or for the oral route
+the absorption and elimination half-lives and AUC). The other rows are
+compared here in closed form.
+
+## Intravenous
+
+```{r iv-secondary}
+iv <- with(as.list(th_iv), {
+  kel <- alpha * beta / k21
+  k12 <- alpha + beta - k21 - kel
+  A <- 10 / vc * (alpha - k21) / (alpha - beta)
+  B <- 10 / vc * (k21 - beta) / (alpha - beta)
+  c(
+    A = A, B = B, c0 = 10 / vc, auc = A / alpha + B / beta,
+    half_alpha = log(2) / alpha, half_beta = log(2) / beta,
+    half_kel = log(2) / kel, vc = vc, vss = vc * (1 + k12 / k21),
+    cl = 1000 * kel * vc, varea = kel * vc / beta
+  )
+})
+table1_iv <- c(
+  A = 14.99, B = 8.50, c0 = 23.54, auc = 97.34, half_alpha = 0.28,
+  half_beta = 7.44, half_kel = 2.87, vc = 6.37, vss = 11.34, cl = 134,
+  varea = 1.49
+)
+labels_iv <- c(
+  A = "A (ug/mL)", B = "B (ug/mL)", c0 = "Cs0 (ug/mL)",
+  auc = "AUC0-inf (ug*h/mL)", half_alpha = "t1/2 alpha (h)",
+  half_beta = "t1/2 beta (h)", half_kel = "K1/2el (h)", vc = "Vdc (L/kg)",
+  vss = "Vdss (L/kg)", cl = "ClB (mL/h/kg)", varea = "Vdarea (L/kg)"
+)
+tibble(
+  parameter = labels_iv,
+  model = signif(iv[names(labels_iv)], 4),
+  table1 = table1_iv[names(labels_iv)],
+  pct_diff = round(100 * (iv[names(labels_iv)] / table1_iv[names(labels_iv)] - 1), 1)
+) |>
+  dplyr::rename(
+    "Parameter" = parameter, "Packaged model" = model,
+    "Table 1 mean (IV)" = table1, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "IV: secondary parameters implied by the packaged model vs. Table 1.")
+
+# The packaged model returns the Table 1 coefficients exactly (it is built
+# from them) and C0 = A + B within 0.3% of the printed Cs0.
+stopifnot(
+  abs(iv[["A"]] / 14.99 - 1) < 1e-4,
+  abs(iv[["B"]] / 8.50 - 1) < 1e-4,
+  abs(iv[["c0"]] / 23.54 - 1) < 0.005,
+  abs(iv[["auc"]] / 97.34 - 1) < 0.05,
+  abs(iv[["half_alpha"]] / 0.28 - 1) < 0.02,
+  abs(iv[["half_beta"]] / 7.44 - 1) < 0.05
+)
+```
+
+The curve-defining rows agree: C0 within 0.3%, AUC0-inf within 3.2% and the
+terminal half-life within 3.5% of the Table 1 means. The volume and
+clearance rows cannot be reconciled with them. Dose / Cs0 is 0.425 L/kg,
+whereas Table 1 prints Vdc = 6.37 L/kg; Vdss = 11.34 L/kg is larger than
+any value the printed alpha, beta, A and B allow (1.04 L/kg); and
+ClB = 134 mL/h/kg disagrees with dose / AUC0-inf = 103 mL/h/kg. The printed
+Vdarea = 1.49 L/kg equals ClB / beta (0.134 / 0.09), so ClB and Vdarea
+were computed together and both inherit the same discrepancy. The model
+keeps the curve-defining rows; the 'K1/2el' row (2.87 h) is the half-life
+of the elimination micro-constant and is matched to within 3.3%.
+
+## Oral
+
+```{r po-secondary}
+po <- with(as.list(th_po), {
+  kel <- cl / vc
+  tmax <- log(ka / kel) / (ka - kel)
+  cmax <- 10 / vc * ka / (ka - kel) * (exp(-kel * tmax) - exp(-ka * tmax))
+  c(
+    auc = 10 / cl, half_ka = log(2) / ka, half_kel = log(2) / kel,
+    tmax = tmax, cmax = cmax, f = 100 * (10 / cl) / iv[["auc"]]
+  )
+})
+table1_po <- c(auc = 72.89, half_ka = 1.49, half_kel = 5.59, tmax = 3.88, cmax = 5.58, f = 74.88)
+labels_po <- c(
+  auc = "AUC0-inf (ug*h/mL)", half_ka = "K1/2ab (h)", half_kel = "K1/2el (h)",
+  tmax = "Tmax (h)", cmax = "Cmax (ug/mL)", f = "F (%) vs. IV"
+)
+tibble(
+  parameter = labels_po,
+  model = signif(po[names(labels_po)], 4),
+  table1 = table1_po[names(labels_po)],
+  pct_diff = round(100 * (po[names(labels_po)] / table1_po[names(labels_po)] - 1), 1)
+) |>
+  dplyr::rename(
+    "Parameter" = parameter, "Packaged model" = model,
+    "Table 1 mean (PO)" = table1, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Oral: secondary parameters implied by the packaged model vs. Table 1.")
+
+# AUC and the two half-lives are inputs; Tmax and Cmax are not, and the mean
+# half-lives and AUC reproduce the mean Tmax and Cmax to within 0.2%.
+stopifnot(
+  abs(po[["tmax"]] / 3.88 - 1) < 0.005,
+  abs(po[["cmax"]] / 5.58 - 1) < 0.005
+)
+```
+
+The oral row is internally consistent: Tmax and Cmax, which were not used to
+build the model, follow from the mean half-lives and AUC to within 0.2%. F is
+the AUC ratio to the IV model (72.6%) rather than to the printed IV AUC
+(74.88%), since the IV model reproduces that AUC only to within 3.2%.
+
+## Subcutaneous long-acting
+
+```{r sc-secondary}
+sc_curve <- function(t, p) {
+  with(as.list(p), {
+    kel <- alpha * beta / k21
+    A <- 10 / vc * ka * (k21 - alpha) / ((ka - alpha) * (beta - alpha))
+    B <- 10 / vc * ka * (k21 - beta) / ((ka - beta) * (alpha - beta))
+    A * exp(-alpha * t) + B * exp(-beta * t) - (A + B) * exp(-ka * t)
+  })
+}
+sc <- with(as.list(th_sc), {
+  kel <- alpha * beta / k21
+  A <- 10 / vc * ka * (k21 - alpha) / ((ka - alpha) * (beta - alpha))
+  B <- 10 / vc * ka * (k21 - beta) / ((ka - beta) * (alpha - beta))
+  opt <- optimize(function(t) -sc_curve(t, th_sc), c(0.1, 24))
+  c(
+    A = A, B = B, auc = 10 / (kel * vc),
+    auct = integrate(function(t) sc_curve(t, th_sc), 0, 200)$value,
+    half_alpha = log(2) / alpha, half_beta = log(2) / beta,
+    half_kel = log(2) / kel, tmax = opt$minimum, cmax = -opt$objective,
+    f = 100 * (10 / (kel * vc)) / iv[["auc"]]
+  )
+})
+table1_sc <- c(
+  A = 2.16, B = 0.86, auc = 194.18, auct = 129.70, half_alpha = 9.30,
+  half_beta = 133.61, half_kel = 45.21, tmax = 2.11, cmax = 2.8, f = 199.48
+)
+labels_sc <- c(
+  A = "A (ug/mL)", B = "B (ug/mL)", auc = "AUC0-inf (ug*h/mL)",
+  auct = "AUCt, 0-200 h (ug*h/mL)", half_alpha = "t1/2 alpha (h)",
+  half_beta = "t1/2 beta (h)", half_kel = "K1/2el (h)", tmax = "Tmax (h)",
+  cmax = "Cmax (ug/mL)", f = "F (%) vs. IV"
+)
+tibble(
+  parameter = labels_sc,
+  model = signif(sc[names(labels_sc)], 4),
+  table1 = table1_sc[names(labels_sc)],
+  pct_diff = round(100 * (sc[names(labels_sc)] / table1_sc[names(labels_sc)] - 1), 1)
+) |>
+  dplyr::rename(
+    "Parameter" = parameter, "Packaged model" = model,
+    "Table 1 mean (SC)" = table1, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "SC long-acting: secondary parameters implied by the packaged model vs. Table 1.")
+
+# A, B and Tmax are reproduced by construction (ka was back-solved from Tmax).
+# Cmax, AUC and the elimination half-life were not used and land within 6%.
+stopifnot(
+  abs(sc[["A"]] / 2.16 - 1) < 1e-4,
+  abs(sc[["B"]] / 0.86 - 1) < 1e-4,
+  abs(sc[["tmax"]] / 2.11 - 1) < 0.005,
+  abs(sc[["cmax"]] / 2.8 - 1) < 0.08,
+  abs(sc[["auc"]] / 194.18 - 1) < 0.05,
+  abs(sc[["half_kel"]] / 45.21 - 1) < 0.07
+)
+```
+
+Table 1 prints neither the absorption rate constant nor the third
+coefficient C of Equation 2 for the SC route. Because Equation 2 has no lag
+time, C = A + B. The absorption rate constant is back-solved as the root of
+dC/dt = 0 at the mean Tmax of 2.11 h (1.74 1/h, an absorption half-life of
+24 min). The checks that were not used to derive it are the Cmax of
+2.64 ug/mL (6% below the printed 2.8), AUC0-inf of 201.1 ug*h/mL (4% above
+194.18), and the elimination-constant half-life of 47.6 h (5% above the
+printed 'K1/2el' of 45.21 h). The printed half-lives of alpha and beta
+(9.30 and 133.61 h) are 6% and 4% shorter than ln(2) / mean rate constant,
+as expected when the half-life of each dog is averaged rather than its rate
+constant.
+
+# Replicate Figure 1
+
+Figure 1 shows the mean serum concentration (log scale) for each route. The
+maintainers digitised the markers from the published image after
+calibrating the axes against the tick marks. The IV squares at 4, 8 and
+10 h sit underneath the oral circles and were read by eye. The SC marker
+drawn at the axis break (about 0.74 ug/mL) has no readable time and is not
+used. The packaged typical-value profiles are overlaid.
+
+```{r figure-1}
+fig1 <- dplyr::bind_rows(
+  tibble(
+    route = "IV",
+    time = c(0.5, 1, 2, 3, 4, 6, 8, 10, 12, 24, 48),
+    conc = c(12.13, 9.45, 7.25, 6.07, 5.79, 4.77, 3.99, 3.30, 2.69, 1.19, 0.309)
+  ),
+  tibble(
+    route = "PO",
+    time = c(0.5, 1, 2, 3, 4, 6, 8, 10, 12, 24),
+    conc = c(1.00, 3.69, 5.09, 5.17, 5.34, 5.25, 4.22, 3.40, 3.06, 0.299)
+  ),
+  tibble(
+    route = "SC",
+    time = c(1, 2, 3, 4, 6, 8, 10, 12, 24, 48, 200),
+    conc = c(2.30, 2.80, 2.48, 2.59, 2.39, 2.18, 1.85, 1.60, 0.79, 0.69, 0.197)
+  )
+)
+
+t_grid <- sort(unique(c(seq(0, 4, by = 0.05), seq(4, 200, by = 0.5), fig1$time)))
+sim_route <- function(mod, dose_cmt, route) {
+  ev <- rxode2::et(amt = 10, cmt = dose_cmt) |>
+    rxode2::et(t_grid, cmt = "central")
+  rxode2::rxSolve(mod, events = ev) |>
+    as.data.frame() |>
+    dplyr::select(time, Cc) |>
+    dplyr::mutate(route = route)
+}
+sim_typ <- dplyr::bind_rows(
+  sim_route(mod_iv, "central", "IV"),
+  sim_route(mod_po, "depot", "PO"),
+  sim_route(mod_sc, "depot", "SC")
+)
+
+ggplot() +
+  geom_line(data = dplyr::filter(sim_typ, Cc > 0.05), aes(time, Cc, colour = route)) +
+  geom_point(data = fig1, aes(time, conc, colour = route, shape = route), size = 2) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)", y = "Doxycycline serum concentration (ug/mL)",
+    colour = "Route", shape = "Route",
+    title = "Figure 1 - mean observed profiles and typical-value predictions",
+    caption = "Replicates Figure 1 of Gutierrez 2012 (points: digitised means; lines: packaged models)."
+  )
+
+fig1_cmp <- fig1 |>
+  dplyr::inner_join(sim_typ, by = c("route", "time")) |>
+  dplyr::mutate(pct_diff = 100 * (Cc / conc - 1))
+stopifnot(nrow(fig1_cmp) == nrow(fig1))
+
+fig1_cmp |>
+  dplyr::mutate(Cc = signif(Cc, 3), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    "Route" = route, "Time (h)" = time, "Digitised mean (ug/mL)" = conc,
+    "Typical prediction (ug/mL)" = Cc, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Typical-value predictions vs. the digitised Figure 1 means.")
+
+fig1_summary <- fig1_cmp |>
+  dplyr::group_by(route) |>
+  dplyr::summarise(
+    median_pct = median(pct_diff),
+    median_abs_pct = median(abs(pct_diff))
+  )
+knitr::kable(fig1_summary, digits = 1, caption = "Median and median absolute difference by route.")
+
+# The curves follow from the means of individual parameters, not from a fit
+# to the mean profile. Over the sampled range each route sits within about
+# 6% of the digitised means (median absolute difference); the last sample of
+# each route is where a mean-of-parameters curve and a mean-of-concentrations
+# profile diverge most.
+stopifnot(all(abs(fig1_summary$median_pct) < 10), all(fig1_summary$median_abs_pct < 10))
+```
+
+Across the first 12 h every route is within 15% of the digitised means
+(within 10% at most times), except for the first oral sample at 0.5 h. There the mean observed
+value (1.0 ug/mL) reflects a few dogs absorbing slowly, which a single
+first-order absorption rate at the mean half-life cannot reproduce. The
+last samples diverge most: the IV model falls below the 48 h mean
+(0.11 vs. 0.31 ug/mL), the oral model stays above the 24 h mean (0.63 vs.
+0.30 ug/mL), and the SC model is above the 24 h and 200 h means. These are
+the times where the biexponential means of twelve separate fits and the
+mean of twelve concentrations differ most, and the paper reports no
+per-dog values with which to separate the two effects.
+
+# PKNCA validation
+
+NCA of each typical-value profile on the 0-200 h grid. Table 1 values come
+from the PKAnalyst model fits (the AUC0-inf and Cmax rows are calculated
+from each dog's fitted curve), so they are compared directly.
+
+```{r pknca}
+sim_nca <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L, treatment = route) |>
+  dplyr::select(id, treatment, time, Cc)
+
+dose_df <- data.frame(
+  id = 1L, treatment = c("IV", "PO", "SC"), time = 0, amt = 10,
+  route = c("intravascular", "extravascular", "extravascular")
+)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "route")
+intervals <- data.frame(
+  start = 0, end = Inf,
+  aucinf.obs = TRUE, cmax = TRUE, tmax = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tibble(
+  treatment = c("IV", "PO", "SC"),
+  aucinf.obs = c(97.34, 72.89, 194.18),
+  cmax = c(NA, 5.58, 2.8),
+  tmax = c(NA, 3.88, 2.11),
+  half.life = c(7.44, NA, 133.61)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(aucinf.obs = "h*ug/mL", cmax = "ug/mL", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "NCA of the typical-value profiles vs. Table 1 (means of twelve individual fits). * differs from reference by >20%."
+)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "cmax", "tmax", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_iv <- dplyr::filter(nca_wide, treatment == "IV")
+nca_po <- dplyr::filter(nca_wide, treatment == "PO")
+nca_sc <- dplyr::filter(nca_wide, treatment == "SC")
+
+# Deterministic checks of the solved profiles against their own closed forms
+# and against Table 1.
+stopifnot(
+  abs(nca_iv$aucinf.obs / iv[["auc"]] - 1) < 0.01,
+  abs(nca_po$aucinf.obs / po[["auc"]] - 1) < 0.01,
+  abs(nca_sc$aucinf.obs / sc[["auc"]] - 1) < 0.02,
+  abs(nca_iv$half.life / iv[["half_beta"]] - 1) < 0.02,
+  abs(nca_po$cmax / 5.58 - 1) < 0.01,
+  abs(nca_sc$cmax / 2.8 - 1) < 0.08,
+  abs(nca_iv$aucinf.obs / 97.34 - 1) < 0.05,
+  abs(nca_sc$aucinf.obs / 194.18 - 1) < 0.05
+)
+```
+
+No row differs from Table 1 by more than 20%.
+
+# Duration above the therapeutic thresholds
+
+The paper uses two thresholds. The Results give the time above 0.12 ug/mL
+as 8 h (IV), 22 h (oral) and about 200 h (SC); the Abstract gives dosing
+intervals of 48 h (IV), 24 h (oral) and at least one week (SC) for a
+minimum effective concentration of 0.5 ug/mL. The packaged typical-value
+profiles give:
+
+```{r time-above}
+time_above <- function(route, thr) {
+  d <- dplyr::filter(sim_typ, route == !!route, Cc >= thr)
+  if (nrow(d) == 0) NA_real_ else max(d$time)
+}
+tibble(
+  route = c("IV", "PO", "SC"),
+  t_012 = sapply(c("IV", "PO", "SC"), time_above, thr = 0.12),
+  t_05 = sapply(c("IV", "PO", "SC"), time_above, thr = 0.5)
+) |>
+  dplyr::rename(
+    "Route" = route,
+    "Last time >= 0.12 ug/mL (h)" = t_012,
+    "Last time >= 0.5 ug/mL (h)" = t_05
+  ) |>
+  knitr::kable(caption = "Time above the paper's two threshold concentrations (typical-value profiles, 0-200 h).")
+```
+
+The 8 h IV duration in the Results is not compatible with Figure 1, where
+the IV mean is still 0.31 ug/mL at 48 h. The oral time above 0.5 ug/mL
+(about 26 h) agrees with the 24 h of the Abstract; the oral time above
+0.12 ug/mL (37 h) is longer than the 22 h of the Results because the
+one-compartment model stays above the 24 h oral mean (Figure 1 above). For the SC route the model
+falls below 0.5 ug/mL at about 110 h. The Abstract's "at least 1 week" rests
+on the observed means, which stay near 0.7 ug/mL from 24 to 48 h; the
+biexponential means do not hold that plateau.
+
+# Assumptions and deviations
+
+- **Two-stage source, not a population fit.** Table 1 reports means
+  (with SE) of twelve individual PKAnalyst curve-stripping fits per route.
+  There are no population typical values, between-animal variances or
+  residual-error magnitudes. Each route is packaged as a fixed-parameter
+  typical dog with no random effects and the proportional residual SD fixed
+  at 0.
+- **Three independent models.** The authors chose a different structural
+  model for each route and estimated the disposition separately for each
+  (the IV terminal half-life is 7.4 h and the oral elimination half-life
+  5.6 h in the same dogs). The routes are therefore packaged as three
+  models, and the oral and SC parameters are apparent (divided by an
+  unknown absolute bioavailability).
+- **Oral model is one-compartment.** The Methods call the oral model 'two
+  compartment', but Equation 1 has a single disposition exponential and
+  Table 1 gives no alpha, beta, A or B for the oral route. Equation 1 is
+  followed.
+- **Half-life rows.** Table 1 labels 'K1/2el' and 'K1/2ab' with the unit
+  'h-1'. The Methods and Results describe them as half-lives in hours, and
+  only that reading reproduces the oral Tmax and Cmax, so they are used as
+  half-lives. Likewise the rows 'A (h-1)' and 'B (h-1)' are zero-time
+  intercepts in ug/mL (A + B = Cs0 for the IV route).
+- **Oral CL/F and V/F derived.** Neither is printed. CL/F is the dose
+  over the mean AUC0-inf and V/F = CL/F / kel.
+- **SC absorption rate back-solved.** Table 1 gives no SC absorption rate
+  or coefficient C. ka (1.735 1/h) is the root of dC/dt = 0 at the mean
+  Tmax of 2.11 h of Equation 2 with C = A + B (no lag time is described).
+  It is not fitted to any concentration data. Cmax, AUC0-inf and the
+  'K1/2el' half-life, which were not used to derive it, are reproduced
+  within 6%. The second root (0.0495 1/h) gives a profile that is near zero
+  at 10 h and is rejected.
+- **IV volume and clearance rows.** The printed Vdc (6.37 L/kg), Vdss
+  (11.34 L/kg) and ClB (134 mL/h/kg) cannot be reproduced from the printed
+  A, B, alpha and beta, which give 0.426 L/kg, 1.04 L/kg and 99.5 mL/h/kg
+  and match Cs0 and AUC0-inf. The model uses the coefficient and
+  macro-constant rows.
+- **AUCt rows.** The IV AUCt (109.66 ug*h/mL) exceeds the IV AUC0-inf
+  (97.34), which is not possible for the same profile, and the Discussion
+  quotes 109.66 as the IV AUC. AUCt is not used for the IV route.
+- **Bioavailability above 100%.** The SC preparation's 199.48% is the
+  ratio of the mean SC and IV AUC0-inf. The paper discusses possible
+  causes without resolving them. The SC model is parameterised in apparent
+  terms (V/F, with no F), so this ratio is carried implicitly.
+- **Dispersion label.** Table 1 and the Results say mean +/- SE; the
+  Methods and the Figure 1 caption say SD. The dispersion is not used.
+- **Sampling times.** The Methods list sampling to 200 h (with '72' given
+  twice); Figure 1 shows SC means at 1-48 h, one marker drawn at the axis
+  break and 200 h, IV means to 48 h and oral means to 24 h.
+- **Per-kg parameterisation.** All volumes and clearances are per kg body
+  weight as published, so doses are entered in mg/kg. There is no
+  body-weight covariate; the dogs weighed 10-23 kg.
+- **Assay.** Concentrations are microbiological (agar-diffusion) activity
+  in serum, not a chemical assay.
+- **Errata.** No correction notice for this article was found in Europe PMC
+  (checked 2026-12-24). The article has no supplementary material.
