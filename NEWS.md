@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Johannesen 2014 dofetilide, quinidine, ranolazine and verapamil with 11 linear concentration-ECG models of QTcF, early (J-Tpeakc) and late (Tpeak-Tend) repolarization, PR interval and heart rate ([doi:10.1038/clpt.2014.155](https://doi.org/10.1038/clpt.2014.155)) -- 22 healthy adults in a five-way single-dose crossover thorough-QT study (registers the covariates `CP_DOFETILIDE_NGML`, `CP_QUINIDINE_UGML`, `CP_RANOLAZINE_UGML`, `CP_VERAPAMIL_NGML` and the outputs `jtpeakc`, `tpeaktend`).
+- Add Kamp 2020 ketamine, norketamine, DHNK and HNK ([doi:10.1016/j.bja.2020.06.067](https://doi.org/10.1016/j.bja.2020.06.067)) -- healthy adult volunteers given intravenous racemic ketamine and S-ketamine.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
