@@ -13358,8 +13358,8 @@ navbar:
         href: articles/Wang_2020_vitacoxib_cat.html
       - text: "Vixarelimab (Tang 2026)"
         href: articles/Tang_2026_vixarelimab.html
-      - text: "VonWillebrandFactor (AlArashi 2025)"
-        href: articles/AlArashi_2025_vonWillebrandFactor_factorviii.html
+      - text: "VonWillebrandFactor (Daniel 2026)"
+        href: articles/Daniel_2026_vonWillebrandFactor.html
       - text: "VonicogAlfa (Bauer 2023)"
         href: articles/Bauer_2023_vonWillebrandFactor.html
       - text: "VonicogAlfa (Leebeek 2024)"
@@ -14532,6 +14532,7 @@ articles:
   - articles/Dam_2025_pegasparaginase
   - articles/Damle_2021_dalteparin
   - articles/Damnjanovic_2023_pediatric_antiepileptics
+  - articles/Daniel_2026_vonWillebrandFactor
   - articles/Danielak_2017_clopidogrel
   - articles/Danielak_2017_treosulfan
   - articles/Danielak_2020_treosulfan_rat

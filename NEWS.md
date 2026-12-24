@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Portillo 2026 infliximab and TNF-alpha QSP model in active Crohn's disease and ulcerative colitis ([doi:10.1007/s11538-026-01603-9](https://doi.org/10.1007/s11538-026-01603-9)) -- four-ODE receptor-binding model with dynamic TNF-alpha production and inverted Hill trough-clearance relationship.
+- Add Daniel 2026 high-purity von Willebrand factor ([doi:10.1182/bloodadvances.2025017898](https://doi.org/10.1182/bloodadvances.2025017898)) -- patients with von Willebrand disease undergoing surgery.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
