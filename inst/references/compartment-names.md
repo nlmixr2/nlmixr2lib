@@ -7489,6 +7489,14 @@ The namespace has two families:
 
 These tokens may appear as a trailing `_<suffix>` on a canonical compartment, parameter, or residual-SD name to denote a non-parent species tracked alongside the parent. Examples: `central_mmae` (MMAE payload central compartment), `lcl_lesn` (lesinurad clearance in the Hill-McManus dual-urate-lowering-therapy model), `propSd_dxd` (Dxd payload residual proportional SD). The suffix matches via `endsWith(name, "_<suffix>")`; the prefix must be canonical under the relevant validator's check.
 
+### arg (**canonical L-arginine metabolite suffix**)
+- **Type:** metabolite-suffix
+- **Role:** L-arginine (ARG), the amino acid formed in vivo from L-citrulline (CIT) by the renal argininosuccinate-synthetase / argininosuccinate-lyase conversion, tracked alongside the parent CIT in a joint amino-acid popPK model. ARG carries the suffix (`central_arg`, `peripheral1_arg`, `depot_arg`, `lka_arg` / `lcl_arg` / `lvc_arg` / `lvp_arg` / `lq_arg`, `logitfdepot_arg`, `lrbase_arg`, output `Cc_arg`, residual `propSd_arg` / `addSd_arg`) while CIT keeps the unsuffixed canonical names, because the biochemical conversion is unidirectional CIT -> ARG, making CIT the parent/precursor and ARG the product. The parent-to-product flux is `fm * cl * Cc` (the fraction `fm` of CIT clearance routed to ARG formation; the registered `logitfm` / `fm` pair).
+- **Source aliases:**
+  - `ARG`, `*,ARG` subscript -- Song 2026 Table 2, Figure 6 and Eqs. 1-8 notation for the arginine compartments, parameters and synthesis rate.
+- **Example models:** `Song_2026_citrulline_arginine_rat.R` (founding example; doi:10.3389/fphar.2026.1889835 -- joint CIT/ARG two-compartment rat popPK, ARG formed from CIT at `fm * cl * Cc` with near-unity `fm`, both analytes endogenously synthesised at steady-state baselines).
+- **Notes:** A spelled-out alternative `arginine` was offered per the maintainers' standing preference to spell canonical tokens out; the 3-letter `arg` was ratified (matching the paper's own ARG/CIT notation and the amino-acid 3-letter code) because the conversion is specific to these two species and the abbreviation is unambiguous here. CIT, the parent, needs no token: it keeps the unsuffixed canonical names. Ratified by the maintainers 2026-12-24 (PMC13581722).
+
 ### mmae (**canonical MMAE payload suffix**)
 - **Type:** metabolite-suffix
 - **Role:** Monomethyl auristatin E (MMAE) ADC payload species suffix.

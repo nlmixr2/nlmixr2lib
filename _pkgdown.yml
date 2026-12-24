@@ -2194,6 +2194,8 @@ navbar:
         href: articles/Urien_2004_cisplatin.html
       - text: "Citalopram (Akil 2016)"
         href: articles/Akil_2016_citalopram.html
+      - text: "Citrulline arginine rat (Song 2026)"
+        href: articles/Song_2026_citrulline_arginine_rat.html
       - text: "Cladribine (Lindemalm 2005)"
         href: articles/Lindemalm_2005_cladribine.html
       - text: "Cladribine (Savic 2017)"
@@ -14348,6 +14350,7 @@ articles:
   - articles/Song_2024_maribavir
   - articles/Song_2024_tigecycline
   - articles/Song_2025_infliximab
+  - articles/Song_2026_citrulline_arginine_rat
   - articles/Songvut_2026_andrographolide
   - articles/Sood_2026_lu177dotatate
   - articles/Soraluce_2020_linezolid
