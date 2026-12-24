@@ -12968,6 +12968,8 @@ navbar:
         href: articles/Stodtmann_2021_veliparib.html
       - text: "Velsecorat (Jakobsson 2026)"
         href: articles/Jakobsson_2026_velsecorat.html
+      - text: "Vemurafenib invitro (Gevertz 2025)"
+        href: articles/Gevertz_2025_vemurafenib.html
       - text: "Vemurafenib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Vemurafenib tumor (Mistry 2018)"
@@ -14642,7 +14644,7 @@ articles:
   - articles/Germovsek_2018_meropenem
   - articles/Germovsek_2019_vancomycin
   - articles/Gevertz_2025_teclistamab
-  - articles/Gewitz_2021_tb_ttp
+  - articles/Gevertz_2025_vemurafenib
   - articles/Ghoneim_2021_gentamicin
   - articles/Giacometti_2025_dalbavancin
   - articles/Gibbs_2011_amg221
