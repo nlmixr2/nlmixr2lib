@@ -2038,6 +2038,10 @@ navbar:
         href: articles/Viberg_2006_cefuroxime.html
       - text: "Cefuroxime axetil (Bulitta 2009)"
         href: articles/Bulitta_2009_cefuroxime_axetil.html
+      - text: "CefuroximeLysine dog (Zhao 2012)"
+        href: articles/Zhao_2012_cefuroxime_dog.html
+      - text: "CefuroximeSodium dog (Zhao 2012)"
+        href: articles/Zhao_2012_cefuroxime_dog.html
       - text: "Celecoxib cockatiel iv (Dhondt 2017)"
         href: articles/Dhondt_2017_cox2inhibitors_cockatiel.html
       - text: "Celecoxib cockatiel oral cf (Dhondt 2017)"
@@ -15147,6 +15151,7 @@ articles:
   - articles/Zhang_2026_tebipenem
   - articles/Zhao_2010_mycophenolic_acid
   - articles/Zhao_2012_abacavir
+  - articles/Zhao_2012_cefuroxime_dog
   - articles/Zhao_2013_abacavir
   - articles/Zhao_2014_ciprofloxacin
   - articles/Zhao_2014_vancomycin

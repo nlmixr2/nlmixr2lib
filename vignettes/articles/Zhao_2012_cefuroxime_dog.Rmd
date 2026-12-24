@@ -1,0 +1,443 @@
+---
+title: "Cefuroxime lysine and cefuroxime sodium in beagle dogs (Zhao 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefuroxime lysine and cefuroxime sodium in beagle dogs (Zhao 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load}
+mod_lys <- readModelDb("Zhao_2012_cefuroximeLysine_dog")
+mod_sod <- readModelDb("Zhao_2012_cefuroximeSodium_dog")
+ui_lys <- rxode2::rxode(mod_lys)
+ui_sod <- rxode2::rxode(mod_sod)
+```
+
+* Citation: `r ui_lys$reference`
+* Article: <https://doi.org/10.1155/2012/507294>
+* PubMed Central: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3403372/>
+
+Zhao and colleagues compared two salts of cefuroxime -- the established
+cefuroxime sodium and the more water-soluble cefuroxime lysine -- in a
+randomised two-period crossover in 18 healthy beagle dogs. Each dog received a
+30-min intravenous infusion of each salt at one of three dose levels (20, 40 or
+80 mg/kg, expressed as cefuroxime), with a one-week washout. Alongside the
+noncompartmental bioequivalence analysis, a three-compartment population PK
+model was fitted in NONMEM 7.1 (FOCE) **separately for each salt** (Table 5
+gives one parameter set, one set of between-dog variances and one residual
+error model per salt). The two fits are packaged as two models:
+
+* `Zhao_2012_cefuroximeLysine_dog` -- cefuroxime lysine (test salt)
+* `Zhao_2012_cefuroximeSodium_dog` -- cefuroxime sodium (reference salt)
+
+No covariate was retained in either model, so the dose is the absolute amount
+of cefuroxime (mg/kg multiplied by body weight).
+
+```{r model-units}
+str(ui_lys$units)
+```
+
+# Population
+
+`r ui_lys$population$n_subjects` healthy beagle dogs (9 male, 9 female) aged
+9-14 months and weighing 10.40-14.25 kg were enrolled, six per dose level
+(three of each sex; Methods 2.1 and Table 1). Plasma was sampled at the start
+of infusion, at 0.08, 0.17, 0.25 and 0.5 h (end of infusion) and at 0.25, 0.5,
+1, 1.5, 2, 4, 6, 8, 10 and 12 h after the end of infusion (Methods 2.2). The
+UPLC-MS/MS assay had a lower limit of quantification of 0.01 ug/mL. The
+population analysis used 504 samples, i.e. 252 per salt. Dose, age, body
+weight and sex were screened as covariates and none was kept (Methods 2.4.3,
+Table 5, Discussion).
+
+```{r population}
+str(ui_lys$population[c("species", "n_subjects", "age_range", "weight_range", "dose_range")])
+```
+
+# Source trace
+
+| Element | Lysine value | Sodium value | Source |
+|---|---|---|---|
+| Structure: 3-compartment, elimination from central, 30-min IV infusion | -- | -- | Results 3.3; Methods 2.2 |
+| `lcl` CL (L/h) | 3.74 | 4.10 | Table 5, row 'Cl (mL/h)' (unit read as L/h) |
+| `lvc` V1 (L) | 1.70 | 1.00 | Table 5, row 'V1 (mL)' (unit read as L) |
+| `lq` Q2 (L/h) | 29.5 | 38.5 | Table 5, row 'Q2 (mL/min)' (unit read as L/h) |
+| `lvp` V2 (L) | 3.58 | 4.19 | Table 5, row 'V2 (mL)' (unit read as L) |
+| `lq2` Q3 (L/h) | 0.308 | 0.0587 | Table 5, row 'Q3 (mL/min)' (unit read as L/h) |
+| `lvp2` V3 (L) | 158 | 13.6 | Table 5, row 'V3 (mL)' (unit read as L) |
+| `etalcl` (omega^2) | 0.035 | 0.0173 | Table 5, column 'sigma' |
+| `etalvc` (omega^2) | 0.881 | 0.626 | Table 5, column 'sigma' |
+| `etalq` (omega^2) | 1.77 | 0.47 | Table 5, column 'sigma' |
+| `etalvp` (omega^2) | -- | 0.0056 | Table 5, column 'sigma' |
+| `etalvp2` (omega^2) | -- | 0.0029 | Table 5, column 'sigma' |
+| `propSd` | 0.224 | 0.262 | Table 5, sigma1 = 0.0501 / 0.0686 (printed 22.4 / 26.2 CV%) |
+| `addSd` (mg/L) | 0.0541 | 0.0619 | Table 5, sigma2 = 0.0029 / 0.0038 (printed 0.0541 / 0.0619 SD) |
+
+```{r ini-tables}
+knitr::kable(as.data.frame(ui_lys$iniDf[, c("name", "est", "fix")]), digits = 4,
+             caption = "Cefuroxime lysine: ini() values.")
+knitr::kable(as.data.frame(ui_sod$iniDf[, c("name", "est", "fix")]), digits = 4,
+             caption = "Cefuroxime sodium: ini() values.")
+```
+
+# Resolving the units of Table 5
+
+Table 5 and the abstract print clearance in mL/h, volumes in mL and the
+intercompartmental clearances in mL/min. Taken literally, a 13 kg dog would
+have a 1-2 mL central volume, and the units of the two flow parameters would
+differ from each other by a factor of 60. The model files therefore encode the
+values in **L/h and L**, the units in which NONMEM must have run with doses in
+mg and time in hours. The deciding evidence is the paper's own
+noncompartmental analysis (Tables 2 and 3), computed independently of the
+population model. The two candidate readings for the flows are solved here
+for a typical dog at the mean weight of each dose group (Table 1, averaged
+over the two weighing weeks and both sexes):
+
+```{r units-check}
+# Table 1: mean weight by dose group, averaged over the week-1 and week-2
+# weighings and over the two sexes.
+wt_grp <- c(
+  "20" = mean(c(13.6, 12.9, 14.7, 13.2)),
+  "40" = mean(c(13.0, 13.0, 14.0, 13.6)),
+  "80" = mean(c(11.7, 10.9, 12.7, 11.4))
+)
+
+# Table 2 (WinNonlin), arithmetic means by dose level.
+nca_pub <- tibble::tribble(
+  ~salt,     ~dose, ~cmax,  ~aucinf.obs, ~half.life,
+  "lysine",  20,    40.37,  66.04,       1.46,
+  "lysine",  40,    92.46,  130.9,       0.91,
+  "lysine",  80,    175.7,  259.3,       1.09,
+  "sodium",  20,    41.05,  65.41,       1.50,
+  "sodium",  40,    84.20,  121.5,       1.21,
+  "sodium",  80,    186.9,  256.5,       1.29
+)
+
+typical_events <- function(dose_mgkg, wt) {
+  amt <- dose_mgkg * wt
+  obs_t <- seq(0, 12.5, by = 0.01)
+  dplyr::bind_rows(
+    data.frame(time = 0, amt = amt, rate = amt / 0.5, evid = 1L, cmt = "central"),
+    data.frame(time = obs_t, amt = 0, rate = 0, evid = 0L, cmt = "central")
+  ) |>
+    dplyr::mutate(id = 1L)
+}
+
+typical_summary <- function(mod, salt, reading) {
+  m0 <- rxode2::zeroRe(mod)
+  dplyr::bind_rows(lapply(c(20, 40, 80), function(d) {
+    s <- as.data.frame(rxode2::rxSolve(m0, typical_events(d, wt_grp[[as.character(d)]])))
+    term <- s[s$time >= 2.5 & s$time <= 6.5, ]
+    lz <- -stats::coef(stats::lm(log(Cc) ~ time, term))[[2]]
+    data.frame(
+      salt = salt, reading = reading, dose = d,
+      cmax = max(s$Cc),
+      aucinf = d * wt_grp[[as.character(d)]] / exp(m0$theta[["lcl"]]),
+      half.life = log(2) / lz
+    )
+  }))
+}
+
+# The rejected reading: Q2 and Q3 in mL/min, i.e. multiplied by 60/1000 to L/h.
+alt_lys <- mod_lys |> rxode2::ini(lq = log(29.5 * 0.06), lq2 = log(0.308 * 0.06))
+alt_sod <- mod_sod |> rxode2::ini(lq = log(38.5 * 0.06), lq2 = log(0.0587 * 0.06))
+
+units_tbl <- dplyr::bind_rows(
+  typical_summary(mod_lys, "lysine", "encoded (L, L/h)"),
+  typical_summary(alt_lys, "lysine", "Q in mL/min"),
+  typical_summary(mod_sod, "sodium", "encoded (L, L/h)"),
+  typical_summary(alt_sod, "sodium", "Q in mL/min")
+) |>
+  dplyr::left_join(nca_pub, by = c("salt", "dose"), suffix = c("", "_pub")) |>
+  dplyr::mutate(
+    cmax_pct = 100 * (cmax / cmax_pub - 1),
+    auc_pct = 100 * (aucinf / aucinf.obs - 1)
+  )
+
+units_tbl |>
+  dplyr::select(salt, reading, dose, cmax, cmax_pub, cmax_pct, aucinf, aucinf.obs, auc_pct,
+                half.life, half.life_pub) |>
+  dplyr::rename(
+    Salt = salt, `Q reading` = reading, `Dose (mg/kg)` = dose,
+    `Cmax typical (mg/L)` = cmax, `Cmax Table 2` = cmax_pub, `Cmax diff (%)` = cmax_pct,
+    `AUCinf typical (mg*h/L)` = aucinf, `AUCinf Table 2` = aucinf.obs, `AUC diff (%)` = auc_pct,
+    `t1/2 2.5-6.5 h (h)` = half.life, `t1/2 Table 2 (h)` = half.life_pub
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-dog solves under the two unit readings against the paper's noncompartmental means (Table 2).")
+```
+
+```{r units-gate}
+enc <- units_tbl[units_tbl$reading == "encoded (L, L/h)", ]
+alt <- units_tbl[units_tbl$reading == "Q in mL/min", ]
+# Deterministic typical-value solves (no random effects), so the values are the
+# same on every machine. Comparing a typical value with an arithmetic mean of
+# six dogs admits ~15% either way; the encoded reading lands within 16% on
+# every Cmax and AUC row (worst: lysine 20 mg/kg Cmax, +15.2%). Reading the
+# flows as mL/min puts every Cmax 55-110% above the published mean and roughly
+# doubles the half-life.
+stopifnot(
+  all(abs(enc$cmax_pct) < 20),
+  all(abs(enc$auc_pct) < 20),
+  all(enc$half.life > 0.8 & enc$half.life < 1.6),
+  all(alt$cmax_pct > 50),
+  all(alt$half.life > 1.8)
+)
+```
+
+The encoded reading reproduces the published Cmax and AUC within the scatter
+expected between a typical value and a six-dog mean, and a half-life of about
+1 h against the published 0.9-1.5 h. Reading the flows as mL/min would put Cmax
+55-110% too high and double the half-life. Clearance read as L/h also matches
+the noncompartmental clearance of 0.31-0.34 L/h/kg (about 4 L/h for a 13 kg
+dog), and V1 + V2 read as L (5.2-5.3 L, 0.40 L/kg) matches the
+noncompartmental volume of 0.41-0.66 L/kg.
+
+# Virtual cohort
+
+The crossover is reproduced as six arms (two salts by three dose levels), each
+dog receiving a single 30-min infusion. Body weight, needed only to convert the
+per-kg dose to mg, is drawn per dose group from a normal distribution with the
+group's Table 1 mean and a 1 kg SD, and redrawn when it falls outside the
+enrolled range of 10.40-14.25 kg.
+
+```{r cohort}
+rxode2::rxSetSeed(2012)
+set.seed(2012)
+n_per_arm <- 150
+
+draw_wt <- function(n, mu) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- stats::rnorm(n, mu, 1)
+    out <- c(out, x[x >= 10.40 & x <= 14.25])
+  }
+  out[seq_len(n)]
+}
+
+# Paper's nominal sampling times, re-expressed from the start of infusion:
+# -0.5, -0.42, -0.33, -0.25 and 0 h before the end of infusion, then 0.25-12 h
+# after it.
+samp_t <- c(0, 0.08, 0.17, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 4.5, 6.5, 8.5, 10.5, 12.5)
+
+arms <- expand.grid(dose = c(20, 40, 80), salt = c("lysine", "sodium"), stringsAsFactors = FALSE)
+cohort <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(a) {
+  data.frame(
+    id = (a - 1) * n_per_arm + seq_len(n_per_arm),
+    salt = arms$salt[a],
+    dose = arms$dose[a],
+    WT = draw_wt(n_per_arm, wt_grp[[as.character(arms$dose[a])]])
+  )
+}))
+
+make_events <- function(coh) {
+  doses <- coh |>
+    dplyr::mutate(time = 0, amt = dose * WT, rate = amt / 0.5, evid = 1L, cmt = "central")
+  obs <- coh[rep(seq_len(nrow(coh)), each = length(samp_t)), ] |>
+    dplyr::mutate(time = rep(samp_t, nrow(coh)), amt = 0, rate = 0, evid = 0L, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::mutate(treatment = paste0(salt, " ", dose, " mg/kg"))
+}
+events <- make_events(cohort)
+```
+
+# Simulation
+
+```{r simulate}
+sim_one <- function(mod, ev) {
+  as.data.frame(rxode2::rxSolve(mod, ev, keep = c("salt", "dose", "treatment", "WT")))
+}
+sim <- dplyr::bind_rows(
+  sim_one(mod_lys, events[events$salt == "lysine", ]),
+  sim_one(mod_sod, events[events$salt == "sodium", ])
+)
+stopifnot(!anyNA(sim$Cc), length(unique(sim$id)) == 6 * n_per_arm)
+```
+
+# Replicate published figures
+
+Figure 3 of Zhao 2012 shows the observed mean (+ SD) plasma concentrations by
+dose level for each salt. Its y-axis is labelled "ng/mL" but the plotted values
+(peaks of about 30-170) are the mg/L of Tables 2 and 3. The observed points
+are not reproduced; the simulated median and 5th-95th percentile band
+(including residual error) are shown with the Table 2 Cmax means at the end of
+infusion for orientation.
+
+```{r fig3, fig.height = 6}
+band <- sim |>
+  dplyr::group_by(salt, dose, time) |>
+  dplyr::summarise(
+    med = stats::median(Cc),
+    lo = stats::quantile(sim, 0.05),
+    hi = stats::quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot(band, aes(time, med, colour = factor(dose), fill = factor(dose))) +
+  geom_ribbon(aes(ymin = pmax(lo, 0), ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_point(data = nca_pub, aes(x = 0.5, y = cmax), shape = 4, size = 3, inherit.aes = FALSE) +
+  facet_wrap(~salt, ncol = 1) +
+  labs(x = "Time from start of infusion (h)", y = "Cefuroxime (mg/L)",
+       colour = "Dose (mg/kg)", fill = "Dose (mg/kg)",
+       caption = "Replicates Figure 3 of Zhao 2012. Crosses: Table 2 mean Cmax.") +
+  theme_bw()
+```
+
+# PKNCA validation
+
+The simulated individual concentrations (`Cc`, no residual error) at the
+paper's sampling times are analysed with PKNCA; concentrations below the
+0.01 mg/L LLOQ are dropped, as they would be in the assay. The half-life is
+estimated over 2.5-6.5 h (the 2-6 h post-infusion samples), the window in
+which the observed profiles of Figure 3 are still above the LLOQ.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::filter(time == 0 | Cc >= 0.01) |>
+  dplyr::select(id, time, Cc, treatment)
+stopifnot(sum(sim_nca$time == 0) == 6 * n_per_arm)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h")
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(duration = 0.5) |>
+  dplyr::select(id, time, amt, duration, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg",
+                             duration = "duration", route = "intravascular")
+
+intervals <- data.frame(
+  start = c(0, 2.5),
+  end = c(Inf, 6.5),
+  cmax = c(TRUE, FALSE),
+  tmax = c(TRUE, FALSE),
+  aucinf.obs = c(TRUE, FALSE),
+  half.life = c(FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against the published NCA
+
+```{r nca-compare}
+published <- nca_pub |>
+  dplyr::mutate(treatment = paste0(salt, " ", dose, " mg/kg")) |>
+  dplyr::select(treatment, cmax, aucinf.obs, half.life)
+nca_units <- c(cmax = "mg/L", aucinf.obs = "mg*h/L", half.life = "h")
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = nca_units,
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (cohort median) versus Table 2 (WinNonlin) means. * differs from the reference by >20%.")
+```
+
+```{r nca-gate}
+nca_df <- as.data.frame(nca_res)
+med_auc <- nca_df |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(med = stats::median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  dplyr::left_join(published, by = "treatment") |>
+  dplyr::mutate(pct = 100 * (med / aucinf.obs - 1))
+med_auc
+# AUC is set by CL and the dose alone. A cohort median of 150 dogs has a Monte
+# Carlo error of a few percent (CL omega^2 <= 0.035), against which the
+# published six-dog means differ from the typical value by up to ~11%; the
+# 20% bound still goes red on a mis-read clearance or a dose left in mg/kg.
+stopifnot(all(abs(med_auc$pct) < 20))
+```
+
+All Cmax and AUC rows agree with Table 2 within 20%. The simulated median Cmax
+can sit below the published arithmetic mean because the large V1 and Q2
+variances skew Cmax to the right; the paper's 80 mg/kg means are the highest
+relative to the model. The simulated half-life over 2.5-6.5 h is 1.0-1.2 h in
+every arm, inside the published range of 0.91-1.50 h, but three of the six rows
+differ from their group mean by more than 20%. The published per-group
+half-lives scatter with no dose trend, and the paper's own two NCA programs
+disagree by as much: for lysine at 20 mg/kg WinNonlin gives 1.46 h (Table 2) and
+DAS 1.15 h (Table 3). The half-life rows are therefore not gated.
+
+## Between-dog variability
+
+Table 5 does not state whether its "sigma" column holds variances or standard
+deviations. The models read it as NONMEM OMEGA variances. Under that reading
+the simulated between-dog CV of AUC is compared with the CV of the six-dog
+AUC0-inf values in Table 2 (SD / mean, averaged over the three dose levels):
+
+```{r iiv-check}
+obs_cv <- tibble::tribble(
+  ~salt,    ~cv_obs,
+  "lysine", mean(c(6.45 / 66.04, 18.3 / 130.9, 56.6 / 259.3)) * 100,
+  "sodium", mean(c(11.7 / 65.41, 23.8 / 121.5, 33.6 / 256.5)) * 100
+)
+sim_cv <- nca_df |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::mutate(salt = sub(" .*", "", treatment)) |>
+  dplyr::group_by(salt, treatment) |>
+  dplyr::summarise(cv = 100 * stats::sd(PPORRES) / mean(PPORRES), .groups = "drop") |>
+  dplyr::group_by(salt) |>
+  dplyr::summarise(cv_sim = mean(cv), .groups = "drop")
+dplyr::left_join(obs_cv, sim_cv, by = "salt") |>
+  dplyr::rename(Salt = salt, `Observed AUC CV (%)` = cv_obs, `Simulated AUC CV (%)` = cv_sim) |>
+  knitr::kable(digits = 1)
+```
+
+The variance reading gives an AUC CV in the range observed (the CL variance
+together with the weight spread of the per-kg dose); a standard-deviation
+reading would give a CL CV of 2-4% and an AUC CV of about 10%, mostly from
+body weight.
+
+# Assumptions and deviations
+
+* **Units of Table 5.** Every structural parameter is printed with an
+  impossible unit (CL "mL/h", V "mL", Q "mL/min"), and the abstract repeats
+  them. The models encode the values in L/h and L. The typical-dog solves
+  above reproduce the paper's independent noncompartmental Cmax, AUC and
+  half-life under this reading and miss them by 55-110% (Cmax) and two-fold
+  (half-life) if the intercompartmental clearances are read as mL/min. No
+  value was changed; only the unit was reinterpreted.
+* **Scale of the between-dog variability.** The Table 5 column headed "sigma"
+  under each salt is read as the OMEGA diagonal (variances of exponential
+  etas), the quantity NONMEM reports, supported by the AUC CV comparison above.
+  Under this reading V1 and Q2 have very large variability (lysine V1
+  omega^2 = 0.881, Q2 1.77; sodium 0.626 and 0.47); the abstract's statement
+  that "the inter-individual variability was determined to be less than
+  29.1%" cannot be reconciled with these entries under any reading, and 29.1%
+  is the largest relative standard error in Table 5. The sodium V3 entry
+  (0.0029) is numerically the same as the lysine sigma2 and may be a
+  transcription slip; it is kept as printed. A dash in the column is read as
+  no eta on that parameter.
+* **Residual error.** sigma1 and sigma2 are NONMEM SIGMA variances: their
+  square roots equal the printed CV% (proportional) and SD (additive, mg/L).
+* **Separate fits.** The two salts were fitted separately (one parameter set
+  each, no formulation covariate), so they are packaged as two models; the
+  paper's relative bioavailability of 1.05 is a noncompartmental quantity and
+  is not part of either model.
+* **Deep compartment.** The third compartment is large and slowly equilibrating
+  (lysine V3 = 158 L with Q3 = 0.308 L/h), so the model predicts a low-level
+  tail near the 0.01 mg/L LLOQ beyond 8 h; the total AUC to infinity still
+  equals Dose / CL. The half-life is therefore compared over 2.5-6.5 h, where
+  the paper's observed profiles are above the LLOQ.
+* **Body weight.** Not a covariate of either model; it is used only to convert
+  the mg/kg dose to mg. The cohort draws it per dose group around the Table 1
+  means (1 kg SD, redrawn outside 10.40-14.25 kg).
+* **Figure 3 axis.** Labelled "ng/mL"; the plotted values are the mg/L of the
+  tables and of Figure 5.
+* **Errata.** No erratum or correction was found for this article (Europe PMC,
+  checked 2026-12-24), and the article has no supplementary material.
