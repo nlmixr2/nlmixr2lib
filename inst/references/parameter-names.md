@@ -1520,6 +1520,50 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `LarrosaGarcia_2025_rituximab.R` (founding example; `lthalf = log(515.0)` h with `e_upro_bl_thalf = -108.6` h per log10 unit of 24-hour proteinuria in mg/24 h and `e_alb_thalf = 39.5` h per g/dL serum albumin).
 - **Notes:** Maintainers' ruling 2026-12-23. A positive intercept of an 'intercept + covariate terms' expression takes this log form; the signed `<param>_int` form is reserved for a negative or rational intercept. Distinct from `lcl_exp_thalf` (transition half-life of a time-varying clearance), `thalf_age_<param>` (age-maturation half-life) and `lthalfrec` (recovery of an effect pool). `Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim.R` writes the bare form `thalf` directly in `ini()`.
 
+### lsurge_amp (**canonical log-transformed surge-function amplitude**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale peak fractional amplitude of a surge (Lorentzian-type pulse) modulator `M(t) = surge_amp / ((|t - t_peak| / surge_width)^surge_shape + 1)`, applied multiplicatively to a rate or parameter as `P(t) = P0 * (1 + M(t))` (unitless). Use the log form only when the source estimates a strictly positive (stimulatory) amplitude; a signed or inhibitory amplitude is carried on the bare scale as `surge_amp`.
+- **Source aliases:**
+  - `theta_SA` -- Tarning 2014b Table 2 (relapse surge in the hazard).
+  - `MA` -- Jauslin 2011 Table I (modulation amplitude; carried bare there because it is negative).
+- **Example models:** `Tarning_2014b_piperaquine.R` (`lsurge_amp = log(1.23)`, recurring relapse surges in a time-to-event hazard).
+- **Notes:** Surge function of Nagaraja 2003 / Lonnebo 2007 as reused by Tarning 2014b, Jauslin 2011 and Lv 2025. The family is `lsurge_amp` / `surge_amp`, `lsurge_width` / `surge_width` and `surge_shape`; the time of the surge peak reuses the registered acrophase `ltacro` / `tacro` (or a fixed literal period, as in Tarning 2014b). Each model states which form its exponent acts on: Jauslin 2011 and Tarning 2014b raise the ratio `(t - t_peak) / width` to `surge_shape`, so the even exponent 4 gives a symmetric pulse.
+
+### lsurge_width (**canonical log-transformed surge-function width**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale width of a surge modulator (time): the distance from the peak at which the modulation falls to half its peak amplitude when the exponent acts on the plain ratio `(t - t_peak) / surge_width`. See `lsurge_amp` for the function.
+- **Source aliases:**
+  - `MW` -- Jauslin 2011 Table I (modulation width, 2.3 h).
+  - `theta_SW` / `lsurge_sw` -- Tarning 2014b Table 2 and `Tarning_2014b_piperaquine.R` (half-width of each relapse surge).
+  - `WID` -- Lv 2025.
+- **Example models:** `Jauslin_2011_glucose_insulin.R` (founding example; `lsurge_width = log(2.3)` h, nighttime dip in baseline insulin secretion).
+- **Notes:** Spelled out in preference to `sw` / `wid`. `Tarning_2014b_piperaquine.R` still carries the older `lsurge_sw`; renaming it is separate maintenance.
+
+### lclgi (**canonical log-transformed insulin-dependent glucose clearance**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale insulin-dependent glucose clearance of the integrated glucose-insulin (IGI) model family: glucose elimination `(clg + clgi * effect_insulin) * glucose / vg`, so `clgi` has units of clearance per unit insulin concentration, e.g. (L/h)/(pmol/L) or (L/min)/(mU/L).
+- **Source aliases:**
+  - `CLGI` / `CL_GI` -- Silber 2007, Jauslin 2007, Jauslin 2011, Hong 2013.
+  - `lclgi_mtt`, `lclgi_hgc` -- `Hong_2013_glucose_insulin_MTT.R` / `Hong_2013_glucose_insulin_HGC.R` (per-provocation variants).
+- **Example models:** `Jauslin_2011_glucose_insulin.R` (founding example; `lclgi = log(0.0743)` (L/h)/(pmol/L)).
+- **Notes:** The partner insulin-independent clearance is `lclg` and the driving state is `effect_insulin` (compartment register). Per-provocation variants take a suffix (`lclgi_iv`, `lclgi_po`).
+
+### lsincr (**canonical log-transformed linear incretin slope**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale slope of a linear incretin effect on insulin secretion, `isec = isec0 * ... * (1 + sincr * absorbed_glucose_driver)`, where the driver is the oral glucose in the absorption pathway (in Jauslin 2011 the transit-compartment carbohydrate amount in g, so `sincr` is in 1/g).
+- **Source aliases:**
+  - `S_incr` / `Sincr` -- Jauslin 2011 Table I.
+- **Example models:** `Jauslin_2011_glucose_insulin.R` (founding example; `lsincr = log(0.0994)` 1/g).
+- **Notes:** The linear replacement of the Jauslin 2007 incretin Emax function (`lemax` / `labsg50`), used when the estimates lie in the linear range of that curve. State the driver and its units in the label, because the slope's units follow them.
+
+### lurf (**canonical log-transformed PET target upregulation factor**)
+- **Type:** log-transformed-pk
+- **Role:** Log of the dimensionless upregulation factor of the Rabiner and Gunn exposure-occupancy model: the fold increase in apparent available target (or tracer affinity) that a drug induces, which makes measured occupancy fall below zero at low concentrations. Enters the occupancy as `ro = 100 * (C - ec50 * C / (C + ec50) * (urf - 1)) / (C + ec50)`; `urf = 1` recovers the simple Emax model.
+- **Source aliases:**
+  - `URF` -- Terry-Lorenzo 2025 Eq. 4, Supplementary Table 1 ('upregulation factor').
+- **Example models:** `TerryLorenzo_2025_nbi750142_upregulation.R` (founding example; URF 2.8, VMAT2 occupancy by NBI-750142, occipital cortex reference region).
+- **Notes:** Ratified 2026-12-24. Kept as the published symbol rather than a spelled-out name, as the register does for other paper symbols (`fu`, `mic`). Pairs with `lec50` and the `ro` output.
+
 ## Bare structural PK parameters
 
 The bare counterparts of the log-transformed parameters above. Used when the source paper estimates the parameter directly on the linear scale, or when the parameter appears in the `model` block as the exponentiated form `<base> <- exp(l<base> + eta_<base>)`.
@@ -2649,6 +2693,26 @@ The form is valid only over the time span the source studied.
 - **Role:** Bare counterpart of `lsurge_width` (time).
 - **Source aliases:** see `lsurge_width`.
 - **Example models:** `Lv_2025_melatonin.R` (`wid = exp(lsurge_width) = 4.12 h`), `Jauslin_2011_glucose_insulin.R` (`surge_width = exp(lsurge_width)` = 2.3 h).
+
+### clgi (**canonical bare insulin-dependent glucose clearance**)
+- **Type:** bare-pk
+- **Role:** Bare counterpart of `lclgi`.
+- **Source aliases:** see `lclgi`.
+- **Example models:** `Jauslin_2011_glucose_insulin.R`.
+
+### sincr (**canonical bare linear incretin slope**)
+- **Type:** bare-pk
+- **Role:** Bare counterpart of `lsincr`.
+- **Source aliases:** see `lsincr`.
+- **Example models:** `Jauslin_2011_glucose_insulin.R`.
+
+### urf (**canonical bare PET target upregulation factor**)
+- **Type:** bare-pk
+- **Role:** Bare (natural-scale) form of `lurf`, the dimensionless target upregulation factor of the Rabiner and Gunn exposure-occupancy model (`urf = exp(lurf)`).
+- **Source aliases:**
+  - `URF` -- Terry-Lorenzo 2025 Eq. 4.
+- **Example models:** `TerryLorenzo_2025_nbi750142_upregulation.R` (`urf = exp(lurf) = 2.8`).
+- **Notes:** Bare counterpart of `lurf`; see that entry for the functional form.
 
 ## Paper-named mechanistic parameters
 
@@ -6248,6 +6312,101 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
   - `theta_SHP` / `surge_shp` -- Tarning 2014b Table 2 and `Tarning_2014b_piperaquine.R`.
 - **Example models:** `Lv_2025_melatonin.R` (founding example; `surge_shape = fixed(12)`), `Jauslin_2011_glucose_insulin.R` (founding example; `surge_shape = fixed(4)`).
 - **Notes:** Record in each model what the exponent acts on. Lv 2025 raises the plain ratio `(t - t_peak) / surge_width` to `surge_shape`; `Tarning_2014b_piperaquine.R` raises the squared ratio, so the same number does not give the same shape across models. `Tarning_2014b_piperaquine.R` still carries `surge_shp`; renaming it is separate maintenance.
+
+### amp1, amp2 (**canonical bare absolute amplitudes of a multi-harmonic additive cosine rhythm**)
+- **Type:** paper-named-param
+- **Role:** Absolute (not fractional) amplitude, in the rhythm's own units, of harmonic `<n>` of a multi-harmonic cosine rhythm that is ADDED to a prediction rather than multiplying a baseline or a rate: `circ <- amp1 * cos(2 * pi * (TCLOCK - tacro1) / P1) + amp2 * cos(2 * pi * (TCLOCK - tacro2) / P2)`. Harmonic `<n>` pairs with acrophase `tacro<n>`. The multi-harmonic absolute-amplitude counterpart of the single-harmonic `lamp` / `amp`, and the absolute-amplitude sibling of the fractional `kin_circ_famp<n>`. The periods `P<n>` are structural constants from the source paper, stated in the model comments.
+- **Source aliases:**
+  - `A 24`, `A 12` / `AMPLI24`, `AMPLI12` -- Tanneau 2022 Table 2 and control stream (2.96 ms on the 24-h harmonic, 1.51 ms on the 12-h harmonic).
+- **Example models:** `Tanneau_2022_bedaquiline_delamanid_QTcF.R` (founding example; two absolute-amplitude harmonics, in ms, added to the QTcF prediction).
+- **Notes:** Carried on the linear scale because the source estimates the amplitudes untransformed; use `lamp<n>` if a future paper estimates them on the log scale. The `_<n>` suffix numbers harmonics in the order the source lists them. Distinct from `kin_circ_famp<n>` (a dimensionless fraction that multiplies a production rate) and from `rbase_circ_famp` (a fraction that multiplies a baseline); `amp<n>` carries an absolute amplitude that is added. A single-harmonic additive rhythm drops the number (`amp` / `lamp`, `tacro`).
+
+### qtmax (**canonical bare maximal effect of time on treatment**)
+- **Type:** paper-named-param
+- **Role:** Maximal (plateau) increment that an empirical effect-of-time-on-treatment term adds to a PD prediction, in the prediction's own units, approached first-order over treatment time: `timeff <- qtmax * (1 - exp(-log(2) / thalf_qtmax * t))`. Pairs with the half-time `thalf_qtmax`. May carry IIV (`etaqtmax`); the founding example uses a proportional random effect `qtmax * (1 + etaqtmax)`.
+- **Source aliases:**
+  - `QT max` / `QTMAX` -- Tanneau 2022 Table 2 and control stream (7.09 ms, the maximal effect of time on QTcF).
+- **Example models:** `Tanneau_2022_bedaquiline_delamanid_QTcF.R` (founding example; a slow QTcF drift over months of TB treatment that rises to 7.09 ms with a 7.52-week half-time).
+- **Notes:** Named for the QTc endpoint that founded it but generic to any additive first-order approach-to-plateau time-on-treatment effect; a future model on another endpoint may reuse it or register an endpoint-specific sibling. Distinct from `emax` (a concentration-driven maximal drug effect) and from the `cl_time_` / `cl_exp_` families (multiplicative time factors on a clearance): `qtmax` is an additive drift driven by time on treatment, not by concentration and not acting on a PK parameter.
+
+### thalf_qtmax (**canonical bare half-time of the approach to the maximal time-on-treatment effect**)
+- **Type:** paper-named-param
+- **Role:** Time (in the model's time unit, or a stated unit) needed to reach half of `qtmax` in the first-order time-on-treatment term `qtmax * (1 - exp(-log(2) / thalf_qtmax * t))`; the first-order rate is `log(2) / thalf_qtmax`. Pairs with `qtmax`.
+- **Source aliases:**
+  - `T 1/2` (time effect) -- Tanneau 2022 Table 2 (7.52 weeks, 'time needed to achieve half of QT max').
+- **Example models:** `Tanneau_2022_bedaquiline_delamanid_QTcF.R` (founding example; 7.52-week half-time of the QTcF drift).
+- **Notes:** A half-life-parameterised rate, following the `thalfrec` / `thalf_age_cl` grammar (`k = log(2) / thalf`). Use `lthalf_qtmax` if a future paper estimates it on the log scale. Distinct from `thalfrec` (effect-compartment recovery) and from a disposition half-life: this half-time governs the onset of an empirical time-on-treatment effect.
+
+### haz_seasonal_amp (**canonical amplitude of a 1-year seasonal sine wave on a log hazard**)
+- **Type:** paper-named-param
+- **Role:** Dimensionless amplitude of a single-harmonic seasonal wave on the LOG hazard of a time-to-event model: `hazard = h0 * ... * exp(haz_seasonal_amp * sin(2 * pi * (TCAL_START + t + haz_seasonal_phase)))`, so the hazard swings between `exp(-amp)` and `exp(+amp)` times its seasonal mean level over a year. Pairs with `haz_seasonal_phase`.
+- **Source aliases:**
+  - `theta amp` / 'fHAZ amplitude (fractional change between season)' -- Singh 2023 Table 1 (0.304).
+- **Example models:** `Singh_2023_asthma_exacerbation.R` (founding example; 0.304, a winter-to-summer hazard ratio of exp(0.608) = 1.84).
+- **Notes:** Linear because the amplitude is estimated on the natural scale. Distinct from the circadian `<param>_circ_famp` family (`rbase_circ_famp`), which multiplies a baseline by `(1 + famp * cos(...))` on a 24-hour period: this amplitude sits inside an exponential and has a 1-year period. The `haz_` prefix marks a hazard-model parameter, as `llam_haz` does.
+
+### haz_seasonal_phase (**canonical additive phase shift of a 1-year seasonal sine wave on a log hazard**)
+- **Type:** paper-named-param
+- **Role:** Additive phase shift, in years, inside `sin(2 * pi * (TCAL_START + t + haz_seasonal_phase))`; the hazard peaks at calendar time `0.25 - haz_seasonal_phase` (mod 1) years after 1 January. Pairs with `haz_seasonal_amp`.
+- **Source aliases:**
+  - `theta phase` / 'Phase shift (years)' -- Singh 2023 Table 1 (0.27).
+- **Example models:** `Singh_2023_asthma_exacerbation.R` (founding example; 0.27 year, so the exacerbation hazard peaks at -0.02 year, about 24 December).
+- **Notes:** An additive SHIFT inside the sine, not a peak time: do not reuse `tacro` / `ltacro` (the acrophase, the clock hour at which a 24-hour cosine peaks) or `ltcirc_shift` (a 24-hour waveform shift). A source that reports the peak date instead converts it with `phase = 0.25 - t_peak`.
+
+### freab (**canonical fraction of filtered drug undergoing renal tubular reabsorption**)
+- **Type:** paper-named-param
+- **Role:** Dimensionless fraction (in [0, 1]) of glomerularly filtered drug (`fu * GFR`) diverted into renal tubular reabsorption rather than irreversible urinary excretion (`1 - freab`).
+- **Source aliases:**
+  - `FR` -- Chu 2024 Eqs. 3-4 and Table 4 (`Fraction tubular reabsorption (FR)` = 0.30).
+- **Example models:** `Chu_2024_paromomycin.R` (splits filtered paromomycin clearance into irreversible renal excretion `fu * eGFR_adjusted * (1 - freab)` and saturable megalin-mediated tubular uptake `fu * eGFR_adjusted * freab * (1 - renal_cortex / bmax)`).
+- **Notes:** Distinct from `fr`, which is registered as the fraction of mean absorption time allocated to the transit-delay component (`Svensson_2016_bedaquiline.R`). Joins the bare `f<process>` fraction family (`fu`, `fe`, `fa`, `fm`, `frel`, `fbal`) and pairs with the `_reab` renal-tubular stem (`lvmax_reab`, `lkm_reab`, `lkreab`).
+
+### kdiss_nonsink (**canonical non-sink dissolution rate coefficient**)
+- **Type:** paper-named-param
+- **Role:** Second-order rate coefficient `kd` of a solubility-limited (non-sink, Noyes-Whitney-type) dissolution equation `dM/dt = -kd * M * (cs - (Dose - M) / Vdiss)`, where `M` is the undissolved amount, `cs` the solubility (`csol`) and `Vdiss` the medium volume (`vdiss`). Units are volume per amount per time (mL/mg/h). Log form `lkdiss_nonsink`; formulation-suffixed log members `lkdiss_nonsink_<formulation>`.
+- **Source aliases:**
+  - `kd` -- Coutinho 2025 Eq. 2 and Table V; the same units as the z-factor dissolution model.
+- **Example models:** `Coutinho_2025_itraconazole_ivivc.R` (founding example).
+- **Notes:** Ratified by the maintainers 2026-12-24. Deliberately NOT the bare `kdiss` stem: `kdiss` / `lkdiss` appears in many shipped models as a FIRST-ORDER dissolution rate constant in 1/h (and once as a dissociation constant), so a second-order coefficient with different units takes the `_nonsink` qualifier.
+
+### csol (**canonical drug solubility in a dissolution medium**)
+- **Type:** paper-named-param
+- **Role:** Solubility `cs` (maximum dissolved concentration, mg/mL) that bounds a non-sink dissolution equation (see `kdiss_nonsink`). Log form `lcsol`; formulation-suffixed log members `lcsol_<formulation>`.
+- **Source aliases:**
+  - `cs` -- Coutinho 2025 Eq. 2 and Table V ('taken as the highest drug concentration from the dissolution model').
+- **Example models:** `Coutinho_2025_itraconazole_ivivc.R` (founding example).
+- **Notes:** Ratified by the maintainers 2026-12-24.
+
+### kprec (**canonical precipitation coefficient of dissolved drug**)
+- **Type:** paper-named-param
+- **Role:** Coefficient `kpp` with which dissolved drug precipitates, applied as `kprec * Md / Vdiss` (amount per time) to the dissolved amount `Md`; units volume per time. Log form `lkprec`; formulation-suffixed log members `lkprec_<formulation>`.
+- **Source aliases:**
+  - `kpp` -- Coutinho 2025 Eqs. 3 and 9 and Table V (fast tablet only; printed in 'mL/mg per h', which Eq. 3 does not balance dimensionally).
+- **Example models:** `Coutinho_2025_itraconazole_ivivc.R` (founding example).
+- **Notes:** Ratified by the maintainers 2026-12-24.
+
+### vdiss (**canonical dissolution-medium volume**)
+- **Type:** paper-named-param
+- **Role:** Volume of the dissolution medium (`Vdiss`, mL) in a non-sink dissolution equation; normally fixed at the vessel volume of the test. Log form `lvdiss`.
+- **Source aliases:**
+  - `Vdiss` -- Coutinho 2025 Eq. 2 (900 mL USP II vessel).
+- **Example models:** `Coutinho_2025_itraconazole_ivivc.R` (founding example).
+- **Notes:** Ratified by the maintainers 2026-12-24.
+
+### lk_recovery_hr, k_recovery_hr (**canonical rate constant for disease-driven recovery of heart rate**)
+- **Type:** paper-named-param
+- **Role:** First-order rate constant (1 / time) at which heart rate falls from its pre-treatment level `rbase` toward the recovered level `rmin_hr` as the disease resolves on treatment: `hr(t) = rmin_hr + (rbase - rmin_hr) * exp(-k_recovery_hr * t)`, with `t` the time since the start of treatment. Log-transformed `ini()` primary is `lk_recovery_hr`.
+- **Source aliases:**
+  - `Tprog` -- Vongjarudech 2025 Eq. 2 and Table 2, printed as the half-life of the recovery (7.74 weeks); `k_recovery_hr = log(2) / Tprog`. Supplement S3 `KPROG = LOG(2)/TPROG`.
+- **Example models:** `Vongjarudech_2025_bedaquiline_hr.R` (founding example; Tprog = 7.74 weeks, written `lk_recovery_hr <- log(log(2) / (7.74 * 168))` in 1/h).
+- **Notes:** The heart-rate member of the `lk_recovery_<output>` family of `lk_recovery_te` and `lk_recovery_egfr`. The source estimated a half-life with no random effect, which the `lcl_exp_thalf` ruling allows to be carried as the rate; keep the printed half-life visible in the `ini()` expression so the source value can be read off. Not a drug effect: the decline is the tachycardia of active tuberculosis resolving, and the same model applies to the placebo arm.
+
+### fu_lung, fu_mps, fu_kidney, fu_other (**canonical per-organ unbound (freely circulating) fractions**)
+- **Type:** paper-named-param
+- **Role:** Bare dimensionless fractions (in [0, 1]) giving, for each named organ, the share of the compartment's material that is freely circulating (unbound) and therefore available to leave the organ by perfusion, `fu_<organ> * Q * C`; the complementary bound share `(1 - fu_<organ>)` is what undergoes first-order excretion. Founded by the Parrot 2025 silica-nanoparticle mPBPK, where the unbound fraction is the central determinant of biodistribution. The token after `fu_` is a canonical **organ** compartment (`lung`, `mps`, `kidney`, `other`); the derived `model()`-block quantity keeps the same name.
+- **Source aliases:** `f_lu`, `f_mps`, `f_k`, `f_0` -- Parrot 2025 Table 3 and Equations 1-7 (fractions of freely circulating / unbound nanoparticles in lungs, MPS, kidneys and the rest-of-body compartment).
+- **Example models:** `Parrot_2025_silica_meso_mouse.R` (and the five sibling mouse silica-nanoparticle models plus `Parrot_2025_silica_cdots_human.R`; founding examples).
+- **Notes:** Registered 2026-12-24 with the Parrot 2025 extraction (PMC12825016; maintainers' ruling in answer to the naming sidecar). Bare, paralleling the plasma `fu` and its relatives (`fumin`, `fumax`, `fucoef`, `fupow`), which are all bare; a logit form would be the only transformed member of the family. An **organ** token (`fu_lung`) is a per-tissue unbound fraction of this family; a **species** token (`fu_mouse` / `fu_human`) is a plasma-`fu` stratum from the stratifier ratified 2026-12-19 -- the shared `fu_<token>` shape is two distinct concepts, distinguished by whether the token is an organ or a species. They cannot collapse onto `kp_<tissue>` partition coefficients, because `(1 - fu_<organ>)` drives the bound-fraction excretion terms, not a partition equilibrium.
 
 ## Nested (multi-level) random effects
 
