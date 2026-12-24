@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhang 2026 imatinib ([doi:10.2147/DDDT.S655694](https://doi.org/10.2147/DDDT.S655694)) -- Chinese adults with gastrointestinal stromal tumors on routine trough monitoring.
+- Add Nakamura 2026 anti-CGRP monoclonal antibodies (erenumab, fremanezumab, galcanezumab, eptinezumab) monthly-migraine-day MBMA ([doi:10.1002/psp4.70379](https://doi.org/10.1002/psp4.70379)) -- adults with episodic or chronic migraine in 28 randomized trials.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
