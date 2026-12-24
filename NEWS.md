@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yang 2026 busulfan ([doi:10.1007/s40262-026-01702-9](https://doi.org/10.1007/s40262-026-01702-9)) -- children receiving once-daily IV busulfan conditioning before haematopoietic stem cell transplantation.
+- Add Bukkems 2026 lorlatinib ([doi:10.1007/s40262-026-01697-3](https://doi.org/10.1007/s40262-026-01697-3)) -- adults with ALK-positive NSCLC in routine care (real-world, steady state).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
