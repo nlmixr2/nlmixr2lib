@@ -10196,6 +10196,8 @@ navbar:
         href: articles/Navid_2016_theophylline_pbpk.html
       - text: "Theophylline pediatric asthma (elDesoky 1997)"
         href: articles/elDesoky_1997_theophylline_pediatric_asthma.html
+      - text: "Thiamethoxam rat (Bednarska 2013)"
+        href: articles/Bednarska_2013_thiamethoxam.html
       - text: "Thioguanine (Bayoumy 2025)"
         href: articles/Bayoumy_2025_thioguanine.html
       - text: "Thiotepa (Brooks 2026)"
@@ -11728,6 +11730,7 @@ articles:
   - articles/Bayoumy_2025_thioguanine
   - articles/Beal_2001_iv1cmt_bql
   - articles/Beck_2022_elagolix
+  - articles/Bednarska_2013_thiamethoxam
   - articles/Beguin_2024_carboplatin_dog
   - articles/Beijer_2026_cloxacillin
   - articles/Beliveau_2026_tenofovir_alafenamide_implant
