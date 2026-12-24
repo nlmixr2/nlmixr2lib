@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Segal 2025 diazepam nasal spray ([doi:10.1111/epi.18473](https://doi.org/10.1111/epi.18473)) -- healthy adults and patients with epilepsy aged 2-59 years.
+- Add Weber 2025 meropenem ([doi:10.1007/s15010-025-02504-0](https://doi.org/10.1007/s15010-025-02504-0)) -- critically ill adults receiving slow extended daily dialysis (SLEDD).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
