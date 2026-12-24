@@ -8916,6 +8916,13 @@ Per-paper metabolite / sibling-drug suffix additions discovered during the 2026-
 - **Source aliases:** none.
 - **Example models:** `Campagne_2019_cyclophosphamide_mouse.R`.
 
+### 4ohdcf (**canonical 4-hydroxydiclofenac suffix**)
+- **Type:** metabolite-suffix
+- **Role:** 4-hydroxydiclofenac, the CYP2C9-mediated hydroxylation metabolite of diclofenac.
+- **Source aliases:** none.
+- **Example models:** `Park_2025_diclofenac_invitro.R` (`media_4ohdcf`, `insert_4ohdcf`, `Cc_4ohdcf`, `lkamax_4ohdcf`, `expSd_4ohdcf`).
+- **Notes:** The digit-initial suffix is fine because the convention check matches `endsWith(name, "_<metab>")` rather than treating the suffix as an R identifier (same precedent as `4ohctx`, `3oh`, `7ohmtx`).
+
 ### cepm (**canonical carboxyethylphosphoramide mustard suffix**)
 - **Type:** metabolite-suffix
 - **Role:** Carboxyethylphosphoramide-mustard metabolite of cyclophosphamide.

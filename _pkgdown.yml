@@ -2852,6 +2852,8 @@ navbar:
         href: articles/Standing_2008_diclofenac.html
       - text: "Diclofenac (Szederkenyi 2024)"
         href: articles/Szederkenyi_2024_transdermal_skinonachip.html
+      - text: "Diclofenac invitro (Park 2025)"
+        href: articles/Park_2025_biomimetic_ivive.html
       - text: "Diclofenac painrelief (Thiel 2018)"
         href: articles/Thiel_2018_cox2_pge2_painrelief.html
       - text: "Didanosine (Hirt 2009)"
@@ -9006,6 +9008,8 @@ navbar:
         href: articles/Ollier_2015_ropivacaine.html
       - text: "Roscovitine (Leven 2020)"
         href: articles/Leven_2020_roscovitine.html
+      - text: "Rosiglitazone invitro (Park 2025)"
+        href: articles/Park_2025_biomimetic_ivive.html
       - text: "Rosuvastatin (Barnett 2018)"
         href: articles/Barnett_2018_rosuvastatin.html
       - text: "Rosuvastatin (Courlet 2021)"
@@ -10158,6 +10162,8 @@ navbar:
         href: articles/Hamren_2008_tesaglitazar.html
       - text: "Tesofensine (Lehr 2010)"
         href: articles/Lehr_2010_tesofensine.html
+      - text: "Testosterone invitro (Park 2025)"
+        href: articles/Park_2025_biomimetic_ivive.html
       - text: "TestosteroneCypionate (Bi 2018)"
         href: articles/Bi_2018_testosteroneCypionate.html
       - text: "TestosteroneCypionate sperm (Bi 2018)"
@@ -13881,6 +13887,7 @@ articles:
   - articles/Park_2023_mycophenolic_acid
   - articles/Park_2023_pregabalin
   - articles/Park_2025_SNB101
+  - articles/Park_2025_biomimetic_ivive
   - articles/Park_2025_cd19_cart_sle_qsp
   - articles/Park_2025_donepezil
   - articles/Park_2025_efineptakin_alfa

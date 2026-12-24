@@ -28815,6 +28815,28 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Rantanen_2026_methylprednisolone.R` (log-additive effect on V, `exp(-0.884 * STUDY_2008_007413_76_GLENN)`, and the cohort's proportional residual error 0.140).)
 - **Notes:** Member of the auto-approved `STUDY_<id>` family. All four Helsinki trials pooled by Rantanen 2026 were registered under the single EudraCT number 2008-007413-76 (sponsor protocol code 'steroiditutkimus'), so the id is that number with the cohort label as the suffix; the three `STUDY_2008_007413_76_*` indicators are mutually exclusive. Each cohort is defined by its operation, but because each is also one trial, the fitted effects are cohort descriptors rather than procedure effects (Rantanen 2026 Discussion); do not reuse these indicators as procedure-type covariates.
 
+### CELL_COUNT (**canonical for the number of cells seeded in an in-vitro assay**)
+- **Description:** Total number of cells seeded into an in-vitro culture vessel (well, insert, chamber). An experimental-design input held constant per run, used to scale a per-cell metabolic clearance, typically through a fractional-power term `cl = exp(lcl + e_cell_count_cl*log(CELL_COUNT))` that captures a non-proportional relationship between cell number and metabolic capacity.
+- **Units:** (count)
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- enters a per-cell clearance as a log-power term, not as a centred deviation. Reference values observed: Park 2025 seeded 1e5, 2e5 and 5e5 HepaRG cells per insert.
+- **Source aliases:**
+  - `Cell_Count` -- Park 2025 Supplementary data nlmixr2 code (`CL_meta = exp(lmeta + sf*log(Cell_Count) + eta.meta)`).
+- **Example models:** `Park_2025_diclofenac_invitro.R` (1e5/2e5/5e5 HepaRG cells per insert driving `cl`), `Park_2025_testosterone_invitro.R` (fixed 5e5 cells).
+- **Notes:** Seeded (baseline) cell count rather than a time-varying live-cell number; the distinction is recorded here rather than in a separate `CELLS_SEEDED` name (the register's own baseline-vs-time-varying convention, as for `SCORE_BCVA`, `SCORE_EASI`). Park 2025 found per-cell clearance was NOT proportional to cell number (1.56-fold higher at 2e5 and 2.81-fold at 5e5 versus 1e5), attributed to density-dependent proliferation, which the fractional power `e_cell_count_cl` (0.589-0.643) captures. The paired effect parameter follows the derived `e_<cov>_<param>` form (`e_cell_count_cl`) and is not itself a register entry.
+
+### MESH_COUNT (**canonical for the mesh count of an in-vitro porous insert**)
+- **Description:** Mesh count (threads per inch) of a porous-mesh culture insert, which sets the pore size and hence the rate at which a drug diffuses between the culture medium and the insert. An experimental-design input held constant per run, used to select per-mesh diffusion parameters; higher count means a denser mesh, smaller pore and slower diffusion.
+- **Units:** (count)
+- **Type:** categorical
+- **Scope:** specific
+- **Reference category:** n/a -- selects a per-mesh set of Weibull diffusion parameters. Values observed: 125, 230, 508 and 686 mesh (Park 2025 Table 1; 508 is the metabolism-stage mesh, interpolated from the pore-size regression rather than directly fitted).
+- **Source aliases:**
+  - `mesh` -- Park 2025 Table 1 column headers and Methods.
+- **Example models:** `Park_2025_rosiglitazone_invitro.R` (selects the fitted 125/230/686-mesh Weibull diffusion parameters of Table 1).
+- **Notes:** Categorical rather than continuous: although mesh count is numeric and correlates with pore size (`Pore size = 10^(-2.509*log10(Mesh) + 9.441)`, Table 1), the founding model consumes it as a lookup key for discrete fitted parameter sets, not as a continuous covariate. Distinct from the derived pore size itself, which is not carried as a column.
+
 ## Occasion / period (IOV)
 
 ### OCC (**canonical for the integer-valued occasion / period column**)
