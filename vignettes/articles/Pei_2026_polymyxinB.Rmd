@@ -1,0 +1,614 @@
+---
+title: "Polymyxin B during CRRT (Pei 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Polymyxin B during CRRT (Pei 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Pei_2026_polymyxinB"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Pei_2026_polymyxinB"))$description`
+* Article: <https://doi.org/10.3389/fphar.2026.1955923>
+* Dosing application by the authors: <https://xy3yx-cn.shinyapps.io/polymyxin-B-crrt-dosing/>
+
+Pei et al. did not fit a population PK model to individual data. They built a
+"literature-informed PK framework" for polymyxin B in critically ill adults on
+continuous renal replacement therapy (CRRT) and used it in NONMEM Monte Carlo
+simulations to choose doses:
+
+* a two-compartment disposition model whose central volume, peripheral volume
+  and intercompartmental clearance are the medians of three published non-CRRT
+  population PK models (Table 1, Table S2);
+* total clearance `CLtot = CLintrinsic + CLCRRT` (Equation 1), where
+  `CLintrinsic = 0.0104 x CrCL + 1.37` L/h (Equation 2) carries residual renal
+  function through the Cockcroft-Gault creatinine clearance;
+* `CLCRRT = CLTM + CLads` (Equation 3): a transmembrane clearance equal to the
+  saturation coefficient times the effluent flow (post-dilution CVVHDF,
+  Supplementary Equation 7), plus, for an adsorptive AN69 membrane, an
+  adsorptive clearance;
+* log-normal between-subject variability of 40% on `CLintrinsic` and 12% on
+  `CLCRRT` (Table 1).
+
+The packaged model uses the membrane-specific values of the dosing simulations:
+the polysulfone AV600S filter (saturation coefficient 0.19, no adsorption) and
+the AN69 OXIRIS filter (saturation coefficient 0.04 plus 5.18 L/h adsorptive
+clearance), selected by `FILT_ADSORPTIVE`.
+
+# Population
+
+The structural values come from three non-CRRT population PK models of
+critically ill adults (Wang 2020, Wang 2021, Li 2022). The framework was
+evaluated against two published CRRT datasets (Wang 2022, n = 53; Pi 2023,
+n = 30) and a prospective cohort of 10 critically ill adults on post-dilution
+CVVHDF at the Third Xiangya Hospital (Table 2): 6 men and 4 women, median age
+46.0 years (IQR 40.25-56.50), median weight 60.15 kg (IQR 55.02-64.83), median
+Cockcroft-Gault creatinine clearance 50.84 mL/min (IQR 42.66-79.57), AV600S
+filter in 8 and OXIRIS filter in 2, median effluent 33.03 mL/kg/h. They
+received a 100-200 mg loading dose and 50-100 mg every 12 h as 1-h infusions.
+
+The same information is available programmatically via
+`readModelDb("Pei_2026_polymyxinB")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Pei_2026_polymyxinB.R`. The table below
+collects them in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `CLtot = CLintrinsic + CLCRRT` | -- | Equation 1 |
+| `lcl` (CLintrinsic intercept) | log(1.37) L/h, fixed | Equation 2; Table 1 'CLintrinsic' (Fang 2024) |
+| `e_crcl_cl` (CLintrinsic slope on CrCL) | 0.0104 L/h per mL/min, fixed | Equation 2; Table 1 'CLintrinsic' |
+| `lvc` | log(6.98) L, fixed | Table 1 'Vc'; Table S2 median |
+| `lvp` | log(11.80) L, fixed | Table 1 'Vp'; Table S2 median |
+| `lq` | log(10.28) L/h, fixed | Table 1 'Q'; Table S2 median |
+| `CLCRRT = CLTM + CLads` | -- | Equation 3; Table 1 'CLCRRT' |
+| `CLTM = SA x QE` (post-dilution CVVHDF) | -- | Supplementary Section two, Equation 7; Table 1 'CLTM' |
+| `sc_crrt` (AV600S saturation coefficient) | 0.19, fixed | Table 3, scenario 3 'SC/SA' |
+| `e_filt_adsorptive_sc_crrt` (OXIRIS saturation coefficient) | 0.04, fixed | Table 3, scenario 3 'SC/SA' |
+| `e_filt_adsorptive_cl_crrt` (OXIRIS adsorptive clearance) | 5.18 L/h, fixed | Table 3 'CLads', scenario 3; Table S3 |
+| `etalcl` | 0.148420 = log(1 + 0.40^2), fixed | Table 1 'IIV for CLintrinsic' 40% |
+| `etalcl_crrt` | 0.014297 = log(1 + 0.12^2), fixed | Table 1 'IIV for CLCRRT' 12% |
+| `propSd` | 0, fixed | No residual error reported (simulation framework) |
+
+# Simulation design
+
+The dosing simulations of the paper (Methods, 'Monte Carlo simulation of
+dosing regimens') crossed four regimens, four CRRT intensities (20, 25, 35 and
+50 mL/kg/h), two filters and five creatinine clearances (the 10th to 90th
+percentiles of the observed distribution: 21.75, 28.03, 47.96, 76.09 and
+114.05 mL/min). The model takes the absolute effluent flow, so the intensities
+are converted at 60.15 kg, the median weight of the prospective cohort; the
+paper does not state the weight it used (see Assumptions and deviations).
+Regimens are a loading dose at time 0 and a maintenance dose every 12 h from
+12 h, each as a 1-h infusion. Day 1 is 0-24 h and Day 4 is 72-96 h.
+
+The paper's regimens are linear in dose, so the replication below uses the
+100 mg loading + 50 mg every 12 h regimen; the other three regimens scale the
+exposure by the same factor.
+
+To make the comparison identical on every machine, the between-subject random
+effects are not drawn by `rxSolve()`. Each scenario uses the same 200 standard
+normal quantiles for `etalcl` and an independent fixed permutation of them for
+`etalcl_crrt`, scaled by the model's standard deviations. They are supplied as
+columns of the event data to the model with its random effects removed
+(`omega = NA`).
+
+```{r design}
+mod <- readModelDb("Pei_2026_polymyxinB")
+ui <- rxode2::rxode2(mod)
+omega <- ui$omega
+
+wt_ref <- 60.15
+crcl_levels <- c(21.75, 28.03, 47.96, 76.09, 114.05)
+intensity_levels <- c(20, 25, 35, 50)
+n_per_arm <- 200
+
+z <- stats::qnorm(stats::ppoints(n_per_arm))
+set.seed(2026)
+z_crrt <- z[sample.int(n_per_arm)]
+etas <- tibble(
+  draw = seq_len(n_per_arm),
+  etalcl = z * sqrt(omega["etalcl", "etalcl"]),
+  etalcl_crrt = z_crrt * sqrt(omega["etalcl_crrt", "etalcl_crrt"])
+)
+
+scenarios <- tidyr::expand_grid(
+  filter = c("AV600S", "OXIRIS"),
+  intensity = intensity_levels,
+  crcl = crcl_levels
+) |>
+  mutate(arm = row_number())
+
+subjects <- tidyr::expand_grid(arm = scenarios$arm, draw = etas$draw) |>
+  left_join(scenarios, by = "arm") |>
+  left_join(etas, by = "draw") |>
+  mutate(
+    id = row_number(),
+    CRCL = crcl,
+    RRT_CRRT_ACTIVE = 1,
+    RRT_CRRT_EFFLUENT_FLOW = intensity * wt_ref,
+    FILT_ADSORPTIVE = as.integer(filter == "OXIRIS")
+  )
+
+# Solve with the random effects supplied as event-data columns. rxode2 warns
+# that a multi-subject solve has no omega; that is intended here, so only
+# that warning is muffled.
+solve_fixed_eta <- function(...) {
+  withCallingHandlers(
+    rxode2::rxSolve(...),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+# Dosing: loading dose at 0 h, maintenance every 12 h from 12 h, 1-h infusions.
+make_events <- function(ids, ld, md, obs_times) {
+  doses <- tidyr::expand_grid(id = ids, time = seq(0, 84, by = 12)) |>
+    mutate(amt = ifelse(time == 0, ld, md), rate = amt / 1, evid = 1L, cmt = "central")
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+  bind_rows(doses, obs) |> arrange(id, time, desc(evid))
+}
+```
+
+# Day 1 and Day 4 exposure (Tables S5 and S6)
+
+An `AUC` accumulator state is appended to the typical-value model so that the
+AUC over each day is read exactly from four observation times per subject.
+
+```{r auc-sim}
+mod_auc <- rxode2::zeroRe(ui) |>
+  rxode2::model(d/dt(AUC) <- Cc, append = TRUE)
+
+cov_cols <- c(
+  "id", "CRCL", "RRT_CRRT_ACTIVE", "RRT_CRRT_EFFLUENT_FLOW", "FILT_ADSORPTIVE",
+  "etalcl", "etalcl_crrt"
+)
+ev_auc <- make_events(subjects$id, ld = 100, md = 50, obs_times = c(0, 24, 72, 96)) |>
+  left_join(subjects[, cov_cols], by = "id")
+
+sim_auc <- solve_fixed_eta(
+  mod_auc,
+  events = ev_auc,
+  omega = NA,
+  returnType = "data.frame"
+)
+
+auc_ind <- sim_auc |>
+  select(id, time, AUC, cl) |>
+  tidyr::pivot_wider(names_from = time, values_from = c(AUC, cl)) |>
+  transmute(
+    id,
+    cl = cl_96,
+    auc_day1 = AUC_24 - AUC_0,
+    auc_day4 = AUC_96 - AUC_72
+  ) |>
+  left_join(subjects[, c("id", "filter", "intensity", "crcl")], by = "id")
+
+# At steady state the AUC over 24 h equals the daily dose (100 mg) divided by
+# the individual clearance. Day 4 is within about 1% of steady state even for
+# the lowest-clearance subject (AV600S, CrCL 21.75 mL/min).
+stopifnot(
+  nrow(auc_ind) == nrow(subjects),
+  !anyNA(auc_ind$auc_day4),
+  median(abs(auc_ind$auc_day4 * auc_ind$cl / 100 - 1)) < 0.001,
+  max(abs(auc_ind$auc_day4 * auc_ind$cl / 100 - 1)) < 0.02
+)
+```
+
+The published tables give the 5th, 50th and 95th percentiles of each scenario
+from 1,000 NONMEM simulations.
+
+```{r published}
+s5_pub <- tibble::tribble(
+  ~intensity, ~crcl, ~ps_p5, ~ps_p50, ~ps_p95, ~an69_p5, ~an69_p50, ~an69_p95,
+  20, 21.75, 34.59, 59.46, 98.34, 17.04, 21.78, 26.91,
+  20, 28.03, 34.02, 59.30, 95.56, 16.70, 21.54, 26.83,
+  20, 47.96, 32.20, 56.63, 90.16, 16.24, 20.89, 26.03,
+  20, 76.09, 29.10, 50.37, 81.70, 15.50, 20.29, 25.37,
+  20, 114.05, 26.63, 46.48, 76.36, 14.43, 19.06, 24.62,
+  25, 21.75, 35.03, 58.99, 95.90, 17.04, 21.72, 26.91,
+  25, 28.03, 34.39, 59.33, 94.85, 16.64, 21.39, 26.19,
+  25, 47.96, 32.19, 54.10, 89.04, 16.19, 20.98, 26.10,
+  25, 76.09, 29.84, 50.21, 80.11, 15.64, 20.08, 25.09,
+  25, 114.05, 25.71, 45.19, 72.27, 14.16, 19.03, 24.38,
+  35, 21.75, 34.47, 57.50, 91.10, 16.80, 21.53, 26.49,
+  35, 28.03, 33.98, 56.54, 86.67, 16.54, 21.14, 26.45,
+  35, 47.96, 29.67, 52.18, 82.01, 15.89, 20.87, 25.66,
+  35, 76.09, 27.53, 49.32, 77.97, 15.77, 20.24, 25.20,
+  35, 114.05, 25.66, 44.03, 71.62, 14.27, 19.26, 24.14,
+  50, 21.75, 32.83, 53.51, 81.39, 16.69, 21.51, 26.29,
+  50, 28.03, 32.20, 52.46, 79.06, 16.57, 21.23, 26.17,
+  50, 47.96, 29.35, 49.57, 74.66, 15.90, 20.79, 25.81,
+  50, 76.09, 27.64, 45.69, 69.74, 15.46, 20.10, 24.91,
+  50, 114.05, 24.97, 41.58, 67.06, 14.04, 19.13, 24.05
+)
+
+s6_pub <- tibble::tribble(
+  ~intensity, ~crcl, ~ps_p5, ~ps_p50, ~ps_p95, ~an69_p5, ~an69_p50, ~an69_p95,
+  20, 21.75, 29.46, 52.07, 88.71, 11.81, 14.93, 18.56,
+  20, 28.03, 28.93, 52.54, 87.79, 11.67, 14.63, 18.15,
+  20, 47.96, 25.92, 45.86, 81.76, 11.16, 14.34, 17.76,
+  20, 76.09, 22.77, 41.37, 71.31, 10.60, 13.75, 17.28,
+  20, 114.05, 19.76, 35.03, 64.32, 9.72, 13.08, 16.34,
+  25, 21.75, 28.01, 51.54, 84.47, 11.96, 14.92, 18.41,
+  25, 28.03, 28.20, 50.22, 81.11, 11.45, 14.70, 18.17,
+  25, 47.96, 24.73, 45.55, 78.22, 11.10, 14.20, 18.04,
+  25, 76.09, 21.88, 39.70, 66.21, 10.44, 13.77, 17.24,
+  25, 114.05, 19.32, 34.62, 61.29, 9.76, 13.03, 16.57,
+  35, 21.75, 28.95, 48.74, 77.88, 11.67, 14.85, 18.29,
+  35, 28.03, 28.30, 46.91, 74.45, 11.60, 14.70, 18.08,
+  35, 47.96, 24.82, 43.69, 74.77, 10.94, 14.35, 17.79,
+  35, 76.09, 21.61, 38.00, 64.15, 10.53, 13.76, 16.92,
+  35, 114.05, 19.00, 32.73, 55.89, 9.85, 12.96, 16.16,
+  50, 21.75, 25.72, 43.68, 67.58, 11.65, 14.58, 18.00,
+  50, 28.03, 26.76, 42.78, 66.85, 11.33, 14.46, 18.00,
+  50, 47.96, 22.51, 39.71, 61.83, 10.96, 14.25, 17.65,
+  50, 76.09, 20.82, 36.56, 58.00, 10.27, 13.72, 16.99,
+  50, 114.05, 17.91, 31.19, 51.23, 9.41, 12.87, 16.30
+)
+```
+
+```{r auc-compare}
+pct_summary <- function(sim, pub, var) {
+  sim |>
+    group_by(filter, intensity, crcl) |>
+    summarise(
+      p5 = unname(quantile(.data[[var]], 0.05)),
+      p50 = unname(quantile(.data[[var]], 0.50)),
+      p95 = unname(quantile(.data[[var]], 0.95)),
+      .groups = "drop"
+    ) |>
+    tidyr::pivot_longer(c(p5, p50, p95), names_to = "percentile", values_to = "simulated") |>
+    inner_join(
+      pub |>
+        tidyr::pivot_longer(-c(intensity, crcl), names_to = "key", values_to = "published") |>
+        tidyr::separate(key, into = c("membrane", "percentile"), sep = "_") |>
+        mutate(filter = ifelse(membrane == "ps", "AV600S", "OXIRIS")) |>
+        select(-membrane),
+      by = c("filter", "intensity", "crcl", "percentile")
+    ) |>
+    mutate(pct_diff = 100 * (simulated / published - 1))
+}
+
+cmp_day1 <- pct_summary(auc_ind, s5_pub, "auc_day1") |> mutate(day = "Day 1 (Table S5)")
+cmp_day4 <- pct_summary(auc_ind, s6_pub, "auc_day4") |> mutate(day = "Day 4 (Table S6)")
+cmp_auc <- bind_rows(cmp_day1, cmp_day4)
+
+cmp_auc |>
+  group_by(day, filter, percentile) |>
+  summarise(
+    `Median % diff` = round(median(pct_diff), 1),
+    `Min % diff` = round(min(pct_diff), 1),
+    `Max % diff` = round(max(pct_diff), 1),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(Day = day, Filter = filter, Percentile = percentile) |>
+  knitr::kable(caption = "Simulated vs published AUC0-24 percentiles over the 20 CrCL x CRRT-intensity cells of the 100 mg + 50 mg q12h regimen.")
+
+day4 <- cmp_day4
+day1_p50 <- cmp_day1 |> filter(percentile == "p50")
+stopifnot(
+  nrow(cmp_auc) == 2 * 2 * 20 * 3,
+  # Day 4 is set by clearance alone. A mis-transcribed clearance term,
+  # saturation coefficient or adsorptive clearance moves a whole filter's
+  # cells by tens of percent.
+  all(abs(tapply(day4$pct_diff, day4$filter, median)) < 6),
+  quantile(abs(day4$pct_diff), 0.9) < 10,
+  # Day 1 also depends on the volumes and Q; only its medians are compared
+  # (the published Day-1 spread is wider, see Assumptions and deviations).
+  all(abs(tapply(day1_p50$pct_diff, day1_p50$filter, median)) < 12),
+  max(abs(day1_p50$pct_diff)) < 15
+)
+```
+
+```{r auc-figure, fig.width = 7, fig.height = 5}
+cmp_auc |>
+  filter(percentile == "p50") |>
+  ggplot(aes(crcl, published, colour = factor(intensity))) +
+  geom_point() +
+  geom_line(aes(y = simulated)) +
+  facet_grid(filter ~ day, scales = "free_y") +
+  labs(
+    x = "Creatinine clearance (mL/min)",
+    y = "Median AUC0-24 (mg*h/L)",
+    colour = "CRRT intensity\n(mL/kg/h)",
+    caption = "Points: Tables S5 and S6 of Pei 2026. Lines: packaged model. 100 mg + 50 mg q12h."
+  ) +
+  theme_bw()
+```
+
+Day 4 agrees across all three percentiles. On Day 1 the medians agree, but
+the published 5th and 95th percentiles lie further apart than the model's,
+especially for the AV600S filter; see Assumptions and deviations.
+
+The packaged model reproduces the two dominant findings of the paper: exposure
+is much lower with the adsorptive OXIRIS filter than with the AV600S filter,
+and within a filter exposure falls with creatinine clearance more than with
+CRRT intensity (Results, 'Based on literature-informed PK framework
+simulation results').
+
+# Probability of target attainment (Table S8)
+
+The efficacy target is a total-drug AUC0-24/MIC of at least 50 on Day 4. The
+published values below are the 100 mg + 50 mg q12h rows of Table S8 at a CRRT
+intensity of 20 mL/kg/h.
+
+```{r pta}
+pta_pub <- tibble::tribble(
+  ~filter, ~crcl, ~mic, ~pta,
+  "AV600S", 21.75, 0.5, 98.1,
+  "AV600S", 28.03, 0.5, 98.1,
+  "AV600S", 47.96, 0.5, 96.3,
+  "AV600S", 76.09, 0.5, 91.4,
+  "AV600S", 114.05, 0.5, 84.4,
+  "AV600S", 21.75, 1, 55.9,
+  "AV600S", 28.03, 1, 54.9,
+  "AV600S", 47.96, 1, 40.6,
+  "AV600S", 76.09, 1, 27.1,
+  "AV600S", 114.05, 1, 16.1,
+  "OXIRIS", 21.75, 0.25, 89.2,
+  "OXIRIS", 28.03, 0.25, 88.7,
+  "OXIRIS", 47.96, 0.25, 83.6,
+  "OXIRIS", 76.09, 0.25, 73.3,
+  "OXIRIS", 114.05, 0.25, 60.5
+)
+
+pta_sim <- pta_pub |>
+  select(filter, crcl, mic) |>
+  rowwise() |>
+  mutate(pta_simulated = {
+    a <- auc_ind$auc_day4[auc_ind$filter == filter & auc_ind$crcl == crcl & auc_ind$intensity == 20]
+    100 * mean(a / mic >= 50)
+  }) |>
+  ungroup() |>
+  left_join(pta_pub, by = c("filter", "crcl", "mic")) |>
+  mutate(diff_pp = pta_simulated - pta)
+
+pta_sim |>
+  dplyr::rename(
+    Filter = filter, `CrCL (mL/min)` = crcl, `MIC (mg/L)` = mic,
+    `Simulated PTA (%)` = pta_simulated, `Published PTA (%)` = pta,
+    `Difference (points)` = diff_pp
+  ) |>
+  knitr::kable(digits = c(0, 2, 2, 1, 1, 1), caption = "Day-4 PTA, 100 mg + 50 mg q12h, CRRT 20 mL/kg/h: simulated vs Table S8.")
+
+stopifnot(
+  nrow(pta_sim) == 15,
+  # The cells sit near the steep part of each PTA curve, so a few percent of
+  # exposure moves them by several points.
+  median(abs(pta_sim$diff_pp)) < 6,
+  max(abs(pta_sim$diff_pp)) < 15
+)
+```
+
+# Concentration-time profiles
+
+The paper's Figure 4 shows 5th-95th percentile bands for the AV600S and
+OXIRIS filters in the prospective cohort; the individual patient data are not
+published. The plot below shows the same kind of band for a typical
+prospective-cohort patient (creatinine clearance 50.84 mL/min, effluent
+33.03 mL/kg/h at 60.15 kg) on 100 mg + 50 mg q12h, with the no-CRRT profile at
+the same creatinine clearance for reference.
+
+```{r profiles, fig.width = 7, fig.height = 4}
+prof_subjects <- tidyr::expand_grid(
+  scenario = c("No CRRT", "AV600S", "OXIRIS"),
+  draw = etas$draw
+) |>
+  left_join(etas, by = "draw") |>
+  mutate(
+    id = row_number(),
+    CRCL = 50.84,
+    RRT_CRRT_ACTIVE = as.integer(scenario != "No CRRT"),
+    RRT_CRRT_EFFLUENT_FLOW = 33.03 * wt_ref,
+    FILT_ADSORPTIVE = as.integer(scenario == "OXIRIS")
+  )
+ev_prof <- make_events(prof_subjects$id, ld = 100, md = 50, obs_times = seq(0, 96, by = 0.5)) |>
+  left_join(prof_subjects[, cov_cols], by = "id")
+sim_prof <- solve_fixed_eta(
+  rxode2::zeroRe(ui),
+  events = ev_prof,
+  omega = NA,
+  returnType = "data.frame"
+) |>
+  left_join(prof_subjects[, c("id", "scenario")], by = "id")
+
+sim_prof |>
+  group_by(scenario, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = quantile(Cc, 0.5), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50, colour = scenario, fill = scenario)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  labs(
+    x = "Time after first dose (h)", y = "Polymyxin B (mg/L)",
+    colour = NULL, fill = NULL,
+    caption = "Median and 5th-95th percentiles, 200 simulated patients per scenario."
+  ) +
+  theme_bw()
+```
+
+# NCA with PKNCA
+
+PKNCA is run on the dense profiles above over the Day-4 dosing interval
+(72-96 h). Its AUC is compared against the accumulator state and, for the two
+filters, against the Day-4 median of the published cell nearest to these
+conditions (Table S6, creatinine clearance 47.96 mL/min, 35 mL/kg/h). The
+simulated patient's creatinine clearance (50.84 mL/min) is slightly higher
+than that cell's, so the OXIRIS comparison reads a little low.
+
+```{r pknca}
+conc <- sim_prof |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, scenario)
+dose <- ev_prof |>
+  filter(evid == 1) |>
+  select(id, time, amt) |>
+  left_join(prof_subjects[, c("id", "scenario")], by = "id")
+
+intervals <- data.frame(start = 72, end = 96, cmax = TRUE, auclast = TRUE, cmin = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc, Cc ~ time | scenario + id),
+  PKNCA::PKNCAdose(dose, amt ~ time | scenario + id),
+  intervals = intervals
+))
+nca_ind <- as.data.frame(nca_res$result)
+
+# Cross-check against the exact accumulator for the same subjects
+auc_prof <- solve_fixed_eta(
+  mod_auc,
+  events = make_events(prof_subjects$id, ld = 100, md = 50, obs_times = c(72, 96)) |>
+    left_join(prof_subjects[, cov_cols], by = "id"),
+  omega = NA,
+  returnType = "data.frame"
+) |>
+  group_by(id) |>
+  summarise(auc_state = diff(AUC), .groups = "drop")
+chk <- nca_ind |>
+  filter(PPTESTCD == "auclast") |>
+  inner_join(auc_prof, by = "id")
+stopifnot(
+  nrow(chk) == nrow(prof_subjects),
+  # PKNCA's linear-up / log-down trapezoids on a 0.5-h grid against the exact
+  # integral; the fast OXIRIS profiles differ by up to about 1.6%.
+  max(abs(chk$PPORRES / chk$auc_state - 1)) < 0.02
+)
+
+reference <- data.frame(scenario = c("AV600S", "OXIRIS"), auclast = c(43.69, 14.35))
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ind |> filter(scenario %in% reference$scenario, PPTESTCD == "auclast"),
+  reference = reference,
+  by = "scenario",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_nca, caption = "Median Day-4 AUC0-24: PKNCA on the simulated cohort vs Table S6 (CrCL 47.96 mL/min, 35 mL/kg/h).")
+```
+
+# Alternative parent-model volumes (Table S2)
+
+The paper's sensitivity analysis swaps the median volumes and Q for each parent
+model's own values (Table S2), supplied here as per-subject columns of the
+event data. Because these do not enter clearance, they
+leave the steady-state exposure unchanged and alter only the first day.
+
+```{r parents}
+parents <- tibble::tribble(
+  ~model, ~vc, ~vp, ~q,
+  "Median (primary)", 6.98, 11.80, 10.28,
+  "Wang 2020", 6.22, 11.92, 13.52,
+  "Wang 2021", 6.98, 10.57, 10.28,
+  "Li 2022", 15.60, 11.80, 6.81
+)
+typ_cov <- data.frame(
+  id = seq_len(nrow(parents)), CRCL = 47.96, RRT_CRRT_ACTIVE = 1,
+  RRT_CRRT_EFFLUENT_FLOW = 35 * wt_ref, FILT_ADSORPTIVE = 0,
+  lvc = log(parents$vc), lvp = log(parents$vp), lq = log(parents$q)
+)
+ev_typ <- make_events(typ_cov$id, ld = 100, md = 50, obs_times = c(0, 24, 72, 96)) |>
+  left_join(typ_cov, by = "id")
+sim_parent <- solve_fixed_eta(
+  mod_auc,
+  events = ev_typ,
+  omega = NA,
+  returnType = "data.frame"
+)
+parent_auc <- sim_parent |>
+  select(id, time, AUC) |>
+  tidyr::pivot_wider(names_from = time, values_from = AUC, names_prefix = "t") |>
+  transmute(id, day1 = t24 - t0, day4 = t96 - t72) |>
+  mutate(model = parents$model[id], vc = parents$vc[id], vp = parents$vp[id], q = parents$q[id]) |>
+  select(model, vc, vp, q, day1, day4)
+parent_auc |>
+  dplyr::rename(
+    `Parameter set` = model, `Vc (L)` = vc, `Vp (L)` = vp, `Q (L/h)` = q,
+    `Day-1 AUC0-24` = day1, `Day-4 AUC0-24` = day4
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical AV600S patient, CrCL 47.96 mL/min, 35 mL/kg/h, 100 mg + 50 mg q12h.")
+stopifnot(diff(range(parent_auc$day4)) / mean(parent_auc$day4) < 0.02)
+```
+
+# Assumptions and deviations
+
+* **Not a fitted model.** Every value is fixed from the literature or from the
+  paper's own small cohort, as in the source. The model is intended for the
+  same exploratory simulations as the paper, not for estimation.
+* **Variability scale.** Table 1 gives the between-subject variability as 40%
+  and 12% without saying how it enters NONMEM. It is encoded as log-normal
+  with `omega^2 = log(CV^2 + 1)`. Against Table S6 this reading reproduces the
+  ratio of the 95th to the 50th percentile better than `omega^2 = CV^2`
+  (AV600S, CrCL 21.75 mL/min, 20 mL/kg/h: 1.705 against the published 1.704,
+  vs 1.737), although the two readings differ by little.
+* **Body weight for the CRRT intensity.** The simulations prescribe intensity
+  in mL/kg/h but the paper does not state the body weight used to convert it
+  to flow. The vignette uses the prospective cohort's median, 60.15 kg; with it
+  the drop in AV600S exposure between 20 and 50 mL/kg/h matches Table S6, while
+  70 kg overstates it. The model itself takes the absolute effluent flow
+  (`RRT_CRRT_EFFLUENT_FLOW`, mL/h).
+* **OXIRIS transmembrane clearance.** The paper assumes 100% of the AN69
+  CRRT clearance is adsorptive, yet Table 3 lists both a transmembrane
+  clearance (saturation coefficient 0.04) and the adsorptive clearance
+  (5.18 L/h) for the OXIRIS filter, and the authors' dosing application asks
+  for both a sieving coefficient and an adsorptive clearance. The model adds
+  both; the transmembrane part is about 0.1 L/h, under 2% of the OXIRIS
+  clearance.
+* **Residual agreement with Table S6 (Day 4).** Over the 20 cells of the
+  100 mg + 50 mg regimen the median Day-4 AUC is on average about 2% above
+  the published AV600S values and about 3% below the OXIRIS values, with all
+  percentiles within about 11%. The offsets do not trend with creatinine
+  clearance or CRRT intensity, so they do not point to a mis-specified slope;
+  they are of the size expected from the paper's 1,000-subject Monte Carlo
+  draws together with the unreported simulation weight.
+* **Day-1 spread (Table S5).** The Day-1 medians agree (AV600S about 9%
+  higher, OXIRIS about 2% lower), but the published 5th-95th percentile range
+  on Day 1 is wider than the model gives: the AV600S 5th percentile is about
+  20% lower in Table S5 than in the model. Day-1 exposure depends on the
+  volumes and Q as well as clearance, and Table 1 reports variability on the
+  two clearances only, so the authors' simulations probably carried
+  between-subject variability on distribution parameters from the parent
+  models. No such variability is reported, so none is added here; the Day-1
+  replication is checked on its medians only.
+* **Membrane parameters.** The adsorptive clearance is the OXIRIS value
+  measured in two patients (Table S3). The paper's replications of published
+  studies used other study-specific values (2.57 L/h for the M150 filter of
+  Wang 2022 and 3.49 L/h for Pi 2023, with a saturation coefficient of 0);
+  those scenarios can be simulated by changing `e_filt_adsorptive_cl_crrt` and
+  `e_filt_adsorptive_sc_crrt` with `ini()`. The Wang 2022 and Pi 2023
+  comparisons of Table 4 are not replicated because the per-patient inputs
+  (creatinine clearance, doses and CRRT settings) are only summarised.
+* **Adsorption-fraction sensitivity.** The 10% and 0-40% / 60-100% adsorption
+  sensitivity analyses (Tables S17-S22) are not encoded, because the paper does
+  not say how the adsorptive clearance was rescaled for each assumed fraction.
+* **Modality.** The model implements the post-dilution transmembrane equations,
+  which are `SA x QE` for CVVHDF, `SC x Quf` for CVVH and `SA x Qd` for CVVHD;
+  supply the corresponding flow as `RRT_CRRT_EFFLUENT_FLOW`. Pre-dilution
+  needs the factor `Qp / (Qp + Qpre)` (Supplementary Equations 3 and 6), which
+  the model does not apply, and time-dependent adsorption (filter saturation)
+  is not modelled, as in the source.
+* **Membrane classification.** `FILT_ADSORPTIVE = 1` carries the OXIRIS
+  (AN69ST) values. The source also treats plain AN69 filters (M100, M150) as
+  fully adsorptive; to simulate one, set `FILT_ADSORPTIVE = 1` and supply that
+  filter's adsorptive clearance and saturation coefficient with `ini()`.
+* **Residual error.** The paper simulated without residual error; `propSd` is
+  fixed to 0.

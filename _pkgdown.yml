@@ -8136,6 +8136,8 @@ navbar:
         href: articles/Li_2025_polymyxinB.html
       - text: "PolymyxinB (Liang 2023)"
         href: articles/Liang_2023_polymyxinB.html
+      - text: "PolymyxinB (Pei 2026)"
+        href: articles/Pei_2026_polymyxinB.html
       - text: "PolymyxinB (Tang 2023)"
         href: articles/Tang_2023_polymyxinB.html
       - text: "PolymyxinB (Wang 2020)"
@@ -13902,6 +13904,7 @@ articles:
   - articles/Paule_2011_hydroxyurea
   - articles/Pei_2016_iloperidone
   - articles/Pei_2023_tacrolimus
+  - articles/Pei_2026_polymyxinB
   - articles/Pejcic_2024_clopidogrel
   - articles/Pelligand_2016_robenacoxib_cat
   - articles/Pelligand_2020_torasemide_dog
