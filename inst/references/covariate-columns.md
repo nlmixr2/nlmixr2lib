@@ -1276,6 +1276,17 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Example models:** `Phan_2026_azd5582_qsp.R` (founding example; used additively with `CONMED_RHMAB` on the CA-DNA scaling constant).
 - **Notes:** Member of the auto-approved `CONMED_<INN>` family (dev-code token N-803 in place of an INN). Present only in combination with `CONMED_RHMAB`; see that entry for how the paper's 3-level treatment-group covariate was decomposed.
 
+### CONMED_NITROPRUSSIDE (**canonical for concomitant intravenous sodium nitroprusside indicator**)
+- **Description:** 1 = intravenous sodium nitroprusside (SNP) co-infused with the modelled drug, 0 = placebo. Per-occasion (time-fixed within a visit) covariate.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (placebo).
+- **Source aliases:**
+  - `SNP` -- Kamp 2020 Methods and Table 1 (i.v. sodium nitroprusside 0.5 ug/kg/min on two of four visits).
+- **Example models:** `Kamp_2020_ketamine.R` (raises ketamine elimination clearance by 9.2 percent and ketamine intercompartmental clearance by 21.6 percent; no effect on the metabolites).
+- **Notes:** Member of the auto-approved `CONMED_<INN>` family; the drug token matches the shipped `Barrett_2015_nitroprusside.R` spelling. Deliberately distinct from the genetic `SNP_<GENE>_RS<rsid>` family: here `SNP` is the drug sodium nitroprusside, not a single-nucleotide polymorphism, which is why the column is spelled out as `CONMED_NITROPRUSSIDE`. A model of nitroprusside's own pharmacokinetics or pharmacodynamics (`Barrett_2015_nitroprusside.R`) carries it as the dosed drug rather than as this indicator.
+
 ## Vital signs
 
 ### GH_PULSE_T1, GH_PULSE_T2, GH_PULSE_T3, GH_PULSE_T4, GH_PULSE_T5, GH_PULSE_T6, GH_PULSE_T7, GH_PULSE_T8, GH_PULSE_T9, GH_PULSE_T10, GH_PULSE_T11, GH_PULSE_T12, GH_PULSE_T13, GH_PULSE_T14 (**canonical for the centre times of up to 14 growth hormone secretion pulses**)
@@ -3263,6 +3274,18 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `deRouw_2024_pemetrexed_penk.R` (CL = 5.62 * exp(-0.0877 * PROENKEPHALIN / 35) L/h), `deRouw_2024_pemetrexed_ckdepicyspenk.R` (CL = 5.81 * exp(-0.0206 * PROENKEPHALIN / 35) * (CRCL / 75)^0.378, with `CRCL` the BSA-de-indexed CKD-EPI cystatin C eGFR).
 - **Notes:** Spelled out rather than abbreviated (`PENK`), per the maintainers' policy for new canonicals. de Rouw 2024 cites an upper normal limit of 80 pmol/L and a healthy-population median of 45 pmol/L. Distinct from `CYSC` and `CREAT`; the derived Beunders pro-enkephalin-creatinine eGFR is a renal-function estimate in mL/min and enters through `CRCL`, not through this column.
 
+### IMMUNOGLOBULIN_A (**canonical for serum immunoglobulin A**)
+- **Description:** Serum total immunoglobulin A (IgA) concentration (baseline or time-varying). Used in B-cell-depleting mAb pharmacodynamic analyses as a marker of mucosal humoral immunity / B-cell activation that modulates post-treatment B-cell repletion. Units: SI (`g/L`); US-convention reporting in mg/dL converts via `IMMUNOGLOBULIN_A_gL = IgA_mgdL * 0.01` (1 g/L = 100 mg/dL).
+- **Units:** g/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- used with power scaling `(IMMUNOGLOBULIN_A / ref)^exponent`. Reference value observed: 1.15 g/L (Li 2024, pediatric idiopathic nephrotic syndrome K-PD cohort).
+- **Source aliases:**
+  - `IgA` -- Li 2024 paper notation (Table 2, Supplementary Table S3).
+  - `IGA` -- compact column-name form.
+- **Example models:** `Li_2024_rituximab.R` (g/L, reference 1.15; baseline-only; power exponent 1.39 on ED50 in a pediatric rituximab K-PD model; covariate effect parameter `e_immunoglobulin_a_ed50`).
+- **Notes:** Spelled out as `IMMUNOGLOBULIN_A` rather than bare `IGA` because `IGA` is already the register's token for dermatology Investigator's Global Assessment (`IGA_MOD`, `IGA_MOD_PCT`, ordinal output `iga`), and new covariate columns are spelled out. Ratified by the maintainers on 2026-12-19. Li 2024 prints `g/dL` in Section 3.3.2 and Figure 4F as a unit typo for `g/L` (confirmed by Section 3.3.1 and Supplementary Table S3, which report `1.15 +/- 0.52 g/L`). Scope: specific pending adoption in additional therapeutic areas.
+
 ## Hematology
 
 ### HGB (**canonical for hemoglobin**)
@@ -3809,6 +3832,29 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
   - `Fibrinogen` -- the spelled-out column header in Taubert 2016 Table 1 and supplementary Table S3; same biological quantity, no value transformation.
 - **Example models:** `Taubert_2016_linezolid.R` (umol/L; reference 13.0; positive power exponent 0.04 on CL; quantitatively a weak effect at the cohort range but selected by stepwise covariate modeling).
 - **Notes:** Distinct from `FVIIIRECENT` and `VWF` (specific coagulation-factor activities used in haemophilia / DDAVP-response models) -- `FIB` is the routine plasma-fibrinogen concentration used as an acute-phase / inflammatory marker in popPK analyses. Distinct from `CRP`, `IL6`, `LDH`, and other acute-phase / cell-turnover biomarkers; `FIB` may correlate with these but is a separate measurement.
+
+### DIS_HEMOPHILIA_B_MOD (**canonical for moderate (vs severe) hemophilia B severity indicator**)
+- **Description:** 1 = moderate hemophilia B (endogenous FIX activity 0.01-0.05 IU/mL, i.e. 1-5 IU/dL); 0 = severe hemophilia B (< 0.01 IU/mL). Time-fixed per subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (severe hemophilia B).
+- **Source aliases:**
+  - `moderate hemophilia`, `moderate hemophilia patient` -- Preijers 2018 Table 2 ('V1, if moderate hemophilia patient (%) 89.5') and the final-model equation for V1 (`... * 0.895^moderate hemophilia`); severity bands from Table 1 ('Severe hemophilia B (< 0.01 IU/mL)'). From a severity column: `DIS_HEMOPHILIA_B_MOD = as.integer(severity == "moderate")`.
+- **Example models:** `Preijers_2018_factorix.R` (multiplicative `0.895^DIS_HEMOPHILIA_B_MOD` on V1).
+- **Notes:** The `DIS_HEMOPHILIA_B_<stage>` sibling anticipated under `DIS_HEMOPHILIA_B`; `_MOD` is the register's established "moderate" token (`RENALIMP_MOD`, `HEPIMP_MOD`, `DIS_GRAVES_MOD`). Preijers 2018 enrolled only moderate and severe patients, so mild hemophilia B (> 0.05-0.40 IU/mL) is outside the fitted range; a model that also separates mild patients registers `DIS_HEMOPHILIA_B_MILD` with the same band definitions as `DIS_HEMOPHILIA_A_MILD`.
+
+### DIS_PROTEIN_C_DEFICIENCY_CONGENITAL (**canonical for severe congenital (vs severe acquired) protein C deficiency indicator**)
+- **Description:** 1 = severe congenital protein C deficiency (SCPCD; homozygous or compound heterozygous); 0 = severe acquired protein C deficiency (SAPCD, e.g. secondary to sepsis-associated purpura fulminans or meningococcal septic shock). Time-fixed per subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (severe acquired protein C deficiency). The complement is defined only within a population of patients with severe protein C deficiency; it does not stand for healthy subjects.
+- **Source aliases:**
+  - `SCPCD indication` / `SCPCD` / `congenital` -- Li 2025 (Res Pract Thromb Haemost) Table 4, 'Effect of SCPCD indication on CL' = -0.575 and 'Effect of SCPCD indication on ENDO' = -0.967, footnote: fractional change relative to the SAPCD indication, the reference indication; Supplementary Methods formulas `(1 - {0 if acquired; 0.575 if congenital})`. Applied as `(1 + effect * DIS_PROTEIN_C_DEFICIENCY_CONGENITAL)`.
+  - `SAPCD` / `acquired` -- the reference group; from an indication column `DIS_PROTEIN_C_DEFICIENCY_CONGENITAL = as.integer(indication == "congenital")`.
+- **Example models:** `Li_2025a_proteinC.R` (linear fractional effects on CL, `1 + e_dis_protein_c_deficiency_congenital_cl * DIS_PROTEIN_C_DEFICIENCY_CONGENITAL`, and on the endogenous protein C production rate, `1 + e_dis_protein_c_deficiency_congenital_ksyn * DIS_PROTEIN_C_DEFICIENCY_CONGENITAL`; intravenous popPK in 58 patients).
+- **Notes:** Member of the `DIS_<CONDITION>` family, spelled out rather than the paper acronyms (`DIS_SCPCD`, `DIS_PCD_CONGENITAL`), with the qualifier last as in `DIS_HEART_CONGENITAL_ACQUIRED`. Encodes the aetiology of a severe deficiency, not its severity; both groups are severe by construction. Covariate-effect parameter form `e_dis_protein_c_deficiency_congenital_<param>`. Scope: specific because the reference category is defined only within a severe protein C deficiency population.
 
 ## Disease severity scores
 
@@ -12844,6 +12890,131 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Example models:** `Yang_2019_gamithromycin_mouse.R` (Yang 2019 neutropenic murine *Pasteurella multocida* NM-5-7 lung infection model; `fu * AUC_GAMITHROMYCIN / MIC` drives the signed 24 h change in log10 CFU per lung).
 - **Notes:** Specific scope -- gamithromycin-specific and tied to the 0-24 h interval. Member of the registered `AUC_<DRUG>` family with the full generic name spelled out (matching `AUC_NEMONOXACIN` and `AUC_TILDIPIROSIN`). Split (absolute total plasma AUC plus `fu` and a separate `MIC` covariate) rather than the ratio form `AUCMIC_GAMITHROMYCIN`, because Yang 2019 reports both the mouse plasma protein binding (27.2%, Table 2) and the challenge strain's mouse-serum MIC (0.15 ug/mL, Table 1, alongside six clinical isolates NU01-NU06 at 0.075-0.15 ug/mL), and dividing the Table 3 single-dose `fAUC0-24` values by 0.15 ug/mL (5.73, 15.8, 42.2 and 56.1 h) reproduces the four q24h points on Figure 3.
 
+### CP_SC75416_NGML (**canonical for instantaneous SC-75416 plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous plasma concentration of SC-75416 (a benzopyran selective COX-2 inhibitor) supplied per record as a time-varying covariate, driving a concentration-effect pain relief model. Observed concentrations in the founding fit; for predictions, a measured or upstream-model profile.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters an Emax term `emax * C / (ec50 + C)` on the cumulative logits of the pain relief score, with `ec50 = 5500 ng/mL` (Kowalski 2008 Table 1, Model IA). Reference values: median about 5,800-6,900 ng/mL from 0.5 to 6 h after a 60 mg oral solution in healthy volunteers (Kowalski 2008 Figure 2). Set to 0 for subjects not given SC-75416.
+- **Source aliases:**
+  - `c_1ij` -- Kowalski 2008 equation (4), compound l = 1.
+- **Example models:** `Kowalski_2008_SC75416_painrelief.R` (Model IA, fitted EC50), `Kowalski_2008_valdecoxib_painrelief.R` (Model IIA, EC50 taken from Model IA for the clinical trial simulations).
+- **Notes:** Member of the `CP_<DRUG>_<UNITS>` family, as `CP_MGL`'s Notes prescribe for a new drug. The drug token is the development code without its hyphen, matching the model file names.
+
+### CP_ROFECOXIB_NGML (**canonical for instantaneous rofecoxib plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous rofecoxib plasma concentration supplied per record as a time-varying covariate, driving a concentration-effect pain relief model.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters an Emax term with `ec50 = 284 ng/mL` (Kowalski 2008 Table 1, Model IA). Set to 0 for subjects not given rofecoxib.
+- **Source aliases:**
+  - `c_2ij` -- Kowalski 2008 equation (4), compound l = 2.
+- **Example models:** `Kowalski_2008_SC75416_painrelief.R` (Model IA).
+- **Notes:** Member of the `CP_<DRUG>_<UNITS>` family. In the founding source rofecoxib was not measured; the values were predictions of a one-compartment model with first-order absorption (ka = 0.781 1/h, CL/F = 4.43 L/h, V/F = 111 L) fitted to mean concentrations after 50 mg rofecoxib, so a user reproducing that analysis supplies the same closed-form profile.
+
+### CP_VALDECOXIB_NGML (**canonical for instantaneous valdecoxib plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous valdecoxib plasma concentration supplied per record as a time-varying covariate, driving a concentration-effect pain relief model.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters an Emax term with `ec50 = 68.1 ng/mL` (Kowalski 2008 Table 1, Model IIA). Set to 0 for subjects not given valdecoxib.
+- **Source aliases:**
+  - `c_3ij` -- Kowalski 2008 equation (4), compound l = 3.
+- **Example models:** `Kowalski_2008_valdecoxib_painrelief.R` (Model IIA).
+- **Notes:** Member of the `CP_<DRUG>_<UNITS>` family. Valdecoxib only; its prodrug parecoxib, if modelled through its own concentration, needs a separate column.
+
+### CP_IBUPROFEN_NGML (**canonical for instantaneous ibuprofen plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous ibuprofen plasma concentration (racemate as assayed) supplied per record as a time-varying covariate, driving a concentration-effect pain relief model.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters an Emax term with `ec50 = 6840 ng/mL` (Kowalski 2008 Table 1, Model IIA). Set to 0 for subjects not given ibuprofen.
+- **Source aliases:**
+  - `c_4ij` -- Kowalski 2008 equation (4), compound l = 4.
+- **Example models:** `Kowalski_2008_valdecoxib_painrelief.R` (Model IIA).
+- **Notes:** Member of the `CP_<DRUG>_<UNITS>` family. Distinct from `FORM_APAPIBU_SUSP` (a formulation indicator) and from the `Cc` output of the ibuprofen PK models, whose concentration units must be checked before that output is supplied here.
+
+### SCORE_PAIN_RELIEF (**canonical for the most recently observed categorical pain relief score**)
+- **Description:** Pain relief score on the 5-point categorical (Likert) scale used in acute-pain analgesic trials, 0 = no pain relief to 4 = complete pain relief, taking the value of the most recent assessment and carried forward until the next. Used as the conditioner of a dropout (rescue medication) hazard that depends on the current observed score.
+- **Units:** (score)
+- **Type:** count
+- **Scope:** general
+- **Reference category:** n/a -- selects one of five baseline hazards `lambda_m` (m = 0..4); integer values only.
+- **Source aliases:**
+  - `PR_ij = m` -- Kowalski 2008 equations (5)-(6).
+- **Example models:** `Kowalski_2008_SC75416_dropout.R` (Model IB), `Kowalski_2008_valdecoxib_dropout.R` (Model IIB).
+- **Notes:** Member of the `SCORE_<instrument>` family. Scope general because the same 0-4 pain relief scale and the score-dependent dropout hazard (Sheiner 1994, Mandema and Stanski 1996, Sheiner, Beal and Dunne 1997) recur across analgesic dental-pain analyses. Distinct from `PAIN` (a 0-100 mm pain-intensity VAS, where larger is worse) and from `PREV_AE_SCORE` (a previous-step adverse-event grade used as a Markov state).
+
+### CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM (**canonical for instantaneous endothelin receptor antagonist plasma concentration as a competitive ETA/ETB inhibition driver**)
+- **Description:** Instantaneous plasma concentration of a competitive endothelin receptor antagonist (selective ETA antagonist such as BQ123, ambrisentan, atrasentan, sitaxentan, zibotentan; non-selective antagonist such as bosentan or avosentan; or selective ETB antagonist such as BQ788), supplied directly as a time-varying or constant covariate column rather than computed from a coupled antagonist PK model. Enters the quasi-equilibrium competitive binding terms `[I]/Kia` and `[I]/Kib` (and drives the optional tissue-equilibration state `era_t` for delayed tissue ETB blockade).
+- **Units:** nmol/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** 0 (no antagonist present; endogenous baseline steady state).
+- **Source aliases:**
+  - `ERA` -- endothelin receptor antagonist class name.
+  - `I` -- antagonist concentration variable in the authors' published RxODE scripts (https://github.com/hallowkm/endothelin-kinetics).
+  - `[I]` -- Hallow 2024 Section 2.4 Equations 19-23 and Supplement 1 Equations A2-A16.
+- **Example models:** `Hallow_2024_endothelin1_qsp.R` (endogenous Big ET-1 / ET-1 QSP model; time-varying BQ123 and BQ788 profiles for Bohm 2003 validation in Figure 3 and steady-state concentration sweeps across 0.001x to 100,000x Ki in Figures 4-6).
+- **Notes:** Specific scope; class spelled out in full (following `CP_NAV17_INHIBITOR_UM` for an unnamed drug class) rather than abbreviated to `CP_ERA_NM`. Antagonist receptor selectivity is controlled by pairing this concentration column with the drug-specific `kia` and `kib` dissociation constants (nmol/L) in `ini()`. Set to 0 when simulating unantagonized Big ET-1 or ET-1 infusion studies (Parker 1999, Hunter 2017, Kaasjager 1997, Bohm 2003 placebo arm).
+
+### CONC_CABAMIQUINE_NM (**canonical for static in-vitro cabamiquine concentration applied to a cell culture**)
+- **Description:** Static (time-invariant during drug incubation) concentration of cabamiquine (DDD107498 / M5717) applied to the culture medium of an in-vitro hepatic *Plasmodium* infection assay, supplied as an exogenous covariate driving a sigmoidal Emax parasite-killing term. Applied experimental concentration in the in-vitro matrix; distinct from `Cc`, from `DOSE_CABAMIQUINE_MG` (oral dose amount in clinical PK models), and from the `CP_<drug>` plasma-PD-driver family.
+- **Units:** nM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the cabamiquine sigmoidal Emax killing rate `Emax * C^h / (EC50^h + C^h)` in the Bliss Independence model; set to 0 for drug-free control and ganaplacide-monotherapy wells. Founding levels in the checkerboard assay: 0, 0.385, 1.28, 3.78, 12.8, and 25.6 nM over 24 h of incubation (24-48 h post-infection).
+- **Source aliases:**
+  - `C_Cabamiquine` -- Gal 2025 Methods Equation 5.
+  - `A1` -- Gal 2025 Figure 1 facet labels (`A1: <nM>`).
+- **Example models:** `Gal_2025_cabamiquine_ganaplacide_invitro.R` (3D HepG2/C3A spheroids infected with *Plasmodium berghei* ANKA-Luci-GFP; Bliss Independence combination killing model with ganaplacide).
+- **Notes:** Specific scope because the value is bound to cabamiquine and to the static in-vitro well-concentration design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (nM siblings `CONC_FOY251_NM`, `CONC_CIBISATAMAB_NM`, `CONC_TRASTUZUMAB_NM`, `CONC_GANAPLACIDE_NM`).
+
+### CONC_GANAPLACIDE_NM (**canonical for static in-vitro ganaplacide concentration applied to a cell culture**)
+- **Description:** Static (time-invariant during drug incubation) concentration of ganaplacide (KAF156) applied to the culture medium of an in-vitro hepatic *Plasmodium* infection assay, supplied as an exogenous covariate driving a sigmoidal Emax parasite-killing term. Applied experimental concentration in the in-vitro matrix; distinct from `Cc` and from the `CP_<drug>` plasma-PD-driver family.
+- **Units:** nM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the ganaplacide sigmoidal Emax killing rate `Emax * C^h / (EC50^h + C^h)` in the Bliss Independence model; set to 0 for drug-free control and cabamiquine-monotherapy wells. Founding levels in the checkerboard assay: 0, 1, 5, 10, 17.9, 25, 45.8, 50, 100, 170, 458, 916, 1000, and 10000 nM over 24 h of incubation (24-48 h post-infection).
+- **Source aliases:**
+  - `C_Ganaplacide` -- Gal 2025 Methods Equation 5.
+  - `A2` -- Gal 2025 Figure 1 facet labels (`A2: <nM>`).
+- **Example models:** `Gal_2025_cabamiquine_ganaplacide_invitro.R` (3D HepG2/C3A spheroids infected with *Plasmodium berghei* ANKA-Luci-GFP; Bliss Independence combination killing model with cabamiquine).
+- **Notes:** Specific scope because the value is bound to ganaplacide and to the static in-vitro well-concentration design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (nM siblings `CONC_FOY251_NM`, `CONC_CIBISATAMAB_NM`, `CONC_TRASTUZUMAB_NM`, `CONC_CABAMIQUINE_NM`).
+
+### CP_KT474_NGML (**canonical for instantaneous KT-474 plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous plasma concentration of KT-474 (an oral heterobifunctional IRAK4 degrader) supplied per record as a time-varying covariate, observed and time-matched to the PD sample or predicted by an external PK model, driving a direct-effect IRAK4 degradation model.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the inhibitory Emax term `E0 * (1 - CP_KT474_NGML / (CP_KT474_NGML + IC50))` (Agarwal 2025 Methods, PK-PD equation). Set to 0 for placebo and pre-dose records. Reference values observed: geometric-mean steady-state Cmax 25.2 ng/mL and Ctrough 16.7 ng/mL after 200 mg once daily, fasted (Agarwal 2025 Table 1).
+- **Source aliases:**
+  - `Plasma Concentration` -- Agarwal 2025 Methods, PK-PD equation; LC-MS/MS, LLOQ 0.150 ng/mL.
+- **Example models:** `Agarwal_2025_kt474_irak4_pbmc.R`, `Agarwal_2025_kt474_irak4_monocyte.R`, `Agarwal_2025_kt474_irak4_lymphocyte.R` (IRAK4 percent change from baseline in three blood-cell populations; IC50 1.26, 1.48 and 1.41 ng/mL).
+- **Notes:** Member of the `CP_<DRUG>_<UNITS>` pattern (siblings [[CP_BRIGATINIB_NGML]], [[CP_IPTACOPAN_NGML]]). The parent KT-474 only; its two equipotent diastereomers KT-5481 and KT-5482 are measured separately and are not included. Agarwal 2025 reports non-compartmental PK only, so users supply this column externally.
+
+### CP_KETAMINE_UGML (**canonical for instantaneous plasma ketamine concentration as a time-varying PD driver**)
+- **Description:** Measured plasma ketamine concentration supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in the PD-only direct-effect model of Barter 2025, which relates plasma ketamine to the minimum alveolar concentration (MAC) of isoflurane in rabbits. The ketamine PK itself was characterised in a separate study (Barter 2024) and is not part of the Barter 2025 PD model, so the concentration enters as an external input. Units: equivalent to mg/L.
+- **Units:** ug/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as the concentration argument of an inhibitory Emax term, `MAC = MAC0 - Imax * CP_KETAMINE_UGML / (IC50 + CP_KETAMINE_UGML)`. Set to 0 for the drug-free baseline MAC. Reference values observed: six targeted plasma ketamine concentrations of 0.5, 1, 2, 4, 8 and 12 ug/mL with measured means of 0.53, 1.25, 2.64, 5.11, 8.96 and 18.07 ug/mL, against a fitted IC50 of 2.96 ug/mL (Barter 2025 Results).
+- **Source aliases:**
+  - `C` (Barter 2025 Methods 'Pharmacodynamic modeling' and the Abstract / Figure 3 equation `MACC = MAC0 - Imax * C / (IC50 + C)`; the plasma ketamine concentration, maintained at pseudo-steady state by a target-controlled infusion and measured by LC-MS/MS) -- used in `Barter_2025_ketamine_rabbit.R`.
+- **Example models:** `Barter_2025_ketamine_rabbit.R` (inhibitory Emax reduction of isoflurane MAC by plasma ketamine in isoflurane-anaesthetised New Zealand White rabbits).
+- **Notes:** Specific scope; ketamine-specific. Follows the `CP_<drug>_<units>` precedent and the standing instruction on `CP_MGL` to register a drug-specific canonical rather than overload the generic name; the `UGML` token matches the `ug/mL` precedent of `CP_PROPOFOL_UGML`, `CP_MILTEFOSINE_UGML` and `CP_RACSOTALOL_UGML`. Unlike the predicted-TCI-concentration members `CP_PROPOFOL_UGML` / `CP_REMIFENTANIL_NGML`, this column is a *measured* (assayed) concentration. Distinct from `CONMED_KETAMINE` (a binary ketamine co-medication flag) and from the `Cc` output of the registry's ketamine PK models (`Abuhelwa_2022_ketamine.R`, `Flint_2017_s_ketamine.R`, and others), which predict a ketamine plasma concentration rather than consume one as a PD driver.
+
+### AUC_CEFTAROLINE (**canonical for ceftaroline AUC over a 24 h period, as the numerator of the AUC0-24/MIC index**)
+- **Description:** Ceftaroline area under the concentration-time curve over one 24 h period (AUC0-24), supplied as a static exposure column to an exposure-response model that has no PK ODE of its own. In the founding model it is the AUC0-24 of the hollow-fiber central compartment, which was run to mimic ceftaroline intrapulmonary concentration-time profiles against Mycobacterium abscessus; the model divides it by its own `mic` parameter to form the AUC0-24/MIC index. Units: Document per-model via `covariateData[[AUC_CEFTAROLINE]]$units`.
+- **Units:** mg*h/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for non-treated control records, where the sigmoid Emax term vanishes and the burden equals the drug-free control value. Founding-model exposures: AUC0-24/MIC 0-15 against a ceftaroline-avibactam MIC of 16 mg/L.
+- **Source aliases:**
+  - `AUC0-24`, `AUC0-24/MIC` (numerator) -- Ferro 2025 Figure 3A x-axis (the ratio) and Supplementary Data Table S3.
+- **Example models:** `Ferro_2025_ceftaroline_hfs.R` (hollow-fiber M. abscessus day-by-day inhibitory sigmoid Emax on log10 CFU/mL).
+- **Notes:** Member of the `AUC_<DRUG>` family, which `AUC_EMPA`'s Notes declare extensible; INN spelled out, as for `AUC_ETHAMBUTOL` and `AUC_AMIKACIN`. The absolute-AUC form (rather than an `AUCMIC_<DRUG>` ratio column) follows the `AUCMIC_TYLO` rule because the source reports the challenge-strain MIC (16 mg/L, Supplementary Data Table S1; the Methods confirm it through the 3x MIC = 48 mg/L resistance plates). Avibactam (about 1 mg/L equivalent) was co-infused in the founding study, so this is a ceftaroline-avibactam exposure; a model that supplies a ceftaroline-alone AUC (MIC 32 mg/L) should say so in its covariate notes. Not a plasma AUC: Ferro 2025 matched the hollow-fiber exposures to ceftaroline intrapulmonary (epithelial-lining-fluid) rather than plasma concentration-time profiles.
+
 ## Count / Markov-feedback PD covariates
 
 These columns are specific to count / Markov / time-to-event PD models that
@@ -17268,6 +17439,30 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
 - **Example models:** `Owens_2024_covid19_treiv.R` (additive shift of -0.141 on log tau, the onset of acquired immunity relative to detection), `Esmaeili_2024_nirmatrelvir_covid19.R` (the same shift), `Esmaeili_2024_nirmatrelvir_covid19_platcov.R` (-0.057 on log tau applied to `1 - SARS_VACCINE_GE2DOSES`).
 - **Notes:** The founding paper's text describes the grouping as unvaccinated or no record versus at least one dose, but its deposited Monolix output places single-dose infections (5 of 1,510) in the reference group; the canonical follows the as-run grouping. Distinct from [[SARS_SEROPOS]] (serostatus from an antibody assay or prior infection) and from `TRT_TOZINAMERAN` (the vaccine product given in a vaccine trial).
 
+### LUNG_CAVITY_GE4CM (**canonical for large lung cavitation (aggregate diameter >= 4 cm) on chest X-ray**)
+- **Description:** 1 = single or multiple cavities with an aggregate diameter of 4 cm or more on the baseline chest X-ray, 0 = no cavity, or single or multiple cavities with an aggregate diameter below 4 cm. A baseline radiological marker of pulmonary tuberculosis extent graded by cavity size rather than by the presence of any cavity.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general -- the 4 cm aggregate-diameter cut is the chest-radiograph cavity-size grading used in TASK and PanACEA early-bactericidal-activity trials.
+- **Reference category:** 0 (no cavity or aggregate diameter < 4 cm). When a source estimates the effect of the smaller-or-absent level (because large cavitation is its most common level), enter the effect as `(1 - LUNG_CAVITY_GE4CM)` and keep the sign the paper prints, as for `LUNG_CAVITY`.
+- **Source aliases:**
+  - `CAVMOD` -- de Jager 2025 analysis-dataset column (Supplementary Text S2): `CAVMOD = 2` (cavities >= 4 cm in aggregate, "Most common") -> 1; `CAVMOD = 1` (no cavity or < 4 cm) -> 0.
+  - `Absence of cavities or presence of single or multiple cavities, diameter < 4cm in aggregate` -- de Jager 2025 Supplementary Table S2 row label (the effect of LUNG_CAVITY_GE4CM = 0).
+- **Example models:** `deJager_2025_meropenem_ttp.R` (founding example; no cavity or < 4 cm raises the log-scale baseline TTP by 8.73%, i.e. baseline TTP by 52%).
+- **Notes:** Baseline, time-fixed. The threshold is in the name so that a different size cut (for example a 2 cm or a CT-based grading) cannot collide silently under one column; register such a cut as its own entry. Distinct from `LUNG_CAVITY` (any cavity vs none).
+
+### SPUTUM_SMEAR_GE2PLUS (**canonical for baseline sputum acid-fast-bacillus smear grade 2+ or higher indicator**)
+- **Description:** 1 = baseline sputum acid-fast-bacillus smear microscopy grade 2+ or 3+ (the highest grades of a scale that tops out at 3+), 0 = otherwise (negative, scanty or 1+). Time-fixed per subject. Paired with `SPUTUM_SMEAR_1PLUS`; see that entry for the family encoding.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0; family reference level is a negative or scanty smear (`SPUTUM_SMEAR_1PLUS` = 0 and `SPUTUM_SMEAR_GE2PLUS` = 0).
+- **Source aliases:**
+  - `SMEAR_GRADE` -- Wijk 2026 Supplementary H NONMEM column; decompose: `SPUTUM_SMEAR_GE2PLUS = as.integer(SMEAR_GRADE %in% c(2, 3))`.
+  - `smear grade 2+/3+` -- Wijk 2026 Table 2 row label.
+- **Example models:** `Wijk_2026_rifampicin.R` (-41.6% on the baseline MGIT time to positivity B0TTP).
+- **Notes:** Mutually exclusive with `SPUTUM_SMEAR_1PLUS`. Wijk 2026 merged 2+ and 3+ because their effects on baseline TTP were similar. Distinct from `SPUTUM_SMEAR_LOW` (negative or 1+ versus 3+ or 4+, Gewitz 2021); on a scale with a 4+ grade, a source must say whether 4+ joins this level.
+
 ## Vaccine immunogenicity (placebo-corrected `_RATIO` family)
 
 Study-arm-level immunogenicity readouts from preventive-vaccine trials, expressed as the ratio of the vaccine arm's response to the concurrent placebo arm's response on the original (untransformed) scale. The placebo correction is what makes these comparable across trials that used different assays, laboratories and units: the assay-specific scale cancels in the ratio, so a fold-rise from one sponsor's platform can be pooled with another's. A value of `1` means no vaccine-induced rise over placebo and is the natural null for every member of the family.
@@ -19576,6 +19771,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
   - `Population` (`Non-early breast cancer` vs `Early breast cancer` reference) -- used in `Ji_2026_ribociclib_QTcF.R` (Ji 2026 Table 2, pooled 8-study ribociclib PK-QTcF dataset: NATALEE EBC vs AMALEE, MONALEESA-2/-3/-7, X1101, X2101, X2107 ABC/AC).
 - **Example models:** `Ji_2026_ribociclib_QTcF.R` (additive +5.37 ms shift on DeltaQTcF intercept in non-early breast cancer relative to early breast cancer at the same ribociclib plasma concentration; Ji 2026 Table 2, SE 1.29, p < 0.001).
 - **Notes:** Auto-approved member of the `TUMTP_<type>` decomposition family (sibling of `TUMTP_MEL_ADJUVANT`, which likewise separates adjuvant/resected disease with minimal tumor burden from advanced/metastatic cancer). Encodes the exact reference orientation of Ji 2026 Table 2 (`Early breast cancer` = 0, `Non-early breast cancer` = 1) so no sign flip is required.
+
+### RISS_II (**canonical for Revised International Staging System stage II indicator in multiple myeloma**)
+- **Description:** 1 = baseline Revised International Staging System (R-ISS) stage II multiple myeloma, 0 = otherwise (R-ISS stage I or stage III). Time-fixed per subject. The R-ISS (Palumbo et al., J Clin Oncol 2015) extends the original ISS (`ISS_II` / `ISS_III`, derived from serum beta-2-microglobulin and albumin alone) by incorporating high-risk chromosomal abnormalities [del(17p), t(4;14), t(14;16)] and serum lactate dehydrogenase (LDH): stage I = ISS I with standard-risk cytogenetics and normal LDH; stage III = ISS III with high-risk cytogenetics or high LDH; stage II = neither stage I nor stage III. Paired with `RISS_III` as mutually exclusive level indicators (R-ISS stage I is the reference level when both = 0).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0; family reference level is R-ISS stage I (`RISS_II` = 0 and `RISS_III` = 0).
+- **Source aliases:**
+  - `STAGE == 2` -- used in `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (CoMMpass IA16 Monolix categorical covariate `STAGE` with levels 1, 2, 3 representing R-ISS I, II, III).
+- **Example models:** `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (exponential effect `exp(0.472 * RISS_II)` on baseline serum M-protein `rbase`, raising typical baseline M-protein from 2.34 g/dL in R-ISS I to 3.75 g/dL in R-ISS II).
+- **Notes:** Mutually exclusive level indicator paired with `RISS_III`, paralleling the `ISS_II` / `ISS_III` family. Distinct from `ISS_II` because R-ISS incorporates cytogenetics and LDH in addition to serum beta-2-microglobulin and albumin, reclassifying a substantial fraction of ISS I and III patients into R-ISS II; do not alias R-ISS onto `ISS_II` / `ISS_III`. Scope: specific to multiple myeloma.
 
 ## Laboratory / disease-activity
 
@@ -37910,3 +38116,91 @@ is the experimental condition itself, held constant for the whole solve.
   - `Study 2` / `KW115` -- Ngara 2025 Results ('The baseline empirical adjusted estimates of the bacterial growth parameters were 1.27 day-1 and 1.20 day-1 for the Tyagi 170922 and KW115 experiments, respectively') and Table 1 ('Kg for study 1', 'Kg for study 2').
 - **Example models:** `Ngara_2025_btz043_mouse.R` (selects the study-specific baseline bacterial growth rate constant Kg: 1.27 1/day for Tyagi 170922 when STUDY_KW115 = 0, and 1.20 1/day for KW115 when STUDY_KW115 = 1).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family.
+
+### STUDY_PARKER1999 (**canonical for the Parker 1999 radiolabeled ET-1 bolus study indicator**)
+- **Description:** 1 = simulate the Parker et al. (1999) radiolabeled ET-1 bolus clearance study (5 healthy subjects, 5-min venous infusion of tracer radiolabeled ET-1) in the Hallow 2024 endothelin-1 QSP model; 0 = Hunter et al. (2017) Big ET-1 infusion reference study (the default). Subject-level (time-fixed). Mutually exclusive with `STUDY_KAASJAGER1997`.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Hunter 2017, `[ECE] = 98 nmol/L`).
+- **Source aliases:**
+  - `Parker` -- Hallow 2024 Table 1 row `[ECE]` (`Parker: 162.6 (2.5%) nmol/L`).
+- **Example models:** `Hallow_2024_endothelin1_qsp.R` (switches tissue endothelin converting enzyme concentration `[ECE]` from the Hunter 2017 default 98 nmol/L to 162.6 nmol/L, which propagates through the steady-state constraints to `prod_biget` and `rtot_t`).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. Hallow 2024 Section 3.1 notes that simultaneously fitting all three calibration studies required allowing `[ECE]` to vary by study while sharing all other structural parameters. Sibling of `STUDY_KAASJAGER1997` in the same paper.
+
+### STUDY_KAASJAGER1997 (**canonical for the Kaasjager 1997 graded ET-1 infusion study indicator**)
+- **Description:** 1 = simulate the Kaasjager et al. (1997) ascending-rate ET-1 infusion study (6 healthy subjects, 0.5, 1.0, and 2.0 ng/kg/min for 60 min each) in the Hallow 2024 endothelin-1 QSP model; 0 = Hunter et al. (2017) Big ET-1 infusion reference study (the default). Subject-level (time-fixed). Mutually exclusive with `STUDY_PARKER1999`.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Hunter 2017, `[ECE] = 98 nmol/L`).
+- **Source aliases:**
+  - `Kaasjager` -- Hallow 2024 Table 1 row `[ECE]` (`Kaasjager: 27 (10.7%) nmol/L`).
+- **Example models:** `Hallow_2024_endothelin1_qsp.R` (switches tissue endothelin converting enzyme concentration `[ECE]` from the Hunter 2017 default 98 nmol/L to 27 nmol/L, which propagates through the steady-state constraints to `prod_biget` and `rtot_t`).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. Sibling of `STUDY_PARKER1999` in the same paper.
+
+### STUDY_TED10893 (**canonical for the isatuximab phase I/II study TED10893 / NCT01084252 indicator**)
+- **Description:** Binary study indicator in pooled isatuximab multiple-myeloma analyses: 1 = patient enrolled in phase I/II study TED10893 (NCT01084252: I-P2S1, I-P2S2, Id-P2S2 cohorts), 0 = patient enrolled in phase Ib combination study TCD14079 (NCT02283775: IPd-P1 cohort, reference). Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (TCD14079 / NCT02283775).
+- **Source aliases:**
+  - `STUD`, `STUD_TED10893` -- Pitoy 2024 Table 3 (`beta_M0,STUD_TED10893 = -0.36`) and Figure S5G (`TCD14079` vs `TED10893`). Same orientation, no value transformation.
+- **Example models:** `Pitoy_2024_isatuximab.R` (founding example; exponential effect `exp(-0.36 * STUDY_TED10893)` on baseline serum M-protein `M0`, lowering typical `M0` from 25.6 g/L in TCD14079 to 17.8 g/L in TED10893).
+- **Notes:** Member of the `STUDY_<id>` family. Keeps Table 3's parameterization directly with TCD14079 as the 0 reference (verified against Figure S5G of Pitoy 2024 Supplement 1).
+
+### FORM_AL_IM_AH (**canonical for the intramuscular aluminium hydroxide adjuvant formulation indicator**)
+- **Description:** 1 = the aluminium-adjuvant dose was an intramuscular aluminium hydroxide formulation; 0 = any other adjuvant formulation. Per-dose-record indicator that selects the zero-order release duration `Tk0` of an adjuvant dose into the blood citrate compartment. Member of the `FORM_<drug>_<formulation>` one-hot family.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific -- the aluminium-adjuvant release durations are specific to the Hartung aluminium PBTK model.
+- **Reference category:** 0 (subcutaneous aluminium hydroxide gel when all three `FORM_AL_*` indicators are 0; `Tk0 = 9652.51 h`, absorption rate 0.0024864/day).
+- **Source aliases:**
+  - `depot(type=7)` -- Hartung 2025 MLXTRAN `new_al_pk_018_dynamic.txt` (`Tk0_im_AH = 8620.69 h`, absorption rate 0.002784/day).
+- **Example models:** `Hartung_2025_aluminium_pbpk.R`.
+- **Notes:** Mutually exclusive with `FORM_AL_SC_AHSITU` and `FORM_AL_IM_AP`; no dose record may set more than one `FORM_AL_*` indicator to 1. Zero-order absorption durations were estimated from s.c./i.m. injection-site release data (Flarend 1997, McDougall 2016, Verdier 2005, Weisser 2019/2020) by linear regression with the intercept fixed at 100% absorption.
+
+### FORM_AL_SC_AHSITU (**canonical for the subcutaneous in-situ aluminium hydroxide adjuvant formulation indicator**)
+- **Description:** 1 = the aluminium-adjuvant dose was a subcutaneous aluminium hydroxide formulation prepared in situ; 0 = any other adjuvant formulation. Per-dose-record indicator selecting the zero-order release duration `Tk0`. Member of the `FORM_<drug>_<formulation>` one-hot family.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific -- see `FORM_AL_IM_AH`.
+- **Reference category:** 0 (subcutaneous aluminium hydroxide gel; `Tk0 = 9652.51 h`).
+- **Source aliases:**
+  - `depot(type=8)` -- Hartung 2025 MLXTRAN `new_al_pk_018_dynamic.txt` (`Tk0_sc_AHsitu = 2912.904 h`, absorption rate 0.0082392/day).
+- **Example models:** `Hartung_2025_aluminium_pbpk.R`.
+- **Notes:** Mutually exclusive with `FORM_AL_IM_AH` and `FORM_AL_IM_AP`; see `FORM_AL_IM_AH` Notes.
+
+### FORM_AL_IM_AP (**canonical for the intramuscular aluminium phosphate adjuvant formulation indicator**)
+- **Description:** 1 = the aluminium-adjuvant dose was an intramuscular aluminium phosphate formulation; 0 = any other adjuvant formulation. Per-dose-record indicator selecting the zero-order release duration `Tk0`. Member of the `FORM_<drug>_<formulation>` one-hot family.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific -- see `FORM_AL_IM_AH`.
+- **Reference category:** 0 (subcutaneous aluminium hydroxide gel; `Tk0 = 9652.51 h`).
+- **Source aliases:**
+  - `depot(type=9)` -- Hartung 2025 MLXTRAN `new_al_pk_018_dynamic.txt` (`Tk0_im_AP = 2185.792 h`, absorption rate 0.01098/day).
+- **Example models:** `Hartung_2025_aluminium_pbpk.R`.
+- **Notes:** Mutually exclusive with `FORM_AL_IM_AH` and `FORM_AL_SC_AHSITU`; see `FORM_AL_IM_AH` Notes.
+
+### FORM_MIL12ABP_ALUM (**canonical for the alum-anchored mIL-12-ABP (mANK-101) versus free mIL-12-ABP formulation indicator**)
+- **Description:** 1 = alum-anchored murine IL-12-ABP complex (mANK-101: 5 ug mIL-12-ABP physiochemically linked to 50 ug aluminum hydroxide), 0 = unanchored free mIL-12-ABP protein. Per-subject / per-dose formulation indicator.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (unanchored free mIL-12-ABP protein).
+- **Source aliases:**
+  - `TRT` -- treatment label in Mistry 2025 Supplement 5 `Figure2_data.csv` (`5ug mIL12/ABP+Alum SC` / `IT` vs `5ug mIL12/ABP SC` / `IT`).
+- **Example models:** `Mistry_2025_mANK101_mouse.R`.
+- **Notes:** Switches both the extravascular absorption rate constant (`ka,1` = 0.09 1/h free vs `ka,2` = 0.007 1/h alum-anchored) and apparent central volume (`V1/F` = 0.003 L free vs `V2/F` = 0.026 L alum-anchored) while sharing systemic disposition micro-constants (`ke`, `k12`, `k21`) across formulations and routes (SC in tumor-naive C57BL/6 mice and IT in MC38 tumor-bearing C57BL/6 mice; Mistry 2025 Supplementary Table S2).
+
+### FORM_LINALOOL_BCD (**canonical for the linalool beta-cyclodextrin inclusion-complex formulation indicator**)
+- **Description:** 1 = linalool given as the (-)-linalool / beta-cyclodextrin (LIN/beta-CD) slurry inclusion complex, 0 = free (-)-linalool. Per-dose-record indicator.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (free linalool).
+- **Source aliases:**
+  - `complexed linalool` -- Camargo 2025 Section 2.1, the categorical covariate added to the oral population PK model (the paper distinguishes complexation in healthy Wistar rats from complexation in spontaneously hypertensive rats, but reports no coefficient for either).
+- **Example models:** `Camargo_2025_linalool_oral.R` (carries fixed(0) placeholder effects on V and k12; the paper found complexation significant on both but reported no magnitude).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. The strain-specific split the paper estimated (complexation in SHR as a second covariate) is documented in the model's vignette Errata rather than carried as a separate placeholder column, because no magnitude is reported and the oral dataset has no free-linalool SHR arm to identify a strain main effect.
