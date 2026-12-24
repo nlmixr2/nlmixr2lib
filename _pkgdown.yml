@@ -9898,6 +9898,8 @@ navbar:
         href: articles/Edstein_2001_tafenoquine.html
       - text: "Tafenoquine (Thakkar 2018)"
         href: articles/Thakkar_2018_tafenoquine.html
+      - text: "Tafenoquine QTcF (Green 2014)"
+        href: articles/Green_2014_tafenoquine_QTcF.html
       - text: "Tafolecimab (Yan 2023)"
         href: articles/Yan_2023_tafolecimab.html
       - text: "Tak 071 (Jia 2025)"
@@ -12565,6 +12567,7 @@ articles:
   - articles/Grasela_1985_phenobarbital
   - articles/Green_2003_enoxaparin
   - articles/Green_2005_enoxaparin
+  - articles/Green_2014_tafenoquine_QTcF
   - articles/Grevel_2019_sorafenib
   - articles/Grimm_2023
   - articles/Grimsley_1999_vancomycin

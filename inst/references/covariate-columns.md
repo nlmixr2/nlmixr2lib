@@ -10420,6 +10420,28 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Abbas_2020_desmethylsertraline_dQTcF.R` (PD-only concentration-DeltaQTcF model in healthy adults).
 - **Notes:** Specific scope; plasma matrix. Named by the metabolite's own chemical name rather than the parent-qualified M-code form (`CP_FRUQUINTINIB_M11_NGML`): the parent-qualified form exists because M-codes are drug-local identifiers, whereas "desmethylsertraline" already names the parent and cannot collide with another drug's metabolite. Distinct from `CP_SERTRALINE_NGML`. No N-desmethylsertraline population PK model exists in the registry, so a user must supply the trajectory.
 
+### CP_TAFENOQUINE_NGML (**canonical for instantaneous tafenoquine plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous plasma concentration of tafenoquine (an 8-aminoquinoline antimalarial), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in the PD-only concentration-QTcF model of Green 2014, in which each ECG is paired with a time-matched plasma sample.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the direct-effect limb as `slope_tafenoquine * (CP_TAFENOQUINE_NGML / 1000)`; the published slope is in ms per ug/mL (Green 2014 Table 3), so the in-model term divides by 1000 to convert ng/mL to ug/mL. Set to 0 for placebo and moxifloxacin-only records. Reference values observed: geometric-mean Cmax 186 ng/mL (300 mg), 422 ng/mL (600 mg) and 724 ng/mL (1200 mg) after oral dosing with food, median tmax 12-15 h (Green 2014 Table 2).
+- **Source aliases:**
+  - `tafenoquine plasma concentration` / `tafenoquine concentration` (Green 2014 Methods and Figure 1; validated LC assay, LLQ 2 ng/mL, HLQ 3000 ng/mL) -- used in `Green_2014_tafenoquine_QTcF.R`.
+- **Example models:** `Green_2014_tafenoquine_QTcF.R` (PD-only direct-effect concentration-QTcF model from a thorough QT study in healthy volunteers).
+- **Notes:** Specific scope; plasma matrix. Follows the established `CP_<drug>_<units>` family of concentration-QTc PD drivers (`CP_BALCINRENONE_UM`, `CP_ABROCITINIB_NGML`, `CP_DESMETHYLSERTRALINE_NGML`). Pairs with `CP_MOXIFLOXACIN_NGML` in the same model, which carries the positive-control limb. The registry holds tafenoquine population PK models (Charles 2007, Edstein 2001, Thakkar 2018) from which a user can simulate the concentration trajectory to supply this column.
+
+### CP_MOXIFLOXACIN_NGML (**canonical for instantaneous moxifloxacin plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous plasma concentration of moxifloxacin (a fluoroquinolone used as the positive control in thorough QT studies), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in the PD-only concentration-QTcF model of Green 2014, in which each ECG is paired with a time-matched plasma sample.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the direct-effect limb as `slope_moxifloxacin * (CP_MOXIFLOXACIN_NGML / 1000)`; the published slope is in ms per ug/mL (Green 2014 Table 3), so the in-model term divides by 1000 to convert ng/mL to ug/mL. Set to 0 for placebo and tafenoquine-only records. Reference value observed: geometric-mean Cmax 1554 ng/mL after 400 mg with food, median tmax 3 h; exposure was ~50% lower than fasted literature values because the dose was given with food to maintain blinding (Green 2014 Table 2 and Discussion).
+- **Source aliases:**
+  - `moxifloxacin plasma concentration` / `moxifloxacin concentration` (Green 2014 Methods; validated LC assay, LLQ 25 ng/mL, HLQ 5000 ng/mL) -- used in `Green_2014_tafenoquine_QTcF.R`.
+- **Example models:** `Green_2014_tafenoquine_QTcF.R` (positive-control limb of the Green 2014 concentration-QTcF model).
+- **Notes:** Specific scope; plasma matrix. Follows the established `CP_<drug>_<units>` family of concentration-QTc PD drivers. Moxifloxacin is the ICH E14 assay-sensitivity positive control: its concentration-QTcF slope (3.1 ms per ug/mL in Green 2014) is the benchmark that confirms the study could detect a true QT effect. No moxifloxacin population PK model exists in the registry, so a user must supply the trajectory. Pairs with `CP_TAFENOQUINE_NGML` in the same model.
+
 ### CAV_DACLATASVIR (**canonical for daclatasvir average plasma concentration in a model that also carries another drug's average concentration**)
 - **Description:** Individual average steady-state plasma concentration of daclatasvir (Cav,ss = AUC(tau,ss) / tau), supplied as a per-subject data column derived from a population PK model. Drug-suffixed member of the `CAV_<full INN>` family, used when a single model carries the average concentrations of two or more drugs. Units: document per-model via `covariateData[[CAV_DACLATASVIR]]$units`.
 - **Units:** ng/mL

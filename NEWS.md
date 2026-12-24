@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Green 2014 tafenoquine concentration-QTcF model with moxifloxacin positive control ([doi:10.1002/jcph.302](https://doi.org/10.1002/jcph.302)) -- healthy volunteers in a thorough QT study (registers the covariates `CP_TAFENOQUINE_NGML` and `CP_MOXIFLOXACIN_NGML`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
