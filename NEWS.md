@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ghosh 2025 (all-E)-, (9Z)-, and (13Z)-astaxanthin ([doi:10.1039/d5ra06060e](https://doi.org/10.1039/d5ra06060e)) -- healthy male ICR mice.
+- Add Serrano-Rodriguez 2025 cannabigerol and cannabigerol glucuronide ([doi:10.3389/fvets.2025.1688214](https://doi.org/10.3389/fvets.2025.1688214)) -- healthy adult horses dosed IV and orally with micellar and sesame oil formulations (registers `FORM_CBG_OIL`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

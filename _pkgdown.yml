@@ -1970,10 +1970,8 @@ navbar:
         href: articles/Chakraborty_2012_canakinumab.html
       - text: "Candesartan (Kassem 2021)"
         href: articles/Kassem_2021_candesartan.html
-      - text: "Cannabidiol (Hansen 2024)"
-        href: articles/Hansen_2024_cannabinoids.html
-      - text: "Cannabidiol horse (Eichler 2023)"
-        href: articles/Eichler_2023_cannabidiol_horse.html
+      - text: "Cannabigerol horse (SerranoRodriguez 2025)"
+        href: articles/SerranoRodriguez_2025_cannabigerol_horse.html
       - text: "Canrenone (Suyagh 2012)"
         href: articles/Suyagh_2012_canrenone.html
       - text: "Capecitabine (Blesch 2003)"
@@ -16814,6 +16812,7 @@ articles:
   - articles/Seng_2015_isoniazid
   - articles/Seo_2023_cefepime
   - articles/Serkland_2026_ocrelizumab
+  - articles/SerranoRodriguez_2025_cannabigerol_horse
   - articles/Serrano_2026_atopicDermatitis_placebo_mbma
   - articles/Sessler_2025_bupivacaine
   - articles/Sethi_2024_acetaminophen_diclofenac_mbma
