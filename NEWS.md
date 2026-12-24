@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kim 2026 bevacizumab (CT-P16 biosimilar, EU- and US-Avastin; [doi:10.1007/s40259-026-00800-1](https://doi.org/10.1007/s40259-026-00800-1)) -- healthy adult males and adults with non-squamous NSCLC.
+- Add Song 2026 L-citrulline / L-arginine joint PK ([doi:10.3389/fphar.2026.1889835](https://doi.org/10.3389/fphar.2026.1889835)) -- Sprague-Dawley rats dosed intravenously and orally with either amino acid.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
