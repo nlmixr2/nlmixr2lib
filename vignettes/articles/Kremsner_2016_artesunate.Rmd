@@ -1,0 +1,386 @@
+---
+title: "Artesunate, dihydroartemisinin and DHA glucuronide (Kremsner 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Artesunate, dihydroartemisinin and DHA glucuronide (Kremsner 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Kremsner et al. (2016) randomised 1,047 African children with severe malaria to
+a total of 12 mg/kg parenteral artesunate (ARS) given as three 4 mg/kg doses
+(0, 24, 48 h) intravenously or intramuscularly, or as the WHO five-dose
+intramuscular regimen (2.4 mg/kg at 0, 12, 24, 48, 72 h). In a substudy of 288
+children, ARS, its active metabolite dihydroartemisinin (DHA) and the DHA
+glucuronide (DHAG) were measured and fitted in Phoenix NLME, "assuming 100%
+conversion of ARS to DHA", each analyte with its own one-compartment model.
+Table 3 of the paper reports the volume and clearance of each analyte for the
+intravenous arm and for the pooled intramuscular arms. Three models are
+packaged, one per analyte:
+
+* `Kremsner_2016_artesunate` -- ARS.
+* `Kremsner_2016_dihydroartemisinin` -- DHA.
+* `Kremsner_2016_dihydroartemisininGlucuronide` -- DHAG.
+
+All three take the artesunate dose in mg into `central`, convert it to umol of
+artesunate, which under the complete-conversion assumption is also umol of DHA
+or DHAG, and report `Cc` in nmol/L. The covariate `ROUTE_IV` (1 = intravenous,
+0 = intramuscular) selects the route-specific parameter set.
+
+* Citation: `r rxode2::rxode(readModelDb("Kremsner_2016_artesunate"))$reference`
+* Article: <https://doi.org/10.1371/journal.pmed.1001938> (open access,
+  PMC4710539)
+
+# Population
+
+The PK substudy enrolled 288 children (153 male, 135 female) aged 0.5 to 10
+years (mean 3.8 years) at three centres: Lambarene, Gabon (116), Kisumu, Kenya
+(84) and Kumasi, Ghana (88). 97 received the three-dose intravenous regimen, 99
+the three-dose intramuscular regimen and 92 the five-dose intramuscular regimen.
+Each child gave one venous sample at a randomly allocated time (30, 60, 120, 240
+or 360 min) after each of three doses, 851 samples in all. Body weight is not
+reported for the substudy; in the full intention-to-treat cohort (Table 2) the
+mean weight was 14.4 kg (SD 5.5), almost identical across arms (14.3-14.8 kg).
+All children had severe falciparum malaria by the SMAC definition (geometric
+mean parasitemia 121,000/uL, mean hemoglobin 8.6 g/dL).
+
+```{r population}
+str(rxode2::rxode(readModelDb("Kremsner_2016_artesunate"))$population)
+```
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: one compartment per analyte, first-order elimination | -- | Methods, 'Population PK analysis' |
+| Dose input: ARS dose, 100% molar conversion, bolus for both routes | -- | Methods ('assuming 100% conversion of ARS to DHA'); Figure 7 curves (checked below) |
+| ARS `lvc_iv`, `lcl_iv` | 32.0 L, 42.0 L/h | Table 3, 'Three-dose i.v.' ARS |
+| ARS `lvc_im`, `lcl_im` | 21.1 L, 33.3 L/h | Table 3, 'Three-dose or five-dose i.m' ARS |
+| DHA `lvc_iv`, `lcl_iv` | 12.0 L, 9.9 L/h | Table 3, 'Three-dose i.v.' DHA |
+| DHA `lvc_im`, `lcl_im` | 25.3 L, 8.5 L/h | Table 3, 'Three-dose or five-dose i.m' DHA |
+| DHAG `lvc_iv`, `lcl_iv` | 36.6 L, 10.8 L/h | Table 3, 'Three-dose i.v.' DHAG |
+| DHAG `lvc_im`, `lcl_im` | 66.5 L, 10.1 L/h | Table 3, 'Three-dose or five-dose i.m' DHAG |
+| Between-subject variability | exponential, magnitude not reported | Methods; no etas declared |
+| Residual error `addSd` | additive, magnitude not reported; fixed 0 | Methods |
+| Artesunate molar mass | 384.4 g/mol (C19H28O8) | physical constant |
+| Reference dose weight | 14.4 kg | Table 2, total cohort mean |
+
+# Typical-value profiles by regimen (Figure 7)
+
+Figure 7 of the paper overlays the "estimated population mean PK profiles" on
+the observed concentrations for each analyte and regimen. Those curves are
+reproduced here for a child of the cohort mean weight, 14.4 kg.
+
+```{r models}
+mods <- list(
+  ARS = rxode2::rxode(readModelDb("Kremsner_2016_artesunate")),
+  DHA = rxode2::rxode(readModelDb("Kremsner_2016_dihydroartemisinin")),
+  DHAG = rxode2::rxode(readModelDb("Kremsner_2016_dihydroartemisininGlucuronide"))
+)
+wt_ref <- 14.4
+mw_ars <- 384.4
+
+regimens <- tibble::tribble(
+  ~arm, ~id, ~ROUTE_IV, ~dose_mgkg, ~dose_times,
+  "Three-dose i.v.", 1L, 1L, 4.0, c(0, 24, 48),
+  "Three-dose i.m.", 2L, 0L, 4.0, c(0, 24, 48),
+  "Five-dose i.m.", 3L, 0L, 2.4, c(0, 12, 24, 48, 72)
+)
+obs_times <- round(seq(0, 80, by = 0.05), 2)
+
+make_events <- function(reg) {
+  doses <- data.frame(
+    id = reg$id, time = reg$dose_times[[1]], amt = reg$dose_mgkg * wt_ref,
+    evid = 1L, cmt = "central"
+  )
+  obs <- data.frame(id = reg$id, time = obs_times, amt = 0, evid = 0L, cmt = "central")
+  out <- rbind(doses, obs)
+  out$ROUTE_IV <- reg$ROUTE_IV
+  out$arm <- reg$arm
+  out[order(out$time, -out$evid), ]
+}
+events <- do.call(rbind, lapply(seq_len(nrow(regimens)), function(i) make_events(regimens[i, ])))
+
+sim <- bind_rows(lapply(names(mods), function(an) {
+  s <- rxode2::rxSolve(mods[[an]], events, returnType = "data.frame", keep = "arm")
+  s$analyte <- an
+  s
+}))
+sim$analyte <- factor(sim$analyte, levels = c("ARS", "DHA", "DHAG"))
+sim$arm <- factor(sim$arm, levels = regimens$arm)
+```
+
+```{r fig7, fig.width = 8, fig.height = 6, fig.cap = "Replicates the population-mean curves (red lines) of Figure 7 of Kremsner 2016: typical-value ARS, DHA and DHAG concentrations for a 14.4 kg child under each regimen."}
+ggplot(sim, aes(time, Cc)) +
+  geom_line(colour = "firebrick") +
+  facet_grid(analyte ~ arm, scales = "free_y") +
+  labs(x = "Time (h)", y = "Concentration (nmol/L)") +
+  theme_bw()
+```
+
+## Comparison with the digitised Figure 7 curves
+
+The red curves of Figure 7 were digitised by the maintainers from the published
+image (732 x 380 pixels). For each dosing panel the topmost red pixel in each
+column was converted to a concentration with the panel's axis ticks, and
+log-concentration was regressed on time to give an elimination rate constant
+`k` and a back-extrapolated concentration at the dose, `C0`. Each value below
+is the median over the panels of that regimen. For ARS the decline is too
+steep for a reliable back-extrapolation, so its `C0` is the highest red pixel
+at the dose instead. Every curve jumps to its maximum at the dose time and then
+declines mono-exponentially, for the intramuscular regimens too: the plotted
+model has no absorption phase for either route.
+
+```{r digitised}
+fig7 <- tibble::tribble(
+  ~analyte, ~arm, ~C0_fig, ~k_fig,
+  "ARS", "Three-dose i.v.", 3865, 1.209,
+  "ARS", "Three-dose i.m.", 6994, 1.530,
+  "ARS", "Five-dose i.m.", 4294, 1.516,
+  "DHA", "Three-dose i.v.", 14466, 0.844,
+  "DHA", "Three-dose i.m.", 5844, 0.358,
+  "DHA", "Five-dose i.m.", 3710, 0.344,
+  "DHAG", "Three-dose i.v.", 3757, 0.304,
+  "DHAG", "Three-dose i.m.", 2210, 0.164,
+  "DHAG", "Five-dose i.m.", 1465, 0.180
+)
+
+# Model C0: the simulated concentration at the first dose time; model k from
+# the ini() values, which carry no etas.
+first_dose <- sim |>
+  filter(time == 0) |>
+  select(analyte, arm, C0_model = Cc)
+k_model <- bind_rows(lapply(names(mods), function(an) {
+  p <- mods[[an]]$theta
+  tibble::tibble(
+    analyte = an,
+    arm = regimens$arm,
+    k_model = ifelse(regimens$ROUTE_IV == 1, exp(p[["lcl_iv"]] - p[["lvc_iv"]]), exp(p[["lcl_im"]] - p[["lvc_im"]])),
+    vc = ifelse(regimens$ROUTE_IV == 1, exp(p[["lvc_iv"]]), exp(p[["lvc_im"]])),
+    dose_mg = regimens$dose_mgkg * wt_ref
+  )
+}))
+
+# Alternative reading falsified here: the dose entered as artesunate MASS,
+# with each analyte's concentration converted to nmol/L with its own molar
+# mass (DHA 284.35, DHAG 460.47 g/mol). ARS is the same under both readings.
+mw_analyte <- c(ARS = mw_ars, DHA = 284.35, DHAG = 460.47)
+
+cmp <- fig7 |>
+  left_join(mutate(first_dose, analyte = as.character(analyte), arm = as.character(arm)), by = c("analyte", "arm")) |>
+  left_join(k_model, by = c("analyte", "arm")) |>
+  mutate(
+    C0_mass = 1e6 * dose_mg / vc / mw_analyte[analyte],
+    pct_C0 = 100 * (C0_model - C0_fig) / C0_fig,
+    pct_C0_mass = 100 * (C0_mass - C0_fig) / C0_fig,
+    pct_k = 100 * (k_model - k_fig) / k_fig
+  )
+
+cmp |>
+  select(analyte, arm, C0_fig, C0_model, pct_C0, C0_mass, pct_C0_mass, k_fig, k_model, pct_k) |>
+  mutate(across(c(C0_model, C0_mass), round), across(c(k_model), \(x) signif(x, 3)), across(starts_with("pct"), \(x) round(x, 1))) |>
+  dplyr::rename(
+    "Analyte" = analyte, "Regimen" = arm,
+    "C0 Fig 7 (nmol/L)" = C0_fig, "C0 model, molar (nmol/L)" = C0_model, "% diff" = pct_C0,
+    "C0 mass reading (nmol/L)" = C0_mass, "% diff mass" = pct_C0_mass,
+    "k Fig 7 (1/h)" = k_fig, "k = CL/V (1/h)" = k_model, "% diff k" = pct_k
+  ) |>
+  knitr::kable()
+```
+
+```{r digitised-gate}
+dm <- filter(cmp, analyte != "ARS")
+stopifnot(
+  # Molar dose / V reproduces the curves' starting levels; a mis-transcribed
+  # volume or a mass-based dose moves them by tens of percent.
+  median(abs(cmp$pct_C0)) < 10,
+  max(abs(cmp$pct_C0)) < 25,
+  # CL / V reproduces the decline of every curve.
+  median(abs(cmp$pct_k)) < 10,
+  max(abs(cmp$pct_k)) < 20,
+  # The mass reading fits the metabolite curves far worse than the molar one.
+  median(abs(dm$pct_C0)) < median(abs(dm$pct_C0_mass)) / 2
+)
+```
+
+The typical-value model reproduces the figure. The starting levels match
+within 10% for seven of the nine curves and the slopes within 10% for eight.
+Under the mass reading of the dose, the metabolite curves would start 9-37%
+away from the figure (median about 20%), against 1-14% (median about 6%)
+under the molar reading. This confirms that
+the authors' 100% conversion is a molar one, so the models convert the
+artesunate dose with its molar mass. The intravenous ARS curve is the one
+clear outlier: it starts about 17% below the Table 3 value. The paper reports
+that parasitemia influenced the ARS volume after intravenous dosing in the
+final model, but does not quantify the effect, so a final-model curve could
+plausibly start lower than the base-model one. The digitised values come from
+a small JPEG, so differences of about 10% are within the reading error.
+
+## Agreement with an independent analysis
+
+Zaloumis et al. (2014), packaged as `Zaloumis_2014_artesunate`, pooled
+intravenous ARS studies with the same complete molar-conversion assumption and
+estimated a DHA clearance of 13.0 L/h and volume of 11.56 L for a 15 kg child.
+Kremsner 2016 gives 9.9 L/h and 12.0 L after intravenous dosing in a cohort of
+mean weight 14.4 kg, so the volumes agree closely and the clearance is about a
+quarter lower.
+
+# Closed-form check of the solve
+
+With no absorption and no IIV, each analyte follows
+`C(t) = sum over doses of 1e6 * dose / (384.4 * V) * exp(-k * (t - t_dose))`.
+The rxode2 solve must agree with this to numerical precision.
+
+```{r closed-form}
+closed <- select(sim, analyte, arm, time, Cc) |>
+  left_join(mutate(k_model, analyte = factor(analyte, levels = levels(sim$analyte)), arm = factor(arm, levels = levels(sim$arm))), by = c("analyte", "arm")) |>
+  rowwise() |>
+  mutate(
+    Cc_closed = {
+      td <- regimens$dose_times[[match(as.character(arm), regimens$arm)]]
+      td <- td[td <= time]
+      sum(1e6 * dose_mg / (mw_ars * vc) * exp(-k_model * (time - td)))
+    }
+  ) |>
+  ungroup() |>
+  filter(Cc_closed > 1)
+stopifnot(all(abs(closed$Cc / closed$Cc_closed - 1) < 1e-4))
+nrow(closed)
+```
+
+# PKNCA: single-dose exposure
+
+The paper reports no NCA. A first-dose NCA of the typical-value profiles gives
+the exposure implied by Table 3 for a 14.4 kg child. For a bolus into one
+compartment, `AUC(0-inf) = molar dose / CL` and `t1/2 = ln(2) * V / CL`
+exactly, so the NCA is checked against those closed forms.
+
+```{r pknca}
+# First dose only, observed for about ten of the longest half-lives of each
+# analyte: further out the concentrations fall below the solver tolerance and
+# the terminal-phase regression would fit round-off instead of the decline.
+nca_horizon <- c(ARS = 6, DHA = 20, DHAG = 48)
+sd_events <- events |>
+  filter(evid == 0 | time == 0)
+sd_sim <- bind_rows(lapply(names(mods), function(an) {
+  ev <- filter(sd_events, time <= nca_horizon[[an]])
+  s <- rxode2::rxSolve(mods[[an]], ev, returnType = "data.frame", keep = "arm")
+  s$analyte <- an
+  s
+}))
+
+conc_df <- sd_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, arm, analyte)
+dose_df <- sd_events |>
+  filter(evid == 1) |>
+  select(id, time, amt, arm) |>
+  tidyr::crossing(analyte = names(mods))
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | analyte + arm / id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | analyte + arm + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca$result) |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  select(analyte, arm, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+nca_chk <- nca_tab |>
+  left_join(k_model, by = c("analyte", "arm")) |>
+  mutate(
+    auc_closed = 1e6 * dose_mg / mw_ars / (k_model * vc),
+    thalf_closed = log(2) / k_model,
+    pct_auc = 100 * (aucinf.obs - auc_closed) / auc_closed,
+    pct_thalf = 100 * (half.life - thalf_closed) / thalf_closed
+  )
+
+nca_chk |>
+  transmute(analyte, arm,
+    cmax = round(cmax), aucinf = round(aucinf.obs), auc_closed = round(auc_closed),
+    pct_auc = round(pct_auc, 2), half.life = round(half.life, 2), thalf_closed = round(thalf_closed, 2)
+  ) |>
+  dplyr::rename(
+    "Analyte" = analyte, "Regimen" = arm, "Cmax (nmol/L)" = cmax,
+    "AUC0-inf PKNCA (nmol*h/L)" = aucinf, "Dose/CL (nmol*h/L)" = auc_closed, "% diff" = pct_auc,
+    "t1/2 PKNCA (h)" = half.life, "ln2*V/CL (h)" = thalf_closed
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  all(abs(nca_chk$pct_auc) < 1),
+  all(abs(nca_chk$pct_thalf) < 1)
+)
+```
+
+## No accumulation over repeated doses
+
+The paper notes that "repeated dosing with ARS, in any regimen, does not show
+evidence of accumulation". With half-lives of at most about 4.6 h (DHAG after
+intramuscular dosing) and dosing intervals of 12 or 24 h, the concentration
+just after each dose is at most 3% higher than after the first dose. The one
+exception is DHAG under the five-dose regimen, whose second and third
+injections follow the previous one by only 12 h: there the concentration after
+the dose is 16-19% above the first-dose value.
+
+```{r accumulation}
+peaks <- sim |>
+  group_by(analyte, arm) |>
+  group_modify(function(d, k) {
+    td <- regimens$dose_times[[match(as.character(k$arm), regimens$arm)]]
+    tibble::tibble(dose = seq_along(td), C_at_dose = d$Cc[match(td, d$time)])
+  }) |>
+  mutate(ratio_to_first = C_at_dose / C_at_dose[1]) |>
+  ungroup()
+peaks |>
+  select(analyte, arm, dose, ratio_to_first) |>
+  mutate(ratio_to_first = round(ratio_to_first, 3)) |>
+  tidyr::pivot_wider(names_from = dose, values_from = ratio_to_first, names_prefix = "dose ") |>
+  dplyr::rename("Analyte" = analyte, "Regimen" = arm) |>
+  knitr::kable()
+stopifnot(max(peaks$ratio_to_first) < 1.25)
+```
+
+# Assumptions and deviations
+
+* **Base models only.** Table 3 reports the base-model estimates. The final
+  models added study centre (on volume/bioavailability and clearance of ARS
+  after i.m. dosing, DHA and DHAG) and parasitemia (on the ARS volume after
+  i.v. dosing), but the paper gives no numerical covariate effects, so the
+  packaged models carry only the route.
+* **No between-subject variability, no residual error.** The Methods describe
+  an exponential interpatient variability term and an additive residual error,
+  but neither magnitude is reported in the paper or its supplements. No etas
+  are declared, and `addSd` is fixed to 0. Supply variability yourself before
+  simulating a stochastic cohort.
+* **Molar conversion and bolus input.** The paper says only that 100%
+  conversion of ARS to DHA was assumed. The models take the artesunate dose
+  into each analyte's compartment in molar equivalents (1 umol of artesunate =
+  1 umol of DHA = 1 umol of DHAG) as an instantaneous bolus for both routes.
+  Both choices rest on the Figure 7 population-mean curves: they start at the
+  dose time with no absorption phase, and they match molar dose / V but not a
+  mass-based dose (see above). No DHA-to-DHAG formation fraction is printed;
+  the DHAG model, like the DHA model, receives the full molar dose.
+* **Intramuscular parameters are apparent.** Bioavailability after i.m.
+  injection cannot be separated from volume and clearance, so the i.m. values
+  are V/F and CL/F. The paper itself refers to "volume of
+  distribution/bioavailability" for that route.
+* **Absolute, not weight-normalised, parameters.** Table 3 gives volumes in L
+  and clearances in L/h with no weight scaling, so the models describe a
+  typical child of the cohort. The vignette doses a 14.4 kg child (ITT mean,
+  Table 2); the weight of the PK substudy is not reported.
+* **Independent analyte models.** Each analyte was fitted with its own model,
+  so the three models are not linked by a formation rate, and simulating ARS,
+  DHA and DHAG means solving all three with the same dose records.

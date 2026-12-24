@@ -698,6 +698,8 @@ navbar:
         href: articles/Hendriksen_2013_artesunate.html
       - text: "Artesunate (Kloprogge 2015)"
         href: articles/Kloprogge_2015_artesunate.html
+      - text: "Artesunate (Kremsner 2016)"
+        href: articles/Kremsner_2016_artesunate.html
       - text: "Artesunate (LohyDas 2018)"
         href: articles/LohyDas_2018_artesunate.html
       - text: "Artesunate (Morris 2011)"
@@ -2872,6 +2874,8 @@ navbar:
         href: articles/Chotsiri_2017_dihydroartemisinin_piperaquine.html
       - text: "Dihydroartemisinin (Jamsen 2011)"
         href: articles/Jamsen_2011_dihydroartemisinin.html
+      - text: "Dihydroartemisinin (Kremsner 2016)"
+        href: articles/Kremsner_2016_artesunate.html
       - text: "Dihydroartemisinin (Tarning 2012)"
         href: articles/Tarning_2012_dihydroartemisinin_piperaquine.html
       - text: "Dihydroartemisinin children (Jamsen 2011)"
@@ -2884,6 +2888,8 @@ navbar:
         href: articles/Jamsen_2011_dihydroartemisinin.html
       - text: "Dihydroartemisinin pregnant (Jamsen 2011)"
         href: articles/Jamsen_2011_dihydroartemisinin.html
+      - text: "DihydroartemisininGlucuronide (Kremsner 2016)"
+        href: articles/Kremsner_2016_artesunate.html
       - text: "Dihydroxyflavone mouse (Lim 2024)"
         href: articles/Lim_2024_dihydroxyflavone_mouse.html
       - text: "Dilmapimod (Yang 2016)"
@@ -13147,6 +13153,7 @@ articles:
   - articles/Krause_2026_warfarin
   - articles/KreeftmeijerVegter_2015_levamisole
   - articles/Krekels_2015_paracetamol
+  - articles/Kremsner_2016_artesunate
   - articles/Kretsos_2014_olokizumab
   - articles/Kreuer_2014_propofol
   - articles/Krippendorff_2012_zalutumumab_cyno
