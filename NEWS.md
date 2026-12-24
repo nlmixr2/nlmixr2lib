@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Righetti 2025 alpha-synuclein pure and lipidic aggregation QSP models ([doi:10.1038/s42004-025-01558-3](https://doi.org/10.1038/s42004-025-01558-3)) -- in vitro recombinant human alpha-synuclein; five calibrated parameter sets (agitation, acidic + seeding, lipid vesicles, unified pure + lipidic, and physiological short-lived oligomers) of one 12-ODE chemical-kinetics system.
+- Add Lin 2025 eight-VOC (methylene chloride, methyl ethyl ketone, benzene, toluene, styrene, p-cymene, hexane, n-nonane) PBTK models of dermal and inhalation exposure from feminine hygiene products ([doi:10.1289/EHP15418](https://doi.org/10.1289/EHP15418)) -- reference US females.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
