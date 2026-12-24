@@ -10343,6 +10343,7 @@ Sibling-drug suffixes for models that fit dexamethasone alongside another cortic
 - **Source aliases:**
   - `DEX`, `DEX-P` -- Krzyzanski 2023 subscripts (`CL^m_DEX`, `C^m_pDEX`) and regimen labels.
   - `Dex`, `d6` / `k6` -- Otani 2024 paper notation (`Dex(t)`, `k_dex`) and Monolix model state / parameter (`d6`, `k6`, `TNUM = 6`).
+  - `Dex`, `KDEd`, `KD_dex`, `kDex` -- Pitoy 2024 dexamethasone K-PD notation (`Ad`, `Cd`, `CdM`).
 - **Example models:** `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (dexamethasone as one of three additive K-PD drug-effect arms in the VRd multiple myeloma M-protein TGI model), `Krzyzanski_2023_corticosteroids_mpbpk.R` (founding example; hybrid maternal-placental-fetal mPBPK model fitted jointly to dexamethasone and betamethasone literature data), `Pitoy_2024_isatuximab.R` (dexamethasone K-PD arm `depot_kpd_dexamethasone` / `lkel_dexamethasone` / `lslope_dexamethasone` co-administered with isatuximab and pomalidomide in RRMM).
 - **Notes:** Also used for joint dexamethasone / betamethasone maternal-placental-fetal mPBPK models (Krzyzanski 2023). Full INN name (lowercase) because `dex` is already registered for dexrazoxane.
 

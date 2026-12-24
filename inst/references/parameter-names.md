@@ -3161,6 +3161,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Role:** Dimensionless fractional amplitudes of the harmonics of a multi-harmonic cosinor rhythm that multiplies a baseline (mesor) level: `state = rbase * (1 + rbase_circ_famp1 * cos(2*pi*(TCLOCK - tacro1)/P1) + rbase_circ_famp2 * cos(2*pi*(TCLOCK - tacro2)/P2) + rbase_circ_famp3 * cos(2*pi*(TCLOCK - tacro3)/P3))`. Harmonic `<n>` pairs with acrophase `tacro<n>`; the periods `P<n>` are structural constants from the source, stated in the model comments. The baseline generalisation of [[kin_circ_famp1]] (the same family on a synthesis rate).
 - **Source aliases:**
   - `24-h / 12-h / 6-h cycle amplitude (%)` -- Abdelwahab 2026 Table 2 (1.13%, 0.586%, 0.289%, stored as the fractions 0.0113, 0.00586, 0.00289).
+  - `theta_2`, `theta_4` -- Hempel 1998 Eq. 3 and Table IV (-0.0797 for the 24-h harmonic, -0.0274 for the 12-h harmonic), the fractional amplitudes of the two cosine terms on the diastolic-blood-pressure mesor.
 - **Example models:** `Abdelwahab_2026_bedaquiline_pretomanid_clofazimine.R` (founding example; three-harmonic 24-h / 12-h / 6-h diurnal rhythm on baseline QTcF, driven by `TCLOCK`), `Hempel_1998_moxonidine.R` (founding example; 24-h and 12-h harmonics on the diastolic-blood-pressure baseline).
 - **Notes:** Numbered in the source's harmonic order (1 = 24 h, 2 = 12 h, 3 = 6 h in Abdelwahab 2026). The bare [[rbase_circ_famp]] stays the single-harmonic form on a baseline; these are the multi-harmonic extension, mirroring `kin_circ_famp1`/`kin_circ_famp2` on a production rate. Linear because the amplitudes are fractions estimated on the natural scale and may be signed. Diurnal amplitudes are usually fixed or prior-stabilised and carry no IIV.
 
@@ -5397,14 +5398,14 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Example models:** `Campagne_2019_cyclophosphamide_mouse.R`, `Chu_2024_paromomycin.R`, `Busse_2021_piperacillin.R` (estimated, 0.899, as linear plasma protein binding in a model parameterised on unbound drug: total plasma `Cc = Cu / fu`).
 - **Notes:** Usually held fixed at the in-vitro equilibrium-dialysis-derived value. The BBB transfer term is `CLin * fu * Cp`. Distinct from `fe` (fraction excreted unchanged in urine, a whole-body mass-balance fraction). When the source reports fu as a *function of concentration* rather than a single number, use the saturable family `fumin` / `fumax` / `cup50` below instead of a scalar `fu`; the derived `model`-block quantity is still named `fu`.
 
-### logitfu_postfilter, fu_postfilter (**canonical post-filter plasma unbound fraction in an RRT circuit model**)
+### logitfu_prefilter, fu_prefilter, logitfu_postfilter, fu_postfilter (**canonical pre- and post-filter plasma unbound fractions in an RRT circuit model**)
 - **Type:** paper-named-param
-- **Role:** Fraction unbound in plasma leaving the haemofilter or dialyser of a renal-replacement circuit, estimated separately from the pre-filter (systemic) `fu`. Converts the algebraic post-filter total concentration into the post-filter unbound concentration: `Cu_postfilter <- fu_postfilter * Cpostfilter`. `logitfu_postfilter` is the logit-scale `ini()` parameter and `fu_postfilter <- expit(logitfu_postfilter)` its bare `model()` counterpart, the same convention as `logitfu` / `fu`.
+- **Role:** Fraction unbound in plasma leaving the haemofilter or dialyser of a renal-replacement circuit, estimated separately from the pre-filter (systemic) `fu`. Converts the algebraic post-filter total concentration into the post-filter unbound concentration: `Cu_postfilter <- fu_postfilter * Cpostfilter`. `logitfu_postfilter` is the logit-scale `ini()` parameter and `fu_postfilter <- expit(logitfu_postfilter)` its bare `model()` counterpart, the same convention as `logitfu` / `fu`. A model that estimates the pre-filter fraction too takes `logitfu_prefilter` / `fu_prefilter` for it, in place of the bare `fu`, so the two ports read symmetrically: `Cu <- Cc * fu_prefilter` beside `Cu_postfilter <- fu_postfilter * Cpostfilter`. The logit form keeps each fraction in (0, 1) and matches a Monolix `logitNormal` individual-parameter distribution.
 - **Source aliases:**
   - `fu Cpost`, `fu,post` -- Ulldemolins 2026 Table 2 and Supplement 5 notation.
+  - `fu,pre`, `fu,post` -- Roberts 2025 Supplement 1 Tables E and F and the p. 8 equations ('fCp(pre) = Cp(pre) x fu,pre').
 - **Example models:** `Ulldemolins_2026_vancomycin.R` (founding example; 0.75 post-filter vs 0.80 pre-filter, both constant with no IIV, logit-normal per Supplement 5), `Roberts_2025_piperacillin.R` (founding example; 0.95 pre- and post-filter), `Roberts_2025_tazobactam.R` (0.96 pre-, 0.95 post-filter).
-- **Notes:** The `postfilter` token is the one the registers already use for the post-filter limb (`circuit_postfilter`, `vpostfilter`, the `Cpostfilter` observable). Distinct from `fu`, which remains the systemic (pre-filter) unbound fraction; a model with a single unbound fraction uses `fu` alone. Distinct from `logitfu_sct` (`Hanberg_2018_meropenem.R`), a tissue-site unbound fraction.
-
+- **Notes:** The `postfilter` token is the one the registers already use for the post-filter limb (`circuit_postfilter`, `vpostfilter`, the `Cpostfilter` observable). Distinct from `fu`, which remains the systemic (pre-filter) unbound fraction; a model with a single unbound fraction uses `fu` alone. Distinct from `logitfu_sct` (`Hanberg_2018_meropenem.R`), a tissue-site unbound fraction. `prefilter` is spelled out for the same reason as `postfilter`, because `pre` in suffix position is reserved for a PRECURSOR.
 ### fumin, fumax, cup50 (**canonical saturable concentration-dependent unbound fraction**)
 - **Type:** paper-named-param
 - **Role:** Three-parameter description of an unbound fraction that *rises with concentration* because the binding protein saturates, as happens with drugs bound principally to alpha-1-acid glycoprotein (a low-capacity, high-affinity binder). The derived quantity inside `model` keeps the canonical name `fu`, computed on the total (not unbound) concentration in the units the source tabulates the binding data on:
@@ -5422,6 +5423,8 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Type:** paper-named-param
 - **Role:** Ratio of the drug concentration in whole blood to that in plasma (unitless). Converts between a blood and a plasma concentration (`Cplasma = Cblood / bpr`) and, in PBPK and well-stirred liver models, between blood and plasma clearances or flows. Usually `fixed()` at an in-vitro or platform-predicted value; when the source makes it a function of concentration or of a covariate, the derived quantity inside `model()` keeps the name `bpr` (see `bpr0` / `imax_bpr` / `ic50_bpr` below).
 - **Source aliases:** `B:P` / `BP` (Jiang 2024), `BLPLR`, `Rb` (shipped models' labels).
+  - `BP` / `mBP` -- the parent / metabolite symbols in the Wieland 2026 deposited mrgsolve code.
+  - `B:P`, `Rb`, `blood:plasma partitioning` -- common names in the PBPK literature and in Wieland 2026 Supplementary Table S4.
 - **Example models:** `Chauzy_2022_metronidazole_pbpk.R`, `Luo_2024_perindopril_pbpk.R`, `Schlachter_2026_atogepant.R`, `Assmus_2022_emodepside.R`, and some thirty other shipped models; `Jiang_2024_daraxonrasib_mouse.R` and `Jiang_2024_daraxonrasib_human.R` derive it from concentration, `Wieland_2026_acetamiprid_pbpk.R` (`bpr = fixed(1.0)`, `bpr_ndmace = fixed(1.0)`; a blood:plasma ratio of 1 was assumed in the absence of experimental data, and the paper's global sensitivity analysis identifies this parameter as the single most influential input on urinary metabolite exposure; doi:10.1007/s00204-026-04459-z).
 - **Notes:** A ratio, not a fraction: values above 1 (drug concentrated in red cells) are common. Distinct from `fu` (fraction unbound in plasma) and from `hct` (haematocrit), which appear with it in the red-cell partitioning identity `bpr = ep_ratio * hct + (1 - hct)`.
 
@@ -6301,6 +6304,7 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Type:** paper-named-param
 - **Role:** Bare counterpart of `lsurge_amp`: peak amplitude of a surge modulator (unitless). Carried on this scale when the source estimates a signed amplitude -- a negative value inhibits (a dip), a positive value stimulates.
 - **Source aliases:** see `lsurge_amp`.
+  - `MA` -- Jauslin 2011 Table I (modulation amplitude, -24%).
 - **Example models:** `Tarning_2014b_piperaquine.R` (derived `surge_amp = exp(lsurge_amp)` for a strictly positive relapse surge), `Jauslin_2011_glucose_insulin.R` (founding example; `surge_amp = -0.24`, inhibitory nighttime modulation of baseline insulin secretion).
 - **Notes:** See `lsurge_amp` for the surge function and the family.
 
@@ -6310,6 +6314,7 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Source aliases:**
   - `N` -- Lv 2025 Eqs 2-3 (N even; N = 12 selected).
   - `theta_SHP` / `surge_shp` -- Tarning 2014b Table 2 and `Tarning_2014b_piperaquine.R`.
+  - `N` -- Jauslin 2011 Methods Eq 2 (N = 2, 4, 6 evaluated; 4 selected); Lv 2025.
 - **Example models:** `Lv_2025_melatonin.R` (founding example; `surge_shape = fixed(12)`), `Jauslin_2011_glucose_insulin.R` (founding example; `surge_shape = fixed(4)`).
 - **Notes:** Record in each model what the exponent acts on. Lv 2025 raises the plain ratio `(t - t_peak) / surge_width` to `surge_shape`; `Tarning_2014b_piperaquine.R` raises the squared ratio, so the same number does not give the same shape across models. `Tarning_2014b_piperaquine.R` still carries `surge_shp`; renaming it is separate maintenance.
 
