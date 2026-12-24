@@ -291,6 +291,13 @@ km_summary <- function(sim, convention) {
     median_cycles = stats::median(n_cycles_by(pmin(sim$t_stop, tmax) - 1e-9))
   )
 }
+
+# Display helper: a Kaplan-Meier median that is not reached within the
+# 24-month follow-up is NA; show it as such rather than as a number.
+fmt_num <- function(x, missing = "--") {
+  ifelse(is.na(x), missing, formatC(x, format = "fg", digits = 3))
+}
+fmt_sim <- function(x) fmt_num(x, missing = "not reached by 24 mo")
 ```
 
 ```{r simulate-phase2}
@@ -321,8 +328,9 @@ published_ph2 <- data.frame(
 )
 cmp_ph2 <- published_ph2 |>
   mutate(
-    carried = unname(res_ph2["carried", ]),
-    on_treatment = unname(res_ph2["on_treatment", ])
+    across(c(phase_II, models, simulation), fmt_num),
+    carried = fmt_sim(unname(res_ph2["carried", ])),
+    on_treatment = fmt_sim(unname(res_ph2["on_treatment", ]))
   ) |>
   rename(
     "Statistic" = statistic,
@@ -332,10 +340,11 @@ cmp_ph2 <- published_ph2 |>
     "Packaged, AUC carried forward" = carried,
     "Packaged, AUC 0 after treatment" = on_treatment
   )
-knitr::kable(cmp_ph2, digits = 1)
+knitr::kable(cmp_ph2)
 ```
 
-The progression and drop-out models reproduce the phase II results: the
+Counts of events are out of 200 simulated patients, against 151 in the
+paper. The progression and drop-out models reproduce the phase II results: the
 simulated median time to progression lies close to the published 13.2-14.1
 weeks. The progression column is the same under both conventions because the
 convention changes only what happens after treatment stops.
@@ -343,9 +352,13 @@ convention changes only what happens after treatment stops.
 The death model does **not** reproduce the published survival when the
 cumulative AUC is carried forward after treatment stops, which is the natural
 reading of "cumulative AUC". With the printed estimates the median survival
-is then roughly twice the published 9.5-10 months and the 1-year survival far
-above 39%. Setting the column to 0 once treatment stops gives a median and
-1-year survival close to the published ones. The paper does not say how it
+is then not reached within the 24-month follow-up (more than twice the
+published 9.5-10 months) and the 1-year survival is
+`r round(res_ph2["carried", "os_1y_pct"])`% against the published 39%. Setting
+the column to 0 once treatment stops gives a median survival of
+`r round(res_ph2["on_treatment", "median_os_mo"], 1)` months and a 1-year
+survival of `r round(res_ph2["on_treatment", "os_1y_pct"])`%, close to the
+published ones. The paper does not say how it
 coded the covariate after treatment stopped, and neither convention is
 endorsed here: the packaged model takes `AUC_DOCETAXEL_CUM` as the user
 supplies it.
@@ -358,9 +371,11 @@ stopifnot(
   # Time to progression with t in months lands near the published 13.2-14.1 wk;
   # with t in weeks it would be about 2 weeks.
   abs(ttp_med / 13.9 - 1) < 0.35,
-  # The OS discrepancy described above: carried-forward AUC gives well over
-  # 1.5 times the published median survival.
-  os_carried > 1.5 * 9.5,
+  # The OS discrepancy described above: carried-forward AUC puts the median
+  # survival beyond 1.5 times the published 9.5 months (NA = not reached by
+  # 24 months) and the 1-year survival far above the published 39%.
+  is.na(os_carried) || os_carried > 1.5 * 9.5,
+  res_ph2["carried", "os_1y_pct"] > 55,
   # On-treatment-only AUC lands near the published median survival.
   abs(os_ontrt / 9.5 - 1) < 0.35
 )
@@ -423,6 +438,7 @@ published_ph3 <- data.frame(
 )
 tab_ph3 <- rbind(published_ph3, as.data.frame(res_ph3)) |>
   tibble::rownames_to_column("Arm") |>
+  mutate(across(-Arm, fmt_sim)) |>
   rename(
     "Progressions" = n_progressions,
     "Median TTP (wk)" = median_ttp_wk,
@@ -431,22 +447,35 @@ tab_ph3 <- rbind(published_ph3, as.data.frame(res_ph3)) |>
     "1-year OS (%)" = os_1y_pct,
     "Median cycles" = median_cycles
   )
-knitr::kable(tab_ph3, digits = 1)
+knitr::kable(tab_ph3)
 ```
 
 The paper's 125 mg/m^2 arm gained 0.18 months of median survival (5.49 vs 5.31
 months) and the difference was significant in only 6 of 100 simulated trials.
 With the cumulative AUC carried forward, the packaged death model instead
-predicts a much longer survival in both arms and a larger gain from the
-higher dose. With the column set to 0 after treatment, the survival of the
-two arms is close to the published values.
+predicts longer survival in both arms
+(`r round(res_ph3["100 mg/m^2, carried", "median_os_mo"], 1)` and
+`r round(res_ph3["125 mg/m^2, carried", "median_os_mo"], 1)` months) and a
+larger gain from the higher dose. With the column set to 0 after treatment,
+the median survival of the two arms
+(`r round(res_ph3["100 mg/m^2, AUC 0 after treatment", "median_os_mo"], 1)` and
+`r round(res_ph3["125 mg/m^2, AUC 0 after treatment", "median_os_mo"], 1)`
+months) is close to the published values. In this high-AAG population the
+simulated median time to progression (about
+`r round(res_ph3["100 mg/m^2, carried", "median_ttp_wk"])` weeks) is shorter
+than the paper's 9.1-9.5 weeks; the paper's patients had their covariates
+drawn jointly with clearance (high AAG lowers clearance and raises AUC), which
+the independent draws here do not reproduce.
 
 ```{r assert-phase3}
 os100_ontrt <- res_ph3["100 mg/m^2, AUC 0 after treatment", "median_os_mo"]
 os100_carried <- res_ph3["100 mg/m^2, carried", "median_os_mo"]
 stopifnot(
+  # On-treatment-only AUC lands near the published 5.31 months.
   abs(os100_ontrt / 5.31 - 1) < 0.4,
-  os100_carried > 1.4 * 5.31
+  # Carrying the AUC forward lengthens survival well beyond that (NA = median
+  # not reached by 24 months).
+  is.na(os100_carried) || os100_carried > 1.4 * os100_ontrt
 )
 ```
 
@@ -482,6 +511,11 @@ stopifnot(
   means and covariance matrix, which it does not print. AAG and the
   first-cycle AUC are drawn independently here, although high AAG lowers
   docetaxel clearance and so raises AUC.
+* **Time to progression in the high-AAG population.** The simulated median is
+  about 6 weeks against the paper's 9.1-9.5 weeks (Table IV), while the whole
+  phase II cohort reproduces the published 13-14 weeks. The likely cause is
+  the independent covariate draws above, which miss the higher AUC of
+  high-AAG patients; the parameters are not adjusted.
 * **Follow-up and censoring.** A 24-month cut-off (the paper's phase III
   design) is applied to the phase II cohort too. Progression is censored by
   death, drop-out and the cut-off; death by drop-out and the cut-off.

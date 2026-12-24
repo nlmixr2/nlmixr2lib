@@ -8,7 +8,7 @@ VeyratFollet_2000_docetaxel_os <- function() {
     "glycoprotein (AAG) and two or more disease sites (MET_GE2), both of",
     "which shorten survival. Time is in months (unprinted in the source).",
     "With the cumulative AUC carried forward after treatment stops, the",
-    "printed estimates predict a median survival about twice the published",
+    "printed estimates predict a median survival more than twice the published",
     "one; see the vignette. The output sur is the survival probability.",
     "Sister models: VeyratFollet_2000_docetaxel_ttp (progression) and",
     "VeyratFollet_2000_docetaxel_dropout (drop-out).",
@@ -49,7 +49,7 @@ VeyratFollet_2000_docetaxel_os <- function() {
         "Time-varying, stepping up at the start of each 3-weekly cycle (supply it as a data column; rxode2 carries it forward between records).",
         "Veyrat-Follet 2000 derived the per-cycle AUC from the individual Bayesian clearance of the Bruno 1996 popPK model; Table I gives a first-cycle AUC of 5.42 +/- 2.3 ug*h/mL (range 2.42-16.5).",
         "Uncentred: the source equation adds theta3 * X(t) to the log hazard.",
-        "The paper does not say what the column holds after treatment stops (at progression, drop-out or toxicity). The natural reading carries the last cumulative value forward; under it the printed estimates give a median survival of about 20 months against the published 9.5-10 months.",
+        "The paper does not say what the column holds after treatment stops (at progression, drop-out or toxicity). The natural reading carries the last cumulative value forward; under it the printed estimates put the median survival of a simulated phase II cohort beyond 24 months (1-year survival about 70%) against the published 9.5-10 months (39%).",
         "Setting the column to 0 after treatment stops (on-treatment-only) reproduces the published survival; the vignette shows both. The choice is the user's, made when building the data set.",
         sep = " "
       )

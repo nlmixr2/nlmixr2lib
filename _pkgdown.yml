@@ -2938,14 +2938,20 @@ navbar:
         href: articles/Wang_2024_docetaxel.html
       - text: "Docetaxel anc (Kenmotsu 2017)"
         href: articles/Kenmotsu_2017_docetaxel.html
+      - text: "Docetaxel dropout (VeyratFollet 2000)"
+        href: articles/VeyratFollet_2000_docetaxel.html
       - text: "Docetaxel millidose (HeermavanVoss 2024)"
         href: articles/HeermavanVoss_2024_docetaxel.html
       - text: "Docetaxel newlesion (Krishnan 2021)"
         href: articles/Krishnan_2021_docetaxel.html
       - text: "Docetaxel os (Krishnan 2021)"
         href: articles/Krishnan_2021_docetaxel.html
+      - text: "Docetaxel os (VeyratFollet 2000)"
+        href: articles/VeyratFollet_2000_docetaxel.html
       - text: "Docetaxel therapeutic (HeermavanVoss 2024)"
         href: articles/HeermavanVoss_2024_docetaxel.html
+      - text: "Docetaxel ttp (VeyratFollet 2000)"
+        href: articles/VeyratFollet_2000_docetaxel.html
       - text: "Dolutegravir (Chandasana 2023)"
         href: articles/Chandasana_2023_dolutegravir.html
       - text: "Dolutegravir (Chandasana 2024)"
@@ -14680,6 +14686,7 @@ articles:
   - articles/Verscheijden_2021_morphine
   - articles/Vet_2016_midazolam
   - articles/Vet_2020_salbutamol
+  - articles/VeyratFollet_2000_docetaxel
   - articles/Vezina_2010_valganciclovir
   - articles/Vezina_2014_valganciclovir
   - articles/Viberg_2006_cefuroxime
