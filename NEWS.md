@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Cha 2025 bacteriophage (MP-A, PP-A, PP-B) therapy against multidrug-resistant *Pseudomonas aeruginosa* ([doi:10.1128/msystems.01384-25](https://doi.org/10.1128/msystems.01384-25)) -- three mechanistic phage-bacteria QSP models (in vitro strain 15-4, in vivo mouse with lung PK and innate immunity, and 12 clinical isolates).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

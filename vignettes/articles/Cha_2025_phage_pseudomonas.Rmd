@@ -1,0 +1,342 @@
+---
+title: "Bacteriophage therapy against MDR Pseudomonas aeruginosa (Cha 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bacteriophage therapy against MDR Pseudomonas aeruginosa (Cha 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse   = TRUE,
+  comment    = "#>",
+  fig.width  = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Cha_2025_phage_invitro_qsp"))$reference`
+* Article: <https://doi.org/10.1128/msystems.01384-25>
+* Model code: Mendeley Data deposit <https://doi.org/10.17632/w9kd3tnmf3.1>
+
+Cha and colleagues (mSystems, 2025) built a mechanistic PK/PD (quantitative
+systems pharmacology) framework for **bacteriophage therapy** against
+multidrug-resistant *Pseudomonas aeruginosa*, using three phages isolated from
+hospital sewage: **MP-A** (Myoviridae, lipopolysaccharide receptor), **PP-A**
+(Podoviridae, pilus receptor) and **PP-B** (Podoviridae, lipopolysaccharide
+receptor). The framework extends the classical predator-prey model by adding
+(i) a density-dependent switch between a proliferating, phage-sensitive state
+and a dormant, phage-refractory state, and (ii) a partition of the bacterial
+population into the combinatorial genotypes defined by resistance to each
+phage.
+
+The paper develops the model in three steps, which this package ships as three
+model files sharing one vignette:
+
+1. **`Cha_2025_phage_invitro_qsp`** - the in vitro three-phage cocktail model
+   fit to 24 h time-kill assays of MDR strain 15-4 (16 bacterial ODEs for the
+   eight resistance genotypes in proliferating and dormant states, plus one ODE
+   per phage). Parameter estimates are Table 1 / Table S1.
+2. **`Cha_2025_phage_invivo_qsp`** - the in vivo mouse extension, adding a
+   two-compartment lung PK structure for each phage (Eqs 5-6) and saturable
+   innate-immune clearance of proliferating bacteria (Eqs 7-11), recalibrated
+   to acute-pneumonia PK/PD data.
+3. **`Cha_2025_phage_clinical_qsp`** - the two-phage (MP-A + PP-A) cocktail
+   model applied to 12 clinical isolates, selected by the `BACT` covariate
+   (Table S2).
+
+All structural equations and parameter values are transcribed from the authors'
+own rxode2 and Monolix model code in the Mendeley Data deposit, which outranks
+the printed equations where the two differ. The genotype index convention is
+the authors': for the three-phage model each digit `ijk` of a subpopulation
+name is resistance (0 = sensitive, 1 = resistant) to MP-A, PP-A and PP-B
+respectively.
+
+```{r load-models}
+mod_invitro <- rxode2::rxode2(readModelDb("Cha_2025_phage_invitro_qsp"))
+mod_invivo <- rxode2::rxode2(readModelDb("Cha_2025_phage_invivo_qsp"))
+mod_clinical <- rxode2::rxode2(readModelDb("Cha_2025_phage_clinical_qsp"))
+```
+
+# Source trace
+
+The parameter estimates reproduced below come from these source locations.
+
+| Model | Structural equations | Parameter estimates |
+|-------|----------------------|---------------------|
+| In vitro 3-phage | Results "In vitro cocktail model development"; Supplementary Methods Eqs S12-S25 | Table 1 (typical), Table S1 (inter-plate variability); Monolix run `pbi_all_240709_02` |
+| In vivo mouse | Results "Model extension for in vivo conditions", Eqs 5-11; Supplementary Methods Eqs S41-S54 | Main-text recalibrated values; authors' `immunity_and_cocktail.r` and `phage_model_func_241023.r` |
+| Clinical 12-strain | Supplementary Methods Eqs S26-S40 | Table S2 (per strain), Table S3 (resistance probabilities); Monolix run `pbi_cocktail_240625_01` |
+
+# In vitro three-phage cocktail model
+
+## Cross-resistance probabilities (Table 1)
+
+The genotype fractions are built from the logit coefficients `phi_ijk`. The
+marginal and joint resistant fractions reproduce the cross-resistance
+probabilities of Table 1 exactly. The initial bacterial subpopulations are set
+from these fractions, so we read them from a solve at time 0.
+
+```{r invitro-crossres}
+ev0 <- rxode2::et(0)
+s0 <- rxode2::rxSolve(rxode2::zeroRe(mod_invitro), ev0, returnType = "data.frame")
+bp <- function(g) s0[[paste0("BP", g)]][1]
+genos <- c("000", "001", "010", "011", "100", "101", "110", "111")
+tot <- sum(vapply(genos, bp, numeric(1)))
+frac <- function(gs) sum(vapply(gs, bp, numeric(1))) / tot
+
+cross <- data.frame(
+  resistance = c("MP-A", "PP-A", "PP-B", "MP-A+PP-A", "MP-A+PP-B", "PP-A+PP-B", "MP-A+PP-A+PP-B"),
+  model = c(
+    frac(c("100", "101", "110", "111")),
+    frac(c("010", "011", "110", "111")),
+    frac(c("001", "011", "101", "111")),
+    frac(c("110", "111")),
+    frac(c("101", "111")),
+    frac(c("011", "111")),
+    frac(c("111"))
+  ),
+  table1 = c(1.73e-3, 7.41e-4, 8.37e-3, 1.20e-7, 6.62e-4, 3.39e-4, 8.25e-8)
+)
+cross$pct_diff <- 100 * (cross$model - cross$table1) / cross$table1
+knitr::kable(cross, digits = c(0, 9, 9, 1))
+
+# Known-answer check: the model-derived fractions match Table 1 within rounding.
+stopifnot(all(abs(cross$pct_diff) < 2))
+```
+
+The observed MP-A + PP-A co-resistant fraction (`r signif(cross$model[4], 3)`) is
+about ten-fold lower than the product of the marginal MP-A and PP-A fractions
+(`r signif(cross$model[1] * cross$model[2], 3)`), the reduced cross-resistance
+that makes MP-A + PP-A the preferred two-phage cocktail (Results, "Mechanism of
+cocktail synergy").
+
+## Bacterial suppression and regrowth (Fig 4)
+
+A typical-value solve of strain 15-4 with no phage, each single phage, and the
+MP-A + PP-A cocktail at a total dose of 1e4 PFU/mL reproduces the paper's
+pattern: rapid suppression followed by regrowth, with the MP-A + PP-A cocktail
+giving the deepest and most sustained suppression.
+
+```{r invitro-timekill, fig.cap = "Total bacterial density over 48 h for control, single phages, and the MP-A + PP-A cocktail (typical-value solve)."}
+mi <- rxode2::zeroRe(mod_invitro)
+solve_phages <- function(a = 0, b = 0, c = 0, tmax = 48) {
+  ev <- rxode2::et(seq(0, tmax, 0.25))
+  if (a > 0) ev <- rxode2::et(ev, amt = a, cmt = "PA")
+  if (b > 0) ev <- rxode2::et(ev, amt = b, cmt = "PB")
+  if (c > 0) ev <- rxode2::et(ev, amt = c, cmt = "PC")
+  rxode2::rxSolve(mi, ev, returnType = "data.frame")
+}
+D <- 1e4
+arms <- bind_rows(
+  cbind(solve_phages(), arm = "control"),
+  cbind(solve_phages(a = D), arm = "MP-A"),
+  cbind(solve_phages(b = D), arm = "PP-A"),
+  cbind(solve_phages(a = D / 2, b = D / 2), arm = "MP-A + PP-A")
+)
+ggplot(arms, aes(time, Btot, colour = arm)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Bacterial density (OD600)", colour = NULL) +
+  theme_bw()
+
+# The cocktail suppresses below the starting density and below the control, then
+# regrowth occurs (consistent with Fig 1B / Fig 4).
+ck <- solve_phages(a = D / 2, b = D / 2)
+ctrl <- solve_phages()
+stopifnot(
+  min(ck$Btot) < ck$Btot[ck$time == 0],       # suppression below inoculum
+  ck$Btot[ck$time == 48] > min(ck$Btot) * 3,  # regrowth after the nadir
+  ctrl$Btot[ctrl$time == 24] > ck$Btot[ck$time == 24] # cocktail below control
+)
+```
+
+## Non-monotonic dose-exposure relationship (Fig 4C)
+
+Across a wide dose range, the 24 h phage titre is a U-shaped function of the
+administered dose: at low doses bacteria expand and amplify the phage, while at
+high doses bacteria are killed before they can, so amplification falls. We
+reproduce this for MP-A + PP-A by sweeping the total cocktail dose.
+
+```{r invitro-ushape, fig.cap = "24 h total phage titre vs total cocktail dose (MP-A + PP-A), reproducing the U-shaped dose-exposure curve of Fig 4C."}
+doses <- 10^seq(2, 10, by = 0.5)
+ushape <- data.frame(
+  dose = doses,
+  phage24 = vapply(doses, function(d) {
+    x <- solve_phages(a = d / 2, b = d / 2, tmax = 24)
+    x$PA[x$time == 24] + x$PB[x$time == 24]
+  }, numeric(1))
+)
+ggplot(ushape, aes(dose, phage24)) +
+  geom_line() +
+  geom_point(size = 1) +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(x = "Total cocktail dose (PFU/mL)", y = "24 h total phage titre (PFU/mL)") +
+  theme_bw()
+
+# The curve is non-monotonic: the 24 h titre at an intermediate dose is below
+# both a lower and a higher dose (a U shape rather than monotone increase).
+stopifnot(any(diff(log10(ushape$phage24)) < 0) && any(diff(log10(ushape$phage24)) > 0))
+```
+
+# In vivo mouse model
+
+## Host immunity determines long-term bacterial control (Fig 6)
+
+In vivo, the model is bistable: long-term bacterial load is set by immune
+function, not phage dose. We reproduce the immune-function sweep of Fig 6C/6F by
+scaling the immune kill rate `eps` from 0 to 100 % of its calibrated value and
+solving the MP-A + PP-A cocktail at the moderate dose (1e9 PFU/mouse). The
+administered dose is converted to an initial lung titre with the authors'
+dose-to-lung regression (uninfected-mouse PK, Fig 2B).
+
+```{r invivo-immunity, fig.cap = "60 h bacterial load vs immune function for the MP-A + PP-A cocktail (moderate 1e9 PFU dose), reproducing the immune-dependent control of Fig 6."}
+# Authors' dose-to-lung fraction regression (phage_model_func_241023.r).
+doses_pk <- c(5e6, 5e8, 5e10)
+fracA <- c(582 / 5e6, 216418 / 5e8, 663316928 / 5e10)
+fracB <- c(161752 / 5e6, 3166667 / 5e8, 552978854 / 5e10)
+reg_PA <- lm(fracA ~ doses_pk)
+incpt <- c(PA = unname(coef(reg_PA)[1]), PB = mean(fracB))
+slope <- c(PA = unname(coef(reg_PA)[2]), PB = 0)
+
+eps0 <- 5e-7 # calibrated full-immunity value (Cha_2025_phage_invivo_qsp ini)
+solve_invivo <- function(dose_pfu, eps_scale, end = 60) {
+  m <- 2 # two phages in the cocktail
+  pa <- (incpt["PA"] + slope["PA"] * dose_pfu / m) * dose_pfu / m
+  pb <- (incpt["PB"] + slope["PB"] * dose_pfu / m) * dose_pfu / m
+  ev <- rxode2::et(amt = pa, cmt = "PA")
+  ev <- rxode2::et(ev, amt = pb, cmt = "PB")
+  ev <- rxode2::et(ev, seq(0, end, 0.5))
+  rxode2::rxSolve(mod_invivo, ev, params = c(eps = eps0 * eps_scale),
+                  returnType = "data.frame")
+}
+
+imm <- data.frame(immune = c(0, 0.05, 0.25, 0.5, 1.0))
+imm$B60 <- vapply(imm$immune, function(s) {
+  x <- solve_invivo(1e9, s)
+  x$Btot_CFU[nrow(x)]
+}, numeric(1))
+imm$label <- paste0(100 * imm$immune, "%")
+knitr::kable(
+  imm |> dplyr::transmute(`Immune function` = label, `60 h bacteria (CFU/mL)` = signif(B60, 3)),
+)
+
+ggplot(imm, aes(100 * immune, B60)) +
+  geom_line() + geom_point() +
+  scale_y_log10() +
+  labs(x = "Immune function (%)", y = "60 h bacterial load (CFU/mL)") +
+  theme_bw()
+
+# Paper (Fig 6C/6F): with >= 25% immune function bacteria converge to about
+# 1e4 CFU/mL; at <= 5% immune function bacterial outgrowth is predicted.
+b_full <- imm$B60[imm$immune == 1.0]
+b_none <- imm$B60[imm$immune == 0.0]
+stopifnot(
+  b_full < 1e5,        # competent host controls to ~1e4 CFU/mL
+  b_none > 1e6,        # immunocompromised host: outgrowth
+  b_none > 10 * b_full # strong immune dependence
+)
+```
+
+## Dose reduces the nadir but not the long-term load
+
+At full immune function, increasing the cocktail dose deepens the transient
+nadir (Fig 6E) while the 60 h load stays immune-determined (Fig 6C).
+
+```{r invivo-dose, fig.cap = "Bacterial time course for low / moderate / high MP-A + PP-A cocktail doses at full immune function."}
+dose_grid <- c(low = 1e7, moderate = 1e9, high = 1e11)
+dd <- bind_rows(lapply(names(dose_grid), function(nm) {
+  x <- solve_invivo(dose_grid[[nm]], 1.0)
+  data.frame(time = x$time, B = x$Btot_CFU, dose = nm)
+}))
+dd$dose <- factor(dd$dose, levels = names(dose_grid))
+ggplot(dd, aes(time, B, colour = dose)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Bacterial load (CFU/mL)", colour = "Dose") +
+  theme_bw()
+
+# Higher dose gives a lower (or equal) minimum bacterial load.
+nadir <- tapply(dd$B, dd$dose, min)
+stopifnot(nadir[["high"]] <= nadir[["low"]])
+```
+
+# Clinical-isolate two-phage model
+
+The two-phage (MP-A + PP-A) model is applied to 12 clinical isolates, selected
+by the `BACT` covariate. The reference strain is 24_11 (`BACT = 11`); other
+strains add the Table S2 additive shifts to the two wild-type adsorption rate
+constants and the two resistant-fraction logits. We solve a few strains over
+24 h at MOI ~1; strains differ markedly in susceptibility and regrowth.
+
+```{r clinical-strains, fig.cap = "Bacterial density over 24 h for three clinical isolates under MP-A + PP-A at MOI ~1 (typical-value solve)."}
+mc <- rxode2::zeroRe(mod_clinical)
+solve_strain <- function(bact, dose = 1e8) {
+  ev <- rxode2::et(amt = dose / 20, cmt = "PA")  # factor-20 dose correction
+  ev <- rxode2::et(ev, amt = dose / 20, cmt = "PB")
+  ev <- rxode2::et(ev, seq(0, 24, 0.25))
+  x <- rxode2::rxSolve(mc, ev, params = c(BACT = bact), returnType = "data.frame")
+  x$BACT <- bact
+  x
+}
+strains <- c(11, 32, 19)
+cs <- bind_rows(lapply(strains, solve_strain))
+cs$strain <- factor(paste0("24_", cs$BACT), levels = paste0("24_", strains))
+ggplot(cs, aes(time, Btot, colour = strain)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Bacterial density (OD600)", colour = "Strain") +
+  theme_bw()
+
+# Each strain solves to a positive, finite bacterial density trajectory.
+stopifnot(all(is.finite(cs$Btot)), all(cs$Btot > 0))
+```
+
+The per-strain parameter estimates reproduced by the `BACT` switch (reference
+strain 24_11) are Table S2; the resistance probabilities computed from them are
+Table S3.
+
+# Assumptions and deviations
+
+* **Model code outranks the printed equations.** Every structural equation and
+  parameter value was transcribed from the authors' deposited rxode2 and Monolix
+  code (Mendeley Data `10.17632/w9kd3tnmf3.1`), which matches the printed
+  Equations 1-11 and Tables 1, S1, S2. Where the main text prints only rounded
+  values, the fitted values from the Monolix runs are used.
+* **Phage identity.** For all models, phage A = MP-A, phage B = PP-A, phage C =
+  PP-B. In the deposited two-phage (clinical) model code the MXP strain-ID
+  comments on the adsorption constants are a stale copy-paste; the Supplementary
+  Methods (Eqs S26-S32) are authoritative and define phage 1 = MP-A, phage 2 =
+  PP-A, with the first and second genotype digits as MP-A and PP-A resistance.
+* **In vitro residual error.** The Monolix fit of the three-phage model used an
+  additive error on OD600 only (`a` = 0.0263); the main-text prose mention of a
+  combined proportional-plus-additive error is not what was fitted.
+* **In vivo determinism.** The in vivo extension was hand-calibrated to a good
+  fit; the paper reports no between-subject variability or residual error for
+  it, so the model file is deterministic. Immune function is represented by the
+  magnitude of the immune kill rate `eps`; its `ini()` value is the fully
+  immunocompetent host, and the figures above scale it from 0 to 100 %.
+* **In vivo PP-B.** The in vivo experiments dosed only MP-A + PP-A. The
+  three-phage structure is retained for fidelity with the authors' model, but
+  PP-B (compartment `PC`) is not dosed and its lung elimination was fixed to 0
+  (not calibrated in vivo).
+* **Dose-to-lung scaling.** The administered intravenous phage dose
+  (PFU/mouse) is converted to an initial lung titre with the authors'
+  dose-dependent regression from uninfected-mouse PK; the in vivo chunks above
+  reproduce that conversion. A lung volume of 1 mL is assumed (Results, Fig 7).
+* **Clinical-isolate initial conditions.** The two-phage model uses the authors'
+  factor-20 correction relating nominal to actual bacterial and phage dose
+  (Supplementary Methods, Eq S39), with a nominal inoculum of 1e8 CFU/mL.
+* **No NCA validation.** These are mechanistic bacteria-phage population models,
+  not drug-concentration PK models, so non-compartmental analysis does not
+  apply; validation is by known-answer cross-resistance checks and reproduction
+  of the published simulated figures.
