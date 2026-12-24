@@ -1,0 +1,674 @@
+---
+title: "Sulbactam in pediatric cerebrospinal fluid (Onita 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sulbactam in pediatric cerebrospinal fluid (Onita 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Onita_2026_sulbactam"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Onita_2026_sulbactam"))$description`
+* Article: <https://doi.org/10.1093/jpids/piag017> (open access, J Pediatric
+  Infect Dis Soc 2026;15(4):piag017)
+
+The supplement (Supplementary Tables 1-2, Supplementary Figures 1-4) was used.
+No correction notice was found for this article (EuropePMC, checked
+2026-12-24).
+
+Onita and Ikawa took their own published pediatric two-compartment plasma model
+of sulbactam (Onita 2025, available in this package as `Onita_2025_sulbactam`)
+with every value held constant, attached a CSF compartment whose flow
+(0.021 L/h) and volume (0.092 L) are physiological literature values, and set
+the typical CSF-to-serum partition coefficient (KPCSF) to the median CSF/serum
+concentration ratio of the pooled data (0.058). They then estimated two
+covariate exponents on KPCSF (CSF protein and CSF glucose) and the three CSF
+interindividual variances, in NONMEM 7.5, against 22 serum and 27 CSF
+concentrations from 21 children. The model was used for a 60% T > MIC
+probability-of-target-attainment (PTA) analysis of 0.5-h sulbactam infusions
+for *Acinetobacter baumannii* meningitis.
+
+This is the same structure as `Onita_2025_cefazolin`, by the same group; the
+difference is that here KPCSF carries covariates.
+
+# Population
+
+Nine studies, all published in the Japanese Journal of Antibiotics (1984 and
+1989), reported individual serum and CSF sulbactam concentrations in children
+(Supplementary Table 1). Table 1 of the paper summarises the 21 patients:
+
+* 17 male and 4 female; age 5.1 +/- 4.2 years (0.083-13.5): 5 infants
+  (4 weeks to 11 months), 10 children (1-6 years), 6 older children
+  (7-16 years).
+* Body weight 20.4 +/- 17.7 kg (4-54.9), missing in 8 patients and imputed
+  from the 2000 Japanese Children's Body Size Table.
+* Sulbactam 23.5 +/- 12.4 mg/kg (4.5-50) as a bolus or a 0.5-h or 1-h
+  infusion; 14 single-dose and 7 multiple-dose patients.
+* CSF at diagnosis: white cells 9420.5 +/- 17591.3/mm^3 (0-62000), protein
+  131.8 +/- 203.3 mg/dL (7-750), glucose 43.6 +/- 20.0 mg/dL (2-70). Missing
+  CSF values were imputed to the median of the available data.
+* CSF concentrations 2.8 +/- 5.6 ug/mL (0.025-18.5, n = 27) and serum
+  concentrations 17.3 +/- 13.5 ug/mL (0.11-54, n = 22), sampled 0.25-4.5 h
+  after the dose. The CSF/serum ratio ranged from 0.002 to 0.695.
+
+The plasma layer comes from 122 children in 23 studies (Onita 2025). The same
+information is available programmatically via
+`readModelDb("Onita_2026_sulbactam")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(central)`, `d/dt(peripheral1)` | two-compartment, IV infusion into central | Methods 'Cerebrospinal PK Modeling' display equations; Supplementary Figure 1 |
+| `d/dt(csf) <- qcsf * central / vc - qcsf * csf / vcsf / kp_csf` | n/a | Methods third display equation |
+| `cl = exp(lcl + etalcl) * (WT / 22.45)^0.75 * (AGE / 8)^0.75` | n/a | Supplementary Table 2 row 'CL (L/h) = thetaCL x (BWT/22.45)^0.75 x (AGE/8)^0.75' |
+| `vc = exp(lvc + etalvc) * (WT / 22.45)` | n/a | Supplementary Table 2 row 'Vcentral (L) = thetaVcentral x (BWT/22.45)' |
+| `kp_csf = exp(lkp_csf + etalkp_csf) * (PRO / 48)^e_csf_tpro_kp_csf * (50.5 / GLU)^e_csf_glu_kp_csf` | n/a | Supplementary Table 2 row 'KPCSF = thetaKPCSF x (PRO/48)^thetaPRO x (50.5/GLU)^thetaGLU'; Methods covariate model |
+| `lcl` | log(7.65) L/h, held constant | Supplementary Table 2, thetaCL (footnote a) |
+| `lvc` | log(4.75) L, held constant | Supplementary Table 2, thetaVcentral (footnote a) |
+| `lq` | log(3.03) L/h, held constant | Supplementary Table 2, thetaQ (footnote a) |
+| `lvp` | log(4.88) L, held constant | Supplementary Table 2, thetaVperipheral (footnote a) |
+| `e_wt_cl`, `e_age_cl`, `e_wt_vc` | 0.75, 0.75, 1, held constant | Supplementary Table 2 parameter equations |
+| `lkp_csf` | log(0.058), held constant | Supplementary Table 2, thetaKPCSF (footnote b); Results |
+| `e_csf_tpro_kp_csf` | 0.953 | Supplementary Table 2, thetaPRO (RSE 38.7%) |
+| `e_csf_glu_kp_csf` | 0.659 | Supplementary Table 2, thetaGLU (RSE printed as 0.06%) |
+| `lqcsf` | log(0.021) L/h, held constant | Supplementary Table 2, thetaQCSF (footnote c); Methods |
+| `lvcsf` | log(0.092) L, held constant | Supplementary Table 2, thetaVCSF (footnote c); Methods |
+| `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.229, 0.223, 0.430, 0.504 (variances), held constant | Supplementary Table 2 (footnote a) |
+| `etalkp_csf` | 0.828 (variance) | Supplementary Table 2, etaKPCSF (RSE 50.9%) |
+| `etalqcsf` | 2.036 (variance) | Supplementary Table 2, etaQCSF (RSE 166.3%) |
+| `etalvcsf` | 2.034 (variance) | Supplementary Table 2, etaVCSF (RSE 215.3%) |
+| `propSd`, `propSd_Ccsf` | sqrt(0.0699) = 0.2644, held constant | Supplementary Table 2, epsilon proportional |
+| `WT`, `AGE` | kg, years | Supplementary Table 2 footnote (BWT, AGE) |
+| `CSF_TPRO` | g/L (x 100 = mg/dL) | Supplementary Table 2 footnote: PRO, cerebrospinal protein (mg/dL) |
+| `CSF_GLU` | mmol/L (x 18.016 = mg/dL) | Supplementary Table 2 footnote: GLU, cerebrospinal glucose (mg/dL) |
+
+The eta and epsilon entries are variances (Supplementary Table 2 footnote: eta
+'normally distributed with a mean of zero and variance'). The four plasma-layer
+variances and the epsilon are exactly the Onita 2025 Table S1 estimates, which
+that paper also defines as variances.
+
+# Covariate data from the supplement
+
+Supplementary Figure 3 plots each patient's individual KPCSF against CSF
+protein, CSF white cells, age and CSF glucose. The chart data embedded in the
+supplement give the four covariates per patient; the KPCSF column is identical
+in all four panels, which pairs them. These are the values (after median
+imputation of missing CSF findings: 48 mg/dL protein, 484/mm^3 white cells,
+50.5 mg/dL glucose) that the model was fitted to. The plotted KPCSF values are
+the screening-stage individual estimates and are not used here.
+
+```{r supp-fig3}
+pts <- tibble::tribble(
+  ~pt, ~csf_pro_mgdl, ~csf_wbc, ~age,   ~csf_glu_mgdl,
+  1,   48,            484,      0.833,  50.5,
+  2,   48,            484,      0.417,  50.5,
+  3,   64,            526,      3.25,   57,
+  4,   48,            484,      0.0833, 50.5,
+  5,   141,           6912,     1.75,   21,
+  6,   750,           62000,    11.083, 2,
+  7,   325,           24480,    11.167, 23,
+  8,   418,           32768,    0.083,  11,
+  9,   48,            484,      13.417, 50.5,
+  10,  48,            484,      8.083,  50.5,
+  11,  48,            484,      3.75,   50.5,
+  12,  48,            484,      1.667,  54,
+  13,  66,            1695,     6.417,  62,
+  14,  20,            82,       7.5,    45,
+  15,  13,            42,       4.833,  51,
+  16,  10,            442,      5.667,  56,
+  17,  7,             0,        3.75,   70,
+  18,  10,            88,       3.167,  59,
+  19,  20,            132,      13.5,   50,
+  20,  10,            153,      6.167,  50,
+  21,  75,            2567,     0.916,  50.5
+)
+stopifnot(
+  nrow(pts) == 21,
+  # Table 1 ranges (protein 7-750, glucose 2-70 mg/dL, age 0.083-13.5 years).
+  min(pts$csf_pro_mgdl) == 7, max(pts$csf_pro_mgdl) == 750,
+  min(pts$csf_glu_mgdl) == 2, max(pts$csf_glu_mgdl) == 70,
+  abs(max(pts$age) - 13.5) < 1e-9,
+  # The model's reference values are the cohort medians.
+  median(pts$csf_pro_mgdl) == 48, median(pts$csf_glu_mgdl) == 50.5
+)
+pts <- pts |>
+  mutate(
+    kp_typ = 0.058 * (csf_pro_mgdl / 48)^0.953 * (50.5 / csf_glu_mgdl)^0.659,
+    inflamed = csf_pro_mgdl > 100 & csf_glu_mgdl < 40
+  )
+knitr::kable(
+  pts |>
+    select(pt, age, csf_pro_mgdl, csf_glu_mgdl, kp_typ, inflamed) |>
+    rename(
+      "Patient" = pt, "Age (y)" = age, "CSF protein (mg/dL)" = csf_pro_mgdl,
+      "CSF glucose (mg/dL)" = csf_glu_mgdl, "Typical KPCSF" = kp_typ,
+      "Protein > 100 and glucose < 40" = inflamed
+    ),
+  digits = 3,
+  caption = "Per-patient CSF covariates (Supplementary Figure 3 chart data) and the typical KPCSF they imply."
+)
+```
+
+The medians of the cohort's CSF protein and glucose are exactly the 48 and
+50.5 mg/dL that centre the covariate model. Four patients meet the paper's
+definition of inflammatory CSF (protein > 100 mg/dL and glucose < 40 mg/dL);
+their typical KPCSF ranges from `r signif(min(pts$kp_typ[pts$inflamed]), 2)` to
+`r signif(max(pts$kp_typ[pts$inflamed]), 2)`. The highest values, above 1, are
+from the patient with 750 mg/dL protein and 2 mg/dL glucose, at the edge of the
+data, and imply CSF concentrations above serum at equilibrium. The observed
+CSF/serum ratios (at most 0.695) were measured within 4.5 h of the dose, before
+the CSF compartment reaches equilibrium.
+
+# Virtual cohort and common random numbers
+
+The interindividual random effects are drawn once with base-R random numbers
+and passed to `rxSolve()` as data columns named after the model's etas, with
+`omega = NA`. The same draws are reused for every scenario, so differences
+between regimens are not sampling noise, and the cohort does not depend on the
+rxode2 build.
+
+```{r etas}
+N_SUBJ <- 200L
+set.seed(20261224)
+omega_diag <- c(
+  etalcl = 0.229, etalvc = 0.223, etalq = 0.430, etalvp = 0.504,
+  etalkp_csf = 0.828, etalqcsf = 2.036, etalvcsf = 2.034
+)
+etas <- as.data.frame(lapply(omega_diag, function(v) rnorm(N_SUBJ, 0, sqrt(v))))
+etas$sid <- seq_len(N_SUBJ)
+
+mod <- readModelDb("Onita_2026_sulbactam")
+
+solve_cohort <- function(ev, n_expected, sigma = NA) {
+  out <- rxode2::rxSolve(
+    mod,
+    events = ev, keep = "arm", omega = NA, sigma = sigma,
+    maxsteps = 500000L, returnType = "data.frame"
+  )
+  # A subject that fails to solve comes back NA and would silently drop out
+  # of every percentile and PTA denominator.
+  stopifnot(!anyNA(out$Cc), !anyNA(out$Ccsf), dplyr::n_distinct(out$id) == n_expected)
+  out
+}
+```
+
+Observation rows sit on the `central` ODE state with `dvid = 1`, because the
+model declares two endpoints (`Cc`, `Ccsf`); both concentrations come back on
+every row.
+
+# Replicate Figure 1 (visual predictive check)
+
+Figure 1 is a VPC of the serum and CSF observations, with the simulated median
+and 2.5th-97.5th percentiles. The paper does not give the dose or covariates of
+the VPC simulation. Here the 21 patients' own age, CSF protein and CSF glucose
+(above) are each used for 9 virtual subjects (189 in all). Body weight is not
+in the supplement per patient, so it is set from age with a median
+weight-for-age curve (the same kind of table the paper used for missing
+weights). Every subject receives the Table 1 mean dose, 23.5 mg/kg, as a
+0.5-h infusion, and residual error is added.
+
+```{r fig1, fig.width = 7, fig.height = 3.5}
+# Median weight-for-age (both sexes), kg.
+wfa <- data.frame(
+  age = c(0, 0.083, 0.25, 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14),
+  wt = c(3.3, 4.4, 6.1, 7.7, 9.6, 12.2, 14.3, 16.3, 18.3, 20.5, 22.9, 25.4, 31.2, 39.5, 49)
+)
+wt_for_age <- function(a) stats::approx(wfa$age, wfa$wt, xout = a, rule = 2)$y
+
+N_REP <- 9L
+vpc_subj <- pts |>
+  tidyr::crossing(rep = seq_len(N_REP)) |>
+  mutate(
+    id = row_number(),
+    AGE = age, WT = wt_for_age(age),
+    CSF_TPRO = csf_pro_mgdl / 100, CSF_GLU = csf_glu_mgdl / 18.016
+  ) |>
+  bind_cols(etas[seq_len(nrow(pts) * N_REP), setdiff(names(etas), "sid")])
+vpc_ev <- bind_rows(
+  vpc_subj |>
+    mutate(time = 0, amt = 23.5 * WT, evid = 1L, dur = 0.5, cmt = "central", dvid = NA_integer_),
+  vpc_subj |>
+    tidyr::crossing(time = c(0.05, seq(0.25, 6, by = 0.25))) |>
+    mutate(amt = NA_real_, evid = 0L, dur = NA_real_, cmt = "central", dvid = 1L)
+) |>
+  arrange(id, time, desc(evid)) |>
+  mutate(arm = 1L) |>
+  select(id, time, amt, evid, dur, cmt, dvid, arm, WT, AGE, CSF_TPRO, CSF_GLU, starts_with("eta"))
+vpc_sim <- solve_cohort(vpc_ev, nrow(vpc_subj))
+
+# Proportional residual error (SD 0.2644 in both matrices), drawn with base R
+# so it does not depend on the rxode2 build.
+set.seed(42)
+vpc_sum <- vpc_sim |>
+  mutate(
+    Serum = Cc * (1 + rnorm(n(), 0, 0.2644)),
+    CSF = Ccsf * (1 + rnorm(n(), 0, 0.2644))
+  ) |>
+  select(id, time, Serum, CSF) |>
+  pivot_longer(c(Serum, CSF), names_to = "matrix", values_to = "conc") |>
+  group_by(matrix, time) |>
+  summarise(
+    p50 = median(conc), p025 = quantile(conc, 0.025),
+    p975 = quantile(conc, 0.975), .groups = "drop"
+  ) |>
+  mutate(matrix = factor(matrix, levels = c("Serum", "CSF")))
+
+ggplot(vpc_sum, aes(time)) +
+  geom_line(aes(y = p50)) +
+  geom_line(aes(y = pmax(p025, 1e-3)), linetype = "dashed") +
+  geom_line(aes(y = p975), linetype = "dashed") +
+  scale_y_log10(limits = c(1e-3, 1e3)) +
+  facet_wrap(~matrix) +
+  labs(
+    x = "Time (h)", y = "Sulbactam (ug/mL)",
+    caption = "Replicates Figure 1 of Onita 2026 (23.5 mg/kg, 0.5-h infusion)."
+  ) +
+  theme_bw()
+```
+
+```{r fig1-compare}
+# Medians read from Figure 1 of Onita 2026 (solid lines).
+fig1_ref <- tibble::tribble(
+  ~matrix, ~time, ~paper,
+  "Serum", 1,     22,
+  "Serum", 2,     13,
+  "Serum", 4,     6,
+  "Serum", 6,     3,
+  "CSF",   1,     1.0,
+  "CSF",   2,     0.7,
+  "CSF",   4,     0.45,
+  "CSF",   6,     0.3
+)
+fig1_cmp <- fig1_ref |>
+  left_join(vpc_sum |> mutate(matrix = as.character(matrix)), by = c("matrix", "time")) |>
+  mutate(ratio = p50 / paper)
+# Gross-error guard only: the VPC dose and weights are assumptions (above),
+# but a mis-scaled clearance, volume or KPCSF moves these medians several-fold.
+stopifnot(nrow(fig1_cmp) == 8, all(fig1_cmp$ratio > 0.5 & fig1_cmp$ratio < 2))
+knitr::kable(
+  fig1_cmp |>
+    select(matrix, time, paper, p50, ratio) |>
+    rename(
+      "Matrix" = matrix, "Time (h)" = time, "Figure 1 median (ug/mL)" = paper,
+      "Simulated median (ug/mL)" = p50, "Ratio" = ratio
+    ),
+  digits = 2, caption = "VPC medians: Figure 1 against the simulation."
+)
+```
+
+The simulated serum median falls to
+`r signif(fig1_cmp$p50[fig1_cmp$matrix == "Serum" & fig1_cmp$time == 6], 2)`
+ug/mL at 6 h, against about 3 ug/mL in the figure, and the CSF median is close
+to 1 ug/mL at 1 h in both. Across the eight time points read from the figure the
+simulated medians are `r signif(min(fig1_cmp$ratio), 2)` to
+`r signif(max(fig1_cmp$ratio), 2)` times the published ones, the largest
+difference at 1 h in serum, where the median depends most on the infusion
+duration assumed. The published VPC was run on the observed dosing records
+(single and multiple doses, boluses and 0.5-h and 1-h infusions mixed) and on
+the recorded weights, which the paper does not tabulate per patient, so this
+comparison is a check of level and shape, not an exact replicate. No parameter
+was adjusted.
+
+# Closed-form checks
+
+At steady state under continuous infusion, the CSF equation gives
+`Ccsf = kp_csf * Cc = kp_csf * R / CL` (with `R` the infusion rate), and over a
+steady-state dosing interval the inflow and outflow terms of the CSF
+compartment cancel, so `AUC_csf = kp_csf * AUC_serum` for every subject,
+whatever its CSF flow and volume. Both are checked with the typical-value
+model at the reference covariates and at the most inflamed patient's values.
+
+```{r closed-form}
+typ_cases <- data.frame(
+  id = 1:2, WT = 22.45, AGE = 8,
+  CSF_TPRO = c(0.48, 7.5), CSF_GLU = c(50.5, 2) / 18.016
+)
+typ_ev <- bind_rows(
+  typ_cases |> mutate(time = 0, amt = 1200, evid = 1L, dur = 24, ii = 24, ss = 1L, cmt = "central", dvid = NA_integer_),
+  typ_cases |> mutate(time = 12, amt = NA_real_, evid = 0L, dur = NA_real_, ii = 0, ss = 0L, cmt = "central", dvid = 1L)
+)
+typ <- rxode2::rxSolve(
+  mod,
+  events = typ_ev, omega = NA, sigma = NA, returnType = "data.frame"
+)
+kp_expected <- 0.058 * (c(48, 750) / 48)^0.953 * (50.5 / c(50.5, 2))^0.659
+typ_chk <- data.frame(
+  case = c("Reference (48 mg/dL protein, 50.5 mg/dL glucose)", "Patient 6 (750 mg/dL protein, 2 mg/dL glucose)"),
+  Cc_closed = (1200 / 24) / 7.65, Cc_sim = typ$Cc,
+  Ccsf_closed = kp_expected * (1200 / 24) / 7.65, Ccsf_sim = typ$Ccsf
+)
+stopifnot(
+  all(abs(typ_chk$Cc_sim / typ_chk$Cc_closed - 1) < 1e-4),
+  all(abs(typ_chk$Ccsf_sim / typ_chk$Ccsf_closed - 1) < 1e-4),
+  abs(typ$kp_csf[1] - 0.058) < 1e-12
+)
+knitr::kable(
+  typ_chk |>
+    rename(
+      "Case" = case, "R / CL (mg/L)" = Cc_closed, "Serum, solve (mg/L)" = Cc_sim,
+      "kp_csf x R / CL (mg/L)" = Ccsf_closed, "CSF, solve (mg/L)" = Ccsf_sim
+    ),
+  digits = 3,
+  caption = "Typical-value steady state under a 1200 mg/day continuous infusion (WT 22.45 kg, AGE 8 years)."
+)
+```
+
+# Replicate Figure 2 and Table 2 (probability of target attainment)
+
+The paper simulated 1000 subjects per scenario at steady state for six 0.5-h
+infusion regimens (200-300 mg/kg/day, every 6 or 4 hours), in three age groups,
+with inflammatory (protein > 100 mg/dL and glucose < 40 mg/dL) and
+non-inflammatory (protein < 100 mg/dL and glucose > 40 mg/dL) CSF findings. The
+target is a CSF concentration above the MIC for at least 60% of the time.
+
+The paper gives the definitions but not the covariate values it simulated
+with: neither the CSF protein and glucose of each inflammation setting, nor the
+age and weight of each age group (the Results mention the typical 22.45 kg and
+8 years, which cannot by themselves separate the groups). The values below were
+chosen before running the simulation, from the paper's own data:
+
+* **Non-inflammatory:** the cohort medians, 48 mg/dL protein and 50.5 mg/dL
+  glucose (KPCSF = 0.058), which meet the definition.
+* **Inflammatory:** the medians of the four patients who meet the definition,
+  371.5 mg/dL protein and 16 mg/dL glucose (typical KPCSF about 0.87).
+* **Age groups:** the midpoint ages 0.5, 3.5 and 11.5 years, with weight from
+  the median weight-for-age curve used for Figure 1.
+
+Each subject gets one steady-state dose (`ss = 1`) and is observed over one
+dosing interval; at steady state the fraction of that interval above the MIC
+is the fraction of 24 h.
+
+```{r pta-sim}
+age_groups <- tibble::tibble(
+  group = factor(c("Infants (4 weeks-11 months)", "Children (1-6 years)", "Pediatrics (7-16 years)"),
+    levels = c("Infants (4 weeks-11 months)", "Children (1-6 years)", "Pediatrics (7-16 years)")
+  ),
+  AGE = c(0.5, 3.5, 11.5)
+) |>
+  mutate(WT = wt_for_age(AGE))
+infl <- tibble::tibble(
+  setting = factor(c("Inflammatory", "Non-inflammatory"), levels = c("Inflammatory", "Non-inflammatory")),
+  pro = c(median(pts$csf_pro_mgdl[pts$inflamed]), 48),
+  glu = c(median(pts$csf_glu_mgdl[pts$inflamed]), 50.5)
+)
+stopifnot(infl$pro[1] == 371.5, infl$glu[1] == 16)
+regimens <- tibble::tribble(
+  ~regimen,                       ~mgkg, ~tau,
+  "50 mg/kg q6h (200 mg/kg/day)",   50,    6,
+  "62.5 mg/kg q6h (250 mg/kg/day)", 62.5,  6,
+  "75 mg/kg q6h (300 mg/kg/day)",   75,    6,
+  "33.3 mg/kg q4h (200 mg/kg/day)", 33.3,  4,
+  "41.7 mg/kg q4h (250 mg/kg/day)", 41.7,  4,
+  "50 mg/kg q4h (300 mg/kg/day)",   50,    4
+) |>
+  mutate(regimen = factor(regimen, levels = regimen))
+scen <- tidyr::crossing(age_groups, infl, regimens) |>
+  mutate(arm = row_number())
+
+pta_ev <- bind_rows(lapply(seq_len(nrow(scen)), function(i) {
+  s <- scen[i, ]
+  subj <- etas |>
+    mutate(
+      id = (i - 1L) * N_SUBJ + sid, arm = s$arm, WT = s$WT, AGE = s$AGE,
+      CSF_TPRO = s$pro / 100, CSF_GLU = s$glu / 18.016
+    )
+  bind_rows(
+    subj |> mutate(
+      time = 0, amt = s$mgkg * s$WT, evid = 1L, dur = 0.5, ii = s$tau, ss = 1L,
+      cmt = "central", dvid = NA_integer_
+    ),
+    subj |>
+      tidyr::crossing(time = seq(0, s$tau, by = 0.1)) |>
+      mutate(amt = NA_real_, evid = 0L, dur = NA_real_, ii = 0, ss = 0L, cmt = "central", dvid = 1L)
+  )
+})) |>
+  arrange(id, time, desc(evid)) |>
+  select(-sid)
+pta_sim <- solve_cohort(pta_ev, N_SUBJ * nrow(scen))
+```
+
+```{r pta-fig, fig.width = 7, fig.height = 6}
+mics <- 0.03125 * 2^(0:11)
+ft_mic <- pta_sim |>
+  # Drop the duplicate end-of-interval point so each grid step counts once.
+  left_join(scen |> select(arm, tau), by = "arm") |>
+  filter(time < tau - 1e-9) |>
+  select(arm, id, Ccsf) |>
+  tidyr::crossing(mic = mics) |>
+  group_by(arm, id, mic) |>
+  summarise(ft = mean(Ccsf > mic), .groups = "drop")
+pta <- ft_mic |>
+  group_by(arm, mic) |>
+  summarise(pta = 100 * mean(ft >= 0.6), .groups = "drop") |>
+  left_join(scen, by = "arm")
+
+ggplot(pta |> filter(mic >= 0.25), aes(mic, pta, shape = regimen)) +
+  geom_line() +
+  geom_point() +
+  geom_hline(yintercept = 90, linetype = "dotted") +
+  scale_x_log10(breaks = c(0.25, 1, 4, 16, 64), labels = c(0.25, 1, 4, 16, 64)) +
+  scale_shape_manual(values = c(1, 2, 5, 16, 17, 18)) +
+  facet_grid(setting ~ group) +
+  labs(
+    x = "MIC (ug/mL)", y = "PTA, 60% T > MIC in CSF (%)", shape = NULL,
+    caption = "Replicates Figure 2 of Onita 2026 (200 subjects per scenario)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(shape = guide_legend(ncol = 2))
+```
+
+```{r table2}
+# Table 2 of Onita 2026; '-' (no MIC reaches 90%) is coded 0, and the printed
+# 0.06 and 0.13 are the doubling dilutions 0.0625 and 0.125.
+tab2_paper <- tibble::tribble(
+  ~setting,           ~regimen,                       ~infant, ~child, ~ped,
+  "Inflammatory",     "50 mg/kg q6h (200 mg/kg/day)",   16,      4,      1,
+  "Inflammatory",     "62.5 mg/kg q6h (250 mg/kg/day)", 16,      4,      1,
+  "Inflammatory",     "75 mg/kg q6h (300 mg/kg/day)",   32,      8,      1,
+  "Inflammatory",     "33.3 mg/kg q4h (200 mg/kg/day)", 16,      4,      1,
+  "Inflammatory",     "41.7 mg/kg q4h (250 mg/kg/day)", 16,      4,      2,
+  "Inflammatory",     "50 mg/kg q4h (300 mg/kg/day)",   32,      8,      2,
+  "Non-inflammatory", "50 mg/kg q6h (200 mg/kg/day)",   0.5,     0.0625, 0,
+  "Non-inflammatory", "62.5 mg/kg q6h (250 mg/kg/day)", 1,       0.125,  0,
+  "Non-inflammatory", "75 mg/kg q6h (300 mg/kg/day)",   1,       0.125,  0,
+  "Non-inflammatory", "33.3 mg/kg q4h (200 mg/kg/day)", 0.5,     0.125,  0,
+  "Non-inflammatory", "41.7 mg/kg q4h (250 mg/kg/day)", 1,       0.125,  0,
+  "Non-inflammatory", "50 mg/kg q4h (300 mg/kg/day)",   1,       0.125,  0
+) |>
+  pivot_longer(c(infant, child, ped), names_to = "grp", values_to = "bp_paper") |>
+  mutate(group = levels(age_groups$group)[match(grp, c("infant", "child", "ped"))])
+
+bp_sim <- pta |>
+  group_by(arm, setting, group, regimen) |>
+  summarise(bp_sim = max(c(0, mic[pta >= 90])), .groups = "drop") |>
+  mutate(across(c(setting, group, regimen), as.character))
+tab2 <- tab2_paper |>
+  select(-grp) |>
+  left_join(bp_sim, by = c("setting", "regimen", "group"))
+stopifnot(nrow(tab2) == 36, !anyNA(tab2$bp_sim))
+
+# The paper's qualitative conclusions, which do not depend on the unstated
+# scenario covariates: for every regimen the breakpoint falls with age group
+# and is higher with inflammatory than with non-inflammatory CSF.
+ord <- tab2 |>
+  select(setting, regimen, group, bp_sim) |>
+  pivot_wider(names_from = group, values_from = bp_sim)
+stopifnot(
+  all(ord[[levels(age_groups$group)[1]]] >= ord[[levels(age_groups$group)[2]]]),
+  all(ord[[levels(age_groups$group)[2]]] >= ord[[levels(age_groups$group)[3]]])
+)
+by_setting <- tab2 |>
+  select(setting, regimen, group, bp_sim) |>
+  pivot_wider(names_from = setting, values_from = bp_sim)
+stopifnot(all(by_setting$Inflammatory > by_setting$`Non-inflammatory`))
+
+# Doubling-dilution differences from Table 2 ('-' entries excluded). With the
+# inflammatory scenario taken from the four inflamed patients, every
+# inflammatory breakpoint is within one dilution of Table 2.
+tab2 <- tab2 |>
+  mutate(dil = ifelse(bp_paper > 0, log2(bp_sim / bp_paper), NA_real_))
+dil_infl <- tab2$dil[tab2$setting == "Inflammatory"]
+dil_non <- tab2$dil[tab2$setting == "Non-inflammatory" & !is.na(tab2$dil)]
+stopifnot(all(abs(dil_infl) <= 1), all(dil_non > 0))
+
+knitr::kable(
+  tab2 |>
+    mutate(group = factor(group, levels = levels(age_groups$group))) |>
+    arrange(setting, group) |>
+    select(setting, group, regimen, bp_paper, bp_sim) |>
+    rename(
+      "CSF findings" = setting, "Age group" = group, "Regimen (0.5-h infusion)" = regimen,
+      "Table 2 breakpoint (ug/mL)" = bp_paper, "Simulated breakpoint (ug/mL)" = bp_sim
+    ),
+  digits = 3,
+  caption = "CSF PK/PD breakpoints (highest MIC with at least 90% PTA for 60% T > MIC); 0 means no MIC in the tested range."
+)
+```
+
+The simulation reproduces the paper's conclusions: breakpoints fall with age,
+because clearance rises as `AGE^0.75` on top of `WT^0.75` while doses are
+per kilogram, and inflammatory CSF raises them by several doubling dilutions.
+The age gradient matches Table 2 (a factor of about 16 from infants to the
+oldest group with inflammatory CSF, and about 8 from infants to children with
+non-inflammatory CSF, in both).
+
+With inflammatory CSF, `r sum(dil_infl == 0)` of `r length(dil_infl)`
+simulated breakpoints equal Table 2 and the rest are one dilution higher. With
+non-inflammatory CSF every simulated breakpoint is higher than Table 2, by a
+median of `r median(dil_non)` dilutions (range `r min(dil_non)` to
+`r max(dil_non)`), and the simulated pediatric breakpoints of
+0.03-0.06 ug/mL compare with no breakpoint in the tested range in Table 2. The
+non-inflammatory scenario here uses the cohort medians, where KPCSF is 0.058.
+A shift of one to two dilutions in every age group at once is what a KPCSF two to four
+times lower would give, for example the paper having simulated its
+non-inflammatory setting at a lower protein and higher glucose than the
+cohort medians (20 mg/dL protein and 70 mg/dL glucose would give
+`r signif(0.058 * (20 / 48)^0.953 * (50.5 / 70)^0.659, 2)`). The paper does not
+state the values, so this cannot be confirmed. The scenario values were not
+adjusted to match Table 2.
+
+# PKNCA validation
+
+NCA over one steady-state dosing interval, in serum and CSF, for 50 mg/kg every
+6 hours in each age group with inflammatory CSF. Two identities are checked per
+subject: `AUC_serum,tau = dose / CL` and `AUC_csf,tau = kp_csf * AUC_serum,tau`.
+
+```{r pknca}
+nca_arms <- scen$arm[scen$regimen == "50 mg/kg q6h (200 mg/kg/day)" & scen$setting == "Inflammatory"]
+nca_conc <- pta_sim |>
+  filter(arm %in% nca_arms) |>
+  left_join(scen |> select(arm, group), by = "arm") |>
+  mutate(treatment = as.character(group)) |>
+  select(id, time, treatment, Serum = Cc, CSF = Ccsf) |>
+  pivot_longer(c(Serum, CSF), names_to = "matrix", values_to = "Cc") |>
+  filter(!is.na(Cc))
+nca_dose <- pta_ev |>
+  filter(evid == 1, arm %in% nca_arms) |>
+  left_join(scen |> select(arm, group), by = "arm") |>
+  mutate(treatment = as.character(group)) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + matrix + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = 6, cmax = TRUE, cmin = TRUE, tmax = TRUE, cav = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals, options = list(auc.method = "linear"))
+)
+nca_tab <- as.data.frame(nca_res$result)
+
+indiv <- pta_sim |>
+  filter(arm %in% nca_arms) |>
+  distinct(id, cl, kp_csf)
+auc_chk <- nca_tab |>
+  filter(PPTESTCD == "auclast") |>
+  select(treatment, matrix, id, PPORRES) |>
+  pivot_wider(names_from = matrix, values_from = PPORRES) |>
+  left_join(indiv, by = "id") |>
+  left_join(nca_dose |> select(id, amt), by = "id") |>
+  mutate(rel_serum = Serum / (amt / cl), rel_csf = CSF / Serum / kp_csf)
+# Linear trapezoids on a 0.1 h grid: the serum peak after a 0.5 h infusion
+# carries a small trapezoidal error, so these are tolerances on numerical
+# integration error, not on the model.
+stopifnot(
+  nrow(auc_chk) == length(nca_arms) * N_SUBJ,
+  abs(median(auc_chk$rel_serum) - 1) < 0.01,
+  quantile(abs(auc_chk$rel_serum - 1), 0.9) < 0.02,
+  abs(median(auc_chk$rel_csf) - 1) < 0.01,
+  quantile(abs(auc_chk$rel_csf - 1), 0.9) < 0.03
+)
+
+knitr::kable(
+  nca_tab |>
+    filter(PPTESTCD %in% c("cmax", "cmin", "cav", "auclast")) |>
+    group_by(treatment, matrix, PPTESTCD) |>
+    summarise(median = median(PPORRES), .groups = "drop") |>
+    mutate(PPTESTCD = ncaParamLabel(PPTESTCD)) |>
+    pivot_wider(names_from = PPTESTCD, values_from = median) |>
+    rename("Age group" = treatment, "Matrix" = matrix),
+  digits = 2,
+  caption = "Median steady-state NCA (ug/mL; AUC in h x ug/mL), 50 mg/kg q6h 0.5-h infusion, inflammatory CSF."
+)
+```
+
+# Comparison against published NCA
+
+The paper reports no NCA parameters (no Cmax, AUC or half-life) for serum or
+CSF, so there is no published NCA table to compare against. The quantitative
+comparisons above are the VPC medians of Figure 1 and the PTA breakpoints of
+Table 2.
+
+# Assumptions and deviations
+
+* **Hybrid model, partly a fit.** The plasma layer (Onita 2025), KPCSF's typical
+  value (the median CSF/serum ratio) and the CSF flow and volume are held
+  constant (Supplementary Table 2 footnotes a-c). Only the two KPCSF covariate
+  exponents and the three CSF variances were estimated, from 27 CSF samples in
+  21 patients. The CSF flow and volume variances (about 2.0 each, bootstrap
+  intervals spanning more than three orders of magnitude) are poorly
+  identified and are carried as published.
+* **thetaGLU RSE.** Supplementary Table 2 prints an RSE of 0.06% for thetaGLU
+  next to a bootstrap interval of 0.0421-1.51. The estimate (0.659) is used as
+  printed; the RSE is most likely a misprint and does not affect the model.
+* **Covariate units.** The published covariate model uses mg/dL. The package's
+  covariate columns are SI (`CSF_TPRO` in g/L, `CSF_GLU` in mmol/L); the model
+  converts back inline (`CSF_TPRO * 100`, `CSF_GLU * 18.016`) so the published
+  reference values 48 and 50.5 mg/dL are kept as printed.
+* **CSF covariates are subject-level constants.** The paper used the CSF
+  findings at diagnosis for each patient. Its Discussion points out that
+  inflammation, and hence penetration, falls during treatment; the model can be
+  given time-varying values, but it was not fitted to any.
+* **CSF compartment is a satellite.** The Methods equations do not remove the
+  CSF inflow from `central` or return the CSF outflow to it. They are encoded
+  as printed; the CSF flow (0.021 L/h) is well under 1% of clearance.
+* **Single residual error for both matrices.** Supplementary Table 2 lists one
+  proportional epsilon (variance 0.0699, held at the Onita 2025 value). nlmixr2
+  needs one residual parameter per endpoint, so `propSd` and `propSd_Ccsf`
+  both carry 0.2644.
+* **No covariances.** Supplementary Table 2 lists only diagonal variances, as
+  does the Onita 2025 plasma model.
+* **Scenario covariates for Figures 1-2 and Table 2.** The paper does not state
+  the dose, weights or covariates of its VPC, nor the CSF protein, glucose, age
+  and weight of its PTA scenarios. The values used here, and how they were
+  chosen, are given in each section; Figure 1 weights come from a median
+  weight-for-age curve, not from the Japanese body-size table the paper used for
+  missing weights.
+* **Cohort size.** The paper simulated 1000 subjects per scenario; 200
+  common-random-number subjects are used here.
+* **Total concentration.** The paper does not correct CSF concentrations for
+  protein binding, and neither does this model.

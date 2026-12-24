@@ -9628,6 +9628,8 @@ navbar:
         href: articles/Abouelhassan_2025_sulbactam_durlobactam_crrt.html
       - text: "Sulbactam (Onita 2025)"
         href: articles/Onita_2025_sulbactam.html
+      - text: "Sulbactam (Onita 2026)"
+        href: articles/Onita_2026_sulbactam.html
       - text: "Sulbactam (Setiawan 2023)"
         href: articles/Setiawan_2023_ampicillin_sulbactam.html
       - text: "Sulbactam durlobactam (Cammarata 2024)"
@@ -13819,6 +13821,7 @@ articles:
   - articles/Oniki_2018_BMI_NAFLD
   - articles/Onita_2025_cefazolin
   - articles/Onita_2025_sulbactam
+  - articles/Onita_2026_sulbactam
   - articles/Ooi_2023_bevurogant
   - articles/Ooi_2026_elafibranor
   - articles/Oosten_2016_fentanyl
