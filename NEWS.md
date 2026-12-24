@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hu 2026 BRAF-mutant NSCLC QSP (vemurafenib class I, trametinib class II) ([doi:10.1016/j.isci.2026.117854](https://doi.org/10.1016/j.isci.2026.117854)) -- preclinical mouse cell-derived xenografts.
+- Add Bian 2026 IL-6-knockdown CD19 CAR-T cellular kinetics ([doi:10.3389/fphar.2026.1878984](https://doi.org/10.3389/fphar.2026.1878984)) -- Chinese patients with relapsed or refractory B-cell acute lymphoblastic leukemia.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
