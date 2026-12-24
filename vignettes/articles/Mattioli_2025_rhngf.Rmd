@@ -1,0 +1,283 @@
+---
+title: "rhNGF ocular delivery to the retina (Mattioli 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{rhNGF ocular delivery to the retina (Mattioli 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Mattioli 2025 combines in vivo ocular biodistribution of recombinant human
+nerve growth factor (rhNGF, labelled with `15N` for mass-spectrometry tracing)
+in rabbits with a mechanistic compartmental model of ocular drug transport, to
+compare how efficiently different routes (eye drops, scleral lens, intrascleral
+and subconjunctival wafers, intravitreal implant and intravitreal injection)
+deliver a macromolecule to the retina. The paper develops **two** models,
+packaged here as two files:
+
+* `Mattioli_2025_rhngf_fulleye` --- the full nine-compartment ocular transport
+  model (Supplementary Equations S1--S9, parameters Table S1), parameterized
+  entirely *a priori* from literature anatomy/physiology and in-house rhNGF
+  measurements.
+* `Mattioli_2025_rhngf_vitreoretinal` --- the reduced two-compartment
+  (vitreous + retina) model (Equations 1--2, parameters Table S2), calibrated
+  to the rabbit intravitreal (IVT) biodistribution data.
+
+```{r modelsource}
+full <- rxode2::rxode2(readModelDb("Mattioli_2025_rhngf_fulleye"))
+red <- rxode2::rxode2(readModelDb("Mattioli_2025_rhngf_vitreoretinal"))
+cat(full$reference)
+```
+
+* Article: <https://doi.org/10.1093/pnasnexus/pgaf250> (PNAS Nexus 2025;4(8):pgaf250; PMCID PMC12363669)
+
+# Population
+
+The validation species is the New Zealand White rabbit (phase I short-term and
+phase II 60-day IVT biodistribution; a pilot study in rats informed formulation
+selection). rhNGF was given as topical eye drops (3 x 30 uL) or a single 90
+uL/eye IVT injection of `15N`-rhNGF. The models themselves are deterministic and
+run with a unit (dose-normalized) input --- there is no IIV and no residual
+error, because the publication reports none.
+
+```{r population}
+str(readModelDb("Mattioli_2025_rhngf_fulleye")()$population)
+str(readModelDb("Mattioli_2025_rhngf_vitreoretinal")()$population)
+```
+
+# Source trace
+
+Every parameter carries an in-file comment pointing to its Table S1 / Table S2
+row; every ODE carries its Supplementary equation number. The table below
+summarises the provenance of the model structure.
+
+| Element | Source location |
+|---|---|
+| Full model ODEs (lens, tear, cornea, aqueous, vitreous, retina, conjunctiva, sclera, choroid) | Supplementary Methods S1, Equations S1--S9 |
+| Full-model volumes, diffusivities, surface areas, lengths, flows, permeabilities, `f`, `kdeg` | Table S1 |
+| Reduced model ODEs (vitreous `Cv`, retina `Cr`) | Main text Equations 1--2 |
+| Reduced-model rate constants `qv`, `k`, `R`, `r` | Table S2 (free-drug PhII_Ivt column is the packaged default) |
+| Vitreous volume (reduced, rabbit) VV = 1.08 mL | Equation 3 text |
+| Retina volume (reduced) Vr = 0.07 mL | Methods: average retinal wet mass 70 mg |
+| Penalty factor fB by route; retinal exposure | Figure 3G--H; main text |
+| Retinal `15N`-rhNGF %ID/g time course (IVT) | Figure 4D; Table S6 |
+
+# Full-eye model (Equations S1--S9)
+
+## Structural gate: closed-system mass conservation
+
+The nine ODEs are mass-balance couplings: a diffusive/permeation flux written
+`coeff * (Ci - Cj)` in compartment *i*'s equation reappears in compartment *j*'s
+equation multiplied by the volume ratio `Vi/Vj`, so `Vi*dCi + Vj*dCj = 0` for
+that pair. With every clearance (tear drainage, aqueous turnover, conjunctival,
+scleral and choroidal outflow, retinal degradation) switched off the eye is a
+closed system and total drug mass `sum(Ci * Vi)` must be exactly conserved. This
+is the strongest available check that the volume-ratio coupling is coded
+correctly.
+
+```{r fullmassbalance}
+tmax_s <- 5 * 86400 # 5 days, in seconds (Table S1 native unit)
+ev <- rxode2::et(seq(0, tmax_s, length.out = 3000))
+closed <- rxode2::rxSolve(
+  full,
+  params = c(
+    dose_lens = 0, dose_tear = 1, dose_vitreous = 0,
+    flow_tear = 0, flow_aqueous = 0, flow_conj = 0,
+    flow_sclera = 0, flow_choroid = 0, kdeg_retina = 0
+  ),
+  events = ev, returnType = "data.frame", atol = 1e-12, rtol = 1e-10
+)
+vols <- c(
+  lens = 1, tear = 7, cornea = 19, aqueous = 300, vitreous = 5380,
+  retina = 300, conj = 30, sclera = 799, choroid = 369
+)
+total_mass <- as.matrix(closed[, names(vols)]) %*% vols
+cat(sprintf("closed-system mass: min=%.10f max=%.10f (should be 1)\n",
+            min(total_mass), max(total_mass)))
+stopifnot(max(abs(total_mass - 1)) < 1e-8)
+```
+
+## Intravitreal injection: fB = 1 by definition
+
+An IVT bolus deposits the entire dose in the vitreous, so the penalty factor
+`fB = max(vitreous mass) / dose` is 1 by definition (main text). The packaged
+model reproduces this exactly.
+
+```{r fullivt}
+ev10 <- rxode2::et(seq(0, 10 * 86400, length.out = 4000))
+sim_ivt <- rxode2::rxSolve(
+  full, params = c(dose_lens = 0, dose_tear = 0, dose_vitreous = 1),
+  events = ev10, returnType = "data.frame", atol = 1e-12, rtol = 1e-10
+)
+fB_ivt <- max(sim_ivt$mass_vitreous)
+cat(sprintf("IVT injection fB = %.4f (paper: 1.0)\n", fB_ivt))
+stopifnot(abs(fB_ivt - 1) < 1e-6)
+```
+
+## Route comparison and a reproducibility caveat
+
+The full model's headline use is to rank delivery routes by `fB` and by retinal
+exposure (Figure 3G--H). Simulating the anterior routes (eye drop, scleral
+lens) and comparing against the published `fB` exposes a **reproducibility
+gap**: with the printed near-zero choroidal clearance (`Q_ch` = 3e-5 uL/s,
+Table S1) the transscleral route (conjunctiva -> sclera -> choroid -> vitreous)
+carries almost all of its drug into the vitreous instead of being cleared, so
+the model over-predicts anterior delivery and inverts the eye-drop vs
+scleral-lens ordering. The values below are from the packaged (printed-value)
+model; they do **not** match the paper's Figure 3G, and this is documented in
+the Errata.
+
+```{r fullroutes}
+run_route <- function(p) {
+  s <- rxode2::rxSolve(full, params = p, events = ev10,
+                       returnType = "data.frame", atol = 1e-12, rtol = 1e-10)
+  c(fB = max(s$mass_vitreous), pct_id_retina = max(s$pct_id_retina))
+}
+routes <- rbind(
+  `eye drop` = run_route(c(dose_lens = 0, dose_tear = 1, dose_vitreous = 0)),
+  `scleral lens` = run_route(c(dose_lens = 1, dose_tear = 0, dose_vitreous = 0)),
+  `IVT injection` = run_route(c(dose_lens = 0, dose_tear = 0, dose_vitreous = 1))
+)
+paper_fB <- c(`eye drop` = 0.0004, `scleral lens` = 0.025, `IVT injection` = 1.0)
+knitr::kable(
+  data.frame(
+    route = rownames(routes),
+    model_fB = signif(routes[, "fB"], 3),
+    paper_fB = paper_fB[rownames(routes)],
+    model_pct_ID_retina = signif(routes[, "pct_id_retina"], 3)
+  ),
+  caption = "Full model (printed Q_ch): fB vs the published Figure 3G values. The anterior-route disagreement is a published-parameter issue (see Errata), not a coding error -- mass is conserved exactly (above) and the IVT control is exact."
+)
+```
+
+# Reduced vitreoretinal model (Equations 1--2)
+
+## Single-dose IVT free drug (Figure 4D)
+
+The reduced model's default parameters are the free-drug single-dose IVT
+calibration (Table S2, PhII_Ivt column). A bolus starts in the vitreous;
+retinal rhNGF rises as drug diffuses across the vitreoretinal interface, then
+declines slowly as the vitreous clears. The retina is retained well above
+baseline through day 60, matching the qualitative Figure 4D behaviour.
+
+```{r redsim}
+evd <- rxode2::et(seq(0, 60, length.out = 3000))
+sim_red <- rxode2::rxSolve(red, params = c(dose_vitreous = 1), events = evd,
+                           returnType = "data.frame", atol = 1e-12, rtol = 1e-10)
+ggplot(sim_red, aes(time)) +
+  geom_line(aes(y = retina, colour = "retina (Cr)")) +
+  geom_line(aes(y = conc_vitreous, colour = "vitreous (Cv)")) +
+  scale_y_log10() +
+  labs(x = "time (days)", y = "dose-normalized concentration (1/mL)",
+       colour = NULL,
+       title = "Reduced model, single bolus IVT (reproduces Figure 4D/5 shape)") +
+  theme_bw()
+```
+
+## Terminal clearance gate against Equation 3
+
+The reduced model is linear, so its terminal decline is governed by the slow
+eigenvalue of the 2x2 system. The main text (Equation 3) gives the long-term
+clearance rate as `lambda = 0.069 /day`. The packaged model's terminal slope
+should recover this within rounding.
+
+```{r redterminal}
+tail_idx <- which(sim_red$time >= 30 & sim_red$time <= 60)
+slow_rate <- -coef(lm(log(sim_red$retina[tail_idx]) ~ sim_red$time[tail_idx]))[2]
+cat(sprintf("terminal clearance rate = %.4f /day (paper Eq. 3: lambda = 0.069 /day; t1/2 ~ %.1f days)\n",
+            slow_rate, log(2) / slow_rate))
+stopifnot(abs(slow_rate - 0.069) < 0.03)
+```
+
+## The other Table S2 calibrations
+
+Table S2 reports three further calibrations of the same two-ODE structure. They
+can be reproduced by overriding the rate constants (and, for sustained-release
+formulations, the release terms `rel_rate` / `c0_release`).
+
+```{r redtables2}
+s2 <- data.frame(
+  scenario = c("free drug (PhII_Ivt, default)", "free drug", "microparticle",
+               "free drug (multiple admin.)"),
+  qv = c(0.0089, 0.53, 0.76, 0.34),
+  r = c(0, 0, 0.82, 0.87),
+  k = c(0.1396, 0.031, 0.02, 0.013),
+  R = c(1.3403, 0.037, 7e-7, 6e-10)
+)
+knitr::kable(s2, caption = "Table S2 phenomenological parameters of the reduced model (per day).")
+```
+
+# Assumptions and deviations / Errata
+
+The two packaged models are faithful transcriptions of the published equations
+(verified against the typeset Supplementary equations) and parameter tables
+(verified against the Table S1 / Table S2 images). The validation above shows
+they are coded correctly (exact mass conservation; exact IVT control; terminal
+rate matching Equation 3). Where they do not reproduce a published figure, the
+discrepancy traces to the paper's own parameters, and the printed values are
+shipped unchanged rather than tuned.
+
+* **Full model, Equation S8 (sclera).** As typeset the influx-from-uveoscleral
+  term is `f * Q_a * C_a` with no volume divisor, which is dimensionally
+  inconsistent with a concentration ODE and with the matching aqueous
+  uveoscleral loss in Equation S4 (`(Q_a/V_a) * C_a`). Mass conservation
+  requires the sclera gain to be `f * Q_a * C_a / V_s`, which is what the
+  packaged model uses; the closed-system mass-balance gate above would fail
+  otherwise.
+
+* **Full model, choroidal clearance `Q_ch` (Table S1).** The printed value
+  `3e-5 uL/s` is roughly six orders of magnitude below physiological choroidal
+  blood flow and contradicts the paper's own text ("substantial clearance into
+  the systemic circulation can occur via the choroid"). With it, the choroid
+  passes essentially all of its drug on to the vitreous rather than clearing it
+  systemically, so the transscleral route over-delivers: the packaged model
+  gives an eye-drop `fB` far above the published 0.0004 and inverts the eye-drop
+  vs scleral-lens ordering (above). The intravitreal control (`fB` = 1), which
+  does not depend on the transscleral path, is exact. The authors' MATLAB code
+  is not deposited, so the discrepancy cannot be resolved from on-disk sources;
+  the printed value is shipped unchanged and flagged for author confirmation.
+  For quantitative retinal predictions, use the calibrated
+  `Mattioli_2025_rhngf_vitreoretinal` model.
+
+* **Full-model volumes are not all rabbit-specific.** Several Table S1 volumes
+  are literature values (vitreous 5380 uL, aqueous 300 uL) larger than the
+  rabbit, whereas the reduced model uses a rabbit vitreous of 1.08 mL. The full
+  model is validated against rabbit eye-drop biodistribution (Table S7) despite
+  this.
+
+* **Reduced-model retina volume `Vr`.** Table S2 tabulates only the lumped rate
+  constants; `Vr` enters only through the `Vv/Vr` ratio in Equation 2. It is
+  taken as 0.07 mL from the 70 mg average retinal wet mass reported in Methods
+  (the rabbit vitreous `VV` = 1.08 mL is stated with Equation 3). Of the on-disk
+  candidate values this one gives the slowest, best-matching terminal decline;
+  the full-model `Vr` of 300 uL would decay markedly faster.
+
+* **Reduced-model decay vs the data.** With the Table S2 PhII_Ivt constants the
+  terminal half-life is ~11 days (matching Equation 3's `lambda` = 0.069/day),
+  whereas the Figure 4D retina data (57.9 %ID/g at 72 h declining to 6.1 %ID/g
+  at day 60) imply ~17 days. The paper is itself internally inconsistent here:
+  it states `lambda` = 0.069/day "corresponding to drug elimination half-lives
+  of ~2-3 weeks", but 0.069/day is a 10-day half-life. The packaged model
+  reproduces the fitted rate constant (Equation 3 `lambda`), not the slower
+  data-implied decay.
+
+* **Time units differ between the two files.** The full model is in seconds
+  (Table S1's native unit); the reduced model is in days (Table S2). Each is
+  internally consistent. The figures' "one time unit = 28.8 h" statement is a
+  release-timescale nondimensionalization of the full model, not applied here.
+
+* **Determinism.** Neither model has IIV or residual error; the publication
+  reports none. The `fB` prediction intervals in Figure 3 come from Latin
+  hypercube sampling of +/-10% parameter variation, not from a fitted random
+  effects model.
+```

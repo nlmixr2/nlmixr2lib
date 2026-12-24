@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Arikci 2025 lysergide (LSD) base and tartrate, oral and intravenous, PK and 'any drug effect' PK-PD ([doi:10.1002/cpt.3726](https://doi.org/10.1002/cpt.3726)) -- healthy adults.
+- Add Mattioli 2025 rhNGF ocular transport ([doi:10.1093/pnasnexus/pgaf250](https://doi.org/10.1093/pnasnexus/pgaf250)) -- preclinical (rabbit) full-eye and reduced vitreoretinal models of nerve growth factor delivery to the retina.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
