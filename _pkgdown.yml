@@ -2080,6 +2080,10 @@ navbar:
         href: articles/Hughes_2023_chemotherapy_gcsf_anc.html
       - text: "ChikusetsusaponinIVa rat (Shuai 2026)"
         href: articles/Shuai_2026_chikusetsusaponinIVa_rat.html
+      - text: "Chloroform 1cmt (Gordon 1998)"
+        href: articles/Gordon_1998_chloroform.html
+      - text: "Chloroform 2cmt (Gordon 1998)"
+        href: articles/Gordon_1998_chloroform.html
       - text: "ChlorogenicAcid rat (Chen 2024)"
         href: articles/Chen_2024_guhongInjection.html
       - text: "Chloroprene mouse pbpk (Campbell 2023)"
@@ -12549,6 +12553,7 @@ articles:
   - articles/Gong_2025_talquetamab
   - articles/GonzalezSales_2015_testosterone
   - articles/GonzalezSales_2024_imetelstat
+  - articles/Gordon_1998_chloroform
   - articles/Goryanin_2026_semaglutide_aging_qsp
   - articles/Gosselin_2015_motesanib
   - articles/Goteti_2024_SLE_mbma

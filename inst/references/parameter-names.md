@@ -275,6 +275,22 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Silvola_2025_gabapentin_mpr.R` (founding example; ratio 7.828 back-solved from Table 2 KA 0.43 h-1, CL/F 15.6 L/h, V2/F 284 L), `Silvola_2025_gabapentin_milkcmt.R` (ratio 9.904), `Thakre_2026_glecaprevir.R` (ratio 3.65, printed directly as the 'Absorption factor' in Thakre 2026 Table 2), `Thakre_2026_pibrentasvir.R` (ratio 2.47, Table 3).
 - **Notes:** Not an alias of `lka`. With between-subject variability on `cl` and `vc`, the individual ka inherits each subject's kel, so the simulated absorption-phase spread differs from a free `lka` with the same typical value even though the typical-value profile is identical. When a source reports only the derived ka, back-solve the ratio as `ka / (cl / vc)` at the typical values and say so in the source-trace comment. Named `karatio` rather than `kakel` so that the name states the quantity is dimensionless without relying on concatenation to mean a quotient (maintainers' ruling 2026-09-11).
 
+### lfwb (**canonical log-transformed water-to-breath equilibrium partition constant**)
+- **Type:** log-transformed-pk
+- **Role:** Log of the unitless constant f' relating the equilibrium exhaled-breath concentration of a volatile chemical to its concentration in the external exposure medium (water), with both concentrations in the same volume units; the breath concentration approaches this water-driven asymptote during a dermal-bath exposure. Because the breath assay is reported in ng/L while the water covariate `WATER_CHLOROFORM` is in ng/mL, the model applies `Css = fwb * WATER_CHLOROFORM * 1000` (ng/mL -> ng/L). The bare counterpart inside `model` is `fwb`.
+- **Source aliases:**
+  - `f'` -- Gordon 1998 Table 3 ("constant relating equilibrium concentration in breath to concentration in water").
+- **Example models:** `Gordon_1998_chloroform_1cmt.R` (founding example; f' = 0.54e-3, dermal chloroform bath exposure observed via exhaled breath).
+- **Notes:** Role-analogous to the medium-pair ratio coefficients `bpr` (blood:plasma) and `cmpr` (milk:plasma), but for a breath:water pair and for an external exposure medium rather than a body fluid. The value is very small because a gas-phase breath concentration (ng/L) is compared with a liquid water concentration (ng/mL) and it folds in the dermal absorbed fraction, skin blood flow and ventilation; it is an empirical transfer constant, not a thermodynamic partition. Operator-ratified 2026-12-24 (PMC1532999).
+
+### lkup (**canonical log-transformed dermal-uptake rate constant**)
+- **Type:** log-transformed-pk
+- **Role:** First-order rate constant (1 / time) at which an exhaled-breath concentration approaches its exposure-driven equilibrium during a continuous dermal exposure, i.e. the reciprocal of the uptake-phase residence time `kup = 1/tau_uptake`. The bare counterpart inside `model` is `kup`.
+- **Source aliases:**
+  - `1/tau_uptake` -- Gordon 1998 Table 3 (one-compartment uptake residence time tau_uptake).
+- **Example models:** `Gordon_1998_chloroform_1cmt.R` (founding example; tau_uptake = 8.2 min, so kup = 0.122 1/min).
+- **Notes:** Distinct from `lka`: `lka` is absorption of an administered dose from a `depot`; `lkup` is the approach-to-asymptote rate of a breath concentration under a maintained external exposure, paired with an equilibrium target `Css = fwb * WATER_CHLOROFORM` rather than with a dosed compartment. A paper fitting the uptake and decay phases with separate effective residence times (Gordon 1998: tau_uptake 8.2 min vs tau_decay 7.7 min) uses `lkup` for the uptake phase and the canonical `lkel` for the decay phase. Operator-ratified 2026-12-24 (PMC1532999).
+
 ### lcl (**canonical log-transformed total clearance**)
 - **Type:** log-transformed-pk
 - **Role:** Apparent total drug clearance from the central compartment (volume / time).
@@ -1378,6 +1394,22 @@ The bare counterparts of the log-transformed parameters above. Used when the sou
   - `THETA(1)` labelled `;KA` -- Silvola 2025 Data S1 / S2.
 - **Example models:** `Silvola_2025_gabapentin_mpr.R` (founding example), `Silvola_2025_gabapentin_milkcmt.R`.
 - **Notes:** See `lkaratio` above for why this is not an alias of `ka`.
+
+### fwb (**canonical bare water-to-breath equilibrium partition constant**)
+- **Type:** bare-pk
+- **Role:** Bare counterpart of `lfwb`. Unitless constant relating equilibrium breath concentration to exposure-medium (water) concentration, `fwb <- exp(lfwb + etalfwb)` and `Css <- fwb * WATER_CHLOROFORM`.
+- **Source aliases:**
+  - `f'` -- Gordon 1998 Table 3.
+- **Example models:** `Gordon_1998_chloroform_1cmt.R`.
+- **Notes:** See `lfwb` above.
+
+### kup (**canonical bare dermal-uptake rate constant**)
+- **Type:** bare-pk
+- **Role:** Bare counterpart of `lkup`. First-order approach-to-equilibrium rate of a breath concentration under a maintained dermal exposure, `kup <- exp(lkup + etalkup)` (1 / time).
+- **Source aliases:**
+  - `1/tau_uptake` -- Gordon 1998 Table 3.
+- **Example models:** `Gordon_1998_chloroform_1cmt.R`.
+- **Notes:** See `lkup` above; distinct from `ka` (dosed-depot absorption).
 
 ### cl (**canonical bare total clearance**)
 - **Type:** bare-pk
