@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cortes 2025 BI-1607 ([doi:10.1158/1078-0432.CCR-25-1348](https://doi.org/10.1158/1078-0432.CCR-25-1348)) -- adults with HER2-positive advanced solid tumors.
+- Add Alexandre 2025 delafloxacin and ciprofloxacin pH-dependent bacterial killing PK/PD ([doi:10.1128/spectrum.02338-25](https://doi.org/10.1128/spectrum.02338-25)) -- in vitro *Escherichia coli* ATCC 25922, EC02 (*gyrA*-S83L) and EC11 (*qnrB1*) at pH 7.3 and pH 5.0, coupled to literature-adapted human IV pharmacokinetics.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
