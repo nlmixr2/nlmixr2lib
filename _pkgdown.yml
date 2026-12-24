@@ -10850,6 +10850,8 @@ navbar:
         href: articles/Chung_2026_vancomycin.html
       - text: "Vancomycin (Ding 2026)"
         href: articles/Ding_2026_vancomycin.html
+      - text: "Vancomycin (Donadello 2014)"
+        href: articles/Donadello_2014_vancomycin.html
       - text: "Vancomycin (Dorajoo 2019)"
         href: articles/Dorajoo_2019_vancomycin.html
       - text: "Vancomycin (Downes 2020)"
@@ -12271,6 +12273,7 @@ articles:
   - articles/DoldanMartelli_2013_EGF_IFN_chimera
   - articles/Dolder_2017_lysergide
   - articles/DominguezMore_2024_rutin_physalis
+  - articles/Donadello_2014_vancomycin
   - articles/Dong_2014_mycophenolic_acid
   - articles/Dong_2015_snx2112_nanocrystals
   - articles/Dong_2016_hydroxyurea
