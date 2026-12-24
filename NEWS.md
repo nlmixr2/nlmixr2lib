@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Song 2026 L-citrulline / L-arginine joint PK ([doi:10.3389/fphar.2026.1889835](https://doi.org/10.3389/fphar.2026.1889835)) -- Sprague-Dawley rats dosed intravenously and orally with either amino acid.
+- Add Balaguer-Lluna 2026 inavolisib CNS distribution ([doi:10.1007/s00280-026-04950-5](https://doi.org/10.1007/s00280-026-04950-5)) -- preclinical athymic nude mice (plasma, brain and CSF).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

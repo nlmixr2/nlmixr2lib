@@ -1,0 +1,343 @@
+---
+title: "Inavolisib CNS distribution in mice (Balaguer-Lluna 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Inavolisib CNS distribution in mice (Balaguer-Lluna 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("BalaguerLluna_2026_inavolisib_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("BalaguerLluna_2026_inavolisib_mouse"))$description`
+* Article: <https://doi.org/10.1007/s00280-026-04950-5> (open access, PMC13585860)
+
+Balaguer-Lluna 2026 built two preclinical CNS-distribution population-PK models
+(inavolisib and ipatasertib) in athymic nude mice, to ask whether the PI3K
+inhibitor inavolisib and the AKT inhibitor ipatasertib reach therapeutic
+concentrations in brain and cerebrospinal fluid (CSF) in pediatric-type diffuse
+high-grade glioma. **Only the inavolisib model is packaged here**; the
+ipatasertib model is deferred (see *Assumptions and deviations* below).
+
+The model was fitted in Monolix 2024R1 (SAEM); the structure is the Mlxtran code
+of Supplementary Material S1 and the final estimates are Supplementary Table S4.
+
+# Population
+
+Thirty female athymic nude mice received a single 50 mg/kg oral dose of
+inavolisib by gavage. Mice were randomised into time-point cohorts (three mice
+per time) and plasma, brain and CSF were sampled at 0.25, 0.5, 1, 2, 6, 12, 18
+and 24 h after dosing (Methods, *CNS drug distribution and PK modeling in mice*).
+Bioavailability was not estimated, so clearances and volumes are apparent
+(`/F`). There is no body-weight covariate: the animals were a homogeneous
+age/sex/vendor batch over a narrow weight range.
+
+```{r population}
+str(rxode2::rxode(readModelDb("BalaguerLluna_2026_inavolisib_mouse"))$population)
+```
+
+# Model structure
+
+Plasma disposition (Supplementary Material S1) is a two-compartment model with
+first-order absorption from a `depot`, plus an enterohepatic recirculation loop
+that produces the observed secondary plasma peak near 18 h: drug leaves
+`central` into a `gallbladder` store at `kbile`, the gallbladder empties into the
+`gut` at `kempt` **only during a fixed 4 h window opening at `Tfirst`**, and the
+`gut` returns drug to `central` at `ka`. `brain` and `csf` are one-way receiver
+compartments driven by the central *amount* (`k_central_brain`, `k_central_csf`)
+with first-order loss to a sink (`keff_brain = CLbrain/Vbrain`,
+`keff_csf = CLCSF/VCSF`); they do not deplete `central` (a perfusion-limited
+tracer approximation, matching the Mlxtran, where the brain/CSF uptake terms do
+not appear in the central mass balance).
+
+$$
+\begin{aligned}
+\frac{dA_\text{central}}{dt} &= k_a A_\text{depot} + k_a A_\text{gut}
+  - k_\text{el}A_\text{central} - k_{12}A_\text{central} + k_{21}A_\text{peripheral1}
+  - k_\text{bile}A_\text{central} \\
+\frac{dA_\text{gallbladder}}{dt} &= k_\text{bile}A_\text{central}
+  - k_\text{empt}\, \mathbb{1}[T_\text{first} < t < T_\text{first}+4]\, A_\text{gallbladder} \\
+\frac{dA_\text{gut}}{dt} &= k_\text{empt}\, \mathbb{1}[\cdots]\, A_\text{gallbladder} - k_a A_\text{gut} \\
+\frac{dA_\text{brain}}{dt} &= k_\text{central,brain} A_\text{central} - k_\text{eff,brain} A_\text{brain} \\
+\frac{dA_\text{csf}}{dt} &= k_\text{central,csf} A_\text{central} - k_\text{eff,csf} A_\text{csf}
+\end{aligned}
+$$
+
+with $k_\text{el}=\text{CL}/V_c$, $k_{12}=Q/V_c$, $k_{21}=Q/V_p$, plasma
+$C_c=A_\text{central}/V_c$, brain $C_\text{brain}=A_\text{brain}/V_\text{brain}$
+and $C_\text{csf}=A_\text{csf}/V_\text{CSF}$.
+
+## Source trace
+
+```{r source-trace, echo = FALSE}
+tribble(
+  ~Parameter, ~Value, ~Source,
+  "ka (fixed)", "2.31 1/h", "Suppl. Table S4",
+  "CL/F", "49.8 mL/h (RSE 15.4%)", "Suppl. Table S4",
+  "Q/F (fixed)", "125.6 mL/h", "Suppl. Table S4",
+  "Vc/F (fixed)", "82.8 mL", "Suppl. Table S4",
+  "Vp/F (fixed)", "679.3 mL", "Suppl. Table S4",
+  "kbile", "0.3 1/h (RSE 8.7%)", "Suppl. Table S4",
+  "kemptying", "10.1 1/h (RSE 16.2%)", "Suppl. Table S4",
+  "Tfirst", "18.1 h (RSE 11.1%)", "Suppl. Table S4",
+  "emptying-window duration (fixed)", "4 h", "Suppl. Material S1 (duration = 4)",
+  "kpb (plasma->brain)", "0.01 1/h (RSE 35.1%)", "Suppl. Table S4",
+  "CLbrain / Vbrain", "12.0 / 3.2 -> keff_brain 3.75 1/h", "Suppl. Table S4",
+  "kpCSF (plasma->CSF)", "0.0055 1/h (reinterpreted; printed 2)", "Suppl. Table S4 + Errata",
+  "CLCSF / VCSF", "9.1 / 0.036 -> keff_csf 252.8 1/h", "Suppl. Table S4",
+  "IIV CL / Tfirst / CLbrain / CLCSF", "35.8 / 22.9 / 45.1 / 51.6 %CV", "Suppl. Table S4",
+  "RUV plasma / brain / CSF", "0.36 ng/mL / 24.0% / 11.7 ng/mL", "Suppl. Table S4"
+) |>
+  knitr::kable(caption = "Source trace for the inavolisib model parameters.")
+```
+
+# Dose and assumed body weight
+
+The paper does not report the body weight used to convert the 50 mg/kg dose into
+an administered amount; the apparent volumes/clearances are in mL and mL/h and
+plasma/CSF concentrations in ng/mL, so the dose must enter in ng. A nominal
+20 g body weight (typical of a young female athymic nude mouse) is used, giving
+a 1.0e6 ng (= 1 mg) oral dose. Every **dose-independent** quantity -- the two
+tissue-to-plasma AUC ratios, the CSF-to-brain ratio, the times of the peaks and
+the shape of the profiles -- is unaffected by this choice; only the absolute
+concentrations scale with it.
+
+```{r dose}
+bw_kg <- 0.020
+dose_ng <- 50e6 * bw_kg # 50 mg/kg = 50e6 ng/kg
+dose_ng
+```
+
+# Simulation
+
+The published Cmax/Tmax/AUC summaries were derived from Simulx simulations of the
+individual (empirical-Bayes) profiles. The typical-value profile (residual error
+and between-animal variability removed) is the natural reproduction target for
+the structural model.
+
+```{r simulate}
+mod <- readModelDb("BalaguerLluna_2026_inavolisib_mouse")
+ui <- rxode2::rxode(mod)
+typical <- rxode2::zeroRe(ui)
+
+# Observation rows sit on the `central` ODE state with dvid = 1; every row
+# returns all three concentrations (Cc, Cbrain, Ccsf). A fine grid around the
+# 18.1 h emptying window keeps the discontinuous gallbladder release resolved.
+obs_times <- sort(unique(c(seq(0, 24, by = 0.02), seq(17.9, 22.2, by = 0.01))))
+ev <- bind_rows(
+  tibble(time = 0, amt = dose_ng, evid = 1L, cmt = "depot", dvid = NA_integer_),
+  tibble(time = obs_times, amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+)
+sim <- rxode2::rxSolve(typical, ev, returnType = "data.frame") |>
+  dplyr::select(time, Cc, Cbrain, Ccsf)
+```
+
+# Replicate published figures
+
+## Figure 4B -- plasma, brain and CSF concentration-time profiles
+
+```{r figure-4b, fig.width = 7, fig.height = 5}
+matrix_labels <- c(Cc = "Plasma", Cbrain = "Brain", Ccsf = "CSF")
+sim |>
+  pivot_longer(c(Cc, Cbrain, Ccsf), names_to = "matrix", values_to = "conc") |>
+  filter(time > 0) |>
+  mutate(matrix = factor(matrix_labels[matrix], levels = matrix_labels)) |>
+  ggplot(aes(time, conc, colour = matrix)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  scale_colour_manual(values = c(Plasma = "navy", Brain = "forestgreen", CSF = "darkorange")) +
+  labs(
+    x = "Time (h)", y = "Inavolisib concentration (ng/mL or ng/g)", colour = NULL,
+    caption = paste(
+      "Replicates Figure 4B of Balaguer-Lluna 2026: plasma above brain above",
+      "CSF, with the enterohepatic secondary plasma peak near 18 h."
+    )
+  ) +
+  theme_bw()
+```
+
+The plasma profile shows the rapid first peak and the enterohepatic secondary
+peak near 18 h (parameter `Tfirst`); brain lies below plasma and CSF below brain,
+reproducing the ordering of Figure 4B.
+
+## Figure 4D -- brain-to-plasma and CSF-to-plasma AUC ratios
+
+```{r figure-4d}
+trap <- function(t, c) sum(diff(t) * (head(c, -1) + tail(c, -1)) / 2)
+auc_cc <- trap(sim$time, sim$Cc)
+auc_brain <- trap(sim$time, sim$Cbrain)
+auc_csf <- trap(sim$time, sim$Ccsf)
+
+ratios <- tibble(
+  Ratio = c("Brain / plasma", "CSF / plasma", "CSF / brain"),
+  Simulated = c(auc_brain / auc_cc, auc_csf / auc_cc, auc_csf / auc_brain),
+  `Paper (GM)` = c(0.07, 0.05, 0.66)
+)
+ratios |>
+  mutate(across(c(Simulated, `Paper (GM)`), ~ round(.x, 3))) |>
+  knitr::kable(caption = "AUC(0-24 h) ratios vs Balaguer-Lluna 2026 Figure 4D / text.")
+```
+
+The two tissue-to-plasma AUC ratios reproduce the paper's headline CNS-penetration
+numbers (brain/plasma 0.07, CSF/plasma 0.05). The CSF/brain ratio (~0.73) is
+within the reported geometric CV (24%) of the paper's 0.66; the three reported
+geometric-mean ratios are not perfectly mutually consistent at the typical value
+(0.05/0.07 = 0.71 against the reported 0.66), reflecting that each is a separate
+geometric mean of individual ratios.
+
+# PKNCA validation (plasma)
+
+```{r pknca}
+nca_in <- sim |>
+  transmute(id = 1L, time, conc = Cc) |>
+  filter(!is.na(conc))
+
+o_conc <- PKNCA::PKNCAconc(nca_in, conc ~ time | id)
+o_dose <- PKNCA::PKNCAdose(
+  tibble(id = 1L, time = 0, dose = dose_ng),
+  dose ~ time | id
+)
+o_data <- PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(
+    start = 0, end = 24,
+    cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE
+  )
+)
+res <- suppressMessages(PKNCA::pk.nca(o_data))
+nca <- as.data.frame(res$result)[, c("PPTESTCD", "PPORRES")]
+nca$PPORRES <- signif(nca$PPORRES, 4)
+knitr::kable(nca, caption = "Plasma NCA from the simulated typical-value profile.")
+```
+
+## Comparison against the published plasma summary
+
+```{r nca-compare}
+cmax_sim <- max(sim$Cc)
+tmax_sim <- sim$time[which.max(sim$Cc)]
+sub <- sim[sim$time > 10, ]
+tibble(
+  `NCA parameter` = c("Cmax (ng/mL)", "Tmax (h)", "Secondary-peak time (h)"),
+  Simulated = c(round(cmax_sim), round(tmax_sim, 2), round(sub$time[which.max(sub$Cc)], 1)),
+  `Paper` = c("4441 (GM)", "0.5 (0.4-0.6)", "~18")
+) |>
+  knitr::kable(caption = "Simulated plasma summary vs Balaguer-Lluna 2026.")
+```
+
+At the nominal 20 g body weight the simulated plasma Cmax matches the reported
+geometric-mean 4441 ng/mL to within a few percent, Tmax falls in the reported
+0.4-0.6 h window, and the enterohepatic secondary peak lands near 18 h.
+
+# Virtual cohort
+
+A 100-mouse cohort with the published between-animal variability (IIV on CL,
+Tfirst, CLbrain and CLCSF) illustrates the spread of profiles.
+
+```{r vpc, fig.width = 7, fig.height = 5}
+set.seed(20261224)
+n_sub <- 100
+cohort <- bind_rows(lapply(seq_len(n_sub), function(i) {
+  bind_rows(
+    tibble(time = 0, amt = dose_ng, evid = 1L, cmt = "depot", dvid = NA_integer_),
+    tibble(time = seq(0, 24, by = 0.25), amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+  ) |> mutate(id = i)
+}))
+sim_c <- rxode2::rxSolve(ui, cohort, returnType = "data.frame")
+
+sim_c |>
+  filter(time > 0) |>
+  group_by(time) |>
+  summarise(
+    lo = quantile(Cc, 0.05), md = median(Cc), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "navy", alpha = 0.2) +
+  geom_line(aes(y = md), colour = "navy", linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Plasma inavolisib (ng/mL)",
+    caption = "Simulated plasma median and 5th-95th percentile band (n = 100)."
+  ) +
+  theme_bw()
+```
+
+# Numeric checks
+
+```{r checks}
+stopifnot(
+  # Plasma Cmax near the reported GM at the nominal body weight.
+  abs(cmax_sim - 4441) / 4441 < 0.20,
+  # Early plasma peak and the enterohepatic secondary peak.
+  tmax_sim < 1,
+  sub$time[which.max(sub$Cc)] > 17 && sub$time[which.max(sub$Cc)] < 20,
+  # Brain peak timing (paper 0.7 h, range 0.6-1.1).
+  sim$time[which.max(sim$Cbrain)] > 0.5 && sim$time[which.max(sim$Cbrain)] < 1.2,
+  # Dose-independent CNS-penetration ratios (paper 0.07, 0.05, 0.66).
+  abs(auc_brain / auc_cc - 0.07) / 0.07 < 0.15,
+  abs(auc_csf / auc_cc - 0.05) / 0.05 < 0.10,
+  auc_csf / auc_brain > 0.6 && auc_csf / auc_brain < 0.8
+)
+```
+
+# Assumptions and deviations
+
+* **CSF plasma-to-CSF transfer rate reinterpreted.** Supplementary Table S4
+  prints `kpCSF = 2 1/h (fixed)`. With the tabulated `CLCSF = 9.1 mL/h`,
+  `VCSF = 0.036 mL` and `Vc = 82.8 mL`, that value gives a steady-state
+  CSF/plasma AUC ratio of `kpCSF * Vc / CLCSF = 2 * 82.8 / 9.1 = 18.2` and a CSF
+  Cmax near 100,000 ng/mL -- about 360x higher than the paper's own reported
+  CSF/plasma AUC ratio 0.05, CSF/brain 0.66 and CSF Cmax 191 ng/mL (Figure 4B
+  shows CSF below plasma). The brain leg, which has the identical structure,
+  reproduces the paper exactly with its tabulated parameters, so exactly one of
+  `{kpCSF, CLCSF}` is a transcription error. The model encodes the reinterpreted
+  `kpCSF = 0.0055 1/h` (`= 0.05 * CLCSF / Vc`), which reproduces the reported
+  CSF/plasma AUC ratio 0.05 and lands beside the brain leg's `kpb = 0.01 1/h`;
+  the rejected literal `kpCSF = 2` would over-predict CSF ~360x, and the
+  alternative fix (holding `kpCSF = 2`, setting `CLCSF ~ 3300 mL/h`) is a far
+  larger edit to a non-fixed estimate. The correct value can only be confirmed
+  by the authors; an author query has been recorded. (Operator ruling,
+  2026-12-24.)
+* **Ipatasertib model deferred.** The paper's second model (ipatasertib,
+  Supplementary Material S2 and Table S6) is not packaged. Its tabulated
+  transit-absorption parameters (`Ktr = 0.04 1/h`, `MTT = 4.51 h`) give a
+  Monolix/Savic transit shape `n = Ktr*MTT - 1 = -0.82`, which is singular at the
+  dose time and does not solve for the typical individual; and `MTT = 4.51 h`
+  forces a plasma Tmax of ~5-6 h for any self-consistent `Ktr`, against the
+  reported geometric-mean Tmax of 1.9 h. No reading of the tabulated values both
+  solves and reproduces the paper's absorption, so the ipatasertib absorption
+  parameterisation is not recoverable from the sources; an author query has been
+  recorded and the model will be added once the authors reply. (Operator ruling,
+  2026-12-24.)
+* **Brain / CSF elimination encoded as a lumped rate.** The paper parameterises
+  brain and CSF elimination as a clearance and a volume (`CLbrain`/`Vbrain`,
+  `CLCSF`/`VCSF`) and computes `kb0 = CLbrain/Vbrain`, `kcsf0 = CLCSF/VCSF`. The
+  model carries these as the registered lumped elimination rates `keff_brain` and
+  `keff_csf` (the ratio values 3.75 and 252.8 1/h), with the between-animal
+  variability placed on the rate (equal to the reported IIV on the clearance,
+  since the volumes carry no IIV), and keeps `v_brain`/`vcsf` for the
+  concentration conversions. The brain and CSF compartments are one-way receivers
+  that do not deplete the central compartment, as in the Mlxtran source.
+* **Residual error on plasma.** The plasma residual is encoded as the tabulated
+  additive `0.36 ng/mL`. This is very small relative to the ~4000 ng/mL plasma
+  peak and the 1 ng/mL assay LLOQ, which suggests the original Monolix fit may
+  have used a log-scale (effectively proportional) error; the value and its
+  `ng/mL` label are taken from Table S4 at face value. The residual error does
+  not affect the typical-value reproduction checks above.
+* **Body weight.** Not reported; a nominal 20 g (young female athymic nude
+  mouse) is used for the dose. Dose-independent quantities are unaffected; the
+  absolute concentrations scale linearly with the assumed weight.
+* **Brain assay units.** Brain is measured in ng/g and treated as ng/mL using
+  the paper's assumed brain-tissue density of 1 g/mL.
+```
