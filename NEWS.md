@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Guenther 2025 gadoquatrane, Dy-butrol and Tb-DOTA ([doi:10.1097/RLI.0000000000001211](https://doi.org/10.1097/RLI.0000000000001211)) -- three-compartment IV PK of macrocyclic gadolinium-based MRI contrast agents in female cynomolgus monkeys.
+- Add Jiang 2025 clozapine ([doi:10.2147/DDDT.S547878](https://doi.org/10.2147/DDDT.S547878)) -- Chinese patients with depression, with and without concomitant fluvoxamine.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
