@@ -1,0 +1,511 @@
+---
+title: "High-purity von Willebrand factor in surgery (Daniel 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{High-purity von Willebrand factor in surgery (Daniel 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Daniel 2026 developed a joint semi-mechanistic population PK/PD model linking
+plasma von Willebrand factor (VWF) and factor VIII (FVIII) during perioperative
+treatment of von Willebrand disease (VWD) with a high-purity plasma-derived VWF
+concentrate (pdVWF; Wilfactin, LFB) that, unlike VWF/FVIII products, carries no
+exogenous FVIII. This paper contributes one model file.
+
+* Article: <https://doi.org/10.1182/bloodadvances.2025017898>
+
+```{r citation}
+mod <- readModelDb("Daniel_2026_vonWillebrandFactor")
+rxode2::rxode(mod)$reference
+```
+
+```{r description}
+rxode2::rxode(mod)$description
+```
+
+The model has three plasma analytes (Figure 1):
+
+* **VWF:Ag** (antigen) follows a one-compartment model with zero-order
+  endogenous synthesis `Ksynth_VWF` and first-order clearance `Cl_VWF`. Because
+  stationarity is assumed, the pre-dose state is the baseline `Baseline_VWF`,
+  and the synthesis rate follows from it: `Ksynth_VWF = Baseline_VWF * Cl_VWF`.
+  The dose of pdVWF enters this compartment intravenously.
+* **VWF:Act** (platelet-binding GPIbM activity) is a simple proportional
+  fraction of VWF:Ag: `VWF:Act = R_VWF * VWF:Ag`.
+* **FVIII:C** follows a one-compartment model with its own zero-order synthesis
+  `Ksynth_FVIII = Baseline_FVIII * Cl_FVIII` and clearance `Cl_FVIII`, and may
+  receive exogenous recombinant FVIII (rFVIII) intravenous doses. Its clearance
+  is inhibited by the **rise of VWF:Ag above its own baseline** through an
+  indirect-response Imax model (Dayneka framework),
+
+$$\mathrm{Cl_{FVIII}}(t) = \mathrm{Cl_{FVIII}}\left(1 - I_{\max}\frac{\Delta\mathrm{VWF}}{IC_{50} + \Delta\mathrm{VWF}}\right),\quad \Delta\mathrm{VWF} = \max(\mathrm{VWF\!:\!Ag} - \mathrm{Baseline_{VWF}},\, 0),$$
+
+with `Imax` fixed at 1. `Cl_FVIII` is therefore the clearance *at baseline
+VWF:Ag*, as the Supplemental Methods define it. This is the mechanism by which
+VWF protects FVIII from clearance: a VWF infusion raises VWF:Ag, slows FVIII
+clearance, and FVIII accumulates (the secondary rise seen in Figure 4).
+
+See *Assumptions and deviations* for the two points where the printed supplement
+equation is ambiguous and had to be restored from the paper's own figures.
+
+# Population
+
+```{r population}
+str(mod()$population, max.level = 1)
+```
+
+The model was fitted in Monolix 2023R1 to the retrospective single-centre
+WILL-PK cohort: 74 patients with VWD (49 female, 25 male) undergoing 99
+surgeries, median (range) age 40 (2-86) years and body weight 65 (10-108) kg,
+with 13 patients aged under 18. VWD type composition was type 1 n=10 (14%),
+2A n=10 (14%), 2B n=16 (22%), 2C n=1 (1%), 2M n=25 (34%), 2N n=6 (8%) and
+type 3 n=7 (9%); about half the population had blood group O (Daniel 2026
+Table 1). The analysis used 359 VWF:Ag, 359 VWF:Act and 351 FVIII:C samples.
+Six patients were on pdVWF prophylaxis at surgery and 15 received a single
+preoperative rFVIII bolus; both were folded into the estimated baselines.
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment naming its source location. The
+table below collects them. The value marked FIXED was held constant during
+estimation and is wrapped in `fixed()` in the model file. Where Table 2 and the
+Results prose disagree, the model uses the Table 2 / Table S4 value; see
+*Assumptions and deviations*.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lc0` -- Baseline VWF:Ag (IU/mL) | 0.28 | Table 2 (Results prose 0.32) |
+| `lvc` -- V VWF:Ag (mL) | 4537 | Table 2 |
+| `lcl` -- Cl VWF:Ag, non-O (mL/h) | 74.2 | Table 2 |
+| `lcal_slope_vwfact` -- R_VWF, type 1/2N/3 | 0.61 | Table 2 |
+| `lc0_fviii` -- Baseline FVIII:C (IU/mL) | 0.53 | Table 2 |
+| `lvc_fviii` -- V FVIII:C (mL) | 4944 | Table 2 |
+| `lcl_fviii` -- Cl FVIII:C at baseline VWF:Ag (mL/h) | 598.0 | Table 2 |
+| `limax` -- Imax | 1 (FIXED) | Table 2 |
+| `lec50` -- IC50, type 1/2A/2B/2M (IU/mL) | 1.00 | Table 2; Table S4 "IC50 1,2" |
+| `e_vwf_propeptide_c0` -- exponent (VWFpp/46) on baseline VWF:Ag | 0.24 | Table 2 |
+| `e_age_c0` -- exponent (AGE/40) on baseline VWF:Ag | 0.29 | Table 2 |
+| `e_wt_vc` -- exponent (WT/65) on V VWF:Ag | 0.76 | Table 2, Table S4 (prose 0.72) |
+| `e_blood_group_o_cl` -- log-shift Cl VWF:Ag in blood group O | 0.74 | Table 2, Table S4 (prose 0.75); exp(0.74)-1 = +109% |
+| `e_dis_vwd_2n_3_ec50` -- log-shift IC50 in type 2N/3 | -0.77 | Table 2; 1.00 * exp(-0.77) = 0.46 |
+| `e_dis_vwd_2a_2b_2m_cal_slope_vwfact` -- log-shift R_VWF in type 2A/B/M | -0.36 | Table 2; 0.61 * exp(-0.36) = 0.42 |
+| `etalc0`, `etalc0_fviii` + correlation | 0.68, 0.37 SD; r 0.52 | Table 2 (omega printed as log-normal SD; CV% column confirms) |
+| `etalvc`, `etalcl`, `etalec50`, `etalcal_slope_vwfact` | 0.51, 0.51, 0.31, 0.26 SD | Table 2 |
+| `propSd`, `addSd` -- VWF:Ag RUV | 0.25, 0.11 | Table 2 |
+| `propSd_Cvwfact` -- VWF:Act RUV | 0.10 | Table 2 |
+| `propSd_fviii`, `addSd_fviii` -- FVIII:C RUV | 0.22, 0.02 | Table 2 |
+| One-compartment VWF:Ag + FVIII:C, zero-order synthesis, first-order clearance | n/a | Methods; Figure 1; Supplemental Methods |
+| `Baseline = Ksynth / Cl`, `Cl = Kd * V` | n/a | Supplemental Methods |
+| `VWF:Act = R_VWF * VWF:Ag` | n/a | Supplemental Methods (displayed equation) |
+| Imax inhibition of FVIII:C clearance by VWF:Ag | n/a | Supplemental Methods (displayed equation); Figure 1 |
+
+The Monolix `omega` values in Table 2 are the standard deviations of the
+log-normal random effects, confirmed by the printed CV% column via
+`CV = sqrt(exp(omega^2) - 1)` (e.g. `sqrt(exp(0.68^2) - 1) = 76.7%` against the
+printed 76.8%), despite the table footnote loosely calling them "variance". The
+model file squares them for nlmixr2's variances and converts the correlation
+0.52 to the covariance `0.52 * 0.68 * 0.37`.
+
+# Typical-patient replication of the simulation figures
+
+Figures 3-5 are typical-value (median-patient) Monte-Carlo medians, so
+between-subject variability is switched off with `rxode2::zeroRe()`. All
+analytes are algebraic `~` outputs, so observation records carry `dvid = 1` and
+rxode2 returns each output as a column.
+
+```{r typical-setup}
+modz <- rxode2::zeroRe(mod)
+
+# Reference covariate values are the cohort medians used for centring.
+covs_typ <- function(df, wt = 65, age = 40, pp = 46, bg = 0, t2n3 = 0, t2abm = 0) {
+  df |>
+    mutate(
+      WT = wt, AGE = age, VWF_PROPEPTIDE = pp, BLOOD_GROUP_O = bg,
+      DIS_VWD_2N_3 = t2n3, DIS_VWD_2A_2B_2M = t2abm
+    )
+}
+
+obs_rows <- function(times) {
+  data.frame(id = 1L, time = times, amt = NA_real_, evid = 0L,
+             cmt = NA_character_, dvid = 1L)
+}
+vwf_dose <- function(times, wt = 65, iu_per_kg = 40) {
+  data.frame(id = 1L, time = times, amt = iu_per_kg * wt, evid = 1L,
+             cmt = "central", dvid = NA_integer_)
+}
+rfviii_dose <- function(times, amt) {
+  data.frame(id = 1L, time = times, amt = amt, evid = 1L,
+             cmt = "central_fviii", dvid = NA_integer_)
+}
+
+solve_typ <- function(events, ...) {
+  ev <- events |> arrange(time, desc(evid)) |> covs_typ(...)
+  rxode2::rxSolve(modz, ev, returnType = "data.frame")
+}
+```
+
+## Figure 3 -- single 40 IU/kg pdVWF dose by VWD type
+
+```{r figure-3}
+# Replicates Figure 3 of Daniel 2026: median response to a single 40 IU/kg
+# pdVWF injection, stratified by VWD type. Type carries both covariate groups.
+grid3 <- sort(unique(seq(-40, 300, by = 0.5)))
+vwd_groups <- tribble(
+  ~type,         ~t2n3, ~t2abm,
+  "Type 1",       0L,    0L,
+  "Type 2A/B/M",  0L,    1L,
+  "Type 2N",      1L,    0L,
+  "Type 3",       1L,    0L
+)
+
+fig3 <- vwd_groups |>
+  rowwise() |>
+  reframe({
+    s <- solve_typ(bind_rows(vwf_dose(0), obs_rows(grid3)),
+                   t2n3 = t2n3, t2abm = t2abm)
+    tibble(type = type, time = s$time,
+           `VWF:Ag` = s$Cc, `VWF:Act` = s$Cvwfact, `FVIII:C` = s$Cc_fviii)
+  }) |>
+  pivot_longer(c(`VWF:Ag`, `VWF:Act`, `FVIII:C`),
+               names_to = "analyte", values_to = "activity") |>
+  mutate(
+    analyte = factor(analyte, levels = c("VWF:Ag", "VWF:Act", "FVIII:C")),
+    type = factor(type, levels = vwd_groups$type)
+  )
+
+ggplot(fig3, aes(time, activity * 100, colour = type)) +
+  geom_line() +
+  facet_wrap(~analyte, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Activity (IU/dL)", colour = NULL,
+    title = "Figure 3 - median response to a single 40 IU/kg pdVWF dose",
+    caption = paste(
+      "Replicates the median (red) lines of Figure 3 of Daniel 2026.",
+      "Type 2N shows the largest VWF:Ag and FVIII:C response (lowest IC50)."
+    )
+  ) +
+  theme(legend.position = "top")
+```
+
+The paper's Figure 3 shows the type 1 FVIII:C profile rising from a baseline of
+about 53 IU/dL to a peak near 74 IU/dL. The packaged model reproduces this.
+
+```{r figure-3-check}
+t1 <- solve_typ(bind_rows(vwf_dose(0), obs_rows(grid3)))
+tibble::tibble(
+  Quantity = c("Type 1 FVIII:C baseline (IU/dL)", "Type 1 FVIII:C peak (IU/dL)"),
+  Simulated = round(c(100 * t1$Cc_fviii[t1$time == 0],
+                      100 * max(t1$Cc_fviii)), 1),
+  Published = c("~53", "~74")
+) |>
+  knitr::kable(caption = "Daniel 2026 Figure 3, type 1 FVIII:C.")
+```
+
+## Figure 4 -- pdVWF with and without a preoperative rFVIII bolus (types 2N and 3)
+
+```{r figure-4}
+# Replicates Figure 4 of Daniel 2026: median FVIII:C in VWD type 2N and 3 after
+# a single 40 IU/kg pdVWF dose alone (red) vs with a 1500 IU rFVIII bolus (blue).
+grid4 <- sort(unique(seq(-10, 120, by = 0.5)))
+
+fig4 <- bind_rows(
+  solve_typ(bind_rows(vwf_dose(0), obs_rows(grid4)), t2n3 = 1L) |>
+    transmute(time, `FVIII:C` = Cc_fviii, arm = "pdVWF alone", type = "Type 2N/3"),
+  solve_typ(bind_rows(vwf_dose(0), rfviii_dose(0, 1500), obs_rows(grid4)),
+            t2n3 = 1L) |>
+    transmute(time, `FVIII:C` = Cc_fviii, arm = "pdVWF + 1500 IU rFVIII",
+              type = "Type 2N/3")
+)
+
+ggplot(fig4, aes(time, `FVIII:C` * 100, colour = arm)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "FVIII:C (IU/dL)", colour = NULL,
+    title = "Figure 4 - preoperative rFVIII add-on in VWD type 2N/3",
+    caption = paste(
+      "Replicates Figure 4 of Daniel 2026: an rFVIII bolus gives an immediate",
+      "FVIII:C rise followed by the VWF-driven secondary increase."
+    )
+  ) +
+  theme(legend.position = "top")
+```
+
+```{r figure-4-check}
+imm <- fig4 |> filter(arm == "pdVWF + 1500 IU rFVIII", time == 0) |> pull(`FVIII:C`)
+alone0 <- fig4 |> filter(arm == "pdVWF alone", time == 0) |> pull(`FVIII:C`)
+tibble::tibble(
+  Quantity = "Immediate FVIII:C jump from the 1500 IU rFVIII bolus (IU/dL)",
+  Simulated = round(100 * (imm - alone0), 1)
+) |>
+  knitr::kable(caption = paste(
+    "Daniel 2026 Figure 4: rFVIII produces an immediate rise absent in the",
+    "pdVWF-alone arm."
+  ))
+```
+
+## Figure 5 -- repeated pdVWF dosing in VWD type 3
+
+```{r figure-5}
+# Replicates Figure 5 of Daniel 2026: median VWD type 3 response to a repeated
+# pdVWF regimen (50 IU/kg day 1, then 35 IU/kg q12h days 1-3, q24h days 4-7).
+dose_times5 <- c(0, seq(12, 72, by = 12), seq(96, 168, by = 24))
+dose_amts5 <- 65 * c(50, rep(35, length(dose_times5) - 1))
+doses5 <- data.frame(id = 1L, time = dose_times5, amt = dose_amts5, evid = 1L,
+                     cmt = "central", dvid = NA_integer_)
+grid5 <- sort(unique(c(seq(0, 220, by = 0.5), dose_times5)))
+
+fig5 <- solve_typ(bind_rows(doses5, obs_rows(grid5)), t2n3 = 1L)
+
+fig5 |>
+  transmute(time, `VWF:Ag` = Cc * 100, `VWF:Act` = Cvwfact * 100,
+            `FVIII:C` = Cc_fviii * 100) |>
+  pivot_longer(-time, names_to = "analyte", values_to = "activity") |>
+  mutate(analyte = factor(analyte, levels = c("VWF:Ag", "VWF:Act", "FVIII:C"))) |>
+  ggplot(aes(time, activity)) +
+  geom_line(colour = "firebrick") +
+  facet_wrap(~analyte, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Activity (IU/dL)",
+    title = "Figure 5 - repeated pdVWF dosing, VWD type 3",
+    caption = "Replicates the median lines of Figure 5 of Daniel 2026 (type 3)."
+  )
+```
+
+# Covariate structural check: FVIII:C is insensitive to VWF:Ag-baseline covariates
+
+The paper's Figure 2 forest plot and Results state that "covariates influencing
+the VWF:Ag baseline had a minimal effect on the FVIII response" -- the FVIII:C
+AUC ratios for VWFpp and age are exactly 1.00. This is a structural consequence
+of the model: the covariates VWFpp and age move `Baseline_VWF`, but FVIII
+clearance is driven by the *rise of VWF:Ag above its own baseline*
+(`max(VWF:Ag - Baseline_VWF, 0)`), which is unchanged. The packaged model
+reproduces this exactly.
+
+```{r fig2-structural-check}
+auc_tot <- function(s, col) {
+  x <- s[[col]]; t <- s$time
+  sum(diff(t) * (head(x, -1) + tail(x, -1)) / 2)
+}
+grid2 <- sort(unique(seq(0, 200, by = 0.25)))
+ref <- solve_typ(bind_rows(vwf_dose(0, iu_per_kg = 50), obs_rows(grid2)))
+
+scen <- tribble(
+  ~label,              ~pp, ~age,
+  "VWFpp 97.5th pct",  120,  40,
+  "VWFpp 2.5th pct",    10,  40,
+  "Age 85 y",           46,  85,
+  "Age 10 y",           46,  10
+)
+
+scen |>
+  rowwise() |>
+  mutate(
+    s = list(solve_typ(bind_rows(vwf_dose(0, iu_per_kg = 50), obs_rows(grid2)),
+                        pp = pp, age = age)),
+    `FVIII:C AUC ratio` = round(auc_tot(s, "Cc_fviii") / auc_tot(ref, "Cc_fviii"), 3),
+    `VWF:Ag AUC ratio` = round(auc_tot(s, "Cc") / auc_tot(ref, "Cc"), 3)
+  ) |>
+  select(Covariate = label, `FVIII:C AUC ratio`, `VWF:Ag AUC ratio`) |>
+  knitr::kable(caption = paste(
+    "Daniel 2026 Figure 2: FVIII:C exposure is invariant to VWF:Ag-baseline",
+    "covariates (ratio 1.00), while VWF:Ag exposure shifts with them."
+  ))
+```
+
+# Virtual cohort
+
+Original observed data are not publicly available. The stochastic simulation
+below draws a virtual VWD type 2N cohort whose body-weight and age
+distributions approximate the published demographics (median 65 kg, 40 years);
+the paper reports only medians and ranges, so the dispersion is an assumption
+(see *Assumptions and deviations*).
+
+```{r cohort}
+set.seed(20260203)
+N_SUB <- 200L # <= 200 per arm
+
+subj <- tibble::tibble(
+  id = seq_len(N_SUB),
+  WT = pmin(pmax(stats::rlnorm(N_SUB, log(65), 0.28), 10), 108),
+  AGE = pmin(pmax(stats::rnorm(N_SUB, 40, 18), 2), 86),
+  VWF_PROPEPTIDE = pmin(pmax(stats::rlnorm(N_SUB, log(46), 0.5), 1), 136),
+  BLOOD_GROUP_O = stats::rbinom(N_SUB, 1, 0.5),
+  DIS_VWD_2N_3 = 1L,
+  DIS_VWD_2A_2B_2M = 0L
+)
+
+obs_times <- seq(0, 120, by = 1)
+doses <- subj |>
+  transmute(id, time = 0, amt = 40 * WT, evid = 1L, cmt = "central",
+            dvid = NA_integer_, WT, AGE, VWF_PROPEPTIDE, BLOOD_GROUP_O,
+            DIS_VWD_2N_3, DIS_VWD_2A_2B_2M)
+obs <- subj |>
+  tidyr::crossing(time = obs_times) |>
+  transmute(id, time, amt = NA_real_, evid = 0L, cmt = NA_character_,
+            dvid = 1L, WT, AGE, VWF_PROPEPTIDE, BLOOD_GROUP_O,
+            DIS_VWD_2N_3, DIS_VWD_2A_2B_2M)
+ev <- bind_rows(doses, obs) |> arrange(id, time, desc(evid))
+```
+
+```{r simulate}
+rxode2::rxSetSeed(20260203)
+sim <- rxode2::rxSolve(
+  mod, ev,
+  keep = c("WT", "AGE", "BLOOD_GROUP_O"),
+  nSub = 1L
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$Cc_fviii))
+nrow(sim)
+```
+
+```{r figure-3-vpc}
+# Simulated single-dose profiles (VWD type 2N), median and 90% prediction
+# interval, in the style of Figure 3.
+sim |>
+  transmute(time, `VWF:Ag` = Cc * 100, `VWF:Act` = Cvwfact * 100,
+            `FVIII:C` = Cc_fviii * 100) |>
+  pivot_longer(-time, names_to = "analyte", values_to = "activity") |>
+  mutate(analyte = factor(analyte, levels = c("VWF:Ag", "VWF:Act", "FVIII:C"))) |>
+  group_by(time, analyte) |>
+  summarise(
+    lo = quantile(activity, 0.05), md = quantile(activity, 0.50),
+    hi = quantile(activity, 0.95), .groups = "drop"
+  ) |>
+  ggplot(aes(time, md)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line(colour = "firebrick") +
+  facet_wrap(~analyte, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Activity (IU/dL)",
+    title = "Virtual VWD type 2N cohort, single 40 IU/kg pdVWF dose",
+    caption = "Median (red) and 90% prediction interval, as in Figure 3."
+  )
+```
+
+# PKNCA validation
+
+VWF:Ag is the dosed analyte, so NCA is run on it. The model carries a
+non-decaying endogenous baseline held by synthesis, so NCA is run on the
+baseline-corrected exogenous activity (the standard coagulation-factor
+convention); otherwise the terminal slope flattens and `aucinf.obs` diverges.
+The comparison uses a typical-value single-dose profile with variability off and
+a fine grid, so neither between-subject variability nor trapezoidal
+discretisation contaminates the check.
+
+```{r pknca-vwf-typical}
+grid_nca <- sort(unique(seq(0, 300, by = 0.1)))
+typ_single <- solve_typ(bind_rows(vwf_dose(0, iu_per_kg = 50), obs_rows(grid_nca)))
+# The endogenous baseline is the VWF:Ag level with no dose (0.28 IU/mL at the
+# typical covariate values). Taking it from a no-dose solve, rather than from
+# the profile minimum, gives the exact baseline so the baseline-corrected tail
+# decays cleanly to zero.
+base_vwf <- solve_typ(obs_rows(c(0, 1)))$Cc[1]
+
+nca_conc <- typ_single |>
+  filter(!is.na(Cc)) |>
+  mutate(id = 1L, Cc = pmax(Cc - base_vwf, 0)) |>
+  select(id, time, Cc)
+
+# Guarantee a time = 0 record; for the IV bolus the existing row holds the peak.
+nca_conc <- bind_rows(nca_conc, nca_conc |> distinct(id) |> mutate(time = 0, Cc = 0)) |>
+  distinct(id, time, .keep_all = TRUE) |>
+  arrange(id, time)
+
+nca_dose <- tibble::tibble(id = 1L, time = 0, amt = 50 * 65)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE,
+  half.life = TRUE, cl.obs = TRUE
+)
+
+nca <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(nca_conc, Cc ~ time | id),
+    PKNCA::PKNCAdose(nca_dose, amt ~ time | id, route = "intravascular", duration = 0),
+    intervals = intervals
+  )
+)
+```
+
+The model-implied clearance from NCA should recover the structural `Cl_VWF`
+(74.2 mL/h at the typical covariate values), and the terminal half-life should
+match `ln(2) * V / Cl`.
+
+```{r pknca-compare}
+res <- as.data.frame(nca$result)
+get <- function(p) res$PPORRES[res$PPTESTCD == p][1]
+
+cl_struct <- 74.2
+vc_struct <- 4537
+tibble::tibble(
+  `NCA parameter` = c("CL (mL/h)", "t1/2 (h)", "Cmax (IU/mL)"),
+  Simulated = round(c(get("cl.obs"), get("half.life"), get("cmax")), c(1, 1, 3)),
+  Structural = round(c(cl_struct, log(2) * vc_struct / cl_struct,
+                       50 * 65 / vc_struct), c(1, 1, 3))
+) |>
+  knitr::kable(caption = paste(
+    "PKNCA on the baseline-corrected typical VWF:Ag profile recovers the",
+    "structural Cl_VWF and V_VWF (Daniel 2026 Table 2)."
+  ))
+```
+
+# Assumptions and deviations
+
+* **Restored `1 - ` in the FVIII:C clearance inhibition.** The Supplemental
+  Methods print `Cl_FVIII:C(t) = Cl_FVIII:C * (Imax * VWF:Ag) / (IC50 + VWF:Ag)`,
+  omitting the leading `1 - `. This contradicts the immediately preceding
+  sentence (an Imax model describing the *inhibitory* effect of VWF on FVIII
+  clearance) and the definition of `Cl_FVIII:C` as the clearance *at baseline*
+  VWF:Ag. The maintainers restored `1 - ` so that a rise in VWF:Ag lowers FVIII
+  clearance and FVIII accumulates, which is the mechanism the whole paper
+  describes.
+* **Exogenous VWF:Ag increment drives the inhibition.** With `1 - ` restored,
+  the inhibition is driven by `max(VWF:Ag - Baseline_VWF, 0)` rather than total
+  VWF:Ag, with `Ksynth_FVIII = Baseline_FVIII * Cl_FVIII`. This is the reading
+  that reproduces the paper's own figures: the type 1 FVIII:C profile
+  (53 -> 73 IU/dL, Figure 3), the rFVIII add-on (Figure 4), and Figure 2's exact
+  1.00 FVIII:C AUC ratios for VWFpp and age (reproduced above). Using total
+  VWF:Ag instead underpredicts the FVIII peaks and would introduce a spurious
+  ~1% FVIII effect for those covariates.
+* **Table 2 over Results prose where they disagree.** The model uses the Table 2
+  (and Table S4) final estimates: `Baseline_VWF` 0.28 IU/mL (prose 0.32);
+  `beta_BW_on_VVWF` 0.76 (prose 0.72, but Table S4 also prints 0.76);
+  `beta_bloodgroupO_on_ClVWF` 0.74 (prose 0.75, but `exp(0.74) - 1 = +109.6%`
+  matches the prose "+109%"). The tables are the final-estimate source and are
+  internally corroborated.
+* **Corrected the swapped IC50 category labels in Table 2.** Table 2's
+  "Fixed effects by categories" block prints `IC50 VWD type 2N and 3 = 1.00` and
+  `IC50 VWD type 1, 2A/B/M = 0.46`, which contradicts Table 2's own covariate
+  row (`beta_VWD_on_IC50 (VWD 2N, 3) = -0.77`, giving `1.00 * exp(-0.77) = 0.46`),
+  Table S4 (IC50 1,2 = 1.00; IC50 2N,3 = 0.46), the Results prose ("For VWD type
+  2N and type 3, IC50 was 54% lower ... 0.46 vs 1.00 IU/mL"), the Discussion and
+  Figure 6B. The model uses the corrected direction: IC50 = 1.00 IU/mL for types
+  1/2A/2B/2M, and `exp(-0.77)` = 0.46-fold for types 2N/3.
+* **Monolix omega are log-normal SDs.** Table 2 reports omega as SDs (confirmed
+  by the printed CV% column); they are squared for nlmixr2 variances, and the
+  0.52 baseline correlation is converted to the covariance `0.52 * 0.68 * 0.37`.
+* **VWFpp of 0.** A reported `VWF_PROPEPTIDE` of 0 (type 3 patients with
+  undetectable propeptide) gives a zero VWF:Ag baseline under the power model;
+  supply a small positive value (e.g. the assay limit) for such patients. The
+  simulations here use positive VWFpp.
+* **Virtual-cohort dispersion.** The paper reports only medians and ranges, so
+  the weight, age and VWFpp spreads of the virtual cohort are assumptions; they
+  do not affect the typical-value figure reproductions.
+* **These discrepancies have been raised with the authors as an erratum
+  query** (printed inhibition equation sign, swapped IC50 labels, and the
+  Table-2-vs-prose value differences).

@@ -3297,6 +3297,39 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
   - `Bukkems_2023_lonoctocogAlfa.R` and `Bukkems_2023_lonoctocogAlfa_bleed.R` (reference 113 IU/dL, exponent -0.652 on CL; VWF antigen, one value per subject; the source imputed missing values from age inside the model, which is not encoded).
 - **Notes:** Higher VWF protects FVIII from clearance, so the exponent on CL is negative. VWF is time-varying within an individual (acute-phase response, age, blood group, etc.), but most published population PK models use baseline-only VWF when the within-subject dynamics are not characterized; document the per-model convention in `covariateData[[VWF]]$notes`.
 
+### VWF_PROPEPTIDE (**canonical for von Willebrand factor propeptide level**)
+- **Description:** Plasma concentration of the von Willebrand factor propeptide (VWFpp), the D1-D2 prodomain cleaved from pro-VWF during secretion and released into plasma in equimolar amounts with mature VWF. Because VWFpp and mature VWF are co-secreted but cleared independently -- VWFpp with a short, roughly constant half-life and mature VWF at a patient-specific rate -- the VWFpp level (and the VWFpp/VWF:Ag ratio) indexes VWF synthesis / secretion rate largely free of the clearance component, and so distinguishes a low VWF caused by reduced production from one caused by accelerated clearance. Used as a covariate on the baseline VWF level in VWF replacement PK/PD models. Time-fixed per subject (historical pre-treatment value). Distinct from `VWF` (the mature VWF antigen or activity concentration itself).
+- **Units:** IU/dL
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- used with power scaling `(VWF_PROPEPTIDE / ref)^exponent`. Reference value observed: 46 IU/dL (Daniel 2026, cohort median).
+- **Source aliases:**
+  - `VWFpp`, `VWF propeptide`, `VWF:pp` -- Daniel 2026 Table 1, Table 2 and Results; the universal abbreviation for the propeptide.
+- **Example models:** `Daniel_2026_vonWillebrandFactor.R` (reference 46 IU/dL, exponent 0.24 on the VWF:Ag baseline; the estimated VWFpp levels by VWD type were 0.74, 0.30, 0.28, 0.08 IU/dL for types 1, 2A/B/M, 2N, 3, so VWFpp replaced VWD type as the baseline covariate).
+- **Notes:** Spelled out as `VWF_PROPEPTIDE` rather than `VWFPP`, which reads as a unit suffix on `VWF`. Orthogonal to `VWF` (the mature antigen / activity): a model may carry both, with VWFpp indexing the synthesis arm and VWF the circulating level. A reported value of 0 (type 3 patients with undetectable VWFpp) gives a zero baseline under a power model; document the per-model handling in `covariateData[[VWF_PROPEPTIDE]]$notes`. Founding example: Daniel 2026.
+
+### DIS_VWD_2N_3 (**canonical for VWD type 2N or type 3 indicator**)
+- **Description:** Binary indicator grouping von Willebrand disease (VWD) type 2N and type 3 against the other VWD types, a quantitative-FVIII-binding-deficiency contrast. 1 = VWD type 2N or type 3; 0 = VWD type 1, 2A, 2B or 2M. Time-fixed per subject. VWD type 2N (defective FVIII binding by VWF) and type 3 (near-complete VWF absence) share a failure of VWF to stabilise FVIII, so they are pooled when modelling the VWF-FVIII interaction. Enters the FVIII response as a shift on the IC50 of VWF-mediated inhibition of FVIII clearance.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (VWD type 1, 2A, 2B or 2M).
+- **Source aliases:**
+  - `VWD type 2N and 3`, `VWD type (2N, 3)` -- Daniel 2026 Table 2 covariate block and Results (classification based on quantitative FVIII deficiency: VWD type 2N and 3 vs VWD type 1 and 2A/B/M).
+- **Example models:** `Daniel_2026_vonWillebrandFactor.R` (log-shift `exp(-0.77)` = 0.46-fold on IC50, so types 2N and 3 reach half-maximal inhibition of FVIII clearance at a lower VWF:Ag rise and respond more strongly to pdVWF).
+- **Notes:** Follows the `DIS_<disease>_<stage>` pattern. Orthogonal to `DIS_VWD_2A_2B_2M`, which is a separate (platelet-binding, qualitative) grouping on a different parameter; the two groupings partition the VWD types along different axes and both can appear in one model. From a VWD-type column: `DIS_VWD_2N_3 = as.integer(type %in% c("2N", "3"))`. Register a per-subtype sibling (`DIS_VWD_2N`, `DIS_VWD_3`) only if a future paper estimates the two effects separately. Founding example: Daniel 2026.
+
+### DIS_VWD_2A_2B_2M (**canonical for VWD type 2A, 2B or 2M indicator**)
+- **Description:** Binary indicator grouping von Willebrand disease (VWD) type 2A, 2B and 2M against the other VWD types, a qualitative-platelet-binding-deficiency contrast. 1 = VWD type 2A, 2B or 2M; 0 = VWD type 1, 2N or 3. Time-fixed per subject. Types 2A, 2B and 2M share impaired VWF platelet-binding function (loss of high-molecular-weight multimers or defective GPIb binding), so the VWF:Act/VWF:Ag ratio is reduced relative to the other types. Enters the model as a shift on that ratio.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (VWD type 1, 2N or 3).
+- **Source aliases:**
+  - `VWD type 2A/B/M`, `VWD type (2A/B/M)` -- Daniel 2026 Table 2 covariate block and Results (VWD type 1, 2N, 3 vs 2A/B/M on the R_VWF ratio).
+- **Example models:** `Daniel_2026_vonWillebrandFactor.R` (log-shift `exp(-0.36)` = 0.70-fold on the VWF:Act/VWF:Ag ratio R_VWF, 0.42 vs 0.61, reflecting the reduced platelet-binding activity per unit antigen).
+- **Notes:** Follows the `DIS_<disease>_<stage>` pattern. Orthogonal to `DIS_VWD_2N_3`: the 2N/3 grouping is a quantitative FVIII-binding contrast on IC50, this one a qualitative platelet-binding contrast on the activity ratio, and the two partition the VWD types differently. From a VWD-type column: `DIS_VWD_2A_2B_2M = as.integer(type %in% c("2A", "2B", "2M"))`. Each official subtype label is kept in the name rather than compressed to `2ABM`. Founding example: Daniel 2026.
+
 ### FVIIIRECENT (**canonical for most recently measured untreated FVIII:C activity**)
 - **Description:** The patient's most recently measured plasma factor VIII coagulant activity (FVIII:C) in the absence of any treatment effect on the measurement -- i.e. the patient's current endogenous (untreated) FVIII:C level. In the desmopressin (DDAVP) setting it is the value obtained at most 1 day prior to a DDAVP test / treatment administration, used as a per-occasion covariate that indexes the patient's endogenous FVIII synthetic capacity (the source paper found it more predictive of the DDAVP-triggered FVIII:C response than the alternative `FVIII-lowest`, ever-lowest measurement). In the FVIII-concentrate replacement setting it is the measured endogenous baseline FVIII:C that sits under the exogenous (drug-derived) FVIII and is added to the model prediction in the observation equation. Distinct from the model's observed FVIII:C time profile -- FVIIIRECENT is the single pre-treatment anchor value. Units: 1 IU/mL = 100% of pooled normal plasma FVIII activity; equivalent to 100 IU/dL.
 - **Units:** IU/mL
