@@ -10890,6 +10890,8 @@ navbar:
         href: articles/Ma_2024_vancomycin.html
       - text: "Vancomycin (MarquesMinana 2010)"
         href: articles/MarquesMinana_2010_vancomycin.html
+      - text: "Vancomycin (Matsuki 2025)"
+        href: articles/Matsuki_2025_vancomycin.html
       - text: "Vancomycin (Moore 2016)"
         href: articles/Moore_2016_vancomycin.html
       - text: "Vancomycin (Mulubwa 2020)"
@@ -10962,6 +10964,12 @@ navbar:
         href: articles/Zhou_2019_vancomycin.html
       - text: "Vancomycin (Zylbersztajn 2021)"
         href: articles/Zylbersztajn_2021_vancomycin_meropenem.html
+      - text: "Vancomycin aki all (Matsuki 2025)"
+        href: articles/Matsuki_2025_vancomycin.html
+      - text: "Vancomycin aki high risk (Matsuki 2025)"
+        href: articles/Matsuki_2025_vancomycin.html
+      - text: "Vancomycin aki low risk (Matsuki 2025)"
+        href: articles/Matsuki_2025_vancomycin.html
       - text: "Vancomycin all (Li 2021)"
         href: articles/Li_2021_vancomycin_renal_function.html
       - text: "Vancomycin arc (Li 2021)"
@@ -13543,6 +13551,7 @@ articles:
   - articles/Masters_2026_sasanlimab
   - articles/Matcha_2025_amikacin
   - articles/Mathis_2022_berotralstat
+  - articles/Matsuki_2025_vancomycin
   - articles/Matsumoto_2005_TF_505
   - articles/Mauro_2025_nilotinib
   - articles/Mawdsley_2016_triptans_mbma

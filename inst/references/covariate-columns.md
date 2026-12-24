@@ -10116,6 +10116,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Tanigawara_2012_garenoxacin_cure.R` (founding example; continuous logistic), `Tanigawara_2012_garenoxacin_cure_cart.R` (the same data dichotomised at the CART split fAUC0-24/MIC = 28 h).
 - **Notes:** Specific scope; garenoxacin-specific, spelled out as a member of the `AUC_<DRUG>` family (`AUC_POLYMYXINB`, `AUC_ETHAMBUTOL`). The absolute-AUC form plus the general `MIC` column follows the `AUCMIC_TYLO` rule, because the founding paper reports a per-patient isolate MIC (the higher one for polymicrobial infections). In the founding model the value is the empirical Bayes daily dose / CL/F of the companion popPK model `Tanigawara_2012_garenoxacin.R`; regenerate it from that model for simulation.
 
+### AUC_VANCOMYCIN_SS (**canonical for steady-state daily AUC of vancomycin**)
+- **Description:** Individual steady-state vancomycin area under the serum concentration-time curve over one day, computed as the daily dose divided by the individual clearance estimated by Bayesian forecasting from measured steady-state peak and trough concentrations, used as the time-fixed exposure driver of a vancomycin exposure-nephrotoxicity model with no PK layer.
+- **Units:** mg*h/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the logit linearly and uncentred (`logit_ref + e_auc_logit * AUC_VANCOMYCIN_SS`). Calibration: median 572-573 mg*h/L (range 230-1984) in 212 Japanese adult inpatients dosed by therapeutic drug monitoring to 400-600 mg*h/L (Matsuki 2025 Table 4).
+- **Source aliases:**
+  - `AUCss` -- Matsuki 2025 Methods, Tables 2-5 and Figure 3. No value transformation.
+- **Example models:** `Matsuki_2025_vancomycin_aki_high_risk.R`, `Matsuki_2025_vancomycin_aki_low_risk.R`, `Matsuki_2025_vancomycin_aki_all.R` (founding examples); the exposure comes from the Bayesian prior `Matsuki_2025_vancomycin.R`.
+- **Notes:** Specific scope; spelled with the full INN and the `_SS` steady-state qualifier of `AUC_VENETOCLAX_SS` / `AUC_AXATILIMAB_SS`. The qualifier matters for vancomycin because the founding paper also tabulates the AUC measured at the first sampling and the cumulative AUC up to the onset of nephrotoxicity, which are different quantities. Record the estimator per model: a daily-dose / Bayesian-CL value is not the same as a two-sample trapezoidal or first-order-equation estimate.
+
 ### CP_DUPILUMAB_MGL (**canonical for instantaneous dupilumab serum concentration as a time-varying PD driver**)
 - **Description:** Instantaneous serum concentration of functional dupilumab (human monoclonal IgG4 antibody against IL-4 receptor alpha) supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in PD-only exposure-response models that take dupilumab exposure as an external input to a concentration-effect equation.
 - **Units:** mg/L
