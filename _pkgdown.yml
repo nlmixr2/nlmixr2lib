@@ -9490,10 +9490,10 @@ navbar:
         href: articles/Dean_2025_pfas.html
       - text: "Pfoa pbpk (Verner 2015)"
         href: articles/Verner_2015_pfas_birthweight.html
-      - text: "Pfos cyno (Dean 2025)"
-        href: articles/Dean_2025_pfas.html
-      - text: "Pfos human (Dean 2025)"
-        href: articles/Dean_2025_pfas.html
+      - text: "Pfos cattle pbpk (Inauen 2026)"
+        href: articles/Inauen_2026_pfos_livestock.html
+      - text: "Pfos chicken pbpk (Inauen 2026)"
+        href: articles/Inauen_2026_pfos_livestock.html
       - text: "Pfos human gestational pbpk (Chou 2021)"
         href: articles/Chou_2021_pfos_pbpk.html
       - text: "Pfos human lactational pbpk (Chou 2021)"
@@ -9512,6 +9512,8 @@ navbar:
         href: articles/Chou_2021_pfos_pbpk.html
       - text: "Pfos rat prepregnant pbpk (Chou 2021)"
         href: articles/Chou_2021_pfos_pbpk.html
+      - text: "Pfos sheep pbpk (Inauen 2026)"
+        href: articles/Inauen_2026_pfos_livestock.html
       - text: "Pfuroylamphenmulin (Xia 2025)"
         href: articles/Xia_2025_pfuroylamphenmulin.html
       - text: "Phage human pbpk (Echterhof 2026)"
@@ -15486,7 +15488,7 @@ articles:
   - articles/Idkaidek_2011_ibuprofen
   - articles/Igarashi_2023_aztreonam_nacubactam_mouse
   - articles/Iida_2008_nicorandil
-  - articles/Inauen_2025_livestock_growth
+  - articles/Inauen_2026_pfos_livestock
   - articles/Innes_2018_stavudine
   - articles/Inoue_2025_valemetostat_ptcl
   - articles/Ippolito_2024_pacmilimab_qsp
