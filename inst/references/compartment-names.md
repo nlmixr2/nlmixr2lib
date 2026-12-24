@@ -1089,7 +1089,7 @@ The MTP framework partitions the bacterial population into three states. The ori
 - **Role:** Absolute Clinical Disease Activity Index score for rheumatoid arthritis (0-76: 28-joint tender and swollen counts plus patient and physician global assessments on 0-10 scales; CRP-independent), the observed output of an RA disease-activity model. Remission is conventionally CDAI <= 2.8 and low disease activity CDAI <= 10.
 - **Source aliases:** `CDAI` -- Kosinsky 2026.
 - **Example models:** `Kosinsky_2026_olokizumab_cdai.R` (founding example; `cdai_ra <- sqrt_cdai_ra^2`, combined additive + proportional residual on the CDAI scale).
-- **Notes:** The `_ra` suffix separates it from the Crohn's Disease Activity Index, which shares the abbreviation: `d_cdai` (change-from-baseline Crohn's output), `SCORE_CDAI` (baseline Crohn's index covariate) and `prob_cdai150` all refer to the Crohn's instrument. A model that fits the RA change from baseline should register `cdai_racfb`, as `das28` and `das28cfb` are separated.
+- **Notes:** The maintainers ratified `cdai_ra` / `sqrt_cdai_ra` (2026-12-24) over the run-together `racdai`. The `_ra` suffix separates it from the Crohn's Disease Activity Index, which shares the abbreviation: `d_cdai` (change-from-baseline Crohn's output), `SCORE_CDAI` (baseline Crohn's index covariate) and `prob_cdai150` all refer to the Crohn's instrument. A model that fits the RA change from baseline should register `cdai_racfb`, as `das28` and `das28cfb` are separated.
 
 ### sqrt_cdai_ra (**canonical square-root-scale RA CDAI state**)
 - **Type:** compartment

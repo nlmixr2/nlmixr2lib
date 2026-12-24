@@ -4207,7 +4207,7 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Source aliases:**
   - `DMARD` -- Kosinsky 2026 Equation (1) and Tables 3-4 ('Additional term to model a background effect of methotrexate therapy', ug/mL).
 - **Example models:** `Kosinsky_2026_olokizumab_das28crp.R` (0.72 ug/mL of olokizumab-equivalent), `Kosinsky_2026_olokizumab_cdai.R` (2.07 ug/mL).
-- **Notes:** The `ceq_<drug>` family names a concentration-equivalent of a non-modelled treatment expressed on the modelled drug's concentration axis, with the INN (or the conventional abbreviation `mtx`) as the suffix. `Ma_2020_sarilumab_das28crp.R` carries the same construct under the unregistered name `lPLB`; distinct from `iplac`, which is a driver-free fractional inhibition rather than a concentration added to the driver.
+- **Notes:** The maintainers ratified the `ceq_<drug>` family (2026-12-24) over reusing the unregistered `lPLB` of `Ma_2020_sarilumab_das28crp.R`. The family names a concentration-equivalent of a non-modelled treatment expressed on the modelled drug's concentration axis, with the INN (or the conventional abbreviation `mtx`) as the suffix. `Ma_2020_sarilumab_das28crp.R` carries the same construct under the unregistered name `lPLB`; distinct from `iplac`, which is a driver-free fractional inhibition rather than a concentration added to the driver.
 
 ### lceq_adalimumab (**canonical log-transformed concentration-equivalent of an adalimumab treatment effect**)
 - **Type:** log-transformed-pk
@@ -4238,7 +4238,7 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Source aliases:**
   - `w1` -- Kosinsky 2026 Equation (3), Tables 3-4 ('Weight of the Imax time-dependent part').
 - **Example models:** `Kosinsky_2026_olokizumab_das28crp.R` (0.916), `Kosinsky_2026_olokizumab_cdai.R` (1.18).
-- **Notes:** A divisive (logistic-in-time) onset, not the exponential-relaxation form `emax * (1 + emax_exp_famp * (1 - exp(-emax_exp_kdes * t)))` of the [[emax_exp_famp]] family: the two agree only to first order in `imax_onset_w`, so they are kept apart.
+- **Notes:** The maintainers ratified the `imax_onset_*` pair (2026-12-24) over extending the exponential family as `imax_exp_wdiv` / `limax_exp_kdes`. A divisive (logistic-in-time) onset, not the exponential-relaxation form `emax * (1 + emax_exp_famp * (1 - exp(-emax_exp_kdes * t)))` of the [[emax_exp_famp]] family: the two agree only to first order in `imax_onset_w`, so they are kept apart.
 
 ### limax_onset_k (**canonical log-transformed rate coefficient of a rising maximal inhibition**)
 - **Type:** log-transformed-pk

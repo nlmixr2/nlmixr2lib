@@ -25541,7 +25541,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Scope:** specific
 - **Reference category:** 0 (the arm received placebo or a different active treatment).
 - **Source aliases:** none (Leil 2021 identifies the arm's drug by name in Table 2 and Supplementary Table S1).
-- **Example models:** `Leil_2021_rheumatoidArthritis_das28_mbma.R` (Leil 2021 Table 2: 40 mg SC q2w; 15 trials, 2,802 patients; selects `lemax_adalimumab` / `let50_adalimumab` of the DAS28 change-from-baseline Emax-in-time treatment effect)., `Kosinsky_2026_olokizumab_das28crp.R` and `Kosinsky_2026_olokizumab_cdai.R` (individual-level CREDO 2 arm indicator, paper ADLMTRTc: selects a concentration-equivalent driver in place of the olokizumab concentration, and in the CDAI model also shifts the logit of Imax by +0.418)
+- **Example models:** `Leil_2021_rheumatoidArthritis_das28_mbma.R` (Leil 2021 Table 2: 40 mg SC q2w; 15 trials, 2,802 patients; selects `lemax_adalimumab` / `let50_adalimumab` of the DAS28 change-from-baseline Emax-in-time treatment effect), `Kosinsky_2026_olokizumab_das28crp.R` and `Kosinsky_2026_olokizumab_cdai.R` (individual-level CREDO 2 arm indicator, paper ADLMTRTc: selects a concentration-equivalent driver in place of the olokizumab concentration, and in the CDAI model also shifts the logit of Imax by +0.418).
 - **Notes:** MBMA study-arm-level treatment indicator in the bare-INN per-drug arm-indicator family (siblings `ETANERCEPT`, `NAPROXEN`, `TRAMADOL`, ...); see the `ETANERCEPT` entry Notes for the naming rule. Mutually exclusive with the other Leil 2021 drug indicators; all zero marks a background-therapy (placebo) arm.
 
 ### CERTOLIZUMAB (**canonical for certolizumab pegol treatment-arm indicator**)
