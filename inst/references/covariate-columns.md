@@ -6655,6 +6655,28 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Morita_2026_pemetrexed.R` (empirical piecewise-quadratic ANC time course; `AUC_PEMETREXED > 175` multiplies the nadir time by 1.44, Morita 2026 Equation 9).
 - **Notes:** Ratified by the maintainers 2026-11-20 (PMC13516902). Member of the drug-suffixed `AUC_<DRUG>` family, spelled out per the maintainers' preference. Distinct from the AUC0-inf of the same PBPK simulation, which Morita 2026 screened separately (Table S5) and did not retain; the two correlate at r = 0.999 (Figure S2), but they are not interchangeable column definitions. The 175 ug*h/mL cut-off was chosen empirically from a screen of 175 / 200 / 225 / 250 (Table S5) and should not be transported to another exposure definition.
 
+### AUC_IRINOTECAN (**canonical for course-specific irinotecan plasma AUC used as an exposure-response predictor**)
+- **Description:** Per-course (time-fixed within a course) area under the total (lactone + carboxylate) irinotecan plasma concentration-time curve after an intravenous dose, estimated from a population PK model's individual parameters and supplied as a static exposure column to an exposure-response model that carries no PK compartments. The integration window is model-specific and stated in `covariateData[[AUC_IRINOTECAN]]$notes`. Units: Document per-model via `covariateData[[AUC_IRINOTECAN]]$units`.
+- **Units:** ng*h/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters uncentred, linearly on the logit scale, in the founding model.
+- **Source aliases:**
+  - `AUC(0-60)` of irinotecan / CPT-11 -- Xie 2002 Methods and Table V.
+- **Example models:** `Xie_2002_irinotecan_diarrhea_irinotecan.R` (proportional-odds model of the worst NCI-CTC diarrhea grade over a 3-week course; AUC from 0 to 60 h after a single 3-weekly dose, mean 17,226 ng*h/mL; compute from `modellib('Xie_2002_irinotecan')`).
+- **Notes:** Member of the `AUC_<DRUG>` family, spelled out per the maintainers' preference. The window is not encoded in the name: the same column name serves any irinotecan AUC, with the window recorded per model. Plasma exposure of conventional (non-liposomal) irinotecan; do not supply liposomal-irinotecan exposures (`Brendel_2021_irinotecan_liposomal_*` uses `CAV`) under this name. The metabolite exposures have their own columns (`AUC_SN38G`).
+
+### AUC_SN38G (**canonical for course-specific SN-38 glucuronide plasma AUC used as an exposure-response predictor**)
+- **Description:** Per-course area under the total SN-38 glucuronide (SN-38G, the inactive UGT1A1 conjugate of the irinotecan metabolite SN-38) plasma concentration-time curve after an intravenous irinotecan dose, estimated from a population PK model's individual parameters and supplied as a static exposure column to an exposure-response model that carries no PK compartments. The integration window is model-specific and stated in `covariateData[[AUC_SN38G]]$notes`. Units: Document per-model via `covariateData[[AUC_SN38G]]$units`.
+- **Units:** ng*h/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters uncentred, linearly on the logit scale, in the founding model.
+- **Source aliases:**
+  - `AUC(0-60)` of SN-38G -- Xie 2002 Methods and Table V.
+- **Example models:** `Xie_2002_irinotecan_diarrhea_sn38g.R` (proportional-odds model of the worst NCI-CTC diarrhea grade over a 3-week course; AUC from 0 to 60 h after the start of a single 3-weekly irinotecan infusion, mean 4416 ng*h/mL; compute from `modellib('Xie_2002_irinotecan')`).
+- **Notes:** Member of the `AUC_<DRUG>` family with the registered metabolite suffix `sn38g`, as `AUC_MPAG` and `AUC_HTBZ` name metabolites. The window is recorded per model, not in the name. Distinct from `AUC_IRINOTECAN` (parent) and from any SN-38 exposure column.
+
 ### AUC_APREMILAST (**canonical for steady-state dosing-interval AUC of apremilast**)
 - **Description:** Per-subject (time-fixed) area under the apremilast plasma concentration-time curve over the 12 h twice-daily dosing interval at steady state (AUCtau,ss), predicted from a population PK model and supplied as a static exposure column to a sequentially fitted exposure-response model that carries no PK compartments. Units: Document per-model via `covariateData[[AUC_APREMILAST]]$units`. Must be on the same scale as the `auc50` the consuming model carries.
 - **Units:** ng*h/mL
@@ -16764,6 +16786,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
   - `5FUcomb` / `5FUmono` -- Arshad 2020 Table 3 (`Slopecomb`, `Slopemono`) and Fig. 3; the paper names the treatment groups rather than a data column.
 - **Example models:** `Arshad_2020_fluorouracil.R` (selects between two separately estimated linear drug-effect slopes on leukocyte proliferation: 2.82 L/mg with cisplatin, 1.17 L/mg without, Arshad 2020 Table 3 bootstrap medians).
 - **Notes:** **Carries no dose information** -- a model that needs the cisplatin dose or exposure takes it through a separate column. Distinct from [[CONMED_PLATIN]], which pools any platinum agent, and from [[CONMED_CARBOPLATIN]].
+
+### CONMED_TIPIFARNIB (**canonical for concomitant tipifarnib coadministration indicator**)
+- **Description:** 1 = the subject received the farnesyltransferase inhibitor tipifarnib (R115777) together with the modelled drug during the modelled treatment period, 0 = no concomitant tipifarnib.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (no concomitant tipifarnib).
+- **Source aliases:**
+  - `R115777` -- Xie 2002 Table I and Methods (the development code).
+- **Example models:** `Xie_2002_irinotecan.R`, `Xie_2002_irinotecan_diarrhea_irinotecan.R`, `Xie_2002_irinotecan_diarrhea_sn38g.R` (documented in `covariatesDataExcluded` only: screened, with an effect on irinotecan clearance below 15% that was not retained and no influence on the exposure-diarrhea relation).
+- **Notes:** Member of the auto-approved `CONMED_<INN>` family. Carries no dose information.
 
 ### CONMED_CBZ (**canonical for concomitant carbamazepine coadministration indicator**)
 - **Description:** 1 = subject is taking carbamazepine (CBZ) as a concomitant antiepileptic drug at the PK observation, 0 = no concomitant carbamazepine. Carbamazepine is a strong CYP3A4 / UGT / P-gp inducer that increases the apparent clearance of co-administered drugs. Time-varying when carbamazepine starts / stops within the observation window; time-fixed when the source paper analyses chronic-maintenance cohorts whose AED therapy is stable across the analysis window.

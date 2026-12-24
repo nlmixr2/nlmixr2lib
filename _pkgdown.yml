@@ -5184,8 +5184,14 @@ navbar:
         href: articles/Minichmayr_2021_irinotecan.html
       - text: "Irinotecan (Rietveld 2024)"
         href: articles/Rietveld_2024_irinotecan.html
+      - text: "Irinotecan (Xie 2002)"
+        href: articles/Xie_2002_irinotecan.html
       - text: "Irinotecan (Zhu 2023)"
         href: articles/Zhu_2023_oxaliplatin_irinotecan_colorectal_cancer.html
+      - text: "Irinotecan diarrhea irinotecan (Xie 2002)"
+        href: articles/Xie_2002_irinotecan.html
+      - text: "Irinotecan diarrhea sn38g (Xie 2002)"
+        href: articles/Xie_2002_irinotecan.html
       - text: "Irinotecan invitro (Shinha 2020)"
         href: articles/Shinha_2020_irinotecan_invitro.html
       - text: "Irinotecan liposomal (Adiwijaya 2017)"
@@ -14914,6 +14920,7 @@ articles:
   - articles/Xiao_2016_ceftolozane_tazobactam
   - articles/Xiao_2018_danofloxacin_rabbit
   - articles/Xie_2000_m3g_rat
+  - articles/Xie_2002_irinotecan
   - articles/Xie_2019_agomelatine
   - articles/Xie_2019_tofacitinib
   - articles/Xie_2022_colistinSulfate

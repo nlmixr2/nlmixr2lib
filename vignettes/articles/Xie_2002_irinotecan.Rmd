@@ -1,0 +1,324 @@
+---
+title: "Irinotecan, SN-38 and SN-38G PK and diarrhea (Xie 2002)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Irinotecan, SN-38 and SN-38G PK and diarrhea (Xie 2002)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Xie 2002 contributes three models, all linked to this article:
+
+* `Xie_2002_irinotecan` -- the population PK model of irinotecan (CPT-11)
+  and its metabolites SN-38 and SN-38 glucuronide (SN-38G).
+* `Xie_2002_irinotecan_diarrhea_irinotecan` -- proportional-odds model of the
+  worst NCI-CTC diarrhea grade on irinotecan AUC(0-60).
+* `Xie_2002_irinotecan_diarrhea_sn38g` -- the same endpoint on SN-38G
+  AUC(0-60), the stronger predictor.
+
+* Citation: `r rxode2::rxode(readModelDb("Xie_2002_irinotecan"))$reference`
+* Description (PK): `r rxode2::rxode(readModelDb("Xie_2002_irinotecan"))$description`
+* Article: <https://doi.org/10.1067/mcp.2002.126741>
+
+The two diarrhea models are alternative univariable fits of one endpoint, not
+additive risks: use one or the other. The SN-38 AUC(0-60) fit (Table V,
+change in objective function -2.468, P > .1) and the biliary index were not
+significant and are not packaged.
+
+# Population
+
+The analysis pooled 109 adults (65 men, 44 women; age 34-75 years, mean 54;
+weight 38-115 kg; median body surface area 1.87 m^2, range 1.29-2.40) with
+malignant solid tumours, mostly colorectal cancer (69 patients), treated at
+the Erasmus MC-Daniel den Hoed Cancer Center, Rotterdam, between 1996 and 2001
+(Xie 2002 Table I). Irinotecan was given every 21 days as a 1.5 h (0.75-2.25 h)
+intravenous infusion of 100-350 mg/m^2 (median 300), alone (27 patients) or
+with cisplatin (56) or tipifarnib (R115777, 26); 44 patients had a second
+course, giving 153 evaluable courses. Irinotecan and SN-38 were measured in
+all 109 patients, SN-38G in 57. Diarrhea scores were available for 104
+patients (51 of them with SN-38G data).
+
+```{r population}
+readModelDb("Xie_2002_irinotecan")()$population$disease_state
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Irinotecan 3-compartment, all parameters proportional to BSA | n/a | Results, Pharmacokinetic analysis |
+| `lcl` (CL) | 16.9 L/h/m^2 | Table II |
+| `lq` (Q2) | 61.0 L/h/m^2 | Table II |
+| `lq2` (Q3) | 4.75 L/h/m^2 | Table II |
+| `lvc` (V1) | 36.7 L/m^2 | Table II |
+| `lvp` (V2) | 35.9 L/m^2 | Table II |
+| `lvp2` (V3) | 67.9 L/m^2 | Table II |
+| IIV CL, Q2, Q3, V1, V2, V3 | 32, 74, 47, 26, 27, 45 % | Table II |
+| `addSd`, `propSd` (irinotecan) | 1.3 ng/mL, 16.7 % | Table II |
+| SN-38 formed first order from irinotecan, SN-38G from SN-38 | n/a | Methods, Pharmacokinetic analysis |
+| `lcl_sn38`, `lq_sn38`, `lvc_sn38`, `lvp_sn38` | 712 L/h, 1530 L/h, 408 L, 71,600 L | Table III (divided by Fm) |
+| IIV SN-38 CL, Q2, V1, V2 | 58, 56, 89, 59 % | Table III |
+| `addSd_sn38`, `propSd_sn38` | 0.56 ng/mL, 26.8 % | Table III |
+| `lcl_sn38g`, `lq_sn38g`, `lvc_sn38g`, `lvp_sn38g` | 66.8 L/h, 23.9 L/h, 37 L, 48.4 L | Table III (divided by Fm) |
+| IIV SN-38G CL, Q2, V1, V2 | 80, 97, 75, 59 % | Table III |
+| `addSd_sn38g` | 34.5 ng/mL (no proportional term) | Table III |
+| logit P(Y >= m) = Int + Slop * AUC(0-60), Int = sum of mu_L | n/a | Methods, Pharmacokinetic-pharmacodynamic analysis |
+| Irinotecan diarrhea `logite0`, `logitstep1..3` | 0.55, 1.23, 1.69, 1.16 (printed -0.55, -1.23, -1.69, -1.16) | Table V, irinotecan column |
+| Irinotecan diarrhea `e_auc_logit` | 4.26e-5 mL/(ng*h) | Table V |
+| SN-38G diarrhea `logite0`, `logitstep1..3` | 0.62, 1.10, 1.58, 0.90 (printed -0.62, -1.10, -1.58, -0.90) | Table V, SN-38G column |
+| SN-38G diarrhea `e_auc_logit` | 1.87e-4 mL/(ng*h) | Table V |
+
+# Virtual cohort
+
+Observed data are not available. The cohort below has 200 patients, each given
+the median dose of 300 mg/m^2 as a 1.5 h infusion, with body surface area
+drawn from a normal distribution around the median 1.87 m^2 (SD 0.2 m^2,
+truncated to the observed range). Plasma is sampled densely to 60 h, the
+window of the exposure metric.
+
+```{r cohort}
+set.seed(2002)
+n_sub <- 200
+obs_times <- sort(unique(c(seq(0, 4, by = 0.25), seq(4.5, 12, by = 0.5), seq(13, 60, by = 1))))
+
+cohort <- tibble(
+  id = seq_len(n_sub),
+  BSA = pmin(pmax(rnorm(n_sub, 1.87, 0.2), 1.29), 2.40)
+) |>
+  mutate(dose_mg = 300 * BSA)
+
+dose_rows <- cohort |>
+  transmute(id, BSA, time = 0, amt = dose_mg, rate = dose_mg / 1.5, evid = 1L, cmt = "central", dvid = NA_integer_)
+obs_rows <- cohort |>
+  select(id, BSA) |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(amt = 0, rate = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+events <- bind_rows(dose_rows, obs_rows) |>
+  arrange(id, time, desc(evid))
+```
+
+# Simulation
+
+```{r simulate}
+mod_pk <- readModelDb("Xie_2002_irinotecan")
+rxode2::rxSetSeed(2002)
+sim <- rxode2::rxSolve(mod_pk, events = events, returnType = "data.frame")
+
+# Typical patient: BSA 1.87 m^2, 300 mg/m^2, no between-subject variability
+events_typ <- events |>
+  filter(id == 1) |>
+  mutate(BSA = 1.87, amt = ifelse(evid == 1, 300 * 1.87, 0), rate = ifelse(evid == 1, 300 * 1.87 / 1.5, 0))
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod_pk), events = events_typ, returnType = "data.frame")
+```
+
+# Replicate published figures
+
+## Figure 1 -- concentration-time profiles
+
+```{r figure-1}
+sim_long <- sim |>
+  select(id, time, Cc, Cc_sn38, Cc_sn38g) |>
+  pivot_longer(-c(id, time), names_to = "analyte", values_to = "conc") |>
+  mutate(analyte = factor(analyte, c("Cc", "Cc_sn38", "Cc_sn38g"), c("Irinotecan", "SN-38", "SN-38G")))
+
+sim_long |>
+  filter(time > 0) |>
+  group_by(analyte, time) |>
+  summarise(
+    Q05 = quantile(conc, 0.05), Q50 = quantile(conc, 0.50), Q95 = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time after start of infusion (h)", y = "Total plasma concentration (ng/mL)",
+    caption = "Median and 90% interval, 300 mg/m^2 over 1.5 h. Compare with Figure 1 of Xie 2002."
+  )
+```
+
+The simulated ranges match the observed profiles of Figure 1: irinotecan peaks
+at a few thousand ng/mL at the end of the infusion, SN-38 at tens of ng/mL
+with a long, slowly declining tail (the very large apparent peripheral volume
+of SN-38), and SN-38G at a few hundred ng/mL.
+
+## Figure 4 -- predicted probability of each diarrhea score
+
+```{r figure-4}
+mod_iri <- readModelDb("Xie_2002_irinotecan_diarrhea_irinotecan")
+mod_g <- readModelDb("Xie_2002_irinotecan_diarrhea_sn38g")
+
+grade_probs <- function(sim_pd, auc) {
+  data.frame(
+    AUC = auc,
+    `0` = 1 - sim_pd$prob_diarrhea,
+    `1` = sim_pd$prob_diarrhea - sim_pd$prob_diarrhea_grade2,
+    `2` = sim_pd$prob_diarrhea_grade2 - sim_pd$prob_diarrhea_grade3,
+    `3` = sim_pd$prob_diarrhea_grade3 - sim_pd$prob_diarrhea_grade4,
+    `4` = sim_pd$prob_diarrhea_grade4,
+    check.names = FALSE
+  )
+}
+
+auc_iri <- seq(0, 50000, by = 500)
+auc_g <- seq(0, 25000, by = 250)
+pd_iri <- rxode2::rxSolve(mod_iri, events = data.frame(id = seq_along(auc_iri), time = 0, evid = 0, AUC_IRINOTECAN = auc_iri), returnType = "data.frame")
+pd_g <- rxode2::rxSolve(mod_g, events = data.frame(id = seq_along(auc_g), time = 0, evid = 0, AUC_SN38G = auc_g), returnType = "data.frame")
+
+fig4 <- bind_rows(
+  grade_probs(pd_iri, auc_iri) |> mutate(panel = "Irinotecan AUC(0-60)"),
+  grade_probs(pd_g, auc_g) |> mutate(panel = "SN-38G AUC(0-60)")
+) |>
+  pivot_longer(c(`0`, `1`, `2`, `3`, `4`), names_to = "score", values_to = "prob")
+
+ggplot(fig4, aes(AUC, prob, linetype = score)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(
+    x = "AUC(0-60) (ng*h/mL)", y = "Predicted probability", linetype = "Diarrhea score",
+    caption = "Replicates Figure 4 of Xie 2002."
+  )
+```
+
+# PKNCA validation
+
+AUC(0-60) is the exposure metric of the diarrhea models. PKNCA computes it per
+simulated patient and analyte; the sampling grid ends at 60 h, so `auclast`
+is AUC(0-60).
+
+```{r pknca}
+conc_nca <- sim_long |>
+  filter(!is.na(conc)) |>
+  mutate(analyte = as.character(analyte))
+dose_nca <- cohort |>
+  transmute(id, time = 0, dose = dose_mg) |>
+  tidyr::crossing(analyte = c("Irinotecan", "SN-38", "SN-38G"))
+
+conc_obj <- PKNCA::PKNCAconc(conc_nca, conc ~ time | analyte + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, dose ~ time | analyte + id, duration = 1.5)
+intervals <- data.frame(start = 0, end = 60, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Xie 2002 Results: mean (SD) AUC(0-60) 17,226 (8016), 403 (214) and 4416
+# (3816) ng*h/mL for irinotecan, SN-38 and SN-38G over the whole dose range.
+nca_mean <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "auclast") |>
+  group_by(analyte, PPTESTCD) |>
+  summarise(PPORRES = mean(PPORRES), .groups = "drop")
+reference <- data.frame(analyte = c("Irinotecan", "SN-38", "SN-38G"), auclast = c(17226, 403, 4416))
+
+tbl <- ncaComparisonTable(nca_mean, reference, by = "analyte", units = c(auclast = "ng*h/mL"))
+knitr::kable(tbl, caption = "Mean AUC(0-60): simulated (300 mg/m^2) versus Xie 2002 Results (all doses).")
+```
+
+The simulated means at the median dose agree with the published cohort means
+for all three analytes. The published means pool doses of 100-350 mg/m^2, so a
+small difference in either direction is expected.
+
+The typical-patient values (BSA 1.87 m^2, 300 mg/m^2, no variability) are a
+deterministic check of the transcribed parameters:
+
+```{r typical-auc}
+auc_trap <- function(t, c) sum(diff(t) * (head(c, -1) + tail(c, -1)) / 2)
+typ <- sim_typ |>
+  filter(time <= 60) |>
+  summarise(
+    Irinotecan = auc_trap(time, Cc),
+    `SN-38` = auc_trap(time, Cc_sn38),
+    `SN-38G` = auc_trap(time, Cc_sn38g)
+  )
+knitr::kable(typ, digits = 0, caption = "Typical-patient AUC(0-60) (ng*h/mL).")
+
+# Irinotecan typical CL at 1.87 m^2 is the 31.6 L/h quoted in the Results.
+stopifnot(
+  abs(16.9 * 1.87 - 31.6) < 0.05,
+  abs(typ$Irinotecan / 17226 - 1) < 0.15,
+  abs(typ$`SN-38` / 403 - 1) < 0.15,
+  abs(typ$`SN-38G` / 4416 - 1) < 0.15
+)
+```
+
+# Diarrhea grade frequencies
+
+At the cohort's own exposures, the diarrhea models should reproduce the
+observed distribution of worst grades (Results: 46/28/20/4/2 % for grades 0-4
+in the full data set and 46/24/20/5/5 % in the SN-38G data set). The expected
+frequency is the mean over patients of each grade's predicted probability.
+
+```{r grade-frequencies}
+auc_ind <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, analyte, PPORRES) |>
+  pivot_wider(names_from = analyte, values_from = PPORRES)
+
+pd_cohort_iri <- rxode2::rxSolve(mod_iri, events = data.frame(id = auc_ind$id, time = 0, evid = 0, AUC_IRINOTECAN = auc_ind$Irinotecan), returnType = "data.frame")
+pd_cohort_g <- rxode2::rxSolve(mod_g, events = data.frame(id = auc_ind$id, time = 0, evid = 0, AUC_SN38G = auc_ind$`SN-38G`), returnType = "data.frame")
+
+freq <- bind_rows(
+  grade_probs(pd_cohort_iri, auc_ind$Irinotecan) |> mutate(model = "Irinotecan AUC"),
+  grade_probs(pd_cohort_g, auc_ind$`SN-38G`) |> mutate(model = "SN-38G AUC")
+) |>
+  pivot_longer(c(`0`, `1`, `2`, `3`, `4`), names_to = "score", values_to = "prob") |>
+  group_by(model, score) |>
+  summarise(predicted = 100 * mean(prob), .groups = "drop") |>
+  mutate(observed = c(46, 28, 20, 4, 2, 46, 24, 20, 5, 5))
+
+freq |>
+  dplyr::rename("Model" = model, "Diarrhea score" = score, "Predicted (%)" = predicted, "Observed (%)" = observed) |>
+  knitr::kable(digits = 1)
+
+# Centre check, robust to the cohort draw: a sign or scale error in an
+# intercept or slope moves these by tens of percentage points.
+stopifnot(quantile(abs(freq$predicted - freq$observed), 0.9) < 8)
+```
+
+# Assumptions and deviations
+
+* **IIV scale.** Tables II-III report inter-individual variability in percent
+  without defining it; the variances use the log-normal identity
+  `omega^2 = log(1 + CV^2)`.
+* **Metabolite parameterisation.** Metabolite parameters are apparent values
+  divided by the formation fraction (Fm), so the metabolite states carry
+  amounts on that apparent scale and the whole irinotecan (or SN-38)
+  elimination flux enters the next compartment. The molar-mass ratios of the
+  metabolites to irinotecan are absorbed into Fm in the same way.
+* **BSA.** All irinotecan parameters are directly proportional to BSA, as the
+  Results state. The SN-38 and SN-38G parameters are printed in L/h and L,
+  not per m^2, and carry no BSA scaling. The paper's sequential fit fixed each
+  patient's irinotecan (and SN-38) parameters before fitting the next analyte;
+  the packaged model simulates all three jointly with independent random
+  effects, which is the population model the tables describe.
+* **Ordinal sign convention.** Xie 2002 parameterises the cumulative logits
+  of P(grade >= m); the library convention for proportional-odds models is
+  P(grade <= m). The printed intercepts are therefore stored with their sign
+  flipped (`logite0` = 0.55 for the printed -0.55, and so on), and the
+  exposure term enters the P(grade <= m) logits with a negative sign. The
+  printed exceedance probabilities are recovered exactly as `prob_diarrhea`
+  (grade >= 1) through `prob_diarrhea_grade4`.
+* **No random effect in the diarrhea models.** Neither an inter-individual
+  random effect on the exposure-diarrhea relation nor a second-course
+  difference was significant, so none is included.
+* **Exposure as data.** The diarrhea models take AUC(0-60) as a covariate,
+  as the source did. The virtual cohort here computes it with PKNCA from the
+  packaged PK model; the source used individual post hoc estimates.
+* **Virtual cohort dose.** The dose distribution within 100-350 mg/m^2 is not
+  reported beyond its median, so the cohort uses 300 mg/m^2 throughout.
+* **Screened covariates not retained** are documented in each model's
+  `covariatesDataExcluded`: age, sex, cisplatin and tipifarnib on PK
+  (tipifarnib changed irinotecan clearance by less than 15%), and cisplatin,
+  tipifarnib, tumour type and tumour number on diarrhea.
+* No erratum to Xie 2002 was found (literature check, December 2026).
