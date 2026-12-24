@@ -10910,6 +10910,8 @@ navbar:
         href: articles/Revilla_2010_vancomycin.html
       - text: "Vancomycin (Roberts 2011)"
         href: articles/Roberts_2011_vancomycin.html
+      - text: "Vancomycin (Schaedeli 1998)"
+        href: articles/Schaedeli_1998_vancomycin.html
       - text: "Vancomycin (Shen 2021)"
         href: articles/Shen_2021_vancomycin.html
       - text: "Vancomycin (Shen 2024)"
@@ -14170,6 +14172,7 @@ articles:
   - articles/Sayadi_2026_dalbavancin
   - articles/Scarpignato_2022_vonoprazan
   - articles/SchaedeliStark_2024_balovaptan
+  - articles/Schaedeli_1998_vancomycin
   - articles/Schaefer_1996_ciprofloxacin
   - articles/Schalkwijk_2018_efavirenz
   - articles/Scheuher_2023_ADC_platform_qsp

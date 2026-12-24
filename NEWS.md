@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Schaedeli 1998 vancomycin ([doi:10.1016/S0009-9236(98)90118-7](https://doi.org/10.1016/S0009-9236(98)90118-7)) -- adults on long-term high-flux intermittent hemodialysis (registers the covariate `RRT_HEMODIAL_UREA_CL`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
