@@ -2318,6 +2318,14 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Chen_2026_danicopan.R` (`rmax_alternative_pathway_activity` = 3.05% against a typical baseline of 29.1%).
 - **Notes:** Do not encode the source's `Imax` as `limax`: that name is an increment, and reading 3.05 as the amount of activity removed would leave a typical patient at about 26% rather than about 3% at full inhibition.
 
+### lrmax_bis (**canonical log-transformed minimum attainable Bispectral Index under maximal hypnotic effect**)
+- **Type:** paper-named-param
+- **Role:** Log of the minimum Bispectral Index (BIS, a unitless 0-100 processed-EEG sedation index) reached at saturating hypnotic concentration -- the plateau-level counterpart of `le0`/`lrbase` for the `BIS` output. A member of the `lrmax_<output>` family: the source estimates the attained minimum level, not the decrement, so the inhibitory sigmoid is written `BIS = rmax_bis + (e0 - rmax_bis) * ec50^hill / (ec50^hill + conc^hill)`. Inside `model()` the bare name is `rmax_bis`. Log-transformed because the minimum BIS is strictly positive; use the bare `rmax_bis` only where a source makes the value signed or gives it an additive random effect.
+- **Source aliases:**
+  - `Emax`, `EMAX` -- Barbosa 2009 Table 3, defined there as the "minimum BIS value" (the bottom of the GraphPad sigmoid Emax curve), i.e. a level, not an increment.
+- **Example models:** `Barbosa_2009_propofol_onpump.R` (`rmax_bis` = 30.4 against a baseline `e0` = 93) and `Barbosa_2009_propofol_offpump.R` (`rmax_bis` = 38.0 against `e0` = 92).
+- **Notes:** Do not encode the source's "Emax" as `lemax`: that name is an increment, and reading 30.4 as the amount of BIS removed would leave a typical patient near 63 rather than near 30 at full hypnotic effect. Pairs with `le0` (drug-free baseline BIS), `lec50` (half-maximal concentration) and `hill` (the GraphPad natural-scale Hill slope). The `BIS` output canonical is registered in `compartment-names.md`.
+
 ### rmax_lsr28 (**canonical bare maximum attainable level of the log 28-day seizure rate intercept**)
 - **Type:** paper-named-param
 - **Role:** Bare (untransformed) member of the `lrmax_<output>` plateau-level family for the natural log-transformed 28-day seizure rate `lsr28`: the level the intercept term reaches under maximal drug effect, in log(seizures per 28 days). The drug increment is recovered as a difference, `lsr28 = int - (int - rmax_lsr28) * CAV / (ec50 + CAV) + ...`. Bare because the value is signed (negative in the founding model), following the positivity condition of the "Transform prefixes" rule.
