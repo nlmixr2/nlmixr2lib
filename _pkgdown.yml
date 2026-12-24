@@ -6730,6 +6730,8 @@ navbar:
         href: articles/Hirasawa_2022_leicns_pk31_csf_flow.html
       - text: "Morphine rat pbpk (Yamamoto 2017)"
         href: articles/Yamamoto_2017_cns_pbpk_rat.html
+      - text: "Morphine rat pbpk (vanValkengoed 2025)"
+        href: articles/vanValkengoed_2025_leicns_pk34_brain_pgp.html
       - text: "Morphine rat tbecf1 (deWitte 2018)"
         href: articles/deWitte_2018_morphine_rat_eeg.html
       - text: "Morphine rat tbpl4 (deWitte 2018)"
@@ -15285,6 +15287,7 @@ articles:
   - articles/vanRongen_2018_midazolam
   - articles/vanSchaick_2016_prucalopride_pediatric
   - articles/vanSteeg_2007_atenolol_isoprenaline_rat
+  - articles/vanValkengoed_2025_leicns_pk34_brain_pgp
   - articles/vanWijk_2019_paracetamol
   - articles/vandeKreeke_2026_antibiotic_immune_bacteremia
   - articles/vandeVelde_2020_vincristine
