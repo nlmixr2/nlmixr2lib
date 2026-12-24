@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hoglund 2026 ivermectin, its M1 / M3 / M6 metabolites and mosquito lethality ([doi:10.1038/s41598-026-58918-9](https://doi.org/10.1038/s41598-026-58918-9)) -- healthy adult Thai volunteers.
+- Add Thuresson 2006 BDE-209 serum apparent half-life ([doi:10.1289/ehp.8350](https://doi.org/10.1289/ehp.8350)) -- occupationally PBDE-exposed Swedish adults.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
