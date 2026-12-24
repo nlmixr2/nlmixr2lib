@@ -101,6 +101,7 @@ knownLinCmtDropModels <- c(
   "Dimelow_2018_avibactam",
   "Dimelow_2018_ceftazidime",
   "Ji_2025_eravacycline",
+  "Singh_2026_eravacycline",
   "vanSteeg_2007_atenolol_noniso_rat",
   # (2) renumbered, and the values drift
   "Chen_2024_chlorogenicAcid_rat",

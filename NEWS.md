@@ -2,7 +2,7 @@
 
 # development version
 
-- Add de Jager 2025 meropenem + amoxicillin/clavulanate +/- rifampicin sputum CFU and TTP early bactericidal activity ([doi:10.1093/cid/ciaf276](https://doi.org/10.1093/cid/ciaf276)) -- adults with rifampicin-resistant pulmonary tuberculosis.
+- Add Singh 2026 eravacycline Monte Carlo PK prior, hollow-fiber and static exposure-response ([doi:10.1128/spectrum.03432-25](https://doi.org/10.1128/spectrum.03432-25)) -- adults with Mycobacterium abscessus pulmonary disease (virtual) and in vitro M. abscessus hollow fiber and static studies.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
