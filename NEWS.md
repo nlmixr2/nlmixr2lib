@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Forn-Cuni 2026 bedaquiline zebrafish PKPD ([doi:10.1002/cpt.70567](https://doi.org/10.1002/cpt.70567)) -- *Mycobacterium marinum*-infected zebrafish (*Danio rerio*) larvae on waterborne treatment (registers the covariate `DOSE_BEDAQUILINE_UM`).
+- Add Assefa 2026 tazobactam ([doi:10.1186/s13054-026-06321-1](https://doi.org/10.1186/s13054-026-06321-1)) -- critically ill adults without renal replacement therapy, pooled from nine studies (registers the covariate `CONMED_CEFTOLOZANE`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
