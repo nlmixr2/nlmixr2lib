@@ -710,21 +710,14 @@ The Cao 2013 mAb mPBPK family uses paper-anatomical compartment names that are a
 - **Example models:** `Braniff_2025_lorlatinib_qsp.R` (founding example).
 - **Notes:** In Braniff 2025 this terminal state is load-bearing beyond simple clearance: it appears in the shell-to-core transfer rate `kn`, and its initial value is bounded by the paper's no-spontaneous-shrinkage constraint `N_n4 < kg0 * tau * N_p`.
 
-### sensitive_cells (**canonical treatment-sensitive tumor-cell subpopulation**)
-- **Type:** compartment
-- **Role:** Number (or size) of the treatment-sensitive subpopulation of tumor cells in a model that splits a tumor-cell population into a sensitive and a resistant state, with switching between them. Paired with `resistant_cells`.
-- **Source aliases:**
-  - `S` -- Zhou 2024 notation for the ADCC-sensitive LIM1215 subpopulation (single-cell RNA clusters 2 and 4).
-- **Example models:** `Zhou_2024_cetuximab_invitro.R` (founding example; in-vitro LIM1215 cells under cetuximab-induced ADCC, cells per well; switches to `resistant_cells` at `kmut` while a challenge is on and is replenished from it at `krev` while it is off).
-- **Notes:** Follows the `*_cells` naming of the tumor-cell states (`cycling_cells`, `damaged_cells1`-`damaged_cells5`). Distinct from the registered `S` / `R` entries, which are BACTERIAL susceptible / resistant subpopulations, and from the Stein-model `shrink` state, which is a closed-form exponential decay of a tumor-size fraction rather than a cell population with switching. Units are model-specific (cells per well in vitro, mm^3 for a xenograft pool) and are recorded in the model's `compartmentData`.
-
 ### resistant_cells (**canonical treatment-resistant tumor-cell subpopulation**)
 - **Type:** compartment
-- **Role:** Number (or size) of the treatment-resistant subpopulation of tumor cells, paired with `sensitive_cells` in a sensitive / resistant split, or standing alone as the drug-resistant pool beside a proliferating-cell chain.
+- **Role:** Number (or size, or secreted biomarker equivalent) of the treatment-resistant subpopulation of tumor cells, paired with `sensitive_cells` in a sensitive / resistant split, or standing alone as the drug-resistant pool beside a proliferating-cell (`cycling_cells`) / damaged-cell transit chain.
 - **Source aliases:**
   - `R` -- Zhou 2024 notation for the ADCC-resistant LIM1215 subpopulation (single-cell RNA clusters 0, 1 and 3).
-- **Example models:** `Zhou_2024_cetuximab_invitro.R` (founding example; killed at a clone-specific rate that decays with accumulated ADCC exposure, and reverts to `sensitive_cells` off challenge), `Eigenmann_2017_erlotinib_gefitinib_mouse.R` (drug-resistant proliferating tumor cells in mm^3 beside the Simeoni-type `cycling_cells` / damaged-cell chain).
-- **Notes:** See `sensitive_cells`. Distinct from the bacterial `R` entry.
+  - `Res`, `MPr` -- Otani 2024 paper notation (`Res(t)`) and Monolix model state (`MPr`) for the drug-resistant multiple myeloma cell subpopulation contributing to serum M-protein (g/dL).
+- **Example models:** `Eigenmann_2017_erlotinib_gefitinib_mouse.R` (drug-resistant proliferating tumor cells in mm^3 beside the Simeoni-type `cycling_cells` / damaged-cell chain), `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (drug-resistant myeloma subpopulation in g/dL M-protein equivalents growing exponentially at `kge * (1 + e_tum_t4_14_kge * TUM_T4_14)` beside the Simeoni `cycling_cells` / `damaged_cells1..3` chain).
+- **Notes:** Follows the `*_cells` naming of the tumor-cell states (`cycling_cells`, `damaged_cells1`-`damaged_cells5`), also used in Zhou 2024 in-vitro cetuximab ADCC phenotypic-switching models alongside `sensitive_cells`. Distinct from the bacterial `R` entry and from the Stein-model `growth` state. Units are model-specific and are recorded in the model's `compartmentData`.
 
 ### growth (**canonical Stein-model tumor-growth sub-state**)
 - **Type:** compartment
@@ -8094,6 +8087,22 @@ K-PD (kinetic-pharmacodynamic) models treat dose as entering a hypothetical body
 - **Example models:** `Bruno_2012_capecitabine_docetaxel_tgi.R` (docetaxel as one of two additive K-PD drug-effect arms of a tumor-growth-inhibition model), `Schneider_2025_bevacizumab_nsclc_tgi.R` (docetaxel as the second member of the microtubule mechanism-of-action group, weighted relative to paclitaxel, with two-compartment PK and the cumulative-exposure accumulator `auc_central_docetaxel`).
 - **Notes:** Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan` / `olaparib` / `ethinylestradiol`. Docetaxel already appears in the library as a parent analyte with bare canonical names (`Koolen_2010_docetaxel.R`, `Ozawa_2007_docetaxel.R`, `Puisset_2007_docetaxel.R`, `Janssen_2023_docetaxel.R`, `Rietveld_2025_docetaxel.R`, `Netterberg_2017_docetaxel.R`); this suffix is for combination models in which neither drug can claim the bare names.
 
+### bortezomib (**canonical bortezomib K-PD drug-name suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Bortezomib drug-name suffix for combination K-PD compartments and drug-effect parameters (`depot_kpd_bortezomib`, `lkkill_bortezomib`, `kkill_bortezomib`, `etalkkill_bortezomib`) in multi-agent regimens where no single drug claims the bare canonical names.
+- **Source aliases:**
+  - `Bor`, `d3` / `k3` -- Otani 2024 paper notation (`Bor(t)`, `k_bor`) and Monolix model state / parameter (`d3`, `k3`, `TNUM = 3`).
+- **Example models:** `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (bortezomib as one of three additive K-PD drug-effect arms in the VRd multiple myeloma M-protein TGI model).
+- **Notes:** Full INN name (lowercase), matching `sunitinib` / `irinotecan` / `capecitabine` / `docetaxel` for co-administered agents in oncology combination models. Standalone bortezomib models (`Hanley_2017_bortezomib.R`, `Ramakrishnan_2019_bortezomib_*.R`) keep bare canonical names.
+
+### lenalidomide (**canonical lenalidomide K-PD drug-name suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Lenalidomide drug-name suffix for combination K-PD compartments and drug-effect parameters (`depot_kpd_lenalidomide`, `lkkill_lenalidomide`, `kkill_lenalidomide`, `etalkkill_lenalidomide`) in multi-agent regimens where no single drug claims the bare canonical names.
+- **Source aliases:**
+  - `Len`, `d8` / `k8` -- Otani 2024 paper notation (`Len(t)`, `k_len`) and Monolix model state / parameter (`d8`, `k8`, `TNUM = 8`).
+- **Example models:** `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (lenalidomide as one of three additive K-PD drug-effect arms in the VRd multiple myeloma M-protein TGI model).
+- **Notes:** Full INN name (lowercase), matching `bortezomib` / `capecitabine` / `docetaxel` for co-administered agents in oncology combination models. Standalone lenalidomide models (`Liang_2024_lenalidomide.R`, `Ma_2025_lenalidomide.R`, `Kim_2026_lenalidomide.R`) keep bare canonical names.
+
 ### bevacizumab (**canonical bevacizumab sibling-drug suffix**)
 - **Type:** metabolite-suffix
 - **Role:** Bevacizumab drug-name suffix for multi-drug combination models in which no single agent is the parent, covering its PK cascade (`central_bevacizumab`, `peripheral1_bevacizumab`), its cumulative-exposure accumulator `auc_central_bevacizumab` and the associated parameters (`lcl_bevacizumab`, `lvc_bevacizumab`, `Cc_bevacizumab`, drug-effect weight `lw_bevacizumab`, resistance rate `lres_bevacizumab`).
@@ -9997,26 +10006,16 @@ Sibling-drug suffixes for the Hill-McManus 2017 dual-urate-lowering-therapy PKPD
 
 ## Corticosteroid sibling-drug suffixes
 
-Sibling-drug suffixes for models that fit dexamethasone alongside another corticosteroid (such as betamethasone) or carry dexamethasone as a co-administered K-PD agent alongside a primary oncology drug, so dexamethasone cannot claim the bare canonical names. Full INN name (lowercase), following the `dapagliflozin` / `empagliflozin` / `canagliflozin` precedent. A standalone model of dexamethasone keeps the bare names.
+Sibling-drug suffixes for models that fit dexamethasone alongside another corticosteroid (betamethasone) or as part of a multi-drug combination regimen, so neither drug can claim the bare canonical names. Full INN names (lowercase), following the `dapagliflozin` / `empagliflozin` / `canagliflozin` and `capecitabine` / `docetaxel` precedent. Note `dex` is already registered for dexrazoxane, so dexamethasone always uses the full INN suffix. A standalone model of dexamethasone keeps the bare names.
 
 ### dexamethasone (**canonical dexamethasone sibling-drug suffix**)
 - **Type:** metabolite-suffix
-- **Role:** Dexamethasone drug-name suffix covering its PK compartments (`depot_oral_dexamethasone`, `depot_im_dexamethasone`, `central_dexamethasone`, `peripheral1_dexamethasone`, `peripheral2_dexamethasone`, plus paper-specific maternal-fetal states), K-PD virtual depot (`depot_kpd_dexamethasone`), parameters (`lcl_dexamethasone`, `lcl_placenta_dexamethasone`, `lka_oral_dexamethasone`, `lka_im_dexamethasone`, `lfdepot_oral_dexamethasone`, `lkel_dexamethasone`, `lslope_dexamethasone`), outputs (`Cc_dexamethasone`, `Cfetal_dexamethasone`) and their residual SDs (`expSd_dexamethasone`, `expSd_Cfetal_dexamethasone`).
+- **Role:** Dexamethasone drug-name suffix covering its PK or K-PD compartments (`depot_oral_dexamethasone`, `depot_im_dexamethasone`, `depot_kpd_dexamethasone`, `central_dexamethasone`, `peripheral1_dexamethasone`, `peripheral2_dexamethasone`, plus paper-specific maternal-fetal states), its parameters (`lcl_dexamethasone`, `lcl_placenta_dexamethasone`, `lka_oral_dexamethasone`, `lka_im_dexamethasone`, `lfdepot_oral_dexamethasone`, `lkkill_dexamethasone`, `kkill_dexamethasone`), its outputs (`Cc_dexamethasone`, `Cfetal_dexamethasone`) and their residual SDs (`expSd_dexamethasone`, `expSd_Cfetal_dexamethasone`).
 - **Source aliases:**
   - `DEX`, `DEX-P` -- Krzyzanski 2023 subscripts (`CL^m_DEX`, `C^m_pDEX`) and regimen labels.
-  - `Dex`, `KDEd`, `KD_dex`, `kDex` -- Pitoy 2024 dexamethasone K-PD notation (`Ad`, `Cd`, `CdM`).
-- **Example models:** `Krzyzanski_2023_corticosteroids_mpbpk.R` (founding example; hybrid maternal-placental-fetal mPBPK model fitted jointly to dexamethasone and betamethasone literature data), `Pitoy_2024_isatuximab.R` (dexamethasone K-PD arm `depot_kpd_dexamethasone` / `lkel_dexamethasone` / `lslope_dexamethasone` co-administered with isatuximab and pomalidomide in RRMM).
-
-## Immunomodulatory sibling-drug suffixes
-
-Sibling-drug suffix for models that carry an immunomodulatory imide drug (IMiD) such as pomalidomide as a co-administered PK or K-PD arm alongside a primary therapeutic antibody, so neither co-medication collides with the unsuffixed primary drug or with another co-administered K-PD agent. Full INN name (lowercase). A standalone model of pomalidomide keeps the bare names.
-
-### pomalidomide (**canonical pomalidomide drug-name suffix**)
-- **Type:** metabolite-suffix
-- **Role:** Pomalidomide drug-name suffix covering its K-PD or PK compartments (`depot_kpd_pomalidomide`, `depot_pomalidomide`, `central_pomalidomide`), parameters (`lkel_pomalidomide`, `lslope_pomalidomide`), and outputs when co-administered alongside a primary agent such as isatuximab.
-- **Source aliases:**
-  - `Pom`, `KDEp`, `KD_pom`, `kPom` -- Pitoy 2024 pomalidomide K-PD notation (`Ap`, `Cp`, `CpM`).
-- **Example models:** `Pitoy_2024_isatuximab.R` (founding example; pomalidomide K-PD arm `depot_kpd_pomalidomide` / `lkel_pomalidomide` / `lslope_pomalidomide` co-administered with isatuximab and dexamethasone in RRMM).
+  - `Dex`, `d6` / `k6` -- Otani 2024 paper notation (`Dex(t)`, `k_dex`) and Monolix model state / parameter (`d6`, `k6`, `TNUM = 6`).
+- **Example models:** `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (dexamethasone as one of three additive K-PD drug-effect arms in the VRd multiple myeloma M-protein TGI model).
+- **Notes:** Also used for joint dexamethasone / betamethasone maternal-placental-fetal mPBPK models (Krzyzanski 2023). Full INN name (lowercase) because `dex` is already registered for dexrazoxane.
 
 ---
 

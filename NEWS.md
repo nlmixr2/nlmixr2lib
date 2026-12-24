@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Pitoy 2024 isatuximab, dexamethasone, and pomalidomide joint serum M-protein and PFS model ([doi:10.1002/psp4.13206](https://doi.org/10.1002/psp4.13206)) -- adults with relapsed/refractory multiple myeloma.
+- Add Otani 2024 bortezomib + lenalidomide + dexamethasone (VRd) serum M-protein two-population TGI model ([doi:10.1002/psp4.13225](https://doi.org/10.1002/psp4.13225)) -- newly diagnosed multiple myeloma patients in CoMMpass IA16 (registers covariates `RISS_II`, `RISS_III`, `RESP_VGPR`, `RESP_PR`, `TUM_T4_14`; compartment `resistant_cells` and K-PD drug suffixes `bortezomib`, `lenalidomide`, `dexamethasone`; parameter `logitfres` / `fres`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
