@@ -5567,13 +5567,14 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Notes:** Which route fills the lumen does not change the state's identity -- it is the luminal drug amount either way -- so the exsorption-fed variant is **not** given a separate canonical. Two properties do vary across members and belong in the per-model `description` and `compartmentData` notes rather than in the name. First, the **return destination**: the PBPK members reabsorb into the perfused `gut` tissue, whereas a semi-mechanistic popPK model with no gut-tissue state reabsorbs directly into `central`. Second, whether the lumen is an **elimination route or a distribution site**: with a faecal arm it removes drug from the body, but when reabsorption is complete (Bulitta 2019 estimated the reabsorbed fraction at >0.99 and then fixed it to 1.0, consistent with pefloxacin's complete bioavailability) the pool returns everything it receives and contributes only to the apparent volume and the terminal slope. A model of the second kind should say so explicitly, because a reader who assumes the first kind will mis-read its mass balance.
 
 
-### enterocyte (**canonical intestinal epithelial storage pool**)
+### enterocyte (**canonical intestinal epithelial compartment**)
 - **Type:** compartment
-- **Role:** Intestinal epithelial (enterocyte) storage pool. Material is taken up into the epithelium from `gut_lumen` and returned to the lumen downstream by epithelial sloughing rather than passing into the systemic circulation, so the pool is a delaying sink on the faecal path and not an absorption step. Registered for nutrient / trace-metal PBPK models in which mucosal sequestration and turnover regulate net absorption.
+- **Role:** Intestinal epithelial (enterocyte) compartment sitting between the intestinal lumen (`intestine` or `gut_lumen`) and either the systemic circulation (`central`) or the faecal path. Covers both (a) mucosal sequestration / turnover pools in nutrient and trace-metal PBPK models where uptake from `gut_lumen` returns to `gut_lumen_lower` by epithelial sloughing, and (b) mechanistic oral-absorption enterocyte pools that mediate bidirectional P-glycoprotein (ABCB1) efflux back to `intestine` alongside portal absorption onward into `central`.
 - **Source aliases:**
   - `AGE` / `FENT` / `KENT` -- Campbell 2023 supplement code notation ("amount of Mn in enterocytes").
-- **Example models:** `Campbell_2023_manganese_monkey_pbpk.R`, `Campbell_2023_manganese_human_pbpk.R`.
-- **Notes:** Distinct from `presystemic`, which holds ABSORBED material en route to the systemic circulation. Material in `enterocyte` never reaches plasma -- it is destined for `gut_lumen_lower` and then `a_feces`.
+  - `Enterocyte` / `losartan_ent` / `[Lent]` -- Babaev 2025 Figure 2, Supplementary Table S2, and BioModels `MODEL2504020001`.
+- **Example models:** `Campbell_2023_manganese_monkey_pbpk.R`, `Campbell_2023_manganese_human_pbpk.R`, `Babaev_2025b_losartan.R`.
+- **Notes:** Distinct from `presystemic`, which is defined around pre-systemic first-pass metabolism splitting absorbed drug into intact parent and pre-systemically formed metabolite; `enterocyte` carries unchanged substance in the intestinal epithelium (either sequestered for sloughing as in Campbell 2023, or undergoing bidirectional ABCB1 efflux to `intestine` and absorption to `central` without enterocyte metabolism as in Babaev 2025).
 
 ### gut_lumen_lower (**canonical lower-gastrointestinal luminal reservoir**)
 - **Type:** compartment
@@ -11709,22 +11710,10 @@ Suffixes for models that carry several insulin products at once, each with its o
 - **Source aliases:** `ILPS` -- Tham 2017 Supplement Methods.
 - **Example models:** `Tham_2017_insulin.R`.
 
----
-
-## Neuromuscular blockade pharmacodynamic states
-
-### cmap (**canonical compound muscle action potential output compartment**)
-- **Type:** compartment
-- **Role:** Compound muscle action potential (CMAP) amplitude used as a neuromuscular-blockade pharmacodynamic endpoint (typically expressed as % of pre-treatment baseline, or in mV; the model's `units` say which). In an indirect-response K-PD model of botulinum neurotoxin type A, the virtual drug-infusion rate inhibits CMAP production (`Kin`), reducing amplitude from baseline until the virtual drug pool decays.
+### e3174 (**canonical carboxylosartan / E-3174 active metabolite suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Losartan carboxylic acid (E-3174 / EXP-3174), the active CYP2C9-formed metabolite of losartan responsible for the primary AT1-receptor antagonism. Enables canonical metabolite compartments (`central_e3174`, `auc_central_e3174`), concentration output (`Cc_e3174`), disposition and lag parameters (`lcl_e3174`, `lvc_e3174`, `ltlag_e3174`), and residual error (`propSd_e3174`).
 - **Source aliases:**
-  - `CMAP`, `A(2)` -- Ryu 2024 Figure 1 and Equation 2.
-- **Example models:** `Ryu_2024_botulinumToxinA_mouse.R`, `Ryu_2024_botulinumToxinA_rat.R`, `Ryu_2024_botulinumToxinA_human.R` (founding examples; % of baseline CMAP amplitude).
-- **Notes:** Standard electrophysiological acronym with no collision in the register. Multi-endpoint models suffix CMAP-specific IDR parameters with `_cmap` (`lemax_cmap`, `ledk50_cmap`, `lkin_cmap`, `lrbase_cmap`, `addSd_cmap`).
-
-### digit_abduction_score (**canonical rodent digit abduction score output compartment**)
-- **Type:** compartment
-- **Role:** Rodent Digit Abduction Score (DAS), a 0-4 neuromuscular-weakness score measuring reduction in hindlimb digit abduction and leg extension following intramuscular botulinum neurotoxin administration (0 = normal, 4 = maximal reduction). Modelled as a continuous indirect-response state in the founding models, where the virtual drug-infusion rate stimulates score production (`Kin`) above a small positive baseline (`Kin / Kout`).
-- **Source aliases:**
-  - `DAS`, `A(3)` -- Ryu 2024 Figure 1 and Equation 3.
-- **Example models:** `Ryu_2024_botulinumToxinA_mouse.R`, `Ryu_2024_botulinumToxinA_rat.R` (founding examples).
-- **Notes:** Spelled out as `digit_abduction_score` rather than `das` to avoid conceptual collision with the registered rheumatoid-arthritis Disease Activity Score states (`das28` / `das28cfb`), following the spelled-out form for K-PD biomarker compartments. Multi-endpoint models suffix DAS-specific IDR parameters with `_digit_abduction_score` (`lemax_digit_abduction_score`, `ledk50_digit_abduction_score`, `lkin_digit_abduction_score`, `lkout_digit_abduction_score`, `addSd_digit_abduction_score`).
+  - `E-3174` / `E3174` / `[Ccc]` / `C_m` -- Babaev 2025 Tables S1-S4 and BioModels `MODEL2504020001`; Tensil 2026 (`Cc_e3174`, `liver_e3174`, `venous_e3174`).
+- **Example models:** `Babaev_2025b_losartan.R`, `Tensil_2026_losartan_pbpk.R`.
+- **Notes:** Regularises the `_e3174` suffix already shipped in `Tensil_2026_losartan_pbpk.R`. Keeps the abbreviated token `e3174` rather than spelling out `carboxylosartan` to stay synchronised with existing losartan models.
