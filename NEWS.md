@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jayachandran 2026 rifapentine and desacetyl rifapentine in plasma and breast milk ([doi:10.1002/cpt.70479](https://doi.org/10.1002/cpt.70479)) -- pregnant and postpartum women with latent tuberculosis infection, with or without HIV.
+- Add Li 2026 adalimumab biosimilar SCT630 and Humira ([doi:10.1016/j.curtheres.2026.100848](https://doi.org/10.1016/j.curtheres.2026.100848)) -- Chinese healthy adults and adults with moderate to severe plaque psoriasis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

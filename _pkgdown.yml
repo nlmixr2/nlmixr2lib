@@ -218,6 +218,8 @@ navbar:
         href: articles/FDA_2007_adalimumab.html
       - text: "Adalimumab (Jovanovic 2026)"
         href: articles/Jovanovic_2026_adalimumab.html
+      - text: "Adalimumab (Li 2026)"
+        href: articles/Li_2026_adalimumab.html
       - text: "Adalimumab (Liao 2020)"
         href: articles/Liao_2020_adalimumab.html
       - text: "Adalimumab (Ling 2024)"
@@ -16281,6 +16283,7 @@ articles:
   - articles/Li_2025_tetrahydrocannabinol
   - articles/Li_2025a_proteinC
   - articles/Li_2026_PF06804103
+  - articles/Li_2026_adalimumab
   - articles/Li_2026_alvespimycin
   - articles/Li_2026_anakinra
   - articles/Li_2026_bbt_micelles_mouse
