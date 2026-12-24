@@ -1,0 +1,762 @@
+---
+title: "Dabrafenib + trametinib MAPK signaling QSP (Sommariva 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dabrafenib + trametinib MAPK signaling QSP (Sommariva 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r load-model}
+# Compile the 416-ODE, 860-reaction CR-CRN model once and reuse throughout.
+ui <- rxode2::rxode2(readModelDb("Sommariva_2023_dabrafenib_trametinib_qsp"))
+```
+
+# Model and source
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Front Syst Biol. 2023;3:1207898](https://doi.org/10.3389/fsysb.2023.1207898)
+* Supplement (Appendices S1-S2, Table S1): <https://www.frontiersin.org/articles/10.3389/fsysb.2023.1207898/full#supplementary-material>
+* Authors' code deposit: <https://github.com/theMIDAgroup/CRC_CRN>
+
+Sommariva et al. (2023) analyze a mass-action chemical reaction network
+(CR-CRN) of G1-S phase signal transduction in a colorectal cancer (CRC) cell
+(originally formulated by Tortolina et al. 2015, Castagnino et al. 2016, and
+Sommariva et al. 2021a, 2021b). The network spans 10 pathways (including MAPK,
+PI3K/PTEN/AKT, WNT, TGF-beta, and TP53) across 419 base chemical species (411
+dynamic intracellular proteins/complexes and 8 clamped constant boundary inputs)
+interacting through 851 elementary mass-action reactions. The paper extends the
+CR-CRN to simulate partial and complete gain-of-function (GoF) mutations of
+`KRAS`, loss-of-function (LoF) mutations of `PTEN`, their combination, and
+targeted therapy with the competitive B-Raf inhibitor dabrafenib (DBF, with and
+without first-order drug degradation) and the allosteric p-p-MEK inhibitor
+trametinib (TMT), singly and in combination.
+
+# Population and biological context
+
+This is a deterministic, single-cell *in silico* mechanistic QSP model rather
+than a clinical population PK/PD model: no patient cohort was fitted, and the
+model carries no inter-individual variability (IIV) and no residual error.
+Physiological initial protein concentrations (81 nonzero species, including 8
+clamped boundary inputs) and 851 kinetic rate constants represent a colorectal
+cell in G1-S transition (in concentration units of nM and time in seconds).
+Drug binding rate constants are taken from Hamis et al. (2021), and the
+first-order dabrafenib degradation rate constant (`5.79e-6 1/s`) is taken from
+Anderson et al. (2019).
+
+The same metadata are stored programmatically on the model object:
+`rxode2::rxode2(readModelDb("Sommariva_2023_dabrafenib_trametinib_qsp"))$population`.
+
+# Source trace and dimensional analysis
+
+Every parameter in `ini()` carries an in-file trailing provenance comment in
+`inst/modeldb/specificDrugs/Sommariva_2023_dabrafenib_trametinib_qsp.R`. The
+table below summarizes the source location and dimensional consistency of each
+model layer. Because every dynamic state is a molar concentration in `nM` and
+time is in `s`, every ODE right-hand side `d/dt(X)` has units `nM/s`:
+unimolecular mass-action fluxes combine `(1/s) * nM = nM/s`, and bimolecular
+fluxes combine `(1/(nM*s)) * nM * nM = nM/s`.
+
+| Model element / parameter | Value | Units | Source location |
+|---|---|---|---|
+| Base CR-CRN stoichiometry `S` and fluxes `v` (419 species: 411 dynamic + 8 constant; 851 reactions) | 851 rate constants, 81 nonzero inits | `1/s`, `1/(nM*s)`, `nM` | Section 1-2, Eq. 1; `CRC_CRN/data/CRC_CRN_nodrug_complete.mat`, `funcs/f_odefun_MIM.m` |
+| `kras_gof_scale` (scales 19 K-Ras deactivation rates: `c28`, `c60f`, `c61`, `c86f`, `c87`, `c88f`, `c89` and ERBP/ERB3P paralogs) | `1` (phys), `0.6`, `0.3`, `0` (complete GoF) | `fraction` | Section 3.1, Supplement Appendix S2 Table S1, `funcs/f_define_mutated_condition.m` |
+| `pten_lof_scale` (scales `PTEN(0) = 50 nM`; `PTEN + PIP3_PTEN` conservation law) | `1` (phys), `0` (complete LoF) | `fraction` | Section 2, Section 3.1, `funcs/f_define_mutated_condition.m` |
+| `kdf` (`DBF + Raf -> DBF_Raf`) | `0.000106` | `1/(nM*s)` | Supplement Appendix S1 (`0.106e-3 nM^-1 s^-1`, Hamis et al. 2021); `main_NLPC_DBF_effects.m` |
+| `kdr` (`DBF_Raf -> DBF + Raf`) | `5.93e-05` | `1/s` | Supplement Appendix S1 (`0.593e-4 s^-1`, Hamis et al. 2021); `main_NLPC_DBF_effects.m` |
+| `kdeg_dbf` (`DBF -> null`) | `0` (default; `5.79e-06` in Figs 7-8) | `1/s` | Supplement Appendix S1, Discussion (`5.79e-6 s^-1`, Anderson et al. 2019); `main_dyn_DBF_effects.m` |
+| `kf_tmt_mekpp` (`MEKPP + TMT -> TMT_MEKPP`) | `0.000106` | `1/(nM*s)` | Supplement Appendix S1 (`kf = 0.106e-3`); `funcs/f_add_drug_Raf_from_file.m` (`cd_3`) |
+| `kb_tmt_mekpp` (`TMT_MEKPP -> MEKPP + TMT`) | `0.0012296` | `1/s` | Supplement Appendix S1 (`kb = 0.12296e-2`); `funcs/f_add_drug_Raf_from_file.m` (`cd_4`) |
+| `kf_tmt_erk_mekpp` (`ERK_MEKPP + TMT -> TMT_ERK_MEKPP`) | `0.0012296` (code; App. S1 prints `0.000106`) | `1/(nM*s)` | Published MATLAB code `f_add_drug_Raf_from_file.m` line 81 (`cd_4`); see Assumptions and deviations |
+| `kb_tmt_erk_mekpp` (`TMT_ERK_MEKPP -> ERK_MEKPP + TMT`) | `0.0012296` | `1/s` | Supplement Appendix S1 (`kb = 0.12296e-2`); `f_add_drug_Raf_from_file.m` (`cd_4`) |
+| `kf_erk_tmt_mekpp` (`TMT_MEKPP + ERK -> TMT_ERK_MEKPP`) | `0.000106` (code; App. S1 prints `0.01`) | `1/(nM*s)` | Published MATLAB code `f_add_drug_Raf_from_file.m` line 81 (`cd_5`); see Assumptions and deviations |
+| `kb_erk_tmt_mekpp` (`TMT_ERK_MEKPP -> TMT_MEKPP + ERK`) | `0.0012296` (code; App. S1 prints `0.0033`) | `1/s` | Published MATLAB code `f_add_drug_Raf_from_file.m` line 89 (`cd_4`); see Assumptions and deviations |
+| `ERK_frac_act` (`ERKPP / init_ERK`) | derived (`init_ERK = 200 nM`) | `fraction` | Section 3.3, Figures 6-8 |
+
+# Equilibrium simulations and mutation effects (Table 1, Figures 1-2)
+
+In Sommariva et al. (2023), equilibrium protein profiles are computed for the
+physiological network (`kras_gof_scale = 1, pten_lof_scale = 1`), partial and
+complete `KRAS` GoF (`kras_gof_scale` in `{0.6, 0.3, 0}`), complete `PTEN` LoF
+(`pten_lof_scale = 0`), and combined `KRAS` GoF + `PTEN` LoF. Integrating the
+autonomous ODE system from the physiological initial conditions to `t = 5e7 s`
+(the horizon `max_t = 5e7` used in `test_MAPK/main_dyn_*.m`) recovers every
+steady state in parallel.
+
+```{r solve-mutations}
+# Solve all 6 baseline/mutation conditions in parallel in a single rxSolve call.
+mut_design <- data.frame(
+  id = 1:6,
+  condition = c("phys", "KRAS_GoF_60", "KRAS_GoF_30", "KRAS_GoF_0", "PTEN_LoF", "KRAS_GoF_PTEN_LoF"),
+  kras_gof_scale = c(1.0, 0.6, 0.3, 0.0, 1.0, 0.0),
+  pten_lof_scale = c(1.0, 1.0, 1.0, 1.0, 0.0, 0.0),
+  stringsAsFactors = FALSE
+)
+
+ev_mut <- bind_rows(lapply(mut_design$id, function(i) {
+  data.frame(id = i, time = c(0, 5e7), evid = 0L, amt = 0, cmt = "ERKPP")
+}))
+stopifnot(!anyDuplicated(unique(ev_mut[, c("id", "time", "evid")])))
+
+sim_mut <- rxSolve(
+  ui,
+  events = ev_mut,
+  params = mut_design[, c("kras_gof_scale", "pten_lof_scale")],
+  atol = 1e-8,
+  rtol = 1e-6,
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+if (is.null(sim_mut$id)) sim_mut$id <- 1L
+
+eq_mut <- sim_mut |>
+  filter(time == 5e7) |>
+  arrange(id)
+
+dyn_phys_states <- ui$state[1:411]
+phys_eq <- as.numeric(eq_mut[1, dyn_phys_states])
+names(phys_eq) <- dyn_phys_states
+kras0_eq <- as.numeric(eq_mut[4, dyn_phys_states])
+names(kras0_eq) <- dyn_phys_states
+```
+
+## Mechanistic checks: steady-state hold, moiety conservation, and perturbation recovery
+
+Because this is an endogenous/mechanistic signaling network rather than a
+clinical PK dataset, PKNCA is not applicable. Instead, we verify (1) exact
+moiety conservation (`ERK_tot = 200 nM`, `PTEN_tot = 50 nM` or `0 nM`), (2)
+steady-state hold (continuing the physiological state from `5e7 s` to `1e8 s`
+produces no drift), and (3) global stability / perturbation recovery (displacing
+50 nM of `ERK` into `ERKPP` within the same stoichiometric compatibility class
+converges back to the identical physiological equilibrium).
+
+```{r mechanistic-checks}
+# 1. Exact moiety conservation of total ERK (23 physiological species, conserved sum = 200 nM)
+erk_moiety_species <- c(
+  "ERK", "ERK_MEKPP", "ERKP", "ERKP_MEKPP", "ERKPP", "ERKPP_Pase3",
+  "ERKP_Pase3", "RP_ShP_G_S_ERKPP", "RP_G_S_ERKPP", "ERBP_ShP_G_S_ERKPP",
+  "ERBP_G_S_ERKPP", "ERB3P_Sh_G_S_ERKPP", "ERB3P_G_S_ERKPP", "ERKPP_AP1",
+  "G_S_ERKPP", "RP_ShP_G_GABP_ERKPP", "RP_G_GABP_ERKPP", "ERBP_ShP_G_GABP_ERKPP",
+  "ERBP_G_GABP_ERKPP", "ERB3P_G_GABP_ERKPP", "ERB3P_ShP_G_GABP_ERKPP",
+  "GABP_ERKPP", "CDC25C_ERKPP"
+)
+erk_totals <- rowSums(eq_mut[, erk_moiety_species])
+pten_totals <- eq_mut$PTEN + eq_mut$PIP3_PTEN
+
+# 2. Steady-state hold from 5e7 s to 1e8 s
+ev_hold <- data.frame(id = 1L, time = c(0, 5e7, 1e8), evid = 0L, amt = 0, cmt = "ERKPP")
+sim_hold <- rxSolve(ui, ev_hold, atol = 1e-8, rtol = 1e-6, maxsteps = 1e6, returnType = "data.frame")
+hold_rel_drift <- max(abs(sim_hold[3, c("Ras_GTP", "Raf", "MEK", "MEKPP", "ERK", "ERKPP")] -
+                          sim_hold[2, c("Ras_GTP", "Raf", "MEK", "MEKPP", "ERK", "ERKPP")]) /
+                      pmax(abs(sim_hold[2, c("Ras_GTP", "Raf", "MEK", "MEKPP", "ERK", "ERKPP")]), 1e-12))
+
+# 3. Perturbation recovery within the same stoichiometric compatibility class:
+#    shift 50 nM from ERK (init_ERK = 150) into ERKPP (inits = c(ERKPP = 50)) at t = 0
+ev_pert <- data.frame(id = 1L, time = c(0, 5e7), evid = 0L, amt = 0, cmt = "ERKPP")
+sim_pert <- rxSolve(
+  ui,
+  events = ev_pert,
+  params = c(init_ERK = 150),
+  inits = c(ERKPP = 50),
+  atol = 1e-8,
+  rtol = 1e-6,
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+# Verify perturbation actually started at ERKPP = 50, ERK = 150 (ERK_tot = 200 nM)
+stopifnot(abs(sim_pert$ERKPP[1] - 50) < 1e-6, abs(sim_pert$ERK[1] - 150) < 1e-6)
+pert_rel_diff <- max(abs(sim_pert[nrow(sim_pert), c("Ras_GTP", "Raf", "MEK", "MEKPP", "ERK", "ERKPP")] -
+                         eq_mut[1, c("Ras_GTP", "Raf", "MEK", "MEKPP", "ERK", "ERKPP")]) /
+                     pmax(abs(eq_mut[1, c("Ras_GTP", "Raf", "MEK", "MEKPP", "ERK", "ERKPP")]), 1e-12))
+
+check_tbl <- tibble::tibble(
+  Check = c(
+    "Total ERK conservation across all 6 conditions (target 200 nM)",
+    "Total PTEN conservation (phys/KRAS = 50 nM; PTEN LoF = 0 nM)",
+    "Physiological steady-state hold (5e7 s vs 1e8 s max rel drift)",
+    "Perturbation recovery (+50 nM ERKPP / -50 nM ERK max rel diff)"
+  ),
+  Measured = c(
+    sprintf("max |sum - 200| = %.2e nM", max(abs(erk_totals - 200))),
+    sprintf("max |err| = %.2e nM", max(abs(pten_totals - c(50, 50, 50, 50, 0, 0)))),
+    sprintf("%.2e", hold_rel_drift),
+    sprintf("%.2e", pert_rel_diff)
+  )
+)
+knitr::kable(check_tbl, caption = "Mechanistic conservation, steady-state hold, and perturbation-recovery checks.")
+
+stopifnot(
+  max(abs(erk_totals - 200)) < 1e-3,
+  max(abs(pten_totals - c(50, 50, 50, 50, 0, 0))) < 1e-3,
+  hold_rel_drift < 1e-3,
+  pert_rel_diff < 1e-3
+)
+```
+
+## Table 1: Top 10 species altered by complete KRAS GoF
+
+```{r table-1}
+tab1_sim <- tibble::tibble(
+  species = dyn_phys_states,
+  abs_diff_sim = abs(kras0_eq - phys_eq),
+  delta_sim = (kras0_eq - phys_eq) / phys_eq
+) |>
+  arrange(desc(abs_diff_sim)) |>
+  slice_head(n = 10)
+
+tab1_pub <- tibble::tribble(
+  ~species,       ~paper_name,      ~abs_diff_pub, ~delta_pub,
+  "ERK",          "ERK",            179.31,        -0.93,
+  "MEK",          "MEK",            128.35,        -0.77,
+  "ERKPP",        "p-p-ERK",         91.95,      5365.73,
+  "Ras_GDP",      "K-Ras_GDP",       82.39,        -0.98,
+  "Ras_GTP",      "K-Ras_GTP",       69.69,       118.38,
+  "Pase3",        "Pase3",           67.31,        -0.71,
+  "MEKPP",        "p-p-MEK",         62.84,        76.78,
+  "ERKPP_Pase3",  "p-p-ERK_Pase3",   41.94,      1550.88,
+  "MEKP",         "p-MEK",           37.47,         3.21,
+  "CDC25C",       "CDC25C",          36.96,        -1.00
+)
+
+# Verify exact top-10 ordering and quantitative agreement with Table 1.
+stopifnot(identical(tab1_sim$species, tab1_pub$species))
+tab1_cmp <- tab1_pub |>
+  left_join(tab1_sim, by = "species") |>
+  mutate(
+    rel_err_pct = 100 * (abs_diff_sim - abs_diff_pub) / abs_diff_pub
+  )
+
+tab1_cmp |>
+  transmute(
+    Species = paper_name,
+    "Simulated |dx| (nM)" = round(abs_diff_sim, 2),
+    "Table 1 |dx| (nM)" = abs_diff_pub,
+    "Simulated delta_i" = round(delta_sim, 2),
+    "Table 1 delta_i" = delta_pub,
+    "Diff (%)" = round(rel_err_pct, 2)
+  ) |>
+  knitr::kable(caption = "Replicates Table 1 of Sommariva et al. (2023): top 10 proteins with largest absolute concentration change under complete KRAS GoF.")
+
+stopifnot(max(abs(tab1_cmp$rel_err_pct)) < 1.0)
+```
+
+## Figure 1: Global effects of KRAS GoF, PTEN LoF, and their combination
+
+```{r figure-1, fig.width = 9, fig.height = 7, fig.cap = "Replicates Figure 1 of Sommariva et al. (2023): global relative difference delta_i across all 411 dynamic CR-CRN species for partial/complete KRAS GoF (A, B), complete PTEN LoF (C), and combined KRAS GoF + PTEN LoF (D)."}
+# Signed log10 transform matching the paper's symlog y-axis
+symlog <- function(x) sign(x) * log10(1 + abs(x))
+
+fig1_df <- bind_rows(
+  tibble::tibble(idx = seq_along(dyn_phys_states), panel = "A. Partial GoF KRAS", series = "0%",
+                 delta = (as.numeric(eq_mut[4, dyn_phys_states]) - phys_eq) / phys_eq),
+  tibble::tibble(idx = seq_along(dyn_phys_states), panel = "A. Partial GoF KRAS", series = "30%",
+                 delta = (as.numeric(eq_mut[3, dyn_phys_states]) - phys_eq) / phys_eq),
+  tibble::tibble(idx = seq_along(dyn_phys_states), panel = "A. Partial GoF KRAS", series = "60%",
+                 delta = (as.numeric(eq_mut[2, dyn_phys_states]) - phys_eq) / phys_eq),
+  tibble::tibble(idx = seq_along(dyn_phys_states), panel = "B. Complete GoF KRAS", series = "GoF KRAS",
+                 delta = (as.numeric(eq_mut[4, dyn_phys_states]) - phys_eq) / phys_eq),
+  tibble::tibble(idx = seq_along(dyn_phys_states), panel = "C. Complete LoF PTEN", series = "LoF PTEN",
+                 delta = (as.numeric(eq_mut[5, dyn_phys_states]) - phys_eq) / phys_eq),
+  tibble::tibble(idx = seq_along(dyn_phys_states), panel = "D. GoF KRAS + LoF PTEN", series = "Combined",
+                 delta = (as.numeric(eq_mut[6, dyn_phys_states]) - phys_eq) / phys_eq)
+) |>
+  mutate(
+    panel = factor(panel, levels = c(
+      "A. Partial GoF KRAS", "B. Complete GoF KRAS",
+      "C. Complete LoF PTEN", "D. GoF KRAS + LoF PTEN"
+    )),
+    delta_sym = symlog(delta)
+  )
+
+ggplot(fig1_df, aes(idx, delta_sym, colour = series)) +
+  geom_line(linewidth = 0.45) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Dynamic CR-CRN species index i",
+    y = "sign(delta_i) * log10(1 + |delta_i|)",
+    colour = NULL,
+    title = "Figure 1 -- Global equilibrium effects of KRAS GoF and PTEN LoF"
+  ) +
+  theme_bw()
+```
+
+## Figure 2: Local MAPK pathway equilibrium concentrations
+
+```{r figure-2, fig.width = 9, fig.height = 5.5, fig.cap = "Replicates Figure 2 of Sommariva et al. (2023): equilibrium concentrations (nM) of K-Ras, K-Ras_GTP, B-Raf, p-B-Raf, MEK, p-p-MEK, ERK, and p-p-ERK across physiological, GoF KRAS, LoF PTEN, and combined mutation conditions."}
+fig2_map <- tibble::tribble(
+  ~state,     ~label,
+  "Ras",      "A. K-Ras",
+  "Ras_GTP",  "B. K-Ras_GTP",
+  "Raf",      "C. B-Raf",
+  "Raf_star", "D. p-B-Raf",
+  "MEK",      "E. MEK",
+  "MEKPP",    "F. p-p-MEK",
+  "ERK",      "G. ERK",
+  "ERKPP",    "H. p-p-ERK"
+)
+
+fig2_sim <- eq_mut |>
+  filter(id %in% c(1, 4, 5, 6)) |>
+  mutate(cond = factor(
+    c("phys", "GoF KRAS", "LoF PTEN", "GoF KRAS + LoF PTEN"),
+    levels = c("phys", "GoF KRAS", "LoF PTEN", "GoF KRAS + LoF PTEN")
+  )) |>
+  select(cond, all_of(fig2_map$state)) |>
+  pivot_longer(-cond, names_to = "state", values_to = "conc_sim") |>
+  left_join(fig2_map, by = "state") |>
+  mutate(label = factor(label, levels = fig2_map$label))
+
+ggplot(fig2_sim, aes(cond, conc_sim, fill = cond)) +
+  geom_col(width = 0.72) +
+  facet_wrap(~label, nrow = 2, scales = "free_y") +
+  scale_fill_manual(values = c(
+    "phys" = "#3B289B",
+    "GoF KRAS" = "#228BE6",
+    "LoF PTEN" = "#74B816",
+    "GoF KRAS + LoF PTEN" = "#F5D90A"
+  )) +
+  labs(
+    x = NULL,
+    y = "Equilibrium concentration (nM)",
+    fill = NULL,
+    title = "Figure 2 -- Local MAPK pathway equilibrium concentrations"
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), legend.position = "bottom")
+```
+
+```{r figure-2-check}
+# All 32 printed numerical bar labels read directly from Figure 2 of Sommariva et al. (2023).
+fig2_pub <- tibble::tribble(
+  ~state,     ~cond,                  ~conc_pub,
+  "Ras",      "phys",                 1.2e-6,
+  "Ras",      "GoF KRAS",             7.1e-5,
+  "Ras",      "LoF PTEN",             1.1e-6,
+  "Ras",      "GoF KRAS + LoF PTEN",  7.2e-5,
+  "Ras_GTP",  "phys",                 0.59,
+  "Ras_GTP",  "GoF KRAS",             70.68,
+  "Ras_GTP",  "LoF PTEN",             0.53,
+  "Ras_GTP",  "GoF KRAS + LoF PTEN",  71.62,
+  "Raf",      "phys",                 42.84,
+  "Raf",      "GoF KRAS",             16.37,
+  "Raf",      "LoF PTEN",             49.16,
+  "Raf",      "GoF KRAS + LoF PTEN",  14.93,
+  "Raf_star", "phys",                 1.19,
+  "Raf_star", "GoF KRAS",             5.38,
+  "Raf_star", "LoF PTEN",             0.09,
+  "Raf_star", "GoF KRAS + LoF PTEN",  4.88,
+  "MEK",      "phys",                 166.28,
+  "MEK",      "GoF KRAS",             37.80,
+  "MEK",      "LoF PTEN",             197.61,
+  "MEK",      "GoF KRAS + LoF PTEN",  44.66,
+  "MEKPP",    "phys",                 0.82,
+  "MEKPP",    "GoF KRAS",             63.80,
+  "MEKPP",    "LoF PTEN",             0.00,
+  "MEKPP",    "GoF KRAS + LoF PTEN",  56.36,
+  "ERK",      "phys",                 193.68,
+  "ERK",      "GoF KRAS",             14.35,
+  "ERK",      "LoF PTEN",             199.98,
+  "ERK",      "GoF KRAS + LoF PTEN",  17.42,
+  "ERKPP",    "phys",                 0.02,
+  "ERKPP",    "GoF KRAS",             92.04,
+  "ERKPP",    "LoF PTEN",             0.00,
+  "ERKPP",    "GoF KRAS + LoF PTEN",  87.57
+)
+
+fig2_cmp <- fig2_sim |>
+  mutate(cond = as.character(cond)) |>
+  left_join(fig2_pub, by = c("state", "cond")) |>
+  mutate(abs_err = abs(conc_sim - conc_pub))
+
+fig2_cmp |>
+  transmute(
+    Species = label,
+    Condition = cond,
+    "Simulated (nM)" = signif(conc_sim, 4),
+    "Figure 2 (nM)" = conc_pub
+  ) |>
+  knitr::kable(caption = "Simulated vs printed Figure 2 equilibrium concentrations across all 32 MAPK bars.")
+
+# Every one of the 32 bars matches the Figure 2 printed value within rounding precision (0.01 nM).
+stopifnot(max(fig2_cmp$abs_err) < 0.015)
+```
+
+# Single-agent and combination dose optimization (Figures 3, 4, and 5)
+
+To optimize initial concentrations of dabrafenib (`cD`), trametinib (`cT`), and
+their combination against complete `KRAS` GoF, Sommariva et al. (2023) minimize
+the modified geometric mean (Equation 4) of the absolute relative equilibrium
+differences `|d_i| = |(x_i^d - x_i^e) / x_i^e|` across all 419 physiological
+species (the 411 dynamic species plus the 8 constant inputs where `d_i = 0`):
+
+`G(d) = (prod_{i=1}^{419} (|d_i| + 1e-6))^(1/419) - 1e-6`.
+
+```{r dose-optimization}
+g_metric_419 <- function(x_drug, x_phys) {
+  d <- c(abs((x_drug - x_phys) / x_phys), rep(0, 8))
+  exp(mean(log(d + 1e-6))) - 1e-6
+}
+
+# Figure 3A: DBF dose sweep [0, 100] nM including paper optimum 43.5 nM
+dbf_grid <- c(0, 10, 20, 25, 30, 40, 43.5, 50, 55, 60, 75, 100)
+ev_dbf <- bind_rows(lapply(seq_along(dbf_grid), function(i) {
+  data.frame(id = i, time = c(0, 5e7), evid = c(1L, 0L), amt = c(dbf_grid[i], 0), cmt = "DBF")
+}))
+sim_dbf_opt <- rxSolve(
+  ui, ev_dbf, params = c(kras_gof_scale = 0),
+  atol = 1e-8, rtol = 1e-6, maxsteps = 1e6, returnType = "data.frame"
+) |>
+  filter(time == 5e7) |>
+  arrange(id)
+
+dbf_res <- tibble::tibble(
+  cD = dbf_grid,
+  G = vapply(seq_along(dbf_grid), function(i) {
+    g_metric_419(as.numeric(sim_dbf_opt[i, dyn_phys_states]), phys_eq)
+  }, numeric(1)),
+  DBF_tot_err = abs((sim_dbf_opt$DBF + sim_dbf_opt$DBF_Raf) - dbf_grid)
+)
+
+# Figure 4A: TMT dose sweep [0, 2000] nM including paper optimum 1080 nM
+tmt_grid <- c(0, 200, 300, 600, 700, 1000, 1080, 1200, 1400, 1800, 2000)
+ev_tmt <- bind_rows(lapply(seq_along(tmt_grid), function(i) {
+  data.frame(id = i, time = c(0, 5e7), evid = c(1L, 0L), amt = c(tmt_grid[i], 0), cmt = "TMT")
+}))
+sim_tmt_opt <- rxSolve(
+  ui, ev_tmt, params = c(kras_gof_scale = 0),
+  atol = 1e-8, rtol = 1e-6, maxsteps = 1e6, returnType = "data.frame"
+) |>
+  filter(time == 5e7) |>
+  arrange(id)
+
+tmt_res <- tibble::tibble(
+  cT = tmt_grid,
+  G = vapply(seq_along(tmt_grid), function(i) {
+    g_metric_419(as.numeric(sim_tmt_opt[i, dyn_phys_states]), phys_eq)
+  }, numeric(1)),
+  TMT_tot_err = abs((sim_tmt_opt$TMT + sim_tmt_opt$TMT_MEKPP + sim_tmt_opt$TMT_ERK_MEKPP) - tmt_grid)
+)
+
+# Figure 5A: 2D DBF x TMT combination grid
+combo_grid <- tidyr::crossing(
+  cD = c(10, 20, 30, 40, 50, 70, 100),
+  cT = c(200, 240, 600, 1000, 1400, 2000)
+) |>
+  mutate(id = row_number())
+
+ev_combo <- bind_rows(lapply(combo_grid$id, function(i) {
+  bind_rows(
+    data.frame(id = i, time = 0, evid = 1L, amt = combo_grid$cD[i], cmt = "DBF"),
+    data.frame(id = i, time = 0, evid = 1L, amt = combo_grid$cT[i], cmt = "TMT"),
+    data.frame(id = i, time = 5e7, evid = 0L, amt = 0, cmt = "ERKPP")
+  )
+}))
+sim_combo_opt <- rxSolve(
+  ui, ev_combo, params = c(kras_gof_scale = 0),
+  atol = 1e-8, rtol = 1e-6, maxsteps = 1e6, returnType = "data.frame"
+) |>
+  filter(time == 5e7) |>
+  arrange(id)
+
+combo_grid$G <- vapply(combo_grid$id, function(i) {
+  g_metric_419(as.numeric(sim_combo_opt[i, dyn_phys_states]), phys_eq)
+}, numeric(1))
+
+# Verify single-agent optima match the paper (cD = 43.5 nM, cT = 1080 nM) and drug mass conservation
+stopifnot(
+  dbf_res$cD[which.min(dbf_res$G)] == 43.5,
+  tmt_res$cT[which.min(tmt_res$G)] == 1080,
+  min(dbf_res$G) < 0.006,
+  min(tmt_res$G) < 0.008,
+  combo_grid$G[combo_grid$cD == 40 & combo_grid$cT == 240] < 0.015,
+  max(dbf_res$DBF_tot_err) < 1e-3,
+  max(tmt_res$TMT_tot_err) < 1e-3
+)
+```
+
+```{r figures-3-4, fig.width = 9, fig.height = 4, fig.cap = "Replicates Figures 3A and 4A of Sommariva et al. (2023): modified geometric mean G(d) versus initial concentration of dabrafenib (left; optimum at 43.5 nM) and trametinib (right; optimum at 1080 nM)."}
+opt_plot_df <- bind_rows(
+  dbf_res |> transmute(panel = "Figure 3A -- Dabrafenib (DBF)", dose = cD, G = G, opt = cD == 43.5),
+  tmt_res |> transmute(panel = "Figure 4A -- Trametinib (TMT)", dose = cT, G = G, opt = cT == 1080)
+)
+ggplot(opt_plot_df, aes(dose, G)) +
+  geom_line(colour = "grey50", linewidth = 0.5) +
+  geom_point(aes(colour = opt, shape = opt), size = 2.8) +
+  scale_colour_manual(values = c("FALSE" = "#5C940D", "TRUE" = "#E8590C"), guide = "none") +
+  scale_shape_manual(values = c("FALSE" = 16, "TRUE" = 8), guide = "none") +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(x = "Initial drug concentration (nM)", y = "Modified geometric mean G(d)") +
+  theme_bw()
+```
+
+```{r figure-5, fig.width = 6.5, fig.height = 4.5, fig.cap = "Replicates Figure 5A of Sommariva et al. (2023): modified geometric mean G(d) across initial dabrafenib and trametinib combination concentrations (near-optimal low-dose combination at cD = 40 nM, cT = 240 nM)."}
+ggplot(combo_grid, aes(factor(cT), factor(cD), fill = G)) +
+  geom_tile(colour = "white") +
+  geom_text(aes(label = sprintf("%.3f", G)), size = 3) +
+  scale_fill_viridis_c(direction = -1) +
+  labs(
+    x = "Initial trametinib concentration cT (nM)",
+    y = "Initial dabrafenib concentration cD (nM)",
+    fill = "G(d)",
+    title = "Figure 5A -- DBF + TMT combination optimization"
+  ) +
+  theme_bw()
+```
+
+# Local ERK activation dynamics (Figures 6, 7, and 8)
+
+To reproduce the time courses of activated ERK fraction
+`p-p-ERK(t) / ERK_tot` after adding drug(s) to an already-equilibrated
+`KRAS`-GoF network (Figures 6, 7, and 8), we let the `KRAS`-GoF network
+equilibrate during a `1e7 s` burn-in window before delivering the bolus dose(s)
+into `DBF` and/or `TMT`, and report elapsed time post-dose in minutes
+(`(time - t_dose) / 60`). Because the CR-CRN ODE system is autonomous, dosing
+after equilibration is mathematically identical to initializing at the
+`KRAS`-GoF equilibrium while preserving every exact moiety conservation law.
+
+```{r figure-6, fig.width = 8.5, fig.height = 7.5, fig.cap = "Replicates Figure 6 of Sommariva et al. (2023): time course of activated ERK fraction p-p-ERK(t)/ERK_tot under dabrafenib (A), trametinib (B), and their combination (C) without drug degradation."}
+t_dose <- 1e7
+t_f6_rel <- c(0, 10^seq(log10(0.6), log10(90 * 60), length.out = 80))
+
+make_arm <- function(id_val, cD = 0, cT = 0, t_rel = t_f6_rel, t_tmt_delay = 0) {
+  doses <- list()
+  if (cD > 0) doses[[length(doses) + 1L]] <- data.frame(id = id_val, time = t_dose, evid = 1L, amt = cD, cmt = "DBF")
+  if (cT > 0) doses[[length(doses) + 1L]] <- data.frame(id = id_val, time = t_dose + t_tmt_delay, evid = 1L, amt = cT, cmt = "TMT")
+  obs <- data.frame(id = id_val, time = t_dose + t_rel, evid = 0L, amt = 0, cmt = "DBF")
+  bind_rows(c(doses, list(obs)))
+}
+
+f6_meta <- tibble::tribble(
+  ~id, ~panel,            ~regimen,                   ~cD,  ~cT,
+   1L, "A. DBF",          "cD = 50.0 nM",             50.0,   0,
+   2L, "A. DBF",          "cD = 37.5 nM",             37.5,   0,
+   3L, "A. DBF",          "cD = 25.0 nM",             25.0,   0,
+   4L, "A. DBF",          "cD = 12.5 nM",             12.5,   0,
+   5L, "B. TMT",          "cT = 200 nM",               0.0, 200,
+   6L, "B. TMT",          "cT = 150 nM",               0.0, 150,
+   7L, "B. TMT",          "cT = 100 nM",               0.0, 100,
+   8L, "B. TMT",          "cT = 50 nM",                0.0,  50,
+   9L, "C. Combination",  "cD = 50.0 nM, cT = 200 nM", 50.0, 200,
+  10L, "C. Combination",  "cD = 37.5 nM, cT = 150 nM", 37.5, 150,
+  11L, "C. Combination",  "cD = 25.0 nM, cT = 100 nM", 25.0, 100,
+  12L, "C. Combination",  "cD = 12.5 nM, cT = 50 nM",  12.5,  50
+)
+
+ev_f6 <- bind_rows(lapply(seq_len(nrow(f6_meta)), function(r) {
+  make_arm(f6_meta$id[r], cD = f6_meta$cD[r], cT = f6_meta$cT[r])
+}))
+stopifnot(!anyDuplicated(unique(ev_f6[, c("id", "time", "evid")])))
+
+sim_f6 <- rxSolve(
+  ui, ev_f6, params = c(kras_gof_scale = 0),
+  atol = 1e-8, rtol = 1e-6, maxsteps = 1e6, returnType = "data.frame"
+) |>
+  left_join(f6_meta, by = "id") |>
+  mutate(t_min = (time - t_dose) / 60) |>
+  filter(t_min >= 0.01)
+
+phys_erk_frac <- phys_eq[["ERKPP"]] / 200
+
+ggplot(sim_f6, aes(t_min, ERK_frac_act, colour = regimen)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = phys_erk_frac, linetype = "dashed", colour = "black") +
+  scale_x_log10(breaks = c(0.05, 1, 13, 60)) +
+  facet_wrap(~panel, ncol = 1) +
+  labs(
+    x = "Time post-dose (min, log scale)",
+    y = "p-p-ERK / ERK_tot",
+    colour = NULL,
+    title = "Figure 6 -- Activated ERK dynamics without drug degradation"
+  ) +
+  theme_bw()
+
+# Verify high-dose suppression at 60 min matches Figure 6 (all high-dose arms near physiological < 0.005)
+f6_end <- sim_f6 |>
+  group_by(id, panel, regimen) |>
+  slice_tail(n = 1) |>
+  ungroup()
+stopifnot(
+  f6_end$ERK_frac_act[f6_end$id == 1L] < 0.001,
+  f6_end$ERK_frac_act[f6_end$id == 4L] > 0.30,
+  f6_end$ERK_frac_act[f6_end$id == 5L] < 0.01,
+  f6_end$ERK_frac_act[f6_end$id == 8L] > 0.20,
+  f6_end$ERK_frac_act[f6_end$id == 9L] < 0.001
+)
+```
+
+```{r figures-7-8, fig.width = 9, fig.height = 6.5, fig.cap = "Replicates Figures 7 and 8 of Sommariva et al. (2023): activated ERK fraction with dabrafenib degradation (kdeg_dbf = 5.79e-6 1/s) under DBF monotherapy (top, Figure 7) and with concurrent (t* = 0 min) or delayed (t* = 12 min) trametinib 240 nM (bottom, Figure 8)."}
+t_f78_rel <- c(0, 10^seq(log10(0.6), log10(3e5 * 60), length.out = 100))
+
+f78_meta <- tibble::tribble(
+  ~id, ~panel,                                    ~regimen,               ~cD,  ~cT, ~delay_s,
+   1L, "Figure 7 -- DBF with degradation",        "cD = 50.0 nM",         50.0,   0,       0,
+   2L, "Figure 7 -- DBF with degradation",        "cD = 37.5 nM",         37.5,   0,       0,
+   3L, "Figure 7 -- DBF with degradation",        "cD = 25.0 nM",         25.0,   0,       0,
+   4L, "Figure 7 -- DBF with degradation",        "cD = 12.5 nM",         12.5,   0,       0,
+   5L, "Figure 8 -- DBF 50 nM (deg) +/- TMT 240", "no TMT",               50.0,   0,       0,
+   6L, "Figure 8 -- DBF 50 nM (deg) +/- TMT 240", "TMT at t* = 0.0 min",  50.0, 240,       0,
+   7L, "Figure 8 -- DBF 50 nM (deg) +/- TMT 240", "TMT at t* = 12.0 min", 50.0, 240,     720
+)
+
+ev_f78 <- bind_rows(lapply(seq_len(nrow(f78_meta)), function(r) {
+  make_arm(
+    f78_meta$id[r],
+    cD = f78_meta$cD[r],
+    cT = f78_meta$cT[r],
+    t_rel = t_f78_rel,
+    t_tmt_delay = f78_meta$delay_s[r]
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_f78[, c("id", "time", "evid")])))
+
+sim_f78 <- rxSolve(
+  ui, ev_f78, params = c(kras_gof_scale = 0, kdeg_dbf = 5.79e-6),
+  atol = 1e-8, rtol = 1e-6, maxsteps = 1e6, returnType = "data.frame"
+) |>
+  left_join(f78_meta, by = "id") |>
+  mutate(t_min = (time - t_dose) / 60) |>
+  filter(t_min >= 0.01)
+
+ggplot(sim_f78, aes(t_min, ERK_frac_act, colour = regimen)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = phys_erk_frac, linetype = "dashed", colour = "black") +
+  scale_x_log10(breaks = c(0.05, 1, 60, 4800)) +
+  facet_wrap(~panel, ncol = 1) +
+  labs(
+    x = "Time post-dose (min, log scale)",
+    y = "p-p-ERK / ERK_tot",
+    colour = NULL,
+    title = "Figures 7 & 8 -- Dabrafenib degradation and trametinib mitigation"
+  ) +
+  theme_bw()
+
+f8_end <- sim_f78 |>
+  filter(id %in% 5:7) |>
+  group_by(id, regimen) |>
+  summarise(
+    t0_frac = first(ERK_frac_act),
+    nadir_frac = min(ERK_frac_act),
+    final_frac = last(ERK_frac_act),
+    .groups = "drop"
+  )
+
+f8_end |>
+  transmute(
+    Regimen = regimen,
+    "Initial p-p-ERK/ERK_tot" = round(t0_frac, 4),
+    "Nadir" = signif(nadir_frac, 3),
+    "Final (3e5 min)" = signif(final_frac, 3)
+  ) |>
+  knitr::kable(caption = "Figure 8 summary: dabrafenib degradation rebound vs trametinib mitigation.")
+
+# Discussion states: DBF alone rebounds to ~0.46; adding TMT 240 nM (at 0 or 12 min)
+# keeps final p-p-ERK / ERK_tot below 4e-3 regardless of administration timing.
+stopifnot(
+  f8_end$final_frac[f8_end$id == 5L] > 0.44,
+  f8_end$final_frac[f8_end$id == 6L] < 4e-3,
+  f8_end$final_frac[f8_end$id == 7L] < 4e-3,
+  abs(f8_end$final_frac[f8_end$id == 6L] - f8_end$final_frac[f8_end$id == 7L]) < 1e-5
+)
+```
+
+# Sensitivity comparison: published MATLAB code vs Supplement Appendix S1 trametinib rates
+
+In the authors' published MATLAB repository (`funcs/f_add_drug_Raf_from_file.m`,
+lines 81 and 89), the loop that constructs the three trametinib flux strings
+indexes the forward rate constant with the reaction counter `aux_n_par + i`
+(rather than the parameter counter `aux_n_par + j`) and hardcodes the reverse
+rate constant to `aux_n_par + 2`. As a result, all trametinib and combination
+simulations in the paper (Figures 4, 5, 6B, 6C, and 8) actually evaluated
+`kf_tmt_erk_mekpp = 1.2296e-3 1/(nM*s)`, `kf_erk_tmt_mekpp = 0.106e-3 1/(nM*s)`,
+and `kb_erk_tmt_mekpp = 1.2296e-3 1/s`, whereas Supplement Appendix S1 prints
+`kf = 0.106e-3 1/(nM*s)`, `k83 = 0.01 1/(nM*s)`, and `k84 = 0.0033 1/s` (which
+satisfies thermodynamic detailed balance with the base `ERK + MEKPP <-> ERK_MEKPP`
+binding constants `c51f = 0.01`, `c51r = 0.0033`). Because the packaged model
+keeps all six trametinib rate constants as distinct named parameters in `ini()`,
+users can switch directly to the Supplement Appendix S1 parameterization:
+
+```{r tmt-code-vs-appendix}
+ev_cmp <- bind_rows(
+  data.frame(id = 1L, time = c(0, 5e7), evid = c(1L, 0L), amt = c(1080, 0), cmt = "TMT"),
+  bind_rows(
+    data.frame(id = 2L, time = 0, evid = 1L, amt = 40, cmt = "DBF"),
+    data.frame(id = 2L, time = 0, evid = 1L, amt = 240, cmt = "TMT"),
+    data.frame(id = 2L, time = 5e7, evid = 0L, amt = 0, cmt = "ERKPP")
+  )
+)
+
+s_code <- rxSolve(
+  ui, ev_cmp, params = c(kras_gof_scale = 0),
+  atol = 1e-8, rtol = 1e-6, maxsteps = 1e6, returnType = "data.frame"
+) |> filter(time == 5e7)
+
+s_app <- rxSolve(
+  ui, ev_cmp,
+  params = c(
+    kras_gof_scale = 0,
+    kf_tmt_erk_mekpp = 0.000106,
+    kf_erk_tmt_mekpp = 0.01,
+    kb_erk_tmt_mekpp = 0.0033
+  ),
+  atol = 1e-8, rtol = 1e-6, maxsteps = 1e6, returnType = "data.frame"
+) |> filter(time == 5e7)
+
+tibble::tibble(
+  Regimen = c("TMT 1080 nM", "DBF 40 + TMT 240 nM"),
+  "ERKPP, MATLAB code (nM)" = round(s_code$ERKPP, 4),
+  "ERKPP, Appendix S1 (nM)" = round(s_app$ERKPP, 4),
+  "TMT_MEKPP, MATLAB code (nM)" = round(s_code$TMT_MEKPP, 3),
+  "TMT_MEKPP, Appendix S1 (nM)" = round(s_app$TMT_MEKPP, 3),
+  "TMT_ERK_MEKPP, MATLAB code (nM)" = round(s_code$TMT_ERK_MEKPP, 2),
+  "TMT_ERK_MEKPP, Appendix S1 (nM)" = round(s_app$TMT_ERK_MEKPP, 2)
+) |>
+  knitr::kable(caption = "Comparison of equilibrium concentrations under the authors' published MATLAB code trametinib rates (packaged default) versus the Supplement Appendix S1 printed rates.")
+```
+
+# Assumptions and deviations
+
+* **Published MATLAB code vs Supplement Appendix S1 trametinib rates.** Per
+  package policy, when the authors' published simulation code and printed text
+  disagree on a fixed kinetic constant, the packaged model defaults to the
+  published code (`funcs/f_add_drug_Raf_from_file.m`, lines 81 and 89) so that
+  all published figures and tables are reproduced faithfully. All six
+  trametinib rate constants are exposed individually in `ini()`, allowing users
+  to evaluate the Supplement Appendix S1 values (`kf_tmt_erk_mekpp = 0.000106`,
+  `kf_erk_tmt_mekpp = 0.01`, `kb_erk_tmt_mekpp = 0.0033`) directly, as
+  demonstrated above.
+* **Species identifier sanitization.** Seven base CR-CRN species names in
+  `CRC_CRN_nodrug_complete.mat` contain `*` (`Raf*`, `Raf*_Pase1`, `MEK_Raf*`,
+  `MEKP_Raf*`, `Raf**`, `Raf*_AKTP`, `Raf**_Pase1`), which is not valid in R or
+  rxode2 identifiers. They are mapped 1-to-1 to `_star` and `_star2` (`Raf_star`,
+  `Raf_star2`, etc.). All other 404 dynamic physiological species names and all
+  851 base rate constant names match `CRC_CRN_nodrug_complete.mat` verbatim.
+* **Constant boundary species.** The 8 species flagged `is_constant = 1` in
+  `CRC_CRN_nodrug_complete.mat` (`EGF`, `GDP`, `GTP`, `TGF`, `WNT`,
+  `BetaCatenin_generator`, `PIP2_generator`, `TP53_generator`) have `dX/dt = 0`
+  in `f_odefun_MIM.m` and are implemented as fixed parameters (`init_<species>`)
+  rather than dummy ODE states, yielding 411 dynamic physiological states plus
+  5 drug/drug-target states (416 ODEs total).
+* **Equilibrium solver vs ODE integration.** Sommariva et al. (2023) computed
+  steady states for Figures 1-5 using the constrained root-finder NLPC and time
+  courses for Figures 6-8 using MATLAB `ode15s`. Here all equilibria and
+  dynamics are computed via `rxode2` LSODA ODE integration; all 32 printed
+  values in Figure 2 match within `0.015 nM` and all 10 entries of Table 1
+  match within `< 1%`.
+* **No clinical PK/PD variability or NCA.** This is a deterministic single-cell
+  intracellular signaling QSP model with no IIV, no residual error, and no
+  clinical PK sampling; PKNCA is not applicable and is replaced by moiety
+  conservation, steady-state hold, perturbation recovery, and full Figure 1-8
+  replication.
+* **Errata check.** A literature and PubMed search for corrections or errata to
+  Sommariva et al. (2023) (`10.3389/fsysb.2023.1207898`, PMID 40809474)
+  returned no correction notices as of 2026-12-22.

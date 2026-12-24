@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Xiong 2025 fludeoxyglucose F 18 hepatic PET/CT tracer kinetics ([doi:10.21037/qims-2024-2767](https://doi.org/10.21037/qims-2024-2767)) -- patients with hepatocellular carcinoma and paired background normal liver tissue (registers `CP_FLUDEOXYGLUCOSE_KBQML` and `CPORTAL_FLUDEOXYGLUCOSE_KBQML`).
+- Add Sommariva 2023 dabrafenib and trametinib MAPK signaling QSP ([doi:10.3389/fsysb.2023.1207898](https://doi.org/10.3389/fsysb.2023.1207898)) -- in silico human colorectal cancer cell G1-S chemical reaction network (416 ODEs, 860 reactions) simulating partial/complete KRAS GoF, PTEN LoF, and single-agent or combination B-Raf / MEK inhibition.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
