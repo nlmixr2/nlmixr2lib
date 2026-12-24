@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tam 2011 average-kill-rate antimicrobial dosing-intensity models ([doi:10.1371/journal.pcbi.1001043](https://doi.org/10.1371/journal.pcbi.1001043)) -- methodology reference with a hypothetical antimicrobial (AUC/MIC, Cmax/MIC and %T>MIC kill profiles).
+- Add Sharma 2006 cefotaxime ([doi:10.4142/jvs.2006.7.2.119](https://doi.org/10.4142/jvs.2006.7.2.119)) -- healthy male buffalo calves (Bubalus bubalis), single subcutaneous dose.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
