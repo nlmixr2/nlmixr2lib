@@ -4825,13 +4825,14 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Notes:** Which route fills the lumen does not change the state's identity -- it is the luminal drug amount either way -- so the exsorption-fed variant is **not** given a separate canonical. Two properties do vary across members and belong in the per-model `description` and `compartmentData` notes rather than in the name. First, the **return destination**: the PBPK members reabsorb into the perfused `gut` tissue, whereas a semi-mechanistic popPK model with no gut-tissue state reabsorbs directly into `central`. Second, whether the lumen is an **elimination route or a distribution site**: with a faecal arm it removes drug from the body, but when reabsorption is complete (Bulitta 2019 estimated the reabsorbed fraction at >0.99 and then fixed it to 1.0, consistent with pefloxacin's complete bioavailability) the pool returns everything it receives and contributes only to the apparent volume and the terminal slope. A model of the second kind should say so explicitly, because a reader who assumes the first kind will mis-read its mass balance.
 
 
-### enterocyte (**canonical intestinal epithelial storage pool**)
+### enterocyte (**canonical intestinal epithelial compartment**)
 - **Type:** compartment
-- **Role:** Intestinal epithelial (enterocyte) storage pool. Material is taken up into the epithelium from `gut_lumen` and returned to the lumen downstream by epithelial sloughing rather than passing into the systemic circulation, so the pool is a delaying sink on the faecal path and not an absorption step. Registered for nutrient / trace-metal PBPK models in which mucosal sequestration and turnover regulate net absorption.
+- **Role:** Intestinal epithelial (enterocyte) compartment sitting between the intestinal lumen (`intestine` or `gut_lumen`) and either the systemic circulation (`central`) or the faecal path. Covers both (a) mucosal sequestration / turnover pools in nutrient and trace-metal PBPK models where uptake from `gut_lumen` returns to `gut_lumen_lower` by epithelial sloughing, and (b) mechanistic oral-absorption enterocyte pools that mediate bidirectional P-glycoprotein (ABCB1) efflux back to `intestine` alongside portal absorption onward into `central`.
 - **Source aliases:**
   - `AGE` / `FENT` / `KENT` -- Campbell 2023 supplement code notation ("amount of Mn in enterocytes").
-- **Example models:** `Campbell_2023_manganese_monkey_pbpk.R`, `Campbell_2023_manganese_human_pbpk.R`.
-- **Notes:** Distinct from `presystemic`, which holds ABSORBED material en route to the systemic circulation. Material in `enterocyte` never reaches plasma -- it is destined for `gut_lumen_lower` and then `a_feces`.
+  - `Enterocyte` / `losartan_ent` / `[Lent]` -- Babaev 2025 Figure 2, Supplementary Table S2, and BioModels `MODEL2504020001`.
+- **Example models:** `Campbell_2023_manganese_monkey_pbpk.R`, `Campbell_2023_manganese_human_pbpk.R`, `Babaev_2025_losartan.R`.
+- **Notes:** Distinct from `presystemic`, which is defined around pre-systemic first-pass metabolism splitting absorbed drug into intact parent and pre-systemically formed metabolite; `enterocyte` carries unchanged substance in the intestinal epithelium (either sequestered for sloughing as in Campbell 2023, or undergoing bidirectional ABCB1 efflux to `intestine` and absorption to `central` without enterocyte metabolism as in Babaev 2025).
 
 ### gut_lumen_lower (**canonical lower-gastrointestinal luminal reservoir**)
 - **Type:** compartment
@@ -10251,3 +10252,11 @@ Suffixes for models that carry several insulin products at once, each with its o
 - **Role:** Insulin lispro protamine suspension (the intermediate-acting component of the lispro premixes), as an absorption depot feeding `central_lis`: `depot_ilps`, `lka_ilps`.
 - **Source aliases:** `ILPS` -- Tham 2017 Supplement Methods.
 - **Example models:** `Tham_2017_insulin.R`.
+
+### e3174 (**canonical carboxylosartan / E-3174 active metabolite suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Losartan carboxylic acid (E-3174 / EXP-3174), the active CYP2C9-formed metabolite of losartan responsible for the primary AT1-receptor antagonism. Enables canonical metabolite compartments (`central_e3174`, `auc_central_e3174`), concentration output (`Cc_e3174`), disposition and lag parameters (`lcl_e3174`, `lvc_e3174`, `ltlag_e3174`), and residual error (`propSd_e3174`).
+- **Source aliases:**
+  - `E-3174` / `E3174` / `[Ccc]` / `C_m` -- Babaev 2025 Tables S1-S4 and BioModels `MODEL2504020001`; Tensil 2026 (`Cc_e3174`, `liver_e3174`, `venous_e3174`).
+- **Example models:** `Babaev_2025_losartan.R`, `Tensil_2026_losartan_pbpk.R`.
+- **Notes:** Regularises the `_e3174` suffix already shipped in `Tensil_2026_losartan_pbpk.R`. Keeps the abbreviated token `e3174` rather than spelling out `carboxylosartan` to stay synchronised with existing losartan models.

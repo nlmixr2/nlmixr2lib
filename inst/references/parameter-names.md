@@ -5569,3 +5569,19 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
   - `THETA(18)` / "urine volume correction factor" -- Wu 2023 Table II and supplementary control stream (`S5 = UVOL*THETA(18)*EXP(ETA(7))`, the same scale on `S6`..`S8`).
 - **Example models:** `Wu_2023_paracetamol.R` (founding example -- `corr_urine_vol = 3.62` with 138.4% CV inter-sample variability, applied to the diaper urine volume of preterm neonates; the factor is shared by the urinary paracetamol, glucuronide, sulfate and oxidative-metabolite observables).
 - **Notes:** Ratified 2026-11-06 (PMC10547636). Deliberately NOT a member of `cal_slope_<assay>`: that family maps one assay's prediction onto another assay's scale, whereas this factor corrects a measured covariate volume that divides the prediction, so expressing it as a calibration slope would need the reciprocal of the printed value and would misdescribe the quantity. Distinct from `URINE_VOL_INTERVAL` (the measured volume itself, a covariate column) and from `urprod` (an estimated urine-production RATE that integrates a modelled `urine_vol` state when no volume was measured).
+
+### lk_intestine_enterocyte, k_intestine_enterocyte, lk_enterocyte_intestine, k_enterocyte_intestine, lk_enterocyte_central, k_enterocyte_central (**canonical intestinal-lumen / enterocyte / central absorption and P-gp efflux rate constants**)
+- **Type:** paper-named-param
+- **Role:** First-order transfer rate constants (1 / time) governing bidirectional intestinal absorption across an explicit `enterocyte` compartment: `k_intestine_enterocyte` moves drug from the `intestine` lumen into `enterocyte`, `k_enterocyte_intestine` returns drug from `enterocyte` back to `intestine` (e.g., via ABCB1 / P-glycoprotein efflux), and `k_enterocyte_central` delivers drug from `enterocyte` into `central`. Log-transformed in `ini()` with the `l` prefix; bare inside `model()`.
+- **Source aliases:**
+  - `k_int_ent`, `k_ent_int`, `k_ent_cc` -- Babaev 2025 Figure 2, Supplementary Tables S1-S2 and S9, Section 3.3, and BioModels `MODEL2504020001`.
+- **Example models:** `Babaev_2025_losartan.R` (founding example -- `k_intestine_enterocyte = 12.663 1/h`, `k_enterocyte_central = 6.418 1/h`, and `k_enterocyte_intestine = 151.485 1/h` for the ABCB1 2677GG/3435CC reference, reduced in 2677GT/3435CT and 2677TT/3435TT carriers).
+- **Notes:** Conforms to the registered `k_<from>_<to>` full-compartment-name transfer family (`k_presystemic_central`, `k_central_brain`, `lk_lnode_central`) rather than paper-abbreviated `_int` / `_ent` / `_cc` tokens.
+
+### lkst_amp, kst_amp, lkst_period, kst_period (**canonical amplitude and period of a sinusoidal gastric-emptying rate**)
+- **Type:** paper-named-param
+- **Role:** Parameters of a half-wave rectified sinusoidal gastric-emptying rate out of `stomach` into `intestine`, `kst(t) = max(0, kst_amp * sin(2 * pi / kst_period * time))`, representing periodic open-close cycles of the gastric pyloric valve. `kst_amp` is the peak emptying rate amplitude (1 / time) and `kst_period` is the cycle period (time). Log-transformed in `ini()` with the `l` prefix; bare inside `model()`.
+- **Source aliases:**
+  - `a`, `b` -- Babaev 2025 Supplementary Tables S1-S2 and S9 (`a = 3.685 1/h` optimized) and BioModels `MODEL2504020001` (`b = 3.95 h` fixed).
+- **Example models:** `Babaev_2025_losartan.R` (founding example).
+- **Notes:** Extends canonical `lkst` (constant first-order gastric emptying rate constant) using the register's `amp` and `<stem>_period` naming conventions (`lwamp_alt`, `lamp_decline_egfr`, `e0_glucose_fourier_period`). Distinct from circadian baseline oscillation parameters (`lamp`, `ltacro`, `lfcirc`), which oscillate a PD baseline rather than a pyloric emptying rate.
