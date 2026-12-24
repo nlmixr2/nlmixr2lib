@@ -4980,6 +4980,8 @@ navbar:
         href: articles/Chen_2023_fenitrothion_pbpk.html
       - text: "Fenofibrate (Back 2018)"
         href: articles/Back_2018_fenofibrate.html
+      - text: "Fenoldopam (Hammer 2008)"
+        href: articles/Hammer_2008_fenoldopam.html
       - text: "Fentanyl (Algera 2021)"
         href: articles/Algera_2021_fentanyl.html
       - text: "Fentanyl (Bista 2015)"
@@ -15638,6 +15640,7 @@ articles:
   - articles/Hallow_2024_endothelin1_qsp
   - articles/Hamberg_2007_warfarin_pkpd_pgx
   - articles/Hambrick_2026_cefepime
+  - articles/Hammer_2008_fenoldopam
   - articles/Hammer_2020_acetaminophen
   - articles/Hamren_2008_tesaglitazar
   - articles/Hamuro_2017_DMD_6MWT
