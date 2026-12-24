@@ -2546,6 +2546,10 @@ navbar:
         href: articles/Gatti_1996_dapsone.html
       - text: "Dapsone (Hall 2017)"
         href: articles/Hall_2017_dapsone.html
+      - text: "Dapt hekappswe invitro (Ortega 2013)"
+        href: articles/Ortega_2013_secretase_gsi.html
+      - text: "Dapt hekappwt invitro (Ortega 2013)"
+        href: articles/Ortega_2013_secretase_gsi.html
       - text: "Daptomycin (Balice 2022)"
         href: articles/Balice_2022_daptomycin.html
       - text: "Daptomycin (GarciaMartinez 2022)"
@@ -3134,6 +3138,10 @@ navbar:
         href: articles/Zhang_2016_doxycycline.html
       - text: "Doxycycline rabbit (Mileva 2021)"
         href: articles/Mileva_2021_doxycycline_rabbit.html
+      - text: "Dph111122 hekappswe invitro (Ortega 2013)"
+        href: articles/Ortega_2013_secretase_gsi.html
+      - text: "Dph111122 hekappwt invitro (Ortega 2013)"
+        href: articles/Ortega_2013_secretase_gsi.html
       - text: "Droperidol (Foo 2016)"
         href: articles/Foo_2016_droperidol.html
       - text: "Drospirenone (Reif 2013)"
@@ -9332,6 +9340,10 @@ navbar:
         href: articles/Kollo_2026_selumetinib.html
       - text: "Selumetinib (Patel 2017)"
         href: articles/Patel_2017_selumetinib.html
+      - text: "Semagacestat qsp (Ortega 2013)"
+        href: articles/Ortega_2013_secretase_gsi.html
+      - text: "Semagacestat shsy5y invitro (Ortega 2013)"
+        href: articles/Ortega_2013_secretase_gsi.html
       - text: "Semaglutide (CarlssonPetri 2018)"
         href: articles/CarlssonPetri_2018_semaglutide.html
       - text: "Semaglutide (Overgaard 2019)"
@@ -13823,6 +13835,7 @@ articles:
   - articles/Ooi_2026_elafibranor
   - articles/Oosten_2016_fentanyl
   - articles/Oosten_2017_morphine
+  - articles/Ortega_2013_secretase_gsi
   - articles/OrtizZacarias_2018_fosfomycin
   - articles/Osawa_2018_daclatasvir_asunaprevir
   - articles/Osborne_2025_lidocaine
