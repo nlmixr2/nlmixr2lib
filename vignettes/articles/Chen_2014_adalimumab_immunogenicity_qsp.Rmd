@@ -1,0 +1,320 @@
+---
+title: "Adalimumab immunogenicity QSP (Chen 2014, Part 2)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Adalimumab immunogenicity QSP (Chen 2014, Part 2)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 6.5,
+  fig.height = 4
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Chen, Hickling and Vicini (2014) published a two-part study of a
+mechanistic, multiscale model of immunogenicity against therapeutic
+proteins. **Part 1** ([doi:10.1038/psp.2014.30](https://doi.org/10.1038/psp.2014.30))
+defines the theoretical framework and is packaged in nlmixr2lib as
+`Chen_2014_immunogenicity_qsp` (a hypothetical antigenic protein). **Part 2**
+([doi:10.1038/psp.2014.31](https://doi.org/10.1038/psp.2014.31)) applies that
+framework to concrete case studies; this vignette packages its
+**adalimumab** application.
+
+Adalimumab (Humira) is a fully human IgG1 monoclonal anti-TNF-alpha
+antibody that nonetheless induces antidrug antibodies (ADA) in a subset
+of patients. Part 2 simulates the adalimumab immune response under the
+clinical regimen (40 mg subcutaneously every 2 weeks), driven by:
+
+1. **Antigen-specific inputs** - two predicted promiscuous T-epitopes
+   on the complementarity-determining regions (heavy-chain CDR-3 and
+   light-chain CDR-2) and their MHC-II binding affinities;
+2. **Patient-specific inputs** - MHC-II (HLA-DRB1) allele genotype and
+   an individual adalimumab elimination rate.
+
+The packaged model reproduces the **single-subject** demonstration of
+Figure 2 (a patient carrying DRB1\*04:11, which binds both epitopes
+strongly), using the three-scale structure of Part 1 with the
+adalimumab PK, dosing regimen and T-epitope affinity of Part 2.
+
+* Citation: Chen X, Hickling TP, Vicini P. A Mechanistic, Multiscale
+  Mathematical Model of Immunogenicity for Therapeutic Proteins:
+  Part 2 - Model Applications. CPT Pharmacometrics Syst Pharmacol.
+  2014;3(9):e134.
+  [doi:10.1038/psp.2014.31](https://doi.org/10.1038/psp.2014.31).
+* The adalimumab parameter set, antigen-presentation equations and
+  initial conditions are taken from the paper's **published MATLAB
+  code** (Supplementary Material `PSP-2013-0133-s01/s02/s03`:
+  `Main_human.m`, `f.m`, `Parameters.m`), which the maintainers
+  followed where it is more specific than the Part 1 printed equations.
+
+# Population
+
+The packaged model is a **single virtual subject** - the Figure 2
+demonstration patient carrying HLA-DRB1\*04:11 - under the chronic
+clinical adalimumab regimen. It is fully deterministic (no IIV, no
+residual error). The immune parameters are the human set of Part 1
+(Supplementary Table S2); the adalimumab-specific PK and affinity
+values come from the Part 2 MATLAB supplement.
+
+```{r population}
+mod_fn <- readModelDb("Chen_2014_adalimumab_immunogenicity_qsp")
+mod <- mod_fn()
+mod_fn()$population
+```
+
+The paper's population-level simulations (Figures 3-4, 1,000 North
+American subjects) add inter-subject variability by (i) drawing two
+HLA-DRB1 alleles per subject from the dbMHC North American allele
+frequencies and reading each epitope's affinity from the Figure 6
+table, and (ii) drawing a log-normal adalimumab elimination rate
+(54.6% CV). That population layer is a **simulation wrapper** around
+this structural model, not part of the ODE system; it is outside the
+scope of the packaged single-subject model.
+
+# Source trace
+
+Every value in `ini()` carries an in-file comment pointing to its
+source. The adalimumab PK parameters and the T-epitope affinity are
+from the Part 2 MATLAB `Parameters.m`; the immune-system parameters
+are the Part 1 Table S2 human values, confirmed identical in
+`Parameters.m`.
+
+| Module | Equations | Parameters | Key states |
+|--------|-----------|------------|------------|
+| Adalimumab PK (3-cpt SC)  | `f.m` dydt(1-4)        | `fdepot` (F = 0.64), `kaAg` (0.28), `kel` (0.1137), `Vp` (2.75), `k12`/`k21`/`k13`/`k31` | `AgIS`, `Ag`, `Agec`, `Agp` |
+| 1. Maturation signal + DC | `f.m` dydt(5-7)        | `betaMS`, `betaID`, `deltaID`, `KMS`, `betaMD`, `iDC0` | `MS`, `iDC`, `mDC` |
+| 2. Antigen presentation   | `f.m` dydt(8,9,22,...) | `alphaAgE`, `betaAgE`, `betaPep`, `betaMHC`, `betaPM`, `kExt`, `kIntCplx`, `Vendo`, `Vdc`, `konMHC`, `KpMN`, `KpMM`, `cp0conc`, `koffC`, `koffT` (Kd = 57.44 nmol/L), `ME0` | `AgE`, `pE`, `cpE`, `cptE`, `mhcE`, `pmE`, `cpmE`, `pmM`, `cpmM`, `mhcM` |
+| 3. T helper cell          | `f.m` T equations     | `betaNT`, `deltaNT`, `rhoAT`, `betaAT`, `deltaMT`, `betaMT`, `betaFT`, `fracT1`, `NT0` | `NT`, `aTn`, `aTm`, `MT`, `FT` |
+| 4. B cell                 | `f.m` B equations     | `deltaNB`, `deltaMB`, `betaMB`, `betaSP`, `betaLP`, `rhoABN`, `rhoABM`, `betaAB`, `fracB1`, `fracB2`, `CCN`, `CCM`, `BRN`, `KRb`, `Kab`, `NB0` | `NB`, `aBn`, `aBm`, `MB`, `SP`, `LP` |
+| 5. ADA disposition        | `f.m` A equation      | `alphaAb`, `betaAb`, `betaCmp` (= 10 x `kel`) | `Ab` |
+
+# Virtual cohort and simulation
+
+The clinical regimen: adalimumab 40 mg subcutaneously every 2 weeks
+(41 doses over 574 days). The nominal molar dose is
+40 mg / 148 kDa = `r signif(40e-3 / 148000 * 1e12, 6)` pmole; the
+bioavailable fraction `fdepot = 0.64` is applied on the injection-site
+depot. Following the paper's MATLAB code, a maturation signal
+(`MS0 = 5 ng/kg x 70 kg = 350 ng` of endotoxin) is co-administered at
+each dose.
+
+```{r cohort}
+dose_pmole <- 40e-3 / 148000 * 1e12 # 270270 pmole nominal (F via f(AgIS))
+MS0_ng <- 350 # Parameters.m MS0 = 5*70
+
+dose_times <- seq(0, 14 * 40, by = 14) # 41 doses, q2w
+
+ev <- rxode2::et()
+for (dt in dose_times) {
+  ev <- ev |> rxode2::et(amt = dose_pmole, cmt = "AgIS", time = dt, evid = 1)
+  ev <- ev |> rxode2::et(amt = MS0_ng, cmt = "MS", time = dt, evid = 1)
+}
+ev <- ev |> rxode2::et(seq(0, 574, by = 2), cmt = "Ag")
+```
+
+```{r simulate}
+Vp_L <- 2.75 # plasma volume (model Vp), to convert ADA amount to concentration
+
+mod_typ <- rxode2::zeroRe(mod) # deterministic (no random effects)
+sim <- as.data.frame(rxode2::rxSolve(mod_typ, ev, atol = 1e-10, rtol = 1e-8))
+
+# Convert plasma amounts to mass concentrations for comparison with Figure 2a.
+# Adalimumab MW 148 kDa; ADA (IgG) MW ~150 kDa. mg/L = pM * MW(g/mol) * 1e-9.
+# AgConc (= Ag/Vp) is already a concentration; Ab is a plasma amount (pmole).
+sim <- sim |>
+  dplyr::mutate(
+    adalimumab_mgL = AgConc * 148000 * 1e-9,
+    ADA_mgL = (Ab / Vp_L) * 150000 * 1e-9
+  )
+```
+
+# Replicate published figures
+
+## Figure 2a - antigenic protein and ADA time course
+
+The primary Part 2 output for the single subject: plasma adalimumab
+falls as ADA accumulates. ADA rises sharply after the first ~1-2
+months and continues to climb; the drug trough declines in the second
+half of the year as immune-complex and BCR-mediated clearance take
+hold - the qualitative behaviour of Figure 2a.
+
+```{r figure-2a, fig.cap = "Replicates Figure 2a of Chen 2014 Part 2 (adalimumab and ADA, single subject)."}
+sim |>
+  dplyr::select(time, adalimumab_mgL, ADA_mgL) |>
+  tidyr::pivot_longer(-time, names_to = "analyte", values_to = "mgL") |>
+  dplyr::filter(mgL > 0) |>
+  ggplot(aes(time, mgL, color = analyte)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)", y = "Concentration (mg/L, log scale)",
+    title = "Figure 2a - adalimumab and ADA",
+    color = NULL
+  )
+```
+
+## Figure 2e/2f - cellular response
+
+As ADA develops, mature dendritic cells present the T-epitope, helper
+T cells become functional, and B cells differentiate into
+antibody-secreting plasma cells.
+
+```{r figure-2ef, fig.cap = "Replicates the cellular panels of Chen 2014 Part 2 Figure 2 (T and B lineages)."}
+sim |>
+  dplyr::select(time, mDC, FT, SP, LP) |>
+  tidyr::pivot_longer(-time, names_to = "state", values_to = "count") |>
+  dplyr::filter(count > 0) |>
+  ggplot(aes(time, count, color = state)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)", y = "Cell count (log scale)",
+    title = "Mature DC, functional T cells, plasma cells",
+    color = NULL
+  )
+```
+
+# Validation
+
+## Baseline hold (known-answer gate)
+
+With no antigen and no maturation signal, the resting immune system
+must hold exactly at its initial state: `iDC = 5e7`, `NT = 1445`,
+`NB = 5200`, and every activated / antibody state at zero. This is a
+deterministic, machine-independent check.
+
+```{r baseline}
+ev_bl <- rxode2::et(seq(0, 30, by = 1), cmt = "Ag")
+sim_bl <- as.data.frame(rxode2::rxSolve(mod_typ, ev_bl))
+
+baselines <- sim_bl |>
+  dplyr::filter(time %in% c(0, 15, 30)) |>
+  dplyr::select(time, iDC, NT, NB, mDC, aTn, aBn, Ab, Ag)
+knitr::kable(
+  baselines,
+  caption = "Baseline hold with no perturbation.",
+  digits = c(0, 0, 0, 0, 3, 3, 3, 3, 3)
+)
+
+stopifnot(
+  all(abs(sim_bl$iDC - 5e7) < 1),
+  all(abs(sim_bl$NT - 1445) < 1e-3),
+  all(abs(sim_bl$NB - 5200) < 1e-3),
+  all(sim_bl$mDC == 0),
+  all(sim_bl$Ab == 0),
+  all(sim_bl$Ag == 0)
+)
+```
+
+## Directional checks against Figure 2a
+
+The reduced single-subject model reproduces the paper's two qualitative
+findings. These are asserted as **directional / order-of-magnitude**
+bounds rather than tight equalities: the full model has two T-epitopes,
+six MHC-II alleles and a 17-clone polyclonal ADA response, so the
+packaged single-epitope / single-MHC / single-clone reduction tracks
+the shape and timescale of Figure 2a but produces a lower absolute ADA
+plateau (see "Assumptions and deviations").
+
+```{r validate-direction}
+ada_90 <- sim$ADA_mgL[sim$time == 90]
+ada_574 <- sim$ADA_mgL[sim$time == 574]
+ada_max <- max(sim$ADA_mgL)
+adal_peak <- max(sim$adalimumab_mgL)
+adal_late <- sim$adalimumab_mgL[sim$time == 574]
+
+chk <- data.frame(
+  quantity = c(
+    "ADA mg/L, day 90", "ADA mg/L, day 574", "ADA mg/L, peak",
+    "adalimumab mg/L, peak", "adalimumab mg/L, day 574"
+  ),
+  value = signif(c(ada_90, ada_574, ada_max, adal_peak, adal_late), 4)
+)
+knitr::kable(chk, caption = "Single-subject summary (deterministic).")
+
+stopifnot(
+  # ADA develops and keeps rising over the year (Figure 2a red curve).
+  ada_574 > ada_90,
+  ada_90 > 0,
+  # ADA reaches a plausible tens-of-mg/L range (paper plateau ~1e2 mg/L;
+  # the reduction lands a few-fold lower - broad bound only).
+  ada_max > 2, ada_max < 200,
+  # Drug exposure is reduced as ADA emerges (Figure 2a blue curve falls).
+  adal_late < adal_peak / 2,
+  # Early adalimumab exposure sits in the clinical mg/L range for 40 mg q2w SC.
+  adal_peak > 1, adal_peak < 15
+)
+```
+
+# Assumptions and deviations
+
+The packaged model reproduces Part 2's adalimumab single-subject
+demonstration (Figure 2) using the Part 1 three-scale structure with a
+reduced index set (rxode2 does not support vector-valued states).
+Deviations and their consequences:
+
+- **One T-epitope (the stronger binder).** The paper predicts two
+  promiscuous T-epitopes (heavy-chain CDR-3 and light-chain CDR-2). The
+  packaged model keeps the heavy-chain epitope (`Kd = 57.44 nmol/L`
+  against the demo allele DRB1\*04:11, the stronger of the two). Keeping
+  only one epitope lowers the total antigen-presentation drive, so the
+  simulated ADA plateau is a few-fold below the paper's.
+- **One lumped MHC-II binder.** The demo subject's genotype is reduced
+  to the single effective DR binder (DRB1\*04:11). The non-binding DP /
+  DQ alleles (Kd = 4 umol/L) contribute negligibly and are omitted.
+- **One lumped ADA affinity class.** The paper models 17 polyclonal
+  B-cell / ADA subclones on a 2-fold affinity ladder; the packaged
+  model lumps them into the middle clone (`Kab = 1e-6 /pM`). **The
+  affinity-maturation phenomenon of Figure 2h is therefore not
+  reproduced**, and the lumped ADA pool is smaller than the summed
+  polyclonal response.
+- **Free antigen approximated by total.** The MATLAB code solves the
+  Ag / ADA / BCR binding equilibrium for the free antigen concentration
+  at each step (`fzero`). rxode2 cannot embed an implicit algebraic
+  solve inside the ODE right-hand side, so the model uses free ~ total
+  plasma antigen in the receptor-occupancy term `ro`. This is accurate
+  while ADA is far below antigen and becomes approximate once ADA
+  exceeds antigen late in the year.
+- **Antigen-presentation binding uses the endosomal concentration
+  (`mhcE / Vendo`) and homeostatic MHC-II supply
+  (`betaMHC x (ME0 - mhcE)`).** These are the forms in the published
+  MATLAB `f.m` / `Parameters.m`, and they are what lets this adalimumab
+  model fire the T-/B-cell cascade and develop ADA. (The Part 1
+  packaged model used an amount-based binding term and a small constant
+  MHC synthesis, which is why its cascade stayed near zero; see that
+  vignette's Errata.)
+- **Immune-complex clearance `betaCmp = 10 x kel`.** The adalimumab
+  `Parameters.m` sets `BetaC = 10*kel = 1.137 /day` (Ag-Ab complexes
+  cleared ten-fold faster than free drug). The Part 1 packaged model,
+  lacking this value, used the neutral default `betaCmp = betaAb`; the
+  Part 2 code pins it.
+- **Extra-central antigen compartment.** The adalimumab PK is the
+  paper's "modified two-compartment" model: an injection-site depot, a
+  central (plasma) compartment, a rapidly equilibrating extra-central
+  compartment (`k21 = 10000 /day`, `k12 = Vec/Vp x k21`) and a slower
+  peripheral compartment. All four are encoded as the code runs them.
+- **Deterministic single subject.** No IIV or residual error; the
+  population MHC-allele and clearance variability of Figures 3-4 is a
+  simulation wrapper outside the ODE model.
+
+# Reference verification (equations)
+
+The ODE right-hand sides, parameter values and initial conditions were
+transcribed from the paper's published MATLAB supplement
+(`PSP-2013-0133-s02` = `f.m`, `PSP-2013-0133-s03` = `Parameters.m`),
+with the single-epitope / single-MHC / single-clone reduction applied.
+The correspondence is documented as inline comments in
+`inst/modeldb/endogenous/Chen_2014_adalimumab_immunogenicity_qsp.R`.
+```
