@@ -1206,6 +1206,13 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Leung_2023_tenofovir.R`, `Leung_2023_emtricitabine.R` (founding examples; both fixed to 1 1/h).
 - **Notes:** Ratified by the maintainers 2026-11-06 with the Leung 2023 extraction (PMC10725258); pairs with `lka_rectum`. Distinct from `lkf`, the faecal excretion rate constant of a model without a transit chain.
 
+### lkel_mps (**canonical log-transformed MPS-to-faeces excretion rate constant**)
+- **Type:** log-transformed-pk
+- **Role:** First-order rate constant (1 / time) excreting the bound (non-circulating) share of an organ's material out of the canonical `mps` (mononuclear phagocyte system: lumped liver + spleen) compartment into the faecal sink, `(1 - fu_mps) * kel_mps * mps`. A member of the `lkel_<route>` elimination family (`lkel_renal`, `lkel_nonren`, `lkel_gut`). The bare form `kel_mps` is used inside `model()`.
+- **Source aliases:** `ke,mps`, `k_{e,mps}` -- Parrot 2025 Table 3 and Equations 2 and 7 ("excretion rate constant in the MPS").
+- **Example models:** `Parrot_2025_silica_meso_mouse.R` (and the five sibling mouse silica-nanoparticle models; founding examples). Reported for the human C dots (Table 3) but not used by `Parrot_2025_silica_cdots_human.R`, whose six-compartment structure has no MPS-to-faeces route.
+- **Notes:** Registered 2026-12-24 with the Parrot 2025 extraction (PMC12825016; maintainers' ruling in answer to the naming sidecar). Named `lkel_mps` (not `lke_mps`): the register's elimination family is `lkel_<route>`, there is no `lke_<x>` member, and `lke0` is the effect-compartment equilibration constant, so `lke_mps` would read as a `ke0` variant. Distinct from `lkfec` / `lkf` (faecal excretion of unabsorbed drug leaving a gut-lumen or transit chain); here the drug reaches the faeces from a phagocytic tissue, not the gut.
+
 ### lkassim (**canonical log-transformed assimilation rate constant from an external concentration**)
 - **Type:** log-transformed-pk
 - **Role:** First-order rate constant (1 / time) that multiplies an EXTERNAL exposure concentration (food, water or soil medium) to give the rate of increase of the internal (body) concentration, `d/dt(central) <- kassim * cfood - kel * central`, where the state is itself a body concentration. In a model whose rate constants step between stages, the plain `lkassim` is the FIRST stage, mirroring the `lcl` / `lcl_late` asymmetry.
@@ -3498,6 +3505,20 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Saporta_2026_meropenem.R` (`VL2 = 9.27 L/kg`, RSE 26%; an apparent volume, because the lung limb is driven by plasma without mass transfer so the whole limb absorbs the unknown partitioning); `Li_2025_polymyxinB.R` (`V4 = 4.35 L`, the ELF peripheral compartment); `Sou_2019_SEN001_rat.R`, `Sou_2019_SEN019_rat.R`, `Sou_2019_SEN032_rat.R` (`VL = 0.002 L`, fixed to the 2 g rat lung; the intratracheal dosing compartment).
 - **Notes:** Auto-approved 2026-09-01 as a well-formed member of the documented `lv_<compartment>` family founded by `lv_elf`, alongside the Saporta 2026 meropenem extraction (maintainers' ruling, PMC13041408, that compartment-derived names need no separate ruling). Pairs with `lq_elf_lung`. Distinct from the `kp_lung` / `lkp_lung` tissue-to-plasma partition coefficients, which are whole-body-PBPK partitioning constants rather than a fitted compartment volume.
 
+### lv_mps (**canonical log-transformed MPS-compartment volume**)
+- **Type:** log-transformed-pk
+- **Role:** Volume of the canonical `mps` (mononuclear phagocyte system: lumped liver + spleen) compartment (volume), used to convert the MPS amount to a concentration inside `model()` via the bare form `v_mps` (`Cmps <- mps / v_mps`). A member of the `lv_<compartment>` family (`lv_lung`, `lv_kidney`, `lv_other`), for the same reason: the bare `lvc` / `lvp` canonicals are reserved for the central and numbered peripheral compartments of a classical-PK model, and the MPS is a named physiological compartment.
+- **Source aliases:** `Vmps` -- Parrot 2025 Table 2 ("Vmps; volume of MPS").
+- **Example models:** `Parrot_2025_silica_meso_mouse.R` (and the five sibling mouse silica-nanoparticle models plus `Parrot_2025_silica_cdots_human.R`; `Vmps = 1.56 mL` in the mouse, 1882 mL in the human, fixed physiological constants; founding examples).
+- **Notes:** Registered 2026-12-24 with the Parrot 2025 silica-nanoparticle extraction (PMC12825016; maintainers' ruling in answer to the naming sidecar). Pairs with `lq_mps`.
+
+### lq_mps (**canonical log-transformed plasma-to-MPS blood flow**)
+- **Type:** log-transformed-pk
+- **Role:** Blood flow (volume / time) perfusing the canonical `mps` compartment, driving the perfusion-limited influx `q_mps * Cp` and the unbound back-flux `fu_mps * q_mps * Cmps`. A member of the `lq_<destination>` family (`lq_lung`, `lq_kidney`, `lq_other`), taken under the standing authorisation that perfused organs take the same `lq_<organ>` shape. The bare form `q_mps` is used inside `model()`. Pairs with `lv_mps`.
+- **Source aliases:** `Qmps` -- Parrot 2025 Table 3 ("Blood flow rate in MPS"); estimated per nanoparticle.
+- **Example models:** `Parrot_2025_silica_meso_mouse.R` (and the five sibling mouse silica-nanoparticle models plus `Parrot_2025_silica_cdots_human.R`; founding examples).
+- **Notes:** Registered 2026-12-24 with the Parrot 2025 silica-nanoparticle extraction (PMC12825016; maintainers' ruling in answer to the naming sidecar). Estimated, unlike the fixed physiological `lq_lung` / `lq_kidney` of the same model.
+
 ### lq_lung (**canonical log-transformed central-to-lung inter-compartmental clearance**)
 - **Type:** log-transformed-pk
 - **Role:** Inter-compartmental clearance between `central` and a classical (non-PBPK) `lung` distribution compartment (volume / time), applied symmetrically: `q_lung / vc` out of central and `q_lung / v_lung` back. A member of the `lq_<destination>` family (`lq_milk`, `lq_elf`, `lq_kidney`), taken under the standing authorisation in the `lq_kidney` entry that perfused organs take the same `lq_<organ>` shape. The bare form `q_lung` is used inside `model()`. Pairs with `lv_lung`.
@@ -4271,6 +4292,13 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Source aliases:** none.
 - **Example models:** `Campagne_2019_cyclophosphamide_mouse.R`.
 - **Notes:** Usually held fixed at the in-vitro equilibrium-dialysis-derived value. The BBB transfer term is `CLin * fu * Cp`. Distinct from `fe` (fraction excreted unchanged in urine, a whole-body mass-balance fraction). When the source reports fu as a *function of concentration* rather than a single number, use the saturable family `fumin` / `fumax` / `cup50` below instead of a scalar `fu`; the derived `model`-block quantity is still named `fu`.
+
+### fu_lung, fu_mps, fu_kidney, fu_other (**canonical per-organ unbound (freely circulating) fractions**)
+- **Type:** paper-named-param
+- **Role:** Bare dimensionless fractions (in [0, 1]) giving, for each named organ, the share of the compartment's material that is freely circulating (unbound) and therefore available to leave the organ by perfusion, `fu_<organ> * Q * C`; the complementary bound share `(1 - fu_<organ>)` is what undergoes first-order excretion. Founded by the Parrot 2025 silica-nanoparticle mPBPK, where the unbound fraction is the central determinant of biodistribution. The token after `fu_` is a canonical **organ** compartment (`lung`, `mps`, `kidney`, `other`); the derived `model()`-block quantity keeps the same name.
+- **Source aliases:** `f_lu`, `f_mps`, `f_k`, `f_0` -- Parrot 2025 Table 3 and Equations 1-7 (fractions of freely circulating / unbound nanoparticles in lungs, MPS, kidneys and the rest-of-body compartment).
+- **Example models:** `Parrot_2025_silica_meso_mouse.R` (and the five sibling mouse silica-nanoparticle models plus `Parrot_2025_silica_cdots_human.R`; founding examples).
+- **Notes:** Registered 2026-12-24 with the Parrot 2025 extraction (PMC12825016; maintainers' ruling in answer to the naming sidecar). Bare, paralleling the plasma `fu` and its relatives (`fumin`, `fumax`, `fucoef`, `fupow`), which are all bare; a logit form would be the only transformed member of the family. An **organ** token (`fu_lung`) is a per-tissue unbound fraction of this family; a **species** token (`fu_mouse` / `fu_human`) is a plasma-`fu` stratum from the stratifier ratified 2026-12-19 -- the shared `fu_<token>` shape is two distinct concepts, distinguished by whether the token is an organ or a species. They cannot collapse onto `kp_<tissue>` partition coefficients, because `(1 - fu_<organ>)` drives the bound-fraction excretion terms, not a partition equilibrium.
 
 ### fumin, fumax, cup50 (**canonical saturable concentration-dependent unbound fraction**)
 - **Type:** paper-named-param

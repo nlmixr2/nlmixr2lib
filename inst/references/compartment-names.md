@@ -4702,6 +4702,14 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Source aliases:** none.
 - **Example models:** `Zhang_2011_nutlin3a.R`.
 
+### mps (**canonical mononuclear phagocyte system compartment**)
+- **Type:** compartment
+- **Role:** The mononuclear phagocyte system (MPS, historically the reticuloendothelial system) modelled as a single lumped phagocytic organ, in practice liver plus spleen. Used in nanoparticle and other colloid-disposition models where the two macrophage-rich organs are not resolved separately and share one volume, one unbound fraction and one excretion rate. The separate organ canonicals `liver` and `spleen` stay available for models that do resolve them; `mps` is the lumped system, not a synonym for either.
+- **Source aliases:**
+  - `MPS` -- Parrot 2025 Figure 1 and Equations 1-2 ("MPS (comprising the liver and spleen)").
+- **Example models:** `Parrot_2025_silica_meso_mouse.R` (and the five sibling mouse silica-nanoparticle models plus `Parrot_2025_silica_cdots_human.R`; founding examples). Cross-precedent `Chu_2026_amphotericinB_liposomal.R`, which declared `mps` via `paper_specific_compartments`.
+- **Notes:** Promoted to a canonical on its second independent adoption (maintainers' ruling 2026-12-24, in answer to the Parrot 2025 naming sidecar). MPS is the field's standard term for this lumped phagocytic pool, not an ad-hoc abbreviation, so it is registered as its own compartment rather than as a paper-specific state.
+
 ### sstr (**canonical lumped somatostatin-receptor-expressing organ group**)
 - **Type:** compartment
 - **Role:** Single lumped compartment aggregating the organs that express the somatostatin receptor (SSTR) but are not modelled individually -- in the founding example the lungs, pancreas, stomach, thyroid and liver, pooled into one state with a combined volume of 4 L and a combined maximum binding capacity of 2.4 nmol/L. Used by lumped semi-physiological radioligand / theranostics models, where the named organs of interest (spleen, kidney, tumor) are carried explicitly and the remaining receptor-positive tissue is aggregated so that receptor-mediated uptake is still mass-balanced without a full whole-body PBPK structure. Distinct from the canonical `other` "rest of body" compartment, which in the same models is a non-receptor-expressing sink with no binding capacity.
