@@ -3966,6 +3966,39 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `Chai_2026_metoprolol.R` (power-of-binary effect on metoprolol apparent clearance in older Chinese adults with CKM stage 3-4: `CL/F = 126 * (1 - 0.318)^CYP2D6_STAR10_HOM * (1 - 0.302)^(SCORE_CKM2S2_BAG > 11)` L/h; cohort median 11, range 3-22. The developers' > 9 risk stratum was screened and not retained).
 - **Notes:** Named per the `SCORE_<instrument>` family (`SCORE_CCI`, `SCORE_ISAR`, ...). The raw score is registered rather than a `_GT11` indicator because the cut is cohort-specific (the median of a 42-subject cohort) and the source tabulates the raw score per subject, so a later paper using a different cut can reuse the column. Distinct from `CKM` stage (the AHA 0-4 staging of CKM syndrome, not registered), which Chai 2026 screened separately (stage 3 vs 4) and did not retain.
 
+### SCORE_ADRENERGIC_BETA1 (**canonical for beta1-adrenergic receptor stimulation strength**)
+- **Description:** Strength with which the vasoactive drug given during an experiment stimulates beta1-adrenergic receptors, as an activity code assigned per drug (Hahn 2026 Table 1): 0 = no effect, +3 = strong, with -1 reserved for a beta1-receptor blocker (esmolol). A continuous covariate (the activity codes are treated as a numeric scale in the volume-kinetic covariate model, not as discrete factor levels). Time-fixed per experiment (each experiment uses one vasoactive drug at a constant rate). Higher values mean stronger beta1 stimulation; the one negative value encodes active inhibition. Units: activity-code points.
+- **Units:** (score)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- continuous; entered as a centred linear deviation `(SCORE_ADRENERGIC_BETA1 - ref)`. Reference value observed: 0.62 (Hahn 2026 all-experiment mean, Table 3).
+- **Source aliases:**
+  - `Beta1` -- the Phoenix PML covariate symbol in Hahn 2026 Supplementary File 1; same activity-code quantity, no value transformation.
+- **Example models:** `Hahn_2026_crystalloid_sheep.R` (linear centred effects on three volume-kinetic rate constants in sheep: it accelerates fluid distribution from plasma, `k12 * (1 + 0.0628 * (SCORE_ADRENERGIC_BETA1 - 0.62))`; reduces the return flow, `k21 * (1 - 0.16 * (SCORE_ADRENERGIC_BETA1 - 0.62))`; and reduces urinary elimination, `kel * (1 - 0.40 * (SCORE_ADRENERGIC_BETA1 - 0.62))`; founding example).
+- **Notes:** Member of the `SCORE_<instrument>` family. Paired with [[SCORE_ADRENERGIC_ALPHA1]] and [[SCORE_ADRENERGIC_DOPAMINE]], which score the alpha1- and dopamine-receptor stimulation strength of the same drug on the same activity-code scale. These are a pharmacological property of the administered drug (how strongly it hits each receptor class), not a measurement made on the subject; a single experiment carries one value of each of the three. Distinct from a `CONMED_<INN>` indicator of which vasopressor was given -- the score abstracts away the specific drug so that studies using different drugs with similar receptor profiles can be pooled, which is exactly how Hahn 2026 combined two non-congruent experiment series. Scope specific until a second paper ratifies the column.
+
+### SCORE_ADRENERGIC_ALPHA1 (**canonical for alpha1-adrenergic receptor stimulation strength**)
+- **Description:** Strength with which the vasoactive drug given during an experiment stimulates alpha1-adrenergic receptors, as an activity code assigned per drug (Hahn 2026 Table 1): 0 = no effect, +3 = strong. A continuous covariate on the same activity-code scale as [[SCORE_ADRENERGIC_BETA1]]. Time-fixed per experiment. Units: activity-code points.
+- **Units:** (score)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- continuous; entered as a centred linear deviation `(SCORE_ADRENERGIC_ALPHA1 - ref)`. Reference value observed: 0.94 (Hahn 2026 all-experiment mean, Table 3).
+- **Source aliases:**
+  - `Alpha1` -- the Phoenix PML covariate symbol in Hahn 2026 Supplementary File 1; same activity-code quantity, no value transformation.
+- **Example models:** `Hahn_2026_crystalloid_sheep.R` (linear centred effect raising urinary elimination, `kel * (1 + 0.45 * (SCORE_ADRENERGIC_ALPHA1 - 0.94))`, consistent with alpha1-induced diuresis; founding example).
+- **Notes:** Member of the `SCORE_<instrument>` family; see [[SCORE_ADRENERGIC_BETA1]] for the shared activity-code scheme and the rationale for scoring receptor stimulation strength rather than naming the specific drug. Scope specific until a second paper ratifies the column.
+
+### SCORE_ADRENERGIC_DOPAMINE (**canonical for dopamine-receptor stimulation strength**)
+- **Description:** Strength with which the vasoactive drug given during an experiment stimulates dopamine receptors, as an activity code assigned per drug (Hahn 2026 Table 1): 0 = no effect, +3 = strong (dopamine itself scores 2). A continuous covariate on the same activity-code scale as [[SCORE_ADRENERGIC_BETA1]]. Time-fixed per experiment. Units: activity-code points.
+- **Units:** (score)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- continuous.
+- **Source aliases:**
+  - `Dopamin` -- the Phoenix PML covariate symbol in Hahn 2026 Supplementary File 1; same activity-code quantity, no value transformation.
+- **Example models:** `Hahn_2026_crystalloid_sheep.R` (carried as a candidate covariate but NOT retained in the final model -- the Discussion reports dopamine receptors did not affect fluid distribution -- so it is documented in that model's `covariatesDataExcluded`; founding example of the column name).
+- **Notes:** Member of the `SCORE_<instrument>` family; see [[SCORE_ADRENERGIC_BETA1]] for the shared activity-code scheme. Registered even though its founding use is a screened-but-unretained covariate, so that a later study which does retain a dopamine-receptor effect has the canonical name available. Scope specific until a second paper ratifies the column.
+
 ### LACT (**canonical for serum lactate concentration**)
 - **Description:** Serum (or plasma / arterial-blood) L-lactate concentration. Routine acid-base / tissue-perfusion marker in critically ill patients; rising values reflect tissue hypoperfusion, anaerobic glycolysis, hepatic dysfunction, or metabolic disturbance. Distinct from `LDH` (lactate dehydrogenase enzyme activity), which is a related but mechanistically different cell-turnover marker. Time-varying within an ICU stay (often updated several times per day) although source papers may use it as a per-day or per-subject summary -- document per-model in `covariateData[[LACT]]$notes`. Units: SI; equivalent to mEq/L; commonly reported as mg/dL = mmol/L * 9.0.
 - **Units:** mmol/L

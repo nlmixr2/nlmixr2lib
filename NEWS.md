@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Hahn 2026 crystalloid fluid volume kinetics ([doi:10.1016/j.jointm.2025.08.008](https://doi.org/10.1016/j.jointm.2025.08.008)) -- non-septic and acutely septic sheep (registers the covariates `SCORE_ADRENERGIC_BETA1`, `SCORE_ADRENERGIC_ALPHA1` and `SCORE_ADRENERGIC_DOPAMINE`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
