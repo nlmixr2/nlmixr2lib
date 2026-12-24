@@ -8534,6 +8534,8 @@ navbar:
         href: articles/Blair_2004_raltitrexed.html
       - text: "Ramatercept qsp (Nguyen 2020)"
         href: articles/Nguyen_2020_myostatin_activin_dmd_qsp.html
+      - text: "Ramipril pbpk (Levitt 2006)"
+        href: articles/Levitt_2006_ramipril.html
       - text: "Ramucirumab (Gao 2021)"
         href: articles/Gao_2021_ramucirumab.html
       - text: "Ramucirumab (OBrien 2017)"
@@ -13283,6 +13285,7 @@ articles:
   - articles/LeuppiTaegtmeyer_2019_colistin
   - articles/Leven_2020_roscovitine
   - articles/Levitt_2005_propofol_pbpk
+  - articles/Levitt_2006_ramipril
   - articles/Li_2006_meropenem
   - articles/Li_2010_taranabant
   - articles/Li_2012_clozapine

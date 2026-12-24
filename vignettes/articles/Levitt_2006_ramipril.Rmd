@@ -1,0 +1,377 @@
+---
+title: "Ramipril and ramiprilat whole-body PBPK (Levitt 2006)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ramipril and ramiprilat whole-body PBPK (Levitt 2006)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::setRxThreads(1L)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Levitt_2006_ramipril_pbpk"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Levitt_2006_ramipril_pbpk"))$description`
+* Article: <https://doi.org/10.1186/1472-6904-6-1> (BMC Clin Pharmacol 2006;6:1, PMC1373666)
+
+This is the first human whole-body physiologically based pharmacokinetic (PBPK)
+model for an ACE inhibitor. It describes **two coupled solutes** -- the prodrug
+*ramipril* and its active metabolite *ramiprilat* -- distributed over the Levitt
+"standard human" organ scaffold, with the defining mechanistic feature of the
+ACE-inhibitor class: slow, tight, **non-equilibrium, time-dependent binding to
+two independent ACE sites** (a high-affinity C site and a lower-affinity N site)
+in plasma and in every tissue. The large tissue ACE reservoir (~68x the plasma
+ACE) is what produces the long-lasting inhibition that outlasts the plasma
+ramiprilat concentration.
+
+The model is **deterministic**: Levitt and Schoemaker fit it subject by subject
+by trial-and-error to the van Griensven 3-way crossover data; there is no
+population estimation, no between-subject variability and no residual-error
+model. The packaged default parameters are the **11-subject averages** of the
+adjustable parameters (Tables 2-4), i.e. the paper's own "average subject" used
+for Figures 18-21.
+
+# Population
+
+The model was fitted to the data of van Griensven et al., a 3-way crossover
+study in 12 healthy young (19-28 y), non-obese males (mean weight 76.25 kg).
+Only 11 subjects were analysed (no oral data for subject 2). Each subject
+received, on separate occasions, 2.5 mg oral ramipril, ~2.5 mg IV ramipril
+(1-min infusion) and ~2.5 mg IV ramiprilat (1-min infusion). The structural
+PBPK scaffold (organ weights, water spaces, blood flows) is the Levitt 70 kg,
+20%-fat "standard human" used across the PKQuest papers.
+
+The population metadata is available programmatically via
+`readModelDb("Levitt_2006_ramipril_pbpk")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry and next to each physiological literal in `model()` in
+`inst/modeldb/specificDrugs/Levitt_2006_ramipril_pbpk.R`. The table below
+collects the key provenance in one place.
+
+| Equation / parameter | Value (default) | Source |
+|----------------------|-----------------|--------|
+| ACE binding `KN`, `KC`, `k-N`, `k-C` | 0.276, 0.039 nM; 0.0234, 0.00168 /min | Deddish 1996 (4 C, 300 mM NaCl); eq. 2 |
+| Two-site time-dependent binding | ODE | eq. 3 |
+| Albumin binding (56% bound in plasma) | `fwp` = 0.44 | eq. 4 / Eckert 1984; supplement I |
+| EC<->IC ramipril permeability | eq. 5 (fast-equilibrium limit) | eq. 5; Results (Ps standard..infinite equal) |
+| Liver/kidney ramipril metabolism | `Clint_L`=3.62, `Clint_K`=1.06 L/min, `FrL`=0.25 | Table 3 (average); eq. 6 |
+| Renal clearance of free ramiprilat | `Clu`=0.46 L/min | Table 2 (average); eq. 8-9 |
+| Plasma ACE | `ACEplasma`=1.81 nM | Table 2 (average) |
+| Liver/kidney ramiprilat `Ps` | `PsRtL`=0.011, `PsRtK`=0.00086 /min | Table 2 (average); eq. 5 |
+| Oral gamma absorption | `Aabs`=1745 nmol, `Tabs`=55.1 min, `aabs`=4.4 | Table 4 (average); eq. 10 |
+| Direct intestinal ramiprilat | `ARabs`=130 nmol | Table 4 (average) |
+| Organ weights, EC water, flows, ACE tiss/plasma ratios | per-tissue literals in `model()` | Table 1 |
+| Total/intracellular tissue water, interstitial albumin ratios | per-tissue literals in `model()` | Levitt 2003 (PMC194216) Table 6 |
+| Whole-body mass balance (flow-limited) | ODE structure | Levitt 2002 (PMC126244) eq. 4, 9-13 |
+
+# Simulation setup
+
+The model is deterministic, so a single "typical subject" solve is all that is
+needed -- there is no cohort to draw and no between-subject variability to
+average over. The helper below builds an event table for each study arm and
+returns the solved data frame, together with the tissue concentrations and
+fractional ACE inhibition computed from the compartment amounts.
+
+```{r helpers}
+mod <- readModelDb("Levitt_2006_ramipril_pbpk")
+
+# Reference oral dose (2.5 mg ramipril = 6010 nmol). Absorption amounts in the
+# model are for this reference dose and scale with podo(oral)/6010.
+DOSE_2_5MG <- 6010
+
+# Standard-human extracellular water (L) and ACE tiss/plasma ratios (Table 1),
+# plus the tissue-ACE sink scale (model ini) -- used here only to turn solved
+# compartment amounts into tissue concentrations and fractional inhibition.
+ECW   <- c(blood = 2.68345, heart = 0.066, muscle = 3.042)
+RATIO <- c(blood = 1, heart = 1.7, muscle = 1.0)
+ACEPLASMA <- 1.81
+ACESCALE  <- 2.42483
+
+solve_arm <- function(events, params = NULL, horizon_min, by = 10) {
+  ev <- events |> et(seq(0, horizon_min, by = by))
+  s <- rxode2::rxSolve(mod, ev, params = params, returnType = "data.frame",
+                       cores = 1, atol = 1e-9, rtol = 1e-9, maxsteps = 5e5)
+  # tissue ramiprilat concentration (nM) and C/N inhibition fractions
+  for (t in names(ECW)) {
+    etc <- if (t == "blood") ACEPLASMA else ACEPLASMA * RATIO[[t]] * ACESCALE
+    s[[paste0("Cr_", t)]] <-
+      (s[[paste0("Af_", t)]] + s[[paste0("AcC_", t)]] + s[[paste0("AcN_", t)]]) / ECW[[t]]
+    s[[paste0("fC_", t)]] <- s[[paste0("AcC_", t)]] / (ECW[[t]] * etc)
+    s[[paste0("fN_", t)]] <- s[[paste0("AcN_", t)]] / (ECW[[t]] * etc)
+  }
+  s
+}
+
+oral_arm <- function(dose_mg = 2.5, times_min = 0, horizon_min, by = 10) {
+  amt <- dose_mg / 2.5 * DOSE_2_5MG
+  ev <- et(amt = amt, cmt = "oral", time = times_min)
+  solve_arm(ev, horizon_min = horizon_min, by = by)
+}
+```
+
+# Figure 18 -- plasma and tissue ramiprilat, and ACE inhibition, after a single 2.5 mg oral dose
+
+Replicates Figure 18 of Levitt 2006 (the "average subject"): plasma, heart
+(high ACE, high flow) and skeletal-muscle (lower ACE, lower flow) ramiprilat
+concentrations over 4 days, and the fraction of the C and N ACE sites occupied
+in each. After the first few hundred minutes most ramiprilat is ACE-bound and
+the tissue concentrations track the tissue ACE content; the C site stays far
+more inhibited than the N site, and the high-flow heart tracks plasma closely
+while muscle lags slightly.
+
+```{r fig18}
+s18 <- oral_arm(2.5, 0, horizon_min = 4 * 1440, by = 10)
+
+conc18 <- s18 |>
+  select(time, Plasma = Cr_blood, Heart = Cr_heart, Muscle = Cr_muscle) |>
+  pivot_longer(-time, names_to = "site", values_to = "conc")
+ggplot(conc18, aes(time / 1440, conc, colour = site)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "Ramiprilat (nM)",
+       title = "Figure 18 (top) -- ramiprilat concentration",
+       caption = "Replicates Figure 18 of Levitt 2006.")
+
+inh18 <- s18 |>
+  transmute(time,
+            `C, plasma` = fC_blood, `C, heart` = fC_heart, `C, muscle` = fC_muscle,
+            `N, plasma` = fN_blood, `N, heart` = fN_heart, `N, muscle` = fN_muscle) |>
+  pivot_longer(-time, names_to = "trace", values_to = "frac") |>
+  separate(trace, c("site_label", "tissue"), sep = ", ")
+ggplot(inh18, aes(time / 1440, frac, colour = tissue, linetype = site_label)) +
+  geom_line() +
+  labs(x = "Time (days)", y = "Fraction ACE site inhibited",
+       linetype = "Site", colour = "Tissue",
+       title = "Figure 18 (bottom) -- fractional ACE inhibition",
+       caption = "Replicates Figure 18 of Levitt 2006.")
+```
+
+# Figure 19 -- dose dependence (2.5-20 mg oral)
+
+Replicates Figure 19: plasma ramiprilat and C/N inhibition across the clinically
+recommended oral dose range. The pharmacokinetics are strongly non-linear -- at
+short times the plasma ramiprilat is roughly dose-proportional, but at long
+times it is buffered by ACE binding and the fractional inhibition saturates, so
+increasing the dose above ~5 mg adds little additional inhibition.
+
+```{r fig19}
+doses <- c(2.5, 5, 10, 20)
+s19 <- bind_rows(lapply(doses, function(d)
+  oral_arm(d, 0, horizon_min = 4 * 1440, by = 15) |>
+    transmute(time, dose = factor(paste0(d, " mg"), levels = paste0(doses, " mg")),
+              Cc, fC = fC_blood, fN = fN_blood)))
+
+ggplot(s19, aes(time / 1440, Cc, colour = dose)) +
+  geom_line() + scale_y_log10() +
+  labs(x = "Time (days)", y = "Plasma ramiprilat (nM)",
+       title = "Figure 19 (top) -- plasma ramiprilat by dose",
+       caption = "Replicates Figure 19 of Levitt 2006.")
+
+s19 |>
+  select(time, dose, C = fC, N = fN) |>
+  pivot_longer(c(C, N), names_to = "site", values_to = "frac") |>
+  ggplot(aes(time / 1440, frac, colour = dose, linetype = site)) +
+  geom_line() +
+  labs(x = "Time (days)", y = "Fraction inhibited", linetype = "Site",
+       title = "Figure 19 (bottom) -- fractional inhibition by dose",
+       caption = "Replicates Figure 19 of Levitt 2006.")
+```
+
+# Figure 20 -- multiple dosing (2.5 mg once daily vs 1.25 mg twice daily)
+
+Replicates Figure 20. The once-daily plasma ramiprilat reaches steady state
+within about a week with a peak ~1.5x the first dose; the twice-daily regimen
+gives a higher average inhibition of the lower-affinity N site.
+
+```{r fig20}
+s_qd  <- oral_arm(2.5, times_min = seq(0, 6 * 1440, by = 1440),
+                  horizon_min = 7 * 1440, by = 15)
+s_bid <- oral_arm(1.25, times_min = seq(0, 7 * 1440 - 720, by = 720),
+                  horizon_min = 7 * 1440, by = 15)
+s20 <- bind_rows(
+  s_qd  |> transmute(time, regimen = "2.5 mg QD",  Cc, fC = fC_blood, fN = fN_blood),
+  s_bid |> transmute(time, regimen = "1.25 mg BID", Cc, fC = fC_blood, fN = fN_blood)
+)
+ggplot(s20, aes(time / 1440, Cc, colour = regimen)) +
+  geom_line() +
+  labs(x = "Time (days)", y = "Plasma ramiprilat (nM)",
+       title = "Figure 20 (top) -- multiple dosing",
+       caption = "Replicates Figure 20 of Levitt 2006.")
+```
+
+# Figure 21 -- effect of reduced renal function
+
+Replicates Figure 21: 2.5 mg once daily for 4 days at normal renal function and
+at 50% and 25% of normal (`RENAL` = 1, 0.5, 0.25). Reduced renal clearance
+raises the day-4 peak ramiprilat.
+
+```{r fig21}
+renal_arm <- function(rf) {
+  ev <- et(amt = DOSE_2_5MG, cmt = "oral", time = seq(0, 3 * 1440, by = 1440)) |>
+    et(seq(0, 4 * 1440, by = 15))
+  rxode2::rxSolve(mod, ev, params = c(RENAL = rf), returnType = "data.frame",
+                  cores = 1, atol = 1e-9, rtol = 1e-9, maxsteps = 5e5)
+}
+s21 <- bind_rows(lapply(c(1, 0.5, 0.25), function(rf)
+  renal_arm(rf) |>
+    transmute(time, renal = factor(paste0(rf * 100, "% renal"),
+              levels = c("100% renal", "50% renal", "25% renal")), Cc)))
+ggplot(s21, aes(time / 1440, Cc, colour = renal)) +
+  geom_line() +
+  labs(x = "Time (days)", y = "Plasma ramiprilat (nM)",
+       title = "Figure 21 -- reduced renal function",
+       caption = "Replicates Figure 21 of Levitt 2006.")
+```
+
+# Validation against the paper's quantitative anchors
+
+Because the data are not public and the model is a deterministic reconstruction,
+validation is by the quantitative statements Levitt 2006 makes about the average
+subject and about subject 4's IV ramiprilat arm. The assertions below bracket
+both the paper's stated values and this reconstruction's output; they are
+deterministic (no random effects) so they are machine-independent.
+
+```{r anchors}
+# --- single 2.5 mg oral, average subject (abstract: C 80%, N 33% at 24 h) ---
+a1 <- oral_arm(2.5, 0, horizon_min = 4 * 1440, by = 5)
+fC_24 <- approx(a1$time, a1$fC_blood, 1440)$y
+fN_24 <- approx(a1$time, a1$fN_blood, 1440)$y
+fC_4d <- approx(a1$time, a1$fC_blood, 4 * 1440)$y
+peakC <- max(a1$fC_blood)
+
+# --- subject 4 IV ramiprilat (Fig 3: 72 h -> C 70%, N 24%) ---
+a2 <- solve_arm(et(amt = 6420, cmt = "Af_blood", time = 0),
+                params = c(Clu = 0.4, ACEplasma = 1.65),
+                horizon_min = 3 * 1440, by = 5)
+fC_72_iv <- approx(a2$time, a2$fC_blood, 3 * 1440)$y
+fN_72_iv <- approx(a2$time, a2$fN_blood, 3 * 1440)$y
+
+# --- renal impairment day-4 peak ratios (Fig 21: 1.46x at 50%, 2.04x at 25%) ---
+day4_peak <- function(rf) {
+  s <- rxode2::rxSolve(mod,
+    et(amt = DOSE_2_5MG, cmt = "oral", time = seq(0, 3 * 1440, by = 1440)) |>
+      et(seq(0, 4 * 1440, by = 10)),
+    params = c(RENAL = rf), returnType = "data.frame",
+    cores = 1, atol = 1e-8, rtol = 1e-8, maxsteps = 1e6)
+  max(s$Cc[s$time >= 3 * 1440])
+}
+p_norm <- day4_peak(1); r50 <- day4_peak(0.5) / p_norm; r25 <- day4_peak(0.25) / p_norm
+
+# --- multiple-dose peak rise to steady state (Fig 20 / ref: ~1.5x in a week) ---
+sm <- rxode2::rxSolve(mod,
+  et(amt = DOSE_2_5MG, cmt = "oral", time = seq(0, 6 * 1440, by = 1440)) |>
+    et(seq(0, 7 * 1440, by = 10)),
+  returnType = "data.frame", cores = 1, atol = 1e-8, rtol = 1e-8, maxsteps = 1e6)
+rise <- max(sm$Cc[sm$time >= 6 * 1440]) / max(sm$Cc[sm$time <= 1440])
+
+anchors <- tibble::tribble(
+  ~Quantity,                                   ~Paper, ~Model,
+  "C-site inhibition at 24 h (oral 2.5 mg)",   0.80,   round(fC_24, 3),
+  "N-site inhibition at 24 h (oral 2.5 mg)",   0.33,   round(fN_24, 3),
+  "C-site inhibition at 4 d (oral 2.5 mg)",    0.55,   round(fC_4d, 3),
+  "Peak C-site inhibition (oral 2.5 mg)",      0.99,   round(peakC, 3),
+  "C-site inhibition at 72 h (subj 4 IV)",     0.70,   round(fC_72_iv, 3),
+  "N-site inhibition at 72 h (subj 4 IV)",     0.24,   round(fN_72_iv, 3),
+  "Day-4 peak ratio, 50% renal function",      1.46,   round(r50, 2),
+  "Day-4 peak ratio, 25% renal function",      2.04,   round(r25, 2),
+  "Peak ramiprilat rise to steady state",      1.50,   round(rise, 2)
+)
+knitr::kable(anchors, caption = "Levitt 2006 quantitative anchors vs. the packaged reconstruction.")
+
+stopifnot(
+  # headline inhibition anchors (paper 0.80 / 0.33 / 0.55; reconstruction ~0.77 / 0.31 / 0.49)
+  fC_24 > 0.65 && fC_24 < 0.90,
+  fN_24 > 0.20 && fN_24 < 0.45,
+  fC_4d > 0.35 && fC_4d < 0.70,
+  # early saturation of the C site
+  peakC > 0.95,
+  # C site far more persistent than N site
+  fC_24 > fN_24, fC_4d > approx(a1$time, a1$fN_blood, 4 * 1440)$y,
+  # subject-4 IV anchors (paper 0.70 / 0.24; reconstruction ~0.65 / 0.20)
+  fC_72_iv > 0.50 && fC_72_iv < 0.80,
+  fN_72_iv > 0.12 && fN_72_iv < 0.35,
+  # renal-impairment day-4 peak ratios (paper 1.46 / 2.04; reconstruction ~1.53 / 2.25)
+  r50 > 1.3 && r50 < 1.8,
+  r25 > 1.9 && r25 < 2.6,
+  # steady state reached with a peak rise near 1.5x (reconstruction ~1.7x)
+  rise > 1.3 && rise < 2.1
+)
+```
+
+# Assumptions and deviations
+
+- **The 2006 supplement equations are MathType images and cannot be read as
+  text.** The whole-body mass balance was therefore reconstructed from the
+  PKQuest framework papers that the 2006 paper cites and builds on: the general
+  flow-limited mass balance and blood/lung topology from Levitt 2002
+  (PMC126244, eq. 4 and 9-13), the capillary-permeability treatment from Levitt
+  2002 (PMC130020), and the standard-human organ water spaces and interstitial
+  albumin ratios from Levitt 2003 (PMC194216, Table 6). The supplement *prose*
+  (which is readable) confirms the assembly used here: total tissue solute =
+  free + albumin-bound + (negligible) loose + tightly ACE-bound, with the tight
+  complex not equilibrating across the capillary in one pass.
+
+- **Tissue-ACE sink scale (`aceScale` = 2.425).** Levitt 2006 states, as an
+  essential feature, that the total tissue ACE is ~68x the blood ACE. The
+  Table 1 tissue/plasma ratios multiplied by the Table 1 extracellular water
+  volumes give only ~28x; the exact per-tissue ACE volume convention lives in
+  the unreadable supplement. The maintainers therefore impose the paper's own
+  stated 68x total directly, using the Table 1 ratios only for the *relative*
+  inter-tissue distribution (the paper states the model is insensitive to that
+  distribution). Without this scale the long-term inhibition decays markedly
+  faster than the paper reports.
+
+- **Renal clearance interpretation (eq. 8-9).** Eq. 8 defines renal excretion
+  as `Clu` times the free, unbound arterial ramiprilat concentration, applied
+  here literally to the true free (albumin- and ACE-free) blood concentration.
+  This reproduces the headline inhibition anchors best. The paper's eq. 9
+  high-concentration limit (total renal clearance approaching `Clu` ~0.4 L/min)
+  would instead require clearing the non-ACE-bound (free + albumin) pool; under
+  the literal eq. 8 reading used here the reconstruction's high-concentration
+  total clearance is ~0.2 L/min rather than ~0.4, although the strong
+  concentration-dependent fall in clearance is reproduced.
+
+- **Single well-mixed blood pool.** The PKQuest arterial and venous pools were
+  collapsed into one well-mixed blood compartment. PKQuest separates them only
+  for sub-minute vascular resolution, which is irrelevant to the hours-to-days
+  kinetics of ramiprilat.
+
+- **Ramipril distribution in the fast-equilibrium limit.** The paper reports
+  that any ramipril cell-membrane permeability from the standard value up to
+  infinity fits equally well, so ramipril is modelled with instantaneous
+  extracellular/intracellular equilibrium; each tissue's ramipril occupies an
+  effective water volume `ECw + ICw/fu_cell` (Table 1 `fu_cell`; total and
+  intracellular water from Levitt 2003 Table 6). Ramipril plasma albumin
+  binding is not reported numerically in the paper, so ramipril is taken to be
+  unbound in extracellular water (its binding/distribution is carried entirely
+  by the intracellular `fu_cell`).
+
+- **Brain and bone carry no ramiprilat.** Both have zero extracellular water in
+  Table 1, consistent with ramiprilat's very low blood-brain-barrier
+  penetration; brain still receives ramipril (which distributes in all body
+  water).
+
+- **Slow oral absorption component set to zero** in the default (average)
+  subject, matching the paper's own average-subject analysis for Figures 18-21
+  ("it is assumed that there is no slow oral absorption component"). The `Aslow`
+  parameter is retained so the component can be switched on.
+
+- **Average adjustable parameters.** The default `ini()` uses the 11-subject
+  averages of Tables 2-4. Levitt 2006 states that a unique quantitative
+  parameter set cannot be specified for these data; the average set is the one
+  the paper uses for its clinical-implication figures (18-21).
+
+- **No correction notice** for this article was found as of 2026-12-24.
+```
