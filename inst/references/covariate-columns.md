@@ -158,6 +158,17 @@ A register entry whose unit is chosen per model (a dose whose unit differs by dr
 - **Example models:** `Jayanti_2026_pyrazinamide.R` (enters only as the product `AGE_GE60 * DIS_DIAB`, giving Korean patients who are both diabetic and >= 60 years old a 26% higher CL/F; never a main effect).
 - **Notes:** Sibling to `AGE_GT60`, `AGE_GT65` and `AGE_GE70`, registered under the standing instruction in the `AGE_GT60` and `AGE_GE70` entries to register a separate canonical for each threshold and each inequality rather than reusing a neighbouring one. The `GE` (greater or equal) rather than `GT` spelling is load-bearing and **distinguishes this entry from `AGE_GT60`**: a subject aged exactly 60 belongs to the indicator group here but to the reference group under `AGE_GT60`. Match the spelling to the inequality the source actually uses, and be aware that a paper may print both forms inconsistently -- Jayanti 2026 prints "Age > 60 years old" in its Table 1 row header and its S3 / S4 Table footnotes but ">= 60 years" in Methods, Results and the Fig 3 caption, and only the deposited dataset resolves it. When a paper is ambiguous and no dataset is available, prefer the form used in the Methods / Results text that describes the covariate model over the form used in a demographics-table row header. As with the sibling entries, the threshold is paper-chosen rather than physiological, so an effect size estimated at this cut point is not transportable to another one. The underlying continuous `AGE` may still be recorded alongside for downstream re-derivation.
 
+### AGE_GE10 (**canonical for age >= 10 years indicator**)
+- **Description:** 1 = subject is aged 10 years or older at baseline, 0 = subject is younger than 10 years. Time-fixed at study entry per subject. Used when the source paper reports an age effect as a threshold indicator rather than as a continuous covariate on `AGE`; in the founding example it encodes the veterinary "aged dog" versus "adult dog" classification.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (< 10 years).
+- **Source aliases:**
+  - `age` (0 = adult; 1 = aged dog) -- Prados 2014 Methods 2.3 and Table 2 footnote. The paper prints no cut point; its aged dogs were 10-13 years old and its adults 2-8 years old (Table 1), so `AGE_GE10 = as.integer(AGE >= 10)` reproduces the classification of every dog in that analysis.
+- **Example models:** `Prados_2014_cephalexin_dog.R` (exponential effects on the absorption lag time, `exp(1.42 * AGE_GE10)`, on the apparent volume per kg, `exp(-0.25 * AGE_GE10)`, and on the elimination rate constant, `exp(-0.154 * AGE_GE10)`).
+- **Notes:** Sibling to `AGE_GE60`, `AGE_GE65`, `AGE_GE70` and the `AGE_GT<n>` entries, registered under their standing instruction to register a separate canonical for each threshold and inequality. Unlike those siblings, the founding paper classified its animals as aged or adult without stating a threshold, so 10 years is the lowest age observed in its aged group rather than a paper-chosen cut point; any cut between 8 and 10 years classifies that cohort identically, and the paper gives no basis for classifying a 9-year-old dog. Life-stage boundaries in dogs depend on breed and body size, so an effect size estimated in one cohort's aged-versus-adult split is not transportable to a differently composed cohort. The underlying continuous `AGE` may still be recorded alongside for downstream re-derivation.
+
 ### AGE_GT64 (**canonical for age > 64 years indicator**)
 - **Description:** 1 = subject is older than 64 years at baseline, 0 = subject is 64 years old or younger. Time-fixed at study entry per subject. Used when the source paper reports an age effect as a threshold indicator (> 64 y vs <= 64 y) rather than as a continuous covariate on `AGE`.
 - **Units:** (binary)
@@ -30243,6 +30254,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `KO` group (Pgp knockout rats, KO-M / KO-F) -- Chiang 2024 Methods and Table II, data from Chiang 2020 (Pharm Res 37:205).
 - **Example models:** `Chiang_2024_ondansetron_male_rat.R`, `Chiang_2024_ondansetron_female_rat.R` (sets the Pgp efflux rate constant `k_cns_central_pgp` to zero: `k_cns_central_pgp <- exp(...) * (1 - STRAIN_ABCB1A_KO)`, per the Methods 'set to zero in KO rats').
 - **Notes:** Ratified by the maintainers 2026-11-10 (PMC11263240). Member of the `STRAIN_<GROUP>` family (`STRAIN_C57BI6`, `STRAIN_NUDE`, `STRAIN_SHR`, `STRAIN_SD`); like `STRAIN_NUDE` it names a genetic-mutant line, here identified by the knocked-out gene so the same column serves Mdr1a knockout mice or rats in other blood-brain-barrier papers. Distinct from `CONMED_TARIQUIDAR` and other pharmacological Pgp-inhibitor indicators: the knockout removes the transporter, whereas an inhibitor blocks it and may carry Pgp-unrelated effects (Chiang 2024 needs separate tariquidar terms on the systemic volume and elimination that the knockout does not need). A model whose knockout line also lacks Abcb1b (Mdr1a/b double knockout mice) should register its own member rather than reuse this one.
+
+### STRAIN_BEAGLE (**canonical for Beagle dog-breed indicator**)
+- **Description:** Binary within-species breed indicator: 1 = subject is a Beagle dog, 0 = subject is a dog of the paper's reference breed group (in the founding example, mixed-breed dogs). Time-fixed.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (mixed-breed dog in Prados 2014; other reference groups permitted provided the per-paper reference is documented in `covariateData[["STRAIN_BEAGLE"]]$notes`).
+- **Source aliases:**
+  - `breed` (0 = mixed breed; 1 = Beagle) -- Prados 2014 Methods 2.3 and Table 2 footnote. Same orientation, no value transformation.
+- **Example models:** `Prados_2014_cephalexin_dog.R` (exponential effect on the apparent volume of distribution per kg, `exp(0.337 * STRAIN_BEAGLE)`: 791 mL/kg in adult Beagles versus 565 mL/kg in adult mixed-breed dogs).
+- **Notes:** Member of the `STRAIN_<GROUP>` family (`STRAIN_C57BI6`, `STRAIN_NUDE`, `STRAIN_SHR`, `STRAIN_SD`, `STRAIN_ABCB1A_KO`), whose founding entry invites a parallel canonical for each within-species line of interest; a dog breed is the companion-animal counterpart of a laboratory rodent strain. Distinct from `SPECIES_DOG`, which separates dogs from other species and carries no breed information, and from a purebred-versus-mongrel indicator, which pools all pure breeds. A model that contrasts a different breed should register its own member (`STRAIN_GREYHOUND`, ...) rather than reuse this one.
 
 ### STRAIN_AB205 (**canonical for *Acinetobacter baumannii* clinical isolate AB205 indicator**)
 - **Description:** Binary within-species bacterial-strain indicator: 1 = the in-vitro experiment used *A. baumannii* clinical isolate AB205 (colistin-resistant; Public Health England collection), 0 = the experiment used another strain of the same species. Time-fixed (per experiment).

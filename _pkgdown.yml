@@ -2060,6 +2060,8 @@ navbar:
         href: articles/Haynes_2025_cephalexin.html
       - text: "Cephalexin (Haynes 2026)"
         href: articles/Haynes_2026_cephalexin.html
+      - text: "Cephalexin dog (Prados 2014)"
+        href: articles/Prados_2014_cephalexin_dog.html
       - text: "Cephalexin rat (Padoin 1998)"
         href: articles/Padoin_1998_cephalexin_rat.html
       - text: "Cephalothin (Kuroda 2023)"
@@ -13960,6 +13962,7 @@ articles:
   - articles/Pouzin_2022_tusamitamab
   - articles/Pouzin_2023_tusamitamab
   - articles/Powderly_2021_budigalimab
+  - articles/Prados_2014_cephalexin_dog
   - articles/Prasanchaimontri_2024_favipiravir
   - articles/Preijers_2021_factor_viii
   - articles/Press_2010_ciclosporin
