@@ -388,10 +388,24 @@ navbar:
         href: articles/Gu_2022_alteplase_qsp.html
       - text: "Alteplase rat (Raigani 2017)"
         href: articles/Raigani_2017_mtpa.html
-      - text: "Alternariol pig (denHollander 2025)"
-        href: articles/denHollander_2025_alternariol_ame_pig.html
-      - text: "AlternariolMonomethylEther pig (denHollander 2025)"
-        href: articles/denHollander_2025_alternariol_ame_pig.html
+      - text: "Alternariol child pbpk (Borsos 2026)"
+        href: articles/Borsos_2026_alternaria_mycotoxins.html
+      - text: "Alternariol man pbpk (Borsos 2026)"
+        href: articles/Borsos_2026_alternaria_mycotoxins.html
+      - text: "Alternariol mouse pbpk (Borsos 2026)"
+        href: articles/Borsos_2026_alternaria_mycotoxins.html
+      - text: "Alternariol toddler pbpk (Borsos 2026)"
+        href: articles/Borsos_2026_alternaria_mycotoxins.html
+      - text: "Alternariol woman pbpk (Borsos 2026)"
+        href: articles/Borsos_2026_alternaria_mycotoxins.html
+      - text: "AlternariolMonomethylEther child pbpk (Borsos 2026)"
+        href: articles/Borsos_2026_alternaria_mycotoxins.html
+      - text: "AlternariolMonomethylEther man pbpk (Borsos 2026)"
+        href: articles/Borsos_2026_alternaria_mycotoxins.html
+      - text: "AlternariolMonomethylEther toddler pbpk (Borsos 2026)"
+        href: articles/Borsos_2026_alternaria_mycotoxins.html
+      - text: "AlternariolMonomethylEther woman pbpk (Borsos 2026)"
+        href: articles/Borsos_2026_alternaria_mycotoxins.html
       - text: "Alverine mouse (Cho 2026)"
         href: articles/Cho_2026_alverine_mouse.html
       - text: "Alvespimycin (Aregbe 2012)"
@@ -14460,7 +14474,7 @@ articles:
   - articles/Boone_2025_vinylchloride
   - articles/Bordeau_2022_trastuzumab_bsb
   - articles/Borghardt_2016_olodaterol
-  - articles/Borkenstein_2026_intravitreal_geometry
+  - articles/Borsos_2026_alternaria_mycotoxins
   - articles/BorsukDeMoor_2018_tigecycline
   - articles/BorsukDeMoor_2020_caspofungin
   - articles/Bosch_2022_liraglutide_qsp

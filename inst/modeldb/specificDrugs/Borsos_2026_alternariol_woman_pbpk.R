@@ -1,0 +1,363 @@
+Borsos_2026_alternariol_woman_pbpk <- function() {
+  description <- paste0(
+    "PBPK (whole-body, oral; coded in Berkeley Madonna). Human adult female ",
+    "internal exposure to the foodborne mycotoxin alternariol (AOH) after a ",
+    "single oral dose (Borsos et al. 2026, Arch Toxicol). Compartments: ",
+    "stomach, small- and large-intestine lumen, small-intestine (gut) tissue, ",
+    "liver, kidney, portal-vein-perfused, rapidly-perfused, slowly-perfused, ",
+    "fat, muscle and blood, with fecal, urinary, phase-I-metabolite and ",
+    "glucuronide excretion pools. A uterus read-out compartment is included for the endocrine-disruption endpoint. Oral uptake is passive diffusion ",
+    "from the gut lumen (Caco-2 / QSAR permeability ); hepatic elimination is ",
+    "saturable phase-I metabolism plus UGT glucuronidation (both ",
+    "Michaelis-Menten on the liver venous-equilibrated concentration); renal ",
+    "clearance is glomerular filtration of the unbound fraction. Amounts in ",
+    "umol, time in h, blood output Cc in ng/mL. The ODE system is transcribed ",
+    "from the authors' deposited Berkeley Madonna code (Supplementary S4); ",
+    "physiological constants are ICRP reference values and chemical inputs are ",
+    "QSAR / in-vitro values (see the vignette). Deterministic typical-value ",
+    "model: no inter-individual variability or residual-error magnitude is ",
+    "reported, so propSd is held at zero."
+  )
+  reference <- paste0(
+    "Borsos E, Descamps B, Hetzschold N, Varga E, Marko D, Aichinger G. ",
+    "Human internal exposures to alternariol and its monomethyl ether are ",
+    "predicted below thresholds of in vitro toxicity by physiologically based ",
+    "kinetic modeling. Arch Toxicol. 2026;100(11):5009-5025. ",
+    "doi:10.1007/s00204-026-04485-x. Structural equations and parameters are ",
+    "transcribed from the deposited Berkeley Madonna model code ",
+    "(Supplementary Information S4); in-vitro glucuronidation kinetics are ",
+    "Table 2 and phase-I kinetics are Borsos et al. 2024."
+  )
+  vignette <- "Borsos_2026_alternaria_mycotoxins"
+  # Single oral dose is deposited into the stomach lumen.
+  dosing <- "stomach"
+  units <- list(
+    time = "h",
+    dosing = "umol",
+    concentration = "ng/mL",
+    weight = "kg"
+  )
+
+  covariateData <- list()
+
+  # Whole-body PBPK amount states (umol). liver/kidney/urine are canonical;
+  # the remaining tissue, lumen and excretion pools are paper-mechanistic and
+  # declared here so checkModelConventions() does not flag them.
+  paper_specific_compartments <- c(
+    "stomach",
+    "siLumen",
+    "liLumen",
+    "gut",
+    "feces",
+    "blood",
+    "portal",
+    "slow",
+    "rapid",
+    "fat",
+    "muscle",
+    "metabP1",
+    "metabGluc",
+    "uterus"
+  )
+
+  # All PBPK states carry amounts in umol (issue #482).
+  compartmentData <- list(
+    stomach = list(analyte = "AOH", units = "umol", specimen = "administration site", verified = TRUE),
+    siLumen = list(analyte = "AOH", units = "umol", specimen = "administration site", verified = TRUE),
+    liLumen = list(analyte = "AOH", units = "umol", specimen = "administration site", verified = TRUE),
+    gut = list(analyte = "AOH", units = "umol", specimen = "tissue", verified = TRUE),
+    feces = list(analyte = "AOH", units = "umol", specimen = "faeces", verified = TRUE),
+    liver = list(analyte = "AOH", units = "umol", specimen = "tissue", verified = TRUE),
+    blood = list(analyte = "AOH", units = "umol", specimen = "whole blood", verified = TRUE),
+    portal = list(analyte = "AOH", units = "umol", specimen = "tissue", verified = TRUE),
+    slow = list(analyte = "AOH", units = "umol", specimen = "tissue", verified = TRUE),
+    rapid = list(analyte = "AOH", units = "umol", specimen = "tissue", verified = TRUE),
+    fat = list(analyte = "AOH", units = "umol", specimen = "tissue", verified = TRUE),
+    kidney = list(analyte = "AOH", units = "umol", specimen = "tissue", verified = TRUE),
+    urine = list(analyte = "AOH", units = "umol", specimen = "urine", verified = TRUE),
+    muscle = list(analyte = "AOH", units = "umol", specimen = "tissue", verified = TRUE),
+    metabP1 = list(analyte = "AOH phase-I metabolite", units = "umol", specimen = "tissue", verified = TRUE),
+    metabGluc = list(analyte = "AOH glucuronide", units = "umol", specimen = "tissue", verified = TRUE),
+    uterus = list(analyte = "AOH", units = "umol", specimen = "tissue", verified = TRUE)
+  )
+
+  population <- list(
+    species = "human",
+    n_subjects = NA_integer_,
+    n_studies = NA_integer_,
+    age_range = "adult",
+    weight_range = "60 kg (ICRP reference adult female)",
+    sex_female_pct = 100,
+    disease_state = "Healthy general-population adult female (risk-assessment reference individual).",
+    dose_range = "Single oral dietary exposure; EFSA (Arcella et al. 2016) mean and 95th-percentile AOH intake.",
+    regions = "European dietary exposure (EFSA)",
+    notes = "Physiology is the ICRP reference adult female (Valentin 2002). A uterus compartment is included (ICRP uterus volume/flow fractions). Metabolic constants are human liver S9 (glucuronidation) and human microsomal (phase I) scaled to the whole liver. The in-vivo model was evaluated only in mice; the human scenarios are forward extrapolations."
+  )
+
+  ini({
+    # Body weight and fractional tissue volumes (fraction of body weight;
+    # ICRP reference individual, Valentin 2002). Deposited code S4 {Globals}.
+    bw <- fixed(60)
+    label("Body weight (kg)") # ICRP reference adult female
+    vlc <- fixed(0.0298)
+    label("Liver fractional volume (unitless)") # ICRP
+    vpc <- fixed(0.0064)
+    label("Portal-vein-perfused (spleen/stomach/pancreas) fractional volume (unitless)") # ICRP
+    vrc <- fixed(0.0199)
+    label("Rapidly-perfused (heart/lung) fractional volume (unitless)") # ICRP
+    vsc <- fixed(0.1748)
+    label("Slowly-perfused (bone/skin) fractional volume (unitless)") # ICRP
+    vfc <- fixed(0.3055)
+    label("Fat (adipose) fractional volume (unitless)") # ICRP
+    vmc <- fixed(0.2985)
+    label("Muscle fractional volume (unitless)") # ICRP
+    vkc <- fixed(0.0059)
+    label("Kidney fractional volume (unitless)") # ICRP
+    vsic <- fixed(0.0125)
+    label("Small-intestine-tissue fractional volume (unitless)") # ICRP
+    vbc <- fixed(0.065)
+    label("Blood fractional volume (unitless)") # ICRP
+    vuc <- fixed(0.0016)
+    label("Uterus fractional volume (unitless)") # ICRP
+    vsil <- fixed(4.13)
+    label("Small-intestine lumen volume (L)") # ICRP, cylinder (Valentin 2002)
+    vlil <- fixed(2.16)
+    label("Large-intestine lumen volume (L)") # ICRP, cylinder (Valentin 2002)
+
+    # Cardiac output and fractional blood flows (ICRP). Read from the code as
+    # printed; the human 'fractions' are not normalised to sum to one (e.g. the
+    # rapidly-perfused/lung flow exceeds cardiac output) - code governs.
+    qcc <- fixed(5.9)
+    label("Cardiac output (L/min)") # ICRP
+    qportc <- fixed(0.05)
+    label("Portal-perfused fractional blood flow (unitless)") # ICRP
+    qlc <- fixed(0.065)
+    label("Hepatic-arterial fractional blood flow (unitless)") # ICRP
+    qrc <- fixed(1.05)
+    label("Rapidly-perfused fractional blood flow (unitless)") # ICRP
+    qsc <- fixed(0.1)
+    label("Slowly-perfused fractional blood flow (unitless)") # ICRP
+    qfc <- fixed(0.085)
+    label("Fat fractional blood flow (unitless)") # ICRP
+    qmc <- fixed(0.12)
+    label("Muscle fractional blood flow (unitless)") # ICRP
+    qkc <- fixed(0.17)
+    label("Kidney fractional blood flow (unitless)") # ICRP
+    qsic <- fixed(0.11)
+    label("Small-intestine fractional blood flow (unitless)") # ICRP
+    quc <- fixed(0.004)
+    label("Uterus fractional blood flow (unitless)") # ICRP
+    gfrate <- fixed(125)
+    label("Glomerular filtration rate (mL/min)") # Levey et al. 2014
+
+    # Gastrointestinal absorption geometry and transit (ICRP / Helander &
+    # Fandriks 2014).
+    areasi <- fixed(2709.066)
+    label("Small-intestine lumen surface area (dm^2)") # Helander & Fandriks 2014
+    areali <- fixed(98.018)
+    label("Large-intestine lumen surface area (dm^2)") # Helander & Fandriks 2014
+    gestc <- fixed(11.8)
+    label("Gastric-emptying half-time (min)") # ICRP
+    tpasssi <- fixed(4)
+    label("Small-intestine transit time (h)") # ICRP
+    tpassli <- fixed(48)
+    label("Large-intestine transit time (h)") # ICRP
+
+    # Physicochemical and partitioning parameters for AOH (Chemaxon QSAR,
+    # qivivetools Berezhkovskiy tissue:blood partition, Lobell & Sivarajah
+    # plasma binding, Burkhardt et al. 2009 Caco-2 permeability scaled to AOH).
+    mw <- fixed(258.23)
+    label("Molecular weight of AOH (g/mol)") # Chemaxon
+    pliv <- fixed(3.21)
+    label("Liver:blood partition coefficient (unitless)") # qivivetools Berezhkovskiy
+    prap <- fixed(0.894)
+    label("Rapidly-perfused:blood partition coefficient (unitless)") # qivivetools
+    pslo <- fixed(4.635)
+    label("Slowly-perfused:blood partition coefficient (unitless)") # qivivetools
+    pfat <- fixed(7.3)
+    label("Fat:blood partition coefficient (unitless)") # qivivetools
+    pmus <- fixed(2.09)
+    label("Muscle:blood partition coefficient (unitless)") # qivivetools
+    pkid <- fixed(2.07)
+    label("Kidney:blood partition coefficient (unitless)") # qivivetools
+    psig <- fixed(3.97)
+    label("Gut-tissue:blood partition coefficient (unitless)") # qivivetools
+    fu <- fixed(0.06)
+    label("Fraction unbound in plasma (unitless)") # Lobell & Sivarajah
+    logpapp <- fixed(-5.09)
+    label("log10 Caco-2 apparent permeability, cm/s (unitless)") # Burkhardt et al. 2009
+
+    # Hepatic metabolism. Phase-I Michaelis-Menten (Borsos et al. 2024,
+    # microsomal) and phase-II UGT glucuronidation (Table 2, human liver S9).
+    # Scaling factors convert in-vitro per-mg rates to whole-liver clearance.
+    vlmp <- fixed(32)
+    label("Microsomal protein per gram liver (mg/g)") # Barter et al. 2007
+    vls9 <- fixed(107.3)
+    label("S9 protein per gram liver (mg/g)") # Wang et al. 2020
+    kmp1 <- fixed(131)
+    label("Phase-I Michaelis constant (umol/L)") # Borsos et al. 2024
+    vmaxp1c <- fixed(0.00337)
+    label("Phase-I Vmax per mg microsomal protein (umol/mg/min)") # Borsos et al. 2024
+    kmgluc <- fixed(2.7)
+    label("Glucuronidation Michaelis constant (umol/L)") # Table 2 human (Km 2.71)
+    vmaxglucc <- fixed(0.0069)
+    label("Glucuronidation Vmax per mg S9 protein (umol/mg/min)") # Table 2 human (Vmax 6.9 nmol/mg/min)
+
+    # Residual error. Deterministic PBPK; no residual-error magnitude is
+    # reported, so propSd is held at zero rather than invented.
+    propSd <- fixed(0)
+    label("Proportional residual error; ZERO - not reported in source (fraction)")
+  })
+
+  model({
+    # ================================================================
+    # Tissue volumes (L) and blood flows (L/h). Deposited code S4.
+    # ================================================================
+    vl <- vlc * bw
+    vport <- vpc * bw
+    vr <- vrc * bw
+    vs <- vsc * bw
+    vf <- vfc * bw
+    vmus <- vmc * bw
+    vk <- vkc * bw
+    vb <- vbc * bw
+    vsi <- vsic * bw
+    vu <- vuc * bw
+
+    qc <- qcc * 60
+    qp <- qportc * qc
+    ql <- qlc * qc
+    qr <- qrc * qc
+    qs <- qsc * qc
+    qf <- qfc * qc
+    qm <- qmc * qc
+    qk <- qkc * qc
+    qsi <- qsic * qc
+    qu <- quc * qc
+
+    # Gastric emptying (first-order from the meal half-time), gut-lumen transit
+    # constants, and passive effective permeability (Sun et al. 2002 regression
+    # on log Papp) scaled to lumen->tissue transfer clearances (L/h).
+    gest <- gestc / 60
+    kelst <- 0.693147180559945 / gest
+    ksi <- 1 / tpasssi
+    kli <- 1 / tpassli
+    peff <- 360 * 10^(0.6836 * logpapp - 0.5579)
+    kupsi <- peff * areasi
+    kupli <- peff * areali
+
+    # Whole-liver maximum metabolic rates (umol/h).
+    vmaxp1 <- vmaxp1c * vlmp * vl * 60 * 1000
+    vmaxgluc <- vmaxglucc * vls9 * vl * 60 * 1000
+
+    # ================================================================
+    # Concentrations (umol/L). Tissue venous-equilibrated concentrations use
+    # the tissue:blood partition coefficient; the portal pool equilibrates at
+    # 1:1 (no partition in the deposited code).
+    # ================================================================
+    csi <- siLumen / vsil
+    cli <- liLumen / vlil
+    cgsi <- gut / vsi
+    cvgsi <- cgsi / psig
+    cliv <- liver / vl
+    cvliv <- cliv / pliv
+    cport <- portal / vport
+    cfat <- fat / vf
+    cvfat <- cfat / pfat
+    cmus <- muscle / vmus
+    cvmus <- cmus / pmus
+    crap <- rapid / vr
+    cvrap <- crap / prap
+    cslo <- slow / vs
+    cvslo <- cslo / pslo
+    ckid <- kidney / vk
+    cvkid <- ckid / pkid
+    cb <- blood / vb
+    cbug <- cb * mw
+    cu <- uterus / vu
+    # Deposited code quirk: the uterus venous-equilibrated concentration
+    # is CU * PM (muscle partition, multiplied), not CU / P - replicated
+    # faithfully (code governs). See the vignette Errata.
+    cvu <- cu * pmus
+
+    # ================================================================
+    # Arterial (art) and venous (ven) blood flows (umol/h). The gut tissue
+    # drains to the liver (venGS); portal and gut inflows reach the liver, not
+    # the systemic blood pool.
+    # ================================================================
+    venL <- ql * cvliv
+    artL <- (ql - qp) * cb
+    venP <- qp * cport
+    artP <- qp * cb
+    venS <- qs * cvslo
+    artS <- qs * cb
+    venR <- qr * cvrap
+    artR <- qr * cb
+    venF <- qf * cvfat
+    artF <- qf * cb
+    venM <- qm * cvmus
+    artM <- qm * cb
+    venK <- qk * cvkid
+    artK <- qk * cb
+    venGS <- qsi * cvgsi
+    venU <- qu * cvu
+    artU <- qu * cb
+
+    # Renal (glomerular filtration of unbound; mL/min -> L/h) and fecal
+    # excretion (umol/h).
+    urineRate <- gfrate * cvkid * 60 / 1000
+    fecalex <- kli * liLumen
+
+    # Gastrointestinal lumen/tissue transfers (umol/h).
+    transSTtoSI <- kelst * stomach
+    transSItoSIG <- kupsi * csi
+    transSItoLI <- siLumen * ksi
+    transLItoL <- kupli * cli
+
+    # Saturable hepatic metabolism (umol/h) on the liver free concentration.
+    phase1 <- vmaxp1 * cvliv / (kmp1 + cvliv)
+    glucur <- vmaxgluc * cvliv / (kmgluc + cvliv)
+
+    # ================================================================
+    # Differential equations (umol). Single oral dose enters the stomach.
+    # ================================================================
+    d/dt(stomach) <- -transSTtoSI
+    d/dt(siLumen) <- -transSItoSIG - transSItoLI + transSTtoSI
+    d/dt(liLumen) <- transSItoLI - fecalex - transLItoL
+    d/dt(gut) <- transSItoSIG - venGS
+    d/dt(feces) <- fecalex
+    d/dt(liver) <- -venL + artL + venP + venGS + transLItoL - phase1 - glucur
+    d/dt(blood) <- venL + venS + venR + venF + venK + venM -
+      artL - artP - artS - artR - artF - artK - artM
+    d/dt(portal) <- artP - venP
+    d/dt(slow) <- artS - venS
+    d/dt(rapid) <- artR - venR
+    d/dt(fat) <- artF - venF
+    d/dt(kidney) <- artK - venK - urineRate
+    d/dt(urine) <- urineRate
+    d/dt(muscle) <- artM - venM
+    d/dt(metabP1) <- phase1
+    d/dt(metabGluc) <- glucur
+    # Uterus is a one-way read-out compartment: it draws from and returns
+    # to blood, but the deposited code's blood ODE does not carry the
+    # uterus terms, so uterus exchange does not deplete blood (code
+    # governs; a tiny mass-balance offset results - see the vignette).
+    d/dt(uterus) <- artU - venU
+
+    # ================================================================
+    # Target-tissue concentrations (umol/L = uM) for the QIVIVE risk
+    # comparison, and the primary blood observation (ng/mL).
+    # ================================================================
+    Cliver <- cliv
+    Ckidney <- ckid
+    Ccolon <- cli
+    Cfat <- cfat
+    Cuterus <- cu
+    # Free (unbound) plasma concentration (umol/L); deposited code CVB =
+    # C_blood * fu. In the code fu enters only this reported output, not the
+    # GFR urine term, despite the Methods prose - see the vignette Errata.
+    Cfree <- cb * fu
+    Cc <- cbug
+    Cc ~ prop(propSd)
+  })
+}

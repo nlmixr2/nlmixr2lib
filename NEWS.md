@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Mulders 2026 infliximab ([doi:10.1093/ecco-jcc/jjag151](https://doi.org/10.1093/ecco-jcc/jjag151)) -- adults with Crohn's disease with or without perianal fistulizing disease during induction (ATLANTIC; registers the covariate `DIS_PERIANAL_FISTULA_SEV`).
+- Add Borsos 2026 alternariol (AOH) and alternariol monomethyl ether (AME) whole-body PBK models ([doi:10.1007/s00204-026-04485-x](https://doi.org/10.1007/s00204-026-04485-x)) -- mouse (in-vivo evaluation) and four human demographic groups (adult male, adult female, male child, male toddler) per toxin.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
