@@ -2878,6 +2878,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Source aliases:** none.
 - **Example models:** Alzheimer's PD models.
 
+### cog_comp (**canonical cognitive composite z-score output**)
+- **Type:** compartment
+- **Role:** Cognitive composite score PD output: the equally weighted mean of several neuropsychological test scores, each normalised to a z-score against a healthy reference group, so the composite has mean 0 and SD about 1 in the healthy state and falls as cognition declines (unitless). Used as the modelled endpoint in cognitive disease-progression models. A model that uses it states which tests make up the composite and which reference group normalises them, because composites from different cohorts are not interchangeable.
+- **Source aliases:** `Y_ij`, 'cognitive composite' -- Wang 2018 Section 2.3 and 2.4 (DIAN composite of the DIAN Word List delayed recall, Wechsler Logical Memory IIA delayed recall, WAIS-R Digit-Symbol Substitution and MMSE, normalised against mutation carriers at EYO <= -15).
+- **Example models:** `Wang_2018_alzheimer_progression.R` (founding example).
+- **Notes:** Ratified by the maintainers 2026-12-24. General scope, deliberately not DIAN-specific: Wang 2018 notes the same model applies to any composite or single cognitive measure. Distinct from the single-instrument outputs `ADAS_cog`, `ADAS_NORM` and `cdr_mix`, which are on their instrument's own point scale.
+
 ### d_updrs (**canonical change-from-baseline total UPDRS score**)
 - **Type:** compartment
 - **Role:** Change-from-baseline in total Unified Parkinson's Disease Rating Scale (UPDRS) score PD output, used as the modelled endpoint in algebraic Parkinson's disease-progression models that combine a linear disease-progression slope with an asymptotic short-term symptomatic-effect component.

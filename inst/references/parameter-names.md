@@ -4723,6 +4723,22 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Jin_2024_parkinson_progression.R` (founding example; effects of female sex, LRRK2 G2019S and LRRK2 rs76904798).
 - **Notes:** Ratified by the maintainers 2026-11-06. Distinct from a disease-time offset: SReFT also aligns each subject on the disease-time axis by an offset that it solves by an inverse-Gompertz average rather than estimating as a random effect, so the library's SReFT models take disease time as the model time and do not carry the offset.
 
+### dpm_alpha_<eyo>, dpm_gamma, dpm_delta (**canonical piecewise-linear cognitive disease-progression model parameters**)
+- **Type:** paper-named-param
+- **Role:** Parameters of a semiparametric disease-progression model written on a disease-stage time axis (estimated years from symptom onset, EYO): `Y = dpm_gamma_i + f(t + dpm_delta_i) + eps`, where `f()` interpolates linearly between knot values `dpm_alpha_<eyo>`. `dpm_alpha_<eyo>` is the mean decline from the healthy state at integer EYO `<eyo>`, written `m<k>` for negative, `0`, and `p<k>` for positive EYO (`dpm_alpha_m15`, `dpm_alpha_0`, `dpm_alpha_p15`), in the endpoint's units. `dpm_gamma` is the mean healthy-state score (subject-level intercept) and `dpm_delta` the mean shift of the disease-stage axis that absorbs uncertainty in the estimated age of onset (time units). Both are typically `fixed(0)` and carry their subject-level variability as additive etas `etadpm_gamma` and `etadpm_delta`, which pair one-to-one with them so no `paper_specific_etas` entry is needed.
+- **Source aliases:**
+  - `alpha_x` (`alpha_-15` ... `alpha_15`), `gamma_i`, `delta_i` -- Wang 2018 Section 2.4 Equation (1) and Table 1.
+- **Example models:** `Wang_2018_alzheimer_progression.R` (founding example; 31 knots at EYO -15 to +15 with `dpm_alpha_m15 = fixed(0)` for identifiability, `etadpm_gamma ~ fixed(1)`, `etadpm_delta ~ fixed(2)`).
+- **Notes:** Ratified by the maintainers 2026-12-24. The `dpm_` prefix keeps the bare Greek names clear of `lalpha` / `alpha` (distribution-phase rate constants) and of the SReFT `gomp_alpha_<bm>` family, which is a parametric curve rather than a knot spline. Knots are signed and not log-transformed.
+
+### lcpr, cpr (**canonical cognitive progression ratio, a proportional treatment effect on the rate of disease progression**)
+- **Type:** paper-named-param
+- **Role:** Proportional treatment effect on the rate of disease progression after treatment starts: the decline accrued after the treatment start time is multiplied by `cpr = exp(lcpr)`, so `decline = f(T) + cpr * (f(t) - f(T))` for `t > T`. `cpr = 1` is no effect, `cpr < 1` slows progression (`cpr = 0.7` is a 30% slowing) and `cpr > 1` speeds it. Read like a hazard ratio for the rate of decline. Unitless.
+- **Source aliases:**
+  - `theta` (log-progression rate), `e^theta`, 'cognitive progression ratio (CPR)' -- Wang 2018 Section 2.6.
+- **Example models:** `Wang_2018_alzheimer_progression.R` (founding example; `lcpr = fixed(log(1))` because the paper simulates trials with assumed CPR values rather than estimating one).
+- **Notes:** Ratified by the maintainers 2026-12-24. One letter away from `lcprel` / `cprel` (effect-site weight in a weighted effective concentration), which is an unrelated concept. Distinct from a disease-modifying slope effect added to a linear progression rate: `cpr` scales whatever shape the natural-history decline has from the treatment start onwards.
+
 ### lv_spinal_cord, v_spinal_cord (**canonical log-transformed spinal-cord compartment volume**)
 - **Type:** log-transformed-pk
 - **Role:** Volume of the bare whole-tissue `spinal_cord` compartment (volume); the spinal-cord concentration is `spinal_cord / v_spinal_cord`. The bare form `v_spinal_cord` is used inside `model()`.
