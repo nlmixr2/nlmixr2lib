@@ -2980,7 +2980,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Diastolic blood pressure (mmHg) indirect-response turnover state and PD output. In Hansson 2013 sunitinib, `dbp` turns over via a stimulated zero-order production `kin` and first-order loss `kout`, with sunitinib AUC linearly stimulating `kin`; the state both carries the ODE and is the single observation variable.
 - **Source aliases:** none.
-- **Example models:** `Hansson_2013_sunitinib_dbp.R`.
+- **Example models:** `Hansson_2013_sunitinib_dbp.R`, `Jia_2026_aprocitentan_pd.R` (diastolic output of an integrated triple-harmonic circadian baseline plus a direct-effect sigmoid Emax of aprocitentan plasma concentration, fitted jointly with `sbp` as one multi-output model).
 - **Notes:** Holds a blood-pressure value (mmHg), not a drug concentration; the related drug-induced *relative* change covariate used downstream is `DBP_REL` in `covariate-columns.md`.
 
 ### dbpcfb (**canonical change in diastolic blood pressure output**)
@@ -2994,7 +2994,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Systolic blood pressure (mmHg) indirect-response turnover state and PD output; the systolic sibling of `dbp`. In Ibrahim 2023 ibrutinib, `sbp` turns over via a zero-order production `kin` and first-order loss `kout` fed by a single upstream `transit1` compartment, with the daily ibrutinib AUC(0-24) stimulating `kin` through an Emax function; the state both carries the ODE and is the single observation variable.
 - **Source aliases:** none.
-- **Example models:** `Ibrahim_2023_ibrutinib_sbp.R`.
+- **Example models:** `Ibrahim_2023_ibrutinib_sbp.R`, `Jia_2026_aprocitentan_pd.R` (systolic output of an integrated triple-harmonic circadian baseline plus a direct-effect sigmoid Emax of aprocitentan plasma concentration, fitted jointly with `dbp` as one multi-output model).
 - **Notes:** Holds a blood-pressure value (mmHg), not a drug concentration. Systolic and diastolic pressure are fitted as separate models in both founding papers, so keep them as two states in two files rather than collapsing them into one multi-output model; the related drug-induced *relative* change covariate used downstream is `DBP_REL` in `covariate-columns.md`. A paper that fits systolic pressure *jointly* with mean arterial pressure and heart rate uses `sbp` alongside `map` / `hr` as parallel outputs of one multi-output model -- see `Dings_2026_cafedrine_theodrenaline_ephedrine.R`.
 
 ### sbpcfb (**canonical change in systolic blood pressure output**)
