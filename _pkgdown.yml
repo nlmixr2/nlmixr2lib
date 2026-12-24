@@ -5332,6 +5332,8 @@ navbar:
         href: articles/Fimbo_2023_ivermectin.html
       - text: "Ivermectin (Gwee 2020)"
         href: articles/Gwee_2020_ivermectin.html
+      - text: "Ivermectin (Hoglund 2026)"
+        href: articles/Hoglund_2026_ivermectin.html
       - text: "Ivermectin estimatedExponents (Gwee 2020)"
         href: articles/Gwee_2020_ivermectin.html
       - text: "Ivermectin pbpk (Jermain 2020)"
@@ -12736,6 +12738,7 @@ articles:
   - articles/Hoglund_2016_chloroquine
   - articles/Hoglund_2017_piperaquine
   - articles/Hoglund_2018_mefloquine
+  - articles/Hoglund_2026_ivermectin
   - articles/Holford_1992_tacrine
   - articles/Holze_2021_lysergide
   - articles/Homkham_2019_efavirenz
