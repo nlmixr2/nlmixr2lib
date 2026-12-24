@@ -1,0 +1,382 @@
+---
+title: "PFOS residues in beef cattle muscle (Edhlund 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PFOS residues in beef cattle muscle (Edhlund 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Edhlund_2025_pfos_cattle"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Edhlund_2025_pfos_cattle"))$description`
+* Article: [Toxics 13(8):649](https://doi.org/10.3390/toxics13080649)
+* Supplement: [supplementary workbook](https://www.mdpi.com/article/10.3390/toxics13080649/s1)
+
+Edhlund et al. (2025) describe a one-compartment toxicokinetic **daily
+accumulation model (DAM)** for perfluorooctane sulfonate (PFOS) residues in
+edible beef-cattle muscle. The original is an Excel spreadsheet with one row per
+day of an animal's life: each day adds the PFOS ingested from milk, forage, soil
+and water, and subtracts a first-order elimination amount. The packaged model is
+the continuous-time ordinary-differential-equation (ODE) analogue of that daily
+recursion; because the workbook's daily elimination fraction
+`1 - 0.5^(1/half-life)` is exactly `1 - exp(-kel)` for `kel = ln(2)/half-life`,
+the continuous model reproduces the spreadsheet to within the day-to-day
+discretisation error (sub-percent, shown below).
+
+The model carries a single whole-body PFOS amount (`central`, ng) and reports
+two algebraic observables: **muscle** PFOS concentration `Cmuscle` (ug/kg) and
+**serum** PFOS concentration `Cserum` (ug/L). Exposure enters as three
+time-varying covariate columns (`CONC_PFOS_FEED_NGKG`, `CONC_PFOS_SOIL_NGKG`,
+`CONC_PFOS_WATER_NGL`); there are no dose events.
+
+# Population
+
+The DAM is a forward simulation tool rather than a fit to individual data: no
+animals were parameterised with random effects, so `n_subjects` and `n_studies`
+are zero. Model parameters (Table 2 of the paper) were assembled from the
+literature by a weight-of-evidence approach -- for example the PFOS half-life of
+108.9 days is a weighted combination of six published cattle tissue half-lives
+(Table 1). Body weight follows a Holstein growth curve from a 35.45 kg birth
+weight to roughly 500-544 kg at slaughter (540-735 days). The two validation
+case studies used Angus cattle from a small northeastern-US beef farm whose hay
+fields had a history of biosolid application; the generic simulation used a
+constant diet to derive a bioaccumulation factor.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Edhlund_2025_pfos_cattle")()$population`).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source location.
+The table collects them, together with the structural equations encoded in
+`model()`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `thalf` (half-life) | 108.9 d | Table 2; Section 2.1.1 (Table 1 weighting) |
+| `mbratio` (muscle:body PFOS) | 0.231 | Table 2; Equation 2 |
+| `mbwfrac` (muscle:BW) | 0.361 | Table 2; Equation 3 |
+| `msratio` (muscle:serum) | 0.080 | Table 2; Section 2.1.2 |
+| `birthwt` | 35.45 kg | Table 2; Equation 4 intercept |
+| `milktf` (milk transfer factor) | 0.0213 d/kg | Table 2 |
+| `cowwater` (lactating-cow water) | 56.47 L/d | Table 2; SW7 |
+| `soilfrac` (soil intake / forage DMI) | 0.0243 | Table 2; Section 2.1.6 |
+| `watermult` (water / forage DMI) | 4 L/kg | Equation 7 |
+| `gaindaily` (BW gain after 540 d) | 0.32 kg/d | Table 2 (`BW > 540 days`) |
+| `weanday` | 240 d | Section 2.1.4 |
+| Body weight `bw(t)` (<= 540 d) | polynomial | Equation 4 |
+| Daily BW gain (> 540 d) | +0.32 kg/d | Table 2 |
+| Calf/finisher forage intake `dmi(t)` | `5.4702*ln(d) - 22.889` | Table 2 (`DMI > 65 d`) |
+| Cow forage intake `dmicow(t)` | quadratic | Table 2 (`Cow DMI`) |
+| Milk intake `milkprod(t)` | quartic | Table 2 (`Milk Prod (Intake)`) |
+| Elimination `kel*central` | `ln(2)/thalf` | Equation 1 |
+| `Cmuscle = central*mbratio/(bw*mbwfrac)/1000` | n/a | Equations 2-3 |
+| `Cserum = Cmuscle/msratio` | n/a | Section 2.1.2 |
+
+# Exposure schedules
+
+The three concentration covariates are supplied per day. The generic diet is a
+constant 270 ng/kg feed (a 0.270 ug/kg total ration) with no soil or water
+PFOS; the two case studies step
+through the farm's seasonal pasture / hay / depuration periods (workbook
+worksheets SW21, SW8 and SW12, respectively).
+
+```{r schedules}
+# Build one daily event table for a given exposure schedule. `starts` is the
+# first age (day) of each period; feed/soil/water are the covariate values held
+# across that period (locf).
+make_events <- function(maxday, starts, feed, soil, water, id = 1L) {
+  ages <- 0:maxday
+  period <- findInterval(ages, starts)
+  data.frame(
+    id = id,
+    time = ages,
+    CONC_PFOS_FEED_NGKG = feed[period],
+    CONC_PFOS_SOIL_NGKG = soil[period],
+    CONC_PFOS_WATER_NGL = water[period]
+  )
+}
+
+# Generic diet (SW21): constant feed 270 ng/kg (= 0.270 ug/kg total ration),
+# no soil or water PFOS, 0 to 540 days.
+ev_generic <- make_events(
+  540,
+  starts = 0,
+  feed = 270, soil = 0, water = 0
+)
+
+# Case Study 1 (SW8): seven seasonal periods, 0 to 675 days.
+ev_cs1 <- make_events(
+  675,
+  starts = c(0, 46, 91, 136, 331, 361, 496),
+  feed = c(50, 30, 3800, 1200, 60, 20, 1200),
+  soil = c(550, 310, 14900, 0, 680, 170, 0),
+  water = rep(1.3, 7)
+)
+
+# Case Study 2 (SW12): fourteen periods incl. a 1st/2nd-cut hay cycle and a
+# final PFAS-free depuration phase, 0 to 735 days.
+ev_cs2 <- make_events(
+  735,
+  starts = c(0, 46, 121, 166, 361, 391, 526, 536, 541, 566, 581, 586, 601, 631),
+  feed = c(50, 30, 3800, 1200, 60, 20, 2800, 1300, 2800, 1300, 2800, 1300, 0, 0),
+  soil = c(550, 310, 14900, 0, 680, 170, 0, 0, 0, 0, 0, 0, 0, 0),
+  water = c(rep(1.3, 13), 0)
+)
+```
+
+# Deterministic reproduction
+
+The deterministic model is solved for each scenario and compared against the
+final-day muscle concentrations reported in the paper (and its workbook). The
+continuous ODE reproduces the daily spreadsheet within ~0.5%.
+
+```{r deterministic}
+mod <- readModelDb("Edhlund_2025_pfos_cattle")
+
+solve_det <- function(events) {
+  rxode2::rxSolve(mod, events = events, covsInterpolation = "locf",
+                  returnType = "data.frame")
+}
+
+s_generic <- solve_det(ev_generic)
+s_cs1 <- solve_det(ev_cs1)
+s_cs2 <- solve_det(ev_cs2)
+
+at <- function(s, day, col = "Cmuscle") s[[col]][s$time == day]
+
+det_tbl <- tibble::tribble(
+  ~Scenario,                 ~Day, ~Predicted,            ~Workbook, ~Paper, ~Measured,
+  "Generic (SW21) muscle",   540,  at(s_generic, 540),    0.5103,    0.501,  NA_real_,
+  "Case Study 1 (SW8) muscle", 675, at(s_cs1, 675),       2.0237,    2.02,   2.87,
+  "Case Study 2 (SW12) muscle", 655, at(s_cs2, 655),      1.4854,    1.49,   2.254,
+  "Case Study 2 (SW12) muscle", 735, at(s_cs2, 735),      0.8493,    0.85,   0.658
+)
+
+det_tbl |>
+  dplyr::rename(
+    "Predicted (ug/kg)" = Predicted,
+    "Workbook (ug/kg)" = Workbook,
+    "Paper (ug/kg)" = Paper,
+    "Measured mean (ug/kg)" = Measured
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = paste(
+      "Deterministic DAM vs. the authors' workbook, the paper's reported",
+      "values, and the measured in-vivo muscle means."
+    )
+  )
+
+# Hard gate: the continuous ODE must reproduce the workbook's deterministic
+# final-day muscle concentrations. This is a solve-vs-spreadsheet numerical
+# comparison (no random cohort), so a tight bound is appropriate. Observed
+# relative differences are 0.01-0.51%; the 2% bound leaves margin for ODE-solver
+# version drift.
+rel_diff <- abs(det_tbl$Predicted - det_tbl$Workbook) / det_tbl$Workbook
+stopifnot(all(rel_diff < 0.02))
+```
+
+The deterministic predictions sit within ~35% of the measured in-vivo muscle
+means, matching the paper's own accuracy statement. The Case Study 2 day-655
+under-prediction is expected: the DAM assumes instantaneous tissue
+re-equilibration and so does not capture the slow muscle wash-out after the
+sharp drop in dietary PFOS preceding that biopsy (paper Section 3.2).
+
+# Replicate published figures
+
+```{r figure-7}
+# Replicates Figure 7 of Edhlund 2025: generic deterministic muscle time course
+# reaching the USDA 0.5 ug/kg screening level at 540 days.
+ggplot(s_generic, aes(time, Cmuscle)) +
+  geom_line(colour = "steelblue", linewidth = 0.9) +
+  geom_hline(yintercept = 0.5, linetype = "dashed") +
+  geom_point(
+    data = data.frame(time = 540, Cmuscle = at(s_generic, 540)),
+    size = 2
+  ) +
+  labs(
+    x = "Age (days)", y = "Muscle PFOS (ug/kg)",
+    title = "Figure 7 -- generic DAM, constant 0.270 ug/kg ration",
+    caption = "Replicates Figure 7 of Edhlund 2025 (dashed line = 0.5 ug/kg MLA)."
+  )
+```
+
+```{r figure-5}
+# Replicates Figure 5 of Edhlund 2025: Case Study 1 deterministic muscle curve
+# with the measured in-vivo value at slaughter (day 675).
+meas_cs1 <- data.frame(time = 675, Cmuscle = 2.87)
+ggplot(s_cs1, aes(time, Cmuscle)) +
+  geom_line(colour = "steelblue", linewidth = 0.9) +
+  geom_point(data = meas_cs1, aes(time, Cmuscle), colour = "darkorange", size = 3) +
+  labs(
+    x = "Age (days)", y = "Muscle PFOS (ug/kg)",
+    title = "Figure 5 -- Case Study 1",
+    caption = "Blue: deterministic DAM. Orange: measured in-vivo muscle (2.87 ug/kg)."
+  )
+```
+
+```{r figure-6}
+# Replicates Figure 6 of Edhlund 2025: Case Study 2 muscle (a) and serum (b)
+# deterministic curves with per-animal measured points.
+meas_cs2_muscle <- tibble::tibble(
+  time = rep(c(655, 735), each = 5),
+  Cmuscle = c(2.71, 2.18, 1.95, 2.09, 2.34, 0.50, 0.43, 0.70, 0.97, 0.69)
+)
+meas_cs2_serum <- tibble::tibble(
+  time = c(rep(655, 5), rep(666, 5), rep(693, 4), rep(735, 5)),
+  Cserum = c(
+    28.2, 24.7, 25.2, 24.0, 20.7,
+    32.0, 22.9, 28.5, 32.4, 10.8,
+    20.2, 17.5, 19.5, 21.4,
+    17.0, 13.6, 16.1, 15.8, 14.9
+  )
+)
+
+ggplot(s_cs2, aes(time, Cmuscle)) +
+  geom_line(colour = "steelblue", linewidth = 0.9) +
+  geom_point(data = meas_cs2_muscle, aes(time, Cmuscle),
+             colour = "darkorange", size = 2) +
+  labs(
+    x = "Age (days)", y = "Muscle PFOS (ug/kg)",
+    title = "Figure 6a -- Case Study 2 muscle",
+    caption = "Blue: deterministic DAM. Orange: per-animal measured muscle."
+  )
+
+ggplot(s_cs2, aes(time, Cserum)) +
+  geom_line(colour = "steelblue", linewidth = 0.9) +
+  geom_point(data = meas_cs2_serum, aes(time, Cserum),
+             colour = "darkorange", size = 2) +
+  coord_cartesian(xlim = c(600, 735)) +
+  labs(
+    x = "Age (days)", y = "Serum PFOS (ug/L)",
+    title = "Figure 6b -- Case Study 2 serum",
+    caption = "Blue: deterministic DAM. Orange: per-animal measured serum."
+  )
+```
+
+# Probabilistic (Monte Carlo) illustration
+
+The paper's probabilistic predictions come from 1000-iteration `@RISK`
+simulations that redraw every parameter from its Table 2 distribution
+(truncated at the 5th and 95th percentiles). Because the packaged model has no
+fitted random effects, the cohort below instead draws the five most influential
+physiological parameters **once per animal** and solves the deterministic model
+for each. This is a between-animal approximation and is **not** expected to match
+the workbook's confidence interval: `@RISK` resamples those parameters
+*independently on every daily row*, so within-animal day-to-day variation
+averages out and the workbook interval is narrower than a between-animal draw.
+The deterministic reproduction above, not this illustration, is the validated
+check.
+
+```{r monte-carlo}
+set.seed(2025)
+n_sub <- 200L
+
+# Truncated-normal draw clamped to the 5th-95th percentiles (the @RISK
+# truncation). Uses base-R RNG so the cohort is reproducible across machines.
+rtn <- function(n, mean, sd) {
+  lim <- qnorm(c(0.05, 0.95), mean, sd)
+  pmin(pmax(rnorm(n, mean, sd), lim[1]), lim[2])
+}
+
+pars <- data.frame(
+  id = seq_len(n_sub),
+  thalf = rtn(n_sub, 108.9, 40.5),
+  mbratio = rtn(n_sub, 0.231, 0.090),
+  mbwfrac = rtn(n_sub, 0.361, 0.117),
+  msratio = rtn(n_sub, 0.080, 0.016),
+  birthwt = rtn(n_sub, 35.45, 3.27)
+)
+
+# One shared Case Study 1 exposure schedule, replicated across animals.
+ev_mc <- do.call(
+  rbind,
+  lapply(seq_len(n_sub), function(i) {
+    e <- ev_cs1
+    e$id <- i
+    e
+  })
+)
+
+s_mc <- rxode2::rxSolve(mod, params = pars, events = ev_mc,
+                        covsInterpolation = "locf", returnType = "data.frame")
+mc_final <- s_mc[s_mc$time == 675, "Cmuscle"]
+
+mc_summary <- tibble::tibble(
+  Quantity = c("Mean", "5th percentile", "95th percentile"),
+  Value = c(mean(mc_final), quantile(mc_final, 0.05), quantile(mc_final, 0.95))
+)
+mc_summary |>
+  dplyr::rename("Muscle PFOS (ug/kg)" = Value) |>
+  knitr::kable(digits = 3, caption = "Case Study 1 between-animal cohort at slaughter (day 675).")
+
+# Loose sanity checks only (NOT a match to the workbook's daily-resampled CI):
+# the deterministic prediction must lie inside the between-animal envelope, and
+# the cohort mean must be in the physiological neighbourhood of it.
+stopifnot(
+  quantile(mc_final, 0.05) < at(s_cs1, 675),
+  at(s_cs1, 675) < quantile(mc_final, 0.95),
+  abs(mean(mc_final) - at(s_cs1, 675)) / at(s_cs1, 675) < 0.5
+)
+```
+
+# Bioaccumulation factor
+
+The generic simulation defines a bioaccumulation factor (BAF) as the muscle PFOS
+concentration divided by the total-ration PFOS concentration. With the constant
+0.270 ug/kg ration (the 270 ng/kg feed covariate above), the deterministic
+muscle concentration at 540 days gives:
+
+```{r baf}
+baf <- at(s_generic, 540) / 0.270
+cat(sprintf("Deterministic BAF = %.2f (paper reports 1.86)\n", baf))
+```
+
+# Assumptions and deviations
+
+- **Continuous ODE vs. daily spreadsheet.** The maintainers encoded the DAM as a
+  continuous-time ODE. The workbook's daily elimination fraction
+  `1 - 0.5^(1/half-life)` equals `1 - exp(-kel)` for `kel = ln(2)/half-life`, so
+  the elimination is exact; the only difference is that intake is applied as a
+  continuous rate rather than a once-daily bolus. The resulting final-day muscle
+  concentrations differ from the workbook by 0.01-0.51% across the generic and
+  two case-study scenarios.
+- **Body weight.** The maintainers used the published closed-form growth curve
+  (Equation 4) for ages up to 540 days, with the constant +0.32 kg/day gain
+  thereafter (Table 2). The workbook instead accumulates the derivative
+  (Equation 5) day by day; the two agree to within ~0.1 kg at 540 days.
+- **Calf forage intake onset.** `dmi = max(0, 5.4702*ln(d) - 22.889)` is zero
+  until roughly day 66, matching the workbook's "DMI > 65 d" rule; the
+  `max(d, 1)` guard inside the logarithm only prevents `log(0)` at birth and
+  does not affect any result.
+- **Drinking-water rule.** All six workbook simulation sheets compute water
+  intake as `4 x forage DMI` throughout the animal's life, including the
+  finisher phase. The Table 2 finisher constant of 40.84 L/day is therefore not
+  exercised by any published simulation, and the packaged model follows the
+  sheets (4 x DMI). In the generic and case-study scenarios the drinking-water
+  PFOS contribution is small or zero, so the choice has negligible effect.
+- **Probabilistic layer.** The packaged model is deterministic; the Monte Carlo
+  section is a between-animal illustration, not the paper's `@RISK` layer. Three
+  quirks of the workbook's probabilistic sheets (SW10, SW14, SW23) were noted
+  but not reproduced, because they belong to the spreadsheet's random-sampling
+  implementation rather than the toxicokinetic structure: (i) the `@RISK` sheets
+  resample every parameter independently on each daily row, so their reported
+  confidence intervals are narrower than a between-animal draw; (ii) a
+  cell-reference error (`'SW7'!E$4` pointing to an empty cell) sets the
+  Muscle:BW standard deviation to 0 instead of 0.117 in the probabilistic runs;
+  and (iii) the calf dry-matter-intake standard deviation is taken as
+  `0.35 x DMI` rather than the `BW x 0.0013` listed in Table 2.
+- **No correction notice.** No erratum or corrigendum for this article was found
+  as of 2026-12-24.

@@ -7892,6 +7892,8 @@ navbar:
         href: articles/Betts_2019_pf_06671008.html
       - text: "Pfoa pbpk (Verner 2015)"
         href: articles/Verner_2015_pfas_birthweight.html
+      - text: "Pfos cattle (Edhlund 2025)"
+        href: articles/Edhlund_2025_pfos_cattle.html
       - text: "Pfos human gestational pbpk (Chou 2021)"
         href: articles/Chou_2021_pfos_pbpk.html
       - text: "Pfos human lactational pbpk (Chou 2021)"
@@ -12322,6 +12324,7 @@ articles:
   - articles/Echterhof_2026_phage_pbpk
   - articles/Eckernas_2022_dimethyltryptamine
   - articles/Eckernas_2023_dimethyltryptamine_EEG
+  - articles/Edhlund_2025_pfos_cattle
   - articles/Edlund_2022_acalabrutinib
   - articles/Edrich_2015_heparin
   - articles/Edstein_2001_tafenoquine
