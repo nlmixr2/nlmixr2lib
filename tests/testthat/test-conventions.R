@@ -356,6 +356,12 @@ test_that(".parseStratifiedName reads every stratifier's levels", {
   )
   expect_equal(f("addSd_Cc_lcms")[c("level", "stratifier")], c(level = "lcms", stratifier = "assay"))
   expect_equal(f("expSd_Cc_eclia")[["stratifier"]], "assay")
+  # assay LOQ era: same assay, two quantification limits
+  expect_equal(
+    f("addSd_Cc_loq5"),
+    c(kind = "residual", stem = "addSd", output = "Cc", level = "loq5", stratifier = "assay LOQ era")
+  )
+  expect_equal(f("propSd_Cc_loq05")[c("level", "stratifier")], c(level = "loq05", stratifier = "assay LOQ era"))
   expect_equal(
     f("expSd_acp_intensive")[c("output", "level", "stratifier")],
     c(output = "acp", level = "intensive", stratifier = "sampling design")
@@ -426,6 +432,8 @@ test_that("stratum levels are disjoint from metabolite suffixes and CL component
       "cmia",
       "emit",
       "dbs",
+      "loq05",
+      "loq5",
       "intensive",
       "sparse",
       "early",
@@ -446,6 +454,8 @@ test_that("stratum levels are disjoint from metabolite suffixes and CL component
       "population",
       "population",
       rep("assay", 8),
+      "assay LOQ era",
+      "assay LOQ era",
       "sampling design",
       "sampling design",
       "time window",
