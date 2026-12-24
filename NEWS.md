@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhang 2025 florfenicol inhibitory sigmoid Emax PK/PD-index models (`AUC24h/MIC` and `Cmax/MIC`) against *Riemerella anatipestifer* ([doi:10.1016/j.psj.2024.104635](https://doi.org/10.1016/j.psj.2024.104635)) -- common shelducks (*Tadorna tadorna*) with systemic infection.
+- Add Markovic 2024 vedolizumab ([doi:10.3390/pharmaceutics16121629](https://doi.org/10.3390/pharmaceutics16121629)) -- adults with ulcerative colitis or Crohn's disease receiving real-world intravenous induction and maintenance therapy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
