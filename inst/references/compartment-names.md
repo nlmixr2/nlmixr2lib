@@ -3599,9 +3599,9 @@ One family in this section is validated by shape rather than by enumeration -- s
 
 ### venous (**canonical bare venous-blood compartment**)
 - **Type:** compartment
-- **Role:** Bare venous blood compartment in Zhang 2011 PBPK and similar.
+- **Role:** Bare venous blood compartment in Zhang 2011 PBPK and similar. Also reused for a first-order arterio-venous delay state in a Hermann/Henthorn venous-prediction model, where the state holds a CONCENTRATION (equilibrating towards the central concentration) rather than an amount; the per-model `compartmentData[[venous]]$units` field records the concentration units in that use.
 - **Source aliases:** none.
-- **Example models:** `Zhang_2011_nutlin3a.R`.
+- **Example models:** `Zhang_2011_nutlin3a.R` (PBPK venous-blood amount), `Eleveld_2025_remimazolam.R` (concentration-valued arterio-venous delay state, `d/dt(venous) = kdelay_ven * (Cc - venous)`; with the metabolite-suffixed `venous_cns7054` for CNS 7054).
 
 ### arterial (**canonical bare arterial-blood compartment**)
 - **Type:** compartment
@@ -6244,6 +6244,13 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
   - `met` -- Xiong 2022 subscript notation (`CLmet`, `Vc,met`, `Qmet`, `Vp,met`) in Table 3 and Figure 1.
 - **Example models:** `Xiong_2022_tepotinib.R` (doi:10.1007/s00280-022-04423-5; founding example -- sequential parent-then-metabolite popPK, two-compartment metabolite formed from tepotinib clearance with fraction metabolised fixed to 1).
 - **Notes:** Follows the paper-named development-code convention of `ko516` / `or1855`: the code is lowercased and kept whole because the paper does not disclose a chemical-name shorthand. Not a member of the generic `m<n>` family.
+
+### cns7054 (**canonical CNS 7054 remimazolam metabolite suffix**)
+- **Type:** metabolite-suffix
+- **Role:** CNS 7054, the pharmacologically inactive carboxylic-acid metabolite of remimazolam, formed by tissue carboxylesterase-mediated hydrolysis (assumed 100% molar conversion). Although inactive, CNS 7054 accumulates and is followed as a second plasma analyte, and in the Eleveld 2025 PK/PD model it drives a competitive-antagonism tolerance term, so it carries its own disposition compartments and observation. Carries `central_cns7054`, `peripheral1_cns7054`, the arterial observation `Cc_cns7054`, the venous observation `Cvenous_cns7054`, the arterio-venous delay state `venous_cns7054`, `lcl_cns7054` / `lvc_cns7054` / `lvp_cns7054` / `lq_cns7054` / `lktr_cns7054`, their `etal*_cns7054` random effects, and residual SDs `expSd_cns7054` / `expSd_Cvenous_cns7054`.
+- **Source aliases:** none (the papers, control streams and assays use the bare compound code `CNS7054`, also written CNS 7054).
+- **Example models:** `Eleveld_2025_remimazolam.R` (doi:10.1016/j.bja.2025.02.038; founding example -- two-compartment CNS 7054 disposition fed from remimazolam elimination clearance through a first-order depot, with arterial and venous observations). Also used by the companion `Eleveld_2025_remimazolam_moaas.R`, `Eleveld_2025_remimazolam_bis.R` and `Eleveld_2025_remimazolam_ecmo_icu.R`.
+- **Notes:** Follows the paper-named development-code convention of `msc2571109a` / `ko516`: the code is lowercased and kept whole. Suffix starts with letters but contains digits; the convention check matches on `endsWith(name, "_<metab>")` so the mixed alphanumeric form is fine.
 
 ### endox (**canonical endoxifen suffix**)
 - **Type:** metabolite-suffix
