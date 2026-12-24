@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bigonne 2025 bisphenol A and six analogs (BPAF, BPB, BPE, BPF, BPM, BPS) whole-body PBK ([doi:10.1021/acs.est.5c00513](https://doi.org/10.1021/acs.est.5c00513)) -- four human physiological standards (adult man/woman, male child/toddler) after oral exposure (ratifies the `a_thyroid` and `a_breast` PBPK organ-amount compartments).
+- Add Esmaeili 2025 molnupiravir SARS-CoV-2 clinical-trial-simulation QSP model ([doi:10.1172/JCI192052](https://doi.org/10.1172/JCI192052)) -- symptomatic Omicron- and pre-Omicron-infected adults (MOVe-OUT, PLATCOV, PANORAMIC trials).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
