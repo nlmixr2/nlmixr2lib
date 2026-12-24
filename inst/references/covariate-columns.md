@@ -13870,8 +13870,20 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
 - **Source aliases:**
   - `CAVI` -- You 2026 analysis-dataset column (TB-PACTS RE domain `REORRES`, Y/N).
   - `Absence of cavity` / `Absence of cavities` -- You 2026 Supplementary Tables S2 and S3 row labels (the effect of LUNG_CAVITY = 0).
-- **Example models:** `You_2026_moxifloxacin_ttp14d.R` (absence of cavitation +12.4% on the log amplitude A_bi of the first time-to-positivity term), `You_2026_moxifloxacin_ttp28d.R` (absence of cavitation +15.4% on the TTP intercept A_exp and +12.9% on the asymptotic TTP rise B_exp).
+- **Example models:** `You_2026_moxifloxacin_ttp14d.R` (absence of cavitation +12.4% on the log amplitude A_bi of the first time-to-positivity term), `You_2026_moxifloxacin_ttp28d.R` (absence of cavitation +15.4% on the TTP intercept A_exp and +12.9% on the asymptotic TTP rise B_exp), `Nyangwa_2026_bpal_ttp.R` (cavitation multiplies the MGIT time-to-positivity slope by 0.728).
 - **Notes:** Baseline, time-fixed. In REMoxTB 71% of the per-protocol population had cavitation and 148 patients had missing status (Gillespie 2014 Table 1); You 2026 imputed missing values with the most frequent category (cavitation present). Use for chest-radiograph cavitation in any pulmonary disease; a CT-based or cavity-size covariate needs its own entry.
+
+### SPUTUM_SMEAR_1PLUS, SPUTUM_SMEAR_2PLUS, SPUTUM_SMEAR_3PLUS (**canonical for graded baseline sputum acid-fast-bacillus smear indicators**)
+- **Description:** Three mutually exclusive binary indicators of the baseline sputum acid-fast-bacillus (AFB) smear-microscopy grade in pulmonary tuberculosis: `SPUTUM_SMEAR_1PLUS` = 1 for grade 1+, `SPUTUM_SMEAR_2PLUS` = 1 for grade 2+, `SPUTUM_SMEAR_3PLUS` = 1 for grade 3+. All three 0 = smear negative or scanty (the reference group). A per-grade measure of pre-treatment bacterial burden.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 for all three (smear negative or scanty; 85 of the 359 Nyang'wa 2026 patients, 62 negative and 23 scanty in the deposited dataset columns SmearBL0 and SmearBLScanty).
+- **Source aliases:**
+  - `SmearBL1`, `SmearBL2`, `SmearBL3` -- Nyang'wa 2026 analysis-dataset columns (the authors' deposited nlmixr2 fit 'MGIT-TTP_final_model').
+  - `Effect of smear 1+ / 2+ / 3+ on MGIT-TTP intercept` -- Nyang'wa 2026 Table S2 row labels.
+- **Example models:** `Nyangwa_2026_bpal_ttp.R` (each grade multiplies the MGIT time-to-positivity intercept, by 0.619, 0.431 and 0.356; grades 2+ and 3+ share one effect on the TTP slope, 0.804, entered as `SPUTUM_SMEAR_2PLUS + SPUTUM_SMEAR_3PLUS`).
+- **Notes:** Baseline, time-fixed. The graded form of the two-level grouping SPUTUM_SMEAR_LOW (negative or 1+ against 3+ or 4+; Gewitz 2021 rifampicin and rifapentine TTP models); the two entries describe the same microscopy result at different resolution and are not duplicates. Use these indicators when a source estimates a separate effect per grade or groups grades other than negative-or-1+ against 3+-or-4+. A 4+ grade (on scales that have one) needs its own member; a source that pools 4+ with 3+ should say so in the model's `covariateData` notes.
 
 ### MBL_HL_WK2 (**canonical for model-derived half-life of mycobacterial-load decline through week 2**)
 - **Description:** Per-subject half-life of the decline of the model-derived mycobacterial load (MBL) over the first 2 weeks of anti-tuberculosis treatment, expressed in weeks. A *model-derived* covariate: it is not measured directly but is a secondary metric read out of an upstream longitudinal mycobacterial-load PK-PD model, which integrates baseline bacterial burden, drug-resistance profile, prior anti-TB treatment and individual drug exposure over time into a single early-bactericidal-activity summary. A shorter half-life means faster bacterial clearance. Time-fixed per subject in the models that use it: the source computes the metric prospectively from data up to week 2 only (to avoid immortal-time bias) and carries the week-2 value forward thereafter, so a single scalar per subject reproduces the model exactly.
@@ -25660,6 +25672,18 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `isoniazid` / `ethambutol` -- You 2026 Supplementary Tables S2 and S3 row labels, which name each moxifloxacin arm after the companion drug it KEPT (Gillespie 2014 naming), not after the drug moxifloxacin replaced.
 - **Example models:** `You_2026_moxifloxacin_ttp14d.R` (the two arms share one set of slopes and second-term amplitude, so the model uses their sum), `You_2026_moxifloxacin_ttp28d.R` (arm-specific rate and asymptote of the TTP rise).
 - **Notes:** Members of the `TRT_<INN>` family, spelled out with the replaced drug because both experimental arms contain moxifloxacin and a bare `TRT_MOXIFLOXACIN` could not tell them apart. Mind the trial's arm names: the "isoniazid group" is `TRT_MOXIFLOXACIN_FOR_ETHAMBUTOL`, the "ethambutol group" is `TRT_MOXIFLOXACIN_FOR_ISONIAZID`.
+
+### TRT_BPAL, TRT_BPALC, TRT_BPALM (**canonical for TB-PRACTECAL randomised-arm indicators**)
+- **Description:** Binary randomised-arm indicators for the three experimental 24-week all-oral regimens of the TB-PRACTECAL trial (NCT02589782) for rifampicin-resistant pulmonary tuberculosis. `TRT_BPAL` = 1 for BPaL (bedaquiline, pretomanid, linezolid); `TRT_BPALC` = 1 for BPaLC (BPaL plus clofazimine); `TRT_BPALM` = 1 for BPaLM (BPaL plus moxifloxacin). All three 0 = the locally accepted standard-of-care arm.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 for all three (standard-of-care arm). The three indicators are mutually exclusive.
+- **Source aliases:**
+  - `BPaLArm`, `BPaLCArm`, `BPaLMArm` -- Nyang'wa 2026 analysis-dataset columns (the authors' deposited nlmixr2 fit 'MGIT-TTP_final_model').
+  - `Effect of BPaL or BPaLC on MGIT-TTP slope`, `Effect of BPaLM on MGIT-TTP slope` -- Nyang'wa 2026 Table S2 row labels.
+- **Example models:** `Nyangwa_2026_bpal_ttp.R` (BPaL and BPaLC share ONE estimated effect on the MGIT time-to-positivity slope, 0.852, entered as `TRT_BPAL + TRT_BPALC`; BPaLM multiplies the slope by 1.204).
+- **Notes:** Members of the `TRT_<...>` trial-arm family, keeping the trial's regimen acronyms. The arms stay separate columns even where a model pools two of them in one estimate, so a dataset can still tell them apart; a model that pools arms sums the indicators.
 
 ### TRT_DEXTROMETHORPHAN, TRT_DEXTRORPHAN (**canonical for dextromethorphan / dextrorphan crossover treatment-period indicators**)
 - **Description:** Binary treatment-period indicators of a three-period crossover: `TRT_DEXTROMETHORPHAN` = 1 in the period in which the subject received oral dextromethorphan hydrobromide; `TRT_DEXTRORPHAN` = 1 in the period in which the subject received oral dextrorphan (the dextromethorphan metabolite) on its own. Both are 0 in the placebo period; the two are mutually exclusive within a period.

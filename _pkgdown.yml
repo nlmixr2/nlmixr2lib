@@ -1026,6 +1026,8 @@ navbar:
         href: articles/Bonifacio_2020_batiraxcept.html
       - text: "Bedaquiline (Kurosawa 2021)"
         href: articles/Kurosawa_2021_bedaquiline.html
+      - text: "Bedaquiline (Nyangwa 2026)"
+        href: articles/Nyangwa_2026_practecal_pkpd.html
       - text: "Bedaquiline (Shao 2023)"
         href: articles/Shao_2023_bedaquiline.html
       - text: "Bedaquiline (Svensson 2013)"
@@ -1306,6 +1308,8 @@ navbar:
         href: articles/Wu_2026_bosutinib.html
       - text: "Bosutinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
+      - text: "Bpal ttp (Nyangwa 2026)"
+        href: articles/Nyangwa_2026_practecal_pkpd.html
       - text: "Brazikumab (Zhang 2023)"
         href: articles/Zhang_2023_brazikumab.html
       - text: "Brazikumab crp (Zhang 2023)"
@@ -6790,6 +6794,8 @@ navbar:
         href: articles/Morganroth_2015_moxifloxacin.html
       - text: "Moxifloxacin (Nielsen 2011)"
         href: articles/Nielsen_2011_antibacterial_efficacy.html
+      - text: "Moxifloxacin (Nyangwa 2026)"
+        href: articles/Nyangwa_2026_practecal_pkpd.html
       - text: "Moxifloxacin (Palmer 2025)"
         href: articles/Palmer_2025_moxifloxacin.html
       - text: "Moxifloxacin (Sidamo 2022)"
@@ -13779,6 +13785,7 @@ articles:
   - articles/Nolain_2022_alirocumab
   - articles/Nonoshita_2020_doripenem
   - articles/Novakovic_2017_cladribine
+  - articles/Nyangwa_2026_practecal_pkpd
   - articles/Nyangwa_2026_pretomanid
   - articles/Nyman_2020_dexamethasone
   - articles/OBrien_2017_ramucirumab

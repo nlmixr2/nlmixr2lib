@@ -30,7 +30,7 @@ Nyangwa_2026_bpal_ttp <- function() {
   )
 
   covariateData <- list(
-    SMEAR_1PLUS = list(
+    SPUTUM_SMEAR_1PLUS = list(
       description = "Baseline sputum smear microscopy grade 1+ indicator",
       units = "(binary)",
       type = "binary",
@@ -38,12 +38,14 @@ Nyangwa_2026_bpal_ttp <- function() {
       notes = paste(
         "1 = baseline smear grade 1+, 0 otherwise. The three grade",
         "indicators are mutually exclusive; all three are 0 for the",
-        "reference group (smear-negative, scanty, or 1-9 acid-fast bacilli).",
+        "reference group (smear negative or scanty; 62 and 23 of the 359",
+        "patients in the deposited dataset, columns SmearBL0 and",
+        "SmearBLScanty, which the model does not use).",
         "Multiplies the TTP intercept by exp(-0.4799) = 0.619 (Table S2)."
       ),
       source_name = "SmearBL1"
     ),
-    SMEAR_2PLUS = list(
+    SPUTUM_SMEAR_2PLUS = list(
       description = "Baseline sputum smear microscopy grade 2+ indicator",
       units = "(binary)",
       type = "binary",
@@ -55,7 +57,7 @@ Nyangwa_2026_bpal_ttp <- function() {
       ),
       source_name = "SmearBL2"
     ),
-    SMEAR_3PLUS = list(
+    SPUTUM_SMEAR_3PLUS = list(
       description = "Baseline sputum smear microscopy grade 3+ indicator",
       units = "(binary)",
       type = "binary",
@@ -176,7 +178,7 @@ Nyangwa_2026_bpal_ttp <- function() {
     lslope <- -3.225335539865294
     label("TTP rise per hour on treatment, standard of care, no cavitation, smear negative or 1+ (day/h)") # deposited fit ta; exp() = 0.03974; Table S2 'MGIT-TTP vs time slope 0.0397'
     lrbase <- 2.663893297154194
-    label("Baseline TTP intercept, smear negative (day)") # deposited fit tb; exp() = 14.35; Table S2 'MGIT-TTP intercept 14.4'
+    label("Baseline TTP intercept, smear negative or scanty (day)") # deposited fit tb; exp() = 14.35; Table S2 'MGIT-TTP intercept 14.4'
 
     e_smear1_rbase <- -0.479879939943692
     label("Log-scale effect of smear 1+ on the TTP intercept (unitless)") # deposited fit beta_b_Smear1; exp() = 0.619; Table S2 0.619
@@ -206,16 +208,16 @@ Nyangwa_2026_bpal_ttp <- function() {
   })
 
   model({
-    smear23 <- SMEAR_2PLUS + SMEAR_3PLUS
+    smear23 <- SPUTUM_SMEAR_2PLUS + SPUTUM_SMEAR_3PLUS
     slope <- exp(lslope + etalslope +
       e_cavity_slope * LUNG_CAVITY +
       e_bpal_slope * (TRT_BPAL + TRT_BPALC) +
       e_bpalm_slope * TRT_BPALM +
       e_smear23_slope * smear23)
     rbase <- exp(lrbase + etalrbase +
-      e_smear1_rbase * SMEAR_1PLUS +
-      e_smear2_rbase * SMEAR_2PLUS +
-      e_smear3_rbase * SMEAR_3PLUS)
+      e_smear1_rbase * SPUTUM_SMEAR_1PLUS +
+      e_smear2_rbase * SPUTUM_SMEAR_2PLUS +
+      e_smear3_rbase * SPUTUM_SMEAR_3PLUS)
 
     # TTP in days; time on treatment in hours. Values above 42 days are
     # right-censored in the source data (a negative culture).
