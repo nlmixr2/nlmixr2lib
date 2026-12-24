@@ -217,7 +217,7 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - **Role:** Kidney organ state used by paper-specific extraction-ratio first-pass models and whole-organ PBPK extractions.
 - **Source aliases:**
   - `kid` -- deprecated.
-- **Example models:** `Ayyar_2024_givosiran.R`, `Gilkey_2015_DiRnanoparticle.R`, `Jiang_2019_iopamidol.R` (DCE-CT renal tracer kinetics: the tubular contrast content per unit kidney volume, Ct(t) of Jiang 2019 Eq. 2).
+- **Example models:** `Ayyar_2024_givosiran.R`, `Gilkey_2015_DiRnanoparticle.R`, `Jiang_2019_iopamidol.R` (DCE-CT renal tracer kinetics: the tubular contrast content per unit kidney volume, Ct(t) of Jiang 2019 Eq. 2), `Budiansah_2026_lu177psma617.R` (an algebraic output, not a state: the percentage of injected [177Lu]Lu-PSMA-617 activity in one kidney from a sum-of-exponentials fit function; residual SDs `propSd_kidney_cycle<n>`).
 
 ### vagina (**canonical vaginal mucosal-tissue compartment**)
 - **Type:** compartment

@@ -3787,7 +3787,8 @@ test_that("switched residual SDs pass for every ratified stratifier", {
     assay = c("immuno", "lcms"),
     sampling = c("intensive", "sparse"),
     window = c("early", "late"),
-    mixture = c("mix1", "mix2")
+    mixture = c("mix1", "mix2"),
+    cycle = c("cycle1", "cycle2")
   )
   for (nm in names(pairs)) {
     p <- paste0("propSd_Cc_", pairs[[nm]])

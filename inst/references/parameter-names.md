@@ -177,6 +177,7 @@ Level vocabulary per stratifier:
 | sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
 | time window after dose | `early`, `late` | entry below |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
+| treatment cycle | `cycle<n>`, the n-th treatment cycle of a multi-cycle regimen, selected by the `OCC` occasion column (`propSd_kidney_cycle1` / `propSd_kidney_cycle2` in `Budiansah_2026_lu177psma617.R`) | `R/conventions.R::stratumLevelPatterns` |
 
 A level derived from a covariate family is the lower-cased remainder of the
 canonical indicator name, so the parameter and the indicator that selects it
@@ -186,7 +187,10 @@ therefore also ratifies its level. A level for the complement of an indicator
 (`male`, `ada_neg`, `nsclc_nonsquam`, `im`) or for a stratifier with no
 covariate family takes a `stratum-level` entry here. The population, assay,
 sampling-design, time-window and mixture-class stratifiers were ratified
-2026-12-02. A level that names a further assay of the same kind (another
+2026-12-02; the treatment-cycle stratifier on 2026-12-24. A `cycle<n>` level
+is a parameter estimated once per cycle, a fixed effect of the cycle; the
+random variability between cycles is IOV (`etaiov_<param>_<occ>`), not a
+level. A level that names a further assay of the same kind (another
 immunoassay or chromatographic method) joins the assay entry. A new
 **stratifier** -- age band, centre, formulation, sampling site (venous vs
 capillary), feeding state -- is a new family and needs a maintainers' ruling
@@ -387,7 +391,15 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
   - `Beta` -- Zhang 2025 Supplementary Table S2.
   - `beta`, `alpha2` -- Kinsale 2024 Supplementary Table S1 / Figure 2 inset, and Section 3.2 (unit impulse response).
 - **Example models:** `Zhang_2025_cefiderocol.R` (beta = 0.271 1/h), `Kinsale_2024_islatravir_rat.R` (beta = 0.103 1/h).
-- **Notes:** Distinct from `lbeta_cl` (exponential-nonlinear-clearance slope) and from the Weibull shape terms `lbeta1` / `lbeta2` of `Bonner_2015_gastric_emptying.R`. When a source reports the macro coefficients A and B rather than a volume, the canonical encoding derives `lvc` (Dref / (A + B) for coefficients at a reference dose Dref) and `lk21` ((A beta + B alpha) / (A + B)) in `ini()`, as in `Kinsale_2024_islatravir_rat.R`, rather than introducing coefficient parameters.
+- **Notes:** Distinct from `lbeta_cl` (exponential-nonlinear-clearance slope) and from the Weibull shape terms `lbeta1` / `lbeta2` of `Bonner_2015_gastric_emptying.R`.
+
+### lsoe_a1, lsoe_a2, lsoe_a3, lsoe_lambda1, lsoe_lambda2, lsoe_lambda3 (**canonical log-transformed coefficients and biological rate constants of a sum-of-exponentials time-activity fit function**)
+- **Type:** log-transformed-pk
+- **Role:** Logs of the pre-factors `A_j` and the biological rate constants `lambda_j` (1 / time) of an empirical sum-of-exponentials (SOE) fit function `f(t) = sum_j s_j * A_j * exp(-(lambda_j + lambda_phys) * t)` describing the time-activity curve of one organ or lesion after a radiopharmaceutical injection, as used for time-integrated activity (TIA / TIAC) estimation in molecular-radiotherapy dosimetry. `A_j` carries the units of the curve (usually percent or fraction of injected activity); `lambda_phys` is the physical decay constant of the radionuclide, a physical constant hard-coded in `model()` rather than a parameter. The sign `s_j` of each term is part of the fit function, not of the parameter, so `A_j` stays positive (`f(t) = A1 e1 + A2 e2 - A3 e3 - (A1 + A2 - A3) e_bc` in Budiansah 2026). Bare forms inside `model()` are `soe_a<j>` / `soe_lambda<j>`; etas follow the ordinary rule (`etalsoe_a2`, IOV `etaiov_lsoe_a1_1`).
+- **Source aliases:**
+  - `A1`, `A2`, `A3`, `lambda1`, `lambda2`, `lambda3` -- Budiansah 2026 Eq. 1 and Table 1 (also the notation of the Hardiansyah-group fit functions f2a-f6b).
+- **Example models:** `Budiansah_2026_lu177psma617.R` (kidney, [177Lu]Lu-PSMA-617: A1-A3 in % of injected activity, lambda1-lambda3 in 1/h).
+- **Notes:** Ratified 2026-12-24. Organ-agnostic: a tumour or salivary-gland SOE fit reuses the same names, and the organ is named by the output. Distinct from `lalpha` / `lbeta`, which are the hybrid disposition rate constants of a two-compartment model whose micro-constants are derived in `model()`; an SOE fit function has no compartmental interpretation. Distinct from the unregistered `llambda1` of Weibull hazard and tumour-growth models. When a source reports the macro coefficients A and B rather than a volume, the canonical encoding derives `lvc` (Dref / (A + B) for coefficients at a reference dose Dref) and `lk21` ((A beta + B alpha) / (A + B)) in `ini()`, as in `Kinsale_2024_islatravir_rat.R`, rather than introducing coefficient parameters.
 
 ### lq (**canonical log-transformed first inter-compartmental clearance**)
 - **Type:** log-transformed-pk

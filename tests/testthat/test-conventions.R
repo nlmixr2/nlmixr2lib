@@ -365,6 +365,10 @@ test_that(".parseStratifiedName reads every stratifier's levels", {
   expect_equal(f("addSd_Cc_late")[["stratifier"]], "time window")
   expect_equal(f("expSd_Cc_mix1")[c("level", "stratifier")], c(level = "mix1", stratifier = "mixture"))
   expect_equal(f("lcl_mix2")[c("stem", "level", "stratifier")], c(stem = "lcl", level = "mix2", stratifier = "mixture"))
+  expect_equal(
+    f("propSd_kidney_cycle2"),
+    c(kind = "residual", stem = "propSd", output = "kidney", level = "cycle2", stratifier = "cycle")
+  )
 })
 
 test_that(".parseStratifiedName rejects unregistered levels and registered names", {
@@ -385,6 +389,8 @@ test_that(".parseStratifiedName rejects unregistered levels and registered names
   expect_null(f("propSd_Cc_healthy")) # the population level is `hv`
   expect_null(f("propSd_Cc_pt")) # ... and `patient`
   expect_null(f("expSd_Cc_mix")) # a mixture level carries its class index
+  expect_null(f("propSd_Cc_cycle")) # ... and a treatment cycle its number
+  expect_null(f("propSd_Cc_occ1")) # the cycle level is `cycle<n>`, not `occ<n>`
   expect_null(f("expSd_Cc_p1"))
   expect_null(f("propSd_Cc_venous")) # sampling site is not ratified
   expect_null(f("propSd_Cc_adult")) # age band is not ratified
@@ -454,6 +460,7 @@ test_that("stratum levels are disjoint from metabolite suffixes and CL component
   )
   # A level and a mixture-class pattern never overlap a registered level.
   expect_false(any(grepl(conv$stratumLevelPatterns[["mixture"]], names(conv$stratumLevels))))
+  expect_false(any(grepl(conv$stratumLevelPatterns[["cycle"]], names(conv$stratumLevels))))
 })
 
 test_that(".classifyCovEffect classifies a stratum-suffixed effect", {

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Budiansah 2026 [177Lu]Lu-PSMA-617 renal time-activity curve ([doi:10.1002/mp.70736](https://doi.org/10.1002/mp.70736)) -- men with low-volume metastatic hormone-sensitive prostate cancer over two treatment cycles. Also ratifies the `lsoe_a<j>` / `lsoe_lambda<j>` sum-of-exponentials fit-function parameters and the `cycle<n>` treatment-cycle stratum level.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

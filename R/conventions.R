@@ -725,11 +725,13 @@
   # ratified tumour type, route or study is a level without a second entry.
   stratumCovariateFamilies = c(route = "ROUTE_", tumour = "TUMTP_", study = "STUDY_"),
   # Levels that are indices rather than names: paper-local studies `study1`,
-  # `study34`, `study2b`, pooled phases `phase1`, `phase12`, and the latent
-  # classes of a mixture model `mix1`, `mix2`.
+  # `study34`, `study2b`, pooled phases `phase1`, `phase12`, the latent
+  # classes of a mixture model `mix1`, `mix2`, and treatment cycles `cycle1`,
+  # `cycle2` (selected by the `OCC` occasion column).
   stratumLevelPatterns = c(
     study = "^(study[0-9]+[a-z]?|phase[1-4]+)$",
-    mixture = "^mix[0-9]+$"
+    mixture = "^mix[0-9]+$",
+    cycle = "^cycle[0-9]+$"
   ),
   requiredUnits = c("time", "dosing", "concentration"),
   requiredMetadata = c("description", "reference", "units"),

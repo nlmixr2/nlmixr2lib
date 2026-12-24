@@ -5880,6 +5880,8 @@ navbar:
         href: articles/Sood_2026_lu177dotatate.html
       - text: "Lu177hadotatate (Siebinga 2023)"
         href: articles/Siebinga_2023_hadotatate.html
+      - text: "Lu177psma617 (Budiansah 2026)"
+        href: articles/Budiansah_2026_lu177psma617.html
       - text: "Lu177psma617 (Siebinga 2023)"
         href: articles/Siebinga_2023_lu177psma617.html
       - text: "Lu177psmaIT (Siebinga 2024)"
@@ -11867,6 +11869,7 @@ articles:
   - articles/Budha_2015_rg7652
   - articles/Budha_2023_tislelizumab
   - articles/Budiansah_2025_dotatate_pbpk
+  - articles/Budiansah_2026_lu177psma617
   - articles/Buelga_2005_vancomycin
   - articles/BuilBruna_2015_lanreotide
   - articles/Bukkems_2021_raltegravir
