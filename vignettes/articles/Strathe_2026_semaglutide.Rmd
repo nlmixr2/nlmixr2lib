@@ -1,0 +1,511 @@
+---
+title: "Semaglutide in adolescents and adults with obesity (Strathe 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Semaglutide in adolescents and adults with obesity (Strathe 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Strathe_2026_semaglutide"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Strathe_2026_semaglutide"))$description`
+* Article: <https://doi.org/10.1111/dom.70678> (open access; PMC13146121)
+* Supplement: Data S1 (`dom70678-sup-0001-Supinfo.docx`), which holds the
+  population PK estimates (Table S3) used here.
+
+Strathe et al. used model-informed drug development to support a 1.7 mg
+once-weekly maintenance dose of semaglutide for adolescents with obesity. The
+paper has three model layers:
+
+1. a **population PK model** fitted jointly to STEP TEENS (adolescents) and
+   STEP 1 (adults), Supplement Table S3 -- packaged here;
+2. **exposure-response models** for percent change in BMI and body weight
+   (Tables S4 and S5), which modify the adult semaglutide weight-management
+   PK/PD model of Strathe et al. 2023 (doi:10.1111/dom.15211) with five
+   adolescent effects;
+3. a **gastrointestinal adverse-event** exposure-response model (Figure 5).
+
+Layers 2 and 3 are not packaged yet; see *Assumptions and deviations*.
+
+# Population
+
+The joint PK model was fitted to 201 adolescents aged 12 to <18 years from
+STEP TEENS (mean age 15.2 years, 125 female, mean baseline body weight
+107.5 kg, SD 24.5, range 61-211.9 kg; mean BMI 37 kg/m^2) and 1961 adults from
+STEP 1 (mean age 46.5 years, 1453 female, mean body weight 105.3 kg, SD 21.9,
+range 61.8-245.6 kg; mean BMI 37.9 kg/m^2), Supplement Table S2. STEP 1
+excluded type 2 diabetes. Pooled, 75% were White, 12% Asian and 6% Black, and
+12% reported Hispanic or Latino ethnicity. Participants received semaglutide
+SC once weekly with 4-weekly escalation (0.25, 0.5, 1.0, 1.7 mg) to a 2.4 mg
+maintenance dose for 68 weeks (STEP TEENS allowed a lower maximum tolerated
+dose).
+
+The same information is available programmatically via
+`readModelDb("Strathe_2026_semaglutide")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: one compartment, first-order absorption and elimination | n/a | Supplement Methods, 'Population PK models' |
+| `lka` | log(0.0565 1/h) | Table S3, KA |
+| `lcl` | log(0.0415 L/h) | Table S3, CL/F |
+| `lvc` | log(11.3 L) | Table S3, V/F |
+| `e_wt_cl` | 0.885 | Table S3, CL.BW |
+| `e_wt_vc` | 0.806 | Table S3, V.BW |
+| `e_sex_cl` | 1.08 (males) | Table S3, CL.sex |
+| `e_hisp_cl` | 1.05 | Table S3, CL.hisp |
+| `e_prediab_cl` | 1.03 | Table S3, CL.predia |
+| `etalcl` | log(1 + 0.179^2) | Table S3, IIV CL/F 17.9% CV; CV formula in the Table S3 note |
+| `etalvc` | log(1 + 0.35^2) | Table S3, IIV V/F 35% CV |
+| `propSd_Cc_study1` | 0.266 | Table S3, proportional error STEP 1 (26.6%) |
+| `propSd_Cc_study2` | 0.311 | Table S3, proportional error STEP TEENS (31.1%) |
+| Reference body weight 100 kg | n/a | Inferred from the relative exposures in Results, 'Population PK Models' (checked below) |
+| Female sex reference | n/a | Same sponsor's coding in Tables S4/S5 and sibling semaglutide models |
+| `Cc = central / vc * 1e6 / 4113.6` | n/a | Concentrations in nmol/L (Figure 1); semaglutide MW 4113.6 g/mol |
+
+# Reference body weight and covariate relative exposures
+
+Table S3 does not print the reference body weight. The Results give relative
+exposures of 0.71 [0.70; 0.72] at 147 kg and 1.28 [1.26; 1.30] at 76 kg.
+Exposure at steady state is `Dose / CL`, so the ratio is `(WT / WT_ref)^-0.885`,
+which matches the printed values for `WT_ref = 100 kg` and not for the 85 kg
+used in the older semaglutide type 2 diabetes models. The check below solves
+the typical-value model to steady state for each weight and computes the ratio
+of AUC over a dosing interval.
+
+```{r relative-exposure}
+mod <- readModelDb("Strathe_2026_semaglutide")
+ui <- rxode2::rxode2(mod)
+mod_typ <- rxode2::zeroRe(ui)
+tau <- 168
+mw <- 4113.6
+
+ref_subj <- data.frame(
+  id = 1:3, WT = c(100, 147, 76), SEXF = 1, RACE_HISPANIC = 0,
+  DIS_PREDIAB = 0, ADOLESCENT = 1
+)
+ev_ss <- rxode2::et(amt = 2.4, ii = tau, addl = 29, cmt = "depot") |>
+  rxode2::et(seq(29 * tau, 30 * tau, by = 0.5)) |>
+  as.data.frame()
+ev_ss <- merge(ev_ss[, setdiff(names(ev_ss), "id")], ref_subj, by = NULL) |>
+  arrange(id, time, desc(evid))
+
+sim_ref <- rxode2::rxSolve(mod_typ, ev_ss, omega = NA, returnType = "data.frame")
+
+auc_tau <- sim_ref |>
+  filter(time >= 29 * tau) |>
+  group_by(id) |>
+  summarise(
+    WT = WT[1],
+    cl = cl[1],
+    auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  mutate(
+    rel_exposure = auc / auc[WT == 100],
+    closed_form = (WT / 100)^-0.885,
+    printed = c(1, 0.71, 1.28)
+  )
+knitr::kable(auc_tau |> select(WT, rel_exposure, closed_form, printed),
+  digits = 3,
+  caption = "Relative steady-state exposure versus a 100 kg reference."
+)
+
+# Reproduces the printed relative exposures to their 2-decimal rounding.
+stopifnot(all(abs(auc_tau$rel_exposure - auc_tau$printed) < 0.006))
+# Same-parameter mass balance: AUC_tau * CL equals the dose (nmol) at steady
+# state; only trapezoidal error separates the two sides.
+stopifnot(all(abs(auc_tau$auc * auc_tau$cl / (2.4e6 / mw) - 1) < 0.005))
+```
+
+# Virtual cohorts
+
+Observed data are not public. Three virtual arms of 200 subjects each are
+simulated:
+
+* **STEP TEENS, 2.4 mg** and **STEP TEENS, 1.7 mg** -- the same 200
+  adolescents (identical covariates and random effects), mirroring the paper's
+  extrapolation of 1.7 mg exposure from 2.4 mg by the dose ratio;
+* **STEP 1, 2.4 mg** -- 200 adults.
+
+Covariates are drawn to the Table S2 summaries. The random effects are drawn
+in base R from the model's own `omega` and passed as per-subject typical-value
+shifts to the zero-random-effect model, so the cohort (and every assertion
+below) is identical on every machine.
+
+```{r cohort}
+set.seed(20261224)
+
+# Truncation limits are part of the population definition: reject and redraw.
+rtrunc_norm <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- rnorm(sum(bad), mean, sd)
+  x
+}
+
+om <- ui$omega
+make_subjects <- function(n, wt, hba1c, p_female, p_hisp, adolescent, id_offset) {
+  hb <- do.call(rtrunc_norm, c(list(n), hba1c))
+  data.frame(
+    id = id_offset + seq_len(n),
+    WT = do.call(rtrunc_norm, c(list(n), wt)),
+    SEXF = rbinom(n, 1, p_female),
+    RACE_HISPANIC = rbinom(n, 1, p_hisp),
+    # ADA HbA1c criterion for prediabetes; see Assumptions and deviations.
+    DIS_PREDIAB = as.integer(hb >= 5.7 & hb < 6.5),
+    ADOLESCENT = adolescent,
+    eta_cl = rnorm(n, 0, sqrt(om["etalcl", "etalcl"])),
+    eta_vc = rnorm(n, 0, sqrt(om["etalvc", "etalvc"]))
+  )
+}
+
+teens <- make_subjects(200,
+  wt = list(107.5, 24.5, 61, 211.9), hba1c = list(5.5, 0.4, 4.8, 9),
+  p_female = 125 / 201, p_hisp = 22 / 201, adolescent = 1L, id_offset = 0L
+)
+step1 <- make_subjects(200,
+  wt = list(105.3, 21.9, 61.8, 245.6), hba1c = list(5.7, 0.3, 4.1, 6.6),
+  p_female = 1453 / 1961, p_hisp = 236 / 1961, adolescent = 0L, id_offset = 400L
+)
+
+subjects <- bind_rows(
+  teens |> mutate(treatment = "STEP TEENS 2.4 mg", maint = 2.4),
+  teens |> mutate(id = id + 200L, treatment = "STEP TEENS 1.7 mg", maint = 1.7),
+  step1 |> mutate(treatment = "STEP 1 2.4 mg", maint = 2.4)
+)
+stopifnot(!anyDuplicated(subjects$id))
+
+# STEP dose escalation: 4 weeks each of 0.25, 0.5, 1.0 and 1.7 mg, then the
+# maintenance dose to week 68 (doses at weeks 0-67).
+esc <- c(rep(0.25, 4), rep(0.5, 4), rep(1.0, 4), rep(1.7, 4))
+visit_wk <- c(2, 4, 8, 12, 16, 20, 28, 36, 52, 68)
+last_int <- seq(67 * tau, 68 * tau, by = 2)
+
+events <- subjects |>
+  rowwise() |>
+  reframe(
+    id = id, treatment = treatment,
+    bind_rows(
+      data.frame(
+        time = (0:67) * tau, evid = 1L, cmt = "depot",
+        amt = c(pmin(esc, maint), rep(maint, 52))
+      ),
+      data.frame(
+        time = sort(unique(c((visit_wk - 0.5) * tau, last_int))),
+        evid = 0L, cmt = "central", amt = 0
+      )
+    )
+  ) |>
+  left_join(subjects |> select(id, WT, SEXF, RACE_HISPANIC, DIS_PREDIAB, ADOLESCENT), by = "id") |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+
+params <- subjects |>
+  transmute(
+    id,
+    lcl = ui$theta[["lcl"]] + eta_cl,
+    lvc = ui$theta[["lvc"]] + eta_vc
+  )
+
+subjects |>
+  group_by(treatment) |>
+  summarise(
+    n = n(), WT_mean = mean(WT), WT_sd = sd(WT), female_pct = 100 * mean(SEXF),
+    hispanic_pct = 100 * mean(RACE_HISPANIC), prediab_pct = 100 * mean(DIS_PREDIAB),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 1, caption = "Virtual cohort summaries.")
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod_typ, events,
+  params = params, omega = NA, keep = "treatment", returnType = "data.frame"
+)
+
+# The per-subject theta shifts reached the solve: realised CL/F equals the
+# covariate model applied to each subject's drawn eta.
+cl_check <- sim |>
+  distinct(id, cl) |>
+  left_join(subjects, by = "id") |>
+  mutate(cl_expected = 0.0415 * exp(eta_cl) * (WT / 100)^0.885 *
+    1.08^(1 - SEXF) * 1.05^RACE_HISPANIC * 1.03^DIS_PREDIAB)
+stopifnot(max(abs(cl_check$cl / cl_check$cl_expected - 1)) < 1e-8)
+
+# Residual error for the figure overlays, drawn in base R with the
+# study-specific proportional SD (Table S3).
+sim <- sim |>
+  select(-any_of("ADOLESCENT")) |>
+  left_join(subjects |> select(id, ADOLESCENT), by = "id") |>
+  mutate(
+    propSd = ifelse(ADOLESCENT == 1, 0.311, 0.266),
+    Cc_obs = Cc * (1 + propSd * rnorm(n()))
+  )
+```
+
+# Replicate published figures
+
+## Figure 1A -- concentrations over 68 weeks
+
+```{r figure-1a}
+# Approximate medians read by the maintainers from Figure 1A (log axis).
+fig1a <- tibble::tribble(
+  ~study, ~week, ~conc,
+  "STEP 1", 2, 5.0, "STEP 1", 4, 6.5, "STEP 1", 8, 12, "STEP 1", 12, 26,
+  "STEP 1", 16, 38, "STEP 1", 28, 70, "STEP 1", 52, 72, "STEP 1", 68, 73,
+  "STEP TEENS", 8, 11.5, "STEP TEENS", 16, 40, "STEP TEENS", 28, 63,
+  "STEP TEENS", 36, 60, "STEP TEENS", 52, 61, "STEP TEENS", 68, 58
+)
+
+sim |>
+  filter(treatment != "STEP TEENS 1.7 mg", time %in% ((visit_wk - 0.5) * tau)) |>
+  mutate(study = sub(" 2.4 mg", "", treatment), week = round(time / tau)) |>
+  group_by(study, week) |>
+  summarise(conc = median(Cc), .groups = "drop") |>
+  ggplot(aes(week, conc, colour = study)) +
+  geom_line() +
+  geom_point(data = fig1a, shape = 1, size = 2.5) +
+  scale_y_log10() +
+  labs(
+    x = "Weeks since randomization", y = "Semaglutide (nmol/L)", colour = NULL,
+    caption = paste(
+      "Lines: simulated median, mid-interval. Open circles: Figure 1A medians",
+      "(approximate). Replicates Figure 1A of Strathe 2026."
+    )
+  )
+```
+
+Figure 1A's sampling times within the dosing interval are not reported; the
+simulated line uses the mid-interval concentration. Observed STEP TEENS
+concentrations sit below STEP 1 from week 28 because some adolescents stayed on
+a lower maximum tolerated dose, which the simulation (everyone escalated to
+2.4 mg) does not include.
+
+## Figure 1D -- steady-state profiles at 1.7 and 2.4 mg
+
+```{r figure-1d}
+# Medians and 5th/95th percentiles read by the maintainers from Figure 1D.
+fig1d <- tibble::tribble(
+  ~treatment, ~tad, ~p05, ~p50, ~p95,
+  "STEP TEENS 1.7 mg", 0, 17, 38, 77,
+  "STEP TEENS 1.7 mg", 40, 28, 59, 113,
+  "STEP TEENS 1.7 mg", 168, 16, 37, 76,
+  "STEP TEENS 2.4 mg", 0, 24, 53, 108,
+  "STEP TEENS 2.4 mg", 40, 40, 83, 160,
+  "STEP TEENS 2.4 mg", 168, 23, 53, 107
+)
+
+fig1d_sim <- sim |>
+  filter(grepl("TEENS", treatment), time >= 67 * tau) |>
+  mutate(tad = time - 67 * tau) |>
+  group_by(treatment, tad) |>
+  summarise(
+    p05 = quantile(Cc_obs, 0.05), p50 = median(Cc_obs), p95 = quantile(Cc_obs, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(fig1d_sim, aes(tad)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2) +
+  geom_line(aes(y = p50)) +
+  geom_point(data = pivot_longer(fig1d, p05:p95), aes(y = value), shape = 1, size = 2.5) +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time since latest dose (h)", y = "Semaglutide (nmol/L)",
+    caption = paste(
+      "Lines/ribbon: simulated median and 5th-95th percentiles with residual",
+      "error. Circles: Figure 1D (approximate). Replicates Figure 1D of Strathe 2026."
+    )
+  )
+
+peak_cmp <- fig1d_sim |>
+  group_by(treatment) |>
+  slice_max(p50, n = 1, with_ties = FALSE) |>
+  left_join(fig1d |> filter(tad == 40) |> select(treatment, p50_paper = p50), by = "treatment")
+knitr::kable(peak_cmp |> select(treatment, tad, p50, p50_paper),
+  digits = 1, caption = "Median steady-state peak: simulated versus Figure 1D."
+)
+# Centre of the distribution, against a figure read to about +/-5 nmol/L.
+stopifnot(all(abs(peak_cmp$p50 / peak_cmp$p50_paper - 1) < 0.20))
+```
+
+## Figure 1C -- average concentration versus body weight
+
+```{r figure-1c}
+cavg <- sim |>
+  filter(time >= 67 * tau) |>
+  group_by(id, treatment) |>
+  summarise(
+    cav = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2) / tau,
+    .groups = "drop"
+  ) |>
+  left_join(subjects |> select(id, WT), by = "id")
+
+cavg |>
+  filter(treatment != "STEP TEENS 1.7 mg") |>
+  ggplot(aes(WT, cav, colour = treatment)) +
+  geom_point(alpha = 0.5) +
+  labs(
+    x = "Baseline body weight (kg)", y = expression(C[avg] ~ "(nmol/L)"), colour = NULL,
+    caption = "Simulated steady-state Cavg at 2.4 mg. Replicates Figure 1C of Strathe 2026."
+  )
+
+# Body weight drives exposure with exponent -0.885 (Table S3); the cohort's
+# log-log slope recovers it within sampling error (SE about 0.03 here).
+slope <- unname(coef(lm(log(cav) ~ log(WT), data = filter(cavg, treatment != "STEP TEENS 1.7 mg")))[2])
+slope
+stopifnot(abs(slope + 0.885) < 0.15)
+```
+
+# PKNCA validation
+
+NCA over the week 67-68 dosing interval (steady state), per arm.
+
+```{r pknca}
+conc_df <- sim |>
+  filter(!is.na(Cc), time >= 67 * tau) |>
+  select(id, time, Cc, treatment)
+
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 67 * tau, end = 68 * tau,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, cav = TRUE, ctrough = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tbl <- as.data.frame(nca_res$result)
+nca_tbl |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "cav")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(
+    geomean = exp(mean(log(PPORRES))), median = median(PPORRES),
+    p05 = quantile(PPORRES, 0.05), p95 = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 1, caption = "Steady-state NCA (week 67-68) by arm.")
+```
+
+## Comparison against published values
+
+The paper reports geometric-mean average steady-state concentrations of
+74.0 nmol/L at 2.4 mg and 52.4 nmol/L at 1.7 mg in STEP TEENS (Results, 'PK
+Simulation and Extrapolation Analyses'; Figure 1B), and a time to Cmax of
+roughly 24-72 h after dose.
+
+```{r nca-compare}
+sim_gm <- nca_tbl |>
+  filter(PPTESTCD == "cav", grepl("TEENS", treatment)) |>
+  group_by(treatment) |>
+  summarise(cav = exp(mean(log(PPORRES))), .groups = "drop")
+
+published <- tibble::tribble(
+  ~treatment, ~cav,
+  "STEP TEENS 1.7 mg", 52.4,
+  "STEP TEENS 2.4 mg", 74.0
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_gm,
+  reference = published,
+  by = "treatment",
+  units = c(cav = "nmol/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp,
+  caption = "Geometric-mean steady-state Cavg: simulated versus published. * differs by >20%."
+)
+
+gm <- setNames(sim_gm$cav, sim_gm$treatment)
+# Centre of the cohort against the published geometric means.
+stopifnot(abs(gm[["STEP TEENS 2.4 mg"]] / 74.0 - 1) < 0.15)
+stopifnot(abs(gm[["STEP TEENS 1.7 mg"]] / 52.4 - 1) < 0.15)
+# Dose proportionality: same subjects, same parameters, linear model.
+stopifnot(abs(gm[["STEP TEENS 1.7 mg"]] / gm[["STEP TEENS 2.4 mg"]] - 1.7 / 2.4) < 1e-3)
+
+tmax_med <- nca_tbl |>
+  filter(PPTESTCD == "tmax") |>
+  group_by(treatment) |>
+  # PKNCA reports tmax relative to the interval start, i.e. time after dose.
+  summarise(tmax = median(PPORRES), .groups = "drop")
+tmax_med
+stopifnot(all(tmax_med$tmax >= 24 & tmax_med$tmax <= 72))
+```
+
+The simulated geometric means are about 3-4% above the published values. The
+published values are empirical-Bayes predictions for the 124 STEP TEENS
+participants on semaglutide with PK data; the virtual cohort draws body
+weight, sex, ethnicity and glycaemic status from the Table S2 summaries
+instead, so a difference of this size is expected.
+
+The simulated median steady-state peak in the Figure 1D replication is about
+11% above the value read from Figure 1D. The paper's own two summaries differ
+in the same direction: the Figure 1D median profile at 2.4 mg averages roughly
+70 nmol/L over the interval, below the 74.0 nmol/L geometric-mean Cavg of
+Figure 1B. The Figure 1D simulation settings beyond "STEP TEENS population as
+reference" are not reported, so this check is held to the centre of the
+distribution with a 20% tolerance.
+
+# Assumptions and deviations
+
+* **Layers held back.** The BMI and body-weight exposure-response models
+  (Tables S4 and S5) and the gastrointestinal adverse-event model (Figure 5)
+  are not packaged. Tables S4/S5 print the parameter estimates (KOUT, EMAXI,
+  KOUTP, PLBMAX, TFAC, EMAXS, EC50, NEWSS, covariate effects, the five
+  `*_TEENS` adolescent effects, IIV and additive error), but neither the
+  article nor its supplement prints the model equations, the covariate
+  centring values (age, BMI, HbA1c), the functional form of each covariate
+  effect, or the exposure driver; those come from the adult model of Strathe
+  et al. 2023 (Diabetes Obes Metab 25:3171-3180, doi:10.1111/dom.15211), which
+  the paper modifies. Figure 5 prints neither equations nor estimates. These
+  layers will be added from Strathe 2023 rather than guessed.
+* **Reference body weight 100 kg** (not printed in Table S3), pinned by the
+  paper's printed relative exposures: (147/100)^-0.885 = 0.711 versus 0.71 and
+  (76/100)^-0.885 = 1.275 versus 1.28, while 85 kg would give 0.616 and 1.104.
+  The same reference applies to V/F.
+* **Sex reference.** Table S3 labels CL.sex = 1.08 only as "Sex factor on
+  CL/F". Female is taken as the reference (1.08 applies to males), following
+  the "Sex (male) factor" labels of Tables S4/S5 and the sibling semaglutide
+  and liraglutide models from the same sponsor.
+* **Covariates mentioned but not estimated.** The Supplement Methods say the
+  covariate information on CL/F included age and race as well; Table S3 prints
+  no age or race estimate, so neither is in the model. The paper's adolescent
+  age-group relative exposures (0.89 for 12 to <15 years and 0.96 for 15 to
+  <18 years, versus the reference adult) are not reproduced by Table S3 alone
+  and are not used as a validation target.
+* **Glycaemic status.** Only a prediabetes factor is printed. The virtual
+  cohorts classify prediabetes by the ADA HbA1c criterion (5.7-6.4%) on HbA1c
+  drawn from the Table S2 mean and SD (giving about 30% prediabetes in STEP
+  TEENS); subjects drawn with HbA1c >= 6.5% get the normoglycaemic reference,
+  as Table S3 has no type 2 diabetes factor.
+* **Residual error.** The two study-specific proportional errors are selected
+  by `ADOLESCENT` (1 = STEP TEENS, 0 = STEP 1), which coincides exactly with
+  the study in this data set.
+* **Molecular weight.** Doses are in mg and concentrations in nmol/L; the
+  conversion uses the semaglutide molecular weight of 4113.6 g/mol, which the
+  paper does not print.
+* **Virtual cohort.** Body weight and HbA1c are normal within the Table S2
+  ranges; sex and ethnicity proportions follow Table S2. Everyone escalates to
+  the planned maintenance dose (no maximum-tolerated-dose arm) and adheres
+  fully.
+* **Figure values** in the overlays were read by eye by the maintainers from
+  Figures 1A and 1D and are approximate.
+* **Errata.** No correction notice was found on EuropePMC as of 2026-12-24.

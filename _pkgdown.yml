@@ -9336,6 +9336,8 @@ navbar:
         href: articles/CarlssonPetri_2018_semaglutide.html
       - text: "Semaglutide (Overgaard 2019)"
         href: articles/Overgaard_2019_semaglutide.html
+      - text: "Semaglutide (Strathe 2026)"
+        href: articles/Strathe_2026_semaglutide.html
       - text: "Sembragiline frontalcortex ad (Sturm 2017)"
         href: articles/Sturm_2017_sembragiline.html
       - text: "Sembragiline frontalcortex ec (Sturm 2017)"
@@ -14400,6 +14402,7 @@ articles:
   - articles/Stott_2018_fluconazole
   - articles/Stott_2022_amphotericinB_liposomal
   - articles/Stott_2023_flucytosine
+  - articles/Strathe_2026_semaglutide
   - articles/Straube_2025_TMDD_high_vs_low_affinity
   - articles/Stricker_2013_aminocaproicAcid
   - articles/Stricker_2015_aminocaproic_acid
