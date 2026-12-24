@@ -3410,12 +3410,12 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Hansson_2013_sunitinib_hfs.R`, `Schmulenson_2020_capecitabine_hfs.R` (patient-reported CTCAE-based grade 0-3 under capecitabine as an ordinal rxode2 endpoint, `hfs_grade ~ c(p_hfs0, p_hfs1, p_hfs2)`: category 1 = grade 0 through 4 = grade 3, likelihood the minimal-CTMM state probability `s_hfs<k>` of the observed grade).
 - **Notes:** Sibling endpoint to `fatigue_grade` (Hansson 2013c sunitinib), which shares the same Markov + proportional-odds structure. Hansson 2013 outputs the expected grade as a continuous value; Schmulenson 2020 outputs the observed grade as a categorical endpoint.
 
-### muscle_spasm_grade (**canonical muscle-spasm grade ordinal output**)
+### anemia_grade (**canonical DAIDS ordinal anemia grade**)
 - **Type:** compartment
-- **Role:** Muscle-spasm adverse-event grade (NCI CTCAE) as an ordinal rxode2 endpoint, `muscle_spasm_grade ~ c(p0, p1)`: rxode2 categories 1, 2 and 3 are grade 0 (none), grade 1 and pooled grade 2/3.
-- **Source aliases:** `DV` (0 / 1 / 2 / 3, with 2 and 3 sharing one probability) -- Lu 2020 Model S1.
-- **Example models:** `Lu_2020_vismodegib_spasm_po.R` (proportional odds with an effect compartment), `Lu_2020_vismodegib_spasm_dtmm.R` (discrete-time Markov, conditioned on `PREV_AE_SCORE`), `Lu_2020_vismodegib_spasm_ctmm.R` (continuous-time Markov over `s_muscle_spasm_g0` / `s_muscle_spasm_g1` / `s_muscle_spasm_g23`).
-- **Notes:** Sibling endpoint of `hfs_grade` and `fatigue_grade`. A model that pools a different set of grades documents the category mapping in its own file; a probability of a landmark threshold (for example any grade at week 12) is a `prob_<endpoint>` output, not this name.
+- **Role:** Division of AIDS (DAIDS) ordinal anemia severity grade (0 = none, 1 = mild, 2 = moderate, 3 = severe, 4 = potentially life-threatening) PD output in a proportional-odds (cumulative-logit) ordered-categorical model, encoded via rxode2 ordinal syntax `anemia_grade ~ c(p0, p1, p2, p3)` where simulated category `k` in 1-5 corresponds to grade `k - 1` in 0-4.
+- **Source aliases:** none.
+- **Example models:** `Brooks_2024_linezolid_anemia.R` (founding example; 5-level proportional-odds ordinal logistic regression of DAIDS anemia grade in children with rifampicin-resistant tuberculosis on baseline hemoglobin `HGB_BL` and total plasma steady-state daily linezolid AUC0-24 `AUC_LINEZOLID_TOTAL`).
+- **Notes:** Joins the registered `<event>_grade` ordinal outputs (`fatigue_grade`, `hfs_grade`). Distinct from the registered binary probability outputs `prob_anemia` (laboratory CTCAE grade >= 3 anemia), `prob_anemia_ae` (ungraded investigator-reported anemia adverse-event term), and `prob_anemia_anygrade` (any-grade anemia), and from continuous hemoglobin concentration ODE states (`hb_state`, `hb`).
 
 ### dbp (**canonical diastolic blood pressure PD state**)
 - **Type:** compartment
