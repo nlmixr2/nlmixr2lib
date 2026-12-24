@@ -2252,10 +2252,14 @@ navbar:
         href: articles/Majid_2016_perampanel_concomitant_aeds.html
       - text: "Clonazepam pediatric (Yukawa 2002)"
         href: articles/Yukawa_2002_clonazepam_pediatric.html
+      - text: "Clonidine (Bardol 2025)"
+        href: articles/Bardol_2025_clonidine_midazolam_sedation.html
       - text: "Clonidine (Cloesmeijer 2020)"
         href: articles/Cloesmeijer_2020_clonidine.html
       - text: "Clonidine (Kleiber 2017)"
         href: articles/Kleiber_2017_clonidine.html
+      - text: "Clonidine midazolam comfortb (Bardol 2025)"
+        href: articles/Bardol_2025_clonidine_midazolam_sedation.html
       - text: "Clopidogrel (Danielak 2017)"
         href: articles/Danielak_2017_clopidogrel.html
       - text: "Clopidogrel (Jung 2024)"
@@ -6528,6 +6532,8 @@ navbar:
         href: articles/Beredaki_2024_micafungin.html
       - text: "Micafungin serum inoc1e4 (Beredaki 2024)"
         href: articles/Beredaki_2024_micafungin.html
+      - text: "Midazolam (Bardol 2025)"
+        href: articles/Bardol_2025_clonidine_midazolam_sedation.html
       - text: "Midazolam (Brill 2014)"
         href: articles/Brill_2014_midazolam.html
       - text: "Midazolam (Brill 2015)"
@@ -11712,6 +11718,7 @@ articles:
   - articles/Barau_2012_mycophenolic_acid
   - articles/Barbolosi_2017_radioiodine
   - articles/Bardhi_2026_ampicillin_foal
+  - articles/Bardol_2025_clonidine_midazolam_sedation
   - articles/Barnett_2018_coproporphyrin_I
   - articles/Barnett_2018_rifampicin
   - articles/Barnett_2018_rosuvastatin

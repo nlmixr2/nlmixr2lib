@@ -2706,6 +2706,13 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Example models:** `Vellinga_2025_remimazolam_moaas.R` (founding example; five cumulative logits with a remimazolam sigmoid Emax term, CNS 7054 competitive antagonism and a multiplicative remifentanil term, driven by arterial plasma concentrations).
 - **Notes:** Lower-case to match the `prob_moaas<k>` / `prob_moaas_le<k>` probability outputs it is observed through. **The rxode2 ordinal category index is the score plus one**: the `k`-th listed probability is category `k`, so category 1 is MOAA/S 0 (`prob_moaas0`) and the unlisted sixth category, MOAA/S 5, carries one minus the sum of the five listed probabilities. A dataset that codes the score itself (0-5) must add 1 before fitting. Holds an ordinal category, not a concentration; the per-category probabilities live in `prob_moaas<k>` (see the `prob_moaas0 ... prob_moaas5` entry), not here. Distinct from the continuous processed-EEG index `BIS`.
 
+### comfortb (**canonical continuous COMFORT-Behavior sedation-score output**)
+- **Type:** compartment
+- **Role:** The COMFORT-Behavior (COMFORT-B) sedation score treated as a continuous PD output on its 6-30/31 scale, modelled directly (an inhibitory sigmoid Emax drug effect subtracted from a baseline) with a proportional residual error: `comfortb ~ prop(propSd_comfortb)`. Lower scores mean deeper sedation.
+- **Source aliases:** `DV` / `IPRED` -- Bardol 2025 Supplement S7 NONMEM `$ERROR` (`IPRED = PNSP - CEF`, etc.).
+- **Example models:** `Bardol_2025_clonidine_midazolam_comfortb.R` (founding example; a joint clonidine + midazolam PKPD model where the clonidine arm observes `comfortb` and the midazolam arm `comfortb_midazolam` via the registered `midazolam` sibling-drug suffix, each with its own proportional residual error).
+- **Notes:** The continuous-score counterpart of the binary `oversedation` endpoint (COMFORT-B below 11): where `oversedation` dichotomises the same instrument for a logistic model, `comfortb` keeps the raw score and models it directly. Follows the instrument-named sedation-output precedent of `moaas` (MOAA/S ordinal score) and `BIS` (processed-EEG index). Distinct from the generic pain-score output `score` (Plan 2012, Thiel 2018, Zhao 2025b), which is a pain rather than a sedation scale, and from the covariate `COMFORTB_BL` (a baseline score supplied as a model input). The definition is instrument-specific: a different sedation scale is a different output. A multi-drug model suffixes the co-administered drug's arm (`comfortb_midazolam`) and its residual (`propSd_comfortb`, `propSd_comfortb_midazolam`).
+
 ### sbm (**canonical daily spontaneous-bowel-movement count ordinal observation**)
 - **Type:** compartment
 - **Role:** The number of spontaneous bowel movements (SBMs; bowel movements without rescue laxative use in the previous 24 h) recorded in a patient's daily diary, truncated at a paper-specific maximum and modelled as an ordered-categorical endpoint `sbm ~ c(p0, ..., p<K-1>)`. rxode2 numbers the categories from 1, so simulated category k is an SBM count of k - 1 and the unlisted last category is the truncation level ("K or more").
@@ -9584,6 +9591,14 @@ Antibiotic combination-PK drug suffixes (linezolid, vancomycin, meropenem long f
 - **Role:** Propofol (2,6-diisopropylphenol), the active sedative-hypnotic metabolite liberated from the water-soluble prodrug fospropofol (GPI 15715, AQUAVAN) via systemic alkaline-phosphatase hydrolysis. Used as the metabolite suffix on `central_ppf` / `peripheral1_ppf` compartments and `Cc_ppf` observation in joint parent-prodrug + active-drug popPK models.
 - **Source aliases:** `PR` (Gibiansky 2005 poster table headings: Vc_PR, K10_PR, K12_PR, K21_PR, K_GPI-PR).
 - **Example models:** `Gibiansky_2005_fospropofol.R`.
+- **Notes:** Scoped specifically to propofol *as the active species of the fospropofol prodrug*. For propofol administered as a co-medication in its own right in a multi-drug model, use the full-INN sibling-drug suffix `propofol` (see below), following the `midazolam` / `remifentanil` precedent.
+
+### propofol (**canonical propofol sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Propofol (2,6-diisopropylphenol) as a co-administered, non-parent drug carried in another drug's model, typically a kinetic-pharmacodynamic (K-PD) effect: its K-PD dosing compartment (`depot_kpd_propofol`) and its parameters (`lkel_propofol`, `emax_propofol`, `lec50_propofol`, `ec50_propofol`). Standalone propofol models keep the bare canonical names.
+- **Source aliases:** none.
+- **Example models:** `Bardol_2025_clonidine_midazolam_comfortb.R` (founding example; propofol given as bridging sedation enters the midazolam arm of the joint COMFORT-B model as a K-PD Emax effect `EMAXP * A / (EC50P + A)` with KDE, EMAXP and EC50P fixed to published values).
+- **Notes:** Spelled out as the full INN, following the `midazolam` / `remifentanil` precedent, to stay unambiguous. Deliberately distinct from the `ppf` suffix, which is reserved for propofol liberated from the fospropofol prodrug (`Gibiansky_2005_fospropofol.R`): the two name the same molecule in different roles, so a reader of the metabolite register can tell a prodrug-derived active species from a co-administered drug. When a future standalone or parent propofol model is added, propofol becomes the bare canonical `central` / `Cc`, exactly as the sibling-suffix convention provides.
 
 ### ceftaroline (**canonical ceftaroline active-metabolite suffix**)
 - **Type:** metabolite-suffix
