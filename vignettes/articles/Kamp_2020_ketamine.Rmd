@@ -1,0 +1,415 @@
+---
+title: "Ketamine and metabolites norketamine, DHNK and HNK (Kamp 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ketamine and metabolites norketamine, DHNK and HNK (Kamp 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kamp_2020_ketamine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kamp_2020_ketamine"))$description`
+* Article: <https://doi.org/10.1016/j.bja.2020.06.067> (open access, CC BY 4.0).
+
+Kamp 2020 developed a joint population pharmacokinetic model of ketamine and its
+metabolites norketamine, dehydronorketamine (DHNK) and hydroxynorketamine (HNK)
+after intravenous racemic ketamine and S-ketamine (esketamine) in healthy
+volunteers. The analysis is a secondary pharmacokinetic analysis of a trial of
+sodium nitroprusside (SNP) for the psychotomimetic side-effects of ketamine.
+
+# Population
+
+Twenty healthy volunteers (all male; age 23 +/- 2 years, range 19-28; weight
+83 +/- 9 kg, range 60-98; BMI 24.0 +/- 2.1 kg/m^2; Kamp 2020 Results) took part
+in a double-blind randomised four-way crossover study at Leiden University
+Medical Center. On two visits they received escalating intravenous RS-ketamine
+(0.28, 0.57 and 1.14 mg/kg/h over successive hours) and on two visits escalating
+S-ketamine (0.14, 0.28 and 0.57 mg/kg/h); each pairing was given once with
+intravenous sodium nitroprusside 0.5 ug/kg/min and once with placebo. Arterial
+ketamine, norketamine, DHNK and HNK were measured for 5 h after the start of the
+infusion. Ketamine, norketamine and DHNK were assayed enantioselectively; HNK
+was measured only as the total of its S- and R-concentrations.
+
+The same information is available programmatically via
+`readModelDb("Kamp_2020_ketamine")()$population`.
+
+# Model structure
+
+Kamp 2020 Figure 2 shows the final model. The two enantiomer chains are resolved
+explicitly here (20 ODE states):
+
+* **Ketamine** (each enantiomer) is a two-compartment model (V1, V2, CL, Q). Its
+  elimination feeds, in full, a two-compartment metabolic delay chain (mean
+  transit time MTT) forming norketamine.
+* **Norketamine** (each enantiomer) is a two-compartment model (V2, CL, Q); its
+  central volume equals the ketamine central volume. Its elimination splits by a
+  fixed 30%:70% ratio into DHNK and HNK formation.
+* **DHNK** (each enantiomer) is formed through one metabolic delay compartment
+  (MTT) and is a one-compartment model (CL); its central volume equals the
+  ketamine central volume.
+* **HNK** has no metabolic delay compartment and is a two-compartment model
+  (V2, CL, Q), central volume equal to the ketamine central volume. Because only
+  total HNK was assayed, the S- and R-HNK sub-chains carry identical disposition
+  parameters and the observed output is their sum, `Cc_hnk = Cc_shnk + Cc_rhnk`.
+  The split is kept so the enantiomer-resolved HNK of Figure 4k-l can be
+  simulated.
+
+The R-enantiomer elimination clearances are 11.5-49.3% lower than the S; sodium
+nitroprusside raises ketamine CL (9.2%) and Q (21.6%); the racemic formulation
+raises DHNK MTT (20%) and HNK Q (114%). Clearances scale with `(WT/70)^0.75` and
+volumes with `WT/70`.
+
+**Dosing.** All states are carried in mg S-ketamine equivalents so that
+metabolite formation conserves moles; a concentration in nmol/mL is `1000 *
+amount / Vc / 237.73`. Esketamine is one infusion into `central_s_enant`; racemic
+ketamine is two infusions of half the dose each, into `central_s_enant` and
+`central_r_enant`. Time is in hours.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source in
+`inst/modeldb/specificDrugs/Kamp_2020_ketamine.R`. All values are from Kamp 2020
+Table 1 unless stated otherwise.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc`, `lvp` (ketamine V1, V2) | 25.8, 115 L | Table 1 |
+| `lcl`, `lq` (ketamine CL, Q) | 106.8, 126 L/h | Table 1 |
+| `lcl_snk`, `lq_snk`, `lvp_snk` (NK CL, Q, V2) | 59.9, 196.2 L/h, 240 L | Table 1 |
+| `lmtt_snk` (NK MTT) | 26.6 min | Table 1 |
+| `lcl_sdhnk` (DHNK CL) | 185.4 L/h | Table 1 |
+| `lmtt_sdhnk` (DHNK MTT) | 36.9 min | Table 1 |
+| `lcl_shnk`, `lq_shnk`, `lvp_shnk` (HNK CL, Q, V2) | 76.2, 218.4 L/h, 216 L | Table 1 |
+| `fm_dhnk`, `fm_hnk` | 0.30, 0.70 (fixed) | Results p. 753 (30%:70% DHNK:HNK) |
+| `e_r_cl` (ketamine CL, R) | -11.5% | Table 1 |
+| `e_r_cl_snk`, `e_r_q_snk` (NK CL, Q, R) | -26.9%, -22.1% | Table 1 |
+| `e_r_cl_sdhnk`, `e_r_mtt_sdhnk` (DHNK CL, MTT, R) | -49.3%, -16.1% | Table 1 |
+| `e_snp_cl`, `e_snp_q` (ketamine CL, Q, SNP) | +9.2%, +21.6% | Table 1 |
+| `e_racemic_mtt_sdhnk` (DHNK MTT, racemic) | +20% | Table 1 |
+| `e_racemic_q_hnk` (HNK Q, racemic) | +114% | Table 1 |
+| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Methods "Model development" |
+| IIV (CV%) ketamine V1/V2/CL/Q | 20.2/17.6/10.7/20.5% | Table 1 |
+| IIV (CV%) NK V2/Q, DHNK CL/MTT, HNK CL/Q | 25.2/19.7, 44.1/36.9, 86/64.4% | Table 1 |
+| IOV (CV%) ketamine V1/CL, NK V2/Q, DHNK CL, HNK CL/Q | 20/10.3, 36/24.2, 21.2, 62.4/34.6% | Table 1 |
+| Residual (SD) ketamine prop/add | 0.108 / 38.9 nmol/L | Table 1 |
+| Residual (SD) NK prop | 0.12 | Table 1 |
+| Residual (SD) DHNK prop/add | 0.141 / 1.82 nmol/L | Table 1 |
+| Residual (SD) HNK prop/add | 0.249 / 5.88 nmol/L | Table 1 |
+| Exponential random effects, `theta_i = theta * exp(eta_i + eta_iov)` | n/a | Methods "Statistical analysis" |
+| Ketamine fully transformed to NK; `V1(NK/DHNK/HNK) = V1(ketamine)` | n/a | Methods; Table 1 caption |
+| Metabolic chains with rate `(N+1)/MTT` | n/a | see "Structural readings" below |
+
+**Structural readings.** Two model details are not printed as equations and were
+resolved by reproducing the published figures:
+
+* **IIV/IOV scale.** Table 1 reports inter-individual and inter-occasion
+  variability as a percentage. It is read here as a coefficient of variation and
+  converted to a log-normal variance, `omega^2 = log(1 + CV^2)`. The additive
+  residual errors are reported in nmol/L and are divided by 1000 to the model's
+  nmol/mL. The proportional residual errors are read as SDs (consistent with the
+  additive terms carrying concentration units).
+* **Metabolic transit rate.** The paper gives a mean transit time for each
+  metabolic delay chain but not the rate constant. The Savic transit-chain rate
+  `ktr = (N+1)/MTT` (so `3/MTT` for the two-compartment norketamine chain and
+  `2/MTT` for the one-compartment DHNK chain) reproduces the Figure 4 and
+  Figure 5 peak times and heights; the alternative `ktr = N/MTT` lags them by
+  7-33 min and underpredicts the peaks by about 10-13%. See "Assumptions and
+  deviations".
+
+# Virtual cohort
+
+Observed data are not public. The typical-value reproductions below use a single
+70 kg subject with no random effects, which is the deterministic check that
+matches the published simulations. A small stochastic cohort (body weight normal,
+mean 83 kg SD 9 kg, truncated to 60-98 kg; 120 subjects) is used for the NCA
+summary.
+
+```{r cohort}
+set.seed(2020)
+rxode2::rxSetSeed(2020)
+
+mod <- readModelDb("Kamp_2020_ketamine")
+
+# Escalating infusion schemes (mg/kg/h over 0-1, 1-2, 2-3 h).
+rate_es <- c(0.14, 0.28, 0.57)
+rate_rs <- c(0.28, 0.57, 1.14)
+
+# Observation grid: dense for typical profiles plus the study sampling times.
+t_study <- c(0, 2, 6, 30, 59, 62, 66, 100, 119, 122, 126, 150, 179, 182, 186,
+  195, 210, 300) / 60
+t_obs <- sort(unique(c(t_study, seq(0, 5, by = 0.05))))
+
+# Build one subject's escalating-infusion event table (racemic or S-ketamine,
+# placebo or SNP). Racemic doses half the mg into each enantiomer central.
+esc_events <- function(id, wt, racemic, snp, occ) {
+  r <- if (racemic) rate_rs else rate_es
+  seg <- tibble(time = c(0, 1, 2), rate_kgh = r)
+  if (racemic) {
+    doses <- bind_rows(
+      seg |> mutate(cmt = "central_s_enant", rate = rate_kgh * wt / 2),
+      seg |> mutate(cmt = "central_r_enant", rate = rate_kgh * wt / 2)
+    )
+  } else {
+    doses <- seg |> mutate(cmt = "central_s_enant", rate = rate_kgh * wt)
+  }
+  doses <- doses |>
+    mutate(id = id, amt = rate * 1, evid = 1L, dvid = NA_integer_) |>
+    select(id, time, amt, rate, cmt, evid, dvid)
+  obs <- tibble(
+    id = id, time = t_obs, amt = 0, rate = 0,
+    cmt = NA_character_, evid = 0L, dvid = 1L
+  )
+  bind_rows(doses, obs) |>
+    mutate(
+      WT = wt, OCC = occ,
+      CONMED_NITROPRUSSIDE = as.integer(snp),
+      FORM_KETAMINE_RACEMIC = as.integer(racemic)
+    ) |>
+    arrange(id, time, desc(evid))
+}
+```
+
+# Replicate Figure 4: escalating-infusion simulations (typical subject)
+
+The paper simulates a typical 70 kg subject receiving the escalating infusions,
+with placebo or SNP, for S-ketamine after esketamine and for the S- and
+R-enantiomers after racemic ketamine (Figure 4). These are typical-value
+profiles (no random effects).
+
+```{r fig4}
+mod_typ <- rxode2::zeroRe(mod)
+
+typ <- function(racemic, snp, occ) {
+  rxode2::rxSolve(
+    mod_typ, events = esc_events(1L, 70, racemic, snp, occ), params = NULL
+  ) |>
+    as.data.frame()
+}
+
+es_pl <- typ(FALSE, FALSE, 3L) # esketamine, placebo (OCC 3)
+es_snp <- typ(FALSE, TRUE, 4L) # esketamine, SNP (OCC 4)
+rs_pl <- typ(TRUE, FALSE, 1L) # racemic, placebo (OCC 1)
+rs_snp <- typ(TRUE, TRUE, 2L) # racemic, SNP (OCC 2)
+
+peak <- function(df, v) c(cmax = max(df[[v]]), tmax_min = 60 * df$time[which.max(df[[v]])])
+```
+
+The simulated peaks are compared with values digitised from Figure 4/5 by the
+maintainers. The model reproduces them closely.
+
+```{r fig4-check}
+chk <- tibble::tribble(
+  ~analyte, ~scenario, ~sim_cmax, ~sim_tmax_min, ~fig_cmax, ~fig_tmax_min,
+  "S-norketamine", "esketamine", peak(es_pl, "Cc_snk")[["cmax"]], peak(es_pl, "Cc_snk")[["tmax_min"]], 0.747, 190,
+  "S-DHNK", "esketamine", peak(es_pl, "Cc_sdhnk")[["cmax"]], peak(es_pl, "Cc_sdhnk")[["tmax_min"]], 0.0617, 226,
+  "R-DHNK", "racemic", peak(rs_pl, "Cc_rdhnk")[["cmax"]], peak(rs_pl, "Cc_rdhnk")[["tmax_min"]], 0.1020, 225
+) |>
+  mutate(pct_diff = 100 * (sim_cmax - fig_cmax) / fig_cmax)
+knitr::kable(chk, digits = c(0, 0, 4, 0, 4, 0, 1))
+
+# Structural check: a mis-transcribed clearance, dose or MTT would move these
+# peaks by tens of percent. The digitised targets carry a few percent of
+# digitisation error, so allow a 15% envelope.
+stopifnot(all(abs(chk$pct_diff) < 15))
+
+# SNP raises ketamine clearance, so the S-ketamine peak falls slightly under SNP
+# (Kamp 2020 Results: "small (<10%) reductions in peak").
+drop_snp <- 100 * (max(es_snp$Cc_s_enant) - max(es_pl$Cc_s_enant)) / max(es_pl$Cc_s_enant)
+stopifnot(drop_snp < 0, drop_snp > -10)
+
+# R-ketamine peak exceeds S-ketamine after racemic (lower R clearance).
+stopifnot(max(rs_pl$Cc_r_enant) > max(rs_pl$Cc_s_enant))
+```
+
+```{r fig4-plot, fig.width = 7, fig.height = 4}
+long <- bind_rows(
+  es_pl |> mutate(scenario = "esketamine"),
+  rs_pl |> mutate(scenario = "racemic")
+) |>
+  select(time, scenario, Cc_s_enant, Cc_r_enant, Cc_snk, Cc_rnk, Cc_sdhnk, Cc_rdhnk, Cc_hnk) |>
+  pivot_longer(-c(time, scenario), names_to = "analyte", values_to = "conc")
+
+ggplot(long, aes(time, conc, colour = analyte)) +
+  geom_line() +
+  facet_wrap(~scenario) +
+  labs(x = "Time (h)", y = "Concentration (nmol/mL)", colour = NULL) +
+  theme_bw()
+```
+
+# Replicate Figure 5: clinical scenario (0.5 mg/kg over 40 min)
+
+Figure 5 simulates a single 0.5 mg/kg dose infused over 40 min in a 70 kg
+subject, for esketamine and racemic ketamine.
+
+```{r fig5}
+clin_events <- function(racemic, occ) {
+  dur <- 40 / 60 # 40 min in hours
+  dose_mg <- 0.5 * 70 # mg
+  if (racemic) {
+    doses <- tibble(
+      id = 1L, time = 0,
+      amt = dose_mg / 2, rate = (dose_mg / 2) / dur,
+      cmt = c("central_s_enant", "central_r_enant"),
+      evid = 1L, dvid = NA_integer_
+    )
+  } else {
+    doses <- tibble(
+      id = 1L, time = 0, amt = dose_mg, rate = dose_mg / dur,
+      cmt = "central_s_enant", evid = 1L, dvid = NA_integer_
+    )
+  }
+  obs <- tibble(
+    id = 1L, time = sort(unique(c(seq(0, 6, by = 0.05)))),
+    amt = 0, rate = 0, cmt = NA_character_, evid = 0L, dvid = 1L
+  )
+  bind_rows(doses, obs) |>
+    mutate(
+      WT = 70, OCC = 3L,
+      CONMED_NITROPRUSSIDE = 0L,
+      FORM_KETAMINE_RACEMIC = as.integer(racemic)
+    ) |>
+    arrange(time, desc(evid))
+}
+
+clin_es <- rxode2::rxSolve(mod_typ, events = clin_events(FALSE), params = NULL) |> as.data.frame()
+
+clin_chk <- tibble::tribble(
+  ~analyte, ~sim_cmax, ~sim_tmax_min, ~fig_cmax, ~fig_tmax_min,
+  "S-ketamine", max(clin_es$Cc_s_enant), 60 * clin_es$time[which.max(clin_es$Cc_s_enant)], 1.144, 40,
+  "S-norketamine", max(clin_es$Cc_snk), 60 * clin_es$time[which.max(clin_es$Cc_snk)], 0.453, 57
+) |>
+  mutate(pct_diff = 100 * (sim_cmax - fig_cmax) / fig_cmax)
+knitr::kable(clin_chk, digits = c(0, 4, 0, 4, 0, 1))
+stopifnot(all(abs(clin_chk$pct_diff) < 15))
+```
+
+# Stochastic cohort and NCA
+
+A 120-subject cohort receiving the escalating esketamine infusion (placebo)
+exercises the inter-individual and inter-occasion variability. NCA is computed
+per subject with PKNCA for each assayed analyte.
+
+```{r sim-cohort}
+set.seed(2020)
+rxode2::rxSetSeed(2020)
+n <- 120
+cohort <- bind_rows(lapply(seq_len(n), function(i) {
+  wt <- min(max(rnorm(1, 83, 9), 60), 98)
+  esc_events(i, wt, racemic = FALSE, snp = FALSE, occ = 3L)
+}))
+sim <- rxode2::rxSolve(mod, events = cohort, keep = c("WT")) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc_s_enant), !anyNA(sim$Cc_snk), !anyNA(sim$Cc_hnk))
+```
+
+```{r pknca}
+# Observed rows only; keep the time-zero row so AUC starts at 0.
+conc_df <- sim |>
+  filter(!is.na(Cc_s_enant)) |>
+  transmute(
+    id, time,
+    ketamine = Cc_s_enant, norketamine = Cc_snk, dhnk = Cc_sdhnk, hnk = Cc_hnk
+  ) |>
+  pivot_longer(-c(id, time), names_to = "analyte", values_to = "conc") |>
+  mutate(treatment = "esketamine")
+
+nca_one <- function(an) {
+  cd <- conc_df |> filter(analyte == an)
+  o_conc <- PKNCA::PKNCAconc(cd, conc ~ time | id / treatment)
+  intervals <- data.frame(
+    start = 0, end = 5, cmax = TRUE, tmax = TRUE, auclast = TRUE
+  )
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, intervals = intervals))
+  as.data.frame(res) |> mutate(analyte = an)
+}
+
+nca <- bind_rows(lapply(c("ketamine", "norketamine", "dhnk", "hnk"), nca_one))
+
+nca_summary <- nca |>
+  group_by(analyte, PPTESTCD) |>
+  summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median)
+nca_summary |>
+  dplyr::rename(
+    "Analyte" = analyte, "Cmax (nmol/mL)" = cmax,
+    "Tmax (h)" = tmax, "AUClast (nmol*h/mL)" = auclast
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+# Comparison against published values
+
+Kamp 2020 reports observed peak times (TMAX) in the text and in Supplementary
+Table 1 (not on disk). The simulated typical-value TMAX values agree with the
+reported pattern: ketamine peaks at the end of the 180-min infusion (text:
+TMAX 170-173 min), norketamine is delayed about 17 min relative to ketamine,
+and DHNK is delayed 80-120 min.
+
+```{r tmax-check}
+tmax_tbl <- tibble::tribble(
+  ~analyte, ~sim_tmax_min, ~reported,
+  "ketamine (S, esketamine)", 60 * es_pl$time[which.max(es_pl$Cc_s_enant)], "170-173 min (end of infusion)",
+  "norketamine (S, esketamine)", 60 * es_pl$time[which.max(es_pl$Cc_snk)], "~ +17 min vs ketamine",
+  "DHNK (S, esketamine)", 60 * es_pl$time[which.max(es_pl$Cc_sdhnk)], "+80-120 min vs ketamine"
+)
+knitr::kable(tmax_tbl, digits = c(0, 0, 0))
+
+# Ketamine peaks at the end of the 180-min infusion.
+stopifnot(abs(60 * es_pl$time[which.max(es_pl$Cc_s_enant)] - 180) < 15)
+# Norketamine peaks after ketamine.
+stopifnot(es_pl$time[which.max(es_pl$Cc_snk)] > es_pl$time[which.max(es_pl$Cc_s_enant)])
+# DHNK peaks well after norketamine.
+stopifnot(es_pl$time[which.max(es_pl$Cc_sdhnk)] > es_pl$time[which.max(es_pl$Cc_snk)])
+```
+
+# Assumptions and deviations
+
+* **Enantiomer chains resolved explicitly.** Kamp 2020 fit the S- and
+  R-enantiomers with shared structural parameters and enantiomer covariate
+  effects. The model file resolves both chains (20 ODE states) so a single solve
+  gives the enantiomer-resolved profiles (Figures 4-5) and the observed total
+  HNK, `Cc_hnk = Cc_shnk + Cc_rhnk`. There is no enantiomer covariate column; the
+  R-effects are structural multipliers in the R-chain parameters.
+* **Variability scale.** Table 1 reports IIV and IOV as percentages, read here as
+  coefficients of variation and converted to log-normal variances
+  (`omega^2 = log(1 + CV^2)`). If the source instead tabulated the random-effect
+  SDs directly, the variances would be `(CV/100)^2`; the two readings differ
+  materially only for the large HNK terms. The typical-value reproductions above
+  do not depend on this choice.
+* **Proportional residual read as an SD.** The additive residual errors carry
+  concentration units (nmol/L) and are therefore SDs; the proportional errors are
+  read as SDs on the same basis. Additive errors are divided by 1000 to the
+  model's nmol/mL. Kamp 2020 reports one residual per analyte type, applied to
+  both enantiomer outputs; the per-enantiomer residual parameters in the file
+  carry the same Table 1 value.
+* **Metabolic transit rate `(N+1)/MTT`.** The ODE for the delay chains is not
+  printed. The Savic rate `ktr = (N+1)/MTT` reproduces the published Figure 4/5
+  peak times and heights (see the checks above), whereas `ktr = N/MTT` lags and
+  underpredicts them. An author query on the exact transit-rate convention would
+  resolve the remaining ambiguity.
+* **Fixed 30%:70% DHNK:HNK split and full ketamine-to-norketamine conversion.**
+  Both are structural-identifiability assumptions stated by Kamp 2020 (the
+  separate fractions and the norketamine central volume are not identifiable from
+  metabolite-only data); they are encoded with `fixed()`.
+* **Inter-occasion variability as four occasion slots.** The four study visits
+  are modelled as four occasion slots selected by the `OCC` column, occasions
+  2-4 sharing occasion 1's variance. Set `OCC` to 1-4 per visit; a value outside
+  that range switches IOV off.
+* **Supplement and erratum.** Supplementary Table 1 (observed Cmax/Tmax) and the
+  CONSORT, goodness-of-fit and VPC figures were not on disk, so the comparison
+  above uses the values digitised from the main-text figures by the maintainers
+  and the TMAX statements in the Results text. PubMed's record for this article
+  (PMID 32838982) carries no correction notice; no independent erratum check
+  against the publisher was possible.

@@ -5376,6 +5376,8 @@ navbar:
         href: articles/Choi_2018_kaurenoic_acid.html
       - text: "Ketamine (Abuhelwa 2022)"
         href: articles/Abuhelwa_2022_ketamine.html
+      - text: "Ketamine (Kamp 2020)"
+        href: articles/Kamp_2020_ketamine.html
       - text: "Ketamine hr (Abuhelwa 2022)"
         href: articles/Abuhelwa_2022_ketamine.html
       - text: "Ketamine madrs (Abuhelwa 2022)"
@@ -12962,6 +12964,7 @@ articles:
   - articles/Kamal_2015_oseltamivir
   - articles/Kamal_2017_oseltamivir
   - articles/Kamath_2012_antiOxLDL
+  - articles/Kamp_2020_ketamine
   - articles/Kamp_2023_tacrolimus
   - articles/Kamp_2026_tacrolimus
   - articles/KandadiMuralidharan_2022_aducanumab
