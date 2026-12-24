@@ -1,0 +1,360 @@
+---
+title: "Norfloxacin-glycine acetate in pigs (Chang 2007)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Norfloxacin-glycine acetate in pigs (Chang 2007)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Norfloxacin is a fluoroquinolone antibacterial. Chang 2007 studied a
+norfloxacin-glycine acetate formulation (NFLXGA; norfloxacin 0.75, acetic acid
+0.15 and glycine 0.1 parts by mass) in six pigs given 7.2 mg/kg intravenously
+and orally in a two-period crossover. Serum norfloxacin was measured by HPLC,
+and each pig's profile was fitted individually in WinNonlin with a
+two-compartment model: `C = A*exp(-alpha*t) + B*exp(-beta*t)` after the
+intravenous dose and `C = A*exp(-alpha*t) + B*exp(-beta*t) - C*exp(-ka*t)`
+after the oral dose. The two routes were fitted **separately**, each with its
+own disposition constants, so the paper contributes two model files:
+
+```{r models}
+nfx_models <- c(
+  "Chang_2007_norfloxacin_pig_iv",   # 2-compartment IV bolus disposition
+  "Chang_2007_norfloxacin_pig_oral"  # 2-compartment first-order absorption (apparent CL/F, V/F)
+)
+mod_iv   <- rxode2::rxode(readModelDb(nfx_models[1]))
+mod_oral <- rxode2::rxode(readModelDb(nfx_models[2]))
+```
+
+* Citation: `r mod_iv$reference`
+* Article: [J Vet Sci 2007;8(4):353-356](https://doi.org/10.4142/jvs.2007.8.4.353)
+
+```{r description}
+nfx_parsed <- stats::setNames(list(mod_iv, mod_oral), nfx_models)
+for (m in nfx_models) {
+  cat(m, "\n", sep = "")
+  cat(strwrap(nfx_parsed[[m]]$description, 76), sep = "\n")
+  cat("\n\n")
+}
+```
+
+# Population
+
+Six male pigs weighing 60 +/- 5 kg were housed at the Chungnam National
+University Farm (Korea) on a drug-free diet (Materials and Methods, Animals).
+Three pigs received the intravenous dose (over 40 s) and three the oral dose in
+period 1; the routes were reversed after a 21-day washout, so all six animals
+contribute to both model files. Serum was sampled predose and at 0.25, 0.5, 1,
+2, 4, 6, 8, 12 and 24 h; the assay LOQ was 0.05 ug/mL. Breed and age are not
+reported. Every parameter is per kg body weight, so no weight covariate is
+needed.
+
+```{r population}
+str(mod_iv$population)
+```
+
+# Source trace
+
+Table 1 of Chang 2007 is printed as an image; the values below were transcribed
+from it.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| **`Chang_2007_norfloxacin_pig_iv`** | | |
+| IV disposition `C = A*exp(-alpha*t) + B*exp(-beta*t)` | n/a | Data analysis, first equation |
+| `lvc` (central volume) | 0.85409 L/kg | derived: `D/(A + B)`, Table 1 IV A = 7.85, B = 0.58 ug/mL |
+| `lcl` (clearance) | 0.81462 L/h/kg | derived: `kel*vc` from Table 1 IV A, B, alpha = 1.96, beta = 0.12 /h |
+| `lq` (intercompartmental clearance) | 0.75127 L/h/kg | derived: `k12*vc` from Table 1 IV means |
+| `lvp` (peripheral volume) | 3.04658 L/kg | derived: `q/k21` from Table 1 IV means |
+| `addSd` | 0 (fixed) | not reported |
+| **`Chang_2007_norfloxacin_pig_oral`** | | |
+| Oral disposition `C = A*exp(-alpha*t) + B*exp(-beta*t) - C*exp(-ka*t)` | n/a | Data analysis, second equation |
+| `lka` | 0.88865 /h | derived: `ln(2)/0.78 h`, Table 1 oral `t1/2ka` |
+| `lcl` (apparent CL/F) | 2.07493 L/h/kg | derived: `D/AUC`, Table 1 oral AUC = 3.47 ug*h/mL |
+| `lvc` (apparent V/F) | 6.98629 L/kg | derived: `(CL/F)/kel`, `kel = alpha*beta/k21`, Table 1 oral alpha = 0.99, beta = 0.09, k21 = 0.30 /h |
+| `lq` (apparent Q/F) | 3.28356 L/h/kg | derived: `k12*V/F`, Table 1 oral k12 = 0.47 /h |
+| `lvp` (apparent Vp/F) | 10.94519 L/kg | derived: `(Q/F)/k21`, Table 1 oral k21 = 0.30 /h |
+| `addSd` | 0 (fixed) | not reported |
+
+## Reconstructing the intravenous parameters from Table 1
+
+The intravenous fit is tabulated as biexponential coefficients and exponents,
+the parameters of the printed equation. The chunk below converts the means to
+volumes and clearances and solves the packaged (rounded) values back to the
+biexponential.
+
+```{r derive-iv}
+dose <- 7.2                                   # mg NFLXGA per kg
+A <- 7.85; B <- 0.58; alpha <- 1.96; beta <- 0.12   # Table 1, IV column
+
+vc  <- dose / (A + B)
+k21 <- (A * beta + B * alpha) / (A + B)
+k10 <- alpha * beta / k21
+k12 <- alpha + beta - k21 - k10
+
+p_iv <- exp(unlist(lapply(c("lvc", "lcl", "lq", "lvp"),
+                          function(n) mod_iv$theta[[n]])))
+K10 <- p_iv[2] / p_iv[1]; K12 <- p_iv[3] / p_iv[1]; K21 <- p_iv[3] / p_iv[4]
+s <- K10 + K12 + K21; pr <- K10 * K21
+Al <- (s + sqrt(s^2 - 4 * pr)) / 2
+Be <- (s - sqrt(s^2 - 4 * pr)) / 2
+recovered <- c(dose / p_iv[1] * (Al - K21) / (Al - Be), Al,
+               dose / p_iv[1] * (K21 - Be) / (Al - Be), Be)
+
+data.frame(
+  quantity  = c("A (ug/mL)", "alpha (1/h)", "B (ug/mL)", "beta (1/h)"),
+  published = c(A, alpha, B, beta),
+  recovered = round(unname(recovered), 4)
+) |>
+  dplyr::rename("Table 1 quantity" = quantity,
+                "Published" = published,
+                "Recovered from packaged model" = recovered) |>
+  knitr::kable(caption = "The packaged IV vc/cl/q/vp regenerate Table 1 A, alpha, B, beta.")
+
+# Same-parameter identity: pure numerical error, so a tight bound is correct.
+stopifnot(max(abs(recovered / c(A, alpha, B, beta) - 1)) < 1e-4)
+```
+
+Table 1 also prints the means of the six individual *secondary* parameters.
+Because the mean of a ratio is not the ratio of the means, these agree with the
+packaged model only approximately:
+
+```{r secondary-iv}
+data.frame(
+  quantity  = c("k12 (1/h)", "k21 (1/h)", "CLB (L/h/kg)", "VdSS (L/kg)",
+                "AUC (ug*h/mL)", "t1/2alpha (h)", "t1/2beta (h)"),
+  published = c(0.93, 0.26, 0.8, 4.66, 9.66, 0.36, 7.42),
+  model     = round(c(k12, k21, k10 * vc, vc * (1 + k12 / k21),
+                      A / alpha + B / beta, log(2) / alpha, log(2) / beta), 3)
+) |>
+  dplyr::rename("Quantity" = quantity,
+                "Chang 2007 Table 1 (mean of individual)" = published,
+                "Packaged IV model" = model) |>
+  knitr::kable(caption = "Secondary IV parameters: published means versus the packaged model.")
+```
+
+The largest gaps are VdSS (3.90 vs 4.66 L/kg) and the terminal half-life (5.78
+vs 7.42 h). The published half-life is the mean of six individual half-lives
+with SD 3.55 h, so a few long half-lives pull it above `ln(2)/mean(beta)`. The
+Discussion's k12/k21 ratio of 3.58 matches the tabulated means (0.93/0.26) and
+the published VdSS, not the biexponential means.
+
+## Reconstructing the oral parameters
+
+The mean oral `A` (41.2 ug/mL) and `B` (0.24 ug/mL) cannot be used directly:
+the absorption intercept `C` is not reported, and with the usual constraint
+`C = A + B` the mean `A`, `alpha` and `ka` predict a negative concentration at
+the mean Tmax, because the mean `alpha` (0.99 /h) and `ka` (0.89 /h) are almost
+equal. The oral model is therefore built from the mean rate constants and the
+mean AUC (see the source trace). Its prediction of Cmax, Tmax and the 15-min
+concentration is an independent check:
+
+```{r derive-oral}
+A_o <- 41.2; B_o <- 0.24; alpha_o <- 0.99; beta_o <- 0.09
+ka_o <- log(2) / 0.78
+tmax_pub <- 1.36
+c_tmax_macro <- A_o * exp(-alpha_o * tmax_pub) + B_o * exp(-beta_o * tmax_pub) -
+  (A_o + B_o) * exp(-ka_o * tmax_pub)
+c_tmax_macro   # negative: the mean macro-constants are not a usable set
+stopifnot(c_tmax_macro < 0)
+```
+
+# Simulation
+
+Both models are deterministic (no between-animal variability was reported), so
+one typical pig per route is simulated with the paper's sampling times plus a
+fine grid.
+
+```{r simulate}
+obs_times <- sort(unique(c(seq(0, 24, by = 0.05), 0.25, 0.5, 1, 2, 4, 6, 8, 12, 24)))
+
+ev_iv <- rxode2::et(amt = dose, cmt = "central") |>
+  rxode2::et(obs_times, cmt = "central")
+ev_oral <- rxode2::et(amt = dose, cmt = "depot") |>
+  rxode2::et(obs_times, cmt = "central")
+
+sim_iv   <- as.data.frame(rxode2::rxSolve(mod_iv, ev_iv))
+sim_oral <- as.data.frame(rxode2::rxSolve(mod_oral, ev_oral))
+
+sim_both <- dplyr::bind_rows(
+  sim_iv   |> dplyr::transmute(time, Cc, route = "IV 7.2 mg/kg"),
+  sim_oral |> dplyr::transmute(time, Cc, route = "Oral 7.2 mg/kg")
+)
+```
+
+## Figure 1
+
+Figure 1 of Chang 2007 shows the mean (SD) serum concentrations of the six
+pigs. The points below were read from the figure by eye by the maintainers and
+are approximate.
+
+```{r figure1, fig.cap = "Replicates Figure 1 of Chang 2007: typical-value profiles (lines) against the published mean concentrations read from the figure (points)."}
+fig1 <- data.frame(
+  time  = rep(c(0.25, 0.5, 1, 2, 4, 6, 8, 12, 24), 2),
+  Cc    = c(5.2, 4.0, 1.35, 0.68, 0.40, 0.30, 0.22, 0.13, 0.05,
+            0.18, 0.32, 0.68, 0.43, 0.23, 0.17, 0.125, 0.075, 0.028),
+  route = rep(c("IV 7.2 mg/kg", "Oral 7.2 mg/kg"), each = 9)
+)
+
+# Drop t = 0 only for the log axis (the IV value there is the bolus peak).
+ggplot(sim_both[sim_both$time > 0, ], aes(time, Cc, colour = route)) +
+  geom_line() +
+  geom_point(data = fig1, size = 2) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Norfloxacin concentration (ug/mL)", colour = NULL) +
+  theme_bw()
+```
+
+The intravenous profile follows the figure through 12 h and lies a little low
+at 24 h (0.033 vs about 0.05 ug/mL), which is the shorter terminal half-life
+discussed above. The oral profile follows the figure from 2 h onward but peaks
+at 0.43 ug/mL rather than the about 0.68 ug/mL plotted at 1 h. The packaged
+model reproduces Table 1 (Cmax 0.43 ug/mL at 1.36 h); the table's Cmax comes
+from the WinNonlin compartmental fits, which evidently did not reach the
+observed 1-h concentrations. See Assumptions and deviations.
+
+# PKNCA validation
+
+```{r pknca}
+nca_input <- sim_both |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = ifelse(route == "IV 7.2 mg/kg", 1L, 2L), treatment = route) |>
+  dplyr::arrange(treatment, id, time)
+
+stopifnot(all(tapply(nca_input$time, nca_input$id, min) == 0))
+
+conc_obj <- PKNCA::PKNCAconc(nca_input, Cc ~ time | treatment + id)
+dose_df <- data.frame(
+  id = c(1L, 2L), time = 0, amt = dose,
+  treatment = c("IV 7.2 mg/kg", "Oral 7.2 mg/kg")
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+```{r nca-compare}
+published_nca <- tibble::tribble(
+  ~treatment,       ~PPTESTCD,    ~PPORRES,
+  "IV 7.2 mg/kg",   "aucinf.obs",  9.66,   # Table 1
+  "IV 7.2 mg/kg",   "half.life",   7.42,   # Table 1, t1/2beta
+  "IV 7.2 mg/kg",   "cl.obs",      0.8,    # Table 1, CLB
+  "Oral 7.2 mg/kg", "cmax",        0.43,   # Table 1
+  "Oral 7.2 mg/kg", "tmax",        1.36,   # Table 1
+  "Oral 7.2 mg/kg", "aucinf.obs",  3.47,   # Table 1
+  "Oral 7.2 mg/kg", "half.life",   7.13    # Table 1, t1/2beta
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published_nca,
+  by            = "treatment",
+  params        = c("cmax", "tmax", "aucinf.obs", "half.life", "cl.obs"),
+  units         = c(cmax = "ug/mL", tmax = "h", aucinf.obs = "h*ug/mL",
+                    half.life = "h", cl.obs = "L/h/kg"),
+  tolerance_pct = 20
+)
+
+knitr::kable(cmp, caption = paste(
+  "Simulated versus published parameters, Chang 2007 Table 1.",
+  "* marks a difference above 20%."
+))
+```
+
+```{r nca-assert}
+res <- as.data.frame(nca_res)
+get_pp <- function(trt, p) res$PPORRES[res$treatment == trt & res$PPTESTCD == p]
+stopifnot(
+  # Oral: the packaged model reproduces the tabulated Cmax/Tmax/AUC.
+  abs(get_pp("Oral 7.2 mg/kg", "cmax") / 0.43 - 1) < 0.05,
+  abs(get_pp("Oral 7.2 mg/kg", "tmax") - 1.36) <= 0.1,
+  abs(get_pp("Oral 7.2 mg/kg", "aucinf.obs") / 3.47 - 1) < 0.02,
+  # IV: clearance and AUC within 10% of the means of the individual values.
+  abs(get_pp("IV 7.2 mg/kg", "cl.obs") / 0.8 - 1) < 0.10,
+  abs(get_pp("IV 7.2 mg/kg", "aucinf.obs") / 9.66 - 1) < 0.10,
+  # Text: 0.18 ug/mL at 15 min after the oral dose, 5.22 after IV.
+  abs(sim_oral$Cc[sim_oral$time == 0.25][1] / 0.18 - 1) < 0.10,
+  abs(sim_iv$Cc[sim_iv$time == 0.25][1] / 5.22 - 1) < 0.10
+)
+```
+
+Oral Cmax, Tmax and AUC agree closely, and the oral terminal half-life is
+within 6%. The intravenous half-life is more than 20% below the published value
+(starred) for the reason given under the secondary parameters: Table 1 reports
+the mean of the individual half-lives (SD 3.55 h), which a skewed spread pulls
+above `ln(2)/mean(beta)`. The intravenous AUC is 8.5% below the published mean
+for the same reason.
+
+## Dosage calculation
+
+Chang 2007 derives the daily dose as `Dose_iv = Cave * VdSS * 0.693/t1/2beta`
+with a target average concentration of 0.48 ug/mL, and `Dose_po = Dose_iv/F`
+with F = 31.10%. The printed parameters reproduce the recommended 5.01 mg/kg/day
+IV and 16.12 mg/kg/day oral:
+
+```{r dosage}
+dose_iv_day <- 0.48 * 4.66 * 0.693 / 7.42 * 24
+dose_po_day <- dose_iv_day / 0.3110
+round(c(iv = dose_iv_day, po = dose_po_day), 2)
+stopifnot(abs(dose_iv_day - 5.01) < 0.01, abs(dose_po_day - 16.12) < 0.05)
+```
+
+The term `VdSS * 0.693/t1/2beta` (0.435 L/h/kg) is not the clearance of the
+two-compartment model (CLB 0.8 L/h/kg in Table 1), so these recommended doses
+would give an average concentration of about 0.26 ug/mL rather than 0.48 ug/mL
+in the packaged IV model:
+
+```{r cave}
+round(dose_iv_day / 24 / exp(mod_iv$theta[["lcl"]]), 3)
+```
+
+# Assumptions and deviations
+
+* **Two separate fits.** The authors fitted the intravenous and oral profiles
+  separately, with different disposition constants (for example k12 0.93 vs
+  0.47 /h), so the routes are two files. The oral model is apparent (CL/F,
+  V/F) and carries no bioavailability term; the reported F of 31.1% is not
+  needed to simulate it and is not consistent with the ratio of the packaged
+  AUCs (it is the mean of individual beta-corrected ratios).
+* **Dose units.** Doses are mg of NFLXGA (the formulation, 75% norfloxacin by
+  mass) per kg; concentrations are norfloxacin. The paper's clearance (CLB x
+  AUC = 7.7, close to 7.2) and dosage calculations confirm that the analysis
+  used the NFLXGA dose. To dose in mg of norfloxacin base, divide by 0.75.
+* **Intravenous parameters from the macro-constants.** The IV volumes and
+  clearances are derived from the mean A, B, alpha and beta, the parameters of
+  the equation the authors fitted, rather than from the mean secondary
+  parameters. The two sets disagree only as means of ratios do (above).
+* **Oral parameters from the rate constants and AUC.** The mean oral A and B are
+  unusable (the absorption intercept is not reported and the mean A, alpha and
+  ka are mutually inconsistent). ka is from the mean absorption half-life, kel
+  from `alpha*beta/k21`, and CL/F from the dose and mean AUC. The result
+  reproduces the tabulated Cmax, Tmax and AUC.
+* **Figure 1 oral peak.** Figure 1 plots a mean oral concentration of about
+  0.68 ug/mL at 1 h, above the tabulated mean Cmax of 0.43 +/- 0.06 ug/mL. The
+  table Cmax is a product of the compartmental fits; the packaged model follows
+  the table, which is what the authors' parameters describe.
+* **Intravenous administration.** The 40-s injection is simulated as a bolus,
+  as in the authors' biexponential fit.
+* **No variability.** Only means and SDs of the individual estimates are
+  reported, so no between-animal variability is encoded and the residual SD is
+  fixed at zero. Simulations are typical-value profiles.
+* **Literature check.** No erratum or correction for Chang 2007 was found on the
+  journal record (checked 2026-12-24), and the article has no supplementary
+  material.
