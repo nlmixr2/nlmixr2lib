@@ -1,0 +1,442 @@
+---
+title: "Benznidazole in children and adults (Altcheh 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Benznidazole in children and adults (Altcheh 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Altcheh_2014_benznidazole")()$reference`
+* Description: `r readModelDb("Altcheh_2014_benznidazole")()$description`
+* Article: <https://doi.org/10.1371/journal.pntd.0002907>
+* Trial registry: ClinicalTrials.gov NCT00699387.
+
+```{r model}
+mod <- readModelDb("Altcheh_2014_benznidazole")()
+mod
+```
+
+# Population
+
+Altcheh 2014 enrolled 40 children aged 2-12 years with chronic Chagas disease
+at the Buenos Aires Children's Hospital "R Gutierrez" between April 2008 and
+November 2010. Mean age was 7.3 years (SD 3.5), mean weight 27.2 kg (SD 12.8,
+range 11.5-64.0) and 18/40 (45%) were girls. All were asymptomatic and
+treatment-naive. They received benznidazole (Radanil 100 mg tablets, fractioned
+by a hospital pharmacist) at 5-8 mg/kg/day in two divided doses for 60 days;
+the mean administered dose was 6.4 mg/kg/day.
+
+Thirty-eight children contributed 117 plasma samples, drawn at random times
+inside windows after the first dose, at steady state, or after the last dose.
+To extend the age range, the authors pooled them with 168 published
+concentrations from 14 adults (Raaflaub 1979/1980): 6 healthy female
+volunteers after a single dose and 8 adult Chagas disease patients (50% female)
+over 30 days of treatment, mean weight 55.4 kg (SD 7.8), mean age 33.3 years
+(SD 12). Benznidazole was measured by HPLC-UV, LOQ 0.32 mg/L.
+
+The same information is available programmatically via
+`readModelDb("Altcheh_2014_benznidazole")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (= log(0.294)) | Ka = 0.294 1/h | Table 2, "Ka (h-1)", 0.294 [0.17; 0.606] |
+| `vc_int` | V/F intercept b0 = -5.73 L | Table 2, "V/F (L) b0+b1xWT", b0 = -5.73 [-8.106; -2.999]; displayed equation `V/F = -5.73 + 0.707 x Weight (kg)` |
+| `e_wt_vc` | V/F slope b1 = 0.707 L/kg | Same row and equation, b1 = 0.707 [0.632; 0.802] |
+| `lcl` (= log(0.418)) | CL/F intercept b0 = 0.418 L/h | Table 2, "CL/F (L/h) b0+b1xAGE+(WT/70)^b2", b0 = 0.418 [0; 1.654]; displayed equation `CL/F = 0.418 + 0.0049 x Age (ys) + (Weight/70)^0.0743` |
+| `e_age_cl` | 0.0049 L/h per year | Same row and equation, b1 = 0.0049 [0; 0.0186] |
+| `e_wt_cl` | 0.0743 | Same row and equation, b2 = 0.0743 [0; 3.497] |
+| `etalka` | log(1 + 2.46^2) = 1.953 | Table 2 IIV column, Ka 246%; Methods "Error models": exponential IIV |
+| `etavc` | log(1 + 0.2705^2) = 0.0706 | Table 2 IIV column, V/F 27.05% |
+| `etalcl` | log(1 + 0.4335^2) = 0.1722 | Table 2 IIV column, CL/F 43.35% |
+| `propSd` | 0.27 | Table 2, "Residual error (Proportional)", 27% [22.8; 32.3%] |
+| `d/dt(depot)`, `d/dt(central)` | one compartment, first-order absorption | Results, "Initial POPPK analysis (no covariates)": no improvement from two compartments or zero-order absorption |
+
+Both covariate relationships are **additive on the natural scale**, exactly
+as printed:
+
+```r
+vc <- (vc_int + e_wt_vc * WT) * exp(etavc)
+cl <- (exp(lcl) + e_age_cl * AGE + (WT / 70)^e_wt_cl) * exp(etalcl)
+```
+
+Two consequences follow. Typical V/F reaches zero at WT = 5.73 / 0.707 =
+8.1 kg, so the model must not be used below the fitted weight range (smallest
+child 11.5 kg). And because the weight exponent is small and *added* rather
+than multiplied, typical CL/F is nearly flat across body size (1.34 L/h at
+16.5 kg and 4.5 years, 1.56 L/h at 55 kg and 33 years), so weight-normalised
+CL/F falls steeply with size. That is the paper's main finding (Figure 4,
+Table 3).
+
+# Deterministic check against Tables 3 and 4
+
+Altcheh 2014 simulated steady-state concentrations at 7 mg/kg/day with the
+closed form given in its Methods, `Css = F x (Dose x WT) / (CL x tau)`, F = 1,
+CL in L/day, tau = 1 day. Two things follow from that formula:
+
+* Table 3 (weight-normalised CL/F) and the Css row of Table 4 are the same
+  information: `CL/WT = 7 / (24 x Css)`. The first check below confirms the
+  paper's two tables agree with each other.
+* Because typical CL/F depends on weight and age, each published median Css can
+  be **inverted** to the weight a typical subject of that age group must have.
+  The model's own V/F and CL/F at that implied weight then predict the median
+  half-life, which Table 4 reports independently. No cohort draw sits between
+  the published numbers and the published equations.
+
+Age is taken at the midpoint of each child stratum (4.5 and 9.5 years) and at
+the adult mean of 33.3 years.
+
+```{r table4}
+clTypical <- function(wt, age) 0.418 + 0.0049 * age + (wt / 70)^0.0743
+vcTypical <- function(wt) -5.73 + 0.707 * wt
+cssTypical <- function(wt, age) 7 * wt / (24 * clTypical(wt, age))
+
+pub <- data.frame(
+  group = c("2-7 years", "7-12 years", "Adults"),
+  age = c(4.5, 9.5, 33.3),
+  css_pub = c(3.61, 6.88, 9.69),
+  clkg_pub = c(0.0806, 0.0424, 0.0301),
+  thalf_pub = c(3.04, 9.41, 12.77)
+)
+
+implied <- pub |>
+  rowwise() |>
+  mutate(
+    wt_implied = uniroot(
+      function(w) cssTypical(w, age) - css_pub,
+      lower = 9, upper = 120
+    )$root,
+    clkg_from_css = 7 / (24 * css_pub),
+    thalf_model = log(2) * vcTypical(wt_implied) / clTypical(wt_implied, age)
+  ) |>
+  ungroup()
+
+implied |>
+  transmute(
+    group,
+    `Table 4 Css (mg/L)` = css_pub,
+    `Implied WT (kg)` = round(wt_implied, 1),
+    `Table 3 CL/F (L/kg/h)` = clkg_pub,
+    `7 / (24 x Css)` = round(clkg_from_css, 4),
+    `Table 4 t1/2 (h)` = thalf_pub,
+    `Model t1/2 at implied WT (h)` = round(thalf_model, 2)
+  ) |>
+  dplyr::rename("Age group" = group) |>
+  knitr::kable(caption = "Altcheh 2014 Tables 3 and 4 inverted through the model's own equations.")
+```
+
+The implied weights (about 17, 33 and 52 kg) are plausible for each group: WHO
+median weight at 4.5 years is about 16.5 kg, this cohort was heavier than WHO
+medians (mean 27.2 kg at mean age 7.3 years), and the adults weighed 55.4 kg on
+average. The half-lives predicted at those weights land within about 10% of
+Table 4 in every group.
+
+```{r table4-assert}
+# Deterministic: typical-value algebra only, no random draw.
+stopifnot(
+  # Table 3 and Table 4 are mutually consistent through the Css formula.
+  all(abs(implied$clkg_from_css / implied$clkg_pub - 1) < 0.01),
+  # Implied weights sit inside each group's plausible span.
+  implied$wt_implied[1] > 12, implied$wt_implied[1] < 22,
+  implied$wt_implied[2] > 22, implied$wt_implied[2] < 45,
+  implied$wt_implied[3] > 45, implied$wt_implied[3] < 65,
+  # Independent check: half-life at the implied weight.
+  all(abs(implied$thalf_model / implied$thalf_pub - 1) < 0.15)
+)
+```
+
+# Virtual cohort
+
+The paper does not publish individual covariates. The cohort below has three
+arms matching the age groups of Tables 3 and 4: children 2-7 years and 7-12
+years (age uniform within the stratum; weight from WHO weight-for-age medians,
+sexes averaged, with log-normal scatter scaled up by 15% because this cohort
+averaged heavier than WHO medians), and adults with weight and age drawn from
+the Raaflaub summary statistics (55.4 +/- 7.8 kg, 33.3 +/- 12 years). Weights
+outside the fitted span (11.5-64 kg in children) are redrawn, not clamped, so
+the per-group exposure distribution is not distorted.
+
+```{r cohort}
+# WHO weight-for-age median (kg) by age (years), sexes averaged. External
+# reference data (WHO Child Growth Standards / 2007 Growth Reference), NOT
+# from Altcheh 2014 -- used only to build the virtual cohort.
+who_age_y <- c(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)
+who_wt_kg <- c(12.0, 14.2, 16.2, 18.3, 20.5, 22.9, 25.6, 28.6, 32.0, 35.9, 40.1)
+whoMedianWt <- function(age_y) stats::approx(who_age_y, who_wt_kg, xout = age_y, rule = 2)$y
+
+drawWithin <- function(n, gen, lo, hi) {
+  out <- gen(n)
+  bad <- out < lo | out > hi
+  while (any(bad)) {
+    out[bad] <- gen(sum(bad))
+    bad <- out < lo | out > hi
+  }
+  out
+}
+
+set.seed(20140522)
+n_arm <- 150L
+age_young <- stats::runif(n_arm, 2, 7)
+age_old <- stats::runif(n_arm, 7, 12)
+childWt <- function(age) {
+  vapply(age, function(a) {
+    drawWithin(1, function(k) 1.15 * whoMedianWt(a) * exp(stats::rnorm(k, 0, 0.15)), 11.5, 64)
+  }, numeric(1))
+}
+
+cohort <- bind_rows(
+  data.frame(group = "2-7 years", AGE = age_young, WT = childWt(age_young)),
+  data.frame(group = "7-12 years", AGE = age_old, WT = childWt(age_old)),
+  data.frame(
+    group = "Adults",
+    AGE = drawWithin(n_arm, function(k) stats::rnorm(k, 33.3, 12), 18, 65),
+    WT = drawWithin(n_arm, function(k) stats::rnorm(k, 55.4, 7.8), 40, 80)
+  )
+) |>
+  mutate(id = dplyr::row_number())
+
+cohort |>
+  group_by(group) |>
+  summarise(n = dplyr::n(), `Mean age (y)` = round(mean(AGE), 1),
+            `Mean WT (kg)` = round(mean(WT), 1), `Min WT (kg)` = round(min(WT), 1),
+            .groups = "drop") |>
+  dplyr::rename("Group" = group) |>
+  knitr::kable(caption = "Virtual cohort by age group.")
+```
+
+```{r cohort-assert}
+child <- cohort$group != "Adults"
+stopifnot(
+  all(cohort$WT[child] >= 11.5),                # above the V/F = 0 weight
+  abs(mean(cohort$WT[child]) - 27.2) < 5,      # paper: children mean 27.2 kg
+  abs(mean(cohort$AGE[child]) - 7.3) < 1.5     # paper: children mean 7.3 years
+)
+```
+
+# Simulation
+
+All three arms receive 7 mg/kg/day as 3.5 mg/kg every 12 h, the dose Altcheh
+2014 used for its Table 4 simulations, entered as a steady-state dose
+(`ss = 1`, `ii = 12`). A finite run of doses is not enough here: with 246% CV
+on Ka, a subject in the lower tail absorbs so slowly that absorption, not
+elimination, sets the time to steady state, and ten days of dosing leaves
+some subjects measurably short of it. Observations are on the `central` state
+every 3 min over the first 2 h (the upper tail of Ka gives peaks within
+minutes of the dose) and every 15 min thereafter, over one dosing interval.
+
+```{r simulate}
+tau <- 12
+t_last <- 0
+
+doses <- cohort |>
+  transmute(id, time = 0, amt = 3.5 * WT, evid = 1L, cmt = "depot",
+            ss = 1L, ii = tau, WT, AGE, group)
+obs <- cohort |>
+  tidyr::crossing(time = c(seq(0, 2, by = 0.05), seq(2.25, tau, by = 0.25))) |>
+  transmute(id, time, amt = NA_real_, evid = 0L, cmt = "central",
+            ss = 0L, ii = 0, WT, AGE, group)
+events <- bind_rows(doses, obs) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+
+rxode2::rxSetSeed(20140522)
+sim <- rxode2::rxSolve(mod, events, keep = c("WT", "AGE", "group"),
+                       atol = 1e-10, rtol = 1e-10, ssAtol = 1e-10, ssRtol = 1e-10) |>
+  as.data.frame()
+
+stopifnot(nrow(sim) > 0, !anyNA(sim$Cc))
+```
+
+## Weight-normalised clearance versus age (Figure 4)
+
+```{r fig4}
+par_by_id <- sim |>
+  group_by(id) |>
+  summarise(group = first(group), AGE = first(AGE), WT = first(WT),
+            cl = first(cl), vc = first(vc), .groups = "drop") |>
+  mutate(thalf = log(2) * vc / cl)
+
+ggplot(par_by_id, aes(AGE, cl / WT)) +
+  geom_point(alpha = 0.4) +
+  scale_x_continuous(limits = c(0, 65)) +
+  labs(x = "Age (years)", y = "CL/F (L/kg/h)",
+       title = "Replicates Figure 4 of Altcheh 2014",
+       caption = "Simulated individual CL/F per kg; adults drawn from the Raaflaub summary statistics.") +
+  theme_bw()
+```
+
+## Steady-state profile by age group
+
+```{r profile}
+prof <- sim |>
+  mutate(tad = time - t_last) |>
+  group_by(group, tad) |>
+  summarise(med = stats::median(Cc), lo = stats::quantile(Cc, 0.05),
+            hi = stats::quantile(Cc, 0.95), .groups = "drop")
+
+ggplot(prof, aes(tad, med, colour = group, fill = group)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time after dose (h)", y = "Benznidazole (mg/L)", colour = "Group",
+       fill = "Group", title = "Steady state at 3.5 mg/kg every 12 h, median and 5th-95th percentile") +
+  theme_bw()
+```
+
+# PKNCA validation
+
+NCA runs over the final 12 h interval, grouped by age group.
+
+```{r pknca}
+conc_df <- sim |>
+  filter(!is.na(Cc)) |>
+  transmute(id, group, tad = time - t_last, Cc)
+dose_df <- cohort |>
+  transmute(id, group, tad = 0, dose = 3.5 * WT)
+
+o_conc <- PKNCA::PKNCAconc(conc_df, Cc ~ tad | group + id, concu = "mg/L", timeu = "h")
+o_dose <- PKNCA::PKNCAdose(dose_df, dose ~ tad | group + id, doseu = "mg")
+intervals <- data.frame(start = 0, end = tau, cmax = TRUE, cmin = TRUE,
+                        tmax = TRUE, auclast = TRUE, cav = TRUE)
+nca_res <- as.data.frame(PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals)))
+
+nca_res |>
+  filter(PPTESTCD %in% c("cmax", "cmin", "tmax", "auclast", "cav")) |>
+  group_by(group, PPTESTCD) |>
+  summarise(Median = signif(stats::median(PPORRES), 3), .groups = "drop") |>
+  mutate(PPTESTCD = nlmixr2lib::ncaParamLabel(PPTESTCD)) |>
+  dplyr::rename("Group" = group, "NCA parameter" = PPTESTCD) |>
+  knitr::kable(caption = "Steady-state NCA over the final 12 h dosing interval.")
+```
+
+## Internal identity: Cavg = Dose / (tau x CL/F)
+
+Both sides use the same drawn parameters, so the difference is numerical error
+only (mainly trapezoidal error on the sharpest peaks) and is bounded tightly.
+
+```{r identity}
+cav <- nca_res |>
+  filter(PPTESTCD == "cav") |>
+  transmute(id, cav = PPORRES) |>
+  left_join(par_by_id, by = "id") |>
+  mutate(pct = 100 * (cav / (3.5 * WT / (tau * cl)) - 1))
+cat(sprintf("Cavg vs Dose/(tau*CL): median %.3f%%, max |diff| %.3f%%\n",
+            stats::median(cav$pct), max(abs(cav$pct))))
+stopifnot(max(abs(cav$pct)) < 1)
+```
+
+# Comparison against published values
+
+Table 4 reports, per age group, the median Css (from the Css formula, i.e.
+the average steady-state concentration) and the median half-life of 1000
+simulated subjects. The simulated side is the PKNCA `cav` and the per-subject
+`log(2) x V/F / CL/F`.
+
+```{r published-comparison}
+simulated <- bind_rows(
+  nca_res |> filter(PPTESTCD == "cav") |> select(group, PPTESTCD, PPORRES),
+  par_by_id |> transmute(group, PPTESTCD = "half.life", PPORRES = thalf)
+)
+reference <- data.frame(
+  group = pub$group,
+  cav = pub$css_pub,
+  half.life = pub$thalf_pub
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated, reference,
+  by = "group",
+  units = c(cav = "mg/L", half.life = "h")
+) |>
+  dplyr::rename("Age group" = group)
+knitr::kable(cmp, caption = "Simulated vs Altcheh 2014 Table 4 (7 mg/kg/day).")
+attr(cmp, "footnote")
+```
+
+```{r published-assert}
+sim_med <- simulated |>
+  group_by(group, PPTESTCD) |>
+  summarise(med = stats::median(PPORRES), .groups = "drop") |>
+  left_join(
+    tidyr::pivot_longer(reference, -group, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("group", "PPTESTCD")
+  ) |>
+  mutate(pct = 100 * (med / ref - 1))
+print(sim_med)
+
+# Medians of a 150-subject arm against medians of the paper's own
+# 1000-subject simulation of an unpublished covariate set. A mis-transcribed
+# slope, intercept or unit moves these by far more than 30%.
+stopifnot(all(abs(sim_med$pct) < 30))
+# The ordering across groups is the paper's headline claim and is large.
+css_med <- sim_med |> filter(PPTESTCD == "cav")
+stopifnot(css_med$med[css_med$group == "Adults"] / css_med$med[css_med$group == "2-7 years"] > 2)
+```
+
+# Assumptions and deviations
+
+1. **Final model only.** Table 1's base model (no covariates; Ka 0.638 1/h,
+   V/F 23.2 L, CL/F 1.54 L/h) is not packaged; only the final covariate model
+   of Table 2 is.
+
+2. **The V/F IIV point estimate lies outside its own confidence interval.**
+   Table 2 gives `27.05% [5; 17%]`. The point estimate is encoded; the interval
+   is not used. The Ka IIV interval `[99; 258]` also has no percent sign while
+   the other rows do; read as percent.
+
+3. **The adult median Css differs between the Results text and Table 4.** The
+   text gives a median adult Css of 10.96 mg/L (95% CI 7.74-15.43); Table 4
+   gives 9.69 mg/L [8.45; 10.42]. The child values (3.61 and 6.88 mg/L) agree
+   between the two. Table 4 is used for the comparisons because it also carries
+   the half-lives and agrees with Table 3 through the Css formula
+   (`7 / (24 x 9.69) = 0.0301` L/kg/h, the Table 3 adult value).
+
+4. **The Results text gives individual V/F medians as "22.98 and 32.56 L/h"**
+   for children and adults; the unit is a slip for L. Not used by `model()`.
+
+5. **IIV conversion.** Methods specifies exponential IIV and Table 2 reports
+   CV%; variances are `log(CV^2 + 1)`. With a 246% CV on Ka this gives
+   omega^2 = 1.95; reading the CV as `sqrt(omega^2)` would give 6.05. The
+   paper does not say which convention it used. Ka IIV does not affect Css
+   (which depends only on CL/F) and the Table 4 half-life (which depends on
+   V/F and CL/F), so neither published check can distinguish the two.
+
+6. **The covariate relationships are encoded exactly as printed**, including
+   the additive `(WT/70)^0.0743` term in CL/F. Its exponent's confidence
+   interval spans 0 to 3.5, and the term contributes between 0.89 and 1.0 L/h
+   over 12-70 kg; it is nonetheless part of the published final model. The
+   V/F intercept is negative, so it is the signed `vc_int`, not a log-scale
+   `lvc`; typical V/F is zero at 8.1 kg and negative below it. Do not simulate
+   children under the fitted 11.5 kg.
+
+7. **Virtual covariates.** Individual weights and ages are not published.
+   Child weights come from WHO medians scaled by 1.15 (this cohort averaged
+   27.2 kg at a mean age of 7.3 years, above the WHO median of about 23 kg at
+   that age); adult weights and ages from the Raaflaub summary statistics.
+   The Table 4 comparison therefore depends partly on this construction; the
+   deterministic inversion above does not. The simulated medians run about
+   5-10% high on Css and up to about 20% high on half-life in the 2-7 year and
+   adult arms. Both are expected from the cohort: the 2-7 year arm averages
+   about 20 kg against the 16.6 kg that Table 4 implies, and the virtual
+   adults (mean 54.6 kg, 34.8 years) are heavier than the 51.8 kg implied for
+   the paper's 14 adults, whose own Table 4 values come from their individual
+   estimates rather than from a summary-statistics draw. At the implied
+   weights the half-lives agree within 8% (deterministic table above).
+
+8. **Bioavailability** is apparent throughout: CL/F and V/F with F = 1, as in
+   the paper's own Css formula.
+
+9. **Race and ethnicity** are not reported. Sex was screened and not
+   retained.
