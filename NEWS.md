@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Fung 2016 J591 anti-PSMA antibody tumor immunokinetics ([doi:10.1186/s13550-016-0164-0](https://doi.org/10.1186/s13550-016-0164-0)) -- 124I- and 89Zr-radiolabelled J591 in mouse LNCaP prostate-cancer xenografts.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

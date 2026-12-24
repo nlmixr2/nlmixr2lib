@@ -5358,6 +5358,10 @@ navbar:
         href: articles/Ayyar_2022_il17a_target_engagement.html
       - text: "Ixekizumab mpbpk (Ayyar 2022)"
         href: articles/Ayyar_2022_il17a_target_engagement.html
+      - text: "J591 i124 mouse (Fung 2016)"
+        href: articles/Fung_2016_J591_PSMA_immunokinetics.html
+      - text: "J591 zr89 mouse (Fung 2016)"
+        href: articles/Fung_2016_J591_PSMA_immunokinetics.html
       - text: "Jnj54175446 (Xu 2020)"
         href: articles/Xu_2020_jnj54175446.html
       - text: "Jnj54175446 ro (Xu 2020)"
@@ -12463,6 +12467,7 @@ articles:
   - articles/Fukumoto_2023_meropenem
   - articles/Fukushima_2022_soybeanOilLipidEmulsion
   - articles/Fung_2008_butanediol_rat
+  - articles/Fung_2016_J591_PSMA_immunokinetics
   - articles/Gadkar_2022_pi3kiColitis_qsp
   - articles/Gafar_2026_rifampicin
   - articles/Gaffney_2026_niraparib
