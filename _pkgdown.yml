@@ -6352,6 +6352,8 @@ navbar:
         href: articles/Mueller_2025_mescaline.html
       - text: "Mescaline gooddrugeffect (Mueller 2025)"
         href: articles/Mueller_2025_mescaline.html
+      - text: "Metformin (Benecke 2026)"
+        href: articles/Benecke_2026_metformin.html
       - text: "Metformin (Chae 2012)"
         href: articles/Chae_2012_metformin.html
       - text: "Metformin (Choi 2018)"
@@ -11742,6 +11744,7 @@ articles:
   - articles/Bender_2014_trastuzumabEmtansine_mechanistic
   - articles/Bender_2014_trastuzumabEmtansine_reduced
   - articles/Bender_2024_mosunetuzumab
+  - articles/Benecke_2026_metformin
   - articles/Benkali_2010_tacrolimus
   - articles/Benson_2010_bhma_mouse
   - articles/Benson_2010_reboxetine_hnet_binding

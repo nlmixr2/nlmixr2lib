@@ -1,0 +1,525 @@
+---
+title: "Metformin extended-release (Benecke 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Metformin extended-release (Benecke 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+PKNCA::PKNCA.options(progress = FALSE)
+```
+
+# Model and source
+
+```{r meta}
+mod <- rxode2::rxode2(readModelDb("Benecke_2026_metformin"))
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: [doi:10.1002/cpt.70565](https://doi.org/10.1002/cpt.70565)
+
+Benecke 2026 is a secondary population PK analysis of a steady-state
+pharmacokinetic sub-study in obese Black South African women living with HIV
+who took extended-release (XR) metformin 1000 mg once daily together with a
+dolutegravir (DTG) / tenofovir disoproxil fumarate / lamivudine fixed-dose
+combination. The question was whether the 1000 mg/day metformin cap that
+follows from the DTG drug interaction in healthy volunteers is appropriate in
+this population.
+
+The final model (Table 1, Equation S1 and Figure S1 of the supplement) is a
+one-compartment model in which the XR tablet releases the dose at a zero-order
+rate over an estimated duration D into an absorption compartment, from which
+metformin is absorbed first-order (ka) into the central compartment.
+Apparent clearance and apparent volume scale with lean body mass (LBM)
+measured by DEXA, with fixed exponents 0.75 and 1 and the cohort median of
+51.16 kg as reference. DTG exposure (AUC0-24, Ctrough and a time-varying
+competitive-inhibition term on clearance), eGFR, age and transporter genotype
+were tested and not retained, so the packaged model carries LBM as its only
+covariate.
+
+The zero-order release is encoded as `dur(depot) <- d1`. rxode2 only applies a
+modelled duration to dose records with `rate = -2`; every XR dose below
+carries it.
+
+# Population
+
+```{r population}
+str(mod$population)
+```
+
+Fifteen virally suppressed Black African women with class II-III obesity
+contributed 120 steady-state concentrations (predose and 1, 3, 4, 6, 8, 10 and
+12 h after the observed dose): mean age 43.8 years (range 24-66), mean BMI
+45.6 kg/m^2 (35.6-56.7), mean DEXA LBM 51.6 kg (40.8-62.7) and eGFR
+72-110 mL/min/1.73 m^2 (Benecke 2026 Results and Methods). All concentrations
+were above the lower limit of quantification.
+
+# Source trace
+
+| Element | Value in the model | Source |
+|---|---|---|
+| Structure: zero-order release into depot, first-order absorption, one compartment, first-order elimination | `dur(depot) <- d1`; `d/dt(depot)`, `d/dt(central)` | Equation S1, Figure S1, Results 'Population pharmacokinetic model' |
+| ka | 0.124 1/h | Table 1 |
+| CL/F at LBM 51.16 kg | 70.2 L/h | Table 1 |
+| V/F at LBM 51.16 kg | 35.7 L | Table 1 |
+| Zero-order release duration D | 5.15 h | Table 1 |
+| LBM exponent on CL/F | 0.75 (fixed) | Table 1; Methods 'Population pharmacokinetic modeling' |
+| LBM exponent on V/F | 1 (fixed) | Table 1; Methods |
+| Reference LBM | 51.16 kg (cohort median) | Methods 'Comparison with a DTG-free reference'; Figure 3 caption |
+| IIV ka, CL/F, V/F | omega (SD) 0.19, 0.242, 0.716; variances 0.0361, 0.058564, 0.512656 | Table 1 (IIV as omega SD; the printed CV% 19, 25, 82 equal sqrt(exp(omega^2) - 1)) |
+| Additive residual error | 0.0512 mg/L | Table 1 |
+| Proportional residual error | 0.0794 | Table 1 |
+| Simulation LBM generator | LBM = 42.2 + 0.206 * BMI, residual SD 6.82 kg, bounded 38-66 kg | Methods 'Body-size and dose spectrum' |
+
+```{r iiv-check}
+omega <- c(ka = 0.19, cl = 0.242, vc = 0.716)
+round(100 * sqrt(exp(omega^2) - 1))
+```
+
+The CV% back-transform reproduces the printed 19, 25 and 82%, which confirms
+that Table 1 reports omega as a standard deviation.
+
+# Steady-state profile against the pcVPC (Figure 1)
+
+The study sampled at steady state after 1000 mg once daily. The virtual cohort
+below uses the paper's own LBM generator at the cohort mean BMI of 45.6 kg/m^2
+and simulates seven daily doses, which is ample for a drug whose slowest rate
+constant is ka (half-life about 5.6 h). The profile of the last dosing
+interval is compared with the median of the model-simulated band of the
+paper's prediction-corrected VPC (Figure 1), read by the maintainers at the
+nominal sampling times.
+
+```{r helpers}
+draw_lbm <- function(n, bmi) {
+  pmin(pmax(42.2 + 0.206 * bmi + rnorm(n, 0, 6.82), 38), 66)
+}
+
+# Seven once-daily doses at 0-144 h (the XR release needs rate = -2) and
+# observation rows over the last interval; the returned time is shifted so
+# the last dose is at 0.
+make_events <- function(arms, n_per_arm, obs_times, rate = -2) {
+  arms$arm <- seq_len(nrow(arms))
+  out <- vector("list", nrow(arms))
+  for (i in seq_len(nrow(arms))) {
+    ids <- (i - 1) * n_per_arm + seq_len(n_per_arm)
+    lbm <- if (is.na(arms$LBM[i])) draw_lbm(n_per_arm, arms$BMI[i]) else rep(arms$LBM[i], n_per_arm)
+    dose_rows <- expand.grid(time = seq(0, 144, by = 24), id = ids)
+    dose_rows$evid <- 1L
+    dose_rows$amt <- arms$dose[i]
+    dose_rows$rate <- rate
+    dose_rows$cmt <- "depot"
+    obs_rows <- expand.grid(time = 144 + obs_times, id = ids)
+    obs_rows$evid <- 0L
+    obs_rows$amt <- 0
+    obs_rows$rate <- 0
+    obs_rows$cmt <- "central"
+    ev <- dplyr::bind_rows(dose_rows, obs_rows)
+    ev$LBM <- lbm[match(ev$id, ids)]
+    ev$BMI <- arms$BMI[i]
+    ev$dose <- arms$dose[i]
+    ev$arm <- arms$arm[i]
+    out[[i]] <- ev
+  }
+  dplyr::bind_rows(out) |> dplyr::arrange(id, time, dplyr::desc(evid))
+}
+```
+
+```{r figure1}
+# set.seed for the LBM draws (base R), rxSetSeed for the etas
+set.seed(2026)
+rxode2::rxSetSeed(2026)
+ev_vpc <- make_events(
+  data.frame(BMI = 45.6, dose = 1000, LBM = NA_real_),
+  n_per_arm = 200,
+  obs_times = seq(0, 24, by = 0.5)
+)
+sim_vpc <- rxode2::rxSolve(mod, ev_vpc, returnType = "data.frame", keep = "dose") |>
+  dplyr::mutate(time = time - 144)
+
+vpc_sum <- sim_vpc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05),
+    p50 = median(Cc),
+    p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+# Median of the simulated (pink) band of Figure 1, read at the sampling times
+fig1 <- data.frame(
+  time = c(0, 1, 3, 4, 6, 8, 10, 12),
+  p50_paper = c(0.15, 0.32, 0.80, 1.03, 1.25, 1.03, 0.83, 0.63)
+)
+
+ggplot(vpc_sum, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "steelblue") +
+  geom_point(data = fig1, aes(y = p50_paper), colour = "firebrick") +
+  coord_cartesian(xlim = c(0, 12)) +
+  labs(
+    x = "Time after dose (h)", y = "Metformin concentration (mg/L)",
+    caption = "Replicates Figure 1 of Benecke 2026. Line and band: simulated median and 90% interval; points: median of the simulated band of the paper's pcVPC."
+  )
+```
+
+```{r figure1-gate}
+fig1_cmp <- fig1 |>
+  dplyr::left_join(vpc_sum, by = "time") |>
+  dplyr::mutate(pct_diff = 100 * (p50 - p50_paper) / p50_paper)
+fig1_cmp |>
+  dplyr::select(time, p50_paper, p50, pct_diff) |>
+  dplyr::rename(
+    "Time (h)" = time, "Figure 1 median (mg/L)" = p50_paper,
+    "Simulated median (mg/L)" = p50, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  # The peak at about 6 h is the signature of the 5.15 h zero-order release.
+  abs(median(fig1_cmp$pct_diff)) < 15,
+  quantile(abs(fig1_cmp$pct_diff), 0.9) < 30,
+  vpc_sum$time[which.max(vpc_sum$p50)] >= 4.5,
+  vpc_sum$time[which.max(vpc_sum$p50)] <= 7
+)
+```
+
+The simulated median rises to its peak at the end of the 5.15 h release and
+falls with the absorption half-life, matching the shape and level of the
+paper's pcVPC.
+
+# Steady-state exposure by BMI and dose (Figure 2, Tables 2 and S2)
+
+The paper simulated 1000 virtual women for each BMI (30-60 kg/m^2 in 5-unit
+steps) and dose (1000-3000 mg once daily in 500 mg steps), drawing LBM from its
+BMI regression. The same design is used here with 50 women per arm, plus five
+arms at the fixed reference LBM of 51.16 kg used for Figure 3.
+
+```{r cohort}
+arms <- dplyr::bind_rows(
+  expand.grid(BMI = seq(30, 60, by = 5), dose = seq(1000, 3000, by = 500), LBM = NA_real_),
+  data.frame(BMI = NA_real_, dose = seq(1000, 3000, by = 500), LBM = 51.16)
+)
+set.seed(20261107)
+rxode2::rxSetSeed(20261107)
+ev_coh <- make_events(arms, n_per_arm = 50, obs_times = seq(0, 24, by = 0.5))
+sim_coh <- rxode2::rxSolve(mod, ev_coh, returnType = "data.frame", keep = c("BMI", "dose", "arm")) |>
+  dplyr::mutate(time = time - 144)
+```
+
+```{r pknca}
+conc <- sim_coh |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = paste0("arm", arm)) |>
+  dplyr::select(id, time, Cc, treatment)
+doses <- ev_coh |>
+  dplyr::filter(evid == 1, time == 144) |>
+  dplyr::mutate(time = 0, treatment = paste0("arm", arm)) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(doses, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE, cmin = TRUE, cav = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca$result) |>
+  dplyr::select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    arms |> dplyr::mutate(treatment = paste0("arm", dplyr::row_number())),
+    by = "treatment"
+  )
+stopifnot(nrow(nca_wide) == 50 * nrow(arms), !anyNA(nca_wide$auclast))
+```
+
+```{r figure2}
+fig2 <- nca_wide |>
+  dplyr::filter(!is.na(BMI)) |>
+  dplyr::group_by(BMI, dose) |>
+  dplyr::summarise(
+    q25 = quantile(auclast, 0.25), med = median(auclast), q75 = quantile(auclast, 0.75),
+    .groups = "drop"
+  )
+ggplot(fig2, aes(BMI, med, colour = factor(dose), fill = factor(dose))) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), alpha = 0.2, colour = NA) +
+  geom_line() +
+  labs(
+    x = "BMI (kg/m^2)", y = "Steady-state AUC0-24 (mg*h/L)",
+    colour = "Dose (mg/day)", fill = "Dose (mg/day)",
+    caption = "Replicates Figure 2 of Benecke 2026: median and IQR of steady-state AUC0-24."
+  )
+```
+
+Steady-state AUC0-24 equals dose / (CL/F) for this linear model, so it does not
+depend on the input function. The table compares the simulated median
+AUC0-24 with Table S2 at the lowest, middle and highest BMI.
+
+```{r tableS2-auc}
+tableS2 <- data.frame(
+  BMI = rep(c(30, 45, 60), each = 5),
+  dose = rep(seq(1000, 3000, by = 500), 3),
+  auclast = c(15.1, 22.4, 29.6, 36.9, 44.5, 14.1, 21.6, 28.4, 35.8, 42.6, 13.7, 20.5, 27.4, 33.6, 41.7),
+  cmax = c(1.60, 2.43, 3.16, 4.02, 4.74, 1.50, 2.31, 3.03, 3.83, 4.52, 1.47, 2.21, 2.91, 3.58, 4.47),
+  cmin = c(0.11, 0.16, 0.21, 0.26, 0.33, 0.10, 0.16, 0.20, 0.25, 0.30, 0.10, 0.15, 0.20, 0.24, 0.30),
+  pct_cmax5 = c(0, 1.0, 6.4, 19.8, 42.2, 0, 0.6, 4.2, 17.5, 37.2, 0, 0.2, 2.5, 12.5, 34.8)
+) |>
+  dplyr::mutate(treatment = sprintf("BMI %d, %d mg", BMI, dose))
+
+sim_s2 <- as.data.frame(nca$result) |>
+  dplyr::left_join(
+    arms |> dplyr::mutate(arm_trt = paste0("arm", dplyr::row_number())),
+    by = c(treatment = "arm_trt")
+  ) |>
+  dplyr::filter(BMI %in% c(30, 45, 60)) |>
+  dplyr::mutate(treatment = sprintf("BMI %d, %d mg", BMI, dose)) |>
+  dplyr::select(treatment, id, PPTESTCD, PPORRES)
+
+cmp_auc <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_s2,
+  reference = tableS2 |> dplyr::select(treatment, auclast),
+  by = "treatment",
+  params = "auclast",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 10
+)
+knitr::kable(cmp_auc, caption = "Median steady-state AUC0-24: virtual cohort (Simulated) against Table S2 of Benecke 2026 (Reference).")
+```
+
+```{r tableS2-auc-gate}
+auc_chk <- nca_wide |>
+  dplyr::filter(BMI %in% c(30, 45, 60)) |>
+  dplyr::group_by(BMI, dose) |>
+  dplyr::summarise(sim = median(auclast), .groups = "drop") |>
+  dplyr::inner_join(tableS2, by = c("BMI", "dose")) |>
+  dplyr::mutate(pct_diff = 100 * (sim - auclast) / auclast)
+stopifnot(
+  abs(median(auc_chk$pct_diff)) < 5,
+  quantile(abs(auc_chk$pct_diff), 0.9) < 12
+)
+```
+
+The Figure 3 arms at the reference LBM of 51.16 kg give the same check
+against the medians printed in the Results (14.4, 21.3, 29.1, 35.9 and
+42.1 mg*h/L):
+
+```{r figure3-auc}
+fig3 <- data.frame(dose = seq(1000, 3000, by = 500), paper = c(14.4, 21.3, 29.1, 35.9, 42.1))
+fig3_cmp <- nca_wide |>
+  dplyr::filter(!is.na(LBM)) |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(sim = median(auclast), .groups = "drop") |>
+  dplyr::inner_join(fig3, by = "dose") |>
+  dplyr::mutate(typical = dose / 70.2, pct_diff = 100 * (sim - paper) / paper)
+fig3_cmp |>
+  dplyr::rename(
+    "Dose (mg/day)" = dose, "Simulated median" = sim, "Paper median" = paper,
+    "Dose / (CL/F)" = typical, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Steady-state AUC0-24 (mg*h/L) at LBM 51.16 kg.")
+stopifnot(abs(median(fig3_cmp$pct_diff)) < 5, mean(abs(fig3_cmp$pct_diff)) < 10)
+```
+
+## Cmax and Ctrough: the paper's simulations omit the zero-order release
+
+The simulated Cmax and Ctrough of the packaged model do **not** match Table 2,
+Table S2 or Figure 3: the model gives a lower Cmax and a higher trough. The
+XR profile in Figure 3 peaks about 1.5 h after the dose, while the fitted
+model, its equations and the pcVPC of Figure 1 all peak at about 6 h, at the
+end of the 5.15 h release. A first-order absorption from an instantaneous
+bolus into the absorption compartment with the Table 1 ka and kel peaks at
+log(kel / ka) / (kel - ka):
+
+```{r tmax-bolus}
+ka <- 0.124
+kel <- 70.2 / 35.7
+log(kel / ka) / (kel - ka)
+```
+
+which is the 1.5 h of Figure 3. Repeating the cohort simulation with the
+dose given as an instantaneous bolus into `depot` (an ordinary dose record
+without `rate = -2`, which rxode2 does not route through `dur(depot)`)
+reproduces the paper's Cmax, Ctrough and Cmax > 5 mg/L percentages:
+
+```{r bolus-scenario}
+ev_bolus <- ev_coh |> dplyr::mutate(rate = ifelse(evid == 1, 0, rate))
+# rxode2 warns that these bolus doses bypass dur(depot); that is the point
+sim_bolus <- withCallingHandlers(
+  rxode2::rxSolve(mod, ev_bolus, returnType = "data.frame", keep = c("BMI", "dose", "arm")),
+  warning = function(w) {
+    if (grepl("ignore", conditionMessage(w))) invokeRestart("muffleWarning")
+  }
+) |>
+  dplyr::mutate(time = time - 144)
+
+nca_bolus <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(
+    sim_bolus |>
+      # only the three BMI levels compared with Table S2
+      dplyr::filter(!is.na(Cc), BMI %in% c(30, 45, 60)) |>
+      dplyr::mutate(treatment = paste0("arm", arm)) |>
+      dplyr::select(id, time, Cc, treatment),
+    Cc ~ time | treatment + id
+  ),
+  PKNCA::PKNCAdose(
+    doses |> dplyr::filter(id %in% sim_bolus$id[sim_bolus$BMI %in% c(30, 45, 60)]),
+    amt ~ time | treatment + id
+  ),
+  intervals = data.frame(start = 0, end = 24, cmax = TRUE, cmin = TRUE)
+))
+
+summarise_peak <- function(res, label) {
+  as.data.frame(res$result) |>
+    dplyr::select(treatment, id, PPTESTCD, PPORRES) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+    dplyr::left_join(
+      arms |> dplyr::mutate(treatment = paste0("arm", dplyr::row_number())),
+      by = "treatment"
+    ) |>
+    dplyr::filter(BMI %in% c(30, 45, 60)) |>
+    dplyr::group_by(BMI, dose) |>
+    dplyr::summarise(
+      pct_cmax5 = 100 * mean(cmax > 5), cmax = median(cmax), cmin = median(cmin),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(scenario = label)
+}
+peak <- dplyr::bind_rows(
+  summarise_peak(nca, "Model (5.15 h release)"),
+  summarise_peak(nca_bolus, "Bolus into depot")
+)
+
+peak_tab <- peak |>
+  tidyr::pivot_wider(names_from = scenario, values_from = c(cmax, cmin, pct_cmax5)) |>
+  dplyr::inner_join(tableS2 |> dplyr::select(BMI, dose, cmax, cmin, pct_cmax5), by = c("BMI", "dose"))
+peak_tab |>
+  dplyr::select(
+    BMI, dose,
+    cmax, `cmax_Bolus into depot`, `cmax_Model (5.15 h release)`,
+    cmin, `cmin_Bolus into depot`, `cmin_Model (5.15 h release)`,
+    pct_cmax5, `pct_cmax5_Bolus into depot`, `pct_cmax5_Model (5.15 h release)`
+  ) |>
+  dplyr::rename(
+    "BMI" = BMI, "Dose (mg)" = dose,
+    "Cmax Table S2" = cmax, "Cmax bolus" = `cmax_Bolus into depot`,
+    "Cmax model" = `cmax_Model (5.15 h release)`,
+    "Ctrough Table S2" = cmin, "Ctrough bolus" = `cmin_Bolus into depot`,
+    "Ctrough model" = `cmin_Model (5.15 h release)`,
+    "% Cmax>5 Table S2" = pct_cmax5, "% Cmax>5 bolus" = `pct_cmax5_Bolus into depot`,
+    "% Cmax>5 model" = `pct_cmax5_Model (5.15 h release)`
+  ) |>
+  knitr::kable(digits = 2, caption = "Median steady-state Cmax and Ctrough (mg/L) and percentage with Cmax > 5 mg/L: Table S2 against the bolus-into-depot simulation and the packaged model.")
+```
+
+```{r bolus-gate}
+gate <- peak_tab |>
+  dplyr::mutate(
+    bolus_cmax = 100 * (`cmax_Bolus into depot` - cmax) / cmax,
+    model_cmax = 100 * (`cmax_Model (5.15 h release)` - cmax) / cmax,
+    bolus_cmin = 100 * (`cmin_Bolus into depot` - cmin) / cmin,
+    model_cmin = 100 * (`cmin_Model (5.15 h release)` - cmin) / cmin
+  )
+stopifnot(
+  # The bolus scenario reproduces Table S2 ...
+  abs(median(gate$bolus_cmax)) < 5,
+  abs(median(gate$bolus_cmin)) < 10,
+  # ... while the model as fitted has a clearly lower peak and higher trough.
+  median(gate$model_cmax) < -8,
+  median(gate$model_cmin) > 20
+)
+```
+
+```{r profile-compare}
+prof <- dplyr::bind_rows(
+  sim_coh |> dplyr::mutate(scenario = "Model (5.15 h release)"),
+  sim_bolus |> dplyr::mutate(scenario = "Bolus into depot")
+) |>
+  # the Figure 3 arms are the ones at the fixed reference LBM (no BMI)
+  dplyr::filter(is.na(BMI), dose == 1000
+) |>
+  dplyr::group_by(scenario, time) |>
+  dplyr::summarise(med = median(Cc), .groups = "drop")
+ggplot(prof, aes(time, med, colour = scenario)) +
+  geom_line() +
+  labs(
+    x = "Time after dose (h)", y = "Median metformin concentration (mg/L)", colour = NULL,
+    caption = "1000 mg once daily at steady state, LBM 51.16 kg. Compare Figure 3a of Benecke 2026 (peak about 1.45 mg/L at about 1.5 h)."
+  )
+```
+
+Because the published Cmax-threshold percentages come from the faster input,
+the packaged model, which keeps the estimated 5.15 h release, predicts fewer
+women above the 5 mg/L Cmax threshold at every dose than Table 2 reports.
+Average steady-state concentration (and therefore the Css > 4 mg/L
+conclusion) is unaffected:
+
+```{r css}
+css <- nca_wide |>
+  dplyr::filter(!is.na(BMI)) |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(
+    median_cav = median(cav), pct_cav4 = 100 * mean(cav >= 4),
+    pct_cmax5 = 100 * mean(cmax > 5), .groups = "drop"
+  )
+css |>
+  dplyr::rename(
+    "Dose (mg/day)" = dose, "Median Css (mg/L)" = median_cav,
+    "% Css >= 4 mg/L" = pct_cav4, "% Cmax > 5 mg/L (model)" = pct_cmax5
+  ) |>
+  knitr::kable(digits = 2, caption = "Pooled across BMI 30-60 kg/m^2. Table 2 reports median Css 0.57-1.86 mg/L and no woman with Css >= 4 mg/L.")
+stopifnot(
+  all(css$pct_cav4 == 0),
+  # Table 2 pools 37.9% above 5 mg/L at 3000 mg/day from the faster input
+  css$pct_cmax5[css$dose == 3000] < 30
+)
+```
+
+# Assumptions and deviations
+
+* **The paper's simulated Cmax, Ctrough and Cmax-threshold percentages are not
+  reproduced by the fitted model.** Table 1, Equation S1, Figure S1 and the
+  pcVPC (Figure 1, peak at about 6 h) all describe a 5.15 h zero-order
+  release into the absorption compartment, and the packaged model keeps it.
+  The simulated profiles of Figure 3 peak at about 1.5 h, which is the peak of
+  an instantaneous dose into the absorption compartment with the Table 1 ka
+  and kel, and simulating that way reproduces the Cmax, Ctrough and
+  Cmax > 5 mg/L columns of Tables 2 and S2 (section above). The maintainers
+  read this as the zero-order release having been left out of the published
+  simulations (in rxode2/nlmixr2, which the paper used for simulation, a
+  modelled duration applies only to dose records with `rate = -2`). AUC0-24
+  and Css do not depend on the input and agree with the paper. With the fitted
+  model fewer women exceed 5 mg/L at each dose than Table 2 reports.
+* **Residual error form.** The paper states a combined additive plus
+  proportional error from Monolix without naming the form; the model uses
+  Monolix's default `combined1` (SD = a + b * f).
+* **No IIV correlations.** Table 1 lists diagonal IIV only; the etas are
+  independent.
+* **LBM is DEXA-measured.** A formula estimate (James, Janmahasatian) is not a
+  substitute in this model: the paper shows that the Janmahasatian lean body
+  weight overestimates DEXA LBM by a mean 13.3 kg in this cohort (Figure S3).
+* **Virtual cohort.** LBM is drawn from the paper's regression on BMI
+  (42.2 + 0.206 * BMI, residual SD 6.82 kg, bounded to 38-66 kg). Arms have
+  50 (cohort) or 200 (Figure 1) women rather than the paper's 1000, so
+  medians carry Monte Carlo error of a few percent and the Cmax > 5 mg/L
+  percentages of several points.
+* **Figure 1 reference values** are the median of the simulated band of the
+  prediction-corrected VPC read by eye at the sampling times, and the
+  steady-state simulation uses the uncorrected concentrations, so the
+  comparison is approximate.
+* **Covariates not retained.** DTG AUC0-24 and Ctrough (power models on
+  CL/F, imprecise), a time-varying competitive inhibition of clearance by DTG
+  (Ki unidentifiable), eGFR, age, total weight, BMI and transporter genotype
+  are documented in `covariatesDataExcluded`. The DTG sensitivity analysis of
+  Figure S4 used the non-retained exponent 0.156 and is not part of the
+  packaged model.
+* **The Bardin immediate-release model** that the paper uses as a DTG-free
+  comparator (Figure 3, red) is a separate publication and is not part of this
+  model.
