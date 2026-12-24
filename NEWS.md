@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Dickinson 2025 diclofenac and ibuprofen intravenous disposition models ([doi:10.3390/pharmaceutics17060708](https://doi.org/10.3390/pharmaceutics17060708)) -- healthy adult volunteers (the systemic PK layer of a Surge Dose PBBM; the GastroPlus absorption layer is not packaged).
+- Add Ambros 2025 enrofloxacin and ciprofloxacin ([doi:10.3390/vetsci12060588](https://doi.org/10.3390/vetsci12060588)) -- pregnant goats after IV and IM enrofloxacin.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
