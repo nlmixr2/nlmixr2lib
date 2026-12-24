@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Irby 2025 elranatamab cytokine release syndrome two-part mixture model ([doi:10.1002/cpt.3533](https://doi.org/10.1002/cpt.3533)) -- adults with relapsed or refractory multiple myeloma.
+- Add Deng 2025 within-host MPXV viral-dynamics QSP models across intravenous, intradermal and intrarectal infection routes with optional tecovirimat treatment ([doi:10.1371/journal.pcbi.1013073](https://doi.org/10.1371/journal.pcbi.1013073)) -- adult rhesus macaques (`Deng_2025_mpxv_iv_macaque_qsp`, `Deng_2025_mpxv_id_macaque_qsp`, `Deng_2025_mpxv_ir_macaque_qsp`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

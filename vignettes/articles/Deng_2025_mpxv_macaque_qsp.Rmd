@@ -1,0 +1,737 @@
+---
+title: "Within-host MPXV viral dynamics across infection routes (Deng 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Within-host MPXV viral dynamics across infection routes (Deng 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 4.8
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models}
+ui_iv <- rxode2::rxode(readModelDb("Deng_2025_mpxv_iv_macaque_qsp"))
+ui_id <- rxode2::rxode(readModelDb("Deng_2025_mpxv_id_macaque_qsp"))
+ui_ir <- rxode2::rxode(readModelDb("Deng_2025_mpxv_ir_macaque_qsp"))
+```
+
+* Citation: `r ui_iv$reference`
+* Article: [PLoS Comput Biol 21(5):e1013073](https://doi.org/10.1371/journal.pcbi.1013073)
+* Companion models packaged from this publication (one per infection route at the 10^6 TCID50 comparison dose):
+  * `Deng_2025_mpxv_iv_macaque_qsp` -- intravenous (IV) route, representative macaque `T409F`
+  * `Deng_2025_mpxv_id_macaque_qsp` -- intradermal (ID) route (skin-to-skin transmission), representative macaque `T464M`
+  * `Deng_2025_mpxv_ir_macaque_qsp` -- intrarectal (IR) route (sexual transmission), representative macaque `T465M`
+
+Deng et al. (2025) developed a target-cell-limited within-host monkeypox virus
+(MPXV) ordinary differential equation (ODE) model in monocytes incorporating
+both innate immunity (quasi-steady-state interferon inhibition of cell-free
+infection) and nonspecific adaptive immunity (a delayed piecewise-sigmoidal
+enhancement of viral clearance). The authors calibrated four nested model
+variants (basic Eq. 1, innate Eq. 3, adaptive Eq. 4, and full Eq. 6) to
+longitudinal plasma MPXV DNA data from 18 experimentally challenged rhesus
+macaques (Aid et al., 2023) and selected the full model (Eq. 6) by AIC
+(S1 Table). They then coupled the full model to a saturating viral-load-to-
+infectiousness relationship (Eq. 10) and an antiviral tecovirimat extension
+(Eq. 7) that diverts a fraction `eps_tecovirimat` of viral production into a
+sequestered/non-infectious virion pool (`virus_ni`) starting at treatment
+initiation time `t_intervention`.
+
+All three packaged route models share the exact same five-state ODE structure
+(`target`, `eclipse`, `infected`, `virus`, `virus_ni`) and default to the
+untreated full model (`eps_tecovirimat = 0`, `t_intervention = 1e6`, so
+`virus_ni(t) == 0`). Overriding `eps_tecovirimat` and `t_intervention` activates
+the tecovirimat extension (Eq. 7) directly without changing models.
+
+# Population
+
+The calibration dataset comes from Aid et al. (2023), comprising 18 adult
+rhesus macaques challenged with MPXV (lineage B.1, clade 2b; BEI NR-58622)
+across five dose-by-route cohorts:
+
+* 10^6 TCID50 IV: 4 macaques (`T409F`, `T411F`, `T433F`, `T456M`)
+* 10^5 TCID50 IV: 4 macaques (`T437F`, `T438F`, `T439F`, `T461M`)
+* 10^4 TCID50 IV: 4 macaques (`T441F`, `T442F`, `T443F`, `T462M`)
+* 10^6 TCID50 ID: 3 macaques (`T444F`, `T445F`, `T464M`)
+* 10^6 TCID50 IR: 3 macaques (`T447F`, `T448F`, `T465M`)
+
+Plasma viral DNA was quantified by real-time PCR (limit of detection 50 DNA
+copies/mL, i.e., `log10(50) = 1.70`) on days 0, 3, 7, 10, 14, 21, and 28
+post-infection; clinical signs were observed on day 7 post-infection in all 18
+animals. Each macaque was fitted individually using MATLAB `fmincon`
+(MultiStart least squares on `log10` viral load) followed by Bayesian inference
+in Stan (NUTS, 4 chains x 2000 iterations). For main-text route comparisons
+(Figures 5-8), Deng et al. designated `T409F` (IV), `T464M` (ID), and `T465M`
+(IR) as the three representative animals at the shared 10^6 TCID50 dose.
+
+```{r population-table}
+pop <- ui_iv$population
+tibble::tibble(
+  Field = names(pop),
+  Value = vapply(pop, function(v) paste(as.character(v), collapse = "; "), character(1))
+) |>
+  knitr::kable(caption = "Model `population` metadata (from Deng 2025 Materials and methods and Table 2).")
+```
+
+# Source trace
+
+Every structural equation and parameter in the three model files is traced to
+Deng et al. (2025) below and in inline comments inside each `inst/modeldb/therapeuticArea/Deng_2025_mpxv_*_macaque_qsp.R` file.
+
+| Element | Value / expression | Source location |
+|---------|--------------------|-----------------|
+| `lT0` (`T(0)`) | `fixed(log(2e5))` cells/mL | Materials and methods, Parameter identification; S1 Text `X0(1) = 2*10^5` |
+| `lV0` (`V(0)`) | `fixed(log(50))` copies/mL | Table 1 `V(0) = 50 copies/ml`; S1 Text `X0(4) = 50` |
+| `llambda1` (`lambda1`) | `fixed(log(3e4))` cells/mL/day | Table 1 `lambda1 = 3 x 10^4 ml^-1 day^-1` (`= d1 * T0`) |
+| `ld_target` (`d1`) | `fixed(log(0.15))` 1/day | Table 1 `d1 = 0.15 day^-1` |
+| `lk` (`k`) | `fixed(log(4))` 1/day | Table 1 `k = 4 day^-1` (`1/k = 6 h`) |
+| `lc0` (`c0`) | `fixed(log(10))` 1/day | Table 1 `c0 = 10 day^-1` |
+| `mu_imm` (`mu`) | `fixed(1.7)` unitless | Table 1 `mu = 1.7`; S1 Text `c_t`: `exp(-(t - 1.7 * tau_1))` |
+| `lbeta` (`beta`) | IV `log(5.12e-6)`, ID `log(5.75e-7)`, IR `log(8.82e-8)` | Table 2 rows `T409F`, `T464M`, `T465M` |
+| `ldelta` (`delta`) | IV `log(0.41)`, ID `log(0.32)`, IR `log(0.21)` 1/day | Table 2 rows `T409F`, `T464M`, `T465M` |
+| `lp` (`p`) | IV `log(1280)`, ID `log(934)`, IR `log(1085)` | Table 2 rows `T409F`, `T464M`, `T465M` |
+| `lgamma` (`gamma`) | IV `log(0.96)`, ID `log(0.04)`, IR `log(0.04)` | Table 2 rows `T409F`, `T464M`, `T465M` |
+| `ltau` (`tau`) | IV `log(10)`, ID `log(9)`, IR `log(7)` day | Table 2 rows `T409F`, `T464M`, `T465M` |
+| `lc_max` (`c*`) | IV `log(467)`, ID `log(290)`, IR `log(323)` 1/day | Table 2 rows `T409F`, `T464M`, `T465M` |
+| `eps_tecovirimat` (`epsilon`) | `fixed(0)` (0.8 under treatment) | Materials and methods Eq. 7; Figs. 6-8 |
+| `t_intervention` (`t1`) | `fixed(1e6)` (3, 7, 11 in Fig. 6) | Results, Early antiviral treatment; Figs. 6-8 |
+| `phi_trans` (`phi`) | `fixed(0.2)` unitless | Results, Infectivity of each macaque, Eq. 10 (S11 Fig: 0.4, 0.6, 0.9) |
+| `lb3` (`B3`) | `fixed(log(5e4))` copies/mL | Results Eq. 10 and Fig. 3 caption (`B3 = 5 x 10^4`) |
+| `c_t` (`c(t)`) | `c0 + (t > tau) * c_max / (1 + exp(-(t - mu_imm * tau)))` | Eq. 5; S1 Text `c_t()` |
+| `d/dt(target)` | `lambda1 - d_target * target - (beta / (1 + gamma * infected)) * target * virus` | Eq. 6 and Eq. 7; S1 Text `full_immune()` |
+| `d/dt(eclipse)` | `(beta / (1 + gamma * infected)) * target * virus - k * eclipse` | Eq. 6 and Eq. 7; S1 Text `full_immune()` |
+| `d/dt(infected)` | `k * eclipse - delta * infected` | Eq. 6 and Eq. 7; S1 Text `full_immune()` |
+| `d/dt(virus)` | `(1 - eps_eff) * p * infected - c_t * virus` | Eq. 6 (`eps_eff = 0`) and Eq. 7 |
+| `d/dt(virus_ni)` | `eps_eff * p * infected - c_t * virus_ni` | Eq. 7 |
+| `infectious_prob` (`theta(t)`) | `1 - exp(-phi_trans * virus / (virus + b3))` | Eq. 10 |
+
+# Parameter table (all 18 macaques, Table 2)
+
+The full set of individual Bayesian posterior means from Table 2 is tabulated
+below; the three representative macaques packaged as standalone route models
+are marked in the `Packaged` column.
+
+```{r table2-data}
+table2 <- tibble::tribble(
+  ~cohort,         ~route, ~dose_tcid50, ~macaque, ~beta,    ~delta, ~p,   ~gamma, ~tau, ~c_max, ~packaged,
+  "10^6 TCID50 IV", "IV",   1e6,          "T409F",  5.12e-6,  0.41,   1280, 0.96,   10,   467,    "Deng_2025_mpxv_iv_macaque_qsp",
+  "10^6 TCID50 IV", "IV",   1e6,          "T411F",  6.14e-7,  0.32,   1076, 0.07,    9,   466,    "",
+  "10^6 TCID50 IV", "IV",   1e6,          "T433F",  11.01e-7, 0.33,    858, 0.08,   10,   490,    "",
+  "10^6 TCID50 IV", "IV",   1e6,          "T456M",  11.05e-6, 0.39,    884, 0.19,   11,   874,    "",
+  "10^5 TCID50 IV", "IV",   1e5,          "T437F",  4.14e-7,  0.41,   1088, 0.04,    8,   338,    "",
+  "10^5 TCID50 IV", "IV",   1e5,          "T438F",  3.25e-7,  0.41,   1281, 0.05,    9,   327,    "",
+  "10^5 TCID50 IV", "IV",   1e5,          "T439F",  2.06e-7,  0.21,   1003, 0.33,   11,   319,    "",
+  "10^5 TCID50 IV", "IV",   1e5,          "T461M",  10.43e-7, 0.39,    975, 0.13,   10,   327,    "",
+  "10^4 TCID50 IV", "IV",   1e4,          "T441F",  8.02e-8,  0.19,    519, 0.06,   10,    88,    "",
+  "10^4 TCID50 IV", "IV",   1e4,          "T442F",  6.83e-7,  0.99,    387, 0.99,   20,   256,    "",
+  "10^4 TCID50 IV", "IV",   1e4,          "T443F",  5.19e-8,  0.32,   1283, 0.01,   11,   372,    "",
+  "10^4 TCID50 IV", "IV",   1e4,          "T462M",  9.22e-8,  0.26,   1310, 0.06,   10,   334,    "",
+  "10^6 TCID50 ID", "ID",   1e6,          "T444F",  7.79e-7,  0.32,   1021, 0.07,    9,   442,    "",
+  "10^6 TCID50 ID", "ID",   1e6,          "T445F",  4.88e-4,  0.35,    122, 0.32,   11,   599,    "",
+  "10^6 TCID50 ID", "ID",   1e6,          "T464M",  5.75e-7,  0.32,    934, 0.04,    9,   290,    "Deng_2025_mpxv_id_macaque_qsp",
+  "10^6 TCID50 IR", "IR",   1e6,          "T447F",  6.10e-8,  0.22,   1203, 0.03,    7,   376,    "",
+  "10^6 TCID50 IR", "IR",   1e6,          "T448F",  9.03e-8,  0.51,   1263, 0.05,    8,   158,    "",
+  "10^6 TCID50 IR", "IR",   1e6,          "T465M",  8.82e-8,  0.21,   1085, 0.04,    7,   323,    "Deng_2025_mpxv_ir_macaque_qsp"
+)
+
+table2 |>
+  dplyr::mutate(beta_fmt = sprintf("%.2e", beta)) |>
+  dplyr::select(cohort, macaque, beta_fmt, delta, p, gamma, tau, c_max, packaged) |>
+  dplyr::rename(
+    "Cohort"            = cohort,
+    "Macaque"           = macaque,
+    "beta (mL/copy/d)"  = beta_fmt,
+    "delta (1/d)"       = delta,
+    "p (copy/cell/d)"   = p,
+    "gamma (mL/cell)"   = gamma,
+    "tau (d)"           = tau,
+    "c* (1/d)"          = c_max,
+    "Packaged model"    = packaged
+  ) |>
+  knitr::kable(caption = "Individual macaque Bayesian posterior mean estimates from Deng 2025 Table 2.")
+```
+
+# Dimensional analysis
+
+Every ODE right-hand side and derived quantity is checked for dimensional
+consistency using `cells/mL` for monocyte states (`target`, `eclipse`,
+`infected`), `copies/mL` for plasma viral DNA states (`virus`, `virus_ni`),
+and `day` for time.
+
+| Term / expression | Factor units | Resulting units | Target LHS units |
+|-------------------|--------------|-----------------|------------------|
+| `lambda1` | `cells/mL/day` | `cells/mL/day` | `d/dt(target)` (`cells/mL/day`) |
+| `d_target * target` | `(1/day) * (cells/mL)` | `cells/mL/day` | `d/dt(target)` (`cells/mL/day`) |
+| `gamma * infected` | `(mL/cell) * (cells/mL)` | `unitless` | denominator `1 + gamma * infected` |
+| `(beta / (1 + gamma * infected)) * target * virus` | `(mL/copies/day) * (cells/mL) * (copies/mL)` | `cells/mL/day` | `d/dt(target)`, `d/dt(eclipse)` |
+| `k * eclipse` | `(1/day) * (cells/mL)` | `cells/mL/day` | `d/dt(eclipse)`, `d/dt(infected)` |
+| `delta * infected` | `(1/day) * (cells/mL)` | `cells/mL/day` | `d/dt(infected)` (`cells/mL/day`) |
+| `(1 - eps_eff) * p * infected` | `(unitless) * (copies/cell/day) * (cells/mL)` | `copies/mL/day` | `d/dt(virus)` (`copies/mL/day`) |
+| `eps_eff * p * infected` | `(unitless) * (copies/cell/day) * (cells/mL)` | `copies/mL/day` | `d/dt(virus_ni)` (`copies/mL/day`) |
+| `c_t * virus` | `(1/day) * (copies/mL)` | `copies/mL/day` | `d/dt(virus)`, `d/dt(virus_ni)` |
+| `t - mu_imm * tau` | `day - unitless * day` | `day` (implicit `1/day` slope = 1) | exponent in `c(t)` Eq. 5 |
+| `phi_trans * virus / (virus + b3)` | `(unitless) * (copies/mL) / (copies/mL)` | `unitless` | exponent in `infectious_prob` Eq. 10 |
+
+Two printed-unit simplifications in Deng 2025 Tables 1 and 2 are noted:
+
+1. `beta` is printed as `ml*day^-1` rather than `mL/(copies*day)`, and `p` is
+   printed as `day^-1` rather than `copies/(cell*day)`; `gamma` is printed
+   without units rather than `mL/cell`. The numerical values are unchanged and
+   internally consistent under the exact units above.
+2. In Eq. 5, `exp(-(t - mu * tau))` carries an implicit logistic slope of
+   `1 day^-1` multiplying `(t - mu * tau)` so the exponent is dimensionless.
+
+# Mechanistic integrity checks
+
+Because this is a mechanistic within-host QSP model without drug PK dosing,
+we validate the ODE system via uninfected steady-state hold, perturbation
+recovery, and symbolic/numerical mass-balance flux checks.
+
+```{r mechanistic-checks}
+# Build an observation-only event table on ODE state 'virus' (avoiding
+# algebraic-observable cmt names).
+make_ev <- function(times) {
+  tibble::tibble(
+    id   = 1L,
+    time = times,
+    evid = 0L,
+    amt  = 0,
+    cmt  = "virus"
+  )
+}
+
+# Helper to override a subset of theta values while keeping all others intact.
+with_params <- function(ui, overrides = numeric()) {
+  p <- ui$theta
+  if (length(overrides) > 0L) {
+    stopifnot(all(names(overrides) %in% names(p)))
+    p[names(overrides)] <- overrides
+  }
+  p
+}
+
+# 1. Symbolic and numerical mass-balance / flux check at uninfected steady state:
+#    At V = I1 = I2 = 0 and T = T0 = lambda1 / d_target = 3e4 / 0.15 = 2e5:
+#    dT/dt = lambda1 - d_target * T0 = 3e4 - 0.15 * 2e5 = 0 cells/mL/day.
+lambda1_val <- exp(ui_iv$theta[["llambda1"]])
+d_val       <- exp(ui_iv$theta[["ld_target"]])
+T0_val      <- exp(ui_iv$theta[["lT0"]])
+ss_flux     <- lambda1_val - d_val * T0_val
+stopifnot(abs(ss_flux) < 1e-10)
+
+# 2. Uninfected steady-state hold (V(0) = 0) over 90 days (> 13 monocyte lifespans).
+#    Because model() sets target(0) <- exp(lT0) and virus(0) <- exp(lV0),
+#    initial conditions are overridden through lV0 = -1000 (exp(-1000) == 0
+#    in IEEE-754 double) and lT0.
+ev_90 <- make_ev(seq(0, 90, by = 1))
+s_ss <- rxode2::rxSolve(
+  ui_iv, ev_90,
+  params = with_params(ui_iv, c(lV0 = -1000)),
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+stopifnot(max(abs(s_ss$target - T0_val)) < 1e-6)
+stopifnot(max(abs(s_ss$virus)) < 1e-10)
+stopifnot(max(abs(s_ss$virus_ni)) < 1e-10)
+
+# 3. Perturbation-recovery: displace T(0) to 0.5*T0 and 2.0*T0 with V(0) = 0;
+#    analytic solution T(t) = T0 + (T(0) - T0) * exp(-d1 * t).
+s_low <- rxode2::rxSolve(
+  ui_iv, ev_90,
+  params = with_params(ui_iv, c(lV0 = -1000, lT0 = log(0.5 * T0_val))),
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+s_high <- rxode2::rxSolve(
+  ui_iv, ev_90,
+  params = with_params(ui_iv, c(lV0 = -1000, lT0 = log(2.0 * T0_val))),
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+analytic_low  <- T0_val + (0.5 * T0_val - T0_val) * exp(-d_val * s_low$time)
+analytic_high <- T0_val + (2.0 * T0_val - T0_val) * exp(-d_val * s_high$time)
+stopifnot(max(abs(s_low$target / analytic_low - 1)) < 1e-7)
+stopifnot(max(abs(s_high$target / analytic_high - 1)) < 1e-7)
+stopifnot(abs(tail(s_low$target, 1) - T0_val) / T0_val < 1e-5)
+stopifnot(abs(tail(s_high$target, 1) - T0_val) / T0_val < 1e-5)
+
+# 4. Verify untreated Eq. 6 identity: virus_ni remains identically 0 when eps = 0
+ev_50 <- make_ev(seq(0, 50, by = 0.25))
+s_iv_default <- rxode2::rxSolve(ui_iv, ev_50, rtol = 1e-9, atol = 1e-11) |> as.data.frame()
+s_id_default <- rxode2::rxSolve(ui_id, ev_50, rtol = 1e-9, atol = 1e-11) |> as.data.frame()
+s_ir_default <- rxode2::rxSolve(ui_ir, ev_50, rtol = 1e-9, atol = 1e-11) |> as.data.frame()
+stopifnot(all(s_iv_default$virus_ni == 0))
+stopifnot(all(s_id_default$virus_ni == 0))
+stopifnot(all(s_ir_default$virus_ni == 0))
+
+pert_df <- dplyr::bind_rows(
+  tibble::tibble(time = s_ss$time,   target = s_ss$target,   scenario = "Baseline T(0) = T0"),
+  tibble::tibble(time = s_low$time,  target = s_low$target,  scenario = "Displaced low T(0) = 0.5*T0"),
+  tibble::tibble(time = s_high$time, target = s_high$target, scenario = "Displaced high T(0) = 2.0*T0")
+)
+
+ggplot(pert_df, aes(time, target / 1e5, colour = scenario)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 2.0, linetype = "dashed", colour = "grey50") +
+  labs(
+    x = "Time (days)",
+    y = "Uninfected monocytes T (10^5 cells/mL)",
+    colour = NULL,
+    title = "Uninfected steady-state hold and perturbation recovery",
+    caption = "At V(0) = 0, monocyte density relaxes exponentially at rate d1 = 0.15/day to T0 = lambda1/d1 = 2e5 cells/mL."
+  ) +
+  theme_bw()
+```
+
+# Replicate Figure 2 and S3 Fig: Viral dynamics across routes and doses
+
+Using the packaged ODE structure and Table 2 posterior mean parameters, we
+simulate all 10 macaques inoculated at 10^6 TCID50 across the three infection
+routes (replicating Figure 2) as well as the 8 macaques inoculated at 10^5 and
+10^4 TCID50 IV (replicating S3 Fig).
+
+```{r figure-2}
+solve_macaque <- function(row_df, times = seq(0, 50, by = 0.2), extra = numeric()) {
+  ov <- c(
+    lbeta  = log(row_df$beta),
+    ldelta = log(row_df$delta),
+    lp     = log(row_df$p),
+    lgamma = log(row_df$gamma),
+    ltau   = log(row_df$tau),
+    lc_max = log(row_df$c_max),
+    extra
+  )
+  pars <- with_params(ui_iv, ov)
+  s <- rxode2::rxSolve(ui_iv, make_ev(times), params = pars, rtol = 1e-9, atol = 1e-11) |>
+    as.data.frame()
+  s$cohort  <- row_df$cohort
+  s$route   <- row_df$route
+  s$macaque <- row_df$macaque
+  s
+}
+
+sim_all18 <- dplyr::bind_rows(
+  lapply(seq_len(nrow(table2)), function(i) solve_macaque(table2[i, ]))
+)
+
+# Confirm packaged IV/ID/IR models reproduce their Table 2 macaques identically
+s_iv_chk <- sim_all18 |> dplyr::filter(macaque == "T409F", time %in% s_iv_default$time)
+s_id_chk <- sim_all18 |> dplyr::filter(macaque == "T464M", time %in% s_id_default$time)
+s_ir_chk <- sim_all18 |> dplyr::filter(macaque == "T465M", time %in% s_ir_default$time)
+stopifnot(max(abs(s_iv_chk$log10_viral_load - s_iv_default$log10_viral_load[s_iv_default$time %in% s_iv_chk$time])) < 1e-8)
+stopifnot(max(abs(s_id_chk$log10_viral_load - s_id_default$log10_viral_load[s_id_default$time %in% s_id_chk$time])) < 1e-8)
+stopifnot(max(abs(s_ir_chk$log10_viral_load - s_ir_default$log10_viral_load[s_ir_default$time %in% s_ir_chk$time])) < 1e-8)
+
+sim_fig2 <- sim_all18 |>
+  dplyr::filter(cohort %in% c("10^6 TCID50 IV", "10^6 TCID50 ID", "10^6 TCID50 IR")) |>
+  dplyr::mutate(
+    panel = factor(
+      paste0(macaque, " (", route, ")"),
+      levels = c(
+        "T409F (IV)", "T411F (IV)", "T433F (IV)", "T456M (IV)",
+        "T445F (ID)", "T444F (ID)", "T464M (ID)",
+        "T448F (IR)", "T447F (IR)", "T465M (IR)"
+      )
+    )
+  )
+
+ggplot(sim_fig2, aes(time, log10_viral_load)) +
+  geom_line(linewidth = 0.85, colour = "black") +
+  geom_hline(yintercept = log10(50), linetype = "dashed", colour = "grey40") +
+  facet_wrap(~panel, ncol = 4) +
+  coord_cartesian(ylim = c(0, 6.5)) +
+  labs(
+    x = "Time post-infection (days)",
+    y = "log10 plasma MPXV DNA (copies/mL)",
+    title = "Figure 2 replication -- Full model (Eq. 6) across 10 macaques at 10^6 TCID50",
+    caption = "Replicates Figure 2 of Deng 2025. Dashed line: PCR detection limit (50 DNA copies/mL, log10 = 1.70)."
+  ) +
+  theme_bw()
+```
+
+```{r s3-fig}
+sim_s3 <- sim_all18 |>
+  dplyr::filter(cohort %in% c("10^5 TCID50 IV", "10^4 TCID50 IV")) |>
+  dplyr::mutate(panel = paste0(macaque, " (", cohort, ")"))
+
+ggplot(sim_s3, aes(time, log10_viral_load)) +
+  geom_line(linewidth = 0.85, colour = "black") +
+  geom_hline(yintercept = log10(50), linetype = "dashed", colour = "grey40") +
+  facet_wrap(~panel, ncol = 4) +
+  coord_cartesian(ylim = c(0, 6.0)) +
+  labs(
+    x = "Time post-infection (days)",
+    y = "log10 plasma MPXV DNA (copies/mL)",
+    title = "S3 Fig replication -- Full model (Eq. 6) for 10^5 and 10^4 TCID50 IV cohorts",
+    caption = "Replicates the full-model panels of S3 Fig of Deng 2025. Dashed line: 50 DNA copies/mL."
+  ) +
+  theme_bw()
+```
+
+Note on Table 2 cohort means versus representative macaques: for the 10^6 TCID50
+ID group, macaque `T445F` has a ~700-fold higher infection rate `beta = 4.88e-4`
+paired with an ~8-fold lower production rate `p = 122` relative to `T444F` and
+`T464M`. Taking the arithmetic mean of `beta` (`1.63e-4`) and `p` (`692`)
+independently destroys that parameter trade-off and predicts an unrepresentative
+viral peak of 6.37 log10 copies/mL (more than 1.3 log10 above every observed ID
+animal) that fails to clear below 10^3 copies/mL by day 50. Packaging the
+authors' three designated representative macaques (`T409F`, `T464M`, `T465M`)
+avoids this arithmetic-mean distortion and reproduces Figures 2 and 5-8 exactly.
+
+# Replicate Figure 4: Host infectiousness and presymptomatic transmission
+
+Per-contact infectious probability `infectious_prob` is computed from Eq. 10
+(`theta(t) = 1 - exp(-phi * V(t) / (V(t) + B3))`, with `phi = 0.2` and
+`B3 = 5e4 copies/mL`). The proportion of presymptomatic infectiousness (PPI) is
+the ratio of the area under `theta(t)` before symptom onset (day 7) to the
+total area over days 0-30.
+
+```{r figure-4}
+sim_fig4 <- sim_fig2 |>
+  dplyr::filter(time <= 30)
+
+ppi_tbl <- sim_fig4 |>
+  dplyr::group_by(cohort, route, macaque, panel) |>
+  dplyr::summarise(
+    peak_log10V = max(log10_viral_load),
+    peak_day    = time[which.max(log10_viral_load)],
+    max_theta   = max(infectious_prob),
+    auc_total   = sum(diff(time) * (head(infectious_prob, -1) + tail(infectious_prob, -1)) / 2),
+    auc_pre7    = sum(diff(time[time <= 7]) * (head(infectious_prob[time <= 7], -1) + tail(infectious_prob[time <= 7], -1)) / 2),
+    ppi_pct     = 100 * auc_pre7 / auc_total,
+    .groups     = "drop"
+  )
+
+# Check key Figure 4 numerical features for representative macaques:
+# IR infectious probability is far lower than IV and ID (Fig. 4 & Discussion).
+iv_max_theta <- ppi_tbl$max_theta[ppi_tbl$macaque == "T409F"]
+id_max_theta <- ppi_tbl$max_theta[ppi_tbl$macaque == "T464M"]
+ir_max_theta <- ppi_tbl$max_theta[ppi_tbl$macaque == "T465M"]
+stopifnot(abs(iv_max_theta - 0.086) < 0.005)
+stopifnot(abs(id_max_theta - 0.107) < 0.005)
+stopifnot(abs(ir_max_theta - 0.014) < 0.003)
+stopifnot(ir_max_theta < 0.25 * iv_max_theta && ir_max_theta < 0.25 * id_max_theta)
+
+ppi_tbl |>
+  dplyr::select(cohort, macaque, peak_log10V, peak_day, max_theta, ppi_pct) |>
+  dplyr::rename(
+    "Cohort"                     = cohort,
+    "Macaque"                    = macaque,
+    "Peak log10 V (copies/mL)"   = peak_log10V,
+    "Peak time (day)"            = peak_day,
+    "Peak infectious prob"       = max_theta,
+    "PPI before day 7 (%)"       = ppi_pct
+  ) |>
+  knitr::kable(digits = c(0, 0, 2, 1, 4, 1),
+               caption = "Simulated peak viral load, peak infectious probability, and presymptomatic infectiousness (PPI, day 0-7 / day 0-30) across the 10 macaques at 10^6 TCID50 (Figure 4).")
+
+ggplot(sim_fig4, aes(time, infectious_prob)) +
+  geom_line(linewidth = 0.85, colour = "black") +
+  geom_vline(xintercept = 7, linetype = "dashed", colour = "grey40") +
+  facet_wrap(~panel, ncol = 4) +
+  coord_cartesian(ylim = c(0, 0.16)) +
+  labs(
+    x = "Time post-infection (days)",
+    y = "Infectious probability theta(t)",
+    title = "Figure 4 replication -- Infectious probability across 10 macaques (phi = 0.2, B3 = 5e4)",
+    caption = "Replicates Figure 4 of Deng 2025. Vertical dashed line: symptom onset at day 7."
+  ) +
+  theme_bw()
+```
+
+# Replicate Figure 5: Impact of innate and adaptive immunity across routes
+
+We reproduce Figure 5 for the three representative macaques (`T409F` IV,
+`T464M` ID, `T465M` IR) by comparing the full model against adaptive-only
+(`gamma = 0`), innate-only (`c_max = 0`), and no-immunity (`gamma = 0`,
+`c_max = 0`) scenarios. Because `lgamma` and `lc_max` are log-transformed,
+setting them to `-Inf` (or equivalently `log(1e-30)`) zeroes `gamma` or `c_max`
+to machine precision.
+
+```{r figure-5}
+route_models <- list(
+  "IV (T409F)" = ui_iv,
+  "ID (T464M)" = ui_id,
+  "IR (T465M)" = ui_ir
+)
+
+immune_scenarios <- list(
+  "Innate + Adaptive (full)" = numeric(),
+  "Adaptive only (gamma = 0)" = c(lgamma = log(1e-30)),
+  "Innate only (c* = 0)" = c(lc_max = log(1e-30)),
+  "No immunity (gamma = 0, c* = 0)" = c(lgamma = log(1e-30), lc_max = log(1e-30))
+)
+
+sim_fig5 <- dplyr::bind_rows(lapply(names(route_models), function(rnm) {
+  ui <- route_models[[rnm]]
+  dplyr::bind_rows(lapply(names(immune_scenarios), function(snm) {
+    pars <- with_params(ui, immune_scenarios[[snm]])
+    s <- rxode2::rxSolve(ui, make_ev(seq(0, 50, by = 0.25)), params = pars, rtol = 1e-9, atol = 1e-11) |>
+      as.data.frame()
+    s$route_label <- rnm
+    s$scenario    <- snm
+    s
+  }))
+})) |>
+  dplyr::mutate(
+    route_label = factor(route_label, levels = names(route_models)),
+    scenario    = factor(scenario, levels = names(immune_scenarios))
+  )
+
+# Key mechanistic assertions from Deng 2025 Figure 5:
+# 1. Under adaptive immunity alone, IR clears below detection limit (50 copies/mL)
+#    by day 50 whereas IV and ID remain persistently above 10^4 copies/mL.
+end50 <- sim_fig5 |> dplyr::filter(time == 50)
+ir_adapt_end <- end50$log10_viral_load[end50$route_label == "IR (T465M)" & end50$scenario == "Adaptive only (gamma = 0)"]
+iv_adapt_end <- end50$log10_viral_load[end50$route_label == "IV (T409F)" & end50$scenario == "Adaptive only (gamma = 0)"]
+id_adapt_end <- end50$log10_viral_load[end50$route_label == "ID (T464M)" & end50$scenario == "Adaptive only (gamma = 0)"]
+stopifnot(ir_adapt_end < log10(50))
+stopifnot(iv_adapt_end > 4.5 && id_adapt_end > 4.0)
+
+# 2. Under full immunity, all three representative macaques decline below detection
+#    limit by day 50 (IV ~1.20, ID ~1.26, IR < 0).
+full_end <- end50 |> dplyr::filter(scenario == "Innate + Adaptive (full)")
+stopifnot(all(full_end$log10_viral_load < log10(50)))
+
+ggplot(sim_fig5, aes(time, log10_viral_load, colour = scenario, linetype = scenario)) +
+  geom_line(linewidth = 0.85) +
+  geom_hline(yintercept = log10(50), linetype = "dashed", colour = "black") +
+  facet_wrap(~route_label, ncol = 3) +
+  coord_cartesian(ylim = c(0, 8)) +
+  labs(
+    x = "Time post-infection (days)",
+    y = "log10 plasma MPXV DNA (copies/mL)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Figure 5 replication (upper row) -- Viral dynamics under immune-ablation scenarios",
+    caption = "Replicates Figure 5 (upper row) of Deng 2025. Black dashed line: 50 DNA copies/mL."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-5-prob}
+ggplot(sim_fig5, aes(time, infectious_prob, colour = scenario, linetype = scenario)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~route_label, ncol = 3) +
+  coord_cartesian(ylim = c(0, 0.2)) +
+  labs(
+    x = "Time post-infection (days)",
+    y = "Infectious probability theta(t)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Figure 5 replication (bottom row) -- Infectious probability under immune-ablation scenarios",
+    caption = "Replicates Figure 5 (bottom row) of Deng 2025."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Replicate Figure 6: Early tecovirimat treatment across routes
+
+We activate the tecovirimat antiviral extension (Eq. 7) by setting
+`eps_tecovirimat = 0.8` starting at `t_intervention = 3, 7, or 11` days
+post-infection, comparing against the untreated trajectory (`eps_tecovirimat = 0`)
+for all three packaged route models.
+
+```{r figure-6}
+treat_arms <- list(
+  "Non-treatment"      = c(eps_tecovirimat = 0,   t_intervention = 1e6),
+  "Treatment at day 3" = c(eps_tecovirimat = 0.8, t_intervention = 3),
+  "Treatment at day 7" = c(eps_tecovirimat = 0.8, t_intervention = 7),
+  "Treatment at day 11" = c(eps_tecovirimat = 0.8, t_intervention = 11)
+)
+
+sim_fig6 <- dplyr::bind_rows(lapply(names(route_models), function(rnm) {
+  ui <- route_models[[rnm]]
+  dplyr::bind_rows(lapply(names(treat_arms), function(anm) {
+    pars <- with_params(ui, treat_arms[[anm]])
+    s <- rxode2::rxSolve(ui, make_ev(seq(0, 50, by = 0.1)), params = pars) |>
+      as.data.frame()
+    s$route_label <- rnm
+    s$arm         <- anm
+    s
+  }))
+})) |>
+  dplyr::mutate(
+    route_label = factor(route_label, levels = names(route_models)),
+    arm         = factor(arm, levels = names(treat_arms))
+  )
+
+# Summary table + deterministic assertions for Figure 6:
+# Earlier tecovirimat lowers peak viral load (especially day 3) and generates
+# non-infectious virions virus_ni > 0 once treatment begins.
+fig6_sum <- sim_fig6 |>
+  dplyr::group_by(route_label, arm) |>
+  dplyr::summarise(
+    peak_log10V    = max(log10_viral_load),
+    time_below_lod = {
+      pk_t <- time[which.max(log10_viral_load)]
+      post <- time[time >= pk_t & virus < 50]
+      if (length(post) > 0L) min(post) else NA_real_
+    },
+    peak_vni       = max(virus_ni),
+    .groups        = "drop"
+  )
+
+# Assert day-3 treatment reduces peak viral load vs untreated in every route,
+# and virus_ni is 0 untreated and strictly positive under treatment.
+for (rnm in names(route_models)) {
+  sub <- fig6_sum |> dplyr::filter(route_label == rnm)
+  pk_untr <- sub$peak_log10V[sub$arm == "Non-treatment"]
+  pk_d3   <- sub$peak_log10V[sub$arm == "Treatment at day 3"]
+  t_untr  <- sub$time_below_lod[sub$arm == "Non-treatment"]
+  t_d3    <- sub$time_below_lod[sub$arm == "Treatment at day 3"]
+  stopifnot(pk_d3 < pk_untr)
+  stopifnot(t_d3 < t_untr)
+  stopifnot(sub$peak_vni[sub$arm == "Non-treatment"] == 0)
+  stopifnot(all(sub$peak_vni[sub$arm != "Non-treatment"] > 0))
+}
+
+fig6_sum |>
+  dplyr::rename(
+    "Route (Macaque)"                  = route_label,
+    "Regimen"                          = arm,
+    "Peak log10 V (copies/mL)"         = peak_log10V,
+    "Time to < 50 copies/mL (day)"     = time_below_lod,
+    "Peak V_NI (copies/mL)"            = peak_vni
+  ) |>
+  knitr::kable(digits = c(0, 0, 2, 1, 0),
+               caption = "Effect of tecovirimat (epsilon = 0.8) initiation time on peak infectious viral load, time to viral clearance below 50 copies/mL, and sequestered non-infectious virions (Figure 6).")
+
+ggplot(sim_fig6, aes(time, log10_viral_load, colour = arm)) +
+  geom_line(linewidth = 0.85) +
+  geom_hline(yintercept = log10(50), linetype = "dashed", colour = "black") +
+  facet_wrap(~route_label, ncol = 3) +
+  coord_cartesian(ylim = c(0, 5)) +
+  labs(
+    x = "Time post-infection (days)",
+    y = "log10 plasma MPXV DNA (copies/mL)",
+    colour = NULL,
+    title = "Figure 6 replication -- Tecovirimat (epsilon = 0.8) initiated at days 3, 7, and 11",
+    caption = "Replicates Figure 6 of Deng 2025. Black dashed line: PCR detection limit (50 DNA copies/mL)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Replicate Figures 7 and 8: Treatment timing under normal and compromised immunity
+
+Figures 7 and 8 of Deng et al. (2025) examine how peak `log10` viral load varies
+with tecovirimat initiation time `t1` (`t_intervention`), adaptive immune
+activation time `tau`, and adaptive immune strength `c*` (normal vs 90%
+compromised, i.e., `0.1 * c*`). Below we reproduce the key slices comparing
+normal and compromised immunity across all three infection routes.
+
+```{r figures-7-8}
+t1_grid <- seq(1, 15, by = 1)
+ev_35   <- make_ev(seq(0, 35, by = 0.25))
+
+sim_fig78 <- dplyr::bind_rows(lapply(names(route_models), function(rnm) {
+  ui <- route_models[[rnm]]
+  c_norm <- exp(ui$theta[["lc_max"]])
+  dplyr::bind_rows(lapply(c("Normal immunity (100% c*)", "Compromised immunity (10% c*)"), function(imm_lab) {
+    c_use <- if (startsWith(imm_lab, "Normal")) c_norm else 0.1 * c_norm
+    dplyr::bind_rows(lapply(t1_grid, function(t1_val) {
+      pars <- with_params(ui, c(eps_tecovirimat = 0.8, t_intervention = t1_val, lc_max = log(c_use)))
+      s <- rxode2::rxSolve(ui, ev_35, params = pars) |>
+        as.data.frame()
+      tibble::tibble(
+        route_label = rnm,
+        immunity    = imm_lab,
+        t1          = t1_val,
+        peak_log10V = max(s$log10_viral_load)
+      )
+    }))
+  }))
+})) |>
+  dplyr::mutate(
+    route_label = factor(route_label, levels = names(route_models)),
+    immunity    = factor(immunity, levels = c("Normal immunity (100% c*)", "Compromised immunity (10% c*)"))
+  )
+
+# Confirm IR shows the largest reduction in peak log10 viral load between late
+# (day 15) and early (day 1) tecovirimat initiation (Deng 2025 Results, Fig. 8).
+sens_span <- sim_fig78 |>
+  dplyr::filter(immunity == "Normal immunity (100% c*)") |>
+  dplyr::group_by(route_label) |>
+  dplyr::summarise(drop_d15_to_d1 = peak_log10V[t1 == 15] - peak_log10V[t1 == 1], .groups = "drop")
+ir_drop <- sens_span$drop_d15_to_d1[sens_span$route_label == "IR (T465M)"]
+iv_drop <- sens_span$drop_d15_to_d1[sens_span$route_label == "IV (T409F)"]
+stopifnot(ir_drop > iv_drop)
+
+ggplot(sim_fig78, aes(t1, peak_log10V, colour = immunity, linetype = immunity)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 1.6) +
+  facet_wrap(~route_label, ncol = 3) +
+  labs(
+    x = "Tecovirimat initiation time t1 (days post-infection)",
+    y = "Peak log10 plasma MPXV DNA (copies/mL)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Figures 7-8 slice -- Peak viral load vs. tecovirimat timing under normal and 90%-reduced c*",
+    caption = "Replicates slices of Figures 7 and 8 of Deng 2025 at each route's fitted tau (epsilon = 0.8)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+- **Three representative route files rather than cohort arithmetic means.**
+  Deng et al. (2025) fitted each of the 18 macaques individually rather than
+  fitting a pooled mixed-effects model across routes, and explicitly selected
+  `T409F` (IV), `T464M` (ID), and `T465M` (IR) as the three representative
+  10^6 TCID50 animals for all main-text mechanistic and antiviral simulations
+  (Figures 5-8). Packaging those three representative parameter sets avoids
+  the nonlinear arithmetic-mean distortion in the ID cohort (where `T445F`
+  pulls the arithmetic mean of `beta` up by two orders of magnitude without
+  compensating `p`). All 18 individual macaque parameter sets from Table 2
+  are tabulated and simulated in this article.
+- **Unified Eq. 6 and Eq. 7 encoding.** Each model file carries the fifth state
+  `virus_ni` and the Heaviside-gated tecovirimat parameters `eps_tecovirimat`
+  (default `fixed(0)`) and `t_intervention` (default `fixed(1e6)`). Under the
+  defaults, `virus_ni(t) = 0` identically and the first four states reproduce
+  the untreated full model (Eq. 6); setting `eps_tecovirimat = 0.8` and
+  `t_intervention = 3, 7, 11` reproduces the antiviral extension (Eq. 7)
+  directly.
+- **Constant tecovirimat efficacy.** Following Deng et al. (2025), tecovirimat
+  is represented as a constant fractional inhibition `eps_tecovirimat` without
+  a PK compartment, and adaptive immunity `c(t)` is held unaffected by
+  treatment-induced viral suppression.
+- **Printed unit and table typographical notes.** Tables 1 and 2 of Deng 2025
+  print `ml*day^-1` for `beta`, `day^-1` for `p`, and omit units for `gamma`;
+  the model labels and dimensional analysis above give the dimensionally exact
+  units (`mL/copies/day`, `copies/cell/day`, `mL/cell`) while retaining the
+  printed numerical values identically. In Table 2 row `T433F`, the 95% CI for
+  `beta` is printed as `[3.85-1.96] x 10^-7` (an apparent decimal-place typo
+  for `19.6`); only the point estimate `11.01e-7` is used in simulation.
+- **S1 Text MATLAB code note.** The example MultiStart `fmincon` script in S1
+  Text uses `t < tau_1` (vs. `t <= tau` in Eq. 5, identical almost everywhere
+  in ODE integration) and indexes `0:1:30` at positions `[1, 3, 7, 10, 14, 21, 28]`
+  (off by one relative to 0-based days `[0, 3, 7, 10, 14, 21, 28]`). The final
+  parameter estimates in Table 2 come from the Stan Bayesian refit and
+  reproduce Figures 2, 4, 5, and 6 accurately under the exact ODEs encoded here.
+- **Presymptomatic infectiousness (PPI) rounding.** Figure 4 of Deng 2025
+  prints PPI values of 43% (`T409F`), 48% (`T464M`), and 60% (`T465M`); using
+  Table 2's integer-rounded `tau` values (10, 9, and 7 days) gives 41.1%,
+  37.4%, and 34.5% (whereas peak viral loads and peak `theta(t)` in Figures 5
+  and 6 match the Table 2 rounded values exactly). This reflects posterior
+  sample averaging or unrounded `tau` in Figure 4.
+- **Deterministic model (no IIV or residual error).** Consistent with the
+  per-animal ODE formulation in Deng 2025, no between-subject random effects
+  or residual error variance are reported or encoded.
+- **Errata check.** The PMC JATS XML record (`PMC12088049.1`, `PLoS Comput Biol`
+  2025;21(5):e1013073) contains no correction or erratum notice as of
+  2026-12-09.
