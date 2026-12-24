@@ -10422,8 +10422,8 @@ navbar:
         href: articles/Mulyukov_2018_ranibizumab.html
       - text: "Ranibizumab (Xu 2013)"
         href: articles/Xu_2013_ranibizumab.html
-      - text: "Ranibizumab cyno qsp (Crawshaw 2025)"
-        href: articles/Crawshaw_2025_ranibizumab_cyno_qsp.html
+      - text: "Ranibizumab rabbit (Lamirande 2026)"
+        href: articles/Lamirande_2026_ranibizumab_rabbit.html
       - text: "Ranitidine (Hawwa 2013)"
         href: articles/Hawwa_2013_ranitidine.html
       - text: "Rbd1016 human (Wu 2026)"
@@ -16111,6 +16111,7 @@ articles:
   - articles/Lallemand_2023_benzylpenicillin_horse
   - articles/Lalovic_2020_lemborexant
   - articles/Lam_2025_ondansetron
+  - articles/Lamirande_2026_ranibizumab_rabbit
   - articles/Lamoth_2009_imipenem
   - articles/LamsfusCalle_2024_malaria_hrp2
   - articles/Landersdorfer_2007_flucloxacillin
