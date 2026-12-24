@@ -5258,6 +5258,12 @@ navbar:
         href: articles/Oliveira_2026_antiretroviral_implant_rabbit.html
       - text: "Islatravir rat (Kinsale 2024)"
         href: articles/Kinsale_2024_islatravir_rat.html
+      - text: "Isoflurane arterial (Hsu 2026)"
+        href: articles/Hsu_2026_isoflurane.html
+      - text: "Isoflurane endtidal (Hsu 2026)"
+        href: articles/Hsu_2026_isoflurane.html
+      - text: "Isoflurane mixedvenous (Hsu 2026)"
+        href: articles/Hsu_2026_isoflurane.html
       - text: "Isolariciresinol rat (Liu 2024)"
         href: articles/Liu_2024_spatholobiCaulis.html
       - text: "Isoniazid (Aruldhas 2019)"
@@ -12765,6 +12771,7 @@ articles:
   - articles/Hosseini_2024_flt3lfc
   - articles/HourcadePotelleret_2014_trastuzumab
   - articles/Howden_2025_antisecretory_mbma
+  - articles/Hsu_2026_isoflurane
   - articles/Hu_2014_bapineuzumab
   - articles/Hu_2017_peginterferon_beta_1a
   - articles/Hu_2019_coptisine_rat
