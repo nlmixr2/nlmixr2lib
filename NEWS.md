@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cojutti 2026 cefiderocol continuous infusion ([doi:10.1093/jac/dkag379](https://doi.org/10.1093/jac/dkag379)) -- critically ill adults with Gram-negative infections.
+- Add Italia 2026 [177Lu]Lu-PSMA-617 radiopharmaceutical therapy QSP model ([doi:10.1371/journal.pcbi.1013847](https://doi.org/10.1371/journal.pcbi.1013847)) -- mechanistic in silico model for metastatic castration-resistant prostate cancer.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
