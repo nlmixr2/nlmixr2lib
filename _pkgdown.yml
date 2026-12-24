@@ -2480,6 +2480,8 @@ navbar:
         href: articles/Diao_2016_daclizumab_cd56bright.html
       - text: "Daclizumab treg (Diao 2016)"
         href: articles/Diao_2016_daclizumab_treg.html
+      - text: "Dactinomycin (Hill 2014)"
+        href: articles/Hill_2014_dactinomycin.html
       - text: "Dactinomycin (Mondick 2006)"
         href: articles/Mondick_2006_dactinomycin.html
       - text: "Daidzin rat (Liu 2024)"
@@ -12714,6 +12716,7 @@ articles:
   - articles/Hietala_2010_artemether_lumefantrine_malaria
   - articles/HillMcManus_2017_febuxostat_lesinurad
   - articles/HillMcManus_2021_febuxostat_allopurinol
+  - articles/Hill_2014_dactinomycin
   - articles/Hirai_2016_febuxostat
   - articles/Hirai_2022_digoxin
   - articles/Hirasawa_2022_leicns_pk31_csf_flow

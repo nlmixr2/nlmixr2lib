@@ -1,0 +1,624 @@
+---
+title: "Dactinomycin (Hill 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dactinomycin (Hill 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hill_2014_dactinomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hill_2014_dactinomycin"))$description`
+* Article: [Clin Pharmacokinet. 2014;53(8):741-751](https://doi.org/10.1007/s40262-014-0153-2)
+* Open-access full text: [PMC4111883](https://pmc.ncbi.nlm.nih.gov/articles/PMC4111883/)
+
+# Population
+
+Hill et al. (2014) characterised the clinical pharmacokinetics of actinomycin D
+(dactinomycin; Act D) and evaluated *ABCB1* pharmacogenetic variation in
+pediatric and young-adult patients (eligible age <= 21 years) receiving Act D as
+part of standard chemotherapy across two UK multicentre studies (PK 2003 08 and
+PK 2006 07 / ClinicalTrials.gov NCT00900354, approved by the UK Trent
+Multicentre Research Ethics Committee). Between August 2004 and September 2012,
+158 patients were recruited (median age 4.6 years, range 0.3-19.8 years; 78 male
+and 80 female; 89% White British). After quality-control exclusions (storage
+stability > 6 months, sample contamination, invalid assays, and one sample below
+the LC-MS/MS LLOQ of 0.25 ng/mL [0.25 ug/L]), 650 valid plasma samples from 117
+patients informed the population pharmacokinetic model (Hill 2014 Table 1).
+
+In the 117-patient PK cohort, age bands were < 1 year (9 patients, 8%), 1-3
+years (30, 26%), 3-10 years (54, 46%), and 10-21 years (24, 21%); 55 patients
+(47%) were female and 103 (88%) were White British. Body weight was distributed
+across < 10 kg (16, 14%), 10-30 kg (71, 61%), 30-60 kg (24, 21%), and > 60 kg
+(6, 5%; spanning approximately 5 to 87 kg in Figure 3). Body surface area (BSA)
+was < 0.5 m^2 in 20 patients (17%), 0.5-1.0 m^2 in 65 (56%), > 1.0 m^2 in 31
+(26%), and unknown in 1 (1%). Diagnoses in the PK cohort were Wilms tumour (44,
+38%), rhabdomyosarcoma (44, 38%), Ewing sarcoma (24, 21%), and other tumours
+(5, 4%). Act D was given as a short intravenous infusion (1-5 min) at doses of
+0.19-2.5 mg (0.4-1.6 mg/m^2), capped at 2 mg for larger children (BSA > 1.3 m^2
+at the 1.5 mg/m^2 protocol dose), with infants < 1 year or < 10 kg dosed at
+0.02-0.05 mg/kg. Post-hoc covariate screening in Stata against empirical Bayes
+estimates (`etaCL` and `etaV1`) found no significant associations with age, sex,
+serum creatinine (n = 113; median 37 umol/L, range 12-90 umol/L), central venous
+catheter line type (single, double, Portocath), or *ABCB1* genotypes (1236C>T,
+3435C>T, 2677G>T/A; n = 105 matched PK-PG patients).
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("Hill_2014_dactinomycin"))$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Hill_2014_dactinomycin.R`. The table below
+collects every equation and parameter in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural PK model | 3-compartment IV (`central`, `peripheral1`, `peripheral2`) | Hill 2014 Methods (Pharmacokinetic Analysis) and Results (Model 2, OFV = 1372 vs 1573 for Model 1; Supplementary Table S2) |
+| Allometric scaling equations | `log(theta_i) = log(theta) + theta_A * log(WT_i / 70) + eta_i` | Hill 2014 Methods (Pharmacokinetic Analysis, unnumbered Equations 1 and 2) |
+| `lcl` (CL at 70 kg) | `log(13.9)` L/h | Hill 2014 Table 2 & Supplementary Table S2: CL = 13.9 L/h/70 kg (bootstrap median 13.8, 95% CI 12.6-14.9) |
+| `lq` (Q2 at 70 kg) | `log(15.3)` L/h | Hill 2014 Table 2 & Supplementary Table S2: Q2 = 15.3 L/h/70 kg (bootstrap median 15.5, 95% CI 10.7-21.1) |
+| `lq2` (Q3 at 70 kg) | `log(36.2)` L/h | Hill 2014 Table 2 & Supplementary Table S2: Q3 = 36.2 L/h/70 kg (bootstrap median 36.5, 95% CI 27.8-44.8) |
+| `lvc` (V1 at 70 kg) | `log(7.50)` L | Hill 2014 Table 2 & Supplementary Table S2: V1 = 7.50 L/70 kg (bootstrap median 7.6, 95% CI 5.3-10.0) |
+| `lvp` (V2 at 70 kg) | `log(17.1)` L | Hill 2014 Table 2 & Supplementary Table S2: V2 = 17.1 L/70 kg (bootstrap median 17.1, 95% CI 12.2-25.0) |
+| `lvp2` (V3 at 70 kg) | `log(388)` L | Hill 2014 Table 2 & Supplementary Table S2: V3 = 388 L/70 kg (bootstrap median 388, 95% CI 344-441) |
+| `e_wt_cl` | `fixed(0.75)` | Hill 2014 Methods (Pharmacokinetic Analysis): allometric exponent fixed to 0.75 for clearances (CL, Q2, Q3) |
+| `e_wt_vc` | `fixed(1.0)` | Hill 2014 Methods (Pharmacokinetic Analysis): allometric exponent fixed to 1.0 for volumes (V1, V2, V3) |
+| `etalcl` variance | `0.077043` | Hill 2014 Table 2: CL IIV = 28.3% CV (`log(0.283^2 + 1) = 0.077043`) |
+| `etalq2` variance | `0.114935` | Hill 2014 Table 2: Q3 IIV = 34.9% CV (`log(0.349^2 + 1) = 0.114935`) |
+| `etalvp2` variance | `0.156081` | Hill 2014 Table 2: V3 IIV = 41.1% CV (`log(0.411^2 + 1) = 0.156081`) |
+| `cov(etalcl, etalq2)` | `0.073399` | Hill 2014 Table 2: correlation CL-Q3 = 0.78 (95% CI 0.53-0.97) |
+| `cov(etalcl, etalvp2)` | `0.082244` | Hill 2014 Table 2: correlation CL-V3 = 0.75 (95% CI 0.49-0.97) |
+| `cov(etalq2, etalvp2)` | `0.081702` | Hill 2014 Table 2: correlation Q3-V3 = 0.61 (95% CI 0.32-0.85) |
+| `etalvc` variance | `0.078095` | Hill 2014 Table 2: V1 IIV = 28.5% CV (`log(0.285^2 + 1) = 0.078095`), independent of CL/Q3/V3 block |
+| `propSd` | `0.185` | Hill 2014 Table 2 & Methods: proportional residual error = 18.5% CV (95% CI 16.2-20.1%) |
+| Observation scaling | `Cc <- 1000 * central / vc` | Dose in mg and volumes in L yield mg/L; multiplied by 1000 to match plasma concentration in ug/L (= ng/mL; Results, Table S1, Figs. 1-2) |
+
+# Virtual cohort
+
+Original patient-level observations are not publicly available. Below we
+construct two virtual cohorts with disjoint subject IDs:
+
+1. **VPC cohort (`n = 150`, IDs `1-150`)**: matches the PK cohort body-weight
+   distribution in Hill 2014 Table 1 (14% < 10 kg, 61% 10-30 kg, 21% 30-60 kg,
+   5% > 60 kg), with BSA approximated from weight using Costeff's pediatric
+   formula `BSA = (4 * WT + 7) / (WT + 90)` and short 3-min (0.05 h) IV
+   infusions spanning the clinical protocol doses (0.02-0.05 mg/kg for
+   < 10 kg; 0.4-1.6 mg/m^2 capped at 2 mg for >= 10 kg).
+2. **Dose-capping NCA cohort (`n = 100` per arm, IDs `201-400`)**: replicates
+   the 1.5 mg/m^2 protocol comparison in Hill 2014 Results and Figure 4 between
+   smaller children (BSA <= 1.3 m^2; uncapped `1.5 * BSA` mg) and larger
+   children / adolescents (BSA > 1.3 m^2; capped at `2.0` mg).
+
+```{r cohort}
+set.seed(20140741L)
+
+costeff_bsa <- function(wt) {
+  (4 * wt + 7) / (wt + 90)
+}
+
+# Cohort 1: Table 1 PK population for VPC and CL-vs-WT plots (n = 150)
+n_vpc <- 150L
+wt_strata <- sample(
+  c("<10 kg", "10-30 kg", "30-60 kg", ">60 kg"),
+  size = n_vpc,
+  replace = TRUE,
+  prob = c(16, 71, 24, 6) / 117
+)
+
+wt_vpc <- unname(vapply(wt_strata, function(st) {
+  if (st == "<10 kg") {
+    stats::runif(1, 5.5, 9.9)
+  } else if (st == "10-30 kg") {
+    stats::runif(1, 10.0, 30.0)
+  } else if (st == "30-60 kg") {
+    stats::runif(1, 30.0, 60.0)
+  } else {
+    stats::runif(1, 60.0, 85.0)
+  }
+}, numeric(1)))
+
+bsa_vpc <- costeff_bsa(wt_vpc)
+
+# Protocol dose: 0.02-0.05 mg/kg for infants <10 kg; 0.75-1.50 mg/m^2 (within
+# reported 0.4-1.6 mg/m^2 range) capped at 2 mg for >= 10 kg
+dose_vpc <- ifelse(
+  wt_vpc < 10,
+  stats::runif(n_vpc, 0.025, 0.045) * wt_vpc,
+  pmin(stats::runif(n_vpc, 0.75, 1.50) * bsa_vpc, 2.0)
+)
+dose_vpc <- pmax(dose_vpc, 0.19)
+
+cohort_vpc <- tibble::tibble(
+  id = seq_len(n_vpc),
+  WT = wt_vpc,
+  BSA = bsa_vpc,
+  dose_mg = dose_vpc,
+  treatment = "VPC_cohort"
+)
+
+# Cohort 2: 1.5 mg/m^2 dose-capping comparison (Figure 4 & NCA; 100 per arm)
+make_cap_arm <- function(n, wt_lo, wt_hi, capped, label, id_offset) {
+  wt <- stats::runif(n, wt_lo, wt_hi)
+  bsa <- costeff_bsa(wt)
+  amt <- if (capped) rep(2.0, n) else 1.5 * bsa
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wt,
+    BSA = bsa,
+    dose_mg = amt,
+    treatment = label
+  )
+}
+
+cohort_cap <- dplyr::bind_rows(
+  make_cap_arm(100L, 10.0, 40.5, capped = FALSE,
+               label = "No dose cap (BSA <= 1.3 m^2)", id_offset = 200L),
+  make_cap_arm(100L, 42.0, 80.0, capped = TRUE,
+               label = "Dose cap 2 mg (BSA > 1.3 m^2)", id_offset = 300L)
+)
+
+cohort_cap |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    WT_median_kg = round(stats::median(WT), 1),
+    BSA_range_m2 = sprintf("%.2f-%.2f", min(BSA), max(BSA)),
+    Dose_range_mg = sprintf("%.2f-%.2f", min(dose_mg), max(dose_mg)),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Arm" = treatment,
+    "N" = n,
+    "Median WT (kg)" = WT_median_kg,
+    "BSA range (m^2)" = BSA_range_m2,
+    "Dose range (mg)" = Dose_range_mg
+  ) |>
+  knitr::kable(
+    caption = "Virtual 1.5 mg/m^2 dose-capping cohort summary (100 subjects per arm; Costeff BSA)."
+  )
+```
+
+# Simulation
+
+Dactinomycin was administered as a 3-min (`0.05 h`) intravenous infusion into
+`central` (midpoint of the published 1-5 min infusion duration). Observation
+rows specify `cmt = "central"` so `rxode2` computes `Cc` (individual prediction
+with IIV and no residual noise) and `sim` (including proportional residual
+variability `propSd = 0.185`). The VPC cohort is sampled through 26 h matching
+Figure 2 and Supplementary Table S1; the dose-capping NCA cohort is sampled
+densely from 0 to 168 h (~6-8 terminal half-lives) to characterise `Cmax`,
+`AUC0-inf`, and terminal half-life accurately.
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Hill_2014_dactinomycin"))
+
+build_events <- function(cohort_df, obs_times, inf_dur_h = 3 / 60) {
+  doses <- cohort_df |>
+    dplyr::transmute(
+      id = id,
+      time = 0,
+      amt = dose_mg,
+      dur = inf_dur_h,
+      evid = 1L,
+      cmt = "central",
+      WT = WT,
+      BSA = BSA,
+      dose_mg = dose_mg,
+      treatment = treatment
+    )
+  obs <- cohort_df |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::transmute(
+      id = id,
+      time = time,
+      amt = 0,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      WT = WT,
+      BSA = BSA,
+      dose_mg = dose_mg,
+      treatment = treatment
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+vpc_times <- sort(unique(c(
+  5 / 60, 10 / 60, 15 / 60, 20 / 60, 30 / 60, 45 / 60,
+  1, 1.5, 2, 3, 4, 6, 8, 12, 18, 22, 24, 26
+)))
+
+nca_times <- sort(unique(c(
+  0, 0.05, 5 / 60, 10 / 60, 15 / 60, 20 / 60, 30 / 60, 45 / 60,
+  1, 1.5, 2, 3, 4, 6, 8, 12, 18, 24, 26, 36, 48, 72, 96, 120, 144, 168
+)))
+
+ev_vpc <- build_events(cohort_vpc, vpc_times)
+ev_cap <- build_events(cohort_cap, nca_times)
+
+stopifnot(!anyDuplicated(ev_vpc[, c("id", "time", "evid")]))
+stopifnot(!anyDuplicated(ev_cap[, c("id", "time", "evid")]))
+
+# Stochastic VPC simulation (sim includes IIV + proportional residual error)
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = ev_vpc,
+  keep = c("WT", "BSA", "dose_mg", "treatment"),
+  addDosing = FALSE
+) |>
+  as.data.frame()
+
+# Dose-capping cohort simulation (Cc is IPRED with IIV, without residual noise)
+sim_cap <- rxode2::rxSolve(
+  mod,
+  events = ev_cap,
+  keep = c("WT", "BSA", "dose_mg", "treatment"),
+  addDosing = FALSE
+) |>
+  as.data.frame()
+
+# Non-negativity guard for numeric ODE solver (Pattern 13)
+stopifnot(all(sim_cap$Cc >= -1e-6 * max(sim_cap$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+# Replicate published figures
+
+## Figure 2 -- Visual predictive check
+
+Figure 2 of Hill et al. (2014) shows the 2.5th, 50th, and 97.5th percentiles of
+simulated actinomycin D plasma concentrations (ug/L) on a log-log scale from
+5 min (0.083 h) to 26 h. Below we overlay the observed medians and min-max
+ranges reported in Hill 2014 Supplementary Table S1 (`n = 117` patients) on the
+simulated 95% prediction interval from the packaged model.
+
+```{r figure-2}
+# Observed medians and ranges from Hill 2014 Supplementary Table S1
+obs_s1 <- tibble::tribble(
+  ~time, ~obs_median, ~obs_min, ~obs_max,
+  5 / 60,  128.0, 64.7, 186.0,
+  15 / 60,  24.4,  5.3, 122.0,
+  30 / 60,   9.8,  3.3,  40.7,
+  1,         6.3,  3.3,  38.1,
+  2,         4.8,  1.4,  24.8,
+  4,         3.7,  1.3,  16.1,
+  6,         3.2,  1.2,   9.1,
+  8,         2.8,  1.2,   6.6,
+  22,        1.8,  1.1,   4.0,
+  24,        1.8,  0.7,   4.8,
+  26,        1.9,  0.7,   4.3
+)
+
+vpc_summary <- sim_vpc |>
+  dplyr::filter(!is.na(sim), sim > 0) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q025 = stats::quantile(sim, 0.025, na.rm = TRUE),
+    Q50 = stats::quantile(sim, 0.50, na.rm = TRUE),
+    Q975 = stats::quantile(sim, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_summary, aes(x = time)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), fill = "#b7e4c7", alpha = 0.45) +
+  geom_line(aes(y = Q50), colour = "#d62828", linewidth = 0.8) +
+  geom_line(aes(y = Q025), colour = "#d62828", linetype = "dashed", linewidth = 0.5) +
+  geom_line(aes(y = Q975), colour = "#d62828", linetype = "dashed", linewidth = 0.5) +
+  geom_linerange(
+    data = obs_s1,
+    aes(x = time, ymin = obs_min, ymax = obs_max),
+    colour = "#1d3557",
+    alpha = 0.6,
+    linewidth = 0.6
+  ) +
+  geom_point(
+    data = obs_s1,
+    aes(x = time, y = obs_median),
+    colour = "#1d3557",
+    size = 2.2
+  ) +
+  scale_x_log10(breaks = c(0.1, 0.5, 1, 2, 6, 12, 24)) +
+  scale_y_log10(breaks = c(0.5, 1, 3, 10, 30, 100, 300)) +
+  labs(
+    x = "Time (hours)",
+    y = "Actinomycin D concentration (ug/L)",
+    title = "Figure 2 -- Visual predictive check (simulated 95% PI vs Table S1)",
+    caption = paste(
+      "Replicates Figure 2 of Hill 2014. Red solid/dashed lines and green band:",
+      "simulated 50th and 2.5th-97.5th percentiles (n = 150). Blue points and",
+      "bars: observed medians and min-max ranges from Supplementary Table S1."
+    )
+  ) +
+  theme_bw()
+```
+
+## Figure 3 -- Clearance versus body weight
+
+Figure 3 of Hill et al. (2014) illustrates the strong body-weight dependence of
+actinomycin D clearance across 5-87 kg (and demonstrates the lack of effect of
+central venous catheter line type once body weight is accounted for). Below we
+plot simulated individual clearances from the VPC cohort alongside the
+population allometric curve `CL = 13.9 * (WT / 70)^0.75`.
+
+```{r figure-3}
+cl_indiv <- sim_vpc |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    WT = dplyr::first(WT),
+    cl = dplyr::first(cl),
+    .groups = "drop"
+  )
+
+wt_grid <- tibble::tibble(
+  WT = seq(5, 88, by = 1),
+  cl_typ = 13.9 * (WT / 70)^0.75
+)
+
+ggplot(cl_indiv, aes(x = WT, y = cl)) +
+  geom_point(alpha = 0.55, size = 1.8, colour = "#1d3557") +
+  geom_line(data = wt_grid, aes(x = WT, y = cl_typ), colour = "#2a6f97", linewidth = 0.9) +
+  labs(
+    x = "Body weight (kg)",
+    y = "Actinomycin D Clearance (L/h)",
+    title = "Figure 3 -- Actinomycin D clearance versus body weight",
+    caption = paste(
+      "Replicates Figure 3 of Hill 2014. Points: simulated individual clearances",
+      "(n = 150); line: population typical allometric curve 13.9 * (WT / 70)^0.75."
+    )
+  ) +
+  theme_bw()
+```
+
+## Figure 4 -- Effect of 2 mg dose capping on AUC
+
+Figure 4 of Hill et al. (2014) compares Act D AUC (`mg*min/L`) in children
+prescribed 1.5 mg/m^2 without dose capping (BSA <= 1.3 m^2; published mean
+12.8 mg*min/L) versus larger children capped at 2 mg (BSA > 1.3 m^2; published
+mean 9.3 mg*min/L, P = 0.0003). We compute individual model-implied
+`AUC0-inf = Dose / CL * 60` (`mg*min/L`) from `sim_cap` and verify PKNCA
+agreement in the next section.
+
+```{r figure-4}
+auc_cap <- sim_cap |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::summarise(
+    WT = dplyr::first(WT),
+    BSA = dplyr::first(BSA),
+    dose_mg = dplyr::first(dose_mg),
+    cl = dplyr::first(cl),
+    auc_mg_min_L = (dose_mg / cl) * 60,
+    .groups = "drop"
+  )
+
+pub_means <- tibble::tibble(
+  treatment = c(
+    "No dose cap (BSA <= 1.3 m^2)",
+    "Dose cap 2 mg (BSA > 1.3 m^2)"
+  ),
+  pub_mean = c(12.8, 9.3)
+)
+
+ggplot(auc_cap, aes(x = treatment, y = auc_mg_min_L)) +
+  geom_boxplot(width = 0.45, fill = "#e9ecef", outlier.alpha = 0.4) +
+  geom_point(
+    data = pub_means,
+    aes(x = treatment, y = pub_mean),
+    colour = "#d62828",
+    shape = 18,
+    size = 3.8
+  ) +
+  labs(
+    x = NULL,
+    y = "Actinomycin D AUC (mg*min/L)",
+    title = "Figure 4 -- Effect of 2 mg dose capping at 1.5 mg/m^2",
+    caption = paste(
+      "Replicates Figure 4 of Hill 2014. Boxplots: simulated AUC0-inf",
+      "(n = 100 per arm). Red diamonds: published means (12.8 vs 9.3 mg*min/L,",
+      "P = 0.0003)."
+    )
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run `PKNCA` on the 0-168 h dose-capping cohort (`Cc ~ time | treatment + id`)
+with explicit concentration (`ug/L`), time (`h`), and dose (`mg`) units.
+Following standard PKNCA practice, the input filter uses only `!is.na(Cc)` with
+a defensive `time = 0` row and non-negative flooring (`pmax(Cc, 0)`).
+
+```{r pknca}
+sim_nca <- sim_cap |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 row per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- ev_cap |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment) |>
+  as.data.frame()
+
+conc_obj <- PKNCA::PKNCAconc(
+  as.data.frame(sim_nca),
+  Cc ~ time | treatment + id,
+  concu = "ug/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- suppressMessages(PKNCA::pk.nca(nca_data))
+
+knitr::kable(
+  summary(nca_res),
+  caption = paste(
+    "Simulated PKNCA summary by 1.5 mg/m^2 dose-capping arm (n = 100 per arm).",
+    "Cmax in ug/L; Tmax and half-life in h; AUC0-inf in ug*h/L."
+  )
+)
+```
+
+## Comparison against published NCA
+
+Hill et al. (2014) report mean Act D AUC values for patients receiving
+1.5 mg/m^2 without dose capping (`12.8 mg*min/L` = `213.3 ug*h/L`) versus with
+the 2 mg dose cap (`9.3 mg*min/L` = `155.0 ug*h/L`; Abstract, Results, and
+Figure 4). Because `1 mg*min/L = (1000 / 60) ug*h/L = 16.667 ug*h/L`, we compare
+PKNCA `aucinf.obs` directly against these published reference values via
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                      ~aucinf.obs,
+  "No dose cap (BSA <= 1.3 m^2)",  12.8 * 1000 / 60,
+  "Dose cap 2 mg (BSA > 1.3 m^2)",  9.3 * 1000 / 60
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(aucinf.obs = "ug*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated vs. published AUC0-inf (converted from Hill 2014 mg*min/L to",
+    "ug*h/L via * 1000 / 60). * differs from reference by > 20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+We also check the deterministic typical-value parameter identities and confirm
+that PKNCA `aucinf.obs` reproduces the exact analytic `Dose / CL` within 3%
+(numerical integration and trapezoidal discretization tolerance) and that the
+uncapped arm has higher mean AUC than the 2 mg capped arm.
+
+```{r checks}
+# 1. Deterministic typical-value check at a 70 kg reference subject
+ev_typ <- data.frame(
+  id = 1L,
+  time = c(0, nca_times),
+  amt = c(2.0, rep(0, length(nca_times))),
+  dur = c(3 / 60, rep(0, length(nca_times))),
+  evid = c(1L, rep(0L, length(nca_times))),
+  cmt = "central",
+  WT = 70
+)
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = ev_typ,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(abs(sim_typ$cl[1] - 13.9) < 1e-6)
+stopifnot(abs(sim_typ$vc[1] - 7.50) < 1e-6)
+stopifnot(abs(sim_typ$q[1] - 15.3) < 1e-6)
+stopifnot(abs(sim_typ$q2[1] - 36.2) < 1e-6)
+stopifnot(abs(sim_typ$vp[1] - 17.1) < 1e-6)
+stopifnot(abs(sim_typ$vp2[1] - 388) < 1e-6)
+
+# 2. PKNCA AUC0-inf vs analytic Dose/CL across the dose-capping cohort
+auc_nca_df <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::left_join(
+    auc_cap |> dplyr::mutate(auc_analytic_ug_h_L = (dose_mg / cl) * 1000),
+    by = c("id", "treatment")
+  )
+
+rel_err_auc <- abs(auc_nca_df$PPORRES / auc_nca_df$auc_analytic_ug_h_L - 1)
+stopifnot(stats::median(rel_err_auc, na.rm = TRUE) < 0.03)
+
+# 3. Dose-capping direction: uncapped BSA <= 1.3 m^2 exceeds capped > 1.3 m^2
+arm_means <- auc_cap |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(mean_auc = mean(auc_mg_min_L), .groups = "drop")
+
+uncapped_mean <- arm_means$mean_auc[arm_means$treatment == "No dose cap (BSA <= 1.3 m^2)"]
+capped_mean <- arm_means$mean_auc[arm_means$treatment == "Dose cap 2 mg (BSA > 1.3 m^2)"]
+stopifnot(length(uncapped_mean) == 1L, length(capped_mean) == 1L)
+# Population typical values are ~13.0 vs ~9.8 mg*min/L (33% separation);
+# requiring uncapped > capped + 1.0 mg*min/L holds robustly across RNG streams.
+stopifnot(uncapped_mean - capped_mean > 1.0)
+```
+
+# Assumptions and deviations
+
+- **NONMEM subroutine label in prose.** Hill 2014 Methods state that "the
+  ADVAN11 and TRANS3 routines were used within NONMEM" while explicitly defining
+  the three-compartment parameterisation in terms of systemic clearance (`CL`),
+  central volume (`V1`), two inter-compartmental clearances (`Q2`, `Q3`), and
+  two peripheral volumes (`V2`, `V3`). In NONMEM, `ADVAN11` pairs with `TRANS4`
+  (not `TRANS3`) for the `(CL, V1, Q2, V2, Q3, V3)` clearance/volume
+  parameterisation; the model is implemented using the explicitly defined
+  clearance/volume ODE equations.
+- **CV%-to-variance conversion for log-normal IIV.** Table 2 reports
+  inter-individual variability as `%CV` (`CL`: 28.3%, `V1`: 28.5%, `Q3`: 34.9%,
+  `V3`: 41.1%) and pairwise correlations (`CL-Q3`: 0.78, `CL-V3`: 0.75,
+  `Q3-V3`: 0.61). These are converted via the exact log-normal relations
+  `omega^2 = log(CV^2 + 1)` and `cov_ij = r_ij * sqrt(omega_i^2 * omega_j^2)`.
+  The resulting 3 x 3 covariance block for `(etalcl, etalq2, etalvp2)` is
+  strictly positive definite (eigenvalues 0.2796, 0.0524, 0.0161).
+- **Virtual cohort weights, BSA, and infusion duration.** Patient-level weight,
+  height, BSA, and individual infusion durations (1-5 min) are not published.
+  The virtual cohorts sample weights matching Table 1 bands, derive BSA via
+  Costeff's pediatric weight-based formula `(4 * WT + 7) / (WT + 90)` (which
+  closely reproduces Table 1's BSA distribution), and fix infusion duration at
+  the 3-min midpoint (`0.05 h`). For the Figure 4 comparison, the capped arm
+  samples weights from 42 to 80 kg (BSA 1.33-1.92 m^2), matching the range of
+  larger children and adolescents in Table 1 and Figure 3.
+- **Residual error and NCA simulation.** The Figure 2 VPC uses `sim` (which
+  includes both IIV and the proportional residual error `propSd = 0.185`),
+  whereas the Figure 4 and PKNCA dose-capping cohort uses `Cc` (the noise-free
+  individual prediction with IIV) so that simulated AUC reflects individual
+  disposition (`Dose / CL`) as in the empirical Bayes AUC comparison reported by
+  Hill et al.
+- **Excluded covariates.** Age, sex, serum creatinine, central venous catheter
+  line type, and *ABCB1* SNPs (1236C>T, 3435C>T, 2677G>T/A) were evaluated
+  post-hoc against `etaCL` and `etaV1` and found not to be significant; they are
+  omitted from `model()` and recorded in `covariatesDataExcluded` /
+  `population$notes`.
+- **Errata check.** The PMC JATS XML record (PMC4111883, version 1,
+  last-change timestamp 2026-12-05) contains no linked erratum or corrigendum
+  notice.
