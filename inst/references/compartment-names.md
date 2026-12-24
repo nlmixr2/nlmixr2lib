@@ -2941,7 +2941,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Generic pain-score PD output.
 - **Source aliases:** none.
-- **Example models:** `Plan_2012_pain.R` (and its sibling `Plan_2012_bmd_fracture.R`); `Thiel_2018_diclofenac_painrelief.R` and `Thiel_2018_celecoxib_painrelief.R` (placebo-adjusted mean pain relief score, higher = more relief, as a direct Hill function of the PGE2 decrease); `Zhao_2025b_paracetamol_painrelief.R` (absolute 0-10 pain relief score, higher = more relief, as a direct sigmoid Emax of the paracetamol plasma concentration supplied through `CEFFECT`).
+- **Example models:** `Plan_2012_pain.R` (and its sibling `Plan_2012_bmd_fracture.R`); `Thiel_2018_diclofenac_painrelief.R` and `Thiel_2018_celecoxib_painrelief.R` (placebo-adjusted mean pain relief score, higher = more relief, as a direct Hill function of the PGE2 decrease); `Zhao_2025b_paracetamol_painrelief.R` (absolute 0-10 pain relief score, higher = more relief, as a direct sigmoid Emax of the paracetamol plasma concentration supplied through `CEFFECT`); `Sheiner_1994_bromfenac.R` (0-4 pain relief score, higher = more relief, as the ORDINAL endpoint `score ~ c(p0, p1, p2, p3)` of a proportional-odds model, simulated category `k` = score `k - 1`).
 
 ### logit_qol_ghs (**canonical logit-scale EORTC QLQ-C30 GHS/QoL PD output**)
 - **Type:** compartment
