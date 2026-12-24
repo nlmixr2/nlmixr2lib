@@ -40,7 +40,9 @@ before dosing and at 0.5, 1, 3, 5, 7, 10, 12, 15, 20 and 30 min, plus extra
 samples as the TOFR recovered through the 5-25%, 25-75%, 75-95% and >95% bands.
 The reported parameters (Li 2025 Table 2) are the mean of four individual fits;
 the tabulated CV% is the estimation precision of each fit, not inter-individual
-variability, so the packaged model is typical-value only.
+variability, so the packaged model is typical-value only. The structural PK
+parameters are encoded total-body for a typical ~10 kg beagle (a 7.44 mg dose);
+see Errata for the Table 2 unit re-reading.
 
 The same information is available programmatically via the model's `population`
 metadata (`readModelDb("Li_2025_rocuronium_beagle")()$population`).
@@ -53,10 +55,10 @@ below collects them in one place for review.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lvc` (V1) | 1.45 L/kg | Li 2025 Table 2 (CV 2.63%) |
-| `lvp` (V2) | 2.11 L/kg | Li 2025 Table 2 (CV 10.32%) |
-| `lcl` (CL1) | 0.37 L/min/kg | Li 2025 Table 2 (printed "L/h/kg"; see Errata) (CV 3.13%) |
-| `lq` (CL2) | 0.42 L/min/kg | Li 2025 Table 2 (printed "L/h/kg"; see Errata) (CV 7.60%) |
+| `lvc` (V1) | 1.45 L | Li 2025 Table 2 (printed "L/kg"; read total-body, see Errata) (CV 2.63%) |
+| `lvp` (V2) | 2.11 L | Li 2025 Table 2 (printed "L/kg"; read total-body, see Errata) (CV 10.32%) |
+| `lcl` (CL1) | 0.37 L/min | Li 2025 Table 2 (printed "L/h/kg"; read L/min, see Errata) (CV 3.13%) |
+| `lq` (CL2) | 0.42 L/min | Li 2025 Table 2 (printed "L/h/kg"; read L/min, see Errata) (CV 7.60%) |
 | `le0` (E0) | 102.47 % | Li 2025 Table 2 (CV 6.85%) |
 | `limax` (Imax) | 1 (fixed) | Li 2025: inhibitory sigmoid Emax, no Imax reported (full block) |
 | `lic50` (IC50) | 0.25 ug/mL | Li 2025 Table 2 (CV 7.27%) |
@@ -69,17 +71,19 @@ below collects them in one place for review.
 Original observed data are not publicly available. The model carries no
 inter-individual variability or residual error (four individual fits summarized
 as mean +/- SD), so a single typical-value profile fully describes it. The event
-table is one beagle on a per-kg basis: a 0.744 mg/kg dose infused over 30 s
-(rate 1.5 mg/kg/min) into the central compartment, observed on the `central` ODE
-state so rxode2 returns both algebraic observables (`Cc`, the whole-blood
-concentration, and `TOFR`).
+table is one typical ~10 kg beagle on a total-body basis: a 7.44 mg dose
+(0.744 mg/kg x 10 kg) infused over 30 s (rate 15 mg/min) into the central
+compartment, observed on the `central` ODE state so rxode2 returns both
+algebraic observables (`Cc`, the whole-blood concentration, and `TOFR`).
 
 ```{r cohort}
-dose_mgkg <- 0.744 # Li 2025: 3 x ED50 = 3 * 0.248 mg/kg
-inf_rate <- 1.5 # Li 2025: infused at 1.5 mg/kg/min over 30 s
+# Total-body encoding for a typical ~10 kg beagle (see Errata): the 0.744 mg/kg
+# dose is 7.44 mg, infused at 1.5 mg/kg/min = 15 mg/min over about 30 s.
+dose_mg <- 7.44
+inf_rate <- 15 # mg/min
 
 dose_row <- data.frame(
-  id = 1L, time = 0, amt = dose_mgkg, rate = inf_rate,
+  id = 1L, time = 0, amt = dose_mg, rate = inf_rate,
   evid = 1L, cmt = "central", dvid = NA_integer_, treatment = "3xED50"
 )
 # Two-endpoint model (Cc and TOFR): observe on the ODE state "central" and
@@ -113,7 +117,7 @@ sim |>
   labs(
     x = "Time (min)", y = "Whole-blood rocuronium Cb (ug/mL)",
     title = "Figure 4 - typical-value Cb vs time",
-    caption = "Replicates Figure 4 of Li 2025 (shape; absolute scale, see Errata)."
+    caption = "Replicates Figure 4 of Li 2025 (peak ~5 ug/mL, declining to ~0.2 by 30 min)."
   )
 ```
 
@@ -216,15 +220,14 @@ nca_res <- PKNCA::pk.nca(nca_data)
 nca_wide <- as.data.frame(nca_res) |>
   dplyr::select(PPTESTCD, PPORRES) |>
   tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
-knitr::kable(nca_wide, digits = 3, caption = "Simulated typical-value NCA (per kg).")
+knitr::kable(nca_wide, digits = 3, caption = "Simulated typical-value NCA (~10 kg beagle).")
 ```
 
 ## Comparison against published values
 
 Li 2025 reports a terminal half-life of 10.88 +/- 1.33 min and a whole-blood
-Cmax of 4.52 +/- 1.16 ug/mL (portable MS). The simulated half-life is compared
-below; the simulated Cmax is expected to be far lower than the reported Cmax and
-is flagged (see Errata for the V1 / Cmax scale inconsistency).
+Cmax of 4.52 +/- 1.16 ug/mL (portable MS). Under the total-body reading (see
+Errata) the model reproduces both.
 
 ```{r nca_compare}
 model_thalf <- nca_wide$half.life
@@ -232,38 +235,42 @@ model_cmax <- nca_wide$cmax
 comparison <- tibble::tribble(
   ~Parameter, ~Simulated, ~Reported, ~Note,
   "Terminal half-life (min)", round(model_thalf, 2), 10.88, "within reported SD",
-  "Cmax (ug/mL)", round(model_cmax, 3), 4.52, "* scale inconsistency, see Errata"
+  "Cmax (ug/mL)", round(model_cmax, 3), 4.52, "~5.1 vs 4.52, within reported SD"
 )
 knitr::kable(comparison, caption = "Simulated vs published PK summaries.")
 
-# The reported half-life is the robust anchor that fixes the time unit: assert
-# the simulated terminal half-life is close to it (per-minute clearance). The
-# per-hour reading would give ~81 min and fail this by a wide margin.
+# The reported half-life and Cmax are the robust anchors fixing the total-body /
+# per-minute reading of Table 2. The printed-units reading (L/kg, L/h/kg) would
+# give ~0.5 ug/mL Cmax and ~81 min half-life and fail both by wide margins.
 stopifnot(model_thalf > 7, model_thalf < 14)
+stopifnot(model_cmax > 4, model_cmax < 6.5)
 ```
 
 # Assumptions and deviations
 
-- **Clearance time unit (L/min/kg, not the printed L/h/kg).** Li 2025 Table 2
-  labels CL1 and CL2 "L/h/kg". That reading gives a terminal half-life of about
-  81 min and no TOFR recovery within the 30-40 min experiment, contradicting the
-  paper's own reported 10.88 min half-life (Results) and the recovery in
-  Figure 5a. Reading the clearances as per-minute (L/min/kg) reproduces the
-  10.88 min half-life and the observed recovery, so the maintainers encode the
-  clearances on a per-minute time axis and treat the "L/h/kg" label as a
-  typographical error. All other parameters are taken exactly as tabulated.
-- **V1 / Cmax scale inconsistency (flagged, not tuned).** With the tabulated
-  central volume V1 = 1.45 L/kg and the stated 0.744 mg/kg dose, the model's peak
-  whole-blood concentration is about 0.45 ug/mL, roughly ten-fold below the
-  reported observed Cmax of 4.52 ug/mL (and the Figure 4 data, which peak near
-  4.5-5.5 ug/mL). The tabulated V1 and the reported Cmax are mutually
-  inconsistent given the dose, and no single rescaling of the four PK parameters
-  reconciles the Cmax with the reported half-life. The maintainers encode the
-  Table 2 values as published and flag the discrepancy rather than guessing which
-  figure is the typographical error. The PK model therefore reproduces the
-  reported terminal half-life and the PD concentration-effect relationship, but
-  not the absolute concentration scale; the PD validation above is anchored on the
-  paper's reported recovery concentrations, which are independent of this scale.
+- **Table 2 PK unit labels are read as misprints (total-body L and per-minute
+  L/min).** Li 2025 Table 2 prints V1 = 1.45 L/kg, V2 = 2.11 L/kg,
+  CL1 = 0.37 L/h/kg and CL2 = 0.42 L/h/kg. Taken verbatim these labels contradict
+  the paper's own figures and text by large factors:
+    - *Cmax.* With V1 = 1.45 L/kg and the 0.744 mg/kg dose, the model peaks at
+      about 0.5 ug/mL, roughly ten-fold below the observed Cmax of 4.52 ug/mL and
+      the Figure 4 data (which peak near 4.5-5.5 ug/mL).
+    - *Half-life.* With the clearances in L/h/kg the terminal half-life is about
+      550 min, roughly fifty-fold longer than the reported 10.88 min and
+      incompatible with the TOFR recovery seen within 30 min (Figure 5a).
+
+  Keeping the printed **values** but reading the four structural parameters as
+  **total-body** (V1 = 1.45 L, V2 = 2.11 L) with **per-minute** clearances
+  (CL1 = 0.37 L/min, CL2 = 0.42 L/min) for a typical ~10 kg beagle
+  (dose 7.44 mg) is the single interpretation that reproduces both the observed
+  Cmax (7.44 / 1.45 = 5.13 ug/mL) and the reported half-life (9.1 min computed
+  vs 10.88 min reported). The maintainers therefore encode the model total-body
+  and treat the Table 2 "/kg" and "/h" labels as typographical errors; the
+  printed numeric values are unchanged and nothing is tuned. CL1 = 0.37 L/min
+  (22 L/h) is high for a 10 kg dog, but it is what the figures require, and an
+  author query on the Table 2 units is warranted. No supplement or model code is
+  available to settle the labels independently (EuropePMC returned no
+  supplementary files).
 - **Imax fixed at 1 (full block).** Li 2025 describes an "inhibitory sigmoid
   Emax" model and tabulates E0, IC50 and gamma but no Imax, consistent with full
   inhibition (TOFR < 5% at peak concentration). The maximum fractional inhibition

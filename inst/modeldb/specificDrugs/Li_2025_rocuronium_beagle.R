@@ -1,5 +1,5 @@
 Li_2025_rocuronium_beagle <- function() {
-  description <- "Preclinical (beagle dog). Two-compartment intravenous PK with a direct-effect (no effect compartment) inhibitory sigmoid Emax PD model for rocuronium bromide neuromuscular block, fit in Phoenix WinNonlin to four propofol-anesthetized beagles each given a single intravenous 3 x ED50 (0.744 mg/kg) dose, with whole-blood rocuronium measured by a portable mass spectrometer and the effect read as the acceleromyographic train-of-four ratio (TOFR) (Li 2025). All structural parameters are body-weight-normalized (volumes L/kg, clearances per kg); the model is coded on a per-kg basis so a dose amount in mg/kg gives a whole-blood concentration in ug/mL. The PD is TOFR = E0 * (1 - Imax * Cb^gamma / (IC50^gamma + Cb^gamma)) with Imax fixed at 1 (full block, not estimated). The time axis is minutes: the table labels the clearances L/h/kg but that reading gives an ~81 min terminal half-life and no TOFR recovery within the experiment, whereas L/min/kg reproduces the paper's reported 10.88 min half-life and the observed recovery, so the model uses per-minute clearances (see vignette Errata). No inter-individual variability or residual error was reported (four individual fits summarized as mean +/- SD), so the model is typical-value only."
+  description <- "Preclinical (beagle dog). Two-compartment intravenous PK with a direct-effect (no effect compartment) inhibitory sigmoid Emax PD model for rocuronium bromide neuromuscular block, fit in Phoenix WinNonlin to four propofol-anesthetized beagles each given a single intravenous 3 x ED50 (0.744 mg/kg) dose, with whole-blood rocuronium measured by a portable mass spectrometer and the effect read as the acceleromyographic train-of-four ratio (TOFR) (Li 2025). The PD is TOFR = E0 * (1 - Imax * Cb^gamma / (IC50^gamma + Cb^gamma)) with Imax fixed at 1 (full block, not estimated). The structural PK parameters are encoded for a typical ~10 kg beagle on a total-body, per-minute basis (volumes in L, clearances in L/min, dose 7.44 mg): Li 2025 Table 2 prints the values with '/kg' and '/h' unit labels, but those labels cannot reproduce the paper's own figures - as printed they give a peak concentration about ten-fold below the observed Cmax and a terminal half-life about fifty-fold too long. Reading the printed values as total-body volumes with per-minute clearances is the single interpretation that reproduces both the observed Cmax (7.44/1.45 = 5.13 ug/mL) and the reported 10.88 min half-life, so the model keeps the printed values and treats the Table 2 unit labels as misprints (see vignette Errata; an author query is warranted). No inter-individual variability or residual error was reported (four individual fits summarized as mean +/- SD), so the model is typical-value only."
   reference <- paste(
     "Li X, Chang P, Liu X, Gong D, Zhang W.",
     "Rapid quantification and PK-PD modeling of rocuronium bromide in beagles using portable mass spectrometer.",
@@ -11,18 +11,18 @@ Li_2025_rocuronium_beagle <- function() {
 
   units <- list(
     time = "min",
-    dosing = "mg/kg",
+    dosing = "mg",
     concentration = "ug/mL"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
-  # biological matrix. central/peripheral1 carry rocuronium amount on a per-kg
-  # basis (mg/kg), so central/vc is mg/L = ug/mL, the whole-blood unit the
-  # portable-MS assay reports. verified = FALSE means not checked against the
-  # source paper's own internal bookkeeping.
+  # biological matrix. central/peripheral1 carry rocuronium amount (mg) for a
+  # typical ~10 kg beagle, so central/vc is mg/L = ug/mL, the whole-blood unit
+  # the portable-MS assay reports. verified = FALSE means not checked against
+  # the source paper's own internal bookkeeping.
   compartmentData <- list(
-    central = list(analyte = "rocuronium", units = "mg/kg", specimen = "whole blood", verified = FALSE),
-    peripheral1 = list(analyte = "rocuronium", units = "mg/kg", specimen = "whole blood", verified = FALSE)
+    central = list(analyte = "rocuronium", units = "mg", specimen = "whole blood", verified = FALSE),
+    peripheral1 = list(analyte = "rocuronium", units = "mg", specimen = "whole blood", verified = FALSE)
   )
 
   covariateData <- list()
@@ -35,7 +35,7 @@ Li_2025_rocuronium_beagle <- function() {
     weight_range = "8-12 kg",
     sex_female_pct = NA_real_,
     disease_state = "healthy, propofol-anesthetized (induction 3 mg/kg, maintenance 0.17 mg/kg/min infusion)",
-    dose_range = "single IV 0.744 mg/kg (3 x ED50; ED50 = 0.248 mg/kg) infused over 30 s at 1.5 mg/kg/min",
+    dose_range = "single IV 0.744 mg/kg (3 x ED50; ED50 = 0.248 mg/kg); encoded as 7.44 mg total for a typical ~10 kg beagle, infused over 30 s at 1.5 mg/kg/min",
     notes = paste(
       "Four beagles, single-dose IV. Whole-blood rocuronium quantified with a",
       "Cell portable mass spectrometer (and HPLC-MS for cross-validation); the",
@@ -43,23 +43,26 @@ Li_2025_rocuronium_beagle <- function() {
       "as the acceleromyographic train-of-four ratio (TOFR, %). Parameters",
       "(Li 2025 Table 2) are the mean of four individual Phoenix WinNonlin fits;",
       "the reported CV% is the estimation precision, not inter-individual",
-      "variability."
+      "variability. The structural PK parameters are encoded total-body for a",
+      "typical ~10 kg beagle (see description and vignette Errata for the unit",
+      "re-reading)."
     )
   )
 
   ini({
     # ---- PK: two-compartment IV (Li 2025 Table 2) --------------------------
-    # Clearances are per-minute (L/min/kg); see the file description and the
-    # vignette Errata for why the table's 'L/h/kg' label cannot be the as-fit
-    # unit (it contradicts the reported 10.88 min half-life).
+    # Values are taken verbatim from Table 2; the unit LABELS are read as
+    # misprints (total-body L, per-minute L/min) for a typical ~10 kg beagle,
+    # the single reading reproducing the paper's Cmax and half-life. See the
+    # file description and the vignette Errata.
     lvc <- log(1.45)
-    label("Central volume of distribution V1 (L/kg)") # Li 2025 Table 2: V1 = 1.45 +/- 0.35 L/kg (CV 2.63%)
+    label("Central volume of distribution V1 (L)") # Li 2025 Table 2: V1 = 1.45 +/- 0.35 (printed 'L/kg'; read total-body, see Errata) (CV 2.63%)
     lvp <- log(2.11)
-    label("Peripheral volume of distribution V2 (L/kg)") # Li 2025 Table 2: V2 = 2.11 +/- 0.75 L/kg (CV 10.32%)
+    label("Peripheral volume of distribution V2 (L)") # Li 2025 Table 2: V2 = 2.11 +/- 0.75 (printed 'L/kg'; read total-body, see Errata) (CV 10.32%)
     lcl <- log(0.37)
-    label("Elimination clearance CL1 (L/min/kg)") # Li 2025 Table 2: CL1 = 0.37 +/- 0.10 'L/h/kg' (CV 3.13%); per-minute as fit (see Errata)
+    label("Elimination clearance CL1 (L/min)") # Li 2025 Table 2: CL1 = 0.37 +/- 0.10 (printed 'L/h/kg'; read L/min, see Errata) (CV 3.13%)
     lq <- log(0.42)
-    label("Inter-compartmental clearance CL2 (L/min/kg)") # Li 2025 Table 2: CL2 = 0.42 +/- 0.13 'L/h/kg' (CV 7.60%); per-minute as fit (see Errata)
+    label("Inter-compartmental clearance CL2 (L/min)") # Li 2025 Table 2: CL2 = 0.42 +/- 0.13 (printed 'L/h/kg'; read L/min, see Errata) (CV 7.60%)
 
     # ---- PD: direct-effect inhibitory sigmoid Emax on TOFR -----------------
     le0 <- log(102.47)
@@ -91,8 +94,8 @@ Li_2025_rocuronium_beagle <- function() {
     k21 <- q / vp
 
     # ---- PK ODE system (2-compartment IV) ----------------------------------
-    # Dose enters central as an IV infusion (~30 s). central is in mg/kg and vc
-    # in L/kg, so central/vc is mg/L = ug/mL, the whole-blood assay unit.
+    # Dose enters central as an IV infusion (~30 s). central is in mg and vc in
+    # L, so central/vc is mg/L = ug/mL, the whole-blood assay unit.
     d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
