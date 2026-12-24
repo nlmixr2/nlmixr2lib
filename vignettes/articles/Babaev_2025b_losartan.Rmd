@@ -24,8 +24,8 @@ library(ggplot2)
 
 # Model and source
 
-* Citation: `r rxode2::rxode(readModelDb("Babaev_2025_losartan"))$reference`
-* Description: `r rxode2::rxode(readModelDb("Babaev_2025_losartan"))$description`
+* Citation: `r rxode2::rxode(readModelDb("Babaev_2025b_losartan"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Babaev_2025b_losartan"))$description`
 * Article: [Pharmaceutics 2025;17(7):935](https://doi.org/10.3390/pharmaceutics17070935)
 * Supplement: [MDPI Supplementary Materials (Tables S1-S12, Figures S1-S5)](https://www.mdpi.com/article/10.3390/pharmaceutics17070935/s1)
 * Published SBML code: [BioModels MODEL2504020001](https://www.ebi.ac.uk/biomodels/MODEL2504020001)
@@ -57,12 +57,12 @@ Table S5) into an external modular cardiorenal model (`MODEL2202160001`,
 Kutumova et al. 2021, 2022) populated with 100 virtual hypertensive patients.
 
 The same population metadata are stored programmatically on the model object
-(`readModelDb("Babaev_2025_losartan")()$population`).
+(`readModelDb("Babaev_2025b_losartan")()$population`).
 
 # Source trace
 
 The per-parameter origin is recorded as an in-file comment next to each `ini()`
-entry in `inst/modeldb/specificDrugs/Babaev_2025_losartan.R`. The table below
+entry in `inst/modeldb/specificDrugs/Babaev_2025b_losartan.R`. The table below
 collects all parameters and structural equations in one place.
 
 | Equation / parameter | Value | Source location |
@@ -140,7 +140,7 @@ stopifnot(!anyDuplicated(unique(events_all[, c("id", "time", "evid")])))
 # Simulation
 
 ```{r simulate}
-mod <- readModelDb("Babaev_2025_losartan")
+mod <- readModelDb("Babaev_2025b_losartan")
 ui  <- rxode2::rxode(mod)
 
 sim_all <- rxode2::rxSolve(

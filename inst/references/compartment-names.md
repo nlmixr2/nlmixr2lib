@@ -4831,7 +4831,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Source aliases:**
   - `AGE` / `FENT` / `KENT` -- Campbell 2023 supplement code notation ("amount of Mn in enterocytes").
   - `Enterocyte` / `losartan_ent` / `[Lent]` -- Babaev 2025 Figure 2, Supplementary Table S2, and BioModels `MODEL2504020001`.
-- **Example models:** `Campbell_2023_manganese_monkey_pbpk.R`, `Campbell_2023_manganese_human_pbpk.R`, `Babaev_2025_losartan.R`.
+- **Example models:** `Campbell_2023_manganese_monkey_pbpk.R`, `Campbell_2023_manganese_human_pbpk.R`, `Babaev_2025b_losartan.R`.
 - **Notes:** Distinct from `presystemic`, which is defined around pre-systemic first-pass metabolism splitting absorbed drug into intact parent and pre-systemically formed metabolite; `enterocyte` carries unchanged substance in the intestinal epithelium (either sequestered for sloughing as in Campbell 2023, or undergoing bidirectional ABCB1 efflux to `intestine` and absorption to `central` without enterocyte metabolism as in Babaev 2025).
 
 ### gut_lumen_lower (**canonical lower-gastrointestinal luminal reservoir**)
@@ -10258,5 +10258,5 @@ Suffixes for models that carry several insulin products at once, each with its o
 - **Role:** Losartan carboxylic acid (E-3174 / EXP-3174), the active CYP2C9-formed metabolite of losartan responsible for the primary AT1-receptor antagonism. Enables canonical metabolite compartments (`central_e3174`, `auc_central_e3174`), concentration output (`Cc_e3174`), disposition and lag parameters (`lcl_e3174`, `lvc_e3174`, `ltlag_e3174`), and residual error (`propSd_e3174`).
 - **Source aliases:**
   - `E-3174` / `E3174` / `[Ccc]` / `C_m` -- Babaev 2025 Tables S1-S4 and BioModels `MODEL2504020001`; Tensil 2026 (`Cc_e3174`, `liver_e3174`, `venous_e3174`).
-- **Example models:** `Babaev_2025_losartan.R`, `Tensil_2026_losartan_pbpk.R`.
+- **Example models:** `Babaev_2025b_losartan.R`, `Tensil_2026_losartan_pbpk.R`.
 - **Notes:** Regularises the `_e3174` suffix already shipped in `Tensil_2026_losartan_pbpk.R`. Keeps the abbreviated token `e3174` rather than spelling out `carboxylosartan` to stay synchronised with existing losartan models.

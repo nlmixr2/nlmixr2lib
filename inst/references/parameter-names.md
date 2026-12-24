@@ -5575,7 +5575,7 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
 - **Role:** First-order transfer rate constants (1 / time) governing bidirectional intestinal absorption across an explicit `enterocyte` compartment: `k_intestine_enterocyte` moves drug from the `intestine` lumen into `enterocyte`, `k_enterocyte_intestine` returns drug from `enterocyte` back to `intestine` (e.g., via ABCB1 / P-glycoprotein efflux), and `k_enterocyte_central` delivers drug from `enterocyte` into `central`. Log-transformed in `ini()` with the `l` prefix; bare inside `model()`.
 - **Source aliases:**
   - `k_int_ent`, `k_ent_int`, `k_ent_cc` -- Babaev 2025 Figure 2, Supplementary Tables S1-S2 and S9, Section 3.3, and BioModels `MODEL2504020001`.
-- **Example models:** `Babaev_2025_losartan.R` (founding example -- `k_intestine_enterocyte = 12.663 1/h`, `k_enterocyte_central = 6.418 1/h`, and `k_enterocyte_intestine = 151.485 1/h` for the ABCB1 2677GG/3435CC reference, reduced in 2677GT/3435CT and 2677TT/3435TT carriers).
+- **Example models:** `Babaev_2025b_losartan.R` (founding example -- `k_intestine_enterocyte = 12.663 1/h`, `k_enterocyte_central = 6.418 1/h`, and `k_enterocyte_intestine = 151.485 1/h` for the ABCB1 2677GG/3435CC reference, reduced in 2677GT/3435CT and 2677TT/3435TT carriers).
 - **Notes:** Conforms to the registered `k_<from>_<to>` full-compartment-name transfer family (`k_presystemic_central`, `k_central_brain`, `lk_lnode_central`) rather than paper-abbreviated `_int` / `_ent` / `_cc` tokens.
 
 ### lkst_amp, kst_amp, lkst_period, kst_period (**canonical amplitude and period of a sinusoidal gastric-emptying rate**)
@@ -5583,5 +5583,5 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
 - **Role:** Parameters of a half-wave rectified sinusoidal gastric-emptying rate out of `stomach` into `intestine`, `kst(t) = max(0, kst_amp * sin(2 * pi / kst_period * time))`, representing periodic open-close cycles of the gastric pyloric valve. `kst_amp` is the peak emptying rate amplitude (1 / time) and `kst_period` is the cycle period (time). Log-transformed in `ini()` with the `l` prefix; bare inside `model()`.
 - **Source aliases:**
   - `a`, `b` -- Babaev 2025 Supplementary Tables S1-S2 and S9 (`a = 3.685 1/h` optimized) and BioModels `MODEL2504020001` (`b = 3.95 h` fixed).
-- **Example models:** `Babaev_2025_losartan.R` (founding example).
+- **Example models:** `Babaev_2025b_losartan.R` (founding example).
 - **Notes:** Extends canonical `lkst` (constant first-order gastric emptying rate constant) using the register's `amp` and `<stem>_period` naming conventions (`lwamp_alt`, `lamp_decline_egfr`, `e0_glucose_fourier_period`). Distinct from circadian baseline oscillation parameters (`lamp`, `ltacro`, `lfcirc`), which oscillate a PD baseline rather than a pyloric emptying rate.

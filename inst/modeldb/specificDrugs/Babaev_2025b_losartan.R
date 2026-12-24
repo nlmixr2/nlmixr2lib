@@ -1,4 +1,4 @@
-Babaev_2025_losartan <- function() {
+Babaev_2025b_losartan <- function() {
   description <- paste(
     "Mechanistic compartmental PK model for oral losartan and its active",
     "CYP2C9 metabolite carboxylosartan (E-3174) incorporating CYP2C9 (*1/*1",
@@ -25,7 +25,7 @@ Babaev_2025_losartan <- function() {
     "(https://www.ebi.ac.uk/biomodels/MODEL2504020001).",
     sep = " "
   )
-  vignette <- "Babaev_2025_losartan"
+  vignette <- "Babaev_2025b_losartan"
 
   # Oral losartan potassium (MW = 461.01 g/mol) is dosed into the stomach
   # compartment (Supplementary Table S3 initial assignment).

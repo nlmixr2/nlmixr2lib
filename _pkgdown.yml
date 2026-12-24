@@ -5864,8 +5864,8 @@ navbar:
         href: articles/Chen_2021_lorlatinib_exposure_response.html
       - text: "Lormetazepam (leNoble 2024)"
         href: articles/leNoble_2024_lormetazepam.html
-      - text: "Losartan (Babaev 2025)"
-        href: articles/Babaev_2025_losartan.html
+      - text: "Losartan (Babaev 2025b, CYP2C9 + ABCB1)"
+        href: articles/Babaev_2025b_losartan.html
       - text: "Losartan pbpk (Tensil 2026)"
         href: articles/Tensil_2026_losartan_pbpk.html
       - text: "Losmapimod (Yang 2013)"
@@ -11688,7 +11688,7 @@ articles:
   - articles/Ayyoub_2016_pyronaridine
   - articles/Azechi_2024_tamibarotene_pediatric
   - articles/Baaz_2023_panitumumab_folfox
-  - articles/Babaev_2025_losartan
+  - articles/Babaev_2025b_losartan
   - articles/Babel_2026_telisotuzumab
   - articles/Back_2018_fenofibrate
   - articles/Back_2019_pediatric_size_maturation
