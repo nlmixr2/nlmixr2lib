@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Muller 2026 mycophenolic acid ([doi:10.3390/pharmaceutics18111351](https://doi.org/10.3390/pharmaceutics18111351)) -- children, adolescents and young adults (1.6-23.5 years) on oral mycophenolate mofetil, mostly with kidney transplants or nephrotic syndrome.
+- Add Fan 2026 atomoxetine, four scenario models (body weight; + CYP2D6 rs1065852, activity score or phenotype) ([doi:10.3390/pharmaceutics18111401](https://doi.org/10.3390/pharmaceutics18111401)) -- Chinese children and adolescents with ADHD.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
