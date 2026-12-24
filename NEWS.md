@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tong 2026 imipenem and relebactam peritoneal-fluid penetration ([doi:10.1128/aac.01838-25](https://doi.org/10.1128/aac.01838-25)) -- healthy and Klebsiella-infected Sprague-Dawley rats (four two-compartment models with an instantaneous-equilibrium peritoneal partition coefficient).
+- Add Song 2026 ticagrelor sustained-release tablets PK/PD ([doi:10.1080/10717544.2026.2752652](https://doi.org/10.1080/10717544.2026.2752652)) -- preclinical (male beagle dogs).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
