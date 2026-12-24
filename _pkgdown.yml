@@ -2826,6 +2826,8 @@ navbar:
         href: articles/Cai_2025_diamorphine.html
       - text: "Diazepam (Ku 2018)"
         href: articles/Ku_2018_diazepam.html
+      - text: "Diazepam (Segal 2025)"
+        href: articles/Segal_2025_diazepam.html
       - text: "Diazepam human pbpk (Yau 2023)"
         href: articles/Yau_2023_middle_out_pbpk_translation.html
       - text: "Diazepam monkey pbpk (Yau 2023)"
@@ -14206,6 +14208,7 @@ articles:
   - articles/Schutte_2018_desmopressin
   - articles/Scotcher_2020_creatinine
   - articles/Scotcher_2021_gadoxetate_rat_pbpk
+  - articles/Segal_2025_diazepam
   - articles/Selig_2022_piperacillin_tazobactam
   - articles/Selvaggio_2021_mRNA_vaccine_QSP
   - articles/SemereGebreyesus_2024_rifabutin

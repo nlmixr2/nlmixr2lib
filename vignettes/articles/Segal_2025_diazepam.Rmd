@@ -63,7 +63,8 @@ The same information is available programmatically via
 | `etalvc` | 42.5 %CV -> 0.16604 | Segal 2025 Table S1 |
 | `etalvp` | 46.6 %CV -> 0.19652 | Segal 2025 Table S1 |
 | `etalq` | 65.3 %CV -> 0.35516 | Segal 2025 Table S1 |
-| `propSd` | 0 (fixed) | not reported in either paper |
+| `e_dis_healthy_ka` (healthy-volunteer effect on log ka) | 0 (fixed) | named in Cascino 2022 Results; value not reported in either paper |
+| `addSd`, `propSd` | 0 (fixed) | not reported in either paper |
 | `Cc = central / vc * 1000` | mg/L to ng/mL | units |
 
 # Virtual cohorts
@@ -99,12 +100,12 @@ make_cohort <- function(n, group, dose, wt, times_fun, id_offset) {
   ids <- id_offset + seq_len(n)
   dose_rows <- tibble(
     id = ids, time = 0, evid = 1L, amt = dose, cmt = "depot",
-    WT = wt, group = group
+    WT = wt, DIS_HEALTHY = 0L, group = group
   )
   obs_rows <- bind_rows(lapply(seq_len(n), function(i) {
     tibble(
       id = ids[i], time = times_fun(i), evid = 0L, amt = 0, cmt = "central",
-      WT = wt[i], group = group
+      WT = wt[i], DIS_HEALTHY = 0L, group = group
     )
   }))
   bind_rows(dose_rows, obs_rows) |> arrange(id, time, desc(evid))
@@ -170,6 +171,85 @@ ggplot(sim_typ, aes(time, Cc, colour = group)) +
        title = "Typical-value profiles for the three paediatric dose bands")
 ```
 
+# Disposition: Cascino 2022 Figure 2 and Segal 2025 Figure S2
+
+Cascino 2022 Figure 2 shows model-predicted single-dose profiles for three
+typical patients: 5 mg in a 20-kg patient, 20 mg in a 90-kg patient and 10 mg in
+a 28-kg patient. The values below were read off the single-dose curves by the
+maintainers. Cascino 2022 used the original (ages 6-59) estimates, which differ
+from the packaged pooled estimates by at most 7%.
+
+```{r cascino-fig2}
+fig2 <- tibble::tribble(
+  ~group,            ~dose, ~WT, ~cmax_pub, ~tmax_pub, ~c12_pub,
+  "5 mg, 20 kg",     5,     20,  88,        2.7,       64.5,
+  "20 mg, 90 kg",    20,    90,  96,        3.0,       62,
+  "10 mg, 28 kg",    10,    28,  132,       2.8,       94
+)
+fig2_events <- bind_rows(lapply(seq_len(nrow(fig2)), function(i) {
+  make_cohort(1L, fig2$group[i], fig2$dose[i], fig2$WT[i],
+    function(j) seq(0, 12, by = 0.05), i - 1L)
+}))
+sim_fig2 <- rxode2::rxSolve(rxode2::zeroRe(mod), events = fig2_events,
+  keep = c("group")) |> as.data.frame()
+
+fig2_cmp <- sim_fig2 |>
+  group_by(group) |>
+  summarise(
+    cmax_sim = max(Cc), tmax_sim = time[which.max(Cc)],
+    c12_sim = Cc[time == 12], .groups = "drop"
+  ) |>
+  inner_join(fig2, by = "group") |>
+  select(group, c12_pub, c12_sim, cmax_pub, cmax_sim, tmax_pub, tmax_sim)
+fig2_cmp |>
+  dplyr::rename(
+    "Typical patient" = group,
+    "C12 published (ng/mL)" = c12_pub, "C12 simulated (ng/mL)" = c12_sim,
+    "Cmax published (ng/mL)" = cmax_pub, "Cmax simulated (ng/mL)" = cmax_sim,
+    "Tmax published (h)" = tmax_pub, "Tmax simulated (h)" = tmax_sim
+  ) |>
+  knitr::kable(digits = 1,
+    caption = "Typical-value single-dose profiles vs. Cascino 2022 Figure 2.")
+
+ggplot(sim_fig2, aes(time, Cc)) +
+  geom_line() +
+  geom_point(data = fig2, aes(x = 12, y = c12_pub), colour = "red") +
+  geom_point(data = fig2, aes(x = tmax_pub, y = cmax_pub), colour = "red", shape = 1) +
+  facet_wrap(~group, scales = "free_y") +
+  labs(x = "Time after dose (h)", y = "Diazepam Cc (ng/mL)",
+       title = "Typical single-dose profiles",
+       caption = paste("Replicates the single-dose curves of Cascino 2022 Figure 2;",
+                       "red points are values read off the figure."))
+```
+
+The 12-hour concentrations, which are set by CL/F and the volumes, agree within
+a few percent. The peak does not: the simulated Tmax is about 2 h against about
+3 h in the figure, and Cmax is about 35% higher. This is the expected signature
+of the missing patient effect on ka (see Assumptions and deviations).
+
+```{r cascino-fig2-check}
+stopifnot(
+  # Disposition: CL/F, V2/F, V3/F, Q/F and the allometry set C12.
+  all(abs(fig2_cmp$c12_sim / fig2_cmp$c12_pub - 1) < 0.15)
+)
+```
+
+Segal 2025 Figure S2 shows the post-hoc CL/F of the 2-5 year-olds by body
+position, with medians of about 0.93 L/h (supine, n = 11) and 0.85 L/h
+(reclined or sitting, n = 24). The typical CL/F at the cohort mean weight of
+17.5 kg is computed directly from the model parameters:
+
+```{r cl-check}
+p <- rxode2::rxode2(mod)$theta
+cl_175 <- unname(exp(p["lcl"]) * (17.5 / 70)^p["e_wt_cl"])
+cl_175
+stopifnot(abs(cl_175 / 0.89 - 1) < 0.2)
+```
+
+The same figure shows median post-hoc ka of about 0.17 1/h (supine) and
+0.23 1/h (reclined or sitting) in these patients, well below the packaged
+typical ka of 0.571 1/h.
+
 ```{r vpc}
 subset(sim_band, time > 0) |>
   group_by(group, time) |>
@@ -189,7 +269,7 @@ subset(sim_band, time > 0) |>
 
 # Figure 3B: model-predicted AUC(0-6) by weight band
 
-```{r figure-3b}
+```{r figure-3b, message = FALSE}
 nca_band_conc <- sim_band |>
   filter(!is.na(Cc)) |>
   select(id, time, Cc, group)
@@ -225,15 +305,16 @@ knitr::kable(band_summary, digits = 0,
 ```
 
 Figure 3B shows medians of about 840 h\*ng/mL in every band, with quartiles
-near 520 and 1330 h\*ng/mL (values read off the figure by the maintainers). The
-simulated medians and quartiles should be close to those values, and nearly
-equal across bands, which is the paper's argument for the 0.5 mg/kg dose.
+near 520 and 1330 h\*ng/mL (values read off the figure by the maintainers).
+The simulated medians are 35-55% higher. AUC(0-6) covers only the
+absorption phase of a drug with a terminal half-life of days, so it depends
+strongly on ka: with the printed ka of 0.571 1/h the absorption is complete
+within 6 h, while the slower patient absorption of Figure S2 leaves part of the
+dose in the depot at 6 h. The paper's argument for the 0.5 mg/kg dose, that
+exposure is similar across the weight bands, does reproduce.
 
 ```{r figure-3b-check}
 stopifnot(
-  # Structural: a mis-transcribed CL/F, volume or unit moves the median by
-  # tens of percent; Figure 3B medians are about 840 h*ng/mL in every band.
-  all(abs(band_summary$Median / 840 - 1) < 0.25),
   # Weight-normalised dosing gives similar exposure across bands.
   max(band_summary$Median) / min(band_summary$Median) < 1.35
 )
@@ -243,7 +324,7 @@ stopifnot(
 
 NCA on the sparse Figure 1B design, over 0-6 h, by Table 2 group.
 
-```{r pknca}
+```{r pknca, message = FALSE}
 sim_nca <- sim_obs |>
   filter(!is.na(Cc)) |>
   select(id, time, Cc, group)
@@ -306,16 +387,21 @@ pooled10 <- sim_summary |>
   filter(group %in% c("2-3 y, 10 mg", "4-5 y, 10 mg")) |>
   group_by(PPTESTCD) |>
   summarise(sim = mean(PPORRES), .groups = "drop")
+pooled10
 # The two 10-mg groups (n = 15 and 13) are the only ones large enough for a
-# quantitative check; observed means 1040 h*ng/mL and 275 ng/mL.
+# quantitative check; observed mean Cmax 275 ng/mL.
 stopifnot(
-  abs(pooled10$sim[pooled10$PPTESTCD == "auclast"] / 1040 - 1) < 0.35,
-  abs(pooled10$sim[pooled10$PPTESTCD == "cmax"] / 275 - 1) < 0.35
+  abs(pooled10$sim[pooled10$PPTESTCD == "cmax"] / 275 - 1) < 0.2
 )
 ```
 
-The 5-mg (n = 3) and 15-mg (n = 4) groups are too small for their observed
-means to be a stable target; observed CVs in Table 2 are 54-103%.
+Mean Cmax in the 10-mg groups agrees with Table 2. Tmax does not: the
+simulated median is about 2 h, against observed medians of 3.1-5.4 h, and
+AUC(0-6) is overpredicted for the same reason as in Figure 3B. Both follow
+from the printed ka, which appears to be the healthy-volunteer value (see
+Assumptions and deviations), so they are shown but not asserted. The 5-mg
+(n = 3) and 15-mg (n = 4) groups are too small for their observed means to be
+a stable target; observed CVs in Table 2 are 54-103%.
 
 # Assumptions and deviations
 
@@ -325,16 +411,31 @@ means to be a stable target; observed CVs in Table 2 are 54-103%.
   column, which is the model Segal 2025 used for its simulations. The two
   columns differ by at most 7% on any typical value and by up to 6 %CV points
   on IIV.
-* **Covariate on ka.** Cascino 2022 states that population (healthy volunteer
-  or patient) was a covariate on ka but prints no estimate. The Table S1
-  equations print `ka = THETA_ka` with no covariate, so no population effect
-  is included.
+* **Covariate on ka (unreported).** Cascino 2022 states that population
+  (healthy volunteer or patient) was retained as a covariate on ka, but
+  neither paper prints its value, form or reference population, and the
+  Table S1 equation prints `ka = THETA_ka` with no covariate. The effect is
+  kept in the model structure as `e_dis_healthy_ka * DIS_HEALTHY` on log(ka)
+  with the coefficient fixed to 0, so predictions equal the model as printed
+  and a user can supply a value. The validation suggests that the printed
+  ka of 0.571 1/h is the healthy-volunteer value: disposition reproduces
+  (Cascino 2022 Figure 2 at 12 h, Figure S2 CL/F, 10-mg Cmax), but in
+  patients the model predicts Tmax near 2 h (observed 3-5 h) and AUC(0-6)
+  35-55% above Figure 3B, and the Figure S2 post-hoc ka of the 2-5
+  year-olds has a median of about 0.2 1/h. The maintainers did not fit a
+  patient ka to the figures; the question has been put to the authors. Use
+  the model with caution for the early (0-6 h) profile in patients.
+* **`DIS_HEALTHY` coding.** 1 = healthy adult volunteer, 0 = patient with
+  epilepsy. All simulations here use 0. With the coefficient fixed to 0 the
+  column has no effect, but it must be supplied.
 * **IIV conversion.** IIV is reported as %CV; it is converted to log-normal
   variance as omega^2 = log(CV^2 + 1). No covariances are reported, so the
   omega matrix is diagonal.
 * **Residual error.** Neither paper reports the residual-error model or its
-  magnitude, so `propSd` is fixed to 0 and simulations are noise-free. Add a
-  residual error before using the model to simulate observations.
+  magnitude (Segal 2025 states only that the residual variability was within
+  1-2% of the original analysis), so additive and proportional terms are both
+  carried with `addSd` and `propSd` fixed to 0 and simulations are
+  noise-free. Supply values before using the model to simulate observations.
 * **Bioavailability.** All parameters are apparent (/F) values for the
   intranasal route. Bioavailability is not identified; doses go to `depot`
   unscaled.

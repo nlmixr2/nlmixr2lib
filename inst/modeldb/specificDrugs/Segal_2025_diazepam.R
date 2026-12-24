@@ -6,7 +6,8 @@ Segal_2025_diazepam <- function() {
     "the Cascino 2022 model with 2-5 year-olds added). Apparent clearance",
     "and inter-compartmental clearance scale with (WT/70)^0.75 and both",
     "apparent volumes with WT/70 (fixed exponents). Diagonal IIV on CL/F,",
-    "V2/F, V3/F, Q/F and ka; residual error not reported."
+    "V2/F, V3/F, Q/F and ka. The retained healthy-volunteer effect on ka and",
+    "the residual error are not reported and are fixed to 0."
   )
   reference <- paste(
     "Segal EB, Wheless JW, Zafar M, Shih EK, Ngo LY, Carrazana E,",
@@ -42,6 +43,23 @@ Segal_2025_diazepam <- function() {
         "18.6-109 kg (Cascino 2022 Table 3)."
       ),
       source_name = "WT"
+    ),
+    DIS_HEALTHY = list(
+      description = "Healthy-participant indicator (1 = healthy adult volunteer, 0 = patient with epilepsy)",
+      units = "(binary)",
+      type = "binary",
+      reference_category = "0 (patient with epilepsy, aged 2-59 years)",
+      notes = paste(
+        "Cascino 2022 Results retain 'Population (volunteers or patients)'",
+        "as a covariate on ka, but neither Cascino 2022 nor Segal 2025",
+        "prints its estimate, form or reference population, and the Segal",
+        "2025 Table S1 equation prints ka = THETA_ka with no covariate. The",
+        "effect is encoded on log(ka) with its coefficient e_dis_healthy_ka",
+        "fixed to 0, so the column currently has no effect on predictions.",
+        "The validation evidence suggests the printed ka (0.571 1/h) is the",
+        "healthy-volunteer value and patients absorb more slowly."
+      ),
+      source_name = "Population (volunteers or patients)"
     )
   )
 
@@ -95,6 +113,12 @@ Segal_2025_diazepam <- function() {
     e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V2/F (unitless)") # Table S1 V2/F equation
     e_wt_vp <- fixed(1); label("Allometric exponent of (WT/70) on V3/F (unitless)") # Table S1 V3/F equation
 
+    # Cascino 2022 Results: 'Population (volunteers or patients) was included
+    # as a covariate for determining ka.' No estimate is printed in either
+    # paper, and the Table S1 ka equation has no covariate term; the effect is
+    # kept in the structure with its coefficient fixed to 0.
+    e_dis_healthy_ka <- fixed(0); label("Healthy-volunteer effect on log(ka); unreported in source (unitless)") # unreported in source (Cascino 2022 Results names it, no value)
+
     # IIV reported as %CV (Table S1); converted to log-normal variance with
     # omega^2 = log(CV^2 + 1). No covariances reported, so diagonal.
     etalka ~ 0.16103 # Table S1 IIV ka 41.8 %CV
@@ -105,14 +129,16 @@ Segal_2025_diazepam <- function() {
 
     # Residual error: Segal 2025 states the residual variability estimates
     # were within 1-2% of the original analysis, but neither Segal 2025 nor
-    # Cascino 2022 prints the residual-error model or its magnitude. Fixed
-    # to 0 so the model returns noise-free predictions.
-    propSd <- fixed(0); label("Proportional residual error; 0 - not reported by the source (fraction)") # not reported
+    # Cascino 2022 prints the residual-error model or its magnitude. Both an
+    # additive and a proportional term are carried, fixed to 0, so the model
+    # returns noise-free predictions.
+    addSd <- fixed(0); label("Additive residual SD; not reported by the source (ng/mL)") # not reported
+    propSd <- fixed(0); label("Proportional residual SD; not reported by the source (fraction)") # not reported
   })
   model({
     wt70 <- WT / 70
 
-    ka <- exp(lka + etalka)
+    ka <- exp(lka + e_dis_healthy_ka * DIS_HEALTHY + etalka)
     cl <- exp(lcl + etalcl) * wt70^e_wt_cl
     vc <- exp(lvc + etalvc) * wt70^e_wt_vc
     vp <- exp(lvp + etalvp) * wt70^e_wt_vp
@@ -129,6 +155,6 @@ Segal_2025_diazepam <- function() {
     # Dose in mg and volume in L give mg/L; x 1000 for ng/mL.
     Cc <- central / vc * 1000
 
-    Cc ~ prop(propSd)
+    Cc ~ add(addSd) + prop(propSd)
   })
 }
