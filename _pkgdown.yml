@@ -4718,6 +4718,8 @@ navbar:
         href: articles/Alvarez_2022_hydroxychloroquine.html
       - text: "Hydroxychloroquine (Carmichael 2003)"
         href: articles/Carmichael_2003_hydroxychloroquine.html
+      - text: "Hydroxychloroquine (Shen 2026)"
+        href: articles/Shen_2026_hydroxychloroquine.html
       - text: "Hydroxychloroquine (Themans 2020)"
         href: articles/Themans_2020_hydroxychloroquine.html
       - text: "Hydroxychloroquine (Zahr 2021)"
@@ -14244,6 +14246,7 @@ articles:
   - articles/Shen_2022_valproic_acid
   - articles/Shen_2024_vancomycin
   - articles/Shen_2025_voriconazole
+  - articles/Shen_2026_hydroxychloroquine
   - articles/Shen_2026_shikimicAcid
   - articles/Sheng_2013_ABPM
   - articles/Sheng_2016_quinine_rat
