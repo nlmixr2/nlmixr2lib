@@ -8776,6 +8776,8 @@ navbar:
         href: articles/Chang_2023_rifapentine_rifabutin_mouse.html
       - text: "Rilotumumab (Zhang 2016)"
         href: articles/Zhang_2016_rilotumumab.html
+      - text: "Rilotumumab (Zhu 2015)"
+        href: articles/Zhu_2015_rilotumumab.html
       - text: "Rilpivirine (Aouri 2017)"
         href: articles/Aouri_2017_rilpivirine.html
       - text: "Rilpivirine (Tan 2025)"
@@ -15202,6 +15204,7 @@ articles:
   - articles/Zhou_2026_tacrolimus
   - articles/Zhu_2013_ganitumab
   - articles/Zhu_2014_tacrolimus
+  - articles/Zhu_2015_rilotumumab
   - articles/Zhu_2017_lebrikizumab
   - articles/Zhu_2018_asunaprevir
   - articles/Zhu_2019_ipatasertib_exposure_response

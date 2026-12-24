@@ -1,0 +1,410 @@
+---
+title: "Rilotumumab (Zhu 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rilotumumab (Zhu 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", warning = FALSE,
+  message = FALSE, fig.width = 7, fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Zhu M, Tang R, Doshi S, Oliner KS, Dubey S, Jiang Y,
+  Donehower RC, Iveson T, Loh EY, Zhang Y. Exposure-response analysis of
+  rilotumumab in gastric cancer: the role of tumour MET expression.
+  *Br J Cancer.* 2015;112(3):429-437.
+  doi:[10.1038/bjc.2014.649](https://doi.org/10.1038/bjc.2014.649).
+* Article: <https://pmc.ncbi.nlm.nih.gov/articles/PMC4453660/> (open access).
+* Modality: fully human IgG2 monoclonal antibody against hepatocyte growth
+  factor (HGF), given as an IV infusion every 3 weeks.
+
+Zhu 2015 fitted a linear two-compartment population PK model to rilotumumab
+serum concentrations from the first-in-human phase 1 dose-escalation study
+(intensive sampling) and the randomised phase 2 study of rilotumumab plus
+epirubicin, cisplatin and capecitabine (ECX) in gastric or oesophagogastric
+junction cancer (sparse sampling). The model was used to generate each phase 2
+patient's steady-state trough concentration (Cminss), which was then split at
+its median (94 ug/mL) into low- and high-exposure groups for Kaplan-Meier and
+Cox exposure-survival analyses.
+
+The population PK model is packaged here. The exposure-survival models are
+Cox proportional-hazards regressions of categorical exposure groups whose
+baseline hazards and covariate coefficients are not reported; they cannot be
+simulated and are summarised in a table at the end of this article.
+
+This is a different fit from the rilotumumab model of Zhu 2014 (J Pharm Sci
+103:328-336, seven pooled studies, CL 0.184 L/day), whose typical values are
+packaged as `Zhang_2016_rilotumumab`.
+
+```{r load-model}
+mod_fn <- readModelDb("Zhu_2015_rilotumumab")
+mod <- rxode2::rxode2(mod_fn())
+```
+
+# Population
+
+From Zhu 2015 Methods and Table 1:
+
+- PK data: the first-in-human phase 1 study in advanced solid tumours
+  (0.5-20 mg/kg IV) and the phase 2 study in previously untreated unresectable
+  locally advanced or metastatic gastric or oesophagogastric junction
+  adenocarcinoma (7.5 or 15 mg/kg IV every 3 weeks with ECX). The number of
+  subjects and observations in the PK dataset is not reported.
+- Exposure-response set: 120 phase 2 patients (81 rilotumumab: 42 at
+  7.5 mg/kg, 39 at 15 mg/kg; 39 placebo).
+- Phase 2 demographics: mean age 58.8 years (SD 11.5), mean weight 69.1 kg
+  (SD 16.0), 27.5% female, ECOG 0 or 1, 85% metastatic.
+- Tumour MET status (>= 25% membranous staining = positive): 58 positive,
+  33 negative, 29 missing.
+
+```{r population}
+str(mod_fn()$population)
+```
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: linear 2-compartment, IV infusion | -- | Results, 'Population pharmacokinetic analysis' |
+| `lcl` (CL, 70 kg) | 0.216 L/day | Table 2 (RSE 4.40%) |
+| `lvc` (V1, 70 kg) | 3.74 L | Table 2 (RSE 3.50%) |
+| `lq` (Q) | 0.895 L/day | Table 2 (RSE 34.6%) |
+| `lvp` (V2) | 2.22 L | Table 2 (RSE 11.2%) |
+| `e_wt_cl` | 9.50 %/10 kg | Table 2 (RSE 25.2%); text 'both CL and V1 increased by approximately 9-10% per each 10 kg increase in body weight' |
+| `e_wt_vc` | 9.22 %/10 kg | Table 2 (RSE 20.5%) |
+| `etalcl` | 37.5% CV | Table 2 |
+| `etalvc` | 20.7% CV | Table 2 |
+| `etalq` | 105% CV | Table 2 |
+| `etalvp` | 48.5% CV | Table 2 |
+| cov(`etalcl`, `etalvc`) | 0.0464 | Table 2 'Coviariance', rho CL-V1 |
+| cov(`etalvc`, `etalvp`) | 0.0645 | Table 2 'Coviariance', rho V1-V2 |
+| `propSd_Cc_intensive` | 24.9% | Table 2, sigma Intensive PK |
+| `propSd_Cc_sparse` | 33.3% | Table 2, sigma Sparse PK |
+| Weight reference 70 kg | -- | Table 2 units 'per 70 kg' |
+| Cminss median 94 ug/mL | -- | Methods, 'Dose- and exposure-survival analysis' |
+
+# Typical-value profiles
+
+A 70 kg patient on 7.5 and 15 mg/kg every 3 weeks (1 h infusion), 15 cycles.
+
+```{r typical}
+tau <- 21
+n_dose <- 15
+t_last <- (n_dose - 1) * tau
+obs_times <- sort(unique(c(
+  seq(0, n_dose * tau, by = 1),
+  t_last + c(1 / 24, 0.1, 0.25, 0.5)
+)))
+
+make_events <- function(id, dose_mgkg, wt) {
+  amt <- dose_mgkg * wt
+  dose <- data.frame(
+    id = id, time = seq(0, t_last, by = tau), amt = amt,
+    rate = amt * 24, evid = 1, cmt = "central"
+  )
+  obs <- data.frame(
+    id = id, time = obs_times, amt = 0, rate = 0, evid = 0, cmt = "central"
+  )
+  out <- rbind(dose, obs)
+  out$WT <- wt
+  out$SAMPLE_INTENSIVE <- 0
+  out$treatment <- paste(dose_mgkg, "mg/kg")
+  out[order(out$time, -out$evid), ]
+}
+
+ev_typ <- rbind(make_events(1, 7.5, 70), make_events(2, 15, 70))
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = ev_typ, keep = "treatment", returnType = "data.frame"
+)
+
+ggplot(sim_typ, aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  geom_hline(yintercept = 94, linetype = 2) +
+  labs(
+    x = "Time (day)", y = "Rilotumumab (ug/mL)", colour = NULL,
+    caption = "Dashed line: median Cminss of the phase 2 cohort (94 ug/mL)."
+  ) +
+  theme_bw()
+```
+
+```{r typical-cmin}
+cmin_typ <- sim_typ |>
+  filter(time == n_dose * tau) |>
+  select(treatment, Cminss = Cc)
+knitr::kable(cmin_typ, digits = 1)
+```
+
+# PKNCA: steady-state dosing interval
+
+The last dosing interval of the typical-value profiles. With linear elimination
+from the central compartment, AUC over a steady-state interval equals Dose/CL,
+which checks dose, units and the clearance encoding together.
+
+```{r pknca-typical}
+nca_conc <- sim_typ |>
+  filter(!is.na(Cc), time >= t_last) |>
+  mutate(time_rel = time - t_last) |>
+  select(id, treatment, time = time_rel, Cc)
+nca_dose <- ev_typ |>
+  filter(evid == 1, time == t_last) |>
+  mutate(time = 0) |>
+  select(id, treatment, time, amt)
+
+conc_obj <- PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCAdose(nca_dose, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = tau,
+  cmax = TRUE, cmin = TRUE, auclast = TRUE
+)
+nca_typ <- pk.nca(PKNCAdata(conc_obj, dose_obj,
+  intervals = intervals,
+  options = list(auc.method = "linear")
+))
+nca_typ_wide <- as.data.frame(nca_typ) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_typ_wide |>
+  rename(
+    Treatment = treatment, "Cmax (ug/mL)" = cmax,
+    "Cmin (ug/mL)" = cmin, "AUC0-21 (ug*day/mL)" = auclast
+  ) |>
+  knitr::kable(digits = 1)
+
+mass_balance <- nca_typ_wide |>
+  mutate(
+    dose = c("7.5 mg/kg" = 7.5 * 70, "15 mg/kg" = 15 * 70)[treatment],
+    auc_expected = dose / 0.216,
+    pct_diff = 100 * (auclast - auc_expected) / auc_expected
+  )
+knitr::kable(
+  mass_balance |>
+    select(treatment, auclast, auc_expected, pct_diff) |>
+    rename(
+      Treatment = treatment, "AUC0-21 PKNCA" = auclast,
+      "Dose / CL" = auc_expected, "% diff" = pct_diff
+    ),
+  digits = 2
+)
+stopifnot(all(abs(mass_balance$pct_diff) < 1))
+```
+
+# Virtual phase 2 cohort
+
+200 patients per dose arm. Body weight is drawn from a normal distribution with
+the phase 2 mean and SD (69.1 and 16.0 kg, Table 1), redrawing values outside
+39-120 kg. Between-subject random effects are drawn in base R from the model's
+OMEGA so the cohort is the same on every machine.
+
+```{r cohort}
+set.seed(20150101)
+n_arm <- 200
+draw_wt <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    w <- rnorm(n, 69.1, 16.0)
+    out <- c(out, w[w >= 39 & w <= 120])
+  }
+  out[seq_len(n)]
+}
+
+# etalcl, etalvc, etalvp block from ini(); etalq is independent.
+omega_block <- matrix(
+  c(
+    0.13158, 0.0464, 0,
+    0.0464, 0.041956, 0.0645,
+    0, 0.0645, 0.21122
+  ),
+  nrow = 3
+)
+blk <- c("etalcl", "etalvc", "etalvp")
+stopifnot(
+  isTRUE(all.equal(unname(mod$omega[blk, blk]), omega_block)),
+  isTRUE(all.equal(mod$omega["etalq", "etalq"], 0.74313))
+)
+n_tot <- 2 * n_arm
+z <- matrix(rnorm(n_tot * 3), ncol = 3)
+eta_b <- z %*% chol(omega_block)
+etas <- data.frame(
+  id = seq_len(n_tot),
+  etalcl = eta_b[, 1], etalvc = eta_b[, 2], etalvp = eta_b[, 3],
+  etalq = rnorm(n_tot, 0, sqrt(0.74313))
+)
+cohort <- data.frame(
+  id = seq_len(n_tot),
+  dose_mgkg = rep(c(7.5, 15), each = n_arm),
+  WT = draw_wt(n_tot)
+)
+
+ev_cohort <- do.call(rbind, lapply(seq_len(n_tot), function(i) {
+  make_events(cohort$id[i], cohort$dose_mgkg[i], cohort$WT[i])
+})) |>
+  left_join(etas, by = "id")
+
+sim_cohort <- withCallingHandlers(
+  rxode2::rxSolve(
+    rxode2::zeroRe(mod),
+    events = ev_cohort, omega = NA,
+    keep = "treatment", returnType = "data.frame"
+  ),
+  warning = function(w) {
+    if (grepl("omega", conditionMessage(w))) invokeRestart("muffleWarning")
+  }
+)
+
+# Guard: the random effects reached the solve.
+cl_spread <- sim_cohort |>
+  group_by(id) |>
+  summarise(cl = first(cl))
+stopifnot(sd(log(cl_spread$cl)) > 0.25)
+```
+
+```{r cohort-plot}
+sim_cohort |>
+  filter(time >= 0) |>
+  group_by(treatment, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = 94, linetype = 2) +
+  scale_y_log10() +
+  labs(
+    x = "Time (day)", y = "Rilotumumab (ug/mL)", colour = NULL, fill = NULL,
+    caption = "Median and 5th-95th percentiles; dashed line 94 ug/mL."
+  ) +
+  theme_bw()
+```
+
+# Comparison with the published exposure split
+
+Zhu 2015 reports the median Cminss of the pooled rilotumumab patients
+(94 ug/mL) and how the two dose arms fell on either side of it: of 39 patients
+on 15 mg/kg, 32 (82%) were in the high-exposure group, and of 42 patients on
+7.5 mg/kg, 9 (21%) were.
+
+```{r pknca-cohort}
+cohort_conc <- sim_cohort |>
+  filter(!is.na(Cc), time >= t_last) |>
+  mutate(time = time - t_last) |>
+  select(id, treatment, time, Cc)
+cohort_dose <- ev_cohort |>
+  filter(evid == 1, time == t_last) |>
+  mutate(time = 0) |>
+  select(id, treatment, time, amt)
+nca_cohort <- pk.nca(PKNCAdata(
+  PKNCAconc(cohort_conc, Cc ~ time | treatment + id),
+  PKNCAdose(cohort_dose, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = tau, cmax = TRUE, cmin = TRUE),
+  options = list(auc.method = "linear")
+))
+cminss <- as.data.frame(nca_cohort) |>
+  filter(PPTESTCD == "cmin") |>
+  select(id, treatment, Cminss = PPORRES)
+
+cmp <- ncaComparisonTable(
+  simulated = as.data.frame(nca_cohort) |> filter(PPTESTCD == "cmin"),
+  reference = data.frame(cmin = 94),
+  units = c(cmin = "ug/mL")
+)
+knitr::kable(cmp, caption = "Pooled median Cminss of the two rilotumumab arms.")
+
+split_tbl <- cminss |>
+  group_by(treatment) |>
+  summarise(
+    sim_pct_high = 100 * mean(Cminss >= 94),
+    median_cminss = median(Cminss),
+    .groups = "drop"
+  ) |>
+  mutate(paper_pct_high = c("15 mg/kg" = 100 * 32 / 39, "7.5 mg/kg" = 100 * 9 / 42)[treatment])
+split_tbl |>
+  rename(
+    Treatment = treatment, "Simulated % >= 94 ug/mL" = sim_pct_high,
+    "Simulated median Cminss (ug/mL)" = median_cminss,
+    "Paper % >= 94 ug/mL" = paper_pct_high
+  ) |>
+  knitr::kable(digits = 1)
+
+pooled_median <- median(cminss$Cminss)
+stopifnot(
+  # A mis-transcribed CL, volume, dose or unit moves the pooled median by
+  # tens of percent.
+  abs(pooled_median - 94) / 94 < 0.2,
+  # The paper's arm fractions rest on 39 and 42 patients (binomial SE about
+  # 6-7 percentage points); 15 points is a little over two SE.
+  all(abs(split_tbl$sim_pct_high - split_tbl$paper_pct_high) < 15)
+)
+```
+
+```{r cminss-plot}
+ggplot(cminss, aes(Cminss, fill = treatment)) +
+  geom_histogram(bins = 40, alpha = 0.6, position = "identity") +
+  geom_vline(xintercept = 94, linetype = 2) +
+  scale_x_log10() +
+  labs(x = "Simulated Cminss (ug/mL)", y = "Patients", fill = NULL) +
+  theme_bw()
+```
+
+# Exposure-survival results (not simulated)
+
+The exposure-response analysis of Zhu 2015 is a set of Kaplan-Meier summaries
+and Cox regressions with exposure group (placebo, Cminss < 94, Cminss >= 94
+ug/mL) as a categorical predictor. Neither a baseline hazard nor the
+coefficients of the adjusting covariates are reported, so no time-to-event
+model can be built from them. The multivariate hazard ratios versus placebo
+(Results, 'Potential confounding factors') are:
+
+| Endpoint | Exposure group | HR (95% CI) | Adjusted for |
+|---|---|---|---|
+| PFS | High (Cminss >= 94 ug/mL) | 0.40 (0.23-0.71) | urea, creatinine, ANC, chloride |
+| PFS | Low (Cminss < 94 ug/mL) | 0.52 (0.30-0.90) | urea, creatinine, ANC, chloride |
+| OS | High (Cminss >= 94 ug/mL) | 0.32 (0.17-0.60) | ALP, albumin, creatinine, age, ANC |
+| OS | Low (Cminss < 94 ug/mL) | 0.47 (0.25-0.86) | ALP, albumin, creatinine, age, ANC |
+
+In MET-positive patients the median OS (80% CI) was 5.7 (4.7-10.2), 8.1
+(6.9-11.1) and 13.4 (10.6-18.6) months for placebo, low and high exposure;
+no benefit was seen in MET-negative patients.
+
+# Assumptions and deviations
+
+- **Form of the body-weight effect.** Table 2 gives the weight effects on CL
+  and V1 as 9.50 and 9.22 %/10 kg, centred on 70 kg, but prints no equation.
+  The model encodes a constant percentage change per 10 kg,
+  `(1 + 0.095)^((WT - 70) / 10)`. A linear form,
+  `1 + 0.095 * (WT - 70) / 10`, fits the text equally well; the two agree at
+  70 kg and differ by at most about 7% over 40-120 kg. The earlier analysis
+  the paper cites for its methods (Zhu 2014, J Pharm Sci) was not available
+  to check which form the authors used.
+- **IIV scale.** Table 2 reports IIV as %CV; variances use
+  `omega^2 = log(1 + CV^2)`. The two 'Coviariance' rows (labelled rho) are
+  taken as covariances on the variance scale; read that way they imply
+  correlations of 0.62 (CL-V1) and 0.69 (V1-V2). No CL-V2 covariance is
+  reported and it is set to 0; the resulting 3 x 3 block is positive definite.
+- **Residual error.** The %CV residual errors are encoded as proportional,
+  switched by `SAMPLE_INTENSIVE` (1 for the intensively sampled phase 1 data,
+  0 for the sparse phase 2 data).
+- **Infusion duration.** Not stated in Zhu 2015; a 1 h infusion is assumed.
+  It does not affect trough concentrations.
+- **Virtual cohort.** Weights are drawn from a normal distribution with the
+  phase 2 mean and SD and kept within 39-120 kg, an assumed physiologic range
+  (the paper reports no range). Steady state is taken as the trough before the
+  sixteenth dose (day 315). The paper's Cminss values were individual
+  predictions for the observed patients, so the simulated split compares
+  distributions, not the same patients.
+- **Exposure-survival models** are reported as hazard ratios for categorical
+  exposure groups without baseline hazards and are not packaged.
