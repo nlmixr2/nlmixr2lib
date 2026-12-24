@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van Os 2024 lefamulin target-site PK, lefamulin and ceftaroline in vitro MRSA time-kill PD, and the coupled lefamulin PK/PD ([doi:10.1016/j.ijantimicag.2024.107148](https://doi.org/10.1016/j.ijantimicag.2024.107148)) -- healthy-adult microdialysis pharmacokinetics and in vitro pharmacodynamics against methicillin-resistant Staphylococcus aureus.
+- Add Veyrat-Follet 2000 docetaxel time to progression, survival and drop-out ([doi:10.1067/mcp.2000.111948](https://doi.org/10.1067/mcp.2000.111948)) -- adults with non-small-cell lung cancer.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
