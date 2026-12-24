@@ -9671,6 +9671,15 @@ Antibiotic combination-PK drug suffixes (linezolid, vancomycin, meropenem long f
 
 ---
 
+### leq803 (**canonical LEQ803 ribociclib metabolite suffix**)
+- **Type:** metabolite-suffix
+- **Role:** LEQ803 (N-desmethyl ribociclib), the major circulating metabolite of the CDK4/6 inhibitor ribociclib, formed predominantly by hepatic CYP3A4 N-demethylation of the dimethylamide. Carries `central_leq803`, the `lvc_leq803` / `lcl_leq803` parameters, the `Cc_leq803` observation and the `addSd_leq803` / `propSd_leq803` residuals in joint ribociclib + LEQ803 popPK models.
+- **Source aliases:**
+  - `LEQ803`, `Vm`, `CLm` -- Wickramasinghe 2026 text, Table 2 and Figure 1.
+  - `M4` -- the ribociclib metabolite designation (Wickramasinghe 2026 Introduction).
+- **Example models:** `Wickramasinghe_2026_ribociclib.R` (doi:10.3390/cancers18162667; founding example -- one-compartment LEQ803 formed from ribociclib through a CYP3A-mediated formation clearance `cl_met` that depends on plasma 4beta-hydroxycholesterol).
+- **Notes:** Same token-construction rule as [[thrx195518]]: the sponsor development code lowercased. Preferred over the generic [[m4]] suffix because the source names the metabolite LEQ803 throughout and uses `M4` only once; `M<n>` designations carry no cross-paper chemical meaning, whereas the development code identifies the entity.
+
 ### neu5ac (**canonical N-acetylneuraminic acid (sialic acid) metabolite suffix**)
 - **Type:** metabolite-suffix
 - **Role:** Free (unbound to glycans) N-acetylneuraminic acid (Neu5Ac), the predominant mammalian sialic acid, formed intracellularly from dosed N-acetylmannosamine (ManNAc) through the sialic acid biosynthesis pathway and measured in plasma. Endogenous: the species has a non-zero pre-dose baseline, so a model carrying it initialises `central_neu5ac` at `rbase_neu5ac` rather than at zero. Carries `central_neu5ac`, the `Cc_neu5ac` observation, `lrbase_neu5ac`, `lkout_neu5ac` and `propSd_neu5ac`.

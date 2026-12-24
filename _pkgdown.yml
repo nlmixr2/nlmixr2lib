@@ -8686,6 +8686,8 @@ navbar:
         href: articles/Richardson_2025_automated_popPK.html
       - text: "Ribociclib (Samant 2018)"
         href: articles/Samant_2018_ribociclib.html
+      - text: "Ribociclib (Wickramasinghe 2026)"
+        href: articles/Wickramasinghe_2026_ribociclib.html
       - text: "Ribociclib human (Pin 2026)"
         href: articles/Pin_2026_intestinal_organoid_gi_toxicity.html
       - text: "Ribociclib mouse pbpk (Saleh 2023)"
@@ -14830,6 +14832,7 @@ articles:
   - articles/Wicha_2018_rifampicin
   - articles/Wickramasinghe_2025_pamiparib
   - articles/Wickramasinghe_2025_spatial_cns_pbpk
+  - articles/Wickramasinghe_2026_ribociclib
   - articles/Wiczling_2016_dexmedetomidine
   - articles/Wiebe_2020_midazolam
   - articles/Wijk_2024_first_line_tb_drugs
