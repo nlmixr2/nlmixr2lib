@@ -1,0 +1,340 @@
+---
+title: "BTEX mixture toxicokinetics and CYP2E1 metabolic interactions (Cheng 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{BTEX mixture toxicokinetics and CYP2E1 metabolic interactions (Cheng 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+ui <- rxode2::rxode(nlmixr2lib::readModelDb("Cheng_2011_btex_rat_pbpk"))
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1289/ehp.1103510> (Environ Health Perspect 2011;119(12):1712-1718, PMCID PMC3261979)
+* Authors' model code (GNU MCSim + SBML deposit): <http://www.gnu.org/software/mcsim/supplement_EHP_2011.tar.gz>
+
+Cheng and Bois built a generic systems-biology framework that couples a
+physiologically based pharmacokinetic (PBPK) transport template to
+substance-specific metabolic networks coded in SBML, so that metabolic
+interactions in a mixture emerge automatically from competition for a shared
+enzyme pool rather than from empirical pairwise interaction constants. They
+demonstrated it on the four-component solvent mixture BTEX -- benzene, toluene,
+ethylbenzene and m-xylene -- all primarily oxidised by cytochrome P450 2E1
+(CYP2E1) in the rat liver.
+
+This file packages the paper's **type I global model**: the structure that was
+Bayesian-calibrated to single-chemical rat inhalation kinetics and used for all
+the main mixture predictions (Figures 5-7). The two more complex structures the
+paper explored -- type II (a second, lower-affinity CYPX pathway) and type III
+(back-competition of each metabolite with its parent) -- were not identifiable
+from the available data and were set to plausible values as a sensitivity
+analysis; the maintainers did not package them (see Assumptions and deviations).
+
+# Population
+
+```{r population}
+pop <- nlmixr2lib::readModelDb("Cheng_2011_btex_rat_pbpk")()$population
+pop$species
+pop$dose_range
+```
+
+The model is a forward toxicokinetic simulation of an adult rat (250 g reference
+body mass, Table 1), not a population fit, so there are no subjects and no
+between-animal random effects. It was calibrated to the mean (of five rats)
+venous blood concentrations of each single chemical after a 4-h inhalation
+exposure to 50, 100 or 200 ppm (Haddad et al. 2000) and cross-validated against
+independent mixture exposures (Haddad et al. 1999; Tardif et al. 1996).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its origin. Point
+(maximum-posterior-value, MPV) parameters and the exact exposure concentrations
+come from the authors' deposited GNU MCSim code, which is the as-run model and
+outranks the printed, rounded table values; the corresponding Table 1-3 entries
+are cited alongside.
+
+| Quantity | File parameter(s) | Source |
+|----------|-------------------|--------|
+| PBPK transport ODE `dQi/dt = Fi(Cart - Qi/(Vi*Pi))` | `d/dt(<chem>_fat/_wp/_pp/_liver)` | Equation 1, Figure 1 |
+| Venous / arterial / exhaled algebraic equations | `cven_*`, `cart_*`, `calv_*` | Equations 2-4 |
+| CYP2E1 microconstant reactions (k1, k2, k3) | `j_assoc_*`, `j_dissoc_*`, `j_prod_*` | Equations 5-8, Figure 2 |
+| Shared free-CYP2E1 balance (competition) | `d/dt(cyp2e1)` | Equation 9, Figure 5 |
+| Vmax = k3*[CYP2E1]total; Km = (k2+k3)/k1 | checked below | Equations 10-11 |
+| Body / tissue volumes, flow fractions, CYP2E1 content | `bodyv`, `v_*`, `pct_flow_*`, `cyp2e1_total` | Table 1 |
+| Tissue:blood partition coefficients | `pc_fat/liver/wp/pp_*` | Table 2 |
+| Calibrated k1/k2/k3, blood:air PC, V_fat, ventilation, cardiac output | `k1_*`, `k2_*`, `k3_*`, `pc_blood_air_*`, `v_fat`, `flow_alv`, `flow_tot` | Table 3 (modes); MPV deposit (full precision) |
+| Exposure concentrations (ppm to mmol/L) | `cinh_*` | MCSim deposit: 0.00208 / 0.00416 / 0.00832 = 50 / 100 / 200 ppm |
+
+## Units table (mechanistic ODE terms)
+
+States are **amounts** (mmol); time is minutes; volumes litres; flows L/min.
+
+| Term | Units | Note |
+|------|-------|------|
+| `<chem>_fat/_wp/_pp/_liver`, `<chem>_complex`, `<chem>_metab`, `cyp2e1` | mmol | amount states |
+| `flow_* * (cart - cout)` | mmol/min | transport flux |
+| `k1_<chem>` | 1/(mmol*min) | bimolecular: multiplies two amounts |
+| `k2_<chem>`, `k3_<chem>` | 1/min | first-order complex rates |
+| `j_assoc = k1 * Q_liver * Q_cyp2e1` | mmol/min | 1/(mmol*min) * mmol * mmol |
+| `j_dissoc = k2 * complex`, `j_prod = k3 * complex` | mmol/min | 1/min * mmol |
+| `Cven_<chem> = mw_<chem> * cven_<chem>` | mg/L | g/mol * mmol/L |
+
+# Setup for validation
+
+```{r helpers}
+# ppm -> inhaled air concentration (mmol/L), as used by the authors.
+ppm2mmolL <- c(`50` = 0.00208, `100` = 0.00416, `200` = 0.00832)
+chems <- c("benzene", "toluene", "ethylbenzene", "mxylene")
+cinh_name <- c(
+  benzene = "cinh_benzene", toluene = "cinh_toluene",
+  ethylbenzene = "cinh_ethylbenzene", mxylene = "cinh_mxylene"
+)
+
+# Solve one exposure scenario. `exposure` is a named vector of inhaled
+# concentrations (mmol/L) by chemical; unset chemicals are not inhaled.
+solve_btex <- function(exposure = numeric(0), times = sort(unique(c(seq(0, 360, by = 5), 240)))) {
+  p <- c(cinh_benzene = 0, cinh_toluene = 0, cinh_ethylbenzene = 0, cinh_mxylene = 0)
+  for (ch in names(exposure)) p[[cinh_name[[ch]]]] <- unname(exposure[[ch]])
+  ev <- rxode2::et(times)
+  as.data.frame(rxode2::rxSolve(
+    ui, p, ev,
+    atol = 1e-10, rtol = 1e-8, method = "lsoda", returnType = "data.frame"
+  ))
+}
+```
+
+# Known-answer check: single-chemical fits (Figure 6)
+
+The strongest validation for a recoded mechanistic model is to reproduce the
+original software's own output. The authors' MCSim deposit
+(`Calibration/BTEX.MCMC.fit.MPV.out`) records the type I model's venous-blood
+predictions at the maximum-posterior parameter vector for all twelve
+single-chemical exposures (each of the four chemicals at 50, 100 and 200 ppm),
+sampled 5-120 min after the 4-h exposure ends. These are the curves drawn
+through the data in Figure 6.
+
+```{r fig6-known-answer}
+# Authors' MCSim MPV predictions (mg/L) at t = 245, 270, 300, 330, 360 min.
+mcsim <- tibble::tribble(
+  ~chem,          ~ppm, ~t245,     ~t270,     ~t300,    ~t330,     ~t360,
+  "benzene",        50, 0.367721,  0.210704,  0.124481, 0.0788076, 0.0512469,
+  "benzene",       100, 1.37775,   0.793476,  0.452963, 0.278948,  0.178376,
+  "benzene",       200, 4.48259,   3.12391,   2.07783,  1.34504,   0.83725,
+  "toluene",        50, 0.359281,  0.222072,  0.151256, 0.109745,  0.0825182,
+  "toluene",       100, 1.0378,    0.596618,  0.400297, 0.287653,  0.214911,
+  "toluene",       200, 4.05015,   2.57377,   1.7355,   1.19614,   0.854978,
+  "ethylbenzene",   50, 0.75334,   0.436873,  0.28991,  0.204159,  0.145305,
+  "ethylbenzene",  100, 2.11731,   1.21732,   0.79688,  0.556727,  0.39442,
+  "ethylbenzene",  200, 7.95043,   5.20488,   3.53567,  2.45995,   1.71661,
+  "mxylene",        50, 0.521168,  0.312788,  0.202756, 0.141455,  0.101035,
+  "mxylene",       100, 1.41127,   0.828191,  0.53022,  0.367128,  0.26107,
+  "mxylene",       200, 6.73363,   4.41057,   2.84763,  1.88473,   1.28443
+)
+obs_t <- c(245, 270, 300, 330, 360)
+
+sim_long <- do.call(rbind, lapply(seq_len(nrow(mcsim)), function(i) {
+  ch <- mcsim$chem[i]
+  cc <- ppm2mmolL[[as.character(mcsim$ppm[i])]]
+  s <- solve_btex(stats::setNames(cc, ch), times = sort(unique(c(seq(0, 360, by = 5), obs_t))))
+  data.frame(
+    chem = ch, ppm = mcsim$ppm[i], time = obs_t,
+    sim = s[match(obs_t, s$time), paste0("Cven_", ch)]
+  )
+}))
+
+mcsim_long <- mcsim |>
+  tidyr::pivot_longer(t245:t360, names_to = "time", values_to = "mcsim") |>
+  mutate(time = as.integer(sub("t", "", time)))
+
+cmp <- dplyr::left_join(sim_long, mcsim_long, by = c("chem", "ppm", "time")) |>
+  mutate(pct_diff = 100 * (sim - mcsim) / mcsim)
+
+max_abs_pct <- max(abs(cmp$pct_diff))
+max_abs_pct
+
+# This rxode2 recoding must reproduce the authors' MCSim output (a different
+# stiff ODE solver) to numerical-solver precision. A transcription error in a
+# flow, volume, partition coefficient or microconstant would move a point by
+# tens of percent, so the bound is tight.
+stopifnot(max_abs_pct < 2)
+```
+
+```{r fig6-plot}
+# Replicates Figure 6 of Cheng & Bois 2011: single-chemical venous blood decay
+# after the 4-h exposure, this packaged model vs the authors' MCSim output.
+ggplot(cmp, aes(time, sim)) +
+  geom_line(aes(colour = factor(ppm))) +
+  geom_point(aes(y = mcsim, colour = factor(ppm)), shape = 1, size = 2) +
+  facet_wrap(~chem, scales = "free_y") +
+  labs(
+    x = "Time (min)", y = "Venous blood concentration (mg/L)",
+    colour = "Exposure (ppm)",
+    title = "Figure 6 - single-chemical fits",
+    caption = "Lines: this model. Open points: authors' MCSim MPV predictions."
+  )
+```
+
+# Known-answer check: implied Km values (Equation 11, Table S3)
+
+Equation 11 links the microconstants to the classical Michaelis constant,
+`Km = (k2 + k3) / k1`. Because the microconstants act on liver amounts, the
+concentration-scale Km is `(k2 + k3) / k1 / Vliver * MW`. Supplemental Material
+Table S3 reports these implied Km values (mg/L) and shows they agree with
+previously published estimates.
+
+```{r km-s3}
+km_mgL <- function(k1, k2, k3, mw, vliver = 0.01) (k2 + k3) / k1 / vliver * mw
+km_tab <- tibble::tribble(
+  ~chem,          ~k1,        ~k2,      ~k3,      ~mw,     ~km_s3,
+  "benzene",      3.92453e7,  1040.53,  7.81025,  78,      0.21,
+  "toluene",      2.61712e7,  2903.68,  11.8675,  92.14,   1.0,
+  "ethylbenzene", 9.36286e7,  22129,    17.1924,  106.17,  2.5,
+  "mxylene",      6.11068e7,  6759.77,  17.986,   106.17,  1.2
+) |>
+  mutate(km_model = km_mgL(k1, k2, k3, mw), pct_diff = 100 * (km_model - km_s3) / km_s3)
+
+km_tab |>
+  dplyr::select(chem, km_model, km_s3, pct_diff) |>
+  dplyr::rename("Chemical" = chem, "Km model (mg/L)" = km_model,
+    "Km Table S3 (mg/L)" = km_s3, "% diff" = pct_diff) |>
+  knitr::kable(digits = 3, caption = "Implied Km: model vs Supplement Table S3.")
+
+stopifnot(all(abs(km_tab$pct_diff) < 5))
+```
+
+# Mixture interaction (Figure 7)
+
+Figure 7 overlays the model's quaternary-mixture predictions (100 ppm benzene
+plus 50 ppm each of toluene, ethylbenzene and m-xylene) on independent mixture
+data (Haddad et al. 1999) not used for calibration. Competition for the shared
+CYP2E1 pool raises every component's venous blood concentration relative to the
+same chemical inhaled alone at the same air concentration. In the data this
+increase is "about a factor 2"; the model reproduces it well for benzene (~2x)
+and toluene but, as the authors explicitly note, **overshoots the data for
+ethylbenzene and m-xylene**, for which the predicted increase is several-fold.
+The check below asserts that pattern -- interaction present for all four,
+benzene near 2x, and a larger predicted rise for ethylbenzene and m-xylene.
+
+```{r fig7-interaction}
+mix_conc <- c(benzene = ppm2mmolL[["100"]], toluene = ppm2mmolL[["50"]],
+  ethylbenzene = ppm2mmolL[["50"]], mxylene = ppm2mmolL[["50"]])
+
+sim_mix <- solve_btex(mix_conc)
+
+# Each chemical administered alone at its mixture air concentration.
+sim_alone <- lapply(chems, function(ch) solve_btex(mix_conc[ch]))
+names(sim_alone) <- chems
+
+# Interaction factor = mixture / alone, during the post-exposure window where
+# the mixture data were collected (245-360 min).
+win <- sim_mix$time >= 245 & sim_mix$time <= 360
+ratio <- sapply(chems, function(ch) {
+  mean(sim_mix[win, paste0("Cven_", ch)] / sim_alone[[ch]][win, paste0("Cven_", ch)])
+})
+round(ratio, 2)
+
+# Deterministic model (no random effects), so these ratios are fixed numbers:
+# benzene ~2.2, toluene ~3.6, ethylbenzene ~6.6, m-xylene ~6.5. The assertions
+# pin the paper's qualitative findings, not those exact values.
+# (1) The mixture raises every component (the CYP2E1 competition interaction).
+stopifnot(all(ratio > 1.4))
+# (2) Benzene, the well-predicted component, rises about two-fold (paper text).
+stopifnot(ratio[["benzene"]] > 1.8 && ratio[["benzene"]] < 2.8)
+# (3) The model predicts a larger rise for ethylbenzene and m-xylene than for
+#     benzene -- the overshoot the authors documented.
+stopifnot(ratio[["ethylbenzene"]] > ratio[["benzene"]])
+stopifnot(ratio[["mxylene"]] > ratio[["benzene"]])
+```
+
+```{r fig7-plot}
+mix_long <- sim_mix |>
+  dplyr::select(time, dplyr::starts_with("Cven_")) |>
+  tidyr::pivot_longer(-time, names_to = "chem", values_to = "mixture") |>
+  mutate(chem = sub("Cven_", "", chem))
+alone_long <- do.call(rbind, lapply(chems, function(ch) {
+  data.frame(time = sim_alone[[ch]]$time, chem = ch,
+    alone = sim_alone[[ch]][[paste0("Cven_", ch)]])
+}))
+plot_df <- dplyr::left_join(mix_long, alone_long, by = c("time", "chem")) |>
+  dplyr::filter(time > 0)
+
+ggplot(plot_df, aes(time)) +
+  geom_line(aes(y = mixture, colour = "In quaternary mixture")) +
+  geom_line(aes(y = alone, colour = "Alone, same ppm"), linetype = 2) +
+  facet_wrap(~chem, scales = "free_y") +
+  labs(
+    x = "Time (min)", y = "Venous blood concentration (mg/L)", colour = NULL,
+    title = "Figure 7 - BTEX quaternary mixture vs single exposure",
+    caption = "CYP2E1 competition raises every component; the model overshoots ethylbenzene and m-xylene (authors' note)."
+  )
+```
+
+# Mass balance: CYP2E1 conservation
+
+The four chemicals share one enzyme pool. Free CYP2E1 plus every enzyme-substrate
+complex must equal the total liver CYP2E1 content at all times -- a closed
+internal check on the competition equations.
+
+```{r enzyme-balance}
+tot_cyp <- 20.913e-6
+bound <- sim_mix$cyp2e1 +
+  sim_mix$benzene_complex + sim_mix$toluene_complex +
+  sim_mix$ethylbenzene_complex + sim_mix$mxylene_complex
+max_rel_dev <- max(abs(bound - tot_cyp) / tot_cyp)
+max_rel_dev
+stopifnot(max_rel_dev < 1e-4)
+```
+
+# Assumptions and deviations
+
+- **Type II and type III structures are not packaged.** The paper reported them
+  as a sensitivity analysis with hand-set, non-identifiable parameters ("we had
+  no hope of identifying them with the data available and therefore set them to
+  plausible values"); only the calibrated type I global model is a final,
+  data-supported model and is what the maintainers packaged.
+- **Deterministic maximum-posterior-value model.** The published prediction
+  envelopes (Figure 7 box plots) come from propagating the Table 3 posterior
+  parameter distribution and a geometric-SD 1.28 log-normal measurement error
+  through the model. Neither is a between-subject random effect, so the packaged
+  model carries the point (MPV) values with no IIV and no residual error. A user
+  wanting the envelopes can resample the Table 3 distributions over the model.
+- **Values from the authors' code deposit.** The full-precision microconstants,
+  blood:air partition coefficients, fat volume, alveolar ventilation and cardiac
+  output are the maximum-posterior vector from the deposited GNU MCSim files
+  (`Prediction_type_1/BTEX.19para.MPV.dat`), which reproduce the published MCSim
+  predictions exactly; the paper's Table 3 prints the same quantities rounded to
+  the posterior mode. The k1 microconstants are reported in Table 3 per nmol
+  (e.g. benzene 39 1/(nmol*min)); the model works in mmol, so the stored value
+  is the identical constant expressed per mmol (benzene 3.92e7 1/(mmol*min)).
+- **Exposure concentrations.** Inhaled air concentrations are taken directly from
+  the deposited MCSim input files in mmol/L (0.00208, 0.00416, 0.00832 for 50,
+  100, 200 ppm); the paper quotes the exposures in ppm.
+- **m-Xylene liver/richly-perfused partition coefficient.** The prediction input
+  uses 1.976 and the calibration input 1.967 (Table 2 rounds both to 1.97); the
+  maintainers used the prediction value (1.976), the one behind the Figure 7
+  predictions. The 0.5% difference is immaterial.
+- **Ethylbenzene / m-xylene mixture overshoot.** For the quaternary mixture the
+  model predicts a larger concentration rise for ethylbenzene (~6.6x) and
+  m-xylene (~6.5x) than the roughly two-fold increase seen in the data and
+  predicted for benzene (~2.2x) and toluene (~3.6x). This is the overshoot the
+  authors reported ("predictions are very good for benzene and toluene but
+  overshoot the data for ethylbenzene and m-xylene"); it is a property of the
+  calibrated type I model, not a transcription choice, and the paper's type III
+  structure (metabolite back-competition) was the authors' route to reducing it.
+- **Exhaled and metabolite pools** (`<chem>_exhaled`, `<chem>_metab`) are
+  cumulative accounting states carried for mass balance; they do not feed back
+  into the kinetics.
+- No correction or erratum to Cheng & Bois 2011 was found as of 2026-12-24.

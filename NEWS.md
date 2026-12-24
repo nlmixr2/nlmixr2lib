@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Cheng 2011 BTEX (benzene, toluene, ethylbenzene, m-xylene) inhalation PBPK with shared-CYP2E1 competitive metabolism ([doi:10.1289/ehp.1103510](https://doi.org/10.1289/ehp.1103510)) -- rats (inhalation toxicokinetics).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

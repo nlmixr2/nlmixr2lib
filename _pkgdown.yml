@@ -1422,6 +1422,8 @@ navbar:
         href: articles/Timmermann_2019_brodalumab.html
       - text: "BrownSnakeVenom (Gulati 2014)"
         href: articles/Gulati_2014_brownSnakeVenom.html
+      - text: "Btex rat pbpk (Cheng 2011)"
+        href: articles/Cheng_2011_btex.html
       - text: "Btz043 (Koele 2025)"
         href: articles/Koele_2025_btz043.html
       - text: "Btz043 bacterialload (Koele 2025)"
@@ -12056,6 +12058,7 @@ articles:
   - articles/Chen_2026_danicopan
   - articles/Chen_2026_nsclc_os_mbma
   - articles/Chen_2026_vancomycin
+  - articles/Cheng_2011_btex
   - articles/Cheng_2019_lobaplatin
   - articles/Cheng_2020_sirolimus
   - articles/Cheng_2021_avadomide
