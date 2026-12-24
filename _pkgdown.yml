@@ -3062,6 +3062,10 @@ navbar:
         href: articles/Mody_2023_doxorubicin_dexrazoxane_breast_cancer.html
       - text: "Doxorubicin dexrazoxane static mdamb468 (Mody 2023)"
         href: articles/Mody_2023_doxorubicin_dexrazoxane_breast_cancer.html
+      - text: "Doxorubicin hpma bound (Thomson 1999)"
+        href: articles/Thomson_1999_doxorubicin_hpma.html
+      - text: "Doxorubicin hpma free (Thomson 1999)"
+        href: articles/Thomson_1999_doxorubicin_hpma.html
       - text: "Doxorubicin human (Gall 2023)"
         href: articles/Gall_2023_intestinal_epithelium_toxicity.html
       - text: "Doxorubicin human qsp (Sang 2021)"
@@ -14547,6 +14551,7 @@ articles:
   - articles/Thiel_2018_cox2_pge2_painrelief
   - articles/Thomaseth_1998_tcdd
   - articles/Thomson_1989_lisinopril
+  - articles/Thomson_1999_doxorubicin_hpma
   - articles/Thomson_2003_gentamicin
   - articles/Thorsted_2016_somatropin_human
   - articles/Thorsted_2016_somatropin_rat
