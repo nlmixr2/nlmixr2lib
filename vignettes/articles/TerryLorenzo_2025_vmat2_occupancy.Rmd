@@ -1,0 +1,334 @@
+---
+title: "VMAT2 inhibitor PET target occupancy: NBI-750142, NBI-98782 and NBI-751508 (Terry-Lorenzo 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{VMAT2 inhibitor PET target occupancy: NBI-750142, NBI-98782 and NBI-751508 (Terry-Lorenzo 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Terry-Lorenzo 2025 measured striatal vesicular monoamine transporter 2 (VMAT2)
+target occupancy (%TO) with the PET radiotracer [18F]AV-133 and related it to
+the average plasma concentration of the blocking compound over the 120-min PET
+scan (Cave). Three VMAT2 inhibitors were studied in cynomolgus monkeys and one
+of them, NBI-750142, also in healthy men. The monkey occupancy curve of
+NBI-98782 ((+)-alpha-dihydrotetrabenazine), the main active metabolite of
+valbenazine, was then applied to the unbound steady-state NBI-98782
+concentrations of patients on valbenazine to benchmark the occupancy reached at
+efficacious doses for tardive dyskinesia (80-90%).
+
+The paper fits five independent exposure-occupancy relationships, packaged as
+five models:
+
+| Model | Compound, species | Equation | Fit |
+|---|---|---|---|
+| `TerryLorenzo_2025_nbi750142_monkey` | NBI-750142, monkey | Eq. 2 (simplified Emax) | Figure 1d-e |
+| `TerryLorenzo_2025_nbi750142` | NBI-750142, human, T1 scans | Eq. 2 | Figure 2 |
+| `TerryLorenzo_2025_nbi750142_upregulation` | NBI-750142, human, T1 + T2 scans | Eq. 4 (upregulation) | Supplementary Figure 2b, Supplementary Table 1 |
+| `TerryLorenzo_2025_nbi98782_monkey` | NBI-98782, monkey | Eq. 2 | Figure 3d-e |
+| `TerryLorenzo_2025_nbi751508_monkey` | NBI-751508, monkey | Eq. 2 | Supplementary Figure 3d-e |
+
+All five take the total average plasma concentration over the scan as the
+covariate `CAV` (ng/mL) and return the occupancy `ro` in percent. The simplified
+Emax models convert `CAV` to the unbound concentration with the plasma fraction
+unbound `fu` and compare it with the unbound EC50, which is how the paper
+reports its translational potencies (Table 1).
+
+* Citation: `r rxode2::rxode(readModelDb("TerryLorenzo_2025_nbi750142"))$reference`
+* Article: <https://doi.org/10.1038/s41386-024-02046-3> (open access, PMC12089418)
+
+```{r models}
+mods <- c(
+  nbi750142_monkey = "TerryLorenzo_2025_nbi750142_monkey",
+  nbi750142 = "TerryLorenzo_2025_nbi750142",
+  nbi750142_upregulation = "TerryLorenzo_2025_nbi750142_upregulation",
+  nbi98782_monkey = "TerryLorenzo_2025_nbi98782_monkey",
+  nbi751508_monkey = "TerryLorenzo_2025_nbi751508_monkey"
+)
+ui <- lapply(mods, function(m) rxode2::rxode(readModelDb(m)))
+```
+
+# Population
+
+* **Monkey studies.** Three PET studies, each in two to three cynomolgus
+  macaques aged 3.8-9 years; the two animals of the NBI-98782 study were
+  re-enrolled in the NBI-751508 study. Each blocking compound was given as an
+  intravenous bolus loading dose followed by a 3-h constant infusion aimed at
+  steady state; [18F]AV-133 was injected 1 h after the start, and Cave is the
+  mean of the plasma samples taken during the 120-min scan (Methods
+  'Nonhuman primate PET').
+* **Human study.** Twelve healthy men aged 29-54 years (mean 43.2) received a
+  single oral dose of NBI-750142 (10-200 mg) in five adaptive cohorts. Each
+  had a PET scan about 1.5 h after the dose, near Tmax (T1), and a second
+  about 18 h after (T2). Cave is the mean of plasma samples taken immediately
+  before tracer injection and just before the end of each scan (Methods
+  'Human PET', Supplementary Figure 1).
+* Occupancy was computed from baseline and post-dose BPND (Eq. 1), averaged
+  over caudate and putamen, with cerebellum (monkey) or occipital cortex
+  (human) as reference region.
+
+# Source trace
+
+Each `ini()` value carries an in-file comment naming its source.
+
+| Model | Parameter / equation | Value | Source |
+|---|---|---|---|
+| NBI-750142 monkey | `fu` (fixed) | 0.59 | Results; Figure 1 'Fu_p = 0.59' |
+| NBI-750142 monkey | `lec50` | log(6.7) ng/mL unbound | Results 'free EC50 of 6.7 ng/mL'; Figure 1e; Table 1 |
+| NBI-750142 human (T1) | `fu` (fixed) | 0.50 | Figure 2 'Fu_p = 0.50' |
+| NBI-750142 human (T1) | `lec50` | log(12.6) ng/mL unbound | Results 'free NBI-750142 EC50 of 12.6 ng/mL'; Figure 2b (Table 1 prints 12.8) |
+| NBI-750142 human (T1 + T2) | `lec50` | log(6.3) ng/mL total | Supplementary Table 1 (occipital cortex); Results |
+| NBI-750142 human (T1 + T2) | `lurf` | log(2.8) | Supplementary Table 1 'URF'; Results |
+| NBI-750142 human (T1 + T2) | `addSd` | 12.7 % | Supplementary Table 1 'RSE' (residual standard error) |
+| NBI-98782 monkey | `fu` (fixed) | 0.4 | Results; Figure 3 'Fu_p = 0.4' |
+| NBI-98782 monkey | `lec50` | log(1.5) ng/mL unbound | Results 'free EC50 of 1.5 ng/mL'; Figure 3e; Table 1 |
+| NBI-751508 monkey | `fu` (fixed) | 0.099 | Supplementary Figure 3 'Fu_p = 0.099' |
+| NBI-751508 monkey | `lec50` | log(1.1) ng/mL unbound | Results; Supplementary Figure 3e; Table 1 |
+| Emax models | `ro = 100 * fu * CAV / (fu * CAV + ec50)` | -- | Eq. 2; Figure legends ('Free ... determined by multiplying the total compound concentration by ... fu_p') |
+| Upregulation model | `ro = 100 * (CAV - ec50 * CAV / (CAV + ec50) * (urf - 1)) / (CAV + ec50)` | -- | Eq. 4 |
+
+# Helpers
+
+The models are algebraic in `CAV` and the Emax models carry no variability, so
+each input value is one observation row of a single subject.
+
+```{r helpers}
+ro_ev <- function(cav) {
+  data.frame(id = 1L, time = seq_along(cav) - 1, evid = 0L, amt = 0, CAV = cav)
+}
+ro_of <- function(m, cav, ...) {
+  rxode2::rxSolve(ui[[m]], ro_ev(cav), returnType = "data.frame", ...)$ro
+}
+```
+
+# Potency checks (Table 1 and figure panels)
+
+Each Emax fit was made on the total concentration and the x-axis then rescaled
+by fu, so the total EC50 printed in the total-concentration panel must equal
+the unbound EC50 divided by fu, and the model must return exactly 50% there.
+
+```{r potency}
+pot <- data.frame(
+  model = c("nbi750142_monkey", "nbi750142", "nbi98782_monkey", "nbi751508_monkey"),
+  panel = c("Figure 1d", "Figure 2a", "Figure 3d", "Supplementary Figure 3d"),
+  ec50_total_published = c(11, 25.2, 3.8, 11)
+)
+pot$fu <- sapply(pot$model, function(m) unname(ui[[m]]$theta["fu"]))
+pot$ec50_free <- sapply(pot$model, function(m) exp(unname(ui[[m]]$theta["lec50"])))
+pot$ec50_total_model <- pot$ec50_free / pot$fu
+pot$ro_at_total_ec50 <- mapply(ro_of, pot$model, pot$ec50_total_model)
+pot |>
+  dplyr::rename(
+    "Model" = model, "Panel" = panel,
+    "Published total EC50 (ng/mL)" = ec50_total_published,
+    "fu" = fu, "Unbound EC50 (ng/mL)" = ec50_free,
+    "Model total EC50 (ng/mL)" = ec50_total_model,
+    "Occupancy at model total EC50 (%)" = ro_at_total_ec50
+  ) |>
+  knitr::kable(digits = c(0, 0, 1, 3, 1, 2, 2))
+
+# The published total EC50s are rounded to two significant figures; the
+# largest rounding gap is 11.36 vs 11 (3%).
+stopifnot(
+  max(abs(pot$ec50_total_model / pot$ec50_total_published - 1)) < 0.04,
+  max(abs(pot$ro_at_total_ec50 - 50)) < 1e-8
+)
+```
+
+# Exposure-occupancy curves
+
+```{r curves, fig.height = 6, fig.cap = "Replicates the model curves of Terry-Lorenzo 2025 Figures 1d, 2a, 3d and Supplementary Figure 3d (total concentration, left) and Figures 1e, 2b, 3e and Supplementary Figure 3e (unbound concentration, right)."}
+cav_grid <- 10^seq(-2, 3, length.out = 201)
+emax_models <- c(
+  "NBI-750142, monkey" = "nbi750142_monkey",
+  "NBI-750142, human (T1)" = "nbi750142",
+  "NBI-98782, monkey" = "nbi98782_monkey",
+  "NBI-751508, monkey" = "nbi751508_monkey"
+)
+curves <- dplyr::bind_rows(lapply(names(emax_models), function(lab) {
+  m <- emax_models[[lab]]
+  fu <- unname(ui[[m]]$theta["fu"])
+  ro <- ro_of(m, cav_grid)
+  dplyr::bind_rows(
+    data.frame(compound = lab, scale = "Total concentration", conc = cav_grid, ro = ro),
+    data.frame(compound = lab, scale = "Unbound concentration", conc = fu * cav_grid, ro = ro)
+  )
+}))
+ggplot(curves, aes(conc, ro, colour = compound)) +
+  geom_line() +
+  facet_wrap(~scale) +
+  scale_x_log10(labels = function(x) format(x, scientific = FALSE, drop0trailing = TRUE)) +
+  labs(x = "Average plasma concentration over the PET scan (ng/mL)",
+       y = "VMAT2 target occupancy (%)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+On the unbound scale the monkey and human NBI-750142 curves lie within
+twofold of each other (EC50 6.7 versus 12.6 ng/mL), the translation the paper
+reports; the in vitro Ki values (6.1 ng/mL monkey, 9.2 ng/mL human) give EC50:Ki
+ratios of about 1 in both species (Table 1).
+
+# Valbenazine benchmark and NBI-750142 comparison (Table 2)
+
+Table 2 converts human steady-state plasma concentrations into occupancy with
+the monkey unbound EC50s: NBI-98782 concentrations of patients on valbenazine
+40 or 80 mg once daily (from a population PK analysis) and NBI-750142
+concentrations projected for 60 mg twice daily. The free columns of Table 2 use
+**human** plasma binding: their ratio to the total columns is 0.36 for
+NBI-98782 (the monkey fu in the model is 0.4) and 0.50 for NBI-750142 (the
+human fu of Figure 2). To reproduce the table, the published unbound
+concentrations are passed to the monkey models with `fu` overridden to 1.
+
+```{r table2}
+tab2 <- data.frame(
+  regimen = rep(c("Valbenazine 40 mg QD", "Valbenazine 80 mg QD", "NBI-750142 60 mg BID"), each = 3),
+  model = rep(c("nbi98782_monkey", "nbi98782_monkey", "nbi750142_monkey"), each = 3),
+  metric = rep(c("Cmax", "Cavg", "Ctrough"), 3),
+  total = c(19.2, 16.1, 11.0, 40.0, 32.3, 22.9, 48.1, 27.7, 7.6),
+  free = c(6.9, 5.8, 4.0, 14.4, 11.6, 8.2, 24.1, 13.9, 3.8),
+  to_published = c(82, 79, 73, 91, 89, 85, 78, 67, 36)
+)
+tab2$free_fraction <- tab2$free / tab2$total
+tab2$to_model <- mapply(function(m, x) ro_of(m, x, params = c(fu = 1)), tab2$model, tab2$free)
+tab2 |>
+  dplyr::select(regimen, metric, total, free, free_fraction, to_published, to_model) |>
+  dplyr::rename(
+    "Regimen" = regimen, "Metric" = metric,
+    "Total (ng/mL)" = total, "Unbound (ng/mL)" = free,
+    "Unbound / total" = free_fraction,
+    "%TO published" = to_published, "%TO model" = to_model
+  ) |>
+  knitr::kable(digits = c(0, 0, 1, 1, 2, 0, 1))
+
+# Published %TO values are rounded to whole percent; the model must agree to
+# within rounding.
+stopifnot(max(abs(tab2$to_model - tab2$to_published)) < 0.6)
+```
+
+All nine published occupancies are reproduced to within rounding: about 85-91%
+at the efficacious 80 mg valbenazine dose, 73-82% at 40 mg, and 36-78% for
+NBI-750142 60 mg twice daily.
+
+# Human T1 + T2 data and the upregulation model (Supplementary Figure 2b)
+
+Adding the T2 scans, taken about 18 h after the dose at low NBI-750142
+concentrations, introduced negative occupancies. The authors therefore fitted
+the upregulation model of Rabiner and Gunn (Eq. 4), in which the drug increases
+the apparent available target by the factor URF. With URF = 1 it reduces to the
+simplified Emax model; with URF > 2 it is negative at low concentrations and
+crosses zero at `CAV = EC50 * (URF - 2)`.
+
+```{r upregulation_checks}
+ec50_u <- exp(unname(ui$nbi750142_upregulation$theta["lec50"]))
+urf <- exp(unname(ui$nbi750142_upregulation$theta["lurf"]))
+cav_chk <- c(0.5, 2, 6.3, 25, 80)
+ro_u <- ro_of("nbi750142_upregulation", cav_chk, params = c(addSd = 0))
+ro_eq4 <- 100 * (cav_chk - ec50_u * cav_chk / (cav_chk + ec50_u) * (urf - 1)) / (cav_chk + ec50_u)
+# URF = 1 recovers Eq. 2 on the total concentration.
+ro_urf1 <- ro_of("nbi750142_upregulation", cav_chk, params = c(addSd = 0, lurf = 0))
+cav_zero <- ec50_u * (urf - 2)
+stopifnot(
+  max(abs(ro_u - ro_eq4)) < 1e-8,
+  max(abs(ro_urf1 - 100 * cav_chk / (cav_chk + ec50_u))) < 1e-8,
+  abs(ro_of("nbi750142_upregulation", cav_zero, params = c(addSd = 0))) < 1e-8
+)
+data.frame(CAV = cav_chk, ro = ro_u) |>
+  dplyr::rename("Total Cave (ng/mL)" = CAV, "Occupancy (%)" = ro) |>
+  knitr::kable(digits = 1)
+```
+
+The curve crosses zero at `r round(cav_zero, 2)` ng/mL. The simulated band
+below (typical value plus or minus two residual standard errors) spans the
+scatter of T1 and T2 points shown in Supplementary Figure 2b, including the
+negative T2 occupancies near 1-10 ng/mL.
+
+```{r upregulation_plot, fig.cap = "Replicates the model curve of Terry-Lorenzo 2025 Supplementary Figure 2b (occipital cortex reference region, T1 and T2 scans), with a band of plus or minus two residual standard errors (12.7 percentage points) and one simulated replicate of 24 scans. The simplified Emax fit to the T1 scans alone (Figure 2a, dashed) is shown for comparison."}
+cav_grid_u <- 10^seq(-1, 2.5, length.out = 201)
+typ_u <- data.frame(
+  conc = cav_grid_u,
+  ro = ro_of("nbi750142_upregulation", cav_grid_u, params = c(addSd = 0)),
+  ro_t1 = ro_of("nbi750142", cav_grid_u)
+)
+add_sd <- unname(ui$nbi750142_upregulation$theta["addSd"])
+# One stochastic replicate at Cave values spanning the T1 and T2 ranges of
+# Supplementary Figure 2b (12 subjects x 2 scans).
+rxode2::rxSetSeed(20251)
+cav_obs <- c(10^seq(log10(0.4), log10(8), length.out = 12), 10^seq(log10(0.9), log10(80), length.out = 12))
+sim_u <- rxode2::rxSolve(ui$nbi750142_upregulation, ro_ev(cav_obs), returnType = "data.frame")
+stopifnot(!anyNA(sim_u$sim))
+ggplot(typ_u, aes(conc)) +
+  geom_ribbon(aes(ymin = ro - 2 * add_sd, ymax = ro + 2 * add_sd), fill = "grey85") +
+  geom_line(aes(y = ro), colour = "black") +
+  geom_line(aes(y = ro_t1), colour = "blue", linetype = "dashed") +
+  geom_point(data = data.frame(conc = cav_obs, ro = sim_u$sim), aes(y = ro), colour = "darkorange") +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  scale_x_log10() +
+  labs(x = "Total NBI-750142 Cave (ng/mL)", y = "VMAT2 target occupancy (%)") +
+  theme_bw()
+```
+
+# NCA
+
+The packaged models are exposure-occupancy relationships driven by an
+observed or externally computed plasma concentration; they contain no PK model,
+so there is no concentration-time profile for PKNCA to analyse. Validation is
+by the closed-form potency checks and the reproduction of Table 2 above.
+
+# Assumptions and deviations
+
+- **Emax fixed at 100%, no Hill exponent.** Eq. 2 is the simplified Emax
+  model `[Drug] / ([Drug] + EC50)`; the figures show it scaled to percent,
+  which the models do with the factor 100.
+- **Unbound parameterisation.** The authors fitted each Emax model on the
+  total concentration and then rescaled the x-axis by the plasma fraction
+  unbound. The models carry the unbound EC50 (Table 1) and `fu` fixed at the
+  measured value, so a total concentration supplied as `CAV` reproduces the
+  total-concentration fit, and setting `fu = 1` lets an unbound concentration
+  be supplied directly. The upregulation model was fitted and reported on the
+  total concentration only, so it uses the total EC50 and has no `fu`.
+- **Human unbound EC50: 12.6 versus 12.8 ng/mL.** The Results text and
+  Figure 2b give 12.6 ng/mL, which equals the total EC50 of 25.2 ng/mL times
+  fu 0.50; Table 1 prints 12.8. The model uses 12.6.
+- **Table 2 uses human plasma binding.** The unbound concentrations of Table 2
+  imply a human free fraction of 0.36 for NBI-98782, not the monkey value of
+  0.4 used in the monkey model and Figure 3. The human value is not printed in
+  the paper, only implied by the table. To project human occupancy from a
+  human total NBI-98782 concentration, override `fu` with the human free
+  fraction.
+- **Residual error only for the upregulation model.** Supplementary Table 1
+  gives a residual standard error (12.7 percentage points) for the upregulation
+  model, encoded as additive error on `ro`. No residual error or between-subject
+  variability is reported for the simplified Emax fits, which are therefore
+  typical-value models.
+- **Fits not packaged.** The dose-based Emax fits of the monkey studies
+  (ED50 0.15, 0.044 and 0.19 mg/kg for NBI-750142, NBI-98782 and NBI-751508;
+  Figures 1b, 3b and Supplementary Figure 3b) are specific to the
+  bolus-plus-infusion protocol and are superseded by the concentration-based
+  fits the paper uses for translation. The simplified Emax fit to the human T1
+  and T2 scans together (total EC50 35 ng/mL, AIC 204) was rejected in favour of
+  the upregulation model (AIC 195). The white-matter reference-region fits
+  (Supplementary Table 1) are a post hoc sensitivity analysis.
+- **Exposure input.** `CAV` is the average plasma concentration over the
+  120-min PET scan, as in the paper; to use the models with a PK model, average
+  its prediction over the scan window. The models do not describe the delay
+  between plasma and brain, nor the time course behind the negative T2
+  occupancies.
+- **Simulated replicate.** The `CAV` values of the stochastic replicate are
+  spread over the plotted T1 and T2 ranges; the individual observed values are
+  not tabulated.
+- **Errata.** The single correction notice for Terry-Lorenzo 2025
+  (Neuropsychopharmacology 2025;50(4):719, doi:10.1038/s41386-025-02055-w)
+  changes only the copyright and licence statement; no model value is
+  affected (Europe PMC search, 2026-12-24).

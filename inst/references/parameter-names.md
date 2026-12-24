@@ -1249,6 +1249,14 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Skip_2014_cadmium.R` (founding example; 0.321 1/day), `Skip_2014_nickel.R` (0.3311 1/day).
 - **Notes:** Ratified 2026-11-25 with `lkassim`; see `lkassim_depur` for the `_depur` versus `_late` distinction.
 
+### lurf (**canonical log-transformed PET target upregulation factor**)
+- **Type:** log-transformed-pk
+- **Role:** Log of the dimensionless upregulation factor of the Rabiner and Gunn exposure-occupancy model: the fold increase in apparent available target (or tracer affinity) that a drug induces, which makes measured occupancy fall below zero at low concentrations. Enters the occupancy as `ro = 100 * (C - ec50 * C / (C + ec50) * (urf - 1)) / (C + ec50)`; `urf = 1` recovers the simple Emax model.
+- **Source aliases:**
+  - `URF` -- Terry-Lorenzo 2025 Eq. 4, Supplementary Table 1 ('upregulation factor').
+- **Example models:** `TerryLorenzo_2025_nbi750142_upregulation.R` (founding example; URF 2.8, VMAT2 occupancy by NBI-750142, occipital cortex reference region).
+- **Notes:** Ratified 2026-12-24. Kept as the published symbol rather than a spelled-out name, as the register does for other paper symbols (`fu`, `mic`). Pairs with `lec50` and the `ro` output.
+
 ## Bare structural PK parameters
 
 The bare counterparts of the log-transformed parameters above. Used when the source paper estimates the parameter directly on the linear scale, or when the parameter appears in the `model` block as the exponentiated form `<base> <- exp(l<base> + eta_<base>)`.
@@ -2210,6 +2218,14 @@ The form is valid only over the time span the source studied.
   - `ln(2) / TVOL` -- O'Hanlon 2024 Eq. 14.
 - **Example models:** `OHanlon_2024_milrinone.R` (`vc_pna_kdes = exp(lvc_pna_kdes) = 0.715 1/day`).
 - **Notes:** Bare counterpart of `lvc_pna_kdes`; see that entry for the functional form.
+
+### urf (**canonical bare PET target upregulation factor**)
+- **Type:** bare-pk
+- **Role:** Bare (natural-scale) form of `lurf`, the dimensionless target upregulation factor of the Rabiner and Gunn exposure-occupancy model (`urf = exp(lurf)`).
+- **Source aliases:**
+  - `URF` -- Terry-Lorenzo 2025 Eq. 4.
+- **Example models:** `TerryLorenzo_2025_nbi750142_upregulation.R` (`urf = exp(lurf) = 2.8`).
+- **Notes:** Bare counterpart of `lurf`; see that entry for the functional form.
 
 ## Paper-named mechanistic parameters
 

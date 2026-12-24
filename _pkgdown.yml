@@ -6968,6 +6968,16 @@ navbar:
         href: articles/Fan_2025_antiCD4_nanobody_HIV.html
       - text: "Nb457trimer mouse (Fan 2025)"
         href: articles/Fan_2025_antiCD4_nanobody_HIV.html
+      - text: "Nbi750142 (TerryLorenzo 2025)"
+        href: articles/TerryLorenzo_2025_vmat2_occupancy.html
+      - text: "Nbi750142 monkey (TerryLorenzo 2025)"
+        href: articles/TerryLorenzo_2025_vmat2_occupancy.html
+      - text: "Nbi750142 upregulation (TerryLorenzo 2025)"
+        href: articles/TerryLorenzo_2025_vmat2_occupancy.html
+      - text: "Nbi751508 monkey (TerryLorenzo 2025)"
+        href: articles/TerryLorenzo_2025_vmat2_occupancy.html
+      - text: "Nbi98782 monkey (TerryLorenzo 2025)"
+        href: articles/TerryLorenzo_2025_vmat2_occupancy.html
       - text: "Nc6004 (Doi 2017)"
         href: articles/Doi_2017_nc6004.html
       - text: "Necitumumab (Long 2017)"
@@ -14531,6 +14541,7 @@ articles:
   - articles/Terranova_2018_paclitaxel
   - articles/Terranova_2021_berzosertib
   - articles/Terranova_2022_TGD_OS_gastric
+  - articles/TerryLorenzo_2025_vmat2_occupancy
   - articles/Tessier_2016_drugS
   - articles/Tetschke_2018_erythropoiesis
   - articles/Teuscher_2015_methylphenidate
