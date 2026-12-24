@@ -10778,6 +10778,12 @@ navbar:
         href: articles/Vezina_2010_valganciclovir.html
       - text: "Valganciclovir (Vezina 2014)"
         href: articles/Vezina_2014_valganciclovir.html
+      - text: "Valinecompound11 (Hoelzen 2025)"
+        href: articles/Hoelzen_2025_valine_niclosamide.html
+      - text: "Valinecompound7 (Hoelzen 2025)"
+        href: articles/Hoelzen_2025_valine_niclosamide.html
+      - text: "Valineniclosamide (Hoelzen 2025)"
+        href: articles/Hoelzen_2025_valine_niclosamide.html
       - text: "Valproic acid (Damnjanovic 2023)"
         href: articles/Damnjanovic_2023_pediatric_antiepileptics.html
       - text: "Valproic acid (Guo 2020)"
@@ -12730,6 +12736,7 @@ articles:
   - articles/Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse
   - articles/Hoeben_2026_calaspargasePegol
   - articles/Hoefman_2021_asp8232
+  - articles/Hoelzen_2025_valine_niclosamide
   - articles/Hof_2021_transit_equidosing
   - articles/Hoglund_2012_piperaquine
   - articles/Hoglund_2015_artemether_lumefantrine

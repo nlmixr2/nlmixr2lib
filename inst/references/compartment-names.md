@@ -10251,3 +10251,24 @@ Suffixes for models that carry several insulin products at once, each with its o
 - **Role:** Insulin lispro protamine suspension (the intermediate-acting component of the lispro premixes), as an absorption depot feeding `central_lis`: `depot_ilps`, `lka_ilps`.
 - **Source aliases:** `ILPS` -- Tham 2017 Supplement Methods.
 - **Example models:** `Tham_2017_insulin.R`.
+
+### niclosamide (**canonical niclosamide active-parent suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Niclosamide, the cleaved active parent drug formed from the oral prodrug valine-niclosamide in Hoelzen 2025. Names the niclosamide disposition system in a combined prodrug-parent model where the administered valine conjugate occupies the unsuffixed canonical compartments: `depot_niclosamide`, `central_niclosamide`, `peripheral1_niclosamide`, `lka_niclosamide`, `lcl_niclosamide`, `lvc_niclosamide`, `lvp_niclosamide`, `lq_niclosamide`, `lfdepot_niclosamide`, `Cc_niclosamide`, `propSd_niclosamide`.
+- **Source aliases:** `NIC` -- the abbreviation used in the Figure S9B Theta table (`CLNIC`, `V4NIC`, `V5NIC`, `KANIC`).
+- **Example models:** `Hoelzen_2025_valineniclosamide.R`.
+- **Notes:** The full INN `niclosamide` is registered (not the paper's `nic` abbreviation) per the generic-name rule, which also avoids visual confusion with nicotine in future models. Ratified by the maintainers 2026-12-24 (PMC12346198, sidecar q1 option A). The two niclosamide analogs in the same paper take the scaffold-qualified `niclosamide_cmp7` / `niclosamide_cmp11` suffixes so the globally ambiguous bare `cmp7` / `cmp11` tokens are not allocated to one paper's compound numbering.
+
+### niclosamide_cmp7 (**canonical compound #7 active-parent suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Compound #7 (5-chloro-N-(2-chloro-4-(trifluoromethyl)phenyl)-2-hydroxybenzamide), a niclosamide analog and the cleaved active parent formed from the oral prodrug valine-compound #7 in Hoelzen 2025. Names the compound #7 disposition system in the combined prodrug-parent model: `depot_niclosamide_cmp7`, `central_niclosamide_cmp7`, `peripheral1_niclosamide_cmp7`, `lka_niclosamide_cmp7`, `lcl_niclosamide_cmp7`, `lvc_niclosamide_cmp7`, `lvp_niclosamide_cmp7`, `lq_niclosamide_cmp7`, `lfdepot_niclosamide_cmp7`, `Cc_niclosamide_cmp7`, `propSd_niclosamide_cmp7`.
+- **Source aliases:** `Cmp7` -- the abbreviation used in the Figure S10B Theta table (`CLCmp7`, `V4Cmp7`, `V5Cmp7`, `KACmp7`).
+- **Example models:** `Hoelzen_2025_valinecompound7.R`.
+- **Notes:** Scaffold-qualified (`niclosamide_cmp7`, not a bare `cmp7`) so the paper's local compound number is tied to the niclosamide scaffold and the globally ambiguous `cmp7` token stays unallocated. Ratified by the maintainers 2026-12-24 (PMC12346198, sidecar q1 option A).
+
+### niclosamide_cmp11 (**canonical compound #11 active-parent suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Compound #11 (5-chloro-2-hydroxy-N-(4-(trifluoromethyl)phenyl)benzamide), a niclosamide analog and the cleaved active parent formed from the oral prodrug valine-compound #11 in Hoelzen 2025. Names the compound #11 disposition system in the combined prodrug-parent model: `depot_niclosamide_cmp11`, `central_niclosamide_cmp11`, `peripheral1_niclosamide_cmp11`, `lka_niclosamide_cmp11`, `lcl_niclosamide_cmp11`, `lvc_niclosamide_cmp11`, `lvp_niclosamide_cmp11`, `lq_niclosamide_cmp11`, `lfdepot_niclosamide_cmp11`, `Cc_niclosamide_cmp11`, `propSd_niclosamide_cmp11`.
+- **Source aliases:** `Cmp11` -- the abbreviation used in the Figure S11B Theta table (`CLCmp11`, `V4Cmp11`, `V5Cmp11`, `KACmp11`).
+- **Example models:** `Hoelzen_2025_valinecompound11.R`.
+- **Notes:** Scaffold-qualified (`niclosamide_cmp11`, not a bare `cmp11`) so the paper's local compound number is tied to the niclosamide scaffold and the globally ambiguous `cmp11` token stays unallocated. Ratified by the maintainers 2026-12-24 (PMC12346198, sidecar q1 option A).
