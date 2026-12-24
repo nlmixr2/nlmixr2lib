@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Storgaard 2026 gentamicin ([doi:10.1016/j.ekir.2026.107020](https://doi.org/10.1016/j.ekir.2026.107020)) -- older medical patients with poor appetite, measured GFR on clearance.
+- Add Huang 2026 cholecalciferol / 25-hydroxyvitamin D PBPK ([doi:10.3390/biomedicines14091974](https://doi.org/10.3390/biomedicines14091974)) -- healthy US and European children and adolescents under 18.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

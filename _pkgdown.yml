@@ -2646,6 +2646,8 @@ navbar:
         href: articles/Lang_2023_cholecalciferol.html
       - text: "Cholecalciferol pbpk (Huang 2021)"
         href: articles/Huang_2021_cholecalciferol_pbpk.html
+      - text: "Cholecalciferol pbpk (Huang 2026)"
+        href: articles/Huang_2026_cholecalciferol_pbpk.html
       - text: "Cholecalciferol pbpk (Muhamad 2025)"
         href: articles/Muhamad_2025_cholecalciferol_pbpk.html
       - text: "Cibisatamab cx1 invitro (VanDeVyver 2022)"
@@ -15608,6 +15610,7 @@ articles:
   - articles/Huang_2025_dexmedetomidine
   - articles/Huang_2025_hiv1_mabs
   - articles/Huang_2026_busulfan
+  - articles/Huang_2026_cholecalciferol_pbpk
   - articles/Huang_2026_coupled_pk_ddi
   - articles/Huang_2026_tiapride
   - articles/Hubenak_2025_olanzapine_mouse
