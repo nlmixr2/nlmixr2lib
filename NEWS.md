@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Olivares 2025 antibiotic impact on gut microbiota diversity ([doi:10.1080/19490976.2024.2442523](https://doi.org/10.1080/19490976.2024.2442523)) -- healthy adults; QSP models coupling ceftriaxone, ceftazidime/avibactam and piperacillin/tazobactam fecal PK to an indirect-response model of the Shannon diversity index.
+- Add Gombos 2026 pegylated liposomal doxorubicin tumour growth inhibition ([doi:10.1038/s41698-025-01245-5](https://doi.org/10.1038/s41698-025-01245-5)) -- female FVB/N mice with orthotopic Brca1-/-;p53-/- triple-negative mammary tumours.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
