@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Owen 2010 bendamustine, M3 and M4 PK and nausea / vomiting exposure-safety ([doi:10.1007/s00280-010-1254-8](https://doi.org/10.1007/s00280-010-1254-8)) -- adults with rituximab-refractory indolent B-cell non-Hodgkin's lymphoma.
+- Add Ni 2010 flavopiridol ([doi:10.1371/journal.pone.0013792](https://doi.org/10.1371/journal.pone.0013792)) -- adults with relapsed chronic lymphocytic leukemia.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
