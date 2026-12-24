@@ -1180,6 +1180,8 @@ navbar:
         href: articles/Krzyzanski_2021_corticosteroids.html
       - text: "Betamethasone (Schoenmakers 2025)"
         href: articles/Schoenmakers_2025_betamethasone.html
+      - text: "Betamethasone rat (Jusko 2025)"
+        href: articles/Jusko_2025_corticosteroid_rbc.html
       - text: "Bevacizumab (Han 2015)"
         href: articles/Han_2015_bevacizumab.html
       - text: "Bevacizumab (Han 2016)"
@@ -2770,8 +2772,12 @@ navbar:
         href: articles/Yu_2026_dexamethasone_horse_mpbpk.html
       - text: "Dexamethasone horse poppkpd (Yu 2026)"
         href: articles/Yu_2026_dexamethasone_horse_poppkpd.html
+      - text: "Dexamethasone human (Jusko 2025)"
+        href: articles/Jusko_2025_corticosteroid_rbc.html
       - text: "Dexamethasone human (Nyman 2020)"
         href: articles/Nyman_2020_dexamethasone.html
+      - text: "Dexamethasone rabbit (Jusko 2025)"
+        href: articles/Jusko_2025_corticosteroid_rbc.html
       - text: "Dexamethasone rabbit (Toffoletto 2023)"
         href: articles/Toffoletto_2023_dexamethasone_rabbit.html
       - text: "Dexamethasone rat (Li 2012)"
@@ -12951,6 +12957,7 @@ articles:
   - articles/Jung_2024_vancomycin
   - articles/Jung_2026_pcab
   - articles/Jung_2026_tacrolimus
+  - articles/Jusko_2025_corticosteroid_rbc
   - articles/Juul_2019_somapacitan
   - articles/Kado_2020_benzathine_benzylpenicillin_g
   - articles/Kado_2023_benzathine_benzylpenicillin_g

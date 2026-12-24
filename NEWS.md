@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Jusko 2025 dexamethasone (human, rabbit) and betamethasone (rat) efflux from loaded erythrocytes ([doi:10.1007/s11095-025-03913-4](https://doi.org/10.1007/s11095-025-03913-4)) -- three-fraction fractional-input two-compartment models fit to digitised mean IV profiles.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

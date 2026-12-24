@@ -1309,7 +1309,15 @@ The bare counterparts of the log-transformed parameters above. Used when the sou
   - `Ka1`, `Ka2` -- Snelder 2019 Tables 2 and S1.2 (the paper's positional numbering of the fast and slow routes).
   - `KAFAST`, `KASLOW`, `lkafast`, `lkaslow` -- Tornoe 2006 degarelix notation, an unregistered spelling of the same concept.
 - **Example models:** `Snelder_2019_leuprorelin.R` (founding example; `Ka1` = 1.57 /h for the fast leuprorelin-SR release depot and `Ka2` = 0.000361 /h for the constant-rate slow release class), `Snelder_2019_leuprorelin_4m.R` (`Ka1` = 0.480 /h; `Ka2` = 0.00464 /h with a 160 h `ltlag`).
-- **Notes:** Ratified 2026-09-02 alongside the Snelder 2019 leuprorelin extraction (PMC6533438; ratified by the maintainers). The symmetric underscored pair was chosen over a positional `lka1` / `lka2`, which carries no mechanism, and over "bare `lka` for the fast route plus `lka_slow` for the slow one", which is exactly the "none keeps the bare canonical" ambiguity the stratum-suffix rule warns against. Reserve bare `lka` for genuine single-route absorption. `Tornoe_2006_degarelix.R` shipped `lkafast` / `lkaslow` before this entry existed and is a candidate for migration onto the canonical. A third parallel route named by its kinetics rather than its speed (a linearly ramping one, say) takes its own name -- see `lka_slope`.
+- **Notes:** Ratified 2026-09-02 alongside the Snelder 2019 leuprorelin extraction (PMC6533438; ratified by the maintainers). The symmetric underscored pair was chosen over a positional `lka1` / `lka2`, which carries no mechanism, and over "bare `lka` for the fast route plus `lka_slow` for the slow one", which is exactly the "none keeps the bare canonical" ambiguity the stratum-suffix rule warns against. Reserve bare `lka` for genuine single-route absorption. `Tornoe_2006_degarelix.R` shipped `lkafast` / `lkaslow` before this entry existed and is a candidate for migration onto the canonical. A third parallel route named by its kinetics rather than its speed (a linearly ramping one, say) takes its own name -- see `lka_slope`. A third speed tier FASTER than `lka_fast` -- an initial burst / rapid-release pathway -- is `lka_burst` (below).
+
+### lka_burst (**canonical log-transformed rate constant of the initial-burst route of a PARALLEL multi-route depot release**)
+- **Type:** log-transformed-pk
+- **Role:** First-order rate constant (1 / time) of the fastest (initial-burst / rapid-release / unloading) route of a **simultaneous** (parallel) three-or-more-route release input function, sitting above the registered `lka_fast` / `lka_slow` tiers. Bare form inside `model()` is `ka_burst`. The three dose fractions are split by the stick-breaking `logitfrel` / `logitfrel2` pair: `frel` on the burst depot, `(1 - frel) * frel2` on the fast depot, `(1 - frel) * (1 - frel2)` on the slow depot. Like `lka_fast` / `lka_slow`, all routes are active from the first dose onward (parallel), unlike the sequential `lka_early` / `lka_late` switch.
+- **Source aliases:**
+  - `kl` ("first-order rate constant of phase 1-unloading") -- Jusko & Yu 2025 Table I.
+- **Example models:** `Jusko_2025_dexamethasone_human.R` (founding example; `kl` = 4.3 /h for the initial unloading burst, fixed, sitting above `kf` = 0.1248 /h and `ks` = 0.006349 /h for dexamethasone released from loaded erythrocytes), `Jusko_2025_dexamethasone_rabbit.R` (`kl` = 1.025 /h), `Jusko_2025_betamethasone_rat.R` (`kl` = 8.1 /h).
+- **Notes:** Ratified 2026-12-24 (operator ruling, sidecar `oasweep_PMC12405466` q1: a third parallel speed tier opens a new member of the `lka_fast` / `lka_slow` family, which its own note says is not self-extending, so a naming sidecar was required). `burst` was chosen over `unload` (the paper's "unloading" term, too source-specific) and `imm` (only a derived local in `Kado_2020_benzathine_benzylpenicillin_g.R`, no canonical precedent) because `R/conventions.R` already maps the `logitf1` / `logitfr` release-fraction aliases to `logitfburst` for an initial rapid-release pathway, so `burst` is this library's token for that tier and it reads cleanly alongside `ka_fast` / `ka_slow`.
 
 ### lka_depot2 (**canonical log-transformed absorption rate constant out of a second, parallel depot**)
 - **Type:** log-transformed-pk
@@ -2222,6 +2230,14 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
   - `Ka1`, `Ka2` -- Snelder 2019 positional numbering.
 - **Example models:** `Snelder_2019_leuprorelin.R`, `Snelder_2019_leuprorelin_4m.R`.
 - **Notes:** See the `lka_fast, lka_slow` entry for the parallel-vs-sequential boundary against `ka_early` / `ka_late`.
+
+### ka_burst (**canonical bare rate constant of the initial-burst route of a parallel multi-route depot release**)
+- **Type:** bare-pk
+- **Role:** Bare counterpart of `lka_burst`. First-order rate constant (1 / time) of the fastest (initial-burst / rapid-release) route of a parallel three-or-more-route release input function, above the `ka_fast` / `ka_slow` tiers.
+- **Source aliases:**
+  - `kl` -- Jusko & Yu 2025 Table I.
+- **Example models:** `Jusko_2025_dexamethasone_human.R`, `Jusko_2025_dexamethasone_rabbit.R`, `Jusko_2025_betamethasone_rat.R`.
+- **Notes:** See the `lka_burst` entry for the ruling and for the boundary against `ka_fast` / `ka_slow`.
 
 ### ka_slope (**canonical bare slope of a linearly time-ramping depot-release rate constant**)
 - **Type:** bare-pk

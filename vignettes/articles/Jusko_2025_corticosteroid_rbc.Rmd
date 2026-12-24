@@ -1,0 +1,340 @@
+---
+title: "Corticosteroid efflux from loaded erythrocytes (Jusko 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Corticosteroid efflux from loaded erythrocytes (Jusko 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Jusko and Yu (2025) describe a single structural model -- a three-fraction
+fractional-input, two-compartment (FI/2CM) model -- fitted independently to
+three datasets of a corticosteroid-sodium-phosphate prodrug loaded into
+erythrocytes (RBC) and dosed intravenously:
+
+* `Jusko_2025_dexamethasone_human` -- dexamethasone (DEX) in humans
+* `Jusko_2025_dexamethasone_rabbit` -- dexamethasone (DEX) in rabbits
+* `Jusko_2025_betamethasone_rat` -- betamethasone (BET) in rats
+
+* Article: [Pharm Res. 2025;42(8):1299-1306](https://doi.org/10.1007/s11095-025-03913-4)
+
+```{r cite}
+cat(rxode2::rxode2(readModelDb("Jusko_2025_dexamethasone_human"))$reference)
+```
+
+The loaded red-cell dose empties into plasma through three parallel first-order
+pathways: a rapid unloading burst (`kl`, `ka_burst`), a fast phase (`kf`,
+`ka_fast`) and a slow phase (`ks`, `ka_slow`), carrying dose fractions `f1`,
+`f2` and `f3`. The released active steroid then follows two-compartment
+disposition whose clearance and volumes were fixed from independent IV studies
+of the same drug and species. Because the slowest release rate is far smaller
+than the elimination rate, the terminal plasma phase is governed by release
+(flip-flop kinetics). The model carries no between-subject variability -- it was
+fit by maximum-likelihood nonlinear regression (ADAPT 5) to digitised mean
+concentration-time profiles.
+
+The structural equations are Fig. 1 and Equations 1-6 of the paper:
+
+- `Ai = Dose * fi * exp(-ki * t)` for `i` = burst / fast / slow (Equations 1-3),
+  implemented as three first-order depots `d/dt(depot_i) = -ki * depot_i`.
+- `dCp/dt = [kl*A1 + kf*A2 + ks*A3 - CL*Cp - CLd*(Cp - Ct)] / Vc` (Equation 4).
+- `dCt/dt = CLd*(Cp - Ct) / Vt` (Equation 5).
+- `Crbc = (Dose/VRBC) * (f1*exp(-kl*t) + f2*exp(-kf*t) + f3*exp(-ks*t))`
+  (Equation 6), implemented as `(depot1 + depot2 + depot3) / VRBC`.
+
+Only 76% of the stated prodrug dose is active steroid; this active fraction is
+folded into the dose split `f(depot_i)`.
+
+# Population
+
+The three datasets were digitised (Gsys 2.4) from previously published studies
+and the disposition parameters fixed from independent IV PK reports (Table I
+footnote). Subject numbers behind each mean profile are not restated in the
+paper.
+
+```{r population}
+readModelDb("Jusko_2025_dexamethasone_human")()$population$notes
+```
+
+| Model | Species | Dose (RBC-loaded) | Companion IV solution |
+|-------|---------|-------------------|-----------------------|
+| `Jusko_2025_dexamethasone_human` | human | 16.9 and 4.2 mg DSP | none |
+| `Jusko_2025_dexamethasone_rabbit` | rabbit (3.0 kg) | 0.106 mg/kg DSP | 0.7 mg/kg DSP |
+| `Jusko_2025_betamethasone_rat` | rat | 0.175 mg/kg BSP | 0.175 mg/kg BSP |
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments beside each `ini()`
+entry. All structural values come from Table I of Jusko & Yu 2025, one column
+per drug/species. "(Fixed)" marks a value transferred from the cited IV
+disposition study rather than estimated here.
+
+| Parameter | DEX human | DEX rabbit | BET rat | Source |
+|-----------|-----------|------------|---------|--------|
+| `kl` (burst, 1/h) | 4.3 (Fixed) | 1.025 (Fixed) | 8.1 (Fixed) | Table I |
+| `kf` (fast, 1/h) | 0.1248 | 0.1355 | 0.04223 | Table I |
+| `ks` (slow, 1/h) | 0.006349 | 0.005016 | 0.002444 | Table I |
+| `f1` | 0.7211 | 0.9038 | 0.2662 | Table I |
+| `f2` | 0.2707 | 0.0371 | 0.307 | Table I |
+| `f3` (= 1 - f1 - f2) | 0.0082 | 0.0591 | 0.4268 | Table I |
+| `CL` (mL/h/kg) | 206 | 312 (Fixed) | 302 (Fixed) | Table I |
+| `CLd` (mL/h/kg) | 9.27 (Fixed) | 1135 (Fixed) | 492 | Table I |
+| `Vc` (mL/kg) | 884.5 (Fixed) | 31.0 (Fixed) | 54.0 (Fixed) | Table I |
+| `Vt` (mL/kg) | 87.2 (Fixed) | 592 (Fixed) | 626 (Fixed) | Table I |
+| `VRBC` (mL) | 2220 | 64.8 | 5.7 | Results |
+
+The dose fractions are stored on the logit scale as `logitfrel` (= logit `f1`)
+and `logitfrel2` (= logit of `f2 / (1 - f1)`), so that
+`f1 = frel`, `f2 = (1 - frel) * frel2`, `f3 = (1 - frel) * (1 - frel2)`.
+
+# Simulation helper
+
+The models are deterministic (no random effects), so the figures below are
+typical-value solves. Each RBC-loaded dose is given to all three release depots
+(the per-depot `f()` splits it and applies the 0.76 active fraction); a
+companion IV-solution dose is given directly to `central` as the active amount
+(`0.76 * prodrug`).
+
+```{r helper}
+# Simulate one RBC-loaded profile. `dose_mg` is the nominal prodrug dose; it is
+# given to each of the three release depots.
+sim_rbc <- function(model_name, dose_mg, wt, times) {
+  mod <- readModelDb(model_name)
+  ev <- rxode2::et(amt = dose_mg, cmt = "depot1") |>
+    rxode2::et(amt = dose_mg, cmt = "depot2") |>
+    rxode2::et(amt = dose_mg, cmt = "depot3") |>
+    rxode2::et(times)
+  ev$WT <- wt
+  rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame") |>
+    dplyr::mutate(model = model_name)
+}
+
+# Simulate the companion IV-solution bolus into central (active amount already).
+sim_iv <- function(model_name, dose_mg_prodrug, wt, times) {
+  mod <- readModelDb(model_name)
+  ev <- rxode2::et(amt = 0.76 * dose_mg_prodrug, cmt = "central") |>
+    rxode2::et(times)
+  ev$WT <- wt
+  rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame")
+}
+
+# A time grid that is dense early (to resolve the burst peak) and sparse late.
+grid <- function(tmax) c(seq(0, 6, by = 0.05), seq(6.5, tmax, by = 0.5))
+```
+
+# Replicate Figure 2 (DEX in humans)
+
+Plasma (solid) and expected RBC (dashed) DEX after IV dosing of DSP-loaded
+erythrocytes, 16.9 mg and 4.2 mg. Replicates Figure 2 of Jusko & Yu 2025.
+
+```{r figure-2}
+tg <- grid(840)
+f2 <- dplyr::bind_rows(
+  sim_rbc("Jusko_2025_dexamethasone_human", 16.9, 74.6, tg) |>
+    dplyr::mutate(dose = "16.9 mg"),
+  sim_rbc("Jusko_2025_dexamethasone_human", 4.2, 74.6, tg) |>
+    dplyr::mutate(dose = "4.2 mg")
+)
+
+f2 |>
+  tidyr::pivot_longer(c(Cc, Crbc), names_to = "matrix", values_to = "conc") |>
+  dplyr::mutate(matrix = dplyr::recode(matrix, Cc = "Plasma", Crbc = "RBC (expected)")) |>
+  ggplot(aes(time, conc, colour = dose, linetype = matrix)) +
+  geom_line() +
+  scale_y_log10(limits = c(1e-4, 1e4)) +
+  labs(x = "Time (h)", y = "DEX concentration (ng/mL)",
+       title = "Figure 2 - DEX in humans (RBC-loaded DSP)",
+       caption = "Replicates Figure 2 of Jusko & Yu 2025.")
+```
+
+The three-phase plasma decline and the sustained RBC curve match the published
+figure; at the 16.9 mg dose the early plasma peak is about 120 ng/mL (observed
+Cmax 135 ng/mL at 1.1 h) and the terminal expected-RBC:plasma ratio is about
+1060 (text: "about 1071 times").
+
+```{r figure-2-check}
+peak <- f2 |> dplyr::group_by(dose) |>
+  dplyr::summarise(Cmax = max(Cc), tmax = time[which.max(Cc)], .groups = "drop")
+peak
+term <- f2 |> dplyr::filter(dose == "16.9 mg", time == max(time))
+cat(sprintf("Terminal RBC:plasma ratio (16.9 mg) = %.0f\n", term$Crbc / term$Cc))
+stopifnot(
+  # structural: a mis-transcribed dose / fraction / clearance moves Cmax by tens
+  # of percent. Observed Cmax 135 (16.9 mg) and 26 (4.2 mg) ng/mL.
+  abs(peak$Cmax[peak$dose == "16.9 mg"] / 135 - 1) < 0.2,
+  abs(peak$Cmax[peak$dose == "4.2 mg"] / 26 - 1) < 0.25,
+  # the paper's stated terminal RBC:plasma ratio is about 1071.
+  abs(term$Crbc / term$Cc / 1071 - 1) < 0.1
+)
+```
+
+# Replicate Figure 3 (DEX in rabbits)
+
+Measured plasma and RBC DEX after RBC-loaded DSP (0.106 mg/kg), plus the
+companion DSP-in-solution IV dose (0.7 mg/kg). Replicates Figure 3.
+
+```{r figure-3}
+tg3 <- grid(240)
+rab_rbc <- sim_rbc("Jusko_2025_dexamethasone_rabbit", 0.106 * 3.0, 3.0, tg3)
+rab_iv <- sim_iv("Jusko_2025_dexamethasone_rabbit", 0.7, 3.0, tg3)
+
+dplyr::bind_rows(
+  rab_rbc |> dplyr::transmute(time, conc = Cc, series = "Plasma, RBC-loaded"),
+  rab_rbc |> dplyr::transmute(time, conc = Crbc, series = "RBC (measured)"),
+  rab_iv |> dplyr::transmute(time, conc = Cc, series = "Plasma, DSP solution")
+) |>
+  ggplot(aes(time, conc, colour = series)) +
+  geom_line() +
+  scale_y_log10(limits = c(1e-3, 1e5)) +
+  labs(x = "Time (h)", y = "DEX concentration (ng/mL)",
+       title = "Figure 3 - DEX in rabbits",
+       caption = "Replicates Figure 3 of Jusko & Yu 2025.")
+```
+
+```{r figure-3-check}
+# The terminal RBC:plasma ratio for the RBC-loaded arm is about 2800 (text).
+t_end <- rab_rbc |> dplyr::filter(time == max(time))
+cat(sprintf("Rabbit terminal RBC:plasma ratio = %.0f (text: ~2800)\n",
+            t_end$Crbc / t_end$Cc))
+stopifnot(abs(t_end$Crbc / t_end$Cc / 2800 - 1) < 0.1)
+```
+
+# Replicate Figure 4 (BET in rats)
+
+Plasma and expected RBC BET after RBC-loaded BSP (0.175 mg/kg) and the companion
+BSP-in-solution IV dose. Replicates Figure 4.
+
+```{r figure-4}
+rat_rbc <- sim_rbc("Jusko_2025_betamethasone_rat", 0.175 * 0.25, 0.25, tg3)
+rat_iv <- sim_iv("Jusko_2025_betamethasone_rat", 0.175, 0.25, tg3)
+
+dplyr::bind_rows(
+  rat_rbc |> dplyr::transmute(time, conc = Cc, series = "Plasma, RBC-loaded"),
+  rat_rbc |> dplyr::transmute(time, conc = Crbc, series = "RBC (expected)"),
+  rat_iv |> dplyr::transmute(time, conc = Cc, series = "Plasma, BSP solution")
+) |>
+  ggplot(aes(time, conc, colour = series)) +
+  geom_line() +
+  scale_y_log10(limits = c(1e-2, 1e4)) +
+  labs(x = "Time (h)", y = "BET concentration (ng/mL)",
+       title = "Figure 4 - BET in rats",
+       caption = "Replicates Figure 4 of Jusko & Yu 2025 (see Errata on ks).")
+```
+
+Note: the rat `ks` is transcribed from Table I (0.002444 /h). The paper's
+Results text and the plotted Figure 4 curves instead imply a slow-phase
+half-life of about 100 h (`ks` about 0.00693 /h); see **Assumptions and
+deviations**. The curve above therefore under-reads the plotted Figure 4 plasma
+tail by up to ~40% over 40-180 h while reproducing every other feature.
+
+# PKNCA validation (human DEX)
+
+Non-compartmental analysis of the simulated human RBC-loaded profiles. Because
+the drug shows flip-flop kinetics, the apparent terminal half-life reflects the
+slow release phase (`ks`, nominal t1/2 = ln(2)/0.006349 = 109 h), and the
+AUC-based apparent clearance (active dose / AUCinf) recovers the systemic
+clearance since bioavailability is complete.
+
+```{r pknca}
+# Observations of Cc over a dense-early, long-tail grid for both doses.
+nca_times <- c(seq(0, 6, by = 0.1), seq(7, 840, by = 1))
+sim_nca <- dplyr::bind_rows(
+  sim_rbc("Jusko_2025_dexamethasone_human", 16.9, 74.6, nca_times) |>
+    dplyr::mutate(arm = "16.9 mg", id = 1L),
+  sim_rbc("Jusko_2025_dexamethasone_human", 4.2, 74.6, nca_times) |>
+    dplyr::mutate(arm = "4.2 mg", id = 2L)
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, arm)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | arm + id)
+
+# Dose rows: the ACTIVE amount reaching the systemic circulation (0.76 * prodrug).
+# `arm` (not `dose`) is the grouping column -- PKNCA reserves the name `dose`.
+dose_df <- tibble::tibble(
+  id = c(1L, 2L), arm = c("16.9 mg", "4.2 mg"),
+  time = 0, amt = 0.76 * c(16.9, 4.2) * 1e6  # mg -> ng to match Cc (ng/mL)
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id)
+
+intervals <- data.frame(start = 0, end = Inf,
+                        cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(arm, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_wide
+```
+
+```{r pknca-compare}
+# Reference: observed Cmax (135, 26 ng/mL) and tmax (1.1 h); terminal half-life
+# from the slow phase (109 h); AUC-based apparent clearance should recover the
+# systemic CL = 206 mL/h/kg * 74.6 kg = 15.37 L/h = 15371 mL/h.
+# align the dose amount to each NCA row by arm
+amt_by_arm <- dose_df$amt[match(nca_wide$arm, dose_df$arm)]
+cl_apparent <- amt_by_arm / nca_wide$aucinf.obs  # ng / (ng*h/mL) = mL/h
+cl_systemic <- 206 * 74.6
+cat(sprintf("Apparent CL (16.9 mg) = %.0f mL/h; systemic CL = %.0f mL/h\n",
+            cl_apparent[nca_wide$arm == "16.9 mg"], cl_systemic))
+cat(sprintf("Apparent terminal t1/2 (16.9 mg) = %.0f h; slow-phase 109 h\n",
+            nca_wide$half.life[nca_wide$arm == "16.9 mg"]))
+
+stopifnot(
+  # apparent CL recovers the systemic CL within 10% (complete bioavailability)
+  all(abs(cl_apparent / cl_systemic - 1) < 0.10),
+  # flip-flop terminal half-life is the slow-release t1/2 ~ 109 h
+  all(abs(nca_wide$half.life / 109 - 1) < 0.15)
+)
+```
+
+# Assumptions and deviations
+
+- **Active-fraction conversion.** Only 76% of the stated DSP / BSP prodrug dose
+  is active steroid (Methods). The maintainers folded this 0.76 factor into the
+  per-depot dose-split `f(depot_i)`, so an event table carries the nominal
+  prodrug dose. The expected RBC concentration (Equation 6) is computed from the
+  same active amount; this reproduces the paper's stated terminal RBC:plasma
+  ratios (human about 1071, rabbit about 2800), confirming that Equation 6 uses
+  the active-adjusted dose.
+- **Rat betamethasone `ks` (Table I vs text / Figure 4).** Table I prints
+  `ks` = 0.002444 /h (terminal t1/2 = 284 h), but the Results text states a
+  terminal t1/2 of 100.0 h (`ks` about 0.00693 /h) and Figure 4's plotted
+  curves decay with t1/2 about 100 h. The maintainers encoded the printed
+  Table I value, because a parameter table outranks prose and figures in the
+  absence of an erratum; no correction notice was found for
+  doi:10.1007/s11095-025-03913-4 as of 2026-12-24. Readers reproducing the
+  plotted Figure 4 tail (rather than Table I) should substitute
+  `ks = log(2) / 100` (0.006931 /h) in `Jusko_2025_betamethasone_rat`. The
+  human and rabbit DEX models are internally consistent (Table I matches both
+  text and figures).
+- **Body weight.** The disposition parameters are per-kg (Table I) and are
+  scaled by a `WT` covariate. The human subject weights are not reported; the
+  default 74.6 kg reproduces the reported human Vss of 72.44 L
+  (= (Vc + Vt) x WT). The rabbit default is 3.0 kg (the paper's "3.0 kg
+  rabbits"). The rat body weight is not reported; a nominal 0.25 kg is used,
+  and because the animal doses are per-kg the plasma profile is
+  weight-independent (both dose and volume scale with WT) while the expected
+  RBC curve scales with it.
+- **No between-subject variability.** The model was fit by naive-pooled
+  nonlinear regression to digitised mean profiles, so it carries no IIV; the
+  figures are typical-value solves.
+- **Residual error not reported.** The paper used a combined variance model
+  `Var = (sigma1 + sigma2 * Y)^2` but did not tabulate sigma1 / sigma2. The
+  `addSd` (0.01 ng/mL) and `propSd` (0.1) in each model file are documented
+  placeholders for simulation, not paper-derived estimates.
+- **Supplement.** The PMC record reports no supplementary files, and the model
+  structure, equations and parameters are complete in the main text and Table I.
