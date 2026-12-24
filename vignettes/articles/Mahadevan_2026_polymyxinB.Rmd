@@ -1,0 +1,350 @@
+---
+title: "Inhaled polymyxin B PBPK and bacterial killing (Mahadevan 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Inhaled polymyxin B PBPK and bacterial killing (Mahadevan 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Mahadevan et al. (2026) built a whole-body physiologically based pharmacokinetic
+(PBPK) model of polymyxin B (PMB) from rabbit subcutaneous (SC) and intratracheal
+(IT, inhaled) data, scaled it to humans, and coupled it to a mechanism-based
+bacterial-killing (MBM) model to design inhaled dosing regimens for
+multidrug-resistant Gram-negative pneumonia. The paper contributes three models,
+each packaged here:
+
+* **`Mahadevan_2026_polymyxinB_rabbit_pbpk`** -- the rabbit whole-body PBPK (18
+  states), the base model fit to SC and IT data.
+* **`Mahadevan_2026_polymyxinB_human_pbpk`** -- the same structure scaled to humans,
+  with per-subject physiology and allometrically scaled clearance.
+* **`Mahadevan_2026_polymyxinB_mbm`** -- the static-time-kill bacterial-killing model
+  for two *Acinetobacter baumannii* isolates.
+
+* Citation: `r rxode2::rxode(readModelDb("Mahadevan_2026_polymyxinB_rabbit_pbpk"))$reference`
+* Article: [Pharm Res (2026), doi:10.1007/s11095-026-04194-1](https://doi.org/10.1007/s11095-026-04194-1)
+
+```{r load-models}
+rabbit <- readModelDb("Mahadevan_2026_polymyxinB_rabbit_pbpk")
+human <- readModelDb("Mahadevan_2026_polymyxinB_human_pbpk")
+mbm <- readModelDb("Mahadevan_2026_polymyxinB_mbm")
+```
+
+# Population
+
+The rabbit model was developed in male and female New Zealand White rabbits
+(3.31 +/- 0.31 kg, 4-6 months) given a single 2 mg/kg dose SC (n = 3) or IT
+(n = 3), with plasma sampled over 6 h and lung, kidney, liver, spleen and
+epithelial lining fluid (ELF) sampled post-euthanasia at 0.5, 2 and 6 h (a 3Rs
+sparse design; Table S1, Table S5). The human model was validated against five
+published clinical studies (healthy volunteers and critically ill patients, IV
+and nebulized dosing; Table S3), with per-subject physiology computed from sex,
+age, weight and height (Table S4). The MBM was developed from static
+concentration time-kill assays of two *A. baumannii* isolates (ATCC19606,
+PMB-susceptible; Ab124, PMB-resistant) at 1-256 mg/L (Table S7, Figure S8-S9).
+
+The structured metadata is available via, e.g.,
+`readModelDb("Mahadevan_2026_polymyxinB_rabbit_pbpk")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing at its source location.
+The key estimated / scaled parameters:
+
+| Model | Parameter | Value | Source |
+|-------|-----------|-------|--------|
+| rabbit | `clp` (plasma clearance) | 0.184 L/h | Table 1 (SC 1-cmt fit) |
+| rabbit | `lkp_rest` (Kprem) | 0.4 | Table 1 |
+| rabbit | `papp_kid` (Pappkidney) | 6.02e-7 cm/s | Table 1 |
+| rabbit | `skp_lung` / `skpu_lung` (IT) | 10.1 / 0.92 | Table 1 (IT column) |
+| rabbit | `clELF` (IT) | 0.02 L/h | Table 1 (IT column) |
+| rabbit | residual (IT) | add sqrt(2.04), prop sqrt(0.33) | Table 1 (variances) |
+| human | `clp` scaling | 0.184 * (WT/3.2)^0.75 | Results; 1.97 L/h at 75.7 kg |
+| human | `skpu_lung` / `clELF` | 0.25 / 0.001 L/h | Results, Table S3 |
+| MBM | kill slopes, MGT, Hill | per strain | Table S7 |
+
+The whole-body ODE system is transcribed from the deposited NONMEM control stream
+(Supplementary "RABBIT PBPK NONMEM MODEL CODE"); the MBM equations are
+Supplementary Eqs. 4-7.
+
+# Rabbit PBPK: SC vs IT
+
+The packaged rabbit model defaults to the intratracheal (inhaled) fit. The
+subcutaneous base fit is reproduced by overriding the lung scalars, mucociliary
+clearance and residual error. Both are simulated at the typical-value level (no
+between-subject variability was estimated).
+
+```{r rabbit-sim}
+wt_rabbit <- 3.2
+dose_mg <- 2 * wt_rabbit # 2 mg/kg
+
+# IT (inhaled): dose into the ELF compartment (a_elf).
+ev_it <- rxode2::et(amt = dose_mg, cmt = "a_elf") |>
+  rxode2::et(seq(0, 6, by = 0.05))
+
+# SC: dose into the depot; override the route-specific parameters to the SC fit.
+ev_sc <- rxode2::et(amt = dose_mg, cmt = "depot") |>
+  rxode2::et(seq(0, 6, by = 0.05))
+
+sim_it <- rxode2::rxSolve(rabbit, ev_it)
+sim_sc <- rxode2::rxSolve(
+  rabbit, ev_sc,
+  params = c(skp_lung = 0.67, skpu_lung = 6.68, clELF = 0, addSd = sqrt(0.08), propSd = sqrt(0.2))
+)
+
+sim_rabbit <- dplyr::bind_rows(
+  as.data.frame(sim_it) |> dplyr::mutate(route = "IT (inhaled)"),
+  as.data.frame(sim_sc) |> dplyr::mutate(route = "SC")
+)
+```
+
+```{r rabbit-fig2}
+# Replicates Figure 2 of Mahadevan 2026: plasma, ELF, lung and kidney
+# concentration-time profiles after 2 mg/kg SC and IT in rabbits. The t = 0 row
+# is dropped because the IT dose is an instantaneous input into the tiny
+# (0.00122 L) ELF compartment, giving an unphysical concentration spike at the
+# dosing instant that resolves within ~1 min (the drug redistributes to lung and
+# blood); the observed data start at 0.5 h.
+sim_rabbit |>
+  dplyr::filter(time > 0) |>
+  dplyr::select(time, route, Plasma = Cc, ELF = Celf, Lung = Clung, Kidney = Ckidney) |>
+  tidyr::pivot_longer(c(Plasma, ELF, Lung, Kidney), names_to = "matrix", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = route)) +
+  geom_line() +
+  facet_wrap(~matrix, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Concentration (mg/L)",
+    title = "Rabbit PBPK: 2 mg/kg SC vs IT",
+    caption = "Replicates Figure 2 of Mahadevan 2026 (IT markedly raises ELF and lung exposure)."
+  )
+```
+
+The paper reports that IT raised lung AUC(0-6h) ~10.4-fold over SC (25.3 vs
+2.43 mg*h/L) while reducing kidney exposure ~27.7% (45.9 vs 63.5 mg*h/L). We
+confirm the qualitative lung-exposure gain and the direction of the kidney
+change from the typical-value solves:
+
+```{r rabbit-exposure}
+auc06 <- function(df, col) {
+  df <- df[order(df$time), ]
+  sum(diff(df$time) * (head(df[[col]], -1) + tail(df[[col]], -1)) / 2)
+}
+lung_it <- auc06(as.data.frame(sim_it), "Clung")
+lung_sc <- auc06(as.data.frame(sim_sc), "Clung")
+kid_it <- auc06(as.data.frame(sim_it), "Ckidney")
+kid_sc <- auc06(as.data.frame(sim_sc), "Ckidney")
+c(
+  lung_fold_IT_over_SC = lung_it / lung_sc,
+  kidney_pct_change_IT_vs_SC = 100 * (kid_it - kid_sc) / kid_sc
+)
+# IT raises lung exposure several-fold and lowers kidney exposure relative to SC.
+stopifnot(
+  lung_it > lung_sc, # inhaled delivery concentrates drug in the lung
+  kid_it < kid_sc # and spares the kidney
+)
+```
+
+## Plasma NCA (rabbit)
+
+For a fully absorbed SC dose (assumed F = 1), plasma AUC(0-inf) reflects
+dose / systemic clearance. The model's effective systemic clearance is slightly
+above the nominal plasma clearance (0.184 L/h) because the renal
+filtration-reabsorption-excretion cascade adds a small net urinary elimination
+beyond the fe-based term; the resulting AUC is compared below against the
+observed rabbit NCA (Table S5) using the paper's two-fold acceptance criterion.
+
+```{r rabbit-nca}
+sim_sc_long <- rxode2::rxSolve(
+  rabbit,
+  rxode2::et(amt = dose_mg, cmt = "depot") |> rxode2::et(seq(0, 72, by = 0.1)),
+  params = c(skp_lung = 0.67, skpu_lung = 6.68, clELF = 0, addSd = sqrt(0.08), propSd = sqrt(0.2))
+) |>
+  as.data.frame() |>
+  dplyr::mutate(id = 1L, treatment = "SC 2 mg/kg") |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_sc_long, Cc ~ time | treatment + id)
+dose_df <- data.frame(id = 1L, time = 0, amt = dose_mg, treatment = "SC 2 mg/kg")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- tidyr::pivot_wider(as.data.frame(nca_res$result), names_from = PPTESTCD, values_from = PPORRES)
+
+auc_sim <- nca_wide$aucinf.obs
+eff_cl <- dose_mg / auc_sim # model effective systemic clearance
+c(auc_sim = auc_sim, observed_TableS5 = 27.6, eff_cl = eff_cl, nominal_clp = 0.184)
+# The simulated SC plasma AUC lies within two-fold of the observed NCA (Table
+# S5), the paper's own acceptance criterion, and the effective clearance sits
+# just above the nominal CLp (the renal cascade).
+stopifnot(
+  auc_sim / 27.6 < 2 && 27.6 / auc_sim < 2,
+  eff_cl > 0.184 * 0.9 && eff_cl < 0.184 * 1.5
+)
+```
+
+# Human PBPK: IV translation
+
+The human model computes organ volumes and plasma flows per subject from sex,
+age, weight and height, and scales plasma clearance allometrically. For a
+reference 75.7 kg critically ill adult the scaled clearance is 1.97 L/h
+(Results).
+
+```{r human-sim}
+ref_cov <- c(WT = 75.7, HT = 175, AGE = 50, SEXF = 0, HCT = 0.43, CRCL = 90, FU = 0.42)
+dose_iv <- 100 # mg, single 1-h infusion
+
+ev_iv <- rxode2::et(amt = dose_iv, cmt = "a_venous", dur = 1) |>
+  rxode2::et(seq(0, 24, by = 0.1))
+sim_human <- rxode2::rxSolve(human, ev_iv, params = ref_cov) |> as.data.frame()
+
+# Allometric scaling check: CLp = 0.184 * (WT/3.2)^0.75.
+clp_human <- 0.184 * (75.7 / 3.2)^0.75
+c(clp_human = clp_human)
+stopifnot(abs(clp_human - 1.97) < 0.05)
+```
+
+```{r human-fig4}
+# Replicates the plasma translation of Figure 4 of Mahadevan 2026.
+ggplot(sim_human, aes(time, Cc)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Plasma PMB (mg/L)",
+    title = "Human PBPK: 100 mg IV (1-h infusion), reference adult",
+    caption = "Plasma disposition after a single IV dose; CLp = 1.97 L/h at 75.7 kg."
+  )
+```
+
+```{r human-nca}
+sim_h_nca <- sim_human |>
+  dplyr::mutate(id = 1L, treatment = "IV 100 mg") |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+conc_h <- PKNCA::PKNCAconc(sim_h_nca, Cc ~ time | treatment + id)
+dose_h <- PKNCA::PKNCAdose(
+  data.frame(id = 1L, time = 0, amt = dose_iv, treatment = "IV 100 mg"),
+  amt ~ time | treatment + id
+)
+nca_h <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_h, dose_h,
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE)
+))
+nca_h_wide <- tidyr::pivot_wider(as.data.frame(nca_h$result), names_from = PPTESTCD, values_from = PPORRES)
+eff_cl_h <- dose_iv / nca_h_wide$aucinf.obs
+c(auc_sim = nca_h_wide$aucinf.obs, eff_cl = eff_cl_h, scaled_clp = clp_human)
+# The effective systemic clearance tracks the allometrically scaled CLp (within
+# the small upward adjustment from the renal cascade).
+stopifnot(eff_cl_h > clp_human * 0.9 && eff_cl_h < clp_human * 1.5)
+```
+
+# Mechanism-based bacterial killing
+
+The MBM is driven by a static PMB concentration (the static time-kill assay
+design). Each isolate carries susceptible and resistant subpopulations; the
+resistant subpopulation regrows at sub-inhibitory exposures. We simulate the
+growth control (no drug) and a range of static concentrations for both isolates.
+
+```{r mbm-sim}
+mbm_concs <- c(0, 1, 16, 64, 256)
+run_mbm <- function(bact) {
+  do.call(dplyr::bind_rows, lapply(mbm_concs, function(cc) {
+    ev <- rxode2::et(amt = cc, cmt = "pmb") |> rxode2::et(seq(0, 24, by = 0.25))
+    s <- rxode2::rxSolve(mbm, ev, params = c(BACT = bact)) |> as.data.frame()
+    s$conc <- cc
+    s$strain <- if (bact == 936) "GR936" else "GR1010"
+    s
+  }))
+}
+sim_mbm <- dplyr::bind_rows(run_mbm(936), run_mbm(1010))
+```
+
+```{r mbm-figS9}
+# Replicates Figure S9 of Mahadevan 2026: time-kill of PMB against two
+# A. baumannii isolates across static concentrations.
+sim_mbm |>
+  ggplot(aes(time, log_cfu, colour = factor(conc), group = conc)) +
+  geom_line() +
+  facet_wrap(~strain) +
+  labs(
+    x = "Time (h)", y = "log10 CFU/mL", colour = "PMB (mg/L)",
+    title = "Mechanism-based killing of A. baumannii",
+    caption = "Replicates Figure S9 of Mahadevan 2026. Static time-kill; the resistant subpopulation regrows at low exposure."
+  )
+```
+
+```{r mbm-checks}
+# Structural checks that hold deterministically.
+growth_end <- sim_mbm |>
+  dplyr::filter(conc == 0, time == 24) |>
+  dplyr::group_by(strain) |>
+  dplyr::summarise(cfu = log_cfu[1], cfumax = c(GR936 = 8.49, GR1010 = 8.34)[strain][1], .groups = "drop")
+# Growth controls approach the tabulated maximum population (Table S7 LogCFUmax).
+stopifnot(all(abs(growth_end$cfu - growth_end$cfumax) < 0.3))
+
+# High exposure drives net killing below the starting inoculum by 24 h.
+hi_end <- sim_mbm |> dplyr::filter(conc == 256, time == 24)
+start0 <- sim_mbm |> dplyr::filter(time == 0) |> dplyr::group_by(strain) |> dplyr::summarise(s = log_cfu[1], .groups = "drop")
+stopifnot(all(hi_end$log_cfu[order(hi_end$strain)] < start0$s[order(start0$strain)]))
+```
+
+# Assumptions and deviations
+
+- **Rabbit route default.** The rabbit model ships with the intratracheal
+  (inhaled) parameterization, the paper's deliverable. The subcutaneous base fit
+  (`skp_lung = 0.67`, `skpu_lung = 6.68`, `clELF = 0`, additive variance 0.08,
+  proportional variance 0.2) is reproduced by overriding those parameters, as in
+  the SC chunk above. Dosing route is selected by the dose record's compartment
+  (`depot` for SC, `a_elf` for IT).
+- **Residual error reported as variances.** Table 1 reports the combined-error
+  terms as NONMEM `$SIGMA` variances (the proportional SC entry 0.2 equals the
+  deposited `$SIGMA` EPS(2) initial), so the model carries their square roots as
+  the `add()` / `prop()` standard deviations.
+- **IT tissue / ELF overprediction.** Following IT dosing the model overpredicts
+  the observed ELF and some tissue concentrations (e.g. ELF ~53 vs observed
+  ~18 mg/L at 0.5 h), a limitation the paper states explicitly ("tissue
+  concentrations were slightly overpredicted ... at the margins of two-fold
+  acceptability"). The packaged model faithfully reproduces the deposited NONMEM
+  code and Table 1 estimates; the mismatch is the published model's, not a
+  transcription difference. Plasma and lung are captured well, and the SC
+  tissue:plasma ratios match the fixed partition coefficients (e.g. SC liver /
+  plasma = 0.065, equal to Kp_liver = 0.068).
+- **Renal passive-diffusion inconsistency.** Table 1 reports `Pappkidney`
+  = 6.02e-7 cm/s (3% RSE) but also prints "Passive diffusion ... 0.60 L/h" via
+  the same equation, which instead requires 1.25e-6 cm/s (the deposited `$THETA`
+  initial). The two Table 1 entries are internally inconsistent by about
+  two-fold; the model uses the reported final estimate 6.02e-7.
+- **Human ELF mucociliary clearance.** Supplementary Table S3 gives the
+  re-optimized human `ClELF` as 0.001 L/h (stated twice); the main-text Results
+  prints 0.01 L/h. The model uses the supplement value, which affects only the
+  ELF (not plasma) predictions.
+- **Human physiology equations.** Organ volumes and flows are transcribed from
+  Supplementary Table S4; a few typeset equations carried unbalanced parentheses
+  in the electronic supplement and were reconstructed to the standard published
+  forms (e.g. V_adipose = 1.36*WT/(HT/100) - 42 for men). Cardiac output is
+  corrected to plasma flow with hematocrit, matching the rabbit model.
+- **MBM growth rate.** The paper reports a mean generation time (MGT) per
+  subpopulation rather than the life-cycle transition rate `k12`. The model uses
+  `k12 = ln(2)/MGT` (the standard doubling-time definition), which reproduces the
+  tabulated MGT as the net doubling time of the two-state system; the exact
+  definition is in the cited life-cycle paper (Mahadevan 2025), not on hand.
+- **MBM strain labels.** Table S7 labels the two isolates GR936 and GR1010; the
+  main text and Figure S9 name them ATCC19606 (susceptible) and Ab124
+  (resistant). The sources do not state which Table S7 column is which clinical
+  isolate, so the `BACT` covariate codes follow the Table S7 column labels
+  (936, 1010).
+- **Deterministic simulators.** None of the three models carries between-subject
+  random effects (the PBPK `$OMEGA` was fixed to zero; the MBM has only an
+  additive residual). The paper's 30% population-simulation variability is an
+  external overlay, not part of the packaged structure.
+```

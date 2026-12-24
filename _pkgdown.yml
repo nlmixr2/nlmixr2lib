@@ -8180,6 +8180,10 @@ navbar:
         href: articles/Wang_2023_polymyxinB.html
       - text: "PolymyxinB aki cmid (Wang 2023)"
         href: articles/Wang_2023_polymyxinB.html
+      - text: "PolymyxinB human pbpk (Mahadevan 2026)"
+        href: articles/Mahadevan_2026_polymyxinB.html
+      - text: "PolymyxinB mbm (Mahadevan 2026)"
+        href: articles/Mahadevan_2026_polymyxinB.html
       - text: "PolymyxinB meropenem fosfomycin BRKP28 (Mahadevan 2026)"
         href: articles/Mahadevan_2026_polymyxinB_combination_CRKP.html
       - text: "PolymyxinB meropenem fosfomycin BRKP61 (Mahadevan 2026)"
@@ -8196,6 +8200,8 @@ navbar:
         href: articles/Olsson_2024_polymyxinB_minocycline.html
       - text: "PolymyxinB minocycline ARU705 (Olsson 2024)"
         href: articles/Olsson_2024_polymyxinB_minocycline.html
+      - text: "PolymyxinB rabbit pbpk (Mahadevan 2026)"
+        href: articles/Mahadevan_2026_polymyxinB.html
       - text: "Pomalidomide (Li 2015)"
         href: articles/Li_2015_pomalidomide.html
       - text: "Pomalidomide crcl (Li 2017)"
@@ -13488,6 +13494,7 @@ articles:
   - articles/Mag_2026_enrofloxacin_ciprofloxacin_dog
   - articles/Maganda_2015_lumefantrine
   - articles/Maggs_2026_rifampicin_fusidicAcid
+  - articles/Mahadevan_2026_polymyxinB
   - articles/Mahadevan_2026_polymyxinB_combination_CRKP
   - articles/Mahar_2025_daprodustat
   - articles/Mahomed_2025_CAP256V2LS
