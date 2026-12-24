@@ -668,6 +668,12 @@ navbar:
         href: articles/Wang_2022_aripiprazole.html
       - text: "Armodafinil (Darwish 2012)"
         href: articles/Darwish_2012_armodafinil_modafinil_shift_work_disorder.html
+      - text: "Aroinhbe human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Aroinhbe monkey (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Aropnpla3 human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Artefenomel (McCarthy 2016)"
         href: articles/McCarthy_2016_artefenomel.html
       - text: "Artemether (Ding 2026)"
@@ -1504,6 +1510,8 @@ navbar:
         href: articles/Huang_2026_busulfan.html
       - text: "Butanediol rat (Fung 2008)"
         href: articles/Fung_2008_butanediol_rat.html
+      - text: "Bw00112 human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "C3G (Jeon 2012)"
         href: articles/Jeon_2012_C3G.html
       - text: "CAP256V2LS (Mahomed 2025)"
@@ -2046,6 +2054,12 @@ navbar:
         href: articles/Dhondt_2017_cox2inhibitors_cockatiel.html
       - text: "Celecoxib painrelief (Thiel 2018)"
         href: articles/Thiel_2018_cox2_pge2_painrelief.html
+      - text: "Cemdisiran human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Cemdisiran monkey (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Cemdisiran mouse (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Cemiplimab (Nguyen 2022)"
         href: articles/Nguyen_2022_cemiplimab.html
       - text: "Cemiplimab (Yang 2021)"
@@ -2900,6 +2914,8 @@ navbar:
         href: articles/Liu_2022_dioxin_mixture_pbpk.html
       - text: "DiroximelFumarate (Kuchimanchi 2022)"
         href: articles/Kuchimanchi_2022_diroximelFumarate.html
+      - text: "Divesiran human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Dndi6148 (Assmus 2026)"
         href: articles/Assmus_2026_dndi6148.html
       - text: "Dndi6148 human (Henninger 2026)"
@@ -3364,6 +3380,10 @@ navbar:
         href: articles/Ooi_2026_elafibranor.html
       - text: "Elagolix (Beck 2022)"
         href: articles/Beck_2022_elagolix.html
+      - text: "Elebsiran human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Elebsiran mouse (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Elexacaftor (Truong 2025)"
         href: articles/Truong_2025_elexacaftor_tezacaftor_ivacaftor.html
       - text: "Elinzanetant (Willmann 2024)"
@@ -3952,6 +3972,12 @@ navbar:
         href: articles/Prasanchaimontri_2024_favipiravir.html
       - text: "Favipiravir (Yamada 2026)"
         href: articles/Yamada_2026_favipiravir.html
+      - text: "Fazirsiran human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Fazirsiran monkey (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Fazirsiran mouse (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Fazpilodemab (Yoshida 2024)"
         href: articles/Yoshida_2024_fazpilodemab.html
       - text: "Febuxostat (Chen 2024)"
@@ -4070,6 +4096,12 @@ navbar:
         href: articles/Lee_2013_fingolimod.html
       - text: "Fingolimod lymphocytes (Lee 2013)"
         href: articles/Lee_2013_fingolimod.html
+      - text: "Fitusiran human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Fitusiran monkey (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Fitusiran mouse (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Fitusiran mpbpk human (Sten 2023)"
         href: articles/Sten_2023_galnacSirna.html
       - text: "Fitusiran mpbpk monkey (Sten 2023)"
@@ -4572,6 +4604,12 @@ navbar:
         href: articles/Sten_2023_galnacSirna.html
       - text: "Givosiran che (Sten 2023)"
         href: articles/Sten_2023_galnacSirna.html
+      - text: "Givosiran human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Givosiran monkey (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Givosiran rat (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Glasdegib (Lin 2020)"
         href: articles/Lin_2020_glasdegib.html
       - text: "Glasdegib QTcF (Fostvedt 2021)"
@@ -4694,6 +4732,10 @@ navbar:
         href: articles/Na_2025_hosu53.html
       - text: "Hrze bacterialload (Kloprogge 2020)"
         href: articles/Kloprogge_2020_tuberculosis.html
+      - text: "Ht101 human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Ht101 mouse (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Hu714MuXHu cyno (Pan 2015)"
         href: articles/Pan_2015_Hu714MuXHu_cyno.html
       - text: "HuHMFG1 (Royer 2010)"
@@ -4890,6 +4932,10 @@ navbar:
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Imc002 (Jeong 2025)"
         href: articles/Jeong_2025_imc002.html
+      - text: "Imdusiran human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Imdusiran mouse (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Imeglimin (Tomita 2022)"
         href: articles/Tomita_2022_imeglimin.html
       - text: "Imeglimin metformin (Huang 2026)"
@@ -5004,6 +5050,12 @@ navbar:
         href: articles/Dumas_2026_immunoglobulin.html
       - text: "Imr687 (Byrne 2022)"
         href: articles/Byrne_2022_imr687.html
+      - text: "Inclisiran human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Inclisiran monkey (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Inclisiran mouse (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Inclisiran renalmild (Sten 2023)"
         href: articles/Sten_2023_galnacSirna.html
       - text: "Inclisiran renalmoderate (Sten 2023)"
@@ -5364,6 +5416,10 @@ navbar:
         href: articles/Xu_2020_jnj54175446.html
       - text: "Jnj54175446 ro monkey (Xu 2020)"
         href: articles/Xu_2020_jnj54175446.html
+      - text: "Jnj73763989 human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Jnj73763989 mouse (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "KSQmAb qsp (Spinosa 2021)"
         href: articles/Spinosa_2021_anti_nkg2a_qsp.html
       - text: "Kaempferol3OGlucoside rat (Chen 2024)"
@@ -5542,6 +5598,8 @@ navbar:
         href: articles/Majid_2024_lenvatinib.html
       - text: "Lenvatinib tumor asdeposited (Majid 2024)"
         href: articles/Majid_2024_lenvatinib.html
+      - text: "Lepodisiran human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Leritrelvir (Wang 2024)"
         href: articles/Wang_2024_leritrelvir.html
       - text: "Letermovir (Royston 2025)"
@@ -5892,8 +5950,14 @@ navbar:
         href: articles/Liao_2022_lucitanib.html
       - text: "Lumasiran healthy (Sten 2023)"
         href: articles/Sten_2023_galnacSirna.html
+      - text: "Lumasiran human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Lumasiran mouse (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Lumasiran ph1 (Sten 2023)"
         href: articles/Sten_2023_galnacSirna.html
+      - text: "Lumasiran rat (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Lumefantrine (Chotsiri 2019)"
         href: articles/Chotsiri_2019_lumefantrine.html
       - text: "Lumefantrine (Ding 2026)"
@@ -6976,6 +7040,10 @@ navbar:
         href: articles/Zhang_2024_nedosiran.html
       - text: "Nedosiran (Zhang 2025)"
         href: articles/Zhang_2025_nedosiran.html
+      - text: "Nedosiran human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Nedosiran mouse (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Nedosiran uoxcr (Zhang 2025)"
         href: articles/Zhang_2025_nedosiran.html
       - text: "Nefopam (Djerada 2014)"
@@ -7206,6 +7274,8 @@ navbar:
         href: articles/Lee_2026_np011.html
       - text: "Np011 rat (Lee 2026)"
         href: articles/Lee_2026_np011.html
+      - text: "Nucresiran human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Nusinersen (Biliouris 2018)"
         href: articles/Biliouris_2018_nusinersen.html
       - text: "Nusinersen (Luu 2017)"
@@ -7302,6 +7372,12 @@ navbar:
         href: articles/Sten_2023_galnacSirna.html
       - text: "Olpasiran 3cmt (Sten 2023)"
         href: articles/Sten_2023_galnacSirna.html
+      - text: "Olpasiran human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Olpasiran monkey (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Olpasiran mouse (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Olprinone (Kunisawa 2014)"
         href: articles/Kunisawa_2014_olprinone.html
       - text: "Omalizumab (Brekkan 2018)"
@@ -8108,6 +8184,12 @@ navbar:
         href: articles/Saravanakumar_2026_tak_500.html
       - text: "Plozasiran (Ousey 2026)"
         href: articles/Ousey_2026_plozasiran.html
+      - text: "Plozasiran human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Plozasiran monkey (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Plozasiran mouse (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Polatuzumab (Lu 2019)"
         href: articles/Lu_2019_polatuzumab.html
       - text: "Polatuzumab neuropathy (Lu 2017)"
@@ -8548,6 +8630,20 @@ navbar:
         href: articles/Xu_2013_ranibizumab.html
       - text: "Ranitidine (Hawwa 2013)"
         href: articles/Hawwa_2013_ranitidine.html
+      - text: "Rbd1016 human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Rbd1016 mouse (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Rbd4059 human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Rbd4059 monkey (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Rbd5044 human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Rbd5044 monkey (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Rbd5044 mouse (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Realgar indigo (Zhang 2021)"
         href: articles/Zhang_2021_realgar_indigo.html
       - text: "Reboxetine apparent qsp (Benson 2010)"
@@ -8668,6 +8764,10 @@ navbar:
         href: articles/Cerqueira_2025_resveratrol.html
       - text: "Revefenacin (Lo 2021)"
         href: articles/Lo_2021_revefenacin.html
+      - text: "Revusiran human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Revusiran monkey (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Rezafungin (Roepcke 2023)"
         href: articles/Roepcke_2023_rezafungin.html
       - text: "Rezafungin (Rubino 2021)"
@@ -8930,6 +9030,8 @@ navbar:
         href: articles/Tammara_2017_rivipansel.html
       - text: "Rlyb212 (MocWilleford 2024)"
         href: articles/MocWilleford_2024_rlyb212.html
+      - text: "Rn0361 human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Ro7122290 cibisatamab qsp (Sanchez 2023)"
         href: articles/Sanchez_2023_ro7122290_cibisatamab.html
       - text: "Ro7122290 invitro (Sanchez 2023)"
@@ -9498,6 +9600,8 @@ navbar:
         href: articles/Clegg_2024_sodiumZirconiumCyclosilicate.html
       - text: "SodiumZirconiumCyclosilicate (Penland 2024)"
         href: articles/Penland_2024_sodiumZirconiumCyclosilicate.html
+      - text: "Solbinsiran human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Solifenacin ndo (Tannenbaum 2020)"
         href: articles/Tannenbaum_2020_solifenacin.html
       - text: "Solifenacin ndo under5 (Tannenbaum 2020)"
@@ -11258,6 +11362,12 @@ navbar:
         href: articles/Ahn_2023_vupanorsen.html
       - text: "Vutrisiran (Sten 2023)"
         href: articles/Sten_2023_galnacSirna.html
+      - text: "Vutrisiran human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Vutrisiran monkey (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Vutrisiran mouse (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "VwfFviii humateP (Bauer 2023)"
         href: articles/Bauer_2023_vonWillebrandFactor.html
       - text: "Warfarin (Krause 2026)"
@@ -11292,6 +11402,8 @@ navbar:
         href: articles/Offman_2023_XTMAB16.html
       - text: "XZP5610 (Zhang 2024)"
         href: articles/Zhang_2024_XZP5610.html
+      - text: "Xalnesiran human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "YH12852 (Kim 2021)"
         href: articles/Kim_2021_YH12852.html
       - text: "YPEGrhGH (He 2025)"
@@ -11320,6 +11432,10 @@ navbar:
         href: articles/Comisar_2025_zavegepant.html
       - text: "Zenocutuzumab (deVriesSchultink 2020)"
         href: articles/deVriesSchultink_2020_zenocutuzumab.html
+      - text: "Zerlasiran human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Zerlasiran monkey (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Ziconotide rat pbpk (Hirasawa 2022)"
         href: articles/Hirasawa_2022_leicns_pk31_csf_flow.html
       - text: "Zidovudine (Fauchet 2013)"
@@ -11332,6 +11448,10 @@ navbar:
         href: articles/PiresdeMello_2018_zika_FAV_HFIM.html
       - text: "Zika FAV IFN RBV (PiresdeMello 2018)"
         href: articles/PiresdeMello_2018_zika_FAV_IFN_RBV.html
+      - text: "Zilebesiran human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Zilebesiran rat (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "ZincNitrate mouse pbpk (Chen 2015)"
         href: articles/Chen_2015_zincOxideNanoparticles.html
       - text: "ZincOxideNanoparticle10nm mouse pbpk (Chen 2015)"
@@ -11342,6 +11462,12 @@ navbar:
         href: articles/Izat_2025_aldehyde_oxidase_substrates.html
       - text: "Ziprasidone panss subscales (PillaReddy 2013)"
         href: articles/PillaReddy_2013_panss_subscales.html
+      - text: "Zodasiran human (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Zodasiran monkey (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Zodasiran mouse (Wu 2026)"
+        href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Zolbetuximab (Yamada 2025)"
         href: articles/Yamada_2025_zolbetuximab.html
       - text: "ZoledronicAcid (Mori 2018)"
@@ -14899,6 +15025,7 @@ articles:
   - articles/Wu_2025_sitafloxacin
   - articles/Wu_2026_bosutinib
   - articles/Wu_2026_contezolid
+  - articles/Wu_2026_galnac_sirna_kpd
   - articles/Wu_2026_linezolid
   - articles/Wurthwein_2013_caspofungin
   - articles/Wurthwein_2021_pegasparaginase
