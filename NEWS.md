@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Li 2026 BBT SICTERS micelle lymphatic transport PK models (PEI-100, PEI-170, COOH, and OVA/CpG micellar vaccine; [doi:10.1002/advs.77634](https://doi.org/10.1002/advs.77634)) -- healthy female mice after subcutaneous footpad injection.
+- Add Chudasama 2026 enfortumab vedotin ADC and time-varying unconjugated MMAE population PK ([doi:10.1002/cpt.70466](https://doi.org/10.1002/cpt.70466)) -- adults with locally advanced or metastatic urothelial cancer on first-line enfortumab vedotin plus pembrolizumab (registers `form_time_max` / `form_t50`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
