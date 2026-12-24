@@ -1168,6 +1168,17 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Example models:** `Liu_2014_ironOxideNanoparticle_mouse.R` (selects the liposome column of Table 3 for Kin, Kout and Ke as log-ratio effects against the untreated 10 mg Fe/kg group).
 - **Notes:** Member of the auto-approved `CONMED_<INN>` family, named for the liposome's lipid because a blank liposome carries no drug. Distinct from `CONMED_CLODRONATE` (macrophage depletion) and from the `FORM_<drug>_<formulation>` liposomal-formulation indicators, which describe the modelled drug's own carrier rather than a separate pretreatment.
 
+### CONMED_NITROPRUSSIDE (**canonical for concomitant intravenous sodium nitroprusside indicator**)
+- **Description:** 1 = intravenous sodium nitroprusside (SNP) co-infused with the modelled drug, 0 = placebo. Per-occasion (time-fixed within a visit) covariate.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (placebo).
+- **Source aliases:**
+  - `SNP` -- Kamp 2020 Methods and Table 1 (i.v. sodium nitroprusside 0.5 ug/kg/min on two of four visits).
+- **Example models:** `Kamp_2020_ketamine.R` (raises ketamine elimination clearance by 9.2 percent and ketamine intercompartmental clearance by 21.6 percent; no effect on the metabolites).
+- **Notes:** Member of the auto-approved `CONMED_<INN>` family; the drug token matches the shipped `Barrett_2015_nitroprusside.R` spelling. Deliberately distinct from the genetic `SNP_<GENE>_RS<rsid>` family: here `SNP` is the drug sodium nitroprusside, not a single-nucleotide polymorphism, which is why the column is spelled out as `CONMED_NITROPRUSSIDE`. A model of nitroprusside's own pharmacokinetics or pharmacodynamics (`Barrett_2015_nitroprusside.R`) carries it as the dosed drug rather than as this indicator.
+
 ## Vital signs
 
 ### HR (**canonical for heart rate**)
@@ -23958,6 +23969,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `SUSP` -- Sahasrabudhe 2026 Table S12 / S15 rows 'SUSP on Ktr-AVI' and 'SUSP on rBA-AVI'.
 - **Example models:** `Sahasrabudhe_2026_ceftibuten_avibactam.R` and `Sahasrabudhe_2026_ceftibuten_avibactam_crcl.R` (raises the avibactam transit rate constant 3.4-fold / 3.0-fold and relative bioavailability by 38% / 32%; founding examples).
 - **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. The suspension was used only in the single-agent study C4691002, so it is confounded with `CONMED_CEFTIBUTEN = 0`.
+
+### FORM_KETAMINE_RACEMIC (**canonical for the racemic-vs-S-ketamine formulation indicator**)
+- **Description:** 1 = racemic RS-ketamine infused, 0 = S-ketamine (esketamine) infused. Per-occasion (time-fixed within a visit) covariate.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (S-ketamine / esketamine).
+- **Source aliases:**
+  - `RACEMIC` -- Kamp 2020 covariate search ('S-ketamine or RS-ketamine infused').
+- **Example models:** `Kamp_2020_ketamine.R` (raises dehydronorketamine mean transit time by 20 percent and hydroxynorketamine intercompartmental clearance by 114 percent). For a racemic infusion set the indicator to 1 on both the S- and R-enantiomer dose records.
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. The indicator contrasts the two marketed ketamine products (the racemic mixture versus the S-enantiomer), so it is a genuine formulation covariate rather than a dose or enantiomer-pathway selector; the enantiomer chains themselves are resolved structurally in the founding model, not by a covariate column.
 
 ### FORM_CLESACOSTAT_TABLETB (**canonical for the clesacostat tablet formulation B indicator**)
 - **Description:** 1 = clesacostat tablet formulation B (alone or with the ervogastat IR tablet), 0 = tablet formulation A.

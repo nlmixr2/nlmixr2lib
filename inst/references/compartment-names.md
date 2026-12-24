@@ -9016,6 +9016,48 @@ Per-paper metabolite / sibling-drug suffix additions discovered during the 2026-
 - **Example models:** `Abuhelwa_2022_ketamine.R` and its `_madrs` / `_map` / `_hr` PD siblings (`central_nk`, `peripheral1_nk`, `Cc_nk`).
 - **Notes:** Distinct from `snk`, which is the single S-enantiomer formed from S-ketamine (esketamine) dosing; models of racemic ketamine that assay norketamine without chiral separation use `nk`. A model that resolves both enantiomers of racemic ketamine should use `snk` plus a sibling R-enantiomer suffix rather than `nk`.
 
+### rnk (**canonical R-norketamine suffix**)
+- **Type:** metabolite-suffix
+- **Role:** R-norketamine, the N-demethylated metabolite of R-ketamine (arketamine), the R-enantiomer sibling of `snk`.
+- **Source aliases:** `R-norketamine`, `R-NK` -- Kamp 2020 text and Table 1.
+- **Example models:** `Kamp_2020_ketamine.R` (`central_rnk` / `peripheral1_rnk`, fed by the two-compartment R-ketamine metabolism delay chain `transit1_rnk` / `transit2_rnk`; `Cc_rnk`, residual `propSd_rnk`). Also the founding R-ketamine beagle model (Pargatzi 2024, `central_rnk` / `Cc_rnk`, formation rate constant `kmet_rnk`, clearance `cl_rnk`) on an unmerged consolidation branch; that model file is not yet on `main`, so it is named here in prose rather than backticked.
+- **Notes:** Used when a model of racemic ketamine resolves the enantiomers: the S-enantiomer chain takes `snk` and the R-enantiomer chain `rnk`, as the `nk` entry prescribes. In a file whose parent is R-ketamine the parent states stay unsuffixed. When the consolidation branch carrying the Pargatzi 2024 model merges, both branches add this heading; keep a single `rnk` entry listing both example models.
+
+### dhnk (**canonical racemic dehydronorketamine suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Racemic (R,S)-dehydronorketamine (DHNK), the dehydrogenation product of norketamine. Used as the analyte token for the fraction-metabolised parameter `fm_dhnk` and for a model that assays DHNK without chiral separation; the enantiomer-resolved chains take `sdhnk` / `rdhnk`.
+- **Source aliases:** `DHNK` -- Kamp 2020 text and Table 1.
+- **Example models:** `Kamp_2020_ketamine.R` (as the analyte token of `fm_dhnk`, the fixed fraction of norketamine elimination forming DHNK; the model itself resolves DHNK as `sdhnk` / `rdhnk`).
+- **Notes:** Sibling of `nk` and `hnk`. Distinct from `sdhnk` / `rdhnk`, the single-enantiomer DHNK species.
+
+### sdhnk (**canonical S-dehydronorketamine suffix**)
+- **Type:** metabolite-suffix
+- **Role:** S-dehydronorketamine, the dehydrogenation product of S-norketamine (and so a secondary metabolite of S-ketamine). The `s` prefix follows `snk`: the enantiomer is part of the analyte's identity because the S- and R-enantiomers have different kinetics.
+- **Source aliases:** `S-DHNK` -- Kamp 2020 text, Figure 1 and Table 1.
+- **Example models:** `Kamp_2020_ketamine.R` (`central_sdhnk`, fed by the one-compartment S-norketamine metabolism delay compartment `transit1_sdhnk`; `Cc_sdhnk`, `lcl_sdhnk`, `lmtt_sdhnk`, residual `propSd_sdhnk` / `addSd_sdhnk`).
+- **Notes:** DHNK was modelled with a single disposition compartment (its central volume set equal to the ketamine central volume) and no peripheral compartment.
+
+### rdhnk (**canonical R-dehydronorketamine suffix**)
+- **Type:** metabolite-suffix
+- **Role:** R-dehydronorketamine, the R-enantiomer sibling of `sdhnk`.
+- **Source aliases:** `R-DHNK` -- Kamp 2020 text, Figure 1 and Table 1.
+- **Example models:** `Kamp_2020_ketamine.R` (`central_rdhnk`, fed by `transit1_rdhnk`; `Cc_rdhnk`, residual `propSd_rdhnk` / `addSd_rdhnk`; clearance derived from the S value by the R-enantiomer covariate effect `e_r_cl_sdhnk`).
+- **Notes:** Paired with `sdhnk` for an enantiomer-resolved racemic-ketamine model.
+
+### hnk (**canonical racemic / total hydroxynorketamine suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Total (S+R) hydroxynorketamine (HNK), the hydroxylated metabolite of norketamine, used when the assay does not resolve the enantiomers. Sibling of `nk` (total norketamine) and the complement of the enantiomer-resolved `shnk` / `rhnk`.
+- **Source aliases:** `HNK`, `total HNK` -- Kamp 2020 text and Table 1.
+- **Example models:** `Kamp_2020_ketamine.R` (observed as the sum `Cc_hnk = Cc_shnk + Cc_rhnk`, residual `propSd_hnk` / `addSd_hnk`; analyte token of `fm_hnk`). HNK was assayed only as total S+R, so the two enantiomer HNK sub-chains carry identical disposition parameters and only their sum is fit.
+- **Notes:** Distinct from `shnk` (the single S-enantiomer HNK of a stereoselective assay, e.g. Simons 2022). A model of racemic ketamine that measures only total HNK uses `hnk` for the observed output while still carrying `shnk` / `rhnk` internal states if it resolves the formation pathways.
+
+### rhnk (**canonical R-hydroxynorketamine suffix**)
+- **Type:** metabolite-suffix
+- **Role:** R-hydroxynorketamine, the R-enantiomer sibling of `shnk`.
+- **Source aliases:** `R-HNK` -- Kamp 2020 text and simulations (Figure 4k-l).
+- **Example models:** `Kamp_2020_ketamine.R` (`central_rhnk` / `peripheral1_rhnk`; the internal `Cc_rhnk` is summed with `Cc_shnk` to form the observed total `Cc_hnk`, and is reported on its own so the enantiomer split can be simulated as in Figure 4k-l).
+- **Notes:** Because only total HNK was assayed, `rhnk` and `shnk` carry identical disposition parameters here; their separation is structural (different formation inputs from the R- and S-norketamine chains) rather than a fitted kinetic difference.
+
 ### acid (**canonical simvastatin acid suffix**)
 - **Type:** metabolite-suffix
 - **Role:** Simvastatin acid active metabolite of simvastatin.
