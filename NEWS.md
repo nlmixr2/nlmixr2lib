@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Serrano-Rodriguez 2025 cannabigerol and cannabigerol glucuronide ([doi:10.3389/fvets.2025.1688214](https://doi.org/10.3389/fvets.2025.1688214)) -- healthy adult horses dosed IV and orally with micellar and sesame oil formulations (registers `FORM_CBG_OIL`).
+- Add Balakrishnan 2025 eicosapentaenoic acid and docosahexaenoic acid PK ([doi:10.1038/s41598-025-23677-6](https://doi.org/10.1038/s41598-025-23677-6)) -- deterministic fits to mean plasma profiles after oral omega-3 supplementation.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

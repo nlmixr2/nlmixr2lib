@@ -3554,8 +3554,8 @@ navbar:
         href: articles/VeyratFollet_2000_docetaxel.html
       - text: "Docetaxel therapeutic (HeermavanVoss 2024)"
         href: articles/HeermavanVoss_2024_docetaxel.html
-      - text: "Docetaxel ttp (VeyratFollet 2000)"
-        href: articles/VeyratFollet_2000_docetaxel.html
+      - text: "DocosahexaenoicAcid (Balakrishnan 2025)"
+        href: articles/Balakrishnan_2025_omega3FattyAcids.html
       - text: "Dolutegravir (Chandasana 2023)"
         href: articles/Chandasana_2023_dolutegravir.html
       - text: "Dolutegravir (Chandasana 2024)"
@@ -4020,6 +4020,8 @@ navbar:
         href: articles/Law_2017_teacatechins_pbpk.html
       - text: "Egcg rat pbpk (Law 2017)"
         href: articles/Law_2017_teacatechins_pbpk.html
+      - text: "EicosapentaenoicAcid (Balakrishnan 2025)"
+        href: articles/Balakrishnan_2025_omega3FattyAcids.html
       - text: "Elafibranor (Ooi 2026)"
         href: articles/Ooi_2026_elafibranor.html
       - text: "Elafibranor alptb (Ooi 2026)"
@@ -13905,7 +13907,7 @@ articles:
   - articles/Baklouti_2021_iohexol_dog
   - articles/Baklouti_2026_amoxicillin
   - articles/Balakirouchenane_2020_dabrafenib_trametinib
-  - articles/Balan_2025_succinylatedGelatin
+  - articles/Balakrishnan_2025_omega3FattyAcids
   - articles/Balice_2022_daptomycin
   - articles/Balis_2025_busulfan
   - articles/Balla_2021_procainamide_rat_pbpk
