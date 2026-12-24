@@ -2792,6 +2792,8 @@ navbar:
         href: articles/Su_2016_dexmedetomidine.html
       - text: "Dexmedetomidine (Talke 2018)"
         href: articles/Talke_2018_dexmedetomidine.html
+      - text: "Dexmedetomidine (Valitalo 2013)"
+        href: articles/Valitalo_2013_dexmedetomidine.html
       - text: "Dexmedetomidine (Wang 2019)"
         href: articles/Wang_2019_dexmedetomidine.html
       - text: "Dexmedetomidine (Wiczling 2016)"
@@ -14646,6 +14648,7 @@ articles:
   - articles/Valenzuela_2011_oxaliplatin
   - articles/Valenzuela_2025_loperamide
   - articles/Valenzuela_2025_nipocalimab
+  - articles/Valitalo_2013_dexmedetomidine
   - articles/Valitalo_2017_ketorolac
   - articles/Valitalo_2017_morphine
   - articles/Valke_2024_factorviii_thrombin_plasmin

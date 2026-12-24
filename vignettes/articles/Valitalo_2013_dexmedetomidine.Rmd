@@ -1,0 +1,448 @@
+---
+title: "Dexmedetomidine (Valitalo 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dexmedetomidine (Valitalo 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Valitalo_2013_dexmedetomidine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Valitalo_2013_dexmedetomidine"))$description`
+* Article: <https://doi.org/10.1007/s40261-013-0101-1> (open access)
+
+# Population
+
+Valitalo et al. (2013) pooled three Orion Pharma phase III trials of prolonged
+dexmedetomidine sedation in mechanically ventilated adult ICU patients (MIDEX,
+PRODEX and NCT00226785; 527 patients, 2,144 quantifiable concentrations). Mean
+(SD) age was 62.2 (15) years and body weight 80.1 (20) kg; 65% were male and
+96% Caucasian. Admission was medical in 63%, surgical in 27% and
+post-operative/trauma in 10%; 63% received inotropes or vasopressors and the
+mean SAPS II score was 46.8 (Table 1). Patients received 0.7 ug/kg/h for 1 h,
+then an infusion titrated to a Richmond Agitation-Sedation Scale of 0 to -3 at
+fixed levels between 0.2 and 1.4 ug/kg/h, for up to 14 days (mean 2 days
+14 h). Sampling was sparse: baseline, 1 h after the start, once daily during
+the infusion and 24 and 48 h after its end. The same information is available
+programmatically via `readModelDb("Valitalo_2013_dexmedetomidine")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Valitalo_2013_dexmedetomidine.R`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL)           | log(39 L/h) | Table 2, outliers excluded; Results text |
+| `lvc` (Vd)           | log(104 L) | Table 2, outliers excluded; Results text |
+| `etalcl`             | log(1 + 0.62^2) | Table 2, BSV of CL 62% |
+| `etalvc`             | log(1 + 0.57^2) | Table 2, BSV of Vd 57% |
+| cov(`etalcl`, `etalvc`) | 0.15 x sqrt(omega2_CL x omega2_V) | Table 3, correlation CL-Vd 15% |
+| `addSd`              | 0.086 ng/mL | Table 2, additive residual error |
+| `propSd`             | 0.326 | Table 2, proportional residual error 32.6% |
+| `cl <- exp(lcl + etalcl)`, `vc <- exp(lvc + etalvc)` | n/a | Eq. 1 (log-normal BSV) |
+| `d/dt(central) <- -kel * central` | n/a | Results: one-compartment model with first-order elimination |
+| `Cc ~ add(addSd) + prop(propSd)` | n/a | Methods: combined additive and proportional residual error |
+
+## Covariates reported but not encoded
+
+The authors quantified covariates with a full random-effects covariate model
+(FREM). Only the correlations between the parameter and covariate random
+effects are published (Table 3), not the covariate variances or the
+correlations among covariates, so the conditional covariate effects cannot be
+rebuilt and the packaged model carries the FREM marginal variability without
+covariates. The authors' one-at-a-time power-model fits (Table 4) were a
+verification step, not the final model. Both are recorded in the model's
+`covariatesDataExcluded` metadata and summarised here.
+
+```{r covariates-table}
+tibble::tribble(
+  ~Covariate, ~`FREM corr. with CL (%)`, ~`FREM corr. with Vd (%)`, ~`One-at-a-time fit (Table 4)`,
+  "Body weight", 31, 13, "CL = 36.6 x (WT/70)^0.76",
+  "Age", -7.7, 9.5, "-",
+  "Creatinine clearance", 8.2, -8.1, "-",
+  "AST", -12, -0.13, "CL = 40.3 x (AST/41)^-0.067",
+  "ALT", -8.5, -5.1, "-",
+  "Bilirubin", -11, 12, "CL = 39.8 x (BIL/9)^-0.091",
+  "Albumin", -8.5, -13, "Vd = 91 x (ALB/23)^-0.49"
+) |>
+  knitr::kable(caption = "Covariate relationships reported by Valitalo 2013 (Tables 3 and 4).")
+```
+
+# Virtual cohort
+
+Observed data are not public. The virtual cohort reproduces the design of the
+steady-state analysis (Figure 4): each subject receives a constant
+weight-based infusion at one of the six titration levels for 48 h, and
+concentrations are read during the infusion and for 48 h after it stops. Body
+weight is log-normal with the Table 1 mean (80.1 kg) and SD (20 kg); it sets
+only the dose, because the packaged model has no weight effect.
+
+```{r cohort}
+set.seed(2013)
+rxode2::rxSetSeed(2013)
+
+rates <- c(0.2, 0.45, 0.7, 0.95, 1.2, 1.4) # ug/kg/h, Figure 4 x-axis levels
+n_per_rate <- 200L
+t_inf <- 48 # h
+obs_times <- sort(unique(c(
+  0, 0.5, 1, 2, 4, 8, 12, 16, 20, 24, 30, 36, 42, 48,
+  48 + c(0.5, 1, 2, 3, 4, 6, 8, 12, 24, 48)
+)))
+
+sdlog_wt <- sqrt(log(1 + (20 / 80.1)^2))
+make_cohort <- function(rate, n, id_offset) {
+  wt <- stats::rlnorm(n, log(80.1) - sdlog_wt^2 / 2, sdlog_wt)
+  subj <- tibble(id = id_offset + seq_len(n), WT = wt, rate_ugkgh = rate)
+  dose <- subj |>
+    mutate(
+      time = 0, evid = 1L, cmt = "central",
+      rate = rate_ugkgh * WT, amt = rate * t_inf
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0L, cmt = "central", amt = 0, rate = 0)
+  bind_rows(dose, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(lapply(seq_along(rates), function(i) {
+  make_cohort(rates[i], n_per_rate, id_offset = (i - 1L) * n_per_rate)
+})) |>
+  mutate(treatment = sprintf("%.2f ug/kg/h", rate_ugkgh))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Valitalo_2013_dexmedetomidine")
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("WT", "rate_ugkgh", "treatment")
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc))
+```
+
+## Typical-value check against the closed-form solution
+
+With the random effects removed, a constant infusion into a one-compartment
+model has the closed form C(t) = R / CL x (1 - exp(-k t)) during the infusion
+and C(T) exp(-k (t - T)) after it, with k = CL / V.
+
+```{r closed-form}
+ev_typ <- events |> filter(id == 1L) |> mutate(WT = 80, rate = ifelse(evid == 1L, 0.7 * 80, 0), amt = rate * t_inf)
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = ev_typ,
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+k <- 39 / 104
+r_inf <- 0.7 * 80
+closed <- ifelse(
+  sim_typ$time <= t_inf,
+  r_inf / 39 * (1 - exp(-k * sim_typ$time)),
+  r_inf / 39 * (1 - exp(-k * t_inf)) * exp(-k * (sim_typ$time - t_inf))
+)
+pos <- closed > 1e-3
+rel_err <- max(abs(sim_typ$Cc[pos] / closed[pos] - 1))
+rel_err
+# Measured ~1e-9 on the ODE path; the bound keeps 100x headroom.
+stopifnot(rel_err < 1e-6)
+```
+
+The typical steady-state concentration of an 80 kg patient at 0.7 ug/kg/h is
+therefore `r signif(r_inf / 39, 3)` ng/mL, and the typical half-life is
+log(2) x 104 / 39 = `r signif(log(2) * 104 / 39, 3)` h.
+
+# Replicate published figures
+
+## Figure 4b: steady-state concentration versus infusion rate
+
+Figure 4b plots the mean (SEM) of 643 steady-state concentrations (taken after
+more than 15 h at a constant rate) for each infusion rate. The means below were
+digitised by the maintainers from that panel (reading precision about
+0.05 ng/mL).
+
+```{r figure-4b}
+fig4b <- tibble(
+  rate_ugkgh = rates,
+  css_paper = c(0.55, 1.01, 1.58, 1.76, 2.53, 2.35)
+)
+
+ss <- sim |>
+  filter(time >= 24, time <= t_inf) |>
+  group_by(rate_ugkgh) |>
+  summarise(
+    css_mean = mean(Cc),
+    css_sem = sd(Cc) / sqrt(n()),
+    css_median = median(Cc),
+    .groups = "drop"
+  ) |>
+  left_join(fig4b, by = "rate_ugkgh") |>
+  mutate(pct_diff = 100 * (css_mean - css_paper) / css_paper)
+
+ggplot(ss, aes(rate_ugkgh)) +
+  geom_line(aes(y = css_mean, linetype = "Simulated mean")) +
+  geom_errorbar(aes(ymin = css_mean - css_sem, ymax = css_mean + css_sem), width = 0.03) +
+  geom_point(aes(y = css_paper, shape = "Figure 4b mean (digitised)"), size = 2.5) +
+  labs(
+    x = "Dexmedetomidine infusion rate (ug/kg/h)",
+    y = "Steady-state concentration (ng/mL)",
+    linetype = NULL, shape = NULL,
+    caption = "Replicates Figure 4b of Valitalo 2013."
+  ) +
+  theme(legend.position = "bottom")
+
+ss |>
+  transmute(
+    rate_ugkgh,
+    css_paper,
+    css_mean = signif(css_mean, 3),
+    css_median = signif(css_median, 3),
+    pct_diff = round(pct_diff, 1)
+  ) |>
+  dplyr::rename(
+    "Rate (ug/kg/h)" = rate_ugkgh,
+    "Figure 4b mean (ng/mL)" = css_paper,
+    "Simulated mean (ng/mL)" = css_mean,
+    "Simulated median (ng/mL)" = css_median,
+    "% diff (mean)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Mean steady-state concentration by infusion rate.")
+```
+
+The simulated means agree with the observed means at 0.2-0.7 ug/kg/h and lie
+above them at the higher rates, by about 30% at 0.95 ug/kg/h and about 50% at
+1.4 ug/kg/h. The packaged model is linear by construction, whereas the observed
+mean concentration per unit rate falls from about 2.7 to about 1.7 (ng/mL per
+ug/kg/h) across the rate range; the paper's Figure 4c shows the corresponding small
+rise in the calculated clearance with rate (a positive slope, p < 0.05),
+which the authors attribute to no saturation. Patients reached the higher
+rates by titration to sedation, so the observed rate groups are not
+exchangeable random samples, which a fixed-rate virtual cohort cannot
+reproduce. Note also that the virtual cohort does not carry the 31%
+correlation between weight and clearance (dosing is per kg, the model has no
+weight effect), which widens the simulated distribution of weight-normalised
+exposure and lifts the simulated means by a few percent.
+
+```{r figure-4b-gate}
+stopifnot(
+  # Centre, not extremes: the signed median % diff over the six rate groups
+  # (about +10% here) moves by tens of percent with a mis-transcribed CL or a
+  # unit slip, but only by a few percent with the cohort draw (per-group SEM of
+  # the mean about 5%). The high-rate groups individually differ by 30-50% for
+  # the reasons above and are not gated.
+  abs(median(ss$pct_diff)) < 20,
+  # Dose proportionality: the simulated mean per unit rate is constant to
+  # within Monte-Carlo noise (range about 12% of the mean here).
+  diff(range(ss$css_mean / ss$rate_ugkgh)) / mean(ss$css_mean / ss$rate_ugkgh) < 0.3
+)
+```
+
+## Figure 4c: calculated clearance versus infusion rate
+
+Figure 4c reports CL = R_inf / C_ss calculated from single steady-state
+samples. The digitised means are 45 (0.2), 51 (0.45), 62 (0.7), 57 (0.95),
+53 (1.2) and 53 (1.4) L/h. Computed from the simulated residual-free
+concentration this ratio recovers each subject's clearance, whose mean is
+39 x exp(omega2_CL / 2) = `r signif(39 * exp(log(1 + 0.62^2) / 2), 3)` L/h;
+the observed means are higher because each observed concentration also
+carries residual error, and the mean of R / (C (1 + eps)) exceeds R / C.
+
+```{r figure-4c}
+cl_calc <- sim |>
+  filter(time == 36) |>
+  mutate(cl_calc = rate_ugkgh * WT / Cc) |>
+  group_by(rate_ugkgh) |>
+  summarise(
+    cl_mean = mean(cl_calc),
+    cl_sem = sd(cl_calc) / sqrt(n()),
+    .groups = "drop"
+  ) |>
+  mutate(cl_paper = c(45, 51, 62, 57, 53, 53))
+
+ggplot(cl_calc, aes(rate_ugkgh)) +
+  geom_line(aes(y = cl_mean, linetype = "Simulated mean (no residual error)")) +
+  geom_errorbar(aes(ymin = cl_mean - cl_sem, ymax = cl_mean + cl_sem), width = 0.03) +
+  geom_point(aes(y = cl_paper, shape = "Figure 4c mean (digitised)"), size = 2.5) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x = "Dexmedetomidine infusion rate (ug/kg/h)",
+    y = "Calculated clearance (L/h)",
+    linetype = NULL, shape = NULL,
+    caption = "Replicates Figure 4c of Valitalo 2013."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+## Concentration-time profiles
+
+```{r profiles}
+sim |>
+  group_by(treatment, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  filter(treatment %in% c("0.20 ug/kg/h", "0.70 ug/kg/h", "1.40 ug/kg/h")) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 0.02, linetype = "dotted") +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Dexmedetomidine Cc (ng/mL)",
+    caption = "Median and 90% interval of a 48-h constant infusion; dotted line = LLOQ 0.02 ng/mL."
+  )
+```
+
+After a 48 h infusion the median concentration falls below the LLOQ well
+within 24 h, consistent with the paper's report that 72% of the samples taken
+24 and 48 h after the end of the infusion were below the LLOQ.
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, time, Cc, treatment)
+
+dose_df <- events |>
+  filter(evid == 1L) |>
+  mutate(duration = t_inf) |>
+  select(id, time, amt, duration, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, duration = "duration")
+
+intervals <- data.frame(
+  start = c(24, 0),
+  end = c(48, Inf),
+  cav = c(TRUE, FALSE),
+  cmax = c(FALSE, TRUE),
+  aucinf.obs = c(FALSE, TRUE),
+  half.life = c(FALSE, TRUE)
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res$result)
+
+nca_df |>
+  filter(PPTESTCD %in% c("cav", "cmax", "aucinf.obs", "half.life")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = signif(median(PPORRES, na.rm = TRUE), 3), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::rename(
+    "Rate" = treatment,
+    "Cav 24-48 h (ng/mL)" = cav,
+    "Cmax (ng/mL)" = cmax,
+    "AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(caption = "Simulated NCA (median per infusion rate).")
+```
+
+## Comparison against published values
+
+The paper reports no NCA table; its only per-group exposure summary is the
+mean steady-state concentration by rate in Figure 4b. The simulated mean
+average concentration over 24-48 h (a steady-state window) is compared with
+those digitised means.
+
+```{r nca-compare}
+sim_cav <- nca_df |>
+  filter(PPTESTCD == "cav") |>
+  group_by(treatment) |>
+  summarise(cav = mean(PPORRES), .groups = "drop")
+
+published <- fig4b |>
+  transmute(treatment = sprintf("%.2f ug/kg/h", rate_ugkgh), cav = css_paper)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_cav,
+  reference = published,
+  by = "treatment",
+  units = c(cav = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated mean Cav (24-48 h) vs. Figure 4b mean steady-state concentration. * differs by >20%.")
+```
+
+Starred rows are discussed under Figure 4b above: the model is linear while
+the observed high-rate groups sit below proportionality.
+
+The median simulated half-life matches the typical value
+log(2) x 104 / 39 = 1.85 h, independent of the rate, as expected of a linear
+one-compartment model. The paper's own steady-state criterion (15 h, "five
+half-lives") came from earlier work, not from this model.
+
+```{r half-life-gate}
+hl <- nca_df |> filter(PPTESTCD == "half.life")
+# Each subject's half-life is log(2) * V_i / CL_i; its median over 1,200
+# subjects equals the typical 1.85 h within a few percent.
+stopifnot(abs(median(hl$PPORRES, na.rm = TRUE) / (log(2) * 104 / 39) - 1) < 0.1)
+```
+
+# Assumptions and deviations
+
+- **Covariates not encoded.** The final model is a full random-effects
+  covariate model; its covariate variances and between-covariate correlations
+  are unpublished, so no covariate effect can be reconstructed. The packaged
+  IIV is the FREM marginal variability (Table 2) with the CL-Vd correlation of
+  15% from Table 3. The one-at-a-time power models of Table 4 (weight, AST,
+  bilirubin on CL; albumin on Vd) were a verification step estimated with a
+  different method (QRPEM) and without their residual errors or Vd/CL
+  variances reported, so they are documented, not packaged.
+- **IIV scale.** Table 2 gives the between-subject variability as a
+  percentage without a formula. It is converted with the exact log-normal
+  relation omega^2 = log(1 + CV^2). Under the alternative reading
+  (percentage = 100 x omega), the variances would be 0.384 (CL) and 0.325 (Vd)
+  instead of 0.325 and 0.281. The CL row's interval (52-72%) is reproduced
+  slightly better by the log-normal reading; the Vd row cannot discriminate.
+- **Residual error.** "A combination of additive and proportional residual
+  errors" is encoded as nlmixr2's combined form, with the additive SD of
+  0.086 ng/mL and proportional SD of 0.326 (32.6%) from Table 2.
+- **Outlier sensitivity analysis not packaged.** Table 2 also reports a fit
+  including the five concentrations above 30 ng/mL (CL 38 L/h, Vd 108 L, BSV
+  67.6% and 64.7%, proportional error 38.7%). The authors excluded those
+  concentrations from the final model, so only the outliers-excluded column
+  is packaged.
+- **Virtual cohort.** Body weight is log-normal from the Table 1 mean and SD
+  and only sets the per-kg dose. Fixed-rate 48-h infusions replace the
+  titrated, variable-length regimens of the trials, so rate groups are
+  exchangeable here but were not in the trials.
+- **High-rate steady-state concentrations.** At 0.95 and 1.4 ug/kg/h the
+  simulated mean steady-state concentration exceeds the Figure 4b means by
+  about 30% and 50%. The model is linear and the observed concentration per
+  unit rate declines with rate, which is consistent with the authors' finding
+  of a slightly positive clearance-versus-rate slope (Figure 4c) in titrated
+  patients. No parameter was adjusted.
+- **Digitised validation targets.** The Figure 4b and 4c means were digitised
+  by the maintainers from the published panels.
+- **Structural model.** A two-compartment model lowered the objective function
+  but was not identifiable from the sparse data (distribution half-life
+  between 32 s and 1.5 h depending on the run), so the authors chose one
+  compartment; concentrations in the first minutes after a rate change are
+  therefore not described by this model.
+- No erratum or correction notice was found for this article (EuropePMC
+  search, 2026-12-24).
