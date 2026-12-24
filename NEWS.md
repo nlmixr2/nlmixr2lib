@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Tanigawara 2013 sitafloxacin popPK and bacteriological-eradication exposure-response ([doi:10.1007/s10156-013-0580-2](https://doi.org/10.1007/s10156-013-0580-2)) -- Japanese healthy, elderly and renally impaired subjects and patients with community-acquired respiratory tract infection.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
