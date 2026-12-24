@@ -3408,6 +3408,8 @@ navbar:
         href: articles/Abbas_2020_sertraline_QTc.html
       - text: "Desmopressin (Agerso 2004)"
         href: articles/Agerso_2004_desmopressin.html
+      - text: "Desmopressin (Cloesmeijer 2026)"
+        href: articles/Cloesmeijer_2026_desmopressin.html
       - text: "Desmopressin (Schutte 2018)"
         href: articles/Schutte_2018_desmopressin.html
       - text: "Desmopressin piglet (Gasthuys 2018)"
@@ -14811,6 +14813,7 @@ articles:
   - articles/Clewe_2020_TB_MTP_phenotypic_resistance
   - articles/Clinckers_2008_MHD_rat
   - articles/Cloesmeijer_2020_clonidine
+  - articles/Cloesmeijer_2026_desmopressin
   - articles/Codaccioni_2024_cyp3a4_hepatic_ontogeny
   - articles/Cody_2023_nogapendekinAlfaInbakicept_monkey
   - articles/CohenWolkowiez_2012_metronidazole
