@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yu 2026 emtricitabine with PBMC emtricitabine triphosphate ([doi:10.1002/jcph.70278](https://doi.org/10.1002/jcph.70278)) -- healthy non-pregnant women without HIV, with a fixed second- and third-trimester clearance increase for pregnancy.
+- Add Iihara 2026 netupitant and aprepitant PK and NK1 receptor occupancy ([doi:10.1007/s00520-026-11175-y](https://doi.org/10.1007/s00520-026-11175-y)) -- healthy adults.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
