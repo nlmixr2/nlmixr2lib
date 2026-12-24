@@ -2786,7 +2786,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Role:** Log-transformed baseline (drug-free) value of a PD response, e.g., baseline T4/T1 twitch ratio in neuromuscular blockade PK-PD models (`E0 = exp(le0)`). Distinct from `lrbase`, which is the log-transformed steady-state baseline for indirect-response / turnover models with explicit `kin` / `kout`. Use `le0` when the source paper reports a non-turnover PD baseline (a typical T4/T1 ratio, a typical pre-treatment biomarker level) that enters the sigmoid Emax expression as an additive baseline plus the maximum-effect-bounded modulation. Inside `model` the bare name is `e0`.
 - **Source aliases:**
   - `lE0`, `lTOF0` -- equivalent paper notation.
-- **Example models:** `Kleijn_2011_sugammadex_rocuronium.R` (`le0 = log(104)` for typical baseline T4/T1 x 100; Emax of the sigmoid is forced equal to E0 so the per-subject baseline shape of the readout is preserved).
+- **Example models:** `Kleijn_2011_sugammadex_rocuronium.R` (`le0 = log(104)` for typical baseline T4/T1 x 100; Emax of the sigmoid is forced equal to E0 so the per-subject baseline shape of the readout is preserved), `Wijk_2026_rifampicin.R` (`le0 = log(12.0658)` days, the baseline MGIT time to positivity B0TTP from which TTP rises exponentially at rate `kttp`).
 - **Notes:** Distinct from `lrbase` (turnover-state steady-state baseline). When `Emax = E0` is forced in the sigmoid (the standard NMB parameterisation), the readout decreases monotonically from `E0` toward 0 as the effect-compartment concentration rises.
 
 ### e0 (**canonical bare PD baseline parameter**)
@@ -2796,6 +2796,22 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
   - `beta0`, `Intercept` -- the intercept of a binary logistic exposure-response regression `logit(p) = beta0 + beta1 * x`. The intercept IS the baseline (zero-exposure) response on the logit scale, so it takes the registered `logit` transform prefix: `logite0`. When one paper fits several parallel univariate regressions of the same endpoint against different exposure predictors, suffix by endpoint and predictor -- `logite0_<endpoint>_<predictor>` -- in the same way multi-output residual SDs are suffixed by output. The matching slope is a normal `e_<predictor>_<endpoint>` covariate-effect parameter. Used in `Assmus_2025_benznidazole_mouse.R` (`logite0_cure_auc` / `e_auc_cure` and `logite0_cure_tmic` / `e_tmic_cure`, Assmus 2025 Table 4).
   - `beta_0` -- the lowest cumulative threshold of a proportional-odds ordered-categorical model, `logit P(Y <= 0)` without drug, is likewise `logite0`; the higher thresholds are the increments `logitstep1`, `logitstep2`, ... (see that entry). Used in the four `Tran_2026_pioglitazone_*_mbma.R` histology models.
 - **Example models:** `Kleijn_2011_sugammadex_rocuronium.R`, `Assmus_2025_benznidazole_mouse.R`, `Tran_2026_pioglitazone_steatosis_mbma.R`.
+
+### lkttp (**canonical log-transformed first-order rate of exponential time-to-positivity rise**)
+- **Type:** paper-named-param
+- **Role:** Log of the first-order rate constant (1/time) at which a mycobacterial culture time to positivity rises exponentially from its baseline during treatment, `ttp = e0 * exp(kttp * time)`, with the baseline carried by `le0` / `e0`. A faster rise means a faster fall in viable bacterial load. The IIV partner is `etalkttp`; covariate effects follow the `e_<cov>_kttp` shape. Inside `model` the bare name is `kttp`.
+- **Source aliases:**
+  - `kTTP` -- Wijk 2026 Equation 1 and Table 2 ('longitudinal change in TTP', reported per week).
+  - `SLOPE` -- Wijk 2026 Supplementary H NONMEM code (per day).
+- **Example models:** `Wijk_2026_rifampicin.R` (`lkttp = log(0.0555681)` 1/day, 0.389/week, with effects of lung cavitation, age and rifampicin AUC).
+- **Notes:** Unbounded growth: the rate of an exponential rise with no asymptote, so the TTP reaches the culture limit (typically 42 days) in finite time and is censored there. Distinct from the rate of an exponential approach to an asymptote, `ttp = a + b * (1 - exp(-alpha * time))`, which the `You_2026_moxifloxacin_ttp*.R` models write with their paper symbols (`lalpha_exp`); distinct from `lkgrow` (bacterial or parasite multiplication rate in a mechanistic load model) and from `lslope` (steepness of a logistic exposure-response curve). Use `lkttp` only when TTP itself is the exponentially rising output; a model of log10 CFU or another bacterial-load readout keeps its own rate names.
+
+### kttp (**canonical bare first-order rate of exponential time-to-positivity rise**)
+- **Type:** paper-named-param
+- **Role:** Bare counterpart of `lkttp`; the per-subject rate constant used inside `model`.
+- **Source aliases:**
+  - `kTTP`, `SLOPE` -- see `lkttp`.
+- **Example models:** `Wijk_2026_rifampicin.R`.
 
 ### lfcirc (**canonical log-transformed fitted frequency of a circadian baseline oscillation**)
 - **Type:** paper-named-param
