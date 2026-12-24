@@ -4044,6 +4044,8 @@ navbar:
         href: articles/Harrold_2020_filgrastim_ars.html
       - text: "Filgrastim (Jiang 2025)"
         href: articles/Jiang_2025_filgrastim.html
+      - text: "Fimasartan (Kim 2014)"
+        href: articles/Kim_2014_fimasartan.html
       - text: "Fimasartan (Kim 2017)"
         href: articles/Kim_2017_fimasartan.html
       - text: "Finafloxacin (Taubert 2018)"
@@ -13032,6 +13034,7 @@ articles:
   - articles/Khwarg_2024_proguanil
   - articles/Kielbasa_2020_galcanezumab
   - articles/Kim_2008_aripiprazole
+  - articles/Kim_2014_fimasartan
   - articles/Kim_2015_paroxetine
   - articles/Kim_2015_valsartan
   - articles/Kim_2016_piperacillin_tazobactam
