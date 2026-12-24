@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Stevanoska 2026 isoxanthohumol / 8-prenylnaringenin gut-microbial PBK ([doi:10.1007/s00204-026-04329-8](https://doi.org/10.1007/s00204-026-04329-8)) -- average adult human female (microbiome-competent whole-body PBK).
+- Add Qin 2026 onradivir ([doi:10.1007/s40121-026-01432-2](https://doi.org/10.1007/s40121-026-01432-2)) -- children and adolescents aged 2-17 years with acute uncomplicated influenza A.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
