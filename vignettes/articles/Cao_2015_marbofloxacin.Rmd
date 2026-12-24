@@ -1,0 +1,328 @@
+---
+title: "Marbofloxacin PK/PD against Pasteurella multocida in calf tissue cages (Cao 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Marbofloxacin PK/PD against Pasteurella multocida in calf tissue cages (Cao 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Cao 2015 measured the in vivo activity of **marbofloxacin**, a veterinary
+fluoroquinolone, against *Pasteurella multocida* growing inside subcutaneous
+tissue cages in calves. Each cage was infected 24 h before a single
+intramuscular dose of 0 to 2.8 mg/kg, and the change in bacterial count in
+tissue-cage fluid over the following 24 h was related to PK/PD indices formed
+from the non-compartmental exposure in the same cage. The AUC0-24h-based
+indices described the response best, and the paper fitted an inhibitory
+sigmoid Emax model in WinNonlin against two of them: AUC0-24h/MIC and
+AUC0-24h/MPC (mutant prevention concentration).
+
+| Model file | What it is | Source |
+|---|---|---|
+| `Cao_2015_marbofloxacin_aucmic` | Sigmoid Emax model, 24 h change in log10 CFU/mL vs AUC0-24h/MIC | Methods equation, Table 2, Results |
+| `Cao_2015_marbofloxacin_aucmpc` | Sigmoid Emax model, 24 h change in log10 CFU/mL vs AUC0-24h/MPC | Methods equation, Table 2, Results |
+
+The pharmacokinetics in the paper are non-compartmental only, so no PK model
+file is packaged; see *Assumptions and deviations*.
+
+* Article: <https://doi.org/10.3389/fmicb.2015.00759>
+
+```{r model}
+mod_mic <- rxode2::rxode2(readModelDb("Cao_2015_marbofloxacin_aucmic"))
+mod_mpc <- rxode2::rxode2(readModelDb("Cao_2015_marbofloxacin_aucmpc"))
+```
+
+# Population
+
+Eighteen female Luxi Yellow calves, about 8 months old and weighing
+145 +/- 24 kg, each carried two subcutaneous tissue cages (perforated golf
+balls, 34 mL) that had been in place for four weeks. Each cage received about
+5 x 10^6 CFU of *P. multocida* CVCC1669 (type B, serotype 2); 24 h later the
+count had reached 8.12 +/- 0.31 log10 CFU/mL, and the calves were given a
+single intramuscular dose of 0 (saline), 0.3, 0.5, 0.8, 1.0, 1.3, 1.6, 2.0 or
+2.8 mg/kg marbofloxacin, two calves (four cages) per dose. Four cages in three
+calves were excluded because of haemorrhage. Bacteria were counted at 0, 3, 6,
+9 and 24 h after dosing (Figure 2), and tissue-cage fluid was sampled for
+marbofloxacin from 0 to 48 h.
+
+The MIC of marbofloxacin against CVCC1669 was 0.075 ug/mL (determined in
+tissue-cage fluid) and the MPC 0.3 ug/mL, so MPC/MIC = 4. Protein binding was
+40% in tissue-cage fluid and 52% in serum (Table 1); the indices are on total
+drug. The models take no animal covariates, so no virtual cohort is needed;
+every simulation below is a deterministic typical-value solve.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Sigmoid Emax equation | `E = Emax - (Emax - E0)*Ce^N/(EC50^N + Ce^N)` | Methods, PK/PD Analysis |
+| Paper's Emax (saline-control change) -> `e0` | 0.74 log10 CFU/mL | Table 2; Methods definition |
+| Paper's E0 (maximum antibacterial effect) -> `emax` | -3.57 log10 CFU/mL | Table 2; Methods definition |
+| Emax - E0 (consistency row) | 4.28 log10 CFU/mL | Table 2 |
+| EC50, AUC0-24h/MIC | 18.60 h | Table 2 |
+| EC50, AUC0-24h/MPC | 4.67 h | Table 2 |
+| N, AUC0-24h/MIC fit | 1.92 | Results, Magnitudes of PK/PD Parameters |
+| N, AUC0-24h/MPC fit | 1.85 | Table 2 (Slope(N)); Results |
+| 3-log10 reduction target, AUC0-24h/MIC | 50.65 h | Table 2; Results; Abstract |
+| 3-log10 reduction target, AUC0-24h/MPC | 12.89 h | Table 2; Results; Abstract |
+| MIC (`mic`) | 0.075 ug/mL | Results, In Vitro Susceptibility Testing |
+| MPC (`mpc`) | 0.3 ug/mL | Results, In Vitro Susceptibility Testing |
+| Count at dosing (`log10_cfu0`) | 8.12 log10 CFU/mL | Results, Tissue-Cage Infection Model |
+| Saline-control 24 h change | about +0.7 log10 CFU/mL | Results, In Vivo Antibacterial Activity |
+| Protein binding, tissue-cage fluid / serum | 0.40 / 0.52 | Table 1 |
+| Index correlations (R^2) | AUC 0.8514; Cmax 0.6802; %T>MIC 0.3942; %T>MPC 0.5762 | Results; Figures 3 and 4 |
+| Breakpoint arithmetic | AUC 22.24 h*ug/mL, fu 0.48 / 0.60, breakpoint 0.21 | Discussion |
+
+# Table 2 targets
+
+Table 2 prints the index that gives a 3-log10 reduction for each fit. These are
+an answer key for the equation form and for which Table 2 row is the effect at
+zero exposure. Each packaged model is solved over a fine grid of exposures and
+the 24 h change is interpolated at E = -3. The 24 h change is read from the
+bacterial state itself; the `log_cfu` output adds a 1 CFU/mL floor that is
+negligible here but is not part of the paper's equation.
+
+```{r targets}
+mic <- 0.075
+mpc <- 0.3
+cfu0 <- 10^8.12
+grid_auc <- exp(seq(log(0.01), log(40), length.out = 800)) # h*ug/mL
+ev <- data.frame(
+  id = seq_along(grid_auc), time = 24, evid = 0, amt = 0, cmt = "bact",
+  AUC_MARBOFLOXACIN = grid_auc
+)
+sim_mic <- rxode2::rxSolve(mod_mic, ev, returnType = "data.frame")
+sim_mpc <- rxode2::rxSolve(mod_mpc, ev, returnType = "data.frame")
+dE_mic <- log10(sim_mic$bact) - log10(cfu0)
+dE_mpc <- log10(sim_mpc$bact) - log10(cfu0)
+
+targets <- data.frame(
+  index = c("AUC0-24h/MIC", "AUC0-24h/MPC"),
+  published = c(50.65, 12.89),
+  model = c(
+    approx(dE_mic, grid_auc / mic, xout = -3)$y,
+    approx(dE_mpc, grid_auc / mpc, xout = -3)$y
+  )
+) |>
+  dplyr::mutate(pct_diff = 100 * (model - published) / published)
+targets |>
+  dplyr::mutate(model = round(model, 2), pct_diff = round(pct_diff, 2)) |>
+  dplyr::rename(
+    "Index" = index,
+    "Published 3-log10 target (h)" = published,
+    "Model 3-log10 target (h)" = model,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Table 2 3-log10 reduction targets, published versus solved from the packaged models.")
+```
+
+```{r targets-check}
+stopifnot(
+  # AUC0-24h/MPC: Table 2 parameters reproduce the printed target to its
+  # rounding.
+  abs(targets$pct_diff[2]) < 0.5,
+  # AUC0-24h/MIC: about 2% below the printed target with the Table 2
+  # asymptotes and the Results slope 1.92 (see Assumptions and deviations).
+  # Swapping the Emax and E0 roles moves the target by far more, since the
+  # curve would then rise with exposure and never reach E = -3.
+  targets$pct_diff[1] < 0, targets$pct_diff[1] > -3
+)
+```
+
+The AUC0-24h/MPC target reproduces to 0.2%. The AUC0-24h/MIC target lands 2%
+below the printed value. Using the Table 2 row "Emax - E0 = 4.28" as the full
+drop instead of 0.74 + 3.57 = 4.31 would move it to 50.96 h, and using the
+slope 1.85 would move it to 51.42 h, so the printed target sits inside the
+rounding of the printed parameters. The packaged model uses the two printed
+asymptotes and the slope the Results text assigns to the AUC0-24h/MIC fit;
+nothing is tuned.
+
+The paper calls EC50 the "1.5 log10 reduction (50% of maximum response)" and
+the 3-log10 target the "90% of maximum response". The first is the midpoint
+of the drop, 0.74 - 4.31 / 2 = -1.42 log10 CFU/mL, which the paper rounds to
+1.5. The second is a label only: E = -3 is 87% of the drop, and the index at
+exactly 90% of the drop is EC50 x 9^(1/N), which is higher.
+
+```{r midpoint-check}
+e_at_ec50 <- c(
+  approx(grid_auc / mic, dE_mic, xout = 18.60)$y,
+  approx(grid_auc / mpc, dE_mpc, xout = 4.67)$y
+)
+round(e_at_ec50, 3)
+ec90 <- c(18.60 * 9^(1 / 1.92), 4.67 * 9^(1 / 1.85))
+round(ec90, 2)
+stopifnot(
+  all(abs(e_at_ec50 - (0.74 - (0.74 + 3.57) / 2)) < 1e-3),
+  all(ec90 > c(50.65, 12.89))
+)
+```
+
+# ODE versus the closed-form equation
+
+Both models integrate the bacterial density so that its log10 changes by
+exactly the sigmoid value over 24 h. Both sides use the same parameters, so the
+difference is pure numerical error and is held to a tight bound.
+
+```{r ode-check}
+closed_form <- function(x, ec50, n) {
+  0.74 - (0.74 - (-3.57)) * x^n / (x^n + ec50^n)
+}
+stopifnot(
+  all(abs(dE_mic - closed_form(grid_auc / mic, 18.60, 1.92)) < 1e-3),
+  all(abs(dE_mpc - closed_form(grid_auc / mpc, 4.67, 1.85)) < 1e-3),
+  # Saline control: the 24 h change equals e0.
+  abs(closed_form(0, 18.60, 1.92) - 0.74) < 1e-12
+)
+```
+
+The saline-control change of +0.74 log10 CFU/mL agrees with the Results
+statement that counts in untreated cages rose by about 0.7 log10 CFU/mL over
+the 24 h after dosing.
+
+# Effect curves (replicates Figure 5)
+
+```{r fig5, fig.cap = "Replicates Figure 5 of Cao 2015: 24 h change in P. multocida count in tissue-cage fluid versus AUC0-24h/MIC (A) and AUC0-24h/MPC (B). Dashed line marks the 3-log10 reduction; points mark the Table 2 targets."}
+curves <- dplyr::bind_rows(
+  data.frame(panel = "A: AUC0-24h/MIC", index = grid_auc / mic, change = dE_mic) |>
+    dplyr::filter(index <= 200),
+  data.frame(panel = "B: AUC0-24h/MPC", index = grid_auc / mpc, change = dE_mpc) |>
+    dplyr::filter(index <= 40)
+)
+pts <- data.frame(
+  panel = c("A: AUC0-24h/MIC", "B: AUC0-24h/MPC"),
+  index = c(50.65, 12.89), change = -3
+)
+ggplot(curves, aes(index, change)) +
+  geom_line(linewidth = 1, colour = "navy") +
+  geom_hline(yintercept = -3, linetype = "dashed", colour = "grey50") +
+  geom_point(data = pts, colour = "firebrick", size = 2.5) +
+  facet_wrap(~panel, scales = "free_x") +
+  coord_cartesian(ylim = c(-5, 2)) +
+  labs(x = "PK/PD index (h)", y = "Change in log10 CFU/mL over 24 h") +
+  theme_bw()
+```
+
+As in Figure 5, both curves start at about +0.7, fall steeply over the first
+quarter of the plotted range and level off near -3.5 log10 CFU/mL.
+
+# The two fits describe the same data
+
+Because MPC = 4 x MIC for this strain, AUC0-24h/MPC is AUC0-24h/MIC divided by
+4, and the two fits are the same data on rescaled axes. The EC50s agree
+(4.67 x 4 = 18.68 h versus 18.60 h), and on a common exposure axis the two
+packaged models predict nearly the same 24 h change.
+
+```{r same-data}
+diff_models <- dE_mic - dE_mpc
+round(max(abs(diff_models)), 3)
+stopifnot(
+  abs(4.67 * mpc / mic - 18.60) / 18.60 < 0.01,
+  max(abs(diff_models)) < 0.1
+)
+```
+
+# PK/PD breakpoint (Discussion)
+
+The Discussion converts the 3-log10 target into a breakpoint for the
+recommended 2 mg/kg intramuscular dose. It takes the plasma AUC of
+22.24 h*ug/mL reported for that dose in diseased calves by Ismail and
+El-Kattan (2007), assumes equal unbound exposure in plasma and interstitial
+fluid (fu 0.48 and 0.60), and divides the interstitial AUC by the target,
+multiplying by the tissue-cage-fluid fu. The same arithmetic with the target
+solved from the packaged model is shown alongside.
+
+```{r breakpoint}
+auc_isf <- 22.24 * 0.48 / 0.60
+bp <- data.frame(
+  source = c("Published target 50.65 h", "Model target"),
+  target = c(50.65, targets$model[1])
+) |>
+  dplyr::mutate(breakpoint = auc_isf / target * 0.60)
+round(auc_isf, 2)
+bp |>
+  dplyr::mutate(target = round(target, 2), breakpoint = round(breakpoint, 3)) |>
+  dplyr::rename(
+    "Target from" = source, "AUC0-24h/MIC (h)" = target,
+    "MIC breakpoint (ug/mL)" = breakpoint
+  ) |>
+  knitr::kable(caption = "Discussion breakpoint for 2 mg/kg/day intramuscularly.")
+stopifnot(
+  abs(auc_isf - 17.79) < 0.01,
+  abs(bp$breakpoint[1] - 0.21) < 0.005,
+  abs(bp$breakpoint[2] - 0.21) < 0.01
+)
+```
+
+Both give a breakpoint of about 0.21 ug/mL, above the MIC90 of 0.12 ug/mL the
+paper cites for bovine respiratory *P. multocida* in Europe.
+
+# PKNCA
+
+There is no PKNCA section. The packaged models have no pharmacokinetic state:
+the paper reports only a non-compartmental analysis of tissue-cage-fluid
+concentrations, and it tabulates none of the resulting per-cage or per-dose
+AUC, Cmax or half-life values, so there is neither a simulated
+concentration-time profile to analyse nor a published NCA table to compare
+against. The exposure that drives the models is supplied as the
+`AUC_MARBOFLOXACIN` covariate.
+
+# Assumptions and deviations
+
+* **Emax and E0 naming.** The Methods define the paper's Emax as the change in
+  saline-treated cages and its E0 as the maximum antibacterial effect, the
+  printed equation returns Emax at zero exposure, and Table 2 gives
+  Emax = +0.74 and E0 = -3.57. The models map the paper's Emax onto the
+  canonical `e0` and the paper's E0 onto the canonical `emax`. No value is
+  changed.
+* **Emax - E0 row.** Table 2 prints Emax - E0 = 4.28, whereas 0.74 + 3.57 =
+  4.31. The models use the two printed asymptotes. Table 2 lists a single pair
+  of asymptotes for both fits; the 0.03 log10 difference may come from the two
+  fits having slightly different asymptotes, but only one pair is printed.
+* **Hill coefficient of the AUC0-24h/MIC fit.** Table 2 has a single
+  "Slope(N)" row (1.85), placed with the AUC0-24h/MPC rows. The Results give
+  the slopes of the AUC0-24h/MIC and AUC0-24h/MPC fits as 1.92 and 1.85
+  respectively, so 1.92 is used for AUC0-24h/MIC. Either slope reproduces the
+  published 3-log10 target to within about 2%.
+* **"90% of maximum response".** The paper labels its 3-log10 targets as 90%
+  of the maximum response. Both published targets are reproduced only by
+  solving E = -3 on the signed scale (87% of the drop), not by
+  EC50 x 9^(1/N); the models follow the printed equation and the printed
+  targets.
+* **Figure 3 axes.** Figure 3 is captioned as the MIC-based indices, but its
+  x axes run to about 40 for AUC0-24h and 2.5 for Cmax, the ranges of the
+  MPC-based indices in Figure 5B, and panel C prints R^2 = 0.5762, which the
+  Results give for %T>MPC (%T>MIC is 0.3942). The Origin regressions in
+  Figures 3 and 4 print no coefficients and are not packaged; they do not
+  affect the sigmoid Emax fits in Figure 5 and Table 2.
+* **Breakpoint units.** The Discussion states the breakpoint and the cited
+  MIC90 in mg/kg; they are MIC values in ug/mL.
+* **No PK model.** Cao 2015 analysed tissue-cage-fluid concentrations
+  non-compartmentally (WinNonlin 6.2) and reports no structural PK model and
+  no per-dose exposure values, so the exposure is supplied as a covariate, as
+  in the paper's own PK/PD integration. Figure 2, the mean count-time course
+  per dose group, is therefore not replicated: it would need the AUC0-24h
+  reached by each dose, which the paper does not report.
+* **Total drug.** The indices are formed from total marbofloxacin
+  concentrations in tissue-cage fluid against an MIC measured in tissue-cage
+  fluid, as in the paper; no protein-binding correction is applied.
+* **Count at dosing.** `log10_cfu0` is the mean count at the time of dosing,
+  8.12 log10 CFU/mL. The predicted 24 h change does not depend on it.
+* **Time course within 24 h.** The paper models only the change from 0 to
+  24 h. The models spread that change evenly over the 24 h, so intermediate
+  times (3, 6 and 9 h in Figure 2, where most of the kill happened) are not
+  predicted faithfully.
+* **Variability.** No between-animal variance or residual error was
+  estimated, so the models have no random effects and `addSd` is fixed at 0.
+* **Errata.** No erratum or correction to Cao 2015 was found, and the article
+  has no supplementary material (Europe PMC record, checked 2026-12-24).

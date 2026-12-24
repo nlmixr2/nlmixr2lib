@@ -6096,6 +6096,10 @@ navbar:
         href: articles/Weatherley_2009_maraviroc_iv.html
       - text: "Maraviroc rcyp3a4 (Hyland 2008)"
         href: articles/Hyland_2008_maraviroc_invitro.html
+      - text: "Marbofloxacin aucmic (Cao 2015)"
+        href: articles/Cao_2015_marbofloxacin.html
+      - text: "Marbofloxacin aucmpc (Cao 2015)"
+        href: articles/Cao_2015_marbofloxacin.html
       - text: "Marbofloxacin methylGallate rat (Birhanu 2020)"
         href: articles/Birhanu_2020_marbofloxacin.html
       - text: "Marbofloxacin pkpd index (Lei 2017)"
@@ -11927,6 +11931,7 @@ articles:
   - articles/Cao_2013_siltuximab
   - articles/Cao_2013_tefibazumab
   - articles/Cao_2013_visilizumab
+  - articles/Cao_2015_marbofloxacin
   - articles/Cao_2017_dha_artemisinin_stress_model
   - articles/Cao_2022_pemetrexed
   - articles/Cao_2025_busulfan
