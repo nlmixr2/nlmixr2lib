@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cloesmeijer 2026 desmopressin FVIII:C response with F8 missense variants ([doi:10.1016/j.rpth.2026.106823](https://doi.org/10.1016/j.rpth.2026.106823)) -- people with nonsevere haemophilia A (RISE cohort).
+- Add Storgaard 2026 gentamicin ([doi:10.1016/j.ekir.2026.107020](https://doi.org/10.1016/j.ekir.2026.107020)) -- older medical patients with poor appetite, measured GFR on clearance.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
