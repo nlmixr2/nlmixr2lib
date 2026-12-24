@@ -7788,6 +7788,8 @@ navbar:
         href: articles/Chatterjee_2016_pembrolizumab.html
       - text: "Pembrolizumab (ElassaissSchaap 2017)"
         href: articles/ElassaissSchaap_2017_pembrolizumab.html
+      - text: "Pembrolizumab (Higashiyama 2026)"
+        href: articles/Higashiyama_2026_pembrolizumab.html
       - text: "Pembrolizumab (Lindauer 2017)"
         href: articles/Lindauer_2017_pembrolizumab.html
       - text: "Pembrolizumab consolidated (Chatterjee 2017)"
@@ -12712,6 +12714,7 @@ articles:
   - articles/Hibma_2026_elranatamab
   - articles/Hien_2017_cipargamin
   - articles/Hietala_2010_artemether_lumefantrine_malaria
+  - articles/Higashiyama_2026_pembrolizumab
   - articles/HillMcManus_2017_febuxostat_lesinurad
   - articles/HillMcManus_2021_febuxostat_allopurinol
   - articles/Hirai_2016_febuxostat

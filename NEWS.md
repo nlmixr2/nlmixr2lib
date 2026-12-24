@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Higashiyama 2026 pembrolizumab ([doi:10.1136/jitc-2026-015204](https://doi.org/10.1136/jitc-2026-015204)) -- Japanese adults with advanced NSCLC switching from 200 mg Q3W to 400 mg Q6W.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
