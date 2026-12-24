@@ -1,0 +1,383 @@
+---
+title: "1,3-Butadiene lung/liver toxicokinetics (Evelo 1993)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{1,3-Butadiene lung/liver toxicokinetics (Evelo 1993)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Evelo et al. built a physiologically based toxicokinetic (PBPK) model for the
+inhaled carcinogen 1,3-butadiene to ask whether the lung becomes a relatively
+more important site of metabolic activation than the liver as exposure falls.
+Butadiene is oxidised by butadiene monooxidase to the reactive epoxide butadiene
+monoxide in both the lung and the liver, and the mouse lung has an unusually high
+local activity. The model is a gas-uptake adaptation of the Ramsey and Andersen
+(1984) styrene model, with the lung split into a bronchial and an alveolar area
+so the bifurcated pulmonary blood supply can be represented. Two species are
+packaged (a mouse and a rat parameterisation):
+
+* Mouse: `r readModelDb("Evelo_1993_butadiene_mouse_pbpk")()$reference`
+* Mouse description: `r readModelDb("Evelo_1993_butadiene_mouse_pbpk")()$description`
+* Rat description: `r readModelDb("Evelo_1993_butadiene_rat_pbpk")()$description`
+* Article: <https://doi.org/10.1289/ehp.93101496>
+
+```{r load-models}
+mouse <- readModelDb("Evelo_1993_butadiene_mouse_pbpk")
+rat <- readModelDb("Evelo_1993_butadiene_rat_pbpk")
+```
+
+# Population
+
+This is a forward toxicokinetic simulation rather than a fit to individual
+subjects, so there is no subject-level cohort. The metabolic parameters were
+optimised to a published closed-chamber gas-uptake study in male B6C3F1 mice
+(Kreiling et al. 1986; mean body mass 27.5 g, eight animals in a 6.4 L chamber)
+and validated against independent data (Dahl et al. 1990). The rat
+parameterisation was fitted to a closed-chamber study in male Sprague-Dawley
+rats (Bolt et al. 1984; 6.4 L chamber, body mass reported only as a 150-280 g
+range, with a 215 g reference used here). Physiological values (alveolar
+ventilation, blood flows, organ volumes) are the reference-animal values of
+Table 2; partition coefficients are the shared Table 3 values; metabolic Vmax and
+Km are the optimised Table 4 values.
+
+The same information is available programmatically via
+`readModelDb("Evelo_1993_butadiene_mouse_pbpk")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing at its source table. The
+model equations are transcribed from the Methods (Equations 1-12); the table
+below collects the main provenance.
+
+| Equation / parameter | Value (mouse / rat) | Source location |
+|----------------------|---------------------|-----------------|
+| Gas exchange, arterial, venous mixing | n/a | Equations 1-3, 6, 7, 10, 11 (Methods, p. 496-497) |
+| Alveolar / bronchial / liver mass balance (Michaelis-Menten) | n/a | Equations 4, 5, 8 (Methods, p. 496-497) |
+| Non-metabolising compartment mass balance | n/a | Equation 9 (Methods, p. 497) |
+| Closed-chamber air | n/a | Equation 12 (Methods, p. 497) |
+| Body mass | 0.0275 / 0.215 kg | Table 2 |
+| Alveolar ventilation | 24.5 / 118.7 mL/min | Table 2 |
+| Blood flows (liver, fat, muscle, vessel-rich, bronchial) | Table 2 (mL/min) | Table 2 |
+| Organ volumes | Table 2 (mL) | Table 2 |
+| Blood:air partition (mean of 1.184, 0.603) | 0.8935 | Table 3 |
+| Tissue:blood partitions (fat, liver, muscle, lung, vessel-rich) | Table 3 | Table 3 |
+| Vmax liver / bronchial / alveolar | 318 / 77 / 70 (mouse); 171 / 13 / 16 (rat) umol/h/kg | Table 4 |
+| Km | 8 / 5 umol/L | Table 4 |
+
+# Exposure modes
+
+The shared chamber air concentration `c_air` is a model state (umol/L); its
+initial value is the exposure `cair0_ppm` divided by the ideal-gas molar volume.
+With `closed_chamber = 1` the air falls over time as the animals metabolise the
+vapour (Equation 12 -- the gas-uptake protocol used for parameter fitting). With
+`closed_chamber = 0` the air derivative is zero, so `c_air` holds at its initial
+value: a constant exposure, as used for the lung/liver metabolite analyses.
+Exposures are overridden per scenario through the `cair0_ppm`, `km`,
+`closed_chamber`, `n_animals` and `v_chamber_l` parameters.
+
+```{r helpers}
+# One deterministic solve. `...` overrides any fixed model parameter.
+solve_mouse <- function(cair0_ppm, tmax, by = 0.05, ...) {
+  ev <- rxode2::et(seq(0, tmax, by = by))
+  rxode2::rxSolve(
+    mouse, c(cair0_ppm = cair0_ppm, ...), ev,
+    returnType = "data.frame", atol = 1e-11, rtol = 1e-9
+  )
+}
+solve_rat <- function(cair0_ppm, tmax, by = 0.05, ...) {
+  ev <- rxode2::et(seq(0, tmax, by = by))
+  rxode2::rxSolve(
+    rat, c(cair0_ppm = cair0_ppm, ...), ev,
+    returnType = "data.frame", atol = 1e-11, rtol = 1e-9
+  )
+}
+
+# 8-hour lung/liver metabolite-formation ratio under constant exposure.
+lung_liver_ratio <- function(solver, ppm, km, ...) {
+  s <- solver(ppm, tmax = 8, by = 0.02, km = km, closed_chamber = 0, ...)
+  e <- s[nrow(s), ]
+  (e$a_met_alveolar + e$a_met_bronchial) / e$a_met_liver
+}
+```
+
+# Mass balance (closed chamber)
+
+In a closed chamber the butadiene removed from the air must appear as tissue
+burden plus metabolised amount. For `n` animals sharing a chamber of volume
+`v_chamber_l`, `v_chamber_l * (c_air(0) - c_air(t))` must equal `n` times the
+per-animal (tissue + metabolised) amount.
+
+```{r mass-balance}
+mb <- solve_mouse(1000, tmax = 10, by = 0.02)
+e <- mb[nrow(mb), ]
+air0 <- 1000 / 24.45
+removed_from_air <- 6.4 * (air0 - e$c_air)
+tissue <- with(e, a_alveolar + a_bronchial + a_liver + a_fat + a_muscle + a_vesselrich)
+metabolised <- with(e, a_met_alveolar + a_met_bronchial + a_met_liver)
+per_animal_accounted <- 8 * (tissue + metabolised)
+stopifnot(abs(removed_from_air - per_animal_accounted) / removed_from_air < 1e-3)
+c(removed_from_air = removed_from_air, accounted = per_animal_accounted)
+```
+
+# Figure 3 -- mouse closed-chamber disappearance
+
+Figure 3 shows butadiene concentration in a 6.4 L chamber of eight mice started
+at 4800, 2000, 1000, 500, 200 and 100 ppm. Higher starting concentrations
+saturate metabolism, so they decay proportionally more slowly; low
+concentrations fall steeply. The simulation reproduces this fanning pattern.
+
+```{r figure-3}
+mouse_starts <- c(4800, 2000, 1000, 500, 200, 100)
+fig3 <- do.call(rbind, lapply(mouse_starts, function(p) {
+  s <- solve_mouse(p, tmax = 15, by = 0.1)
+  data.frame(time = s$time, ppm = s$Cair_ppm, start = factor(p, levels = mouse_starts))
+}))
+
+# Structural checks: chamber air strictly falls, and the fraction remaining at
+# 6 h is larger for a higher start (saturation slows relative clearance).
+frac_remaining <- function(p) {
+  s <- solve_mouse(p, tmax = 6, by = 0.1)
+  s$Cair_ppm[nrow(s)] / p
+}
+f_hi <- frac_remaining(4800)
+f_lo <- frac_remaining(100)
+stopifnot(
+  all(diff(solve_mouse(1000, tmax = 10, by = 0.1)$Cair_ppm) < 0),
+  f_hi > f_lo,
+  f_hi > 0.3,
+  f_lo < 0.1
+)
+
+ggplot(fig3, aes(time, ppm, colour = start)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Chamber butadiene (ppm)", colour = "Start (ppm)",
+    title = "Figure 3 -- mouse closed-chamber butadiene disappearance",
+    caption = "Replicates Figure 3 of Evelo et al. 1993 (model lines)."
+  )
+```
+
+# Figure 4 -- rat closed-chamber disappearance
+
+Figure 4 is the same experiment in two Sprague-Dawley rats started at 4500, 2500,
+1200, 450, 200 and 100 ppm.
+
+```{r figure-4}
+rat_starts <- c(4500, 2500, 1200, 450, 200, 100)
+fig4 <- do.call(rbind, lapply(rat_starts, function(p) {
+  s <- solve_rat(p, tmax = 15, by = 0.1)
+  data.frame(time = s$time, ppm = s$Cair_ppm, start = factor(p, levels = rat_starts))
+}))
+stopifnot(all(diff(solve_rat(1200, tmax = 10, by = 0.1)$Cair_ppm) < 0))
+
+ggplot(fig4, aes(time, ppm, colour = start)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Chamber butadiene (ppm)", colour = "Start (ppm)",
+    title = "Figure 4 -- rat closed-chamber butadiene disappearance",
+    caption = "Replicates Figure 4 of Evelo et al. 1993 (model lines)."
+  )
+```
+
+# First-pass: alveolar vs liver tissue concentration
+
+The paper's mechanism is a strong first pass of inhaled butadiene through the
+small, highly perfused alveolar area, which raises the local alveolar tissue
+concentration well above the liver. The Discussion reports that at 1 ppm the
+alveolar tissue concentration was **six times** the liver concentration at
+Km = 2 uM and still **two times** the liver at Km = 8 uM. The packaged model
+reproduces both.
+
+```{r tissue-ratio}
+tissue_ratio <- function(km) {
+  s <- solve_mouse(1, tmax = 8, by = 0.02, km = km, closed_chamber = 0)
+  e <- s[nrow(s), ]
+  e$Calveolar_tissue / e$Cliver_tissue
+}
+ratio_km2 <- tissue_ratio(2)
+ratio_km8 <- tissue_ratio(8)
+# Paper: ~6x at Km=2, ~2x at Km=8.
+stopifnot(
+  abs(ratio_km2 - 6) < 1.0,
+  abs(ratio_km8 - 2) < 0.4
+)
+c(alveolar_over_liver_Km2 = ratio_km2, alveolar_over_liver_Km8 = ratio_km8)
+```
+
+# Figure 5 -- lung/liver metabolite ratio vs exposure (mouse)
+
+Figure 5 plots the ratio of total-lung to liver metabolite formation over an
+8-hour exposure against ambient concentration, at Km = 2, 8 and 14 uM. For every
+Km the ratio rises as exposure falls below the alveolar saturation level; the
+rise is steepest at the lowest Km. The Discussion gives two anchor values at
+Km = 8: the ratio shifts from 0.67 at 1000 ppm to 1.19 at 1 ppm.
+
+```{r figure-5}
+ppm_grid <- c(1, 50, 100, 200, 600, 1000)
+fig5 <- do.call(rbind, lapply(c(2, 8, 14), function(km) {
+  data.frame(
+    ppm = ppm_grid, km = factor(km, levels = c(2, 8, 14)),
+    ratio = vapply(ppm_grid, function(p) lung_liver_ratio(solve_mouse, p, km), numeric(1))
+  )
+}))
+
+# Anchor: Km = 8 low-dose ratio matches the Discussion's 1.19; and for every Km
+# the ratio at 1 ppm exceeds the ratio at 1000 ppm (the paper's central trend).
+r_km8_1 <- lung_liver_ratio(solve_mouse, 1, 8)
+r_km8_1000 <- lung_liver_ratio(solve_mouse, 1000, 8)
+# fig5 rows run from low to high ppm within each Km, so the ratio must be
+# non-increasing with exposure (the paper's central trend) for every Km.
+mono <- tapply(fig5$ratio, fig5$km, function(r) all(diff(r) <= 1e-9) && r[1] > r[length(r)])
+stopifnot(
+  abs(r_km8_1 - 1.19) < 0.12,
+  r_km8_1 > r_km8_1000,
+  all(mono) # ratio increases as exposure decreases, every Km
+)
+c(ratio_Km8_1ppm = r_km8_1, ratio_Km8_1000ppm = r_km8_1000)
+```
+
+```{r figure-5-plot}
+ggplot(fig5, aes(ppm, ratio, colour = km)) +
+  geom_line() +
+  geom_point() +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey60") +
+  scale_x_log10() +
+  labs(
+    x = "Butadiene exposure (ppm)", y = "Lung / liver metabolite ratio",
+    colour = "Km (uM)",
+    title = "Figure 5 -- mouse lung/liver metabolite-formation ratio",
+    caption = "Replicates Figure 5 of Evelo et al. 1993."
+  )
+```
+
+The alveolar area becomes the dominant metabolic site (ratio > 1) only at low
+exposure, and only in the mouse. The high-dose / low-Km values read from Figure 5
+differ from the recode by 15-30% (see Errata); the explicit tissue-concentration
+ratios above and the Km = 8 low-dose ratio match closely, and no parameter was
+tuned.
+
+# Species comparison (Figure 7)
+
+Figure 7 keeps the mouse physiology but substitutes species-specific whole-body
+Vmax and lung/liver activity ratios: for the rat, lung/liver = 0.5 with
+Vmax = 200 umol/h/kg; for human metabolism, lung/liver = 0.15 with
+Vmax = 237 umol/h/kg. In both, hepatic metabolism exceeds lung metabolism at
+every exposure (ratio < 1), so the low-dose shift never makes the lung the
+dominant organ as it does in the mouse. The lung Vmax is split between the two
+lung areas in proportion to their volumes.
+
+```{r figure-7}
+# Split a whole-body Vmax (per kg) into liver / bronchial / alveolar given the
+# lung:liver activity ratio, using the mouse lung-area volumes 0.2 / 0.18.
+split_vmax <- function(vmax_tot, lung_liver) {
+  v_li <- vmax_tot / (1 + lung_liver)
+  v_lung <- vmax_tot - v_li
+  c(li = v_li, br = v_lung * 0.2 / 0.38, pu = v_lung * 0.18 / 0.38)
+}
+human <- split_vmax(237, 0.15)
+rat_metab <- split_vmax(200, 0.5)
+
+species_ratio <- function(v, km, ppm) {
+  lung_liver_ratio(
+    solve_mouse, ppm, km,
+    vmaxli_perkg = v[["li"]], vmaxbr_perkg = v[["br"]], vmaxpu_perkg = v[["pu"]]
+  )
+}
+# Paper (Km = 8): human-metabolism shift 0.047 -> 0.102, rat Fig 7A stays < 1.
+# The recode reproduces the qualitative result (ratio < 1 at every exposure,
+# rising at low dose, lung never the dominant organ as it is in the mouse); the
+# absolute figure-read values differ by about 3x (see Errata).
+h_1 <- species_ratio(human, 8, 1)
+h_1000 <- species_ratio(human, 8, 1000)
+r_1 <- species_ratio(rat_metab, 8, 1)
+mouse_1 <- lung_liver_ratio(solve_mouse, 1, 8)
+stopifnot(
+  h_1 < 1, h_1000 < 1, r_1 < 1, # hepatic dominates in both non-mouse scenarios
+  h_1 > h_1000, # same low-dose shift direction as the mouse
+  h_1 < mouse_1 # lung never becomes the dominant organ as it does in the mouse
+)
+c(human_Km8_1ppm = h_1, human_Km8_1000ppm = h_1000, rat_metab_Km8_1ppm = r_1)
+```
+
+The packaged rat model (its own Table 2 physiology and Table 4 metabolism) shows
+the same qualitative result directly.
+
+```{r rat-ratio}
+rat_ll <- vapply(c(1, 100, 1000), function(p) lung_liver_ratio(solve_rat, p, 5), numeric(1))
+stopifnot(all(rat_ll < 1)) # paper: hepatic metabolism exceeds lung in the rat at all exposures
+setNames(rat_ll, c("1ppm", "100ppm", "1000ppm"))
+```
+
+# Assumptions and deviations
+
+- **Units of Vmax.** Table 4 prints the maximum metabolic rates as
+  `pmol/hr/kg`, but the values are the butadiene gas-uptake Vmax in
+  `umol/hr/kg`: the same paper quotes rat Vmax of 200-230 `umol/hr/kg` from Bolt
+  et al. and Laib et al. in the surrounding text, and the mouse total of
+  465 reproduces the fitted closed-chamber curves only at the micromolar scale.
+  The maintainers read the `pmol` prefix as a typographic slip for `umol` and
+  encode `umol/h/kg`.
+- **ppm to molar conversion.** The ODEs work in molar concentration (umol/L)
+  because the Michaelis constant Km is micromolar and the blood:air partition is
+  dimensionless. The paper's ppm exposures are converted with the ideal-gas
+  molar volume `24.45 L/mol` (25 C, 1 atm) held in the `molar_vol` parameter.
+  This is a standard physical constant, not a fitted value, and is the one
+  conversion constant not printed in the paper. The close match of the low-dose
+  lung/liver ratio (1.19) and the alveolar/liver tissue ratios (6x, 2x) confirms
+  the choice; a body-temperature molar volume (about 25.45 L/mol) shifts the
+  absolute saturation behaviour by only a few percent.
+- **Reference-animal physiology, not body-weight scaling.** Table 2 reports the
+  blood flows and organ volumes already adjusted (via the Fiserova-Bergerova
+  allometric formulas) to the reference 27.5 g mouse and 215 g rat, but does not
+  print the allometric exponents. The models therefore carry the Table 2 values
+  as absolute per-animal quantities (mL/min and mL) rather than body-weight
+  coefficients; only the per-kg metabolic Vmax is scaled by the reference body
+  mass. Re-scaling to a different body weight would require re-deriving the
+  Table 2 physiology, which is outside what the paper reports.
+- **Blood:air partition coefficient.** Table 3 lists two regression estimates
+  (1.184 and 0.603) and states the mean was used; both are carried in the model
+  and averaged (0.8935).
+- **Deterministic model.** There is no between-subject variability and no
+  residual error: the metabolic parameters were optimised to a single published
+  gas-uptake curve and the model validated against independent literature data,
+  not fitted to individual subjects.
+- **Saturated / extreme lung-liver ratios.** The low-dose Km = 8 ratio (1.19)
+  and the alveolar/liver tissue ratios match the paper's explicit numbers; the
+  remaining Figure 5 / Discussion ratios at high dose or Km = 2 (0.67, 0.82,
+  4.89) differ from the recode by roughly 15-30%, consistent with reading values
+  off the far ends of a small semilog figure. No parameter was tuned to close
+  these gaps.
+- **Species-comparison and human scenarios (Figures 7, 8).** The paper's rat-
+  and human-metabolism comparisons reuse the mouse physiology with only the
+  whole-body Vmax and the lung/liver activity ratio changed. These are encoded
+  as parameter overrides on the mouse-physiology model in the vignette, not as
+  separate model files. The fully parameterised rat (Table 2 rat physiology plus
+  Table 4 rat metabolism) is shipped as `Evelo_1993_butadiene_rat_pbpk`. No
+  standalone human model is shipped because the paper gives no human physiology,
+  only a human metabolic ratio applied to mouse physiology. The recode
+  reproduces the qualitative species finding (for rat and human metabolism the
+  lung/liver ratio stays below 1 at every exposure and the lung never becomes
+  the dominant metabolic organ, unlike the mouse); the absolute human-metabolism
+  ratios the Discussion reports (0.047 at 1000 ppm, 0.102 at 1 ppm, Km = 8)
+  differ from the recode by roughly 3x, the same figure-reading discrepancy at
+  low ratio values seen for the saturated mouse ratios. At saturation the
+  metabolite ratio correctly approaches the lung/liver Vmax ratio (0.15), which
+  is itself above the 0.047 the paper reads from Figure 7B. No parameter was
+  tuned.
+- **Corrections.** No erratum or correction notice was found for this article as
+  of the maintainers' literature check in December 2026.

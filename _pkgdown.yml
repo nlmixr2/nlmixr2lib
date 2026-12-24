@@ -1502,6 +1502,10 @@ navbar:
         href: articles/Huang_2026_busulfan.html
       - text: "Busulfan nrm bu3 (Huang 2026)"
         href: articles/Huang_2026_busulfan.html
+      - text: "Butadiene mouse pbpk (Evelo 1993)"
+        href: articles/Evelo_1993_butadiene.html
+      - text: "Butadiene rat pbpk (Evelo 1993)"
+        href: articles/Evelo_1993_butadiene.html
       - text: "Butanediol rat (Fung 2008)"
         href: articles/Fung_2008_butanediol_rat.html
       - text: "C3G (Jeon 2012)"
@@ -12346,6 +12350,7 @@ articles:
   - articles/EudyByrne_2021_buprenorphine
   - articles/Eugene_2016a_metoprolol
   - articles/Eugene_2016b_metoprolol_gender_dose_equivalence
+  - articles/Evelo_1993_butadiene
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
