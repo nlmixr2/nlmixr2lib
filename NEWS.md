@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van Os 2024 ceftaroline and lefamulin target-site PK/PD against MRSA ([doi:10.1016/j.ijantimicag.2024.107148](https://doi.org/10.1016/j.ijantimicag.2024.107148)) -- healthy-adult microdialysis pharmacokinetics coupled to an in vitro time-kill pharmacodynamic model.
+- Add van Os 2024 lefamulin target-site PK, lefamulin and ceftaroline in vitro MRSA time-kill PD, and the coupled lefamulin PK/PD ([doi:10.1016/j.ijantimicag.2024.107148](https://doi.org/10.1016/j.ijantimicag.2024.107148)) -- healthy-adult microdialysis pharmacokinetics and in vitro pharmacodynamics against methicillin-resistant Staphylococcus aureus.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

@@ -1,4 +1,4 @@
-vanOs_2024_lefamulin <- function() {
+vanOs_2024_lefamulin_pkpd <- function() {
   description <- paste0(
     "Semi-mechanistic target-site pharmacokinetic/pharmacodynamic model of lefamulin against ",
     "methicillin-resistant Staphylococcus aureus (MRSA). A three-compartment plasma population ",
@@ -11,8 +11,11 @@ vanOs_2024_lefamulin <- function() {
     "function). Three independent bacterial populations grow logistically towards a shared maximum ",
     "density and are killed by the unbound lefamulin concentration in plasma, subcutaneous ISF and ",
     "muscle ISF respectively, so that one solve reproduces the paper's plasma- versus soft-tissue-driven ",
-    "bacterial response. Companion model for the second antibiotic of the same paper: ",
-    "vanOs_2024_ceftaroline."
+    "bacterial response. Companion models from the same paper: the clinical lefamulin pharmacokinetics ",
+    "alone (vanOs_2024_lefamulin_pk) and the in vitro time-kill pharmacodynamic models for lefamulin and ",
+    "ceftaroline (vanOs_2024_lefamulin_pd, vanOs_2024_ceftaroline_pd). The ceftaroline clinical ",
+    "coupled counterpart is not packaged: its target-site pharmacokinetics are adopted from Helfer et ",
+    "al. 2022 (doi:10.1128/aac.00741-22), which is not yet on disk."
   )
   reference <- paste0(
     "van Os W, Pham AD, Eberl S, Minichmayr IK, van Hasselt JGC, Zeitlinger M. Integrative model-based ",
@@ -168,7 +171,7 @@ vanOs_2024_lefamulin <- function() {
 
     # ---- In vitro pharmacodynamic model (Table 3, Lefamulin) ---------------
     # Shared bacteria-related parameters (estimated jointly for both drugs of
-    # the paper); the same values appear in vanOs_2024_ceftaroline.
+    # the paper); the same values appear in the in vitro PD model files.
     kg        <- 1.01; label("Bacterial growth rate constant kg (1/h)")        # Table 3: kg 1.01, %RSE 2.9
     log10bmax <- 8.57; label("Maximum bacterial density Bmax (log10 CFU/mL)")  # Table 3: Bmax 8.57, %RSE 0.4
 
@@ -199,9 +202,9 @@ vanOs_2024_lefamulin <- function() {
     # One additive error on the log10 bacterial count was estimated in vitro
     # (RUVadd 0.389); it is applied to each site output, so the three
     # parameters below carry the same single Table 3 value.
-    addSd_CFU_plasma <- 0.389; label("Additive residual SD on the log10 plasma-driven count (log10 CFU/mL)")   # Table 3 (Lefamulin): RUVadd 0.389, %RSE 2.3
-    addSd_CFU_subcutis <- 0.389; label("Additive residual SD on the log10 subcutis-driven count (log10 CFU/mL)") # Table 3 (Lefamulin): RUVadd 0.389
-    addSd_CFU_muscle <- 0.389; label("Additive residual SD on the log10 muscle-driven count (log10 CFU/mL)")   # Table 3 (Lefamulin): RUVadd 0.389
+    addSd_log_cfu_plasma <- 0.389; label("Additive residual SD on the log10 plasma-driven count (log10 CFU/mL)")   # Table 3 (Lefamulin): RUVadd 0.389, %RSE 2.3
+    addSd_log_cfu_subcutis <- 0.389; label("Additive residual SD on the log10 subcutis-driven count (log10 CFU/mL)") # Table 3 (Lefamulin): RUVadd 0.389
+    addSd_log_cfu_muscle <- 0.389; label("Additive residual SD on the log10 muscle-driven count (log10 CFU/mL)")   # Table 3 (Lefamulin): RUVadd 0.389
   })
 
   model({
@@ -258,12 +261,12 @@ vanOs_2024_lefamulin <- function() {
     bact_muscle(0)   <- 10^log10cfu0
 
     # ---- Observations (log10 CFU/mL) ---------------------------------------
-    CFU_plasma   <- log10(max(bact_plasma, eps))
-    CFU_subcutis <- log10(max(bact_subcutis, eps))
-    CFU_muscle   <- log10(max(bact_muscle, eps))
+    log_cfu_plasma   <- log10(max(bact_plasma, eps))
+    log_cfu_subcutis <- log10(max(bact_subcutis, eps))
+    log_cfu_muscle   <- log10(max(bact_muscle, eps))
 
-    CFU_plasma   ~ add(addSd_CFU_plasma)
-    CFU_subcutis ~ add(addSd_CFU_subcutis)
-    CFU_muscle   ~ add(addSd_CFU_muscle)
+    log_cfu_plasma   ~ add(addSd_log_cfu_plasma)
+    log_cfu_subcutis ~ add(addSd_log_cfu_subcutis)
+    log_cfu_muscle   ~ add(addSd_log_cfu_muscle)
   })
 }
