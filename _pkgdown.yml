@@ -10718,10 +10718,16 @@ navbar:
         href: articles/Yarur_2025_ustekinumab.html
       - text: "Ustekinumab clinbiorem time (Yarur 2025)"
         href: articles/Yarur_2025_ustekinumab.html
+      - text: "Ustekinumab dmb3115 (Konishi 2026)"
+        href: articles/Konishi_2026_ustekinumab.html
       - text: "Ustekinumab ehi50 cl (Yarur 2025)"
         href: articles/Yarur_2025_ustekinumab.html
       - text: "Ustekinumab ehi50 ctrough (Yarur 2025)"
         href: articles/Yarur_2025_ustekinumab.html
+      - text: "Ustekinumab pasi75 w12 (Konishi 2026)"
+        href: articles/Konishi_2026_ustekinumab.html
+      - text: "Ustekinumab pasicfb w12 (Konishi 2026)"
+        href: articles/Konishi_2026_ustekinumab.html
       - text: "Utreloxastat (Hu 2026)"
         href: articles/Hu_2026_utreloxastat.html
       - text: "V937 (ParraGuillen 2025)"
@@ -13119,6 +13125,7 @@ articles:
   - articles/Kong_2025_piperacillin_tazobactam
   - articles/Kong_2025_sudapyridine
   - articles/Kong_2025b_piperacillin_tazobactam
+  - articles/Konishi_2026_ustekinumab
   - articles/Konofal_2014_mazindol
   - articles/Koo_2012_propofol
   - articles/Koolen_2010_docetaxel
