@@ -4814,6 +4814,8 @@ navbar:
         href: articles/Gaurav_2026_favezelimab.html
       - text: "Favezelimab orr (Gaurav 2026)"
         href: articles/Gaurav_2026_favezelimab.html
+      - text: "Favipiravir (Erameh 2026)"
+        href: articles/Erameh_2026_lassa_fever.html
       - text: "Favipiravir (Irie 2021)"
         href: articles/Irie_2021_favipiravir.html
       - text: "Favipiravir (Pertinez 2021)"
@@ -10456,10 +10458,8 @@ navbar:
         href: articles/Dodds_2005_rfxiii_cyno.html
       - text: "Rg7652 (Budha 2015)"
         href: articles/Budha_2015_rg7652.html
-      - text: "Rhngf fulleye (Mattioli 2025)"
-        href: articles/Mattioli_2025_rhngf.html
-      - text: "Rhngf vitreoretinal (Mattioli 2025)"
-        href: articles/Mattioli_2025_rhngf.html
+      - text: "Ribavirin (Erameh 2026)"
+        href: articles/Erameh_2026_lassa_fever.html
       - text: "Ribavirin (Mensing 2017)"
         href: articles/Mensing_2017_3D_HCV_regimen.html
       - text: "Ribavirin (Mulder 2025)"
@@ -14902,7 +14902,7 @@ articles:
   - articles/Eloy_2020_levofloxacin
   - articles/Else_2024_tenofovir_dolutegravir
   - articles/Emoto_2016_sirolimus
-  - articles/Engel_2026_cabotegravir_medroxyprogesterone_mouse
+  - articles/Erameh_2026_lassa_fever
   - articles/Eser_2021_infliximab
   - articles/Esmaeili_2025_molnupiravir_covid19
   - articles/EudyByrne_2021_buprenorphine

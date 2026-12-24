@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Fukamatsu 2026 warfarin and diphacinone anticoagulant PK/PD QSP ([doi:10.1292/jvms.26-0177](https://doi.org/10.1292/jvms.26-0177)) -- Sprague-Dawley, FGAR-sensitive and FGAR-resistant black rats and the Egyptian rousette bat.
+- Add Erameh 2026 favipiravir and ribavirin PK and Lassa virus RT-PCR Ct kinetics ([doi:10.1038/s41591-026-04402-w](https://doi.org/10.1038/s41591-026-04402-w)) -- Nigerian adults hospitalised with Lassa fever.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
