@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Weber 2025 meropenem ([doi:10.1007/s15010-025-02504-0](https://doi.org/10.1007/s15010-025-02504-0)) -- critically ill adults receiving slow extended daily dialysis (SLEDD).
+- Add Niino 2025 metoprolol and dipyridamole intravenous disposition sub-models from a BE Checker PBBM ([doi:10.3390/pharmaceutics17091222](https://doi.org/10.3390/pharmaceutics17091222)) -- healthy adults.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
