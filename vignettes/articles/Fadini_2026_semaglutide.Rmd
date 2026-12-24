@@ -1,0 +1,400 @@
+---
+title: "Oral semaglutide exposure-response in type 2 diabetes (Fadini 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Oral semaglutide exposure-response in type 2 diabetes (Fadini 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Fadini 2026 followed 256 real-world adults with type 2 diabetes who started oral
+semaglutide (3, 7 or 14 mg once daily) at a single Italian clinic, and related an
+*estimated* semaglutide exposure to three outcomes. Each outcome has its own
+exposure-response curve, so the package carries three model files that share
+this vignette:
+
+| Model | Output | Structure | Source |
+|---|---|---|---|
+| `Fadini_2026_semaglutide_hba1c` | `hba1ccfb`, change from baseline in HbA1c (percentage points) | Emax in eCavg, no baseline term | Results, Figure 2A (red) |
+| `Fadini_2026_semaglutide_weight` | `bwpctcfb`, percent change from baseline in body weight | Emax in eCavg, no baseline term | Results, Figure 2A (blue) |
+| `Fadini_2026_semaglutide_gi_ae` | `prob_gi_ae`, probability of a GI side effect at a visit | logistic in eCavg, bottom 0 and top 1 | Methods, Results, Figure 2D |
+
+* Citation: `r rxode2::rxode(readModelDb("Fadini_2026_semaglutide_hba1c"))$reference`
+* Article: <https://doi.org/10.1111/dom.70840>
+
+## The exposure is estimated, not measured
+
+Fadini 2026 never measured semaglutide. At every visit it computed an estimated
+average steady-state concentration, eCavg (nmol/L), from the prescribed dose and
+four covariates, with a formula derived from the Overgaard 2021 population PK
+model (Methods, "Definition of Exposure"):
+
+$$
+eC_{avg} = 1.2233 \cdot \text{dose (mg)} \cdot 0.814^{\text{male}} \cdot 1.1^{\text{Asian}}
+\cdot 1.13^{\text{upper GI disorder}} \cdot \left(\frac{\text{weight}}{85}\right)^{-0.636}
+$$
+
+The three models take eCavg as the covariate `CAV` (nmol/L) and contain no PK.
+The formula is reproduced below, in nlmixr2lib covariate names (`SEXF`,
+`RACE_ASIAN`, `WT`), so a user can go from dose and demographics to the
+outcomes. The Overgaard 2021 PK model itself is not part of these files.
+
+```{r ecavg-helper}
+# Fadini 2026 Methods 'Definition of Exposure'. Male sex is 1 - SEXF.
+fadini_ecavg <- function(dose_mg, WT, SEXF, RACE_ASIAN, upper_gi = 0) {
+  1.2233 * dose_mg * 0.814^(1 - SEXF) * 1.1^RACE_ASIAN * 1.13^upper_gi *
+    (WT / 85)^-0.636
+}
+
+mod_hba1c <- rxode2::rxode(readModelDb("Fadini_2026_semaglutide_hba1c"))
+mod_weight <- rxode2::rxode(readModelDb("Fadini_2026_semaglutide_weight"))
+mod_gi <- rxode2::rxode(readModelDb("Fadini_2026_semaglutide_gi_ae"))
+
+# The models are algebraic in CAV: one observation record per exposure value
+# is the whole event table. They carry no between-subject variability, so
+# rxSolve's 'multi-subject simulation without omega' note is expected and
+# muffled here (only that note).
+solve_cav <- function(ui, cav) {
+  d <- data.frame(id = seq_along(cav), time = 0, evid = 0, CAV = cav)
+  withCallingHandlers(
+    rxode2::rxSolve(ui, d, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+```
+
+# Population
+
+`r mod_hba1c$population$n_subjects` GLP-1 receptor agonist-naive adults with type 2
+diabetes starting oral semaglutide at the diabetes outpatient clinic of the
+University Hospital of Padua (Fadini 2026 Table 1): 31.6% female, mean age 65.6
+years (SD 11.7), mean weight 84.6 kg (SD 16.8), BMI 29.3 kg/m^2, baseline HbA1c
+8.0% (SD 1.3), diabetes duration 12.6 years, 6.3% Asian. Most received metformin
+(85.9%); 37.9% an SGLT2 inhibitor and 14.8% insulin. Over a median of 19 months
+(IQR 12-31) 18.8% discontinued; at the end of the on-drug period 51.2% were on
+14 mg, 46.1% on 7 mg and 2.7% on 3 mg. HbA1c fell by 0.7% and weight by up to
+7.3%, and 41.8% reported a GI side effect at least once.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| eCavg formula | `1.2233 * dose * 0.814^male * 1.1^Asian * 1.13^upperGI * (WT/85)^-0.636` | Methods, "Definition of Exposure" (from Overgaard 2021) |
+| HbA1c model form | `emax * CAV / (ec50 + CAV)`, no E0 | Methods, "Statistical Analyses"; Figure 2A red curve starts at 0 |
+| HbA1c `emax` | -0.8 percentage points (95% CI -0.5 to -1.5) | Results, "Exposure and Glycaemic Improvement" |
+| HbA1c `lec50` | log(3.4 nmol/L) (upper 95% CI 15.8) | Results, "Exposure and Glycaemic Improvement" |
+| Weight model form | `emax * CAV / (ec50 + CAV)`, no E0 | Methods, "Statistical Analyses"; Figure 2A blue curve starts at 0 |
+| Weight `emax` | -12.9% (no CI printed) | Results, "Exposure and Weight Loss" |
+| Weight `lec50` | log(23.5 nmol/L) (no CI printed) | Results, "Exposure and Weight Loss" |
+| GI model form | logistic, bottom 0 and top 1: `expit(slope * (CAV - ec50))` | Methods, "Statistical Analyses"; Figure 2D |
+| GI `lec50` | log(36.4 nmol/L) | Results, "Exposure and Occurrence of GI Side Effects" |
+| GI `lslope` | log(0.0487 per nmol/L) | Not printed; read by the maintainers from the Figure 2D curve (see below) |
+| `addSd` (all three) | `fixed(0)` | No residual error reported |
+
+# Gate 1: the printed parameters reproduce Figure 2A
+
+The two Emax curves of Figure 2A were traced by the maintainers from the
+published figure (pixel centre of each coloured curve, converted with the axis
+ticks). The models at the printed parameter values should sit on those traces to
+within the precision of the image, about 0.01 percentage points of HbA1c and 0.07%
+of body weight per pixel.
+
+```{r gate-fig2a}
+fig2a <- data.frame(
+  CAV = c(2, 5, 10, 15, 20, 23),
+  hba1c_fig = c(-0.301, -0.479, -0.599, -0.652, -0.684, -0.695),
+  weight_fig = c(-1.043, -2.246, -3.877, -5.047, -5.936, -6.412)
+)
+fig2a$hba1c_model <- solve_cav(mod_hba1c, fig2a$CAV)$hba1ccfb
+fig2a$weight_model <- solve_cav(mod_weight, fig2a$CAV)$bwpctcfb
+
+fig2a |>
+  dplyr::rename(
+    "eCavg (nmol/L)" = CAV,
+    "dHbA1c, Figure 2A" = hba1c_fig,
+    "dHbA1c, model" = hba1c_model,
+    "dWeight %, Figure 2A" = weight_fig,
+    "dWeight %, model" = weight_model
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  # Same point estimates on both sides; the only difference is image
+  # resolution, so a tight bound is correct. A mistyped Emax or EC50 (e.g.
+  # 34 for 3.4) misses by an order of magnitude more.
+  max(abs(fig2a$hba1c_model - fig2a$hba1c_fig)) < 0.02,
+  max(abs(fig2a$weight_model - fig2a$weight_fig)) < 0.1,
+  # The half-maximal points are exact by construction.
+  isTRUE(all.equal(solve_cav(mod_hba1c, 3.4)$hba1ccfb, -0.4)),
+  isTRUE(all.equal(solve_cav(mod_weight, 23.5)$bwpctcfb, -12.9 / 2))
+)
+```
+
+```{r fig2a, fig.cap = "Replicates Figure 2A of Fadini 2026: modelled change in HbA1c (red, right axis) and percent body weight (blue, left axis) against eCavg. Points are the maintainers' trace of the published curves."}
+grid <- seq(0, 24, by = 0.25)
+curves <- data.frame(
+  CAV = grid,
+  hba1c = solve_cav(mod_hba1c, grid)$hba1ccfb,
+  weight = solve_cav(mod_weight, grid)$bwpctcfb
+)
+ggplot(curves, aes(CAV)) +
+  geom_line(aes(y = weight), colour = "steelblue", linewidth = 1) +
+  geom_line(aes(y = hba1c * 10), colour = "firebrick", linewidth = 1) +
+  geom_point(data = fig2a, aes(y = weight_fig), colour = "steelblue") +
+  geom_point(data = fig2a, aes(y = hba1c_fig * 10), colour = "firebrick") +
+  scale_y_continuous(
+    "Weight change (%)",
+    limits = c(-10, 0),
+    sec.axis = sec_axis(~ . / 10, name = "Change in HbA1c (%)")
+  ) +
+  labs(x = "Semaglutide eCavg (nmol/L)") +
+  theme_bw()
+```
+
+The weight curve is far from its plateau over the observed exposure range: at
+the highest eCavg in the cohort (about 24 nmol/L) it reaches about half of its
+Emax, while the HbA1c curve is at 88% of its Emax. That is the right shift
+Fadini 2026 reports, and the reason it says the weight Emax and EC50 should be
+read with caution.
+
+# Gate 2: the GI curve and its digitised slope
+
+Fadini 2026 fitted a four-parameter logistic curve with bottom and top
+constrained to 0 and 1 to the visit-level GI side-effect data, and printed only
+its EC50 (36.4 nmol/L). Figure 2D shows a curve that starts at about 0.145 at
+zero exposure, which rules out the Hill form
+`eCavg^h / (EC50^h + eCavg^h)` (that passes through 0). The logistic in eCavg
+itself, `1 / (1 + exp(-slope * (eCavg - EC50)))` (GraphPad's "log(agonist) vs.
+response" equation applied to untransformed X), does not. The maintainers traced
+the Figure 2D curve and fitted it by least squares:
+
+* with EC50 fixed at the printed 36.4 nmol/L, slope = 0.0487 per nmol/L
+  (residual SD 0.0005, under one pixel);
+* with both free, slope = 0.0488 and EC50 = 36.3 nmol/L.
+
+So the free fit recovers the printed EC50, which confirms the functional form,
+and the slope is determined to three significant figures. Using the
+printed EC50 with the fixed-EC50 slope, the model reproduces the traced curve:
+
+```{r gate-gi}
+fig2d <- data.frame(
+  CAV = c(0.4, 5, 10, 15, 20, 23.4),
+  p_fig = c(0.147, 0.178, 0.217, 0.261, 0.310, 0.347)
+)
+fig2d$p_model <- solve_cav(mod_gi, fig2d$CAV)$prob_gi_ae
+
+fig2d |>
+  dplyr::rename(
+    "eCavg (nmol/L)" = CAV,
+    "P(GI side effect), Figure 2D" = p_fig,
+    "P(GI side effect), model" = p_model
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  max(abs(fig2d$p_model - fig2d$p_fig)) < 0.005,
+  # Exactly one half at the printed EC50.
+  isTRUE(all.equal(solve_cav(mod_gi, 36.4)$prob_gi_ae, 0.5))
+)
+```
+
+```{r fig2d, fig.cap = "Replicates Figure 2D of Fadini 2026: modelled proportion of patients with a GI side effect against eCavg. Points are the maintainers' trace of the published curve; the dashed part extends past the observed exposure range to the printed EC50."}
+gi <- data.frame(CAV = seq(0, 40, by = 0.25))
+gi$p <- solve_cav(mod_gi, gi$CAV)$prob_gi_ae
+ggplot(gi, aes(CAV, p)) +
+  geom_line(data = subset(gi, CAV <= 24), linewidth = 1) +
+  geom_line(data = subset(gi, CAV >= 24), linetype = "dashed") +
+  geom_point(data = fig2d, aes(y = p_fig), colour = "darkorange") +
+  geom_vline(xintercept = 36.4, linetype = "dotted") +
+  labs(x = "Semaglutide eCavg (nmol/L)", y = "Proportion with GI side effects") +
+  theme_bw()
+```
+
+# Gate 3: the eCavg formula reproduces Figure 1B
+
+Figure 1B plots eCavg by prescribed dose with the mean and SD drawn as bars. The
+maintainers read them as 3.4 (SD 0.5), 8.0 (SD 1.6) and 15.9 (SD 3.0) nmol/L at
+3, 7 and 14 mg. A virtual cohort with the Table 1 demographics, run through the
+formula above, should match the means. The cohort is drawn with base R's random
+number generator so that it is identical on every machine.
+
+```{r cohort}
+set.seed(20261224)
+n_per_dose <- 200
+draw_weight <- function(n, mean = 84.6, sd = 16.8, lo = 45, hi = 160) {
+  # Reject and redraw outside a plausible adult range; clamping would pile
+  # subjects on the limits and skew the exposure distribution.
+  w <- rnorm(n, mean, sd)
+  bad <- w < lo | w > hi
+  while (any(bad)) {
+    w[bad] <- rnorm(sum(bad), mean, sd)
+    bad <- w < lo | w > hi
+  }
+  w
+}
+cohort <- data.frame(
+  id = seq_len(n_per_dose),
+  WT = draw_weight(n_per_dose),
+  SEXF = rbinom(n_per_dose, 1, 0.316),
+  RACE_ASIAN = rbinom(n_per_dose, 1, 0.063)
+)
+# The same patients at each of the three doses.
+cohort_dose <- tidyr::crossing(cohort, dose_mg = c(3, 7, 14)) |>
+  dplyr::mutate(CAV = fadini_ecavg(dose_mg, WT, SEXF, RACE_ASIAN))
+
+fig1b <- data.frame(
+  dose_mg = c(3, 7, 14),
+  mean_fig = c(3.4, 8.0, 15.9),
+  sd_fig = c(0.5, 1.6, 3.0)
+)
+by_dose <- cohort_dose |>
+  dplyr::group_by(dose_mg) |>
+  dplyr::summarise(mean_sim = mean(CAV), sd_sim = sd(CAV), .groups = "drop") |>
+  dplyr::left_join(fig1b, by = "dose_mg") |>
+  dplyr::mutate(pct_diff = 100 * (mean_sim - mean_fig) / mean_fig)
+
+by_dose |>
+  dplyr::rename(
+    "Dose (mg)" = dose_mg,
+    "Mean eCavg, simulated" = mean_sim,
+    "SD, simulated" = sd_sim,
+    "Mean eCavg, Figure 1B" = mean_fig,
+    "SD, Figure 1B" = sd_fig,
+    "% difference in mean" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  # The formula is linear in dose, so a transcription error in the 1.2233
+  # slope or the -0.636 weight exponent shifts all three doses by tens of
+  # percent.
+  all(abs(by_dose$pct_diff) < 10),
+  # Mean of a 200-subject cohort: robust to which subjects are drawn.
+  abs(mean(by_dose$pct_diff)) < 6
+)
+```
+
+The simulated means sit 1-2% below Figure 1B, and the simulated SDs are
+close to the published ones. Two things the cohort leaves out push the
+published values up: the formula uses the weight measured
+at each visit, and the cohort lost weight on treatment, which raises eCavg; and
+the cohort's share of patients with an upper GI tract disorder (a 1.13 factor)
+is not reported, so the virtual cohort has none.
+
+# Exposure-response across the virtual cohort
+
+The same virtual cohort at each dose, run through the three models, gives the
+typical outcome by dose:
+
+```{r cohort-outcomes}
+cohort_dose$hba1ccfb <- solve_cav(mod_hba1c, cohort_dose$CAV)$hba1ccfb
+cohort_dose$bwpctcfb <- solve_cav(mod_weight, cohort_dose$CAV)$bwpctcfb
+cohort_dose$prob_gi_ae <- solve_cav(mod_gi, cohort_dose$CAV)$prob_gi_ae
+
+outcomes <- cohort_dose |>
+  dplyr::group_by(dose_mg) |>
+  dplyr::summarise(
+    cav = median(CAV),
+    hba1c = median(hba1ccfb),
+    weight = median(bwpctcfb),
+    gi = median(prob_gi_ae),
+    .groups = "drop"
+  )
+outcomes |>
+  dplyr::rename(
+    "Dose (mg)" = dose_mg,
+    "Median eCavg (nmol/L)" = cav,
+    "Median dHbA1c (%)" = hba1c,
+    "Median dWeight (%)" = weight,
+    "Median P(GI side effect)" = gi
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  # All three outcomes must move monotonically with dose in the stated
+  # direction.
+  all(diff(outcomes$hba1c) < 0),
+  all(diff(outcomes$weight) < 0),
+  all(diff(outcomes$gi) > 0),
+  # The right shift: going from 7 to 14 mg buys proportionally much more
+  # weight loss than HbA1c reduction, because the HbA1c curve is near its
+  # plateau.
+  outcomes$weight[3] / outcomes$weight[2] > outcomes$hba1c[3] / outcomes$hba1c[2]
+)
+```
+
+```{r outcomes-plot, fig.cap = "Distribution of the three model outputs across the virtual cohort by dose."}
+cohort_dose |>
+  tidyr::pivot_longer(c(hba1ccfb, bwpctcfb, prob_gi_ae), names_to = "output") |>
+  dplyr::mutate(output = factor(
+    output,
+    levels = c("hba1ccfb", "bwpctcfb", "prob_gi_ae"),
+    labels = c("Change in HbA1c (%)", "Change in body weight (%)", "P(GI side effect)")
+  )) |>
+  ggplot(aes(factor(dose_mg), value)) +
+  geom_boxplot() +
+  facet_wrap(~output, scales = "free_y") +
+  labs(x = "Oral semaglutide dose (mg)", y = NULL) +
+  theme_bw()
+```
+
+At 14 mg the HbA1c model predicts a reduction of about 0.65 percentage points,
+close to the 0.7% the cohort achieved (Results, Figure 1C). The weight model
+predicts about 5% loss at 14 mg, less than the 7.3% maximum observed at year 4
+(Figure 1D). The Emax curve is a pooled fit over all visits, including early
+visits before weight loss had accrued, and carries no time term, so it is not
+expected to match a late-visit mean.
+
+# No NCA
+
+These are exposure-response models with no PK: concentration is an input
+(`CAV`) and no concentration-time profile is simulated, so there is nothing for
+PKNCA to analyse. The gates above check the models against the paper's figures
+instead.
+
+# Assumptions and deviations
+
+* **Exposure as a covariate.** The models take eCavg as `CAV` rather than embed
+  the exposure formula, because the formula belongs to the Overgaard 2021 PK
+  model, not to this paper. The formula is printed in full in Fadini 2026 and
+  reproduced in this vignette.
+* **No baseline term.** Both Emax models pass through 0 at zero exposure, as the
+  curves of Figure 2A do. The paper's text describes the parameters as Emax and
+  EC50 only.
+* **No variability.** The Emax and logistic fits were reported without
+  between-subject variability or residual error; the models are typical-value
+  only and `addSd` is `fixed(0)`. The Methods describe the Emax analysis as
+  "nonlinear mixed-effects", but no random-effect estimates were reported.
+* **GI slope digitised.** The steepness of the GI curve is not printed. It was
+  read by the maintainers from Figure 2D (Gate 2); the free fit recovering the
+  printed EC50 is the check that the form and the reading are right. The
+  intercept at zero exposure (0.145) is a property of the fitted curve, not an
+  untreated rate: the cohort had no placebo arm.
+* **Figure readings.** The Figure 2A, 2D and 1B values used in the gates were
+  traced by the maintainers from the published images.
+* **Not reconstructable, not included.** The paper's linear mixed-effects
+  regressions of HbA1c and weight on dose or eCavg, and the fixed-effects
+  logistic regression for GI side effects, are reported only as slopes with
+  standard errors and -2 log-likelihoods, without intercepts, baseline or time
+  coefficients, or variance components. They cannot be rebuilt and are not
+  part of these models.
+* **Upper GI disorders.** The share of patients with an upper GI tract disorder
+  is not reported; the virtual cohort assumes none.
+* **Sex coding.** The paper's `male (1/0)` indicator is written `1 - SEXF`.
+* **Literature check.** No erratum or correction for Fadini 2026 was found
+  (checked 2026-12-24).
