@@ -724,6 +724,8 @@ navbar:
         href: articles/Lv_2025_asc10a.html
       - text: "Asenapine (Dogterom 2018)"
         href: articles/Dogterom_2018_asenapine.html
+      - text: "Asparaginase (Sethuramalingam 2026)"
+        href: articles/Sethuramalingam_2026_asparaginase.html
       - text: "AsparaginaseErwiniaRecombinant (Lin 2021)"
         href: articles/Lin_2021_asparaginaseErwiniaRecombinant.html
       - text: "AsparaginaseErwiniaRecombinant (Lin 2023)"
@@ -7730,6 +7732,8 @@ navbar:
         href: articles/SanchezDengra_2021_neuro_pbpk_rat.html
       - text: "Pegasparaginase (Kloos 2021)"
         href: articles/Kloos_2021_pegasparaginase.html
+      - text: "Pegasparaginase (Sethuramalingam 2026)"
+        href: articles/Sethuramalingam_2026_asparaginase.html
       - text: "Pegasparaginase (Siebel 2022)"
         href: articles/Siebel_2022_pegasparaginase.html
       - text: "Pegasparaginase (Wurthwein 2021)"
@@ -14216,6 +14220,7 @@ articles:
   - articles/Serkland_2026_ocrelizumab
   - articles/Serrano_2026_atopicDermatitis_placebo_mbma
   - articles/Sethi_2024_acetaminophen_diclofenac_mbma
+  - articles/Sethuramalingam_2026_asparaginase
   - articles/Setiawan_2022_levofloxacin
   - articles/Setiawan_2023_ampicillin_sulbactam
   - articles/Seurat_2020_cetuximab_drugM_tgi
