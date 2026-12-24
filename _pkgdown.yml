@@ -2344,18 +2344,12 @@ navbar:
         href: articles/Jang_2019_cefprozil.html
       - text: "Cefprozil trans (Jang 2019)"
         href: articles/Jang_2019_cefprozil.html
-      - text: "Cefquinome aucmic (Wei 2023)"
-        href: articles/Wei_2023_enrofloxacin_cefquinome.html
-      - text: "Cefquinome cmaxmic (Wei 2023)"
-        href: articles/Wei_2023_enrofloxacin_cefquinome.html
-      - text: "Cefquinome enrofloxacin aucmic (Wei 2023)"
-        href: articles/Wei_2023_enrofloxacin_cefquinome.html
-      - text: "Cefquinome enrofloxacin cmaxmic (Wei 2023)"
-        href: articles/Wei_2023_enrofloxacin_cefquinome.html
-      - text: "Cefquinome enrofloxacin killrate CLS2 (Wei 2023)"
-        href: articles/Wei_2023_enrofloxacin_cefquinome.html
-      - text: "Cefquinome enrofloxacin killrate ZJ42s (Wei 2023)"
-        href: articles/Wei_2023_enrofloxacin_cefquinome.html
+      - text: "Cefquinome HI (Mestareehi 2026)"
+        href: articles/Mestareehi_2026_cefquinome.html
+      - text: "Cefquinome MS (Mestareehi 2026)"
+        href: articles/Mestareehi_2026_cefquinome.html
+      - text: "Cefquinome NI (Mestareehi 2026)"
+        href: articles/Mestareehi_2026_cefquinome.html
       - text: "Cefquinome enrofloxacin lung aucmic (Wei 2026)"
         href: articles/Wei_2026_enrofloxacin_cefquinome.html
       - text: "Cefquinome enrofloxacin lung cmaxmic (Wei 2026)"
@@ -16412,7 +16406,7 @@ articles:
   - articles/Merchan_2015_azithromycin
   - articles/Mercier_2014_tramadol_tapentadol
   - articles/MerinoBohorquez_2021_piperacillin
-  - articles/Methaneethorn_2019_lithium
+  - articles/Mestareehi_2026_cefquinome
   - articles/MethvenJeknic_2026_attrcm
   - articles/Mi_2021_cefquinome
   - articles/Mi_2022_ceftiofur
