@@ -264,6 +264,8 @@ navbar:
         href: articles/Han_2024_ainuovirine.html
       - text: "Ainuovirine virologic ctrough (Han 2024)"
         href: articles/Han_2024_ainuovirine.html
+      - text: "Albendazole (Alshehri 2026)"
+        href: articles/Alshehri_2026_albendazole.html
       - text: "Albendazole (PillayFuentesLorente 2024)"
         href: articles/PillayFuentesLorente_2024_albendazole.html
       - text: "Albinterferon (Riggs 2012)"
@@ -11617,6 +11619,7 @@ articles:
   - articles/Alqahtani_2021_micafungin
   - articles/Alqurain_2024_vancomycin
   - articles/Alshehri_2023_ivermectin
+  - articles/Alshehri_2026_albendazole
   - articles/Alsultan_2017_pyrazinamide
   - articles/Alsultan_2023_vancomycin
   - articles/Altcheh_2023_benznidazole

@@ -9124,6 +9124,14 @@ Per-paper metabolite / sibling-drug suffix additions discovered during the 2026-
   - `FEN` -- Assmus 2026 notation (`CL FEN/F`, `V FEN/F`); `M1` in its NONMEM control stream (`CL_M1`, `V_M1`). The full INN is used, as for `morphine`, because fenbendazole is a marketed drug in its own right.
 - **Example models:** `Assmus_2026_oxfendazole.R`.
 
+### ricobendazole (**canonical ricobendazole (albendazole sulfoxide) metabolite suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Ricobendazole (albendazole sulfoxide) suffix, for models in which albendazole sulfoxide is a non-parent analyte formed from oral albendazole. Its states and parameters take the suffix (`central_ricobendazole`, `peripheral1_ricobendazole`, `Cc_ricobendazole`, `lcl_ricobendazole`, `lvc_ricobendazole`, `lk_ricobendazole_form`, `propSd_ricobendazole`) and albendazole keeps the bare canonical names.
+- **Source aliases:**
+  - `ALB-OX`, `ABZSO`, `albendazole sulfoxide` -- paper notation (Alshehri 2026 `CLALB-OX/F`, `VALB-OX/F`). The INN is used, as for `fenbendazole`, because albendazole sulfoxide is a marketed drug in its own right (ricobendazole).
+- **Example models:** `Alshehri_2026_albendazole.R`.
+- **Notes:** `PillayFuentesLorente_2024_albendazole.R` predates this entry and models the sulfoxide as the bare parent analyte (albendazole itself is not a state there), so it carries no suffix.
+
 ### d3og (**canonical dapagliflozin 3-O-glucuronide suffix**)
 - **Type:** metabolite-suffix
 - **Role:** Dapagliflozin 3-O-glucuronide metabolite suffix.
