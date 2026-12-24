@@ -248,7 +248,7 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - **Role:** Cumulative-hazard state for time-to-event / dropout sub-models. Integrates instantaneous hazard so that `survival = exp(-cumhaz)`. Use the bare `cumhaz` name when a model has only one hazard; reserve `cumhaz_<type>` (e.g., `cumhaz_os`, `cumhaz_drop`) for multi-hazard models that need to disambiguate.
 - **Source aliases:**
   - `cumHazard` -- prior canonical name for the generic single-hazard form used in `Zecchin_2016_survival.R` (pre-2026-06-19 lowercase + drop-suffix standardization).
-- **Example models:** `Girard_2012_pimasertib.R`, `Zecchin_2016_survival.R`, `Li_2025_patritumabDeruxtecan_ild.R`, `Li_2025_patritumabDeruxtecan_dose_reduction.R`, `Li_2025_patritumabDeruxtecan_discontinuation.R` (a DISCRETE-TIME per-cycle hazard h integrated as the continuous rate -log(1 - h) / 21 per day, so that each whole 21-day cycle multiplies survival by exactly 1 - h), `Mo_2014_az968_mouse.R` and `Mo_2014_azd1208_mouse.R` (a CELL-level hazard: the drug-induced removal rate E(C) of proliferating tumor cells, so `exp(-cumhaz)` is the fraction of the proliferating cells present at t = 0 that survived the drug, the `exp(-integral of E(C(z)) dz)` factor of the lifespan TGI model's Eq. 22), `Krishnan_2021_docetaxel_os.R` (Weibull hazard of death with log-linear new-lesion, time-to-growth and log-SLD predictors).
+- **Example models:** `Girard_2012_pimasertib.R`, `Zecchin_2016_survival.R`, `Li_2025_patritumabDeruxtecan_ild.R`, `Li_2025_patritumabDeruxtecan_dose_reduction.R`, `Li_2025_patritumabDeruxtecan_discontinuation.R` (a DISCRETE-TIME per-cycle hazard h integrated as the continuous rate -log(1 - h) / 21 per day, so that each whole 21-day cycle multiplies survival by exactly 1 - h), `Mo_2014_az968_mouse.R` and `Mo_2014_azd1208_mouse.R` (a CELL-level hazard: the drug-induced removal rate E(C) of proliferating tumor cells, so `exp(-cumhaz)` is the fraction of the proliferating cells present at t = 0 that survived the drug, the `exp(-integral of E(C(z)) dz)` factor of the lifespan TGI model's Eq. 22), `Krishnan_2021_docetaxel_os.R` (Weibull hazard of death with log-linear new-lesion, time-to-growth and log-SLD predictors), `Liu_2026_ipf_mortality_placebo_mbma.R` (log-normal hazard of all-cause death in an IPF placebo arm, integrated so that `1 - exp(-cumhaz)` is the arm's cumulative mortality).
 - **Notes:** Source NONMEM idiom is `$MODEL COMP=(CUMHAZ)` with `DADT(<cumhaz>) = HAZARD`. The pre-2026-06-19 register carried a separate `cumHazard` canonical for single-hazard models (used in `Zecchin_2016_survival.R`); the 2026-06-19 audit collapsed it into this entry under the maintainers' rule that single-hazard models drop any suffix and that all cumulative-hazard compartment names are uniformly lowercase.
 
 ### renal_cortex (**canonical renal-cortex accumulation compartment**)
@@ -3136,6 +3136,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Role:** 6-minute walk-test distance PD output (Hamuro 2017 DMD).
 - **Source aliases:** none.
 - **Example models:** `Hamuro_2017_DMD_6MWT.R`, `Kim_2023_DMD_6MWD_FFVL.R`, `Kim_2023_DMD_6MWD_FFSOL.R`.
+
+### walk_distcfb (**canonical change-from-baseline 6-minute walk distance**)
+- **Type:** compartment
+- **Role:** Change from baseline in 6-minute walk distance, in metres, used as the modelled endpoint by models whose structural equation targets the change score directly. Signed: a NEGATIVE value is a shorter walk than at baseline. Not placebo-corrected by default; whether a given model's output is the plain or the placebo-corrected change must be stated in that model's `description`.
+- **Source aliases:** `6MWD` change from baseline, `E` -- Liu 2026 Equation 7 and control stream.
+- **Example models:** `Liu_2026_ipf_6mwd_placebo_mbma.R` (founding example; linear decline `slope_placebo * t` of an idiopathic-pulmonary-fibrosis placebo arm, -2.39 m/month; plain, not placebo-corrected).
+- **Notes:** Formed by the library-wide `<state>cfb` change-from-baseline convention (see `bcvacfb`) applied to the registered `walk_dist` state. Converting to the absolute distance requires the arm's own baseline, carried as the covariate `WALK_DIST_BL`.
 
 ### nsaa (**canonical North Star Ambulatory Assessment total-score output compartment**)
 - **Type:** compartment
@@ -6317,7 +6324,7 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Type:** compartment
 - **Role:** Marginal probability of having died by time `t` in a pharmacometric multistate model, i.e. the occupancy probability of the absorbing death state. Monotone non-decreasing; `1 - prob_death` is the overall-survival probability in the absence of dropout censoring.
 - **Source aliases:** `P_6` -- Liu 2023 Appendix S2 control stream ($ERROR block).
-- **Example models:** `Lin_2024_TB_multistate.R` (`prob_death <- s_death`, a derived output), `Liu_2023_bintrafuspAlfa_multistate.R` and `Liu_2023_bintrafuspAlfa_multistate_dose.R` (`prob_death <- s_death` is the observation variable and carries the placeholder additive residual, because overall survival is the endpoint the source's dose-response simulations target).
+- **Example models:** `Lin_2024_TB_multistate.R` (`prob_death <- s_death`, a derived output), `Liu_2023_bintrafuspAlfa_multistate.R` and `Liu_2023_bintrafuspAlfa_multistate_dose.R` (`prob_death <- s_death` is the observation variable and carries the placeholder additive residual, because overall survival is the endpoint the source's dose-response simulations target), `Liu_2026_ipf_mortality_placebo_mbma.R` (a single-hazard model rather than a multistate one: `prob_death <- 1 - exp(-cumhaz)` is the cumulative all-cause mortality proportion of an IPF placebo arm and the observation variable, with a binomial-standard-error residual; there is no dropout state, so `1 - prob_death` is the arm's survival).
 - **Notes:** A probability output in `[0, 1]`. Distinct from `sur` (survival from a single cumulative hazard in a time-to-event sub-model): here death competes with, and is reached through, the other states of the multistate model.
 
 ### prob_dropout (**canonical dropout-state occupancy probability output of a multistate model**)

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Liu 2026 idiopathic pulmonary fibrosis placebo-arm disease-progression MBMA (all-cause mortality, FVC %predicted, FVC mL, 6MWD, DLCO %predicted; [doi:10.1186/s12890-026-04638-9](https://doi.org/10.1186/s12890-026-04638-9)) -- placebo arms of 32 randomized IPF drug trials.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

@@ -1,0 +1,386 @@
+---
+title: "Idiopathic pulmonary fibrosis placebo-arm disease progression MBMA (Liu 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Idiopathic pulmonary fibrosis placebo-arm disease progression MBMA (Liu 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Liu_2026_ipf_fvcpp_placebo_mbma"))$reference`
+* Article: <https://doi.org/10.1186/s12890-026-04638-9>
+* Open-access full text: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13783893/>
+
+Liu 2026 is a model-based meta-analysis (MBMA) of the **placebo arms** of
+randomized drug trials in idiopathic pulmonary fibrosis (IPF). A PRISMA
+literature search (PubMed, Embase, Cochrane Library, to 12 November 2024)
+found 32 placebo-controlled trials with 35 placebo arms and 4,430 participants.
+The authors fitted a separate NONMEM 7.4 model to each of five commonly reported
+endpoints, so the paper contributes five independent model files:
+
+| Endpoint | Model | Structure |
+|---|---|---|
+| All-cause mortality | `Liu_2026_ipf_mortality_placebo_mbma` | Log-normal hazard, cumulative mortality `1 - exp(-cumhaz)` |
+| FVC % predicted, change from baseline | `Liu_2026_ipf_fvcpp_placebo_mbma` | `-emax * (1 - exp(-kel * t))`, emax scaled by baseline FVC% |
+| FVC (mL), change from baseline | `Liu_2026_ipf_fvc_placebo_mbma` | `-emax * (1 - exp(-kel * t))`, emax scaled by baseline FVC |
+| 6-minute walk distance, change from baseline | `Liu_2026_ipf_6mwd_placebo_mbma` | Linear, `slope_placebo * t` |
+| DLCO % predicted, change from baseline | `Liu_2026_ipf_dlco_placebo_mbma` | Linear, `slope_placebo * t` |
+
+Every model predicts a **study-arm** quantity (an arm's mean change, or an
+arm's cumulative mortality proportion), not an individual patient, and time is
+in **months**. Each model takes the arm size `N_ARM`, because the residual
+error of every control stream is weighted by the arm's sample size. The outputs
+are the plain change from baseline of a placebo arm, not a placebo-corrected
+difference -- the intended use is as a quantitative external control for a
+single-arm or small trial, as in the paper's PBI-4050 case study (Figure 6).
+
+# Population
+
+The analysis data are arm-level summaries from 32 published trials (2004-2024).
+Placebo arms had 15 to 330 participants (median 91) and lasted 12 to 130 weeks
+(median 48). Arm-mean age ranged 63.2-72.1 years (median 67.8) and the
+percentage of men 58.5-91.3% (median 76.9%). Per endpoint (Liu 2026 Table 1):
+
+| | Mortality | FVC% | FVC (mL) | 6MWD (m) | DLCO% |
+|---|---|---|---|---|---|
+| Arms | 29 | 25 | 26 | 21 | 20 |
+| Participants | 4166 | 3356 | 3089 | 2898 | 2650 |
+| Median baseline (range) | -- | 73.1 (55.2-81.7) | 2763 (2300-3083.6) | 398.6 (267.7-458.4) | 45.8 (26.7-52.6) |
+
+The same information is stored in each model's `population` metadata.
+
+# Source trace
+
+All final estimates are in Supplementary Material 2 Table S5; the model code is
+the NONMEM control streams in Supplementary Material 2 Method 7. The two
+covariate equations are main-text Equations 1 and 2.
+
+| Model | Parameter / equation | Value | Source |
+|---|---|---|---|
+| mortality | `ltmed` (mu, log months) | 5.45 | Table S5 'theta MU' |
+| mortality | `lsdlogt` (sigma) | log(1.84) | Table S5 'theta SIGM' |
+| mortality | `etalsdlogt` | 0.274^2 | Table S5 'eta SIGM' (SD) |
+| mortality | `addSd` | 0.207 | Table S5 'epsilon' (SD) |
+| mortality | log-normal hazard ODE | -- | Method 7 `$DES`; Method 5 Eq. 1 and 5 |
+| mortality | residual weight `sqrt((p+0.001)(1-p+0.001)/N_ARM)` | -- | Method 7 `$ERROR` |
+| FVC% | `lemax` | log(13.2) | Table S5 'theta Emax'; main-text Eq. 1 |
+| FVC% | `lkel` | fixed(log(0.0452)) | Table S5 'theta K' (Fixed) |
+| FVC% | `e_fvc_pctpred_emax` | 2.09 | Table S5 'theta Baseline on Emax'; Eq. 1 |
+| FVC% | `etalemax` | 0.292^2 | Table S5 'eta Emax' (SD) |
+| FVC% | `addSd` | 6.701 | Table S5 'epsilon' (SD) |
+| FVC (mL) | `lemax` | log(332) | Table S5 'theta Emax'; main-text Eq. 2 |
+| FVC (mL) | `lkel` | fixed(log(0.0697)) | Table S5 'theta K' (Fixed) |
+| FVC (mL) | `e_fvc_bl_emax` | 2.64 | Table S5 'theta Baseline on Emax'; Eq. 2 |
+| FVC (mL) | `etalemax` | 0.277^2 | Table S5 'eta Emax' (SD) |
+| FVC (mL) | `propSd` | 2.775 | Table S5 'epsilon' (SD); `Y=EFT*(1+W*ERR(1))` |
+| FVC%, FVC (mL) | `-emax * (1 - exp(-kel * t))` | -- | Method 5 Eq. 6; Method 7 |
+| 6MWD | `slope_placebo` | -2.39 | Table S5 'theta B0' (sign carried) |
+| 6MWD | `etaslope_placebo` | 1.487^2 | Table S5 'eta B0' (SD) |
+| 6MWD | `addSd` | 53.198 | Table S5 'epsilon1' (SD) |
+| DLCO% | `slope_placebo` | -0.403 | Table S5 'theta B0' (sign carried) |
+| DLCO% | `etaslope_placebo` | 0.181^2 | Table S5 'eta B0' (SD) |
+| DLCO% | `addSd`, `propSd` | 3.886, 1.643 | Table S5 'epsilon1', 'epsilon2' (SD) |
+| 6MWD, DLCO% | `slope_placebo * t` | -- | Method 5 Eq. 7; Method 7 |
+| all but mortality | residual weight `1/sqrt(N_ARM)` | -- | Method 7 `W=1/SQRT(Size)`; Method 5 Eq. 13 |
+
+# Loading the models
+
+```{r load}
+mod_mort <- readModelDb("Liu_2026_ipf_mortality_placebo_mbma")
+mod_fvcpp <- readModelDb("Liu_2026_ipf_fvcpp_placebo_mbma")
+mod_fvc <- readModelDb("Liu_2026_ipf_fvc_placebo_mbma")
+mod_6mwd <- readModelDb("Liu_2026_ipf_6mwd_placebo_mbma")
+mod_dlco <- readModelDb("Liu_2026_ipf_dlco_placebo_mbma")
+
+# Arm-level records: observation rows only (no dosing in a placebo model).
+# N_ARM is set to the median placebo-arm size of 91; it affects only the
+# residual error, so the typical-value predictions do not depend on it.
+arm_records <- function(times, ...) {
+  data.frame(id = 1L, time = times, evid = 0L, N_ARM = 91, ...)
+}
+typical <- function(mod, d) {
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), d, returnType = "data.frame"))
+}
+```
+
+# Replicate Table 2 -- typical placebo response at 6, 12 and 24 months
+
+Table 2 of Liu 2026 lists the typical placebo response at 6, 12 and 24 months,
+for three baselines where a baseline covariate applies. The FVC, 6MWD and DLCO
+models are closed-form in time, so the packaged models are solved at the
+typical parameter values (random effects zeroed) and compared with the printed
+values.
+
+```{r table2}
+tab_times <- c(6, 12, 24)
+
+fvcpp_tab <- bind_rows(lapply(c(70, 75, 80), function(b) {
+  typical(mod_fvcpp, arm_records(tab_times, FVC_PCTPRED = b)) |>
+    transmute(endpoint = "FVC (%)", baseline = b, time, sim = fvcppcfb)
+}))
+fvc_tab <- bind_rows(lapply(c(2700, 2750, 2800), function(b) {
+  typical(mod_fvc, arm_records(tab_times, FVC_BL = b)) |>
+    transmute(endpoint = "FVC (mL)", baseline = b, time, sim = fvccfb)
+}))
+mwd_tab <- typical(mod_6mwd, arm_records(tab_times)) |>
+  transmute(endpoint = "6MWD (m)", baseline = NA_real_, time, sim = walk_distcfb)
+dlco_tab <- typical(mod_dlco, arm_records(tab_times)) |>
+  transmute(endpoint = "DLCO (%)", baseline = NA_real_, time, sim = dlcoppcfb)
+
+published <- data.frame(
+  endpoint = rep(c("FVC (%)", "FVC (mL)", "6MWD (m)", "DLCO (%)"), c(9, 9, 3, 3)),
+  baseline = c(rep(c(70, 75, 80), each = 3), rep(c(2700, 2750, 2800), each = 3),
+               rep(NA_real_, 6)),
+  time = rep(tab_times, 8),
+  published = c(-2.9, -5.0, -8.0, -3.3, -5.8, -9.2, -3.8, -6.7, -10.6,
+                -106.1, -176.1, -252.7, -111.5, -184.7, -265.0, -117.1, -194.0, -277.5,
+                -14.4, -28.7, -57.2,
+                -2.4, -4.8, -9.7)
+)
+
+table2 <- bind_rows(fvcpp_tab, fvc_tab, mwd_tab, dlco_tab) |>
+  left_join(published, by = c("endpoint", "baseline", "time")) |>
+  mutate(pct_diff = 100 * (sim - published) / published)
+
+table2 |>
+  mutate(sim = signif(sim, 4), pct_diff = round(pct_diff, 2)) |>
+  dplyr::rename(
+    Endpoint = endpoint, Baseline = baseline, `Month` = time,
+    `Simulated typical value` = sim, `Liu 2026 Table 2` = published,
+    `Difference (%)` = pct_diff
+  ) |>
+  knitr::kable()
+```
+
+The packaged models reproduce every printed typical value within the
+rounding of the table (the largest difference is about 1.7% on -2.9, which is
+-2.86 before rounding).
+
+```{r table2-gate}
+# Deterministic solves against printed values rounded to 2-4 significant
+# figures; a transcription error in emax, kel, the covariate exponent or a
+# slope moves these by far more than rounding.
+stopifnot(
+  !anyNA(table2$sim),
+  max(abs(table2$pct_diff)) < 2,
+  max(abs(table2$sim - table2$published) / pmax(abs(table2$published) * 0.005, 0.05)) < 2
+)
+```
+
+## Figure 3 reference values
+
+Figure 3 labels the typical curves at the reference baselines (FVC 73.1% and
+2768 mL). The figure's FVC (mL) labels (-113.6, -187.9, -269.5 mL) match the
+equation to within 0.3 mL; the Results text quotes slightly smaller values for
+the same baseline (-112.1, -186.1, -266.6 mL) -- see Assumptions and
+deviations.
+
+```{r fig3-ref}
+ref_fvcpp <- typical(mod_fvcpp, arm_records(tab_times, FVC_PCTPRED = 73.1))$fvcppcfb
+ref_fvc <- typical(mod_fvc, arm_records(tab_times, FVC_BL = 2768))$fvccfb
+data.frame(
+  Month = tab_times,
+  `FVC% simulated` = round(ref_fvcpp, 2), `FVC% Figure 3` = c(-3.1, -5.5, -8.7),
+  `FVC mL simulated` = round(ref_fvc, 1), `FVC mL Figure 3` = c(-113.6, -187.9, -269.5),
+  check.names = FALSE
+) |>
+  knitr::kable()
+stopifnot(
+  max(abs(ref_fvcpp - c(-3.1, -5.5, -8.7))) < 0.06,
+  max(abs(ref_fvc - c(-113.6, -187.9, -269.5))) < 0.5
+)
+```
+
+# All-cause mortality
+
+The mortality model integrates the log-normal hazard of the control stream's
+`$DES` block, so its cumulative mortality must equal the log-normal
+distribution function `pnorm((log(t) - mu) / sigma)` exactly. That identity is
+the structural gate: it checks the hazard formula, the time units and the
+location/scale assignment together.
+
+```{r mortality}
+mort_times <- c(0, 1, 3, 6, 12, 18, 24, 30)
+mort <- typical(mod_mort, arm_records(mort_times)) |>
+  mutate(closed_form = pnorm((log(time + 1e-12) - 5.45) / 1.84))
+
+mort |>
+  transmute(
+    Month = time, `ODE prob_death` = signif(prob_death, 5),
+    `pnorm closed form` = signif(closed_form, 5)
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  !anyNA(mort$prob_death),
+  max(abs(mort$prob_death - mort$closed_form)) < 1e-5
+)
+```
+
+At the Table S5 estimates the typical arm reaches
+`r sprintf("%.1f%%", 100 * mort$prob_death[mort$time == 6])`,
+`r sprintf("%.1f%%", 100 * mort$prob_death[mort$time == 12])` and
+`r sprintf("%.1f%%", 100 * mort$prob_death[mort$time == 24])` mortality at 6,
+12 and 24 months. Table 2 and Figure 3 print 1.8%, 4.6% and 10.4%. The paper
+did not compute those values from the Table S5 estimates directly: Method 8 of
+Supplementary Material 2 describes pooling the per-trial empirical Bayes
+estimates with a random-effects meta-analysis and resampling them 10,000 times,
+and reports the median. The 24-month values agree to within 0.5 percentage
+points; the 6-month value differs by about 0.5 percentage points. The packaged
+model keeps the Table S5 estimates (see Assumptions and deviations).
+
+```{r mortality-gate}
+# Loose agreement with the Method-8 medians: the two calculations differ in
+# method, so only the level is checked, not the exact value.
+stopifnot(
+  abs(mort$prob_death[mort$time == 24] - 0.104) < 0.01,
+  abs(mort$prob_death[mort$time == 12] - 0.046) < 0.01
+)
+```
+
+# Replicate Figure 3 -- typical trajectories
+
+```{r fig3, fig.height = 6}
+grid <- seq(0, 32, by = 0.5)
+fig3 <- bind_rows(
+  typical(mod_mort, arm_records(grid)) |>
+    transmute(time, value = prob_death, panel = "All-cause mortality (fraction)"),
+  typical(mod_fvcpp, arm_records(grid, FVC_PCTPRED = 73.1)) |>
+    transmute(time, value = fvcppcfb, panel = "Change in FVC (%)"),
+  typical(mod_fvc, arm_records(grid, FVC_BL = 2768)) |>
+    transmute(time, value = fvccfb, panel = "Change in FVC (mL)"),
+  typical(mod_6mwd, arm_records(grid)) |>
+    transmute(time, value = walk_distcfb, panel = "Change in 6MWD (m)"),
+  typical(mod_dlco, arm_records(grid)) |>
+    transmute(time, value = dlcoppcfb, panel = "Change in DLCO (%)")
+)
+ggplot(fig3, aes(time, value)) +
+  geom_line(linetype = "dashed", colour = "steelblue4") +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(x = "Time (month)", y = NULL,
+       title = "Typical placebo-arm trajectories",
+       caption = "Replicates the typical-value curves of Figure 3 of Liu 2026.")
+```
+
+# Between-trial variability -- simulated placebo arms
+
+Figure 2 of Liu 2026 is a VPC of the observed arms against the model's 95%
+prediction interval. Without the arm-level data the VPC cannot be redrawn, but
+the models can simulate a set of hypothetical placebo arms of the median size
+(91 participants) to show the spread the random effects and arm-size-weighted
+residual imply. 200 arms are simulated per endpoint.
+
+```{r vpc}
+rxode2::rxSetSeed(20261224)
+n_arm <- 200
+vpc_times <- c(3, 6, 12, 18, 24)
+arms <- function(...) {
+  data.frame(id = rep(seq_len(n_arm), each = length(vpc_times)),
+             time = rep(vpc_times, n_arm), evid = 0L, N_ARM = 91, ...)
+}
+sim_q <- function(mod, d, col, label) {
+  as.data.frame(rxode2::rxSolve(mod, d, returnType = "data.frame")) |>
+    group_by(time) |>
+    summarise(
+      p025 = quantile(sim, 0.025), p50 = median(sim), p975 = quantile(sim, 0.975),
+      typical_median = median(.data[[col]]), .groups = "drop"
+    ) |>
+    mutate(endpoint = label)
+}
+vpc <- bind_rows(
+  sim_q(mod_mort, arms(), "prob_death", "Mortality (fraction)"),
+  sim_q(mod_fvcpp, arms(FVC_PCTPRED = 73.1), "fvcppcfb", "FVC (%)"),
+  sim_q(mod_fvc, arms(FVC_BL = 2768), "fvccfb", "FVC (mL)"),
+  sim_q(mod_6mwd, arms(), "walk_distcfb", "6MWD (m)"),
+  sim_q(mod_dlco, arms(), "dlcoppcfb", "DLCO (%)")
+)
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), fill = "lightblue", alpha = 0.7) +
+  geom_line(aes(y = p50), linetype = "dashed") +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Time (month)", y = "Simulated arm value",
+       caption = "Median and 95% interval of 200 simulated placebo arms of 91 participants each.")
+```
+
+```{r vpc-gate}
+# Structural checks on the centre of the simulated arms only (robust to which
+# arms land in the tails): the median simulated arm sits near the typical
+# value at 24 months.
+v24 <- vpc[vpc$time == 24, ]
+typ24 <- c(
+  "Mortality (fraction)" = mort$prob_death[mort$time == 24],
+  "FVC (%)" = ref_fvcpp[3], "FVC (mL)" = ref_fvc[3],
+  "6MWD (m)" = -2.39 * 24, "DLCO (%)" = -0.403 * 24
+)
+rel <- abs(v24$p50 - typ24[v24$endpoint]) / abs(typ24[v24$endpoint])
+stopifnot(!anyNA(v24$p50), all(rel < 0.25))
+```
+
+# NCA
+
+The five models describe placebo-arm disease progression with no drug, dose or
+concentration, so a PKNCA non-compartmental analysis does not apply. The
+validation above uses the typical-value table (Table 2), the Figure 3 labels and
+the closed-form identity of the mortality ODE instead.
+
+# Assumptions and deviations
+
+* **Random-effect and residual magnitudes are read as standard deviations.**
+  Table S5 gives bare values for 'eta' and 'epsilon' with no scale. They are
+  read as SDs and squared for `ini()`. The per-trial estimates plotted against
+  the covariates in Supplementary Figures S3, S5 and S9 support this reading:
+  their spread (for example the log range of the individual sigma values in
+  Figure S3, and individual DLCO slopes 0.06-0.81 in Figure S9) matches the SD
+  reading with little shrinkage, and would need about 50-60% shrinkage under the
+  variance reading. The residual SDs read as SDs are also of the size expected
+  for patient-level changes (53 m for 6MWD, 6.7 percentage points for FVC%),
+  which the `1/sqrt(N_ARM)` weight scales down to an arm mean.
+* **Random effects fixed to zero in the control streams are not carried.** The
+  mortality stream fixes the variance of the random effect on mu to 0, and the
+  FVC streams fix the one on k to 0; these are omitted.
+* **The onset rates k are fixed.** Table S5 marks both k values 'Fixed' and the
+  control streams give them as fixed THETAs (0.0452 and 0.0697 /month); the paper
+  does not say where the fixed values came from. They are encoded with
+  `fixed()`.
+* **Sign of the linear slopes.** The control streams write the 6MWD and DLCO
+  change as `-B0 * time` with `B0 > 0`. The packaged models carry the sign in
+  `slope_placebo` (negative) and add the additive random effect to it; because
+  the random effect is symmetric about zero, the distribution of arm slopes is
+  unchanged.
+* **FVC (mL) reference baseline.** Equation 2 and the control stream normalise
+  by 2768 mL, while Table 1 gives the median baseline as 2763 mL. The packaged
+  model uses 2768 mL, as fitted.
+* **FVC (mL) text values.** The Results text quotes declines of 112.1, 186.1 and
+  266.6 mL at 6, 12 and 24 months for a 2768 mL baseline, about 1% below both
+  Figure 3 (113.6, 187.9, 269.5 mL) and the equation. The figure and Table 2
+  agree with the packaged model; the text values are taken to come from the
+  resampling summary of Method 8.
+* **Mortality typical values.** See the mortality section: Table 2 and Figure 3
+  report Method-8 resampled medians, not the typical value at the Table S5
+  estimates, which the packaged model reproduces.
+* **Covariates screened but not retained** (background antifibrotic therapy,
+  percentage of men, age, smokers, White race, disease duration, sample size and,
+  for 6MWD and DLCO, the baseline) are documented in each model's
+  `covariatesDataExcluded`. The background-therapy and sex subgroup curves of
+  Figures 4 and 5 come from a separate meta-analysis of per-trial estimates and
+  are not part of the fitted models.
+* **Output names.** `fvcppcfb`, `walk_distcfb` and `prob_death` are registered
+  output names. There is no registered output for absolute FVC or for DLCO
+  percent predicted, so `fvccfb` and `dlcoppcfb` are kept as paper-specific
+  outputs until a second model of either endpoint is added.
+* **Figure 6 (PBI-4050 case study)** is not reproduced: the baseline FVC values
+  of the combination arms are not printed in the paper.
+* **Time** is in months throughout, as in the control streams; the Discussion's
+  half-times of 9.9 and 15.3 months (`log(2) / k`) confirm the unit.
