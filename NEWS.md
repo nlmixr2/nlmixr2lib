@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Van De Vyver 2022 cibisatamab and CEACAM5-TCB in-vitro delayed tumor-kill models ([doi:10.1208/s12248-021-00637-2](https://doi.org/10.1208/s12248-021-00637-2)) -- CEA-high (MKN45) and CEA-low (CX1) tumor cell lines co-cultured with human PBMCs (registers the covariate `CONC_CEACAM5TCB_NM`).
+- Add van Dijkman 2019 dexmedetomidine, pilot and adjusted fits ([doi:10.1007/s00228-019-02708-y](https://doi.org/10.1007/s00228-019-02708-y)) -- mechanically ventilated preterm and term neonates (PMA 34-44 weeks).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
