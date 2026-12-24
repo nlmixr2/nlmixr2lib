@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Li 2026 quetiapine ([doi:10.2147/DDDT.S626667](https://doi.org/10.2147/DDDT.S626667)) -- Chinese hospitalized psychiatric patients aged 13-86 years.
+- Add Welf 2026 odronextamab cytokine-release QSP ([doi:10.1002/psp4.70380](https://doi.org/10.1002/psp4.70380)) -- adults with relapsed/refractory B-cell non-Hodgkin lymphoma.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
