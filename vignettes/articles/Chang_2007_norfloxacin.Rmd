@@ -33,8 +33,8 @@ nfx_models <- c(
   "Chang_2007_norfloxacin_pig_iv",   # 2-compartment IV bolus disposition
   "Chang_2007_norfloxacin_pig_oral"  # 2-compartment first-order absorption (apparent CL/F, V/F)
 )
-mod_iv   <- rxode2::rxode(readModelDb(nfx_models[1]))
-mod_oral <- rxode2::rxode(readModelDb(nfx_models[2]))
+mod_iv   <- rxode2::rxode(readModelDb("Chang_2007_norfloxacin_pig_iv"))
+mod_oral <- rxode2::rxode(readModelDb("Chang_2007_norfloxacin_pig_oral"))
 ```
 
 * Citation: `r mod_iv$reference`
