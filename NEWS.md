@@ -2,6 +2,8 @@
 
 # development version
 
+- Fix the serum-creatinine reference in Frymoyer 2013 gentamicin ([doi:10.1002/phar.1263](https://doi.org/10.1002/phar.1263)) from 0.9 to 1 mg/dL, as printed in the paper's clearance equation and reprinted in Frymoyer 2013 J Perinatol ([doi:10.1038/jp.2013.59](https://doi.org/10.1038/jp.2013.59)); typical clearance was 5.8% too low at every creatinine. The vignette adds an external check against the J Perinatol q24h and q36h cohorts -- term neonates with hypoxic-ischemic encephalopathy receiving hypothermia.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

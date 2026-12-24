@@ -24,6 +24,13 @@ library(ggplot2)
   ischemic encephalopathy receiving hypothermia. Pharmacotherapy.
   2013;33(7):718-726.
 * Article: <https://doi.org/10.1002/phar.1263>
+* Follow-up: Frymoyer A, Lee S, Bonifacio SL, et al. Every 36-h
+  gentamicin dosing in neonates with hypoxic-ischemic encephalopathy
+  receiving hypothermia. J Perinatol. 2013;33(10):778-782.
+  <https://doi.org/10.1038/jp.2013.59>. This paper applies the same
+  model (reprinting its clearance equation) to compare a 5 mg/kg q24h
+  cohort with a later 5 mg/kg q36h cohort; it is used below as an
+  external check.
 
 ```{r model-meta}
 mod_meta <- rxode2::rxode(readModelDb("Frymoyer_2013_gentamicin"))
@@ -57,8 +64,9 @@ implicitly and does not carry a hypothermia indicator (Discussion: "We
 were unable to evaluate the independent impact of hypothermia on
 gentamicin pharmacokinetics since all neonates in our study were
 cooled."). For the typical study neonate (BW 3.3 kg, SCr 0.9 mg/dL),
-the estimated clearance of 0.034 L/h/kg was 25-50% lower than prior
-reports in non-asphyxiated normothermic term neonates.
+the Discussion gives a clearance of 0.118 L/h (0.036 L/h/kg), 25-50%
+lower than prior reports in non-asphyxiated normothermic term neonates,
+and a volume of 0.47 L/kg.
 
 The same information is available programmatically via
 `readModelDb("Frymoyer_2013_gentamicin")$population`.
@@ -72,15 +80,16 @@ below collects them in one place for review.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lcl` (log CL at reference BW 3.3 kg, SCr 0.9 mg/dL) | log(0.111) | Frymoyer 2013 Table 2, Final Model 'Typical Value of CL' = 0.111 L/h (RSE 4.2%) |
+| `lcl` (log CL at reference BW 3.3 kg, SCr 1 mg/dL)   | log(0.111) | Frymoyer 2013 Table 2, Final Model 'Typical Value of CL' = 0.111 L/h (RSE 4.2%) |
 | `lvc` (log Vc at reference BW 3.3 kg)                | log(1.56)  | Frymoyer 2013 Table 2, Final Model 'V' = 1.56 L (RSE 4.7%) |
 | `e_wt_birth_cl` (allometric BW exponent on CL)       | 0.75 (fixed) | Frymoyer 2013 Methods, "Population Pharmacokinetic Analysis" |
 | `e_wt_birth_vc` (allometric BW exponent on Vc)       | 1 (fixed)    | Frymoyer 2013 Methods, "Population Pharmacokinetic Analysis" |
-| `e_creat_cl` (power exponent on CREAT/0.9 for CL)    | -0.566       | Frymoyer 2013 Table 2 magnitude 0.566 (RSE 21.9%); sign assigned per Results: "a typical neonate with SCr 1.4 mg/dL had a clearance 27% lower than a neonate with SCr 0.8 mg/dL" |
+| `e_creat_cl` (power exponent on CREAT/1 for CL)      | -0.566       | Frymoyer 2013 Table 2 0.566 (RSE 21.9%); sign from the Table 2 footnote term (1/Cr)^0.566, consistent with Results: "a typical neonate with SCr 1.4 mg/dL had a clearance 27% lower than a neonate with SCr 0.8 mg/dL" |
 | IIV CL (omega^2 = log(1 + 0.161^2))                  | 0.02559 (16.1% CV) | Frymoyer 2013 Table 2, Final Model 'Inter-individual variability of CL, %CV' (RSE 30.5%) |
 | `propSd` (proportional residual error)               | 0.162 (16.2% CV) | Frymoyer 2013 Table 2, Final Model 'Residual variability, %CV' (RSE 24.1%) |
-| Reference birth weight 3.3 kg                        | n/a | Frymoyer 2013 Abstract and Discussion ("the typical study neonate (BW 3.3 kg; SCr 0.9 mg/dL)"); cohort median 3.32 kg per Table 1 |
-| Reference SCr 0.9 mg/dL                              | n/a | Frymoyer 2013 Methods: "Continuous covariates were scaled to their median values"; cohort median 0.9 mg/dL per Table 1 IQR |
+| Reference birth weight 3.3 kg                        | n/a | Frymoyer 2013 Table 2 footnote equation (Birthweight/3.3 kg)^0.75; Discussion "typical neonate in our study (BW 3.3kg, SCr 0.9 mg/dL)"; cohort median 3.32 kg per Table 1 |
+| Reference SCr 1 mg/dL                                | n/a | Frymoyer 2013 Table 2 footnote: CL (L/h) = 0.111 x (Birthweight/3.3 kg)^0.75 x (1/Cr, mg/dl)^0.566; reprinted in the J Perinatol Methods; Discussion CL 0.118 L/h at SCr 0.9 mg/dL = 0.111 x (1/0.9)^0.566 |
+| CL equation                                          | n/a | Frymoyer 2013 Table 2 footnote; J Perinatol 2013 Methods "Pharmacokinetic and Statistical Analysis" |
 | One-compartment IV PK ODE structure                  | n/a | Frymoyer 2013 Methods: "A one-compartment pharmacokinetic model with first-order elimination was implemented" |
 | Proportional residual error                          | n/a | Frymoyer 2013 Results: "The residual variability ... was best described by a proportional error model" |
 | IIV on V removed                                     | n/a | Frymoyer 2013 Results: "Interindividual variability for volume could not be estimated with any precision ... Only interindividual variability for clearance was incorporated into the final model" |
@@ -89,9 +98,15 @@ below collects them in one place for review.
 
 The original observed data are not publicly available. The vignette
 constructs virtual cohorts that span the paper's Table 3 dosing
-scenarios at the typical neonate body weight (BW 3.3 kg) and SCr (0.9
-mg/dL), then verifies that simulated peak and trough concentrations
-match the published Table 3 values. Frymoyer 2013 used n = 5000 per
+scenarios at the typical birth weight (3.3 kg), then compares simulated
+peak and trough concentrations with the published Table 3 values. The
+paper's Monte Carlo drew SCr from "the distribution in the current study
+population truncated at a minimum of 0.5 mg/dL and a maximum of 1.5
+mg/dL". The same cohort's SCr is reported in the J Perinatol follow-up
+(Table 1, Q24h period) as mean 1.0 +/- 0.3 mg/dL with range 0.5-1.5,
+which matches those truncation limits, so each virtual neonate's SCr is
+drawn from a normal distribution with that mean and SD, redrawn outside
+0.5-1.5 mg/dL. Frymoyer 2013 used n = 5000 per
 arm for the published Monte Carlo simulations and inflated CL %CV to
 20% (the upper end of the bootstrap CI) to bound the variability in a
 larger population; this vignette uses n = 200 per arm at the model's
@@ -104,11 +119,20 @@ The canonical covariate names in the model are `WT_BIRTH` (kg) and
 ```{r cohort}
 set.seed(20260621)
 
+draw_in_range <- function(n, mean, sd, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- stats::rnorm(2 * n, mean, sd)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+
+
 n_subjects   <- 200L
 infusion_h   <- 0.5         # 30-minute IV infusion (Frymoyer 2013 Methods)
 n_doses      <- 6L          # enough doses to reach steady state for q48h
 ref_bw_kg    <- 3.3         # typical neonate birth weight (Abstract, Discussion)
-ref_scr_mgdl <- 0.9         # cohort median SCr on PNA day 1
 
 # Frymoyer 2013 Table 3 dosing regimens (n_doses doses each so the
 # last interval is steady state for all three dosing frequencies).
@@ -124,6 +148,7 @@ regimens <- tibble::tribble(
 make_cohort <- function(n, regimen, dose_mg_per_kg, interval_h,
                         id_offset = 0L) {
   ids        <- id_offset + seq_len(n)
+  scr        <- draw_in_range(n, 1.0, 0.3, 0.5, 1.5)
   amt_mg     <- ref_bw_kg * dose_mg_per_kg
   dose_times <- seq(0, by = interval_h, length.out = n_doses)
   duration_h <- max(dose_times) + interval_h
@@ -143,7 +168,7 @@ make_cohort <- function(n, regimen, dose_mg_per_kg, interval_h,
       amt      = amt_mg,
       rate     = amt_mg / infusion_h,
       WT_BIRTH = ref_bw_kg,
-      CREAT    = ref_scr_mgdl,
+      CREAT    = scr[match(id, ids)],
       regimen  = regimen
     )
 
@@ -154,7 +179,7 @@ make_cohort <- function(n, regimen, dose_mg_per_kg, interval_h,
       amt      = 0,
       rate     = 0,
       WT_BIRTH = ref_bw_kg,
-      CREAT    = ref_scr_mgdl,
+      CREAT    = scr[match(id, ids)],
       regimen  = regimen
     )
 
@@ -195,6 +220,42 @@ sim <- rxode2::rxSolve(
   as.data.frame()
 ```
 
+## Typical-value check against the Discussion
+
+The Discussion reports, for the typical study neonate (BW 3.3 kg, SCr
+0.9 mg/dL), CL = 0.118 L/h (0.036 L/h/kg) and V = 0.47 L/kg. A
+typical-value solve of the packaged model at those covariates must
+reproduce both; this is what fixes the SCr reference at 1 mg/dL (with
+a 0.9 mg/dL reference the same solve gives 0.111 L/h).
+
+```{r typical-check}
+typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = data.frame(
+    id = 1L, time = c(0, 1), evid = c(1L, 0L), cmt = "central",
+    amt = c(16.5, 0), rate = c(33, 0), WT_BIRTH = 3.3, CREAT = 0.9
+  )
+) |>
+  as.data.frame()
+
+typ_cl <- typ$cl[1]
+typ_v_per_kg <- typ$vc[1] / 3.3
+knitr::kable(
+  data.frame(
+    Quantity = c("CL (L/h)", "CL (L/h/kg)", "V (L/kg)"),
+    Published = c(0.118, 0.036, 0.47),
+    Packaged = c(typ_cl, typ_cl / 3.3, typ_v_per_kg)
+  ),
+  digits = 4,
+  caption = "Typical neonate (BW 3.3 kg, SCr 0.9 mg/dL): Discussion vs packaged model."
+)
+stopifnot(
+  abs(typ_cl - 0.118) < 5e-4,
+  abs(typ_cl / 3.3 - 0.036) < 5e-4,
+  abs(typ_v_per_kg - 0.47) < 5e-3
+)
+```
+
 # Replicate published figures
 
 ## Figure 2 -- typical concentration-time profile (5 mg/kg q24h, q36h, q48h)
@@ -230,7 +291,7 @@ ggplot(ribbon_df, aes(time, Q50)) +
     title   = "Concentration-time profile at 5 mg/kg by dosing interval",
     caption = paste0(
       "Median (solid) and 5th-95th percentile (shaded) across ",
-      n_subjects, " virtual subjects at BW 3.3 kg, SCr 0.9 mg/dL. ",
+      n_subjects, " virtual subjects at BW 3.3 kg, SCr 1.0 +/- 0.3 mg/dL. ",
       "Blue dashed = 6 mg/L peak target; red dashed = 2 mg/L trough ceiling."
     )
   )
@@ -268,10 +329,13 @@ target_attainment <- ss_troughs |>
     .groups = "drop"
   )
 
-knitr::kable(
-  target_attainment,
+target_attainment |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "% with steady-state trough < 2 mg/L" = pct_trough_lt_2
+  ) |>
+  knitr::kable(
   digits = 1,
-  col.names = c("Regimen", "% with steady-state trough < 2 mg/L"),
   caption  = paste(
     "Steady-state trough attainment by regimen. Compare with",
     "Frymoyer 2013 Figure 3a (24-hour dosing fails to reliably",
@@ -353,9 +417,9 @@ Frymoyer 2013 Table 3 reports simulated steady-state peak and trough
 concentrations as median (10%, 90%) for each regimen (5,000 subjects
 per arm with CL %CV inflated to 20% and BW / SCr distributions from
 the CDC and the cohort, respectively). The chunk below recomputes the
-same statistics from the packaged-model simulation at the typical
-neonate (BW 3.3 kg, SCr 0.9 mg/dL) and renders them side-by-side with
-the published values.
+same statistics from the packaged-model simulation (BW 3.3 kg, SCr
+drawn as described under Virtual cohort) and renders them side-by-side
+with the published values.
 
 ```{r table-3-comparison}
 peak_h <- 1.0   # 30 min after end of 30 min infusion
@@ -413,11 +477,23 @@ knitr::kable(
     "published Monte Carlo values (n = 5000, CL CV inflated to 20%);",
     "the 'sim' columns are recomputed from the packaged model",
     "(n = ", n_subjects, ", CL CV 16.1% as reported in Table 2),",
-    "at the typical neonate BW 3.3 kg / SCr 0.9 mg/dL. Medians should",
-    "track closely; the simulated 10%-90% range is tighter because",
-    "the packaged model uses the as-fit IIV rather than the inflated",
-    "variability and holds BW and SCr at their reference values."
+    "at BW 3.3 kg with SCr drawn as 1.0 +/- 0.3 mg/dL (0.5-1.5). The",
+    "simulated 10%-90% range is tighter because the packaged model uses",
+    "the as-fit IIV rather than the inflated variability and holds BW",
+    "fixed, whereas the paper drew BW from CDC curves."
   )
+)
+
+t3_rel <- comparison |>
+  dplyr::mutate(
+    trough_rel = median_trough_sim / median_trough_pub - 1,
+    peak_rel   = median_peak_sim / median_peak_pub - 1
+  )
+stopifnot(
+  # Published troughs are printed to one decimal (0.4 mg/L carries
+  # +/-12.5% rounding on its own), hence the wider trough margin.
+  all(abs(t3_rel$trough_rel) < 0.2),
+  all(abs(t3_rel$peak_rel) < 0.1)
 )
 ```
 
@@ -431,26 +507,178 @@ knitr::kable(
 )
 ```
 
+# External check: q24h vs q36h cohorts (Frymoyer 2013, J Perinatol)
+
+After the model was published, the authors' NICU switched the empiric
+dose from 5 mg/kg q24h to 5 mg/kg q36h and compared the first
+therapeutic-drug-monitoring levels of 29 neonates treated before the
+switch (Q24h period) with those of 23 neonates treated after it (Q36h
+period). The Q24h period (November 2007 to March 2010) is the
+model-building cohort itself; the Q36h period (January 2011 to May
+2012) was not used in fitting, so it is an out-of-sample check. Table 1 of the
+follow-up gives birth weight and SCr (day of life 2) as mean +/- SD
+(min, max) per period; levels were drawn at the 2nd or 3rd dose (mean
+2.2 days after the first dose in the Q24h period, 3.2 days in the
+Q36h period), troughs just before a dose and peaks 30 minutes after
+the end of a 30-minute infusion. The vignette therefore samples the
+trough just before the 3rd dose and the peak 1 h after its start.
+
+Each virtual cohort has 200 neonates, with birth weight and SCr drawn
+from normal distributions with the period's mean and SD and redrawn
+when outside the period's observed range. Simulated levels include the
+proportional residual error (`sim` column). The follow-up also reports
+the individual Bayesian clearances, scaled to 70 kg with a 0.75
+exponent; the simulated individual `cl` is scaled the same way.
+
+```{r jp-cohort}
+jp_periods <- tibble::tribble(
+  ~period, ~tau, ~bw_mean, ~bw_sd, ~bw_lo, ~bw_hi, ~scr_mean, ~scr_sd, ~scr_lo, ~scr_hi,
+  "Q24h",  24,   3.26,     0.58,   2.23,   4.83,   1.0,       0.3,     0.5,     1.5,
+  "Q36h",  36,   3.45,     0.57,   1.87,   4.64,   1.0,       0.2,     0.6,     1.3
+)
+
+set.seed(20131010)
+n_jp <- 200L
+jp_events <- dplyr::bind_rows(lapply(seq_len(nrow(jp_periods)), function(k) {
+  pp <- jp_periods[k, ]
+  subj <- data.frame(
+    id       = (k - 1L) * 1000L + seq_len(n_jp),
+    WT_BIRTH = draw_in_range(n_jp, pp$bw_mean, pp$bw_sd, pp$bw_lo, pp$bw_hi),
+    CREAT    = draw_in_range(n_jp, pp$scr_mean, pp$scr_sd, pp$scr_lo, pp$scr_hi),
+    period   = pp$period
+  )
+  doses <- tidyr::expand_grid(subj, time = c(0, 1, 2) * pp$tau) |>
+    dplyr::mutate(evid = 1L, cmt = "central", amt = 5 * WT_BIRTH,
+                  rate = amt / 0.5)
+  obs <- tidyr::expand_grid(subj, time = 2 * pp$tau + c(0, 1)) |>
+    dplyr::mutate(evid = 0L, cmt = "central", amt = 0, rate = 0)
+  dplyr::bind_rows(doses, obs)
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+jp_sim <- rxode2::rxSolve(
+  mod, events = jp_events, keep = c("period", "WT_BIRTH")
+) |>
+  as.data.frame() |>
+  dplyr::left_join(
+    dplyr::select(jp_periods, period, tau), by = "period"
+  ) |>
+  dplyr::mutate(
+    level = ifelse(abs(time - 2 * tau) < 1e-6, "trough", "peak"),
+    cl70  = cl * (70 / WT_BIRTH)^0.75
+  )
+
+jp_summary <- jp_sim |>
+  dplyr::group_by(period) |>
+  dplyr::summarise(
+    trough_mean = mean(sim[level == "trough"]),
+    trough_sd   = stats::sd(sim[level == "trough"]),
+    pct_trough_gt_2 = 100 * mean(sim[level == "trough"] > 2),
+    peak_mean   = mean(sim[level == "peak"]),
+    peak_sd     = stats::sd(sim[level == "peak"]),
+    cl70_mean   = mean(cl70[level == "trough"]),
+    cl70_sd     = stats::sd(cl70[level == "trough"]),
+    .groups = "drop"
+  )
+
+jp_published <- tibble::tribble(
+  ~period, ~trough_obs, ~pct_gt2_obs, ~peak_obs,    ~cl70_obs,
+  "Q24h",  "2.0 +/- 0.8", 38,        "11.4 +/- 2.3", "1.17 +/- 0.24",
+  "Q36h",  "0.9 +/- 0.4", 4,         "10.0 +/- 1.9", "1.15 +/- 0.19"
+)
+
+jp_published |>
+  dplyr::left_join(jp_summary, by = "period") |>
+  dplyr::transmute(
+    period,
+    trough_obs,
+    trough_sim = sprintf("%.1f +/- %.1f", trough_mean, trough_sd),
+    pct_gt2_obs,
+    pct_gt2_sim = round(pct_trough_gt_2),
+    peak_obs,
+    peak_sim = sprintf("%.1f +/- %.1f", peak_mean, peak_sd),
+    cl70_obs,
+    cl70_sim = sprintf("%.2f +/- %.2f", cl70_mean, cl70_sd)
+  ) |>
+  dplyr::rename(
+    "Period" = period,
+    "Trough, observed (mg/L)" = trough_obs,
+    "Trough, simulated (mg/L)" = trough_sim,
+    "% trough > 2, observed" = pct_gt2_obs,
+    "% trough > 2, simulated" = pct_gt2_sim,
+    "Peak, observed (mg/L)" = peak_obs,
+    "Peak, simulated (mg/L)" = peak_sim,
+    "CL (L/h/70 kg), observed Bayesian" = cl70_obs,
+    "CL (L/h/70 kg), simulated" = cl70_sim
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Frymoyer 2013 J Perinatol (Results and Abstract; mean +/- SD) vs",
+      "the packaged model, 200 virtual neonates per period."
+    )
+  )
+```
+
+Mean clearance per 70 kg is the closest comparison, because it does
+not depend on when the levels were drawn. Mean troughs are within 15%;
+the simulated peaks run about 5-10% above the observed ones. Since the levels
+were drawn at the 2nd or 3rd dose and not all at the 3rd, the timing
+used here is only approximate.
+
+```{r jp-check}
+jp_obs_means <- c(Q24h = 2.0, Q36h = 0.9)
+jp_trough_rel <- jp_summary$trough_mean / jp_obs_means[jp_summary$period] - 1
+jp_cl70_rel <- jp_summary$cl70_mean / c(Q24h = 1.17, Q36h = 1.15)[jp_summary$period] - 1
+jp_trough_rel
+jp_cl70_rel
+stopifnot(
+  # Structural: a mis-transcribed CL, V, dose or unit moves both cohorts'
+  # mean trough by more than this. (The SCr reference alone moves troughs
+  # by about 13%; the typical-value check above is the gate for it.)
+  all(abs(jp_trough_rel) < 0.25),
+  # The q24h -> q36h switch roughly halves the trough (2.0 -> 0.9).
+  jp_summary$trough_mean[jp_summary$period == "Q24h"] >
+    1.6 * jp_summary$trough_mean[jp_summary$period == "Q36h"],
+  # Mean CL per 70 kg against the follow-up's Bayesian estimates.
+  all(abs(jp_cl70_rel) < 0.15)
+)
+```
+
 # Assumptions and deviations
 
-- **Reference birth weight 3.3 kg.** The Abstract and Discussion use
-  3.3 kg as the typical neonate weight to which the published clearance
-  estimate 0.034 L/h/kg corresponds (giving CL = 0.111 L/h at 3.3 kg,
-  matching Table 2). The cohort median birth weight in Table 1 is 3.32
-  kg; the difference between 3.3 and 3.32 changes CL by 0.5% and is
-  immaterial for replication of Table 3.
-- **Reference SCr 0.9 mg/dL.** The cohort median SCr on PNA day 1 is
-  0.9 mg/dL (Table 1 IQR 0.8-1.2). Methods state "Continuous covariates
-  were scaled to their median values"; 0.9 mg/dL is the median used.
-- **Sign of the SCr exponent.** Table 2 prints the exponent magnitude
-  (0.566) but the equation form is not written out as a decoded formula
-  in the manuscript. The Results narrative provides the direction:
-  "a typical neonate with SCr 1.4 mg/dL had a clearance 27% lower than
-  a neonate with SCr 0.8 mg/dL". Setting `e_creat_cl = -0.566` and
-  computing `(1.4/0.8)^(-0.566) = 0.729` reproduces the published 27.1%
-  reduction; the positive form `(1.4/0.8)^(+0.566) = 1.37` would imply
-  37% higher CL at higher SCr, contradicting the narrative. The
-  packaged model encodes the negative sign explicitly with a comment.
+- **Reference birth weight 3.3 kg and reference SCr 1 mg/dL.** Both
+  come from the clearance equation printed in the Table 2 footnote,
+  CL (L/h) = 0.111 x (Birthweight/3.3 kg)^0.75 x (1/Cr, mg/dl)^0.566,
+  which the J Perinatol follow-up reprints unchanged. The Methods
+  sentence "Continuous covariates were scaled to their median values"
+  would suggest the cohort median SCr (0.9 mg/dL), but the Discussion
+  settles it: CL = 0.118 L/h for the typical neonate with SCr 0.9
+  mg/dL, which is 0.111 x (1/0.9)^0.566 = 0.1178 L/h, whereas a 0.9
+  mg/dL reference would give 0.111 L/h. The typical-value check above
+  asserts this. Earlier versions of this model used a 0.9 mg/dL
+  reference, which under-predicted clearance by 5.8% at every SCr.
+- **SCr distribution for the Table 3 comparison.** The paper sampled
+  SCr from the study population's distribution truncated to 0.5-1.5
+  mg/dL but does not give its form. The vignette uses a normal
+  distribution with the cohort's mean and SD (1.0 +/- 0.3 mg/dL, J
+  Perinatol Table 1, Q24h period; the same 29 neonates). Birth weight
+  is held at 3.3 kg instead of the paper's CDC curves; because Vc
+  scales with BW and CL with BW^0.75, BW mainly widens the spread and
+  barely moves the medians.
+- **Abstract per-kg values are not used.** The Abstract gives 0.034
+  L/h/kg and 0.52 L/kg for the typical neonate. Neither matches Table
+  2 at 3.3 kg (V = 1.56 L is 0.47 L/kg, as the Discussion states), so
+  the Discussion values (0.036 L/h/kg, 0.47 L/kg) are taken as the
+  correct ones.
+- **Sign of the SCr exponent.** Table 2 lists 0.566 against the
+  footnote term (1/Cr)^0.566, so CL falls as SCr rises:
+  `e_creat_cl = -0.566` on `CREAT/1`. The Results agree: "a typical
+  neonate with SCr 1.4 mg/dL had a clearance 27% lower than a neonate
+  with SCr 0.8 mg/dL", and (1.4/0.8)^(-0.566) = 0.729.
+- **J Perinatol cohort covariates.** The follow-up reports birth weight
+  and SCr only as mean +/- SD with range per period; the external check
+  draws them from normal distributions truncated to the reported range.
+  Three Q24h neonates had no SCr; the draw ignores that.
 - **Hypothermia not modelled as a covariate.** Every neonate in the
   cohort was undergoing whole-body hypothermia at 33.5 degrees C.
   Discussion: "We were unable to evaluate the independent impact of
@@ -486,7 +714,7 @@ knitr::kable(
   vignette uses `rate = amt / 0.5` to deliver each 30-minute infusion
   as in the source paper.
 - **Errata not located.** A targeted search of the journal landing
-  page and Google Scholar at extraction time did not turn up an
-  erratum for this article. If one is later identified that revises
+  page and Google Scholar did not turn up an erratum for this article
+  (re-checked against EuropePMC 2026-12-24). If one is later identified that revises
   a Table 2 estimate, the packaged values should be refreshed
   accordingly.
