@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Casanova 2025 eribulin ([doi:10.1016/j.esmoop.2024.104129](https://doi.org/10.1016/j.esmoop.2024.104129)) -- pooled pediatric (relapsed/refractory solid tumors and sarcomas) and adult (soft tissue sarcoma and advanced solid tumors) cancer patients.
+- Add Shadid 2025 cholecalciferol (vitamin D3) prenatal population PK model ([doi:10.1016/j.biopha.2025.117859](https://doi.org/10.1016/j.biopha.2025.117859)) -- pregnant women in the VDAART and COPSAC2010 trials (promotes `D25OH_BL` to general scope).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
