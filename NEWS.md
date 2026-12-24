@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Shi 2026 vancomycin ([doi:10.3389/fmed.2026.1829805](https://doi.org/10.3389/fmed.2026.1829805)) -- adult hospitalized patients with burns.
+- Add Zitzmann 2026 bemnifosbuvir HCV viral kinetics ([doi:10.1002/cpt.70342](https://doi.org/10.1002/cpt.70342)) -- adults with chronic HCV infection on 7 days of bemnifosbuvir monotherapy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
