@@ -148,6 +148,8 @@ navbar:
         href: articles/Sluka_2016_acetaminophen.html
       - text: "Acetaminophen human (Yamamoto 2017b)"
         href: articles/Yamamoto_2017b_cns_distribution.html
+      - text: "Acetaminophen human pbpk (Unnikrishnan 2026)"
+        href: articles/Unnikrishnan_2026_httk_brain_adipose.html
       - text: "Acetaminophen microdialysis rat pbpk (Hirasawa 2022)"
         href: articles/Hirasawa_2022_leicns_pk31_csf_flow.html
       - text: "Acetaminophen pbpk (Sluka 2016)"
@@ -162,6 +164,8 @@ navbar:
         href: articles/Yamamoto_2017b_cns_distribution.html
       - text: "Acetaminophen rat pbpk (Hirasawa 2022)"
         href: articles/Hirasawa_2022_leicns_pk31_csf_flow.html
+      - text: "Acetaminophen rat pbpk (Unnikrishnan 2026)"
+        href: articles/Unnikrishnan_2026_httk_brain_adipose.html
       - text: "Acetaminophen rat pbpk (Westerhout 2012)"
         href: articles/Westerhout_2012_acetaminophen_rat_pbpk.html
       - text: "Acetaminophen rat pbpk (Yamamoto 2017)"
@@ -14632,6 +14636,7 @@ articles:
   - articles/Ulaszek_2026_tafamidis
   - articles/Ulldemolins_2015_meropenem
   - articles/Umpierrez_2021_cyclosporine
+  - articles/Unnikrishnan_2026_httk_brain_adipose
   - articles/Upton_2025_cycloserine_clofazimine
   - articles/Urien_2004_cisplatin
   - articles/Urien_2005_capecitabine
