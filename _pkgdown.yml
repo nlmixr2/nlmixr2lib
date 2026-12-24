@@ -1522,8 +1522,8 @@ navbar:
         href: articles/Krzyzanski_2021_corticosteroids.html
       - text: "Betamethasone (Schoenmakers 2025)"
         href: articles/Schoenmakers_2025_betamethasone.html
-      - text: "Betamethasone horse (Sullivan 2026)"
-        href: articles/Sullivan_2026_betamethasone_horse.html
+      - text: "Betamethasone horse (Kuroda 2026)"
+        href: articles/Kuroda_2026_betamethasone_horse.html
       - text: "Bevacizumab (Han 2015)"
         href: articles/Han_2015_bevacizumab.html
       - text: "Bevacizumab (Han 2016)"
@@ -16155,6 +16155,7 @@ articles:
   - articles/Kuroda_2023_cephalothin
   - articles/Kuroda_2024_fosfomycin_horse
   - articles/Kuroda_2024_quinidine_horse
+  - articles/Kuroda_2026_betamethasone_horse
   - articles/Kurosawa_2021_bedaquiline
   - articles/Kurup_2024_DZIF10c
   - articles/Kushwah_2021_rivaroxaban

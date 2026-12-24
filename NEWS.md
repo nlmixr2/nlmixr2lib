@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jiang 2026 voriconazole ([doi:10.3389/fphar.2026.1979373](https://doi.org/10.3389/fphar.2026.1979373)) -- Chinese adults on intravenous voriconazole with trough TDM.
+- Add Kuroda 2026 betamethasone ([doi:10.1002/dta.70144](https://doi.org/10.1002/dta.70144)) -- healthy Thoroughbred and Standardbred horses given intravenous, intramuscular and intranasal jet betamethasone sodium phosphate.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
