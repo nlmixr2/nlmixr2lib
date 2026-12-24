@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hahn 2026 crystalloid fluid volume kinetics ([doi:10.1016/j.jointm.2025.08.008](https://doi.org/10.1016/j.jointm.2025.08.008)) -- non-septic and acutely septic sheep (registers the covariates `SCORE_ADRENERGIC_BETA1`, `SCORE_ADRENERGIC_ALPHA1` and `SCORE_ADRENERGIC_DOPAMINE`).
+- Add Olivares 2025 antibiotic impact on gut microbiota diversity ([doi:10.1080/19490976.2024.2442523](https://doi.org/10.1080/19490976.2024.2442523)) -- healthy adults; QSP models coupling ceftriaxone, ceftazidime/avibactam and piperacillin/tazobactam fecal PK to an indirect-response model of the Shannon diversity index.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
