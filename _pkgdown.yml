@@ -962,6 +962,8 @@ navbar:
         href: articles/Merchan_2015_azithromycin.html
       - text: "Azithromycin (Sampson 2014)"
         href: articles/Sampson_2014_azithromycin.html
+      - text: "Azithromycin (Zhao 2014)"
+        href: articles/Zhao_2014_azithromycin_chloroquine.html
       - text: "Azithromycin (Zheng 2014)"
         href: articles/Zheng_2014_azithromycin.html
       - text: "Azithromycin (Zheng 2018)"
@@ -2090,6 +2092,8 @@ navbar:
         href: articles/Simpson_2013_chloroquine.html
       - text: "Chloroquine (Yao 2021)"
         href: articles/Yao_2021_chloroquine.html
+      - text: "Chloroquine (Zhao 2014)"
+        href: articles/Zhao_2014_azithromycin_chloroquine.html
       - text: "Chloroquine plasma (AbdRahman 2020)"
         href: articles/AbdRahman_2020_chloroquine.html
       - text: "Chloroquine wholeblood (AbdRahman 2020)"
@@ -15148,6 +15152,7 @@ articles:
   - articles/Zhao_2010_mycophenolic_acid
   - articles/Zhao_2012_abacavir
   - articles/Zhao_2013_abacavir
+  - articles/Zhao_2014_azithromycin_chloroquine
   - articles/Zhao_2014_ciprofloxacin
   - articles/Zhao_2014_vancomycin
   - articles/Zhao_2015_teicoplanin

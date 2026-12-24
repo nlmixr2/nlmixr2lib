@@ -1,0 +1,486 @@
+---
+title: "Azithromycin and chloroquine (Zhao 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Azithromycin and chloroquine (Zhao 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Zhao 2014 fitted two independent population PK models to the same 219
+subjects, who received the fixed-dose azithromycin-chloroquine (AZCQ)
+combination tablet: a three-compartment model for serum azithromycin and a
+two-compartment model with an absorption lag for plasma chloroquine. Each is
+packaged as its own model file.
+
+* Citation: `r rxode2::rxode(readModelDb("Zhao_2014_azithromycin"))$reference`
+* Azithromycin: `r rxode2::rxode(readModelDb("Zhao_2014_azithromycin"))$description`
+* Chloroquine: `r rxode2::rxode(readModelDb("Zhao_2014_chloroquine"))$description`
+* Article: <https://doi.org/10.1186/1475-2875-13-36>
+
+# Population
+
+Data were pooled from two Pfizer studies. Study 1 was an open-label efficacy
+trial of AZCQ against artemether-lumefantrine in children with symptomatic
+uncomplicated *Plasmodium falciparum* malaria at six sites in sub-Saharan
+Africa; only the AZCQ arm is in the PK analysis. Children were enrolled in
+two age cohorts (5-12 years and 6-59 months) and received about 30 mg/kg
+azithromycin and 10 mg/kg chloroquine once daily for three days, as
+300/100 mg tablets (>= 20 kg) or 150/50 mg tablets (5 to < 20 kg). Sampling
+was sparse: pre-dose on days 0 and 2, 3 h and 8 h after the day-2 dose, and
+once at a random time on day 7. Study 2 was a single-dose bioavailability
+study in healthy US adults who took either two AZCQ 250/155 mg tablets or
+commercial azithromycin 500 mg plus chloroquine 300 mg tablets, sampled
+intensively to 96 h.
+
+The final data set held 1,198 azithromycin and 1,197 chloroquine
+concentrations from 219 subjects: 40 adults, 123 children under 5 years and
+56 children aged 5 to 12 years (Zhao 2014 Results). Zhao 2014 publishes no
+demographics table. The companion efficacy report (Sykes 2015,
+doi:10.1186/s12936-015-0620-8, Table 2) gives the weight of the 124
+AZCQ-treated children aged 6-59 months: mean 12.5 kg (SD 3.1), range
+6.1-19.0 kg. The same information is available programmatically via
+`rxode2::rxode(readModelDb("Zhao_2014_azithromycin"))$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The table
+collects them.
+
+| Model | Parameter | Value | Source |
+|-------|-----------|-------|--------|
+| both | Reference weight | 70 kg | Methods, 'Population PK analysis' (reference patient) |
+| both | `e_wt_cl` (exponent on clearances) | 0.75, fixed | Methods; Table 2 'Normalized for weight 0.75 FIXED' |
+| both | `e_wt_vc` (exponent on volumes) | 1, fixed | Methods; Table 2 'Normalized for weight 1 FIXED' |
+| AZ | `lka` | log(0.259 1/h) | Table 2, Ka |
+| AZ | `lcl` | log(100 L/h) | Table 2, CL/F |
+| AZ | `lvc` | log(186 L) | Table 2, V1/F |
+| AZ | `lq` | log(180 L/h) | Table 2, Q2/F |
+| AZ | `lvp` | log(2,890 L) | Table 2, V2/F |
+| AZ | `lq2` | log(10.6 L/h) | Table 2, Q3/F |
+| AZ | `lvp2` | log(2,610 L) | Table 2, V3/F |
+| AZ | `etalcl`, `etalvc` | 31.3% CV, 113% CV, correlation 0.28 | Table 2, IIV column |
+| AZ | `expSd` | 0.406 | Table 2, residual error |
+| CQ | `lka` | log(6.12 1/h) | Table 2, Ka |
+| CQ | `ltlag` | log(0.387 h) | Table 2, LAG |
+| CQ | `lcl` | log(59.1 L/h) | Table 2, CL/F |
+| CQ | `lvc` | log(2,870 L) | Table 2, V1/F |
+| CQ | `lq` | log(61.4 L/h) | Table 2, Q2/F |
+| CQ | `lvp` | log(1,890 L) | Table 2, V2/F |
+| CQ | `etalcl`, `etalvc` | 30.5% CV, 46.6% CV, correlation 0.72 | Table 2, IIV column |
+| CQ | `expSd` | 0.249 | Table 2, residual error |
+| both | Structure: 3-compartment (AZ), 2-compartment with lag (CQ), first-order absorption, linear elimination | | Results, 'Models' |
+| both | Log-transform-both-sides residual error | | Methods, 'Population PK analysis' |
+
+# Virtual cohorts
+
+Three cohorts mirror the paper's age groups. Weights for the 6-59 month
+cohort follow Sykes 2015 Table 2 (normal, mean 12.5 kg, SD 3.1 kg, redrawn
+outside 6.1-19.0 kg). Neither paper reports weights for the 5-12 year cohort
+or for the adults, so those are assumptions (see *Assumptions and
+deviations*). Children take 30 mg/kg azithromycin and 10 mg/kg chloroquine
+once daily for three days; adults take a single 500 mg azithromycin and
+310 mg chloroquine dose (two 250/155 mg AZCQ tablets).
+
+Random effects are drawn in base R and passed as data columns so that the
+cohort, and every check below, is the same on every machine.
+
+```{r cohort}
+mod_az <- readModelDb("Zhao_2014_azithromycin")
+mod_cq <- readModelDb("Zhao_2014_chloroquine")
+
+draw_wt <- function(n, mean, sd, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rnorm(n, mean, sd)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+
+draw_eta <- function(n, om) {
+  z <- matrix(rnorm(n * 2), ncol = 2)
+  e <- z %*% chol(om)
+  data.frame(etalcl = e[, 1], etalvc = e[, 2])
+}
+
+om_az <- matrix(c(0.09346, 0.07765, 0.07765, 0.82282), 2)
+om_cq <- matrix(c(0.08895, 0.09519, 0.09519, 0.19652), 2)
+
+n_per <- 120
+set.seed(20140136)
+cohort <- data.frame(
+  id = seq_len(3 * n_per),
+  group = rep(c("6-59 m", "5-12 y", ">=18 y"), each = n_per),
+  WT = c(
+    draw_wt(n_per, 12.5, 3.1, 6.1, 19.0),
+    draw_wt(n_per, 25, 6, 15, 45),
+    draw_wt(n_per, 75, 12, 50, 110)
+  )
+)
+cohort$group <- factor(cohort$group, levels = c("6-59 m", "5-12 y", ">=18 y"))
+eta_az <- draw_eta(nrow(cohort), om_az)
+eta_cq <- draw_eta(nrow(cohort), om_cq)
+
+cohort |>
+  group_by(group) |>
+  summarise(n = n(), WT_mean = mean(WT), WT_min = min(WT), WT_max = max(WT)) |>
+  knitr::kable(digits = 1)
+```
+
+```{r events}
+make_events <- function(cohort, eta, child_mgkg, adult_mg, obs_times) {
+  rows <- lapply(seq_len(nrow(cohort)), function(i) {
+    adult <- cohort$group[i] == ">=18 y"
+    dose_times <- if (adult) 0 else c(0, 24, 48)
+    amt <- if (adult) adult_mg else child_mgkg * cohort$WT[i]
+    d <- data.frame(time = dose_times, amt = amt, evid = 1, cmt = "depot")
+    o <- data.frame(time = obs_times, amt = 0, evid = 0, cmt = "central")
+    out <- rbind(d, o)
+    out$id <- cohort$id[i]
+    out$WT <- cohort$WT[i]
+    out$group <- cohort$group[i]
+    out$etalcl <- eta$etalcl[i]
+    out$etalvc <- eta$etalvc[i]
+    out
+  })
+  bind_rows(rows) |> arrange(id, time, desc(evid))
+}
+
+obs_times <- sort(unique(c(seq(0, 12, by = 0.25), seq(13, 72, by = 1), seq(74, 200, by = 2))))
+ev_az <- make_events(cohort, eta_az, 30, 500, obs_times)
+ev_cq <- make_events(cohort, eta_cq, 10, 310, obs_times)
+
+sim_az <- rxSolve(mod_az, ev_az, omega = NA, returnType = "data.frame", keep = "group") |>
+  mutate(drug = "Azithromycin")
+sim_cq <- rxSolve(mod_cq, ev_cq, omega = NA, returnType = "data.frame", keep = "group") |>
+  mutate(drug = "Chloroquine")
+sim <- bind_rows(sim_az, sim_cq) |> mutate(conc_ngml = 1000 * Cc)
+```
+
+The random effects passed as columns are confirmed to reach the solve: the
+individual clearance equals the typical value times `exp(etalcl)` exactly.
+
+```{r eta-check}
+chk <- sim_az |>
+  group_by(id) |>
+  slice(1) |>
+  ungroup() |>
+  left_join(cohort, by = c("id", "WT", "group")) |>
+  mutate(cl_expected = 100 * (WT / 70)^0.75 * exp(eta_az$etalcl[id]))
+stopifnot(max(abs(chk$cl / chk$cl_expected - 1)) < 1e-10)
+```
+
+# Concentration-time profiles
+
+Replicates the layout of Figure 3 of Zhao 2014 (median and 95% prediction
+interval), split by age group. Concentrations are shown in ng/mL, the units of
+the published figures (their axis titles read mg/L and mcg/mL, but the values
+and the assay limits of quantification are in ng/mL). The bands are of
+individual predictions without residual error.
+
+```{r profiles, fig.width = 8, fig.height = 6}
+sim |>
+  filter(time > 0) |>
+  group_by(drug, group, time) |>
+  summarise(
+    med = median(conc_ngml),
+    lo = quantile(conc_ngml, 0.025),
+    hi = quantile(conc_ngml, 0.975),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  facet_grid(drug ~ group) +
+  scale_y_log10() +
+  labs(x = "Time after first dose (h)", y = "Concentration (ng/mL)")
+```
+
+# Comparison with the observed paediatric concentrations
+
+Sykes 2015 Table 5 reports the mean observed concentrations in the AZCQ arm
+of the same paediatric study whose data Zhao 2014 modelled. For the 6-59 month
+cohort, whose weights are published, the model is compared with those means
+at the day-2 pre-dose time (48 h after the first dose), 3 h and 8 h after the
+day-2 dose, and on day 7 (taken as 168 h; the day-7 sample time was random).
+The simulated mean includes the log-normal residual error analytically
+(a factor of `exp(expSd^2 / 2)`).
+
+```{r sykes}
+sykes <- data.frame(
+  drug = rep(c("Azithromycin", "Chloroquine"), each = 4),
+  time = rep(c(48, 51, 56, 168), 2),
+  label = rep(c("Day 2 pre-dose", "Day 2, 3 h", "Day 2, 8 h", "Day 7"), 2),
+  observed_mean = c(195, 906, 467, 26.9, 131, 331, 295, 35.1)
+)
+ruv_inflation <- c(Azithromycin = exp(0.406^2 / 2), Chloroquine = exp(0.249^2 / 2))
+
+cmp_sykes <- sim |>
+  filter(group == "6-59 m", time %in% c(48, 51, 56, 168)) |>
+  group_by(drug, time) |>
+  summarise(simulated_mean = mean(conc_ngml), .groups = "drop") |>
+  mutate(simulated_mean = simulated_mean * ruv_inflation[drug]) |>
+  inner_join(sykes, by = c("drug", "time")) |>
+  mutate(pct_diff = 100 * (simulated_mean / observed_mean - 1))
+
+cmp_sykes |>
+  select(drug, label, observed_mean, simulated_mean, pct_diff) |>
+  rename(
+    Drug = drug, `Sample` = label, `Observed mean (ng/mL)` = observed_mean,
+    `Simulated mean (ng/mL)` = simulated_mean, `% diff` = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  # A mis-transcribed clearance, volume or allometric reference moves every
+  # one of these means by tens of percent.
+  abs(median(cmp_sykes$pct_diff)) < 15,
+  quantile(abs(cmp_sykes$pct_diff), 0.75) < 30
+)
+```
+
+Doses here are exactly 30 and 10 mg/kg, while the study gave whole and half
+tablets by weight band, so each child's actual mg/kg varied.
+
+Table 2 of Zhao 2014 prints no 'Normalized for weight' row under the
+azithromycin Q3/F and V3/F (see *Assumptions and deviations*). The same
+comparison with those two parameters left unscaled is below. With them
+unscaled, the three day-2 means come closer to the observations (within
+about 10% instead of 11-26% above them) and the day-7 mean moves about 20%
+above the observation instead of matching it. Neither reading is clearly
+favoured: the study gave banded whole and half tablets rather than exactly
+30 mg/kg, the day-7 sample was taken at a random time, and the means are of
+sparse samples that the model was fitted to individually.
+
+```{r sykes-unscaled}
+mod_az_unscaled <- mod_az |>
+  model(q2 <- exp(lq2)) |>
+  model(vp2 <- exp(lvp2))
+sim_az_u <- rxSolve(mod_az_unscaled, ev_az, omega = NA, returnType = "data.frame", keep = "group")
+cmp_unscaled <- sim_az_u |>
+  filter(group == "6-59 m", time %in% c(48, 51, 56, 168)) |>
+  group_by(time) |>
+  summarise(simulated_mean = 1000 * mean(Cc) * ruv_inflation[["Azithromycin"]], .groups = "drop") |>
+  inner_join(filter(sykes, drug == "Azithromycin"), by = "time") |>
+  mutate(pct_diff_unscaled = 100 * (simulated_mean / observed_mean - 1)) |>
+  select(label, observed_mean, pct_diff_unscaled) |>
+  left_join(
+    cmp_sykes |> filter(drug == "Azithromycin") |> select(label, pct_diff_scaled = pct_diff),
+    by = "label"
+  )
+cmp_unscaled |>
+  rename(
+    Sample = label, `Observed mean (ng/mL)` = observed_mean,
+    `% diff, Q3/F and V3/F scaled (packaged)` = pct_diff_scaled,
+    `% diff, Q3/F and V3/F unscaled` = pct_diff_unscaled
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+# Dose-normalised exposure (Figure 4 and the Results)
+
+Zhao 2014 computed each subject's AUCinf as dose divided by their individual
+CL/F, then divided it by the dose in mg/kg, so the quantity is
+`WT / (CL/F)`. The same is computed here from each virtual subject's
+individual `cl`. Because CL/F scales as `WT^0.75`, it equals
+`WT^0.25 * exp(-etalcl) * 70^0.75 / CL_ref`.
+
+```{r auc-dn}
+indiv <- sim |>
+  group_by(drug, id) |>
+  slice(1) |>
+  ungroup() |>
+  mutate(auc_dn = WT / cl)
+```
+
+```{r fig4, fig.width = 8, fig.height = 4}
+ggplot(indiv, aes(group, auc_dn)) +
+  geom_boxplot(outlier.shape = NA) +
+  facet_wrap(~drug, scales = "free_y") +
+  labs(x = "Age group", y = "AUCinf / dose (mg*h/L per mg/kg)")
+```
+
+Replicates Figure 4 of Zhao 2014. The paper reports the means of this
+quantity for the pooled children and for the adults (Results and Abstract).
+
+```{r fig4-table}
+sim_auc <- indiv |>
+  mutate(age = ifelse(group == ">=18 y", "Adults", "Children")) |>
+  group_by(drug, age) |>
+  summarise(aucinf.obs = mean(auc_dn), .groups = "drop")
+
+ref_auc <- data.frame(
+  drug = c("Azithromycin", "Azithromycin", "Chloroquine", "Chloroquine"),
+  age = c("Children", "Adults", "Children", "Adults"),
+  aucinf.obs = c(0.488, 0.745, 0.836, 1.27)
+)
+
+ncaComparisonTable(
+  sim_auc, ref_auc,
+  by = c("drug", "age"),
+  units = c(aucinf.obs = "mg*h/L per mg/kg")
+) |>
+  knitr::kable()
+```
+
+The adult and child means depend on the assumed weights, which are not
+published for the adults or the 5-12 year cohort. One comparison does not:
+in the same subjects, the azithromycin-to-chloroquine ratio of
+dose-normalised AUC is the ratio of the two typical clearances,
+100 / 59.1 = 1.692, whatever the weight. The paper's means give 1.705 in
+adults and 1.713 in children. The ratio of the simulated cohort means is
+shown for reference; it carries sampling noise because the two drugs' random
+effects are independent draws. The ratio is asserted below on a
+typical-value (all random effects zero) solve through PKNCA.
+
+```{r ratio}
+ratio_paper <- c(adults = 1.27 / 0.745, children = 0.836 / 0.488)
+ratio_sim <- sim_auc |>
+  pivot_wider(names_from = drug, values_from = aucinf.obs) |>
+  mutate(ratio = Chloroquine / Azithromycin)
+ratio_sim
+```
+
+# Single-dose NCA in adults
+
+PKNCA is run on single-dose profiles of the adult cohort (500 mg
+azithromycin, 310 mg chloroquine), simulated to 3,000 h so that little of the
+azithromycin AUC is extrapolated.
+
+```{r nca-sim}
+nca_times <- sort(unique(c(seq(0, 24, by = 0.5), seq(28, 200, by = 4), seq(250, 3000, by = 50))))
+adults <- cohort[cohort$group == ">=18 y", ]
+# A 70 kg adult with all random effects zero is added as id 0.
+adults0 <- rbind(data.frame(id = 0, group = ">=18 y", WT = 70), adults)
+eta0 <- function(eta) rbind(data.frame(etalcl = 0, etalvc = 0), eta[adults$id, ])
+single_dose <- function(mod, cohort, eta, amt) {
+  d <- data.frame(
+    id = cohort$id, time = 0, amt = amt, evid = 1, cmt = "depot",
+    WT = cohort$WT, group = cohort$group,
+    etalcl = eta$etalcl, etalvc = eta$etalvc
+  )
+  o <- merge(d[, c("id", "WT", "group", "etalcl", "etalvc")], data.frame(time = nca_times))
+  o$amt <- 0
+  o$evid <- 0
+  o$cmt <- "central"
+  ev <- bind_rows(d, o) |> arrange(id, time, desc(evid))
+  rxSolve(mod, ev, omega = NA, returnType = "data.frame", keep = "group")
+}
+sd_all <- bind_rows(
+  single_dose(mod_az, adults0, eta0(eta_az), 500) |> mutate(drug = "Azithromycin", amt_mg = 500),
+  single_dose(mod_cq, adults0, eta0(eta_cq), 310) |> mutate(drug = "Chloroquine", amt_mg = 310)
+)
+
+conc <- sd_all |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, drug)
+doses <- sd_all |>
+  group_by(id, drug) |>
+  slice(1) |>
+  ungroup() |>
+  transmute(id, drug, time = 0, amt = amt_mg)
+
+pk_data <- PKNCAdata(
+  PKNCAconc(conc, Cc ~ time | drug + id),
+  PKNCAdose(doses, amt ~ time | drug + id),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cmax = TRUE, tmax = TRUE, half.life = TRUE)
+)
+pk_res <- as.data.frame(pk.nca(pk_data))
+
+auc_nca <- pk_res |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  left_join(sd_all |> group_by(id, drug) |> slice(1) |> ungroup() |> select(id, drug, WT, amt_mg, cl),
+    by = c("id", "drug")
+  )
+
+# Mass balance: AUCinf * individual CL/F returns the dose.
+stopifnot(abs(median(auc_nca$PPORRES * auc_nca$cl / auc_nca$amt_mg) - 1) < 0.01)
+
+# Weight-independent ratio of dose-normalised AUC for the typical subject
+# (id 0), from PKNCA, against the model's CL ratio and the paper's means.
+typ_auc <- auc_nca |>
+  filter(id == 0) |>
+  mutate(auc_dn = PPORRES / (amt_mg / WT))
+ratio_typ <- typ_auc$auc_dn[typ_auc$drug == "Chloroquine"] /
+  typ_auc$auc_dn[typ_auc$drug == "Azithromycin"]
+c(typical = ratio_typ, ratio_paper)
+stopifnot(
+  abs(ratio_typ / (100 / 59.1) - 1) < 0.01,
+  all(abs(ratio_typ / ratio_paper - 1) < 0.02)
+)
+```
+
+```{r nca-adult}
+pk_res |>
+  filter(id != 0, PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  group_by(drug, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  rename(
+    Drug = drug, `Cmax (mg/L)` = cmax, `Tmax (h)` = tmax,
+    `AUC0-inf (mg*h/L)` = aucinf.obs, `t1/2 (h)` = half.life
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+Zhao 2014 publishes no NCA table. The comparisons above (Sykes 2015 means and
+the Results' dose-normalised AUC means) are the available published targets.
+
+# Assumptions and deviations
+
+* **The printed 'CL:V1 covariance' values are correlation coefficients.**
+  Table 2 labels the off-diagonal IIV entries 'CL:V1 covariance 0.28'
+  (azithromycin) and '0.72' (chloroquine). Read as covariances, the
+  chloroquine value with CL/F and V1/F variances of about 0.09 and 0.20 would
+  imply a correlation near 5, which is impossible. Both are therefore taken as
+  correlations, and the covariances in the model files are
+  `cov = rho * sqrt(omega2_CL * omega2_V1)`.
+* **IIV variances use `omega^2 = log(CV^2 + 1)`** on the Table 2 %CV values.
+* **The residual error is an SD on the log scale.** The analysis used
+  log-transform-both-sides; Table 2 prints 0.406 (azithromycin) and 0.249
+  (chloroquine) without saying whether these are variances or SDs. They are
+  taken as SDs: the observed-versus-individual-prediction scatter in Figure 2
+  (log scale) lies mostly within about +/-0.5 log units for chloroquine and
+  +/-0.8 for azithromycin, consistent with SDs of 0.249 and 0.406 and not
+  with SDs of 0.50 and 0.64 that a variance reading would give.
+* **Weight scaling of the azithromycin deep compartment.** Table 2 prints a
+  'Normalized for weight' row under CL/F, V1/F, Q2/F and V2/F but none under
+  Q3/F and V3/F. The Methods say the allometric model used 'an allometric
+  coefficient of 0.75 for clearances and 1 for volumes', and the Results that
+  both models 'included actual body weight with fixed allometric scaling', so
+  Q3/F and V3/F are scaled too, following the stated rule rather than the
+  missing table rows. The published data cannot settle it: the paediatric
+  means above favour neither reading clearly (the unscaled one is closer on
+  day 2, the scaled one on day 7), and the adults, who weigh close to the
+  70 kg reference, are barely affected. The choice changes only
+  the deep-compartment kinetics in children (for a 12.5 kg child, V3/F is
+  466 L scaled against 2,610 L unscaled); it does not change AUCinf, which
+  depends on CL/F alone.
+* **Reference weight 70 kg** is the 'reference patient' weight given in the
+  Methods.
+* **Weights.** The 6-59 month cohort uses the Sykes 2015 Table 2 weight
+  distribution. Weights for the 5-12 year cohort (assumed normal, mean 25 kg,
+  SD 6 kg, 15-45 kg) and the adults (mean 75 kg, SD 12 kg, 50-110 kg) are not
+  published and are assumptions; only the comparisons that do not depend on
+  them are asserted.
+* **Doses.** Children are dosed at exactly 30 mg/kg azithromycin and 10 mg/kg
+  chloroquine; the study used weight bands of whole and half tablets. Adults
+  take the AZCQ test treatment (500 mg azithromycin, 310 mg chloroquine).
+  Bioavailability of the two adult formulations was not different in the
+  final model (study was screened as a covariate and not retained).
+* **Desethylchloroquine** was measured only in children and was not
+  modelled by Zhao 2014.
+* **No erratum** to Zhao 2014 was found in Europe PMC (checked 2026-12-24).
