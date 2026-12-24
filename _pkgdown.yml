@@ -28,6 +28,8 @@ navbar:
       # AUTOGEN:specific_drugs:BEGIN
       - text: "3methoxydaidzein rat (Liu 2024)"
         href: articles/Liu_2024_spatholobiCaulis.html
+      - text: "4hydroxyisoleucine (Velpandian 2025)"
+        href: articles/Velpandian_2025_4hydroxyisoleucine.html
       - text: "5hydroxysaxagliptin rat (Wang 2024)"
         href: articles/Wang_2024_saxagliptin_dpp4_rat.html
       - text: "8C2 (Abuqayyas 2012)"
@@ -14671,6 +14673,7 @@ articles:
   - articles/VelezdeMendizabal_2012_lumiracoxib_rat
   - articles/VelezdeMendizabal_2013_multipleSclerosis
   - articles/Vellinga_2025_remimazolam
+  - articles/Velpandian_2025_4hydroxyisoleucine
   - articles/Venisse_2008_candida_albicans
   - articles/Verner_2008_persistent_organic_pollutants
   - articles/Verner_2009_infant_persistent_organic_pollutants
