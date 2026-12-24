@@ -2557,7 +2557,7 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Reference category:** no prior heart-failure event / timing beyond the model's banded window (encode as a sentinel value above all bands).
 - **Source aliases:**
   - `HFE` -- Eissing 2027 FINEARTS-HF NONMEM control streams (integer band codes 1-7 with -0.999 = none/missing).
-- **Example models:** `Eissing_2027_finerenone_potassium.R` (multiplicative deviation 1 + (-0.00724) on baseline serum potassium for an event <= 270 days before randomization, and 1 + 0.119 on Emax for <= 180 days), `Eissing_2027_finerenone_ntprobnp.R` (multiplicative deviation 1 + 0.222 on baseline NT-proBNP for an event 90-365 days before randomization).
+- **Example models:** `Eissing_2027_finerenone_potassium.R` (multiplicative deviation 1 + (-0.00724) on baseline serum potassium for an event <= 270 days before randomization, and 1 + 0.119 on Emax for <= 180 days), `Eissing_2027_finerenone_ntprobnp.R` (multiplicative deviation 1 + 0.222 on baseline NT-proBNP for an event 90-365 days before randomization), `Eissing_2027_finerenone_cvrtte.R` (hazard multiplier 1 + 1.59 for an event <= 270 days and 1 + 0.510 for an event > 270 days before randomization; because its > 270-day band is open-ended, that model reads exactly `T_LAST_HF >= 9999` as no prior event, so supply 9999 for subjects without one).
 - **Notes:** Member of the `T_<event>` time-since-event family (`T_ABT`, `T_NUT_SUPP`, `T_ECMO`, `T_POST_HEMODIAL`). A continuous time-since-event column rather than a set of band indicators so that one canonical serves the several per-endpoint bandings a dose-exposure-response paper uses; the per-model `notes` record which bands carry which effect.
 
 ### T_ECMO (**canonical for time since ECMO cannulation start (beginning of extracorporeal circulation)**)
@@ -29119,14 +29119,27 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Delor_2013_alzheimer.R` (placebo-term clock: `t_pl_raw <- time - T_ENTRY; post_entry <- t_pl_raw > 0; placebo_term <- pl_indiv * (1 - exp(-kpl_indiv * t_pl_raw * post_entry)) * post_entry`), `Berkhout_2015_osteoporosis_placebo_qsp.R` (PCa placebo function gated by `t >= T_ENTRY` with delayed-onset / slow-offset dip in the RANK-RANKL-OPG occupancy factor).
 - **Notes:** Scope: specific because the variable is paper-domain-bound -- it only makes sense for models that operate on a global disease-time axis distinct from per-subject study-entry timing. For a typical-value reproduction the user supplies `T_ENTRY` per subject in the simulation event table; a reasonable construction is `T_ENTRY = DOT_individual + a few years of established disease` so the patient is observed during disease progression (see the Delor 2013 vignette for the construction used to reproduce Figures 2-4).
 
+### DOSE_AVG_PCTRANK (**canonical for the cross-arm percentile-rank of the average study-drug amount received**)
+- **Description:** Percentile-rank, on a 0-1 scale, of the average amount of blinded study treatment a subject received over the study, ranked across all subjects of both the placebo and active arms. Time-fixed per subject. Used in exposure-response analyses that follow the Goulooze et al. method to absorb the bias that event-driven treatment discontinuation introduces: subjects who stop study treatment (placebo or active) tend to be sicker, so a dose-received term defined identically in both arms separates that confounding from the exposure effect.
+- **Units:** (fraction)
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- enters through a sigmoid function of the rank; 0 = lowest average amount received, 1 = highest.
+- **Source aliases:**
+  - `AVDOSE5` -- Eissing 2027 FINEARTS-HF RTTE NONMEM control stream and Supplementary Table S4.
+- **Example models:** `Eissing_2027_finerenone_cvrtte.R` (hazard multiplier `1 + exp(-0.000447 * t) * (-0.99999) * P^7.77 / (P^7.77 + EC50^7.77)`, EC50 0.663 in the 10 mg starting-dose stratum and 0.519 in the 20 mg stratum).
+- **Notes:** Cannot be derived from one subject's own records: it is a rank over the whole analysed population, so it must be supplied as a data column. Distinct from the `DOSE_<drug>_<units>` family, which holds a dose amount in named units, and from model-predicted exposure columns such as an average AUC.
+
 ### T_STATE_ENTRY (**canonical for the time at which a subject entered its current state of a semi-Markov multistate model**)
 - **Description:** Study time, on the model's integration axis, at which the subject entered the state it currently occupies in a semi-Markov (renewal) multistate model. The model forms the sojourn clock as `time - T_STATE_ENTRY`, so that a transition hazard that depends on the time since entry into the state restarts at every transition. Time-varying: it steps to the study time of each observed transition and is carried forward until the next one; 0 before the first transition. Units: or whatever time unit the model's `units$time` field declares.
 - **Units:** day
 - **Type:** continuous
-- **Scope:** specific
+- **Scope:** general
 - **Reference category:** n/a -- an offset that anchors the sojourn clock. With the default 0, the model's time axis is itself the sojourn clock, which gives the hazard and survival of a single sojourn as a function of time since entry into the state.
-- **Source aliases:** none; the source papers describe the clock in words ("the sojourn time in a state depended on the time since entry into that state", Largajolli 2019 Methods) and handle it in the data layout, with one record per sojourn.
-- **Example models:** `Largajolli_2019_copd_exacerbation.R` (two-state COPD exacerbation model: the log-logistic hazards of exacerbation onset and resolution are functions of `tsoj = t - T_STATE_ENTRY`, while the dropout hazard runs on time since randomisation).
+- **Source aliases:**
+  - none in Largajolli 2019, which describes the clock in words ("the sojourn time in a state depended on the time since entry into that state", Methods) and handles it in the data layout, with one record per sojourn.
+  - `TSTART` -- Eissing 2027 FINEARTS-HF RTTE NONMEM control stream (start time of the current event stratum; `STRAT > 1` after the first event, equivalent to `T_STATE_ENTRY > 0`).
+- **Example models:** `Largajolli_2019_copd_exacerbation.R` (two-state COPD exacerbation model: the log-logistic hazards of exacerbation onset and resolution are functions of `tsoj = t - T_STATE_ENTRY`, while the dropout hazard runs on time since randomisation), `Eissing_2027_finerenone_cvrtte.R` (repeated time-to-event model: the stratum after each event is a renewal state, and an additive post-event hazard `exp(-5.49 - 0.0195 * (t - T_STATE_ENTRY))` per day applies while `T_STATE_ENTRY > 0`).
 - **Notes:** A sibling of `T_ENTRY`, which anchors a second clock that is fixed per subject; this one resets at every state change. Distinct from a time-of-event covariate such as a time to progression, which is fixed once the event has happened. Supply it only to condition the model on an observed history; for forward simulation of a renewal process, draw each sojourn from the model's survival function with the default 0 and add the sojourn durations up.
 
 ### T_SCAN_TO_DOSE (**canonical for the delay between the baseline assessment and the first dose**)
