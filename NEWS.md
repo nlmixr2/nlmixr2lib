@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gomeni 2023 paliperidone ER, PP1M and PP3M convolution and traditional models ([doi:10.1007/s10928-022-09835-7](https://doi.org/10.1007/s10928-022-09835-7)) -- healthy men (ER) and adults with schizophrenia (PP1M, PP3M).
+- Add Singh 2023 asthma time-to-first-exacerbation hazard and ACQ-5 turnover models for fluticasone propionate, fluticasone propionate/salmeterol and budesonide/formoterol ([doi:10.1007/s12325-023-02590-2](https://doi.org/10.1007/s12325-023-02590-2)) -- adults with moderate-to-severe asthma.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
