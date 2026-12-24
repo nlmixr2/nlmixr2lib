@@ -10726,6 +10726,8 @@ navbar:
         href: articles/Hu_2026_utreloxastat.html
       - text: "V937 (ParraGuillen 2025)"
         href: articles/ParraGuillen_2025_v937.html
+      - text: "VRC07523LS (Chawana 2025)"
+        href: articles/Chawana_2025_VRC07523LS.html
       - text: "VRC07523LS (Huynh 2026)"
         href: articles/Huynh_2026_VRC07523LS.html
       - text: "Vaborbactam (Li 2026)"
@@ -11994,6 +11996,7 @@ articles:
   - articles/Chauzy_2019_aztreonam_avibactam
   - articles/Chauzy_2022_ceftaroline
   - articles/Chauzy_2022_metronidazole_pbpk
+  - articles/Chawana_2025_VRC07523LS
   - articles/Chawla_2023_gefapixant
   - articles/Cheah_2016_polymyxin_Abaumannii_dynamics
   - articles/Checchio_2017_psoriasis_systemic_agents
