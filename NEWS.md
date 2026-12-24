@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Brindley 1986 mitozolomide ([doi:10.1038/bjc.1986.13](https://doi.org/10.1038/bjc.1986.13)) -- one-compartment plasma PK in non-tumour-bearing and ROS-osteosarcoma-bearing female AKR mice.
+- Add Seymour 1994 fluorouracil ([doi:10.1038/bjc.1994.383](https://doi.org/10.1038/bjc.1994.383)) -- adults with advanced colorectal cancer on FUra/leucovorin with or without interferon alpha-2a.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
