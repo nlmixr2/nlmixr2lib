@@ -6808,6 +6808,10 @@ navbar:
         href: articles/You_2026_moxifloxacin_tb_ttp.html
       - text: "Mrna1273 qsp (Dasti 2025)"
         href: articles/Dasti_2025_mrna_vaccines.html
+      - text: "Msc human (Wang 2016)"
+        href: articles/Wang_2016_msc.html
+      - text: "Msc mouse (Wang 2016)"
+        href: articles/Wang_2016_msc.html
       - text: "Mt107 cyclosporine mouse pbpk (Taddio 2018)"
         href: articles/Taddio_2018_hepatobiliary_transport_pet_pbpk.html
       - text: "Mt107 mouse pbpk (Taddio 2018)"
@@ -14723,6 +14727,7 @@ articles:
   - articles/Wang_2013_morphine
   - articles/Wang_2014_vatalanib
   - articles/Wang_2015_rucaparib
+  - articles/Wang_2016_msc
   - articles/Wang_2017_benralizumab
   - articles/Wang_2018_daclatasvir_asunaprevir
   - articles/Wang_2019_ceftiofur_dog
