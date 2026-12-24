@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Miranda 2026 dexamethasone and moxifloxacin intracameral implant ([doi:10.3390/pharmaceutics18111439](https://doi.org/10.3390/pharmaceutics18111439)) -- aqueous humour of aphakic and phakic New Zealand White rabbit eyes.
+- Add Muller 2026 mycophenolic acid ([doi:10.3390/pharmaceutics18111351](https://doi.org/10.3390/pharmaceutics18111351)) -- children, adolescents and young adults (1.6-23.5 years) on oral mycophenolate mofetil, mostly with kidney transplants or nephrotic syndrome.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
