@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Coutinho 2025 itraconazole amorphous solid dispersion tablet IVIVC ([doi:10.1007/s11095-025-03837-z](https://doi.org/10.1007/s11095-025-03837-z)) -- healthy fasted adults.
+- Add Naidoo 2025 dolutegravir ([doi:10.1016/S2352-3018(24)00312-6](https://doi.org/10.1016/S2352-3018(24)00312-6)) -- South African children weighing 20-35 kg with HIV and tuberculosis, with and without rifampicin (ORCHID).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
