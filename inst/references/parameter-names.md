@@ -1617,13 +1617,23 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Skip_2014_cadmium.R` (founding example; 0.321 1/day), `Skip_2014_nickel.R` (0.3311 1/day).
 - **Notes:** Ratified 2026-11-25 with `lkassim`; see `lkassim_depur` for the `_depur` versus `_late` distinction.
 
-### lurf (**canonical log-transformed PET target upregulation factor**)
+### lsurge_amp (**canonical log-transformed surge-function amplitude**)
 - **Type:** log-transformed-pk
-- **Role:** Log of the dimensionless upregulation factor of the Rabiner and Gunn exposure-occupancy model: the fold increase in apparent available target (or tracer affinity) that a drug induces, which makes measured occupancy fall below zero at low concentrations. Enters the occupancy as `ro = 100 * (C - ec50 * C / (C + ec50) * (urf - 1)) / (C + ec50)`; `urf = 1` recovers the simple Emax model.
+- **Role:** Log-scale peak amplitude of a surge (Lorentzian-type pulse) modulator `Surge(t) = 1 + surge_amp / ((|t - t_peak| / surge_width)^surge_shape + 1)`, applied multiplicatively to a rate or parameter (unitless). Use the log form only when the source estimates a strictly positive (stimulatory) amplitude; a signed or inhibitory amplitude is carried on the bare scale as `surge_amp`.
 - **Source aliases:**
-  - `URF` -- Terry-Lorenzo 2025 Eq. 4, Supplementary Table 1 ('upregulation factor').
-- **Example models:** `TerryLorenzo_2025_nbi750142_upregulation.R` (founding example; URF 2.8, VMAT2 occupancy by NBI-750142, occipital cortex reference region).
-- **Notes:** Ratified 2026-12-24. Kept as the published symbol rather than a spelled-out name, as the register does for other paper symbols (`fu`, `mic`). Pairs with `lec50` and the `ro` output.
+  - `AMP` -- Lv 2025 Eq 3 (surge peak amplitude).
+  - `theta_SA` -- Tarning 2014b Table 2 (relapse surge in the hazard).
+- **Example models:** `Lv_2025_melatonin.R` (founding example; `lsurge_amp = log(7.95)`, the nighttime melatonin production surge), `Tarning_2014b_piperaquine.R` (uses the family in a time-to-event hazard; carries the older spelling `lsurge_amp` already, with `lsurge_sw` / `surge_shp` for width and shape).
+- **Notes:** Surge function of Nagaraja 2003 / Lonnebo 2007 as reused by Charles 2016, Tarning 2014b and Lv 2025. The family is `lsurge_amp` / `surge_amp`, `lsurge_width` / `surge_width` and `surge_shape`; the time of the surge peak reuses the registered acrophase `ltacro` / `tacro` (or a fixed literal period). Each model states which form its exponent acts on, because the same exponent does not give the same shape across forms: Lv 2025 raises the plain ratio `(t - t_peak) / surge_width` to `surge_shape = 12`, whereas `Tarning_2014b_piperaquine.R` raises the squared ratio to 4.
+
+### lsurge_width (**canonical log-transformed surge-function width**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale width of a surge modulator (time): the distance from the peak at which the modulation falls to half its peak amplitude when the exponent acts on the plain ratio `(t - t_peak) / surge_width`. See `lsurge_amp` for the function.
+- **Source aliases:**
+  - `WID` -- Lv 2025 Eq 3 (peak width).
+  - `theta_SW` / `lsurge_sw` -- Tarning 2014b Table 2 and `Tarning_2014b_piperaquine.R` (half-width of each relapse surge).
+- **Example models:** `Lv_2025_melatonin.R` (founding example; `lsurge_width = log(4.12)` h).
+- **Notes:** Spelled out in preference to `sw` / `wid`. `Tarning_2014b_piperaquine.R` still carries the older `lsurge_sw`; renaming it is separate maintenance.
 
 ## Bare structural PK parameters
 
@@ -2741,13 +2751,11 @@ The form is valid only over the time span the source studied.
 - **Example models:** `OHanlon_2024_milrinone.R` (`vc_pna_kdes = exp(lvc_pna_kdes) = 0.715 1/day`).
 - **Notes:** Bare counterpart of `lvc_pna_kdes`; see that entry for the functional form.
 
-### urf (**canonical bare PET target upregulation factor**)
+### surge_width (**canonical bare surge-function width**)
 - **Type:** bare-pk
-- **Role:** Bare (natural-scale) form of `lurf`, the dimensionless target upregulation factor of the Rabiner and Gunn exposure-occupancy model (`urf = exp(lurf)`).
-- **Source aliases:**
-  - `URF` -- Terry-Lorenzo 2025 Eq. 4.
-- **Example models:** `TerryLorenzo_2025_nbi750142_upregulation.R` (`urf = exp(lurf) = 2.8`).
-- **Notes:** Bare counterpart of `lurf`; see that entry for the functional form.
+- **Role:** Bare counterpart of `lsurge_width` (time).
+- **Source aliases:** see `lsurge_width`.
+- **Example models:** `Lv_2025_melatonin.R` (`wid = exp(lsurge_width) = 4.12 h`).
 
 ## Paper-named mechanistic parameters
 
@@ -6246,20 +6254,19 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 
 ### surge_amp (**canonical bare surge-function amplitude**)
 - **Type:** paper-named-param
-- **Role:** Bare counterpart of `lsurge_amp`: peak fractional amplitude of a surge modulator (unitless). Carried on this scale when the source estimates a signed amplitude: a negative value inhibits (a dip), a positive value stimulates.
-- **Source aliases:**
-  - `MA` -- Jauslin 2011 Table I (modulation amplitude, -24%).
-- **Example models:** `Jauslin_2011_glucose_insulin.R` (founding example; `surge_amp = -0.24`, inhibitory nighttime modulation of baseline insulin secretion), `Tarning_2014b_piperaquine.R` (derived `surge_amp = exp(lsurge_amp)`).
+- **Role:** Bare counterpart of `lsurge_amp`: peak amplitude of a surge modulator (unitless). Carried on this scale when the source estimates a signed amplitude -- a negative value inhibits (a dip), a positive value stimulates.
+- **Source aliases:** see `lsurge_amp`.
+- **Example models:** `Tarning_2014b_piperaquine.R` (derived `surge_amp = exp(lsurge_amp)` for a strictly positive relapse surge).
 - **Notes:** See `lsurge_amp` for the surge function and the family.
 
 ### surge_shape (**canonical surge-function shape exponent**)
 - **Type:** paper-named-param
-- **Role:** Exponent of a surge modulator (unitless), `M(t) = surge_amp / ((|t - t_peak| / surge_width)^surge_shape + 1)`. An even value returns the modulated quantity to its unmodulated value on both sides of the peak; larger values give a flatter top and steeper flanks. Usually fixed.
+- **Role:** Exponent of a surge modulator (unitless), `Surge(t) = 1 + surge_amp / ((|t - t_peak| / surge_width)^surge_shape + 1)`. An even value returns the modulated quantity to its unmodulated value on both sides of the peak; larger values give a flatter top and steeper flanks. Usually fixed.
 - **Source aliases:**
-  - `N` -- Jauslin 2011 Methods Eq 2 (N = 2, 4, 6 evaluated; 4 selected); Lv 2025.
+  - `N` -- Lv 2025 Eqs 2-3 (N even; N = 12 selected).
   - `theta_SHP` / `surge_shp` -- Tarning 2014b Table 2 and `Tarning_2014b_piperaquine.R`.
-- **Example models:** `Jauslin_2011_glucose_insulin.R` (founding example; `surge_shape = fixed(4)`).
-- **Notes:** Record in each model what the exponent acts on. Jauslin 2011 raises the ratio `(t - t_peak) / surge_width` to it; Tarning 2014b raises the squared ratio, and Lv 2025 the plain ratio with N = 12, so the same number does not give the same shape across models. `Tarning_2014b_piperaquine.R` still carries `surge_shp`; renaming it is separate maintenance.
+- **Example models:** `Lv_2025_melatonin.R` (founding example; `surge_shape = fixed(12)`).
+- **Notes:** Record in each model what the exponent acts on. Lv 2025 raises the plain ratio `(t - t_peak) / surge_width` to `surge_shape`; `Tarning_2014b_piperaquine.R` raises the squared ratio, so the same number does not give the same shape across models. `Tarning_2014b_piperaquine.R` still carries `surge_shp`; renaming it is separate maintenance.
 
 ## Nested (multi-level) random effects
 

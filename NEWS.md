@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lin 2025 eight-VOC (methylene chloride, methyl ethyl ketone, benzene, toluene, styrene, p-cymene, hexane, n-nonane) PBTK models of dermal and inhalation exposure from feminine hygiene products ([doi:10.1289/EHP15418](https://doi.org/10.1289/EHP15418)) -- reference US females.
+- Add Lv 2025 melatonin circadian rhythm ([doi:10.1159/000546125](https://doi.org/10.1159/000546125)) -- normal sleepers and patients with delayed sleep-wake phase disorder.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
