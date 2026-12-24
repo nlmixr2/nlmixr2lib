@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ekstrand 2026 cannabidiol and cannabidiolic acid ([doi:10.1111/jvp.70027](https://doi.org/10.1111/jvp.70027)) -- chronically lame but otherwise healthy horses (single 3 mg/kg oral dose of each).
+- Add Georgiou 2026 cefepime and taniborbactam murine plasma PK ([doi:10.1093/jac/dkaf431](https://doi.org/10.1093/jac/dkaf431)) -- neutropenic CD-1 mice in a thigh-infection PK/PD study.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
