@@ -3502,6 +3502,10 @@ navbar:
         href: articles/Song_2024_dexamethasone_lung_maturation.html
       - text: "Dexamethasone rabbit (Toffoletto 2023)"
         href: articles/Toffoletto_2023_dexamethasone_rabbit.html
+      - text: "Dexamethasone rabbit aphakic (Miranda 2026)"
+        href: articles/Miranda_2026_intracameral_implant_rabbit.html
+      - text: "Dexamethasone rabbit phakic (Miranda 2026)"
+        href: articles/Miranda_2026_intracameral_implant_rabbit.html
       - text: "Dexamethasone rat (Li 2012)"
         href: articles/Li_2012_dexamethasone_rat.html
       - text: "Dexamethasone rat (Nyman 2020)"
@@ -8414,8 +8418,12 @@ navbar:
         href: articles/Ernest_2023_tuberculosis_eba.html
       - text: "Moxifloxacin rabbit (Sarathy 2019)"
         href: articles/Sarathy_2019_fluoroquinolones_rabbit.html
+      - text: "Moxifloxacin rabbit aphakic (Miranda 2026)"
+        href: articles/Miranda_2026_intracameral_implant_rabbit.html
       - text: "Moxifloxacin rabbit pbpk (Karakitsios 2024)"
         href: articles/Karakitsios_2024_antitubercular_lung_pbpk.html
+      - text: "Moxifloxacin rabbit phakic (Miranda 2026)"
+        href: articles/Miranda_2026_intracameral_implant_rabbit.html
       - text: "Moxifloxacin ttp14d (You 2026)"
         href: articles/You_2026_moxifloxacin_tb_ttp.html
       - text: "Moxifloxacin ttp28d (You 2026)"
@@ -16735,7 +16743,7 @@ articles:
   - articles/Minichmayr_2025_nafld_histology
   - articles/Minocha_2019_placebo_cardiovascular
   - articles/Minucci_2024_CART_qsp
-  - articles/Mishina_2025_erlotinib_tumor_size
+  - articles/Miranda_2026_intracameral_implant_rabbit
   - articles/Mistry_2018_melanoma_lesion_dynamics
   - articles/Mistry_2025_mANK101
   - articles/Mitra_2026_ziftomenib

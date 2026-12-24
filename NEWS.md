@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yang 2026 linezolid ([doi:10.3390/pharmaceutics18111423](https://doi.org/10.3390/pharmaceutics18111423)) -- healthy Chinese adults, fasting and fed, with ABCB1 C1236T genotype.
+- Add Miranda 2026 dexamethasone and moxifloxacin intracameral implant ([doi:10.3390/pharmaceutics18111439](https://doi.org/10.3390/pharmaceutics18111439)) -- aqueous humour of aphakic and phakic New Zealand White rabbit eyes.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
