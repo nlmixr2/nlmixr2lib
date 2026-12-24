@@ -2795,7 +2795,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Source aliases:**
   - `beta0`, `Intercept` -- the intercept of a binary logistic exposure-response regression `logit(p) = beta0 + beta1 * x`. The intercept IS the baseline (zero-exposure) response on the logit scale, so it takes the registered `logit` transform prefix: `logite0`. When one paper fits several parallel univariate regressions of the same endpoint against different exposure predictors, suffix by endpoint and predictor -- `logite0_<endpoint>_<predictor>` -- in the same way multi-output residual SDs are suffixed by output. The matching slope is a normal `e_<predictor>_<endpoint>` covariate-effect parameter. Used in `Assmus_2025_benznidazole_mouse.R` (`logite0_cure_auc` / `e_auc_cure` and `logite0_cure_tmic` / `e_tmic_cure`, Assmus 2025 Table 4).
   - `beta_0` -- the lowest cumulative threshold of a proportional-odds ordered-categorical model, `logit P(Y <= 0)` without drug, is likewise `logite0`; the higher thresholds are the increments `logitstep1`, `logitstep2`, ... (see that entry). Used in the four `Tran_2026_pioglitazone_*_mbma.R` histology models.
-- **Example models:** `Kleijn_2011_sugammadex_rocuronium.R`, `Assmus_2025_benznidazole_mouse.R`, `Tran_2026_pioglitazone_steatosis_mbma.R`.
+- **Example models:** `Kleijn_2011_sugammadex_rocuronium.R`, `Assmus_2025_benznidazole_mouse.R`, `Tran_2026_pioglitazone_steatosis_mbma.R`, `Lin_2024_alectinib.R` (`(Intercept)` of a linear mixed-effects sub-model, bare scale with an additive random intercept `etae0`; the outcome is the transformed trough concentration `ttc`).
 
 ### lfcirc (**canonical log-transformed fitted frequency of a circadian baseline oscillation**)
 - **Type:** paper-named-param
@@ -4938,6 +4938,14 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
   - `d` ("decay rate"), `g` ("re-growth rate") -- Mistry 2018 notation.
 - **Example models:** `Mistry_2018_vemurafenib_tumor.R`, `Mistry_2018_dabrafenib_tumor.R`, `Mistry_2018_trametinib_tumor.R`.
 - **Notes:** Zero-order (linear-in-time) slopes, distinct from the first-order Stein rate constants `kse` / `kge` (1/time), which act on an exponential. The linear form follows from Mayneord's argument that a tumour grows from a thin proliferating rim, so its radius, not its volume, changes linearly in time.
+
+### slope_time (**canonical linear time slope of a longitudinal outcome**)
+- **Type:** paper-named-param
+- **Role:** Fixed-effect coefficient on time in a linear (mixed-effects) model of a longitudinal outcome, `y = e0 + ... + slope_time * t` (outcome units / time). Bare, untransformed scale: the slope can take either sign and its random effect `etaslope_time` is additive, as for the random-slope term of an `lme(y ~ time, random = ~ time | id)` fit.
+- **Source aliases:**
+  - `time` -- the time coefficient of the JMbayes2 longitudinal sub-model, Lin 2024 Supplementary Figure S7.
+- **Example models:** `Lin_2024_alectinib.R` (founding example; -0.1946 per month on the 0-100 transformed-trough-concentration scale, with a random slope of SD 0.2490 correlated -0.0501 with the random intercept `etae0`).
+- **Notes:** Distinct from `slope_placebo` / `slope_drug`, which multiply a placebo driver or a drug concentration, from the piecewise tumour slopes `slope_shrink` / `slope_regrow`, from the logistic steepness `lslope`, and from the time-varying clearance component `cl_time_slope`. Use it when time itself is the regressor and the slope describes the outcome's drift, not a drug effect.
 
 ### tregrow (**canonical switch time from tumour shrinkage to regrowth**)
 - **Type:** paper-named-param

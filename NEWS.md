@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Lin 2024 alectinib exposure and progression-free survival joint model ([doi:10.1007/s00280-024-04698-w](https://doi.org/10.1007/s00280-024-04698-w)) -- adults with ALK-positive non-small cell lung cancer (registers the output `ttc`, the state `auc_ttc`, the parameter `slope_time` and the covariate `DOSE_ALECTINIB_MG`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

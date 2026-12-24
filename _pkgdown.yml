@@ -274,6 +274,8 @@ navbar:
         href: articles/Riggs_2012_albinterferon.html
       - text: "AlbuminNanoparticles mouse pbpk (Kutumova 2024)"
         href: articles/Kutumova_2024_albuminNanoparticles.html
+      - text: "Alectinib (Lin 2024)"
+        href: articles/Lin_2024_alectinib.html
       - text: "Alectinib (Wanika 2024)"
         href: articles/Wanika_2024_tki_nsclc_invitro.html
       - text: "Alectinib (vanderHeijden 2023)"
@@ -13377,6 +13379,7 @@ articles:
   - articles/Lin_2023_asparaginaseErwiniaRecombinant
   - articles/Lin_2024_TB_multistate
   - articles/Lin_2024_adverseEvent_markov
+  - articles/Lin_2024_alectinib
   - articles/Lin_2024_casirivimab
   - articles/Lin_2024_pozelimab
   - articles/Lin_2026_sc1cmt_coxTte

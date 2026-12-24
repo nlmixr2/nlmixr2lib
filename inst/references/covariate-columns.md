@@ -4801,6 +4801,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Temmerman_2021_enrofloxacin_chicken.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. In the founding model it lowers the bird's daily water uptake linearly (dVddose = -1.849 (mL/kg/24h) per (mg/kg/24h)), which is how the paper captures the less-than-dose-proportional exposure after drinking-water medication; it does not set the amount dosed, which comes from the dose records.
 
+### DOSE_ALECTINIB_MG (**canonical for the alectinib dose per twice-daily administration, in mg**)
+- **Description:** The alectinib dose per twice-daily oral administration in force at the time point, in mg (standard 600 mg; reduced 450, 300 or 150 mg; 150 mg capsules). Time-varying within a subject when the dose is adapted.
+- **Units:** mg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters a linear effect on the transformed trough concentration as the capsule count `DOSE_ALECTINIB_MG / 150` (Lin 2024 Supplementary Figure S7, coefficient 7.2847 per capsule).
+- **Source aliases:**
+  - `dose` -- Lin 2024 JMbayes2 longitudinal sub-model ('alectinib dose at time of plasma sampling'). The paper prints no units or levels; the 150 mg capsule coding is inferred from its own estimates (see the model's `covariateData` notes).
+- **Example models:** `Lin_2024_alectinib.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. Per ADMINISTRATION, not per day: 600 mg twice daily is `DOSE_ALECTINIB_MG = 600`.
+
 ### DOSE_PP13_NGKG (**canonical for the placental protein 13 dose level of the treatment group, in ng/kg**)
 - **Description:** The recombinant placental protein 13 (PP13, galectin-13) dose level of the animal's treatment group, normalised to body weight and expressed in ng/kg. Per-subject (per-group) covariate.
 - **Units:** ng/kg
@@ -18607,7 +18618,7 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Source aliases:**
   - `ALKPOT = 2, 3, 4` -- Liu 2024 Table 2 and Supplementary Table 1. The source variable is a six-level "prior anti-cancer therapy in ALK+ patients" code whose levels 2 (intolerant to crizotinib as the sole prior treatment), 3 (one prior second- or third-generation ALK inhibitor) and 4 (at least two prior second- or third-generation ALK inhibitors) the paper itself collapses into one estimated effect; map those three levels to 1, level 1 to 0, and carry levels 5 and 6 on `TUM_ALK_MUT` and `DIS_HEALTHY` respectively.
   - `ALK-inhibitor-naive` / `crizotinib-pretreated` -- narrative subgroup labels for the same split.
-- **Example models:** `Liu_2024_saf189s.R` (multiplicative power-form effect on apparent central volume: `0.734^PRIOR_ALKI`, i.e. V/F 26.6% lower in ALK-inhibitor-pretreated ALK+ patients than in ALK-inhibitor-naive ALK+ patients; reference category is the ALKPOT = 1 group, n = 115 of 317).
+- **Example models:** `Liu_2024_saf189s.R` (multiplicative power-form effect on apparent central volume: `0.734^PRIOR_ALKI`, i.e. V/F 26.6% lower in ALK-inhibitor-pretreated ALK+ patients than in ALK-inhibitor-naive ALK+ patients; reference category is the ALKPOT = 1 group, n = 115 of 317), `Lin_2024_alectinib.R` (log hazard ratio 0.7997 on progression-free survival in a JMbayes2 joint model, HR 2.225; reference category ALK-inhibitor-naive, 60 of 100 patients; source term `alkyes`).
 - **Notes:** Member of the `PRIOR_<class>` prior-therapy family (`PRIOR_TNF`, `PRIOR_IPI`, `PRIOR_VINCA`, `PRIOR_PLATIN`, `PRIOR_TAXANE`, `PRIOR_STATIN`, `PRIOR_BIO`, `PRIOR_OCTREOTIDE`). Narrower than `PRIOR_ANTICANCER`, which is prior anti-cancer therapy of ANY modality including chemotherapy and radiation; a patient may be `PRIOR_ANTICANCER = 1` and `PRIOR_ALKI = 0`. Where a source paper resolves the pretreatment history further (one prior ALK inhibitor vs two or more, or which generation), record the finer levels in `covariateData[[PRIOR_ALKI]]$notes` rather than inventing sub-columns, unless the paper estimates a separate coefficient per level -- in which case register the levels as their own indicators. The ROS1-inhibitor counterpart is a distinct concept and should be registered separately if a source paper estimates it.
 
 ### PRIOR_TKI (**canonical for prior treatment with a tyrosine kinase inhibitor targeting the tumour's driver alteration**)
