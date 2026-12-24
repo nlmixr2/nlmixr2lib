@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ollier 2015 dabigatran etexilate PK/PD ([doi:10.1111/fcp.12154](https://doi.org/10.1111/fcp.12154)) -- healthy male volunteers, inverse-Gaussian absorption with a poor-absorption bioavailability mixture.
+- Add Park 2016 imatinib ([doi:10.12793/tcp.2016.24.2.96](https://doi.org/10.12793/tcp.2016.24.2.96)) -- healthy Korean adult men.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
