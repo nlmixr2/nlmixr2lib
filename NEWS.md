@@ -2,7 +2,7 @@
 
 # development version
 
-- Add McLeod 1996 rhizoxin ([doi:10.1038/bjc.1996.657](https://doi.org/10.1038/bjc.1996.657)) -- adults with advanced cancer in EORTC phase I and II trials.
+- Add Barrett 2008 methotrexate ([doi:10.1186/1472-6947-8-6](https://doi.org/10.1186/1472-6947-8-6)) -- patients aged 1-80 years receiving high-dose methotrexate, with normal or reduced (mixture) clearance.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
