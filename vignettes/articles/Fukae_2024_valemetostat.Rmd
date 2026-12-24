@@ -1,0 +1,392 @@
+---
+title: "Valemetostat total/unbound PK and platelet dynamics (Fukae 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Valemetostat total/unbound PK and platelet dynamics (Fukae 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Fukae_2024_valemetostat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Fukae_2024_valemetostat"))$description`
+* Article: <https://doi.org/10.1002/psp4.13201>
+
+Valemetostat is an oral EZH1/EZH2 dual inhibitor. Fukae 2024 developed, from
+five pooled trials, a single population-PK model that fits total and unbound
+plasma valemetostat simultaneously through a saturable alpha-1-acid-glycoprotein
+(AAG) binding sub-model, and a modified Friberg platelet-dynamics model whose
+proliferating marrow pool is split into two parallel sub-pools of different drug
+sensitivity. The packaged model couples both layers so a single `rxSolve()`
+returns total concentration, unbound concentration and the circulating-platelet
+count.
+
+# Population
+
+The pooled population-PK dataset comprised 174 participants (102 patients with
+relapsed/refractory non-Hodgkin lymphoma and 72 healthy volunteers) contributing
+3162 total and 1871 unbound valemetostat observations; most were Asian (70.1%)
+and enrolled in Japan (68.4%), with a pooled mean (SD) weight of 66.5 (16.8) kg
+and AAG of 80.3 (40.1) mg/dL (Fukae 2024 Table 1). The platelet model was fitted
+to the 101 R/R NHL patients who contributed 2313 platelet observations; their
+mean (SD) baseline platelet count was 209 (111) x 10^9/L.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Fukae_2024_valemetostat")()$population`).
+
+# Source trace
+
+Every value is the point estimate in Fukae 2024 Table 2, cross-checked against
+the Data S1 NONMEM control streams ($MODEL NCOMP=4 for the PK layer, NCOMP=11
+for the platelet layer). The per-parameter origin is also recorded as an in-file
+comment beside each `ini()` entry.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F1) | 450 L/h | Table 2 structural PK |
+| `lvc` (V2/F1) | 96.2 L | Table 2 structural PK |
+| `lq`, `lvp` (Q3/F1, V3/F1) | 35.0 L/h, 3460 L | Table 2 structural PK |
+| `lq2`, `lvp2` (Q4/F1, V4/F1) | 208 L/h, 2210 L | Table 2 structural PK |
+| `lka`, `ld1` | 0.592 1/h, 0.762 h | Table 2 structural PK |
+| `lfdepot` (F1) | fixed 1 | Data S1 ($PK `F1 = EXP(AAGCL + ETA(4))`) |
+| `lkd`, `lbmax` (KD, RMAX) | 122 ng/mL, 4500 ng/mL | Table 2 structural PK |
+| `e_aag_cl` (shared CL and F1) | 0.540 | Table 2 'CL/F1 ~ AAG' and 'F1 ~ AAG' |
+| `e_aag_bmax` (RMAX) | 0.952 | Table 2 'RMAX ~ AAG' |
+| `e_wt_cl` / `e_wt_vp` | 0.750 / 1.00 (fixed) | Table 2 allometric exponents |
+| `e_dis_healthy_cl` / `e_nonasian_cl` | 1.21 / 0.978 | Table 2 CL covariates |
+| `e_sexf_cl` / `e_hepimp_cl` / `e_study_u106_cl` | 1.05 / 0.876 / 0.736 | Table 2 CL covariates |
+| `e_study_u106_vc` (V2, V3, V4) | 1.29 | Table 2 'Vx/F1 ~ U106' |
+| binding `Cu = 0.5(Ctot - RMAX - KD) + 0.5*sqrt(...)` | n/a | Data S1 PK equations / $DES |
+| `lrbase` (BASE) | 197 x 10^9/L | Table 2 structural PKPD |
+| `lmtt` (TMMTP), `lgamma` (GAMP) | 134 h, 0.144 | Table 2 structural PKPD |
+| `lec50_effect` / `hill_effect` (EC50effect, GAM1) | 81.5 ng/mL, 0.846 | Table 2 structural PKPD |
+| `lec50_central` / `hill_central` (EC50central, GAM2) | 115 ng/mL, 2.00 | Table 2 structural PKPD |
+| `fprol2` (TRATIO) | 0.436 | Table 2 structural PKPD |
+| `lke0` (KEQ = ln2/TRTE, TRTE = 43.6 h) | ln2/43.6 1/h | Table 2 'TRTE' |
+| `e_nonasian_rbase` / `e_ecog_ge1_rbase` | 0.913 / 1.07 | Table 2 BASE covariates |
+| KTR = KEL = KPROL = 4/TMMTP | n/a | Table 2 note |
+| `prol1`/`prol2` initial split BASE*(1-ratio)/BASE*ratio | n/a | Data S1 $PK `A_0(6)`/`A_0(7)` |
+
+# Reference individual
+
+Table 2's structural estimates are for the reference patient: an Asian male,
+63 kg, normal hepatic function, AAG 87 mg/dL, not enrolled in study U106.
+
+```{r refcov}
+refCov <- data.frame(
+  AAG = 87, WT = 63, RACE_ASIAN = 1, SEXF = 0, HEPIMP = 0,
+  STUDY_U106 = 0, DIS_HEALTHY = 0, ECOG_GE1 = 0
+)
+mod <- readModelDb("Fukae_2024_valemetostat")
+modT <- rxode2::zeroRe(mod)
+
+# Dosing is a modelled zero-order release into the depot (rate = -2 triggers
+# dur()) followed by first-order absorption. The event table is built with
+# rxode2::et() so the string compartment names resolve, then materialised to a
+# data.frame (which encodes cmt as integers) before the constant covariates are
+# added as columns -- assigning covariates directly onto an rxEt object is
+# silently dropped. Observations are taken on the circ endpoint; rxode2 returns
+# Cc, Cu and circ as columns at every row.
+buildEvents <- function(dose, nDose, grid, covs, cmt = "circ") {
+  ev <- as.data.frame(
+    rxode2::et(amt = dose, cmt = "depot", rate = -2, ii = 24, addl = nDose - 1) |>
+      rxode2::et(grid, cmt = cmt)
+  )
+  for (nm in names(covs)) ev[[nm]] <- covs[[nm]][1]
+  ev
+}
+
+trapz <- function(x, y) sum(diff(x) * (utils::head(y, -1) + utils::tail(y, -1)) / 2)
+```
+
+# Structural PK checks on typical values
+
+## Mass balance: unbound exposure is exactly dose / clearance
+
+Elimination and both distributions act on the unbound concentration with a
+constant `CL`, so at steady state the unbound AUC over one dosing interval is
+pinned to `dose * F1 / CL` exactly. With the dose in mg, `CL` in L/h and `Cu` in
+ng/mL, the identity carries a factor of 1000 (1 mg/L = 1000 ng/mL). This is a
+closed-form identity, so it is asserted tightly.
+
+```{r mass-balance}
+DOSE <- 200 # mg once daily
+grid <- seq(24 * 29, 24 * 30, by = 0.05)
+ssRef <- rxode2::rxSolve(modT, buildEvents(DOSE, 30, grid, refCov),
+  addlKeepsCov = FALSE, covsInterpolation = "locf", returnType = "data.frame"
+) |>
+  dplyr::distinct(time, .keep_all = TRUE) |>
+  dplyr::arrange(time)
+
+aucU <- trapz(ssRef$time, ssRef$Cu)
+CL <- 450
+c(`AUCu,ss simulated (ng*h/mL)` = aucU,
+  `dose * 1000 / CL` = DOSE * 1000 / CL,
+  ratio = aucU / (DOSE * 1000 / CL))
+stopifnot(abs(aucU / (DOSE * 1000 / CL) - 1) < 1e-3)
+```
+
+## Free fraction and its concentration dependence
+
+At `Cu << KD` the binding equation collapses to `Cu = Ctot / (1 + RMAX/KD)`, so
+the reference individual's low-concentration unbound fraction is fixed by Table 2
+alone at `1 / (1 + 4500/122) = 2.64%`. The free fraction then rises across the
+dosing interval as the AAG sites partially saturate; that concentration
+dependence is the reason the model carries a saturable binding sub-model rather
+than a fixed `fu`.
+
+```{r free-fraction}
+probe <- rxode2::rxSolve(modT, buildEvents(DOSE / 1e4, 30, grid, refCov),
+  addlKeepsCov = FALSE, covsInterpolation = "locf", returnType = "data.frame"
+) |>
+  dplyr::distinct(time, .keep_all = TRUE)
+probeTrough <- probe[which.min(probe$Cc), ]
+
+c(`fu low-concentration limit, %` = 100 * probeTrough$Cu / probeTrough$Cc,
+  `1/(1 + 4500/122), %` = 100 / (1 + 4500 / 122),
+  `fu at reference trough, %` = 100 * ssRef$Cu[which.min(ssRef$Cc)] / min(ssRef$Cc),
+  `fu at reference peak, %` = 100 * ssRef$Cu[which.max(ssRef$Cc)] / max(ssRef$Cc))
+stopifnot(
+  abs(100 * probeTrough$Cu / probeTrough$Cc - 100 / (1 + 4500 / 122)) < 0.05,
+  # fu rises with total concentration across the interval.
+  stats::cor(ssRef$Cc, ssRef$Cu / ssRef$Cc, method = "spearman") > 0.99
+)
+```
+
+## AAG raises total exposure but leaves unbound exposure unchanged
+
+This is the central pharmacological finding of Fukae 2024 (Results; Figures 3
+and 4): because AAG enters CL and F1 through one shared exponent, the unbound
+AUC over a dosing interval is algebraically independent of AAG, while total
+exposure rises with AAG through the binding capacity. Varying AAG over the
+observed 5th-95th-percentile range reproduces this exactly.
+
+```{r aag-independence}
+aagLevels <- c(40, 87, 120)
+aagCheck <- lapply(aagLevels, function(a) {
+  cv <- refCov
+  cv$AAG <- a
+  s <- rxode2::rxSolve(modT, buildEvents(DOSE, 30, grid, cv),
+    addlKeepsCov = FALSE, covsInterpolation = "locf", returnType = "data.frame"
+  ) |>
+    dplyr::distinct(time, .keep_all = TRUE) |>
+    dplyr::arrange(time)
+  data.frame(AAG = a, AUCu = trapz(s$time, s$Cu), AUCtot = trapz(s$time, s$Cc))
+}) |>
+  dplyr::bind_rows()
+aagCheck$AUCtot_rel <- aagCheck$AUCtot / aagCheck$AUCtot[aagCheck$AAG == 87]
+aagCheck
+
+stopifnot(
+  # Unbound AUC is invariant to AAG (closed-form cancellation).
+  diff(range(aagCheck$AUCu)) / mean(aagCheck$AUCu) < 1e-3,
+  # Total AUC rises monotonically with AAG.
+  all(diff(aagCheck$AUCtot) > 0)
+)
+```
+
+# PKNCA characterisation of the steady-state profile
+
+Fukae 2024 reports model parameters rather than a non-compartmental summary
+table, so there is no published NCA table to tabulate against. PKNCA is used
+here to characterise the simulated steady-state profiles of both analytes and to
+confirm the unbound dosing-interval exposure matches the mass-balance identity
+above.
+
+```{r pknca}
+nca_src <- ssRef |>
+  dplyr::transmute(id = 1L, time = time - 24 * 29, Cc = Cc, Cu = Cu)
+
+# Guarantee a time-zero row (start of the steady-state interval).
+nca_long <- dplyr::bind_rows(
+  nca_src |> dplyr::transmute(id, time, analyte = "total", conc = Cc),
+  nca_src |> dplyr::transmute(id, time, analyte = "unbound", conc = Cu)
+) |>
+  dplyr::filter(!is.na(conc)) |>
+  dplyr::arrange(analyte, id, time)
+
+conc_obj <- PKNCA::PKNCAconc(as.data.frame(nca_long), conc ~ time | analyte + id)
+dose_df <- data.frame(id = 1L, time = 0, amt = DOSE, analyte = c("total", "unbound"))
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | analyte + id)
+intervals <- data.frame(
+  start = 0, end = 24, cmax = TRUE, tmax = TRUE,
+  auclast = TRUE, cav = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "cav")) |>
+  dplyr::select(analyte, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_tab |>
+  dplyr::rename(
+    "Analyte" = analyte,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-24 (ng*h/mL)" = auclast,
+    "Cavg (ng/mL)" = cav
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Steady-state NCA over the 24 h dosing interval, by analyte."
+  )
+
+# The unbound auclast tracks the mass-balance identity dose * 1000 / CL; the
+# small residual is PKNCA's lin-up/log-down integration versus the exact
+# trapezoidal identity asserted tightly above.
+aucU_nca <- as.data.frame(nca_res) |>
+  dplyr::filter(analyte == "unbound", PPTESTCD == "auclast") |>
+  dplyr::pull(PPORRES)
+stopifnot(abs(aucU_nca / (DOSE * 1000 / CL) - 1) < 0.03)
+```
+
+# Platelet dynamics
+
+## Dose-dependent nadir and spontaneous recovery (typical value)
+
+The paper's key clinical observation is that platelets decline to a nadir around
+day 22 and then spontaneously recover to a new steady state under continued daily
+dosing, with deeper nadirs at higher doses (Figure 2b; Table 3). The typical-value
+trajectories over two 28-day cycles reproduce this: the nadir deepens with dose,
+occurs well inside the first month, and is followed by partial recovery.
+
+```{r platelet-typical, fig.width = 7, fig.height = 4.5, fig.cap = "Typical-value circulating-platelet trajectory over two cycles at 100, 200 and 300 mg once daily. Reproduces the dose-dependent nadir and spontaneous partial recovery of Figure 2b and Table 3 of Fukae 2024."}
+doses <- c(100, 200, 300)
+pltGrid <- seq(0, 24 * 56, by = 6)
+pltTraj <- lapply(doses, function(d) {
+  s <- rxode2::rxSolve(modT, buildEvents(d, 56, pltGrid, refCov, cmt = "circ"),
+    addlKeepsCov = FALSE, covsInterpolation = "locf", returnType = "data.frame"
+  ) |>
+    dplyr::distinct(time, .keep_all = TRUE)
+  data.frame(dose = paste0(d, " mg"), day = s$time / 24, circ = s$circ)
+}) |>
+  dplyr::bind_rows()
+
+ggplot(pltTraj, aes(day, circ, colour = dose)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 197, linetype = 2, colour = "grey50") +
+  labs(x = "Day", y = "Platelet count (x10^9/L)", colour = "Dose",
+       title = "Platelet dynamics by dose (typical value)",
+       caption = "Baseline 197 x10^9/L (dashed). Replicates Figure 2b of Fukae 2024.")
+
+# Per-dose nadir summary.
+nadir <- pltTraj |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(
+    nadir = min(circ), nadir_day = day[which.min(circ)],
+    final = dplyr::last(circ), .groups = "drop"
+  )
+nadir
+
+stopifnot(
+  # Baseline reproduced at t = 0 for every dose.
+  all(abs(pltTraj$circ[pltTraj$day == 0] - 197) < 1),
+  # Nadir deepens monotonically with dose (deterministic typical value).
+  nadir$nadir[nadir$dose == "300 mg"] < nadir$nadir[nadir$dose == "200 mg"],
+  nadir$nadir[nadir$dose == "200 mg"] < nadir$nadir[nadir$dose == "100 mg"],
+  # Nadir falls inside the first month (paper: median 22 days).
+  all(nadir$nadir_day > 10 & nadir$nadir_day < 30),
+  # Spontaneous partial recovery: final above nadir but below baseline.
+  all(nadir$final > nadir$nadir & nadir$final < 197)
+)
+```
+
+## Stochastic spread at 200 mg
+
+A modest cohort illustrates the between-subject spread the model produces at the
+clinical 200 mg dose. Assertions are on robust summaries, not on any single
+drawn subject, because rxode2's per-thread random streams differ across machines.
+
+```{r platelet-vpc, fig.width = 7, fig.height = 4.5, fig.cap = "Simulated platelet VPC at 200 mg once daily (median and 5th-95th percentiles, 150 participants)."}
+set.seed(1234)
+vpcGrid <- seq(0, 24 * 56, by = 12)
+n <- 150
+# Replicate the reference-individual event table across n subjects with
+# disjoint IDs; solving the full model (with inter-individual variability)
+# draws the eight PK and platelet random effects once per subject.
+oneEv <- buildEvents(200, 56, vpcGrid, refCov, cmt = "circ")
+evVpc <- do.call(rbind, lapply(seq_len(n), function(i) {
+  d <- oneEv
+  d$id <- i
+  d
+}))
+simVpc <- rxode2::rxSolve(mod, evVpc, addlKeepsCov = FALSE,
+  covsInterpolation = "locf", returnType = "data.frame"
+)
+
+vpcSummary <- simVpc |>
+  dplyr::filter(!is.na(circ)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    lo = quantile(circ, 0.05), med = quantile(circ, 0.5),
+    hi = quantile(circ, 0.95), .groups = "drop"
+  ) |>
+  dplyr::mutate(day = time / 24)
+
+ggplot(vpcSummary, aes(day, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 197, linetype = 2, colour = "grey50") +
+  labs(x = "Day", y = "Platelet count (x10^9/L)",
+       title = "Platelet VPC at 200 mg once daily",
+       caption = "Median and 5th-95th percentiles, 150 participants.")
+
+medNadir <- min(vpcSummary$med)
+stopifnot(
+  # Median nadir is a clinically meaningful decline but not obliteration.
+  medNadir < 197 && medNadir > 20,
+  # Median recovers above its nadir by the end of the simulation.
+  dplyr::last(vpcSummary$med) > medNadir
+)
+```
+
+# Assumptions and deviations
+
+- **Coupled single model.** Fukae 2024 fitted the platelet layer sequentially
+  with the individual PK parameters fixed. The packaged model couples the full
+  population PK (with its inter-individual variability) to the platelet layer so
+  a single simulation returns all three outputs; drawing the PK and platelet
+  random effects jointly is a faithful forward-simulation reading of the
+  sequential fit.
+- **Partition fraction on the natural scale.** The two-pool partition fraction
+  `fprol2` (the paper's TRATIO = 0.436) is carried bare rather than
+  log-transformed. The NONMEM control stream estimates it through a logit with
+  no inter-individual variability, so the logit round-trip reduces exactly to
+  the bare fraction; the convention checker's suggestion to name it `lfprol2` is
+  noted and not followed for this reason.
+- **J101 assay term dropped.** The J101 trial measured unbound valemetostat by
+  ultracentrifugation rather than equilibrium dialysis; Fukae 2024 corrected it
+  with a study-specific factor (ASSAY = 0.671) and a separate unbound residual
+  variance (Sigma(3,3) = 0.417). Both are analytical-method nuisance terms for
+  one legacy study and are not carried into this forward-simulation model, which
+  uses the standard equilibrium-dialysis assay (unbound residual Sigma(2,2) =
+  0.341). The reference individual is therefore assay-standard.
+- **AAG units.** AAG is supplied in mg/dL to match the paper's reference value
+  of 87 mg/dL (the register's canonical unit is g/L; 87 mg/dL = 0.87 g/L). The
+  power ratio `AAG/87` is scale-invariant, so the covariate value may be given in
+  either unit as long as the reference matches.
+- **Mass-unit scaling.** Doses are in mg and concentrations in ng/mL. The binding
+  sub-model reproduces the paper's `S2 = V2/1000` scaling (`cp = central/(vc/1000)`)
+  so the concentrations are in ng/mL and the binding constants KD and RMAX
+  (reported in ng/mL) apply directly.
+- **Race distribution and reference category.** The reference individual is Asian
+  (RACE_ASIAN = 1); the paper estimates non-Asian effects against an Asian
+  reference, carried literally on `1 - RACE_ASIAN`.
+- **No published NCA table.** Fukae 2024 reports a mechanistic model and
+  model-based exposure metrics rather than a non-compartmental summary table, so
+  the PKNCA section characterises the simulated profiles and checks the unbound
+  dosing-interval exposure against the model's own mass-balance identity instead
+  of against tabulated values.
+- No correction or erratum notice for this article was found as of 2026-12-24.
+```

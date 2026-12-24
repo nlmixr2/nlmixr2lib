@@ -10736,6 +10736,8 @@ navbar:
         href: articles/Nguyen_2025_valbenazine_huntington_chorea.html
       - text: "Valbenazine tmc (Nguyen 2025)"
         href: articles/Nguyen_2025_valbenazine_huntington_chorea.html
+      - text: "Valemetostat (Fukae 2024)"
+        href: articles/Fukae_2024_valemetostat.html
       - text: "Valemetostat (Inoue 2025)"
         href: articles/Inoue_2025_valemetostat_ptcl.html
       - text: "Valemetostat QTcF (Tachibana 2025)"
@@ -12458,6 +12460,7 @@ articles:
   - articles/Fuhr_2020_dabigatran
   - articles/Fuhr_2022_felodipine
   - articles/Fujita_2026_influenza
+  - articles/Fukae_2024_valemetostat
   - articles/Fukae_2024_valemetostat_exposure_response
   - articles/Fukaya_2023_glucarpidase
   - articles/Fukumoto_2023_meropenem
