@@ -5242,6 +5242,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Chen_2024_combinedOralContraceptives_btb_mbma.R` (model-based meta-analysis of breakthrough bleeding across four progestin/EE combinations; EE dose is the only covariate retained on the second-phase intercept and is the paper's central dose-response finding).
 - **Notes:** Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings: [[DOSE_EMPA_MGD]], [[DOSE_LOR_MGD]], [[DOSE_TPM_MGD]], [[DOSE_SEMAGLUTIDE_MG]]). Ethinyl estradiol is dosed in flat ug/day in every marketed COC, so the ug unit rather than mg is the label-native scale and the one every source table prints. Dose-as-covariate rather than an rxode2 `amt` / `EVID = 1` event because the founding model is purely algebraic with no PK compartment, following the [[DOSE_AGT_UG]] / [[DOSE_ISOPROTERENOL_UG]] precedent. Pairs with [[DOSE_PROGESTIN_UMOL]], which carries the progestin component of the same regimen; a COC arm is fully described by the two columns together. Distinct from [[CONMED_BIRTHCONTROL]], which is a binary "is this subject on hormonal contraception" flag used when contraception is a co-medication rather than the modelled drug. A future model needing the EE dose of a non-oral route (patch, vaginal ring) should register a route-qualified sibling rather than overload this name, since the delivered daily EE differs from the nominal tablet strength.
 
+### DOSE_GLUCOSAMINE_MGD (**canonical for the once-daily oral glucosamine dose, in mg/day**)
+- **Description:** Once-daily oral glucosamine dose of the subject or treatment arm, in mg/day; 0 for placebo. Supplied as a covariate column rather than as dosing events for models that drive their pharmacodynamics from a steady-state exposure computed from the daily dose, with no PK compartment.
+- **Units:** mg/day
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters linearly through a reference scaling of the steady-state effective synovial concentration, `Csyn = 0.30 * (F / 0.22) * (DOSE_GLUCOSAMINE_MGD / 1500)` ug/mL, in `Soheili_2026_glucosamine.R` (1500 mg/day of crystalline glucosamine sulfate is the reference).
+- **Source aliases:**
+  - `dose_mg` -- the Soheili 2026 MATLAB simulator argument (`simulate_glucosamine.m`); `Dose` in the paper's Module A equation.
+- **Example models:** `Soheili_2026_glucosamine.R` (QSP model of cartilage GAG turnover, joint space width and WOMAC pain; 1500 mg/day in the calibration and validation trials, 250-3000 mg/day in the translational simulations).
+- **Notes:** Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family, with the `MGD` daily-dose unit of [[DOSE_EMPA_MGD]]. The dose is of the glucosamine salt as labelled (crystalline glucosamine sulfate or glucosamine hydrochloride); the salt form is carried separately in `FORM_GLUCOSAMINE_HYDROCHLORIDE`, which selects the bioavailability. Placebo arms are 0 mg/day.
+
 ### DOSE_REVEFENACIN_UG (**canonical for the nominal nebulized revefenacin dose in ug**)
 - **Description:** Nominal revefenacin inhalation-solution dose loaded in the nebulizer for the current once-daily administration, in ug. Carried as a covariate because the bioavailability of the nebulized dose depends on the dose level; the same value is also given as `amt` on the dosing record.
 - **Units:** ug
@@ -24034,6 +24045,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `Ftablet/capsule` -- Yu 2020 (J Clin Pharmacol 60:340) Table 2 parameter name for the relative ritonavir bioavailability of tablet versus capsule; the underlying data item is the switch from the capsule to the tablet formulation during the oral docetaxel studies.
 - **Example models:** `vanEijk_2022_paclitaxel.R` (multiplies the ritonavir relative bioavailability by `exp(lftab_rtv + etalftab_rtv)` with `lftab_rtv = log(1.06)` and a 30% CV between-subject variability, both carried from the embedded Yu 2020 ritonavir model; van Eijk 2022 does not state which ritonavir formulation its studies used).
 - **Notes:** Member of the `FORM_<drug>_<formulation>` family, with `RTV` the ritonavir abbreviation already used by `CONMED_RTV` and `CONMED_RTV_AUC`. Distinct from the general `FORM_TABLET`, whose comparator is a non-tablet oral liquid and which, in a booster model, already describes the victim drug's formulation: carrying the booster's formulation in its own column keeps the two drugs' formulations independent. Distinct from `CONMED_RTV`, which records whether ritonavir is given at all.
+
+### FORM_GLUCOSAMINE_HYDROCHLORIDE (**canonical for the glucosamine hydrochloride vs crystalline glucosamine sulfate salt-form indicator**)
+- **Description:** 1 = glucosamine hydrochloride, 0 = crystalline glucosamine sulfate.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (crystalline glucosamine sulfate).
+- **Source aliases:**
+  - `formulation` -- the Soheili 2026 MATLAB simulator argument, `'HCl'` -> 1, `'sulfate'` -> 0 (`simulate_glucosamine.m`); `GH` / `GS` in the paper's tables.
+- **Example models:** `Soheili_2026_glucosamine.R` (selects the assumed oral bioavailability, 0.11 for the hydrochloride and 0.22 for the sulfate, that scales the steady-state synovial concentration).
+- **Notes:** Member of the `FORM_<drug>_<formulation>` family; the salt name is spelled out (alias `HCl`). The two-fold bioavailability difference it encodes in the founding model is an assumption the source itself questions, and the source's Table 7 repeats its predictions with equal bioavailability. Ignored when `DOSE_GLUCOSAMINE_MGD` is 0.
 
 ### FORM_CLO_GENERIC (**canonical for generic-vs-Plavix clopidogrel product indicator**)
 - **Description:** 1 = the generic 75 mg film-coated clopidogrel test tablet evaluated in a bioequivalence study, 0 = the Plavix 75 mg film-coated reference tablet (Sanofi Winthrop Industrie, Ambares, France). Both products are film-coated tablets of the same strength, so this indicator distinguishes two products rather than two dosage forms; the contrast it carries is relative bioavailability, not a change in absorption mechanism.
