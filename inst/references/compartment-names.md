@@ -5779,6 +5779,23 @@ Standard clinical-biomarker / endogenous-output compartments. Widely-recognised 
 - **Example models:** `Liang_2024_rituximab_pla2r.R` (founding example; mono-exponential decline after rituximab, Liang 2024 Eq. 5).
 - **Notes:** The name deliberately marks the AUTOANTIBODY rather than its antigen: PLA2R itself is the podocyte receptor, so the bare name `pla2r` is left free for a future model of the receptor or of the immune-complex deposition it mediates. The `anti` prefix is what carries that distinction; the alternative `pla2r_ab` was rejected because `_ab` is not an established compartment suffix in this register (`tab` / `nab` / `ige` exist only as metabolite / binding-partner suffixes) and would have introduced a second new convention for one model. Joins the same one-word-analyte biomarker family as `igg`, `total_igg`, `crp`, `vegf` and `shbg`.
 
+### gammaglobulin (**canonical serum gammaglobulin PD output**)
+- **Type:** compartment
+- **Role:** Serum total gamma-globulin concentration (the IgG+IgA+IgM fraction measured by serum protein electrophoresis), in g/L, as an indirect-response PD output. The turnover state whose zero-order synthesis a B-cell-depleting therapy inhibits; the clinical readout is hypogammaglobulinaemia (cutoffs <6 and <4 g/L).
+- **Source aliases:**
+  - `GG`, `serum gammaglobulins` -- Pasquiers 2025 prose and equations.
+- **Example models:** `Pasquiers_2025_rituximab.R` (founding example; indirect response `dGG/dt = kin*(1 - Edrug) - kout*GG` with rituximab inhibiting synthesis).
+- **Notes:** Deliberately distinct from the IgG-specific `igg` and from `total_igg`: SPEP total gamma-globulin is the sum of the IgG, IgA and IgM classes, not IgG alone, so reusing `igg` would misstate the analyte. Follows the 2026-12-19 immunoglobulin-identity ruling (`IMMUNOGLOBULIN_G`/`_M`/`_E`) that the exact immunoglobulin species is kept rather than collapsed. Joins the one-word-analyte biomarker family as `igg`, `total_igg`, `antipla2r`, `crp`, `vegf` and `shbg`.
+
+### anca_production, anca_blood (**canonical two-compartment ANCA production-and-circulation PD states**)
+- **Type:** compartment
+- **Role:** The two states of the Bensalem 2020 / RAVE antineutrophil-cytoplasmic-antibody (ANCA) model. `anca_production` is the deep (latent) ANCA production pool; `anca_blood` is the circulating, measured serum ANCA titre, both in U/mL. ANCA moves `anca_production -> anca_blood` by a first-order transit (`ktr = kprod = krem = 1/MTT`) and the circulating pool exerts a power-law negative feedback on production. B-cell-depleting therapy inhibits production in the deep compartment; `anca_blood` is the observed PD endpoint (serological remission cutoff 20 U/mL).
+- **Source aliases:**
+  - `ANCAprod`, `ANCA in the deep (production) compartment` -- Pasquiers 2025 Fig. 1 and Supplement S2 (`anca_production`).
+  - `ANCAblood`, `ANCA in the blood (circulating) compartment` -- Pasquiers 2025 (`anca_blood`).
+- **Example models:** `Pasquiers_2025_rituximab.R` (founding example; rituximab inhibits ANCA production with the circulating-pool negative feedback of Bensalem et al., covering MPO- and PR3-ANCA jointly with a serotype-specific IC50).
+- **Notes:** `_blood` is an established location suffix in this register (`a_blood`, `ret_imm_blood`, `ret_mat_blood`), marking the circulating/observed pool. `_prod` is not an established suffix, so the production pool is spelled out as `anca_production` (maintainers' ruling). The pair is distinct from the single-state `antipla2r` autoantibody decline: this is a two-compartment turnover with feedback, not an empirical mono-exponential. The bare analyte stem `anca` is left for a future single-pool ANCA model; the two-state model marks its compartments by role.
+
 ### phe (**canonical phenylalanine PD output**)
 - **Type:** compartment
 - **Role:** Phenylalanine biomarker PD output (phenylketonuria models).

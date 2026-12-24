@@ -13719,6 +13719,17 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
 - **Example models:** `Mohamed_2019_upadacitinib_mtxir.R` (multiplier `0.394^ANTICCP_POS` on the Markov ACR20 -> no-response transition rate: anti-CCP-positive patients lose an ACR20 response more slowly).
 - **Notes:** Named for the anti-CCP assay because that is how RA trials and population analyses report the status; anti-CCP2 / anti-CCP3 results and an ACPA-positive flag map here without transformation. A disease-phase / serologic marker within the primary indication, like `HBEAG_POS`, not a comorbidity flag. Distinct from `RHEUMATOID_FACTOR` (a continuous rheumatoid-factor concentration); a binary rheumatoid-factor seropositivity indicator would need its own `_POS` canonical.
 
+### PR3_ANCA_POS (**canonical for PR3-ANCA serotype indicator**)
+- **Description:** 1 = proteinase-3 (PR3) ANCA serotype, 0 = myeloperoxidase (MPO) ANCA serotype (reference). Within an ANCA-associated-vasculitis (AAV) cohort the reference level 0 means **MPO-ANCA, not ANCA-negative**: the two clinically relevant ANCA serotypes in AAV are PR3 and MPO, and models that estimate a serotype difference are contrasting PR3 against MPO. A disease-phase / serologic marker within the primary indication, like `ANTICCP_POS` and `HBEAG_POS`, not a comorbidity flag.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (MPO-ANCA).
+- **Source aliases:**
+  - `ANCA = PR3` -- Pasquiers 2025 Supplement S5 covariate equation `EC50i = EC50pop * e^(-0.96 if ANCA=PR3)`; same orientation as the canonical.
+- **Example models:** `Pasquiers_2025_rituximab.R` (founding example; exponential effect `exp(-0.96 * PR3_ANCA_POS)` on the rituximab IC50 for ANCA production inhibition, giving 264 mg/L for MPO-ANCA and 101 mg/L for PR3-ANCA).
+- **Notes:** A member of the registered autoantibody-positivity family (`ANTICCP_POS`, `GADA_POS`, `IA2A_POS`, `ADA_POS`), but unlike those its reference level is the *other* serotype rather than seronegativity, because the AAV cohort that uses this covariate is ANCA-positive by definition. A cohort that also contained ANCA-negative patients and needed to distinguish all three states would carry a separate indicator for negativity rather than overloading this one. Distinct from a hypothetical `MPO_ANCA_POS`: register only one serotype indicator per model and choose PR3 as the marked level, matching the field convention of contrasting PR3 against MPO.
+
 ### HIV_POS (**canonical for HIV-positive comorbidity indicator**)
 - **Description:** 1 = HIV-1 antibody positive at study entry, 0 = HIV-negative. Time-fixed per subject. Used as a binary comorbidity indicator on PK parameters (typically bioavailability or clearance) when a study population pools HIV-positive and HIV-negative subjects on a non-HIV primary indication (tuberculosis treatment, hepatitis treatment, etc.).
 - **Units:** (binary)
