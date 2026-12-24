@@ -5114,6 +5114,10 @@ navbar:
         href: articles/Ruppel_2017_insulin.html
       - text: "Insulin typical rat (Miyazaki 2020)"
         href: articles/Miyazaki_2020_insulin_rat.html
+      - text: "InsulinAspart U100 (Ruan 2015)"
+        href: articles/Ruan_2015_insulinAspart.html
+      - text: "InsulinAspart U20 (Ruan 2015)"
+        href: articles/Ruan_2015_insulinAspart.html
       - text: "Interferon alfa 2b (Chatelut 1999)"
         href: articles/Chatelut_1999_interferon_alfa_2b.html
       - text: "InterferonAlfa2a (Jeon 2013)"
@@ -14086,6 +14090,7 @@ articles:
   - articles/Royer_2021_palbociclib
   - articles/Royston_2025_letermovir
   - articles/Rozman_2017_rituximab
+  - articles/Ruan_2015_insulinAspart
   - articles/Rubino_2021_amikacin
   - articles/Rubino_2021_rezafungin
   - articles/Ruehs_2021_vericiguat
