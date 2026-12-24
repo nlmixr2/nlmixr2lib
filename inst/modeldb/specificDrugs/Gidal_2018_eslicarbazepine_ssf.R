@@ -210,21 +210,21 @@ Gidal_2018_eslicarbazepine_ssf <- function() {
     # ==================================================================
 
     # ----- Baseline (Eq. E-8), on the ln(SSF + 0.33) scale -----
-    lrbase <- 2.19 ; label("Baseline ln(standardized seizure frequency + 0.33) for a 37-year-old Rest-of-World patient (unitless, log scale)")  # Table S-7, 'Baseline SSF' 2.19, 1.3% SEM; Eq. E-8. exp(2.19) - 0.33 = 8.61 seizures per 28 days
-    e_region_westerneurope_rbase <- 0.228 ; label("Shift in baseline ln(SSF + 0.33) for a Western European versus a Rest-of-World study site (unitless, log scale)")  # Table S-7, 'Effect of Western European region on baseline SSF' 0.228, 30.6% SEM; Eq. E-8
-    e_region_latinamerica_rbase <- 0.310 ; label("Shift in baseline ln(SSF + 0.33) for a Latin American versus a Rest-of-World study site (unitless, log scale)")  # Table S-7, 'Effect of Latin American region on baseline SSF' 0.310, 18.4% SEM; Eq. E-8
-    e_region_northamerica_rbase <- 0.460 ; label("Shift in baseline ln(SSF + 0.33) for a North American versus a Rest-of-World study site (unitless, log scale)")  # Table S-7, 'Effect of North American region on baseline SSF' 0.460, 15.3% SEM; Eq. E-8
-    e_age_rbase <- -0.00922 ; label("Change in baseline ln(SSF + 0.33) per year of age above 37 years (1/year, log scale)")  # Table S-7, 'Slope of age effect on baseline SSF' -0.00922, 18.3% SEM; Eq. E-8
+    lrbase <- 2.19 ; label("Baseline ln(standardized seizure frequency + 0.33) for a 37-year-old Rest-of-World patient (unitless)")  # Table S-7, 'Baseline SSF' 2.19, 1.3% SEM; Eq. E-8. exp(2.19) - 0.33 = 8.61 seizures per 28 days
+    e_region_westerneurope_rbase <- 0.228 ; label("Shift in baseline ln(SSF + 0.33) for a Western European versus a Rest-of-World study site; log scale (unitless)")  # Table S-7, 'Effect of Western European region on baseline SSF' 0.228, 30.6% SEM; Eq. E-8
+    e_region_latinamerica_rbase <- 0.310 ; label("Shift in baseline ln(SSF + 0.33) for a Latin American versus a Rest-of-World study site; log scale (unitless)")  # Table S-7, 'Effect of Latin American region on baseline SSF' 0.310, 18.4% SEM; Eq. E-8
+    e_region_northamerica_rbase <- 0.460 ; label("Shift in baseline ln(SSF + 0.33) for a North American versus a Rest-of-World study site; log scale (unitless)")  # Table S-7, 'Effect of North American region on baseline SSF' 0.460, 15.3% SEM; Eq. E-8
+    e_age_rbase <- -0.00922 ; label("Change in baseline ln(SSF + 0.33) per year of age above 37 years; log scale (1/year)")  # Table S-7, 'Slope of age effect on baseline SSF' -0.00922, 18.3% SEM; Eq. E-8
 
     # ----- Placebo effect (Eq. E-7), applied to the placebo arm only ----
-    e_placebo_lnssf <- -0.276 ; label("Constant shift in ln(SSF + 0.33) during maintenance for patients randomised to placebo (unitless, log scale)")  # Table S-7, 'Constant placebo effect' -0.276, 13.1% SEM; Eq. E-7. Check: exp(2.19 - 0.276) - 0.33 = 6.45, the 6.5 seizures per 28 days the paper predicts for placebo
+    e_placebo_lnssf <- -0.276 ; label("Constant shift in ln(SSF + 0.33) during maintenance for patients randomised to placebo; log scale (unitless)")  # Table S-7, 'Constant placebo effect' -0.276, 13.1% SEM; Eq. E-7. Check: exp(2.19 - 0.276) - 0.33 = 6.45, the 6.5 seizures per 28 days the paper predicts for placebo
 
     # ----- Emax drug effect (Eqs. E-7 and E-9) -----
     # Bare emax, not lemax: the value is NEGATIVE (a reduction in seizure
     # frequency on the log scale) and cannot be log-transformed.
-    emax <- -0.822 ; label("Maximum reduction in ln(SSF + 0.33) attributable to eslicarbazepine, for a patient not taking baseline carbamazepine outside Western Europe (unitless, log scale)")  # Table S-7, 'Emax at the baseline SSF of 2.4' -0.822, 13.9% SEM; Eq. E-9. The table's row label quotes the baseline SSF at which the parameter was estimated; Eq. E-9 carries NO baseline-dependent scaling and is what is encoded here
-    e_conmed_cbz_emax <- 0.150 ; label("Shift in the eslicarbazepine Emax for baseline carbamazepine use (unitless, log scale)")  # Table S-7, 'Effect of baseline carbamazepine use on Emax' 0.150, 37.5% SEM; Eq. E-9. Positive, so it shrinks the negative Emax and reduces the benefit
-    e_region_westerneurope_emax <- 0.242 ; label("Shift in the eslicarbazepine Emax for a Western European versus a Rest-of-World study site (unitless, log scale)")  # Table S-7, 'Effect of Western European region on Emax' 0.242, 27.9% SEM; Eq. E-9. Positive, so it shrinks the benefit
+    emax <- -0.822 ; label("Maximum reduction in ln(SSF + 0.33) attributable to eslicarbazepine, for a patient not taking baseline carbamazepine outside Western Europe; log scale (unitless)")  # Table S-7, 'Emax at the baseline SSF of 2.4' -0.822, 13.9% SEM; Eq. E-9. The table's row label quotes the baseline SSF at which the parameter was estimated; Eq. E-9 carries NO baseline-dependent scaling and is what is encoded here
+    e_conmed_cbz_emax <- 0.150 ; label("Shift in the eslicarbazepine Emax for baseline carbamazepine use; log scale (unitless)")  # Table S-7, 'Effect of baseline carbamazepine use on Emax' 0.150, 37.5% SEM; Eq. E-9. Positive, so it shrinks the negative Emax and reduces the benefit
+    e_region_westerneurope_emax <- 0.242 ; label("Shift in the eslicarbazepine Emax for a Western European versus a Rest-of-World study site; log scale (unitless)")  # Table S-7, 'Effect of Western European region on Emax' 0.242, 27.9% SEM; Eq. E-9. Positive, so it shrinks the benefit
     lec50 <- log(3530) ; label("Average steady-state eslicarbazepine concentration giving half the maximum seizure-frequency reduction (ng/mL)")  # Table S-7, 'EC50 (ng/mL)' 3,530, 51.0% SEM; Eq. E-7. Distinct from the 9,450 ng/mL EC50 of the companion weekly-seizure model, which is the value quoted as 9.5 ug/mL in the main text
 
     # ----- Interindividual variability -----
@@ -237,7 +237,7 @@ Gidal_2018_eslicarbazepine_ssf <- function() {
     etaemax ~ 1.80             # Table S-7, Emax IIV 1.80, 11.1% SEM; footnote c: 'The estimate presented is a variance. The IIV in the Emax is described by a 134 %CV' -- sqrt(1.80) = 1.342
 
     # ----- Residual error -----
-    addSd_lnssf <- 0.1597 ; label("Additive residual SD on ln(standardized seizure frequency + 0.33) (unitless, log scale)")  # Table S-7, 'Additive RV' 0.0255 as a variance, 58.0% SEM; footnote d: 'The estimate presented is a variance. The RV is described by an SD of 0.16'. sqrt(0.0255) = 0.15969
+    addSd_lnssf <- 0.1597 ; label("Additive residual SD on ln(standardized seizure frequency + 0.33); log scale (unitless)")  # Table S-7, 'Additive RV' 0.0255 as a variance, 58.0% SEM; footnote d: 'The estimate presented is a variance. The RV is described by an SD of 0.16'. sqrt(0.0255) = 0.15969
   })
 
   model({

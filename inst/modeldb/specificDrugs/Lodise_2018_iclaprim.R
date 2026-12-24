@@ -155,9 +155,9 @@ Lodise_2018_iclaprim <- function() {
     # Effects are applied in model() as (intercept + slope * covariate), not as
     # multiplicative (1 + slope * covariate) factors, matching the published
     # NONMEM theta-sum form verbatim.
-    e_age_cl  <- -0.210; label("Additive slope of age on CL (L/h per year)")                                # Lodise 2018 Table 1: theta5 = -0.210 (SE 0.031; 95% CI -0.272 to -0.148)
-    e_wt_vc   <-  0.353; label("Additive slope of body weight on V1 (L per kg)")                            # Lodise 2018 Table 1: theta6 =  0.353 (SE 0.046; 95% CI  0.261 to  0.445)
-    e_sex_cl  <-  2.78;  label("Additive shift in CL for male sex (L/h; applied as e_sex_cl * (1 - SEXF))") # Lodise 2018 Table 1: theta7 =  2.78  (SE 1.06;  95% CI  0.66  to  4.90)
+    e_age_cl  <- -0.210; label("Additive slope of age on CL (L/h/year)")                                # Lodise 2018 Table 1: theta5 = -0.210 (SE 0.031; 95% CI -0.272 to -0.148)
+    e_wt_vc   <-  0.353; label("Additive slope of body weight on V1 (L/kg)")                            # Lodise 2018 Table 1: theta6 =  0.353 (SE 0.046; 95% CI  0.261 to  0.445)
+    e_sex_cl  <-  2.78;  label("Additive shift in CL for male sex; applied as e_sex_cl * (1 - SEXF) (L/h)") # Lodise 2018 Table 1: theta7 =  2.78  (SE 1.06;  95% CI  0.66  to  4.90)
     e_occ_cl  <-  3.97;  label("Additive shift in CL for day-4 sampling occasion (L/h)")                    # Lodise 2018 Table 1: theta9 =  3.97  (SE 0.694; 95% CI  2.58  to  5.36)
     e_infect_csssi_sev_q <- 13.5; label("Additive shift in Q for severe cSSSI (L/h)")                       # Lodise 2018 Table 1: theta8 = 13.5  (SE 2.29;  95% CI  8.92  to 18.08)
 

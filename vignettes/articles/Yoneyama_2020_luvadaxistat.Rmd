@@ -1,0 +1,385 @@
+---
+title: "Luvadaxistat (TAK-831) PK / DAAO occupancy / D-serine, mouse and human projection (Yoneyama 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Luvadaxistat (TAK-831) PK / DAAO occupancy / D-serine, mouse and human projection (Yoneyama 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation (both models): `r rxode2::rxode(readModelDb("Yoneyama_2020_luvadaxistat_mouse"))$reference`
+* Mouse model: `r rxode2::rxode(readModelDb("Yoneyama_2020_luvadaxistat_mouse"))$description`
+* Human projection: `r rxode2::rxode(readModelDb("Yoneyama_2020_luvadaxistat_human"))$description`
+* Article: <https://doi.org/10.1007/s11095-020-02893-x> (open access, PMC7478952)
+
+Luvadaxistat is the INN of TAK-831, the name used throughout the paper. The
+paper fits one model, to mouse data (`Yoneyama_2020_luvadaxistat_mouse`), and
+then translates it to humans for the design of a PET occupancy study
+(Supplementary information, Supplementary Table S2). The human translation is
+packaged separately as `Yoneyama_2020_luvadaxistat_human`; it is a projection,
+not a fit to human data.
+
+# Population
+
+The mouse model was fitted by naive pooling to two destructive-sampling studies
+in male C57BL/6J mice (Supplementary Table S1). In the PK / target-occupancy
+study, 120 mice (30 +/- 10 g, 10-11 weeks) received vehicle or 0.3, 1, 3 or
+10 mg/kg luvadaxistat orally (n = 4 per group and time) and an IV dose of the
+DAAO tracer PGM019260 (60 ug/kg) 20 min before sampling at 2, 4, 6, 8, 10 or
+24 h; plasma luvadaxistat and tracer in cerebellum (target region) and frontal
+cortex (reference region) were measured. In the PD study, 140 mice received the
+same doses (n = 7 per group and time) and cerebellar D-serine was measured at
+2, 6, 10 and 24 h. A separate [14C]-luvadaxistat brain-distribution study
+(28 mice) informed the mechanism but was not fitted. The plasma free fraction
+of luvadaxistat in mouse is 0.077.
+
+```{r population}
+readModelDb("Yoneyama_2020_luvadaxistat_mouse")()$population$notes
+```
+
+# Source trace
+
+## Mouse model (Table I)
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CLp, oral clearance) | 5.14 L/h/kg | Table I |
+| `lvc` (Vp, apparent volume) | 35.7 L/kg | Table I |
+| `lkon_daao` (Kon) | 0.0372 mL/ng/h | Table I |
+| `lkoff_daao` (Koff) | 0.113 1/h | Table I |
+| `lbmax_daao` (BRmax) | 0.987 | Table I |
+| `lrbase_tracer` (BLtr) | 21.6 ng/g, fixed | Table I |
+| `fu` (fp) | 0.077, fixed | Methods, text after Eq. 6 |
+| `lrbase_dserine` (BL) | 3.48 nmol/g | Table I |
+| `lkout` (Kout) | 1.32 1/h | Table I |
+| `limax` (Imax) | 0.877 | Table I |
+| `propSd`, `propSd_tracer`, `propSd_dserine` | 0.540, 0.416, 0.344 | Table I, residual errors |
+| `d/dt(central)` | -CLp/Vp * Ap | Eq. 1; dose entered directly into plasma (Methods) |
+| `d/dt(occ_daao)` | Kon (BRmax - TO) Cp - Koff TO | Eq. 2 |
+| `tracer` | BLtr (1 - TO) | Eq. 3 |
+| `kd_daao` | Koff / Kon * fp | Eq. 4 |
+| `d/dt(dserine)` | Kin - Kout (BRmax - Imax TO) PD | Eq. 5 (Supplementary information form) |
+| `kin` | BL * Kout | Eq. 6 |
+
+## Human projection (Supplementary Table S2)
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka`, `lcl`, `lvc`, `lq`, `lvp` | 0.218 1/h, 0.101 L/h/kg, 0.0846 L/kg, 0.0613 L/h/kg, 1.34 L/kg | Table S2 |
+| `lfdepot` (F) | 0.334 | Table S2 |
+| `lkon_daao` | 0.00324 mL/ng/h (= 0.0372 x 0.0067 / 0.077) | Table S2; Eq. S10 |
+| `lkoff_daao`, `lbmax_daao` | 0.113 1/h, 0.987 | Table S2 (mouse values) |
+| `lrbase_dserine` (BL) | 1 (fold change) | Table S2 |
+| `lkout` | 0.480 1/h (= 1.32 x 1.2 / 3.3) | Table S2; Eq. S11 |
+| `limax` | 0.877 | Table S2 (mouse value) |
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | two-compartment oral | Eqs. S12-S14 |
+| `d/dt(occ_daao)`, `d/dt(dserine)` | as in the mouse model | Eqs. 2, 5, 6 |
+
+# Mouse: single oral doses (Figure 3)
+
+The model has no between-animal variability (naive-pooled fit), so the
+simulations are deterministic typical-value profiles. All three readouts are
+returned on every observation row.
+
+```{r mouse-single}
+mod_mouse <- readModelDb("Yoneyama_2020_luvadaxistat_mouse")
+
+# The model has no IIV (naive-pooled fit), so rxode2's "multi-subject
+# simulation without 'omega'" warning is expected; muffle only that one.
+solve_typical <- function(...) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(...)),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+doses_mouse <- c(0.3, 1, 3, 10)
+
+make_single <- function(dose, id, times) {
+  obs <- data.frame(
+    id = id, time = times, evid = 0L, amt = 0, cmt = "central", dvid = 1L
+  )
+  dose_row <- data.frame(
+    id = id, time = 0, evid = 1L, amt = dose, cmt = "central", dvid = NA_integer_
+  )
+  out <- rbind(dose_row, obs)
+  out$dose <- dose
+  out
+}
+
+times_mouse <- sort(unique(c(seq(0, 25, by = 0.1), 2, 4, 6, 8, 10, 24)))
+ev_mouse <- do.call(rbind, lapply(seq_along(doses_mouse), function(i) {
+  make_single(doses_mouse[i], i, times_mouse)
+}))
+sim_mouse <- solve_typical(
+  mod_mouse, events = ev_mouse, keep = "dose",
+  rtol = 1e-10, atol = 1e-12
+) |>
+  mutate(treatment = paste(dose, "mg/kg"),
+         treatment = factor(treatment, levels = paste(doses_mouse, "mg/kg")))
+```
+
+```{r figure-3, fig.height = 3.6}
+sim_long <- sim_mouse |>
+  select(time, treatment, Cc, tracer, dserine) |>
+  pivot_longer(c(Cc, tracer, dserine), names_to = "readout") |>
+  mutate(readout = factor(
+    readout, c("Cc", "tracer", "dserine"),
+    c("(a) Plasma luvadaxistat (ng/mL)",
+      "(b) Cerebellar PGM019260 (ng/g)",
+      "(c) Cerebellar D-serine (nmol/g)")
+  ))
+ggplot(sim_long, aes(time, value, colour = treatment)) +
+  geom_line() +
+  facet_wrap(~readout, scales = "free_y") +
+  labs(x = "Time (h)", y = NULL, colour = "Dose",
+       caption = "Replicates the simulated lines of Figure 3 of Yoneyama 2020 (panel a is on a log scale in the paper).")
+```
+
+The simulated plasma line runs from 8.40 ng/mL (0.3 mg/kg) and 84.0 ng/mL
+(3 mg/kg) at time zero, which Supplementary Figure S1(B) also shows for 3 mg/kg.
+Tracer displacement is deepest and longest at 10 mg/kg, and the D-serine peak
+rises from about 6.5 nmol/g (0.3 mg/kg, near 8 h) to about 21 nmol/g
+(10 mg/kg), as in Figure 3c.
+
+## Checks against the paper
+
+```{r mouse-checks}
+# Plasma PK is a closed-form mono-exponential; the solve is run at tight
+# tolerances so the identity holds to ~1e-8 or better.
+pk <- sim_mouse[sim_mouse$time > 0, ]
+closed <- pk$dose / 35.7 * 1000 * exp(-5.14 / 35.7 * pk$time)
+stopifnot(max(abs(pk$Cc / closed - 1)) < 1e-6)
+
+# In vivo Kd on the unbound basis (Eq. 4): the Discussion reports 0.23 ng/mL.
+kd <- unique(sim_mouse$kd_daao)
+kd
+stopifnot(abs(kd - 0.23) < 0.005)
+
+# Occupancy peaks read from Supplementary Figure S1(C) (plasma total-basis
+# lines): about 0.52 near 6 h at 0.3 mg/kg and about 0.94 near 2 h at 3 mg/kg.
+peaks <- sim_mouse |>
+  group_by(treatment) |>
+  summarise(TO_max = max(occ_daao), t_TO_max = time[which.max(occ_daao)],
+            dserine_max = max(dserine), t_dserine_max = time[which.max(dserine)],
+            .groups = "drop")
+knitr::kable(peaks, digits = 3)
+p03 <- peaks[peaks$treatment == "0.3 mg/kg", ]
+p3 <- peaks[peaks$treatment == "3 mg/kg", ]
+stopifnot(
+  abs(p03$TO_max - 0.52) < 0.03, abs(p03$t_TO_max - 6) < 1.5,
+  abs(p3$TO_max - 0.94) < 0.03, abs(p3$t_TO_max - 2) < 1
+)
+```
+
+# Mouse: once-daily dosing (Figure 5)
+
+```{r figure-5, fig.height = 3.6}
+make_qd <- function(dose, id, times) {
+  obs <- data.frame(
+    id = id, time = times, evid = 0L, amt = 0, cmt = "central", dvid = 1L,
+    ii = 0, addl = 0L
+  )
+  dose_row <- data.frame(
+    id = id, time = 0, evid = 1L, amt = dose, cmt = "central", dvid = NA_integer_,
+    ii = 24, addl = 6L
+  )
+  out <- rbind(dose_row, obs)
+  out$dose <- dose
+  out
+}
+ev_qd <- do.call(rbind, lapply(seq_along(doses_mouse), function(i) {
+  make_qd(doses_mouse[i], i, seq(0, 168, by = 0.25))
+}))
+sim_qd <- solve_typical(mod_mouse, events = ev_qd, keep = "dose") |>
+  mutate(treatment = factor(paste(dose, "mg/kg"), levels = paste(doses_mouse, "mg/kg")))
+
+sim_qd |>
+  select(time, treatment, Cc, occ_daao, dserine) |>
+  pivot_longer(c(Cc, occ_daao, dserine), names_to = "readout") |>
+  mutate(readout = factor(
+    readout, c("Cc", "occ_daao", "dserine"),
+    c("(a) Plasma luvadaxistat (ng/mL)", "(b) DAAO occupancy", "(c) Cerebellar D-serine (nmol/g)")
+  )) |>
+  ggplot(aes(time, value, colour = treatment)) +
+  geom_line() +
+  facet_wrap(~readout, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 168, 24)) +
+  labs(x = "Time (h)", y = NULL, colour = "Dose",
+       caption = "Replicates Figure 5 of Yoneyama 2020 (panel a is on a log scale in the paper).")
+```
+
+As the paper states, occupancy and D-serine reach steady state within a few
+days and accumulate little under once-daily dosing:
+
+```{r figure-5-accumulation}
+acc <- sim_qd |>
+  mutate(day = floor(time / 24) + 1) |>
+  filter(day %in% c(1, 7), time < 168) |>
+  group_by(treatment, day) |>
+  summarise(TO_max = max(occ_daao), dserine_max = max(dserine), .groups = "drop") |>
+  pivot_wider(names_from = day, values_from = c(TO_max, dserine_max)) |>
+  mutate(dserine_ratio = dserine_max_7 / dserine_max_1)
+knitr::kable(acc, digits = 3)
+stopifnot(all(acc$TO_max_7 / acc$TO_max_1 < 1.15), all(acc$dserine_ratio < 1.2))
+```
+
+# PKNCA validation (mouse plasma)
+
+The paper reports no NCA. The model's plasma PK is one-compartment with the
+dose entered into plasma, so AUC0-inf = dose / CLp and t1/2 = ln 2 * Vp / CLp
+follow from Table I and serve as the reference.
+
+```{r pknca}
+nca_conc <- sim_mouse |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+nca_dose <- ev_mouse |>
+  filter(evid == 1) |>
+  mutate(treatment = factor(paste(dose, "mg/kg"), levels = paste(doses_mouse, "mg/kg"))) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id, route = "intravascular")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference <- data.frame(
+  treatment = paste(doses_mouse, "mg/kg"),
+  cmax = doses_mouse / 35.7 * 1000,
+  aucinf.obs = doses_mouse / 5.14 * 1000,
+  half.life = log(2) * 35.7 / 5.14
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "treatment",
+  units = c(cmax = "ng/mL", aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated NCA vs the closed form from Table I. * differs by >20%.")
+```
+
+# Human projection (Supplementary Figure S2)
+
+Supplementary Table S2 gives the human parameters per kg, while Supplementary
+Figure S2 doses 10, 30, 100 and 300 mg once daily for 7 days. The paper does
+not state the body weight used for the conversion; the simulation below
+assumes 70 kg, which reproduces the plotted profiles (for example a day-1 peak
+near 50 ng/mL and a 24 h trough near 3.4 ng/mL at 10 mg).
+
+```{r human}
+mod_human <- readModelDb("Yoneyama_2020_luvadaxistat_human")
+wt_human <- 70
+doses_human <- c(10, 30, 100, 300)
+ev_human <- do.call(rbind, lapply(seq_along(doses_human), function(i) {
+  obs <- data.frame(
+    id = i, time = seq(0, 168, by = 0.25), evid = 0L, amt = 0, cmt = "central",
+    ii = 0, addl = 0L
+  )
+  dose_row <- data.frame(
+    id = i, time = 0, evid = 1L, amt = doses_human[i] / wt_human, cmt = "depot",
+    ii = 24, addl = 6L
+  )
+  out <- rbind(dose_row, obs)
+  out$dose_mg <- doses_human[i]
+  out
+}))
+sim_human <- solve_typical(mod_human, events = ev_human, keep = "dose_mg") |>
+  mutate(treatment = factor(paste(dose_mg, "mg"), levels = paste(doses_human, "mg")))
+```
+
+```{r figure-s2, fig.height = 3.6}
+sim_human |>
+  select(time, treatment, Cc, occ_daao, dserine) |>
+  pivot_longer(c(Cc, occ_daao, dserine), names_to = "readout") |>
+  mutate(readout = factor(
+    readout, c("Cc", "occ_daao", "dserine"),
+    c("(A) Plasma luvadaxistat (ng/mL)", "(B) DAAO occupancy", "(C) D-serine (fold change)")
+  )) |>
+  ggplot(aes(time, value, colour = treatment)) +
+  geom_line() +
+  facet_wrap(~readout, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 168, 24)) +
+  labs(x = "Time (h)", y = NULL, colour = "Dose (70 kg)",
+       caption = "Replicates Supplementary Figure S2 of Yoneyama 2020 (panel A is on a log scale in the paper).")
+```
+
+```{r human-checks}
+hum <- sim_human |>
+  mutate(day = floor(time / 24) + 1) |>
+  group_by(treatment) |>
+  summarise(
+    Cmax_day1 = max(Cc[day == 1]),
+    C24 = Cc[time == 24],
+    TO_max_day7 = max(occ_daao[day == 7]),
+    TO_min_day7 = min(occ_daao[day == 7 & time > 144]),
+    dserine_max_day7 = max(dserine[day == 7]),
+    .groups = "drop"
+  )
+knitr::kable(hum, digits = 3)
+
+# Values read from Supplementary Figure S2: 10 mg day-1 peak ~50 ng/mL and
+# 24 h trough ~3.4 ng/mL (panel A); 10 mg day-7 occupancy peak ~0.45 (panel B);
+# 300 mg day-7 D-serine peak ~5.6-fold (panel C).
+h10 <- hum[hum$treatment == "10 mg", ]
+h300 <- hum[hum$treatment == "300 mg", ]
+stopifnot(
+  abs(h10$Cmax_day1 / 50 - 1) < 0.15,
+  abs(h10$C24 / 3.4 - 1) < 0.15,
+  abs(h10$TO_max_day7 - 0.45) < 0.05,
+  abs(h300$dserine_max_day7 - 5.6) < 0.4
+)
+```
+
+# Assumptions and deviations
+
+* **Drug name.** The paper uses only the development code TAK-831; the files use
+  its INN, luvadaxistat.
+* **D-serine equation (Eq. 5).** The main-text Eq. 5 prints
+  `dPD/dt = Kin - Kout * (BRmax - Imax * TO)` without the D-serine state on the
+  elimination term, which is dimensionally inconsistent. The Supplementary
+  information restates Eq. 5 as `Kin - Kout * (BRmax - Imax * TO) * PD`; that
+  form is used. Both versions carry `BRmax` (not 1) in the bracket, so at zero
+  occupancy D-serine settles at `BL / BRmax`, 1.3% above `BL`. The model keeps
+  the printed bracket and starts D-serine at `BL` (Eq. 6 defines `Kin` from
+  `BL`), so the vehicle profile drifts up by 1.3% over the first few hours.
+  This is not visible at the scale of Figure 3c or Supplementary Figure S2C.
+* **Residual error.** Table I reports the proportional residual errors as
+  percentages; they are encoded as proportional standard deviations
+  (54.0% -> 0.540 and so on).
+* **Tracer observation.** The fitted TO readout is the specifically bound tracer
+  in cerebellum (cerebellum minus frontal cortex), with the fixed baseline BLtr
+  equal to the grand mean of the vehicle group (Methods). It is returned as
+  `tracer`; occupancy itself is the state `occ_daao`.
+* **Absorption.** The mouse oral dose is entered directly into the plasma
+  compartment, as in the paper, so the mouse model does not describe the
+  absorption phase (first sample at 2 h).
+* **Human projection.** The human file is the translation of Supplementary
+  information (Eqs. S10-S14, Table S2), not a fit to human data. Its parameters
+  are per kg; the 70 kg body weight used to convert the mg doses of
+  Supplementary Figure S2 is an assumption that reproduces the figure. The
+  human file has no residual error, because none was defined. Printed Eq. S13
+  omits the depot amount in its absorption term (`F * Ka * - CL/V1 * A1`); it
+  is read as `F * Ka * X - CL/V1 * A1 - Q/V1 * A1 + Q/V2 * A2`, with F applied
+  as the bioavailability of the depot.
+* **Not packaged.** The direct-response and effect-compartment Emax
+  alternatives of the Supplementary information are rejected intermediate
+  models with no reported estimates, and the unbound-cerebellum input
+  (Eqs. S4-S9) is a sensitivity check that the paper shows gives the same
+  occupancy as the total plasma input.

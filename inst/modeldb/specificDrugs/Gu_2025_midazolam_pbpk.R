@@ -30,6 +30,7 @@ Gu_2025_midazolam_pbpk <- function() {
   )
   vignette <- "Gu_2025_heart_failure_pbpk"
   units <- list(time = "min", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("stomach", "venous")
 
   # Gut-WALL tissue states and the caecum / colon lumen segments have no
   # canonical entry yet. wall_duodenum / wall_jejunum / wall_ileum follow
@@ -164,18 +165,18 @@ Gu_2025_midazolam_pbpk <- function() {
     # These are the literature PLASMA clearances; Eq S9 converts them to
     # blood clearances and Eq S7 / S11 invert the well-stirred relation to
     # the intrinsic clearances the ODEs use.
-    lcl_renal  <- fixed(log(0.00142));  label("Renal plasma clearance CLrenal (log L/min)")  # Table S2 CLrenal 1.42 mL/min [35] Patel 1990
-    lcl_liver  <- fixed(log(0.5468));  label("Hepatic plasma clearance CLliver (log L/min)")  # Table S2 CLliver 546.8 mL/min [35] Patel 1990
+    lcl_renal  <- fixed(log(0.00142));  label("Renal plasma clearance CLrenal (L/min)")  # Table S2 CLrenal 1.42 mL/min [35] Patel 1990
+    lcl_liver  <- fixed(log(0.5468));  label("Hepatic plasma clearance CLliver (L/min)")  # Table S2 CLliver 546.8 mL/min [35] Patel 1990
 
     # ---- Absorption ----
     # Peff is tabulated, so Eq S15 (ka,i = 2 x Peff / ri) gives a distinct
     # absorption rate constant per intestinal segment.
-    lpeff      <- fixed(log(0.04));  label("Effective permeability coefficient Peff,A-B (log cm/min)")  # Table S2 Peff,A-B 0.04 cm/min [20] Yang 2020
+    lpeff      <- fixed(log(0.04));  label("Effective permeability coefficient Peff,A-B (cm/min)")  # Table S2 Peff,A-B 0.04 cm/min [20] Yang 2020
 
     # ---- Intestinal-wall intrinsic clearance (Supplementary Table S2) ----
-    lclg_duodenum <- fixed(log(0.0268));  label("Duodenal wall intrinsic clearance CLGW1,int (log L/min)")  # Table S2 CLGW1,int 26.8 mL/min; footnote d (scaled from hepatic metabolic parameters by intestinal:hepatic CYP3A content)
-    lclg_jejunum  <- fixed(log(0.1063));  label("Jejunal wall intrinsic clearance CLGW2,int (log L/min)")  # Table S2 CLGW2,int 106.3 mL/min; footnote d (scaled from hepatic metabolic parameters by intestinal:hepatic CYP3A content)
-    lclg_ileum    <- fixed(log(0.062));  label("Ileal wall intrinsic clearance CLGW3,int (log L/min)")  # Table S2 CLGW3,int 62 mL/min; footnote d (scaled from hepatic metabolic parameters by intestinal:hepatic CYP3A content)
+    lclg_duodenum <- fixed(log(0.0268));  label("Duodenal wall intrinsic clearance CLGW1,int (L/min)")  # Table S2 CLGW1,int 26.8 mL/min; footnote d (scaled from hepatic metabolic parameters by intestinal:hepatic CYP3A content)
+    lclg_jejunum  <- fixed(log(0.1063));  label("Jejunal wall intrinsic clearance CLGW2,int (L/min)")  # Table S2 CLGW2,int 106.3 mL/min; footnote d (scaled from hepatic metabolic parameters by intestinal:hepatic CYP3A content)
+    lclg_ileum    <- fixed(log(0.062));  label("Ileal wall intrinsic clearance CLGW3,int (L/min)")  # Table S2 CLGW3,int 62 mL/min; footnote d (scaled from hepatic metabolic parameters by intestinal:hepatic CYP3A content)
 
     # ---- Tissue:plasma partition coefficients (Supplementary Table S2) ----
     # footnote f (method of [38])

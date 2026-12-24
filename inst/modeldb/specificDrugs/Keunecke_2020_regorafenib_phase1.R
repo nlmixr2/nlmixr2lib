@@ -134,9 +134,9 @@ Keunecke_2020_regorafenib_phase1 <- function() {
 
     # Meal clock times (hours since midnight) and the duration of each
     # gallbladder-emptying window. Three releases per day (section 2.3.1).
-    tmeal1 <- fixed(8);   label("Clock time of breakfast, the first gallbladder-emptying trigger (h since midnight)")  # Keunecke 2020 Table 2: Breakfast = 08:00, Fixed
-    tmeal2 <- fixed(12);  label("Clock time of lunch, the second gallbladder-emptying trigger (h since midnight)")     # Keunecke 2020 Table 2: Lunch = 12:00, Fixed
-    tmeal3 <- fixed(18);  label("Clock time of dinner, the third gallbladder-emptying trigger (h since midnight)")     # Keunecke 2020 Table 2: Dinner = 18:00, Fixed
+    tmeal1 <- fixed(8);   label("Clock time of breakfast, the first gallbladder-emptying trigger; h since midnight (h)")  # Keunecke 2020 Table 2: Breakfast = 08:00, Fixed
+    tmeal2 <- fixed(12);  label("Clock time of lunch, the second gallbladder-emptying trigger; h since midnight (h)")     # Keunecke 2020 Table 2: Lunch = 12:00, Fixed
+    tmeal3 <- fixed(18);  label("Clock time of dinner, the third gallbladder-emptying trigger; h since midnight (h)")     # Keunecke 2020 Table 2: Dinner = 18:00, Fixed
     dge    <- fixed(0.5); label("Duration of gallbladder emptying after each meal (h)")                                # Keunecke 2020 Table 2: DGE = 0.500 h, Fixed; section 2.3.1 "the duration of transfer ... was approximately 30 min"
 
     # ---------------------------------------------------------------------

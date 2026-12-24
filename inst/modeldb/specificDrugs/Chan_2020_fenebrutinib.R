@@ -195,28 +195,28 @@ Chan_2020_fenebrutinib <- function() {
     # independent published numbers only agree with the e-scaled reading:
     # the phase 2 AUC medians of Figure S3 and the phase 1 steady-state
     # half-life range of 4.2-9.9 h (see the vignette).
-    lcl <- log(19.5); label("exp(THETA(1)) for apparent clearance CL/F (L/h); multiplied by e at the reference age, see comment")  # Table I, theta1 'CL/F: Apparent systemic clearance' = 19.5 L/h (95% CI 18.2-20.9)
+    lcl <- log(19.5); label("exp(THETA(1)) for apparent clearance CL/F; multiplied by e at the reference age, see comment (L/h)")  # Table I, theta1 'CL/F: Apparent systemic clearance' = 19.5 L/h (95% CI 18.2-20.9)
     lvc <- log(381); label("Apparent central volume V1/F (L)")  # Table I, theta2 'V1/F' = 381 L (95% CI 333-437)
     lvp <- log(284); label("Apparent first peripheral volume V2/F (L)")  # Table I, theta3 'V2/F' = 284 L (95% CI 254-318)
     lq <- log(52.8); label("Apparent first intercompartmental clearance Q1/F (L/h)")  # Table I, theta4 'Q1/F' = 52.8 L/h (95% CI 44.1-63.2)
     lvp2 <- log(273); label("Apparent second peripheral volume V3/F (L)")  # Table I, theta5 'V3/F' = 273 L (95% CI 222-336)
     lq2 <- log(4.47); label("Apparent second intercompartmental clearance Q2/F (L/h)")  # Table I, theta6 'Q2/F' = 4.47 L/h (95% CI 3.73-5.36)
-    lnn <- log(14.9); label("Number of transit compartments NTR (reference: capsule, fasted)")  # Table I, theta7 'NTR' = 14.9 (95% CI 13.0-17.1)
-    lmtt <- log(0.849); label("Mean transit time MTT (h) (reference: fasted, no PPI)")  # Table I, theta8 'MTT' = 0.849 h (95% CI 0.755-0.954)
-    lfdepot <- fixed(log(1)); label("Relative bioavailability F1 (reference; unitless)")  # Model S1 'TVF1 = 1' (no THETA)
+    lnn <- log(14.9); label("Number of transit compartments NTR; reference: capsule, fasted (unitless)")  # Table I, theta7 'NTR' = 14.9 (95% CI 13.0-17.1)
+    lmtt <- log(0.849); label("Mean transit time MTT; (reference: fasted, no PPI) (h)")  # Table I, theta8 'MTT' = 0.849 h (95% CI 0.755-0.954)
+    lfdepot <- fixed(log(1)); label("Relative bioavailability F1; reference (unitless)")  # Model S1 'TVF1 = 1' (no THETA)
 
     # Covariate effects, all multiplicative as exp(theta * indicator) in
     # Model S1; values are log(back-transformed Table I value).
-    e_fed_mtt <- log(1.43); label("Log fed effect on MTT")  # Table I, theta11 'Food effect on MTT' = 1.43 (95% CI 1.22-1.68)
-    e_conmed_ppi_mtt <- log(0.835); label("Log PPI effect on MTT")  # Table I, theta12 'PPI effect on MTT' = 0.835 (95% CI 0.692-1.01)
-    e_ppi_fed_mtt <- log(2.26); label("Log PPI-by-fed interaction effect on MTT")  # Table I, theta13 'PPI and food effect on MTT' = 2.26 (95% CI 1.78-2.86)
-    e_conmed_ppi_f <- log(0.657); label("Log PPI effect on F1")  # Table I, theta14 'PPI effect on F1' = 0.657 (95% CI 0.568-0.759)
-    e_ppi_fed_f <- log(0.693); label("Log PPI-by-fed interaction effect on F1")  # Table I, theta15 'PPI and food effect on F1' = 0.693 (95% CI 0.611-0.785)
-    e_fed_nn <- log(0.864); label("Log fed effect on NTR")  # Table I, theta16 'Food effect on NTR' = 0.864 (95% CI 0.45-1.66)
-    e_tablet_nn <- log(0.049); label("Log tablet-formulation effect on NTR")  # Table I, theta17 'Tablet effect on NTR' = 0.049 (95% CI 0.0287-0.0838)
-    e_conmed_ppi_cl <- log(0.663); label("Log PPI effect on CL/F")  # Table I, theta20 'PPI effect on CL/F' = 0.663 (95% CI 0.650-0.675); Results '33.7%' decrease
+    e_fed_mtt <- log(1.43); label("Log fed effect on MTT (unitless)")  # Table I, theta11 'Food effect on MTT' = 1.43 (95% CI 1.22-1.68)
+    e_conmed_ppi_mtt <- log(0.835); label("Log PPI effect on MTT (unitless)")  # Table I, theta12 'PPI effect on MTT' = 0.835 (95% CI 0.692-1.01)
+    e_ppi_fed_mtt <- log(2.26); label("Log PPI-by-fed interaction effect on MTT (unitless)")  # Table I, theta13 'PPI and food effect on MTT' = 2.26 (95% CI 1.78-2.86)
+    e_conmed_ppi_f <- log(0.657); label("Log PPI effect on F1 (unitless)")  # Table I, theta14 'PPI effect on F1' = 0.657 (95% CI 0.568-0.759)
+    e_ppi_fed_f <- log(0.693); label("Log PPI-by-fed interaction effect on F1 (unitless)")  # Table I, theta15 'PPI and food effect on F1' = 0.693 (95% CI 0.611-0.785)
+    e_fed_nn <- log(0.864); label("Log fed effect on NTR (unitless)")  # Table I, theta16 'Food effect on NTR' = 0.864 (95% CI 0.45-1.66)
+    e_tablet_nn <- log(0.049); label("Log tablet-formulation effect on NTR (unitless)")  # Table I, theta17 'Tablet effect on NTR' = 0.049 (95% CI 0.0287-0.0838)
+    e_conmed_ppi_cl <- log(0.663); label("Log PPI effect on CL/F (unitless)")  # Table I, theta20 'PPI effect on CL/F' = 0.663 (95% CI 0.650-0.675); Results '33.7%' decrease
     e_age_cl <- -0.161; label("Age exponent inside exp((AGE/48)^e_age_cl) on CL/F (unitless)")  # Table I, theta22 'Age effect on CL/F' = -0.161 (RSE 41.4%; 95% CI -0.291 to -0.0304); not log-transformed
-    e_healthy_cl <- log(1.52); label("Log healthy-volunteer effect on CL/F")  # Table I, theta23 'Healthy volunteer effect on CL/F' = 1.52 (95% CI 1.27-1.82); Results '52% higher'
+    e_healthy_cl <- log(1.52); label("Log healthy-volunteer effect on CL/F (unitless)")  # Table I, theta23 'Healthy volunteer effect on CL/F' = 1.52 (95% CI 1.27-1.82); Results '52% higher'
 
     # Inter-individual variability (Table I omega^2 values). Model S1 also
     # carries ETA(3)-ETA(7) on V2/F, Q1/F, V3/F, Q2/F and NTR, but Table I
@@ -229,7 +229,9 @@ Chan_2020_fenebrutinib <- function() {
 
     # Inter-occasion variability on F1, five occasions (ETA(10)-ETA(14) in
     # Model S1) with one reported variance, encoded as the occasion-indicator
-    # expansion because rxode2 cannot simulate the `eta ~ var | OCC` form.
+    # expansion, so the draws are per subject and occasion whatever the nesting
+    # shape of the data (the `eta ~ var | OCC` form shares one draw per occasion
+    # when no subject has two or more occasions).
     # Occasions 2-5 repeat occasion 1's variance ($OMEGA BLOCK(1) SAME).
     etaiov_f_1 ~ 0.299 # Table I, omega10.1 'omega2 IOV on F1' = 0.299 (RSE 5.30%; shrinkage 26.0%)
     etaiov_f_2 ~ fixed(0.299) # same variance as occasion 1 (SAME)

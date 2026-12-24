@@ -15,6 +15,7 @@ Parhiz_2024_mRNALNP <- function() {
     dosing = "ug",
     concentration = "ug/mL"
   )
+  dosing <- "blood"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -76,11 +77,11 @@ Parhiz_2024_mRNALNP <- function() {
 
     # === Estimated PD (luciferase expression) parameters ===
     # Bare LNP, homogenate-assay column of Table 2.
-    lslu    <- log(2.57e5); label("Lung luciferase production rate S_lung (LU/mg protein per ug RNA / h)")    # Table 2, Bare LNPs homogenate
-    lshe    <- log(6.70e4); label("Heart luciferase production rate S_heart (LU/mg protein per ug RNA / h)")  # Table 2, Bare LNPs homogenate
-    lski    <- log(1.12e5); label("Kidney luciferase production rate S_kidney (LU/mg protein per ug RNA / h)")# Table 2, Bare LNPs homogenate
-    lssp    <- log(3.82e5); label("Spleen luciferase production rate S_spleen (LU/mg protein per ug RNA / h)")# Table 2, Bare LNPs homogenate
-    lsli    <- log(8.64e5); label("Liver luciferase production rate S_liver (LU/mg protein per ug RNA / h)")  # Table 2, Bare LNPs homogenate
+    lslu    <- log(2.57e5); label("Lung luciferase production rate S_lung; LU per mg protein per ug RNA per h (1/(mg*ug*h))")    # Table 2, Bare LNPs homogenate
+    lshe    <- log(6.70e4); label("Heart luciferase production rate S_heart; LU per mg protein per ug RNA per h (1/(mg*ug*h))")  # Table 2, Bare LNPs homogenate
+    lski    <- log(1.12e5); label("Kidney luciferase production rate S_kidney; LU per mg protein per ug RNA per h (1/(mg*ug*h))")# Table 2, Bare LNPs homogenate
+    lssp    <- log(3.82e5); label("Spleen luciferase production rate S_spleen; LU per mg protein per ug RNA per h (1/(mg*ug*h))")# Table 2, Bare LNPs homogenate
+    lsli    <- log(8.64e5); label("Liver luciferase production rate S_liver; LU per mg protein per ug RNA per h (1/(mg*ug*h))")  # Table 2, Bare LNPs homogenate
     lkluc   <- log(0.0940); label("Luciferase signal decay rate k_luc, non-liver tissues (1/h)")             # Table 2, Bare LNPs homogenate
     lkliv   <- log(0.247);  label("Luciferase signal decay rate k_luc,liver, liver only (1/h)")              # Table 2, Bare LNPs homogenate
 

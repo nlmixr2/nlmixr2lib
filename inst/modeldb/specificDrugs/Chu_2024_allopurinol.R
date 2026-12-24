@@ -138,18 +138,18 @@ Chu_2024_allopurinol <- function() {
     # is the PERIPHERAL volume and the fixed "All V1" (0.1 L) is the
     # observed CENTRAL volume. Total Vss = 0.1 + 2.22 = 2.32 L.
     # ---------------------------------------------------------------------
-    lcl <- log(0.95);          label("Allopurinol clearance at birth (L/h per 3.5 kg)")            # Chu 2024 Table 2: All CL_Postnatal = 0.95 L/h (95% CI 0.75-1.2)
-    lvp <- log(2.22);          label("Allopurinol peripheral volume of distribution (L per 3.5 kg)")  # Chu 2024 Table 2: All Vd_Postnatal = 2.22 L (95% CI 2-2.49); ESM S3 S3 = VA
-    lvc <- fixed(log(0.1));    label("Allopurinol central volume of distribution (L per 3.5 kg)")             # Chu 2024 Table 2: All V1 = 0.1 L (fix); ESM S3 S1 = V1
-    lq  <- fixed(log(6.97));   label("Allopurinol intercompartmental clearance (L/h per 3.5 kg)")             # Chu 2024 Table 2: All Q1 = 6.97 L/h (fix). Sect. 3.2 text prints 6.79 L/h; see vignette Errata.
+    lcl <- log(0.95);          label("Allopurinol clearance at birth; per 3.5 kg (L/h)")            # Chu 2024 Table 2: All CL_Postnatal = 0.95 L/h (95% CI 0.75-1.2)
+    lvp <- log(2.22);          label("Allopurinol peripheral volume of distribution; per 3.5 kg (L)")  # Chu 2024 Table 2: All Vd_Postnatal = 2.22 L (95% CI 2-2.49); ESM S3 S3 = VA
+    lvc <- fixed(log(0.1));    label("Allopurinol central volume of distribution; per 3.5 kg (L)")             # Chu 2024 Table 2: All V1 = 0.1 L (fix); ESM S3 S1 = V1
+    lq  <- fixed(log(6.97));   label("Allopurinol intercompartmental clearance; per 3.5 kg (L/h)")             # Chu 2024 Table 2: All Q1 = 6.97 L/h (fix). Sect. 3.2 text prints 6.79 L/h; see vignette Errata.
 
     # ---------------------------------------------------------------------
     # Oxypurinol (metabolite). Chu 2024 Table 2 footnote b: "Oxypurinol
     # clearances and volume of distributions are relative to formation
     # fraction (assumed to be 1)".
     # ---------------------------------------------------------------------
-    lcl_oxy <- log(0.21);      label("Oxypurinol clearance at birth (L/h per 3.5 kg)")              # Chu 2024 Table 2: Oxy CL_Postnatal = 0.21 L/h (95% CI 0.17-0.27)
-    lvc_oxy <- log(12);        label("Oxypurinol volume of distribution (L per 3.5 kg)")            # Chu 2024 Table 2: Oxy Vd_Postnatal = 12 L (95% CI 9.87-15.33)
+    lcl_oxy <- log(0.21);      label("Oxypurinol clearance at birth; per 3.5 kg (L/h)")              # Chu 2024 Table 2: Oxy CL_Postnatal = 0.21 L/h (95% CI 0.17-0.27)
+    lvc_oxy <- log(12);        label("Oxypurinol volume of distribution; per 3.5 kg (L)")            # Chu 2024 Table 2: Oxy Vd_Postnatal = 12 L (95% CI 9.87-15.33)
 
     # ---------------------------------------------------------------------
     # Auto-inhibition of allopurinol metabolism by oxypurinol. ESM S3 $DES:
@@ -157,7 +157,7 @@ Chu_2024_allopurinol <- function() {
     # Both parameters were fixed (the IC50 was estimated on the PNA <= 3 day
     # data and then held) -- Chu 2024 Sect. 3.2 and Table 2.
     # ---------------------------------------------------------------------
-    limax <- fixed(log(1));    label("Maximum achievable auto-inhibition of allopurinol conversion (fraction of conversion clearance)")  # Chu 2024 Table 2: Maximum achievable autoinhibition effect = 1 (fix)
+    limax <- fixed(log(1));    label("Maximum achievable auto-inhibition of allopurinol conversion; fraction of conversion clearance (fraction)")  # Chu 2024 Table 2: Maximum achievable autoinhibition effect = 1 (fix)
     lic50 <- fixed(log(1.1));  label("Oxypurinol concentration at 50% of maximum auto-inhibition (mg/L)")                          # Chu 2024 Table 2: IC50,auto-inhibition = 1.1 mg/L (fix)
     fm    <- fixed(1);         label("Molar fraction of allopurinol converted to oxypurinol (unitless)")                                 # Chu 2024 Table 2 footnote b and ESM S1 legend: "fm, formation fraction was assumed 1"
 
@@ -167,8 +167,8 @@ Chu_2024_allopurinol <- function() {
     # Vd_oxy) -- ESM S3 applies `(WT/3.5)**0.75` and `(WT/3.5)**1` to each in
     # turn.
     # ---------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75);    label("Allometric (WT) exponent shared by CL, Q1 and CL_oxy versus WT / 3.5 kg")   # Chu 2024 Sect. 2.3: "fixed power exponents of 0.75 and 1 for CL and Vd"
-    e_wt_vc <- fixed(1);       label("Allometric (WT) exponent shared by V1, Vd and Vd_oxy versus WT / 3.5 kg")   # Chu 2024 Sect. 2.3: "fixed power exponents of 0.75 and 1 for CL and Vd"
+    e_wt_cl <- fixed(0.75);    label("Allometric (WT) exponent shared by CL, Q1 and CL_oxy versus WT / 3.5 kg (unitless)")   # Chu 2024 Sect. 2.3: "fixed power exponents of 0.75 and 1 for CL and Vd"
+    e_wt_vc <- fixed(1);       label("Allometric (WT) exponent shared by V1, Vd and Vd_oxy versus WT / 3.5 kg (unitless)")   # Chu 2024 Sect. 2.3: "fixed power exponents of 0.75 and 1 for CL and Vd"
 
     # ---------------------------------------------------------------------
     # Recovery of clearance with postnatal age during the postnatal-
@@ -181,7 +181,7 @@ Chu_2024_allopurinol <- function() {
     # ---------------------------------------------------------------------
     e_pna_cl     <- fixed(3);     label("Maximum fold increase in allopurinol CL_Postnatal with postnatal age (unitless)")   # Chu 2024 Table 2: Maximum fold of increase in All CL_Postnatal = 3 (fixed); ESM S3 MMAX1 = THETA(7)
     e_pna_cl_oxy <- fixed(1.35);  label("Maximum fold increase in oxypurinol CL_Postnatal with postnatal age (unitless)")    # Chu 2024 Table 2: Maximum fold of increase in Oxy CL_Postnatal = 1.35 (fixed); ESM S3 MMAX2 = THETA(8)
-    tm50_cl      <- fixed(4.2);   label("Postnatal age at 50% of the maximum recovery effect on clearance (days)")           # Chu 2024 Table 2: Postnatal age at 50% of maximum recovery effect = 4.2 days (fixed)
+    tm50_cl      <- fixed(4.2);   label("Postnatal age at 50% of the maximum recovery effect on clearance (day)")           # Chu 2024 Table 2: Postnatal age at 50% of maximum recovery effect = 4.2 days (fixed)
     hill_cl      <- fixed(2.98);  label("Hill coefficient of the postnatal-age recovery effect on clearance (unitless)")     # Chu 2024 Table 2: Hill coefficient = 2.98 (fixed)
 
     # ---------------------------------------------------------------------
@@ -223,7 +223,8 @@ Chu_2024_allopurinol <- function() {
     # ESM S3: BOV_CLA = FLAG1*ETA(5) + FLAG2*ETA(6) + FLAG3*ETA(7) and
     # BOV_CLO = FLAG1*ETA(8) + FLAG2*ETA(9) + FLAG3*ETA(10), i.e. one
     # occasion per period with a SHARED variance (NONMEM $OMEGA BLOCK SAME).
-    # rxode2 has no `| occ` level, so the occasions are expanded into three
+    # rxode2's `| occ` level shares one draw per occasion when no subject has
+    # two or more occasions, so the occasions are expanded into three
     # indicator-multiplexed etas each; occasion 1 carries the estimated
     # variance and occasions 2-3 are fixed to the same value.
     # ---------------------------------------------------------------------
@@ -245,7 +246,7 @@ Chu_2024_allopurinol <- function() {
     propSd     <- 0.25;            label("Allopurinol proportional residual SD (fraction)")   # Chu 2024 Table 2: Residual proportional error for allopurinol = 25% CV (95% CI 21-29)
     addSd      <- fixed(0.025);    label("Allopurinol additive residual SD (mg/L)")           # Chu 2024 Sect. 3.1: "an additive residual error component of LLOQ/2 fixed to the error model"; LLOQ_allopurinol = 0.05 mg/L (Sect. 2.1)
     propSd_oxy <- 0.16;            label("Oxypurinol proportional residual SD (fraction)")    # Chu 2024 Table 2: Residual proportional error for oxypurinol = 16% CV (95% CI 14-18)
-    addSd_oxy  <- fixed(0.02335);  label("Oxypurinol additive residual SD (mg/L; value assumed, see vignette Errata)")  # ESM S3 declares EPS(4) but no value is published; set to LLOQ_oxypurinol/2 = 0.0467/2 following the stated allopurinol convention
+    addSd_oxy  <- fixed(0.02335);  label("Oxypurinol additive residual SD; value assumed, see vignette Errata (mg/L)")  # ESM S3 declares EPS(4) but no value is published; set to LLOQ_oxypurinol/2 = 0.0467/2 following the stated allopurinol convention
   })
 
   model({

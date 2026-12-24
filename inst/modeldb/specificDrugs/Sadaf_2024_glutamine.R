@@ -216,8 +216,8 @@ Sadaf_2024_glutamine <- function() {
     # Structural parameters. Reference subject: 70 kg, pre-dose L-glutamine
     # baseline 683 umol/L, dose level 0.1 g/kg (Sadaf 2024 Table 2).
     lka <- log(0.91) ; label("Absorption rate constant (1/h)")                     # Table 2: KA = 0.91 1/h (RSE 6.4%; bootstrap 95% CI 0.78-0.99)
-    lcl <- log(78.5) ; label("Apparent oral clearance CL/F (L/h per 70 kg)")       # Table 2: theta1 = 78.5 L/h/70kg (RSE 7.6%; bootstrap 95% CI 67.1-91.2)
-    lvc <- log(52.3) ; label("Apparent central volume V/F (L per 70 kg)")          # Table 2: theta3 = 52.3 L/70kg (RSE 19.5%; bootstrap 95% CI 30.9-69.9)
+    lcl <- log(78.5) ; label("Apparent oral clearance CL/F; for a 70 kg reference (L/h)")       # Table 2: theta1 = 78.5 L/h/70kg (RSE 7.6%; bootstrap 95% CI 67.1-91.2)
+    lvc <- log(52.3) ; label("Apparent central volume V/F; for a 70 kg reference (L)")          # Table 2: theta3 = 52.3 L/70kg (RSE 19.5%; bootstrap 95% CI 30.9-69.9)
 
     # Allometric exponents. Sadaf 2024 Eq. 3 sets these at the theoretical
     # values rather than estimating them; Table 2 prints them as literal

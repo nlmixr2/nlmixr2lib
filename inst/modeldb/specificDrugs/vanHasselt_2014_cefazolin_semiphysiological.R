@@ -125,7 +125,7 @@ vanHasselt_2014_cefazolin_semiphysiological <- function() {
     lcrcl_matspan <- fixed(log(83.83))
     label("Maximum gestational increase in creatinine clearance, the span above baseline (mL/min)") # Table 3, row 'Maximum CrCL' CrCLMAX = 83.83 (upstream RSE 12.48%), FIXED
     lcrcl_ega50 <- fixed(log(13.3))
-    label("Gestational age at half of the creatinine-clearance span (weeks)") # Table 3, row 'Time of half-maximum CrCL' CrCL50 = 13.3 weeks (upstream RSE 37.59%), FIXED
+    label("Gestational age at half of the creatinine-clearance span (week)") # Table 3, row 'Time of half-maximum CrCL' CrCL50 = 13.3 weeks (upstream RSE 37.59%), FIXED
 
     # IIV. Methods eq 1 is exponential: P_i = P * exp(eta_i). Tables 2 and 3
     # report the between-subject variability as CV%, so the internal variance

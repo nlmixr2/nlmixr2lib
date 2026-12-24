@@ -208,7 +208,7 @@ Muller_2010_clindamycin <- function() {
     # with a typical-value fixed effect, and etalrv carries the
     # reported variance.
     # ============================================================
-    lrv     <- fixed(log(1));  label("Residual-variability scaling anchor (log(1))")           # structural anchor; pairs etalrv with a typical-value fixed effect
+    lrv     <- fixed(log(1));  label("Residual-variability scaling anchor (unitless)")           # structural anchor; pairs etalrv with a typical-value fixed effect
     etalrv  ~ 0.306             # Table 3 IIV in error = 0.306 (RSE 50.0%, 95% CI 0.00612-0.606)
 
     # ============================================================
@@ -218,7 +218,7 @@ Muller_2010_clindamycin <- function() {
     # sqrt(0.0424) = 0.2059. The per-subject SD picks up the etalrv
     # scaling in model(): propSd = propSdBase * exp(lrv + etalrv).
     # ============================================================
-    propSdBase <- 0.2059;  label("Proportional residual error baseline magnitude (fraction; sqrt(0.0424))")  # Table 3: residual variability sigma^2 = 0.0424 (RSE 42.5%, 95% CI 0.00712-0.0777); propSdBase = sqrt(0.0424)
+    propSdBase <- 0.2059;  label("Proportional residual error baseline magnitude; sqrt(0.0424) (fraction)")  # Table 3: residual variability sigma^2 = 0.0424 (RSE 42.5%, 95% CI 0.00712-0.0777); propSdBase = sqrt(0.0424)
   })
 
   model({

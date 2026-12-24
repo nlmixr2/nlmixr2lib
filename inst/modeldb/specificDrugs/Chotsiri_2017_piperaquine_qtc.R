@@ -277,7 +277,7 @@ Chotsiri_2017_piperaquine_qtc <- function() {
     # of a double-delta-corrected change can take either sign.
 
     slope <- 0.0417
-    label("Increase in double-delta-corrected QTcI prolongation per ng/mL of plasma piperaquine (ms per ng/mL)")
+    label("Increase in double-delta-corrected QTcI prolongation per ng/mL of plasma piperaquine (ms/(ng/mL))")
     # Chotsiri 2017 Table 2: SLOPE [ms (ng/mL)^-1] = 0.0417 (%RSE 12.5;
     # bootstrap 95% CI 0.0313-0.0511), i.e. 4.17 ms per 100 ng/mL, which is
     # the figure quoted in the Abstract and Results. Not log-transformed so

@@ -145,7 +145,7 @@ make_iv_cohort <- function(cohort, dose_mg_per_kg = 2.5,
                        amt   = 0,
                        rate  = 0,
                        evid  = 0L,
-                       cmt   = "Cc",
+                       cmt   = "central",
                        WT    = df$WT,
                        cohort = "IV 2.5 mg/kg over 3 h")
       )
@@ -180,7 +180,7 @@ make_oral_ss_cohort <- function(cohort, dose_mg_per_kg = 2.77,
                        amt   = 0,
                        rate  = 0,
                        evid  = 0L,
-                       cmt   = "Cc",
+                       cmt   = "central",
                        WT    = df$WT,
                        cohort = "Oral 2.77 mg/kg BID (SS)")
       )

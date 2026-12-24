@@ -218,13 +218,13 @@ Claret_2014_DCR_PFS_nsclc <- function() {
     # and standard errors only.
     # ------------------------------------------------------------------
 
-    mu_pfs_int <- 0.466; label("Intercept of the log-normal AFT location parameter for PFS (log-months) in a reference patient: progressive disease at week 8 and chemotherapy alone")  # Table 3 Intercept = 0.466 (SE 0.0477, z 9.8, P < .00001)
+    mu_pfs_int <- 0.466; label("Intercept of the log-normal AFT location parameter for PFS in a reference patient: progressive disease at week 8 and chemotherapy alone (month)")  # Table 3 Intercept = 0.466 (SE 0.0477, z 9.8, P < .00001)
 
-    e_dcr_mu_pfs <- 1.378; label("Additive effect of week-8 disease control (RESP_DCR) on the PFS log-normal AFT location parameter (log-months); median PFS is exp(1.378) = 3.97-fold longer with disease control")  # Table 3 DCR = 1.378 (SE 0.0525, z 26.2, P < .00001)
+    e_dcr_mu_pfs <- 1.378; label("Additive effect of week-8 disease control (RESP_DCR) on the PFS log-normal AFT location parameter; median PFS is exp(1.378) = 3.97-fold longer with disease control (unitless)")  # Table 3 DCR = 1.378 (SE 0.0525, z 26.2, P < .00001)
 
-    e_bev_mu_pfs <- 0.232; label("Additive effect of bevacizumab treatment (DRUG_BEV) on the PFS log-normal AFT location parameter (log-months), over and above the effect captured by disease control; median PFS is exp(0.232) = 1.26-fold longer")  # Table 3 Bevacizumab = 0.232 (SE 0.0429, z 5.4, P < .00001)
+    e_bev_mu_pfs <- 0.232; label("Additive effect of bevacizumab treatment (DRUG_BEV) on the PFS log-normal AFT location parameter, over and above the effect captured by disease control; median PFS is exp(0.232) = 1.26-fold longer (unitless)")  # Table 3 Bevacizumab = 0.232 (SE 0.0429, z 5.4, P < .00001)
 
-    lsigma_pfs <- -0.641; label("log(scale) of the PFS log-normal AFT distribution; sigma_pfs = exp(-0.641) = 0.527 is the standard deviation of log(PFS) in log-months")  # Table 3 "Log (scale)" = -0.641 (SE 0.0282, z -22.7, P < .00001); minus sign recovered from z = estimate/SE
+    lsigma_pfs <- -0.641; label("log(scale) of the PFS log-normal AFT distribution; sigma_pfs = exp(-0.641) = 0.527 is the standard deviation of log(PFS) (unitless)")  # Table 3 "Log (scale)" = -0.641 (SE 0.0282, z -22.7, P < .00001); minus sign recovered from z = estimate/SE
   })
 
   model({

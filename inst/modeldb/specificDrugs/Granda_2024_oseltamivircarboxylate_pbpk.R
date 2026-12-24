@@ -187,9 +187,9 @@ Granda_2024_oseltamivircarboxylate_pbpk <- function() {
 
     ## ---- Drug-specific in vitro inputs (Granda 2024 Table 2) ----------
     fup  <- fixed(0.97)
-    label("Unbound fraction in plasma")  # Granda 2024 Table 2 (footnote c) and Methods ("set as ... 97% for all subjects based on literature")
+    label("Unbound fraction in plasma (fraction)")  # Granda 2024 Table 2 (footnote c) and Methods ("set as ... 97% for all subjects based on literature")
     bp   <- fixed(0.67)
-    label("Blood-to-plasma concentration ratio")  # Granda 2024 Table 2 (footnote f)
+    label("Blood-to-plasma concentration ratio (unitless)")  # Granda 2024 Table 2 (footnote f)
     papp <- fixed(1.49)
     label("Apparent passive permeability (10^-6 cm/s)")  # Granda 2024 Table 2 (footnote g)
     secscalar <- fixed(0.038)
@@ -210,9 +210,9 @@ Granda_2024_oseltamivircarboxylate_pbpk <- function() {
     ## framework idiom for "no basic moiety" (Huang 2020 MATLAB comment:
     ## "a very low number for the pKa_base --> no ionization").
     pka_acid <- fixed(2)
-    label("Acid pKa (model-identified as fully ionized; see comment)")  # NOT reported in any available source; identified by reproduction of Tables 3-4
+    label("Acid pKa; model-identified as fully ionized; see comment (unitless)")  # NOT reported in any available source; identified by reproduction of Tables 3-4
     pka_base <- fixed(1)
-    label("Base pKa (framework sentinel for no basic moiety)")  # Huang & Isoherranen 2020 MATLAB pKa_b = 1
+    label("Base pKa; framework sentinel for no basic moiety (unitless)")  # Huang & Isoherranen 2020 MATLAB pKa_b = 1
 
     ## ---- Framework system parameters -----------------------------------
     lvc <- fixed(log(42))
@@ -233,7 +233,7 @@ Granda_2024_oseltamivircarboxylate_pbpk <- function() {
     ## a deterministic per-subject forward predictor whose inputs are all
     ## measured. Fixed at zero rather than invented.
     propSd <- fixed(0)
-    label("Proportional residual error (fraction; not estimated by the paper)")  # not reported; fixed at 0
+    label("Proportional residual error; not estimated by the paper (fraction)")  # not reported; fixed at 0
   })
 
   model({

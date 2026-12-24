@@ -166,7 +166,7 @@ Courlet_2022_palbociclib_anc <- function() {
     # ---- Residual error ----
     propSd <- 0.18; label("Proportional residual error on palbociclib Cc (fraction)") # Table 2: proportional residual error = 18% (RSE 9%)
     # Section 2.3.2: ANC log-transformed, additive error on the log scale.
-    expSd_ANC <- 0.31; label("Log-scale (exponential) residual error on ANC (SD, log units)") # Table 2: additive residual error (log scale) = 0.31 (RSE 9%)
+    expSd_ANC <- 0.31; label("Log-scale (exponential) residual error on ANC; SD, log units (unitless)") # Table 2: additive residual error (log scale) = 0.31 (RSE 9%)
   })
 
   model({

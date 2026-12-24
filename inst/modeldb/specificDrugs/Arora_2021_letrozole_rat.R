@@ -151,10 +151,10 @@ Arora_2021_letrozole_rat <- function() {
 
     # Residual error. The paper reports no residual error model (the PBPK
     # predictions are compared with observed means); fixed at zero.
-    propSd <- fixed(0); label("Proportional residual error, plasma (fraction; not reported)")
-    addSd <- fixed(0); label("Additive residual error, plasma (ng/mL; not reported)")
-    propSd_Cecf <- fixed(0); label("Proportional residual error, brain ECF (fraction; not reported)")
-    addSd_Cecf <- fixed(0); label("Additive residual error, brain ECF (ng/mL; not reported)")
+    propSd <- fixed(0); label("Proportional residual error, plasma; not reported (fraction)")
+    addSd <- fixed(0); label("Additive residual error, plasma; not reported (ng/mL)")
+    propSd_Cecf <- fixed(0); label("Proportional residual error, brain ECF; not reported (fraction)")
+    addSd_Cecf <- fixed(0); label("Additive residual error, brain ECF; not reported (ng/mL)")
   })
 
   model({

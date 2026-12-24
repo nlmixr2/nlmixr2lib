@@ -38,6 +38,7 @@ Yu_2026_tenofovir <- function() {
   )
   vignette <- "Yu_2026_tenofovir"
   units <- list(time = "h", dosing = "umol", concentration = "umol/L")
+  dosing <- c("depot", "depot_tfv")
 
   covariateData <- list(
     EGA = list(
@@ -134,6 +135,9 @@ Yu_2026_tenofovir <- function() {
       sep = " "
     ),
     notes = paste(
+      "Ffast carries the paper's exponential IIV, which has no upper bound, so the",
+      "simulated fraction is capped at 1: 0.16% of women sit at the cap and the SD",
+      "of Ffast is 1.0% below that of the fitted lognormal.",
       "n_subjects is the sum of the per-arm participant counts in Table 1",
       "(24 + 73 + 28 + 46 + 25 + 28 = 224); the CONRAD 137 single-dose and",
       "multiple-dose phases may overlap, so the number of distinct women is",
@@ -178,6 +182,15 @@ Yu_2026_tenofovir <- function() {
     lfrac   <- log(0.278); label("Fraction Ffast of the TAF-to-TFV conversion that reaches plasma immediately (unitless)")   # Table 2 (Ffast = 27.8%, RSE 13%)
     lktr    <- log(0.0212); label("Transit-compartment rate constant Kslow for delayed TAF-to-TFV conversion (1/h)")         # Table 2 (Kslow = 0.0212 /h, RSE 11%)
 
+    # Bound on Ffast (etalfrac): Table 2 reports BSV on Ffast as a %CV of the
+    # exponential model P = TVP * exp(eta) (Methods 2.4.1), which has no upper
+    # bound, and the paper gives Ffast no other bound. The model body applies
+    # min(Ffast, 1) to the TAF-to-TFV split. With a typical value of 0.278 and
+    # omega 0.4338, P(Ffast > 1) = 0.158%, so 0.16% of women (about 1 in 630)
+    # sit at the cap (Ffast = 1, nothing through the transit compartment), and
+    # the SD of Ffast falls from 0.1390 (lognormal) to 0.1376 (capped), 1.0%
+    # lower; the mean falls 0.07%.
+
     # ------------------------------------------------------------------
     # Plasma tenofovir (`_tfv` metabolite suffix). Ka2 is the absorption
     # rate constant of the TFV-equivalent dose that stands in for oral
@@ -217,12 +230,12 @@ Yu_2026_tenofovir <- function() {
     # own simulations used -- see the vignette Errata, where the reported
     # steady-state DBS TFV-dp trough reductions arbitrate between them.
     # ------------------------------------------------------------------
-    e_tri2_cl_tfv <- 0.249;  label("Fractional change in plasma TFV CL/F in the second trimester")            # Results 3.2.2 ("apparent clearance increased by 24.9% ... during the second ... trimester")
-    e_tri3_cl_tfv <- 0.131;  label("Fractional change in plasma TFV CL/F in the third trimester")             # Results 3.2.2 ("... and 13.1% during the ... third trimester")
-    e_pp_cl_tfv   <- -0.093; label("Fractional change in plasma TFV CL/F 6-12 weeks postpartum")              # Results 3.2.2 ("plasma TFV apparent clearance decreased by 9.3%")
-    e_tri2_fdepot <- -0.173; label("Fractional change in relative TAF bioavailability in the second trimester") # Results 3.2.2 ("a decrease of 17.3% ... during the second ... trimester"); ESM Table S2 F = 0.827
-    e_tri3_fdepot <- -0.051; label("Fractional change in relative TAF bioavailability in the third trimester")  # Results 3.2.2 ("... and 5.1% during the ... third trimester"); ESM Table S2 F = 0.949
-    e_pp_fdepot   <- 0.18;   label("Fractional change in relative TAF bioavailability 6-12 weeks postpartum")   # Results 3.2.2 ("TAF bioavailability increased by 18% during the 6-12 week postpartum period"); ESM Table S2 F = 1.18
+    e_tri2_cl_tfv <- 0.249;  label("Fractional change in plasma TFV CL/F in the second trimester (unitless)")            # Results 3.2.2 ("apparent clearance increased by 24.9% ... during the second ... trimester")
+    e_tri3_cl_tfv <- 0.131;  label("Fractional change in plasma TFV CL/F in the third trimester (unitless)")             # Results 3.2.2 ("... and 13.1% during the ... third trimester")
+    e_pp_cl_tfv   <- -0.093; label("Fractional change in plasma TFV CL/F 6-12 weeks postpartum (unitless)")              # Results 3.2.2 ("plasma TFV apparent clearance decreased by 9.3%")
+    e_tri2_fdepot <- -0.173; label("Fractional change in relative TAF bioavailability in the second trimester (unitless)") # Results 3.2.2 ("a decrease of 17.3% ... during the second ... trimester"); ESM Table S2 F = 0.827
+    e_tri3_fdepot <- -0.051; label("Fractional change in relative TAF bioavailability in the third trimester (unitless)")  # Results 3.2.2 ("... and 5.1% during the ... third trimester"); ESM Table S2 F = 0.949
+    e_pp_fdepot   <- 0.18;   label("Fractional change in relative TAF bioavailability 6-12 weeks postpartum (unitless)")   # Results 3.2.2 ("TAF bioavailability increased by 18% during the 6-12 week postpartum period"); ESM Table S2 F = 1.18
 
     # ------------------------------------------------------------------
     # Between-subject variability. Table 2 reports BSV as %CV for the
@@ -267,8 +280,11 @@ Yu_2026_tenofovir <- function() {
     cl     <- exp(lcl + etalcl)
     vc     <- exp(lvc + etalvc)
     fm     <- exp(lfm)
-    frac   <- exp(lfrac + etalfrac)
-    ktr    <- exp(lktr)
+    # Lognormal individual Ffast (mu-referenced) and the fraction actually
+    # used, capped at 1 (see the bound note on etalfrac in ini()).
+    frac        <- exp(lfrac + etalfrac)
+    frac_capped <- min(frac, 1)
+    ktr         <- exp(lktr)
 
     ka_tfv <- exp(lka_tfv + etalka_tfv)
     # Pregnancy raises plasma TFV apparent clearance in the second and
@@ -302,11 +318,11 @@ Yu_2026_tenofovir <- function() {
     #    pbmc_tfvdp / rbc_tfvdp         = CPBMC / CDBS (concentration states)
     d/dt(depot)    <- -ka * depot
     d/dt(central)  <-  ka * depot - kel * central
-    d/dt(transit1) <-  fm * (1 - frac) * kel * central - ktr * transit1
+    d/dt(transit1) <-  fm * (1 - frac_capped) * kel * central - ktr * transit1
 
     d/dt(depot_tfv)   <- -ka_tfv * depot_tfv
     d/dt(central_tfv) <-  ka_tfv * depot_tfv +
-                          fm * frac * kel * central +
+                          fm * frac_capped * kel * central +
                           ktr * transit1 -
                           kel_tfv * central_tfv -
                           k12_tfv * central_tfv + k21_tfv * peripheral1_tfv

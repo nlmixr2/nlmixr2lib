@@ -148,8 +148,8 @@ Takada_2025_vancomycin <- function() {
     # nor any residual-error VALUE anywhere in the article or its ten
     # supplementary files, so both magnitudes are encoded as zero rather than
     # invented. Simulations from this model are therefore residual-error-free.
-    propSd <- fixed(0); label("Proportional residual SD (fraction; 0 -- not reported in the source)")  # Takada 2025: no residual-error estimate published
-    addSd  <- fixed(0); label("Additive residual SD (ug/mL; 0 -- not reported in the source)")         # Takada 2025: no residual-error estimate published
+    propSd <- fixed(0); label("Proportional residual SD; 0 -- not reported in the source (fraction)")  # Takada 2025: no residual-error estimate published
+    addSd  <- fixed(0); label("Additive residual SD; 0 -- not reported in the source (ug/mL)")         # Takada 2025: no residual-error estimate published
   })
   model({
     # Unit alignment. The source model equation is written with creatinine

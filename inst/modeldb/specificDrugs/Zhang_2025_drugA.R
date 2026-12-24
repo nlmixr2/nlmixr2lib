@@ -175,11 +175,11 @@ Zhang_2025_drugA <- function() {
     # effect, so only those two are wrapped in fixed().
     # ================================================================
     lrbase <- log(13.5)
-    label("Baseline PASI score (PASI units)")
+    label("Baseline PASI score (unitless)")
     # Table S1 BL = 13.5 PASI units; Data S4 PD $THETA(1) 13.5.
 
     lksyn <- log(0.862)
-    label("Zero-order rate of plaque formation, ksyn0 (PASI units/day)")
+    label("Zero-order rate of plaque formation, ksyn0 (1/day)")
     # Table S1 Ksyn = 0.862 PASI units/day; Data S4 PD $THETA(2) 0.862.
 
     limax <- fixed(log(1))
@@ -266,7 +266,7 @@ Zhang_2025_drugA <- function() {
     # Data S4 PD $SIGMA(1) 0.00404496; sqrt = 0.0636 = Table S1 6.36% CV.
 
     addSd_pasi <- 1.145
-    label("Additive residual error for PASI score (PASI units)")
+    label("Additive residual error for PASI score (unitless)")
     # Data S4 PD $SIGMA(2) 1.31; sqrt = 1.145 = Table S1 1.145 PASI units.
   })
 

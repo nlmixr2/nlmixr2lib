@@ -98,14 +98,17 @@ WT_cattle <- 300
 DOSE_iv_cattle_mg <- 6 * WT_cattle
 sample_grid_iv_cattle <- seq(0, 12, by = 0.25)
 
-# Multi-output model: observation rows use cmt = "Cc" (the plasma observable);
-# rxode2 returns all three observables (Cc, Cliver, Ckidney) as columns.
+# Multi-output model: observation rows name the ODE state `central` (behind Cc)
+# with dvid = 1 (Cc, the first `~` line), which rxode2 needs to route a
+# state-named observation row; all three observables (Cc, Cliver, Ckidney)
+# come back as columns.
 build_events_iv <- function(n_id, amt, sample_grid, WT, AGE = NULL) {
   per_subj_rows <- 1 + length(sample_grid)
   df <- data.frame(
     id   = rep(seq_len(n_id), each = per_subj_rows),
     time = rep(c(0, sample_grid), n_id),
-    cmt  = rep(c("central", rep("Cc", length(sample_grid))), n_id),
+    cmt  = rep(c("central", rep("central", length(sample_grid))), n_id),
+    dvid = rep(c(NA_integer_, rep(1L, length(sample_grid))), n_id),
     amt  = rep(c(amt, rep(NA_real_, length(sample_grid))), n_id),
     evid = rep(c(1L,  rep(0L, length(sample_grid))), n_id),
     WT   = WT
@@ -154,7 +157,8 @@ build_events_im_qd <- function(n_id, amt_per_dose, n_doses, sample_grid, WT, AGE
   dose_times <- (0:(n_doses - 1)) * 24
   per_subj <- data.frame(
     time = c(dose_times, sample_grid),
-    cmt  = c(rep("depot2", n_doses), rep("Cc", length(sample_grid))),
+    cmt  = c(rep("depot2", n_doses), rep("central", length(sample_grid))),
+    dvid = c(rep(NA_integer_, n_doses), rep(1L, length(sample_grid))),
     amt  = c(rep(amt_per_dose, n_doses), rep(NA_real_, length(sample_grid))),
     evid = c(rep(1L, n_doses), rep(0L, length(sample_grid)))
   )

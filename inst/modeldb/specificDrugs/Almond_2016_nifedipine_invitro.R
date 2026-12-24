@@ -54,13 +54,14 @@ Almond_2016_nifedipine_invitro <- function() {
   covariateData <- list(
     CP_NIFEDIPINE_UM = list(
       description = "Nominal nifedipine concentration in the hepatocyte culture medium, supplied as a covariate. In this in-vitro model the column carries a culture-medium concentration rather than a plasma concentration, but the quantity and units (uM) are identical.",
-      units = "umol/L (uM)",
+      units = "umol/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Almond 2016 Table 1: nifedipine was assayed at seven final concentrations in culture medium containing 0.1 percent dimethyl sulfoxide (v/v) -- 0.03, 1, 2, 3, 10, 30 and 100 uM. Note the large gap between the lowest point (0.03 uM) and the next (1 uM); the remaining six points bracket the fitted activity IndC50 of 4.0 uM.",
         "Nifedipine MW = 346.3 g/mol (Supplemental Table 1, where nifedipine appears as a VICTIM drug), so 1 uM = 0.3463 mg/L.",
-        "Set to 0 for the vehicle-control condition, at which the model returns fold = 1 by construction."
+        "Set to 0 for the vehicle-control condition, at which the model returns fold = 1 by construction.",
+        "Units: uM."
       ),
       source_name = "concentration of the inducer"
     )
@@ -97,7 +98,7 @@ Almond_2016_nifedipine_invitro <- function() {
     # =====================================================================
 
     lemax_activity <- log(14.6)
-    label("Log maximal FRACTIONAL increase in CYP3A4 activity over vehicle control (dimensionless; Emax = Indmax - 1)")
+    label("Log maximal FRACTIONAL increase in CYP3A4 activity over vehicle control; Emax = Indmax - 1 (unitless)")
     # Table 2: Indmax (activity) = 15.6 fold, so emax = 15.6 - 1 = 14.6.
     # The paper defines Indmax as the maximum fold induction, "equal to
     # Emax + 1" (Materials and Methods, 'In Vitro Data Analysis').
@@ -114,7 +115,7 @@ Almond_2016_nifedipine_invitro <- function() {
     # =====================================================================
 
     lemax_mrna <- log(29.0)
-    label("Log maximal FRACTIONAL increase in CYP3A4 mRNA over vehicle control (dimensionless; Emax = Indmax - 1)")
+    label("Log maximal FRACTIONAL increase in CYP3A4 mRNA over vehicle control; Emax = Indmax - 1 (unitless)")
     # Table 2: Indmax (mRNA) = 30.0 fold, so emax = 30.0 - 1 = 29.0.
     # Narrative check (Results, 'Induction Parameters Determined In Vitro'):
     # mRNA efficacy was 1.3- to 2.0-fold higher than activity efficacy; here
@@ -165,9 +166,9 @@ Almond_2016_nifedipine_invitro <- function() {
     # fixed at 0 so the model returns the deterministic curve per donor.
     # =====================================================================
     addSd_foldActivity <- fixed(0)
-    label("Additive residual error on fold CYP3A4 activity induction (ZERO - not reported in source)")
+    label("Additive residual error on fold CYP3A4 activity induction; ZERO - not reported in source (unitless)")
     addSd_foldMrna <- fixed(0)
-    label("Additive residual error on fold CYP3A4 mRNA induction (ZERO - not reported in source)")
+    label("Additive residual error on fold CYP3A4 mRNA induction; ZERO - not reported in source (unitless)")
   })
 
   model({

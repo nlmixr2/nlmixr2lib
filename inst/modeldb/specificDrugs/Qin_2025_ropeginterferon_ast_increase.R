@@ -155,13 +155,13 @@ Qin_2025_ropeginterferon_ast_increase <- function() {
     # ----- Logit intercept -----
     # expit(-4.75194) = 0.00860, the extrapolated event probability at
     # zero exposure -- about half the corresponding ALT value.
-    logit_ref <- -4.75194 ; label("Logit of the probability of a titration-phase AST increase at CAV = 0 ng/mL (unitless logit)")  # Qin 2025 Results 3.4 running text: intercept beta = -4.75194, standard error 1.123, p < 0.0001
+    logit_ref <- -4.75194 ; label("Logit of the probability of a titration-phase AST increase at CAV = 0 ng/mL (unitless)")  # Qin 2025 Results 3.4 running text: intercept beta = -4.75194, standard error 1.123, p < 0.0001
 
     # ----- Exposure effect on the logit -----
     # exp(0.143564) = 1.154, so the odds of a titration-phase AST
     # increase rise by 15.4% per ng/mL, i.e. by
     # exp(0.143564*10) = 4.20-fold per 10 ng/mL.
-    e_cav_logit <- 0.143564 ; label("Log-odds of a titration-phase AST increase per 1 ng/mL increase in average total serum ropeg concentration over the titration phase (unitless logit)")  # Qin 2025 Results 3.4 running text: exposure beta = 0.143564, standard error 0.0453, p = 0.001546 -- significant
+    e_cav_logit <- 0.143564 ; label("Log-odds of a titration-phase AST increase per 1 ng/mL increase in average total serum ropeg concentration over the titration phase (unitless)")  # Qin 2025 Results 3.4 running text: exposure beta = 0.143564, standard error 0.0453, p = 0.001546 -- significant
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli
@@ -169,7 +169,7 @@ Qin_2025_ropeginterferon_ast_increase <- function() {
     # effects. The tiny fixed additive residual below exists only so
     # rxode2 has an error model to attach to the typical-value
     # probability; it is NOT a published quantity.
-    addSd_prob_ast_increase <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_ast_increase <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

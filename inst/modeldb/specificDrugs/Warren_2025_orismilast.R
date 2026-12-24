@@ -97,7 +97,7 @@ Warren_2025_orismilast <- function() {
     # so this value reproduces BOTH published potency anchors by construction. The
     # molar pair is used for the inversion because it is the primary reported
     # quantity; the rounded ng/mL pair (25 / 4) would give 1.1985 instead.
-    lhill <- fixed(log(1.2123)); label("Hill coefficient of the whole-blood IL-13 inhibition curve (unitless); derived from the published IC50/IC90 pair, not printed in the paper")  # derived from Warren 2025 Table 2: IC50 = 8 nM, IC90 = 49 nM
+    lhill <- fixed(log(1.2123)); label("Hill coefficient of the whole-blood IL-13 inhibition curve; derived from the published IC50/IC90 pair, not printed in the paper (unitless)")  # derived from Warren 2025 Table 2: IC50 = 8 nM, IC90 = 49 nM
   })
 
   model({

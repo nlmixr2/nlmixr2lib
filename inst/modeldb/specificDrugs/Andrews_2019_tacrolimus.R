@@ -137,8 +137,8 @@ Andrews_2019_tacrolimus <- function() {
     # (Data S1), which are the values the model was actually fitted with. The
     # haematocrit centring value is converted from the paper's 0.34 L/L to the
     # canonical percent scale (34%).
-    e_cyp3a5_expr_cl <- 1.631; label("CYP3A5 expresser (*1/*1 or *1/*3) multiplier on CL/F") # Andrews 2019 Equation (1) = 1.631; Table 2 final model CYP3A5*1 = 1.63 (RSE 15%)
-    e_cyp3a4_22_cl <- 0.8; label("CYP3A4*22 carrier multiplier on CL/F") # Andrews 2019 Equation (1) = 0.8; Table 2 final model CYP3A4*22 = 0.80 (RSE 32%)
+    e_cyp3a5_expr_cl <- 1.631; label("CYP3A5 expresser (*1/*1 or *1/*3) multiplier on CL/F (unitless)") # Andrews 2019 Equation (1) = 1.631; Table 2 final model CYP3A5*1 = 1.63 (RSE 15%)
+    e_cyp3a4_22_cl <- 0.8; label("CYP3A4*22 carrier multiplier on CL/F (unitless)") # Andrews 2019 Equation (1) = 0.8; Table 2 final model CYP3A4*22 = 0.80 (RSE 32%)
     e_age_cl <- -0.43; label("Age power exponent on CL/F, centred at 55.72 years (unitless)") # Andrews 2019 Table 2 final model Age = -0.43 (RSE 19%); sign confirmed by the Results statement that younger age enhances clearance
     e_alb_cl <- 0.43; label("Serum albumin power exponent on CL/F, centred at 42 g/L (unitless)") # Andrews 2019 Table 2 final model Albumin = 0.43 (RSE 30%); sign confirmed by the Results statement that higher albumin enhances clearance
     e_bsa_cl <- 0.88; label("Body surface area power exponent on CL/F, centred at 1.93 m^2 (unitless)") # Andrews 2019 Table 2 final model BSA = 0.88 (RSE 24%); sign confirmed by the Results statement that higher BSA enhances clearance
@@ -173,10 +173,10 @@ Andrews_2019_tacrolimus <- function() {
     # proportional-only error. $SIGMA is 1 FIX throughout, so the THETAs are
     # the residual standard deviations directly. The LC-MS/MS additive SD is
     # therefore structurally absent, encoded here as fixed(0).
-    propSd_immuno <- 0.177; label("Proportional residual SD for immunoassay samples (fraction)") # Andrews 2019 Table 2 final model Proportional Immunoassay = 17.7% (RSE 7%) [22% shrinkage]
-    addSd_immuno <- 0.88; label("Additive residual SD for immunoassay samples (ng/mL)") # Andrews 2019 Table 2 final model Additive Immunoassay = 0.88 ug/L (RSE 13%) [22% shrinkage]; 1 ug/L = 1 ng/mL
-    propSd_lcms <- 0.245; label("Proportional residual SD for LC-MS/MS samples (fraction)") # Andrews 2019 Table 2 final model Proportional LC-MS/MS = 24.5% (RSE 5%) [12% shrinkage]
-    addSd_lcms <- fixed(0); label("Additive residual SD for LC-MS/MS samples (ng/mL)") # Structurally absent: Data S1 control stream gives DVID 2 (LC-MS/MS) a proportional-only error, and Table 2 reports an additive term only for the immunoassay arm
+    propSd_Cc_immuno <- 0.177; label("Proportional residual SD for immunoassay samples (fraction)") # Andrews 2019 Table 2 final model Proportional Immunoassay = 17.7% (RSE 7%) [22% shrinkage]
+    addSd_Cc_immuno <- 0.88; label("Additive residual SD for immunoassay samples (ng/mL)") # Andrews 2019 Table 2 final model Additive Immunoassay = 0.88 ug/L (RSE 13%) [22% shrinkage]; 1 ug/L = 1 ng/mL
+    propSd_Cc_lcms <- 0.245; label("Proportional residual SD for LC-MS/MS samples (fraction)") # Andrews 2019 Table 2 final model Proportional LC-MS/MS = 24.5% (RSE 5%) [12% shrinkage]
+    addSd_Cc_lcms <- fixed(0); label("Additive residual SD for LC-MS/MS samples (ng/mL)") # Structurally absent: Data S1 control stream gives DVID 2 (LC-MS/MS) a proportional-only error, and Table 2 reports an additive term only for the immunoassay arm
   })
 
   model({
@@ -238,10 +238,10 @@ Andrews_2019_tacrolimus <- function() {
     # Per-sample assay-conditional residual error (IMMUNOASSAY: 1 =
     # immunoassay, 0 = LC-MS/MS reference), following the
     # Andrews_2017_tacrolimus.R precedent for the same analytical-method
-    # switch. addSd_lcms is fixed at 0, so LC-MS/MS rows reduce to the
+    # switch. addSd_Cc_lcms is fixed at 0, so LC-MS/MS rows reduce to the
     # proportional-only error the paper specifies.
-    addSd <- addSd_immuno * IMMUNOASSAY + addSd_lcms * (1 - IMMUNOASSAY)
-    propSd <- propSd_immuno * IMMUNOASSAY + propSd_lcms * (1 - IMMUNOASSAY)
+    addSd <- addSd_Cc_immuno * IMMUNOASSAY + addSd_Cc_lcms * (1 - IMMUNOASSAY)
+    propSd <- propSd_Cc_immuno * IMMUNOASSAY + propSd_Cc_lcms * (1 - IMMUNOASSAY)
     Cc ~ add(addSd) + prop(propSd)
   })
 }

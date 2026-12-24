@@ -45,7 +45,7 @@ PK-Sim by the Schmitt method and are never written out, and the whole-body
 ordinary differential equations are never given. Per the library's PBPK/QSP
 policy, a platform model whose system equations and physiological parameters
 live only inside the platform is documented rather than guessed at. Vancomycin
-exposure therefore enters this model as the covariate `CONC_VAN_MGL`, which can
+exposure therefore enters this model as the covariate `CONC_VANCOMYCIN_MGL`, which can
 be held constant to reproduce the time-kill experiment or driven with a
 concentration-time profile to exercise the coupled mode.
 
@@ -97,14 +97,14 @@ every term of Eq. S1 and S2 must reduce to `log10 CFU/mL per h`.
 |---|---|
 | `gro`, `pers`, `nmax`, `bact0` | log10 CFU/mL |
 | `kgrow`, `kdeath`, `kda`, `kad`, `emax`, `effect` | 1/h |
-| `ec50`, `ec500`, `CONC_VAN_MGL`, `mic`, `micRef` | mg/L |
+| `ec50`, `ec500`, `CONC_VANCOMYCIN_MGL`, `mic`, `micRef` | mg/L |
 | `aroff`, `aron`, `areff`, `hill`, `slopeAr` | dimensionless |
 | `kon` | L/(mg*h) |
 | `addSd` | log10 CFU/mL |
 
 `kad = (kgrow - kdeath) * (gro + pers) / nmax` is `(1/h) * (log10 CFU/mL) /
 (log10 CFU/mL) = 1/h`, so `kad * gro` is `log10 CFU/mL per h` as required.
-`kon * CONC_VAN_MGL` is `L/(mg*h) * mg/L = 1/h`, which is why `kon` cannot be
+`kon * CONC_VANCOMYCIN_MGL` is `L/(mg*h) * mg/L = 1/h`, which is why `kon` cannot be
 the bare `1/h` that Table 4's unit column prints for it.
 
 # The scale of the bacterial states
@@ -138,7 +138,7 @@ used directly rather than exponentiated.
 ```{r solve-helper}
 solve_static <- function(conc, mic = 2, times = seq(0, 24, by = 0.25)) {
   ev <- as.data.frame(rxode2::et(times))
-  ev$CONC_VAN_MGL <- conc
+  ev$CONC_VANCOMYCIN_MGL <- conc
   out <- rxode2::rxSolve(mod, ev, params = c(mic = mic),
                          returnType = "data.frame")
   out$conc <- conc
@@ -283,7 +283,7 @@ stopifnot(max(abs(computed - published)) < 1e-8)
 # Adaptive resistance
 
 Adaptive resistance is what makes the 1xMIC arm dip and then regrow: `aron`
-accumulates at `kon * CONC_VAN_MGL`, and Eq. S6/S7 inflate EC50 linearly, so
+accumulates at `kon * CONC_VANCOMYCIN_MGL`, and Eq. S6/S7 inflate EC50 linearly, so
 potency decays over the experiment.
 
 ```{r ar-regrowth}
@@ -325,7 +325,7 @@ paper's stated reason for including the mechanism.
 
 ```{r ar-off}
 ev <- as.data.frame(rxode2::et(seq(0, 24, by = 0.25)))
-ev$CONC_VAN_MGL <- 2
+ev$CONC_VANCOMYCIN_MGL <- 2
 no_ar <- rxode2::rxSolve(mod, ev, params = c(slopeAr = 0),
                          returnType = "data.frame")
 c(with_ar_24h = round(arm1$Cc[arm1$time == 24], 2),
@@ -358,7 +358,7 @@ mic_res |>
 
 Potency scales exactly with MIC, but the *response* does not scale exactly,
 because adaptive resistance is driven by the absolute concentration
-(`kon * CONC_VAN_MGL`) rather than by the concentration-to-MIC ratio. A
+(`kon * CONC_VANCOMYCIN_MGL`) rather than by the concentration-to-MIC ratio. A
 higher-MIC strain treated at a proportionally higher concentration therefore
 accrues resistance faster and fares slightly worse -- except once the effect
 saturates, where the two coincide.
@@ -425,7 +425,7 @@ tt <- seq(0, 24, by = 0.25)
 # Illustrative q12h tissue-like profile, peak about 20 mg/L.
 prof <- 20 * (exp(-0.15 * (tt %% 12)) )
 ev_tv <- as.data.frame(rxode2::et(tt))
-ev_tv$CONC_VAN_MGL <- prof
+ev_tv$CONC_VANCOMYCIN_MGL <- prof
 tv <- rxode2::rxSolve(mod, ev_tv, returnType = "data.frame")
 
 ggplot(tv, aes(time)) +
@@ -483,7 +483,7 @@ properties are tabulated (Table 1). The whole-body structure, organ volumes,
 blood flows and Schmitt-method partition coefficients are internal to PK-Sim
 and are not published, so the PBPK model cannot be rebuilt from what is
 published. Vancomycin exposure is supplied to this PD model through the
-`CONC_VAN_MGL` covariate instead. As a consequence, Figures 2, 4 and Tables
+`CONC_VANCOMYCIN_MGL` covariate instead. As a consequence, Figures 2, 4 and Tables
 S2-S5 are not reproduced here, and the tissue concentrations quoted in the
 "Higher-MIC strains" section are read from the paper rather than simulated.
 

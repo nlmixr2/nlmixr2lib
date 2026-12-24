@@ -49,18 +49,18 @@ Bienczak_2016_efavirenz <- function() {
     ),
     SNP_CYP2B6_RS3745274_T_COUNT = list(
       description = "Count of CYP2B6 c.516G>T (rs3745274, p.Q172H) T-alleles per subject (0/1/2). 0 = GG homozygous wild-type, 1 = GT heterozygous, 2 = TT homozygous variant.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). Bienczak 2016 Methods 'Genotyping' paragraph 1 -- the rs3745274 variant is jointly tested with rs28399499 (983T>C) to define the six observed composite SNP-vector subgroups on which the final CL/F effect was estimated. Cohort allele-genotype frequencies (n = 162 genotyped of 169 enrolled; Bienczak 2016 Table 1): GG 40%, GT 41%, TT 19%; minor-allele frequency 0.39.",
+      notes = "Time-fixed (germline genotype). Bienczak 2016 Methods 'Genotyping' paragraph 1 -- the rs3745274 variant is jointly tested with rs28399499 (983T>C) to define the six observed composite SNP-vector subgroups on which the final CL/F effect was estimated. Cohort allele-genotype frequencies (n = 162 genotyped of 169 enrolled; Bienczak 2016 Table 1): GG 40%, GT 41%, TT 19%; minor-allele frequency 0.39. Units: 0/1/2.",
       source_name = "CYP2B6 516G>T (rs3745274)"
     ),
     SNP_CYP2B6_RS28399499_C_COUNT = list(
       description = "Count of CYP2B6 c.983T>C (rs28399499, p.I328T) C-alleles per subject (0/1/2). 0 = TT homozygous wild-type, 1 = TC heterozygous, 2 = CC homozygous variant.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). Bienczak 2016 Methods 'Genotyping' paragraph 1 -- combined with rs3745274 to define the six observed CYP2B6 SNP-vector subgroups. Cohort allele-genotype frequencies (n = 162 genotyped of 169 enrolled; Bienczak 2016 Table 1): TT 86%, TC 14%, CC 1%; minor-allele frequency 0.07. The 983C variant (CYP2B6*18) is virtually absent in European-ancestry populations and reaches appreciable frequency only in sub-Saharan African cohorts; Bienczak 2016 is one of the first paediatric studies to quantify the 983CC homozygote (ultra-slow metabolizer) CL/F effect.",
+      notes = "Time-fixed (germline genotype). Bienczak 2016 Methods 'Genotyping' paragraph 1 -- combined with rs3745274 to define the six observed CYP2B6 SNP-vector subgroups. Cohort allele-genotype frequencies (n = 162 genotyped of 169 enrolled; Bienczak 2016 Table 1): TT 86%, TC 14%, CC 1%; minor-allele frequency 0.07. The 983C variant (CYP2B6*18) is virtually absent in European-ancestry populations and reaches appreciable frequency only in sub-Saharan African cohorts; Bienczak 2016 is one of the first paediatric studies to quantify the 983CC homozygote (ultra-slow metabolizer) CL/F effect. Units: 0/1/2.",
       source_name = "CYP2B6 983T>C (rs28399499)"
     )
   )
@@ -102,19 +102,19 @@ Bienczak_2016_efavirenz <- function() {
     # multiplicative shifts in model() below.
     # =========================================================================
     lcl_GG_TT <- log(6.94)
-    label("CL/F at the 516GG|983TT extensive-metabolizer reference (L/h), allometrically scaled to a 15.4 kg child")
+    label("CL/F at the 516GG|983TT extensive-metabolizer reference; allometrically scaled to a 15.4 kg child (L/h)")
     # Bienczak 2016 Table 2 row 'CL 516GG|983TT = 6.94 (6.47-7.61)' (bootstrap median, 5th-95th)
 
     lvc <- log(64.1)
-    label("Apparent central volume of distribution Vc/F (L), allometrically scaled to a 15.4 kg child")
+    label("Apparent central volume of distribution Vc/F; allometrically scaled to a 15.4 kg child (L)")
     # Bienczak 2016 Table 2 row 'Vc = 64.1 (49.1-73.3)'
 
     lq <- log(17.1)
-    label("Apparent inter-compartmental clearance Q/F (L/h), allometrically scaled to a 15.4 kg child")
+    label("Apparent inter-compartmental clearance Q/F; allometrically scaled to a 15.4 kg child (L/h)")
     # Bienczak 2016 Table 2 row 'Q = 17.1 (14.1-20.9)'
 
     lvp <- log(92.2)
-    label("Apparent peripheral volume of distribution Vp/F (L), allometrically scaled to a 15.4 kg child")
+    label("Apparent peripheral volume of distribution Vp/F; allometrically scaled to a 15.4 kg child (L)")
     # Bienczak 2016 Table 2 row 'Vp = 92.2 (80.1-112.7)'
 
     # =========================================================================
@@ -129,11 +129,11 @@ Bienczak_2016_efavirenz <- function() {
     # values that downstream users can apply if they need them.
     # =========================================================================
     lmtt <- log(0.82)
-    label("Mean transit time MTT through the NN-compartment Savic chain (h), CHAPAS-3 reference")
+    label("Mean transit time MTT through the NN-compartment Savic chain; CHAPAS-3 reference (h)")
     # Bienczak 2016 Table 2 row 'MTT CHAPAS-3 = 0.82 (0.69-0.96)'
 
     lka <- log(0.79)
-    label("First-order absorption rate ka from the depot to the central compartment (1/h), CHAPAS-3 reference")
+    label("First-order absorption rate ka from the depot to the central compartment; CHAPAS-3 reference (1/h)")
     # Bienczak 2016 Table 2 row 'Ka CHAPAS-3 = 0.79 (0.37-0.95)'
 
     nn_fix <- fixed(25)
@@ -141,7 +141,7 @@ Bienczak_2016_efavirenz <- function() {
     # Bienczak 2016 Table 2 row 'NN = 25.0 (17.7-35.1)' -- bootstrap median used as the fixed value; rxode2 transit() supports continuous NN but the integer-rounded median preserves the published structural model with negligible numerical impact at this NN
 
     lfdepot <- fixed(log(1))
-    label("Oral bioavailability F/F (unitless; 1 because no intravenous data were available)")
+    label("Oral bioavailability F/F; 1 because no intravenous data were available (unitless)")
     # Bienczak 2016 Table 2 row 'BIO = 1 (FIXED)'; paper Results 'Population pharmacokinetics' paragraph 1: 'PK parameters were estimated relative to oral bioavailability whose typical value was fixed to one due to lack of intravenous data.'
 
     # =========================================================================

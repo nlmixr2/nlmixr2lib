@@ -11,7 +11,7 @@ igg_kim_2006 <- function() {
   )
 
   ini({
-    ljmax <- log(147); label("Maximal rate of FcRn-mediated recycling (Jmax); i.e., in vivo recycling capacity (mg/d/kg)")
+    ljmax <- log(147); label("Maximal rate of FcRn-mediated recycling (Jmax); i.e., in vivo recycling capacity (mg/day/kg)")
     lkm <- log(21); label("Plasma concentration at which a half Jmax reached (Km); The Michaelis constant (mg/mL)")
     kint <- 0.18; label("Fractional intrinsic catabolic rate (1/day)")
     lvc <- log(42); label("Vascular compartment volume (mL/kg)")

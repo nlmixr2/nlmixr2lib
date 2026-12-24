@@ -135,13 +135,13 @@ Han_2024_ainuovirine_virologic_auctau <- function() {
     # ==================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- 1.44; label("Logit of the probability of HIV-RNA < 50 copies/mL at week 48 at AUC_ANV = 0 ng*h/mL (unitless logit)")  # Han 2024 Table 4, beta 0 (Intercept) = 1.44, SD 0.71, P = 0.042
+    logit_ref <- 1.44; label("Logit of the probability of HIV-RNA < 50 copies/mL at week 48 at AUC_ANV = 0 ng*h/mL (unitless)")  # Han 2024 Table 4, beta 0 (Intercept) = 1.44, SD 0.71, P = 0.042
 
     # ----- Exposure effect on the logit -----
     # Printed as "0.12x10 -4" in Table 4, i.e. 0.12e-4 = 1.2e-5. Note the
     # SD (1.02e-4) is 8.5-fold the estimate, which is what a P-value of
     # 0.222 looks like: the slope is indistinguishable from zero.
-    e_auc_anv_logit <- 0.000012; label("Log-odds of HIV-RNA < 50 copies/mL at week 48 per 1 ng*h/mL increase in steady-state ainuovirine AUCtau (unitless logit)")  # Han 2024 Table 4, beta 1 (Slope) = 0.12x10^-4, SD 1.02x10^-4, P = 0.222 -- NOT significant
+    e_auc_anv_logit <- 0.000012; label("Log-odds of HIV-RNA < 50 copies/mL at week 48 per 1 ng*h/mL increase in steady-state ainuovirine AUCtau (unitless)")  # Han 2024 Table 4, beta 1 (Slope) = 0.12x10^-4, SD 1.02x10^-4, P = 0.222 -- NOT significant
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli
@@ -149,7 +149,7 @@ Han_2024_ainuovirine_virologic_auctau <- function() {
     # tiny fixed additive residual below exists only so rxode2 has an
     # error model to attach to the typical-value probability; it is NOT a
     # published quantity. See the vignette's Assumptions and deviations.
-    addSd_prob_hivrna_lt50 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_hivrna_lt50 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

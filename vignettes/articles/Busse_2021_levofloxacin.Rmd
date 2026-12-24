@@ -1,0 +1,733 @@
+---
+title: "Levofloxacin plasma and microdialysis models (Busse 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levofloxacin plasma and microdialysis models (Busse 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Busse 2021 analysed one pooled set of clinical levofloxacin microdialysis data
+three ways: noncompartmental analysis, a compartmental model fitted to
+recovery-corrected interstitial space fluid (ISF) concentrations placed at the
+midpoint of each collection interval (midpoint-CA), and a compartmental model
+fitted to the raw microdialysate concentrations, with the catheter relative
+recovery estimated inside the model from retrodialysis data (integral-CA). The
+two compartmental analyses are packaged as separate models, together with the
+plasma-only model the paper used as a reference (Supplementary Table AI):
+
+* `Busse_2021_levofloxacin_integral` -- integral-CA, the approach the authors
+  recommend.
+* `Busse_2021_levofloxacin_midpoint` -- midpoint-CA.
+* `Busse_2021_levofloxacin_plasma` -- two-compartment model of plasma data
+  only.
+
+* Citation: `r rxode2::rxode(readModelDb("Busse_2021_levofloxacin_integral"))$reference`
+* Article (open access): <https://doi.org/10.1007/s11095-021-02994-1>
+* Supplementary information (model equations, Tables AI and AII): the
+  electronic supplementary material of the article.
+
+```{r load-models}
+mod_int <- readModelDb("Busse_2021_levofloxacin_integral")
+mod_mid <- readModelDb("Busse_2021_levofloxacin_midpoint")
+mod_pla <- readModelDb("Busse_2021_levofloxacin_plasma")
+ui_int <- rxode2::rxode(mod_int)
+ui_mid <- rxode2::rxode(mod_mid)
+ui_pla <- rxode2::rxode(mod_pla)
+```
+
+# Population
+
+Thirty-nine individuals from four single-centre clinical microdialysis studies
+were pooled (Table I): 8 patients with soft tissue infections, 12 patients
+undergoing coronary bypass surgery, 5 patients undergoing elective lung
+surgery, 7 healthy volunteers and 7 septic patients. Median age was 61 years
+(5th-95th percentile 23-89), body weight 75 kg (51-120), Cockcroft-Gault
+creatinine clearance 82.1 mL/min (37.3-146) and serum albumin 22.4 g/L
+(18.0-57.0). Table I reports 25 men (78.1%), which corresponds to the 32
+individuals with sex recorded.
+
+Every individual received a single 500 mg intravenous levofloxacin infusion
+over 30 min (1 h in the lung-surgery patients). Plasma was sampled up to 24 h
+(on average 13 samples per individual), and microdialysate was collected over
+20-120 min intervals from catheters in the ISF of subcutaneous adipose tissue
+(28 individuals) and skeletal muscle (24 individuals) of the thigh. A single
+30-min retrodialysis per catheter calibrated its relative recovery.
+
+The same information is available programmatically via
+`readModelDb("Busse_2021_levofloxacin_integral")()$population`.
+
+# Model structure
+
+Both microdialysis models are four-compartment mammillary models with
+elimination from the central compartment (Results; Figure 2). The central
+compartment holds total plasma levofloxacin; the adipose (V3) and muscle (V4)
+peripheral compartments hold the unbound ISF concentrations observed by
+microdialysis; a third peripheral compartment (V2) is not observed.
+
+| Paper | Model file | Role |
+|---|---|---|
+| V1 | `vc`, `central` | central volume, total plasma |
+| V2, Q1 | `vp`, `q`, `peripheral1` | unspecified peripheral compartment |
+| V3, Q2 | `vp2`, `q2`, `peripheral2` | adipose-tissue ISF |
+| V4, Q3 | `vp3`, `q3`, `peripheral3` | muscle ISF |
+| RRadi, RRmus | `rr_md_adipose`, `rr_md_muscle` | catheter relative recovery (integral-CA only) |
+
+Covariates enter as linear deviations from the cohort medians (Supplementary
+Eqs. S2 and S3):
+
+* `CL = TVCL * (1 + e_crcl_cl * (CRCL - 82.1)) * (1 + e_sepsis_cl * DIS_SEPSIS)`
+* `Q2 = TVQ2 * (1 + e_alb_q2 * (ALB - 22.4))`
+
+In the integral-CA model, the microdialysate concentration is the relative
+recovery times the ISF concentration (Supplementary Eq. S6), and the
+retrodialysate-to-retroperfusate ratio is `1 - RR`. The retrodialysate
+concentration is `C_RP * (1 - RR)`, so its proportional residual error is the
+same proportional error on the ratio `Crd_ratio_<tissue>`, and no retroperfusate
+concentration is needed as a model input.
+
+# Source trace
+
+| Equation / parameter | Integral-CA | Midpoint-CA | Plasma only | Source location |
+|---|---|---|---|---|
+| Structure, four compartments with central elimination | yes | yes | two compartments | Results, Figure 2; Table AI |
+| `lcl` (CL, L/h) | 7.78 | 7.35 | 6.83 | Table AII; Table AI |
+| `lvc` (V1, L) | 15.5 | 4.82 | 21.7 | Table AII; Table AI |
+| `lq` (Q1, L/h) | 43.4 | 78.5 | 60.3 | Table AII; Table AI |
+| `lvp` (V2, L) | 33.4 | 39.6 | 64.3 | Table AII; Table AI |
+| `lq2` (Q2, L/h) | 42.6 | 25.5 | -- | Table AII |
+| `lvp2` (V3, L) | 16.2 | 16.9 | -- | Table AII |
+| `lq3` (Q3, L/h) | 11.5 | 10.5 | -- | Table AII |
+| `lvp3` (V4, L) | 16.0 | 21.4 | -- | Table AII |
+| `e_crcl_cl` (per mL/min) | 0.0112 | 0.0126 | -- | Table AII 'CL-CLCR'; Table II footnote a; Eq. S3 |
+| `e_sepsis_cl` | -0.434 | -0.528 | -- | Table AII 'CLsepsis'; Eq. S2 |
+| `e_alb_q2` (per g/L) | 0.0725 | 0.0819 | -- | Table AII 'Q2-alb'; Table II footnote c; Eq. S3 |
+| `lrr_md_adipose`, `lrr_md_muscle` | 0.193, 0.269 | -- | -- | Table AII 'RRadi', 'RRmus' |
+| IIV V1 / V2 / V3 / V4 (% CV) | 56.2 / 65.0 / 60.4 / 71.7 | 143 / 51.2 / 95.8 / 92.8 | 51.8 / 42.3 / -- / -- | Table AII; Table AI |
+| IIV CL / Q2 (% CV) | 26.4 / 72.6 | 46.5 / -- | 49.3 / -- | Table AII; Table AI |
+| IIV RR adipose / muscle (% CV) | 50.3 / 41.0 | -- | -- | Table AII |
+| Proportional residual error (% CV) | plasma 8.83; microdialysate 28.3 (adipose), 25.4 (muscle); retrodialysis 18.4 (adipose), 24.9 (muscle) | 30.3, all matrices | 7.80-9.78 (9.78 used) | Table AII; Table AI; Eq. S5 |
+| Exponential IIV | | | | Eq. S1 |
+| Microdialysate = RR x ISF concentration | | | | Eq. S6; Figure 2 |
+
+The %CV values are converted to log-scale variances as `log(1 + CV^2)`; the
+paper does not state its %CV formula.
+
+## Structural identities against Table II
+
+Table II reports the total volume, the total intercompartmental flow and the
+ratio of transfer rate constants to and from each tissue. For a mammillary
+model, `k1n / kn1 = (Qn / V1) / (Qn / Vn) = Vn / V1`.
+
+```{r structural-identities}
+tv <- function(ui) exp(ui$theta[grepl("^l(cl|vc|q|vp)[0-9]?$", names(ui$theta))])
+tv_int <- tv(ui_int)
+tv_mid <- tv(ui_mid)
+tv_pla <- tv(ui_pla)
+
+ident <- tibble::tribble(
+  ~quantity, ~model, ~published, ~packaged,
+  "Vtot (L)", "Integral-CA", 81.1, sum(tv_int[c("lvc", "lvp", "lvp2", "lvp3")]),
+  "Vtot (L)", "Midpoint-CA", 82.7, sum(tv_mid[c("lvc", "lvp", "lvp2", "lvp3")]),
+  "Vtot (L)", "Plasma only", 86, sum(tv_pla[c("lvc", "lvp")]),
+  "Qtot (L/h)", "Integral-CA", 97.6, sum(tv_int[c("lq", "lq2", "lq3")]),
+  "Qtot (L/h)", "Midpoint-CA", 115, sum(tv_mid[c("lq", "lq2", "lq3")]),
+  "Muscle k14/k41", "Integral-CA", 1.03, tv_int[["lvp3"]] / tv_int[["lvc"]],
+  "Muscle k14/k41", "Midpoint-CA", 4.44, tv_mid[["lvp3"]] / tv_mid[["lvc"]],
+  "Adipose k13/k31", "Integral-CA", 2.14, tv_int[["lvp2"]] / tv_int[["lvc"]],
+  "Adipose k13/k31", "Midpoint-CA", 1.51, tv_mid[["lvp2"]] / tv_mid[["lvc"]]
+) |>
+  mutate(pct_diff = 100 * (packaged / published - 1))
+
+ident |>
+  dplyr::rename(
+    Quantity = quantity, Model = model, "Table II" = published,
+    "From Table AII" = packaged, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 3)
+
+# Vtot, Qtot and the muscle ratio are sums / ratios of the Table AII typical
+# values and agree to the rounding of the printed numbers.
+stopifnot(all(abs(ident$pct_diff[!grepl("Adipose", ident$quantity)]) < 0.5))
+```
+
+The adipose ratios in Table II (2.14 and 1.51) do not follow from the Table AII
+volumes (V3 / V1 = 1.05 and 3.51), whereas the total volume, the total flow and
+both muscle ratios do. Table II and Table AII share the V and Q values, and
+the models here use Table AII; see "Assumptions and deviations".
+
+# Typical-patient concentration-time profiles (Figure 5)
+
+Figure 5 shows the median and 95% interval of 1000 Monte Carlo simulations of a
+single 500 mg 30-min infusion for each microdialysis model. The covariates of
+the simulated patients are not stated; the cohort medians (CRCL 82.1 mL/min,
+albumin 22.4 g/L) without sepsis are used here, with 200 simulated patients per
+model.
+
+```{r fig5-sim}
+n_sub <- 200
+obs_times <- sort(unique(c(seq(0, 2, by = 0.05), seq(2.1, 24, by = 0.1))))
+
+# The microdialysis models declare several residual-error endpoints, all
+# algebraic. Observation rows are keyed by dvid = 1; a forward solve still
+# returns every endpoint column (Cc, Cisf_*, Cmd_*, Crd_ratio_*) on each row.
+with_dvid <- function(ev) {
+  ev$dvid <- ifelse(ev$evid == 0, 1L, NA_integer_)
+  ev
+}
+
+make_events <- function(n, ids_from = 1, crcl = 82.1, alb = 22.4, sepsis = 0) {
+  ev <- rxode2::et(amt = 500, dur = 0.5, cmt = "central") |>
+    rxode2::et(obs_times) |>
+    rxode2::et(id = seq(ids_from, length.out = n)) |>
+    as.data.frame() |>
+    with_dvid()
+  ev$CRCL <- crcl
+  ev$ALB <- alb
+  ev$DIS_SEPSIS <- sepsis
+  ev
+}
+
+rxode2::rxSetSeed(2021)
+ev_fig5 <- make_events(n_sub)
+sim_int <- rxode2::rxSolve(mod_int, ev_fig5, returnType = "data.frame") |>
+  mutate(model = "Integral-CA")
+sim_mid <- rxode2::rxSolve(mod_mid, ev_fig5, returnType = "data.frame") |>
+  mutate(model = "Midpoint-CA")
+
+fig5_long <- bind_rows(sim_int, sim_mid) |>
+  select(model, id, time, Cc, Cisf_adipose, Cisf_muscle) |>
+  pivot_longer(c(Cc, Cisf_adipose, Cisf_muscle), names_to = "matrix", values_to = "conc") |>
+  mutate(matrix = factor(matrix,
+    levels = c("Cc", "Cisf_adipose", "Cisf_muscle"),
+    labels = c("Plasma (total)", "ISF adipose tissue (unbound)", "ISF muscle tissue (unbound)")
+  ))
+
+fig5_summ <- fig5_long |>
+  group_by(model, matrix, time) |>
+  summarise(
+    median = median(conc),
+    lo = quantile(conc, 0.025),
+    hi = quantile(conc, 0.975),
+    .groups = "drop"
+  )
+```
+
+```{r fig5, fig.height = 4}
+ggplot(fig5_summ, aes(time, median, colour = model, fill = model)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  facet_wrap(~matrix) +
+  scale_colour_manual(values = c("Integral-CA" = "grey15", "Midpoint-CA" = "grey60")) +
+  scale_fill_manual(values = c("Integral-CA" = "grey15", "Midpoint-CA" = "grey60")) +
+  coord_cartesian(ylim = c(0, 25)) +
+  labs(
+    x = "Time (h)", y = "Levofloxacin concentration (mg/L)", colour = NULL, fill = NULL,
+    caption = "Replicates Figure 5 of Busse 2021 (median and 95% interval; 200 simulated patients per model)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The paper quotes the peak of the median profile in the panel of Figure 5
+labelled "ISF muscle tissue": 5.38 mg/L for midpoint-CA and 7.49 mg/L for
+integral-CA. In the packaged models these peaks belong to the **adipose** ISF
+compartment, and the published panels labelled adipose and muscle appear to be
+interchanged:
+
+* the observed data (Figure 1 and the visual predictive checks of Figure 3)
+  show adipose ISF peaking within about an hour and muscle ISF rising slowly to
+  a broad peak at 3-5 h, as the packaged models do (adipose `q2 / vp2` = 2.6 /h
+  integral-CA, muscle `q3 / vp3` = 0.72 /h);
+* Figure 5 shows the opposite shapes under the opposite labels;
+* Table AII assigns V3 / Q2 to adipose and V4 / Q3 to muscle, and the albumin
+  effect is on the adipose flow in Table AII ('Q2-alb'), Table II ('Qadi') and
+  Figure 2.
+
+```{r fig5-check}
+peaks <- fig5_summ |>
+  filter(matrix != "Plasma (total)") |>
+  group_by(model, matrix) |>
+  summarise(simulated = max(median), t_peak = time[which.max(median)], .groups = "drop")
+peaks |>
+  dplyr::rename(
+    Model = model, Matrix = matrix, "Simulated median Cmax (mg/L)" = simulated,
+    "Time of median peak (h)" = t_peak
+  ) |>
+  knitr::kable(digits = 2)
+
+peak_cmp <- peaks |>
+  filter(matrix == "ISF adipose tissue (unbound)") |>
+  mutate(published = c("Integral-CA" = 7.49, "Midpoint-CA" = 5.38)[model]) |>
+  mutate(pct_diff = 100 * (simulated / published - 1))
+
+peak_cmp |>
+  select(model, published, simulated, pct_diff) |>
+  dplyr::rename(
+    Model = model, "Published peak, panel 5c (mg/L)" = published,
+    "Simulated adipose median peak (mg/L)" = simulated, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+# The median of 200 patients moves by a few percent between cohorts; a
+# mis-transcribed adipose volume or flow moves this peak by tens of percent.
+# The muscle median peak stays below 5.38 mg/L in both models, so the
+# published values cannot belong to the muscle compartment of these models.
+stopifnot(
+  all(abs(peak_cmp$pct_diff) < 15),
+  all(peaks$simulated[peaks$matrix == "ISF muscle tissue (unbound)"] < 4.8)
+)
+```
+
+# Penetration indices (Figure 6)
+
+Figure 6 shows the ratio of the cumulative ISF AUC to the cumulative plasma AUC
+over time. In a mammillary model, `AUC_plasma(0, t) - AUC_ISF(0, t) =
+(Vn / Qn) * C_ISF(t)`, so the ratio rises towards 1 and never exceeds it. The
+NLME bands of Figure 6 approach 100% and stay below it, which is this ratio
+with total plasma AUC in the denominator.
+
+```{r fig6, fig.height = 4}
+cum_auc <- function(t, c) c(0, cumsum(diff(t) * (head(c, -1) + tail(c, -1)) / 2))
+
+pen <- bind_rows(sim_int, sim_mid) |>
+  arrange(model, id, time) |>
+  group_by(model, id) |>
+  mutate(
+    auc_p = cum_auc(time, Cc),
+    pi_adipose = 100 * cum_auc(time, Cisf_adipose) / auc_p,
+    pi_muscle = 100 * cum_auc(time, Cisf_muscle) / auc_p
+  ) |>
+  ungroup() |>
+  filter(!is.na(pi_adipose)) |>
+  select(model, id, time, pi_adipose, pi_muscle) |>
+  pivot_longer(c(pi_adipose, pi_muscle), names_to = "tissue", values_to = "pi") |>
+  mutate(tissue = ifelse(tissue == "pi_adipose", "ISF adipose tissue", "ISF muscle tissue"))
+
+pen_summ <- pen |>
+  group_by(model, tissue, time) |>
+  summarise(median = median(pi), lo = quantile(pi, 0.025), hi = quantile(pi, 0.975), .groups = "drop")
+
+ggplot(pen_summ, aes(time, median, colour = model, fill = model)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = 100, linetype = "dashed") +
+  facet_wrap(~tissue) +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(0.5, 500)) +
+  scale_colour_manual(values = c("Integral-CA" = "grey15", "Midpoint-CA" = "grey60")) +
+  scale_fill_manual(values = c("Integral-CA" = "grey15", "Midpoint-CA" = "grey60")) +
+  labs(
+    x = "Time (h)", y = "Penetration index (%)", colour = NULL, fill = NULL,
+    caption = "Replicates the NLME bands of Figure 6 of Busse 2021."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+pi24 <- pen_summ |> filter(abs(time - 24) < 1e-8)
+pi24 |>
+  select(model, tissue, median, lo, hi) |>
+  dplyr::rename(
+    Model = model, Tissue = tissue, "Median PI at 24 h (%)" = median,
+    "2.5th percentile" = lo, "97.5th percentile" = hi
+  ) |>
+  knitr::kable(digits = 1)
+
+# The mammillary identity bounds every individual ratio by 100% (plus the
+# trapezoid error of the 0.1-h grid), and Figure 6 shows the medians near
+# 100% at 24 h.
+stopifnot(
+  max(pen$pi) < 100.5,
+  all(pi24$median > 75)
+)
+```
+
+# Probability of target attainment (Figure 7)
+
+The PK/PD target is fAUC0-24 / MIC >= 34 with 31% plasma protein binding
+(fraction unbound 0.69), for patients without sepsis at the 5th percentile,
+median and 95th percentile of CLCR (Methods; Results). Albumin is set to its
+median. AUC0-24 is the AUC over the first 24 h of therapy, which reproduces the
+PTA values labelled in Figure 7; the steady-state AUC (daily dose / CL) gives
+PTA close to 100% at the q12h, CLCR 37.3 mL/min, MIC 2 mg/L point, where
+Figure 7b reports 91.1% and 83.5%.
+
+```{r pta-sim}
+pta_scen <- tidyr::crossing(
+  regimen = c("q24h", "q12h"),
+  crcl = c(37.3, 82.1, 146)
+) |>
+  mutate(scen = row_number())
+
+pta_events <- function(regimen, crcl, ids_from) {
+  dose <- if (regimen == "q24h") {
+    rxode2::et(amt = 500, dur = 0.5, cmt = "central")
+  } else {
+    rxode2::et(amt = 500, dur = 0.5, cmt = "central", ii = 12, addl = 1)
+  }
+  ev <- dose |>
+    rxode2::et(seq(0, 24, by = 0.1)) |>
+    rxode2::et(id = seq(ids_from, length.out = n_sub)) |>
+    as.data.frame() |>
+    with_dvid()
+  ev$CRCL <- crcl
+  ev$ALB <- 22.4
+  ev$DIS_SEPSIS <- 0
+  ev
+}
+
+ev_pta <- bind_rows(lapply(seq_len(nrow(pta_scen)), function(i) {
+  pta_events(pta_scen$regimen[i], pta_scen$crcl[i], ids_from = (i - 1) * n_sub + 1) |>
+    mutate(scen = i)
+}))
+
+auc24 <- function(mod, label) {
+  rxode2::rxSolve(mod, ev_pta, keep = "scen", returnType = "data.frame") |>
+    group_by(scen, id) |>
+    summarise(auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2), .groups = "drop") |>
+    left_join(pta_scen, by = "scen") |>
+    mutate(model = label)
+}
+
+rxode2::rxSetSeed(7)
+auc_pta <- bind_rows(auc24(mod_int, "Integral-CA"), auc24(mod_mid, "Midpoint-CA"))
+
+mics <- c(0.1, 0.125, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4)
+pta <- tidyr::crossing(auc_pta, MIC = mics) |>
+  group_by(model, regimen, crcl, MIC) |>
+  summarise(PTA = 100 * mean(0.69 * auc / MIC >= 34), .groups = "drop")
+```
+
+```{r fig7, fig.height = 4.5}
+ggplot(pta, aes(MIC, PTA, colour = model, linetype = factor(crcl))) +
+  annotate("rect", xmin = 0, xmax = Inf, ymin = 0, ymax = 90, fill = "grey90") +
+  geom_line() +
+  geom_vline(xintercept = c(0.5, 2), colour = "grey40") +
+  facet_wrap(~ factor(regimen, levels = c("q24h", "q12h"), labels = c("500 mg 30-min i.v. q24h", "500 mg 30-min i.v. q12h"))) +
+  scale_colour_manual(values = c("Integral-CA" = "grey15", "Midpoint-CA" = "grey60")) +
+  labs(
+    x = "MIC (mg/L)", y = "PTA (%)", colour = NULL, linetype = "CLCR (mL/min)",
+    caption = "Replicates Figure 7 of Busse 2021 (200 simulated patients per scenario)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Figure 7 labels four PTA values at the epidemiological cut-offs of
+*Staphylococcus aureus* (0.5 mg/L) and *Streptococcus pneumoniae* (2 mg/L).
+
+```{r pta-check}
+pta_ref <- tibble::tribble(
+  ~model, ~regimen, ~crcl, ~MIC, ~published,
+  "Integral-CA", "q24h", 146, 0.5, 93.2,
+  "Midpoint-CA", "q24h", 146, 0.5, 79.1,
+  "Integral-CA", "q12h", 37.3, 2, 91.1,
+  "Midpoint-CA", "q12h", 37.3, 2, 83.5
+)
+pta_cmp <- pta_ref |>
+  left_join(pta, by = c("model", "regimen", "crcl", "MIC")) |>
+  mutate(diff_pp = PTA - published)
+
+pta_cmp |>
+  dplyr::rename(
+    Model = model, Regimen = regimen, "CLCR (mL/min)" = crcl,
+    "MIC (mg/L)" = MIC, "Published PTA (%)" = published,
+    "Simulated PTA (%)" = PTA, "Difference (percentage points)" = diff_pp
+  ) |>
+  knitr::kable(digits = 1)
+
+# 200 patients per scenario give a Monte Carlo standard error of 2-3
+# percentage points at these PTAs. A mis-transcribed clearance or covariate
+# slope moves them by tens of points.
+stopifnot(
+  mean(abs(pta_cmp$diff_pp)) < 6,
+  all(abs(pta_cmp$diff_pp) < 12)
+)
+```
+
+# Integral versus midpoint treatment of the microdialysate
+
+The integral-CA likelihood compares each microdialysate concentration with
+RR times the mean ISF concentration over its collection interval (Supplementary
+Eq. S6). The packaged model evaluates RR times the ISF concentration at the
+observation time; for fitting or simulating dialysate data, average
+`Cmd_adipose` / `Cmd_muscle` over the collection interval, as below for the
+typical patient and the paper's sampling design (intervals of 30 min or less
+over the first 2 h, 60 min or more afterwards).
+
+```{r interval-average}
+ev_typ <- make_events(1)
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod_int), ev_typ, returnType = "data.frame")
+
+intervals <- tibble(
+  start = c(0, 0.33, 0.67, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 20),
+  end = c(0.33, 0.67, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 20, 24)
+)
+
+interval_mean <- function(start, end, var) {
+  d <- typ[typ$time >= start - 1e-9 & typ$time <= end + 1e-9, ]
+  sum(diff(d$time) * (head(d[[var]], -1) + tail(d[[var]], -1)) / 2) / (end - start)
+}
+at_time <- function(t, var) stats::approx(typ$time, typ[[var]], xout = t)$y
+
+md_cmp <- intervals |>
+  rowwise() |>
+  mutate(
+    integral = interval_mean(start, end, "Cmd_adipose"),
+    midpoint = at_time((start + end) / 2, "Cmd_adipose")
+  ) |>
+  ungroup() |>
+  mutate(pct_diff = 100 * (midpoint / integral - 1))
+
+md_cmp |>
+  dplyr::rename(
+    "Start (h)" = start, "End (h)" = end,
+    "Interval mean of Cmd_adipose (mg/L)" = integral,
+    "Cmd_adipose at midpoint (mg/L)" = midpoint,
+    "Midpoint vs mean (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = c(2, 2, 3, 3, 1))
+
+# Typical-value solve, no random draws: the midpoint value departs from the
+# interval mean where the profile curves (first hour), and agrees within a
+# few percent in the slowly declining tail.
+stopifnot(
+  max(abs(md_cmp$pct_diff[md_cmp$start >= 8])) < 3,
+  max(abs(md_cmp$pct_diff[md_cmp$end <= 1])) > 5
+)
+```
+
+With a typical adipose relative recovery of 19.3%, the microdialysate
+concentration is about one fifth of the ISF concentration. Dividing a
+microdialysate concentration by the retrodialysis-derived recovery and
+placing it at the interval midpoint, as midpoint-CA does, carries both the
+recovery variability and this timing error into the ISF concentrations, which
+the paper identifies as the source of the inflated interindividual variability
+of midpoint-CA.
+
+# NCA with PKNCA
+
+A virtual cohort resembling Table I is simulated for a single 500 mg 30-min
+infusion: CRCL and albumin drawn to match the Table I medians and 5th-95th
+percentiles, and 7 of 39 patients septic. Plasma NCA from each of the three
+models is compared with the median plasma Cmax of the individual model
+estimates (Results: 12.3 mg/L integral-CA, 12.7 mg/L midpoint-CA; Figure A7).
+
+```{r cohort}
+# Table I gives skewed covariate distributions (albumin median 22.4 g/L,
+# 5th-95th percentile 18.0-57.0), so each covariate is drawn from a split
+# log-normal whose lower and upper halves match the published 5th and 95th
+# percentiles. A symmetric log-normal would put a few patients below 10 g/L
+# albumin, where the linear albumin effect makes Q2 negative.
+split_lnorm <- function(n, median, p05, p95) {
+  z <- rnorm(n)
+  sd <- ifelse(z < 0, log(median / p05), log(p95 / median)) / 1.645
+  median * exp(z * sd)
+}
+set.seed(39)
+cohort <- tibble(
+  id = seq_len(n_sub),
+  CRCL = split_lnorm(n_sub, 82.1, 37.3, 146),
+  ALB = split_lnorm(n_sub, 22.4, 18.0, 57.0),
+  DIS_SEPSIS = rbinom(n_sub, 1, 7 / 39)
+)
+stopifnot(min(cohort$ALB) > 12, min(cohort$CRCL) > 10)
+
+ev_nca <- rxode2::et(amt = 500, dur = 0.5, cmt = "central") |>
+  rxode2::et(obs_times) |>
+  rxode2::et(id = cohort$id) |>
+  as.data.frame() |>
+  with_dvid() |>
+  select(-any_of(c("CRCL", "ALB", "DIS_SEPSIS"))) |>
+  left_join(cohort, by = "id")
+
+rxode2::rxSetSeed(39)
+sim_nca <- bind_rows(
+  rxode2::rxSolve(mod_int, ev_nca, returnType = "data.frame") |> mutate(treatment = "Integral-CA"),
+  rxode2::rxSolve(mod_mid, ev_nca, returnType = "data.frame") |> mutate(treatment = "Midpoint-CA"),
+  rxode2::rxSolve(mod_pla, ev_nca, returnType = "data.frame") |> mutate(treatment = "Plasma only")
+)
+
+# PKNCA runs on a coarser grid than the plots (every 0.1 h to 2 h, then
+# every 0.5 h), which keeps 600 subject-intervals fast.
+nca_times <- c(seq(0, 2, by = 0.1), seq(2.5, 24, by = 0.5))
+nca_conc <- sim_nca |>
+  filter(!is.na(Cc)) |>
+  filter(round(time, 6) %in% round(nca_times, 6)) |>
+  select(id, time, Cc, treatment)
+nca_dose <- tidyr::crossing(
+  id = cohort$id,
+  treatment = c("Integral-CA", "Midpoint-CA", "Plasma only")
+) |>
+  mutate(time = 0, amt = 500)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id, route = "intravascular", duration = 0.5)
+nca_int <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = nca_int))
+
+nca_reference <- data.frame(
+  treatment = c("Integral-CA", "Midpoint-CA"),
+  cmax = c(12.3, 12.7)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = nca_reference,
+  by = "treatment",
+  params = "cmax",
+  units = c(cmax = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Median plasma Cmax: simulated cohort vs. the paper's individual estimates.")
+```
+
+The paper reports the range of individual plasma AUC0-24 rather than a central
+value: 34.7-112 mg*h/L for integral-CA and 33.1-173 mg*h/L for midpoint-CA.
+
+```{r auc-range}
+auc_tbl <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("auclast", "half.life")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(
+    median = median(PPORRES, na.rm = TRUE),
+    p05 = quantile(PPORRES, 0.05, na.rm = TRUE),
+    p95 = quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  mutate(PPTESTCD = ifelse(PPTESTCD == "auclast", "AUC0-24 (mg*h/L)", "t1/2 (h)"))
+
+auc_tbl |>
+  dplyr::rename(
+    Model = treatment, "NCA parameter" = PPTESTCD, Median = median,
+    "5th percentile" = p05, "95th percentile" = p95
+  ) |>
+  knitr::kable(digits = 1)
+
+cmax_sim <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "cmax") |>
+  group_by(treatment) |>
+  summarise(cmax = median(PPORRES), .groups = "drop")
+cmax_chk <- inner_join(cmax_sim, nca_reference, by = "treatment", suffix = c("_sim", "_pub"))
+auc_med <- auc_tbl |> filter(PPTESTCD == "AUC0-24 (mg*h/L)")
+
+# Medians of 200 patients. The published Cmax values are medians of
+# individual estimates in a cohort with 1-h infusions in 5 of 39 patients,
+# so the tolerance is wider than for a typical-value check. Each model's
+# median AUC0-24 must sit inside the published individual range.
+stopifnot(
+  all(abs(cmax_chk$cmax_sim / cmax_chk$cmax_pub - 1) < 0.25),
+  all(auc_med$median > 34.7 & auc_med$median < 112)
+)
+```
+
+The typical-patient AUC from 0 to infinity must equal dose / CL for each model;
+this checks the dose, the unit chain and the covariate centring together.
+
+```{r closed-form}
+ev_inf <- rxode2::et(amt = 500, dur = 0.5, cmt = "central") |>
+  rxode2::et(seq(0, 400, by = 0.25)) |>
+  as.data.frame() |>
+  with_dvid() |>
+  mutate(CRCL = 82.1, ALB = 22.4, DIS_SEPSIS = 0)
+
+auc_inf <- function(mod) {
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_inf, returnType = "data.frame")
+  sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
+}
+closed <- tibble(
+  model = c("Integral-CA", "Midpoint-CA", "Plasma only"),
+  cl = c(tv_int[["lcl"]], tv_mid[["lcl"]], tv_pla[["lcl"]]),
+  simulated = c(auc_inf(mod_int), auc_inf(mod_mid), auc_inf(mod_pla))
+) |>
+  mutate(expected = 500 / cl, pct_diff = 100 * (simulated / expected - 1))
+
+closed |>
+  dplyr::rename(
+    Model = model, "CL (L/h)" = cl, "AUC0-400 (mg*h/L)" = simulated,
+    "Dose / CL (mg*h/L)" = expected, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+# Typical-value solve on a 0.25-h grid to 400 h: the trapezoid error and the
+# truncated tail together stay well below 1%.
+stopifnot(all(abs(closed$pct_diff) < 1))
+```
+
+# Assumptions and deviations
+
+* **Microdialysate averaging.** The integral-CA model was fitted with the
+  microdialysate concentration equal to RR times the mean ISF concentration
+  over the collection interval (Supplementary Eq. S6). The packaged model
+  returns RR times the instantaneous ISF concentration; the interval mean must
+  be formed from the output, as in the section above.
+* **Retrodialysis.** The paper models the retrodialysate concentration from the
+  retroperfusate concentration and RR (Figure 2). The packaged model observes
+  the ratio `C_RD / C_RP = 1 - RR` with the published proportional error, which
+  is equivalent for a proportional error and needs no retroperfusate input.
+* **Relative-recovery variability by tissue.** Supplementary Table AII gives
+  50.3% CV for adipose and 41.0% CV for muscle; Table II of the main text
+  prints "40.1%CV/50.3%CV" in the order adipose/muscle. The abstract quotes
+  41.0%-50.3%, so Table II's 40.1 is a transposed 41.0, and the per-row labels
+  of Table AII are used.
+* **Relative recovery is log-normal.** Supplementary Eq. S1 states log-normal
+  variability for the individual parameters, and Table AII reports RR with a
+  %CV like the PK parameters; a logit-scale distribution is not mentioned.
+* **Adipose rate-constant ratios.** Table II's adipose k13/k31 (2.14
+  integral-CA, 1.51 midpoint-CA) cannot be reproduced from the Table AII
+  volumes (1.05 and 3.51), while the total volume, total flow and both muscle
+  ratios agree. The models use the Table AII estimates.
+* **%CV convention.** Interindividual variability is converted with
+  `omega^2 = log(1 + CV^2)`; the paper does not state its %CV formula.
+* **Plasma-only residual error.** Supplementary Table AI reports the residual
+  error as 7.80-9.78% CV with a study-specific proportional change relative to
+  the healthy-volunteer study. The per-study values are not reported; the
+  packaged model uses 9.78% for every subject.
+* **Body size and remaining covariates.** Body weight, height, BMI, lean body
+  weight, age, sex, CRP, leukocytes, liver enzymes and disease type were tested
+  and not retained (Methods; Table II). They are documented in
+  `covariatesDataExcluded`.
+* **Simulation covariates.** The covariate values behind Figures 5 and 6 are
+  not stated; the cohort medians without sepsis are used. For Figure 7 the
+  paper states patients without sepsis at the CLCR 5th, 50th and 95th
+  percentiles; albumin is set to its median. The NCA cohort draws CRCL and
+  albumin from split log-normal distributions matched to the Table I median
+  and 5th-95th percentiles.
+* **Covariate domain.** The covariate effects are linear (Supplementary Eq.
+  S3), so they stop being physical far outside the studied range: Q2 reaches
+  zero at albumin 8.6 g/L (integral-CA) or 10.2 g/L (midpoint-CA), and CL at
+  CRCL 2.7 mL/min (midpoint-CA; integral-CA CL stays positive). Simulate within the
+  studied ranges (albumin 18.0-57.0 g/L, CRCL 37.3-146 mL/min, 5th-95th
+  percentiles).
+* **PTA window.** The paper does not state which 24 h the fAUC0-24 target uses.
+  The first 24 h of therapy is used here; the steady-state AUC (daily dose /
+  CL) gives PTA close to 100% at the q12h, CLCR 37.3 mL/min, MIC 2 mg/L point,
+  where Figure 7b reports 91.1% (integral-CA) and 83.5% (midpoint-CA).
+* **Penetration index.** The paper defines it as fAUC_ISF / fAUC_plasma. The
+  NLME bands of Figure 6 approach 100%, which in a mammillary model is the
+  ratio of the unbound ISF AUC to the total plasma AUC; that ratio is plotted
+  here.
+* **Figure 5 panel labels.** The median profiles the paper quotes for the
+  muscle panel of Figure 5 (peaks 7.49 and 5.38 mg/L) are reproduced by the
+  adipose compartment of the packaged models, and the shapes of the two
+  published ISF panels match the packaged muscle and adipose compartments the
+  other way round. The observed data of Figures 1 and 3, the Table AII
+  compartment labels and the albumin effect on the adipose flow all support
+  the compartment assignment used here, so the published Figure 5 panels b and
+  c are taken to be interchanged.
+* **Errata.** No erratum or correction to the article is listed in Europe PMC
+  (checked 2026-12-02).
+* **Lung-surgery infusion.** The five lung-surgery patients received a 1-h
+  infusion; all simulations here use the 30-min infusion.

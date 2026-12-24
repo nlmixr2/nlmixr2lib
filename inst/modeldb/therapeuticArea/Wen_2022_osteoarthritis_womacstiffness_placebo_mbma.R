@@ -46,10 +46,10 @@ Wen_2022_osteoarthritis_womacstiffness_placebo_mbma <- function() {
   covariateData <- list(
     SCORE_WOMAC_STIFFNESS = list(
       description = "Study-arm mean BASELINE WOMAC stiffness subscale score on the 0-20 standardized scale (two items, each scored 0-10).",
-      units = "(score, 0-20)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "TRIAL-ARM-LEVEL, not subject-level. Plays two roles, exactly as BASE does in the eMethods 5 NONMEM code: it is the model's starting value (womacstiffness at time 0 equals SCORE_WOMAC_STIFFNESS) and it scales the typical Emax linearly, Emax = 1.76 * (1 + 0.0836 * (SCORE_WOMAC_STIFFNESS - 10.23)) (eResults Equation 10). 10.23 is the median arm baseline across the 96 trials reporting WOMAC stiffness (Results, 'Characteristics of the Included Studies': range 2.10-16.75, Q1-Q3 7.81-12.00). The source standardized every trial's answers to 0-10 per item (Methods, 'Data Extraction'), so a trial reported on the 0-4 Likert version is multiplied by 2.5 and one reported on a 0-100 mm VAS per item is divided by 10 (the paper's own conversion: Likert 2 / 4 / 6 = 5 / 10 / 15). The covariate must be held constant over an arm's records. The typical Emax stays positive over the whole 0-20 scale (it would turn negative only below 10.23 - 1/0.0836 = -1.7).",
+      notes = "TRIAL-ARM-LEVEL, not subject-level. Plays two roles, exactly as BASE does in the eMethods 5 NONMEM code: it is the model's starting value (womacstiffness at time 0 equals SCORE_WOMAC_STIFFNESS) and it scales the typical Emax linearly, Emax = 1.76 * (1 + 0.0836 * (SCORE_WOMAC_STIFFNESS - 10.23)) (eResults Equation 10). 10.23 is the median arm baseline across the 96 trials reporting WOMAC stiffness (Results, 'Characteristics of the Included Studies': range 2.10-16.75, Q1-Q3 7.81-12.00). The source standardized every trial's answers to 0-10 per item (Methods, 'Data Extraction'), so a trial reported on the 0-4 Likert version is multiplied by 2.5 and one reported on a 0-100 mm VAS per item is divided by 10 (the paper's own conversion: Likert 2 / 4 / 6 = 5 / 10 / 15). The covariate must be held constant over an arm's records. The typical Emax stays positive over the whole 0-20 scale (it would turn negative only below 10.23 - 1/0.0836 = -1.7). Units: 0-20.",
       source_name = "BASE (eMethods 5 NONMEM $INPUT and $PRED); 'Baseline_stiffness' (eResults Equation 10)"
     ),
     N_ARM = list(
@@ -119,13 +119,13 @@ Wen_2022_osteoarthritis_womacstiffness_placebo_mbma <- function() {
     # Final estimates are main-text Table 1, 'WOMAC stiffness' 'Estimates (RSE %)'.
     # ========================================================================
     emax <- 1.76
-    label("Typical maximum placebo response (decrease in WOMAC stiffness) at the median arm baseline of 10.23 (paper: Emax; points, 0-20 scale)") # Table 1 WOMAC stiffness 'Emax' = 1.76 (RSE 8.80%); eMethods 5 THETA(1)
+    label("Typical maximum placebo response (decrease in WOMAC stiffness) at the median arm baseline of 10.23; paper: Emax; 0-20 scale (unitless)") # Table 1 WOMAC stiffness 'Emax' = 1.76 (RSE 8.80%); eMethods 5 THETA(1)
 
     lkpbo <- log(0.327)
-    label("Log onset rate constant of the placebo response (paper: K; back-transform 0.327 /week)") # Table 1 WOMAC stiffness 'K' = 0.327 (RSE 19.7%); eResults 'onset rate (k) ... 0.327 ... week-1'; eMethods 5 THETA(2)
+    label("Log onset rate constant of the placebo response; paper: K; back-transform 0.327 /week (1/week)") # Table 1 WOMAC stiffness 'K' = 0.327 (RSE 19.7%); eResults 'onset rate (k) ... 0.327 ... week-1'; eMethods 5 THETA(2)
 
     e_score_womac_stiffness_emax <- 0.0836
-    label("Fractional change in Emax per point of arm baseline WOMAC stiffness above 10.23 (paper: theta baseline; 1/point)") # Table 1 WOMAC stiffness 'theta baseline' = 0.0836 (RSE 19.4%); eResults Equation 10; eMethods 5 THETA(3)
+    label("Fractional change in Emax per point of arm baseline WOMAC stiffness above 10.23; paper: theta baseline (unitless)") # Table 1 WOMAC stiffness 'theta baseline' = 0.0836 (RSE 19.4%); eResults Equation 10; eMethods 5 THETA(3)
 
     # Between-STUDY random effects (eMethods 3 Equations 2-3): additive on
     # Emax, exponential on k. Table 1 reports the square roots of the OMEGA
@@ -135,7 +135,7 @@ Wen_2022_osteoarthritis_womacstiffness_placebo_mbma <- function() {
 
     # Residual (eMethods 3 Equation 4; eMethods 5 Y = EFT + W * ERR(1)).
     addSd <- 1.74
-    label("Residual SD of the arm-mean WOMAC stiffness for an arm of 1 patient; the per-record SD is addSd / sqrt(N_ARM) (points)") # Table 1 WOMAC stiffness 'epsilon' = 1.74 (RSE 10.9%), an SD in points
+    label("Residual SD of the arm-mean WOMAC stiffness for an arm of 1 patient; the per-record SD is addSd / sqrt(N_ARM) (unitless)") # Table 1 WOMAC stiffness 'epsilon' = 1.74 (RSE 10.9%), an SD in points
   })
 
   model({

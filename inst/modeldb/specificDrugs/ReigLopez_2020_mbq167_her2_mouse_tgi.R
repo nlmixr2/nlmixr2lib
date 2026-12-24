@@ -111,7 +111,7 @@ ReigLopez_2020_mbq167_her2_mouse_tgi <- function() {
 
     # No residual error is reported: Simcyp parameter estimation used weighted
     # least squares on the mean profile (Methods 2.8.1). Carried as fixed(0).
-    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumor volume (fraction; not reported in the source)")
+    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumor volume; not reported in the source (fraction)")
   })
 
   model({

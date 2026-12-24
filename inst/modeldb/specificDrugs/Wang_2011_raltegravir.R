@@ -129,8 +129,8 @@ Wang_2011_raltegravir <- function() {
     # scale (the standard NONMEM convention for $SIGMA in an
     # exponential error block): 86.7% -> expSd = 0.867; 64.9% ->
     # expSd_Cic = 0.649.
-    expSd      <- 0.867; label("Exponential residual SD for plasma raltegravir (log scale)")          # Wang 2011 Table 1: Exponential error of plasma concns = 86.7% (RSE 15.4%)
-    expSd_Cic  <- 0.649; label("Exponential residual SD for intracellular raltegravir (log scale)")   # Wang 2011 Table 1: Exponential error of intracellular concns = 64.9% (RSE 51.1%)
+    expSd      <- 0.867; label("Exponential residual SD for plasma raltegravir; log scale (unitless)")          # Wang 2011 Table 1: Exponential error of plasma concns = 86.7% (RSE 15.4%)
+    expSd_Cic  <- 0.649; label("Exponential residual SD for intracellular raltegravir; log scale (unitless)")   # Wang 2011 Table 1: Exponential error of intracellular concns = 64.9% (RSE 51.1%)
   })
 
   model({

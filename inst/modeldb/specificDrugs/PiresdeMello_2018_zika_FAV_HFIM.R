@@ -251,7 +251,7 @@ PiresdeMello_2018_zika_FAV_HFIM <- function() {
     # log10 PFU/mL scale).
     # ---------------------------------------------------------------------
     addSd         <- fixed(0.286)
-    label("addSd -- additive residual SD on log10 PFU/mL scale (Beal M3 method for BLQ)")
+    label("addSd -- additive residual SD on log10 PFU/mL scale; Beal M3 method for BLQ (unitless)")
     # Table 1 (shared plate+HFIM): SDin = 0.286 (RSE 5.09 percent).
   })
 

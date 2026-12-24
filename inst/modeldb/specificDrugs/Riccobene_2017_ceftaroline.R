@@ -18,6 +18,7 @@ Riccobene_2017_ceftaroline <- function() {
   vignette <- "Riccobene_2017_ceftaroline"
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   covariateData <- list(
     WT = list(
@@ -172,15 +173,15 @@ Riccobene_2017_ceftaroline <- function() {
     e_wt_cl_q  <- fixed(0.75); label("Allometric exponent shared by all clearances (unitless)")  # Suppl Table S2: (WT/70)^0.75 under CLcf, Q1cf, CLc, Qc
     e_wt_vc_vp <- fixed(1);    label("Allometric exponent shared by all volumes (unitless)")     # Suppl Table S2: (WT/70)^1 under Vccf, Vp1cf, Vcc, Vp1c
 
-    e_crcl_cl_ceftaroline        <- 0.472;  label("Exponent of (CRCL/80) on ceftaroline CL below 80 mL/min/1.73 m^2, age over 2 y")  # Suppl Table S2: (nCRCL/80)^theta11, theta11 = 0.472 (95% CI 0.384, 0.553); Suppl Eq S1 COV3
-    e_age_cl_ceftaroline         <- -0.807; label("Exponent of (AGE/50) on ceftaroline CL above 50 years")                           # Suppl Table S2: (AGE/50)^theta13, theta13 = -0.807 (95% CI -0.936, -0.653); Suppl Eq S1 COV5
-    e_dis_healthy_cl_ceftaroline <- 3.23;   label("Patient multiplier on ceftaroline CL, applied as base^(1 - DIS_HEALTHY)")         # Suppl Table S2: theta16^PAT = 3.23 (95% CI 3.17, 3.46); Suppl Eq S1 COV7 = 3.23 for patients
-    e_dis_healthy_vc_ceftaroline <- 4.33;   label("Patient multiplier on ceftaroline Vc, applied as base^(1 - DIS_HEALTHY)")         # Suppl Table S2: theta15^PAT = 4.33 (95% CI 3.94, 4.9); Suppl Eq S1 COV6 = 4.33 for patients
-    e_rrt_hemodial_status_cl_ceftaroline <- 0.331; label("Hemodialysis multiplier on interdialytic ceftaroline CL (power-form base)") # Suppl Table S2: theta12^ESRD = 0.331 (95% CI 0.298, 0.392); Suppl Eq S1 COV4
+    e_crcl_cl_ceftaroline        <- 0.472;  label("Exponent of (CRCL/80) on ceftaroline CL below 80 mL/min/1.73 m^2, age over 2 y (unitless)")  # Suppl Table S2: (nCRCL/80)^theta11, theta11 = 0.472 (95% CI 0.384, 0.553); Suppl Eq S1 COV3
+    e_age_cl_ceftaroline         <- -0.807; label("Exponent of (AGE/50) on ceftaroline CL above 50 years (unitless)")                           # Suppl Table S2: (AGE/50)^theta13, theta13 = -0.807 (95% CI -0.936, -0.653); Suppl Eq S1 COV5
+    e_dis_healthy_cl_ceftaroline <- 3.23;   label("Patient multiplier on ceftaroline CL, applied as base^(1 - DIS_HEALTHY) (unitless)")         # Suppl Table S2: theta16^PAT = 3.23 (95% CI 3.17, 3.46); Suppl Eq S1 COV7 = 3.23 for patients
+    e_dis_healthy_vc_ceftaroline <- 4.33;   label("Patient multiplier on ceftaroline Vc, applied as base^(1 - DIS_HEALTHY) (unitless)")         # Suppl Table S2: theta15^PAT = 4.33 (95% CI 3.94, 4.9); Suppl Eq S1 COV6 = 4.33 for patients
+    e_rrt_hemodial_status_cl_ceftaroline <- 0.331; label("Hemodialysis multiplier on interdialytic ceftaroline CL; power-form base (unitless)") # Suppl Table S2: theta12^ESRD = 0.331 (95% CI 0.298, 0.392); Suppl Eq S1 COV4
 
     # Renal maturation on ceftaroline clearance, active only for AGE <= 2 y.
     # Supplemental Equation S1: FPMA_i = PMA_i^1.6 / (47.7^1.6 + PMA_i^1.6).
-    tmat50   <- fixed(47.7); label("Postmenstrual age at 50 percent renal maturation, TM50MAT (weeks)")  # Suppl Table S2: TM50MAT = 47.7 weeks [FIXED]; cited to Rhodin 2009 (paper reference 24)
+    tmat50   <- fixed(47.7); label("Postmenstrual age at 50 percent renal maturation, TM50MAT (week)")  # Suppl Table S2: TM50MAT = 47.7 weeks [FIXED]; cited to Rhodin 2009 (paper reference 24)
     hill_mat <- 1.6;         label("Hill coefficient for renal maturation, HillMAT (unitless)")          # Suppl Table S2: theta17 HillMAT = 1.6 (95% CI 1.31, 2.34)
 
     # Volume maturation on ceftaroline central volume, active only for
@@ -190,7 +191,7 @@ Riccobene_2017_ceftaroline <- function() {
     # with half-life Tvol. The 33-week pivot is a hardcoded constant of the
     # published equation, not a reported parameter.
     e_page_vc_ceftaroline <- 1.71; label("Fractional increase in ceftaroline Vc at 33 weeks PMA due to maturation, Bvol (unitless)")  # Suppl Table S2: theta18 Bvol = 1.71 (95% CI 0.67, 2.51)
-    thalf_vc_ceftaroline  <- 5.51; label("Maturational half-life for the ceftaroline Vc excess, Tvol (weeks)")                        # Suppl Table S2: theta19 Tvol = 5.51 weeks (95% CI 3.87, 8.07)
+    thalf_vc_ceftaroline  <- 5.51; label("Maturational half-life for the ceftaroline Vc excess, Tvol (week)")                        # Suppl Table S2: theta19 Tvol = 5.51 weeks (95% CI 3.87, 8.07)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability -- Supplemental Table S2,

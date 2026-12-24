@@ -227,7 +227,7 @@ Svensson_2020_rifampicin <- function() {
     lntr <- log(4.23047)
     label("Number of absorption transit compartments (unitless)")                                          # Table E1 number of transit compartments 4.23 (14%); $THETA (0,4.23047,100) ; 6 NN
     logitfdepot <- logit(0.77584)
-    label("Prehepatic oral bioavailability (logit scale)")                                                 # Table E1 bioavailability 77.6% (4.4%); $THETA (0,0.77584,1) ; 7 Bioavailability; $PK PHI = LOG(TVBIO/(1-TVBIO)) + IOVF
+    label("Prehepatic oral bioavailability; logit scale (unitless)")                                                 # Table E1 bioavailability 77.6% (4.4%); $THETA (0,0.77584,1) ; 7 Bioavailability; $PK PHI = LOG(TVBIO/(1-TVBIO)) + IOVF
     e_occ2_clint_max <- 0.480062
     label("Fractional increase in CLint,max on the second PK occasion (autoinduction) (fraction)")         # Table E1 induction 47.9% (22%), footnote a 'factor change after day 4'; $THETA (0,0.480062) ; 8 Induction
     # One estimated theta shared by V and Vp (the control stream applies
@@ -244,7 +244,7 @@ Svensson_2020_rifampicin <- function() {
     # (DADT(4) = LOG(2)/HLCSF*(...)); converted to the canonical rate
     # constant ke0 = log(2) / 2.06319 h = 0.33596 1/h.
     lke0 <- log(log(2) / 2.06319)
-    label("Plasma-to-CSF equilibration rate constant ke0 (1/h); equivalent to a half-life of 2.06 h")      # Table E1 half-life distribution 2.07 h (20%); $THETA (0,2.06319) ; 12 HL equilibrium CSF
+    label("Plasma-to-CSF equilibration rate constant ke0; equivalent to a half-life of 2.06 h (1/h)")      # Table E1 half-life distribution 2.07 h (20%); $THETA (0,2.06319) ; 12 HL equilibrium CSF
     lppc <- log(0.0544996)
     label("CSF partition coefficient at the median CSF protein of 165 mg/dL (fraction)")                   # Table E1 penetration coefficient 5.46% (9.2%); $THETA (0,0.0544996,1) ; 13 Penetration coefficent CSF (read as THETA(14) in $PK)
     e_csf_tpro_ppc <- 0.630943

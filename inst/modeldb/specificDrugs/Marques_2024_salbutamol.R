@@ -197,8 +197,8 @@ Marques_2024_salbutamol <- function() {
     # preserved, and both are fixed at zero rather than invented -- the
     # standing policy for unreported residual variability. A user refitting
     # on real data must relax these.
-    addSd  <- fixed(0); label("Additive residual standard deviation (ng/mL; ZERO - not reported in source)")     # Section 2.3 declares "combined 1"; coefficient never published
-    propSd <- fixed(0); label("Proportional residual standard deviation (fraction; ZERO - not reported in source)") # Section 2.3 declares "combined 1"; coefficient never published
+    addSd  <- fixed(0); label("Additive residual standard deviation; ZERO - not reported in source (ng/mL)")     # Section 2.3 declares "combined 1"; coefficient never published
+    propSd <- fixed(0); label("Proportional residual standard deviation; ZERO - not reported in source (fraction)") # Section 2.3 declares "combined 1"; coefficient never published
   })
 
   model({

@@ -34,6 +34,7 @@ Dogra_2023_covid19vaccine <- function() {
     dosing = "dimensionless (unit dose)",
     concentration = "U/mL (neutralizing antibody titer)"
   )
+  dosing <- "depot_antigen"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -118,34 +119,34 @@ Dogra_2023_covid19vaccine <- function() {
     t_np       <- 1;        label("Characteristic time of vaccine-nanoparticle clearance (day)")                                                                                     # Dogra 2023 Table 1 T_NP row (ref 42; NP diameter 100 nm)
     k_eff      <- 18.95;    label("Michaelis constant for vaccine efficacy vs antibody titer (U/mL)")                                                                                # Dogra 2023 Table 1 K_eff row (estimated; Methods Eq 1)
     v_eff_max  <- 92.47;    label("Maximum theoretical vaccine efficacy (%)")                                                                                                        # Dogra 2023 Table 1 V_eff_max row (estimated; Methods Eq 1)
-    ab_escape  <- 1;        label("Antibody-strain binding score (1 = wild-type, 0.2 = Omicron)")                                                                                    # Dogra 2023 Table 1 Ab_escape row (ref 61; user overrides for VOCs)
+    ab_escape  <- 1;        label("Antibody-strain binding score; 1 = wild-type, 0.2 = Omicron (unitless)")                                                                                    # Dogra 2023 Table 1 Ab_escape row (ref 61; user overrides for VOCs)
 
     # ---- Infection-related parameters ------------------------------------------
     # Drive the healthy_cell / infected_cell / virus subsystem. For a pure vaccine
     # simulation, healthy_cell(0) = infected_cell(0) = virus(0) = 0 and this
     # subsystem stays quiescent.
-    beta_inf   <- 0.004;    label("Viral infectivity rate of healthy respiratory cells (mL/GE/day)")                                                                                 # Dogra 2023 Table 1 beta row (estimated)
+    beta_inf   <- 0.004;    label("Viral infectivity rate of healthy respiratory cells; mL/GE/day (mL/(genome*day))")                                                                                 # Dogra 2023 Table 1 beta row (estimated)
     delta_ic   <- 0.15;     label("Cytopathic death rate of infected cells (1/day)")                                                                                                 # Dogra 2023 Table 1 delta row (ref 57)
     delta_c    <- 4.51e-5;  label("Infected-cell death rate mediated by effector CD8+ T-cells (mL/cell/day)")                                                                        # Dogra 2023 Table 1 delta_C row (estimated)
-    p_v        <- 3.39;     label("Virion production rate by infected cells (GE/cell/day)")                                                                                          # Dogra 2023 Table 1 P_v row (estimated)
+    p_v        <- 3.39;     label("Virion production rate by infected cells; GE/cell/day (genomes/(cell*day))")                                                                                          # Dogra 2023 Table 1 P_v row (estimated)
     k_ifn1     <- 4.86;     label("Michaelis constant for type-I IFN suppression of virion production (pg/mL)")                                                                      # Dogra 2023 Table 1 K_IFN1 row (estimated)
     k_apc      <- 1.16;     label("Rate of virus clearance by naive APCs (mL/cell/day)")                                                                                             # Dogra 2023 Table 1 k_APC row (estimated)
     k_ab       <- 0.11;     label("Antibody-mediated virus neutralization rate (mL/U/day)")                                                                                          # Dogra 2023 Table 1 k_Ab row (estimated)
 
     # ---- Innate immunity parameters (naive and activated APCs) -----------------
     gamma_apc  <- 0.4873;   label("Growth (regeneration) rate of naive APCs (1/day)")                                                                                                # Dogra 2023 Table 1 gamma_APC row (ref 66)
-    t_apc      <- 0.159;    label("APC activation rate per antigen (1/day); VCH -- IC calibration reports 36.3")                                                                     # Dogra 2023 Table 1 T_APC row VCH column (estimated); IC value 36.3 documented but VCH used here
-    k_v        <- 0.50;     label("Michaelis constant for antigen-induced APC activation (1/mL); VCH -- IC calibration reports 0.0625")                                              # Dogra 2023 Table 1 K_v row VCH column (estimated); IC value 0.0625 documented but VCH used here
+    t_apc      <- 0.159;    label("APC activation rate per antigen; VCH -- IC calibration reports 36.3 (1/day)")                                                                     # Dogra 2023 Table 1 T_APC row VCH column (estimated); IC value 36.3 documented but VCH used here
+    k_v        <- 0.50;     label("Michaelis constant for antigen-induced APC activation; VCH -- IC calibration reports 0.0625 (1/mL)")                                              # Dogra 2023 Table 1 K_v row VCH column (estimated); IC value 0.0625 documented but VCH used here
     k_ifn2     <- 0.0835;   label("Michaelis constant for type-II IFN amplification of T-cell activation (pg/mL)")                                                                   # Dogra 2023 Table 1 K_IFN2 row (estimated)
     apc_bar    <- 1e6;      label("Carrying capacity of naive APCs (cell/mL)")                                                                                                       # Dogra 2023 Table 1 APC_bar row (ref 57; 10^6)
     delta_apc  <- 0.2;      label("Death rate of activated APCs (1/day)")                                                                                                            # Dogra 2023 Table 1 delta_APC row (ref 57)
 
     # ---- Cellular immunity parameters (CD4 and CD8 T-cells) --------------------
     gamma_cd4  <- 1.5122;   label("Growth rate of naive CD4+ T-cells (1/day)")                                                                                                       # Dogra 2023 Table 1 gamma_CD4 row (ref 67)
-    cd4_bar    <- 10^5.8;   label("Carrying capacity of naive CD4+ T-cells (cell/mL); 10^5.8 ~ 6.31e5")                                                                               # Dogra 2023 Table 1 CD4_bar row (ref 57; 10^5.8)
+    cd4_bar    <- 10^5.8;   label("Carrying capacity of naive CD4+ T-cells; 10^5.8 ~ 6.31e5 (cell/mL)")                                                                               # Dogra 2023 Table 1 CD4_bar row (ref 57; 10^5.8)
     k_il6      <- 18.93;    label("Michaelis constant for IL-6-induced naive T-cell exhaustion (pg/mL)")                                                                             # Dogra 2023 Table 1 K_IL6 row (estimated)
     t_cd4      <- 0.0223;   label("Activation rate of naive CD4+ T-cells (mL/cell/day)")                                                                                             # Dogra 2023 Table 1 T_CD4 row (estimated)
-    delta_t    <- 0.00039;  label("Death rate of effector CD4+ and CD8+ T-cells (1/day); VCH -- IC calibration reports 0.0075")                                                      # Dogra 2023 Table 1 delta_T row VCH column (estimated); IC value 0.0075 documented but VCH used here
+    delta_t    <- 0.00039;  label("Death rate of effector CD4+ and CD8+ T-cells; VCH -- IC calibration reports 0.0075 (1/day)")                                                      # Dogra 2023 Table 1 delta_T row VCH column (estimated); IC value 0.0075 documented but VCH used here
     gamma_cd8  <- 2.0794;   label("Growth rate of naive CD8+ T-cells (1/day)")                                                                                                       # Dogra 2023 Table 1 gamma_CD8 row (ref 67)
     cd8_bar    <- 1e5;      label("Carrying capacity of naive CD8+ T-cells (cell/mL)")                                                                                               # Dogra 2023 Table 1 CD8_bar row (ref 57; 10^5)
     t_cd8      <- 0.023;    label("Activation rate of naive CD8+ T-cells (mL/cell/day)")                                                                                             # Dogra 2023 Table 1 T_CD8 row (estimated)
@@ -155,9 +156,9 @@ Dogra_2023_covid19vaccine <- function() {
     t_b        <- 0.4965;   label("Activation rate of naive B-cells (mL/cell/day)")                                                                                                  # Dogra 2023 Table 1 T_B row (estimated)
     bcell_bar  <- 1e5;      label("Carrying capacity of naive B-cells (cell/mL)")                                                                                                    # Dogra 2023 Table 1 B_bar row (ref 57; 10^5)
     t_bc       <- 0.36;     label("Differentiation rate of activated B-cells into plasma cells (mL/cell/day)")                                                                       # Dogra 2023 Table 1 T_BC row (ref 57)
-    delta_p    <- 1.23;     label("Death rate of plasma cells (1/day); VCH -- IC calibration reports 0.0083")                                                                        # Dogra 2023 Table 1 delta_P row VCH column (ref 57 for IC; estimated for VCH); VCH used here
-    p_ab       <- 0.35;     label("Antibody production rate per plasma cell (U/cell/day); VCH -- IC calibration reports 0.167")                                                      # Dogra 2023 Table 1 P_Ab row VCH column (estimated); IC value 0.167 documented but VCH used here
-    cl_ab      <- 0.0027;   label("Antibody first-order clearance rate (1/day); VCH -- IC calibration reports 0.254")                                                                # Dogra 2023 Table 1 Cl_Ab row VCH column (estimated); IC value 0.254 documented but VCH used here
+    delta_p    <- 1.23;     label("Death rate of plasma cells; VCH -- IC calibration reports 0.0083 (1/day)")                                                                        # Dogra 2023 Table 1 delta_P row VCH column (ref 57 for IC; estimated for VCH); VCH used here
+    p_ab       <- 0.35;     label("Antibody production rate per plasma cell; VCH -- IC calibration reports 0.167 (U/cell/day)")                                                      # Dogra 2023 Table 1 P_Ab row VCH column (estimated); IC value 0.167 documented but VCH used here
+    cl_ab      <- 0.0027;   label("Antibody first-order clearance rate; VCH -- IC calibration reports 0.254 (1/day)")                                                                # Dogra 2023 Table 1 Cl_Ab row VCH column (estimated); IC value 0.254 documented but VCH used here
 
     # ---- Immunity mediator (cytokine) parameters -------------------------------
     p_ifn1     <- 4.2;      label("Production rate of type-I interferon per infected or vaccine-affected cell (pg/cell/day)")                                                        # Dogra 2023 Table 1 P_IFN1 row (estimated)
@@ -173,7 +174,7 @@ Dogra_2023_covid19vaccine <- function() {
     # 0.5-0.7 highly immunocompromised. Encoded here as a paper-specific
     # mechanistic parameter with the healthy default; users override at simulation
     # time via rxode2::rxSolve(mod, params = c(f_immune = 0.55), ...).
-    f_immune   <- 1;        label("Immune-status modulation factor (0-1); 1 = healthy adult (VCH default)")                                                                          # Dogra 2023 Table 1 f row VCH (1); VCC 0.5172; VCI 0.5885
+    f_immune   <- 1;        label("Immune-status modulation factor (0-1); 1 = healthy adult; VCH default (fraction)")                                                                          # Dogra 2023 Table 1 f row VCH (1); VCC 0.5172; VCI 0.5885
   })
 
   model({

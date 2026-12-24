@@ -122,7 +122,7 @@ Park_2014_triflusal <- function() {
     # canonical `lka`. Reference body weight 71.65 kg is the cohort
     # median used in the source paper's covariate equations.
     # -----------------------------------------------------------------
-    lka <- log(0.341); label("First-order HTB formation rate from triflusal (kf == ka, 1/h)") # Park 2014 Table 2 theta_3 (k_f = 0.341 1/h, RSE 15.1%)
+    lka <- log(0.341); label("First-order HTB formation rate from triflusal; kf == ka (1/h)") # Park 2014 Table 2 theta_3 (k_f = 0.341 1/h, RSE 15.1%)
     lcl <- log(0.200); label("Apparent oral clearance of HTB at WT = 71.65 kg (L/h)")    # Park 2014 Table 2 theta_1 (CL/F = 0.200 L/h, RSE 2.7%)
     lvc <- log(8.300); label("Apparent oral volume of distribution of HTB at WT = 71.65 kg (L)") # Park 2014 Table 2 theta_2 (V_d/F = 8.300 L, RSE 2.7%)
 
@@ -135,7 +135,7 @@ Park_2014_triflusal <- function() {
     # is not separately estimated -- encode it as fixed(1).
     # -----------------------------------------------------------------
     e_wt_cl <- 0.845;        label("Allometric power exponent of WT on CL/F (unitless)") # Park 2014 Table 2 theta_4 = 0.845 (RSE 17.4%)
-    e_wt_vc <- fixed(1.000); label("Allometric power exponent of WT on V/F (unitless, 1 per V/F = theta_2 * (WT/71.65))") # Park 2014 Table 2 V/F equation (no separate exponent reported)
+    e_wt_vc <- fixed(1.000); label("Allometric power exponent of WT on V/F; 1 per V/F = theta_2 * (WT/71.65) (unitless)") # Park 2014 Table 2 V/F equation (no separate exponent reported)
 
     # -----------------------------------------------------------------
     # Structural PD parameters -- Park 2014 Table 2 (Estimates column).
@@ -204,7 +204,10 @@ Park_2014_triflusal <- function() {
     ec50 <- exp(lec50 + etalec50)
     hill <- exp(lhill)
 
-    prob_ipa <- Cc^hill / (ec50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take Cc slightly
+    # negative, where the non-integer power is NaN.
+    cc_pos <- max(Cc, 0)
+    prob_ipa <- cc_pos^hill / (ec50^hill + cc_pos^hill)
 
     Cc ~ prop(propSd)
   })

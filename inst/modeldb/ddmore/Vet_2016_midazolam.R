@@ -90,8 +90,8 @@ Vet_2016_midazolam <- function() {
     lvp <- log(5.44)          ; label("Peripheral volume of distribution V2 (L)")                       # .lst line 455 TH 4 = 5.44E+00
 
     # Allometric exponents on body weight (estimated, not theory-fixed) for CL and V1.
-    e_wt_cl  <- 1.02          ; label("WT exponent on CL (unitless), reference 5 kg")  # .lst line 455 TH 5 = 1.02E+00
-    e_wt_vc  <- 1.34          ; label("WT exponent on V1 (unitless), reference 5 kg")  # .lst line 455 TH 6 = 1.34E+00
+    e_wt_cl  <- 1.02          ; label("WT exponent on CL; reference 5 kg (unitless)")  # .lst line 455 TH 5 = 1.02E+00
+    e_wt_vc  <- 1.34          ; label("WT exponent on V1; reference 5 kg (unitless)")  # .lst line 455 TH 6 = 1.34E+00
 
     # Per-stratum CL shifts on the log scale relative to the ORG_FAIL_COUNT = 0 reference. Each
     # value is `log(THETA(k) / THETA(1))` for k = 7, 8, 9, 10, with THETA(1) = 1.6 (the
@@ -105,7 +105,7 @@ Vet_2016_midazolam <- function() {
 
     # CRP power effect on CL with reference 32 mg/L. Negative exponent reflects reduced
     # midazolam clearance under elevated systemic inflammation (Vet 2016 paper finding).
-    e_crp_cl <- -0.312        ; label("CRP exponent on CL (unitless), reference 32 mg/L")  # .lst line 455 TH 11 = -3.12E-01
+    e_crp_cl <- -0.312        ; label("CRP exponent on CL; reference 32 mg/L (unitless)")  # .lst line 455 TH 11 = -3.12E-01
 
     # Inter-individual variability (IIV). NONMEM `$OMEGA` diagonals on CL and V1 only;
     # Q and V2 carry no IIV in the .mod. Variances reported on the log-normal internal

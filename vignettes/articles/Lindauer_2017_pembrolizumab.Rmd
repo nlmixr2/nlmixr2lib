@@ -125,8 +125,8 @@ obs <- data.frame(
   time = obs_times,
   amt  = NA_real_,
   evid = 0L,
-  cmt  = "Cc",
-  dvid = NA_integer_
+  cmt  = "central",  # ODE state behind Cc
+  dvid = 1L          # Cc endpoint (first `~` line); needed for a state-named row
 )
 ev <- rbind(doses, obs)
 ev <- ev[order(ev$time, -ev$evid), ]
@@ -219,7 +219,7 @@ sim_dose <- function(mgkg) {
   o <- data.frame(
     id = 1L,
     time = seq(0, 180, length.out = 100),
-    amt = NA_real_, evid = 0L, cmt = "Cc", dvid = NA_integer_
+    amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L
   )
   e <- rbind(d, o)
   e <- e[order(e$time, -e$evid), ]
@@ -275,7 +275,7 @@ sim_scenario <- function(name, l0, sltg) {
   o <- data.frame(
     id = 1L,
     time = seq(0, 180, length.out = 100),
-    amt = NA_real_, evid = 0L, cmt = "Cc", dvid = NA_integer_
+    amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L
   )
   e <- rbind(d, o)
   e <- e[order(e$time, -e$evid), ]

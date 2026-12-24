@@ -108,9 +108,9 @@ VanWart_2004_garenoxacin <- function() {
     # Covariate effects on CL/F (Van Wart 2004 Table 4 + Results 'Final
     # model' equation).
     e_crcl_cl  <-  0.436;  label("Power exponent of (CRCL / 86.9) on CL/F (unitless)")                # Van Wart 2004 Table 4: CRCL-CL power
-    e_ibw_cl   <-  0.764;  label("Additive linear-deviation slope of (IBW - 64.2) on CL/F (mL/min per kg)") # Van Wart 2004 Table 4: IBW-CL slope
+    e_ibw_cl   <-  0.764;  label("Additive linear-deviation slope of (IBW - 64.2) on CL/F (mL/min/kg)") # Van Wart 2004 Table 4: IBW-CL slope
     e_obese_cl <- 10.9;    label("Additive shift in CL/F for obese subjects (WT > 130% IBW) (mL/min)")     # Van Wart 2004 Table 4: additive shift in CL for obesity
-    e_age_cl   <-  0.301;  label("Additive linear-deviation slope of (AGE - 49.5) on CL/F (mL/min per year)") # Van Wart 2004 Table 4: Age-CL slope
+    e_age_cl   <-  0.301;  label("Additive linear-deviation slope of (AGE - 49.5) on CL/F (mL/min/year)") # Van Wart 2004 Table 4: Age-CL slope
     e_pseu_cl  <- -0.144;  label("Proportional shift in CL/F for concomitant pseudoephedrine (unitless)") # Van Wart 2004 Table 4: pseudoephedrine proportional shift
 
     # Covariate effects on V/F (Van Wart 2004 Table 4 + Results equation).

@@ -140,10 +140,10 @@ Reddy_2015_oseltamivir_ferret <- function() {
     # =======================================================================
     lktr <- log(1.27)  ; label("Transit transfer rate constant Kt (1/h)")                                   # Table 6 Kt mean = 1.27 1/h
     lka  <- log(0.463) ; label("Absorption rate constant Ka, second transit compartment to central (1/h)")  # Table 6 Ka mean = 0.463 1/h
-    lq   <- log(0.585) ; label("Apparent distribution clearance CLd/(F*Fm) (L/h per kg)")                   # Table 6 CLd mean = 0.585 L/h
-    lcl  <- log(1.52)  ; label("Apparent elimination clearance CLt/(F*Fm) (L/h per kg)")                    # Table 6 CLt mean = 1.52 L/h
-    lvc  <- log(0.157) ; label("Apparent central volume Vc/(F*Fm) (L per kg)")                              # Table 6 Vc mean = 0.157 L
-    lvp  <- log(5.59)  ; label("Apparent peripheral volume Vp/(F*Fm) (L per kg)")                           # Table 6 Vp mean = 5.59 L
+    lq   <- log(0.585) ; label("Apparent distribution clearance CLd/(F*Fm) (L/h/kg)")                   # Table 6 CLd mean = 0.585 L/h
+    lcl  <- log(1.52)  ; label("Apparent elimination clearance CLt/(F*Fm) (L/h/kg)")                    # Table 6 CLt mean = 1.52 L/h
+    lvc  <- log(0.157) ; label("Apparent central volume Vc/(F*Fm) (L/kg)")                              # Table 6 Vc mean = 0.157 L
+    lvp  <- log(5.59)  ; label("Apparent peripheral volume Vp/(F*Fm) (L/kg)")                           # Table 6 Vp mean = 5.59 L
 
     # =======================================================================
     # Between-animal variability. Reddy 2015 Table 6 reports variances and

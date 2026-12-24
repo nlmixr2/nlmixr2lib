@@ -124,7 +124,7 @@ Ma_2023_difloxacin_crucianCarp <- function() {
     # across the merged parameter rows) and is not used here.
     # =================================================================
     expSd <- 0.16
-    label("Residual SD on the natural-log concentration scale (log-normal; dimensionless)")  # Ma 2023 Table 3, final (covariance) model: stdev0 = 0.16 (RSE 11.06%, 95% CI 0.12-0.19). Basic model was 0.19.
+    label("Residual SD on the natural-log concentration scale; log-normal (unitless)")  # Ma 2023 Table 3, final (covariance) model: stdev0 = 0.16 (RSE 11.06%, 95% CI 0.12-0.19). Basic model was 0.19.
   })
 
   model({

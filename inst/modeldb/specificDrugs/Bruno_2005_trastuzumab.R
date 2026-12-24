@@ -70,8 +70,8 @@ Bruno_2005_trastuzumab <- function() {
     # Cc in mg/L (= ug/mL).
     lcl <- log(0.225);   label("Linear CL for the reference subject (L/day)")               # Bruno 2005 Table 3, CL point estimate
     lvc <- log(2.95);    label("Central volume of distribution V1 for the reference subject (L)") # Bruno 2005 Table 3, V point estimate
-    lq  <- log(0.4838);  label("Intercompartmental clearance Q (L/day) = K12 * V1")           # Bruno 2005 Table 3, K12 = 0.164 /day * V1 = 2.95 L
-    lvp <- log(4.7901);  label("Peripheral volume of distribution Vp (L) = K12 * V1 / K21")   # Bruno 2005 Table 3, K12 * V1 / K21
+    lq  <- log(0.4838);  label("Intercompartmental clearance Q; = K12 * V1 (L/day)")           # Bruno 2005 Table 3, K12 = 0.164 /day * V1 = 2.95 L
+    lvp <- log(4.7901);  label("Peripheral volume of distribution Vp; = K12 * V1 / K21 (L)")   # Bruno 2005 Table 3, K12 * V1 / K21
 
     # Covariate effects (Bruno 2005 Table 3 and the final-model covariate
     # equation in Results). Bruno 2005 implements continuous covariates as
@@ -81,9 +81,9 @@ Bruno_2005_trastuzumab <- function() {
     #   theta_typ = theta_pop * (1 + h_cov * MET)
     # MET = 1 iff number of metastatic sites >= 4, i.e. the MET_GE4 indicator.
     e_met_ge4_cl <- 0.221; label("Multiplicative-additive coefficient of MET_GE4 on linear CL (unitless)") # Bruno 2005 Table 3, MET on CL
-    e_her2_ecd_cl <- 0.041; label("Power exponent of HER2_ECD on linear CL (unitless; reference 8.23 ng/mL, ECD capped at 200 ng/mL)") # Bruno 2005 Table 3, ECD on CL
-    e_wt_vc <- 0.556; label("Power exponent of WT on central volume V (unitless; reference 70 kg)")          # Bruno 2005 Table 3, WT on V
-    e_her2_ecd_vc <- 0.105; label("Power exponent of HER2_ECD on central volume V (unitless; reference 8.23 ng/mL, ECD capped at 200 ng/mL)") # Bruno 2005 Table 3, ECD on V
+    e_her2_ecd_cl <- 0.041; label("Power exponent of HER2_ECD on linear CL; reference 8.23 ng/mL, ECD capped at 200 ng/mL (unitless)") # Bruno 2005 Table 3, ECD on CL
+    e_wt_vc <- 0.556; label("Power exponent of WT on central volume V; reference 70 kg (unitless)")          # Bruno 2005 Table 3, WT on V
+    e_her2_ecd_vc <- 0.105; label("Power exponent of HER2_ECD on central volume V; reference 8.23 ng/mL, ECD capped at 200 ng/mL (unitless)") # Bruno 2005 Table 3, ECD on V
 
     # Inter-individual variability (Bruno 2005 Table 3). Bruno 2005 reports
     # omega as %CV on log-normal parameters; convert via omega^2 = log(CV^2 + 1).

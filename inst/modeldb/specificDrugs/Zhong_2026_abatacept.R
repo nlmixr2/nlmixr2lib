@@ -9,6 +9,7 @@ Zhong_2026_abatacept <- function() {
   )
   vignette <- "Zhong_2026_abatacept"
   units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -110,10 +111,10 @@ Zhong_2026_abatacept <- function() {
     # absorption rate above kel, matching the BMS author-group convention used
     # for both prior abatacept popPK models (Li 2019, Gandhi 2021); see
     # vignette Errata for the rationale.
-    lcl         <- log(0.0230 * 24);    label("Clearance CL (L/day) at reference covariates")                  # Zhong 2026 Table 2: CL_TV = 0.0230 L/h (%RSE 2.32)
-    lvc         <- log(3.19);           label("Central volume VC (L) at reference covariates")                 # Zhong 2026 Table 2: VC_TV = 3.19 L (%RSE 2.48)
+    lcl         <- log(0.0230 * 24);    label("Clearance CL at reference covariates (L/day)")                  # Zhong 2026 Table 2: CL_TV = 0.0230 L/h (%RSE 2.32)
+    lvc         <- log(3.19);           label("Central volume VC at reference covariates (L)")                 # Zhong 2026 Table 2: VC_TV = 3.19 L (%RSE 2.48)
     lq          <- log(0.0303 * 24);    label("Inter-compartmental clearance Q (L/day)")                       # Zhong 2026 Table 2: Q_TV = 0.0303 L/h (%RSE 5.23); IIV not estimated (NE)
-    lvp         <- log(5.07);           label("Peripheral volume VP (L) at reference covariates")              # Zhong 2026 Table 2: VP_TV = 5.07 L (%RSE 3.11)
+    lvp         <- log(5.07);           label("Peripheral volume VP at reference covariates (L)")              # Zhong 2026 Table 2: VP_TV = 5.07 L (%RSE 3.11)
     lka         <- log(0.00705 * 24);   label("Typical relative absorption rate KA_TV (1/day)")                 # Zhong 2026 Table 2: KA_TV = 0.00705 1/h (%RSE 19.2)
     logitfdepot <- 1.21;                label("Logit-scale typical SC bioavailability F_TV,ref (unitless)")     # Zhong 2026 Table 2: F_TV = 1.21 FIXED (normal-scale F = 0.77); transferred from previous internal JIA PPK model (matches Gandhi 2021)
 
@@ -126,16 +127,16 @@ Zhong_2026_abatacept <- function() {
     e_wt_cl    <-  0.876;  label("Power exponent of (WT/67.9 kg) on CL (unitless)")                              # Zhong 2026 Table 2: 'Power of weight on CL' = 0.876 (%RSE 3.08)
     e_ast_cl   <- -0.115;  label("Power exponent of (AST/20 U/L) on CL (unitless)")                              # Zhong 2026 Table 2: 'Power of AST effect' = -0.115 (%RSE 24.2)
     e_crcl_cl  <-  0.279;  label("Power exponent of (CRCL/103 mL/min/1.73 m^2) on CL (unitless)")                 # Zhong 2026 Table 2: 'Power of cGFR effect' = 0.279 (%RSE 9.12)
-    e_sexf_cl  <- -0.0572; label("Exponential coefficient on CL for female sex (SEXF=1; unitless)")               # Zhong 2026 Table 2: 'Exponent of sex effect in female' on CL = -0.0572 (%RSE 41.2)
+    e_sexf_cl  <- -0.0572; label("Exponential coefficient on CL for female sex; SEXF=1 (unitless)")               # Zhong 2026 Table 2: 'Exponent of sex effect in female' on CL = -0.0572 (%RSE 41.2)
     e_co7_cl   <- -0.326;  label("Exponential coefficient on CL for HSCT_URD_7OF8 cohort (unitless)")             # Zhong 2026 Table 2: 'Exponent of GVHD cohort 7/8 effect' on CL = -0.326 (%RSE 16.8)
     e_co8_cl   <- -0.0934; label("Exponential coefficient on CL for HSCT_URD_8OF8 cohort (unitless)")             # Zhong 2026 Table 2: 'Exponent of GVHD cohort 8/8 effect' on CL = -0.0934 (%RSE 36.8)
     e_wt_vc    <-  0.712;  label("Power exponent of (WT/67.9 kg) on VC (unitless)")                              # Zhong 2026 Table 2: 'Power of weight on VC' = 0.712 (%RSE 4.30)
-    e_sexf_vc  <- -0.0967; label("Exponential coefficient on VC for female sex (SEXF=1; unitless)")               # Zhong 2026 Table 2: 'Exponent of sex effect in female' on VC = -0.0967 (%RSE 28.6)
+    e_sexf_vc  <- -0.0967; label("Exponential coefficient on VC for female sex; SEXF=1 (unitless)")               # Zhong 2026 Table 2: 'Exponent of sex effect in female' on VC = -0.0967 (%RSE 28.6)
     e_co8_vc   <-  0.257;  label("Exponential coefficient on VC for HSCT_URD_8OF8 cohort (unitless)")             # Zhong 2026 Table 2: 'Exponent of GVHD cohort 8/8 effect' on VC = +0.257 (%RSE 14.5; paper labels this 'cohort 8' but Supplementary Table S2 confirms 8/8)
     e_wt_vp    <-  0.839;  label("Power exponent of (WT/67.9 kg) on VP (unitless)")                              # Zhong 2026 Table 2: 'Power of weight on VP' = 0.839 (%RSE 5.24)
     e_wt_f     <- -0.506;  label("Slope of log(WT/67.9 kg) on logit-F (unitless)")                                # Zhong 2026 Table 2: 'Power of weight on F1' = -0.506 FIXED; transferred from internal JIA PPK model (matches Gandhi 2021 'Power of body weight on bioavailability' = -0.506)
     e_age_f    <-  0.487;  label("Slope of log(AGE/49 yr) on logit-F (unitless)")                                 # Zhong 2026 Table 2: 'Power of age on F1' = 0.487 FIXED; transferred from internal JIA PPK model (matches Gandhi 2021 'Power of age on bioavailability' = 0.487)
-    e_jia_f    <-  3.08;   label("Additive coefficient on logit-F for pJIA (DIS_PJIA=1; unitless)")               # Zhong 2026 Table 2: 'Exponent of JIA on F1' = 3.08 FIXED; transferred from internal JIA PPK model (matches Gandhi 2021 'Exponent of JIA on bioavailability' = 3.08)
+    e_jia_f    <-  3.08;   label("Additive coefficient on logit-F for pJIA; DIS_PJIA=1 (unitless)")               # Zhong 2026 Table 2: 'Exponent of JIA on F1' = 3.08 FIXED; transferred from internal JIA PPK model (matches Gandhi 2021 'Exponent of JIA on bioavailability' = 3.08)
 
     # Inter-individual variability - Zhong 2026 Supplementary Table S2
     # 'Final Model With Study IM101301' column reports IIV variances
@@ -154,7 +155,7 @@ Zhong_2026_abatacept <- function() {
     # additive VARIANCE 5.26E-04 (mg^2/L^2). Convert to SDs for nlmixr2's
     # add() / prop() conventions.
     propSd <- sqrt(0.0724); label("Proportional residual error (fraction)")                # Zhong 2026 Table 2: SIGMA_PROP variance = 0.0724 (%RSE 4.77); SD = 0.269
-    addSd  <- sqrt(5.26e-04); label("Additive residual error (mg/L = ug/mL)")               # Zhong 2026 Table 2: SIGMA_ADD variance = 5.26E-04 (%RSE 66.9); SD = 0.0229 mg/L
+    addSd  <- sqrt(5.26e-04); label("Additive residual error (mg/L)")               # Zhong 2026 Table 2: SIGMA_ADD variance = 5.26E-04 (%RSE 66.9); SD = 0.0229 mg/L
   })
 
   model({

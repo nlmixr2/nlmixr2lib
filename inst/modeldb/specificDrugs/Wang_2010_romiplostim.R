@@ -3,6 +3,7 @@ Wang_2010_romiplostim <- function() {
   reference <- "Wang YC, Krzyzanski W, Doshi S, Xiao JJ, Perez-Ruixo JJ, Chow AT. Pharmacodynamics-Mediated Drug Disposition (PDMDD) and Precursor Pool Lifespan Model for Single Dose of Romiplostim in Healthy Subjects. AAPS J. 2010 Dec;12(4):729-740. doi:10.1208/s12248-010-9234-9 (PMID 20963535)."
   vignette <- "Wang_2010_romiplostim"
   units <- list(time = "h", dosing = "ug", concentration = "ng/mL", platelet = "10^9/L")
+  dosing <- c("depot", "central")
 
   paper_specific_compartments <- c(
     "plt1",
@@ -95,7 +96,7 @@ Wang_2010_romiplostim <- function() {
     # dimensional analysis).
     # ---------------------------------------------------------------------
     lkint  <- log(0.173);   label("Drug-receptor complex internalisation rate kint (1/h)")                 # Wang 2010 Table I: kint = 0.173 1/h (RSE 29%)
-    lxi    <- log(0.0215);  label("c-Mpl receptor density per platelet, romiplostim weight equivalents (fg/platelet)") # Wang 2010 Table I: xi = 0.0215 fg/platelet (RSE 31%)
+    lxi    <- log(0.0215);  label("c-Mpl receptor density per platelet, romiplostim weight equivalents (fg/cell)") # Wang 2010 Table I: xi = 0.0215 fg/platelet (RSE 31%)
     lkd    <- log(0.131);   label("Equilibrium dissociation constant KD for romiplostim-c-Mpl binding (ng/mL)") # Wang 2010 Table I: KD = 0.131 ng/mL (RSE 129%)
 
     # ---------------------------------------------------------------------
@@ -121,15 +122,15 @@ Wang_2010_romiplostim <- function() {
     # Users simulating against a specific cohort should override lrbase to
     # that cohort's reported predose mean.
     # ---------------------------------------------------------------------
-    lrbase <- log(250);     label("Baseline platelet count PLT0 (10^9 cells/L), drug-free steady state")   # Wang 2010 Discussion / Statistical Model; default mid-range healthy
+    lrbase <- log(250);     label("Baseline platelet count PLT0; drug-free steady state (10^9 cells/L)")   # Wang 2010 Discussion / Statistical Model; default mid-range healthy
 
     # ---------------------------------------------------------------------
     # Residual error - Wang 2010 Table I reports sigma^2 (variance) for a
     # proportional error model (Eq 18: Y_obs = Y_pred * (1 + eps)).
     # propSd = sqrt(sigma^2) is what nlmixr2 expects for prop() error.
     # ---------------------------------------------------------------------
-    propSd     <- 0.3975;   label("Proportional residual error on Cc (fraction); sqrt(sigma^2_PK = 0.158)") # Wang 2010 Table I: sigma^2-PK = 0.158 (RSE 60%) -> sqrt = 0.3975
-    propSd_PLT <- 0.0923;   label("Proportional residual error on PLT (fraction); sqrt(sigma^2_PD = 0.00851)") # Wang 2010 Table I: sigma^2-PD = 0.00851 (RSE 24%) -> sqrt = 0.0923
+    propSd     <- 0.3975;   label("Proportional residual error on Cc; sqrt(sigma^2_PK = 0.158) (fraction)") # Wang 2010 Table I: sigma^2-PK = 0.158 (RSE 60%) -> sqrt = 0.3975
+    propSd_PLT <- 0.0923;   label("Proportional residual error on PLT; sqrt(sigma^2_PD = 0.00851) (fraction)") # Wang 2010 Table I: sigma^2-PD = 0.00851 (RSE 24%) -> sqrt = 0.0923
   })
 
   model({

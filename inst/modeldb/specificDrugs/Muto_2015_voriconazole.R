@@ -3,6 +3,7 @@ Muto_2015_voriconazole <- function() {
   reference <- "Muto C, Shoji S, Tomono Y, Liu P. Population pharmacokinetic analysis of voriconazole from a pharmacokinetic study with immunocompromised Japanese pediatric subjects. Antimicrob Agents Chemother. 2015;59(6):3216-3223. doi:10.1128/AAC.04993-14"
   vignette <- "Muto_2015_voriconazole"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -66,16 +67,16 @@ Muto_2015_voriconazole <- function() {
 
     # Saturable elimination (time-dependent Vmax auto-inhibition).
     lkm           <- log(0.922); label("Michaelis-Menten constant Km (ug/mL)")                                                 # Table 3 Km estimate 0.922 (RSE 30%)
-    lvmax         <- log(118);   label("Maximum elimination rate Vmax at 1 h after first dose, Vmax,1 (mg/h per 70 kg)")       # Table 3 Vmax,1 estimate 118 (RSE 14%)
+    lvmax         <- log(118);   label("Maximum elimination rate Vmax at 1 h after first dose, Vmax,1; for a 70 kg reference (mg/h)")       # Table 3 Vmax,1 estimate 118 (RSE 14%)
     logitvmaxinh  <- 2.61;       label("Logit of maximum fractional Vmax inhibition Vmax_inh for CYP2C19 UM/EM (unitless)")    # Table 3 Vmax_inh logit estimate 2.61 (RSE 19%); expit(2.61) = 0.932
     lt50          <- log(2.45);  label("Half-time of the time-dependent Vmax decay T50 (h)")                                   # Table 3 T50 estimate 2.45 (RSE 6.3%)
-    lvmaxscale    <- log(1.25);  label("Scaling factor for the shared Km/Vmax,1 random effect on Vmax,1 (scale; unitless)") # Table 3 theta_Vmax,scale estimate 1.25 (RSE 12%)
+    lvmaxscale    <- log(1.25);  label("Scaling factor for the shared Km/Vmax,1 random effect on Vmax,1; scale (unitless)") # Table 3 theta_Vmax,scale estimate 1.25 (RSE 12%)
 
     # Linear disposition.
-    lcl <- log(6.02); label("Linear clearance CL (L/h per 70 kg)")                # Table 3 CL estimate 6.02 (RSE 11%)
-    lvc <- log(75.0); label("Central volume of distribution V2 (L per 70 kg)")    # Table 3 V2 estimate 75.0 (RSE 3.2%)
-    lvp <- log(101);  label("Peripheral volume of distribution V3 (L per 70 kg)") # Table 3 V3 estimate 101 (RSE 6.1%)
-    lq  <- log(24.6); label("Inter-compartmental clearance Q (L/h per 70 kg)")    # Table 3 Q estimate 24.6 (RSE 4.4%)
+    lcl <- log(6.02); label("Linear clearance CL; for a 70 kg reference (L/h)")                # Table 3 CL estimate 6.02 (RSE 11%)
+    lvc <- log(75.0); label("Central volume of distribution V2; for a 70 kg reference (L)")    # Table 3 V2 estimate 75.0 (RSE 3.2%)
+    lvp <- log(101);  label("Peripheral volume of distribution V3; for a 70 kg reference (L)") # Table 3 V3 estimate 101 (RSE 6.1%)
+    lq  <- log(24.6); label("Inter-compartmental clearance Q; for a 70 kg reference (L/h)")    # Table 3 Q estimate 24.6 (RSE 4.4%)
 
     # Absorption.
     lka         <- log(1.38);  label("First-order absorption rate constant ka (1/h)")              # Table 3 ka estimate 1.38 (RSE 14%)
@@ -121,7 +122,7 @@ Muto_2015_voriconazole <- function() {
     # (analogous to the proportional-error model on the untransformed
     # concentrations).'). expSd is the canonical SD name for the
     # ~ lnorm(...) log-normal residual.
-    expSd <- 0.239; label("Log-scale residual SD (additive on log-transformed concentrations)") # Table 3 residual error 0.239 (RSE 5.8%)
+    expSd <- 0.239; label("Log-scale residual SD; additive on log-transformed concentrations (unitless)") # Table 3 residual error 0.239 (RSE 5.8%)
   })
 
   model({

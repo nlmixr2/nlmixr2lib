@@ -78,7 +78,7 @@ Zhi_2018_cefathiamidine <- function() {
     # error Y = IPRED * exp(eps), eps ~ N(0, sigma^2) maps to lnorm(expSd)
     # in nlmixr2. Reported as 35.78% -> expSd = 0.3578 (SD on the log
     # scale).
-    expSd <- 0.3578; label("Lognormal residual error (SD on the log scale)")  # Zhi 2018 Table 2 (err(1), 35.78%)
+    expSd <- 0.3578; label("Lognormal residual error (unitless)")  # Zhi 2018 Table 2 (err(1), 35.78%)
   })
   model({
     # Individual PK parameters: allometric scaling on body weight with

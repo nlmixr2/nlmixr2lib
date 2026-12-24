@@ -48,14 +48,15 @@ Xu_2023_busulfan <- function() {
     ),
     ALP = list(
       description = "Serum alkaline phosphatase activity at baseline (liver-function marker).",
-      units = "U/L (the paper prints IU/L; the two are used interchangeably)",
+      units = "U/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Power-scaled on Vd only, referenced to the population median 74 IU/L",
         "(Xu 2023 Table 1; range 36-253 IU/L). The estimated exponent is negative (-0.20), i.e.",
         "lower ALP gives a larger apparent volume; the authors attribute this to reduced albumin",
-        "synthesis raising the free busulfan fraction (Xu 2023 Discussion)."
+        "synthesis raising the free busulfan fraction (Xu 2023 Discussion).",
+        "Units: the paper prints IU/L; the two are used interchangeably."
       ),
       source_name = "ALP"
     )
@@ -86,7 +87,7 @@ Xu_2023_busulfan <- function() {
 
   ini({
     # Structural parameters - typical values at BSA = 1.69 m^2 and ALP = 74 IU/L
-    lcl <- log(8.24); label("Clearance (L/hr)")                            # Table 3 final model: theta_CL = 8.24 L/h (RSE 3%; bootstrap 7.75-8.77)
+    lcl <- log(8.24); label("Clearance (L/h)")                            # Table 3 final model: theta_CL = 8.24 L/h (RSE 3%; bootstrap 7.75-8.77)
     lvc <- log(29.70); label("Central volume of distribution (L)")         # Table 3 final model: theta_Vd = 29.70 L (RSE 2%; bootstrap 28.32-31.14)
 
     # Saliva:plasma equilibrium concentration scale factor. The authors' final

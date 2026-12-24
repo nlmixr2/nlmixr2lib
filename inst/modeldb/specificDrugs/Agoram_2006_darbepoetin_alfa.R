@@ -19,6 +19,7 @@ Agoram_2006_darbepoetin_alfa <- function() {
   )
   vignette <- "Agoram_2006_darbepoetin_alfa"
   units <- list(time = "h", dosing = "ug", concentration = "ng/mL")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -129,7 +130,7 @@ Agoram_2006_darbepoetin_alfa <- function() {
     # was fixed at 0 in the final model (Table 3 footnote: 'Interindividual
     # random variance was fixed at 0 in the PK model').
     f0depot <- 0.448;    label("Intercept of SC bioavailability vs. dose (fraction)")               # Agoram 2006 Table 3: F0 = 0.448 (%SEP 10.2; IIV fixed at 0)
-    p1depot <- 0.000586; label("Linear slope of SC bioavailability vs. SC dose amount (per ug)")        # Agoram 2006 Table 3: p1 = 5.86e-4 per ug (%SEP 37.2; IIV fixed at 0)
+    p1depot <- 0.000586; label("Linear slope of SC bioavailability vs. SC dose amount (1/ug)")        # Agoram 2006 Table 3: p1 = 5.86e-4 per ug (%SEP 37.2; IIV fixed at 0)
 
     # Covariate effects (normalized power model; Agoram 2006 Results equations
     # 8-10 with reference values WT 70 kg, AGE 47 years).
@@ -150,7 +151,7 @@ Agoram_2006_darbepoetin_alfa <- function() {
     # Residual error - exponential (NONMEM Y = F * exp(eps), eps ~ N(0,
     # sigma^2)); encoded here as Cc ~ lnorm(expSd) with SD on the log scale.
     # sigma^2 = 0.324 -> SD = sqrt(0.324) = 0.5692.
-    expSd <- sqrt(0.324); label("Log-scale residual SD (~CV 56.9%)")                                   # Agoram 2006 Table 3: sigma1^2 = 0.324 (CV ~56.9%)
+    expSd <- sqrt(0.324); label("Log-scale residual SD; ~CV 56.9% (unitless)")                                   # Agoram 2006 Table 3: sigma1^2 = 0.324 (CV ~56.9%)
   })
 
   model({

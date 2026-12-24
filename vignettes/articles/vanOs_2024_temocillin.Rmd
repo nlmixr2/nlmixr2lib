@@ -168,12 +168,18 @@ doseRecords <- function(regimen, hours = 72) {
 }
 
 # CFUtotal and CFUres are DECLARED endpoints of these models (they appear in
-# predDf), so observation rows must carry cmt = "CFUtotal" -- pointing them at
-# an ODE state such as "central" is what fails here. See Assumptions.
+# predDf). Observation rows sit on the ODE state CFUtotal is computed from
+# (bact_susceptible) and carry dvid = 1 to select CFUtotal; without the dvid
+# rxode2 rejects a state cmt on a multi-endpoint model. See Assumptions.
+cfuObs <- function(times) {
+  d <- as.data.frame(rxode2::et(times, cmt = "bact_susceptible"))
+  d$dvid <- 1L
+  d
+}
 makeCohort <- function(regimen, obsTimes, n, idOffset = 0L, hours = 72) {
   one <- dplyr::bind_rows(
     doseRecords(regimen, hours = hours),
-    as.data.frame(rxode2::et(obsTimes, cmt = "CFUtotal"))
+    cfuObs(obsTimes)
   )
   dplyr::bind_rows(lapply(seq_len(n), function(i) {
     dplyr::mutate(one, id = idOffset + i, regimen = regimen)
@@ -225,7 +231,7 @@ Figure 3.
 ```{r figure-s4}
 tcTimes <- seq(0, 72, by = 0.5)
 tcEvents <- dplyr::bind_rows(lapply(regimens, function(rg) {
-  dplyr::bind_rows(doseRecords(rg), as.data.frame(rxode2::et(tcTimes, cmt = "CFUtotal"))) |>
+  dplyr::bind_rows(doseRecords(rg), cfuObs(tcTimes)) |>
     dplyr::mutate(id = 1L, regimen = rg)
 }))
 
@@ -345,11 +351,11 @@ ATCC 25922. Three of its numbers can be checked directly.
 
 ```{r structural-checks}
 mz <- rxode2::zeroRe(readModelDb(strainModels[["ATCC 25922"]]))
-t0 <- rxode2::rxSolve(mz, as.data.frame(rxode2::et(0, cmt = "CFUtotal")),
+t0 <- rxode2::rxSolve(mz, cfuObs(0),
                       omega = NA, useLinCmt = FALSE, returnType = "data.frame")
 
 # No-drug growth control: the total population must plateau at Bmax.
-gc <- rxode2::rxSolve(mz, as.data.frame(rxode2::et(seq(0, 72, by = 1), cmt = "CFUtotal")),
+gc <- rxode2::rxSolve(mz, cfuObs(seq(0, 72, by = 1)),
                       omega = NA, useLinCmt = FALSE, returnType = "data.frame")
 
 checks <- tibble::tibble(
@@ -593,12 +599,11 @@ pta |>
   regimen descriptions. The resulting steady-state concentrations agree with
   the analytic `Rate / CL` to three significant figures.
 
-- **Observation rows use `cmt = "CFUtotal"`.** `CFUtotal` and `CFUres` are
-  declared endpoints of these models (they appear in `predDf`), not bare
-  algebraic observables, so observation records must name the endpoint.
-  Pointing them at an ODE state such as `central` fails with a
-  `'dvid'->'cmt'` error. A static lint that flags `cmt =` on an observable
-  reports a false positive here; check `predDf` before acting on it.
+- **Observation rows use `cmt = "bact_susceptible"` with `dvid = 1`.**
+  `CFUtotal` and `CFUres` are declared endpoints of these models (they appear
+  in `predDf`). Observation records sit on the ODE state `CFUtotal` is computed
+  from and select the endpoint with `dvid`; an ODE-state `cmt` without a `dvid`
+  fails with a `'dvid'->'cmt'` error.
 
 - **Cohort size and three borderline cells.** The paper simulated 1000 patients
   per regimen; this vignette uses 100 per arm for the 4 x 6 grid to stay inside

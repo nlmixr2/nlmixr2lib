@@ -225,7 +225,7 @@ Prohn_2021_letermovir_healthy <- function() {
     lkout <- log(0.00783)
     label("Turnover rate constant of the enzyme induction pool (1/h)")  # Table 2 'Turnover rate induction,/h' Kout 0.00783 (RSE not applicable, bootstrap CI 0.00580-0.00966)
     imag <- 0.0829
-    label("Slope of the concentration-driven induction effect (per ug/mL)")  # Table 2 'Slope of induction effect' IMAG 0.0829 (RSE not calculated, bootstrap CI 0.0672-0.102)
+    label("Slope of the concentration-driven induction effect (1/(ug/mL))")  # Table 2 'Slope of induction effect' IMAG 0.0829 (RSE not calculated, bootstrap CI 0.0672-0.102)
 
     # ------------------------------------------------------------------
     # Covariate effects

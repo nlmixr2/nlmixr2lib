@@ -172,7 +172,7 @@ Balice_2022_daptomycin <- function() {
     # IPRED < 80 mg/L and SD = theta7 x IPRED at or above 80 mg/L.
     addSd <- 3.805; label("Additive residual SD component, IPRED < 80 mg/L (mg/L)") # Table 3 theta3 = 3.805 mg/L (RSE 42%)
     propSd <- 0.296; label("Proportional residual SD component, IPRED < 80 mg/L (fraction)") # Table 3 theta4 = 0.296 (RSE 14%)
-    propSdHigh <- -0.546; label("Proportional residual SD, IPRED >= 80 mg/L (fraction; sign immaterial)") # Table 3 theta7 'Error Slope for Higher iPRED' = -0.546 (RSE 49%)
+    propSdHigh <- -0.546; label("Proportional residual SD, IPRED >= 80 mg/L; sign immaterial (fraction)") # Table 3 theta7 'Error Slope for Higher iPRED' = -0.546 (RSE 49%)
   })
   model({
     crcl_ref <- 63.35 # mL/min, Eq 1 centring value

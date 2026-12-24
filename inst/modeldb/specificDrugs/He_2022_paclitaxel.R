@@ -3,6 +3,7 @@ He_2022_paclitaxel <- function() {
   reference <- "He J, Jackson CGCA, Deva S, Hung T, Clarke K, Segelov E, Chao TY, Dai MS, Yeh HT, Ma WW, Kramer D, Chan WK, Kwan R, Cutler D, Zhi J. Population pharmacokinetics for oral paclitaxel in patients with advanced/metastatic solid tumors. CPT Pharmacometrics Syst Pharmacol. 2022;11(7):867-879. doi:10.1002/psp4.12799"
   vignette <- "He_2022_paclitaxel"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -112,7 +113,7 @@ He_2022_paclitaxel <- function() {
     # Residual error -- NONMEM Y = LOG(F) + ERR(1) (Table S6 $ERROR), i.e. a
     # log-normal residual. Table 2 'Log additive' = 0.208 is the SIGMA
     # variance, so the log-scale SD is sqrt(0.208).
-    expSd <- 0.4561; label("Log-additive residual error SD (log scale)") # Table 2 'Log additive' = 0.208 (variance) -> sqrt(0.208)
+    expSd <- 0.4561; label("Log-additive residual error SD; log scale (unitless)") # Table 2 'Log additive' = 0.208 (variance) -> sqrt(0.208)
   })
 
   model({

@@ -89,17 +89,17 @@ Smith_2022_pah_competitive_metabolism <- function() {
     # high-capacity/low-affinity arm that did not saturate over the tested
     # concentrations.
     vmax_bap <- fixed(0.0063)
-    label("BaP Vmax1, high-affinity saturable enzyme (nmol/min/mg microsomal protein)") # Table 3, BaP Vmax1 0.0063 (95% CI 0.0044-0.0083)
+    label("BaP Vmax1, high-affinity saturable enzyme; per mg microsomal protein (nmol/min/mg)") # Table 3, BaP Vmax1 0.0063 (95% CI 0.0044-0.0083)
     km_bap <- fixed(0.088)
     label("BaP Km1, high-affinity saturable enzyme (uM)") # Table 3, BaP Km1 0.088 (0.044-0.15)
     clint2_bap <- fixed(0.0012)
-    label("BaP Clint2, non-saturable linear intrinsic clearance (mL/min/mg microsomal protein)") # Table 3, BaP Clint2 0.0012 (1.7e-7 to 0.0028)
+    label("BaP Clint2, non-saturable linear intrinsic clearance; per mg microsomal protein (mL/min/mg)") # Table 3, BaP Clint2 0.0012 (1.7e-7 to 0.0028)
     vmax_dbc <- fixed(0.00090)
-    label("DBC Vmax1, high-affinity saturable enzyme (nmol/min/mg microsomal protein)") # Table 3, DBC Vmax1 0.00090 (0.00044-0.0023)
+    label("DBC Vmax1, high-affinity saturable enzyme; per mg microsomal protein (nmol/min/mg)") # Table 3, DBC Vmax1 0.00090 (0.00044-0.0023)
     km_dbc <- fixed(0.060)
     label("DBC Km1, high-affinity saturable enzyme (uM)") # Table 3, DBC Km1 0.060 (0.014-0.22)
     clint2_dbc <- fixed(0.0017)
-    label("DBC Clint2, non-saturable linear intrinsic clearance (mL/min/mg microsomal protein)") # Table 3, DBC Clint2 0.0017 (6.5e-7 to 0.0028)
+    label("DBC Clint2, non-saturable linear intrinsic clearance; per mg microsomal protein (mL/min/mg)") # Table 3, DBC Clint2 0.0017 (6.5e-7 to 0.0028)
 
     # ---- Competitive-inhibition constants, Ki (Table 4) -------------------
     # Ki modifies the Michaelis-Menten constant Km1 of the saturable arm

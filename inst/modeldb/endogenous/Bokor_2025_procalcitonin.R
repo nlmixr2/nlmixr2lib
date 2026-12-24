@@ -27,6 +27,7 @@ Bokor_2025_procalcitonin <- function() {
     dosing = "unit (nominal birth-event bolus of 1 into the birth-stimulus compartment at the time of birth)",
     concentration = "ug/L"
   )
+  dosing <- "birth"
 
   covariateData <- list(
     WT = list(
@@ -110,7 +111,7 @@ Bokor_2025_procalcitonin <- function() {
     # Typical values: Scenario 3 averages over 100 imputed datasets
     # (Table 2 column '3'; Supplementary Table 5 'Average'). Time in hours.
     lkin <- log(0.00466)
-    label("PCT production rate RateInPCT (ug/h; not weight scaled)") # Table 2 Scenario 3 RateInPCT = 0.00466 ug/h (RSE 3.86%)
+    label("PCT production rate RateInPCT; not weight scaled (ug/h)") # Table 2 Scenario 3 RateInPCT = 0.00466 ug/h (RSE 3.86%)
     lcl <- log(0.493)
     label("PCT clearance CLPCT at 70 kg, fully mature (L/h)") # Table 2 Scenario 3 CLPCT = 0.493 L/h/70kg (RSE 3.66%)
     lvc <- fixed(log(15))
@@ -120,7 +121,7 @@ Bokor_2025_procalcitonin <- function() {
     e_wt_vc <- fixed(1)
     label("Allometric exponent of weight on VPCT (unitless)") # Methods 'Modelling methods': fixed exponent 1; control stream VC=THETA(3)*FSZ
     ltm50_cl <- log(24.7)
-    label("Postmenstrual age at 50% maturation of CLPCT, TM50PCT (weeks)") # Table 2 Scenario 3 TM50PCT = 24.7 weeks (RSE 3.04%)
+    label("Postmenstrual age at 50% maturation of CLPCT, TM50PCT (week)") # Table 2 Scenario 3 TM50PCT = 24.7 weeks (RSE 3.04%)
     lhill_cl <- log(7.82)
     label("Hill exponent of the CLPCT maturation function, HillPCT (unitless)") # Table 2 Scenario 3 HillPCT = 7.82 (RSE 4.88%)
     lthalf_birth <- log(5.67)
@@ -128,7 +129,7 @@ Bokor_2025_procalcitonin <- function() {
     ltlag <- log(12.0)
     label("Lag time between birth and the onset of the birth stimulus, TLAG (h)") # Table 2 Scenario 3 TLAG = 12.0 h (RSE 9.60%)
     lslope_birth <- log(75.4)
-    label("Slope of PCT production on birth-stimulus amount, SLOPEB (1/unit)") # Table 2 Scenario 3 SLOPEB = 75.4 (RSE 6.68%)
+    label("Slope of PCT production on birth-stimulus amount, SLOPEB; 1/unit (not stated)") # Table 2 Scenario 3 SLOPEB = 75.4 (RSE 6.68%)
 
     # Between-subject variability: $OMEGA BLOCK(5) of the Supplementary Text 1
     # control stream (Scenario 0 final estimates), order RATEIN, CL, SLOPEB,

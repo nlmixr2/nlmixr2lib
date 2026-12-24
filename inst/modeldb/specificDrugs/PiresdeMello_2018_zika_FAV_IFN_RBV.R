@@ -256,7 +256,7 @@ PiresdeMello_2018_zika_FAV_IFN_RBV <- function() {
     # and residual-error model section: additive error on log10 PFU/mL).
     # ---------------------------------------------------------------------
     addSd         <- fixed(0.333)
-    label("addSd -- additive residual SD on log10 PFU/mL scale (Beal M3 method for BLQ)")
+    label("addSd -- additive residual SD on log10 PFU/mL scale; Beal M3 method for BLQ (unitless)")
     # Table 1 residual-error row: SDin = 0.333 (RSE 4.67 percent).
   })
 

@@ -161,8 +161,9 @@ cohorts |>
 Each subject receives the study dose: 1027.5 mg as a 3 min IV infusion. The
 observation grid reproduces the paper's sampling schedule exactly, with plasma
 times expressed relative to the **end** of infusion as the paper states them.
-Plasma observations are placed on `cmt = "Cc"` and urine observations on
-`cmt = "urinePct"`, because this model declares two residual endpoints.
+This model declares two residual endpoints, so plasma observations sit on the
+`central` ODE state with `dvid = 1` (`Cc`) and urine observations on the `urine`
+state with `dvid = 2` (`urinePct`).
 
 ```{r events}
 dose_amt_mg <- 1027.5
@@ -186,11 +187,11 @@ dose_rows <- cohorts |>
 
 obs_rows <- cohorts |>
   tidyr::crossing(time = plasma_times) |>
-  dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "Cc", rate = 0)
+  dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central", dvid = 1L, rate = 0)
 
 urine_rows <- cohorts |>
   tidyr::crossing(time = urine_times) |>
-  dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "urinePct", rate = 0)
+  dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "urine", dvid = 2L, rate = 0)
 
 events <- dplyr::bind_rows(dose_rows, obs_rows, urine_rows) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
@@ -250,10 +251,10 @@ typ_events <- dplyr::bind_rows(
     ),
   typ_cov |>
     tidyr::crossing(time = typ_times) |>
-    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "Cc", rate = 0),
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central", dvid = 1L, rate = 0),
   typ_cov |>
     tidyr::crossing(time = typ_times) |>
-    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "urinePct", rate = 0)
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "urine", dvid = 2L, rate = 0)
 ) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 
@@ -367,7 +368,7 @@ eq_events <- dplyr::bind_rows(
     ),
   eq_cov |>
     tidyr::crossing(time = typ_times) |>
-    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "Cc", rate = 0)
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central", dvid = 1L, rate = 0)
 ) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 

@@ -107,7 +107,8 @@ make_arm <- function(n, form_suspension, id_offset = 0L) {
     dplyr::mutate(
       evid = 0L,
       amt  = 0,
-      cmt  = "Cc",
+      cmt  = "central",
+      dvid = 1L,  # dvid 1 = Cc
       FORM_SUSPENSION = form_suspension
     )
   dplyr::bind_rows(dose_rows, sample_rows) |>

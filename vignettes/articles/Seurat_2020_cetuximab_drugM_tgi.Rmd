@@ -1,0 +1,340 @@
+---
+title: "Cetuximab + hypothetical drug M tumor growth inhibition (Seurat 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cetuximab + hypothetical drug M tumor growth inhibition (Seurat 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Seurat_2020_cetuximab_drugM_tgi"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Seurat_2020_cetuximab_drugM_tgi"))$description`
+* Article: <https://doi.org/10.1002/psp4.12564> (open access, PMC7762808)
+
+Seurat 2020 is a clinical-trial-simulation study. Its subject is the choice
+between one-arm, two-arm and four-arm phase I designs for an oncology
+combination, judged on early tumor shrinkage at week 8 (ETS8). The packaged
+model is the data-generating exposure-tumor growth inhibition (TGI) model
+the authors used to simulate every trial: cetuximab plus a hypothetical new
+drug "M" in refractory metastatic colorectal cancer. Drug M is not a real
+molecule; its clearance, potency and interaction with cetuximab were chosen
+by the authors. The cetuximab and tumor-growth values were taken from an
+earlier cetuximab tumor-size analysis (Girard et al., European Cancer
+Congress 2013).
+
+# Population
+
+There are no real patients. Each simulated trial enrolled 60 virtual adults
+with refractory metastatic colorectal cancer and a baseline tumor size above
+20 mm, allocated to one arm (M + C500, n = 60), two arms (C500 and M + C500,
+30 each) or four arms (C500, M + C200, M + C400, M + C500, 15 each). Cetuximab
+was given at 500, 400 or 200 mg/m^2 every 2 weeks (C500, C400, C200) and drug
+M at a fixed "standard dose". Body surface area (BSA) was log-normal with a
+median of 1.75 m^2 and 10% interindividual variability. Tumor size was
+simulated at baseline and weeks 2, 4, 6 and 8; 500 trials were simulated per
+design and scenario (Methods, "Simulation settings").
+
+The same information is available programmatically via
+`readModelDb("Seurat_2020_cetuximab_drugM_tgi")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl_cetuximab` (CL_C) | 3.9 L/week, fixed | Table 1 |
+| `e_bsa_cl_cetuximab` | 0.75, fixed | Equation 1, `(BSA/1.85)^0.75` |
+| `lcl_drugm` (CL_M) | 5.0 L/week, fixed | Table 1 |
+| `lrbase` (TS0) | 100 mm | Table 1 |
+| `lp` (KS) | 0.001 1/week, fixed | Table 1 |
+| `lkkill_soc` (KDSoC) | 0.015 1/week, fixed | Table 1 |
+| `lkkill_cetuximab` (KDC) | 0.00025 L/(mg week^2) | Table 1 |
+| `kkill_drugm` (KDM) | 0.00025 L/(mg week^2); 0 under H0 | Table 1; Methods "Scenarios" |
+| `lres` (KR) | 0.2 1/week, fixed | Table 1 |
+| `int_drugm_cetuximab` (INT) | 2 (synergy); 0 (additivity) | Table 1 |
+| `lauc50_int` (INT50) | 75 mg week/L, fixed | Table 1 |
+| `etalcl_cetuximab`, `etalcl_drugm` | 0.0025, 0.01, fixed | Table 1 omega^2 |
+| `etalrbase` | 0.5 | Table 1 omega^2 |
+| `etalkkill_soc` | 1.5, fixed | Table 1 omega^2 |
+| `etalkkill_cetuximab`, `etalres` block | 1.5, cov 1, 1 | Table 1 omega^2 and Cov(eta KR, eta KDC) (rho = 0.82) |
+| `etakkill_drugm` | 1 | Table 1 omega^2 |
+| `etaint_drugm_cetuximab` (additive) | 0.16 | Table 1 omega^2; Methods, Equation 4 text |
+| `propSd` | sqrt(0.023) = 0.1517 | Table 1 sigma^2 prop; Equation 4 |
+| 2-week AUCs | `AUC_C = dose * BSA / (CL_C (BSA/1.85)^0.75)`, `AUC_M = dose / CL_M` | Equations 1-2 |
+| `d/dt(tumor_size)` | `KS TS - KD exp(-KR t) TS` | Equation 3; Supplementary Monolix model |
+| `kd` | `KDSoC + KDC AUC_C + KDM AUC_M (1 + INT AUC_C / (INT50 + AUC_C))` | Equation 3 |
+| Residual error | proportional | Equation 4 |
+| Dose of drug M | 800 mg (not in the paper) | back-solved below |
+
+Values without footnote "a" in Table 1 were held at their simulation values
+when the authors refitted each simulated trial in Monolix, and are marked
+`fixed()` in the model. The ETS8 definition is Equation 5:
+`ETS8 = 100 * (TS(0) - TS(8)) / TS(0)`.
+
+# Virtual cohort and simulation
+
+Each arm has 200 virtual patients. Tumor size is simulated weekly over 8
+weeks; subjects with a baseline tumor size of 20 mm or less are excluded,
+which matches the paper's inclusion criterion.
+
+```{r cohort}
+set.seed(20201)
+rxode2::rxSetSeed(20201)
+
+mod <- readModelDb("Seurat_2020_cetuximab_drugM_tgi")
+mod_syn <- rxode2::rxode(mod)
+mod_add <- mod_syn |>
+  rxode2::ini(int_drugm_cetuximab = 0, etaint_drugm_cetuximab = fixed(0))
+
+dose_m <- 800 # mg every 2 weeks; see "Dose of drug M" below
+
+n_arm <- 200L
+arms <- tibble::tribble(
+  ~arm,      ~dose_c, ~dose_m,
+  "C500",    500,     0,
+  "M + C200", 200,    dose_m,
+  "M + C400", 400,    dose_m,
+  "M + C500", 500,    dose_m
+)
+
+make_arm <- function(i) {
+  tibble(
+    id = (i - 1L) * n_arm + seq_len(n_arm),
+    arm = arms$arm[i],
+    BSA = exp(log(1.75) + rnorm(n_arm, 0, 0.1)),
+    DOSE_CETUXIMAB_MGM2 = arms$dose_c[i],
+    DOSE_DRUGM_MG = arms$dose_m[i]
+  )
+}
+subjects <- bind_rows(lapply(seq_len(nrow(arms)), make_arm))
+events <- subjects |>
+  tidyr::crossing(time = seq(0, 8, by = 1)) |>
+  mutate(evid = 0L, cmt = "tumor_size") |>
+  arrange(id, time)
+stopifnot(!anyDuplicated(events[, c("id", "time")]))
+
+run_scenario <- function(m, label) {
+  rxode2::rxSolve(m, events = events, keep = "arm", returnType = "data.frame") |>
+    mutate(scenario = label)
+}
+sim <- bind_rows(
+  run_scenario(mod_add, "Additivity"),
+  run_scenario(mod_syn, "Synergy")
+)
+```
+
+`tumor_size` is the true (error-free) tumor size and `sim` adds the
+proportional residual error, the paper's TRUE and OBS values.
+
+```{r ets8}
+ets8 <- sim |>
+  group_by(scenario, arm, id) |>
+  summarise(
+    ts0_true = tumor_size[time == 0], ts8_true = tumor_size[time == 8],
+    ts0_obs = sim[time == 0], ts8_obs = sim[time == 8],
+    .groups = "drop"
+  ) |>
+  filter(ts0_true > 20) |>
+  mutate(
+    TRUE_ets8 = 100 * (ts0_true - ts8_true) / ts0_true,
+    OBS_ets8 = 100 * (ts0_obs - ts8_obs) / ts0_obs
+  )
+
+ets8_long <- ets8 |>
+  select(scenario, arm, id, OBS = OBS_ets8, `TRUE` = TRUE_ets8) |>
+  pivot_longer(c(OBS, `TRUE`), names_to = "type", values_to = "ets8")
+```
+
+# Replicate published figures
+
+```{r figure-s1, fig.width = 7, fig.height = 3.5}
+# Replicates Figure S1 of Seurat 2020: median tumor size over time by arm.
+sim |>
+  group_by(scenario, arm, time) |>
+  summarise(median_ts = median(tumor_size), .groups = "drop") |>
+  ggplot(aes(time, median_ts, colour = arm)) +
+  geom_line() +
+  facet_wrap(~scenario) +
+  labs(
+    x = "Time (weeks)", y = "Median tumor size (mm)", colour = NULL,
+    caption = "Replicates Figure S1 of Seurat 2020 (true tumor size, no residual error)."
+  )
+```
+
+```{r figure-2-3, fig.width = 7, fig.height = 4}
+# Replicates Figures 2 and 3 of Seurat 2020: ETS8 by arm, whiskers at the
+# 5th and 95th percentiles. IPRED values need a refit of each simulated trial
+# and are not reproduced here.
+ets8_long |>
+  group_by(scenario, arm, type) |>
+  summarise(
+    q05 = quantile(ets8, 0.05), q25 = quantile(ets8, 0.25),
+    q50 = median(ets8), q75 = quantile(ets8, 0.75), q95 = quantile(ets8, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(x = arm, fill = type)) +
+  geom_boxplot(
+    aes(ymin = q05, lower = q25, middle = q50, upper = q75, ymax = q95),
+    stat = "identity", position = position_dodge(width = 0.8), width = 0.7
+  ) +
+  geom_hline(yintercept = 29, colour = "blue") +
+  facet_wrap(~scenario) +
+  labs(
+    x = NULL, y = "ETS8 (%)", fill = NULL,
+    caption = "Replicates Figures 2 and 3 of Seurat 2020. Blue line: the paper's C500 reference ETS8 of 29%."
+  ) +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+# Validation against the published ETS8 summaries
+
+The paper prints these summaries of the simulated ETS8 distribution
+(Results, one-arm and two-arm sections):
+
+```{r compare}
+pct <- function(x, p) unname(quantile(x, p))
+summ <- ets8 |>
+  group_by(scenario, arm) |>
+  summarise(
+    n = n(),
+    obs_median = median(OBS_ets8),
+    obs_q05 = pct(OBS_ets8, 0.05),
+    obs_q95 = pct(OBS_ets8, 0.95),
+    obs_neg_pct = 100 * mean(OBS_ets8 < 0),
+    true_median = median(TRUE_ets8),
+    true_neg_pct = 100 * mean(TRUE_ets8 < 0),
+    .groups = "drop"
+  )
+
+published <- tibble::tribble(
+  ~scenario,    ~arm,       ~pub_obs_median, ~pub_obs_q05, ~pub_obs_q95,
+  "Additivity", "C500",     29,              -12,          65,
+  "Additivity", "M + C500", 43,              3,            78,
+  "Synergy",    "M + C500", 55,              13,           89
+)
+
+cmp <- published |>
+  left_join(summ, by = c("scenario", "arm"))
+
+cmp |>
+  select(scenario, arm, n, pub_obs_median, obs_median, pub_obs_q05, obs_q05,
+         pub_obs_q95, obs_q95, obs_neg_pct, true_neg_pct) |>
+  mutate(across(where(is.double), \(x) round(x, 1))) |>
+  rename(
+    "Scenario" = scenario, "Arm" = arm, "N" = n,
+    "Median OBS, paper (%)" = pub_obs_median,
+    "Median OBS, simulated (%)" = obs_median,
+    "5th pct OBS, paper" = pub_obs_q05, "5th pct OBS, simulated" = obs_q05,
+    "95th pct OBS, paper" = pub_obs_q95, "95th pct OBS, simulated" = obs_q95,
+    "OBS ETS8 < 0 (%)" = obs_neg_pct, "TRUE ETS8 < 0 (%)" = true_neg_pct
+  ) |>
+  knitr::kable(caption = "Simulated vs. published ETS8 summaries (200 subjects per arm).")
+```
+
+The C500 arm involves no drug M and nothing back-solved, so it is a direct
+check of the transcribed cetuximab, growth and resistance parameters. The
+paper's statements about it are reproduced: a median of about 29%, an OBS
+5th-95th percentile range of -12% to 65%, more than 1 in 10 patients with a
+negative observed ETS8, and no patient with a negative true ETS8. The
+M + C200 and M + C400 arms, which have no printed numbers, follow the same
+ordering and spacing as the boxes of the paper's Figure 3 in both scenarios.
+
+```{r assert}
+c500 <- filter(cmp, arm == "C500")
+add <- filter(cmp, scenario == "Additivity", arm == "M + C500")
+syn <- filter(cmp, scenario == "Synergy", arm == "M + C500")
+stopifnot(
+  # Medians: SE of a 200-subject median here is about 2.5 percentage points;
+  # a mis-transcribed KDC, KR or dose moves them by 10 or more.
+  abs(c500$obs_median - 29) < 8,
+  abs(add$obs_median - 43) < 8,
+  abs(syn$obs_median - 55) < 8,
+  # Paper: 'more than 1 of 10 patients presented a negative observed ETS8'
+  # under C500 (about 12% in large simulations). A negative true ETS8 needs
+  # KD < KS * 8 / ((1 - exp(-8 KR)) / KR), about 0.002/week, which the KDSoC
+  # and KDC distributions give to roughly 1 subject in 7000.
+  c500$obs_neg_pct > 4,
+  c500$true_neg_pct < 1
+)
+```
+
+## Closed-form check
+
+Because the AUCs are constant per subject, Equation 3 has the closed form
+`TS(t) = TS0 exp(KS t - KD (1 - exp(-KR t)) / KR)`. A typical-value solve
+must match it to numerical precision.
+
+```{r closed-form}
+typ <- rxode2::zeroRe(mod_syn)
+ev1 <- tibble(
+  id = 1L, time = seq(0, 8, by = 0.5), evid = 0L, cmt = "tumor_size",
+  BSA = 1.85, DOSE_CETUXIMAB_MGM2 = 500, DOSE_DRUGM_MG = dose_m
+)
+s1 <- rxode2::rxSolve(typ, events = ev1, returnType = "data.frame")
+auc_c <- 500 * 1.85 / 3.9
+auc_m <- dose_m / 5
+kd <- 0.015 + 0.00025 * auc_c + 0.00025 * auc_m * (1 + 2 * auc_c / (75 + auc_c))
+ts_closed <- 100 * exp(0.001 * s1$time - kd * (1 - exp(-0.2 * s1$time)) / 0.2)
+stopifnot(max(abs(s1$tumor_size - ts_closed) / ts_closed) < 1e-5)
+c(typical_ETS8_synergy_pct = round(100 * (1 - tail(ts_closed, 1) / 100), 1))
+```
+
+# Dose of drug M
+
+The paper never prints the dose of drug M ("drug M at its standard dose").
+The maintainers back-solved it from the printed median observed ETS8 of the
+M + C500 arm under additivity (43%) using large simulations (8000 subjects
+per arm, outside this article): 700, 800 and 900 mg gave medians of 41.3%,
+42.3% and 43.6%. With 800 mg (typical AUC_M 160 mg week/L), the synergy
+median, which was not used to choose the dose, comes out at 55.5% against the
+paper's 55%, and the additivity OBS 5th-95th percentile range (3.5% to 79.4%)
+matches the paper's 3% to 78%.
+
+# Assumptions and deviations
+
+- **Dose of drug M** is not in the paper; 800 mg every 2 weeks was
+  back-solved as described above. Its mg unit is implied by the units of KDM
+  (L/(mg week^2)) and CL_M (L/week).
+- **Additivity and no-effect scenarios.** The packaged defaults are the
+  synergy scenario. Additivity is
+  `ini(int_drugm_cetuximab = 0, etaint_drugm_cetuximab = fixed(0))`, as used
+  above; the paper's no-effect (H0) scenario is `ini(kkill_drugm = 0)`. KDM is
+  therefore kept on the linear scale (`kkill_drugm * exp(eta)`) so that it
+  can be set to zero.
+- **Interaction form.** The Supplementary Monolix model is a general
+  pharmacodynamic interaction model with four Emax-type interaction terms
+  (each drug modulating the other, with allosteric and competitive forms).
+  The simulations used only the term by which cetuximab exposure scales the
+  drug M effect (Equation 3); the other three are zero and are omitted.
+- **Equation 1 typography.** Equation 1 prints the cetuximab dose as
+  `DoseE`; the text defines it as `DoseC`.
+- **Covariance block.** Table 1 marks the KR variance as not estimated and
+  the KR-KDC covariance and KDC variance as estimated. A block cannot be
+  partly fixed in `ini()`, so the whole block is left unfixed.
+- **Censoring.** The paper censored simulated tumor sizes below 10 mm. How
+  censored values entered the OBS ETS8 is not stated, so this article
+  computes ETS8 from uncensored simulated values.
+- **Synergy upper tail.** The simulated synergy OBS 95th percentile (about
+  93% in large simulations) is higher than the paper's 89%. The paper does
+  not say whether ETS8 was capped or how censored week-8 values were
+  treated, which affects exactly this tail; the medians agree.
+- **IPRED.** The paper's IPRED ETS8 comes from refitting each simulated trial
+  in Monolix and is not reproduced.
+- **Inclusion criterion.** Subjects with a baseline tumor size of 20 mm or
+  less were dropped rather than redrawn, which leaves the same distribution
+  for the subjects analysed.
+- **No PKNCA section.** The model has no concentration output; exposures are
+  2-week AUCs computed from the dose covariates.
+- Literature check: no correction notice for this article was found as of
+  2026-12-01.

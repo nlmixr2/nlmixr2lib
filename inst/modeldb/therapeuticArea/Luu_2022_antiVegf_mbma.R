@@ -26,10 +26,10 @@ Luu_2022_antiVegf_mbma <- function() {
   covariateData <- list(
     SCORE_BCVA = list(
       description = "Arm-average baseline best-corrected visual acuity of the trial arm",
-      units = "ETDRS letters (0-100)",
+      units = "ETDRS letters",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per arm. Sets the initial condition bcva(0) and enters as a covariate on the kout half-life (power, exponent 2.57) and on Emax_ss (linear in log(SCORE_BCVA/56.4) on the logit scale, slope 2.00) (Luu 2022 Table 1 'Base_HL_kout', 'Base_Emax'; Methods: covariates 'centered on a typical value, eg, the median of the study population' and 'tested in log-space with a linear model'). The centring value is not printed; 56.4 letters is the median of the 55 arm baselines in Luu 2022 Table 2.",
+      notes = "Time-fixed per arm. Sets the initial condition bcva(0) and enters as a covariate on the kout half-life (power, exponent 2.57) and on Emax_ss (linear in log(SCORE_BCVA/56.4) on the logit scale, slope 2.00) (Luu 2022 Table 1 'Base_HL_kout', 'Base_Emax'; Methods: covariates 'centered on a typical value, eg, the median of the study population' and 'tested in log-space with a linear model'). The centring value is not printed; 56.4 letters is the median of the 55 arm baselines in Luu 2022 Table 2. Units: 0-100.",
       source_name = "Average Baseline Best-Corrected Visual Acuity (Luu 2022 Table 2)"
     ),
     TRT_RANIBIZUMAB = list(
@@ -92,7 +92,7 @@ Luu_2022_antiVegf_mbma <- function() {
 
   ini({
     # Disease progression (Luu 2022 Table 1; estimated from sham data only)
-    lgss <- log(35.4); label("Steady-state SCORE_BCVA under natural disease progression, gss = kin/kout (ETDRS letters)") # Table 1 'g ss' 35.4 letters (RSE 1.46%)
+    lgss <- log(35.4); label("Steady-state SCORE_BCVA under natural disease progression, gss = kin/kout; ETDRS letters (unitless)") # Table 1 'g ss' 35.4 letters (RSE 1.46%)
     lthalf_kout <- log(21.6); label("Half-life of SCORE_BCVA deterioration, ln2/kout, at baseline 56.4 letters (week)") # Table 1 'HL_kout' 21.6 weeks (RSE 22.4%)
 
     # Vitreous PK (Luu 2022 Eq 2, Table 1)
@@ -103,7 +103,7 @@ Luu_2022_antiVegf_mbma <- function() {
     lthalf_abicipar <- fixed(log(0.649)); label("Intravitreal half-life of abicipar (week)") # Table 1 'HL_Abic' 0.649 weeks (Fixed)
 
     # Drug effect (Luu 2022 Eq 1, Table 1)
-    logitemaxss <- logit(0.842); label("Logit of the steady-state maximal drug effect Emax_ss on kin at baseline 56.4 letters (logit of unitless fraction)") # Table 1 'E max ss' 0.842 (RSE 3.24%)
+    logitemaxss <- logit(0.842); label("Logit of the steady-state maximal drug effect Emax_ss on kin at baseline 56.4 letters; logit of unitless fraction (unitless)") # Table 1 'E max ss' 0.842 (RSE 3.24%)
     ldemax0 <- log(5.87); label("Fold change over Emax_ss at treatment onset, dEmax0 (unitless)") # Table 1 'Delta E max 0' 5.87 (RSE 15.8%)
     lthalf_kemax <- log(0.494); label("Half-life of the decline of dEmax0, ln2/kEmax (week)") # Table 1 'HL_kE max' 0.494 weeks (RSE 32.7%)
     lec50_ranibizumab <- log(14.7); label("Ranibizumab EC50 in the vitreous (nM)") # Table 1 'Ra_EC 50' 14.7 nM (RSE 8.43%)
@@ -122,9 +122,9 @@ Luu_2022_antiVegf_mbma <- function() {
     eta_arm_demax0 ~ 1.3924 # Table 1 'Between-arm variability Delta E max' 118% (RSE 26.0%) -> SD 1.18 on log(dEmax0)
 
     # Residual error for an arm of one subject; divided by sqrt(N_ARM) in model()
-    addSd <- 5.2; label("Additive residual SD, treated arms during the first year (ETDRS letters, for N_ARM = 1)") # Table 1 'Sigma 1' 5.2 letters (RSE 28.1%)
-    addSd_late <- 4.84; label("Additive residual SD, treated arms after the first year (ETDRS letters, for N_ARM = 1)") # Table 1 'Sigma 2' 4.84 letters (RSE 15.1%)
-    addSd_sham <- 6.64; label("Additive residual SD, sham arms (ETDRS letters, for N_ARM = 1)") # Table 1 'Sigma 3' 6.64 letters (RSE 5.35%)
+    addSd <- 5.2; label("Additive residual SD, treated arms during the first year; ETDRS letters, for N_ARM = 1 (unitless)") # Table 1 'Sigma 1' 5.2 letters (RSE 28.1%)
+    addSd_late <- 4.84; label("Additive residual SD, treated arms after the first year; ETDRS letters, for N_ARM = 1 (unitless)") # Table 1 'Sigma 2' 4.84 letters (RSE 15.1%)
+    addSd_sham <- 6.64; label("Additive residual SD, sham arms; ETDRS letters, for N_ARM = 1 (unitless)") # Table 1 'Sigma 3' 6.64 letters (RSE 5.35%)
   })
   model({
     # Drug selection. trt is 1 for a treated arm and 0 for a sham arm.

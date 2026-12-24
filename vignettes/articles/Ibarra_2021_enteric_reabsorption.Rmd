@@ -1,0 +1,685 @@
+---
+title: "Enterohepatic and enterogastric reabsorption (Ibarra 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enterohepatic and enterogastric reabsorption (Ibarra 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Ibarra M, Troconiz IF, Fagiolino P. Enteric reabsorption processes
+  and their impact on drug pharmacokinetics. Sci Rep. 2021;11:5794.
+* Article: <https://doi.org/10.1038/s41598-021-85174-w> (open access,
+  PMC7952424)
+* Supplement: the Supplementary Information PDF of the article, which holds
+  the rate constants (Supplementary Tables Ia and Ib) and the authors' R and
+  Mlxtran code for both models.
+
+Ibarra 2021 is a methodology paper. It proposes two semi-mechanistic models of
+enteric reabsorption, uses them to derive equations for clearance, steady-state
+volume and oral bioavailability, and then simulates three hypothetical drug
+types per model to show how the extent of secretion into the gut changes those
+parameters:
+
+* **EHR** (enterohepatic reabsorption, Figure 2a, equations 1-4): central,
+  hepatocyte, gallbladder and gut compartments. The hepatocyte is a separate
+  peripheral compartment, so hepatobiliary secretion (`khb`) competes with
+  hepatic metabolism (`kh`) and with return to the blood (`khc`).
+* **EGR** (enterogastric reabsorption, Figure 2b, equations 5-9): central,
+  hepatocyte, gastric parietal cell, stomach lumen and gut compartments, with
+  no hepatobiliary secretion.
+
+Each drug type is packaged as its own model, six in all:
+
+```{r models}
+nms <- c(
+  "Ibarra_2021_enterohepatic_drugA", "Ibarra_2021_enterohepatic_drugB",
+  "Ibarra_2021_enterohepatic_drugC", "Ibarra_2021_enterogastric_drugA",
+  "Ibarra_2021_enterogastric_drugB", "Ibarra_2021_enterogastric_drugC"
+)
+uis <- lapply(nms, function(n) rxode2::rxode(readModelDb(n)))
+names(uis) <- nms
+```
+
+| Drug type | Definition (Methods) | Example drugs listed by the paper |
+|-----------|----------------------|-----------------------------------|
+| A | Hepatic metabolism primary, low hepatic extraction; renal and intestinal elimination secondary | amiodarone, azithromycin, ezetimibe, lorazepam, meloxicam, methadone, methotrexate, mycophenolic acid, nevirapine, phenytoin, rifampicin, valproic acid, warfarin |
+| B | Hepatic metabolism primary, intermediate/high hepatic extraction; renal and intestinal elimination secondary | chloramphenicol, desipramine, diltiazem, fimasartan, morphine, naloxegol, propranolol, verapamil |
+| C | Renal excretion primary; hepatic metabolism secondary with low hepatic extraction | ceftriaxone, cimetidine, doxycycline, etintidine, digoxin, oseltamivir carboxylate |
+
+The rate constants were chosen by the authors to represent a mean drug of each
+class; they were not fitted to any of the example drugs.
+
+# Population
+
+There is no study population. The authors simulated N = 1000 virtual subjects
+per scenario with log-normal variability on every first-order rate constant
+(30% on `ka`, 20% on the elimination constants `kh`, `kg` and `kr`, 10% on the
+other distribution constants and 100% on `khb` and `ks`; Methods and
+Supplementary Tables Ia / Ib). The central volume is fixed at 10 L. The packaged
+`ini()` blocks carry those variabilities as the IIV, with no residual error,
+because the paper never adds measurement noise. The same information is
+available from `rxode2::rxode(readModelDb("Ibarra_2021_enterohepatic_drugA"))$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| EHR ODEs | `d/dt(central)`, `d/dt(liver)`, `d/dt(gallbladder)`, `d/dt(gut_lumen)` | Equations 1-4; Supplementary Mlxtran `Supp_EHCmodel_IV.txt` / `_PO.txt` |
+| EGR ODEs | `d/dt(central)`, `d/dt(liver)`, `d/dt(int_stomach)`, `d/dt(stomach)`, `d/dt(gut_lumen)` | Equations 5-9; Supplementary Mlxtran `Supp_EGCmodel_IV.txt` / `_PO.txt` |
+| Release term `b(t)` / `s(t)` | `relopen * krel * gallbladder` (or `* stomach`) | Supplementary Mlxtran `Relgb * B * Agb` / `Relst * B * Ajg` |
+| `krel` (B) | 50 1/h | Supplementary R scripts, `Bb <- 50` |
+| `tmeal` (d1) | 8 h | Supplementary R scripts, `d1 <- 8`; Methods Assumptions (meals every 8 h) |
+| `durrel` (d2) | 0.2 h | Supplementary R scripts, `d2 <- 0.2` |
+| `vc` | 10 L | Supplementary Tables Ia / Ib captions; R scripts `V1 <- 10` |
+| EHR `kh`, `kg`, `kr`, `ka`, `kch`, `khc`, `kcg`, `kgh`, `khb` (drugs A, B, C) | see `ini()` | Supplementary Table Ia (mean values) |
+| EGR `kh`, `kg`, `kr`, `ka`, `kch`, `khc`, `kcg`, `kgh`, `ks`, `ksc`, `kcs`, `ksh` (drugs A, B, C) | see `ini()` | Supplementary Table Ib (mean values) |
+| IIV variances | SD^2 of the log-normal distribution | Supplementary Tables Ia / Ib (standard deviations in parentheses) |
+
+The drug-A values match the parameter vectors written into the authors' R
+scripts (`k41 <- 1.5`, `k40 <- 0.06`, ... for EHR; `k51 <- 1.5`, `k50 <- 0.25`,
+... for EGR).
+
+```{r param-table}
+param_table <- bind_rows(lapply(nms, function(n) {
+  th <- uis[[n]]$theta
+  data.frame(model = n, parameter = sub("^l", "", names(th)), value = signif(exp(th), 3))
+})) |>
+  filter(!parameter %in% c("krel", "tmeal", "durrel")) |>
+  mutate(
+    mechanism = ifelse(grepl("enterohepatic", model), "EHR", "EGR"),
+    drug = sub(".*_drug", "", model)
+  ) |>
+  select(mechanism, drug, parameter, value) |>
+  pivot_wider(names_from = parameter, values_from = value)
+knitr::kable(param_table, caption = "Typical values (1/h, vc in L) in the six packaged models.")
+```
+
+# Simulation set-up
+
+The release gate is a periodic function of time: release windows are open
+8-8.2 h, 16.2-16.4 h, 24.4-24.6 h, and so on, as in the authors' R script. An
+ODE solver integrating across a window edge can step straight over a 0.2 h
+window, so every event table below carries a zero-amount dose record at each
+window edge. Those records restart the solver exactly where the authors' `+1`
+and `-1` switch doses did. All doses are 100 mg, the dose of Figures 3, 4 and 7.
+
+```{r events}
+release_edges <- function(tmax, tmeal = 8, durrel = 0.2) {
+  per <- tmeal + durrel
+  k <- 0:floor(tmax / per)
+  edges <- sort(c(tmeal + k * per, (k + 1) * per))
+  edges[edges <= tmax]
+}
+
+make_events <- function(route, tmax, dt, ids = 1L, amt = 100) {
+  dose_cmt <- if (route == "IV") "central" else "gut_lumen"
+  one <- bind_rows(
+    data.frame(time = 0, amt = amt, cmt = dose_cmt, evid = 1L),
+    data.frame(time = release_edges(tmax), amt = 0, cmt = "central", evid = 1L),
+    data.frame(time = seq(0, tmax, by = dt), amt = 0, cmt = "central", evid = 0L)
+  )
+  bind_rows(lapply(ids, function(i) mutate(one, id = i))) |>
+    arrange(id, time, desc(evid)) |>
+    select(id, time, amt, cmt, evid)
+}
+
+solve_typical <- function(name, route, tmax, dt, ...) {
+  sim <- rxode2::rxSolve(
+    rxode2::zeroRe(uis[[name]]),
+    events = make_events(route, tmax, dt),
+    rtol = 1e-10, atol = 1e-12, maxsteps = 1e6, returnType = "data.frame", ...
+  )
+  if (is.null(sim$id)) sim$id <- 1L
+  sim |> mutate(model = name, route = route)
+}
+```
+
+The table compares three solves of EHR drug A: a 0.05 h grid, a solve sampled
+only at 30, 60 and 100 h with the restart records, and the same sparse solve
+without them. Without the restart records LSODA is free to step over release
+windows; how many it misses depends on its step-size history, so the last
+column can drift from the fine-grid solution.
+
+```{r restart-demo}
+sparse_with <- rxode2::rxSolve(
+  rxode2::zeroRe(uis[["Ibarra_2021_enterohepatic_drugA"]]),
+  events = make_events("IV", 100, 1) |> filter(evid == 1 | time %in% c(30, 60, 100)),
+  returnType = "data.frame"
+)
+sparse_without <- rxode2::rxSolve(
+  rxode2::zeroRe(uis[["Ibarra_2021_enterohepatic_drugA"]]),
+  events = rbind(
+    data.frame(id = 1L, time = 0, amt = 100, cmt = "central", evid = 1L),
+    data.frame(id = 1L, time = c(30, 60, 100), amt = 0, cmt = "central", evid = 0L)
+  ),
+  returnType = "data.frame"
+)
+fine <- solve_typical("Ibarra_2021_enterohepatic_drugA", "IV", 100, 0.05)
+fine_at <- fine$Cc[sapply(c(30, 60, 100), function(x) which.min(abs(fine$time - x)))]
+restart_tab <- data.frame(
+  time = c(30, 60, 100),
+  fine_grid = fine_at,
+  sparse_with_restarts = sparse_with$Cc[sparse_with$time %in% c(30, 60, 100)],
+  sparse_without_restarts = sparse_without$Cc[sparse_without$time %in% c(30, 60, 100)]
+)
+knitr::kable(restart_tab, digits = 5, caption = "Cc (mg/L), EHR drug A, 100 mg IV bolus.")
+# The restart records make a 3-sample solve agree with a 0.05 h grid.
+stopifnot(max(abs(restart_tab$sparse_with_restarts / restart_tab$fine_grid - 1)) < 1e-4)
+```
+
+# Replicate Figure 3 (EHR, drug A, 100 mg IV)
+
+```{r fig3}
+f3 <- solve_typical("Ibarra_2021_enterohepatic_drugA", "IV", 96, 0.02)
+f3 |>
+  select(time, central, gallbladder, liver, gut_lumen) |>
+  pivot_longer(-time, names_to = "compartment", values_to = "amount") |>
+  mutate(compartment = factor(compartment, levels = c("central", "gallbladder", "liver", "gut_lumen"))) |>
+  ggplot(aes(time, amount, colour = compartment)) +
+  geom_line(show.legend = FALSE) +
+  facet_wrap(~compartment, scales = "free_y") +
+  labs(x = "Time (h)", y = "Amount (mg)", caption = "Replicates Figure 3 of Ibarra 2021.")
+```
+
+Read off Figure 3: the gallbladder holds about 28.7 mg just before the first
+release at 8 h, the liver peaks at about 5.5 mg within the first hour, and the
+gut-lumen spike after the first release reaches about 28 mg.
+
+```{r fig3-check}
+fig3_vals <- c(
+  gallbladder_peak = max(f3$gallbladder),
+  liver_peak = max(f3$liver),
+  gut_peak = max(f3$gut_lumen)
+)
+fig3_vals
+stopifnot(
+  abs(fig3_vals[["gallbladder_peak"]] / 28.7 - 1) < 0.05,
+  abs(fig3_vals[["liver_peak"]] / 5.5 - 1) < 0.08,
+  abs(fig3_vals[["gut_peak"]] / 28 - 1) < 0.08
+)
+```
+
+# Replicate Figure 4 (EGR, drug A, 100 mg IV)
+
+```{r fig4}
+f4 <- solve_typical("Ibarra_2021_enterogastric_drugA", "IV", 50, 0.02)
+f4 |>
+  select(time, central, liver, gut_lumen, int_stomach, stomach) |>
+  pivot_longer(-time, names_to = "compartment", values_to = "amount") |>
+  mutate(compartment = factor(
+    compartment,
+    levels = c("central", "liver", "gut_lumen", "int_stomach", "stomach"),
+    labels = c("central", "liver", "gut_lumen", "int_stomach (parietal cells)", "stomach (lumen)")
+  )) |>
+  ggplot(aes(time, amount, colour = compartment)) +
+  geom_line(show.legend = FALSE) +
+  facet_wrap(~compartment, scales = "free_y") +
+  labs(x = "Time (h)", y = "Amount (mg)", caption = "Replicates Figure 4 of Ibarra 2021.")
+```
+
+Read off Figure 4: liver peak about 17.7 mg, stomach-tissue (parietal cell)
+peak about 6.1 mg, stomach-lumen peak about 14.1 mg just before 8 h, and a
+gut-lumen spike of about 13 mg after the first gastric emptying.
+
+```{r fig4-check}
+fig4_vals <- c(
+  liver_peak = max(f4$liver),
+  parietal_peak = max(f4$int_stomach),
+  stomach_lumen_peak = max(f4$stomach),
+  gut_peak = max(f4$gut_lumen)
+)
+fig4_vals
+stopifnot(
+  abs(fig4_vals[["liver_peak"]] / 17.7 - 1) < 0.08,
+  abs(fig4_vals[["parietal_peak"]] / 6.1 - 1) < 0.08,
+  abs(fig4_vals[["stomach_lumen_peak"]] / 14.1 - 1) < 0.08,
+  abs(fig4_vals[["gut_peak"]] / 13 - 1) < 0.10
+)
+```
+
+# Clearance, bioavailability and volume (Table 3)
+
+The paper computes clearance as `D / AUC` after an IV bolus, partial clearances
+as the amount eliminated by each route over `AUC`, and bioavailability as
+`AUC_PO / AUC_IV` (Methods, Model implementation and verification). The same
+quantities are computed here from 300 h simulations of each typical-value model
+with PKNCA. The hepatic and intestinal partial clearances use the AUC of the
+hepatocyte and gut amounts: the amount eliminated by the liver is
+`kh * AUC(liver)`, so `CLh = kh * AUC(liver) / AUC(Cc)`.
+
+```{r table3-sim}
+tab_sims <- bind_rows(lapply(nms, function(n) {
+  bind_rows(
+    solve_typical(n, "IV", 300, 0.05),
+    solve_typical(n, "PO", 300, 0.05)
+  )
+}))
+
+conc_long <- tab_sims |>
+  select(model, route, id, time, Cc, liver, gut_lumen) |>
+  pivot_longer(c(Cc, liver, gut_lumen), names_to = "analyte", values_to = "value") |>
+  mutate(treatment = paste(model, route)) |>
+  filter(!is.na(value)) |>
+  distinct(treatment, id, analyte, time, .keep_all = TRUE) |>
+  group_by(treatment, analyte) |>
+  mutate(peak = max(value)) |>
+  ungroup()
+# LSODA undershoots zero by about its absolute tolerance in the far tail;
+# assert that it is noise relative to the peak, then floor it for PKNCA.
+stopifnot(all(conc_long$value >= -1e-6 * conc_long$peak))
+conc_long <- conc_long |>
+  mutate(value = pmax(value, 0)) |>
+  select(-peak)
+
+dose_df <- conc_long |>
+  distinct(treatment, id) |>
+  mutate(time = 0, amt = 100)
+
+o_conc <- PKNCAconc(conc_long, value ~ time | treatment + id / analyte)
+o_dose <- PKNCAdose(dose_df, amt ~ time | treatment + id)
+o_data <- PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = 0, end = 300, auclast = TRUE),
+  options = list(auc.method = "linear")
+)
+nca <- as.data.frame(pk.nca(o_data))
+
+auc <- nca |>
+  filter(PPTESTCD == "auclast") |>
+  select(treatment, analyte, PPORRES) |>
+  tidyr::separate(treatment, into = c("model", "route"), sep = " ") |>
+  pivot_wider(names_from = c(route, analyte), values_from = PPORRES)
+
+kpar <- function(n, p, over = NULL) {
+  if (p %in% names(over)) {
+    return(over[[p]])
+  }
+  th <- uis[[n]]$theta
+  nm <- paste0("l", p)
+  if (nm %in% names(th)) exp(th[[nm]]) else 0
+}
+sim_tab <- auc |>
+  rowwise() |>
+  mutate(
+    CL = 100 / IV_Cc,
+    CLh = kpar(model, "kh") * IV_liver / IV_Cc,
+    CLg = kpar(model, "kg") * IV_gut_lumen / IV_Cc,
+    CLr = kpar(model, "kr") * kpar(model, "vc"),
+    F = PO_Cc / IV_Cc
+  ) |>
+  ungroup() |>
+  select(model, CL, CLh, CLg, CLr, F)
+```
+
+## Independent check against the linear-algebra solution
+
+The model is linear, so `AUC` of every state after a bolus is `-M^-1 * dose`,
+where `M` is the rate matrix of equations 1-4 (or 5-9) with the release term
+replaced by first-order transfer. The total amount that leaves the gallbladder
+or stomach lumen equals the amount that enters it, so the AUCs do not depend on
+the release schedule. The matrix below is written directly from the paper's
+equations, independently of the packaged `model()` blocks, and is a solve
+against its own closed form; the agreement is limited only by the
+trapezoidal AUC on a 0.05 h grid.
+
+```{r closed-form}
+rate_matrix <- function(n, krel = 1, over = NULL) {
+  k <- function(p) kpar(n, p, over)
+  if (grepl("enterohepatic", n)) {
+    # states: central, liver, gallbladder, gut_lumen
+    rbind(
+      c(-(k("kch") + k("kcg") + k("kr")), k("khc"), 0, k("ka")),
+      c(k("kch"), -(k("khc") + k("kbile") + k("kh")), 0, k("kgh")),
+      c(0, k("kbile"), -krel, 0),
+      c(k("kcg"), 0, krel, -(k("ka") + k("kgh") + k("kg")))
+    )
+  } else {
+    # states: central, liver, int_stomach, stomach, gut_lumen
+    rbind(
+      c(-(k("kch") + k("kcg") + k("kcs") + k("kr")), k("khc"), k("ksc"), 0, k("ka")),
+      c(k("kch"), -(k("khc") + k("kh")), k("ksh"), 0, k("kgh")),
+      c(k("kcs"), 0, -(k("ksc") + k("ksh") + k("ks")), 0, 0),
+      c(0, 0, k("ks"), -krel, 0),
+      c(k("kcg"), 0, 0, krel, -(k("ka") + k("kgh") + k("kg")))
+    )
+  }
+}
+closed_form <- function(n, krel = 1, over = NULL) {
+  M <- rate_matrix(n, krel, over)
+  gut <- nrow(M)
+  iv <- -solve(M, replace(numeric(gut), 1, 100))
+  po <- -solve(M, replace(numeric(gut), gut, 100))
+  vc <- kpar(n, "vc", over)
+  auc_iv <- iv[1] / vc
+  data.frame(
+    model = n,
+    CL = 100 / auc_iv,
+    CLh = kpar(n, "kh", over) * iv[2] / auc_iv,
+    CLg = kpar(n, "kg", over) * iv[gut] / auc_iv,
+    CLr = kpar(n, "kr", over) * vc,
+    F = (po[1] / vc) / auc_iv,
+    # Vss of the first-order-release variant (EHR' / EGR'): total amount over
+    # Cc at steady state of a constant infusion = sum(AUC of amounts) / AUC(Cc).
+    Vss = sum(iv) / iv[1] * vc
+  )
+}
+cf_tab <- bind_rows(lapply(nms, closed_form))
+cmp <- inner_join(sim_tab, cf_tab, by = "model", suffix = c("_sim", "_closed"))
+knitr::kable(
+  cmp |> select(model, CL_sim, CL_closed, CLh_sim, CLh_closed, F_sim, F_closed),
+  digits = 4,
+  caption = "Simulated (PKNCA) versus closed-form clearance (L/h) and bioavailability."
+)
+stopifnot(
+  max(abs(cmp$CL_sim / cmp$CL_closed - 1)) < 0.005,
+  max(abs(cmp$CLh_sim / cmp$CLh_closed - 1)) < 0.005,
+  max(abs(cmp$F_sim / cmp$F_closed - 1)) < 0.005
+)
+```
+
+Equation 20 gives the EHR bioavailability in closed form,
+`F = (Fa + Egh * Ehc) / (1 - Egh * Ehb)` (the bracket of equation 18 summed as
+in equation 19), with the fractions of Table 1:
+
+```{r eq20}
+eq20 <- sapply(nms[1:3], function(n) {
+  k <- function(p) kpar(n, p)
+  phi <- k("ka") + k("kgh") + k("kg")
+  omega <- k("khc") + k("kbile") + k("kh")
+  fa <- k("ka") / phi
+  egh <- k("kgh") / phi
+  ehc <- k("khc") / omega
+  ehb <- k("kbile") / omega
+  (fa + egh * ehc) / (1 - egh * ehb)
+})
+data.frame(model = nms[1:3], F_eq20 = eq20, F_sim = sim_tab$F[match(nms[1:3], sim_tab$model)])
+stopifnot(max(abs(eq20 / sim_tab$F[match(nms[1:3], sim_tab$model)] - 1)) < 0.005)
+```
+
+## Comparison with the published Table 3
+
+Table 3 lists the "mean pharmacokinetic parameters" of each drug type. `Vss`
+there comes from the EHR' / EGR' variants, in which the gallbladder or stomach
+releases by first-order transfer at a rate (`kbg` / `ksg`) the paper does not
+print. The table therefore shows `Vss` at `kbg = ksg = 1 1/h` and in the
+no-storage limit (instant release), which bracket the plausible values.
+
+```{r table3-compare}
+published <- data.frame(
+  model = nms,
+  CLh = c(0.79, 7.2, 1.0, 3.0, 8.6, 1.1),
+  CLg = c(0.093, 0.91, 0.0, 0.32, 0.43, 0.0),
+  CLr = c(0.10, 0.90, 4.0, 0.30, 1.5, 4.0),
+  Vss_pub = c(12, 13, 15, 16.4, 14.3, 17.3),
+  F = c(0.94, 0.58, 0.98, 0.84, 0.58, 0.98)
+)
+vss_fast <- bind_rows(lapply(nms, closed_form, krel = 1e6)) |> select(model, Vss_instant = Vss)
+vss_1 <- cf_tab |> select(model, Vss_k1 = Vss)
+t3 <- sim_tab |>
+  inner_join(vss_1, by = "model") |>
+  inner_join(vss_fast, by = "model") |>
+  inner_join(published, by = "model", suffix = c("", "_pub"))
+knitr::kable(
+  t3 |>
+    transmute(
+      model,
+      `CLh (sim)` = CLh, `CLh (Table 3)` = CLh_pub,
+      `CLg (sim)` = CLg, `CLg (Table 3)` = CLg_pub,
+      `CLr (sim)` = CLr, `CLr (Table 3)` = CLr_pub,
+      `F (sim)` = F, `F (Table 3)` = F_pub,
+      `Vss instant release` = Vss_instant, `Vss kbg = 1` = Vss_k1, `Vss (Table 3)` = Vss_pub
+    ),
+  digits = 3,
+  caption = "Packaged models versus Table 3 of Ibarra 2021 (clearances in L/h, Vss in L)."
+)
+```
+
+Drug types A and C reproduce Table 3 for both mechanisms: hepatic clearance,
+renal clearance and bioavailability within about 3%, intestinal clearance
+within about 13% (the largest gap is EGR drug A, 0.36 versus 0.32 L/h), and
+`Vss` inside the bracket.
+
+```{r table3-ac}
+ac <- t3 |> filter(grepl("drug[AC]$", model))
+pct <- function(sim, pub) ifelse(pub == 0, sim, abs(sim / pub - 1))
+stopifnot(
+  all(pct(ac$CLh, ac$CLh_pub) < 0.05),
+  all(pct(ac$CLr, ac$CLr_pub) < 0.01),
+  all(pct(ac$F, ac$F_pub) < 0.03),
+  all(pct(ac$CLg, ac$CLg_pub) < 0.15),
+  all(ac$Vss_pub >= 0.95 * ac$Vss_instant & ac$Vss_pub <= 1.05 * ac$Vss_k1)
+)
+```
+
+Drug type B does not reproduce Table 3 with the values printed in
+Supplementary Tables Ia and Ib. The packaged models keep the printed values
+and the mismatch is pinned below, so that a correction to either table turns
+this check red.
+
+* **EGR drug B.** With `kcs = 1.5 1/h` the packaged model gives
+  `CLh = 11.0`, `CLg = 1.47` and `Vss` near 30 L, against 8.6 L/h, 0.43 L/h
+  and 14.3 L in Table 3. With `kcs = 0.15 1/h`, the value printed for drugs A
+  and C, all four of `CLh`, `CLg`, `F` and `Vss` match Table 3. A slipped
+  decimal point in Supplementary Table Ib is the likely explanation.
+* **EHR drug B.** `CLr = kr * Vc` exactly, so Table 3's `CLr = 0.90 L/h`
+  implies `kr = 0.09 1/h`, not the printed 0.07. Table 3's `CLg = 0.91 L/h`
+  and `F = 0.58` together imply an intestinal elimination constant `kg` of about
+  0.55 1/h, not the printed 0.2. Hepatic clearance (7.2 L/h) and `Vss` (13 L)
+  agree with the printed values.
+
+```{r table3-b}
+b <- t3 |> filter(grepl("drugB$", model))
+b_egr <- b |> filter(grepl("enterogastric", model))
+b_ehr <- b |> filter(grepl("enterohepatic", model))
+stopifnot(
+  # pinned non-reproduction with the printed values
+  b_egr$CLh / b_egr$CLh_pub > 1.2,
+  b_egr$Vss_instant / b_egr$Vss_pub > 1.8,
+  abs(b_ehr$CLr / b_ehr$CLr_pub - 0.7 / 0.9) < 1e-6,
+  b_ehr$CLg / b_ehr$CLg_pub < 0.5,
+  # what does agree
+  abs(b_ehr$CLh / b_ehr$CLh_pub - 1) < 0.03,
+  abs(b_egr$CLr / b_egr$CLr_pub - 1) < 0.01,
+  abs(b_egr$F / b_egr$F_pub - 1) < 0.01
+)
+```
+
+The alternative values are shown here by overriding the packaged parameters in
+the closed form. They diagnose the mismatch; the packaged models are unchanged.
+
+```{r table3-b-alt}
+knitr::kable(
+  bind_rows(
+    closed_form("Ibarra_2021_enterogastric_drugB", krel = 1e6, over = c(kcs = 0.15)) |> mutate(override = "kcs = 0.15"),
+    closed_form("Ibarra_2021_enterohepatic_drugB", krel = 1e6, over = c(kr = 0.09, kg = 0.55)) |> mutate(override = "kr = 0.09, kg = 0.55")
+  ) |> select(model, override, CLh, CLg, CLr, F, Vss_instant = Vss),
+  digits = 3,
+  caption = "Drug B with the values that Table 3 implies (Vss in the instant-release limit)."
+)
+```
+
+# Replicate Figure 7 (EHR drug A, varying hepatobiliary secretion)
+
+Figure 7 varies `khb` so that the hepatobiliary extraction
+`Ehb = khb / (khc + khb + kh)` takes the labelled values 0-58%. The matching
+`khb` is `Ehb * (khc + kh) / (1 - Ehb)`; 22% is the packaged value (`khb = 1`).
+
+```{r fig7}
+ehb <- c(0, 0.12, 0.22, 0.30, 0.36, 0.45, 0.53, 0.58)
+th <- uis[["Ibarra_2021_enterohepatic_drugA"]]$theta
+khb <- ehb * (exp(th[["lkhc"]]) + exp(th[["lkh"]])) / (1 - ehb)
+ev7 <- make_events("IV", 96, 0.05, ids = seq_along(ehb))
+f7 <- rxode2::rxSolve(
+  rxode2::zeroRe(uis[["Ibarra_2021_enterohepatic_drugA"]]),
+  events = ev7,
+  params = data.frame(id = seq_along(ehb), lkbile = log(pmax(khb, 1e-12))),
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e6, returnType = "data.frame"
+) |>
+  mutate(Ehb = factor(paste0("Ehb ", round(100 * ehb[id]), "%"), levels = paste0("Ehb ", round(100 * ehb), "%"))) |>
+  group_by(id) |>
+  arrange(time, .by_group = TRUE) |>
+  distinct(time, .keep_all = TRUE) |>
+  mutate(AUC = c(0, cumsum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2))) |>
+  ungroup()
+f7 |>
+  select(time, Ehb, `Plasma concentration (mg/L)` = Cc, `Plasma AUC (mg*h/L)` = AUC) |>
+  pivot_longer(-c(time, Ehb)) |>
+  ggplot(aes(time, value, colour = Ehb)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Time (h)", y = NULL, colour = NULL, caption = "Replicates Figure 7 of Ibarra 2021.") +
+  theme(legend.position = "bottom")
+```
+
+The cumulative AUC (right panel) is the running trapezoid of the simulated
+profile, plotted as in the paper; the PKNCA AUC check follows. The end-of-curve
+AUCs read off Figure 7 at 96 h are about 86.5, 94.5, 101.5, 107.5, 113.5, 123.5,
+131.5 and 139 mg*h/L.
+
+```{r fig7-check}
+auc96 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(f7 |> select(id, time, Cc), Cc ~ time | id),
+  PKNCA::PKNCAdose(data.frame(id = seq_along(ehb), time = 0, amt = 100), amt ~ time | id),
+  intervals = data.frame(start = 0, end = 96, auclast = TRUE),
+  options = list(auc.method = "linear")
+))
+auc96 <- as.data.frame(auc96) |>
+  filter(PPTESTCD == "auclast") |>
+  arrange(id)
+fig7_tab <- data.frame(
+  Ehb = paste0(round(100 * ehb), "%"), khb = khb,
+  AUC96_sim = auc96$PPORRES,
+  AUC96_fig7 = c(86.5, 94.5, 101.5, 107.5, 113.5, 123.5, 131.5, 139)
+)
+knitr::kable(fig7_tab, digits = 2)
+stopifnot(max(abs(fig7_tab$AUC96_sim / fig7_tab$AUC96_fig7 - 1)) < 0.05)
+```
+
+# Replicate Figure 5 (sensitivity of CL to hepatobiliary secretion)
+
+Figure 5 plots, for 1000 virtual subjects of each EHR drug type, the
+individual clearance relative to the typical value against the individual
+`khb` relative to its typical value. Here 200 subjects per drug type are drawn
+from the packaged IIV with `rxSolve()`, and each subject's clearance is computed
+from its individual rate constants with the closed form, which the Table 3
+section showed agrees with PKNCA on the simulated profiles to within 0.5%.
+
+```{r fig5}
+rxode2::rxSetSeed(20210311)
+kcols <- c("kh", "kg", "kr", "ka", "kch", "khc", "kcg", "kgh", "kbile")
+fig5 <- bind_rows(lapply(nms[1:3], function(n) {
+  sim <- rxode2::rxSolve(
+    uis[[n]],
+    events = make_events("IV", 10, 10, ids = 1:200),
+    returnType = "data.frame"
+  )
+  indiv <- sim |>
+    filter(time == 0) |>
+    distinct(id, .keep_all = TRUE)
+  have <- intersect(kcols, names(indiv))
+  typ <- closed_form(n)$CL
+  indiv$cl <- vapply(seq_len(nrow(indiv)), function(i) {
+    closed_form(n, over = unlist(indiv[i, have]))$CL
+  }, numeric(1))
+  indiv |>
+    transmute(
+      drug = sub(".*_drug", "Drug ", n),
+      rel_khb = kbile / kpar(n, "kbile"),
+      rel_cl = cl / typ
+    )
+}))
+ggplot(fig5, aes(rel_khb, rel_cl)) +
+  geom_point(shape = 1, colour = "darkorange3") +
+  geom_smooth(method = "loess", formula = y ~ x, se = FALSE, colour = "steelblue4") +
+  facet_wrap(~drug) +
+  coord_cartesian(xlim = c(0, 5.2), ylim = c(0.5, 1.55)) +
+  labs(x = "Relative change in khb", y = "Relative change in CL", caption = "Replicates the CL row of Figure 5 of Ibarra 2021.")
+```
+
+The trend lines of Figure 5 run from about 1.2 to 0.7 for drug A, 1.1 to 0.8
+for drug B and 1.05 to 0.9 for drug C as the relative `khb` goes from 0 to 5.
+Holding every other constant at its typical value, the closed form gives the
+same end points for drugs A and C. Drug B with its printed constants falls more
+steeply (1.17 to 0.69); with the `kr` and `kg` that Table 3 implies it gives
+1.13 to 0.77, close to the figure, which is further evidence that the drug-B
+row of Supplementary Table Ia is not the set the authors simulated.
+
+```{r fig5-check}
+cl_ends <- function(n, over = NULL) {
+  base <- closed_form(n, over = over)$CL
+  kb <- kpar(n, "kbile", over)
+  c(
+    khb_x0 = closed_form(n, over = c(over, kbile = 1e-9 * kb))$CL / base,
+    khb_x5 = closed_form(n, over = c(over, kbile = 5 * kb))$CL / base
+  )
+}
+ends <- rbind(
+  t(sapply(nms[1:3], cl_ends)),
+  `Ibarra_2021_enterohepatic_drugB (kr = 0.09, kg = 0.55)` =
+    cl_ends("Ibarra_2021_enterohepatic_drugB", over = c(kr = 0.09, kg = 0.55))
+)
+ends
+stopifnot(
+  abs(ends[1, "khb_x0"] - 1.2) < 0.06, abs(ends[1, "khb_x5"] - 0.7) < 0.06,
+  abs(ends[3, "khb_x0"] - 1.05) < 0.06, abs(ends[3, "khb_x5"] - 0.9) < 0.06,
+  # drug B: printed constants miss the figure's right end, the Table 3 set meets it
+  ends[2, "khb_x5"] < 0.72,
+  abs(ends[4, "khb_x0"] - 1.1) < 0.06, abs(ends[4, "khb_x5"] - 0.8) < 0.06
+)
+# Cohort: the median relative CL sits near 1 (centre, not extremes).
+med <- fig5 |>
+  group_by(drug) |>
+  summarise(median_rel_cl = median(rel_cl))
+med
+stopifnot(all(abs(med$median_rel_cl - 1) < 0.1))
+```
+
+# Assumptions and deviations
+
+* **Six files, one per drug type.** The authors defined three parameter sets
+  for each of two structural models. Each set is packaged as a self-contained
+  model so it can be loaded by name; the vignette ties them together.
+* **Release schedule.** The authors switched the gallbladder or stomach release
+  on and off by dosing a switch compartment with `+1` at 8, 16.2, 24.4, ... h
+  and `-1` at 8.2, 16.4, 24.6, ... h (R scripts, `step1` / `step2`), so the
+  windows recur every 8.2 h, not every 8 h as the Methods text says. The
+  packaged models put the same schedule inside `model()` as a periodic gate with
+  fixed parameters `tmeal = 8 h`, `durrel = 0.2 h` and `krel = 50 1/h`. The
+  gate is a discontinuity in time, so simulations must carry zero-amount dose
+  records at the window edges, as `make_events()` above does; without them the
+  solver can step over a window.
+* **Window timing is from time zero of the simulation**, not from the dose,
+  as in the authors' code.
+* **Drug C has no intestinal elimination** (`kg = 0.0` with no variability in
+  Supplementary Tables Ia and Ib), so the `kg` term is left out of those models
+  rather than carried as `log(0)`.
+* **IIV.** Supplementary Tables Ia / Ib give a standard deviation for each
+  log-normal rate constant; the variances are their squares. The Methods text
+  calls the same numbers coefficients of variation, which they approximate.
+* **No residual error.** The paper simulates deterministic and
+  variability-only profiles.
+* **Drug B values.** The packaged drug-B models use the printed Supplementary
+  Table values (EHR `kg = 0.2`, `kr = 0.07`; EGR `kcs = 1.5`), which do not
+  reproduce Table 3 of the main text; see the Table 3 section above for the
+  evidence and the values that would.
+* **Not packaged.** The EHR' and EGR' variants (first-order gallbladder or
+  stomach release, used only to derive `Vss`) are not packaged, because their
+  release constants `kbg` and `ksg` are not printed.
+* **Compartment names.** The paper's gut compartment (lumen and gut wall
+  lumped) is `gut_lumen`, the hepatocyte compartment is `liver`, the gastric
+  parietal cells are `int_stomach` and the gastric lumen is `stomach`.
+* **Erratum search.** No erratum or correction notice for this article was
+  found in the PMC record (checked 2026-12-02).

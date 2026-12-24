@@ -115,8 +115,8 @@ Haynes_2025_cephalexin <- function() {
     # allometric terms in model() scale them down to infant weights.
     ltlag <- log(0.61); label("Absorption lag time (h)")  # Haynes 2025 Table 2, 'Lag time (Tlag, h)' = 0.61 (RSE 21.0%, 95% CI 0.41-0.91)
     lka <- log(1.32); label("Absorption rate constant at the reference postnatal age (1/h)")  # Haynes 2025 Table 2, 'Absorption rate constant (Ka, 1/h)' = 1.32 (RSE 21.2%, 95% CI 0.88-1.97)
-    lvc <- log(30.63); label("Apparent volume of distribution Vd/F (L/70 kg)")  # Haynes 2025 Table 2, 'Apparent volume of distribution (Vd/F, L/70kg)' = 30.63 (RSE 5.64%, 95% CI 27.43-34.20)
-    lcl <- log(6.33); label("Apparent clearance CL/F (L/h/70 kg)")  # Haynes 2025 Table 2, 'Apparent clearance (Cl/F, L/h/70kg)' = 6.33 (RSE 4.49%, 95% CI 5.80-6.91)
+    lvc <- log(30.63); label("Apparent volume of distribution Vd/F; for a 70 kg reference (L)")  # Haynes 2025 Table 2, 'Apparent volume of distribution (Vd/F, L/70kg)' = 30.63 (RSE 5.64%, 95% CI 27.43-34.20)
+    lcl <- log(6.33); label("Apparent clearance CL/F; for a 70 kg reference (L/h)")  # Haynes 2025 Table 2, 'Apparent clearance (Cl/F, L/h/70kg)' = 6.33 (RSE 4.49%, 95% CI 5.80-6.91)
 
     # Covariate effects. Both weight exponents were held fixed by the authors
     # (Results 'Final Model': "exponent fixed to 0.75" / "linear scaling ...

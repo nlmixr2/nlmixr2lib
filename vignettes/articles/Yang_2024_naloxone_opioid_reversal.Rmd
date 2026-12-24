@@ -150,6 +150,8 @@ nal_arms <- data.frame(
   dose_ug = c(2000, 10000)
 )
 
+# Fixed seed: the draws below feed reported results.
+set.seed(20240101)
 sim_naloxone <- lapply(seq_len(nrow(nal_arms)), function(i) {
   ev <-
     et(amt = nal_arms$dose_ug[[i]], cmt = "depot", time = 0) |>
@@ -306,13 +308,21 @@ dose time. `first_crossing()` returns the first time ventilation falls below a
 given fraction of its own baseline.
 
 ```{r oird-helpers}
+# The opioid models declare two endpoints (Cc, VE), so ventilation
+# observation rows sit on the opioid `effect` ODE state with dvid = 2 (VE,
+# the second of the model's `~` lines). Dose rows carry no dvid.
+ve_obs <- function(ev) {
+  ev$dvid <- ifelse(ev$evid == 0L, 2L, NA_integer_)
+  ev
+}
+
 solve_oird <- function(model, opioid_ug, nal_time = NA, nal_ug = 10000,
                        tmax = 900, dt = 0.1, wt = 70) {
   ev <- et(amt = opioid_ug, cmt = "central", time = 0)
   if (!is.na(nal_time)) {
     ev <- et(ev, amt = nal_ug, cmt = "depot_naloxone", time = nal_time)
   }
-  ev <- et(ev, seq(0, tmax, by = dt), cmt = "VE")
+  ev <- et(ev, seq(0, tmax, by = dt), cmt = "effect") |> ve_obs()
   rxSolve(model, ev, params = c(WT = wt), omega = NA, returnType = "data.frame")
 }
 
@@ -526,7 +536,8 @@ prophylaxis <- function(model, opioid_ug, lead) {
   ev <-
     et(amt = 10000, cmt = "depot_naloxone", time = 0) |>
     et(amt = opioid_ug, cmt = "central", time = lead) |>
-    et(seq(0, 900, by = 0.1), cmt = "VE")
+    et(seq(0, 900, by = 0.1), cmt = "effect") |>
+    ve_obs()
   d <- rxSolve(model, ev, params = c(WT = 70), omega = NA, returnType = "data.frame")
   d$time <- d$time - lead
   d[d$time >= 0, ]
@@ -592,7 +603,8 @@ fen_dose <- 44.1 * 70
 # Pass 1: opioid alone, to find each subject's trigger time.
 ev_pass1 <-
   et(amt = fen_dose, cmt = "central", time = 0) |>
-  et(seq(0, 600, by = 0.5), cmt = "VE") |>
+  et(seq(0, 600, by = 0.5), cmt = "effect") |>
+  ve_obs() |>
   et(id = seq_len(n_sub))
 dat1 <- as.data.frame(ev_pass1)
 dat1$WT <- 70
@@ -611,7 +623,8 @@ simulate_arm <- function(nal_ug) {
     idk <- trigger_by_id$id[[k]]
     e <- et(amt = fen_dose, cmt = "central", time = 0) |>
       et(amt = nal_ug, cmt = "depot_naloxone", time = trigger_by_id$t_trig[[k]]) |>
-      et(seq(0, 600, by = 0.5), cmt = "VE")
+      et(seq(0, 600, by = 0.5), cmt = "effect") |>
+      ve_obs()
     d <- as.data.frame(e)
     d$id <- idk
     d

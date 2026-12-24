@@ -296,17 +296,17 @@ Gu_2025_rivaroxaban <- function() {
     # gradient than the paper's own results show. See the vignette
     # "Assumptions and deviations" section for the three-way check.
     e_crcl_cl                    <-  1.53;   label("Power exponent of creatinine clearance on CL/F, referenced to 97.7 mL/min (unitless)")  # Gu 2025 Table 3 CL_crcl = 1.53 (%RSE 11.9; bootstrap 1.53 [1-1.97]); reference 97.7 mL/min from the Results section 3.2 equation
-    e_snp_abcb1_rs1045642_hom_cl <- -0.204;  label("log-scale multiplier of the ABCB1 rs1045642 AA genotype on CL/F (unitless; exp(-0.204) = 0.815)")  # Gu 2025 Results section 3.2 equation; Table 3 CL_A642 = 0.815 (%RSE 7.29; bootstrap 0.821 [0.615-0.96])
+    e_snp_abcb1_rs1045642_hom_cl <- -0.204;  label("log-scale multiplier of the ABCB1 rs1045642 AA genotype on CL/F; exp(-0.204) = 0.815 (unitless)")  # Gu 2025 Results section 3.2 equation; Table 3 CL_A642 = 0.815 (%RSE 7.29; bootstrap 0.821 [0.615-0.96])
 
     # Morbid state ("healthy volunteer" vs "patient"). Gu 2025 reports the two
     # typical clearances rather than a coefficient: TVCL = 6.48 L/h for healthy
     # volunteers and 8.35 L/h for patients (Results section 3.2, Table 3). lcl is
     # anchored on the patient state, so the healthy shift is log(6.48 / 8.35).
-    e_dis_healthy_cl <- log(6.48 / 8.35); label("log-scale multiplier of healthy-participant status on CL/F (unitless; exp(e_dis_healthy_cl) = 0.776)")  # Gu 2025 Table 3: CL/F = 6.48 L/h for healthy volunteers (%RSE 15.7; bootstrap 6.34 [4.89-7.38]) vs 8.35 L/h for patients
+    e_dis_healthy_cl <- log(6.48 / 8.35); label("log-scale multiplier of healthy-participant status on CL/F; exp(e_dis_healthy_cl) = 0.776 (unitless)")  # Gu 2025 Table 3: CL/F = 6.48 L/h for healthy volunteers (%RSE 15.7; bootstrap 6.34 [4.89-7.38]) vs 8.35 L/h for patients
 
     # Dose-level relative bioavailability, referenced to the 15 mg dose group.
-    e_dose_10mg_fdepot <- fixed(log(1.363)); label("log-scale multiplier of the 10 mg dose level on F1 (unitless; exp(e_dose_10mg_fdepot) = 1.363)")  # Gu 2025 Table 3: F 10mg = 1.363 FIX (estimated at the base-model stage, then held constant because only 2 of 105 patients received 10 mg)
-    e_dose_20mg_fdepot <- log(0.537);        label("log-scale multiplier of the 20 mg dose level on F1 (unitless; exp(e_dose_20mg_fdepot) = 0.537)")  # Gu 2025 Table 3: F 20mg = 0.537 (%RSE 15.6; bootstrap 0.524 [0.413-0.609])
+    e_dose_10mg_fdepot <- fixed(log(1.363)); label("log-scale multiplier of the 10 mg dose level on F1; exp(e_dose_10mg_fdepot) = 1.363 (unitless)")  # Gu 2025 Table 3: F 10mg = 1.363 FIX (estimated at the base-model stage, then held constant because only 2 of 105 patients received 10 mg)
+    e_dose_20mg_fdepot <- log(0.537);        label("log-scale multiplier of the 20 mg dose level on F1; exp(e_dose_20mg_fdepot) = 0.537 (unitless)")  # Gu 2025 Table 3: F 20mg = 0.537 (%RSE 15.6; bootstrap 0.524 [0.413-0.609])
 
     # IIV. Gu 2025 Table 3 reports each IIV as a bare percentage in a column
     # shared with the proportional residual error, whose printed 26.3% is

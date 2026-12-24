@@ -130,8 +130,8 @@ Chotsiri_2024_carboxyprimaquine <- function() {
     # SD is the square root; the published number stays visible inside
     # sqrt().
     # ------------------------------------------------------------------
-    expSd      <- sqrt(0.0328); label("Residual SD on the natural-log scale, venous plasma (log units)")     # Table 2 'sigma_VP 0.0328 (8.96% RSE)'
-    expSd_Ccap <- sqrt(0.101);  label("Residual SD on the natural-log scale, capillary plasma (log units)")  # Table 2 'sigma_CP 0.101 (8.84% RSE)'
+    expSd      <- sqrt(0.0328); label("Residual SD on the natural-log scale, venous plasma; log units (unitless)")     # Table 2 'sigma_VP 0.0328 (8.96% RSE)'
+    expSd_Ccap <- sqrt(0.101);  label("Residual SD on the natural-log scale, capillary plasma; log units (unitless)")  # Table 2 'sigma_CP 0.101 (8.84% RSE)'
   })
 
   model({

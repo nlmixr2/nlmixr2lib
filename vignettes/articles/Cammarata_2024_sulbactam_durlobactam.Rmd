@@ -137,8 +137,8 @@ table below collects them.
 | `e_renalimp_sev_cl` | -0.58 | Table 1, Durlobactam, `BCLCRNLT30` |
 | `etalcl`, `etalvc`, covariance | 0.0778, 0.0757, 0.0494 | Table 1, Durlobactam, `omega^2 CL`, `omega^2 Vc`, `Covariance` |
 | `etalvp` | 0.0773 | Table 1, Durlobactam, `omega^2 Vp` |
-| `propSdPhase1`, `addSdPhase1` | sqrt(0.019), sqrt(0.00136) | Table 1, Durlobactam, `sigma^2 plasma, Proportional / Additive Phase 1` |
-| `propSdPhase2`, `propSdPhase3` | sqrt(0.0794), sqrt(0.203) | Table 1, Durlobactam, `sigma^2 plasma, Proportional Phase 2 / Phase 3` |
+| `propSd_Cc_phase1`, `addSd_Cc_phase1` | sqrt(0.019), sqrt(0.00136) | Table 1, Durlobactam, `sigma^2 plasma, Proportional / Additive Phase 1` |
+| `propSd_Cc_phase2`, `propSd_Cc_phase3` | sqrt(0.0794), sqrt(0.203) | Table 1, Durlobactam, `sigma^2 plasma, Proportional Phase 2 / Phase 3` |
 | `lcl_sbt` (sulbactam CL) | 13.5 L/h | Table 1, Sulbactam, `CL` |
 | `e_crcl_cl_renal_sbt` | 1.14 | Table 1, Sulbactam, `CL R, CLcr power` |
 | `lvc_sbt`, `lq_sbt`, `lvp_sbt` | 12 L, 7.88 L/h, 6.99 L | Table 1, Sulbactam, `Vc` / `Q` / `Vp` |

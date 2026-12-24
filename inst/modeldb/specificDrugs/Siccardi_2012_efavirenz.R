@@ -39,7 +39,7 @@ Siccardi_2012_efavirenz <- function() {
   covariateData <- list(
     SNP_CYP2B6_RS3745274_T_COUNT = list(
       description = "Count of CYP2B6 c.516G>T (rs3745274, p.Q172H) T-alleles per subject (0/1/2). 0 = GG homozygous wild-type, 1 = GT heterozygous, 2 = TT homozygous variant.",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = "0 (516GG homozygous wild-type)",
       notes = paste(
@@ -58,7 +58,8 @@ Siccardi_2012_efavirenz <- function() {
         "9.7 - 13.3 and 2.6 - 13.3 L/h. Cohort distribution (Siccardi 2012",
         "Results, 'Population PK model', n = 157): 41 subjects 516GT, 10",
         "subjects 516TT, therefore 106 subjects 516GG.",
-        sep = " "
+        sep = " ",
+        "Units: 0/1/2 alleles per subject."
       ),
       source_name = "CYP2B6 516 G>T genotype"
     )
@@ -242,7 +243,7 @@ Siccardi_2012_efavirenz <- function() {
 
     # ---- Residual error ------------------------------------------------
     propSd <- fixed(0)
-    label("Proportional residual SD (fraction; 0 -- magnitude not reported in the source)")  # Siccardi 2012 Results, 'Population PK model': 'residual variability was best described by a proportional structure; the inclusion of an additive structure did not improve the model'. The structure is stated but no magnitude is reported anywhere in the paper, so the proportional SD is held at zero rather than invented.
+    label("Proportional residual SD; 0 -- magnitude not reported in the source (fraction)")  # Siccardi 2012 Results, 'Population PK model': 'residual variability was best described by a proportional structure; the inclusion of an additive structure did not improve the model'. The structure is stated but no magnitude is reported anywhere in the paper, so the proportional SD is held at zero rather than invented.
   })
 
   model({

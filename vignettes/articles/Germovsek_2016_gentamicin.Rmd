@@ -36,23 +36,24 @@ mod_meta <- nlmixr2est::nlmixr(readModelDb("Germovsek_2016_gentamicin"))$meta
 
 This vignette validates the packaged `Germovsek_2016_gentamicin` model against
 the DDMORE Foundation Model Repository entry **DDMODEL00000238**, the source
-from which it was extracted. The Germovsek 2016 publication PDF was not
-available when this model was built, so the validation strategy is the
-self-consistency check: re-simulate the bundle's shipped event table and
-confirm the typical-value trajectory matches the bundle's NONMEM listing and
-shipped concentrations.
+from which it was extracted, by a self-consistency check: re-simulate the
+bundle's shipped event table and confirm the typical-value trajectory matches
+the bundle's NONMEM listing and shipped concentrations. The publication
+supplies the population description below (its Table 1); it reports no
+population Cmax or AUC summaries to compare against (see the NCA section).
 
 # Population
 
 The Germovsek 2016 meta-analysis pooled 1,325 gentamicin concentrations from
 205 patients (neonates and infants) across three studies: Glasgow (Thomson
-1988), Uppsala (Nielsen 2009), and Estonia (unpublished). The full publication
-was not available when this model was built, so detailed demographics (age
-range, weight range, sex balance, race / ethnicity, indication) could not be
-cross-checked. The DDMORE bundle's `Simulated_simdataDDM.csv` uses median
-covariates from the original analysis (WT 2.12 kg, PMA 33 weeks, PNA 5.4 days,
-GA 34 weeks, CREAT 78 umol/L) -- representative of a preterm neonate around the
-first postnatal week.
+1988), Uppsala (Nielsen 2009), and Estonia (unpublished). In the model-building
+data set (Table 1 of the paper, median (range)) body weight was 2.12
+(0.53-5.05) kg, postmenstrual age 33.0 (23.3-43.8) weeks, postnatal age 5.4
+(1-66) days and gestational age 34.0 (23.3-42.1) weeks; 89 of the 205 (43%)
+were female. The paper does not report race or ethnicity. The DDMORE bundle's
+`Simulated_simdataDDM.csv` uses the median covariates of that data set (WT
+2.12 kg, PMA 33 weeks, PNA 5.4 days, GA 34 weeks, CREAT 78 umol/L) --
+representative of a preterm neonate around the first postnatal week.
 
 ```{r population}
 str(mod_meta$population)
@@ -122,20 +123,29 @@ ref_cov <- list(
   CREAT     = 78            # umol/L
 )
 
+# Every cohort stays inside the model's covariate domain (Germovsek 2016
+# Discussion: PMA < 44 weeks, or a term neonate under 4 weeks old). The
+# typical-for-PMA creatinine TCREA = -2.8488 * PMA + 166.48 reaches zero at
+# PMA 58.4 weeks and is negative beyond it, where (CREAT / TCREA)^-0.13 is
+# undefined and the solve fails.
 cohorts <- tibble::tibble(
-  cohort       = c("median (simdata)", "term newborn", "older infant"),
-  WT_kg        = c(2.12, 3.50, 6.00),
-  PMA_weeks    = c(33,   40,   60),
-  PNA_days     = c(5.4,  3,    150),
-  CREAT_uM     = c(78,   55,   30)
+  cohort       = c("median (simdata)", "term newborn", "older term neonate"),
+  WT_kg        = c(2.12, 3.50, 4.20),
+  PMA_weeks    = c(33,   40,   43),
+  PNA_days     = c(5.4,  3,    21),
+  CREAT_uM     = c(78,   55,   35)
 )
+stopifnot(all(-2.8488 * cohorts$PMA_weeks + 166.48 > 0))
 
 # Dosing -- gentamicin 5 mg/kg IV q24h x 5 doses, 5-minute infusions.
-# `rate` chosen so amt / rate = 1/12 h = 5 minutes.
+# `rate` chosen so amt / rate = 1/12 h = 5 minutes. The samples at 0 and 96 h
+# (the start of each NCA interval; an infusion starting there has not raised
+# the concentration yet) let PKNCA compute AUClast over 0-24 h and 96-120 h,
+# and the end-of-infusion samples (0.083, 24.083, 96.083 h) give Cmax.
 dose_times    <- c(0, 24, 48, 72, 96)
-sample_times  <- c(0.083, 0.5, 1, 2, 4, 8, 12, 24,
+sample_times  <- c(0, 0.083, 0.5, 1, 2, 4, 8, 12, 24,
                    24.083, 24.5, 25, 26, 28, 32, 36, 48,
-                   72.5, 96.5, 100, 110, 120)
+                   72.5, 96, 96.083, 96.5, 100, 110, 120)
 
 make_subject <- function(idx, row) {
   amt   <- 5 * row$WT_kg                   # mg
@@ -175,6 +185,7 @@ sim_typical <- rxode2::rxSolve(
   keep   = c("cohort")
 ) |>
   as.data.frame()
+stopifnot(!anyNA(sim_typical$Cc))
 ```
 
 ```{r simulate-stochastic}
@@ -191,6 +202,7 @@ sim_stoch <- rxode2::rxSolve(
   keep   = c("cohort")
 ) |>
   as.data.frame()
+stopifnot(!anyNA(sim_stoch$Cc))
 ```
 
 # Self-consistency check against the DDMORE bundle
@@ -284,16 +296,14 @@ sim_stoch |>
 # PKNCA on the simulated cohort
 
 PKNCA is run on the typical-value cohort over the first dosing interval
-(0-24 h) and the steady-state interval (96-120 h). The Germovsek 2016
-publication was not available when this model was built, so the simulated NCA
-values cannot be compared side-by-side against published Cmax / AUC tables;
-they are reported here as a sanity check that the simulation pipeline produces
+(0-24 h) and the steady-state interval (96-120 h). Germovsek 2016 reports no
+Cmax or AUC tables by cohort, so the simulated NCA values are reported here as
+a sanity check that the simulation pipeline produces
 NCA values in the expected clinical range for gentamicin (Cmax in the 5-15 mg/L
 range, trough in the < 2 mg/L range for once-daily neonatal dosing).
 
 ```{r pknca}
 sim_for_nca <- sim_typical |>
-  filter(!is.na(Cc)) |>
   select(id, time, Cc, cohort) |>
   as.data.frame()
 
@@ -333,11 +343,12 @@ knitr::kable(
 
 ## Comparison against published NCA
 
-The Germovsek 2016 publication PDF was not available when this model was
-built, so the in-paper NCA tables (Cmax, AUC, trough by PMA / PNA stratum)
-cannot be reproduced here. When it is, the PKNCA outputs above should be
-compared against any in-paper Cmax / AUC / Cmin values reported by
-Germovsek et al.
+Germovsek 2016 has no NCA table to reproduce. Its peak and AUC0-t results
+(Table 3) are prediction errors of individual Bayesian predictions, each made
+from one randomly selected sample of a neonate in the prospective evaluation
+data set, against the observed peak and the non-compartmental AUC0-t. They evaluate
+the model as a therapeutic-drug-monitoring tool and have no counterpart in a
+population simulation.
 
 # Assumptions and deviations
 
@@ -408,11 +419,20 @@ Germovsek et al.
   in `$PK` / `$DES`.** They are not declared as covariates in the
   packaged model.
 
-- **Validation strategy is the self-consistency check** (the linked
-  publication exists but was not available when this model was built).
-  PKNCA values shown above are informational; comparison against the
-  Germovsek 2016 published NCA / population-prediction figures could
-  not be performed.
+- **Validation strategy is the self-consistency check.** The publication
+  reports no NCA summaries, so the PKNCA values shown above are
+  informational. Its goodness-of-fit plots and visual predictive check
+  (Figures 1 and 2) are drawn on the individual study data, which are not
+  available, and are not reproduced here.
+
+- **Virtual cohort kept inside the covariate domain.** Germovsek et al.
+  state that the model applies to neonates with PMA < 44 weeks or to term
+  neonates under 4 weeks old (model-building data: PMA 23.3-43.8 weeks, PNA
+  1-66 days, WT 0.53-5.05 kg). The typical-for-PMA creatinine reference
+  TCREA = -2.8488 * PMA + 166.48 is linear in PMA, reaches zero at 58.4 weeks
+  and is negative beyond it, so the creatinine factor `(CREAT / TCREA)^-0.13`
+  has no real value for an older infant. The third cohort is therefore a term
+  neonate at 3 weeks of age (PMA 43 weeks) rather than an older infant.
 
 - **Missing-CREAT imputation.** The source `.mod` substitutes the typical
   PMA-dependent SCr (`TCREA = -2.8488 * PMA_weeks + 166.48`) when the

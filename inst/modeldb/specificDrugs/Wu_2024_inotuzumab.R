@@ -125,9 +125,9 @@ Wu_2024_inotuzumab <- function() {
     e_lbm_cl   <-  1.05;    label("Power exponent of LBM on CL_SS (unitless)")                            # Wu 2024 Table 3
     e_lbm_vc      <-  0.977;   label("Power exponent of LBM on Vc (unitless)")                               # Wu 2024 Table 3
     e_lbm_cl_time <-  0.687;   label("Power exponent of LBM on CL_TIME (unitless)")                          # Wu 2024 Table 3
-    e_all_cl   <- -0.767;   label("Fractional change in CL_SS for BCP-ALL (vs NHL, unitless)")            # Wu 2024 Table 3
-    e_all_cl_time <- -0.362;   label("Fractional change in CL_TIME for BCP-ALL (vs NHL, unitless)")          # Wu 2024 Table 3
-    e_all_kdes    <- -0.924;   label("Fractional change in cl_exp_kdes for BCP-ALL (vs NHL, unitless)")             # Wu 2024 Table 3
+    e_all_cl   <- -0.767;   label("Fractional change in CL_SS for BCP-ALL; vs NHL (unitless)")            # Wu 2024 Table 3
+    e_all_cl_time <- -0.362;   label("Fractional change in CL_TIME for BCP-ALL; vs NHL (unitless)")          # Wu 2024 Table 3
+    e_all_kdes    <- -0.924;   label("Fractional change in cl_exp_kdes for BCP-ALL; vs NHL (unitless)")             # Wu 2024 Table 3
     e_blstabl_kdes <- -0.0484; label("Power exponent of BLSTABL on cl_exp_kdes for BCP-ALL only (unitless)")        # Wu 2024 Table 3
     e_age_kdes    <- -0.296;   label("Power exponent of AGE on cl_exp_kdes for BCP-ALL only (unitless)")            # Wu 2024 Table 3
     e_ritux_cl <- -0.132;   label("Fractional change in CL_SS for concomitant rituximab (unitless)")      # Wu 2024 Table 3

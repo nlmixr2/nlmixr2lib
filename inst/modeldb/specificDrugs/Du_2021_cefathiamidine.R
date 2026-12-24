@@ -73,7 +73,7 @@ Du_2021_cefathiamidine <- function() {
     # Exponential residual error (Du 2021 Results: 'An exponential model best
     # described residual variability'), Y = IPRED * exp(eps) -> lnorm(). Table 2
     # ERR(1) = 22.6% as CV; SD on the log scale = sqrt(log(0.226^2 + 1)).
-    expSd <- 0.223191; label("Lognormal residual error (SD on the log scale)") # Du 2021 Table 2: ERR(1) = 22.6% (shrinkage 35.4%)
+    expSd <- 0.223191; label("Lognormal residual error (unitless)") # Du 2021 Table 2: ERR(1) = 22.6% (shrinkage 35.4%)
   })
   model({
     # Du 2021 Table 2: CL = theta_1 x (CW/10.25)^0.75 x F_age; F_age = (AGE/1.25)^theta_3;

@@ -7,6 +7,7 @@ Liu_2023_mAb_mouse_pbpk <- function() {
     dosing = "nmol",
     concentration = "nmol/L"
   )
+  dosing <- "plasma"
 
   compartmentData <- list(
     # Tissue vascular (plasma) space: mAb amount
@@ -149,11 +150,11 @@ Liu_2023_mAb_mouse_pbpk <- function() {
     #   (clup_scale_max - clup_scale_min) /
     #   (1 + (rt50_clup_scale / HEPARIN_RT) ^ hill_clup_scale)
     # (Liu 2023 Eq 1 / Eq 2; coefficients a, b, c, d of Table 2).
-    lclup_scale_min  <- log(0.67);  label("Pinocytotic-uptake scaling, lower plateau (low-heparin-retention antibodies; paper's F1 coefficient a, unitless)")   # Liu 2023 Table 2, coefficient a = 0.67 (CV% 1.28)
-    lclup_scale_max  <- log(3.65);  label("Pinocytotic-uptake scaling, upper plateau (high-heparin-retention antibodies; paper's F1 coefficient b, unitless)")  # Liu 2023 Table 2, coefficient b = 3.65 (CV% 3.37)
-    lrt50_clup_scale <- log(17.7);  label("HEPARIN_RT giving half-maximal pinocytotic-uptake scaling (paper's F1 coefficient c, min)")                          # Liu 2023 Table 2, coefficient c = 17.7 (CV% 0.543)
-    lhill_clup_scale <- log(22.7);  label("Sigmoidicity of the HEPARIN_RT to pinocytotic-uptake-scaling relationship (paper's F1 coefficient d, unitless)")     # Liu 2023 Table 2, coefficient d = 22.7 (CV% 7.89)
-    llymph_scale     <- fixed(log(1.45)); label("Organ-lymphatic-flow scaling coefficient (paper's F2, unitless)")                                              # Liu 2023 Results: "we fixed F2 to 1.45, the median F2 value in this panel"
+    lclup_scale_min  <- log(0.67);  label("Pinocytotic-uptake scaling, lower plateau; low-heparin-retention antibodies; paper's F1 coefficient a (unitless)")   # Liu 2023 Table 2, coefficient a = 0.67 (CV% 1.28)
+    lclup_scale_max  <- log(3.65);  label("Pinocytotic-uptake scaling, upper plateau; high-heparin-retention antibodies; paper's F1 coefficient b (unitless)")  # Liu 2023 Table 2, coefficient b = 3.65 (CV% 3.37)
+    lrt50_clup_scale <- log(17.7);  label("HEPARIN_RT giving half-maximal pinocytotic-uptake scaling; paper's F1 coefficient c (min)")                          # Liu 2023 Table 2, coefficient c = 17.7 (CV% 0.543)
+    hill_clup_scale <- 22.7;  label("Sigmoidicity of the HEPARIN_RT to pinocytotic-uptake-scaling relationship; paper's F1 coefficient d (unitless)")     # Liu 2023 Table 2, coefficient d = 22.7 (CV% 7.89)
+    llymph_scale     <- fixed(log(1.45)); label("Organ-lymphatic-flow scaling coefficient; paper's F2 (unitless)")                                              # Liu 2023 Results: "we fixed F2 to 1.45, the median F2 value in this panel"
 
     # --- System parameters -----------------------------------------------------
     # CLup is the one platform parameter Liu 2023 changed relative to Shah & Betts
@@ -167,20 +168,19 @@ Liu_2023_mAb_mouse_pbpk <- function() {
     lfcrn  <- fixed(log(4.98e-5)); label("Endosomal FcRn concentration (mol/L)")                 # inherited from Shah & Betts 2012 Table 6 (CV% 11.1)
     lkdeg  <- fixed(log(42.9));    label("Endosomal degradation rate of FcRn-unbound mAb (1/h)") # inherited from Shah & Betts 2012 Table 6 (CV% 15.7)
     lclnlf <- fixed(log(9.1));     label("Lymph-node-to-plasma transfer scaling C_LNLF (unitless)")         # inherited from Shah & Betts 2012 Table 6 (CV% > 50)
-    lkon   <- fixed(log(8.06e7));  label("FcRn-IgG association rate constant (1/M/h, mouse)")    # inherited from Shah & Betts 2012 text p.73, mouse value
-    lkoff  <- fixed(log(6.55));    label("FcRn-IgG dissociation rate constant (1/h, mouse)")     # inherited from Shah & Betts 2012 text p.73, mouse value
+    lkon   <- fixed(log(8.06e7));  label("FcRn-IgG association rate constant; mouse (1/M/h)")    # inherited from Shah & Betts 2012 text p.73, mouse value
+    lkoff  <- fixed(log(6.55));    label("FcRn-IgG dissociation rate constant; mouse (1/h)")     # inherited from Shah & Betts 2012 text p.73, mouse value
 
     # Liu 2023 states only that a proportional error variance model was assumed
     # ("Estimation and simulation"); no residual-error magnitude is reported
     # anywhere in the paper or its supplement, so it is carried as fixed(0).
-    propSd <- fixed(0); label("Proportional residual error (fraction; magnitude not reported)")
+    propSd <- fixed(0); label("Proportional residual error; magnitude not reported (fraction)")
   })
 
   model({
     clup_scale_min  <- exp(lclup_scale_min)
     clup_scale_max  <- exp(lclup_scale_max)
     rt50_clup_scale <- exp(lrt50_clup_scale)
-    hill_clup_scale <- exp(lhill_clup_scale)
     lymph_scale     <- exp(llymph_scale)
 
     clup_pv <- exp(lclup)
@@ -221,11 +221,12 @@ Liu_2023_mAb_mouse_pbpk <- function() {
 
     # Lung. Volumes and reflection coefficient from Table 1 / text p.73. The lung
     # plasma flow is derived below as the sum of the arterial supplies to the
-    # other 14 tissues (see sum_q_X) rather than taken as Table 1's 373 mL/h:
-    # 373 mL/h includes the 1.65 mL/h perfusing the lymph node, which is not a
-    # mAb-transport path in this model, and using it directly opens a 0.4%
-    # arterial leak that is an order of magnitude larger than the antibodies'
-    # true clearance (2.6-29 uL/h, Supplementary Table S1).
+    # other 14 tissues (see sum_q_X, 371.51 mL/h) rather than taken as Table 1's
+    # 373 mL/h. The 1.49 mL/h difference is the lymph node's perfusion (1.65 mL/h
+    # in Table 1, within the table's rounding), which is not a mAb-transport path
+    # in this model; using 373 mL/h directly opens a 0.4% arterial leak that is an
+    # order of magnitude larger than the antibodies' true clearance (2.6-29 uL/h,
+    # Supplementary Table S1).
     v_lu_vp <- 0.0295 / 1000; v_lu_e <- 0.00102 / 1000; v_lu_is <- 0.0384 / 1000
     sv_lu   <- 0.95
 

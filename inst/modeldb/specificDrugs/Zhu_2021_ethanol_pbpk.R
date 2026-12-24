@@ -35,6 +35,7 @@ Zhu_2021_ethanol_pbpk <- function() {
   )
   vignette <- "Zhu_2021_ethanol"
   units <- list(time = "min", dosing = "mmol", concentration = "mmol/L")
+  dosing <- "stomach"
 
   # Organ tissue states and the acetaldehyde (`_acald`) mirror of each have
   # no canonical name in the register (a_pancreas, a_stomach, the lumen
@@ -95,12 +96,13 @@ Zhu_2021_ethanol_pbpk <- function() {
     ),
     BODYFAT_PCT = list(
       description = "Percent total body fat",
-      units = "% (percent, 0-100)",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Adipose mass = 0.01 * BODYFAT_PCT * WT (organVolM.m). All paper",
-        "simulations use 20 percent."
+        "simulations use 20 percent.",
+        "Units: percent, 0-100."
       ),
       source_name = "fat"
     )
@@ -193,7 +195,7 @@ Zhu_2021_ethanol_pbpk <- function() {
     # ---- Absorption / transit vs drink ethanol fraction (S2 Text) ----------
     # k = c2*drink_frac^2 + c1*drink_frac + c0, drink_frac as a fraction
     # (0.2 = 20 percent w/w). Fitted by the authors to Mitchell 2014 (Fig 3).
-    drink_frac <- fixed(0.2); label("Drink ethanol fraction, w/w (unitless; 0.2 = 20 percent)") # Figs 4-8 scenario; lumen decay of the deposited Fig 4 trajectory back-solves 0.200
+    drink_frac <- fixed(0.2); label("Drink ethanol fraction, w/w; 0.2 = 20 percent (unitless)") # Figs 4-8 scenario; lumen decay of the deposited Fig 4 trajectory back-solves 0.200
     kstom_c2 <- fixed(0.7135); label("Stomach absorption rate, quadratic coefficient (1/min)") # S2 Text Eq S2.1
     kstom_c1 <- fixed(-0.0985); label("Stomach absorption rate, linear coefficient (1/min)") # S2 Text Eq S2.1
     kstom_c0 <- fixed(0.0112); label("Stomach absorption rate, intercept (1/min)") # S2 Text Eq S2.1
@@ -218,8 +220,8 @@ Zhu_2021_ethanol_pbpk <- function() {
     f_acald <- fixed(1 / 360); label("Fraction of the hepatic ADH flux appearing as free acetaldehyde (unitless)") # ODE.m dC(25), r(8)/360
 
     # ---- Scenario scalars (Figs 5-7) --------------------------------------
-    fexpr_liver <- fixed(1); label("Hepatic enzyme expression relative to normal (unitless; Fig 5)") # ODE.m aLiver; Fig 5 varies 1, 0.75, 0.5, 0.25, 0.1
-    f_aldh2 <- fixed(1); label("ALDH2 isoform activity relative to wild type (unitless; Table 4)") # Table 4 / aALDHtype.m; 1 = ALDH2.1 wild type
+    fexpr_liver <- fixed(1); label("Hepatic enzyme expression relative to normal; Fig 5 (unitless)") # ODE.m aLiver; Fig 5 varies 1, 0.75, 0.5, 0.25, 0.1
+    f_aldh2 <- fixed(1); label("ALDH2 isoform activity relative to wild type; Table 4 (unitless)") # Table 4 / aALDHtype.m; 1 = ALDH2.1 wild type
     c_disulfiram <- fixed(0); label("Steady blood disulfiram concentration (mg/L)") # main.m mglDisulfiram; Fig 7 uses 0, 2, 4, 6, 8 mg/L
     mw_disulfiram <- fixed(296.539); label("Disulfiram molar mass (g/mol)") # main.m Disulfiram = 1000*mglDisulfiram/296.539
     dsf_c2 <- fixed(0.0015); label("Disulfiram effect on ALDH2 activity, quadratic coefficient (1/uM^2)") # S3 Text Eq S3.1

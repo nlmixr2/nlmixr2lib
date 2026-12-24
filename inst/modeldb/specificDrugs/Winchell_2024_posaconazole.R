@@ -3,6 +3,7 @@ Winchell_2024_posaconazole <- function() {
   reference <- "Winchell G, de Greef R, Ouerdani A, Fauchet F, Wrishko RE, Mangin E, Bruno C, Waskin H. A population pharmacokinetic model for posaconazole intravenous solution and oral powder for suspension formulations in pediatric patients with neutropenia. Antimicrob Agents Chemother. 2024;68(4):e01197-23. doi:10.1128/aac.01197-23."
   vignette <- "Winchell_2024_posaconazole"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "posaconazole", units = "mg", specimen = "administration site", verified = TRUE),
@@ -63,8 +64,8 @@ Winchell_2024_posaconazole <- function() {
     # fixed(). Winchell 2024 Results: "The estimate of allometric
     # exponents for body weight on CL (0.624) and Vc (0.971)
     # approximated theoretical values (0.75 and 1, respectively)."
-    e_wt_cl <- 0.624; label("Allometric exponent of body weight on CL (unitless; estimated)")  # Winchell 2024 Table 2: alpha for CL = 0.624, RSE 9.86%
-    e_wt_vc <- 0.971; label("Allometric exponent of body weight on Vc (unitless; estimated)")  # Winchell 2024 Table 2: alpha for Vc = 0.971, RSE 7.86%
+    e_wt_cl <- 0.624; label("Allometric exponent of body weight on CL; estimated (unitless)")  # Winchell 2024 Table 2: alpha for CL = 0.624, RSE 9.86%
+    e_wt_vc <- 0.971; label("Allometric exponent of body weight on Vc; estimated (unitless)")  # Winchell 2024 Table 2: alpha for Vc = 0.971, RSE 7.86%
 
     # ==================================================================
     # Interindividual variability.
@@ -104,7 +105,7 @@ Winchell_2024_posaconazole <- function() {
     # so the SD applies directly on log(Cc), matching the sibling
     # posaconazole model vanIersel_2018_posaconazole.R.
     # ==================================================================
-    expSd <- 0.331; label("Log-scale (additive-on-log) residual standard deviation on Cc")  # Winchell 2024 Table 2: Residual error, SD = 0.331, RSE 4.71%
+    expSd <- 0.331; label("Log-scale (additive-on-log) residual standard deviation on Cc (unitless)")  # Winchell 2024 Table 2: Residual error, SD = 0.331, RSE 4.71%
   })
 
   model({

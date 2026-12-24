@@ -145,8 +145,8 @@ Kiriyama_2024_captopril_rat <- function() {
     # captopril's QT prolongation rise faster than nifedipine's, the
     # qualitative contrast the paper highlights in its Results.
     lke0_qt  <- log(4.05e-5); label("Effect-compartment equilibration rate ke0 for QT (1/min)")                        # Table 3 captopril QT ke0 = 4.05e-5 1/min
-    le0_qt   <- log(81.2);    label("Baseline QT interval before dosing, E0 (msec)")                                   # Table 3 captopril QT E0 = 81.2 msec
-    lemax_qt <- log(41.9);    label("Maximum QT prolongation, Emax (msec)")                                            # Table 3 captopril QT Emax = 41.9 msec
+    le0_qt   <- log(81.2);    label("Baseline QT interval before dosing, E0 (ms)")                                   # Table 3 captopril QT E0 = 81.2 msec
+    lemax_qt <- log(41.9);    label("Maximum QT prolongation, Emax (ms)")                                            # Table 3 captopril QT Emax = 41.9 msec
     lec50_qt <- log(4873);    label("Effect-compartment concentration at half-maximal QT effect, EC50 (ng/mL)")        # Table 3 captopril QT EC50 = 4873 ng/mL
     lhill_qt <- log(0.1347);  label("Hill coefficient gamma for the QT sigmoid (unitless)")                            # Table 3 captopril QT gamma = 0.1347
 
@@ -157,10 +157,10 @@ Kiriyama_2024_captopril_rat <- function() {
     # therefore fixed(0) rather than invented, and the model has no eta
     # terms: it reproduces the published typical-value curves exactly.
     # ==================================================================
-    addSd    <- fixed(0); label("Additive residual SD on plasma captopril (ng/mL; not reported by the paper)")
-    addSd_bp <- fixed(0); label("Additive residual SD on BP (mmHg; not reported by the paper)")
-    addSd_hr <- fixed(0); label("Additive residual SD on HR (beat/min; not reported by the paper)")
-    addSd_qt <- fixed(0); label("Additive residual SD on QT (msec; not reported by the paper)")
+    addSd    <- fixed(0); label("Additive residual SD on plasma captopril; not reported by the paper (ng/mL)")
+    addSd_bp <- fixed(0); label("Additive residual SD on BP; not reported by the paper (mmHg)")
+    addSd_hr <- fixed(0); label("Additive residual SD on HR; not reported by the paper (beat/min)")
+    addSd_qt <- fixed(0); label("Additive residual SD on QT; not reported by the paper (ms)")
   })
 
   model({
@@ -201,13 +201,22 @@ Kiriyama_2024_captopril_rat <- function() {
 
     # ---- 3. Effect compartments and sigmoid Emax responses ----
     d/dt(effect_bp) <- ke0_bp * (Cc - effect_bp)
-    bp <- e0_bp - emax_bp * effect_bp^hill_bp / (ec50_bp^hill_bp + effect_bp^hill_bp)
+    # max(effect_bp, 0): past washout, integration noise can take effect_bp slightly
+    # negative, where the non-integer power is NaN.
+    effect_bp_pos <- max(effect_bp, 0)
+    bp <- e0_bp - emax_bp * effect_bp_pos^hill_bp / (ec50_bp^hill_bp + effect_bp_pos^hill_bp)
 
     d/dt(effect_hr) <- ke0_hr * (Cc - effect_hr)
-    hr <- e0_hr - emax_hr * effect_hr^hill_hr / (ec50_hr^hill_hr + effect_hr^hill_hr)
+    # max(effect_hr, 0): past washout, integration noise can take effect_hr slightly
+    # negative, where the non-integer power is NaN.
+    effect_hr_pos <- max(effect_hr, 0)
+    hr <- e0_hr - emax_hr * effect_hr_pos^hill_hr / (ec50_hr^hill_hr + effect_hr_pos^hill_hr)
 
     d/dt(effect_qt) <- ke0_qt * (Cc - effect_qt)
-    qt <- e0_qt + emax_qt * effect_qt^hill_qt / (ec50_qt^hill_qt + effect_qt^hill_qt)
+    # max(effect_qt, 0): past washout, integration noise can take effect_qt slightly
+    # negative, where the non-integer power is NaN.
+    effect_qt_pos <- max(effect_qt, 0)
+    qt <- e0_qt + emax_qt * effect_qt_pos^hill_qt / (ec50_qt^hill_qt + effect_qt_pos^hill_qt)
 
     # ---- 4. Observations ----
     Cc ~ add(addSd)

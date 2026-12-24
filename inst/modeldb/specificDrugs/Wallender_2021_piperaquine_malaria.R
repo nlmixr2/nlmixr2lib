@@ -38,10 +38,10 @@ Wallender_2021_piperaquine_malaria <- function() {
     ),
     WAZ = list(
       description = "Weight-for-age z-score against the WHO Child Growth Standards.",
-      units = "unitless (z-score)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Acts on the EMBEDDED PK model only, through relative oral bioavailability, and therefore reaches the malaria hazard only through reduced piperaquine exposure. This is the paper's mechanism for the higher predicted malaria incidence in malnourished children: 'Sex, IPT arm, maternal IPT regimen, WAZ, WHZ, and HAZ were not associated with the hazard of incident malaria' -- the association runs entirely through exposure.",
+      notes = "Time-varying. Acts on the EMBEDDED PK model only, through relative oral bioavailability, and therefore reaches the malaria hazard only through reduced piperaquine exposure. This is the paper's mechanism for the higher predicted malaria incidence in malnourished children: 'Sex, IPT arm, maternal IPT regimen, WAZ, WHZ, and HAZ were not associated with the hazard of incident malaria' -- the association runs entirely through exposure. Units: z-score.",
       source_name = "WAZ"
     ),
     SELFADMIN = list(
@@ -181,7 +181,7 @@ Wallender_2021_piperaquine_malaria <- function() {
     e_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on all clearance parameters, referenced to 8.6 kg (unitless)")       # Methods, "Population PK model"
     e_wt_vc <- fixed(1)    ; label("Allometric exponent of body weight on all volume parameters, referenced to 8.6 kg (unitless)")          # Methods, "Population PK model"
 
-    ltm50_cl <- log(96) ; label("Postmenstrual age at which the maturation of piperaquine clearance is half-maximal (weeks)")               # Table 2 theta Post menstrual age EC50 = 96 weeks
+    ltm50_cl <- log(96) ; label("Postmenstrual age at which the maturation of piperaquine clearance is half-maximal (week)")               # Table 2 theta Post menstrual age EC50 = 96 weeks
 
     lfdepot <- fixed(log(1)) ; label("Relative oral bioavailability at the reference covariates and on a directly observed dosing occasion (unitless)")  # Table 2 Relative bioavailability (F) = 1, pre-specified anchor
 
@@ -196,8 +196,9 @@ Wallender_2021_piperaquine_malaria <- function() {
     etalmtt ~ 0.1711123
 
     # Table 2 theta Between occasion variability 66.9%; log(0.669^2 + 1) = 0.3698801.
-    # Expanded into 25 per-occasion etas sharing one variance because rxode2
-    # has no NONMEM-style "| occ" level; see the sister PK model file.
+    # Expanded into 25 per-occasion etas sharing one variance because the
+    # "| occ" level shares one draw per occasion when no subject has two or
+    # more occasions; see the sister PK model file.
     etaiov_fdepot_1  ~ 0.3698801
     etaiov_fdepot_2  ~ fixed(0.3698801)
     etaiov_fdepot_3  ~ fixed(0.3698801)
@@ -269,7 +270,7 @@ Wallender_2021_piperaquine_malaria <- function() {
     # output so the nlmixr2 likelihood machinery accepts the model for forward
     # simulation. It is NOT from the source -- see the vignette Assumptions
     # and deviations section.
-    addSd <- fixed(0.001) ; label("Additive residual standard deviation on the survivor-function output sur (unitless); not paper-derived")
+    addSd <- fixed(0.001) ; label("Additive residual standard deviation on the survivor-function output sur; not paper-derived (unitless)")
   })
 
   model({

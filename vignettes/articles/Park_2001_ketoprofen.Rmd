@@ -122,16 +122,16 @@ dose_rows <- cohort |>
 
 obs_cc <- cohort |>
   tidyr::crossing(time = obs_grid) |>
-  dplyr::mutate(amt = NA_real_, cmt = "Cc", evid = 0L,
+  dplyr::mutate(amt = NA_real_, cmt = "central", dvid = 1L, evid = 0L,
                 ii = NA_real_, addl = NA_integer_)
 
 obs_csf <- cohort |>
   tidyr::crossing(time = obs_grid) |>
-  dplyr::mutate(amt = NA_real_, cmt = "Csf", evid = 0L,
+  dplyr::mutate(amt = NA_real_, cmt = "effect", dvid = 2L, evid = 0L,
                 ii = NA_real_, addl = NA_integer_)
 
 events <- dplyr::bind_rows(dose_rows, obs_cc, obs_csf) |>
-  dplyr::select(id, time, amt, cmt, evid, ii, addl, WT, treatment) |>
+  dplyr::select(id, time, amt, cmt, dvid, evid, ii, addl, WT, treatment) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 
 stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid", "cmt")])))
@@ -148,8 +148,8 @@ sim <- rxode2::rxSolve(
 
 # Multi-output: split rxSolve output by observation compartment so each
 # time-point contributes exactly one row per output channel.
-sim_cc  <- sim |> dplyr::filter(CMT == 4)   # Cc  = plasma observation cmt
-sim_csf <- sim |> dplyr::filter(CMT == 5)   # Csf = synovial fluid observation cmt
+sim_cc  <- sim |> dplyr::filter(CMT == 4)   # Cc  = plasma endpoint (dvid 1)
+sim_csf <- sim |> dplyr::filter(CMT == 5)   # Csf = synovial fluid endpoint (dvid 2)
 ```
 
 # Replicate published figures
@@ -178,14 +178,14 @@ typical_dose <- typical_cohort |>
                 ii = 12, addl = 9L)
 typical_obs_cc <- typical_cohort |>
   tidyr::crossing(time = obs_grid) |>
-  dplyr::mutate(amt = NA_real_, cmt = "Cc", evid = 0L,
+  dplyr::mutate(amt = NA_real_, cmt = "central", dvid = 1L, evid = 0L,
                 ii = NA_real_, addl = NA_integer_)
 typical_obs_csf <- typical_cohort |>
   tidyr::crossing(time = obs_grid) |>
-  dplyr::mutate(amt = NA_real_, cmt = "Csf", evid = 0L,
+  dplyr::mutate(amt = NA_real_, cmt = "effect", dvid = 2L, evid = 0L,
                 ii = NA_real_, addl = NA_integer_)
 typical_events <- dplyr::bind_rows(typical_dose, typical_obs_cc, typical_obs_csf) |>
-  dplyr::select(id, time, amt, cmt, evid, ii, addl, WT, treatment) |>
+  dplyr::select(id, time, amt, cmt, dvid, evid, ii, addl, WT, treatment) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 
 sim_typical <- rxode2::rxSolve(

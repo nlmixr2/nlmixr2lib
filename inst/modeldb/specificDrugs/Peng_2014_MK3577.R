@@ -58,6 +58,7 @@ Peng_2014_MK3577 <- function() {
       sep = " "
     )
   )
+  dosing <- c("sandostatin", "glucagon", "insulin")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -153,7 +154,7 @@ Peng_2014_MK3577 <- function() {
     # paper-reported point estimates are used here for forward simulation.
     # =====================================================================
     lclg      <- log(0.463)    ; label("Insulin-independent glucose clearance CL_G (dL/kg/h)")            # Peng 2014 Table III: CL_G = 0.463 (%RSE 36)
-    lclgi     <- log(0.102)    ; label("Insulin-dependent glucose clearance CL_GI (dL/kg/h per uU/mL)")    # Peng 2014 Table III: CL_GI = 0.102 (%RSE 30)
+    lclgi     <- log(0.102)    ; label("Insulin-dependent glucose clearance CL_GI (dL/kg/h/(uU/mL))")    # Peng 2014 Table III: CL_GI = 0.102 (%RSE 30)
     lqg       <- log(0.180)    ; label("Glucose intercompartmental clearance Q_G (dL/kg/h)")              # Peng 2014 Table III: Q_G = 0.180 (%RSE 14)
     lvgc      <- log(0.845)    ; label("Glucose central volume V_GC (dL/kg)")                             # Peng 2014 Table III: V_GC = 0.845 (%RSE 23)
     lvgp      <- log(0.301)    ; label("Glucose peripheral volume V_GP (dL/kg)")                          # Peng 2014 Table III: V_GP = 0.301 (%RSE 15)
@@ -164,8 +165,8 @@ Peng_2014_MK3577 <- function() {
     # it is kept on the linear scale (paper reports -2.08 for GPRG1 and
     # 4.05 for GPRG3); GPRG3 is positive but the linear form is preserved
     # for parallel readability with GPRG1.
-    gprg1     <- -2.08         ; label("Glucose negative-feedback exponent GPRG1 (unitless; negative)")    # Peng 2014 Table III: GPRG1 = -2.08 (%RSE 26)
-    gprg3     <- 4.05          ; label("Glucagon stimulatory-effect exponent GPRG3 (unitless; positive)")  # Peng 2014 Table III: GPRG3 = 4.05 (%RSE 10)
+    gprg1     <- -2.08         ; label("Glucose negative-feedback exponent GPRG1; negative (unitless)")    # Peng 2014 Table III: GPRG1 = -2.08 (%RSE 26)
+    gprg3     <- 4.05          ; label("Glucagon stimulatory-effect exponent GPRG3; positive (unitless)")  # Peng 2014 Table III: GPRG3 = 4.05 (%RSE 10)
 
     # =====================================================================
     # MK-3577 effects on glucose production and glucagon secretion (Peng
@@ -176,15 +177,15 @@ Peng_2014_MK3577 <- function() {
     # =====================================================================
     limax_mk_gp <- log(0.961)             ; label("MK-3577 Imax for inhibition of glucagon-driven glucose production (unitless)")  # Peng 2014 Table III: Imax,MK = 0.961 (%RSE 1.7)
     lic50_mk_gp <- log(13.9)              ; label("MK-3577 IC50 for inhibition of glucagon-driven glucose production (nM)")        # Peng 2014 Table III: IC50,MK = 13.9 (%RSE 14)
-    lemax_mk_gn <- fixed(log(0.788))      ; label("MK-3577 Emax for stimulation of glucagon secretion (unitless; FIX)")            # Peng 2014 Table III: Emax,MK = 0.788 FIX
-    lec50_mk_gn <- fixed(log(575))        ; label("MK-3577 EC50 for stimulation of glucagon secretion (nM; FIX)")                   # Peng 2014 Table III: EC50,MK = 575 FIX
+    lemax_mk_gn <- fixed(log(0.788))      ; label("MK-3577 Emax for stimulation of glucagon secretion; FIX (unitless)")            # Peng 2014 Table III: Emax,MK = 0.788 FIX
+    lec50_mk_gn <- fixed(log(575))        ; label("MK-3577 EC50 for stimulation of glucagon secretion; FIX (nM)")                   # Peng 2014 Table III: EC50,MK = 575 FIX
 
     # =====================================================================
     # Glucagon disposition + Sandostatin inhibition (Peng 2014 Table III
     # "Glucagon" rows). The product GN_ss * CL_GN is the steady-state
     # endogenous glucagon secretion rate.
     # =====================================================================
-    lclgn     <- fixed(log(3.19))         ; label("Glucagon clearance CL_GN (L/kg/h; FIX-IIV but mean estimated)")  # Peng 2014 Table III: CL_GN = 3.19 (%RSE 3.4; IIV 18.4% FIX)
+    lclgn     <- fixed(log(3.19))         ; label("Glucagon clearance CL_GN; FIX-IIV but mean estimated (L/kg/h)")  # Peng 2014 Table III: CL_GN = 3.19 (%RSE 3.4; IIV 18.4% FIX)
     lvgn      <- log(1.39)                ; label("Glucagon volume V_GN (L/kg)")                                     # Peng 2014 Table III: V_GN = 1.39 (%RSE 7.7)
     lgnss     <- log(58.3)                ; label("Glucagon steady-state concentration GN_ss (pg/mL)")               # Peng 2014 Table III: GN_ss = 58.3 (%RSE 3.3)
     lic50_s1  <- log(5.50)                ; label("Sandostatin IC50 for inhibition of glucagon secretion (ng/mL)")    # Peng 2014 Table III: IC50,S1 = 5.50 (%RSE 10)
@@ -207,8 +208,8 @@ Peng_2014_MK3577 <- function() {
     # clearance and volume of distribution, respectively)" (literature
     # values, not estimated within the FIM cohort).
     # =====================================================================
-    lclsand   <- fixed(log(0.121))        ; label("Sandostatin clearance CL_S (L/kg/h; literature)")                 # Peng 2014 Results: CL_S = 0.121
-    lvsand    <- fixed(log(0.194))        ; label("Sandostatin volume V_S (L/kg; literature)")                       # Peng 2014 Results: V_S = 0.194
+    lclsand   <- fixed(log(0.121))        ; label("Sandostatin clearance CL_S; literature (L/kg/h)")                 # Peng 2014 Results: CL_S = 0.121
+    lvsand    <- fixed(log(0.194))        ; label("Sandostatin volume V_S; literature (L/kg)")                       # Peng 2014 Results: V_S = 0.194
 
     # =====================================================================
     # Inter-individual variability (Peng 2014 Table III "IIV (%CV)" column).

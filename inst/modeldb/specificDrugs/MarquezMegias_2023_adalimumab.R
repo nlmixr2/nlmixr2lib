@@ -57,7 +57,7 @@ MarquezMegias_2023_adalimumab <- function() {
     # Structural PK parameters - typical values for the reference patient
     # (mean albumin 3.77 g/dL, AAA-negative). Final model column of
     # Marquez-Megias 2023 Table 3.
-    lka <- fixed(log(0.00625)); label("First-order SC absorption rate constant ka (1/h); Ternant 2015 reference value")  # Marquez-Megias 2023 Table 3 / Section 3.2
+    lka <- fixed(log(0.00625)); label("First-order SC absorption rate constant ka; Ternant 2015 reference value (1/h)")  # Marquez-Megias 2023 Table 3 / Section 3.2
     lcl <- log(0.0312);         label("Apparent clearance CL/F for the reference patient (L/h)")                                  # Marquez-Megias 2023 Table 3 (Final model)
     lvc <- log(7.76);           label("Apparent volume of distribution V/F (L)")                                                  # Marquez-Megias 2023 Table 3 (Final model)
 
@@ -66,7 +66,7 @@ MarquezMegias_2023_adalimumab <- function() {
     # AAA effect (multiplier in 1 + AAA*coef) was fixed to the reference
     # model value because only 9/54 patients were AAA-positive.
     e_ada_cl <- fixed(4.5);     label("AAA multiplicative effect on CL/F, applied as 1 + ADA_POS * e_ada_cl; Ternant 2015 reference value (fraction)") # Marquez-Megias 2023 Section 3.2 (text), Table 3 (Reference Model column reports 4.5)
-    e_alb_cl <- -2.33;          label("Power exponent of albumin on CL/F ((ALB/3.77)^e_alb_cl, ALB in g/dL)")                          # Marquez-Megias 2023 Table 3 (Final model)
+    e_alb_cl <- -2.33;          label("Power exponent of albumin on CL/F; (ALB/3.77)^e_alb_cl, ALB in g/dL (unitless)")                          # Marquez-Megias 2023 Table 3 (Final model)
 
     # Inter-individual variability. Table 3 reports IIV_CL/F = 0.667 and
     # IIV_V/F = 0.477. Monolix's default population-parameter table prints

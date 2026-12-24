@@ -127,7 +127,7 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     ),
     BMIZ = list(
       description = "BMI-for-age Z-score",
-      units = "unitless (z-score)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -139,7 +139,8 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
         "eliminating body mass between the adipose_25d3 and other_25d3",
         "compartments. Source symbol ZBMI. Cohort distribution (Table S1):",
         "-3 to -2 1.30%, -2 to -1 9.09%, -1 to +1 63.64%, +1 to +2 18.18%,",
-        "+2 to +3 7.79%."
+        "+2 to +3 7.79%.",
+        "Units: z-score."
       ),
       source_name = "ZBMI"
     ),
@@ -238,7 +239,7 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     # natural-log scale, which is the scale used here verbatim.
     # ---------------------------------------------------------------
     lclmax <- -4.43
-    label("Maximum 25(OH)D3 clearance rate constant at 30 kg (log h^-1)")  # Muhamad 2025 Table 2: est. in natural log -4.43, SE 0.0787, %RSE 1.78; linear 0.0119 (95% CI 0.0102, 0.0139) h^-1
+    label("Maximum 25(OH)D3 clearance rate constant at 30 kg (h^-1)")  # Muhamad 2025 Table 2: est. in natural log -4.43, SE 0.0787, %RSE 1.78; linear 0.0119 (95% CI 0.0102, 0.0139) h^-1
     lkp_adipose_25d3 <- 1.54
     label("25(OH)D3 fat-mass:venous-blood partition coefficient Kp25fm (unitless)")  # Muhamad 2025 Table 2: est. in natural log 1.54, SE 0.136, %RSE 8.8; linear 4.66 (95% CI 3.6, 6.11)
 
@@ -250,9 +251,9 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     # so they are sourced here and not from the upstream publication.
     # ---------------------------------------------------------------
     lka <- fixed(log(0.19))
-    label("Vitamin D3 first-order absorption rate constant (log h^-1)")  # Muhamad 2025 Table S4: Ka = 0.19 h^-1
+    label("Vitamin D3 first-order absorption rate constant (h^-1)")  # Muhamad 2025 Table S4: Ka = 0.19 h^-1
     lmclh <- fixed(log(0.222))
-    label("Vitamin D3 hepatic clearance after repeated dosing (log L/h)")  # Muhamad 2025 Table S4: MCLH = 0.222 (see vignette Errata on the unit label)
+    label("Vitamin D3 hepatic clearance after repeated dosing (L/h)")  # Muhamad 2025 Table S4: MCLH = 0.222 (see vignette Errata on the unit label)
     lkp_liver <- fixed(log(1))
     label("Vitamin D3 liver:venous-blood partition coefficient Kpl (unitless)")  # Muhamad 2025 Table S4: Kpl = 1
     lkp_other <- fixed(log(0.09))
@@ -269,7 +270,7 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     lkp_other_25d3 <- fixed(log(4))
     label("25(OH)D3 lean-mass:venous-blood partition coefficient Kp25lm (unitless)")  # Muhamad 2025 Section 3.1 and Table S6 model 9d: Kp25lm FIXED = 4, the optimum of the Figure S7 objective-function scan over 1, 2, 3, 4, 6, 8
     lc50 <- fixed(log(86.3))
-    label("25(OH)D3 concentration at half-maximum clearance rate C50 (log nmol/L)")  # Muhamad 2025 Table S4: C50 = 86.3 nmol/L; Table S6 model 9d lists C50 as FIXED
+    label("25(OH)D3 concentration at half-maximum clearance rate C50 (nmol/L)")  # Muhamad 2025 Table S4: C50 = 86.3 nmol/L; Table S6 model 9d lists C50 as FIXED
     lhill <- fixed(log(5.64))
     label("Hill exponent of the sigmoidal 25(OH)D3 clearance (unitless)")  # Muhamad 2025 Table S4: gamma = 5.64; Table S6 model 9d lists gamma as FIXED
     fm_25d3 <- fixed(1 / 3)

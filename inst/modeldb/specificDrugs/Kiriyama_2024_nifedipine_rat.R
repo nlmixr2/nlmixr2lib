@@ -157,7 +157,7 @@ Kiriyama_2024_nifedipine_rat <- function() {
     # zero-order production and first-order degradation rate constants of
     # the EHS pool, i.e. the canonical indirect-response kin / kout roles
     # with the pool named by the `_ehs` suffix.
-    lkin_ehs     <- log(0.0217);  label("Zero-order EHS production rate constant K_EHS,in (unit/min)")                     # Table 3 nifedipine BP K_EHS,in = 0.0217 unit/min
+    lkin_ehs     <- log(0.0217);  label("Zero-order EHS production rate constant K_EHS,in; unit/min (1/min)")                     # Table 3 nifedipine BP K_EHS,in = 0.0217 unit/min
     lkout_ehs    <- log(0.0119);  label("First-order EHS degradation rate constant k_EHS,out (1/min)")                     # Table 3 nifedipine BP k_EHS,out = 0.0119 1/min
 
     # Feedback gain. The paper's symbol is alpha, described as "a slope of
@@ -172,7 +172,7 @@ Kiriyama_2024_nifedipine_rat <- function() {
     lgamma_bp    <- log(1.17);    label("Linear feedback gain alpha from the fractional BP deficit onto EHS production (unitless)") # Table 3 nifedipine BP alpha = 1.17
 
     lemax_bp_ehs <- log(49338);   label("Asymptotic BP level of the EHS-driven hypertensive arm, Emax,2 (mmHg)")           # Table 3 nifedipine BP Emax,2 = 49 338 mmHg
-    lec50_bp_ehs <- log(1450);    label("EHS level at half-maximal hypertensive effect, EC50,2 (arbitrary unit)")          # Table 3 nifedipine BP EC50,2 = 1450 unit
+    lec50_bp_ehs <- log(1450);    label("EHS level at half-maximal hypertensive effect, EC50,2 (unitless)")          # Table 3 nifedipine BP EC50,2 = 1450 unit
 
     # ==================================================================
     # HEART RATE -- Table 3, nifedipine "HR" column. Ordinary inhibitory
@@ -194,8 +194,8 @@ Kiriyama_2024_nifedipine_rat <- function() {
     #   E = E0 + Emax * C3^gamma / (EC50^gamma + C3^gamma)
     # ==================================================================
     lke0_qt   <- log(0.0117);   label("Effect-compartment equilibration rate ke0 for QT (1/min)")          # Table 3 nifedipine QT ke0 = 0.0117 1/min
-    le0_qt    <- log(75.8);     label("Baseline QT interval before dosing, E0 (msec)")                     # Table 3 nifedipine QT E0 = 75.8 msec
-    lemax_qt  <- log(76.3);     label("Maximum QT prolongation, Emax (msec)")                              # Table 3 nifedipine QT Emax = 76.3 msec
+    le0_qt    <- log(75.8);     label("Baseline QT interval before dosing, E0 (ms)")                     # Table 3 nifedipine QT E0 = 75.8 msec
+    lemax_qt  <- log(76.3);     label("Maximum QT prolongation, Emax (ms)")                              # Table 3 nifedipine QT Emax = 76.3 msec
     lec50_qt  <- log(3227);     label("Effect-compartment concentration at half-maximal QT effect, EC50 (ng/mL)") # Table 3 nifedipine QT EC50 = 3227 ng/mL
     lhill_qt  <- log(0.857);    label("Hill coefficient gamma for the QT sigmoid (unitless)")              # Table 3 nifedipine QT gamma = 0.857
 
@@ -209,8 +209,8 @@ Kiriyama_2024_nifedipine_rat <- function() {
     # (transient HR increase), so QTc appears only in this file.
     # ==================================================================
     lke0_qtc  <- log(0.0130);   label("Effect-compartment equilibration rate ke0 for QTc (1/min)")         # Results text: QTc ke0 = 0.0130 1/min
-    le0_qtc   <- log(169);      label("Baseline Bazett-corrected QT before dosing, E0 (msec)")             # Results text: QTc E0 = 169 msec
-    lemax_qtc <- log(29.5);     label("Maximum QTc prolongation, Emax (msec)")                             # Results text: QTc Emax = 29.5 msec
+    le0_qtc   <- log(169);      label("Baseline Bazett-corrected QT before dosing, E0 (ms)")             # Results text: QTc E0 = 169 msec
+    lemax_qtc <- log(29.5);     label("Maximum QTc prolongation, Emax (ms)")                             # Results text: QTc Emax = 29.5 msec
     lec50_qtc <- log(522);      label("Effect-compartment concentration at half-maximal QTc effect, EC50 (ng/mL)") # Results text: QTc EC50 = 522 ng/mL
     lhill_qtc <- log(1.92);     label("Hill coefficient gamma for the QTc sigmoid (unitless)")             # Results text: QTc gamma = 1.92
 
@@ -221,11 +221,11 @@ Kiriyama_2024_nifedipine_rat <- function() {
     # therefore fixed(0) rather than invented, and the model has no eta
     # terms: it reproduces the published typical-value curves exactly.
     # ==================================================================
-    addSd     <- fixed(0); label("Additive residual SD on plasma nifedipine (ng/mL; not reported by the paper)")
-    addSd_bp  <- fixed(0); label("Additive residual SD on BP (mmHg; not reported by the paper)")
-    addSd_hr  <- fixed(0); label("Additive residual SD on HR (beat/min; not reported by the paper)")
-    addSd_qt  <- fixed(0); label("Additive residual SD on QT (msec; not reported by the paper)")
-    addSd_qtc <- fixed(0); label("Additive residual SD on QTc (msec; not reported by the paper)")
+    addSd     <- fixed(0); label("Additive residual SD on plasma nifedipine; not reported by the paper (ng/mL)")
+    addSd_bp  <- fixed(0); label("Additive residual SD on BP; not reported by the paper (mmHg)")
+    addSd_hr  <- fixed(0); label("Additive residual SD on HR; not reported by the paper (beat/min)")
+    addSd_qt  <- fixed(0); label("Additive residual SD on QT; not reported by the paper (ms)")
+    addSd_qtc <- fixed(0); label("Additive residual SD on QTc; not reported by the paper (ms)")
   })
 
   model({
@@ -309,13 +309,22 @@ Kiriyama_2024_nifedipine_rat <- function() {
 
     # ---- 4. Secondary endpoints: ordinary sigmoid Emax (Figure 1B) ----
     d/dt(effect_hr) <- ke0_hr * (Cc - effect_hr)
-    hr <- e0_hr - emax_hr * effect_hr^hill_hr / (ec50_hr^hill_hr + effect_hr^hill_hr)
+    # max(effect_hr, 0): past washout, integration noise can take effect_hr slightly
+    # negative, where the non-integer power is NaN.
+    effect_hr_pos <- max(effect_hr, 0)
+    hr <- e0_hr - emax_hr * effect_hr_pos^hill_hr / (ec50_hr^hill_hr + effect_hr_pos^hill_hr)
 
     d/dt(effect_qt) <- ke0_qt * (Cc - effect_qt)
-    qt <- e0_qt + emax_qt * effect_qt^hill_qt / (ec50_qt^hill_qt + effect_qt^hill_qt)
+    # max(effect_qt, 0): past washout, integration noise can take effect_qt slightly
+    # negative, where the non-integer power is NaN.
+    effect_qt_pos <- max(effect_qt, 0)
+    qt <- e0_qt + emax_qt * effect_qt_pos^hill_qt / (ec50_qt^hill_qt + effect_qt_pos^hill_qt)
 
     d/dt(effect_qtc) <- ke0_qtc * (Cc - effect_qtc)
-    qtc <- e0_qtc + emax_qtc * effect_qtc^hill_qtc / (ec50_qtc^hill_qtc + effect_qtc^hill_qtc)
+    # max(effect_qtc, 0): past washout, integration noise can take effect_qtc slightly
+    # negative, where the non-integer power is NaN.
+    effect_qtc_pos <- max(effect_qtc, 0)
+    qtc <- e0_qtc + emax_qtc * effect_qtc_pos^hill_qtc / (ec50_qtc^hill_qtc + effect_qtc_pos^hill_qtc)
 
     # ---- 5. Observations ----
     Cc  ~ add(addSd)

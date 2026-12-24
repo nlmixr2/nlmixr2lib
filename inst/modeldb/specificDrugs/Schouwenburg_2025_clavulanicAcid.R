@@ -28,6 +28,7 @@ Schouwenburg_2025_clavulanicAcid <- function() {
   )
   vignette <- "Schouwenburg_2025_clavulanicAcid"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Both entries confirmed against Schouwenburg 2025:
@@ -283,7 +284,7 @@ Schouwenburg_2025_clavulanicAcid <- function() {
 
     # --- Estimated maturation covariate effect on clearance ---
     e_pna_cl <- 0.207
-    label("Postnatal-age power exponent on clearance (unitless; reference 55.5 days)")
+    label("Postnatal-age power exponent on clearance; reference 55.5 days (unitless)")
     # Schouwenburg 2025 Table 2, 'theta_PNA' (under 'Covariate
     # relationships'): 0.207 (RSE 24%); bootstrap 0.211 (95% CI
     # 0.124-0.290). Retained with dOFV -14.0 (P < 0.05).

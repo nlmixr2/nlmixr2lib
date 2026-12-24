@@ -82,8 +82,8 @@ that immediately follows Table 2.
 | IIV ka | 169% CV | Table 2 row "IIV ka (%)" = 169 |
 | Correlation eta_V--eta_ka | 0.868 | Table 2 row "Correlation eta_V - eta_ka" = 0.868 |
 | Fraction in P1 | 64.8% | Table 2 row "Fraction in P1 (%)" = 64.8 |
-| `addSd_p1` | 0.0600 mg/L | Table 2 row "Additive error P1 (mg/L)" = 0.0600 |
-| `addSd_p2` | 0.199 mg/L | Table 2 row "Additive error P2 (mg/L)" = 0.199 |
+| `addSd_Cc_mix1` | 0.0600 mg/L | Table 2 row "Additive error P1 (mg/L)" = 0.0600 |
+| `addSd_Cc_mix2` | 0.199 mg/L | Table 2 row "Additive error P2 (mg/L)" = 0.199 |
 | `propSd` | 0.154 (15.4%) | Table 2 row "Proportional error (%)" = 15.4 |
 | ODE structure | 1-compartment, first-order absorption with lag, first-order elimination | Results paragraph 1 ("best described by a one-compartment model with first-order absorption and elimination ... addition of an absorption lag-time (0.778 h)") |
 | `CL/F` covariate equation | `CL/F = 10.5 * 2.72^LPV` | Results equation after Table 2 ("The following equation describes the final model for clearance:") |

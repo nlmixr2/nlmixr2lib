@@ -55,7 +55,7 @@ Dao_2020_sultiame <- function() {
     lbtot <- log(97.1);   label("Maximal erythrocyte binding capacity BTOT (mg)")                         # Output_real_*.lst FINAL THETA TH 5 = 9.71E+01 (BTOT)
     lkoff <- log(0.796);  label("Erythrocyte->plasma dissociation rate KOFF (1/h)")                       # Output_real_*.lst FINAL THETA TH 6 = 7.96E-01 (KOFF)
     lka   <- fixed(log(1)); label("First-order absorption rate KA (1/h)")                          # Output_real_*.lst FINAL THETA TH 7 = 1.00E+00 (KA, '1 FIX' in $THETA)
-    lqren <- log(0.247);  label("Renal extraction fraction QREN (unitless, bounded 0-1 in source)")       # Output_real_*.lst FINAL THETA TH 8 = 2.47E-01 (QREN)
+    lqren <- log(0.247);  label("Renal extraction fraction QREN; bounded 0-1 in source (unitless)")       # Output_real_*.lst FINAL THETA TH 8 = 2.47E-01 (QREN)
 
     # Inter-individual variability - diagonal $OMEGA on the linear parameter scale
     # (NONMEM source: 'CL = THETA(1) * EXP(ETA(1))', etc.). The variance applies on the

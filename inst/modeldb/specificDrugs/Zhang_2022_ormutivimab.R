@@ -64,8 +64,8 @@ Zhang_2022_ormutivimab <- function() {
     # Typical emax / ET50 (HRIG baseline) - log-transformed because emax and
     # ET50 are constrained positive; the additive HRIG -> rHRIG shift is
     # applied in linear space inside model() per the paper's equation.
-    lemax <- log(3.6);    label("Typical maximum vaccine-induced RVNA effect emax (IU/mL) at the HRIG-arm baseline")  # Zhang 2022 Table 3: emax 3.6 IU/mL (RSE 15.1%)
-    lET50 <- log(10.5);   label("Typical time to half-maximum vaccine-induced RVNA effect ET50 (day) at the HRIG-arm baseline")  # Zhang 2022 Table 3: ET50 10.5 day (RSE 8.4%)
+    lemax <- log(3.6);    label("Typical maximum vaccine-induced RVNA effect emax at the HRIG-arm baseline (IU/mL)")  # Zhang 2022 Table 3: emax 3.6 IU/mL (RSE 15.1%)
+    lET50 <- log(10.5);   label("Typical time to half-maximum vaccine-induced RVNA effect ET50 at the HRIG-arm baseline (day)")  # Zhang 2022 Table 3: ET50 10.5 day (RSE 8.4%)
 
     # Categorical-covariate shifts (additive on the linear-scale typical
     # value). theta1 raises emax in the rHRIG arm by 0.143 IU/mL; theta2
@@ -92,7 +92,7 @@ Zhang_2022_ormutivimab <- function() {
     # the early-time curve back into the physically observed positive
     # range; in the present Y2-only file e0 should be interpreted as a
     # model-internal offset rather than a physiological baseline activity.
-    e0 <- -3.19; label("Y2 model offset at t = 0 (IU/mL; fitted, can be negative)")  # Zhang 2022 Table 3: e0 -3.19 (RSE 16.9%)
+    e0 <- -3.19; label("Y2 model offset at t = 0; fitted, can be negative (IU/mL)")  # Zhang 2022 Table 3: e0 -3.19 (RSE 16.9%)
 
     # Inter-individual variability. Paper Eq. 1: P_i = P_TV * exp(eta_i),
     # so eta is on log(P) and the reported CV% maps to omega^2 via

@@ -77,7 +77,7 @@ Gao_2020_teicoplanin <- function() {
     etalq ~ 0.183698 # Table 4 'omega Q (%)' = 42.86; 0.4286^2
 
     # Power residual error Y = IPRED + IPRED^power * eps (Eq. 5)
-    propSd <- 0.46; label("Power residual error coefficient (mg/L)^(1 - powExp)") # Table 4 'Residual variability sigma' = 0.46 (SE 30.20%)
+    propSd <- 0.46; label("Power residual error coefficient; (mg/L)^(1 - powExp) (not stated)") # Table 4 'Residual variability sigma' = 0.46 (SE 30.20%)
     powExp <- fixed(0.5); label("Power residual error exponent (unitless)") # Results: 'the power model (Eq. 5) was the best fit with the power value of 0.5'; not in Table 4 so treated as fixed
   })
   model({

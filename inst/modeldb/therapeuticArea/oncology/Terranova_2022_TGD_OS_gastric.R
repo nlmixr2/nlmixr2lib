@@ -60,7 +60,7 @@ Terranova_2022_TGD_OS_gastric <- function() {
   covariateData <- list(
     TRT = list(
       description = "Per-subject treatment-arm integer indicator selecting the per-arm shape parameter of the log-logistic OS hazard and enabling an ML-screened but ultimately not-detected treatment effect on TGD.",
-      units = "(categorical / integer-coded)",
+      units = "(categorical)",
       type = "categorical",
       source_name = "treatment arm",
       notes = paste(
@@ -68,7 +68,8 @@ Terranova_2022_TGD_OS_gastric <- function() {
         "  1 = CHEMO (continued chemotherapy; oxaliplatin + fluoropyrimidine or best supportive care only if ineligible; n = 250) -- reference arm.",
         "  2 = AVEL (avelumab 10 mg/kg IV every 2 weeks; n = 249).",
         "Reference = 1 (chemotherapy). The per-arm log-logistic shape parameters (2.25 chemo, 1.63 avelumab per Table S2) are selected via the (TRT == 2) indicator inside model(); the shape difference was the only credible-interval-excluding-zero treatment effect. The TRT effect on log-median OS was estimated but was consistent with the null (median-OS HR 1.10, 95% CrI 0.935-1.32 per Table S2). No treatment effect on TGD (Kg or Kd) was retained after ML screening.",
-        sep = "\n"
+        sep = "\n",
+        "Units: categorical / integer-coded."
       )
     ),
 
@@ -215,7 +216,7 @@ Terranova_2022_TGD_OS_gastric <- function() {
 
     NLR = list(
       description = "Neutrophil-to-lymphocyte ratio.",
-      units = "ratio (unitless)",
+      units = "(ratio)",
       type = "continuous",
       source_name = "NLR",
       notes = "Enters OS TTE as a TIME-VARYING proportional-hazards multiplier (Table S2): `hazard *= exp(0.339 * NLR)`. Cohort NLR: mean 4.13, median 3.30, range 0.667-32 (both arms combined; Table S3). Only NLR was retained among four highly correlated time-varying inflammation indices."
@@ -231,10 +232,10 @@ Terranova_2022_TGD_OS_gastric <- function() {
 
     CRCL = list(
       description = "Estimated glomerular filtration rate (eGFR); reported in Table S3 as mL/min/1.73 m^2 per unit conventions of the JAVELIN Gastric 100 clinical database (values 0.412-3.08 in Table S3 suggest the raw units are mL/s/1.73 m^2 or scaled). Encoded here in the paper's reported units.",
-      units = "mL/min/1.73 m^2 (units as reported; document any conversion applied at data-assembly time)",
+      units = "mL/min/1.73 m^2",
       type = "continuous",
       source_name = "eGFR",
-      notes = "Additive-log effect on log-median OS (Table S2): `log_median_OS += 0.237 * log(CRCL)`. Time-invariant re-baseline value used. Table S3 reports eGFR values in an unusual numeric range (0.412-3.08), suggesting they may be pre-normalised; document the unit conversion applied at simulation time in the vignette Errata section."
+      notes = "Additive-log effect on log-median OS (Table S2): `log_median_OS += 0.237 * log(CRCL)`. Time-invariant re-baseline value used. Table S3 reports eGFR values in an unusual numeric range (0.412-3.08), suggesting they may be pre-normalised; document the unit conversion applied at simulation time in the vignette Errata section. Units: units as reported; document any conversion applied at data-assembly time."
     ),
 
     PRIOR_GAST = list(
@@ -284,14 +285,15 @@ Terranova_2022_TGD_OS_gastric <- function() {
 
     WHO_PS = list(
       description = "Eastern Cooperative Oncology Group (ECOG) performance status at re-baseline. In this Terranova 2022 model the covariate enters as a binary contrast (ECOG >= 1 vs ECOG 0) rather than as the raw ordinal 0/1/2 integer.",
-      units = "(integer score with per-model binarisation; document via covariateData[[WHO_PS]]$notes)",
+      units = "(score)",
       type = "categorical",
       source_name = "Re-baseline ECOG PS: >=1 vs 0",
       notes = paste(
         "The source model binarises the ordinal WHO_PS to ECOG >= 1 (vs ECOG 0 reference) for the OS TTE covariate list.",
         "Derive an intermediate `ECOG_GE1 = as.integer(WHO_PS >= 1)` at data-assembly time (paper reports 40.2% ECOG 0, 58.8% ECOG 1, 0.6% ECOG 2; Table S6).",
         "Additive effect on log-median OS (Table S2): `log_median_OS += -0.155 * ECOG_GE1`.",
-        sep = " "
+        sep = " ",
+        "Units: integer score with per-model binarisation."
       )
     )
   )
@@ -334,54 +336,54 @@ Terranova_2022_TGD_OS_gastric <- function() {
     intercept_kd  <- fixed(5.18);       label("Intercept of the linear relationship Kd = slope*Kg + intercept (1/(year*mm))") # Table 1: theta4 = 5.18 1/(year*mm)
 
     # Covariate effects on Kg (Terranova 2022 Supplementary Methods)
-    e_tdiag_kg    <- fixed(-0.00291); label("Power exponent of (T_DIAG_CANCER / 53) on Kg")   # Table 1: theta5 = -0.00291
-    e_liver_kg    <- fixed(0.0164);   label("Linear multiplicative effect of LMET on Kg")     # Table 1: theta6 = 0.0164
+    e_tdiag_kg    <- fixed(-0.00291); label("Power exponent of (T_DIAG_CANCER / 53) on Kg (unitless)")   # Table 1: theta5 = -0.00291
+    e_liver_kg    <- fixed(0.0164);   label("Linear multiplicative effect of LMET on Kg (unitless)")     # Table 1: theta6 = 0.0164
 
     # Covariate effects on BASE (Terranova 2022 Supplementary Methods; paper's continuous NumMet
     # binarised to MET_GE3 per the count-covariate policy -- deviation documented in vignette Errata)
-    e_nmet_base   <- fixed(0.143);   label("Exponential effect of MET_GE3 on BASE (single-step; paper's per-metastasis form was exp(0.143*(NumMet-3)))") # Table 1: theta7 = 0.143
-    e_rnpdcr_base <- fixed(-0.0769); label("Linear-multiplicative effect of RESP_NONPDCR on BASE")                            # Table 1: theta8 = -0.0769
-    e_rsd_base    <- fixed(0.644);   label("Linear-multiplicative effect of RESP_SD on BASE")                                 # Table 1: theta9 = 0.644
+    e_nmet_base   <- fixed(0.143);   label("Exponential effect of MET_GE3 on BASE; single-step; paper's per-metastasis form was exp(0.143*(NumMet-3)) (unitless)") # Table 1: theta7 = 0.143
+    e_rnpdcr_base <- fixed(-0.0769); label("Linear-multiplicative effect of RESP_NONPDCR on BASE (unitless)")                            # Table 1: theta8 = -0.0769
+    e_rsd_base    <- fixed(0.644);   label("Linear-multiplicative effect of RESP_SD on BASE (unitless)")                                 # Table 1: theta9 = 0.644
 
     # TGD IIV (Table 1 'Interindividual variance parameters')
     etalKg   ~ 0.00163; # Table 1: Omega(1,1) = 0.00163 (CV% = 4.04)
     etalBase ~ 0.659;   # Table 1: Omega(2,2) = 0.659 (CV% = 96.6)
 
     # TGD residual error (Table 1 'Residual variance')
-    propSd <- fixed(sqrt(0.0505)); label("TGD proportional residual SD (fraction on SLD in mm)") # Table 1: Sigma(1,1) = 0.0505 (CV% = 22.5) -> SD = sqrt(0.0505) ~ 0.2247
+    propSd <- fixed(sqrt(0.0505)); label("TGD proportional residual SD; fraction on SLD in mm (fraction)") # Table 1: Sigma(1,1) = 0.0505 (CV% = 22.5) -> SD = sqrt(0.0505) ~ 0.2247
 
     # ------------------------ OS TTE sub-model ------------------------
     # Structural (Table S2 posterior means)
-    log_med_chemo    <- fixed(log(444)); label("log typical median OS in the chemotherapy arm at reference covariate levels (log-days)") # Table S2: chemo median OS = 444 days
-    e_trt_ave_median <- fixed(log(1.10)); label("Additive effect of TRT_AVE on log-median OS (Table S2 'HR for avelumab vs chemotherapy arms' = 1.10)")
+    log_med_chemo    <- fixed(log(444)); label("log typical median OS in the chemotherapy arm at reference covariate levels (day)") # Table S2: chemo median OS = 444 days
+    e_trt_ave_median <- fixed(log(1.10)); label("Additive effect of TRT_AVE on log-median OS; Table S2 'HR for avelumab vs chemotherapy arms' = 1.10 (unitless)")
 
     # Per-arm log-logistic shape (Table S2 'Shape parameter')
-    lshape_chemo    <- fixed(log(2.25)); label("log log-logistic shape parameter in the chemotherapy arm (dimensionless)") # Table S2: chemo shape = 2.25
-    lshape_ave      <- fixed(log(1.63)); label("log log-logistic shape parameter in the avelumab arm (dimensionless)")     # Table S2: avelumab shape = 1.63
+    lshape_chemo    <- fixed(log(2.25)); label("log log-logistic shape parameter in the chemotherapy arm (unitless)") # Table S2: chemo shape = 2.25
+    lshape_ave      <- fixed(log(1.63)); label("log log-logistic shape parameter in the avelumab arm (unitless)")     # Table S2: avelumab shape = 1.63
 
     # Time-invariant covariate effects on log-median OS (Table S2 'Covariate effects on log median OS')
-    e_log_age_median      <- fixed(0.418);    label("Additive effect of log(AGE) on log-median OS")            # Table S2: 0.418 (0.0720, 0.768)
-    e_ecog_ge1_median     <- fixed(-0.155);   label("Additive effect of ECOG >= 1 (WHO_PS>=1) on log-median OS") # Table S2: -0.155 (-0.320, 0.00573)
-    e_perit_carc_median   <- fixed(-0.181);   label("Additive effect of PERIT_CARC on log-median OS")           # Table S2: -0.181 (-0.349, -0.0190)
-    e_log_cpk_median      <- fixed(0.0968);   label("Additive effect of log(CPK) on log-median OS")             # Table S2: 0.0968 (-0.0301, 0.229)
-    e_log_tdiag_median    <- fixed(0.0436);   label("Additive effect of log(T_DIAG_CANCER) on log-median OS")   # Table S2: 0.0436 (-0.0261, 0.113)
-    e_log_crcl_median     <- fixed(0.237);    label("Additive effect of log(CRCL) on log-median OS")            # Table S2: 0.237 (-0.0425, 0.508)
-    e_prior_gast_median   <- fixed(-0.0313);  label("Additive effect of PRIOR_GAST on log-median OS")           # Table S2: -0.0313 (-0.292, 0.231)
-    e_log_ggt_median      <- fixed(0.0968);   label("Additive effect of log(GGT) on log-median OS")             # Table S2: 0.0968 (-0.000139, 0.197)
-    e_log_hr_median       <- fixed(0.0879);   label("Additive effect of log(HR) on log-median OS")              # Table S2: 0.0879 (-0.377, 0.544)
-    e_responder_median    <- fixed(0.146);    label("Additive effect of RESP_RESPONDER on log-median OS")       # Table S2: 0.146 (-0.0644, 0.365)
-    e_resp_sd_median      <- fixed(-0.0919);  label("Additive effect of RESP_SD on log-median OS")              # Table S2: -0.0919 (-0.307, 0.126)
-    e_sld_median          <- fixed(0.00102);  label("Additive effect of TUM_SLD (baseline SLD, mm) on log-median OS") # Table S2: 0.00102 (-0.000500, 0.00251)
-    e_log_sbp_median      <- fixed(0.532);    label("Additive effect of log(SBP) on log-median OS")             # Table S2: 0.532 (-0.0195, 1.15)
-    e_log_trig_median     <- fixed(-0.0151);  label("Additive effect of log(TRIG) on log-median OS")            # Table S2: -0.0151 (-0.192, 0.170)
+    e_log_age_median      <- fixed(0.418);    label("Additive effect of log(AGE) on log-median OS (unitless)")            # Table S2: 0.418 (0.0720, 0.768)
+    e_ecog_ge1_median     <- fixed(-0.155);   label("Additive effect of ECOG >= 1 (WHO_PS>=1) on log-median OS (unitless)") # Table S2: -0.155 (-0.320, 0.00573)
+    e_perit_carc_median   <- fixed(-0.181);   label("Additive effect of PERIT_CARC on log-median OS (unitless)")           # Table S2: -0.181 (-0.349, -0.0190)
+    e_log_cpk_median      <- fixed(0.0968);   label("Additive effect of log(CPK) on log-median OS (unitless)")             # Table S2: 0.0968 (-0.0301, 0.229)
+    e_log_tdiag_median    <- fixed(0.0436);   label("Additive effect of log(T_DIAG_CANCER) on log-median OS (unitless)")   # Table S2: 0.0436 (-0.0261, 0.113)
+    e_log_crcl_median     <- fixed(0.237);    label("Additive effect of log(CRCL) on log-median OS (unitless)")            # Table S2: 0.237 (-0.0425, 0.508)
+    e_prior_gast_median   <- fixed(-0.0313);  label("Additive effect of PRIOR_GAST on log-median OS (unitless)")           # Table S2: -0.0313 (-0.292, 0.231)
+    e_log_ggt_median      <- fixed(0.0968);   label("Additive effect of log(GGT) on log-median OS (unitless)")             # Table S2: 0.0968 (-0.000139, 0.197)
+    e_log_hr_median       <- fixed(0.0879);   label("Additive effect of log(HR) on log-median OS (unitless)")              # Table S2: 0.0879 (-0.377, 0.544)
+    e_responder_median    <- fixed(0.146);    label("Additive effect of RESP_RESPONDER on log-median OS (unitless)")       # Table S2: 0.146 (-0.0644, 0.365)
+    e_resp_sd_median      <- fixed(-0.0919);  label("Additive effect of RESP_SD on log-median OS (unitless)")              # Table S2: -0.0919 (-0.307, 0.126)
+    e_sld_median          <- fixed(0.00102);  label("Additive effect of TUM_SLD; baseline SLD; on log-median OS (mm)") # Table S2: 0.00102 (-0.000500, 0.00251)
+    e_log_sbp_median      <- fixed(0.532);    label("Additive effect of log(SBP) on log-median OS (unitless)")             # Table S2: 0.532 (-0.0195, 1.15)
+    e_log_trig_median     <- fixed(-0.0151);  label("Additive effect of log(TRIG) on log-median OS (unitless)")            # Table S2: -0.0151 (-0.192, 0.170)
 
     # Time-varying covariate effects on the hazard (Table S2 'Time-varying covariate effects on log HR')
-    e_alb_haz   <- fixed(-1.26);   label("Time-varying proportional-hazards coefficient on ALB (log HR per unit ALB)")   # Table S2: -1.26 (-2.09, -0.423)
-    e_alp_haz   <- fixed(0.0364);  label("Time-varying proportional-hazards coefficient on ALP (log HR per unit ALP)")   # Table S2: 0.0364 (-0.209, 0.284)
-    e_ast_haz   <- fixed(0.165);   label("Time-varying proportional-hazards coefficient on AST (log HR per unit AST)")   # Table S2: 0.165 (-0.0837, 0.418)
-    e_crp_haz   <- fixed(0.258);   label("Time-varying proportional-hazards coefficient on CRP (log HR per unit CRP)")   # Table S2: 0.258 (0.170, 0.345)
-    e_ldh_haz   <- fixed(0.618);   label("Time-varying proportional-hazards coefficient on LDH (log HR per unit LDH)")   # Table S2: 0.618 (0.331, 0.914)
-    e_nlr_haz   <- fixed(0.339);   label("Time-varying proportional-hazards coefficient on NLR (log HR per unit NLR)")   # Table S2: 0.339 (0.184, 0.494)
+    e_alb_haz   <- fixed(-1.26);   label("Time-varying proportional-hazards coefficient on ALB; log HR per unit ALB (not stated)")   # Table S2: -1.26 (-2.09, -0.423)
+    e_alp_haz   <- fixed(0.0364);  label("Time-varying proportional-hazards coefficient on ALP; log HR per unit ALP (not stated)")   # Table S2: 0.0364 (-0.209, 0.284)
+    e_ast_haz   <- fixed(0.165);   label("Time-varying proportional-hazards coefficient on AST; log HR per unit AST (not stated)")   # Table S2: 0.165 (-0.0837, 0.418)
+    e_crp_haz   <- fixed(0.258);   label("Time-varying proportional-hazards coefficient on CRP; log HR per unit CRP (not stated)")   # Table S2: 0.258 (0.170, 0.345)
+    e_ldh_haz   <- fixed(0.618);   label("Time-varying proportional-hazards coefficient on LDH; log HR per unit LDH (not stated)")   # Table S2: 0.618 (0.331, 0.914)
+    e_nlr_haz   <- fixed(0.339);   label("Time-varying proportional-hazards coefficient on NLR; log HR per unit NLR (unitless)")   # Table S2: 0.339 (0.184, 0.494)
   })
 
   model({

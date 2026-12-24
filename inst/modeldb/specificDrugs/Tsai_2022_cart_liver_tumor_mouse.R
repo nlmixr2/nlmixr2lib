@@ -34,6 +34,7 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     dosing = "cells",
     concentration = "cells/mL"
   )
+  dosing <- c("a_venous", "vp_tumor", "vp_liver")
 
   # The gastrointestinal-tract vascular space has no registered vp_ organ
   # entry (vp_small_intestine / vp_large_intestine resolve the two segments,
@@ -95,93 +96,93 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     # Blood, lungs, lymph node (Tsai 2022 Table S3; Shah and Betts 2012)
     # ---------------------------------------------------------------------
     q_blood <- fixed(678)
-    label("Cardiac blood flow through the lungs (Q_Blood, mL/h)") # Table S3 Q_Blood = 678 mL/hr
+    label("Cardiac blood flow through the lungs; Q_Blood (mL/h)") # Table S3 Q_Blood = 678 mL/hr
     v_arterial <- fixed(0.8585)
-    label("Arterial blood volume (V_ab, mL)") # Table S3 V_ab = 0.8585 mL
+    label("Arterial blood volume; V_ab (mL)") # Table S3 V_ab = 0.8585 mL
     v_venous <- fixed(0.8585)
-    label("Venous blood volume (V_vb, mL)") # Table S3 V_vb = 0.8585 mL
+    label("Venous blood volume; V_vb (mL)") # Table S3 V_vb = 0.8585 mL
     l_lung <- fixed(0.746)
-    label("Lung lymph flow (L_Lungs, mL/h)") # Table S3 L_Lungs = 0.746 mL/hr
+    label("Lung lymph flow; L_Lungs (mL/h)") # Table S3 L_Lungs = 0.746 mL/hr
     vv_lung <- fixed(0.0536)
-    label("Lung vascular volume (Vv_Lungs, mL)") # Table S3 Vv_Lungs = 0.0536 mL
+    label("Lung vascular volume; Vv_Lungs (mL)") # Table S3 Vv_Lungs = 0.0536 mL
     vi_lung <- fixed(0.0384)
-    label("Lung interstitial volume (Vi_Lungs, mL)") # Table S3 Vi_Lungs = 0.0384 mL
+    label("Lung interstitial volume; Vi_Lungs (mL)") # Table S3 Vi_Lungs = 0.0384 mL
     j_lung <- fixed(1843)
-    label("CAR T transmigration rate constant into lung interstitium (J_Lungs, 1/h)") # Table S3 J_Lungs = 1843 1/hr (Khot 2019)
+    label("CAR T transmigration rate constant into lung interstitium; J_Lungs (1/h)") # Table S3 J_Lungs = 1843 1/hr (Khot 2019)
     lkel <- fixed(log(0.84))
-    label("T cell elimination rate constant in the lung interstitium (k_el, 1/h)") # Table S3 k_eli = 0.84 1/hr (Zhu 1996)
+    label("T cell elimination rate constant in the lung interstitium; k_el (1/h)") # Table S3 k_eli = 0.84 1/hr (Zhu 1996)
     l_lymph <- fixed(1.65)
-    label("Total lymph flow through the lymph nodes (L_total_Lymph, mL/h)") # Table S3 L_total_Lymph = 1.65 mL/hr
+    label("Total lymph flow through the lymph nodes; L_total_Lymph (mL/h)") # Table S3 L_total_Lymph = 1.65 mL/hr
     lv_lnode <- fixed(log(0.113))
-    label("Total lymph node volume (Vtotal_LN, mL)") # Table S3 Vtotal_LN = 0.113 mL
+    label("Total lymph node volume; Vtotal_LN (mL)") # Table S3 Vtotal_LN = 0.113 mL
 
     # ---------------------------------------------------------------------
     # Liver, GI tract, spleen (Tsai 2022 Table S3)
     # ---------------------------------------------------------------------
     q_liver_ha <- fixed(18.7)
-    label("Hepatic artery blood flow into the liver (Q_Liver,HA, mL/h)") # Table S3 Q_Liver,HA = 18.7 mL/hr
+    label("Hepatic artery blood flow into the liver; Q_Liver, HA (mL/h)") # Table S3 Q_Liver,HA = 18.7 mL/hr
     l_liver <- fixed(0.1874)
-    label("Total liver lymph flow (L_total,Liver, mL/h)") # Table S3 L_total,Liver = 0.1874 mL/hr
+    label("Total liver lymph flow; L_total, Liver (mL/h)") # Table S3 L_total,Liver = 0.1874 mL/hr
     vv_liver <- fixed(0.298)
-    label("Liver vascular volume (Vv_Liver, mL)") # Table S3 Vv_Liver = 0.298 mL
+    label("Liver vascular volume; Vv_Liver (mL)") # Table S3 Vv_Liver = 0.298 mL
     vi_liver <- fixed(0.385)
-    label("Liver interstitial volume (Vi_Liver, mL)") # Table S3 Vi_Liver = 0.385 mL
+    label("Liver interstitial volume; Vi_Liver (mL)") # Table S3 Vi_Liver = 0.385 mL
     j_liver <- fixed(126.9)
-    label("CAR T transmigration rate constant into liver interstitium (J_Liver, 1/h)") # Table S3 J_Liver = 126.9 1/hr (Khot 2019)
+    label("CAR T transmigration rate constant into liver interstitium; J_Liver (1/h)") # Table S3 J_Liver = 126.9 1/hr (Khot 2019)
     r_liver <- fixed(2.5)
-    label("Retention factor of CAR T cells in liver and liver tumor (R_Liver, unitless)") # Table S3 R_Liver = 2.5 (Khot 2019)
+    label("Retention factor of CAR T cells in liver and liver tumor; R_Liver (unitless)") # Table S3 R_Liver = 2.5 (Khot 2019)
     q_gi <- fixed(137)
-    label("Blood flow into the GI tract (Q_GI, mL/h)") # Table S3 Q_GI = 137 mL/hr
+    label("Blood flow into the GI tract; Q_GI (mL/h)") # Table S3 Q_GI = 137 mL/hr
     l_gi <- fixed(0.1508)
-    label("GI tract lymph flow (L_GI, mL/h)") # Table S3 L_GI = 0.1508 mL/hr
+    label("GI tract lymph flow; L_GI (mL/h)") # Table S3 L_GI = 0.1508 mL/hr
     vv_gi <- fixed(0.03019)
-    label("GI tract vascular volume (Vv_GI, mL)") # Table S3 Vv_GI = 0.03019 mL
+    label("GI tract vascular volume; Vv_GI (mL)") # Table S3 Vv_GI = 0.03019 mL
     vi_gi <- fixed(0.1815)
-    label("GI tract interstitial volume (Vi_GI, mL)") # Table S3 Vi_GI = 0.1815 mL
+    label("GI tract interstitial volume; Vi_GI (mL)") # Table S3 Vi_GI = 0.1815 mL
     j_gi <- fixed(18.1)
-    label("CAR T transmigration rate constant into GI interstitium (J_GI, 1/h)") # Table S3 J_GI = 18.1 1/hr (Khot 2019)
+    label("CAR T transmigration rate constant into GI interstitium; J_GI (1/h)") # Table S3 J_GI = 18.1 1/hr (Khot 2019)
     q_spleen <- fixed(14.88)
-    label("Blood flow into the spleen (Q_Spleen, mL/h)") # Table S3 Q_Spleen = 14.88 mL/hr
+    label("Blood flow into the spleen; Q_Spleen (mL/h)") # Table S3 Q_Spleen = 14.88 mL/hr
     l_spleen <- fixed(0.01636)
-    label("Spleen lymph flow (L_Spleen, mL/h)") # Table S3 L_Spleen = 0.01636 mL/hr
+    label("Spleen lymph flow; L_Spleen (mL/h)") # Table S3 L_Spleen = 0.01636 mL/hr
     vv_spleen <- fixed(0.028)
-    label("Spleen vascular volume (Vv_Spleen, mL)") # Table S3 Vv_Spleen = 0.028 mL
+    label("Spleen vascular volume; Vv_Spleen (mL)") # Table S3 Vv_Spleen = 0.028 mL
     vi_spleen <- fixed(0.0254)
-    label("Spleen interstitial volume (Vi_Spleen, mL)") # Table S3 Vi_Spleen = 0.0254 mL
+    label("Spleen interstitial volume; Vi_Spleen (mL)") # Table S3 Vi_Spleen = 0.0254 mL
     j_spleen <- fixed(114)
-    label("CAR T transmigration rate constant into spleen interstitium (J_Spleen, 1/h)") # Table S3 J_Spleen = 114 1/hr (Khot 2019)
+    label("CAR T transmigration rate constant into spleen interstitium; J_Spleen (1/h)") # Table S3 J_Spleen = 114 1/hr (Khot 2019)
     r_spleen <- fixed(9.8)
-    label("Retention factor of CAR T cells in the spleen (R_Spleen, unitless)") # Table S3 R_Spleen = 9.8 (Khot 2019)
+    label("Retention factor of CAR T cells in the spleen; R_Spleen (unitless)") # Table S3 R_Spleen = 9.8 (Khot 2019)
 
     # ---------------------------------------------------------------------
     # Other tissues (Tsai 2022 Table S3)
     # ---------------------------------------------------------------------
     q_other <- fixed(507.42)
-    label("Blood flow into other tissues (Q_ot, mL/h)") # Table S3 Q_ot = 507.42 mL/hr
+    label("Blood flow into other tissues; Q_ot (mL/h)") # Table S3 Q_ot = 507.42 mL/hr
     l_other <- fixed(0.549)
-    label("Lymph flow of other tissues (L_ot, mL/h)") # Table S3 L_ot = 0.549 mL/hr
+    label("Lymph flow of other tissues; L_ot (mL/h)") # Table S3 L_ot = 0.549 mL/hr
     vv_other <- fixed(1.076)
-    label("Vascular volume of other tissues (Vv_ot, mL)") # Table S3 Vv_ot = 1.076 mL
+    label("Vascular volume of other tissues; Vv_ot (mL)") # Table S3 Vv_ot = 1.076 mL
     vi_other <- fixed(4.278)
-    label("Interstitial volume of other tissues (Vi_ot, mL)") # Table S3 Vi_ot = 4.278 mL
+    label("Interstitial volume of other tissues; Vi_ot (mL)") # Table S3 Vi_ot = 4.278 mL
     j_other <- fixed(16.7)
-    label("CAR T transmigration rate constant into other tissues (J_ot, 1/h)") # Table S3 J_ot = 16.7 1/hr derived by Eq. 1 (used for Figs. 7-8); the fitted alternative is 94.3 1/hr (RSE 20.0), used for Figs. S5, S6, S8
+    label("CAR T transmigration rate constant into other tissues; J_ot (1/h)") # Table S3 J_ot = 16.7 1/hr derived by Eq. 1 (used for Figs. 7-8); the fitted alternative is 94.3 1/hr (RSE 20.0), used for Figs. S5, S6, S8
 
     # ---------------------------------------------------------------------
     # Liver tumor (Tsai 2022 Table S3 'Tumor' rows, all assumed)
     # ---------------------------------------------------------------------
     q_tumor_ha <- fixed(2)
-    label("Hepatic artery blood flow into the tumor (Q_Tumor,HA, mL/h)") # Table S3 Q_Tumor,HA = 2 mL/hr, assumed
+    label("Hepatic artery blood flow into the tumor; Q_Tumor, HA (mL/h)") # Table S3 Q_Tumor,HA = 2 mL/hr, assumed
     q_tumor_pv_gi <- fixed(14.5)
-    label("Portal vein blood flow of GI origin into the tumor (Q_Tumor,PV,GI, mL/h)") # Table S3 Q_Tumor,PV,GI = 14.5 mL/hr, assumed
+    label("Portal vein blood flow of GI origin into the tumor; Q_Tumor, PV (mL/h)") # Table S3 Q_Tumor,PV,GI = 14.5 mL/hr, assumed
     q_tumor_pv_spleen <- fixed(1.5)
-    label("Portal vein blood flow of splenic origin into the tumor (Q_Tumor,PV,Spleen, mL/h)") # Table S3 Q_Tumor,PV,Spleen = 1.5 mL/hr, assumed
+    label("Portal vein blood flow of splenic origin into the tumor; Q_Tumor, PV, Spleen (mL/h)") # Table S3 Q_Tumor,PV,Spleen = 1.5 mL/hr, assumed
     l_tumor_ha <- fixed(0.004)
-    label("Tumor lymph flow attributed to the hepatic artery supply (L_Tumor,HA, mL/h)") # Table S3 L_Tumor,HA = 0.004 mL/hr, assumed
+    label("Tumor lymph flow attributed to the hepatic artery supply; L_Tumor, HA (mL/h)") # Table S3 L_Tumor,HA = 0.004 mL/hr, assumed
     l_tumor_pv <- fixed(0.032)
-    label("Tumor lymph flow attributed to the portal vein supply (L_Tumor,PV, mL/h)") # Table S3 L_Tumor,PV = 0.032 mL/hr, assumed
+    label("Tumor lymph flow attributed to the portal vein supply; L_Tumor, PV (mL/h)") # Table S3 L_Tumor,PV = 0.032 mL/hr, assumed
     j_tumor <- fixed(126.9)
-    label("CAR T transmigration rate constant into tumor interstitium (J_Tumor, 1/h)") # Table S3 J_Tumor = 126.9 1/hr, assumed equal to liver
+    label("CAR T transmigration rate constant into tumor interstitium; J_Tumor (1/h)") # Table S3 J_Tumor = 126.9 1/hr, assumed equal to liver
     f_vasc_tumor <- fixed(0.15)
     label("Vascular fraction of total tumor volume (unitless)") # Table S3 Vv_Tumor = 15 percent of V_total Tumor, liver proportion
     f_isf_tumor <- fixed(0.2)
@@ -189,25 +190,25 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     v_cell_tumor <- fixed(518.3e-12)
     label("Volume of one tumor cell (mL/cell)") # Supplementary Model Equations ii: 518.3 fL per cell (Phillips 2012)
     tb0 <- fixed(2.5e8)
-    label("Initial number of liver tumor cells (TB0, cells)") # Table S3 TB0 = 2.5 x 10^8 cells, assumed
+    label("Initial number of liver tumor cells; TB0 (cells)") # Table S3 TB0 = 2.5 x 10^8 cells, assumed
 
     # ---------------------------------------------------------------------
     # PD parameters transferred from the pleural tumor fit (Table S3)
     # ---------------------------------------------------------------------
     kg <- fixed(0.00385)
-    label("Exponential tumor growth rate constant (k_g, 1/h)") # Table S3 k_g = 0.00385 1/hr, pleural tumor parameter
+    label("Exponential tumor growth rate constant; k_g (1/h)") # Table S3 k_g = 0.00385 1/hr, pleural tumor parameter
     kpro <- fixed(0.115)
-    label("Maximum CAR T proliferation rate constant (k_pro, 1/h)") # Table S3 k_pro = 0.115 1/hr, pleural tumor parameter
+    label("Maximum CAR T proliferation rate constant; k_pro (1/h)") # Table S3 k_pro = 0.115 1/hr, pleural tumor parameter
     ki <- fixed(3.84e7)
-    label("Tumor cell number giving 50 percent inhibition of k_pro (KI, cells)") # Table S3 KI = 3.84 x 10^7 cells, pleural tumor parameter
+    label("Tumor cell number giving 50 percent inhibition of k_pro; KI (cells)") # Table S3 KI = 3.84 x 10^7 cells, pleural tumor parameter
     kkill <- fixed(0.1466)
-    label("Tumor cell killing rate constant per CAR T - tumor cell complex (k_kill, 1/h)") # Table S3 'assumed twice as pleural tumor' and Methods (twofold higher): 2 x 0.0733; Table S3 prints the pleural 0.0733
+    label("Tumor cell killing rate constant per CAR T - tumor cell complex; k_kill (1/h)") # Table S3 'assumed twice as pleural tumor' and Methods (twofold higher): 2 x 0.0733; Table S3 prints the pleural 0.0733
     r_taa <- fixed(1e4)
-    label("Tumor-associated antigen copies per tumor cell (R_TAA, copies/cell)") # Table S3 R_TAA = 10^4 copy/cell, pleural tumor parameter
+    label("Tumor-associated antigen copies per tumor cell; R_TAA (copies/cell)") # Table S3 R_TAA = 10^4 copy/cell, pleural tumor parameter
     kon <- fixed(1e6)
-    label("Cell-level macroscopic association rate constant (k_on,mac, 1/M/s)") # Table S3 k_on,mac = 10^6 M^-1 s^-1, pleural tumor parameter
+    label("Cell-level macroscopic association rate constant; k_on (1/M/s)") # Table S3 k_on,mac = 10^6 M^-1 s^-1, pleural tumor parameter
     koff <- fixed(6.85e-8)
-    label("Cell-level macroscopic dissociation rate constant (k_off,mac, 1/h)") # Table S3 k_off,mac = 6.85 x 10^-8 1/hr, pleural tumor parameter
+    label("Cell-level macroscopic dissociation rate constant; k_off (1/h)") # Table S3 k_off,mac = 6.85 x 10^-8 1/hr, pleural tumor parameter
   })
 
   model({

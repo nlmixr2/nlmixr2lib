@@ -228,7 +228,7 @@ Wang_2023_teicoplanin <- function() {
     # subtraction is corroborated by the generic form in the Supplementary
     # Table S1 notes, P_ij = P_tv,j * [1 + theta_j * (COV - COV_ave)] * e^eta_i.
     # ------------------------------------------------------------------
-    e_crcl_cl <- 0.00823; label("Linear slope of eGFR on CL, per mL/min/1.73 m^2 above 50")  # Wang 2023 Table 2: theta_eGFR-CL = 0.00823 (RSE 28.3%; bootstrap median 0.0083, 95% CI 0.0036-0.016); Abstract 'eGFR adjustment factor of 0.00823'
+    e_crcl_cl <- 0.00823; label("Linear slope of eGFR on CL; per mL/min/1.73 m^2 above 50 (1/(mL/min/1.73 m^2))")  # Wang 2023 Table 2: theta_eGFR-CL = 0.00823 (RSE 28.3%; bootstrap median 0.0083, 95% CI 0.0036-0.016); Abstract 'eGFR adjustment factor of 0.00823'
 
     # ------------------------------------------------------------------
     # Between-subject variability. Wang 2023 Table 2 reports omega as a

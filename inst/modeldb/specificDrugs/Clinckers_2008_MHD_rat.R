@@ -121,7 +121,7 @@ Clinckers_2008_MHD_rat <- function() {
     label("First-order absorption rate constant ka (1/min)")                          # Clinckers 2008 Table 2: ka = 0.22 /min (control structural model)
 
     lkel <- log(0.0114)
-    label("First-order elimination rate constant kel (paper k, 1/min)")               # Clinckers 2008 Table 2: k = 0.0114 /min
+    label("First-order elimination rate constant kel; paper k (1/min)")               # Clinckers 2008 Table 2: k = 0.0114 /min
 
     lk23 <- log(0.0203)
     label("Inter-compartmental rate central -> biophase k23 (1/min)")                 # Clinckers 2008 Table 2: k23 = 0.0203 /min

@@ -1,0 +1,584 @@
+---
+title: "Propofol + fentanyl with cardiac-output-driven clearance, BIS (Bienert 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Propofol + fentanyl with cardiac-output-driven clearance, BIS (Bienert 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Bienert_2020_propofol_fentanyl"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Bienert_2020_propofol_fentanyl"))$description`
+* Article: <https://doi.org/10.1007/s10928-020-09712-1> (open access, PMC7652808)
+
+Bienert et al. (2020) fitted one joint model to the propofol and fentanyl
+plasma concentrations, the Bispectral Index (BIS) and the cardiac output (CO)
+of 22 patients anaesthetised with propofol-fentanyl total intravenous
+anesthesia for abdominal aortic surgery. Both drugs are high-extraction,
+perfusion-limited drugs, so the elimination and both distribution clearances
+of each drug are made proportional to the cardiac output (Eq. 3,
+`CL(t) = theta_CL * CO(t) / 6.5`). The cardiac output itself is not driven by
+either drug: it is an empirical linear function of time since the start of
+anesthesia (Eq. 2) whose slope falls with age and is lower in the second of the
+two pooled studies. Each drug drives its own effect compartment with a shared
+equilibration rate constant, and BIS follows an additive Emax model in the two
+normalised effect-site concentrations (Eq. 1, interaction term, Emax and Hill
+coefficient fixed to 0, 1 and 1).
+
+# Population
+
+```{r population}
+mod <- readModelDb("Bienert_2020_propofol_fentanyl")
+ui <- rxode2::rxode2(mod)
+str(ui$population)
+```
+
+Twenty-two ASA III adults undergoing elective major abdominal aortic surgery
+were pooled from two studies with identical procedures (Table 1, Table 1S):
+Study I (n = 11, the cohort first analysed by Wiczling et al. 2016) and
+Study II (n = 11, with more frequent CO and concentration sampling). Median
+age was 64 years (51-80), weight 70 kg (57.5-105), height 170 cm (164-185),
+and average intraoperative CO 8.2 L/min (5.0-11), measured continuously by
+arterial pulse-contour analysis (FloTrac/Vigileo). Fentanyl was given as a
+1.5 ug/kg bolus at induction and 2-3 ug/kg whenever analgesia was inadequate;
+propofol was given by target-controlled infusion from 5 min later, titrated to
+BIS 40-60. The sex distribution is not reported.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Propofol VC, CL, Q1, VT1, Q2, VT2 | 2.42 L, 1.54 L/min, 1.89 L/min, 54.4 L, 0.607 L/min, 482 L | Table 3 |
+| Fentanyl VC, CL, Q1, VT1, Q2, VT2 | 25.8 L, 0.569 L/min, 5.78 L/min, 98.9 L, 1.48 L/min, 478 L | Table 3 |
+| CL, Q1, Q2 of both drugs scale with CO / 6.5 | proportional | Eq. 3; Fig. 1; Results 'PK/PD model' |
+| BIS0, Ce50 propofol, Ce50 fentanyl | 88.6, 2.25 mg/L, 8.77 ng/mL | Table 3 |
+| Shared ke0 (propofol = fentanyl) | 0.105 1/min (printed 'L/min') | Table 3 |
+| Emax, gamma, alpha | fixed 1, 1, 0 | Methods after Eq. 1; Results 'PK/PD model' |
+| BIS model | BIS0 (1 - Emax U^gamma / (1 + U^gamma)), U = Ce,P/Ce50,P + Ce,F/Ce50,F + alpha Ce,P/Ce50,P Ce,F/Ce50,F | Eq. 1; Fig. 1 |
+| CO time course | CO0 + alphaCO t (t <= 300 min), constant after | Eq. 2; Fig. 1 |
+| CO0, alphaCO | 5.59 L/min, 1.09 (L/min)/h | Table 3 ('C00', 'alphaCO') |
+| Age effect on alphaCO | -3.23 % per year, linear, centred at 60 years | Table 3 betaAGE; centring back-solved from Fig. 6 (see below) |
+| Study II effect on alphaCO | -50.9 % | Table 3 betaSTUDY; Results text below Table 3 |
+| IIV (%CV, omega^2 = log(1 + CV^2)) | VC,P 119; CLP 37.7; Q1,P 92.1; VT1,P 48.5; VC,F 37.7; CLF 52.2; Q1,F 54.3; VT1,F 42.0; Ce50,P 46.9; Ce50,F 122; ke0 134; CO0 19.2; alphaCO 42.8 | Table 3 |
+| Residual error | propofol 38.6 % prop.; fentanyl 31.0 % prop.; BIS 8.42 add.; CO 1.41 L/min add. | Eq. 5; Table 3 |
+
+# Model structure checks
+
+The shared ingredients are checked against their closed forms with typical
+values: the CO time course and its 300-min plateau, the instantaneous fentanyl
+concentration after a bolus into the central volume, and the BIS equation
+evaluated from the solved effect-site states.
+
+```{r typical-setup}
+mod_typ <- rxode2::zeroRe(mod)
+# zeroRe() removes the random effects on purpose; rxode2 warns on every
+# multi-subject solve without omega, so muffle that one warning only.
+solve_typical <- function(...) {
+  withCallingHandlers(
+    rxode2::rxSolve(...),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+th <- ui$theta
+tv <- exp(th[c(
+  "lvc", "lcl", "lq", "lvp", "lq2", "lvp2",
+  "lvc_fentanyl", "lcl_fentanyl", "lq_fentanyl", "lvp_fentanyl",
+  "lq2_fentanyl", "lvp2_fentanyl", "le0", "lec50", "lec50_fentanyl",
+  "lke0", "lrbase_co", "lslope_co"
+)])
+names(tv) <- sub("^l", "", names(tv))
+alpha_co <- function(age, study) {
+  tv[["slope_co"]] * (1 + th[["e_age_slope_co"]] * (age - 60)) *
+    (1 + th[["e_study_slope_co"]] * study)
+}
+co_closed <- function(t, age, study) {
+  tv[["rbase_co"]] + alpha_co(age, study) * pmin(t, 300) / 60
+}
+```
+
+```{r fig5s-events}
+# Supplementary Figure 5S protocol: fentanyl 100 ug every 40 min from time 0
+# (six doses); propofol 100 mg bolus at 40 min followed by 10 mg/min for
+# 160 min. Observation rows sit on the propofol central state with dvid = 1;
+# with four declared endpoints rxode2 needs the dvid, and every endpoint
+# (Cc, Cc_fentanyl, BIS, co) is returned on each row.
+make_events <- function(id, age, study, fent_dose = 100, n_fent = 6) {
+  obs <- data.frame(
+    id = id, time = seq(0, 400, by = 0.5), amt = 0, rate = 0,
+    evid = 0, cmt = "central", dvid = 1L
+  )
+  doses <- data.frame(
+    id = id,
+    time = c(40, 40),
+    amt = c(100, 1600),
+    rate = c(0, 10),
+    evid = 1,
+    cmt = "central"
+  )
+  if (fent_dose > 0) {
+    doses <- bind_rows(doses, data.frame(
+      id = id, time = seq(0, by = 40, length.out = n_fent), amt = fent_dose,
+      rate = 0, evid = 1, cmt = "central_fentanyl"
+    ))
+  }
+  bind_rows(doses, obs) |>
+    arrange(time, desc(evid)) |>
+    mutate(AGE = age, STUDY_BIENERT2020 = study)
+}
+scen5 <- expand.grid(age = c(50, 65, 80), study = c(0, 1))
+scen5$id <- seq_len(nrow(scen5))
+ev5 <- bind_rows(lapply(seq_len(nrow(scen5)), function(i) {
+  make_events(scen5$id[i], scen5$age[i], scen5$study[i])
+}))
+sim5 <- solve_typical(mod_typ, ev5, returnType = "data.frame") |>
+  left_join(scen5, by = "id")
+```
+
+```{r closed-form-checks}
+chk_co <- sim5 |>
+  mutate(co_expected = co_closed(time, age, study))
+fent0 <- sim5 |>
+  filter(time == 0) |>
+  pull(Cc_fentanyl)
+bis_expected <- with(sim5, tv[["e0"]] / (1 + effect / tv[["ec50"]] +
+  effect_fentanyl / tv[["ec50_fentanyl"]]))
+stopifnot(
+  # CO is a closed-form function of time and the covariates.
+  max(abs(chk_co$co - chk_co$co_expected)) < 1e-8,
+  # CO is held at its 300-min value afterwards.
+  all(abs(diff(chk_co$co[chk_co$time >= 300 & chk_co$id == 1])) < 1e-10),
+  # A 100 ug bolus into VC,F = 25.8 L gives 3.876 ng/mL at time 0.
+  all(abs(fent0 - 100 / tv[["vc_fentanyl"]]) < 1e-6),
+  # With Emax = gamma = 1 and alpha = 0, Eq. 1 is BIS0 / (1 + U).
+  max(abs(sim5$BIS - bis_expected)) < 1e-8
+)
+```
+
+# Replication of Supplementary Figures 5S and 6S
+
+Supplementary Figure 5S simulates a 50-, 65- and 80-year-old patient. Its
+cardiac-output lines reach about 12.1, 10.0 and 8.0 L/min at 295 min
+(digitised by the maintainers), which corresponds to the Study I slope of the
+packaged model (12.7, 10.1 and 7.5 L/min); the Study II slope, 49 % of that,
+gives only 9.1, 7.8 and 6.5 L/min. The recovery BIS values at 300 min (74, 71
+and 66) are likewise matched by Study I to within 0.3 BIS units and missed by
+Study II by 2.5-4.5 units. The caption labels the patients as
+Study II, so either the caption or the plotted study is in error (see
+*Assumptions and deviations*). Both studies are shown below; the solid lines
+(Study I) are the ones to compare with the figure.
+
+```{r fig5s, fig.height = 8}
+sim5 |>
+  filter(time <= 300) |>
+  select(time, age, study, Cc, Cc_fentanyl, BIS, co) |>
+  pivot_longer(c(Cc, Cc_fentanyl, BIS, co), names_to = "output") |>
+  mutate(
+    output = factor(output,
+      levels = c("Cc", "Cc_fentanyl", "BIS", "co"),
+      labels = c("Propofol (mg/L)", "Fentanyl (ng/mL)", "BIS", "CO (L/min)")
+    ),
+    Age = factor(paste(age, "y")),
+    Study = factor(study, labels = c("Study I", "Study II"))
+  ) |>
+  ggplot(aes(time, value, colour = Age, linetype = Study)) +
+  geom_line() +
+  facet_wrap(~output, ncol = 1, scales = "free_y") +
+  labs(x = "Time (min)", y = NULL) +
+  theme_bw()
+```
+
+Replicates Supplementary Figure 5S of Bienert 2020 (solid lines).
+
+```{r fig5s-table}
+fig5s_digitised <- data.frame(
+  age = c(50, 65, 80),
+  co_fig = c(12.09, 10.03, 8.02),
+  bis_end_fig = c(74, 71, 66)
+)
+sim5 |>
+  filter(time %in% c(295, 300)) |>
+  select(time, age, study, co, BIS) |>
+  pivot_wider(names_from = time, values_from = c(co, BIS)) |>
+  left_join(fig5s_digitised, by = "age") |>
+  mutate(Study = ifelse(study == 0, "I", "II")) |>
+  transmute(
+    "Age (y)" = age, Study,
+    "CO at 295 min, model (L/min)" = round(co_295, 2),
+    "CO at 295 min, Fig. 5S (L/min)" = co_fig,
+    "BIS at 300 min, model" = round(BIS_300, 1),
+    "BIS at 300 min, Fig. 5S" = bis_end_fig
+  ) |>
+  knitr::kable()
+```
+
+The Study I model reproduces the 65-year-old CO line (10.1 vs 10.0 L/min)
+and the recovery BIS values at 300 min to within 0.3 BIS units; the CO spread
+between ages is about 25 % wider in the packaged model than in the figure
+(see *Assumptions and deviations*).
+
+```{r fig6s, fig.height = 8}
+ev6 <- bind_rows(
+  make_events(1, 65, 0, fent_dose = 0),
+  make_events(2, 65, 0, fent_dose = 50),
+  make_events(3, 65, 0, fent_dose = 100)
+)
+sim6 <- solve_typical(mod_typ, ev6, returnType = "data.frame") |>
+  mutate(Fentanyl = factor(id, labels = c("0 ug", "6 x 50 ug", "6 x 100 ug")))
+sim6 |>
+  filter(time <= 300) |>
+  select(time, Fentanyl, Cc, Cc_fentanyl, BIS, co) |>
+  pivot_longer(c(Cc, Cc_fentanyl, BIS, co), names_to = "output") |>
+  mutate(output = factor(output,
+    levels = c("Cc", "Cc_fentanyl", "BIS", "co"),
+    labels = c("Propofol (mg/L)", "Fentanyl (ng/mL)", "BIS", "CO (L/min)")
+  )) |>
+  ggplot(aes(time, value, colour = Fentanyl)) +
+  geom_line() +
+  facet_wrap(~output, ncol = 1, scales = "free_y") +
+  labs(x = "Time (min)", y = NULL) +
+  theme_bw()
+```
+
+Replicates Supplementary Figure 6S of Bienert 2020 (65-year-old patient, three
+fentanyl regimens): fentanyl lowers BIS slightly around each
+dose and slows recovery after the infusion stops.
+
+# Replication of Figure 6: context-sensitive decrement times
+
+Figure 6 shows the context-sensitive decrement time (CSDT): the time after a
+200-min infusion that held the propofol and fentanyl effect-site
+concentrations at 3.0 mg/L and 1.5 ng/mL (BIS about 35) for the summed
+normalised effect-site concentration `U = Ce,P/Ce50,P + Ce,F/Ce50,F` to fall
+by a given fraction, with typical parameters, by age and study.
+
+The packaged model is driven here with the infusion that clamps each plasma
+concentration at its target. With the plasma concentration held at `C`, each
+peripheral concentration follows
+`C (1 - exp(-Q0 / V * F(t)))` with `F(t) = integral of CO(s) / 6.5 ds`, so the
+required infusion rate is known in closed form; it is applied as 0.5-min
+constant-rate pieces after loading the central and effect compartments at
+`t = 0`.
+
+```{r csdt-events}
+clamp_rate <- function(t, conc, cl, q, vp, q2, vp2, age, study) {
+  a <- alpha_co(age, study)
+  f <- (tv[["rbase_co"]] + a * t / 60) / 6.5
+  big_f <- (tv[["rbase_co"]] * t + a * t^2 / 120) / 6.5
+  conc * f * (cl + q * exp(-q / vp * big_f) + q2 * exp(-q2 / vp2 * big_f))
+}
+clamp_events <- function(id, age, study, cp = 3, cf = 1.5, t_inf = 200,
+                         step = 0.5) {
+  starts <- seq(0, t_inf - step, by = step)
+  amt_for <- function(conc, p) {
+    vapply(starts, function(s) {
+      stats::integrate(clamp_rate, s, s + step,
+        conc = conc, cl = p[1], q = p[2], vp = p[3], q2 = p[4], vp2 = p[5],
+        age = age, study = study
+      )$value
+    }, numeric(1))
+  }
+  amt_p <- amt_for(cp, tv[c("cl", "q", "vp", "q2", "vp2")])
+  amt_f <- amt_for(cf, tv[c(
+    "cl_fentanyl", "q_fentanyl", "vp_fentanyl",
+    "q2_fentanyl", "vp2_fentanyl"
+  )])
+  loads <- data.frame(
+    time = 0, rate = 0,
+    amt = c(cp * tv[["vc"]], cp, cf * tv[["vc_fentanyl"]], cf),
+    cmt = c("central", "effect", "central_fentanyl", "effect_fentanyl")
+  )
+  infs <- bind_rows(
+    data.frame(time = starts, amt = amt_p, rate = amt_p / step, cmt = "central"),
+    data.frame(
+      time = starts, amt = amt_f, rate = amt_f / step,
+      cmt = "central_fentanyl"
+    )
+  )
+  obs <- data.frame(
+    time = seq(0, 600, by = 0.25), amt = 0, rate = 0,
+    cmt = "central", evid = 0, dvid = 1L
+  )
+  bind_rows(mutate(bind_rows(loads, infs), evid = 1), obs) |>
+    arrange(time, desc(evid)) |>
+    mutate(id = id, AGE = age, STUDY_BIENERT2020 = study)
+}
+scen_cs <- expand.grid(age = c(50, 60, 70, 80), study = c(0, 1))
+scen_cs$id <- seq_len(nrow(scen_cs))
+ev_cs <- bind_rows(lapply(seq_len(nrow(scen_cs)), function(i) {
+  clamp_events(scen_cs$id[i], scen_cs$age[i], scen_cs$study[i])
+}))
+sim_cs <- solve_typical(mod_typ, ev_cs, returnType = "data.frame") |>
+  left_join(scen_cs, by = "id")
+```
+
+```{r csdt-clamp-check}
+clamp_dev <- sim_cs |>
+  filter(time > 0, time <= 200) |>
+  summarise(
+    prop = max(abs(Cc / 3 - 1)),
+    fent = max(abs(Cc_fentanyl / 1.5 - 1))
+  )
+clamp_dev
+# The clamp and the model share the same parameters, so the deviation is
+# discretisation error only.
+stopifnot(clamp_dev$prop < 0.01, clamp_dev$fent < 0.01)
+```
+
+```{r csdt-compute}
+u0 <- 3 / tv[["ec50"]] + 1.5 / tv[["ec50_fentanyl"]]
+decline_time <- function(d, frac) {
+  after <- d[d$time >= 200, ]
+  after$time[which(after$u_prop + after$u_fent <= (1 - frac) * u0)[1]] - 200
+}
+csdt <- sim_cs |>
+  group_by(id, age, study) |>
+  group_modify(function(d, k) {
+    data.frame(
+      label = c("60%", "70%", "80%"),
+      decline = c(0.7, 0.8, 0.9),
+      csdt_model = vapply(c(0.7, 0.8, 0.9), decline_time, numeric(1), d = d)
+    )
+  }) |>
+  ungroup()
+
+# Figure 6, digitised by the maintainers (min); larger value = Study II for
+# ages below the crossing of the two study curves near 90 years.
+fig6 <- data.frame(
+  age = rep(c(50, 60, 70, 80), 6),
+  study = rep(rep(c(0, 1), each = 4), 3),
+  label = rep(c("60%", "70%", "80%"), each = 8),
+  csdt_fig = c(
+    41.4, 44.3, 48.3, 54.0, 48.3, 50.4, 53.7, 57.6,
+    65.5, 70.9, 78.5, 89.7, 78.1, 82.8, 88.6, 96.1,
+    182.9, 184.7, 192.3, 210.6, 191.6, 198.8, 208.8, 224.0
+  )
+)
+csdt_cmp <- csdt |>
+  left_join(fig6, by = c("age", "study", "label")) |>
+  mutate(pct_diff = 100 * (csdt_model - csdt_fig) / csdt_fig)
+csdt_cmp |>
+  mutate(Study = ifelse(study == 0, "I", "II")) |>
+  transmute(
+    "Fig. 6 curve" = label, "U decline" = paste0(100 * decline, "%"),
+    "Age (y)" = age, Study,
+    "CSDT model (min)" = csdt_model, "CSDT Fig. 6 (min)" = csdt_fig,
+    "Difference (%)" = round(pct_diff, 1)
+  ) |>
+  knitr::kable()
+```
+
+```{r csdt-assert}
+near <- csdt_cmp |> filter(label %in% c("60%", "70%"))
+far <- csdt_cmp |> filter(label == "80%")
+stopifnot(
+  # Typical-value, deterministic simulation; the residual difference is
+  # digitisation of Figure 6.
+  abs(median(near$pct_diff)) < 3,
+  max(abs(near$pct_diff)) < 6,
+  max(abs(far$pct_diff)) < 8
+)
+```
+
+```{r fig6, fig.height = 4}
+ggplot(csdt_cmp, aes(age, csdt_model,
+  colour = label,
+  linetype = factor(study, labels = c("Study I", "Study II"))
+)) +
+  geom_line() +
+  geom_point(aes(y = csdt_fig), shape = 1) +
+  labs(
+    x = "Age (years)", y = "CSDT (min)", colour = "Fig. 6 curve",
+    linetype = NULL
+  ) +
+  theme_bw()
+```
+
+Replicates Figure 6 of Bienert 2020 (lines: packaged model; open circles:
+digitised figure).
+
+The Results text quotes, for the curve labelled 60 % in Figure 6 (BIS 61),
+41 and 48 min for a 50-year-old (Study I and II) and 53 and 57 min for an
+80-year-old; the model gives
+`r paste(csdt$csdt_model[csdt$label == "60%" & csdt$age %in% c(50, 80)][c(1, 3, 2, 4)], collapse = ", ")`
+min in the same order.
+
+The curve labels in Figure 6 are one decile below the fall in `U` they plot:
+the curve labelled 60 % ends at BIS 61, which is a 70 % fall of `U` from its
+value at BIS 35 (`88.6 / (1 + 0.3 * 1.504) = 61.1`), and the BIS list in the
+caption (77, 68, 61, 55, 50, 46, 43) is the 90 %-30 % falls. The comparison
+above pairs each curve with the fall it plots.
+
+# Simulated cohort
+
+A virtual cohort of five replicates of each of the 22 patients in Table 1S
+(age and study as listed) receives the Supplementary Figure 5S protocol, with
+between-subject variability. The 10th, 50th and 90th percentiles of the
+individual predictions are shown; they are comparable with the spread of the
+observations in Figures 2 and 4 (propofol about 1-10 mg/L during infusion,
+fentanyl 0.5-5 ng/mL, BIS 20-60 during anesthesia, CO 4-10 L/min).
+
+```{r cohort}
+tab1s <- data.frame(
+  age = c(
+    61, 75, 77, 57, 60, 62, 60, 61, 66, 64, 51,
+    69, 64, 73, 60, 77, 70, 68, 78, 54, 80, 58
+  ),
+  study = rep(c(0, 1), each = 11)
+)
+cohort <- tab1s[rep(seq_len(nrow(tab1s)), 5), ]
+cohort$id <- seq_len(nrow(cohort))
+ev_coh <- bind_rows(lapply(seq_len(nrow(cohort)), function(i) {
+  make_events(cohort$id[i], cohort$age[i], cohort$study[i])
+})) |>
+  filter(evid == 1 | time %% 2 == 0)
+rxode2::rxSetSeed(2020)
+sim_coh <- rxSolve(mod, ev_coh, returnType = "data.frame")
+pct <- sim_coh |>
+  filter(time <= 400) |>
+  select(id, time, Cc, Cc_fentanyl, BIS, co) |>
+  pivot_longer(c(Cc, Cc_fentanyl, BIS, co), names_to = "output") |>
+  group_by(output, time) |>
+  summarise(
+    p10 = quantile(value, 0.1), p50 = median(value),
+    p90 = quantile(value, 0.9), .groups = "drop"
+  ) |>
+  mutate(output = factor(output,
+    levels = c("Cc", "Cc_fentanyl", "BIS", "co"),
+    labels = c("Propofol (mg/L)", "Fentanyl (ng/mL)", "BIS", "CO (L/min)")
+  ))
+ggplot(pct, aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), alpha = 0.3) +
+  geom_line(aes(y = p50)) +
+  facet_wrap(~output, ncol = 1, scales = "free_y") +
+  labs(x = "Time (min)", y = NULL) +
+  theme_bw()
+```
+
+```{r cohort-assert}
+co0_sim <- sim_coh |>
+  filter(time == 0) |>
+  pull(co)
+stopifnot(
+  # Baseline CO is log-normal around CO0 = 5.59 L/min (19.2 % CV).
+  abs(median(co0_sim) / 5.59 - 1) < 0.05,
+  abs(stats::sd(log(co0_sim)) / sqrt(log(1 + 0.192^2)) - 1) < 0.25
+)
+```
+
+# PKNCA
+
+The paper reports no non-compartmental results, so NCA is shown for
+reference only: fentanyl over the first 40-min dosing interval (before
+propofol starts) and propofol over the 160-min infusion, by study.
+
+```{r pknca}
+nca_conc_f <- sim_coh |>
+  filter(time <= 40, !is.na(Cc_fentanyl)) |>
+  mutate(treatment = ifelse(cohort$study[id] == 0, "Study I", "Study II")) |>
+  select(id, treatment, time, conc = Cc_fentanyl)
+nca_dose_f <- ev_coh |>
+  filter(evid == 1, cmt == "central_fentanyl", time == 0) |>
+  mutate(treatment = ifelse(cohort$study[id] == 0, "Study I", "Study II")) |>
+  select(id, treatment, time, amt)
+res_f <- pk.nca(PKNCAdata(
+  PKNCAconc(nca_conc_f, conc ~ time | treatment + id),
+  PKNCAdose(nca_dose_f, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 40, cmax = TRUE, auclast = TRUE)
+))
+
+nca_conc_p <- sim_coh |>
+  filter(time >= 40, time <= 200, !is.na(Cc)) |>
+  mutate(treatment = ifelse(cohort$study[id] == 0, "Study I", "Study II")) |>
+  select(id, treatment, time, conc = Cc)
+nca_dose_p <- ev_coh |>
+  filter(evid == 1, cmt == "central", time == 40, rate == 0) |>
+  mutate(treatment = ifelse(cohort$study[id] == 0, "Study I", "Study II")) |>
+  select(id, treatment, time, amt)
+res_p <- pk.nca(PKNCAdata(
+  PKNCAconc(nca_conc_p, conc ~ time | treatment + id),
+  PKNCAdose(nca_dose_p, amt ~ time | treatment + id),
+  intervals = data.frame(start = 40, end = 200, cmax = TRUE, auclast = TRUE)
+))
+
+bind_rows(
+  mutate(as.data.frame(res_f), drug = "Fentanyl 100 ug, 0-40 min"),
+  mutate(as.data.frame(res_p), drug = "Propofol 100 mg + 10 mg/min, 40-200 min")
+) |>
+  group_by(drug, treatment, PPTESTCD) |>
+  summarise(median = signif(median(PPORRES), 3), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  rename(
+    "Drug and interval" = drug, "Study" = treatment,
+    "Cmax (median)" = cmax, "AUClast (median)" = auclast
+  ) |>
+  knitr::kable()
+```
+
+The propofol Cmax is the bolus peak (100 mg into a median central volume of
+2.42 L). The study difference in propofol exposure comes only from the slower
+CO rise in Study II; fentanyl differs little because the first interval ends
+before CO has risen much.
+
+# Assumptions and deviations
+
+* **Centring age of the age effect on alphaCO.** Table 3 gives
+  betaAGE = -3.23 % per year but not the reference age. A linear effect
+  centred at 60 years reproduces Figure 6 almost exactly (the curve labelled
+  70 % to within 1 min at every age from 50 to 100 years, including the
+  Study I / Study II crossing near 90 years) and the four CSDT values quoted
+  for BIS 61 in the Results (41, 48, 53, 57 min); centring at 58 or 62 years
+  misses the Study I curve at 100 years by about 8 min, and centring at the
+  cohort median (64 years) by 14 min. The linear (not exponential) form and the
+  multiplicative study effect are confirmed by Figure 5, where both study
+  lines are straight in age with a constant ratio.
+* **Figure 5 and Supplementary Figures 5S/6S disagree with Table 3.** The
+  Study I line in Figure 5 and the CO lines of Figure 5S fall by
+  0.028 (L/min)/h per year of age and pass through 0.90 (L/min)/h at
+  65 years. No reference age reconciles that with Table 3 (slope
+  1.09 x 0.0323 = 0.035 per year at the reference); the figures look like
+  they were drawn from a different parameter set. Figure 6 and the Results
+  text agree with Table 3, so the Table 3 values are used. Figure 5S is also
+  captioned as Study II but plots Study I slopes.
+* **Mislabelled CSDT percentages.** Each Figure 6 curve label is 10 points
+  below the fall in the normalised effect-site concentration it plots (see
+  the Figure 6 section). The Results text also quotes 129 and 183 min for the
+  '80 %' curve at 50 years, whereas Figure 6 shows about 183 (Study I) and
+  192 min (Study II); the figure values are used for comparison.
+* **Units printed in Table 3.** ke0 is printed in 'L/min' and is a rate
+  constant in 1/min; 'C00' is CO0. alphaCO is in (L/min)/h while the model
+  runs in minutes, so it is divided by 60 in `model()`.
+* **Time origin.** Eq. 2 evaluates CO at absolute time `t`, taken as the time
+  since the start of anesthesia (the first fentanyl bolus in the study
+  protocol). Event tables must start the clock there.
+* **IIV scale.** Table 3 reports IIV as %CV; it is converted with
+  omega^2 = log(1 + CV^2), the convention of other models from this group
+  (e.g. Smuszkiewicz 2017 dexmedetomidine). The proportional residual errors
+  are taken as SDs of 0.386 and 0.310. Q2, VT2 and BIS0 have no IIV.
+* **Shared ke0.** Propofol and fentanyl share one ke0 parameter and one eta
+  (Table 3, 'ke0P = ke0F').
+* **Extrapolation.** The authors warn that CO was assumed constant after
+  300 min for lack of data and that the model should not be extrapolated
+  beyond 300 min. The linear age effect also makes alphaCO negative above
+  about 91 years (Study I and II alike), outside the fitted 51-80 years.
+* **Study indicator.** `STUDY_BIENERT2020 = 1` for Study II. For a new
+  patient there is no study to choose; Study I (0) is the reference, and the
+  two bracket the plausible CO rise.

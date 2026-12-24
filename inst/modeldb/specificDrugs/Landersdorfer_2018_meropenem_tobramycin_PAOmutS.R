@@ -3,6 +3,7 @@ Landersdorfer_2018_meropenem_tobramycin_PAOmutS <- function() {
   reference <- "Landersdorfer CB, Rees VE, Yadav R, Rogers KE, Kim TH, Bergen PJ, Cheah SE, Boyce JD, Peleg AY, Oliver A, Shin BS, Nation RL, Bulitta JB. Optimization of a meropenem-tobramycin combination dosage regimen against hypermutable and nonhypermutable Pseudomonas aeruginosa via mechanism-based modeling and the hollow-fiber infection model. Antimicrob Agents Chemother. 2018 Mar 27;62(4):e02055-17. doi:10.1128/AAC.02055-17. Model differential equations (Eqs 2-5) and Table S3 population parameter estimates are in the supplemental material."
   vignette <- "Landersdorfer_2018_meropenem_tobramycin"
   units <- list(time = "h", dosing = "mg/L", concentration = "mg/L")
+  dosing <- c("cmem", "ctob")
 
   paper_specific_compartment_pattern <- "^bact_"
 
@@ -82,8 +83,8 @@ Landersdorfer_2018_meropenem_tobramycin_PAOmutS <- function() {
     mgt_ir <- 78.4;  label("Mean generation time, MEM-intermediate/TOB-resistant (min)")           # Table S3: MGT_IR = 78.4 (SE 4.7%); shared between strains
 
     # Log10 pre-existing fraction of less-susceptible subpopulations (seeds the initial conditions)
-    log10prb_ri  <- -7.63; label("Log10 proportion of MEM-resistant/TOB-intermediate bacteria (seeds RI subpop)") # Table S3: Log10PRB_RI = -7.63 (SE 2.2%) for PAOdelta-mutS
-    log10prb_ir  <- -2.99; label("Log10 proportion of MEM-intermediate/TOB-resistant bacteria (seeds IR subpop)") # Table S3: Log10PRB_IR = -2.99 (SE 4.3%) for PAOdelta-mutS
+    log10prb_ri  <- -7.63; label("Log10 proportion of MEM-resistant/TOB-intermediate bacteria; seeds RI subpop (unitless)") # Table S3: Log10PRB_RI = -7.63 (SE 2.2%) for PAOdelta-mutS
+    log10prb_ir  <- -2.99; label("Log10 proportion of MEM-intermediate/TOB-resistant bacteria; seeds IR subpop (unitless)") # Table S3: Log10PRB_IR = -2.99 (SE 4.3%) for PAOdelta-mutS
 
     # --- Killing by meropenem (Table S3) ---
     kmax_mem_ss  <- 2.81;  label("Maximum meropenem killing rate constant, double-susceptible (1/h)")    # Table S3: Kmax_MEM_SS = 2.81 (SE 17.9%) for PAOdelta-mutS
@@ -143,12 +144,18 @@ Landersdorfer_2018_meropenem_tobramycin_PAOmutS <- function() {
 
     # 5. Subpopulation killing rates (Eq 2 killing term): Hill-type killing by
     #    both meropenem (with synergy on KC50,MEM) and tobramycin.
-    kill_ss <- kmax_mem_ss * cmem^hill_mem / (cmem^hill_mem + (om_effect * kc50_ss_mem)^hill_mem) +
-      kmax_tob_ss * ctob^hill_tob / (ctob^hill_tob + kc50_ss_tob^hill_tob)
-    kill_ri <- kmax_mem_ri * cmem^hill_mem / (cmem^hill_mem + (om_effect * kc50_ri_mem)^hill_mem) +
-      kmax_tob_ri * ctob^hill_tob / (ctob^hill_tob + kc50_ri_tob^hill_tob)
-    kill_ir <- kmax_mem_ir * cmem^hill_mem / (cmem^hill_mem + (om_effect * kc50_ir_mem)^hill_mem) +
-      kmax_tob_ir * ctob^hill_tob / (ctob^hill_tob + kc50_ir_tob^hill_tob)
+    #    max(x, 0): past washout, integration noise can take a concentration
+    #    slightly negative, where the non-integer Hill power is NaN; the
+    #    synergy factor in the KC50 base is guarded the same way.
+    cmem_pos      <- max(cmem, 0)
+    ctob_pos      <- max(ctob, 0)
+    om_effect_pos <- max(om_effect, 0)
+    kill_ss <- kmax_mem_ss * cmem_pos^hill_mem / (cmem_pos^hill_mem + (om_effect_pos * kc50_ss_mem)^hill_mem) +
+      kmax_tob_ss * ctob_pos^hill_tob / (ctob_pos^hill_tob + kc50_ss_tob^hill_tob)
+    kill_ri <- kmax_mem_ri * cmem_pos^hill_mem / (cmem_pos^hill_mem + (om_effect_pos * kc50_ri_mem)^hill_mem) +
+      kmax_tob_ri * ctob_pos^hill_tob / (ctob_pos^hill_tob + kc50_ri_tob^hill_tob)
+    kill_ir <- kmax_mem_ir * cmem_pos^hill_mem / (cmem_pos^hill_mem + (om_effect_pos * kc50_ir_mem)^hill_mem) +
+      kmax_tob_ir * ctob_pos^hill_tob / (ctob_pos^hill_tob + kc50_ir_tob^hill_tob)
 
     # 6. Replication factor (Eq 3): REP = 2 at low CFU, REP = 1 when CFU = CFUmax.
     #    Equivalent to 2 * (1 - CFUall / (2 * CFUmax)); stationary plateau at CFUmax.

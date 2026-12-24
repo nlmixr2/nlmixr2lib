@@ -20,6 +20,7 @@ Apgar_2018_ALXN1540_rat_qsp <- function() {
     "bil_surge"
   )
   units <- list(time = "h", dosing = "mg/kg", concentration = "nM")
+  dosing <- "lnp_central"
 
   compartmentData <- list(
     lnp_central = list(
@@ -191,7 +192,7 @@ Apgar_2018_ALXN1540_rat_qsp <- function() {
     # starts at 9.3E-02 nmol, i.e. 0.31 nmol per mg/kg. The digitization was
     # cross-checked against the initial log-linear slope of the same curve,
     # which recovers kw + k12 + ka to within 1%.
-    dose_scale <- fixed(0.31); label("LNP delivered per unit dose (nmol per mg/kg)") # Digitized from Figure 2A (plasma mRNA at t = 0 for 0.3 mg/kg) - see vignette Errata
+    dose_scale <- fixed(0.31); label("LNP delivered per unit dose (nmol/(mg/kg))") # Digitized from Figure 2A (plasma mRNA at t = 0 for 0.3 mg/kg) - see vignette Errata
   })
 
   model({

@@ -21,10 +21,10 @@ Fokkink_2022_immunoglobulin <- function() {
     ),
     SCORE_GBS_DISABILITY = list(
       description = "Guillain-Barre syndrome disability score (Hughes GBS-DS), ordinal 0 (healthy) to 6 (dead)",
-      units = "(GBS-DS points, 0-6)",
+      units = "(score)",
       type = "continuous",
       reference_category = "0-2 (combined reference group)",
-      notes = "Grouped inside model() into the paper's three categories: 0-2 (reference), 3-4 (CL x 1.22) and 5 (mechanical ventilation, CL x 1.83). A score of 6 (death) was disregarded by the authors and falls in neither effect group here. The ESM control stream codes the score per record in column GBS (CIDP patients -99); the paper does not state whether the score was time-varying or held at a single visit, so supply the per-record score as recorded. Results 3.1.2 and Table 2.",
+      notes = "Grouped inside model() into the paper's three categories: 0-2 (reference), 3-4 (CL x 1.22) and 5 (mechanical ventilation, CL x 1.83). A score of 6 (death) was disregarded by the authors and falls in neither effect group here. The ESM control stream codes the score per record in column GBS (CIDP patients -99); the paper does not state whether the score was time-varying or held at a single visit, so supply the per-record score as recorded. Results 3.1.2 and Table 2. Units: GBS-DS points, 0-6.",
       source_name = "GBS"
     ),
     CONMED_METHYLPREDNISOLONE = list(

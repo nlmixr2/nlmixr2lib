@@ -172,6 +172,37 @@ Categorical / binary covariates each get their own parameter — do not
 omit the parameter token. `e_asian_cl`, `e_black_cl`, `e_multiracial_cl`
 are correct; `e_asian` (no parameter token) is not.
 
+## Time-varying covariates in simulations
+
+When a covariate changes within a subject (an occasion, a dose level, age
+or weight over time), build the event table for `rxSolve()`'s default
+`covsInterpolation = "locf"`: each record carries the value in force from
+that record until the next one. Do this for models fitted in NONMEM too.
+Use `covsInterpolation = "nocb"` only for a table built the NONMEM way,
+where each record carries the value for the interval that ends at it, and
+say so. Never solve a table built for one rule with the other. Where a
+result depends on the rule, pass `covsInterpolation = "locf"` explicitly
+and say which rule the table follows.
+
+## Subjects that cannot be solved
+
+When `rxSolve()` cannot solve a subject, rxode2 sets all of that subject's
+output to `NA` and only warns ("some ID(s) could not solve the ODEs
+correctly"). The article renders on CI and in the consolidation merge gate
+stop at such a solve, naming the article and the failed subjects, so an
+`NA` filter or an `na.rm = TRUE` summary cannot hide the failure. Fix the
+cause where you can (a power of a state that undershoots zero, the step
+budget). When failures are expected, count them, assert the count or rate,
+say so in the text, and declare it around that solve only:
+
+```{r expect-failed-subjects, eval = FALSE}
+old_opts <- options(nlmixr2lib.expectFailedSubjects = TRUE)
+sim <- rxode2::rxSolve(mod, events = ev)
+options(old_opts)
+failed_ids <- unique(sim$id[is.na(sim$Cc)])
+stopifnot(length(failed_ids) / n_subjects < 0.05)
+```
+
 ## Drug effects
 
 Different drug effects may be investigated during model building.  And, multiple
@@ -216,6 +247,16 @@ Files in a model library should have the following characteristics:
   To add more fields to this list please discuss first in a GitHub issue.
 * The remainder of the file should be an nlmixr2 model in a function with a
   typical `ini()` and `model()` block.
+* Every fixed-effect and residual-error parameter in `ini()` has a `label()`
+  that ends with its unit alone in parentheses, for example
+  `label("Clearance at the 70 kg reference (L/h)")`. Notes go before the unit
+  (`label("Proportional residual error; not reported (fraction)")`).
+  Dimensionless values use `unitless`, `fraction` or `%`, a unit the source
+  does not give is written `not stated`, and a log-transformed parameter takes
+  the unit of the back-transformed quantity (`lcl` is labelled `(L/h)`).
+  `checkModelConventions()` reports an error for a label whose unit cannot be
+  read; the grammar is in `inst/references/parameter-names.md`, section
+  "Parameter label units".
 * The name of the file should match the name of the model within the file.
 
 If a function to modify, self-start, or otherwise help the user would make

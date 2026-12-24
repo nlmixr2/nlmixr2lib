@@ -65,6 +65,7 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     dosing = "pmol",
     concentration = "pmol/L"
   )
+  dosing <- c("depot_sema", "depot_lira")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -127,10 +128,10 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     ),
     LSCI = list(
       description = "Lifestyle change intensity: amplitude of the inverse-Bateman lifestyle-change effect on energy intake (fractional peak reduction in EI from study participation, dietary restriction, or placebo behavioural intervention).",
-      units = "fraction (0..1)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Bosch 2024 supplement S10 reports study-specific LSCI values estimated per study: 0 for Can 2014 placebo, 0.079 for Pi-Sunyer 2015 SCALE, 0.099 for Astrup 2009, 0.112 for le Roux 2017 SCALE, 0.224 for STEP 1, 0.117 for STEP 1 late (TIME >= 105 d), 0.149 for STEP 5 and STEP 8 placebo arms, 0.548 for STEP 3, and -0.0288 for Blundell 2017. The user supplies the appropriate LSCI for the study/arm being simulated; the model uses it directly without rescaling.",
+      notes = "Bosch 2024 supplement S10 reports study-specific LSCI values estimated per study: 0 for Can 2014 placebo, 0.079 for Pi-Sunyer 2015 SCALE, 0.099 for Astrup 2009, 0.112 for le Roux 2017 SCALE, 0.224 for STEP 1, 0.117 for STEP 1 late (TIME >= 105 d), 0.149 for STEP 5 and STEP 8 placebo arms, 0.548 for STEP 3, and -0.0288 for Blundell 2017. The user supplies the appropriate LSCI for the study/arm being simulated; the model uses it directly without rescaling. Units: 0..1.",
       source_name = "LSCI"
     ),
     WM_IBT = list(
@@ -192,63 +193,63 @@ Bosch_2024_glp1ra_bodyweight <- function() {
   ini({
     # ===== GLP-1R agonist drug effect (Bosch 2024 Table 3 Model D) =====
     ltvglp50  <- log(48.1)
-    label("Log of TVGLP50 = in-vivo / in-vitro EC50 fold (unitless); time-invariant component of the in-vivo EC50")  # Bosch 2024 Table 3 Model D (48.1, 25.2% RSE)
+    label("Log of TVGLP50 = in-vivo / in-vitro EC50 fold; time-invariant component of the in-vivo EC50 (unitless)")  # Bosch 2024 Table 3 Model D (48.1, 25.2% RSE)
     lt50      <- log(1439)
-    label("Log of T50 = time at which the in-vivo EC50 has shifted halfway to its steady-state plateau (days)")     # Bosch 2024 Table 3 Model D (1439 d, 40.3% RSE)
+    label("Log of T50 = time at which the in-vivo EC50 has shifted halfway to its steady-state plateau (day)")     # Bosch 2024 Table 3 Model D (1439 d, 40.3% RSE)
     lssec50   <- log(3798)
-    label("Log of SSEC50 = steady-state additive shift in in-vivo EC50 (unitless, in the same normalised units as TVGLP50)") # Bosch 2024 Table 3 Model D (3798, 32.2% RSE)
+    label("Log of SSEC50 = steady-state additive shift in in-vivo EC50; in the same normalised units as TVGLP50 (unitless)") # Bosch 2024 Table 3 Model D (3798, 32.2% RSE)
     lfulira   <- log(0.00243)
     label("Log of free fraction of liraglutide (unitless)")                                                         # Bosch 2024 Table 3 Model D (0.00243, 4.19% RSE); ~99.76 percent plasma protein binding
 
     # ===== Activity effect on physical activity energy expenditure =====
     lemaxact  <- log(0.00193)
-    label("Log of EMAX of the activity effect on the exercise part of PAE (kcal/d/kg)")                             # Bosch 2024 Table 3 Model D (0.00193 kcal/d/kg)
+    label("Log of EMAX of the activity effect on the exercise part of PAE (kcal/day/kg)")                             # Bosch 2024 Table 3 Model D (0.00193 kcal/d/kg)
     ewc50act  <- -22.9
-    label("Weight change at half-maximal activity effect (kg, signed - negative because weight loss is the active direction)") # Bosch 2024 Table 3 Model D (-22.9 kg)
+    label("Weight change at half-maximal activity effect; signed - negative because weight loss is the active direction (kg)") # Bosch 2024 Table 3 Model D (-22.9 kg)
 
     # ===== Lifestyle-change effect =====
     lkdiet    <- fixed(log(10))
-    label("Log of Kdiet = inverse-Bateman onset rate constant for the LSC effect (1/d, a large value so the LSC effect onset is rapid)") # Bosch 2024 supplement S10 (THETA5 = 10, FIX)
+    label("Log of Kdiet = inverse-Bateman onset rate constant for the LSC effect; a large value so the LSC effect onset is rapid (1/day)") # Bosch 2024 supplement S10 (THETA5 = 10, FIX)
     lkred     <- log(0.00195)
-    label("Log of Kred = inverse-Bateman reduction rate constant for the LSC effect (1/d) - default non-STEP-study value") # Bosch 2024 Table 3 Model D (Kred = 0.00195 / d for non-STEP studies; STEP 1/5/8 = 0.00541 / d, STEP 3 = 0.00924 / d - user may override per study)
+    label("Log of Kred = inverse-Bateman reduction rate constant for the LSC effect; default non-STEP-study value (1/day)") # Bosch 2024 Table 3 Model D (Kred = 0.00195 / d for non-STEP studies; STEP 1/5/8 = 0.00541 / d, STEP 3 = 0.00924 / d - user may override per study)
 
     # ===== Compound in-vitro potency and free fraction (Bosch 2024 Table 2, FIXED) =====
     lec50lira <- fixed(log(1.2))
-    label("Log of in-vitro liraglutide EC50 (pM) - GLP-1R activation assay")                                 # Bosch 2024 Table 2 (1.2 pM, in absence of serum protein)
+    label("Log of in-vitro liraglutide EC50; GLP-1R activation assay (pM)")                                 # Bosch 2024 Table 2 (1.2 pM, in absence of serum protein)
     lec50sema <- fixed(log(0.9))
-    label("Log of in-vitro semaglutide EC50 (pM) - GLP-1R activation assay")                                 # Bosch 2024 Table 2 (0.9 pM, in absence of serum protein)
+    label("Log of in-vitro semaglutide EC50; GLP-1R activation assay (pM)")                                 # Bosch 2024 Table 2 (0.9 pM, in absence of serum protein)
     lfusema   <- fixed(log(0.0025))
     label("Log of semaglutide free fraction (unitless)")                                                     # Bosch 2024 Table 2 (0.25%)
 
     # ===== Liraglutide PK (Bosch 2024 supplement S10; values from FDA Clinical Pharmacology Review, 17 Dec 2018) =====
     lkalira     <- fixed(log(0.0608 * 24))
-    label("Log of liraglutide first-order absorption rate constant (1/d)")                                    # supplement S10 (KAlira = 0.0608 * 24 = 1.4592 / d)
+    label("Log of liraglutide first-order absorption rate constant (1/day)")                                    # supplement S10 (KAlira = 0.0608 * 24 = 1.4592 / d)
     lcl_lira_ref <- fixed(log(1.11 * 24))
-    label("Log of liraglutide clearance at reference covariates (L/d,; reference 90 kg male)")                 # supplement S10 (CLlira = 1.11 * 24 = 26.64 L/d at WT = 90 kg, male)
+    label("Log of liraglutide clearance at reference covariates; reference 90 kg male (L/day)")                 # supplement S10 (CLlira = 1.11 * 24 = 26.64 L/d at WT = 90 kg, male)
     lvclira_ref <- fixed(log(0.16))
-    label("Log of liraglutide central volume of distribution at reference covariates (L,; reference 90 kg male)") # supplement S10 (VClira = 0.16 L at WT = 90 kg, male)
+    label("Log of liraglutide central volume of distribution at reference covariates; reference 90 kg male (L)") # supplement S10 (VClira = 0.16 L at WT = 90 kg, male)
     e_wt_cl_lira   <- fixed(0.703)
     label("Allometric exponent on WT for liraglutide CL (unitless)")                                          # supplement S10 ((BW0 / 90)^0.703)
     e_wt_vc_lira   <- fixed(1.24)
     label("Allometric exponent on WT for liraglutide Vc (unitless)")                                          # supplement S10 ((BW0 / 90)^1.24)
     e_male_cl_lira <- fixed(log(1.32))
-    label("Log multiplier on liraglutide CL for males (unitless,; applied as multiplier 1.32 if SEXF = 0)")    # supplement S10 (1.32^MALE)
+    label("Log multiplier on liraglutide CL for males; applied as multiplier 1.32 if SEXF = 0 (unitless)")    # supplement S10 (1.32^MALE)
     e_male_vc_lira <- fixed(log(1.4))
-    label("Log multiplier on liraglutide Vc for males (unitless,; applied as multiplier 1.4 if SEXF = 0)")     # supplement S10 (1.4^MALE)
+    label("Log multiplier on liraglutide Vc for males; applied as multiplier 1.4 if SEXF = 0 (unitless)")     # supplement S10 (1.4^MALE)
 
     # ===== Semaglutide PK (Bosch 2024 supplement S10; values from Carlsson Petri et al. 2018) =====
     lkasema     <- fixed(log(0.0286 * 24))
-    label("Log of semaglutide first-order absorption rate constant (1/d)")                                    # supplement S10 (KAsema = 0.0286 * 24 = 0.6864 / d)
+    label("Log of semaglutide first-order absorption rate constant (1/day)")                                    # supplement S10 (KAsema = 0.0286 * 24 = 0.6864 / d)
     lvcsema_ref <- fixed(log(12.2))
-    label("Log of semaglutide central volume of distribution at reference covariates (L,; not WT-scaled in supplement)") # supplement S10 (VCsema = 12.2 L)
+    label("Log of semaglutide central volume of distribution at reference covariates; not WT-scaled in supplement (L)") # supplement S10 (VCsema = 12.2 L)
     lclsema_ref <- fixed(log(0.0478 * 24))
-    label("Log of semaglutide clearance at reference covariates (L/d,; reference 85 kg)")                       # supplement S10 (CLsema = 0.0478 * 24 = 1.1472 L/d at WT = 85 kg)
+    label("Log of semaglutide clearance at reference covariates; reference 85 kg (L/day)")                       # supplement S10 (CLsema = 0.0478 * 24 = 1.1472 L/d at WT = 85 kg)
     e_wt_cl_sema <- fixed(0.774)
     label("Allometric exponent on WT for semaglutide CL (unitless)")                                          # supplement S10 ((BW0 / 85)^0.774)
 
     # ===== Residual error =====
     propSd    <- 0.32
-    label("Proportional residual error on body weight (BWkg) - approximate CV from supplement S10 SIGMA block")        # Bosch 2024 supplement S10 ($SIGMA @block 0.105221 0 0.209354; sqrt(0.105) approx 0.325)
+    label("Proportional residual error on body weight (BWkg) - approximate CV from supplement S10 SIGMA block (fraction)")        # Bosch 2024 supplement S10 ($SIGMA @block 0.105221 0 0.209354; sqrt(0.105) approx 0.325)
   })
 
   model({

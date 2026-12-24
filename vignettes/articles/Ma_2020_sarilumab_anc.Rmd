@@ -129,11 +129,19 @@ equivalent to the typical "sample N subjects" workflow.
 ```{r simulate}
 mod <- readModelDb("Ma_2020_sarilumab_anc")
 
+# Observation rows sit on ODE states: `central` for Cc (dvid 1) and `effect`
+# for ANC (dvid 2), dvid following the order of the model's `~` lines. Dose
+# rows carry no dvid. rxSolve returns both Cc and ANC on every row.
+obs_dvid <- function(ev_df) {
+  ifelse(ev_df$evid == 0L, match(ev_df$cmt, c("central", "effect")), NA_integer_)
+}
+
 sim_one <- function(sub, seed_offset = 0L) {
   ev <- rxode2::et(amt = sub$dose_mg, ii = 14, until = 168, cmt = "depot") |>
-    rxode2::et(seq(0, 168, by = 7), cmt = "Cc") |>
-    rxode2::et(seq(0, 168, by = 7), cmt = "ANC")
+    rxode2::et(seq(0, 168, by = 7), cmt = "central") |>
+    rxode2::et(seq(0, 168, by = 7), cmt = "effect")
   ev_df <- as.data.frame(ev)
+  ev_df$dvid    <- obs_dvid(ev_df)
   ev_df$id      <- sub$id
   ev_df$WT      <- sub$WT
   ev_df$SMOKE   <- sub$SMOKE
@@ -161,9 +169,10 @@ events <- pop |>
   dplyr::group_split(id) |>
   lapply(function(sub) {
     ev <- rxode2::et(amt = sub$dose_mg, ii = 14, until = 168, cmt = "depot") |>
-      rxode2::et(seq(0, 168, by = 7), cmt = "Cc") |>
-      rxode2::et(seq(0, 168, by = 7), cmt = "ANC")
+      rxode2::et(seq(0, 168, by = 7), cmt = "central") |>
+      rxode2::et(seq(0, 168, by = 7), cmt = "effect")
     ev_df <- as.data.frame(ev)
+    ev_df$dvid    <- obs_dvid(ev_df)
     ev_df$id      <- sub$id
     ev_df$WT      <- sub$WT
     ev_df$SMOKE   <- sub$SMOKE
@@ -192,9 +201,10 @@ typ_events <- typ_template |>
   dplyr::group_split(id) |>
   lapply(function(sub) {
     ev <- rxode2::et(amt = sub$dose_mg, ii = 14, until = 168, cmt = "depot") |>
-      rxode2::et(seq(0, 168, by = 1), cmt = "Cc") |>
-      rxode2::et(seq(0, 168, by = 1), cmt = "ANC")
+      rxode2::et(seq(0, 168, by = 1), cmt = "central") |>
+      rxode2::et(seq(0, 168, by = 1), cmt = "effect")
     ev_df <- as.data.frame(ev)
+    ev_df$dvid    <- obs_dvid(ev_df)
     ev_df$id <- sub$id
     ev_df$WT <- 71
     ev_df$SMOKE <- 0L
@@ -268,7 +278,8 @@ with PKNCA below.
 With no sarilumab dose, ANC must sit at `BASE` for all time. Confirm:
 
 ```{r baseline-check}
-ev_placebo <- rxode2::et(seq(0, 56, by = 1), cmt = "ANC")
+ev_placebo <- as.data.frame(rxode2::et(seq(0, 56, by = 1), cmt = "effect"))
+ev_placebo$dvid <- obs_dvid(ev_placebo)
 ev_placebo$WT <- 71; ev_placebo$SMOKE <- 0; ev_placebo$PRICORT <- 0
 baseline_sim <- rxode2::rxSolve(mod_typ, ev_placebo, returnType = "data.frame")
 range(baseline_sim$effect, na.rm = TRUE)
@@ -303,8 +314,9 @@ Ma 2020 reports that ANC returns to baseline approximately 2 weeks after a
 single 200 mg subcutaneous dose. Confirm:
 
 ```{r recovery-check}
-ev_single <- rxode2::et(amt = 200, cmt = "depot") |>
-  rxode2::et(seq(0, 56, by = 1), cmt = "ANC")
+ev_single <- as.data.frame(rxode2::et(amt = 200, cmt = "depot") |>
+  rxode2::et(seq(0, 56, by = 1), cmt = "effect"))
+ev_single$dvid <- obs_dvid(ev_single)
 ev_single$WT <- 71; ev_single$SMOKE <- 0; ev_single$PRICORT <- 0
 recovery_sim <- rxode2::rxSolve(mod_typ, ev_single, returnType = "data.frame")
 

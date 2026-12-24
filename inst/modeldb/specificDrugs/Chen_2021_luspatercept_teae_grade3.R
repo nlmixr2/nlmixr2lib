@@ -59,13 +59,13 @@ Chen_2021_luspatercept_teae_grade3 <- function() {
     # read against the axis tick marks give p = 0.0861 and 0.0819, and the
     # logistic through those two points has the coefficients below. See the
     # vignette source trace.
-    logit_ref <- -2.360; label("Logit of the probability of a grade >= 3 TEAE in cycles 1-2 extrapolated to zero luspatercept exposure (unitless logit)")  # digitized from Figure 4A fitted line (not printed); see vignette
-    e_auc_logit <- -0.0001916; label("Log-odds of a grade >= 3 TEAE in cycles 1-2 per 1 ug*day/mL of luspatercept AUCss (unitless logit)")  # digitized from Figure 4A fitted line (not printed); see vignette
+    logit_ref <- -2.360; label("Logit of the probability of a grade >= 3 TEAE in cycles 1-2 extrapolated to zero luspatercept exposure (unitless)")  # digitized from Figure 4A fitted line (not printed); see vignette
+    e_auc_logit <- -0.0001916; label("Log-odds of a grade >= 3 TEAE in cycles 1-2 per 1 ug*day/mL of luspatercept AUCss (unitless)")  # digitized from Figure 4A fitted line (not printed); see vignette
 
     # No between-subject variability and no residual error in the source
     # (Bernoulli likelihood). The tiny fixed additive residual exists only so
     # rxode2 has an error model to attach to the typical-value probability.
-    addSd_prob_teae_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_teae_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

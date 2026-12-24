@@ -25,7 +25,7 @@ Yoshioka_2018_FXa_inhibitors_mbma <- function() {
   covariateData <- list(
     PTR = list(
       description = "Population-mean prothrombin time ratio (PT relative to pre-treatment baseline; unitless). Time-varying input that drives the FXa-inhibitor dose-response logistic curves.",
-      units = "(unitless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = "PTR = 1 reproduces placebo log-odds; PTR > 1 reflects FXa-inhibitor anticoagulation. Externally computed from an upstream popPK -> PT-ratio model for the FXa inhibitor of interest (Girgis 2014 ref 21 for rivaroxaban, Leil 2014 ref 22 and Chang 2016 ref 24 for apixaban, Krekels 2016 ref 23 and Koretsune 2015 ref 25 for edoxaban). PT values are corrected to RecombiplasTin reagent equivalence per Gosselin 2016 (ref 26) before computing the ratio. Must be > 0 because the major-bleeding equation evaluates log(PTR).",
@@ -50,8 +50,8 @@ Yoshioka_2018_FXa_inhibitors_mbma <- function() {
   ini({
     # Placebo (no-anticoagulation) log-odds intercepts on the logit scale
     # (Yoshioka 2018 Table 2; both estimated).
-    e0_isse <- -2.93    ; label("Placebo log-odds of ischemic stroke / systemic embolism (E0_ISSE; logit scale)")   # Yoshioka 2018 Table 2
-    e0_mb   <- -4.17    ; label("Placebo log-odds of major bleeding (E0_MB; logit scale)")                          # Yoshioka 2018 Table 2
+    e0_isse <- -2.93    ; label("Placebo log-odds of ischemic stroke / systemic embolism; E0_ISSE (unitless)")   # Yoshioka 2018 Table 2
+    e0_mb   <- -4.17    ; label("Placebo log-odds of major bleeding; E0_MB (unitless)")                          # Yoshioka 2018 Table 2
 
     # FXa-inhibitor PT-ratio dose-response coefficients
     #   logit(P_ISSE) = E0_ISSE * exp((theta1 / theta2) * (exp(theta2 * (PTR - 1)) - 1))   -- Eq. 1
@@ -59,7 +59,7 @@ Yoshioka_2018_FXa_inhibitors_mbma <- function() {
     # At PTR = 1 both equations reduce to the placebo log-odds intercepts.
     theta1 <-   6.96    ; label("Slope exponent of PT-ratio dose-response for ischemic stroke/SE (unitless)")        # Yoshioka 2018 Table 2 (Eq. 1)
     theta2 <- -14.1     ; label("Steepness exponent of PT-ratio dose-response for ischemic stroke/SE (unitless)")    # Yoshioka 2018 Table 2 (Eq. 1)
-    theta3 <-   1.92    ; label("Change in log-odds of major bleeding per 1-unit change in log(PT ratio)")           # Yoshioka 2018 Table 2 (Eq. 2)
+    theta3 <-   1.92    ; label("Change in log-odds of major bleeding per 1-unit change in log(PT ratio) (unitless)")           # Yoshioka 2018 Table 2 (Eq. 2)
 
     # Mortality-conversion weights (Eq. 3): the conditional probability of death
     # given the event. Derived in the source paper from the observed trial

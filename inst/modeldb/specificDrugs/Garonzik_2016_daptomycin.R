@@ -7,6 +7,7 @@ Garonzik_2016_daptomycin <- function() {
     dosing = "mg/L (static initial daptomycin concentration in the broth)",
     concentration = "log10 CFU/mL (observation); mg/L (daptomycin state)"
   )
+  dosing <- "dap"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -124,17 +125,17 @@ Garonzik_2016_daptomycin <- function() {
     # parameters are kept on the same scale to make the round-trip from the
     # published values exact.
     cfu0_log10 <- 6.22;  label("Initial bacterial inoculum (log10 CFU/mL)")                          # Garonzik 2016 Table 2 (Log10CFUo)
-    fri_log10  <- -3.65; label("Intermediate population as a fraction of initial inoculum (log10)") # Garonzik 2016 Table 2 (Log10 FR_I)
-    frr_log10  <- -5.67; label("Resistant population as a fraction of initial inoculum (log10)")    # Garonzik 2016 Table 2 (Log10 FR_r)
+    fri_log10  <- -3.65; label("Intermediate population as a fraction of initial inoculum; log10 (fraction)") # Garonzik 2016 Table 2 (Log10 FR_I)
+    frr_log10  <- -5.67; label("Resistant population as a fraction of initial inoculum; log10 (fraction)")    # Garonzik 2016 Table 2 (Log10 FR_r)
 
     # ---- Bacterial life-cycle structural parameters ----
     lmtt_lag    <- log(75.5);                label("Mean transit time for lag phase (h)")                       # Garonzik 2016 Table 2 (MTT_lag)
     beta_lag    <- fixed(10.0);              label("Sigmoidicity constant for lag-phase function (unitless)") # Garonzik 2016 Table 2 (beta; reported with 0% SE = FIXED)
-    lmtt_k12    <- log(20.2);                label("Mean transit time S1 -> S2 (h; k12 = 1/MTT_K12)")          # Garonzik 2016 Table 2 (MTT_K12)
-    ic50_k12_log10 <- 7.81;                  label("CFU/mL for 50% inhibition of k12 transition (log10 IC50_K12)")        # Garonzik 2016 Table 2 (Log10IC50_K12)
+    lmtt_k12    <- log(20.2);                label("Mean transit time S1 -> S2; k12 = 1/MTT_K12 (h)")          # Garonzik 2016 Table 2 (MTT_K12)
+    ic50_k12_log10 <- 7.81;                  label("CFU/mL for 50% inhibition of k12 transition; log10 IC50_K12 (log10 CFU/mL)")        # Garonzik 2016 Table 2 (Log10IC50_K12)
     imax_k12    <- fixed(0.99);              label("Maximum inhibition of k12 at high CFU/mL (unitless)") # Garonzik 2016 Table 2 (IMAX_K12)
-    lk21        <- fixed(log(50.0));         label("S2 -> S1 transition rate (1/h; -- doubling fast)")        # Garonzik 2016 Table 2 (K21; FIXED at 50)
-    cfum_log10  <- 9.20;                     label("CFU/mL at which probability of successful replication is 50% (log10 CFU_M)") # Garonzik 2016 Table 2 (Log10 CFU_M)
+    lk21        <- fixed(log(50.0));         label("S2 -> S1 transition rate; doubling fast (1/h)")        # Garonzik 2016 Table 2 (K21; FIXED at 50)
+    cfum_log10  <- 9.20;                     label("CFU/mL at which probability of successful replication is 50%; log10 CFU_M (log10 CFU/mL)") # Garonzik 2016 Table 2 (Log10 CFU_M)
 
     # ---- Subpopulation k12 ratios (relative to susceptible) ----
     fr_k12i     <- fixed(1.00);              label("Ratio k12_intermediate / k12_susceptible (unitless)") # Garonzik 2016 Table 2 (FR_K12i; FIXED -- estimated close to 1)
@@ -162,7 +163,7 @@ Garonzik_2016_daptomycin <- function() {
     # omitted as a deliberate simplification (see vignette Assumptions and
     # deviations). For simulation use this approximates well above the limit
     # of detection (~log10 = 2), but understates noise as CFU approaches 0.
-    addSd <- 0.558; label("Additive residual SD on log10 CFU/mL (epsilon_CFU)")                                              # Garonzik 2016 Table 2 (epsilon_CFU; epsilon_Pois and epsilon_Add omitted)
+    addSd <- 0.558; label("Additive residual SD on log10 CFU/mL; epsilon_CFU (unitless)")                                              # Garonzik 2016 Table 2 (epsilon_CFU; epsilon_Pois and epsilon_Add omitted)
   })
 
   model({

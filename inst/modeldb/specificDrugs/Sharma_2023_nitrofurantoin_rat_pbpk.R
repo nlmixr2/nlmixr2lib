@@ -27,6 +27,7 @@ Sharma_2023_nitrofurantoin_rat_pbpk <- function() {
     amount = "mg",
     weight = "kg"
   )
+  dosing <- c("a_plasma", "a_gut_lumen")
 
   compartmentData <- list(
     a_gut_lumen = list(analyte = "nitrofurantoin", units = "mg", specimen = "administration site", verified = TRUE),
@@ -126,7 +127,7 @@ Sharma_2023_nitrofurantoin_rat_pbpk <- function() {
     Trc     <- 1.33  ; label("Tubular reabsorption rate coefficient (L/h/kg)")                          # Table S4 krc, Fitted, 1.33 (1.11-1.56); V4 posterior mean 1.3349
     Tmc     <- 8.02  ; label("Maximum active tubular secretion rate coefficient (mg/h/kg)")             # Table S4 Tmc, Fitted, 8.02 (6.78-9.30); V4 posterior mean 8.0241
     Kt      <- 0.059 ; label("Concentration at half-maximal active tubular secretion (mg/L)")           # Table S4 Kt, Fitted, 0.059 (0.043-0.079); V4 posterior mean 0.0593
-    VmaxC   <- 0.47  ; label("Maximum hepatic metabolism rate coefficient (mg/h/g liver)")              # Table S4 VmaxC, Fitted, 0.47 (0.42-0.53); V4 posterior mean 0.4729
+    VmaxC   <- 0.47  ; label("Maximum hepatic metabolism rate coefficient; per g liver (mg/h/g)")              # Table S4 VmaxC, Fitted, 0.47 (0.42-0.53); V4 posterior mean 0.4729
     km      <- 5.83  ; label("Concentration at half-maximal hepatic metabolism (mg/L)")                 # Table S4 Km, Fitted, 5.83 (4.96-6.82); V4 posterior mean 5.8324
 
     # ------------------------------------------------------------------

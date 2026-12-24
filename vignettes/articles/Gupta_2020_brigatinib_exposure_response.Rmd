@@ -1,0 +1,672 @@
+---
+title: "Brigatinib exposure-response in crizotinib-pretreated ALK-positive NSCLC (Gupta 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Brigatinib exposure-response in crizotinib-pretreated ALK-positive NSCLC (Gupta 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 100
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+```
+
+Gupta N, Wang X, Offman E, Rich B, Kerstein D, Hanley M, Diderichsen PM,
+Zhang P, Venkatakrishnan K. *Brigatinib dose rationale in anaplastic lymphoma
+kinase-positive non-small cell lung cancer: exposure-response analyses of
+pivotal ALTA study.* CPT Pharmacometrics Syst Pharmacol. 2020;9:718-730.
+[doi:10.1002/psp4.12569](https://doi.org/10.1002/psp4.12569). Corrigendum:
+CPT Pharmacometrics Syst Pharmacol. 2021;10:1119.
+[doi:10.1002/psp4.12698](https://doi.org/10.1002/psp4.12698).
+
+Brigatinib was approved at 180 mg once daily after a 7-day lead-in at 90 mg on
+the strength of ALTA, a randomized phase II trial of 90 mg versus 90/180 mg in
+ALK-positive non-small cell lung cancer (NSCLC) that had progressed on
+crizotinib. Gupta 2020 pooled ALTA with the phase I/II dose-escalation trial
+to relate brigatinib exposure to efficacy and safety. It fitted no new PK
+model: exposures came from the published population PK model, already in the
+library as `Gupta_2021_brigatinib`. The paper's exposure-response layer is
+packaged here as 12 independent models.
+
+```{r model-table}
+er_models <- tibble::tribble(
+  ~model, ~output, ~input, ~source, ~endpoint,
+  "ipfs", "sur", "AUC_BRIG_DAY (time-varying)", "Table 2; Suppl. S1, S2", "Intracranial PFS, log-logistic TTE",
+  "pfs", "hr", "AUC_BRIG_DAY, TUM_SLD", "Table 2; Results", "PFS, relative hazard only",
+  "os", "hr", "AUC_BRIG_DAY, TUM_SLD", "Table 2; Results", "OS, relative hazard only",
+  "orr", "prob_orr", "AUC_BRIG_EVT (to best response)", "Table 2", "Objective response",
+  "orr_eot", "prob_orr", "AUC_BRIG_EVT (whole treatment)", "Table 2", "Objective response",
+  "iorr", "prob_icorr", "AUC_BRIG_EVT (to best response)", "Table 2", "Intracranial objective response",
+  "iorr_eot", "prob_icorr", "AUC_BRIG_EVT (whole treatment)", "Table 2", "Intracranial objective response",
+  "rash_grade2", "prob_rash_grade2", "AUC_BRIG_EVT (to event)", "Results", "Rash, grade >= 2",
+  "amylase_grade2", "prob_amylase_increase_grade2", "AUC_BRIG_EVT (to event)", "Results", "Amylase increase, grade >= 2",
+  "QTcF", "QTcF", "CP_BRIGATINIB_NGML", "Results; Figure 4c", "Change in QTcF",
+  "PR", "prcfb", "CP_BRIGATINIB_NGML", "Results; Discussion", "Change in PR interval",
+  "HR", "hrcfb", "CP_BRIGATINIB_NGML", "Results; Figure 4e", "Change in heart rate"
+) |>
+  dplyr::mutate(model = paste0("Gupta_2020_brigatinib_", model))
+
+mods <- lapply(setNames(er_models$model, er_models$model), function(m) {
+  rxode2::rxode(readModelDb(m))
+})
+
+er_models |>
+  dplyr::rename(
+    "Model" = model, "Output" = output, "Input column(s)" = input,
+    "Source" = source, "Endpoint" = endpoint
+  ) |>
+  knitr::kable(caption = "The 12 exposure-response models from Gupta 2020.")
+```
+
+Three exposure inputs are used, and they are not interchangeable:
+
+* `AUC_BRIG_DAY` -- the AUC over each treatment day, a time-varying column.
+  Gupta 2020 integrated each patient's predicted concentration profile (actual
+  doses, individual post hoc PK parameters) over each day. It enters the
+  time-to-event models as `log2(AUC_BRIG_DAY / AUCREF)`.
+* `AUC_BRIG_EVT` -- the daily AUC averaged from the first dose to an
+  endpoint-specific landmark: the first adverse event, the best response, or
+  the end of treatment (Supplementary Table S2, equation 3: cumulative dose /
+  individual CL/F / days). It enters the logistic models as its natural log in
+  ng\*h/mL, `log(1000 * AUC_BRIG_EVT)`.
+* `CP_BRIGATINIB_NGML` -- the plasma concentration time-matched to a
+  triplicate ECG, entering the concentration-ECG models as `C / 10000`.
+
+# Population
+
+Two trials contribute (Gupta 2020 Methods, Table 1). The phase I/II trial
+(NCT01449461) was a single-arm 3 + 3 dose escalation (30-300 mg/day, once or
+twice daily) in adults with advanced malignancies, including ALK-rearranged
+NSCLC, followed by phase II regimens of 90 mg, 180 mg and 180 mg with lead-in.
+ALTA (NCT02094573) randomized adults with ALK-positive NSCLC that had
+progressed on crizotinib to 90 mg once daily or 180 mg once daily with a 7-day
+90 mg lead-in.
+
+* **Efficacy population** (n = 279; phase I/II 78, ALTA 201): ALK-positive
+  NSCLC with at least one post-baseline efficacy assessment. Median age 54
+  years (18-83), 55.2% female, 70.6% White / 26.5% Asian / 1.4% Black, ECOG
+  0 / 1 / 2 in 36.9 / 58.4 / 4.7%, 73.8% with prior chemotherapy, 19.7% with
+  brain metastases at baseline, log sum of target lesions median 3.69 (2.30-
+  5.48). The ORR regression used 269 patients and the iORR regression 88
+  (Supplementary Figures S1 and S2).
+* **Safety population** (n = 337; phase I/II 136, ALTA 201): median age 55
+  years (18-83), 57.6% female, 71.8% White / 24.0% Asian / 2.1% Black, 82.8%
+  with prior crizotinib. Grade >= 2 incidences are in Table 3 (rash 30,
+  amylase increase 25).
+* **Concentration-ECG analysis**: time-matched triplicate ECGs from the phase
+  I/II trial only; the number of patients is not reported.
+
+# Source trace
+
+| Model | Quantity | Value | Source |
+|---|---|---|---|
+| ipfs | Log-logistic shape | 1.47 | Suppl. Section S2 (simulation code), iPFS `$PARAM` |
+| ipfs | Log-logistic scale | 568 day | Suppl. Section S2, iPFS `$PARAM` |
+| ipfs | Log hazard ratio per doubling of daily AUC | -0.246 (HR 0.782) | Suppl. Section S2; Results, iPFS paragraph; Table 2 |
+| ipfs | Hazard `h0(t) * exp(LP)`, `h0 = (k/l)((t+0.001)/l)^(k-1) / (1 + ((t+0.001)/l)^k)` | -- | Suppl. Sections S1 (`$DES`) and S2 |
+| ipfs, pfs, os | Reference daily AUC 16877.562 ng\*h/mL | 16.877562 ug\*h/mL/day | Suppl. Section S2, `AUCREF` (typical patient, 180 mg) |
+| pfs | Hazard ratio per doubling of daily AUC | 0.812 | Results, PFS paragraph (Table 2: 0.81) |
+| pfs | Hazard ratio per unit log sum of target lesions | 1.80 | Table 2 |
+| os | Hazard ratio per doubling of daily AUC | 0.784 | Results, OS paragraph (Table 2: 0.78) |
+| os | Hazard ratio per unit log sum of target lesions | 1.92 | Table 2 |
+| pfs, os | Log-sum centring 3.69 | -- | Table 1 median (centring is unpublished; see Assumptions) |
+| orr | Intercept, slope on log AUC | 2.0544, -0.1717 | Table 2, ORR, until best response |
+| orr_eot | Intercept, slope on log AUC | 2.2875, -0.1956 | Table 2, ORR, until end of treatment |
+| iorr | Intercept, slope on log AUC | -4.7783, 0.5605 | Table 2, iORR, until best intracranial response |
+| iorr_eot | Intercept, slope on log AUC | -4.868, 0.567 | Table 2, iORR, until end of treatment |
+| rash_grade2 | Intercept, slope on log AUC | -9.49, 0.74 | Results, safety exposure-response |
+| amylase_grade2 | Intercept, slope on log AUC | -9.2568, 0.6990 | Results, safety exposure-response |
+| all logistic | `logit(p) = b0 + b1 * log(AUC)` | -- | Methods equation 2; Suppl. Table S2 equation 2 |
+| QTcF | Slope per 10000 ng/mL | -32.84 | Figure 4c fitted line, digitised |
+| QTcF | Intercept | 4.90 ms | back-solved from Results 0.134 ms at 1452 ng/mL |
+| PR | Slope per 10000 ng/mL, intercept | 18.87, 6.62 ms | back-solved from Results 9.36 ms at 1452 and Discussion 12.1 ms at 2904 ng/mL |
+| HR | Slope per 10000 ng/mL | -14.23 | Figure 4e fitted line, digitised |
+| HR | Intercept | -1.79 beats/min | back-solved from Results -3.86 at 1452 ng/mL |
+| ECG models | `delta = INTC + CONC / 10000 * SLP` | -- | Methods equation 3 |
+
+The printed coefficients are read back out of the packaged models below, so a
+transcription slip in any file fails the build.
+
+```{r coef-check}
+est <- function(m, nm) {
+  d <- mods[[paste0("Gupta_2020_brigatinib_", m)]]$iniDf
+  d$est[d$name == nm]
+}
+printed <- tibble::tribble(
+  ~model, ~par, ~printed,
+  "ipfs", "shape", 1.47,
+  "ipfs", "scale", 568,
+  "ipfs", "e_auc_haz", -0.246,
+  "pfs", "e_auc_haz", log(0.812),
+  "pfs", "e_tumsld_haz", log(1.80),
+  "os", "e_auc_haz", log(0.784),
+  "os", "e_tumsld_haz", log(1.92),
+  "orr", "logit_ref", 2.0544,
+  "orr", "e_auc_logit", -0.1717,
+  "orr_eot", "logit_ref", 2.2875,
+  "orr_eot", "e_auc_logit", -0.1956,
+  "iorr", "logit_ref", -4.7783,
+  "iorr", "e_auc_logit", 0.5605,
+  "iorr_eot", "logit_ref", -4.868,
+  "iorr_eot", "e_auc_logit", 0.567,
+  "rash_grade2", "logit_ref", -9.49,
+  "rash_grade2", "e_auc_logit", 0.74,
+  "amylase_grade2", "logit_ref", -9.2568,
+  "amylase_grade2", "e_auc_logit", 0.6990
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(packaged = est(model, par)) |>
+  dplyr::ungroup()
+stopifnot(all(abs(printed$packaged - printed$printed) < 1e-9))
+knitr::kable(printed, digits = 4, caption = "Printed versus packaged coefficients.")
+```
+
+The iPFS log hazard ratio of the code, -0.246, is the Results' hazard ratio
+of 0.782 per doubling (exp(-0.246) = `r signif(exp(-0.246), 4)`).
+
+# Exposure: the PK model behind the inputs
+
+The exposure columns come from `Gupta_2021_brigatinib`. A typical patient
+(albumin 38 g/L, the model's reference) is simulated below on 90 mg once daily
+and on 180 mg once daily after the 7-day 90 mg lead-in, with PKNCA giving the
+day-28 Cmax and AUC(0-24). At steady state the daily AUC equals dose / CL/F,
+which is how `AUC_BRIG_EVT` is defined.
+
+```{r pk-sim}
+pk <- rxode2::rxode(readModelDb("Gupta_2021_brigatinib")) |> rxode2::zeroRe()
+regimens <- tibble::tribble(
+  ~id, ~treatment, ~lead, ~main,
+  1L, "90 mg QD", 90, 90,
+  2L, "90 mg QD x 7 d then 180 mg QD", 90, 180
+)
+dose_times <- 24 * (0:27)
+obs_times <- seq(0, 28 * 24, by = 0.25)
+ev <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  r <- regimens[i, ]
+  dplyr::bind_rows(
+    data.frame(
+      time = dose_times, amt = ifelse(dose_times < 7 * 24, r$lead, r$main),
+      evid = 1L, cmt = "depot"
+    ),
+    data.frame(time = obs_times, amt = 0, evid = 0L, cmt = "central")
+  ) |>
+    dplyr::mutate(id = r$id, treatment = r$treatment)
+})) |>
+  dplyr::mutate(ALB = 38) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_pk <- rxode2::rxSolve(pk, events = ev, keep = "treatment", returnType = "data.frame")
+cl_typ <- sim_pk$cl[1]
+```
+
+```{r pknca}
+conc <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+conc <- dplyr::bind_rows(
+  conc |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0),
+  conc
+) |>
+  dplyr::distinct(id, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+doses <- ev |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(doses, amt ~ time | treatment + id)
+ints <- data.frame(start = 27 * 24, end = 28 * 24, auclast = TRUE, cmax = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = ints))
+nca_res <- as.data.frame(nca$result)
+
+auc_ss <- setNames(
+  nca_res$PPORRES[nca_res$PPTESTCD == "auclast"],
+  nca_res$treatment[nca_res$PPTESTCD == "auclast"]
+)
+reference <- data.frame(
+  treatment = "90 mg QD x 7 d then 180 mg QD",
+  cmax = 1452,
+  auclast = 16877.562
+)
+nca_tab <- nlmixr2lib::ncaComparisonTable(
+  nca_res |> dplyr::filter(treatment == reference$treatment),
+  reference,
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(nca_tab, caption = paste(
+  "Day-28 typical-patient NCA at 180 mg against the paper's 180 mg",
+  "steady-state geometric-mean Cmax (Figure 4 legend) and the reference",
+  "daily AUC of the simulation code (Suppl. Section S2)."
+))
+
+stopifnot(
+  # Linear PK at steady state: AUC(0-tau) = Dose / CL, same parameters on
+  # both sides, so the tolerance only covers trapezoidal error.
+  abs(auc_ss[["90 mg QD"]] / (90000 / cl_typ) - 1) < 0.01,
+  abs(auc_ss[["90 mg QD x 7 d then 180 mg QD"]] / (180000 / cl_typ) - 1) < 0.01,
+  # The source code's AUCREF is the same typical-patient quantity computed
+  # with CL/F = 10.6365 L/h rather than the rounded 10.6 L/h.
+  abs(auc_ss[["90 mg QD x 7 d then 180 mg QD"]] / 16877.562 - 1) < 0.02
+)
+```
+
+The typical-value day-28 AUC at 180 mg is within 1% of the reference daily
+AUC used in the iPFS simulation code. The typical-value Cmax is about 20%
+below the 1452 ng/mL geometric-mean steady-state Cmax that the paper uses as
+the concentration-ECG reference. That value is a geometric mean over patients,
+whose CL/F and absorption carry large between-patient variability, not a
+typical-value prediction, so it is shown for orientation only and is not used
+by any packaged model.
+
+# Logistic models: printed predictions and event totals
+
+The Results quote model-based probabilities for a typical patient (albumin 38
+g/L) on 90 mg and 180 mg once daily. Over a long treatment course the
+time-averaged daily AUC of that patient approaches dose / CL/F.
+
+```{r logistic-typical}
+pred_logit <- function(m, auc_ugh) {
+  ev <- data.frame(id = seq_along(auc_ugh), time = 0, evid = 0, AUC_BRIG_EVT = auc_ugh)
+  s <- rxode2::rxSolve(mods[[paste0("Gupta_2020_brigatinib_", m)]], ev, returnType = "data.frame")
+  s[[grep("^prob_", names(s), value = TRUE)[1]]]
+}
+auc_typ <- c(`90 mg` = 90, `180 mg` = 180) / cl_typ
+typ <- tibble::tibble(
+  Endpoint = rep(c("Rash, grade >= 2", "Amylase increase, grade >= 2"), each = 2),
+  Regimen = rep(names(auc_typ), 2),
+  `AUC (ug*h/mL/day)` = rep(unname(auc_typ), 2),
+  Published = c(5.92, 9.53, 5.05, 7.95),
+  Model = 100 * c(pred_logit("rash_grade2", auc_typ), pred_logit("amylase_grade2", auc_typ))
+) |>
+  dplyr::mutate(Difference = Model - Published)
+knitr::kable(typ, digits = 2, caption = "Typical-patient probability (%) versus Gupta 2020 Results.")
+stopifnot(
+  # Amylase: the four-decimal coefficients reproduce the printed values.
+  all(abs(typ$Difference[3:4]) < 0.1),
+  # Rash: the coefficients are printed to two decimals (-9.49, 0.74); the
+  # pair reproducing 5.92% and 9.53% exactly is about (-9.52, 0.747), so
+  # rounding moves the prediction by up to about 0.3 percentage points.
+  all(abs(typ$Difference[1:2]) < 0.4)
+)
+```
+
+A logistic regression with an intercept reproduces its own event total: the
+mean fitted probability over the analysis set equals the observed proportion.
+The individual exposures are not published, so the check uses a log-normal
+exposure cohort laid out as 200 deterministic quantiles, with median 13.5 and
+interquartile range 8.5-20 ug\*h/mL/day read from the box plots of
+Supplementary Figure S1, for all six models. A unit error (ug instead of ng
+inside the logarithm) moves the mean probabilities far outside the tolerance
+(ORR from about 60% to 83%, iORR from 63% to 4%, rash from 9% to under 0.1%),
+so this is a structural check, not a fit.
+
+```{r logistic-totals}
+auc_q <- exp(log(13.5) + (log(20) - log(8.5)) / (2 * qnorm(0.75)) * qnorm(((1:200) - 0.5) / 200))
+totals <- tibble::tribble(
+  ~model, ~events, ~n,
+  "orr", 163, 269,
+  "orr_eot", 163, 269,
+  "iorr", 55, 88,
+  "iorr_eot", 55, 88,
+  "rash_grade2", 30, 337,
+  "amylase_grade2", 25, 337
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    observed = 100 * events / n,
+    model_mean = 100 * mean(pred_logit(model, auc_q))
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(difference = model_mean - observed)
+totals |>
+  dplyr::rename(
+    "Model" = model, "Events" = events, "N" = n, "Observed (%)" = observed,
+    "Mean model probability (%)" = model_mean, "Difference (pp)" = difference
+  ) |>
+  knitr::kable(digits = 1, caption = "Event totals: observed versus the mean model probability over the exposure cohort.")
+stopifnot(all(abs(totals$difference) < 4))
+```
+
+```{r logistic-curves, fig.height = 5}
+grid <- exp(seq(log(1), log(80), length.out = 100))
+curves <- dplyr::bind_rows(lapply(totals$model, function(m) {
+  data.frame(model = m, auc = grid, prob = pred_logit(m, grid))
+}))
+ggplot(curves, aes(auc, prob)) +
+  geom_line(colour = "steelblue") +
+  facet_wrap(~model, ncol = 3) +
+  labs(
+    x = "Time-averaged AUC (ug*h/mL/day)", y = "Predicted probability",
+    caption = "Fitted curves of Figure 4a-b and Supplementary Figures S1-S2."
+  ) +
+  theme_bw()
+```
+
+The rash and amylase curves reach about 0.24 and 0.20 at 80 ug\*h/mL/day
+(80000 h\*ng/mL), the right edge of Figure 4a-b, as in the published panels.
+
+# Concentration-ECG models
+
+```{r ecg}
+pred_ecg <- function(m, conc) {
+  ev <- data.frame(id = seq_along(conc), time = 0, evid = 0, CP_BRIGATINIB_NGML = conc)
+  s <- rxode2::rxSolve(mods[[paste0("Gupta_2020_brigatinib_", m)]], ev, returnType = "data.frame")
+  s[[c(QTcF = "QTcF", PR = "prcfb", HR = "hrcfb")[[m]]]]
+}
+ecg <- tibble::tribble(
+  ~model, ~conc, ~published, ~source,
+  "QTcF", 1452, 0.134, "Results",
+  "PR", 1452, 9.36, "Results",
+  "PR", 2904, 12.1, "Discussion",
+  "HR", 1452, -3.86, "Results"
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(model_value = pred_ecg(model, conc)) |>
+  dplyr::ungroup()
+knitr::kable(ecg, digits = 3, caption = "Printed predictions versus the packaged models.")
+stopifnot(all(abs(ecg$model_value - ecg$published) < 0.01))
+
+# Fitted lines of Figure 4c-e traced by the maintainers: least-squares line
+# through the line's pixel centroids (QTcF and HR give the slopes used in the
+# models; PR is an independent check of the two printed predictions).
+digitised <- tibble::tribble(
+  ~model, ~intercept, ~slope,
+  "QTcF", 4.878, -32.836,
+  "PR", 6.551, 19.186,
+  "HR", -1.864, -14.230
+)
+fig_check <- digitised |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    figure_0 = intercept,
+    model_0 = pred_ecg(model, 0),
+    figure_4800 = intercept + slope * 0.48,
+    model_4800 = pred_ecg(model, 4800)
+  ) |>
+  dplyr::ungroup()
+knitr::kable(fig_check, digits = 2, caption = "Digitised Figure 4c-e lines versus the packaged models at 0 and 4800 ng/mL.")
+stopifnot(
+  all(abs(fig_check$model_0 - fig_check$figure_0) < 0.25),
+  all(abs(fig_check$model_4800 - fig_check$figure_4800) < 0.25)
+)
+```
+
+```{r ecg-plot, fig.height = 3.5}
+cgrid <- seq(0, 4800, by = 50)
+ecg_curves <- dplyr::bind_rows(lapply(c("QTcF", "PR", "HR"), function(m) {
+  data.frame(model = m, conc = cgrid, value = pred_ecg(m, cgrid))
+}))
+ggplot(ecg_curves, aes(conc, value)) +
+  geom_hline(yintercept = 0) +
+  geom_line() +
+  geom_vline(xintercept = c(1452, 2904), linetype = "dotted") +
+  facet_wrap(~model, scales = "free_y") +
+  labs(
+    x = "Brigatinib concentration (ng/mL)", y = "Change from baseline",
+    caption = "Replicates the typical-response lines of Figure 4c-e (ms, ms, beats/min)."
+  ) +
+  theme_bw()
+```
+
+# Intracranial PFS: the time-to-event model
+
+The iPFS model is fully specified by the authors' simulation code. Typical
+patients on the seven simulated regimens of Figure 2 receive a daily AUC of
+dose / CL/F, with the 90 mg lead-in on days 1-7 for the 120-240 mg regimens.
+
+```{r ipfs-sim}
+regs <- tibble::tribble(
+  ~id, ~regimen, ~lead, ~main,
+  1L, "30 mg QD", 30, 30,
+  2L, "60 mg QD", 60, 60,
+  3L, "90 mg QD", 90, 90,
+  4L, "90/120 mg QD", 90, 120,
+  5L, "90/150 mg QD", 90, 150,
+  6L, "90/180 mg QD", 90, 180,
+  7L, "90/240 mg QD", 90, 240
+)
+days <- 0:(3 * 365)
+ev_tte <- dplyr::bind_rows(lapply(seq_len(nrow(regs)), function(i) {
+  r <- regs[i, ]
+  data.frame(
+    id = r$id, regimen = r$regimen, time = days, evid = 0, cmt = "cumhaz",
+    AUC_BRIG_DAY = ifelse(days < 7, r$lead, r$main) / cl_typ
+  )
+}))
+ipfs <- mods$Gupta_2020_brigatinib_ipfs
+sim_tte <- rxode2::rxSolve(ipfs, ev_tte, keep = "regimen", returnType = "data.frame")
+
+ggplot(sim_tte, aes(time / (365.25 / 12), sur, colour = regimen)) +
+  geom_line() +
+  labs(
+    x = "Time (months)", y = "Probability of iPFS", colour = NULL,
+    caption = "Typical-patient iPFS by regimen; compare Figure 2b."
+  ) +
+  theme_bw()
+```
+
+For a constant exposure the model has a closed form,
+`S(t) = ((1 + (0.001 / scale)^shape) / (1 + ((t + 0.001) / scale)^shape))^m`
+with the hazard multiplier `m = exp(-0.246 * log2(AUC / AUCREF))`. The 90 mg regimen (no lead-in)
+checks the ODE against it.
+
+```{r ipfs-closed-form}
+shape <- est("ipfs", "shape")
+scale <- est("ipfs", "scale")
+lhr <- est("ipfs", "e_auc_haz")
+aucref <- 16.877562
+surv_cf <- function(t, r) ((1 + (0.001 / scale)^shape) / (1 + ((t + 0.001) / scale)^shape))^r
+s90 <- sim_tte |> dplyr::filter(regimen == "90 mg QD")
+r90 <- exp(lhr * log2((90 / cl_typ) / aucref))
+stopifnot(max(abs(s90$sur - surv_cf(s90$time, r90))) < 1e-4)
+
+# The 90 mg lead-in week of the 90/180 regimen: the ODE median against the
+# closed form with 180 mg exposure from day 0.
+s180 <- sim_tte |> dplyr::filter(regimen == "90/180 mg QD")
+r180 <- exp(lhr * log2((180 / cl_typ) / aucref))
+med_ode <- approx(s180$sur, s180$time, 0.5)$y
+med_cf <- uniroot(function(t) surv_cf(t, r180) - 0.5, c(1, 1e5))$root
+stopifnot(abs(med_ode - med_cf) < 1)
+```
+
+The published medians (Figure 2c) are population medians over simulated
+patients whose CL/F carries the PK model's between-patient variability
+(variance 0.234 on log CL/F) and an albumin drawn from a normal distribution
+with mean 34.956 and SD 5.327 g/L (Supplementary Section S2). The population
+survival is computed below by quadrature over those two distributions (101 x
+41 deterministic quantiles; no random draw), using the closed form above and
+ignoring the 7-day lead-in, which moves no median by more than a day.
+
+```{r ipfs-population}
+eta_q <- qnorm(((1:101) - 0.5) / 101) * sqrt(0.233882)
+alb_q <- qnorm(((1:41) - 0.5) / 41, 34.956, 5.327)
+cl_rel <- as.vector(outer(exp(eta_q), (alb_q / 38)^0.661))
+surv_gen <- function(t, r, k, l) ((1 + (0.001 / l)^k) / (1 + ((t + 0.001) / l)^k))^r
+pop_median <- function(dose, ref = aucref, k = shape, l = scale) {
+  r <- exp(lhr * log2((dose / (cl_typ * cl_rel)) / ref))
+  f <- function(t) mean(surv_gen(t, r, k, l)) - 0.5
+  uniroot(f, c(1, 1e5))$root / (365.25 / 12)
+}
+med <- regs |>
+  dplyr::mutate(
+    published_2020 = c(10.8, 13.5, 15.1, 16.9, 17.8, 19.2, 21.4),
+    corrigendum_2021 = c(9.3, 11.1, 12.7, 14.0, 14.7, 15.7, 16.9),
+    model = vapply(main, pop_median, numeric(1)),
+    pct_vs_2020 = 100 * (model / published_2020 - 1),
+    pct_vs_2021 = 100 * (model / corrigendum_2021 - 1)
+  )
+med |>
+  dplyr::select(regimen, published_2020, corrigendum_2021, model, pct_vs_2020, pct_vs_2021) |>
+  dplyr::rename(
+    "Regimen" = regimen, "Figure 2c, 2020 (months)" = published_2020,
+    "Revised Figure 2c, 2021 corrigendum (months)" = corrigendum_2021,
+    "Model (months)" = model, "% vs 2020" = pct_vs_2020, "% vs 2021" = pct_vs_2021
+  ) |>
+  knitr::kable(digits = 1, caption = "Population median iPFS by regimen.")
+stopifnot(
+  # The as-run code reproduces the original publication's medians.
+  all(abs(med$pct_vs_2020) < 5),
+  # ...and NOT the corrigendum's: every regimen sits 17-24% above the
+  # revised medians.
+  all(med$pct_vs_2021 > 10)
+)
+
+# The Methods' 90 mg reference would put the 90 mg median far above the
+# published 15.1 months with the coded shape and scale.
+med_ref90 <- pop_median(90, ref = 90 / cl_typ)
+# The corrigendum curve is reproduced by the same hazard ratio with a
+# different baseline hazard (shape 1.588, scale 469 days, fitted by the
+# maintainers to the revised medians); these values are NOT used by the model.
+alt <- vapply(regs$main, pop_median, numeric(1), k = 1.588, l = 469)
+stopifnot(
+  abs(med_ref90 - 19.0) < 0.3,
+  all(abs(alt / med$corrigendum_2021 - 1) < 0.03)
+)
+```
+
+The packaged model reproduces the medians first published in Figure 2c to
+within 2% at every dose. It does not reproduce the revised medians of the
+2021 corrigendum; see Assumptions and deviations.
+
+# PFS and OS: relative hazards
+
+The PFS and OS models return only the relative hazard, because the shape and
+scale of their log-logistic baseline hazards are not published. Ratios of `hr`
+are exact.
+
+```{r cox}
+rel <- function(m, auc, tum) {
+  ev <- data.frame(id = seq_along(auc), time = 0, evid = 0, AUC_BRIG_DAY = auc, TUM_SLD = tum)
+  rxode2::rxSolve(mods[[paste0("Gupta_2020_brigatinib_", m)]], ev, returnType = "data.frame")$hr
+}
+hr_tab <- tibble::tibble(
+  Model = c("pfs", "os"),
+  `HR, doubling of daily AUC` = c(
+    rel("pfs", 20, 40)[1] / rel("pfs", 10, 40)[1],
+    rel("os", 20, 40)[1] / rel("os", 10, 40)[1]
+  ),
+  `HR, 180 vs 90 mg at steady state` = c(
+    rel("pfs", 180 / cl_typ, 40) / rel("pfs", 90 / cl_typ, 40),
+    rel("os", 180 / cl_typ, 40) / rel("os", 90 / cl_typ, 40)
+  ),
+  `HR, doubling of the lesion sum` = c(
+    rel("pfs", 15, 80) / rel("pfs", 15, 40),
+    rel("os", 15, 80) / rel("os", 15, 40)
+  )
+)
+knitr::kable(hr_tab, digits = 3, caption = "Relative hazards from the PFS and OS models.")
+stopifnot(
+  abs(hr_tab[[2]] - c(0.812, 0.784)) < 1e-6,
+  abs(hr_tab[[4]] - c(1.80, 1.92)^log(2)) < 1e-6
+)
+```
+
+A doubling of the lesion sum multiplies the PFS hazard by
+`r round(hr_tab[[4]][1], 3)`, the Results' "50% increase", and the OS hazard
+by `r round(hr_tab[[4]][2], 3)`.
+
+# Assumptions and deviations
+
+* **Model count.** The paper reports independent analyses, one per endpoint
+  and exposure metric. Each is a separate model file; ORR and iORR each have
+  two (exposure averaged to the best response, and over the whole treatment),
+  both printed in Table 2.
+* **iPFS parameters come from the simulation code.** The paper prints only
+  hazard ratios; the shape (1.47) and scale (568 days) of the log-logistic
+  baseline hazard appear only in the authors' simulation code (Supplementary
+  Section S2). The NONMEM control stream (Section S1) carries initial
+  estimates (1.6, 280, -0.1) and confirms the structure: log-logistic baseline,
+  hazard ratio per doubling of `AUC / AUCREF`, frailty variance fixed to 0.
+  The time unit is days (the code simulates 8 x 365.25 days).
+* **Reference exposure.** The Methods define `AUCREF` as the typical-patient
+  daily AUC under 90 mg once daily; the simulation code uses the typical
+  patient under 180 mg (with lead-in), whose steady-state value is the
+  16877.562 ng\*h/mL in its `$PARAM` block. Only the 180 mg reference
+  reproduces the published Figure 2c medians with the coded shape and scale
+  (a 90 mg reference would give 19.0 months at 90 mg against 15.1 published),
+  so the model uses it. The code's reference is the time-varying typical
+  profile, including the lead-in week; the model uses its constant
+  steady-state value, which changes the first week's hazard of a lead-in
+  regimen and no median by more than a day.
+* **The corrigendum.** The 2021 corrigendum reports a coding error in the
+  simulation code that affected the PFS, iPFS and OS simulations, and revises
+  the medians downward (iPFS 12.7 and 15.7 months at 90 and 180 mg, from 15.1
+  and 19.2). It names neither the error nor any changed estimate, and
+  publishes no corrected code. The packaged iPFS model is the as-run code
+  paired with its printed values, reproducing the original Figure 2c, and
+  runs 17-24% above the revised medians. The revised curve is consistent with
+  the printed hazard ratio and a different baseline hazard (for example shape
+  near 1.6 and scale near 470 days with the 180 mg reference), but no such
+  values are published, so none is substituted.
+* **PFS and OS are relative-hazard models only.** Their log-logistic shape and
+  scale are not printed in the paper, its supplements or the corrigendum, and
+  the FDA multidisciplinary review of NDA 208772 reports its own
+  exposure-response analyses rather than these estimates. The `hr` output is
+  exact for comparisons between exposures and lesion sums; absolute event
+  times cannot be simulated. The log-sum centring (3.69, the Table 1 median)
+  is the maintainers' choice and only rescales the unpublished baseline.
+* **Logistic exposure units.** Table 2 and the Results print coefficients on
+  "log (time-averaged AUC)" without units. The axes of Figure 4a-b and
+  Supplementary Figures S1-S3 are in h\*ng/mL, and the printed coefficients
+  reproduce the Results' typical-patient probabilities and the observed event
+  totals only with the natural log of AUC in ng\*h/mL, so the models take
+  `log(1000 * AUC_BRIG_EVT)`. The column labelled "SD" in Table 2 is the
+  standard error of the estimate.
+* **Covariates in the safety models.** The Results describe the rash and
+  amylase regressions as fitted "with the covariates of interest" but print
+  only the intercept and the exposure slope, and the typical-patient
+  predictions are reproduced without any covariate term. No covariate is
+  encoded.
+* **Concentration-ECG coefficients.** No intercept or slope is printed. PR is
+  solved exactly from the two printed predictions (9.36 ms at 1452 ng/mL and
+  12.1 ms at 2904 ng/mL); for QTcF and HR, which have one printed prediction
+  each, the slope was digitised from the fitted line of Figure 4c / 4e and the
+  intercept back-solved from the prediction. The digitised lines agree with
+  every packaged model within 0.25 units at 0 and 4800 ng/mL.
+* **Variability not reported.** The variances of the random intercept and
+  slope and of the residual error of the ECG models are not reported, so those
+  models are typical-value only with the additive residual fixed to 0. The
+  logistic and time-to-event models carry a fixed placeholder residual of
+  0.001 only so that rxode2 has an error model; the source likelihoods are
+  Bernoulli and time-to-event.
+* **Validation cohorts.** The individual exposures are not published. The
+  event-total check uses a log-normal exposure cohort built from the box-plot
+  medians and quartiles of Supplementary Figure S1; the iPFS population
+  medians use the PK variability and albumin distribution coded in
+  Supplementary Section S2, with the typical CL/F of the packaged
+  `Gupta_2021_brigatinib` (10.6 L/h, against 10.6352 in the code).
+
+# Errata
+
+* **Corrigendum (2021).** Revised simulated PFS, iPFS and OS summaries (see
+  above); the model estimates are unchanged.
+* **Reference regimen.** Methods and Table 2 name 90 mg once daily as the
+  reference regimen of `AUCREF`; the simulation code uses 180 mg (see above).
+* **Heart rate.** The Results give a 3.86 beats/min decrease at 1452 ng/mL;
+  the Discussion gives 4.86 at the same concentration. The fitted line of
+  Figure 4e gives 3.93, so the Results value is used.
+* **OS tumour effect.** The Results state that doubling the lesion sum
+  increases the rate of death by 21.7%; the printed hazard ratio of 1.92 per
+  unit log implies 1.92^log(2) = 1.57, a 57% increase. The hazard ratio is
+  used.
+* **Simulation code.** Supplementary Section S2 passes the second peripheral
+  volume as the central volume in `sim.single()` (`v1 = v2`). This does not
+  change a steady-state daily AUC, which depends on CL/F only.
+* **Rash coefficients.** The printed -9.49 and 0.74 reproduce the Results'
+  5.92% and 9.53% only to about 0.3 percentage points; the pair reproducing
+  both exactly is about (-9.52, 0.747), a little more than two-decimal
+  rounding of either coefficient explains. The printed values are used.

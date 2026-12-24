@@ -121,21 +121,21 @@ Ayyar_2022_secukinumab_mpbpk <- function() {
     # 500+ points on the plotted range 0.1-23% baseline) and Eq. 1 refitted by nls;
     # the refit reproduces the digitised line with residual SD 0.14 (PASI75) and
     # 0.18 (PASI90) percentage points.
-    e0_pasi75 <- 78.11; label("TE-MBMA PASI75 response as free skin IL-17A tends to 0 E0 (% placebo-adjusted)") # digitised Figure 6 left panel, Eq. 1 refit
-    emax_pasi75 <- -26.94; label("TE-MBMA PASI75 asymptote at high free skin IL-17A Emax (% placebo-adjusted)") # digitised Figure 6 left panel, Eq. 1 refit
-    lec50_pasi75 <- log(8.851); label("TE-MBMA PASI75 free skin IL-17A at half-maximal change E50 (% baseline)") # digitised Figure 6 left panel, Eq. 1 refit
+    e0_pasi75 <- 78.11; label("TE-MBMA PASI75 response as free skin IL-17A tends to 0 E0; % placebo-adjusted (%)") # digitised Figure 6 left panel, Eq. 1 refit
+    emax_pasi75 <- -26.94; label("TE-MBMA PASI75 asymptote at high free skin IL-17A Emax; % placebo-adjusted (%)") # digitised Figure 6 left panel, Eq. 1 refit
+    lec50_pasi75 <- log(8.851); label("TE-MBMA PASI75 free skin IL-17A at half-maximal change E50; % baseline (%)") # digitised Figure 6 left panel, Eq. 1 refit
     hill_pasi75 <- 1.094; label("TE-MBMA PASI75 Hill coefficient (unitless)") # digitised Figure 6 left panel, Eq. 1 refit
-    e0_pasi90 <- 66.46; label("TE-MBMA PASI90 response as free skin IL-17A tends to 0 E0 (% placebo-adjusted)") # digitised Figure 6 right panel, Eq. 1 refit
-    emax_pasi90 <- -6.839; label("TE-MBMA PASI90 asymptote at high free skin IL-17A Emax (% placebo-adjusted)") # digitised Figure 6 right panel, Eq. 1 refit
-    lec50_pasi90 <- log(3.062); label("TE-MBMA PASI90 free skin IL-17A at half-maximal change E50 (% baseline)") # digitised Figure 6 right panel, Eq. 1 refit
+    e0_pasi90 <- 66.46; label("TE-MBMA PASI90 response as free skin IL-17A tends to 0 E0; % placebo-adjusted (%)") # digitised Figure 6 right panel, Eq. 1 refit
+    emax_pasi90 <- -6.839; label("TE-MBMA PASI90 asymptote at high free skin IL-17A Emax; % placebo-adjusted (%)") # digitised Figure 6 right panel, Eq. 1 refit
+    lec50_pasi90 <- log(3.062); label("TE-MBMA PASI90 free skin IL-17A at half-maximal change E50; % baseline (%)") # digitised Figure 6 right panel, Eq. 1 refit
     hill_pasi90 <- 1.262; label("TE-MBMA PASI90 Hill coefficient (unitless)") # digitised Figure 6 right panel, Eq. 1 refit
 
     # ---- Residual error (Methods 'Data Analysis and Software'; DataSheet2 $ERROR) ----
     # Fitted on log-transformed concentrations (IPRED = log(A), additive error on
     # the log scale = 'proportional error model'); the magnitudes are not reported.
-    expSd <- fixed(0); label("Log-scale residual error, serum secukinumab (not reported)") # DataSheet2 THETA(24); final value not reported
-    expSd_Cis_skin <- fixed(0); label("Log-scale residual error, skin secukinumab (not reported)") # DataSheet2 THETA(26); final value not reported
-    expSd_Ctotal_target <- fixed(0); label("Log-scale residual error, serum total IL-17A (not reported)") # DataSheet2 THETA(28); final value not reported
+    expSd <- fixed(0); label("Log-scale residual error, serum secukinumab; not reported (unitless)") # DataSheet2 THETA(24); final value not reported
+    expSd_Cis_skin <- fixed(0); label("Log-scale residual error, skin secukinumab; not reported (unitless)") # DataSheet2 THETA(26); final value not reported
+    expSd_Ctotal_target <- fixed(0); label("Log-scale residual error, serum total IL-17A; not reported (unitless)") # DataSheet2 THETA(28); final value not reported
   })
 
   model({

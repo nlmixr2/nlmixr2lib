@@ -57,7 +57,7 @@ Okada_2024_triazolam <- function() {
         "Fold increase in triazolam AUC caused by a co-administered",
         "CYP3A-inhibiting drug"
       ),
-      units = "(unitless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -152,10 +152,10 @@ Okada_2024_triazolam <- function() {
     label("Plasma-to-effect-compartment equilibration rate constant (1/h)")     # Table 3: Keo = 3.42 1/hr (CV 12.6%)
 
     slope_sedation <- 12.1
-    label("Slope of sedation VAS on effect-site triazolam concentration (mm per ng/mL)") # Table 3 footnote: "Sedation = 12.1 x concentration" (CV 1.05%)
+    label("Slope of sedation VAS on effect-site triazolam concentration (mm/(ng/mL))") # Table 3 footnote: "Sedation = 12.1 x concentration" (CV 1.05%)
 
     slope_cognitive <- -11.0
-    label("Slope of cognitive function on effect-site triazolam concentration (% per ng/mL)") # Table 3 footnote: "Cognitive function = -11.0 x concentration" (CV 3.14%)
+    label("Slope of cognitive function on effect-site triazolam concentration (%/(ng/mL))") # Table 3 footnote: "Cognitive function = -11.0 x concentration" (CV 3.14%)
 
     addSd_sedation <- 6.81
     label("Additive residual error on sedation VAS (mm)")                            # Table 3: sigma Sedation = 6.81 mm (CV 21.8%); additive form from Eq 3

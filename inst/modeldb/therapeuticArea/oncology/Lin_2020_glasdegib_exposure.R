@@ -105,7 +105,7 @@ Lin_2020_glasdegib_exposure <- function() {
     # (RSE) was 0.00246 (14.19%) and the survival probability was
     # described by: S(t) = exp(-0.00246 * t)." Fig. 3 annotation
     # cross-checks the same expression.
-    llam_haz <- log(0.00246); label("Exponential baseline hazard for overall survival in the glasdegib + LDAC exposure-response cohort (lambda, log(1/day))")  # Lin 2020 Results page 5: lambda = 0.00246, RSE 14.19%; matches Fig. 3 annotation S(t) = exp(-0.00246 t)
+    llam_haz <- log(0.00246); label("Exponential baseline hazard for overall survival in the glasdegib + LDAC exposure-response cohort; lambda (1/day)")  # Lin 2020 Results page 5: lambda = 0.00246, RSE 14.19%; matches Fig. 3 annotation S(t) = exp(-0.00246 t)
 
     # No estimated IIV (parametric population TTE).
     # No residual error (NONMEM LIKE / F_FLAG branch).

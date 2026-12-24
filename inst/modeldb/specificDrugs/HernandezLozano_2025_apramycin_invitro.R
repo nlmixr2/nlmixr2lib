@@ -171,7 +171,7 @@ HernandezLozano_2025_apramycin_invitro <- function() {
     # (Materials and methods, Data analysis and software), but no sigma value
     # is reported anywhere in the paper or the supplement. Held at 0 rather
     # than invented; see the vignette Errata.
-    addSd <- fixed(0); label("Additive residual SD on the log10 bacterial count (log10 CFU/mL); magnitude not reported")  # Methods: additive residual error model; no value reported in Table 1 or the supplement
+    addSd <- fixed(0); label("Additive residual SD on the log10 bacterial count; magnitude not reported (log10 CFU/mL)")  # Methods: additive residual error model; no value reported in Table 1 or the supplement
   })
 
   model({

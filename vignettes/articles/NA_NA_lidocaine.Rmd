@@ -132,18 +132,22 @@ ref_covs <- list(
 )
 
 # Single 12 h IV infusion of 21600 mass-units (the typical regimen
-# carried in the bundle's Simulated_Lid_B04_ddmore.csv).
+# carried in the bundle's Simulated_Lid_B04_ddmore.csv). Observation rows sit
+# on the ODE state each output is computed from; dvid names the output in the
+# order of the model's ~ lines (1 = Cc, 2 = Cc_megx, 3 = Cc_gx, 4 = Cc_xyl).
+lid_states <- c("central", "central_megx", "central_gx", "central_xyl")
 make_events <- function(covs, dose = 21600, dur = 12,
                         obs_t = seq(0, 96, by = 0.5)) {
   cov_df <- as.data.frame(covs)
   dose_row <- data.frame(
-    id = 1L, time = 0, evid = 1L, amt = dose, dur = dur, cmt = 1L
+    id = 1L, time = 0, evid = 1L, amt = dose, dur = dur, cmt = "central",
+    dvid = NA_integer_
   ) |> cbind(cov_df)
   obs_rows <- do.call(
     rbind,
-    lapply(5:8, function(c)
+    lapply(1:4, function(k)
       cbind(data.frame(id = 1L, time = obs_t, evid = 0L, amt = 0,
-                       dur = 0, cmt = c), cov_df))
+                       dur = 0, cmt = lid_states[k], dvid = k), cov_df))
   )
   rbind(dose_row, obs_rows)
 }
@@ -327,14 +331,14 @@ multi_dose_events <- function(n_doses = 20, ii = 24, dose = 21600,
     rbind,
     lapply(dose_t, function(t)
       cbind(data.frame(id = 1L, time = t, evid = 1L, amt = dose,
-                       dur = dur, cmt = 1L), cov_df))
+                       dur = dur, cmt = "central", dvid = NA_integer_), cov_df))
   )
   obs_t   <- seq(0, n_doses * ii, by = obs_step)
   obs_df  <- do.call(
     rbind,
-    lapply(5:8, function(c)
+    lapply(1:4, function(k)
       cbind(data.frame(id = 1L, time = obs_t, evid = 0L, amt = 0,
-                       dur = 0, cmt = c), cov_df))
+                       dur = 0, cmt = lid_states[k], dvid = k), cov_df))
   )
   rbind(dose_df, obs_df)
 }

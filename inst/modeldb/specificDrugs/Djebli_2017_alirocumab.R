@@ -62,7 +62,7 @@ Djebli_2017_alirocumab <- function() {
     lvp   <- fixed(log(2.61)); label("Peripheral volume of distribution Vp (L)")                    # Table 4 (Vp FIXED to 2.61 L in both the n=527 and expanded models; no allometric scaling)
     lka   <- log(0.307); label("First-order SC absorption rate constant Ka (1/day)")                       # Table 4 expanded model column (Ka 0.307 day^-1, 95% CI 0.286-0.329)
     lfdepot <- log(0.556); label("Subcutaneous bioavailability F1 (fraction)")                             # Table 4 expanded model column (F1 0.556, 95% CI 0.531-0.582)
-    ltlag   <- log(0.0535); label("SC absorption lag time LAG (days)")                                    # Table 4 expanded model column (LAG 0.0535 days, 95% CI 0.0533-0.0537)
+    ltlag   <- log(0.0535); label("SC absorption lag time LAG (day)")                                    # Table 4 expanded model column (LAG 0.0535 days, 95% CI 0.0533-0.0537)
 
     # ---- TMDD-QSS parameters (Djebli 2017 Table 4 expanded model) ----
     lkdeg <- log(1.10);    label("First-order PCSK9 degradation rate constant Kdeg (1/day)")              # Table 4 expanded model column (Kdeg 1.10 day^-1, 95% CI 1.06-1.14)
@@ -81,7 +81,7 @@ Djebli_2017_alirocumab <- function() {
     # parameter; the initial condition for the target compartment is set to the reported population
     # mean baseline total PCSK9 in the expanded data set (Table 3). No IIV is encoded because the paper
     # does not report one for this quantity.
-    lrbase <- fixed(log(9.14)); label("Baseline total PCSK9 R_base (nM; population mean)")        # Table 3 expanded data set (baseline total PCSK9 mean 9.14 nM, SD 6.84)
+    lrbase_target <- fixed(log(9.14)); label("Baseline total PCSK9 R_base; population mean (nM)")        # Table 3 expanded data set (baseline total PCSK9 mean 9.14 nM, SD 6.84)
 
     # ---- Allometric exponents (Djebli 2017 Sect. 3.6 equation; theory-based, FIXED) ----
     # P_i = TVP * (WT / WT_med)^EXP with EXP = 0.75 for CLL and Q and EXP = 1 for Vc. The paper
@@ -93,7 +93,7 @@ Djebli_2017_alirocumab <- function() {
     # ---- Covariate effect: statin coadministration on CLL ----
     # CLL = TVCLL * COV1^STATIN; COV1 = 1.27 with statin coadministration (Table 4 final expanded
     # model). Implemented as a power of CONMED_STATIN: CLL = TVCLL * 1.27^CONMED_STATIN.
-    e_conmed_statin_cl <- 1.27; label("Multiplicative effect of CONMED_STATIN on linear clearance CL (unitless; CLL fold-change with statin)") # Table 4 expanded model column (COV1 STATIN on CLL 1.27, 95% CI 1.10-1.45)
+    e_conmed_statin_cl <- 1.27; label("Multiplicative effect of CONMED_STATIN on linear clearance CL; CLL fold-change with statin (unitless)") # Table 4 expanded model column (COV1 STATIN on CLL 1.27, 95% CI 1.10-1.45)
 
     # ---- Inter-individual variability (Djebli 2017 Table 4 expanded model) ----
     # Paper reports exponential IIV with CV%; estimate column gives the omega^2 value with
@@ -119,9 +119,9 @@ Djebli_2017_alirocumab <- function() {
     # Cc:  10.4 * 144100 / 1e6 = 1.499 mg/L   (alirocumab MW 144100 g/mol)
     # Ct:  10.4 *  74000 / 1e6 = 0.7696 mg/L  (mature secreted PCSK9 MW ~74 kDa; see Assumptions)
     propSd    <- 0.152;  label("Proportional residual error for total alirocumab Cc (fraction)")           # Table 4 expanded model (pooled DV proportional 0.152, CV 15.2%, 95% CI 0.150-0.154)
-    addSd     <- 1.499;  label("Additive residual error for total alirocumab Cc (mg/L; = 10.4 nM * MW_alirocumab)") # Table 4 expanded model (10.4 nM additive converted via MW 144100 g/mol)
+    addSd     <- 1.499;  label("Additive residual error for total alirocumab Cc; = 10.4 nM * MW_alirocumab (mg/L)") # Table 4 expanded model (10.4 nM additive converted via MW 144100 g/mol)
     propSd_Ct <- 0.152;  label("Proportional residual error for total PCSK9 Ct (fraction)")                # Table 4 expanded model (pooled DV proportional, same value as for Cc)
-    addSd_Ct  <- 0.7696; label("Additive residual error for total PCSK9 Ct (mg/L; = 10.4 nM * MW_PCSK9)")  # Table 4 expanded model (10.4 nM additive converted via PCSK9 mature-form MW 74000 g/mol)
+    addSd_Ct  <- 0.7696; label("Additive residual error for total PCSK9 Ct; = 10.4 nM * MW_PCSK9 (mg/L)")  # Table 4 expanded model (10.4 nM additive converted via PCSK9 mature-form MW 74000 g/mol)
   })
 
   model({
@@ -144,11 +144,11 @@ Djebli_2017_alirocumab <- function() {
     kdeg <- exp(lkdeg + etalkdeg)
     kint <- exp(lkint + etalkint)
     kss  <- exp(lkss)
-    rbase <- exp(lrbase)
+    rbase_target <- exp(lrbase_target)
     kon  <- exp(lkon)  # documented constant; not used in QSS algebra
 
-    # Zero-order PCSK9 synthesis (steady-state balance with no drug -> tfree = rbase, complex = 0)
-    ksyn <- kdeg * rbase
+    # Zero-order PCSK9 synthesis (steady-state balance with no drug -> tfree = rbase_target, complex = 0)
+    ksyn <- kdeg * rbase_target
 
     # ---- QSS algebra (Gibiansky et al. 2008) ----
     # central tracks the TOTAL alirocumab amount (free + complex) in nmol.
@@ -176,7 +176,7 @@ Djebli_2017_alirocumab <- function() {
     d/dt(central)       <-  ka * depot - cl * cfree - q * cfree + q * (peripheral1 / vp) - kint * complex * vc
     d/dt(peripheral1)   <-                            q * cfree - q * (peripheral1 / vp)
     d/dt(total_target)  <-  ksyn - kdeg * tfree - kint * complex
-    total_target(0)     <-  rbase
+    total_target(0)     <-  rbase_target
 
     # ---- SC absorption: bioavailability multiplier and lag time on the depot ----
     # SC doses (the marketed regimen) deposit mg of drug in `depot`; convert to nmol via the

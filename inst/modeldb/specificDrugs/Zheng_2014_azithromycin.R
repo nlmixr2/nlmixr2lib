@@ -155,10 +155,10 @@ Zheng_2014_azithromycin <- function() {
     label("Tissue-to-plasma first-order distribution rate constant (1/h)")     # Zheng 2014 Table 1: 0.15 1/h
 
     lkon <- log(0.56)
-    label("Nonspecific binding on rate (1/h, shared across muscle/adipose/PML)") # Zheng 2014 Table 1: 0.56 1/h
+    label("Nonspecific binding on rate; shared across muscle/adipose/PML (1/h)") # Zheng 2014 Table 1: 0.56 1/h
 
     lkoff <- log(0.05)
-    label("Nonspecific binding off rate (1/h, shared across muscle/adipose/PML)") # Zheng 2014 Table 1: 0.05 1/h
+    label("Nonspecific binding off rate; shared across muscle/adipose/PML (1/h)") # Zheng 2014 Table 1: 0.05 1/h
 
     # ------------------------------------------------------------------
     # Tissue distribution factors (Equations 4-5, 7). One per tissue.

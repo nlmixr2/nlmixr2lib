@@ -119,6 +119,7 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
   # relative enzyme / transporter amount. Volumes are in L, so amount /
   # volume is ug/L = ng/mL, the unit of the printed Km,u and Ki values.
   units <- list(time = "h", dosing = "ug", concentration = "ng/mL")
+  dosing <- c("stomach", "central", "duodenum_lumen_rif")
 
   covariateData <- list(
     WT = list(
@@ -524,7 +525,7 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     fb <- fixed(0.478)
     label("Talinolol unbound fraction in blood (fraction)") # Table 1 Talinolol f_B 0.478
     rb <- fixed(0.941)
-    label("Talinolol blood-to-plasma concentration ratio (ratio)") # Table 1 Talinolol R_B 0.941
+    label("Talinolol blood-to-plasma concentration ratio (unitless)") # Table 1 Talinolol R_B 0.941
     fh <- fixed(0.893)
     label("Talinolol unbound fraction in hepatocytes (fraction)") # Table 1 Talinolol f_hepatocytes 0.893
     fent <- fixed(0.724)

@@ -112,8 +112,8 @@ Gupta_2017_ixazomib <- function() {
     # SD (`errSd`) is computed in `model()` and passed to `prop()`.
     # All three components are estimated.
     # ------------------------------------------------------------------
-    sd0  <- 0.46 ; label("Steady-state residual SD on log-concentration (Karlsson 1995 SD0)")  # Gupta 2017 Table 3 SD0 = 0.46 (RSE 3%)
-    sd1  <- 1.90 ; label("Initial residual SD on log-concentration at t=0 post-dose (Karlsson 1995 SD1)") # Gupta 2017 Table 3 SD1 = 1.90 (RSE 11%)
+    sd0  <- 0.46 ; label("Steady-state residual SD on log-concentration; Karlsson 1995 SD0 (unitless)")  # Gupta 2017 Table 3 SD0 = 0.46 (RSE 3%)
+    sd1  <- 1.90 ; label("Initial residual SD on log-concentration at t=0 post-dose; Karlsson 1995 SD1 (unitless)") # Gupta 2017 Table 3 SD1 = 1.90 (RSE 11%)
     ksd  <- 0.84 ; label("Rate constant of residual-SD decline post-dose (1/h)")                # Gupta 2017 Table 3 KSD = 0.84 (RSE 22%); residual SD t1/2 = log(2)/0.84 = 50 min
   })
 

@@ -190,7 +190,7 @@ Zhang_2024_tucatinib <- function() {
     # `TF1 = 1` and estimates only the mCRC fractional change on it. Tucatinib
     # was given orally in every included study, so no absolute-F information
     # is present in the data.
-    lfdepot <- fixed(log(1)) ; label("Relative oral bioavailability in healthy participants (Frel)")    # Zhang 2024 supplementary NONMEM control stream, $PK block: TF1 = 1
+    lfdepot <- fixed(log(1)) ; label("Relative oral bioavailability in healthy participants; Frel (unitless)")    # Zhang 2024 supplementary NONMEM control stream, $PK block: TF1 = 1
 
     # ---- Tumor-type covariate effects (multiplicative fractional change) ----
     # Control-stream form, $PK block:

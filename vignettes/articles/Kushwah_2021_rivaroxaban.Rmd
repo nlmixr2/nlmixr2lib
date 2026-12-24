@@ -1,0 +1,370 @@
+---
+title: "Rivaroxaban Xarelto IR tablet convolution IVIVC (Kushwah 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rivaroxaban Xarelto IR tablet convolution IVIVC (Kushwah 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Kushwah 2021 studies the positive food effect of rivaroxaban, a BCS class II
+drug, from the Xarelto 20 mg immediate-release (IR) tablet. It builds two
+models from the same in vitro data (biorelevant solubility, Caco-2
+permeability and dynamic dissolution in USP apparatus 4):
+
+1. a GastroPlus 9.0 ACAT physiologically based absorption model, and
+2. a conventional convolution-based level A in vitro/in vivo correlation
+   (IVIVC), built with the Phoenix WinNonlin IVIVC Toolkit on the fasted
+   20 mg tablet and then used to predict the fed-state profile from the fed
+   dissolution data.
+
+The IVIVC is packaged as `Kushwah_2021_rivaroxaban`. Its three layers are
+all printed in the paper: the Weibull fit of the fasted dissolution profile
+(Figure 7), the unit impulse response (UIR) fitted to the 10 mg oral
+solution (Figure 8), and the correlation linking them (Eq. 5, Section
+3.3.3).
+
+```{r model-meta}
+mod <- readModelDb("Kushwah_2021_rivaroxaban")
+
+# The model was fitted to mean data and declares no random effects, so a
+# solve gives the typical profile. rxode2 warns on every solve without
+# omega; muffle that one warning only.
+solve_typical <- function(...) {
+  withCallingHandlers(
+    rxode2::rxSolve(...),
+    warning = function(w) {
+      if (grepl("omega", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+```
+
+* Model: `r rxode2::rxode(mod)$description`
+* Citation: `r rxode2::rxode(mod)$reference`
+* Article: <https://doi.org/10.3390/pharmaceutics13020283>
+
+The GastroPlus ACAT model is not packaged. Its absorption layer is the
+software's built-in nine-segment gut model ("Human Physiological - Fasted"
+and "Opt LogD Model SA/V 6.1"), with segment volumes, transit times, pH, the
+Johnson dissolution model and the logD-based absorption-scale-factor
+coefficients all taken from GastroPlus defaults that the paper does not
+print. Only the optimised absorption scale factors (Table 4) and the
+compound inputs (Tables 1 and 2) are printed, which is not enough to rebuild
+the absorption model outside GastroPlus. The disposition part of that model
+(Table 3: a two-compartment PKPlus fit of the 10 mg oral solution, with
+volumes per kg of an unprinted body weight and no absorption rate) is not a
+complete model on its own either.
+
+# Population
+
+The IVIVC was built on published mean profiles, not on individual data.
+The UIR and the fasted tablet profile come from Kubitza et al., Clin
+Pharmacol Ther 2005;78:412-421 (single oral doses in healthy subjects,
+including a 10 mg oral solution and the 20 mg tablet fasted); the fed
+tablet profile used for comparison comes from Kubitza et al., J Clin
+Pharmacol 2006;46:549-558. Kushwah 2021 does not report the number, age,
+weight or sex of the subjects. The in vitro dissolution data are 12
+replicate Xarelto 20 mg tablets in USP apparatus 4 (FaSSGF for 0.5 h then
+FaSSIF for 5.5 h in the fasted test; FeSSGF then FeSSIF in the fed test).
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Weibull dissolution, `Finf * (1 - exp(-(t/MDT)^b))` | Eq. 3 | Section 3.3.1 |
+| `lfdepot` (Finf) | 0.862838 | Figure 7 inset table, FINF |
+| `lra` (1/MDT) | 1 / 2.711759 h | Figure 7 inset table, MDT |
+| `lgam1` (b) | 1.178319 | Figure 7 inset table, B |
+| Correlation `Fabs = AbsScale * Diss(Tscale * t - Tshift)` | Eq. 5 | Section 3.3.3 |
+| `ivivc_slope` (AbsScale) | 0.595 | Section 3.3.3 |
+| `livivc_tscale` (Tscale) | 1.494 | Section 3.3.3 |
+| `ivivc_tshift` (minus Tshift) | -0.188 h | Section 3.3.3 |
+| `livivc_tshape` | 1 (fixed) | Eq. 5 is linear in time |
+| UIR, `sum(A_i * exp(-alpha_i * (t - tlag)))` | Eq. 4 | Section 3.3.2 |
+| `lka` (alpha1) | 45.4558 1/h | Figure 8 inset table (A1 = -25.6931) |
+| `lalpha` (alpha2) | 0.330285 1/h | Figure 8 inset table (A2 = 19.78473) |
+| `lbeta` (alpha3) | 0.043478 1/h | Figure 8 inset table (A3 = 5.908329) |
+| `ltlag` | 0.232089 h | Figure 8 inset table, Tlag |
+| `lvc` | 39.14867 L | derived from A2, A3 and alpha1-3 |
+| `lk21` | 0.1097539 1/h | derived from A2, A3 and alpha1-3 |
+| `propSd` | 0 (fixed) | not reported; fitted to mean profiles |
+
+The UIR is a lagged tri-exponential whose first coefficient is minus the sum
+of the other two (A1 = -25.6931; A2 + A3 = 25.69306). That is exactly the
+response to a first-order absorption at rate alpha1 into a two-compartment
+disposition with hybrid rate constants alpha2 and alpha3, so it is written
+with the canonical compartments `gut_lumen`, `central` and `peripheral1`.
+The oral coefficients are first converted to the intravenous-equivalent ones,
+`A_iv = A2 * (alpha1 - alpha2) / alpha1` and
+`B_iv = A3 * (alpha1 - alpha3) / alpha1`; then `vc = 1000 / (A_iv + B_iv)` and
+`k21 = (A_iv * alpha3 + B_iv * alpha2) / (A_iv + B_iv)`.
+
+```{r derived}
+a1 <- 45.4558
+a2 <- 0.330285
+a3 <- 0.043478
+A2 <- 19.78473
+A3 <- 5.908329
+A_iv <- A2 * (a1 - a2) / a1
+B_iv <- A3 * (a1 - a3) / a1
+derived <- c(vc = 1000 / (A_iv + B_iv), k21 = (A_iv * a3 + B_iv * a2) / (A_iv + B_iv))
+derived
+ini_vals <- setNames(rxode2::rxode(mod)$iniDf$est, rxode2::rxode(mod)$iniDf$name)
+stopifnot(
+  abs(exp(ini_vals[["lvc"]]) / derived[["vc"]] - 1) < 1e-6,
+  abs(exp(ini_vals[["lk21"]]) / derived[["k21"]] - 1) < 1e-6
+)
+```
+
+# Unit impulse response (Figure 8)
+
+A 10 mg oral-solution dose into `gut_lumen` must reproduce ten times the
+printed UIR. The two sides use the same parameters, so the comparison checks
+the conversion to compartments and is held to ODE tolerance.
+
+```{r uir}
+uir_closed <- function(t) {
+  tl <- t - 0.232089
+  ifelse(
+    tl <= 0, 0,
+    -25.6931 * exp(-a1 * tl) + A2 * exp(-a2 * tl) + A3 * exp(-a3 * tl)
+  )
+}
+ev_sol <- et(amt = 10, cmt = "gut_lumen") |>
+  et(c(0, seq(0.25, 15, by = 0.25)), cmt = "central")
+sim_sol <- solve_typical(mod, ev_sol, returnType = "data.frame") |>
+  mutate(closed = 10 * uir_closed(time))
+stopifnot(max(abs(sim_sol$Cc - sim_sol$closed)) < 0.01)
+
+ggplot(sim_sol, aes(time, Cc)) +
+  geom_line() +
+  geom_point(aes(y = closed), shape = 1) +
+  labs(
+    x = "Time (h)", y = "Rivaroxaban (ng/mL)",
+    title = "10 mg oral solution: packaged model (line) vs printed UIR x 10 (circles)",
+    caption = "Replicates the fitted function of Figure 8 of Kushwah 2021."
+  )
+```
+
+The peak is about `r round(max(sim_sol$Cc))` ng/mL near 0.5 h, as in Figure
+8. The UIR has a terminal half-life of `r round(log(2) / a3, 1)` h, much
+longer than the 4.62 h of the PKPlus fit of the same solution (Table 3); see
+Assumptions and deviations.
+
+# In vitro dissolution (Figures 1 and 7)
+
+The packaged Weibull function is compared with the fasted release profile of
+Figure 1, digitised by the maintainers. The fed profile of Figure 1 is
+digitised as well and is used in the fed-state section below.
+
+```{r dissolution}
+fig1 <- data.frame(
+  time_min = c(5, 10, 15, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300, 360),
+  fasted = c(1, 3, 5, 11, 17, 23, 34, 43.5, 51.5, 58, 64, 68.5, 72, 75.5, 79.5),
+  fed = c(1, 6, 12, 28, 37.5, 45.5, 58, 67.5, 74, 78.5, 81.5, 84, 86, 87.5, 89.5)
+) |>
+  mutate(time = time_min / 60)
+
+weibull <- function(t, finf, mdt, b) finf * (1 - exp(-(t / mdt)^b))
+fasted_fit <- fig1 |>
+  mutate(pred = 100 * weibull(time, 0.862838, 2.711759, 1.178319))
+# Read off a figure, so about 1 percentage point of reading error.
+stopifnot(max(abs(fasted_fit$pred - fasted_fit$fasted)) < 3)
+
+curve_t <- seq(0, 6, by = 0.05)
+ggplot() +
+  geom_line(aes(curve_t, 100 * weibull(curve_t, 0.862838, 2.711759, 1.178319))) +
+  geom_point(data = fig1, aes(time, fasted), colour = "steelblue") +
+  geom_point(data = fig1, aes(time, fed), colour = "darkorange") +
+  labs(
+    x = "Time (h)", y = "Cumulative release (%)",
+    title = "Fasted Weibull fit (line); Figure 1 fasted (blue) and fed (orange)",
+    caption = "Replicates Figure 7 of Kushwah 2021."
+  )
+```
+
+# Fasted-state IVIVC (Figures 11 and 12, Table 8)
+
+The packaged model is solved for a single 20 mg tablet. The sampling grid is
+the one of the fasted reference profile in Figure 12 (to 15 h), extended to
+24 h.
+
+```{r fasted}
+grid <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 12, 15, 24)
+ev_tab <- et(amt = 20, cmt = "depot") |> et(grid, cmt = "central")
+sim_fasted <- solve_typical(mod, ev_tab, returnType = "data.frame") |>
+  mutate(condition = "Fasted")
+```
+
+# Fed-state prediction (Figure 12, Table 8)
+
+Kushwah 2021 predicts the fed profile by putting the fed dissolution data
+through the same correlation and UIR, but it does not print the Weibull fit
+of the fed dissolution profile. Here the maintainers fit Eq. 3 to the
+digitised fed profile of Figure 1 and substitute those three values for the
+fasted ones. These fed values are not from the paper; they only show that
+the published fed prediction follows from the packaged structure.
+
+```{r fed}
+fed_fit <- nls(
+  fed / 100 ~ weibull(time, finf, mdt, b),
+  data = fig1,
+  start = list(finf = 0.9, mdt = 1.5, b = 1)
+)
+fed_par <- coef(fed_fit)
+fed_par
+
+mod_fed <- mod |>
+  ini(
+    lfdepot = log(fed_par[["finf"]]),
+    lra = log(1 / fed_par[["mdt"]]),
+    lgam1 = log(fed_par[["b"]])
+  )
+sim_fed <- solve_typical(mod_fed, ev_tab, returnType = "data.frame") |>
+  mutate(condition = "Fed (maintainers' fed Weibull)")
+
+fig12_obs <- data.frame(
+  time = c(0, 0.33, 0.5, 0.75, 1.25, 1.75, 2.5, 3, 4, 6, 8, 12, 15),
+  Cc = c(0, 25, 62, 90, 113, 137, 146, 134, 127, 87, 72, 46, 31)
+)
+
+bind_rows(sim_fasted, sim_fed) |>
+  ggplot(aes(time, Cc, colour = condition)) +
+  geom_line() +
+  geom_point(data = fig12_obs, aes(time, Cc), inherit.aes = FALSE) +
+  labs(
+    x = "Time (h)", y = "Rivaroxaban (ng/mL)", colour = NULL,
+    title = "Xarelto 20 mg: IVIVC predictions; points = fasted observed means",
+    caption = "Replicates Figure 12 of Kushwah 2021 (observed means digitised by the maintainers)."
+  )
+```
+
+## PKNCA
+
+```{r pknca}
+conc <- bind_rows(sim_fasted, sim_fed) |>
+  filter(!is.na(Cc)) |>
+  mutate(
+    treatment = ifelse(condition == "Fasted", "Fasted", "Fed"),
+    # Single-subject solves carry no id column.
+    id = ifelse(treatment == "Fasted", 1L, 2L)
+  ) |>
+  select(id, time, Cc, treatment)
+dose <- conc |>
+  distinct(id, treatment) |>
+  mutate(time = 0, amt = 20)
+o_conc <- PKNCAconc(conc, Cc ~ time | treatment + id)
+o_dose <- PKNCAdose(dose, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca <- pk.nca(PKNCAdata(o_conc, o_dose, intervals = intervals))
+sim_nca <- as.data.frame(nca$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  select(treatment, PPTESTCD, PPORRES)
+
+# Table 8, 'Predicted' column (the authors' IVIVC predictions).
+ref_nca <- data.frame(
+  treatment = rep(c("Fasted", "Fed"), each = 3),
+  PPTESTCD = rep(c("auclast", "cmax", "tmax"), 2),
+  PPORRES = c(1381.946, 143.567, 3.0, 1543.120, 174.566, 2.0)
+)
+
+cmp <- ncaComparisonTable(
+  sim_nca, ref_nca,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL")
+)
+knitr::kable(cmp, caption = "Simulated (0-24 h) vs Table 8 predicted values of Kushwah 2021, 20 mg single tablet. The fed row uses the maintainers' fed Weibull fit.")
+```
+
+```{r pknca-check}
+pct <- sim_nca |>
+  inner_join(ref_nca, by = c("treatment", "PPTESTCD"), suffix = c("_sim", "_ref")) |>
+  mutate(pct_diff = 100 * (PPORRES_sim - PPORRES_ref) / PPORRES_ref)
+pct
+# Deterministic solve of a fixed model against the authors' predictions from
+# the same model. Cmax and Tmax are read on the sampling grid, as in Table 8.
+# The fed row depends on the maintainers' fed Weibull fit, so its Cmax gets a
+# wider band. AUClast is checked loosely because Table 8 does not state the
+# last sampling time (see Assumptions and deviations).
+cmax_fasted <- pct |> filter(treatment == "Fasted", PPTESTCD == "cmax")
+cmax_fed <- pct |> filter(treatment == "Fed", PPTESTCD == "cmax")
+tmax_all <- pct |> filter(PPTESTCD == "tmax")
+auc_all <- pct |> filter(PPTESTCD == "auclast")
+stopifnot(
+  abs(cmax_fasted$pct_diff) < 1,
+  abs(cmax_fed$pct_diff) < 3,
+  all(tmax_all$PPORRES_sim == tmax_all$PPORRES_ref),
+  all(abs(auc_all$pct_diff) < 10)
+)
+```
+
+The fasted Cmax agrees with Table 8 within 1% and both Tmax values are
+identical on the sampling grid. The fed Cmax, from the maintainers' fit of
+the fed dissolution curve, agrees within 1%. Over 0-24 h the fasted AUC is
+about 6% above the Table 8 AUClast and the fed AUC within 1%; Table 8 does
+not say which last sampling time it used.
+
+As in the paper, the IVIVC under-predicts the observed fed exposure (Table
+8: observed fed Cmax 241 ng/mL and AUClast 1750 ng\*h/mL, prediction errors
+of 38% and 13%): the correlation reproduces the direction of the food
+effect but not its full size.
+
+# Assumptions and deviations
+
+* **Model chosen.** Only the IVIVC is packaged; the GastroPlus ACAT model
+  depends on software defaults that are not printed (see Model and source).
+* **Eq. 4 sign.** Eq. 4 is printed as `A_i * exp(alpha_i * (t - tlag))` with
+  positive `alpha_i`, which would grow without bound. The decaying form
+  `exp(-alpha_i * (t - tlag))` reproduces Figure 8 and is the one used.
+* **UIR units.** Figure 8 labels the A coefficients ng/mL, but the 10 mg
+  curve it shows peaks at about 240 ng/mL while the printed coefficients
+  give about 24 ng/mL. The coefficients are therefore per mg of dose, and
+  the model gives `Cc` in ng/mL for a dose in mg.
+* **UIR as compartments.** The UIR is rewritten as first-order absorption
+  into a two-compartment disposition (exact, see Source trace). `vc` is an
+  apparent volume relative to the 10 mg oral solution, not an absolute
+  volume, and `cl = kel * vc` (`r round(exp(ini_vals[["lvc"]]) * a2 * a3 / exp(ini_vals[["lk21"]]), 2)` L/h)
+  is likewise relative to the solution.
+* **Lag time.** The UIR lag delays the response to every absorbed increment.
+  Because the model is linear, the lag is applied to the release clock
+  (`tad() - tlag`) rather than to the flow into `gut_lumen`. A dose of oral
+  solution into `gut_lumen` gets the lag through `alag(gut_lumen)`.
+* **Repeat dosing.** The release clock is the time since the most recent
+  dose. Release is complete well within 24 h, so the model is exact for a
+  single dose and for once-daily dosing, but not for doses given before the
+  previous one has been released.
+* **UIR terminal phase.** The UIR's terminal half-life is 15.9 h and its
+  10 mg AUC to infinity is `r round(10 * (-25.6931 / a1 + A2 / a2 + A3 / a3))`
+  ng\*h/mL. Table 5 reports a geometric-mean AUC of 997 ng\*h/mL for the 10 mg
+  solution, and the PKPlus fit of the same solution (Figure 3, Table 3) has
+  a terminal half-life of 4.62 h. The "observed" 10 mg points of Figure 8
+  (about 33 ng/mL at 15 h) are also higher than those of Figure 3 (about
+  10 ng/mL at 15 h), although both are described as the same profile. The
+  UIR is packaged as published, because it is the impulse response the
+  IVIVC was built and validated with, but its terminal phase should not be
+  read as the disposition of rivaroxaban.
+* **AUClast horizon.** Table 8 does not state the last sampling time. The
+  fasted reference profile in Figure 12 ends at 15 h, but the Table 8 fasted
+  AUClast (1382 ng\*h/mL) is reached by the model only at about 21 h; this
+  vignette reports 0-24 h.
+* **Fed state.** The fed Weibull parameters are not printed. The fed values
+  used in this vignette were fitted by the maintainers to the digitised
+  Figure 1 fed profile and are not part of the model.
+* **Variability.** No between-subject variability or residual error is
+  reported (mean-data fit); `propSd` is fixed to 0. The GastroPlus virtual
+  trial (Table 9) varies GastroPlus physiology and is not reproducible here.

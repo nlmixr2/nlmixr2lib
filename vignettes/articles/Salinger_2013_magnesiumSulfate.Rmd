@@ -125,7 +125,7 @@ times_obs <- c(seq(0, 0.5, by = 0.05), seq(0.75, 14, by = 0.25))
 obs_rows <- function(c) {
   c |>
     tidyr::expand_grid(time = times_obs) |>
-    dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "Cc")
+    dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
 }
 
 iv_dose_rows <- cohort_iv |>
@@ -224,7 +224,7 @@ grid_im <- grid |> dplyr::filter(arm == "IM")
 
 grid_obs <- grid |>
   tidyr::expand_grid(time = times_obs) |>
-  dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "Cc")
+  dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
 
 grid_iv_dose <- grid_iv |>
   dplyr::mutate(time = 0, evid = 1L, amt = iv_load_mg,
@@ -286,7 +286,7 @@ build_iv_at_load <- function(load_g, id_offset) {
     dplyr::mutate(id = id_offset + 1L, regimen = sprintf("IV %g g load", load_g))
   ev_obs <- ev |>
     tidyr::expand_grid(time = times_obs) |>
-    dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "Cc")
+    dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
   ev_dose <- ev |>
     dplyr::mutate(time = 0, evid = 1L, amt = amt_load,
                   rate = rate_load, cmt = "central") |>
@@ -303,7 +303,7 @@ build_im_ref <- function(id_offset) {
     dplyr::mutate(id = id_offset + 1L, regimen = "IM")
   ev_obs <- ev |>
     tidyr::expand_grid(time = times_obs) |>
-    dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "Cc")
+    dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
   ev_dose <- ev |>
     dplyr::mutate(time = 0, evid = 1L, amt = iv_load_mg,
                   rate = iv_load_rate, cmt = "central") |>

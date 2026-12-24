@@ -402,14 +402,14 @@ Zhou_2025_fruquintinib_poppk <- function() {
     #    no-PPI typical value; the lag time carries no covariate and no BSV
     #    ("BSV was applied to all structural model parameters except Tlag",
     #    Results, "Final Model").
-    lka   <- log(2.52)  ; label("Fruquintinib first-order absorption rate constant without concurrent PPI (1/h, log scale)") # Zhou 2025 Table 2 'Ka (1/h) = 2.52' (%RSE 7.6, 95% CI 2.15-2.90); absorption half-life log(2)/2.52 = 0.275 h, matching the published 0.275 h
-    ltlag <- log(0.463) ; label("Fruquintinib absorption lag time (h, log scale)")                                            # Zhou 2025 Table 2 'Lag time (h) = 0.463' (%RSE 1.1, 95% CI 0.453-0.473); restated in Results 'Final Model' as 'Tlag (h) = 0.463'
+    lka   <- log(2.52)  ; label("Fruquintinib first-order absorption rate constant without concurrent PPI (1/h)") # Zhou 2025 Table 2 'Ka (1/h) = 2.52' (%RSE 7.6, 95% CI 2.15-2.90); absorption half-life log(2)/2.52 = 0.275 h, matching the published 0.275 h
+    ltlag <- log(0.463) ; label("Fruquintinib absorption lag time (h)")                                            # Zhou 2025 Table 2 'Lag time (h) = 0.463' (%RSE 1.1, 95% CI 0.453-0.473); restated in Results 'Final Model' as 'Tlag (h) = 0.463'
 
     # -- Fruquintinib disposition, one compartment. Both are APPARENT values
     #    (divided by the oral bioavailability F, which the paper never
     #    separates out) at the 73 kg reference weight.
-    lcl <- log(0.808) ; label("Fruquintinib apparent clearance CL/F at 73 kg in patients with cancer (L/h, log scale)")               # Zhou 2025 Table 2 'CL/F (L/h) = 0.808' (%RSE 1.2, 95% CI 0.789-0.827); elimination half-life log(2)*50.4/0.808 = 43.2 h, matching the published 43.2 h
-    lvc <- log(50.4)  ; label("Fruquintinib apparent volume of distribution V/F at 73 kg in patients with cancer (L, log scale)")     # Zhou 2025 Table 2 'V/F (L) = 50.4' (%RSE 0.9, 95% CI 49.5-51.3)
+    lcl <- log(0.808) ; label("Fruquintinib apparent clearance CL/F at 73 kg in patients with cancer (L/h)")               # Zhou 2025 Table 2 'CL/F (L/h) = 0.808' (%RSE 1.2, 95% CI 0.789-0.827); elimination half-life log(2)*50.4/0.808 = 43.2 h, matching the published 43.2 h
+    lvc <- log(50.4)  ; label("Fruquintinib apparent volume of distribution V/F at 73 kg in patients with cancer (L)")     # Zhou 2025 Table 2 'V/F (L) = 50.4' (%RSE 0.9, 95% CI 49.5-51.3)
 
     # -- M11 disposition, one compartment. Both are apparent values divided by
     #    the paper's lowercase "f"; because the formation flux below is
@@ -417,8 +417,8 @@ Zhou_2025_fruquintinib_poppk <- function() {
     #    residual apparent scaling absorbed into these two parameters is the
     #    parent bioavailability together with any fruquintinib-to-M11
     #    molecular-weight ratio.
-    lcl_m11 <- log(0.161) ; label("M11 apparent clearance CLM/f at 73 kg (L/h, log scale)")               # Zhou 2025 Table 2 'CLM/f (L/h) = 0.161' (%RSE 2.2, 95% CI 0.154-0.169)
-    lvc_m11 <- log(11.7)  ; label("M11 apparent volume of distribution VM/f at 73 kg (L, log scale)")     # Zhou 2025 Table 2 'VM/f (L) = 11.7' (%RSE 3.3, 95% CI 10.9-12.4)
+    lcl_m11 <- log(0.161) ; label("M11 apparent clearance CLM/f at 73 kg (L/h)")               # Zhou 2025 Table 2 'CLM/f (L/h) = 0.161' (%RSE 2.2, 95% CI 0.154-0.169)
+    lvc_m11 <- log(11.7)  ; label("M11 apparent volume of distribution VM/f at 73 kg (L)")     # Zhou 2025 Table 2 'VM/f (L) = 11.7' (%RSE 3.3, 95% CI 10.9-12.4)
 
     # -- Fraction of the fruquintinib elimination flux forming M11. FIXED, not
     #    estimated: it is an external constant carried in from a dedicated

@@ -162,15 +162,15 @@ build_regimen <- function(pop, regimen_label, dose_days, id_offset) {
 
   d_obs_cc <- pop_off |>
     tidyr::crossing(time = obs_times) |>
-    dplyr::mutate(amt = 0, evid = 0L, cmt = "Cc")
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
 
   d_obs_caq <- pop_off |>
     tidyr::crossing(time = obs_times) |>
-    dplyr::mutate(amt = 0, evid = 0L, cmt = "CAQ")
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "depot", dvid = 2L)
 
   d_obs_raq <- pop_off |>
     tidyr::crossing(time = obs_times) |>
-    dplyr::mutate(amt = 0, evid = 0L, cmt = "RAQ")
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "total_target", dvid = 3L)
 
   dplyr::bind_rows(d_dose, d_obs_cc, d_obs_caq, d_obs_raq) |>
     dplyr::arrange(id, time, dplyr::desc(evid)) |>
@@ -343,11 +343,11 @@ single_dose_events <- cohort |>
   dplyr::mutate(time = 0, amt = 10, evid = 1L, cmt = "depot") |>
   dplyr::bind_rows(
     tidyr::crossing(cohort |> dplyr::slice(1L), time = obs_times) |>
-      dplyr::mutate(amt = 0, evid = 0L, cmt = "Cc"),
+      dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L),
     tidyr::crossing(cohort |> dplyr::slice(1L), time = obs_times) |>
-      dplyr::mutate(amt = 0, evid = 0L, cmt = "CAQ"),
+      dplyr::mutate(amt = 0, evid = 0L, cmt = "depot", dvid = 2L),
     tidyr::crossing(cohort |> dplyr::slice(1L), time = obs_times) |>
-      dplyr::mutate(amt = 0, evid = 0L, cmt = "RAQ")
+      dplyr::mutate(amt = 0, evid = 0L, cmt = "total_target", dvid = 3L)
   ) |>
   dplyr::arrange(id, time, dplyr::desc(evid)) |>
   as.data.frame()
@@ -422,7 +422,7 @@ d_dose_p <- pknca_cohort |>
 
 d_obs_p <- pknca_cohort |>
   tidyr::crossing(time = pknca_obs_times) |>
-  dplyr::mutate(amt = 0, evid = 0L, cmt = "Cc")
+  dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
 
 ev_p <- dplyr::bind_rows(d_dose_p, d_obs_p) |>
   dplyr::arrange(id, time, dplyr::desc(evid)) |>

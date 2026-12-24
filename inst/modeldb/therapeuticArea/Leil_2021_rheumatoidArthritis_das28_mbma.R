@@ -202,15 +202,15 @@ Leil_2021_rheumatoidArthritis_das28_mbma <- function() {
 
     # ---- Placebo (background-therapy) response -------------------
     emax_pbo <- 2.4
-    label("Maximum placebo (background-therapy) decrease from baseline in DAS28 for the typical trial (DAS28 units). Normal (additive) inter-trial variability, so not log-transformed.") # Table S3 'Emax Placebo' = 2.4 (95% CI 2.12 to 2.68)
+    label("Maximum placebo (background-therapy) decrease from baseline in DAS28 for the typical trial; DAS28 units. Normal (additive) inter-trial variability, so not log-transformed (unitless)") # Table S3 'Emax Placebo' = 2.4 (95% CI 2.12 to 2.68)
     let50_pbo <- log(26.7)
-    label("Log time to half-maximal placebo response (log week)") # Table S3 'ET50 Placebo' = 26.7 weeks (95% CI 20.5 to 34.4)
+    label("Log time to half-maximal placebo response (week)") # Table S3 'ET50 Placebo' = 26.7 weeks (95% CI 20.5 to 34.4)
     lhill_pbo <- log(0.568)
     label("Log Hill coefficient of the placebo response (unitless)") # Table S3 'gamma_placebo' = 0.568 (95% CI 0.485 to 0.655)
 
     # ---- Disease progression ---------------------------------------
     lslope <- log(0.103)
-    label("Log slope of the linear DAS28 progression (worsening) over time (log DAS28 units/year)") # Table S3 'Slope of DAS28 progression [DAS28 units/year]' = 0.103 (95% CI 0.0599 to 0.155); the Results text rounds it as 0.105
+    label("Log slope of the linear DAS28 progression (worsening) over time (1/year)") # Table S3 'Slope of DAS28 progression [DAS28 units/year]' = 0.103 (95% CI 0.0599 to 0.155); the Results text rounds it as 0.105
 
     # ---- Drug-specific Emax (DAS28 units) --------------------------
     # Table S3 footnote a describes Emax as 'maximum reduction in DAS28
@@ -220,35 +220,35 @@ Leil_2021_rheumatoidArthritis_das28_mbma <- function() {
     # (tocilizumab 2.34 * t / (4.24 + t) = 1.14, 1.73, 1.99, 2.15 at
     # 4, 12, 24, 48 weeks). Encoded in absolute DAS28 units.
     lemax_abatacept <- log(1.3)
-    label("Log maximum abatacept treatment effect (placebo-corrected decrease in DAS28) (log DAS28 units)") # Table S3 'Emax Abatacept' = 1.3 (95% CI 1.11 to 1.52)
+    label("Log maximum abatacept treatment effect (placebo-corrected decrease in DAS28) (unitless)") # Table S3 'Emax Abatacept' = 1.3 (95% CI 1.11 to 1.52)
     lemax_adalimumab <- log(0.946)
-    label("Log maximum adalimumab treatment effect (log DAS28 units)") # Table S3 'Emax Adalimumab' = 0.946 (95% CI 0.765 to 1.14)
+    label("Log maximum adalimumab treatment effect (unitless)") # Table S3 'Emax Adalimumab' = 0.946 (95% CI 0.765 to 1.14)
     lemax_certolizumab <- log(1.24)
-    label("Log maximum certolizumab treatment effect (log DAS28 units)") # Table S3 'Emax Certolizumab' = 1.24 (95% CI 1.01 to 1.49)
+    label("Log maximum certolizumab treatment effect (unitless)") # Table S3 'Emax Certolizumab' = 1.24 (95% CI 1.01 to 1.49)
     lemax_etanercept <- log(1.3)
-    label("Log maximum etanercept treatment effect (log DAS28 units)") # Table S3 'Emax Etanercept' = 1.3 (95% CI 1.02 to 1.6)
+    label("Log maximum etanercept treatment effect (unitless)") # Table S3 'Emax Etanercept' = 1.3 (95% CI 1.02 to 1.6)
     lemax_rituximab <- log(1.57)
-    label("Log maximum rituximab treatment effect (log DAS28 units)") # Table S3 'Emax Rituximab' = 1.57 (95% CI 1.21 to 1.97)
+    label("Log maximum rituximab treatment effect (unitless)") # Table S3 'Emax Rituximab' = 1.57 (95% CI 1.21 to 1.97)
     lemax_tocilizumab <- log(2.34)
-    label("Log maximum tocilizumab treatment effect (log DAS28 units)") # Table S3 'Emax Tocilizumab' = 2.34 (95% CI 2.14 to 2.55)
+    label("Log maximum tocilizumab treatment effect (unitless)") # Table S3 'Emax Tocilizumab' = 2.34 (95% CI 2.14 to 2.55)
     lemax_tofacitinib <- log(1.09)
-    label("Log maximum tofacitinib treatment effect (log DAS28 units)") # Table S3 'Emax Tofacitinib' = 1.09 (95% CI 0.86 to 1.31)
+    label("Log maximum tofacitinib treatment effect (unitless)") # Table S3 'Emax Tofacitinib' = 1.09 (95% CI 0.86 to 1.31)
 
     # ---- Drug-specific ET50 (weeks) ---------------------------------
     let50_abatacept <- log(3.42)
-    label("Log time to half-maximal abatacept effect (log week)") # Table S3 'ET50 Abatacept' = 3.42 (95% CI 2.19 to 5.16)
+    label("Log time to half-maximal abatacept effect (week)") # Table S3 'ET50 Abatacept' = 3.42 (95% CI 2.19 to 5.16)
     let50_adalimumab <- log(2.4)
-    label("Log time to half-maximal adalimumab effect (log week)") # Table S3 'ET50 Adalimumab' = 2.4 (95% CI 1.32 to 3.75)
+    label("Log time to half-maximal adalimumab effect (week)") # Table S3 'ET50 Adalimumab' = 2.4 (95% CI 1.32 to 3.75)
     let50_certolizumab <- log(2.2)
-    label("Log time to half-maximal certolizumab effect (log week)") # Table S3 'ET50 Certolizumab' = 2.2 (95% CI 1.33 to 3.31)
+    label("Log time to half-maximal certolizumab effect (week)") # Table S3 'ET50 Certolizumab' = 2.2 (95% CI 1.33 to 3.31)
     let50_etanercept <- log(2.9)
-    label("Log time to half-maximal etanercept effect (log week)") # Table S3 'ET50 Etanercept' = 2.9 (95% CI 0.857 to 5.85)
+    label("Log time to half-maximal etanercept effect (week)") # Table S3 'ET50 Etanercept' = 2.9 (95% CI 0.857 to 5.85)
     let50_rituximab <- log(13.5)
-    label("Log time to half-maximal rituximab effect (log week)") # Table S3 'ET50 Rituximab' = 13.5 (95% CI 9.96 to 18.5)
+    label("Log time to half-maximal rituximab effect (week)") # Table S3 'ET50 Rituximab' = 13.5 (95% CI 9.96 to 18.5)
     let50_tocilizumab <- log(4.24)
-    label("Log time to half-maximal tocilizumab effect (log week)") # Table S3 'ET50 Tocilizumab' = 4.24 (95% CI 3.39 to 5.11)
+    label("Log time to half-maximal tocilizumab effect (week)") # Table S3 'ET50 Tocilizumab' = 4.24 (95% CI 3.39 to 5.11)
     let50_tofacitinib <- log(1.77)
-    label("Log time to half-maximal tofacitinib effect (log week)") # Table S3 'ET50 Tofacitinib' = 1.77 (95% CI 1.12 to 2.43)
+    label("Log time to half-maximal tofacitinib effect (week)") # Table S3 'ET50 Tofacitinib' = 1.77 (95% CI 1.12 to 2.43)
 
     # Drug Hill coefficient. Equations 6 and 12 carry a gamma_drug and
     # Table S3 reports its inter-trial SD, but no typical value is
@@ -256,7 +256,7 @@ Leil_2021_rheumatoidArthritis_das28_mbma <- function() {
     # Table 3 tocilizumab medians to all three printed digits at every
     # time point, so it is encoded as a typical value fixed at 1.
     lhill_drug <- fixed(log(1))
-    label("Log Hill coefficient of the drug treatment effect (unitless); typical value 1, not tabulated") # not in Table S3 fixed effects; value 1 inferred from Table 3 (tocilizumab row reproduced exactly)
+    label("Log Hill coefficient of the drug treatment effect; typical value 1, not tabulated (unitless)") # not in Table S3 fixed effects; value 1 inferred from Table 3 (tocilizumab row reproduced exactly)
 
     # ---- Covariate effects (Leil 2021 Equations 9 and 10, Table S3) ---
     # Continuous covariates: COVEFF = theta * log(COV / COVmed); binary:
@@ -265,9 +265,9 @@ Leil_2021_rheumatoidArthritis_das28_mbma <- function() {
     # in the exponent for the log-normally distributed ET50, gamma and
     # progression slope.
     e_das28_emax_pbo <- 1.60
-    label("Additive effect of log(baseline DAS28 / 6.2) on placebo Emax (DAS28 units)") # Table S3 'Emax,placebo ~ baseline DAS28' = 1.60 (95% CI 1.07 to 2.15)
+    label("Additive effect of log(baseline DAS28 / 6.2) on placebo Emax (unitless)") # Table S3 'Emax,placebo ~ baseline DAS28' = 1.60 (95% CI 1.07 to 2.15)
     e_tdiag_emax_pbo <- -0.133
-    label("Additive effect of log(disease duration / 8.2 years) on placebo Emax (DAS28 units)") # Table S3 'Emax,placebo ~ disease duration' = -0.133 (95% CI -0.199 to -0.0679)
+    label("Additive effect of log(disease duration / 8.2 years) on placebo Emax (unitless)") # Table S3 'Emax,placebo ~ disease duration' = -0.133 (95% CI -0.199 to -0.0679)
     e_das28_et50_pbo <- 1.30
     label("Exponent of (baseline DAS28 / 6.2) on placebo ET50 (unitless)") # Table S3 'ET50,placebo ~ baseline DAS28' = 1.30 (95% CI 0.867 to 1.61)
     e_lowmale_hill_pbo <- -0.176
@@ -292,7 +292,7 @@ Leil_2021_rheumatoidArthritis_das28_mbma <- function() {
 
     # Residual within-arm error, additive, for an arm of 100 patients.
     addSd <- 0.101
-    label("Additive residual SD of the arm-mean DAS28 change for an arm of 100 patients; per-record SD is addSd * sqrt(100 / N_ARM) (DAS28 units)") # Table S3 'Residual within-arm random effect' SD = 0.101 (95% CI 0.0959 to 0.106; additive, footnote c)
+    label("Additive residual SD of the arm-mean DAS28 change for an arm of 100 patients; per-record SD is addSd * sqrt(100 / N_ARM) (unitless)") # Table S3 'Residual within-arm random effect' SD = 0.101 (95% CI 0.0959 to 0.106; additive, footnote c)
   })
 
   model({

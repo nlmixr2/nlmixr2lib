@@ -139,7 +139,7 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     # as T_RET.
     lt_ret <- log(39.92)     ; label("Mean residence time for reticulocytes, T_RET (h)")             # Table 1 (RSE 16.27%)
     lt_rbc <- log(161.8)     ; label("Mean residence time for red blood cells, T_RBC (h)")           # Table 1 (RSE 14.06%)
-    lrbase_RBC <- log(7.141) ; label("Baseline RBC count, RBC0 (x10^12 cells/L)")                    # Table 1 (RSE 5.25%)
+    lrbase_RBC <- log(7.141) ; label("Baseline RBC count, RBC0 (10^12 cells/L)")                    # Table 1 (RSE 5.25%)
     lkdiff_ery <- log(166.5e-4); label("First-order rate constant for HSPC differentiation into BFU-E, KE (1/h)") # Table 1, 166.5 x 10^-4 /h (RSE 16.22%)
 
     # Disease-progression factor: a 0.87 (87%) reduction of the HSPC-to-BFU-E
@@ -169,10 +169,10 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     # ---------------------------------------------------------------------
     lt_mp <- log(3.49)       ; label("Mean lifespan of megakaryocytic precursor cells, T_MP (h)")    # Table 1 (RSE 38.5%)
     lt_plt <- log(85.7)      ; label("Mean lifespan of platelets, T_PLT (h)")                        # Table 1 (RSE 18.79%)
-    lrbase_PLT <- log(2.12)  ; label("Baseline platelet count, PLT0 (x10^12 cells/L)")               # Table 1 (RSE 18.67%)
+    lrbase_PLT <- log(2.12)  ; label("Baseline platelet count, PLT0 (10^12 cells/L)")               # Table 1 (RSE 18.67%)
     # Average number of platelets shed by a single MK cell; fixed at 4000 from
     # Krzyzanski 2013 (Pharm Res 30:655-669), reference 18.
-    lcf <- fixed(log(4000))  ; label("Platelets produced per megakaryocyte, CF (platelets/cell)")    # Methods, PD Model; fixed from ref 18
+    lcf <- fixed(log(4000))  ; label("Platelets produced per megakaryocyte, CF; platelets/cell (unitless)")    # Methods, PD Model; fixed from ref 18
 
     # ---------------------------------------------------------------------
     # Erythroid amplification exponents

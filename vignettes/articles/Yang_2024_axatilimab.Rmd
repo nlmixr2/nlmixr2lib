@@ -124,6 +124,14 @@ The following internal inconsistencies were detected during extraction. The mode
 The original individual-level data are not publicly available; the figures below use small typical-value virtual cohorts whose covariate values match the population medians or the paper-specific reference values.
 
 ```{r cohort}
+# The model declares five endpoints, so observation rows carry a dvid. They
+# sit on the `central` ODE state with dvid = 1 (Cc, the first of the model's
+# `~` lines); every endpoint is still returned as a column on every row.
+obs_dvid1 <- function(ev) {
+  ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
+  ev
+}
+
 make_typical <- function(dose_mg_kg, regimen, weight_kg = 75,
                          dis_cancer = 0L, dis_hv = 0L, ada_pos = 0L,
                          CSF1_pgmL = 549, CPK_UL = 63,
@@ -133,15 +141,16 @@ make_typical <- function(dose_mg_kg, regimen, weight_kg = 75,
   ii_h   <- if (regimen == "Q2W") 24 * 14 else 24 * 28
   end_h  <- duration_days * 24
 
-  # Build event table: dose at t=0 (and addl as appropriate), Cc-typed observations
-  # over the simulation window so rxSolve can resolve the multi-DVID model.
+  # Build event table: dose at t=0 (and addl as appropriate), observations on
+  # `central` with dvid = 1 over the simulation window.
   n_doses <- floor(end_h / ii_h) + 1
   events <- rxode2::et()
   for (i in seq_len(n_doses)) {
     events <- rxode2::et(events, amt = amt_mg, cmt = "central", evid = 1,
                          time = (i - 1) * ii_h)
   }
-  events <- rxode2::et(events, seq(0, end_h, by = sample_h), cmt = "Cc")
+  events <- rxode2::et(events, seq(0, end_h, by = sample_h), cmt = "central") |>
+    obs_dvid1()
   events$WT         <- weight_kg
   events$CSF1       <- CSF1_pgmL
   events$CPK        <- CPK_UL
@@ -231,7 +240,7 @@ Yang 2024 Table 1 reports baseline NCMC of 16 / 29.7 / 54.2 cells/μL in cGVHD /
 
 ```{r covariate-ncmc-check}
 baseline_ncmc <- function(dis_cancer, dis_hv) {
-  ev <- rxode2::et(seq(0, 168, by = 24), cmt = "Cc")
+  ev <- rxode2::et(seq(0, 168, by = 24), cmt = "central") |> obs_dvid1()
   ev$WT <- 75; ev$CSF1 <- 549; ev$CPK <- 63
   ev$DIS_CANCER <- dis_cancer; ev$DIS_HEALTHY <- dis_hv; ev$ADA_POS <- 0
   s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
@@ -256,7 +265,8 @@ ADA-positive CL effect (paper covariate summary: +50.6% CL when ADA = 1):
 typical_cl <- function(ada) {
   # Pull individual CL via a unit-volume dose (1 mg) and reading IPRED at first sample
   ev <- rxode2::et(amt = 1, cmt = "central", evid = 1, time = 0) |>
-    rxode2::et(c(0, 0.001), cmt = "Cc")
+    rxode2::et(c(0, 0.001), cmt = "central") |>
+    obs_dvid1()
   ev$WT <- 75; ev$CSF1 <- 549; ev$CPK <- 63
   ev$DIS_CANCER <- 0; ev$DIS_HEALTHY <- 0; ev$ADA_POS <- ada
   s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
@@ -277,7 +287,7 @@ tibble::tibble(
 With no axatilimab dose, the four biomarker states must hold at their individual baseline values indefinitely (or to numerical tolerance) — this is the standard endogenous-system invariant.
 
 ```{r ss-hold}
-ss_ev <- rxode2::et(seq(0, 4000, by = 48), cmt = "Cc")
+ss_ev <- rxode2::et(seq(0, 4000, by = 48), cmt = "central") |> obs_dvid1()
 ss_ev$WT <- 75; ss_ev$CSF1 <- 549; ss_ev$CPK <- 63
 ss_ev$DIS_CANCER <- 0; ss_ev$DIS_HEALTHY <- 0; ss_ev$ADA_POS <- 0
 ss <- rxode2::rxSolve(mod, ss_ev, returnType = "data.frame")
@@ -333,7 +343,8 @@ The article does not report a published NCA table for axatilimab, so the PKNCA b
 ```{r pknca}
 single_ev <- rxode2::et(amt = 22.5, cmt = "central", evid = 1, time = 0) |>
   rxode2::et(c(0, 0.5, 1, 2, 4, 8, 12, 24, 48, 72, 96, 168, 240, 336),
-             cmt = "Cc")
+             cmt = "central") |>
+  obs_dvid1()
 single_ev$id         <- 1L
 single_ev$WT         <- 75
 single_ev$CSF1       <- 549

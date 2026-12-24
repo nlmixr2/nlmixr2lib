@@ -134,8 +134,8 @@ Saporta_2024_afabicin_invitro_mouse <- function() {
     mic <- fixed(0.008); label("Afabicin desphosphono MIC of the strain in the in vitro system (mg/L)")   # Supplementary Table S1: ATCC 29213 MIC 0.004 - 0.008 mg/L; Results quote EC50 at MIC 0.008 mg/L
     mic_thigh <- fixed(0.008); label("Afabicin desphosphono MIC of the strain in the thigh system (mg/L)") # Supplementary Table S1: ATCC 29213 MIC 0.004 - 0.008 mg/L
     # Starting inocula are set by the experiment, not estimated.
-    linoc <- fixed(log(1e6)); label("Log starting in vitro bacterial inoculum (CFU/mL; design input)")        # Methods: target inocula 1.6e5 to 2.0e7 CFU/mL; Figure 2 median starting inoculum about 6 log10 CFU/mL
-    linoc_thigh <- fixed(log(1e6)); label("Log thigh bacterial count at infection (CFU/g; design input)")      # Methods: inoculum 8.0e4 to 1.3e7 CFU per thigh, chosen per strain
+    linoc <- fixed(log(1e6)); label("Log starting in vitro bacterial inoculum; design input (CFU/mL)")        # Methods: target inocula 1.6e5 to 2.0e7 CFU/mL; Figure 2 median starting inoculum about 6 log10 CFU/mL
+    linoc_thigh <- fixed(log(1e6)); label("Log thigh bacterial count at infection; design input (CFU/g)")      # Methods: inoculum 8.0e4 to 1.3e7 CFU per thigh, chosen per strain
     fu <- fixed(0.02); label("Unbound fraction of afabicin desphosphono in mouse plasma (fraction)")           # Methods, 'PK/PD model for in vivo data': 'The unbound (fu = 0.02) afabicin desphosphono concentration'
 
     # ---- Bacterial growth (Table 1, in vitro and in vivo column) ---------

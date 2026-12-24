@@ -9,6 +9,7 @@ Kumpulainen_2010_flurbiprofen <- function() {
   )
   vignette <- "Kumpulainen_2010_flurbiprofen"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "depot2")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -66,12 +67,12 @@ Kumpulainen_2010_flurbiprofen <- function() {
     ltlag  <- log(0.11); label("Lag time for oral absorption (h)")                                       # Table 2: lag time = 0.11 h (RSE 0.16) = 6 min
 
     # Disposition
-    lcl    <- log(0.96); label("Flurbiprofen total clearance CL (L/h, 70 kg reference)")                 # Table 2: CL = 0.96 L/h/70kg (RSE 0.057)
-    lvc    <- log(3.6);  label("Central volume of distribution V_central (L, 70 kg reference)")          # Table 2: V_central = 3.6 L/70kg (RSE 0.11)
+    lcl    <- log(0.96); label("Flurbiprofen total clearance CL; 70 kg reference (L/h)")                 # Table 2: CL = 0.96 L/h/70kg (RSE 0.057)
+    lvc    <- log(3.6);  label("Central volume of distribution V_central; 70 kg reference (L)")          # Table 2: V_central = 3.6 L/70kg (RSE 0.11)
     lq     <- log(1.5);  label("Intercompartmental clearance to shallow peripheral Q2 (L/h)")            # Table 2: Q2 = 1.5 L/h (RSE 0.39); paper's Q (shallow peripheral) maps to nlmixr2 lq (peripheral1)
-    lvp    <- log(1.8);  label("Shallow peripheral volume V_shallow (L, 70 kg reference)")               # Table 2: V_shallow = 1.8 L/70kg (RSE 0.20)
+    lvp    <- log(1.8);  label("Shallow peripheral volume V_shallow; 70 kg reference (L)")               # Table 2: V_shallow = 1.8 L/70kg (RSE 0.20)
     lq2    <- log(0.18); label("Intercompartmental clearance to deep peripheral Q (L/h)")                # Table 2: Q (deep peripheral) = 0.18 L/h (RSE 0.30); paper's Q (deep peripheral) maps to nlmixr2 lq2 (peripheral2)
-    lvp2   <- log(2.7);  label("Deep peripheral volume V_deep (L, 70 kg reference)")                     # Table 2: V_deep = 2.7 L/70kg (RSE 0.18)
+    lvp2   <- log(2.7);  label("Deep peripheral volume V_deep; 70 kg reference (L)")                     # Table 2: V_deep = 2.7 L/70kg (RSE 0.18)
     lfdepot <- log(0.81); label("Oral bioavailability F (unitless)")                                     # Table 2: F = 0.81 (RSE 0.055)
 
     # CSF distribution - reparameterised from the paper's QCSF + UPTK
@@ -89,7 +90,7 @@ Kumpulainen_2010_flurbiprofen <- function() {
     # documents the reparameterisation.
     lclin  <- log(0.12 * 6.8); label("CSF influx clearance clin = QCSF * UPTK (L/h)")                    # Table 2: QCSF * UPTK = 0.12 * 6.8 = 0.816 L/h (uptake ratio UPTK = 6.8)
     lclef  <- log(0.12);       label("CSF efflux clearance clef = QCSF (L/h)")                           # Table 2: QCSF = 0.12 L/h (RSE 0.27)
-    lvcsf  <- fixed(log(0.15)); label("CSF volume of distribution V_CSF (L, 70 kg reference)")    # Text (Results, popPK model): "The volume of the CSF compartment (0.15 l) was retrieved from the literature [13] and also scaled by weight." Held fixed at 0.15 L/70 kg.
+    lvcsf  <- fixed(log(0.15)); label("CSF volume of distribution V_CSF; 70 kg reference (L)")    # Text (Results, popPK model): "The volume of the CSF compartment (0.15 l) was retrieved from the literature [13] and also scaled by weight." Held fixed at 0.15 L/70 kg.
 
     # Plasma protein binding
     lfu    <- log(0.00031); label("Plasma fraction unbound fu (unitless)")                                # Table 2: protein-free fraction = 0.00031 (= 0.031%, RSE 0.043); also Results "fraction unbound found to be constant... protein-free fraction of 0.031%"
@@ -107,8 +108,8 @@ Kumpulainen_2010_flurbiprofen <- function() {
     # intercompartmental clearances Q2, Q and QCSF carry no WT
     # scaling in Table 2 and are encoded the same way here.
     # ============================================================
-    e_wt_cl    <- fixed(0.75); label("Allometric exponent on CL")                                # Table 2: CL (l/h) * (WT/70)^0.75; Discussion: "the exponents were fixed to 1 and 0.75 in this study"
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent shared across all volumes V_central / V_shallow / V_deep / V_CSF") # Table 2: V_central / V_shallow / V_deep all * (WT/70); Results: V_CSF "also scaled by weight"
+    e_wt_cl    <- fixed(0.75); label("Allometric exponent on CL (unitless)")                                # Table 2: CL (l/h) * (WT/70)^0.75; Discussion: "the exponents were fixed to 1 and 0.75 in this study"
+    e_wt_vc_vp <- fixed(1);    label("Allometric exponent shared across all volumes V_central / V_shallow / V_deep / V_CSF (unitless)") # Table 2: V_central / V_shallow / V_deep all * (WT/70); Results: V_CSF "also scaled by weight"
 
     # ============================================================
     # Inter-individual variability - Kumpulainen 2010 Table 2.

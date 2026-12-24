@@ -115,9 +115,9 @@ Liu_2018_pneumocystis_mouse_qsp <- function() {
     # infection scenario. See the vignette 'Assumptions and deviations'.
     # ==================================================================
     trophic0 <- fixed(1)
-    label("Initial trophic form burden (organisms per lung)")  # back-solved; not reported
+    label("Initial trophic form burden; per lung (organisms)")  # back-solved; not reported
     asci0 <- fixed(1)
-    label("Initial asci burden (organisms per lung)")  # back-solved; not reported
+    label("Initial asci burden; per lung (organisms)")  # back-solved; not reported
   })
 
   model({

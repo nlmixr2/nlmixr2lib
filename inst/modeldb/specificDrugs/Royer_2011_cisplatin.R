@@ -41,6 +41,7 @@ Royer_2011_cisplatin <- function() {
   paper_specific_compartments <- c("peritoneum", "bound")
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- "peritoneum"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -150,14 +151,14 @@ Royer_2011_cisplatin <- function() {
     # epinephrine); epinephrine effects enter as multiplicative fractional
     # coefficients on IPCL and V (see e_epi_ipcl / e_epi_vc below).
     lipv  <- log(3.10)                ; label("Intraperitoneal volume of distribution IPV (L)")                                            # Royer 2011 Table 2: IPV = 3.10 L (RSE 3.1%)
-    lipcl <- log(4.66)                ; label("Intraperitoneal clearance IPCL intercept y1 (L/h; typical value at CONMED_EPI = 0)")         # Royer 2011 Table 2: IPCL y1 = 4.66 L/h (RSE 4.3%)
+    lipcl <- log(4.66)                ; label("Intraperitoneal clearance IPCL intercept y1; typical value at CONMED_EPI = 0 (L/h)")         # Royer 2011 Table 2: IPCL y1 = 4.66 L/h (RSE 4.3%)
     lcl   <- log(9.63)                ; label("Central (serum) clearance CL (L/h)")                                                        # Royer 2011 Table 2: CL = 9.63 L/h (RSE 5.2%)
-    lvc   <- log(21.4)                ; label("Central volume V intercept y3 (L; typical value at CONMED_EPI = 0)")                         # Royer 2011 Table 2: V y3 = 21.4 L (RSE 5.9%)
-    lk12  <- log(0.632)               ; label("Central-to-peripheral1 rate constant k12 (1/h; paper notation k23)")                        # Royer 2011 Table 2: k23 = 0.632 /h (RSE 3.7%)
-    lk21  <- log(0.0425)              ; label("Peripheral1-to-central rate constant k21 (1/h; paper notation k32)")                        # Royer 2011 Table 2: k32 = 0.0425 /h (RSE 4.4%)
-    lvmax <- log(0.0123)              ; label("Michaelis-Menten Vmax of protein-bound Pt formation flux (see vignette Errata for units)")   # Royer 2011 Table 2: Vmax = 0.0123 (paper table units 'mg/L'; see vignette Assumptions and deviations)
+    lvc   <- log(21.4)                ; label("Central volume V intercept y3; typical value at CONMED_EPI = 0 (L)")                         # Royer 2011 Table 2: V y3 = 21.4 L (RSE 5.9%)
+    lk12  <- log(0.632)               ; label("Central-to-peripheral1 rate constant k12; paper notation k23 (1/h)")                        # Royer 2011 Table 2: k23 = 0.632 /h (RSE 3.7%)
+    lk21  <- log(0.0425)              ; label("Peripheral1-to-central rate constant k21; paper notation k32 (1/h)")                        # Royer 2011 Table 2: k32 = 0.0425 /h (RSE 4.4%)
+    lvmax <- log(0.0123)              ; label("Michaelis-Menten Vmax of protein-bound Pt formation flux; see vignette Errata for units (not stated)")   # Royer 2011 Table 2: Vmax = 0.0123 (paper table units 'mg/L'; see vignette Assumptions and deviations)
     lkm   <- log(2.00)                ; label("Michaelis-Menten constant KM (mg/L)")                                                       # Royer 2011 Table 2: KM = 2.00 mg/L (RSE 10.1%)
-    lkb   <- log(0.382)               ; label("First-order elimination rate constant of protein-bound Pt kB (1/h; see vignette Errata)")   # Royer 2011 Table 2: kB = 0.382 (paper table units 'l h-1'; treated as 1/h for dimensional consistency, see vignette)
+    lkb   <- log(0.382)               ; label("First-order elimination rate constant of protein-bound Pt kB; see vignette Errata (1/h)")   # Royer 2011 Table 2: kB = 0.382 (paper table units 'l h-1'; treated as 1/h for dimensional consistency, see vignette)
 
     # Epinephrine effect (multiplicative fractional coefficient). The Royer
     # 2011 Table 2 notation `y1 + y2 * EPI` is a proportional-change form:
@@ -165,8 +166,8 @@ Royer_2011_cisplatin <- function() {
     # gives an 80.5% increase in V when EPI = 1. Both percentages are quoted
     # verbatim in Royer 2011 Results 'Covariates' and used here to confirm
     # the multiplicative rather than additive interpretation.
-    e_epi_ipcl <- -0.531              ; label("Fractional epinephrine effect on IPCL (unitless; -0.531 = 53.1% decrease at CONMED_EPI = 1)") # Royer 2011 Table 2: y2 = -0.531 (RSE 6.9%)
-    e_epi_vc   <-  0.805              ; label("Fractional epinephrine effect on V (unitless; +0.805 = 80.5% increase at CONMED_EPI = 1)")   # Royer 2011 Table 2: y4 = 0.805 (RSE 26.3%)
+    e_epi_ipcl <- -0.531              ; label("Fractional epinephrine effect on IPCL; 0.531 = 53.1% decrease at CONMED_EPI = 1 (unitless)") # Royer 2011 Table 2: y2 = -0.531 (RSE 6.9%)
+    e_epi_vc   <-  0.805              ; label("Fractional epinephrine effect on V; +0.805 = 80.5% increase at CONMED_EPI = 1 (unitless)")   # Royer 2011 Table 2: y4 = 0.805 (RSE 26.3%)
 
     # Interindividual variability (log-normal; omega^2 = log(1 + CV^2)). Royer
     # 2011 Table 2 reports IIV as %CV; IIV on k12, k21, KM, and kB could not
@@ -191,9 +192,9 @@ Royer_2011_cisplatin <- function() {
     # equal to `propSd`) are applied to Cip and Cbound so the model preserves
     # the paper's shared-value semantics while satisfying the
     # `checkModelConventions()` per-output residual-name pattern.
-    propSd         <- 0.178          ; label("Proportional residual error CV, unbound plasma (Cc)")                                       # Royer 2011 Table 2: e1 = 17.8% CV (RSE 9.6%)
-    propSd_Cip     <- 0.178          ; label("Proportional residual error CV, peritoneum concentration (shared value with propSd)")        # Royer 2011 Table 2: e1 (shared)
-    propSd_Cbound  <- 0.178          ; label("Proportional residual error CV, protein-bound plasma Pt (shared value with propSd)")         # Royer 2011 Table 2: e1 (shared)
+    propSd         <- 0.178          ; label("Proportional residual error CV, unbound plasma; Cc (fraction)")                                       # Royer 2011 Table 2: e1 = 17.8% CV (RSE 9.6%)
+    propSd_Cip     <- 0.178          ; label("Proportional residual error CV, peritoneum concentration; shared value with propSd (fraction)")        # Royer 2011 Table 2: e1 (shared)
+    propSd_Cbound  <- 0.178          ; label("Proportional residual error CV, protein-bound plasma Pt; shared value with propSd (fraction)")         # Royer 2011 Table 2: e1 (shared)
     addSd_Cip      <- 0.098          ; label("Additive residual SD, peritoneum concentration (mg/L)")                                     # Royer 2011 Table 2: e2 = 0.098 mg/L (RSE 7.0%)
   })
 

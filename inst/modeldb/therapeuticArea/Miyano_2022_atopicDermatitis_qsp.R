@@ -149,78 +149,78 @@ Miyano_2022_atopicDermatitis_qsp <- function() {
   # structural parameters).
   ini({
     # === Skin barrier integrity (dc0/dt) -- Eq. from AD_QSP_model.py L155 ===
-    lk1 <- 0.537   ; label("Log recovery rate of skin barrier via skin turnover (log 1/week)")               # mu.csv row 1
-    lk2 <- -1.5    ; label("Log strength of IL-22 promotion of skin barrier recovery (log unitless)")        # mu.csv row 2
-    lk3 <- 2.95    ; label("Log placebo/trial-participation skin-barrier recovery rate (log 1/week)")        # mu.csv row 3
-    lb1 <- -8.69   ; label("Log strength of IL-4 inhibition of skin barrier recovery (log 1/cytokine)")     # mu.csv row 4
-    lb2 <- -3.54   ; label("Log strength of IL-13 inhibition of skin barrier recovery (log 1/cytokine)")    # mu.csv row 5
-    lb3 <- -3.92   ; label("Log strength of IL-17A inhibition of skin barrier recovery (log 1/cytokine)")   # mu.csv row 6
-    lb4 <- -0.595  ; label("Log strength of IL-22 inhibition of skin barrier recovery (log 1/cytokine)")    # mu.csv row 7
-    lb5 <- -2.09   ; label("Log strength of IL-31 inhibition of skin barrier recovery (log 1/cytokine)")    # mu.csv row 8
-    ld1 <- -1.599  ; label("Log skin barrier self-degradation rate (log 1/week; elimination-rate parameter)")   # mu.csv row 9 (Table S5)
-    ld2 <- -2.64   ; label("Log strength of IL-31 promotion of skin barrier degradation (log 1/cytokine/week)")  # mu.csv row 10
-    ld3 <- 1.25    ; label("Log strength of infiltrated pathogens on skin barrier degradation (log 1/pathogen)") # mu.csv row 11
+    lk1 <- 0.537   ; label("Log recovery rate of skin barrier via skin turnover (1/week)")               # mu.csv row 1
+    lk2 <- -1.5    ; label("Log strength of IL-22 promotion of skin barrier recovery (unitless)")        # mu.csv row 2
+    lk3 <- 2.95    ; label("Log placebo/trial-participation skin-barrier recovery rate (1/week)")        # mu.csv row 3
+    lb1 <- -8.69   ; label("Log strength of IL-4 inhibition of skin barrier recovery; log 1/cytokine (unitless)")     # mu.csv row 4
+    lb2 <- -3.54   ; label("Log strength of IL-13 inhibition of skin barrier recovery; log 1/cytokine (unitless)")    # mu.csv row 5
+    lb3 <- -3.92   ; label("Log strength of IL-17A inhibition of skin barrier recovery; log 1/cytokine (unitless)")   # mu.csv row 6
+    lb4 <- -0.595  ; label("Log strength of IL-22 inhibition of skin barrier recovery; log 1/cytokine (unitless)")    # mu.csv row 7
+    lb5 <- -2.09   ; label("Log strength of IL-31 inhibition of skin barrier recovery; log 1/cytokine (unitless)")    # mu.csv row 8
+    ld1 <- -1.599  ; label("Log skin barrier self-degradation rate; elimination-rate parameter (1/week)")   # mu.csv row 9 (Table S5)
+    ld2 <- -2.64   ; label("Log strength of IL-31 promotion of skin barrier degradation; log 1/cytokine/week (1/week)")  # mu.csv row 10
+    ld3 <- 1.25    ; label("Log strength of infiltrated pathogens on skin barrier degradation; log 1/pathogen (unitless)") # mu.csv row 11
 
     # === Infiltrated pathogens (dc1/dt) -- Eq. from AD_QSP_model.py L158 ===
-    lb6 <- 0.395   ; label("Log strength of skin barrier repression of pathogen infiltration (log 1/barrier)")   # mu.csv row 12
-    ld4 <- -1      ; label("Log strength of pathogen self-repression of pathogen loss (log 1/pathogen)")         # mu.csv row 13
-    ld5 <- -5.1    ; label("Log strength of IL-17A promotion of pathogen loss (log 1/cytokine)")                 # mu.csv row 14
-    ld6 <- -5.01   ; label("Log strength of IL-22 promotion of pathogen loss (log 1/cytokine)")                  # mu.csv row 15
-    ld7 <- -8.7    ; label("Log strength of IFN-gamma promotion of pathogen loss (log 1/cytokine)")              # mu.csv row 16
-    lb7 <- -7.99   ; label("Log strength of IL-4 inhibition of pathogen loss (log 1/cytokine)")                  # mu.csv row 17
-    lb8 <- -3.5    ; label("Log strength of IL-13 inhibition of pathogen loss (log 1/cytokine)")                 # mu.csv row 18
-    ld8 <- -1.599  ; label("Log pathogen self-loss rate = pathogen production rate k4 (log 1/week; elim-rate)")  # mu.csv row 19 (Table S5)
+    lb6 <- 0.395   ; label("Log strength of skin barrier repression of pathogen infiltration; log 1/barrier (unitless)")   # mu.csv row 12
+    ld4 <- -1      ; label("Log strength of pathogen self-repression of pathogen loss; log 1/pathogen (unitless)")         # mu.csv row 13
+    ld5 <- -5.1    ; label("Log strength of IL-17A promotion of pathogen loss; log 1/cytokine (unitless)")                 # mu.csv row 14
+    ld6 <- -5.01   ; label("Log strength of IL-22 promotion of pathogen loss; log 1/cytokine (unitless)")                  # mu.csv row 15
+    ld7 <- -8.7    ; label("Log strength of IFN-gamma promotion of pathogen loss; log 1/cytokine (unitless)")              # mu.csv row 16
+    lb7 <- -7.99   ; label("Log strength of IL-4 inhibition of pathogen loss; log 1/cytokine (unitless)")                  # mu.csv row 17
+    lb8 <- -3.5    ; label("Log strength of IL-13 inhibition of pathogen loss; log 1/cytokine (unitless)")                 # mu.csv row 18
+    ld8 <- -1.599  ; label("Log pathogen self-loss rate = pathogen production rate k4; elim-rate (1/week)")  # mu.csv row 19 (Table S5)
 
     # === Th cell subsets (dc2..dc5/dt) -- Eq. from AD_QSP_model.py L161-164 ===
-    lk5  <- 2.95   ; label("Log rate constant for pathogen-driven Th1 differentiation (log 1/week/pathogen)")   # mu.csv row 20
-    lk9  <- -3.32  ; label("Log strength of IFN-gamma promotion of Th1 differentiation (log 1/cytokine)")       # mu.csv row 21
-    ld9  <- -0.5482; label("Log Th-cell elimination rate (shared across Th1/Th2/Th17/Th22; log 1/week; elim)")  # mu.csv row 22 (Table S5)
-    lb9  <- -2.66  ; label("Log strength of OX40L inhibition of Th cell elimination (log 1/OX40L)")             # mu.csv row 23
-    lk6  <- 3.89   ; label("Log rate constant for pathogen-driven Th2 differentiation (log 1/week/pathogen)")   # mu.csv row 24
-    lk10 <- -5.82  ; label("Log strength of IL-4 promotion of Th2 differentiation (log 1/cytokine)")            # mu.csv row 25
-    lk7  <- 2.6    ; label("Log rate constant for pathogen-driven Th17 differentiation (log 1/week/pathogen)")  # mu.csv row 26
-    lk8  <- 4.83   ; label("Log rate constant for pathogen-driven Th22 differentiation (log 1/week/pathogen)")  # mu.csv row 27
+    lk5  <- 2.95   ; label("Log rate constant for pathogen-driven Th1 differentiation; log 1/week/pathogen (1/week)")   # mu.csv row 20
+    lk9  <- -3.32  ; label("Log strength of IFN-gamma promotion of Th1 differentiation; log 1/cytokine (unitless)")       # mu.csv row 21
+    ld9  <- -0.5482; label("Log Th-cell elimination rate; shared across Th1/Th2/Th17/Th22 (1/week)")  # mu.csv row 22 (Table S5)
+    lb9  <- -2.66  ; label("Log strength of OX40L inhibition of Th cell elimination; log 1/OX40L (unitless)")             # mu.csv row 23
+    lk6  <- 3.89   ; label("Log rate constant for pathogen-driven Th2 differentiation; log 1/week/pathogen (1/week)")   # mu.csv row 24
+    lk10 <- -5.82  ; label("Log strength of IL-4 promotion of Th2 differentiation; log 1/cytokine (1/week)")            # mu.csv row 25
+    lk7  <- 2.6    ; label("Log rate constant for pathogen-driven Th17 differentiation; log 1/week/pathogen (1/week)")  # mu.csv row 26
+    lk8  <- 4.83   ; label("Log rate constant for pathogen-driven Th22 differentiation; log 1/week/pathogen (1/week)")  # mu.csv row 27
 
     # === Cytokines (dc6..dc13/dt) -- Eq. from AD_QSP_model.py L167-174 ===
     # IL-4 (from Th2)
-    lk11 <- 5.5    ; label("Log Th2-driven IL-4 production rate (log 1/week/Th2)")                    # mu.csv row 28
-    lk12 <- 9.25   ; label("Log constitutive IL-4 production rate (log fold-change/week)")            # mu.csv row 29
-    ld10 <- 5.908  ; label("Log IL-4 elimination rate (log 1/week; elim-rate parameter)")             # mu.csv row 30 (Table S5)
+    lk11 <- 5.5    ; label("Log Th2-driven IL-4 production rate; log 1/week/Th2 (1/week)")                    # mu.csv row 28
+    lk12 <- 9.25   ; label("Log constitutive IL-4 production rate; log fold-change/week (1/week)")            # mu.csv row 29
+    ld10 <- 5.908  ; label("Log IL-4 elimination rate; elim-rate parameter (1/week)")             # mu.csv row 30 (Table S5)
 
     # IL-13 (from Th2)
-    lk13 <- 6.65   ; label("Log Th2-driven IL-13 production rate (log 1/week/Th2)")                   # mu.csv row 31
-    lk14 <- 8.84   ; label("Log constitutive IL-13 production rate (log fold-change/week)")           # mu.csv row 32
-    ld11 <- 5.908  ; label("Log IL-13 elimination rate (log 1/week; elim-rate parameter)")            # mu.csv row 33 (Table S5)
+    lk13 <- 6.65   ; label("Log Th2-driven IL-13 production rate; log 1/week/Th2 (1/week)")                   # mu.csv row 31
+    lk14 <- 8.84   ; label("Log constitutive IL-13 production rate; log fold-change/week (1/week)")           # mu.csv row 32
+    ld11 <- 5.908  ; label("Log IL-13 elimination rate; elim-rate parameter (1/week)")            # mu.csv row 33 (Table S5)
 
     # IL-17A (from Th17)
-    lk15 <- 4.01   ; label("Log Th17-driven IL-17A production rate (log 1/week/Th17)")                # mu.csv row 34
-    lk16 <- 2.64   ; label("Log constitutive IL-17A production rate (log fold-change/week)")          # mu.csv row 35
-    ld12 <- 3.332  ; label("Log IL-17A elimination rate (log 1/week; elim-rate parameter)")           # mu.csv row 36 (Table S5)
+    lk15 <- 4.01   ; label("Log Th17-driven IL-17A production rate; log 1/week/Th17 (1/week)")                # mu.csv row 34
+    lk16 <- 2.64   ; label("Log constitutive IL-17A production rate; log fold-change/week (1/week)")          # mu.csv row 35
+    ld12 <- 3.332  ; label("Log IL-17A elimination rate; elim-rate parameter (1/week)")           # mu.csv row 36 (Table S5)
 
     # IL-22 (from Th22)
-    lk17 <- 1.19   ; label("Log Th22-driven IL-22 production rate (log 1/week/Th22)")                 # mu.csv row 37
-    lk18 <- 1.46   ; label("Log constitutive IL-22 production rate (log fold-change/week)")           # mu.csv row 38
-    ld13 <- 3.332  ; label("Log IL-22 elimination rate (log 1/week; elim-rate parameter)")            # mu.csv row 39 (Table S5)
+    lk17 <- 1.19   ; label("Log Th22-driven IL-22 production rate; log 1/week/Th22 (1/week)")                 # mu.csv row 37
+    lk18 <- 1.46   ; label("Log constitutive IL-22 production rate; log fold-change/week (1/week)")           # mu.csv row 38
+    ld13 <- 3.332  ; label("Log IL-22 elimination rate; elim-rate parameter (1/week)")            # mu.csv row 39 (Table S5)
 
     # IL-31 (from Th2)
-    lk19 <- 1.54   ; label("Log Th2-driven IL-31 production rate (log 1/week/Th2)")                   # mu.csv row 40
-    lk20 <- 1.99   ; label("Log constitutive IL-31 production rate (log fold-change/week)")           # mu.csv row 41
-    ld14 <- 3.332  ; label("Log IL-31 elimination rate (log 1/week; elim-rate parameter)")            # mu.csv row 42 (Table S5)
+    lk19 <- 1.54   ; label("Log Th2-driven IL-31 production rate; log 1/week/Th2 (1/week)")                   # mu.csv row 40
+    lk20 <- 1.99   ; label("Log constitutive IL-31 production rate; log fold-change/week (1/week)")           # mu.csv row 41
+    ld14 <- 3.332  ; label("Log IL-31 elimination rate; elim-rate parameter (1/week)")            # mu.csv row 42 (Table S5)
 
     # IFN-gamma (from Th1)
-    lk21 <- 0.459  ; label("Log Th1-driven IFN-gamma production rate (log 1/week/Th1)")               # mu.csv row 43
-    lk22 <- 2.62   ; label("Log constitutive IFN-gamma production rate (log fold-change/week)")       # mu.csv row 44
-    ld15 <- 2.681  ; label("Log IFN-gamma elimination rate (log 1/week; elim-rate parameter)")        # mu.csv row 45 (Table S5)
+    lk21 <- 0.459  ; label("Log Th1-driven IFN-gamma production rate; log 1/week/Th1 (1/week)")               # mu.csv row 43
+    lk22 <- 2.62   ; label("Log constitutive IFN-gamma production rate; log fold-change/week (1/week)")       # mu.csv row 44
+    ld15 <- 2.681  ; label("Log IFN-gamma elimination rate; elim-rate parameter (1/week)")        # mu.csv row 45 (Table S5)
 
     # TSLP (from keratinocytes; driven by infiltrated pathogens)
-    lk23 <- 4      ; label("Log pathogen-driven TSLP production rate (log 1/week/pathogen)")          # mu.csv row 46
-    lk24 <- 4.43   ; label("Log constitutive TSLP production rate (log fold-change/week)")            # mu.csv row 47
-    ld16 <- 3.332  ; label("Log TSLP elimination rate (log 1/week; elim-rate parameter)")             # mu.csv row 48 (Table S5)
+    lk23 <- 4      ; label("Log pathogen-driven TSLP production rate; log 1/week/pathogen (1/week)")          # mu.csv row 46
+    lk24 <- 4.43   ; label("Log constitutive TSLP production rate; log fold-change/week (1/week)")            # mu.csv row 47
+    ld16 <- 3.332  ; label("Log TSLP elimination rate; elim-rate parameter (1/week)")             # mu.csv row 48 (Table S5)
 
     # OX40L (driven by effective TSLP)
-    lk25 <- 0.421  ; label("Log TSLP-driven OX40L production rate (log 1/week/TSLP)")                 # mu.csv row 49
-    lk26 <- 1.68   ; label("Log constitutive OX40L production rate (log fold-change/week)")           # mu.csv row 50
-    ld17 <- 0.4824 ; label("Log OX40L elimination rate (log 1/week; elim-rate parameter)")            # mu.csv row 51 (Table S5)
+    lk25 <- 0.421  ; label("Log TSLP-driven OX40L production rate; log 1/week/TSLP (1/week)")                 # mu.csv row 49
+    lk26 <- 1.68   ; label("Log constitutive OX40L production rate; log fold-change/week (1/week)")           # mu.csv row 50
+    ld17 <- 0.4824 ; label("Log OX40L elimination rate; elim-rate parameter (1/week)")            # mu.csv row 51 (Table S5)
 
     # ============================================================
     # Inter-patient variability (log-normal). One eta per parameter;
@@ -296,16 +296,16 @@ Miyano_2022_atopicDermatitis_qsp <- function() {
     # a specific drug arm. All are dimensionless.
     # Source: AD_QSP_model.py simulate_one() drug_effect vector L201-237.
     # ============================================================
-    r_placebo <- fixed(0)   ; label("Placebo / trial-participation flag (0=steady-state simulation; 1=any trial arm activates k3)")   # AD_QSP_model.py L91 (k3 = min(x[2], de[0]))
-    r_il4     <- fixed(0)   ; label("IL-4 inhibition fraction by drug (0=no inhibition; 0.99=full antibody inhibition)")             # paper Sec 2.3, r_inhibit
-    r_il13    <- fixed(0)   ; label("IL-13 inhibition fraction by drug (0=no inhibition; 0.99=full antibody inhibition)")            # paper Sec 2.3, r_inhibit
-    r_il17    <- fixed(0)   ; label("IL-17A inhibition fraction by drug (0=no inhibition; 0.99=full antibody inhibition)")           # paper Sec 2.3, r_inhibit
-    r_il22    <- fixed(0)   ; label("IL-22 inhibition fraction by drug (0=no inhibition; 0.99=full antibody inhibition)")            # paper Sec 2.3, r_inhibit
-    r_il31    <- fixed(0)   ; label("IL-31 inhibition fraction by drug (0=no inhibition; 0.99=full antibody inhibition)")            # paper Sec 2.3, r_inhibit
-    r_tslp    <- fixed(0)   ; label("TSLP inhibition fraction by drug (0=no inhibition; 0.99=full antibody inhibition)")             # paper Sec 2.3, r_inhibit
-    r_ox40l   <- fixed(0)   ; label("OX40L inhibition fraction by drug (0=no inhibition; 0.99=full antibody inhibition)")            # paper Sec 2.3, r_inhibit
-    c_rifng   <- fixed(0)   ; label("Additive rIFNg concentration in skin (0=no rIFNg; 210=rIFNg 50 ug/m^2 qd SC arm)")               # paper Sec 2.3 Eq, c_rIFNg
-    e_a2      <- fixed(1)   ; label("Tralokinumab effective-inhibition factor multiplier (1.0 for lebrikizumab/dupilumab; 0.4396 for tralokinumab)")   # paper Sec 4.2 (e_a2 = 0.44); AD_QSP_model.py L140
+    r_placebo <- fixed(0)   ; label("Placebo / trial-participation flag; 0=steady-state simulation; 1=any trial arm activates k3 (unitless)")   # AD_QSP_model.py L91 (k3 = min(x[2], de[0]))
+    r_il4     <- fixed(0)   ; label("IL-4 inhibition fraction by drug; 0=no inhibition; 0.99=full antibody inhibition (fraction)")             # paper Sec 2.3, r_inhibit
+    r_il13    <- fixed(0)   ; label("IL-13 inhibition fraction by drug; 0=no inhibition; 0.99=full antibody inhibition (fraction)")            # paper Sec 2.3, r_inhibit
+    r_il17    <- fixed(0)   ; label("IL-17A inhibition fraction by drug; 0=no inhibition; 0.99=full antibody inhibition (fraction)")           # paper Sec 2.3, r_inhibit
+    r_il22    <- fixed(0)   ; label("IL-22 inhibition fraction by drug; 0=no inhibition; 0.99=full antibody inhibition (fraction)")            # paper Sec 2.3, r_inhibit
+    r_il31    <- fixed(0)   ; label("IL-31 inhibition fraction by drug; 0=no inhibition; 0.99=full antibody inhibition (fraction)")            # paper Sec 2.3, r_inhibit
+    r_tslp    <- fixed(0)   ; label("TSLP inhibition fraction by drug; 0=no inhibition; 0.99=full antibody inhibition (fraction)")             # paper Sec 2.3, r_inhibit
+    r_ox40l   <- fixed(0)   ; label("OX40L inhibition fraction by drug; 0=no inhibition; 0.99=full antibody inhibition (fraction)")            # paper Sec 2.3, r_inhibit
+    c_rifng   <- fixed(0)   ; label("Additive rIFNg concentration in skin; 0=no rIFNg; 210=rIFNg 50 ug/m^2 qd SC arm (unitless)")               # paper Sec 2.3 Eq, c_rIFNg
+    e_a2      <- fixed(1)   ; label("Tralokinumab effective-inhibition factor multiplier; 1.0 for lebrikizumab/dupilumab; 0.4396 for tralokinumab (unitless)")   # paper Sec 4.2 (e_a2 = 0.44); AD_QSP_model.py L140
   })
 
   model({

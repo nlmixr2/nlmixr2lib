@@ -77,7 +77,7 @@ Ashraf_2024_codeine <- function() {
         "CYP2D6 activity score (AS): the CPIC consensus sum of per-allele",
         "activity values for the subject's diplotype."
       ),
-      units = "(activity score, 0-4)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -94,7 +94,8 @@ Ashraf_2024_codeine <- function() {
         "fraction; it is NOT dichotomised into the PM / IM / NM / UM",
         "phenotype classes (the paper reports that the activity-score",
         "parameterisation reduced unexplained variability in the metabolic",
-        "ratio from 45% to 33% relative to the phenotype-class model)."
+        "ratio from 45% to 33% relative to the phenotype-class model).",
+        "Units: activity score, 0-4."
       ),
       source_name = "AS (paper Section 3.2 and Table 1 footnote a)"
     )
@@ -286,7 +287,7 @@ Ashraf_2024_codeine <- function() {
     # with AS_ref = 2.
     # ============================================================
     e_cyp2d6_fm_morphine <- 1.00
-    label("Exponential CYP2D6 activity-score effect on the codeine-to-morphine fraction (per activity-score unit)")
+    label("Exponential CYP2D6 activity-score effect on the codeine-to-morphine fraction; per activity-score unit (unitless)")
     # Table 2: GEN_eff = 1.00 (95% CI 0.96-1.05). Natural (untransformed)
     # scale: the confidence interval is symmetric about 1.
 

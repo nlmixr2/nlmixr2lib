@@ -329,7 +329,7 @@ Dvorackova_2026_valganciclovir <- function() {
     # Results, "For F, a logit transformation was applied and a normal
     # distribution for IIV was incorporated in the logit domain."
     logitfdepot <- 0.304
-    label("Logit of oral valganciclovir bioavailability F (unitless; F = 0.575)")
+    label("Logit of oral valganciclovir bioavailability F; F = 0.575 (unitless)")
     # Table 3 theta_F = 0.304 (RSE 48%), bootstrap 0.334 (-0.438 to 1.111).
     # Table 3 footnote a: 'Derived from F = e^theta_F / (1 + e^theta_F)',
     # and the F row prints 0.575 (derived); expit(0.304) = 0.5754, which

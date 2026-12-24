@@ -59,7 +59,7 @@ Cai_2022_polymyxinB <- function() {
   ini({
     # Structural parameters -- Cai 2022 Table 3 (final model) and Results
     # Eq. 5-6. The typical clearance is the value at CrCL = 78.49 mL/min.
-    lcl <- log(1.72) ; label("Clearance CL (L/h) at CRCL = 78.49 mL/min") # Table 3: theta CL = 1.72 L/h (RSE 8%; bootstrap median 1.72, 95% CI 1.44-1.99); Eq. 5
+    lcl <- log(1.72) ; label("Clearance CL at CRCL = 78.49 mL/min (L/h)") # Table 3: theta CL = 1.72 L/h (RSE 8%; bootstrap median 1.72, 95% CI 1.44-1.99); Eq. 5
     lvc <- log(14.4) ; label("Volume of distribution V (L)")              # Table 3: theta V = 14.4 L (RSE 11%; bootstrap median 14.3, 95% CI 11.4-17.4); Eq. 6
 
     # Covariate effect on CL -- Cai 2022 Eq. 5, CL = 1.72 * (CrCL / 78.49)^0.681

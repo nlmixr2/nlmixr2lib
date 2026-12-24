@@ -88,7 +88,7 @@ Steffens_2025_amikacin <- function() {
     lvc <- log(23.18); label("Central volume of distribution (L)")           # Steffens 2025 Table 2: Vd = 23.18 L (RSE 23.73%)
 
     # Covariate effect: exponential (log-linear), uncentered, on CL.
-    e_crcl_cl <- 0.004; label("Exponential CRCL effect on CL (per mL/min)")  # Steffens 2025 Table 2: beta CrCl on Cl = 0.004 (RSE 57.15%)
+    e_crcl_cl <- 0.004; label("Exponential CRCL effect on CL (1/(mL/min))")  # Steffens 2025 Table 2: beta CrCl on Cl = 0.004 (RSE 57.15%)
 
     # Inter-individual variability. Table 2 prints omega as the log-scale SD
     # with the lognormal %CV in parentheses; ini() takes the VARIANCE, so each

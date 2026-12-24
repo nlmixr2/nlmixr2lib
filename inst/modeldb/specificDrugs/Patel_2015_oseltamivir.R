@@ -179,10 +179,10 @@ Patel_2015_oseltamivir <- function() {
     # ----------------------------------------------------------------------
     # Oseltamivir (parent) disposition (Patel 2015 Table 2).
     # ----------------------------------------------------------------------
-    lcl_met <- log(9.63); label("Systemic clearance of oseltamivir to carboxylate in plasma, CL_pm (L/h per 70 kg)")  # Patel 2015 Table 2: CL_pm = 9.63 l/h/(70 kg)
-    lvc     <- log(16.7); label("Central volume of distribution of oseltamivir, Vc_OP (L per 70 kg)")                 # Patel 2015 Table 2: Vc_OP = 16.7 l/(70 kg)
-    lq      <- log(6.80); label("Intercompartmental clearance of oseltamivir, CL_D (L/h per 70 kg)")                  # Patel 2015 Table 2: CL_D = 6.80 l/h/(70 kg)
-    lvp     <- log(307);  label("Peripheral volume of distribution of oseltamivir, Vp_OP (L per 70 kg)")              # Patel 2015 Table 2: Vp_OP = 307 l/(70 kg)
+    lcl_met <- log(9.63); label("Systemic clearance of oseltamivir to carboxylate in plasma, CL_pm; for a 70 kg reference (L/h)")  # Patel 2015 Table 2: CL_pm = 9.63 l/h/(70 kg)
+    lvc     <- log(16.7); label("Central volume of distribution of oseltamivir, Vc_OP; for a 70 kg reference (L)")                 # Patel 2015 Table 2: Vc_OP = 16.7 l/(70 kg)
+    lq      <- log(6.80); label("Intercompartmental clearance of oseltamivir, CL_D; for a 70 kg reference (L/h)")                  # Patel 2015 Table 2: CL_D = 6.80 l/h/(70 kg)
+    lvp     <- log(307);  label("Peripheral volume of distribution of oseltamivir, Vp_OP; for a 70 kg reference (L)")              # Patel 2015 Table 2: Vp_OP = 307 l/(70 kg)
 
     # ----------------------------------------------------------------------
     # Oseltamivir carboxylate (metabolite) disposition (Patel 2015 Table 2).
@@ -193,11 +193,11 @@ Patel_2015_oseltamivir <- function() {
     # {32.8 l (70 kg)-1; Rayner et al. [18]} to avoid issues with parameter
     # identification."
     # ----------------------------------------------------------------------
-    lvc_oselcarb <- fixed(log(32.8)); label("Central volume of distribution of oseltamivir carboxylate, Vc_OC (L per 70 kg; from Rayner et al.)")  # Patel 2015 Table 2: Vc_OC = 32.8 l/(70 kg) FIX
-    lcl_ccpd_oselcarb  <- log(0.319); label("Clearance of oseltamivir carboxylate by a CCPD exchange, CL_OCCCPD (L/h per 70 kg)")   # Patel 2015 Table 2: CL_OCCCPD = 0.319 l/h/(70 kg)
-    lcl_capd_oselcarb  <- log(0.170); label("Clearance of oseltamivir carboxylate by a CAPD exchange, CL_OCCAPD (L/h per 70 kg)")   # Patel 2015 Table 2: CL_OCCAPD = 0.170 l/h/(70 kg)
-    lcl_renal_oselcarb <- log(0.736); label("Renal clearance of oseltamivir carboxylate in urine producers, CL_OCURINE (L/h per 70 kg)")  # Patel 2015 Table 2: CL_OCURINE = 0.736 l/h/(70 kg)
-    lcl_other_oselcarb <- log(0.319); label("Clearance of oseltamivir carboxylate by other unidentified routes, CL_OCOTH (L/h per 70 kg)")  # Patel 2015 Table 2: CL_OCOTH = 0.319 l/h/(70 kg)
+    lvc_oselcarb <- fixed(log(32.8)); label("Central volume of distribution of oseltamivir carboxylate, Vc_OC; for a 70 kg reference; from Rayner et al (L)")  # Patel 2015 Table 2: Vc_OC = 32.8 l/(70 kg) FIX
+    lcl_ccpd_oselcarb  <- log(0.319); label("Clearance of oseltamivir carboxylate by a CCPD exchange, CL_OCCCPD; for a 70 kg reference (L/h)")   # Patel 2015 Table 2: CL_OCCCPD = 0.319 l/h/(70 kg)
+    lcl_capd_oselcarb  <- log(0.170); label("Clearance of oseltamivir carboxylate by a CAPD exchange, CL_OCCAPD; for a 70 kg reference (L/h)")   # Patel 2015 Table 2: CL_OCCAPD = 0.170 l/h/(70 kg)
+    lcl_renal_oselcarb <- log(0.736); label("Renal clearance of oseltamivir carboxylate in urine producers, CL_OCURINE; for a 70 kg reference (L/h)")  # Patel 2015 Table 2: CL_OCURINE = 0.736 l/h/(70 kg)
+    lcl_other_oselcarb <- log(0.319); label("Clearance of oseltamivir carboxylate by other unidentified routes, CL_OCOTH; for a 70 kg reference (L/h)")  # Patel 2015 Table 2: CL_OCOTH = 0.319 l/h/(70 kg)
 
     # ----------------------------------------------------------------------
     # Allometric exponents. Patel 2015 standardizes every clearance and volume
@@ -208,8 +208,8 @@ Patel_2015_oseltamivir <- function() {
     # this drug. Carried as fixed() because they are structural assumptions,
     # not estimates from this paper.
     # ----------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on all clearances (unitless; not printed in the source)")
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on all volumes (unitless; not printed in the source)")
+    e_wt_cl <- fixed(0.75); label("Allometric exponent on all clearances; not printed in the source (unitless)")
+    e_wt_vc <- fixed(1.0);  label("Allometric exponent on all volumes; not printed in the source (unitless)")
 
     # ----------------------------------------------------------------------
     # Between-subject variability. Patel 2015 Table 2 reports BSV as CV%;

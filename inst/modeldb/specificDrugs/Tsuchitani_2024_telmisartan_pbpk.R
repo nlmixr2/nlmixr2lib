@@ -167,6 +167,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
   # the 10 mg i.v. arm against AUCinf = 393 nM*h, which requires a dose
   # of 19.45 umol, i.e. 10 mg / 514.1 g/mol.
   units <- list(time = "h", dosing = "umol", concentration = "umol/L")
+  dosing <- c("central", "duodenum_lumen")
 
   # No covariates. Every physiological volume, flow and partition
   # coefficient in Tables S3-S7 is a fixed constant for a single typical
@@ -531,7 +532,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     vmax_ratio_ugt <- 0.0100
     label("Intestinal-to-hepatic expression ratio of UGT1A3 (unitless)")                                   # Table 1 VmaxtoliverUGT, median 0.0100
     f_bile <- 0.0100
-    label("Fraction of hepatocyte elimination that is biliary P-gp secretion rather than UGT1A3 metabolism")  # Table 1 f_bile, median 0.0100
+    label("Fraction of hepatocyte elimination that is biliary P-gp secretion rather than UGT1A3 metabolism (fraction)")  # Table 1 f_bile, median 0.0100
     lkoff <- log(1.87)
     label("Dissociation rate constant of telmisartan from the AT1 receptor (1/h)")                         # Table 1 k_off, median 1.87
 

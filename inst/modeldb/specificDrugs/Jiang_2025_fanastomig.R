@@ -57,14 +57,13 @@ Jiang_2025_fanastomig <- function() {
 
     # Time-dependent clearance, Jiang 2025 Equation 1 and Data S1:
     #   CL(t) = CL0 * exp(Imax * t^Hill / (t^Hill + T50^Hill))
-    # Imax is negative; Data S1 'stparm(Imax = tvImax * exp(nImax))' puts a
-    # log-normal eta on a negative typical value, so the individual value
-    # keeps the typical sign. Stored as log|Imax| with the sign applied in
-    # model(), which is the same parameterisation exactly. Maximum reduction
-    # 1 - exp(-0.954) = 61.5 %, as stated in the Results.
-    lcl_time_max <- log(0.954); label("log|Imax|; magnitude of the log-CL change at t >> T50 (unitless)") # Table 1: Imax = -0.954
+    # Imax is negative; Data S1 'stparm(Imax = tvImax * exp(nImax))' estimates
+    # the signed typical value with an exponential eta, so the individual
+    # value keeps the typical sign. Maximum reduction 1 - exp(-0.954) =
+    # 61.5 %, as stated in the Results.
+    cl_time_max <- -0.954; label("Imax; change in log-CL at t >> T50 (unitless)") # Table 1: Imax = -0.954
     lcl_t50 <- log(180); label("Time at half of the maximal change in CL (h)") # Table 1: T50 = 180 h
-    lcl_time_hill <- log(8.49); label("Hill coefficient of the time-on-CL function (unitless)") # Table 1: Hill = 8.49
+    cl_time_hill <- 8.49; label("Hill coefficient of the time-on-CL function (unitless)") # Table 1: Hill = 8.49
 
     # Albumin power effect on the central volume (see covariateData$ALB).
     e_alb_vc <- -0.924; label("Power exponent of ALB/36 on Vc (unitless)") # Table 1: Effect of ALB = -0.924; Data S1 applies it to V (central)
@@ -76,7 +75,7 @@ Jiang_2025_fanastomig <- function() {
     # IIV: diagonal, exponential (Table 1 variances; Data S1 ranef diag).
     etalvc ~ 0.035 # Table 1: omega2 Vc = 0.035
     etalcl ~ 0.068 # Table 1: omega2 Cl = 0.068
-    etalcl_time_max ~ 0.416 # Table 1: omega2 Imax = 0.416
+    etacl_time_max ~ 0.416 # Table 1: omega2 Imax = 0.416
     etalcl_t50 ~ 0.394 # Table 1: omega2 T50 = 0.394
 
     # Residual error: proportional, reported as an SD (Data S1 CEps = 0.378).
@@ -89,9 +88,8 @@ Jiang_2025_fanastomig <- function() {
     q <- exp(lq)
 
     # Time-dependent CL; t is time since the first dose (h).
-    cl_time_max_i <- -exp(lcl_time_max + etalcl_time_max)
+    cl_time_max_i <- cl_time_max * exp(etacl_time_max)
     cl_t50 <- exp(lcl_t50 + etalcl_t50)
-    cl_time_hill <- exp(lcl_time_hill)
     cl0 <- exp(lcl + etalcl)
     cl <- cl0 * exp(cl_time_max_i * t^cl_time_hill / (t^cl_time_hill + cl_t50^cl_time_hill))
 

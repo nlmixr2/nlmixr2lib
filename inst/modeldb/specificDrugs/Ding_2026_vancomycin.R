@@ -351,7 +351,9 @@ Ding_2026_vancomycin <- function() {
     # variances.
     #
     # Implemented by the occasion-indicator expansion rather than rxode2's
-    # `~ var | OCC` syntax, which parses but cannot be simulated from an rxUi.
+    # `~ var | OCC` syntax, so the draws are per subject and occasion whatever
+    # the nesting shape of the data (the syntax shares one draw per occasion
+    # when no subject has two or more occasions).
     # This is also the more faithful translation of a NONMEM $PK IOV block.
     # Occasions after the first repeat the same variance, the analogue of
     # NONMEM's $OMEGA BLOCK(1) SAME, and are therefore fixed().
@@ -380,20 +382,20 @@ Ding_2026_vancomycin <- function() {
     # bioanalytical assay and are selected per observation in model() by
     # ASSAY_CMIA.
     # ------------------------------------------------------------------------
-    propSdCmia <- 0.198; label("Proportional residual error, CMIA assay (fraction)")
+    propSd_Cc_cmia <- 0.198; label("Proportional residual error, CMIA assay (fraction)")
     # Table 3 row "RUV_PROP1" Original = 0.198 (bootstrap 0.149-0.235, RSE
     # 11.5%); control stream $THETA "(0,0.198) ;RUV_PROP1". Results text:
     # "The proportional residual error and additional residual error of CMIA
     # were 19.8% and 0.898 mg/L".
-    addSdCmia  <- 0.898; label("Additive residual error, CMIA assay (mg/L)")
+    addSd_Cc_cmia  <- 0.898; label("Additive residual error, CMIA assay (mg/L)")
     # Table 3 row "RUV_ADD1 (mg/L)" Original = 0.898 (bootstrap 0.306-1.20, RSE
     # 25.0%); control stream $THETA "(0,0.898) ;RUV_ADD1".
-    propSdEmit <- fixed(0); label("Proportional residual error, EMIT assay (fraction)")
+    propSd_Cc_emit <- fixed(0); label("Proportional residual error, EMIT assay (fraction)")
     # Control stream $THETA "0 FIX ;RUV_PROP2". Results text: "The 95% CI lower
     # bound of the proportional residual error for EMIT was close to 0;
     # therefore, it was fixed at 0." Table 3 has no RUV_PROP2 row, consistent
     # with the parameter being fixed rather than estimated.
-    addSdEmit  <- 1.83;  label("Additive residual error, EMIT assay (mg/L)")
+    addSd_Cc_emit  <- 1.83;  label("Additive residual error, EMIT assay (mg/L)")
     # Table 3 row "RUV_ADD2 (mg/L)" Original = 1.83 (bootstrap 0.718-2.46, RSE
     # 24.0%); control stream $THETA "(0,1.83) ;RUV_ADD2". Results text: "The
     # additional residual error of EMIT was 1.83 mg/L".
@@ -475,8 +477,8 @@ Ding_2026_vancomycin <- function() {
     #    used here (ASSAY_CMIA = 1 for CMIA, 0 for EMIT).
     # ----------------------------------------------------------------------
     Cc <- central / vc
-    propSd <- propSdCmia * ASSAY_CMIA + propSdEmit * (1 - ASSAY_CMIA)
-    addSd  <- addSdCmia  * ASSAY_CMIA + addSdEmit  * (1 - ASSAY_CMIA)
+    propSd <- propSd_Cc_cmia * ASSAY_CMIA + propSd_Cc_emit * (1 - ASSAY_CMIA)
+    addSd  <- addSd_Cc_cmia  * ASSAY_CMIA + addSd_Cc_emit  * (1 - ASSAY_CMIA)
     Cc ~ add(addSd) + prop(propSd)
   })
 }

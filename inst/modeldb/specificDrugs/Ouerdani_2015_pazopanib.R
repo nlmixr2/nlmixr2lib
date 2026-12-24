@@ -34,10 +34,10 @@ Ouerdani_2015_pazopanib <- function() {
   covariateData <- list(
     AUC_PAZO = list(
       description = "Per-period mean AUC of pazopanib driving the antiangiogenic and cytotoxic drug-effect rates in the Ouerdani 2015 clinical TGI model.",
-      units = "ug*h/mL (= mg*h/L)",
+      units = "ug*h/mL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying step-wise. Ouerdani 2015 derives mean AUC at each patient's dose level from an Emax fit to pooled mean AUC values reported in five prior pazopanib trials across the 5 mg to 2000 mg daily-dose range (Methods, clinical-data section). The reported population mean was 771.6 ug*h/mL (range 629.4-802.4) corresponding to a mean dose of 727 mg/day (range 473-800) across the 47 RCC patients. Set to 0 in off-treatment periods; the model() block gates both drug-effect rates on AUC_PAZO > 0 so that off-treatment intervals follow the pure-growth dynamics.",
+      notes = "Time-varying step-wise. Ouerdani 2015 derives mean AUC at each patient's dose level from an Emax fit to pooled mean AUC values reported in five prior pazopanib trials across the 5 mg to 2000 mg daily-dose range (Methods, clinical-data section). The reported population mean was 771.6 ug*h/mL (range 629.4-802.4) corresponding to a mean dose of 727 mg/day (range 473-800) across the 47 RCC patients. Set to 0 in off-treatment periods; the model() block gates both drug-effect rates on AUC_PAZO > 0 so that off-treatment intervals follow the pure-growth dynamics. Units: equivalent to mg*h/L.",
       source_name = "AUC"
     ),
     TUM_SLD = list(
@@ -72,13 +72,13 @@ Ouerdani_2015_pazopanib <- function() {
     lk_cap    <- log(0.0392);  label("Carrying-capacity rate constant b (1/day)")                  # Ouerdani 2015 Table 1 clinical b = 0.0392 (RSE 22%); IIV fixed to 0 per Table 1
     lk_aa0    <- log(0.0023);  label("Baseline antiangiogenic effect rate c0 (1/day)")             # Ouerdani 2015 Table 1 clinical c = 0.0023 (RSE 9%)
     lk_cyto0  <- log(0.0032);  label("Baseline cytotoxic effect rate a0 (1/day)")                  # Ouerdani 2015 Table 1 clinical a = 0.0032 (RSE 2%)
-    lk_res    <- log(0.0153);  label("Cytotoxic resistance rate d (1/day; multiplies exp(-d*t))")  # Ouerdani 2015 Table 1 clinical d = 0.0153 (RSE 3%)
-    lK0       <- log(329);     label("Initial carrying capacity K0 (mm; SLD scale)")               # Ouerdani 2015 Table 1 clinical K0 = 329 (RSE 25%); IIV fixed to 0
+    lk_res    <- log(0.0153);  label("Cytotoxic resistance rate d; multiplies exp(-d*t) (1/day)")  # Ouerdani 2015 Table 1 clinical d = 0.0153 (RSE 3%)
+    lK0       <- log(329);     label("Initial carrying capacity K0; SLD scale (mm)")               # Ouerdani 2015 Table 1 clinical K0 = 329 (RSE 25%); IIV fixed to 0
 
     # Drug-exposure covariate effects on the two drug-effect rates (both
     # estimated in the clinical fit, vs only b_c estimated in the mouse fit).
-    e_auc_pazo_k_aa   <- 0.142;   label("Power exponent of AUC_PAZO on antiangiogenic rate c")  # Ouerdani 2015 Table 1 clinical b_c = 0.142 (RSE 7%)
-    e_auc_pazo_k_cyto <- 0.125;   label("Power exponent of AUC_PAZO on cytotoxic rate a")        # Ouerdani 2015 Table 1 clinical b_a = 0.125 (RSE 14%)
+    e_auc_pazo_k_aa   <- 0.142;   label("Power exponent of AUC_PAZO on antiangiogenic rate c (unitless)")  # Ouerdani 2015 Table 1 clinical b_c = 0.142 (RSE 7%)
+    e_auc_pazo_k_cyto <- 0.125;   label("Power exponent of AUC_PAZO on cytotoxic rate a (unitless)")        # Ouerdani 2015 Table 1 clinical b_a = 0.125 (RSE 14%)
 
     # Empirical structural exponent on tumour-driven capacity growth
     # dK/dt = b * P^n - c * K. Fixed at 0.5 for the clinical fit (vs 1 for
@@ -87,7 +87,7 @@ Ouerdani_2015_pazopanib <- function() {
     # this case to the value 0.5. This value allows the model to better
     # predict the tumor regrowth, as well as the second decrease due to
     # the long-term antiangiogenic effect".
-    n <- fixed(0.5); label("Empirical exponent on tumour volume in capacity ODE")                # Ouerdani 2015 Results: clinical fit uses n = 0.5
+    n <- fixed(0.5); label("Empirical exponent on tumour volume in capacity ODE (unitless)")                # Ouerdani 2015 Results: clinical fit uses n = 0.5
 
     # Inter-individual variability (IIV) -- Ouerdani 2015 Table 1 footnote
     # reports IIV as the omega (square root of NONMEM variance) expressed

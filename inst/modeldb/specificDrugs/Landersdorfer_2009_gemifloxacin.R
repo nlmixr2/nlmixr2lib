@@ -33,7 +33,7 @@ Landersdorfer_2009_gemifloxacin <- function() {
       units = "mg/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Set to 0 throughout the gemifloxacin-alone arm (CONMED_PROBENECID = 0) so the apparent-Km term collapses to Km. Set to the instantaneous plasma probenecid concentration during the gemifloxacin + probenecid arm. The Landersdorfer 2009 paper does NOT report a probenecid PK sub-model parameter table -- the Methods describes the structural form (1-compartment + lag + parallel first-order + mixed-order elimination) but the corresponding parameter estimates are not tabulated in any source available when this model was built -- so users simulating the with-probenecid arm must supply CP_PRB_MGL from an external probenecid popPK source (e.g., literature digitisation of Landersdorfer 2009 Fig. 1C, or an unrelated published probenecid popPK model). Reference peak observed: ~30-60 mg/L during the gemifloxacin sampling window (Landersdorfer 2009 Fig. 1C).",
+      notes = "Set to 0 throughout the gemifloxacin-alone arm (CONMED_PROBENECID = 0) so the apparent-Km term collapses to Km. Set to the instantaneous plasma probenecid concentration during the gemifloxacin + probenecid arm. The Landersdorfer 2009 paper does NOT report a probenecid PK sub-model parameter table -- the Methods describes the structural form (1-compartment + lag + parallel first-order + mixed-order elimination) but the corresponding parameter estimates are not tabulated in any source available when this model was built -- so users simulating the with-probenecid arm must supply CP_PRB_MGL from an external probenecid popPK source (e.g., literature digitisation of Landersdorfer 2009 Fig. 1C, or an unrelated published probenecid popPK model). Observed mean profile (Landersdorfer 2009 Fig. 1C): 94 mg/L pre-gemifloxacin, about 118 mg/L at 0.5-1 h, falling to 41 mg/L at 24 h and 26 mg/L at 48 h; the validation vignette tabulates the digitised means and drives the model with them under covsInterpolation = \"linear\".",
       source_name = "[P]"
     )
   )
@@ -109,7 +109,7 @@ Landersdorfer_2009_gemifloxacin <- function() {
     # with the assay floor plus a modest structural-misspecification buffer;
     # see the "Assumptions and deviations" section of the validation
     # vignette for the unit-interpretation rationale.
-    propSd <- 0.10; label("Proportional residual error (fraction; placeholder, see vignette Errata)")  # Not reported; see vignette Errata
+    propSd <- 0.10; label("Proportional residual error; placeholder, see vignette Errata (fraction)")  # Not reported; see vignette Errata
   })
   model({
     # Filtration clearance fixed to fu * GFR ~ 2 L/h (Landersdorfer 2009 Methods,

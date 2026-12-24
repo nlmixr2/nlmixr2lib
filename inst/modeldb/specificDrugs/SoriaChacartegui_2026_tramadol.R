@@ -146,7 +146,7 @@ SoriaChacartegui_2026_tramadol <- function() {
     # Vc/F is the typical value at the 70.0 kg centring weight.
     # -----------------------------------------------------------------------
     lcl <- log(51.1); label("Apparent clearance CL/F (L/h)")                                # Table 2: CL = 51.1 L/h (RSE 6.5%; bootstrap 51.3, 95% CI 44.8-58.3)
-    lvc <- log(126); label("Apparent central volume Vc/F (L) at WT = 70 kg")                # Table 2: Vc = 126 L (RSE 14.3%; bootstrap 127, 95% CI 84.0-173)
+    lvc <- log(126); label("Apparent central volume Vc/F at WT = 70 kg (L)")                # Table 2: Vc = 126 L (RSE 14.3%; bootstrap 127, 95% CI 84.0-173)
     lq <- log(175); label("Apparent intercompartmental clearance Q/F (L/h)")                # Table 2: Q = 175 L/h (RSE 14.3%; bootstrap 171, 95% CI 133-232)
     lvp <- log(171); label("Apparent peripheral volume Vp/F (L)")                           # Table 2: Vp = 171 L (RSE 8.2%; bootstrap 169, 95% CI 141-204)
 
@@ -156,7 +156,7 @@ SoriaChacartegui_2026_tramadol <- function() {
     # -----------------------------------------------------------------------
     lka <- log(3.09); label("First-order absorption rate constant, depot to central (1/h)") # Table 2: Ka = 3.09 1/h (RSE 20%; bootstrap 3.15, 95% CI 2.07-5.01)
     lmtt <- log(0.24); label("Mean transit time of the absorption chain (h)")               # Table 2: MTT = 0.24 h (RSE 5.4%; bootstrap 0.24, 95% CI 0.21-0.27)
-    lntr <- log(17.6); label("Number of transit compartments, estimated on a continuous scale (dimensionless)")  # Table 2: NCMT = 17.6 (RSE 18.7%; bootstrap 17.5, 95% CI 11.3-90.1)
+    lntr <- log(17.6); label("Number of transit compartments, estimated on a continuous scale (unitless)")  # Table 2: NCMT = 17.6 (RSE 18.7%; bootstrap 17.5, 95% CI 11.3-90.1)
 
     # -----------------------------------------------------------------------
     # Covariate effects. Both are PsN SCM 'linear' functions, so each is a

@@ -156,7 +156,7 @@ build_events <- function(row) {
   )
   obs_rows <- tibble(
     id = row$id, time = obs_times,
-    evid = 0L, amt = 0.0, cmt = "Cc",
+    evid = 0L, amt = 0.0, cmt = "central", dvid = 1L,  # dvid 1 = Cc
     HCT = hct_traj,
     WT = row$WT, cohort = row$cohort
   )
@@ -238,7 +238,8 @@ typical_events <- tibble(
   time = c(0, seq(0.25, 12, by = 0.25)),
   evid = c(1L, rep(0L, length(seq(0.25, 12, by = 0.25)))),
   amt  = c(2.0, rep(0.0, length(seq(0.25, 12, by = 0.25)))),
-  cmt  = c("depot", rep("Cc", length(seq(0.25, 12, by = 0.25)))),
+  cmt  = c("depot", rep("central", length(seq(0.25, 12, by = 0.25)))),
+  dvid = c(NA_integer_, rep(1L, length(seq(0.25, 12, by = 0.25)))),
   HCT  = 0.30
 )
 

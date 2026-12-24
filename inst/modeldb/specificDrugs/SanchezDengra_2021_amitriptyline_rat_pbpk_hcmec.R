@@ -30,6 +30,7 @@ SanchezDengra_2021_amitriptyline_rat_pbpk_hcmec <- function() {
   vignette <- "SanchezDengra_2021_neuro_pbpk_rat"
 
   units <- list(time = "s", dosing = "ng", concentration = "ng/mL")
+  dosing <- c("depot", "central")
 
   covariateData <- list()
 
@@ -76,8 +77,8 @@ SanchezDengra_2021_amitriptyline_rat_pbpk_hcmec <- function() {
     sc3 <- 0.01; label("Scaling factor SC3 on the in vitro unbound fraction in brain (unitless)") # Table 3 Amitriptyline row, hCMEC cell line, SC3 = 0.01 (printed to two decimals; the rounding shifts total brain, not unbound brain, see vignette)
 
     # ---- hCMEC/D3 in vitro inputs, held fixed in the fit (Table 2) ----
-    papp_ab <- fixed(124.24); label("In vitro apparent permeability apical-to-basolateral, Papp A-B (x 1e-6 cm/s)") # Table 2 Amitriptyline row, hCMEC cell line: Papp A-B = 124.24 x 10^-6 cm/s (footnote b, previously published in ref 12)
-    papp_ba <- fixed(66.21); label("In vitro apparent permeability basolateral-to-apical, Papp B-A (x 1e-6 cm/s)") # Table 2 Amitriptyline row, hCMEC cell line: Papp B-A = 66.21 x 10^-6 cm/s (footnote b, previously published in ref 12)
+    papp_ab <- fixed(124.24); label("In vitro apparent permeability apical-to-basolateral, Papp A-B (1e-6 cm/s)") # Table 2 Amitriptyline row, hCMEC cell line: Papp A-B = 124.24 x 10^-6 cm/s (footnote b, previously published in ref 12)
+    papp_ba <- fixed(66.21); label("In vitro apparent permeability basolateral-to-apical, Papp B-A (1e-6 cm/s)") # Table 2 Amitriptyline row, hCMEC cell line: Papp B-A = 66.21 x 10^-6 cm/s (footnote b, previously published in ref 12)
     fu_brain <- fixed(0.252); label("In vitro unbound fraction in brain, fu,brain (unitless)") # Table 2 Amitriptyline row, hCMEC cell line: fu,brain = 0.252 (footnote b, previously published in ref 12)
     fu <- fixed(0.090); label("Unbound fraction in plasma, fu,plasma (unitless)") # Table 1 fu,plasma 0.090 (footnote a, ref 23)
 

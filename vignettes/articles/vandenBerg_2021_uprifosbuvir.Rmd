@@ -166,35 +166,36 @@ mg_to_nmol <- function(mg) mg / MW_UPRI * 1e6
 # Event-table conventions for this multi-output model
 
 Because the model has three algebraic output variables (`Cc`, `Cc_m5`,
-`Cc_m6`) each carrying its own residual-error component, rxode2 auto-injects
-DVID slots for them *after* the 21 ODE-state slots. The stable mapping is:
+`Cc_m6`) each carrying its own residual-error component, rxode2 gives each an
+endpoint slot *after* the 21 ODE-state slots. The mapping is:
 
-| DV | Compartment slot | Observable |
-|:--:|:----------------:|:-----------|
-| 1 | 22 | `Cc` (uprifosbuvir) |
-| 2 | 23 | `Cc_m5` (M5) |
-| 3 | 24 | `Cc_m6` (M6) |
+| DVID | Observation `cmt` (ODE state) | Output `CMT` slot | Observable |
+|:--:|:--:|:----------------:|:-----------|
+| 1 | `central` | 22 | `Cc` (uprifosbuvir) |
+| 2 | `central_m5` | 23 | `Cc_m5` (M5) |
+| 3 | `central_m6` | 24 | `Cc_m6` (M6) |
 
-For every observation timepoint we emit three rows (one per DV) with numeric
-`cmt = 22/23/24`; dose rows use `cmt = 1L` (the `depot` state; the model's
-fast/slow bioavailability logic splits the mass across `depot` and `depot2`
-internally via `f(depot) <- f1` and `f(depot2) <- f2`). IV administration is
-modelled by setting `ROUTE_IV = 1` (which sets `f1 = f2 = 0`) and placing the
-dose in the `central` slot (`cmt = 6L`).
+For every observation timepoint we emit three rows (one per DVID), each on the
+ODE state its observable is computed from; dose rows use `cmt = "depot"` (the
+model's fast/slow bioavailability logic splits the mass across `depot` and
+`depot2` internally via `f(depot) <- f1` and `f(depot2) <- f2`). IV
+administration is modelled by setting `ROUTE_IV = 1` (which sets
+`f1 = f2 = 0`) and placing the dose in `central`.
 
 ```{r make-events}
 make_events <- function(id, dose_mg, dose_times, obs_times,
                         FORM_CAPSULE = 0, ROUTE_IV = 0,
                         CONMED_ITRACONAZOLE = 0, HCV_POS = 0) {
-  dose_slot <- ifelse(ROUTE_IV == 1, 6L, 1L)  # central for IV, depot for oral
+  dose_slot <- ifelse(ROUTE_IV == 1, "central", "depot")
   amt_nmol  <- mg_to_nmol(dose_mg)
   dose_df <- data.frame(
     id = id, time = dose_times,
-    amt = amt_nmol, evid = 1L, cmt = dose_slot
+    amt = amt_nmol, evid = 1L, cmt = dose_slot, dvid = NA_integer_
   )
   obs_df <- expand.grid(
-    id = id, time = obs_times, cmt = c(22L, 23L, 24L)
+    id = id, time = obs_times, dvid = 1:3
   )
+  obs_df$cmt  <- c("central", "central_m5", "central_m6")[obs_df$dvid]
   obs_df$amt  <- NA_real_
   obs_df$evid <- 0L
   ev <- rbind(dose_df, obs_df)
@@ -226,7 +227,7 @@ sim_dose <- function(dose_mg, itra = 0) {
     obs_times = obs_t, FORM_CAPSULE = 0,
     ROUTE_IV = 0, CONMED_ITRACONAZOLE = itra, HCV_POS = 0
   )
-  sim <- rxode2::rxSolve(mod_typical, events = ev, keep = c("cmt", "DOSE"))
+  sim <- rxode2::rxSolve(mod_typical, events = ev, keep = c("dvid", "DOSE"))
   sim$label <- if (itra == 1) {
     sprintf("%d mg + itraconazole", dose_mg)
   } else {
@@ -241,7 +242,7 @@ sim_fig2 <- dplyr::bind_rows(
 )
 
 sim_fig2_long <- sim_fig2 |>
-  dplyr::filter(cmt == 22L) |>          # any DV slot -- Cc/Cc_m5/Cc_m6/uxp are the same across rows
+  dplyr::filter(dvid == 1L) |>          # any DVID -- Cc/Cc_m5/Cc_m6/uxp are the same across rows
   dplyr::select(time, label,
                 Uprifosbuvir = Cc, M5 = Cc_m5, M6 = Cc_m6, UXP = uxp) |>
   tidyr::pivot_longer(cols = -c(time, label),
@@ -281,10 +282,10 @@ ev_md <- make_events(
   FORM_CAPSULE = 0, ROUTE_IV = 0,
   CONMED_ITRACONAZOLE = 0, HCV_POS = 1
 )
-sim_md <- rxode2::rxSolve(mod_typical, events = ev_md, keep = c("cmt", "DOSE"))
+sim_md <- rxode2::rxSolve(mod_typical, events = ev_md, keep = c("dvid", "DOSE"))
 
 sim_md_long <- sim_md |>
-  dplyr::filter(cmt == 22L) |>
+  dplyr::filter(dvid == 1L) |>
   dplyr::select(time,
                 Uprifosbuvir = Cc, M5 = Cc_m5, M6 = Cc_m6) |>
   tidyr::pivot_longer(cols = -time, names_to = "analyte", values_to = "conc")
@@ -320,13 +321,13 @@ sim_form <- function(is_capsule) {
     FORM_CAPSULE = as.integer(is_capsule),
     ROUTE_IV = 0, CONMED_ITRACONAZOLE = 0, HCV_POS = 0
   )
-  sim <- rxode2::rxSolve(mod_typical, events = ev, keep = c("cmt", "DOSE"))
+  sim <- rxode2::rxSolve(mod_typical, events = ev, keep = c("dvid", "DOSE"))
   sim$formulation <- ifelse(is_capsule, "Capsule", "Tablet")
   sim
 }
 
 sim_form_all <- dplyr::bind_rows(sim_form(FALSE), sim_form(TRUE)) |>
-  dplyr::filter(cmt == 22L) |>
+  dplyr::filter(dvid == 1L) |>
   dplyr::select(time, formulation,
                 Uprifosbuvir = Cc, M5 = Cc_m5, M6 = Cc_m6) |>
   tidyr::pivot_longer(cols = -c(time, formulation),
@@ -361,7 +362,7 @@ sim_fig5 <- dplyr::bind_rows(
   sim_dose(300) |> dplyr::mutate(dose = "300 mg"),
   sim_dose(450) |> dplyr::mutate(dose = "450 mg")
 ) |>
-  dplyr::filter(cmt == 22L) |>
+  dplyr::filter(dvid == 1L) |>
   dplyr::mutate(epsilon = eff - 1,
                 dose = factor(dose, levels = c("50 mg", "150 mg", "300 mg", "450 mg")))
 
@@ -418,8 +419,8 @@ Figure 5 of the paper.
   `model()` (matching the NONMEM `IF(CON4.GT.0)` and `IF(CON8.GT.0)`
   gates), so both rates evaluate to zero when the corresponding pool
   amount is zero.
-- **Multi-output DVID mapping requires numeric compartment slots.** See the
-  event-table section above. This is a consequence of having three
+- **Multi-output observation rows carry a DVID.** See the event-table
+  section above. This is a consequence of having three
   algebraic observables (`Cc`, `Cc_m5`, `Cc_m6`) each with residual error
   in the model. Downstream nlmixr2est estimation workflows would set the
   DVID / CMT columns on real observation records the same way (DVID 1 =

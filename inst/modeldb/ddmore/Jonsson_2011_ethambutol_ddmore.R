@@ -13,6 +13,7 @@ Jonsson_2011_ethambutol_ddmore <- function() {
   )
   vignette <- "Jonsson_2011_ethambutol_ddmore"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- "transit1"
   ddmore_id <- "DDMODEL00000220"
   replicate_of <- "inst/modeldb/specificDrugs/Jonsson_2011_ethambutol.R"
 
@@ -79,7 +80,7 @@ Jonsson_2011_ethambutol_ddmore <- function() {
     lmtt   <- log(0.789) ; label("Mean transit time through the absorption transit compartment, MTT (h)") # THETA(8) FINAL = 7.89E-01
 
     # HIV covariate effect on bioavailability. f(transit1) = 1 + e_hiv_pos_f * HIV_POS.
-    e_hiv_pos_f <- -0.154 ; label("HIV-positive multiplicative effect on bioavailability (fractional change)") # THETA(9) FINAL = -1.54E-01
+    e_hiv_pos_f <- -0.154 ; label("HIV-positive multiplicative effect on bioavailability (unitless)") # THETA(9) FINAL = -1.54E-01
 
     # Inter-individual variability (IIV). NONMEM `$OMEGA` diagonals (with V2, V3, Q
     # all `0 FIX` in the .mod, so no IIV is estimated on those parameters).

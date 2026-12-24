@@ -3,6 +3,7 @@ Fidler_2020_ranibizumab <- function() {
   reference <- "Fidler M, Fleck BW, Stahl A, Marlow N, Chastain JE, Li J, Lepore D, Reynolds JD, Chiang MF, Fielder AR; RAINBOW study group. Ranibizumab population pharmacokinetics and free VEGF pharmacodynamics in preterm infants with retinopathy of prematurity in the RAINBOW trial. Transl Vis Sci Technol. 2020;9(8):43. doi:10.1167/tvst.9.8.43"
   vignette <- "Fidler_2020_ranibizumab"
   units <- list(time = "day", dosing = "mg", concentration = "ng/mL")
+  dosing <- "vitreous"
 
   compartmentData <- list(
     vitreous = list(analyte = "ranibizumab", units = "mg", specimen = "vitreous", verified = TRUE),
@@ -63,7 +64,7 @@ Fidler_2020_ranibizumab <- function() {
       0, -0.13329, 0.026159
     ) # Table 2 BSV CV CL/F 34.92%, V/F 290.56%, Ka 16.28%; Supplementary Table S1 correlations 0.491 and -0.55
 
-    expSd <- 0.60; label("Log-normal residual SD (log ng/mL)") # Table 2, 'Lognormal SD' = 0.60 (RSE 7.09%)
+    expSd <- 0.60; label("Log-normal residual SD; log ng/mL (unitless)") # Table 2, 'Lognormal SD' = 0.60 (RSE 7.09%)
   })
 
   model({

@@ -170,8 +170,8 @@ Shen_2026_shikimicAcid_broiler_mda <- function() {
     # gives (0.1 for PK and 1.0 for PD) are explicitly the INITIAL standard
     # deviations handed to the estimator, not final estimates. The structures
     # are therefore encoded faithfully and both magnitudes are fixed at zero.
-    propSd <- fixed(0); label("Proportional residual SD on shikimic acid plasma concentration (fraction; final value not reported)")  # Shen 2026 reports only the initial SD of 0.1
-    addSd <- fixed(0); label("Additive residual SD on serum MDA (nmol/mL; final value not reported)")  # Shen 2026 reports only the initial SD of 1.0
+    propSd <- fixed(0); label("Proportional residual SD on shikimic acid plasma concentration; final value not reported (fraction)")  # Shen 2026 reports only the initial SD of 0.1
+    addSd <- fixed(0); label("Additive residual SD on serum MDA; final value not reported (nmol/mL)")  # Shen 2026 reports only the initial SD of 1.0
   })
 
   model({

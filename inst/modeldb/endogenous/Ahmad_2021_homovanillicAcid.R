@@ -13,6 +13,7 @@ Ahmad_2021_homovanillicAcid <- function() {
   )
   vignette <- "Ahmad_2021_oatBiomarkers"
   units <- list(time = "h", dosing = "umol", concentration = "ug/L")
+  dosing <- "depot_prob"
 
   # What each ODE state holds, in what amount units, in what biological
   # matrix. Checked against Ahmad 2021 Figure 1 and Eqs 2-3.
@@ -118,7 +119,7 @@ Ahmad_2021_homovanillicAcid <- function() {
     # Table 1, HVA row 'sigma prop (%) - plasma' = 17.3 (SE 8%).
 
     addSd <- fixed(0.001)
-    label("Additive residual error, HVA plasma (ug/L = ng/mL)")
+    label("Additive residual error, HVA plasma (ug/L)")
     # Table 1, HVA row 'sigma add, ng/ml - plasma' = 0.001 Fixed.
 
     propSd_Uhva <- 0.269

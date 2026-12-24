@@ -207,11 +207,11 @@ Hoglund_2015_artemether <- function() {
     # caption: "MMAX is the maximum maturation in the maturation
     # model"). Both MMAX and MF50 are FIXED; only Hill is estimated.
     mat_mmax <- fixed(1)
-    label("Maximum auto-induction increment in artemether CL/F (fraction; 100 %)")
+    label("Maximum auto-induction increment in artemether CL/F; 100 % (fraction)")
     # Hoglund 2015 Table 3: MMAX = 1 FIX
 
     mat_mf50 <- fixed(62)
-    label("Auto-induction half-time on artemether CL/F: time at which maturation reaches 50 % (h; literature value)")
+    label("Auto-induction half-time on artemether CL/F: time at which maturation reaches 50 %; literature value (h)")
     # Hoglund 2015 Table 3: MF50 = 62 FIX (literature value, Methods)
 
     mat_hill <- 0.445
@@ -236,23 +236,23 @@ Hoglund_2015_artemether <- function() {
     # coefficient equal to the fractional change relative to the
     # no-comedication reference.
     e_lpv_cl <- 0.328
-    label("Linear-deviation effect of lopinavir/ritonavir on artemether CL/F (fractional)")
+    label("Linear-deviation effect of lopinavir/ritonavir on artemether CL/F (fraction)")
     # Hoglund 2015 Table 3: LOP CL/F = +32.8 % (RSE 21.5 %; 95 % CI 21.0-47.0)
 
     e_efv_fdepot <- -0.715
-    label("Linear-deviation effect of efavirenz on relative bioavailability F (fractional)")
+    label("Linear-deviation effect of efavirenz on relative bioavailability F (fraction)")
     # Hoglund 2015 Table 3: EFZ F = -71.5 % (RSE 5.94 %; 95 % CI -79.3 to -62.0)
 
     e_nvp_fdepot <- -0.663
-    label("Linear-deviation effect of nevirapine on relative bioavailability F (fractional)")
+    label("Linear-deviation effect of nevirapine on relative bioavailability F (fraction)")
     # Hoglund 2015 Table 3: NEV F = -66.3 % (RSE 7.41 %; 95 % CI -75.3 to -55.9)
 
     e_lpv_cl_dha <- 1.43
-    label("Linear-deviation effect of lopinavir/ritonavir on dihydroartemisinin CL/F (fractional)")
+    label("Linear-deviation effect of lopinavir/ritonavir on dihydroartemisinin CL/F (fraction)")
     # Hoglund 2015 Table 3: LOP CL/F on DHA = +143 % (RSE 19.7 %; 95 % CI 96.2-207)
 
     e_nvp_cl_dha <- -0.445
-    label("Linear-deviation effect of nevirapine on dihydroartemisinin CL/F (fractional)")
+    label("Linear-deviation effect of nevirapine on dihydroartemisinin CL/F (fraction)")
     # Hoglund 2015 Table 3: NEV CL/F on DHA = -44.5 % (RSE 14.5 %; 95 % CI -56.6 to -31.2)
 
     # IIV. Hoglund 2015 Table 3 footnote: "Coefficients of variation
@@ -291,11 +291,11 @@ Hoglund_2015_artemether <- function() {
     #   Artemether         RUV = 0.724 -> SD = sqrt(0.724) = 0.8509
     #   Dihydroartemisinin RUV = 0.707 -> SD = sqrt(0.707) = 0.8408
     propSd <- sqrt(0.724)
-    label("Proportional residual SD for artemether plasma concentration (SD on log scale)")
+    label("Proportional residual SD for artemether plasma concentration; SD on log scale (unitless)")
     # Hoglund 2015 Table 3: RUV (AM) = 0.724 (variance on log scale, RSE 5.60 %; 95 % CI 0.644-0.803; epsilon shrinkage 7.25 %)
 
     propSd_dha <- sqrt(0.707)
-    label("Proportional residual SD for dihydroartemisinin plasma concentration (SD on log scale)")
+    label("Proportional residual SD for dihydroartemisinin plasma concentration; SD on log scale (unitless)")
     # Hoglund 2015 Table 3: RUV (DHA) = 0.707 (variance on log scale, RSE 4.40 %; 95 % CI 0.645-0.764; epsilon shrinkage 8.28 %)
   })
 

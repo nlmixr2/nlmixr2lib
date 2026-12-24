@@ -111,7 +111,7 @@ Lee_2022_triheptanoin <- function() {
     lcl <- log(471); label("Apparent clearance CL/F0 for a 58 kg LC-FAOD patient at time 0 (L/h)") # Table 3: CL/F0 = 471 L/h (LC-FAOD subjects)
     e_healthy_cl <- 584 / 471; label("Ratio of healthy-subject to LC-FAOD CL/F0, applied as ratio^DIS_HEALTHY (unitless)") # Table 3: CL/F0 = 584 L/h (healthy subjects) vs 471 L/h (LC-FAOD)
     e_wt_cl <- 1.07; label("Allometric exponent of body weight on CL/F, Expo_CL (unitless)") # Table 3: Expo_CL = 1.07
-    lcl_time_max <- log(0.450); label("Maximum fractional decrease of CL/F with time since first dose, MAX (unitless)") # Table 3: MAX = 0.450
+    cl_time_max <- 0.450; label("Maximum fractional decrease of CL/F with time since first dose, MAX (unitless)") # Table 3: MAX = 0.450
     lcl_t50 <- log(86.7); label("Time to half of the maximum CL/F decrease, T50 (h)") # Table 3: T50 = 86.7 (h; footnote c 'TIME is time in hours')
     lvc <- log(5.56); label("Apparent volume of distribution V/F0 for a 58 kg subject (L)") # Table 3: V/F0 = 5.56 L
     e_wt_vc <- 1.13; label("Allometric exponent of body weight on V/F, Expo_V (unitless)") # Table 3: Expo_V = 1.13
@@ -123,7 +123,7 @@ Lee_2022_triheptanoin <- function() {
     etalcl ~ log(1 + 0.601^2) # Table 3: BSV CL/F = 60.1% (shrinkage 26.7%)
 
     # Residual error: log-additive (Methods), reported as the SD on the log scale.
-    expSd <- 0.764; label("Log-additive residual error SD (log scale)") # Table 3: Log-additive error = 0.764
+    expSd <- 0.764; label("Log-additive residual error SD; log scale (unitless)") # Table 3: Log-additive error = 0.764
   })
 
   model({
@@ -135,7 +135,6 @@ Lee_2022_triheptanoin <- function() {
 
     # Disposition (Table 3 footnotes c and d). `t` is time since the first
     # triheptanoin dose in hours.
-    cl_time_max <- exp(lcl_time_max)
     cl_t50 <- exp(lcl_t50)
     cl <- exp(lcl + etalcl) * e_healthy_cl^DIS_HEALTHY * (WT / 58)^e_wt_cl *
       (1 - cl_time_max * t / (cl_t50 + t))

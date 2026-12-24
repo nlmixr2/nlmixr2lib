@@ -77,58 +77,58 @@ RodriguezFernandez_2024_warfarin <- function() {
     ),
     CYP2C9_S1_COUNT = list(
       description = "Count of CYP2C9*1 (wild-type) alleles per subject (0, 1, or 2)",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = "*1/*1 (CYP2C9_S1_COUNT == 2) is the reference diplotype; kel = 0.0189 1/h.",
-      notes = "CYP2C9_S1_COUNT + CYP2C9_S2_COUNT + CYP2C9_S3_COUNT + CYP2C9_S5_COUNT + CYP2C9_S6_COUNT + CYP2C9_S8_COUNT = 2 per subject. Reyes-Gonzalez 2020 groups *3/*5/*6/*8 together as the pooled reduced-function allele 'n', so the model derives a pooled n-count from the four columns. Cohort distribution (Rodriguez-Fernandez 2024 Table 1, n=138): *1/*1 71%, *1/*2 15%, *1/*3 5.1%, *1/*5 0.72%, *1/*8 1.44%, *2/*2 1.44%, *2/*3 4.34%, *2/*5 0.72%.",
+      notes = "CYP2C9_S1_COUNT + CYP2C9_S2_COUNT + CYP2C9_S3_COUNT + CYP2C9_S5_COUNT + CYP2C9_S6_COUNT + CYP2C9_S8_COUNT = 2 per subject. Reyes-Gonzalez 2020 groups *3/*5/*6/*8 together as the pooled reduced-function allele 'n', so the model derives a pooled n-count from the four columns. Cohort distribution (Rodriguez-Fernandez 2024 Table 1, n=138): *1/*1 71%, *1/*2 15%, *1/*3 5.1%, *1/*5 0.72%, *1/*8 1.44%, *2/*2 1.44%, *2/*3 4.34%, *2/*5 0.72%. Units: 0/1/2.",
       source_name = "CYP2C9 genotype"
     ),
     CYP2C9_S2_COUNT = list(
       description = "Count of CYP2C9*2 reduced-function alleles per subject (0, 1, or 2)",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "See CYP2C9_S1_COUNT. *2 carries its own elimination rate constants in Reyes-Gonzalez 2020 (*1/*2 0.0158, *2/*2 0.0130, *2/*n 0.009 1/h) and is not pooled into 'n'.",
+      notes = "See CYP2C9_S1_COUNT. *2 carries its own elimination rate constants in Reyes-Gonzalez 2020 (*1/*2 0.0158, *2/*2 0.0130, *2/*n 0.009 1/h) and is not pooled into 'n'. Units: 0/1/2.",
       source_name = "CYP2C9 genotype"
     ),
     CYP2C9_S3_COUNT = list(
       description = "Count of CYP2C9*3 reduced-function alleles per subject (0, 1, or 2)",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "See CYP2C9_S1_COUNT. Pooled with *5, *6 and *8 into the Reyes-Gonzalez 2020 'n' allele class.",
+      notes = "See CYP2C9_S1_COUNT. Pooled with *5, *6 and *8 into the Reyes-Gonzalez 2020 'n' allele class. Units: 0/1/2.",
       source_name = "CYP2C9 genotype"
     ),
     CYP2C9_S5_COUNT = list(
       description = "Count of CYP2C9*5 reduced-function alleles per subject (0, 1, or 2)",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "See CYP2C9_S1_COUNT. Pooled with *3, *6 and *8 into the Reyes-Gonzalez 2020 'n' allele class. Present in the Rodriguez-Fernandez 2024 cohort as *1/*5 (n=1) and *2/*5 (n=1) (Table 1).",
+      notes = "See CYP2C9_S1_COUNT. Pooled with *3, *6 and *8 into the Reyes-Gonzalez 2020 'n' allele class. Present in the Rodriguez-Fernandez 2024 cohort as *1/*5 (n=1) and *2/*5 (n=1) (Table 1). Units: 0/1/2.",
       source_name = "CYP2C9 genotype"
     ),
     CYP2C9_S6_COUNT = list(
       description = "Count of CYP2C9*6 reduced-function alleles per subject (0, 1, or 2)",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "See CYP2C9_S1_COUNT. Pooled with *3, *5 and *8 into the Reyes-Gonzalez 2020 'n' allele class. No *6 carriers were present in the Rodriguez-Fernandez 2024 cohort (Table 1); the column is retained because Reyes-Gonzalez 2020 explicitly names *6 as a member of the 'n' class, so the model is defined for *6 carriers.",
+      notes = "See CYP2C9_S1_COUNT. Pooled with *3, *5 and *8 into the Reyes-Gonzalez 2020 'n' allele class. No *6 carriers were present in the Rodriguez-Fernandez 2024 cohort (Table 1); the column is retained because Reyes-Gonzalez 2020 explicitly names *6 as a member of the 'n' class, so the model is defined for *6 carriers. Units: 0/1/2.",
       source_name = "CYP2C9 genotype"
     ),
     CYP2C9_S8_COUNT = list(
       description = "Count of CYP2C9*8 reduced-function alleles per subject (0, 1, or 2)",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "See CYP2C9_S1_COUNT. Pooled with *3, *5 and *6 into the Reyes-Gonzalez 2020 'n' allele class. Present in the Rodriguez-Fernandez 2024 cohort as *1/*8 (n=2) (Table 1); *8 is an African-ancestry-enriched allele and its presence is one of the features distinguishing this Caribbean Hispanic cohort from the European cohorts of the Hamberg models.",
+      notes = "See CYP2C9_S1_COUNT. Pooled with *3, *5 and *6 into the Reyes-Gonzalez 2020 'n' allele class. Present in the Rodriguez-Fernandez 2024 cohort as *1/*8 (n=2) (Table 1); *8 is an African-ancestry-enriched allele and its presence is one of the features distinguishing this Caribbean Hispanic cohort from the European cohorts of the Hamberg models. Units: 0/1/2.",
       source_name = "CYP2C9 genotype"
     ),
     VKORC1_1639G_COUNT = list(
       description = "Count of VKORC1 -1639G alleles per subject (0, 1, or 2). The complementary -1639A count is 2 - VKORC1_1639G_COUNT.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = "No single reference level: IC50 is a per-allele sum (5.88 mg/L per G allele + 4.61 mg/L per A allele) and the baseline INR is a three-level categorical (G/A 1.78, G/G 1.84, A/A 2.18).",
-      notes = "Cohort distribution (Rodriguez-Fernandez 2024 Table 1, n=138): G/A 45%, G/G 41.3%, A/A 13.7%. The per-allele IC50 sum reproduces the genotype IC50 values quoted in the Results exactly: G/G 2*5.88 = 11.76, G/A 5.88+4.61 = 10.49, A/A 2*4.61 = 9.22 mg/L. The baseline INR effect is categorical rather than per-allele and is NOT monotone in the G count (G/A 1.78 < G/G 1.84 < A/A 2.18), so it cannot be collapsed to an allele-dosage term.",
+      notes = "Cohort distribution (Rodriguez-Fernandez 2024 Table 1, n=138): G/A 45%, G/G 41.3%, A/A 13.7%. The per-allele IC50 sum reproduces the genotype IC50 values quoted in the Results exactly: G/G 2*5.88 = 11.76, G/A 5.88+4.61 = 10.49, A/A 2*4.61 = 9.22 mg/L. The baseline INR effect is categorical rather than per-allele and is NOT monotone in the G count (G/A 1.78 < G/G 1.84 < A/A 2.18), so it cannot be collapsed to an allele-dosage term. Units: 0/1/2.",
       source_name = "VKORC1 haplotype"
     )
   )
@@ -226,8 +226,8 @@ RodriguezFernandez_2024_warfarin <- function() {
     # Mean transit times, fixed to the Hamberg 2010 values. Table 2 reports
     # them in days (1.13 and 4.62); the Results give the hour equivalents
     # (27.2 and 110.9 h), which are used here because units$time is "h".
-    lmtt1 <- fixed(log(27.2))  ; label("Mean transit time MTT1 of the fast coagulation-factor chain (h; 1.13 d)")    # Table 2 (FIX); hour value from Results, Base population PK/PD model
-    lmtt2 <- fixed(log(110.9)) ; label("Mean transit time MTT2 of the slow coagulation-factor chain (h; 4.62 d)")    # Table 2 (FIX); hour value from Results, Base population PK/PD model
+    lmtt1 <- fixed(log(27.2))  ; label("Mean transit time MTT1 of the fast coagulation-factor chain; 1.13 d (h)")    # Table 2 (FIX); hour value from Results, Base population PK/PD model
+    lmtt2 <- fixed(log(110.9)) ; label("Mean transit time MTT2 of the slow coagulation-factor chain; 4.62 d (h)")    # Table 2 (FIX); hour value from Results, Base population PK/PD model
 
     # Baseline INR by VKORC1 haplotype -- a three-level categorical effect.
     lrbase_ga <- log(1.78)     ; label("Typical baseline INR, VKORC1 G/A (unitless)")                                 # Table 2 (bootstrap median 1.76, 95%CI 1.48-1.91)
@@ -240,7 +240,7 @@ RodriguezFernandez_2024_warfarin <- function() {
     lec50_a   <- log(4.61)     ; label("Warfarin IC50 contribution per VKORC1 -1639A allele (mg/L)")                  # Table 2 (bootstrap median 4.63, 95%CI 4.41-4.98)
 
     lhill     <- log(1.47)     ; label("Sigmoidicity (Hill) coefficient gamma of the inhibitory Imax function (unitless)")  # Table 2, paper symbol gamma (bootstrap median 1.48, 95%CI 1.27-1.61)
-    limax     <- fixed(log(1)) ; label("Maximum fractional inhibition Imax of vitamin K epoxide reductase (1 = 100%)")      # Results, Base population PK/PD model ("complete (100%) inhibition ... (Imax)")
+    limax     <- fixed(log(1)) ; label("Maximum fractional inhibition Imax of vitamin K epoxide reductase; 1 = 100% (fraction)")      # Results, Base population PK/PD model ("complete (100%) inhibition ... (Imax)")
     linrmax   <- fixed(log(20)); label("Maximum INR increment above baseline (unitless)")                                   # Results, Base population PK/PD model ("the maximum INR was set to 20 as previously reported")
 
     # IIV -- exponential, reported in Table 2 as CV%. Variances on the log
@@ -312,7 +312,10 @@ RodriguezFernandez_2024_warfarin <- function() {
     Cc <- central / vc
 
     # ---- 5. Inhibitory sigmoid Imax on clotting-factor synthesis ---------
-    inhibition <- imax * Cc^hill / (ec50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take Cc slightly
+    # negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    inhibition <- imax * cc_pos^hill / (ec50^hill + cc_pos^hill)
 
     # ---- 6. Two parallel transit chains, three compartments each ---------
     # "two transit compartment chains with three compartments each to account

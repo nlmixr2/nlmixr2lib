@@ -156,7 +156,9 @@ make_ogtt <- function(t2dm = 0, wt = 87.9, ins_bl = 47.75, ins = 100,
   ev <- et() |>
     et(amt = 1500, cmt = "stomach_apap", time = 15, rate = 300) |>
     et(amt = 25,   cmt = "stomach_glu",  time = 15, rate = 5) |>
-    et(times,      cmt = "Cc")
+    et(times,      cmt = "central")
+  # Observation rows sit on the paracetamol central state; dvid 1 names Cc.
+  ev$dvid   <- ifelse(ev$evid == 0L, 1L, NA_integer_)
   ev$WT     <- wt
   ev$DIS_DIAB   <- t2dm
   ev$INS_BL <- ins_bl
@@ -221,7 +223,8 @@ ggplot(sim_long, aes(time, value, colour = group)) +
 
 ```{r steady-state}
 ev_baseline <- et() |>
-  et(seq(0, 240, by = 10), cmt = "Cc")
+  et(seq(0, 240, by = 10), cmt = "central")
+ev_baseline$dvid   <- 1L
 ev_baseline$WT     <- 87.9
 ev_baseline$DIS_DIAB   <- 0
 ev_baseline$INS_BL <- 47.75

@@ -89,7 +89,7 @@ Ojara_2023_paclitaxel_tgi <- function() {
     etalkkill ~ 0.744769 # Table 1: IIV beta02_pac CV 86.3% -> 0.863^2
     etalres ~ 0.290521 # Table 1: IIV lambda CV 53.9% -> 0.539^2
 
-    expSd <- 0.179; label("Exponential residual error on tumor size (log-scale SD)") # Table 1: residual variability, exponential model, CV 17.9%
+    expSd <- 0.179; label("Exponential residual error on tumor size; log-scale SD (unitless)") # Table 1: residual variability, exponential model, CV 17.9%
 
     llam_haz <- log(0.000473); label("Baseline hazard of dropout from tumor assessment, lambda0 (1/h)") # Table S4, right column (both arms): lambda0 = 0.000473 1/h (RSE 9.2%)
     e_tsshrink_haz <- -1.88; label("Effect of relative tumor shrinkage (BASE - TS)/BASE on the log dropout hazard (unitless)") # Table S4, right column (both arms): beta = -1.88 (1/RelTS) (RSE 16.9%); Appendix S1 equation 6

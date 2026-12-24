@@ -210,7 +210,7 @@ Mulford_2026_vonoprazan_maturation <- function() {
     # Organ-maturation constants. Mulford 2026 Methods 2.4.2 takes these from
     # a generic maturation function in the cited literature (references 22 and
     # 23) rather than estimating them, so both are held constant.
-    pma_tm50 <- fixed(47.3); label("Postmenstrual age at which 50 percent of clearance maturation is achieved (weeks)") # Methods 2.4.2, printed maturation equation
+    pma_tm50 <- fixed(47.3); label("Postmenstrual age at which 50 percent of clearance maturation is achieved (week)") # Methods 2.4.2, printed maturation equation
     pma_hill <- fixed(3.4);  label("Hill coefficient describing the steepness of the clearance maturation function (unitless)") # Methods 2.4.2, printed maturation equation
 
     # Between-subject variability. See the parent model file for the argument

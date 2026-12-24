@@ -232,7 +232,7 @@ Ren_2026_rivaroxaban <- function() {
     # CrCL 30, 13.8 s at CrCL 80, both at ALT 20 IU/L). 0.0184 is used.
     # =================================================================
     lrbase <- log(11.3);   label("Baseline prothrombin time with no rivaroxaban present (s)")     # Table 3: Baseline = 11.3 s (CV 0.711%, bootstrap 11.1-11.5)
-    lslope <- log(0.0184); label("Linear slope of prothrombin time on concentration (s per ug/L)") # Table 3 / Equation 15: Slope = 0.0184 (CV 3.20%, bootstrap 0.0174-0.0191)
+    lslope <- log(0.0184); label("Linear slope of prothrombin time on concentration (s/(ug/L))") # Table 3 / Equation 15: Slope = 0.0184 (CV 3.20%, bootstrap 0.0174-0.0191)
 
     # ALT exponent is negative -- same dropped-minus-sign caveat as the
     # age exponent above; Equation 15, the Results prose ("the

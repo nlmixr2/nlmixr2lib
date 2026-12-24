@@ -41,6 +41,7 @@ Gao_2012_exenatide_human <- function() {
     dosing = "pmol",
     concentration = "pmol/L (pM); the paper converted all doses to moles using a molecular weight of 4186.6 g/mol for exendin-4"
   )
+  dosing <- c("depot", "central")
 
   covariateData <- list(
     WT = list(
@@ -101,7 +102,7 @@ Gao_2012_exenatide_human <- function() {
     lk12  <- log(0.0685)    ; label("Transfer rate constant central -> peripheral1 (1/min)")                     # Table 3 Humans: kpt = 0.0685 (CV 262%)
     lk21  <- log(0.0846)    ; label("Transfer rate constant peripheral1 -> central (1/min)")                     # Table 3 Humans: ktp = 0.0846 (CV 168%)
     lvc   <- log(0.111)     ; label("Central volume of distribution per kilogram (L/kg)")                         # Table 3 Humans: Vc = 111 mL/kg = 0.111 L/kg (CV 168%)
-    lkon  <- log(0.000411)  ; label("Second-order association rate constant of exendin-4 with GLP-1R (kon, 1/(pM*min))") # Table 3 Humans: kon = 0.000411 (CV 351%)
+    lkon  <- log(0.000411)  ; label("Second-order association rate constant of exendin-4 with GLP-1R; kon (1/(pM*min))") # Table 3 Humans: kon = 0.000411 (CV 351%)
     lkoff <- log(0.566)     ; label("First-order dissociation rate constant of the drug-receptor complex (1/min)") # Table 3 Humans: koff = 0.566 (CV 399%)
     lkint <- log(0.00342)   ; label("Internalisation / degradation rate constant of the drug-receptor complex (1/min)") # Table 3 Humans: kint = 0.00342 (CV 587%)
     lrtot <- fixed(log(1240)); label("Total GLP-1R concentration, held constant (pmol/L)")                      # Table 3 Humans: Rtot = 1240 pM (FIXED); Results 'Human PK': Rtot "was unable to be estimated; thus, this parameter was fixed as a computer generalized value of 1.24 nM"
@@ -127,8 +128,8 @@ Gao_2012_exenatide_human <- function() {
     # proportional standard deviation -- but neither sigma1 nor sigma2 is
     # reported. Both are encoded at zero rather than invented.
     # ------------------------------------------------------------------
-    addSd  <- fixed(0) ; label("Additive residual SD (pmol/L; ZERO - sigma1 not reported in the source)")     # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma1 not reported
-    propSd <- fixed(0) ; label("Proportional residual SD (fraction; ZERO - sigma2 not reported in the source)") # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma2 not reported
+    addSd  <- fixed(0) ; label("Additive residual SD; ZERO - sigma1 not reported in the source (pmol/L)")     # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma1 not reported
+    propSd <- fixed(0) ; label("Proportional residual SD; ZERO - sigma2 not reported in the source (fraction)") # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma2 not reported
 
     # No inter-individual variability: naive-pooled fit to mean profiles.
   })

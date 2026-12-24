@@ -30,6 +30,7 @@ Tosca_2023_men1611_trastuzumab_ctg0033_mouse <- function() {
     dosing = "MEN1611 in mg/kg (depot_men1611); trastuzumab in mg per mouse (depot_trastuzumab IP, central_trastuzumab IV)",
     concentration = "ng/mL"
   )
+  dosing <- c("depot_men1611", "depot_trastuzumab")
 
   covariateData <- list()
 
@@ -135,7 +136,7 @@ Tosca_2023_men1611_trastuzumab_ctg0033_mouse <- function() {
 
     # Constant residual error y = f + a*eps (Tosca 2023 Methods); the value of a
     # is not reported, so it is held at zero.
-    addSd <- fixed(0); label("Additive residual error on tumor weight (g; not reported in the source)")
+    addSd <- fixed(0); label("Additive residual error on tumor weight; not reported in the source (g)")
   })
 
   model({

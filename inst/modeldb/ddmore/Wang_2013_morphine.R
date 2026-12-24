@@ -92,7 +92,7 @@ Wang_2013_morphine <- function() {
     # Mechanistic constants; no IIV (the .mod has no ETA on these).
     # All four are positive, so log-transform for positivity.
     lkdec  <- log(0.594); label("Decrease in BDE clearance exponent across the paediatric BW range (unitless)")           # Output_real_ModelI_Morphine.lst FINAL PARAMETER ESTIMATE TH 1
-    lkmin  <- log(0.872); label("Adult-asymptote BDE clearance exponent (KMAX - KDEC, unitless)")                                 # Output_real_ModelI_Morphine.lst TH 2
+    lkmin  <- log(0.872); label("Adult-asymptote BDE clearance exponent; KMAX - KDEC (unitless)")                                 # Output_real_ModelI_Morphine.lst TH 2
     lkhal  <- log(4.01) ; label("BDE half-maximal-effect bodyweight (kg)")                                                  # Output_real_ModelI_Morphine.lst TH 3
     lhill <- log(4.62) ; label("BDE Hill coefficient (unitless)")                                                          # Output_real_ModelI_Morphine.lst TH 4
 

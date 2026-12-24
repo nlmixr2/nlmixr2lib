@@ -1,0 +1,456 @@
+---
+title: "Ceftolozane and tazobactam in plasma and CSF (Sime 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ceftolozane and tazobactam in plasma and CSF (Sime 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Sime 2020 measured unbound ceftolozane and tazobactam in plasma and in
+cerebrospinal fluid (CSF) drawn from an external ventricular drain, after a
+single 3.0 g dose of ceftolozane-tazobactam (2:1) infused over 1 h. The two
+analytes were fitted in separate nonparametric (Pmetrics NPAG) runs with the
+same structure, so the paper contributes **two** model files.
+
+```{r models}
+cef <- rxode2::rxode(readModelDb("Sime_2020_ceftolozane"))
+taz <- rxode2::rxode(readModelDb("Sime_2020_tazobactam"))
+```
+
+* Citation: `r cef$reference`
+* Article: <https://doi.org/10.1128/AAC.01698-20> (PMCID: PMC7927828, open access)
+* Ceftolozane: `r cef$description`
+* Tazobactam: `r taz$description`
+
+## Structure
+
+Supplemental Figure S3 draws a two-compartment plasma model (central `Vc`,
+clearance `CLplasma`, rate constants `Kcp` / `Kpc`) and a CSF compartment
+(`VCSF`, elimination `Ke_csf`). The CSF input is a dotted arrow that starts at
+**Dose**, not at the central compartment, and carries the bioavailability
+`Fcsf`, the lag `Tlag_csf` and the first-order penetration rate `Kp_csf`.
+The CSF arm is therefore a parallel input: a fraction `Fcsf` of each dose
+reaches CSF after `Tlag_csf`, and the plasma compartments are not depleted by
+it. The packaged models encode the CSF arm as the `depot` compartment
+(`f(depot) = Fcsf`, `alag(depot) = Tlag_csf`, `ka = Kp_csf`) feeding `csf`,
+so **every dose is given twice**: as the infusion into `central` and as a
+bolus of the same amount into `depot`.
+
+The next section checks that reading against the paper's own plasma
+exposures.
+
+# Population
+
+Ten critically ill adults (7 female) with an indwelling external ventricular
+drain in the intensive care unit of the Royal Brisbane and Women's Hospital,
+Australia (Table 1). Age 25-84 years (median 60.5), weight 50-95 kg (median
+75), measured urinary creatinine clearance 37-199 mL/min/1.73 m^2 (median
+108.5). Five had confirmed or suspected CNS infection (all ventriculitis); the
+rest had lung, urinary-tract or unknown infection sites. All received one
+3.0 g dose (2000 mg ceftolozane + 1000 mg tazobactam) over 1 h.
+
+```{r table1}
+pts <- data.frame(
+  id = 1:10,
+  CRCL = c(199, 98, 102, 192, 104, 37, 155, 190, 101, 113),
+  WT = c(75, 50, 65, 55, 65, 78, 90, 95, 75, 90),
+  cns = c(FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, TRUE, FALSE)
+)
+c(mean_CRCL = mean(pts$CRCL), mean_WT = mean(pts$WT))
+```
+
+The means are the covariate divisors printed in the Results (129 and 74).
+
+# Source trace
+
+| Quantity | Value (ceftolozane / tazobactam) | Source |
+|---|---|---|
+| Structure: 2-cmt plasma + parallel lagged CSF input | -- | Supplemental Figure S3 |
+| `CL = CL x (CLCRurinary/129)` | -- | Results narrative |
+| `Vc = Vc x (wt/74)`, `VCSF = VCSF x (wt/74)` | -- | Results narrative |
+| `lcl` (CL, L/h) | 7.205 / 16.563 | Table 2, Mean |
+| `lvc` (Vc, L) | 16.154 / 23.001 | Table 2, Mean |
+| `lk12` (Kcp, 1/h) | 0.474 / 0.521 | Table 2, Mean |
+| `lk21` (Kpc, 1/h) | 0.535 / 0.308 | Table 2, Mean |
+| `lfdepot` (Fcsf) | 0.253 / 0.18 | Table 2, Mean |
+| `ltlag` (Tlag_csf, h) | 4.348 / 4.801 | Table 2, Mean |
+| `lka` (Kp_csf, 1/h) | 0.588 / 0.846 | Table 2, Mean |
+| `lkel_csf` (Ke_csf, 1/h) | 0.23 / 0.694 | Table 2, Mean |
+| `lvcsf` (VCSF, L) | 142.015 / 127.308 | Table 2, Mean |
+| IIV variances | `log((SD/Mean)^2 + 1)` | Table 2, SD and Mean |
+| `propSd`, `propSd_Ccsf` | 0.5 (fixed) | Results: assay SD = 0.5 x Obs + C0 |
+| `addSd`, `addSd_Ccsf` | 0.894 / 0.9 | Results: `sqrt(C0^2 + 0.8)`, C0 = 0.01 (plasma), 0.1 (CSF) |
+
+# Structural check against the paper's plasma exposure
+
+Figure 4A and the Results give the median (IQR) unbound plasma AUC0-inf from
+the individual posterior predictions: 323 (183-414) h.mg/L for ceftolozane and
+52 (36-80) h.mg/L for tazobactam. Solving the typical-value model for each of
+the ten Table 1 patients (their own creatinine clearance and weight) gives:
+
+```{r typical-auc}
+obs_times <- seq(0, 96, by = 0.05)
+make_single <- function(amt, rate) {
+  dose <- pts |>
+    tidyr::crossing(cmt = c("central", "depot")) |>
+    mutate(
+      time = 0, evid = 1L, amt = amt,
+      rate = ifelse(cmt == "central", rate, 0), dvid = NA_integer_
+    )
+  obs <- pts |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(cmt = "central", evid = 0L, amt = NA_real_, rate = NA_real_, dvid = 1L)
+  bind_rows(dose, obs) |> arrange(id, time, desc(evid))
+}
+ev_cef <- make_single(2000, 2000)
+ev_taz <- make_single(1000, 1000)
+
+sim_typ_cef <- rxode2::rxSolve(rxode2::zeroRe(cef), ev_cef, useLinCmt = FALSE,
+  keep = c("CRCL", "WT"), returnType = "data.frame")
+sim_typ_taz <- rxode2::rxSolve(rxode2::zeroRe(taz), ev_taz, useLinCmt = FALSE,
+  keep = c("CRCL", "WT"), returnType = "data.frame")
+
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+auc_typ <- bind_rows(
+  sim_typ_cef |> mutate(drug = "ceftolozane", dose = 2000),
+  sim_typ_taz |> mutate(drug = "tazobactam", dose = 1000)
+) |>
+  group_by(drug, id) |>
+  summarise(
+    dose = first(dose), cl = first(cl), fcsf = first(fcsf),
+    kel_csf = first(kel_csf), vcsf = first(vcsf),
+    auc_plasma = trap(time, Cc), auc_csf = trap(time, Ccsf),
+    .groups = "drop"
+  ) |>
+  left_join(pts, by = "id")
+
+auc_typ |>
+  group_by(drug) |>
+  summarise(
+    plasma_median = median(auc_plasma),
+    plasma_Q1 = quantile(auc_plasma, 0.25), plasma_Q3 = quantile(auc_plasma, 0.75),
+    csf_median = median(auc_csf),
+    .groups = "drop"
+  ) |>
+  mutate(published_plasma_median = c(323, 52), published_csf_median = c(30, 5.6)) |>
+  knitr::kable(digits = 1)
+```
+
+For ceftolozane the typical-value plasma median lands within a few percent of
+the published 323 h.mg/L. Had the CSF fraction been *split off* the plasma
+dose, so that only `(1 - Fcsf)` of it entered `central`, the plasma AUC would
+fall by a quarter:
+
+```{r split-alternative}
+cef_med <- auc_typ |> filter(drug == "ceftolozane")
+alt_split <- median(cef_med$auc_plasma * (1 - cef_med$fcsf))
+c(parallel_input = median(cef_med$auc_plasma), split_dose = alt_split, published = 323)
+stopifnot(
+  # Parallel input reproduces the published median plasma exposure.
+  abs(median(cef_med$auc_plasma) / 323 - 1) < 0.10,
+  # The split-dose reading misses it by more than 15%.
+  abs(alt_split / 323 - 1) > 0.15
+)
+```
+
+The published values come from posterior individual parameters, which the
+typical-value solve does not have, so only the centre is compared. Tazobactam's
+typical-value plasma median sits above the published 52 h.mg/L under either
+reading (see Assumptions and deviations).
+
+The solver also reproduces the closed forms implied by the structure, since
+both sides use the same parameters: plasma AUC0-inf = Dose / CL and CSF
+AUC0-inf = Fcsf x Dose / (Ke_csf x VCSF).
+
+```{r closed-form}
+cf <- auc_typ |>
+  mutate(
+    plasma_ratio = auc_plasma / (dose / cl),
+    csf_ratio = auc_csf / (fcsf * dose / (kel_csf * vcsf))
+  )
+range(cf$plasma_ratio)
+range(cf$csf_ratio)
+stopifnot(
+  all(abs(cf$plasma_ratio - 1) < 0.01),
+  all(abs(cf$csf_ratio - 1) < 0.01)
+)
+```
+
+## CSF penetration in patients without CNS infection
+
+The Discussion reports a ceftolozane CSF-to-plasma fAUC0-inf ratio of
+6.85% +/- 1.56% (mean +/- SD) in the five patients without CNS infection,
+against 0.2 +/- 0.2 over all ten. The typical-value model reproduces the
+non-CNS figure:
+
+```{r penetration}
+pen <- auc_typ |>
+  mutate(ratio = auc_csf / auc_plasma) |>
+  group_by(drug, cns) |>
+  summarise(mean_ratio = mean(ratio), sd_ratio = sd(ratio), .groups = "drop")
+knitr::kable(pen, digits = 3)
+cef_noncns <- pen |> filter(drug == "ceftolozane", !cns)
+stopifnot(abs(cef_noncns$mean_ratio / 0.0685 - 1) < 0.25)
+```
+
+The typical-value ratio barely differs between patients with and without
+CNS infection, because CNS infection is not a covariate. The paper's higher
+posterior CSF exposures in the CNS group (Figure 4B, Figure 5) live in the
+nonparametric joint distribution, which is not published.
+
+# Virtual cohort and visual predictive check
+
+The covariates for the stochastic cohort are drawn with replacement from the
+ten Table 1 (creatinine clearance, weight) pairs, so the joint covariate
+distribution is the study's own. 200 subjects per drug.
+
+```{r cohort}
+set.seed(2020)
+rxode2::rxSetSeed(2020)
+n_sub <- 200
+cohort <- pts[sample(nrow(pts), n_sub, replace = TRUE), c("CRCL", "WT")]
+cohort$id <- seq_len(n_sub)
+
+vpc_times <- sort(unique(c(seq(0, 2, by = 0.25), seq(2, 72, by = 0.5))))
+make_cohort_single <- function(amt, rate) {
+  dose <- cohort |>
+    tidyr::crossing(cmt = c("central", "depot")) |>
+    mutate(time = 0, evid = 1L, amt = amt,
+      rate = ifelse(cmt == "central", rate, 0), dvid = NA_integer_)
+  obs <- cohort |>
+    tidyr::crossing(time = vpc_times) |>
+    mutate(cmt = "central", evid = 0L, amt = NA_real_, rate = NA_real_, dvid = 1L)
+  bind_rows(dose, obs) |> arrange(id, time, desc(evid))
+}
+ev_vpc_cef <- make_cohort_single(2000, 2000)
+ev_vpc_taz <- make_cohort_single(1000, 1000)
+sim_vpc_cef <- rxode2::rxSolve(cef, ev_vpc_cef, useLinCmt = FALSE,
+  keep = c("CRCL", "WT"), returnType = "data.frame")
+sim_vpc_taz <- rxode2::rxSolve(taz, ev_vpc_taz, useLinCmt = FALSE,
+  keep = c("CRCL", "WT"), returnType = "data.frame")
+```
+
+```{r vpc-plot, fig.height = 6, fig.cap = "Replicates Figure 3 of Sime 2020: 5th, 25th, 50th, 75th and 95th percentiles of simulated unbound concentrations (model predictions without residual error)."}
+vpc <- bind_rows(
+  sim_vpc_cef |> mutate(drug = "ceftolozane"),
+  sim_vpc_taz |> mutate(drug = "tazobactam")
+) |>
+  select(drug, id, time, Plasma = Cc, CSF = Ccsf) |>
+  tidyr::pivot_longer(c(Plasma, CSF), names_to = "matrix", values_to = "conc") |>
+  filter((matrix == "Plasma" & time <= 9) | (matrix == "CSF" & time <= 25)) |>
+  group_by(drug, matrix, time) |>
+  summarise(
+    p05 = quantile(conc, 0.05), p25 = quantile(conc, 0.25),
+    p50 = median(conc), p75 = quantile(conc, 0.75), p95 = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(p05:p95, names_to = "quantile", values_to = "conc")
+
+ggplot(vpc, aes(time, conc, group = quantile, linetype = quantile == "p50")) +
+  geom_line() +
+  facet_wrap(~ matrix + drug, scales = "free") +
+  scale_linetype_manual(values = c(`TRUE` = "solid", `FALSE` = "dashed"), guide = "none") +
+  labs(x = "Time (h)", y = "Unbound concentration (mg/L)")
+```
+
+The plasma bands peak near the end of the 1-h infusion, and the CSF bands
+rise only after the 4-5 h lag and peak around 8 h, as in Figure 3. The
+simulated CSF upper percentiles at 8 h are lower than the published ones:
+
+```{r vpc-8h}
+vpc |>
+  filter(matrix == "CSF", time == 8) |>
+  select(drug, quantile, conc) |>
+  tidyr::pivot_wider(names_from = quantile, values_from = conc) |>
+  knitr::kable(digits = 2)
+```
+
+Figure 3 shows 95th percentiles near 11 mg/L (ceftolozane) and 4 mg/L
+(tazobactam) at 8 h. The log-normal marginals do not carry the
+high-penetration mode of the nonparametric distribution.
+
+# NCA of the simulated cohort
+
+```{r pknca}
+nca_input <- bind_rows(
+  sim_vpc_cef |> mutate(drug = "ceftolozane", dose = 2000),
+  sim_vpc_taz |> mutate(drug = "tazobactam", dose = 1000)
+) |>
+  select(drug, id, time, dose, Plasma = Cc, CSF = Ccsf) |>
+  tidyr::pivot_longer(c(Plasma, CSF), names_to = "matrix", values_to = "Cc") |>
+  mutate(treatment = paste(drug, matrix)) |>
+  filter(!is.na(Cc))
+
+conc_obj <- PKNCA::PKNCAconc(nca_input, Cc ~ time | treatment + id)
+dose_df <- nca_input |>
+  distinct(treatment, id, dose) |>
+  mutate(time = 0)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+  aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+The paper reports only the median fAUC0-inf per matrix (Results, Figure 4A).
+
+```{r nca-compare}
+reference <- data.frame(
+  treatment = c("ceftolozane Plasma", "ceftolozane CSF", "tazobactam Plasma", "tazobactam CSF"),
+  aucinf.obs = c(323, 30, 52, 5.6)
+)
+tbl <- nlmixr2lib::ncaComparisonTable(
+  nca_res, reference, by = "treatment", params = "aucinf.obs",
+  units = c(aucinf.obs = "h*mg/L")
+)
+knitr::kable(tbl)
+attr(tbl, "footnote")
+```
+
+The plasma median is within 10% for ceftolozane and about 20% high for
+tazobactam (as in the typical-value check above). The CSF medians are well
+below the published values (flagged rows); the published medians come from ten posterior individual fits, half of
+them in patients with ventriculitis and much higher CSF exposure (Figure 4B),
+which the independent log-normal marginals do not reproduce.
+
+# Steady-state target attainment
+
+The paper simulated 3.0 g q8h (1-h infusions) to steady state and evaluated
+24 h of exposure from 120 to 144 h. The same regimen is simulated here; each
+dose is again given both to `central` and to `depot`.
+
+```{r pta-sim}
+pta_times <- seq(120, 144, by = 0.1)
+make_cohort_ss <- function(amt) {
+  dose <- cohort |>
+    tidyr::crossing(cmt = c("central", "depot"), time = seq(0, 136, by = 8)) |>
+    mutate(evid = 1L, amt = amt,
+      rate = ifelse(cmt == "central", amt, 0), dvid = NA_integer_)
+  obs <- cohort |>
+    tidyr::crossing(time = pta_times) |>
+    mutate(cmt = "central", evid = 0L, amt = NA_real_, rate = NA_real_, dvid = 1L)
+  bind_rows(dose, obs) |> arrange(id, time, desc(evid))
+}
+ev_ss_cef <- make_cohort_ss(2000)
+ev_ss_taz <- make_cohort_ss(1000)
+sim_ss_cef <- rxode2::rxSolve(cef, ev_ss_cef, useLinCmt = FALSE,
+  addlKeepsCov = FALSE, returnType = "data.frame")
+sim_ss_taz <- rxode2::rxSolve(taz, ev_ss_taz, useLinCmt = FALSE,
+  addlKeepsCov = FALSE, returnType = "data.frame")
+
+ft_above <- function(sim, thr) {
+  sim |>
+    filter(time >= 120, time <= 144) |>
+    group_by(id) |>
+    summarise(plasma = mean(Cc > thr), csf = mean(Ccsf > thr), .groups = "drop")
+}
+```
+
+Ceftolozane, probability of attaining 40% fT>MIC (Figure 6A):
+
+```{r pta-cef}
+mics <- c(0.032, 0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8)
+pta_cef <- lapply(mics, function(m) {
+  ft <- ft_above(sim_ss_cef, m)
+  data.frame(MIC = m, plasma = mean(ft$plasma >= 0.4), CSF = mean(ft$csf >= 0.4))
+}) |> bind_rows()
+knitr::kable(pta_cef, digits = 2)
+```
+
+Tazobactam, against Table 4 (3.0 g q8h row):
+
+```{r pta-taz}
+taz_targets <- data.frame(
+  target = c("20% fT>1 mg/L", "50% fT>2 mg/L", "100% fT>4 mg/L"),
+  thr = c(1, 2, 4), frac = c(0.2, 0.5, 1)
+)
+pta_taz <- lapply(seq_len(nrow(taz_targets)), function(i) {
+  ft <- ft_above(sim_ss_taz, taz_targets$thr[i])
+  data.frame(
+    target = taz_targets$target[i],
+    plasma_sim = 100 * mean(ft$plasma >= taz_targets$frac[i] - 1e-9),
+    csf_sim = 100 * mean(ft$csf >= taz_targets$frac[i] - 1e-9)
+  )
+}) |> bind_rows() |>
+  mutate(plasma_published = c(100, 71, 21), csf_published = c(12, 1, 0))
+pta_taz |>
+  dplyr::rename(
+    "Target" = target, "Plasma, simulated (%)" = plasma_sim,
+    "CSF, simulated (%)" = csf_sim, "Plasma, Table 4 (%)" = plasma_published,
+    "CSF, Table 4 (%)" = csf_published
+  ) |>
+  knitr::kable(digits = 0)
+stopifnot(
+  # Plasma 20% fT>1 mg/L: Table 4 reports 100%; robust to the cohort draw.
+  pta_taz$plasma_sim[1] > 90,
+  # CSF 100% fT>4 mg/L: Table 4 reports 0%.
+  pta_taz$csf_sim[3] < 5
+)
+```
+
+The paper's qualitative conclusion holds: plasma targets are met, CSF
+tazobactam exposure is far below the fixed 4 mg/L used for susceptibility
+testing, and ceftolozane CSF attainment of 40% fT>MIC falls off well below
+the plasma curve. The PTA values differ in detail because the simulation
+covariates of the paper are not stated and the nonparametric joint
+distribution is replaced by independent log-normal marginals.
+
+# Assumptions and deviations
+
+* **CSF arm as a parallel input.** Supplemental Figure S3 draws the CSF input
+  from the dose, carrying a bioavailability and a lag. The models give the
+  plasma compartment the whole dose and send a separate fraction `Fcsf` to
+  CSF. The typical-value plasma AUC for ceftolozane reproduces the published
+  median (structural check above); taking `Fcsf` out of the plasma dose
+  instead would miss it by about 25%. The CSF arm does not conserve mass with
+  plasma; it is the empirical input the authors fitted.
+* **CSF-arm dose as a bolus.** The paper does not say whether the CSF-arm
+  input was a bolus or a 1-h infusion. It is dosed here as a bolus at the
+  start of the infusion; with a 4-5 h lag and first-order penetration the
+  difference is small.
+* **`depot` and `ka` for the CSF arm.** The registered `depot`, `lfdepot`,
+  `ltlag` and `lka` names carry `Fcsf`, `Tlag_csf` and `Kp_csf`: the arm is a
+  lagged, incomplete, first-order input in the same way an absorption depot
+  is, even though it drains into `csf` rather than `central` and the drug is
+  given intravenously.
+* **Nonparametric to parametric.** Pmetrics NPAG gives a discrete joint
+  distribution; Table 2 reports the mean, SD and median of each marginal.
+  Each mean is used as the median of a log-normal marginal with variance
+  `log(CV^2 + 1)`, CV = SD / mean, as in the Sime 2019 models of this library.
+  Correlations are not published and are taken as zero. Several marginals are
+  clearly not log-normal (tazobactam Kpc: mean 0.308, median 0.076), and the
+  CSF penetration distribution is evidently bimodal (6.85% in patients
+  without CNS infection against a mean of 20% overall), so stochastic
+  simulations understate the high-CSF-exposure tail.
+* **Tazobactam plasma exposure.** The typical-value plasma AUC median for
+  tazobactam (about 72 h.mg/L) is above the published posterior median of 52
+  h.mg/L. Table 2's mean clearance (16.6 L/h) is used as printed; the
+  posterior individual clearances are not published.
+* **Residual error.** The Results give the assay error as SD = 0.5 x Obs +
+  0.01 (plasma) and 0.5 x Obs + 0.1 (CSF), and the total error as
+  `(SD^2 + 0.8)^0.5`, stated once for both drugs. The 0.8 is printed inside
+  the square root without an exponent and is taken as lambda^2 = 0.8. The
+  error is encoded as `combined2` with `propSd = 0.5` and
+  `addSd = sqrt(C0^2 + 0.8)`; the cross term `2 x C0 x 0.5 x f` is dropped
+  (at most 0.1 x f in CSF, against 0.8 + 0.25 x f^2). Pmetrics applies the
+  polynomial to the observation; nlmixr2 applies it to the prediction.
+* **Simulation covariates.** The paper's target-attainment simulations do not
+  state their covariate values. The cohort here resamples the ten Table 1
+  (creatinine clearance, weight) pairs.
+* **Covariates screened but not retained** (age, sex, height, albumin, serum
+  creatinine, CSF drain volume, APACHE II, SOFA, CNS infection) are listed in
+  `covariatesDataExcluded` in each model file.
+* **Errata.** Europe PMC lists no erratum or correction linked to this
+  article (checked December 2026).

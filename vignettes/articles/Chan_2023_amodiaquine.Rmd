@@ -1,0 +1,556 @@
+---
+title: "Amodiaquine and desethylamodiaquine cardiovascular effects (Chan 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amodiaquine and desethylamodiaquine cardiovascular effects (Chan 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Chan XHS, Chotsiri P, Capel RA, Pike J, Hanboonkunupakarn B,
+  Lee SJ, Hanafiah M, Win YN, Cremer MA, Kiechel J-R, Ogutu B, Taylor WRJ,
+  Burton R-AB, Tarning J, White NJ (2023). Cardiovascular concentration-effect
+  relationships of amodiaquine and its metabolite desethylamodiaquine:
+  Clinical and preclinical studies. *British Journal of Clinical
+  Pharmacology* 89(3):1176.
+* Article: <https://doi.org/10.1111/bcp.15569> (open access, CC BY 4.0,
+  PMC7614325). The PK parameter table (Table I), the concentration-effect
+  model formulas and Tables III-V are in the Supporting Information
+  (Supplementary Appendix).
+
+The paper is a secondary analysis of a randomized trial of fixed versus
+loose artesunate-amodiaquine in Kenyan adults with uncomplicated falciparum
+malaria. It has two layers, both packaged here:
+
+1. A population PK model of amodiaquine and its active metabolite
+   desethylamodiaquine (NONMEM, `$PRIOR` from Tarning 2012):
+   `modellib("Chan_2023_amodiaquine")`.
+2. Twelve linear mixed-effects concentration-effect regressions (R `nlme`)
+   of pulse rate, blood pressure and ECG intervals on the total predicted
+   plasma concentration of amodiaquine plus desethylamodiaquine. Each is one
+   file that embeds the PK model:
+
+| File | Output | Endpoint | Source |
+|---|---|---|---|
+| `Chan_2023_amodiaquine_hr` | `d_hr` | Change in pulse rate (beats/min) | Table 2 |
+| `Chan_2023_amodiaquine_sbp_supine` | `sbpcfb` | Change in supine systolic BP (mmHg) | Table 2 |
+| `Chan_2023_amodiaquine_dbp_erect` | `dbpcfb` | Change in erect diastolic BP (mmHg) | Table 2 |
+| `Chan_2023_amodiaquine_sbp_erect` | `sbpcfb` | Change in erect systolic BP (mmHg) | Supporting Table III |
+| `Chan_2023_amodiaquine_sbp_postural` | `sbp_postural_dropcfb` | Change in postural systolic drop, supine minus erect (mmHg) | Supporting Table III |
+| `Chan_2023_amodiaquine_dbp_supine` | `dbpcfb` | Change in supine diastolic BP (mmHg) | Supporting Table IV |
+| `Chan_2023_amodiaquine_dbp_postural` | `dbp_postural_dropcfb` | Change in postural diastolic drop (mmHg) | Supporting Table IV |
+| `Chan_2023_amodiaquine_QTcS` | `QTcS` | QT / RR^0.42 (ms) | Table 3 |
+| `Chan_2023_amodiaquine_QTcF` | `QTcF` | QT / RR^(1/3) (ms) | Table 3 |
+| `Chan_2023_amodiaquine_QTcB` | `QTc` | QT / RR^(1/2), Bazett (ms) | Table 3 |
+| `Chan_2023_amodiaquine_QRS` | `qrs` | QRS interval (ms) | Supporting Table V |
+| `Chan_2023_amodiaquine_PR` | `pr` | PR interval (ms) | Supporting Table V |
+
+The paper's isolated mouse atrial experiments (Figure 1) are descriptive
+(mean percentage change in beating rate at 1, 3 and 10 umol/L, no fitted
+model) and are not packaged.
+
+# Population
+
+Fifty-four adults aged 18-60 years (median 24, IQR 19-32) were randomized;
+53 completed treatment and contributed 363 post-dose plasma samples. Median
+weight was 59.0 kg (IQR 53.0-62.0), 53.7% were female, median temperature
+37.7 degC and median parasitaemia 17,181/uL (Table 1). Patients received
+either 2 fixed-dose ASAQ tablets daily (540 mg amodiaquine base per day) or
+4 x 153 mg loose amodiaquine tablets daily (612 mg per day) for 3 days, with
+artesunate, fasted and directly observed (Methods, "Drug regimen"). Vital
+signs were measured on days 0, 1, 2, 3, 7, 14, 21 and 28 (362 observations)
+and ECGs on day 0 (pre-dose, +2, +4 h), day 2 (+2, +4 h) and day 28 (356
+observations).
+
+# Source trace
+
+## Pharmacokinetic model
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: lagged first-order absorption, 2-cmt amodiaquine, 3-cmt desethylamodiaquine, complete conversion | -- | Methods "Pharmacokinetic analysis"; Supporting Figure I |
+| ka | 0.469 1/h | Supporting Table I |
+| Absorption lag time | 0.226 h | Supporting Table I |
+| CL/F, Vc/F, Q/F, Vp/F amodiaquine | 2790 L/h, 5840 L, 2900 L/h, 34200 L | Supporting Table I |
+| CL/F, Vc/F desethylamodiaquine | 35.2 L/h, 213 L | Supporting Table I |
+| Q1/F, Vp1/F, Q2/F, Vp2/F desethylamodiaquine | 181 L/h, 2760 L, 30 L/h, 6530 L | Supporting Table I |
+| Relative F | 1 (typical), IIV only | Supporting Table I ("F = relative bioavailability") |
+| Allometry | (WT/48)^0.75 on CL and Q, WT/48 on V | Supporting Information "Pharmacokinetic Modelling"; Table I footnote |
+| IIV (omega^2): lag, Vc, CL, Vp, Q (amodiaquine); Vc, CL, Vp2 (desethylamodiaquine); F | 0.541, 0.772, 0.0586, 0.0612, 2.94; 0.691, 0.0373, 0.0211; 0.0256 | Supporting Table I |
+| Residual error (additive on log concentrations), variance | 0.108 (amodiaquine), 0.255 (desethylamodiaquine) | Supporting Table I and footnote |
+| Molar conversion | MW 355.85 (amodiaquine), 327.81 (desethylamodiaquine) | Supporting Information "Drug Concentrations" (nmol/L) |
+
+## Concentration-effect models
+
+All twelve models share the form (Supporting Information "Concentration-Effect
+Analyses"):
+
+`Y = intercept + slope * Ctot / 750 + covariate terms + (1 | patient)`,
+
+with `Ctot = Cc + Cc_deaq` in nmol/L and 750 nmol/L the rounded mean maximum
+total concentration (Table 2 footnote a). The coefficients are the "Adjusted
+estimate" columns. The chunk below transcribes them from the source tables
+and checks every packaged model against the transcription.
+
+```{r pd-trace}
+published <- tibble::tribble(
+  ~model, ~parameter, ~value, ~source,
+  "hr", "slope", -14.57, "Table 2",
+  "hr", "e_bodytemp_cfb_e0", 5.65, "Table 2",
+  "hr", "e_dis_malaria_acute_e0", 2.98, "Table 2",
+  "hr", "e_male_e0", 4.12, "Table 2",
+  "sbp_supine", "slope", -12.43, "Table 2",
+  "sbp_supine", "e_dis_malaria_acute_e0", -4.53, "Table 2",
+  "dbp_erect", "slope", -10.26, "Table 2",
+  "dbp_erect", "e_dis_malaria_acute_e0", 2.91, "Table 2",
+  "sbp_erect", "slope", -11.05, "Supporting Table III",
+  "sbp_erect", "e_dis_malaria_acute_e0", -0.39, "Supporting Table III",
+  "sbp_postural", "slope", -0.38, "Supporting Table III",
+  "sbp_postural", "e_dis_malaria_acute_e0", -4.35, "Supporting Table III",
+  "dbp_supine", "slope", -4.65, "Supporting Table IV",
+  "dbp_supine", "e_dis_malaria_acute_e0", -0.35, "Supporting Table IV",
+  "dbp_postural", "slope", 4.87, "Supporting Table IV",
+  "dbp_postural", "e_dis_malaria_acute_e0", -2.94, "Supporting Table IV",
+  "QTcS", "slope", 10.43, "Table 3",
+  "QTcS", "e_bodytemp_cfb_e0", -3.97, "Table 3",
+  "QTcS", "e_male_e0", -17.35, "Table 3",
+  "QTcS", "e_age_e0", 4.16, "Table 3",
+  "QTcS", "e_rr_cfb_e0", -0.42, "Table 3",
+  "QTcF", "slope", 10.67, "Table 3",
+  "QTcF", "e_bodytemp_cfb_e0", -4.04, "Table 3",
+  "QTcF", "e_male_e0", -13.30, "Table 3",
+  "QTcF", "e_age_e0", 4.47, "Table 3",
+  "QTcF", "e_rr_cfb_e0", 11.63, "Table 3",
+  "QTcB", "slope", 10.26, "Table 3",
+  "QTcB", "e_bodytemp_cfb_e0", -3.90, "Table 3",
+  "QTcB", "e_male_e0", -21.05, "Table 3",
+  "QTcB", "e_age_e0", 3.87, "Table 3",
+  "QTcB", "e_rr_cfb_e0", -11.45, "Table 3",
+  "QRS", "slope", -0.47, "Supporting Table V",
+  "QRS", "e_bodytemp_cfb_e0", -0.30, "Supporting Table V",
+  "QRS", "e_male_e0", 5.09, "Supporting Table V",
+  "QRS", "e_age_e0", 1.08, "Supporting Table V",
+  "QRS", "e_rr_cfb_e0", 4.20, "Supporting Table V",
+  "PR", "slope", 2.01, "Supporting Table V",
+  "PR", "e_bodytemp_cfb_e0", -0.54, "Supporting Table V",
+  "PR", "e_male_e0", -0.06, "Supporting Table V",
+  "PR", "e_age_e0", 4.11, "Supporting Table V",
+  "PR", "e_rr_cfb_e0", 6.91, "Supporting Table V"
+)
+pd_names <- unique(published$model)
+pd_models <- setNames(
+  lapply(pd_names, function(x) rxode2::rxode2(readModelDb(paste0("Chan_2023_amodiaquine_", x)))),
+  pd_names
+)
+packaged <- bind_rows(lapply(pd_names, function(x) {
+  th <- pd_models[[x]]$theta
+  data.frame(model = x, parameter = names(th), packaged = unname(th))
+}))
+trace <- left_join(published, packaged, by = c("model", "parameter"))
+stopifnot(
+  !anyNA(trace$packaged),
+  all(abs(trace$packaged - trace$value) < 1e-9),
+  # every covariate coefficient of every packaged PD model is in the table
+  nrow(filter(packaged, grepl("^(slope|e_)", parameter), !grepl("^e_wt", parameter))) == nrow(published),
+  # every intercept is the unreported reference level, held at 0
+  all(filter(packaged, parameter == "e0")$packaged == 0)
+)
+knitr::kable(
+  trace |> select(model, parameter, value, source) |>
+    rename("Model (Chan_2023_amodiaquine_...)" = model, "Parameter" = parameter,
+           "Adjusted estimate" = value, "Source" = source),
+  caption = "Concentration-effect coefficients (slope per 750 nmol/L; temperature per degC; age per 10 years; RR per 300 ms)."
+)
+```
+
+# Virtual cohort
+
+```{r cohort}
+set.seed(2023)
+n_arm <- 100
+cohort <- tibble(
+  id = seq_len(2 * n_arm),
+  treatment = rep(c("Fixed-dose ASAQ (540 mg/day)", "Loose AS + AQ (612 mg/day)"), each = n_arm),
+  dose = rep(c(540, 612), each = n_arm),
+  # Table 1: weight median 59.0 kg (IQR 53.0-62.0); age median 24 (IQR 19-32)
+  WT = pmin(pmax(exp(rnorm(2 * n_arm, log(59), log(62 / 53) / 1.349)), 40), 90),
+  AGE = pmin(pmax(exp(rnorm(2 * n_arm, log(24), log(32 / 19) / 1.349)), 18), 60),
+  SEXF = rbinom(2 * n_arm, 1, 0.537)
+)
+obs_times <- sort(unique(c(seq(0, 72, by = 0.25), seq(78, 672, by = 6))))
+doses <- cohort |>
+  tidyr::crossing(time = c(0, 24, 48)) |>
+  mutate(amt = dose, evid = 1L, cmt = "depot", dvid = NA_integer_)
+obs <- cohort |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(amt = NA_real_, evid = 0L, cmt = NA_character_, dvid = 1L)
+events <- bind_rows(doses, obs) |>
+  arrange(id, time, desc(evid)) |>
+  # Covariates of the concentration-effect models, at their reference levels
+  # (drug-attributable effect only) unless changed below.
+  mutate(DIS_MALARIA_ACUTE = 0, BODYTEMP_CFB = 0, RR_CFB = 0)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Pharmacokinetic simulation
+
+Observation rows carry `dvid = 1` with no `cmt`; rxode2 returns both
+`Cc` (amodiaquine) and `Cc_deaq` (desethylamodiaquine) at every row.
+
+```{r sim-pk}
+mod_pk <- rxode2::rxode2(readModelDb("Chan_2023_amodiaquine"))
+sim <- rxode2::rxSolve(mod_pk, events, keep = c("treatment", "WT"), returnType = "data.frame")
+```
+
+## Concentration-time profiles
+
+Compare with Supporting Figure IX (prediction-corrected VPC; amodiaquine over
+days 0-2 and desethylamodiaquine over days 0-28, in nmol/L).
+
+```{r vpc, fig.height = 4}
+pk_long <- sim |>
+  select(id, time, Cc, Cc_deaq) |>
+  pivot_longer(c(Cc, Cc_deaq), names_to = "analyte", values_to = "conc") |>
+  mutate(analyte = ifelse(analyte == "Cc", "Amodiaquine", "Desethylamodiaquine")) |>
+  filter(time > 0, analyte == "Desethylamodiaquine" | time <= 54)
+pk_q <- pk_long |>
+  group_by(analyte, time) |>
+  summarise(p05 = quantile(conc, 0.05), p50 = median(conc), p95 = quantile(conc, 0.95), .groups = "drop") |>
+  # before the absorption lag has elapsed in most patients the lower
+  # percentile is 0, which a log axis cannot show
+  filter(p05 > 0)
+ggplot(pk_q, aes(time / 24)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line(aes(y = p50)) +
+  facet_wrap(~analyte, scales = "free") +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "Concentration (nmol/L)",
+       caption = "Median and 90% interval of 200 simulated patients. Compare with Supporting Figure IX.")
+```
+
+## NCA validation (PKNCA)
+
+Supporting Table I reports secondary parameters for amodiaquine and
+desethylamodiaquine. Simulated concentrations are converted from nmol/L to
+ng/mL with each analyte's own molecular weight before NCA. Cmax and Tmax are
+taken after the third dose (48-72 h; the peak of the course), the
+amodiaquine AUC over days 0-7 and the desethylamodiaquine AUC over days 0-28,
+as labelled in the table.
+
+```{r nca}
+nca_in <- sim |>
+  filter(!is.na(Cc)) |>
+  transmute(id, time, treatment,
+            Amodiaquine = Cc * 355.85 / 1000,
+            Desethylamodiaquine = Cc_deaq * 327.81 / 1000) |>
+  pivot_longer(c(Amodiaquine, Desethylamodiaquine), names_to = "analyte", values_to = "Cc")
+# The ODE solver leaves amodiaquine undershoots of integrator size late in
+# the washout; confirm they are noise relative to the peak, then floor them.
+undershoot <- nca_in |> group_by(analyte) |> summarise(ok = min(Cc) > -1e-6 * max(Cc))
+stopifnot(all(undershoot$ok))
+nca_in <- mutate(nca_in, Cc = pmax(Cc, 0))
+nca_in <- bind_rows(
+  nca_in,
+  nca_in |> distinct(id, treatment, analyte) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, analyte, time, .keep_all = TRUE) |>
+  arrange(id, analyte, time)
+conc_obj <- PKNCA::PKNCAconc(nca_in, Cc ~ time | treatment + analyte + id)
+dose_obj <- PKNCA::PKNCAdose(
+  events |> filter(evid == 1) |> select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+intervals <- bind_rows(
+  data.frame(analyte = c("Amodiaquine", "Desethylamodiaquine"), start = 48, end = 72,
+             cmax = TRUE, tmax = TRUE),
+  data.frame(analyte = "Amodiaquine", start = 0, end = 168, auclast = TRUE),
+  data.frame(analyte = "Desethylamodiaquine", start = 0, end = 672, auclast = TRUE),
+  data.frame(analyte = "Amodiaquine", start = 48, end = 168, half.life = TRUE),
+  data.frame(analyte = "Desethylamodiaquine", start = 168, end = 672, half.life = TRUE)
+) |>
+  mutate(across(c(cmax, tmax, auclast, half.life), ~ coalesce(.x, FALSE)))
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res)
+```
+
+```{r nca-compare}
+ref <- data.frame(
+  analyte = c("Amodiaquine", "Desethylamodiaquine"),
+  cmax = c(13.8, 240),
+  tmax = c(1.70, 3.61),
+  auclast = c(494, 31.7e3),
+  half.life = c(5.93, 13.4 * 24)
+)
+sim_cmp <- nca_tab |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  # PKNCA also reports Cmax/Tmax for the AUC and half-life intervals; keep
+  # the post-third-dose interval only.
+  filter(!(PPTESTCD %in% c("cmax", "tmax") & start != 48)) |>
+  select(analyte, PPTESTCD, PPORRES)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_cmp,
+  reference = ref,
+  by = "analyte",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "h*ng/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, digits = 2, caption = paste(
+  "Simulated cohort median versus Chan 2023 Supporting Table I. Tmax is",
+  "relative to the third dose. AUC: amodiaquine 0-7 days, desethylamodiaquine",
+  "0-28 days (31.7 h x ug/mL = 31,700 h x ng/mL).",
+  attr(cmp, "footnote")
+))
+med <- sim_cmp |>
+  group_by(analyte, PPTESTCD) |>
+  summarise(sim = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  left_join(pivot_longer(ref, -analyte, names_to = "PPTESTCD", values_to = "pub"),
+            by = c("analyte", "PPTESTCD")) |>
+  mutate(pct = 100 * (sim - pub) / pub)
+med_pct <- function(a, p) med$pct[med$analyte == a & med$PPTESTCD == p]
+stopifnot(
+  # Exposure of the metabolite that carries almost all of the total
+  # concentration: a mis-transcribed CL, V, dose, MW or allometric term
+  # moves these by far more than the bounds.
+  abs(med_pct("Desethylamodiaquine", "auclast")) < 15,
+  abs(med_pct("Desethylamodiaquine", "half.life")) < 15,
+  abs(med_pct("Amodiaquine", "auclast")) < 20,
+  abs(med_pct("Desethylamodiaquine", "cmax")) < 30,
+  abs(med_pct("Desethylamodiaquine", "tmax")) < 40
+)
+```
+
+## Mass-balance check
+
+With complete molar conversion, each subject's desethylamodiaquine exposure
+over all time equals `F * molar dose / CL_DEAQ`. The 0-28 day AUC must
+therefore fall below that bound, by the fraction remaining after day 28.
+
+```{r mass-balance}
+par_ind <- sim |>
+  group_by(id) |>
+  slice(1) |>
+  ungroup() |>
+  select(id, cl_deaq, fdepot)
+chk <- nca_tab |>
+  filter(analyte == "Desethylamodiaquine", PPTESTCD == "auclast") |>
+  mutate(id = as.integer(as.character(id))) |>
+  left_join(par_ind, by = "id") |>
+  left_join(select(cohort, id, dose), by = "id") |>
+  mutate(auc_inf_exact = fdepot * 3 * dose / 355.85 * 327.81 * 1000 / cl_deaq,
+         frac_by_day28 = PPORRES / auc_inf_exact)
+summary(chk$frac_by_day28)
+stopifnot(
+  # 0-28 d is ~70-80% of AUC0-inf at a 13-day half-life; never above 100%.
+  quantile(chk$frac_by_day28, 0.9) < 1,
+  median(chk$frac_by_day28) > 0.6
+)
+```
+
+# Concentration-effect models
+
+The intercepts and the random-intercept and residual variances of the
+regressions are not reported, so each packaged model holds its intercept
+`e0` at 0: the output is the difference from the reference-level mean (no
+drug, days 3-28, no temperature or RR change, female, age 24). Setting the
+covariates to those reference levels isolates the drug-attributable effect,
+`slope * Ctot / 750`.
+
+## Total concentration at Cmax
+
+The paper scales every slope to 750 nmol/L, "the population mean maximum
+plasma total concentration ... (or 250 ng/mL; Table S1)" (Results; Table 2
+footnote a). It is the rounded sum of the Supporting Table I medians,
+42.1 + 731 = 773 nmol/L. The simulated median individual peak total
+concentration is compared with that sum; the mean is right-skewed by the
+large IIV on the desethylamodiaquine central volume and is shown only for
+reference.
+
+```{r ctot}
+ctot_max <- sim |>
+  mutate(Ctot = Cc + Cc_deaq) |>
+  group_by(id) |>
+  summarise(ctot_max = max(Ctot), .groups = "drop")
+summary(ctot_max$ctot_max)
+stopifnot(abs(median(ctot_max$ctot_max) / 773 - 1) < 0.25)
+```
+
+## Drug-attributable effects per 100 nmol/L
+
+The Abstract restates the slopes per 100 nmol/L. For a typical patient with
+every covariate at its reference level, the output divided by the total
+concentration reproduces them.
+
+```{r per100-typical}
+abstract <- tibble::tribble(
+  ~model, ~per100_published,
+  "hr", -1.9,
+  "sbp_supine", -1.7,
+  "sbp_erect", -1.5,
+  "dbp_erect", -1.4,
+  "QTcS", 1.4,
+  "QTcF", 1.4,
+  "QTcB", 1.4
+)
+pd_out <- c("d_hr", "sbpcfb", "dbpcfb", "sbp_postural_dropcfb", "dbp_postural_dropcfb",
+            "QTcS", "QTcF", "QTc", "qrs", "pr")
+# The concentration-effect models have no dvid() endpoints; drop the column.
+ref_ev <- events |> filter(id == 1) |> mutate(WT = 59, AGE = 24, SEXF = 1) |> select(-dvid)
+typ <- bind_rows(lapply(pd_names, function(x) {
+  s <- rxode2::rxSolve(rxode2::zeroRe(pd_models[[x]], which = "omega"), ref_ev, returnType = "data.frame")
+  out <- intersect(pd_out, names(s))
+  data.frame(model = x, time = s$time, Ctot = s$Ctot, y = s[[out]])
+}))
+typ_per100 <- typ |>
+  filter(Ctot > 100) |>
+  group_by(model) |>
+  summarise(per100 = median(100 * y / Ctot), .groups = "drop") |>
+  inner_join(abstract, by = "model")
+stopifnot(
+  nrow(typ_per100) == nrow(abstract),
+  all(abs(round(typ_per100$per100, 1) - typ_per100$per100_published) < 0.051)
+)
+knitr::kable(typ_per100, digits = 2,
+             caption = "Drug-attributable change per 100 nmol/L versus the Abstract (rounded to 0.1).")
+```
+
+## Effect at Cmax
+
+For a typical 59 kg patient on the fixed-dose regimen, the drug-attributable
+effect at the individual peak total concentration. The paper's "at Cmax"
+statements equal the slopes, being defined at 750 nmol/L (pulse rate -14.6
+beats/min, supine SBP -12.4, erect SBP -11.0, supine DBP -4.7, erect DBP
+-10.3 mmHg, QTcS +10.4, QTcF +10.7, QTcB +10.3 ms).
+
+```{r at-cmax}
+typ |>
+  group_by(model) |>
+  summarise(Ctot_max = max(Ctot), effect_at_Cmax = y[which.max(Ctot)], .groups = "drop") |>
+  left_join(distinct(filter(published, parameter == "slope"), model, value), by = "model") |>
+  rename("Model" = model, "Peak total conc. (nmol/L)" = Ctot_max,
+         "Effect at peak" = effect_at_Cmax, "Published effect per 750 nmol/L" = value) |>
+  knitr::kable(digits = 1)
+```
+
+Across the simulated cohort (reference covariates, so PK variability only),
+the drug-attributable effect at each patient's own peak total concentration:
+
+```{r at-cmax-cohort}
+ev_ref <- mutate(events, SEXF = 1, AGE = 24) |> select(-dvid)
+cohort_pd <- bind_rows(lapply(pd_names, function(x) {
+  s <- rxode2::rxSolve(pd_models[[x]], ev_ref, returnType = "data.frame")
+  out <- intersect(pd_out, names(s))
+  data.frame(model = x, id = s$id, Ctot = s$Ctot, y = s[[out]])
+})) |>
+  group_by(model, id) |>
+  summarise(effect = y[which.max(Ctot)], .groups = "drop")
+cohort_pd |>
+  group_by(model) |>
+  summarise(median = median(effect), p05 = quantile(effect, 0.05),
+            p95 = quantile(effect, 0.95), .groups = "drop") |>
+  rename("Model" = model, "Median" = median, "5th percentile" = p05, "95th percentile" = p95) |>
+  knitr::kable(digits = 1, caption = "Drug-attributable effect at the individual peak total concentration, 200 simulated patients.")
+```
+
+```{r timecourse, fig.height = 5}
+typ |>
+  filter(model %in% c("hr", "sbp_supine", "dbp_erect", "QTcS")) |>
+  mutate(model = factor(model, levels = c("hr", "sbp_supine", "dbp_erect", "QTcS"),
+                        labels = c("Pulse rate change (beats/min)", "Supine SBP change (mmHg)",
+                                   "Erect DBP change (mmHg)", "QTcS (ms, vs reference)"))) |>
+  ggplot(aes(time / 24, y)) +
+  geom_line() +
+  facet_wrap(~model, scales = "free_y") +
+  labs(x = "Time (days)", y = "Drug-attributable effect",
+       caption = "Typical 59 kg patient, 540 mg/day for 3 days, covariates at reference levels.")
+```
+
+## Disease and covariate terms
+
+During days 0-2 the acute-malaria term adds to the drug effect. The example
+below sets `DIS_MALARIA_ACUTE = 1` for the first 72 h in the pulse-rate model
+(+2.98 beats/min) and a fall in temperature from +1.5 degC to baseline over
+the same period (+5.65 beats/min per degC).
+
+```{r covariates, fig.height = 3.5}
+ev_mal <- ref_ev |>
+  mutate(DIS_MALARIA_ACUTE = as.numeric(time < 72),
+         BODYTEMP_CFB = pmax(0, 1.5 * (1 - time / 72)))
+s_mal <- rxode2::rxSolve(rxode2::zeroRe(pd_models[["hr"]], which = "omega"), ev_mal, returnType = "data.frame")
+s_ref <- filter(typ, model == "hr")
+day1 <- which(s_mal$time == 24)
+stopifnot(abs(s_mal$d_hr[day1] - s_ref$y[s_ref$time == 24] - (2.98 + 5.65 * 1.5 * (1 - 24 / 72))) < 1e-6)
+bind_rows(
+  data.frame(time = s_ref$time, d_hr = s_ref$y, scenario = "Drug only"),
+  data.frame(time = s_mal$time, d_hr = s_mal$d_hr, scenario = "Drug + acute malaria + defervescence")
+) |>
+  filter(time <= 168) |>
+  ggplot(aes(time / 24, d_hr, colour = scenario)) +
+  geom_line() +
+  labs(x = "Time (days)", y = "Pulse rate change (beats/min)", colour = NULL) +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+* **Unreported intercepts and variances.** No intercept, random-intercept
+  variance or residual variance is printed for any of the twelve regressions
+  (main text, Supporting Information and its Tables III-V). Each model holds
+  its intercept at 0 and has no PD random effect or residual error, so its
+  output is the typical-value difference from the reference-level mean, and
+  only the PK layer is stochastic. To simulate absolute values, set `e0` to
+  a reference-level baseline (for example a patient's own pre-treatment
+  value for the change models).
+* **Centring of age.** The age coefficient is reported per 10 years without a
+  centring value; the models centre it on the cohort median of 24 years.
+  Because the intercept is unreported, any centring is equivalent.
+* **IIV scale.** The final IIV column of Supporting Table I prints a %CV equal
+  to 100 x sqrt(omega^2) (for example 0.0586 and 24.2%), not the footnote's
+  sqrt(exp(omega^2) - 1); the numeric values are used as omega^2, consistent
+  with the prior-estimate column and with the same group's Ding 2020 table.
+  The Vp(amodiaquine) %CV is printed as 27.4% where sqrt(0.0612) gives 24.7%,
+  a transposition in the source.
+* **Residual error.** Supporting Table I's footnote defines sigma as the
+  residual error variance; the packaged log-scale SDs are sqrt(0.108) =
+  0.329 and sqrt(0.255) = 0.505.
+* **Relative bioavailability.** Supporting Table I lists F only with IIV;
+  its typical value is held at 1 (relative bioavailability).
+* **Molar units.** Doses are amodiaquine base in mg and outputs are nmol/L,
+  with the free-base molecular weights 355.85 (amodiaquine) and 327.81 g/mol
+  (desethylamodiaquine). Supporting Table I's amodiaquine Cmax of 13.8 ng/mL
+  is printed as 42.1 nmol/L, which is the desethylamodiaquine molecular
+  weight; with amodiaquine's own weight it is 38.8 nmol/L. The NCA
+  comparison above is in ng/mL to avoid that conversion.
+* **Secondary parameters.** Supporting Table I gives the secondary
+  parameters of the 53 patients without saying how they were derived or
+  whether Tmax is after the first or the last dose; Tmax is compared after
+  the third dose. The desethylamodiaquine Cmax, AUC and half-life and the
+  amodiaquine AUC agree within 15%. The simulated amodiaquine Cmax is about
+  40% above the printed 13.8 ng/mL; the typical 59 kg patient's peak
+  (about 19 ng/mL) and the matching amodiaquine AUC indicate the difference
+  lies in the published summary rather than in the transcribed parameters,
+  and the parameters were not adjusted. The amodiaquine terminal half-life
+  (printed 5.93 h, range 0.861-72.1 h) depends strongly on the window fitted
+  because of the very large IIV on Q; the two-compartment typical value is
+  about 17 h. It is reported but not gated. Amodiaquine contributes about 5%
+  of the total concentration that drives the concentration-effect models.
+* **Malaria indicator.** `DIS_MALARIA_ACUTE` is 1 on treatment days 0-2 and
+  0 from day 3, as in Table 2. The source assesses vital signs on study
+  days, so the boundary at 72 h after the first dose is an approximation.
+* **Covariates of the regressions** (`BODYTEMP_CFB`, `RR_CFB`) are
+  time-varying inputs that the user supplies; this vignette holds them at 0
+  except in the covariate example.
+* **Cohort.** Weight and age were drawn log-normally from the Table 1 medians
+  and IQRs and truncated to 40-90 kg and 18-60 years; the split between the
+  two arms is not reported and is taken as equal.

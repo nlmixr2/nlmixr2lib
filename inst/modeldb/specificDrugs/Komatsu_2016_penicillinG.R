@@ -147,7 +147,7 @@ Komatsu_2016_penicillinG <- function() {
     # through-origin form, and the mL/min unit of the covariate
     # simultaneously.
     # ==================================================================
-    lcl <- log(0.21);  label("Slope of clearance on Cockcroft-Gault creatinine clearance, CL = lcl_exp x CRCL (L/h per mL/min)")  # Komatsu 2016 Table 5 row 'CL (L/h) = theta 1 x CLcr (mL/min)', theta1 = 0.21 (RSE 8.81%, bootstrap 95% CI 0.171-0.249); Table 4 final-model column gives the same 0.21 (95% CI 0.173-0.246)
+    lcl <- log(0.21);  label("Slope of clearance on Cockcroft-Gault creatinine clearance, CL = lcl_exp x CRCL (L/h/(mL/min))")  # Komatsu 2016 Table 5 row 'CL (L/h) = theta 1 x CLcr (mL/min)', theta1 = 0.21 (RSE 8.81%, bootstrap 95% CI 0.171-0.249); Table 4 final-model column gives the same 0.21 (95% CI 0.173-0.246)
     lvc <- log(28.9); label("Volume of distribution (L)")                                                                        # Komatsu 2016 Table 5 row 'Vd (L) = theta 2', theta2 = 28.9 (RSE 8.58%, bootstrap 95% CI 23.4-34.7); Table 4 final-model column gives the same 28.9 (95% CI 24.0-33.7)
 
     # ==================================================================
@@ -174,7 +174,7 @@ Komatsu_2016_penicillinG <- function() {
     # eps ij))' with 'variance sigma 2'. Table 5 reports sigma^2 =
     # 0.0304; rxode2's prop() takes the SD, so sqrt(0.0304) = 0.174356.
     # ==================================================================
-    propSd <- 0.174356; label("Proportional residual error SD (unitless fraction of the predicted concentration)")  # sqrt of Komatsu 2016 Table 5 row 'epsilon' = 0.0304 (a variance; RSE 5.85%, bootstrap 95% CI 0.0265-0.0342); the Results text prints the corresponding CV as 17.4%
+    propSd <- 0.174356; label("Proportional residual error SD; fraction of the predicted concentration (fraction)")  # sqrt of Komatsu 2016 Table 5 row 'epsilon' = 0.0304 (a variance; RSE 5.85%, bootstrap 95% CI 0.0265-0.0342); the Results text prints the corresponding CV as 17.4%
   })
 
   model({

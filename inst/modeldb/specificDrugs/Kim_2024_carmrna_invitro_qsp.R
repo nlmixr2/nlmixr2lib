@@ -31,6 +31,7 @@ Kim_2024_carmrna_invitro_qsp <- function() {
     dosing = "pM",
     concentration = "percent surface CAR expression"
   )
+  dosing <- "mrna_media"
 
   # No patient/experimental covariates: the model is a typical-value mechanism
   # with IIV on the CAR-formation parameters only. Dose amount and timing are
@@ -122,7 +123,7 @@ Kim_2024_carmrna_invitro_qsp <- function() {
     etalkdeg ~ 0.000184943 # Table 2, IIV on k_deg = 1.36 percent CV (RSE 87.6%); log(1 + 0.0136^2)
 
     # Combined residual error on percent surface CAR expression (Table 2).
-    addSd <- 0.041 ; label("Additive (constant) residual error on percent CAR (percent)")       # Table 2, 'a', RSE 11.7%
+    addSd <- 0.041 ; label("Additive (constant) residual error on percent CAR (%)")       # Table 2, 'a', RSE 11.7%
     propSd <- 0.18 ; label("Proportional residual error on percent CAR (fraction)")             # Table 2, 'b', RSE 14.2%
   })
 
@@ -139,7 +140,10 @@ Kim_2024_carmrna_invitro_qsp <- function() {
     #    Sigmoidal (Hill) CAR-formation rate driven by free intracellular
     #    mRNA, and the dilution flux from untransduced T-cell proliferation.
     # ----------------------------------------------------------------------
-    carprod <- emax * mrna_free^hill / (ec50^hill + mrna_free^hill)
+    #    Past washout, integration noise can take mrna_free slightly
+    #    negative, where the non-integer Hill power is NaN.
+    mrna_free_pos <- max(mrna_free, 0)
+    carprod <- emax * mrna_free_pos^hill / (ec50^hill + mrna_free_pos^hill)
     dilflux <- kg_cell * rc_complex
 
     # ----------------------------------------------------------------------

@@ -60,8 +60,8 @@ Muntau_2017_sapropterin <- function() {
     lc0   <- log(12.6);  label("Endogenous BH4 baseline plasma concentration (ug/L)")  # Muntau 2017 Table 3: C0 = 12.6 ug/L
 
     # Body-weight covariate effects: power form normalized to a 70 kg reference.
-    e_wt_cl <- 0.839; label("Power exponent of body weight on CL/F (unitless, reference 70 kg)")  # Muntau 2017 Table 3: 'Coefficient describing effect of weight on CL/F' = 0.839
-    e_wt_vc <- 0.573; label("Power exponent of body weight on V/F (unitless, reference 70 kg)")   # Muntau 2017 Table 3: 'Coefficient describing effect of weight on V/F' = 0.573
+    e_wt_cl <- 0.839; label("Power exponent of body weight on CL/F; reference 70 kg (unitless)")  # Muntau 2017 Table 3: 'Coefficient describing effect of weight on CL/F' = 0.839
+    e_wt_vc <- 0.573; label("Power exponent of body weight on V/F; reference 70 kg (unitless)")   # Muntau 2017 Table 3: 'Coefficient describing effect of weight on V/F' = 0.573
 
     # Inter-individual variability. Table 3 reports IIV_CL and IIV_V2 as %CV
     # and the Pearson correlation between random effects on CL/F and V/F.
@@ -75,7 +75,7 @@ Muntau_2017_sapropterin <- function() {
     # without explicit mention of LTBS / log-additive parameterization;
     # encoded here as a proportional (constant-CV) residual on the linear
     # scale. See the vignette's Assumptions and deviations section.
-    propSd <- 0.6530; label("Proportional residual error (fraction CV)")  # Muntau 2017 Table 3: Residual error %CV = 65.30
+    propSd <- 0.6530; label("Proportional residual error; fraction CV (fraction)")  # Muntau 2017 Table 3: Residual error %CV = 65.30
   })
 
   model({

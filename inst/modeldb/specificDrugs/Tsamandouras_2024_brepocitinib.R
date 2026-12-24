@@ -84,7 +84,7 @@ Tsamandouras_2024_brepocitinib <- function() {
 
     # Baseline PASI: THETA(1), logit-normal between the bounds 12 (the
     # inclusion criterion) and 72 (the scale maximum), Eq. 14.
-    logitrbase <- logit((18.00 - 12) / (72 - 12)); label("Logit of the typical baseline PASI rescaled to its (12, 72) bounds (logit scale; BSL = 18.00 on the PASI scale)") # Table 2 BSL = 18.00 (RSE 2.69%); Online Resource 1 LGBASE = LOG((TVBASE-12)/(72-TVBASE))
+    logitrbase <- logit((18.00 - 12) / (72 - 12)); label("Logit of the typical baseline PASI rescaled to its (12, 72) bounds; BSL = 18.00 on the PASI scale (unitless)") # Table 2 BSL = 18.00 (RSE 2.69%); Online Resource 1 LGBASE = LOG((TVBASE-12)/(72-TVBASE))
 
     # Drug effect: THETA(2)-THETA(4), Eq. 11-12.
     imax <- fixed(1); label("Maximum fractional inhibition of the production of the latent variable R (unitless)") # Online Resource 1 $THETA '1 FIX ; IMAX' (fixed to 1, included 'just for completeness')
@@ -92,13 +92,13 @@ Tsamandouras_2024_brepocitinib <- function() {
     lkout <- log(0.067); label("First-order turnover rate constant of the latent variable R, kout = kin (1/day)") # Table 2 kout = 0.067 Day-1 (RSE 13.42%); footnote 'kin = kout'
 
     # Placebo effect: THETA(5)-THETA(6), Eq. 10.
-    logitpmax <- logit(0.489); label("Logit of the maximum placebo effect Pmax, a fraction of baseline PASI (logit scale; Pmax = 0.489)") # Table 2 Pmax = 0.489 (RSE 8.41%); Online Resource 1 LGPMAX = LOG(TVPMAX/(1-TVPMAX))
+    logitpmax <- logit(0.489); label("Logit of the maximum placebo effect Pmax, a fraction of baseline PASI; Pmax = 0.489 (unitless)") # Table 2 Pmax = 0.489 (RSE 8.41%); Online Resource 1 LGPMAX = LOG(TVPMAX/(1-TVPMAX))
     lkpbo <- log(0.047); label("First-order rate constant of onset of the placebo effect, kp (1/day)") # Table 2 kp = 0.047 Day-1 (RSE 6.48%)
 
     # Zero-inflated beta likelihood: THETA(7)-THETA(9), Eq. 3-8 and 13.
     lphi <- log(31.25); label("Precision phi of the beta distribution of PASI/72 (unitless)") # Table 2 phi = 31.25 (RSE 8.74%)
-    logite0_pasi0 <- 2.228; label("Intercept zeta1 of the logit of the probability of PASI = 0 (logit scale)") # Table 2 zeta1 = 2.228 (RSE 39.95%)
-    e_mu_pasi0 <- 62.67; label("Slope zeta2 by which the logit of the probability of PASI = 0 falls per unit of the beta mean mu (logit units)") # Table 2 zeta2 = 62.67 (RSE 20.24%)
+    logite0_pasi0 <- 2.228; label("Intercept zeta1 of the logit of the probability of PASI = 0 (unitless)") # Table 2 zeta1 = 2.228 (RSE 39.95%)
+    e_mu_pasi0 <- 62.67; label("Slope zeta2 by which the logit of the probability of PASI = 0 falls per unit of the beta mean mu (unitless)") # Table 2 zeta2 = 62.67 (RSE 20.24%)
 
     # Online Resource 1 $OMEGA: only ETA(1) on BASE is estimated; the etas on
     # IMAX, IC50, KOUT, PMAX and KP are '0 FIX' and are omitted here.

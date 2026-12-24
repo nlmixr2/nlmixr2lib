@@ -73,7 +73,7 @@ Schulthess_2017_moderator_inhi <- function() {
     # introduces a volume; the supplementary R script adds the dose to that
     # same state. vc is therefore fixed at 1 so that Cc == central, which
     # keeps the dimensional structure visible without changing any result.
-    lvc  <- fixed(log(1))     ; label("Central volume of distribution Vc (L; implied = 1, see notes)")   # Eq. 5 - no volume in the source; dose is added directly to the concentration
+    lvc  <- fixed(log(1))     ; label("Central volume of distribution Vc; implied = 1, see notes (L)")   # Eq. 5 - no volume in the source; dose is added directly to the concentration
     # kel is a SWEPT quantity, not an estimate. The value below is the
     # INTERMEDIATE elimination rate of the Figure 5d time course, the one
     # that shows the strongest amplification; the vignette sweeps kel over

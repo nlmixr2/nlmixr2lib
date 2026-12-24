@@ -108,7 +108,7 @@ Liu_2022_tcdd_pbpk <- function() {
     # Exposure. Constant daily dietary intake, oral (ng/kg bw/day).
     # -------------------------------------------------------------------
     MSTOT <- fixed(0.02)
-    label("Daily oral dietary intake of TCDD (ng/kg bw/day)") # DLC_human_cmd.m g.MSTOT PoD = 0.02 (RfD = 7e-4); paper Section 3.1
+    label("Daily oral dietary intake of TCDD; bw (ng/kg/day)") # DLC_human_cmd.m g.MSTOT PoD = 0.02 (RfD = 7e-4); paper Section 3.1
 
     # -------------------------------------------------------------------
     # Chemical-specific parameters, TCDD.

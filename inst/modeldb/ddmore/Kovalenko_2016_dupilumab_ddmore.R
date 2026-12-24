@@ -86,20 +86,20 @@ Kovalenko_2016_dupilumab_ddmore <- function() {
     #   V2 = exp((MU_1 + ETA(1)) * (WT/75)^0.75)
     # so MU_1 (= lvc) coincides with log(V2) only at WT = 75 kg. At 75 kg
     # this gives V2 ~ 2.024 L (vs publication Table 2: 2.74 L).
-    lvc      <- 0.705    ; label("V2 covariate parameter; log(V2) at 75 kg (log L)")           # .lst FINAL TH 1 (POPV2)
+    lvc      <- 0.705    ; label("V2 covariate parameter; log(V2) at 75 kg (L)")           # .lst FINAL TH 1 (POPV2)
 
     # Linear elimination rate constant (1/d), log scale.  KE = exp(MU_2 + ETA(2)).
     # .lst final TH 2 = -1.40 -> typical kel = exp(-1.40) ~ 0.247 1/d (vs Table 2: 0.0459 1/d).
-    lkel      <- -1.40    ; label("Linear elimination rate constant kel (log 1/d)")              # .lst FINAL TH 2 (POPKE)
+    lkel      <- -1.40    ; label("Linear elimination rate constant kel (1/day)")              # .lst FINAL TH 2 (POPKE)
 
     # Maximum target-mediated elimination rate Vmax (mg/L/d), log scale.
     # VM = exp(MU_3 + ETA(3)).  .lst final TH 3 = -1.08 -> Vmax ~ 0.339 mg/L/d
     # (vs Table 2: 0.968 mg/L/d).
-    lvmax    <- -1.08    ; label("Maximum target-mediated elimination rate Vmax (log mg/L/d)") # .lst FINAL TH 3 (POPVM)
+    lvmax    <- -1.08    ; label("Maximum target-mediated elimination rate Vmax (mg/L/day)") # .lst FINAL TH 3 (POPVM)
 
     # First-order absorption rate constant (1/d), log scale.  KA = exp(MU_4 + ETA(4)).
     # .lst final TH 4 = -1.04 -> ka ~ 0.353 1/d (vs Table 2: 0.254 1/d).
-    lka      <- -1.04    ; label("First-order absorption rate constant ka (log 1/d)")          # .lst FINAL TH 4 (POPKA)
+    lka      <- -1.04    ; label("First-order absorption rate constant ka (1/day)")          # .lst FINAL TH 4 (POPKA)
 
     # Subcutaneous bioavailability.  The .ctl encodes BIO = MU_5 + ETA(5) on
     # the linear scale (no log transform); however, ETA(5) is FIXED at 0 in
@@ -108,7 +108,7 @@ Kovalenko_2016_dupilumab_ddmore <- function() {
     # for convention compliance; the back-transformed typical fraction is
     # exp(lfdepot), and the predicted concentration profile is identical to
     # the .ctl's linear-MU encoding.
-    lfdepot  <- log(0.615) ; label("Subcutaneous bioavailability (log fraction)")               # .lst FINAL TH 5 (POPBIO) = 0.615 on linear scale
+    lfdepot  <- log(0.615) ; label("Subcutaneous bioavailability (fraction)")               # .lst FINAL TH 5 (POPBIO) = 0.615 on linear scale
 
     # Central-to-peripheral and peripheral-to-central rate constants (1/d).
     # The .ctl encodes K23 = MU_6 + ETA(6) and K32 = MU_7 + ETA(7) on LINEAR
@@ -116,8 +116,8 @@ Kovalenko_2016_dupilumab_ddmore <- function() {
     # $OMEGA, so there is no IIV on these.
     # .lst final TH 6 = 0.0475 (vs Table 2 k23 = 0.0652 1/d).
     # .lst final TH 7 = 0.105  (vs Table 2 k32 = 0.129 1/d).
-    k23      <- 0.0475   ; label("Central-to-peripheral rate constant (1/d)")                  # .lst FINAL TH 6 (POPK23)
-    k32      <- 0.105    ; label("Peripheral-to-central rate constant (1/d)")                  # .lst FINAL TH 7 (POPK32)
+    k23      <- 0.0475   ; label("Central-to-peripheral rate constant (1/day)")                  # .lst FINAL TH 6 (POPK23)
+    k32      <- 0.105    ; label("Peripheral-to-central rate constant (1/day)")                  # .lst FINAL TH 7 (POPK32)
 
     # Michaelis-Menten constant (mg/L).  Fixed at 0.01 in the .ctl ($THETA
     # `(0.01 FIXED)`) per the publication, which fixed km at 0.01 mg/L because
@@ -145,8 +145,8 @@ Kovalenko_2016_dupilumab_ddmore <- function() {
     # mg/L.  Translated to nlmixr2 via the small-SD linearization
     # exp(SD1*ERR1) ~ 1 + SD1*ERR1, which is exact to within ~0.1% for SD1 of
     # the magnitude reported here.  .lst final TH 9 = 0.0377.
-    propSd   <- 0.0377   ; label("Proportional residual SD on log scale")                      # .lst FINAL TH 9 (POPSD1)
-    addSd    <- fixed(0.03); label("Additive residual SD (mg/L; from .ctl)")               # .ctl $ERROR SD2 = 0.03
+    propSd   <- 0.0377   ; label("Proportional residual SD on log scale (fraction)")                      # .lst FINAL TH 9 (POPSD1)
+    addSd    <- fixed(0.03); label("Additive residual SD; from .ctl (mg/L)")               # .ctl $ERROR SD2 = 0.03
   })
 
   model({

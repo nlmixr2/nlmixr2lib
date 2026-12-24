@@ -104,8 +104,8 @@ Yamada_2025_zolbetuximab <- function() {
     # reference values (BSA 1.70 m^2, ALB 39.1 g/L, HGB 118 g/L, TBILI 0.38 mg/dL).
     # Categorical covariates enter via the NONMEM dummy-variable form
     # (param = typical * (1 + theta * I)).
-    e_bsa_cl                <-  1.06;   label("Power exponent of BSA on CLss, CLT, Q (unitless; shared CL exponent)")  # Yamada 2025 Table 1
-    e_bsa_vc_vp             <-  0.968;  label("Power exponent of BSA on V1, V2 (unitless; shared volume exponent)")    # Yamada 2025 Table 1
+    e_bsa_cl                <-  1.06;   label("Power exponent of BSA on CLss, CLT, Q; shared CL exponent (unitless)")  # Yamada 2025 Table 1
+    e_bsa_vc_vp             <-  0.968;  label("Power exponent of BSA on V1, V2; shared volume exponent (unitless)")    # Yamada 2025 Table 1
     e_alb_cl             <- -0.535;  label("Power exponent of albumin on CLss (unitless)")                          # Yamada 2025 Table 1
     e_alb_kdecay            <-  1.48;   label("Power exponent of albumin on Kdecay (unitless)")                        # Yamada 2025 Table 1
     e_hgb_vc                <- -0.374;  label("Power exponent of hemoglobin on V1 (unitless)")                         # Yamada 2025 Table 1

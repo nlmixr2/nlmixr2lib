@@ -7,6 +7,7 @@ Fukaya_2023_glucarpidase_methotrexate <- function() {
     dosing = "umol (methotrexate, into central); mg (glucarpidase protein mass, into central_cpg2)",
     concentration = "umol/L (methotrexate, Cc); mg/L (glucarpidase, Cc_cpg2)"
   )
+  dosing <- c("central_cpg2", "central")
 
   covariateData <- list(
     WT = list(
@@ -71,7 +72,7 @@ Fukaya_2023_glucarpidase_methotrexate <- function() {
     lvc <- log(0.386); label("MTX central volume per (WT/BSA) (L)") # Table 4, tvVcMTX = 0.386 L
     lvp <- log(3.052); label("MTX peripheral volume per (WT/60) (L)") # Table 4, tvVpMTX = 3.052 L
     lq <- fixed(log(0.0778)); label("MTX intercompartmental clearance (L/h)") # Table 4, Q = 0.0778 L/h, held constant at the Fukuhara 2008 Japanese MTX value (Section 3.2.2)
-    lalpha <- log(6.545e5); label("Conversion constant alpha, Vmax = alpha * [CPG2] (umol/h per mg/L of glucarpidase)") # Table 4, tv alpha = 6.545 x 10^5 (reported as L/h)
+    lalpha <- log(6.545e5); label("Conversion constant alpha, Vmax = alpha * [CPG2]; per unit of glucarpidase (umol/h/(mg/L))") # Table 4, tv alpha = 6.545 x 10^5 (reported as L/h)
     km_cpg2 <- fixed(86); label("Michaelis-Menten constant of MTX hydrolysis by glucarpidase (umol/L)") # Table 4, Km = 86 umol, held constant; Section 3.2.2 equation, 86 umol/L (EMA Voraxaze assessment report)
 
     # IIV reported as CV%; omega^2 = log(CV^2 + 1)

@@ -64,8 +64,8 @@ Belldina_2003_cysteamine <- function() {
 
     # Allometric exponents -- fixed at 1.0 on all clearances and volumes
     # to reflect the paper's per-kg parameterisation (linear weight effect).
-    e_wt_cl_q  <- fixed(1.0); label("Shared allometric exponent on CL and Q (paper per-kg = linear)")    # Table 2 per-kg parameterisation
-    e_wt_vc_vp <- fixed(1.0); label("Shared allometric exponent on Vc and Vp (paper per-kg = linear)")   # Table 2 per-kg parameterisation
+    e_wt_cl_q  <- fixed(1.0); label("Shared allometric exponent on CL and Q (paper per-kg = linear) (unitless)")    # Table 2 per-kg parameterisation
+    e_wt_vc_vp <- fixed(1.0); label("Shared allometric exponent on Vc and Vp (paper per-kg = linear) (unitless)")   # Table 2 per-kg parameterisation
 
     # ----------------------------------------------------------------
     # PD -- Table 3 arithmetic means; effect-site (Ce) drives a
@@ -73,7 +73,7 @@ Belldina_2003_cysteamine <- function() {
     # ----------------------------------------------------------------
     lec50 <- log(15.3);  label("Effect-site cysteamine concentration for 50% maximal cystine reduction EC50 (uM)")        # Table 3: EC50 mean = 15.3 uM (range 0.6-61.1; geomean 5.6)
     lke0  <- log(2.2);   label("Effect-compartment equilibration rate constant ke0 (1/h)")                                # Table 3: Ke0 mean = 2.2 1/h (range 0.2-8.9; geomean 1.3)
-    lbl   <- log(0.91);  label("Baseline WBC cystine content BL (nmol cystine / mg protein)")                              # Table 3: BL mean = 0.91 nmol/mg (range 0.13-1.9; geomean 0.76)
+    lbl   <- log(0.91);  label("Baseline WBC cystine content BL (nmol/mg)")                              # Table 3: BL mean = 0.91 nmol/mg (range 0.13-1.9; geomean 0.76)
 
     # ----------------------------------------------------------------
     # IIV -- the source paper did NOT estimate population OMEGAs.
@@ -101,7 +101,7 @@ Belldina_2003_cysteamine <- function() {
     # vignette Assumptions and deviations section; a refit can re-estimate.
     # ----------------------------------------------------------------
     propSd        <- fixed(0); label("Proportional residual error on plasma cysteamine Cc (fraction)")  # Belldina 2003 specifies a proportional structure but reports no SD; encoded as fixed(0) per the library policy for unreported residual error (see vignette Errata)
-    addSd_cystine <- fixed(0); label("Additive residual error on WBC cystine output (nmol cystine / mg protein)")  # Belldina 2003 reports no residual-error structure for cystine; encoded as fixed(0) per the library policy for unreported residual error (see vignette Errata)
+    addSd_cystine <- fixed(0); label("Additive residual error on WBC cystine output (nmol/mg)")  # Belldina 2003 reports no residual-error structure for cystine; encoded as fixed(0) per the library policy for unreported residual error (see vignette Errata)
   })
 
   model({

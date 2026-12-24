@@ -77,8 +77,8 @@ Asiimwe_2025_trastuzumabEmtansine_mbma <- function() {
     # per-trial weighting. Simulation for a study of size N should
     # scale these SDs by 1 / sqrt(N).
     # ============================================================
-    propSd <- 0.430;     label("Proportional residual error SD (fraction; unweighted study-level)")  # Asiimwe 2025 Table 1 T-DM1: weighted proportional error = 0.430 (RSE 9.1%)
-    addSd  <- 2633.766;  label("Additive residual error SD on Cc (ng/mL; unweighted study-level)")   # Asiimwe 2025 Table 1 T-DM1: constant error = 2633.766 ng/mL (RSE 6.1%)
+    propSd <- 0.430;     label("Proportional residual error SD; unweighted study-level (fraction)")  # Asiimwe 2025 Table 1 T-DM1: weighted proportional error = 0.430 (RSE 9.1%)
+    addSd  <- 2633.766;  label("Additive residual error SD on Cc; unweighted study-level (ng/mL)")   # Asiimwe 2025 Table 1 T-DM1: constant error = 2633.766 ng/mL (RSE 6.1%)
   })
 
   model({

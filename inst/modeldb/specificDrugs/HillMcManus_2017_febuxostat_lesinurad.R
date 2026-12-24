@@ -7,6 +7,7 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
     dosing = "mg",
     concentration = "mg/dL"
   )
+  dosing <- c("depot_febx", "depot_lesn")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -70,8 +71,8 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
     lvp_febx       <- log(222);   label("Febuxostat apparent peripheral volume Vp/F (dL)")                         # Table 2: Vp/F 222 dL, BSV NE
     lq_febx        <- log(55.7);  label("Febuxostat apparent intercompartmental clearance Q/F (dL/h)")             # Table 2: Q/F 55.7 dL/h, BSV NE
     ltlag_febx     <- log(0.23);  label("Febuxostat absorption lag time Tlag (h)")                                 # Table 2: Tlag 0.23 h, BSV NE
-    e_crcl_cl_febx <- fixed(0.142); label("CrCl additive effect on febuxostat CL/F ((dL/h) per mL/min)")          # Table 2: b_CrCl 0.142, NA
-    e_wt_cl_febx   <- fixed(0.155); label("WT additive effect on febuxostat CL/F ((dL/h) per kg)")                # Table 2: b_WT 0.155, NA
+    e_crcl_cl_febx <- fixed(0.142); label("CrCl additive effect on febuxostat CL/F ((dL/h)/(mL/min))")          # Table 2: b_CrCl 0.142, NA
+    e_wt_cl_febx   <- fixed(0.155); label("WT additive effect on febuxostat CL/F ((dL/h)/kg)")                # Table 2: b_WT 0.155, NA
 
     # ============================================================
     # Lesinurad 2-compartment PK with first-order absorption + lag
@@ -87,8 +88,8 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
     lvp_lesn       <- log(83);    label("Lesinurad apparent peripheral volume Vp/F (dL)")                          # Table 2: Vp/F 83 dL, BSV CV% 20.5
     lq_lesn        <- log(4.48);  label("Lesinurad apparent intercompartmental clearance Q/F (dL/h)")              # Table 2: Q/F 4.48 dL/h, BSV NE
     ltlag_lesn     <- log(0.233); label("Lesinurad absorption lag time Tlag (h)")                                  # Table 2: Tlag 0.233 h, BSV CV% 38.9
-    e_crcl_cl_lesn <- fixed(0.322); label("Lesinurad CrCl power exponent on CL/F (unitless, reference 87 mL/min)") # Table 2: b_CrCl 0.322, NA
-    e_wt_vc_lesn   <- fixed(0.511); label("Lesinurad WT power exponent on Vc/F (unitless, reference 70 kg)")       # Table 2: b_WT 0.511, NA
+    e_crcl_cl_lesn <- fixed(0.322); label("Lesinurad CrCl power exponent on CL/F; reference 87 mL/min (unitless)") # Table 2: b_CrCl 0.322, NA
+    e_wt_vc_lesn   <- fixed(0.511); label("Lesinurad WT power exponent on Vc/F; reference 70 kg (unitless)")       # Table 2: b_WT 0.511, NA
 
     # ============================================================
     # System PD parameters (Figure 1 + Table 1, healthy-subject typical values)
@@ -123,7 +124,7 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
     # ============================================================
     e0                 <- fixed(6.77);   label("Lesinurad reference baseline sUA E0 used in direct-Emax derivation (mg/dL)")  # Table 1 theta_13, Literature
     le_dmax            <- log(2.55);     label("Lesinurad direct-Emax maximum reduction in sUA E_Dmax (mg/dL)")               # Table 1 theta_14, Literature; eta4 SD^2 = 0.346
-    e_crcl_e_dmax_lesn <- fixed(0.564);  label("Lesinurad CrCl power exponent on E_Dmax (unitless, reference 87 mL/min)")     # Table 1 theta_15, Literature
+    e_crcl_e_dmax_lesn <- fixed(0.564);  label("Lesinurad CrCl power exponent on E_Dmax; reference 87 mL/min (unitless)")     # Table 1 theta_15, Literature
     ec_d50             <- fixed(0.0974); label("Lesinurad direct-Emax EC_D50 (mg/dL)")                                         # Table 1 theta_16, Literature
 
     # ============================================================

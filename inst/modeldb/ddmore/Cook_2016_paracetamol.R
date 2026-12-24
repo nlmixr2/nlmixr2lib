@@ -86,7 +86,7 @@ Cook_2016_paracetamol <- function() {
     # scales as BWS^e_wt_cl_apaps with the exponent estimated.
     lvc       <- log(1.06)         ; label("V1 plasma APAP per kg (L/kg)")  # .lst FINAL TH1
     lcl_apapg <- log(0.266 / 1000) ; label("Formation clearance to APAP-G per kg (L/min/kg)")  # .lst FINAL TH2 with /1000 scale per .mod
-    lcl_apaps <- log(1.46  / 1000) ; label("Formation clearance to APAP-S coefficient (L/min at BWS=1 kg)")  # .lst FINAL TH3 with /1000 scale per .mod
+    lcl_apaps <- log(1.46  / 1000) ; label("Formation clearance to APAP-S coefficient; at BWS=1 kg (L/min)")  # .lst FINAL TH3 with /1000 scale per .mod
     lcl       <- log(0.285 / 1000) ; label("Renal clearance of unchanged APAP per kg (L/min/kg)")  # .lst FINAL TH4 with /1000 scale per .mod
 
     # Allometric exponent estimated only on cl_apaps (the only fitted exponent

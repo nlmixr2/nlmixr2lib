@@ -13,6 +13,7 @@ Khera_2024_dyp688_mouse <- function() {
     dosing = "nmol (antibody; one record per ADC species, see description)",
     concentration = "nM (antibody concentration; 1000 * nmol / mL)"
   )
+  dosing <- c("dar2_central", "dar1_central", "dar0_central")
 
   compartmentData <- list(
     dar2_central = list(
@@ -111,7 +112,7 @@ Khera_2024_dyp688_mouse <- function() {
     expSd_Cc_inactive <- 0.244
     label("Log-scale residual SD of inactive ADC (unitless)") # Supplement Monolix output aTOTAL_ADC_INACTIVE_SEQUENTIAL = 0.244 (RSE 7.73%)
     addSd_active_payload_pct <- 0.654
-    label("Additive residual SD of percent active conjugated payload (percentage points)") # Supplement Monolix output ap_ACTIVE_CONJUGATED_PAYLOAD_HOMOGENOUS = 0.654; Table 1 0.65 (RSE 28.5%)
+    label("Additive residual SD of percent active conjugated payload; percentage points (%)") # Supplement Monolix output ap_ACTIVE_CONJUGATED_PAYLOAD_HOMOGENOUS = 0.654; Table 1 0.65 (RSE 28.5%)
     propSd_active_payload_pct <- 0.209
     label("Proportional residual SD of percent active conjugated payload (fraction)") # Supplement Monolix output bp_ACTIVE_CONJUGATED_PAYLOAD_HOMOGENOUS = 0.209; Table 1 0.21 (RSE 10.3%)
   })

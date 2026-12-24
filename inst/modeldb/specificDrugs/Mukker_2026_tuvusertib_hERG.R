@@ -102,14 +102,14 @@ Mukker_2026_tuvusertib_hERG <- function() {
     # tuvusertib -- the two reported units are mutually consistent.
 
     lhill <- log(1.12)
-    label("Log Hill coefficient of the hERG concentration-response curve (dimensionless)")
+    label("Log Hill coefficient of the hERG concentration-response curve (unitless)")
     # Mukker 2026 Results 3.1: Hill coefficient = 1.12. The paper calls
     # it 'Hill coefficient'; the canonical ini() name is `lhill` and the
     # bare in-model name `hill` (see parameter-names.md, 'Sigmoidal PD
     # shape parameters'). Close to 1, i.e. nearly hyperbolic binding.
 
     limax <- fixed(log(1))
-    label("Log maximal fractional hERG block (1 = complete block; see notes)")
+    label("Log maximal fractional hERG block; 1 = complete block; see notes (fraction)")
     # NOT reported in the source. Fixed at 1 (log(1) = 0), the standard
     # three-parameter reduction of the Hill equation used for a
     # normalised fractional-block patch-clamp curve, in which the IC50
@@ -131,7 +131,7 @@ Mukker_2026_tuvusertib_hERG <- function() {
     # 0 so the model returns the deterministic curve.
     # ==================================================================
     addSd <- fixed(0)
-    label("Additive residual error on fractional hERG block (ZERO - not reported in source)")
+    label("Additive residual error on fractional hERG block; ZERO - not reported in source (fraction)")
   })
 
   model({

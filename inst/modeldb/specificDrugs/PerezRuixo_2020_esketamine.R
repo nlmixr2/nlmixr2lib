@@ -10,6 +10,7 @@ PerezRuixo_2020_esketamine <- function() {
   )
   vignette <- "PerezRuixo_2020_esketamine"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "depot2", "depot3")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -144,15 +145,15 @@ PerezRuixo_2020_esketamine <- function() {
     #   (3) PO solution via PO depot (depot3 -> liver, sequential zero-first-
     #       order with duration Dpo and rate ka_po and bioavailability Fgut).
     # Section 2.3 of Perez-Ruixo 2020 and Fig. 1 describe the structure.
-    logitFRn       <- log(0.54 / (1 - 0.54));  label("Logit-transformed per-spray fraction of nasal dose absorbed via nasal cavity (FRn = 0.54, unitless)")  # Table 3: FRn = 0.54
+    logitFRn       <- log(0.54 / (1 - 0.54));  label("Logit-transformed per-spray fraction of nasal dose absorbed via nasal cavity; FRn = 0.54 (unitless)")  # Table 3: FRn = 0.54
     e_japanese_FRn <- 1.34;                    label("Multiplicative factor on FRn for Japanese race (unitless)")                                              # Table 3: Japanese on FRn = 1.34
     dose_FRn_effect <- 0.62;                   label("Per-spray FRn reduction factor for the second and subsequent 28-mg sprays of a single nasal dose (unitless)") # Table 3: Dose on FRn = 0.62 (38% decrease for subsequent 28-mg sprays). NOT applied dynamically in this model() block; consumers simulating multi-spray doses (56, 84, 112 mg) must compute the per-dose effective FRn externally and either set N sequential single-spray events or override logitFRn via params (see vignette).
     lka_n          <- log(2.93);               label("Esketamine nasal-cavity first-order absorption rate constant ka_n (1/h)")     # Table 3: ka_n = 2.93 L/h (table units typo; rate constants have units 1/h)
     lDsw           <- log(0.53);               label("Zero-order absorption duration of the swallowed nasal portion Dsw (h)")        # Table 3: Dsw = 0.53 h
     lka_sw         <- log(1.45);               label("Esketamine swallowed-nasal first-order absorption rate constant ka_sw (1/h)") # Table 3: ka_sw = 1.45 L/h (table units typo; rate constants have units 1/h)
     lDpo           <- log(0.32);               label("Zero-order absorption duration of the PO solution dose Dpo (h)")               # Table 3: Dpo = 0.32 (table h/L typo; duration has units h)
-    lka_po         <- log(0.97);               label("Esketamine PO solution first-order absorption rate constant ka_po (1/h)")     # Table 3: ka_po = 0.97 L/h (table units typo; rate constants have units 1/h)
-    lFgut          <- log(0.64 / (1 - 0.64));  label("Logit-transformed fraction of swallowed (oral or intranasal) dose that escapes intestinal metabolism and reaches the hepato-portal system (Fgut = 0.64, unitless)") # Table 3: Fgut = 0.64
+    lka_oral         <- log(0.97);               label("Esketamine PO solution first-order absorption rate constant ka_po (1/h)")     # Table 3: ka_po = 0.97 L/h (table units typo; rate constants have units 1/h)
+    lFgut          <- log(0.64 / (1 - 0.64));  label("Logit-transformed fraction of swallowed (oral or intranasal) dose that escapes intestinal metabolism and reaches the hepato-portal system; Fgut = 0.64 (unitless)") # Table 3: Fgut = 0.64
 
     # ------------------- Esketamine disposition ------------------------------
     # Three-compartment esketamine with a hepato-portal (liver) compartment
@@ -211,7 +212,7 @@ PerezRuixo_2020_esketamine <- function() {
     etalogitFRn ~ 0.501             # Table 3 omega(FRn) = 70.8 (additive on logit); SD_logit ~ 0.708 -> variance 0.501
     etalka_n    ~ log(1 + 0.615^2)  # Table 3 omega(ka_n) = 61.5 CV%
     etalka_sw   ~ 1.009             # Table 3 omega(ka_sw) = 132 CV%; omega^2 = log(1 + 1.32^2) = 1.009
-    etalka_po   ~ 1.009             # Table 3 omega(ka_po) = 132 CV%; same value as ka_sw (Table 3 row gives identical 132 CV%, 9.80 RSE)
+    etalka_oral   ~ 1.009             # Table 3 omega(ka_po) = 132 CV%; same value as ka_sw (Table 3 row gives identical 132 CV%, 9.80 RSE)
     etalvc      ~ log(1 + 0.275^2)  # Table 3 omega(Vc) = 27.5 CV%
     etalvp      ~ 0.218             # Table 3 omega(Vp1) = 49.3 CV%; omega^2 = log(1 + 0.493^2) = 0.218
     etalqh      ~ 0.0524            # Table 3 omega(Qh) = 23.2 CV%; omega^2 = log(1 + 0.232^2) = 0.0524
@@ -228,8 +229,8 @@ PerezRuixo_2020_esketamine <- function() {
     # the log-transformed scale. Phase I/II values are used (Phase III
     # values are reported separately but Phase I/II is the canonical
     # value for rich-PK simulation).
-    expSd     <- 0.276;             label("Log-normal residual SD for esketamine plasma concentration (LTBS, log-units)")     # Table 3: sigma1(esketamine) = 27.6% (Phase I/II)
-    expSd_snk <- 0.422;             label("Log-normal residual SD for noresketamine plasma concentration (LTBS, log-units)")  # Table 3: sigma2(noresketamine) = 42.2% (Phase I/II)
+    expSd     <- 0.276;             label("Log-normal residual SD for esketamine plasma concentration; LTBS, log-units (unitless)")     # Table 3: sigma1(esketamine) = 27.6% (Phase I/II)
+    expSd_snk <- 0.422;             label("Log-normal residual SD for noresketamine plasma concentration; LTBS, log-units (unitless)")  # Table 3: sigma2(noresketamine) = 42.2% (Phase I/II)
   })
 
   model({
@@ -253,7 +254,7 @@ PerezRuixo_2020_esketamine <- function() {
     Dsw    <- exp(lDsw)
     ka_sw  <- exp(lka_sw  + etalka_sw)
     Dpo    <- exp(lDpo)
-    ka_po  <- exp(lka_po  + etalka_po)
+    ka_po  <- exp(lka_oral  + etalka_oral)
     Fgut   <- expit(lFgut)
     Vc     <- exp(lvc     + etalvc)
     Q1     <- exp(lq1)

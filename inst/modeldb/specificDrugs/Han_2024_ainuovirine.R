@@ -295,7 +295,7 @@ Han_2024_ainuovirine <- function() {
     e_dose300_fdepot  <- 0.410;         label("Relative bioavailability at 300 mg versus the 75 mg reference (unitless)")  # Han 2024 Table 3, F 300 mg = 0.410 (RSE 12.900%), 95% CI 0.306-0.514; bootstrap median 0.411 (0.311-0.549)
 
     # ----- First-dose versus steady-state clearance -----
-    e_md_cl <- 1.47; label("Multiplicative effect of MULTI_DOSE_PT on apparent clearance (unitless; CL ~ cl * (1 + e_md_cl * MULTI_DOSE_PT))")  # Han 2024 Table 3, "Drugno on CL" = 1.47 (RSE 21.40%), 95% CI 0.85-2.09; bootstrap median 1.51 (1.02-2.83). Table 3 footnote: "CL (steady-state) pop = CL typical x 2.47", i.e. 1 + 1.47
+    e_md_cl <- 1.47; label("Multiplicative effect of MULTI_DOSE_PT on apparent clearance; CL ~ cl * (1 + e_md_cl * MULTI_DOSE_PT) (unitless)")  # Han 2024 Table 3, "Drugno on CL" = 1.47 (RSE 21.40%), 95% CI 0.85-2.09; bootstrap median 1.51 (1.02-2.83). Table 3 footnote: "CL (steady-state) pop = CL typical x 2.47", i.e. 1 + 1.47
 
     # ----- Inter-individual variability -----
     # Han 2024 estimated IIV on clearance ONLY. The Results state that

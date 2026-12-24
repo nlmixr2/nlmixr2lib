@@ -183,8 +183,11 @@ make_cohort <- function(n, label, child, conmed_rif, wt_kg, dose_lpv_mg,
     dplyr::bind_rows(
       tibble::tibble(id = id_offset + seq_len(n)) |>
         tidyr::expand_grid(time = obs_grid) |>
-        tidyr::expand_grid(out = c("Cc", "Cc_rtv")) |>
-        dplyr::mutate(cmt = out, evid = 0L, amt = NA_real_, ii = NA_real_,
+        # Observation rows sit on each drug's central ODE state, with dvid
+        # in the order of the model's `~` lines (1 = Cc, 2 = Cc_rtv).
+        tidyr::expand_grid(out = c("central", "central_rtv")) |>
+        dplyr::mutate(cmt = out, dvid = ifelse(out == "central", 1L, 2L),
+                      evid = 0L, amt = NA_real_, ii = NA_real_,
                       addl = NA_integer_) |>
         dplyr::select(-out)
     ) |>

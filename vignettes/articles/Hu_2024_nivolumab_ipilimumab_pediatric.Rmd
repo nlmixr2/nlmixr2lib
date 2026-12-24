@@ -837,9 +837,8 @@ ipi_nca_tab |>
   (`Bajaj_2017_nivolumab`, `Zhang_2019_nivolumab`, `Feng_2019_ipilimumab`).
   No value is otherwise altered.
 
-- **`cl_time_max` is not log-transformed.** `checkModelConventions()` suggests
-  renaming the `Emax` parameter to `lcl_time_max` and back-transforming. That
-  is not possible here: `EMAXREF = -0.298` is negative by construction (it is
+- **`cl_time_max` is not log-transformed.** It cannot be: `EMAXREF = -0.298`
+  is negative by construction (it is
   the log-scale maximal *decrease* in clearance), and Hu 2024 places a normally
   distributed additive eta on it. The model therefore keeps the linear-scale
   name `cl_time_max`, matching `Bajaj_2017_nivolumab` and

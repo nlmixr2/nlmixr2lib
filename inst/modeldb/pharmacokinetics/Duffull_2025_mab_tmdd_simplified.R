@@ -103,8 +103,8 @@ Duffull_2025_mab_tmdd_simplified <- function() {
     # for this model, and are not used. Both residuals are fixed at zero
     # so that no variance is invented. See the vignette's "Assumptions
     # and deviations" section.
-    propSd               <- fixed(0); label("Proportional residual error on free antibody Cc (fraction; ZERO - not reported in source)")             # Duffull 2025: no residual-error model reported for case example 1
-    propSd_Ctotal_target <- fixed(0); label("Proportional residual error on total target Ctotal_target (fraction; ZERO - not reported in source)")  # Duffull 2025: no residual-error model reported for case example 1
+    propSd               <- fixed(0); label("Proportional residual error on free antibody Cc; ZERO - not reported in source (fraction)")             # Duffull 2025: no residual-error model reported for case example 1
+    propSd_Ctotal_target <- fixed(0); label("Proportional residual error on total target Ctotal_target; ZERO - not reported in source (fraction)")  # Duffull 2025: no residual-error model reported for case example 1
   })
 
   model({

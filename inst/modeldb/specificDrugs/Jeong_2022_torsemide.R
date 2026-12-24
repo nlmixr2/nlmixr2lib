@@ -72,10 +72,10 @@ Jeong_2022_torsemide <- function() {
     # genotype-effect coefficients below adjust to other phenotypes.
     lka   <- log(0.861) ; label("Absorption rate constant ka (1/h)")                            # Jeong 2022 Table 4 final tvKa = 0.861 1/h
     ltlag <- log(0.274) ; label("Absorption lag time (h)")                                       # Jeong 2022 Table 4 final tvTlag = 0.274 h
-    lvc   <- log(1.027) ; label("Apparent central volume V/F (L) at OATP1B1 ET reference")       # Jeong 2022 Table 4 final tvV/F = 1.027 L
-    lcl   <- log(1.740) ; label("Apparent oral clearance CL/F (L/h) at CYP2C9 IM reference")     # Jeong 2022 Table 4 final tvCL/F = 1.740 L/h
+    lvc   <- log(1.027) ; label("Apparent central volume V/F at OATP1B1 ET reference (L)")       # Jeong 2022 Table 4 final tvV/F = 1.027 L
+    lcl   <- log(1.740) ; label("Apparent oral clearance CL/F at CYP2C9 IM reference (L/h)")     # Jeong 2022 Table 4 final tvCL/F = 1.740 L/h
     lvp   <- log(3.914) ; label("Apparent peripheral volume V2/F (L)")                           # Jeong 2022 Table 4 final tvV2/F = 3.914 L
-    lq    <- log(0.828) ; label("Apparent inter-compartmental clearance Q/F (L/h) at CYP2C9 IM reference") # Jeong 2022 Table 4 final tvCL2/F = 0.828 L/h
+    lq    <- log(0.828) ; label("Apparent inter-compartmental clearance Q/F at CYP2C9 IM reference (L/h)") # Jeong 2022 Table 4 final tvCL2/F = 0.828 L/h
 
     # Genotype covariate effects -- Jeong 2022 Table 4 and Section 3.5
     # narrative. Linear-deviation parameterization:

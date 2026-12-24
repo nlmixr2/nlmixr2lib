@@ -179,8 +179,8 @@ HernandezLozano_2025_apramycin_mouse <- function() {
     slopeSk <- 9.05; label("Apramycin effect on the susceptible subpopulation in kidney (1/h)")                           # Table 1: SlopeSk = 9.05 (95% CI 5.41-13.11), both strains
     slopeRk <- 0.066; label("Apramycin effect on the resistant subpopulation in kidney (1/h)")                            # Table 1: SlopeRk = 0.066 (95% CI 0.026-0.109), both strains
     kadak <- 0.031; label("Drug-driven transfer rate constant from the susceptible to the resistant subpopulation in kidney (1/h)") # Table 1: kada,k = 0.031 (95% CI 0.006-0.062), both strains
-    lbmaxk <- fixed(log(10^6.49)); label("Log maximum bacterial density in kidneys (CFU/organ)")                          # Table 1: Bmax,k = 6.49 log10 CFU/organ, Fixed
-    linock <- log(10^5.70); label("Log initial bacterial density in kidneys at 6 h post-inoculation (CFU/organ)")         # Table 1: Inock = 5.70 log10 CFU/organ (95% CI 5.38-6.04)
+    lbmaxk <- fixed(log(10^6.49)); label("Log maximum bacterial density in kidneys; per organ (CFU)")                          # Table 1: Bmax,k = 6.49 log10 CFU/organ, Fixed
+    linock <- log(10^5.70); label("Log initial bacterial density in kidneys at 6 h post-inoculation; per organ (CFU)")         # Table 1: Inock = 5.70 log10 CFU/organ (95% CI 5.38-6.04)
 
     # ---- In vivo PD, bladder (Table 1, In vivo PD parameters) ------------
     lkg1bEn591 <- log(1.51); label("Log bladder growth rate constant of the susceptible subpopulation, EN591 (1/h)")       # Table 1: kg1b = 1.51 (95% CI 1.09-1.84), EN591
@@ -192,8 +192,8 @@ HernandezLozano_2025_apramycin_mouse <- function() {
     slopeSb <- 191; label("Apramycin effect on the susceptible subpopulation in bladder (1/h)")                            # Table 1: SlopeSb = 191 (95% CI 58-1147), both strains; %RSE 159%
     slopeRb <- 0.276; label("Apramycin effect on the resistant subpopulation in bladder (1/h)")                            # Table 1: SlopeRb = 0.276 (95% CI 0.153-0.403), both strains
     kadab <- 1.35; label("Drug-driven transfer rate constant from the susceptible to the resistant subpopulation in bladder (1/h)") # Table 1: kada,b = 1.35 (95% CI 0.43-8.86), both strains; %RSE 178%
-    lbmaxb <- fixed(log(10^7.07)); label("Log maximum bacterial density in bladder (CFU/organ)")                           # Table 1: Bmax,b = 7.07 log10 CFU/organ, Fixed
-    linocb <- log(10^4.42); label("Log initial bacterial density in bladder at 6 h post-inoculation (CFU/organ)")          # Table 1: Inocb = 4.42 log10 CFU/organ (95% CI 3.77-4.96)
+    lbmaxb <- fixed(log(10^7.07)); label("Log maximum bacterial density in bladder; per organ (CFU)")                           # Table 1: Bmax,b = 7.07 log10 CFU/organ, Fixed
+    linocb <- log(10^4.42); label("Log initial bacterial density in bladder at 6 h post-inoculation; per organ (CFU)")          # Table 1: Inocb = 4.42 log10 CFU/organ (95% CI 3.77-4.96)
 
     gam <- fixed(1); label("Power on the MIC-normalized drug effect, kidneys and bladder (unitless)")                      # Table 1: gamma = 1, Fixed (kidneys and bladder)
 
@@ -203,8 +203,8 @@ HernandezLozano_2025_apramycin_mouse <- function() {
     # (Materials and methods, Data analysis and software), but no sigma value
     # for the cfu observations is reported in the paper or the supplement.
     # Held at 0 rather than invented; see the vignette Errata.
-    addSd_cfuKidney <- fixed(0); label("Additive residual SD on the kidney log10 bacterial count (log10 CFU/organ); magnitude not reported")   # Methods: additive residual error model; no value reported
-    addSd_cfuBladder <- fixed(0); label("Additive residual SD on the bladder log10 bacterial count (log10 CFU/organ); magnitude not reported") # Methods: additive residual error model; no value reported
+    addSd_cfuKidney <- fixed(0); label("Additive residual SD on the kidney log10 bacterial count; per organ; magnitude not reported (log10 CFU)")   # Methods: additive residual error model; no value reported
+    addSd_cfuBladder <- fixed(0); label("Additive residual SD on the bladder log10 bacterial count; per organ; magnitude not reported (log10 CFU)") # Methods: additive residual error model; no value reported
   })
 
   model({

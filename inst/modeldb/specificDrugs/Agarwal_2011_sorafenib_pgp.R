@@ -130,7 +130,7 @@ Agarwal_2011_sorafenib_pgp <- function() {
     # shared with the companion BCRP model.
 
     le0 <- log(1.130)
-    label("Log baseline vinblastine accumulation with no sorafenib (fold of control)")
+    label("Log baseline vinblastine accumulation with no sorafenib; fold of control (unitless)")
     # NOT REPORTED numerically. DIGITISED from the Figure 6A fitted
     # curve: e0 = 1.130 (curve-fit SE 0.002).
     #
@@ -149,7 +149,7 @@ Agarwal_2011_sorafenib_pgp <- function() {
     # fits the observed scatter with R^2 = 0.95).
 
     lemax <- log(10.231)
-    label("Log maximum vinblastine accumulation at saturating sorafenib (fold of control)")
+    label("Log maximum vinblastine accumulation at saturating sorafenib; fold of control (unitless)")
     # NOT REPORTED numerically. DIGITISED from the Figure 6A fitted
     # curve with ic50 held at the printed 15.9 ug/mL: emax = 10.231
     # (curve-fit SE 0.004). Consistent with the visual plateau of the
@@ -158,7 +158,7 @@ Agarwal_2011_sorafenib_pgp <- function() {
     # recovered by the same digitisation).
 
     lhill <- log(1.842)
-    label("Log Hill shape factor of the P-gp inhibition curve (dimensionless)")
+    label("Log Hill shape factor of the P-gp inhibition curve (unitless)")
     # NOT REPORTED numerically. DIGITISED from the Figure 6A fitted
     # curve with ic50 held at the printed 15.9 ug/mL: hill = 1.842
     # (curve-fit SE 0.004). The source calls this parameter 'gamma',
@@ -191,7 +191,7 @@ Agarwal_2011_sorafenib_pgp <- function() {
     # addSd is fixed at 0 so the model returns the deterministic curve.
     # ==================================================================
     addSd <- fixed(0)
-    label("Additive residual error on fold increase in accumulation (ZERO - not reported in source)")
+    label("Additive residual error on fold increase in accumulation; ZERO - not reported in source (unitless)")
   })
 
   model({

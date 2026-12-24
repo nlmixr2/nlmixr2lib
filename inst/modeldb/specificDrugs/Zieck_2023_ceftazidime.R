@@ -138,7 +138,7 @@ Zieck_2023_ceftazidime <- function() {
     # File S1 $THETA(4) is commented as an estimated (not fixed) exponent;
     # $THETA(6) is commented as the concomitant-antibiotic (AB) effect.
     e_crcl_cl       <- 0.75; label("Power exponent on (CRCL / 76.85 mL/min/1.73 m^2) for CL (unitless)")                          # Table 3 Final Model eGFR (CKD-EPI) on CL = 0.75 (RSE 13.9%, bootstrap 0.74, 95% CI 0.56-0.93); File S1 $THETA(4)
-    e_conmed_abx_cl <- 1.56; label("Multiplicative factor on CL for concomitant other-antibiotic use (CONMED_ABX = 1, unitless)")  # Table 3 Final Model concomitant antibiotic use on CL = 1.56 (RSE 12.4%, bootstrap 1.57, 95% CI 1.20-1.94); File S1 $THETA(6)
+    e_conmed_abx_cl <- 1.56; label("Multiplicative factor on CL for concomitant other-antibiotic use; CONMED_ABX = 1 (unitless)")  # Table 3 Final Model concomitant antibiotic use on CL = 1.56 (RSE 12.4%, bootstrap 1.57, 95% CI 1.20-1.94); File S1 $THETA(6)
 
     # ===== IIV (exponential / log-normal on CL and V) =====================
     # File S1: CL = TVCL * EXP(ETA(1)); V = THETA(5) * EXP(ETA(2)).

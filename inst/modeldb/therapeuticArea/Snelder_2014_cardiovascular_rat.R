@@ -32,6 +32,7 @@ Snelder_2014_cardiovascular_rat <- function() {
     dosing_notes = "This model has NO drug dosing compartment and no internal PK. Snelder 2014 Table 2 derived every plasma-concentration-time profile from a separate literature PK model (Segre 1998 amiloride, Stopher 1988 amlodipine, Perlstein 2002 atropine, Lin 1988 + Li 2007 enalapril, Ikegaki 2001 fasudil, Asdaq & Inamdar 2009 hydrochlorothiazide, Hamilton 1985 prazosin, van Steeg 2010 + Belpaire 1990 propranolol) and published no CL / V / ka / F value for any of them. Drug exposure therefore enters only through the seven time-varying CP_<drug>_NGML covariate columns, in ng/mL to match the EC50 and slope units of Table 5. The only dosing records this model consumes are unit impulses (amt = 1) into the `handling` compartment, one per manual-restraint / oral-gavage event, which drive the Equation 4 handling artefact. The doses actually administered in the two source studies are recorded in population$dose_range.",
     output_units = "HR in beats/min, SV in mL/beat, CO in mL/min, TPR in mmHg/(mL/min), MAP in mmHg."
   )
+  dosing <- "handling"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Four of the five states are hemodynamic quantities
@@ -230,7 +231,7 @@ Snelder_2014_cardiovascular_rat <- function() {
     # estimated. Amplitudes and displacements are kept on the linear
     # scale because a phase offset can in principle be signed.
     hor_HR        <- 8.73   ; label("Horizontal displacement of the HR circadian cosine, hor_HR (h)")                # Snelder 2014 Table 5 (8.73, RSE 3.10%, 95% CI 8.20-9.26)
-    amp_HR        <- 0.0918 ; label("Amplitude of the HR circadian cosine as a fraction of Kin_HR, amp_HR")          # Snelder 2014 Table 5 (0.0918, RSE 5.15%, 95% CI 0.0825-0.101); Results: "estimated to be 0.09 indicating that the variation in Kin_HR and Kin_TPR is maximally 9% during the day"
+    amp_HR        <- 0.0918 ; label("Amplitude of the HR circadian cosine as a fraction of Kin_HR, amp_HR (fraction)")          # Snelder 2014 Table 5 (0.0918, RSE 5.15%, 95% CI 0.0825-0.101); Results: "estimated to be 0.09 indicating that the variation in Kin_HR and Kin_TPR is maximally 9% during the day"
     hor_TPR       <- 19.3   ; label("Horizontal displacement of the TPR circadian cosine, hor_TPR (h)")              # Snelder 2014 Table 5 (19.3, RSE 1.92%, 95% CI 18.6-20.0)
     amp_TPR_ratio <- fixed(1) ; label("Ratio of the TPR circadian amplitude to the HR circadian amplitude (unitless)")  # Snelder 2014 Table 5 row "ampTPR: Fixed to ampHR"; corroborated by Fu 2023 Suppl. S1 $THETA TH15 = 1 FIX, which re-encodes this same model
 
@@ -269,7 +270,7 @@ Snelder_2014_cardiovascular_rat <- function() {
     # "As atropine had a stimulating effect on Kin_HR, applying a linear
     # concentration-effect relationship did not result in problems with
     # parameter optimization."
-    slope_atropine <- 0.00149 ; label("Linear slope of the atropine stimulation of HR production, SL (per ng/mL)")   # Snelder 2014 Table 5 (0.00149, RSE 32.3%, 95% CI 0.000547-0.00243)
+    slope_atropine <- 0.00149 ; label("Linear slope of the atropine stimulation of HR production, SL (1/(ng/mL))")   # Snelder 2014 Table 5 (0.00149, RSE 32.3%, 95% CI 0.000547-0.00243)
 
     # ---- Enalapril: Emax inhibition of BOTH TPR and SV production -----
     # One shared EC50: "Initially, different EC50 values were estimated.
@@ -295,7 +296,7 @@ Snelder_2014_cardiovascular_rat <- function() {
     # was not reached for the highest dose evaluated." Unlike an Emax
     # form this is unbounded above, so it must not be extrapolated far
     # beyond the studied 0.04-5 mg/kg range.
-    slope_prazosin <- 0.328  ; label("Magnitude coefficient of the prazosin power model on TPR production, SL (per ng/mL raised to POW)")  # Snelder 2014 Table 5 (0.328, RSE 5.58%, 95% CI 0.292-0.364); Table 5 prints the unit as (ng/mL)^-1, which is exact only when POW = 1
+    slope_prazosin <- 0.328  ; label("Magnitude coefficient of the prazosin power model on TPR production, SL; per ng/mL raised to POW (not stated)")  # Snelder 2014 Table 5 (0.328, RSE 5.58%, 95% CI 0.292-0.364); Table 5 prints the unit as (ng/mL)^-1, which is exact only when POW = 1
     pow_prazosin   <- 0.0910 ; label("Exponent of the prazosin power model on TPR production, POW (unitless)")       # Snelder 2014 Table 5 (0.0910, RSE 6.05%, 95% CI 0.0802-0.102)
 
     # ==================================================================

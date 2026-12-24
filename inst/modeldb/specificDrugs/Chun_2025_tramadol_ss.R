@@ -3,6 +3,7 @@ Chun_2025_tramadol_ss <- function() {
   reference <- "Chun D, Mehta P, Guzy S, Cicali B, Lauretti GR, Lanchote VL, Vozmediano V, De Moraes N. Enhanced Sensitivity to Tramadol in Diabetic Neuropathic Pain Compared to Nerve Compression Neuropathies: A Population PK/PD Model Analysis. CPT Pharmacometrics Syst Pharmacol. 2025;14(4):781-795. doi:10.1002/psp4.13315"
   vignette <- "Chun_2025_tramadol"
   units <- list(time = "h", dosing = "nmol", concentration = "nmol/L")
+  dosing <- c("depot", "depot_m1")
 
   covariateData <- list(
     BMI = list(
@@ -15,7 +16,7 @@ Chun_2025_tramadol_ss <- function() {
     ),
     CYP2D6 = list(
       description = "CYP2D6 in vivo activity expressed as the metoprolol / alpha-hydroxymetoprolol metabolic ratio in 0-8 h urine after a 100 mg oral metoprolol probe dose",
-      units = "(unitless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = "INVERSE orientation: a HIGHER ratio means LOWER CYP2D6 activity, so the negative power exponents on M1 formation clearance and M2 clearance give a positive relation with CYP2D6 activity. Enters as (CYP2D6 / 0.610)^e, where 0.610 is the cohort median (Chun 2025 Methods, Covariate Analysis; NONMEM column MRURINE in Tables S7/S8). Cohort mean (SD) 1.16 (1.66) (Table S2).",

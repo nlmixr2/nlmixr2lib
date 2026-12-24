@@ -115,8 +115,8 @@ PerezGuille_2018_dexmedetomidine <- function() {
     # as the PK panel). Documented in vignette Assumptions and deviations.
     # ============================================================
     propSd     <- 0.142 ; label("PK proportional residual SD on Cc (fraction)")        # Table 2 (allometric model): sigma_proportional = 14.2% (RSE 13%; bootstrap 14.5%, 95% CI 13.9-15.4)
-    propSd_HR  <- 0.065 ; label("HR proportional residual SD on fractional response")  # Table 3 (HR): Residual variability = 6.5% (RSE 5%; bootstrap 6.5%, 95% CI 6.4-6.5)
-    propSd_MAP <- 0.15  ; label("MAP proportional residual SD on fractional response") # Table 3 (MAP): Residual variability = 15% (RSE 4.6%; bootstrap 15.2%, 95% CI 14.9-15.3)
+    propSd_HR  <- 0.065 ; label("HR proportional residual SD on fractional response (fraction)")  # Table 3 (HR): Residual variability = 6.5% (RSE 5%; bootstrap 6.5%, 95% CI 6.4-6.5)
+    propSd_MAP <- 0.15  ; label("MAP proportional residual SD on fractional response (fraction)") # Table 3 (MAP): Residual variability = 15% (RSE 4.6%; bootstrap 15.2%, 95% CI 14.9-15.3)
   })
 
   model({

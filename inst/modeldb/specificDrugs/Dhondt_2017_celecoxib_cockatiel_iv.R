@@ -116,8 +116,8 @@ Dhondt_2017_celecoxib_cockatiel_iv <- function() {
     # 2141.54) and AUC(0-inf) = D/Cl = 10000/2.42 = 4132 ng.h/mL (Table 1
     # reports 4140.36).
     # ------------------------------------------------------------------
-    lvc <- log(4.67); label("Volume of distribution Vd (log L/kg)") # Table 1, IV STD: Vd = 4.67 L/kg (RSE 8.06%)
-    lcl <- log(2.42); label("Total body clearance Cl (log L/h/kg)") # Table 1, IV STD: Cl = 2.42 L/h.kg (RSE 7.93%)
+    lvc <- log(4.67); label("Volume of distribution Vd (L/kg)") # Table 1, IV STD: Vd = 4.67 L/kg (RSE 8.06%)
+    lcl <- log(2.42); label("Total body clearance Cl (L/h/kg)") # Table 1, IV STD: Cl = 2.42 L/h.kg (RSE 7.93%)
 
     # ------------------------------------------------------------------
     # IIV -- Dhondt 2017 Table 1, 'omega' column. Methods equation (4)

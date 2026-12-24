@@ -88,8 +88,8 @@ Bi_2018_testosteroneCypionate <- function() {
   ini({
     # --- Testosterone disposition (Bi 2018 Table 2, Final model estimate column) ---
     lka <- log(1.22); label("First-order absorption rate constant from the intramuscular depot (1/day)") # Table 2, Ka 1.22 /day
-    lcl <- log(2.6); label("Apparent clearance of total testosterone (CL/F, kL/day)") # Table 2, CL/F 2.6 kL/day
-    lvc <- log(14.4); label("Apparent central volume of distribution (V/F, kL)") # Table 2, V/F 14.4 kL
+    lcl <- log(2.6); label("Apparent clearance of total testosterone; CL/F (kL/day)") # Table 2, CL/F 2.6 kL/day
+    lvc <- log(14.4); label("Apparent central volume of distribution; V/F (kL)") # Table 2, V/F 14.4 kL
     lrbase_te <- log(6.24); label("Baseline total testosterone concentration setting the central-compartment initial condition (ng/mL)") # Table 2, 'A_0, TC' 6.24; S6 PK stream INT=THETA(10)*EXP(ETA(6)), A_0(2)=INT*V, so the estimate is a concentration
 
     # --- Endogenous testosterone secretion, up-regulated by LH (Bi 2018 Table 2) ---
@@ -141,7 +141,7 @@ Bi_2018_testosteroneCypionate <- function() {
     addSd <- 0.511; label("Additive residual error for total testosterone (ng/mL)") # sqrt(0.261394) from S6 PK $THETA 9; Table 2 'sigma^2 additive' 0.261
     # The S6 LH stream instead sets W = THETA(6) directly on log(LH30 + 1), so Table 3's
     # 'sigma^2 additive' row is a standard deviation despite its label.
-    addSd_logLH30 <- 0.397; label("Additive residual error on log(LH30 + 1) (log IU/L)") # S6 LH $THETA 6 magnitude 0.396587; Table 3 'sigma^2 additive' 0.397
+    addSd_logLH30 <- 0.397; label("Additive residual error on log(LH30 + 1); log IU/L (unitless)") # S6 LH $THETA 6 magnitude 0.396587; Table 3 'sigma^2 additive' 0.397
   })
 
   model({

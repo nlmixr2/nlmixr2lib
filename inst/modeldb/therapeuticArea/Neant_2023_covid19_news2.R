@@ -170,7 +170,7 @@ Neant_2023_covid19_news2 <- function() {
     T0 <- fixed(4e6)
     label("Initial number of target cells in the nasopharyngeal tract (cells)") # Methods: T0 = 4 x 10^6 cells
     fscale <- fixed(2.5e-6)
-    label("Scaling factor from virions in the tract to copies per 10^4 sampled cells (copies/10^4 cells per virion)") # Methods: f = 10^-3 x 10^4 / (4 x 10^6) = 2.5 x 10^-6
+    label("Scaling factor from virions in the tract to copies per 10^4 sampled cells (copies/10^4 cells/virion)") # Methods: f = 10^-3 x 10^4 / (4 x 10^6) = 2.5 x 10^-6
     ltinc <- fixed(log(5))
     label("Incubation period from infection to symptom onset (day)") # Methods: prior log-normal incubation period, median 5 days
 
@@ -184,11 +184,11 @@ Neant_2023_covid19_news2 <- function() {
     llvl50 <- log(4.81)
     label("Effect-compartment log10 viral load giving half-maximal NEWS-2 increase LVL50 (log10 copies/10^4 cells)") # Table 2: LVL50 = 4.81 log10 RNA copies/10^4 cells (RSE 4.0%)
     logitn0 <- log(0.86 / (3 - 0.86))
-    label("Logit of the pre-infection NEWS-2 baseline N0 on its 0-3 range (logit)") # Table 2: N0 = 0.86 (RSE 26.1%), logit-normal bounded 0-3; log(0.86/(3-0.86)) = -0.9116
+    label("Logit of the pre-infection NEWS-2 baseline N0 on its 0-3 range (unitless)") # Table 2: N0 = 0.86 (RSE 26.1%), logit-normal bounded 0-3; log(0.86/(3-0.86)) = -0.9116
 
     # Remdesivir antiviral effect (Table 2; logit-normal)
     logiteps <- log(0.22 / (1 - 0.22))
-    label("Logit of remdesivir fractional inhibition of viral production eps (logit)") # Table 2: eps = 22% (RSE 67.1%); log(0.22/0.78) = -1.2657
+    label("Logit of remdesivir fractional inhibition of viral production eps (unitless)") # Table 2: eps = 22% (RSE 67.1%); log(0.22/0.78) = -1.2657
 
     # Between-subject variability. Table 2 reports SDs of the random effects;
     # the variances below are their squares.
@@ -206,7 +206,7 @@ Neant_2023_covid19_news2 <- function() {
     addSd_log10_viral_load <- 1.23
     label("Additive residual SD on log10 viral load (log10 copies/10^4 cells)") # Table 2: additive error 1.23 log10 RNA copies/10^4 cells (RSE 2.5%)
     addSd_news2 <- 1.53
-    label("Additive residual SD on NEWS-2 (score points)") # Table 2: additive error (NEWS-2) 1.53 (RSE 2.8%)
+    label("Additive residual SD on NEWS-2 (unitless)") # Table 2: additive error (NEWS-2) 1.53 (RSE 2.8%)
     propSd_news2 <- 0.04
     label("Proportional residual SD on NEWS-2 (fraction)") # Table 2: proportional error (NEWS-2) 0.04 (RSE 10.5%)
   })

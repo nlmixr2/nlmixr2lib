@@ -199,9 +199,9 @@ vonHentig_2009_saquinavir <- function() {
     # individual 12 h ritonavir AUCs per Table 1 footnote / Table 2 row d.
     # ============================================================
     e_atazanavir_cl <- 0.703
-    label("Power-of-binary multiplier of atazanavir coadministration on CL/F (unitless; CL = ... * e_atazanavir_cl^CONMED_ATAZANAVIR)")  # Table 2 full: theta1_atazanavir = 0.703 (95% CI 0.58-0.87)
+    label("Power-of-binary multiplier of atazanavir coadministration on CL/F; CL = ... * e_atazanavir_cl^CONMED_ATAZANAVIR (unitless)")  # Table 2 full: theta1_atazanavir = 0.703 (95% CI 0.58-0.87)
     e_rtv_auc_12h_cl <- -0.403
-    label("Power exponent of normalised ritonavir 12 h AUC on CL/F (unitless; centred at 6.70355 mg*h/L)")                               # Table 2 full: theta2_ritonavir = -0.403 (95% CI -0.59 to -0.23)
+    label("Power exponent of normalised ritonavir 12 h AUC on CL/F; centred at 6.70355 mg*h/L (unitless)")                               # Table 2 full: theta2_ritonavir = -0.403 (95% CI -0.59 to -0.23)
 
     # ============================================================
     # Inter-individual variability -- log-normal on CL/F and V/F
@@ -225,7 +225,7 @@ vonHentig_2009_saquinavir <- function() {
     # band can override the value when calling rxSolve.
     # ============================================================
     addSd <- fixed(0)
-    label("Additive residual SD (mg/L); not reported in paper (0) placeholder, see vignette Errata")
+    label("Additive residual SD; not reported in paper (0) placeholder, see vignette Errata (mg/L)")
   })
 
   model({

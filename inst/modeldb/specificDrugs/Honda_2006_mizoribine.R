@@ -64,7 +64,7 @@ Honda_2006_mizoribine <- function() {
     ltlag <- log(0.349); label("Absorption lag time (h)")                                                   # Honda 2006 Table 1 theta_1 = 0.349 h (no IIV per text: "we did not introduce interindividual variability in ALAG for simplicity")
     lka   <- log(0.869); label("Absorption rate constant ka (1/h)")                                         # Honda 2006 Table 1 theta_2 = 0.869 1/h
     lvc   <- log(0.834); label("Apparent volume of distribution per kg body weight, (V/F)/WT (L/kg)")       # Honda 2006 Table 1 theta_3 = 0.834 L/kg; V/F = theta_3 * WT (Eq. 3)
-    lcl   <- log(1.93);  label("Apparent oral clearance per L/h Cockcroft-Gault CLcr, (CL/F)/CLcr (L/h per L/h)") # Honda 2006 Table 1 theta_4 = 1.93; CL/F = theta_4 * CLcr (Eq. 4)
+    lcl   <- log(1.93);  label("Apparent oral clearance per L/h Cockcroft-Gault CLcr, (CL/F)/CLcr (L/h/(L/h))") # Honda 2006 Table 1 theta_4 = 1.93; CL/F = theta_4 * CLcr (Eq. 4)
 
     # Inter-individual variability - Honda 2006 Table 1 reports omega_KA,
     # omega_V/F, and omega_CL/F (i.e. the SDs on the log scale), distinct from

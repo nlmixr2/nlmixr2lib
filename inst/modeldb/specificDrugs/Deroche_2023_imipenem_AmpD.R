@@ -2,6 +2,10 @@ Deroche_2023_imipenem_AmpD <- function() {
   description <- "In vitro (Pseudomonas aeruginosa PAO1 carrying the single AmpD H157Y mutation). Semi-mechanistic sequential time-kill PK/PD model with adaptive resistance (Mouton-type) describing IMI killing and regrowth. Logistic bacterial growth gated by a steep lag-time switch is opposed by a drug effect that sums two Emax terms, one for the non-adapted fraction (ARoff, potency EC50,off) and one for the adapted fraction (ARon, potency EC50,on), with ARon = 1 - exp(-kon*t). One of 11 strain-by-drug files from this paper (this file: PAO1-AmpDH157Y versus IMI). Emax and kon are shared across the PAO1-derived imipenem strain group; all other parameters are strain-specific."
   reference <- "Deroche L, Plouzeau C, Bemer P, Dalichampt M, Michaud A, Chavanet P, Burucoa C, Rammaert B, Gregoire N, Marchand S, Cremniter J. Characterization of Pseudomonas aeruginosa resistance to ceftolozane-tazobactam due to ampC and/or ampD mutations observed during treatment using semi-mechanistic PKPD modeling. Antimicrob Agents Chemother. 2023 Oct 18;67(10):e00480-23. doi:10.1128/aac.00480-23. PMID:37695298; PMCID:PMC10583683. Structural model: effect Eq 1 (main text), adaptation Eqs 2-3 (main text), full differential equations Suppl Text S1 Eqs 2-6, schematic Fig 5. Parameter estimates: Table S4."
   vignette <- "Deroche_2023_ceftolozane_imipenem_resistance"
+  # bacteria: the inoculum and the second-TKC reinoculation, whose time
+  # tad() reads; cdrug: the static drug concentration.
+  dosing <- c("bacteria", "cdrug")
+
   units <- list(time = "h", dosing = "mg/L", concentration = "mg/L")
 
   # Drug concentration is a user-dosed state held constant within each
@@ -68,14 +72,14 @@ Deroche_2023_imipenem_AmpD <- function() {
     tlag2       <- 3.32; label("Growth lag time during the second TKC (h)")             # Table S4, PAO1-AmpDH157Y column: Tlag2 = 3.32 h
 
     # --- Drug effect with adaptive resistance (Eq 1; Suppl Eqs 3-5; Table S4) ------
-    emax        <- 4.71; label("Maximum effect rate constant E_max (1/h); shared across the PAO1-derived imipenem strain group")  # Table S4 (one value per PAO1 IMI strain group): E_max = 4.71 /h
+    emax        <- 4.71; label("Maximum effect rate constant E_max; shared across the PAO1-derived imipenem strain group (1/h)")  # Table S4 (one value per PAO1 IMI strain group): E_max = 4.71 /h
     ec50off     <- 2.03; label("IMI concn for 50% of E_max in non-adapted bacteria EC50,off (mg/L)")  # Table S4, PAO1-AmpDH157Y column: EC50,off = 2.03 mg/L
     ec50on      <- 7.68; label("IMI concn for 50% of E_max in adapted bacteria EC50,on (mg/L)")       # Table S4, PAO1-AmpDH157Y column: EC50,on = 7.68 mg/L
-    kon         <- 0.064; label("Adaptive-resistance development rate constant k_on (1/h); shared across the PAO1-derived imipenem strain group")  # Table S4 (one value per PAO1 IMI strain group): k_on = 0.064 /h
+    kon         <- 0.064; label("Adaptive-resistance development rate constant k_on; shared across the PAO1-derived imipenem strain group (1/h)")  # Table S4 (one value per PAO1 IMI strain group): k_on = 0.064 /h
     koff        <- fixed(0); label("Reversal rate constant of adaptive resistance k_off (1/h)")  # Table S4, PAO1-AmpDH157Y column: k_off = 0 (fixed)
 
     # --- Residual error (additive on log10 CFU/mL; sigma2 is the variance) ---
-    addSd       <- 1.5875; label("Additive residual SD on log10 CFU/mL scale")                      # Table S4, PAO1-AmpDH157Y column: sigma^2 = 2.52 (variance); SD = sqrt(sigma^2) = 1.5875
+    addSd       <- 1.5875; label("Additive residual SD on log10 CFU/mL (log10 CFU/mL)")                      # Table S4, PAO1-AmpDH157Y column: sigma^2 = 2.52 (variance); SD = sqrt(sigma^2) = 1.5875
   })
 
   model({

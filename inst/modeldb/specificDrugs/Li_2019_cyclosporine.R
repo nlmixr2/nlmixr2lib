@@ -78,7 +78,7 @@ Li_2019_cyclosporine <- function() {
     ),
     SNP_CYP3A4_RS2242480_VAR_COUNT = list(
       description = "CYP3A4*1G (rs2242480) variant (T) allele count: 0 = CC, 1 = CT, 2 = TT",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -89,7 +89,8 @@ Li_2019_cyclosporine <- function() {
         "Table 2: CC 50 (61.0%), CT 26 (31.7%), TT 6 (7.3%); the T allele is",
         "the minor allele (frequency 23.2%). 82 of 86 children were",
         "genotyped; how the 4 ungenotyped children were coded is not",
-        "reported, so no missing-genotype indicator is carried."
+        "reported, so no missing-genotype indicator is carried.",
+        "Units: 0/1/2 alleles per subject."
       ),
       source_name = "Gene"
     )

@@ -91,10 +91,10 @@ vanderVeer_2024_gentamicin <- function() {
   ini({
     # Structural parameters: van der Veer 2024 Table 2, 'Refit: Merged Data
     # Set' column. Typical values are per 70 kg.
-    lcl <- log(1.88); label("Clearance (L/h per 70 kg)") # Table 2 refit merged: CL = 1.88 L/h/70 kg (CV 3%)
-    lvc <- log(33.2); label("Central volume of distribution (L per 70 kg)") # Table 2 refit merged: Vc = 33.2 L/70 kg (CV 6%)
-    lq <- log(1.81); label("Intercompartmental clearance (L/h per 70 kg)") # Table 2 refit merged: Q = 1.81 L/h/70 kg (CV 7%)
-    lvp <- log(32.2); label("Peripheral volume of distribution (L per 70 kg)") # Table 2 refit merged: Vp = 32.2 L/70 kg (CV 8%)
+    lcl <- log(1.88); label("Clearance; for a 70 kg reference (L/h)") # Table 2 refit merged: CL = 1.88 L/h/70 kg (CV 3%)
+    lvc <- log(33.2); label("Central volume of distribution; for a 70 kg reference (L)") # Table 2 refit merged: Vc = 33.2 L/70 kg (CV 6%)
+    lq <- log(1.81); label("Intercompartmental clearance; for a 70 kg reference (L/h)") # Table 2 refit merged: Q = 1.81 L/h/70 kg (CV 7%)
+    lvp <- log(32.2); label("Peripheral volume of distribution; for a 70 kg reference (L)") # Table 2 refit merged: Vp = 32.2 L/70 kg (CV 8%)
 
     # Allometric exponents, fixed (Table 2 footnote: TVCL = CL x (BW/70)^0.75,
     # TVVc = Vc x (BW/70)^1, TVQ = Q x (BW/70)^0.75, TVVp = Vp x (BW/70)^1).
@@ -118,7 +118,7 @@ vanderVeer_2024_gentamicin <- function() {
 
     # Residual error additive on log-transformed concentrations (the original
     # Bijleveld 2016 model), i.e. lnorm() with expSd = sigma.
-    expSd <- 0.16; label("Lognormal residual SD (additive on log-transformed concentration)") # Table 2 refit merged: additive error 0.16 (CV 7%)
+    expSd <- 0.16; label("Lognormal residual SD; additive on log-transformed concentration (unitless)") # Table 2 refit merged: additive error 0.16 (CV 7%)
     # omega^2 = log(1 + 0.523^2) = 0.241792
     etaexpSd ~ 0.241792 # Table 2 refit merged: IIV on additive residual error 52.3%
   })

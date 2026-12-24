@@ -263,7 +263,7 @@ Dias_2024_quetiapine_rat <- function() {
     # Table S1: KNP 3.34 /h (17% RSE); bootstrap median 3.22 (2.54-4.32); no IIV
 
     lnp0 <- log(4.7e4)
-    label("Initial nanoparticle effect amount NP0 (ng/mL), QLNC groups only")
+    label("Initial nanoparticle effect amount NP0; QLNC groups only (ng/mL)")
     # Table S1: NP0 4.7e4 ng/mL (144% RSE); bootstrap median 5.0e4 (6.4e3-8.2e5)
 
     # Covariate effects. Both are linear on the natural scale about the
@@ -271,12 +271,12 @@ Dias_2024_quetiapine_rat <- function() {
     # and NM-TRAN $PK lines TVBASE / TVSLPE.
 
     e_score_ppi_rbase_dopamine <- 0.0095
-    label("PPI effect on the dopamine baseline DA0 (per % PPI, linear about PPImd)")
+    label("PPI effect on the dopamine baseline DA0; linear about PPImd (1/%)")
     # Table S1: theta_DA0,SPR 0.0095 (20% RSE); bootstrap median 0.0093 (0.0056-0.0123)
     # Discussion restates the whole expression: DA0 = 0.288 * [1 + 0.0095 * (PPI - PPImd)]
 
     e_score_ppi_eqtp <- 0.0243
-    label("PPI effect on the quetiapine effect slope EQTP (per % PPI, linear about PPImd)")
+    label("PPI effect on the quetiapine effect slope EQTP; linear about PPImd (1/%)")
     # Table S1: theta_EQTP,SPR 0.0243 (47% RSE); bootstrap median 0.0265 (0.0077-0.0407)
 
     # IIV. Results: "IIV was found to be significant on the following model

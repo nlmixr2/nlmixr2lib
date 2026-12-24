@@ -118,7 +118,7 @@ Olsson_2024_polymyxinB_minocycline_ARU613 <- function() {
     gamma4_int <- 0.479; label("Exponent of the PMB power function on the MIN adaptive-resistance on-rate, gamma4 (unitless)") # Table 3: gamma4 ARU613 = 0.479
 
     # --- Residual error -------------------------------------------------------
-    addSd <- fixed(0); label("Additive residual SD on the log10 bacterial count (log10 CFU/mL); not reported") # Not reported in Olsson 2024 (typical-value predictions only)
+    addSd <- fixed(0); label("Additive residual SD on the log10 bacterial count; not reported (log10 CFU/mL)") # Not reported in Olsson 2024 (typical-value predictions only)
   })
 
   model({

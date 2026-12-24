@@ -190,12 +190,12 @@ Zhu_2024_borneol_dog_pbpk <- function() {
     # diagnostics. Scaled here: 0.5 * (8.5 / 0.25) = 17.0 mL/min.
     # See the vignette Errata.
     # ------------------------------------------------------------------
-    PS <- fixed(17.0) ; label("Adipose permeability-surface product (mL/min) -- figure-derived")  # Eq 13 from the rat value back-solved from Figure 4J: 0.5 * (8.5/0.25)
+    PS <- fixed(17.0) ; label("Adipose permeability-surface product; figure-derived (mL/min)")  # Eq 13 from the rat value back-solved from Figure 4J: 0.5 * (8.5/0.25)
 
     # ------------------------------------------------------------------
     # Residual error -- simulation-only source; see the rat sibling.
     # ------------------------------------------------------------------
-    propSd <- fixed(0) ; label("Proportional residual error (fraction; ZERO - not reported in source)")
+    propSd <- fixed(0) ; label("Proportional residual error; ZERO - not reported in source (fraction)")
   })
 
   model({

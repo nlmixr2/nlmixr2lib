@@ -89,7 +89,7 @@ Lestini_2015_tgfbinhibitor <- function() {
     #   y1 = {prediction=Cc, error=proportional}  -> proportional on Cc (parent: bare propSd)
     #   y2 = {prediction=E,  error=constant}      -> additive on E (non-parent: addSd_E)
     propSd   <- 0.199; label("Proportional residual error on Cc (fraction)")              # Output_simulated_PKPD.txt: b_1 = 0.199
-    addSd_E  <- 0.196; label("Additive residual error on E (fraction inhibition; 0-1 scale)") # Output_simulated_PKPD.txt: a_2 = 0.196
+    addSd_E  <- 0.196; label("Additive residual error on E; fraction inhibition; 0-1 scale (fraction)") # Output_simulated_PKPD.txt: a_2 = 0.196
   })
 
   model({

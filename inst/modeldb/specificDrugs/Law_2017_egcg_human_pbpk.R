@@ -119,7 +119,7 @@ Law_2017_egcg_human_pbpk <- function() {
     # Table 5, square-bracket value (kac EGCg = 0.85 /h per kg^-0.3, Chow et al.
     # 2001); the brace value 1.1 simulates Chow et al. (2003) and the
     # parenthesis value 2.85 simulates Lee et al. (2002)
-    lka <- fixed(log(0.85)); label("Absorption rate coefficient kac into gut tissue (/h per kg^-0.3)")
+    lka <- fixed(log(0.85)); label("Absorption rate coefficient kac into gut tissue (1/h/kg^-0.3)")
     # Table 5, square-bracket value (F EGCg = 0.12, Chow et al. 2001); 0.065
     # simulates Chow et al. (2003) and 0.07 simulates Lee et al. (2002)
     lfdepot <- fixed(log(0.12)); label("Empirical oral bioavailability factor F (unitless)")
@@ -128,13 +128,13 @@ Law_2017_egcg_human_pbpk <- function() {
     # Table 5 (Rt EGCg = 0.03 h)
     lmtt_bile <- fixed(log(0.03)); label("Bile-duct sub-compartment residence time Rt (h)")
     # Table 5 (krac EGCg = 0.18)
-    lkreab <- fixed(log(0.18)); label("Colonic reabsorption rate coefficient krac (/h per kg^-0.3)")
+    lkreab <- fixed(log(0.18)); label("Colonic reabsorption rate coefficient krac (1/h/kg^-0.3)")
     # Table 5 (kfc EGCg = 25.6)
-    lkfec <- fixed(log(25.6)); label("Faecal transport rate coefficient kfc (/h per kg^-0.3)")
+    lkfec <- fixed(log(25.6)); label("Faecal transport rate coefficient kfc (1/h/kg^-0.3)")
     # Table 5 (CLbc EGCg = 2.7)
-    lcl_nonren <- fixed(log(2.7)); label("Biliary clearance coefficient CLbc (L/h per kg^0.66)")
+    lcl_nonren <- fixed(log(2.7)); label("Biliary clearance coefficient CLbc (L/h/kg^0.66)")
     # Table 5 (CLrc EGCg = 0.0023)
-    lcl_renal <- fixed(log(0.0023)); label("Renal clearance coefficient CLrc (L/h per kg^0.66)")
+    lcl_renal <- fixed(log(0.0023)); label("Renal clearance coefficient CLrc (L/h/kg^0.66)")
 
     # Table 1 (BLPLR EGCg = 0.91; human values assumed equal to rat)
     bpr <- fixed(0.91); label("Blood/plasma concentration ratio BLPLR (unitless)")

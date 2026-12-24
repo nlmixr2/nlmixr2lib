@@ -70,6 +70,7 @@ Patidar_2024_mAb_human <- function() {
   )
 
   units <- list(time = "h", dosing = "nmol", concentration = "nM")
+  dosing <- "a_p"
 
   # Issue #482: every state holds a CONCENTRATION (nM) in its sub-space, as
   # written in Patidar 2024 eqs. A1-A39 (the published system is
@@ -163,7 +164,7 @@ Patidar_2024_mAb_human <- function() {
 
     # ---- Human physiology (Patidar 2024 Suppl. Table 1, human column) -----
     bw     <- fixed(70);     label("Body weight (kg)")                                                                  # Patidar 2024 Suppl. Table 1 (Yuan 2018); Fig. 7: "human subjects (70 kg)"
-    lvp    <- fixed(log(2.6)); label("Plasma volume (L, log-scale)") # Patidar 2024 Suppl. Table 1 (Yuan 2018)
+    lvp    <- fixed(log(2.6)); label("Plasma volume (L)") # Patidar 2024 Suppl. Table 1 (Yuan 2018)
     vlymph <- fixed(5.2);    label("Lymph compartment volume (L)")                                                      # Patidar 2024 Suppl. Table 1 (Yuan 2018)
     l1     <- fixed(0.039);  label("Lymph flow rate in tight tissue (L/h)")                                             # Patidar 2024 Suppl. Table 1 (Yuan 2018)
     l2     <- fixed(0.081);  label("Lymph flow rate in leaky tissue (L/h)")                                             # Patidar 2024 Suppl. Table 1 (Yuan 2018)

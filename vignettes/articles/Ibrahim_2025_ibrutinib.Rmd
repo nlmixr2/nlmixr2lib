@@ -689,7 +689,7 @@ of the blood-pressure stimulation.
 
 ## It reduces exactly to the monotherapy model without venetoclax
 
-Every venetoclax term is multiplied by a saturable function of `CONC_VEN_MGL`
+Every venetoclax term is multiplied by a saturable function of `CONC_VENETOCLAX_MGL`
 that is zero at zero concentration, and the peripheral-blood term collapses to
 the untreated death rate. So the combination file must be numerically identical
 to the monotherapy file when venetoclax is absent -- a strict identity test over
@@ -699,7 +699,7 @@ the whole two-year trajectory and all four outputs.
 typVen <- rxode2::zeroRe(mVen, which = c("omega", "sigma"))
 
 evNoVen <- obsGrid(seq(0, 730, by = 14)) |>
-  mutate(AUC_IBRU = aucFor(420), LINE_1L = 0, CONC_VEN_MGL = 0)
+  mutate(AUC_IBRU = aucFor(420), LINE_1L = 0, CONC_VENETOCLAX_MGL = 0)
 simNoVen <- rxode2::rxSolve(typVen$simulationModel, evNoVen,
                             useLinCmt = FALSE, returnType = "data.frame")
 
@@ -711,7 +711,7 @@ simMono <- rxode2::rxSolve(typCll$simulationModel, evMono,
 for (nm in c("leukocyte", "lymphocyte", "tumorSpd", "spleenVolume")) {
   stopifnot(isTRUE(all.equal(simNoVen[[nm]], simMono[[nm]], tolerance = 1e-8)))
 }
-cat("Combination model reproduces the monotherapy model exactly at CONC_VEN_MGL = 0\n")
+cat("Combination model reproduces the monotherapy model exactly at CONC_VENETOCLAX_MGL = 0\n")
 ```
 
 ## Site-selective potency
@@ -759,7 +759,7 @@ from elsewhere is exactly what the QSP sourcing rule forbids.
 
 The MRD response is therefore shown as a **sweep over venetoclax steady-state
 concentration** rather than a replication of the paper's dose schedule. Users
-who have the Jones 2016 model can supply `CONC_VEN_MGL` directly and recover the
+who have the Jones 2016 model can supply `CONC_VENETOCLAX_MGL` directly and recover the
 paper's schedule.
 
 ```{r venetoclax-mrd, fig.width = 6.5, fig.height = 3.4}
@@ -771,7 +771,7 @@ evVen <- bind_rows(lapply(seq_along(venConcs), function(i) {
   cv <- venConcs[i]
   obsGrid(seq(0, 730, by = 7)) |>
     mutate(id = i, AUC_IBRU = aucFor(420), LINE_1L = 0,
-           CONC_VEN_MGL = ifelse(time >= venStart, cv, 0),
+           CONC_VENETOCLAX_MGL = ifelse(time >= venStart, cv, 0),
            venLabel = paste0(cv, " ug/mL"))
 })) |>
   arrange(id, time)
@@ -839,7 +839,7 @@ evVenPop <- bind_rows(lapply(seq_len(nrow(venGrid)), function(k) {
     obsGrid(c(0, 28, venStart, 730))
   ) |>
     mutate(LINE_1L = l, AUC_IBRU = aucFor(420),
-           CONC_VEN_MGL = ifelse(time >= venStart, cv, 0),
+           CONC_VENETOCLAX_MGL = ifelse(time >= venStart, cv, 0),
            venLabel = ifelse(cv == 0, "ibrutinib alone", paste0(cv, " ug/mL")),
            grp = ifelse(l == 1L, "TN", "R/R"))
 })) |>
@@ -898,13 +898,13 @@ two-target agreement obtained from a concentration grid that was fixed in
 advance, so it also back-infers the exposure the authors' venetoclax PK model
 must have produced for the 400 mg/day maintenance dose. It is reported here as a
 consistency check on the Table S2 killing parameters, **not** as a calibration:
-`CONC_VEN_MGL` remains a user-supplied input and no value in any model file was
+`CONC_VENETOCLAX_MGL` remains a user-supplied input and no value in any model file was
 adjusted to obtain it.
 
 # Why there is no PKNCA section
 
 Neither fitted model contains a drug compartment: ibrutinib enters through the
-`AUC_IBRU` covariate and venetoclax through `CONC_VEN_MGL`, and there are no
+`AUC_IBRU` covariate and venetoclax through `CONC_VENETOCLAX_MGL`, and there are no
 dosing events at all. Every output is a pharmacodynamic biomarker -- cell counts,
 lymph-node area, spleen volume, blood pressure and MRD percentage -- not a drug
 concentration, so Cmax / Tmax / AUC / half-life are not defined for any of them

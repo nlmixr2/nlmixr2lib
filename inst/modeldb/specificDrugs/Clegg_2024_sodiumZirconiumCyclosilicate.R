@@ -129,13 +129,13 @@ Clegg_2024_sodiumZirconiumCyclosilicate <- function() {
     lr_gb <- log(0.062); label("K+ transport GI tract to blood r_GB (1/h)") # Table 1 r_GB median 0.062 (IQR 0.041, 0.11)
     lr_bg <- log(0.23); label("K+ transport blood to GI tract r_BG (1/h)") # Table 1 r_BG median 0.23 (IQR 0.09, 3.8)
     lr_eb <- log(3.9); label("K+ transport tissue extracellular fluid to blood r_EB (1/h)") # Table 1 r_EB median 3.9 (IQR 0.14, 49.9)
-    r_be_eb <- fixed(2.3); label("Ratio r_BE / r_EB, blood-to-tissue-ECF over tissue-ECF-to-blood rate (unitless; volume ratio V_E / V_B)") # Table 1 r_BE row 'r_BE = 2.3*r_EB (volume ratio)'; Methods
+    r_be_eb <- fixed(2.3); label("Ratio r_BE / r_EB, blood-to-tissue-ECF over tissue-ECF-to-blood rate; volume ratio V_E / V_B (unitless)") # Table 1 r_BE row 'r_BE = 2.3*r_EB (volume ratio)'; Methods
     lr_ei <- log(0.091); label("K+ uptake by cells in tissue r_EI (1/h)") # Table 1 r_EI median 0.091 (IQR 0.069, 0.12)
     lr_ie <- log(0.0011); label("K+ release by cells in tissue r_IE (1/h)") # Table 1 r_IE median 0.0011 (IQR 0.00083, 0.0015)
     lr_cl_k <- log(0.0065); label("Faecal K+ clearance from the GI tract r_CL,K (1/h)") # Table 1 r_CL,K median 0.0065 (IQR 0.0036, 0.011)
     lr_cl_szc <- log(0.42); label("Faecal clearance of free and K+-bound SZC r_CL,SZC (1/h)") # Table 1 r_CL,SZC median 0.42 (IQR 0.26, 0.79)
     lr_renal <- log(0.18); label("Renal K+ clearance from blood r_renal at eGFR 60 mL/min/1.73 m^2 (1/h)") # Table 1 r_renal median 0.18 (IQR 0.13, 0.29)
-    p_diurnal <- 0.20; label("Magnitude p of the diurnal variation in renal K+ clearance (unitless, 0-1)") # Table 1 p median 0.20 (IQR 0.073, 0.49)
+    p_diurnal <- 0.20; label("Magnitude p of the diurnal variation in renal K+ clearance; 0-1 (unitless)") # Table 1 p median 0.20 (IQR 0.073, 0.49)
 
     # K+-SZC binding: the same for all subjects. Figure S2c small-intestine
     # (pH 4.5) row k_on = 69.6 /(s*M), k_off = 2.14 /s, then r_on was

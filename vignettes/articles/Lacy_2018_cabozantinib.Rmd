@@ -278,7 +278,7 @@ build_obs_rows <- function(cohort_df, obs_times) {
         time = obs_times,
         evid = 0L,
         amt  = 0,
-        cmt  = "Cc",
+        cmt  = "central",
         rate = 0,
         treatment    = sub$treatment,
         dose_mg      = sub$dose_mg,

@@ -114,7 +114,7 @@ Cao_2017_dha_ring_mid <- function() {
     # exposure -- Fig 3 mid-ring panel.
 
     hill <- fixed(1.7892)
-    label("Hill coefficient (paper symbol gamma; unitless; across stages)")
+    label("Hill coefficient; paper symbol gamma; across stages (unitless)")
     # Cao 2017 Table 1 footnote a: fixed at 1.7892, the stage-pooled mean
     # of the four individually-estimated gamma values from Table S1.
 
@@ -124,7 +124,7 @@ Cao_2017_dha_ring_mid <- function() {
     # concentration C >= 0.1 nM; S resets to zero when C < 0.1 nM.
 
     kdrug_pulse <- fixed(log(2) / 8)
-    label("DHA elimination rate during a drug pulse (1/h); default in vitro t1/2 = 8 h")
+    label("DHA elimination rate during a drug pulse; default in vitro t1/2 = 8 h (1/h)")
     # Cao 2017 page 5: in vitro DHA half-life ~8 h (reference 21).
     # Override to log(2)/0.9 ~ 0.770 /h for in vivo simulation (eq 18).
 
@@ -135,7 +135,7 @@ Cao_2017_dha_ring_mid <- function() {
     # vs the 1-6 h in vitro and 24 h in vivo timescales of interest.
 
     tend_pulse <- fixed(6)
-    label("End time of in vitro DHA pulse (h); user-overridable")
+    label("End time of in vitro DHA pulse; user-overridable (h)")
     # Klonis 2013 (Cao 2017 reference 7) tested pulses of 1, 2, 4, 6 h.
     # For in vivo simulation set tend_pulse to a value larger than the
     # simulation horizon so wash-out is never triggered and central

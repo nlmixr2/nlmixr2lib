@@ -278,7 +278,7 @@ Ndzamba_2025_ethambutol <- function() {
     label("Fractional change in MTT with Antib-4 vs e-275 Rifafour (unitless)") # Table 2 Antib-4 formulation effect on mean transit time +37.1% (10.7-76.5); THETA 15
 
     e_selfadmin_iov <- 2.20
-    label("Multiplier on the between-occasion etas of ka, F and MTT for an unobserved dose (-fold)") # Table 2 Scaling factor for BOV of unobserved doses 2.20 (1.92-2.49); THETA 13
+    label("Multiplier on the between-occasion etas of ka, F and MTT for an unobserved dose (unitless)") # Table 2 Scaling factor for BOV of unobserved doses 2.20 (1.92-2.49); THETA 13
 
     # Random effects. Table 2 footnote e prints 'CV% = omega2 x 100', but the
     # control stream $OMEGA initials reproduce the tabulated percentages as

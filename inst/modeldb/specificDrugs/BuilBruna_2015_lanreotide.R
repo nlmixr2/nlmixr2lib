@@ -63,7 +63,7 @@ BuilBruna_2015_lanreotide <- function() {
     lcl     <- log(513);     label("Apparent total serum clearance CL/F at WT = 74 kg (L/day)") # Buil-Bruna 2015 Table 2: theta_CL = 513 L/day
     lvc     <- log(18.3);    label("Apparent volume of distribution Vd/F (L)")                  # Buil-Bruna 2015 Table 2: Vd/F = 18.3 L
     lka     <- log(0.0159);  label("First-order absorption rate ka (1/day)")                    # Buil-Bruna 2015 Table 2: ka = 1.59e-2 /day
-    lfdepot <- log(0.994);   label("First-order absorbed fraction F1 (female reference; unitless)") # Buil-Bruna 2015 Table 2: theta_F1 = 0.994
+    lfdepot <- log(0.994);   label("First-order absorbed fraction F1; female reference (unitless)") # Buil-Bruna 2015 Table 2: theta_F1 = 0.994
     lD0     <- log(2.96);    label("Zero-order absorption duration D0 (day)")                   # Buil-Bruna 2015 Table 2: D0 = 2.96 day
 
     # Covariate effects - Buil-Bruna 2015 Table 2.
@@ -72,7 +72,7 @@ BuilBruna_2015_lanreotide <- function() {
     # where 74 kg is the population median. theta_BW = 9.77e-3 /kg (95% CI of
     # the magnitude printed in Table 2 with sign ambiguity; magnitude and sign
     # consistent with the +14.7% CL/F at 89 kg vs 74 kg reported in Sect. 3.5).
-    e_wt_cl       <-  9.77e-3; label("Linear coefficient of (WT - 74 kg) on CL/F (per kg)")     # Buil-Bruna 2015 Table 2: theta_BW = 9.77e-3 /kg
+    e_wt_cl       <-  9.77e-3; label("Linear coefficient of (WT - 74 kg) on CL/F (1/kg)")     # Buil-Bruna 2015 Table 2: theta_BW = 9.77e-3 /kg
 
     # Sex on F1: paper Eq. 1
     #   F1 = theta_F1 * (1 + theta_SEX)

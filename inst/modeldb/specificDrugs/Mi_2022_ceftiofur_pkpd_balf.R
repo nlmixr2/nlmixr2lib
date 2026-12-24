@@ -115,7 +115,7 @@ Mi_2022_ceftiofur_pkpd_balf <- function() {
 
     # No residual SD is reported for the PK/PD-integration fit.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (0; not reported in Mi 2022)") # Mi 2022 Table 3 reports mean +/- SD of the estimates only
+    label("Additive residual SD on log10 CFU/mL; 0; not reported in Mi 2022 (unitless)") # Mi 2022 Table 3 reports mean +/- SD of the estimates only
   })
 
   model({

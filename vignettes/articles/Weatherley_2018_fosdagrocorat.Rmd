@@ -166,8 +166,10 @@ ss_obs <- ss_start + c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8,
 pre_obs <- seq(0, ss_start - dose_int, by = dose_int)
 obs_times <- sort(unique(c(pre_obs, ss_obs)))
 
+# Observation rows sit on the `central` ODE state with dvid = 1 (Cc, the
+# first of the model's `~` lines); Cc_noxide is returned on the same rows.
 obs_rows <- tidyr::expand_grid(id = cohort$id, time = obs_times) |>
-  dplyr::mutate(evid = 0L, amt = 0, cmt = "Cc")
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
 
 events <- dplyr::bind_rows(dose_rows, obs_rows) |>
   dplyr::left_join(cohort, by = "id") |>
@@ -264,7 +266,7 @@ fig5_dose <- tidyr::expand_grid(id = fig5_grid$id,
   dplyr::select(id, time, evid, amt, cmt)
 
 fig5_obs <- tidyr::expand_grid(id = fig5_grid$id, time = ss_obs) |>
-  dplyr::mutate(evid = 0L, amt = 0, cmt = "Cc")
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
 
 fig5_events <- dplyr::bind_rows(fig5_dose, fig5_obs) |>
   dplyr::left_join(fig5_grid, by = "id") |>

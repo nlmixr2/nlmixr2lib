@@ -39,6 +39,7 @@ Han_2025_alfentanil_pbpk <- function() {
   )
   vignette <- "Han_2025_cyp3a4_pediatric_geriatric_pbpk"
   units <- list(time = "min", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("venous", "stomach")
 
   # Perfused gut-WALL tissue states. The gut LUMEN segments use the canonical
   # stomach / duodenum / jejunum / ileum / cecum / colon names; the tissue
@@ -216,7 +217,7 @@ Han_2025_alfentanil_pbpk <- function() {
     kp_other   <- fixed(0.001);   label("alfentanil rest-of-body:plasma partition coefficient Kt:p (unitless)")  # Table S1, ROB (footnote a: assumed, not calculated)
     lbpr       <- fixed(log(0.63));   label("alfentanil blood:plasma concentration ratio Rb (unitless)")         # Table S1, Rb [ref 16]
     lfu_p      <- fixed(log(0.086));  label("alfentanil fraction unbound in adult plasma (unitless)")            # Table S1, fu,p [ref 13]
-    lcl_int_h  <- fixed(log(0.096));  label("alfentanil CYP3A4 hepatic intrinsic clearance (log mL/min/mg microsomal protein)")  # Table S1, CLint [ref 19]
+    lcl_int_h  <- fixed(log(0.096));  label("alfentanil CYP3A4 hepatic intrinsic clearance; microsomal protein (mL/min/mg)")  # Table S1, CLint [ref 19]
     # Table S1 reports "/" for the alfentanil effective permeability: Han 2025
     # never simulate an oral alfentanil dose, and every data set in Table S10 is
     # intravenous. Encoded as an explicit fixed(0) rather than invented, so
@@ -228,7 +229,7 @@ Han_2025_alfentanil_pbpk <- function() {
     # PBSF and the three intestinal-wall intrinsic clearances are system /
     # drug-system hybrids rather than Table S1 drug properties, but Han 2025
     # give them random effects, so they are lifted out of model() into ini().
-    lpbsf      <- fixed(log(64220));  label("Adult hepatic microsomal protein scaling factor PBSF (log mg)")  # Table S2 footnote: 1690 g liver x 38 mg microsomal protein/g; Phoenix control stream tvPBSF = 64220
+    lpbsf      <- fixed(log(64220));  label("Adult hepatic microsomal protein scaling factor PBSF (mg)")  # Table S2 footnote: 1690 g liver x 38 mg microsomal protein/g; Phoenix control stream tvPBSF = 64220
     # Supplementary Eq S5 gives duodenal / jejunal / ileal CYP3A contents of
     # 9.7 / 38.4 / 22.4 nmol and states that CLint,gwi was scaled on CYP3A
     # content in intestine and liver, but never prints the resulting mL/min.
@@ -239,9 +240,9 @@ Han_2025_alfentanil_pbpk <- function() {
     # mg-equivalents are 87.4036 / 346.0154 / 201.8252. The alfentanil values
     # below are that constant times the Table S1 alfentanil CLint,l of 0.096:
     # DERIVED, not tabulated. See the vignette Errata.
-    lcl_gw1    <- fixed(log(8.390746));  label("alfentanil duodenal wall CYP3A4 intrinsic clearance (log mL/min)")  # 87.4036 x 0.096
-    lcl_gw2    <- fixed(log(33.217478));  label("alfentanil jejunal wall CYP3A4 intrinsic clearance (log mL/min)")   # 346.0154 x 0.096
-    lcl_gw3    <- fixed(log(19.375219));  label("alfentanil ileal wall CYP3A4 intrinsic clearance (log mL/min)")     # 201.8252 x 0.096
+    lcl_gw1    <- fixed(log(8.390746));  label("alfentanil duodenal wall CYP3A4 intrinsic clearance (mL/min)")  # 87.4036 x 0.096
+    lcl_gw2    <- fixed(log(33.217478));  label("alfentanil jejunal wall CYP3A4 intrinsic clearance (mL/min)")   # 346.0154 x 0.096
+    lcl_gw3    <- fixed(log(19.375219));  label("alfentanil ileal wall CYP3A4 intrinsic clearance (mL/min)")     # 201.8252 x 0.096
 
     # ================= Between-subject variability =================
     # Han 2025 Section 2.1 sets Peff, fu,b, CLint,l, CLint,i, Rb and PBSF as

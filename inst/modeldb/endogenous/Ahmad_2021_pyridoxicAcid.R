@@ -13,6 +13,7 @@ Ahmad_2021_pyridoxicAcid <- function() {
   )
   vignette <- "Ahmad_2021_oatBiomarkers"
   units <- list(time = "h", dosing = "umol", concentration = "ug/L")
+  dosing <- "depot_prob"
 
   # What each ODE state holds, in what amount units, in what biological
   # matrix. Checked against Ahmad 2021 Figure 1 and Eqs 2-3.
@@ -118,7 +119,7 @@ Ahmad_2021_pyridoxicAcid <- function() {
     # Table 1, PDA row 'sigma prop (%) - plasma' = 12.7 (SE 7%).
 
     addSd <- 0.213
-    label("Additive residual error, PDA plasma (ug/L = ng/mL)")
+    label("Additive residual error, PDA plasma (ug/L)")
     # Table 1, PDA row 'sigma add, ng/ml - plasma' = 0.213 (SE 18%).
 
     propSd_Upda <- 0.321

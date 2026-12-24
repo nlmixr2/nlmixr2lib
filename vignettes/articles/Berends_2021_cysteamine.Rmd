@@ -1,0 +1,410 @@
+---
+title: "Cysteamine (Berends 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cysteamine (Berends 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Berends_2021_cysteamine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Berends_2021_cysteamine"))$description`
+* Article: <https://doi.org/10.1002/prp2.739> (open access; the population PK
+  model is in the Supporting Information: Table S1, Figure S1 and Data S1)
+
+Berends et al. compared three oral cysteamine bitartrate products in healthy
+men: immediate-release Cystagon, delayed-release (enteric-coated) Procysbi, and
+PO-001, a sustained-release capsule of Eudragit RS-coated pellets. The
+population model shares one two-compartment disposition across products and
+gives each product its own absorption model:
+
+| Product | Absorption model (Data S1 Results) | Relative F |
+|---|---|---|
+| Cystagon | first-order, `ka` 2.84 1/h | 1 (reference) |
+| PO-001 | lag 1.64 h, zero-order release into the depot over 1.50 h, first-order `ka` 0.33 1/h | 0.66 |
+| Procysbi | nine transit compartments, `Ktr` 5.79 1/h | 0.87 |
+
+The product is selected per dose with two indicators
+(`FORM_CYSTEAMINE_SUSTAINED_RELEASE` for PO-001,
+`FORM_CYSTEAMINE_DELAYED_RELEASE` for Procysbi, both 0 for Cystagon). Every
+product is dosed into `depot` in mg of cysteamine base; PO-001 dose records need
+`rate = -2` so that the modelled zero-order duration is used.
+
+# Population
+
+Eleven healthy men aged 20-25 years (mean 23), weighing 58.1-89.2 kg (mean
+75.3 kg), BMI 19.5-24.8 kg/m^2, were enrolled in a randomised,
+investigator-blinded three-way cross-over at the Centre for Human Drug
+Research, Leiden (Table 1). Nine were White, one Asian/White and one Black or
+African American. Each received single fasted 600 mg (cysteamine base) doses
+of Cystagon, PO-001 and Procysbi at least 7 days apart; nine completed all
+three periods, giving 10, 10 and 9 profiles for Cystagon, PO-001 and Procysbi.
+Plasma was sampled predose and at 0.5-24 h and assayed by LC-MS/MS
+(20-20000 ng/mL).
+
+The same information is available programmatically via
+`readModelDb("Berends_2021_cysteamine")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F, 70 kg) | 96.38 L/h | Table S1 |
+| `lvc` (V1/F, 70 kg) | 135.88 L | Table S1 |
+| `lq` (Q/F, 70 kg) | 26.11 L/h | Table S1 |
+| `lvp` (V2/F, 70 kg) | 186.64 L | Table S1 |
+| `e_wt_cl_q` | 0.75 (fixed) | Table S1 footnote; Data S1 Methods |
+| `e_wt_vc_vp` | 1 (fixed) | Table S1 footnote; Data S1 Methods |
+| `lka_ir` (Cystagon ka) | 2.84 1/h | Table S1 |
+| `lka_sr` (PO-001 ka) | 0.33 1/h | Table S1 |
+| `ld1_sr` (PO-001 zero-order duration) | 1.50 h | Table S1 |
+| `ltlag_sr` (PO-001 lag) | 1.64 h | Table S1 |
+| `lfdepot_sr` (PO-001 relative F) | 0.66 | Table S1 |
+| `lktr_dr` (Procysbi Ktr) | 5.79 1/h | Table S1 |
+| `lfdepot_dr` (Procysbi relative F) | 0.87 | Table S1 |
+| `etalcl` | omega^2 0.0129 | Table S1 |
+| `etalka` (shared by Cystagon and PO-001) | omega^2 0.1971 | Table S1; Data S1 Results |
+| `etalktr_dr` | omega^2 0.1943 | Table S1 |
+| `propSd` | sqrt(0.0604) = 0.2458 | Table S1 (proportional sigma^2) |
+| Two-compartment disposition, shared by all products | n/a | Data S1 Methods and Results |
+| Cystagon first-order absorption | n/a | Data S1 Results |
+| PO-001 lag + zero-order release into depot + first-order absorption | n/a | Data S1 Results |
+| Procysbi nine-compartment transit chain | n/a | Data S1 Results |
+| `Cc = central / vc * 1000` (mg/L to ng/mL) | n/a | Units: dose in mg (Methods), concentrations in ng/mL (Table 2) |
+
+# Virtual cohort and simulation
+
+The simulated trial mirrors the study design: a single fasted 600 mg dose of
+each product with the published sampling times. Each product is simulated in
+its own 100 subjects (the cross-over is not needed for a simulation, and keeping
+each subject on one product means the formulation covariates never change
+within a subject). Body weight is resampled from the eleven Table 1 weights.
+
+```{r cohort}
+mod <- readModelDb("Berends_2021_cysteamine")
+
+# The explicit transit chain must stay an ODE system, not be replaced by a
+# closed-form linear compartment solution.
+stopifnot(is.null(rxode2::rxode(mod)$linCmt))
+
+rxode2::rxSetSeed(20210325)
+set.seed(20210325)
+
+wt_table1 <- c(67.5, 81.4, 70.3, 75.0, 79.4, 77.7, 85.5, 89.2, 58.1, 69.1, 74.7)
+sample_times <- c(0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 14, 24)
+products <- c("Cystagon", "PO-001", "Procysbi")
+n_per_arm <- 100L
+
+make_arm <- function(product, n, id_offset, times, dose = 600) {
+  wt <- sample(wt_table1, n, replace = TRUE)
+  sr <- as.integer(product == "PO-001")
+  dr <- as.integer(product == "Procysbi")
+  dose_rows <- data.frame(
+    id = id_offset + seq_len(n), time = 0, evid = 1L, amt = dose,
+    rate = if (sr == 1L) -2 else 0, cmt = "depot"
+  )
+  obs_rows <- expand.grid(id = id_offset + seq_len(n), time = times) |>
+    mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+  bind_rows(dose_rows, obs_rows) |>
+    mutate(
+      WT = wt[id - id_offset],
+      FORM_CYSTEAMINE_SUSTAINED_RELEASE = sr,
+      FORM_CYSTEAMINE_DELAYED_RELEASE = dr,
+      product = product
+    ) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(lapply(seq_along(products), function(i) {
+  make_arm(products[i], n_per_arm, (i - 1L) * n_per_arm, sample_times)
+}))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+sim <- rxode2::rxSolve(mod, events = events, keep = c("product")) |>
+  as.data.frame()
+```
+
+# Figure 1: mean single-dose profiles
+
+```{r figure-1, fig.width = 7, fig.height = 4.5}
+sim |>
+  group_by(product, time) |>
+  summarise(mean = mean(Cc), sd = sd(Cc), .groups = "drop") |>
+  ggplot(aes(time, mean, colour = product, fill = product)) +
+  geom_ribbon(aes(ymin = pmax(mean - sd, 0), ymax = mean + sd), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_point(size = 1) +
+  scale_colour_manual(values = c(Cystagon = "red", `PO-001` = "darkgreen", Procysbi = "blue")) +
+  scale_fill_manual(values = c(Cystagon = "red", `PO-001` = "darkgreen", Procysbi = "blue")) +
+  labs(
+    x = "Time after dose (h)", y = "Cysteamine (ng/mL)", colour = NULL, fill = NULL,
+    title = "Simulated mean (+/- SD) after a single 600 mg dose",
+    caption = "Replicates Figure 1 of Berends 2021 (100 virtual subjects per product)."
+  )
+```
+
+# PKNCA validation against Table 2
+
+NCA is run on the published sampling grid, with the product as the grouping
+variable. Table 2 reports medians for every parameter, and
+`ncaComparisonTable()` compares group medians.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, product)
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, product) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, product, time, .keep_all = TRUE) |>
+  arrange(id, product, time)
+
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, product)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | product + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | product + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Table 2 medians
+published <- tibble::tribble(
+  ~product,   ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "Cystagon", 2545,  1.0,   5845,        4.55,
+  "PO-001",   628,   4.0,   3495,        4.06,
+  "Procysbi", 1750,  2.5,   5125,        4.36
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "product",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published (Table 2) median NCA. * differs from the reference by >20%.")
+```
+
+```{r pknca-gate}
+nca_med <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs")) |>
+  group_by(product, PPTESTCD) |>
+  summarise(sim = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  left_join(
+    published |>
+      select(product, cmax, aucinf.obs) |>
+      pivot_longer(-product, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("product", "PPTESTCD")
+  ) |>
+  mutate(pct_diff = 100 * (sim / ref - 1))
+stopifnot(nrow(nca_med) == 6L)
+# The median of 100 virtual subjects sits within a few percent of the
+# typical-subject value, and a mis-transcribed clearance, volume or relative
+# bioavailability moves these medians by tens of percent.
+stopifnot(all(abs(nca_med$pct_diff) < 25))
+```
+
+```{r terminal-half-life}
+# Terminal (beta) half-life of the typical 70 kg disposition
+kel <- 96.38 / 135.88
+k12 <- 26.11 / 135.88
+k21 <- 26.11 / 186.64
+beta <- ((kel + k12 + k21) - sqrt((kel + k12 + k21)^2 - 4 * kel * k21)) / 2
+t_half_beta <- log(2) / beta
+nca_hl <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "half.life") |>
+  group_by(product) |>
+  summarise(med = median(PPORRES, na.rm = TRUE))
+tmax_cystagon <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "tmax", product == "Cystagon") |>
+  pull(PPORRES) |>
+  median(na.rm = TRUE)
+# The prose below states that every simulated half-life median exceeds its
+# Table 2 median; the measured gap is 22-51%, far outside cohort noise.
+stopifnot(
+  identical(nca_hl$product, c("Cystagon", "PO-001", "Procysbi")),
+  all(nca_hl$med > c(4.55, 4.06, 4.36)),
+  t_half_beta > 6, t_half_beta < 7
+)
+```
+
+Median Cmax and AUC0-inf agree with Table 2 within the 20% flag for all three
+products, and the median Tmax of PO-001 and Procysbi is within one 0.5 h
+sampling step of the published median. Two rows are flagged:
+
+- **Cystagon Tmax** is `r tmax_cystagon` h in the simulation
+  against a published median of 1 h. With `ka` = 2.84 1/h the typical peak
+  falls near 0.5-0.6 h, which is also where the authors' own Cystagon curve in
+  Figure 3 peaks. The difference is one step of the 0.5 h sampling grid.
+- **Half-life.** The simulated NCA half-lives (median
+  `r paste(sprintf("%.1f", nca_hl$med), collapse = ", ")` h for
+  `r paste(nca_hl$product, collapse = ", ")`) are longer than the Table 2
+  medians (4.55, 4.06 and 4.36 h). The packaged disposition has a terminal
+  half-life of `r sprintf("%.1f", t_half_beta)` h for the typical 70 kg
+  subject, so the population model's terminal phase is slower than the
+  individual noncompartmental estimates. This is how the published model
+  behaves, not a transcription error: the same parameters reproduce the
+  authors' own steady-state simulation (Figure 3, below), including the Q12H
+  troughs, which are set by the terminal phase, within 2%.
+
+# Figure 3: typical steady-state profiles
+
+Figure 3 shows typical (70 kg) steady-state profiles for 2.0 g/day given every
+6, 8 or 12 hours. The peak and trough of each curve were digitised by the
+maintainers from the published figure (to the pixel edge of the plotted line,
+about +/-2% on the log axis).
+
+```{r figure-3, fig.width = 8, fig.height = 4}
+mod_typ <- rxode2::zeroRe(mod)
+# The regimens plotted in Figure 3: Cystagon Q6H only, PO-001 Q6H/Q8H/Q12H,
+# Procysbi Q8H/Q12H.
+regimens <- expand.grid(product = products, tau = c(6, 8, 12), stringsAsFactors = FALSE) |>
+  filter(!(product == "Cystagon" & tau != 6), !(product == "Procysbi" & tau == 6))
+n_days <- 10
+
+ss_events <- bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  p <- regimens$product[i]
+  tau <- regimens$tau[i]
+  sr <- as.integer(p == "PO-001")
+  dose_times <- seq(0, n_days * 24 - tau, by = tau)
+  bind_rows(
+    data.frame(time = dose_times, evid = 1L, amt = 2000 * tau / 24, rate = if (sr == 1L) -2 else 0, cmt = "depot"),
+    data.frame(time = (n_days - 1) * 24 + seq(0, 24, by = 0.01), evid = 0L, amt = 0, rate = 0, cmt = "central")
+  ) |>
+    mutate(
+      id = i, WT = 70,
+      FORM_CYSTEAMINE_SUSTAINED_RELEASE = sr,
+      FORM_CYSTEAMINE_DELAYED_RELEASE = as.integer(p == "Procysbi"),
+      product = p, regimen = paste0("Q", tau, "H")
+    ) |>
+    arrange(time, desc(evid))
+}))
+
+sim_ss <- rxode2::rxSolve(mod_typ, events = ss_events, keep = c("product", "regimen")) |>
+  as.data.frame() |>
+  mutate(t24 = time - (n_days - 1) * 24)
+
+ggplot(sim_ss, aes(t24, Cc, colour = regimen)) +
+  geom_line() +
+  facet_wrap(~product) +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 24, 6)) +
+  scale_colour_manual(values = c(Q6H = "red", Q8H = "darkgreen", Q12H = "blue")) +
+  labs(
+    x = "Time (h)", y = "Cysteamine (ng/mL)", colour = "2.0 g/day",
+    caption = "Replicates Figure 3 of Berends 2021 (typical 70 kg subject at steady state)."
+  )
+```
+
+```{r figure-3-compare}
+fig3_digitised <- tibble::tribble(
+  ~product,   ~regimen, ~peak_pub, ~trough_pub,
+  "Cystagon", "Q6H",    2309,      192,
+  "PO-001",   "Q6H",    725,       391,
+  "PO-001",   "Q8H",    842,       301,
+  "PO-001",   "Q12H",   1094,      178,
+  "Procysbi", "Q8H",    2143,      160,
+  "Procysbi", "Q12H",   3114,      118
+)
+
+ss_summary <- sim_ss |>
+  group_by(product, regimen) |>
+  summarise(peak_sim = max(Cc), trough_sim = min(Cc), .groups = "drop")
+
+fig3_cmp <- fig3_digitised |>
+  left_join(ss_summary, by = c("product", "regimen")) |>
+  mutate(
+    peak_pct = 100 * (peak_sim / peak_pub - 1),
+    trough_pct = 100 * (trough_sim / trough_pub - 1)
+  )
+stopifnot(nrow(fig3_cmp) == 6L, !anyNA(fig3_cmp$peak_sim))
+# Deterministic typical-value solve against digitised values: measured
+# agreement is within 4% (peak) and 2% (trough).
+stopifnot(all(abs(fig3_cmp$peak_pct) < 8), all(abs(fig3_cmp$trough_pct) < 8))
+
+fig3_cmp |>
+  mutate(across(c(peak_sim, trough_sim), round), across(c(peak_pct, trough_pct), ~ round(.x, 1))) |>
+  dplyr::rename(
+    "Product" = product, "Regimen" = regimen,
+    "Peak, Figure 3 (ng/mL)" = peak_pub, "Peak, model (ng/mL)" = peak_sim, "Peak diff (%)" = peak_pct,
+    "Trough, Figure 3 (ng/mL)" = trough_pub, "Trough, model (ng/mL)" = trough_sim, "Trough diff (%)" = trough_pct
+  ) |>
+  knitr::kable(caption = "Steady-state peak and trough: packaged model vs. values digitised from Figure 3.")
+```
+
+The peaks and troughs of all six published curves are reproduced within a few
+percent, including the Procysbi Q12H peak near 3100 ng/mL at 2 h after the dose
+and the flatter PO-001 profiles.
+
+# Mass balance
+
+At steady state the AUC over a dosing interval equals `F * dose / CL`. This
+checks the relative bioavailabilities and the zero-order and transit inputs
+for each product.
+
+```{r mass-balance}
+cl_typ <- 96.38 # L/h, 70 kg
+f_rel <- c(Cystagon = 1, `PO-001` = 0.66, Procysbi = 0.87)
+mb <- sim_ss |>
+  left_join(regimens |> mutate(regimen = paste0("Q", tau, "H")), by = c("product", "regimen")) |>
+  group_by(product, regimen, tau) |>
+  filter(t24 <= first(tau)) |>
+  summarise(
+    auc_tau = sum(diff(t24) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  mutate(
+    expected = f_rel[product] * (2000 * tau / 24) / cl_typ * 1000,
+    ratio = auc_tau / expected
+  )
+knitr::kable(mb, digits = 4, caption = "Steady-state AUC over one dosing interval vs. F * dose / CL.")
+stopifnot(nrow(mb) == 6L, all(abs(mb$ratio - 1) < 0.005))
+```
+
+# Assumptions and deviations
+
+- **Length of the Procysbi transit chain.** Data S1 says the Procysbi
+  absorption is described by "9 transit compartments" with rate `Ktr` and no
+  separate absorption rate constant. The model gives the dose to `depot`, which
+  empties at `Ktr` through `transit1`-`transit8` into the central
+  compartment, so nine compartments each empty at `Ktr` (mean absorption time
+  9 / 5.79 = 1.55 h). The maintainers compared this with a ten-compartment
+  reading (`depot` plus nine transits) against Figure 3: after calibrating the
+  figure's time axis on the PO-001 panel, which has no such ambiguity, the
+  nine-compartment chain matches the Procysbi peak times and the
+  ten-compartment chain puts them about 0.2 h late.
+- **One dosing compartment for all products.** The paper does not say which
+  NONMEM compartment each product was dosed into. The model doses every
+  product into `depot` and switches its outflow by formulation, which gives the
+  published structure for each product.
+- **Shared `ka` variability.** Data S1 states that one IIV term applies to
+  `Ka` of Cystagon and of PO-001; the model uses one `etalka` on both.
+- **Dose units.** Doses are mg of cysteamine base (the study dose was 600 mg
+  cysteamine base), and the Figure 3 simulations use 2.0 g/day as base,
+  divided over the dosing interval.
+- **Body weight in the single-dose simulation** is resampled from the eleven
+  Table 1 weights; the steady-state simulations use the published 70 kg
+  typical subject.
+- **Cross-over.** The study was a three-period cross-over, and the paper
+  reports no between-occasion variability. The simulation gives each product
+  to its own virtual subjects, which leaves the formulation indicators constant
+  within each subject.
+- **Errata.** No correction notice for this article was found on Europe PMC
+  (checked 2026-12-02).

@@ -10,6 +10,7 @@ Lacy_2018_cabozantinib <- function() {
   )
   vignette <- "Lacy_2018_cabozantinib"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot1", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -176,12 +177,12 @@ Lacy_2018_cabozantinib <- function() {
     # estimated THETA lives on the logit scale and the transformed value 0.854
     # is the back-transformed proportion. logit(0.854) = log(0.854 / 0.146)
     # = 1.7665.
-    logitffo <- 1.7665      ; label("Logit of the fraction absorbed via the first-order depot1 process (F1 = expit(logitffo))")    # Lacy 2018 Table 3 FM F1 (transformed) = 0.854 (90% CI 0.819, 0.884); logit(0.854) = 1.7665
+    logitffo <- 1.7665      ; label("Logit of the fraction absorbed via the first-order depot1 process; F1 = expit(logitffo) (unitless)")    # Lacy 2018 Table 3 FM F1 (transformed) = 0.854 (90% CI 0.819, 0.884); logit(0.854) = 1.7665
 
     # Bioavailability anchor. The reference (tablet) overall F is fixed at 1
     # because Lacy 2018 reports the capsule-vs-tablet F covariate only
     # (no separate F estimate at the tablet reference).
-    lfdepot <- fixed(log(1.0)) ; label("Overall oral bioavailability at the tablet reference (F)")                   # Lacy 2018 Methods; tablet is the reference formulation
+    lfdepot <- fixed(log(1.0)) ; label("Overall oral bioavailability at the tablet reference; F (fraction)")                   # Lacy 2018 Methods; tablet is the reference formulation
 
     # ---- Dose-dependent Ka power exponent ----
     # Paper Results: "The first-order absorption process including ... a dose-
@@ -226,10 +227,10 @@ Lacy_2018_cabozantinib <- function() {
     e_tumtp_oth_vc  <- -0.186 ; label("Other malignancies (vs HV) fractional change on Vc/F (unitless)")                         # Lacy 2018 Table 3 FM Other malignancies on Vc/F = -0.186
 
     # ---- Continuous covariate effects (power exponents, untransformed) ----
-    e_age_cl <- -0.162 ; label("Age power exponent on CL/F (AGE / 64 y; unitless)")                                              # Lacy 2018 Table 3 FM Age on CL/F = -0.162
-    e_age_vc <- -0.012 ; label("Age power exponent on Vc/F (AGE / 64 y; unitless)")                                              # Lacy 2018 Table 3 FM Age on Vc/F = -0.012
-    e_wt_cl  <- -0.028 ; label("Body-weight power exponent on CL/F (WT / 81 kg; unitless)")                                      # Lacy 2018 Table 3 FM Weight on CL/F = -0.028
-    e_wt_vc  <-  1.019 ; label("Body-weight power exponent on Vc/F (WT / 81 kg; unitless)")                                      # Lacy 2018 Table 3 FM Weight on Vc/F = 1.019
+    e_age_cl <- -0.162 ; label("Age power exponent on CL/F; AGE / 64 y (unitless)")                                              # Lacy 2018 Table 3 FM Age on CL/F = -0.162
+    e_age_vc <- -0.012 ; label("Age power exponent on Vc/F; AGE / 64 y (unitless)")                                              # Lacy 2018 Table 3 FM Age on Vc/F = -0.012
+    e_wt_cl  <- -0.028 ; label("Body-weight power exponent on CL/F; WT / 81 kg (unitless)")                                      # Lacy 2018 Table 3 FM Weight on CL/F = -0.028
+    e_wt_vc  <-  1.019 ; label("Body-weight power exponent on Vc/F; WT / 81 kg (unitless)")                                      # Lacy 2018 Table 3 FM Weight on Vc/F = 1.019
 
     # ---- Inter-individual variability ----
     # Lacy 2018 Table 3 footnote d reports untransformed variances:
@@ -250,7 +251,7 @@ Lacy_2018_cabozantinib <- function() {
     # log-transformed additive error model". An additive residual on
     # log-transformed concentration in NONMEM (LTBS) corresponds to a
     # proportional residual in linear-space nlmixr2. sqrt(0.118) = 0.3435.
-    propSd <- 0.3435 ; label("Proportional residual error (fraction; sqrt(sigma^2 = 0.118) from the LTBS additive error)")       # Lacy 2018 Table 3 footnote d sigma^2 = 0.118
+    propSd <- 0.3435 ; label("Proportional residual error; sqrt(sigma^2 = 0.118) from the LTBS additive error (fraction)")       # Lacy 2018 Table 3 footnote d sigma^2 = 0.118
   })
 
   model({

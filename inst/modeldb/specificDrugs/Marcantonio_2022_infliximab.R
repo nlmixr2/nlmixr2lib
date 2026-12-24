@@ -35,6 +35,7 @@ Marcantonio_2022_infliximab <- function() {
     ),
     concentration = "Free infliximab plasma concentration Cc = Ab_00 / V in nM; typical plasma volume V = 5 L."
   )
+  dosing <- c("depot", "Ab_00")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -97,20 +98,20 @@ Marcantonio_2022_infliximab <- function() {
     # Drug-specific parameters (infliximab). All FIXED (no fitting; the paper
     # reports no uncertainty and no IIV). Values from Marcantonio 2022 Table 2.
     # -------------------------------------------------------------------------
-    lka       <- fixed(log(log(2) / 2.5));    label("First-order SC absorption rate constant placeholder (1/day; unused for IV dosing)") # Not paper-derived for IV infliximab; kept identical to sibling SC model for structural consistency
-    lkclearAb <- fixed(log(log(2) / 14));     label("First-order infliximab elimination rate constant (1/day; from t1/2 = 14 days)")     # Marcantonio 2022 Table 2 Infliximab Half-Life (Hemperly 2018)
+    lka       <- fixed(log(log(2) / 2.5));    label("First-order SC absorption rate constant placeholder; unused for IV dosing (1/day)") # Not paper-derived for IV infliximab; kept identical to sibling SC model for structural consistency
+    lkclearAb <- fixed(log(log(2) / 14));     label("First-order infliximab elimination rate constant; from t1/2 = 14 days (1/day)")     # Marcantonio 2022 Table 2 Infliximab Half-Life (Hemperly 2018)
     kd_drug   <- fixed(0.0042);               label("Infliximab-TNF equilibrium dissociation constant (nM)")                              # Marcantonio 2022 Table 2 Infliximab KD = 4.2 pM (Kaymakcalan 2009)
-    valency   <- fixed(1);                    label("Effective drug valency for TNF-alpha binding (dimensionless)")                       # Marcantonio 2022 Table 2 Drug Valency = 1 (Tran 2017, Lim 2018)
+    valency   <- fixed(1);                    label("Effective drug valency for TNF-alpha binding (unitless)")                       # Marcantonio 2022 Table 2 Drug Valency = 1 (Tran 2017, Lim 2018)
 
     # -------------------------------------------------------------------------
     # Target-specific parameters (TNF-alpha and TNFR1; identical to the
     # Marcantonio 2022 adalimumab model since both drugs share the target).
     # -------------------------------------------------------------------------
     L1_conc      <- fixed(5.73e-5);             label("Baseline plasma soluble TNF-alpha concentration in RA patients (nM)")              # Marcantonio 2022 Table 2 TNF Concentration (Takeuchi 2011)
-    R1_conc      <- fixed(0.23);                label("Baseline total TNFR1 concentration (nM; bottom-up estimate)")                      # Marcantonio 2022 Table 2 TNFR Concentration (bottom-up per methods)
+    R1_conc      <- fixed(0.23);                label("Baseline total TNFR1 concentration; bottom-up estimate (nM)")                      # Marcantonio 2022 Table 2 TNFR Concentration (bottom-up per methods)
     S1_conc      <- fixed(0);                   label("Baseline soluble-shed TNFR concentration (nM)")                                      # Marcantonio 2022 Assess run file default (shed_css_1_central = 0)
-    lkclearL1    <- fixed(log(log(2) / (30 / 1440)));  label("First-order TNF-alpha elimination rate constant (1/day; from t1/2 = 30 min)") # Marcantonio 2022 Table 2 TNF Half-Life (Moritz 1989)
-    lkclearR1    <- fixed(log(log(2) / (540 / 1440))); label("First-order TNFR1 elimination rate constant (1/day; from t1/2 = 9 hr)")       # Marcantonio 2022 Table 2 TNFR receptor half-life (Higuchi 1994)
+    lkclearL1    <- fixed(log(log(2) / (30 / 1440)));  label("First-order TNF-alpha elimination rate constant; from t1/2 = 30 min (1/day)") # Marcantonio 2022 Table 2 TNF Half-Life (Moritz 1989)
+    lkclearR1    <- fixed(log(log(2) / (540 / 1440))); label("First-order TNFR1 elimination rate constant; from t1/2 = 9 hr (1/day)")       # Marcantonio 2022 Table 2 TNFR receptor half-life (Higuchi 1994)
     lkclearS1    <- fixed(log(log(2) / (30 / 1440)));  label("First-order soluble-shed-TNFR elimination rate constant (1/day)")             # Marcantonio 2022 Assess run file default (shed_half_1 = 30 min); unused when S1_conc = 0
     kd_lr        <- fixed(0.019);               label("TNF:TNFR1 equilibrium dissociation constant (nM)")                                   # Marcantonio 2022 Table 2 TNF:TNFR KD = 19 pM (Grell 1998)
 
@@ -121,7 +122,7 @@ Marcantonio_2022_infliximab <- function() {
     kon         <- fixed(0.001 * 86400);        label("Bimolecular association rate constant for all reversible binding (L/nmol/day)")     # Marcantonio 2022 Assess default (kon = 0.001 nM-1 s-1 converted to 1/nM/day)
 
     # Placeholder proportional residual error.
-    propSd    <- fixed(0.01);                 label("Placeholder proportional residual error on Cc (not paper-derived)")                # Not paper-derived; placeholder for nlmixr2 error-model contract
+    propSd    <- fixed(0.01);                 label("Placeholder proportional residual error on Cc; not paper-derived (fraction)")                # Not paper-derived; placeholder for nlmixr2 error-model contract
   })
 
   model({

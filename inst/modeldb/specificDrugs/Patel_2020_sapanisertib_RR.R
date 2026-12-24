@@ -209,7 +209,7 @@ Patel_2020_sapanisertib_RR <- function() {
     # ==================================================================
 
     e0 <- -25.504
-    label("Linear-mixed-effects intercept e0 on DeltaRR (msec)")
+    label("Linear-mixed-effects intercept e0 on DeltaRR (ms)")
     # Patel 2020 Figure S2 in-panel table, 'Intercept' row: estimate
     # -25.504 (SE 9.453, df 470, t -2.698, P = 0.007, 95% bootstrap CI
     # -44.154 to -7.851). Significantly BELOW zero and by far the
@@ -222,7 +222,7 @@ Patel_2020_sapanisertib_RR <- function() {
     # Canonical bare PD baseline parameter `e0`.
 
     slope <- 0.147
-    label("Linear concentration-DeltaRR slope (msec per ng/mL)")
+    label("Linear concentration-DeltaRR slope (ms/(ng/mL))")
     # Patel 2020 Figure S2 in-panel table, 'Slope' row: estimate 0.147
     # (SE 0.034, df 470, t 4.278, P = 0.000, 95% bootstrap CI 0.082 to
     # 0.242). POSITIVE -- the opposite sign to both QTc slopes -- and
@@ -256,7 +256,7 @@ Patel_2020_sapanisertib_RR <- function() {
     # value prediction). The vignette Errata documents the gap.
     # ==================================================================
     addSd <- fixed(0)
-    label("Additive residual error standard deviation on DeltaRR (msec; ZERO - not reported in source)")
+    label("Additive residual error standard deviation on DeltaRR; ZERO - not reported in source (ms)")
   })
 
   model({

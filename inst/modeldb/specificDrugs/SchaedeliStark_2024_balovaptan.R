@@ -3,6 +3,7 @@ SchaedeliStark_2024_balovaptan <- function() {
   reference <- "Schaedeli Stark F, Chavanne C, Derks M, Jolling K, Lagraauw HM, Lindbom L, Prins K, Silber Baumann HE. A population pharmacokinetics model of balovaptan to support dose selection in adult and pediatric populations. J Pharmacokinet Pharmacodyn. 2024;51(3):227-242. doi:10.1007/s10928-023-09898-0"
   vignette <- "SchaedeliStark_2024_balovaptan"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "central")
 
   # `propSd_early` / `propSd_late` / `propSd_exp_kdes` are the three parameters
   # of the paper's time-varying proportional RUV (Table 2 footnote):
@@ -73,7 +74,7 @@ SchaedeliStark_2024_balovaptan <- function() {
   ini({
     # Table 2: apparent clearance CL = 8.52 L/h (95% CI 7.70-9.64)
     lcl <- log(8.52)
-    label("Apparent clearance CL/F (L/hr)")
+    label("Apparent clearance CL/F (L/h)")
     # Table 2: apparent volume of distribution at baseline V0 = 565 L
     # (95% CI 468-686). This is the volume at zero central amount, before the
     # saturable-binding reduction; the dynamic Vc is derived in model().
@@ -82,12 +83,12 @@ SchaedeliStark_2024_balovaptan <- function() {
     # Table 2: mean transit time MTT = 0.367 h (95% CI 0.34-0.39). This is the
     # FASTED value; the fed value is 3.39 x larger (e_fed_mtt below).
     lmtt <- log(0.367)
-    label("Mean transit time in the fasted state (hr)")
+    label("Mean transit time in the fasted state (h)")
     # Table 2: number of transit compartments Ntr = 5.81 (95% CI 4.29-7.26).
     # Fixed here because the chain must be realised at an integer length; see
     # the model() note on integerisation.
     ntr <- fixed(5.81)
-    label("Number of transit compartments")
+    label("Number of transit compartments (unitless)")
     # Table 2: VLmax = 0.805 (95% CI 0.771-0.839), the maximum fraction by
     # which the central volume is reduced at full saturation of the
     # hypothetical binding sites.
@@ -101,11 +102,11 @@ SchaedeliStark_2024_balovaptan <- function() {
     label("Central amount giving half the maximum volume reduction (mg)")
     # Table 2: Kgut = 1.89 1/h (95% CI 1.16-2.88)
     lkgutex <- log(1.89)
-    label("Gut extraction rate constant from the absorption compartment (1/hr)")
+    label("Gut extraction rate constant from the absorption compartment (1/h)")
     # Table 2: Kout = 0.00205 1/h (Fixed). Fixing Kout was reported to improve
     # numerical stability. Kin = Kout by the printed micro-constant relation.
     lkout <- fixed(log(0.00205))
-    label("Gut-extraction turnover pool loss rate constant (1/hr)")
+    label("Gut-extraction turnover pool loss rate constant (1/h)")
     # Table 2: S = 22.0 (95% CI 13.8-30.5), the factor by which the amount in
     # the absorption compartment stimulates Kout. Units 1/mg (depot is in mg).
     lsmod <- log(22.0)
@@ -113,19 +114,19 @@ SchaedeliStark_2024_balovaptan <- function() {
     # Table 2: WT on V0 = 1.00 (Fixed) -- "Scaling of Vc/F was directly
     # proportional to total body weight and fixed as such".
     e_wt_vc <- fixed(1.00)
-    label("Body-weight exponent on the baseline central volume (76 kg reference)")
+    label("Body-weight exponent on the baseline central volume; 76 kg reference (unitless)")
     # Table 2: FOOD on MTT = 3.39 (Fixed). Multiplicative, matching the sibling
     # "WT V0 = 1.00 (Fixed)" exponent row; the Results text calls it "an
     # estimate of 3.39 h", which is a unit slip -- see the vignette Errata.
     e_fed_mtt <- fixed(3.39)
-    label("Multiplicative effect of the fed state on the mean transit time")
+    label("Multiplicative effect of the fed state on the mean transit time (unitless)")
     # Table 2: AGEslope = 0.267 (95% CI 0.106-0.447)
     e_age_cl <- 0.267
     label("Slope of the CL/F age maturation function (1/year)")
     # Table 2: AGE50 = 5.34 years (95% CI 1.36-6.89), "age where 50% of adult
     # CL/F is reached".
     age50_cl <- 5.34
-    label("Age at which 50 percent of adult CL/F is reached (years)")
+    label("Age at which 50 percent of adult CL/F is reached (year)")
     # Back-solved from Table 3: the paper prints the receptor-occupancy
     # equation RO = 100 * Cp * fu_plasma / (Kb + Cp * fu_plasma) but reports
     # neither Kb nor fu_plasma in any available source. Only the ratio Kb/fu_plasma
@@ -151,7 +152,7 @@ SchaedeliStark_2024_balovaptan <- function() {
     propSd_late <- 0.216
     label("Proportional residual SD after the absorption phase (fraction)")
     propSd_exp_kdes <- 1.32
-    label("Decay rate constant of the time-varying proportional residual SD (1/hr)")
+    label("Decay rate constant of the time-varying proportional residual SD (1/h)")
     # Table 2 footnote a: additive RUV fixed to 0.025 ng/mL SD, half the assay
     # lower limit of quantitation. (Table 2 prints the variance, 0.000625;
     # 0.025^2 = 0.000625, and nlmixr2 parameterises the SD.)
@@ -161,7 +162,7 @@ SchaedeliStark_2024_balovaptan <- function() {
     # deterministic transform of plasma concentration, simulated rather than
     # fitted. Fixed to zero rather than invented.
     addSd_RO <- fixed(0)
-    label("Additive residual SD on brain receptor occupancy (percentage points; not reported)")
+    label("Additive residual SD on brain receptor occupancy; percentage points; not reported (%)")
   })
 
   model({

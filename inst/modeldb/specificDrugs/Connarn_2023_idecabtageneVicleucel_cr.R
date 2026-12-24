@@ -113,14 +113,14 @@ Connarn_2023_idecabtageneVicleucel_cr <- function() {
     # linear CRR model: logit(P) = b0 + b1 * log(AUC0-28) + b2 * COV.
     # Uncentred, so the intercept is the logit at AUC0-28 = 1 day*copies/ug
     # with M-protein <= 10 g/L.
-    logit_ref <- -9.81; label("Complete-response logit at log(AUC0-28) = 0 and baseline serum M-protein <= 10 g/L (unitless logit)") # Figure 3b table Intercept -9.81 (31.6 %RSE)
-    e_auc_idecel_logit <- 0.67; label("Slope of the complete-response logit per unit natural log of AUC0-28 in day*copies/ug (unitless logit)") # Figure 3b table Slope 0.67 (31.0 %RSE)
-    e_mcprot_gt10_logit <- -1.68; label("Shift in the complete-response logit for baseline serum M-protein above 10 g/L vs at or below (unitless logit)") # Figure 3b table 'Baseline serum M protein level (> 10 g/L vs <= 10 g/L)' -1.68 (26.6 %RSE)
+    logit_ref <- -9.81; label("Complete-response logit at log(AUC0-28) = 0 and baseline serum M-protein <= 10 g/L (unitless)") # Figure 3b table Intercept -9.81 (31.6 %RSE)
+    e_auc_idecel_logit <- 0.67; label("Slope of the complete-response logit per unit natural log of AUC0-28 in day*copies/ug (unitless)") # Figure 3b table Slope 0.67 (31.0 %RSE)
+    e_mcprot_gt10_logit <- -1.68; label("Shift in the complete-response logit for baseline serum M-protein above 10 g/L vs at or below (unitless)") # Figure 3b table 'Baseline serum M protein level (> 10 g/L vs <= 10 g/L)' -1.68 (26.6 %RSE)
 
     # Bernoulli likelihood in the source: no between-subject variability and
     # no residual error. The tiny fixed additive residual lets rxode2 attach
     # an error model to the probability; it is not a published quantity.
-    addSd_prob_cr_central <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_cr_central <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (no source residual) (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

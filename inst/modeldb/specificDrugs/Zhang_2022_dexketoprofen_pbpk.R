@@ -31,6 +31,7 @@ Zhang_2022_dexketoprofen_pbpk <- function() {
   )
   vignette <- "Zhang_2022_dexketoprofen_pbpk"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- "stomach_undissolved"
 
   # CAT luminal states. Each segment carries an undissolved and a dissolved
   # pool, which no canonical GI compartment resolves; the seven intestinal
@@ -116,7 +117,7 @@ Zhang_2022_dexketoprofen_pbpk <- function() {
 
     # The paper reports no residual-error model; the PBPK model is a
     # forward predictor assessed by %PE of Cmax and AUCtlast (Eq 8).
-    propSd <- fixed(0); label("Proportional residual error (fraction); not reported by the paper")
+    propSd <- fixed(0); label("Proportional residual error; not reported by the paper (fraction)")
   })
 
   model({

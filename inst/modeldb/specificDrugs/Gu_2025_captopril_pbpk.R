@@ -30,6 +30,7 @@ Gu_2025_captopril_pbpk <- function() {
   )
   vignette <- "Gu_2025_heart_failure_pbpk"
   units <- list(time = "min", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("stomach", "venous")
 
   # Gut-WALL tissue states and the caecum / colon lumen segments have no
   # canonical entry yet. wall_duodenum / wall_jejunum / wall_ileum follow
@@ -167,13 +168,13 @@ Gu_2025_captopril_pbpk <- function() {
     # These are the literature PLASMA clearances; Eq S9 converts them to
     # blood clearances and Eq S7 / S11 invert the well-stirred relation to
     # the intrinsic clearances the ODEs use.
-    lcl_renal  <- fixed(log(0.37));  label("Renal plasma clearance CLrenal (log L/min)")  # Table S2 CLrenal 370 mL/min [14] Rasool 2021
-    lcl_liver  <- fixed(log(0.455));  label("Hepatic plasma clearance CLliver (log L/min)")  # Table S2 CLliver 455 mL/min [14] Rasool 2021
+    lcl_renal  <- fixed(log(0.37));  label("Renal plasma clearance CLrenal (L/min)")  # Table S2 CLrenal 370 mL/min [14] Rasool 2021
+    lcl_liver  <- fixed(log(0.455));  label("Hepatic plasma clearance CLliver (L/min)")  # Table S2 CLliver 455 mL/min [14] Rasool 2021
 
     # ---- Absorption ----
     # ka is tabulated directly (Eq S15 not needed) and applies to all
     # three absorbing segments.
-    lka        <- fixed(log(0.099));  label("First-order intestinal absorption rate constant ka (log 1/min)")  # Table S2 ka 0.099 1/min footnote b (simulated by WinNonlin)
+    lka        <- fixed(log(0.099));  label("First-order intestinal absorption rate constant ka (1/min)")  # Table S2 ka 0.099 1/min footnote b (simulated by WinNonlin)
 
     # ---- Tissue:plasma partition coefficients (Supplementary Table S2) ----
     # footnote f (method of [38])

@@ -100,7 +100,7 @@ Jonsson_2005_disufenton <- function() {
     # is equivalent to nlmixr2's lnorm() residual; see the package's
     # NONMEM-to-nlmixr2 translation convention and the existing Netterberg_2017_docetaxel /
     # Wu_2024_inotuzumab models for the same translation.
-    propSd <- 0.165 ; label("Log-normal residual error SD on log-concentration (unitless; ~16.5% CV on linear scale)")  # THETA(1) FINAL = 1.65E-01
+    propSd <- 0.165 ; label("Log-normal residual error SD on log-concentration; ~16.5% CV on linear scale (unitless)")  # THETA(1) FINAL = 1.65E-01
   })
 
   model({

@@ -37,6 +37,7 @@ Zhang_2024_f53b_mouse_pbpk <- function() {
   )
   vignette <- "Zhang_2024_f53b_pbpk"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("stomach", "plasma")
 
   # States not covered by the canonical compartment register. These are the
   # gestational-PBPK states of Zhang 2024 Figure 1 (maternal kidney
@@ -172,10 +173,10 @@ Zhang_2024_f53b_mouse_pbpk <- function() {
     lfu_fet <- fixed(log(0.076)); label("Free fraction of F-53B in fetal plasma (unitless)")     # Zhang 2024 Table S7, Free_Fet = 0.076 (calibrated)
 
     # Absorption / gastric emptying
-    lk0     <- fixed(log(5.42));     label("Stomach absorption rate constant K0C (1/h per BW^-0.25)")           # Zhang 2024 Table S7, K0C = 5.42 (calibrated)
-    lkabs   <- fixed(log(2.430));    label("Small-intestine absorption rate constant KabsC (1/h per BW^-0.25)") # Zhang 2024 Table S7, KabsC = 2.430
-    lkunabs <- fixed(log(5.400e-4)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h per BW^-0.25)")     # Zhang 2024 Table S7, KunabsC = 5.400E-04
-    lge     <- fixed(log(0.54));     label("Gastric emptying rate constant GEC (1/h per BW^-0.25)")             # Zhang 2024 Table S4, mouse GEC = 0.54
+    lk0     <- fixed(log(5.42));     label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # Zhang 2024 Table S7, K0C = 5.42 (calibrated)
+    lkabs   <- fixed(log(2.430));    label("Small-intestine absorption rate constant KabsC (1/h/kg^-0.25)") # Zhang 2024 Table S7, KabsC = 2.430
+    lkunabs <- fixed(log(5.400e-4)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h/kg^-0.25)")     # Zhang 2024 Table S7, KunabsC = 5.400E-04
+    lge     <- fixed(log(0.54));     label("Gastric emptying rate constant GEC (1/h/kg^-0.25)")             # Zhang 2024 Table S4, mouse GEC = 0.54
 
     # Tissue-to-plasma partition coefficients
     lkp_liver     <- fixed(log(2.10)); label("Liver-to-plasma partition coefficient PL (unitless)")            # Zhang 2024 Table S7, PL = 2.10
@@ -189,25 +190,25 @@ Zhang_2024_f53b_mouse_pbpk <- function() {
     lkp_rest_fet  <- fixed(log(0.22)); label("Fetal rest-of-body-to-plasma partition coefficient PRest_Fet (unitless)") # Zhang 2024 Table S7, PRest_Fet = 0.22
 
     # Placental and amniotic-fluid bidirectional transfer
-    lktrans1 <- fixed(log(1.39));  label("Dam-to-fetus placental transfer constant Ktrans1C (L/h per kg^0.75)")      # Zhang 2024 Table S7, Ktrans1C = 1.39 (calibrated)
-    lktrans2 <- fixed(log(0.60));  label("Fetus-to-dam placental transfer constant Ktrans2C (L/h per kg^0.75)")      # Zhang 2024 Table S7, Ktrans2C = 0.60 (calibrated)
-    lktrans3 <- fixed(log(0.230)); label("Fetus-to-amniotic-fluid transfer constant Ktrans3C (L/h per kg^0.75)")     # Zhang 2024 Table S7, Ktrans3C = 0.230
-    lktrans4 <- fixed(log(0.001)); label("Amniotic-fluid-to-fetus transfer constant Ktrans4C (L/h per kg^0.75)")     # Zhang 2024 Table S7, Ktrans4C = 0.001
+    lktrans1 <- fixed(log(1.39));  label("Dam-to-fetus placental transfer constant Ktrans1C (L/h/kg^0.75)")      # Zhang 2024 Table S7, Ktrans1C = 1.39 (calibrated)
+    lktrans2 <- fixed(log(0.60));  label("Fetus-to-dam placental transfer constant Ktrans2C (L/h/kg^0.75)")      # Zhang 2024 Table S7, Ktrans2C = 0.60 (calibrated)
+    lktrans3 <- fixed(log(0.230)); label("Fetus-to-amniotic-fluid transfer constant Ktrans3C (L/h/kg^0.75)")     # Zhang 2024 Table S7, Ktrans3C = 0.230
+    lktrans4 <- fixed(log(0.001)); label("Amniotic-fluid-to-fetus transfer constant Ktrans4C (L/h/kg^0.75)")     # Zhang 2024 Table S7, Ktrans4C = 0.001
 
     # Elimination
-    lkbile  <- fixed(log(0.00001)); label("Biliary elimination rate constant KbileC (1/h per BW^-0.25)")  # Zhang 2024 Table S7, KbileC = 0.00001 (calibrated)
-    lkurine <- fixed(log(0.02));    label("Urinary elimination rate constant KurineC (1/h per BW^-0.25)") # Zhang 2024 Table S7, KurineC = 0.02 (calibrated)
-    lgfr    <- fixed(log(59));      label("Glomerular filtration rate constant GFRC (L/h per kg kidney)") # Zhang 2024 Table S4, mouse GFRC = 59
+    lkbile  <- fixed(log(0.00001)); label("Biliary elimination rate constant KbileC (1/h/kg^-0.25)")  # Zhang 2024 Table S7, KbileC = 0.00001 (calibrated)
+    lkurine <- fixed(log(0.02));    label("Urinary elimination rate constant KurineC (1/h/kg^-0.25)") # Zhang 2024 Table S7, KurineC = 0.02 (calibrated)
+    lgfr    <- fixed(log(59));      label("Glomerular filtration rate constant GFRC; per kg kidney (L/h/kg)") # Zhang 2024 Table S4, mouse GFRC = 59
 
     # Renal reabsorption (in vitro Vmax scaled by relative activity factors)
-    lvmax_baso_invitro   <- fixed(log(393.450));  label("In vitro Vmax, basolateral Oat1/Oat3 (pmol/mg protein/min)") # Zhang 2024 Table S7, Vmax_baso_invitro = 393.450
-    lvmax_apical_invitro <- fixed(log(1632.576)); label("In vitro Vmax, apical Oatp1a1 (pmol/mg protein/min)")        # Zhang 2024 Table S7, Vmax_apical_invitro = 1632.576 (calibrated)
+    lvmax_baso_invitro   <- fixed(log(393.450));  label("In vitro Vmax, basolateral Oat1/Oat3; per mg protein (pmol/mg/min)") # Zhang 2024 Table S7, Vmax_baso_invitro = 393.450
+    lvmax_apical_invitro <- fixed(log(1632.576)); label("In vitro Vmax, apical Oatp1a1; per mg protein (pmol/mg/min)")        # Zhang 2024 Table S7, Vmax_apical_invitro = 1632.576 (calibrated)
     lkm_baso             <- fixed(log(50.157));   label("Michaelis constant, basolateral transporters (mg/L)")        # Zhang 2024 Table S7, Km_baso = 50.157 (calibrated)
     lkm_apical           <- fixed(log(140.987));  label("Michaelis constant, apical transporters (mg/L)")             # Zhang 2024 Table S7, Km_apical = 140.987 (calibrated)
     lrafbaso             <- fixed(log(3.990));    label("Relative activity factor, basolateral transporters (unitless)") # Zhang 2024 Table S7, RAFbaso = 3.990
     lrafapi              <- fixed(log(2.810));    label("Relative activity factor, apical transporters (unitless)")      # Zhang 2024 Table S7, RAFapi = 2.810
     lkdif                <- fixed(log(5.4e-5));   label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # Zhang 2024 Table S7, Kdif = 5.4E-05 (calibrated)
-    lkefflux             <- fixed(log(5.600));    label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h per BW^-0.25)") # Zhang 2024 Table S7, KeffluxC = 5.600
+    lkefflux             <- fixed(log(5.600));    label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)") # Zhang 2024 Table S7, KeffluxC = 5.600
 
     # Litter size. Not a subject-level covariate: it is a study constant of
     # the in-house TK experiment and enters the placental, fetal and

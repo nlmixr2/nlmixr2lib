@@ -205,7 +205,7 @@ Nielsen_2015_vigabatrin <- function() {
 
     # -- Baseline daily seizure rate (Equation 10b) --------------------
     lrbase <- -1.070
-    label("Typical log baseline daily seizure rate for a 24-year-old adult (log(seizures/day))")
+    label("Typical log baseline daily seizure rate for a 24-year-old adult (seizures/day)")
     # Table 3 'LN lambda - Adults' = -1.070 (SE 0.0394); exp(-1.07) = 0.343 seizures/day,
     # matching the paper's 'typical predicted mean daily baseline seizure rate ... was 0.343
     # for a 24-year-old patient' (Results, Covariate Model).
@@ -218,7 +218,7 @@ Nielsen_2015_vigabatrin <- function() {
     # -- Negative-binomial overdispersion (Equation 1) -----------------
     # variance = lambda * (1 + ovdp * lambda); ovdp -> 0 collapses to Poisson.
     lovdp <- 0.0924
-    label("Typical log negative-binomial overdispersion for the adult studies (log unitless)")
+    label("Typical log negative-binomial overdispersion for the adult studies (unitless)")
     # Table 3 'LN OVDP - Adults' = 0.0924 (SE 0.0195)
 
     e_study_118_ovdp <- -0.6710
@@ -235,7 +235,7 @@ Nielsen_2015_vigabatrin <- function() {
 
     # -- Asymptotic non-drug time effect (Equations 10c, 10d) ----------
     astime <- -0.1560
-    label("Asymptotic maximum time effect on log seizure rate, adult reference (unitless, log fractional change)")
+    label("Asymptotic maximum time effect on log seizure rate, adult reference; log fractional change (unitless)")
     # Table 3 'AS - Adults' = -0.1560 (SE 0.2430)
 
     e_study_118_astime <- 0.1200
@@ -252,7 +252,7 @@ Nielsen_2015_vigabatrin <- function() {
     # Table 3 'D AS - Study 221' = -0.3740 (SE 0.3640)
 
     lktime <- -5.000
-    label("Log first-order rate constant for approach of the time effect to astime (log(1/day))")
+    label("Log first-order rate constant for approach of the time effect to astime (1/day)")
     # Table 3 'LN k' = -5.000 (SE 0.2780). exp(-5) = 0.006738 /day, i.e. a half-life of
     # log(2)/exp(-5) = 102.9 days, matching the paper's 'half-life of approximately 100 days'
     # (Results, Covariate Model).
@@ -263,11 +263,11 @@ Nielsen_2015_vigabatrin <- function() {
     # ('exponential error models were assumed for parameters that were
     # constrained to be positive', Methods, Base Model).
     laquad <- -1.2900
-    label("Log quadratic coefficient of the drug-effect polynomial in (dosenorm/3000) (log unitless)")
+    label("Log quadratic coefficient of the drug-effect polynomial in (dosenorm/3000) (unitless)")
     # Table 3 'LN a' = -1.2900 (SE 0.2280); exp(-1.29) = 0.2753
 
     lblin <- -0.1220
-    label("Log linear coefficient of the drug-effect polynomial in (dosenorm/3000) (log unitless)")
+    label("Log linear coefficient of the drug-effect polynomial in (dosenorm/3000) (unitless)")
     # Table 3 'LN b' = -0.1220 (SE 0.1180); exp(-0.122) = 0.8851
 
     # -- Normalized dosage (Equation 10e) ------------------------------
@@ -292,7 +292,7 @@ Nielsen_2015_vigabatrin <- function() {
     # study-dependent, which ini() cannot express as a covariate-dependent
     # OMEGA, so etalrbase below is a standard normal that model() rescales.
     lsd_rbase <- -0.3190
-    label("Log SD of the baseline log-rate random effect, adult reference (log unitless)")
+    label("Log SD of the baseline log-rate random effect, adult reference (unitless)")
     # Table 3 'LN v - lambda - Adults' = -0.3190 (SE 0.0552); SD = exp(-0.319) = 0.7269
 
     e_study_118_sd_rbase <- 0.5860

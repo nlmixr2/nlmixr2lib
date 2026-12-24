@@ -231,7 +231,7 @@ Fediuk_2021b_ertugliflozin_esea <- function() {
   # SDs; nlmixr2 takes one residual symbol per output, so they are combined
   # into expSdCc inside model() by the study-phase indicators (the
   # Fediuk_2021_ertugliflozin.R pattern).
-  paper_specific_residual_sds <- c("expSdPh1", "expSdPh23")
+  paper_specific_residual_sds <- c("expSd_Cc_phase1", "expSd_Cc_phase23")
 
   ini({
     # Structural parameters for the reference subject: 65-year-old healthy
@@ -251,19 +251,19 @@ Fediuk_2021b_ertugliflozin_esea <- function() {
 
     # Covariate effects on CL/F (Table S3, data set 1)
     e_crcl_cl <- 0.458; label("Power exponent of (eGFR/90) on CL/F (unitless)") # Table 2 data set 1 CL/F 'Effect of eGFR' 0.458
-    e_dis_diab_cl <- 0.921; label("Multiplicative effect of T2DM on CL/F (ratio)") # Table 2 data set 1 CL/F 'Effect of T2DM patient status' 0.921
-    e_sexf_cl <- 0.960; label("Multiplicative effect of female sex on CL/F (ratio)") # Table 2 data set 1 CL/F 'Effect of female sex' 0.960
-    e_asian_esea_cl <- 1.17; label("Multiplicative effect of E/SE Asian ethnicity on CL/F (ratio)") # Table 2 data set 1 CL/F 'Effect of E/SE Asian ethnicity' 1.17
+    e_dis_diab_cl <- 0.921; label("Multiplicative effect of T2DM on CL/F (unitless)") # Table 2 data set 1 CL/F 'Effect of T2DM patient status' 0.921
+    e_sexf_cl <- 0.960; label("Multiplicative effect of female sex on CL/F (unitless)") # Table 2 data set 1 CL/F 'Effect of female sex' 0.960
+    e_asian_esea_cl <- 1.17; label("Multiplicative effect of E/SE Asian ethnicity on CL/F (unitless)") # Table 2 data set 1 CL/F 'Effect of E/SE Asian ethnicity' 1.17
 
     # Covariate effects on Vc/F (Table S3, data set 1)
     e_age_vc <- -0.192; label("Power exponent of (AGE/65) on Vc/F (unitless)") # Table 2 data set 1 Vc/F 'Effect of age' -0.192
-    e_sexf_vc <- 1.46; label("Multiplicative effect of female sex on Vc/F (ratio)") # Table 2 data set 1 Vc/F 'Effect of female sex' 1.46
-    e_asian_esea_vc <- 2.48; label("Multiplicative effect of E/SE Asian ethnicity on Vc/F (ratio)") # Table 2 data set 1 Vc/F 'Effect of E/SE Asian ethnicity' 2.48
+    e_sexf_vc <- 1.46; label("Multiplicative effect of female sex on Vc/F (unitless)") # Table 2 data set 1 Vc/F 'Effect of female sex' 1.46
+    e_asian_esea_vc <- 2.48; label("Multiplicative effect of E/SE Asian ethnicity on Vc/F (unitless)") # Table 2 data set 1 Vc/F 'Effect of E/SE Asian ethnicity' 2.48
 
     # Food effects on absorption (parent analysis Supplementary Appendix
     # Equations 7-8, same parameterization)
-    e_fed_ka <- 0.725; label("Multiplicative effect of fed state on ka (ratio)") # Table 2 data set 1 ka 'Effect of food' 0.725
-    e_fed_missing_ka <- 0.654; label("Multiplicative effect of without-regard-to-food dosing on ka (ratio)") # Table 2 data set 1 ka 'Effect of without regard to food' 0.654
+    e_fed_ka <- 0.725; label("Multiplicative effect of fed state on ka (unitless)") # Table 2 data set 1 ka 'Effect of food' 0.725
+    e_fed_missing_ka <- 0.654; label("Multiplicative effect of without-regard-to-food dosing on ka (unitless)") # Table 2 data set 1 ka 'Effect of without regard to food' 0.654
     e_fed_fdepot <- 0.0702; label("Fractional decrease in F1 with food (fraction)") # Table 2 data set 1 F1 'Effect of food' 0.0702
     e_fed_missing_fdepot <- 0.0681; label("Fractional decrease in F1 with without-regard-to-food dosing (fraction)") # Table 2 data set 1 F1 'Effect of without regard to food' 0.0681
 
@@ -272,8 +272,8 @@ Fediuk_2021b_ertugliflozin_esea <- function() {
 
     # Log-scale additive residual error, reported on the SD scale (Results:
     # 'Residual error estimates were 38.9% ... and 83.7%').
-    expSdPh1 <- 0.389; label("Log-scale residual SD, phase 1 studies (unitless)") # Table 2 data set 1 'Phase 1 residual error' 0.389
-    expSdPh23 <- 0.837; label("Log-scale residual SD, phase 2/3 studies (unitless)") # Table 2 data set 1 'Phase 2/3 residual error' 0.837
+    expSd_Cc_phase1 <- 0.389; label("Log-scale residual SD, phase 1 studies (unitless)") # Table 2 data set 1 'Phase 1 residual error' 0.389
+    expSd_Cc_phase23 <- 0.837; label("Log-scale residual SD, phase 2/3 studies (unitless)") # Table 2 data set 1 'Phase 2/3 residual error' 0.837
   })
   model({
     # eGFR above 120 mL/min/1.73 m^2 was fixed to 120 (Methods, Data Set 1).
@@ -310,7 +310,7 @@ Fediuk_2021b_ertugliflozin_esea <- function() {
     Cc <- 1000 * central / vc
 
     ph23 <- STUDY_PHASE2 + STUDY_PHASE3
-    expSdCc <- expSdPh1 * (1 - ph23) + expSdPh23 * ph23
+    expSdCc <- expSd_Cc_phase1 * (1 - ph23) + expSd_Cc_phase23 * ph23
     Cc ~ lnorm(expSdCc)
   })
 }

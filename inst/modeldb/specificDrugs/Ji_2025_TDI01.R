@@ -133,13 +133,13 @@ Ji_2025_TDI01 <- function() {
     # Hepato-enteral (enterohepatic) circulation rate constants. Both were
     # held FIX by the authors, so both carry fixed().
     lkbm  <- fixed(log(0.023)); label("Central -> gallbladder biliary transfer rate constant k2G/F (1/h)")            # Table 1 k2G/F = 0.023 (FIX)
-    lkehc <- fixed(log(2));     label("Gallbladder -> depot release rate constant kG1/F (1/h), open only while FLAG = 1") # Table 1 kG1/F = 2 (FIX)
+    lkehc <- fixed(log(2));     label("Gallbladder -> depot release rate constant kG1/F; open only while FLAG = 1 (1/h)") # Table 1 kG1/F = 2 (FIX)
 
     # FLAG time switch bounds. Results: "the starting and ending time of
     # hepato-enteral circulation was set as 8-10 h". Set by the authors rather
     # than estimated (they carry no estimate, RSE, or bootstrap CI in Table 1),
     # so both are fixed().
-    ltgb <- fixed(log(8)); label("Hepato-enteral circulation start time, FLAG onset (h post-dose)")   # Results: hepato-enteral circulation "set as 8-10 h" -> onset 8 h
+    ltgb <- fixed(log(8)); label("Hepato-enteral circulation start time, FLAG onset; h post-dose (unitless)")   # Results: hepato-enteral circulation "set as 8-10 h" -> onset 8 h
     ldgb <- fixed(log(2)); label("Hepato-enteral circulation window duration, FLAG open span (h)")    # Results: hepato-enteral circulation "set as 8-10 h" -> duration 10 - 8 = 2 h
 
     # Inter-individual variability. Methods Equation 1 is an exponential IIV

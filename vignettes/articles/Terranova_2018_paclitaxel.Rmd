@@ -205,9 +205,13 @@ cachexia mechanism, eventually hitting the catabolic-loss cap
 `-delta_Vmax = -0.185 g/day` (Branch C of the piecewise dynamics).
 
 ```{r control-sanity}
+# Observation rows sit on the ODE state each endpoint is computed from
+# (bodyWeight from bodyZ, tumorWeight from tumor1..tumor4); dvid picks the
+# endpoint in the order of the ~ lines.
 ev_control <-
-  rxode2::et(seq(0, 30, by = 0.5), cmt = "bodyWeight") |>
-  rxode2::et(seq(0, 30, by = 0.5), cmt = "tumorWeight")
+  rxode2::et(seq(0, 30, by = 0.5), cmt = "bodyZ") |>
+  rxode2::et(seq(0, 30, by = 0.5), cmt = "tumor1")
+ev_control$dvid <- match(ev_control$cmt, c("bodyZ", "tumor1"))
 
 sim_control <- rxode2::rxSolve(mod_typical, ev_control) |>
   as.data.frame()
@@ -250,8 +254,9 @@ tumor-weight observations at integer days 8 through 28.
 # Treated mouse (ID = 1): paclitaxel doses at days 8, 12, 16.
 ev_treated <-
   rxode2::et(amt = 3e+07, cmt = "central", time = c(8, 12, 16)) |>
-  rxode2::et(seq(0, 30, by = 0.25), cmt = "bodyWeight") |>
-  rxode2::et(seq(0, 30, by = 0.25), cmt = "tumorWeight")
+  rxode2::et(seq(0, 30, by = 0.25), cmt = "bodyZ") |>
+  rxode2::et(seq(0, 30, by = 0.25), cmt = "tumor1")
+ev_treated$dvid <- match(ev_treated$cmt, c("bodyZ", "tumor1"))
 
 sim_treated <- rxode2::rxSolve(mod_typical, ev_treated) |>
   as.data.frame() |>

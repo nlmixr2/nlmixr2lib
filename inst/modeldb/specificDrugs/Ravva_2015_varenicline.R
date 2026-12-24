@@ -224,7 +224,7 @@ Ravva_2015_varenicline <- function() {
     # are prior constants rather than estimated quantities.
     # ------------------------------------------------------------------
     lka     <- fixed(log(1.69)); label("First-order absorption rate constant (1/h)")            # Ravva 2009 Table 4 final-model Ka, via Ravva_2009_varenicline.R
-    lcl     <- fixed(log(10.4)); label("Apparent clearance (CL/F, L/h) at reference covariates")    # Ravva 2009 Table 4 final-model q_CL
+    lcl     <- fixed(log(10.4)); label("Apparent clearance at reference covariates (L/h)")    # Ravva 2009 Table 4 final-model q_CL
     lvc     <- fixed(log(337));  label("Apparent central volume of distribution (L)")         # Ravva 2009 Table 4 final-model q_V2
     lvp     <- fixed(log(78.1)); label("Apparent peripheral volume of distribution (L)")      # Ravva 2009 Table 4 final-model q_V3
     lq      <- fixed(log(2.08)); label("Apparent intercompartmental clearance (L/h)")          # Ravva 2009 Table 4 final-model q_Q
@@ -302,8 +302,8 @@ Ravva_2015_varenicline <- function() {
     # per-subject IPRED panels of Figure 3 show.
     # ------------------------------------------------------------------
     logite0       <-  0.991; label("Baseline craving response E0 on the logit scale (unitless)")                       # Ravva 2015 Supplementary Table S1: E0 = 0.991 (%RSE 29.6); 100*expit(0.991) = 72.9 on the Smoking Urges Scale
-    slope_placebo <- -3.32;  label("Placebo slope PSLP (logit per unit of the placebo kinetic-system amount)")         # Ravva 2015 Supplementary Table S1: PSLP = -3.32 (%RSE 50.6)
-    slope_drug    <- -0.192; label("Varenicline slope DSLP (logit per ng/mL of plasma varenicline)")                   # Ravva 2015 Supplementary Table S1: DSLP = -0.192 (%RSE 33.5)
+    slope_placebo <- -3.32;  label("Placebo slope PSLP; logit per unit of the placebo kinetic-system amount (unitless)")         # Ravva 2015 Supplementary Table S1: PSLP = -3.32 (%RSE 50.6)
+    slope_drug    <- -0.192; label("Varenicline slope DSLP; logit per plasma varenicline (1/(ng/mL))")                   # Ravva 2015 Supplementary Table S1: DSLP = -0.192 (%RSE 33.5)
 
     etalogite0       ~ 3.2041     # Table S1 E0 IIV SD = 1.79 (%RSE 32.0);   variance = 1.79^2  = 3.2041
     etaslope_placebo ~ 16.1604    # Table S1 PSLP IIV SD = 4.02 (%RSE 85.8); variance = 4.02^2  = 16.1604
@@ -314,7 +314,7 @@ Ravva_2015_varenicline <- function() {
     # SD = 1.06 (%RSE 17.0). Encoded as logitNorm on 0-100 so the additive
     # error acts on the same logit scale the effect parameters live on, which
     # is what the footnote-b logistic transformation implies.
-    addSd <- 1.06; label("Additive residual SD of the craving response on the logit scale")  # Ravva 2015 Supplementary Table S1: sigma_(3,3) add,PD SD = 1.06 (%RSE 17.0)
+    addSd <- 1.06; label("Additive residual SD of the craving response on the logit scale (unitless)")  # Ravva 2015 Supplementary Table S1: sigma_(3,3) add,PD SD = 1.06 (%RSE 17.0)
   })
   model({
     # ---------------- Varenicline PK (Ravva 2009 final model) ----------------

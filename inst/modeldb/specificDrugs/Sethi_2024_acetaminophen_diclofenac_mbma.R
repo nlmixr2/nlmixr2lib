@@ -62,16 +62,16 @@ Sethi_2024_acetaminophen_diclofenac_mbma <- function() {
     # ==================================================================
 
     e0 <- fixed(64.7)
-    label("Typical placebo response: arm-mean cumulative opioid PCA consumption (mg) in the absence of acetaminophen or diclofenac. Not estimated -- the paper modelled the trial-specific placebo response eo_i,ose with an unstructured (non-parametric) per-trial model and does not report the individual per-trial estimates. 64.7 mg is the single typical placebo response the paper itself assumed for the Fig 2 / Table S5 simulations, and it reproduces the Table S5 percent-difference column to two decimal places (see the vignette source-trace table).")  # Sethi 2024 Fig 2 caption: "assuming a typical placebo response (64.7 mg)"
+    label("Typical placebo response: arm-mean cumulative opioid PCA consumption in the absence of acetaminophen or diclofenac. Not estimated -- the paper modelled the trial-specific placebo response eo_i,ose with an unstructured (non-parametric) per-trial model and does not report the individual per-trial estimates. 64.7 mg is the single typical placebo response the paper itself assumed for the Fig 2 / Table S5 simulations, and it reproduces the Table S5 percent-difference column to two decimal places (see the vignette source-trace table) (mg)")  # Sethi 2024 Fig 2 caption: "assuming a typical placebo response (64.7 mg)"
 
     e_acetaminophen_e0 <- -18.93
-    label("Additive acetaminophen effect on arm-mean opioid PCA consumption (mg). Negative = opioid sparing. Applied as e_acetaminophen_e0 * ACETAMINOPHEN; dose-independent (see covariateData). Estimated, RSE 29 percent; Table 3 asymptotic 95 percent CI -31.4 to -6.43 mg, Table S5 resampling 95 percent CI -29.47 to -8.33 mg.")  # Sethi 2024 Table 3 e.ace = -18.9; Supplementary Table S5 prints the same quantity to one more significant figure as -18.93 and that higher-precision value is used here
+    label("Additive acetaminophen effect on arm-mean opioid PCA consumption; Negative = opioid sparing. Applied as e_acetaminophen_e0 * ACETAMINOPHEN; dose-independent (see covariateData). Estimated, RSE 29 percent; Table 3 asymptotic 95 percent CI -31.4 to -6.43 mg, Table S5 resampling 95 percent CI -29.47 to -8.33 mg (mg)")  # Sethi 2024 Table 3 e.ace = -18.9; Supplementary Table S5 prints the same quantity to one more significant figure as -18.93 and that higher-precision value is used here
 
     e_diclofenac_e0 <- -28.41
-    label("Additive systemic-diclofenac effect on arm-mean opioid PCA consumption (mg). Negative = opioid sparing. Applied as e_diclofenac_e0 * DICLOFENAC; dose-independent (see covariateData). Estimated, RSE 19 percent; Table 3 asymptotic 95 percent CI -40.7 to -16.2 mg, Table S5 resampling 95 percent CI -39.15 to -17.68 mg.")  # Sethi 2024 Table 3 e.dic = -28.4; Supplementary Table S5 prints the same quantity to one more significant figure as -28.41 and that higher-precision value is used here
+    label("Additive systemic-diclofenac effect on arm-mean opioid PCA consumption; Negative = opioid sparing. Applied as e_diclofenac_e0 * DICLOFENAC; dose-independent (see covariateData). Estimated, RSE 19 percent; Table 3 asymptotic 95 percent CI -40.7 to -16.2 mg, Table S5 resampling 95 percent CI -39.15 to -17.68 mg (mg)")  # Sethi 2024 Table 3 e.dic = -28.4; Supplementary Table S5 prints the same quantity to one more significant figure as -28.41 and that higher-precision value is used here
 
     gamma_ad <- 0.025
-    label("Acetaminophen x diclofenac interaction coefficient (1/mg) in Eq 2. POSITIVE means the combination is sub-additive: the combined effect is smaller in magnitude than the sum of the two monotherapy effects. A value of 0 would mean exact additivity and a negative value a synergistic (more-than-additive) combination. Estimated, RSE 18 percent, 95 percent CI 0.0148 to 0.0353 /mg; adding this term to the additive model improved the fit with p = 0.028 (Supplementary Table S4: AIC 115 -> 113).")  # Sethi 2024 Table 3 c = 0.025 [0.0148 to 0.0353]
+    label("Acetaminophen x diclofenac interaction coefficient in Eq 2. POSITIVE means the combination is sub-additive: the combined effect is smaller in magnitude than the sum of the two monotherapy effects. A value of 0 would mean exact additivity and a negative value a synergistic (more-than-additive) combination. Estimated, RSE 18 percent, 95 percent CI 0.0148 to 0.0353 /mg; adding this term to the additive model improved the fit with p = 0.028 (Supplementary Table S4: AIC 115 -> 113) (1/mg)")  # Sethi 2024 Table 3 c = 0.025 [0.0148 to 0.0353]
 
     # ==================================================================
     # Residual error. Sethi 2024 Methods define the within-trial
@@ -87,7 +87,7 @@ Sethi_2024_acetaminophen_diclofenac_mbma <- function() {
     # Vargo_2014_statins_ezetimibe_mbma, which do estimate a sigma).
     # ==================================================================
     addSd <- fixed(0)
-    label("Additive residual SD on arm-mean opioid PCA consumption (mg); ZERO. The source model does not estimate a residual magnitude: its within-trial residual variance is the observed per-arm squared standard error sigma_ij^2 / N_ij (Methods, Model Development). See the ini() comment above and the vignette Assumptions and deviations section.")  # Sethi 2024 Methods: var(e_ij,ose) = sigma_ij^2 / N_ij, data-supplied; no sigma is reported in Table 3
+    label("Additive residual SD on arm-mean opioid PCA consumption; ZERO. The source model does not estimate a residual magnitude: its within-trial residual variance is the observed per-arm squared standard error sigma_ij^2 / N_ij (Methods, Model Development). See the ini() comment above and the vignette Assumptions and deviations section (mg)")  # Sethi 2024 Methods: var(e_ij,ose) = sigma_ij^2 / N_ij, data-supplied; no sigma is reported in Table 3
   })
 
   model({

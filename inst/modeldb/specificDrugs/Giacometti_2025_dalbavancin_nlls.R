@@ -162,8 +162,8 @@ Giacometti_2025_dalbavancin_nlls <- function() {
     # proportional and an additive term are carried per the standing
     # convention for an unspecified residual form.
     # ------------------------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual SD (fraction; 0 -- not reported in the source)")  # Giacometti 2025: no residual-error estimate is published
-    addSd  <- fixed(0); label("Additive residual SD (mg/L; 0 -- not reported in the source)")          # Giacometti 2025: no residual-error estimate is published
+    propSd <- fixed(0); label("Proportional residual SD; 0 -- not reported in the source (fraction)")  # Giacometti 2025: no residual-error estimate is published
+    addSd  <- fixed(0); label("Additive residual SD; 0 -- not reported in the source (mg/L)")          # Giacometti 2025: no residual-error estimate is published
   })
 
   model({

@@ -79,7 +79,7 @@ Paule_2011_hydroxyurea <- function() {
     # ---------------------------------------------------------------------
     lkin_hbf      <- log(0.071); label("Typical zero-order production rate of HbF% (%/day)")  # Paule 2011 Table 4
     lkout_hbf     <- log(0.013); label("Typical first-order elimination rate of HbF% (1/day)")  # Paule 2011 Table 4
-    logitimax_hbf <- 0.276;      label("Logit-transformed Imax for HbF (LImax, unitless); back-transformed Imax = 0.569")  # Paule 2011 Table 4 (LImax)
+    logitimax_hbf <- 0.276;      label("Logit-transformed Imax for HbF; back-transformed Imax = 0.569 (unitless)")  # Paule 2011 Table 4 (LImax)
 
     # ---------------------------------------------------------------------
     # MCV PD parameters (Paule 2011 Table 5)
@@ -87,7 +87,7 @@ Paule_2011_hydroxyurea <- function() {
     # ---------------------------------------------------------------------
     lkin_mcv  <- log(3.71);  label("Typical zero-order production rate of MCV (fL/day)")  # Paule 2011 Table 5
     lkout_mcv <- log(0.042); label("Typical first-order elimination rate of MCV (1/day)")  # Paule 2011 Table 5
-    lb_mcv    <- log(0.099); label("Power-function scale constant b for MCV inhibition (units of (L/mg)^gamma)")  # Paule 2011 Table 5 (b)
+    lb_mcv    <- log(0.099); label("Power-function scale constant b for MCV inhibition; units of (L/mg)^gamma (not stated)")  # Paule 2011 Table 5 (b)
     gamma_mcv <- 0.19;       label("Power-function exponent gamma for MCV inhibition (unitless)")  # Paule 2011 Table 5 (gamma)
 
     # ---------------------------------------------------------------------
@@ -138,8 +138,8 @@ Paule_2011_hydroxyurea <- function() {
     # values, which are representative of multi-occasion observational PK
     # (the typical user scenario). The dense-sampling residuals (additive
     # 0.319 mg/L, proportional 0.12) are documented in the vignette.
-    addSd  <- 0.353; label("Additive residual SD on HU concentration (mg/L; sparse-dataset value)")     # Paule 2011 Table 2 (sparse-data residual error)
-    propSd <- 0.435; label("Proportional residual SD on HU concentration (fraction; sparse-dataset)")    # Paule 2011 Table 2 (sparse-data residual error)
+    addSd  <- 0.353; label("Additive residual SD on HU concentration; sparse-dataset value (mg/L)")     # Paule 2011 Table 2 (sparse-data residual error)
+    propSd <- 0.435; label("Proportional residual SD on HU concentration; sparse-dataset (fraction)")    # Paule 2011 Table 2 (sparse-data residual error)
 
     # PD residual: proportional on each output.
     propSd_HBF <- 0.142; label("Proportional residual SD on HbF% (fraction)")  # Paule 2011 Table 4

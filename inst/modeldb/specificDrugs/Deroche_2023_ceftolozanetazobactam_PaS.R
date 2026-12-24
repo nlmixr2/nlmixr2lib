@@ -2,6 +2,10 @@ Deroche_2023_ceftolozanetazobactam_PaS <- function() {
   description <- "In vitro (Pseudomonas aeruginosa C/T-susceptible clinical isolate PaS (ST252; MIC 1 mg/L), recovered before C/T treatment). Semi-mechanistic sequential time-kill PK/PD model with adaptive resistance (Mouton-type) describing C/T killing and regrowth. Logistic bacterial growth gated by a steep lag-time switch is opposed by a drug effect that sums two Emax terms, one for the non-adapted fraction (ARoff, potency EC50,off) and one for the adapted fraction (ARon, potency EC50,on), with ARon = 1 - exp(-kon*t). One of 11 strain-by-drug files from this paper (this file: PaS versus C/T). Emax and kon are shared across the clinical C/T strain group; all other parameters are strain-specific."
   reference <- "Deroche L, Plouzeau C, Bemer P, Dalichampt M, Michaud A, Chavanet P, Burucoa C, Rammaert B, Gregoire N, Marchand S, Cremniter J. Characterization of Pseudomonas aeruginosa resistance to ceftolozane-tazobactam due to ampC and/or ampD mutations observed during treatment using semi-mechanistic PKPD modeling. Antimicrob Agents Chemother. 2023 Oct 18;67(10):e00480-23. doi:10.1128/aac.00480-23. PMID:37695298; PMCID:PMC10583683. Structural model: effect Eq 1 (main text), adaptation Eqs 2-3 (main text), full differential equations Suppl Text S1 Eqs 2-6, schematic Fig 5. Parameter estimates: Table S3."
   vignette <- "Deroche_2023_ceftolozane_imipenem_resistance"
+  # bacteria: the inoculum and the second-TKC reinoculation, whose time
+  # tad() reads; cdrug: the static drug concentration.
+  dosing <- c("bacteria", "cdrug")
+
   units <- list(time = "h", dosing = "mg/L", concentration = "mg/L")
 
   # Drug concentration is a user-dosed state held constant within each
@@ -73,14 +77,14 @@ Deroche_2023_ceftolozanetazobactam_PaS <- function() {
     tlag2       <- fixed(0); label("Growth lag time during the second TKC (h)")          # Table S3, PaS column: Tlag2 = 0 (fixed)
 
     # --- Drug effect with adaptive resistance (Eq 1; Suppl Eqs 3-5; Table S3) ------
-    emax        <- 3.09; label("Maximum effect rate constant E_max (1/h); shared across the clinical C/T strain group")  # Table S3 (one value per clinical C/T strain group): E_max = 3.09 /h
+    emax        <- 3.09; label("Maximum effect rate constant E_max; shared across the clinical C/T strain group (1/h)")  # Table S3 (one value per clinical C/T strain group): E_max = 3.09 /h
     ec50off     <- 1.36; label("C/T concn for 50% of E_max in non-adapted bacteria EC50,off (mg/L)")  # Table S3, PaS column: EC50,off = 1.36 mg/L
     ec50on      <- 155; label("C/T concn for 50% of E_max in adapted bacteria EC50,on (mg/L)")       # Table S3, PaS column: EC50,on = 155 mg/L
-    kon         <- 0.0614; label("Adaptive-resistance development rate constant k_on (1/h); shared across the clinical C/T strain group")  # Table S3 (one value per clinical C/T strain group): k_on = 0.0614 /h
+    kon         <- 0.0614; label("Adaptive-resistance development rate constant k_on; shared across the clinical C/T strain group (1/h)")  # Table S3 (one value per clinical C/T strain group): k_on = 0.0614 /h
     koff        <- fixed(0); label("Reversal rate constant of adaptive resistance k_off (1/h)")  # Table S3, PaS column: k_off = 0 (fixed)
 
     # --- Residual error (additive on log10 CFU/mL; sigma2 is the variance) ---
-    addSd       <- 1.0296; label("Additive residual SD on log10 CFU/mL scale")                      # Table S3, PaS column: sigma^2 = 1.06 (variance); SD = sqrt(sigma^2) = 1.0296
+    addSd       <- 1.0296; label("Additive residual SD on log10 CFU/mL scale (unitless)")                      # Table S3, PaS column: sigma^2 = 1.06 (variance); SD = sqrt(sigma^2) = 1.0296
   })
 
   model({

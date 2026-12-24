@@ -163,8 +163,13 @@ mod_nhp_typ <- rxode2::zeroRe(mod_nhp)
 
 times <- seq(0.25, 672, length.out = 240)
 
+# Observation rows sit on an ODE state with dvid naming the output, by its
+# position in the model's ~ lines (1 = Cc, 2 = Ccsf, 3 = Cbrain); every
+# output is returned as a column on every observation row.
 ev_nhp <- rxode2::et(time = 0, amt = nhp_dose_mg, cmt = "central") |>
-  rxode2::et(times, cmt = "Cc")
+  rxode2::et(times, cmt = "central") |>
+  as.data.frame() |>
+  mutate(dvid = ifelse(evid == 0L, 1L, NA_integer_))
 
 sim_nhp_pop1 <- rxode2::rxSolve(
   mod_nhp_typ,
@@ -252,9 +257,10 @@ times_h <- seq(0.5, 168, length.out = 120)
 
 build_human_events <- function(dose_mg, id_offset) {
   rxode2::et(time = 0, amt = dose_mg, cmt = "central") |>
-    rxode2::et(times_h, cmt = "Cc") |>
+    rxode2::et(times_h, cmt = "central") |>
     as.data.frame() |>
-    mutate(id = id_offset + 1L,
+    mutate(dvid = ifelse(evid == 0L, 1L, NA_integer_),
+           id = id_offset + 1L,
            dose_mgkg = dose_mg / human_wt_kg)
 }
 
@@ -314,8 +320,12 @@ sweep_brain_auc <- function(kd_nM) {
   }
   sim <- rxode2::rxSolve(
     mod_nhp_typ,
+    # Cbrain (dvid 3) is computed from several brain states; the rows sit
+    # on the brain interstitial state.
     events = rxode2::et(time = 0, amt = nhp_dose_mg, cmt = "central") |>
-              rxode2::et(seq(2, 672, length.out = 120), cmt = "Cbrain"),
+              rxode2::et(seq(2, 672, length.out = 120), cmt = "brain_isf") |>
+              as.data.frame() |>
+              mutate(dvid = ifelse(evid == 0L, 3L, NA_integer_)),
     params = c(MIX_FAST_ELIM = 0,
                lkon_t  = log(kon),
                lkoff_t = log(koff),

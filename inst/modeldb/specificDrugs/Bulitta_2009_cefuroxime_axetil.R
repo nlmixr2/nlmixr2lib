@@ -31,6 +31,11 @@ Bulitta_2009_cefuroxime_axetil <- function() {
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
+  # The suspension is dosed into the stomach. The release rate reads
+  # podo(stomach) and tad(stomach), which have no value until a dose lands
+  # there, so a dose into any other compartment leaves every derivative NaN.
+  dosing <- "stomach"
+
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
@@ -86,7 +91,7 @@ Bulitta_2009_cefuroxime_axetil <- function() {
     lkm     <- log(0.426); label("Michaelis constant Km for stomach release expressed as a fraction of dose (unitless)")                   # Table 2 S-ADAPT mean: 42.6% = 0.426 (39% SE); multiplied by podo(stomach) inside model() so absolute Km (mg) is dose-proportional
     ltabs   <- log(9.34);  label("Absorption half-life T_abs from intestine to central (min)")                                              # Table 2 S-ADAPT mean: 9.34 min (15% SE); footnote f gives ka = ln(2) / (T_abs / 60) in 1/h
     ltc50   <- log(1.61);  label("Time past meal at which Vmax changed by 50% TC50 (h)")                                                   # Table 2 S-ADAPT mean: 1.61 h (20% SE)
-    lgtemax <- -0.762;     label("Lg_Emax: logit-transformed maximum fractional change in Vmax (transformed scale, unitless)")              # Table 2 S-ADAPT mean: -0.762 (31% SE); back-transform Emax = 10*exp(lgtemax)/(1+exp(lgtemax)) - 1 maps to (-1, 9) per 'Parameter variability and observation model'
+    lgtemax <- -0.762;     label("Lg_Emax: logit-transformed maximum fractional change in Vmax; transformed scale (unitless)")              # Table 2 S-ADAPT mean: -0.762 (31% SE); back-transform Emax = 10*exp(lgtemax)/(1+exp(lgtemax)) - 1 maps to (-1, 9) per 'Parameter variability and observation model'
     lhill   <- fixed(log(10)); label("Hill coefficient gamma for the time-dependent Vmax modulator (unitless)")                             # Table 2 footnote g: initial estimates 10-15; held fixed at 10 in the final fit to improve stability
 
     # =============================================================

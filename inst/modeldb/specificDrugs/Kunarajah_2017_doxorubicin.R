@@ -91,10 +91,10 @@ Kunarajah_2017_doxorubicin <- function() {
     # estimated in this analysis.
     lcl       <- log(58.7)  ; label("Doxorubicin total clearance CL at BSA = 1.8 m^2, AGE = 0 (L/h)")           # Kunarajah 2017 Table 2 (estimated; .ctl THETA(1))
     lvc       <- log(32.2)  ; label("Doxorubicin central volume V1 at BSA = 1.8 m^2 (L)")                       # Table 2 (estimated; THETA(2))
-    lq        <- fixed(log(35.8))  ; label("Doxorubicin inter-compartmental clearance Q to peripheral1 at BSA = 1.8 m^2 (L/h); paper Q2") # Table 2 FIX (THETA(5))
-    lvp       <- fixed(log(3810))  ; label("Doxorubicin peripheral1 volume Vp at BSA = 1.8 m^2 (L); paper V2")  # Table 2 FIX (THETA(6))
-    lq2       <- fixed(log(65.1))  ; label("Doxorubicin inter-compartmental clearance Q2 to peripheral2 at BSA = 1.8 m^2 (L/h); paper Q3") # Table 2 FIX (THETA(7))
-    lvp2      <- fixed(log(705))   ; label("Doxorubicin peripheral2 volume Vp2 at BSA = 1.8 m^2 (L); paper V3") # Table 2 FIX (THETA(8))
+    lq        <- fixed(log(35.8))  ; label("Doxorubicin inter-compartmental clearance Q to peripheral1 at BSA = 1.8 m^2; paper Q2 (L/h)") # Table 2 FIX (THETA(5))
+    lvp       <- fixed(log(3810))  ; label("Doxorubicin peripheral1 volume Vp at BSA = 1.8 m^2; paper V2 (L)")  # Table 2 FIX (THETA(6))
+    lq2       <- fixed(log(65.1))  ; label("Doxorubicin inter-compartmental clearance Q2 to peripheral2 at BSA = 1.8 m^2; paper Q3 (L/h)") # Table 2 FIX (THETA(7))
+    lvp2      <- fixed(log(705))   ; label("Doxorubicin peripheral2 volume Vp2 at BSA = 1.8 m^2; paper V3 (L)") # Table 2 FIX (THETA(8))
     lqm       <- fixed(log(32.1))  ; label("Formation clearance Qm doxorubicin -> doxorubicinol at BSA = 1.8 m^2 (L/h)") # Table 2 FIX (THETA(13))
 
     # Doxorubicinol disposition (single central compartment).
@@ -103,14 +103,14 @@ Kunarajah_2017_doxorubicin <- function() {
 
     # Covariate effect coefficients. Both FIXED in this analysis.
     e_age_cl    <- fixed(0.736)   ; label("Age-on-CL exponent in `1 + (AGE/8.4)^e_age_cl` (unitless)")          # Table 2 FIX (THETA(9))
-    e_bsa_clvc  <- fixed(0.465)   ; label("BSA-on-all-CL/V linear coefficient in `1 + (BSA - 1.8) * e_bsa_clvc` (1/m^2); shared identically across CL, V1, Q2, V2, Q3, V3, CLm, V4, Qm") # Table 2 FIX (THETA(10))
+    e_bsa_clvc  <- fixed(0.465)   ; label("BSA-on-all-CL/V linear coefficient in `1 + (BSA - 1.8) * e_bsa_clvc`; shared identically across CL, V1, Q2, V2, Q3, V3, CLm, V4, Qm (1/m^2)") # Table 2 FIX (THETA(10))
 
     # Cardiac troponin I (cTnI) turnover sub-model.
     lkdeg       <- log(0.6)   ; label("cTnI first-order degradation rate constant kdeg (1/h)")                 # Table 2 (estimated; THETA(16))
     lemax       <- log(0.15)  ; label("Maximum drug-driven fractional increase in cTnI synthesis rate (unitless)") # Table 2 (estimated; THETA(19))
     lec50       <- log(11.8)  ; label("Combined doxorubicin + doxorubicinol plasma concentration giving half-maximal cTnI synthesis stimulation (ug/L)") # Table 2 (estimated; THETA(20))
     lbl_ctni    <- log(0.021) ; label("Baseline cTnI for a patient with PRIOR_ANTHRACYCLINE_DOSE = 90 mg/m^2 (ug/L)") # Table 2 (estimated; THETA(17) reported as 20.5 pg/mL = 0.021 ug/L)
-    e_pcamt_bl_ctni <- fixed(0.00308) ; label("Linear coefficient on prior cumulative anthracycline dose in `1 + e_pcamt_bl_ctni * (PRIOR_ANTHRACYCLINE_DOSE - 90)` shift on baseline cTnI (per mg/m^2)") # Table 2 (estimated; THETA(21)). Paper text: 0.31% baseline shift per 1 mg/m^2 prior dose.
+    e_pcamt_bl_ctni <- fixed(0.00308) ; label("Linear coefficient on prior cumulative anthracycline dose in `1 + e_pcamt_bl_ctni * (PRIOR_ANTHRACYCLINE_DOSE - 90)` shift on baseline cTnI (1/(mg/m^2))") # Table 2 (estimated; THETA(21)). Paper text: 0.31% baseline shift per 1 mg/m^2 prior dose.
 
     # IIV. Doxorubicin CL and doxorubicinol CL share a 2x2 NONMEM
     # $OMEGA BLOCK; QM, Q3 (q2 here), V3 (vp2 here), and the cTnI

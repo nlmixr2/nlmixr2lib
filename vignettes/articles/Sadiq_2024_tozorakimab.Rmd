@@ -81,8 +81,8 @@ naming its source location. They are collected here for review.
 | `lkon_sst2` (Kon,IL-33/sST2) | 91.38 1/nM/day | Table 2 (RSE 23.57%) |
 | `lkd` (Kd,IL-33/tozo) | 3e-05 nM, fixed | Table 2 |
 | `lkd_sst2` (Kd,IL-33/sST2) | 6e-04 nM, fixed | Table 2 |
-| `lbl_sst2` (BL,sST2) | 0.20 nM, fixed | Table 2 |
-| `lbl_complex_sst2` (BL,IL-33/sST2) | 0.00047 nM | Table 2 (RSE 5.29%) |
+| `lrbase_sst2` (BL,sST2) | 0.20 nM, fixed | Table 2 |
+| `lrbase_complex_sst2` (BL,IL-33/sST2) | 0.00047 nM | Table 2 (RSE 5.29%) |
 | IIV on CL, Kon,IL-33/tozo, Kel,sST2, Kon,IL-33/sST2, BL,IL-33/sST2, Fsc | 20.79 / 72.51 / 51.47 / 45.72 / 30.02 / 32.23 CV% | Table 2; converted with the table note `variance = log(CV^2 + 1)` |
 | `propSd`, `propSd_complex`, `propSd_Cc_complex_sst2` | 9.97 / 5.14 / 1.06 (%) | Table 2 residual-error rows; see Assumptions |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Section 2.2, "Free tozorakimab concentration in the central / peripheral compartment" |
@@ -171,7 +171,7 @@ sim <- rxode2::rxSolve(mod, events = events, keep = "arm") |>
     Cc_ugml  = ugml_from_nM(Cc),
     # percent inhibition of the IL-33/sST2 complex relative to the subject's
     # own simulated baseline -- unit-free, no molar mass required
-    te_pct   = 100 * (1 - Cc_complex_sst2 / bl_complex_sst2)
+    te_pct   = 100 * (1 - Cc_complex_sst2 / rbase_complex_sst2)
   )
 ```
 
@@ -192,11 +192,11 @@ hold <- rxode2::rxSolve(mod_typ, events = no_dose) |> as.data.frame()
 
 baseline_drift <- tibble(
   species = c("free IL-33 (target)", "free sST2", "IL-33/sST2 complex"),
-  baseline_nM = c(hold$bl_target[1], hold$bl_sst2[1], hold$bl_complex_sst2[1]),
+  baseline_nM = c(hold$bl_target[1], hold$rbase_sst2[1], hold$rbase_complex_sst2[1]),
   `max relative drift over 400 days` = c(
     max(abs(hold$target       - hold$bl_target[1]))       / hold$bl_target[1],
-    max(abs(hold$sst2         - hold$bl_sst2[1]))         / hold$bl_sst2[1],
-    max(abs(hold$complex_sst2 - hold$bl_complex_sst2[1])) / hold$bl_complex_sst2[1]
+    max(abs(hold$sst2         - hold$rbase_sst2[1]))         / hold$rbase_sst2[1],
+    max(abs(hold$complex_sst2 - hold$rbase_complex_sst2[1])) / hold$rbase_complex_sst2[1]
   )
 )
 knitr::kable(baseline_drift, digits = c(0, 8, 12),
@@ -299,7 +299,7 @@ sim_te <- rxode2::rxSolve(mod, events = ev_te,
                           keep = c("dose_mg", "regimen")) |>
   as.data.frame() |>
   filter(!is.na(Cc)) |>
-  mutate(te_pct = 100 * (1 - Cc_complex_sst2 / bl_complex_sst2))
+  mutate(te_pct = 100 * (1 - Cc_complex_sst2 / rbase_complex_sst2))
 
 te_summary <- sim_te |>
   group_by(regimen, dose_mg) |>

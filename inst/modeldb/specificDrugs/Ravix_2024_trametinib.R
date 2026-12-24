@@ -241,8 +241,8 @@ Ravix_2024_trametinib <- function() {
     #   AGE at 30 y and 80 y (Results 3.2, "5.39 ... versus 3.22 ... (40% decrease)"):
     #     3.96 * (1 - 0.69 * (30 - 63) / 63) = 5.391 L/h
     #     3.96 * (1 - 0.69 * (80 - 63) / 63) = 3.223 L/h, a 40.2% decrease
-    e_age_cl <- -0.69; label("Effect of age on apparent clearance (fractional change per unit relative deviation from 63 years)") # Table 2 'thetaAGE -0.69 (32)'; bootstrap median -0.66 (95% PI -1.25 to -0.20)
-    e_ffm_cl <-  1.41; label("Effect of fat-free mass on apparent clearance (fractional change per unit relative deviation from 46.35 kg)") # Table 2 'thetaFFM 1.41 (17)'; bootstrap median 1.41 (95% PI 0.92, 1.90)
+    e_age_cl <- -0.69; label("Effect of age on apparent clearance; fractional change per unit relative deviation from 63 years (unitless)") # Table 2 'thetaAGE -0.69 (32)'; bootstrap median -0.66 (95% PI -1.25 to -0.20)
+    e_ffm_cl <-  1.41; label("Effect of fat-free mass on apparent clearance; fractional change per unit relative deviation from 46.35 kg (unitless)") # Table 2 'thetaFFM 1.41 (17)'; bootstrap median 1.41 (95% PI 0.92, 1.90)
 
     # ---- Inter-individual variability (Ravix 2024 Table 2) ----
     # Supported on clearance only: adding IIV to the other PK parameters gave

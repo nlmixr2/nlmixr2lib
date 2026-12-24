@@ -177,47 +177,47 @@ Johnston_2021_empagliflozin_popPK <- function() {
     # comes out 2% low (11.2 / 1.02 = 10.98 L/h). With the rebasing, all three strata
     # match the paper: never = 11.424 / 1.02 = 11.2 (Table S2 theta_1);
     # former = 11.424 = 11.2 x 1.02; current = 11.424 x 1.08 / 1.02 = 12.096 = 11.2 x 1.08.
-    lcl   <- log(11.2 * 1.02);  label("Apparent oral clearance CL/F (L/h), rebased to the canonical former-smoker reference")  # Table S2 theta_1 = 11.2 L/h (never smoker) x theta_12 = 1.02 (ex-smoker vs never)
-    lvc   <- log(1.69);  label("Apparent central volume V2/F (L) for the reference subject (renamed V2 -> vc per canonical convention)")  # Table S2 theta_2 = 1.69 L
-    lq    <- log(6.14);  label("Apparent inter-compartmental clearance Q/F (L/h) for the reference subject")  # Table S2 theta_3 = 6.14 L/h
-    lvp   <- log(82.2);  label("Apparent peripheral volume V3/F (L) for the reference subject (renamed V3 -> vp per canonical convention)") # Table S2 theta_4 = 82.2 L
-    lka   <- log(0.233); label("First-order absorption rate constant ka (1/h) for the reference subject")     # Table S2 theta_5 = 0.233 1/h
+    lcl   <- log(11.2 * 1.02);  label("Apparent oral clearance CL/F; rebased to the canonical former-smoker reference (L/h)")  # Table S2 theta_1 = 11.2 L/h (never smoker) x theta_12 = 1.02 (ex-smoker vs never)
+    lvc   <- log(1.69);  label("Apparent central volume V2/F for the reference subject (renamed V2 -> vc per canonical convention) (L)")  # Table S2 theta_2 = 1.69 L
+    lq    <- log(6.14);  label("Apparent inter-compartmental clearance Q/F for the reference subject (L/h)")  # Table S2 theta_3 = 6.14 L/h
+    lvp   <- log(82.2);  label("Apparent peripheral volume V3/F for the reference subject (renamed V3 -> vp per canonical convention) (L)") # Table S2 theta_4 = 82.2 L
+    lka   <- log(0.233); label("First-order absorption rate constant ka for the reference subject (1/h)")     # Table S2 theta_5 = 0.233 1/h
     ld1   <- log(0.623); label("Duration of zero-order input into the depot D1 (h)")                          # Table S2 theta_6 = 0.623 h
     lalag <- log(0.135); label("Absorption lag time on the depot compartment ALAG (h)")                       # Table S2 theta_7 = 0.135 h
 
     # ---- Categorical (multiplicative) covariate effects (Table S2) ----
-    cl_female         <- 0.892;  label("Multiplicative effect of female sex on CL/F (theta_8; ref = male)")           # Table S2 theta_8 = 0.892
-    vc_female         <- 0.986;  label("Multiplicative effect of female sex on V2/F (theta_9; ref = male)")           # Table S2 theta_9 = 0.986
-    vp_female         <- 0.762;  label("Multiplicative effect of female sex on V3/F (theta_10; ref = male)")          # Table S2 theta_10 = 0.762
-    ka_female         <- 1.05;   label("Multiplicative effect of female sex on ka (theta_11; ref = male)")            # Table S2 theta_11 = 1.05
+    cl_female         <- 0.892;  label("Multiplicative effect of female sex on CL/F; theta_8; ref = male (unitless)")           # Table S2 theta_8 = 0.892
+    vc_female         <- 0.986;  label("Multiplicative effect of female sex on V2/F; theta_9; ref = male (unitless)")           # Table S2 theta_9 = 0.986
+    vp_female         <- 0.762;  label("Multiplicative effect of female sex on V3/F; theta_10; ref = male (unitless)")          # Table S2 theta_10 = 0.762
+    ka_female         <- 1.05;   label("Multiplicative effect of female sex on ka; theta_11; ref = male (unitless)")            # Table S2 theta_11 = 1.05
     # Smoking (recoded from Johnston 2021's never-as-reference to canonical
     # SMOKE_CURRENT + SMOKE_NEVER pair with former-as-reference; same recoding
     # pattern as Baron_2016_empagliflozin).
-    cl_smoke_never    <- 1 / 1.02;  label("Multiplicative effect of never-smoker (canonical vs former ref) on CL/F = 1 / theta_12_paper")      # Recoded from Table S2 theta_12 = 1.02 (ex-smoker vs never)
-    cl_smoke_current  <- 1.08 / 1.02; label("Multiplicative effect of current-smoker (canonical vs former ref) on CL/F = theta_13_paper / theta_12_paper")  # Recoded from Table S2 theta_13 = 1.08 (current smoker vs never) and theta_12 = 1.02
+    cl_smoke_never    <- 1 / 1.02;  label("Multiplicative effect of never-smoker (canonical vs former ref) on CL/F = 1 / theta_12_paper (unitless)")      # Recoded from Table S2 theta_12 = 1.02 (ex-smoker vs never)
+    cl_smoke_current  <- 1.08 / 1.02; label("Multiplicative effect of current-smoker (canonical vs former ref) on CL/F = theta_13_paper / theta_12_paper (unitless)")  # Recoded from Table S2 theta_13 = 1.08 (current smoker vs never) and theta_12 = 1.02
 
     # ---- Continuous (power-form) covariate effects on CL/F (Table S2) ----
-    e_wt_cl        <-  0.394;  label("Power exponent of (WT/70) on CL/F")            # Table S2 theta_17 = 0.394
-    e_tpro_cl      <- -0.245;  label("Power exponent of (TPRO/68) on CL/F")          # Table S2 theta_21 = -0.245
-    e_ap_cl        <- -0.0541; label("Power exponent of (ALP/73) on CL/F")           # Table S2 theta_24 = -0.0541
-    e_egfr_cl      <-  0.271;  label("Power exponent of (CRCL/99) on CL/F")          # Table S2 theta_25 = 0.271
-    e_tdid_cl      <-  0.0469; label("Power exponent of (INSDOSE_BL/0.6) on CL/F")   # Table S2 theta_26 = 0.0469
+    e_wt_cl        <-  0.394;  label("Power exponent of (WT/70) on CL/F (unitless)")            # Table S2 theta_17 = 0.394
+    e_tpro_cl      <- -0.245;  label("Power exponent of (TPRO/68) on CL/F (unitless)")          # Table S2 theta_21 = -0.245
+    e_ap_cl        <- -0.0541; label("Power exponent of (ALP/73) on CL/F (unitless)")           # Table S2 theta_24 = -0.0541
+    e_egfr_cl      <-  0.271;  label("Power exponent of (CRCL/99) on CL/F (unitless)")          # Table S2 theta_25 = 0.271
+    e_tdid_cl      <-  0.0469; label("Power exponent of (INSDOSE_BL/0.6) on CL/F (unitless)")   # Table S2 theta_26 = 0.0469
 
     # ---- Continuous (power-form) covariate effects on V2/F (Table S2) ----
-    e_age_vc       <- -1.54;   label("Power exponent of (AGE/44) on V2/F (now vc)")   # Table S2 theta_14 = -1.54
-    e_tpro_vc      <- -4.27;   label("Power exponent of (TPRO/68) on V2/F (now vc)")  # Table S2 theta_22 = -4.27
-    e_wt_vc        <-  2.57;   label("Power exponent of (WT/70) on V2/F (now vc)")    # Table S2 theta_18 = 2.57
+    e_age_vc       <- -1.54;   label("Power exponent of (AGE/44) on V2/F; now vc (unitless)")   # Table S2 theta_14 = -1.54
+    e_tpro_vc      <- -4.27;   label("Power exponent of (TPRO/68) on V2/F; now vc (unitless)")  # Table S2 theta_22 = -4.27
+    e_wt_vc        <-  2.57;   label("Power exponent of (WT/70) on V2/F; now vc (unitless)")    # Table S2 theta_18 = 2.57
 
     # ---- Continuous (power-form) covariate effects on V3/F (Table S2) ----
-    e_age_vp       <-  0.190;  label("Power exponent of (AGE/44) on V3/F (now vp)")   # Table S2 theta_15 = 0.190
-    e_tpro_vp      <- -0.381;  label("Power exponent of (TPRO/68) on V3/F (now vp)")  # Table S2 theta_23 = -0.381
-    e_wt_vp        <-  0.414;  label("Power exponent of (WT/70) on V3/F (now vp)")    # Table S2 theta_20 = 0.414
+    e_age_vp       <-  0.190;  label("Power exponent of (AGE/44) on V3/F; now vp (unitless)")   # Table S2 theta_15 = 0.190
+    e_tpro_vp      <- -0.381;  label("Power exponent of (TPRO/68) on V3/F; now vp (unitless)")  # Table S2 theta_23 = -0.381
+    e_wt_vp        <-  0.414;  label("Power exponent of (WT/70) on V3/F; now vp (unitless)")    # Table S2 theta_20 = 0.414
 
     # ---- Continuous (power-form) covariate effect on Q/F (Table S2) ----
-    e_wt_q         <-  1.11;   label("Power exponent of (WT/70) on Q/F")              # Table S2 theta_19 = 1.11
+    e_wt_q         <-  1.11;   label("Power exponent of (WT/70) on Q/F (unitless)")              # Table S2 theta_19 = 1.11
 
     # ---- Continuous (power-form) covariate effect on ka (Table S2) ----
-    e_age_ka       <-  0.0419; label("Power exponent of (AGE/44) on ka")              # Table S2 theta_16 = 0.0419
+    e_age_ka       <-  0.0419; label("Power exponent of (AGE/44) on ka (unitless)")              # Table S2 theta_16 = 0.0419
 
     # ---- PK inter-individual variability (Table S2; log-normal on-diagonal blocks) ----
     # CL/F, Q/F, and V3/F share a full 3x3 covariance block (Cov: CL-Q, CL-V3, Q-V3).
@@ -240,7 +240,7 @@ Johnston_2021_empagliflozin_popPK <- function() {
     # vignette Assumptions and deviations section. No EASE-2 residual was
     # reported (EASE-2 was originally the external-eval dataset; the final
     # combined re-estimation re-used the EASE-3 residual).
-    propSd <- 0.370; label("Proportional residual error on Cc (fraction; 37.0% CV, sqrt(omega^2 = 0.128) from log-normal convention)")  # Table S2 sigma^2_EASE3 = 0.128 -> CV = sqrt(exp(0.128)-1) = 37.0%
+    propSd <- 0.370; label("Proportional residual error on Cc; 37.0% CV, sqrt(omega^2 = 0.128) from log-normal convention (fraction)")  # Table S2 sigma^2_EASE3 = 0.128 -> CV = sqrt(exp(0.128)-1) = 37.0%
   })
 
   model({

@@ -212,7 +212,7 @@ Lim_2026_leuprolide <- function() {
     # Table 2: Ka2 = 0.00879 1/day (%RSE 29.6; bootstrap median 0.00892, 5th-95th 0.00424-0.0196)
 
     logitffo <- log(0.920 / (1 - 0.920))
-    label("Fraction of dose absorbed via the immediate first-order process FRAC (unitless, logit scale)")
+    label("Fraction of dose absorbed via the immediate first-order process FRAC; logit scale (unitless)")
     # Table 2: FRAC = 0.920 (%RSE 3.77; bootstrap median 0.919, 5th-95th 0.866-0.940).
     # Fig. 1 names this F1; the delayed fraction is F2 = 1 - FRAC = 0.080.
     # The paper reports FRAC on the natural scale with no IIV; the logit

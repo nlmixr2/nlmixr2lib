@@ -60,12 +60,12 @@ Attarwala_2023_mRNA3927 <- function() {
     # All values typical-value estimates for a 0.025 kg PCC-deficient mouse
     # before WT scaling.
     # =========================================================================
-    lcl12 <- log(19.7);            label("CL12, plasma1 -> tissue clearance (mL/h, mouse reference)")   # Table 1, RSE 23.1%
-    lcl23 <- log(0.215);           label("CL23, tissue -> plasma2 clearance (mL/h, mouse reference)")   # Table 1, RSE 35.9%
-    lcl32 <- log(2.96);            label("CL32, plasma2 -> tissue clearance (mL/h, mouse reference)")   # Table 1, RSE 48.2%
-    lcl20 <- log(0.136);           label("CL20, tissue elimination clearance (mL/h, mouse reference)")  # Table 1, RSE 3.78%
-    lvc   <- fixed(log(2.67));     label("V, distribution volume of plasma1 (= plasma2) (mL, mouse)")   # Table 1 footnote f, fixed; both plasma cmts share V
-    lvp   <- fixed(log(0.961));    label("V2, distribution volume of tissue (mL, mouse)")               # Table 1 footnote f, fixed
+    lcl12 <- log(19.7);            label("CL12, plasma1 -> tissue clearance; mouse reference (mL/h)")   # Table 1, RSE 23.1%
+    lcl23 <- log(0.215);           label("CL23, tissue -> plasma2 clearance; mouse reference (mL/h)")   # Table 1, RSE 35.9%
+    lcl32 <- log(2.96);            label("CL32, plasma2 -> tissue clearance; mouse reference (mL/h)")   # Table 1, RSE 48.2%
+    lcl20 <- log(0.136);           label("CL20, tissue elimination clearance; mouse reference (mL/h)")  # Table 1, RSE 3.78%
+    lvc   <- fixed(log(2.67));     label("V, distribution volume of plasma1 (= plasma2); mouse (mL)")   # Table 1 footnote f, fixed; both plasma cmts share V
+    lvp   <- fixed(log(0.961));    label("V2, distribution volume of tissue; mouse (mL)")               # Table 1 footnote f, fixed
 
     # Allometric exponents on body weight (paper symbols clalpha, clbeta).
     # cla (clalpha) applies to plasma -> tissue clearances (CL12 and CL32);
@@ -110,12 +110,12 @@ Attarwala_2023_mRNA3927 <- function() {
     # amenable to suppression. PCC here is the central PCC protein
     # concentration in liver (mass-per-tissue units).
     # =========================================================================
-    imax <- fixed(0.999);          label("Maximum inhibition fraction")                    # Table 1 footnote m
+    imax <- fixed(0.999);          label("Maximum inhibition fraction (fraction)")                    # Table 1 footnote m
 
     # ---- 2-methylcitrate (2-MC) ----
     le0_mc2    <- log(1.67);   label("E0 for 2-MC (umol/L)")                                       # Table 1, RSE 4.46%
     lbase_mc2  <- log(2.93);   label("Suppressible baseline for 2-MC (umol/L)")                    # Table 1, RSE 6.66%
-    lic50_mc2  <- log(21.0);   label("IC50 of PCC for 2-MC suppression (PCC mass per liver tissue)") # Table 1, RSE 8.96%
+    lic50_mc2  <- log(21.0);   label("IC50 of PCC for 2-MC suppression; PCC mass per liver tissue (not stated)") # Table 1, RSE 8.96%
     propSd_MC2  <- 0.234;       label("Proportional residual SD on 2-MC (fraction)")                # Table 1, RSE 3.84%
     # IIV (Table 1, "IIV (%)" column for the 2-MC block: 30.0 on E0, 45.4 on base).
     etale0_mc2   ~ 0.08618   # log(1 + 0.300^2)
@@ -124,7 +124,7 @@ Attarwala_2023_mRNA3927 <- function() {
     # ---- 3-hydroxypropionate (3-HP) ----
     le0_hp3    <- log(0.0987); label("E0 for 3-HP (umol/L)")                                       # Table 1, RSE 6.74%
     lbase_hp3  <- log(60.1);   label("Suppressible baseline for 3-HP (umol/L)")                    # Table 1, RSE 14.4%
-    lic50_hp3  <- log(37.5);   label("IC50 of PCC for 3-HP suppression (PCC mass per liver tissue)") # Table 1, RSE 12.2%
+    lic50_hp3  <- log(37.5);   label("IC50 of PCC for 3-HP suppression; PCC mass per liver tissue (not stated)") # Table 1, RSE 12.2%
     propSd_HP3  <- 0.348;       label("Proportional residual SD on 3-HP (fraction)")                # Table 1, RSE 5.56%
     # IIV (Table 1, "IIV (%)" column for the 3-HP block: 51.1 on E0, 73.8 on base).
     etale0_hp3   ~ log(1 + 0.511^2)
@@ -133,7 +133,7 @@ Attarwala_2023_mRNA3927 <- function() {
     # ---- C3/C2 carnitine ratio ----
     le0_c3c2   <- log(0.347);  label("E0 for C3/C2 carnitine ratio (umol/L)")                      # Table 1, RSE 6.4%
     lbase_c3c2 <- log(2.31);   label("Suppressible baseline for C3/C2 ratio (umol/L)")             # Table 1, RSE 6.61%
-    lic50_c3c2 <- log(32.1);   label("IC50 of PCC for C3/C2 suppression (PCC mass per liver tissue)") # Table 1, RSE 11.7%
+    lic50_c3c2 <- log(32.1);   label("IC50 of PCC for C3/C2 suppression; PCC mass per liver tissue (not stated)") # Table 1, RSE 11.7%
     propSd_C3C2 <- 0.360;       label("Proportional residual SD on C3/C2 ratio (fraction)")         # Table 1, RSE 4.79%
     # IIV (Table 1, "IIV (%)" column for the C3/C2 block: 51.9 on E0, 56.4 on base).
     etale0_c3c2   ~ 0.23851  # log(1 + 0.519^2)

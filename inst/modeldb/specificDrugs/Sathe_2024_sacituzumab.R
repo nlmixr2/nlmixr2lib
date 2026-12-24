@@ -3,6 +3,7 @@ Sathe_2024_sacituzumab <- function() {
   reference <- "Sathe AG, Singh I, Singh P, Diderichsen PM, Wang X, Chang P, Taqui A, Phan S, Girish S, Othman AA. Population Pharmacokinetics of Sacituzumab Govitecan in Patients with Metastatic Triple-Negative Breast Cancer and Other Solid Tumors. Clin Pharmacokinet. 2024;63(5):669-681. doi:10.1007/s40262-024-01366-3"
   vignette <- "Sathe_2024_sacituzumab"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("central", "central_tab")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -93,11 +94,11 @@ Sathe_2024_sacituzumab <- function() {
     # reported. Untransformed values (KREL = 0.0961 1/h,
     # CLSN38/F = 409 L/h, QSN38/F = 247 L/h) are noted in labels.
     # ============================================================
-    lkrel    <- -2.34; label("First-order SG-to-free-SN-38 release rate (log 1/h); KREL = 0.0961 1/h")             # Sathe 2024 Table 2
-    lcl_sn38  <-  6.02; label("Apparent SN-38 clearance (log L/h); CLSN38/F = 409 L/h")                              # Sathe 2024 Table 2
-    lq_sn38   <-  5.51; label("Apparent SN-38 intercompartmental clearance (log L/h); QSN38/F = 247 L/h")            # Sathe 2024 Table 2
-    lvc_sn38  <- fixed(log(49));   label("Apparent SN-38 central volume V1SN38/F (L); value taken from Klein 2002")    # Sathe 2024 Table 2; literature ref [19] = Klein et al. Clin Pharmacol Ther 2002;72:638-647
-    lvp_sn38  <- fixed(log(2177)); label("Apparent SN-38 peripheral volume V2SN38/F (L); value taken from Klein 2002") # Sathe 2024 Table 2; literature ref [19] = Klein et al. Clin Pharmacol Ther 2002;72:638-647
+    lkrel    <- -2.34; label("First-order SG-to-free-SN-38 release rate; KREL = 0.0961 1/h (1/h)")             # Sathe 2024 Table 2
+    lcl_sn38  <-  6.02; label("Apparent SN-38 clearance; CLSN38/F = 409 L/h (L/h)")                              # Sathe 2024 Table 2
+    lq_sn38   <-  5.51; label("Apparent SN-38 intercompartmental clearance; QSN38/F = 247 L/h (L/h)")            # Sathe 2024 Table 2
+    lvc_sn38  <- fixed(log(49));   label("Apparent SN-38 central volume V1SN38/F; value taken from Klein 2002 (L)")    # Sathe 2024 Table 2; literature ref [19] = Klein et al. Clin Pharmacol Ther 2002;72:638-647
+    lvp_sn38  <- fixed(log(2177)); label("Apparent SN-38 peripheral volume V2SN38/F; value taken from Klein 2002 (L)") # Sathe 2024 Table 2; literature ref [19] = Klein et al. Clin Pharmacol Ther 2002;72:638-647
     e_wt_cl_q_sn38 <- 0.500; label("Body-weight allometric exponent on free-SN-38 CL and Q (unitless)") # Sathe 2024 Table 2 ("Weight exponent on CL_SN38/F and Q_SN38/F" 0.500, RSE 13.3%). Estimated, not fixed -- the paper states all free-SN-38 parameters were estimated with %RSE < 25% except V1/V2, see issue #479.
 
     # ============================================================
@@ -113,10 +114,10 @@ Sathe_2024_sacituzumab <- function() {
     e_wt_cl_q_tab <- 0.372; label("Body-weight allometric exponent on tAB CL and Q (unitless)")                            # Sathe 2024 Table 3
     e_wt_vc_vp_tab <- 0.446; label("Body-weight allometric exponent on tAB V1 and V2 (unitless)")                          # Sathe 2024 Table 3
     e_alb_cl_tab   <- -0.735; label("Baseline-albumin power exponent on tAB CL (unitless)")                              # Sathe 2024 Table 3
-    e_tumor_cl_tab <- -0.134; label("Tumor-type 'Other' fractional change on tAB CL (multiplicative; unitless)")          # Sathe 2024 Table 3
-    e_sex_vc_tab    <-  0.121; label("Male-sex fractional change on tAB V1 (multiplicative; applied when SEXF = 0; unitless)") # Sathe 2024 Table 3
-    maxRed_tab <- 16.7;    label("tAB CL maximum relative reduction (%) at t -> infinity")                              # Sathe 2024 Table 3
-    keff_tab   <- 6.08e-4; label("tAB CL time-decline rate constant (1/h); half-time ~48 days")                          # Sathe 2024 Table 3
+    e_tumor_cl_tab <- -0.134; label("Tumor-type 'Other' fractional change on tAB CL; unitless (unitless)")          # Sathe 2024 Table 3
+    e_sex_vc_tab    <-  0.121; label("Male-sex fractional change on tAB V1; applied when SEXF = 0; unitless (unitless)") # Sathe 2024 Table 3
+    maxRed_tab <- 16.7;    label("tAB CL maximum relative reduction at t -> infinity (%)")                              # Sathe 2024 Table 3
+    keff_tab   <- 6.08e-4; label("tAB CL time-decline rate constant; half-time ~48 days (1/h)")                          # Sathe 2024 Table 3
 
     # ============================================================
     # Inter-individual variability
@@ -137,7 +138,7 @@ Sathe_2024_sacituzumab <- function() {
     # ============================================================
     propSd    <- 0.204429; label("SG proportional residual SD on the log scale; Sathe 2024 Table 1, supplement TH(5) (fraction)")
     propSd_sn38   <- 0.357;    label("Free SN-38 proportional residual SD on the log scale; Sathe 2024 Table 2 (fraction)")
-    addSd_tab     <- 27.3;     label("tAB additive residual SD (ug/mL; Sathe 2024 Table 3)")
+    addSd_tab     <- 27.3;     label("tAB additive residual SD; Sathe 2024 Table 3 (ug/mL)")
     propSd_tab    <- 0.207;    label("tAB proportional residual SD; Sathe 2024 Table 3 (fraction)")
   })
   model({

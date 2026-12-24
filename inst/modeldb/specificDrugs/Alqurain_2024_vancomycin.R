@@ -92,8 +92,8 @@ Alqurain_2024_vancomycin <- function() {
 
     # Covariate effects (Alqurain 2024 Table 2, Final Model column). Both are
     # slopes on the natural-log scale of CL, per raw unit of the covariate.
-    e_crp_cl  <- -0.05;  label("Exponential effect of CRP on CL (per mg/L)")        # Alqurain 2024 Table 2, Final Model column, "CRP effect on CL" = -0.05 (RSE 28%)
-    e_crcl_cl <- 0.0088; label("Exponential effect of CRCL on CL (per mL/min)")     # Alqurain 2024 Table 2, Final Model column, "CrCl effect on CL" = 0.0088 (RSE 48.4%)
+    e_crp_cl  <- -0.05;  label("Exponential effect of CRP on CL (1/(mg/L))")        # Alqurain 2024 Table 2, Final Model column, "CRP effect on CL" = -0.05 (RSE 28%)
+    e_crcl_cl <- 0.0088; label("Exponential effect of CRCL on CL (1/(mL/min))")     # Alqurain 2024 Table 2, Final Model column, "CrCl effect on CL" = 0.0088 (RSE 48.4%)
 
     # Inter-individual variability. Table 2's footnote states "Omega,
     # Inter-individual variability presented as standard deviation", and

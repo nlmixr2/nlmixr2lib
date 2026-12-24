@@ -52,6 +52,7 @@ Zhang_2025_epoetinAlfa_erythroferrone_cia_rat <- function() {
     hemoglobin = "g/dL",
     red_blood_cells = "1e12 cells/L"
   )
+  dosing <- c("central_carb", "central")
 
   # Two groups of paper-specific states. (a) The three erythroferrone states
   # are paper-mechanistic decompositions of the measured circulating ERFE
@@ -192,9 +193,9 @@ Zhang_2025_epoetinAlfa_erythroferrone_cia_rat <- function() {
     # taking them as unitless variances gives CV 86-148%, far too wide).
     # The discriminator is documented in the vignette Errata.
     # =================================================================
-    propSd_erythrocytes <- 0.08649;  label("Proportional residual error on RBC (fraction; CV 8.6%)")    # Table 2: sigma RBC 0.748 (RSE 4.2%)
-    propSd_hb           <- 0.1229;   label("Proportional residual error on HGB (fraction; CV 12.3%)")   # Table 2: sigma HGB 1.51 (RSE 4.2%)
-    propSd_erfe         <- 0.1483;   label("Proportional residual error on ERFE (fraction; CV 14.8%)")  # Table 2: sigma ERFE 2.2 (RSE 7.9%)
+    propSd_erythrocytes <- 0.08649;  label("Proportional residual error on RBC; CV 8.6% (fraction)")    # Table 2: sigma RBC 0.748 (RSE 4.2%)
+    propSd_hb           <- 0.1229;   label("Proportional residual error on HGB; CV 12.3% (fraction)")   # Table 2: sigma HGB 1.51 (RSE 4.2%)
+    propSd_erfe         <- 0.1483;   label("Proportional residual error on ERFE; CV 14.8% (fraction)")  # Table 2: sigma ERFE 2.2 (RSE 7.9%)
   })
 
   model({

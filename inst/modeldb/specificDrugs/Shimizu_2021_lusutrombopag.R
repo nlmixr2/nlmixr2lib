@@ -380,8 +380,8 @@ Shimizu_2021_lusutrombopag <- function() {
     # -------------------------------------------------------------------
     lrbase_tpo_healthy <- fixed(log(1.4)); label("Baseline plasma TPO, healthy subjects, TPO0 (pM)") # Table 1 TPO0 healthy = 1.4 pM
     lrbase_tpo_cld <- fixed(log(0.78)); label("Baseline plasma TPO, CLD patients, TPO0 (pM)") # Table 1 TPO0 CLD = 0.78 pM
-    lrbase_plt_healthy <- fixed(log(20)); label("Baseline plasma platelet count, healthy subjects, PLT0 (x10^4/uL)") # Table 1 PLT0 healthy = 20 x 10,000/uL
-    lrbase_plt_cld <- fixed(log(4)); label("Baseline plasma platelet count, CLD patients, PLT0 (x10^4/uL)") # Table 1 PLT0 CLD = 4 x 10,000/uL
+    lrbase_plt_healthy <- fixed(log(20)); label("Baseline plasma platelet count, healthy subjects, PLT0; x10^4/uL (10^4/uL)") # Table 1 PLT0 healthy = 20 x 10,000/uL
+    lrbase_plt_cld <- fixed(log(4)); label("Baseline plasma platelet count, CLD patients, PLT0; x10^4/uL (10^4/uL)") # Table 1 PLT0 CLD = 4 x 10,000/uL
 
     # -------------------------------------------------------------------
     # Platelet production

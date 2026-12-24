@@ -68,6 +68,7 @@ Su_2025_cd19cd22cart_ALL <- function() {
     dosing = "cells (CAR+ T cells per kg; input as amt on cartm_pb and carte_pb)",
     concentration = "cells/uL (cells output); transgene copies/ug genomic DNA (transgene output)"
   )
+  dosing <- c("cartm_pb", "carte_pb")
 
   covariateData <- list(
     AGE = list(
@@ -197,9 +198,9 @@ Su_2025_cd19cd22cart_ALL <- function() {
     lkmigration <- fixed(log(0.001))
     label("Net first-order tumour-cell migration rate constant, bone marrow to blood, Kmigration (1/day)") # Table 1 clinical: Kmigration = 0.001 (fixed)
     dens_cd19_car <- fixed(15000)
-    label("Anti-CD19 CAR density on CAR T cells (CARs/cell)") # Table 1 clinical: DensityCD19CAR = 15,000 (fixed)
+    label("Anti-CD19 CAR density on CAR T cells (receptors/cell)") # Table 1 clinical: DensityCD19CAR = 15,000 (fixed)
     dens_cd22_car <- fixed(15000)
-    label("Anti-CD22 CAR density on CAR T cells (CARs/cell)") # Table 1 clinical: DensityCD22CAR = 15,000 (fixed)
+    label("Anti-CD22 CAR density on CAR T cells (receptors/cell)") # Table 1 clinical: DensityCD22CAR = 15,000 (fixed)
     kon_orig_cd19 <- fixed(1e5)
     label("Anti-CD19 CAR association rate constant, konCD19CAR (1/M/s)") # Table 1 clinical: konCD19CAR = 1e5 (fixed)
     kon_orig_cd22 <- fixed(1e5)
@@ -209,13 +210,13 @@ Su_2025_cd19cd22cart_ALL <- function() {
     kd_cd22 <- fixed(32)
     label("Anti-CD22 CAR equilibrium dissociation constant, KdCD22CAR (nM)") # Table 1 clinical: KdCD22CAR = 32 (fixed)
     alpha <- fixed(4.45)
-    label("Intercept of the log qPCR vs log flow regression, alpha (log copies/ug gDNA)") # Table 1 clinical: alpha = 4.45 (fixed)
+    label("Intercept of the log qPCR vs log flow regression, alpha; gDNA (copies/ug)") # Table 1 clinical: alpha = 4.45 (fixed)
     beta <- fixed(1.41)
     label("Slope of the log qPCR vs log flow regression, beta (unitless)") # Table 1 clinical: beta = 1.41 (fixed)
     dens_cd19_tumor <- fixed(16666)
-    label("Baseline CD19 tumour-antigen density (antigens/cell); patient-level input, set to the cohort average") # Table 1 clinical: DensityCD19Tumor average = 16,666 (1324-39,098)
+    label("Baseline CD19 tumour-antigen density; patient-level input, set to the cohort average (antigens/cell)") # Table 1 clinical: DensityCD19Tumor average = 16,666 (1324-39,098)
     dens_cd22_tumor <- fixed(4269)
-    label("Baseline CD22 tumour-antigen density (antigens/cell); patient-level input, set to the cohort average") # Table 1 clinical: DensityCD22Tumor average = 4269 (181-10,137)
+    label("Baseline CD22 tumour-antigen density; patient-level input, set to the cohort average (antigens/cell)") # Table 1 clinical: DensityCD22Tumor average = 4269 (181-10,137)
     tumor0_pb <- fixed(1.8e9)
     label("Initial B-ALL cell concentration in peripheral blood (cells/L)") # Table 1 clinical: ICTumorPB = 1.8e9
     tumor0_bm <- fixed(1.6e11)
