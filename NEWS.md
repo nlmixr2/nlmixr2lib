@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Nakada 2026 inebilizumab + rituximab B cell differentiation QSP ([doi:10.1002/psp4.70221](https://doi.org/10.1002/psp4.70221)) -- adults with systemic sclerosis.
+- Add Jansen 2026 cebranopadol and oxycodone respiratory (V.E55), antinociceptive and miosis PK/PD ([doi:10.1097/ALN.0000000000005894](https://doi.org/10.1097/ALN.0000000000005894)) -- healthy volunteers.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
