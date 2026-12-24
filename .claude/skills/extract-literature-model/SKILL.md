@@ -171,7 +171,7 @@ git checkout -b <firstauthor>-<year>-<drug> origin/main
 
 `<firstauthor>` here is the **normalised** surname stem from Phase 1 Step 3b (CamelCase across hyphens/spaces/apostrophes, accents transliterated, lowercase particles preserved per the published form). Use the same stem the model file and vignette use, just in the lowercase form typical for branch names (e.g. `lohydas-2018-mefloquine`, `vanrongen-2017-midazolam`).
 
-Local `main` may be stale. The regenerated `data/modeldb.rda` / `inst/modeldb.qs2` must reflect current origin/main or they will clobber models added upstream. Never push directly to `main`; always open a PR.
+Local `main` may be stale. The regenerated `data/modeldb.rda` / `inst/modeldb.rds` must reflect current origin/main or they will clobber models added upstream. Never push directly to `main`; always open a PR.
 
 (When this skill runs as a task under `claude_runner`, the runner's preamble
 will note that a fresh worktree has already been set up — verify with
@@ -391,7 +391,7 @@ For papers that describe endogenous turnover, steady-state-balance, or mechanist
      ```
      It returns one terse Success / fix-list. When it finally reports Success, run the explicit `RENDER_GATE` command below **once** to capture the verbatim evidence line that step 9 requires (the combined gate is for iterating; the `RENDER_GATE` line is the PR evidence).
 
-   **Run the render SYNCHRONOUSLY, in one tool call (as below). NEVER launch it with `run_in_background`, and NEVER poll a running render's log (`cat …log`, `tail -f`, repeated reads) across multiple tool calls.** Each poll re-reads the entire accumulated context, so waiting on a slow render costs far more in cache-read tokens than the extraction itself. (A single 3-model statin vignette did exactly this — one backgrounded render polled ~98 times across ~250 turns → 71M cache-read / ~$42 for one task, ~25× a normal extraction.) If the render is slow, **fix it** (timeout bullet below); do not wait on it.
+   **Run the render synchronously, as `agent-bash-patterns` Pattern A shows below.** If the render is slow, **fix the vignette** (timeout bullet below) — shrink the cohort; never wait on it. Why backgrounding and polling is forbidden, and what the supervisor does to a wait loop, are in `agent-bash-patterns`.
 
    Run the command, capture stdout/stderr to a log file, then check BOTH the exit code AND the HTML byte size:
 
@@ -428,7 +428,7 @@ For papers that describe endogenous turnover, steady-state-balance, or mechanist
 
    **Record the result.** Copy the printed `RENDER_GATE stem=... exit=... html_bytes=...` line verbatim — it goes into the PR body in step 9 as evidence the gate actually ran on the final file contents.
 
-3. Run `nlmixr2lib::buildModelDb()` to regenerate `data/modeldb.rda` and `inst/modeldb.qs2`. Confirm the new model appears in `modellib()`. **When verifying in R, do `devtools::load_all(".")` first so `modellib()` reads the worktree's in-development package, not the stale system install** — see `references/verification-checklist.md` § "Verifying against the worktree's nlmixr2lib" for why a bare `library(nlmixr2lib)` can return a misleading `FALSE`. (`load_all()` is required in every fresh `Rscript` session for this reason; that is correct setup, not overhead.)
+3. Run `nlmixr2lib::buildModelDb()` to regenerate `data/modeldb.rda` and `inst/modeldb.rds`. Confirm the new model appears in `modellib()`. **When verifying in R, do `devtools::load_all(".")` first so `modellib()` reads the worktree's in-development package, not the stale system install** — see `references/verification-checklist.md` § "Verifying against the worktree's nlmixr2lib" for why a bare `library(nlmixr2lib)` can return a misleading `FALSE`. (`load_all()` is required in every fresh `Rscript` session for this reason; that is correct setup, not overhead.)
 
    **Run `devtools::document()` at most once, at the very end** — after the model file and vignette are final, just before the final `devtools::check()`. Roxygen reprocesses the whole package on every call, so running it inside the edit/fix loop is wasted work; the model and vignette do not need re-documenting after each tweak.
 
@@ -535,6 +535,10 @@ A refusal is operator-actionable signal, not a fatal error. Treat it the same as
 
 ## Constraints
 
+- **Read `agent-bash-patterns` before writing any wait, retry or poll loop**, and run
+  every slow command the way it prescribes -- the vignette render, `buildModelDb()`,
+  `devtools::check()`, a compile, a download. How to run a long command under the task
+  runner is operational, so that skill owns it; this one does not restate it.
 - Never invent parameter values; if it's not in the source, ask.
 - Never tune parameters to make a validation output match a target.
 - This skill **only adds** new models. Retrofitting existing vignettes to use PKNCA, or renaming covariates in existing files, is a future separate skill.
