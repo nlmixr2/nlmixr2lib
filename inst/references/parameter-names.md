@@ -2799,6 +2799,14 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Dings_2026_cafedrine_theodrenaline_ephedrine.R` (`rmax_hr` = 77.8 beats/min, `rmax_map` = 119 mmHg, `rmax_sbp` = 169 mmHg; each enters `endpoint = BL + (rmax - BL) * conc/(conc + ec50) + ...`).
 - **Notes:** The plateau-level sibling of `lrbase`; `lemax` is explicitly **not** a substitute because it denotes an increment, so a model that reported `lemax = log(77.8)` for a 77.8 beats/min ceiling above an 84 beats/min baseline would predict a rise where the paper predicts a fall. A signed consequence worth noting: because the ceiling can sit *below* the baseline, the recovered `emax` may be negative (in the founding model `rmax_hr - HR_BL` = 77.8 - 84 = -6.2 beats/min for cafedrine/theodrenaline, and +5.5 for ephedrine after its +15% effect) -- which is exactly the paper's finding that one drug is heart-rate-neutral. Register additional `lrmax_<output>` members as new endpoints appear rather than reusing an existing one.
 
+### lrmax_walk_run_vel, lrmax_supine_stand_vel, lrmax_stair_climb_vel (**canonical log-transformed maximum attainable timed-function-test velocity**)
+- **Type:** paper-named-param
+- **Role:** Log of the maximum velocity a timed-function-test endpoint can reach, in the endpoint's units (m/s for the 10-m walk/run, tasks per second for supine-to-stand and climb-4-stairs). A member of the `lrmax_<output>` family: the source estimates the attained level, the asymptote of a Chapman-Richards growth term `rmax * (1 - exp(-k_growth * age))`, which a sigmoid Imax decline of age then multiplies. Inside `model()` the bare names are `rmax_<output>`.
+- **Source aliases:**
+  - `Gmax,TFT` -- Park 2026 Equation 1 and Table 2; `S0` in the Park 2026 Supplement S2 Monolix code.
+- **Example models:** `Park_2026_DMD_TMW_FFSOL.R` (1.72 m/s), `Park_2026_DMD_TMW_FFVL.R` (1.71 m/s), `Park_2026_DMD_STS_FFSOL.R` (0.25 /s), `Park_2026_DMD_STS_FFVL.R` (0.22 /s), `Park_2026_DMD_CFS_FFSOL.R` (0.28 /s), `Park_2026_DMD_CFS_FFVL.R` (0.27 /s).
+- **Notes:** Not `le0` / `lrbase`: the value is the growth asymptote, never observed directly, because the decline starts before growth has levelled off. Pairs with `lk_growth_<output>`.
+
 ### lrmax_alternative_pathway_activity (**canonical log-transformed floor level of complement alternative pathway activity under maximal inhibition**)
 - **Type:** paper-named-param
 - **Role:** Log of the complement alternative pathway activity (%) reached at saturating inhibitor concentration, in the output's own units. A member of the `lrmax_<output>` family: the source estimates the attained level, not the decrement, so the inhibitory term is written `ap = base - (base - rmax) * C / (ic50 + C)`. Inside `model()` the bare name is `rmax_alternative_pathway_activity`.
@@ -4910,13 +4918,13 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Example models:** `Kosinski_2023_kidneyTransplant_egfr.R` (founding example; `k_recovery_egfr` = 44.7 1/year, a recovery half-life of about 6 days for a deceased-donor graft; `k_decline_egfr` = 0.0034 1/year).
 - **Notes:** Spelled-out stems, as for `lk_recovery_te` / `lk_suppression_te`. The source's `ka` / `ke` are NOT absorption and elimination rate constants -- nothing is dosed -- so `lka` / `lkel` would mislead. Distinct from `lkrec` / `lthalfrec` (recovery of an effect-compartment or indirect-response pool). For another endpoint, swap the output suffix.
 
-### lk_recovery_hr, k_recovery_hr (**canonical rate constant for disease-driven recovery of heart rate**)
+### lk_growth_walk_run_vel, lk_growth_supine_stand_vel, lk_growth_stair_climb_vel (**canonical log-transformed Chapman-Richards growth rate constant of a timed-function-test velocity**)
 - **Type:** paper-named-param
-- **Role:** First-order rate constant (1 / time) at which heart rate falls from its pre-treatment level `rbase` toward the recovered level `rmin_hr` as the disease resolves on treatment: `hr(t) = rmin_hr + (rbase - rmin_hr) * exp(-k_recovery_hr * t)`, with `t` the time since the start of treatment. Log-transformed `ini()` primary is `lk_recovery_hr`.
+- **Role:** Log of the first-order rate constant `k_growth_<output>` (1 / year of age) at which a timed-function-test velocity approaches its maximum `rmax_<output>` during childhood development, `rmax * (1 - exp(-k_growth * age))`. Inside `model()` the bare names are `k_growth_<output>`.
 - **Source aliases:**
-  - `Tprog` -- Vongjarudech 2025 Eq. 2 and Table 2, printed as the half-life of the recovery (7.74 weeks); `k_recovery_hr = log(2) / Tprog`. Supplement S3 `KPROG = LOG(2)/TPROG`.
-- **Example models:** `Vongjarudech_2025_bedaquiline_hr.R` (founding example; Tprog = 7.74 weeks, written `lk_recovery_hr <- log(log(2) / (7.74 * 168))` in 1/h).
-- **Notes:** The heart-rate member of the `lk_recovery_<output>` family of `lk_recovery_te` and `lk_recovery_egfr`. The source estimated a half-life with no random effect, which the `lcl_exp_thalf` ruling allows to be carried as the rate; keep the printed half-life visible in the `ini()` expression so the source value can be read off. Not a drug effect: the decline is the tachycardia of active tuberculosis resolving, and the same model applies to the placebo arm.
+  - `g` -- Park 2026 Equation 1 and Table 2 ('empirical growth scaling parameter'); `DPG` in the Park 2026 Supplement S2 Monolix code.
+- **Example models:** `Park_2026_DMD_TMW_FFSOL.R` (1.02 1/year), `Park_2026_DMD_TMW_FFVL.R` (1.03), `Park_2026_DMD_STS_FFSOL.R` (0.74), `Park_2026_DMD_STS_FFVL.R` (0.95), `Park_2026_DMD_CFS_FFSOL.R` (0.61), `Park_2026_DMD_CFS_FFVL.R` (0.78).
+- **Notes:** Spelled-out stem, following `lk_recovery_egfr`. Distinct from `lkgrow` (a life-cycle multiplication rate of a proliferating state); here nothing proliferates and the driver is age.
 
 ### lkin_stomach_deep, lkout_stomach_deep, kin_stomach_deep, kout_stomach_deep (**canonical stomach deep-pool exchange rate constants**)
 - **Type:** paper-named-param
