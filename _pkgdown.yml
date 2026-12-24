@@ -1908,6 +1908,8 @@ navbar:
         href: articles/Riccobene_2016_ceftaroline.html
       - text: "Ceftaroline (Riccobene 2017)"
         href: articles/Riccobene_2017_ceftaroline.html
+      - text: "Ceftaroline (vanOs 2024)"
+        href: articles/vanOs_2024_ceftaroline_lefamulin.html
       - text: "Ceftazidime (Bulitta 2010)"
         href: articles/Bulitta_2010_ceftazidime.html
       - text: "Ceftazidime (Chen 2025)"
@@ -5496,6 +5498,8 @@ navbar:
         href: articles/Hayato_2022_lecanemab.html
       - text: "Lecanemab suvr (Hayato 2022)"
         href: articles/Hayato_2022_lecanemab.html
+      - text: "Lefamulin (vanOs 2024)"
+        href: articles/vanOs_2024_ceftaroline_lefamulin.html
       - text: "Lefamulin higher ppb (Bian 2024)"
         href: articles/Bian_2024_lefamulin.html
       - text: "Lefamulin original ppb (Bian 2024)"
@@ -15276,6 +15280,7 @@ articles:
   - articles/vanIersel_2018_posaconazole
   - articles/vanLieshout_2026_bedaquiline
   - articles/vanMaanen_2025_amyloid
+  - articles/vanOs_2024_ceftaroline_lefamulin
   - articles/vanOs_2024_temocillin
   - articles/vanRongen_2015_midazolam
   - articles/vanRongen_2015_midazolam_circadian
