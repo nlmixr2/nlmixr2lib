@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Buet 2026 desmopressin (DDAVP) mechanism-based PK/PD ([doi:10.1016/j.rpth.2026.107022](https://doi.org/10.1016/j.rpth.2026.107022)) -- males with mild hemophilia A and symptomatic female carriers.
+- Add Lin 2026 once-weekly insulin icodec PK/PD ([doi:10.1007/s13300-026-01928-7](https://doi.org/10.1007/s13300-026-01928-7)) -- insulin-naive adults with type 2 diabetes (ONWARDS 1 and ONWARDS 3 parameter sets).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

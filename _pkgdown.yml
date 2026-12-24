@@ -5946,6 +5946,10 @@ navbar:
         href: articles/Hanke_2026_iclepertin.html
       - text: "Iclepertin hemoglobin (Hanke 2026)"
         href: articles/Hanke_2026_iclepertin.html
+      - text: "Icodec onwards1 (Lin 2026)"
+        href: articles/Lin_2026_icodec.html
+      - text: "Icodec onwards3 (Lin 2026)"
+        href: articles/Lin_2026_icodec.html
       - text: "IdecabtageneVicleucel auc (Wu 2025)"
         href: articles/Wu_2025_idecabtageneVicleucel.html
       - text: "IdecabtageneVicleucel cr (Connarn 2023)"
@@ -16458,7 +16462,7 @@ articles:
   - articles/Lin_2024_alectinib
   - articles/Lin_2024_casirivimab
   - articles/Lin_2024_pozelimab
-  - articles/Lin_2025_voc_feminine_hygiene_products
+  - articles/Lin_2026_icodec
   - articles/Lin_2026_sc1cmt_coxTte
   - articles/Lindauer_2017_lacosamide
   - articles/Lindauer_2017_pembrolizumab
