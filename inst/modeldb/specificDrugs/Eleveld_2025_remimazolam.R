@@ -133,32 +133,32 @@ Eleveld_2025_remimazolam <- function() {
     # $THETA values are flagged FIXED in the supplement because the published
     # final model is applied with its parameters held, so they are wrapped in
     # fixed() to preserve that provenance.
-    lvc <- fixed(1.460310); label("Remimazolam central volume V1ref at 70 kg, log(L)") # Table 1 V1ref = 4.31 L; $THETA(1) 'remimazolam log(v1)' = 1.460310 FIXED
-    lvp <- fixed(2.509550); label("Remimazolam peripheral volume V2ref at 70 kg, log(L)") # Table 1 V2ref = 12.3 L; $THETA(2) 'remimazolam log(v2)' = 2.509550 FIXED
-    lvp2 <- fixed(2.925370); label("Remimazolam peripheral volume V3ref at 70 kg, log(L)") # Table 1 V3ref = 18.6 L; $THETA(3) 'remimazolam log(v3)' = 2.925370 FIXED
-    lcl <- fixed(0.1131190); label("Remimazolam elimination clearance CLref at 70 kg, log(L/min)") # Table 1 CLref = 1.12 L/min; $THETA(4) 'remimazolam log(cl)' = 0.1131190 FIXED
-    lq <- fixed(0.3733570); label("Remimazolam intercompartmental clearance Q2ref, log(L/min)") # Table 1 Q2ref = 1.45 L/min; $THETA(5) 'remimazolam log(q2)' = 0.3733570 FIXED
-    lq2 <- fixed(-1.211240); label("Remimazolam intercompartmental clearance Q3ref, log(L/min)") # Table 1 Q3ref = 0.298 L/min; $THETA(6) 'remimazolam log(q3)' = -1.211240 FIXED
-    lfven_delay <- fixed(-2.022110); label("Log mixing fraction of the delayed venous state in venous plasma, log(Fven)") # Table 1 Fven = 13.2%; $THETA(9) 'venous log(fraction)' = -2.022110 FIXED
-    lkdelay_ven <- fixed(-4.237270); label("Log arterio-venous first-order delay rate constant Kdelayref at 70 kg, log(1/min)") # Table 1 Kdelayref = 0.0144 1/min; $THETA(10) 'venous log(ke0)' = -4.237270 FIXED
-    e_age_vp2 <- fixed(7.308170); label("Age effect on remimazolam V3, K/1000 per year") # Table 1 KV3~age = 7.31; $THETA(11) = 7.308170 FIXED
-    e_sexf_cl <- fixed(16.28020); label("Female sex effect on remimazolam CL, K/100") # Table 1 KCL~sex = 16.3; $THETA(12) = 16.28020 FIXED
-    e_sexf_vp2 <- fixed(28.70370); label("Female sex effect on remimazolam V3, K/100") # Table 1 KV3~sex = 28.7; $THETA(13) = 28.70370 FIXED
-    e_opioid_cl <- fixed(-13.93400); label("Concomitant opioid effect on remimazolam CL, K/100") # Table 1 KCL~opiates = -13.9; $THETA(14) = -13.93400 FIXED
-    e_hepimp_vp2 <- fixed(82.37880); label("Child-Pugh score > 8 effect on remimazolam V3, K/100") # Table 1 KV3~Pugh = 82.4; $THETA(15) = 82.37880 FIXED
-    f_venonly_etalcl <- fixed(1.861520); label("Multiplier of the remimazolam CL random-effect SD for venous-only sampling") # Table 1 Kw2CL~ven = 1.86; $THETA(16) 'venous variance CL' = 1.861520 FIXED
+    lvc <- fixed(1.460310); label("Remimazolam central volume V1ref at 70 kg (L)") # Table 1 V1ref = 4.31 L; $THETA(1) 'remimazolam log(v1)' = 1.460310 FIXED
+    lvp <- fixed(2.509550); label("Remimazolam peripheral volume V2ref at 70 kg (L)") # Table 1 V2ref = 12.3 L; $THETA(2) 'remimazolam log(v2)' = 2.509550 FIXED
+    lvp2 <- fixed(2.925370); label("Remimazolam peripheral volume V3ref at 70 kg (L)") # Table 1 V3ref = 18.6 L; $THETA(3) 'remimazolam log(v3)' = 2.925370 FIXED
+    lcl <- fixed(0.1131190); label("Remimazolam elimination clearance CLref at 70 kg (L/min)") # Table 1 CLref = 1.12 L/min; $THETA(4) 'remimazolam log(cl)' = 0.1131190 FIXED
+    lq <- fixed(0.3733570); label("Remimazolam intercompartmental clearance Q2ref (L/min)") # Table 1 Q2ref = 1.45 L/min; $THETA(5) 'remimazolam log(q2)' = 0.3733570 FIXED
+    lq2 <- fixed(-1.211240); label("Remimazolam intercompartmental clearance Q3ref (L/min)") # Table 1 Q3ref = 0.298 L/min; $THETA(6) 'remimazolam log(q3)' = -1.211240 FIXED
+    lfven_delay <- fixed(-2.022110); label("Mixing fraction of the delayed venous state in venous plasma (fraction)") # Table 1 Fven = 13.2%; $THETA(9) 'venous log(fraction)' = -2.022110 FIXED
+    lkdelay_ven <- fixed(-4.237270); label("Arterio-venous first-order delay rate constant Kdelayref at 70 kg (1/min)") # Table 1 Kdelayref = 0.0144 1/min; $THETA(10) 'venous log(ke0)' = -4.237270 FIXED
+    e_age_vp2 <- fixed(7.308170); label("Age effect on remimazolam V3, K/1000 per year (unitless)") # Table 1 KV3~age = 7.31; $THETA(11) = 7.308170 FIXED
+    e_sexf_cl <- fixed(16.28020); label("Female sex effect on remimazolam CL, K/100 (unitless)") # Table 1 KCL~sex = 16.3; $THETA(12) = 16.28020 FIXED
+    e_sexf_vp2 <- fixed(28.70370); label("Female sex effect on remimazolam V3, K/100 (unitless)") # Table 1 KV3~sex = 28.7; $THETA(13) = 28.70370 FIXED
+    e_opioid_cl <- fixed(-13.93400); label("Concomitant opioid effect on remimazolam CL, K/100 (unitless)") # Table 1 KCL~opiates = -13.9; $THETA(14) = -13.93400 FIXED
+    e_hepimp_vp2 <- fixed(82.37880); label("Child-Pugh score > 8 effect on remimazolam V3, K/100 (unitless)") # Table 1 KV3~Pugh = 82.4; $THETA(15) = 82.37880 FIXED
+    f_venonly_etalcl <- fixed(1.861520); label("Multiplier of the remimazolam CL random-effect SD for venous-only sampling (unitless)") # Table 1 Kw2CL~ven = 1.86; $THETA(16) 'venous variance CL' = 1.861520 FIXED
 
     # CNS 7054 PK -- Table 1 ('CNS7054') and the supplementary $THETA block.
-    lktr <- fixed(-1.535490); label("CNS 7054 formation (depot) rate constant Kdepot at 70 kg, log(1/min)") # Table 1 Kdepot = 0.215 1/min; $THETA(21) 'CNS7054 log(kdepot)' = -1.535490 FIXED
-    lvc_cns7054 <- fixed(1.924610); label("CNS 7054 central volume V1ref at 70 kg, log(L)") # Table 1 V1ref = 6.85 L; $THETA(19) 'CNS7054 log(v1)' = 1.924610 FIXED
-    lvp_cns7054 <- fixed(1.633100); label("CNS 7054 peripheral volume V2ref at 70 kg, log(L)") # Table 1 V2ref = 5.12 L; $THETA(24) 'CNS7054 log(v2)' = 1.633100 FIXED
-    lcl_cns7054 <- fixed(-2.710040); label("CNS 7054 clearance CLref at 70 kg, log(L/min)") # Table 1 CLref = 0.0665 L/min; $THETA(20) 'CNS7054 log(cl)' = -2.710040 FIXED
-    lq_cns7054 <- fixed(-1.961730); label("CNS 7054 intercompartmental clearance Q2ref, log(L/min)") # Table 1 Q2ref = 0.141 L/min; $THETA(25) 'CNS7054 log(q2)' = -1.961730 FIXED
-    e_esrd_cl_cns7054 <- fixed(-218.2610); label("End-stage renal disease effect on CNS 7054 CL, K/100") # Table 1 KCL~renal = -218; $THETA(26) = -218.2610 FIXED
-    e_wt_cns7054 <- fixed(0.5184820); label("CNS 7054 weight size exponent Kscale") # Table 1 Kscale = 0.518; $THETA(27) 'CNS7054 size power' = 0.5184820 FIXED
-    e_opioid_cl_cns7054 <- fixed(-32.75030); label("Concomitant opioid effect on CNS 7054 CL, K/100") # Table 1 KCL~opiates = -32.8; $THETA(28) = -32.75030 FIXED
-    e_hepimp_q_cns7054 <- fixed(188.2800); label("Child-Pugh score > 8 effect on CNS 7054 Q2, K/100") # Table 1 KQ2~Pugh = 188; $THETA(29) = 188.2800 FIXED
-    e_age_q_cns7054 <- fixed(15.74090); label("Age effect on CNS 7054 Q2, K/1000 per year") # Table 1 KQ2~age = 15.7; $THETA(30) = 15.74090 FIXED
+    lktr <- fixed(-1.535490); label("CNS 7054 formation (depot) rate constant Kdepot at 70 kg (1/min)") # Table 1 Kdepot = 0.215 1/min; $THETA(21) 'CNS7054 log(kdepot)' = -1.535490 FIXED
+    lvc_cns7054 <- fixed(1.924610); label("CNS 7054 central volume V1ref at 70 kg (L)") # Table 1 V1ref = 6.85 L; $THETA(19) 'CNS7054 log(v1)' = 1.924610 FIXED
+    lvp_cns7054 <- fixed(1.633100); label("CNS 7054 peripheral volume V2ref at 70 kg (L)") # Table 1 V2ref = 5.12 L; $THETA(24) 'CNS7054 log(v2)' = 1.633100 FIXED
+    lcl_cns7054 <- fixed(-2.710040); label("CNS 7054 clearance CLref at 70 kg (L/min)") # Table 1 CLref = 0.0665 L/min; $THETA(20) 'CNS7054 log(cl)' = -2.710040 FIXED
+    lq_cns7054 <- fixed(-1.961730); label("CNS 7054 intercompartmental clearance Q2ref (L/min)") # Table 1 Q2ref = 0.141 L/min; $THETA(25) 'CNS7054 log(q2)' = -1.961730 FIXED
+    e_esrd_cl_cns7054 <- fixed(-218.2610); label("End-stage renal disease effect on CNS 7054 CL, K/100 (unitless)") # Table 1 KCL~renal = -218; $THETA(26) = -218.2610 FIXED
+    e_wt_cns7054 <- fixed(0.5184820); label("CNS 7054 weight size exponent Kscale (unitless)") # Table 1 Kscale = 0.518; $THETA(27) 'CNS7054 size power' = 0.5184820 FIXED
+    e_opioid_cl_cns7054 <- fixed(-32.75030); label("Concomitant opioid effect on CNS 7054 CL, K/100 (unitless)") # Table 1 KCL~opiates = -32.8; $THETA(28) = -32.75030 FIXED
+    e_hepimp_q_cns7054 <- fixed(188.2800); label("Child-Pugh score > 8 effect on CNS 7054 Q2, K/100 (unitless)") # Table 1 KQ2~Pugh = 188; $THETA(29) = 188.2800 FIXED
+    e_age_q_cns7054 <- fixed(15.74090); label("Age effect on CNS 7054 Q2, K/1000 per year (unitless)") # Table 1 KQ2~age = 15.7; $THETA(30) = 15.74090 FIXED
 
     # Inter-individual variability, Table 1 'IIV (omega2)' column (variances
     # in the log domain).
@@ -177,10 +177,10 @@ Eleveld_2025_remimazolam <- function() {
     # Residual error. Transform-both-sides (log) was used, so the $THETA
     # log(SD) values are SDs on the log scale and the observation model is
     # log-normal.
-    expSd <- fixed(0.1205923); label("Remimazolam arterial residual SD (log scale)") # $THETA(7) 'remimazolam arterial log(SD)' = -2.115340 FIXED; exp(-2.115340) = 0.1205923
-    expSd_Cvenous <- fixed(0.3767456); label("Remimazolam venous residual SD (log scale)") # $THETA(8) 'remimazolam venous log(SD)' = -0.9761850 FIXED; exp(-0.9761850) = 0.3767456
-    expSd_cns7054 <- fixed(0.06515801); label("CNS 7054 arterial residual SD (log scale)") # $THETA(22) 'CNS7054 arterial log(SD)' = -2.730940 FIXED; exp(-2.730940) = 0.06515801
-    expSd_Cvenous_cns7054 <- fixed(0.1635527); label("CNS 7054 venous residual SD (log scale)") # $THETA(23) 'CNS7054 venous log(SD)' = -1.810620 FIXED; exp(-1.810620) = 0.1635527
+    expSd <- fixed(0.1205923); label("Remimazolam arterial residual SD on the log scale (unitless)") # $THETA(7) 'remimazolam arterial log(SD)' = -2.115340 FIXED; exp(-2.115340) = 0.1205923
+    expSd_Cvenous <- fixed(0.3767456); label("Remimazolam venous residual SD on the log scale (unitless)") # $THETA(8) 'remimazolam venous log(SD)' = -0.9761850 FIXED; exp(-0.9761850) = 0.3767456
+    expSd_cns7054 <- fixed(0.06515801); label("CNS 7054 arterial residual SD on the log scale (unitless)") # $THETA(22) 'CNS7054 arterial log(SD)' = -2.730940 FIXED; exp(-2.730940) = 0.06515801
+    expSd_Cvenous_cns7054 <- fixed(0.1635527); label("CNS 7054 venous residual SD on the log scale (unitless)") # $THETA(23) 'CNS7054 venous log(SD)' = -1.810620 FIXED; exp(-1.810620) = 0.1635527
   })
 
   model({

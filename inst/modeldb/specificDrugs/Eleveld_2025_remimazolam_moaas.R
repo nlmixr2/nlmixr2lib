@@ -131,28 +131,28 @@ Eleveld_2025_remimazolam_moaas <- function() {
     # by arterial concentrations). Reproduced so the PD model is
     # self-contained. All $THETA values are FIXED in the supplement.
     # ---------------------------------------------------------------------
-    lvc <- fixed(1.460310); label("Remimazolam central volume V1ref at 70 kg, log(L)") # Table 1 V1ref = 4.31 L; $THETA(1) = 1.460310 FIXED
-    lvp <- fixed(2.509550); label("Remimazolam peripheral volume V2ref at 70 kg, log(L)") # Table 1 V2ref = 12.3 L; $THETA(2) = 2.509550 FIXED
-    lvp2 <- fixed(2.925370); label("Remimazolam peripheral volume V3ref at 70 kg, log(L)") # Table 1 V3ref = 18.6 L; $THETA(3) = 2.925370 FIXED
-    lcl <- fixed(0.1131190); label("Remimazolam elimination clearance CLref at 70 kg, log(L/min)") # Table 1 CLref = 1.12 L/min; $THETA(4) = 0.1131190 FIXED
-    lq <- fixed(0.3733570); label("Remimazolam intercompartmental clearance Q2ref, log(L/min)") # Table 1 Q2ref = 1.45 L/min; $THETA(5) = 0.3733570 FIXED
-    lq2 <- fixed(-1.211240); label("Remimazolam intercompartmental clearance Q3ref, log(L/min)") # Table 1 Q3ref = 0.298 L/min; $THETA(6) = -1.211240 FIXED
-    e_age_vp2 <- fixed(7.308170); label("Age effect on remimazolam V3, K/1000 per year") # Table 1 KV3~age = 7.31; $THETA(11) FIXED
-    e_sexf_cl <- fixed(16.28020); label("Female sex effect on remimazolam CL, K/100") # Table 1 KCL~sex = 16.3; $THETA(12) FIXED
-    e_sexf_vp2 <- fixed(28.70370); label("Female sex effect on remimazolam V3, K/100") # Table 1 KV3~sex = 28.7; $THETA(13) FIXED
-    e_opioid_cl <- fixed(-13.93400); label("Concomitant opioid effect on remimazolam CL, K/100") # Table 1 KCL~opiates = -13.9; $THETA(14) FIXED
-    e_hepimp_vp2 <- fixed(82.37880); label("Child-Pugh score > 8 effect on remimazolam V3, K/100") # Table 1 KV3~Pugh = 82.4; $THETA(15) FIXED
-    f_venonly_etalcl <- fixed(1.861520); label("Multiplier of the remimazolam CL random-effect SD for venous-only sampling") # Table 1 Kw2CL~ven = 1.86; $THETA(16) FIXED
-    lktr <- fixed(-1.535490); label("CNS 7054 formation (depot) rate constant Kdepot at 70 kg, log(1/min)") # Table 1 Kdepot = 0.215 1/min; $THETA(21) FIXED
-    lvc_cns7054 <- fixed(1.924610); label("CNS 7054 central volume V1ref at 70 kg, log(L)") # Table 1 V1ref = 6.85 L; $THETA(19) FIXED
-    lvp_cns7054 <- fixed(1.633100); label("CNS 7054 peripheral volume V2ref at 70 kg, log(L)") # Table 1 V2ref = 5.12 L; $THETA(24) FIXED
-    lcl_cns7054 <- fixed(-2.710040); label("CNS 7054 clearance CLref at 70 kg, log(L/min)") # Table 1 CLref = 0.0665 L/min; $THETA(20) FIXED
-    lq_cns7054 <- fixed(-1.961730); label("CNS 7054 intercompartmental clearance Q2ref, log(L/min)") # Table 1 Q2ref = 0.141 L/min; $THETA(25) FIXED
-    e_esrd_cl_cns7054 <- fixed(-218.2610); label("End-stage renal disease effect on CNS 7054 CL, K/100") # Table 1 KCL~renal = -218; $THETA(26) FIXED
-    e_wt_cns7054 <- fixed(0.5184820); label("CNS 7054 weight size exponent Kscale") # Table 1 Kscale = 0.518; $THETA(27) FIXED
-    e_opioid_cl_cns7054 <- fixed(-32.75030); label("Concomitant opioid effect on CNS 7054 CL, K/100") # Table 1 KCL~opiates = -32.8; $THETA(28) FIXED
-    e_hepimp_q_cns7054 <- fixed(188.2800); label("Child-Pugh score > 8 effect on CNS 7054 Q2, K/100") # Table 1 KQ2~Pugh = 188; $THETA(29) FIXED
-    e_age_q_cns7054 <- fixed(15.74090); label("Age effect on CNS 7054 Q2, K/1000 per year") # Table 1 KQ2~age = 15.7; $THETA(30) FIXED
+    lvc <- fixed(1.460310); label("Remimazolam central volume V1ref at 70 kg (L)") # Table 1 V1ref = 4.31 L; $THETA(1) = 1.460310 FIXED
+    lvp <- fixed(2.509550); label("Remimazolam peripheral volume V2ref at 70 kg (L)") # Table 1 V2ref = 12.3 L; $THETA(2) = 2.509550 FIXED
+    lvp2 <- fixed(2.925370); label("Remimazolam peripheral volume V3ref at 70 kg (L)") # Table 1 V3ref = 18.6 L; $THETA(3) = 2.925370 FIXED
+    lcl <- fixed(0.1131190); label("Remimazolam elimination clearance CLref at 70 kg (L/min)") # Table 1 CLref = 1.12 L/min; $THETA(4) = 0.1131190 FIXED
+    lq <- fixed(0.3733570); label("Remimazolam intercompartmental clearance Q2ref (L/min)") # Table 1 Q2ref = 1.45 L/min; $THETA(5) = 0.3733570 FIXED
+    lq2 <- fixed(-1.211240); label("Remimazolam intercompartmental clearance Q3ref (L/min)") # Table 1 Q3ref = 0.298 L/min; $THETA(6) = -1.211240 FIXED
+    e_age_vp2 <- fixed(7.308170); label("Age effect on remimazolam V3, K/1000 per year (unitless)") # Table 1 KV3~age = 7.31; $THETA(11) FIXED
+    e_sexf_cl <- fixed(16.28020); label("Female sex effect on remimazolam CL, K/100 (unitless)") # Table 1 KCL~sex = 16.3; $THETA(12) FIXED
+    e_sexf_vp2 <- fixed(28.70370); label("Female sex effect on remimazolam V3, K/100 (unitless)") # Table 1 KV3~sex = 28.7; $THETA(13) FIXED
+    e_opioid_cl <- fixed(-13.93400); label("Concomitant opioid effect on remimazolam CL, K/100 (unitless)") # Table 1 KCL~opiates = -13.9; $THETA(14) FIXED
+    e_hepimp_vp2 <- fixed(82.37880); label("Child-Pugh score > 8 effect on remimazolam V3, K/100 (unitless)") # Table 1 KV3~Pugh = 82.4; $THETA(15) FIXED
+    f_venonly_etalcl <- fixed(1.861520); label("Multiplier of the remimazolam CL random-effect SD for venous-only sampling (unitless)") # Table 1 Kw2CL~ven = 1.86; $THETA(16) FIXED
+    lktr <- fixed(-1.535490); label("CNS 7054 formation (depot) rate constant Kdepot at 70 kg (1/min)") # Table 1 Kdepot = 0.215 1/min; $THETA(21) FIXED
+    lvc_cns7054 <- fixed(1.924610); label("CNS 7054 central volume V1ref at 70 kg (L)") # Table 1 V1ref = 6.85 L; $THETA(19) FIXED
+    lvp_cns7054 <- fixed(1.633100); label("CNS 7054 peripheral volume V2ref at 70 kg (L)") # Table 1 V2ref = 5.12 L; $THETA(24) FIXED
+    lcl_cns7054 <- fixed(-2.710040); label("CNS 7054 clearance CLref at 70 kg (L/min)") # Table 1 CLref = 0.0665 L/min; $THETA(20) FIXED
+    lq_cns7054 <- fixed(-1.961730); label("CNS 7054 intercompartmental clearance Q2ref (L/min)") # Table 1 Q2ref = 0.141 L/min; $THETA(25) FIXED
+    e_esrd_cl_cns7054 <- fixed(-218.2610); label("End-stage renal disease effect on CNS 7054 CL, K/100 (unitless)") # Table 1 KCL~renal = -218; $THETA(26) FIXED
+    e_wt_cns7054 <- fixed(0.5184820); label("CNS 7054 weight size exponent Kscale (unitless)") # Table 1 Kscale = 0.518; $THETA(27) FIXED
+    e_opioid_cl_cns7054 <- fixed(-32.75030); label("Concomitant opioid effect on CNS 7054 CL, K/100 (unitless)") # Table 1 KCL~opiates = -32.8; $THETA(28) FIXED
+    e_hepimp_q_cns7054 <- fixed(188.2800); label("Child-Pugh score > 8 effect on CNS 7054 Q2, K/100 (unitless)") # Table 1 KQ2~Pugh = 188; $THETA(29) FIXED
+    e_age_q_cns7054 <- fixed(15.74090); label("Age effect on CNS 7054 Q2, K/1000 per year (unitless)") # Table 1 KQ2~age = 15.7; $THETA(30) FIXED
 
     # ---------------------------------------------------------------------
     # MOAA/S proportional-odds PD -- Table 1 ('MOAA/S') and supplementary
@@ -162,17 +162,17 @@ Eleveld_2025_remimazolam_moaas <- function() {
     # increment imax = DEFF) is added once to every cumulative logit. The
     # sigmoid Hill coefficient is fixed to 1.
     # ---------------------------------------------------------------------
-    limax <- fixed(2.990080); label("Maximum drug-induced increment in each cumulative MOAA/S logit, DEFF, log(logit units)") # Table 1 DEFF = 19.9; $THETA(31) 'drug effect scale' = 2.990080 FIXED; exp = 19.89
-    lke0 <- fixed(-1.209760); label("MOAA/S effect-site equilibration rate constant ke0, log(1/min)") # Table 1 ke0 = 0.298 1/min; $THETA(32) = -1.209760 FIXED
-    logite0 <- fixed(-16.59520); label("Cumulative logit of MOAA/S = 0 without opioids, b0 (logit)") # Table 1 b0 = -16.6; $THETA(33) 'odds p0' = -16.59520 FIXED
-    logitstep1 <- fixed(2.652840); label("Cumulative-logit increment from MOAA/S 0 to <=1 without opioids, d01 (logit)") # Table 1 d01 = 2.65; exp($THETA(34) = 0.9756720) = 2.652840 FIXED
-    logitstep2 <- fixed(0.9421804); label("Cumulative-logit increment from MOAA/S <=1 to <=2, d12 (logit)") # Table 1 d12 = 0.942; exp($THETA(35) = -0.05955830) = 0.9421804 FIXED
-    logitstep3 <- fixed(1.469881); label("Cumulative-logit increment from MOAA/S <=2 to <=3, d23 (logit)") # Table 1 d23 = 1.47; exp($THETA(36) = 0.3851300) = 1.469881 FIXED
-    logitstep4 <- fixed(2.539749); label("Cumulative-logit increment from MOAA/S <=3 to <=4, d34 (logit)") # Table 1 d34 = 2.54; exp($THETA(37) = 0.9320940) = 2.539749 FIXED
-    lec50 <- fixed(-1.703500); label("Remimazolam effect-site Ce50 for MOAA/S at age 35, log(ug/mL)") # Table 1 Ce50ref = 0.182 ug/mL; $THETA(38) = -1.703500 FIXED
-    lec50_cns7054 <- fixed(2.478340); label("CNS 7054 competitive-interaction concentration Ca50 for MOAA/S, log(ug/mL)") # Table 1 Ca50 = 11.9 ug/mL; $THETA(39) 'me50=11.921' = 2.478340 FIXED; supplementary ME50M
-    e_age_ec50 <- fixed(-7.626000); label("Age effect on MOAA/S Ce50, K/1000 per year") # Table 1 KCe50~age = -7.63; $THETA(40) = -7.626000 FIXED
-    e_opioid_logitstep1 <- fixed(1.668420); label("Opioid shift of the MOAA/S 0->1 logit increment, Kd01~opiates") # Table 1 Kd01~opiates = 1.67; $THETA(48) = 1.668420 FIXED
+    limax <- fixed(2.990080); label("Maximum drug-induced increment in each cumulative MOAA/S logit, DEFF (unitless)") # Table 1 DEFF = 19.9; $THETA(31) 'drug effect scale' = 2.990080 FIXED; exp = 19.89
+    lke0 <- fixed(-1.209760); label("MOAA/S effect-site equilibration rate constant ke0 (1/min)") # Table 1 ke0 = 0.298 1/min; $THETA(32) = -1.209760 FIXED
+    logite0 <- fixed(-16.59520); label("Cumulative logit of MOAA/S = 0 without opioids, b0 (unitless)") # Table 1 b0 = -16.6; $THETA(33) 'odds p0' = -16.59520 FIXED
+    logitstep1 <- fixed(2.652840); label("Cumulative-logit increment from MOAA/S 0 to <=1 without opioids, d01 (unitless)") # Table 1 d01 = 2.65; exp($THETA(34) = 0.9756720) = 2.652840 FIXED
+    logitstep2 <- fixed(0.9421804); label("Cumulative-logit increment from MOAA/S <=1 to <=2, d12 (unitless)") # Table 1 d12 = 0.942; exp($THETA(35) = -0.05955830) = 0.9421804 FIXED
+    logitstep3 <- fixed(1.469881); label("Cumulative-logit increment from MOAA/S <=2 to <=3, d23 (unitless)") # Table 1 d23 = 1.47; exp($THETA(36) = 0.3851300) = 1.469881 FIXED
+    logitstep4 <- fixed(2.539749); label("Cumulative-logit increment from MOAA/S <=3 to <=4, d34 (unitless)") # Table 1 d34 = 2.54; exp($THETA(37) = 0.9320940) = 2.539749 FIXED
+    lec50 <- fixed(-1.703500); label("Remimazolam effect-site Ce50 for MOAA/S at age 35 (ug/mL)") # Table 1 Ce50ref = 0.182 ug/mL; $THETA(38) = -1.703500 FIXED
+    lec50_cns7054 <- fixed(2.478340); label("CNS 7054 competitive-interaction concentration Ca50 for MOAA/S (ug/mL)") # Table 1 Ca50 = 11.9 ug/mL; $THETA(39) 'me50=11.921' = 2.478340 FIXED; supplementary ME50M
+    e_age_ec50 <- fixed(-7.626000); label("Age effect on MOAA/S Ce50, K/1000 per year (unitless)") # Table 1 KCe50~age = -7.63; $THETA(40) = -7.626000 FIXED
+    e_opioid_logitstep1 <- fixed(1.668420); label("Opioid shift of the MOAA/S 0->1 logit increment, Kd01~opiates (unitless)") # Table 1 Kd01~opiates = 1.67; $THETA(48) = 1.668420 FIXED
 
     # PK-layer inter-individual variability, Table 1 'IIV (omega2)'.
     etalvc ~ 0.0631 # Table 1 remimazolam V1ref omega2 = 0.0631 (CV 25.5%)
@@ -195,7 +195,7 @@ Eleveld_2025_remimazolam_moaas <- function() {
     # paper's loss-of-consciousness target -- is exposed with a small additive
     # placeholder, following the Zhou_2018_remimazolam_moaas.R precedent. This
     # value is NOT from the source.
-    addSd_prob_moaas_le1 <- 0.05; label("Additive residual error on P(MOAA/S <= 1) (unitless; placeholder, not from the source)")
+    addSd_prob_moaas_le1 <- 0.05; label("Additive residual error on P(MOAA/S <= 1), placeholder not from the source (unitless)")
   })
 
   model({

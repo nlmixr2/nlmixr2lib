@@ -126,40 +126,40 @@ Eleveld_2025_remimazolam_bis <- function() {
     # Pharmacokinetic layer -- identical to modellib('Eleveld_2025_remimazolam')
     # with the venous arterio-venous model dropped. All $THETA values FIXED.
     # ---------------------------------------------------------------------
-    lvc <- fixed(1.460310); label("Remimazolam central volume V1ref at 70 kg, log(L)") # Table 1 V1ref = 4.31 L; $THETA(1) FIXED
-    lvp <- fixed(2.509550); label("Remimazolam peripheral volume V2ref at 70 kg, log(L)") # Table 1 V2ref = 12.3 L; $THETA(2) FIXED
-    lvp2 <- fixed(2.925370); label("Remimazolam peripheral volume V3ref at 70 kg, log(L)") # Table 1 V3ref = 18.6 L; $THETA(3) FIXED
-    lcl <- fixed(0.1131190); label("Remimazolam elimination clearance CLref at 70 kg, log(L/min)") # Table 1 CLref = 1.12 L/min; $THETA(4) FIXED
-    lq <- fixed(0.3733570); label("Remimazolam intercompartmental clearance Q2ref, log(L/min)") # Table 1 Q2ref = 1.45 L/min; $THETA(5) FIXED
-    lq2 <- fixed(-1.211240); label("Remimazolam intercompartmental clearance Q3ref, log(L/min)") # Table 1 Q3ref = 0.298 L/min; $THETA(6) FIXED
-    e_age_vp2 <- fixed(7.308170); label("Age effect on remimazolam V3, K/1000 per year") # Table 1 KV3~age = 7.31; $THETA(11) FIXED
-    e_sexf_cl <- fixed(16.28020); label("Female sex effect on remimazolam CL, K/100") # Table 1 KCL~sex = 16.3; $THETA(12) FIXED
-    e_sexf_vp2 <- fixed(28.70370); label("Female sex effect on remimazolam V3, K/100") # Table 1 KV3~sex = 28.7; $THETA(13) FIXED
-    e_opioid_cl <- fixed(-13.93400); label("Concomitant opioid effect on remimazolam CL, K/100") # Table 1 KCL~opiates = -13.9; $THETA(14) FIXED
-    e_hepimp_vp2 <- fixed(82.37880); label("Child-Pugh score > 8 effect on remimazolam V3, K/100") # Table 1 KV3~Pugh = 82.4; $THETA(15) FIXED
-    f_venonly_etalcl <- fixed(1.861520); label("Multiplier of the remimazolam CL random-effect SD for venous-only sampling") # Table 1 Kw2CL~ven = 1.86; $THETA(16) FIXED
-    lktr <- fixed(-1.535490); label("CNS 7054 formation (depot) rate constant Kdepot at 70 kg, log(1/min)") # Table 1 Kdepot = 0.215 1/min; $THETA(21) FIXED
-    lvc_cns7054 <- fixed(1.924610); label("CNS 7054 central volume V1ref at 70 kg, log(L)") # Table 1 V1ref = 6.85 L; $THETA(19) FIXED
-    lvp_cns7054 <- fixed(1.633100); label("CNS 7054 peripheral volume V2ref at 70 kg, log(L)") # Table 1 V2ref = 5.12 L; $THETA(24) FIXED
-    lcl_cns7054 <- fixed(-2.710040); label("CNS 7054 clearance CLref at 70 kg, log(L/min)") # Table 1 CLref = 0.0665 L/min; $THETA(20) FIXED
-    lq_cns7054 <- fixed(-1.961730); label("CNS 7054 intercompartmental clearance Q2ref, log(L/min)") # Table 1 Q2ref = 0.141 L/min; $THETA(25) FIXED
-    e_esrd_cl_cns7054 <- fixed(-218.2610); label("End-stage renal disease effect on CNS 7054 CL, K/100") # Table 1 KCL~renal = -218; $THETA(26) FIXED
-    e_wt_cns7054 <- fixed(0.5184820); label("CNS 7054 weight size exponent Kscale") # Table 1 Kscale = 0.518; $THETA(27) FIXED
-    e_opioid_cl_cns7054 <- fixed(-32.75030); label("Concomitant opioid effect on CNS 7054 CL, K/100") # Table 1 KCL~opiates = -32.8; $THETA(28) FIXED
-    e_hepimp_q_cns7054 <- fixed(188.2800); label("Child-Pugh score > 8 effect on CNS 7054 Q2, K/100") # Table 1 KQ2~Pugh = 188; $THETA(29) FIXED
-    e_age_q_cns7054 <- fixed(15.74090); label("Age effect on CNS 7054 Q2, K/1000 per year") # Table 1 KQ2~age = 15.7; $THETA(30) FIXED
+    lvc <- fixed(1.460310); label("Remimazolam central volume V1ref at 70 kg (L)") # Table 1 V1ref = 4.31 L; $THETA(1) FIXED
+    lvp <- fixed(2.509550); label("Remimazolam peripheral volume V2ref at 70 kg (L)") # Table 1 V2ref = 12.3 L; $THETA(2) FIXED
+    lvp2 <- fixed(2.925370); label("Remimazolam peripheral volume V3ref at 70 kg (L)") # Table 1 V3ref = 18.6 L; $THETA(3) FIXED
+    lcl <- fixed(0.1131190); label("Remimazolam elimination clearance CLref at 70 kg (L/min)") # Table 1 CLref = 1.12 L/min; $THETA(4) FIXED
+    lq <- fixed(0.3733570); label("Remimazolam intercompartmental clearance Q2ref (L/min)") # Table 1 Q2ref = 1.45 L/min; $THETA(5) FIXED
+    lq2 <- fixed(-1.211240); label("Remimazolam intercompartmental clearance Q3ref (L/min)") # Table 1 Q3ref = 0.298 L/min; $THETA(6) FIXED
+    e_age_vp2 <- fixed(7.308170); label("Age effect on remimazolam V3, K/1000 per year (unitless)") # Table 1 KV3~age = 7.31; $THETA(11) FIXED
+    e_sexf_cl <- fixed(16.28020); label("Female sex effect on remimazolam CL, K/100 (unitless)") # Table 1 KCL~sex = 16.3; $THETA(12) FIXED
+    e_sexf_vp2 <- fixed(28.70370); label("Female sex effect on remimazolam V3, K/100 (unitless)") # Table 1 KV3~sex = 28.7; $THETA(13) FIXED
+    e_opioid_cl <- fixed(-13.93400); label("Concomitant opioid effect on remimazolam CL, K/100 (unitless)") # Table 1 KCL~opiates = -13.9; $THETA(14) FIXED
+    e_hepimp_vp2 <- fixed(82.37880); label("Child-Pugh score > 8 effect on remimazolam V3, K/100 (unitless)") # Table 1 KV3~Pugh = 82.4; $THETA(15) FIXED
+    f_venonly_etalcl <- fixed(1.861520); label("Multiplier of the remimazolam CL random-effect SD for venous-only sampling (unitless)") # Table 1 Kw2CL~ven = 1.86; $THETA(16) FIXED
+    lktr <- fixed(-1.535490); label("CNS 7054 formation (depot) rate constant Kdepot at 70 kg (1/min)") # Table 1 Kdepot = 0.215 1/min; $THETA(21) FIXED
+    lvc_cns7054 <- fixed(1.924610); label("CNS 7054 central volume V1ref at 70 kg (L)") # Table 1 V1ref = 6.85 L; $THETA(19) FIXED
+    lvp_cns7054 <- fixed(1.633100); label("CNS 7054 peripheral volume V2ref at 70 kg (L)") # Table 1 V2ref = 5.12 L; $THETA(24) FIXED
+    lcl_cns7054 <- fixed(-2.710040); label("CNS 7054 clearance CLref at 70 kg (L/min)") # Table 1 CLref = 0.0665 L/min; $THETA(20) FIXED
+    lq_cns7054 <- fixed(-1.961730); label("CNS 7054 intercompartmental clearance Q2ref (L/min)") # Table 1 Q2ref = 0.141 L/min; $THETA(25) FIXED
+    e_esrd_cl_cns7054 <- fixed(-218.2610); label("End-stage renal disease effect on CNS 7054 CL, K/100 (unitless)") # Table 1 KCL~renal = -218; $THETA(26) FIXED
+    e_wt_cns7054 <- fixed(0.5184820); label("CNS 7054 weight size exponent Kscale (unitless)") # Table 1 Kscale = 0.518; $THETA(27) FIXED
+    e_opioid_cl_cns7054 <- fixed(-32.75030); label("Concomitant opioid effect on CNS 7054 CL, K/100 (unitless)") # Table 1 KCL~opiates = -32.8; $THETA(28) FIXED
+    e_hepimp_q_cns7054 <- fixed(188.2800); label("Child-Pugh score > 8 effect on CNS 7054 Q2, K/100 (unitless)") # Table 1 KQ2~Pugh = 188; $THETA(29) FIXED
+    e_age_q_cns7054 <- fixed(15.74090); label("Age effect on CNS 7054 Q2, K/1000 per year (unitless)") # Table 1 KQ2~age = 15.7; $THETA(30) FIXED
 
     # ---------------------------------------------------------------------
     # BIS inhibitory-Emax PD -- Table 1 ('BIS') and supplementary $THETA /
     # $ERR. Fractional inhibition BIS = base * (1 - peff); sigmoid Hill
     # coefficient fixed to 1.
     # ---------------------------------------------------------------------
-    lke0 <- fixed(-1.931140); label("BIS effect-site equilibration rate constant ke0ref at age 35, log(1/min)") # Table 1 ke0ref = 0.145 1/min; $THETA(42) = -1.931140 FIXED
-    lec50 <- fixed(-0.01780770); label("Remimazolam effect-site Ce50 for BIS at age 35, log(ug/mL)") # Table 1 Ce50ref = 0.982 ug/mL; $THETA(41) = -0.01780770 FIXED
-    rbase <- fixed(93.71960); label("Drug-free baseline BIS (BIS units)") # Table 1 Baseline = 93.7; $THETA(43) = 93.71960 FIXED
-    lec50_cns7054 <- fixed(2.129380); label("CNS 7054 competitive-interaction concentration Ca50 for BIS, log(ug/mL)") # Table 1 Ca50 = 8.41 ug/mL; $THETA(45) 'e50(met)=8.409651' = 2.129380 FIXED; supplementary ME50B
-    e_age_ec50 <- fixed(-16.40380); label("Age effect on BIS Ce50, K/1000 per year") # Table 1 KCe50~age = -16.4; $THETA(46) = -16.40380 FIXED
-    e_age_ke0 <- fixed(-10.64560); label("Age effect on BIS ke0, K/1000 per year") # Table 1 Kke0~age = -10.6; $THETA(47) = -10.64560 FIXED
+    lke0 <- fixed(-1.931140); label("BIS effect-site equilibration rate constant ke0ref at age 35 (1/min)") # Table 1 ke0ref = 0.145 1/min; $THETA(42) = -1.931140 FIXED
+    lec50 <- fixed(-0.01780770); label("Remimazolam effect-site Ce50 for BIS at age 35 (ug/mL)") # Table 1 Ce50ref = 0.982 ug/mL; $THETA(41) = -0.01780770 FIXED
+    rbase <- fixed(93.71960); label("Drug-free baseline BIS (unitless)") # Table 1 Baseline = 93.7; $THETA(43) = 93.71960 FIXED
+    lec50_cns7054 <- fixed(2.129380); label("CNS 7054 competitive-interaction concentration Ca50 for BIS (ug/mL)") # Table 1 Ca50 = 8.41 ug/mL; $THETA(45) 'e50(met)=8.409651' = 2.129380 FIXED; supplementary ME50B
+    e_age_ec50 <- fixed(-16.40380); label("Age effect on BIS Ce50, K/1000 per year (unitless)") # Table 1 KCe50~age = -16.4; $THETA(46) = -16.40380 FIXED
+    e_age_ke0 <- fixed(-10.64560); label("Age effect on BIS ke0, K/1000 per year (unitless)") # Table 1 Kke0~age = -10.6; $THETA(47) = -10.64560 FIXED
 
     # PK-layer inter-individual variability, Table 1 'IIV (omega2)'.
     etalvc ~ 0.0631 # Table 1 remimazolam V1ref omega2 = 0.0631 (CV 25.5%)
@@ -179,7 +179,7 @@ Eleveld_2025_remimazolam_bis <- function() {
     etarbase ~ fixed(46.00822) # Results: baseline variability equal to the residual variability; supplementary $PK BASE = THETA(43) + BISSD*ETA(15), so variance = 6.782936^2 = 46.00822
 
     # BIS additive residual error (supplementary $PK BISSD = EXP(THETA(44))).
-    addSd_BIS <- fixed(6.782936); label("BIS additive residual SD (BIS units)") # $THETA(44) 'BIS error=6.782936' = 1.914410 FIXED; exp(1.914410) = 6.782936
+    addSd_BIS <- fixed(6.782936); label("BIS additive residual SD (unitless)") # $THETA(44) 'BIS error=6.782936' = 1.914410 FIXED; exp(1.914410) = 6.782936
   })
 
   model({

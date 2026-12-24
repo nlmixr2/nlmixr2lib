@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Eleveld 2025 remimazolam and CNS 7054 PK, MOAA/S and BIS PD, and post hoc ECMO/ICU models ([doi:10.1016/j.bja.2025.02.038](https://doi.org/10.1016/j.bja.2025.02.038)) -- pooled adults, adolescents and children aged 6-93 years across 20 phase I-III studies, including hepatic and renal impairment.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

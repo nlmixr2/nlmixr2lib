@@ -8604,6 +8604,8 @@ navbar:
         href: articles/Chen_2025_remimazolam.html
       - text: "Remimazolam (Colin 2025)"
         href: articles/Colin_2025_remimazolam.html
+      - text: "Remimazolam (Eleveld 2025)"
+        href: articles/Eleveld_2025_remimazolam.html
       - text: "Remimazolam (Liang 2026)"
         href: articles/Liang_2026_remimazolam.html
       - text: "Remimazolam (Ueshima 2025)"
@@ -8614,10 +8616,16 @@ navbar:
         href: articles/Zhou_2018_remimazolam.html
       - text: "Remimazolam (Zhou 2021)"
         href: articles/Zhou_2021_remimazolam.html
+      - text: "Remimazolam bis (Eleveld 2025)"
+        href: articles/Eleveld_2025_remimazolam.html
       - text: "Remimazolam bis (Vellinga 2025)"
         href: articles/Vellinga_2025_remimazolam.html
       - text: "Remimazolam bis (Zhou 2018)"
         href: articles/Zhou_2018_remimazolam.html
+      - text: "Remimazolam ecmo icu (Eleveld 2025)"
+        href: articles/Eleveld_2025_remimazolam.html
+      - text: "Remimazolam moaas (Eleveld 2025)"
+        href: articles/Eleveld_2025_remimazolam.html
       - text: "Remimazolam moaas (Vellinga 2025)"
         href: articles/Vellinga_2025_remimazolam.html
       - text: "Remimazolam moaas (Zhou 2018)"
@@ -12333,6 +12341,7 @@ articles:
   - articles/Ekobena_2025_bictegravir
   - articles/ElKhateeb_2023_tacrolimus
   - articles/ElassaissSchaap_2017_pembrolizumab
+  - articles/Eleveld_2025_remimazolam
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke_diabetes
   - articles/Elias_2025_glimepiride_pbpk

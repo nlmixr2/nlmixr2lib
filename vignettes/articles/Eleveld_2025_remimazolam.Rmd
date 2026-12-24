@@ -1,0 +1,622 @@
+---
+title: "Remimazolam (Eleveld 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Remimazolam (Eleveld 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Eleveld_2025_remimazolam"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Eleveld_2025_remimazolam"))$description`
+* Article: <https://doi.org/10.1016/j.bja.2025.02.038> (open access, PMC12597572)
+
+Eleveld and colleagues pooled 20 remimazolam studies to build one PK-PD model
+that can drive target-controlled infusion (TCI) across a broad population. The
+remimazolam PK model is three-compartmental; CNS 7054, the inactive
+carboxylic-acid metabolite, is two-compartmental and receives all of
+remimazolam elimination clearance (corrected for molecular weight) through a
+first-order transit (depot) compartment. Arterial samples are the central
+concentration, and venous samples are a fixed mixture (Fven = 13.2%) of the
+central concentration and a first-order delayed copy of it. The MOAA/S score
+(proportional odds) and the Bispectral Index (BIS, fractional inhibition of a
+baseline) each have their own effect site, and in both CNS 7054 competes with
+remimazolam for the effect, which produces the acute tolerance seen during long
+infusions. The CNS 7054, MOAA/S and BIS models were fit sequentially on the
+individual remimazolam estimates.
+
+The library splits the paper into four model files that share one validation
+page:
+
+* `Eleveld_2025_remimazolam` -- the joint remimazolam + CNS 7054 PK model with
+  the arterial/venous observations;
+* `Eleveld_2025_remimazolam_moaas` -- the same PK with a MOAA/S effect site and
+  proportional-odds output;
+* `Eleveld_2025_remimazolam_bis` -- the same PK with a BIS effect site and
+  fractional-inhibition output;
+* `Eleveld_2025_remimazolam_ecmo_icu` -- the PK model carrying the post hoc
+  Table 2 adjustments for patients on ECMO or treated in the ICU.
+
+Each reproduces the final model of Table 1, with the full-precision final
+estimates printed in the supplementary NONMEM code. All adjustment covariates
+default to 0, which gives the unadjusted population model that the authors
+recommend for TCI.
+
+# Population
+
+The PK model was developed on 933 individuals (568 male, 365 female) aged
+6-93 years and weighing 21-171 kg (Supplementary Figure S1), from 17 of the 20
+studies listed in Supplementary Table S1: healthy volunteers, procedural
+sedation (colonoscopy, bronchoscopy), general anaesthesia including ASA III
+patients, children and adolescents, and subjects with hepatic or renal
+impairment. The ECMO study (CNS7056-010, 62 individuals) and the two ICU
+studies (ONO-2745-04, 49; REHSCU_ICU, 30) disrupted model development and
+were used only for the post hoc adjustments. The CNS 7054 model used 905
+individuals, the MOAA/S model 449 and the BIS model 613. The reference
+individual is a 70-kg, 35-year-old male without concomitant opioids and with
+normal hepatic and renal function.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Remimazolam V1, V2, V3, CL, Q2, Q3 | 4.31 L, 12.3 L, 18.6 L, 1.12, 1.45, 0.298 L/min | Table 1; supplementary `$THETA(1-6)` |
+| Venous fraction Fven, delay rate Kdelayref | 13.2%, 0.0144 1/min | Table 1; `$THETA(9-10)` |
+| Remimazolam covariates (age, sex, opioid, Child-Pugh > 8 on V3/CL) | 7.31, 16.3, 28.7, -13.9, 82.4 | Table 1; `$THETA(11-15)` |
+| CL random-effect multiplier for venous-only sampling | 1.86 | Table 1 `Kw2CL~ven`; `$PK` `IF (AVFLAG.EQ.2)` |
+| CNS 7054 Kdepot, V1, V2, CL, Q2 | 0.215 1/min, 6.85 L, 5.12 L, 0.0665, 0.141 L/min | Table 1; `$THETA(19-21, 24-25)` |
+| CNS 7054 covariates (ESRD, Kscale, opioid, Child-Pugh > 8, age) | -218, 0.518, -32.8, 188, 15.7 | Table 1; `$THETA(26-30)` |
+| Weight scaling of Kdelay and Kdepot (exponent -0.25) | -- | supplementary `$PK` (`VKE0`, `KMD`) |
+| Molecular-weight ratio 425.3/439.3 | -- | supplementary `$PK` `MRAT` |
+| ECMO and ICU adjustments | 46.1, 0.189, 2.03, 0.722, 1.59, 0.815, 0.264, 0.426 | Table 2; Results, Post hoc analysis |
+| MOAA/S DEFF, ke0, b0, d01, d12, d23, d34 | 19.9, 0.298 1/min, -16.6, 2.65, 0.942, 1.47, 2.54 | Table 1; `$THETA(31-37)` |
+| MOAA/S Ce50, Ca50, age on Ce50, opioid on d01 | 0.182, 11.9 ug/mL, -7.63, 1.67 | Table 1; `$THETA(38-40, 48)` |
+| BIS Ce50, ke0, baseline, Ca50, age on Ce50 and ke0 | 0.982 ug/mL, 0.145 1/min, 93.7, 8.41 ug/mL, -16.4, -10.6 | Table 1; `$THETA(41-43, 45-47)` |
+| IIV variances | 0.0297-0.989 | Table 1 'IIV (omega2)' column |
+| BIS baseline IIV SD = residual SD | 6.78 | Results; `$PK` `BASE = THETA(43) + BISSD*ETA(15)` |
+| Residual SDs (log scale for concentrations; additive for BIS) | 0.121, 0.377, 0.0652, 0.164; 6.78 | `$THETA(7-8, 22-23, 44)` |
+| ODEs | -- | supplementary `$DES` |
+| Venous predictions, MOAA/S logits and probabilities, BIS | -- | supplementary `$ERR`; Methods equations |
+
+```{r models}
+mod_pk <- rxode2::rxode2(readModelDb("Eleveld_2025_remimazolam"))
+mod_pk_typ <- rxode2::zeroRe(mod_pk)
+mod_moaas <- rxode2::rxode2(readModelDb("Eleveld_2025_remimazolam_moaas"))
+mod_moaas_typ <- rxode2::zeroRe(mod_moaas)
+mod_bis <- rxode2::rxode2(readModelDb("Eleveld_2025_remimazolam_bis"))
+mod_bis_typ <- rxode2::zeroRe(mod_bis)
+mod_ecmo <- rxode2::rxode2(readModelDb("Eleveld_2025_remimazolam_ecmo_icu"))
+mod_ecmo_typ <- rxode2::zeroRe(mod_ecmo)
+
+# Covariate defaults: the unadjusted population model. Every model carries
+# these; the ECMO/ICU model additionally reads ECMO_ACTIVE, ECMO_STATUS,
+# DIS_CRITILL and T_FIRSTDOSE, which also default to 0.
+base_covs <- data.frame(
+  HEPIMP_MODSEV = 0, RENALIMP_ESRD = 0, SAMPLE_VENOUS_ONLY = 0
+)
+```
+
+# Typical-value check against the published simplified equations
+
+The Results print simplified remimazolam equations for TCI (normal hepatic
+function). The model's typical values must reproduce them to the precision
+printed (six significant figures).
+
+```{r simplified}
+check_ids <- expand.grid(
+  WT = c(20, 70, 120), AGE = c(10, 35, 80), SEXF = 0:1, CONMED_OPIOID = 0:1
+) |>
+  mutate(id = row_number())
+
+ev_check <- check_ids |>
+  mutate(time = 0, amt = 0, evid = 0L, cmt = "central", dvid = 1L) |>
+  bind_cols(base_covs[rep(1, nrow(check_ids)), ])
+
+sim_check <- rxode2::rxSolve(mod_pk_typ, ev_check, returnType = "data.frame",
+  keep = c("WT", "AGE", "SEXF", "CONMED_OPIOID"))
+
+simplified <- check_ids |>
+  mutate(
+    KOCL = -0.139340 * CONMED_OPIOID,
+    KSV3 = 0.287037 * SEXF,
+    KSCL = 0.162802 * SEXF,
+    KAV3 = 0.00730817 * (AGE - 35),
+    VSIZ = WT / 70,
+    CSIZ = (WT / 70)^0.75,
+    V1 = VSIZ * 4.30730,
+    V2 = VSIZ * 12.2994,
+    V3 = VSIZ * 18.6411 * exp(KAV3 + KSV3),
+    CL = CSIZ * 1.11977 * exp(KSCL + KOCL),
+    Q2 = (VSIZ^0.75) * 1.45260,
+    Q3 = ((V3 / 18.6411)^0.75) * 0.297838
+  )
+
+rel <- function(a, b) max(abs(a / b - 1))
+rel_err <- c(
+  V1 = rel(sim_check$vc, simplified$V1),
+  V2 = rel(sim_check$vp, simplified$V2),
+  V3 = rel(sim_check$vp2, simplified$V3),
+  CL = rel(sim_check$cl, simplified$CL),
+  Q2 = rel(sim_check$q, simplified$Q2),
+  Q3 = rel(sim_check$q2, simplified$Q3)
+)
+knitr::kable(
+  data.frame(parameter = names(rel_err), max_relative_error = signif(unname(rel_err), 3)) |>
+    dplyr::rename("Parameter" = parameter, "Max relative difference" = max_relative_error)
+)
+# Same parameters on both sides: the only difference is the 6-significant-
+# figure rounding of the published constants.
+stopifnot(all(rel_err < 1e-4))
+```
+
+The MOAA/S and BIS effect-site equilibration rate constants reproduce their
+Table 1 values at the reference age.
+
+```{r ke0}
+th_moaas <- setNames(mod_moaas$iniDf$est, mod_moaas$iniDf$name)
+th_bis <- setNames(mod_bis$iniDf$est, mod_bis$iniDf$name)
+ke0_moaas <- exp(th_moaas[["lke0"]])
+ke0_bis <- exp(th_bis[["lke0"]]) # at age 35, where the age term is 0
+c(ke0_moaas = ke0_moaas, ke0_bis = ke0_bis)
+stopifnot(
+  abs(ke0_moaas - 0.298) < 5e-4,
+  abs(ke0_bis - 0.145) < 5e-4
+)
+```
+
+# Effect-site targets (Figure 2, top left)
+
+The dosing simulations target `1.75 * Ce50` of the MOAA/S model for sedation
+(MOAA/S 2-3) and `5.25 * Ce50` for anaesthesia (> 90% probability of MOAA/S
+0), with the MOAA/S Ce50 declining with age.
+
+```{r targets}
+ce50_moaas_age <- function(age) exp(th_moaas[["lec50"]] + th_moaas[["e_age_ec50"]] / 1000 * (age - 35))
+ce50_bis_age <- function(age) exp(th_bis[["lec50"]] + th_bis[["e_age_ec50"]] / 1000 * (age - 35))
+
+tgt <- tibble(age = 6:93) |>
+  mutate(
+    Sedation = 1.75 * ce50_moaas_age(age),
+    Anaesthesia = 5.25 * ce50_moaas_age(age),
+    `BIS Ce50` = ce50_bis_age(age)
+  ) |>
+  pivot_longer(-age, names_to = "target", values_to = "ce")
+
+ggplot(tgt, aes(age, ce, linetype = target == "BIS Ce50", colour = target)) +
+  geom_line() +
+  guides(linetype = "none") +
+  labs(x = "Age (yr)", y = "Effect-site target (ug/mL)", colour = NULL,
+    caption = "Replicates Figure 2 (top left) of Eleveld 2025.")
+
+# Figure 2 reads about 0.96 ug/mL (anaesthesia) and 0.32 ug/mL (sedation) at
+# the reference age.
+stopifnot(
+  abs(5.25 * ce50_moaas_age(35) - 0.956) < 0.005,
+  abs(1.75 * ce50_moaas_age(35) - 0.319) < 0.005
+)
+```
+
+# Effect-site target-controlled infusion (Figure 2)
+
+The paper simulates 60 min of effect-site TCI at a constant target, with
+opioids present and normal hepatic and renal function, using the MOAA/S
+ke0 for the TCI algorithm. The vignette reproduces this with the standard
+effect-site TCI rule on a 10-s grid: because the PK and the effect site are
+linear, the effect-site concentration is a superposition of unit responses,
+and each 10-s infusion step is set to the largest amount that keeps the
+predicted effect-site peak at or below the target.
+
+```{r tci-helpers}
+dt <- 1 / 6 # 10-s TCI steps (min)
+t_end <- 60
+horizon <- 60 # look-ahead in steps (10 min)
+n_step <- t_end / dt
+t_grid <- seq(0, t_end + horizon * dt, by = dt)
+
+subject_covs <- function(WT, AGE, SEXF) {
+  cbind(data.frame(WT = WT, AGE = AGE, SEXF = SEXF, CONMED_OPIOID = 1), base_covs)
+}
+
+# Effect-site (MOAA/S) response to 1 mg infused over one 10-s step.
+unit_response <- function(WT, AGE, SEXF) {
+  ev <- bind_rows(
+    data.frame(id = 1L, time = 0, amt = 1, rate = 1 / dt, evid = 1L, cmt = "central", dvid = NA_integer_),
+    data.frame(id = 1L, time = t_grid, amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  ) |>
+    bind_cols(subject_covs(WT, AGE, SEXF)[rep(1, length(t_grid) + 1), ])
+  s <- rxode2::rxSolve(mod_moaas_typ, ev, returnType = "data.frame")
+  s$effect
+}
+
+# Effect-site TCI: amount (mg) for each 10-s step.
+tci_amounts <- function(h, target) {
+  ce <- numeric(length(h))
+  u <- numeric(n_step)
+  h_ahead <- h[seq_len(horizon) + 1]
+  for (k in seq_len(n_step)) {
+    free <- ce[k + seq_len(horizon)]
+    u[k] <- max(0, min((target - free) / h_ahead))
+    idx <- k:length(ce)
+    ce[idx] <- ce[idx] + u[k] * h[seq_along(idx)]
+  }
+  u
+}
+```
+
+```{r tci-run}
+people <- tibble::tribble(
+  ~person, ~WT, ~AGE, ~SEXF,
+  "12 yr, 40 kg, male", 40, 12, 0,
+  "12 yr, 40 kg, female", 40, 12, 1,
+  "35 yr, 70 kg, male", 70, 35, 0,
+  "35 yr, 70 kg, female", 70, 35, 1,
+  "80 yr, 70 kg, male", 70, 80, 0,
+  "80 yr, 70 kg, female", 70, 80, 1
+)
+scenarios <- tidyr::crossing(people, goal = c("Sedation", "Anaesthesia")) |>
+  mutate(
+    id = row_number(),
+    target_ugml = ifelse(goal == "Sedation", 1.75, 5.25) * ce50_moaas_age(AGE)
+  )
+
+tci_ev <- list()
+tci_summary <- list()
+for (i in seq_len(nrow(scenarios))) {
+  sc <- scenarios[i, ]
+  h <- unit_response(sc$WT, sc$AGE, sc$SEXF)
+  u <- tci_amounts(h, sc$target_ugml * 1000)
+  first_zero <- which(u == 0)[1]
+  tci_summary[[i]] <- sc |>
+    mutate(
+      induction_mgkg = sum(u[seq_len(first_zero - 1)]) / WT,
+      t_resume = (which(u > 0 & seq_along(u) > first_zero)[1] - 1) * dt,
+      rate_55_60_mgkgh = mean(u[(55 / dt + 1):n_step]) / dt * 60 / WT
+    )
+  doses <- data.frame(id = sc$id, time = (seq_len(n_step) - 1) * dt, amt = u, rate = u / dt,
+    evid = 1L, cmt = "central", dvid = NA_integer_)[u > 0, ]
+  obs <- data.frame(id = sc$id, time = seq(0, t_end, by = 0.25), amt = NA_real_, rate = NA_real_,
+    evid = 0L, cmt = "central", dvid = 1L)
+  tci_ev[[i]] <- bind_rows(doses, obs) |>
+    bind_cols(subject_covs(sc$WT, sc$AGE, sc$SEXF)[rep(1, nrow(doses) + nrow(obs)), ])
+  tci_ev[[i]]$person <- sc$person
+  tci_ev[[i]]$goal <- sc$goal
+}
+tci_ev <- bind_rows(tci_ev) |> arrange(id, time, desc(evid))
+tci_summary <- bind_rows(tci_summary)
+
+# The MOAA/S model carries the effect site, the probability-weighted score and
+# the CNS 7054 concentration; the BIS model carries the Bispectral Index. The
+# same TCI schedule is solved through each.
+sim_tci <- rxode2::rxSolve(mod_moaas_typ, tci_ev, returnType = "data.frame",
+  keep = c("person", "goal")) |>
+  left_join(scenarios |> select(id, target_ugml), by = "id")
+sim_tci_bis <- rxode2::rxSolve(mod_bis_typ, tci_ev, returnType = "data.frame",
+  keep = c("person", "goal"))
+sim_tci$BIS <- sim_tci_bis$BIS
+```
+
+```{r tci-check}
+# The rxode2 solve of the TCI schedule must hold the effect site at the
+# target after induction (same parameters as the superposition, so only
+# numerical error separates them).
+hold <- sim_tci |>
+  filter(time >= 5) |>
+  group_by(id) |>
+  summarise(max_dev = max(abs(effect / (target_ugml * 1000) - 1)))
+stopifnot(all(hold$max_dev < 0.01))
+
+knitr::kable(
+  tci_summary |>
+    select(goal, person, target_ugml, induction_mgkg, t_resume, rate_55_60_mgkgh) |>
+    mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+    dplyr::rename(
+      "Goal" = goal, "Individual" = person, "Effect-site target (ug/mL)" = target_ugml,
+      "Induction dose (mg/kg)" = induction_mgkg, "Infusion resumes (min)" = t_resume,
+      "Infusion rate 55-60 min (mg/kg/h)" = rate_55_60_mgkgh
+    ),
+  caption = "Effect-site TCI with opioids present (compare Figure 2, top middle and top right)."
+)
+
+ind <- tci_summary |> filter(SEXF == 0)
+ind_an <- ind |> filter(goal == "Anaesthesia") |> arrange(AGE)
+ind_se <- ind |> filter(goal == "Sedation") |> arrange(AGE)
+stopifnot(
+  # The paper's central finding: weight-normalised induction dose falls with age.
+  all(diff(ind_an$induction_mgkg) < 0),
+  all(diff(ind_se$induction_mgkg) < 0),
+  # Figure 2 (top middle) spans roughly 0.2-0.35 mg/kg for anaesthesia and
+  # 0.06-0.12 mg/kg for sedation at the reference age.
+  ind_an$induction_mgkg[ind_an$AGE == 35] > 0.2, ind_an$induction_mgkg[ind_an$AGE == 35] < 0.35,
+  ind_se$induction_mgkg[ind_se$AGE == 35] > 0.06, ind_se$induction_mgkg[ind_se$AGE == 35] < 0.12
+)
+```
+
+```{r tci-60min}
+at60 <- sim_tci |>
+  filter(time == 60) |>
+  transmute(goal, person, BIS = BIS, cns7054_ugml = Cc_cns7054 / 1000)
+knitr::kable(
+  at60 |>
+    mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+    dplyr::rename("Goal" = goal, "Individual" = person, "Predicted BIS" = BIS,
+      "CNS 7054 arterial (ug/mL)" = cns7054_ugml),
+  caption = "Predictions at 60 min of effect-site TCI (compare Figure 2, bottom middle and bottom right)."
+)
+```
+
+```{r tci-plots, fig.width = 8, fig.height = 7}
+plot_df <- sim_tci |>
+  transmute(
+    time, person, goal,
+    `Probability-weighted MOAA/S` = moaas_expected,
+    `Predicted BIS` = BIS,
+    `CNS 7054 arterial (ug/mL)` = Cc_cns7054 / 1000
+  ) |>
+  pivot_longer(c(-time, -person, -goal), names_to = "quantity", values_to = "value")
+
+ggplot(plot_df, aes(time, value, colour = person, linetype = goal)) +
+  geom_line() +
+  facet_wrap(~quantity, scales = "free_y", ncol = 1) +
+  labs(x = "Time (min)", y = NULL, colour = NULL, linetype = NULL,
+    caption = "Replicates Figure 2 (bottom row) of Eleveld 2025.")
+
+rate_df <- tci_ev |>
+  filter(evid == 1L) |>
+  mutate(minute = floor(time)) |>
+  group_by(person, goal, minute, WT) |>
+  summarise(amt = sum(amt), .groups = "drop") |>
+  filter(minute >= 3) |>
+  mutate(rate_mgkgh = amt * 60 / WT)
+ggplot(rate_df, aes(minute, rate_mgkgh, colour = person, linetype = goal)) +
+  geom_step() +
+  labs(x = "Time (min)", y = "Infusion rate (mg/kg/h)", colour = NULL, linetype = NULL,
+    caption = "Replicates Figure 2 (top right) of Eleveld 2025 (1-min averages after induction).")
+```
+
+```{r tolerance}
+drift <- sim_tci |>
+  filter(time %in% c(5, 60)) |>
+  select(id, person, goal, time, moaas_expected) |>
+  pivot_wider(names_from = time, values_from = moaas_expected, names_prefix = "t") |>
+  mutate(drift = t60 - t5)
+knitr::kable(
+  drift |>
+    mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+    select(goal, person, t5, t60, drift) |>
+    dplyr::rename("Goal" = goal, "Individual" = person, "MOAA/S at 5 min" = t5,
+      "MOAA/S at 60 min" = t60, "Drift" = drift),
+  caption = "Acute tolerance: probability-weighted MOAA/S drifts up at a constant effect-site concentration."
+)
+sed_drift <- drift |> filter(goal == "Sedation", !grepl("female", person))
+stopifnot(
+  all(drift$drift > 0),
+  # Figure 2: drift is greater for younger than for older individuals.
+  sed_drift$drift[grepl("^12", sed_drift$person)] > sed_drift$drift[grepl("^80", sed_drift$person)]
+)
+```
+
+# Time to peak effect after a bolus
+
+The Discussion reports a predicted time to peak effect of about 2.5 min
+(Supplementary Figure S20).
+
+```{r tpeak}
+h35 <- unit_response(70, 35, 0)
+t_peak <- t_grid[which.max(h35)]
+t_peak
+stopifnot(t_peak > 2, t_peak < 3)
+```
+
+# Post hoc ECMO and ICU adjustments (Table 2)
+
+The ECMO / ICU model applies the Table 2 multipliers on top of the fixed PK
+model. The multipliers are checked by comparing the model's typical
+disposition parameters with and without each cohort flag.
+
+```{r ecmo}
+ecmo_covs <- function(ECMO_ACTIVE = 0, ECMO_STATUS = 0, DIS_CRITILL = 0, T_FIRSTDOSE = 0) {
+  cbind(
+    data.frame(WT = 70, AGE = 35, SEXF = 0, CONMED_OPIOID = 0),
+    base_covs,
+    data.frame(ECMO_ACTIVE = ECMO_ACTIVE, ECMO_STATUS = ECMO_STATUS,
+      DIS_CRITILL = DIS_CRITILL, T_FIRSTDOSE = T_FIRSTDOSE)
+  )
+}
+ecmo_params <- function(covs) {
+  ev <- cbind(data.frame(time = 0, amt = 0, evid = 0L, cmt = "central", dvid = 1L), covs)
+  rxode2::rxSolve(mod_ecmo_typ, ev, returnType = "data.frame")[1, ]
+}
+ref <- ecmo_params(ecmo_covs())
+# Active ECMO scales V1 by KV1~ECMO * KV~IECMO = 46.1 * 0.189 and CL by
+# KCL~IECMO = 0.815; the ICU >24 h course additionally scales CL by KCL~24h.
+ecmo_on <- ecmo_params(ecmo_covs(ECMO_ACTIVE = 1, ECMO_STATUS = 1))
+icu_long <- ecmo_params(ecmo_covs(DIS_CRITILL = 1, T_FIRSTDOSE = 48))
+ecmo_tab <- data.frame(
+  quantity = c("V1 x (active ECMO)", "CL x (ECMO patient)", "CL x (ICU > 24 h)",
+    "CNS 7054 CL x (ICU patient)"),
+  model = c(ecmo_on$vc / ref$vc, ecmo_on$cl / ref$cl, icu_long$cl / ref$cl,
+    icu_long$cl_cns7054 / ref$cl_cns7054),
+  table2 = c(46.1 * 0.189, 0.815, 0.264, 0.426)
+)
+knitr::kable(
+  ecmo_tab |>
+    mutate(across(where(is.numeric), \(x) signif(x, 4))) |>
+    dplyr::rename("Quantity" = quantity, "Model ratio" = model, "Table 2" = table2),
+  caption = "Post hoc ECMO/ICU multipliers reproduced from the model."
+)
+stopifnot(max(abs(ecmo_tab$model / ecmo_tab$table2 - 1)) < 1e-4)
+```
+
+# Arterial and venous concentrations in a virtual cohort
+
+A cohort of 100 adults per dose receives a 1-min infusion of 0.075 mg/kg
+(sedation) or 0.2 mg/kg (anaesthesia), with between-subject variability.
+Weights are drawn from 50-110 kg, ages from 18-80 years, and 39% are female,
+in line with the PK population.
+
+```{r cohort}
+set.seed(2025)
+rxode2::rxSetSeed(2025)
+n_per_arm <- 100
+cohort <- tidyr::crossing(dose_mgkg = c(0.075, 0.2), rep = seq_len(n_per_arm)) |>
+  mutate(
+    id = row_number(),
+    treatment = paste(dose_mgkg, "mg/kg"),
+    WT = runif(n(), 50, 110),
+    AGE = runif(n(), 18, 80),
+    SEXF = rbinom(n(), 1, 0.39),
+    CONMED_OPIOID = rbinom(n(), 1, 0.5)
+  )
+obs_times <- c(0, seq(0.5, 10, by = 0.5), 12, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 480, 720, 1440)
+ev_cohort <- bind_rows(
+  cohort |> mutate(time = 0, amt = dose_mgkg * WT, rate = amt / 1, evid = 1L, cmt = "central", dvid = NA_integer_),
+  tidyr::crossing(cohort, time = obs_times) |>
+    mutate(amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+) |>
+  bind_cols(base_covs[rep(1, nrow(cohort) * (length(obs_times) + 1)), ]) |>
+  arrange(id, time, desc(evid))
+
+sim_cohort <- rxode2::rxSolve(mod_pk, ev_cohort, returnType = "data.frame",
+  keep = c("treatment", "WT", "dose_mgkg"))
+```
+
+```{r cohort-plot, fig.width = 8, fig.height = 5}
+# Time zero is dropped for the log-scale plot only (concentration 0).
+vpc <- sim_cohort[sim_cohort$time > 0 & sim_cohort$time <= 240, ] |>
+  select(id, time, treatment, Cc, Cvenous, Cc_cns7054, Cvenous_cns7054) |>
+  pivot_longer(c(Cc, Cvenous, Cc_cns7054, Cvenous_cns7054), names_to = "output", values_to = "conc") |>
+  mutate(
+    analyte = ifelse(grepl("cns7054", output), "CNS 7054", "Remimazolam"),
+    site = ifelse(grepl("venous", output), "venous", "arterial")
+  ) |>
+  group_by(treatment, analyte, site, time) |>
+  summarise(q05 = quantile(conc, 0.05), q50 = median(conc), q95 = quantile(conc, 0.95), .groups = "drop")
+ggplot(vpc, aes(time, q50, colour = site, fill = site)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  facet_grid(analyte ~ treatment) +
+  labs(x = "Time (min)", y = "Concentration (ng/mL)", colour = NULL, fill = NULL,
+    caption = "Median and 90% interval of 100 simulated adults per dose.")
+```
+
+Venous concentrations of remimazolam lag the arterial ones early on and
+exceed them later, because 13.2% of the venous prediction is a slowly
+equilibrating delayed copy of the arterial concentration.
+
+# PKNCA validation
+
+The paper reports no NCA, so the check is internal: for a linear model the
+area under the arterial curve must equal dose / CL for each subject.
+
+```{r pknca}
+conc_df <- sim_cohort |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- cohort |>
+  transmute(id, time = 0, dose = dose_mgkg * WT, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+  aucinf.obs = TRUE, half.life = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+
+summary(nca)
+
+auc_check <- nca_res |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(id, treatment, aucinf = PPORRES) |>
+  left_join(sim_cohort |> filter(time == 0) |> select(id, cl), by = "id") |>
+  left_join(dose_df |> select(id, dose), by = "id") |>
+  mutate(
+    auc_theory = dose / cl * 1000, # mg / (L/min) -> ng*min/mL
+    pct_diff = 100 * (aucinf / auc_theory - 1)
+  )
+# A few subjects have no usable terminal phase (PKNCA returns NA for
+# aucinf.obs); they are counted and excluded.
+n_missing_auc <- sum(is.na(auc_check$pct_diff))
+n_missing_auc
+auc_check <- auc_check |> filter(!is.na(pct_diff))
+auc_check |>
+  group_by(treatment) |>
+  summarise(median_pct_diff = median(pct_diff), q90_abs_pct_diff = quantile(abs(pct_diff), 0.9)) |>
+  dplyr::rename("Treatment" = treatment, "Median % difference" = median_pct_diff,
+    "90th percentile |% difference|" = q90_abs_pct_diff) |>
+  knitr::kable(digits = 2)
+# Same subject parameters on both sides; the gap is trapezoidal and
+# terminal-extrapolation error only.
+stopifnot(
+  abs(median(auc_check$pct_diff)) < 5,
+  quantile(abs(auc_check$pct_diff), 0.9) < 10
+)
+```
+
+# Assumptions and deviations
+
+- **Final values from the supplementary code.** The supplementary NONMEM code
+  prints every structural, covariate and residual value at full precision
+  (as `FIXED` values for simulation); those are used, and they round to
+  Table 1. The IIV variances are from Table 1, because the code has no
+  `$OMEGA` block. The Table 2 adjustments are used as printed.
+- **IIV structure of the PD models.** The supplementary `$PK` shares
+  `ETA(13)` and `ETA(14)` between the MOAA/S and BIS models and puts
+  `ETA(12)` on DEFF and `ETA(14)` on the MOAA/S Ca50, while Table 1 and the
+  Results report IIV only on the MOAA/S Ce50 and on the BIS Ce50 and ke0. The
+  two PD models were fit separately, so the reported Table 1 structure is
+  used, with independent random effects for each PD model and no IIV on DEFF
+  or the Ca50 values.
+- **BIS baseline variability.** The Results state that baseline variability
+  equal to the residual variability was added, and the code writes
+  `BASE = THETA(43) + BISSD*ETA(15)`. This is encoded as an additive random
+  effect with variance fixed at 6.782936^2 = 46.0; re-estimating the model
+  would not keep the two equal.
+- **Hill coefficient 1.** The Methods equations show an exponent gamma, but
+  the code has none and the Results state that estimating it did not
+  improve the fit, so both PD models use gamma = 1.
+- **Venous-only CL variability.** The code multiplies the CL random effect
+  (not its variance) by 1.86 for venous-only individuals, which is
+  implemented as written through `SAMPLE_VENOUS_ONLY`; it is a subject-level
+  estimation device and defaults to 0 for simulation.
+- **Weight scaling of the delay rate constants.** The printed equations do
+  not show it, but the code scales the venous-delay rate constant by
+  (WT/70)^-0.25 and the CNS 7054 depot rate constant by
+  ((WT/70)^Kscale)^-0.25; the code is followed.
+- **Post hoc adjustments.** The paper lists V1, V2, V3 and CL as the
+  remimazolam parameters requiring adjustment, so Q2 and Q3 keep their
+  compartmental-allometry values from the unadjusted V2 and V3. The
+  time-fixed ECMO-patient factor is carried by `ECMO_STATUS` (the whole
+  course) and the during-support factor by the time-varying `ECMO_ACTIVE`;
+  the ICU factors by `DIS_CRITILL`, with the more-than-24-h CL factor switched
+  on by `T_FIRSTDOSE > 24` h. The paper does not define the clock for
+  "treatment in ICU longer than 24 hours"; time since the first remimazolam
+  dose of the ICU course is used.
+- **Hepatic covariate.** The paper dichotomises at a Child-Pugh score > 8
+  (scores 9-15). This is carried by `HEPIMP_MODSEV`, whose per-model notes
+  record the threshold; it includes the top score of Child-Pugh class B.
+- **BIS processing delay.** BIS observations were analysed with an assumed
+  15-s signal-processing delay; the model predicts BIS without that delay.
+- **MOAA/S residual.** The ordered-categorical likelihood has no residual
+  error; the observed output `prob_moaas_le1` carries a placeholder additive
+  residual (SD 0.05), as in the other remimazolam MOAA/S model in the
+  library. It is not from the paper.
+- **TCI algorithm.** The paper does not describe its TCI implementation; the
+  vignette uses a standard effect-site algorithm on a 10-s grid. Induction
+  dose is the amount given before the first pause of the infusion.
+- **Non-negativity guards.** The code floors effect-site and CNS 7054
+  concentrations at zero before the PD equations; the ODE solutions are
+  non-negative, so the guards are omitted.
+```
