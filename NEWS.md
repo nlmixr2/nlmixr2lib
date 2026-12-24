@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Osmanovic Omerdic 2025 clopidogrel ([doi:10.3390/bioengineering12040357](https://doi.org/10.3390/bioengineering12040357)) -- intravenous disposition layer of a GastroPlus PBBM in a 70 kg healthy adult.
+- Add Wolthuis 2025 eliglustat ([doi:10.1007/s00467-025-06688-3](https://doi.org/10.1007/s00467-025-06688-3)) -- children aged 0-18 years (virtual, extrapolated from adults) for STEC-HUS treatment and prophylaxis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
