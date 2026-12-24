@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kalra 2025 murine interferon-alpha primary mouse hepatocyte JAK/STAT signalling QSP model ([doi:10.1371/journal.pcbi.1013509](https://doi.org/10.1371/journal.pcbi.1013509)) -- in vitro Mx2Luc transgenic primary mouse hepatocytes (22 ODE states, 23 reactions R1-R23, ensemble Model 1).
+- Add Shrivastava 2025 sulbactam-durlobactam with nine beta-lactams (amoxicillin, cefdinir, ceftriaxone, cefalexin, cefuroxime, imipenem, meropenem, faropenem, tebipenem) ([doi:10.1128/spectrum.01492-25](https://doi.org/10.1128/spectrum.01492-25)) -- in vitro static concentration-response against Mycobacterium abscessus ATCC 19977.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
