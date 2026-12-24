@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Mirochnick 2001 dapsone ([doi:10.1067/mcp.2001.115891](https://doi.org/10.1067/mcp.2001.115891)) -- children aged 2 months to 12 years with HIV infection receiving Pneumocystis carinii pneumonia prophylaxis.
+- Add Mueller-Schoell 2020 tamoxifen + endoxifen ([doi:10.1002/cpt.1960](https://doi.org/10.1002/cpt.1960)) -- adult women with breast cancer at steady state.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
