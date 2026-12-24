@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Shen 2026 hydroxychloroquine ([doi:10.3389/fphar.2026.1984722](https://doi.org/10.3389/fphar.2026.1984722)) -- Chinese adults with systemic lupus erythematosus on maintenance therapy (whole-blood TDM).
+- Add Cojutti 2026 cefiderocol continuous infusion ([doi:10.1093/jac/dkag379](https://doi.org/10.1093/jac/dkag379)) -- critically ill adults with Gram-negative infections.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

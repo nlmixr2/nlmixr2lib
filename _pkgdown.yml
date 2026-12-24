@@ -2358,6 +2358,8 @@ navbar:
         href: articles/Pais_2026_cefepime_rat.html
       - text: "Cefepime wholeblood (Amajor 2026)"
         href: articles/Amajor_2026_cefepime.html
+      - text: "Cefiderocol (Cojutti 2026)"
+        href: articles/Cojutti_2026_cefiderocol.html
       - text: "Cefiderocol (Fouad 2024)"
         href: articles/Fouad_2024_cefiderocol.html
       - text: "Cefiderocol (Kawaguchi 2021)"
@@ -15008,6 +15010,7 @@ articles:
   - articles/Cojutti_2023_ceftobiprole
   - articles/Cojutti_2024_dalbavancin
   - articles/Cojutti_2025_ceftolozane
+  - articles/Cojutti_2026_cefiderocol
   - articles/Cojutti_2026_fosfomycin
   - articles/Coles_2023_levetiracetam_rat
   - articles/Colin_2014_moxifloxacin
