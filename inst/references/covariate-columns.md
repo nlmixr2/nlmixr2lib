@@ -4015,6 +4015,19 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `Mulyukov_2018_ranibizumab.R` (baseline SCORE_BCVA used as the center for the initial-condition draw `g0 = SCORE_BCVA + eta_g0`), `Luu_2022_antiVegf_mbma.R` (arm-average baseline: initial condition of the SCORE_BCVA state, power covariate on the kout half-life and logit-scale covariate on Emax_ss, both centred at 56.4 letters), `Mulyukov_2026_brolucizumab.R` (logit-scale baseline of the BCVA output, linear covariate `(SCORE_BCVA - 60) / 60` on Vmax and exponential covariate on the individual BCVA residual SD).
 - **Notes:** Ophthalmology-specific. Baseline-only in Mulyukov 2018 (carried once per subject and used only as the starting SCORE_BCVA for the indirect-response model) and in Luu 2022 (one value per trial arm). Canonical name drops the `B` prefix to match the `SCORE_EASI` / `AGE` / `WT` / `ALB` pattern (baseline-vs-time-varying status recorded in `covariateData[[SCORE_BCVA]]$notes`). Promoted to `general` scope when `Luu_2022_antiVegf_mbma.R`, the second ophthalmology model, adopted the name. Distinct from `BCVA_LOGMAR_BETTER_EYE` / `BCVA_LOGMAR_WORSE_EYE`, which carry visual acuity per eye on the logMAR scale (higher = worse).
 
+### CENTRAL_SUBFIELD_THICKNESS_BL (**canonical for per-subject baseline central subfield retinal thickness**)
+- **Description:** Subject's central subfield thickness (CSFT, also called central subfield foveal thickness or central retinal thickness) of the study eye at baseline, measured by optical coherence tomography as the mean retinal thickness over the central 1-mm-diameter subfield of the ETDRS grid, carried into a model as a time-fixed per-subject covariate. Higher values mean more retinal fluid; normal values are roughly 200-300 um. Used in ophthalmology PK/PD models of anti-VEGF treatment whose output is the CSFT itself. Units: um.
+- **Units:** um
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as a shifted, scaled power term in the founding example, `(max(CENTRAL_SUBFIELD_THICKNESS_BL - 240, 1) / 200)^0.92` on the baseline disease-related thickness.
+- **Source aliases:**
+  - `BLFT` -- Mulyukov 2026 supplement page 3 ('BLFT is baseline CSFT in um').
+  - `CSFT` -- the usual clinical abbreviation; translate a baseline CSFT column to this name.
+- **Example models:** `Mulyukov_2026_brolucizumab.R` (founding example; power covariate on the baseline disease-related thickness Rfluid).
+- **Notes:** Member of the `_BL` per-subject-baseline instrument-readout family (`KSQ_LUNG_BL`, `CRT_BL`, `IPSS_BL`): an observed pre-treatment readout of the quantity the model predicts, with no paired time-varying covariate column, hence `_BL` and not `_BASE`. The token is spelled out under the rule for new covariate columns; `SCORE_BCVA` predates that rule and is not renamed. The matching model output is the CSFT itself (`csft` in the founding model). Distinct from `CRT_BL`, which is a choice reaction time and not a central retinal thickness despite the shared clinical abbreviation CRT.
+
+
 
 ### BCVA_LOGMAR_BETTER_EYE (**canonical for baseline best-corrected visual acuity of the better-seeing eye in logMAR**)
 - **Description:** Best-corrected visual acuity of the better-seeing eye at baseline, as the logarithm of the minimum angle of resolution (logMAR): 0 = 20/20, 0.3 = 20/40, 0.4 = 20/50, 1.0 = 20/200; higher values = WORSE vision; negative values = better than 20/20. Time-fixed per subject.
