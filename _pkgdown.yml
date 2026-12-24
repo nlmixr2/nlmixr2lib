@@ -2438,6 +2438,8 @@ navbar:
         href: articles/Luu_2001_d4_siloxane.html
       - text: "D4 rat (Luu 2001)"
         href: articles/Luu_2001_d4_siloxane.html
+      - text: "DPDFT rat (Li 2012)"
+        href: articles/Li_2012_DPDFT.html
       - text: "DRL17822 (Goulooze 2020)"
         href: articles/Goulooze_2020_DRL17822.html
       - text: "DZIF10c (Kurup 2024)"
@@ -13285,6 +13287,7 @@ articles:
   - articles/Levitt_2005_propofol_pbpk
   - articles/Li_2006_meropenem
   - articles/Li_2010_taranabant
+  - articles/Li_2012_DPDFT
   - articles/Li_2012_clozapine
   - articles/Li_2012_dexamethasone_rat
   - articles/Li_2014_oseltamivir_amantadine_influenza
