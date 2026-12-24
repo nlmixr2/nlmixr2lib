@@ -43,6 +43,13 @@ test_that("modeldb is correctly generated", {
 # A minimal package tree that buildModelDb() can build: it finds the root by
 # its DESCRIPTION and hashes R/modeldb.R into the cache signature.
 .fixturePackage <- function(root, files = .buildFixtureFiles()) {
+  # Pin the cache inside the fixture tree: by default it lands in the shared
+  # per-user cache directory, which would make these tests write to the
+  # developer's real cache and read each other's entries.
+  withr::local_envvar(
+    NLMIXR2LIB_MODELDB_CACHE_DIR = file.path(root, "data-raw"),
+    .local_envir = parent.frame()
+  )
   writeLines("Package: fixture", file.path(root, "DESCRIPTION"))
   dir.create(file.path(root, "R"))
   writeLines("# fixture", file.path(root, "R", "modeldb.R"))
@@ -147,9 +154,13 @@ test_that("a build that stops on errors caches the models that loaded cleanly", 
   )
 })
 
-test_that("editing a register makes the next build re-check every model", {
+test_that("editing a register re-checks every model only when a recheck is asked for", {
   # A cached model is not re-checked, so its cached convention verdict is only
-  # as current as the registers it was checked against.
+  # as current as the registers it was checked against. Since the registers left
+  # the global signature (so one cache can be shared between worktrees), a
+  # register edit no longer re-checks the models it did not change: an
+  # extraction checks what it added, and the consolidation merge sets
+  # NLMIXR2LIB_MODELDB_RECHECK_ALL to re-check the rest.
   skip_on_cran()
   pkg <- withr::local_tempdir("modeldb-pkg")
   .fixturePackage(pkg, files = .buildFixtureFiles()[c("PK_1cmt.R", "PK_2cmt.R")])
@@ -168,14 +179,14 @@ test_that("editing a register makes the next build re-check every model", {
   suppressMessages(nlmixr2lib:::buildModelDb(workers = 1L))
   expect_identical(.modeldbSpy$files, c("PK_1cmt.R", "PK_2cmt.R"))
 
+  # A register edit alone: the models it did not change keep their verdict.
   cat("- **Scope:** general\n", file = register, append = TRUE)
-  suppressMessages(
-    expect_message(
-      nlmixr2lib:::buildModelDb(workers = 1L),
-      "modeldb cache invalidated (global signature changed)",
-      fixed = TRUE
-    )
-  )
+  suppressMessages(nlmixr2lib:::buildModelDb(workers = 1L))
+  expect_identical(.modeldbSpy$files, c("PK_1cmt.R", "PK_2cmt.R"))
+
+  # Asking for the full re-check does re-check them, against the edited register.
+  withr::local_envvar(NLMIXR2LIB_MODELDB_RECHECK_ALL = "1")
+  suppressMessages(nlmixr2lib:::buildModelDb(workers = 1L))
   expect_identical(.modeldbSpy$files, rep(c("PK_1cmt.R", "PK_2cmt.R"), 2L))
 })
 

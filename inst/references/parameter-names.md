@@ -1562,29 +1562,41 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Skip_2014_cadmium.R` (founding example; 0.321 1/day), `Skip_2014_nickel.R` (0.3311 1/day).
 - **Notes:** Ratified 2026-11-25 with `lkassim`; see `lkassim_depur` for the `_depur` versus `_late` distinction.
 
-### lk_peripheral1_peripheral2, lk_peripheral2_peripheral1 (**canonical log-transformed catenary transfer rate constants between peripheral1 and peripheral2**)
+### lsurge_amp (**canonical log-transformed surge-function amplitude**)
 - **Type:** log-transformed-pk
-- **Role:** First-order transfer rate constants (1 / time) connecting `peripheral1` to `peripheral2` (`lk_peripheral1_peripheral2`) and returning from `peripheral2` to `peripheral1` (`lk_peripheral2_peripheral1`) in a serial (catenary) three-compartment model where `peripheral2` exchanges only with `peripheral1` and not with `central`.
+- **Role:** Log-scale peak fractional amplitude of a surge (Lorentzian-type pulse) modulator `M(t) = surge_amp / ((|t - t_peak| / surge_width)^surge_shape + 1)`, applied multiplicatively to a rate or parameter as `P(t) = P0 * (1 + M(t))` (unitless). Use the log form only when the source estimates a strictly positive (stimulatory) amplitude; a signed or inhibitory amplitude is carried on the bare scale as `surge_amp`.
 - **Source aliases:**
-  - `k23`, `k32` -- Hahn 2024 Figure 1 and Supplementary Material Sections 3, 7, 9, 10, 13, 14, 15, and 18 (`tvk23`, `tvk32`).
-- **Example models:** `Hahn_2024_crystalloid_1000_2000mL.R` (founding example; `k_peripheral1_peripheral2 = 0.01705 1/min`, `k_peripheral2_peripheral1 = 0.007256 1/min`), `Hahn_2024_crystalloid_2000_2700mL.R`, `Hahn_2024_crystalloid_fast.R`, `Hahn_2024_crystalloid_anaesthesia.R`, `Hahn_2024_crystalloid_haemorrhage.R`, `Hahn_2024_crystalloid_inflammation.R`.
-- **Notes:** Ratified 2026-12-19 (PMC11387178). Follows the registered `k_<from>_<to>` directional-transfer family using full canonical compartment names (`peripheral1`, `peripheral2`). Distinct from `lk13` / `lk31` (mamillary `central <-> peripheral2`) and from `lk23` / `lk32` (whose numeric indices collide with legacy non-catenary compartment numbering). Bare counterparts: `k_peripheral1_peripheral2` and `k_peripheral2_peripheral1`.
+  - `theta_SA` -- Tarning 2014b Table 2 (relapse surge in the hazard).
+  - `MA` -- Jauslin 2011 Table I (modulation amplitude; carried bare there because it is negative).
+- **Example models:** `Tarning_2014b_piperaquine.R` (`lsurge_amp = log(1.23)`, recurring relapse surges in a time-to-event hazard).
+- **Notes:** Surge function of Nagaraja 2003 / Lonnebo 2007 as reused by Tarning 2014b, Jauslin 2011 and Lv 2025. The family is `lsurge_amp` / `surge_amp`, `lsurge_width` / `surge_width` and `surge_shape`; the time of the surge peak reuses the registered acrophase `ltacro` / `tacro` (or a fixed literal period, as in Tarning 2014b). Each model states which form its exponent acts on: Jauslin 2011 and Tarning 2014b raise the ratio `(t - t_peak) / width` to `surge_shape`, so the even exponent 4 gives a symmetric pulse.
 
-### ldmonolayer (**canonical log-transformed drug diffusivity within a cell monolayer**)
+### lsurge_width (**canonical log-transformed surge-function width**)
 - **Type:** log-transformed-pk
-- **Role:** Log of the diffusion coefficient (area / time) of the drug inside a cell monolayer whose thickness is resolved by a method-of-lines `monolayer_slab<n>` chain. Sets the inter-node exchange rate `dmonolayer / dx^2` of Fick's second law and, with the insert area `sainsert`, the diffusive conductance `dmonolayer * sainsert / dx`. The bare counterpart inside `model()` is `dmonolayer`.
+- **Role:** Log-scale width of a surge modulator (time): the distance from the peak at which the modulation falls to half its peak amplitude when the exponent acts on the plain ratio `(t - t_peak) / surge_width`. See `lsurge_amp` for the function.
 - **Source aliases:**
-  - `D` -- Tarnoki-Zach 2023 Table 3 and Equation 20 (um^2/min).
-- **Example models:** `TarnokiZach_2023_tb501_invitro.R` (founding example; 1.8 um^2/min, fitted).
-- **Notes:** The barrier-tissue sibling of the device-membrane `dfilter`: the `d<site>` / `th<site>` / `sa<site>` / `perm<site>` shapes are shared, with `<site>` the slab-chain stem (`monolayer`) for the cell layer and the device token (`filter`, `insert`) for an artificial membrane.
+  - `MW` -- Jauslin 2011 Table I (modulation width, 2.3 h).
+  - `theta_SW` / `lsurge_sw` -- Tarning 2014b Table 2 and `Tarning_2014b_piperaquine.R` (half-width of each relapse surge).
+  - `WID` -- Lv 2025.
+- **Example models:** `Jauslin_2011_glucose_insulin.R` (founding example; `lsurge_width = log(2.3)` h, nighttime dip in baseline insulin secretion).
+- **Notes:** Spelled out in preference to `sw` / `wid`. `Tarning_2014b_piperaquine.R` still carries the older `lsurge_sw`; renaming it is separate maintenance.
 
-### lmetflux (**canonical log-transformed zero-order metabolic loss per unit barrier area**)
+### lclgi (**canonical log-transformed insulin-dependent glucose clearance**)
 - **Type:** log-transformed-pk
-- **Role:** Log of a zero-order rate of drug metabolism by a cell layer expressed per unit barrier area (amount / time / area), i.e. a loss flux independent of drug concentration. Multiplied by the barrier area it gives a constant amount-per-time loss from the compartment the paper debits (the apical medium in Tarnoki-Zach 2023). The bare counterpart inside `model()` is `metflux`.
+- **Role:** Log-scale insulin-dependent glucose clearance of the integrated glucose-insulin (IGI) model family: glucose elimination `(clg + clgi * effect_insulin) * glucose / vg`, so `clgi` has units of clearance per unit insulin concentration, e.g. (L/h)/(pmol/L) or (L/min)/(mU/L).
 - **Source aliases:**
-  - `M` -- Tarnoki-Zach 2023 Table 3 and Equations 22-23 (nmol/h/cm^2); `w` (apical loss, uM/min) in the deposited `cell-sim-4` notebook.
-- **Example models:** `TarnokiZach_2023_tb501_invitro.R` (founding example; as-run 0.2442 nmol/h/cm^2, debited from the apical medium).
-- **Notes:** A zero-order loss does not stop when the debited compartment empties; a model using it should be simulated only while that compartment stays well above zero, or state why it does. Distinct from first-order or saturable metabolism (`cl*`, `vmax` / `km`), which are concentration-dependent.
+  - `CLGI` / `CL_GI` -- Silber 2007, Jauslin 2007, Jauslin 2011, Hong 2013.
+  - `lclgi_mtt`, `lclgi_hgc` -- `Hong_2013_glucose_insulin_MTT.R` / `Hong_2013_glucose_insulin_HGC.R` (per-provocation variants).
+- **Example models:** `Jauslin_2011_glucose_insulin.R` (founding example; `lclgi = log(0.0743)` (L/h)/(pmol/L)).
+- **Notes:** The partner insulin-independent clearance is `lclg` and the driving state is `effect_insulin` (compartment register). Per-provocation variants take a suffix (`lclgi_iv`, `lclgi_po`).
+
+### lsincr (**canonical log-transformed linear incretin slope**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale slope of a linear incretin effect on insulin secretion, `isec = isec0 * ... * (1 + sincr * absorbed_glucose_driver)`, where the driver is the oral glucose in the absorption pathway (in Jauslin 2011 the transit-compartment carbohydrate amount in g, so `sincr` is in 1/g).
+- **Source aliases:**
+  - `S_incr` / `Sincr` -- Jauslin 2011 Table I.
+- **Example models:** `Jauslin_2011_glucose_insulin.R` (founding example; `lsincr = log(0.0994)` 1/g).
+- **Notes:** The linear replacement of the Jauslin 2007 incretin Emax function (`lemax` / `labsg50`), used when the estimates lie in the linear range of that curve. State the driver and its units in the label, because the slope's units follow them.
 
 ## Bare structural PK parameters
 
@@ -2687,20 +2699,23 @@ The form is valid only over the time span the source studied.
 - **Example models:** `OHanlon_2024_milrinone.R` (`vc_pna_kdes = exp(lvc_pna_kdes) = 0.715 1/day`).
 - **Notes:** Bare counterpart of `lvc_pna_kdes`; see that entry for the functional form.
 
-### k_peripheral1_peripheral2, k_peripheral2_peripheral1 (**canonical bare catenary transfer rate constants between peripheral1 and peripheral2**)
+### surge_width (**canonical bare surge-function width**)
 - **Type:** bare-pk
-- **Role:** Bare counterparts of `lk_peripheral1_peripheral2` / `lk_peripheral2_peripheral1`: first-order catenary transfer rate constants (1 / time) from `peripheral1` to `peripheral2` and from `peripheral2` to `peripheral1`.
-- **Source aliases:**
-  - `k23`, `k32` -- Hahn 2024 Figure 1 and Supplementary Material.
-- **Example models:** `Hahn_2024_crystalloid_1000_2000mL.R` (founding example), `Hahn_2024_crystalloid_2000_2700mL.R`, `Hahn_2024_crystalloid_fast.R`, `Hahn_2024_crystalloid_anaesthesia.R`, `Hahn_2024_crystalloid_haemorrhage.R`, `Hahn_2024_crystalloid_inflammation.R`.
-- **Notes:** Ratified 2026-12-19 (PMC11387178). See `lk_peripheral1_peripheral2, lk_peripheral2_peripheral1`.
+- **Role:** Bare counterpart of `lsurge_width` (time).
+- **Source aliases:** see `lsurge_width`.
+- **Example models:** `Jauslin_2011_glucose_insulin.R` (`surge_width = exp(lsurge_width)` = 2.3 h).
 
-### dmonolayer, metflux (**canonical bare cell-monolayer diffusivity and zero-order metabolic loss per unit area**)
+### clgi (**canonical bare insulin-dependent glucose clearance**)
 - **Type:** bare-pk
-- **Role:** Bare counterparts of `ldmonolayer` (diffusivity within a cell monolayer, area / time) and `lmetflux` (zero-order metabolic loss per unit barrier area, amount / time / area), used inside `model()` as `dmonolayer <- exp(ldmonolayer)` and `metflux <- exp(lmetflux)`.
-- **Source aliases:**
-  - `D`, `M` -- Tarnoki-Zach 2023 Table 3.
-- **Example models:** `TarnokiZach_2023_tb501_invitro.R` (founding example).
+- **Role:** Bare counterpart of `lclgi`.
+- **Source aliases:** see `lclgi`.
+- **Example models:** `Jauslin_2011_glucose_insulin.R`.
+
+### sincr (**canonical bare linear incretin slope**)
+- **Type:** bare-pk
+- **Role:** Bare counterpart of `lsincr`.
+- **Source aliases:** see `lsincr`.
+- **Example models:** `Jauslin_2011_glucose_insulin.R`.
 
 ## Paper-named mechanistic parameters
 
@@ -3197,7 +3212,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
   - `keo`, `Keo` -- equivalent paper notation; both spellings (`keo` and `ke0`) appear in the literature.
   - `Kcb` -- Ojara 2024 notation for the plasma-to-breast-milk equilibration rate constant.
   - `kdep` -- Goulooze 2021 notation for the rate constant of a 'dependence compartment' (`dC_dep/dt = kdep * (C_plasma - C_dep)`), the concentration a patient has become dependent on; `Goulooze_2021_iatrogenicWithdrawal.R` writes it `lke0_<drug>` with `effect_<drug>` states.
-- **Example models:** `Kleijn_2011_sugammadex_rocuronium.R` (`lke0 = log(0.134) = -2.01`, giving `ke0 = 0.134 1/min` for the rocuronium effect-compartment equilibration; allometric scaling `(BW/70)^-0.25`), `Savic_2010_warfarin.R` (founding registry example -- 1-compartment PK with effect-compartment-driven proportional-odds PD), `Schindler_2016_sunitinib.R` (effect-compartment equilibration with daily AUC at ln(2)/50 1/h), `Ojara_2024_lamivudine.R` (`lke0 = log(0.245)` for plasma-to-breast-milk equilibration; the effect compartment is the physiologic `milk` matrix rather than a latent effect site), `Sun_2025_paclitaxel.R` (`lke0 = log(0.00022)`; see the degenerate-form note below).
+- **Example models:** `Kleijn_2011_sugammadex_rocuronium.R` (`lke0 = log(0.134) = -2.01`, giving `ke0 = 0.134 1/min` for the rocuronium effect-compartment equilibration; allometric scaling `(BW/70)^-0.25`), `Savic_2010_warfarin.R` (founding registry example -- 1-compartment PK with effect-compartment-driven proportional-odds PD), `Schindler_2016_sunitinib.R` (effect-compartment equilibration with daily AUC at ln(2)/50 1/h), `Ojara_2024_lamivudine.R` (`lke0 = log(0.245)` for plasma-to-breast-milk equilibration; the effect compartment is the physiologic `milk` matrix rather than a latent effect site), `Sun_2025_paclitaxel.R` (`lke0 = log(0.00022)`; see the degenerate-form note below), `Jauslin_2011_glucose_insulin.R` (`lke0_glucose` = log(0.738) 1/h and `lke0_insulin` = log(0.4638) 1/h, one per effect compartment, qualified by the compartment they feed: `effect_glucose`, `effect_insulin`).
 - **Notes:** Distinct from `lke_kpd` (which is K-PD elimination rate and was deprecated in favour of the canonical `lkel`). `lke0` is specifically the effect-compartment equilibration parameter for hysteresis PK-PD modelling. **Degenerate pure-integrator form.** A minority of papers print the effect-compartment equation without its loss term, i.e. `d Ce / dt = <driving concentration> * ke0` rather than `ke0 * (Cc - Ce)`, which makes the effect compartment accumulate monotonically and never equilibrate. The name is retained because those papers themselves report the parameter as `ke0` and it plays the same role -- the constant linking plasma to the effect site -- but the parameter is then an input *gain* rather than a first-order rate constant, and its units follow the paper's own equation instead of being 1 / time. `Sun_2025_paclitaxel.R` is the registered instance: `d ce / dt = cact * ke0` with `cact` in ng/mL and `ke0` printed in mL/ng (Sun 2025 Equation 3, Table 2), a combination that is not dimensionally self-consistent as published; the value is applied verbatim and the resulting effect-compartment magnitude is verified against the paper's own reported value in that model's vignette. When encountering this form, keep `ke0`, record the printed units in the `label`, and document the divergence in the model file and the vignette Errata rather than inventing a new canonical.
 
 ### lcprel, cprel (**canonical effect-site weight in a plasma-plus-effect-site effective concentration**)
@@ -6035,166 +6050,22 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Mistry_2018_vemurafenib_tumor.R`, `Mistry_2018_dabrafenib_tumor.R`, `Mistry_2018_trametinib_tumor.R` (`tregrow = fixed(63)` day for all three drugs, chosen by log-likelihood from the grid 63 / 116 / 179 days rather than estimated).
 - **Notes:** A population-level switch time, not an individual time to progression. Compare `ltclchange`, the breakpoint of a piecewise-constant clearance.
 
-### width_proliferating (**canonical annulus width of the initially proliferating wound rim**)
+### surge_amp (**canonical bare surge-function amplitude**)
 - **Type:** paper-named-param
-- **Role:** Width (cm) of the annulus of proliferating cells at the edge of a circular wound that seeds healing; it sets the rim area `area_proliferating = 2 * width_proliferating * sqrt(pi * rbase) + pi * width_proliferating^2` for a wound of initial area `rbase`. Log form `lwidth_proliferating`.
+- **Role:** Bare counterpart of `lsurge_amp`: peak fractional amplitude of a surge modulator (unitless). Carried on this scale when the source estimates a signed amplitude: a negative value inhibits (a dip), a positive value stimulates.
 - **Source aliases:**
-  - `DeltaP` -- Almquist 2020 notation (Table 2 'Initial proliferating region width').
-- **Example models:** `Almquist_2020_azd8601_wound_mouse.R` (founding example; 0.086 cm).
-- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7376292), spelled out per the standing preference. A geometric length, not a fraction: the rim area it implies was 30-33% of the initial wound in the founding example.
+  - `MA` -- Jauslin 2011 Table I (modulation amplitude, -24%).
+- **Example models:** `Jauslin_2011_glucose_insulin.R` (founding example; `surge_amp = -0.24`, inhibitory nighttime modulation of baseline insulin secretion), `Tarning_2014b_piperaquine.R` (derived `surge_amp = exp(lsurge_amp)`).
+- **Notes:** See `lsurge_amp` for the surge function and the family.
 
-### width_recoil (**canonical annulus width of the wound recoil rim**)
+### surge_shape (**canonical surge-function shape exponent**)
 - **Type:** paper-named-param
-- **Role:** Width (cm) of the annulus by which a fresh circular wound expands through skin recoil; the recoil area is `area_recoil = 2 * width_recoil * sqrt(pi * rbase) + pi * width_recoil^2`. Log form `lwidth_recoil`.
+- **Role:** Exponent of a surge modulator (unitless), `M(t) = surge_amp / ((|t - t_peak| / surge_width)^surge_shape + 1)`. An even value returns the modulated quantity to its unmodulated value on both sides of the peak; larger values give a flatter top and steeper flanks. Usually fixed.
 - **Source aliases:**
-  - `DeltaR` -- Almquist 2020 notation (Table 2 'Wound recoil region width').
-- **Example models:** `Almquist_2020_azd8601_wound_mouse.R` (founding example; 0.032 cm, about a 13% recoil-induced increase in wound area).
-- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7376292). Paired with `krecoil`, the rate at which this recoil develops.
-
-### krecoil (**canonical wound recoil rate constant**)
-- **Type:** paper-named-param
-- **Role:** First-order rate constant (1/time) at which the recoil area of a fresh wound develops, `area_recoil * (1 - exp(-krecoil * t))`. Log form `lkrecoil`.
-- **Source aliases:**
-  - `kR` -- Almquist 2020 notation (fixed to 24 day-1 because the hour-scale transient could not be estimated from the imaging schedule).
-- **Example models:** `Almquist_2020_azd8601_wound_mouse.R` (founding example; `lkrecoil = fixed(log(24))` 1/day).
-- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7376292). Distinct from the healing rate `p` and from any elimination rate constant.
-
-### lpulse_width_growth_hormone, lamp_growth_hormone (**canonical log-transformed width and amplitude of a Gaussian hormone secretion pulse**)
-- **Type:** log-transformed-pk
-- **Role:** Shape of the Gaussian secretion pulses of a pulsatile endocrine model, `secretion <- sum_k amp_k * exp(-0.5 * ((t - T_k) / pulse_width)^2)`: `lpulse_width_<hormone>` is the log of the pulse standard deviation (time) and `lamp_<hormone>` the log of the peak secretion rate of one pulse (state units per time). Pulse-to-pulse amplitude variability is carried by one eta per pulse slot, `etalamp_<hormone>_t<k>`, matching the pulse-time covariate `<HORMONE>_PULSE_T<k>`.
-- **Source aliases:**
-  - `SW` / 'Secretion width', `AMP` / 'Amplitude' -- van Esdonk 2020 Online Resource 6 GH code and Table 1 (0.184 h and 1.69).
-- **Example models:** `vanEsdonk_2020_bim23b065_gh.R` (founding example; growth hormone, with between-occasion variability on the width).
-- **Notes:** Ratified by the maintainers with the van Esdonk 2020 extraction, with the spelled-out `pulse_width` token preferred to the source's `SW`. Distinct from the absolute circadian amplitude `lamp` of a cosine rhythm (`GonzalezSales_2015_testosterone.R`), which has no hormone suffix and no pulse index.
-
-### slope_tol_prl (**canonical slope of a cumulative-exposure inhibition of prolactin synthesis**)
-- **Type:** paper-named-param
-- **Role:** Slope of the saturating cumulative-exposure function that inhibits the zero-order PRL synthesis into the lactotroph pool, `I = slope_tol_prl * AUC / (1 + slope_tol_prl * AUC)` with `AUC` the cumulative plasma drug exposure (`auc_central`); the synthesis becomes `ksyn_prl * (1 - I)`. Units are the reciprocal of the exposure units.
-- **Source aliases:**
-  - `Theta_Slope` -- van Esdonk 2020 Eq. 2 and Table 2 (2.73, exposure in mg*h/L); `SF` -- Online Resource 6 PRL code.
-- **Example models:** `vanEsdonk_2020_bim23b065_prl.R` (founding example; multiple-ascending-dose part only).
-- **Notes:** Ratified by the maintainers with the van Esdonk 2020 extraction. Carried on the linear scale as estimated. Distinct from a time-based tolerance (`emax_exp_famp` / `lemax_exp_kdes`), which waits on time rather than on exposure.
-
-### gauss_center (**canonical peak location of a Gaussian exposure-response curve**)
-- **Type:** paper-named-param
-- **Role:** Peak location (`x0`) of a three-parameter Gaussian exposure-response curve `Y = a * exp(-0.5 * ((x - x0) / b)^2)`, where `a` is encoded with the ratified `lemax` (`emax`), `x0` is `gauss_center`, and `b` is `lgauss_sd` (`gauss_sd`). In the founding models, `x = log10(DOSE/MIC)` and `Y` is the 0-120 h area under the resistant-mutant curve (`AUBCM`, `auc_log_cfu`). Kept on the bare, untransformed scale because `x0` is signed (negative when the peak occurs at `DOSE/MIC < 1`, e.g. `-1.175` and `-0.955` in Strukova 2023). Units match the predictor `x` (`unitless` when `x` is a log-transformed ratio).
-- **Source aliases:**
-  - `x0` -- Strukova 2023 Section 4.5 Equation (1) and Figure 4(c)-(d) caption ("x0 is log (DOSE/MIC) that corresponds to the maximal value of Y").
-- **Example models:** `Strukova_2023_doripenem_relebactam_mic1.R` (`gauss_center = -1.175`), `Strukova_2023_doripenem_relebactam_mic2.R` (`gauss_center = -0.955`).
-- **Notes:** Ratified by the maintainers 2026-12-19 under the `gauss_` model-family prefix (parallel to `gomp_*`), paired with `lgauss_sd` / `gauss_sd` and reusing `lemax` for the peak amplitude `a`. Spelled-out `center` was chosen over plot-symbol notation (`gauss_x0`), matching the word-based style of `lph_ka_opt` / `lph_ka_width`.
-
-### lgauss_sd, gauss_sd (**canonical log-transformed standard deviation of a Gaussian exposure-response curve**)
-- **Type:** paper-named-param
-- **Role:** Standard deviation (`b`) of a three-parameter Gaussian exposure-response curve `Y = a * exp(-0.5 * ((x - x0) / b)^2)`, where `a` is encoded with `lemax` (`emax`), `x0` is `gauss_center`, and `b` is `lgauss_sd` (`gauss_sd`). In the founding models, `x = log10(DOSE/MIC)` and `Y` is the 0-120 h area under the resistant-mutant curve (`AUBCM`, `auc_log_cfu`). Strictly positive, so `lgauss_sd` is used in `ini()` and exponentiated to `gauss_sd <- exp(lgauss_sd)` inside `model()`. Units match the predictor `x` (`unitless` when `x` is a log-transformed ratio).
-- **Source aliases:**
-  - `b` -- Strukova 2023 Section 4.5 Equation (1) and Figure 4(c)-(d) caption.
-- **Example models:** `Strukova_2023_doripenem_relebactam_mic1.R` (`lgauss_sd = log(0.266)`), `Strukova_2023_doripenem_relebactam_mic2.R` (`lgauss_sd = log(0.451)`).
-- **Notes:** Ratified by the maintainers 2026-12-19 under the `gauss_` model-family prefix alongside `gauss_center`. Named `_sd` rather than `_width` because the curve uses `exp(-0.5 * ((x - x0) / b)^2)`, so `b` is literally the Gaussian standard deviation -- distinguishing it from `lph_ka_width`, which uses `exp(-(x - x0)^2 / width^2)` (where `width = sqrt(2) * sd`).
-
-### fold_kin (**canonical fold multiplier on an endogenous production rate**)
-- **Type:** paper-named-param
-- **Role:** Unitless factor multiplying the zero-order production rate `kin` of an endogenous species to represent a pathological increase in production (1 = normal).
-- **Source aliases:**
-  - `Fraction Increase in M` -- Levitt 2023 Table 5 (hemolytic anemia; 2.7 reproduces the clinical UB of 1.46 mg/dL).
-- **Example models:** `Levitt_2023_bilirubin.R` (founding example; `fixed(1)` in `ini()`, overridden to simulate hemolysis).
-- **Notes:** A scenario input held at 1, not an estimate. Ratified 2026-12-10 with the Levitt 2023 extraction.
-
-### frac_cl_<component> (**canonical fraction of a normal clearance arm remaining in a disease state**)
-- **Type:** paper-named-param
-- **Role:** Fraction (0-1) of the normal value of the clearance arm `cl_<component>` that remains in a pathology, applied as `cl_<component> <- exp(lcl_<component>) * frac_cl_<component>` (1 = normal). `<component>` is a registered clearance-component token.
-- **Source aliases:**
-  - `Fractional Decrease in RBile` -- Levitt 2023 Table 3 (`frac_cl_bile`; Dubin-Johnson 0.046, biliary atresia 0.02).
-  - `Fraction Decrease in RGlu` -- Levitt 2023 Table 4 (`frac_cl_ugt`; Gilbert's 0.072, Crigler-Najjar 0.014).
-- **Example models:** `Levitt_2023_bilirubin.R` (founding example; `frac_cl_bile` and `frac_cl_ugt`, both `fixed(1)`).
-- **Notes:** The source tables call these a "fractional decrease" but tabulate the fraction REMAINING (0.1 = one tenth of normal); the canonical name follows the arithmetic. Ratified 2026-12-10 with the Levitt 2023 extraction.
-
-### fr_liver (**canonical hepatic functional-impairment fraction**)
-- **Type:** paper-named-param
-- **Role:** Global fraction (0-1) of normal hepatocellular function in chronic liver disease, which scales several hepatic rate parameters at once by paper-specific functions of it (1 = normal).
-- **Source aliases:**
-  - `FR` -- Levitt 2023 eqs. 15-16 and Table 6 ('functional impairment parameter'; VM and RBile scale by FR, P, RGlu and RMRP by `kappa * FR` with `kappa = 8 / (1 + 7 * FR)`).
-- **Example models:** `Levitt_2023_bilirubin.R` (founding example; alcoholic cirrhosis, `fixed(1)`).
-- **Notes:** The mapping from `fr_liver` to each rate is defined in the model body, not by the name; read the model. Not a Child-Pugh or MELD score and not a covariate column. Ratified 2026-12-10 with the Levitt 2023 extraction.
-
-### slope_grow, lslope_grow (**canonical linear tumour-progression slope acting from the start of treatment**)
-- **Type:** paper-named-param
-- **Role:** Zero-order (linear-in-time) tumour-growth rate of the Wang (2009) tumour-size model `TS(t) = TS0 * exp(-kse * t) + slope_grow * t`, in tumour-size units per time (mm/week). The term acts from `t = 0` alongside the exponential shrinkage of the baseline tumour. Inside `model()` the bare name is `slope_grow`; `lslope_grow` is used in `ini()` when the source estimates the rate with log-normal IIV.
-- **Source aliases:**
-  - `PR` ("linear tumor progression rate") -- Wang 2009 Equation 1; Sheng 2024 Equation 1 and Table 2.
-- **Example models:** `Sheng_2024_sugemalimab_tgi_wang.R` (`lslope_grow_drug` = log(0.687), `lslope_grow_placebo` = log(1.14) mm/week).
-- **Notes:** Distinct from `slope_regrow`, the regrowth arm of a piecewise-linear model that starts only after the switch time `tregrow`; `slope_grow` has no switch time. Distinct also from the first-order rate constants `kge` and `p` (1/time). `MilenkovicGrisic_2024_pembrolizumab_nsclc.R` encodes the same linear term as `lp`, which predates this entry. Ratified by the maintainers 2026-12-10.
-
-### lec50_t1tc, hill_t1tc (**canonical T1/Tc inhibitory sigmoid Emax potency and Hill exponent**)
-- **Type:** paper-named-param
-- **Role:** Log half-maximal inhibitory effect-site concentration (`lec50_t1tc`, back-transformed concentration units) and bare Hill exponent (`hill_t1tc`, unitless) governing suppression of the train-of-four first-twitch ratio `t1tc` by a neuromuscular blocking agent (`t1tc = 1 / (1 + (effect / ec50_t1tc)^hill_t1tc)`). Individual Hill exponents carry log-normal IIV (`hill_t1tc_i <- hill_t1tc * exp(etahill_t1tc)`).
-- **Source aliases:**
-  - `EC50,T1/Tc`, `gamma_T1/Tc` -- Chae 2024 Table 2 and Supplement Eq. S4.
-- **Example models:** `Chae_2024_rocuronium.R` (founding example; `EC50 = 2.69 uM`, `Hill = 2.23`).
-- **Notes:** Ratified by the maintainers 2026-12-19. Output-suffixed forms of registered `lec50` and `hill` for multi-output PKPD models in which T1/Tc and muscle MEP amplitudes are co-modelled.
-
-### le0_mep_deltoid, le0_mep_abductor_pollicis_brevis, le0_mep_tibialis_anterior, le0_mep_abductor_hallucis (**canonical log baseline MEP amplitudes by muscle**)
-- **Type:** paper-named-param
-- **Role:** Log-transformed typical baseline (unblocked, `effect = 0`) peak-to-peak intraoperative motor-evoked potential amplitude (`mu0`, uV) for each of the four monitored muscles (`deltoid`, `abductor_pollicis_brevis`, `tibialis_anterior`, `abductor_hallucis`).
-- **Source aliases:**
-  - `Baseline, mu` / `mu0` (Del, APB, TA, AH) -- Chae 2024 Table 2 and Supplement Eq. S5.
-- **Example models:** `Chae_2024_rocuronium.R` (founding example; Del 366 uV, APB 1520 uV, TA 738 uV, AH 737 uV; each with BSV `etale0_mep_<muscle>` and per-channel WSV `etaiov_le0_mep_<muscle>` nested in `MEP_CHANNEL`).
-- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. Output-suffixed forms of registered `le0`.
-
-### lec50_mep_deltoid, lec50_mep_abductor_pollicis_brevis, lec50_mep_tibialis_anterior, lec50_mep_abductor_hallucis (**canonical log inhibitory EC50 for muscle MEP amplitudes**)
-- **Type:** paper-named-param
-- **Role:** Log-transformed effect-site neuromuscular-blocker concentration producing 50% suppression of the peak-to-peak MEP amplitude (concentration units, e.g., uM) in each of the four named muscles.
-- **Source aliases:**
-  - `EC50,MEP` (Del, APB, TA, AH) -- Chae 2024 Table 2 and Supplement Eq. S5.
-- **Example models:** `Chae_2024_rocuronium.R` (founding example; Del 3.05 uM, APB 2.64 uM, TA 2.46 uM, AH 1.83 uM).
-- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. Output-suffixed forms of registered `lec50`.
-
-### hill_mep_deltoid, hill_mep_abductor_pollicis_brevis, hill_mep_tibialis_anterior, hill_mep_abductor_hallucis (**canonical Hill exponents for muscle MEP suppression**)
-- **Type:** paper-named-param
-- **Role:** Bare Hill sigmoidicity exponent (unitless) of the inhibitory Emax curve relating effect-site neuromuscular-blocker concentration to peak-to-peak MEP amplitude in each of the four named muscles. Individual values carry log-normal IIV (`hill_mep_<muscle>_i <- hill_mep_<muscle> * exp(etahill_mep_<muscle>)`).
-- **Source aliases:**
-  - `gamma_MEP`, `Hill Coefficient` (Del, APB, TA, AH) -- Chae 2024 Table 2 and Supplement Eq. S5.
-- **Example models:** `Chae_2024_rocuronium.R` (founding example; Del 2.67, APB 2.03, TA 2.43, AH 1.59).
-- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. Kept bare per the 2026-12-01 Hill naming ruling.
-
-### lcvamp_fast_mep_deltoid, lcvamp_fast_mep_abductor_pollicis_brevis, lcvamp_fast_mep_tibialis_anterior, lcvamp_fast_mep_abductor_hallucis (**canonical log fast-component asymptotic CV amplitudes for MEP variability**)
-- **Type:** paper-named-param
-- **Role:** Log-transformed zero-amplitude intercept (`alpha1`, fraction) of the rapid-decay exponential component in a bi-exponential model of within-subject MEP coefficient of variation versus mean MEP amplitude (`cv_mep_<muscle> = cvamp_fast * exp(-MEP_MEAN / amp50_fast) + cvamp_slow * exp(-MEP_MEAN / amp50_slow)`).
-- **Source aliases:**
-  - `alpha1` (Del, APB, TA, AH) -- Chae 2024 Table 3 and Supplement Eqs. S8-S9.
-- **Example models:** `Chae_2024_rocuronium_mepcv.R` (founding example; Del 0.211, APB 0.281, TA 0.300, AH 0.272).
-- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. The sum `cvamp_fast + cvamp_slow` is the asymptotic maximum CV as `MEP_MEAN` approaches zero.
-
-### lcvamp_slow_mep_deltoid, lcvamp_slow_mep_abductor_pollicis_brevis, lcvamp_slow_mep_tibialis_anterior, lcvamp_slow_mep_abductor_hallucis (**canonical log slow-component asymptotic CV amplitudes for MEP variability**)
-- **Type:** paper-named-param
-- **Role:** Log-transformed zero-amplitude intercept (`alpha2`, fraction) of the slow-decay exponential component in a bi-exponential model of within-subject MEP coefficient of variation versus mean MEP amplitude.
-- **Source aliases:**
-  - `alpha2` (Del, APB, TA, AH) -- Chae 2024 Table 3 and Supplement Eqs. S8-S9.
-- **Example models:** `Chae_2024_rocuronium_mepcv.R` (founding example; Del 0.195, APB 0.197, TA 0.213, AH 0.275).
-- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. Paired with `lcvamp_fast_mep_<muscle>`.
-
-### lamp50_fast_mep_deltoid, lamp50_fast_mep_abductor_pollicis_brevis, lamp50_fast_mep_tibialis_anterior, lamp50_fast_mep_abductor_hallucis (**canonical log fast-component characteristic MEP decay amplitudes**)
-- **Type:** paper-named-param
-- **Role:** Log-transformed characteristic mean MEP amplitude (`mu50,1`, uV) governing decay of the rapid-decline exponential component in a bi-exponential model of within-subject MEP CV versus mean MEP amplitude.
-- **Source aliases:**
-  - `mu50,1` (Del, APB, TA, AH) -- Chae 2024 Table 3 and Supplement Eqs. S8-S9.
-- **Example models:** `Chae_2024_rocuronium_mepcv.R` (founding example; Del 290 uV, APB 596 uV, TA 410 uV, AH 122 uV; enters as `exp(-MEP_MEAN / amp50_fast)` per Supplement Eq. S9 and Figure 3A verification).
-- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out.
-
-### lamp50_slow_mep_deltoid, lamp50_slow_mep_abductor_pollicis_brevis, lamp50_slow_mep_tibialis_anterior, lamp50_slow_mep_abductor_hallucis (**canonical log slow-component characteristic MEP decay amplitudes**)
-- **Type:** paper-named-param
-- **Role:** Log-transformed characteristic mean MEP amplitude (`mu50,2`, uV) governing decay of the slow-decline exponential component in a bi-exponential model of within-subject MEP CV versus mean MEP amplitude.
-- **Source aliases:**
-  - `mu50,2` (Del, APB, TA, AH) -- Chae 2024 Table 3 and Supplement Eqs. S8-S9.
-- **Example models:** `Chae_2024_rocuronium_mepcv.R` (founding example; Del 4588 uV, APB 94800 uV, TA 15200 uV, AH 13300 uV; enters as `exp(-MEP_MEAN / amp50_slow)` per Supplement Eq. S9 and Figure 3A verification).
-- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out.
-
-### e_infusion_k12, e_infusion_k21, e_infusion_k_peripheral1_peripheral2, e_infusion_0to15_k_peripheral1_peripheral2, e_infusion_15to20_k_peripheral1_peripheral2, e_infusion_20toend_k_peripheral1_peripheral2, e_infusion_15toend_k_peripheral1_peripheral2, e_postinfusion_0to20_k_peripheral1_peripheral2 (**canonical infusion-window exponential covariate effects on rate constants**)
-- **Type:** paper-named-param
-- **Role:** Dimensionless log-scale (exponential) shifts multiplying a rate constant (`k12`, `k21`, or `k_peripheral1_peripheral2`) during a time window defined relative to the start and end of an intravenous infusion (`tad(central)` versus `TINF * 60` when time is in minutes): `e_infusion_<param>` applies throughout the ongoing infusion (`tad(central) < TINF * 60`); boundary-labelled `e_infusion_0to15_<param>`, `e_infusion_15to20_<param>`, `e_infusion_20toend_<param>`, and `e_infusion_15toend_<param>` apply over the named sub-windows in minutes from infusion start; `e_postinfusion_0to20_<param>` applies for 0-20 min after the end of the infusion (`TINF * 60 <= tad(central) < TINF * 60 + 20`).
-- **Source aliases:**
-  - `dK21dTimecov1` (`e_infusion_k21`), `dk23dTimeCov3` (`e_infusion_0to15_k_peripheral1_peripheral2`, `e_infusion_15to20_k_peripheral1_peripheral2`, `e_infusion_20toend_k_peripheral1_peripheral2`, `e_postinfusion_0to20_k_peripheral1_peripheral2`), `dk23dCov11` (`e_infusion_k_peripheral1_peripheral2`), `dk23dCov31` (`e_infusion_0to15_k_peripheral1_peripheral2`), `dk23dCov32` (`e_infusion_15toend_k_peripheral1_peripheral2`), `dK12dUnderefte` (`e_infusion_k12`) -- Hahn 2024 Supplementary Material Sections 7, 9, 10, 13, 14, and 15.
-- **Example models:** `Hahn_2024_crystalloid_1000_2000mL.R` (founding example), `Hahn_2024_crystalloid_2000_2700mL.R`, `Hahn_2024_crystalloid_fast.R`, `Hahn_2024_crystalloid_anaesthesia.R`, `Hahn_2024_crystalloid_haemorrhage.R`, `Hahn_2024_crystalloid_inflammation.R`.
-- **Notes:** Ratified 2026-12-19 (PMC11387178). `infusion` and `postinfusion` are spelled out (avoiding `_inf`, which denotes an asymptote in `lka_postdosefast_inf` and `fdepot_exp_inf`). Window boundaries are evaluated as literals in `model()` against `tad(central)` and `TINF`; no separate binary `INFUSING` dataset column is required.
+  - `N` -- Jauslin 2011 Methods Eq 2 (N = 2, 4, 6 evaluated; 4 selected); Lv 2025.
+  - `theta_SHP` / `surge_shp` -- Tarning 2014b Table 2 and `Tarning_2014b_piperaquine.R`.
+- **Example models:** `Jauslin_2011_glucose_insulin.R` (founding example; `surge_shape = fixed(4)`).
+- **Notes:** Record in each model what the exponent acts on. Jauslin 2011 raises the ratio `(t - t_peak) / surge_width` to it; Tarning 2014b raises the squared ratio, and Lv 2025 the plain ratio with N = 12, so the same number does not give the same shape across models. `Tarning_2014b_piperaquine.R` still carries `surge_shp`; renaming it is separate maintenance.
 
 ## Nested (multi-level) random effects
 
