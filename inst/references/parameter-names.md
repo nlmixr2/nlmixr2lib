@@ -4272,6 +4272,14 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Campagne_2019_cyclophosphamide_mouse.R`.
 - **Notes:** Usually held fixed at the in-vitro equilibrium-dialysis-derived value. The BBB transfer term is `CLin * fu * Cp`. Distinct from `fe` (fraction excreted unchanged in urine, a whole-body mass-balance fraction). When the source reports fu as a *function of concentration* rather than a single number, use the saturable family `fumin` / `fumax` / `cup50` below instead of a scalar `fu`; the derived `model`-block quantity is still named `fu`.
 
+### logitfu_prefilter, logitfu_postfilter (**canonical logit-transformed plasma unbound fractions upstream and downstream of an extracorporeal filter**)
+- **Type:** paper-named-param
+- **Role:** Logit-scale constant unbound fractions estimated separately for plasma sampled at the pre-filter (arterial / access) and post-filter (return) ports of a renal-replacement circuit. Inside `model()` the bare forms are `fu_prefilter <- expit(logitfu_prefilter)` and `fu_postfilter <- expit(logitfu_postfilter)`, and the unbound observables are `Cu <- Cc * fu_prefilter` and `Cupostfilter <- Cpostfilter * fu_postfilter`. The logit form keeps each fraction in (0, 1) and matches a Monolix `logitNormal` individual-parameter distribution.
+- **Source aliases:**
+  - `fu,pre`, `fu,post` -- Roberts 2025 Supplement 1 Tables E and F and the p. 8 equations ('fCp(pre) = Cp(pre) x fu,pre').
+- **Example models:** `Roberts_2025_piperacillin.R` (founding example; 0.95 pre- and post-filter), `Roberts_2025_tazobactam.R` (0.96 pre-, 0.95 post-filter). Neither carries random effects on the fractions.
+- **Notes:** Ratified by the maintainers 2026-12-23 (PMC12405346) in the `logit<stem>` family beside the bare `fu`. The suffixes are spelled out because `postfilter` is the register's established token (`circuit_postfilter`, `vpostfilter`, the `Cpostfilter` observable) and `pre` in suffix position is reserved for a PRECURSOR. Use the bare `fu` when a paper estimates a single unbound fraction for the whole plasma compartment.
+
 ### fumin, fumax, cup50 (**canonical saturable concentration-dependent unbound fraction**)
 - **Type:** paper-named-param
 - **Role:** Three-parameter description of an unbound fraction that *rises with concentration* because the binding protein saturates, as happens with drugs bound principally to alpha-1-acid glycoprotein (a low-capacity, high-affinity binder). The derived quantity inside `model` keeps the canonical name `fu`, computed on the total (not unbound) concentration in the units the source tabulates the binding data on:

@@ -6296,6 +6296,8 @@ navbar:
         href: articles/Pokorna_2024_meropenem.html
       - text: "Meropenem (Rancic 2024)"
         href: articles/Rancic_2024_meropenem.html
+      - text: "Meropenem (Roberts 2025)"
+        href: articles/Roberts_2025_meropenem_piperacillin_tazobactam.html
       - text: "Meropenem (Rolsma 2025)"
         href: articles/Rolsma_2025_betalactams_cysticfibrosis.html
       - text: "Meropenem (RomanoAguilar 2022)"
@@ -8018,6 +8020,8 @@ navbar:
         href: articles/Ravix_2025_piperacillin.html
       - text: "Piperacillin (Reeder 2025)"
         href: articles/Reeder_2025_piperacillin_tazobactam.html
+      - text: "Piperacillin (Roberts 2025)"
+        href: articles/Roberts_2025_meropenem_piperacillin_tazobactam.html
       - text: "Piperacillin (Rolsma 2025)"
         href: articles/Rolsma_2025_betalactams_cysticfibrosis.html
       - text: "Piperacillin (Sanches 2022)"
@@ -9958,6 +9962,8 @@ navbar:
         href: articles/Nichols_2016_piperacillin_tazobactam.html
       - text: "Tazobactam (Reeder 2025)"
         href: articles/Reeder_2025_piperacillin_tazobactam.html
+      - text: "Tazobactam (Roberts 2025)"
+        href: articles/Roberts_2025_meropenem_piperacillin_tazobactam.html
       - text: "Tazobactam (Rolsma 2025)"
         href: articles/Rolsma_2025_betalactams_cysticfibrosis.html
       - text: "Tazobactam (Sime 2019)"
@@ -14054,6 +14060,7 @@ articles:
   - articles/Robbie_2012_palivizumab
   - articles/Roberts_2011_vancomycin
   - articles/Roberts_2016_topotecan
+  - articles/Roberts_2025_meropenem_piperacillin_tazobactam
   - articles/Roberts_2025_remdesivir
   - articles/Rode_2018_turoctocogAlfaPegol
   - articles/Rodjun_2023_colistin_sitafloxacin

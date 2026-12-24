@@ -1,0 +1,499 @@
+---
+title: "Meropenem, piperacillin and tazobactam in renal replacement therapy (Roberts 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem, piperacillin and tazobactam in renal replacement therapy (Roberts 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Roberts_2025_meropenem"))$reference`
+* Article: <https://doi.org/10.1007/s00134-025-08067-w> (open access,
+  PMC12405346). The final models, their equations and parameter tables
+  (Tables D-F) and the steady-state probability-of-target-attainment (PTA)
+  tables (Tables G-Q) are in Electronic Supplementary Material 1;
+  Supplementary files 2 and 3 hold first-24-hour PTA tables and file 4 the
+  STROBE checklist. No erratum was found (literature check 2026-12-24).
+
+Roberts 2025 is the population PK analysis of the SMARRT study: critically ill
+adults with acute kidney injury receiving meropenem or piperacillin/tazobactam
+while on continuous veno-venous haemofiltration (CVVHF), haemodialysis (CVVHD),
+haemodiafiltration (CVVHDF) or sustained low-efficiency dialysis (SLED). Three
+independent two-compartment models were fitted in Monolix, one per drug, each
+following the Broeker et al. framework that fits pre-filter plasma, post-filter
+plasma and effluent concentrations together. Total clearance is a body
+clearance plus an RRT clearance:
+
+* `Roberts_2025_meropenem`: `r rxode2::rxode(readModelDb("Roberts_2025_meropenem"))$description`
+* `Roberts_2025_piperacillin`: `r rxode2::rxode(readModelDb("Roberts_2025_piperacillin"))$description`
+* `Roberts_2025_tazobactam`: `r rxode2::rxode(readModelDb("Roberts_2025_tazobactam"))$description`
+
+# Population
+
+The model-development cohort was 234 patients from 22 ICUs in 12 countries
+(Table 1): 128 received meropenem (29.9% female, mean age 60.1 years, mean
+weight 85.0 kg) and 106 received piperacillin/tazobactam (34.9% female, mean
+age 62.3 years, mean weight 83.2 kg). Most were ventilated and on vasopressors;
+mean APACHE II was about 25. RRT modality was CVVHF 21%, CVVHD 15-17%, CVVHDF
+42-55% and SLED 9-20%. The median CRRT intensity (dialysate plus replacement
+fluid flow) was 3500 mL/h in the meropenem and 2300 mL/h in the
+piperacillin/tazobactam cohort; SLED ran at a dialysate flow of 12,000-14,600
+mL/h for a median of 5-6 hours per day. Median urine output was 50 and 68
+mL/24h. Meropenem was assayed unbound only; piperacillin and tazobactam were
+assayed total, with a subset unbound.
+
+# Source trace
+
+All three models share the structure of Supplement 1 Eq. 1-2 and the p. 8
+covariate equations; the values are from Supplement 1 Tables D (meropenem),
+E (piperacillin) and F (tazobactam). Monolix reports the random effects as
+standard deviations, so each `ini()` variance is the square of the tabulated
+value.
+
+| Quantity | Meropenem | Piperacillin | Tazobactam | Source |
+|---|---|---|---|---|
+| Structure | 2-cmt, CL = CLbody + CLRRT | same | same | Main text, Population PK modelling |
+| Post-filter | Cpre * (1 - CLRRT / Qplasma) | same | same | Suppl. 1 Eq. 1 |
+| Effluent | Cpre * CLRRT / intensity | same | same | Suppl. 1 Eq. 2 |
+| Unbound | (assayed unbound) | Cpre * fu,pre; Cpost * fu,post | same | Suppl. 1 p. 8 |
+| CLbody (L/h) | 2.1 | 0.98 | 0.51 | Tables D-F |
+| CLRRT (L/h) | 2.2 | 1.8 | 1.9 | Tables D-F |
+| Vc (L) | 18.8 | 14.1 | 15.6 | Tables D-F |
+| Vp (L) | 15.3 | 12.4 | 11.8 | Tables D-F |
+| Q (L/h) | 11.1 | 14.9 | 13.2 | Tables D-F |
+| fu,pre / fu,post | -- | 0.95 / 0.95 | 0.96 / 0.95 | Tables E-F |
+| Intensity reference (L/h) | 4 | 2.4 | 2.2 | Suppl. 1 p. 8 |
+| Intensity exponent | 0.39 | 0.56 | 0.55 | Suppl. 1 p. 8; Tables D-F |
+| SLED effect on CLRRT | exp(0.48) | -- | -- | Suppl. 1 p. 8; Table D |
+| Urine output effect on CLbody | exp(0.61), >= 500 mL/24h | exp(0.80), >= 100 mL/24h | exp(1.1), >= 100 mL/24h | Suppl. 1 p. 8; Tables D-F |
+| IIV SD: Vc, CLRRT, CLbody, Vp, Q | 0.51, 0.27, 0.5, 0.51, 0.75 | 0.36, 0.15 (IIV + IOV), 0.56, 0.68, 1.0 | 0.50, 0.15, 0.76, 0.48, 1.8 | Tables D-F |
+| IOV SD: Vc, CLRRT, CLbody, Vp, Q | 0.25, 0.16, 0.50, 0.26, 0.52 | 0.42, --, 0.74, --, -- | 0.35, 0.08, 1.1, --, -- | Tables D-F |
+| Residual, pre-filter | prop 0.10 | add 4.1 mg/L + prop 0.10 | add 0.75 mg/L + prop 0.10 | Tables D-F |
+| Residual, post-filter | prop 0.12 | prop 0.14 | prop 0.18 | Tables D-F |
+| Residual, unbound pre / post | -- | add 7.3 mg/L + prop 0.07 / prop 0.17 | prop 0.17 / prop 0.22 | Tables E-F |
+| Residual, effluent | add 4.7 mg/L + prop 0.16 | prop 0.21 | prop 0.18 | Tables D-F |
+
+The model observables are `Cc` (pre-filter; unbound for meropenem, total for
+piperacillin and tazobactam), `Cpostfilter`, `Ceffluent`, and for piperacillin
+and tazobactam `Cu` and `Cupostfilter` (unbound pre- and post-filter).
+
+# Virtual cohort and event tables
+
+The covariates are RRT intensity (`RRT_CRRT_EFFLUENT_FLOW`, mL/h; dialysate
+plus replacement fluid flow), the RRT-running gate `RRT_CRRT_ACTIVE`, the SLED
+modality flag `RRT_SLED_STATUS` (meropenem only), 24-hour urine output
+`URINE_VOL_24H`, blood flow `BFR` and haematocrit `HCT` (post-filter equation
+only) and the sampling occasion `OCC`. Every subject below receives one
+trailing `evid = 2` record on `OCC = 2` so that rxode2 draws its occasion
+effects per subject.
+
+```{r helpers}
+mod_mero <- rxode2::rxode(readModelDb("Roberts_2025_meropenem"))
+mod_pip <- rxode2::rxode(readModelDb("Roberts_2025_piperacillin"))
+mod_tazo <- rxode2::rxode(readModelDb("Roberts_2025_tazobactam"))
+
+# Doses into central; observations on the first error-model endpoint (dvid 1),
+# which returns every observable as a column. `sled_h` = NA gives continuous
+# RRT; otherwise the circuit runs for the first `sled_h` hours of each day.
+make_events <- function(n, dose_mg, tau, dur, n_doses, obs_times, intensity,
+                        urine, sled_h = NA, sled_status = 0, bfr = 180,
+                        hct = 26, id_offset = 0) {
+  dose <- tidyr::crossing(
+    id = id_offset + seq_len(n),
+    time = (seq_len(n_doses) - 1) * tau
+  ) |>
+    mutate(evid = 1L, amt = dose_mg, rate = dose_mg / dur, cmt = "central", dvid = NA_integer_)
+  obs <- tidyr::crossing(id = id_offset + seq_len(n), time = obs_times) |>
+    mutate(evid = 0L, amt = 0, rate = 0, cmt = NA_character_, dvid = 1L)
+  t_end <- max(obs_times) + 1
+  tail <- data.frame(
+    id = id_offset + seq_len(n), time = t_end, evid = 2L,
+    amt = 0, rate = 0, cmt = NA_character_, dvid = NA_integer_
+  )
+  # Covariates are carried forward from each record, so a SLED schedule needs
+  # a record at every session start and end, not only where doses and
+  # observations happen to fall.
+  switches <- if (is.na(sled_h)) {
+    NULL
+  } else {
+    tidyr::crossing(
+      id = id_offset + seq_len(n),
+      time = sort(c(seq(0, t_end, by = 24), seq(sled_h, t_end, by = 24)))
+    ) |>
+      filter(time < t_end) |>
+      mutate(evid = 2L, amt = 0, rate = 0, cmt = NA_character_, dvid = NA_integer_)
+  }
+  bind_rows(dose, obs, switches, tail) |>
+    distinct(id, time, evid, .keep_all = TRUE) |>
+    arrange(id, time, desc(evid)) |>
+    mutate(
+      RRT_CRRT_ACTIVE = if (is.na(sled_h)) 1 else as.numeric((time %% 24) < sled_h),
+      RRT_CRRT_EFFLUENT_FLOW = intensity * RRT_CRRT_ACTIVE,
+      RRT_SLED_STATUS = sled_status,
+      URINE_VOL_24H = urine,
+      BFR = bfr * RRT_CRRT_ACTIVE,
+      HCT = hct,
+      OCC = ifelse(time >= t_end, 2L, 1L)
+    )
+}
+```
+
+# Typical-value profiles: the extracorporeal observables
+
+Meropenem 1 g every 8 h as a 30-min infusion in an anuric patient, on CRRT at
+2.5 L/h and on SLED at 12 L/h for 6 h per day. The RRT clearance raises the
+pre-filter decline during each SLED session and drops out between sessions;
+post-filter and effluent concentrations exist only while the circuit runs.
+
+```{r typical-profiles}
+grid <- seq(0, 48, by = 0.1)
+ev_crrt <- make_events(1, 1000, 8, 0.5, 6, grid, intensity = 2500, urine = 0)
+ev_sled <- make_events(1, 1000, 8, 0.5, 6, grid,
+  intensity = 12000, urine = 0,
+  sled_h = 6, sled_status = 1
+)
+typ <- bind_rows(
+  as.data.frame(rxSolve(zeroRe(mod_mero), ev_crrt, returnType = "data.frame")) |> mutate(rrt = "CRRT 2.5 L/h"),
+  as.data.frame(rxSolve(zeroRe(mod_mero), ev_sled, returnType = "data.frame")) |> mutate(rrt = "SLED 12 L/h, 6 h/day")
+) |>
+  filter(time <= 48) |>
+  mutate(
+    Cpostfilter = ifelse(RRT_CRRT_ACTIVE == 1, Cpostfilter, NA),
+    Ceffluent = ifelse(RRT_CRRT_ACTIVE == 1, Ceffluent, NA)
+  )
+
+stopifnot(
+  # Effluent / pre-filter ratio is the sieving fraction CLRRT / intensity.
+  all(abs(with(filter(typ, rrt == "CRRT 2.5 L/h", time > 0), Ceffluent / Cc) - 2.2 * (2.5 / 4)^0.39 / 2.5) < 1e-6),
+  # Between SLED sessions the RRT arm is off.
+  all(is.na(filter(typ, rrt != "CRRT 2.5 L/h", (time %% 24) > 6.5, (time %% 24) < 23.5)$Ceffluent))
+)
+
+typ |>
+  select(time, rrt, Cc, Cpostfilter, Ceffluent) |>
+  pivot_longer(c(Cc, Cpostfilter, Ceffluent), names_to = "matrix", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = matrix)) +
+  geom_line(na.rm = TRUE) +
+  facet_wrap(~rrt) +
+  labs(x = "Time (h)", y = "Unbound meropenem (mg/L)", colour = NULL) +
+  theme_bw()
+```
+
+# Reproducing the published steady-state PTA tables
+
+Supplement 1 Tables G-Q give the probability that unbound concentrations stay
+at or above a target for the whole dosing interval at steady state (100%
+fT>target) without the trough, or for continuous infusion the average
+concentration, reaching the toxicity threshold (45 mg/L meropenem, 160 mg/L
+piperacillin). The authors simulated 1000 profiles per regimen in Simulx; here
+each regimen is simulated in 200 subjects, with the full IIV and IOV (one
+occasion per subject), for seven days, and the last 24 h (or last dosing
+interval) is scored. For tazobactam the target is >= 85% of the interval above
+2 mg/L (Table O).
+
+```{r pta-helpers}
+pta_score <- function(sim, var, targets, tox, tau, mode = c("min", "ft85")) {
+  mode <- match.arg(mode)
+  end <- max(sim$time[sim$time <= 168])
+  last <- sim |>
+    filter(time >= end - tau, time <= end) |>
+    # SLED session-switch records are returned alongside the observation at
+    # the same time; keep one row per time.
+    distinct(id, time, .keep_all = TRUE) |>
+    group_by(id) |>
+    summarise(
+      cmin = min(.data[[var]]),
+      cavg = sum(diff(time) * (head(.data[[var]], -1) + tail(.data[[var]], -1)) / 2) / tau,
+      cpre = .data[[var]][time == end],
+      ft2 = mean(.data[[var]] > 2),
+      .groups = "drop"
+    )
+  # Toxicity is judged on the average concentration for a continuous infusion
+  # and on the trough otherwise (Supplement 1, Monte Carlo simulations).
+  tox_metric <- if (tau == 24) last$cavg else last$cpre
+  vapply(targets, function(t) {
+    100 * if (mode == "ft85") {
+      mean(last$ft2 >= 0.85)
+    } else {
+      mean(last$cmin >= t & tox_metric < tox)
+    }
+  }, numeric(1))
+}
+
+run_arm <- function(mod, dose_mg, tau, dur, intensity, urine, sled_h = NA,
+                    sled_status = 0, var, targets, tox, mode = "min", n = 200) {
+  obs_times <- seq(144, 168, by = 0.25)
+  ev <- make_events(n, dose_mg, tau, dur, 168 / tau, obs_times,
+    intensity = intensity,
+    urine = urine, sled_h = sled_h, sled_status = sled_status
+  )
+  sim <- as.data.frame(rxSolve(mod, ev, returnType = "data.frame"))
+  pta_score(sim, var, targets, tox, tau, mode)
+}
+```
+
+## Piperacillin (Table K) and tazobactam (Table O)
+
+```{r pta-pip-tazo}
+rxode2::rxSetSeed(20251)
+tg_pip <- c(2, 4, 8, 16, 32, 64)
+pip_arms <- tribble(
+  ~regimen, ~urine, ~dose_mg, ~tau, ~dur, ~published,
+  "6 g/day CI, anuria", 0, 6000, 24, 24, list(c(96.8, 96.8, 96.8, 96.6, 93.8, 78.0)),
+  "8 g/day CI, anuria", 0, 8000, 24, 24, list(c(73.0, 73.0, 73.0, 73.0, 72.1, 64.6)),
+  "6 g/day CI, urine >= 100 mL/24h", 150, 6000, 24, 24, list(c(99.2, 99.2, 99.1, 97.2, 86.1, 50.9)),
+  "2 g q8h 0.5-h infusion, anuria", 0, 2000, 8, 0.5, list(c(99.4, 98.8, 96.6, 93.1, 82.3, 52.1))
+)
+pip_res <- bind_rows(lapply(seq_len(nrow(pip_arms)), function(i) {
+  a <- pip_arms[i, ]
+  sim <- run_arm(mod_pip, a$dose_mg, a$tau, a$dur,
+    intensity = 1500, urine = a$urine,
+    var = "Cu", targets = tg_pip, tox = 160
+  )
+  data.frame(drug = "piperacillin", regimen = a$regimen, target = tg_pip, simulated = sim, published = unlist(a$published))
+}))
+
+tazo_arms <- tribble(
+  ~regimen, ~urine, ~dose_mg, ~published,
+  "0.75 g/day CI, anuria", 0, 750, 99.2,
+  "0.75 g/day CI, urine >= 100 mL/24h", 150, 750, 96.1,
+  "1 g/day CI, anuria", 0, 1000, 99.4,
+  "1 g/day CI, urine >= 100 mL/24h", 150, 1000, 97.4
+)
+tazo_res <- bind_rows(lapply(seq_len(nrow(tazo_arms)), function(i) {
+  a <- tazo_arms[i, ]
+  sim <- run_arm(mod_tazo, a$dose_mg, 24, 24,
+    intensity = 1500, urine = a$urine,
+    var = "Cu", targets = 2, tox = 160, mode = "ft85"
+  )
+  data.frame(drug = "tazobactam", regimen = a$regimen, target = 2, simulated = sim, published = a$published)
+}))
+
+pip_tazo <- bind_rows(pip_res, tazo_res) |> mutate(difference = simulated - published)
+
+stopifnot(
+  # Centre: a mis-transcribed clearance or unbound fraction shifts every row.
+  abs(median(pip_tazo$difference)) < 4,
+  # Envelope, robust to Monte Carlo noise at 200 subjects per regimen.
+  quantile(abs(pip_tazo$difference), 0.9) < 10
+)
+
+pip_tazo |>
+  mutate(across(c(simulated, published, difference), ~ round(.x, 1))) |>
+  rename(
+    "Drug" = drug, "Regimen (CRRT 1.5 L/h)" = regimen, "Target (mg/L)" = target,
+    "Simulated PTA (%)" = simulated, "Published PTA (%)" = published,
+    "Difference (points)" = difference
+  ) |>
+  knitr::kable(caption = "Replicates Supplement 1 Table K (piperacillin, CRRT 1.5 L/h) and Table O (tazobactam, >= 85% fT > 2 mg/L, CRRT 1.5 L/h) of Roberts 2025.")
+```
+
+The piperacillin and tazobactam models reproduce the published PTA closely,
+including the fall in PTA at higher continuous-infusion doses, which comes from
+the share of patients whose unbound concentration passes the 160 mg/L
+toxicity threshold, and the intermittent-infusion row, which depends on the
+distribution parameters as well as on clearance.
+
+## Meropenem (Tables G and H)
+
+```{r pta-mero}
+rxode2::rxSetSeed(20252)
+tg_mero <- c(0.5, 1, 2, 4, 8, 16)
+mero_arms <- tribble(
+  ~regimen, ~intensity, ~urine, ~sled_h, ~sled, ~dose_mg, ~published,
+  "1 g/day CI, CRRT 1.5 L/h, oligoanuria", 1500, 0, NA, 0, 1000, list(c(100, 100, 99.9, 98.2, 70.9, 4.2)),
+  "2 g/day CI, CRRT 1.5 L/h, oligoanuria", 1500, 0, NA, 0, 2000, list(c(100, 100, 100, 99.9, 98.2, 70.9)),
+  "3 g/day CI, CRRT 1.5 L/h, oligoanuria", 1500, 0, NA, 0, 3000, list(c(93, 93, 93, 93, 92.5, 85.7)),
+  "1 g/day CI, CRRT 1.5 L/h, urine >= 500 mL/24h", 1500, 600, NA, 0, 1000, list(c(100, 100, 99.4, 88.9, 42.6, 0.8)),
+  "1 g/day CI, CRRT 3.5 L/h, oligoanuria", 3500, 0, NA, 0, 1000, list(c(100, 100, 100, 96.8, 56.0, 1.3)),
+  "1 g/day CI, SLED 9 L/h 6 h/day, oligoanuria", 9000, 0, 6, 1, 1000, list(c(100, 100, 99.8, 93.4, 48.4, 1.2))
+)
+mero_res <- bind_rows(lapply(seq_len(nrow(mero_arms)), function(i) {
+  a <- mero_arms[i, ]
+  sim <- run_arm(mod_mero, a$dose_mg, 24, 24,
+    intensity = a$intensity, urine = a$urine,
+    sled_h = a$sled_h, sled_status = a$sled, var = "Cc", targets = tg_mero, tox = 45
+  )
+  data.frame(regimen = a$regimen, target = tg_mero, simulated = sim, published = unlist(a$published))
+})) |> mutate(difference = simulated - published)
+
+mero_res |>
+  mutate(across(c(simulated, published, difference), ~ round(.x, 1))) |>
+  rename(
+    "Regimen" = regimen, "Target (mg/L)" = target, "Simulated PTA (%)" = simulated,
+    "Published PTA (%)" = published, "Difference (points)" = difference
+  ) |>
+  knitr::kable(caption = "Compares the meropenem model with Supplement 1 Tables G (CRRT) and H (SLED, 6-h session) of Roberts 2025.")
+```
+
+The meropenem model reproduces the published PTA where few patients sit near a
+threshold, but its concentrations are more widely spread than those behind
+Tables G and H: it puts more patients above 16 mg/L at 1 g/day and above the
+45 mg/L toxicity threshold at 3 g/day. This is not resolved; see Assumptions
+and deviations. The clearance structure itself is consistent with the tables.
+Under continuous infusion the steady-state concentration is the infusion rate
+divided by clearance, so two published percentiles at one dose fix the median
+clearance the authors' simulation implied. Moving from 1.5 to 3.5 L/h
+intensity, that median rises by about the same amount as the typical RRT
+clearance does with the equation exponent of 0.39. With the transposed Table D
+value of 0.48 the rise would be larger.
+
+```{r intensity-check}
+implied_median_cl <- function(p8, p16, rate = 1000 / 24) {
+  s <- (log(16) - log(8)) / (qnorm(p8) - qnorm(p16))
+  rate / exp(log(8) + qnorm(p8) * s)
+}
+shift_published <- implied_median_cl(0.560, 0.013) - implied_median_cl(0.709, 0.042)
+shift_039 <- 2.2 * ((3.5 / 4)^0.39 - (1.5 / 4)^0.39)
+shift_048 <- 2.2 * ((3.5 / 4)^0.48 - (1.5 / 4)^0.48)
+stopifnot(abs(shift_039 - shift_published) < abs(shift_048 - shift_published))
+knitr::kable(data.frame(
+  quantity = c(
+    "Implied by Table G (1 g/day CI, oligoanuria)",
+    "Model, exponent 0.39 (equation)", "Model, exponent 0.48 (Table D as printed)"
+  ),
+  shift = round(c(shift_published, shift_039, shift_048), 2)
+) |> rename("Quantity" = quantity, "Clearance rise 1.5 -> 3.5 L/h (L/h)" = shift))
+```
+
+# Non-compartmental check over two occasions
+
+A stochastic cohort of 50 subjects per drug on CRRT, dosed for five days with
+occasion 1 covering the first two days and occasion 2 the rest. Each occasion
+draws its own inter-occasion effects. The paper reports no NCA, so the check
+is internal: at steady state the PKNCA AUC over one dosing interval must equal
+dose / CL for each subject's own drawn clearance.
+
+```{r nca}
+rxode2::rxSetSeed(20253)
+nca_design <- tribble(
+  ~drug, ~mod, ~dose_mg, ~intensity,
+  "meropenem", "mero", 1000, 3500,
+  "piperacillin", "pip", 4000, 2300,
+  "tazobactam", "tazo", 500, 2300
+)
+nca_sims <- lapply(seq_len(nrow(nca_design)), function(i) {
+  d <- nca_design[i, ]
+  ev <- make_events(50, d$dose_mg, 8, 0.5, 15, c(seq(0, 47.75, by = 0.25), seq(104, 112, by = 0.25)),
+    intensity = d$intensity, urine = 0
+  ) |>
+    mutate(OCC = ifelse(time >= 48, 2L, 1L))
+  m <- switch(d$mod,
+    mero = mod_mero,
+    pip = mod_pip,
+    tazo = mod_tazo
+  )
+  as.data.frame(rxSolve(m, ev, returnType = "data.frame")) |> mutate(drug = d$drug, dose = d$dose_mg)
+})
+names(nca_sims) <- nca_design$drug
+
+# One draw of each inter-occasion eta per subject and occasion.
+nlmixr2lib:::assertDrawsPerLevel(nca_sims$meropenem, eta = "etaiov_lcl", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(nca_sims$meropenem, eta = "etaiov_lcl_crrt", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(nca_sims$meropenem, eta = "etaiov_lvc", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(nca_sims$meropenem, eta = "etaiov_lvp", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(nca_sims$meropenem, eta = "etaiov_lq", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(nca_sims$piperacillin, eta = "etaiov_lcl", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(nca_sims$piperacillin, eta = "etaiov_lvc", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(nca_sims$tazobactam, eta = "etaiov_lcl", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(nca_sims$tazobactam, eta = "etaiov_lcl_crrt", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(nca_sims$tazobactam, eta = "etaiov_lvc", by = "OCC")
+
+conc <- bind_rows(nca_sims) |>
+  filter(!is.na(Cc)) |>
+  select(drug, id, time, Cc, cl, dose)
+dose_df <- conc |>
+  distinct(drug, id, dose) |>
+  mutate(time = 104)
+
+conc_obj <- PKNCAconc(conc, Cc ~ time | drug + id)
+dose_obj <- PKNCAdose(dose_df, dose ~ time | drug + id)
+intervals <- data.frame(start = 104, end = 112, auclast = TRUE, cmax = TRUE, cmin = TRUE)
+nca <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+
+auc_chk <- nca_res |>
+  filter(PPTESTCD == "auclast") |>
+  left_join(conc[conc$time == 104, c("drug", "id", "cl", "dose")], by = c("drug", "id")) |>
+  mutate(expected = dose / cl, pct_diff = 100 * (PPORRES - expected) / expected)
+
+stopifnot(
+  abs(median(auc_chk$pct_diff)) < 2,
+  quantile(abs(auc_chk$pct_diff), 0.9) < 5
+)
+
+nca_res |>
+  group_by(drug, PPTESTCD) |>
+  summarise(median = signif(median(PPORRES), 3), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  rename("Drug" = drug, "AUC0-8 (mg*h/L)" = auclast, "Cmax (mg/L)" = cmax, "Cmin (mg/L)" = cmin) |>
+  knitr::kable(caption = "Median steady-state NCA over one 8-h interval on occasion 2 (meropenem 1 g, piperacillin 4 g, tazobactam 0.5 g as 30-min infusions; CRRT at the cohort median intensity; anuric). Meropenem is unbound, piperacillin and tazobactam total.")
+```
+
+# Assumptions and deviations
+
+* **Table D intensity and SLED coefficients (Errata).** Supplement 1 Table D
+  prints theta_INTENSITY = 0.48 (RSE 15.1%) and theta_SLED = 0.39 (RSE 31.8%),
+  the reverse of the p. 8 equation CLRRT = 2.2 * (intensity/4)^0.39 *
+  exp(0.48 * SLED). Table D's own bootstrap column settles it: 0.39 with RSE
+  31.8% gives a Wald interval of 0.15-0.63, matching the theta_INTENSITY
+  bootstrap 0.43 (0.13-0.74), and 0.48 with RSE 15.1% gives 0.34-0.62, matching
+  the theta_SLED bootstrap 0.46 (0.31-0.66). The model uses intensity exponent
+  0.39 and SLED coefficient 0.48. The intensity check above, against Table G,
+  agrees.
+* **Plasma flow in the post-filter equation (Errata).** Supplement 1 p. 4
+  defines the adjusted flow as "Blood flow (L/h) / Haematocrit". At 180 mL/min
+  and 26% haematocrit that is 41.5 L/h, four times the 10.8 L/h blood flow it
+  is drawn from. The cited Broeker 2020 framework, and the sibling model
+  `ButraguenoLaiseca_2024_meropenem`, use blood flow * (1 - haematocrit), which
+  the models use (`BFR * 0.06 * (1 - HCT/100)`, about 8 L/h).
+* **RRT gating.** The printed equations do not show an on/off term, but the
+  SLED simulations are stratified by daily session length, which needs the RRT
+  clearance to act only during sessions. `RRT_CRRT_ACTIVE` gates it; keep it at
+  1 throughout for continuous RRT.
+* **RRT intensity covariate.** The paper's intensity is dialysate plus
+  replacement fluid flow, without net ultrafiltration (dialysate flow alone for
+  SLED). It is carried in `RRT_CRRT_EFFLUENT_FLOW`; supply the paper's sum where
+  it is known.
+* **Urine output.** The models take the 24-hour urine volume and apply the
+  paper's thresholds (>= 500 mL/24h for meropenem, >= 100 mL/24h for
+  piperacillin and tazobactam). The tazobactam sentence on Supplement 1 p. 8
+  drops the "<" sign; the Table F footnote gives ">= 100 mL/24h".
+* **Piperacillin CLRRT variability.** Table E reports one term, "IIV + IOV" SD
+  0.15, for the piperacillin RRT clearance. It is encoded as a subject-level
+  random effect. Within one occasion this is identical to an occasion-level
+  effect of the same size; across occasions it makes the RRT clearance fully
+  correlated.
+* **Combined residual error.** Monolix's combined error model is not named in
+  the paper; the combined additive + proportional terms are encoded as
+  Monolix's `combined1` form (standard deviation a + b * f).
+* **Unbound fractions.** Logit-normal in Monolix with no random effects, so
+  the logit of the tabulated fraction is fixed in `ini()` as an estimated
+  typical value with no eta.
+* **Effluent and post-filter equations for piperacillin and tazobactam** use
+  the total pre-filter concentration, as Eq. 1-2 are printed.
+* **Meropenem PTA spread (unresolved).** The model reproduces the published
+  piperacillin and tazobactam PTA tables, but its meropenem concentrations are
+  more spread out than those behind Tables G and H. The published 1 g/day row
+  implies a median clearance of about 4.4 L/h with a narrow lower tail, against
+  about 3.7 L/h here. No combination of the tabulated IIV and IOV (both, either,
+  or neither) reproduces both the median and the tails, and the published
+  simulation settings (covariate values, random effects included) are not
+  reported in enough detail to locate the difference. The parameters are kept
+  as tabulated.
+* **Simulation design.** The PTA reproduction uses 200 subjects per regimen
+  (the authors used 1000), seven days of dosing, haematocrit 26% and blood flow
+  180 mL/min, and a urine output of 150 or 600 mL/24h for the "preserved"
+  strata. The SLED arms run the session at the start of each day.
