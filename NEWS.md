@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Villesen 2007 intravenous morphine and oxycodone ([PMC2376067](https://pmc.ncbi.nlm.nih.gov/articles/PMC2376067/)) -- patients older than 70 years before elective hip replacement.
+- Add Kloft 2003 high-dose carboplatin ([doi:10.1038/sj.bjc.6601215](https://doi.org/10.1038/sj.bjc.6601215)) -- adult men with relapsed or refractory germ cell cancer receiving high-dose chemotherapy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
