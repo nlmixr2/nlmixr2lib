@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Dean 2025 PFOS, PFOA, and PFHxS multi-compartment toxicokinetic models with saturable renal reabsorption ([doi:10.1093/toxsci/kfaf087](https://doi.org/10.1093/toxsci/kfaf087)) -- cynomolgus monkeys and scaled adult humans (`Dean_2025_pfos_cyno`, `Dean_2025_pfos_human`, `Dean_2025_pfoa_cyno`, `Dean_2025_pfoa_human`, `Dean_2025_pfhxs_cyno`, `Dean_2025_pfhxs_human`).
+- Add Yang 2025 Plasma-Lyte A (2-VOFS) and 6% tetrastarch 130/0.4 (1-VOFS) population volume kinetic models ([doi:10.1371/journal.pone.0333135](https://doi.org/10.1371/journal.pone.0333135)) -- healthy anesthetized and conscious domestic shorthair cats (promotes `ANESTH_GA` to `Scope: general`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
