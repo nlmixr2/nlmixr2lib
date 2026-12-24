@@ -2124,6 +2124,8 @@ navbar:
         href: articles/Woillard_2014_ciclosporin.html
       - text: "Ciclosporin sheep (Leber 2023)"
         href: articles/Leber_2023_immunosuppressants_hemoperfusion.html
+      - text: "Cilazapril pbpk (Li 2026)"
+        href: articles/Li_2026_CES1_prodrugs_age.html
       - text: "Cilazapril pbpk (Luo 2024)"
         href: articles/Luo_2024_CES1_cirrhosis.html
       - text: "Cilgavimab (Clegg 2024)"
@@ -3446,6 +3448,8 @@ navbar:
         href: articles/Steichert_2025_enalapril_enalaprilat_pediatric.html
       - text: "Enalapril odmt (Faisal 2019)"
         href: articles/Faisal_2019_enalapril.html
+      - text: "Enalapril pbpk (Li 2026)"
+        href: articles/Li_2026_CES1_prodrugs_age.html
       - text: "Enalapril pbpk (Luo 2024)"
         href: articles/Luo_2024_CES1_cirrhosis.html
       - text: "Enalapril reference (Faisal 2019)"
@@ -7376,6 +7380,8 @@ navbar:
         href: articles/Li_2014_oseltamivir_amantadine_influenza.html
       - text: "Oseltamivir ferret (Reddy 2015)"
         href: articles/Reddy_2015_oseltamivir_ferret.html
+      - text: "Oseltamivir pbpk (Li 2026)"
+        href: articles/Li_2026_CES1_prodrugs_age.html
       - text: "Oseltamivir pbpk (Luo 2024)"
         href: articles/Luo_2024_CES1_cirrhosis.html
       - text: "Oseltamivir qsp (Kamal 2017)"
@@ -13341,6 +13347,7 @@ articles:
   - articles/Li_2025_polymyxinB
   - articles/Li_2025_rivaroxaban
   - articles/Li_2025_tetrahydrocannabinol
+  - articles/Li_2026_CES1_prodrugs_age
   - articles/Li_2026_PF06804103
   - articles/Li_2026_alvespimycin
   - articles/Li_2026_anakinra

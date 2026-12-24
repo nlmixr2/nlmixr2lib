@@ -40,13 +40,31 @@ Li_2026_oseltamivir_pbpk <- function() {
   # jejunum / ileum / cecum / colon names) and the rest-of-body lump, plus
   # their oseltamivir-carboxylate (_oselcarb) counterparts.
   paper_specific_compartments <- c(
-    "wall_stomach", "wall_duodenum", "wall_jejunum",
-    "wall_ileum", "wall_cecum", "wall_colon", "rob",
-    "wall_stomach_oselcarb", "wall_duodenum_oselcarb", "wall_jejunum_oselcarb",
-    "wall_ileum_oselcarb", "wall_cecum_oselcarb", "wall_colon_oselcarb",
-    "rob_oselcarb", "spleen_oselcarb", "liver_oselcarb", "kidney_oselcarb",
-    "lung_oselcarb", "heart_oselcarb", "brain_oselcarb", "muscle_oselcarb",
-    "adipose_oselcarb", "skin_oselcarb", "arterial_oselcarb", "venous_oselcarb"
+    "wall_stomach",
+    "wall_duodenum",
+    "wall_jejunum",
+    "wall_ileum",
+    "wall_cecum",
+    "wall_colon",
+    "rob",
+    "wall_stomach_oselcarb",
+    "wall_duodenum_oselcarb",
+    "wall_jejunum_oselcarb",
+    "wall_ileum_oselcarb",
+    "wall_cecum_oselcarb",
+    "wall_colon_oselcarb",
+    "rob_oselcarb",
+    "spleen_oselcarb",
+    "liver_oselcarb",
+    "kidney_oselcarb",
+    "lung_oselcarb",
+    "heart_oselcarb",
+    "brain_oselcarb",
+    "muscle_oselcarb",
+    "adipose_oselcarb",
+    "skin_oselcarb",
+    "arterial_oselcarb",
+    "venous_oselcarb"
   )
 
   covariateData <- list(
@@ -102,9 +120,24 @@ Li_2026_oseltamivir_pbpk <- function() {
     arterial = list(analyte = "oseltamivir", units = "mg", specimen = "whole blood", verified = TRUE),
     venous = list(analyte = "oseltamivir", units = "mg", specimen = "whole blood", verified = TRUE),
     # ---- oseltamivir carboxylate (active metabolite) ----
-    wall_stomach_oselcarb = list(analyte = "oseltamivir carboxylate", units = "mg", specimen = "tissue", verified = TRUE),
-    wall_duodenum_oselcarb = list(analyte = "oseltamivir carboxylate", units = "mg", specimen = "tissue", verified = TRUE),
-    wall_jejunum_oselcarb = list(analyte = "oseltamivir carboxylate", units = "mg", specimen = "tissue", verified = TRUE),
+    wall_stomach_oselcarb = list(
+      analyte = "oseltamivir carboxylate",
+      units = "mg",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    wall_duodenum_oselcarb = list(
+      analyte = "oseltamivir carboxylate",
+      units = "mg",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    wall_jejunum_oselcarb = list(
+      analyte = "oseltamivir carboxylate",
+      units = "mg",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     wall_ileum_oselcarb = list(analyte = "oseltamivir carboxylate", units = "mg", specimen = "tissue", verified = TRUE),
     wall_cecum_oselcarb = list(analyte = "oseltamivir carboxylate", units = "mg", specimen = "tissue", verified = TRUE),
     wall_colon_oselcarb = list(analyte = "oseltamivir carboxylate", units = "mg", specimen = "tissue", verified = TRUE),
@@ -118,7 +151,12 @@ Li_2026_oseltamivir_pbpk <- function() {
     adipose_oselcarb = list(analyte = "oseltamivir carboxylate", units = "mg", specimen = "tissue", verified = TRUE),
     skin_oselcarb = list(analyte = "oseltamivir carboxylate", units = "mg", specimen = "tissue", verified = TRUE),
     rob_oselcarb = list(analyte = "oseltamivir carboxylate", units = "mg", specimen = "tissue", verified = TRUE),
-    arterial_oselcarb = list(analyte = "oseltamivir carboxylate", units = "mg", specimen = "whole blood", verified = TRUE),
+    arterial_oselcarb = list(
+      analyte = "oseltamivir carboxylate",
+      units = "mg",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
     venous_oselcarb = list(analyte = "oseltamivir carboxylate", units = "mg", specimen = "whole blood", verified = TRUE)
   )
 
@@ -223,22 +261,12 @@ Li_2026_oseltamivir_pbpk <- function() {
     # in the absence of population estimates. Encoded as fixed-omega random
     # effects (variance = log(1 + 0.20^2) = 0.0392) applied multiplicatively;
     # these are an uncertainty distribution, NOT fitted between-subject BSV.
-    eta_peff ~ fixed(0.0392) # Section 2.2, 20% CV on Peff
-    eta_fub_pro ~ fixed(0.0392) # Section 2.2, 20% CV on prodrug fub
-    eta_fub_met ~ fixed(0.0392) # Section 2.2, 20% CV on metabolite fub
-    eta_clint_h ~ fixed(0.0392) # Section 2.2, 20% CV on CLint,CES1
-    eta_clint_r_pro ~ fixed(0.0392) # Section 2.2, 20% CV on prodrug CLint,r
-    eta_clint_r_met ~ fixed(0.0392) # Section 2.2, 20% CV on metabolite CLint,r
-
-    # ================= Residual error (not reported) =================
-    # Li 2026 is a forward predictor assessed by 0.5-2-fold AUC/Cmax agreement
-    # and 5th-95th percentile coverage (Section 2.6), with no fitted sigma.
-    # Non-fitted placeholders per the in-repo PBPK convention
-    # (Luo_2024_oseltamivir_pbpk.R, An_2012_mitoxantrone_human_pbpk.R).
-    propSd <- fixed(0.10)
-    label("Proportional residual error placeholder, oseltamivir (fraction)") # not reported by Li 2026
-    propSd_oselcarb <- fixed(0.10)
-    label("Proportional residual error placeholder, oseltamivir carboxylate (fraction)") # not reported by Li 2026
+    etalpeff_pro ~ fixed(0.0392) # Section 2.2, 20% CV on Peff
+    etalfup_pro ~ fixed(0.0392) # Section 2.2, 20% CV on prodrug fub
+    etalfup_met ~ fixed(0.0392) # Section 2.2, 20% CV on metabolite fub
+    etalclint_h_pro ~ fixed(0.0392) # Section 2.2, 20% CV on CLint,CES1
+    etalclint_r_pro ~ fixed(0.0392) # Section 2.2, 20% CV on prodrug CLint,r
+    etalclint_r_met ~ fixed(0.0392) # Section 2.2, 20% CV on metabolite CLint,r
   })
 
   model({
@@ -282,7 +310,7 @@ Li_2026_oseltamivir_pbpk <- function() {
     ht_p220 <- (74.8 + 3.35 * a220) / (1 - 0.0354 * a220 + 0.00125 * a220 * a220) # Table S4 height, 2-20 y
     ht <- i_p02 * ht_p02 + i_p220 * ht_p220 + (AGE >= 19) * 177.8 # 2-20 y form gives 177.8 cm at 19 y
     bsa <- 0.0235 * ht^0.42246 * bw^0.51456 # Eq 2 (Mosteller-type), H in cm, BW in kg
-    r_gut <- 100 * (0.016 * bsa + 0.01592) # Eq 3, radius in m -> cm
+    r_gut <- 10 * (0.016 * bsa + 0.01592) # Eq 3 radius read as dm (see vignette Errata); -> cm
 
     # =====================================================================
     # PLASMA ALBUMIN (g/L) and UNBOUND FRACTIONS
@@ -299,8 +327,8 @@ Li_2026_oseltamivir_pbpk <- function() {
     # Eq 4: fup,age = 1 / (1 + ALB,age * (1 - fup,adult) / (ALB,adult * fup,adult))
     fup_pro <- 1 / (1 + alb * (1 - fup_pro_a) / (alb_adult * fup_pro_a))
     fup_met <- 1 / (1 + alb * (1 - fup_met_a) / (alb_adult * fup_met_a))
-    fub_pro <- fup_pro / bpr_pro * exp(eta_fub_pro)
-    fub_met <- fup_met / bpr_met * exp(eta_fub_met)
+    fub_pro <- fup_pro / bpr_pro * exp(etalfup_pro)
+    fub_met <- fup_met / bpr_met * exp(etalfup_met)
 
     # =====================================================================
     # HEPATIC CES1 INTRINSIC CLEARANCE (L/min)
@@ -308,7 +336,7 @@ Li_2026_oseltamivir_pbpk <- function() {
     # RCES1 Eq 7 for pediatrics, 1 for adults and geriatrics.
     # =====================================================================
     rces1 <- (AGE < 19) * (0.1491 * log(age_s) + 0.5704) + (AGE >= 19) * 1 # Eq 7
-    clint_h <- exp(lclint_h_pro) * rces1 * (wh / 1.638) * exp(eta_clint_h)
+    clint_h <- exp(lclint_h_pro) * rces1 * (wh / 1.638) * exp(etalclint_h_pro)
 
     # =====================================================================
     # GLOMERULAR FILTRATION RATE (mL/min) and RENAL CLEARANCE SCALING
@@ -329,8 +357,8 @@ Li_2026_oseltamivir_pbpk <- function() {
     clr_met_adult <- qr_adult * fup_met_a * exp(lclint_r_met) / (qr_adult + fup_met_a * exp(lclint_r_met))
     # Age scaling of CLr by (GFR * fup), Eq 8/11, then back to CLint,r (Eq S12
     # inverse). fup,adult cancels in the ratio so only GFR*fup(age) is carried.
-    clr_pro <- clr_pro_adult * (gfr * fup_pro) / (gfr_adult * fup_pro_a) * exp(eta_clint_r_pro)
-    clr_met <- clr_met_adult * (gfr * fup_met) / (gfr_adult * fup_met_a) * exp(eta_clint_r_met)
+    clr_pro <- clr_pro_adult * (gfr * fup_pro) / (gfr_adult * fup_pro_a) * exp(etalclint_r_pro)
+    clr_met <- clr_met_adult * (gfr * fup_met) / (gfr_adult * fup_met_a) * exp(etalclint_r_met)
     clint_r_pro <- qr * clr_pro / (fub_pro * (qr - clr_pro))
     clint_r_met <- qr * clr_met / (fub_met * (qr - clr_met))
 
@@ -350,7 +378,7 @@ Li_2026_oseltamivir_pbpk <- function() {
     kt3 <- 0.04 # ileum transit [29]
     kt4 <- 0.003 # cecum transit [29]
     kt5 <- 0.001 # colon transit [29]
-    peff <- exp(lpeff_pro) * exp(eta_peff)
+    peff <- exp(lpeff_pro) * exp(etalpeff_pro)
     ka <- 2 * (peff * 1e-4) / r_gut * 60 # Eq S4, cm/s -> 1/min
 
     # =====================================================================
@@ -511,11 +539,12 @@ Li_2026_oseltamivir_pbpk <- function() {
 
     # =====================================================================
     # OBSERVATIONS: venous PLASMA concentrations (blood / Rb), in mg/L = ug/mL.
+    # Both analytes are plain prediction outputs (no fitted residual error:
+    # Li 2026 is a forward predictor whose 5th-95th prediction bands come from
+    # the Monte-Carlo parameter CVs above, Section 2.2 / 2.6). This two-output
+    # convention mirrors Wang_2022_daidzein_equol_pbpk.R.
     # =====================================================================
     Cc <- c_ven / bpr_pro
     Cc_oselcarb <- c_ven_m / bpr_met
-
-    Cc ~ prop(propSd)
-    Cc_oselcarb ~ prop(propSd_oselcarb)
   })
 }

@@ -2,6 +2,12 @@
 
 # development version
 
+- Add Li 2026 oseltamivir whole-body CES1 prodrug-metabolite PBPK ([doi:10.3390/pharmaceutics18101211](https://doi.org/10.3390/pharmaceutics18101211)) -- humans across neonatal, pediatric, adult and geriatric age groups.
+
+- Add Li 2026 enalapril whole-body CES1 prodrug-metabolite PBPK ([doi:10.3390/pharmaceutics18101211](https://doi.org/10.3390/pharmaceutics18101211)) -- humans across pediatric, adult and geriatric age groups.
+
+- Add Li 2026 cilazapril whole-body CES1 prodrug-metabolite PBPK ([doi:10.3390/pharmaceutics18101211](https://doi.org/10.3390/pharmaceutics18101211)) -- adult and geriatric humans.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
