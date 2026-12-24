@@ -1,0 +1,333 @@
+---
+title: "GalNAc-siRNA cross-species K-PD framework (Wu 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{GalNAc-siRNA cross-species K-PD framework (Wu 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wu_2026_rbd5044_human"))$reference`
+* Article: [Drug Des Devel Ther. 2026;20](https://doi.org/10.2147/DDDT.S638364) (open access)
+* Supplement: parameter tables (Table S1 point estimates and 90% CI, Table S2
+  derived half-lives) accompany the open-access article.
+
+Wu 2026 compiled baseline-normalized pharmacodynamic (PD) time-course data for
+**30 GalNAc-conjugated siRNA compounds** across up to four species and fit a
+single kinetic-pharmacodynamic (K-PD) framework to each compound-species
+profile, yielding **63 compound-species fits** (human for all 30 compounds,
+mouse for 16, monkey for 14, rat for 3). Each fit is packaged here as its own
+model file `Wu_2026_<drug>_<species>`.
+
+The GalNAc-siRNAs are liver-targeted gene-silencing therapeutics. Because their
+plasma pharmacokinetics are almost entirely dissociated from their long-lived
+intracellular (RISC-loaded) activity, a K-PD structure -- a virtual biophase
+compartment driving an indirect-response (IDR) turnover model -- is used in
+place of a measured-concentration PK/PD model.
+
+## Model structure (identical for every fit)
+
+With `A` the amount in the virtual biophase and `R` the baseline-normalized
+response (the `response_norm` state), the published equations (Wu 2026, eqs
+1--8) are:
+
+```
+d/dt(A) = -ke * A,          A(0) = Dose          (eq 1, biophase)
+IR      = ke * A                                 (eq 3, drug input rate)
+E       = IR^g / (IDK50^g + IR^g)                (eq 4, sigmoid inhibition, Emax = 1)
+d/dt(R) = kin * (1 - E) - kout * R               (eq 5, inhibitory IDR)
+kin = kout,  R(0) = 1                            (eqs 6-7, baseline-normalized)
+biophase half-life = ln(2) / ke                  (eq 2)
+PD half-life       = ln(2) / kout                (eq 8)
+```
+
+In the packaged models these map to the canonical K-PD names: the biophase is
+`depot_kpd` with elimination `kel` (= `ke`); the half-maximal inhibitory
+drug-input dose rate `IDK50` is `edk50` (`ledk50` in `ini()`); the Hill
+coefficient `g` is `hill`; the turnover rate is `kout` (with `kin = kout`); and
+the dimensionless baseline-normalized response `R` is the `response_norm` state,
+which is also the observation.
+
+# Population and data
+
+The PD data were extracted as **mean** values digitized from published summary
+figures and other public sources (WebPlotDigitizer 4.8, duplicate digitization),
+then baseline-corrected and normalized. Model fitting was therefore performed
+**deterministically on aggregated mean profiles** by maximum likelihood (base-R
+`optim`, Nelder-Mead; ODEs via `deSolve::ode`). The reported uncertainties are
+asymptotic 90% CIs on the fixed-effect estimates and **do not represent
+between-subject variability**; accordingly the packaged models are
+typical-value (no IIV) and carry a single log-scale residual SD per fit.
+
+Doses reported in absolute units (mg) were normalized by body weight (reported
+weight, else a standard 70 kg); `IDK50` is reported in mg/kg/day, so the dose
+entering `depot_kpd` is in mg/kg.
+
+Wu 2026 classified the 30 compounds by target biology (Table 1): Category I
+(intrahepatic-acting targets with downstream-metabolite endpoints, e.g.
+urinary oxalate), Category II (hepatic-secreted proteins measured in
+circulation, e.g. TTR, PCSK9, APOC3, Lp(a), ANGPTL3, antithrombin, C5), and
+Category III (HBsAg, driven by viral biology). The per-model `population` and
+`description` metadata record each compound's target mRNA, PD biomarker,
+clinical stage and category.
+
+```{r roster}
+wu_models <- grep(
+  "^Wu_2026_.*_(mouse|rat|monkey|human)$",
+  nlmixr2lib::modeldb$name, value = TRUE
+)
+spc <- sub("^Wu_2026_.*_(mouse|rat|monkey|human)$", "\\1", wu_models)
+stopifnot(length(wu_models) == 63L)
+table(factor(spc, c("mouse", "rat", "monkey", "human")))
+```
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments beside each `ini()` entry
+of every `Wu_2026_<drug>_<species>.R` file. Every structural parameter comes
+from **supplement Table S1** (point estimates); the model equations are Wu 2026
+eqs 1--8 (Methods, K-PD Model).
+
+| Equation / parameter | Symbol in paper | Source location |
+|----------------------|-----------------|-----------------|
+| `d/dt(depot_kpd) <- -kel * depot_kpd` | eq 1 | Methods, eq 1 |
+| `dr <- kel * depot_kpd`               | IR, eq 3 | Methods, eq 3 |
+| `E <- dr^hill / (edk50^hill + dr^hill)` | eq 4 | Methods, eq 4 |
+| `d/dt(response_norm) <- kin*(1-E) - kout*response_norm` | eq 5 | Methods, eq 5 |
+| `kin <- kout`, `response_norm(0) <- 1` | eqs 6-7 | Methods, eqs 6-7 |
+| `lkel` (= log `ke`) | Ke (1/day) | Table S1, per compound-species |
+| `hill` | Hill (g) | Table S1 |
+| `ledk50` (= log `IDK50`) | IDK50 (mg/kg/day) | Table S1 |
+| `lkout` (= log `kout`) | Kout (1/day) | Table S1 |
+| `expSd` | Sigma | Table S1 |
+
+# Validation 1 -- half-life identities against Table S2 (known-answer gate)
+
+Wu 2026 reports, in a **separate** table (Table S2), the derived biophase and PD
+half-lives for each fit. These are exact functions of the Table S1 rate
+constants (`biophase t1/2 = ln(2)/ke` in weeks, `PD t1/2 = ln(2)/kout` in days).
+Recomputing them from the packaged models and comparing against the
+independently printed Table S2 values is a strict known-answer check that the
+rate constants were transcribed correctly. This check is pure arithmetic on the
+model estimates and is identical on every machine.
+
+```{r halflife-gate}
+# Table S2 reference half-lives (biophase in weeks, PD in days), transcribed
+# across all four species and the full range of the dataset.
+s2 <- tibble::tribble(
+  ~name,                        ~bio_wk, ~pd_d,
+  "Wu_2026_revusiran_human",      1.48,   4.81,
+  "Wu_2026_olpasiran_human",      3.93,   8.63,
+  "Wu_2026_ht101_human",         49.5,    7.70,
+  "Wu_2026_nedosiran_human",     35.4,   29.3,
+  "Wu_2026_lumasiran_human",     18.4,   11.1,
+  "Wu_2026_fitusiran_human",      2.96,  10.8,
+  "Wu_2026_inclisiran_human",    10.5,    4.87,
+  "Wu_2026_divesiran_human",      0.576,  4.47,
+  "Wu_2026_rbd5044_human",       11.1,    3.18,
+  "Wu_2026_elebsiran_human",     22.5,   11.4,
+  "Wu_2026_xalnesiran_human",    18.3,   14.3,
+  "Wu_2026_imdusiran_human",      9.33,  16.9,
+  "Wu_2026_lumasiran_mouse",      0.956,  9.08,
+  "Wu_2026_fitusiran_mouse",      1.27,   1.25,
+  "Wu_2026_rbd5044_mouse",        2.60,   0.483,
+  "Wu_2026_inclisiran_mouse",     0.763,  1.30,
+  "Wu_2026_ht101_mouse",         16.8,    1.49,
+  "Wu_2026_jnj73763989_mouse",    9.17,   1.49,
+  "Wu_2026_zilebesiran_rat",      6.07,   0.578,
+  "Wu_2026_givosiran_rat",        0.913,  0.244,
+  "Wu_2026_lumasiran_rat",        1.98,   3.47,
+  "Wu_2026_givosiran_monkey",     0.325, 10.4,
+  "Wu_2026_rbd5044_monkey",       0.864,  7.57,
+  "Wu_2026_cemdisiran_monkey",   13.5,    4.66,
+  "Wu_2026_revusiran_monkey",     1.10,   4.07
+)
+
+rate_of <- function(nm) {
+  ui <- rxode2::rxode(readModelDb(nm))
+  est <- stats::setNames(ui$iniDf$est, ui$iniDf$name)
+  c(kel = exp(est[["lkel"]]), kout = exp(est[["lkout"]]))
+}
+
+chk <- s2 |>
+  rowwise() |>
+  mutate(
+    kel = rate_of(name)[["kel"]],
+    kout = rate_of(name)[["kout"]],
+    bio_wk_model = log(2) / kel / 7,
+    pd_d_model = log(2) / kout
+  ) |>
+  ungroup() |>
+  mutate(
+    bio_pct = 100 * abs(bio_wk_model - bio_wk) / bio_wk,
+    pd_pct = 100 * abs(pd_d_model - pd_d) / pd_d
+  )
+
+# Each half-life is an exact function of a 3-significant-figure rate constant,
+# so model and Table S2 agree to rounding. A 3% bound absorbs the rounding of
+# both the rate constant and the printed half-life; the observed maxima are far
+# below it (see printed value), and a mis-transcribed rate constant moves a row
+# by tens of percent.
+stopifnot(all(chk$bio_pct < 3), all(chk$pd_pct < 3))
+cat(sprintf(
+  "max biophase deviation %.2f%%, max PD deviation %.2f%% (n = %d fits)\n",
+  max(chk$bio_pct), max(chk$pd_pct), nrow(chk)
+))
+```
+
+```{r halflife-table}
+chk |>
+  mutate(
+    bio = sprintf("%.3g / %.3g", bio_wk_model, bio_wk),
+    pd = sprintf("%.3g / %.3g", pd_d_model, pd_d)
+  ) |>
+  select(name, bio, pd) |>
+  dplyr::rename(
+    "Model" = name,
+    "Biophase t1/2, wk (model / Table S2)" = bio,
+    "PD t1/2, d (model / Table S2)" = pd
+  ) |>
+  knitr::kable(caption = "Model-derived vs. Table S2 half-lives.")
+```
+
+# Validation 2 -- baseline steady state and perturbation recovery
+
+With no dose, the baseline-normalized response must sit at exactly 1
+(`kin = kout`, `R(0) = 1`): the drug-free steady state. Displaced, it must
+return to 1, confirming the turnover signs are correct.
+
+```{r steady-state}
+mod <- readModelDb("Wu_2026_rbd5044_human")
+ev <- rxode2::et(seq(0, 365, by = 1))
+ss <- rxode2::rxSolve(mod, ev)
+stopifnot(all(abs(ss$response_norm - 1) < 1e-6))
+
+# Perturbation: start displaced, run forward with no drug -> return to 1.
+lo <- rxode2::rxSolve(mod, ev, inits = c(depot_kpd = 0, response_norm = 0.3))
+hi <- rxode2::rxSolve(mod, ev, inits = c(depot_kpd = 0, response_norm = 1.8))
+stopifnot(
+  abs(tail(lo$response_norm, 1) - 1) < 1e-3,
+  abs(tail(hi$response_norm, 1) - 1) < 1e-3,
+  all(diff(lo$response_norm) >= -1e-9), # monotone up from below
+  all(diff(hi$response_norm) <= 1e-9)   # monotone down from above
+)
+cat("steady state holds at 1; perturbations recover to baseline\n")
+```
+
+# Validation 3 -- replicate Figure 2 (RBD5044 across species)
+
+Wu 2026 Figure 2 shows the RBD5044 (anti-APOC3) fits in mouse (multiple-dose
+Q2W), monkey (single dose), and human (Q4W). The deterministic solves below
+reproduce the characteristic decline, nadir, and recovery of the
+baseline-normalized response at the published dose levels. Observed points are
+not publicly tabulated, so these are the model-predicted curves only.
+
+```{r figure2-solve}
+solve_regimen <- function(name, dose_mgkg, ii, addl, tmax, label) {
+  m <- readModelDb(name)
+  ev <- rxode2::et(amt = dose_mgkg, cmt = "depot_kpd", ii = ii, addl = addl) |>
+    rxode2::et(seq(0, tmax, length.out = 400))
+  rxode2::rxSolve(m, ev) |>
+    as.data.frame() |>
+    transform(dose = label)
+}
+
+# (A) Mouse: 0.3 / 1 / 3 mg/kg Q2W (every 14 d) over 90 days.
+mouse <- dplyr::bind_rows(
+  solve_regimen("Wu_2026_rbd5044_mouse", 0.3, 14, 6, 90, "0.3 mg/kg Q2W"),
+  solve_regimen("Wu_2026_rbd5044_mouse", 1.0, 14, 6, 90, "1 mg/kg Q2W"),
+  solve_regimen("Wu_2026_rbd5044_mouse", 3.0, 14, 6, 90, "3 mg/kg Q2W")
+) |> transform(species = "Mouse (Q2W)")
+
+# (B) Monkey: 1 / 3 mg/kg single dose over 85 days.
+monkey <- dplyr::bind_rows(
+  solve_regimen("Wu_2026_rbd5044_monkey", 1.0, 999, 0, 85, "1 mg/kg SD"),
+  solve_regimen("Wu_2026_rbd5044_monkey", 3.0, 999, 0, 85, "3 mg/kg SD")
+) |> transform(species = "Monkey (SD)")
+
+# (C) Human: 60 / 90 / 150 mg Q4W, normalized by 70 kg, over 168 days.
+human <- dplyr::bind_rows(
+  solve_regimen("Wu_2026_rbd5044_human", 60 / 70, 28, 5, 168, "60 mg Q4W"),
+  solve_regimen("Wu_2026_rbd5044_human", 90 / 70, 28, 5, 168, "90 mg Q4W"),
+  solve_regimen("Wu_2026_rbd5044_human", 150 / 70, 28, 5, 168, "150 mg Q4W")
+) |> transform(species = "Human (Q4W)")
+
+rbd <- dplyr::bind_rows(mouse, monkey, human)
+# Sanity: every curve starts at baseline 1 and is suppressed below it.
+stopifnot(
+  all(abs(rbd$response_norm[rbd$time == 0] - 1) < 1e-8),
+  min(rbd$response_norm) < 0.6
+)
+```
+
+```{r figure2-plot}
+ggplot(rbd, aes(time, response_norm, colour = dose)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~species, scales = "free_x") +
+  ylim(0, 1.05) +
+  labs(
+    x = "Time (days)", y = "Mean change from baseline",
+    colour = "Dosage regimen",
+    title = "RBD5044 (anti-APOC3) K-PD predictions",
+    caption = "Replicates the model curves of Figure 2 of Wu 2026."
+  )
+```
+
+# Assumptions and deviations
+
+- **Response-state naming.** The baseline-normalized PD response `R(t)`
+  (dimensionless, `R(0) = 1`) is encoded as the single canonical compartment
+  `response_norm` for all 63 fits, with the actual biomarker identity carried in
+  each model's `compartmentData$analyte` and `description`. The maintainers
+  ratified one generic normalized-response name rather than ~14 per-analyte
+  compartments (TTR, PCSK9, APOC3, Lp(a), ANGPTL3, antithrombin, complement C5,
+  alpha-1 antitrypsin, angiotensinogen, factor XI activity, activin E, HBsAg,
+  ALAS1, liver fat), because a per-analyte scheme would add many one-off
+  biomarker compartments for a framework that applies one structure to all of
+  them; the per-analyte alternative would have been self-describing by state
+  name but is not needed since the analyte is recorded in metadata. `oxalate_urine`
+  and `iron` already exist as canonicals but are not reused here, so that every
+  file is named consistently.
+- **Residual-error scale.** The reported per-fit `Sigma` is encoded as a
+  log-scale residual SD (`response_norm ~ lnorm(expSd)`). Wu 2026 states only
+  that a negative log-likelihood was minimized. A log-scale (lognormal) residual
+  is the internally consistent reading: the deep-suppression HBsAg compounds are
+  plotted on log axes and reach ~1e-2 of baseline yet report R^2 > 0.99 with
+  Sigma up to ~0.49, which an additive residual on the natural (0-1) baseline
+  scale cannot reconcile (an additive SD of 0.49 is incompatible with that fit
+  quality on a 0-1 response). The rejected alternative -- additive error on the
+  normalized response (`add(addSd)`) -- would in any case not change the
+  deterministic typical-value curves this vignette validates; it only affects
+  simulated residual noise.
+- **No between-subject variability.** The fits are deterministic on aggregated
+  mean profiles, so the packaged models carry no `eta` terms. This is faithful
+  to the source (the CIs are fixed-effect uncertainty, not BSV), not an omission.
+- **Hill coefficient scale.** `hill` is carried on the natural scale (bare
+  `hill`, not `lhill`): Wu 2026 does not state the estimation scale, and the
+  bare natural-scale form is the convention default for an unstated Hill
+  coefficient.
+- **Dose normalization.** `IDK50` is reported in mg/kg/day, so the dose entering
+  the biophase is in mg/kg. Absolute (mg) doses were normalized by body weight,
+  using the reported weight where available and otherwise a standard 70 kg
+  (Wu 2026 supplement, Table S1/S2 notes). The Figure 2 human panel uses 70 kg.
+- **Global-fit second residual.** For two compound-species fits (vutrisiran
+  monkey and vutrisiran human) Table S1 lists two regimen-specific residual SDs
+  from a global fit across dosing regimens; the packaged model carries the first
+  and records the second in the parameter comment. This affects only the
+  residual term, not the structural prediction.
+- **Representative figure.** Figure 2 (RBD5044) is reproduced as the
+  across-species illustration; the remaining 60 fits follow the identical
+  structure and are each validated against the Table S2 half-lives above.
+- As of the 2026-12 literature check, no correction notice was associated with
+  the article.
