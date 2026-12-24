@@ -8942,6 +8942,8 @@ navbar:
         href: articles/Wilbaux_2022_roblitinib.html
       - text: "Rocatinlimab (Okada 2025)"
         href: articles/Okada_2025_rocatinlimab.html
+      - text: "Rocuronium beagle (Li 2025)"
+        href: articles/Li_2025_rocuronium_beagle.html
       - text: "Roflumilast (Facius 2018)"
         href: articles/Facius_2018_roflumilast.html
       - text: "Roflumilast (Lahu 2010)"
@@ -13340,6 +13342,7 @@ articles:
   - articles/Li_2025_patritumabDeruxtecan_exposure_response
   - articles/Li_2025_polymyxinB
   - articles/Li_2025_rivaroxaban
+  - articles/Li_2025_rocuronium_beagle
   - articles/Li_2025_tetrahydrocannabinol
   - articles/Li_2026_PF06804103
   - articles/Li_2026_alvespimycin

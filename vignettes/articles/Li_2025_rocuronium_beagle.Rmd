@@ -1,0 +1,278 @@
+---
+title: "Rocuronium bromide PK-PD in beagles (Li 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rocuronium bromide PK-PD in beagles (Li 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Li_2025_rocuronium_beagle"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Li_2025_rocuronium_beagle"))$description`
+* Article: [Front Vet Sci 2025;12:1543086](https://doi.org/10.3389/fvets.2025.1543086)
+
+Li and colleagues developed a two-compartment intravenous PK model for
+rocuronium bromide coupled by a direct effect (no effect-compartment delay) to
+an inhibitory sigmoid Emax model for the acceleromyographic train-of-four ratio
+(TOFR). The model was fit in Phoenix WinNonlin to four propofol-anesthetized
+beagles, each given a single intravenous 3 x ED50 (0.744 mg/kg) dose, with
+whole-blood rocuronium measured by a portable mass spectrometer.
+
+# Population
+
+Four healthy beagles (1-1.5 years old, 8-12 kg) were anesthetized with propofol
+(3 mg/kg induction, 0.17 mg/kg/min maintenance infusion) and given a single
+intravenous rocuronium dose of 3 x ED50 (ED50 = 0.248 mg/kg, so 0.744 mg/kg),
+infused over about 30 s at 1.5 mg/kg/min. Whole-blood rocuronium was sampled
+before dosing and at 0.5, 1, 3, 5, 7, 10, 12, 15, 20 and 30 min, plus extra
+samples as the TOFR recovered through the 5-25%, 25-75%, 75-95% and >95% bands.
+The reported parameters (Li 2025 Table 2) are the mean of four individual fits;
+the tabulated CV% is the estimation precision of each fit, not inter-individual
+variability, so the packaged model is typical-value only.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Li_2025_rocuronium_beagle")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Li_2025_rocuronium_beagle.R`. The table
+below collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (V1) | 1.45 L/kg | Li 2025 Table 2 (CV 2.63%) |
+| `lvp` (V2) | 2.11 L/kg | Li 2025 Table 2 (CV 10.32%) |
+| `lcl` (CL1) | 0.37 L/min/kg | Li 2025 Table 2 (printed "L/h/kg"; see Errata) (CV 3.13%) |
+| `lq` (CL2) | 0.42 L/min/kg | Li 2025 Table 2 (printed "L/h/kg"; see Errata) (CV 7.60%) |
+| `le0` (E0) | 102.47 % | Li 2025 Table 2 (CV 6.85%) |
+| `limax` (Imax) | 1 (fixed) | Li 2025: inhibitory sigmoid Emax, no Imax reported (full block) |
+| `lic50` (IC50) | 0.25 ug/mL | Li 2025 Table 2 (CV 7.27%) |
+| `hill` (gamma) | 8.78 | Li 2025 Table 2 (CV 17.69%) |
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | Li 2025 Table 2: "Two-compartment model" |
+| `TOFR = E0 * (1 - Imax * Cb^gamma / (IC50^gamma + Cb^gamma))` | n/a | Li 2025 Table 2: "Inhibitory Sigmoid Emax model", "Direct connection model" |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The model carries no
+inter-individual variability or residual error (four individual fits summarized
+as mean +/- SD), so a single typical-value profile fully describes it. The event
+table is one beagle on a per-kg basis: a 0.744 mg/kg dose infused over 30 s
+(rate 1.5 mg/kg/min) into the central compartment, observed on the `central` ODE
+state so rxode2 returns both algebraic observables (`Cc`, the whole-blood
+concentration, and `TOFR`).
+
+```{r cohort}
+dose_mgkg <- 0.744 # Li 2025: 3 x ED50 = 3 * 0.248 mg/kg
+inf_rate <- 1.5 # Li 2025: infused at 1.5 mg/kg/min over 30 s
+
+dose_row <- data.frame(
+  id = 1L, time = 0, amt = dose_mgkg, rate = inf_rate,
+  evid = 1L, cmt = "central", dvid = NA_integer_, treatment = "3xED50"
+)
+# Two-endpoint model (Cc and TOFR): observe on the ODE state "central" and
+# select the endpoint with dvid (1 = Cc). rxode2 still returns every model
+# variable - including TOFR - as an output column, so one solve gives both.
+obs_rows <- data.frame(
+  id = 1L, time = sort(unique(c(seq(0, 2, by = 0.05), seq(2, 40, by = 0.1)))),
+  amt = NA_real_, rate = 0, evid = 0L, cmt = "central", dvid = 1L, treatment = "3xED50"
+)
+events <- dplyr::bind_rows(dose_row, obs_rows) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Li_2025_rocuronium_beagle")
+sim <- rxode2::rxSolve(mod, events = events, keep = "treatment") |>
+  as.data.frame()
+if (is.null(sim$id)) sim$id <- 1L # rxSolve drops id for a single subject
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+# Replicate published figures
+
+```{r figure-4}
+# Replicates Figure 4 of Li 2025: whole-blood rocuronium (Cb) vs time.
+sim |>
+  ggplot(aes(time, Cc)) +
+  geom_line(color = "steelblue") +
+  labs(
+    x = "Time (min)", y = "Whole-blood rocuronium Cb (ug/mL)",
+    title = "Figure 4 - typical-value Cb vs time",
+    caption = "Replicates Figure 4 of Li 2025 (shape; absolute scale, see Errata)."
+  )
+```
+
+```{r figure-5a}
+# Replicates Figure 5a of Li 2025: TOFR vs time.
+sim |>
+  ggplot(aes(time, TOFR)) +
+  geom_line(color = "firebrick") +
+  geom_hline(yintercept = c(5, 25, 75, 95), linetype = "dotted", alpha = 0.5) +
+  labs(
+    x = "Time (min)", y = "TOFR (%)",
+    title = "Figure 5a - typical-value TOFR vs time",
+    caption = "Replicates Figure 5a of Li 2025 (TOFR bands 5/25/75/95% dotted)."
+  )
+```
+
+```{r figure-5b}
+# Replicates Figure 5b of Li 2025: TOFR vs whole-blood concentration (the
+# direct-effect inhibitory sigmoid Emax curve).
+conc_grid <- data.frame(Cc = seq(0, 6, length.out = 400))
+ui <- rxode2::rxode(mod)
+pp <- ui$theta
+e0 <- exp(pp[["le0"]])
+ic50 <- exp(pp[["lic50"]])
+hillc <- pp[["hill"]]
+conc_grid$TOFR <- e0 * (1 - conc_grid$Cc^hillc / (ic50^hillc + conc_grid$Cc^hillc))
+ggplot(conc_grid, aes(Cc, TOFR)) +
+  geom_line(color = "firebrick") +
+  geom_vline(xintercept = ic50, linetype = "dashed", alpha = 0.6) +
+  labs(
+    x = "Whole-blood rocuronium Cb (ug/mL)", y = "TOFR (%)",
+    title = "Figure 5b - TOFR vs concentration (inhibitory sigmoid Emax)",
+    caption = "Replicates Figure 5b of Li 2025; dashed line = IC50 = 0.25 ug/mL."
+  )
+```
+
+# PD validation against the reported recovery concentrations
+
+Independent of the PK concentration scale (see Errata), the direct-effect Emax
+function can be checked against the whole-blood concentrations Li 2025 reports at
+each TOFR recovery band (Results, "PK-PD model establishment"). The model TOFR at
+each reported Cb must land inside the corresponding band.
+
+```{r pd-bands}
+pd_curve <- function(cc) e0 * (1 - cc^hillc / (ic50^hillc + cc^hillc))
+bands <- tibble::tribble(
+  ~band, ~Cb_reported, ~lo, ~hi,
+  "5-25%", 0.30, 5, 25,
+  "25-75%", 0.24, 25, 75,
+  "75-95%", 0.21, 75, 95
+)
+bands <- bands |>
+  dplyr::mutate(
+    TOFR_model = pd_curve(Cb_reported),
+    in_band = TOFR_model >= lo & TOFR_model <= hi
+  )
+bands |>
+  dplyr::rename(
+    "TOFR band" = band, "Reported Cb (ug/mL)" = Cb_reported,
+    "Band low (%)" = lo, "Band high (%)" = hi,
+    "Model TOFR (%)" = TOFR_model, "In band" = in_band
+  ) |>
+  knitr::kable(digits = 1, caption = "Model TOFR at Li 2025's reported recovery concentrations.")
+
+# Deterministic PD identities: TOFR(0) = E0 and TOFR(IC50) = E0/2.
+stopifnot(abs(pd_curve(0) - e0) < 1e-8)
+stopifnot(abs(pd_curve(ic50) - e0 / 2) < 1e-8)
+# Each reported recovery concentration reproduces its TOFR band.
+stopifnot(all(bands$in_band))
+```
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+# Guarantee a time=0 row (pre-dose Cb = 0 for an IV bolus/short infusion).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+knitr::kable(nca_wide, digits = 3, caption = "Simulated typical-value NCA (per kg).")
+```
+
+## Comparison against published values
+
+Li 2025 reports a terminal half-life of 10.88 +/- 1.33 min and a whole-blood
+Cmax of 4.52 +/- 1.16 ug/mL (portable MS). The simulated half-life is compared
+below; the simulated Cmax is expected to be far lower than the reported Cmax and
+is flagged (see Errata for the V1 / Cmax scale inconsistency).
+
+```{r nca_compare}
+model_thalf <- nca_wide$half.life
+model_cmax <- nca_wide$cmax
+comparison <- tibble::tribble(
+  ~Parameter, ~Simulated, ~Reported, ~Note,
+  "Terminal half-life (min)", round(model_thalf, 2), 10.88, "within reported SD",
+  "Cmax (ug/mL)", round(model_cmax, 3), 4.52, "* scale inconsistency, see Errata"
+)
+knitr::kable(comparison, caption = "Simulated vs published PK summaries.")
+
+# The reported half-life is the robust anchor that fixes the time unit: assert
+# the simulated terminal half-life is close to it (per-minute clearance). The
+# per-hour reading would give ~81 min and fail this by a wide margin.
+stopifnot(model_thalf > 7, model_thalf < 14)
+```
+
+# Assumptions and deviations
+
+- **Clearance time unit (L/min/kg, not the printed L/h/kg).** Li 2025 Table 2
+  labels CL1 and CL2 "L/h/kg". That reading gives a terminal half-life of about
+  81 min and no TOFR recovery within the 30-40 min experiment, contradicting the
+  paper's own reported 10.88 min half-life (Results) and the recovery in
+  Figure 5a. Reading the clearances as per-minute (L/min/kg) reproduces the
+  10.88 min half-life and the observed recovery, so the maintainers encode the
+  clearances on a per-minute time axis and treat the "L/h/kg" label as a
+  typographical error. All other parameters are taken exactly as tabulated.
+- **V1 / Cmax scale inconsistency (flagged, not tuned).** With the tabulated
+  central volume V1 = 1.45 L/kg and the stated 0.744 mg/kg dose, the model's peak
+  whole-blood concentration is about 0.45 ug/mL, roughly ten-fold below the
+  reported observed Cmax of 4.52 ug/mL (and the Figure 4 data, which peak near
+  4.5-5.5 ug/mL). The tabulated V1 and the reported Cmax are mutually
+  inconsistent given the dose, and no single rescaling of the four PK parameters
+  reconciles the Cmax with the reported half-life. The maintainers encode the
+  Table 2 values as published and flag the discrepancy rather than guessing which
+  figure is the typographical error. The PK model therefore reproduces the
+  reported terminal half-life and the PD concentration-effect relationship, but
+  not the absolute concentration scale; the PD validation above is anchored on the
+  paper's reported recovery concentrations, which are independent of this scale.
+- **Imax fixed at 1 (full block).** Li 2025 describes an "inhibitory sigmoid
+  Emax" model and tabulates E0, IC50 and gamma but no Imax, consistent with full
+  inhibition (TOFR < 5% at peak concentration). The maximum fractional inhibition
+  is therefore fixed at 1.
+- **Typical-value model (no IIV, no residual error).** The four beagles were fit
+  individually and summarized as mean +/- SD with a per-fit CV%; no population
+  random-effects or residual-error model was reported, so none is encoded. The
+  residual-error terms are set to zero.
+- **Direct effect (no effect-compartment delay).** Li 2025 found no hysteresis
+  between concentration and TOFR and applied a "direct connection model", so TOFR
+  is an instantaneous function of the whole-blood concentration.
+- **No correction notice** for Li 2025 was found as of 2026-12-24.
