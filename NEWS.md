@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Alvariza 2025 phenobarbital ([doi:10.3389/fvets.2025.1644003](https://doi.org/10.3389/fvets.2025.1644003)) -- client-owned dogs with epilepsy.
+- Add Dean 2025 PFOS, PFOA, and PFHxS multi-compartment toxicokinetic models with saturable renal reabsorption ([doi:10.1093/toxsci/kfaf087](https://doi.org/10.1093/toxsci/kfaf087)) -- cynomolgus monkeys and scaled adult humans (`Dean_2025_pfos_cyno`, `Dean_2025_pfos_human`, `Dean_2025_pfoa_cyno`, `Dean_2025_pfoa_human`, `Dean_2025_pfhxs_cyno`, `Dean_2025_pfhxs_human`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
