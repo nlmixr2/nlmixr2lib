@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Smidt 2026 VENT-02 IL-1beta inhibition exposure-response ([doi:10.1111/cts.70578](https://doi.org/10.1111/cts.70578)) -- healthy volunteers in a first-in-human study of a CNS-penetrant NLRP3 inhibitor (registers the covariate `CP_VENT02_NGML`).
+- Add Augustin 2026 MAGE-A4-TCB first-in-human PK projection ([doi:10.3389/fimmu.2026.1736584](https://doi.org/10.3389/fimmu.2026.1736584)) -- projected adults with MAGE-A4-positive, HLA-A\*02:01-positive solid tumours (allometric projection from hFcRn tg32 mice).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
