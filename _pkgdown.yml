@@ -6206,6 +6206,8 @@ navbar:
         href: articles/Aoyama_2017_meloxicam.html
       - text: "Meloxicam buffalo (Cagnardi 2017)"
         href: articles/Cagnardi_2017_meloxicam_buffalo.html
+      - text: "Meloxicam calf (Coetzee 2012)"
+        href: articles/Coetzee_2012_meloxicam_calf.html
       - text: "Meloxicam cockatiel iv (Dhondt 2017)"
         href: articles/Dhondt_2017_cox2inhibitors_cockatiel.html
       - text: "Meloxicam cockatiel oral (Dhondt 2017)"
@@ -12129,6 +12131,7 @@ articles:
   - articles/Clinckers_2008_MHD_rat
   - articles/Cloesmeijer_2020_clonidine
   - articles/Codaccioni_2024_cyp3a4_hepatic_ontogeny
+  - articles/Coetzee_2012_meloxicam_calf
   - articles/CohenWolkowiez_2012_metronidazole
   - articles/CohenWolkowiez_2014_piperacillin_tazobactam
   - articles/Cojutti_2020_darunavir
