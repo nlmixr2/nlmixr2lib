@@ -1,0 +1,601 @@
+---
+title: "Dorzagliatin + empagliflozin oral glucose and C-peptide minimal models (Liu 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dorzagliatin + empagliflozin oral glucose and C-peptide minimal models (Liu 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  error = FALSE
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+rxode2::rxSetSeed(20261224)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Liu_2026_empagliflozin_glucose"))$reference`
+* Article: <https://doi.org/10.1038/s41467-026-71798-x> (open access; PMC13287472)
+* Supplementary information (Tables S1-S2, Figures S1-S6, NONMEM code in
+  Appendix B) and the Source Data file are on the article page.
+
+Liu et al. ran an open-label, single-sequence phase I drug-drug interaction trial
+(NCT03790787) in adults with type 2 diabetes and obesity: empagliflozin 25 mg QD
+(Days 1-5), then empagliflozin plus the glucokinase activator dorzagliatin 75 mg
+BID (Days 6-10), then dorzagliatin 75 mg BID alone (Days 11-15). The drug
+pharmacokinetics were analysed by NCA only. The pharmacodynamics were analysed with
+two NONMEM population oral minimal models (OMM) fitted to the 75-g oral glucose
+tolerance test (OGTT) done on the last day of each period:
+
+* an **oral glucose minimal model** (Bergman-type glucose kinetics, driven by the
+  measured insulin profile) that yields insulin sensitivity (IS), and
+* an **oral C-peptide minimal model** (two-compartment C-peptide kinetics with
+  static and dynamic secretion, driven by the measured glucose profile) that yields
+  the beta-cell function indices phi_b, phi_s and phi_d.
+
+Each model was fitted **separately** to each treatment period, with a shared
+structure and period-specific estimates (Tables S1 and S2). The library therefore
+carries six models:
+
+```{r model-list, message = FALSE}
+arms <- tibble::tribble(
+  ~VISIT, ~arm_key,                     ~arm,
+  5L,     "empagliflozin",              "Empagliflozin",
+  10L,    "dorzagliatinEmpagliflozin",  "Empagliflozin + dorzagliatin",
+  15L,    "dorzagliatin",               "Dorzagliatin"
+) |>
+  mutate(arm = factor(arm, levels = arm))
+
+model_names <- tidyr::expand_grid(arm_key = arms$arm_key, endpoint = c("glucose", "cpeptide")) |>
+  mutate(model = paste0("Liu_2026_", arm_key, "_", endpoint))
+
+uis <- lapply(setNames(model_names$model, model_names$model), function(nm) rxode2::rxode(readModelDb(nm)))
+knitr::kable(
+  model_names |>
+    left_join(arms, by = "arm_key") |>
+    select("Treatment period" = arm, "Endpoint" = endpoint, "Model" = model)
+)
+```
+
+# Population
+
+`r uis[[1]]$population$n_subjects` of 16 enrolled adults completed the three
+periods and contribute OGTT data (Table 1 for the 16 enrolled: mean age 55.6
+years, range 33-66; 62.5% female; 68.8% White, 31.3% Black or African American;
+75.0% Hispanic or Latino; mean BMI 31.1 kg/m^2; HbA1c 8.33%; fasting glucose 160.4
+mg/dL). Two sites in New Jersey, United States. The OGTT (75 g glucose) was given 30
+min after the morning dose on Days 5, 10 and 15 and sampled at 0, 30, 60, 90, 120,
+150, 180 and 240 min.
+
+```{r population}
+str(uis$Liu_2026_empagliflozin_glucose$population)
+```
+
+# Model structure
+
+**Glucose OMM** (Eq. 2-5 and Supplementary Appendix B.2), per kg body weight with
+G in mg/dL:
+
+* dG/dt = SG * Gb - (SG + X) * G + Ra(t), G(0) = Gb (`FPG`)
+* dX/dt = -P2 * X + P3 * (I(t) - Ib), X(0) = 0, with I(t) the measured insulin
+  (`INS`, uU/mL) and Ib its fasting value (`INS_BL`)
+* Ra(t) = (75000 mg * F/VG) / (Tabs * BW) * (1 - exp(-ka t)) for t <= Tabs, and
+  the same peak times exp(-ka (t - Tabs)) afterwards (a zero-order input over Tabs
+  into a gut compartment emptying at rate ka); t is the time since the glucose
+  load (`T_OGTT`), BW is body weight (`WT`).
+* IS = P3 / P2 * VG * 10^4 with VG = 1.45 dL/kg (Eq. 5; output `si`).
+
+**C-peptide OMM** (Eq. 6-14 and Supplementary Appendix B.6), concentrations in
+pmol/L, Cobelli notation (`k12` peripheral -> central, `k21` central -> peripheral):
+
+* dCP1/dt = -(k01 + k21) CP1 + k12 CP2 + Y + Kd * max(dG/dt, 0) * (G > Gb)
+* dCP2/dt = k21 CP1 - k12 CP2
+* dY/dt = -alpha * (Y - max(beta * (G - Gb) + SRb, 0)), SRb = k01 * CPb
+* CP1(0) = CPb, CP2(0) = CPb * k21 / k12, Y(0) = SRb
+* phi_d = 18.016 Kd, phi_s = 18.016 beta, phi_b = 18.016 SRb / Gb (outputs
+  `phi_d`, `phi_s`, `phi_b`).
+
+The C-peptide kinetic constants k01, k12 and k21 are per-subject Van Cauter values
+supplied as data (`CPEPTIDE_K01`, `CPEPTIDE_K12`, `CPEPTIDE_K21`); glucose and its
+rate of change (`GLU`, `GLU_RATE`) are forcing functions.
+
+Every forcing input is declared `nocb()`. The published NONMEM code computes Ra,
+insulin, glucose and dG/dt in `$PK`, so over each 30- or 60-min sampling interval
+the fit used the value at the record that closes the interval. Supplying the same
+records with `nocb()` reproduces that fit (next section); a dense record grid makes
+Ra tend to the continuous Eq. 4.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its table row. The values,
+by treatment period:
+
+| Parameter (model) | Empagliflozin | Empagliflozin + dorzagliatin | Dorzagliatin | Source |
+|---|---|---|---|---|
+| `lfvg` F/VG (kg/dL) | 0.858 | 0.601 | 0.76 (bootstrap median; see deviations) | Table S1 'VG' |
+| `lsg` SG (1/min) | 0.0177 | 0.0072 | 0.0105 | Table S1 'SG' |
+| `lp2` P2 (log, 1/min) | -4.41 fixed | -4.41 fixed | -4.41 fixed | Table S1 'P2' '(FIX)' |
+| `lp3` P3 (1/min^2 per uU/mL) | 2.69e-6 | 4.65e-6 | 4.58e-6 | Table S1 'P3' (x 1e-6, code divides by 1e6) |
+| `ld1` Tabs (min) | 140 | 144 | 144 | Table S1 'Tabs' |
+| `lka` ka (1/min) | 0.0345 | 0.0527 | 0.043 | Table S1 'kel' |
+| `etalsg` | 0.106 | 0.668 | 0.394 | Table S1 'IIVSG' |
+| `etalp2` | none (0) | 0.01 fixed | 0.01 fixed | Table S1 'IIVP2' |
+| `etalp3` | 0.341 | 0.169 | 0.0441 | Table S1 'IIVP3' |
+| `etalka` | 0.333 | 1.4 | 0.548 | Table S1 'IIVkel' |
+| `propSd` (glucose) | sqrt(0.00618) | sqrt(0.0122) | sqrt(0.00434) | Table S1 'S1' (variance); 'S2' = 0 |
+| `lkdyn` Kd (pmol/L per mg/dL) | 3.22 | 11 | 7.87 | Table S2 'KD_0' |
+| `lbeta` beta (pmol/L/min per mg/dL) | 0.527 | 1.14 | 0.715 | Table S2 'BETA' |
+| `lalpha` alpha (1/min) | 0.043 | 0.0238 | 0.0291 | Table S2 'ALPHA' |
+| `etalkdyn` | 0.939 | 1.02 | 1.15 | Table S2 'IIKD_0' |
+| `etalbeta` | 0.296 | 0.557 | 0.522 | Table S2 'IIVBETA' |
+| `etalalpha` | 0.109 | 0.136 | 0.189 | Table S2 'IIVALPHA' |
+| `propSd` (C-peptide) | sqrt(0.0105) | sqrt(0.0114) | sqrt(0.0157) | Table S2 'S1' (variance) |
+| `addSd` (C-peptide, pmol/L) | sqrt(0.1) fixed | sqrt(0.1) fixed | sqrt(0.1) fixed | Table S2 'S2' (variance) |
+| glucose and X ODEs, Ra(t) | | | | Eq. 2-4; Appendix B.2 `$PK`/`$DES` |
+| IS output `si` | | | | Eq. 5 |
+| C-peptide ODEs, provision Y | | | | Eq. 6-10; Appendix B.6 `$DES` |
+| `phi_b`, `phi_s`, `phi_d` | | | | Eq. 12-14 |
+
+IIV is exponential on every parameter (Eq. 16) and the residual error is
+`Y = IPRED (1 + eps1) + eps2` (Eq. 17), with the variances in Tables S1-S2.
+
+# Data
+
+The Source Data file of the article holds the authors' C-peptide NONMEM data set
+(glucose, insulin and C-peptide at every OGTT sample, fasting values, weight, the
+per-subject Van Cauter constants and dG/dt) and the tabulated population
+predictions (PRED) behind Figures S5 (glucose) and S6 (C-peptide). They are packaged
+with this article.
+
+```{r data}
+src <- read.csv("data/Liu_2026_OGTT_source_data.csv") |>
+  left_join(arms, by = "VISIT")
+
+# NONMEM reads a missing '.' as 0. One subject-period lacks its fasting insulin
+# and C-peptide and four insulin samples are missing; the fit saw them as 0, so
+# the reproduction below does the same.
+na0 <- function(x) ifelse(is.na(x), 0, x)
+make_events <- function(d) {
+  d |>
+    transmute(
+      id = ID, time = TIME, evid = 0L, cmt = "central", arm, arm_key,
+      T_OGTT = TIME, WT, FPG = GB, INS = na0(INS), INS_BL = na0(IB),
+      GLU, GLU_RATE = DERG, CPEPTIDE_BL = na0(CPB),
+      CPEPTIDE_K01 = K01, CPEPTIDE_K12 = K12, CPEPTIDE_K21 = K21,
+      GLU_obs = GLU, CPEP_obs = CPEP, PRED_GLU, PRED_CPEP
+    )
+}
+events_all <- make_events(src)
+stopifnot(
+  nrow(events_all) == 360L,
+  setequal(unique(events_all$arm_key), arms$arm_key),
+  all(table(events_all$arm_key) == 120L)
+)
+```
+
+# Reproduction of the published population predictions (Figures S5-S6)
+
+A typical-value solve (all random effects zero) on the authors' own records must
+match the PRED they tabulated. Both sides use the same inputs, so the difference is
+numerical only and the bounds are tight.
+
+```{r pred-reproduction, message = FALSE, warning = FALSE}
+solve_typical <- function(nm, ev) {
+  as.data.frame(rxode2::rxSolve(
+    rxode2::zeroRe(uis[[nm]]), ev,
+    keep = c("arm", "PRED_GLU", "PRED_CPEP", "GLU_obs", "CPEP_obs", "FPG", "CPEPTIDE_BL"),
+    returnType = "data.frame"
+  ))
+}
+
+typical <- model_names |>
+  rowwise() |>
+  mutate(sim = list(
+    solve_typical(model, events_all[events_all$arm_key == arm_key, ]) |>
+      mutate(endpoint = endpoint, model = model)
+  )) |>
+  pull(sim) |>
+  bind_rows() |>
+  mutate(
+    pred_paper = ifelse(endpoint == "glucose", PRED_GLU, PRED_CPEP),
+    pct_diff = 100 * (Cc - pred_paper) / pred_paper
+  )
+
+repro <- typical |>
+  filter(pred_paper > 0) |>
+  group_by(model) |>
+  summarise(
+    n = n(),
+    median_abs_pct = median(abs(pct_diff)),
+    max_abs_pct = max(abs(pct_diff)),
+    .groups = "drop"
+  )
+knitr::kable(
+  repro |>
+    rename(
+      "Model" = model, "Records" = n,
+      "Median |difference| (%)" = median_abs_pct,
+      "Max |difference| (%)" = max_abs_pct
+    ),
+  digits = 3,
+  caption = "Packaged typical-value solve vs the authors' tabulated PRED."
+)
+
+repro_max <- setNames(repro$max_abs_pct, repro$model)
+stopifnot(
+  nrow(repro) == 6L,
+  all(repro$n >= 119L),
+  # Measured: 0.09-0.87% for five models, 2.46% for the dorzagliatin glucose model
+  # (which uses the bootstrap median of F/VG; see the deviations section).
+  all(repro_max[names(repro_max) != "Liu_2026_dorzagliatin_glucose"] < 1.5),
+  repro_max[["Liu_2026_dorzagliatin_glucose"]] < 3.5,
+  repro$median_abs_pct[repro$model == "Liu_2026_dorzagliatin_glucose"] < 2
+)
+```
+
+The printed dorzagliatin-period F/VG of 0.0433 cannot be what produced those
+predictions:
+
+```{r vg-misprint, message = FALSE, warning = FALSE}
+dorz_printed <- uis$Liu_2026_dorzagliatin_glucose |> rxode2::ini(lfvg = log(0.0433))
+misprint <- as.data.frame(rxode2::rxSolve(
+  rxode2::zeroRe(dorz_printed),
+  events_all[events_all$arm_key == "dorzagliatin", ],
+  keep = "PRED_GLU", returnType = "data.frame"
+)) |>
+  mutate(pct_diff = 100 * (Cc - PRED_GLU) / PRED_GLU)
+c(
+  median_abs_pct = median(abs(misprint$pct_diff)),
+  max_abs_pct = max(abs(misprint$pct_diff))
+)
+stopifnot(max(abs(misprint$pct_diff)) > 50)
+```
+
+Nor can the C-peptide central equation as printed in the NONMEM code of
+Appendix B.6, which swaps the two transfer constants relative to its own
+peripheral equation:
+
+```{r code-as-printed, message = FALSE, warning = FALSE}
+cp_code <- uis$Liu_2026_empagliflozin_cpeptide |>
+  rxode2::model(
+    d/dt(central) <- -(k01 + k12) * central + k21 * peripheral1 + provision + kdyn * glu_rise
+  )
+code_sol <- as.data.frame(rxode2::rxSolve(
+  rxode2::zeroRe(cp_code),
+  events_all[events_all$arm_key == "empagliflozin", ],
+  keep = "PRED_CPEP", returnType = "data.frame"
+)) |>
+  filter(PRED_CPEP > 0) |>
+  mutate(pct_diff = 100 * (Cc - PRED_CPEP) / PRED_CPEP)
+c(
+  median_abs_pct = median(abs(code_sol$pct_diff)),
+  max_abs_pct = max(abs(code_sol$pct_diff))
+)
+stopifnot(max(abs(code_sol$pct_diff)) > 50)
+```
+
+```{r fig-s5-s6, fig.height = 6}
+typical |>
+  group_by(endpoint, arm, time) |>
+  summarise(
+    obs_mean = mean(ifelse(endpoint == "glucose", GLU_obs, CPEP_obs), na.rm = TRUE),
+    obs_sd = sd(ifelse(endpoint == "glucose", GLU_obs, CPEP_obs), na.rm = TRUE),
+    model = mean(Cc),
+    paper = mean(pred_paper),
+    .groups = "drop"
+  ) |>
+  mutate(endpoint = ifelse(endpoint == "glucose", "Glucose (mg/dL)", "C-peptide (pmol/L)")) |>
+  ggplot(aes(time)) +
+  geom_pointrange(aes(y = obs_mean, ymin = obs_mean - obs_sd, ymax = obs_mean + obs_sd),
+                  colour = "grey45", size = 0.3) +
+  geom_line(aes(y = paper, linetype = "Authors' PRED")) +
+  geom_point(aes(y = model, shape = "Packaged model"), size = 2) +
+  facet_grid(endpoint ~ arm, scales = "free_y") +
+  scale_shape_manual(values = 4) +
+  labs(
+    x = "Time since glucose load (min)", y = NULL, linetype = NULL, shape = NULL,
+    caption = paste(
+      "Mean over the 15 subjects of the population predictions; grey: observed mean +/- SD.",
+      "Summarises the PRED panels of Figures S5 and S6 of Liu 2026."
+    )
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# Simulation with between-subject variability (Figures S3-S4)
+
+Each period's 15 subjects are simulated ten times on their own forcing inputs (150
+simulated subjects per period), with IIV and residual error. The subject-period
+without fasting insulin and C-peptide is left out here, since a zero baseline
+starts its states at 0.
+
+```{r vpc}
+n_rep <- 10L
+complete_ids <- src |>
+  group_by(VISIT, ID) |>
+  summarise(ok = !anyNA(IB) && !anyNA(CPB), .groups = "drop")
+vpc_events <- events_all |>
+  semi_join(
+    complete_ids |> filter(ok) |> left_join(arms, by = "VISIT") |> select(arm_key, id = ID),
+    by = c("arm_key", "id")
+  ) |>
+  tidyr::crossing(rep = seq_len(n_rep)) |>
+  mutate(src_id = id, id = rep * 100L + src_id) |>
+  arrange(arm_key, id, time)
+stopifnot(
+  all(table(distinct(vpc_events, arm_key, id)$arm_key) <= 200L),
+  !anyDuplicated(vpc_events[, c("arm_key", "id", "time")])
+)
+
+vpc <- model_names |>
+  rowwise() |>
+  mutate(sim = list(
+    as.data.frame(rxode2::rxSolve(
+      uis[[model]], vpc_events[vpc_events$arm_key == arm_key, ],
+      keep = c("arm", "GLU_obs", "CPEP_obs"), returnType = "data.frame"
+    )) |>
+      mutate(endpoint = endpoint)
+  )) |>
+  pull(sim) |>
+  bind_rows()
+
+vpc_sum <- vpc |>
+  group_by(endpoint, arm, time) |>
+  summarise(
+    q05 = quantile(sim, 0.05), q50 = quantile(sim, 0.5), q95 = quantile(sim, 0.95),
+    o05 = quantile(ifelse(endpoint == "glucose", GLU_obs, CPEP_obs), 0.05, na.rm = TRUE),
+    o50 = quantile(ifelse(endpoint == "glucose", GLU_obs, CPEP_obs), 0.5, na.rm = TRUE),
+    o95 = quantile(ifelse(endpoint == "glucose", GLU_obs, CPEP_obs), 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+vpc_sum |>
+  mutate(endpoint = ifelse(endpoint == "glucose", "Glucose (mg/dL)", "C-peptide (pmol/L)")) |>
+  ggplot(aes(time)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.2) +
+  geom_line(aes(y = q50)) +
+  geom_line(aes(y = o50), colour = "firebrick", linetype = 2) +
+  geom_line(aes(y = o05), colour = "firebrick", linetype = 3) +
+  geom_line(aes(y = o95), colour = "firebrick", linetype = 3) +
+  facet_grid(endpoint ~ arm, scales = "free_y") +
+  labs(
+    x = "Time since glucose load (min)", y = NULL,
+    caption = paste(
+      "Grey band and line: simulated 5th-95th percentiles and median.",
+      "Red: observed median (dashed) and 5th/95th percentiles (dotted).",
+      "Replicates the VPCs of Figures S3 and S4 of Liu 2026."
+    )
+  )
+
+# Envelope check on the centre: the simulated median tracks the observed median.
+# A transcription error in a structural parameter moves it by tens of percent.
+vpc_centre <- vpc_sum |>
+  filter(time > 0) |>
+  mutate(pct = 100 * (q50 - o50) / o50)
+stopifnot(median(abs(vpc_centre$pct)) < 20)
+```
+
+# Derived indices: insulin sensitivity and beta-cell function (Figures 2-3)
+
+The paper reports means of the individual (post hoc) indices. With exponential
+IIV, the population mean of a product of log-normal parameters is the typical value
+times exp(sum of the variances / 2); the comparison below uses that deterministic
+expectation, not a simulated cohort.
+
+```{r indices}
+lnmean <- function(ui, theta_expr, etas) {
+  th <- setNames(ui$iniDf$est, ui$iniDf$name)
+  om <- diag(ui$omega)
+  om <- om[names(om) %in% etas]
+  eval(theta_expr, as.list(th)) * exp(sum(om) / 2)
+}
+
+indices <- arms |>
+  rowwise() |>
+  mutate(
+    IS = lnmean(
+      uis[[paste0("Liu_2026_", arm_key, "_glucose")]],
+      quote(exp(lp3) / exp(lp2) * 1.45 * 10000), c("etalp3", "etalp2")
+    ),
+    phi_d = lnmean(uis[[paste0("Liu_2026_", arm_key, "_cpeptide")]], quote(18.016 * exp(lkdyn)), "etalkdyn"),
+    phi_s = lnmean(uis[[paste0("Liu_2026_", arm_key, "_cpeptide")]], quote(18.016 * exp(lbeta)), "etalbeta")
+  ) |>
+  ungroup()
+
+published_idx <- tibble::tribble(
+  ~VISIT, ~IS_pub, ~phi_d_pub, ~phi_s_pub,
+  5L,     3.85,    84.96,      10.98,
+  10L,    6.37,    316.14,     21.98,
+  15L,    5.75,    256.28,     13.62
+)
+idx_cmp <- indices |>
+  left_join(published_idx, by = "VISIT") |>
+  mutate(
+    IS_pct = 100 * (IS / IS_pub - 1),
+    phi_d_pct = 100 * (phi_d / phi_d_pub - 1),
+    phi_s_pct = 100 * (phi_s / phi_s_pub - 1)
+  )
+knitr::kable(
+  idx_cmp |>
+    select(arm, IS, IS_pub, IS_pct, phi_d, phi_d_pub, phi_d_pct, phi_s, phi_s_pub, phi_s_pct) |>
+    rename(
+      "Period" = arm,
+      "IS model" = IS, "IS Fig. 2" = IS_pub, "IS diff (%)" = IS_pct,
+      "phi_d model" = phi_d, "phi_d Fig. 3b" = phi_d_pub, "phi_d diff (%)" = phi_d_pct,
+      "phi_s model" = phi_s, "phi_s Fig. 3c" = phi_s_pub, "phi_s diff (%)" = phi_s_pct
+    ),
+  digits = 2,
+  caption = paste(
+    "Expected population mean of IS (1e-4 dL/kg/min per uU/mL), phi_d (1e-9) and",
+    "phi_s (1e-9 1/min) vs the published means of the individual estimates."
+  )
+)
+
+# IS and phi_d: within 10% and 15% (measured 1-5% and 2-9%).
+stopifnot(
+  all(abs(idx_cmp$IS_pct) < 10),
+  all(abs(idx_cmp$phi_d_pct) < 15)
+)
+```
+
+IS and phi_d agree with Figures 2 and 3b. phi_s agrees for the empagliflozin period
+but is about 23% above the published mean for the two dorzagliatin periods; the
+published means come from 14 subjects' shrunken post hoc estimates, whose spread is
+narrower than the IIV variance of beta implies, so a mean computed from the
+population distribution sits above them. The packaged values are the printed Table
+S2 estimates; nothing is adjusted to close this gap.
+
+The basal index phi_b = 18.016 k01 CPb / Gb uses only the data, so it checks the
+units of the per-subject inputs:
+
+```{r phi-b}
+phi_b_tab <- src |>
+  filter(TIME == 0, !is.na(CPB)) |>
+  mutate(phi_b = 18.016 * K01 * CPB / GB) |>
+  group_by(arm) |>
+  summarise(n = n(), mean = mean(phi_b), sd = sd(phi_b), .groups = "drop")
+knitr::kable(
+  phi_b_tab |> rename("Period" = arm, "N" = n, "phi_b mean" = mean, "phi_b SD" = sd),
+  digits = 2,
+  caption = "phi_b (1e-9 1/min). Figure 3a: 4.91 +/- 1.39 (n = 15), 5.50 +/- 2.21 (n = 14), 5.95 +/- 2.17 (n = 14)."
+)
+stopifnot(abs(phi_b_tab$mean[phi_b_tab$arm == "Empagliflozin"] - 4.91) < 0.01)
+```
+
+The empagliflozin period, where all 15 subjects contribute, reproduces Figure 3a
+exactly; the published values for the other two periods use 14 subjects.
+
+# Glucose iAUC (Figure 1a)
+
+The paper's secondary endpoint is the incremental glucose AUC over 0-4 h. PKNCA
+computes it from the observed glucose above its fasting value (which checks the
+definition) and from the packaged typical-value prediction on the same subjects.
+
+```{r iauc, message = FALSE}
+iauc_input <- typical |>
+  filter(endpoint == "glucose") |>
+  transmute(
+    arm, id, time_h = time / 60,
+    obs = pmax(GLU_obs - FPG, 0),
+    Cc = pmax(Cc - FPG, 0)
+  )
+iauc_nca <- function(d, col) {
+  conc <- PKNCA::PKNCAconc(
+    d |> rename(conc = all_of(col)) |> filter(!is.na(conc)),
+    conc ~ time_h | arm + id
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(
+    conc,
+    intervals = data.frame(start = 0, end = 4, auclast = TRUE),
+    options = list(auc.method = "linear")
+  ))
+}
+iauc_obs <- as.data.frame(iauc_nca(iauc_input, "obs")) |>
+  group_by(arm) |>
+  summarise(n = n(), mean = mean(PPORRES), sd = sd(PPORRES), .groups = "drop")
+knitr::kable(
+  iauc_obs |> rename("Period" = arm, "N" = n, "Observed iAUC mean" = mean, "SD" = sd),
+  digits = 1,
+  caption = "Observed glucose iAUC0-4h (mg*h/dL). Figure 1a: 465.10 +/- 161.28 (n = 15), 290.30 +/- 98.87 (n = 14), 381.00 +/- 104.25 (n = 14)."
+)
+stopifnot(abs(iauc_obs$mean[iauc_obs$arm == "Empagliflozin"] - 465.10) < 1)
+
+# Figure 1a reports arithmetic means, so the model side is summarised the same way
+# (PKNCA's own summary of an AUC is a geometric mean).
+iauc_model <- as.data.frame(iauc_nca(iauc_input, "Cc")) |>
+  filter(PPTESTCD == "auclast") |>
+  group_by(arm) |>
+  summarise(auclast = mean(PPORRES), .groups = "drop") |>
+  mutate(arm = as.character(arm))
+published_iauc <- tibble::tribble(
+  ~arm,                           ~auclast,
+  "Empagliflozin",                465.10,
+  "Empagliflozin + dorzagliatin", 290.30,
+  "Dorzagliatin",                 381.00
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = iauc_model,
+  reference = published_iauc,
+  by = "arm",
+  units = c(auclast = "mg*h/dL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Mean glucose iAUC0-4h from the packaged typical-value predictions vs Figure 1a. * differs by >20%."
+)
+
+iauc_pct <- iauc_model |>
+  left_join(published_iauc, by = "arm", suffix = c("_model", "_pub")) |>
+  mutate(pct = 100 * (auclast_model / auclast_pub - 1))
+# Deterministic (typical-value solve on the observed inputs); measured +4% to +16%.
+stopifnot(nrow(iauc_pct) == 3L, all(iauc_pct$pct > 0), all(abs(iauc_pct$pct) < 20))
+```
+
+The empagliflozin-period observed iAUC reproduces Figure 1a exactly, which pins
+the iAUC definition (positive increment over the fasting value, linear trapezoids).
+The model-predicted iAUC is a population prediction (no random effects), and it is
+above the published means for all three periods, most for the combination period,
+in line with the PRED-vs-observed spread of Figure S5.
+
+# Assumptions and deviations
+
+- **Dorzagliatin-period F/VG.** Table S1 prints 0.0433 (RSE 14%) for the
+  dorzagliatin-alone F/VG, but its own bootstrap median in the same row is 0.76
+  (95% CI 0.55-0.92), the other periods print 0.858 and 0.601, and 0.0433 misses
+  the authors' tabulated predictions by more than 50% (chunk `vg-misprint`). The
+  maintainers ship the printed bootstrap median 0.76, which reproduces the
+  tabulated predictions to a median of 1.3% and a maximum of 2.5%. A one-parameter
+  back-solve against those predictions gives 0.778; it is not used, since 0.76 is
+  printed.
+- **Fixed variances without a FIX flag.** Table S1 IIVP2 = 0.01 (combination and
+  dorzagliatin periods) and Table S2 S2 = 0.1 (all periods) are printed without RSE
+  or shrinkage while their estimated neighbours carry both, and P2 itself is
+  printed as fixed. Both are encoded as `fixed()` (`etalp2 ~ fixed(0.01)`,
+  `addSd = fixed(sqrt(0.1))`).
+- **C-peptide central equation.** The NONMEM code in Supplementary Appendix B.6
+  prints the central equation as `-(K01+K12)*A(4) + K21*A(2)`, which does not
+  conserve mass with its own peripheral equation `K21*A(4) - K12*A(2)` and misses
+  the tabulated predictions by more than 50% (chunk `code-as-printed`). Eq. 6-7 of
+  the paper print the mass-conserving form, which reproduces them to within 1%;
+  that form is used.
+  The paper's Eq. 6-7 label the two transfer constants the other way round from the
+  data set's `K12`/`K21` columns; the model follows the data set (Cobelli notation).
+- **Forcing inputs read at the closing record.** NONMEM evaluated Ra(t), insulin,
+  glucose and dG/dt in `$PK`, so each sampling interval used the value at its end
+  record. The models declare those inputs `nocb()` and Ra(t) is driven by the
+  `T_OGTT` column (time since the load). On the authors' sampling grid this
+  reproduces their fit. On a dense record grid the same model approaches the
+  continuous Eq. 4, so predictions between the published sampling times depend on
+  the grid supplied.
+- **Missing values read as zero.** NONMEM reads a missing data item as 0; the one
+  subject-period without fasting insulin and C-peptide and the four missing insulin
+  samples enter the reproduction as 0, as they did in the fit. The VPC leaves that
+  subject-period out.
+- **IS uses VG = 1.45 dL/kg.** The code's `$PK` computes an SI from F/VG, but the
+  IS values of Figure 2 follow Eq. 5 with the fixed SAAM-II glucose volume of 1.45
+  dL/kg; the `si` output uses Eq. 5.
+- **No drug PK.** Dorzagliatin and empagliflozin exposure was analysed by NCA only
+  and does not enter either model; the treatment effect is carried by the separate
+  per-period estimates.
+- **Covariate columns.** `CPEPTIDE_BL`, `CPEPTIDE_K01`, `CPEPTIDE_K12`,
+  `CPEPTIDE_K21`, `GLU_RATE` and `T_OGTT` were added to the covariate register for
+  these models; they map the data set's `CPB`, `K01`, `K12`, `K21`, `DERG` and the
+  record time.
+- No erratum or correction notice for the article was found as of 2026-12-24.

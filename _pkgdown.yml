@@ -3030,8 +3030,16 @@ navbar:
         href: articles/Wang_2023_dorzagliatin.html
       - text: "Dorzagliatin alpelisib (Jin 2025)"
         href: articles/Jin_2025_dorzagliatin_pi3ki_hyperglycemia.html
+      - text: "Dorzagliatin cpeptide (Liu 2026)"
+        href: articles/Liu_2026_dorzagliatin_empagliflozin.html
+      - text: "Dorzagliatin glucose (Liu 2026)"
+        href: articles/Liu_2026_dorzagliatin_empagliflozin.html
       - text: "Dorzagliatin wx390 (Jin 2025)"
         href: articles/Jin_2025_dorzagliatin_pi3ki_hyperglycemia.html
+      - text: "DorzagliatinEmpagliflozin cpeptide (Liu 2026)"
+        href: articles/Liu_2026_dorzagliatin_empagliflozin.html
+      - text: "DorzagliatinEmpagliflozin glucose (Liu 2026)"
+        href: articles/Liu_2026_dorzagliatin_empagliflozin.html
       - text: "Dostarlimab (Kuchimanchi 2024)"
         href: articles/Kuchimanchi_2024_dostarlimab.html
       - text: "Dostarlimab (Melhem 2022)"
@@ -3420,6 +3428,10 @@ navbar:
         href: articles/Riggs_2014_empagliflozin.html
       - text: "Empagliflozin MEASE1 (Johnston 2021)"
         href: articles/Johnston_2021_empagliflozin.html
+      - text: "Empagliflozin cpeptide (Liu 2026)"
+        href: articles/Liu_2026_dorzagliatin_empagliflozin.html
+      - text: "Empagliflozin glucose (Liu 2026)"
+        href: articles/Liu_2026_dorzagliatin_empagliflozin.html
       - text: "Empagliflozin hba1c (Rascher 2025)"
         href: articles/Rascher_2025_empagliflozin.html
       - text: "Empagliflozin mbma (Yao 2023)"
@@ -13417,6 +13429,7 @@ articles:
   - articles/Liu_2025_selpercatinib
   - articles/Liu_2025_tranexamicAcid
   - articles/Liu_2025_voriconazole
+  - articles/Liu_2026_dorzagliatin_empagliflozin
   - articles/Liu_2026_meropenem
   - articles/Liu_2026_riluzole
   - articles/Liu_2026_sunitinib
