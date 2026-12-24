@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wu 2026 belimumab IV and SC paediatric PK ([doi:10.1007/s40268-026-00549-6](https://doi.org/10.1007/s40268-026-00549-6)) -- global and Chinese paediatric patients (6-18 years) with systemic lupus erythematosus.
+- Add Bai 2026 vancomycin ([doi:10.3389/fphar.2026.2000197](https://doi.org/10.3389/fphar.2026.2000197)) -- adults with liver dysfunction.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
