@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Onita 2026 sulbactam plasma and cerebrospinal fluid ([doi:10.1093/jpids/piag017](https://doi.org/10.1093/jpids/piag017)) -- children with suspected meningitis; registers the `CSF_GLU` covariate.
+- Add Engel 2026 cabotegravir and medroxyprogesterone acetate IV disposition models ([doi:10.3390/biomedicines14040873](https://doi.org/10.3390/biomedicines14040873)) -- female BALB/c mice.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

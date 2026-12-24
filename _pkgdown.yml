@@ -1890,6 +1890,8 @@ navbar:
         href: articles/Han_2024_cabotegravir.html
       - text: "Cabotegravir (Tan 2025)"
         href: articles/Tan_2025_cabotegravir_rilpivirine.html
+      - text: "Cabotegravir mouse (Engel 2026)"
+        href: articles/Engel_2026_cabotegravir_medroxyprogesterone_mouse.html
       - text: "Cabozantinib (Lacy 2018)"
         href: articles/Lacy_2018_cabozantinib.html
       - text: "Cabozantinib (Ly 2023)"
@@ -7380,8 +7382,8 @@ navbar:
         href: articles/Koumaki_2023_mecillinam.html
       - text: "Medi7836 (Hood 2021)"
         href: articles/Hood_2021_medi7836.html
-      - text: "Medroxyprogesterone (Francis 2021)"
-        href: articles/Francis_2021_medroxyprogesterone.html
+      - text: "Medroxyprogesterone mouse (Engel 2026)"
+        href: articles/Engel_2026_cabotegravir_medroxyprogesterone_mouse.html
       - text: "Mefloquine (Guidi 2019)"
         href: articles/Guidi_2019_artesunate_mefloquine.html
       - text: "Mefloquine (Hoglund 2018)"
@@ -14757,7 +14759,7 @@ articles:
   - articles/Eloy_2020_levofloxacin
   - articles/Else_2024_tenofovir_dolutegravir
   - articles/Emoto_2016_sirolimus
-  - articles/Ernest_2023_tuberculosis_eba
+  - articles/Engel_2026_cabotegravir_medroxyprogesterone_mouse
   - articles/Eser_2021_infliximab
   - articles/Esmaeili_2025_molnupiravir_covid19
   - articles/EudyByrne_2021_buprenorphine
