@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Phan 2025 nirmatrelvir SARS-CoV-2 viral-dynamics QSP ([doi:10.1128/jvi.01623-24](https://doi.org/10.1128/jvi.01623-24)) -- vaccinated outpatients with mild-to-moderate COVID-19 treated with nirmatrelvir-ritonavir.
+- Add Jakob 2025 GRM-01 ([doi:10.3389/fphar.2025.1542351](https://doi.org/10.3389/fphar.2025.1542351)) -- healthy male cynomolgus monkeys (PK and plasma cortisol suppression).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
