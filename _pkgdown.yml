@@ -1532,16 +1532,12 @@ navbar:
         href: articles/Garrett_2023_bosutinib_exposure_response.html
       - text: "Bosutinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
-      - text: "Bosutinib rash (Garrett 2023)"
-        href: articles/Garrett_2023_bosutinib_exposure_response.html
-      - text: "Bosutinib thrombocytopenia grade3 (Garrett 2023)"
-        href: articles/Garrett_2023_bosutinib_exposure_response.html
-      - text: "Bosutinib vomiting (Garrett 2023)"
-        href: articles/Garrett_2023_bosutinib_exposure_response.html
-      - text: "BotulinumToxinA mouse (Kang 2021)"
-        href: articles/Kang_2021_botulinumToxinA.html
-      - text: "BotulinumToxinA mouse control (Kang 2021)"
-        href: articles/Kang_2021_botulinumToxinA.html
+      - text: "BotulinumToxinA human (Ryu 2024)"
+        href: articles/Ryu_2024_botulinumToxinA.html
+      - text: "BotulinumToxinA mouse (Ryu 2024)"
+        href: articles/Ryu_2024_botulinumToxinA.html
+      - text: "BotulinumToxinA rat (Ryu 2024)"
+        href: articles/Ryu_2024_botulinumToxinA.html
       - text: "Brazikumab (Zhang 2023)"
         href: articles/Zhang_2023_brazikumab.html
       - text: "Brazikumab crp (Zhang 2023)"
@@ -16388,6 +16384,7 @@ articles:
   - articles/Ruppel_2017_insulin
   - articles/Rymut_2023_anti_tryptase
   - articles/Ryu_2021_hyaluronicAcid_fillers_mouse
+  - articles/Ryu_2024_botulinumToxinA
   - articles/Sabo_2021_sirolimus
   - articles/Sabo_2026_hydroxyurea
   - articles/Sadaf_2024_glutamine
