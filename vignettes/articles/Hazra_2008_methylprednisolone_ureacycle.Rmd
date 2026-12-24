@@ -1,0 +1,278 @@
+---
+title: "Methylprednisolone urea-cycle gene regulation (Hazra 2008)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Methylprednisolone urea-cycle gene regulation (Hazra 2008)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hazra_2008_methylprednisolone_ureacycle_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hazra_2008_methylprednisolone_ureacycle_qsp"))$description`
+* Article (open access): <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2733100/>
+
+This is a pharmacogenomic (QSP) model of how methylprednisolone (MPL) regulates
+the expression of hepatic urea-cycle genes in adrenalectomized (ADX) rats. A
+fixed two-compartment MPL PK model drives a fifth-generation glucocorticoid-
+receptor (GR) cascade; the nuclear drug-receptor complex, DR(N), is the common
+driving force for indirect-response models of 15 genes grouped into six model
+types (A-F). Acute (50 mg/kg IV bolus) and chronic (0.3 mg/kg/hr continuous
+infusion for 7 days) data were fit simultaneously, and the two regimens are
+selected here by the `REGIMEN_CONTINF` covariate.
+
+```{r load}
+mod <- readModelDb("Hazra_2008_methylprednisolone_ureacycle_qsp")
+```
+
+# Population
+
+The model was built from two previously reported rat studies (Hazra 2008,
+Materials and Methods). In the **acute** study, 47 ADX male Wistar rats
+(225-250 g) received a single 50 mg/kg IV bolus of MPL and 4 vehicle controls
+were sacrificed at time zero; livers were harvested serially over 72 h. In the
+**chronic** study, 40 ADX male Wistar rats (300-350 g) received 0.3 mg/kg/hr by
+subcutaneous Alzet osmotic pump for 7 days, with 4 saline-pump controls;
+livers were harvested over 168 h. Hepatic gene expression was measured by
+Affymetrix microarray (RG-U34A for the acute study, RAE-230A for the chronic
+study), and a per-gene scaling factor (SF) reconciles the two chip platforms.
+Rats were adrenalectomized so that, in the absence of drug, the gene baselines
+are stationary.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Hazra_2008_methylprednisolone_ureacycle_qsp")()$population`).
+
+# Source trace
+
+Every parameter is **fixed**. The PK and GR-cascade parameters (Table 1,
+Equations 1-8) were fixed from prior publications and act as the driving force;
+the gene-level parameters (Tables 2-5, Equations 9-17) were estimated per gene
+in ADAPT II and are shipped as fixed point estimates (this library model carries
+no IIV and no residual error). The per-parameter origin is recorded as an
+in-file comment beside each `ini()` entry. A representative selection:
+
+| Equation / parameter | Value (acute / chronic) | Source location |
+|----------------------|-------------------------|-----------------|
+| `cl` clearance | 5.61 / 3.48 L/hr/kg | Table 1, `CL` |
+| `vc` central volume | 0.82 / 0.73 L/kg | Table 1, `Vp` |
+| `k12`, `k21` | 0.32/0.69 ; 0.98/1.78 1/hr | Table 1 |
+| `fu` unbound fraction | 0.23 | Methods (Kong & Jusko 1991) |
+| `kdgr_grmrna` | 0.122 1/hr | Table 1 |
+| `ic50_grmrna` | 123.7 fmol/mg | Table 1 |
+| `kon` | 0.019 1/(nM*hr) | Table 1 (`1.9e-2`) |
+| `kt`, `kre`, `rf` | 58.1, 0.402, 0.690 | Table 1 |
+| `kdgr_gr` | 0.0403 1/hr | Table 1 |
+| `mrna0_gr`, `r0` | 25.8/3.65 ; 540.7/328.7 | Table 1 |
+| TAT (Model A) `kdgr`,`s`,`SF` | 0.448, 0.003, 2.7 | Table 2 |
+| aspAT/ASS/MDH (Model B) `Smax`,`SC50` | Table 2 | Table 2 |
+| ODC/ASL/CEBP (Model C) `ke`,`S`,`gamma`,`IC50` | Table 3 | Table 3 |
+| CPS/ALT/OTC (Model D); ARG/GDH (Model E) | Table 4 | Table 4 |
+| GR/CA/GA (Model F) `kdgr`,`IC50` | Table 5 | Table 5 |
+
+## Model equations
+
+* PK (Eqs 1-2): two-compartment, zero-order input `k0` for the chronic infusion,
+  bolus into central for the acute dose.
+* GR cascade (Eqs 3-6): GR mRNA, free receptor `R`, cytosolic complex `DR`,
+  nuclear complex `DR(N)`; `ksyn` terms derived from baselines (Eqs 7-8).
+* Gene turnover (Eqs 9-10) with six regulation forms:
+  * **A** linear stimulation of synthesis (Eq 11a): TAT.
+  * **B** saturable stimulation of synthesis (Eq 11b): aspAT, ASS, MDH.
+  * **C** stimulation + biosignal inhibition with Hill amplification (Eqs 12-13):
+    ODC, ASL, CEBP-beta.
+  * **D** biosignal linear stimulation of production, DR(N) stimulates
+    degradation (Eq 14): CPS, ALT, OTC.
+  * **E** biosignal saturable stimulation, DR(N) stimulates degradation
+    (Eq 15): ARG, GDH.
+  * **F** down-regulation (Eq 16): GR (array), CA, GA.
+* Chronic output scaling (Eq 17): `Ychronic = mRNA^SF`.
+
+## Units and dimensional analysis
+
+The one non-obvious conversion is the MPL plasma concentration that drives
+receptor binding. MPL amount is tracked in mg/kg; `Cc = central/vc` gives mg/L;
+`cp_nm = Cc*1e6/MW` converts mg/L to nmol/L (nM) with `MW = 374.48` g/mol; the
+free driving concentration is `cmplf = fu*cp_nm`. DR(N), SC50 and IC50 are in
+fmol/mg protein, which the paper treats numerically as nM when comparing
+DR(N) to the gene-level SC50/IC50 estimates.
+
+| ODE term | Units multiplied | Result |
+|----------|------------------|--------|
+| `kon*cmplf*R` | (1/(nM*hr))*nM*(fmol/mg) | (fmol/mg)/hr |
+| `kt*DR` | (1/hr)*(fmol/mg) | (fmol/mg)/hr |
+| `s_tat*drn` | (1/(fmol/mg))*(fmol/mg) | unitless |
+| `kdgr*mRNA` | (1/hr)*(normalized) | (normalized)/hr |
+
+# Steady-state check
+
+With no drug, every state must hold at its baseline indefinitely (the ADX
+assumption). We solve the undosed system for 72 h with the acute parameter set
+and confirm no drift.
+
+```{r steadystate}
+ev_ss <- as.data.frame(et(amt = 0, cmt = "central", time = 0) |> et(seq(0, 72, by = 4)))
+ev_ss$REGIMEN_CONTINF <- 0
+ss <- rxSolve(mod, ev_ss, returnType = "data.frame")
+
+stopifnot(
+  # receptor system holds at its baseline
+  diff(range(ss$mrna_gr)) < 1e-6,
+  diff(range(ss$r)) < 1e-6,
+  all(ss$drn == 0),
+  # every gene output holds at its (acute) baseline
+  diff(range(ss$y_tat)) < 1e-6,
+  diff(range(ss$y_odc)) < 1e-6,
+  diff(range(ss$y_grarr)) < 1e-6
+)
+c(mrna_gr = ss$mrna_gr[1], r = ss$r[1], drn = ss$drn[1], y_tat = ss$y_tat[1])
+```
+
+# Driving force: MPL PK and receptor dynamics (Figure 4)
+
+```{r driving}
+# Acute: 50 mg/kg IV bolus
+ev_a <- as.data.frame(et(amt = 50, cmt = "central", time = 0) |> et(seq(0, 72, by = 0.1)))
+ev_a$REGIMEN_CONTINF <- 0
+sa <- rxSolve(mod, ev_a, returnType = "data.frame")
+
+# Chronic: 0.3 mg/kg/hr continuous infusion for 168 h
+ev_c <- as.data.frame(
+  et(amt = 0.3 * 168, cmt = "central", rate = 0.3, time = 0) |> et(seq(0, 168, by = 0.25))
+)
+ev_c$REGIMEN_CONTINF <- 1
+sc <- rxSolve(mod, ev_c, returnType = "data.frame")
+```
+
+Acute regimen (Figure 4A-B): MPL falls below quantifiable levels by ~6 h; DR(N)
+rises sharply and returns to baseline within ~20 h; GR mRNA and free receptor
+dip then recover.
+
+```{r fig4a, fig.cap="Acute driving force (replicates Figure 4A-B of Hazra 2008)."}
+dfa <- sa |>
+  transmute(time,
+    `MPL (ng/mL)` = Cc * 1e6 / 1000, # mg/L -> ng/mL
+    `DR(N) (fmol/mg)` = drn,
+    `GR mRNA (fmol/g)` = mrna_gr,
+    `GR receptor (fmol/mg)` = r
+  ) |>
+  pivot_longer(-time)
+ggplot(dfa, aes(time, value)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  coord_cartesian(xlim = c(0, 72)) +
+  labs(x = "Time (h)", y = NULL) +
+  theme_bw()
+```
+
+Chronic regimen (Figure 4C-D): MPL reaches a plateau (`k0/CL` = 0.3/3.48 =
+0.086 mg/L = 86 ng/mL); DR(N) overshoots to ~180-210 fmol/mg then settles toward
+its steady state (paper quotes ~57 fmol/mg); GR mRNA and receptor decline to a
+lower plateau.
+
+```{r fig4c, fig.cap="Chronic driving force (replicates Figure 4C-D of Hazra 2008)."}
+dfc <- sc |>
+  transmute(time,
+    `MPL (ng/mL)` = Cc * 1e6 / 1000,
+    `DR(N) (fmol/mg)` = drn,
+    `GR mRNA (fmol/g)` = mrna_gr,
+    `GR receptor (fmol/mg)` = r
+  ) |>
+  pivot_longer(-time)
+ggplot(dfc, aes(time, value)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Time (h)", y = NULL) +
+  theme_bw()
+
+cat(sprintf(
+  "chronic DR(N): peak %.0f fmol/mg, value at 168 h %.1f fmol/mg\n",
+  max(sc$drn), tail(sc$drn, 1)
+))
+```
+
+# Gene-expression profiles (Figures 5-10)
+
+Representative genes across the six model types, under both regimens. The acute
+output is the raw normalized mRNA; the chronic output is `mRNA^SF`.
+
+```{r genes, fig.width = 7.5, fig.height = 6, fig.cap="Representative gene profiles, acute (0-72 h) and chronic (0-168 h). Class 1 up-regulation (TAT, aspAT), Class 2 biphasic (ODC), Class 3 biphasic (ARG), Class 4 down-regulation (GR array)."}
+pick <- c(
+  TAT = "y_tat", aspAT = "y_aspat", ODC = "y_odc",
+  ARG = "y_arg", OTC = "y_otc", `GR array` = "y_grarr"
+)
+long <- function(s, regimen) {
+  s[, c("time", pick)] |>
+    rename(!!!setNames(pick, names(pick))) |>
+    pivot_longer(-time, names_to = "gene", values_to = "intensity") |>
+    mutate(regimen = regimen)
+}
+gdf <- bind_rows(long(sa, "acute (bolus)"), long(sc, "chronic (infusion)"))
+ggplot(gdf, aes(time, intensity, colour = regimen)) +
+  geom_line() +
+  geom_hline(yintercept = 1, linetype = 3, colour = "grey50") +
+  facet_wrap(~gene, scales = "free") +
+  labs(x = "Time (h)", y = "Normalized intensity", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+Qualitative checks against the paper: TAT and aspAT (Class 1) are up-regulated
+under both regimens with apparent tolerance on chronic infusion; ODC (Class 2)
+is up-regulated acutely but biphasic on chronic dosing (initial rise, decline,
+then delayed re-rise); ARG (Class 3) shows an early down-regulation then a
+delayed biosignal-driven up-regulation; the GR array (Class 4A) is
+down-regulated by DR(N) under both regimens.
+
+```{r gene-checks}
+# Class 1 up-regulation (acute peak well above baseline)
+stopifnot(max(sa$y_tat) > 1.3, max(sa$y_aspat) > 1.3)
+# Class 4 GR array down-regulation acutely (dips below baseline)
+stopifnot(min(sa$y_grarr) < 0.9)
+# Class 3 ARG: acute trajectory dips below baseline before rising
+stopifnot(min(sa$y_arg) < 1.0, max(sa$y_arg) > 1.3)
+```
+
+# Assumptions and deviations
+
+* **Single jointly-fit QSP model, one file.** The paper fits 15 genes, each with
+  the same fixed PK + GR-cascade driving force, simultaneously across the acute
+  and chronic studies. This is packaged as one deterministic model with a
+  `REGIMEN_CONTINF` switch rather than as 15 separate files; the gene parameters
+  are shared across regimens, only the driving-force fixed set, six genes'
+  baselines and the chronic scaling factor differ by regimen.
+* **`kon` source trace.** Table 1 prints `kon = 1.9e-2`; the automated
+  source-trace flags `0.019` because it cannot parse the `1.9e-2` notation.
+  The value is confirmed from Table 1.
+* **Prose vs. parameter tables.** The Results/Discussion text cites several
+  values that differ slightly from the estimate tables (e.g. TAT `kdgr` 0.503 in
+  the text vs. 0.448 in Table 2; aspAT `SC50` 191.5 in the Discussion vs. 107.4
+  in Table 2; ASS/MDH `SC50` quoted as 3.2-3.5 vs. 4.1/14.0 in Table 2). The
+  **estimate tables (Tables 2-5) are the authoritative fitted values** and are
+  used throughout; the prose numbers appear to be approximate or from an earlier
+  fit iteration.
+* **DR(N) units.** DR(N), SC50 and IC50 are in fmol/mg protein; the paper
+  compares them numerically to nM concentrations without an explicit conversion,
+  a convention reproduced here.
+* **Class 4B genes (CA, GA) are acute-only.** The paper could not fit a single
+  model to both the acute down-regulation and the chronic up-regulation of
+  carbonic anhydrase and glutaminase, so only the acute dataset was fit (Model F,
+  no chronic baseline, no SF). Simulating these two outputs with
+  `REGIMEN_CONTINF = 1` is outside the fitted scope; use `REGIMEN_CONTINF = 0`.
+* **GR appears twice.** The GR-cascade state `mrna_gr` (Eq 3, Table 1 parameters)
+  drives the receptor system; the Class 4A gene-array measurement `mrna_grarr`
+  (Eq 16, Table 5 parameters) is a separate re-fit of the microarray GR signal.
+  Both are retained.
+* **Deterministic.** No inter-individual variability or residual error is
+  carried: the published model drives typical-value profiles that were fit to
+  mean normalized intensities with a power variance model (Eq 18).
+```
