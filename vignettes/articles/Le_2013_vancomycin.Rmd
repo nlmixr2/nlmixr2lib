@@ -339,8 +339,9 @@ stopifnot(
 ```
 
 Simulated medians agree with Table 5 to within about 10% for every regimen
-and metric except the trough at 40 mg/kg/day, which is about 20-25% above the
-published 8 mg/L. Table 5 itself gives the same median trough (8 mg/L) for 40
+and metric except the troughs of the two lowest regimens, which sit above the
+published 8 mg/L: by about 10-15% at 45 mg/kg/day and about 20-25% at
+40 mg/kg/day. Table 5 itself gives the same median trough (8 mg/L) for 40
 mg/kg/day every 6 h and 45 mg/kg/day every 8 h, although a 10 mg/kg dose every
 6 h should leave a higher trough than 15 mg/kg every 8 h at similar daily
 exposure; the simulated troughs keep that ordering. The published regimens
