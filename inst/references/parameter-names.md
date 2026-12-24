@@ -1617,23 +1617,13 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Skip_2014_cadmium.R` (founding example; 0.321 1/day), `Skip_2014_nickel.R` (0.3311 1/day).
 - **Notes:** Ratified 2026-11-25 with `lkassim`; see `lkassim_depur` for the `_depur` versus `_late` distinction.
 
-### lsurge_amp (**canonical log-transformed surge-function amplitude**)
+### lthalf (**canonical log-transformed elimination half-life**)
 - **Type:** log-transformed-pk
-- **Role:** Log-scale peak amplitude of a surge (Lorentzian-type pulse) modulator `Surge(t) = 1 + surge_amp / ((|t - t_peak| / surge_width)^surge_shape + 1)`, applied multiplicatively to a rate or parameter (unitless). Use the log form only when the source estimates a strictly positive (stimulatory) amplitude; a signed or inhibitory amplitude is carried on the bare scale as `surge_amp`.
+- **Role:** Log of the elimination half-life of a one-compartment model (time), with `kel = log(2) / thalf`. Use it where the source parameterised elimination by its half-life, in particular where a covariate regression is linear in the half-life itself (`thalf = exp(lthalf) + e_<cov>_thalf * <cov>`), which cannot be written on `lkel` or `lcl`. Covariate effects on it take the usual `e_<cov>_thalf` form.
 - **Source aliases:**
-  - `AMP` -- Lv 2025 Eq 3 (surge peak amplitude).
-  - `theta_SA` -- Tarning 2014b Table 2 (relapse surge in the hazard).
-- **Example models:** `Lv_2025_melatonin.R` (founding example; `lsurge_amp = log(7.95)`, the nighttime melatonin production surge), `Tarning_2014b_piperaquine.R` (uses the family in a time-to-event hazard; carries the older spelling `lsurge_amp` already, with `lsurge_sw` / `surge_shp` for width and shape).
-- **Notes:** Surge function of Nagaraja 2003 / Lonnebo 2007 as reused by Charles 2016, Tarning 2014b and Lv 2025. The family is `lsurge_amp` / `surge_amp`, `lsurge_width` / `surge_width` and `surge_shape`; the time of the surge peak reuses the registered acrophase `ltacro` / `tacro` (or a fixed literal period). Each model states which form its exponent acts on, because the same exponent does not give the same shape across forms: Lv 2025 raises the plain ratio `(t - t_peak) / surge_width` to `surge_shape = 12`, whereas `Tarning_2014b_piperaquine.R` raises the squared ratio to 4.
-
-### lsurge_width (**canonical log-transformed surge-function width**)
-- **Type:** log-transformed-pk
-- **Role:** Log-scale width of a surge modulator (time): the distance from the peak at which the modulation falls to half its peak amplitude when the exponent acts on the plain ratio `(t - t_peak) / surge_width`. See `lsurge_amp` for the function.
-- **Source aliases:**
-  - `WID` -- Lv 2025 Eq 3 (peak width).
-  - `theta_SW` / `lsurge_sw` -- Tarning 2014b Table 2 and `Tarning_2014b_piperaquine.R` (half-width of each relapse surge).
-- **Example models:** `Lv_2025_melatonin.R` (founding example; `lsurge_width = log(4.12)` h).
-- **Notes:** Spelled out in preference to `sw` / `wid`. `Tarning_2014b_piperaquine.R` still carries the older `lsurge_sw`; renaming it is separate maintenance.
+  - `t1/2` -- Larrosa-Garcia 2025 Table 3 / Figure 1 (intercept 'Constant' of the half-life regression).
+- **Example models:** `LarrosaGarcia_2025_rituximab.R` (founding example; `lthalf = log(515.0)` h with `e_upro_bl_thalf = -108.6` h per log10 unit of 24-hour proteinuria in mg/24 h and `e_alb_thalf = 39.5` h per g/dL serum albumin).
+- **Notes:** Maintainers' ruling 2026-12-23. A positive intercept of an 'intercept + covariate terms' expression takes this log form; the signed `<param>_int` form is reserved for a negative or rational intercept. Distinct from `lcl_exp_thalf` (transition half-life of a time-varying clearance), `thalf_age_<param>` (age-maturation half-life) and `lthalfrec` (recovery of an effect pool). `Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim.R` writes the bare form `thalf` directly in `ini()`.
 
 ## Bare structural PK parameters
 
@@ -2656,6 +2646,14 @@ The form is valid only over the time span the source studied.
   - `kE2`, `kE3` -- Skip 2014.
 - **Example models:** `Skip_2014_cadmium.R`, `Skip_2014_nickel.R`.
 - **Notes:** See `lkel_late` and `lkel_depur`.
+
+### thalf (**canonical bare elimination half-life**)
+- **Type:** bare-pk
+- **Role:** Bare (natural-scale) form of `lthalf`: the elimination half-life of a one-compartment model (time), with `kel = log(2) / thalf`.
+- **Source aliases:**
+  - `t1/2` -- Larrosa-Garcia 2025; Kroemer 2024.
+- **Example models:** `LarrosaGarcia_2025_rituximab.R` (derived from `lthalf` plus the covariate regression), `Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim.R` (fixed 1.81 h in `ini()`).
+- **Notes:** See `lthalf`.
 
 ### tclchange (**canonical bare clearance-step breakpoint time**)
 - **Type:** bare-pk

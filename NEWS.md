@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Felix 2025 enrofloxacin ([doi:10.5455/ovj.2025.v15.i9.52](https://doi.org/10.5455/ovj.2025.v15.i9.52)) -- healthy male Cobb broiler chickens dosed IV or by oral gavage.
+- Add Larrosa-Garcia 2025 rituximab ([doi:10.1097/FTD.0000000000001353](https://doi.org/10.1097/FTD.0000000000001353)) -- adults with glomerular disease (membranous nephropathy, ANCA-associated vasculitis, idiopathic nephrotic syndrome).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
