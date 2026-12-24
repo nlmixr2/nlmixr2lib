@@ -2784,6 +2784,8 @@ navbar:
         href: articles/Huang_2025_dexmedetomidine.html
       - text: "Dexmedetomidine (PerezGuille 2018)"
         href: articles/PerezGuille_2018_dexmedetomidine.html
+      - text: "Dexmedetomidine (Potts 2009)"
+        href: articles/Potts_2009_dexmedetomidine.html
       - text: "Dexmedetomidine (Smuszkiewicz 2017)"
         href: articles/Smuszkiewicz_2017_dexmedetomidine.html
       - text: "Dexmedetomidine (Song 2019)"
@@ -13957,6 +13959,7 @@ articles:
   - articles/PonceBobadilla_2023_upadacitinib
   - articles/Por_2021_imipenem
   - articles/Porchet_1987_nicotine_pbpk
+  - articles/Potts_2009_dexmedetomidine
   - articles/Pouzin_2022_tusamitamab
   - articles/Pouzin_2023_tusamitamab
   - articles/Powderly_2021_budigalimab

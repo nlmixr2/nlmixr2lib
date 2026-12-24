@@ -1,0 +1,568 @@
+---
+title: "Dexmedetomidine (Potts 2009)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dexmedetomidine (Potts 2009)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+- Citation: Potts AL, Anderson BJ, Warman GR, Lerman J, Diaz SM, Vilo S.
+  Dexmedetomidine pharmacokinetics in pediatric intensive care - a pooled
+  analysis. Paediatr Anaesth. 2009;19(11):1119-1129.
+  doi:10.1111/j.1460-9592.2009.03133.x
+- Description: two-compartment population PK model of intravenous
+  dexmedetomidine in children, with allometric size scaling to 70 kg, a
+  Hill maturation of clearance on postmenstrual age, and a 27% lower
+  clearance in postoperative cardiac-surgery children receiving a
+  continuous infusion.
+- Article: <https://doi.org/10.1111/j.1460-9592.2009.03133.x>
+
+```{r load-model}
+mod <- readModelDb("Potts_2009_dexmedetomidine")
+mod_ui <- rxode2::rxode2(mod)
+th <- setNames(mod_ui$iniDf$est, mod_ui$iniDf$name)
+```
+
+# Population
+
+Potts 2009 pooled the original data of four published paediatric
+dexmedetomidine studies (Table 1): 95 children and 730 concentrations.
+Mean age was 3.83 years (median 3 years, range 1 week to 14.4 years) and
+mean weight 16.05 kg (median 13.3 kg, range 3.1-58.9 kg). The studies
+were Petroz 2006 (n = 24, Canada and South Africa, slow bolus 2, 4 or
+6 ug/kg over 10 min after urologic, lower-abdominal or plastic surgery,
+venous sampling), Diaz 2007 (n = 10, USA, 1 ug/kg bolus then
+0.2 ug/kg/h infusion in intensive care after low-risk cardiac or
+craniofacial surgery, venous), Vilo 2008 (n = 16, Finland, 1 ug/kg over
+5 min for bronchoscopy or MRI, venous) and Potts 2008 (n = 45, New
+Zealand, 1-4 ug/kg over 10 min after cardiac surgery, arterial). Sex was
+not reported. Only four neonates were included, and the 19 children aged
+1-6 months were all from cardiac intensive care.
+
+The same information is available programmatically via
+`readModelDb("Potts_2009_dexmedetomidine")` and its `population` element.
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structure | Two-compartment, first-order elimination, IV | Results 'Pharmacokinetics'; Methods (ADVAN3 TRANS4) |
+| `lcl` | log(42.1) L/h/70 kg | Table 2a 'CLstd' |
+| `lvc` | log(56.3) L/70 kg | Table 2a 'V1std' |
+| `lq` | log(78.3) L/h/70 kg | Table 2a 'Qstd' |
+| `lvp` | log(69) L/70 kg | Table 2a 'V2std' |
+| `e_wt_cl`, `e_wt_q` | 0.75 (fixed) | Methods 'Covariate analysis' (PWR 0.75 for clearance) |
+| `e_wt_vc`, `e_wt_vp` | 1 (fixed) | Methods 'Covariate analysis' (PWR 1 for volumes) |
+| `ltmat50` | log(44.5) weeks | Table 2a 'TM50' |
+| `hill` | 2.56 | Table 2a 'N' |
+| `e_surg_card_continf_cl` | 0.73 | Table 2a 'Finf'; Table 2 footnote; Results |
+| CL equation | `CLstd * (W/70)^0.75 * Finf * PMA^N / (PMA^N + TM50^N)` | Table 2 footnote equation |
+| `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.0912, 0.3190, 0.1283, 0.1996 | Table 2a '%BSV' 30.9, 61.3, 37.0, 47.0 as log(1 + CV^2) |
+| `propSd` | 0.162 | Results (single proportional term 16.2%; additive fixed to 0) |
+
+# Table 2b: micro-constants and disposition half-lives
+
+Table 2b gives an alternative parameterisation for a 70 kg mature adult.
+The packaged typical values must reproduce it in closed form (the same
+parameters on both sides, so a tight tolerance is correct).
+
+```{r table2b}
+cl70 <- exp(th[["lcl"]])
+vc70 <- exp(th[["lvc"]])
+q70 <- exp(th[["lq"]])
+vp70 <- exp(th[["lvp"]])
+k10 <- cl70 / vc70
+k12 <- q70 / vc70
+k21 <- q70 / vp70
+s <- k10 + k12 + k21
+alpha <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+coefA <- (alpha - k21) / (vc70 * (alpha - beta))
+coefB <- (k21 - beta) / (vc70 * (alpha - beta))
+
+tab2b <- data.frame(
+  quantity = c("k10 (1/h)", "k12 (1/h)", "k21 (1/h)", "alpha (1/h)",
+               "beta (1/h)", "A (ug/L per ug)", "B (ug/L per ug)",
+               "T1/2 alpha (min)", "T1/2 beta (h)"),
+  published = c(0.7478, 1.3908, 1.1348, 2.9895, 0.2839, 0.0122, 0.0056,
+                12, 2.4),
+  packaged = c(k10, k12, k21, alpha, beta, coefA, coefB,
+               log(2) / alpha * 60, log(2) / beta)
+) |>
+  dplyr::mutate(pct_diff = 100 * (packaged - published) / published)
+
+tab2b |>
+  dplyr::mutate(packaged = signif(packaged, 4), pct_diff = round(pct_diff, 2)) |>
+  dplyr::rename("Quantity" = quantity, "Table 2b" = published,
+                "Packaged model" = packaged, "% diff" = pct_diff) |>
+  knitr::kable(caption = "Replicates Table 2b of Potts 2009 (70 kg mature adult).")
+
+# Rate constants are printed to 4-5 significant figures, A, B and the beta
+# half-life to 2-3, so the tolerance follows the printed precision. The
+# printed alpha half-life is not asserted (see below).
+stopifnot(
+  all(abs(tab2b$pct_diff[1:5]) < 0.05),
+  all(abs(tab2b$pct_diff[c(6, 7, 9)]) < 4)
+)
+```
+
+Every entry reproduces except 'T1/2 alpha 12 min': the paper's own
+alpha (2.9895 1/h) gives ln(2) / 2.9895 = 0.232 h = 13.9 min, so the
+printed 12 min is inconsistent with the alpha printed beside it.
+
+# Table 3: age-related clearance
+
+Table 3 tabulates the typical clearance by age, standardised to 70 kg
+(`CLstd x maturation`) and per kilogram at a typical weight for each age.
+The packaged model's individual `cl` is read back from a typical-value
+solve. Back-calculating PMA from each printed CLstd shows that Table 3
+used 40 weeks plus 4, 12 and 26 weeks for 1, 3 and 6 months and 50
+weeks per year of postnatal age; that convention is used here.
+
+```{r table3}
+tab3 <- data.frame(
+  age = c("0", "1 month", "3 month", "6 month", "1 year", "2 year",
+          "3 year", "4 year", "8 year", "12 year"),
+  pna_weeks = c(0, 4, 12, 26, 50, 100, 150, 200, 400, 600),
+  WT = c(3.5, 4.5, 6, 7.5, 10, 12, 14, 16, 25, 38),
+  clstd_pub = c(18.20, 20.75, 25.19, 30.85, 36.14, 39.97, 41.10, 41.54,
+                41.98, 42.05),
+  clkg_pub = c(0.55, 0.59, 0.67, 0.77, 0.84, 0.89, 0.88, 0.86, 0.78, 0.70)
+) |>
+  dplyr::mutate(id = dplyr::row_number(), PAGE = 40 + pna_weeks)
+
+ev_tab3 <- tab3 |>
+  dplyr::transmute(id, time = 0, evid = 0, amt = 0, cmt = "central",
+                   WT, PAGE, SURG_CARD_CONTINF = 0)
+sim_tab3 <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_tab3,
+                            returnType = "data.frame")
+
+tab3_chk <- tab3 |>
+  dplyr::mutate(
+    cl = sim_tab3$cl,
+    clstd_sim = cl / (WT / 70)^0.75,
+    clkg_sim = cl / WT,
+    pct_diff_std = 100 * (clstd_sim - clstd_pub) / clstd_pub,
+    pct_diff_kg = 100 * (clkg_sim - clkg_pub) / clkg_pub
+  )
+
+tab3_chk |>
+  dplyr::transmute(
+    age, WT, PAGE,
+    clstd_pub, clstd_sim = round(clstd_sim, 2), pct_diff_std = round(pct_diff_std, 2),
+    clkg_pub, clkg_sim = round(clkg_sim, 3), pct_diff_kg = round(pct_diff_kg, 1)
+  ) |>
+  dplyr::rename(
+    "Age" = age, "Weight (kg)" = WT, "PMA (weeks)" = PAGE,
+    "CLstd Table 3 (L/h/70 kg)" = clstd_pub, "CLstd packaged" = clstd_sim,
+    "% diff CLstd" = pct_diff_std,
+    "CL Table 3 (L/h/kg)" = clkg_pub, "CL packaged (L/h/kg)" = clkg_sim,
+    "% diff CL/kg" = pct_diff_kg
+  ) |>
+  knitr::kable(caption = "Replicates Table 3 of Potts 2009.")
+
+# Same parameters on both sides: CLstd is printed to 4 significant figures,
+# CL/kg to 2.
+stopifnot(
+  all(abs(tab3_chk$pct_diff_std) < 0.5),
+  all(abs(tab3_chk$pct_diff_kg) < 1.5)
+)
+```
+
+```{r maturation-plot, fig.cap = "Typical clearance standardised to 70 kg against postmenstrual age (solid line of Figure 2a of Potts 2009). Points are the Table 3 values."}
+mat_grid <- data.frame(PAGE = exp(seq(log(25), log(800), length.out = 200))) |>
+  dplyr::mutate(clstd = exp(th[["lcl"]]) * PAGE^th[["hill"]] /
+                  (PAGE^th[["hill"]] + exp(th[["ltmat50"]])^th[["hill"]]))
+ggplot(mat_grid, aes(PAGE, clstd)) +
+  geom_line() +
+  geom_point(data = tab3, aes(PAGE, clstd_pub), colour = "red") +
+  scale_x_log10() +
+  labs(x = "Postmenstrual age (weeks)", y = "CL (L/h/70 kg)")
+```
+
+# Virtual cohorts and simulation
+
+Every figure the paper simulates (Figures 4 and 5) is for named typical
+children, so the cohorts below are typical children with the weights the
+paper states. PMA uses the same 40 weeks plus 50 weeks per year as
+Table 3. Doses go into `central`; concentrations are read from `Cc` at
+observation records on `central`.
+
+```{r helpers}
+# Loading dose (ug/kg over load_min minutes) followed by a 24-h
+# maintenance infusion (ug/kg/h) that starts when the loading dose ends.
+make_regimen <- function(id, WT, PAGE, rate_ugkgh, load_ugkg = 0,
+                         load_min = 10, inf_h = 24, card_inf = 0,
+                         obs = seq(0, 45, by = 0.25), group = "") {
+  load_h <- load_min / 60
+  t_inf <- if (load_ugkg > 0) load_h else 0
+  has_inf <- rate_ugkgh > 0 && inf_h > 0
+  doses <- data.frame(
+    time = c(if (load_ugkg > 0) 0, if (has_inf) t_inf),
+    amt = c(if (load_ugkg > 0) load_ugkg * WT, if (has_inf) rate_ugkgh * WT * inf_h),
+    rate = c(if (load_ugkg > 0) load_ugkg * WT / load_h, if (has_inf) rate_ugkgh * WT),
+    evid = 1
+  )
+  obs_df <- data.frame(time = obs, amt = 0, rate = 0, evid = 0)
+  dplyr::bind_rows(doses, obs_df) |>
+    dplyr::mutate(id = id, cmt = "central", WT = WT, PAGE = PAGE,
+                  SURG_CARD_CONTINF = card_inf, group = group) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+```
+
+## Figure 4: 0.68 ug/kg/h for 24 h (Tobias regimen)
+
+```{r figure4-typical}
+fig4_kids <- data.frame(
+  group = c("3 months", "1 year", "5 years", "8 years"),
+  WT = c(6, 10, 20, 25),
+  PAGE = 40 + c(12, 50, 250, 400)
+)
+ev_fig4 <- dplyr::bind_rows(lapply(seq_len(nrow(fig4_kids)), function(i) {
+  make_regimen(i, fig4_kids$WT[i], fig4_kids$PAGE[i], rate_ugkgh = 0.68,
+               group = fig4_kids$group[i])
+}))
+sim_fig4 <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_fig4,
+                            keep = "group", returnType = "data.frame")
+```
+
+```{r figure4-pi}
+rxode2::rxSetSeed(20091119)
+n_pi <- 200
+ev_pi <- dplyr::bind_rows(lapply(seq_len(n_pi), function(i) {
+  make_regimen(i, 20, 40 + 250, rate_ugkgh = 0.68, group = "5 years",
+               obs = seq(0, 40, by = 0.5))
+}))
+sim_pi <- rxode2::rxSolve(mod, ev_pi, returnType = "data.frame")
+pi_sum <- sim_pi |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(lo = quantile(Cc, 0.025), med = median(Cc),
+                   hi = quantile(Cc, 0.975), .groups = "drop")
+```
+
+```{r figure4-plot, fig.cap = "Replicates Figure 4 of Potts 2009: typical profiles after 0.68 ug/kg/h for 24 h, with the 95% prediction interval (200 simulated 5-year-old, 20 kg children)."}
+ggplot() +
+  geom_ribbon(data = pi_sum, aes(time, ymin = lo, ymax = hi),
+              fill = "grey85") +
+  geom_line(data = sim_fig4, aes(time, Cc, linetype = group)) +
+  labs(x = "Time (h)", y = "Dexmedetomidine (ug/L)", linetype = NULL)
+```
+
+The steady-state levels below are digitised by the maintainers from
+Figure 4 (concentration just before the infusion stops at 24 h), together
+with the Discussion statement that the 5-year-old reaches "approximately
+0.8 ug/L".
+
+```{r figure4-check}
+fig4_chk <- sim_fig4 |>
+  dplyr::filter(time == 24) |>
+  dplyr::select(group, Cc) |>
+  dplyr::left_join(
+    data.frame(group = c("3 months", "1 year", "5 years", "8 years"),
+               digitised = c(1.02, 0.81, 0.85, 0.87)),
+    by = "group"
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (Cc - digitised) / digitised)
+fig4_chk |>
+  dplyr::mutate(Cc = round(Cc, 3), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename("Child" = group, "Packaged C24 (ug/L)" = Cc,
+                "Figure 4 digitised (ug/L)" = digitised, "% diff" = pct_diff) |>
+  knitr::kable()
+
+pi20 <- pi_sum |> dplyr::filter(time == 20)
+knitr::kable(
+  data.frame(
+    quantity = c("2.5th percentile", "median", "97.5th percentile"),
+    figure4 = c(0.42, NA, 1.64),
+    simulated = round(c(pi20$lo, pi20$med, pi20$hi), 2)
+  ) |>
+    dplyr::rename("Quantity at 20 h" = quantity,
+                  "Figure 4 digitised (ug/L)" = figure4,
+                  "Simulated (ug/L)" = simulated),
+  caption = "95% prediction interval at 20 h for the 5-year-old (Figure 4)."
+)
+
+stopifnot(
+  # Digitising tolerance on typical-value curves.
+  all(abs(fig4_chk$pct_diff) < 8),
+  # Stochastic median versus the typical 5-year-old at 20 h.
+  abs(pi20$med / fig4_chk$Cc[fig4_chk$group == "5 years"] - 1) < 0.15
+)
+```
+
+The typical curves reproduce Figure 4 to within digitising error. The
+simulated 95% prediction interval at 20 h is somewhat narrower than the
+printed one (about 0.48-1.43 against 0.42-1.64 ug/L). The paper's
+interval came from 1000 NONMEM simulations whose IIV variances are not
+printed (see the %BSV item in Assumptions and deviations), and the tails
+of a 200-subject cohort are themselves imprecise, so the band is shown
+for comparison only and is not asserted.
+
+## Chrysostomou regimens
+
+Results: simulated infusions of 0.40 ug/kg/h in a 6-month-old and
+0.29 ug/kg/h in a 10-year-old "revealed steady state concentrations of
+0.60 and 0.38 ug/L". The paper does not give the weights used; the
+6-month-old uses the Table 3 weight (7.5 kg) and the 10-year-old 30 kg
+(the Chrysostomou cohort mean was 29.6 kg). Steady state is `rate / CL`.
+
+```{r chrysostomou}
+chry <- data.frame(
+  child = c("6 months, 7.5 kg", "10 years, 30 kg"),
+  WT = c(7.5, 30), PAGE = 40 + c(26, 500), rate = c(0.40, 0.29),
+  published = c(0.60, 0.38)
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+sim_chry <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  chry |> dplyr::transmute(id, time = 0, evid = 0, amt = 0, cmt = "central",
+                           WT, PAGE, SURG_CARD_CONTINF = 0),
+  returnType = "data.frame"
+)
+chry <- chry |>
+  dplyr::mutate(
+    css = rate * WT / sim_chry$cl,
+    css_finf = css / th[["e_surg_card_continf_cl"]],
+    pct_diff = 100 * (css - published) / published
+  )
+chry |>
+  dplyr::transmute(child, rate, published, css = round(css, 3),
+                   css_finf = round(css_finf, 3), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename("Child" = child, "Rate (ug/kg/h)" = rate,
+                "Paper Css (ug/L)" = published, "Packaged Css (ug/L)" = css,
+                "Packaged Css with Finf (ug/L)" = css_finf,
+                "% diff (no Finf)" = pct_diff) |>
+  knitr::kable()
+stopifnot(abs(chry$pct_diff[2]) < 10)
+```
+
+The 10-year-old reproduces. The 6-month-old does not under either
+reading of the cardiac factor (about 0.52 ug/L without and 0.71 ug/L
+with Finf); the paper does not give the age, weight or Finf setting it
+used, so this row is reported, not asserted (see Assumptions and
+deviations).
+
+## Table 4 and Figure 5: suggested regimens targeting 0.6 ug/L
+
+Table 4 gives maintenance rates for a 0.6 ug/L target with a standard
+0.6 ug/kg loading dose over 10 min (Figure 5 legend), and a separate
+column for postoperative cardiac infusions (Finf applied). Simulating
+each regimen for 24 h must bring the typical child to 0.6 ug/L; the
+rates are printed to two significant figures, which bounds the agreement.
+
+```{r table4}
+tab4 <- data.frame(
+  age = c("Neonate", "3 month", "6 month", "1 year", "2 year", "5 year",
+          "8 years", "20 years"),
+  WT = c(3.5, 6, 7.5, 10, 12, 20, 25, 70),
+  PAGE = 40 + c(0, 12, 26, 50, 100, 250, 400, 1000),
+  rate_gen = c(0.33, 0.40, 0.46, 0.51, 0.53, 0.49, 0.47, 0.36),
+  rate_card = c(0.24, 0.29, 0.34, 0.37, 0.39, 0.36, 0.34, 0.26)
+)
+ev_tab4 <- dplyr::bind_rows(
+  lapply(seq_len(nrow(tab4)), function(i) {
+    make_regimen(i, tab4$WT[i], tab4$PAGE[i], rate_ugkgh = tab4$rate_gen[i],
+                 load_ugkg = 0.6, group = tab4$age[i])
+  }),
+  lapply(seq_len(nrow(tab4)), function(i) {
+    make_regimen(100 + i, tab4$WT[i], tab4$PAGE[i],
+                 rate_ugkgh = tab4$rate_card[i], load_ugkg = 0.6,
+                 card_inf = 1, group = tab4$age[i])
+  })
+) |>
+  dplyr::mutate(setting = ifelse(id > 100, "Postoperative cardiac infusion",
+                                 "General sedation"))
+sim_tab4 <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_tab4,
+                            keep = c("group", "setting"),
+                            returnType = "data.frame")
+tab4_chk <- sim_tab4 |>
+  dplyr::filter(time == 24) |>
+  dplyr::select(setting, group, Cc) |>
+  dplyr::mutate(pct_diff = 100 * (Cc - 0.6) / 0.6)
+tab4_chk |>
+  dplyr::mutate(Cc = round(Cc, 3), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename("Setting" = setting, "Age" = group,
+                "C at 24 h (ug/L)" = Cc, "% diff vs 0.6 ug/L" = pct_diff) |>
+  knitr::kable(caption = "Replicates Table 4 of Potts 2009.")
+stopifnot(all(abs(tab4_chk$pct_diff) < 6))
+```
+
+```{r figure5, fig.cap = "Replicates Figure 5 of Potts 2009: 0.6 ug/kg over 10 min then the Table 4 general-sedation infusion for 24 h."}
+sim_tab4 |>
+  dplyr::filter(setting == "General sedation") |>
+  dplyr::mutate(group = factor(group, levels = tab4$age)) |>
+  ggplot(aes(time, Cc, linetype = group)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Dexmedetomidine (ug/L)", linetype = NULL)
+```
+
+# PKNCA validation
+
+The paper reports no NCA table. The NCA targets it implies are the
+clearance in Table 3 (AUC0-inf = dose / CL) and the terminal half-life
+of Table 2b (2.4 h for a 70 kg adult). A 1 ug/kg dose over 10 min (the
+Study 3 / Study 4 bolus) is simulated in the typical child of each
+Table 3 age and in a 70 kg adult, and analysed with PKNCA.
+
+```{r pknca-sim}
+nca_kids <- dplyr::bind_rows(
+  tab3 |> dplyr::select(age, WT, PAGE, clkg_pub),
+  data.frame(age = "adult", WT = 70, PAGE = 40 + 1000,
+             clkg_pub = exp(th[["lcl"]]) / 70)
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+ev_nca <- dplyr::bind_rows(lapply(seq_len(nrow(nca_kids)), function(i) {
+  make_regimen(i, nca_kids$WT[i], nca_kids$PAGE[i], rate_ugkgh = 0,
+               load_ugkg = 1, inf_h = 0, group = nca_kids$age[i],
+               obs = c(0, 1 / 6, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48))
+}))
+sim_nca <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_nca, keep = "group",
+                           returnType = "data.frame") |>
+  dplyr::rename(treatment = group)
+```
+
+```{r pknca}
+conc_df <- sim_nca |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_df <- ev_nca |>
+  dplyr::filter(evid == 1) |>
+  dplyr::transmute(id, time, amt, treatment = group)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id,
+                             concu = "ug/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+                             doseu = "ug")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                          intervals = intervals))
+```
+
+```{r nca-compare}
+# AUC0-inf after 1 ug/kg = 1 / (CL in L/h/kg); the adult half-life is
+# Table 2b 'T1/2 beta'.
+reference <- nca_kids |>
+  dplyr::transmute(treatment = age, aucinf.obs = 1 / clkg_pub,
+                   half.life = ifelse(age == "adult", 2.4, NA_real_))
+nca_tbl <- ncaComparisonTable(
+  nca_res, reference, by = "treatment",
+  params = c("aucinf.obs", "half.life"),
+  units = c(aucinf.obs = "ug*h/L", half.life = "h")
+)
+knitr::kable(nca_tbl, caption = "Simulated NCA against the AUC implied by Table 3 and the half-life of Table 2b.")
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(reference, by = "treatment", suffix = c("_sim", "_ref"))
+stopifnot(
+  # CL/kg in Table 3 has 2 significant figures.
+  all(abs(nca_wide$aucinf.obs_sim / nca_wide$aucinf.obs_ref - 1) < 0.05),
+  abs(nca_wide$half.life_sim[nca_wide$treatment == "adult"] / 2.4 - 1) < 0.05
+)
+```
+
+Every row agrees to within the two-significant-figure rounding of the
+Table 3 per-kilogram clearance, and the adult terminal half-life matches
+Table 2b.
+
+# Assumptions and deviations
+
+- **Cardiac-infusion factor (Finf) encoded as a new covariate,
+  `SURG_CARD_CONTINF`.** The paper prints `Finf = 0.73` (Table 2a) and the
+  footnote "An additional factor for postoperative cardiac children
+  receiving infusion (Finf) is required to describe reduced clearance in
+  that group"; Results add that cardiac children given a bolus early after
+  surgery had clearance "similar to those from the rest of the
+  population", and Table 4 applies 0.73 only to the "postoperative cardiac
+  infusion" column, keeping general-sedation infusions at Finf = 1. The
+  maintainers encoded one binary column, 1 only for a postoperative
+  cardiac-surgery child on a continuous infusion, as
+  `cl * 0.73^SURG_CARD_CONTINF`. Rejected readings: the existing
+  continuous-infusion indicator `REGIMEN_CONTINF` alone would also lower
+  clearance for non-cardiac infusions, which contradicts Table 4 (its
+  general-sedation column would then target 0.6 / 0.73 = 0.82 ug/L); a
+  pair of columns (`SURG_CARD` x `REGIMEN_CONTINF`) gives identical
+  predictions but splits one fitted indicator into two. Study 2 also
+  enrolled craniofacial-surgery children; the paper describes the factor
+  only for cardiac children, so a craniofacial child on infusion is coded 0.
+- **New parameter name `tmat50` / `ltmat50`.** Table 2a prints
+  'TM50 (weeks) 44.5' with a 95% CI and a %SE, i.e. estimated, so it is
+  carried on the log scale (`ltmat50 <- log(44.5)`). The alternatives
+  were the bare spelling (used when a source fixes TM50) and a `pma50`
+  spelling; neither changes any prediction.
+- **IIV variances from %BSV, and the missing CL-V covariance.** Table 2a
+  prints %BSV 30.9, 61.3, 37.0 and 47.0 for CL, V1, Q and V2 without
+  saying how %BSV relates to the NONMEM variance. The maintainers used
+  the log-normal CV, `omega^2 = log(1 + CV^2)` (0.0912, 0.3190, 0.1283,
+  0.1996). The rejected reading `omega^2 = CV^2` would give 0.0955,
+  0.3758, 0.1369, 0.2209, slightly wider distributions; Figure 4's 95%
+  prediction interval fits both readings about equally, so it does not
+  decide. Methods also state that "The covariance of clearance and
+  distribution volume variability was incorporated into the model", but
+  no covariance or correlation is printed anywhere in the paper, so the
+  IIV is diagonal here. Only the authors can supply that covariance, and
+  an author query has been recorded for it. With a positive CL-V
+  correlation the simulated spread of steady-state concentrations would
+  be similar (steady state depends on CL only) but early post-bolus
+  concentrations would vary less.
+- **Residual error.** Each study initially had its own proportional and
+  additive errors; the additive terms were fixed at zero and a single
+  proportional error of 16.2% was retained (Results). Only the
+  proportional term is encoded.
+- **Postmenstrual age convention.** PMA is in weeks (Methods). The
+  paper's tabulated ages (Table 3, Table 4) were reproduced with PMA =
+  40 weeks plus 4, 12 and 26 weeks for 1, 3 and 6 months and 50 weeks per
+  year; this convention was recovered by inverting Table 3 and gives
+  agreement to < 0.5%. Users should supply the true PMA (gestational age
+  at birth plus postnatal weeks).
+- **Text percentages that do not match the equation.** The Discussion
+  says term-neonate clearance is "42.2% of adult values"; the parameters
+  and the paper's own 18.19 L/h/70 kg give 43.2%, so 42.2% is read as a
+  transposition. Results say clearance reaches "71.60% of adult rates by
+  6 months" and "84.50% by 1 year", while Table 3 gives 73.3% and 85.8%;
+  Table 3 was used for validation.
+- **Table 2b alpha half-life.** Table 2b prints 'T1/2 alpha 12 min'
+  next to 'alpha 2.9895 h-1', which gives 13.9 min. All the other Table 2b
+  entries reproduce from Table 2a, so the 12 min is treated as a misprint
+  and not used.
+- **Table 4 loading-dose column.** The column is headed "Loading dose
+  (ug/kg/h)" and reads 2.9 for every age, which matches neither the
+  0.6 ug/kg dose of the table title and Figure 5 legend nor its 10-min
+  rate (3.6 ug/kg/h). The simulation uses 0.6 ug/kg over 10 min, as the
+  title and legend state; only the 24-h concentration is asserted, and it
+  does not depend on the loading dose.
+- **Chrysostomou 6-month-old.** The paper's 0.60 ug/L for 0.40 ug/kg/h
+  in a 6-month-old is not reproduced (0.52 ug/L without Finf, 0.71 ug/L
+  with it, at the Table 3 weight of 7.5 kg). The paper does not state the
+  weight, PMA or Finf setting used for this simulation; the 10-year-old
+  simulation from the same paragraph reproduces.
+- **Figure 3 VPCs not replicated.** The VPCs are built from the pooled
+  subjects' own covariates, doses and sampling times, which are not
+  published. The Figure 3b caption describes a 0.2 ug/kg/h infusion; a
+  typical 3-year-old, 13 kg child on that rate without Finf reaches about
+  0.23 ug/L, below the printed median prediction (about 0.55 ug/L), so
+  the plotted infusion cohort must have received higher rates than the
+  caption states. Table 3, Table 4 and Figure 4, which the authors
+  computed from the same parameters, all reproduce.
+- **Figure 4 values** were digitised by the maintainers from the printed
+  figure; the 95% prediction interval uses 200 simulated children.
+- **Erratum check.** No erratum or corrigendum for this article was
+  identified as of 2026-12-24.
