@@ -11274,6 +11274,8 @@ navbar:
         href: articles/Bram_2026_node_lasso_model_development.html
       - text: "Warfarin qsp (Augustin 2023)"
         href: articles/Augustin_2023_warfarin_qsp.html
+      - text: "Warfarin qsp (Burghaus 2014)"
+        href: articles/Burghaus_2014_warfarin_qsp.html
       - text: "Warfarin qsp (Falkenhagen 2023)"
         href: articles/Falkenhagen_2023_warfarin_qsp.html
       - text: "Warfarin r (Hamberg 2007)"
@@ -11882,6 +11884,7 @@ articles:
   - articles/Bulitta_2011_cefpirome
   - articles/Bulitta_2019_pefloxacin
   - articles/Bulitta_2024_contezolid
+  - articles/Burghaus_2014_warfarin_qsp
   - articles/Burlot_2026_S65487
   - articles/BurmeisterGetz_2025_iptacopan
   - articles/Burns_2015_tenofovir
