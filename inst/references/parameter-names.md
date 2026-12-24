@@ -4272,6 +4272,14 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Campagne_2019_cyclophosphamide_mouse.R`.
 - **Notes:** Usually held fixed at the in-vitro equilibrium-dialysis-derived value. The BBB transfer term is `CLin * fu * Cp`. Distinct from `fe` (fraction excreted unchanged in urine, a whole-body mass-balance fraction). When the source reports fu as a *function of concentration* rather than a single number, use the saturable family `fumin` / `fumax` / `cup50` below instead of a scalar `fu`; the derived `model`-block quantity is still named `fu`.
 
+### logitfu_postfilter, fu_postfilter (**canonical post-filter plasma unbound fraction in an RRT circuit model**)
+- **Type:** paper-named-param
+- **Role:** Fraction unbound in plasma leaving the haemofilter or dialyser of a renal-replacement circuit, estimated separately from the pre-filter (systemic) `fu`. Converts the algebraic post-filter total concentration into the post-filter unbound concentration: `Cu_postfilter <- fu_postfilter * Cpostfilter`. `logitfu_postfilter` is the logit-scale `ini()` parameter and `fu_postfilter <- expit(logitfu_postfilter)` its bare `model()` counterpart, the same convention as `logitfu` / `fu`.
+- **Source aliases:**
+  - `fu Cpost`, `fu,post` -- Ulldemolins 2026 Table 2 and Supplement 5 notation.
+- **Example models:** `Ulldemolins_2026_vancomycin.R` (founding example; 0.75 post-filter vs 0.80 pre-filter, both constant with no IIV, logit-normal per Supplement 5).
+- **Notes:** The `postfilter` token is the one the registers already use for the post-filter limb (`circuit_postfilter`, `vpostfilter`, the `Cpostfilter` observable). Distinct from `fu`, which remains the systemic (pre-filter) unbound fraction; a model with a single unbound fraction uses `fu` alone. Distinct from `logitfu_sct` (`Hanberg_2018_meropenem.R`), a tissue-site unbound fraction.
+
 ### fumin, fumax, cup50 (**canonical saturable concentration-dependent unbound fraction**)
 - **Type:** paper-named-param
 - **Role:** Three-parameter description of an unbound fraction that *rises with concentration* because the binding protein saturates, as happens with drugs bound principally to alpha-1-acid glycoprotein (a low-capacity, high-affinity binder). The derived quantity inside `model` keeps the canonical name `fu`, computed on the total (not unbound) concentration in the units the source tabulates the binding data on:
