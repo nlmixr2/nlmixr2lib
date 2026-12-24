@@ -5282,17 +5282,18 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 
 ### fu (**canonical fraction unbound in plasma**)
 - **Type:** paper-named-param
-- **Role:** Fraction unbound in plasma; fixed unitless multiplier (in [0, 1]) used in cerebral-microdialysis-style CNS-distribution models where only free drug crosses the BBB.
+- **Role:** Fraction unbound in plasma; fixed unitless multiplier (in [0, 1]) used in cerebral-microdialysis-style CNS-distribution models where only free drug crosses the BBB, and in mechanistic renal-filtration models where glomerular filtration clearance is `fu * GFR`.
 - **Source aliases:** none.
-- **Example models:** `Campagne_2019_cyclophosphamide_mouse.R`, `Busse_2021_piperacillin.R` (estimated, 0.899, as linear plasma protein binding in a model parameterised on unbound drug: total plasma `Cc = Cu / fu`).
+- **Example models:** `Campagne_2019_cyclophosphamide_mouse.R`, `Chu_2024_paromomycin.R`.
 - **Notes:** Usually held fixed at the in-vitro equilibrium-dialysis-derived value. The BBB transfer term is `CLin * fu * Cp`. Distinct from `fe` (fraction excreted unchanged in urine, a whole-body mass-balance fraction). When the source reports fu as a *function of concentration* rather than a single number, use the saturable family `fumin` / `fumax` / `cup50` below instead of a scalar `fu`; the derived `model`-block quantity is still named `fu`.
 
-### fu_ultrafiltrate, fu_microdialysis (**canonical method-specific fractions unbound in plasma**)
+### freab (**canonical fraction of filtered drug undergoing renal tubular reabsorption**)
 - **Type:** paper-named-param
-- **Role:** Constant fraction unbound in plasma estimated separately for each method that measured the unbound concentration: `fu_ultrafiltrate` from in vitro ultrafiltration of plasma samples, `fu_microdialysis` from (recovery-corrected) intravascular microdialysate. Each scales the total concentration to its own unbound output, `Cu_ultrafiltrate <- fu_ultrafiltrate * Cc` and `Cu_microdialysis <- fu_microdialysis * Cc` (compartment-names.md). Estimated on the log scale as `lfu_ultrafiltrate` / `lfu_microdialysis`; a microdialysis value above 1 is possible because the recovery correction is imperfect.
-- **Source aliases:** `FU UF` / `FU MD`, `fu,UF` / `fu,MD`.
-- **Example models:** `Wulkersdorfer_2024_piperacillin.R` and `Wulkersdorfer_2024_tazobactam.R` (founding examples; each also split before and after albumin supplementation, `lfu_ultrafiltrate_before` / `lfu_ultrafiltrate_after`, `lfu_microdialysis_before` / `lfu_microdialysis_after`).
-- **Notes:** Ratified 2026-12-10. Use the scalar `fu` when one method (or a single literature value) gives the unbound fraction. Spelled out rather than `fu_uf` / `fu_md` because `md` is a study stratum level (`STUDY_MD`), so `lfu_md` would be read as `lfu` in that study. Distinct from a tissue-specific unbound fraction (`fu_liver`) and from a concentration- or time-dependent fraction (`fumin` / `fumax` / `cup50`, `lfuA` / `lkfu` / `lfuB`).
+- **Role:** Dimensionless fraction (in [0, 1]) of glomerularly filtered drug (`fu * GFR`) diverted into renal tubular reabsorption rather than irreversible urinary excretion (`1 - freab`).
+- **Source aliases:**
+  - `FR` -- Chu 2024 Eqs. 3-4 and Table 4 (`Fraction tubular reabsorption (FR)` = 0.30).
+- **Example models:** `Chu_2024_paromomycin.R` (splits filtered paromomycin clearance into irreversible renal excretion `fu * eGFR_adjusted * (1 - freab)` and saturable megalin-mediated tubular uptake `fu * eGFR_adjusted * freab * (1 - renal_cortex / bmax)`).
+- **Notes:** Distinct from `fr`, which is registered as the fraction of mean absorption time allocated to the transit-delay component (`Svensson_2016_bedaquiline.R`). Joins the bare `f<process>` fraction family (`fu`, `fe`, `fa`, `fm`, `frel`, `fbal`) and pairs with the `_reab` renal-tubular stem (`lvmax_reab`, `lkm_reab`, `lkreab`).
 
 ### fumin, fumax, cup50 (**canonical saturable concentration-dependent unbound fraction**)
 - **Type:** paper-named-param

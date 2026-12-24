@@ -5038,7 +5038,7 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `DDOS` -- Verrest 2023 NONMEM control stream (`AMTT/body weight`).
   - `CumDose` -- Chu 2026 Supplementary Methods S3, Equation S1 ('derived from the sum of weight normalized daily dose').
-- **Example models:** `Verrest_2023_miltefosine.R`, `Chu_2026_amphotericinB_liposomal.R`.
+- **Example models:** `Verrest_2023_miltefosine.R`, `Chu_2026_amphotericinB_liposomal.R`, `Chu_2024_miltefosine.R`.
 - **Notes:** Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family with a `CUM` qualifier for the running total. Carried as a data column because rxode2 cannot read the dosing history inside `f()`; build it in the event table from the dose records. Both founding models attribute the falling bioavailability to saturable transport of miltefosine across the gut membrane.
 
 ### DOSE_DOXORUBICIN_CUM_MGM2 (**canonical for cumulative doxorubicin dose through the current cycle, per body surface area**)
@@ -14317,6 +14317,17 @@ Geographical study-site region indicators. Distinct from race / ethnicity (`RACE
 - **Example models:** `Watson_2019_fexinidazole.R` (fractional increase in the relative bioavailability of the sulfone metabolite M2 of oral fexinidazole, `fdepot * (1 + e_dis_chagas_chronic_fdepot * DIS_CHAGAS_CHRONIC)` with `e_dis_chagas_chronic_fdepot = 1.55`, i.e. M2 exposure per mg dosed is 155% higher in the Bolivian chronic indeterminate Chagas patients of CH-FEX001 than in healthy volunteers).
 - **Notes:** The `_CHRONIC` suffix is load-bearing: acute Chagas disease (high parasitaemia, often paediatric or congenital) is a clinically distinct phase, and a model fitted to one should not be applied to the other through a shared indicator. Spelled out per the maintainers' 2026-11-25 ruling on new covariate columns. Distinct from `DIS_HAT_GAMBIENSE`; mutually exclusive with it in the founding model. Scope: specific, because the reference complement is paper-defined; promote to general if a second paper pools chronic Chagas patients against a non-Chagas reference with the same semantics. Benznidazole Chagas models that are fitted to Chagas patients only (`Assmus_2025_benznidazole_qpcr.R`) need no indicator, since every subject would carry 1.
 
+### DIS_VISCERAL_LEISHMANIASIS (**canonical for visceral leishmaniasis disease-state indicator**)
+- **Description:** 1 = patient with visceral leishmaniasis (VL, kala-azar, systemic *Leishmania donovani* infection); 0 = reference non-VL patient (post-kala-azar dermal leishmaniasis [PKDL] in the founding Chu 2024 models). Time-fixed per subject. Used when a population PK analysis pools visceral leishmaniasis patients with another leishmaniasis presentation (such as PKDL) or healthy volunteers and estimates disease-specific PK contrasts.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (PKDL in the founding models `Chu_2024_paromomycin.R` and `Chu_2024_miltefosine.R`; per-model `notes` must state the reference cohort).
+- **Source aliases:**
+  - `VL` -- used in `Chu_2024_paromomycin.R` and `Chu_2024_miltefosine.R` (Chu 2024 Tables 1-5 and Figures S4/S7).
+- **Example models:** `Chu_2024_paromomycin.R` (adjusts creatinine-based eGFR to paromomycin renal clearance by 1.44-fold and scales saturable tubular reabsorption capacity Bmax by 0.55-fold in VL relative to PKDL = 0), `Chu_2024_miltefosine.R` (slows oral absorption rate constant ka from 5.43/day in PKDL to 0.99/day in VL and activates the 69% first-week reduction in relative bioavailability with 71% CV IIV in VL relative to PKDL = 0).
+- **Notes:** Spelled out rather than `DIS_VL` per the maintainers' ruling on new covariate columns, because `VL` reads as viral load beside `HIV_VLOAD` / `HCV_VLOAD`. In the founding models `0` denotes PKDL (not healthy volunteers). Scope: specific, because the reference complement is paper-defined; promote to general if a second paper pools VL against the same reference semantics.
+
 ### DIS_UC (**canonical for ulcerative colitis disease-state indicator**)
 - **Description:** 1 = ulcerative colitis patient, 0 = non-UC (e.g., healthy volunteer or non-IBD indication). Time-fixed per subject.
 - **Units:** (binary)
@@ -23499,27 +23510,16 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Shahraz_2026_savolitinib.R` (multiplicative `1 + 0.119 * CONMED_OSIMERTINIB` on savolitinib CL/F, i.e. 11.9% higher apparent clearance with osimertinib; subject-level, 590 of 998 patients).
 - **Notes:** Auto-approved member of the `CONMED_<INN>` family. Osimertinib here is a combination-therapy partner (both drugs dosed continuously), not a single perpetrator dose; record per model whether the indicator is subject-level or time-varying. Distinct from `AUC_OSIMERTINIB` (the osimertinib exposure itself).
 
-### CONMED_NOGAPENDEKIN (**canonical for concomitant nogapendekin alfa inbakicept (N-803) coadministration indicator**)
-- **Description:** 1 = subject received the IL-15 superagonist nogapendekin alfa inbakicept (N-803 / ALT-803) alongside the modelled background therapy, 0 = not administered. Subject-level (time-fixed) indicator in the founding viral-decay model.
+### CONMED_AMPHOTERICINB (**canonical for concomitant amphotericin B coadministration indicator**)
+- **Description:** 1 = subject co-administered amphotericin B (liposomal amphotericin B, LAmB, in the founding model) during the observation/treatment period; 0 = no concomitant amphotericin B. Used when a combination-regimen popPK analysis estimates a drug-drug interaction of co-administered amphotericin B on a partner drug.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** general
-- **Reference category:** 0 (no N-803 / nogapendekin alfa inbakicept).
+- **Reference category:** 0 (no concomitant amphotericin B).
 - **Source aliases:**
-  - `N803` -- Farinre 2025 Monolix project (`PAVE_biphasic_decay_final.mlxtran`) and Eq. 2 indicator `i_N803,j` (single 0.1 mg/kg SC dose at ART initiation).
-- **Example models:** `Farinre_2025_siv_viralDecay_monkey.R` (additive shifts of -0.79 /day on first-phase viral decay rate `b1` and -0.031 /day on second-phase viral decay rate `b2` in SIV-infected infant rhesus macaques initiating ART + SIV Env RhmAbs).
-- **Notes:** Auto-approved member of the `CONMED_<INN>` family, using the WHO INN stem `nogapendekin` (nogapendekin alfa inbakicept) in place of the development code N-803 / ALT-803. Document per model whether the indicator is a subject-level treatment-arm flag or a time-varying dosing indicator.
-
-### CONMED_SIVRHMABS (**canonical for concomitant SIV Env rhesus monoclonal antibody cocktail coadministration indicator**)
-- **Description:** 1 = subject received the four-antibody SIV Envelope-specific rhesus IgG1 monoclonal antibody cocktail (ITS09.01-LS, ITS102.01-LS, ITS103.01-LS, and ITS113.01-LS; 20 mg/kg SC each) at ART initiation, 0 = not administered. Subject-level (time-fixed).
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (no SIV Env RhmAbs; ART alone).
-- **Source aliases:**
-  - `RhmAbs` -- Farinre 2025 Monolix project (`PAVE_biphasic_decay_final.mlxtran`) and Eq. 2 indicator `i_RhmAbs,j`.
-- **Example models:** `Farinre_2025_siv_viralDecay_monkey.R` (additive shift of +0.65 /day on first-phase viral decay rate `b1`; no significant effect on second-phase decay rate `b2`).
-- **Notes:** Auto-approved member of the `CONMED_<INN>` family with the product class in place of an INN (parallel to `CONMED_ANTIVENOM` and `CONMED_AVD`), because these four preclinical rhesus-derived anti-SIV Env IgG1 antibodies have no INN. Specific scope because the cocktail composition and dose (20 mg/kg SC each of ITS09.01-LS, ITS102.01-LS, ITS103.01-LS, and ITS113.01-LS) are study-specific.
+  - `LAmB` -- used in `Chu_2024_miltefosine.R` (liposomal amphotericin B 5 mg/kg/day IV on days 1, 3, 5, and 7 in the PKDL LAmB/MF arm; Table 5 `COVF,LAmB` and Supplement S4 Eq. 3).
+- **Example models:** `Chu_2024_miltefosine.R` (multiplicative factor `1 + e_conmed_amphotericinb_fdepot * CONMED_AMPHOTERICINB` with `e_conmed_amphotericinb_fdepot = -0.086`, reducing miltefosine relative bioavailability by 8.6% during the first week of treatment).
+- **Notes:** Auto-approved member of the `CONMED_<INN>` family (INN = amphotericin B). Per-model `notes` should record the formulation (liposomal vs deoxycholate) and dosing schedule.
 
 ### MIGRAINE_ORAL_PREVENTIVE_IR (**canonical for failed conventional oral migraine-preventive treatment indicator**)
 - **Description:** 1 = the patient has failed two to four classes of conventional oral migraine preventive treatments; 0 = not. The source does not list the classes or say whether failure means inadequate efficacy, intolerability or both; record the trial's definition in the per-model notes. Time-fixed per subject; usually an enrolment criterion of a dedicated difficult-to-treat migraine study rather than a randomisation stratum.
