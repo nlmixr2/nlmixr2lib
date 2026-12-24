@@ -344,6 +344,11 @@ test_that(".parseStratifiedName reads every stratifier's levels", {
   )
   expect_equal(f("expSd_tumor_vol_phase3")[c("output", "level")], c(output = "tumor_vol", level = "phase3"))
   expect_equal(f("addSd_Cc_ada_pos")[["level"]], "ada_pos")
+  # comedication: covariate family (CONMED_AZITHROMYCIN -> azithromycin)
+  expect_equal(
+    f("propSd_Cc_azithromycin"),
+    c(kind = "residual", stem = "propSd", output = "Cc", level = "azithromycin", stratifier = "comedication")
+  )
   # population, assay, sampling design, time window (register entries) and
   # mixture class (pattern)
   expect_equal(

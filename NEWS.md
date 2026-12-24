@@ -2,7 +2,7 @@
 
 # development version
 
-- Add El-Tahtawy 2008 ivermectin with and without azithromycin, non-mixture and mixture models ([doi:10.1371/journal.pntd.0000236](https://doi.org/10.1371/journal.pntd.0000236)) -- healthy adult volunteers.
+- Add El-Tahtawy 2008 ivermectin with and without azithromycin, non-mixture and mixture models ([doi:10.1371/journal.pntd.0000236](https://doi.org/10.1371/journal.pntd.0000236)) -- healthy adult volunteers (ratifies a comedication stratifier: every `CONMED_<X>` covariate supplies the stratum level `<x>`, as in `propSd_Cc_azithromycin`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

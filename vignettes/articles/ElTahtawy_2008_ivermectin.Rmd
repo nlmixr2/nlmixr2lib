@@ -435,8 +435,10 @@ mixture model subpopulation A has no change in exposure and subpopulation B a
 * **Additive residual error.** Both arms report additive variances of 0.00
   (no standard error); the additive term is omitted.
 * **Arm-specific residual error.** The proportional residual SD of the
-  Interaction Phase is `propSd_Cc_azithromycin`; there is no registered
-  stratum level for a comedication arm.
+  Interaction Phase is `propSd_Cc_azithromycin`, a comedication stratum
+  level taken from the `CONMED_AZITHROMYCIN` indicator that selects it; the
+  Baseline Phase SD keeps the bare `propSd`. The maintainers ratified the
+  comedication stratifier with this model as its founding example.
 * **Published simulations.** The paper's simulated Cmax medians (46.0 ng/mL
   for the non-mixture model; 34.1 and 40.3 ng/mL for mixture subpopulations
   A and B) are reproduced only when the non-mixture simulation includes the
