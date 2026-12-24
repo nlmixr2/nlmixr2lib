@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Itohara 2026 tacrolimus with nirmatrelvir/ritonavir drug-drug interaction ([doi:10.1002/psp4.70341](https://doi.org/10.1002/psp4.70341)) -- Japanese adults on maintenance tacrolimus treated with nirmatrelvir/ritonavir for COVID-19.
+- Add Ali 2026 dolutegravir in plasma and cerebrospinal fluid ([doi:10.1002/psp4.70345](https://doi.org/10.1002/psp4.70345)) -- South African adults living with HIV, predominantly female and overweight or obese.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

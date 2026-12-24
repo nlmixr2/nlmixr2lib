@@ -3668,8 +3668,8 @@ navbar:
         href: articles/VeyratFollet_2000_docetaxel.html
       - text: "Docetaxel therapeutic (HeermavanVoss 2024)"
         href: articles/HeermavanVoss_2024_docetaxel.html
-      - text: "DocetaxelAnc mouse (Rodallec 2026)"
-        href: articles/Rodallec_2026_docetaxel_anc.html
+      - text: "Dolutegravir (Ali 2026)"
+        href: articles/Ali_2026_dolutegravir.html
       - text: "Dolutegravir (Chandasana 2023)"
         href: articles/Chandasana_2023_dolutegravir.html
       - text: "Dolutegravir (Chandasana 2024)"
@@ -14268,8 +14268,7 @@ articles:
   - articles/Alhadab_2020_venetoclax_ddi
   - articles/Ali_2018_amodiaquine
   - articles/Ali_2022_artemisinin_naphthoquine
-  - articles/Ali_2023_TB_QTcF
-  - articles/Ali_2024_clofazimine
+  - articles/Ali_2026_dolutegravir
   - articles/Alidori_2017_fCNT_primate
   - articles/Alihodzic_2022_ciprofloxacin
   - articles/Alikhani_2025_gentamicin_tobramycin

@@ -1,0 +1,431 @@
+---
+title: "Dolutegravir in plasma and CSF (Ali 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dolutegravir in plasma and CSF (Ali 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ali_2026_dolutegravir"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Ali_2026_dolutegravir"))$description`
+* Article: <https://doi.org/10.1002/psp4.70345> (open access, PMC13733369)
+* Supplement: Data S1 contains the final NONMEM control streams for the plasma
+  model and the CSF model, the model equations, and the R code used for the
+  visual predictive checks and the steady-state exposure metrics.
+
+Dolutegravir is a once-daily integrase strand-transfer inhibitor and the
+backbone of first-line antiretroviral therapy in much of sub-Saharan Africa.
+Its penetration into the central nervous system matters for control of HIV in
+the CNS. Ali 2026 fitted a one-compartment oral model to sparse plasma data
+and then linked lumbar cerebrospinal-fluid (CSF) concentrations to it through
+a Sheiner-style effect compartment with a pseudo-partition coefficient (PPC).
+This gives both how fast CSF follows plasma (`ke0`) and the steady-state
+CSF-to-plasma ratio (`ppc`).
+
+# Population
+
+The CONNECT study enrolled adults (>= 18 years) at the Gugulethu Community
+Health Centre in Cape Town, South Africa, who switched from efavirenz
+600 mg-based to dolutegravir 50 mg once-daily-based antiretroviral therapy.
+Dolutegravir was sampled 12 months after the switch, so all concentrations
+are at steady state. One plasma and one lumbar CSF sample were taken per
+participant (median plasma sampling time 2.5 h post-dose).
+
+Per Ali 2026 Table 1, the 121 participants were 78.5% female, aged
+41.3 +/- 7.4 years (range 25-57), weighed 84.4 +/- 21.5 kg (range 40-148) with
+a BMI of 32.2 +/- 8.7 kg/m^2 (60.3% obese, 18.2% overweight), and 18.2% were
+current smokers. The authors describe the participants as African. 98
+participants gave a CSF sample, but 76 of these (77.6%) were below the
+1.95 ng/mL limit of quantification, so 22 CSF concentrations informed the CSF
+parameters. Below-limit data were discarded (the M1 method). No participant
+received a known dolutegravir-interacting co-medication.
+
+The same information is in the model's `population` metadata:
+
+```{r population}
+str(rxode2::rxode(readModelDb("Ali_2026_dolutegravir"))$population)
+```
+
+# Source trace
+
+Every structural value is in Ali 2026 Table 2 and in the `$THETA` / `$OMEGA`
+blocks of the Data S1 control streams, which carry the final estimates.
+
+| Model element | Value | Source |
+|---|---|---|
+| `lka` (fixed) | log(2.24) 1/h | Table 2 'Ka 2.24, fixed to literature value' (Zhang 2015); Data S1 plasma THETA(3) FIX |
+| `ltlag` (fixed) | log(0.263) h | Table 2 'Tlag 0.263, fixed'; Data S1 plasma THETA(4) FIX |
+| `lcl` | log(1.38) L/h | Table 2 CL/F 1.38 (RSE 8.3%); Data S1 plasma THETA(1) |
+| `lvc` | log(30.8) L | Table 2 V/F 30.8 (RSE 15.7%); Data S1 plasma THETA(2) |
+| `e_wt_cl` (fixed) | 0.75 | Table 2 footnote; Data S1 `(WT/70)**0.75` |
+| `e_wt_vc` (fixed) | 1 | Table 2 footnote; Data S1 `THETA(2)*(WT/70)` |
+| `e_smoke_cl` | 0.625 | Table 2 Smoking 0.625 (RSE 47.2%), '62.5% higher clearance'; Data S1 plasma THETA(7) |
+| `lke0` | log(0.38) 1/h | Table 2 KE0 0.38 (RSE 30.8%); Data S1 CSF THETA(4) |
+| `lppc` | log(0.00146) | Data S1 CSF THETA(3) 0.00146; Table 2 PPC 0.0015 (rounded; 95% CI 0.00124-0.00168) |
+| `etalcl` | 0.151 | Table 2 'BSV CL 0.151 (38.9)'; Data S1 plasma `$OMEGA 0.151` |
+| `propSd` | 0.457 | Data S1 plasma THETA(5); Table 2 'Proportional error (plasma) 0.206 (45.7)'; Table 4 b1 |
+| `propSd_Ccsf` | 0.127 | Data S1 CSF THETA(5); Table 2 'Proportional error (CSF) 0.016 (12.7)' |
+| `addSd_Ccsf` (fixed) | 0.00039 mg/L | Data S1 CSF `$ERROR`: `ADD_CSF = THETA(6) + LLOQ_T*0.2`, THETA(6) = 0 FIX, LLOQ_T = 0.00195 |
+| CL/F equation | `cl = exp(lcl + etalcl) * (WT/70)^0.75 * (1 + 0.625 * SMOKE)` | Data S1 plasma `$PK` |
+| V/F equation | `vc = exp(lvc) * (WT/70)` | Data S1 plasma `$PK` (V eta is 0 FIX) |
+| Depot / central ODEs | first-order absorption with lag, linear elimination | Data S1 CSF `$DES` DADT(1), DADT(2); `ALAG1 = LAG` |
+| CSF ODE | `d/dt(csf) = ke0 * (ppc * Cc - csf)`, `Ccsf = csf` | Data S1 CSF `$DES` DADT(3); `CE_CSF = A(3)`; Data S1 equations |
+| Residual error | `W = sqrt(ADD^2 + (IPRED * PROP)^2)` | Data S1 plasma and CSF `$ERROR` |
+
+# Typical-value steady state (Table 3)
+
+Ali 2026 Table 3 gives the steady-state AUC0-24, Cmax and Ctrough after
+50 mg once daily as 36.02 mg*h/L, 2.29 mg/L and 0.87 mg/L. These values
+coincide with the typical-value profile of a 70 kg non-smoker (CL/F = 1.38 L/h,
+so AUC0-24 = 50 / 1.38 = 36.2 mg*h/L), so that profile is the comparison here.
+The model is solved deterministically (`zeroRe()`) for 20 daily doses, and the
+last dosing interval is analysed with PKNCA after shifting it to start at
+time 0.
+
+```{r typical}
+mod <- rxode2::rxode(readModelDb("Ali_2026_dolutegravir"))
+mod_typical <- rxode2::zeroRe(mod)
+
+tau <- 24
+n_dose <- 20
+ss_start <- (n_dose - 1) * tau
+tt <- seq(ss_start, ss_start + tau, by = 0.05)
+
+make_typical <- function(id, WT, SMOKE, treatment) {
+  dplyr::bind_rows(
+    data.frame(id = id, time = 0, amt = 50, ii = tau, addl = n_dose - 1,
+               evid = 1L, cmt = "depot", dvid = NA_integer_),
+    data.frame(id = id, time = tt, amt = NA_real_, ii = 0, addl = 0,
+               evid = 0L, cmt = "central", dvid = 1L)
+  ) |>
+    dplyr::mutate(WT = WT, SMOKE = SMOKE, treatment = treatment)
+}
+ev_typical <- dplyr::bind_rows(
+  make_typical(1L, 70, 0L, "70 kg non-smoker"),
+  make_typical(2L, 70, 1L, "70 kg smoker")
+)
+
+sim_typical <- rxode2::rxSolve(
+  mod_typical, events = ev_typical, keep = "treatment",
+  atol = 1e-10, rtol = 1e-10, useLinCmt = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::mutate(tad = time - ss_start)
+```
+
+```{r typical_nca}
+conc_typ <- sim_typical |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, treatment, tad, Cc)
+dose_typ <- conc_typ |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(tad = 0, amt = 50)
+
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_typ, Cc ~ tad | treatment + id),
+  PKNCA::PKNCAdose(dose_typ, amt ~ tad | treatment + id),
+  intervals = data.frame(start = 0, end = tau, auclast = TRUE, cmax = TRUE,
+                         tmax = TRUE, ctrough = TRUE)
+))
+
+sim_long <- as.data.frame(nca_typ$result) |>
+  dplyr::filter(treatment == "70 kg non-smoker") |>
+  dplyr::select(treatment, PPTESTCD, PPORRES)
+
+published <- data.frame(
+  treatment = "70 kg non-smoker",
+  auclast = 36.02, cmax = 2.29, ctrough = 0.87
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_long,
+  reference = published,
+  by = "treatment",
+  units = c(auclast = "mg*h/L", cmax = "mg/L", ctrough = "mg/L"),
+  tolerance_pct = 20
+)
+cmp |>
+  dplyr::rename("Subject" = treatment) |>
+  knitr::kable(caption = paste(
+    "Steady-state typical-value NCA versus Ali 2026 Table 3 (geometric",
+    "means). * differs from the published value by more than 20%."
+  ))
+```
+
+```{r typical_checks}
+typ_vals <- as.data.frame(nca_typ$result) |>
+  dplyr::filter(treatment == "70 kg non-smoker") |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  tibble::deframe()
+pct <- function(sim, ref) 100 * (sim - ref) / ref
+stopifnot(
+  # Deterministic solve against the published typical-value metrics: a
+  # transcription error in CL/F, V/F, ka, the lag or the dose moves these by
+  # far more than the rounding of Table 3.
+  abs(pct(typ_vals[["auclast"]], 36.02)) < 2,
+  abs(pct(typ_vals[["cmax"]], 2.29)) < 2,
+  abs(pct(typ_vals[["ctrough"]], 0.87)) < 2,
+  # Steady-state identity AUC0-tau = Dose / CL (CL/F = 1.38 L/h).
+  abs(pct(typ_vals[["auclast"]], 50 / 1.38)) < 0.1
+)
+```
+
+The steady-state AUC of a 70 kg smoker is lower by the factor 1 / 1.625:
+
+```{r smoker}
+as.data.frame(nca_typ$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "ctrough")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::rename("Subject" = treatment, "AUC0-24 (mg*h/L)" = auclast,
+                "Cmax (mg/L)" = cmax, "Ctrough (mg/L)" = ctrough) |>
+  knitr::kable(digits = 3)
+```
+
+# CSF penetration
+
+The CSF compartment has no volume; it relaxes toward `ppc * Cc` at rate `ke0`.
+Two properties follow directly and are the paper's headline CSF results: the
+equilibration half-life is `log(2) / ke0` = 1.82 h, and at steady state the
+CSF-to-plasma AUC ratio over a dosing interval equals `ppc` (0.146%, printed
+as 0.15%).
+
+```{r csf_checks}
+trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+csf_typ <- sim_typical |>
+  dplyr::filter(treatment == "70 kg non-smoker")
+auc_plasma <- trap(csf_typ$tad, csf_typ$Cc)
+auc_csf <- trap(csf_typ$tad, csf_typ$Ccsf)
+csf_summary <- data.frame(
+  quantity = c("Equilibration half-life (h)", "CSF:plasma AUC0-24 ratio (%)",
+               "CSF Cavg (ng/mL)", "CSF Cmax (ng/mL)", "CSF Cmin (ng/mL)"),
+  value = c(log(2) / 0.38, 100 * auc_csf / auc_plasma,
+            1000 * auc_csf / tau, 1000 * max(csf_typ$Ccsf),
+            1000 * min(csf_typ$Ccsf))
+)
+knitr::kable(csf_summary, digits = 3,
+             caption = "Typical 70 kg non-smoker at steady state.")
+
+stopifnot(
+  abs(log(2) / 0.38 - 1.82) < 0.01,
+  # Same-solve identity: integrating d/dt(csf) over a steady-state interval
+  # gives AUC_csf = ppc * AUC_plasma.
+  abs(auc_csf / auc_plasma - 0.00146) / 0.00146 < 0.005
+)
+```
+
+The typical CSF concentration over the dosing interval (about 1.4 to
+2.9 ng/mL) brackets the observed median of the quantifiable CSF samples,
+2.26 ng/mL (range 2.11-2.62 ng/mL, Ali 2026 Discussion), and lies above the
+protein-adjusted IC50 of 0.21 ng/mL quoted by the authors.
+
+```{r csf_profile, fig.cap = "Typical-value steady-state plasma and CSF dolutegravir for a 70 kg non-smoker (CSF scaled by 1/ppc to share the plasma axis)."}
+csf_typ |>
+  dplyr::transmute(tad, Plasma = Cc, `CSF / ppc` = Ccsf / 0.00146) |>
+  tidyr::pivot_longer(-tad, names_to = "matrix", values_to = "conc") |>
+  ggplot(aes(tad, conc, colour = matrix)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time after dose (h)", y = "Concentration (mg/L)", colour = NULL) +
+  theme_bw()
+```
+
+# Virtual cohort
+
+The cohort mimics Ali 2026 Table 1: body weight normal with mean 84.4 kg and
+SD 21.5 kg, kept within the observed 40-148 kg range by redrawing values
+outside it, and 18.2% current smokers. The CL/F random effect and the
+residual errors are drawn in base R from a fixed seed and passed to a
+typical-value solve, so the cohort is the same on every machine.
+
+```{r cohort}
+set.seed(20260929)
+n_sub <- 200L
+draw_wt <- function(n) {
+  wt <- stats::rnorm(n, 84.4, 21.5)
+  bad <- wt < 40 | wt > 148
+  while (any(bad)) {
+    wt[bad] <- stats::rnorm(sum(bad), 84.4, 21.5)
+    bad <- wt < 40 | wt > 148
+  }
+  wt
+}
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  WT = draw_wt(n_sub),
+  SMOKE = stats::rbinom(n_sub, 1, 0.182),
+  eta_cl = stats::rnorm(n_sub, 0, sqrt(0.151))
+) |>
+  dplyr::mutate(treatment = ifelse(SMOKE == 1, "Smoker", "Non-smoker"))
+
+tt_cohort <- seq(ss_start, ss_start + tau, by = 0.25)
+ev_cohort <- dplyr::bind_rows(
+  cohort |>
+    dplyr::mutate(time = 0, amt = 50, ii = tau, addl = n_dose - 1,
+                  evid = 1L, cmt = "depot", dvid = NA_integer_),
+  tidyr::crossing(cohort, time = tt_cohort) |>
+    dplyr::mutate(amt = NA_real_, ii = 0, addl = 0, evid = 0L,
+                  cmt = "central", dvid = 1L)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::select(id, time, amt, ii, addl, evid, cmt, dvid, WT, SMOKE, treatment)
+
+sim <- rxode2::rxSolve(
+  mod_typical, events = ev_cohort,
+  params = data.frame(id = cohort$id, lcl = log(1.38) + cohort$eta_cl),
+  keep = c("WT", "SMOKE", "treatment"), useLinCmt = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::mutate(tad = time - ss_start)
+
+# Residual error with the control-stream form W = sqrt(ADD^2 + (PROP*IPRED)^2)
+sim <- sim |>
+  dplyr::mutate(
+    Cc_obs = Cc * (1 + 0.457 * stats::rnorm(dplyr::n())),
+    Ccsf_obs = Ccsf + sqrt(0.00039^2 + (0.127 * Ccsf)^2) * stats::rnorm(dplyr::n())
+  )
+```
+
+# Replicate published figures
+
+Ali 2026 Figure 3 is a prediction-corrected VPC of the sparse observations
+against time after dose. Prediction correction rescales every observation to
+the population prediction of its own bin, so the figure below -- the 5th,
+50th and 95th percentiles of the simulated steady-state observations of the
+cohort above -- is the uncorrected analogue, comparable in level and shape
+rather than point by point. In Figure 3a the simulated median peaks near
+1.8 mg/L at about 2.5 h and falls to about 0.7 mg/L by 23 h; in Figure 3b the
+CSF median lies between 0.0023 and 0.0026 mg/L from 1.5 to 5.5 h.
+
+```{r vpc, fig.height = 4, fig.cap = "Replicates Figure 3 of Ali 2026 (without prediction correction): simulated 5th, 50th and 95th percentiles of plasma and CSF dolutegravir at steady state after 50 mg once daily."}
+vpc <- sim |>
+  dplyr::select(id, tad, Plasma = Cc_obs, CSF = Ccsf_obs) |>
+  tidyr::pivot_longer(c(Plasma, CSF), names_to = "matrix",
+                      values_to = "conc") |>
+  dplyr::group_by(matrix, tad) |>
+  dplyr::summarise(
+    p05 = stats::quantile(conc, 0.05), p50 = stats::median(conc),
+    p95 = stats::quantile(conc, 0.95), .groups = "drop"
+  ) |>
+  dplyr::mutate(matrix = factor(matrix, levels = c("Plasma", "CSF")))
+
+ggplot(vpc, aes(tad)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "steelblue", linewidth = 0.8) +
+  facet_wrap(~matrix, scales = "free_y") +
+  labs(x = "Time after dose (h)", y = "Dolutegravir (mg/L)") +
+  theme_bw()
+```
+
+```{r vpc_checks}
+med_at <- function(m, t) vpc$p50[vpc$matrix == m & vpc$tad == t]
+stopifnot(
+  # Centre of the cohort, not its tails: medians against the levels read
+  # from Figure 3 with generous headroom (pcVPC vs uncorrected percentiles).
+  med_at("Plasma", 2.5) > 1.2, med_at("Plasma", 2.5) < 2.6,
+  med_at("CSF", 3) > 0.0015, med_at("CSF", 3) < 0.0035
+)
+```
+
+# PKNCA validation
+
+Steady-state NCA of the last dosing interval for each simulated subject,
+grouped by smoking status. The individual AUC0-24 must equal 50 / CL for each
+subject, which pins the clearance encoding including weight and smoking.
+
+```{r cohort_nca}
+conc_cohort <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, treatment, tad, Cc)
+dose_cohort <- conc_cohort |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(tad = 0, amt = 50)
+
+nca_cohort <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_cohort, Cc ~ tad | treatment + id),
+  PKNCA::PKNCAdose(dose_cohort, amt ~ tad | treatment + id),
+  intervals = data.frame(start = 0, end = tau, auclast = TRUE, cmax = TRUE,
+                         tmax = TRUE, ctrough = TRUE)
+))
+
+nca_res <- as.data.frame(nca_cohort$result)
+nca_res |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "tmax", "ctrough")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    geomean = exp(mean(log(PPORRES))),
+    p05 = stats::quantile(PPORRES, 0.05),
+    p95 = stats::quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::rename("Group" = treatment, "Parameter" = PPTESTCD,
+                "Geometric mean" = geomean, "5th pct" = p05, "95th pct" = p95) |>
+  knitr::kable(digits = 3,
+               caption = "Simulated steady-state NCA by smoking status.")
+
+auc_check <- nca_res |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(cohort, by = c("id", "treatment")) |>
+  dplyr::mutate(
+    cl_i = 1.38 * exp(eta_cl) * (WT / 70)^0.75 * (1 + 0.625 * SMOKE),
+    pct_diff = 100 * (PPORRES - 50 / cl_i) / (50 / cl_i)
+  )
+stopifnot(
+  !anyNA(auc_check$pct_diff),
+  # Same-draw identity: the trapezoid error on a 0.25 h grid is tiny.
+  all(abs(auc_check$pct_diff) < 1)
+)
+```
+
+# Assumptions and deviations
+
+* **Sequential fit packaged as one model.** The authors fitted the plasma
+  model first and then estimated `ke0` and `ppc` with each participant's
+  plasma empirical Bayes estimates fixed. Because the CSF compartment has no
+  volume and does not feed back into plasma, the joint model here gives the
+  same predictions for the same individual parameters.
+* **Zero-variance random effects omitted.** The control streams carry etas on
+  V/F and ka, and on `ppc` and `ke0`, all as `0 FIX`. They are left out; only
+  CL/F has between-subject variability. The authors note that variability in
+  CSF penetration could not be estimated, so the CSF parameters are
+  population values only.
+* **CSF additive error from the control stream.** The paper describes the CSF
+  residual error as proportional (12.7%). The CSF control stream adds a fixed
+  additive term equal to 20% of the CSF LLOQ,
+  `ADD_CSF = THETA(6) + 0.2 * 0.00195` with `THETA(6) = 0 FIX`, so the model
+  carries `addSd_Ccsf = 0.00039` mg/L as fitted. The plasma stream has no such
+  term (`THETA(6) = 0 FIX`).
+* **PPC to three significant figures.** Table 2 prints PPC as 0.0015; the
+  control stream and the midpoint of the printed 95% CI (0.00124-0.00168) give
+  0.00146, which is used. Table 2 and Table 4 print slightly different RSEs for
+  PPC (7.8% vs 8.2%) and KE0 (30.8% vs 32.9%); the point estimates agree.
+* **Residual error scale.** Table 2 prints the proportional errors as 0.206
+  (plasma) and 0.016 (CSF) with CVs of 45.7% and 12.7%; the control streams use
+  `$SIGMA 1 FIX` with the SDs as THETAs (0.457 and 0.127), and the printed
+  95% CIs are centred on the SDs, so the first numbers are the squared SDs.
+* **Smoking coding.** The source column `SMOKER` is 1 for smokers and 2 for
+  non-smokers; it maps to the canonical `SMOKE` = 1 / 0.
+* **Table 3 comparison.** Table 3 is labelled a geometric mean over the
+  participants' post hoc estimates, but its values coincide with the
+  typical-value profile of a 70 kg non-smoker, which is what is compared above.
+  Its 95% confidence intervals are not reproduced.
+* **Cohort assumptions.** Weight is drawn from a normal distribution with the
+  Table 1 mean and SD within the observed range; smoking is independent of
+  weight. Sex, age and BMI do not enter the model.
+* **Absorption parameters from another study.** ka (2.24 1/h) and the lag
+  (0.263 h) were fixed to Zhang 2015 values (also in this package as
+  `Zhang_2015_dolutegravir`) because the sparse data could not inform them.
+* **Errata.** A EuropePMC search on 2026-12-24 found no erratum or correction.
