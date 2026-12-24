@@ -1,0 +1,327 @@
+---
+title: "Viral-cycle kinetics and antiretroviral pharmacodynamics (Sedaghat 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Viral-cycle kinetics and antiretroviral pharmacodynamics (Sedaghat 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Sedaghat AR, Wilke CO. Kinetics of the viral cycle influence
+  pharmacodynamics of antiretroviral therapy. *Biol Direct* 2011;6:42.
+  [doi:10.1186/1745-6150-6-42](https://doi.org/10.1186/1745-6150-6-42)
+  (PMC3203257, open access).
+* Additional File 1 (Supplemental Text and Supplemental Table 1) gives the
+  per-drug and per-class viral-cycle rate constants and the derived
+  drug-intrinsic rate `kdrug` for 27 antiretrovirals.
+
+```{r model}
+mod <- readModelDb("Sedaghat_2011_antiretroviral_viralcycle")
+mod
+```
+
+This is a mechanistic quantitative-systems-pharmacology model of **how the
+kinetics of the HIV life cycle shape the pharmacodynamics of antiretroviral
+drugs**. It is not a population PK model: there are no patients and no fitted
+individual data. The authors instead combine previously published in-vitro
+IC50 and Hill-coefficient values with viral-cycle rate constants to derive, for
+each drug, a single drug-intrinsic action rate `kdrug` that (unlike IC50)
+correlates with measured antiviral activity.
+
+Because there are no subjects, no covariates and no stochastic element, the
+validation below is a **mechanistic consistency and figure-replication**
+exercise rather than an NCA comparison: the ODE system is shown to reproduce the
+paper's closed-form fraction (Eq 5) and closed-form IC50 (Eq 6), and the
+model reproduces the concentration-response relationships of Figure 4.
+
+# Structure
+
+The model (Figure 1 of the paper) follows one newly infected target cell
+through three stages of the viral life cycle inside the cell:
+
+* `xpre` -- the drug-**susceptible** stage (e.g. a cell undergoing reverse
+  transcription, for a reverse-transcriptase inhibitor);
+* `xinhib` -- a stage actively **inhibited** by drug, which can progress no
+  further;
+* `xpost` -- the committed, drug-non-susceptible, **virus-producing** stage.
+
+The applied drug concentration is held constant over the short in-vitro assay
+and is carried in the state `central` (its initial amount is the applied
+concentration in umol/L). Drug inhibits the susceptible stage at rate
+`kI = kdrug * c^m`.
+
+The governing ODEs are the paper's Eqs 2-4:
+
+$$\frac{dx_\mathrm{pre}}{dt} = k_{-I} x_I - (k_I + \delta_\mathrm{pre} + k_\mathrm{HIV}) x_\mathrm{pre}$$
+$$\frac{dx_\mathrm{post}}{dt} = k_\mathrm{HIV}\, x_\mathrm{pre}$$
+$$\frac{dx_I}{dt} = k_I x_\mathrm{pre} - (k_{-I} + \delta_I) x_I$$
+
+The model output `funaffected` is the fraction of uninhibited viral
+replication, defined as the ratio of the committed-stage steady state with and
+without drug, $x_\mathrm{post}(\infty)|_{k_I\ne0} / x_\mathrm{post}(\infty)|_{k_I=0}$.
+With the unit initial condition $x_\mathrm{pre}(0)=1$ the drug-free steady state
+is $k_\mathrm{HIV}/(\delta_\mathrm{pre}+k_\mathrm{HIV})$, so the model computes
+`funaffected = xpost * (delta_pre + kHIV) / kHIV` at large time.
+
+# Source trace
+
+Every shipped value is abacavir (the Figure 4B worked example), from
+Additional File 1, Supplemental Table 1 (ABC row), with the viral-cycle rate
+constants from Supplemental Text section 3.
+
+| Quantity | `ini()` name | Value | Units | Source |
+|---|---|---|---|---|
+| Drug-intrinsic rate (log) | `lkdrug` | log(212.82) | 1/(day*(umol/L)^m) | Suppl. Table 1, ABC, `kdrug` = 212.82 |
+| Hill coefficient | `hill` | 0.95 | unitless | Suppl. Table 1, ABC, `m-value` = 0.95 |
+| Susceptible->committed rate | `kHIV` | 8.32 | 1/day | Suppl. Table 1, ABC (nRTI class) = 8.32 |
+| Susceptible-stage decay | `delta_pre` | 0.3466 | 1/day | Suppl. Table 1, ABC = 0.3466 (2-day half-life) |
+| Inhibited-stage decay | `delta_inhib` | 0.3466 | 1/day | Add. File 3: delta_I = delta_pre |
+| Inhibition-reversal rate | `koff` | 0 | 1/day | Main text: neglected (tight binding) |
+
+| Equation | Location | Encoded as |
+|---|---|---|
+| `kI = kdrug * c^m` | Methods (mass action) | `kI <- kdrug * central^hill` |
+| Eqs 2-4 (cell-stage ODEs) | Main text | `d/dt(xpre)`, `d/dt(xpost)`, `d/dt(xinhib)` |
+| Eq 5 (fraction unaffected) | Results | `funaffected <- xpost * (delta_pre + kHIV) / kHIV` |
+| Eq 6 (closed-form IC50) | Results | `ic50 <- ((delta_pre+kHIV)*(koff+delta_inhib)/(delta_inhib*kdrug))^(1/hill)` |
+
+# Per-drug parameters (Supplemental Table 1)
+
+The viral-cycle rate constants are class-specific: `delta_pre` = 0.3466/day for
+every drug except the fusion inhibitors (8.32/day), and `kHIV` is 8.32/day
+(nRTI), 4.16/day (nnRTI), 1.39/day (PI), 8.32/day (FI) or 24.0/day (INI). The
+full table, transcribed from the source:
+
+```{r drugtab}
+drugs <- tibble::tribble(
+  ~class,  ~drug,            ~IC50,   ~m,    ~delta_pre, ~kHIV,  ~kdrug,
+  "nRTI",  "3TC",            0.0298,  1.15,  0.3466,     8.32,   492.48,
+  "nRTI",  "ABC",            0.0344,  0.95,  0.3466,     8.32,   212.82,
+  "nRTI",  "AZT",            0.1823,  0.85,  0.3466,     8.32,   36.82,
+  "nRTI",  "d4T",            0.5524,  1.13,  0.3466,     8.32,   16.94,
+  "nRTI",  "ddI",            0.1794,  1.07,  0.3466,     8.32,   54.47,
+  "nRTI",  "FTC",            0.0074,  1.18,  0.3466,     8.32,   2831.67,
+  "nRTI",  "TDF",            0.1684,  0.97,  0.3466,     8.32,   48.77,
+  "nnRTI", "EFV",            0.0054,  1.69,  0.3466,     4.16,   30619.17,
+  "nnRTI", "NVP",            0.0814,  1.55,  0.3466,     4.16,   219.92,
+  "nnRTI", "DLV",            0.1713,  1.56,  0.3466,     4.16,   70.64,
+  "nnRTI", "ETR",            0.0043,  1.81,  0.3466,     4.16,   86528.85,
+  "nnRTI", "TMC278",         0.0039,  1.92,  0.3466,     4.16,   190061.77,
+  "PI",    "APV",            0.1442,  2.09,  0.3466,     1.39,   99.20,
+  "PI",    "ATV",            0.0136,  2.69,  0.3466,     1.39,   181779.88,
+  "PI",    "DRV",            0.0236,  3.61,  0.3466,     1.39,   1295845.24,
+  "PI",    "IDV",            0.0909,  4.53,  0.3466,     1.39,   90463.02,
+  "PI",    "LPV",            0.0358,  2.05,  0.3466,     1.39,   1597.00,
+  "PI",    "NFV",            0.1668,  1.81,  0.3466,     1.39,   44.32,
+  "PI",    "SQV",            0.0453,  3.68,  0.3466,     1.39,   152870.64,
+  "PI",    "TPV",            0.242,   2.51,  0.3466,     1.39,   61.01,
+  "FI",    "T20",            0.0359,  1.65,  8.32,       8.32,   4028.38,
+  "FI",    "T1249",          0.0112,  1.97,  8.32,       8.32,   57949.17,
+  "INI",   "L870812",        0.2282,  0.99,  0.3466,     24.0,   105.12,
+  "INI",   "RAL",            0.0149,  1.10,  0.3466,     24.0,   2488.47,
+  "INI",   "EVG",            0.0281,  0.95,  0.3466,     24.0,   724.71,
+  "INI",   "L240",           0.0152,  1.24,  0.3466,     24.0,   4374.74,
+  "INI",   "L525",           0.0861,  1.00,  0.3466,     24.0,   282.77
+)
+knitr::kable(drugs, caption = "Supplemental Table 1 (Sedaghat 2011).")
+```
+
+# Helper: solve funaffected for a drug at a concentration grid
+
+```{r solver}
+# For a drug's parameter set, solve the ODEs to steady state over a grid of
+# applied concentrations and return funaffected and the derived IC50.
+solve_drug <- function(mod, par, conc, tmax = 300) {
+  pars <- c(
+    lkdrug = log(par$kdrug), hill = par$m, kHIV = par$kHIV,
+    delta_pre = par$delta_pre, delta_inhib = par$delta_pre, koff = 0
+  )
+  do.call(rbind, lapply(conc, function(c0) {
+    ev <- rxode2::et(amt = c0, cmt = "central")
+    ev <- rxode2::et(ev, c(0, tmax))
+    s <- rxode2::rxSolve(mod, pars, ev, returnType = "data.frame")
+    last <- s[nrow(s), ]
+    data.frame(conc = c0, funaffected = last$funaffected, ic50 = last$ic50)
+  }))
+}
+```
+
+# Validation 1 -- ODE reproduces the closed-form fraction (Eq 5)
+
+For abacavir, the steady-state `funaffected` from the ODE solve must equal the
+closed form $1/(1 + k_\mathrm{drug}\,c^{m}/(\delta_\mathrm{pre}+k_\mathrm{HIV}))$
+(Eq 5 with $k_{-I}=0$) to numerical precision.
+
+```{r eq5}
+abc <- list(kdrug = 212.82, m = 0.95, delta_pre = 0.3466, kHIV = 8.32)
+grid <- 10^seq(-3, 1, length.out = 25)
+ode <- solve_drug(mod, abc, grid)
+ode$closed_form <- 1 / (1 + abc$kdrug * grid^abc$m / (abc$delta_pre + abc$kHIV))
+ode$pct_diff <- 100 * (ode$funaffected - ode$closed_form) / ode$closed_form
+cat(sprintf("max |ODE - closed form| = %.2e (relative %.2e%%)\n",
+            max(abs(ode$funaffected - ode$closed_form)),
+            max(abs(ode$pct_diff))))
+stopifnot(max(abs(ode$pct_diff)) < 0.1)
+```
+
+# Validation 2 -- derived IC50 reproduces Supplemental Table 1
+
+The closed-form IC50 (Eq 6) computed inside the model, from each drug's
+`kdrug`, `m`, `delta_pre` and `kHIV`, must return the published IC50 column.
+The relationship `kdrug = (delta_pre + kHIV) / IC50^m` is the one the authors
+used to populate the `kdrug` column, so this is a round-trip check of the
+table's internal consistency and of the model code.
+
+```{r ic50}
+ic50_check <- drugs %>%
+  rowwise() %>%
+  mutate(
+    ic50_model = solve_drug(
+      mod,
+      list(kdrug = kdrug, m = m, delta_pre = delta_pre, kHIV = kHIV),
+      conc = IC50
+    )$ic50,
+    pct_err = 100 * (ic50_model - IC50) / IC50
+  ) %>%
+  ungroup()
+knitr::kable(
+  ic50_check %>% select(class, drug, IC50, ic50_model, pct_err),
+  digits = c(0, 0, 4, 4, 3),
+  caption = "Model-derived IC50 vs Supplemental Table 1."
+)
+# One printed row, the fusion inhibitor T1249, is internally inconsistent in
+# the source table: its printed kdrug (57949.17) does not satisfy
+# kdrug = (delta_pre + kHIV) / IC50^m, which would give ~116445 for the
+# printed IC50 = 0.0112 / m = 1.97 (the model therefore derives an IC50 of
+# ~0.016 from the printed kdrug). Every other row agrees to < 0.12 %. See
+# "Assumptions and deviations". The strict check below excludes T1249.
+err_ok <- ic50_check %>% filter(drug != "T1249")
+cat(sprintf("max |IC50 error| across the 26 self-consistent drugs = %.3f%%\n",
+            max(abs(err_ok$pct_err))))
+cat(sprintf("T1249 (printed-table inconsistency) error = %.1f%%\n",
+            abs(ic50_check$pct_err[ic50_check$drug == "T1249"])))
+stopifnot(max(abs(err_ok$pct_err)) < 0.5)
+```
+
+# Validation 3 -- at c = (model) IC50, funaffected = 1/2 (known answer)
+
+By definition the IC50 is the concentration at which half of viral replication
+proceeds. Solving each drug at its own model-derived IC50 must return
+funaffected = 1/2 for all 27 drugs (a self-consistency check that holds
+regardless of the T1249 table inconsistency above).
+
+```{r half}
+at_ic50 <- drugs %>%
+  rowwise() %>%
+  mutate(
+    ic50_model = solve_drug(
+      mod,
+      list(kdrug = kdrug, m = m, delta_pre = delta_pre, kHIV = kHIV),
+      conc = IC50
+    )$ic50,
+    fun_at_ic50 = solve_drug(
+      mod,
+      list(kdrug = kdrug, m = m, delta_pre = delta_pre, kHIV = kHIV),
+      conc = ic50_model
+    )$funaffected
+  ) %>%
+  ungroup()
+cat(sprintf("funaffected at c = model IC50: range %.4f - %.4f (expect 0.5)\n",
+            min(at_ic50$fun_at_ic50), max(at_ic50$fun_at_ic50)))
+stopifnot(all(abs(at_ic50$fun_at_ic50 - 0.5) < 1e-3))
+```
+
+# Validation 4 -- Figure 4B concentration-response curves
+
+Figure 4B compares the protease inhibitor nelfinavir (m = 1.81,
+IC50 = 0.1668 umol/L) with the nRTI abacavir (m = 0.95, IC50 = 0.0344 umol/L),
+and shows that halving abacavir's IC50 (to 0.0172 umol/L) improves its activity.
+The curves are plotted log-log as in the paper.
+
+```{r fig4b, fig.cap = "Replicates Figure 4B of Sedaghat 2011: funaffected vs concentration for nelfinavir and abacavir (two IC50 values)."}
+nfv  <- list(kdrug = 44.32,  m = 1.81, delta_pre = 0.3466, kHIV = 1.39)
+# abacavir with IC50 halved: kdrug doubles-ish via kdrug = (dpre+kHIV)/IC50^m.
+abc_half_kdrug <- (abc$delta_pre + abc$kHIV) / (0.0172)^abc$m
+cgrid <- 10^seq(-3, 1, length.out = 60)
+curves <- bind_rows(
+  solve_drug(mod, nfv, cgrid) %>% mutate(curve = "nelfinavir (IC50 0.1668)"),
+  solve_drug(mod, abc, cgrid) %>% mutate(curve = "abacavir (IC50 0.0344)"),
+  solve_drug(mod, list(kdrug = abc_half_kdrug, m = abc$m,
+                       delta_pre = abc$delta_pre, kHIV = abc$kHIV), cgrid) %>%
+    mutate(curve = "abacavir (IC50 0.0172)")
+)
+ggplot(curves, aes(conc, funaffected, colour = curve)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_log10() + scale_y_log10() +
+  labs(x = "Drug concentration (umol/L)", y = "funaffected",
+       colour = NULL) +
+  theme_bw() + theme(legend.position = "bottom")
+```
+
+# Validation 5 -- the Figure 4B "75% reduction" claim
+
+The paper states that reducing abacavir's IC50 by half reduces `funaffected*`
+(the fraction at the concentration where the abacavir and nelfinavir curves
+cross) by about 75%.
+
+```{r fstar}
+fun_me <- function(c, IC50, m) 1 / (1 + (c / IC50)^m)  # Eq 1
+crossing <- function(IC50_abc) {
+  f <- function(lc) 1.81 * log(exp(lc) / 0.1668) - 0.95 * log(exp(lc) / IC50_abc)
+  cc <- exp(uniroot(f, c(log(1e-6), log(1e3)))$root)
+  fun_me(cc, 0.1668, 1.81)
+}
+f_full <- crossing(0.0344)
+f_half <- crossing(0.0172)
+reduction <- 100 * (f_full - f_half) / f_full
+cat(sprintf("funaffected* at IC50 0.0344 = %.4f; at IC50 0.0172 = %.4f; reduction = %.1f%%\n",
+            f_full, f_half, reduction))
+stopifnot(reduction > 70, reduction < 80)
+```
+
+# Assumptions and deviations
+
+* **No patients, no IIV, no residual error.** The model is a deterministic
+  mechanistic / theoretical model; the paper fits no individual data. The
+  shipped parameters are the abacavir values of Supplemental Table 1 (the
+  Figure 4B worked example); the identical structure serves the other 26
+  antiretrovirals, as the per-drug table above shows.
+* **`delta_I = delta_pre`.** Additional File 3 reports the two decay rates as
+  equal within each cell type; the shipped value uses the activated-CD4+ T-cell
+  value 0.3466/day for both.
+* **`k-I` (inhibition reversal) set to 0.** The main text derives `kdrug` under
+  the tight-binding assumption `delta_I >> k-I`, so `kdrug` in Supplemental
+  Table 1 was computed with `k-I` neglected; the shipped model matches that
+  derivation (`koff = fixed(0)`). The ODE field for `xpre` retains the general
+  `k-I * xinhib` term so the full Eqs 2-4 can be exercised by setting `koff`.
+* **Applied concentration carried as a dosed, held-constant state.** The assay
+  concentration is approximately constant over the short experiment; `central`
+  is dosed to the nominal concentration and `d/dt(central) = 0`.
+* **`kdrug` units.** The paper assigns no explicit unit to `kdrug`; its
+  dimension (1/(day*(umol/L)^m)) depends on the Hill coefficient m, so the
+  `ini()` label records the unit as "not stated".
+* **T1249 printed-table inconsistency.** In Supplemental Table 1 the fusion
+  inhibitor T1249's printed `kdrug` (57949.17) is not consistent with its own
+  printed IC50 (0.0112 umol/L), m (1.97) and class rates
+  (`delta_pre = kHIV = 8.32`): the relationship the authors used to build the
+  column, `kdrug = (delta_pre + kHIV) / IC50^m`, gives ~116445, about twice the
+  printed value. The 26 other drugs round-trip to < 0.12%. The table values are
+  transcribed exactly as printed; the inconsistency is the source's, not a
+  transcription error (verified against Additional File 1). A user
+  parameterising the model for T1249 should decide which of the two printed
+  quantities to trust.
+* **Steady state read at `t = 300` days.** The susceptible stage decays within
+  hours at these rates, so `xpost` has reached its asymptote long before; the
+  large horizon makes the funaffected ratio exact to numerical precision.
+```

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Sedaghat 2011 antiretroviral viral-cycle pharmacodynamics ([doi:10.1186/1745-6150-6-42](https://doi.org/10.1186/1745-6150-6-42)) -- mechanistic in-vitro / theoretical QSP model of HIV antiretroviral drug action.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
