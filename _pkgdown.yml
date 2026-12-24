@@ -9510,6 +9510,8 @@ navbar:
         href: articles/Wang_2025_somatrogon.html
       - text: "Somatropin (Papathanasiou 2021)"
         href: articles/Papathanasiou_2021_somatropin.html
+      - text: "Somatropin (Wu 2026)"
+        href: articles/Wu_2026_somatropin.html
       - text: "Somatropin human (Thorsted 2016)"
         href: articles/Thorsted_2016_somatropin_human.html
       - text: "Somatropin rat (Thorsted 2016)"
@@ -14900,6 +14902,7 @@ articles:
   - articles/Wu_2026_bosutinib
   - articles/Wu_2026_contezolid
   - articles/Wu_2026_linezolid
+  - articles/Wu_2026_somatropin
   - articles/Wurthwein_2013_caspofungin
   - articles/Wurthwein_2021_pegasparaginase
   - articles/Wurthwein_2025_pegasparaginase
