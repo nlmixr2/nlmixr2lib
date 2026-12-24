@@ -13696,6 +13696,17 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
 - **Example models:** `Lin_2024_casirivimab.R` (multiplicative fractional change on CL), `dePillis_2025_covid19Vaccine.R` (additive logit-scale shifts on the four NAb rate constants and on the initial NAb level), `dePillis_2025_covid19Vaccine_lme.R` (intercept and quadratic-term shifts of logit NAb decay).
 - **Notes:** SARS-CoV-2-specific. The exact assay (anti-spike vs anti-nucleocapsid; vendor) varies by study; document per-model in `covariateData[[SARS_SEROPOS]]$notes`. In de Pillis 2025 the indicator is convalesced status from the subject's COVID-19 history rather than an assay result; because all subjects were vaccine-naive at baseline and nucleocapsid-seropositive subjects without a known infection were excluded, 1 there means seropositive from prior infection and 0 means nucleocapsid-seronegative.
 
+### SARS_VACCINATED (**canonical for SARS-CoV-2 vaccination status**)
+- **Description:** 1 = patient vaccinated against SARS-CoV-2, 0 = unvaccinated. Vaccination *history*, ascertained from the subject record, not an antibody assay. In the founding paper 654 (90.8%) were vaccinated and 66 (9.2%) unvaccinated, with 98.5% of the vaccinated having received two or three doses of an mRNA SARS-CoV-2 vaccine.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (unvaccinated).
+- **Source aliases:**
+  - `VAC` -- used in `Yamaguchi_2024_covid19_viral_dynamics.R` (Data S1 NONMEM control stream `IF(VAC.EQ.1)` switches and `PSP4-13-1354-s002.csv` `VAC` column).
+- **Example models:** `Yamaguchi_2024_covid19_viral_dynamics.R` (selects between unvaccinated and vaccinated typical values of the infection-to-symptom-onset time `tinf` and the immune-effect power exponent `immpow`; vaccinated patients have longer `tinf` (86 vs 73 h) and a larger immune power exponent (0.318 vs 0.295)).
+- **Notes:** The name is spelled out (not abbreviated `SARS_VACC`) per the standing operator rule that a brand-new covariate token is written in full. Keeps the `SARS_` family prefix (`SARS_VLOAD`, `SARS_SEROPOS`). **Distinct from `SARS_SEROPOS`:** this is vaccination history, whereas `SARS_SEROPOS` is a baseline antibody assay result (positive from prior infection *or* vaccination). A subject can be vaccinated (`SARS_VACCINATED = 1`) yet seronegative, or unvaccinated yet seropositive from a prior infection, so the two are not interchangeable; the founding paper explicitly could not evaluate prior-infection history and so used vaccination status only. Register `SARS_VACC_N` separately if a future model carries the number of vaccine doses as a continuous or ordinal covariate (the founding paper tested it but did not retain it). Specific scope; promote to `general` when a second SARS-CoV-2 model retains vaccination history as a covariate under the same semantics.
+
 ### OXYSUP_LOW (**canonical for low-flow supplemental oxygen indicator**)
 - **Description:** 1 = subject is receiving low-flow supplemental oxygen at baseline (e.g., nasal cannula, simple face mask), 0 = no supplemental oxygen at baseline.
 - **Units:** (binary)
