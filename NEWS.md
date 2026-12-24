@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Guidi 2026 isavuconazole population PK ([doi:10.1093/jacamr/dlag071](https://doi.org/10.1093/jacamr/dlag071)) -- adult patients treated for invasive fungal infections across three Swiss university hospitals (oral and intravenous dosing, linear BMI scaling on volume).
+- Add Ghosh 2026 acetaminophen hepatotoxicity QSP ([doi:10.3389/fphar.2026.1789797](https://doi.org/10.3389/fphar.2026.1789797)) -- single-hepatocyte APAP metabolism and cellular-injury model (in silico).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
