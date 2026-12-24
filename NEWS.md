@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tran 2026 CIS43LS ([doi:10.1172/jci207559](https://doi.org/10.1172/jci207559)) -- healthy Malian adults exposed to seasonal malaria.
+- Add Yu 2026 eplontersen PopPK/PD and concentration-QTc ([doi:10.1002/jcph.70276](https://doi.org/10.1002/jcph.70276)) -- healthy adults and adults with ATTRv polyneuropathy (typical-value models).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
