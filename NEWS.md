@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Burbacher 2005 blood mercury toxicokinetics after oral methylmercury (1-compartment) and intramuscular thimerosal/ethylmercury (2-compartment) ([doi:10.1289/ehp.7712](https://doi.org/10.1289/ehp.7712)) -- infant cynomolgus monkeys (Macaca fascicularis).
+- Add Suzuki 2025 remimazolam ([doi:10.1186/s40560-025-00840-9](https://doi.org/10.1186/s40560-025-00840-9)) -- mechanically ventilated Japanese adults after major surgery, 24-h ICU infusion.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
