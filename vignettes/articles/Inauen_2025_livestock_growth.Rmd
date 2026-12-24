@@ -411,10 +411,29 @@ assumptions and deviations.
 
 * **One model file per converged pooled fit.** The paper reports five curves
   per species without selecting one, so all 27 converged pooled fits are
-  packaged. The breed-specific fits (Richd, Richbreed and the named curves fitted
-  per breed, Additional file 1 Tables 3 to 8) are not packaged; they were fitted
-  without a variance or correlation structure, have no residual-error estimates,
-  and their coefficients are printed to one or two significant figures.
+  packaged. The breed-specific fits are not in this release; see the next item.
+* **Breed-specific fits deferred.** *What the source prints:* Additional file 1
+  Tables 3 to 8 give, for every breed of every stratum, the coefficients of the
+  Richd fit (one `A`, `W0` and `kU` per breed with a single shared `d`; for
+  example Aberdeen Angus beef cattle `A` = 763.1 kg, `W0` = 35.2 kg,
+  `kU` = 1 x 10^-3/day, `d` = 0.38), of the Richbreed fit (all four per breed),
+  and of the West, Von Bertalanffy, Monomolecular and Gompertz curves fitted per
+  breed. The Methods of Additional file 1 define the breed fits with
+  independent, homoscedastic residuals (`epsilon_i ~ N(0, sigma^2 I)`), and
+  their Table 2 gives an RMSE per curve and stratum, but no table prints the
+  residual `sigma` of a breed fit. Most `kU` cells carry one or two significant
+  figures. *What is encoded:* only the 27 pooled fits of Table 3, which the
+  paper presents as its general breed-agnostic curves and which carry a full
+  residual model. *Alternatives considered:* (a) one Richd model per stratum
+  with a breed indicator covariate (four files, since the sheep Richd fit did
+  not converge), which would need a new family of breed indicator columns and
+  would still leave the per-breed named curves out; (b) one file per breed and
+  curve, several hundred models. Either would reproduce the printed breed
+  curves, with the residual SD fixed to zero or taken from the Table 2 RMSE and
+  the `kU` rounding carried through. The maintainers deferred the breed layer
+  to a separate addition, so that its shape is decided on its own rather than
+  inside this release. The coefficients are printed, so no author query is
+  needed to package them.
 * **Residual error.** The pooled fits used the power variance function
   `varPower()` of `gnls()`, residual SD = `sigma * |W|^theta`, which is encoded
   as `bw ~ pow(propSd, powExp)` with `propSd = sigma` and `powExp = theta`.
@@ -429,6 +448,16 @@ assumptions and deviations.
   carried as a fixed parameter. `W0` is kept on the linear scale because the
   Monomolecular fit in laying hens estimated a negative birth weight (-0.67 kg),
   which the authors flagged as implausible; the model reproduces it as printed.
+  A log-scale `lbw0` would have been the alternative; it cannot hold that value.
+* **Parameter names.** The paper writes the curve parameters `A`, `W0`, `kU`
+  and `d`. They are encoded as `lbwmax` (log of `A`), `bw0`, `lku` (log of `kU`)
+  and `dshape`, which the maintainers registered as the library's names for
+  these growth-curve concepts; `lbwmax` matches the name `Guk_2017_bodyWeight`
+  already uses for a maximum body weight. The library's `lkgrow` was rejected
+  for `kU`: it names a first-order multiplication rate, whereas `kU` is the
+  growth rate at the inflection point relative to `A` and equals a first-order
+  rate constant only in the Monomolecular curve. The bare `d` was rejected
+  because it reads as a duration. The names change nothing numerically.
 * **Printed precision.** `kU` is printed in Table 3 to one decimal of
   10^-3/day, which is one or two significant figures. This is the source of the
   small RMSE differences in check 4 and of the two Monomolecular cattle
