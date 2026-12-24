@@ -572,6 +572,10 @@ navbar:
         href: articles/Kletting_2015_antiCD66_pbpk.html
       - text: "AntiIL17 mouse (Kratochwil 2018)"
         href: articles/Kratochwil_2018_antiIL17_mouse.html
+      - text: "AntiIL33 qsp (Kapitanov 2021)"
+        href: articles/Kapitanov_2021_site_of_action_qsp.html
+      - text: "AntiOsteopontin qsp (Kapitanov 2021)"
+        href: articles/Kapitanov_2021_site_of_action_qsp.html
       - text: "AntiOxLDL cyno free (Kamath 2012)"
         href: articles/Kamath_2012_antiOxLDL.html
       - text: "AntiOxLDL cyno total (Kamath 2012)"
@@ -4636,6 +4640,8 @@ navbar:
         href: articles/Li_2023_granisetron.html
       - text: "Grazoprevir pbpk (Yoshikado 2025)"
         href: articles/Yoshikado_2025_grazoprevir_pbpk.html
+      - text: "Gsk3050002 qsp (Kapitanov 2021)"
+        href: articles/Kapitanov_2021_site_of_action_qsp.html
       - text: "Guanfacine (Li 2018)"
         href: articles/Li_2018_guanfacine.html
       - text: "GuanidinosuccinicAcid rat pbpk (Hirasawa 2022)"
@@ -12973,6 +12979,7 @@ articles:
   - articles/Kang_2025_radotinib
   - articles/Kang_2026_ticagrelor
   - articles/Kanodia_2021_ampreloxetine
+  - articles/Kapitanov_2021_site_of_action_qsp
   - articles/Kapitanov_2025_dupilumab
   - articles/Kappelhoff_2005_indinavir
   - articles/Kappelhoff_2005_ritonavir
