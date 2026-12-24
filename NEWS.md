@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Liao 2026 tozinameran (BNT162b2) immunodynamics of anti-S IgG, neutralizing antibodies, S+ memory B cells, IFN-gamma and IL-2 ([doi:10.1186/s12916-026-04852-6](https://doi.org/10.1186/s12916-026-04852-6)) -- SARS-CoV-2-naive children aged 5-12 years.
+- Add Lisowski 2026 PB28 SARS-CoV-2 inhibition ([doi:10.1007/s11538-026-01642-2](https://doi.org/10.1007/s11538-026-01642-2)) -- in vitro A549-ACE2 cells (stage-structured viral dynamics, end-point viral-load and cell-viability concentration-response models).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
