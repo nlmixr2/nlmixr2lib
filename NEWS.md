@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jung 2025 MDM hydantoin (MDMH) and metabolite DMH toxicokinetics with dermal formaldehyde-formation prediction ([doi:10.3390/toxics13110917](https://doi.org/10.3390/toxics13110917)) -- preclinical, male Sprague-Dawley rats dosed intravenously and transdermally.
+- Add Cortes 2025 BI-1607 ([doi:10.1158/1078-0432.CCR-25-1348](https://doi.org/10.1158/1078-0432.CCR-25-1348)) -- adults with HER2-positive advanced solid tumors.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
