@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wach 2026 levodopa and carbidopa from Sinemet IR, Sinemet CR and IPX203 ([doi:10.1007/s00702-026-03233-w](https://doi.org/10.1007/s00702-026-03233-w)) -- healthy Asian adult men.
+- Add Huang 2026 colistin sulfate PK and clinical-efficacy exposure-response ([doi:10.2147/DDDT.S641015](https://doi.org/10.2147/DDDT.S641015)) -- critically ill adults with carbapenem-resistant Gram-negative infections.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

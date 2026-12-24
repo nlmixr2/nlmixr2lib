@@ -2934,6 +2934,8 @@ navbar:
         href: articles/Lee_2024_colistin.html
       - text: "ColistinSulfate (Huang 2025)"
         href: articles/Huang_2025_colistinSulfate.html
+      - text: "ColistinSulfate (Huang 2026)"
+        href: articles/Huang_2026_colistinSulfate.html
       - text: "ColistinSulfate (Jin 2026)"
         href: articles/Jin_2026_colistinSulfate.html
       - text: "ColistinSulfate (Ma 2026)"
@@ -2944,6 +2946,8 @@ navbar:
         href: articles/Xie_2022_colistinSulfate.html
       - text: "ColistinSulfate (Yu 2022)"
         href: articles/Yu_2022_colistinSulfate.html
+      - text: "ColistinSulfate clinical success (Huang 2026)"
+        href: articles/Huang_2026_colistinSulfate.html
       - text: "CollagenTargetedPeptideAmphiphile rat (Kassam 2020)"
         href: articles/Kassam_2020_collagenTargetedPeptideAmphiphile_rat.html
       - text: "Compoundh cyno (Zheng 2023)"
@@ -15716,7 +15720,7 @@ articles:
   - articles/Huang_2025_dexmedetomidine
   - articles/Huang_2025_hiv1_mabs
   - articles/Huang_2026_busulfan
-  - articles/Huang_2026_cholecalciferol_pbpk
+  - articles/Huang_2026_colistinSulfate
   - articles/Huang_2026_coupled_pk_ddi
   - articles/Huang_2026_tiapride
   - articles/Hubenak_2025_olanzapine_mouse
