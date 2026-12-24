@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chu 2024 paromomycin and miltefosine ([doi:10.1093/infdis/jiae413](https://doi.org/10.1093/infdis/jiae413)) -- Eastern African children and adults with post-kala-azar dermal leishmaniasis or visceral leishmaniasis.
+- Add Pitoy 2024 isatuximab, dexamethasone, and pomalidomide joint serum M-protein and PFS model ([doi:10.1002/psp4.13206](https://doi.org/10.1002/psp4.13206)) -- adults with relapsed/refractory multiple myeloma.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

@@ -9997,22 +9997,26 @@ Sibling-drug suffixes for the Hill-McManus 2017 dual-urate-lowering-therapy PKPD
 
 ## Corticosteroid sibling-drug suffixes
 
-Sibling-drug suffixes for models that fit dexamethasone and betamethasone jointly, with system parameters shared between the two epimers, so neither drug can claim the bare canonical names. Full INN names (lowercase), following the `dapagliflozin` / `empagliflozin` / `canagliflozin` precedent. A standalone model of either drug keeps the bare names.
+Sibling-drug suffixes for models that fit dexamethasone alongside another corticosteroid (such as betamethasone) or carry dexamethasone as a co-administered K-PD agent alongside a primary oncology drug, so dexamethasone cannot claim the bare canonical names. Full INN name (lowercase), following the `dapagliflozin` / `empagliflozin` / `canagliflozin` precedent. A standalone model of dexamethasone keeps the bare names.
 
 ### dexamethasone (**canonical dexamethasone sibling-drug suffix**)
 - **Type:** metabolite-suffix
-- **Role:** Dexamethasone drug-name suffix covering its compartments (`depot_oral_dexamethasone`, `depot_im_dexamethasone`, `central_dexamethasone`, `peripheral1_dexamethasone`, `peripheral2_dexamethasone`, plus paper-specific maternal-fetal states), its parameters (`lcl_dexamethasone`, `lcl_placenta_dexamethasone`, `lka_oral_dexamethasone`, `lka_im_dexamethasone`, `lfdepot_oral_dexamethasone`), its outputs (`Cc_dexamethasone`, `Cfetal_dexamethasone`) and their residual SDs (`expSd_dexamethasone`, `expSd_Cfetal_dexamethasone`).
+- **Role:** Dexamethasone drug-name suffix covering its PK compartments (`depot_oral_dexamethasone`, `depot_im_dexamethasone`, `central_dexamethasone`, `peripheral1_dexamethasone`, `peripheral2_dexamethasone`, plus paper-specific maternal-fetal states), K-PD virtual depot (`depot_kpd_dexamethasone`), parameters (`lcl_dexamethasone`, `lcl_placenta_dexamethasone`, `lka_oral_dexamethasone`, `lka_im_dexamethasone`, `lfdepot_oral_dexamethasone`, `lkel_dexamethasone`, `lslope_dexamethasone`), outputs (`Cc_dexamethasone`, `Cfetal_dexamethasone`) and their residual SDs (`expSd_dexamethasone`, `expSd_Cfetal_dexamethasone`).
 - **Source aliases:**
   - `DEX`, `DEX-P` -- Krzyzanski 2023 subscripts (`CL^m_DEX`, `C^m_pDEX`) and regimen labels.
-- **Example models:** `Krzyzanski_2023_corticosteroids_mpbpk.R` (founding example; hybrid maternal-placental-fetal mPBPK model fitted jointly to dexamethasone and betamethasone literature data).
+  - `Dex`, `KDEd`, `KD_dex`, `kDex` -- Pitoy 2024 dexamethasone K-PD notation (`Ad`, `Cd`, `CdM`).
+- **Example models:** `Krzyzanski_2023_corticosteroids_mpbpk.R` (founding example; hybrid maternal-placental-fetal mPBPK model fitted jointly to dexamethasone and betamethasone literature data), `Pitoy_2024_isatuximab.R` (dexamethasone K-PD arm `depot_kpd_dexamethasone` / `lkel_dexamethasone` / `lslope_dexamethasone` co-administered with isatuximab and pomalidomide in RRMM).
 
-### betamethasone (**canonical betamethasone sibling-drug suffix**)
+## Immunomodulatory sibling-drug suffixes
+
+Sibling-drug suffix for models that carry an immunomodulatory imide drug (IMiD) such as pomalidomide as a co-administered PK or K-PD arm alongside a primary therapeutic antibody, so neither co-medication collides with the unsuffixed primary drug or with another co-administered K-PD agent. Full INN name (lowercase). A standalone model of pomalidomide keeps the bare names.
+
+### pomalidomide (**canonical pomalidomide drug-name suffix**)
 - **Type:** metabolite-suffix
-- **Role:** Betamethasone drug-name suffix, the sibling of `dexamethasone`, covering its compartments (`depot_im_betamethasone`, `central_betamethasone`, `peripheral1_betamethasone`, `peripheral2_betamethasone`, plus the paper-specific acetate depot and maternal-fetal states), its parameters (`lcl_betamethasone`, `lcl_placenta_betamethasone`, `lka_im_betamethasone`, `lka_im_acetate_betamethasone`, `lfdepot_im_acetate_betamethasone`), its outputs (`Cc_betamethasone`, `Cfetal_betamethasone`) and their residual SDs.
+- **Role:** Pomalidomide drug-name suffix covering its K-PD or PK compartments (`depot_kpd_pomalidomide`, `depot_pomalidomide`, `central_pomalidomide`), parameters (`lkel_pomalidomide`, `lslope_pomalidomide`), and outputs when co-administered alongside a primary agent such as isatuximab.
 - **Source aliases:**
-  - `BET`, `BET-P`, `BET-PA` -- Krzyzanski 2023 subscripts and regimen labels (BET-PA is the 1:1 phosphate/acetate IM product).
-- **Example models:** `Krzyzanski_2023_corticosteroids_mpbpk.R` (founding example).
-- **Notes:** The acetate ester released slowly from the IM injection site is modelled as a separate depot (`depot_im_acetate_betamethasone`) of the same analyte rather than as a metabolite, so it takes no suffix of its own.
+  - `Pom`, `KDEp`, `KD_pom`, `kPom` -- Pitoy 2024 pomalidomide K-PD notation (`Ap`, `Cp`, `CpM`).
+- **Example models:** `Pitoy_2024_isatuximab.R` (founding example; pomalidomide K-PD arm `depot_kpd_pomalidomide` / `lkel_pomalidomide` / `lslope_pomalidomide` co-administered with isatuximab and dexamethasone in RRMM).
 
 ---
 
