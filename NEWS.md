@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Park 2026 tigecycline biofilm PK/PD ([doi:10.3389/fmicb.2026.1799565](https://doi.org/10.3389/fmicb.2026.1799565)) -- in vitro Mycobacterium abscessus hollow fiber infection model (mechanistic QSP).
+- Add Namakshenas 2026 thermosensitive liposomal doxorubicin hyperthermia-triggered tumor delivery QSP ([doi:10.1080/10717544.2026.2670077](https://doi.org/10.1080/10717544.2026.2670077)) -- murine solid-tumor model with L-DAN / MCF-7 / MDA-468 cellular uptake.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
