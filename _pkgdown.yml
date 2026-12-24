@@ -10962,6 +10962,22 @@ navbar:
         href: articles/Zhou_2019_vancomycin.html
       - text: "Vancomycin (Zylbersztajn 2021)"
         href: articles/Zylbersztajn_2021_vancomycin_meropenem.html
+      - text: "Vancomycin CAMRSA20 high (Tsuji 2011)"
+        href: articles/Tsuji_2011_vancomycin.html
+      - text: "Vancomycin CAMRSA20 low (Tsuji 2011)"
+        href: articles/Tsuji_2011_vancomycin.html
+      - text: "Vancomycin CAMRSA26 high (Tsuji 2011)"
+        href: articles/Tsuji_2011_vancomycin.html
+      - text: "Vancomycin CAMRSA26 low (Tsuji 2011)"
+        href: articles/Tsuji_2011_vancomycin.html
+      - text: "Vancomycin HAMRSA7 high (Tsuji 2011)"
+        href: articles/Tsuji_2011_vancomycin.html
+      - text: "Vancomycin HAMRSA7 low (Tsuji 2011)"
+        href: articles/Tsuji_2011_vancomycin.html
+      - text: "Vancomycin HAMRSA9 high (Tsuji 2011)"
+        href: articles/Tsuji_2011_vancomycin.html
+      - text: "Vancomycin HAMRSA9 low (Tsuji 2011)"
+        href: articles/Tsuji_2011_vancomycin.html
       - text: "Vancomycin all (Li 2021)"
         href: articles/Li_2021_vancomycin_renal_function.html
       - text: "Vancomycin arc (Li 2021)"
@@ -14617,6 +14633,7 @@ articles:
   - articles/Tsuchitani_2026_apixaban_pbpk
   - articles/Tsuchiwata_2026_tofacitinib
   - articles/Tsuda_2010_tamsulosin
+  - articles/Tsuji_2011_vancomycin
   - articles/Tsuji_2017_linezolid
   - articles/Tsyplakova_2025_mycophenolate
   - articles/Tuey_2024_cholecalciferol
