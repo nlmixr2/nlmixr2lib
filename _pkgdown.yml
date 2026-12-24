@@ -2748,6 +2748,8 @@ navbar:
         href: articles/Schutte_2018_desmopressin.html
       - text: "Desmopressin piglet (Gasthuys 2018)"
         href: articles/Gasthuys_2018_desmopressin_piglet.html
+      - text: "Deucrictibant (Lesage 2026)"
+        href: articles/Lesage_2026_deucrictibant.html
       - text: "Deutenzalutamide (Liu 2024)"
         href: articles/Liu_2024_deutenzalutamide.html
       - text: "Deuterium (Liu 2019)"
@@ -13277,6 +13279,7 @@ articles:
   - articles/Leroux_2016_cefotaxime
   - articles/Leroux_2018_fluconazole_micafungin
   - articles/Leroux_2021_vancomycin
+  - articles/Lesage_2026_deucrictibant
   - articles/Leshinsky_2017_caspofungin_cat
   - articles/Lestini_2015_tgfbinhibitor
   - articles/Leung_2023_tenofovir_emtricitabine

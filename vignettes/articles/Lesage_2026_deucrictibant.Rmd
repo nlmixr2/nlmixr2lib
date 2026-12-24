@@ -1,0 +1,425 @@
+---
+title: "Deucrictibant (Lesage 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Deucrictibant (Lesage 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Lesage_2026_deucrictibant"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Lesage_2026_deucrictibant"))$description`
+* Article: [Front Immunol 17:1960471](https://doi.org/10.3389/fimmu.2026.1960471)
+
+Deucrictibant (PHA-022121) is an orally bioavailable bradykinin B2 receptor
+antagonist under development for prophylaxis and on-demand treatment of
+bradykinin-mediated angioedema. Lesage et al. established the human
+pharmacokinetic/pharmacodynamic (PK/PD) relationship of deucrictibant in a
+bradykinin (BK)-challenge proof-of-mechanism study: an IV BK bolus elicits a
+transient hemodynamic response (a fall in diastolic blood pressure, a rise in
+cardiac output, a rise in heart rate), and deucrictibant inhibits that response.
+The pharmacodynamic outcome is the percent inhibition (Pinh) of the BK-induced
+change relative to the pre-dose challenge.
+
+This package reproduces the full PK/PD system as a single multi-output model:
+
+* a two-compartment disposition model with first-order oral absorption
+  (Supplementary Table 6), and
+* a simple-Emax relationship between the deucrictibant plasma concentration and
+  the Pinh of each hemodynamic endpoint (diastolic blood pressure, cardiac
+  output, heart rate; Supplementary Table 5 / Table 1).
+
+```{r load-model}
+mod <- readModelDb("Lesage_2026_deucrictibant")
+ui <- rxode2::rxode(mod)
+```
+
+# Population
+
+The model was developed from the Phase 1 proof-of-mechanism study
+PHA022121-C001 Part 2 (EudraCT 2018-004468-72). Twenty healthy participants were
+enrolled (19 men and 1 woman, aged 22-54 years, body weight 58-98 kg, BMI
+18-28 kg/m2; Supplementary Table 1). Sixteen received a single oral dose of
+deucrictibant (8 at 12 mg, 8 at 22 mg) of an immediate-release formulation and
+contributed to the PK/PD models; four received placebo. On Day 1, BK challenges
+were performed pre-dose and at 1, 4, 8, 12, and 24 h post-dose, with plasma PK
+sampled over 72 h. The study population was 95% White and 5% Asian
+(Supplementary Table 1). The population PK model (Supplementary Table 6) was
+developed in parallel from the 12 mg and 22 mg data.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Lesage_2026_deucrictibant")()$population`).
+
+```{r population}
+ui$population
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Lesage_2026_deucrictibant.R`. The table
+below collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (Ka)           | 3.69 1/h | Supplementary Table 6 |
+| `lcl` (CL/F)         | 33.8 L/h | Supplementary Table 6 |
+| `lvc` (V2/F)         | 115 L | Supplementary Table 6 |
+| `lq` (Q/F)           | 3.71 L/h | Supplementary Table 6 |
+| `lvp` (V3/F)         | 22.1 L | Supplementary Table 6 |
+| `etalcl`             | CV 38% | Supplementary Table 6 (omega CL) |
+| `etalvc`             | CV 29% | Supplementary Table 6 (omega V2) |
+| `etalka`             | CV 73% | Supplementary Table 6 (omega Ka) |
+| `propSd`             | 33% | Supplementary Table 6 (sigma proportional) |
+| `lemax_dbp` / `lec50_dbp` | 66.8% / 2.34 ng/mL | Supplementary Table 5 (DBP) |
+| `lemax_co` / `lec50_co`   | 78.3% / 1.68 ng/mL | Supplementary Table 5 (CO) |
+| `lemax_hr` / `lec50_hr`   | 76.1% / 3.3 ng/mL | Supplementary Table 5 (HR) |
+| `etalemax_dbp` / `etalec50_dbp` | CV 17% / 87% | Supplementary Table 5 (DBP) |
+| `etalemax_co` / `etalec50_co`   | CV 37% / 248% | Supplementary Table 5 (CO) |
+| `addSd_pinh_dbp` / `_co` / `_hr` | 14 / 1.1 / 4.6 | Supplementary Table 5 (sigma additive) |
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | n/a | 2-compartment oral, Supplementary Section 2.6 |
+| `pinh_* <- emax * Cc / (Cc + ec50)` | n/a | Eq. S.2 (simple Emax, Hill n = 1) |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The figures below use virtual
+populations of 100 participants per dose arm (well within the 200/arm cap), each
+receiving a single oral dose of deucrictibant and observed over 72 h on the
+`central` compartment.
+
+```{r cohort}
+# set.seed() seeds R's RNG; rxode2's simulation RNG is partitioned per solver
+# thread, so this cohort is reproducible on this machine and may differ on a
+# machine with a different thread count. Every assertion below is written to
+# hold for any cohort the model can produce.
+set.seed(20261224)
+
+n_per_arm <- 100
+tgrid <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 24, 36, 48)
+
+make_cohort <- function(dose_mg, id_offset = 0L) {
+  ids <- id_offset + seq_len(n_per_arm)
+  doses <- data.frame(
+    id = ids, time = 0, amt = dose_mg, evid = 1L,
+    cmt = "depot", dvid = NA_integer_, treatment = paste0(dose_mg, " mg")
+  )
+  # Multi-endpoint model: observation records carry dvid = 1L so rxode2 accepts
+  # them; all algebraic outputs (Cc, pinh_*) are still returned as columns.
+  obs <- tidyr::crossing(id = ids, time = tgrid) |>
+    dplyr::mutate(
+      amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L,
+      treatment = paste0(dose_mg, " mg")
+    )
+  dplyr::bind_rows(doses, obs) |> dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(12, id_offset = 0L),
+  make_cohort(22, id_offset = 1000L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events = events, keep = c("treatment")) |>
+  as.data.frame()
+```
+
+A typical-value (between-subject variability zeroed) solve is used to reproduce
+the paper's model-predicted lines.
+
+```{r simulate-typical}
+mod_typ <- mod |> rxode2::zeroRe()
+sim_typ <- rxode2::rxSolve(mod_typ, events = events, keep = c("treatment")) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 4A - deucrictibant plasma concentration vs. time
+
+```{r figure-4a}
+# Replicates Figure 4A of Lesage 2026: mean (+-SD-style spread) plasma
+# concentration vs. time for 12 mg and 22 mg single oral doses.
+sim |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  coord_cartesian(xlim = c(0, 24)) +
+  labs(
+    x = "Time after dose (h)", y = "Deucrictibant plasma concentration (ng/mL)",
+    colour = "Dose", fill = "Dose",
+    title = "Figure 4A - simulated deucrictibant exposure",
+    caption = "Replicates Figure 4A of Lesage 2026."
+  )
+```
+
+## Figures 4B-D - inhibition of BK-induced hemodynamic changes (% Emax)
+
+The paper plots the model-predicted inhibition scaled to its own Emax (i.e.
+`100 * Cc / (Cc + EC50)`, reaching 100% at high concentration). We recover that
+relative scale by dividing each typical-value `pinh_*` by its endpoint Emax.
+
+```{r figure-4bcd}
+# Replicates Figures 4B-D of Lesage 2026: predicted % Emax vs. time per endpoint.
+emax_dbp <- exp(ui$theta[["lemax_dbp"]])
+emax_co <- exp(ui$theta[["lemax_co"]])
+emax_hr <- exp(ui$theta[["lemax_hr"]])
+
+pct_emax <- sim_typ |>
+  dplyr::distinct(treatment, time, pinh_dbp, pinh_co, pinh_hr) |>
+  dplyr::transmute(
+    treatment, time,
+    DBP = 100 * pinh_dbp / emax_dbp,
+    CO = 100 * pinh_co / emax_co,
+    HR = 100 * pinh_hr / emax_hr
+  ) |>
+  tidyr::pivot_longer(c(DBP, CO, HR), names_to = "endpoint", values_to = "pct")
+
+pct_emax |>
+  ggplot(aes(time, pct, colour = treatment)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~endpoint) +
+  coord_cartesian(xlim = c(0, 24), ylim = c(0, 100)) +
+  labs(
+    x = "Time (h)", y = "Inhibition of BK-induced change (% Emax)",
+    colour = "Dose",
+    title = "Figures 4B-D - predicted effect vs. time",
+    caption = "Replicates Figures 4B-D of Lesage 2026."
+  )
+```
+
+The predicted inhibition stays near 100% of Emax for the first several hours and
+is maintained above 50% of Emax for roughly 12 h at both doses, matching the
+paper's description.
+
+```{r effect-duration-check}
+# Duration above 50% of Emax (DBP endpoint), typical-value curves. The paper
+# reports the effect maintained >= 50% of maximal for at least 8-12 h at these
+# doses; assert an absolute, cohort-free bound well inside that claim.
+dur50 <- pct_emax |>
+  dplyr::filter(endpoint == "DBP", pct >= 50) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(t_last = max(time), .groups = "drop")
+dur50
+stopifnot(all(dur50$t_last >= 8))
+```
+
+# EC50 / EC85 relationship and composite endpoint
+
+EC85 is a deterministic function of EC50 (Eq. S.3):
+`EC85 = EC50 * (85 / (100 - 85))`. The composite efficacy parameters are the
+mean of the three individual-endpoint estimates (Table 1). These are exact
+algebraic identities, so they are asserted tightly.
+
+```{r ec-identity}
+ec50 <- c(
+  DBP = exp(ui$theta[["lec50_dbp"]]),
+  CO = exp(ui$theta[["lec50_co"]]),
+  HR = exp(ui$theta[["lec50_hr"]])
+)
+emax <- c(
+  DBP = exp(ui$theta[["lemax_dbp"]]),
+  CO = exp(ui$theta[["lemax_co"]]),
+  HR = exp(ui$theta[["lemax_hr"]])
+)
+ec85 <- ec50 * (85 / (100 - 85))
+
+composite <- c(
+  EC50 = mean(ec50), EC85 = mean(ec50) * (85 / 15), Emax = mean(emax)
+)
+
+tibble::tibble(
+  Endpoint = names(ec50),
+  EC50 = round(ec50, 2), EC85 = round(ec85, 1), Emax = round(emax, 1)
+) |>
+  knitr::kable(caption = "Per-endpoint EC50, derived EC85, and Emax.")
+
+round(composite, 2)
+
+# Table 1 reports composite EC50 2.4 ng/mL, EC85 13.8 ng/mL, Emax 74%.
+stopifnot(
+  abs(composite[["EC50"]] - 2.4) < 0.1,
+  abs(composite[["EC85"]] - 13.8) < 0.3,
+  abs(composite[["Emax"]] - 74) < 1,
+  # EC85 is exactly EC50 * 85/15 per endpoint.
+  max(abs(ec85 / (ec50 * 85 / 15) - 1)) < 1e-12
+)
+```
+
+# PKNCA validation
+
+Non-compartmental analysis of the simulated deucrictibant concentrations,
+stratified by dose, for comparison against the published single-dose PK.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment); extravascular pre-dose Cc = 0.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+suppressWarnings(nca_res <- PKNCA::pk.nca(nca_data))
+```
+
+The strongest structural PK check is that the model's exposure matches the
+dose/clearance identity: for a linear model, AUC(0-inf) = Dose / (CL/F). This is
+deterministic given the typical parameters and confirms the clearance and the
+mg -> ng/mL concentration scaling are transcribed correctly.
+
+```{r auc-identity}
+cl_f <- exp(ui$theta[["lcl"]]) # L/h
+auc_med <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::mutate(dose = ifelse(treatment == "12 mg", 12, 22)) |>
+  dplyr::group_by(treatment, dose) |>
+  dplyr::summarise(auc = median(PPORRES), .groups = "drop") |>
+  dplyr::mutate(auc_expected = 1000 * dose / cl_f) # ng*h/mL
+auc_med
+# Median AUC(0-inf) should equal Dose/CL to within a few percent (numeric NCA
+# error over the sampling grid); a mis-scaled concentration or a wrong CL would
+# move this by tens of percent.
+stopifnot(max(abs(auc_med$auc / auc_med$auc_expected - 1)) < 0.05)
+```
+
+## Comparison against published NCA
+
+The paper reports mean Cmax of 116 ng/mL (12 mg) and 233 ng/mL (22 mg), a median
+Tmax of 0.5 h, and a terminal half-life of approximately 4 h. These are observed
+non-compartmental summaries from the small (n = 8 per dose), richly sampled
+Phase 1 cohort; the simulated summaries below are cohort medians from the
+parallel-developed population PK model (Supplementary Table 6).
+
+The population PK model reproduces exposure (AUC) and dose proportionality
+exactly, but systematically predicts a lower peak than the reported observed
+means: the median simulated Cmax is ~85 ng/mL (12 mg) and ~155 ng/mL (22 mg). For
+the 22 mg dose the reported observed mean (233 ng/mL) in fact exceeds the
+typical-value instantaneous ceiling Dose/V2 = 22000 / 115 = 191 ng/mL, so it is
+not reproducible by this model at the typical V2/F. The maintainers keep the
+published Supplementary Table 6 estimates unchanged (the AUC identity above
+confirms the transcription); the Cmax rows therefore star, and no parameters
+were tuned to close the gap.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~half.life,
+  "12 mg", 116, 0.5, 4,
+  "22 mg", 233, 0.5, 4
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Dose proportionality is a structural property of this linear model: AUC should
+scale with dose and Cmax should scale (approximately) with dose.
+
+```{r dose-proportionality}
+cmax_ratio <- sim |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::summarise(cmax = max(Cc), .groups = "drop") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(cmax_med = median(cmax), .groups = "drop")
+cmax_ratio
+# 22/12 = 1.83; median Cmax ratio should be close to the dose ratio for a
+# linear model (robust median, generous bound for cohort noise).
+r <- cmax_ratio$cmax_med[cmax_ratio$treatment == "22 mg"] /
+  cmax_ratio$cmax_med[cmax_ratio$treatment == "12 mg"]
+stopifnot(abs(r - 22 / 12) < 0.3)
+```
+
+# Assumptions and deviations
+
+- **Apparent (/F) PK parameters.** Only oral data were available, so
+  bioavailability F is not separately identifiable; CL/F, V2/F, Q/F, and V3/F
+  are apparent parameters and F is effectively 1. Doses are administered into
+  `depot` with first-order absorption.
+- **Single multi-output model.** Lesage et al. fit the population PK model and
+  each hemodynamic PK/PD endpoint (DBP, CO, HR) as separate NONMEM runs sharing
+  the same PK structure. The maintainers assemble them into one multi-output
+  model so a single `modellib()` object carries the concentration output (`Cc`)
+  and all three percent-inhibition outputs (`pinh_dbp`, `pinh_co`, `pinh_hr`).
+- **IIV scale.** Inter-individual variability is reported in Supplementary
+  Tables 5 and 6 as "omega X = NN%". The maintainers interpret these as
+  approximate lognormal CV% and convert to the log-scale variance via
+  `omega^2 = log(1 + CV^2)`. Heart-rate IIV was not reported (Supplementary
+  Table 5) and is omitted.
+- **PD residual-error units.** Supplementary Table 5 labels the additive
+  residual SDs for the DBP, CO, and HR endpoints as 14 mmHg, 1.1 L/min, and
+  4.6 bpm, respectively. These native hemodynamic units are inconsistent with
+  the dimensionless percent-inhibition (Pinh) quantity modelled by Eq. S.2; the
+  maintainers carry the reported magnitudes as additive SD on the
+  percent-inhibition scale and flag the labelling inconsistency here.
+- **Composite endpoint.** The composite EC50/EC85/Emax are the mean of the three
+  individual-endpoint estimates (Table 1), not a separately fitted model; they
+  are derived in the vignette rather than stored as parameters.
+- **Negative Pinh.** In the original fit, negative Pinh values (11% of PD
+  observations) were removed because they impeded convergence; this is a
+  fitting-dataset detail and does not affect the packaged structural model.
+- **Monkey data.** The paper also reports a cynomolgus-monkey BK-challenge model,
+  but no PK model was fitted in monkeys (hemodynamic inhibition only, reported
+  descriptively); only the human PK/PD model is packaged here.
+- **Terminal half-life.** The two-compartment disposition gives a terminal
+  half-life of roughly 5 h; the paper describes the half-life as "approximately
+  4 h". No parameters were tuned to the stated value.
+- **Peak concentration (Cmax).** The packaged population PK model reproduces
+  AUC(0-inf) = Dose/(CL/F) exactly but predicts a lower peak than the reported
+  observed means (model medians ~85 and ~155 ng/mL vs reported means 116 and
+  233 ng/mL for 12 and 22 mg). The 22 mg observed mean exceeds the typical-value
+  ceiling Dose/V2 = 191 ng/mL, so it cannot be reproduced at the published V2/F;
+  the observed means come from a small (n = 8/dose) richly sampled cohort. The
+  Supplementary Table 6 estimates are kept as published and no parameters were
+  tuned.
+- As of 2026-12-24 no correction notice was found for this article.
