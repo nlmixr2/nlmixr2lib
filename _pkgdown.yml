@@ -10144,6 +10144,8 @@ navbar:
         href: articles/Madrasi_2014_tenofovir_qsp.html
       - text: "Tenofovir reduced (Thoueille 2023)"
         href: articles/Thoueille_2023_tenofovir_ckd.html
+      - text: "Tenofovir vaginal gel (Gao 2013)"
+        href: articles/Gao_2013_tenofovir_vaginal_gel.html
       - text: "Tepotinib (Hu 2025)"
         href: articles/Hu_2025_tepotinib.html
       - text: "Tepotinib (Xiong 2021)"
@@ -12476,6 +12478,7 @@ articles:
   - articles/Ganesan_2022_epetraborole
   - articles/Ganesan_2023_tebipenem
   - articles/Gao_2012_exenatide
+  - articles/Gao_2013_tenofovir_vaginal_gel
   - articles/Gao_2020_teicoplanin
   - articles/Gao_2021_ramucirumab
   - articles/Gao_2022_cyclosporine

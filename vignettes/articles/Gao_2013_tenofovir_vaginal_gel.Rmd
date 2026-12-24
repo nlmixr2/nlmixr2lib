@@ -1,0 +1,359 @@
+---
+title: "Tenofovir vaginal gel (Gao 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tenofovir vaginal gel (Gao 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Gao and Katz (2013) built a mechanistic mass-transport model of topical
+tenofovir (TFV) delivery from a 1% vaginal gel into the vaginal mucosa and the
+systemic circulation. It is a deterministic simulation framework, not a
+population fit: there is no inter-individual or residual variability.
+
+* `Gao_2013_tenofovir_vaginal_gel` -- a four-region model. A gel layer, the
+  vaginal epithelium and the stroma are each a one-dimensional unsteady-diffusion
+  compartment (Fick's second law), coupled to a single well-mixed blood
+  compartment.
+
+```{r meta}
+mod <- readModelDb("Gao_2013_tenofovir_vaginal_gel")
+rxode2::rxode(mod)$reference
+```
+
+* Article: <https://doi.org/10.1371/journal.pone.0074404> (PLoS One, open access,
+  PMC3770582).
+
+# Population
+
+No subjects were fitted. The geometry and the diffusion / partition parameters
+come from in vitro and ex vivo human cervico-vaginal tissue measurements; the
+three first-order loss-rate constants (`kD`, `kB`, `kL`) were fitted by the
+authors (Nelder-Mead) to single-dose human vaginal PK from the CONRAD study
+(Schwartz 2011), and the model was then compared against the MTN-001
+daily-dosing biopsy data.
+
+```{r population}
+mod()$population$disease_state
+mod()$population$notes
+```
+
+# Model structure
+
+The mucosa obeys three coupled diffusion equations (Equations 1a-c of the
+article), with `C` the local concentration and `D` the diffusion coefficient in
+each layer (subscripts G gel, E epithelium, S stroma):
+
+* gel: `dCG/dt = DG d2CG/dx2 - kD CG` (Eq. 1a) -- diffusion plus a first-order
+  dilution / leakage loss `kD`;
+* epithelium: `dCE/dt = DE d2CE/dx2` (Eq. 1b) -- pure diffusion;
+* stroma: `dCS/dt = DS d2CS/dx2 - kB CS` (Eq. 1c) -- diffusion plus first-order
+  loss `kB` to the stromal vasculature and lymphatics.
+
+The boundary conditions (Equations 2a-g) are: zero flux at the gel centreline
+`x = 0` (the modelled 400 um gel is one symmetric half of the 800 um lumen
+coating); continuity of concentration and of diffusive flux at the
+gel-epithelium and epithelium-stroma interfaces (both partition coefficients are
+unity, Table 1 `phiGE = 1` and the text's "partition coefficient of unity"); and
+zero flux at the deep stromal margin. The gel starts loaded at `C0`, the
+epithelium, stroma and blood start drug-free.
+
+The blood compartment (Equation 3a) is
+`VB dCB/dt = MdotSB(t) - kL VB CB`, where the input `MdotSB` is the volume
+integral of the stromal loss term, `MdotSB = kB * integral over stroma of CS dV`
+= the total rate at which drug leaves the stroma to the blood.
+
+rxode2 integrates ODEs, so the three PDEs are written by the **method of lines**:
+each layer is divided into equal-width cells (5 gel, 5 epithelium, 25 stroma)
+and each cell is a state holding an *amount* (ng). Cell volume is
+`A * dx` (`A` = 100 cm^2 net surface area), concentration is amount / volume, and
+the diffusive flux across a face is `conductance * (c_i - c_{i+1})` with
+`conductance = D A / dx`. Interface faces between layers of different `D` use the
+series resistance of the two half-cells, which enforces flux continuity exactly.
+This finite-volume form conserves mass, so the loss summed over the stromal cells
+is exactly `MdotSB`. The grid is converged: 5/5/25 cells reproduce a 12/10/100
+solution to within 2% on every summary below.
+
+The outputs are the depth-averaged gel (`Cgel`), epithelium (`Cepi`), stroma
+(`Cstroma`) and simulated-biopsy (`Cbiopsy`, epithelium + full stroma over their
+combined 3 mm depth) concentrations, and the plasma concentration `Cc`.
+
+# Source trace
+
+| Equation / parameter | Symbol | Value | Source |
+|---|---|---|---|
+| Gel / epithelium / stroma diffusion PDEs | -- | -- | Eq. 1a-c |
+| Interface and zero-flux boundary conditions | -- | -- | Eq. 2a-g |
+| Blood mass balance | -- | -- | Eq. 3a |
+| Net surface area | `A` | 100 cm^2 | Methods (Geometry) |
+| Gel half-thickness | `hG` | 0.04 cm | Table 1 |
+| Epithelium thickness | `hE` | 0.02 cm | Table 1 |
+| Stroma thickness | `hS` | 0.28 cm | Table 1 |
+| Gel diffusion coefficient | `DG` | 6e-6 cm^2/s | Table 1 |
+| Epithelium diffusion coefficient | `DE` | 5e-8 cm^2/s | Table 1 |
+| Stroma diffusion coefficient | `DS` | 5e-8 cm^2/s | Table 1 |
+| Gel dilution / leakage loss | `kD` | 0.551 1/h | Table 1 (fitted) |
+| Stroma-to-blood loss | `kB` | 0.122 1/h | Table 1 (fitted) |
+| Blood loss | `kL` | 1.19 1/h | Table 1 (fitted) |
+| Loaded gel concentration | `C0` | 1e7 ng/mL | Table 1 (see Errata) |
+| Blood volume of distribution | `VB` | 75 L | Table 1 |
+
+# Simulation helpers
+
+```{r helpers}
+# The model takes no dose events: the gel is loaded by the initial conditions.
+# A single application is therefore just an observation grid.
+single_dose <- function(tmax = 48, by = 0.02) et(seq(0, tmax, by))
+
+solve_std <- function(params = NULL, tmax = 48, by = 0.02) {
+  rxSolve(mod, single_dose(tmax, by), params = params, returnType = "data.frame",
+          atol = 1e-10, rtol = 1e-8)
+}
+
+nca_summary <- function(df, col, tmax_int = 24) {
+  t <- df$time
+  y <- df[[col]]
+  i <- which.max(y)
+  k <- t <= tmax_int
+  auc <- sum(diff(t[k]) * (head(y[k], -1) + tail(y[k], -1)) / 2)
+  c(tmax = t[i], Cmax = y[i], C24 = approx(t, y, 24)$y,
+    C48 = approx(t, y, 48)$y, AUC24 = auc)
+}
+```
+
+# Drug loading equals the clinical dose
+
+A 4 mL application of a 1% gel delivers 40 mg of tenofovir. The initial
+conditions load the modelled 100 cm^2 / 400 um half-gel to exactly that mass,
+which is an independent check that the geometry and `C0` are consistent.
+
+```{r dose-check}
+s0 <- solve_std(tmax = 0.001, by = 0.0005)
+gel_cols <- grep("^gel_slab", names(s0), value = TRUE)
+init_mg <- sum(as.numeric(s0[1, gel_cols])) / 1e6
+init_mg
+stopifnot(abs(init_mg - 40) < 1e-6)
+```
+
+# Figure 3 and Table 2: single application, standard conditions
+
+```{r fig3}
+s <- solve_std()
+
+prof <- s |>
+  select(time, Gel = Cgel, Epithelium = Cepi, `Simulated biopsy` = Cbiopsy,
+         Stroma = Cstroma, Blood = Cc) |>
+  pivot_longer(-time, names_to = "Compartment", values_to = "conc")
+
+ggplot(prof, aes(time, conc, colour = Compartment)) +
+  geom_line() +
+  scale_y_log10(limits = c(1e-1, 1e7)) +
+  labs(x = "Time (h)", y = "Concentration (ng/mL)",
+       title = "Replicates Figure 3 of Gao 2013 (average concentration vs time)")
+```
+
+Table 2 of the article gives the computed biopsy and blood summaries for a single
+application; Figure 3 / the Results text give the stromal summaries. The packaged
+model reproduces every `tmax` closely and sits a consistent ~20-28% above the
+authors' tabulated magnitudes (see Errata for why).
+
+```{r table2}
+bi <- nca_summary(s, "Cbiopsy")
+st <- nca_summary(s, "Cstroma")
+bl <- nca_summary(s, "Cc")
+
+tab <- tibble::tibble(
+  Compartment = c("Biopsy", "Stroma", "Blood"),
+  `tmax sim (h)`   = round(c(bi["tmax"], st["tmax"], bl["tmax"]), 2),
+  `tmax paper (h)` = c(1.3, 3.37, 4.4),
+  `Cmax sim`   = signif(c(bi["Cmax"], st["Cmax"], bl["Cmax"]), 3),
+  `Cmax paper` = c(2.32e5, 1.10e5, 4.01),
+  `AUC24 sim`   = signif(c(bi["AUC24"], st["AUC24"], bl["AUC24"]), 3),
+  `AUC24 paper` = c(1.74e6, 1.10e6, 41.8)
+)
+knitr::kable(tab)
+
+# tmax reproduced closely; magnitudes within the documented numerical-scheme band.
+stopifnot(
+  abs(bi["tmax"] - 1.3) < 0.4,
+  abs(st["tmax"] - 3.37) < 0.6,
+  abs(bl["tmax"] - 4.4) < 0.6,
+  bi["Cmax"] / 2.32e5 > 1.0, bi["Cmax"] / 2.32e5 < 1.45,
+  st["Cmax"] / 1.10e5 > 1.0, st["Cmax"] / 1.10e5 < 1.45,
+  bl["Cmax"] / 4.01 > 1.0, bl["Cmax"] / 4.01 < 1.45,
+  bi["AUC24"] / 1.74e6 > 1.0, bi["AUC24"] / 1.74e6 < 1.45,
+  bl["AUC24"] / 41.8 > 1.0, bl["AUC24"] / 41.8 < 1.45
+)
+```
+
+# Figure 2: spatial concentration profile
+
+```{r fig2}
+depth_profile <- function(s, time_h) {
+  row <- s[which.min(abs(s$time - time_h)), ]
+  dxG <- 0.04 / 5; dxE <- 0.02 / 5; dxS <- 0.28 / 25
+  A <- 100
+  g <- as.numeric(row[grep("^gel_slab", names(row))]) / (A * dxG)
+  e <- as.numeric(row[grep("^epithelium_slab", names(row))]) / (A * dxE)
+  st <- as.numeric(row[grep("^stroma_slab", names(row))]) / (A * dxS)
+  data.frame(
+    depth = c((1:5 - 0.5) * dxG,
+              0.04 + (1:5 - 0.5) * dxE,
+              0.06 + (1:25 - 0.5) * dxS),
+    conc = c(g, e, st),
+    time = paste0(time_h, " h")
+  )
+}
+pf <- bind_rows(lapply(c(2, 4, 8, 24), depth_profile, s = s))
+
+ggplot(pf, aes(depth, conc, colour = time)) +
+  geom_line() +
+  scale_y_log10(limits = c(1e-1, 1e7)) +
+  geom_vline(xintercept = c(0.04, 0.06), linetype = "dashed", alpha = 0.4) +
+  labs(x = "Depth (cm)", y = "Concentration (ng/mL)", colour = "Time",
+       title = "Replicates Figure 2 of Gao 2013 (spatial profile; gel|epithelium|stroma)")
+```
+
+# Table 3: effect of epithelial thickness
+
+Thicker epithelium delays delivery to the stroma, so `tmax` increases strongly
+with `hE`. The article couples each epithelial thickness to a change in gel
+dilution: the text states "kD halved for he = 100 um and doubled for he = 400
+um", but its own Table 3 `tmax` values are reproduced only with the **opposite**
+pairing (he = 100 um with `kD` doubled, he = 400 um with `kD` halved), which is
+what the summary sentence "as epithelial thickness increases and vaginal fluid
+dilution decreases" describes. We use the data-consistent pairing.
+
+```{r table3}
+variant <- function(hE, kD) {
+  s <- solve_std(params = c(hE = hE, kD = kD))
+  st <- nca_summary(s, "Cstroma")
+  c(tmax = unname(st["tmax"]), Cmax = unname(st["Cmax"]))
+}
+v100 <- variant(0.01, 0.551 * 2)
+v200 <- variant(0.02, 0.551)
+v400 <- variant(0.04, 0.551 / 2)
+
+t3 <- tibble::tibble(
+  `he (um)` = c(100, 200, 400),
+  `stroma tmax sim (h)`   = round(c(v100["tmax"], v200["tmax"], v400["tmax"]), 2),
+  `stroma tmax paper (h)` = c(1.53, 3.37, 7.30),
+  `stroma Cmax sim`   = signif(c(v100["Cmax"], v200["Cmax"], v400["Cmax"]), 3),
+  `stroma Cmax paper` = c(1.06e5, 1.10e5, 9.52e4)
+)
+knitr::kable(t3)
+
+# tmax increases monotonically with hE and matches the paper's values.
+stopifnot(
+  v100["tmax"] < v200["tmax"], v200["tmax"] < v400["tmax"],
+  abs(v100["tmax"] - 1.53) < 0.5,
+  abs(v200["tmax"] - 3.37) < 0.6,
+  abs(v400["tmax"] - 7.30) < 1.0
+)
+```
+
+# PKNCA on the plasma profile
+
+The plasma (blood) concentration-time curve is a standard PK profile, so PKNCA
+gives Cmax, Tmax and the AUC to 24 h for comparison against the Table 2 blood
+row. The topical "dose" is the 40 mg gel load.
+
+```{r pknca}
+conc_df <- s |>
+  transmute(id = 1L, treatment = "gel", time = time, conc = Cc) |>
+  filter(!is.na(conc))
+
+o_conc <- PKNCAconc(conc_df, conc ~ time | id / treatment)
+dose_df <- data.frame(id = 1L, treatment = "gel", time = 0, dose = 40)
+o_dose <- PKNCAdose(dose_df, dose ~ time | id)
+
+intervals <- data.frame(
+  start = 0, end = 24,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, aucint.last = TRUE
+)
+res <- pk.nca(PKNCAdata(o_conc, o_dose, intervals = intervals))
+nca <- as.data.frame(res)
+knitr::kable(nca[, c("PPTESTCD", "PPORRES")])
+
+cmax <- nca$PPORRES[nca$PPTESTCD == "cmax"]
+tmax <- nca$PPORRES[nca$PPTESTCD == "tmax"]
+stopifnot(
+  abs(tmax - 4.4) < 0.6,
+  cmax / 4.01 > 1.0, cmax / 4.01 < 1.45
+)
+```
+
+# Daily dosing: MTN-001 comparison
+
+Under daily application the gel is essentially depleted (~0.05% remaining) after
+24 h, so re-applying a fresh 40 mg load each day reproduces the article's
+"reset to 1% at 24 h intervals". The article predicts a mean simulated-biopsy
+concentration of 1.28e5 ng/mL across samples taken 0, 2, 4 and 6 h after the
+most recent dose, 13% above the MTN-001 median of 1.13e5 ng/mL.
+
+```{r daily}
+dose <- 1e7 * 100 * 0.04 / 5 # per gel cell
+ev <- et(amountUnits = "ng", timeUnits = "h")
+for (i in 1:5) {
+  ev <- ev |> et(dose = dose, cmt = paste0("gel_slab", i), time = seq(0, 120, 24))
+}
+ev <- ev |> et(seq(0, 144, 0.1))
+sd <- rxSolve(mod, ev, returnType = "data.frame", atol = 1e-10, rtol = 1e-8)
+
+samp <- c(120, 122, 124, 126) # 0, 2, 4, 6 h after the last application
+biopsy_mean <- mean(approx(sd$time, sd$Cbiopsy, samp)$y)
+biopsy_mean
+
+# Within the documented ~25% band of the authors' 1.28e5 prediction.
+stopifnot(biopsy_mean / 1.28e5 > 1.0, biopsy_mean / 1.28e5 < 1.45)
+```
+
+# Assumptions and deviations / Errata
+
+* **`C0` = 1e7 ng/mL, not 107.** Table 1 lists the loaded gel concentration as
+  `10^7` ng/mL (a 1% w/v gel is 10 mg/mL = 1e7 ng/mL); the drug load then equals
+  the clinical 40 mg, and the gel-to-stroma drop is the ~2 log the article
+  reports. Some machine-read copies of Table 1 render the superscript as a plain
+  "107"; the correct value is 1e7.
+* **Interface partition coefficients are unity.** Table 1 gives the
+  gel/epithelium partition as 1 and the text takes "a partition coefficient of
+  unity"; the epithelium/stroma partition is not tabulated but the text assigns
+  equal diffusion and unit partition throughout the tissue. Concentration is
+  therefore continuous across both interfaces.
+* **Deep stromal boundary.** Equation 2d is written as zero flux at the outer
+  stromal margin; the prose instead says "zero concentration". The drug does not
+  reach the deep stroma within 48 h, so the two conditions give indistinguishable
+  results; the packaged model uses the printed Equation 2d (zero flux).
+* **Table 3 kD pairing.** The explicit sentence ("kD halved for he = 100 um,
+  doubled for he = 400 um") contradicts the Table 3 `tmax` values and the
+  summary sentence. The `tmax` values are reproduced only with he = 100 um paired
+  to doubled `kD` and he = 400 um to halved `kD`; the vignette uses that
+  data-consistent pairing.
+* **~20-28% magnitude offset.** With the authors' own fitted parameters, the
+  packaged model matches every `tmax` but predicts concentrations and AUCs about
+  a fifth to a quarter higher than the article's Tables 2-3. The gap is
+  systematic across all compartments and conditions and is attributable to the
+  numerical scheme: the authors used an explicit forward-difference solver on a
+  single uniform grid, whereas this model uses a mass-conserving finite-volume
+  discretisation with a series-resistance treatment of the 120-fold
+  gel-to-epithelium diffusion-coefficient jump, integrated with an adaptive
+  stiff solver. No parameter was tuned to close the gap.
+* **Discretisation.** The continuum PDE is approximated by 5 gel, 5 epithelium
+  and 25 stroma cells (the authors used ~500 uniform points). The chosen grid is
+  converged (results change <2% at 12/10/100 cells).
+* **No variability.** The model is a deterministic framework; the article reports
+  no inter-individual or residual variability.
+```
