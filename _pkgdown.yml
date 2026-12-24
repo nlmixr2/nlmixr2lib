@@ -6404,6 +6404,8 @@ navbar:
         href: articles/Wang_2023_methotrexate.html
       - text: "Methotrexate (Olivo 2024)"
         href: articles/Olivo_2024_methotrexate.html
+      - text: "Methotrexate (Panetta 2010)"
+        href: articles/Panetta_2010_methotrexate.html
       - text: "Methotrexate (Ruhs 2012)"
         href: articles/Ruhs_2012_methotrexate.html
       - text: "Methotrexate (Suzuoka 2026)"
@@ -13859,6 +13861,7 @@ articles:
   - articles/Pan_2026_adalimumab
   - articles/Panday_2025_sert_tremor_mbma
   - articles/Pandey_2023_hydroxyurea
+  - articles/Panetta_2010_methotrexate
   - articles/Panetta_2024_palbociclib
   - articles/Panjasawatwong_2020_antituberculosis_tbm
   - articles/Panoilia_2015_bevacizumab
