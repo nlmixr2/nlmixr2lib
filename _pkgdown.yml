@@ -840,6 +840,14 @@ navbar:
         href: articles/Oggianu_2020_atomoxetine.html
       - text: "Atomoxetine (Tobin 2026)"
         href: articles/Tobin_2026_atomoxetine.html
+      - text: "Atomoxetine activity score (Fan 2026)"
+        href: articles/Fan_2026_atomoxetine.html
+      - text: "Atomoxetine bw (Fan 2026)"
+        href: articles/Fan_2026_atomoxetine.html
+      - text: "Atomoxetine phenotype (Fan 2026)"
+        href: articles/Fan_2026_atomoxetine.html
+      - text: "Atomoxetine rs1065852 (Fan 2026)"
+        href: articles/Fan_2026_atomoxetine.html
       - text: "Atorvastatin (Courlet 2020)"
         href: articles/Courlet_2020_atorvastatin.html
       - text: "Atorvastatin (Kakara 2014)"
@@ -12357,6 +12365,7 @@ articles:
   - articles/Fan_2024_sirolimus
   - articles/Fan_2025_antiCD4_nanobody_HIV
   - articles/Fan_2025_iron_wholebody_pbpk
+  - articles/Fan_2026_atomoxetine
   - articles/Fan_2026_cyclophosphamide_mouse_qsp
   - articles/Fang_2010_etanercept
   - articles/Fang_2013_pramlintide
