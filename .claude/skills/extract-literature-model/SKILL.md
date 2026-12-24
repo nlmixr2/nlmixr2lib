@@ -391,7 +391,7 @@ For papers that describe endogenous turnover, steady-state-balance, or mechanist
      ```
      It returns one terse Success / fix-list. When it finally reports Success, run the explicit `RENDER_GATE` command below **once** to capture the verbatim evidence line that step 9 requires (the combined gate is for iterating; the `RENDER_GATE` line is the PR evidence).
 
-   **Run the render SYNCHRONOUSLY, in one tool call (as below). NEVER launch it with `run_in_background`, and NEVER poll a running render's log (`cat …log`, `tail -f`, repeated reads) across multiple tool calls.** Each poll re-reads the entire accumulated context, so waiting on a slow render costs far more in cache-read tokens than the extraction itself. (A single 3-model statin vignette did exactly this — one backgrounded render polled ~98 times across ~250 turns → 71M cache-read / ~$42 for one task, ~25× a normal extraction.) If the render is slow, **fix it** (timeout bullet below); do not wait on it.
+   **Run the render SYNCHRONOUSLY, in one tool call (as below). NEVER launch it with `run_in_background`, and NEVER poll a running render's log (`cat …log`, `tail -f`, repeated reads) across multiple tool calls.** Each poll re-reads the entire accumulated context, so waiting on a slow render costs far more in cache-read tokens than the extraction itself. (A single 3-model statin vignette did exactly this — one backgrounded render polled ~98 times across ~250 turns → 71M cache-read / ~$42 for one task, ~25× a normal extraction.) If the render is slow, **fix it** (timeout bullet below); do not wait on it. The general form of this rule, and what the supervisor does to a wait loop, are under **Constraints**.
 
    Run the command, capture stdout/stderr to a log file, then check BOTH the exit code AND the HTML byte size:
 
@@ -535,6 +535,15 @@ A refusal is operator-actionable signal, not a fatal error. Treat it the same as
 
 ## Constraints
 
+- **Never background a long command and poll for it.** Run it synchronously in one
+  tool call with `timeout`, chain the follow-up with `&&`, or have it write a marker
+  file you check once. This applies to EVERY slow command -- the vignette render,
+  `buildModelDb()`, `devtools::check()`, a compile, a download -- not just the render.
+  A wait loop is not merely slow: the supervisor reaps any `while` / `until` / `for`
+  descendant containing `sleep <n>` once the agent has been silent for 600 s, and the
+  task is marked `failed`. The loop that polls for the command's exit is therefore the
+  thing that ends the task. Read the `agent-bash-patterns` skill before writing any
+  wait, retry or poll loop.
 - Never invent parameter values; if it's not in the source, ask.
 - Never tune parameters to make a validation output match a target.
 - This skill **only adds** new models. Retrofitting existing vignettes to use PKNCA, or renaming covariates in existing files, is a future separate skill.
