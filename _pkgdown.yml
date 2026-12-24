@@ -3642,10 +3642,14 @@ navbar:
         href: articles/Ideno_2026_scout.html
       - text: "Eribulin (Kawamura 2018)"
         href: articles/Kawamura_2018_eribulin.html
+      - text: "Eribulin (Majid 2014)"
+        href: articles/Majid_2014_eribulin.html
       - text: "Eribulin (vanHasselt 2013)"
         href: articles/vanHasselt_2013_eribulin.html
       - text: "Eribulin (vanHasselt 2015)"
         href: articles/vanHasselt_2015_eribulin.html
+      - text: "Eribulin tumor (Majid 2014)"
+        href: articles/Majid_2014_eribulin.html
       - text: "Erlotinib (Qin 2026)"
         href: articles/Qin_2026_acid_reducing_agent_ddi.html
       - text: "Erlotinib (Takeda 2020)"
@@ -13493,6 +13497,7 @@ articles:
   - articles/Mahomed_2025_CAP256V2LS
   - articles/Maizaud_2025_missed_mycophenolate_doses
   - articles/Majekodunmi_2017_HIV_HCV_CD4_recovery
+  - articles/Majid_2014_eribulin
   - articles/Majid_2016_perampanel_concomitant_aeds
   - articles/Majid_2024_lecanemab
   - articles/Majid_2024_lenvatinib

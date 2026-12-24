@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Majid 2014 eribulin population PK and tumor growth-inhibition models ([doi:10.1002/jcph.315](https://doi.org/10.1002/jcph.315)) -- adults with advanced solid tumors and women with anthracycline- and taxane-pretreated metastatic breast cancer (registers the covariate `DOSE_ERIBULINMESYLATE_MG`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
