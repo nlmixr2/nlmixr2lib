@@ -6096,6 +6096,10 @@ navbar:
         href: articles/Weatherley_2009_maraviroc_iv.html
       - text: "Maraviroc rcyp3a4 (Hyland 2008)"
         href: articles/Hyland_2008_maraviroc_invitro.html
+      - text: "Marbofloxacin aucmic (Sun 2015)"
+        href: articles/Sun_2015_marbofloxacin.html
+      - text: "Marbofloxacin cmaxmic (Sun 2015)"
+        href: articles/Sun_2015_marbofloxacin.html
       - text: "Marbofloxacin methylGallate rat (Birhanu 2020)"
         href: articles/Birhanu_2020_marbofloxacin.html
       - text: "Marbofloxacin pkpd index (Lei 2017)"
@@ -14423,6 +14427,7 @@ articles:
   - articles/Sulaiman_2026_piperacillin_tazobactam
   - articles/Suleiman_2018_risankizumab
   - articles/Suleiman_2019_risankizumab
+  - articles/Sun_2015_marbofloxacin
   - articles/Sun_2021_olanzapine_samidorphan
   - articles/Sun_2023_maribavir
   - articles/Sun_2024_tacrolimus
