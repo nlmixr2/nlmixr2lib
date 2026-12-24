@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Du 2026 ticagrelor and AR-C124910XX exposure-PRU MBMA ([doi:10.3390/ph19111780](https://doi.org/10.3390/ph19111780)) -- model-based meta-analysis of 39 ticagrelor studies (healthy volunteers and ACS/PCI patients).
+- Add Lv 2026 doxycycline ([doi:10.3390/pharmaceutics18111477](https://doi.org/10.3390/pharmaceutics18111477)) -- Chinese children aged 2-13 years with severe refractory Mycoplasma pneumoniae pneumonia.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
