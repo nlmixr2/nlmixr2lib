@@ -1,0 +1,290 @@
+---
+title: "Ciprofloxacin in goats, single intravenous dose (Raina 2008)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ciprofloxacin in goats, single intravenous dose (Raina 2008)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("Raina_2008_ciprofloxacin_goat")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.4142/jvs.2008.9.3.241>
+* Model: `Raina_2008_ciprofloxacin_goat`
+
+> `r ui$description`
+
+Raina and colleagues gave six healthy goats a single 4 mg/kg intravenous bolus
+of ciprofloxacin and fitted each goat's serum concentration-time curve
+separately in TopFit 2.0. A two-compartment open model was selected by Akaike's
+and Schwarz's criteria, and Table 1 reports the mean +/- SD of the individual
+micro-rate constants and volumes. A second group of four goats received the
+same dose in metabolic stalls for total urine collection (Table 2). There is no
+population (mixed-effects) model, so the packaged model carries the Table 1
+means as typical values with no between-animal variability.
+
+# Population
+
+Ten clinically healthy, de-wormed goats of 15-20 kg from a breeding farm in
+Jammu, India; breed, sex and age were not reported (Materials and Methods,
+Experimental animals). Six goats were bled from the jugular vein at 0, 2.5, 5,
+10, 20, 30, 45, 60 and 90 min and 2, 3, 4, 6, 9 and 12 h after the dose; four
+other goats had urine collected over 0-3, 3-6, 6-9, 9-12, 12-24, 24-36 and
+36-48 h. Ciprofloxacin was measured by an agar-well diffusion microbiological
+assay (E. coli ATCC 25922; lower limit of quantification 0.015 ug/mL). In vitro
+serum protein binding was 41.0 +/- 13.1%.
+
+Because the dose and volumes are per kilogram, the model needs no body-weight
+covariate: doses are entered in mg/kg, `Cc` is returned in ug/mL and the
+`urine` compartment holds the cumulative amount excreted in mg/kg.
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structure: two-compartment open model, IV bolus, first-order elimination from central | -- | Materials and Methods, Pharmacokinetics analysis; Abstract |
+| Parameterisation: micro-rate constants and central volume | Vc, Kel, K12, K21 | Table 1, Compartmental analysis |
+| `lvc` | log(0.918) L/kg | Table 1, Vc 0.918 +/- 0.06 |
+| `lkel` | log(0.926) 1/h | Table 1, Kel 0.926 +/- 0.13 |
+| `lk12` | log(3.826) 1/h | Table 1, K12 3.826 +/- 0.89 |
+| `lk21` | log(3.814) 1/h | Table 1, K21 3.814 +/- 1.22 |
+| `fe` | 0.297 (fixed) | Table 2, cumulative recovery 29.70 +/- 10.34% (36-48 h row); Results |
+| `d/dt(urine) <- fe * kel * central` | urinary share of total elimination | Maintainers' encoding of the Table 2 recovery |
+| Residual error | `propSd` fixed 0 (model and weighting not reported) | -- |
+| `Cc <- central / vc` | mg/kg / (L/kg) = ug/mL | Table 1 units; Figure 1 axis |
+| Dosing | 4 mg/kg single IV bolus | Materials and Methods, Experimental design |
+
+# Typical-value simulation
+
+```{r sim}
+dose <- 4 # mg/kg
+obs_times <- sort(unique(c(
+  0, c(2.5, 5, 10, 20, 30, 45, 60, 90) / 60, 2, 3, 4, 6, 9, 12,
+  seq(0, 2, by = 0.02), seq(2, 48, by = 0.1)
+)))
+events <- bind_rows(
+  data.frame(id = 1L, time = 0, amt = dose, evid = 1L, cmt = "central"),
+  data.frame(id = 1L, time = obs_times, amt = 0, evid = 0L, cmt = "central")
+) |>
+  arrange(time, desc(evid))
+
+sim <- rxode2::rxSolve(rxode2::zeroRe(mod), events, returnType = "data.frame",
+                       atol = 1e-10, rtol = 1e-10)
+sim <- sim |> mutate(id = 1L, treatment = "4 mg/kg IV")
+```
+
+## Check against the closed-form two-compartment solution
+
+Both sides use the same four parameters, so the only difference is numerical
+error and a tight bound is appropriate.
+
+```{r closed-form}
+vc <- 0.918; kel <- 0.926; k12 <- 3.826; k21 <- 3.814
+s <- kel + k12 + k21
+alpha <- (s + sqrt(s^2 - 4 * kel * k21)) / 2
+beta <- (s - sqrt(s^2 - 4 * kel * k21)) / 2
+A <- dose / vc * (alpha - k21) / (alpha - beta)
+B <- dose / vc * (k21 - beta) / (alpha - beta)
+closed_form <- function(t) A * exp(-alpha * t) + B * exp(-beta * t)
+
+chk <- sim |> filter(time > 0) |> mutate(cf = closed_form(time), rel = Cc / cf - 1)
+max(abs(chk$rel))
+stopifnot(max(abs(chk$rel)) < 1e-5)
+```
+
+## Hybrid constants against Table 1
+
+Table 1 also prints the hybrid constants the authors derived from each goat's
+fit. Recomputed from the mean micro-constants they agree within 3%; the small
+gap is expected, because the mean of per-goat hybrid constants is not the
+hybrid constant of the mean micro-constants.
+
+```{r hybrid}
+hybrid <- data.frame(
+  Quantity = c("Cop (ug/mL)", "alpha (1/h)", "beta (1/h)", "t1/2 alpha (h)", "t1/2 beta (h)"),
+  Model = c(dose / vc, alpha, beta, log(2) / alpha, log(2) / beta),
+  Table1 = c(4.470, 8.224, 0.446, 0.108, 1.630)
+) |>
+  mutate(`Difference (%)` = round(100 * (Model / Table1 - 1), 1),
+         Model = signif(Model, 4))
+knitr::kable(hybrid)
+stopifnot(
+  all(abs(hybrid$`Difference (%)`[c(1, 2, 3, 5)]) < 5)
+)
+```
+
+The distribution half-life differs by about -21%: the mean of the per-goat
+`log(2)/alpha` (0.108 h) is pulled up by goats with a slow alpha, and with an
+alpha SD of 1.99 1/h on a mean of 8.22 1/h this averaging gap is expected; it
+is not asserted.
+
+# Replicate Figure 1
+
+The points below were digitised by the maintainers from Figure 1 (mean +/- SD
+serum concentration, n = 6). The six earliest points (up to 20 min) overlap on
+the printed axis and are omitted.
+
+```{r figure-1}
+fig1 <- data.frame(
+  time = c(0.333, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 9, 12),
+  Cc = c(2.33, 1.96, 1.82, 1.46, 1.40, 0.83, 0.59, 0.40, 0.17, 0.085, 0.034)
+)
+ggplot(sim |> filter(time <= 12, time > 0), aes(time, Cc)) +
+  geom_line() +
+  geom_point(data = fig1, shape = 18, size = 3, colour = "grey30") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Ciprofloxacin serum concentration (ug/mL)",
+       caption = "Replicates Figure 1 of Raina 2008. Line: typical value; diamonds: digitised means.")
+```
+
+```{r figure-1-check}
+fig_chk <- fig1 |> mutate(model = closed_form(time), ratio = model / Cc)
+knitr::kable(fig_chk |> mutate(across(c(model, ratio), \(x) signif(x, 3))))
+early_ratio <- median(fig_chk$ratio[fig_chk$time <= 6])
+early_ratio
+stopifnot(abs(log(early_ratio)) < log(1.25))
+```
+
+Up to 6 h the typical curve sits a median of about 17% below the digitised means, the same
+size as the gap between the model AUC and the paper's non-compartmental AUC
+below. At 9 and 12 h the mean data fall more slowly than any curve built from
+the mean micro-constants (model 0.038 and 0.010 vs digitised 0.085 and
+0.034 ug/mL). A curve built from mean parameters is not the mean of the
+individual curves, and the late tail of the mean data is carried by the goats
+with the slowest elimination; the parameters are not adjusted to close this
+gap.
+
+# Non-compartmental analysis
+
+```{r pknca}
+conc <- sim |> filter(!is.na(Cc), time <= 48) |> select(id, treatment, time, Cc)
+dose_df <- data.frame(id = 1L, treatment = "4 mg/kg IV", time = 0, amt = dose)
+conc_obj <- PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCAdose(dose_df, amt ~ time | treatment + id, route = "intravascular")
+intervals <- data.frame(start = 0, end = Inf, aucinf.obs = TRUE,
+                        aumcinf.obs = TRUE, mrt.iv.obs = TRUE, cl.obs = TRUE,
+                        vss.iv.obs = TRUE, half.life = TRUE)
+nca <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+auc12 <- pk.nca(PKNCAdata(conc_obj, dose_obj,
+                          intervals = data.frame(start = 0, end = 12, auclast = TRUE)))
+nca_res <- bind_rows(nca_res, as.data.frame(auc12$result))
+```
+
+The model's AUC0-inf must equal Dose/CL with CL = Kel x Vc, a check that both
+sides compute from the same parameters:
+
+```{r auc-consistency}
+auc_model <- nca_res$PPORRES[nca_res$PPTESTCD == "aucinf.obs"]
+c(pknca = auc_model, dose_over_cl = dose / (kel * vc))
+stopifnot(abs(auc_model / (dose / (kel * vc)) - 1) < 0.005)
+```
+
+## Comparison with Table 1
+
+Table 1 reports `ClB` in mL/min/kg; PKNCA returns clearance in L/h/kg, so the
+reference value is converted (16.27 mL/min/kg = 0.976 L/h/kg).
+
+```{r nca-compare}
+reference <- data.frame(
+  treatment = "4 mg/kg IV",
+  PPTESTCD = c("auclast", "aucinf.obs", "aumcinf.obs", "mrt.iv.obs",
+               "cl.obs", "vss.iv.obs", "half.life"),
+  PPORRES = c(5.580, 5.750, 14.310, 2.510, 16.27 * 60 / 1000, 2.012, 1.630)
+)
+nca_sim <- nca_res |>
+  filter(PPTESTCD %in% reference$PPTESTCD) |>
+  filter(PPTESTCD != "auclast" | end == 12)
+knitr::kable(
+  nlmixr2lib::ncaComparisonTable(
+    nca_sim, reference,
+    by = "treatment",
+    params = reference$PPTESTCD,
+    units = c(auclast = "ug*h/mL (0-12 h)",
+              aucinf.obs = "ug*h/mL", aumcinf.obs = "ug*h^2/mL",
+              mrt.iv.obs = "h", cl.obs = "L/h/kg", vss.iv.obs = "L/kg",
+              half.life = "h")
+  )
+)
+```
+
+C0 is compared in the hybrid-constant table above. The model reproduces
+t1/2 beta but its
+AUC is about 18% below the paper's non-compartmental AUC0-inf, for the reason
+given under Figure 1: the non-compartmental values come from the observed data,
+whose late tail is slower than the mean-parameter curve. The AUMC, and the
+MRT built from it, are more sensitive to that tail; the AUMC differs by more
+than 20% and is starred. PKNCA labels the IV clearance `CL/F`; with an
+intravenous dose F = 1.
+
+# Urinary excretion
+
+```{r urine}
+urine_tab2 <- data.frame(
+  time = c(3, 6, 9, 12, 24, 36, 48),
+  observed_pct = c(14.50, 25.10, 27.86, 28.74, 29.18, 29.44, 29.70)
+)
+urine_sim <- sim |>
+  filter(time %in% urine_tab2$time) |>
+  transmute(time, model_pct = 100 * urine / dose)
+urine_cmp <- left_join(urine_tab2, urine_sim, by = "time")
+urine_cmp |>
+  mutate(model_pct = round(model_pct, 2)) |>
+  rename("End of collection (h)" = time,
+         "Table 2 cumulative recovery (%)" = observed_pct,
+         "Model cumulative recovery (%)" = model_pct) |>
+  knitr::kable()
+stopifnot(abs(urine_cmp$model_pct[urine_cmp$time == 48] - 29.70) < 0.05)
+```
+
+By construction the model recovers 29.7% of the dose by 48 h. It excretes
+faster than the collected urine shows: 22% by 3 h against the observed 14.5%.
+Collected urine lags plasma elimination by the bladder residence time, the
+urine group was a different set of goats from the serum group, and the serum
+group's own mean data show a slower terminal phase than the model (Figure 1);
+all three push in the same direction.
+
+# Assumptions and deviations
+
+* **Two-stage typical values.** The authors fitted each goat separately; the
+  packaged values are the Table 1 means of the individual micro-constants. No
+  population IIV or residual-error model was reported, so none is included and
+  `propSd` is fixed to 0.
+* **Per-kilogram scaling.** Doses and volumes are per kilogram exactly as
+  reported; no allometric relationship between goats of different weight is
+  implied.
+* **Urinary arm.** The paper reports urinary recovery non-compartmentally. The
+  maintainers split Kel into a urinary share `fe = 0.297` (the Table 2
+  cumulative recovery) so the Table 2 time course can be simulated. The urine
+  data come from a separate group of four goats; the Results text says the
+  29.70% was recovered "within 36 h", while Table 2 prints 29.44% by 36 h and
+  29.70% by 48 h; the 48-h value is used.
+* **Table 1 is not internally consistent.** `ClB` = 16.27 mL/min/kg cannot be
+  reproduced from the table's other rows: Kel x Vc gives 14.17 mL/min/kg and
+  Dose / AUC0-inf (the formula in Methods) gives 11.59 mL/min/kg. Likewise
+  `VdSS` = Dose x AUMC / AUC^2 (Methods) gives 1.73 L/kg from the tabulated
+  means, not the printed 2.012. Means of per-goat ratios differ from ratios of
+  means, but not by this much for the tabulated SDs. The model uses the
+  compartmental micro-constants, which reproduce the compartmental rows
+  (C0, alpha, beta, t1/2 beta) to within 3%.
+* **Figure 1 values** are digitised by the maintainers and are approximate
+  (about +/- 5% on the log axis).
+* **Table 3** (C0/MIC and AUC0-24/MIC) uses AUC0-24 = 2 x AUC0-12, which the
+  authors state; it is a dosing-index calculation and is not reproduced here.
+* **Errata.** A search of Europe PMC on 2026-12-24 found no correction to this
+  article.

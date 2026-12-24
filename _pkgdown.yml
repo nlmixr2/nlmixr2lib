@@ -2174,6 +2174,8 @@ navbar:
         href: articles/Zhao_2024_ciprofloxacin_colistin.html
       - text: "Ciprofloxacin colistin plasma (Zhao 2024)"
         href: articles/Zhao_2024_ciprofloxacin_colistin.html
+      - text: "Ciprofloxacin goat (Raina 2008)"
+        href: articles/Raina_2008_ciprofloxacin_goat.html
       - text: "Ciprofloxacin isf dog (Mag 2026)"
         href: articles/Mag_2026_enrofloxacin_ciprofloxacin_dog.html
       - text: "Ciprofloxacin pbpk (Sadiq 2017)"
@@ -13993,6 +13995,7 @@ articles:
   - articles/Rachedi_2025_avalglucosidaseAlfa
   - articles/Radulescu_2019_lead_qsp
   - articles/Raigani_2017_mtpa
+  - articles/Raina_2008_ciprofloxacin_goat
   - articles/Ramachandran_2023_tuberculosis_eptb_pbpk
   - articles/Ramakrishnan_2019_bortezomib_myeloma
   - articles/Ramakrishnan_2023_amyloid_qsp
