@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Mistry 2025 mANK-101 comparative mouse PK and CT26 IFN-gamma / tumor growth inhibition models ([doi:10.1158/1535-7163.MCT-24-1051](https://doi.org/10.1158/1535-7163.MCT-24-1051)) -- C57BL/6 (tumor-naive and MC38) and BALB/c (CT26) mice (registers the `FORM_MIL12ABP_ALUM` covariate canonical).
+- Add Zborowsky 2025 bacteriophage PAK_P1 pulmonary phage therapy QSP ([doi:10.1038/s41467-025-61268-1](https://doi.org/10.1038/s41467-025-61268-1)) -- adult male BALB/c mice with acute Pseudomonas aeruginosa pneumonia, immunocompetent and clodronate-induced alveolar macrophage-depleted.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

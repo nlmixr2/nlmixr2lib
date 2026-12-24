@@ -1,0 +1,758 @@
+---
+title: "Bacteriophage PAK_P1 pulmonary phage therapy QSP (Zborowsky 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bacteriophage PAK_P1 pulmonary phage therapy QSP (Zborowsky 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zborowsky_2025_phagePAKP1_mouse_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Zborowsky_2025_phagePAKP1_mouse_qsp"))$description`
+* Article: [Nat Commun 2025;16:5725](https://doi.org/10.1038/s41467-025-61268-1)
+* Published model code: [GitFront (jeremyseurat/MacrophagePhage)](https://gitfront.io/r/jeremyseurat/c5QMQsU2Kjj3/MacrophagePhage/)
+
+# Population
+
+The model describes acute *Pseudomonas aeruginosa* (bioluminescent strain
+PAKlumi) pulmonary infection and intranasal bacteriophage PAK_P1 therapy in
+adult male BALB/c mice (9-11 weeks old). Alveolar macrophages (AM) were
+depleted in the AM-depleted arms by a single intratracheal dose of 0.4 mg
+(400 ug) clodronate liposomes administered 96 h before bacterial challenge;
+immunocompetent controls received empty liposomes (0 mg clodronate). Mice were
+infected intranasally with `5e6` CFU of *P. aeruginosa* PAKlumi
+(`4,999,995` phage-susceptible + `5` pre-existing phage-resistant CFU per the
+authors' Monolix dataset) and treated 2 h post-infection (p.i.) with a single
+intranasal dose of `5e7` PFU (MOI 10) of virulent phage PAK_P1.
+
+Parameter estimation was performed sequentially in Monolix 2021R2 (SAEM):
+
+1. Clodronate-mediated AM depletion was fitted to uninfected mice receiving
+   empty liposomes (`n = 8`) or clodronate liposomes (`n = 3`) (Supplementary
+   Fig. 2).
+2. Natural and AM-mediated phage decay rates were estimated by naive pooling in
+   uninfected mice given `5e7` PFU of phage PAK_P1 (`n = 3-4` mice per time
+   point per group at 24, 48, 72, and 96 h; Fig. 5A).
+3. Bacteria-phage-immune interaction parameters, inter-individual variability
+   (IIV), and residual errors were estimated across `N = 58` infected mice
+   (Supplementary Fig. 5; 11 empty liposome, 15 empty liposome + PAK_P1, 12
+   clodronate, 13 clodronate + PAK_P1, 5 wild-type, and 2 wild-type + PAK_P1)
+   after converting longitudinal lung bioluminescence radiance to equivalent
+   CFU/mL using an independent calibration cohort of `n = 44` immunocompetent
+   mice (Supplementary Fig. 3A).
+
+The same metadata is available programmatically via
+`readModelDb("Zborowsky_2025_phagePAKP1_mouse_qsp")()$population`.
+
+# Source trace
+
+Every parameter in `inst/modeldb/specificDrugs/Zborowsky_2025_phagePAKP1_mouse_qsp.R`
+carries an inline provenance comment. The tables below collect all ODE
+equations, parameters, and dimensional checks in one place.
+
+## Equations and dimensional analysis
+
+| ODE state / output | Units | RHS dimensional check | Source location |
+|---|---|---|---|
+| `clodronate` ($A_C$) | mg | `(1/h) * mg = mg/h` | Supplement 1 Eq. S1 |
+| `neut_blood` ($N_B$) | cells/mL | `cells/mL/h - (1/h)*(cells/mL) - (1/h)*(cells/mL)*1*1 = cells/mL/h` | Supplement 1 Eq. S2 |
+| `neut_lung` ($N_L$) | cells/mL | `(1/h)*(cells/mL)*1*1*(mL/mL) = cells/mL/h` | Supplement 1 Eq. S3 |
+| `mono_blood` ($M_B$) | cells/mL | `cells/mL/h - (1/h)*(cells/mL) + (1/h)*(cells/mL)*(mL/mL) = cells/mL/h` | Supplement 1 Eq. S4 |
+| `mono_lung` ($M_L$) | cells/mL | `(1/h)*(cells/mL)*(mL/mL) - (1/h)*(cells/mL) - (1/h)*1*1*(cells/mL) = cells/mL/h` | Supplement 1 Eq. S5 |
+| `mono_tr1`..`mono_tr5` ($M_{LT1..5}$) | cells/mL | `(1/h)*1*1*(cells/mL) = cells/mL/h` | Supplement 1 Eqs. S6-S8 |
+| `macrophage_lung` ($M_A$) | cells/mL | `(1/h)*(cells/mL) - (1/h)*(cells/mL) + (1/h)*(cells/mL) = cells/mL/h` | Supplement 1 Eq. S9 |
+| `bact_susceptible` ($S$) | CFU | `(1/h)*CFU - (mL/(h*cell))*(cells/mL)*CFU - (1/(h*PFU))*CFU*PFU = CFU/h` | Supplement 1 Eq. S10 |
+| `bact_resistant` ($R$) | CFU | `(1/h)*CFU - (mL/(h*cell))*(cells/mL)*CFU = CFU/h` | Supplement 1 Eq. S11 |
+| `bact_infected1` ($I_1$) | CFU | `(1/(h*PFU))*CFU*PFU - (1/h)*CFU - (1/h)*CFU = CFU/h` | Supplement 1 Eq. S12 |
+| `bact_infected2` ($I_2$) | CFU | `(1/h)*CFU - (1/h)*CFU - (1/h)*CFU = CFU/h` | Supplement 1 Eq. S13 |
+| `phage_admin` ($P$) | PFU | `-(1/h)*PFU - (1/(h*CFU))*CFU*PFU - (mL/(h*cell))*PFU*(cells/mL) = PFU/h` | Supplement 1 Eq. S14 |
+| `phage_lytic` ($P_n$) | PFU | `(PFU/CFU)*(1/h)*CFU - (1/h)*PFU - (1/(h*CFU))*CFU*PFU - (mL/(h*cell))*PFU*(cells/mL) = PFU/h` | Supplement 1 Eq. S15 |
+| `logB` | log10 CFU/mL | `log10(CFU / (mL * 1) + 1e-6)` | Monolix `.txt` OUTPUT |
+| `logP` | log10 PFU/mL | `log10(PFU / (mL * 1) + 1e-6)` | Monolix `.txt` OUTPUT |
+| `AMbal`, `NLbal` | cells/mL (BAL) | `(cells/mL) * unitless` | Monolix `.txt` OUTPUT |
+| `MB`, `NB` | cells/mL (blood) | `cells/mL` | Monolix `.txt` OUTPUT |
+
+Note on adsorption stoichiometry: in Eqs. S14-S15, each phage adsorption event
+removes one phage per infected or superinfected bacterium (`1 PFU/CFU`), so
+`phi` numerically equals `1.2e-7 1/(h*PFU)` in Eq. S10/S12 and
+`1.2e-7 1/(h*CFU)` in Eq. S14/S15. Because lung volume is `vl = 1 mL`, `P_C`
+(tabulated as PFU/mL) is numerically identical to PFU in the saturation term
+`1 + (P + Pn) / P_C`.
+
+## Parameters
+
+| Parameter | Stored value | Status | Source location |
+|---|---|---|---|
+| `lke_c` | `log(0.14)` (1/h) | Fixed | Table S1 ($k_{eC}$, Thepen 1989); `.mlxtran` `ke_C_pop` |
+| `lemax_c` | `log(400)` (unitless) | Fixed | Table S1 ($E_{max,C}$); `.mlxtran` `Emax_clo_pop` |
+| `la50_c` | `log(0.16)` (mg) | Fixed (seq. est.) | Table S1 ($A_{50,C}$, RSE 34%); `.mlxtran` `CL50_pop` |
+| `lvb`, `lvl` | `log(1.2)`, `log(1)` (mL) | Fixed | Table S1 ($V_b$, $V_l$); `.mlxtran` `0.0012 L`, `0.001 L` |
+| `lnb0` | `log(1.8e6)` (cells/mL) | Estimated | Table S1 ($N_{B0}$, RSE 12%) |
+| `lkout_nb` | `log(0.115)` (1/h) | Fixed | Table S1 ($k_{outN}$, Boxio 2004) |
+| `lnl0` | `log(81500)` (cells/mL) | Fixed | Table S1 ($N_{L0}$); `.mlxtran` `NL0_pop` |
+| `lfcn` | `log(0.0042)` (unitless) | Fixed | `.mlxtran` `S_NL_pop = 0.0042` (Table S1 rounded `0.004`) |
+| `lrmax` | `log(0.485)` (1/h) | Fixed | `.mlxtran` `r_max_pop = 0.485` (Table S1 rounded `0.48`) |
+| `lknnb` | `log(1.4e6)` (CFU) | Fixed | Table S1 ($K_{Nn,B}$, Roach 2017) |
+| `ikm` | `0.5` (fraction) | Fixed | Table S1 ($I_{kM}$, Kooguchi 1998) |
+| `lknnm` | `log(1e6)` (cells/mL) | Fixed | Table S1 ($K_{Nn,M}$) |
+| `lmb0` | `log(4e5)` (cells/mL) | Fixed | Table S1 ($M_{B0}$) |
+| `lkout_mb` | `log(0.04)` (1/h) | Fixed | Table S1 ($k_{outM}$, O'Connell 2015) |
+| `lma0` | `log(4e6)` (cells/mL) | Fixed | Table S1 ($M_{A0}$, Rodero 2015) |
+| `lfcm` | `log(0.003)` (unitless) | Fixed | Table S1 ($f_{cM}$) |
+| `lkout_am` | `log(0.001)` (1/h) | Fixed | Table S1 ($k_{outAM}$, Murphy 2008) |
+| `ldm` | `log(0.6)` (1/h) | Fixed | Table S1 ($d_M$, Kooguchi 1998) |
+| `lknm` | `log(1e5)` (CFU) | Fixed | Table S1 ($K_{Nm}$, Kooguchi 1998) |
+| `lfcb` | `log(89)` (unitless) | Estimated | Table S1 ($f_{cB}$, RSE 23%) |
+| `lalpha_s`, `w_r` | `log(0.75)` (1/h), `1` | Fixed | Table S1 ($\alpha_S = \alpha_R = 0.75$); `.mlxtran` `w_R_pop = 1` |
+| `lbmax` | `log(1e10)` (CFU) | Fixed | Table S1 ($B_{max}$) |
+| `leps_n` | `log(2.9e-7)` (mL/(h*cell)) | Estimated | Table S1 ($\varepsilon_N$, RSE 21%) |
+| `lkdn` | `log(5.4e6)` (CFU) | Fixed | Table S1 ($K_{D,N}$, Roach 2017) |
+| `lfcp` | `log(1.54)` (unitless) | Fixed (seq. est.) | `.mlxtran` `LF_P_pop = 1.54` (Table S1 rounded `1.5`, RSE 21%) |
+| `lphi` | `log(1.2e-7)` (1/(h*PFU)) | Estimated | Table S1 ($\phi$, RSE 4%) |
+| `iota_m`, `lm50`, `hill_am` | `0.3`, `log(2.4e6)`, `5` | Fixed | Table S1 ($\iota_M$, $M_{50}$, $\gamma_M$) |
+| `lpc` | `log(7.5e6)` (PFU) | Fixed | `.mlxtran` `P_C_pop = 7500000` (Table S1 misprints `7.5e5`) |
+| `lecl`, `lburst` | `log(6)` (1/h), `log(100)` (PFU/CFU) | Fixed | Table S1 ($e$, $\beta$) |
+| `lomega_p` | `log(0.023)` (1/h) | Fixed (seq. est.) | Table S1 ($\omega_P$, RSE 15%) |
+| `lpsi` | `log(1.15e-8)` (mL/(h*cell)) | Fixed (seq. est.) | `.mlxtran` `psi_pop = 1.15e-8` (Table S1 rounded `1.1e-8`, RSE 2%) |
+| `lpsi_n` | `log(3.0e-6)` (mL/(h*cell)) | Fixed | Table S1 ($\psi_n$); `.mlxtran` `psi_n_pop = 3e-6` |
+| IIV variances (`eta*`) | $\omega^2$ from Table S1 SDs | 4 est. / 5 fixed | Table S1 (`omega` = SD on log scale); `.mlxtran` |
+| Residual SDs (`addSd_*`, `propSd_*`) | `0.52`, `0.44`, `0.50`, `0.44`, `0.20`, `0.45` | Estimated | Table S1 ($\sigma_{interB}$, $\sigma_{interP}$, $\sigma_{slope*}$) |
+
+# Mechanistic validation
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Zborowsky_2025_phagePAKP1_mouse_qsp"))
+mod_typ <- mod |> rxode2::zeroRe()
+```
+
+## 1. Uninfected homeostasis (steady-state hold and flux balance)
+
+Without clodronate, bacteria, or phage, all five homeostatic immune states
+(`neut_blood`, `neut_lung`, `mono_blood`, `mono_lung`, `macrophage_lung`) must
+remain at baseline with zero net flux.
+
+```{r steady-state}
+ev_ss <- tibble::tibble(
+  id = 1L, time = seq(0, 200, by = 4), amt = NA_real_, evid = 0L,
+  cmt = "macrophage_lung", dvid = 1L
+)
+sim_ss <- rxode2::rxSolve(
+  mod_typ, ev_ss,
+  method = "liblsoda", rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+)
+
+ss_targets <- c(
+  neut_blood = 1.8e6,
+  neut_lung = 81500,
+  mono_blood = 4e5,
+  mono_lung = 4e6 / 3,
+  macrophage_lung = 4e6
+)
+
+ss_check <- tibble::tibble(
+  State = names(ss_targets),
+  Baseline = unname(ss_targets),
+  Min = vapply(names(ss_targets), function(s) min(sim_ss[[s]]), numeric(1)),
+  Max = vapply(names(ss_targets), function(s) max(sim_ss[[s]]), numeric(1)),
+  Max_rel_drift = vapply(names(ss_targets), function(s) {
+    max(abs(sim_ss[[s]] / ss_targets[[s]] - 1))
+  }, numeric(1))
+)
+
+ss_check |>
+  dplyr::rename(
+    "State" = State,
+    "Baseline (cells/mL)" = Baseline,
+    "Simulated min" = Min,
+    "Simulated max" = Max,
+    "Max relative drift" = Max_rel_drift
+  ) |>
+  knitr::kable(digits = 8, caption = "Uninfected steady-state hold over 200 h")
+
+stopifnot(all(ss_check$Max_rel_drift < 1e-6))
+
+# Symbolic flux balance at uninfected baseline (B = 0, CL = 0):
+nb0 <- 1.8e6; kout_nb <- 0.115; rin_nb <- nb0 * kout_nb
+mb0 <- 4e5; kout_mb <- 0.04; rin_mb <- mb0 * kout_mb
+ma0 <- 4e6; ml0 <- ma0 / 3; mmax <- 3 * ma0
+vb <- 1.2; vl <- 1.0
+k_mbl <- 2 * kout_mb
+k_mlb <- k_mbl * mb0 / ml0 * (vb / vl)
+kout_am <- 0.001
+alpha_am <- kout_am / (1 - ma0 / mmax)
+
+flux_nb <- rin_nb - kout_nb * nb0
+flux_mb <- rin_mb - (kout_mb + k_mbl) * mb0 + k_mlb * ml0 * (vl / vb)
+flux_ml <- k_mbl * mb0 * (vb / vl) - k_mlb * ml0
+flux_ma <- alpha_am * ma0 * (1 - ma0 / mmax) - kout_am * ma0
+stopifnot(max(abs(c(flux_nb, flux_mb, flux_ml, flux_ma))) < 1e-9)
+```
+
+## 2. Clodronate-induced AM depletion (Supplementary Fig. 2)
+
+A single intratracheal dose of `0.4 mg` clodronate at `t = 0` depletes lung AM
+over 24-48 h and sustains depletion through 96 h (when infection is initiated).
+The paper reports a median 98% (range 95-99%) AM depletion at 96 h.
+
+```{r supp-fig-2}
+make_clo_ev <- function(clo_mg, label, id_val) {
+  doses <- tibble::tibble(
+    id = id_val, time = 0, amt = clo_mg, evid = 1L,
+    cmt = "clodronate", dvid = NA_integer_, group = label
+  )
+  obs <- tibble::tibble(
+    id = id_val, time = seq(0, 96, by = 1), amt = NA_real_, evid = 0L,
+    cmt = "macrophage_lung", dvid = 1L, group = label
+  )
+  dplyr::bind_rows(doses, obs)
+}
+
+ev_clo <- dplyr::bind_rows(
+  make_clo_ev(0, "Competent (empty liposome)", 1L),
+  make_clo_ev(0.4, "AM-depleted (0.4 mg clodronate)", 2L)
+)
+stopifnot(!anyDuplicated(unique(ev_clo[, c("id", "time", "evid")])))
+
+sim_clo <- rxode2::rxSolve(
+  mod_typ, ev_clo, keep = c("group"),
+  method = "liblsoda", returnType = "data.frame"
+)
+
+am_96 <- sim_clo |>
+  dplyr::filter(time == 96) |>
+  dplyr::mutate(depletion_pct = 100 * (1 - macrophage_lung / 4e6))
+
+am_96 |>
+  dplyr::select(group, macrophage_lung, AMbal, depletion_pct) |>
+  dplyr::rename(
+    "Group" = group,
+    "Lung AM at 96 h (cells/mL)" = macrophage_lung,
+    "BAL AM at 96 h (cells/mL)" = AMbal,
+    "Depletion (%)" = depletion_pct
+  ) |>
+  knitr::kable(digits = 1, caption = "Typical AM depletion 96 h post-clodronate")
+
+dep_pct <- am_96$depletion_pct[am_96$group == "AM-depleted (0.4 mg clodronate)"]
+stopifnot(dep_pct > 95, dep_pct < 99)
+
+ggplot(sim_clo, aes(time, macrophage_lung, colour = group)) +
+  geom_line(linewidth = 1) +
+  scale_y_log10(limits = c(1e4, 1e7)) +
+  scale_x_continuous(breaks = seq(0, 96, by = 24)) +
+  labs(
+    x = "Time post clodronate administration (h)",
+    y = "Alveolar macrophages in lung (cells/mL)",
+    colour = NULL,
+    title = "Clodronate depletion of alveolar macrophages",
+    caption = "Replicates Supplementary Figure 2 (bottom panel) of Zborowsky et al. (2025)."
+  ) +
+  theme_bw()
+```
+
+## 3. Uninfected in vivo phage decay and PKNCA validation (Figure 5A)
+
+In uninfected mice administered `5e7 PFU` of phage PAK_P1 intranasally 96 h
+after clodronate or empty liposomes, lung phage decays monoexponentially
+(Fig. 5A). Zborowsky et al. report phage elimination half-lives of **30 h**
+(decay rate `0.023 /h`) in AM-depleted mice and **10 h** (decay rate
+`0.069 /h`) in immunocompetent mice. Below we simulate both groups, compute
+PKNCA half-lives on lung phage concentration (`PFU/mL`), and compare against
+the published half-lives.
+
+```{r figure-5a-pknca}
+make_decay_ev <- function(clo_mg, label, id_val) {
+  doses <- tibble::tibble(
+    id = id_val,
+    time = c(0, 96),
+    amt = c(clo_mg, 5e7),
+    evid = 1L,
+    cmt = c("clodronate", "phage_admin"),
+    dvid = NA_integer_,
+    treatment = label
+  )
+  obs <- tibble::tibble(
+    id = id_val,
+    time = seq(96, 192, by = 2),
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "phage_admin",
+    dvid = 2L,
+    treatment = label
+  )
+  dplyr::bind_rows(doses, obs)
+}
+
+ev_decay <- dplyr::bind_rows(
+  make_decay_ev(0, "Immunocompetent (EL)", 1L),
+  make_decay_ev(0.4, "AM-depleted (clodronate)", 2L)
+)
+stopifnot(!anyDuplicated(unique(ev_decay[, c("id", "time", "evid")])))
+
+sim_decay <- rxode2::rxSolve(
+  mod_typ, ev_decay, keep = c("treatment"),
+  method = "liblsoda", rtol = 1e-8, atol = 1e-10,
+  returnType = "data.frame"
+) |>
+  dplyr::filter(time >= 96) |>
+  dplyr::mutate(
+    time_post_phage = time - 96,
+    phage_conc = (phage_admin + phage_lytic) / (1.0 * 1.54)
+  )
+
+ggplot(sim_decay, aes(time_post_phage, logP, colour = treatment)) +
+  geom_line(linewidth = 1) +
+  scale_x_continuous(breaks = seq(0, 96, by = 24)) +
+  coord_cartesian(ylim = c(4, 8)) +
+  labs(
+    x = "Time from phage addition (h)",
+    y = "log10(PFU/mL)",
+    colour = NULL,
+    title = "Figure 5A -- Uninfected in vivo phage PAK_P1 decay",
+    caption = "Replicates Figure 5A of Zborowsky et al. (2025)."
+  ) +
+  theme_bw()
+
+# PKNCA on phage concentration (PFU/mL) over 0-96 h post phage administration.
+sim_nca <- sim_decay |>
+  dplyr::filter(!is.na(phage_conc)) |>
+  dplyr::select(id, time = time_post_phage, Cc = phage_conc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  tibble::tibble(
+    id = c(1L, 2L),
+    time = c(0, 0),
+    amt = c(5e7, 5e7),
+    treatment = c("Immunocompetent (EL)", "AM-depleted (clodronate)")
+  ),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(
+  start = 0,
+  end = 96,
+  cmax = TRUE,
+  auclast = TRUE,
+  half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Published elimination half-lives from Results ("Phagocytosis is involved in phage decay")
+published_hl <- tibble::tribble(
+  ~treatment,                 ~half.life,
+  "Immunocompetent (EL)",     10.0,
+  "AM-depleted (clodronate)", 30.0
+)
+
+cmp_hl <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_hl,
+  by = "treatment",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_hl,
+  caption = "Simulated vs. published phage PAK_P1 elimination half-life in uninfected mice (Fig. 5A)."
+)
+
+# Verify simulated half-lives match 10 h (EL) and 30 h (AM-depleted) within 10%
+hl_df <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "half.life")
+hl_el <- hl_df$PPORRES[hl_df$treatment == "Immunocompetent (EL)"]
+hl_dep <- hl_df$PPORRES[hl_df$treatment == "AM-depleted (clodronate)"]
+stopifnot(
+  abs(hl_el / 10.0 - 1) < 0.05,
+  abs(hl_dep / 30.0 - 1) < 0.10
+)
+```
+
+# Replicate published figures
+
+## Figures 5E and 5F: Adsorption inhibition sensitivity (typical-value dynamics)
+
+Figures 5E and 5F vary maximal AM-mediated phage adsorption inhibition
+(`iota_m` = 0%, 15%, 30%, 60%) with the measured AM-mediated decay rate. In
+immunocompetent mice (Fig. 5E), `iota_m = 30%` reproduces the ~18 h bacterial
+plateau followed by clearance (~4.8 log10 CFU/mL at 22 h p.i.), whereas 0% and
+15% clear too rapidly and 60% loses bacterial control. In AM-depleted mice
+(Fig. 5F), all four inhibition values yield rapid bacterial clearance well below
+the `2.4 log10 CFU/mL` limit of detection by 22 h p.i.
+
+```{r figure-5ef, fig.height = 5.5}
+make_inf_ev <- function(clo_mg, phage_pfu, times_pi = seq(0, 31, by = 0.25)) {
+  doses <- tibble::tibble(
+    id = 1L,
+    time = c(0, 96, 96, 98),
+    amt = c(clo_mg, 4999995, 5, phage_pfu),
+    evid = 1L,
+    cmt = c("clodronate", "bact_susceptible", "bact_resistant", "phage_admin"),
+    dvid = NA_integer_
+  )
+  obs <- tibble::tibble(
+    id = 1L,
+    time = 96 + times_pi,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "bact_susceptible",
+    dvid = 1L
+  )
+  dplyr::bind_rows(doses, obs)
+}
+
+grid_5ef <- tidyr::crossing(
+  group = c("Immunocompetent (EL)", "AM-depleted (clodronate)"),
+  iota_val = c(0, 0.15, 0.30, 0.60)
+)
+
+sim_5ef <- dplyr::bind_rows(lapply(seq_len(nrow(grid_5ef)), function(i) {
+  g <- grid_5ef$group[i]
+  iv <- grid_5ef$iota_val[i]
+  clo_mg <- if (g == "AM-depleted (clodronate)") 0.4 else 0
+  ev <- make_inf_ev(clo_mg, phage_pfu = 5e7)
+  s <- rxode2::rxSolve(
+    mod_typ, ev, params = c(iota_m = iv),
+    method = "liblsoda", returnType = "data.frame"
+  ) |>
+    dplyr::filter(time >= 96) |>
+    dplyr::mutate(
+      tpi = time - 96,
+      group = g,
+      iota_label = paste0(round(100 * iv), "%"),
+      is_final = (iv == 0.30),
+      log_AM = log10(macrophage_lung),
+      log_NL = log10(neut_lung)
+    )
+  s
+}))
+
+sim_5ef$group <- factor(
+  sim_5ef$group,
+  levels = c("Immunocompetent (EL)", "AM-depleted (clodronate)")
+)
+
+plot_5ef <- sim_5ef |>
+  dplyr::select(tpi, group, iota_label, is_final, logB, logP, log_AM, log_NL) |>
+  tidyr::pivot_longer(
+    c(logB, logP, log_AM, log_NL),
+    names_to = "species", values_to = "log10_val"
+  ) |>
+  dplyr::mutate(
+    species = factor(
+      species,
+      levels = c("logB", "logP", "log_AM", "log_NL"),
+      labels = c("Bacteria", "Phage", "Macrophages", "Neutrophils")
+    ),
+    log10_val = ifelse(species == "Phage" & tpi < 2, NA_real_, log10_val)
+  )
+
+ggplot(
+  plot_5ef,
+  aes(tpi, log10_val, colour = species,
+      linetype = ifelse(is_final, "Final model (30%)", "Other"),
+      group = interaction(species, iota_label))
+) +
+  geom_line(linewidth = 0.8, na.rm = TRUE) +
+  geom_hline(yintercept = 2.4, linetype = "dotted", colour = "#d95f02") +
+  facet_wrap(~group) +
+  coord_cartesian(ylim = c(0, 10)) +
+  scale_colour_manual(
+    values = c(
+      Bacteria = "#e31a1c",
+      Phage = "#74c476",
+      Macrophages = "#41b6c4",
+      Neutrophils = "#253494"
+    )
+  ) +
+  scale_linetype_manual(values = c("Final model (30%)" = "solid", "Other" = "dashed")) +
+  labs(
+    x = "Time post infection (h)",
+    y = "Density (log10 / mL)",
+    colour = NULL, linetype = NULL,
+    title = "Figures 5E-F -- Adsorption inhibition sensitivity (0%, 15%, 30%, 60%)",
+    caption = "Replicates Figures 5E and 5F of Zborowsky et al. (2025). Dotted line: CFU LOD (2.4 log10/mL)."
+  ) +
+  theme_bw()
+
+# Deterministic checks on Figures 5E-F
+b22_el_30 <- sim_5ef$logB[sim_5ef$group == "Immunocompetent (EL)" &
+                          sim_5ef$iota_val == 0.30 & sim_5ef$tpi == 22]
+b22_dep_30 <- sim_5ef$logB[sim_5ef$group == "AM-depleted (clodronate)" &
+                           sim_5ef$iota_val == 0.30 & sim_5ef$tpi == 22]
+b30_el_60 <- sim_5ef$logB[sim_5ef$group == "Immunocompetent (EL)" &
+                          sim_5ef$iota_val == 0.60 & sim_5ef$tpi == 30]
+stopifnot(
+  b22_el_30 > 4.0, b22_el_30 < 5.5,
+  b22_dep_30 < 1.5,
+  b22_el_30 - b22_dep_30 > 3.0,
+  b30_el_60 > 7.0
+)
+```
+
+## Supplementary Figure 7: Phage dose-response (MOI 10 to MOI 0.01)
+
+Lowering the phage dose from MOI 10 (`5e7 PFU`) down to MOI 0.01 (`5e4 PFU`)
+reveals that antagonistic AM-phage interactions trigger bacterial rebound in
+immunocompetent mice at MOI 0.1 and MOI 0.01, whereas AM-depleted mice clear
+bacteria without rebound even at MOI 0.01.
+
+```{r supp-fig-7, fig.height = 7}
+grid_s7 <- tidyr::crossing(
+  group = c("Immunocompetent (EL)", "AM-depleted (clodronate)"),
+  moi = c(10, 1, 0.1, 0.01)
+)
+
+sim_s7 <- dplyr::bind_rows(lapply(seq_len(nrow(grid_s7)), function(i) {
+  g <- grid_s7$group[i]
+  m_val <- grid_s7$moi[i]
+  clo_mg <- if (g == "AM-depleted (clodronate)") 0.4 else 0
+  ev <- make_inf_ev(clo_mg, phage_pfu = m_val * 5e6)
+  rxode2::rxSolve(mod_typ, ev, method = "liblsoda", returnType = "data.frame") |>
+    dplyr::filter(time >= 96) |>
+    dplyr::mutate(
+      tpi = time - 96,
+      group = g,
+      moi_label = paste0("MOI ", m_val),
+      log_AM = log10(macrophage_lung),
+      log_NL = log10(neut_lung)
+    )
+}))
+
+sim_s7$group <- factor(
+  sim_s7$group,
+  levels = c("Immunocompetent (EL)", "AM-depleted (clodronate)")
+)
+sim_s7$moi_label <- factor(
+  sim_s7$moi_label,
+  levels = c("MOI 10", "MOI 1", "MOI 0.1", "MOI 0.01")
+)
+
+plot_s7 <- sim_s7 |>
+  dplyr::select(tpi, group, moi_label, logB, logP, log_AM, log_NL) |>
+  tidyr::pivot_longer(
+    c(logB, logP, log_AM, log_NL),
+    names_to = "species", values_to = "log10_val"
+  ) |>
+  dplyr::mutate(
+    species = factor(
+      species,
+      levels = c("logB", "logP", "log_AM", "log_NL"),
+      labels = c("Bacteria", "Phage", "Macrophages", "Neutrophils")
+    ),
+    log10_val = ifelse(species == "Phage" & tpi < 2, NA_real_, log10_val)
+  )
+
+ggplot(plot_s7, aes(tpi, log10_val, colour = species)) +
+  geom_line(linewidth = 0.9, na.rm = TRUE) +
+  facet_grid(moi_label ~ group) +
+  coord_cartesian(ylim = c(0, 9.5)) +
+  scale_colour_manual(
+    values = c(
+      Bacteria = "#e31a1c",
+      Phage = "#74c476",
+      Macrophages = "#41b6c4",
+      Neutrophils = "#253494"
+    )
+  ) +
+  labs(
+    x = "Time post infection (h)",
+    y = "Density (log10 / mL)",
+    colour = NULL,
+    title = "Supplementary Figure 7 -- Median dynamics across phage doses (MOI 10 to 0.01)",
+    caption = "Replicates Supplementary Figure 7 of Zborowsky et al. (2025)."
+  ) +
+  theme_bw()
+
+# At MOI 0.01, immunocompetent bacteria rebound > 6 log10/mL by 30 h p.i.,
+# while AM-depleted bacteria decline below 3 log10/mL without rebound.
+b30_el_001 <- sim_s7$logB[sim_s7$group == "Immunocompetent (EL)" &
+                          sim_s7$moi_label == "MOI 0.01" & sim_s7$tpi == 30]
+b30_dep_001 <- sim_s7$logB[sim_s7$group == "AM-depleted (clodronate)" &
+                           sim_s7$moi_label == "MOI 0.01" & sim_s7$tpi == 30]
+stopifnot(b30_el_001 > 6.0, b30_dep_001 < 3.0)
+```
+
+## Figure 6: Inter-individual variability across treatment groups
+
+We simulate `n = 200` virtual mice per arm (800 total across the 4 immune-status
+by phage-treatment groups) using the full model with Monolix log-normal IIV,
+plotting the interquartile interval (Q25-Q75) for bacteria, phage, AM, and lung
+neutrophils.
+
+```{r figure-6, fig.height = 6}
+set.seed(202507)
+n_arm <- 200L
+
+make_arm_cohort <- function(n, clo_mg, phage_pfu, immune_lbl, treat_lbl, id_offset) {
+  ids <- id_offset + seq_len(n)
+  doses <- tidyr::crossing(
+    id = ids,
+    tibble::tibble(
+      time = c(0, 96, 96, 98),
+      amt = c(clo_mg, 4999995, 5, phage_pfu),
+      evid = 1L,
+      cmt = c("clodronate", "bact_susceptible", "bact_resistant", "phage_admin"),
+      dvid = NA_integer_
+    )
+  )
+  obs <- tidyr::crossing(
+    id = ids,
+    time = seq(96, 127, by = 1)
+  ) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "bact_susceptible", dvid = 1L)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(immune = immune_lbl, treat = treat_lbl)
+}
+
+ev_fig6 <- dplyr::bind_rows(
+  make_arm_cohort(n_arm, 0,   0,   "Immunocompetent", "Untreated",            0L),
+  make_arm_cohort(n_arm, 0.4, 0,   "AM-depleted",     "Untreated",          200L),
+  make_arm_cohort(n_arm, 0,   5e7, "Immunocompetent", "Phage treated (MOI 10)", 400L),
+  make_arm_cohort(n_arm, 0.4, 5e7, "AM-depleted",     "Phage treated (MOI 10)", 600L)
+)
+stopifnot(!anyDuplicated(unique(ev_fig6[, c("id", "time", "evid")])))
+
+sim_fig6 <- rxode2::rxSolve(
+  mod, ev_fig6, keep = c("immune", "treat"),
+  method = "liblsoda", maxsteps = 1e5,
+  returnType = "data.frame"
+) |>
+  dplyr::filter(time >= 96) |>
+  dplyr::mutate(
+    tpi = time - 96,
+    log_AM = log10(pmax(macrophage_lung, 1e-6)),
+    log_NL = log10(pmax(neut_lung, 1e-6))
+  )
+
+ribbon_fig6 <- sim_fig6 |>
+  dplyr::select(tpi, immune, treat, logB, logP, log_AM, log_NL) |>
+  tidyr::pivot_longer(
+    c(logB, logP, log_AM, log_NL),
+    names_to = "species", values_to = "val"
+  ) |>
+  dplyr::filter(!(species == "logP" & (treat == "Untreated" | tpi < 2))) |>
+  dplyr::group_by(tpi, immune, treat, species) |>
+  dplyr::summarise(
+    q25 = quantile(val, 0.25, na.rm = TRUE),
+    q50 = quantile(val, 0.50, na.rm = TRUE),
+    q75 = quantile(val, 0.75, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    immune = factor(immune, levels = c("Immunocompetent", "AM-depleted")),
+    treat = factor(treat, levels = c("Untreated", "Phage treated (MOI 10)")),
+    species = factor(
+      species,
+      levels = c("logB", "logP", "log_AM", "log_NL"),
+      labels = c("Bacteria", "Phage", "Macrophages", "Neutrophils")
+    )
+  )
+
+ggplot(ribbon_fig6, aes(tpi, ymin = q25, ymax = q75, fill = species)) +
+  geom_ribbon(alpha = 0.45) +
+  facet_grid(treat ~ immune) +
+  coord_cartesian(ylim = c(0, 9.5)) +
+  scale_fill_manual(
+    values = c(
+      Bacteria = "#e31a1c",
+      Phage = "#74c476",
+      Macrophages = "#41b6c4",
+      Neutrophils = "#253494"
+    )
+  ) +
+  labs(
+    x = "Time post infection (h)",
+    y = "Density (log10 / mL)",
+    fill = NULL,
+    title = "Figure 6 -- Inter-individual variability (Q25-Q75 ribbons, n = 200/arm)",
+    caption = "Replicates Figure 6 of Zborowsky et al. (2025)."
+  ) +
+  theme_bw()
+
+# Cohort-robust verification of Figure 6 claims at 30 h p.i.
+# (Wide bounds accommodate cross-thread Monte Carlo variation at n = 200/arm.)
+q30 <- ribbon_fig6 |>
+  dplyr::filter(tpi == 30, species == "Bacteria")
+
+q50_unt_el <- q30$q50[q30$immune == "Immunocompetent" & q30$treat == "Untreated"]
+q50_unt_dep <- q30$q50[q30$immune == "AM-depleted" & q30$treat == "Untreated"]
+q75_tx_el <- q30$q75[q30$immune == "Immunocompetent" & q30$treat == "Phage treated (MOI 10)"]
+q75_tx_dep <- q30$q75[q30$immune == "AM-depleted" & q30$treat == "Phage treated (MOI 10)"]
+
+stopifnot(
+  q50_unt_el > 7.0,
+  q50_unt_dep > 7.0,
+  q75_tx_el > 5.5,
+  q75_tx_dep < q75_tx_el
+)
+```
+
+# Assumptions and deviations
+
+* **Phage adsorption saturation threshold (`P_C`).** Supplementary Table S1
+  prints `P_C = 7.5e5 PFU/mL`, whereas the authors' published Monolix project
+  file (`BPNM_noAMkill_adsinhnonlin_iM30_gam5.mlxtran`) sets
+  `P_C_pop = 7500000` (`7.5e6`) fixed. Simulating with `7.5e5` causes complete
+  phage-therapy failure in both immunocompetent and AM-depleted mice, whereas
+  `7.5e6` reproduces Figures 5E, 5F, 6, and Supplementary Figure 7. The
+  Monolix project value (`7.5e6`) is used.
+* **Two bacteriophage compartments (`phage_admin` and `phage_lytic`).**
+  Supplementary Information Eqs. S14-S15, Supplementary Table S1, and the
+  Monolix project file (`psi_n_pop = 3e-6`, referencing
+  `BPNM_clo_tr_sat_rmax_newvir_noAMkill_adsinhnonlin.txt`) separate
+  administered phage ($P$, cleared by AM at $\psi$) from lysis-produced phage
+  ($P_n$, cleared by AM at $\psi_n$). An older single-phage `.txt` file without
+  `psi_n` is also present in the GitFront repository; the packaged model
+  implements the two-phage structure of Eqs. S14-S15 and the `.mlxtran`
+  project, which is required to match Figures 5E-F and 6.
+* **Unrounded fixed constants from the Monolix project.** Four fixed constants
+  reported to two significant digits in Table S1 are encoded at their exact
+  values from `BPNM_noAMkill_adsinhnonlin_iM30_gam5.mlxtran`:
+  `r_max = 0.485 /h` (Table S1: `0.48`), `fcN = 0.0042` (`0.004`),
+  `fcP = 1.54` (`1.5`), and `psi = 1.15e-8 mL/(h*cell)` (`1.1e-8`).
+* **Individual-level macrophage and monocyte homeostasis.** Following the
+  authors' Monolix model code, baseline lung monocytes and macrophage carrying
+  capacity scale with each mouse's individual baseline AM density
+  (`ml0 = ma0 / 3`, `mmax = 3 * ma0`), and monocyte lung-to-blood efflux is
+  derived as `k_mlb = k_mbl * mb0 / ml0 * (vb / vl)` with `k_mbl = 2 * kout_mb`.
+  This guarantees `1 - ma0 / mmax = 2/3 > 0` and exact baseline homeostasis
+  even when large IIV on `ma0` (`omega = 1.11`) generates individual `ma0`
+  above the typical `1.2e7 cells/mL`. The monocyte recruitment half-saturation
+  symbol $K_{N_m,B}$ in Eqs. S4-S5 is set to $K_{N_n,B}$ (`1.4e6 CFU`),
+  matching `K_rm = K_NnB` in the published code.
+* **Table S1 unit notes.** Table S1 prints `cells/mL` for $I_{kM}$ (fraction of
+  neutrophil recruitment mediated by AM), which enters Eqs. S2-S3 as a
+  dimensionless fraction (`0.5`). Table S1 also reports `fcB` and `fcP` in `mL`
+  and `P_C` in `PFU/mL`; because mouse lung volume is fixed to `vl = 1 mL`,
+  the numerical values are identical when `vl` carries the `mL` unit.
+* **Bacterial inoculum composition.** Following the authors' Monolix dataset
+  (`dips_mlx_cloexp_long.txt`), the `5e6 CFU` intranasal inoculum is split into
+  `4,999,995` phage-susceptible (`bact_susceptible`) and `5` pre-existing
+  phage-resistant (`bact_resistant`) CFU (a `1e-6` resistant fraction).
+* **Random-effect scale.** Monolix parameterizes log-normal IIV by the standard
+  deviation $\omega$; `ini()` encodes the corresponding variances $\omega^2$.
+  Parameters sequentially estimated from uninfected mice and held fixed in the
+  final Monolix project (`la50_c`, `lfcp`, `lomega_p`, `lpsi`, and five fixed
+  IIV variances) are wrapped in `fixed()`.
+* **Literature correction check.** Crossref and EuropePMC were checked for
+  errata, corrigenda, and author corrections to DOI
+  `10.1038/s41467-025-61268-1` (PMID 40595615); none were found as of
+  2026-12-22.
