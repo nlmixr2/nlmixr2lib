@@ -887,6 +887,14 @@ The three canonicals below describe the drug-target-effector-cell mass-action bi
 - **Source aliases:** none.
 - **Example models:** `Oualha_2014_epinephrine.R`.
 
+### melatonin (**canonical endogenous melatonin turnover state**)
+- **Type:** compartment
+- **Role:** Endogenous melatonin described by an indirect-effect (turnover) model with a nighttime surge function: `d/dt(melatonin) = kin * Surge(t) - kout * melatonin`, `kin = kout * baseline`. State holds a concentration directly (pg/mL), starting at the daytime baseline; the surge raises production around the circadian peak time. `compartmentData` specimen is the biological matrix sampled (saliva in Lv 2025; plasma / blood in blood-based studies).
+- **Source aliases:**
+  - `R` -- Lv 2025 Eqs 2-4 (the PD response variable).
+- **Example models:** `Lv_2025_melatonin.R` (founding example; salivary melatonin pg/mL, surge peak time reused as `ltacro`, DSWPD covariate on peak time and baseline).
+- **Notes:** A member of the endogenous-biomarker turnover-state family (cf. `glucose`, `prolactin`, `nefa`, `lactate`, `leptin`, `tnf`, `il6`), registered as canonical rather than paper-specific because any melatonin circadian-rhythm model will need it. Distinct from the registered `saliva` compartment, which is the salivary-fluid distribution compartment of a dosed drug, not an endogenous analyte turnover state.
+
 ### nefa (**canonical plasma non-esterified fatty acids**)
 - **Type:** compartment
 - **Role:** Plasma non-esterified fatty acids (NEFA / free fatty acids) used by lipid-turnover PD models with feedback control. State holds a concentration (mmol/L).

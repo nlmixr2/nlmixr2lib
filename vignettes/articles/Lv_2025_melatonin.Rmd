@@ -1,0 +1,354 @@
+---
+title: "Melatonin circadian rhythm (Lv 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Melatonin circadian rhythm (Lv 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Lv_2025_melatonin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Lv_2025_melatonin"))$description`
+* Article: [Neuroendocrinology 2025, doi:10.1159/000546125](https://doi.org/10.1159/000546125)
+
+This is an endogenous turnover (indirect-effect) model, so there is no dose and
+no PK non-compartmental analysis. The validation instead follows the pattern for
+endogenous / mechanistic models: a baseline-hold check, a perturbation-recovery
+check, replication of the published circadian profiles (Figure 5) and the
+simulated summaries (Table 3), and a dimensional / mass-balance analysis.
+
+```{r load}
+mod <- readModelDb("Lv_2025_melatonin")
+mod
+```
+
+# Population
+
+The model was built from 1,740 salivary melatonin concentrations in 36 subjects:
+180 concentrations from 10 normal sleepers (NCT06467851; 4 male / 6 female, mean
+age 33.6 years, mean weight 66.4 kg) and 1,560 concentrations from 26 patients
+with delayed sleep-wake phase disorder (DSWPD; 18 male / 8 female, mean age 21.7
+years), digitised from the individual patient profiles of Micic et al. Samples
+were taken hourly from 16:00 to 07:00 and every two hours from 07:00 to 11:00,
+in dim light. Racial variation was not incorporated (Lv 2025 cites Titone et al.
+for the absence of a significant racial difference in melatonin rhythm). An
+external set (3 normal sleepers and 3 DSWPD patients from Burgess et al.) was
+used only for the Bayesian application, not for estimation. Source: Lv 2025
+Table 1.
+
+```{r population}
+mod()$population
+```
+
+# Source trace
+
+The structural model is an indirect-effect turnover model with a night-time
+surge function (Lv 2025 Equations 2-4):
+
+$$\frac{dR}{dt} = K_{in}\,\mathrm{Surge}(t) - K_{out}\,R, \qquad K_{in} = K_{out}\cdot\text{Baseline},$$
+$$\mathrm{Surge}(t) = 1 + \frac{\text{AMP}}{\left(\dfrac{t - T_0}{\text{WID}}\right)^{N} + 1}.$$
+
+`R` is the salivary melatonin concentration (pg/mL). Away from the night-time
+peak the surge tends to 1 and the state holds at `Baseline`; near `T0` the
+production rate rises by a factor up to `1 + AMP`. `N` is a fixed even integer
+(12) so the surge is symmetric and melatonin stays positive on both sides of the
+peak.
+
+## Time origin
+
+The paper reports the peak time `T0` as a clock time (23:59) rather than a number
+of hours. The model uses a time axis whose origin is **07:00 clock time**, so the
+typical `T0` is 16.98 h. That origin is not stated in prose but is pinned by three
+independent numeric checks, all consistent with 07:00 and with no other hour:
+
+* the Table 2 relative standard error of 4.13 % on `T0` gives a half-width of
+  `16.98 * 0.0413 * 1.96 = 1.37 h`, i.e. a 95 % CI of 22:37-01:22, matching the
+  printed CI exactly;
+* the Table 3 simulated `T0` standard deviations (1.69 h normal, 2.11 h DSWPD)
+  equal the mean clock times expressed in hours-after-07:00 times
+  `sqrt(exp(0.01) - 1)`;
+* the Table 4 Bayesian dim-light melatonin onset (DLMO) clock times match times
+  measured from 07:00.
+
+## Parameter table
+
+```{r param-table, echo = FALSE}
+pt <- tibble::tribble(
+  ~Parameter,                       ~`Model (file)`,        ~`Paper (source)`,
+  "AMP (lsurge_amp)",               "exp(log(7.95))",       "Table 2 tv AMP 7.95 (RSE 15.47%)",
+  "T0 (ltacro)",                    "exp(log(16.98)) h",    "Table 2 tv T0 23:59 (RSE 4.13%), 07:00 origin",
+  "WID (lsurge_width)",             "exp(log(4.12)) h",     "Table 2 tv WID 4.12 (RSE 5.78%)",
+  "Kout (lkout)",                   "exp(log(1.23)) /h",    "Table 2 tv Kout 1.23 /h (RSE 21.82%)",
+  "Baseline (lrbase)",              "exp(log(3.21)) pg/mL", "Table 2 tv Baseline 3.21 pg/mL (RSE 23.27%)",
+  "N (surge_shape)",                "fixed(12)",            "Discussion: N = 12 optimal fit",
+  "DSWPD on T0",                    "0.2136",               "back-solved from Table 3 (04:02 vs 23:59)",
+  "DSWPD on Baseline",              "-1.144",               "back-solved from Table 3 (1.14 vs 3.58 pg/mL)",
+  "IIV T0 / Kout / AMP",            "0.01 / 1.01 / 0.85",   "Table 2 omega^2",
+  "IIV Baseline / WID",             "0.21 / 0.06",          "Table 2 omega^2",
+  "Proportional residual (propSd)", "0.21",                 "Table 2 Stev0 0.21 (RSE 6.72%)"
+)
+knitr::kable(pt)
+```
+
+## Units
+
+| Term | Units |
+| --- | --- |
+| `R` (melatonin state) | pg/mL |
+| `Kin = Kout * Baseline` | pg/mL/h |
+| `Kout` | 1/h |
+| `Baseline` | pg/mL |
+| `AMP`, `Surge(t)`, `N` | unitless |
+| `T0`, `WID`, `t` | h |
+
+Every term of `dR/dt = Kin * Surge - Kout * R` carries units pg/mL/h: `Kin`
+(pg/mL/h) times the unitless surge, and `Kout` (1/h) times `R` (pg/mL). The model
+holds a concentration directly, so no volume term appears.
+
+# Typical-value circadian profiles (Figure 5)
+
+Figure 5 of Lv 2025 shows the average melatonin concentration-time curve for
+normal sleepers and DSWPD patients. The typical-value profile (all random
+effects zero) isolates the structural rhythm.
+
+```{r typical}
+grid <- seq(0, 30, by = 0.05)
+solve_typ <- function(dis) {
+  ev <- et(grid)
+  ev$DIS_DELAYED_SLEEP_WAKE_PHASE <- dis
+  rxSolve(zeroRe(mod), ev, returnType = "data.frame")
+}
+typ_n <- solve_typ(0)
+typ_d <- solve_typ(1)
+
+clock <- function(t) (7 + t) %% 24
+typ <- bind_rows(
+  transform(typ_n, group = "Normal sleepers"),
+  transform(typ_d, group = "DSWPD patients")
+)
+typ$clock <- clock(typ$time)
+
+ggplot(typ, aes(time, melatonin, colour = group)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 7, linetype = "dashed", colour = "grey50") +
+  scale_x_continuous(
+    "clock time",
+    breaks = seq(0, 30, 6),
+    labels = function(t) sprintf("%02d:00", round(clock(t)))
+  ) +
+  labs(y = "melatonin (pg/mL)", colour = NULL,
+       title = "Typical-value melatonin rhythm (replicates Lv 2025 Figure 5)") +
+  theme_bw()
+```
+
+```{r typical-checks}
+base_n <- typ_n$melatonin[typ_n$time == 0]
+base_d <- typ_d$melatonin[typ_d$time == 0]
+peak_n <- max(typ_n$melatonin)
+peak_d <- max(typ_d$melatonin)
+tpeak_n <- typ_n$time[which.max(typ_n$melatonin)]
+
+stopifnot(
+  # Baseline reproduces tv Baseline (normal) and its DSWPD shift exactly.
+  abs(base_n - 3.21) < 1e-6,
+  abs(base_d - 3.21 * exp(-1.144)) < 1e-6,
+  # Baseline ratio normal/DSWPD = exp(1.144) = 3.14 (Table 3: 3.58/1.14 = 3.14).
+  abs(base_n / base_d - exp(1.144)) < 1e-6,
+  # Typical peaks match the paper's PRED peaks (~28.7 and ~9.2 pg/mL).
+  peak_n > 28 && peak_n < 29.5,
+  peak_d > 8.8 && peak_d < 9.6,
+  # The melatonin maximum falls between midnight and 03:00 clock time
+  # ("reaches a maximum at midnight or between 2:00 and 3:00 a.m."): the
+  # state peak lags the surge peak (T0 = 23:59) by the turnover delay.
+  clock(tpeak_n) >= 0 && clock(tpeak_n) <= 3.5
+)
+```
+
+The DSWPD arm is delayed and much lower: its baseline is 3.14-fold below the
+normal baseline (Table 3 reports 3.58 vs 1.14 pg/mL, a 3.14 ratio) and its peak
+clears the 7 pg/mL DLMO threshold only briefly, consistent with the paper's
+finding of a reduced melatonin production rate.
+
+# Baseline hold and surge recovery
+
+Away from the night-time surge the production rate is `Kin = Kout * Baseline`,
+so the state rests at `Baseline`. Starting a normal-sleeper subject at its
+baseline (the model's own initial condition) and solving across the daytime
+window before the surge leaves it flat at 3.21 pg/mL. The surge then displaces
+the state upward each night and, because the elimination rate `Kout = 1.23 /h`
+gives a relaxation time of under an hour, it recovers back to `Baseline` by the
+following day -- the circadian cycle is itself a perturbation-recovery
+demonstration (visible in the Figure 5 profile returning to baseline).
+
+```{r perturb}
+# Daytime window 0-10 h (07:00-17:00), before the night-time surge.
+ev_day <- et(seq(0, 10, by = 0.1))
+ev_day$DIS_DELAYED_SLEEP_WAKE_PHASE <- 0
+hold <- rxSolve(zeroRe(mod), ev_day, returnType = "data.frame")
+
+# The typical profile peaks at the surge and then recovers: by t = 30 h
+# (13:00 the next day, long after the surge) the state is back near Baseline.
+post_surge <- typ_n$melatonin[which.min(abs(typ_n$time - 30))]
+
+stopifnot(
+  # Baseline hold: no drift over the pre-surge daytime window.
+  max(abs(hold$melatonin - 3.21)) < 0.05,
+  # Surge recovery: well after the night-time peak the state is back at
+  # Baseline (within a few percent).
+  abs(post_surge - 3.21) < 0.05
+)
+```
+
+# Simulated cohort (Table 3 and Figure 5 mean curves)
+
+Lv 2025 Table 3 and Figure 5 come from Monte Carlo simulation (n = 1,000). The
+mean of a log-normal per-subject parameter exceeds its typical value, so the
+simulated means (e.g. AMP 12.1, Kout 2.04) are higher than the Table 2 typical
+values; this is a check that the inter-individual variances are on the log scale
+as encoded. To keep the cohort identical on every machine, the random effects
+are drawn in base R and applied as per-subject shifts of the log-scale typical
+values, then solved with the random effects zeroed in the model.
+
+```{r cohort}
+set.seed(20250429)
+n_arm <- 200L
+
+om <- c(tacro = 0.01, kout = 1.01, amp = 0.85, rbase = 0.21, wid = 0.06)
+draw_arm <- function(dis, id0) {
+  eta <- lapply(om, function(v) rnorm(n_arm, 0, sqrt(v)))
+  data.frame(
+    id         = id0 + seq_len(n_arm),
+    lsurge_amp   = log(7.95) + eta$amp,
+    ltacro       = log(16.9833) + eta$tacro,
+    lsurge_width = log(4.12) + eta$wid,
+    lkout        = log(1.23) + eta$kout,
+    lrbase       = log(3.21) + eta$rbase,
+    surge_shape  = 12,
+    e_dis_delayed_sleep_wake_phase_tacro = 0.2136,
+    e_dis_delayed_sleep_wake_phase_rbase = -1.144,
+    propSd       = 0.21,
+    DIS          = dis
+  )
+}
+pars_n <- draw_arm(0, 0L)
+pars_d <- draw_arm(1, n_arm)
+
+solve_cohort <- function(pars) {
+  ev <- et(seq(0, 30, by = 0.25))
+  ev <- do.call(rbind, lapply(pars$id, function(i) transform(as.data.frame(ev), id = i)))
+  ev$DIS_DELAYED_SLEEP_WAKE_PHASE <- pars$DIS[match(ev$id, pars$id)]
+  p <- pars[, setdiff(names(pars), c("DIS"))]
+  rxSolve(zeroRe(mod), ev, params = p, returnType = "data.frame")
+}
+sim_n <- solve_cohort(pars_n)
+sim_d <- solve_cohort(pars_d)
+```
+
+```{r cohort-fig}
+mean_curve <- function(sim, group) {
+  aggregate(melatonin ~ time, sim, mean) |> transform(group = group)
+}
+mc <- bind_rows(mean_curve(sim_n, "Normal sleepers"), mean_curve(sim_d, "DSWPD patients"))
+ggplot(mc, aes(time, melatonin, colour = group)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 7, linetype = "dashed", colour = "grey50") +
+  scale_x_continuous("clock time", breaks = seq(0, 30, 6),
+                     labels = function(t) sprintf("%02d:00", round(clock(t)))) +
+  labs(y = "mean melatonin (pg/mL)", colour = NULL,
+       title = "Simulated mean melatonin rhythm (n = 200/arm; Lv 2025 Figure 5)") +
+  theme_bw()
+```
+
+The simulated per-subject parameter means reproduce the Table 3 summaries. The
+analytic log-normal means (typical value times `exp(omega^2 / 2)`) are exact and
+machine-independent; the sampled means track them.
+
+```{r cohort-table3}
+amp_mean   <- 7.95 * exp(0.85 / 2)
+kout_mean  <- 1.23 * exp(1.01 / 2)
+base_n_mean <- 3.21 * exp(0.21 / 2)
+base_d_mean <- 3.21 * exp(-1.144) * exp(0.21 / 2)
+
+t3 <- tibble::tibble(
+  Quantity = c("AMP", "Kout (1/h)", "Baseline normal (pg/mL)", "Baseline DSWPD (pg/mL)"),
+  `Analytic log-normal mean` = round(c(amp_mean, kout_mean, base_n_mean, base_d_mean), 2),
+  `Lv 2025 Table 3` = c(12.13, 2.04, 3.58, 1.14)
+)
+knitr::kable(t3)
+
+stopifnot(
+  abs(amp_mean    - 12.13) < 0.3,
+  abs(kout_mean   - 2.04)  < 0.1,
+  abs(base_n_mean - 3.58)  < 0.1,
+  abs(base_d_mean - 1.14)  < 0.1
+)
+```
+
+The simulated-mean concentration curves also give the dim-light melatonin onset
+(DLMO), the clock time at which the mean melatonin first rises through 7 pg/mL.
+
+```{r dlmo}
+dlmo_clock <- function(curve) {
+  r <- curve[curve$melatonin >= 7, ]
+  if (nrow(r) == 0) return(NA_real_)
+  clock(min(r$time))
+}
+dlmo_n <- dlmo_clock(mean_curve(sim_n, "n"))
+dlmo_d <- dlmo_clock(mean_curve(sim_d, "d"))
+tibble::tibble(
+  Group = c("Normal sleepers", "DSWPD patients"),
+  `Simulated DLMO (clock h)` = round(c(dlmo_n, dlmo_d), 1),
+  `Lv 2025 Table 3 DLMO` = c("17:42", "00:54")
+) |> knitr::kable()
+
+stopifnot(
+  # DSWPD DLMO is delayed by several hours relative to normal sleepers
+  # (paper: ~7 h). Compare on a 0-24 wrapped axis.
+  ((dlmo_d - dlmo_n) %% 24) > 4
+)
+```
+
+# Assumptions and deviations
+
+* **Time origin (07:00).** The paper prints `T0` as a clock time, not a number of
+  hours. The model axis has its origin at 07:00, giving `T0 = 16.98 h`. This
+  origin is derived (not stated) and is pinned by the three numeric checks in the
+  Source trace section. All simulations above convert model time back to clock
+  time with `clock(t) = (7 + t) mod 24`.
+* **DSWPD covariate effects back-solved.** Table 2 does not print the two
+  disease-status covariate coefficients, and the paper never prints the covariate
+  equation. They were back-solved from the Table 3 Monte Carlo summary assuming
+  the exponential categorical form `P = P_typical * exp(beta * DSWPD)` with normal
+  sleepers as the reference (Phoenix NLME default): `beta_T0 = log(04:02 / 23:59)
+  = 0.2136` (a +4.05 h delay, matching the text's "approximately 4.06 h") and
+  `beta_Baseline = log(1.14 / 3.58) = -1.144` (the log-normal inflation cancels in
+  the ratio, so this equals `log(1.02 / 3.21)` at the typical-value scale). The
+  resulting typical peaks (28.7 and 9.2 pg/mL) match the Figure 3 PRED peaks. An
+  author query for the exact Phoenix estimates and the covariate equation has been
+  logged; if the authors reply with different values this file will be updated.
+* **Diagonal Omega.** The paper retained a covariance structure among the IIVs of
+  AMP, Baseline and WID (it reduced -2LL by 17), but Table 2 prints only the five
+  diagonal variances; the three off-diagonal covariances are not reported and
+  cannot be uniquely recovered. They are set to zero (diagonal Omega). This affects
+  the joint spread of the simulated cohort but not the marginal parameter means or
+  the typical-value profile used for the structural checks.
+* **Residual error.** Table 2 labels the residual term `Stev0` under a
+  "Residual variability (sigma)" heading and the Methods describe a proportional
+  model; `Stev0 = 0.21` is encoded as the proportional residual SD.
+* **No covariates beyond disease status.** Age, weight and ethnicity were not
+  retained (the paper reports no significant effects and lacks individual
+  covariate data for the DSWPD arm). Sleep-quality scores (MEQ, PSQI; Table 1) are
+  descriptive only and are not model covariates.
+* **External Bayesian data.** The 3 + 3 external subjects (Burgess et al.) were
+  used only for the paper's Bayesian DLMO application and are not part of this
+  structural model.
