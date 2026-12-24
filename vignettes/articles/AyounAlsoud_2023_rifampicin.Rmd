@@ -1,0 +1,337 @@
+---
+title: "Combined CFU + time-to-positivity tuberculosis biomarker model (Ayoun Alsoud 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Combined CFU + time-to-positivity tuberculosis biomarker model (Ayoun Alsoud 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Ayoun Alsoud 2023 is a combined quantitative tuberculosis biomarker model that
+describes two early-bactericidal-activity biomarkers simultaneously: colony
+forming units (CFU) from solid culture and time to positivity (TTP) from liquid
+(mycobacterial growth indicator tube, MGIT) culture, during the first week of
+rifampicin monotherapy in the PanACEA HIGHRIF1 trial (10-40 mg/kg once daily).
+A rifampicin plasma pharmacokinetic model (Svensson 2018) drives the Clewe 2016
+three-state Multistate Tuberculosis Pharmacometric (MTP) model, whose
+fast- plus slow-multiplying sub-states give CFU. The total of all three MTP
+sub-states at each sampling occasion seeds a separate liquid-culture
+time-to-event model whose hazard of a positive MGIT signal yields the TTP.
+
+The two arms are packaged as two model files sharing this vignette:
+
+```{r model-meta}
+mod_cfu <- rxode2::rxode(readModelDb("AyounAlsoud_2023_rifampicin"))
+mod_ttp <- rxode2::rxode(readModelDb("AyounAlsoud_2023_rifampicin_ttp"))
+```
+
+* CFU arm (`AyounAlsoud_2023_rifampicin`): Svensson 2018 PK + MTP, output `log_cfu`.
+* TTP arm (`AyounAlsoud_2023_rifampicin_ttp`): one-population MGIT liquid-culture
+  survival model, output `sur`.
+* Article: <https://doi.org/10.3389/fphar.2023.1067295>
+* Upstream PK (Svensson 2018): <https://doi.org/10.1002/cpt.778>
+* Upstream MTP (Clewe 2016): <https://doi.org/10.1093/jac/dkv416>
+
+# Population
+
+The analysis used daily sputum samples from 83 patients with newly diagnosed,
+drug-susceptible pulmonary tuberculosis in the PanACEA HIGHRIF1 trial
+(NCT01392911), randomised to rifampicin monotherapy at 10 (n=8), 20, 25, 30,
+35, or 40 (n=15/arm) mg/kg once daily for the first 7 days. Baseline weight had
+a median of 53.9 kg (range 40.2-84.2) and age a median of 31 years (18-59);
+3.6% were HIV-positive (Supplementary Table S2). A total of 681 CFU and 727 TTP
+observations entered the analysis.
+
+All MTP transfer and growth rates and the initial fast/slow bacterial numbers
+are fixed to the Clewe 2016 in vitro estimates; only the system carrying
+capacity `Bmax`, the three exposure-response relationships, and the three
+liquid-culture TTP parameters were estimated. Patients are assumed to be in the
+stationary phase of infection, modelled as 150 days since infection at
+treatment start.
+
+The same information is available programmatically via `mod_cfu$meta$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lbmax` system carrying capacity Bmax | 4.997e4 /mL | Table 1 (MTP model) |
+| `lkg` fast growth rate kG | 0.206 /day FIX | Table 1 |
+| `lkfslin` kFSlin | 0.00166 /day^2 FIX | Table 1 |
+| `lkfn` kFN | 8.97e-7 /day FIX | Table 1 |
+| `lksf` kSF | 0.0145 /day FIX | Table 1 |
+| `lksn` kSN | 0.186 /day FIX | Table 1 |
+| `lkns` kNS | 0.00123 /day FIX | Table 1 |
+| `lf0` F0 | 4.1 /mL FIX | Table 1 |
+| `lrbase` S0 | 9770 /mL FIX | Table 1 |
+| `etalbmax` IIV Bmax | 83.4% CV | Table 1 |
+| `addSd_log_cfu` residual (folded) | 59.4% + 19.1% CV | Table 1 |
+| `lfdk` fast-multiplying death FDk (linear) | 16.5 L/mg/day | Table 1 (exposure-response) |
+| `lsd_emax` / `lsd_ec50` slow death Emax / EC50 | 0.30 /day / 24.9 mg/L | Table 1 |
+| `lnd_emax` / `lnd_ec50` non-mult. death Emax / EC50 | 1.93 /day / 4.83 mg/L | Table 1 |
+| `lbmaxlc` liquid-culture Bmax,lc | 1.62e6 /mL | Table 1 (TTP model) |
+| `lkglc` liquid-culture growth kG,lc | 0.22 /day | Table 1 |
+| `lhscaler` hazard scaler HS | 1.49e-6 | Table 1 |
+| CFU observation `log(F + S)` | Eq. 5 (natural log; see Errata) | Eqs. 1-5 |
+| PK (Vmax, Km, Vd, ka, MTT, NN, autoinduction, dose-F) | Svensson 2018 Table 1 | Methods 2.2, 2.5 |
+
+The plasma PK parameters are inlined and fixed from the Svensson 2018 HIGHRIF1
+model (Methods 2.2 used an individual-PK-parameter approach); see
+`Svensson_2018_rifampicin` for their own source trace.
+
+# Virtual cohort and event table
+
+Treatment starts after a 150-day pre-infection period during which the
+bacterial states reach their natural stationary distribution. The MTP time axis
+is days since infection; doses are placed at day 150 onward. The Svensson 2018
+mean transit time is very short (~0.5 h), so the event table samples densely in
+the first half-day after dosing to resolve the sharp absorption pulse.
+
+```{r cohort}
+set.seed(2023)
+
+mgkg_levels <- c(10, 20, 25, 30, 35, 40)
+wt_kg <- 53.9 # HIGHRIF1 median weight (Supplementary Table S2)
+ht_m <- 1.66 # HIGHRIF1 median height
+# Janmahasatian fat-free mass (male); the HIGHRIF1 cohort was predominantly male.
+ffm <- 9.27e3 * wt_kg / (6.68e3 + 216 * (wt_kg / ht_m^2))
+
+preincub <- 150
+treat_days <- 7
+
+make_arm <- function(mgkg, id) {
+  dose_mg <- mgkg * wt_kg
+  dose_t <- preincub + seq(0, treat_days - 1, by = 1)
+  obs_t <- sort(unique(c(
+    seq(0, preincub, by = 10),
+    # dense sampling in the first 0.5 day after each daily dose
+    as.vector(outer(dose_t, seq(0, 0.5, by = 0.025), "+")),
+    seq(preincub, preincub + treat_days, by = 0.25)
+  )))
+  dose_df <- data.frame(
+    id = id, time = dose_t, evid = 1L, cmt = "depot", amt = dose_mg,
+    dvid = NA_integer_, DOSE = dose_mg, FFM = ffm, mgkg = mgkg
+  )
+  obs_df <- data.frame(
+    id = id, time = obs_t, evid = 0L, cmt = NA_character_, amt = NA_real_,
+    dvid = 1L, DOSE = dose_mg, FFM = ffm, mgkg = mgkg
+  )
+  rbind(dose_df, obs_df)
+}
+
+events <- do.call(rbind, Map(make_arm, mgkg_levels, seq_along(mgkg_levels))) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+events$arm <- factor(paste0(events$mgkg, " mg/kg"),
+  levels = paste0(mgkg_levels, " mg/kg")
+)
+```
+
+# CFU simulation (Figure 2)
+
+Typical-value profiles (`zeroRe()`) for the six dose arms. Day 0 of treatment is
+`time = 150`.
+
+```{r sim-cfu}
+sim_cfu <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_cfu),
+  events = events,
+  keep = c("arm", "mgkg"),
+  returnType = "data.frame", cores = 1
+)
+sim_cfu$trt_day <- sim_cfu$time - preincub
+cfu_curve <- sim_cfu |>
+  dplyr::filter(trt_day >= -1, trt_day <= 7)
+```
+
+```{r fig-cfu, fig.cap = "Replicates Figure 2 of Ayoun Alsoud 2023: typical-value log CFU versus time since first dose, by rifampicin dose. CFU is the natural log of (fast + slow) sub-states (see Errata)."}
+ggplot(cfu_curve, aes(trt_day, log_cfu)) +
+  geom_line(linewidth = 0.8, colour = "firebrick") +
+  facet_wrap(~arm) +
+  labs(x = "Time after first dose (days)", y = "log CFU (ln scale, /mL)") +
+  theme_bw()
+```
+
+```{r check-cfu}
+# Day-0 (pre-treatment) baseline and Day-7 value per arm.
+day_tab <- cfu_curve |>
+  dplyr::filter(trt_day %in% c(0, 7)) |>
+  dplyr::group_by(mgkg) |>
+  dplyr::summarise(
+    cfu0 = log_cfu[which.min(abs(trt_day - 0))],
+    cfu7 = log_cfu[which.min(abs(trt_day - 7))],
+    drop = cfu0 - cfu7,
+    .groups = "drop"
+  ) |>
+  dplyr::arrange(mgkg)
+day_tab
+
+stopifnot(
+  # Structural: the baseline log CFU reproduces Figure 2's Day-0 median (~5.84),
+  # which is the natural-log reading of (F + S); the printed Eq. 5 log10 reading
+  # gives ~2.5 and is a misprint (see Errata).
+  all(abs(day_tab$cfu0 - 5.84) < 0.1),
+  # Dose-response: the 7-day kill is monotone increasing with dose and the
+  # 40 mg/kg arm drops by ~2 log (Figure 2).
+  all(diff(day_tab$drop) > 0),
+  day_tab$drop[day_tab$mgkg == 40] > 1.5,
+  day_tab$drop[day_tab$mgkg == 40] < 2.5,
+  day_tab$drop[day_tab$mgkg == 10] > 0.8
+)
+```
+
+# Coupling to time to positivity (Figures 3-4)
+
+At each treatment day the total bacterial load `F + S + N` from the CFU model is
+transferred into the liquid-culture TTP model (covariate `SPUTUM_BACT_ML`),
+which is then integrated over 0-42 days of liquid-culture time to give the
+survival curve of not-yet-positive samples. The median TTP is the liquid-culture
+time at which survival crosses 0.5.
+
+```{r ttp-couple}
+# Total MTP bacteria at each integer treatment day, per arm.
+transfer <- sim_cfu |>
+  dplyr::filter(trt_day %in% 0:7) |>
+  dplyr::mutate(total_bact = fast + slow + nonm) |>
+  dplyr::group_by(mgkg, trt_day) |>
+  dplyr::summarise(B0 = dplyr::first(total_bact), .groups = "drop")
+
+lc_grid <- seq(0, 42, by = 0.1)
+median_ttp <- function(b0) {
+  ev <- data.frame(id = 1L, time = lc_grid, evid = 0L, SPUTUM_BACT_ML = b0)
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod_ttp), events = ev,
+    returnType = "data.frame", cores = 1
+  )
+  idx <- which(s$sur <= 0.5)[1]
+  if (is.na(idx)) NA_real_ else s$time[idx]
+}
+transfer$ttp <- vapply(transfer$B0, median_ttp, numeric(1))
+transfer$cfu <- log(transfer$B0) # for reference; log(F+S+N) ~ log total
+# CFU (F+S) at the same points, for the CFU-TTP relationship (Figure 4).
+transfer <- transfer |>
+  dplyr::left_join(
+    cfu_curve |>
+      dplyr::filter(trt_day %in% 0:7) |>
+      dplyr::group_by(mgkg, trt_day) |>
+      dplyr::summarise(log_cfu = dplyr::first(log_cfu), .groups = "drop"),
+    by = c("mgkg", "trt_day")
+  )
+transfer$arm <- factor(paste0(transfer$mgkg, " mg/kg"),
+  levels = paste0(mgkg_levels, " mg/kg")
+)
+```
+
+```{r fig-ttp, fig.cap = "Replicates Figure 3 of Ayoun Alsoud 2023: median time to positivity versus time since first dose, by dose. TTP rises as treatment reduces the bacterial load."}
+ggplot(transfer, aes(trt_day, ttp, colour = arm)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 1.3) +
+  labs(x = "Time after first dose (days)", y = "Median time to positivity (days)",
+    colour = NULL) +
+  theme_bw()
+```
+
+```{r fig-cfutpp, fig.cap = "Replicates Figure 4 of Ayoun Alsoud 2023: the model-predicted relationship between log CFU and time to positivity over the treatment week. As CFU falls, TTP rises."}
+ggplot(transfer, aes(log_cfu, ttp)) +
+  geom_path(aes(colour = arm), linewidth = 0.8) +
+  geom_point(aes(colour = arm), size = 1.3) +
+  labs(x = "log CFU (ln scale, /mL)", y = "Median time to positivity (days)",
+    colour = NULL) +
+  theme_bw()
+```
+
+```{r check-ttp}
+ttp_tab <- transfer |>
+  dplyr::select(mgkg, trt_day, ttp) |>
+  tidyr::pivot_wider(names_from = trt_day, values_from = ttp)
+ttp_tab
+
+stopifnot(
+  # Baseline TTP is a few days (observed Day-0 median 4.08 d; the model
+  # under-predicts by ~1 d, see Errata) and well within the 42-day censor.
+  all(transfer$ttp[transfer$trt_day == 0] > 2),
+  all(transfer$ttp[transfer$trt_day == 0] < 6),
+  # TTP rises over the treatment week (bacterial load falls), monotonically for
+  # the highest dose.
+  {
+    hi <- transfer |> dplyr::filter(mgkg == 40) |> dplyr::arrange(trt_day)
+    all(diff(hi$ttp) >= 0) && hi$ttp[hi$trt_day == 7] > hi$ttp[hi$trt_day == 0]
+  },
+  # The CFU-TTP relationship is inverse: higher CFU goes with shorter TTP.
+  cor(transfer$log_cfu, transfer$ttp) < -0.8
+)
+```
+
+# Rifampicin exposure check
+
+A quick look at the plasma concentration confirms the inlined Svensson 2018 PK
+is delivering drug (the autoinduction and Michaelis-Menten clearance make the
+profile dose- and time-dependent).
+
+```{r fig-pk, fig.cap = "Typical-value plasma rifampicin concentration over the treatment week, by dose."}
+cc_curve <- sim_cfu |>
+  dplyr::filter(trt_day >= 0, trt_day <= 7)
+ggplot(cc_curve, aes(trt_day, Cc, colour = arm)) +
+  geom_line(linewidth = 0.6) +
+  labs(x = "Time after first dose (days)", y = "Rifampicin Cc (mg/L)", colour = NULL) +
+  theme_bw()
+
+stopifnot(
+  # Dose-dependent exposure: the 40 mg/kg peak exceeds the 10 mg/kg peak.
+  max(cc_curve$Cc[cc_curve$mgkg == 40]) > max(cc_curve$Cc[cc_curve$mgkg == 10])
+)
+```
+
+# Assumptions and deviations
+
+* **CFU observation uses natural log, not log10.** Ayoun Alsoud 2023 Eq. 5
+  prints `log10 CFU = log10(F + S)`, but with Table 1's parameters that reading
+  gives a Day-0 value near 2.5 log10 and a 40 mg/kg 7-day drop of only ~0.85 --
+  about 3.3 log10 below the paper's own Figure 2 (Day-0 median ~5.84) and far
+  short of its ~2-log kill. The natural-log reading `ln(F + S)` reproduces the
+  Figure 2 median (5.84), the 95% prediction interval, and the Day-7 medians
+  across all six dose arms, and is consistent with the Fortran `LOG()` of the
+  authors' NONMEM lineage. The maintainers therefore implement the natural-log
+  reading and treat the printed Eq. 5 base as a typographic error. (An author
+  query on the log base is warranted.)
+* **TTP is under-predicted by roughly 1-1.5 days.** With the transferred total
+  bacterial load the model's baseline median TTP is ~3.2 days against an
+  observed Day-0 median of 4.08 days (Supplementary Table S1), and the treated
+  curves sit a similar amount below Figure 3. The structure and the rise of TTP
+  during treatment are reproduced; the absolute offset is noted for the author
+  query. Simulating the full combined model in one solve is not possible because
+  the CFU (treatment-time) and TTP (liquid-culture-time) arms run on two
+  independent time axes; the vignette couples them by transferring the total
+  load at each sampling day, which is how the published model links them.
+* **Plasma PK is fixed at the Svensson 2018 typical values with no PK IIV.**
+  The exposure-response analysis used an individual-PK-parameter approach
+  (individual rifampicin estimates fixed as the exposure input). The library
+  CFU model inlines the Svensson 2018 typical PK so it is self-contained; users
+  wanting subject-specific exposure can override the PK parameters or supply
+  their own concentration input. Only `Bmax` carries between-subject variability
+  (Table 1); exposure-response IIV was evaluated but not supported.
+* **Residual error folding.** Ayoun Alsoud 2023 reports two additive-on-log-scale
+  CFU error components (main 59.4% and between-replicate 19.1% CV), implemented
+  in NONMEM with an L2 data item. nlmixr2lib has no idiomatic L2 encoding, so
+  the two are folded into a single additive SD on the natural-log CFU scale,
+  `sqrt(0.594^2 + 0.191^2) = 0.624` (the same treatment as
+  `Svensson_2016_rifampicin`). The TTP arm is a forward-simulation time-to-event
+  model with no reported residual; a small placeholder SD is attached to the
+  `sur` output so the nlmixr2 likelihood machinery accepts it.
+* **Short mean transit time requires dense post-dose sampling.** The Svensson
+  2018 MTT is ~0.5 h, so simulations must include observation points within the
+  first hour after each dose (as this vignette does) or the solver steps over
+  the absorption pulse and no drug is absorbed.
+* **Covariate demographics.** The virtual cohort uses the HIGHRIF1 median weight
+  (53.9 kg) and height (1.66 m) to derive one typical fat-free mass; individual
+  demographics were not transcribed. Fat-free mass drives the Svensson 2018
+  allometric scaling of Vmax and central volume.

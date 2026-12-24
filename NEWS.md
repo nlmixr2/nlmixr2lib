@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yu 2016 antimicrobial-peptide net-growth pharmacodynamics ([doi:10.1128/AAC.02434-15](https://doi.org/10.1128/AAC.02434-15)) -- 41 in-vitro time-kill fits (6 single AMPs and all two- and three-AMP combinations) against *Escherichia coli* MG1655 (registers the parameters `zmic`, `psimax`, `psimin`).
+- Add Ayoun Alsoud 2023 rifampicin combined CFU + time-to-positivity tuberculosis biomarker model ([doi:10.3389/fphar.2023.1067295](https://doi.org/10.3389/fphar.2023.1067295)) -- adults with drug-susceptible pulmonary tuberculosis in the PanACEA HIGHRIF1 trial (registers the covariate `SPUTUM_BACT_ML`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
