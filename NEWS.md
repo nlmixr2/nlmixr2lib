@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ghosh 2026 acetaminophen hepatotoxicity QSP ([doi:10.3389/fphar.2026.1789797](https://doi.org/10.3389/fphar.2026.1789797)) -- single-hepatocyte APAP metabolism and cellular-injury model (in silico).
+- Add Strathe 2026 semaglutide ([doi:10.1111/dom.70678](https://doi.org/10.1111/dom.70678)) -- adolescents (STEP TEENS) and adults (STEP 1) with overweight or obesity.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
