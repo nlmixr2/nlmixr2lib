@@ -7016,8 +7016,8 @@ navbar:
         href: articles/Wyska_2016_lisofylline_pbpk.html
       - text: "Lithium (Jin 2022)"
         href: articles/Jin_2022_lithium.html
-      - text: "Lithium (Methaneethorn 2019)"
-        href: articles/Methaneethorn_2019_lithium.html
+      - text: "Lithium (Kavanagh 2026)"
+        href: articles/Kavanagh_2026_lithium.html
       - text: "Lithium (Yuan 2021)"
         href: articles/Yuan_2021_lithium.html
       - text: "LngIus52mg (Jensen 2023)"
@@ -15688,6 +15688,7 @@ articles:
   - articles/Kaufman_1999_phenylalanine
   - articles/Kaur_2026_benzathine_benzylpenicillin_g
   - articles/Kaushal_2024_mRNA0184
+  - articles/Kavanagh_2026_lithium
   - articles/Kawaguchi_2018_cefiderocol
   - articles/Kawaguchi_2021_cefiderocol
   - articles/Kawamura_2018_eribulin
