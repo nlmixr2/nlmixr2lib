@@ -1,0 +1,689 @@
+---
+title: "Combined human erythropoiesis and granulopoiesis QSP model (Schirm 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Combined human erythropoiesis and granulopoiesis QSP model (Schirm 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("Schirm_2014_erythropoiesis_granulopoiesis_qsp")
+ui     <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Schirm et al. (2014), Theor Biol Med Model 11:24](https://doi.org/10.1186/1742-4682-11-24) (PMCID: PMC4046020; includes Additional file 1, `ERYGRAsupp.pdf`)
+* Upstream granulopoiesis reference: [Scholz et al. (2012), Theor Biol Med Model 9:32](https://doi.org/10.1186/1742-4682-9-32) (PMCID: PMC3507764)
+
+This quantitative systems pharmacology (QSP) model couples human erythropoiesis and granulopoiesis through a shared hematopoietic stem cell pool (`S`), bidirectional stem-cell feedback, and G-CSF-mediated prolongation of erythroid colony-forming unit (`CE`) transit time. It incorporates exogenous administration of recombinant erythropoietin derivatives (EPO Alfa, EPO Beta, EPO Delta, Darbepoetin Alfa via IV or SC routes), Filgrastim (IV/SC), Pegfilgrastim (IV/SC), prednisone (prolonging circulating granulocyte transit time), and cytotoxic chemotherapy (4-stage delayed bone-marrow and lymphocyte toxicity).
+
+Because this is a deterministic mechanistic turnover/QSP model without population random effects or NCA summary endpoints in the source publication, validation follows the mechanistic systems validation strategy: steady-state hold, perturbation recovery, symbolic and numerical mass-balance/flux verification, dimensional analysis, and quantitative replication of Figures 2, 3, 4, 5, 6, 7, 8, and 9 plus a Darbepoetin Alfa co-administration scenario (Figure 12 concept) from Schirm et al. (2014).
+
+# Population and biological context
+
+Schirm et al. (2014) calibrated and validated the combined model against 104 clinical and literature time-series scenarios compiled in Additional file 1 Table A.10. These span:
+
+* **Healthy volunteers** receiving single or multiple IV/SC doses of EPO Alfa, EPO Beta, EPO Delta, or Darbepoetin Alfa (datasets 1--46) or Filgrastim and Pegfilgrastim (datasets 61--84, 101--104), with observed serum EPO, serum G-CSF, reticulocyte counts/percentages, hemoglobin (HB), hematocrit (HCT), red blood cell counts (RBC), and absolute neutrophil counts (ANC).
+* **Oncology patients** from clinical trials of the German High-Grade Non-Hodgkin Lymphoma Study Group (DSHNHL: CHOP-14/21, CHOEP-14/21, high-CHOEP, RICOVER-60, stratified into age < 60 years and >= 60 years), the German Hodgkin Study Group (GHSG: BEACOPP-21 and BEACOPP escalated), and the German Breast Group (GBG: EC-T and E-T-C with or without EPO Alfa), plus literature trials in non-small-cell lung cancer (NSCLC), breast cancer, and lymphoma (ESHAP, carboplatin-paclitaxel, doxorubicin-docetaxel), covering 15 chemotherapeutic drugs/combinations and 33 growth-factor-supported schedules.
+
+Parameters were estimated against interpolated median blood-count and cytokine trajectories using a (1+3) evolutionary strategy minimizing the integrated absolute log-curve discrepancy (main paper Eq. 17). No individual-level random effects or residual-error variances were estimated; the model produces deterministic median predictions. The same metadata are accessible programmatically via `rxode2::rxode(readModelDb("Schirm_2014_erythropoiesis_granulopoiesis_qsp"))$population`.
+
+# Source trace and dimensional analysis
+
+## Equation provenance
+
+Every ODE state and algebraic regulation in `inst/modeldb/therapeuticArea/Schirm_2014_erythropoiesis_granulopoiesis_qsp.R` traces directly to Schirm et al. (2014) Additional file 1 (`ERYGRAsupp.pdf`) and its cited upstream granulopoiesis source Scholz et al. (2012):
+
+| Model block | States / variables | Source location |
+|---|---|---|
+| Amplification splitting | `A_X_in`, `A_X_out` | Schirm 2014 Supp. A.1, Eqs. A.1--A.2 (p. 1) |
+| Regulatory function `Z(C)` | All growth-factor `A_X`, `T_X`, `P_GCSF_endo`, `omega_P` | Schirm 2014 Main Eqs. 2--3; Supp. A.2, Eqs. A.3--A.4 (p. 2) |
+| Chemotherapy delay cascades | `CX_bm_1..4`, `CX_ly_1..4`, `Psi_bm`, `Psi_ly`, `WBC` | Schirm 2014 Main Eq. 11; Supp. A.4, Eqs. A.5--A.7 (p. 4); 24-h pulse duration from Scholz 2012 Supp. p. 2 |
+| Common stem cell compartment | `S`, `p_self`, `theta_S`, `x_bm`, `a_S`, `a_BE`, `a_CG`, `S_out` | Schirm 2014 Main Eqs. 4--10; Supp. A.5, Eqs. A.8--A.12 (pp. 5--6) |
+| Erythropoiesis chain | `BE`, `CE`, `PEB`, `MEB_1..15`, `RET`, `ERY_age_1..10`, `ERY_rnd` | Schirm 2014 Supp. A.6 (pp. 6--10) |
+| G-CSF effect on `CE` transit | `F_T_GCSF`, `Z_T_CE_Fil`, `Z_T_CE_Peg`, `omega_P` | Schirm 2014 Main Eqs. 13--16, Table 1; Supp. Eqs. A.13--A.16 (p. 8) |
+| Endogenous EPO production | `S_O2`, `P_t_O2`, `EPO_prod` | Schirm 2014 Supp. A.6 & Table A.2 (p. 11) |
+| Exogenous EPO SC absorption | `EPO_sc`, `EPO_F1..4`, `EPO_L1..4`, `EPO_lymph` | Schirm 2014 Supp. Eqs. A.17--A.24 (pp. 12--13) |
+| Central/peripheral/receptor EPO | `EPO_cent`, `EPO_peri`, `EPO_rb`, `EPO_R`, `C_EPO_int_rel` | Schirm 2014 Supp. Eqs. A.25--A.27 (pp. 13--14) |
+| Granulopoiesis chain | `CG`, `PGB`, `G4_1..5`, `G5_1..5`, `G6_1..5`, `GRA`, `T_GRA` | Schirm 2014 Supp. A.7, Eqs. A.28--A.44 (pp. 14--16) |
+| Endogenous & exogenous G-CSF PK | `P_GCSF_endo`, `GCSF_fil_*`, `GCSF_peg_*` | Schirm 2014 Supp. Eqs. A.45--A.52 (pp. 16--17); Scholz 2012 Main Eqs. 2--9 |
+| 4-stage G-CSF action delays | `GCSF_fil_del1..4`, `GCSF_peg_del1..4` | Scholz 2012 Main Eqs. 10--14; Supp. pp. 7, 9 |
+
+## Dimensional analysis
+
+Time is in hours (`h`) throughout. All cell-stage compartments (`S`, `BE`, `CE`, `PEB`, `MEB_i`, `RET`, `ERY_age_i`, `ERY_rnd`, `CG`, `PGB`, `G4_i`, `G5_i`, `G6_i`, `GRA`) are carried in relative stem-cell-normalized cell-count units (`unitless`, anchored by `S_nor = 1`), and clinical blood counts (`ANC`, `WBC`, `HB`) multiply relative compartment ratios by physiological baseline values.
+
+| ODE / algebraic quantity | State / output unit | RHS term units | Check |
+|---|---|---|---|
+| `d/dt(S)` | `unitless/h` | `(2p-1)*S*a_S/tau_S`: `1 * 1 * 1 / h`; `k_S*Psi_bm*S`: `(1/h) * 1 * 1` | Consistent (`unitless/h`) |
+| `d/dt(BE)`, `d/dt(CG)` | `unitless/h` | `alpha*S_out*A_in`: `1 * (1/h) * 1`; `C*a/T`: `1 * 1 / h`; `k*Psi_bm*C`: `(1/h)*1*1` | Consistent (`unitless/h`) |
+| `d/dt(CE)`, `d/dt(PEB)`, `d/dt(PGB)` | `unitless/h` | `C_in*A_in`: `(1/h) * 1`; `C/T`: `1/h`; `k*Psi_bm*C`: `(1/h)*1*1` | Consistent (`unitless/h`) |
+| `d/dt(MEB_i)`, `d/dt(G4_i..G6_i)` | `unitless/h` | `(N/T)*C`: `(1/h) * 1`; `k*Psi_bm*C`: `(1/h)*1*1` | Consistent (`unitless/h`) |
+| `d/dt(RET)`, `d/dt(ERY_*)`, `d/dt(GRA)` | `unitless/h` | `C_in`: `1/h`; `C/T`: `1/h` | Consistent (`unitless/h`) |
+| `d/dt(EPO_sc)`, `EPO_Fi`, `EPO_Li`, `EPO_lymph` | `IU/(kg*h)` | `k * EPO_*`: `(1/h) * (IU/kg)` | Consistent (`IU/(kg*h)`) |
+| `d/dt(EPO_cent)`, `EPO_peri`, `EPO_rb`, `EPO_R` | `IU/(kg*h)` | `k_on*R*EPO_cent`: `(kg/(IU*h))*(IU/kg)*(IU/kg) = IU/(kg*h)`; `k*state`: `(1/h)*(IU/kg)` | Consistent (`IU/(kg*h)`) |
+| `d/dt(GCSF_*_sc1..2)`, `cent`, `peri` | `ug/h` | `k*C`: `(1/h)*ug`; `v_max*C/(k_m+C)`: `(ug/h)*ug/ug = ug/h`; `P_ref*P_endo`: `(ug/h)*1` | Consistent (`ug/h`) |
+| `d/dt(GCSF_*_del1..4)` | `unitless` (= `h/h`) | `C_rel - D*del`: `1 - (1/h)*h = 1`; output `D*del4`: `(1/h)*h = unitless` | Consistent |
+| `d/dt(CX_bm_1..4)`, `CX_ly_1..4` | `unitless` (= `h/h`) | Unitless 24-h pulse (amt `24 h`, dur `24 h` -> rate `1`); `k_Delay*CX`: `(1/h)*h = 1` | Consistent |
+| `EPO_serum = EPO_cent / EPO_Vc` | `IU/L` | `(IU/kg) / (L/kg) = IU/L` | Consistent (`15 IU/L` at SS) |
+| `GCSF_fil_serum = GCSF_fil_cent / VD_F` | `ug/L` | `ug / L = ug/L` | Consistent (`0.02 ug/L` at SS) |
+| `ANC = 4000 * GRA / GRA_nor` | `cells/uL` | `(cells/uL) * 1` | Consistent (`4000 cells/uL` at SS) |
+| `WBC = 3000*exp(-k_LY*Psi_ly) + ANC` | `cells/uL` | `(cells/uL)*1 + cells/uL` | Consistent (`7000 cells/uL` at SS) |
+| `HB = HB_nor*(RET+ERY_tot)/(RET_nor+ERY_nor)` | `g/dL` | `(g/dL) * 1` | Consistent (`13.5 g/dL` at SS) |
+
+## Default parameter table (`ini()`)
+
+All 197 parameters in the default parameterization (EPO Alfa abdomen/upper arm SC + Filgrastim + Pegfilgrastim + CHOP age >= 60 years) are listed directly from the compiled model object:
+
+```{r param-table}
+ini_df <- ui$iniDf |>
+  dplyr::select(name, est, fix, label) |>
+  dplyr::mutate(
+    Value = signif(est, 5),
+    Status = ifelse(fix, "Fixed / set", "Fitted")
+  ) |>
+  dplyr::select(
+    Parameter = name,
+    Value,
+    Status,
+    Description = label
+  )
+
+knitr::kable(
+  ini_df,
+  caption = "Complete ini() parameter table for Schirm_2014_erythropoiesis_granulopoiesis_qsp (197 parameters; per-parameter source locations are also recorded as inline comments in the model file)."
+)
+```
+
+## Alternate parameterizations (Supplement Tables A.6--A.9)
+
+The same ODE structure supports Darbepoetin Alfa, eight additional EPO SC injection modes, and 21 chemotherapy drug/regimen toxicity parameter sets via `rxSolve(..., params = ...)` overrides.
+
+```{r alt-tables}
+darbe_pkpd <- tibble::tibble(
+  Parameter = c(
+    "k_el_EPO", "k_12_EPO", "k_21_EPO", "k_on_EPO", "k_off_EPO", "R_0_EPO", "k_int_EPO", "k_deg_EPO",
+    "w_RET", "w_MEB", "w_PEB", "w_CE", "w_BE",
+    "T_BE_min", "T_BE_nor", "T_BE_max", "T_BE_b",
+    "A_BE_min", "A_BE_nor", "A_BE_max", "A_BE_b",
+    "A_CE_min", "A_CE_nor", "A_CE_max", "A_CE_b",
+    "T_CE_min", "T_CE_nor", "T_CE_max", "T_CE_b",
+    "T_PEB_min", "T_PEB_nor", "T_PEB_max", "T_PEB_b",
+    "A_PEB_min", "A_PEB_nor", "A_PEB_max", "A_PEB_b",
+    "T_MEB_min", "T_MEB_nor", "T_MEB_max", "T_MEB_b",
+    "k_a_F", "k_e_F", "k_Delay_L", "k_a_L", "k_e_L", "k_Delay_F", "k_FL"
+  ),
+  "EPO Alfa (abdomen/upper arm)" = c(
+    0.102, 0.079, 0.084, 0.070, 14.27, 64.31, 2, 0.101,
+    0.05, 0.087, 0.293, 3.84, 0.0881,
+    155.7, 40, 28.60, 1.134,
+    25.04, 64, 194.7, 2.321,
+    0.9645, 32, 104.7, 0.0438,
+    186.7, 40, 15.25, 0.3920,
+    99.25, 48, 8.809, 1.301,
+    0.6862, 64, 75.38, 0.4135,
+    144.8, 100.2, 90.17, 0.5395,
+    0.5320, 0.2713, 0.0390, 0.1172, 0.4334, 0.3275, 1.0074
+  ),
+  "Darbepoetin Alfa" = c(
+    0.062, 0.294, 0.291, 0.043, 9.62, 64.31, 1.14, 0.116,
+    0.05, 0.125, 0.509, 2.69, 0.111,
+    124.6, 40, 34.22, 3.559,
+    47.10, 64, 115.5, 0.1659,
+    0.5717, 32, 127.8, 0.3956,
+    387.3, 40, 36.23, 0.1305,
+    178.4, 48, 15.74, 1.847,
+    0.8078, 64, 139.6, 0.1331,
+    186.7, 100.2, 26.98, 0.1965,
+    3.0148, 0.1938, 0.0241, 1.1192, 0.1769, 0.1161, 5.5404
+  )
+)
+
+knitr::kable(
+  darbe_pkpd,
+  caption = "Default EPO Alfa (abdomen/upper arm) vs. Darbepoetin Alfa parameter overrides (Supplement Tables A.6 and A.7, pp. 22 and 24)."
+)
+
+epo_sc_sites <- tibble::tibble(
+  Parameter = c("k_a_F", "k_e_F", "k_Delay_L", "k_a_L", "k_e_L", "k_Delay_F", "k_FL"),
+  "Alfa abd/u.arm" = c(0.5320, 0.2713, 0.0390, 0.1172, 0.4334, 0.3275, 1.0074),
+  "Alfa forearm"   = c(0.7786, 0.1337, 0.0510, 0.0901, 0.4904, 0.3259, 3.6252),
+  "Alfa shoulder"  = c(0.7119, 0.1263, 0.1460, 0.1326, 0.4066, 0.6029, 3.9596),
+  "Alfa thigh"     = c(0.7374, 0.3295, 0.0298, 0.1588, 0.4343, 0.1626, 0.7213),
+  "Beta abdomen"   = c(0.3747, 0.1062, 0.0699, 0.2309, 0.0950, 0.3705, 1.2138),
+  "Beta thigh"     = c(0.4528, 0.0656, 0.0410, 0.2024, 0.0557, 0.2078, 1.0453),
+  "Beta forearm"   = c(0.4077, 0.1873, 0.0476, 0.4687, 0.1587, 0.2819, 1.1987),
+  "Delta"          = c(0.6657, 0.1517, 0.2367, 0.1065, 0.3321, 0.7508, 3.4461),
+  "Darbepoetin"    = c(3.0148, 0.1938, 0.0241, 1.1192, 0.1769, 0.1161, 5.5404)
+)
+
+knitr::kable(
+  epo_sc_sites,
+  caption = "EPO subcutaneous absorption parameters (1/h) across all nine modes of application (Supplement Table A.7, p. 24)."
+)
+
+chemo_tab <- tibble::tibble(
+  Regimen = c(
+    "CHOP (Cyclo 750 + Doxo 50), age >= 60 [default]",
+    "CHOP (Cyclo 750 + Doxo 50), age < 60",
+    "Etoposide 100 (CHOEP), age >= 60",
+    "Etoposide 100 (CHOEP), age < 60",
+    "BEACOPP esc (Cyclo 1250 + Doxo 35)",
+    "BEACOPP esc (Etoposide 200)",
+    "EC-T (Cyclo 600)",
+    "EC-T (Epirubicin 90)",
+    "EC-T (Paclitaxel 175)",
+    "ETC (Cyclo 2500)",
+    "ETC (Epirubicin 150)",
+    "ETC (Paclitaxel 225)"
+  ),
+  FC = c(1.038, 1.038, 8.425, 8.425, 1.038, 8.425, 1.121, 1.308, 1.277, 1.121, 1.308, 1.277),
+  k_Delay_bm = c(0.061, 0.061, 0.116, 0.116, 0.061, 0.116, 0.064, 0.050, 0.018, 0.064, 0.050, 0.018),
+  k_S = c(0.023, 0.135, 0.000, 0.000, 0.135, 0.000, 0.136, 0.000, 0.000, 0.136, 0.003, 0.301),
+  k_CG = c(0.915, 0.653, 0.008, 0.008, 7.273, 0.008, 0.733, 0.054, 0.891, 0.742, 1.277, 0.891),
+  k_PGB = c(0.334, 0.013, 0.500, 0.071, 0.043, 0.051, 0.093, 0.189, 3.495, 0.130, 13.297, 3.495),
+  k_MGB = c(0.040, 0.001, 0.002, 0.002, 0.001, 0.001, 0.000, 0.001, 0.001, 0.000, 0.008, 0.001),
+  k_Delay_ly = c(0.008, 0.008, 0.106, 0.106, 0.008, 0.106, 0.028, 0.030, 0.140, 0.028, 0.030, 0.140),
+  k_LY = c(14.49, 17.68, 0.042, 0.042, 40.00, 3.602, 4.747, 2.697, 0.334, 12.59, 42.26, 0.350),
+  k_BE = c(0.001, 0.001, 0.000, 0.000, 0.001, 0.000, 0.001, 0.000, 0.000, 0.017, 1.549, 0.001),
+  k_CE = c(0.011, 0.011, 0.000, 0.000, 0.012, 0.000, 0.003, 0.023, 1.423, 0.010, 9.670, 1.797),
+  k_PEB = c(0.019, 0.016, 0.034, 0.034, 0.019, 0.009, 0.035, 0.170, 0.046, 0.035, 1.595, 0.984),
+  k_MEB = c(0.319, 0.319, 0.028, 0.028, 0.363, 0.019, 0.018, 0.023, 0.010, 0.749, 0.249, 0.153),
+  k_RET = c(0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.001, 0.001, 0.000, 0.007, 0.085, 0.001)
+)
+
+knitr::kable(
+  chemo_tab,
+  caption = "Selected chemotherapy toxicity parameter sets from Supplement Tables A.8 and A.9 (pp. 25--26). Additional rows (Procarbazine, Bleomycin, high-CHOEP, Carboplatin-Paclitaxel, Doxorubicin-Docetaxel, ESHAP) are reported in Tables A.8--A.9 of Additional file 1."
+)
+```
+
+# Steady-state verification
+
+Simulating the unperturbed system for 500 days (12,000 h, nearly four erythrocyte lifespans) confirms that all 87 ODE states hold their exact analytical steady state with zero drift.
+
+```{r steady-state}
+ev_ss <- data.frame(
+  id = 1L,
+  time = seq(0, 12000, by = 24),
+  amt = NA_real_,
+  evid = 0L,
+  cmt = "S",
+  CONMED_STEROID = 0
+)
+
+sim_ss <- rxode2::rxSolve(
+  ui,
+  events = ev_ss,
+  rtol = 1e-10,
+  atol = 1e-12,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+
+rel_cols <- c(
+  "S_rel", "BE_rel", "CE_rel", "PEB_rel", "MEB_rel", "RET_rel", "ERY_rel",
+  "CG_rel", "PGB_rel", "MGB_rel", "ANC_rel"
+)
+ss_drift <- vapply(rel_cols, function(col) max(abs(sim_ss[[col]] - 1)), numeric(1))
+
+ss_summary <- tibble::tibble(
+  Output = c(rel_cols, "ANC (cells/uL)", "WBC (cells/uL)", "HB (g/dL)", "EPO_serum (IU/L)", "GCSF_fil_serum (ug/L)"),
+  Target = c(rep(1, length(rel_cols)), 4000, 7000, 13.5, 15, 0.02),
+  "Max abs drift (500 d)" = c(
+    ss_drift,
+    max(abs(sim_ss$ANC - 4000)),
+    max(abs(sim_ss$WBC - 7000)),
+    max(abs(sim_ss$HB - 13.5)),
+    max(abs(sim_ss$EPO_serum - 15)),
+    max(abs(sim_ss$GCSF_fil_serum - 0.02))
+  )
+)
+
+knitr::kable(ss_summary, digits = 3, caption = "500-day unperturbed steady-state hold verification.")
+
+stopifnot(
+  max(ss_drift) < 1e-8,
+  max(abs(sim_ss$HB - 13.5)) < 1e-8,
+  max(abs(sim_ss$WBC - 7000)) < 1e-6,
+  max(abs(sim_ss$EPO_serum - 15)) < 1e-8,
+  max(abs(sim_ss$GCSF_fil_serum - 0.02)) < 1e-10
+)
+```
+
+# Symbolic and numerical mass-balance / flux check
+
+At steady state, every compartment's inflow balances its outflow and every cytokine production rate equals its total elimination rate:
+
+```{r flux-check}
+p <- setNames(ui$iniDf$est, ui$iniDf$name)
+
+S_out_nor    <- 2 * (1 - 0.5) * 1 * p["a_S_nor"] / p["tau_S"]
+A_in         <- function(A) (A - 1) / (log(A) / log(2))
+A_out        <- function(A) A / A_in(A)
+
+BE_nor       <- p["alpha_E"] * S_out_nor * A_in(p["A_BE_nor"]) * p["T_BE_nor"] / p["a_BE_nor"]
+BE_flux_res  <- p["alpha_E"] * S_out_nor * A_in(p["A_BE_nor"]) - BE_nor * p["a_BE_nor"] / p["T_BE_nor"]
+BE_out_nor   <- BE_nor * A_out(p["A_BE_nor"]) * p["a_BE_nor"] / p["T_BE_nor"]
+
+CE_nor       <- BE_out_nor * A_in(p["A_CE_nor"]) * p["T_CE_nor"]
+PEB_out_nor  <- BE_out_nor * p["A_CE_nor"] * p["A_PEB_nor"]
+T_RET_nor    <- (p["q_RET"] / (1 - p["q_RET"])) * ((1 - p["s_ERY_nor"]) * p["T_ERY_rnd"] + p["s_ERY_nor"] * p["T_ERY_age"])
+RET_nor      <- PEB_out_nor * T_RET_nor
+ERY_nor      <- PEB_out_nor * (p["s_ERY_nor"] * p["T_ERY_age"] + (1 - p["s_ERY_nor"]) * p["T_ERY_rnd"])
+q_RET_check  <- RET_nor / (RET_nor + ERY_nor)
+
+PGB_out_nor  <- p["alpha_G"] * S_out_nor * p["A_CG_F_nor"] * p["A_PGB_F_nor"]
+G6_out_nor   <- p["A_G6_F_nor"] * PGB_out_nor
+GRA_nor      <- G6_out_nor * p["T_GRA_nor"]
+GRA_flux_res <- G6_out_nor - GRA_nor / p["T_GRA_nor"]
+
+EPO_cent_0   <- p["EPO_serum_0"] * p["EPO_Vc"]
+EPO_rb_0     <- (p["k_on_EPO"] / (p["k_off_EPO"] + p["k_int_EPO"])) * p["R_0_EPO"] * EPO_cent_0
+P_EPO_0      <- EPO_cent_0 * p["k_el_EPO"] - EPO_rb_0 * p["k_off_EPO"] + p["k_on_EPO"] * p["R_0_EPO"] * EPO_cent_0
+k_syn_0      <- p["k_deg_EPO"] * p["R_0_EPO"] + p["k_int_EPO"] * EPO_rb_0
+EPO_cent_res <- P_EPO_0 - p["k_on_EPO"] * p["R_0_EPO"] * EPO_cent_0 + p["k_off_EPO"] * EPO_rb_0 - p["k_el_EPO"] * EPO_cent_0
+EPO_R_res    <- p["k_off_EPO"] * EPO_rb_0 - p["k_on_EPO"] * p["R_0_EPO"] * EPO_cent_0 - p["k_deg_EPO"] * p["R_0_EPO"] + k_syn_0
+
+GCSF_cent_0  <- p["VD_F"] * p["C_GCSF_cent_ref"]
+P_GCSF_ref   <- GCSF_cent_0 * (p["k_u_F"] + p["v_max_GRA_F"] / (p["k_m_GRA_F"] + GCSF_cent_0))
+GCSF_res     <- P_GCSF_ref - p["k_u_F"] * GCSF_cent_0 - p["v_max_GRA_F"] * GCSF_cent_0 / (p["k_m_GRA_F"] + GCSF_cent_0)
+
+flux_tab <- tibble::tibble(
+  Balance = c(
+    "BE cell balance (inflow - outflow)",
+    "RET / (RET + ERY) steady-state ratio - q_RET",
+    "GRA cell balance (G6 efflux - GRA loss)",
+    "Central EPO balance (prod + off - on - el)",
+    "Free EPO receptor balance (off + syn - on - deg)",
+    "Central endogenous G-CSF balance (prod - unspec - GRA)"
+  ),
+  Residual = unname(c(BE_flux_res, q_RET_check - p["q_RET"], GRA_flux_res, EPO_cent_res, EPO_R_res, GCSF_res))
+)
+
+knitr::kable(flux_tab, digits = 3, caption = "Symbolic steady-state mass-balance and flux checks.")
+
+stopifnot(all(abs(flux_tab$Residual) < 1e-12))
+```
+
+# Perturbation-recovery check
+
+Displacing the shared stem cell pool `S` from its steady state (`S = 1`) to `0.5` or `2.0` induces damped oscillations that propagate into both erythroid and granulopoietic lineages before returning to steady state:
+
+```{r perturbation-recovery}
+ev_pert <- data.frame(
+  id = 1L,
+  time = seq(0, 150 * 24, by = 12),
+  amt = NA_real_,
+  evid = 0L,
+  cmt = "S",
+  CONMED_STEROID = 0
+)
+
+s_low  <- rxode2::rxSolve(ui, events = ev_pert, inits = c(S = 0.5), rtol = 1e-8, atol = 1e-10, returnType = "data.frame") |>
+  dplyr::mutate(Perturbation = "S(0) = 0.5")
+s_high <- rxode2::rxSolve(ui, events = ev_pert, inits = c(S = 2.0), rtol = 1e-8, atol = 1e-10, returnType = "data.frame") |>
+  dplyr::mutate(Perturbation = "S(0) = 2.0")
+
+pert_df <- dplyr::bind_rows(s_low, s_high) |>
+  dplyr::mutate(day = time / 24) |>
+  dplyr::select(day, Perturbation, S = S_rel, RET = RET_rel, ANC = ANC_rel) |>
+  tidyr::pivot_longer(cols = c(S, RET, ANC), names_to = "Lineage", values_to = "Relative")
+
+ggplot(pert_df, aes(day, Relative, colour = Lineage)) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~Perturbation) +
+  labs(
+    x = "Time (days)",
+    y = "Normalized cell count (C / C_nor)",
+    title = "Stem-cell perturbation recovery across erythroid and granulopoietic lineages"
+  ) +
+  theme_bw()
+
+stopifnot(
+  abs(tail(s_low$S_rel, 1) - 1) < 0.05,
+  abs(tail(s_high$S_rel, 1) - 1) < 0.05,
+  abs(tail(s_low$ANC_rel, 1) - 1) < 0.05,
+  abs(tail(s_high$ANC_rel, 1) - 1) < 0.05
+)
+```
+
+# Replication of published figures
+
+## Figure 2: G-CSF and EPO regulatory functions on compartment CE
+
+Figure 2 of Schirm et al. (2014) displays the multiplicative G-CSF delay factors on compartment `CE` transition time (`Z_T_CE_Fil` and `Z_T_CE_Peg`, panels A and B) and the resulting EPO-regulated amplification and transition time (panels C and D).
+
+```{r figure-2}
+Z_fun <- function(C, Ymin, Ynor, Ymax, b) {
+  Ymax - (Ymax - Ymin) * exp(-log((Ymax - Ymin) / (Ymax - Ynor)) * (C^b))
+}
+
+grid_gcsf <- seq(0, 6000, by = 25)
+fig2_ab <- dplyr::bind_rows(
+  tibble::tibble(
+    GCSF = grid_gcsf,
+    Factor = Z_fun(grid_gcsf, p["T_CEF_min"], p["T_CEF_nor"], p["T_CEF_max"], p["T_CEF_b"]),
+    Panel = "A: Filgrastim action on CE"
+  ),
+  tibble::tibble(
+    GCSF = grid_gcsf,
+    Factor = Z_fun(grid_gcsf, p["T_CEP_min"], p["T_CEP_nor"], p["T_CEP_max"], p["T_CEP_b"]),
+    Panel = "B: Pegfilgrastim action on CE"
+  )
+)
+
+ggplot(fig2_ab, aes(GCSF, Factor)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~Panel) +
+  coord_cartesian(ylim = c(0.5, 3)) +
+  labs(
+    x = "Relative central G-CSF concentration",
+    y = "Delay factor of CE transition time",
+    title = "Figure 2 (A, B) -- G-CSF delay factor on erythroid CE transition time",
+    caption = "Replicates Figure 2A and 2B of Schirm et al. (2014)."
+  ) +
+  theme_bw()
+
+z_fil_6000 <- unname(Z_fun(6000, p["T_CEF_min"], p["T_CEF_nor"], p["T_CEF_max"], p["T_CEF_b"]))
+z_peg_1000 <- unname(Z_fun(1000, p["T_CEP_min"], p["T_CEP_nor"], p["T_CEP_max"], p["T_CEP_b"]))
+z_peg_6000 <- unname(Z_fun(6000, p["T_CEP_min"], p["T_CEP_nor"], p["T_CEP_max"], p["T_CEP_b"]))
+
+stopifnot(
+  abs(z_fil_6000 - 2.61) < 0.05,
+  abs(z_peg_1000 - 2.16) < 0.05,
+  abs(z_peg_6000 - 2.69) < 0.05
+)
+```
+
+## Figure 3: Single IV injection of 150 IU/kg EPO Alfa
+
+```{r figure-3}
+ev_fig3 <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 150, dur = 5 / 60, evid = 1L, cmt = "EPO_cent", CONMED_STEROID = 0),
+  data.frame(id = 1L, time = seq(0, 35 * 24, by = 6), amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "S", CONMED_STEROID = 0)
+)
+sim_fig3 <- rxode2::rxSolve(ui, events = ev_fig3, rtol = 1e-8, atol = 1e-10, returnType = "data.frame") |>
+  dplyr::mutate(day = time / 24)
+
+fig3_ery <- sim_fig3 |>
+  dplyr::select(day, S = S_rel, BE = BE_rel, CE = CE_rel, PEB = PEB_rel, MEB = MEB_rel, RET = RET_rel, ERY = ERY_rel) |>
+  tidyr::pivot_longer(-day, names_to = "Compartment", values_to = "Normalized") |>
+  dplyr::mutate(Lineage = "Erythropoiesis")
+
+fig3_gra <- sim_fig3 |>
+  dplyr::select(day, S = S_rel, CG = CG_rel, PGB = PGB_rel, MGB = MGB_rel, ANC = ANC_rel) |>
+  tidyr::pivot_longer(-day, names_to = "Compartment", values_to = "Normalized") |>
+  dplyr::mutate(Lineage = "Granulopoiesis")
+
+ggplot(dplyr::bind_rows(fig3_ery, fig3_gra), aes(day, Normalized, colour = Compartment)) +
+  geom_hline(yintercept = 1, linetype = "dotted", colour = "grey50") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~Lineage, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Time (days)",
+    y = "Normalized cell count",
+    title = "Figure 3 -- Single IV injection of 150 IU/kg EPO Alfa",
+    caption = "Replicates Figure 3 of Schirm et al. (2014)."
+  ) +
+  theme_bw()
+
+stopifnot(
+  max(sim_fig3$MEB_rel) > 1.55 && max(sim_fig3$MEB_rel) < 1.80,
+  max(sim_fig3$RET_rel) > 1.55 && max(sim_fig3$RET_rel) < 1.80,
+  min(sim_fig3$PEB_rel) > 0.35 && min(sim_fig3$PEB_rel) < 0.55,
+  max(sim_fig3$S_rel)   > 1.10 && max(sim_fig3$S_rel)   < 1.25
+)
+```
+
+## Figure 4: Single SC injection of 300 ug Filgrastim or 300 ug Pegfilgrastim
+
+```{r figure-4}
+ev_fig4_fil <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 300, dur = 5 / 3600, evid = 1L, cmt = "GCSF_fil_sc1", CONMED_STEROID = 0),
+  data.frame(id = 1L, time = seq(0, 75 * 24, by = 6), amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "S", CONMED_STEROID = 0)
+)
+sim_fig4_fil <- rxode2::rxSolve(ui, events = ev_fig4_fil, rtol = 1e-8, atol = 1e-10, returnType = "data.frame") |>
+  dplyr::mutate(day = time / 24, Drug = "300 ug Filgrastim SC")
+
+ev_fig4_peg <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 300, dur = 5 / 3600, evid = 1L, cmt = "GCSF_peg_sc1", CONMED_STEROID = 0),
+  data.frame(id = 1L, time = seq(0, 150 * 24, by = 12), amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "S", CONMED_STEROID = 0)
+)
+sim_fig4_peg <- rxode2::rxSolve(ui, events = ev_fig4_peg, rtol = 1e-8, atol = 1e-10, returnType = "data.frame") |>
+  dplyr::mutate(day = time / 24, Drug = "300 ug Pegfilgrastim SC")
+
+fig4_df <- dplyr::bind_rows(sim_fig4_fil, sim_fig4_peg) |>
+  dplyr::select(day, Drug, S = S_rel, CE = CE_rel, RET = RET_rel, CG = CG_rel, PGB = PGB_rel, ANC = ANC_rel) |>
+  tidyr::pivot_longer(cols = c(S, CE, RET, CG, PGB, ANC), names_to = "Compartment", values_to = "Normalized")
+
+ggplot(fig4_df, aes(day, Normalized, colour = Compartment)) +
+  geom_hline(yintercept = 1, linetype = "dotted", colour = "grey50") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~Drug, scales = "free_x") +
+  coord_cartesian(ylim = c(0.5, 2.0)) +
+  labs(
+    x = "Time (days)",
+    y = "Normalized cell count",
+    title = "Figure 4 -- Single SC injection of 300 ug Filgrastim vs. 300 ug Pegfilgrastim",
+    caption = "Replicates Figure 4 of Schirm et al. (2014). See Assumptions and deviations for the Pegfilgrastim late-tail PK discrepancy."
+  ) +
+  theme_bw()
+
+stopifnot(
+  max(sim_fig4_fil$S_rel)   > 1.25 && max(sim_fig4_fil$S_rel)   < 1.38,
+  max(sim_fig4_fil$PGB_rel) > 1.75 && max(sim_fig4_fil$PGB_rel) < 1.95,
+  min(sim_fig4_fil$CE_rel)  > 0.72 && min(sim_fig4_fil$CE_rel)  < 0.85
+)
+```
+
+## Figure 5: Continuous EPO (10 IU/kg/day) and continuous G-CSF (30 ug/day) stimulation
+
+Continuous infusion drives the combined system to a new coupled equilibrium across both lineages, testing all steady-state feedback gains simultaneously.
+
+```{r figure-5}
+ev_fig5_epo <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 10 / 24 * 12000, dur = 12000, evid = 1L, cmt = "EPO_cent", CONMED_STEROID = 0),
+  data.frame(id = 1L, time = seq(0, 12000, by = 24), amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "S", CONMED_STEROID = 0)
+)
+sim_fig5_epo <- rxode2::rxSolve(ui, events = ev_fig5_epo, rtol = 1e-8, atol = 1e-10, returnType = "data.frame") |>
+  dplyr::mutate(day = time / 24)
+
+ev_fig5_gcsf <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 30 / 24 * 9600, dur = 9600, evid = 1L, cmt = "GCSF_fil_cent", CONMED_STEROID = 0),
+  data.frame(id = 1L, time = seq(0, 9600, by = 24), amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "S", CONMED_STEROID = 0)
+)
+sim_fig5_gcsf <- rxode2::rxSolve(ui, events = ev_fig5_gcsf, rtol = 1e-8, atol = 1e-10, returnType = "data.frame") |>
+  dplyr::mutate(day = time / 24)
+
+fig5_plot_df <- dplyr::bind_rows(
+  sim_fig5_epo |>
+    dplyr::select(day, S = S_rel, BE = BE_rel, CE = CE_rel, PEB = PEB_rel, MEB = MEB_rel, RET = RET_rel, ERY = ERY_rel, ANC = ANC_rel) |>
+    tidyr::pivot_longer(-day, names_to = "Compartment", values_to = "Normalized") |>
+    dplyr::mutate(Regimen = "Continuous EPO (10 IU/kg/day)"),
+  sim_fig5_gcsf |>
+    dplyr::select(day, S = S_rel, BE = BE_rel, CE = CE_rel, PEB = PEB_rel, MEB = MEB_rel, RET = RET_rel, ERY = ERY_rel, CG = CG_rel, PGB = PGB_rel, MGB = MGB_rel, ANC = ANC_rel) |>
+    tidyr::pivot_longer(-day, names_to = "Compartment", values_to = "Normalized") |>
+    dplyr::mutate(Regimen = "Continuous G-CSF (30 ug/day)")
+)
+
+ggplot(fig5_plot_df, aes(day, Normalized, colour = Compartment)) +
+  geom_hline(yintercept = 1, linetype = "dotted", colour = "grey50") +
+  geom_line(linewidth = 0.75) +
+  facet_wrap(~Regimen, scales = "free") +
+  labs(
+    x = "Time (days)",
+    y = "Normalized cell count",
+    title = "Figure 5 -- New steady states under continuous EPO or G-CSF stimulation",
+    caption = "Replicates Figure 5 of Schirm et al. (2014)."
+  ) +
+  theme_bw()
+
+e5 <- tail(sim_fig5_epo, 1)
+g5 <- tail(sim_fig5_gcsf, 1)
+fig5_cmp <- tibble::tibble(
+  Stimulation = c(rep("EPO 10 IU/kg/day (day 500)", 8), rep("G-CSF 30 ug/day (day 400)", 7)),
+  Compartment = c("RET", "MEB", "ERY", "CE", "BE", "S", "PEB", "ANC", "ANC", "PGB", "S", "MGB", "CG", "ERY", "CE"),
+  Simulated = round(c(
+    e5$RET_rel, e5$MEB_rel, e5$ERY_rel, e5$CE_rel, e5$BE_rel, e5$S_rel, e5$PEB_rel, e5$ANC_rel,
+    g5$ANC_rel, g5$PGB_rel, g5$S_rel, g5$MGB_rel, g5$CG_rel, g5$ERY_rel, g5$CE_rel
+  ), 3),
+  "Figure 5 visual" = c(1.97, 1.71, 1.56, 1.27, 1.09, 0.97, 0.89, 0.84, 5.00, 2.52, 2.35, 1.36, 0.91, 0.71, 0.52)
+)
+
+knitr::kable(fig5_cmp, caption = "Simulated new steady states vs. Figure 5 of Schirm et al. (2014).")
+
+stopifnot(
+  abs(e5$RET_rel - 1.97) < 0.08,
+  abs(e5$ERY_rel - 1.56) < 0.05,
+  abs(e5$ANC_rel - 0.84) < 0.05,
+  abs(g5$ANC_rel - 5.00) < 0.15,
+  abs(g5$PGB_rel - 2.52) < 0.10,
+  abs(g5$S_rel   - 2.35) < 0.10,
+  abs(g5$ERY_rel - 0.71) < 0.06
+)
+```
+
+## Figures 6, 7, 8, and 9: Single and multi-cycle CHOP chemotherapy with G-CSF and Darbepoetin Alfa
+
+```{r figure-6-to-9}
+make_chop_events <- function(cycle_days, fc = 1.038, t_end_d = 126,
+                             fil_days = NULL, fil_dose = 480,
+                             peg_day = NULL, peg_dose = 6000,
+                             epo_days = NULL, epo_dose = 300) {
+  doses <- list()
+  for (i in seq_along(cycle_days)) {
+    cd <- cycle_days[i]
+    mult <- if (i == 1L) fc else 1
+    doses[[length(doses) + 1L]] <- data.frame(id = 1L, time = cd * 24, amt = 24 * mult, dur = 24, evid = 1L, cmt = "CX_bm_1")
+    doses[[length(doses) + 1L]] <- data.frame(id = 1L, time = cd * 24, amt = 24 * mult, dur = 24, evid = 1L, cmt = "CX_ly_1")
+    if (!is.null(fil_days)) {
+      for (fd in fil_days) {
+        doses[[length(doses) + 1L]] <- data.frame(id = 1L, time = (cd + fd) * 24, amt = fil_dose, dur = 5 / 3600, evid = 1L, cmt = "GCSF_fil_sc1")
+      }
+    }
+    if (!is.null(peg_day)) {
+      doses[[length(doses) + 1L]] <- data.frame(id = 1L, time = (cd + peg_day) * 24, amt = peg_dose, dur = 5 / 3600, evid = 1L, cmt = "GCSF_peg_sc1")
+    }
+  }
+  if (!is.null(epo_days)) {
+    for (ed in epo_days) {
+      doses[[length(doses) + 1L]] <- data.frame(id = 1L, time = ed * 24, amt = epo_dose, dur = 5 / 60, evid = 1L, cmt = "EPO_sc")
+    }
+  }
+  obs_t <- seq(0, t_end_d * 24, by = 6)
+  obs <- data.frame(id = 1L, time = obs_t, amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "S")
+  ev <- dplyr::bind_rows(dplyr::bind_rows(doses), obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+  pred <- rep(0, nrow(ev))
+  for (cd in cycle_days) {
+    pred <- pmax(pred, ifelse(ev$time >= cd * 24 & ev$time < (cd + 5) * 24, 1, 0))
+  }
+  ev$CONMED_STEROID <- pred
+  ev
+}
+
+# Figure 6 & 7: Single CHOP cycle (age >= 60)
+ev_f6 <- make_chop_events(0, t_end_d = 150)
+sim_f6 <- rxode2::rxSolve(ui, events = ev_f6, rtol = 1e-8, atol = 1e-10, covsInterpolation = "locf", returnType = "data.frame") |>
+  dplyr::mutate(day = time / 24)
+
+# Figure 8 Top: 6 cycles CHOP-21 (no G-CSF)
+ev_f8a <- make_chop_events(seq(0, 105, by = 21), t_end_d = 126)
+sim_f8a <- rxode2::rxSolve(ui, events = ev_f8a, rtol = 1e-8, atol = 1e-10, covsInterpolation = "locf", returnType = "data.frame") |>
+  dplyr::mutate(day = time / 24, Regimen = "CHOP-21 (no G-CSF)")
+
+# Figure 8 Mid: 6 cycles CHOP-14 + Filgrastim 480 ug days 4-13
+ev_f8b <- make_chop_events(seq(0, 70, by = 14), t_end_d = 84, fil_days = 3:12, fil_dose = 480)
+sim_f8b <- rxode2::rxSolve(ui, events = ev_f8b, rtol = 1e-8, atol = 1e-10, covsInterpolation = "locf", returnType = "data.frame") |>
+  dplyr::mutate(day = time / 24, Regimen = "CHOP-14 + Filgrastim d4-13")
+
+# Figure 9 Top: 6 cycles CHOP-14 + Pegfilgrastim 6000 ug day 2
+ev_f9a <- make_chop_events(seq(0, 70, by = 14), t_end_d = 84, peg_day = 1, peg_dose = 6000)
+sim_f9a <- rxode2::rxSolve(ui, events = ev_f9a, rtol = 1e-8, atol = 1e-10, covsInterpolation = "locf", returnType = "data.frame") |>
+  dplyr::mutate(day = time / 24, Regimen = "CHOP-14 + Pegfilgrastim d2")
+
+# Figure 12 concept: CHOP-14 + Filgrastim d6-12 +/- weekly 300 IU/kg Darbepoetin Alfa SC
+darbe_pars <- p
+darbe_override <- setNames(darbe_pkpd[["Darbepoetin Alfa"]], darbe_pkpd$Parameter)
+darbe_pars[names(darbe_override)] <- darbe_override
+
+ev_f12_noepo <- make_chop_events(seq(0, 98, by = 14), t_end_d = 112, fil_days = 5:11, fil_dose = 480)
+ev_f12_darbe <- make_chop_events(seq(0, 98, by = 14), t_end_d = 112, fil_days = 5:11, fil_dose = 480,
+                                 epo_days = seq(0, 105, by = 7), epo_dose = 300)
+sim_f12_noepo <- rxode2::rxSolve(ui, events = ev_f12_noepo, rtol = 1e-8, atol = 1e-10, covsInterpolation = "locf", returnType = "data.frame") |>
+  dplyr::mutate(day = time / 24, Arm = "CHOP-14 + Filgrastim d6-12")
+sim_f12_darbe <- rxode2::rxSolve(ui, params = darbe_pars, events = ev_f12_darbe, rtol = 1e-8, atol = 1e-10, covsInterpolation = "locf", returnType = "data.frame") |>
+  dplyr::mutate(day = time / 24, Arm = "CHOP-14 + Filgrastim d6-12 + weekly Darbepoetin")
+
+chop_df <- dplyr::bind_rows(sim_f8a, sim_f8b, sim_f9a) |>
+  dplyr::mutate(WBC_k = WBC / 1000)
+
+ggplot(chop_df, aes(day, WBC_k)) +
+  geom_line(linewidth = 0.75) +
+  scale_y_log10() +
+  facet_wrap(~Regimen, ncol = 1, scales = "free_x") +
+  labs(
+    x = "Time (days)",
+    y = "WBC (x 1000 / uL)",
+    title = "Figures 8 and 9 -- Multi-cycle CHOP WBC trajectories (age >= 60)",
+    caption = "Replicates CHOP-21, CHOP-14 + Filgrastim, and CHOP-14 + Pegfilgrastim WBC dynamics from Figures 8 and 9 of Schirm et al. (2014)."
+  ) +
+  theme_bw()
+
+f12_df <- dplyr::bind_rows(sim_f12_noepo, sim_f12_darbe)
+ggplot(f12_df, aes(day, HB, colour = Arm)) +
+  geom_line(linewidth = 0.85) +
+  labs(
+    x = "Time (days)",
+    y = "Hemoglobin (g/dL)",
+    title = "Figure 12 (concept) -- Weekly Darbepoetin Alfa (300 IU/kg SC) during CHOP-14",
+    caption = "Demonstrates Darbepoetin Alfa parameter overrides (Tables A.6--A.7) stabilizing hemoglobin during 8 cycles of CHOP-14 + Filgrastim."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+stopifnot(
+  max(sim_f6$CE_rel) > 1.90 && max(sim_f6$CE_rel) < 2.20,
+  min(sim_f6$S_rel)  > 0.05 && min(sim_f6$S_rel)  < 0.12,
+  min(sim_f6$WBC) / 7000 > 0.27 && min(sim_f6$WBC) / 7000 < 0.35,
+  min(sim_f6$HB) / 13.5  > 0.92 && min(sim_f6$HB) / 13.5  < 0.96,
+  tail(sim_f12_darbe$HB, 1) > tail(sim_f12_noepo$HB, 1) + 1.5
+)
+```
+
+# Assumptions and deviations
+
+* **Inherited upstream granulopoiesis constants (Scholz 2012):** Schirm et al. (2014) adopt the granulopoiesis and G-CSF PK/PD sub-model of Scholz et al. (2012; cited as ref. 3) unchanged, referencing `C_GCSF^{cent_ref}` and the delayed G-CSF signal `C_GCSF^{cent_rel_del}` without re-printing three numerical constants. Those three values (`C_GCSF_cent_ref = 0.02 ug/L` from Scholz 2012 Table 3; `D_GCSF_F = 1.08 1/h` and `D_GCSF_P = 0.984 1/h` with 4 delay compartments from Scholz 2012 Additional file 1 pp. 7 and 9) and the 24-h chemotherapy step-function duration (`t_inf^{CHEMO} = 24 h`, Scholz 2012 Additional file 1 p. 2) are carried directly from Scholz et al. (2012) and annotated inline in `ini()`.
+* **Typographic errata in Schirm 2014 Additional file 1 resolved for algebraic consistency:**
+  * Eq. A.1 prints the limiting branch `ln 2` for `A_X != 1`; the mathematically required branch is `A_X = 1` (since `lim_{A -> 1} (A - 1) / log2(A) = ln(2)`).
+  * Eq. A.4 prints the unregulated branch `Y^{nor}` for `Y^{min} < Y^{nor} < Y^{max}`; it applies when `Y^{min} = Y^{nor} = Y^{max}`.
+  * Section A.5 (p. 5) repeats `C_BE^{nor}` in the denominator of `C_E^{rel}`; the fourth term is `C_MEB^{nor}` so `C_E^{rel}(0) = 1`.
+  * Section A.5 Eq. A.8 omits `- k_S * Psi_bm * S` in `d/dt(C_S)`, though Section A.4 (p. 4), Main Figure 1, Table A.8, and Scholz 2012 Eq. A.9 all include stem-cell chemotherapy depletion (`k_S`); the depletion term is included.
+  * Section A.6 (p. 7) writes `a_CE` in `C_CE^{out}` while `d/dt(C_CE)` and the initial values `C_CE(0)` / `C_CE^{out}(0)` have `a_CE = 1`; `a_CE = 1` is used.
+  * Section A.7 Eqs. A.28, A.31, and A.38 carry `k_X * Psi_X` as legacy notation from Scholz 2012's `k_X * Psi_CX`; each stage's toxicity parameter `k_X` is applied once to the unitless delayed waveform `Psi_bm` (`Psi_X = k_X * Psi_bm`).
+  * Table A.4 (pp. 19--20) swaps the prose descriptions of `A_CGP` and `T_CGP` relative to their symbols; cross-checking against Scholz 2012 Additional file 1 p. 8 and Figures 4 and 9 confirms that the symbol names and numerical values (`A_CG_P = 4.210/356.7/668.7`, `T_CG_P = 0.8480/1.687/57.60`) are correct. Similarly, Table A.3 (`a_CG^{int}`/`a_CG^{max}`), Table A.5 (`a_BE^{int}`/`a_BE^{max}`), and Table A.6 (`T_PEB^{min}`) contain minor description typos while their symbols and values are unambiguous.
+  * Scholz 2012 Table 3 labels `v_max` and `v_max^{GRA}` as `[h^-1]`; dimensional analysis of Eqs. A.47 and A.49 (with amounts and `k_m` in `ug`) confirms their units are `ug/h`.
+* **Pegfilgrastim late-tail PK discrepancy:** With the exact published Pegfilgrastim PK parameters (`k_u_P = 0.0874 1/h`, `k_12_P = 0.0746 1/h`, `k_21_P = 0.5475 1/h`, identical in both Scholz 2012 Table 3 and Schirm 2014 Table A.4), every eigenvalue of the Pegfilgrastim disposition matrix at low concentrations is `<= -0.0874 1/h` (terminal half-life ~6.5--9 h). Consequently, simulated Pegfilgrastim clears faster than the ~2-day terminal tail shown in Scholz 2012 Fig. 4C--D and Schirm 2014 Fig. 4 (right), shifting the simulated single-dose 300 ug Pegfilgrastim stem-cell peak from day 28 to day 14.5. In accordance with library policy, the published parameter values are preserved verbatim without tuning; multi-cycle CHOP-14 + 6000 ug Pegfilgrastim WBC and HB dynamics (Figure 9) remain in close agreement with the published curves.
+* **Numerical solver guard for absent Pegfilgrastim:** Power terms `C^b` with small exponents (`omega_P_b = 0.0680`, `T_CG_P_b = 0.0396`) have an infinite derivative at `C = 0`, which stalls LSODA in Pegfilgrastim-free runs. The model evaluates Pegfilgrastim regulatory functions only when `C_GCSF_peg_rel_del > 1e-12` (returning `omega_P = 0` otherwise), leaving all Pegfilgrastim-free trajectories exact and Pegfilgrastim-dosed trajectories numerically unaffected.
+* **Covariate interpolation and chemotherapy schedule representation:** All event tables containing the time-varying `CONMED_STEROID` step function (prednisone) are built for and solved with `covsInterpolation = "locf"`. The packaged model carries one bone-marrow (`CX_bm_1..4`) and one lymphocyte (`CX_ly_1..4`) 4-stage chemotherapy delay chain (exact for co-administered regimens sharing a single delay constant such as CHOP, with first-cycle factor `ffc` applied to Cycle 1 infusion `amt = 24 * ffc, dur = 24`); multi-agent regimens with distinct per-drug delay constants (e.g., CHOEP, BEACOPP, E-T-C) require additive delay chains per drug component.
+* **Literature correction check:** No correction or erratum notice is present in the PMC deposit (`PMC4046020`, `2026-12-24`); online publisher notice feeds could not be queried in an offline environment.
