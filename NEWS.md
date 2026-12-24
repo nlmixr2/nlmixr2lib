@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Babaev 2025a losartan and E-3174 ([doi:10.3389/fsysb.2025.1504077](https://doi.org/10.3389/fsysb.2025.1504077)) -- CYP2C9-genotyped adults. Distinct from the same authors' later same-year analysis carried as `Babaev_2025b_losartan`, which adds ABCB1 transport.
+- Add Sichova 2025 (9R)- and (9S)-hexahydrocannabinol ([doi:10.1093/ijnp/pyaf041](https://doi.org/10.1093/ijnp/pyaf041)) -- male Wistar rats.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
