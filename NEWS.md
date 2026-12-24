@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sommariva 2023 dabrafenib and trametinib MAPK signaling QSP ([doi:10.3389/fsysb.2023.1207898](https://doi.org/10.3389/fsysb.2023.1207898)) -- in silico human colorectal cancer cell G1-S chemical reaction network (416 ODEs, 860 reactions) simulating partial/complete KRAS GoF, PTEN LoF, and single-agent or combination B-Raf / MEK inhibition.
+- Add Babaev 2025a losartan and E-3174 ([doi:10.3389/fsysb.2025.1504077](https://doi.org/10.3389/fsysb.2025.1504077)) -- CYP2C9-genotyped adults. Distinct from the same authors' later same-year analysis carried as `Babaev_2025b_losartan`, which adds ABCB1 transport.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
