@@ -1719,14 +1719,13 @@ A continuous-time Markov model (CTMM) of a categorical status written as ODEs ca
 - **Source aliases:** none.
 - **Example models:** `Han_2015_sibutramine.R`, `Thorsted_2016_somatropin_rat.R`.
 
-### bw_pctcfb (**canonical percentage change from baseline in body weight output**)
+### bwpctcfb (**canonical percent change from baseline in body weight output**)
 - **Type:** compartment
-- **Role:** Percentage change in body weight from the pre-treatment value, `100 * (BW(t) - BW(0)) / BW(0)`, used as the observation variable of models that fit the relative weight change directly rather than the absolute weight. **Sign convention: NEGATIVE for weight loss.** Algebraic output in the founding models; an ODE state in the Zheng 2023 energy-balance models.
+- **Role:** Percent change from baseline in body weight, `100 * (weight - baseline weight) / baseline weight`, signed so that a negative value is a loss. Used when a model predicts the relative change itself, for example an Emax curve in exposure, rather than the body weight in kg.
 - **Source aliases:**
-  - `E` / `Ec,i,j` -- Han 2024 Equations I-III and XI-XIV, the "body weight change rate from baseline" (%).
-  - `Delta W`, `deltaW(t)` -- Zheng 2023 Methods Eq. 4-6 and Figures 4c, 5c, 6.
-- **Example models:** `Han_2024_dapagliflozin_2p5mg_mbma.R` (founding example), `Han_2024_dapagliflozin_5mg_mbma.R`, `Han_2024_dapagliflozin_10mg_mbma.R`, `Han_2024_dapagliflozin_20mg_mbma.R` (study-arm-level Emax-in-time models, `bw_pctcfb = Emax * t / (ET50 + t)`, with additive between-study random effects on Emax and ET50), `Zheng_2023_compoundh_cyno.R`, `Zheng_2023_dulaglutide_cyno.R`, `Zheng_2023_compoundh_human.R` (vehicle-subtracted; an ODE state here, integrating a Hall-type energy balance `d/dt(bw_pctcfb) <- (energyintakecfb - eps_ee * bw_pctcfb) / rho_bw`).
-- **Notes:** Named by the library-wide `<state>cfb` change-from-baseline convention (see `bcvacfb`) on the registered `bw` state, with the `pct` infix of `cd123_pctcfb` (Choi 2024) marking a PERCENT change. Both this model and van der Aart-van der Beek 2021 (an absolute change in kg) proposed `bwcfb`; because the bare `<state>cfb` form is used for absolute changes (`egfrcfb`, `uprocfb`) and for percentage changes (`crcfb`, `hdlcfb`) alike, neither keeps it, and the absolute sibling is `bw_absolutecfb`. In the founding models the value is also PLACEBO-corrected (drug-arm change minus the concurrent control-arm change), which `fvcppcfb` and `dbpcfb` establish as still taking the `cfb` suffix; each model's `units` entry states the reference. Distinct from `bw`, the absolute body weight (kg), and from `bw_absolutecfb`, the absolute change in kg.
+  - `Weight change (%)`, `percent body weight` -- Fadini 2026 Results and Figure 2A.
+- **Example models:** `Fadini_2026_semaglutide_weight.R` (founding example; `bwpctcfb = emax * CAV / (ec50 + CAV)` with `emax = -12.9`).
+- **Notes:** The `pct` token is explicit because the bare `<base>cfb` suffix does not settle percent versus absolute in this register (`crcfb`, `hdlcfb`, `ldlcfb` are percent; `dbpcfb`, `hrcfb` are absolute); `bwcfb` is left for an absolute change in kg. Distinct from `bw` (the weight itself) and from `bwloss`, which holds the same quantity with the opposite sign (positive = loss) as an ODE state of the Goryanin 2026 QSP model.
 
 ### igf1 (**canonical IGF-1 plasma biomarker**)
 - **Type:** compartment
@@ -2849,6 +2848,14 @@ These are internationally standardised clinical abbreviations registered as cano
   - `HBA` -- Lledo-Garcia 2013 / Kjellsson 2015 / Bosch 2025 supplement S2 NONMEM `$ERROR HBA = GLY/TOT*100`.
 - **Example models:** `Bosch_2025_glp1ra_hba1c.R` (24-state IGRH transit-chain HbA1c sub-model; founding example).
 - **Notes:** Camel-case `Hba1c` matches the convention used by other mixed-case clinical-abbreviation PD-output canonicals in this register (`P1NP`, `QTc`, `aPTT`). Single PD output for IGRH-based HbA1c models.
+
+### hba1ccfb (**canonical absolute change from baseline in HbA1c output**)
+- **Type:** compartment
+- **Role:** Change from baseline in HbA1c in absolute percentage points (on-treatment HbA1c minus baseline HbA1c), signed so that a negative value is an improvement. Used when a model predicts the change itself, for example an Emax curve in exposure, rather than the HbA1c level.
+- **Source aliases:**
+  - `dHbA1c`, `Change in HbA1c (%)` -- Fadini 2026 Results and Figure 2A.
+- **Example models:** `Fadini_2026_semaglutide_hba1c.R` (founding example; `hba1ccfb = emax * CAV / (ec50 + CAV)` with `emax = -0.8`).
+- **Notes:** Absolute, not relative: a fall from 8.0% to 7.2% is `-0.8`, not `-10`. Distinct from `Hba1c` (the HbA1c level itself, %) and from `hba1cred`, which holds the same quantity with the opposite sign (positive = improvement) as an ODE state of the Goryanin 2026 QSP model; do not flip a printed negative Emax to fit `hba1cred`.
 
 ### PSA (**canonical prostate-specific antigen**)
 - **Type:** compartment
@@ -7495,6 +7502,14 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Source aliases:** none. Source tables label the row `Severe`.
 - **Example models:** `Kubota_2018_naldemedine_gi_severe_phase3.R` (founding example).
 - **Notes:** See `prob_gi_mild_or_worse` for why the three severity thresholds are cumulative but independently fitted. A severe-only threshold is often unestimable in a small study because no severe event occurs -- the founding paper has no phase 2b counterpart to this model for exactly that reason -- so the absence of a severe-threshold companion alongside a mild and moderate pair is informative, not an omission.
+
+### prob_gi_ae (**canonical any-gastrointestinal-side-effect probability output**)
+- **Type:** compartment
+- **Role:** Probability that any gastrointestinal side effect (nausea, vomiting, GI complaints, diarrhoea, constipation, dyspepsia, abdominal pain) is reported, with no severity threshold, as a function of an exposure metric.
+- **Source aliases:**
+  - `Proportion with GI side effects` -- Fadini 2026 Figure 2D.
+- **Example models:** `Fadini_2026_semaglutide_gi_ae.R` (founding example; descriptive logistic curve in estimated semaglutide Cavg, fitted to visit-level proportions pooled over patients).
+- **Notes:** Severity-agnostic like `prob_gi_mild_or_worse`, but built from patient-reported or chart-recorded symptom terms per visit rather than from the gastrointestinal-disorders system organ class of trial TEAE tables, and in the founding model evaluated at each visit rather than once per subject. Not an immune-mediated endpoint (contrast `prob_gi_imae_grade34`).
 
 ### prob_pasi75 (**canonical PASI75 responder-rate output**)
 - **Type:** compartment

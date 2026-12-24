@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yuan 2026 amivantamab population PK ([doi:10.1002/psp4.70263](https://doi.org/10.1002/psp4.70263)) -- adults with EGFR-mutated non-small cell lung cancer receiving weight-tiered IV Q2W monotherapy or Q3W dosing with carboplatin-pemetrexed (CHRYSALIS, PAPILLON, MARIPOSA-2).
+- Add Fadini 2026 oral semaglutide exposure-response for HbA1c, body weight and GI side effects ([doi:10.1111/dom.70840](https://doi.org/10.1111/dom.70840)) -- real-world adults with type 2 diabetes.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
