@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhang 2025 interferon alfa-2b nasal spray, nasal-lavage IFN and IP-10 ([doi:10.1128/aac.00686-25](https://doi.org/10.1128/aac.00686-25)) -- healthy Chinese adults.
+- Add Kalra 2025 murine interferon-alpha primary mouse hepatocyte JAK/STAT signalling QSP model ([doi:10.1371/journal.pcbi.1013509](https://doi.org/10.1371/journal.pcbi.1013509)) -- in vitro Mx2Luc transgenic primary mouse hepatocytes (22 ODE states, 23 reactions R1-R23, ensemble Model 1).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
