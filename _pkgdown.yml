@@ -1874,6 +1874,8 @@ navbar:
         href: articles/Jang_2019_cefprozil.html
       - text: "Cefprozil trans (Jang 2019)"
         href: articles/Jang_2019_cefprozil.html
+      - text: "Cefquinome (Ahmad 2015)"
+        href: articles/Ahmad_2015_cefquinome.html
       - text: "Cefquinome enrofloxacin lung aucmic (Wei 2026)"
         href: articles/Wei_2026_enrofloxacin_cefquinome.html
       - text: "Cefquinome enrofloxacin lung cmaxmic (Wei 2026)"
@@ -1894,6 +1896,8 @@ navbar:
         href: articles/Yu_2016_cefquinome.html
       - text: "Cefquinome pbpk (Mi 2023)"
         href: articles/Mi_2023_cefquinome_pbpk.html
+      - text: "Cefquinome pkpd index (Ahmad 2015)"
+        href: articles/Ahmad_2015_cefquinome.html
       - text: "Cefquinome pkpd index (Gao 2025)"
         href: articles/Gao_2025_cefquinome.html
       - text: "Ceftaroline (Adamiszak 2025)"
@@ -11571,6 +11575,7 @@ articles:
   - articles/Ahamadi_2017_pembrolizumab
   - articles/Ahlberg_2019_spesolimab
   - articles/Ahlstrom_2010_nicotinicAcid_rat
+  - articles/Ahmad_2015_cefquinome
   - articles/Ahmad_2021_oatBiomarkers
   - articles/Ahmed_2015_topiramate
   - articles/Ahmed_2016_lorenzosOil
