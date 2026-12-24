@@ -1,0 +1,328 @@
+---
+title: "Intrathecal anti-Nogo-A antibody NG004 (Kunz 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Intrathecal anti-Nogo-A antibody NG004 (Kunz 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kunz_2025_NG004"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kunz_2025_NG004"))$description`
+* Article: [Neurotherapeutics 2025;22(1):e00484](https://doi.org/10.1016/j.neurot.2024.e00484)
+
+NG004 is a human monoclonal antibody against the growth-inhibitory CNS membrane
+protein Nogo-A. Kunz et al. administered it by repeated intrathecal (lumbar
+cerebrospinal-fluid) bolus injection to cynomolgus monkeys (*Macaca
+fascicularis*) and characterised serum and CSF concentrations with a population
+PK model built in MonolixSuite 2024R1. The antibody is cleared rapidly from the
+CSF (half-life 6.4 h) but accumulates in serum (terminal half-life 13.7 days),
+and a slow backflow from serum into CSF drives a gradual rise in CSF trough
+levels over the six-dose course.
+
+# Model structure
+
+The final model (Kunz 2025, Eqs. 1-6 and Fig. 1b) is a one-compartment CSF
+model coupled to a two-compartment systemic (serum) model:
+
+* The intrathecal dose enters the **CSF** compartment (`csf`).
+* Drug leaves the CSF with rate `kcsf,out` into a chain of three **transit**
+  compartments (`transit1`-`transit3`, all governed by the transit rate
+  `kdelay`). This chain imposes the observed delay between the disappearance of
+  NG004 from the CSF and its appearance in serum.
+* The terminal transit compartment feeds the **central** (serum) compartment,
+  which has linear clearance `Cl`, inter-compartmental clearance `Q` to a
+  **peripheral** compartment, and a slow first-order backflow `kcsf,in` to the
+  CSF.
+* Systemic volumes and clearances scale allometrically with body weight
+  relative to a 2.5 kg reference using fixed literature exponents; the CSF
+  volume and its weight exponent are fixed from the literature.
+
+Concentrations are `Ccsf = csf / V1csf` and `Cc = central / V1`.
+
+# Population
+
+The model was fit to the 12 NG004-treated macaques of an 18-animal GLP study
+(Kunz 2025 Study design; Supplementary Information Table 1): six animals per
+dose group at 75 and 150 mg NG004 per injection, sex ratio 1:1, age 30-33
+months, body weight 2.26-2.92 kg, of Asian/Vietnamese origin. Each animal
+received six intrathecal lumbar-puncture bolus injections at five-day intervals.
+CSF was sampled by lumbar puncture before each dose and from the cisterna magna
+at necropsy; serum was additionally sampled at 1, 6, 24, 48 and 72 h after the
+first and sixth doses (Supplementary Information Tables 3 and 4).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Kunz_2025_NG004")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Kunz_2025_NG004.R`. All values are from
+Kunz 2025 Table 2 (reference body weight 2.5 kg).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lk_csf_transit` (kcsf,out) | 2.58 /day | Table 2, "Transfer rate out of CSF" |
+| `lk_central_csf` (kcsf,in) | 0.00028 /day | Table 2, "Transfer rate from serum to CSF" |
+| `lktr` (kdelay) | 2.98 /h | Table 2, "Transfer rate between delay compartments" |
+| `lvc` (V1) | 110 mL | Table 2, "Systemic central volume of distribution" |
+| `lvp` (V2) | 68.9 mL (fixed) | Table 2, "Systemic peripheral volume of distribution" |
+| `lq` (Q) | 60 mL/day (fixed) | Table 2, "Systemic intercompartmental clearance" |
+| `lcl` (Cl) | 9.24 mL/day | Table 2, "Systemic clearance" |
+| `lvcsf` (V1csf) | 9.7 mL (fixed) | Table 2, "CSF volume" |
+| `e_wt_vc`, `e_wt_vp` | 1 (fixed) | Table 2, "Log-transformed BW on V1 / V2" |
+| `e_wt_q` | 0.67 (fixed) | Table 2, "Log-transformed BW on Q" |
+| `e_wt_cl` | 0.8 (fixed) | Table 2, "Log-transformed BW on Cl" |
+| `e_wt_vcsf` | 0.475 (fixed) | Table 2, "Log-transformed BW on V1csf" |
+| `etalk_csf_transit` | omega 0.197 | Table 2, "Standard deviations", omega kcsf |
+| `etalk_central_csf` | omega 0.399 | Table 2, "Standard deviations", omega kserum |
+| `etalktr` | omega 0.324 | Table 2, "Standard deviations", omega kdelay |
+| `etalcl` | omega 0.27 | Table 2, "Standard deviations", omega Cl |
+| `propSd` (bSerum) | 0.217 | Table 2, "Proportional error serum" |
+| `propSd_Ccsf` (bCSF) | 0.233 | Table 2, "Proportional error CSF" |
+| `d/dt(csf)` ... `d/dt(peripheral1)` | n/a | Equations 1-6 |
+| `f(csf) = 1000` | n/a | mg dose to ug state so ug/mL concentration |
+
+# Virtual cohort
+
+Original observed data are not redistributed here. The cohort below reproduces
+the study's two dose groups with body weights drawn over the observed 2.26-2.92
+kg range (Supplementary Information Table 1), 200 animals per arm.
+
+```{r cohort}
+# rxode2's simulation RNG is partitioned per solver thread, so a cohort is
+# reproducible on a given machine but not identical across thread counts.
+# Every assertion below is written to hold for any cohort the model produces.
+rxode2::rxSetSeed(1026)
+set.seed(1026)
+
+n_arm <- 200L
+dose_times <- seq(0, by = 120, length.out = 6) # six IT doses, every 120 h (5 days)
+obs_times <- sort(unique(c(
+  seq(0, 720, by = 2),
+  dose_times, dose_times + 1, dose_times + 6, dose_times + 24,
+  dose_times + 48, dose_times + 72
+)))
+
+make_cohort <- function(n, dose_mg, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  wt <- runif(n, 2.26, 2.92)
+  dose_rows <- tidyr::expand_grid(id = ids, time = dose_times) |>
+    dplyr::mutate(evid = 1, amt = dose_mg, cmt = "csf")
+  # This is a two-endpoint model (Cc and Ccsf are both `~` error-model
+  # endpoints), so observation records must reference an endpoint by name.
+  # Observe on the serum endpoint `Cc`; rxSolve still returns every model
+  # variable (both Cc and Ccsf) as a column at each observation row.
+  obs_rows <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    dplyr::mutate(evid = 0, amt = 0, cmt = "Cc")
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::left_join(tibble::tibble(id = ids, WT = wt), by = "id") |>
+    dplyr::mutate(dose_mg = dose_mg) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(n_arm, 75, id_offset = 0L) |> dplyr::mutate(arm = "75 mg/injection"),
+  make_cohort(n_arm, 150, id_offset = n_arm) |> dplyr::mutate(arm = "150 mg/injection")
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Kunz_2025_NG004")
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("WT", "dose_mg", "arm")
+)
+sim <- as.data.frame(sim)
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$Ccsf))
+```
+
+# Replicate Figure 2d
+
+Figure 2d of Kunz 2025 shows the simulated CSF (steep post-injection decline
+with only a small accumulation) and serum (rising with roughly three-fold
+accumulation over the six injections) NG004 concentrations for the two dose
+groups. The median trajectories below reproduce that behaviour.
+
+```{r figure-2d}
+sim |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    Cc = median(Cc), Ccsf = median(Ccsf), .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(c(Cc, Ccsf), names_to = "matrix", values_to = "conc") |>
+  dplyr::mutate(
+    matrix = dplyr::recode(matrix, Cc = "Serum", Ccsf = "CSF"),
+    arm = factor(arm, levels = c("75 mg/injection", "150 mg/injection"))
+  ) |>
+  ggplot2::ggplot(ggplot2::aes(time, conc, colour = matrix)) +
+  ggplot2::geom_line() +
+  ggplot2::facet_wrap(~arm) +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time (h)", y = "NG004 concentration (ug/mL)", colour = NULL,
+    title = "Figure 2d - simulated CSF and serum NG004",
+    caption = "Replicates Figure 2d of Kunz 2025 (median of 200 simulated animals per arm)."
+  )
+```
+
+```{r accumulation-check}
+# Serum accumulation: ratio of the trough just before dose 6 to the trough just
+# before dose 2, per subject. The paper predicts roughly three-fold serum
+# accumulation over the course (Table 3 serum Cmax dose 6 / dose 1 ~ 3.1).
+trough <- sim |>
+  dplyr::filter(time %in% c(120, 600)) |>
+  dplyr::select(id, arm, time, Cc) |>
+  tidyr::pivot_wider(names_from = time, values_from = Cc, names_prefix = "t") |>
+  dplyr::mutate(acc = t600 / t120)
+acc_med <- tapply(trough$acc, trough$arm, median)
+acc_med
+stopifnot(
+  # Serum trough accumulates by roughly 3- to 4-fold over the six doses.
+  all(acc_med > 2.2), all(acc_med < 5)
+)
+```
+
+# Dose-proportionality of CSF peak
+
+The CSF peak concentration is governed by `dose / V1csf` and is therefore
+dose-proportional and nearly deterministic (no IIV on V1csf). Doubling the dose
+doubles the CSF peak, matching Table 3 (CSF Cmax 7720 vs 15,400 ug/mL).
+
+```{r csf-peak}
+csf_peak <- sim |>
+  dplyr::group_by(id, arm) |>
+  dplyr::summarise(Ccsf_max = max(Ccsf), .groups = "drop")
+csf_med <- tapply(csf_peak$Ccsf_max, csf_peak$arm, median)
+csf_med
+stopifnot(
+  # Structural: median CSF peak within 15% of Table 3 for each arm.
+  abs(csf_med[["75 mg/injection"]] / 7720 - 1) < 0.15,
+  abs(csf_med[["150 mg/injection"]] / 15400 - 1) < 0.15,
+  # Dose proportionality of the CSF peak.
+  abs(csf_med[["150 mg/injection"]] / csf_med[["75 mg/injection"]] / 2 - 1) < 0.05
+)
+```
+
+# PKNCA validation (serum, first dose)
+
+The model-predicted serum PK after the first dose (Kunz 2025 Table 3, number of
+dose = 1) is reproduced here with PKNCA over the 0-120 h single-dose window:
+Cmax ~460 (75 mg) and ~922 (150 mg) ug/mL, with Tmax near 20-22 h, and AUC120h
+~43,500 and ~87,000 h*ug/mL.
+
+```{r pknca}
+# Single-dose serum window 0-120 h.
+sim1 <- sim |>
+  dplyr::filter(time <= 120) |>
+  dplyr::mutate(id2 = interaction(arm, id, drop = TRUE))
+
+sim_nca <- sim1 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id2, time, Cc, arm)
+
+# Guarantee a time=0 row per subject (pre-dose serum Cc = 0).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id2, arm) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id2, time, .keep_all = TRUE) |>
+  dplyr::arrange(id2, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | arm + id2)
+
+dose_df <- sim1 |>
+  dplyr::distinct(id2, arm, dose_mg) |>
+  dplyr::mutate(time = 0, amt = dose_mg)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id2)
+
+intervals <- data.frame(
+  start = 0, end = 120,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE
+)
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against Kunz 2025 Table 3
+
+```{r nca_compare}
+nca_summary <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  dplyr::group_by(arm, PPTESTCD) |>
+  dplyr::summarise(sim = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = sim)
+
+published <- tibble::tribble(
+  ~arm,              ~cmax, ~tmax, ~auclast,
+  "75 mg/injection",  460,   22,    43500,
+  "150 mg/injection", 922,   22,    87000
+)
+
+cmp <- nca_summary |>
+  dplyr::left_join(published, by = "arm", suffix = c("_sim", "_pub")) |>
+  dplyr::transmute(
+    Arm = arm,
+    `Cmax sim (ug/mL)` = round(cmax_sim),
+    `Cmax Table 3` = cmax_pub,
+    `Tmax sim (h)` = round(tmax_sim, 1),
+    `Tmax Table 3` = tmax_pub,
+    `AUC120h sim (h*ug/mL)` = round(auclast_sim),
+    `AUC120h Table 3` = auclast_pub
+  )
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (median of 200/arm) vs. Kunz 2025 Table 3 serum PK, first dose.",
+  align = c("l", "r", "r", "r", "r", "r", "r")
+)
+
+stopifnot(
+  # Structural agreement with the authors' own simulated predictions.
+  abs(cmp$`Cmax sim (ug/mL)`[cmp$Arm == "75 mg/injection"] / 460 - 1) < 0.25,
+  abs(cmp$`Cmax sim (ug/mL)`[cmp$Arm == "150 mg/injection"] / 922 - 1) < 0.25,
+  abs(cmp$`AUC120h sim (h*ug/mL)`[cmp$Arm == "75 mg/injection"] / 43500 - 1) < 0.3,
+  all(cmp$`Tmax sim (h)` > 10), all(cmp$`Tmax sim (h)` < 45)
+)
+```
+
+# Assumptions and deviations
+
+- The model uses hours as the internal time unit (matching the study's serum
+  sampling schedule and Table 3). The CSF transport rate constants `kcsf,out`
+  and `kcsf,in` are reported in 1/day and the systemic clearances `Cl` and `Q`
+  in mL/day; both are converted to per-hour in `model()` (division by 24).
+  `kdelay` is reported in 1/h and used directly.
+- The three transit compartments are empirical delay states with no physical
+  biological matrix; their `compartmentData` specimen is recorded as "not
+  applicable".
+- Body weights were drawn uniformly over the measured 2.26-2.92 kg range
+  (Supplementary Information Table 1); the paper does not specify a weight
+  distribution for its simulations.
+- The intrathecal dose is modelled as an instantaneous bolus into the CSF. The
+  paper assumed a 5-minute injection for its simulations; this has a negligible
+  effect on the CSF peak (`dose / V1csf`).
+- No inter-individual variability is carried on `V1`, `V1csf`, `V2` or `Q`
+  (the paper reports "no IIV" for these). As the authors note, the absence of
+  IIV on `V1csf` means the variability of the CSF Cmax is under-predicted.
+- The comparison targets are the authors' own model-predicted values (Table 3),
+  themselves derived from 2000 simulated profiles per dose group; agreement is
+  therefore expected on the central tendency rather than on individual extremes.
+- No correction or erratum notice was found for this article as of 2026-12-21.
+```

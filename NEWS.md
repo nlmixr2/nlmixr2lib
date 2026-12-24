@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gevertz 2025 vemurafenib drug-induced resistance ([doi:10.1038/s41540-025-00511-3](https://doi.org/10.1038/s41540-025-00511-3)) -- COLO858 BRAF V600E melanoma cells in vitro.
+- Add Kunz 2025 NG004 anti-Nogo-A antibody ([doi:10.1016/j.neurot.2024.e00484](https://doi.org/10.1016/j.neurot.2024.e00484)) -- intrathecal CSF/serum popPK in cynomolgus monkeys.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

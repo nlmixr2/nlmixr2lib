@@ -8018,6 +8018,8 @@ navbar:
         href: articles/Chen_2020_mycophenolic_acid.html
       - text: "NAcetylglutamine rat (Chen 2024)"
         href: articles/Chen_2024_guhongInjection.html
+      - text: "NG004 (Kunz 2025)"
+        href: articles/Kunz_2025_NG004.html
       - text: "Nab paclitaxel (Chen 2014)"
         href: articles/Chen_2014_nab_paclitaxel.html
       - text: "Nacubactam mouse (Igarashi 2023)"
@@ -15404,7 +15406,7 @@ articles:
   - articles/Kunarajah_2017_doxorubicin
   - articles/Kunisawa_2014_olprinone
   - articles/Kunisawa_2015_landiolol
-  - articles/Kurita_2022_remimazolam_swine
+  - articles/Kunz_2025_NG004
   - articles/Kuroda_2023_cephalothin
   - articles/Kuroda_2024_fosfomycin_horse
   - articles/Kuroda_2024_quinidine_horse
