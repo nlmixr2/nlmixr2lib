@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gavina 2026 oral-contraceptive menstrual-cycle circadian QSP model ([doi:10.1371/journal.pcbi.1014040](https://doi.org/10.1371/journal.pcbi.1014040)) -- normally cycling women; a delay-differential-equation hypothalamic-pituitary-ovarian model with circadian rhythms and ethinyl estradiol / dienogest pharmacokinetics.
+- Add Xu 2026 sarilumab PopPK and JIA-ACR30/50/70 and ANC exposure-response ([doi:10.1007/s10928-026-10024-z](https://doi.org/10.1007/s10928-026-10024-z)) -- children with polyarticular-course juvenile idiopathic arthritis and adults with rheumatoid arthritis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
