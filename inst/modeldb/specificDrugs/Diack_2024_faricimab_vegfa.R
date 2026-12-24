@@ -114,7 +114,7 @@ Diack_2024_faricimab_vegfa <- function() {
     # Inter-individual variability (Table 1; CV = 100 * sqrt(omega2)).
     etalrbase_vegf_missing ~ 0.411 # Table 1 Omega(6,6) omega2 BASE,missing = 0.411 (RSE 19%, CV 64.1%, shrinkage 18.8%)
     etalec50 ~ 1.1 # Table 1 Omega(8,8) omega2 EC50 = 1.1 (RSE 4.15%, CV 105.1%, shrinkage 11.4%)
-    etarbase_vegf_obs ~ fixed(1) # Table 1 Omega(7,7) omega2 BASE,observed: no estimate printed (fixed); scaled by theta23 in model()
+    etarbase_vegf_obs ~ fixed(1) # Table 1 Omega(7,7) omega2 BASE,observed printed without an estimate (variance 1); scaled by theta23 in model()
 
     # Residual error (Table 1 theta23; Sigma(3,3) printed without an estimate,
     # i.e. fixed to 1 with the SD carried by theta23). theta23 is also the SD of

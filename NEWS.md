@@ -3,6 +3,7 @@
 # development version
 
 - Add Diack 2024 faricimab ocular and systemic population PK (vitreous, aqueous humor, and plasma) and four Phase 3 exposure-durability logistic models ([doi:10.1167/tvst.13.11.14](https://doi.org/10.1167/tvst.13.11.14)) -- adults with neovascular age-related macular degeneration (nAMD) or diabetic macular edema (DME) (registers `lv_aqueous_humour`, `lk_vitreous_aqueous_humour`, `lk_aqueous_humour_central`, `FORM_FARICIMAB_PHASE12`, `THALF_VITREOUS`, `PIGMENT_EPITHELIAL_DETACHMENT_THICKNESS_BL`, `CENTRAL_SUBFIELD_THICKNESS_BL`, `TREATMENT_NAIVE`, `PRIOR_CATARACT_SURGERY`, and the `prob_q8w_w48`, `prob_q4w_w52`, `prob_q4w_q8w_w52`, `prob_q4w_q8w_q12w_w52` outputs).
+- Add Diack 2024 faricimab ocular PD models for aqueous-humour free VEGF-A and Ang-2 ([doi:10.1167/tvst.13.11.13](https://doi.org/10.1167/tvst.13.11.13)) -- adults with nAMD or DME.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
