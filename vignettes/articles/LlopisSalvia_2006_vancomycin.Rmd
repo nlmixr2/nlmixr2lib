@@ -1,0 +1,415 @@
+---
+title: "Vancomycin (Llopis-Salvia 2006)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Llopis-Salvia 2006)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse   = TRUE,
+  comment    = "#>",
+  fig.width  = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta}
+mod <- readModelDb("LlopisSalvia_2006_vancomycin")
+mod_meta <- list(
+  reference = "Llopis-Salvia P, Jimenez-Torres NV. Population pharmacokinetic parameters of vancomycin in critically ill patients. J Clin Pharm Ther. 2006;31(5):447-454. doi:10.1111/j.1365-2710.2006.00762.x",
+  description = "Two-compartment IV population PK model for vancomycin in critically ill adult ICU patients. CL is the sum of a renal arm proportional to Cockcroft-Gault creatinine clearance and a non-renal arm proportional to total body weight; Vc and Vp are proportional to total body weight."
+)
+```
+
+* Citation: `r mod_meta$reference`
+* Description: `r mod_meta$description`
+* Article (DOI): <https://doi.org/10.1111/j.1365-2710.2006.00762.x>
+
+Llopis-Salvia and Jimenez-Torres fitted a two-compartment model with
+intermittent intravenous infusion to 234 routine therapeutic-drug-monitoring
+concentrations from 30 critically ill adults (group A), using NONMEM with FOCE.
+The final model (Table 3) is
+
+* `CL (L/h) = 0.034 * Clcr (mL/min) + 0.015 * TBW (kg)` -- the second term is
+  the non-renal clearance (the intercept of the ClVAN vs. Clcr relationship,
+  Eq. 1, scaled by body weight);
+* `Vc (L) = 0.414 * TBW`, `Vp (L) = 1.32 * TBW`, `Q = 7.48 L/h`;
+* inter-individual variability on CL, Vc and Vp (29.2, 36.4 and 39.8 % CV) and
+  combined proportional + additive residual error (Eq. 3).
+
+The model was validated by a priori (no-feedback) prediction of 20 paired
+steady-state peak and trough concentrations in a second group of 20 patients
+(group B; Table 4). The paper has no figures, so this article validates the
+packaged model against the typical values quoted in the text, against the
+Table 4 prediction-error summary, and with a PKNCA exposure check.
+
+# Population
+
+The model-building cohort (group A, Table 1) comprised 30 adult ICU patients
+(11 women, 19 men) with a median age of 67 years (range 18-77), mean total
+body weight 75.0 kg (SD 12.5, range 50-130) and mean Cockcroft-Gault creatinine
+clearance at the start of therapy of 68.45 mL/min (SD 32.17, range 21.95-120).
+All had suspected or documented infection by vancomycin-sensitive organisms
+(Staphylococcus spp. in 83% of isolates), stable renal function (plasma
+creatinine fluctuating by no more than 0.5 mg/dL) and no renal replacement
+therapy. Vancomycin was given mostly as infusions of at least 60 min (70% of
+doses), mainly twice daily, at a mean 17.3 mg/kg/day (SD 8.4). The single
+centre was the ICU of the University Hospital Dr Peset, Valencia, Spain; data
+were collected over 4 years.
+
+```{r population}
+str(mod()$meta$population)
+```
+
+# Source trace
+
+| Model element | Value | Source location |
+|---|---|---|
+| Structure: 2-compartment, IV intermittent infusion | -- | Abstract; Methods "Pharmacokinetic analysis" (p. 448-449) |
+| `CL = theta1 * Clcr + theta2 * TBW` | -- | Eq. 1 (p. 448); Table 2 model 4; Table 3 |
+| `lcl_renal` (theta1) | 0.034 L/h per mL/min | Table 3 (p. 451), 95% CI 0.010-0.056 |
+| `lcl_nonren` (theta2) | 0.015 L/h/kg | Table 3, 95% CI -0.001-0.039 |
+| `lvc` (theta3) | 0.414 L/kg | Table 3 ("Vc (L/h) = theta3 * TBW"), 95% CI 0.356-0.471 |
+| `lq` (theta4) | 7.48 L/h | Table 3, 95% CI 6.151-8.809 |
+| `lvp` (theta5) | 1.32 L/kg | Table 3, 95% CI 0.785-1.855 |
+| `etalcl` | 29.2 % CV | Table 3 "Interindividual variability"; Eq. 4 |
+| `etalvc` | 36.4 % CV | Table 3; Eq. 5 |
+| `etalvp` | 39.8 % CV | Table 3; Eq. 6 |
+| `propSd` (sigma1) | 23.9 % | Table 3 "Residual variability"; Eq. 3 |
+| `addSd` (sigma2) | 18.5 read as variance -> SD 4.301 mg/L | Table 3; Eq. 3; Table 4 (see Assumptions) |
+| `CRCL` (Clcr) definition | Cockcroft-Gault on lean body weight, x 0.85 for women, capped at 120 mL/min | Eq. 2 and following text (p. 448) |
+| `WT` (TBW) | total body weight, kg | Table 2, Table 3 |
+| Typical CL at Clcr 70 mL/min, TBW 75 kg | 57.6 mL/min | Discussion paragraph 2 (p. 451) |
+| Typical Vc at 60 kg | 25 L | Results "Population pharmacokinetic analysis" (p. 450) |
+
+# Typical-value checks
+
+The text quotes three typical-patient values computed from the final
+estimates. The packaged model reproduces them from its own `ini()` values.
+
+```{r typical-values}
+p <- mod()$theta
+cl_lh <- function(crcl, wt) exp(p[["lcl_renal"]]) * crcl + exp(p[["lcl_nonren"]]) * wt
+
+typ <- data.frame(
+  Quantity = c(
+    "Total CL, Clcr 70 mL/min, TBW 75 kg (mL/min)",
+    "Vc at TBW 60 kg (L)",
+    "Vc per kg (L/kg)",
+    "Vp per kg (L/kg)",
+    "Non-renal CL at TBW 60 kg (mL/min)"
+  ),
+  Paper = c(57.6, 25, 0.41, 1.32, 17),
+  Model = c(
+    cl_lh(70, 75) * 1000 / 60,
+    exp(p[["lvc"]]) * 60,
+    exp(p[["lvc"]]),
+    exp(p[["lvp"]]),
+    exp(p[["lcl_nonren"]]) * 60 * 1000 / 60
+  )
+) |>
+  mutate(`% diff` = round(100 * (Model - Paper) / Paper, 1), Model = signif(Model, 4))
+
+knitr::kable(typ, caption = "Typical values quoted in the Abstract, Results and Discussion against the packaged model.")
+
+stopifnot(
+  abs(typ$`% diff`[1]) < 2,
+  abs(typ$`% diff`[2]) < 1,
+  abs(typ$`% diff`[3]) < 1.5,
+  abs(typ$`% diff`[4]) < 0.1
+)
+```
+
+Total clearance, the central and peripheral volumes match the quoted values to
+within the rounding of the printed estimates (the 1.4% gap in CL is the
+rounding of theta1 = 0.034 and theta2 = 0.015 to two significant figures). The
+non-renal clearance does not: the Abstract and Results quote 17 mL/min at a
+60 kg typical weight, but `0.015 L/h/kg * 60 kg = 0.9 L/h = 15 mL/min`. The
+packaged model keeps the Table 3 coefficient; see Assumptions and deviations.
+
+# Virtual cohort
+
+A 200-subject cohort is drawn from the group A demographics of Table 1:
+total body weight from a normal distribution with mean 75.0 kg and SD 12.5,
+truncated to the observed 50-130 kg, and creatinine clearance from a normal
+distribution with mean 68.45 mL/min and SD 32.17, truncated to 21.95-120
+mL/min (the paper caps Cockcroft-Gault values at 120 mL/min). The two are drawn
+independently because the paper reports no correlation between them.
+
+```{r cohort}
+set.seed(2006)
+rxode2::rxSetSeed(2006)
+n_sub <- 200
+
+rtrunc_norm <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- rnorm(sum(bad), mean, sd)
+    bad <- x < lo | x > hi
+  }
+  x
+}
+
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  WT = rtrunc_norm(n_sub, 75.0, 12.5, 50, 130),
+  CRCL = rtrunc_norm(n_sub, 68.45, 32.17, 21.95, 120)
+)
+summary(cohort[, c("WT", "CRCL")])
+```
+
+# Simulation
+
+Each subject receives 1000 mg every 12 h as a 60-min infusion for 28 days, the
+paper's most common regimen (twice daily, infusion over at least 60 min). The
+long run-in puts the last interval at steady state even for the subjects with
+the lowest creatinine clearance (terminal half-life of roughly two days).
+Observations are taken on the `central` state over the last dosing interval
+(648-660 h).
+
+```{r events}
+tau <- 12
+n_dose <- 56
+t_last <- (n_dose - 1) * tau
+obs_times <- t_last + c(seq(0, 2, by = 0.05), seq(2.25, tau, by = 0.25))
+
+dose_rows <- cohort |>
+  tidyr::crossing(time = seq(0, t_last, by = tau)) |>
+  mutate(evid = 1L, amt = 1000, rate = 1000, cmt = "central")
+obs_rows <- cohort |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+
+events <- bind_rows(dose_rows, obs_rows) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+```
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events, keep = c("WT", "CRCL")) |>
+  as.data.frame() |>
+  mutate(tad = time - t_last)
+
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events, keep = c("WT", "CRCL")) |>
+  as.data.frame() |>
+  mutate(tad = time - t_last)
+```
+
+```{r vpc-plot}
+sim |>
+  group_by(tad) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue4", linewidth = 0.8) +
+  geom_hline(yintercept = c(10, 20), linetype = "dashed", colour = "grey50") +
+  labs(
+    x = "Time after the last dose (h)",
+    y = "Vancomycin (mg/L)",
+    title = "Steady-state vancomycin, 1000 mg q12h (60-min infusion)",
+    subtitle = "Median and 5th-95th percentiles of 200 simulated group A-like patients (IIV, no residual error)"
+  ) +
+  theme_minimal()
+```
+
+# Prediction error against Table 4
+
+Table 4 summarises the a priori prediction of 20 steady-state peaks (sampled
+30-60 min after the end of the infusion) and 20 troughs (a few minutes before
+the next dose) in group B. Its root mean squared error is 9.00 mg/L for Cmax
+and 4.90 mg/L for Cmin. Without feedback, the a priori error of a prediction
+combines the inter-individual variability with the residual error, so the
+residual error alone has to be smaller than the RMSE. This is the check that
+decides how sigma2 = 18.5 in Table 3 is read (Assumptions and deviations).
+
+```{r rmse-ruv-only}
+ruv_sd <- function(f, prop, add) sqrt((prop * f)^2 + add^2)
+ruv_tab <- data.frame(
+  Concentration = c("Typical trough, 10 mg/L", "Typical peak, 30 mg/L"),
+  `Table 4 RMSE (mg/L)` = c(4.90, 9.00),
+  `Residual SD, sigma2 as variance (mg/L)` = ruv_sd(c(10, 30), 0.239, sqrt(18.5)),
+  `Residual SD, sigma2 as SD (mg/L)` = ruv_sd(c(10, 30), 0.239, 18.5),
+  check.names = FALSE
+)
+knitr::kable(ruv_tab, digits = 2, caption = "Residual-error SD at a typical trough and peak under the two readings of sigma2, against the Table 4 RMSE.")
+```
+
+The same comparison is made by simulation: each subject's observed
+concentration (with IIV and residual error) at the peak (45 min after the end
+of the infusion, the middle of the 30-60 min window) and at the trough (the
+end of the interval) is compared with its population prediction from its own
+covariates, as in the paper's no-feedback forecast.
+
+```{r rmse-sim}
+mod_sd <- mod |> ini(addSd = 18.5)
+sim_sd <- rxode2::rxSolve(mod_sd, events, keep = c("WT", "CRCL")) |>
+  as.data.frame() |>
+  mutate(tad = time - t_last)
+
+pick <- function(d, value_col) {
+  d |>
+    filter(abs(tad - 1.75) < 1e-6 | abs(tad - tau) < 1e-6) |>
+    mutate(sample = ifelse(tad < 2, "Cmax", "Cmin")) |>
+    select(id, sample, value = all_of(value_col))
+}
+pred <- pick(sim_typ, "Cc") |> rename(pred = value)
+
+rmse_tab <- bind_rows(
+  pick(sim, "sim") |> mutate(reading = "sigma2 as variance (packaged)"),
+  pick(sim_sd, "sim") |> mutate(reading = "sigma2 as SD")
+) |>
+  left_join(pred, by = c("id", "sample")) |>
+  group_by(reading, sample) |>
+  summarise(
+    ME = mean(pred - value),
+    RMSE = sqrt(mean((pred - value)^2)),
+    .groups = "drop"
+  ) |>
+  left_join(data.frame(sample = c("Cmax", "Cmin"), table4 = c(9.00, 4.90)), by = "sample")
+
+knitr::kable(
+  rmse_tab |>
+    dplyr::rename(
+      "Reading of sigma2" = reading, "Sample" = sample,
+      "Simulated ME (mg/L)" = ME, "Simulated RMSE (mg/L)" = RMSE,
+      "Table 4 RMSE (mg/L)" = table4
+    ),
+  digits = 2,
+  caption = "A priori prediction error of 200 simulated patients against Table 4 (group B, n = 20)."
+)
+
+rmse_var <- rmse_tab$RMSE[rmse_tab$reading == "sigma2 as variance (packaged)" & rmse_tab$sample == "Cmin"]
+rmse_sd <- rmse_tab$RMSE[rmse_tab$reading == "sigma2 as SD" & rmse_tab$sample == "Cmin"]
+stopifnot(
+  nrow(rmse_tab) == 4,
+  rmse_sd > 3 * 4.90,
+  rmse_var < rmse_sd / 2
+)
+```
+
+Read as an SD, sigma2 alone would put the trough RMSE near 18.5 mg/L, almost
+four times the 4.90 mg/L the authors measured; read as a variance in
+(mg/L)^2, the residual SD at a 10 mg/L trough is 4.9 mg/L, the Table 4 value.
+The simulated RMSEs under the packaged reading
+(`r round(rmse_var, 1)` mg/L at the trough,
+`r round(rmse_tab$RMSE[rmse_tab$reading == "sigma2 as variance (packaged)" & rmse_tab$sample == "Cmax"], 1)`
+mg/L at the peak) exceed the Table 4 values by a similar factor of roughly 1.5-2
+at both sampling times, because they also carry the inter-individual
+variability (about 30-40% CV on CL, Vc and Vp) over a 200-patient cohort with
+the full group A covariate spread, whereas Table 4 summarises 20 group B
+patients. Under the SD reading the RMSE is around 20 mg/L at both the trough
+and the peak, about four times the trough value the authors measured.
+
+# PKNCA validation
+
+Steady-state AUC over one dosing interval must equal `dose / CL` for every
+subject, whatever its parameters. The check below runs PKNCA on the last
+interval and compares each subject's AUC0-12 with `1000 / cl`, where `cl` is
+that subject's simulated clearance. Both sides use the same drawn parameters,
+so the only difference is the trapezoidal integration error.
+
+```{r pknca}
+conc_df <- sim |>
+  filter(!is.na(Cc)) |>
+  transmute(id, time = tad, Cc, treatment = "1000 mg q12h")
+dose_df <- events |>
+  filter(evid == 1, time == t_last) |>
+  transmute(id, time = 0, amt, treatment = "1000 mg q12h")
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id, concu = "mg/L", timeu = "hr")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg", route = "intravascular", duration = 1)
+intervals <- data.frame(start = 0, end = tau, auclast = TRUE, cmax = TRUE, cmin = TRUE, tmax = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca$result) |>
+  filter(PPTESTCD %in% c("auclast", "cmax", "cmin", "tmax")) |>
+  select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+chk <- nca_wide |>
+  left_join(sim |> distinct(id, cl), by = "id") |>
+  mutate(expected = 1000 / cl, pct_diff = 100 * (auclast - expected) / expected)
+
+stopifnot(
+  abs(median(chk$pct_diff)) < 1,
+  quantile(abs(chk$pct_diff), 0.9) < 2
+)
+
+chk |>
+  group_by(treatment) |>
+  summarise(
+    across(c(cmax, cmin, auclast, expected), ~ median(.x)),
+    `median % diff` = median(pct_diff),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Regimen" = treatment, "Median Cmax (mg/L)" = cmax, "Median Cmin (mg/L)" = cmin,
+    "Median AUC0-12 PKNCA (mg*h/L)" = auclast, "Median dose/CL (mg*h/L)" = expected
+  ) |>
+  knitr::kable(digits = 2, caption = "Steady-state NCA over the last 12-h interval (200 simulated subjects).")
+```
+
+The paper reports no NCA parameters (it reports only the a priori prediction
+error of Table 4), so there is no published NCA table to compare against.
+
+# Assumptions and deviations
+
+* **Residual error, sigma2.** Table 3 prints sigma1 = 23.9 and sigma2 = 18.5
+  for the proportional + additive model of Eq. 3 with no units. sigma1 is taken
+  as a % CV (propSd = 0.239), like the % CV rows above it. sigma2 is read as
+  the additive variance in (mg/L)^2, giving addSd = sqrt(18.5) = 4.301 mg/L,
+  although the Methods name the variance sigma2-squared. The paper's own
+  validation decides it: the residual SD this reading gives at a 10 mg/L trough
+  (4.92 mg/L) and a 30 mg/L peak (8.36 mg/L) matches the Table 4 RMSEs of 4.90
+  and 9.00 mg/L, whereas an 18.5 mg/L SD is about twice a typical trough and
+  nearly four times the trough RMSE the authors measured (section "Prediction
+  error against Table 4"). The question has been put to the authors.
+* **Inter-individual variability.** Eqs. 4-6 print the proportional form
+  `TV * (1 + eta)`. The packaged model uses the log-normal form
+  `TV * exp(eta)` with `omega^2 = log(1 + CV^2)`, which keeps the reported
+  % CVs (29.2, 36.4, 39.8) and keeps every volume positive; with the printed
+  form a 39.8% CV gives a non-positive Vp in about 0.6% of draws. There is no
+  IIV on Q, as in Table 3. No covariances were reported, so the etas are
+  independent.
+* **Non-renal clearance.** The Abstract and Results quote a non-renal
+  clearance of 17 mL/min (28% of a 60 mL/min total) at a typical weight of
+  60 kg, but the Table 3 coefficient gives 0.015 x 60 = 0.9 L/h = 15 mL/min,
+  and the creatinine clearance behind the 60 mL/min total is not stated. The
+  Table 3 estimate is used. The 95% CI of theta2 (-0.001 to 0.039) crosses
+  zero; the point estimate is positive and is used as printed.
+* **Table labels.** Table 3 labels the central volume "Vc (L/h) = theta3 x
+  TBW" and Table 2 labels both volumes "(L/kg) = theta x TBW"; the volumes are
+  in L and the coefficients in L/kg, as the Discussion (Vc 0.41 L/kg, Vp 1.32
+  L/kg) and Results (Vc 25 L at 60 kg) confirm.
+* **Body weight in Table 1.** The total-population mean TBW of 60.61 kg cannot
+  be the pooled mean of the group A (75.00 kg) and group B (71.15 kg) means.
+  The virtual cohort uses the group A values because group A is the
+  model-building cohort.
+* **Creatinine clearance.** The model expects `CRCL` as the paper computed it:
+  Cockcroft-Gault on lean body weight (Eq. 2), multiplied by 0.85 for women and
+  capped at 120 mL/min (the paper applied the cap when serum creatinine was
+  below 0.5 mg/dL). The paper does not say which lean-body-weight formula was
+  used. The model does not apply the cap itself; supply capped values.
+* **Virtual cohort and regimen.** Weight and creatinine clearance are drawn
+  independently from truncated normal distributions with the group A means,
+  SDs and ranges; sex and age do not enter the model. The simulated regimen
+  (1000 mg q12h, 60-min infusion) is a representative choice from the reported
+  practice (mainly twice daily, infusions of at least 60 min, mean 17.3
+  mg/kg/day), not a regimen the paper specifies.
+* **Peak sampling time.** Table 4 peaks were taken 30-60 min after the end of
+  the infusion; the simulation uses 45 min.
