@@ -370,6 +370,8 @@ navbar:
         href: articles/Li_2025_amikacin.html
       - text: "Amikacin (Lim 2025)"
         href: articles/Lim_2025_amikacin.html
+      - text: "Amikacin (Matar 2013)"
+        href: articles/Matar_2013_amikacin.html
       - text: "Amikacin (Matcha 2025)"
         href: articles/Matcha_2025_amikacin.html
       - text: "Amikacin (Pressiat 2022)"
@@ -13541,6 +13543,7 @@ articles:
   - articles/Masters_2021_glasdegib
   - articles/Masters_2022_avelumab
   - articles/Masters_2026_sasanlimab
+  - articles/Matar_2013_amikacin
   - articles/Matcha_2025_amikacin
   - articles/Mathis_2022_berotralstat
   - articles/Matsumoto_2005_TF_505
