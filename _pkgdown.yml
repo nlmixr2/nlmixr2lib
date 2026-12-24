@@ -854,6 +854,8 @@ navbar:
         href: articles/Li_2026_microdose_cocktail_t2d.html
       - text: "Atorvastatin (Stillemans 2022)"
         href: articles/Stillemans_2022_atorvastatin.html
+      - text: "Atorvastatin qsp (Bucher 2011)"
+        href: articles/Bucher_2011_atorvastatin_qsp.html
       - text: "AtractylodesLancea group1day1 (Saeheng 2024)"
         href: articles/Saeheng_2024_atractylodesLancea.html
       - text: "AtractylodesLancea group2day14 (Saeheng 2024)"
@@ -11863,6 +11865,7 @@ articles:
   - articles/Brussee_2016_arginine
   - articles/Brussee_2018_midazolam_pbpk
   - articles/Brussee_2018b_midazolam_children_pbpk
+  - articles/Bucher_2011_atorvastatin_qsp
   - articles/BuchwalderCsajka_1999_angiotensin
   - articles/Budha_2015_rg7652
   - articles/Budha_2023_tislelizumab
