@@ -2499,6 +2499,30 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Carreno_2025_linerixibat.R` (founding example; 8-h and 12-h harmonics on serum C4 synthesis).
 - **Notes:** Extends the `<param>_circ_famp_<qualifier>` family of [[cl_circ_famp_day]] to a production rate and to a numbered multi-harmonic rhythm: the `_<n>` suffix numbers harmonics in the order the source lists them, not by period. Linear (never log-transformed) because the amplitudes are fractions estimated on the natural scale and may be signed. Distinct from `lamp` / `ltacro`, which carry an ABSOLUTE amplitude in the state's units on a single 24-h cosine. A single-harmonic rhythm on `kin` drops the number (`kin_circ_famp`, `tacro`).
 
+### amp1, amp2 (**canonical bare absolute amplitudes of a multi-harmonic additive cosine rhythm**)
+- **Type:** paper-named-param
+- **Role:** Absolute (not fractional) amplitude, in the rhythm's own units, of harmonic `<n>` of a multi-harmonic cosine rhythm that is ADDED to a prediction rather than multiplying a baseline or a rate: `circ <- amp1 * cos(2 * pi * (TCLOCK - tacro1) / P1) + amp2 * cos(2 * pi * (TCLOCK - tacro2) / P2)`. Harmonic `<n>` pairs with acrophase `tacro<n>`. The multi-harmonic absolute-amplitude counterpart of the single-harmonic `lamp` / `amp`, and the absolute-amplitude sibling of the fractional `kin_circ_famp<n>`. The periods `P<n>` are structural constants from the source paper, stated in the model comments.
+- **Source aliases:**
+  - `A 24`, `A 12` / `AMPLI24`, `AMPLI12` -- Tanneau 2022 Table 2 and control stream (2.96 ms on the 24-h harmonic, 1.51 ms on the 12-h harmonic).
+- **Example models:** `Tanneau_2022_bedaquiline_delamanid_QTcF.R` (founding example; two absolute-amplitude harmonics, in ms, added to the QTcF prediction).
+- **Notes:** Carried on the linear scale because the source estimates the amplitudes untransformed; use `lamp<n>` if a future paper estimates them on the log scale. The `_<n>` suffix numbers harmonics in the order the source lists them. Distinct from `kin_circ_famp<n>` (a dimensionless fraction that multiplies a production rate) and from `rbase_circ_famp` (a fraction that multiplies a baseline); `amp<n>` carries an absolute amplitude that is added. A single-harmonic additive rhythm drops the number (`amp` / `lamp`, `tacro`).
+
+### qtmax (**canonical bare maximal effect of time on treatment**)
+- **Type:** paper-named-param
+- **Role:** Maximal (plateau) increment that an empirical effect-of-time-on-treatment term adds to a PD prediction, in the prediction's own units, approached first-order over treatment time: `timeff <- qtmax * (1 - exp(-log(2) / thalf_qtmax * t))`. Pairs with the half-time `thalf_qtmax`. May carry IIV (`etaqtmax`); the founding example uses a proportional random effect `qtmax * (1 + etaqtmax)`.
+- **Source aliases:**
+  - `QT max` / `QTMAX` -- Tanneau 2022 Table 2 and control stream (7.09 ms, the maximal effect of time on QTcF).
+- **Example models:** `Tanneau_2022_bedaquiline_delamanid_QTcF.R` (founding example; a slow QTcF drift over months of TB treatment that rises to 7.09 ms with a 7.52-week half-time).
+- **Notes:** Named for the QTc endpoint that founded it but generic to any additive first-order approach-to-plateau time-on-treatment effect; a future model on another endpoint may reuse it or register an endpoint-specific sibling. Distinct from `emax` (a concentration-driven maximal drug effect) and from the `cl_time_` / `cl_exp_` families (multiplicative time factors on a clearance): `qtmax` is an additive drift driven by time on treatment, not by concentration and not acting on a PK parameter.
+
+### thalf_qtmax (**canonical bare half-time of the approach to the maximal time-on-treatment effect**)
+- **Type:** paper-named-param
+- **Role:** Time (in the model's time unit, or a stated unit) needed to reach half of `qtmax` in the first-order time-on-treatment term `qtmax * (1 - exp(-log(2) / thalf_qtmax * t))`; the first-order rate is `log(2) / thalf_qtmax`. Pairs with `qtmax`.
+- **Source aliases:**
+  - `T 1/2` (time effect) -- Tanneau 2022 Table 2 (7.52 weeks, 'time needed to achieve half of QT max').
+- **Example models:** `Tanneau_2022_bedaquiline_delamanid_QTcF.R` (founding example; 7.52-week half-time of the QTcF drift).
+- **Notes:** A half-life-parameterised rate, following the `thalfrec` / `thalf_age_cl` grammar (`k = log(2) / thalf`). Use `lthalf_qtmax` if a future paper estimates it on the log scale. Distinct from `thalfrec` (effect-compartment recovery) and from a disposition half-life: this half-time governs the onset of an empirical time-on-treatment effect.
+
 ### tacro1, tacro2 (**canonical bare acrophases of a multi-harmonic cosine rhythm**)
 - **Type:** paper-named-param
 - **Role:** Acrophase (time units; the time at which harmonic `<n>` peaks, measured on the model's own time axis) of harmonic `<n>` of a multi-harmonic cosine rhythm, paired with the amplitude `<param>_circ_famp<n>`. Numbered members of the `tacro` family for a rhythm with more than one harmonic.

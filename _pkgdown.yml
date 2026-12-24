@@ -1044,6 +1044,8 @@ navbar:
         href: articles/Koele_2025_bedaquiline_QTc.html
       - text: "Bedaquiline QTcTBT (Koele 2025)"
         href: articles/Koele_2025_bedaquiline_QTc.html
+      - text: "Bedaquiline delamanid QTcF (Tanneau 2022)"
+        href: articles/Tanneau_2022_bedaquiline_delamanid_QTcF.html
       - text: "Bedaquiline dog pbpk (Karakitsios 2025)"
         href: articles/Karakitsios_2025_bedaquiline_lung_pbpk.html
       - text: "Bedaquiline human pbpk (Karakitsios 2025)"
@@ -14500,6 +14502,7 @@ articles:
   - articles/Tang_2026_vixarelimab
   - articles/Tang_2026_zidovudine
   - articles/Tanigawara_2012_garenoxacin
+  - articles/Tanneau_2022_bedaquiline_delamanid_QTcF
   - articles/Tannenbaum_2020_solifenacin
   - articles/Tanzawa_2022_fluconazole
   - articles/Tao_2025_meropenem

@@ -1,0 +1,426 @@
+---
+title: "Bedaquiline + delamanid QTcF interaction (Tanneau 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bedaquiline + delamanid QTcF interaction (Tanneau 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Tanneau_2022_bedaquiline_delamanid_QTcF"))$reference`
+* Article: <https://doi.org/10.1002/cpt.2685> (PMC9474693)
+* Supplement: the NONMEM control stream `CPT-112-873-s001.mod` (Figure S2),
+  Figure S1 and Tables S1-S3, at the same address.
+
+Tanneau 2022 analysed the DELIBERATE trial, in which adults with
+multidrug-resistant tuberculosis were randomised 1:1:1 to bedaquiline,
+delamanid, or both, on a multidrug background regimen that excluded the
+QT-prolonging drugs clofazimine and moxifloxacin. The Fridericia-corrected QT
+interval (QTcF) was related to the plasma concentrations of the two drugs and
+their metabolites with a population pharmacodynamic model. The metabolites, not
+the parent drugs, drove the effect: bedaquiline's **M2** and delamanid's
+**DM-6705**. The two were best described as agonists of a common cardiac
+receptor that compete for binding, so each raises the other's apparent EC50 - a
+competitive-interaction model (Eq. 3) that is "close to additivity" but not
+synergistic in the analysed concentration range.
+
+The packaged model `Tanneau_2022_bedaquiline_delamanid_QTcF` is the final model
+of Table 2. It is PD-only: the M2 and DM-6705 plasma concentrations are supplied
+as time-varying covariates (`CP_BEDAQUILINE_M2_NGML`, `CP_DM6705_NGML`), for
+example from upstream PK models, and the model has no PK disposition of its own.
+The prediction is the sum of four parts:
+
+`QTcF = baseline + time-on-treatment effect + circadian rhythm + drug effect`
+
+the baseline carrying additive effects of serum potassium, female sex, Black
+African race and age.
+
+# Population
+
+```{r population}
+mod <- readModelDb("Tanneau_2022_bedaquiline_delamanid_QTcF")
+str(mod()$population)
+```
+
+80 of the 84 enrolled participants received study treatment and are in the
+analysis (28 bedaquiline, 26 delamanid, 26 combination; Table 1). Triplicate
+ECGs were taken at baseline and every 2 weeks to Week 24, about 4-6 hours post
+dose and before lunch. No participant exceeded 500 ms absolute QTcF. The model
+is built on a previously published M2-QTcF base model (ref 18, 430 participants)
+refitted here with the NONMEM PRIOR functionality to stabilise estimation on the
+28-participant bedaquiline arm; no covariate search was performed on top of it.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to Table 2 of
+Tanneau 2022 ("Parameters estimates and uncertainty of the final model"). The
+structural values are the final estimates of Table 2; the supplemental control
+stream carries initial estimates, so it is used only for the equation structure
+and for the IIV correlations that Table 2 does not print.
+
+| Quantity | Parameter | Value | Source |
+|---|---|---|---|
+| Baseline QTcF (reference subject) | `lrbase` | log(401) ms | Table 2 'QTcF 0' |
+| Potassium on baseline, per mmol/L from 4.150 | `e_pot_rbase` | -1.25 ms | Table 2 'Effect of potassium levels' |
+| Female sex on baseline | `e_sexf_rbase` | 6.67 ms | Table 2 'Effect of being a female' |
+| Black African race on baseline | `e_race_black_rbase` | -7.14 ms | Table 2 'Effect of being black' |
+| Age on baseline, per year from 35 | `e_age_rbase` | 0.366 ms/y | Table 2 'Effect of age' |
+| Shared maximal drug effect | `emax` | 25.9 ms | Table 2 'E max' (footnote a) |
+| EC50 of M2 | `lec50_m2` | log(695) ng/mL | Table 2 'EC 50,M2' |
+| EC50 of DM-6705 | `ec50_dm6705` | 205 ng/mL | Table 2 'EC 50,DM-6705' |
+| Maximal time-on-treatment effect | `qtmax` | 7.09 ms | Table 2 'QT max' |
+| Half-time of the time effect | `thalf_qtmax` | 7.52 weeks | Table 2 'T 1/2' |
+| 24-h circadian amplitude / acrophase | `amp1` / `tacro1` | 2.96 ms / 4.76 h | Table 2 'A 24' / 'phi24' |
+| 12-h circadian amplitude / acrophase | `amp2` / `tacro2` | 1.51 ms / 4.32 h | Table 2 'A 12' / 'phi12' |
+| IIV baseline / QT max / EC50,M2 (block) | `etalrbase`, `etaqtmax`, `etalec50_m2` | 3.73% / 166% / 155% CV | Table 2; off-diagonals from control stream |
+| Box-Cox lambda on the two residual IIVs | `boxcox_re_add` / `boxcox_re_repl` | 3.89 / 0.874 | Table 2 'Box-Cox IIV RUV' / 'RUV repl' |
+| IIV on the two residual components | `eta_re_add` / `eta_re_repl` | 20.0% / 23.5% CV | Table 2 |
+| Additive residual SDs | `addSd` / `addSdRepl` | 8.77 / 5.29 ms | Table 2 'Additive RUV' / 'RUV repl' |
+
+## The IIV correlation block
+
+Table 2 prints the diagonal IIV as a %CV with the footnote "CV is reported as
+the square root of the variance", so the variances are `(CV/100)^2`:
+`0.0373^2`, `1.66^2`, `1.55^2`. Table 2 reports no off-diagonal correlations, so
+the correlations are taken from the authors' initial-estimate control stream
+(`$OMEGA BLOCK(3)`) and combined with the final variances,
+`cov = r * sqrt(var_i * var_j)`. The resulting matrix must be positive-definite;
+this is re-checked here.
+
+```{r omega-block}
+v1 <- 0.0373^2 # baseline QTcF 0 (3.73% CV)
+v2 <- 1.66^2 # QT max (166% CV, proportional eta)
+v3 <- 1.55^2 # EC50,M2 (155% CV)
+# correlations implied by the control stream BLOCK(3):
+#   0.00138 ; -0.00673 2.7 ; 0.0147 0.784 2.23
+r12 <- -0.00673 / sqrt(0.00138 * 2.7)
+r13 <- 0.0147 / sqrt(0.00138 * 2.23)
+r23 <- 0.784 / sqrt(2.7 * 2.23)
+Omega <- matrix(c(
+  v1, r12 * sqrt(v1 * v2), r13 * sqrt(v1 * v3),
+  r12 * sqrt(v1 * v2), v2, r23 * sqrt(v2 * v3),
+  r13 * sqrt(v1 * v3), r23 * sqrt(v2 * v3), v3
+), 3, 3)
+ev <- eigen(Omega, symmetric = TRUE, only.values = TRUE)$values
+round(ev, 5)
+# All eigenvalues positive => positive-definite (3.420, 1.738, 0.00123).
+stopifnot(all(ev > 0))
+```
+
+# The drug-effect model (Eq. 3)
+
+With `A` = M2 (`CP_BEDAQUILINE_M2_NGML`) and `B` = DM-6705 (`CP_DM6705_NGML`),
+the competitive-interaction drug effect is
+
+```
+DE = Emax * A / (EC50,M2 * (1 + B / EC50,DM6705) + A)
+   + Emax * B / (EC50,DM6705 * (1 + A / EC50,M2) + B)
+```
+
+The presence of one metabolite inflates the other's apparent EC50, shifting its
+concentration-response curve to the right. The closed form below reproduces the
+model's drug effect exactly and is used as the reference for the figure checks.
+
+```{r de-closed-form}
+emax <- 25.9
+ec50_m2 <- 695
+ec50_dm6705 <- 205
+de_m2 <- function(A, B) emax * A / (ec50_m2 * (1 + B / ec50_dm6705) + A)
+de_dm6705 <- function(A, B) emax * B / (ec50_dm6705 * (1 + A / ec50_m2) + B)
+de_total <- function(A, B) de_m2(A, B) + de_dm6705(A, B)
+```
+
+## Isolating the drug effect from the packaged model
+
+`rxode2::zeroRe()` removes the random effects; the drug effect is isolated as
+the difference between a solve at the given concentrations and a solve with both
+concentrations set to zero (which removes `DE` and leaves baseline, time effect
+and circadian unchanged). The reference subject is the typical DELIBERATE
+participant: 35 years, 54 kg, non-Black, with median potassium; evaluated at
+the start of treatment (`time = 0`, so the time effect is zero) and a fixed
+clock time.
+
+```{r de-from-model}
+mod0 <- rxode2::zeroRe(mod)
+
+de_from_model <- function(A, B, tclock = 12) {
+  ev <- data.frame(
+    id = seq_along(A), time = 0, evid = 0L, amt = 0, cmt = NA_character_,
+    POT = 4.150, SEXF = 0, RACE_BLACK = 0, AGE = 35, TCLOCK = tclock,
+    CP_BEDAQUILINE_M2_NGML = A, CP_DM6705_NGML = B
+  )
+  ev0 <- transform(ev, CP_BEDAQUILINE_M2_NGML = 0, CP_DM6705_NGML = 0)
+  with_conc <- as.data.frame(rxode2::rxSolve(mod0, ev))$QTcF
+  no_conc <- as.data.frame(rxode2::rxSolve(mod0, ev0))$QTcF
+  with_conc - no_conc
+}
+
+A_med <- 196.4 # M2 median across ECG timepoints (Table 1)
+B_med <- 67.4 # DM-6705 median across ECG timepoints (Table 1)
+
+# Instrument check: the packaged model reproduces the closed form exactly.
+A_grid <- c(0, 50, 100, 200, 400, 800)
+B_grid <- c(0, 25, 50, 100, 200)
+stopifnot(
+  max(abs(de_from_model(A_grid, rep(B_med, length(A_grid))) -
+    de_total(A_grid, B_med))) < 1e-7,
+  max(abs(de_from_model(rep(A_med, length(B_grid)), B_grid) -
+    de_total(A_med, B_grid))) < 1e-7
+)
+```
+
+# EC50 ratios (Discussion)
+
+The Discussion reports that the ratio of the median concentration to the typical
+EC50 was "0.28 for M2 and 0.33 for DM-6705", of the same magnitude, and that the
+low ratios mean the combined effect is close to additivity. These ratios are a
+direct check that the two EC50 values were transcribed correctly.
+
+```{r ec50-ratios}
+ratio_m2 <- A_med / ec50_m2
+ratio_dm6705 <- B_med / ec50_dm6705
+c(M2 = ratio_m2, DM6705 = ratio_dm6705)
+stopifnot(
+  abs(ratio_m2 - 0.28) < 0.01,
+  abs(ratio_dm6705 - 0.33) < 0.01
+)
+```
+
+# Competitive interaction reduces apparent potency
+
+The signature of the competitive model is that each metabolite's effect is
+smaller in the presence of the other than it would be alone. At the median
+concentrations, M2's contribution falls when DM-6705 is present, and the
+combined effect is less than the sum of the two separate effects (the
+antagonistic interaction, `beta > 1` against Bliss independence).
+
+```{r interaction}
+m2_alone <- de_m2(A_med, 0)
+m2_with_dm6705 <- de_m2(A_med, B_med)
+dm6705_alone <- de_dm6705(0, B_med)
+combined <- de_total(A_med, B_med)
+separate_sum <- m2_alone + dm6705_alone
+tibble::tibble(
+  quantity = c(
+    "M2 effect alone", "M2 effect with DM-6705",
+    "DM-6705 effect alone", "Combined (both present)",
+    "Sum of separate effects"
+  ),
+  QTcF_ms = c(m2_alone, m2_with_dm6705, dm6705_alone, combined, separate_sum)
+) |>
+  dplyr::rename("Quantity" = quantity, "Drug effect (ms)" = QTcF_ms) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  # each metabolite's apparent potency is reduced by the other
+  m2_with_dm6705 < m2_alone,
+  # combined is less than additive (antagonism), but of similar magnitude
+  combined < separate_sum,
+  combined > 0.7 * separate_sum
+)
+```
+
+# Replicate Figure 4
+
+Figure 4 plots the drug-induced QTcF increase against each metabolite's
+concentration, stratified by arm: for the combination arm, one metabolite varies
+while the other is held at its observed median; for the single-drug arms, the
+other metabolite is zero. The near-parallel combination and single-drug lines,
+with a modest downward shift for the combination, are the "close to additivity"
+picture of the Discussion.
+
+```{r figure-4, fig.height = 4}
+A_seq <- seq(0, 500, length.out = 60)
+B_seq <- seq(0, 200, length.out = 60)
+fig4 <- bind_rows(
+  tibble::tibble(
+    panel = "M2 varying", conc = A_seq,
+    `Combination (other at median)` = de_total(A_seq, B_med),
+    `Single drug (other = 0)` = de_total(A_seq, 0)
+  ),
+  tibble::tibble(
+    panel = "DM-6705 varying", conc = B_seq,
+    `Combination (other at median)` = de_total(A_med, B_seq),
+    `Single drug (other = 0)` = de_total(0, B_seq)
+  )
+) |>
+  tidyr::pivot_longer(c(`Combination (other at median)`, `Single drug (other = 0)`),
+    names_to = "arm", values_to = "de"
+  )
+
+ggplot(fig4, aes(conc, de, colour = arm)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(
+    x = "Metabolite concentration (ng/mL)",
+    y = "Drug-induced QTcF increase (ms)", colour = NULL,
+    caption = "Replicates Figure 4 of Tanneau 2022 (drug-effect component)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Time-on-treatment and circadian components
+
+The baseline, the slow approach over weeks to the maximal time effect, and the
+two-harmonic circadian rhythm each have a closed-form value that the packaged
+model reproduces. The checks below pin the covariate effects, the circadian
+amplitude envelope, and the time effect at its half-time.
+
+```{r components}
+# Covariate effects on baseline: deterministic shifts at time 0, concentrations 0.
+base_at <- function(POT = 4.150, SEXF = 0, RACE_BLACK = 0, AGE = 35, tclock = 4.76) {
+  ev <- data.frame(
+    id = 1, time = 0, evid = 0L, amt = 0, cmt = NA_character_,
+    POT = POT, SEXF = SEXF, RACE_BLACK = RACE_BLACK, AGE = AGE, TCLOCK = tclock,
+    CP_BEDAQUILINE_M2_NGML = 0, CP_DM6705_NGML = 0
+  )
+  as.data.frame(rxode2::rxSolve(mod0, ev))$QTcF
+}
+ref <- base_at()
+stopifnot(
+  abs(base_at(SEXF = 1) - ref - 6.67) < 1e-6,
+  abs(base_at(RACE_BLACK = 1) - ref - (-7.14)) < 1e-6,
+  abs(base_at(AGE = 45) - ref - 0.366 * 10) < 1e-6,
+  abs(base_at(POT = 5.150) - ref - (-1.25)) < 1e-6
+)
+
+# Time-on-treatment effect: at t = thalf (7.52 weeks) the effect is half of qtmax.
+qtmax <- 7.09
+thalf_wk <- 7.52
+timeff_at <- function(week, tclock = 4.76) {
+  ev <- data.frame(
+    id = 1, time = week * 7 * 24, evid = 0L, amt = 0, cmt = NA_character_,
+    POT = 4.150, SEXF = 0, RACE_BLACK = 0, AGE = 35, TCLOCK = tclock,
+    CP_BEDAQUILINE_M2_NGML = 0, CP_DM6705_NGML = 0
+  )
+  as.data.frame(rxode2::rxSolve(mod0, ev))$QTcF - base_at(tclock = tclock)
+}
+stopifnot(
+  abs(timeff_at(thalf_wk) - qtmax / 2) < 1e-5,
+  abs(timeff_at(1e4) - qtmax) < 1e-4
+)
+
+# Circadian envelope: |circ| never exceeds amp1 + amp2 = 2.96 + 1.51. With the
+# reference covariates every covariate effect is zero, so base_at(tc) is
+# exactly the baseline (401 ms) plus the circadian term at clock time tc.
+tclocks <- seq(0, 24, by = 0.25)
+circ <- vapply(tclocks, function(tc) base_at(tclock = tc) - 401, numeric(1))
+stopifnot(max(abs(circ)) <= 2.96 + 1.51 + 1e-6)
+```
+
+# Virtual cohort and residual-error path
+
+The individual data are not public. A small cohort exercises the full stochastic
+path, including the correlated IIV block and the Box-Cox-transformed residual
+errors, so the vignette renders the code paths that a user would run. The
+metabolite concentrations are held at their observed medians (the model has no
+PK of its own), ECGs are taken every two weeks to Week 24, and the typical
+covariate profile is used. 120 virtual subjects, within the 200-per-arm cap.
+
+```{r cohort}
+rxode2::rxSetSeed(2022)
+n_sub <- 120L
+weeks <- seq(0, 24, by = 2)
+cohort <- tidyr::crossing(id = seq_len(n_sub), week = weeks) |>
+  mutate(
+    time = week * 7 * 24,
+    evid = 0L, amt = 0, cmt = NA_character_,
+    POT = 4.150, SEXF = 0, RACE_BLACK = 0, AGE = 35,
+    TCLOCK = 5, # mid-morning ECG, before lunch
+    CP_BEDAQUILINE_M2_NGML = A_med, CP_DM6705_NGML = B_med
+  ) |>
+  arrange(id, time)
+
+sim <- as.data.frame(rxode2::rxSolve(mod, cohort,
+  keep = c("week")
+))
+
+pct <- sim |>
+  group_by(week) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+knitr::kable(pct, digits = 1)
+```
+
+The simulated QTcF stays well within the physiologic range the trial observed
+(no participant above 500 ms), and the on-treatment median rises above the
+pre-treatment median by the combined drug and time effect.
+
+```{r cohort-checks}
+stopifnot(
+  # physiologic: no absurd predictions
+  all(sim$sim > 300 & sim$sim < 550),
+  # the on-treatment median is higher than at the start of treatment
+  pct$p50[pct$week == 24] > pct$p50[pct$week == 0],
+  # the rise over 24 weeks is of the order the model's components imply
+  # (drug effect ~9.8 ms at the medians plus the time effect approaching qtmax)
+  (pct$p50[pct$week == 24] - pct$p50[pct$week == 0]) > 2
+)
+```
+
+# A note on the published simulations
+
+The paper's headline simulations - a maximum median drug-induced QTcF increase
+of about 20 ms, and the once-daily-versus-approved-regimen comparison of
+Figure 3 - require the full time course of M2 and DM-6705 concentrations under
+each dosing regimen, generated from the upstream bedaquiline and delamanid PK
+models (refs 16, 17) that are not part of this PD-only model. They are therefore
+not reproduced here; the checks above validate the drug-effect, baseline,
+time-on-treatment and circadian structure directly against Table 2 and the
+Discussion.
+
+# Assumptions and deviations
+
+* **Structural values from Table 2, structure from the control stream.** The
+  supplemental control stream `CPT-112-873-s001.mod` carries initial estimates
+  (for example Emax 26.8 vs the final 25.9, EC50,M2 783 vs 695), so every
+  `ini()` value is the Table 2 final estimate; the control stream is used only
+  for the equation structure and for the IIV correlations Table 2 omits.
+* **IIV correlation block.** Table 2 prints only the diagonal %CV. The
+  off-diagonals of the baseline / QT max / EC50,M2 block are the correlations of
+  the control stream's initial-estimate `$OMEGA BLOCK(3)` (-0.110, +0.265,
+  +0.320) combined with the Table 2 final variances; the resulting matrix is
+  positive-definite (re-checked above). The baseline eta is exponential, the QT
+  max eta proportional, and the EC50,M2 eta exponential.
+* **Box-Cox residual IIV.** The control stream applies the Petersson (2009)
+  Box-Cox transform to the IIV on the two additive residual-error components
+  (lambda 3.89 and 0.874, Table 2). Its lines 80-81 carry an off-by-one THETA
+  index typo - they use `THETA(15)` and `THETA(16) = 205` (the EC50,DM-6705) as
+  the exponents, which overflows for a normal eta - and a stray `CACOV` term on
+  line 77 is the leftover of a calcium covariate removed from an earlier model
+  version, which shifted the THETA indices. The model uses the standard
+  Petersson transform with each component's own lambda, `(exp(eta)^lambda - 1) /
+  lambda`, which is what the fitted model (and Table 2) describe.
+* **Residual error structure.** The control stream adds a per-timepoint
+  misspecification error and a per-replicate error on one record, with the three
+  triplicate replicates sharing a common variance (`$SIGMA BLOCK(1) SAME`).
+  rxode2 has no replicate (L2) structure, so the model uses the marginal SD of a
+  single reading, `sqrt((addSd * exp(phi_re_add))^2 + (addSdRepl *
+  exp(phi_re_repl))^2)`, exact for single readings and treating triplicate
+  readings as independent.
+* **Potassium unit.** Table 2 writes the potassium effect as "ms per IU/L", a
+  typo for mmol/L; Table 1 reports potassium in mmol/L and the median 4.150 is in
+  mmol/L. The covariate `POT` is in mmol/L.
+* **Missing covariates.** The control stream imputes missing potassium to 4.150
+  mmol/L and missing age to 35 years (the medians); supply those values for
+  subjects without a measurement.
+* **Metabolite concentrations are covariates.** The model is PD-only; M2 and
+  DM-6705 concentrations are supplied as the covariates `CP_BEDAQUILINE_M2_NGML`
+  and `CP_DM6705_NGML`. The virtual cohort holds them at their observed medians,
+  which is an approximation of the trial's time-varying individual profiles.
+* **Reference subject.** The typical DELIBERATE participant (35 years, 54 kg,
+  non-Black, median potassium) is used for the typical-value checks, matching the
+  paper's simulation covariate choice.

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Tanneau 2022 bedaquiline + delamanid QTcF interaction ([doi:10.1002/cpt.2685](https://doi.org/10.1002/cpt.2685)) -- adults with multidrug-resistant tuberculosis (DELIBERATE trial); registers the covariate `CP_BEDAQUILINE_M2_NGML` and the parameters `amp1` / `amp2`, `qtmax` and `thalf_qtmax`.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

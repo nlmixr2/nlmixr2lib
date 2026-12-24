@@ -9135,6 +9135,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `ReigLopez_2020_mbq167_her2_mouse_tgi.R`, `ReigLopez_2020_mbq167_tnbc_mouse_tgi.R` (Simeoni TGI in HER2+ MDA-MB-435 and triple-negative MDA-MB-231 orthotopic xenografts in athymic nude mice).
 - **Notes:** Specific scope; MBQ-167-specific. Follows the established `CP_<drug>_<units>` family (`CP_TUVUSERTIB_NGML`, `CP_FBX_NGML`, `CP_BMS911543_UM`); the name keeps the development code because no INN exists. Reig-Lopez 2020 generated the trajectory with a Simcyp Animal V19 whole-body PBPK model whose modified mouse physiology is not published, so users must supply it. With the published Hill coefficient of 0.5, the kill rate is sensitive to the low-concentration tail of each dosing interval; supply the full profile on a fine grid with linear covariate interpolation.
 
+### CP_BEDAQUILINE_M2_NGML (**canonical for instantaneous bedaquiline M2 metabolite plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous total plasma concentration of M2 (N-desmethyl bedaquiline), the active metabolite of bedaquiline, supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in PD-only concentration-QTc models where M2, not the parent, drives the QTcF effect.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters a competitive-interaction Emax drug-effect term (`EE_M2 = Emax * CP_BEDAQUILINE_M2_NGML / (EC50,M2 * (1 + CP_DM6705_NGML / EC50,DM6705) + CP_BEDAQUILINE_M2_NGML)`). Set to 0 to recover the metabolite-free prediction.
+- **Source aliases:**
+  - `CONCM2` -- Tanneau 2022 control stream CPT-112-873-s001.mod `$INPUT` column (model-predicted individual M2 concentration at each ECG time).
+- **Example models:** `Tanneau_2022_bedaquiline_delamanid_QTcF.R` (M2 drives one arm of the competitive-interaction drug effect, with EC50,M2 = 695 ng/mL).
+- **Notes:** Follows the `CP_<drug>_<units>` precedent, with the drug-and-metabolite token matching `AUC_BEDAQUILINE_M2` and the `CP_<drug>_M<n>_<units>` form of `CP_FRUQUINTINIB_M11_NGML`. Deliberately distinct from `CP_M2_NGML` (abemaciclib's LSN3106726 metabolite), whose bare `M2` token is tied to that paper's nomenclature. M2 is the metabolite responsible for bedaquiline's QTcF prolongation (Tanneau 2022 Results). Can be fed from an upstream bedaquiline/M2 PK model.
+
 ### CP_DELAMANID_NGML (**canonical for instantaneous delamanid plasma concentration as a time-varying PD driver**)
 - **Description:** Instantaneous total plasma concentration of delamanid, supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in PD-only linear mixed-effects concentration-QTc models.
 - **Units:** ng/mL
@@ -9154,7 +9165,7 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Reference category:** n/a -- enters as a linear-slope term `DeltaQTc = e0 + slope * CP_DM6705_NGML + ...` with the slope in ms per ng/mL. Set to 0 to recover the drug-free prediction.
 - **Source aliases:**
   - `C` (DM-6705 concentration) -- Sasaki 2022 Methods equation and Table S5 (UPLC-MS/MS, LLOQ 1.00 ng/mL).
-- **Example models:** `Sasaki_2022_delamanid_QTc_dm6705.R` (pediatric concentration-DeltaQTcB model; slope 0.0613 ms per ng/mL, the significant relationship of that analysis).
+- **Example models:** `Sasaki_2022_delamanid_QTc_dm6705.R` (pediatric concentration-DeltaQTcB model; slope 0.0613 ms per ng/mL, the significant relationship of that analysis), `Tanneau_2022_bedaquiline_delamanid_QTcF.R` (DM-6705 drives one arm of the competitive-interaction drug effect, with EC50,DM-6705 = 205 ng/mL).
 - **Notes:** Follows the `CP_<drug>_<units>` precedent. The metabolite token matches the registered `dm6705` metabolite suffix. Can be fed from the `Cc_dm6705` output of `Sasaki_2022_delamanid.R`. DM-6705 is the most potent hERG inhibitor among delamanid and its metabolites (IC50 0.04 ug/mL; Sasaki 2022 Discussion).
 
 ### CP_ABE_NGML (**canonical for instantaneous abemaciclib plasma concentration as a time-varying target-engagement driver**)
