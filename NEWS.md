@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Camargo 2025 linalool intravenous and oral population PK ([doi:10.3390/ph19010037](https://doi.org/10.3390/ph19010037)) -- preclinical Wistar and spontaneously hypertensive rats.
+- Add Kamigaso 2026 vornorexant oral PK and translational OX1/OX2 receptor occupancy model ([doi:10.1002/prp2.70217](https://doi.org/10.1002/prp2.70217)) -- healthy Japanese adults (two-stage one-compartment fasting PK coupled to rat-derived sigmoid Emax OX1/OX2 receptor occupancy).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
