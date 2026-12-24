@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sutter 2026 gadoquatrane adult and pediatric population PK models ([doi:10.1002/cpt.70579](https://doi.org/10.1002/cpt.70579)) -- adults with normal to moderately impaired renal function and children from birth to < 18 years receiving the MRI contrast agent.
+- Add Ernest 2026 rabbit site-of-disease PK models for 20 anti-tuberculosis drugs and candidates (BDQ, BTZ-043, CFZ, DLM, GFB, GSK-286, GTX, INH, MXF, PMD, PZA, QBS, RBT, RIF, RPT, RZL, SZD, TBAJ-587, TBAJ-876, TBD-11) linking plasma PK to uninvolved lung, cellular lesion and caseum compartments ([doi:10.1038/s41467-026-78502-z](https://doi.org/10.1038/s41467-026-78502-z)) -- Mycobacterium tuberculosis-infected New Zealand White rabbits.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
