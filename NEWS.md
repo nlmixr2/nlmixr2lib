@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Strasser 2025 antigen-dependent IgG1/IgG3/IgG4 oligomerization QSP models ([doi:10.1002/smsc.202500149](https://doi.org/10.1002/smsc.202500149)) -- in vitro, IgG on DNP supported lipid bilayers.
+- Add Gueorguieva 2025 donanemab PK and amyloid-plaque exposure-response ([doi:10.1002/alz.70491](https://doi.org/10.1002/alz.70491)) -- adults with early symptomatic Alzheimer's disease.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
