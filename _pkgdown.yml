@@ -8618,6 +8618,8 @@ navbar:
         href: articles/Vellinga_2025_remimazolam.html
       - text: "Remimazolam bis (Zhou 2018)"
         href: articles/Zhou_2018_remimazolam.html
+      - text: "Remimazolam mbp (Oh 2025)"
+        href: articles/Oh_2025_remimazolam_mbp.html
       - text: "Remimazolam moaas (Vellinga 2025)"
         href: articles/Vellinga_2025_remimazolam.html
       - text: "Remimazolam moaas (Zhou 2018)"
@@ -13795,6 +13797,7 @@ articles:
   - articles/Ogungbenro_2009_penciclovir
   - articles/Ogungbenro_2019_simvastatin
   - articles/Ogusu_2014_valproic_acid
+  - articles/Oh_2025_remimazolam_mbp
   - articles/Ohara_2014_warfarin_s
   - articles/Ohk_2022_sumatriptan
   - articles/Oishi_2014_fesoterodine
