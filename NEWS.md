@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lisowski 2026 PB28 SARS-CoV-2 inhibition ([doi:10.1007/s11538-026-01642-2](https://doi.org/10.1007/s11538-026-01642-2)) -- in vitro A549-ACE2 cells (stage-structured viral dynamics, end-point viral-load and cell-viability concentration-response models).
+- Add Rodallec 2026 paclitaxel and subcutaneous paclitaxel-polyacrylamide polymer prodrug (Ptx-PAAm) population PK and reduced-Gompertz / Simeoni tumor growth inhibition model ([doi:10.1002/adhm.202505872](https://doi.org/10.1002/adhm.202505872)) -- BALB/c mice (PK) and BALB/c nude mice bearing MCF-7 human breast cancer xenografts (PD).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
