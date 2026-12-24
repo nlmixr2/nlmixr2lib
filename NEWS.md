@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kang 2026 abacavir ([doi:10.1128/aac.00702-26](https://doi.org/10.1128/aac.00702-26)) -- HIV-exposed term neonates and children with HIV-1 up to 13 years.
+- Add Costa 2026 lamivudine ([doi:10.1128/aac.00701-26](https://doi.org/10.1128/aac.00701-26)) -- HIV-exposed term neonates and children and adolescents living with HIV-1 (IMPAACT 2019, PETITE and five earlier paediatric studies).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
