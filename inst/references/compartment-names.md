@@ -7509,6 +7509,14 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Source aliases:** none.
 - **Example models:** ADC popPK extractions with DXd payload.
 
+### eema (**canonical E,E-muconic acid benzene-metabolite suffix**)
+- **Type:** metabolite-suffix
+- **Role:** E,E-muconic acid (EEMA; also "muconic acid", "MA"), the ring-opened terminal urinary metabolite of benzene and the most discriminating low-dose benzene biomarker. Used as the metabolite suffix of a urinary observation, `Curine_eema`, in static exposure-metabolism models that regress urinary EEMA on urinary benzene. No EEMA ODE state is carried; the observation is algebraic.
+- **Source aliases:**
+  - `MA` / `[MA]` -- Thomas 2025 throughout (Eq. 2, Table 2, Figures 2-3). The chemical acronym `eema` is used rather than the generic two-letter `ma`.
+- **Example models:** `Thomas_2025_benzene_femaleNonsmoker.R` (founding example), `Thomas_2025_benzene_maleNonsmoker.R`, `Thomas_2025_benzene_maleSmoker.R` (two-pathway Michaelis-Menten-like urinary EEMA vs urinary benzene).
+- **Notes:** A benzene metabolite, not an ADC payload or sibling drug; it reuses the metabolite-suffix machinery only so that `Curine_eema` passes `.checkObservation()` via the `C` + `urine_<metab>` rule. Distinct from the phenolic benzene metabolites (phenol, hydroquinone, catechol) and S-phenylmercapturic acid, which Thomas 2025 measured but did not model.
+
 ### sn38 (**canonical SN-38 payload suffix**)
 - **Type:** metabolite-suffix
 - **Role:** SN-38 (topoisomerase-I-inhibitor) ADC payload species suffix. Also the active-metabolite suffix for irinotecan (CPT-11), of which SN-38 is the carboxylesterase hydrolysis product; the same token serves both roles because it names the same chemical species.

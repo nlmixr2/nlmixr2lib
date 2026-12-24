@@ -1138,6 +1138,12 @@ navbar:
         href: articles/Kado_2023_benzathine_benzylpenicillin_g.html
       - text: "Benzene (Bois 1996)"
         href: articles/Bois_1996_benzene.html
+      - text: "Benzene femaleNonsmoker (Thomas 2025)"
+        href: articles/Thomas_2025_benzene_metabolism.html
+      - text: "Benzene maleNonsmoker (Thomas 2025)"
+        href: articles/Thomas_2025_benzene_metabolism.html
+      - text: "Benzene maleSmoker (Thomas 2025)"
+        href: articles/Thomas_2025_benzene_metabolism.html
       - text: "Benznidazole (Altcheh 2023)"
         href: articles/Altcheh_2023_benznidazole.html
       - text: "Benznidazole (Assmus 2025)"
