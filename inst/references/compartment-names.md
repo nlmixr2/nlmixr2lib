@@ -3185,6 +3185,20 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Jakobsson_2026_velsecorat.R`.
 - **Notes:** Ratified by the maintainers 2026-11-20 (PMC13245144). A model carrying this state is simulation-only: the latent path is a random draw rather than being marginalised by the forward recursion, so an nlmixr2 fit of it would use the wrong likelihood. Distinct from the continuous-time `s_<state>` multistate namespace, whose states are probabilities solved as ODEs.
 
+### state_ada (**canonical latent state of a three-state anti-drug-antibody hidden Markov model**)
+- **Type:** compartment
+- **Role:** Simulated latent state of a discrete-time ADA hidden Markov chain: 1 = transient ADA negative, 2 = transient ADA positive, 3 = absorbing non-ADA developer. Carried from record to record with `state_prev <- lag(state_ada)` and switched with an `rxunif()` draw against the per-record transition probabilities. Not an ODE state and not observed; returned as an output column for inspecting simulated latent paths.
+- **Source aliases:** `HMS` (Leisegang 2024 supplement File S1 simulation block; Markov states of Figure 1).
+- **Example models:** `Leisegang_2024_satralizumab.R`.
+- **Notes:** Ratified by the maintainers 2026-12-24 (PMC11646947). A model carrying this state is simulation-only, as for `state_low`. Distinct from the continuous-time `s_adaneg` / `s_adapos` probabilities, which are solved as ODEs, and from the binary output `ada_status`.
+
+### ada_titer (**canonical simulated log2 anti-drug-antibody titer output**)
+- **Type:** compartment
+- **Role:** Simulated anti-drug-antibody titer on the log2 step scale, an integer count drawn in `model()` from a Poisson distribution with the current latent state's rate (`rxpois()`), right-censored at the assay's top step (10 in the founding model). Zero is an ADA-negative sample.
+- **Source aliases:** `DV`, `SDV2` (Leisegang 2024 supplement File S1; 'ADA titers', log(2) scale).
+- **Example models:** `Leisegang_2024_satralizumab.R`.
+- **Notes:** Ratified by the maintainers 2026-12-24 (PMC11646947). An OUTPUT. The input covariate `ADA_TITER` is an observed titer column; `ada_status` is a binary status endpoint. Because the value is drawn in `model()`, a model emitting it has no residual-error line for it and is simulation-only.
+
 ### fvcpp (**canonical FVC percent predicted**)
 - **Type:** compartment
 - **Role:** Forced vital capacity expressed as a percentage of a reference-equation predicted value -- the primary efficacy endpoint of the fibrosing interstitial-lung-disease trials (INPULSIS-1/2, SENSCIS, INBUILD, InPedILD) and the basis of nintedanib's approved labelling in adults and children.

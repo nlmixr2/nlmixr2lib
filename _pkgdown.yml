@@ -9222,6 +9222,8 @@ navbar:
         href: articles/Masters_2026_sasanlimab.html
       - text: "Sasanlimab teae grade3 (Masters 2026)"
         href: articles/Masters_2026_sasanlimab.html
+      - text: "Satralizumab (Leisegang 2024)"
+        href: articles/Leisegang_2024_satralizumab.html
       - text: "Savolitinib (Shahraz 2026)"
         href: articles/Shahraz_2026_savolitinib.html
       - text: "Savolitinib orr allcomers (Shahraz 2026)"
@@ -13274,6 +13276,7 @@ articles:
   - articles/Lei_2026_meropenem
   - articles/Leil_2014_4betaHydroxycholesterol
   - articles/Leil_2021_rheumatoidArthritis_das28_mbma
+  - articles/Leisegang_2024_satralizumab
   - articles/Leroux_2016_cefotaxime
   - articles/Leroux_2018_fluconazole_micafungin
   - articles/Leroux_2021_vancomycin

@@ -1,0 +1,599 @@
+---
+title: "Satralizumab anti-drug antibody hidden Markov model in NMOSD (Leisegang 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Satralizumab anti-drug antibody hidden Markov model in NMOSD (Leisegang 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Leisegang R, Silber Baumann HE, Lennon-Chrimes S, Ito H, Miya K, Genin J-C,
+Plan EL. Immunogenicity dynamics and covariate effects after satralizumab
+administration predicted with a hidden Markov model. *CPT Pharmacometrics Syst
+Pharmacol.* 2024;13(12):2171-2180.
+[doi:10.1002/psp4.13230](https://doi.org/10.1002/psp4.13230).
+
+The paper describes anti-drug antibody (ADA) titers after subcutaneous
+satralizumab with a three-state mixed hidden Markov model (mHMM, Figure 1):
+
+* state 1, **transient ADA negative**: a subject who can still develop ADA;
+* state 2, **transient ADA positive**;
+* state 3, **non-ADA developer**, an absorbing state.
+
+At the first assessment a subject is in state 1 with probability
+`p_init_adaneg` (65.2% at BMI 24.22 kg/m^2, rising with BMI) and otherwise in
+state 3. Between two assessments the chain moves 1 -> 2 with probability
+`p_neg_pos`, whose logit falls linearly with time on treatment (half-life 270
+days at the reference covariates, longer with higher BMI and shorter with
+higher exposure), and 2 -> 1 with the time-constant probability `p_pos_neg`,
+which falls with BMI and with the subject's own titer rate. The observed
+log2 ADA titer is Poisson with rate 0.001 in states 1 and 3 and `lam_adapos`
+(2.97, with between-subject variability and an exposure effect) in state 2,
+right-censored at 10.
+
+The packaged model is **simulation-only**. The latent state is drawn with
+`rxunif()` and carried from record to record with `lag()`, and the titer is
+drawn with `rxpois()`, so every solve is one random realisation of the chain.
+The paper estimated the model with the forward recursion that marginalises the
+hidden state (supplement File S1); the packaged file cannot be used to refit
+it. Every record of an event table is one ADA assessment: the chain advances
+once per record.
+
+```{r load-model}
+mod <- readModelDb("Leisegang_2024_satralizumab")
+ui <- rxode2::rxode2(mod)
+
+# The model has no residual-error line (the titer is drawn in model()), so
+# rxode2 warns that there is no sigma; with the random effects zeroed it also
+# warns that there is no omega. Both are expected and only those are muffled.
+muffle_expected <- function(w) {
+  if (grepl("No sigma parameters|without 'omega'", conditionMessage(w))) {
+    invokeRestart("muffleWarning")
+  }
+}
+solve_ui <- function(model, events) {
+  withCallingHandlers(
+    rxode2::rxSolve(model, events, returnType = "data.frame"),
+    warning = muffle_expected
+  )
+}
+```
+
+# Population
+
+The ADA model was fitted to 3805 ADA titer records from 154 patients with
+neuromyelitis optica spectrum disorder (NMOSD) in the two phase 3 studies
+SA-309 (NCT02028884; n = 74, adolescents and adults 12-74 years, satralizumab
+added to azathioprine, mycophenolate mofetil or oral corticosteroids) and
+SA-307 (NCT02073279; n = 80, adults 18-74 years, monotherapy). Both studies
+gave satralizumab 120 mg SC at weeks 0, 2 and 4 and every 4 weeks thereafter,
+and assessed ADA at days 0, 14, 28, 35, 42, 56 and every 28 days thereafter
+(Table 1). Mean (SD) BMI was 23.7 (5.56) and 28 (8.18) kg/m^2; 130 of 154
+patients (84.4%) were female. The exposure covariate is the individual average
+steady-state satralizumab concentration predicted without ADA (`CAV`), from a
+re-estimated population PK model that also used 72 healthy volunteers
+(supplement Table S1). Figure 5 gives the cohort interquartile ranges: BMI
+18.5-31.5 kg/m^2 (median 25) and `CAV` 30-80 ug/mL (median 50).
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| `llam_adaneg` | log(0.001), fixed | Table 2 'ADA titers in transient ADA-negative and non-ADA developer'; File S1 THETA(1) FIX |
+| `llam_adapos` | log(2.97) | Table 2 'ADA titers in transient ADA-positive state' |
+| `etallam_adapos` | 0.81 | Table 2 between-subject variability of the same row; File S1 ETA(2) on LAM2 |
+| `lthalf_autocorr` | log(10.2 day) | Table 2 auto-correlation half-life |
+| `logitp_init_adaneg` | logit(0.652) | Table 2 'Probability of starting in transient ADA negative' |
+| `e_bmi_logitp_init_adaneg` | 0.119 | Table 2; linear on the logit per File S1 DELTA1BMI |
+| `logitp_neg_pos` | logit(0.216) | Table 2 'Probability of switching ... at time = 0' |
+| `lthalf_neg_pos` | log(270 day) | Table 2 half-life of the negative-to-positive probability |
+| `e_bmi_thalf_neg_pos` | 0.127 | Table 2 'Power coefficient of BMI effect ...'; exponential per File S1 G12HLBMI |
+| `e_cav_thalf_neg_pos` | -1.08 | Table 2 'Power coefficient of satralizumab exposure effect ...'; exponential per File S1 G12HLEXPO |
+| `logitp_pos_neg` | logit(0.155) | Table 2 'Probability of switching from transient ADA positive to transient ADA negative' |
+| `e_lam_adapos_logitp_pos_neg` | -0.466 | Table 2 'Linear effect of ADA titer ...'; File S1 G21 = TVG21 + THETA(8) * (LAM2 - THETA(2)) |
+| `e_bmi_logitp_pos_neg` | -0.0457 | Table 2; linear on the logit per File S1 G21BMI |
+| `e_cav_lam_adapos` | 0.42, fixed | Not in Table 2; File S1 LAM2EXPO = exp(THETA(12) * (EXPO - 1.42)); value back-solved from Figure 2 (see Assumptions) |
+| BMI centre 24.22 kg/m^2 | -- | File S1 `(BMI - 24.22)` |
+| Exposure `expo = CAV * 28 / 1000`, centre 1.42 | -- | File S1 `(EXPO - 1.42)`; scale established from Figure 2 (see Assumptions) |
+| `p_neg_pos` logit decline `- log(2) / thalf_neg_pos * time` | -- | File S1 G12 = TVG12 - LOG(2)/G12HL*TIME |
+| Auto-correlation factor `1 - exp(-T_PREVOBS * log(2) / thalf_autocorr)` | -- | File S1 GAMMA(1,2), GAMMA(2,1) for TIME > 0 (commented out there; see Assumptions) |
+| Initial state 1 or 3, no direct entry into state 2 | -- | Figure 1 (0% arrow); File S1 DELTA(2) = 0 |
+| Poisson emission, right-censored at 10 | -- | Methods 'Population ADA dynamics model'; File S1 PROBONEG / PROBOPOS and the simulation block (`IF(N.GT.10) NS=10`) |
+
+# Figure 2: covariate effects on the probabilities
+
+The initial-state and transition probabilities are deterministic functions of
+the covariates, so a typical-value solve (random effects zeroed) reproduces
+Figure 2 directly. When one covariate is varied the other is held at the
+cohort median (BMI 25 kg/m^2, `CAV` 50 ug/mL). `T_PREVOBS` is set very large
+so the auto-correlation factor is 1, as in the paper's figures.
+
+```{r fig2-solve}
+fig2_events <- tidyr::expand_grid(
+  scenario = c("BMI 18.5", "BMI 25", "BMI 31.5", "CAV 30", "CAV 80"),
+  time = seq(0, 4 * 365.25, length.out = 50)
+) |>
+  dplyr::mutate(
+    id = as.integer(factor(scenario, levels = unique(scenario))),
+    BMI = dplyr::case_when(
+      scenario == "BMI 18.5" ~ 18.5,
+      scenario == "BMI 31.5" ~ 31.5,
+      TRUE ~ 25
+    ),
+    CAV = dplyr::case_when(
+      scenario == "CAV 30" ~ 30,
+      scenario == "CAV 80" ~ 80,
+      TRUE ~ 50
+    ),
+    T_PREVOBS = 1e6,
+    evid = 0
+  ) |>
+  dplyr::arrange(id, time)
+
+fig2_sim <- solve_ui(rxode2::zeroRe(ui), as.data.frame(fig2_events)) |>
+  dplyr::left_join(dplyr::distinct(fig2_events, id, scenario), by = "id")
+```
+
+```{r fig2-plot, fig.height = 7}
+fig2_long <- fig2_sim |>
+  dplyr::select(scenario, time, p_neg_pos, p_pos_neg) |>
+  tidyr::pivot_longer(c(p_neg_pos, p_pos_neg), names_to = "transition", values_to = "prob") |>
+  dplyr::mutate(
+    panel = ifelse(grepl("^BMI", scenario), "BMI varied (CAV 50 ug/mL)", "CAV varied (BMI 25 kg/m^2)"),
+    transition = ifelse(transition == "p_neg_pos", "transient ADA- to ADA+", "transient ADA+ to ADA-")
+  )
+fig2_long <- dplyr::bind_rows(
+  fig2_long,
+  fig2_long |>
+    dplyr::filter(scenario == "BMI 25") |>
+    dplyr::mutate(panel = "CAV varied (BMI 25 kg/m^2)", scenario = "CAV 50")
+)
+ggplot(fig2_long, aes(time / 365.25, 100 * prob, linetype = scenario, colour = scenario)) +
+  geom_line() +
+  facet_grid(transition ~ panel) +
+  labs(x = "Time since first dose (years)", y = "Transition probability (%)", colour = NULL, linetype = NULL) +
+  theme_bw()
+```
+
+Replicates the middle and bottom rows of Figure 2 of Leisegang 2024.
+
+```{r fig2-top, fig.height = 3.5}
+bmi_grid <- seq(16, 62, by = 1)
+init_sim <- solve_ui(
+  rxode2::zeroRe(ui),
+  data.frame(id = seq_along(bmi_grid), time = 0, evid = 0, BMI = bmi_grid, CAV = 50, T_PREVOBS = 1e6)
+)
+ggplot(init_sim, aes(BMI, 100 * p_init_adaneg)) +
+  geom_line() +
+  geom_hline(yintercept = 65.2, linetype = "dashed", colour = "grey60") +
+  labs(x = "Body mass index (kg/m^2)", y = "Probability of starting transient ADA negative (%)") +
+  theme_bw()
+```
+
+Replicates the top panel of Figure 2 of Leisegang 2024.
+
+The values below were read from Figure 2. The bottom-right panel (`CAV`) is
+not an independent check, because `e_cav_lam_adapos` was back-solved from it;
+the bottom-left (BMI) and middle panels are.
+
+```{r fig2-check}
+at_time <- function(df, sc, t_days) {
+  row <- df[df$scenario == sc, ]
+  row[which.min(abs(row$time - t_days)), ]
+}
+fig2_ref <- tibble::tribble(
+  ~quantity,                     ~scenario,  ~t_years, ~published,
+  "p_pos_neg",                   "BMI 18.5", 0,        19.4,
+  "p_pos_neg",                   "BMI 25",   0,        15.2,
+  "p_pos_neg",                   "BMI 31.5", 0,        11.7,
+  "p_pos_neg",                   "CAV 30",   0,        19.3,
+  "p_pos_neg",                   "CAV 80",   0,        9.1,
+  "p_neg_pos",                   "BMI 31.5", 1,        16,
+  "p_neg_pos",                   "BMI 31.5", 4,        6,
+  "p_neg_pos",                   "BMI 25",   4,        1,
+  "p_neg_pos",                   "CAV 30",   1,        15,
+  "p_neg_pos",                   "CAV 30",   4,        4.2
+)
+fig2_ref$model <- vapply(seq_len(nrow(fig2_ref)), function(i) {
+  r <- at_time(fig2_sim, fig2_ref$scenario[i], fig2_ref$t_years[i] * 365.25)
+  100 * r[[fig2_ref$quantity[i]]]
+}, numeric(1))
+fig2_ref |>
+  dplyr::mutate(model = round(model, 1)) |>
+  dplyr::rename(
+    Probability = quantity, Scenario = scenario, `Time (years)` = t_years,
+    `Figure 2 (%)` = published, `Model (%)` = model
+  ) |>
+  knitr::kable()
+
+p_init_ref <- c(`16` = 40, `30` = 78, `40` = 92, `60` = 99)
+p_init_mod <- 100 * init_sim$p_init_adaneg[match(as.numeric(names(p_init_ref)), init_sim$BMI)]
+
+stopifnot(
+  # Deterministic typical-value curves read off the figure: a mis-transcribed
+  # estimate, centre or exposure scale moves these by several points.
+  all(abs(fig2_ref$model - fig2_ref$published) < 1.5),
+  all(abs(p_init_mod - p_init_ref) < 3)
+)
+```
+
+# Figure 5: prevalence of transient ADA positive over time
+
+Figure 5 shows the simulated percentage of patients in the transient
+ADA-positive state over four years for the 25th, 50th and 75th percentiles of
+BMI and `CAV`. The event table follows the phase 3 ADA schedule (days 0, 14,
+28, 35, 42, 56, then every 28 days).
+
+Because the probabilities are returned for every record, the expected state
+occupancy of each simulated subject can be computed exactly with the forward
+(Chapman-Kolmogorov) recursion, without Monte Carlo noise from the chain. The
+`forward_occupancy()` helper does this from a solve's output.
+
+```{r forward-helper}
+# One row per subject, one column per record (all subjects share the grid).
+by_subject <- function(sim, col, n_id) {
+  matrix(sim[[col]], nrow = n_id, byrow = TRUE)
+}
+
+forward_occupancy <- function(sim) {
+  sim <- dplyr::arrange(sim, id, time)
+  ids <- unique(sim$id)
+  n_t <- nrow(sim) / length(ids)
+  stopifnot(n_t == round(n_t))
+  p12 <- by_subject(sim, "p_neg_pos", length(ids))
+  p21 <- by_subject(sim, "p_pos_neg", length(ids))
+  s1 <- by_subject(sim, "p_init_adaneg", length(ids))[, 1]
+  s2 <- rep(0, length(ids))
+  occ <- matrix(0, nrow = length(ids), ncol = n_t)
+  for (k in seq_len(n_t)[-1]) {
+    s1_new <- s1 * (1 - p12[, k]) + s2 * p21[, k]
+    s2 <- s1 * p12[, k] + s2 * (1 - p21[, k])
+    s1 <- s1_new
+    occ[, k] <- s2
+  }
+  data.frame(id = rep(ids, each = n_t), time = sim$time, p_state2 = as.vector(t(occ)))
+}
+
+ada_times <- c(0, 14, 28, 35, 42, 56, seq(84, 1512, by = 28))
+arms <- tibble::tribble(
+  ~arm,       ~BMI, ~CAV,
+  "BMI 18.5", 18.5, 50,
+  "BMI 25",   25,   50,
+  "BMI 31.5", 31.5, 50,
+  "CAV 30",   25,   30,
+  "CAV 80",   25,   80
+) |>
+  dplyr::mutate(arm_id = dplyr::row_number())
+
+make_events <- function(n_per_arm, t_prevobs_large = TRUE) {
+  tidyr::expand_grid(arms, sub = seq_len(n_per_arm), time = ada_times) |>
+    dplyr::mutate(id = (arm_id - 1L) * n_per_arm + sub, evid = 0) |>
+    dplyr::arrange(id, time) |>
+    dplyr::group_by(id) |>
+    dplyr::mutate(T_PREVOBS = if (t_prevobs_large) 1e6 else c(0, diff(time))) |>
+    dplyr::ungroup() |>
+    dplyr::select(id, time, evid, BMI, CAV, T_PREVOBS, arm) |>
+    as.data.frame()
+}
+```
+
+## Typical subject
+
+```{r fig5-typical}
+typ_events <- make_events(1)
+typ_sim <- solve_ui(rxode2::zeroRe(ui), dplyr::select(typ_events, -arm))
+typ_occ <- forward_occupancy(typ_sim) |>
+  dplyr::left_join(dplyr::distinct(typ_events, id, arm), by = "id")
+```
+
+## Stochastic cohort with between-subject variability
+
+200 subjects per arm are simulated with the full model (random effect on the
+titer rate and random chain). Each subject's expected occupancy is computed
+from its own probabilities with the forward recursion; the realised chain
+gives the empirical percentage in state 2.
+
+```{r fig5-stochastic}
+n_per_arm <- 200
+sto_events <- make_events(n_per_arm)
+rxode2::rxSetSeed(20241211)
+sto_sim <- solve_ui(ui, dplyr::select(sto_events, -arm)) |>
+  dplyr::left_join(dplyr::distinct(sto_events, id, arm), by = "id")
+
+sto_exact <- forward_occupancy(sto_sim) |>
+  dplyr::left_join(dplyr::distinct(sto_events, id, arm), by = "id") |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(exact = mean(p_state2), .groups = "drop")
+sto_emp <- sto_sim |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(empirical = mean(state_ada == 2), .groups = "drop")
+sto_cmp <- dplyr::inner_join(sto_exact, sto_emp, by = c("arm", "time"))
+```
+
+```{r fig5-plot, fig.height = 7}
+fig5_ref <- tibble::tribble(
+  ~arm,       ~t_years, ~published,
+  "BMI 31.5", 0.25, 51, "BMI 31.5", 1, 48, "BMI 31.5", 2, 42, "BMI 31.5", 3, 35, "BMI 31.5", 4, 27,
+  "BMI 25",   0.25, 37, "BMI 25",   1, 30, "BMI 25",   2, 19, "BMI 25",   3, 9,  "BMI 25",   4, 5,
+  "BMI 18.5", 0.25, 21, "BMI 18.5", 1, 9,  "BMI 18.5", 2, 2,  "BMI 18.5", 3, 0.5, "BMI 18.5", 4, 0,
+  "CAV 80",   0.25, 41, "CAV 80",   1, 23, "CAV 80",   2, 6,  "CAV 80",   3, 1,  "CAV 80",   4, 0,
+  "CAV 30",   0.25, 34, "CAV 30",   1, 30, "CAV 30",   2, 23, "CAV 30",   3, 17, "CAV 30",   4, 12
+)
+
+plot_df <- dplyr::bind_rows(
+  typ_occ |> dplyr::transmute(arm, time, pct = 100 * p_state2, curve = "Typical subject (exact)"),
+  sto_cmp |> dplyr::transmute(arm, time, pct = 100 * exact, curve = "With IIV (exact, 200/arm)"),
+  sto_cmp |> dplyr::transmute(arm, time, pct = 100 * empirical, curve = "With IIV (simulated chain, 200/arm)")
+)
+ggplot(plot_df, aes(time / 365.25, pct, colour = curve)) +
+  geom_line() +
+  geom_point(
+    data = fig5_ref, aes(t_years, published), inherit.aes = FALSE,
+    shape = 4, size = 2.5
+  ) +
+  facet_wrap(~arm) +
+  labs(
+    x = "Time (years)", y = "Transient ADA positive (%)", colour = NULL,
+    caption = "Crosses: values read from Figure 5 of Leisegang 2024."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+Replicates Figure 5 of Leisegang 2024.
+
+```{r fig5-table}
+fig5_cmp <- fig5_ref |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    typical = {
+      d <- typ_occ[typ_occ$arm == arm, ]
+      100 * d$p_state2[which.min(abs(d$time - t_years * 365.25))]
+    },
+    with_iiv = {
+      d <- sto_cmp[sto_cmp$arm == arm, ]
+      100 * d$exact[which.min(abs(d$time - t_years * 365.25))]
+    }
+  ) |>
+  dplyr::ungroup()
+fig5_cmp |>
+  dplyr::mutate(dplyr::across(c(typical, with_iiv), \(x) round(x, 1))) |>
+  dplyr::rename(
+    Arm = arm, `Time (years)` = t_years, `Figure 5 (%)` = published,
+    `Typical subject (%)` = typical, `With IIV (%)` = with_iiv
+  ) |>
+  knitr::kable()
+```
+
+The typical-subject curves reproduce Figure 5: a peak of about 35% at three
+to four months for the median covariates (37% in the figure), the BMI
+ordering (peaks of about 50%, 35% and 21% against 51%, 37% and 21%) and the
+crossing of the exposure arms, where high exposure gives a slightly higher
+early prevalence and a much faster decline. The highest exposure arm (`CAV`
+80 ug/mL) peaks about 4 points lower and declines more slowly than in the
+figure (12% against 6% at two years). The curves that include the between-subject variability on the titer
+rate decline more slowly, because subjects with a high titer rate have a low
+probability of leaving state 2 through the titer feedback. The paper's
+simulations sampled that variability (File S1 simulates `ETA(2)`), yet Figure
+5 follows the typical-subject curves; the published information does not
+explain the difference (see Assumptions and deviations).
+
+```{r fig5-check}
+stopifnot(
+  # Typical-subject curves are deterministic: compare with the figure.
+  median(abs(fig5_cmp$typical - fig5_cmp$published)) < 3,
+  max(abs(fig5_cmp$typical - fig5_cmp$published)) < 8,
+  # The simulated chain agrees with the exact occupancy of the same subjects
+  # (differences are Monte Carlo noise of 200 chains per arm): assert on the
+  # centre and a robust quantile, not the extremes.
+  abs(mean(sto_cmp$empirical - sto_cmp$exact)) < 0.02,
+  quantile(abs(sto_cmp$empirical - sto_cmp$exact), 0.9) < 0.09
+)
+```
+
+## Transitions and initial states of the simulated chain
+
+```{r chain-check}
+chain <- sto_sim |>
+  dplyr::arrange(id, time) |>
+  dplyr::group_by(id) |>
+  dplyr::mutate(prev = dplyr::lag(state_ada)) |>
+  dplyr::ungroup()
+
+first_rec <- dplyr::filter(chain, is.na(prev))
+init_cmp <- first_rec |>
+  dplyr::summarise(
+    simulated = mean(state_ada == 1),
+    expected = mean(p_init_adaneg),
+    never_state2 = mean(state_ada == 2)
+  )
+knitr::kable(init_cmp, digits = 3)
+
+trans <- dplyr::filter(chain, !is.na(prev))
+trans_cmp <- dplyr::bind_rows(
+  trans |>
+    dplyr::filter(prev == 1) |>
+    dplyr::summarise(transition = "1 -> 2", simulated = mean(state_ada == 2), expected = mean(p_neg_pos)),
+  trans |>
+    dplyr::filter(prev == 2) |>
+    dplyr::summarise(transition = "2 -> 1", simulated = mean(state_ada == 1), expected = mean(p_pos_neg)),
+  trans |>
+    dplyr::filter(prev == 3) |>
+    dplyr::summarise(transition = "3 -> other", simulated = mean(state_ada != 3), expected = 0)
+)
+knitr::kable(trans_cmp, digits = 4)
+
+stopifnot(
+  init_cmp$never_state2 == 0,
+  abs(init_cmp$simulated - init_cmp$expected) < 0.06,
+  trans_cmp$simulated[3] == 0,
+  all(abs(trans_cmp$simulated[1:2] - trans_cmp$expected[1:2]) < 0.01)
+)
+```
+
+## Titer distribution (Figure 4)
+
+In state 2 the titer is Poisson with the subject's rate, right-censored at 10.
+The fraction of zero titers and of censored titers among the simulated state-2
+records is compared with the closed-form Poisson probabilities at the same
+records' rates.
+
+```{r titer-check}
+s2 <- dplyr::filter(sto_sim, state_ada == 2)
+titer_cmp <- data.frame(
+  quantity = c("P(titer = 0 | state 2)", "P(titer = 10 | state 2)"),
+  simulated = c(mean(s2$ada_titer == 0), mean(s2$ada_titer == 10)),
+  expected = c(mean(stats::dpois(0, s2$lam_ada)), mean(1 - stats::ppois(9, s2$lam_ada)))
+)
+knitr::kable(titer_cmp, digits = 3)
+
+stopifnot(
+  all(sto_sim$ada_titer[sto_sim$state_ada != 2] <= 1),
+  max(sto_sim$ada_titer) <= 10,
+  all(abs(titer_cmp$simulated - titer_cmp$expected) < 0.02)
+)
+```
+
+```{r titer-plot, fig.height = 3.5}
+sto_sim |>
+  dplyr::mutate(state = factor(state_ada, 1:3, c("Transient ADA negative", "Transient ADA positive", "Non-ADA developer"))) |>
+  dplyr::count(state, ada_titer) |>
+  dplyr::mutate(pct = 100 * n / nrow(sto_sim)) |>
+  ggplot(aes(ada_titer, pct, fill = state)) +
+  geom_col() +
+  scale_x_continuous(breaks = 0:10) +
+  labs(x = "Simulated log2 ADA titer", y = "Records (%)", fill = NULL) +
+  theme_bw()
+```
+
+Comparable to the lower panel of Figure 4 of Leisegang 2024 (which pools
+simulations of the study designs and covariates, not the five arms here).
+
+# Auto-correlation between serial observations
+
+Table 2 reports a 10.2-day half-life for the auto-correlation of serial
+observations, which multiplies both transition probabilities by
+`1 - exp(-T_PREVOBS * log(2) / thalf_autocorr)`. With the phase 3 schedule
+(gaps of 7 to 28 days) the factor is 0.38 to 0.85, which slows the early
+rise. Setting `T_PREVOBS` to the actual gap between assessments gives the
+model as reported in Table 2; a very large `T_PREVOBS` gives the paper's
+figures.
+
+```{r autocorr}
+ac_events <- make_events(1, t_prevobs_large = FALSE)
+ac_occ <- solve_ui(rxode2::zeroRe(ui), dplyr::select(ac_events, -arm)) |>
+  forward_occupancy() |>
+  dplyr::left_join(dplyr::distinct(ac_events, id, arm), by = "id")
+
+dplyr::bind_rows(
+  typ_occ |> dplyr::mutate(factor = "Off (T_PREVOBS large; as Figure 5)"),
+  ac_occ |> dplyr::mutate(factor = "On (T_PREVOBS = gap between assessments)")
+) |>
+  dplyr::filter(arm == "BMI 25") |>
+  ggplot(aes(time / 365.25, 100 * p_state2, linetype = factor)) +
+  geom_line() +
+  labs(
+    x = "Time (years)", y = "Transient ADA positive (%)", linetype = "Auto-correlation factor",
+    title = "Typical subject, BMI 25 kg/m^2, CAV 50 ug/mL"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+
+ac_peak <- ac_occ |>
+  dplyr::filter(arm == "BMI 25") |>
+  dplyr::slice_max(p_state2, n = 1)
+typ_peak <- typ_occ |>
+  dplyr::filter(arm == "BMI 25") |>
+  dplyr::slice_max(p_state2, n = 1)
+stopifnot(
+  # Damping both transitions delays the peak without removing it.
+  ac_peak$time > typ_peak$time,
+  abs(ac_peak$p_state2 - typ_peak$p_state2) < 0.05
+)
+```
+
+# NCA
+
+The model has no pharmacokinetic component: satralizumab exposure enters as
+the covariate `CAV`, and the outputs are a latent Markov state and a titer
+count. Non-compartmental analysis does not apply, and PKNCA is not used. The
+validation above relies on the paper's typical-value curves (Figures 2 and 5)
+and on agreement between the simulated chain and the exact forward recursion
+of the same model.
+
+# Assumptions and deviations
+
+* **Simulation-only encoding.** The hidden chain is drawn with `rxunif()` and
+  carried with `lag()`, and the titer with `rxpois()`; the model has no
+  residual-error line. It reproduces the paper's simulation algorithm (File
+  S1 simulation block) but not its likelihood, so it cannot be refitted in
+  nlmixr2. Every record must be one ADA assessment: the chain advances on
+  every record, so an event table must not contain dose rows or extra
+  output-only rows.
+* **Exposure effect on the titer rate (`e_cav_lam_adapos`).** Table 2 omits
+  the exponential exposure effect on the ADA-positive titer rate that Figure
+  1, Figure 2 and the File S1 code (`LAM2EXPO = EXP(THETA(12)*(EXPO-1.42))`)
+  all contain. The `$THETA` block of File S1 prints 0.453 for it, but that
+  block belongs to a different run (its other values, for example 3.44 for
+  the titer rate and -2.96 for the BMI effect on `p_pos_neg`, differ from the
+  final Table 2 estimates of 2.97 and -0.0457). The maintainers back-solved
+  0.42 from Figure 2 bottom-right with the other Table 2 estimates: it gives
+  19.3%, 15.2% and 9.1% at `CAV` 30, 50 and 80 ug/mL against 19.2%, 15.2% and
+  9.1% read from the figure, whereas 0.453 gives 19.6%, 15.2% and 8.7%. The
+  value is `fixed()` because it was not estimated here; the final estimate
+  has been requested from the authors.
+* **Exposure scale.** File S1 centres the exposure covariate `EXPO` at 1.42
+  without defining it. `EXPO = CAV * 28 / 1000`, the 28-day steady-state AUC
+  in mg*day/mL, puts the centre at 50.7 ug/mL (the cohort median of Figure 5)
+  and reproduces the `CAV` panels of Figure 2 (the middle-right panel is
+  independent of the back-solved exposure effect above).
+* **Covariate-effect forms.** Table 2 calls the BMI and exposure effects on
+  the half-life of `p_neg_pos` 'power coefficients', but File S1 applies
+  them as exponentials of the centred covariate
+  (`G12HLBMI = EXP(THETA(10)*(BMI-24.22))`). The code is followed. The
+  'linear' effects of BMI and titer are linear on the logit scale, as in File
+  S1.
+* **Half-life of `p_neg_pos`.** In File S1 the time effect subtracts
+  `log(2) / G12HL * TIME` from the logit, so the ODDS of the 1 -> 2
+  transition halve every `thalf_neg_pos` days; the probability itself halves
+  only approximately when it is small.
+* **Auto-correlation factor.** Table 2 reports the auto-correlation half-life
+  (10.2 days, RSE 59%) as part of the final model, but File S1 comments the
+  multiplier out (`;*(1-EXP(-DIFF*LOG(2)/THETA(7)))`), and the paper's
+  simulations (Figures 2 and 5) match the undamped probabilities. The packaged
+  model keeps the factor, driven by `T_PREVOBS` (time since the previous ADA
+  assessment, File S1 `DIFF`); a very large `T_PREVOBS` switches it off. The
+  section above shows both.
+* **Between-subject variability and Figure 5.** File S1 simulates `ETA(2)`
+  on the titer rate (variance 0.81, Table 2), and the titer feedback on
+  `p_pos_neg` uses the individual rate. With that variability the decline
+  of the transient ADA-positive prevalence is slower than in Figure 5, which
+  is matched instead by the typical subject. The model follows Table 2 and
+  File S1; the figure comparison uses the typical subject.
+* **Variance scale.** The '(0.81)' of Table 2 is taken as the variance of
+  the log-normal random effect, matching File S1 `$OMEGA` (0.797, in the
+  same block as the other non-final initial values).
+* **IIV on the ADA-negative titer rate** is fixed to zero in File S1 (`$OMEGA
+  0 FIX`) and absent from Table 2; it is omitted.
+* **Population PK model.** The individual `CAV` values came from a
+  re-estimated satralizumab population PK model (two compartments, parallel
+  linear and Michaelis-Menten elimination; supplement Table S1, Run333), based
+  on the model of Gibiansky et al. (PAGE 2021, abstract 9665). That model is
+  not part of this file: supply `CAV` directly, for example from a packaged
+  satralizumab PK model run without ADA effects.
+* **Covariates held constant.** BMI and `CAV` are baseline, time-invariant
+  covariates, as in the paper.
+* **Errata.** No erratum or correction to Leisegang 2024 was found (Europe
+  PMC search, 2026-12-24).
