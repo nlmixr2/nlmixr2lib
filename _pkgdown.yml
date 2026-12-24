@@ -328,14 +328,8 @@ navbar:
         href: articles/Riggs_2012_albinterferon.html
       - text: "AlbuminNanoparticles mouse pbpk (Kutumova 2024)"
         href: articles/Kutumova_2024_albuminNanoparticles.html
-      - text: "AlbutrepenonacogAlfa (Koopman 2025)"
-        href: articles/Koopman_2025_albutrepenonacogAlfa.html
-      - text: "AlbutrepenonacogAlfa bleed (Koopman 2025)"
-        href: articles/Koopman_2025_albutrepenonacogAlfa.html
-      - text: "AlbutrepenonacogAlfa bleed damageCausing (Koopman 2025)"
-        href: articles/Koopman_2025_albutrepenonacogAlfa.html
-      - text: "AlbutrepenonacogAlfa bleed nuisance (Koopman 2025)"
-        href: articles/Koopman_2025_albutrepenonacogAlfa.html
+      - text: "Alectinib (MohmaedAli 2026)"
+        href: articles/MohmaedAli_2026_alectinib.html
       - text: "Alectinib (Wanika 2024)"
         href: articles/Wanika_2024_tki_nsclc_invitro.html
       - text: "Alectinib (vanderHeijden 2023)"
@@ -16224,6 +16218,7 @@ articles:
   - articles/MohammedAli_2025_tacrolimus
   - articles/Mohanan_2017_fludarabine
   - articles/Mohlmann_2026_prednisolone
+  - articles/MohmaedAli_2026_alectinib
   - articles/Molto_2016_atazanavir_ritonavir
   - articles/Momper_2016_fluconazole
   - articles/Mondick_2006_dactinomycin
