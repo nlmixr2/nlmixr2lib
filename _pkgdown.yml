@@ -2428,6 +2428,8 @@ navbar:
         href: articles/Philippe_2015_cyclosporine.html
       - text: "Cyclosporine (Umpierrez 2021)"
         href: articles/Umpierrez_2021_cyclosporine.html
+      - text: "Cypermethrin tk (Cote 2014)"
+        href: articles/Cote_2014_cypermethrin_tk.html
       - text: "Cysteamine (Belldina 2003)"
         href: articles/Belldina_2003_cysteamine.html
       - text: "Cysteamine (Berends 2021)"
@@ -12160,6 +12162,7 @@ articles:
   - articles/Cosson_2018_basimglurant_exposure_dizziness
   - articles/Cosson_2021_linvencorvir
   - articles/Cosson_2025_crovalimab
+  - articles/Cote_2014_cypermethrin_tk
   - articles/Couffignal_2014_imipenem
   - articles/Courlet_2020_atorvastatin
   - articles/Courlet_2021_amlodipine
