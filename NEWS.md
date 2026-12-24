@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ni 2010 flavopiridol ([doi:10.1371/journal.pone.0013792](https://doi.org/10.1371/journal.pone.0013792)) -- adults with relapsed chronic lymphocytic leukemia.
+- Add Panetta 2010 methotrexate intracellular polyglutamation ([doi:10.1371/journal.pcbi.1001019](https://doi.org/10.1371/journal.pcbi.1001019)) -- children with acute lymphoblastic leukemia.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

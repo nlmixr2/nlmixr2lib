@@ -1,0 +1,315 @@
+---
+title: "Methotrexate intracellular polyglutamation (Panetta 2010)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Methotrexate intracellular polyglutamation (Panetta 2010)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Panetta_2010_methotrexate"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Panetta_2010_methotrexate"))$description`
+* Article: [PLoS Comput Biol. 2010;6(12):e1001019](https://doi.org/10.1371/journal.pcbi.1001019)
+
+Panetta 2010 characterised the intracellular pharmacokinetics of methotrexate
+(MTX) and its polyglutamates (MTXPG) in circulating leukemia cells of children
+with acute lymphoblastic leukemia (ALL). This model packages the paper's own
+estimated model: a first-order two-compartment plasma MTX disposition driving an
+uncoupled intracellular submodel with two states, intracellular MTX (MTXPG1) and
+the summed higher polyglutamates MTXPG2-7. Intracellular MTX enters by saturable
+carrier-mediated influx (reduced folate carrier / ABC transporters) plus
+first-order passive influx, leaves by first-order efflux, is glutamylated to
+MTXPG2-7 by folylpolyglutamate synthetase (FPGS, Michaelis-Menten), and is
+regenerated from MTXPG2-7 by gamma-glutamyl hydrolase (GGH, first order).
+
+The coupled folate-pathway (de novo purine synthesis) submodel of Panetta 2010
+(Figure 8B, supplementary Figure S3) is **not** included here: its enzyme-kinetic
+and inhibition parameters are inherited entirely from Nijhout 2004 and Morrison
+1987 and are not reported on the pages of this paper. See "Assumptions and
+deviations".
+
+# Population
+
+The model was developed in 194 children with newly diagnosed ALL on the St. Jude
+Total XV protocol (enrolled 2000-2007) who had enough circulating leukemia cells
+for serial intracellular MTXPG quantification. All received 1 g/m^2 MTX
+intravenously, randomised to a 24 h or a 4 h infusion on the first day of
+therapy; plasma MTX (791 samples) and intracellular MTXPG (732 leukemia-cell
+samples) were drawn at 1, 4, 24 and 42 h. The cohort was 47% female and
+self-declared 79% Caucasian, 15% African American, 2% Asian, 3% other
+(Panetta 2010 Table 1 and Table S1). Molecular subtypes: B-lineage hyperdiploid
+31%, B-lineage non-hyperdiploid 27%, t(12;21) ETV6-RUNX1 24%, t(1;19) TCF3-PBX1
+7%, T-lineage 11%.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Panetta_2010_methotrexate")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Panetta_2010_methotrexate.R`. The table
+below collects them in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | Eq. 1 (first two equations), Methods |
+| `d/dt(mtxpg1)`, `d/dt(mtxpg27)` | n/a | Eq. 1 (third/fourth equations), Methods |
+| `lcl` (CL) | 116.15 mL/min/m^2 | Table 2, BNHD column |
+| `lvc` (V) | 11.19 L/m^2 | Table 2, BNHD column |
+| `lq` (via k12) | k12 = 0.050 /h | Table 2, BNHD column (q = k12 * vc) |
+| `lvp` (via k21) | k21 = 0.11 /h | Table 2, BNHD column (vp = q / k21) |
+| `lvmax_in` (Vmax-in) | 796.7 pmol/10^9 cells/h | Table S2 (population mean) |
+| `lkm_in` (Km-in) | 2.46 uM | Table S2 (population mean) |
+| `lkeff` (Kefflux) | 5.48 /h | Table S2 (population mean) |
+| `lvmax_fpgs` (Vmax-FPGS) | 255.8 pmol/10^9 cells/h | Table S2 (population mean) |
+| `lkm_fpgs` (Km-FPGS) | 22.2 pmol/10^9 cells | Table S2 (population mean) |
+| `lkggh` (Kggh) | 0.205 /h | Table S2 (population mean) |
+| `lkp` (kp, fixed) | 0.4 /h | Methods (fixed; White & Mikulecky 1981) |
+| IIV (CV%) | 115 / 221 / 132 / 94 / 171 / 117 % | Table S2 (IIV CV% column) |
+| 250 pmol/10^9 cells per uM | 250 fL/cell | Table 2 footnote a |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The figures below use a
+virtual cohort of 200 subjects per infusion arm. Between-subject variability is
+log-normal and is carried only on the six intracellular parameters (Table S2);
+the plasma MTX disposition carries no reported IIV, so every subject shares the
+typical plasma profile.
+
+```{r cohort}
+# rxSetSeed fixes rxode2's RNG stream per solver thread; it is reproducible on
+# one machine but the exact cohort differs with thread count, so every
+# assertion below is written to hold for any cohort the model can draw.
+rxode2::rxSetSeed(1024)
+set.seed(1024)
+
+MW_MTX    <- 454.44                    # g/mol
+dose_umol <- 1000 / MW_MTX * 1000      # 1 g/m^2 -> umol/m^2
+n_arm     <- 200L
+obs_grid  <- sort(unique(c(seq(0, 72, by = 0.5), 1, 4, 24, 42)))
+
+make_arm <- function(dur_h, label, id_offset) {
+  dos <- data.frame(
+    id = id_offset + seq_len(n_arm), time = 0,
+    amt = dose_umol, dur = dur_h, evid = 1L,
+    cmt = "central", dvid = NA_integer_, arm = label
+  )
+  obs <- tidyr::crossing(
+    id = id_offset + seq_len(n_arm), time = obs_grid
+  ) |>
+    dplyr::mutate(amt = NA_real_, dur = NA_real_, evid = 0L,
+                  cmt = "central", dvid = 1L, arm = label)
+  dplyr::bind_rows(dos, obs)
+}
+
+events <- dplyr::bind_rows(
+  make_arm(24, "24 h infusion", id_offset =   0L),
+  make_arm(4,  "4 h infusion",  id_offset = n_arm)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  as.data.frame()
+
+# Disjoint IDs across arms (silent dose-merging guard).
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Panetta_2010_methotrexate")
+
+sim <- rxode2::rxSolve(mod, events = events, keep = "arm") |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$Cpg1), !anyNA(sim$Cpg27))
+```
+
+# Replicating Figure 1A: plasma MTX by infusion length
+
+Plasma MTX reaches a plateau during the 24 h infusion and a higher, briefer peak
+during the 4 h infusion, then declines (Panetta 2010 Figure 1A). Because no
+plasma IIV is reported, this is a typical-value profile.
+
+```{r figure-1a}
+# Replicates Figure 1A of Panetta 2010: plasma MTX (uM) vs time by infusion.
+sim |>
+  dplyr::filter(id %in% c(1L, 1L + n_arm)) |>
+  ggplot(aes(time, Cc, colour = arm)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (h)", y = "Plasma MTX (uM)",
+       colour = NULL, title = "Figure 1A - plasma MTX",
+       caption = "Replicates Figure 1A of Panetta 2010.")
+```
+
+# Replicating Figure 1B-C: intracellular MTXPG accumulation
+
+```{r figure-1bc}
+# Replicates Figure 1B-C of Panetta 2010: intracellular MTXPG1 and MTXPG2-7
+# (pmol/10^9 cells) vs time. Median with 10th-90th percentile ribbon (robust to
+# the very wide reported IIV; the paper plots the population-average fit).
+vpc <- sim |>
+  tidyr::pivot_longer(c(Cpg1, Cpg27), names_to = "species", values_to = "conc") |>
+  dplyr::mutate(species = dplyr::recode(species,
+                                        Cpg1 = "MTXPG1", Cpg27 = "MTXPG2-7")) |>
+  dplyr::group_by(arm, species, time) |>
+  dplyr::summarise(
+    Q10 = quantile(conc, 0.10, na.rm = TRUE),
+    Q50 = quantile(conc, 0.50, na.rm = TRUE),
+    Q90 = quantile(conc, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(time, Q50, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~species, scales = "free_y") +
+  labs(x = "Time (h)", y = "Intracellular (pmol/10^9 cells)",
+       colour = NULL, fill = NULL,
+       title = "Figure 1B-C - intracellular MTXPG",
+       caption = "Replicates Figure 1B-C of Panetta 2010 (median, 10-90%).")
+```
+
+## Longer infusion gives higher MTXPG accumulation
+
+A central qualitative result of Panetta 2010 (Discussion, validating reference 9)
+is that, at the same 1 g/m^2 dose, a 24 h infusion produces higher intracellular
+MTXPG accumulation than a 4 h infusion. This is a structural consequence of the
+model (longer plasma exposure drives more FPGS glutamylation), so it is checked
+here on the deterministic typical-value profiles, which are machine-independent.
+
+```{r infusion-effect}
+typ <- rxode2::zeroRe(mod)
+typ_events <- function(dur_h) data.frame(
+  id = 1L, time = c(0, obs_grid), amt = c(dose_umol, rep(NA_real_, length(obs_grid))),
+  dur = c(dur_h, rep(NA_real_, length(obs_grid))),
+  evid = c(1L, rep(0L, length(obs_grid))),
+  cmt = "central", dvid = c(NA_integer_, rep(1L, length(obs_grid)))
+)
+s24 <- rxode2::rxSolve(typ, typ_events(24)) |> as.data.frame()
+s04 <- rxode2::rxSolve(typ, typ_events(4))  |> as.data.frame()
+
+pg27_24 <- s24$Cpg27[s24$time == 42]
+pg27_04 <- s04$Cpg27[s04$time == 42]
+cat(sprintf("Typical MTXPG2-7 at 42 h: 24 h infusion %.0f vs 4 h infusion %.0f pmol/10^9 cells\n",
+            pg27_24, pg27_04))
+
+# Structural, deterministic: the 24 h arm accumulates more MTXPG2-7.
+stopifnot(pg27_24 > pg27_04 * 1.2)
+
+# Plasma Css during the 24 h infusion equals dose-rate / CL = (dose/24) / 6.969.
+css_expected <- (dose_umol / 24) / 6.969
+stopifnot(abs(max(s24$Cc) / css_expected - 1) < 0.05)
+```
+
+# PKNCA validation of plasma MTX
+
+The plasma MTX submodel is an ordinary two-compartment disposition, so its
+clearance can be recovered by non-compartmental analysis of a typical-value
+profile: `CL = dose / AUCinf`. This is a solve against its own closed form (same
+parameters on both sides), so a tight tolerance is appropriate.
+
+```{r pknca}
+nca_grid <- sort(unique(c(seq(0, 24, by = 0.25), seq(25, 360, by = 1))))
+nca_events <- data.frame(
+  id = 1L, time = c(0, nca_grid),
+  amt = c(dose_umol, rep(NA_real_, length(nca_grid))),
+  dur = c(24, rep(NA_real_, length(nca_grid))),
+  evid = c(1L, rep(0L, length(nca_grid))),
+  cmt = "central", dvid = c(NA_integer_, rep(1L, length(nca_grid)))
+)
+nca_sim <- rxode2::rxSolve(typ, nca_events) |> as.data.frame()
+
+sim_nca <- nca_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L, arm = "typical") |>
+  dplyr::select(id, time, Cc, arm)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | arm + id)
+dose_df  <- data.frame(id = 1L, time = 0, amt = dose_umol, arm = "typical")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id)
+
+intervals <- data.frame(start = 0, end = Inf,
+                        cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+res <- as.data.frame(nca_res)
+aucinf <- res$PPORRES[res$PPTESTCD == "aucinf.obs"]
+cl_nca <- dose_umol / aucinf
+cat(sprintf("PKNCA-recovered plasma CL = %.3f L/h/m^2 (model value 6.969; Table 2 BNHD 116.15 mL/min/m^2)\n",
+            cl_nca))
+stopifnot(abs(cl_nca / 6.969 - 1) < 0.02)
+```
+
+# Reported parameter variation by ALL subtype
+
+Panetta 2010 reports the per-subtype medians of the individual parameter
+estimates (Table 2). These are descriptive comparisons, not estimated covariate
+coefficients, and are reproduced here for context only; the shipped typical
+values are the pooled population means (Table S2).
+
+```{r table2-context}
+tibble::tribble(
+  ~Parameter,              ~BHD,   ~BNHD,  ~`ETV6-RUNX1`, ~`TCF3-PBX1`, ~T,
+  "CL (mL/min/m^2)",       120.51, 116.15, 120.36,        117.07,       101.02,
+  "V (L/m^2)",             13.10,  11.19,  11.48,         11.50,        10.76,
+  "Vmax-in (pmol/10^9/h)", 1439.03, 830.83, 989.57,       838.78,       879.92,
+  "Vmax-FPGS (pmol/10^9/h)", 453.61, 360.62, 250.97,      235.38,       160.24,
+  "Kggh (1/h)",            0.19,   0.13,   0.24,          0.33,         0.15
+) |>
+  knitr::kable(caption = "Panetta 2010 Table 2 (subtype medians of individual estimates).")
+```
+
+# Assumptions and deviations
+
+- **Folate-pathway submodel not included.** Panetta 2010 couples the MTXPG PK to
+  a folate one-carbon-metabolism model (Figure 8B; equations in supplementary
+  Figure S3) to simulate de novo purine synthesis inhibition. That submodel's
+  ~40 enzyme-kinetic, substrate-pool and inhibition parameters are taken entirely
+  from Nijhout 2004 (the folate cycle model) and Morrison 1987 (the MTXPG
+  inhibition constants); none are reported on the pages of this paper. The
+  maintainers therefore package only the paper's own estimated MTXPG PK model,
+  and have registered the two upstream sources for separate acquisition so the
+  folate submodel can be added once those parameters are on hand.
+- **Typical values from the pooled population means (Table S2).** Panetta 2010
+  fitted B- and T-lineage ALL separately and reports per-subtype medians of the
+  individual estimates in Table 2, but the single pooled population estimate
+  (Table S2) is the paper's stated population model and is used here. The Table 2
+  subtype medians are shown above for context; the plasma typical values come
+  from the B-lineage non-hyperdiploid (BNHD) row of Table 2, the reference
+  subtype of the Figure 1B-C population-average fit, because Table S2 does not
+  tabulate plasma parameters (plasma MTX was estimated per individual by MAP).
+- **No covariate model.** The reported differences by lineage, ploidy and
+  molecular subtype, and between the 4 h and 24 h infusion arms, are
+  Kruskal-Wallis / Mann-Whitney comparisons of individual estimates, not
+  estimated covariate coefficients, so none are encoded.
+- **Between-subject variability scale.** Table S2 reports IIV as CV%. The
+  CV-to-variance convention is not stated; the standard log-normal moment match
+  `omega^2 = log((CV/100)^2 + 1)` is assumed. The reported CVs are large
+  (94-221%), reflecting the wide intracellular parameter distributions.
+- **Passive-influx unit bridge.** The passive-influx term `kp * Cp` (plasma
+  concentration in uM, kp in 1/h) is converted to the intracellular rate units
+  (pmol/10^9 cells/h) with `1 uM = 250 pmol/10^9 cells`, i.e. 250 fL/cell
+  (Panetta 2010 Table 2 footnote a). The carrier-mediated Vmax-in term is
+  already in pmol/10^9 cells/h.
+- **Residual error assumed.** Panetta 2010 (ADAPT MAP / MCPEM) does not tabulate
+  a residual-error model. The three proportional residual SDs are placeholders
+  (0.2) that make the model a complete, simulatable nlmixr2 object; they are not
+  paper-derived.
+- **BSA-normalised units.** Doses are in umol/m^2 (1 g/m^2 = 2200.5 umol/m^2 at
+  MW 454.44), plasma volumes in L/m^2, plasma concentration in uM, and the
+  intracellular states in pmol/10^9 cells.
+- No correction or erratum to Panetta 2010 was found as of 2026-12-24.
+```
