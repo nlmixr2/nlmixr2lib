@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Benitez-Cano 2026 ceftolozane/tazobactam and ceftazidime/avibactam plasma and ELF PK ([doi:10.1186/s13054-026-06075-w](https://doi.org/10.1186/s13054-026-06075-w)) -- critically ill adults with nosocomial pneumonia.
+- Add Mulyukov 2026 brolucizumab ocular VEGF QSP model and joint brolucizumab / aflibercept / ranibizumab CSFT and BCVA PK/PD model ([doi:10.1136/bmjophth-2025-002660](https://doi.org/10.1136/bmjophth-2025-002660)) -- treatment-naive adults with neovascular age-related macular degeneration (registers the covariate `CENTRAL_SUBFIELD_THICKNESS_BL` and promotes the anti-VEGF `TRT_*` indicators to general scope).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
