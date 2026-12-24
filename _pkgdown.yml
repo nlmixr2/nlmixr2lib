@@ -2386,6 +2386,8 @@ navbar:
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Crovalimab (Cosson 2025)"
         href: articles/Cosson_2025_crovalimab.html
+      - text: "Csx1004 squirrelmonkey (Kumar 2026)"
+        href: articles/Kumar_2026_csx1004.html
       - text: "CyaaE7 (ParraGuillen 2013)"
         href: articles/ParraGuillen_2013_tumor_immunotherapy.html
       - text: "Cyadox pkpd index (Yan 2017)"
@@ -13168,6 +13170,7 @@ articles:
   - articles/Kuester_2008_matuzumab
   - articles/Kumar_2024_mAb_popPBPK
   - articles/Kumar_2025_upifitamabRilsodotin
+  - articles/Kumar_2026_csx1004
   - articles/Kumpulainen_2010_flurbiprofen
   - articles/Kumta_2025_piperacillin_tazobactam
   - articles/Kunarajah_2017_doxorubicin

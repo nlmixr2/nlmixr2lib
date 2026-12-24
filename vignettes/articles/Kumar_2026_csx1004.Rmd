@@ -1,0 +1,380 @@
+---
+title: "CSX-1004 in squirrel monkeys (Kumar 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CSX-1004 in squirrel monkeys (Kumar 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kumar_2026_csx1004_squirrelmonkey"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kumar_2026_csx1004_squirrelmonkey"))$description`
+* Article: <https://doi.org/10.3389/fphar.2026.1964162>
+
+CSX-1004 is a fully human monoclonal antibody that binds fentanyl in the
+peripheral circulation and prevents its entry into the brain, blunting
+fentanyl-induced respiratory depression. Kumar 2026 compared intravenous (IV)
+and subcutaneous (SC) administration in squirrel monkeys and built a population
+PK model to support route extrapolation. The model is a two-compartment
+disposition structure with first-order SC absorption, linear elimination from
+the central compartment, and a treatment-group (dose-level x route) effect on
+the central volume of distribution.
+
+No formal PK/PD model was developed in the source (the pharmacodynamic
+respiratory-depression readout was saturated across most of the single antibody
+dose level studied), so only the population PK model is packaged here.
+
+# Population
+
+The analysis pooled 158 serum CSX-1004 concentrations from eight squirrel
+monkeys (*Saimiri sciureus*; five males, three females; 8-18 years of age;
+0.65-1.0 kg) across three treatment conditions: 10 mg/kg IV, 40 mg/kg IV, and
+40 mg/kg SC (Kumar 2026 Section 2.1 and Section 3.4). The IV data were historical
+(Bremer et al. 2023) in the same animals; the SC data were generated in the
+current study. Successive administrations in any one animal were separated by a
+washout of at least 62 days (range 62-128 days), more than five terminal
+half-lives. No sex effect was detected, so data from both sexes were pooled.
+
+The study population metadata is available programmatically via
+`readModelDb("Kumar_2026_csx1004_squirrelmonkey")()$population`.
+
+```{r population}
+readModelDb("Kumar_2026_csx1004_squirrelmonkey")()$population
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its location in
+Kumar 2026. All structural, variability, and covariate estimates come from
+Table 2 (the final population PK parameter table); the covariate structure is
+Equation 3; the model structure is described in Section 3.4. Values are the
+SAEM (final-model) point estimates.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (ka)           | 0.076 1/h | Table 2 (ka) |
+| `lcl` (CL)           | 0.16 mL/h | Table 2 (CL) |
+| `lvc` (V1, reference)| 19.1 mL | Table 2 (V1) |
+| `lvp` (V2)           | 34.8 mL | Table 2 (V2; unit printed "mL/h", a volume) |
+| `lq` (Q)             | 0.78 mL/h | Table 2 (Q; unit printed "L/h", see Errata) |
+| `lfdepot` (F)        | 0.99 (fraction) | Table 2 (F); logit-scale estimate |
+| `e_dose_high_vc_iv`  | 0.68 | Table 2 (betaV1 IV40), Equation 3 |
+| `e_dose_high_vc_sc`  | 0.86 | Table 2 (betaV1 SC40), Equation 3 |
+| `etalcl` (omega CL)  | 0.37 SD (0.1369 var) | Table 2 (omega CL; 38.5% CV) |
+| `etalvc` (omega V1)  | 0.40 SD (0.16 var) | Table 2 (omega V1; 41.4% CV) |
+| `etalvp` (omega V2)  | 0.53 SD (0.2809 var) | Table 2 (omega V2; 57.1% CV) |
+| `propSd`             | 0.28 | Table 2 (proportional error) |
+| `d/dt(central)` 2-cmt + first-order absorption | n/a | Section 3.4 |
+| `V1 = V1pop * exp(betaIV40*XIV40 + betaSC40*XSC40)` | n/a | Equation 3 |
+
+# Representative body weight
+
+CSX-1004 doses are prescribed per kilogram (mg/kg), but the model's volumes and
+clearances are in absolute units (mL and mL/h), so a dose must be converted to
+an absolute amount before simulation: `amt (ug) = dose (mg/kg) * BW (kg) * 1000`.
+Body weight was screened but was *not* retained as a covariate (the narrow
+0.65-1.0 kg range gave little power to resolve an effect; Kumar 2026 Section 4).
+The source does not state the body weight used to convert mg/kg to an absolute
+dose for its simulations. The maintainers use a representative 0.8 kg, which
+reproduces both the AUC values of Table 1 and the model-predicted 96 ug/mL
+day-28 concentration annotated on Figure 5.
+
+```{r repweight}
+BW <- 0.8 # kg, representative weight within the 0.65-1.0 kg study range
+dose_ug <- function(mgkg) mgkg * BW * 1000
+```
+
+# Simulation (typical value)
+
+```{r simulate-typical}
+mod <- readModelDb("Kumar_2026_csx1004_squirrelmonkey")
+mod_typ <- rxode2::zeroRe(mod)
+
+# Dense early grid for Tmax/Cmax, extending to 28 days (672 h) for AUC/terminal.
+tgrid <- sort(unique(c(seq(0, 72, by = 1), seq(74, 672, by = 2), 672)))
+
+make_arm <- function(id, mgkg, route_iv, dose_high, cmt_dose, label) {
+  dplyr::bind_rows(
+    data.frame(
+      id = id, time = 0, amt = dose_ug(mgkg), evid = 1, cmt = cmt_dose,
+      DOSE_HIGH = dose_high, ROUTE_IV = route_iv, treatment = label
+    ),
+    data.frame(
+      id = id, time = tgrid, amt = 0, evid = 0, cmt = "central",
+      DOSE_HIGH = dose_high, ROUTE_IV = route_iv, treatment = label
+    )
+  )
+}
+
+events_typ <- dplyr::bind_rows(
+  make_arm(1, 10, 1, 0, "central", "10 mg/kg IV"),
+  make_arm(2, 40, 1, 1, "central", "40 mg/kg IV"),
+  make_arm(3, 40, 0, 1, "depot", "40 mg/kg SC")
+)
+
+sim_typ <- rxode2::rxSolve(mod_typ, events_typ, keep = c("treatment")) |>
+  as.data.frame()
+```
+
+The paper's Figure 5 annotates the model-predicted 40 mg/kg IV concentration at
+day 28 (672 h) as 96 ug/mL. The packaged model reproduces it:
+
+```{r checkpoint}
+cc_672_iv40 <- sim_typ$Cc[sim_typ$treatment == "40 mg/kg IV" & sim_typ$time == 672]
+cc_672_iv40
+# Structural gate: a mis-transcribed clearance, dose, covariate, or unit would
+# move this by tens of percent. Figure 5 reports 96 ug/mL.
+stopifnot(cc_672_iv40 > 88, cc_672_iv40 < 108)
+```
+
+# Replicate Figure 2
+
+Figure 2 of Kumar 2026 shows the 40 mg/kg IV and SC serum concentration-time
+profiles converging from day 2 onward and declining toward the 75 ug/mL
+reference line by day 28. The approximate observed means below were digitised by
+the maintainers from Figure 2.
+
+```{r figure-2}
+observed <- tibble::tribble(
+  ~treatment,     ~time, ~Cc,
+  "40 mg/kg IV",      0, 1009,
+  "40 mg/kg IV",     48,  465,
+  "40 mg/kg IV",     72,  410,
+  "40 mg/kg IV",    168,  280,
+  "40 mg/kg IV",    336,  195,
+  "40 mg/kg IV",    504,  160,
+  "40 mg/kg IV",    672,   80,
+  "40 mg/kg SC",      6,  258,
+  "40 mg/kg SC",     24,  425,
+  "40 mg/kg SC",     48,  450,
+  "40 mg/kg SC",     96,  360,
+  "40 mg/kg SC",    168,  300,
+  "40 mg/kg SC",    336,  190,
+  "40 mg/kg SC",    504,   90,
+  "40 mg/kg SC",    672,   78
+)
+
+sim_typ |>
+  dplyr::filter(treatment != "10 mg/kg IV", time > 0) |>
+  ggplot(aes(time / 24, Cc, colour = treatment)) +
+  geom_line() +
+  geom_point(data = observed, aes(time / 24, Cc, colour = treatment)) +
+  geom_hline(yintercept = 75, linetype = "dotted") +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)", y = "CSX-1004 (ug/mL)", colour = NULL,
+    title = "Figure 2 - 40 mg/kg IV vs SC (lines: model typical value; points: observed)",
+    caption = "Replicates Figure 2 of Kumar 2026."
+  )
+```
+
+# Replicate Figure 4 (visual predictive check)
+
+Figure 4 of Kumar 2026 is a VPC of the final model. A machine-independent
+cohort is drawn in base R (so the figure is reproducible on any thread count)
+and solved with the random effects supplied explicitly through `params`.
+
+```{r figure-4}
+set.seed(1004)
+n_arm <- 150
+draw_etas <- function(n, id0) {
+  data.frame(
+    id = id0 + seq_len(n),
+    etalcl = rnorm(n, 0, 0.37),
+    etalvc = rnorm(n, 0, 0.40),
+    etalvp = rnorm(n, 0, 0.53)
+  )
+}
+pars <- dplyr::bind_rows(draw_etas(n_arm, 0L), draw_etas(n_arm, n_arm))
+bw_i <- runif(2 * n_arm, 0.65, 1.0) # per-animal weight for the dose amount
+
+tgrid_vpc <- sort(unique(c(seq(0, 72, by = 2), seq(78, 672, by = 6), 672)))
+one_id <- function(i, route_iv, dose_high, cmt_dose, label) {
+  dplyr::bind_rows(
+    data.frame(id = i, time = 0, amt = 40 * bw_i[i] * 1000, evid = 1,
+               cmt = cmt_dose, DOSE_HIGH = dose_high, ROUTE_IV = route_iv,
+               treatment = label),
+    data.frame(id = i, time = tgrid_vpc, amt = 0, evid = 0, cmt = "central",
+               DOSE_HIGH = dose_high, ROUTE_IV = route_iv, treatment = label)
+  )
+}
+events_vpc <- dplyr::bind_rows(
+  do.call(rbind, lapply(1:n_arm, one_id, route_iv = 1, dose_high = 1,
+                        cmt_dose = "central", label = "40 mg/kg IV")),
+  do.call(rbind, lapply((n_arm + 1):(2 * n_arm), one_id, route_iv = 0,
+                        dose_high = 1, cmt_dose = "depot", label = "40 mg/kg SC"))
+)
+stopifnot(!anyDuplicated(unique(events_vpc[, c("id", "time", "evid")])))
+
+sim_vpc <- rxode2::rxSolve(rxode2::zeroRe(mod), events_vpc, params = pars,
+                           keep = c("treatment")) |>
+  as.data.frame()
+
+sim_vpc |>
+  dplyr::filter(time > 0, !is.na(Cc)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    lo = quantile(Cc, 0.05), med = quantile(Cc, 0.5), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 24, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)", y = "CSX-1004 (ug/mL)",
+    title = "Figure 4 - VPC (median and 5th-95th percentiles)",
+    caption = "Replicates Figure 4 of Kumar 2026."
+  )
+```
+
+# PKNCA validation
+
+NCA parameters are computed with PKNCA on the typical-value profiles and
+compared against the noncompartmental values of Table 1 (40 mg/kg IV and SC).
+
+```{r pknca}
+# The simulation grid already carries a time-zero row per arm (the IV bolus
+# concentration and the SC pre-absorption zero), so only drop missing Cc.
+sim_nca <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::filter(treatment != "10 mg/kg IV")
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- events_typ |>
+  dplyr::filter(evid == 1, treatment != "10 mg/kg IV") |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0,
+  end = c(672, Inf),
+  cmax = c(TRUE, FALSE),
+  tmax = c(TRUE, FALSE),
+  auclast = c(TRUE, FALSE),
+  aucinf.obs = c(FALSE, TRUE),
+  half.life = c(FALSE, TRUE)
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,    ~cmax,  ~tmax, ~auclast,   ~aucinf.obs, ~half.life,
+  "40 mg/kg IV", 1009.3, NA,    165714.6,   198819.0,    272.1,
+  "40 mg/kg SC",  491.7, 48.0,  144672.3,   182993.7,    271.4
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", auclast = "h*ug/mL", aucinf.obs = "h*ug/mL",
+            tmax = "h", half.life = "h"),
+  tolerance_pct = 25
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (typical value, 0.8 kg) vs published NCA (Table 1). * differs by >25%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+The exposure metrics agree closely: AUC(0-inf) is within 1% (IV) and 8% (SC) of
+Table 1, and the 40 mg/kg SC AUC(0-672) matches to within 0.1%. These integrals
+are governed by clearance and bioavailability and are the most informative check
+that the structural parameters were transcribed correctly. Cmax is within about
+8% (SC) and 16% (IV).
+
+Two rows differ from the descriptive NCA and are **not** tuned:
+
+- **SC Tmax** (model ~27 h vs NCA 48 h). The SAEM absorption rate constant
+  (ka 0.076 1/h) produces an earlier peak than the sparse SC data imply; the
+  parameter was imprecise in the fit (RSE 30.2%, bootstrap median 0.056 1/h).
+- **Terminal half-life** (model ~330-360 h vs NCA ~272 h). The treatment-group
+  effect that inflates the central volume for the 40 mg/kg cohorts lengthens the
+  model's terminal phase relative to the observed-data terminal slope. The model
+  predicts a higher day-28 concentration (~96 ug/mL) than the observed means
+  (~80 ug/mL, Figure 2); this model-versus-data gap is present in the source and
+  is reproduced faithfully here.
+
+```{r structural-gates}
+res <- as.data.frame(nca_res$result)
+get <- function(trt, code, s, e) {
+  res$PPORRES[res$treatment == trt & res$PPTESTCD == code &
+                res$start == s & res$end == e]
+}
+aucinf_iv <- get("40 mg/kg IV", "aucinf.obs", 0, Inf)
+cmax_sc   <- get("40 mg/kg SC", "cmax", 0, 672)
+auclast_sc <- get("40 mg/kg SC", "auclast", 0, 672)
+
+# AUC(0-inf) IV = Dose/CL is the clean clearance check (Table 1: 198819).
+stopifnot(abs(aucinf_iv / 198819 - 1) < 0.15)
+# SC peak exposure gate (Table 1 Cmax 491.7).
+stopifnot(abs(cmax_sc / 491.7 - 1) < 0.20)
+# SC AUC(0-672) gate (Table 1: 144672).
+stopifnot(abs(auclast_sc / 144672 - 1) < 0.15)
+```
+
+# Assumptions and deviations
+
+- **Preclinical species.** The model was fitted to squirrel monkeys
+  (*Saimiri sciureus*); `population$species` records this and the description is
+  prefixed accordingly.
+- **Representative body weight.** Kumar 2026 does not state the body weight used
+  to convert the mg/kg doses to absolute amounts for its simulations. The
+  maintainers use 0.8 kg (within the 0.65-1.0 kg study range), which reproduces
+  the Table 1 AUC values and the Figure 5 day-28 concentration of 96 ug/mL for
+  40 mg/kg IV. Because body weight was not retained as a covariate, simulated
+  Cmax and AUC scale linearly with the assumed weight.
+- **Bioavailability (F).** The source estimated F on the logit scale,
+  constrained to (0, 1), with no inter-individual variability. The SAEM
+  point estimate is 0.99 (RSE 49.3%); the authors interpret F as the bootstrap
+  median 0.85 (95% CI 0.61-1.00) because of its imprecision. The packaged model
+  uses the final-model SAEM value 0.99, which is what generated the paper's VPC
+  and simulations. Since F carries no IIV, encoding it on the log scale
+  (`lfdepot`) rather than the logit scale reproduces the identical typical value
+  in every simulation.
+- **Parameter-table unit typos.** Table 2 prints "V2 (mL/h)" for a volume and
+  "Q (L/h)" for an intercompartmental clearance. V2 is a volume (34.8 mL). Q is
+  read as 0.78 mL/h (not L/h): the mL/h reading is dimensionally consistent with
+  the mL-scale volumes and the mL/h clearance CL, is physiologically plausible
+  for an IgG in a ~0.8 kg animal, and reproduces the reported terminal
+  half-life and AUC. A value of 0.78 L/h would imply near-instantaneous
+  distribution and is incompatible with the resolvable two-compartment
+  structure the authors selected over a one-compartment model.
+- **Treatment-group covariate encoding.** The source models the central volume
+  as `V1 = V1_pop * exp(betaIV40 * XIV40 + betaSC40 * XSC40)` with two
+  mutually exclusive indicators for the 40 mg/kg IV and 40 mg/kg SC cohorts and
+  the 10 mg/kg IV cohort as reference (Equation 3). The packaged model
+  reconstructs the two indicators from the canonical covariate columns
+  `DOSE_HIGH` (1 = 40 mg/kg cohort) and `ROUTE_IV` (1 = IV, 0 = SC):
+  `XIV40 = DOSE_HIGH * ROUTE_IV` and `XSC40 = DOSE_HIGH * (1 - ROUTE_IV)`. The
+  coefficients 0.68 and 0.86 are carried verbatim from Table 2 as stratum-split
+  covariate effects on the central volume.
+- **No PK/PD model.** The source explicitly developed no formal exposure-response
+  or sequential PK/PD model (the respiratory-depression readout was saturated
+  across most of the single antibody dose level), so only the population PK
+  model is packaged.
+- **No correction notice.** No erratum or corrigendum was found for Kumar 2026
+  as of the 2026-12 literature check.
+```
