@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Walle 2025 cumyl-5F-P7AICA ([doi:10.1007/s00204-024-03906-z](https://doi.org/10.1007/s00204-024-03906-z)) -- pigs given an intravenous or pulmonary (nebulized) synthetic-cannabinoid dose (preclinical toxicokinetics, with human allometric projection).
+- Add van Valkengoed 2025 morphine LeiCNS-PK3.4 brain PBPK ([doi:10.1007/s10928-025-09963-w](https://doi.org/10.1007/s10928-025-09963-w)) -- rat brain extracellular-fluid PK of a P-glycoprotein substrate predicted from in vitro transport data.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

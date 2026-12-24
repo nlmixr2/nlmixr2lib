@@ -1,0 +1,355 @@
+---
+title: "Brain-ECF PK of a P-gp substrate from in vitro data, LeiCNS-PK3.4 (van Valkengoed 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Brain-ECF PK of a P-gp substrate from in vitro data, LeiCNS-PK3.4 (van Valkengoed 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+suppressPackageStartupMessages({
+  library(nlmixr2lib)
+  library(PKNCA)
+  library(rxode2)
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+})
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("vanValkengoed_2025_morphine_rat_pbpk"))$reference`
+* Article: [J Pharmacokinet Pharmacodyn 2025;52(1):11](https://doi.org/10.1007/s10928-025-09963-w)
+* Upstream structural source (the inherited LeiCNS-PK3.0 CNS structure): [Saleh et al., J Pharmacokinet Pharmacodyn 2021;48(5):725-741](https://doi.org/10.1007/s10928-021-09768-7)
+
+van Valkengoed 2025 asks whether in vitro transwell transport data (apparent
+permeability `Papp` and corrected efflux ratio `ERc`) can be repurposed to
+predict rat brain extracellular-fluid (brainECF) PK of P-glycoprotein (P-gp)
+substrates. It introduces **LeiCNS-PK3.4**, a modification of the previously
+published LeiCNS-PK3.0 CNS PBPK model in which (i) transcellular and paracellular
+passive diffusion across the blood-brain barrier (BBB) are merged into a single
+passive clearance `CLpassive` derived from the in vitro `Papp`, and (ii) the
+asymmetry-factor active-transport term is replaced by an **explicit P-gp efflux
+clearance** `CLPgp`, derived from the in vitro `ERc` scaled from in vitro to in
+vivo by a proteomics-informed relative expression factor `REF`. No CNS parameter
+is fitted: every value is rat physiology (Supplementary Table 1), a drug
+physicochemical property (Supplementary Table 1), an empirical plasma PK estimate
+(Table 2), or an in vitro transport measurement (Tables 3-4). The model is a
+deterministic forward prediction.
+
+This vignette packages the model for **morphine**, the paper's best-predicted
+P-gp substrate (all brainECF predictions within two-fold using the average Caco-2
+P-gp expression). The CNS structure is drug-independent; other drugs reuse it with
+their own plasma PK, physicochemistry and transport inputs.
+
+## CNS structure
+
+Twelve compartments. The empirical plasma model is a **forcing function** (brain
+uptake does not deplete plasma), exactly as the paper uses the plasma PK as an
+input function:
+
+```
+central (3-cmt plasma) --(Q_CBF)--> brain_vascular --(BBB: CLpassive in, CLpassive+CLPgp out)--> brain_ecf
+   brain_ecf <-> brain_cell_membrane <-> brain_icf <-> brain_lysosome      (phospholipid binding + pH trapping)
+   brain_vascular --(BCSFB)--> brain_csf_lv ; brain_vascular --(BCSFB)--> brain_csf_tfv
+   brain_ecf --(Q_ECF)--> brain_csf_lv --(Q_CSF)--> brain_csf_tfv --(Q_CSF)--> brain_csf_cm --(Q_CSF)--> brain_csf_sas
+```
+
+Each CNS state carries a total unbound concentration of which the pH-dependent
+fraction `PHF` is uncharged. The CSF chain is strictly downstream of `brain_ecf`
+(`Q_ECF` is one-way into the lateral ventricle), so the paper's headline endpoint,
+brainECF, is determined by the BBB and brain-cell terms.
+
+# Population
+
+```{r population}
+pop <- readModelDb("vanValkengoed_2025_morphine_rat_pbpk")()$population
+str(pop, max.level = 1)
+```
+
+Rat (typical body weight 0.25 kg; Table 1 footnote). Morphine was dosed
+intravenously at 40 mg/kg over 10 min (Table 1). In vivo brainECF microdialysis
+data used for evaluation in the paper are from Yamamoto et al. 2017 (van
+Valkengoed reference 43). Plasma morphine concentrations are total and are
+converted to unbound inside the model through the unbound fraction `fup`.
+
+```{r bodyweight}
+BW_KG <- 0.25
+DOSE_MGKG <- 40
+INF_MIN <- 10
+amt_ng <- DOSE_MGKG * BW_KG * 1e6 # mg/kg -> ng
+```
+
+# Source trace
+
+```{r source-trace}
+trace_tab <- tibble::tribble(
+  ~Quantity, ~`Source location`,
+  "Plasma CL, Q1, Q2, Vc, Vp1, Vp2 (morphine)", "van Valkengoed Table 2 ('Morphine (2)', from Yamamoto 2017)",
+  "MW, logP, pKa, pKb, fup (morphine)", "van Valkengoed Supplementary Table 1",
+  "Papp,A:B[I], ERc (morphine, Caco-2)", "van Valkengoed Table 3 (Crowe 2002)",
+  "In vitro / in vivo P-gp expression (REF)", "van Valkengoed Table 4 (Caco-2 avg 4.7) and Results (in vivo rat 19.4)",
+  "Dosing (40 mg/kg IV, 10 min)", "van Valkengoed Table 1",
+  "CNS volumes, flows, surface areas, widths, pH", "van Valkengoed Supplementary Table 1 (= Saleh 2021 Suppl. Table 2)",
+  "brainECF ODE (Eq. 4)", "van Valkengoed Eq. 4",
+  "CLpassive = Papp*SABBB*60 (Eq. 1)", "van Valkengoed Eq. 1",
+  "CLPgp = (ERc-1)*2*Papp*SABBB,trans*REF*60 (Eq. 2)", "van Valkengoed Eq. 2",
+  "REF = in vivo / in vitro P-gp expression (Eq. 3)", "van Valkengoed Eq. 3",
+  "PHF = acidic x basic neutral-fraction product", "Saleh 2021 supplementary equations",
+  "Daq = 10^(-4.113 - 0.4609 log10 MW) x 60", "Saleh 2021 supplementary equations (x60 s->min)",
+  "P0 = 10^(0.939 logP - 6.21) x 60", "Saleh 2021 supplementary equations (x60 s->min)",
+  "Qt = 0.5 P0 (SA f_trans); Qp = (Daq/width)(SA f_para)", "Saleh 2021 supplementary equations",
+  "CL_wo = P0 SABCM; CL_ow = CL_wo/10^logP; Q_LYSO = P0 SALYS", "Saleh 2021 (brain cell membrane and lysosome)"
+)
+knitr::kable(trace_tab, caption = "Source trace for the model equations and parameters.")
+```
+
+# Simulation
+
+```{r build}
+mod <- rxode2::rxode2(readModelDb("vanValkengoed_2025_morphine_rat_pbpk"))
+
+# IV infusion of morphine, 40 mg/kg over 10 min into plasma.
+obs_grid <- sort(unique(c(0, exp(seq(log(0.05), log(240), length.out = 600)))))
+ev <- rxode2::et(amt = amt_ng, rate = amt_ng / INF_MIN, cmt = "central")
+ev <- rxode2::et(ev, obs_grid)
+sim <- rxode2::rxSolve(mod, ev, atol = 1e-12, rtol = 1e-10, returnType = "data.frame")
+sim <- sim[order(sim$time), ]
+```
+
+```{r profile, fig.height = 4.5}
+plot_dat <- sim |>
+  filter(time > 0) |>
+  select(time, Ccu, Cbrain_ecf) |>
+  pivot_longer(c(Ccu, Cbrain_ecf), names_to = "analyte", values_to = "conc") |>
+  filter(conc > 0) |>
+  mutate(analyte = factor(analyte, levels = c("Ccu", "Cbrain_ecf"),
+                          labels = c("unbound plasma", "brain ECF (unbound)")))
+
+ggplot(plot_dat, aes(time, conc, colour = analyte)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_continuous("Time (min)") +
+  scale_y_log10("Unbound concentration (ng/mL)") +
+  scale_colour_manual(values = c("unbound plasma" = "#c0392b",
+                                 "brain ECF (unbound)" = "#e0a800")) +
+  theme_bw() + theme(legend.position = "top") +
+  labs(colour = NULL,
+       caption = "Morphine 40 mg/kg IV over 10 min (model prediction).")
+```
+
+# Validation
+
+The CNS layer has no fitted parameters, so the informative checks are structural
+identities and the model's predicted extent of distribution, not a
+concentration-versus-observation fit.
+
+## Gate 1: intra-brain steady-state identities
+
+At steady state the uncharged concentration must be equal across brainECF, brain
+ICF and lysosome, and the phospholipid compartment must equilibrate to the
+octanol-water partition coefficient `10^logP`:
+
+* `C_ECF x PHF_ECF = C_ICF x PHF_ICF = C_LYS x PHF_LYS`
+* `C_BCM / (C_ECF x PHF_ECF) = 10^logP`
+
+This exercises the brain-cell-membrane and lysosome derivation. Lysosomal filling
+of a base is slow (gated by the tiny uncharged fraction at pH 5), so a long
+constant-rate infusion horizon is used; it is a structural check, not an
+experimental prediction.
+
+```{r gate1}
+Tend <- 2e7
+rate <- 1000
+evss <- rxode2::et(amt = rate * Tend, rate = rate, cmt = "central")
+evss <- rxode2::et(evss, seq(0, Tend, length.out = 501))
+z <- rxode2::rxSolve(mod, evss, atol = 1e-13, rtol = 1e-11, returnType = "data.frame")
+z <- z[nrow(z), ]
+logp <- 0.99
+ecf_neutral <- z$Cbrain_ecf * (1 / (1 + 10^(7.3 - 9.63))) * (1 / (1 + 10^(7.93 - 7.3)))
+icf_neutral <- z$Cbrain_icf * (1 / (1 + 10^(7.0 - 9.63))) * (1 / (1 + 10^(7.93 - 7.0)))
+# C_BCM is an internal amount; recover its concentration via the model's v_bcm.
+v_bcm <- 0.0533 * 1.88
+cbcm <- z$brain_cell_membrane / v_bcm
+gate1 <- tibble::tibble(
+  Identity = c("ICF uncharged / ECF uncharged", "C_BCM / (C_ECF x PHF_ECF) / 10^logP"),
+  Value = c(icf_neutral / ecf_neutral, (cbcm / ecf_neutral) / (10^logp))
+)
+knitr::kable(gate1, digits = 5, caption = "Gate 1: intra-brain steady-state identities (each must equal 1).")
+```
+
+```{r gate1-assert}
+stopifnot(max(abs(gate1$Value - 1)) < 1e-3)
+```
+
+## Gate 2: predicted Kp,uu,BBB
+
+LeiCNS-PK3.4 **predicts** (does not fit) the unbound brainECF-to-plasma ratio at
+steady state. From Eq. 4 this is `CLpassive / (CLpassive + CLPgp)`. The paper
+reports an observed morphine `Kp,uu,BBB` of 0.23 (Fig. 8B); the model is judged
+accurate when the prediction falls within two-fold, which the paper reports for
+all morphine predictions at the average Caco-2 expression.
+
+```{r gate2}
+# Closed form from the model's own inputs. At steady state the brain-cell
+# sub-system (membrane/ICF/lysosome) carries no net flux, so the brainECF
+# balance reduces to BBB influx = BBB efflux + the ECF bulk flow qecf:
+#   Kp,uu,BBB = CLpassive / (CLpassive + CLPgp + Q_ECF).
+papp <- 2.08e-6; sa_bbb <- 155; erc <- 1.6; ref <- 19.4 / 4.7; qecf <- 0.0002
+cl_passive <- papp * sa_bbb * 60
+cl_pgp <- (erc - 1) * 2 * papp * (0.998 * sa_bbb) * ref * 60
+kpuu_closed <- cl_passive / (cl_passive + cl_pgp + qecf)
+
+# Steady-state infusion recovery.
+kpuu_sim <- z$Cbrain_ecf / z$Ccu
+kpuu_obs <- 0.23
+
+gate2 <- tibble::tibble(
+  Quantity = c("Kp,uu,BBB closed form", "Kp,uu,BBB simulated (SS)", "Kp,uu,BBB observed (Fig. 8B)"),
+  Value = c(kpuu_closed, kpuu_sim, kpuu_obs)
+)
+knitr::kable(gate2, digits = 4, caption = "Gate 2: predicted vs observed morphine Kp,uu,BBB.")
+```
+
+```{r gate2-assert}
+# Simulated steady state must recover the closed form exactly, and the prediction
+# must fall within two-fold of the observed value (the paper's accuracy criterion).
+stopifnot(abs(kpuu_sim - kpuu_closed) / kpuu_closed < 1e-3)
+stopifnot(kpuu_sim > kpuu_obs / 2, kpuu_sim < kpuu_obs * 2)
+```
+
+## Gate 3: AUC-ratio definition of Kp,uu via PKNCA
+
+An independent definition of the same quantity is the ratio of the brainECF
+AUC(0-inf) to the unbound-plasma AUC(0-inf). Computed with `PKNCA` over the actual
+40 mg/kg IV dose, it must return the same value.
+
+```{r gate3-sim}
+nca_grid <- sort(unique(c(0, exp(seq(log(0.05), log(5e4), length.out = 2500)))))
+ev2 <- rxode2::et(amt = amt_ng, rate = amt_ng / INF_MIN, cmt = "central")
+ev2 <- rxode2::et(ev2, nca_grid)
+s2 <- rxode2::rxSolve(mod, ev2, atol = 1e-13, rtol = 1e-11, returnType = "data.frame")
+s2 <- s2[order(s2$time), ]
+clamp <- function(y) pmax(y, 0)
+conc_long <- tibble::tibble(time = s2$time,
+                            Ccu = clamp(s2$Ccu),
+                            Cbrain_ecf = clamp(s2$Cbrain_ecf)) |>
+  pivot_longer(c(Ccu, Cbrain_ecf), names_to = "analyte", values_to = "conc") |>
+  filter(!is.na(conc))
+dose_long <- tibble::tibble(analyte = c("Ccu", "Cbrain_ecf"), time = 0, dose = amt_ng)
+
+o_conc <- PKNCA::PKNCAconc(as.data.frame(conc_long), conc ~ time | analyte)
+o_dose <- PKNCA::PKNCAdose(as.data.frame(dose_long), dose ~ time | analyte)
+intervals <- data.frame(start = 0, end = Inf, auclast = TRUE, cmax = TRUE,
+                        tmax = TRUE, half.life = TRUE, aucinf.obs = TRUE)
+nca <- suppressWarnings(PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals)))
+nca_res <- as.data.frame(nca)
+
+auc <- nca_res |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(analyte, PPORRES) |>
+  tidyr::pivot_wider(names_from = analyte, values_from = PPORRES)
+auc_ratio <- auc$Cbrain_ecf / auc$Ccu
+gate3 <- tibble::tibble(
+  Quantity = c("AUCinf brain ECF / AUCinf unbound plasma", "Kp,uu,BBB closed form"),
+  Value = c(auc_ratio, kpuu_closed)
+)
+knitr::kable(gate3, digits = 4, caption = "Gate 3: PKNCA AUC-ratio recovers Kp,uu,BBB.")
+```
+
+```{r gate3-assert}
+stopifnot(abs(auc_ratio - kpuu_closed) / kpuu_closed < 0.02)
+```
+
+## Plasma NCA summary
+
+Descriptive NCA of the empirical morphine plasma model that drives the CNS model.
+
+```{r plasma-nca}
+plasma_nca <- nca_res |>
+  filter(analyte == "Cc" | analyte == "Ccu") |>
+  filter(analyte == "Ccu", PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  select(PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::rename("Cmax (ng/mL)" = cmax, "Tmax (min)" = tmax,
+                "AUCinf (ng*min/mL)" = aucinf.obs, "t1/2 (min)" = half.life)
+knitr::kable(plasma_nca, digits = c(3, 1, 1, 1),
+             caption = "Unbound-plasma NCA of the empirical morphine plasma model (descriptive).")
+```
+
+# Replicating the published figures
+
+## Figure 8B: impact of in vitro variability on predicted brain-ECF PK
+
+Figure 8B of van Valkengoed 2025 shows how the predicted morphine brainECF profile
+changes with the in vitro passive permeability `Papp[I]` (its reported morphine
+values span the Caco-2 and MDCKII-MDR1 measurements, 1.8-4.8 x 10^-6 cm/s). Lower
+`Papp` slows the rate of distribution into the brain. Here the prediction is swept
+over the reported morphine `Papp` values at the measured `ERc`, using the average
+Caco-2 P-gp expression.
+
+```{r figure8b, fig.height = 4.5}
+papp_sweep <- c(1.8, 2.08, 4.8) # Table 3 morphine Papp,A:B[I] values
+fig8 <- lapply(papp_sweep, function(pp) {
+  mi <- rxode2::ini(mod, papp = pp)
+  si <- rxode2::rxSolve(mi, ev, atol = 1e-12, rtol = 1e-10, returnType = "data.frame")
+  si <- si[order(si$time), ]
+  tibble::tibble(time = si$time, Cbrain_ecf = si$Cbrain_ecf,
+                 Papp = factor(sprintf("%.2f", pp)))
+}) |> bind_rows() |> filter(time > 0, Cbrain_ecf > 0)
+
+ggplot(fig8, aes(time, Cbrain_ecf, colour = Papp)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_continuous("Time (min)", limits = c(0, 180)) +
+  scale_y_log10("Brain ECF unbound concentration (ng/mL)") +
+  theme_bw() + theme(legend.position = "top") +
+  labs(colour = "Papp[I] (x10^-6 cm/s)",
+       caption = "Replicates Figure 8B of van Valkengoed 2025 (morphine, varying in vitro Papp).")
+```
+
+Increasing `Papp` raises the rate of brain distribution so the brainECF curve
+tracks the plasma profile more closely, reproducing the paper's observation that
+the rate of distribution is governed by passive permeability while the extent is
+governed by the efflux ratio.
+
+# Assumptions and deviations
+
+* **Only the brainECF ODE (Eq. 4) is printed in the paper.** The surrounding
+  compartments (brain microvasculature, brain cell membrane, brain ICF, lysosome,
+  four CSF compartments) and their clearances are the inherited LeiCNS-PK3.0
+  structure, taken from Saleh 2021 (its main text and Supplementary Table 2) and
+  cross-checked against the packaged LeiCNS-PK3.0 model `Saleh_2023_quinidine_mouse_pbpk`.
+  The BBB terms are the LeiCNS-PK3.4 modification (Eqs. 1-3): one merged passive
+  clearance `CLpassive` from the in vitro `Papp` and an explicit P-gp efflux
+  `CLPgp`, with no asymmetry factor.
+* **Plasma is a forcing function.** The paper uses the empirical plasma PK as an
+  "input function"; brain uptake does not deplete plasma, so the central ODE
+  carries no cerebral-blood-flow loss term. This keeps the plasma profile exactly
+  the Table 2 empirical model.
+* **`fup` converts total microvascular to unbound driving concentration.** Morphine
+  plasma data are total concentrations (paper Methods); the model applies `fup` at
+  the BBB and BCSFB, consistent with Eq. 4 (`CLpassive * fup * CMV`).
+* **The blood-CSF barrier (BCSFB) is reconstructed, not printed.** van Valkengoed
+  states the CSF compartments are kept "as previously described" and that P-gp at
+  the BCSFB is not considered. The BCSFB transport is therefore the LeiCNS-PK3.0
+  passive paracellular + transcellular clearance with the asymmetry factor set to 1
+  (no active transport), gated by the pH-partition neutral fraction on the donor
+  side. The CSF chain is strictly downstream of brainECF and the BCSFB clearance is
+  about 1% of cerebral blood flow, so this does not materially affect the brainECF
+  endpoint; the CSF compartments are not evaluated in the paper.
+* **Barrier width.** The rat BCSFB width is not tabulated; the BBB width (0.5 um,
+  Saleh 2021 Supplementary Table 2) is used for the paracellular aqueous-diffusion
+  term at both barriers.
+* **Kp,uu,BBB is a prediction, not an input.** Unlike the Kp,uu-calibrated
+  LeiCNS-PK3.0 models, LeiCNS-PK3.4 derives the BBB efflux from in vitro `ERc` and
+  `REF`, so `Kp,uu,BBB` falls out of the model (0.168 for morphine with the average
+  Caco-2 expression) and is compared against, rather than fixed to, the observed
+  0.23.
+* **Representative drug.** The model file is parameterized for morphine; quinidine,
+  risperidone, paliperidone and verapamil in the paper use the same structure with
+  their own plasma PK, physicochemistry and transport inputs.
+* **Deterministic.** The paper reports no between-animal variability and no
+  residual-error model for the CNS prediction, so none is encoded.
+```
