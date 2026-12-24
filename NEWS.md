@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gupta 1999 oxybutynin dose-response models for weekly urge urinary incontinence episodes (Poisson) and dry mouth severity (proportional odds) ([doi:10.1016/S0009-9236(99)90089-9](https://doi.org/10.1016/S0009-9236(99)90089-9)) -- adults with urge urinary incontinence on oxybutynin XL, immediate-release oxybutynin or placebo (registers `uui_count`, `dry_mouth`, `kplacebo` / `lkplacebo`, `logitfplacebo` and `FORM_OXYBUTYNIN_IR`).
+- Add Hempel 1998 moxonidine PK and 24-hour ambulatory diastolic blood pressure ([doi:10.1016/S0009-9236(98)90053-4](https://doi.org/10.1016/S0009-9236(98)90053-4)) -- adults with hypertension.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
