@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Guo 2026 colistin and imipenem planktonic and biofilm PK/PD models ([doi:10.1016/j.bioflm.2026.100387](https://doi.org/10.1016/j.bioflm.2026.100387)) -- in vitro Pseudomonas aeruginosa PAO1 planktonic and alginate-bead biofilm time-kill cultures.
+- Add Tran 2026 CIS43LS ([doi:10.1172/jci207559](https://doi.org/10.1172/jci207559)) -- healthy Malian adults exposed to seasonal malaria.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
