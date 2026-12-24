@@ -1,0 +1,481 @@
+---
+title: "Naja sumatrana venom and major toxins in rabbits (Yap 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Naja sumatrana venom and major toxins in rabbits (Yap 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Yap et al. (2014) investigated the pharmacokinetics of whole *Naja sumatrana*
+(equatorial spitting cobra) venom and its three major purified toxins --
+phospholipase A2 (PLA2), short neurotoxin (NTX), and cardiotoxin (CTX) -- as
+well as cardiotoxin measured directly in serum after whole-venom injection,
+following single intravenous (IV) and intramuscular (IM) doses in New Zealand
+white rabbits. Each IV concentration-time profile was fitted independently to
+an open two-compartment linear model by the method of feathering. Because the
+five IV fits are separate single-analyte models from separate animal groups,
+they are packaged as five model files linked to this article:
+
+* `Yap_2014_najaSumatranaVenom_rabbit` -- whole *N. sumatrana* venom (Table 1)
+* `Yap_2014_najaSumatranaPLA2_rabbit` -- purified phospholipase A2 (Table 4)
+* `Yap_2014_najaSumatranaNeurotoxin_rabbit` -- purified neurotoxin (Table 4)
+* `Yap_2014_najaSumatranaCardiotoxin_rabbit` -- purified cardiotoxin (Table 4)
+* `Yap_2014_najaSumatranaCardiotoxin_rabbit_inVenom` -- in-venom cardiotoxin
+  after whole-venom injection (Table 5)
+
+* Citation: `r rxode2::rxode(readModelDb("Yap_2014_najaSumatranaVenom_rabbit"))$reference`
+* Description (whole venom): `r rxode2::rxode(readModelDb("Yap_2014_najaSumatranaVenom_rabbit"))$description`
+* Article: [PLoS Negl Trop Dis 2014;8(6):e2890](https://doi.org/10.1371/journal.pntd.0002890)
+* Correction (Figure 2 immunoblot only; no PK data or parameters changed):
+  [PLoS Negl Trop Dis 2014;8(9):e3277](https://doi.org/10.1371/journal.pntd.0003277)
+
+# Population
+
+Healthy New Zealand white rabbits weighing approximately 2 kg (Figure 1 and
+Table 5 footnotes; sex and age not reported) were experimentally envenomed in
+groups of `n = 3` per route and analyte at the Laboratory Animal Centre,
+Faculty of Medicine, University of Malaya (Malaysia). Pooled venom was obtained
+from three adult *N. sumatrana* snakes captured in Negeri Sembilan, Malaysia,
+and the three major toxins were purified to homogeneity by Resource S
+ion-exchange chromatography and C18 reverse-phase HPLC and confirmed by
+MALDI-TOF/TOF mass spectrometry (Table 2: neutral phospholipase A2-A, UniProt
+Q92084, ~16 kDa, ~28% of venom; short neurotoxin, UniProt Q9PSN6, 6.5 kDa,
+~17% of venom; cardiotoxin 3, UniProt P60302, ~7-8 kDa, ~40% of venom by dry
+mass).
+
+Sub-lethal IV bolus doses were injected into the marginal ear vein:
+0.1 mg/kg whole venom (200 ug for a 2 kg rabbit), 0.05 mg/kg purified PLA2,
+0.05 mg/kg purified neurotoxin, and 0.05 mg/kg purified cardiotoxin (100 ug
+each for a 2 kg rabbit). In a parallel whole-venom experiment (0.1 mg/kg IV),
+serum cardiotoxin was quantified specifically with anti-CTX IgG (which showed
+negligible cross-reactivity with PLA2 and neurotoxin, Table 3) at an
+equivalent cardiotoxin dose of 0.04 mg/kg (80 ug for a 2 kg rabbit, assuming
+40% dry-mass composition). Serial blood samples were drawn from the central
+ear artery pre-dose and at 5 min, 10 min, 30 min, 1 h, 2 h, 3 h, 6 h, and
+24 h, centrifuged to serum, and assayed by double-sandwich ELISA (ng/mL).
+
+The same metadata are available programmatically from each model's `population`
+slot, for example
+`rxode2::rxode(readModelDb("Yap_2014_najaSumatranaVenom_rabbit"))$population`.
+
+# Source trace
+
+Each model's in-file comments next to `ini()` record the exact table and row
+of Yap et al. (2014). The table below gathers every equation and parameter
+across all five models. Clearance values are printed in mL/h in Tables 1, 4,
+and 5 and converted to L/h (`CL_mL_h / 1000`) to match `Vc` in L; with doses
+in ug and volumes in L, `Cc = central / vc` lands directly in `ug/L == ng/mL`.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| All 5 models | `kel <- cl / vc` | Derived | Methods, Pharmacokinetic analysis (p. 3) |
+| All 5 models | `d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1` | 2-cmt IV | Methods & Results: open two-compartment model, `Ct = A*exp(-alpha*t) + B*exp(-beta*t)` |
+| All 5 models | `d/dt(peripheral1) <- k12 * central - k21 * peripheral1` | 2-cmt IV | Methods & Results: peripheral compartment transfer (`k12`, `k21`) |
+| All 5 models | `Cc <- central / vc` | `ng/mL` (`ug/L`) | Methods, serum double-sandwich ELISA (`ng/mL`) |
+| All 5 models | `propSd` | `fixed(0)` | Not reported (mean +/- SD of `n = 3` feathering fits; no RUV model) |
+| Whole venom | `lcl` | `log(91.3 / 1000)` (`0.0913 L/h`) | Table 1, Intravenous: `CL = 91.3 +/- 7.8 ml/h` |
+| Whole venom | `lvc` | `log(1.0)` (`1.0 L`) | Table 1, Intravenous: `Vc = 1.0 +/- 0.1 L` |
+| Whole venom | `lk12` | `log(0.4)` (`0.4 1/h`) | Table 1, Intravenous: `k12 = 0.4 +/- 0.2 h^-1` |
+| Whole venom | `lk21` | `log(0.5)` (`0.5 1/h`) | Table 1, Intravenous: `k21 = 0.5 +/- 0.2 h^-1` |
+| Purified PLA2 | `lcl` | `log(95.8 / 1000)` (`0.0958 L/h`) | Table 4, PLA2 IV: `CL = 95.8 +/- 4.8 ml/h` |
+| Purified PLA2 | `lvc` | `log(0.5)` (`0.5 L`) | Table 4, PLA2 IV: `Vc = 0.5 +/- 0.02 L` |
+| Purified PLA2 | `lk12` | `log(0.6)` (`0.6 1/h`) | Table 4, PLA2 IV: `k12 = 0.6 +/- 0.02 h^-1` |
+| Purified PLA2 | `lk21` | `log(0.3)` (`0.3 1/h`) | Table 4, PLA2 IV: `k21 = 0.3 +/- 0.04 h^-1` |
+| Purified neurotoxin | `lcl` | `log(164.1 / 1000)` (`0.1641 L/h`) | Table 4, Neurotoxin IV: `CL = 164.1 +/- 11.6 ml/h` |
+| Purified neurotoxin | `lvc` | `log(0.9)` (`0.9 L`) | Table 4, Neurotoxin IV: `Vc = 0.9 +/- 0.1 L` |
+| Purified neurotoxin | `lk12` | `log(0.7)` (`0.7 1/h`) | Table 4, Neurotoxin IV: `k12 = 0.7 +/- 0.1 h^-1` |
+| Purified neurotoxin | `lk21` | `log(0.6)` (`0.6 1/h`) | Table 4, Neurotoxin IV: `k21 = 0.6 +/- 0.1 h^-1` |
+| Purified cardiotoxin | `lcl` | `log(173.7 / 1000)` (`0.1737 L/h`) | Table 4, Cardiotoxin IV: `CL = 173.7 +/- 2.1 ml/h` |
+| Purified cardiotoxin | `lvc` | `log(1.0)` (`1.0 L`) | Table 4, Cardiotoxin IV: `Vc = 1.0 +/- 0.1 L` |
+| Purified cardiotoxin | `lk12` | `log(0.6)` (`0.6 1/h`) | Table 4, Cardiotoxin IV: `k12 = 0.6 +/- 0.1 h^-1` |
+| Purified cardiotoxin | `lk21` | `log(0.6)` (`0.6 1/h`) | Table 4, Cardiotoxin IV: `k21 = 0.6 +/- 0.1 h^-1` (reprinted as `0.5` in Table 5; see Assumptions) |
+| In-venom cardiotoxin | `lcl` | `log(119.8 / 1000)` (`0.1198 L/h`) | Table 5, IV Injection of whole venom: `CL = 119.8 +/- 2.4 ml/h` |
+| In-venom cardiotoxin | `lvc` | `log(0.8)` (`0.8 L`) | Table 5, IV Injection of whole venom: `Vc = 0.8 +/- 0.01 L` |
+| In-venom cardiotoxin | `lk12` | `log(0.8)` (`0.8 1/h`) | Table 5, IV Injection of whole venom: `k12 = 0.8 +/- 0.01 h^-1` |
+| In-venom cardiotoxin | `lk21` | `log(0.6)` (`0.6 1/h`) | Table 5, IV Injection of whole venom: `k21 = 0.6 +/- 0.02 h^-1` |
+
+# Virtual cohort
+
+Original individual animal data are not published; all five models are
+deterministic typical-value fits for a 2 kg New Zealand white rabbit (`n = 1`
+typical rabbit per IV arm, with disjoint subject IDs `1` through `5`). The
+observation grid spans 0 to 24 h and includes every published blood-sampling
+time point (`5 min`, `10 min`, `30 min`, `1`, `2`, `3`, `6`, and `24 h`) plus
+intermediate points to resolve both the distribution phase and the terminal
+slope cleanly for PKNCA.
+
+```{r cohort}
+rabbit_wt_kg <- 2.0
+
+study_arms <- tibble::tribble(
+  ~arm_id, ~model_name,                                        ~treatment,                      ~panel,                                 ~dose_mg_kg, ~dose_ug,
+  1L,      "Yap_2014_najaSumatranaVenom_rabbit",               "Whole venom (0.1 mg/kg IV)",    "Figure 1: Whole venom (0.1 mg/kg IV)", 0.10,        200,
+  2L,      "Yap_2014_najaSumatranaPLA2_rabbit",                "PLA2 (0.05 mg/kg IV)",          "3A: PLA2 (0.05 mg/kg IV)",             0.05,        100,
+  3L,      "Yap_2014_najaSumatranaNeurotoxin_rabbit",          "Neurotoxin (0.05 mg/kg IV)",    "3B: Neurotoxin (0.05 mg/kg IV)",       0.05,        100,
+  4L,      "Yap_2014_najaSumatranaCardiotoxin_rabbit",         "Cardiotoxin (0.05 mg/kg IV)",   "3C: Cardiotoxin (0.05 mg/kg IV)",      0.05,        100,
+  5L,      "Yap_2014_najaSumatranaCardiotoxin_rabbit_inVenom", "In-venom CTX (0.04 mg/kg IV)",  "3D: In-venom CTX (0.04 mg/kg IV)",     0.04,         80
+)
+
+stopifnot(all(abs(study_arms$dose_mg_kg * rabbit_wt_kg * 1000 - study_arms$dose_ug) < 1e-9))
+
+published_sample_times <- c(5 / 60, 10 / 60, 0.5, 1, 2, 3, 6, 24)
+obs_times <- sort(unique(c(
+  0,
+  published_sample_times,
+  seq(0.25, 3, by = 0.25),
+  c(4, 8, 10, 12, 16, 20)
+)))
+
+make_iv_events <- function(id, dose_ug, treatment, times) {
+  dplyr::bind_rows(
+    tibble::tibble(
+      id = id,
+      time = 0,
+      amt = dose_ug,
+      evid = 1L,
+      cmt = "central",
+      treatment = treatment
+    ),
+    tibble::tibble(
+      id = id,
+      time = times,
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      treatment = treatment
+    )
+  )
+}
+
+events_all <- dplyr::bind_rows(lapply(seq_len(nrow(study_arms)), function(i) {
+  make_iv_events(
+    id = study_arms$arm_id[i],
+    dose_ug = study_arms$dose_ug[i],
+    treatment = study_arms$treatment[i],
+    times = obs_times
+  )
+}))
+
+stopifnot(!anyDuplicated(unique(events_all[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+Each model is solved with tight numeric ODE tolerances (`rtol = 1e-10`,
+`atol = 1e-12`) and verified against the exact closed-form two-compartment
+bi-exponential solution computed from `(CL, Vc, k12, k21)`.
+
+```{r simulate}
+sim_list <- vector("list", nrow(study_arms))
+
+for (i in seq_len(nrow(study_arms))) {
+  mod <- readModelDb(study_arms$model_name[i])
+  ev_i <- events_all |> dplyr::filter(id == study_arms$arm_id[i])
+  s <- rxode2::rxSolve(
+    mod,
+    events = ev_i,
+    keep = "treatment",
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |> as.data.frame()
+  if (is.null(s$id)) {
+    s$id <- study_arms$arm_id[i]
+  }
+
+  # Verify numerical ODE trajectory against exact closed-form bi-exponential.
+  ui <- rxode2::rxode(mod)
+  th <- stats::setNames(ui$iniDf$est, ui$iniDf$name)
+  cl_i  <- exp(th[["lcl"]])
+  vc_i  <- exp(th[["lvc"]])
+  k12_i <- exp(th[["lk12"]])
+  k21_i <- exp(th[["lk21"]])
+  kel_i <- cl_i / vc_i
+  k_sum <- kel_i + k12_i + k21_i
+  disc  <- sqrt(k_sum^2 - 4 * kel_i * k21_i)
+  alpha_i <- 0.5 * (k_sum + disc)
+  beta_i  <- 0.5 * (k_sum - disc)
+  c0_i    <- study_arms$dose_ug[i] / vc_i
+  A_i     <- c0_i * (alpha_i - k21_i) / (alpha_i - beta_i)
+  B_i     <- c0_i * (k21_i - beta_i) / (alpha_i - beta_i)
+  cc_exact <- A_i * exp(-alpha_i * s$time) + B_i * exp(-beta_i * s$time)
+
+  # Numeric LSODA path achieves ~1e-9 relative error at rtol=1e-10, atol=1e-12.
+  stopifnot(all(s$Cc >= -1e-6 * max(s$Cc)))
+  stopifnot(max(abs(s$Cc / cc_exact - 1)) < 1e-6)
+
+  s$panel <- study_arms$panel[i]
+  sim_list[[i]] <- s
+}
+
+sim_all <- dplyr::bind_rows(sim_list) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = study_arms$treatment),
+    panel = factor(panel, levels = study_arms$panel)
+  )
+```
+
+# Replicate published figures
+
+## Figure 1: Whole *N. sumatrana* venom IV profile
+
+Figure 1 of Yap et al. (2014) displays the 0-24 h semi-logarithmic serum
+venom antigen profile (dotted curve for IV 0.1 mg/kg) together with a 0-3 h
+arithmetic inset. The two panels below reproduce both views from
+`Yap_2014_najaSumatranaVenom_rabbit`, with points marking the published
+sampling times.
+
+```{r figure-1, fig.height = 4}
+sim_venom <- sim_all |>
+  dplyr::filter(id == 1L)
+
+pts_venom <- sim_venom |>
+  dplyr::filter(vapply(time, function(x) any(abs(x - published_sample_times) < 1e-6), logical(1)))
+
+p_fig1_log <- ggplot(sim_venom, aes(time, Cc)) +
+  geom_line(linetype = "dotted", linewidth = 0.9) +
+  geom_point(data = pts_venom, size = 2) +
+  scale_y_log10(limits = c(10, 1000)) +
+  labs(
+    x = "Time (h)",
+    y = "Serum venom antigen (ng/mL)",
+    title = "0-24 h (semi-logarithmic)",
+    caption = "Replicates the IV curve (0.1 mg/kg) of Figure 1 of Yap 2014."
+  ) +
+  theme_bw()
+
+p_fig1_lin <- ggplot(sim_venom |> dplyr::filter(time <= 3), aes(time, Cc)) +
+  geom_line(linetype = "dotted", linewidth = 0.9) +
+  geom_point(data = pts_venom |> dplyr::filter(time <= 3), size = 2) +
+  coord_cartesian(ylim = c(0, 250)) +
+  labs(
+    x = "Time (h)",
+    y = "Serum venom antigen (ng/mL)",
+    title = "0-3 h (arithmetic inset)",
+    caption = "Replicates the IV curve in the Figure 1 inset of Yap 2014."
+  ) +
+  theme_bw()
+
+print(p_fig1_log)
+print(p_fig1_lin)
+```
+
+## Figure 3 (panels A-D): Individual toxins and in-venom cardiotoxin
+
+Figure 3 of Yap et al. (2014) shows the 0-24 h semi-logarithmic serum antigen
+profiles for purified PLA2 (3A, 0.05 mg/kg IV), purified neurotoxin (3B,
+0.05 mg/kg IV), purified cardiotoxin (3C, 0.05 mg/kg IV), and cardiotoxin
+following whole-venom injection (3D, 0.1 mg/kg venom = 0.04 mg/kg CTX IV).
+
+```{r figure-3, fig.height = 5.5}
+sim_toxins <- sim_all |>
+  dplyr::filter(id %in% 2:5)
+
+pts_toxins <- sim_toxins |>
+  dplyr::filter(vapply(time, function(x) any(abs(x - published_sample_times) < 1e-6), logical(1)))
+
+ggplot(sim_toxins, aes(time, Cc)) +
+  geom_line(linetype = "dotted", linewidth = 0.9) +
+  geom_point(data = pts_toxins, size = 1.8) +
+  facet_wrap(~panel, ncol = 2) +
+  scale_y_log10(limits = c(1, 500)) +
+  labs(
+    x = "Time (h)",
+    y = "Serum toxin antigen (ng/mL)",
+    title = "Figure 3A-D -- IV serum concentration-time profiles of N. sumatrana toxins",
+    caption = "Replicates the IV curves of Figure 3A-D of Yap 2014 (0-24 h, semi-logarithmic)."
+  ) +
+  theme_bw()
+```
+
+Overlaying purified cardiotoxin (`Yap_2014_najaSumatranaCardiotoxin_rabbit`,
+0.05 mg/kg IV) and in-venom cardiotoxin
+(`Yap_2014_najaSumatranaCardiotoxin_rabbit_inVenom`, 0.04 mg/kg CTX equivalent
+in whole venom) illustrates the key Table 5 finding: despite a 20% lower
+cardiotoxin-equivalent dose, in-venom cardiotoxin maintains higher terminal
+concentrations because of its lower systemic clearance (119.8 vs 173.7 mL/h)
+and longer terminal half-life (11.0 vs 8.6 h).
+
+```{r figure-3cd-overlay, fig.height = 4}
+sim_ctx <- sim_all |>
+  dplyr::filter(id %in% c(4L, 5L))
+
+ggplot(sim_ctx, aes(time, Cc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10(limits = c(5, 150)) +
+  labs(
+    x = "Time (h)",
+    y = "Serum cardiotoxin antigen (ng/mL)",
+    colour = "IV formulation",
+    title = "Purified vs. in-venom cardiotoxin IV disposition (Figure 3C vs. 3D)",
+    caption = "Compares Table 4 purified CTX (0.05 mg/kg) against Table 5 in-venom CTX (0.04 mg/kg equivalent)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` across all five IV arms
+using `Cc ~ time | treatment + id` and `route = "intravascular"`. Because the
+concentration frame includes `time = 0` (`Cc(0) = Dose / Vc`), PKNCA
+integrates `AUC0-inf` from `t = 0` without extrapolation warnings.
+
+```{r pknca}
+sim_nca <- sim_all |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_df <- events_all |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::mutate(treatment = factor(treatment, levels = study_arms$treatment)) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  route = "intravascular",
+  doseu = "ug"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Tables 1, 4, and 5 of Yap et al. (2014) report the IV initial concentration
+intercept sum `C0 = A + B` (used as the reference IV `Cmax`), `AUC0-inf`, and
+terminal half-life `T1/2beta`. All 15 parameter-by-arm comparisons agree within
+6.2% of the published values (well within the 20% tolerance; zero starred
+rows).
+
+```{r nca_compare}
+published_iv <- tibble::tribble(
+  ~treatment,                      ~cmax,          ~aucinf.obs, ~half.life,
+  "Whole venom (0.1 mg/kg IV)",    101.0 + 100.3,  2201.2,      13.6,
+  "PLA2 (0.05 mg/kg IV)",          141.7 +  52.6,  1045.4,      11.7,
+  "Neurotoxin (0.05 mg/kg IV)",     67.5 +  44.0,   611.4,       8.8,
+  "Cardiotoxin (0.05 mg/kg IV)",    63.6 +  41.4,   575.7,       8.6,
+  "In-venom CTX (0.04 mg/kg IV)",   61.3 +  39.1,   668.0,      11.0
+) |>
+  dplyr::mutate(treatment = factor(treatment, levels = study_arms$treatment))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_iv,
+  by = "treatment",
+  units = c(cmax = "ng/mL", aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+# Deterministic verification gate: every simulated NCA value agrees within 10%
+# of the published Table 1/4/5 values (maximum observed discrepancy is ~6.2%).
+pct_num <- as.numeric(gsub("[%+* ]", "", cmp[["% diff"]]))
+stopifnot(nrow(cmp) == 15L, !anyNA(pct_num), max(abs(pct_num)) < 10)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published IV NCA across all five Yap 2014 models. Reference Cmax is the reported bi-exponential t = 0 intercept sum A + B. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+## Published intramuscular (IM) reference summary
+
+Yap et al. (2014) also studied single IM injections in parallel groups of
+`n = 3` rabbits, reporting non-compartmental exposure metrics and terminal
+half-lives (Tables 1, 4, and 5) without estimating an absorption rate constant
+`ka`. The table below summarizes those published IM parameters for context.
+
+```{r im_summary}
+im_ref <- tibble::tribble(
+  ~analyte,                 ~im_dose,            ~tmax_h, ~cmax_ng_ml,      ~t12b_h,           ~aucinf_ng_h_ml,       ~f_im_pct,
+  "Whole venom",            "0.5 mg/kg",         1.0,     "391.7 +/- 48.5", "12.5 +/- 0.9",    "4617.8 +/- 583.8",    "41.9 +/- 0.2",
+  "Purified PLA2",          "0.1 mg/kg",         2.0,     "226.6 +/- 5.5",  "10.18 +/- 1.18",  "1499.9 +/- 154.0",    "68.6 +/- 0.8",
+  "Purified neurotoxin",    "0.07 mg/kg",        0.5,     "120.7 +/- 2.4",  "8.6 +/- 0.5",     "694.9 +/- 2.4",       "81.5 +/- 0.6",
+  "Purified cardiotoxin",   "0.15 mg/kg",        0.5,     "133.0 +/- 5.7",  "8.2 +/- 0.1",     "788.3 +/- 23.9",      "45.6 +/- 0.1",
+  "In-venom cardiotoxin",   "0.5 mg/kg venom*",  0.5,     "169.4 +/- 8.5",  "11.6 +/- 0.9",    "1320.1 +/- 35.6",     "39.5 +/- 1.1"
+)
+
+im_ref |>
+  dplyr::rename(
+    "Analyte" = analyte,
+    "IM dose" = im_dose,
+    "Tmax (h)" = tmax_h,
+    "Cmax (ng/mL)" = cmax_ng_ml,
+    "T1/2beta (h)" = t12b_h,
+    "AUC0-inf (ng*h/mL)" = aucinf_ng_h_ml,
+    "F_im (%)" = f_im_pct
+  ) |>
+  knitr::kable(
+    caption = "Published intramuscular pharmacokinetic summary from Tables 1, 4, and 5 of Yap 2014 (mean +/- SD, n = 3). *0.5 mg/kg whole venom corresponds to 0.2 mg/kg cardiotoxin equivalent at 40% dry mass."
+  )
+```
+
+# Assumptions and deviations
+
+- **Typical-value deterministic models (no IIV or RUV).** Yap et al. (2014)
+  fitted individual rabbit IV profiles (`n = 3` per group) by the classical
+  method of feathering and reported parameter means +/- SD rather than a
+  nonlinear mixed-effects model. Accordingly, the packaged models contain no
+  interindividual random effects (`eta`) and fix `propSd <- fixed(0)`.
+- **Rabbit body weight and dosing units.** The Figure 1 and Table 5 footnotes
+  state that the rabbits weighed approximately 2 kg, and Tables 1, 4, and 5
+  report un-normalized animal-level `Vc` (L), `Vp` (L), and `CL` (mL/h). Using
+  a 2 kg body weight (`200 ug` for 0.1 mg/kg, `100 ug` for 0.05 mg/kg, and
+  `80 ug` for 0.04 mg/kg cardiotoxin equivalent) reproduces `Vc = Dose / (A + B)`
+  and `CL = Dose / AUC0-inf` across all five arms to within 0.0% to 4.8%.
+- **Intramuscular route not encoded as a depot ODE.** Tables 1, 4, and 5 do
+  not report an absorption rate constant `ka` (and leave all compartmental
+  micro-constants and volumes blank for the IM columns); for whole venom IM,
+  the authors explicitly note that absorption and distribution phases were
+  indistinguishable and show a bimodal early profile in the Figure 1 inset.
+  Only the IV two-compartment models reported by the authors are packaged.
+- **Parameterization (`CL`, `Vc`, `k12`, `k21`) and table rounding.** All four
+  primary structural parameters are taken verbatim from Tables 1, 4, and 5
+  (with `CL` converted from mL/h to L/h). Small 0.1%-6.2% differences between
+  PKNCA `T1/2beta` / `C0` and the printed tables reflect one-decimal rounding
+  of `Vc`, `k12`, and `k21` and arithmetic averaging of nonlinearly related
+  feathering parameters across `n = 3` rabbits.
+- **Table 4 vs. Table 5 transcription discrepancy for purified cardiotoxin
+  `k21`.** Table 4 (primary results table for purified toxins) reports
+  `k21 = 0.6 +/- 0.1 1/h` for purified cardiotoxin IV. Table 5 reprints the
+  purified-cardiotoxin column from Table 4 for side-by-side comparison and
+  prints `k21 = 0.5 +/- 0.1 1/h`. `Yap_2014_najaSumatranaCardiotoxin_rabbit`
+  uses Table 4's `0.6 1/h`, which matches both the feathering relation
+  `(A * beta + B * alpha) / (A + B) = 0.561 1/h` (rounded to 0.6) and the
+  published `T1/2beta = 8.6 h` (`8.57 h` simulated vs `9.45 h` if `0.5` were
+  used).
+- **Published correction checked.** A correction notice published on
+  30 September 2014 (`PLoS Negl Trop Dis` 2014;8(9):e3277,
+  `doi:10.1371/journal.pntd.0003277`, PMC4181973) replaced Figure 2
+  (immunoblot) only and made no changes to pharmacokinetic tables, figures,
+  or text.
