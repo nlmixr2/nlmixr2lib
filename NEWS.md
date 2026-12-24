@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Borkenstein 2026 intravitreal triamcinolone acetonide and vancomycin ([doi:10.2147/OPTH.S584374](https://doi.org/10.2147/OPTH.S584374)) -- theoretical adult eyes spanning axial lengths 20-30 mm.
+- Add Notario 2026 mitragynine and 7-hydroxymitragynine integrated PK ([doi:10.5599/admet.3170](https://doi.org/10.5599/admet.3170)) -- healthy adults (pooled kratom pharmacokinetic data).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

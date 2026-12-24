@@ -7926,10 +7926,8 @@ navbar:
         href: articles/An_2012_mitoxantrone_pbpk.html
       - text: "Mitoxantrone mouse pbpk (An 2012)"
         href: articles/An_2012_mitoxantrone_pbpk.html
-      - text: "Mitraciliatine (Tanna 2022)"
-        href: articles/Tanna_2022_kratom.html
-      - text: "Mitragynine (Tanna 2022)"
-        href: articles/Tanna_2022_kratom.html
+      - text: "Mitragynine (Notario 2026)"
+        href: articles/Notario_2026_mitragynine.html
       - text: "Mizoribine (Honda 2006)"
         href: articles/Honda_2006_mizoribine.html
       - text: "MkAsodnLiposome human pbpk (Bai 2021)"
@@ -16404,7 +16402,7 @@ articles:
   - articles/Nolain_2022_alirocumab
   - articles/Nolan_2024_rHuPH20_antibodies
   - articles/Nonoshita_2020_doripenem
-  - articles/Notario_2024_cotrimoxazole
+  - articles/Notario_2026_mitragynine
   - articles/Novakovic_2017_cladribine
   - articles/Nyangwa_2026_pretomanid
   - articles/Nyman_2020_dexamethasone
