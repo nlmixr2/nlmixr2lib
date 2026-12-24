@@ -1,0 +1,332 @@
+---
+title: "Oncolytic measles virus BiTE QSP (Jenner 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Oncolytic measles virus BiTE QSP (Jenner 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# The paper
+
+Jenner et al. (2026) built an in silico clinical trial of an oncolytic measles
+virus engineered to encode a bispecific T-cell engager (MV-BiTE). Infection of
+tumour cells causes the local production of BiTEs, which redirect effector T
+cells to kill tumour cells. The therapy is described by a system of five
+ordinary differential equations (Eqs 1-5) tracking:
+
+* `tumor` -- not-productively-infected (uninfected / eclipse) tumour cells,
+  growing under a Gompertzian law;
+* `dead` -- productively-infected and dead tumour cells / debris;
+* `virus` -- oncolytic virus (carried in cell-equivalent units; the virion
+  count is `virions = alphaV * virus`);
+* `bite` -- locally produced BiTE concentration; and
+* `tcell` -- recruited CD3+ effector T cells.
+
+The model was calibrated to in vitro viral progeny / cell-viability assays
+(S1 Fig), in vitro BiTE specific-lysis assays (S2 Fig) and in vivo tumour
+volume in C57BL/6 mice bearing B16-CD20-CD46 melanoma (Fig 4), and shown
+structurally identifiable with DAISY. For the human case study the authors used
+the Phase II/III talimogene laherparepvec (T-VEC) melanoma trial as a surrogate
+oncolytic virus and rescaled the cell-unit parameters to the human tumour-cell
+scale.
+
+Two parameterisations are packaged:
+
+* `Jenner_2026_MVBiTE_mouse_qsp` -- the in vivo mouse fit (Table 2, in vivo
+  column);
+* `Jenner_2026_MVBiTE_human_qsp` -- the human-rescaled projection (S1 Text
+  sec 3).
+
+Both are deterministic mechanism models: the paper generates patient
+heterogeneity by sampling / optimising parameters per virtual patient, not by
+fitting inter-individual variability, so the packaged models carry no etas and
+no residual-error model.
+
+```{r load}
+mod_mouse <- rxode2::rxode2(readModelDb("Jenner_2026_MVBiTE_mouse_qsp"))
+mod_human <- rxode2::rxode2(readModelDb("Jenner_2026_MVBiTE_human_qsp"))
+```
+
+The system is stiff (fast virus decay) and spans many orders of magnitude (cell
+counts up to ~1e9, BiTE down to ~1e-3), so every solve below uses an explicit
+per-state absolute tolerance, with the BiTE tolerance tight enough to resolve
+the `kmBite = 4.25e-3` half-effect. State order is `tumor, dead, virus, bite,
+tcell`.
+
+```{r solver}
+# per-state atol (tumor, dead, virus, bite, tcell) and a common solve helper
+solve_atol <- c(1e-2, 1e-2, 1e-2, 1e-6, 1e-2)
+solve_rtol <- 1e-9
+```
+
+# Source trace
+
+| Model element | Source |
+|---|---|
+| ODEs Eqs 1-5 (tumor, dead, virus, bite, tcell; `N = U + D + T`) | Main text Eqs 1-5 |
+| Saturable infection `beta*U*V/(U+eta)` | Eqs 1-4, main-text paragraph on Eq 1 |
+| Frequency-dependent kill `k*U*T/N*(epsilon + B/(B+gamma))` | Eqs 1-2, main-text paragraph on Eq 1 |
+| BiTE production `alphaB * beta*U*V/(U+eta)` | Eq 4 |
+| Virion conversion `virions = alphaV * V` | Table 1 (`V* = alphaV*V`) |
+| Cells-to-volume `1 mm^3 = 1e6 cells` | Methods, Parameter estimation |
+| Mouse in vivo parameters (r, L, beta, eta, k, epsilon, gamma, dD, dV, alphaV, alphaB, dB, s) | Table 2 (in vivo rows) |
+| `dT = 0.35 /day` | Table 2 (from ref 47) |
+| Mouse initial conditions `U(0)=1e6`, `T(0)=2.5e5`; control fit with `T(t)=0` | S1 Text sec 1.2.3-1.2.4 |
+| Human rescaling `L=5.6e9`, `eta=4.7e8`, `alphaB=87.85` | S1 Text sec 3 |
+| Human `U(0)=1.15e9` (median 13 mm melanoma); T-VEC dosing protocol | Methods; S1 Text sec 3 |
+
+```{r param-table}
+ptab <- tibble::tribble(
+  ~Parameter, ~`Mouse (in vivo)`, ~`Human (rescaled)`, ~Units, ~Source,
+  "r", "0.1321", "0.1321", "1/day", "Table 2, Fig 4B",
+  "L", "2.73e9", "5.6e9", "cells", "Table 2 / S1 sec 3",
+  "beta", "25", "25", "1/day", "Table 2 (in vivo)",
+  "kmInf (eta)", "9.04e5", "4.7e8", "cells", "Table 2 / S1 sec 3",
+  "k", "0.2567", "0.2567", "1/day", "Table 2, Fig 4C-E",
+  "ebase (epsilon)", "0.98", "0.98", "unitless", "Table 2, Fig 4C-E",
+  "kmBite (gamma)", "4.25e-3", "4.25e-3", "ug/mL", "Table 2 (S2 Fig)",
+  "dD", "5.8", "5.8", "1/day", "Table 2, Fig 4C-E",
+  "dV", "23.11", "23.11", "1/day", "Table 2 (S1 Fig)",
+  "alphaV", "100.56", "100.56", "virions/cell", "Table 2 (S1 Fig)",
+  "alphaB", "4.6e4", "87.85", "1/cell", "Table 2 / S1 sec 3",
+  "dB", "2.65", "2.65", "1/day", "Table 2, Fig 4C-E",
+  "s", "28.7", "28.7", "1/day", "Table 2, Fig 4C-E",
+  "dT", "0.35", "0.35", "1/day", "Table 2 (ref 47)",
+  "U(0)", "1e6", "1.15e9", "cells", "S1 sec 1.2.4 / sec 3",
+  "T(0)", "2.5e5", "5.29e7", "cells", "S1 sec 1.2.4 / derived"
+)
+knitr::kable(ptab, caption = "Parameters: mouse in vivo fit and human rescaling")
+```
+
+# Mouse preclinical model: replicating the in vivo arms (Fig 4)
+
+The in vivo experiment gave 5 intratumoral injections on consecutive days
+(days 0-4). Each MV-BiTE injection delivered `1e6` cell infectious units of
+virus and `21.7 ug/mL` of BiTE (2.17 ug in 100 uL). The paper fit four arms:
+mock (control), BiTE only, MV only, and MV-BiTE. The control was fit as pure
+Gompertzian growth with `T(t) = 0` (S1 sec 1.2.3); the MV-only arm uses
+unmodified virus that produces no BiTE (`alphaB = 0`). All four arms are
+reproduced here from the single packaged full model by overriding the relevant
+parameters. Tumour cell counts are reported as volume (`cells / 1e6`, i.e.
+mm^3). Mice were sacrificed when tumours reached threshold, so the measured
+window is short; the arms are compared at day 25 (the paper's local-sensitivity
+horizon).
+
+```{r mouse-sim}
+mouse_arm <- function(virus = FALSE, bite = FALSE, pars = NULL, tmax = 25) {
+  ev <- rxode2::et(seq(0, tmax, by = 0.5))
+  for (d in 0:4) {
+    if (virus) ev <- rxode2::et(ev, time = d, amt = 1e6, cmt = "virus")
+    if (bite) ev <- rxode2::et(ev, time = d, amt = 21.7, cmt = "bite")
+  }
+  s <- rxode2::rxSolve(
+    mod_mouse, ev,
+    params = pars, atol = solve_atol, rtol = solve_rtol,
+    maxsteps = 5e5, method = "dop853", returnType = "data.frame"
+  )
+  s[, c("time", "tumorVolume")]
+}
+
+arms <- dplyr::bind_rows(
+  dplyr::mutate(mouse_arm(FALSE, FALSE, c(tcell0 = 0)), arm = "mock (control)"),
+  dplyr::mutate(mouse_arm(FALSE, TRUE), arm = "BiTE only"),
+  dplyr::mutate(mouse_arm(TRUE, FALSE, c(alphaB = 0)), arm = "MV only"),
+  dplyr::mutate(mouse_arm(TRUE, TRUE), arm = "MV-BiTE")
+)
+arms$arm <- factor(arms$arm, levels = c("mock (control)", "BiTE only", "MV only", "MV-BiTE"))
+```
+
+```{r mouse-fig}
+ggplot(arms, aes(time, tumorVolume, colour = arm)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Day", y = "Tumour volume (mm^3)", colour = NULL,
+    title = "Mouse MV-BiTE arms (cf. Jenner 2026 Fig 4B-4E)"
+  )
+```
+
+```{r mouse-table}
+d25 <- arms |>
+  dplyr::filter(time == 25) |>
+  dplyr::select(arm, tumorVolume)
+d25 |>
+  dplyr::rename("Arm" = arm, "Tumour volume day 25 (mm^3)" = tumorVolume) |>
+  knitr::kable(digits = 1, caption = "Simulated tumour volume at day 25")
+```
+
+The ordering reproduces the paper's central finding: encoding the BiTE in the
+virus (MV-BiTE) controls the tumour better than virus alone, BiTE alone, or no
+treatment.
+
+```{r mouse-checks}
+v25 <- function(a) d25$tumorVolume[d25$arm == a]
+mock <- dplyr::filter(arms, arm == "mock (control)")
+
+stopifnot(
+  # Control is pure Gompertzian growth: monotonically increasing toward the
+  # carrying capacity L/1e6 = 2730 mm^3, and still below it at day 25.
+  all(diff(mock$tumorVolume) >= -1e-6),
+  v25("mock (control)") > 1,
+  v25("mock (control)") < 2730,
+  # Efficacy ordering MV-BiTE < MV only < BiTE only < control.
+  v25("MV-BiTE") < v25("MV only"),
+  v25("MV only") < v25("BiTE only"),
+  v25("BiTE only") < v25("mock (control)"),
+  # MV-BiTE roughly halves the control tumour or better.
+  v25("MV-BiTE") < 0.5 * v25("mock (control)")
+)
+```
+
+# Human-rescaled in silico trial
+
+For the human case study the cell-unit parameters (`L`, `kmInf`, `alphaB`) are
+rescaled to the human tumour-cell scale and the dosing follows the T-VEC
+protocol: a first intratumoral dose of `1e6` pfu, boosters of `1e8` pfu starting
+3 weeks (day 21) after the first dose and then every 2 weeks, each carrying the
+same `21.7 ug/mL` BiTE as the mouse experiment, out to the trial endpoint of
+T = 23 weeks (161 days). The initial tumour is the median 13 mm melanoma
+(`U(0) = 1.15e9` cells). The paper generates virtual patients by optimising the
+growth rate `r`, killing rate `k` and BiTE clearance `dB` per patient; here the
+typical-parameter trajectory is shown.
+
+```{r human-sim}
+booster_days <- c(0, seq(21, 161, by = 14))
+ev_h <- rxode2::et(seq(0, 161, by = 1))
+ev_h <- rxode2::et(ev_h, time = 0, amt = 1e6, cmt = "virus")
+ev_h <- rxode2::et(ev_h, time = 0, amt = 21.7, cmt = "bite")
+for (tt in booster_days[-1]) {
+  ev_h <- rxode2::et(ev_h, time = tt, amt = 1e8, cmt = "virus")
+  ev_h <- rxode2::et(ev_h, time = tt, amt = 21.7, cmt = "bite")
+}
+human_treated <- rxode2::rxSolve(
+  mod_human, ev_h,
+  atol = solve_atol, rtol = solve_rtol, maxsteps = 1e6,
+  method = "dop853", returnType = "data.frame"
+)
+human_control <- rxode2::rxSolve(
+  mod_human, rxode2::et(seq(0, 161, by = 1)),
+  atol = solve_atol, rtol = solve_rtol, maxsteps = 1e6,
+  method = "dop853", returnType = "data.frame"
+)
+```
+
+```{r human-fig}
+human_df <- dplyr::bind_rows(
+  dplyr::mutate(human_treated[, c("time", "tumorVolume")], arm = "MV-BiTE (T-VEC protocol)"),
+  dplyr::mutate(human_control[, c("time", "tumorVolume")], arm = "untreated")
+)
+ggplot(human_df, aes(time, tumorVolume, colour = arm)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Day", y = "Tumour volume (mm^3)", colour = NULL,
+    title = "Human-rescaled MV-BiTE (T-VEC surrogate protocol, 23 weeks)"
+  )
+```
+
+```{r human-cfb}
+base_v <- human_treated$tumorVolume[human_treated$time == 0]
+end_v <- human_treated$tumorVolume[human_treated$time == 161]
+cfb <- 100 * (end_v - base_v) / base_v
+ctrl_end <- human_control$tumorVolume[human_control$time == 161]
+knitr::kable(
+  tibble::tibble(
+    Quantity = c(
+      "Baseline tumour volume (mm^3)",
+      "Treated volume at 23 weeks (mm^3)",
+      "Change from baseline (%)",
+      "Untreated volume at 23 weeks (mm^3)"
+    ),
+    Value = c(round(base_v, 1), round(end_v, 1), round(cfb, 1), round(ctrl_end, 1))
+  ),
+  caption = "Human-rescaled typical-patient change from baseline"
+)
+```
+
+The typical-patient change from baseline (about `r round(cfb, 0)`%) is a tumour
+regression, inside the wide response range (-100% to +974%) of the T-VEC
+clinical cohort that the paper matched with per-patient parameter optimisation.
+
+```{r human-checks}
+stopifnot(
+  # The modelled therapy reduces the tumour below baseline...
+  end_v < base_v,
+  # ...and well below the untreated trajectory at 23 weeks.
+  end_v < ctrl_end,
+  # Untreated tumour grows toward the human carrying capacity (5.6e9/1e6 mm^3).
+  ctrl_end > base_v,
+  ctrl_end < 5600
+)
+```
+
+# Why there is no NCA
+
+PKNCA-style non-compartmental analysis is not applicable here. The model
+outputs are tumour volume, virion count and local BiTE concentration from a
+mechanistic tumour-immune-virus system, not a plasma concentration-time profile
+of an administered drug, so there is no absorption-distribution-elimination
+curve to integrate for Cmax / AUC. Validation above is by figure replication
+(the four in vivo arms), the structural Gompertzian-growth check on the control
+arm, and the efficacy-ordering and change-from-baseline checks.
+
+# Assumptions and deviations
+
+* **Species / scale.** The mouse model is the in vivo B16-CD20-CD46 fit
+  (Table 2, in vivo column). The human model is the author's rescaling of the
+  three cell-unit parameters (`L`, `kmInf`, `alphaB`) to the human
+  tumour-cell scale (S1 Text sec 3); every other parameter is carried over
+  unchanged.
+* **Human rescaling reference.** The supplement states the human initial tumour
+  as `U(0) = 1.15e9` cells (median 13 mm melanoma) but the three rescaled
+  constants it reports (`L = 5.6e9`, `eta = 4.7e8`, `alphaB = 87.85`) are each
+  consistent with a rescaling reference of `U(0) ~ 5.2e8` cells (a 10 mm tumour,
+  the trial's minimum eligible lesion), not `1.15e9`. The packaged human file
+  uses the reported final rescaled constants and the stated `1.15e9`
+  simulation initial condition; this internal inconsistency in the source is
+  noted here.
+* **Human baseline T cells.** The paper reports a baseline intratumoral CD8+ T
+  cell density of ~`4.6e4` cells/mm^3 but not an absolute `T(0)`. The maintainers
+  take `T(0) = 4.6e4 cells/mm^3 x 1150.35 mm^3 ~ 5.29e7` cells for the median
+  tumour; this is a derived value, flagged in the model file.
+* **Control arm.** The paper fit the control (mock) arm as pure Gompertzian
+  growth with `T(t) = 0` (S1 sec 1.2.3). The packaged model defaults to the
+  treatment-arm initial `T(0) = 2.5e5`; the control is reproduced here by
+  overriding `tcell0 = 0`.
+* **MV-only arm.** Unmodified measles virus produces no BiTE, reproduced here
+  with `alphaB = 0`. The reduced per-arm model variants used only for parameter
+  fitting (S1 sec 1.2.4) are not packaged separately; the full MV-BiTE model
+  (Eqs 1-5) is the packaged object.
+* **BiTE-only dosing.** The main-text Methods state the BiTE-only arm was
+  injected 5 times (as for the other arms); S1 sec 1.2.4 describes a single
+  day-1 injection. The 5-injection reading is used for the figure, consistent
+  with the other arms.
+* **`dD`.** Table 2 gives the fitted in vivo value `dD = 5.8/day`; the Methods
+  text separately estimates `4.8/day` from apoptosis-clearance literature. The
+  fitted Table 2 value is used.
+* **Solver.** The stiff, wide-dynamic-range system is solved with `dop853` and
+  per-state absolute tolerances (BiTE tolerance `1e-6` to resolve the
+  `kmBite = 4.25e-3` half-effect). The mouse arms are compared at day 25,
+  matching the paper's data and local-sensitivity window; the explicit solver
+  can stiffen past ~day 44 in arms where the T-cell pool grows very large.
+* **Virtual cohorts not reproduced.** The paper's virtual-patient cohorts
+  (acceptance-rejection sampling of individual mouse trajectories, and genetic
+  algorithm matching of the clinical change-from-baseline distribution) are
+  simulation workflows around these ODEs, not additional model structures; the
+  packaged models provide the ODE engine for such workflows.
+* **Author model code.** The authors deposited MATLAB and Julia code
+  (https://github.com/AdrianneJennerQUT/insilico-clinical-trial-MV-BiTEs);
+  the packaged ODEs follow the main-text Eqs 1-5 and Table 2.

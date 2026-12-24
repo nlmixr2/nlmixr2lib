@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wolie 2026 amoxicillin with and without probenecid ([doi:10.1093/jacamr/dlag165](https://doi.org/10.1093/jacamr/dlag165)) -- healthy adult volunteers.
+- Add Jenner 2026 oncolytic measles virus BiTE (MV-BiTE) QSP ([doi:10.1371/journal.pcbi.1014533](https://doi.org/10.1371/journal.pcbi.1014533)) -- mouse B16-CD20-CD46 melanoma in vivo fit and a human-rescaled melanoma projection.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
