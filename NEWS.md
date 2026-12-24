@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Huang 2019 busulfan test dose ([doi:10.1002/jcph.1354](https://doi.org/10.1002/jcph.1354)) -- Chinese adults receiving twice-daily IV busulfan conditioning for haematopoietic cell transplantation.
+- Add Jansen 2022 posaconazole ([doi:10.1016/j.cmi.2022.01.029](https://doi.org/10.1016/j.cmi.2022.01.029)) -- adult haematology patients on IV and solid oral tablet posaconazole, with and without severe intestinal mucositis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

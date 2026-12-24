@@ -18878,16 +18878,16 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Rachedi_2025_avalglucosidaseAlfa_gmfm88.R`, `Rachedi_2025_avalglucosidaseAlfa_qmft.R` (drives the exponential-asymptote motor-function improvement `max * (1 - exp(-rate * (-URINARY_HEXOSE_TETRASACCHARIDE_REL)))`).
 - **Notes:** A fraction, not a percentage, following `DBP_REL`. Paired with the time-fixed `URINARY_HEXOSE_TETRASACCHARIDE_BASE`.
 
-### MEP_MEAN (**canonical for mean intraoperative motor-evoked potential amplitude input**)
-- **Description:** Mean peak-to-peak intraoperative motor-evoked potential (MEP) amplitude (`mu`, uV) supplied as a continuous covariate driving a within-subject MEP variability (SD / CV) regression model. Time-varying across intraoperative monitoring points (or evaluated over a grid of mean MEP amplitudes).
-- **Units:** uV
+### CITRULLINE (**canonical for plasma citrulline concentration**)
+- **Description:** Plasma citrulline concentration, a biomarker of functional small-intestinal enterocyte mass that falls during intestinal mucositis after intensive chemotherapy or conditioning. Time-varying when measured repeatedly (daily in the founding model).
+- **Units:** umol/L
 - **Type:** continuous
 - **Scope:** specific
-- **Reference category:** n/a -- continuous (positive amplitude in uV).
+- **Reference category:** n/a -- the founding model uses it only through a dichotomy: `CITRULLINE < 10` umol/L defines severe intestinal mucositis.
 - **Source aliases:**
-  - `mu` (`mu_Del`, `mu_APB`, `mu_TA`, `mu_AH`) -- Chae 2024 Section 3.4, Table 3, Figure 3A and Supplement Eqs. S7-S9.
-- **Example models:** `Chae_2024_rocuronium_mepcv.R` (drives the bi-exponential CV and SD outputs `cv_mep_<muscle>` and `sd_mep_<muscle>`).
-- **Notes:** Ratified by the maintainers 2026-12-19. Distinct from the model-predicted MEP amplitude outputs `mep_<muscle>` in `compartment-names.md`, which are outputs of the rocuronium PKPD model rather than input covariates.
+  - `CITR` -- Jansen 2022 control-stream column (`IF(CITR.LT.10) FLAG = 1`); same quantity and units, no value transformation.
+- **Example models:** `Jansen_2022_posaconazole.R` (severe intestinal mucositis, citrulline below 10 umol/L, multiplies the oral bioavailability of solid oral posaconazole by 0.761).
+- **Notes:** Kept continuous, with the cut-off applied inside `model()`, because the source defines its mucositis state by a biomarker threshold; the paper-defined binary `DIS_MUCOSITIS` (clinical case definition, no biomarker) is a different quantity, and its register entry asks biomarker-based papers to add a continuous column rather than reuse it. Typeset articles sometimes lose the micro sign and print 'mmol/L'; plasma citrulline is reported in umol/L (healthy adults roughly 20-50 umol/L). Scope specific until a second model uses it.
 
 ## Inflammatory-bowel-disease disease-activity covariates
 
