@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wang 2025 cinacalcet PTH, calcium and phosphorus MBMA time-course models ([doi:10.1210/jendso/bvaf021](https://doi.org/10.1210/jendso/bvaf021)) -- adults with secondary hyperparathyroidism on chronic kidney disease (registers the covariate `CONMED_VITAMIN_D_PCT`).
+- Add Goutelle 2025 rifampicin and 25-deacetylrifampicin ([doi:10.1007/s40262-025-01479-3](https://doi.org/10.1007/s40262-025-01479-3)) -- adults with drug-susceptible pulmonary tuberculosis (promotes `IBW` to general scope).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
