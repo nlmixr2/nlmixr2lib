@@ -9918,6 +9918,8 @@ navbar:
         href: articles/Gong_2025_talquetamab.html
       - text: "Tamibarotene pediatric (Azechi 2024)"
         href: articles/Azechi_2024_tamibarotene_pediatric.html
+      - text: "Tamoxifen (MuellerSchoell 2020)"
+        href: articles/MuellerSchoell_2020_tamoxifen.html
       - text: "Tamoxifen pbpk (Nakamura 2018)"
         href: articles/Nakamura_2018_tamoxifen_pbpk.html
       - text: "Tamsulosin (Tsuda 2010)"
@@ -13669,6 +13671,7 @@ articles:
   - articles/Mould_2007_alemtuzumab
   - articles/Mouton_2025_cefuroxime
   - articles/Muangkasem_2025_ertapenem
+  - articles/MuellerSchoell_2020_tamoxifen
   - articles/MuellerSchoell_2021_axicabtageneCiloleucel_qsp
   - articles/Mueller_2025_mescaline
   - articles/Muhamad_2025_cholecalciferol_pbpk

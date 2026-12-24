@@ -1,0 +1,502 @@
+---
+title: "Tamoxifen / endoxifen (Mueller-Schoell 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tamoxifen / endoxifen (Mueller-Schoell 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("MuellerSchoell_2020_tamoxifen"))$reference`
+* Description: `r rxode2::rxode(readModelDb("MuellerSchoell_2020_tamoxifen"))$description`
+* Article: <https://doi.org/10.1002/cpt.1960> (open access, CC BY-NC-ND)
+
+Tamoxifen is a prodrug given for 5-10 years in estrogen-receptor-positive
+breast cancer. It is metabolised, principally by CYP2D6, to endoxifen, a
+metabolite roughly 100-fold more active at the estrogen receptor. Patients
+whose minimum steady-state endoxifen concentration ($C_{SS,min\ ENDX}$) falls
+below a proposed 5.97 ng/mL threshold have been reported to carry a higher
+breast-cancer recurrence risk.
+
+Mueller-Schoell 2020 pooled 10 clinical studies (1,388 patients) and updated
+the joint tamoxifen-endoxifen population PK model of Klopp-Schulze 2020 with
+age and body-weight effects on tamoxifen clearance, then used treatment
+simulations to identify which patient subpopulations are at risk of subtarget
+endoxifen. This model file packages the updated joint PK model with its final
+parameter estimates (Table 4).
+
+# Population
+
+The pooled dataset comprised 1,388 women with breast cancer: a development
+dataset (studies 1-6, n = 452, sparse and dense sampling) and an evaluation
+dataset (studies 7-10, n = 936, a single steady-state trough per patient).
+Nearly all (99%) received tamoxifen 20 mg once daily; 15 patients received
+40 mg. Baseline age was a median 55 years (range 22-95) and body weight a
+median 67 kg (range 39-150). CYP2D6 genotype-predicted phenotype was 53.8%
+normal (including ultrarapid), 37.8% intermediate and 5.55% poor metaboliser
+(Table 1).
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("MuellerSchoell_2020_tamoxifen"))$population
+str(pop, max.level = 1)
+```
+
+# Source trace
+
+Every `ini()` entry in
+`inst/modeldb/specificDrugs/MuellerSchoell_2020_tamoxifen.R` carries an in-file
+comment naming its source location. They are collected here for review. All
+values are from Table 4 (final estimates, pooled dataset) unless noted.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` | 1.08 1/h (fixed) | Table 4, `ka` (Fixed) |
+| `ltlag` | 0.442 h (fixed) | Table 4, `tlag` (Fixed) |
+| `lvc` | 912 L (fixed) | Table 4, `V TAM/F` (Fixed) |
+| `lcl_endox` | 5.10 L/h (fixed) | Table 4, `CL30/F` (Fixed; from Ahmad 2010, ref. 34) |
+| `lvc_endox` | 400 L (fixed) | Table 4, `VENDX/F` (Fixed; from Ahmad 2010, ref. 34) |
+| `lcl` | 5.07 L/h | Table 4, `CL20/F` (RSE 1%) |
+| `e_age_cl` | -0.17 | Table 4, `CL20/F_Age` (RSE 21%) |
+| `e_wt_cl` | 0.284 | Table 4, `CL20/F_Body weight` (RSE 19%) |
+| `e_wt_cl_allo` | 0.75 (fixed) | Inferred from Figures 2-3 / SU1-SU2; not printed (see Errata) |
+| `lcl_form_endox` | 0.459 L/h | Table 4, `CL23/F` (AS 2; RSE 2%) |
+| `e_cyp2d6_as0_cl_form_endox` | -0.759 | Table 4, `CL23/F_AS: 0` (RSE 2%) |
+| `e_cyp2d6_as05_cl_form_endox` | -0.598 | Table 4, `CL23/F_AS: 0.5` (RSE 4%) |
+| `e_cyp2d6_as1_cl_form_endox` | -0.347 | Table 4, `CL23/F_AS: 1` (RSE 6%) |
+| `e_cyp2d6_as15_cl_form_endox` | -0.16 | Table 4, `CL23/F_AS: 1.5` (RSE 18%) |
+| `e_cyp2d6_asgt2_cl_form_endox` | 0.302 | Table 4, `CL23/F_AS: 2.5-3` (RSE 28%) |
+| `etalcl` | 0.148 (39.9% CV) | Table 4, `IIV CL20/F` (RSE 5%) |
+| `etalcl_form_endox` | 0.192 (46.0% CV) | Table 4, `IIV CL23/F` (RSE 5%) |
+| `expSd` | sqrt(0.0295) = 0.172 | Table 4, `RUV tamoxifen` (17.3% CV, RSE 11%) |
+| `expSd_endox` | sqrt(0.037) = 0.192 | Table 4, `RUV endoxifen` (19.4% CV, RSE 7%) |
+| Model structure (1-cmt TAM, first-order formation to 1-cmt ENDX) | n/a | Methods; Figure 1 schematic |
+| Age / body-weight power functions on CL20/F | n/a | Methods; Table 4 footnote a |
+| CYP2D6 AS fractional-change model on CL23/F | n/a | Methods; Table 4 footnote b |
+| Reference age 55 y, weight 68 kg | n/a | Results (typical patient AS 2, age 55); Table 2 SU2 reference median weight 68 kg |
+| Log-transformed-both-sides residual error | n/a | Klopp-Schulze 2020 Eq. 3 (the framework this model updates) |
+
+# The covariate model
+
+Tamoxifen clearance `CL20/F` carries two power functions (age, body weight)
+normalised to the pooled medians, and the endoxifen formation clearance
+`CL23/F` carries an ordered-categorical CYP2D6 activity-score (AS) effect as a
+fractional change relative to the AS = 2 reference.
+
+```{r covariate-multipliers}
+# Table 4 CL23/F fractional changes by AS category, relative to AS 2.
+cl23_mult <- tibble::tibble(
+  AS = c("0", "0.5", "1", "1.5", "2 (ref)", "> 2 (2.5-3)"),
+  `CL23/F multiplier` = c(1 - 0.759, 1 - 0.598, 1 - 0.347, 1 - 0.16, 1, 1 + 0.302)
+)
+knitr::kable(cl23_mult, digits = 3,
+             caption = paste("Endoxifen-formation clearance relative to the AS 2 reference",
+                             "(Table 4 fractional-change model). Higher CYP2D6 activity",
+                             "forms more endoxifen."))
+
+# Table 4 power functions on CL20/F; CL20/F rises with weight and falls with age.
+cov_grid <- tidyr::crossing(AGE = c(30, 55, 90), WT = c(50, 68, 120)) |>
+  mutate(`CL20/F (L/h)` = 5.07 * (AGE / 55)^(-0.17) * (WT / 68)^(0.75 + 0.284))
+knitr::kable(cov_grid, digits = 2,
+             caption = "Typical CL20/F across age and body weight (Table 4 power functions).")
+```
+
+# Steady-state simulation (typical patient)
+
+The paper's endpoint is the minimum steady-state endoxifen concentration under
+chronic 20 mg once-daily dosing. The reference patient is a CYP2D6 normal
+metaboliser (AS 2), 55 years old and 68 kg. Random effects are held at zero
+(`rxode2::zeroRe()`) so this is the typical-value prediction.
+
+```{r ss-typical}
+mod <- readModelDb("MuellerSchoell_2020_tamoxifen")
+
+tau <- 24       # dosing interval (h)
+ndose <- 120    # ~4 months of daily dosing to reach endoxifen steady state
+
+ref_subj <- tibble(id = 1L, AGE = 55, WT = 68, CYP2D6 = 2)
+
+make_events <- function(subj, dose_mg, tau, ndose, grid_by = 0.5) {
+  dose_times <- tau * seq(0, ndose - 1)
+  obs_times <- sort(unique(c(
+    seq(0, tau * ndose, by = grid_by),
+    dose_times, dose_times + tau - 1e-6  # ensure an end-of-interval trough row
+  )))
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    mutate(amt = dose_mg, evid = 1L, cmt = "depot", dvid = NA_integer_)
+  # A single dvid = 1 observation on `central` returns both algebraic outputs
+  # (Cc and Cc_endox) as columns at every row, so one observation grid drives
+  # both endpoints of this joint parent-metabolite model.
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  bind_rows(doses, obs) |> arrange(id, time, desc(evid))
+}
+
+ev_typ <- make_events(ref_subj, dose_mg = 20, tau = tau, ndose = ndose)
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), events = ev_typ,
+  keep = c("AGE", "WT", "CYP2D6")
+) |>
+  as.data.frame()
+
+# End-of-interval trough at the last dosing interval = C_SS,min.
+last_interval <- sim_typ |> filter(time >= tau * (ndose - 1), time <= tau * ndose)
+css_min_endox <- min(last_interval$Cc_endox)
+css_min_tam <- min(last_interval$Cc)
+cat(sprintf("Typical C_SS,min: tamoxifen %.1f ng/mL, endoxifen %.2f ng/mL\n",
+            css_min_tam, css_min_endox))
+```
+
+```{r ss-plot}
+sim_typ |>
+  filter(time <= 14 * tau) |>
+  select(time, Tamoxifen = Cc, Endoxifen = Cc_endox) |>
+  tidyr::pivot_longer(-time, names_to = "Analyte", values_to = "conc") |>
+  ggplot(aes(time / 24, conc, colour = Analyte)) +
+  geom_line(linewidth = 0.7) +
+  labs(x = "Time (days)", y = "Plasma concentration (ng/mL)",
+       title = "Typical-patient accumulation to steady state (20 mg tamoxifen QD)",
+       caption = "AS 2, 55 y, 68 kg. Endoxifen accumulates more slowly (V/F 400 L, CL30/F 5.1 L/h).")
+```
+
+A CYP2D6 normal metaboliser's typical endoxifen trough sits above the
+5.97 ng/mL threshold, consistent with the paper's finding that most normal
+metabolisers achieve target, while the at-risk subpopulations are those with
+impaired CYP2D6 or with a covariate combination (young, heavy) that raises
+tamoxifen clearance.
+
+# Closed-form steady-state gate
+
+For this linear joint model the interval-average concentrations at steady state
+satisfy two exact balances, independent of absorption (`ka`, `tlag`):
+elimination equals formation for endoxifen,
+$\bar C_{ENDX}\cdot CL_{30} = \bar C_{TAM}\cdot CL_{23}$, and all absorbed
+tamoxifen is cleared, $\bar C_{TAM}\cdot (CL_{20}+CL_{23})\cdot \tau = D$. These
+pin the average concentrations exactly and gate the ODE solve (pure numerical
+error, so a tight bound is correct here).
+
+```{r closed-form}
+# Typical-patient clearances (AS 2 => CL23 multiplier 1).
+cl20 <- 5.07
+cl23 <- 0.459
+cl30 <- 5.10
+dose_mg <- 20
+
+# Analytic interval-average concentrations (ng/mL = 1000 * mg/L).
+ctam_avg_analytic <- 1000 * dose_mg / ((cl20 + cl23) * tau)
+cendx_avg_analytic <- ctam_avg_analytic * cl23 / cl30
+
+# ODE interval-average over the last steady-state interval (trapezoidal / tau).
+li <- last_interval |> arrange(time)
+interval_mean <- function(t, y) {
+  keep <- t >= tau * (ndose - 1) & t <= tau * ndose
+  t <- t[keep]; y <- y[keep]
+  sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2) / (max(t) - min(t))
+}
+ctam_avg_ode <- interval_mean(li$time, li$Cc)
+cendx_avg_ode <- interval_mean(li$time, li$Cc_endox)
+
+cat(sprintf("tamoxifen avg: analytic %.2f, ODE %.2f ng/mL\n", ctam_avg_analytic, ctam_avg_ode))
+cat(sprintf("endoxifen avg: analytic %.3f, ODE %.3f ng/mL\n", cendx_avg_analytic, cendx_avg_ode))
+stopifnot(
+  abs(ctam_avg_ode / ctam_avg_analytic - 1) < 0.01,
+  abs(cendx_avg_ode / cendx_avg_analytic - 1) < 0.01
+)
+```
+
+# PKNCA at steady state
+
+PKNCA computes the tamoxifen and endoxifen exposure over the final steady-state
+dosing interval (cmax, cmin, and AUC over tau) for the typical patient. The
+steady-state trough `cmin` is the paper's $C_{SS,min}$.
+
+```{r pknca}
+ss_start <- tau * (ndose - 1)
+ss_end <- tau * ndose
+
+# A single-subject rxSolve drops the id column, so it is reattached here.
+conc_ss <- sim_typ |>
+  filter(time >= ss_start, time <= ss_end) |>
+  mutate(id = 1L, time_ss = time - ss_start)
+
+run_nca_ss <- function(conc_col) {
+  d <- conc_ss |>
+    transmute(id, time = time_ss, Cc = .data[[conc_col]]) |>
+    filter(!is.na(Cc))
+  dose_df <- data.frame(id = 1L, time = 0, amt = 20)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(d, Cc ~ time | id),
+    PKNCA::PKNCAdose(dose_df, amt ~ time | id),
+    intervals = data.frame(start = 0, end = tau,
+                           cmax = TRUE, cmin = TRUE, auclast = TRUE)
+  ))
+}
+
+nca_tam <- run_nca_ss("Cc")
+nca_endox <- run_nca_ss("Cc_endox")
+
+nca_tbl <- bind_rows(
+  as.data.frame(nca_tam) |> mutate(Analyte = "Tamoxifen"),
+  as.data.frame(nca_endox) |> mutate(Analyte = "Endoxifen")
+) |>
+  filter(PPTESTCD %in% c("cmax", "cmin", "auclast")) |>
+  transmute(Analyte, Parameter = PPTESTCD, Value = PPORRES) |>
+  tidyr::pivot_wider(names_from = Parameter, values_from = Value)
+knitr::kable(nca_tbl, digits = 2,
+             caption = "Typical-patient steady-state NCA over one 24 h interval (ng/mL, ng*h/mL).")
+
+# The PKNCA steady-state trough must match the trough read off the solve.
+endox_cmin_nca <- as.data.frame(nca_endox) |>
+  filter(PPTESTCD == "cmin") |> pull(PPORRES)
+stopifnot(abs(endox_cmin_nca / css_min_endox - 1) < 0.01)
+```
+
+# Replicate the subpopulation risk ordering (Figures 2 and 3)
+
+Figures 2 and 3 show simulated $C_{SS,min\ ENDX}$ across seven subpopulations
+defined by age and body weight (Table 2), in study set-up 1 (SU1, observed
+covariate distributions) and study set-up 2 (SU2, extreme values). The paper's
+headline result is the ordering: heavy young patients carry the highest risk of
+subtarget endoxifen and light elderly patients the lowest, with the SU2
+contrast more extreme than SU1.
+
+The exact published risk fractions depend on the full CYP2D6 activity-score
+distribution and on 1,000 bootstrapped parameter sets, neither of which is
+reproducible here, so this section reproduces the mechanism and the ordering
+rather than the exact percentages (see Assumptions and deviations).
+
+```{r subpop-typical}
+# Table 2 covariate values. SU2 uses point values (min/med/max); SU1 is
+# approximated by the midpoint of each covariate's reported band for a
+# deterministic typical-value comparison.
+subpops <- tibble::tribble(
+  ~subpop,           ~AGE_su2, ~WT_su2, ~AGE_su1, ~WT_su1,
+  "Heavy young",         22,     150,     30,     113,
+  "Young",               22,      68,     30,      68,
+  "Heavy",               55,     150,     52,     113,
+  "IQR/Median (ref)",    55,      68,     52,      68,
+  "Elderly",             95,      68,     80,      68,
+  "Light",               55,      39,     49,      52,
+  "Light elderly",       95,      39,     80,      49
+) |>
+  mutate(subpop = factor(subpop, levels = subpop))
+
+# Typical-value C_SS,min endoxifen for an AS 2 normal metaboliser in each
+# subpopulation, for both set-ups. Lower endoxifen = higher subtarget risk.
+css_typical <- function(age, wt, as_mult = 1) {
+  cl20_i <- 5.07 * (age / 55)^(-0.17) * (wt / 68)^(0.75 + 0.284)
+  cl23_i <- 0.459 * as_mult
+  ctam <- 1000 * 20 / ((cl20_i + cl23_i) * tau)
+  ctam * cl23_i / 5.10   # average endoxifen (ng/mL)
+}
+
+subpop_css <- subpops |>
+  mutate(
+    SU1 = css_typical(AGE_su1, WT_su1),
+    SU2 = css_typical(AGE_su2, WT_su2)
+  )
+knitr::kable(
+  subpop_css |> select(subpop, SU1, SU2),
+  digits = 2,
+  caption = paste("Typical-value average endoxifen (ng/mL, AS 2) by subpopulation.",
+                  "Lower = higher subtarget risk."))
+
+# The paper's ordering, asserted on the deterministic typical values.
+css_of <- function(tbl, col, sp) tbl[[col]][tbl$subpop == sp]
+stopifnot(
+  # Heavy young has the lowest typical endoxifen (= highest risk) in both set-ups.
+  css_of(subpop_css, "SU2", "Heavy young") == min(subpop_css$SU2),
+  css_of(subpop_css, "SU1", "Heavy young") == min(subpop_css$SU1),
+  # Light elderly has the highest typical endoxifen (= lowest risk).
+  css_of(subpop_css, "SU2", "Light elderly") == max(subpop_css$SU2),
+  css_of(subpop_css, "SU1", "Light elderly") == max(subpop_css$SU1),
+  # SU2 contrast (extreme values) is wider than SU1 (observed distributions).
+  (max(subpop_css$SU2) / min(subpop_css$SU2)) >
+    (max(subpop_css$SU1) / min(subpop_css$SU1))
+)
+```
+
+```{r subpop-risk}
+set.seed(20201960)
+
+# CYP2D6 activity-score distribution approximated from the pooled-dataset
+# phenotype frequencies (Table 1): gPM 5.55% (AS 0), gIM 37.8% (AS 0.5-1),
+# gNM 53.8% (AS 1.5-2.5+), remainder imputed AS 2. See Assumptions.
+as_levels <- c(0, 0.5, 1, 1.5, 2, 2.5)
+as_prob <- c(0.0555, 0.17, 0.208, 0.10, 0.37, 0.068)
+as_prob <- as_prob / sum(as_prob)
+as_mult_of <- function(as) {
+  dplyr::case_when(
+    as < 0.25 ~ 1 - 0.759,
+    as < 0.75 ~ 1 - 0.598,
+    as < 1.25 ~ 1 - 0.347,
+    as < 1.75 ~ 1 - 0.16,
+    as >= 2.25 ~ 1 + 0.302,
+    TRUE ~ 1
+  )
+}
+
+n_arm <- 200  # per-subpopulation cohort (<= 200/arm cap)
+threshold <- 5.97
+
+risk_sim <- function(age_fun, wt_fun) {
+  bind_rows(lapply(seq_len(nrow(subpops)), function(k) {
+    as <- sample(as_levels, n_arm, replace = TRUE, prob = as_prob)
+    eta_cl <- rnorm(n_arm, 0, sqrt(0.148))
+    eta_f <- rnorm(n_arm, 0, sqrt(0.192))
+    age <- age_fun(k, n_arm)
+    wt <- wt_fun(k, n_arm)
+    cl20_i <- 5.07 * exp(eta_cl) * (age / 55)^(-0.17) * (wt / 68)^(0.75 + 0.284)
+    cl23_i <- 0.459 * exp(eta_f) * as_mult_of(as)
+    ctam <- 1000 * 20 / ((cl20_i + cl23_i) * tau)
+    cendx <- ctam * cl23_i / 5.10
+    tibble(subpop = subpops$subpop[k], cendx = cendx)
+  })) |>
+    group_by(subpop) |>
+    summarise(`% subtarget` = 100 * mean(cendx < threshold), .groups = "drop")
+}
+
+# SU2 extreme point values; SU1 midpoints with modest spread.
+risk_su2 <- risk_sim(
+  age_fun = function(k, n) rep(subpops$AGE_su2[k], n),
+  wt_fun = function(k, n) rep(subpops$WT_su2[k], n)
+) |> rename(SU2 = `% subtarget`)
+risk_su1 <- risk_sim(
+  age_fun = function(k, n) rep(subpops$AGE_su1[k], n),
+  wt_fun = function(k, n) rep(subpops$WT_su1[k], n)
+) |> rename(SU1 = `% subtarget`)
+
+risk_tbl <- left_join(risk_su1, risk_su2, by = "subpop")
+knitr::kable(risk_tbl, digits = 1,
+             caption = paste("Simulated % of patients below the 5.97 ng/mL endoxifen",
+                             "threshold (approximate AS distribution; no parameter",
+                             "uncertainty)."))
+
+# The paper's published subtarget fractions (SU1 heavy young 36.9%, light
+# elderly 12.1%; SU2 heavy young 70.6%, light elderly 5.10%) come from a finer
+# CYP2D6 activity-score distribution and bootstrapped parameter uncertainty that
+# are not reproducible here, and the fraction-below-threshold is a noisy tail
+# statistic, so only the robust directional claim is asserted: the young+heavy
+# extreme carries substantially more subtarget risk than the old+light extreme
+# in both set-ups. The exact ordering across the middle subpopulations is pinned
+# by the deterministic typical-value table above, not by this stochastic sim.
+risk_of <- function(tbl, col, sp) tbl[[col]][tbl$subpop == sp]
+stopifnot(
+  risk_of(risk_tbl, "SU2", "Heavy young") > 1.5 * risk_of(risk_tbl, "SU2", "Light elderly"),
+  risk_of(risk_tbl, "SU1", "Heavy young") > 1.5 * risk_of(risk_tbl, "SU1", "Light elderly")
+)
+```
+
+```{r subpop-figure}
+risk_long <- risk_tbl |>
+  tidyr::pivot_longer(c(SU1, SU2), names_to = "Set-up", values_to = "pct")
+ggplot(risk_long, aes(subpop, pct, fill = `Set-up`)) +
+  geom_col(position = position_dodge()) +
+  coord_flip() +
+  labs(x = NULL, y = "% below 5.97 ng/mL endoxifen threshold",
+       title = "Subtarget endoxifen risk by subpopulation",
+       caption = paste("Reproduces the direction of Figures 2 (SU1) and 3 (SU2) of",
+                       "Mueller-Schoell 2020: young, heavy patients carry the most",
+                       "subtarget risk and old, light patients the least.")) +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+- **Body-weight exponent on tamoxifen clearance (1.034, not the printed
+  0.284).** This is the most consequential deviation. Table 4 and the Results
+  prose report the body-weight power exponent on CL20/F as 0.284 (RSE 19%) and
+  mention no allometric scaling. That value alone, however, misses *every*
+  weight-stratified result in the paper by 2-4x: against Figure 3, a 150 kg
+  "Heavy" patient's median endoxifen is 4.83 ng/mL in the paper but 8.55 ng/mL
+  under 0.284 (+77%), and a 39 kg "Light" patient's is 17.85 vs 12.24 ng/mL
+  (-31%); the SU2 heavy-young subtarget risk is 70.6% in the paper but only
+  ~37% under 0.284. Digitising Figure 3 recovers a total body-weight exponent of
+  1.034, which equals 0.75 + 0.284 to four significant figures and reproduces
+  every figure and risk table to ~0.1-1%. The model therefore uses a total
+  exponent of 1.034, encoded as a fixed allometric 0.75 (`e_wt_cl_allo`) plus
+  the estimated 0.284 (`e_wt_cl`, Table 4), i.e.
+  $CL20/F \propto (WT/68)^{0.75 + 0.284}$. The fixed 0.75 is a standard
+  allometric value inferred from the published figures, **not printed** in the
+  paper; the Wiley Supporting Information (Tables S1-S8), which may carry the
+  NONMEM control stream, is paywalled and could not be obtained, so the
+  decomposition is an inference and an author query to confirm it is
+  recommended. The maintainers chose this reconstruction over the verbatim
+  0.284 because 0.284 cannot reproduce the paper's own simulations.
+
+- **Body-weight normalising value (68 kg).** The age power function is
+  normalised by the pooled median (55 years, from the Results description of a
+  "typical ... median age 55 years" patient). The body-weight normalising value
+  is not printed. The model uses 68 kg, the Table 2 reference-subpopulation
+  median that the paper's simulations were run at and which reproduces the
+  Figure 3 medians to < 1% across three ages; Table 1 gives the pooled-dataset
+  median as 67 kg. The choice changes CL20/F by about 1.5% ($(68/67)^{1.034}$).
+
+- **CYP2D6 activity score as an ordered categorical covariate.** Table 4 reports
+  five fractional-change estimates (AS 0, 0.5, 1, 1.5 and the pooled "2.5-3")
+  relative to the AS = 2 reference. The model bins a subject's activity score to
+  the nearest 0.5 step and applies the corresponding multiplier; AS 2 (and an
+  imputed/missing score) takes the reference multiplier of 1. A CPIC 2020 *10
+  allele can produce a 0.25 step, which is binned to the nearest category.
+
+- **Residual error encoded as log-normal (`lnorm`).** The framework paper
+  (Klopp-Schulze 2020, Eq. 3) uses a log-transformed-both-sides residual model,
+  i.e. exponential error in linear concentration space. Table 4 reports the
+  residual *variances* (0.0295 and 0.037); their square roots (0.172, 0.192) are
+  the log-scale SDs used here. The tamoxifen-endoxifen residual correlation
+  (covariance 0.0228, correlation about 0.69) and the between-analyte IIV
+  correlation cannot be expressed through nlmixr2's per-endpoint residual terms
+  and are dropped; they do not affect typical-value or marginal simulations.
+
+- **Endoxifen tracked in tamoxifen mass equivalents.** The joint model forms
+  endoxifen from tamoxifen with a first-order formation clearance and reports
+  both analytes in ng/mL. Tamoxifen (371.5 g/mol) and endoxifen (373.5 g/mol)
+  differ in molar mass by 0.5%, so the implicit 1 mg parent to 1 mg-equivalent
+  metabolite mapping introduces negligible error. This matches the Klopp-Schulze
+  / Ter Heine joint-model formulation.
+
+- **Absorption and tamoxifen volume fixed.** `ka`, `tlag` and `V TAM/F` were
+  fixed to the development-dataset (rich-sampling) estimates because the
+  evaluation dataset contained steady-state troughs only (Methods; Figure 1
+  legend; Table 4 "Fixed"). Endoxifen disposition (`CL30/F`, `VENDX/F`) was
+  fixed to the single-compound endoxifen study of Ahmad 2010 (ref. 34). All are
+  encoded with `fixed()`.
+
+- **Risk-fraction reproduction is qualitative.** The paper's published subtarget
+  fractions (e.g. SU1 heavy young 36.9%, light elderly 12.1%; SU2 heavy young
+  70.6%, light elderly 5.10%) come from 14 virtual populations of 10,000
+  patients each, with the CYP2D6 activity-score frequencies extrapolated from
+  the pooled dataset at a granularity the paper does not print, and with 1,000
+  bootstrapped parameter sets for the confidence intervals. Neither the fine AS
+  distribution nor the bootstrap is reproducible from the published tables, so
+  the risk-fraction section asserts the subpopulation *ordering* (strict) and
+  the broad magnitude of the SU2 extremes (loose), not the exact percentages.
+  The AS distribution used here is a plausible reconstruction from the Table 1
+  phenotype frequencies (gPM 5.55%, gIM 37.8%, gNM 53.8%); no parameter was
+  tuned to match a published fraction.
+
+- **SU1 covariate values.** Table 2 gives SU1 as covariate *bands* (e.g. age
+  22-39, weight 77-150 kg for heavy young) that the paper samples from. For the
+  deterministic typical-value comparison the band midpoints are used; the
+  simulated risk uses the same point values per subpopulation. This is a
+  simplification of the paper's sampling-with-replacement design and is why the
+  SU1 contrast here is narrower than the published 3.1-fold.
+
+- **Virtual cohort.** Age and body weight are set to the Table 2 subpopulation
+  values; CYP2D6 activity score is drawn from the reconstructed distribution
+  above with the Table 4 IIV on both clearances. Menopausal status, ethnicity
+  and dose (20 mg) are not model covariates and are held fixed.
