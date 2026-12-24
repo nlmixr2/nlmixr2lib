@@ -176,6 +176,7 @@ Level vocabulary per stratifier:
 | assay or matrix | `elisa`, `eclia`, `lcms`, `immuno`, `ria`, `cmia`, `emit`, `dbs` | entry below |
 | sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
 | time window after dose | `early`, `late` | entry below |
+| CRRT circuit state | `crrt_on`, `crrt_off` | entry below (`RRT_CRRT_ACTIVE` = 1 / 0) |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
 
 A level derived from a covariate family is the lower-cased remainder of the
@@ -186,7 +187,7 @@ therefore also ratifies its level. A level for the complement of an indicator
 (`male`, `ada_neg`, `nsclc_nonsquam`, `im`) or for a stratifier with no
 covariate family takes a `stratum-level` entry here. The population, assay,
 sampling-design, time-window and mixture-class stratifiers were ratified
-2026-12-02. A level that names a further assay of the same kind (another
+2026-12-02, and the CRRT circuit-state stratifier 2026-12-24. A level that names a further assay of the same kind (another
 immunoassay or chromatographic method) joins the assay entry. A new
 **stratifier** -- age band, centre, formulation, sampling site (venous vs
 capillary), feeding state -- is a new family and needs a maintainers' ruling
@@ -253,6 +254,13 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Source aliases:** `TAD <= x h` / `TAD > x h`; `TFDS < 5 h`.
 - **Example models:** `Bukkems_2021_raltegravir.R`, `Vong_2021_tofacitinib.R`, `Xie_2019_tofacitinib.R` (`propSd_Cc_early` / `propSd_Cc_late`), `Chang_2024_tofacitinib.R` (`expSd_Cc_early` / `expSd_Cc_late`), `Lalovic_2020_lemborexant.R` and `Ou_2021_zanubrutinib.R` (proportional and additive), `Morcos_2023_copanlisib.R` (`expSd_Cc_early` for the first 20 min of an infusion beside `expSd_Cc_phase12` / `expSd_Cc_phase3`).
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
+
+### crrt_on, crrt_off (**CRRT circuit-state stratum levels**)
+- **Type:** stratum-level (CRRT circuit state)
+- **Role:** Subgroup of a parameter estimated separately while the patient is on a continuous renal replacement therapy circuit (`crrt_on`, `RRT_CRRT_ACTIVE` = 1) and while off it (`crrt_off`, `RRT_CRRT_ACTIVE` = 0). The selector is time-varying, so the same subject moves between the two levels as the circuit is connected and disconnected.
+- **Source aliases:** `Von` / `Voff`; `on-circuit` / `off-circuit`; `during CRRT` / `not receiving CRRT`.
+- **Example models:** `Valadez_2026_cefepime.R` (`lvc_crrt_on` / `lvc_crrt_off`, the piecewise central volume `V1 = Voff * (1 - CRRT) + Von * CRRT`, both estimated directly by NPAG).
+- **Notes:** Ratified 2026-12-24. `crrt_on` / `crrt_off` rather than the bare `crrt`, which is a CL component (`lcl_crrt`, the circuit clearance) and so cannot also be a level. The levels name CRRT specifically; a split on an ECMO, apheresis or intermittent-hemodialysis circuit is a different stratifier and needs its own ruling.
 
 ---
 

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Valadez 2026 cefepime ([doi:10.1128/aac.00900-26](https://doi.org/10.1128/aac.00900-26)) -- critically ill adults with pneumonia on continuous renal replacement therapy or intermittent hemodialysis (plasma, CRRT circuit and epithelial lining fluid).
+- Add Valadez 2026 cefepime ([doi:10.1128/aac.00900-26](https://doi.org/10.1128/aac.00900-26)) -- critically ill adults with pneumonia on continuous renal replacement therapy or intermittent hemodialysis (plasma, CRRT circuit and epithelial lining fluid; ratifies the new `crrt_on` / `crrt_off` CRRT circuit-state stratum levels).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
