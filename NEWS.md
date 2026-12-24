@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Shadid 2025 cholecalciferol (vitamin D3) prenatal population PK model ([doi:10.1016/j.biopha.2025.117859](https://doi.org/10.1016/j.biopha.2025.117859)) -- pregnant women in the VDAART and COPSAC2010 trials (promotes `D25OH_BL` to general scope).
+- Add Stein 2025 vedolizumab ([doi:10.1111/apt.18484](https://doi.org/10.1111/apt.18484)) -- children with inflammatory bowel disease (VedoKids study).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
