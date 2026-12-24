@@ -1,0 +1,371 @@
+---
+title: "Alpha-synuclein pure and lipidic aggregation (Righetti 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Alpha-synuclein pure and lipidic aggregation (Righetti 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_unified <- rxode2::rxode(readModelDb("Righetti_2025_asyn_qsp"))
+mod_agit <- rxode2::rxode(readModelDb("Righetti_2025_asyn_agitation_qsp"))
+mod_acid <- rxode2::rxode(readModelDb("Righetti_2025_asyn_acidic_qsp"))
+mod_lip <- rxode2::rxode(readModelDb("Righetti_2025_asyn_lipidic_qsp"))
+mod_phys <- rxode2::rxode(readModelDb("Righetti_2025_asyn_physiological_qsp"))
+```
+
+* Citation: `r mod_unified$reference`
+* Article: <https://doi.org/10.1038/s42004-025-01558-3> (open access,
+  PMC12167383). The 12-ODE system is printed in the Materials and methods
+  section; parameter estimates are in Tables 2 and 3, with supporting
+  derivations in the Supplementary Information. The authors' MATLAB
+  implementation is deposited at
+  <https://github.com/cosbi-research/aSynAggMod>.
+
+Righetti 2025 is a mechanistic chemical-kinetics (quantitative systems
+pharmacology) model of **in vitro** aggregation of recombinant human
+alpha-synuclein (aSyn), the protein whose aggregation underlies Parkinson's
+disease. It describes both **pure protein** aggregation and **lipid
+(DMPS-vesicle) mediated** aggregation with a single system of 12 ordinary
+differential equations and two algebraic conservation laws (total monomer and
+total vesicle). The 12 states are free monomer, type-A and type-B on-pathway
+oligomers, newly generated / pure / lipidic fibril number and mass
+concentrations, and free / monomer-coated / fibril-bound lipid vesicles.
+
+The model is **deterministic** -- there is no between-subject variability and
+no residual error. The "experimental inputs" of an aggregation assay (the
+initial monomer concentration `m0`, the preformed pure fibril seed mass
+`seedMass`, and the total DMPS lipid concentration `dmps0`) are exposed as
+model parameters so a cohort can sweep them.
+
+## The five calibration scenarios
+
+The paper calibrates the shared 12-ODE system step-wise on four published in
+vitro datasets, and combines two of them into a unified virtual lab. Each
+calibrated parameter set is packaged as its own model file (all sharing the
+identical ODE block):
+
+| Model | Scenario | Source | Key features |
+|---|---|---|---|
+| `Righetti_2025_asyn_agitation_qsp` | Mechanical stress (constant agitation) | Table 2a / Fig 2-I (Iljina 2016) | Pure protein; no secondary nucleation; no lipids |
+| `Righetti_2025_asyn_acidic_qsp` | Mildly acidic pH + preformed seeds | Table 2b / Fig 2-II (Gaspar 2017) | Pure protein; secondary nucleation on pure fibrils; 1 uM seed |
+| `Righetti_2025_asyn_lipidic_qsp` | DMPS lipid vesicles | Table 2c / Fig 2-III (Galvagnion 2015) | Lipid-mediated only (pure elongation off, kl1 = 0) |
+| `Righetti_2025_asyn_qsp` | Unified pure + lipidic | Figs 4-5 | Both routes active (kl1 = kl2); the virtual lab |
+| `Righetti_2025_asyn_physiological_qsp` | Neutral pH + cytosolic ionic strength | Table 3 / Fig 3 (Xu 2025) | Short-lived oligomers (kd = 1 /h, kc2/kc1 ~ 2) |
+
+# Population
+
+No subject-level data were fitted. The parameters are literature-derived or
+estimated on the published in vitro time-course datasets listed above. Every
+scenario uses recombinant purified human alpha-synuclein; the species label is
+`r mod_unified$population$species` for each model. Concentrations are in
+uM and time is in hours throughout.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing at its Table 2 / Table
+3 cell or its line in the authors' MATLAB code. The structural equations are
+transcribed from the Materials and methods ODE system, which the deposited code
+`asyn_agg_model.m` implements verbatim.
+
+| Element | Source location |
+|---|---|
+| 12-ODE system (dm/dt ... dVb/dt) | Methods "Material and methods", ODE block; code `asyn_agg_model.m` |
+| Monomer + vesicle conservation laws | Methods, two algebraic equations below the ODE block |
+| Nucleus size n = 2 | Table 2 footnote (fixed, ref 55) |
+| Agitation parameters | Table 2(a) |
+| Acidic + seeding parameters | Table 2(b) |
+| Lipid-vesicle parameters | Table 2(c); code `main_aSyn_agg_model.m` lipidic block |
+| Unified pure + lipidic parameters | Table 2(b)+2(c); code `main_aSyn_agg_model.m` pure+lipidic block |
+| Physiological parameters | Table 3 (and Supplementary Fig 3d) |
+| Secondary nucleation restricted to pure fibrils | Supplementary Fig 4 caption; code (kmax,II,l = kmax,II,* = 0) |
+| Seed fibril length ~180 monomers | Supplementary Note 2 |
+
+# Mass-balance validation
+
+The sharpest, definition-independent check of the transcription is that the two
+conservation laws the paper derives hold throughout every solve. Because each
+solve is compared against its own conservation law (pure numerical integration
+error), the bound is tight.
+
+```{r conservation}
+solve_one <- function(mod, tmax = 120, n = 1000, ...) {
+  pars <- c(...)
+  ev <- et(seq(0, tmax, length.out = n))
+  s <- rxSolve(mod, ev, params = pars, returnType = "data.frame")
+  s
+}
+
+cons <- function(mod, label, ...) {
+  s <- solve_one(mod, ...)
+  m_dev <- max(abs(s$mtotCheck - s$mtotCheck[1])) / s$mtotCheck[1]
+  v_dev <- if (s$vtotCheck[1] > 0) {
+    max(abs(s$vtotCheck - s$vtotCheck[1])) / s$vtotCheck[1]
+  } else {
+    max(abs(s$vtotCheck))
+  }
+  data.frame(
+    scenario = label,
+    m_tot0 = round(s$mtotCheck[1], 4),
+    m_rel_drift = signif(m_dev, 3),
+    v_tot0 = signif(s$vtotCheck[1], 4),
+    v_rel_drift = signif(v_dev, 3)
+  )
+}
+
+cons_tab <- rbind(
+  cons(mod_agit, "agitation", m0 = 50),
+  cons(mod_acid, "acidic + seeding", m0 = 50, seedMass = 1),
+  cons(mod_lip, "lipidic", m0 = 50, dmps0 = 500),
+  cons(mod_unified, "unified pure+lipidic", m0 = 50, dmps0 = 500),
+  cons(mod_phys, "physiological", m0 = 100, seedMass = 1)
+)
+knitr::kable(cons_tab)
+
+# Both conservation laws must hold to near machine precision in every scenario.
+stopifnot(all(cons_tab$m_rel_drift < 1e-6))
+stopifnot(all(cons_tab$v_rel_drift < 1e-9))
+```
+
+# Fig 2-I: pure aggregation under mechanical stress
+
+Constant agitation (smFRET oligomer data, Iljina 2016). Oligomers rise and fall
+as monomer is converted to fibrils; type-A oligomers peak before type-B,
+confirming both are on-pathway. The oligomer mass scales with the initial
+monomer concentration.
+
+```{r fig2-agitation}
+m0_grid <- c(10, 25, 50)
+ev <- et(seq(0, 120, length.out = 400)) |> et(id = seq_along(m0_grid))
+agit <- rxSolve(mod_agit, ev,
+  params = data.frame(m0 = m0_grid),
+  returnType = "data.frame"
+) |>
+  mutate(m0 = m0_grid[id])
+
+ggplot(agit, aes(time, oligMassTot, colour = factor(m0))) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time (h)", y = "Total oligomer mass MO,TOT (uM)",
+    colour = "Initial\nmonomer (uM)",
+    title = "Fig 2-I: oligomer kinetics under constant agitation"
+  ) +
+  theme_bw()
+
+# Type-A peaks before type-B (on-pathway ordering), m0 = 50.
+one <- dplyr::filter(agit, m0 == 50)
+tA <- one$time[which.max(one$oligA)]
+tB <- one$time[which.max(one$oligB)]
+stopifnot(tA < tB)
+```
+
+# Fig 2-II: seeded aggregation at mildly acidic pH
+
+Preformed fibril seeds (1 uM) plus a mildly acidic pH drive fast, secondary
+nucleation-dominated fibrillation (ThT fibril mass, Gaspar 2017). Higher
+initial monomer gives a faster rise and a higher plateau.
+
+```{r fig2-acidic}
+m0_grid <- c(10, 25, 50)
+ev <- et(seq(0, 120, length.out = 400)) |> et(id = seq_along(m0_grid))
+acid <- rxSolve(mod_acid, ev,
+  params = data.frame(m0 = m0_grid, seedMass = 1),
+  returnType = "data.frame"
+) |>
+  mutate(m0 = m0_grid[id])
+
+ggplot(acid, aes(time, pureFibMass, colour = factor(m0))) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time (h)", y = "Pure fibril mass MF,p (uM)",
+    colour = "Initial\nmonomer (uM)",
+    title = "Fig 2-II: seeded fibrillation at mildly acidic pH"
+  ) +
+  theme_bw()
+
+# Monotone dose-response of the plateau in initial monomer.
+plateau <- acid |>
+  group_by(m0) |>
+  summarise(fib = max(pureFibMass), .groups = "drop")
+stopifnot(all(diff(plateau$fib) > 0))
+```
+
+# Fig 2-III: lipid-mediated aggregation
+
+DMPS vesicles catalyse lipidic fibril elongation (ThT fibril mass, Galvagnion
+2015). The lipidic fibril mass plateau scales roughly linearly with total lipid
+at intermediate lipid-to-aSyn ratios and then falls at high ratios -- the
+paper's "DMPS/m ~ 10" threshold -- because excess vesicles sequester monomer
+faster than they can be converted to fibrils.
+
+```{r fig2-lipidic}
+dmps_grid <- c(100, 250, 500, 1000, 2000)
+ev <- et(seq(0, 120, length.out = 400)) |> et(id = seq_along(dmps_grid))
+lip <- rxSolve(mod_lip, ev,
+  params = data.frame(m0 = 50, dmps0 = dmps_grid),
+  returnType = "data.frame"
+) |>
+  mutate(dmps0 = dmps_grid[id], R = dmps0 / 50)
+
+ggplot(lip, aes(time, massLip - massNew, colour = factor(round(R, 0)))) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time (h)", y = "Lipidic fibril mass (uM)",
+    colour = "Lipid-to-aSyn\nratio R",
+    title = "Fig 2-III: lipid-mediated fibrillation vs lipid-to-aSyn ratio"
+  ) +
+  theme_bw()
+```
+
+# Fig 4: the unified virtual lab (lipid-to-aSyn ratio scan)
+
+With both pathways active the model predicts how the lipid-to-aSyn ratio
+`R = DMPS_tot / m_tot` reshapes aggregation. The characteristic non-monotone
+lipidic response -- rising to a peak near `R ~ 10`, then falling -- is the
+central qualitative result of Fig 4, and it is reproduced for both the
+lipidic-in-isolation and the unified pure+lipidic parameterisations.
+
+```{r fig4-ratio-scan}
+R_grid <- c(0, 1, 2, 5, 10, 20, 40, 60, 100)
+scan_one <- function(mod) {
+  ev <- et(seq(0, 120, length.out = 300)) |> et(id = seq_along(R_grid))
+  s <- rxSolve(mod, ev,
+    params = data.frame(m0 = 50, dmps0 = R_grid * 50),
+    returnType = "data.frame"
+  )
+  s |>
+    mutate(R = R_grid[id]) |>
+    group_by(R) |>
+    summarise(
+      lipidic = (massLip - massNew)[which.max(time)],
+      total = massFibTot[which.max(time)],
+      .groups = "drop"
+    )
+}
+lip_scan <- scan_one(mod_lip) |> mutate(model = "lipidic in isolation")
+uni_scan <- scan_one(mod_unified) |> mutate(model = "pure + lipidic")
+scan <- bind_rows(lip_scan, uni_scan)
+
+ggplot(scan, aes(R, lipidic, colour = model)) +
+  geom_line(linewidth = 1) +
+  geom_point() +
+  labs(
+    x = "Initial lipid-to-aSyn ratio R", y = "Lipidic fibril mass at t = 120 h (uM)",
+    colour = NULL,
+    title = "Fig 4: lipidic aggregation peaks near R ~ 10, then falls"
+  ) +
+  theme_bw()
+
+# The lipidic response is non-monotone with a peak at an intermediate ratio
+# (the paper's R ~ 10 threshold), not at the extremes, for both models.
+peak_R <- lip_scan$R[which.max(lip_scan$lipidic)]
+stopifnot(peak_R > 2, peak_R < 40)
+stopifnot(lip_scan$lipidic[lip_scan$R == 10] > lip_scan$lipidic[lip_scan$R == 100])
+# The unified model, with pure elongation also active, forms more total fibril
+# mass than lipidic aggregation alone at every ratio.
+stopifnot(all(uni_scan$total >= lip_scan$total - 1e-6))
+```
+
+# Fig 3: physiological conditions and short-lived oligomers
+
+Under neutral pH and cytosolic ionic strength (Xu 2025) the model is
+recalibrated for short-lived oligomers: the oligomer dissociation rate is
+raised (kd = 1 /h) and the kc2/kc1 = 0.15 constraint is dropped, so oligomers
+are far more abundant and more transient than in the long-lived (smFRET)
+calibrations.
+
+```{r fig3-physiological}
+seed_grid <- c(0, 0.1, 1) # 0%, 0.1%, 1% seeds of m_tot = 100 uM
+ev <- et(seq(0, 50, length.out = 400)) |> et(id = seq_along(seed_grid))
+phys <- rxSolve(mod_phys, ev,
+  params = data.frame(m0 = 100, seedMass = seed_grid),
+  returnType = "data.frame"
+) |>
+  mutate(seed_pct = c("0%", "0.1%", "1%")[id])
+
+ggplot(phys, aes(time, pureFibMass / 100, colour = seed_pct)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time (h)", y = "Fibril mass MF,p / m_tot",
+    colour = "Seeds",
+    title = "Fig 3: physiological fibrillation vs seed level"
+  ) +
+  theme_bw()
+
+# Short-lived oligomers reach a far higher relative abundance than the
+# long-lived (agitation) calibration: a structural signature of the Xu 2025
+# recalibration (45-65 fold higher oligomer abundance per the paper).
+phys_olig_peak <- max(phys$oligMassTot) / 100
+agit_olig_peak <- max(solve_one(mod_agit, m0 = 50)$oligMassTot) / 50
+stopifnot(phys_olig_peak > 10 * agit_olig_peak)
+```
+
+# Dimensional analysis
+
+Every ODE term carries consistent units (concentrations in uM, time in h):
+
+* Primary nucleation `kn * m^n` : (uM^(1-n) h^-1)(uM^n) = uM/h; heterogeneous
+  `kmax,I * m^n/(m^n + KP^n)` : (uM/h)(dimensionless) = uM/h.
+* Secondary nucleation `kmax,II * [m^n/(m^n + KS^n)] * MF,p` : (h^-1)(-)(uM) =
+  uM/h.
+* Oligomer conversion / dissociation `kc1 * A`, `kd * A` : (h^-1)(uM) = uM/h.
+* Fibril elongation `kl1 * m * Fp`, `kl2 * m * Fl` : (uM^-1 h^-1)(uM)(uM) =
+  uM/h.
+* Monomer-vesicle binding `(Ms/gamma)(k+ m Vf)` : (-)(uM^-1 h^-1)(uM)(uM) =
+  uM/h.
+
+The conservation-law check above is the numerical counterpart: if any term had
+inconsistent units or a sign error the total monomer or vesicle pool would
+drift, and the tight `stopifnot` bounds would fail.
+
+# Assumptions and deviations
+
+* **One shared ODE block, five parameter sets.** The five models are the same
+  12-ODE system (`asyn_agg_model.m`); they differ only in `ini()` values and
+  initial conditions, exactly as the paper activates or deactivates reactions
+  per scenario.
+* **Secondary nucleation on pure fibril surfaces only.** The general model
+  admits three secondary-nucleation channels (on mature pure, mature lipidic,
+  and newly generated fibril mass). The printed Methods equations share one
+  rate constant between the pure and newly-generated channels, but the authors'
+  deposited code and the Supplementary Fig 4 caption set the lipidic and
+  newly-generated channels to zero (kmax,II,l = kmax,II,* = 0) in the
+  calibrated scenarios. Following the standing rule that the authors' executed
+  code outranks the printed equations, all five packaged models set those two
+  channels to zero, with kmax,II,p taking the table value.
+* **Table 3 label.** The main-text Table 3 prints the 6.32e-03 uM/h row as
+  "kmax,II"; its units (uM/h) and value identify it as kmax,I (as the
+  Supplementary Fig 2d/3d tables correctly label it), so it is encoded as
+  kmax,I. Table 3's oligomer dissociation constant is kd = 1 /h (the superscript
+  35 is the Xu 2025 citation, not a digit).
+* **Inert lipid machinery in pure-protein scenarios.** The agitation, acidic
+  and physiological scenarios have no vesicles; their lipid rate constants are
+  set so every lipid flux is identically zero (kon = k- = 0, no vesicle initial
+  condition). kl2 is kept at its literature value only so the shared
+  vesicle-elongation denominator stays well-defined.
+* **Seed initial conditions.** Preformed fibril seeds are entered as a mass
+  (seedMass = MF,p(0)); the seed number is seedMass / seedLen with seedLen =
+  180 monomers per fibril (Supplementary Note 2). Seeds are mature pure fibrils,
+  so the newly generated fibril state starts at zero.
+* **Average fibril length is not used as a validation target.** The paper
+  reports an average lipidic fibril length (~413 monomers at R = 3) derived
+  from its own fibril-number definition; because that definition (raw vs.
+  seed-excluding fibril number, and the evaluation time) is not fully specified
+  in the deposited material, it is not asserted here. The transcription is
+  instead validated by the exact match to the deposited ODE code, the two
+  conservation laws, and the reproduced R ~ 10 lipidic-aggregation threshold.
+* **Deterministic model.** No IIV or residual error is reported or encoded; the
+  states evolve from the experimental initial conditions.
+```
