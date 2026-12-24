@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van Dijkman 2019 dexmedetomidine, pilot and adjusted fits ([doi:10.1007/s00228-019-02708-y](https://doi.org/10.1007/s00228-019-02708-y)) -- mechanically ventilated preterm and term neonates (PMA 34-44 weeks).
+- Add van Os 2024 lefamulin target-site PK, lefamulin and ceftaroline in vitro MRSA time-kill PD, and the coupled lefamulin PK/PD ([doi:10.1016/j.ijantimicag.2024.107148](https://doi.org/10.1016/j.ijantimicag.2024.107148)) -- healthy-adult microdialysis pharmacokinetics and in vitro pharmacodynamics against methicillin-resistant Staphylococcus aureus.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
