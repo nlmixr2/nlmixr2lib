@@ -2546,6 +2546,8 @@ navbar:
         href: articles/Gatti_1996_dapsone.html
       - text: "Dapsone (Hall 2017)"
         href: articles/Hall_2017_dapsone.html
+      - text: "Dapsone (Mirochnick 2001)"
+        href: articles/Mirochnick_2001_dapsone.html
       - text: "Daptomycin (Balice 2022)"
         href: articles/Balice_2022_daptomycin.html
       - text: "Daptomycin (GarciaMartinez 2022)"
@@ -13609,6 +13611,7 @@ articles:
   - articles/Minichmayr_2025_nafld_histology
   - articles/Minocha_2019_placebo_cardiovascular
   - articles/Minucci_2024_CART_qsp
+  - articles/Mirochnick_2001_dapsone
   - articles/Mistry_2018_melanoma_lesion_dynamics
   - articles/Mitra_2026_ziftomenib
   - articles/Miura_2026_pulmonary_arterial_hypertension

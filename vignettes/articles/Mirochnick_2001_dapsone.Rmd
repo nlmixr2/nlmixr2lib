@@ -1,0 +1,464 @@
+---
+title: "Dapsone (Mirochnick 2001)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dapsone (Mirochnick 2001)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model}
+ui <- rxode2::rxode(readModelDb("Mirochnick_2001_dapsone"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.1067/mcp.2001.115891> (Clin Pharmacol Ther 2001;70(1):24-32)
+
+# Population
+
+Sixty HIV-infected children who were intolerant of
+sulfamethoxazole-trimethoprim and enrolled in Pediatric AIDS Clinical Trials
+Group protocol 179 (an open-label randomised phase I/II comparison of daily
+and weekly dapsone for Pneumocystis carinii pneumonia prophylaxis, 20 US
+centres, July 1992 - September 1996) contributed 412 serum dapsone
+concentrations after 175 study doses. Intensive sampling (pre-dose and 1, 2,
+4, 6, 8, 24 and 48 h after the dose, plus 96 h on the weekly arm) was done
+after 31 doses; the other 144 doses had a single sample drawn at a routine
+visit. Doses were 1 mg/kg once daily (the initial daily arm), 2 mg/kg once
+daily (the daily arm after 29 November 1993) or 4 mg/kg once weekly, given as
+a liquid or as tablets.
+
+Table I of the paper: median age 3.0 years (range 0.17-12.0), median weight
+12.9 kg (4.4-37.4), median height 89.7 cm (53.3-145.8), median body surface
+area 0.56 m^2 (0.26-1.20), median CD4 count 438 cells/mm^3 (0-3840); 26
+female (43%) and 34 male; 24 White (40%), 22 Black (37%) and 14 Hispanic
+(23%); 7 (12%) taking rifabutin; 35 fast acetylators (58%), 15 slow (25%)
+and 10 not determined (17%).
+
+The same information is available as `ui$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source; the table
+collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: one compartment, first-order absorption and elimination | -- | Methods (NONMEM ADVAN2 TRANS2); Results paragraph 1 |
+| Size scaling: CL/F and V/F proportional to body weight | -- | Results; Table III title 'with scaling of CL/F and V/F for weight' |
+| `lvc` (V/F per kg) | 1.40 L/kg | Table III theta1 |
+| `lcl` (CL/F per kg, reference child) | 0.0283 L/kg/h | Table III theta2; Discussion ('Average CL/F for children >2 years old was 0.0283 L/kg/h') |
+| `lka` (absorption rate constant) | 2.66 1/h | Table III theta3 |
+| `e_conmed_rifabutin_cl` | 0.496 (49.6% increase) | Table III theta4 and footnote |
+| `e_race_black_cl` | 0.386 (38.6% increase) | Table III theta5 and footnote |
+| `e_age_lt2_cl` | 0.380 (38.0% increase, AGE < 2 years) | Table III theta6 and footnote; Results (categorical age retained) |
+| Covariate combination on CL/F | product of the three `(1 + theta)` factors | not printed; see Assumptions and deviations |
+| `etalcl` | 0.493^2 = 0.2430 | Table III CL/F interpatient variability 49.3 %CV |
+| `etalvc` | 0.298^2 = 0.0888 | Table III V/F interpatient variability 29.8 %CV |
+| No IIV on Ka | -- | Results ('did not improve the fit ... dropped') |
+| `propSd` | 0.243 | Table III residual proportional 24.3 %CV |
+| `addSd` | 0.162 ug/mL | Table III residual additive 0.162 ug/mL |
+
+# Covariate effects on CL/F
+
+The three binary covariates act only on CL/F. Each single-covariate factor
+is `1 + theta` whatever the combining rule; the combined subgroups differ
+between the packaged product form and the additive alternative discussed in
+Assumptions and deviations.
+
+```{r cl-factors}
+th <- ui$theta
+cl_ref <- exp(th[["lcl"]])
+factors <- tidyr::expand_grid(
+  CONMED_RIFABUTIN = 0:1,
+  RACE_BLACK = 0:1,
+  age_lt2 = 0:1
+) |>
+  mutate(
+    multiplicative = (1 + th[["e_conmed_rifabutin_cl"]] * CONMED_RIFABUTIN) *
+      (1 + th[["e_race_black_cl"]] * RACE_BLACK) *
+      (1 + th[["e_age_lt2_cl"]] * age_lt2),
+    additive = 1 + th[["e_conmed_rifabutin_cl"]] * CONMED_RIFABUTIN +
+      th[["e_race_black_cl"]] * RACE_BLACK + th[["e_age_lt2_cl"]] * age_lt2,
+    cl_per_kg = cl_ref * multiplicative
+  )
+
+# The single-covariate factors are the printed Table III percentages.
+single <- factors |> filter(CONMED_RIFABUTIN + RACE_BLACK + age_lt2 == 1)
+stopifnot(
+  isTRUE(all.equal(sort(single$multiplicative), c(1.380, 1.386, 1.496))),
+  isTRUE(all.equal(single$multiplicative, single$additive))
+)
+
+factors |>
+  dplyr::rename(
+    "Rifabutin" = CONMED_RIFABUTIN,
+    "Black" = RACE_BLACK,
+    "Age < 2 y" = age_lt2,
+    "Factor (product, packaged)" = multiplicative,
+    "Factor (additive alternative)" = additive,
+    "Typical CL/F (L/h/kg)" = cl_per_kg
+  ) |>
+  knitr::kable(digits = 4)
+```
+
+# Typical-value steady state
+
+A reference child (12.9 kg, the cohort median; not Black, not taking
+rifabutin, at least 2 years old) is dosed to steady state on each of the
+three regimens with the random effects set to zero. For a linear model the
+steady-state AUC over one dosing interval equals `Dose / (CL/F)` exactly,
+which checks the dose route, the per-kg scaling and the units together.
+
+```{r typical}
+wt_ref <- 12.9
+regimens <- tibble::tribble(
+  ~treatment,       ~dose_mgkg, ~tau, ~ndose,
+  "1 mg/kg daily",           1,   24,     42,
+  "2 mg/kg daily",           2,   24,     42,
+  "4 mg/kg weekly",          4,  168,      6
+)
+t_end <- 42 * 24 # 6 weeks; the last dosing interval ends here
+
+make_events <- function(id, dose_mg, tau, ndose, covs) {
+  last_dose <- (ndose - 1) * tau
+  obs_times <- sort(unique(c(
+    seq(0, last_dose, by = 24),
+    last_dose + c(seq(0, 8, by = 0.25), seq(9, tau, by = 1))
+  )))
+  dose <- data.frame(
+    id = id, time = (seq_len(ndose) - 1) * tau, amt = dose_mg,
+    evid = 1L, cmt = "depot"
+  )
+  obs <- data.frame(id = id, time = obs_times, amt = 0, evid = 0L, cmt = "central")
+  ev <- dplyr::bind_rows(dose, obs) |> dplyr::arrange(time, dplyr::desc(evid))
+  cbind(ev, covs[rep(1, nrow(ev)), , drop = FALSE], row.names = NULL)
+}
+
+ref_covs <- data.frame(WT = wt_ref, AGE = 5, RACE_BLACK = 0L, CONMED_RIFABUTIN = 0L)
+ev_typ <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  make_events(i, regimens$dose_mgkg[i] * wt_ref, regimens$tau[i], regimens$ndose[i], ref_covs)
+}))
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(ui), events = ev_typ,
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e6,
+  returnType = "data.frame"
+) |>
+  mutate(treatment = regimens$treatment[id])
+
+last_typ <- sim_typ |>
+  group_by(id) |>
+  mutate(last_dose = (regimens$ndose[id] - 1) * regimens$tau[id]) |>
+  filter(time >= last_dose) |>
+  mutate(tad = time - last_dose) |>
+  ungroup()
+
+# Exact steady-state AUC over the interval by the trapezoid on a dense grid
+# would carry discretisation error, so integrate the closed form instead:
+# for a one-compartment oral model at steady state,
+# C(t) = F*D*ka / (V*(ka - k)) * (exp(-k t)/(1 - exp(-k tau)) - exp(-ka t)/(1 - exp(-ka tau))).
+cl_typ <- cl_ref * wt_ref
+v_typ <- exp(th[["lvc"]]) * wt_ref
+ka_typ <- exp(th[["lka"]])
+k_typ <- cl_typ / v_typ
+css <- function(t, dose, tau) {
+  dose * ka_typ / (v_typ * (ka_typ - k_typ)) *
+    (exp(-k_typ * t) / (1 - exp(-k_typ * tau)) - exp(-ka_typ * t) / (1 - exp(-ka_typ * tau)))
+}
+check_typ <- last_typ |>
+  mutate(
+    dose_mg = regimens$dose_mgkg[id] * wt_ref,
+    tau = regimens$tau[id],
+    closed = css(tad, dose_mg, tau)
+  )
+# Same parameters on both sides: the difference is integration error only.
+stopifnot(max(abs(check_typ$Cc / check_typ$closed - 1)) < 1e-6)
+
+typ_summary <- check_typ |>
+  group_by(treatment) |>
+  summarise(
+    `Pre-dose (ug/mL)` = Cc[tad == 0],
+    `2 h post-dose (ug/mL)` = Cc[tad == 2],
+    `AUC per week, Dose/CL (ug*h/mL)` = first(dose_mg) / cl_typ * 168 / first(tau),
+    .groups = "drop"
+  )
+knitr::kable(typ_summary, digits = 3)
+```
+
+The reference child's half-life is
+`r signif(log(2) / k_typ, 3)` h (`log(2) * V / CL`), so six weeks of dosing
+is more than 25 half-lives.
+
+# Virtual cohort
+
+Each arm holds 200 virtual children. Age is drawn log-normally around the
+Table I median of 3 years and kept inside the observed 0.17-12 year range by
+redrawing. Weight follows an approximate sex-pooled WHO/CDC median
+weight-for-age curve scaled by 0.9 (the Table I median weight of 12.9 kg sits
+below the 14.3 kg growth-chart median at 3 years, as expected in children
+with HIV) with 12% log-normal scatter, again redrawn into the observed
+4.4-37.4 kg range. Black race (37%) and rifabutin use (12%) are drawn
+independently at the Table I proportions.
+
+```{r cohort}
+rxode2::rxSetSeed(2001)
+n_per_arm <- 200
+age_knots <- c(0, 0.25, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12)
+wt_knots <- c(3.3, 6.0, 7.6, 9.4, 12.2, 14.3, 16.3, 18.3, 20.5, 25.6, 31.9, 39.8)
+
+draw_in_range <- function(n, rfun, lo, hi) {
+  x <- rfun(n)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- rfun(sum(bad))
+    bad <- x < lo | x > hi
+  }
+  x
+}
+
+make_cohort <- function(n) {
+  age <- draw_in_range(n, function(m) exp(rnorm(m, log(3), 0.9)), 0.17, 12)
+  wt_med <- 0.9 * approx(age_knots, wt_knots, xout = age)$y
+  wt <- vapply(wt_med, function(w) {
+    draw_in_range(1, function(m) w * exp(rnorm(m, 0, 0.12)), 4.4, 37.4)
+  }, numeric(1))
+  data.frame(
+    AGE = age, WT = wt,
+    RACE_BLACK = rbinom(n, 1, 0.37),
+    CONMED_RIFABUTIN = rbinom(n, 1, 0.12)
+  )
+}
+
+cohort <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  make_cohort(n_per_arm) |>
+    mutate(arm = i, id = (i - 1) * n_per_arm + seq_len(n_per_arm))
+}))
+
+cohort |>
+  summarise(
+    `Median age (y)` = median(AGE),
+    `Age < 2 y (%)` = 100 * mean(AGE < 2),
+    `Median weight (kg)` = median(WT),
+    `Weight range (kg)` = paste(round(range(WT), 1), collapse = "-"),
+    `Black (%)` = 100 * mean(RACE_BLACK),
+    `Rifabutin (%)` = 100 * mean(CONMED_RIFABUTIN)
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+# Simulation
+
+```{r simulate}
+ev_cohort <- dplyr::bind_rows(lapply(seq_len(nrow(cohort)), function(j) {
+  r <- regimens[cohort$arm[j], ]
+  make_events(
+    cohort$id[j], r$dose_mgkg * cohort$WT[j], r$tau, r$ndose,
+    cohort[j, c("WT", "AGE", "RACE_BLACK", "CONMED_RIFABUTIN")]
+  )
+}))
+
+sim <- rxode2::rxSolve(
+  ui, events = ev_cohort, maxsteps = 1e6,
+  keep = "WT", returnType = "data.frame"
+) |>
+  left_join(cohort |> select(id, arm), by = "id") |>
+  mutate(treatment = factor(regimens$treatment[arm], levels = regimens$treatment))
+stopifnot(!anyNA(sim$Cc))
+
+last_int <- sim |>
+  mutate(last_dose = (regimens$ndose[arm] - 1) * regimens$tau[arm]) |>
+  filter(time >= last_dose) |>
+  mutate(tad = time - last_dose)
+```
+
+## Steady-state profiles over the last dosing interval
+
+The paper shows no simulated concentration-time figure; this plot shows the
+model-predicted (individual, without residual error) steady-state profiles
+of the virtual cohort over the last dosing interval of each regimen.
+
+```{r profile-plot, fig.height = 4}
+last_int |>
+  group_by(treatment, tad) |>
+  summarise(
+    med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment, scales = "free_x") +
+  labs(
+    x = "Time after the last dose (h)", y = "Dapsone (ug/mL)",
+    caption = "Median and 90% prediction interval, 200 virtual children per arm."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+PKNCA runs on the last dosing interval of each subject with time measured
+from that dose, so the interval starts at 0 and `ctrough` is the
+concentration at the end of the interval (equal to the pre-dose value at
+steady state).
+
+```{r pknca}
+stopifnot(all(last_int$Cc >= -1e-6 * max(last_int$Cc)))
+conc_df <- last_int |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, tad, Cc, treatment)
+dose_df <- last_int |>
+  filter(tad == 0) |>
+  distinct(id, treatment, arm, WT) |>
+  mutate(tad = 0, dose = regimens$dose_mgkg[arm] * WT) |>
+  select(id, tad, dose, treatment)
+
+intervals <- data.frame(
+  treatment = regimens$treatment,
+  start = 0, end = regimens$tau,
+  auclast = TRUE, cmax = TRUE, tmax = TRUE, ctrough = TRUE
+)
+pk_conc <- PKNCA::PKNCAconc(conc_df, Cc ~ tad | treatment + id)
+pk_dose <- PKNCA::PKNCAdose(dose_df, dose ~ tad | treatment + id)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(pk_conc, pk_dose, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+stopifnot(!anyNA(nca_res$PPORRES[nca_res$PPTESTCD %in% c("auclast", "ctrough")]))
+summary(nca)
+```
+
+## Comparison against Table IV
+
+Table IV of the paper reports, per dosing group, the mean of each child's
+model-predicted pre-dose concentration, 2-hour post-dose concentration and
+AUC per week. Below, the simulated `ctrough` is the pre-dose value, and the
+simulated AUC per week is `auclast` over the last interval multiplied by 7
+for the daily regimens. Means are compared, as Table IV reports means.
+
+```{r nca-compare}
+sim_means <- nca_res |>
+  filter(PPTESTCD %in% c("ctrough", "auclast")) |>
+  mutate(
+    PPORRES = ifelse(
+      PPTESTCD == "auclast" & treatment != "4 mg/kg weekly", 7 * PPORRES, PPORRES
+    )
+  ) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(PPORRES = mean(PPORRES), .groups = "drop") |>
+  mutate(treatment = as.character(treatment))
+
+table_iv <- data.frame(
+  treatment = regimens$treatment,
+  ctrough = c(0.79, 1.82, 0.05),
+  auclast = c(182.7, 311.3, 131.0)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_means, table_iv,
+  by = "treatment",
+  units = c(ctrough = "ug/mL", auclast = "ug*h/mL per week")
+)
+knitr::kable(cmp, caption = "Simulated cohort means vs Table IV of Mirochnick 2001 (AUClast here is AUC per week).")
+attr(cmp, "footnote")
+
+c2h <- last_int |>
+  filter(tad == 2) |>
+  group_by(treatment) |>
+  summarise(Simulated = mean(Cc), .groups = "drop") |>
+  mutate(Reference = c(1.39, 3.05, 2.69), `% diff` = 100 * (Simulated / Reference - 1))
+c2h |>
+  dplyr::rename("Dosing group" = treatment, "2-h post-dose, simulated mean (ug/mL)" = Simulated,
+                "Table IV mean (ug/mL)" = Reference) |>
+  knitr::kable(digits = 2)
+```
+
+```{r nca-assert}
+# Structural gate on the weekly arm, where the cohort is least affected by
+# the arm-specific covariate mix (see the narrative below): a mis-scaled
+# clearance, dose or unit moves these by far more than the bounds.
+wk_auc <- sim_means$PPORRES[sim_means$treatment == "4 mg/kg weekly" & sim_means$PPTESTCD == "auclast"]
+wk_c2 <- c2h$Simulated[c2h$treatment == "4 mg/kg weekly"]
+# Cohort means of 200 subjects: the standard error is about 4% for the AUC
+# (49% CV on CL/F) and about 3% for the 2-h value, so both bounds sit several
+# standard errors from the current values.
+stopifnot(
+  abs(wk_auc / 131.0 - 1) < 0.35,
+  abs(wk_c2 / 2.69 - 1) < 0.25
+)
+```
+
+Table IV is not fully consistent with itself in the 2 mg/kg daily arm. Its
+AUC per week implies an average steady-state concentration of
+`r round(311.3 / 168, 2)` ug/mL, essentially equal to its mean pre-dose
+value of 1.82 ug/mL, although its mean 2-hour value is 3.05 ug/mL. With a
+half-life near 34 hours and fast absorption the average concentration over a
+daily interval has to sit well above the trough: for the reference child it
+is `r round((typ_summary[["AUC per week, Dose/CL (ug*h/mL)"]][2] / 168) / typ_summary[["Pre-dose (ug/mL)"]][2], 2)` times
+the trough. The simulated pre-dose and 2-hour means of that arm are within
+`r round(100 * max(abs(c(sim_means$PPORRES[sim_means$treatment == "2 mg/kg daily" & sim_means$PPTESTCD == "ctrough"] / 1.82, c2h$Simulated[c2h$treatment == "2 mg/kg daily"] / 3.05) - 1)), 1)`%
+of Table IV, so the larger AUC difference in that row reflects the
+table rather than the model. The 1 mg/kg arm is self-consistent (implied
+average `r round(182.7 / 168, 2)` ug/mL, between its trough of 0.79 and its
+2-hour value of 1.39 ug/mL).
+
+The comparison is approximate by construction. Table IV averages empirical
+Bayes predictions for the children actually enrolled in each arm, whose
+covariate mix the paper does not tabulate by arm: the intensive-sampling
+substudy enrolled the first five children of each age group (< 2 and >= 2
+years) per arm, and children taking rifabutin were sampled intensively, so
+young and rifabutin-treated children (higher CL/F) are over-represented
+among the informative doses relative to Table I. The virtual cohort uses
+the Table I proportions for every arm. The pre-dose value of the weekly arm
+is the most sensitive quantity: it is a tail concentration one week after
+the dose, roughly 5 half-lives, so small differences in CL/F are amplified,
+and at 0.05 ug/mL it lies below the 0.13 ug/mL lower limit of the assay's
+standard curve (Methods), so it was never observed directly.
+
+# Assumptions and deviations
+
+* **Covariate combining rule on CL/F (not printed).** The Table III
+  footnote defines theta4, theta5 and theta6 as the increase in CL/F for
+  children taking rifabutin, for Black children and for children younger
+  than 2 years, but the CL/F equation itself is not printed anywhere in the
+  paper. The packaged model multiplies the three `(1 + theta)` factors, the
+  usual NONMEM parameterisation. An additive form,
+  `1 + theta4 * RIF + theta5 * BLACK + theta6 * AGE<2`, gives identical
+  values for children with at most one of the three characteristics and
+  values 8-21% lower when two or three are present (see the covariate table
+  above). No figure or table in the paper separates the two.
+* **IIV scale.** The paper models interpatient variability with a "constant
+  coefficient of variation" and reports %CV without confidence intervals.
+  In NONMEM's constant-CV model the CV is the standard deviation of eta, so
+  the packaged variances are `(CV/100)^2` (0.2430 for CL/F, 0.0888 for V/F)
+  rather than `log(1 + CV^2)` (0.2183 and 0.0851). The random effects are
+  exponential (log-normal) in the packaged model.
+* **Residual error.** The combined model is encoded as
+  `add(addSd) + prop(propSd)` with the Table III proportional %CV read as
+  the proportional standard deviation and the additive value (printed in
+  ug/mL) as the additive standard deviation.
+* **Age indicator.** The model derives the < 2 year indicator from `AGE` in
+  years; supply `AGE` rather than a precomputed flag.
+* **Covariates not retained.** Sex and acetylation phenotype were screened
+  (Table II) and not significant on CL/F or V/F; no covariate was retained
+  on V/F. Body-surface-area scaling was evaluated and rejected in favour of
+  weight scaling with the age covariate (Results).
+* **Virtual cohort.** Age and weight distributions are approximations to
+  the Table I medians and ranges using growth-chart medians, and the
+  covariates are drawn independently; the paper gives no joint
+  distribution.
+* **Errata.** No erratum or correction for this article was found in a
+  literature search on 2026-12-24.
