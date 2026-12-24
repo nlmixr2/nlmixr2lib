@@ -12530,10 +12530,8 @@ navbar:
         href: articles/Franco_2023_uv4b_eidd1931.html
       - text: "V937 (ParraGuillen 2025)"
         href: articles/ParraGuillen_2025_v937.html
-      - text: "VRC01 (Mayer 2024)"
-        href: articles/Mayer_2024_hiv_bnab_ls.html
-      - text: "VRC01LS (Mayer 2024)"
-        href: articles/Mayer_2024_hiv_bnab_ls.html
+      - text: "VRC07523LS (Chawana 2025)"
+        href: articles/Chawana_2025_VRC07523LS.html
       - text: "VRC07523LS (Huynh 2026)"
         href: articles/Huynh_2026_VRC07523LS.html
       - text: "VRC07523LS (Smith 2026)"
@@ -13987,7 +13985,7 @@ articles:
   - articles/Chauzy_2019_aztreonam_avibactam
   - articles/Chauzy_2022_ceftaroline
   - articles/Chauzy_2022_metronidazole_pbpk
-  - articles/Chauzy_2022_polymyxinB_mouse
+  - articles/Chawana_2025_VRC07523LS
   - articles/Chawla_2023_gefapixant
   - articles/Cheah_2016_polymyxin_Abaumannii_dynamics
   - articles/Checchio_2017_psoriasis_systemic_agents
