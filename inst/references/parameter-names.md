@@ -1617,41 +1617,13 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Skip_2014_cadmium.R` (founding example; 0.321 1/day), `Skip_2014_nickel.R` (0.3311 1/day).
 - **Notes:** Ratified 2026-11-25 with `lkassim`; see `lkassim_depur` for the `_depur` versus `_late` distinction.
 
-### lsurge_amp (**canonical log-transformed surge-function amplitude**)
+### lurf (**canonical log-transformed PET target upregulation factor**)
 - **Type:** log-transformed-pk
-- **Role:** Log-scale peak fractional amplitude of a surge (Lorentzian-type pulse) modulator `M(t) = surge_amp / ((|t - t_peak| / surge_width)^surge_shape + 1)`, applied multiplicatively to a rate or parameter as `P(t) = P0 * (1 + M(t))` (unitless). Use the log form only when the source estimates a strictly positive (stimulatory) amplitude; a signed or inhibitory amplitude is carried on the bare scale as `surge_amp`.
+- **Role:** Log of the dimensionless upregulation factor of the Rabiner and Gunn exposure-occupancy model: the fold increase in apparent available target (or tracer affinity) that a drug induces, which makes measured occupancy fall below zero at low concentrations. Enters the occupancy as `ro = 100 * (C - ec50 * C / (C + ec50) * (urf - 1)) / (C + ec50)`; `urf = 1` recovers the simple Emax model.
 - **Source aliases:**
-  - `theta_SA` -- Tarning 2014b Table 2 (relapse surge in the hazard).
-  - `MA` -- Jauslin 2011 Table I (modulation amplitude; carried bare there because it is negative).
-- **Example models:** `Tarning_2014b_piperaquine.R` (`lsurge_amp = log(1.23)`, recurring relapse surges in a time-to-event hazard).
-- **Notes:** Surge function of Nagaraja 2003 / Lonnebo 2007 as reused by Tarning 2014b, Jauslin 2011 and Lv 2025. The family is `lsurge_amp` / `surge_amp`, `lsurge_width` / `surge_width` and `surge_shape`; the time of the surge peak reuses the registered acrophase `ltacro` / `tacro` (or a fixed literal period, as in Tarning 2014b). Each model states which form its exponent acts on: Jauslin 2011 and Tarning 2014b raise the ratio `(t - t_peak) / width` to `surge_shape`, so the even exponent 4 gives a symmetric pulse.
-
-### lsurge_width (**canonical log-transformed surge-function width**)
-- **Type:** log-transformed-pk
-- **Role:** Log-scale width of a surge modulator (time): the distance from the peak at which the modulation falls to half its peak amplitude when the exponent acts on the plain ratio `(t - t_peak) / surge_width`. See `lsurge_amp` for the function.
-- **Source aliases:**
-  - `MW` -- Jauslin 2011 Table I (modulation width, 2.3 h).
-  - `theta_SW` / `lsurge_sw` -- Tarning 2014b Table 2 and `Tarning_2014b_piperaquine.R` (half-width of each relapse surge).
-  - `WID` -- Lv 2025.
-- **Example models:** `Jauslin_2011_glucose_insulin.R` (founding example; `lsurge_width = log(2.3)` h, nighttime dip in baseline insulin secretion).
-- **Notes:** Spelled out in preference to `sw` / `wid`. `Tarning_2014b_piperaquine.R` still carries the older `lsurge_sw`; renaming it is separate maintenance.
-
-### lclgi (**canonical log-transformed insulin-dependent glucose clearance**)
-- **Type:** log-transformed-pk
-- **Role:** Log-scale insulin-dependent glucose clearance of the integrated glucose-insulin (IGI) model family: glucose elimination `(clg + clgi * effect_insulin) * glucose / vg`, so `clgi` has units of clearance per unit insulin concentration, e.g. (L/h)/(pmol/L) or (L/min)/(mU/L).
-- **Source aliases:**
-  - `CLGI` / `CL_GI` -- Silber 2007, Jauslin 2007, Jauslin 2011, Hong 2013.
-  - `lclgi_mtt`, `lclgi_hgc` -- `Hong_2013_glucose_insulin_MTT.R` / `Hong_2013_glucose_insulin_HGC.R` (per-provocation variants).
-- **Example models:** `Jauslin_2011_glucose_insulin.R` (founding example; `lclgi = log(0.0743)` (L/h)/(pmol/L)).
-- **Notes:** The partner insulin-independent clearance is `lclg` and the driving state is `effect_insulin` (compartment register). Per-provocation variants take a suffix (`lclgi_iv`, `lclgi_po`).
-
-### lsincr (**canonical log-transformed linear incretin slope**)
-- **Type:** log-transformed-pk
-- **Role:** Log-scale slope of a linear incretin effect on insulin secretion, `isec = isec0 * ... * (1 + sincr * absorbed_glucose_driver)`, where the driver is the oral glucose in the absorption pathway (in Jauslin 2011 the transit-compartment carbohydrate amount in g, so `sincr` is in 1/g).
-- **Source aliases:**
-  - `S_incr` / `Sincr` -- Jauslin 2011 Table I.
-- **Example models:** `Jauslin_2011_glucose_insulin.R` (founding example; `lsincr = log(0.0994)` 1/g).
-- **Notes:** The linear replacement of the Jauslin 2007 incretin Emax function (`lemax` / `labsg50`), used when the estimates lie in the linear range of that curve. State the driver and its units in the label, because the slope's units follow them.
+  - `URF` -- Terry-Lorenzo 2025 Eq. 4, Supplementary Table 1 ('upregulation factor').
+- **Example models:** `TerryLorenzo_2025_nbi750142_upregulation.R` (founding example; URF 2.8, VMAT2 occupancy by NBI-750142, occipital cortex reference region).
+- **Notes:** Ratified 2026-12-24. Kept as the published symbol rather than a spelled-out name, as the register does for other paper symbols (`fu`, `mic`). Pairs with `lec50` and the `ro` output.
 
 ## Bare structural PK parameters
 
@@ -2769,23 +2741,13 @@ The form is valid only over the time span the source studied.
 - **Example models:** `OHanlon_2024_milrinone.R` (`vc_pna_kdes = exp(lvc_pna_kdes) = 0.715 1/day`).
 - **Notes:** Bare counterpart of `lvc_pna_kdes`; see that entry for the functional form.
 
-### surge_width (**canonical bare surge-function width**)
+### urf (**canonical bare PET target upregulation factor**)
 - **Type:** bare-pk
-- **Role:** Bare counterpart of `lsurge_width` (time).
-- **Source aliases:** see `lsurge_width`.
-- **Example models:** `Jauslin_2011_glucose_insulin.R` (`surge_width = exp(lsurge_width)` = 2.3 h).
-
-### clgi (**canonical bare insulin-dependent glucose clearance**)
-- **Type:** bare-pk
-- **Role:** Bare counterpart of `lclgi`.
-- **Source aliases:** see `lclgi`.
-- **Example models:** `Jauslin_2011_glucose_insulin.R`.
-
-### sincr (**canonical bare linear incretin slope**)
-- **Type:** bare-pk
-- **Role:** Bare counterpart of `lsincr`.
-- **Source aliases:** see `lsincr`.
-- **Example models:** `Jauslin_2011_glucose_insulin.R`.
+- **Role:** Bare (natural-scale) form of `lurf`, the dimensionless target upregulation factor of the Rabiner and Gunn exposure-occupancy model (`urf = exp(lurf)`).
+- **Source aliases:**
+  - `URF` -- Terry-Lorenzo 2025 Eq. 4.
+- **Example models:** `TerryLorenzo_2025_nbi750142_upregulation.R` (`urf = exp(lurf) = 2.8`).
+- **Notes:** Bare counterpart of `lurf`; see that entry for the functional form.
 
 ## Paper-named mechanistic parameters
 

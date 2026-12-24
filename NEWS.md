@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Deng 2025 within-host MPXV viral-dynamics QSP models across intravenous, intradermal and intrarectal infection routes with optional tecovirimat treatment ([doi:10.1371/journal.pcbi.1013073](https://doi.org/10.1371/journal.pcbi.1013073)) -- adult rhesus macaques (`Deng_2025_mpxv_iv_macaque_qsp`, `Deng_2025_mpxv_id_macaque_qsp`, `Deng_2025_mpxv_ir_macaque_qsp`).
+- Add Terry-Lorenzo 2025 VMAT2 PET target occupancy of NBI-750142, NBI-98782 (valbenazine active metabolite) and NBI-751508 ([doi:10.1038/s41386-024-02046-3](https://doi.org/10.1038/s41386-024-02046-3)) -- cynomolgus monkeys and healthy men.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
