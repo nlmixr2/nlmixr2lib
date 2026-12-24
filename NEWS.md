@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kloft 2003 high-dose carboplatin ([doi:10.1038/sj.bjc.6601215](https://doi.org/10.1038/sj.bjc.6601215)) -- adult men with relapsed or refractory germ cell cancer receiving high-dose chemotherapy.
+- Add Kerbusch 2004 topotecan lactone and total-topotecan two-compartment PK with myelosuppression (ANC / thrombocyte) exposure-response ([doi:10.1038/sj.bjc.6601861](https://doi.org/10.1038/sj.bjc.6601861)) -- adults with advanced solid tumours receiving topotecan plus ifosfamide.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
