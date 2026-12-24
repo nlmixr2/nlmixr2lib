@@ -1,0 +1,451 @@
+---
+title: "Ivermectin exposure and mosquito lethality (Hoglund 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ivermectin exposure and mosquito lethality (Hoglund 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hoglund_2026_ivermectin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hoglund_2026_ivermectin"))$description`
+* Article: [Sci Rep (2026)](https://doi.org/10.1038/s41598-026-58918-9)
+
+Ivermectin is an antiparasitic macrocyclic lactone used against several
+neglected tropical diseases, and it also kills anopheline mosquitoes that feed
+on treated blood. Hoglund and colleagues pooled two healthy-volunteer trials in
+Thailand to build a joint population model of ivermectin and its three main
+metabolites, and linked the resulting whole-blood exposure to the proportion of
+dead *Anopheles dirus* and *An. minimus* mosquitoes. The model packaged here is
+the final whole-blood parent-metabolite PK model (Table 1) with both sigmoidal
+Emax mosquito-mortality endpoints.
+
+# Population
+
+The model was fitted to 26 healthy adult Thai volunteers from two trials at
+Mahidol University, Bangkok (Results). Study 1 (NCT02568098) enrolled 16
+volunteers (56% female, median age 26 years, median weight 62.9 kg) in a
+sequential drug-drug-interaction trial of ivermectin given alone or with
+dihydroartemisinin-piperaquine and/or primaquine. Study 2 (NCT03690453) enrolled
+10 volunteers (50% female, median age 33 years, median weight 59.3 kg) given a
+single oral ivermectin dose. All volunteers received 400 ug/kg ivermectin. The
+analysis used 1,148 ivermectin and 941 M1, 988 M3 and 766 M6 concentrations,
+together with 618 *An. dirus* and 523 *An. minimus* mosquito-mortality
+measurements.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Hoglund_2026_ivermectin")()$population`).
+
+# Model structure
+
+Ivermectin (IVM) is absorbed through a three-transit-compartment chain into a
+two-compartment disposition. Its elimination is entirely metabolic: a fraction
+`fm_m6` is converted directly to M6 (3"-O-demethyl, 4-hydroxyl ivermectin) and
+the remainder is split equally between M1 (3"-O-demethyl ivermectin) and M3
+(4-hydroxyl ivermectin). M1 and M3 each have two-compartment disposition and are
+in turn fully converted to the one-compartment M6, which is eliminated by an
+unidentified route. The model is molar throughout: amounts are in nmol and
+concentrations in nM, so the one-to-one parent-to-metabolite conversion
+conserves moles and the four analytes can be summed.
+
+The mosquito-lethal effect is driven by the sum of the molar whole-blood
+concentrations of ivermectin and all three metabolites. For each species a
+direct sigmoidal Emax model (Emax fixed to 100%, baseline mortality fixed to the
+observed study median) maps that concentration sum to the proportion of dead
+mosquitoes.
+
+```{r molar-conversion}
+# The model doses and reports molar quantities. The paper's own equivalence
+# LLOQ 0.2 ng/mL = 0.230 nM (Fig 3 and Fig 4 captions) fixes the ivermectin
+# molar mass used for the dose conversion.
+mw_ivm <- 0.2 / 0.230 * 1000 # g/mol (about 869.6)
+ug_kg_to_nmol <- function(dose_ug_kg, wt) dose_ug_kg * wt * 1000 / mw_ivm
+```
+
+# Source trace
+
+Each `ini()` entry in `inst/modeldb/specificDrugs/Hoglund_2026_ivermectin.R`
+carries an in-file comment with its origin. Values are the final estimates from
+Table 1 (point values taken from the supplementary Pumas AI simulation
+parameter block, which prints additional significant figures).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| IVM `lcl` (CL/F) | 12.3 L/h | Table 1, Pharmacokinetics Ivermectin |
+| IVM `lvc` (Vc/F) | 211 L | Table 1 |
+| IVM `lq` (Q/F) | 17.6 L/h | Table 1 |
+| IVM `lvp` (Vp/F) | 616 L | Table 1 |
+| IVM `lmtt` (MTT) | 3.66 h | Table 1 |
+| IVM `nn_fix` (N transit) | 3 (fixed) | Table 1 row 'N' |
+| IVM `lfdepot` (F) | 1 (fixed) | Table 1 row 'F (%)' = 100 fix |
+| `fm_m6` (Fr) | 0.239 | Table 1 'Fr'; code `FPS` |
+| `e_conmed_piperaquine_cl` | -0.410 | Table 1 'DHA-PPQ_CL/F' |
+| `e_conmed_piperaquine_mtt` | 0.323 | Table 1 'DHA-PPQ_MTT' |
+| `e_sexf_vp` | 0.746 | Table 1 'Sex_Vp/F' |
+| `e_wt_cl` / `e_wt_vc` | 0.75 / 1 (fixed) | Methods: allometry, 60 kg reference |
+| M1 `lcl_m1`/`lvc_m1`/`lq_m1`/`lvp_m1` | 7.94 / 29.1 / 19.2 / 111 | Table 1, M1 |
+| M3 `lcl_m3`/`lvc_m3`/`lq_m3`/`lvp_m3` | 10.3 / 21.6 / 12.3 / 94.0 | Table 1, M3 |
+| M6 `lcl_m6`/`lvc_m6` | 158 / 93.8 | Table 1, M6 |
+| `lec50_dirus` / `hill_dirus` | 7.89 nM / 6.05 | Table 1, PD An. dirus |
+| `lrbase_dirus` (E0) | 0.03735 (fixed) | Supplementary code `BL_dirus` |
+| `lec50_minimus` / `hill_minimus` | 1.29 nM / 5.50 | Table 1, PD An. minimus |
+| `lrbase_minimus` (E0) | 0.0818 (fixed) | Supplementary code `BL_minimus` |
+| `emax` | 1 (fixed, 100%) | Table 1, Emax = 100 fix; Eq. 1 |
+| IVM/M1/M3/M6 `expSd` | 0.511 / 0.546 / 0.417 / 0.448 | Table 1, sigma |
+| `d/dt` parent-metabolite system | n/a | Fig. 1; supplementary Pumas code (`@dynamics`) |
+| Sigmoidal Emax (Eq. 1) | n/a | Methods, Eq. 1 |
+
+The published model additionally related venous plasma samples to its structural
+whole-blood predictions through per-analyte proportional scaling factors
+(Scaleplasma, Table 1; see Assumptions and deviations); this packaged model
+simulates the whole-blood concentrations that drive the mosquito-lethal effect.
+
+# Simulation
+
+```{r model}
+mod <- readModelDb("Hoglund_2026_ivermectin")
+mod_typ <- rxode2::zeroRe(mod)
+
+# One single-oral-dose event table for a given weight, in molar units.
+single_dose_events <- function(dose_ug_kg, wt, t_end_days, by_h = 1,
+                               id = 1L) {
+  amt <- ug_kg_to_nmol(dose_ug_kg, wt)
+  rbind(
+    data.frame(id = id, time = 0, amt = amt, evid = 1L,
+               cmt = "depot", dvid = NA_integer_),
+    data.frame(id = id, time = seq(0, t_end_days * 24, by = by_h),
+               amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+  )
+}
+```
+
+# Figure S8  - concentration-time profiles of ivermectin and its metabolites
+
+Typical whole-blood concentrations for a 60 kg male after a single 400 ug/kg
+ivermectin dose. Ivermectin is highest, followed by M1, matching the paper's
+observation that M1 is the most abundant of the three metabolites, and all four
+compounds share a similar terminal decline (formation-rate-limited metabolite
+elimination).
+
+```{r figS8}
+sim_s8 <- rxode2::rxSolve(
+  mod_typ, single_dose_events(400, 60, t_end_days = 15),
+  params = c(WT = 60, SEXF = 0, CONMED_PIPERAQUINE = 0),
+  returnType = "data.frame"
+)
+sim_s8 |>
+  transmute(day = time / 24, IVM = Cc, M1 = Cc_m1, M3 = Cc_m3, M6 = Cc_m6) |>
+  pivot_longer(-day, names_to = "analyte", values_to = "conc") |>
+  ggplot(aes(day, conc, colour = analyte)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "Whole-blood concentration (nM)",
+       colour = "Analyte",
+       title = "Figure S8 - ivermectin and metabolite concentrations",
+       caption = "Replicates Figure S8 of Hoglund 2026 (60 kg male, 400 ug/kg).")
+```
+
+```{r figS8-check}
+# Analyte ordering: IVM > M1 > M3 > M6 across the post-absorption phase.
+late <- sim_s8[sim_s8$time >= 48, ]
+stopifnot(
+  all(late$Cc > late$Cc_m1),
+  all(late$Cc_m1 > late$Cc_m3),
+  all(late$Cc_m3 > late$Cc_m6)
+)
+```
+
+# Figure 5  - mosquito mortality over time
+
+Simulated mortality for a 60 kg male after a single 400 ug/kg ivermectin dose,
+given alone or together with dihydroartemisinin-piperaquine (DHA-PPQ), for both
+mosquito species. The lines are typical-value predictions; the shaded bands are
+the 25th-75th percentiles of a virtual cohort (the interval the paper plots in
+Figure 5).
+
+```{r fig5-typical}
+arms <- expand.grid(
+  species = c("An. dirus", "An. minimus"),
+  comed = c("Ivermectin alone", "With DHA-PPQ"),
+  stringsAsFactors = FALSE
+)
+typ_curves <- do.call(rbind, lapply(c(0, 1), function(ppq) {
+  s <- rxode2::rxSolve(
+    mod_typ, single_dose_events(400, 60, t_end_days = 30),
+    params = c(WT = 60, SEXF = 0, CONMED_PIPERAQUINE = ppq),
+    returnType = "data.frame"
+  )
+  comed <- if (ppq == 0) "Ivermectin alone" else "With DHA-PPQ"
+  rbind(
+    data.frame(day = s$time / 24, mortality = s$mortality_dirus,
+               species = "An. dirus", comed = comed),
+    data.frame(day = s$time / 24, mortality = s$mortality_minimus,
+               species = "An. minimus", comed = comed)
+  )
+}))
+```
+
+```{r fig5-cohort}
+# Reproducible virtual cohort: etas are drawn in base R (so the draw is
+# identical on every machine, independent of rxode2's per-thread RNG) and
+# supplied to a zeroRe() model as per-subject offsets.
+set.seed(20261224)
+n_arm <- 150L
+om <- c(etalcl = 0.035104, etalvp = 0.11933, etalmtt = 0.055861,
+        etalcl_m1 = 0.25786, etalvc_m1 = 0.79699, etalcl_m3 = 0.078427,
+        etalvc_m3 = 0.12605, etalcl_m6 = 0.1584, etalfdepot = 0.07126)
+
+cohort_band <- function(ppq, id_offset) {
+  etas <- as.data.frame(lapply(om, function(v) rnorm(n_arm, 0, sqrt(v))))
+  pars <- cbind(
+    data.frame(id = id_offset + seq_len(n_arm), WT = 60, SEXF = 0,
+               CONMED_PIPERAQUINE = ppq),
+    etas
+  )
+  ev <- do.call(rbind, lapply(pars$id, function(i) {
+    rbind(
+      data.frame(id = i, time = 0, amt = ug_kg_to_nmol(400, 60),
+                 evid = 1L, cmt = "depot", dvid = NA_integer_),
+      data.frame(id = i, time = seq(0, 30 * 24, by = 6), amt = 0,
+                 evid = 0L, cmt = "central", dvid = 1L)
+    )
+  }))
+  s <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), events = ev,
+                                     params = pars, returnType = "data.frame"))
+  s$day <- s$time / 24
+  comed <- if (ppq == 0) "Ivermectin alone" else "With DHA-PPQ"
+  rbind(
+    data.frame(s[c("day")], mortality = s$mortality_dirus, species = "An. dirus",
+               comed = comed),
+    data.frame(s[c("day")], mortality = s$mortality_minimus,
+               species = "An. minimus", comed = comed)
+  )
+}
+
+band <- rbind(cohort_band(0, 0L), cohort_band(1, 1000L)) |>
+  group_by(species, comed, day) |>
+  summarise(lo = quantile(mortality, 0.25), hi = quantile(mortality, 0.75),
+            .groups = "drop")
+```
+
+```{r fig5-plot}
+ggplot() +
+  geom_ribbon(data = band,
+              aes(day, ymin = lo, ymax = hi, fill = comed), alpha = 0.2) +
+  geom_line(data = typ_curves,
+            aes(day, mortality, colour = comed), linewidth = 0.8) +
+  facet_wrap(~species) +
+  labs(x = "Time (days)", y = "Mosquito mortality (proportion)",
+       colour = NULL, fill = NULL,
+       title = "Figure 5 - simulated mosquito mortality (single 400 ug/kg)",
+       caption = "Replicates Figure 5 of Hoglund 2026 (60 kg male).")
+```
+
+# Table 2  - days above mortality cut-offs
+
+Table 2 reports the number of days each regimen keeps mosquito mortality above
+25%, 50% and 90%. The typical-value predictions below reproduce the published
+medians for the single-dose regimens.
+
+```{r table2}
+days_above <- function(day, p, thr) {
+  idx <- which(p > thr)
+  if (!length(idx)) 0 else max(day[idx])
+}
+
+table2_row <- function(dose_ug_kg, ppq) {
+  s <- rxode2::rxSolve(
+    mod_typ, single_dose_events(dose_ug_kg, 60, t_end_days = 60),
+    params = c(WT = 60, SEXF = 0, CONMED_PIPERAQUINE = ppq),
+    returnType = "data.frame"
+  )
+  d <- s$time / 24
+  data.frame(
+    dirus_25 = days_above(d, s$mortality_dirus, 0.25),
+    dirus_50 = days_above(d, s$mortality_dirus, 0.50),
+    dirus_90 = days_above(d, s$mortality_dirus, 0.90),
+    minimus_25 = days_above(d, s$mortality_minimus, 0.25),
+    minimus_50 = days_above(d, s$mortality_minimus, 0.50),
+    minimus_90 = days_above(d, s$mortality_minimus, 0.90)
+  )
+}
+
+sim_tab2 <- rbind(
+  cbind(regimen = "Single 400 ug/kg alone", table2_row(400, 0)),
+  cbind(regimen = "Single 400 ug/kg + DHA-PPQ", table2_row(400, 1)),
+  cbind(regimen = "Single 300 ug/kg alone", table2_row(300, 0))
+)
+
+sim_tab2 |>
+  mutate(across(where(is.numeric), ~ round(.x, 1))) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "dirus >25%" = dirus_25, "dirus >50%" = dirus_50, "dirus >90%" = dirus_90,
+    "minimus >25%" = minimus_25, "minimus >50%" = minimus_50,
+    "minimus >90%" = minimus_90
+  ) |>
+  knitr::kable(caption = "Typical-value days above each mortality cut-off.")
+```
+
+Published Table 2 medians (single dose, 60 kg male): 400 ug/kg alone - *An.
+dirus* 7.3 / 6.5 / 4.9 days and *An. minimus* 15 / 14 / 12 days; 400 ug/kg with
+DHA-PPQ - *An. dirus* 11 / 9.6 / 7.3 and *An. minimus* 22 / 20 / 18; 300 ug/kg
+alone - *An. dirus* 6.1 / 5.3 / 3.9 and *An. minimus* 14 / 13 / 11.
+
+```{r table2-check}
+# Structural gate: the typical-value days above each cut-off reproduce the
+# published MEDIANS within a day or two. A mistranscribed dose, clearance, unit
+# or EC50 moves these by many days. Bounds are absolute days, comfortably inside
+# the paper's reported 25th-75th spread, so they do not depend on a cohort draw.
+alone <- table2_row(400, 0)
+ppq <- table2_row(400, 1)
+stopifnot(
+  abs(alone$dirus_50 - 6.5) < 1.5,
+  abs(alone$dirus_90 - 4.9) < 1.5,
+  abs(alone$minimus_50 - 14) < 2.5,
+  abs(alone$minimus_90 - 12) < 2.5,
+  abs(ppq$dirus_50 - 9.6) < 2,
+  abs(ppq$minimus_50 - 20) < 3,
+  # DHA-PPQ extends the killing window for both species.
+  ppq$dirus_50 > alone$dirus_50,
+  ppq$minimus_50 > alone$minimus_50
+)
+```
+
+# PKNCA validation
+
+The paper does not tabulate non-compartmental parameters, but the Discussion
+reports ivermectin terminal half-lives of 2.8 days in men and 4.6 days in women
+(the difference driven by the 74.6% larger female peripheral volume). The
+whole-blood ivermectin profile is passed through PKNCA below and the half-life
+is compared against those values.
+
+```{r pknca}
+# Solve a male (SEXF = 0) and a female (SEXF = 1) subject together so rxSolve
+# preserves the `id` column, with per-subject SEXF passed as a params frame.
+hl_events <- rbind(
+  single_dose_events(400, 60, t_end_days = 35, by_h = 2, id = 1L),
+  single_dose_events(400, 60, t_end_days = 35, by_h = 2, id = 2L)
+)
+hl_pars <- data.frame(id = c(1L, 2L), WT = 60,
+                      SEXF = c(0L, 1L), CONMED_PIPERAQUINE = 0L)
+hl_sim <- as.data.frame(rxode2::rxSolve(
+  mod_typ, events = hl_events, params = hl_pars, returnType = "data.frame"
+))
+hl_sim$sex <- ifelse(hl_sim$id == 1L, "male", "female")
+
+sim_nca <- hl_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, sex)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, sex) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, sex, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, sex, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | sex + id)
+dose_df <- hl_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(sex = ifelse(id == 1L, "male", "female")) |>
+  dplyr::select(id, time, amt, sex)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | sex + id)
+
+intervals <- data.frame(start = 0, end = Inf,
+                        cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                          intervals = intervals))
+```
+
+## Comparison against the published half-life
+
+```{r nca-compare}
+hl_d <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::transmute(sex, half_life_days = PPORRES / 24)
+
+published_hl <- tibble::tibble(sex = c("male", "female"),
+                               published_days = c(2.8, 4.6))
+
+hl_d |>
+  dplyr::left_join(published_hl, by = "sex") |>
+  dplyr::mutate(across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename("Sex" = sex,
+                "Simulated t1/2 (days)" = half_life_days,
+                "Published t1/2 (days)" = published_days) |>
+  knitr::kable(caption = "Simulated vs published ivermectin terminal half-life.")
+```
+
+```{r nca-check}
+hl_wide <- hl_d$half_life_days
+names(hl_wide) <- hl_d$sex
+stopifnot(
+  abs(hl_wide[["male"]] - 2.8) < 0.6,
+  abs(hl_wide[["female"]] - 4.6) < 0.8,
+  hl_wide[["female"]] > hl_wide[["male"]]
+)
+```
+
+# Assumptions and deviations
+
+- **Whole-blood matrix.** The mosquito-lethal effect is driven by whole-blood
+  concentrations, and the packaged model is the paper's final whole-blood
+  parent-metabolite model (Table 1). The published model additionally related
+  venous plasma samples to those whole-blood predictions with per-analyte
+  proportional scaling factors (Scaleplasma: ivermectin +86.4%, M1 -31.1%, M3
+  +75.7%, M6 +157%; Table 1). The maintainers document these factors here rather
+  than carrying a sampling-matrix covariate, because the simulation target is the
+  whole-blood exposure that drives mortality.
+- **Alternative effect drivers (Table S1).** For translational purposes the
+  authors re-estimated each species' Emax model with three other drivers
+  (whole-blood ivermectin only; venous-plasma ivermectin; venous-plasma
+  ivermectin plus metabolites), giving different EC50 and Hill values (Table S1).
+  These are alternative fits of the same structure, not the final model, and are
+  not packaged; the whole-blood ivermectin-plus-metabolites driver of Table 1 is
+  used.
+- **Molar units.** The model works in nmol / nM so that one-to-one
+  parent-to-metabolite conversion conserves moles. The dose conversion from
+  ug/kg uses the ivermectin molar mass implied by the paper's own equivalence
+  LLOQ 0.2 ng/mL = 0.230 nM (Figure 3 and Figure 4 captions), i.e. about 869.6
+  g/mol.
+- **Baseline mortality.** The sigmoidal Emax baseline E0 is fixed to the observed
+  study-median baseline mortality supplied in the supplementary Pumas AI code
+  (0.03735 for *An. dirus*, 0.0818 for *An. minimus*); the paper fixed it to the
+  individual observed median because estimating it biased the baseline. A user
+  simulating a different cohort can override these per-species baselines.
+- **Mosquito-mortality residual error.** The published model used a
+  concentration-varying additive residual whose standard deviation falls, through
+  a logistic transition at a cut-off concentration, from a low-concentration
+  value to a near-zero value at high concentration (Methods, Eq. 2;
+  sigma_high = 1e-6, slope kappa = 1, cut-off Ccutoff 58.6 nM for *An. dirus* and
+  7.56 nM for *An. minimus*). The nlmixr2 error-model syntax does not express a
+  state-dependent residual SD, so this packaged model uses the
+  low-concentration additive SD (0.184 for *An. dirus*, 0.144 for *An. minimus*)
+  as a constant additive error; the cut-off and high-concentration parameters are
+  recorded here. Mortality simulations for validation use typical values without
+  residual error, as the paper's own simulations did.
+- **No pharmacodynamic between-subject variability.** The authors deliberately
+  omitted between-subject variability from the mosquito-mortality parameters,
+  because each blood sample's mortality came from an independent ex-vivo mosquito
+  cohort; the PK between-subject variability is retained.
+- **Allometric exponents** were fixed from the start of model development (0.75
+  for all clearances, 1 for all volumes, referenced to 60 kg) and are shared
+  across ivermectin and its metabolites; the mean transit time is not
+  weight-scaled.
+- **Primaquine** was screened as a covariate but not retained in the final model;
+  only the dihydroartemisinin-piperaquine interaction and biological sex were
+  kept. No correction or erratum to Hoglund 2026 was found as of 2026-12-24.
+```

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tolksdorf 2026 PGT121-LS ([doi:10.1016/j.omtn.2026.103102](https://doi.org/10.1016/j.omtn.2026.103102)) -- male rhesus macaques (reference protein, IV), with the authors' allometric human projection.
+- Add Hoglund 2026 ivermectin, its M1 / M3 / M6 metabolites and mosquito lethality ([doi:10.1038/s41598-026-58918-9](https://doi.org/10.1038/s41598-026-58918-9)) -- healthy adult Thai volunteers.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
