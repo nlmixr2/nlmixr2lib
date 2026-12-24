@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Engel 2026 cabotegravir and medroxyprogesterone acetate IV disposition models ([doi:10.3390/biomedicines14040873](https://doi.org/10.3390/biomedicines14040873)) -- female BALB/c mice.
+- Add Jeon 2026 carboplatin ([doi:10.3390/pharmaceutics18040398](https://doi.org/10.3390/pharmaceutics18040398)) -- meta-analytic typical-value PK from three published models, applied to Calvert-formula dosing in breast cancer with preserved renal function.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
