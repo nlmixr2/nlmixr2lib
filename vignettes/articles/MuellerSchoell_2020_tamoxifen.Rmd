@@ -89,27 +89,73 @@ values are from Table 4 (final estimates, pooled dataset) unless noted.
 
 # The covariate model
 
-Tamoxifen clearance `CL20/F` carries two power functions (age, body weight)
-normalised to the pooled medians, and the endoxifen formation clearance
-`CL23/F` carries an ordered-categorical CYP2D6 activity-score (AS) effect as a
-fractional change relative to the AS = 2 reference.
+Tamoxifen clearance `CL20/F` carries two power functions, age (normalised to
+55 years) and body weight (normalised to 68 kg, total exponent 1.034; see
+Assumptions and deviations). The endoxifen formation clearance `CL23/F` carries
+an ordered-categorical CYP2D6 activity-score (AS) effect as a fractional change
+relative to the AS = 2 reference.
+
+Every number below is read from the packaged model: the fixed effects and IIV
+variances from its `ini()` block, and each subject's typical clearances from a
+solve of the model itself, so the tables test the model file rather than a
+retyped copy of Table 4.
 
 ```{r covariate-multipliers}
-# Table 4 CL23/F fractional changes by AS category, relative to AS 2.
-cl23_mult <- tibble::tibble(
+mod <- readModelDb("MuellerSchoell_2020_tamoxifen")
+ui <- rxode2::rxode(mod)
+th <- ui$theta
+om <- ui$omega
+
+tau <- 24          # dosing interval (h)
+threshold <- 5.97  # endoxifen target C_SS,min (ng/mL)
+cl30 <- exp(th[["lcl_endox"]])
+
+# Typical (zero-eta) clearances the model assigns to each subject, from one
+# observation row per subject. Needs at least two subjects so rxSolve keeps id.
+typical_cl <- function(subj) {
+  ev <- subj |>
+    mutate(time = 0, amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  rxode2::rxSolve(rxode2::zeroRe(mod), events = ev) |>
+    as.data.frame() |>
+    select(id, cl, cl_form_endox)
+}
+
+# Steady-state interval-average endoxifen (ng/mL) for a linear joint model:
+# all absorbed tamoxifen is cleared by CL20 + CL23, and endoxifen formation
+# equals its elimination.
+cendx_avg <- function(cl20, cl23, dose) {
+  1000 * dose / ((cl20 + cl23) * tau) * cl23 / cl30
+}
+
+as_grid <- tibble(
+  id = 1:6,
   AS = c("0", "0.5", "1", "1.5", "2 (ref)", "> 2 (2.5-3)"),
-  `CL23/F multiplier` = c(1 - 0.759, 1 - 0.598, 1 - 0.347, 1 - 0.16, 1, 1 + 0.302)
+  AGE = 55, WT = 68, CYP2D6 = c(0, 0.5, 1, 1.5, 2, 2.5)
 )
-knitr::kable(cl23_mult, digits = 3,
-             caption = paste("Endoxifen-formation clearance relative to the AS 2 reference",
+as_tbl <- as_grid |>
+  left_join(typical_cl(as_grid), by = "id") |>
+  transmute(AS, `CL23/F (L/h)` = cl_form_endox,
+            `Multiplier vs AS 2` = cl_form_endox / cl_form_endox[AS == "2 (ref)"])
+knitr::kable(as_tbl, digits = 3,
+             caption = paste("Endoxifen-formation clearance by CYP2D6 activity score",
                              "(Table 4 fractional-change model). Higher CYP2D6 activity",
                              "forms more endoxifen."))
 
-# Table 4 power functions on CL20/F; CL20/F rises with weight and falls with age.
+# The multipliers must equal 1 + the Table 4 fractional changes.
+stopifnot(isTRUE(all.equal(
+  as_tbl$`Multiplier vs AS 2`,
+  1 + c(th[["e_cyp2d6_as0_cl_form_endox"]], th[["e_cyp2d6_as05_cl_form_endox"]],
+        th[["e_cyp2d6_as1_cl_form_endox"]], th[["e_cyp2d6_as15_cl_form_endox"]], 0,
+        th[["e_cyp2d6_asgt2_cl_form_endox"]])
+)))
+
 cov_grid <- tidyr::crossing(AGE = c(30, 55, 90), WT = c(50, 68, 120)) |>
-  mutate(`CL20/F (L/h)` = 5.07 * (AGE / 55)^(-0.17) * (WT / 68)^(0.75 + 0.284))
-knitr::kable(cov_grid, digits = 2,
-             caption = "Typical CL20/F across age and body weight (Table 4 power functions).")
+  mutate(id = row_number(), CYP2D6 = 2)
+cov_tbl <- cov_grid |>
+  left_join(typical_cl(cov_grid), by = "id") |>
+  transmute(AGE, WT, `CL20/F (L/h)` = cl)
+knitr::kable(cov_tbl, digits = 2,
+             caption = "Typical CL20/F across age and body weight.")
 ```
 
 # Steady-state simulation (typical patient)
@@ -190,14 +236,13 @@ pin the average concentrations exactly and gate the ODE solve (pure numerical
 error, so a tight bound is correct here).
 
 ```{r closed-form}
-# Typical-patient clearances (AS 2 => CL23 multiplier 1).
-cl20 <- 5.07
-cl23 <- 0.459
-cl30 <- 5.10
-dose_mg <- 20
+# Typical-patient reference clearances, read from the model (AS 2, 55 y, 68 kg,
+# so every covariate multiplier is 1). cl30 was defined in the covariate chunk.
+cl20 <- exp(th[["lcl"]])
+cl23 <- exp(th[["lcl_form_endox"]])
 
 # Analytic interval-average concentrations (ng/mL = 1000 * mg/L).
-ctam_avg_analytic <- 1000 * dose_mg / ((cl20 + cl23) * tau)
+ctam_avg_analytic <- 1000 * 20 / ((cl20 + cl23) * tau)
 cendx_avg_analytic <- ctam_avg_analytic * cl23 / cl30
 
 # ODE interval-average over the last steady-state interval (trapezoidal / tau).
@@ -295,13 +340,22 @@ subpops <- tibble::tribble(
 ) |>
   mutate(subpop = factor(subpop, levels = subpop))
 
+# Clearances built from the model's own estimates (ui$theta); only the
+# reference age (55 y), reference weight (68 kg), dose (20 mg) and tau are
+# literals, and those are documented model constants, not fitted values.
+age_ref <- 55
+wt_ref <- 68
+dose_mg <- 20
+cl20_of <- function(age, wt, eta = 0) {
+  exp(th[["lcl"]] + eta) * (age / age_ref)^th[["e_age_cl"]] *
+    (wt / wt_ref)^(th[["e_wt_cl_allo"]] + th[["e_wt_cl"]])
+}
+cl23_of <- function(as_mult = 1, eta = 0) exp(th[["lcl_form_endox"]] + eta) * as_mult
+
 # Typical-value C_SS,min endoxifen for an AS 2 normal metaboliser in each
 # subpopulation, for both set-ups. Lower endoxifen = higher subtarget risk.
 css_typical <- function(age, wt, as_mult = 1) {
-  cl20_i <- 5.07 * (age / 55)^(-0.17) * (wt / 68)^(0.75 + 0.284)
-  cl23_i <- 0.459 * as_mult
-  ctam <- 1000 * 20 / ((cl20_i + cl23_i) * tau)
-  ctam * cl23_i / 5.10   # average endoxifen (ng/mL)
+  cendx_avg(cl20_of(age, wt), cl23_of(as_mult), dose_mg)
 }
 
 subpop_css <- subpops |>
@@ -339,31 +393,32 @@ set.seed(20201960)
 as_levels <- c(0, 0.5, 1, 1.5, 2, 2.5)
 as_prob <- c(0.0555, 0.17, 0.208, 0.10, 0.37, 0.068)
 as_prob <- as_prob / sum(as_prob)
+
+# The AS-category multiplier, read from the model's own estimates (ui$theta).
 as_mult_of <- function(as) {
   dplyr::case_when(
-    as < 0.25 ~ 1 - 0.759,
-    as < 0.75 ~ 1 - 0.598,
-    as < 1.25 ~ 1 - 0.347,
-    as < 1.75 ~ 1 - 0.16,
-    as >= 2.25 ~ 1 + 0.302,
+    as < 0.25 ~ 1 + th[["e_cyp2d6_as0_cl_form_endox"]],
+    as < 0.75 ~ 1 + th[["e_cyp2d6_as05_cl_form_endox"]],
+    as < 1.25 ~ 1 + th[["e_cyp2d6_as1_cl_form_endox"]],
+    as < 1.75 ~ 1 + th[["e_cyp2d6_as15_cl_form_endox"]],
+    as >= 2.25 ~ 1 + th[["e_cyp2d6_asgt2_cl_form_endox"]],
     TRUE ~ 1
   )
 }
 
 n_arm <- 200  # per-subpopulation cohort (<= 200/arm cap)
-threshold <- 5.97
+sd_cl <- sqrt(om["etalcl", "etalcl"])
+sd_f <- sqrt(om["etalcl_form_endox", "etalcl_form_endox"])
 
 risk_sim <- function(age_fun, wt_fun) {
   bind_rows(lapply(seq_len(nrow(subpops)), function(k) {
     as <- sample(as_levels, n_arm, replace = TRUE, prob = as_prob)
-    eta_cl <- rnorm(n_arm, 0, sqrt(0.148))
-    eta_f <- rnorm(n_arm, 0, sqrt(0.192))
-    age <- age_fun(k, n_arm)
-    wt <- wt_fun(k, n_arm)
-    cl20_i <- 5.07 * exp(eta_cl) * (age / 55)^(-0.17) * (wt / 68)^(0.75 + 0.284)
-    cl23_i <- 0.459 * exp(eta_f) * as_mult_of(as)
-    ctam <- 1000 * 20 / ((cl20_i + cl23_i) * tau)
-    cendx <- ctam * cl23_i / 5.10
+    eta_cl <- rnorm(n_arm, 0, sd_cl)
+    eta_f <- rnorm(n_arm, 0, sd_f)
+    cendx <- cendx_avg(
+      cl20_of(age_fun(k, n_arm), wt_fun(k, n_arm), eta_cl),
+      cl23_of(as_mult_of(as), eta_f), dose_mg
+    )
     tibble(subpop = subpops$subpop[k], cendx = cendx)
   })) |>
     group_by(subpop) |>
