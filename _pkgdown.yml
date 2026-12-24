@@ -4960,6 +4960,10 @@ navbar:
         href: articles/Feng_2026_imipenem_pbpk.html
       - text: "Imipenem qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
+      - text: "Imipenem rat control (Tong 2026)"
+        href: articles/Tong_2026_imipenem_relebactam_peritoneal.html
+      - text: "Imipenem rat infection (Tong 2026)"
+        href: articles/Tong_2026_imipenem_relebactam_peritoneal.html
       - text: "Imipenem recovery (Lafaurie 2023)"
         href: articles/Zhang_2025_imipenem_model_review.html
       - text: "Imipenem tobramycin PA001 (Yadav 2017)"
@@ -8570,6 +8574,10 @@ navbar:
         href: articles/Rizk_2018_relebactam.html
       - text: "Relebactam qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
+      - text: "Relebactam rat control (Tong 2026)"
+        href: articles/Tong_2026_imipenem_relebactam_peritoneal.html
+      - text: "Relebactam rat infection (Tong 2026)"
+        href: articles/Tong_2026_imipenem_relebactam_peritoneal.html
       - text: "Remdesivir (Abouellil 2023)"
         href: articles/Abouellil_2023_remdesivir.html
       - text: "Remdesivir (Leegwater 2022)"
@@ -14581,6 +14589,7 @@ articles:
   - articles/Tomizawa_2017_cefmetazole
   - articles/Tompkins_2026_romidepsin
   - articles/Tong_2026_amikacin_gentamicin_tobramycin
+  - articles/Tong_2026_imipenem_relebactam_peritoneal
   - articles/Tong_2026_vancomycin
   - articles/Tornoe_2006_HPG_axis
   - articles/Tortorici_2017_a1pi

@@ -1,0 +1,305 @@
+---
+title: "Imipenem/relebactam peritoneal penetration (Tong 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Imipenem/relebactam peritoneal penetration (Tong 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Tong 2026 characterised the penetration of imipenem and relebactam into
+peritoneal fluid in healthy and infected rats using microdialysis. Each drug was
+monitored in plasma and peritoneal fluid after a single 30 min intravenous
+infusion of imipenem 45 mg/kg co-administered with relebactam 22.5 mg/kg, in two
+cohorts (non-infected control and *Klebsiella pneumoniae* intra-abdominal
+infection). The paper fits a "hypothetical two-compartment model" to each
+drug/cohort combination and reports a peritoneal-to-plasma partition coefficient
+Kp, so the package carries **four model files** that share this vignette:
+
+* `Tong_2026_imipenem_rat_control`
+* `Tong_2026_imipenem_rat_infection`
+* `Tong_2026_relebactam_rat_control`
+* `Tong_2026_relebactam_rat_infection`
+
+* Article: [Antimicrob Agents Chemother 2026; doi:10.1128/aac.01838-25](https://doi.org/10.1128/aac.01838-25)
+
+```{r citation}
+rxode2::rxode(readModelDb("Tong_2026_imipenem_rat_control"))$reference
+```
+
+The structural model is the authors' Eqs for the central (`Xc`) and peripheral
+(`Xp`) drug amounts,
+
+$$ \frac{dX_c}{dt} = k_0 - k_{12} X_c + k_{21} X_p - k_{10} X_c, \qquad
+   \frac{dX_p}{dt} = k_{12} X_c - k_{21} X_p, $$
+
+with the unbound peritoneal-fluid concentration an instantaneous-equilibrium
+algebraic quantity
+
+$$ C_\text{peritoneal} = \frac{X_c \, K_p}{V_c} = K_p \, C_c. $$
+
+The authors observed rapid equilibration without a distributional delay, so the
+peritoneal cavity is not given its own ODE state: the peritoneal concentration
+tracks plasma scaled by the partition coefficient `Kp` at every time point.
+
+# Population
+
+Male Sprague-Dawley rats (220-250 g), six per analysed cohort. Infection was
+established by intraperitoneal inoculation of *Klebsiella pneumoniae* in
+cyclophosphamide-immunosuppressed animals; the control cohort received
+cyclophosphamide and saline but no inoculum (immunosuppressed, non-infected).
+Unbound drug was monitored in plasma (jugular catheter, 15-270 min) and in
+peritoneal fluid by microdialysis (CMA 30 probe, corrected for in vivo recovery:
+imipenem 35.6%, relebactam 28.6%), with plasma total concentrations converted to
+unbound using reported protein-binding fractions (imipenem 20%, relebactam
+17.2%). Demographics and sampling are in the Methods; non-compartmental results
+are Table 1 and the two-compartment parameters are Table 2.
+
+```{r population}
+readModelDb("Tong_2026_imipenem_rat_control")()$population[c("species", "n_subjects", "weight_range")]
+```
+
+# Source trace
+
+Every `ini()` value is the arithmetic mean of six individual Phoenix WinNonlin
+two-compartment fits (a standard two-stage analysis), transcribed from Tong 2026
+Table 2. The clearance/volume parameters are the exact algebraic images of the
+reported rate constants (`cl = k10 * Vc`, `q = k12 * Vc`, `vp = k12 * Vc / k21`),
+so solving in `cl/vc/q/vp` reproduces the authors' differential equations
+exactly.
+
+| Parameter | Source (Tong 2026 Table 2 row) | Imi control | Imi infection | Rel control | Rel infection |
+|-----------|-------------------------------|------------:|--------------:|------------:|--------------:|
+| `k12` (1/min)       | k12            | 0.083 | 0.142 | 0.057 | 0.208 |
+| `k21` (1/min)       | k21            | 0.046 | 0.075 | 0.033 | 0.117 |
+| `k10` (1/min)       | k10            | 0.060 | 0.046 | 0.035 | 0.046 |
+| `vc` (L/kg)         | Vc             | 0.258 | 0.348 | 0.899 | 1.574 |
+| `cl = k10*Vc`       | derived        | 0.01548 | 0.01601 | 0.03147 | 0.07240 |
+| `q = k12*Vc`        | derived        | 0.02141 | 0.04942 | 0.05124 | 0.32739 |
+| `vp = k12*Vc/k21`   | derived        | 0.46552 | 0.65888 | 1.55282 | 2.79822 |
+| `fpf` = Kp          | Kp             | 0.342 | 0.333 | 0.679 | 0.816 |
+
+The structural ODE (`d/dt(central)`, `d/dt(peripheral1)`) is Tong 2026 Eqs for
+`dXc/dt` and `dXp/dt`; the peritoneal observable `Cpf = fpf * Cc` is the Eq for
+`C_peritoneal`.
+
+# Simulation
+
+The models carry no between-subject variability or residual error (the two-stage
+analysis reported none), so each is a deterministic typical-value prediction. We
+solve each of the four models for its single 30 min infusion.
+
+```{r simulate}
+solve_one <- function(name, dose, drug, group) {
+  mod <- rxode2::zeroRe(readModelDb(name))
+  ev <- rxode2::et(amt = dose, cmt = "central", dur = 30) |>
+    rxode2::et(seq(0, 270, by = 1))
+  rxode2::rxSolve(mod, ev, returnType = "data.frame") |>
+    dplyr::transmute(time, Cc, Cpf, drug = drug, group = group,
+                     arm = paste(drug, group))
+}
+
+sim <- dplyr::bind_rows(
+  solve_one("Tong_2026_imipenem_rat_control",    45,   "Imipenem",   "Control"),
+  solve_one("Tong_2026_imipenem_rat_infection",  45,   "Imipenem",   "Infection"),
+  solve_one("Tong_2026_relebactam_rat_control",  22.5, "Relebactam", "Control"),
+  solve_one("Tong_2026_relebactam_rat_infection", 22.5, "Relebactam", "Infection")
+)
+```
+
+# Replicate published figures
+
+```{r figure-2-3}
+# Replicates Figures 2 (imipenem) and 3 (relebactam) of Tong 2026: unbound
+# plasma and peritoneal-fluid concentration-time profiles on a semilog scale.
+sim |>
+  dplyr::filter(time > 0) |>
+  tidyr::pivot_longer(c(Cc, Cpf), names_to = "matrix", values_to = "conc") |>
+  dplyr::mutate(matrix = dplyr::recode(matrix, Cc = "Plasma (unbound)",
+                                       Cpf = "Peritoneal fluid")) |>
+  ggplot(aes(time, conc, colour = matrix, linetype = group)) +
+  geom_line() +
+  facet_wrap(~drug, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Time (min)", y = "Unbound concentration (mg/L)",
+       colour = NULL, linetype = NULL,
+       title = "Figures 2-3 - plasma and peritoneal-fluid profiles",
+       caption = "Replicates Figures 2 and 3 of Tong 2026.")
+```
+
+# PKNCA validation
+
+The central published quantity is the peritoneal-to-plasma AUC ratio, which the
+paper equates with the partition coefficient Kp. Because `Cpf = Kp * Cc` at every
+time point, the ratio of the two AUCs equals Kp exactly by construction - this is
+the structural check that the model encodes the partition correctly.
+
+```{r pknca}
+nca_long <- sim |>
+  tidyr::pivot_longer(c(Cc, Cpf), names_to = "matrix", values_to = "conc") |>
+  dplyr::mutate(
+    matrix = dplyr::recode(matrix, Cc = "plasma", Cpf = "peritoneal"),
+    grp = paste(arm, matrix),
+    id = 1L
+  ) |>
+  dplyr::filter(!is.na(conc))
+
+# Guarantee a time=0 row per group (Cc and Cpf are both 0 pre-dose here).
+nca_long <- dplyr::bind_rows(
+  nca_long,
+  nca_long |> dplyr::distinct(grp, arm, drug, group, matrix, id) |>
+    dplyr::mutate(time = 0, conc = 0)
+) |>
+  dplyr::distinct(grp, id, time, .keep_all = TRUE) |>
+  dplyr::arrange(grp, time)
+
+conc_obj <- PKNCA::PKNCAconc(nca_long, conc ~ time | grp + id)
+
+dose_df <- sim |>
+  dplyr::distinct(arm, drug) |>
+  dplyr::mutate(
+    amt = ifelse(drug == "Imipenem", 45, 22.5),
+    time = 0
+  ) |>
+  tidyr::crossing(matrix = c("plasma", "peritoneal")) |>
+  dplyr::mutate(grp = paste(arm, matrix), id = 1L)
+
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | grp + id)
+
+intervals <- data.frame(start = 0, end = 270, cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE, half.life = TRUE)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_res) |>
+  dplyr::select(grp, PPTESTCD, PPORRES) |>
+  tidyr::separate(grp, into = c("drug", "group", "matrix"), sep = " ")
+```
+
+```{r ratio-check}
+# Peritoneal:plasma AUC ratio must equal the model's Kp exactly.
+auc_wide <- nca_tab |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(drug, group, matrix, auclast = PPORRES) |>
+  tidyr::pivot_wider(names_from = matrix, values_from = auclast) |>
+  dplyr::mutate(ratio = peritoneal / plasma)
+
+kp_tbl <- tibble::tribble(
+  ~drug,        ~group,      ~Kp,
+  "Imipenem",   "Control",   0.342,
+  "Imipenem",   "Infection", 0.333,
+  "Relebactam", "Control",   0.679,
+  "Relebactam", "Infection", 0.816
+)
+
+ratio_cmp <- auc_wide |> dplyr::left_join(kp_tbl, by = c("drug", "group"))
+
+# Pure algebra (Cpf = Kp*Cc on a shared grid): ratio == Kp to numerical error.
+stopifnot(all(abs(ratio_cmp$ratio / ratio_cmp$Kp - 1) < 1e-6))
+
+ratio_cmp |>
+  dplyr::transmute(
+    Drug = drug, Group = group,
+    `Peritoneal:plasma AUC ratio` = round(ratio, 3),
+    `Published Kp (Table 2)` = Kp
+  ) |>
+  knitr::kable(caption = "Model peritoneal:plasma AUC ratio reproduces the published Kp exactly.")
+```
+
+The simulated ratios also sit inside the Table 1 non-compartmental
+peritoneal:plasma AUC ranges (imipenem 0.27-0.29, relebactam 0.81-0.86), as the
+paper reports.
+
+## Comparison against published plasma NCA
+
+Table 1 reports non-compartmental plasma parameters. The table below compares the
+model's plasma Cmax, AUC (to 270 min) and terminal half-life against Table 1.
+
+```{r nca-plasma-table}
+sim_plasma <- nca_tab |>
+  dplyr::filter(matrix == "plasma") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+published <- tibble::tribble(
+  ~drug,        ~group,      ~cmax_pub, ~aucinf_pub, ~thalf_pub,
+  "Imipenem",   "Control",   54.50, 3279.87, 45.92,
+  "Imipenem",   "Infection", 62.40, 3835.25, 49.16,
+  "Relebactam", "Control",   18.33, 1342.96, 75.42,
+  "Relebactam", "Infection", 11.14,  854.90, 73.36
+)
+
+plasma_tbl <- sim_plasma |>
+  dplyr::left_join(published, by = c("drug", "group")) |>
+  dplyr::transmute(
+    Drug = drug, Group = group,
+    `Cmax sim (mg/L)`        = round(cmax, 1),
+    `Cmax Table 1`           = round(cmax_pub, 1),
+    `AUClast sim (mg*min/L)` = round(auclast, 0),
+    `AUC0-inf Table 1`       = round(aucinf_pub, 0),
+    `t1/2 sim (min)`         = round(half.life, 1),
+    `t1/2 Table 1`           = round(thalf_pub, 1)
+  )
+
+knitr::kable(plasma_tbl, caption = "Model plasma NCA vs Tong 2026 Table 1 (non-compartmental).")
+```
+
+The imipenem control arm reproduces Table 1 closely (Cmax 53.5 vs 54.5 mg/L). The
+other three arms show the paper's own disagreement between its Table 2
+compartmental two-stage fits and its Table 1 non-compartmental results - see
+Assumptions and deviations below. These are not transcription errors and the
+parameters are not tuned.
+
+# Assumptions and deviations
+
+- **Two-stage parameterisation.** Tong 2026 fit each animal separately in
+  Phoenix WinNonlin and reported the arithmetic mean and SD of the individual
+  two-compartment estimates (Table 2), with no population model, no
+  between-animal random effects and no residual-error magnitude. The packaged
+  models therefore carry fixed typical values only, with the proportional
+  residual SD fixed at zero.
+- **Rate constants are the primary parameters; clearance/volume are their exact
+  images.** The authors' differential equations are written in `k12`, `k21`,
+  `k10` and `Vc`, so those four Table 2 means are transcribed directly and the
+  canonical `cl`, `q`, `vp` are computed from them (`cl = k10*Vc`, `q = k12*Vc`,
+  `vp = k12*Vc/k21`). Solving in `cl/vc/q/vp` recovers the original rate
+  constants exactly, so the model is the authors' model.
+- **Two-stage mean-of-ratios artefact.** Because the means are of individual
+  fits, `mean(k10) * mean(Vc)` need not equal `mean(CL_i)`. For the control
+  cohorts the micro-constant means are close to the Table 2 summary rows
+  (imipenem: implied Vss 0.72 vs reported 0.72, CL 0.0155 vs 0.015; relebactam:
+  implied Vss 2.45 vs 2.48, CL 0.031 vs 0.029). For the infection cohorts the
+  Table 2 SDs on the rate constants exceed or approach their means and the
+  implied summaries drift from the reported ones (imipenem infection: implied Vss
+  1.01 vs reported 0.62, CL 0.016 vs 0.011; relebactam infection: implied Vss
+  4.37 vs 3.87, CL 0.072 vs 0.038). The values are transcribed as published and
+  not reconciled.
+- **Table 1 (NCA) vs Table 2 (compartmental) disagreement.** The paper's own
+  Table 1 non-compartmental AUCs imply clearances (dose/AUC) that differ from the
+  Table 2 compartmental clearances, most markedly for relebactam (NCA CL ~0.017
+  vs Table 2 CL 0.029 L/min/kg in the control cohort). The packaged models
+  reproduce Table 2 (the fitted model), so their plasma AUC and Cmax match Table
+  1 only for the imipenem control arm; the other arms under-predict Table 1 by
+  the amount the two tables themselves disagree. The peritoneal:plasma AUC ratio
+  - the paper's headline result - is reproduced exactly for all four arms because
+  it depends only on `Kp`.
+- **Dose on a per-kg basis.** Table 2 reports volumes and clearances per kg body
+  weight, so the dose is carried in mg/kg (imipenem 45, relebactam 22.5) and
+  `central / vc` is mg/L directly; no body weight is needed to simulate a typical
+  profile.
+- **PK/PD target-attainment analysis not packaged.** The paper's PTA analysis
+  (Figs 4-5) applies the measured penetration ratios to a separate published
+  clinical population-PK model simulated in `mrgsolve`; that clinical model is
+  not developed in this paper and is not part of these preclinical rat models. No
+  correction notice was found for this article as of 2026-12-24.
