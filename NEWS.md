@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Balan 2025 succinylated gelatin (Gelofusine 4%) volume kinetics ([doi:10.1007/s40262-025-01500-9](https://doi.org/10.1007/s40262-025-01500-9)) -- adults undergoing open vascular surgery.
+- Add Van Den Berg 2025 rifampicin ([doi:10.1093/jac/dkaf056](https://doi.org/10.1093/jac/dkaf056)) -- preclinical unbound-concentration popPK in neutropenic CD-1 mice.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
