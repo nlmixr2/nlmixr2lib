@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bhagunde 2026 lecanemab amyloid PET and CDR-SB disease progression ([doi:10.1002/psp4.70173](https://doi.org/10.1002/psp4.70173)) -- adults with early Alzheimer's disease.
+- Add Nakada 2026 rituximab B cell differentiation QSP ([doi:10.1002/psp4.70151](https://doi.org/10.1002/psp4.70151)) -- adults with rheumatoid arthritis receiving rituximab and concomitant glucocorticoids.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
