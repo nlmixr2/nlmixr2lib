@@ -40,20 +40,8 @@ navbar:
         href: articles/Wang_2025_8mbap_rat_pbpk.html
       - text: "ABT 102 (Othman 2013)"
         href: articles/Othman_2013_ABT_102.html
-      - text: "ACI5891v1 nhp (Ollier 2023)"
-        href: articles/Ollier_2023_ACI5891_charge_variants.html
-      - text: "ACI5891v1 tg32 (Ollier 2023)"
-        href: articles/Ollier_2023_ACI5891_charge_variants.html
-      - text: "ACI5891v5 nhp (Ollier 2023)"
-        href: articles/Ollier_2023_ACI5891_charge_variants.html
-      - text: "ACI5891v5 tg32 (Ollier 2023)"
-        href: articles/Ollier_2023_ACI5891_charge_variants.html
-      - text: "ACI5891v9 nhp (Ollier 2023)"
-        href: articles/Ollier_2023_ACI5891_charge_variants.html
-      - text: "ACI5891v9 tg32 (Ollier 2023)"
-        href: articles/Ollier_2023_ACI5891_charge_variants.html
-      - text: "ACT10146470 (AnlikerOrt 2023)"
-        href: articles/AnlikerOrt_2023_ACT10146470.html
+      - text: "AC02 (Zhao 2026)"
+        href: articles/Zhao_2026_AC02.html
       - text: "ACT451840 (Krause 2016)"
         href: articles/Krause_2016_ACT451840.html
       - text: "ADC human qsp (Scheuher 2023)"
@@ -18188,6 +18176,7 @@ articles:
   - articles/Zhao_2025_paracetamol
   - articles/Zhao_2025_vancomycin
   - articles/Zhao_2025b_paracetamol_painrelief
+  - articles/Zhao_2026_AC02
   - articles/Zhao_2026_durvalumab
   - articles/Zhao_2026_infliximab
   - articles/Zhao_2026_nivolumab
