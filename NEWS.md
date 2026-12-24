@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ryu 2024 botulinum neurotoxin type A ([doi:10.1002/bdd.2398](https://doi.org/10.1002/bdd.2398)) -- ICR mice, Sprague-Dawley rats, and healthy human volunteers (registers `cmap` and `digit_abduction_score`).
+- Add Lee 2025 everolimus final refined and retrospective population PK models ([doi:10.1021/acsptsci.4c00581](https://doi.org/10.1021/acsptsci.4c00581)) -- Korean adult liver transplant recipients (registers `CP_TACROLIMUS_NGML`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
