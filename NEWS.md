@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Avila-Ponce de Leon 2026 nirmatrelvir, molnupiravir and combination SARS-CoV-2 within-host viral-dynamics PK-PD models ([doi:10.1128/aac.00307-26](https://doi.org/10.1128/aac.00307-26)) -- rhesus macaques infected with SARS-CoV-2 delta variant.
+- Add Tong 2026 imipenem and relebactam peritoneal-fluid penetration ([doi:10.1128/aac.01838-25](https://doi.org/10.1128/aac.01838-25)) -- healthy and Klebsiella-infected Sprague-Dawley rats (four two-compartment models with an instantaneous-equilibrium peritoneal partition coefficient).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
