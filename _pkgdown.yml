@@ -2548,6 +2548,8 @@ navbar:
         href: articles/Hall_2017_dapsone.html
       - text: "Daptomycin (Balice 2022)"
         href: articles/Balice_2022_daptomycin.html
+      - text: "Daptomycin (FDA 2017)"
+        href: articles/FDA_2017_daptomycin.html
       - text: "Daptomycin (GarciaMartinez 2022)"
         href: articles/GarciaMartinez_2022_daptomycin.html
       - text: "Daptomycin (Garonzik 2016)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2017_daptomycin
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
