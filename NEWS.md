@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Martin-Liberal 2014 gemcitabine ([doi:10.1038/bjc.2014.370](https://doi.org/10.1038/bjc.2014.370)) -- adults with advanced solid tumours receiving gemcitabine with sirolimus.
+- Add Yang 2014 methylphenidate PBPK ([doi:10.1371/journal.pone.0106101](https://doi.org/10.1371/journal.pone.0106101)) -- healthy adult humans, children aged 4-15 years with ADHD/ADD, and adult and juvenile rhesus monkeys.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
