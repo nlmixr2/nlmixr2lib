@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lestner 2017 liposomal amphotericin B murine PK-PD and rabbit PK models for cryptococcal meningoencephalitis ([doi:10.1128/AAC.00090-17](https://doi.org/10.1128/AAC.00090-17)) -- preclinical mouse (CD-1) and rabbit infection models.
+- Add McCarthy 2017 DSM265 plasma population PK ([doi:10.1016/S1473-3099(17)30171-8](https://doi.org/10.1016/S1473-3099(17)30171-8)) -- healthy adult male volunteers in a first-in-human single ascending dose study (25-800 mg fasted).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
