@@ -176,6 +176,7 @@ Level vocabulary per stratifier:
 | assay or matrix | `elisa`, `eclia`, `lcms`, `immuno`, `ria`, `cmia`, `emit`, `dbs` | entry below |
 | sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
 | time window after dose | `early`, `late` | entry below |
+| feeding state | `fasted`, `fed` | entry below (`FED` = 0 / 1) |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
 
 A level derived from a covariate family is the lower-cased remainder of the
@@ -186,10 +187,10 @@ therefore also ratifies its level. A level for the complement of an indicator
 (`male`, `ada_neg`, `nsclc_nonsquam`, `im`) or for a stratifier with no
 covariate family takes a `stratum-level` entry here. The population, assay,
 sampling-design, time-window and mixture-class stratifiers were ratified
-2026-12-02. A level that names a further assay of the same kind (another
-immunoassay or chromatographic method) joins the assay entry. A new
-**stratifier** -- age band, centre, formulation, sampling site (venous vs
-capillary), feeding state -- is a new family and needs a maintainers' ruling
+2026-12-02; the feeding-state stratifier 2026-12-07. A level that names a
+further assay of the same kind (another immunoassay or chromatographic method)
+joins the assay entry. A new **stratifier** -- age band, centre, formulation,
+sampling site (venous vs capillary) -- is a new family and needs a maintainers' ruling
 before use; `checkModelConventions()` will not read a level it does not know.
 `plasma` cannot be a level: it is already a registered output suffix
 (`Cc_plasma`), so a plasma-vs-blood split names its outputs instead.
@@ -253,6 +254,13 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Source aliases:** `TAD <= x h` / `TAD > x h`; `TFDS < 5 h`.
 - **Example models:** `Bukkems_2021_raltegravir.R`, `Vong_2021_tofacitinib.R`, `Xie_2019_tofacitinib.R` (`propSd_Cc_early` / `propSd_Cc_late`), `Chang_2024_tofacitinib.R` (`expSd_Cc_early` / `expSd_Cc_late`), `Lalovic_2020_lemborexant.R` and `Ou_2021_zanubrutinib.R` (proportional and additive), `Morcos_2023_copanlisib.R` (`expSd_Cc_early` for the first 20 min of an infusion beside `expSd_Cc_phase12` / `expSd_Cc_phase3`).
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
+
+### fasted, fed (**feeding-state stratum levels**)
+- **Type:** stratum-level (feeding)
+- **Role:** Subgroup of a parameter estimated separately for doses taken fasted (`FED` = 0) and with food (`FED` = 1), usually the absorption rate constant, mean transit time, lag time or zero-order input duration.
+- **Source aliases:** `_fasted` / `_fed` suffixes; `Ka_fasted` / `Ka_fed`, `Tlag_fasted` / `Tlag_fed` (Chan 2021 Table 4); `D1` / `D1_FED` (FDA 2017 Mydayis review Tables 4.3.2 and 4.3.3).
+- **Example models:** `Hong_2016_pregabalin.R` (`lka_fasted` / `lka_fed`, `lmtt_fasted` / `lmtt_fed`), `FDA_2017_amphetamine_d.R` and `FDA_2017_amphetamine_l.R` (`ld1_fasted` / `ld1_fed`, the zero-order input duration into `depot`); also Chan_2021_gdc0334 (`lka_fasted` / `lka_fed`, `ltlag_fasted` / `ltlag_fed`).
+- **Notes:** Ratified 2026-12-07. A fed-state *multiplier* on a fasted value is a covariate effect `e_fed_<param>` (`e_fed_fdepot`), not a level. Meal types (high-fat, low-fat) pooled into one fed level take `fed`; a model that estimates them separately needs a further ruling.
 
 ---
 

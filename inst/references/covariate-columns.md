@@ -22979,6 +22979,16 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Yu_2022_ofatumumab.R` (exponential effect on Emax of B cell lysis).
 - **Notes:** Captures a between-study shift in the maximum B-cell lysis stimulatory effect not explained by the other covariates in the final model.
 
+### STUDY_SPD465_110 (**canonical for the Mydayis (SPD465 / SHP465) multiple-dose escalation study SPD465-110 indicator**)
+- **Description:** 1 = subject enrolled in study SPD465-110 (phase 1, open-label, three-period dose-escalation study of once-daily Mydayis 12.5, 25, 50 and 75 mg mixed amphetamine salts extended-release capsules in 18 healthy adults; same design as study SPD465-107), 0 = any other study in the sponsor's pooled d- and l-amphetamine population PK analysis (SPD465-103, SPD465-105, SPD465-107, SHP465-111).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (the other four pooled studies).
+- **Source aliases:** `SHP465-110` (the 2017 FDA review's prose spelling of the same trial; Table 4.3.1 and the original 2007 study reports use `SPD465-110`); the `110` subscript of `Ka3_110` in the review's Tables 4.3.2 and 4.3.3.
+- **Example models:** `FDA_2017_amphetamine_d.R` and `FDA_2017_amphetamine_l.R` (selects a separately estimated absorption rate constant out of `depot2`, `lka_depot2_spd465_110`, in place of `lka_depot2`: 4.73 vs 1.40 1/h for d-amphetamine and 11.4 vs 1.63 1/h for l-amphetamine).
+- **Notes:** The sponsor estimated the study-specific rate "to explore an apparent effect of study number" on the PK of both isomers; no subject-level covariate explained it. The stratum level `spd465_110` follows from this entry.
+
 ### STUDY_CTH103 (**canonical for apomorphine sublingual film study CTH-103 indicator**)
 - **Description:** 1 = subject enrolled in study CTH-103 (phase I, three-dose active-comparator, placebo-controlled randomised crossover study in healthy subjects comparing apomorphine sublingual film 10, 15 and 25 mg, formulation K, with subcutaneous apomorphine 2, 3 and 4 mg), 0 = any other study in the Agbo 2021 pooled analysis.
 - **Units:** (binary)
