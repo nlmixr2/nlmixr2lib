@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sambol 2015 piperaquine ([doi:10.1002/cpt.104](https://doi.org/10.1002/cpt.104)) -- young Ugandan children (6 months to 2 years old) with uncomplicated malaria.
+- Add Lin 2016 tulathromycin goat plasma and milk PK ([doi:10.1186/s12917-016-0884-4](https://doi.org/10.1186/s12917-016-0884-4)) -- lactating dairy and market-age meat goats after subcutaneous injection.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
