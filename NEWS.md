@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kovar 2020 nicotine heart rate circadian and acute-tolerance PD model ([doi:10.1007/s40262-020-00880-4](https://doi.org/10.1007/s40262-020-00880-4)) -- healthy adult smokers and non-smokers (PD layer only; PK-Sim / MoBi whole-body PBPK backbone omitted).
+- Add Zheng 2020 JNJ-61178104, golimumab, and CNTO 6785 TNF-alpha/IL-17A quasi-equilibrium TMDD models ([doi:10.1080/19420862.2020.1770018](https://doi.org/10.1080/19420862.2020.1770018)) -- cynomolgus monkeys and healthy human subjects (allometric projection and observed FIH PK).
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
