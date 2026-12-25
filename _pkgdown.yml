@@ -13378,16 +13378,14 @@ navbar:
         href: articles/Yarur_2025_ustekinumab.html
       - text: "Ustekinumab clinbiorem time (Yarur 2025)"
         href: articles/Yarur_2025_ustekinumab.html
-      - text: "Ustekinumab dmb3115 (Konishi 2026)"
-        href: articles/Konishi_2026_ustekinumab.html
+      - text: "Ustekinumab ebw (FDA 2017)"
+        href: articles/FDA_2017_ustekinumab.html
       - text: "Ustekinumab ehi50 cl (Yarur 2025)"
         href: articles/Yarur_2025_ustekinumab.html
       - text: "Ustekinumab ehi50 ctrough (Yarur 2025)"
         href: articles/Yarur_2025_ustekinumab.html
-      - text: "Ustekinumab pasi75 w12 (Konishi 2026)"
-        href: articles/Konishi_2026_ustekinumab.html
-      - text: "Ustekinumab pasicfb w12 (Konishi 2026)"
-        href: articles/Konishi_2026_ustekinumab.html
+      - text: "Ustekinumab fbw (FDA 2017)"
+        href: articles/FDA_2017_ustekinumab.html
       - text: "Utreloxastat (Hu 2026)"
         href: articles/Hu_2026_utreloxastat.html
       - text: "Uv4b eidd1931 beta (Franco 2023)"
@@ -15355,7 +15353,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
-  - articles/FDA_2013_ustekinumab
+  - articles/FDA_2017_ustekinumab
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faelens_2022_tacrolimus
