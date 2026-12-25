@@ -2,9 +2,7 @@
 
 # development version
 
-- Add Kim 2010 propofol ([doi:10.4097/kjae.2010.58.3.231](https://doi.org/10.4097/kjae.2010.58.3.231)) -- ASA I female surgical patients undergoing gynecologic surgery (registers the output `prob_lor`).
-
-- `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
+- Add Rigby-Jones 2010 Org 25435 interim 3-compartment PK, final 4-compartment PK, and sequential effect-compartment EEG theta-power PK/PD models ([doi:10.1186/1471-2253-10-10](https://doi.org/10.1186/1471-2253-10-10)) -- healthy male volunteers (first-in-human Phase 1 of an intravenous anaesthetic).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
