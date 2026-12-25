@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bucher 2011 atorvastatin hepatocyte biotransformation QSP ([doi:10.1186/1752-0509-5-66](https://doi.org/10.1186/1752-0509-5-66)) -- in vitro, primary human hepatocytes.
+- Add Tsuji 2011 vancomycin in vitro time-kill sigmoid Emax models ([doi:10.1186/1476-0711-10-20](https://doi.org/10.1186/1476-0711-10-20)) -- four community- and healthcare-associated MRSA strains, each at a low and a high initial inoculum (eight fits).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
