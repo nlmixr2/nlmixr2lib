@@ -3270,10 +3270,7 @@ gamma_eff_pc
 gamma_ent
 gamma_ent_rif
 gamma_ezt
-gamma_fd_e
-gamma_fd_h
 gamma_fd_r
-gamma_fg_r
 gamma_fpg
 gamma_gem
 gamma_hba1c
@@ -3328,7 +3325,6 @@ gamma_rc
 gamma_rif
 gamma_rna
 gamma_sd
-gamma_sd_h
 gamma_se
 gamma_slope_ratio
 gamma_stem
@@ -3515,8 +3511,12 @@ hill_cst_r_lab
 hill_cst_s_lm
 hill_csts347
 hill_cstsc47
+hill_fd_e
+hill_fd_h
+hill_fg_r
 hill_fu
 hill_her3_feedback
+hill_sd_h
 hill_snc
 hillarrest
 hillint_avi_caz_r
@@ -9208,6 +9208,10 @@ logit_frc1
 logit_frc2
 logit_max_base
 logit_p_slow
+logit_placebo_ph3
+logit_placebo_psa
+logit_placebo_psa_acr20
+logit_placebo_pso
 logit_ref
 logit_ref_agegt22
 logit_ref_agele22
@@ -11398,10 +11402,6 @@ peff
 peff_human_deha
 peff_lung
 peff_met
-peff_ph3
-peff_psa
-peff_psa_acr20
-peff_pso
 perf_adipose
 perf_brain
 perf_gut

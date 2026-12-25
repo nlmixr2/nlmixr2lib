@@ -206,7 +206,7 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     label("EC50^FG_RIF -- concentration at 50% of Emax^FG_RIF (mg/L)")
     # Clewe 2018 Table 1: EC50^FG_RIF = 0.388 mg/L, RSE 19%.
 
-    gamma_fg_r <- 2.8
+    hill_fg_r <- 2.8
     label("Hill factor for RIF inhibition of F growth (unitless)")
     # Clewe 2018 Table 1: gamma^FG_R = 2.8, RSE 28%.
 
@@ -245,7 +245,7 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     # Clewe 2018 Table 1: EC50^FD_INH = 0.168 mg/L, RSE 34%. Adaptive
     # resistance modulates this EC50 by (1 + kAR_FD_INH * AR_on).
 
-    gamma_fd_h <- 1.9
+    hill_fd_h <- 1.9
     label("Hill factor for INH kill of F state (unitless)")
     # Clewe 2018 Table 1: gamma^FD_H = 1.9, RSE 11%.
 
@@ -258,7 +258,7 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     # Clewe 2018 Table 1: EC50^SD_INH = 0.0329 mg/L, RSE 49%. Adaptive
     # resistance modulates this EC50 by (1 + kAR_SD_INH * AR_on).
 
-    gamma_sd_h <- 1.74
+    hill_sd_h <- 1.74
     label("Hill factor for INH kill of S state (unitless)")
     # Clewe 2018 Table 1: gamma^SD_H = 1.74, RSE 25%.
 
@@ -297,7 +297,7 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     label("EC50^FD_EMB -- concentration at 50% of Emax^FD_EMB (mg/L)")
     # Clewe 2018 Table 1: EC50^FD_EMB = 0.86 mg/L, RSE 16%.
 
-    gamma_fd_e <- 2.46
+    hill_fd_e <- 2.46
     label("Hill factor for EMB kill of F state (unitless)")
     # Clewe 2018 Table 1: gamma^FD_E = 2.46, RSE 23%.
 
@@ -513,8 +513,8 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     # E^FG_RIF). No PD interactions identified for E^FG_RIF (Table 2
     # "PD interaction identified" column: "none identified").
     crif_g <- CONC_RIFAMPICIN_MGL + 1e-30
-    e_fg_rif <- 1 - emax_fg_rif * crif_g^gamma_fg_r /
-                  (ec50_fg_rif^gamma_fg_r + crif_g^gamma_fg_r)
+    e_fg_rif <- 1 - emax_fg_rif * crif_g^hill_fg_r /
+                  (ec50_fg_rif^hill_fg_r + crif_g^hill_fg_r)
 
     # F-state kill rates -- Emax forms per Table 2.
     crif_d <- CONC_RIFAMPICIN_MGL + 1e-30
@@ -523,19 +523,19 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
 
     e_fd_rif <- emax_fd_rif * crif_d /
                 (ec50_fd_rif * fac_rif_fd_by_inh * fac_rif_fd_by_emb + crif_d)
-    e_fd_inh <- emax_fd_inh * cinh_d^gamma_fd_h /
-                ((ec50_fd_inh_eff * fac_inh_fd_by_rif * fac_inh_fd_by_emb)^gamma_fd_h +
-                   cinh_d^gamma_fd_h)
-    e_fd_emb <- emax_fd_emb * cemb_d^gamma_fd_e /
-                ((ec50_fd_emb * fac_emb_fd_by_rif * fac_emb_fd_by_inh)^gamma_fd_e +
-                   cemb_d^gamma_fd_e)
+    e_fd_inh <- emax_fd_inh * cinh_d^hill_fd_h /
+                ((ec50_fd_inh_eff * fac_inh_fd_by_rif * fac_inh_fd_by_emb)^hill_fd_h +
+                   cinh_d^hill_fd_h)
+    e_fd_emb <- emax_fd_emb * cemb_d^hill_fd_e /
+                ((ec50_fd_emb * fac_emb_fd_by_rif * fac_emb_fd_by_inh)^hill_fd_e +
+                   cemb_d^hill_fd_e)
 
     # S-state kill rates
     e_sd_rif <- emax_sd_rif * crif_d /
                 (ec50_sd_rif * fac_rif_sd_by_inh * fac_rif_sd_by_emb + crif_d)
-    e_sd_inh <- emax_sd_inh * cinh_d^gamma_sd_h /
-                ((ec50_sd_inh_eff * fac_inh_sd_by_rif * fac_inh_sd_by_emb)^gamma_sd_h +
-                   cinh_d^gamma_sd_h)
+    e_sd_inh <- emax_sd_inh * cinh_d^hill_sd_h /
+                ((ec50_sd_inh_eff * fac_inh_sd_by_rif * fac_inh_sd_by_emb)^hill_sd_h +
+                   cinh_d^hill_sd_h)
     # E^SD_EMB: linear in CONC_ETHAMBUTOL_MGL with the slope modulated by
     # INH and RIF (factors in the denominator per Eq 6 of the paper).
     e_sd_emb <- ksd_emb * cemb_d / (fac_emb_sd_by_inh * fac_emb_sd_by_rif)
