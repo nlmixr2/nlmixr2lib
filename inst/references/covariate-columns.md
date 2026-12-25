@@ -26372,6 +26372,16 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Bukkems_2022_factorviii.R`, `Bukkems_2022_factorviii_thrombinPeak.R`, `Bukkems_2022_factorviii_thrombinPotential.R`, `Bukkems_2022_factorviii_plasminPeak.R` (multiplicative `1.27^FORM_FVIII_RECOMB_FULLLENGTH` on CL and `1.17^FORM_FVIII_RECOMB_FULLLENGTH` on V1).
 - **Notes:** Auto-approved member of the `FORM_<drug>_<formulation>` family. Not the complement of `FORM_FVIII_BDD`: that column puts full-length recombinant and plasma-derived products together in its reference group, whereas this one puts plasma-derived and B-domain-deleted products together. A model fitted with a three-level product factor needs both columns.
 
+### FORM_FVIII_RURIOCTOCOG (**canonical for rurioctocog alfa pegol (Adynovi/Adynovate) vs comparator factor VIII product indicator**)
+- **Description:** 1 = the administered factor VIII (FVIII) concentrate is rurioctocog alfa pegol (PEGylated full-length recombinant FVIII; Adynovi / Adynovate), an extended half-life (EHL) product; 0 = the comparator FVIII product in the study (damoctocog alfa pegol, Jivi / BAY 94-9027, in Solms 2020). Per-period (per-dose-record) binary indicator in crossover designs.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (damoctocog alfa pegol in `Solms_2020_damoctocog_rurioctocog.R`).
+- **Source aliases:** `rurioctocog alfa pegol` (Solms 2020 Table 3 product indicator contrasting rurioctocog alfa pegol against damoctocog alfa pegol in the integrated head-to-head crossover model).
+- **Example models:** `Solms_2020_damoctocog_rurioctocog.R` (multiplicative factor `1.21 * exp(etae_form_fviii_rurioctocog_cl)` on CL and active two-compartment peripheral distribution `Q = 3.00 dL/h`, `V2 = 5.32 dL` when `FORM_FVIII_RURIOCTOCOG = 1`, vs `Q = 0.001 dL/h` fixed one-compartment reduction when `FORM_FVIII_RURIOCTOCOG = 0`).
+- **Notes:** Auto-approved sibling member of the `FORM_<drug>_<formulation>` family, registered per the instruction in `FORM_FVIII_FC` to give each distinct extended half-life FVIII product its own `FORM_FVIII_<product>` indicator. Time-varying within subject across periods of a crossover design; hold constant across all records of a dosing period (`covsInterpolation = "locf"`).
+
 ### DILUTION (**canonical for diluted-drug-product indicator**)
 - **Description:** 1 = drug diluted (Soehoel 2022 study D2213C00001), 0 = not diluted.
 - **Units:** (binary)

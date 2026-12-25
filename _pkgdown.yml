@@ -2508,6 +2508,8 @@ navbar:
         href: articles/Damle_2021_dalteparin.html
       - text: "Dalteparin (Schoemaker 1996)"
         href: articles/Schoemaker_1996_low_molecular_weight_heparin_modeling.html
+      - text: "Damoctocog rurioctocog (Solms 2020)"
+        href: articles/Solms_2020_damoctocog_rurioctocog.html
       - text: "Danicopan (Chen 2026)"
         href: articles/Chen_2026_danicopan.html
       - text: "Danirixin (LlanosPaez 2021)"
@@ -14340,6 +14342,7 @@ articles:
   - articles/Soliman_2025_omeprazole
   - articles/Solms_2019_rivaroxaban
   - articles/Solms_2020_BAY94_9027
+  - articles/Solms_2020_damoctocog_rurioctocog
   - articles/Song_2013_olmesartan_amlodipine_hydrochlorothiazide
   - articles/Song_2016_olmesartan_QTc
   - articles/Song_2017_vancomycin

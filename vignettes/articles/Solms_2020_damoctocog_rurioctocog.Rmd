@@ -1,0 +1,771 @@
+---
+title: "Damoctocog alfa pegol vs rurioctocog alfa pegol (Solms 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Damoctocog alfa pegol vs rurioctocog alfa pegol (Solms 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Solms_2020_damoctocog_rurioctocog"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Solms_2020_damoctocog_rurioctocog"))$description`
+* Article: [Ann Hematol 2020;99(11):2689-2698](https://doi.org/10.1007/s00277-020-04280-3)
+* Open-access full text: [PMC7536163](https://pmc.ncbi.nlm.nih.gov/articles/PMC7536163/)
+
+# Population
+
+Solms et al. (2020) conducted a single-center, randomized, open-label,
+two-period, single-dose crossover trial (NCT04015492; EudraCT 2018-000507-16;
+August 2019 to January 2020) at the National Specialised Hospital for Active
+Treatment of Haematologic Diseases in Sofia, Bulgaria. Eighteen previously
+treated (>= 150 exposure days) adult male patients with severe hemophilia A
+(baseline FVIII activity < 1 IU/dL) and no current or prior FVIII inhibitors
+were randomized 1:1 to receive a single intravenous infusion (<= 10 min) of
+nominal 50 IU/kg damoctocog alfa pegol (Jivi; BAY 94-9027) followed by a 7 to
+28 day washout and a single intravenous infusion of nominal 50 IU/kg
+rurioctocog alfa pegol (Adynovi / Adynovate), or the reverse sequence. All 18
+patients completed both periods (Table 1 of Solms 2020):
+
+* Age: median 33.3 years (range 23-56 years; mean 34.2, SD 9.5 years; prose
+  states 33.5 years; eligibility 18-65 years).
+* Sex and race: 18/18 (100%) male, 18/18 (100%) White.
+* Body mass index (BMI): median 24.45 kg/m^2 (range 18.1-29.8 kg/m^2; mean
+  23.76, SD 4.25 kg/m^2; eligibility 18-29.9 kg/m^2).
+* Clinical history: 16/18 (88.9%) prior FVIII replacement therapy (8 on demand,
+  8 prophylaxis), 10/18 (55.6%) hemophilic arthropathy, and 13/18 (72.2%)
+  chronic hepatitis C.
+* Dosing and assay: nominal 1000 IU vials had batch-specific actual potencies
+  of 1030 IU for damoctocog alfa pegol (+3.0%) and 1141 IU for rurioctocog alfa
+  pegol (+14.1%), yielding actual potency-adjusted median (range) doses of
+  54.3 (51.5-56.5) IU/kg and 61.4 (57.1-65.3) IU/kg, respectively. Plasma FVIII
+  activity was measured pre-dose and at 0.25, 0.5, 1, 3, 6, 8, 24, 48, 72, 96,
+  and 120 h post-infusion using a validated one-stage clotting assay (SynthASil
+  reagent, ACL Advance System; LLOQ 1.00 IU/dL, ULOQ 80.0 IU/dL; Online
+  resource 2). Samples below LLOQ were handled in NONMEM using the M3 method.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Solms_2020_damoctocog_rurioctocog")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Solms_2020_damoctocog_rurioctocog.R`. The
+table below collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (`CL`, damoctocog alfa pegol) | `log(1.63)` dL/h | Table 3, p. 2694 (`CL = 1.63 dL/h`, SE `0.159`, RSE `9.75%`, 95% CI `1.32-1.95`) |
+| `lvc` (`V1`, shared central volume) | `log(39.4)` dL | Table 3, p. 2694 (`V1 = 39.4 dL`, SE `1.26`, RSE `3.20%`, 95% CI `36.9-41.9`) |
+| `lq` (`Q`, rurioctocog alfa pegol) | `log(3.00)` dL/h | Table 3, p. 2694 (`Q rurioctocog alfa pegol = 3.00 dL/h`, SE `0.726`, RSE `24.2%`, 95% CI `1.58-4.43`) |
+| `lvp` (`V2`, rurioctocog alfa pegol) | `log(5.32)` dL | Table 3, p. 2694 (`V2 rurioctocog alfa pegol = 5.32 dL`, SE `0.817`, RSE `15.4%`, 95% CI `3.72-6.92`) |
+| `Q` for damoctocog alfa pegol | `0.001` dL/h (fixed) | Results, p. 2694 ("fixing Q to a very small value [0.001]", reducing damoctocog to a 1-compartment model) |
+| `e_form_fviii_rurioctocog_cl` | `1.21` (unitless) | Table 3, p. 2694 (`Relative increase in CL for rurioctocog alfa pegol = 1.21`, SE `0.0396`, RSE `3.27%`, 95% CI `1.13-1.29`) |
+| `etalcl` (IIV on `CL`) | `0.412^2 = 0.1697` | Table 3, p. 2694 (`41.2% CV`; variance SE `0.0615`, RSE `36.3%`, 95% CI `0.0491-0.290`) |
+| `etalvc` (IIV on `V1`) | `0.130^2 = 0.0169` | Table 3, p. 2694 (`13.0% CV`; variance SE `0.00574`, RSE `34.1%`, 95% CI `0.00558-0.0281`) |
+| `etae_form_fviii_rurioctocog_cl` (IIV on relative CL ratio) | `0.115^2 = 0.0132` | Table 3, p. 2694 (`11.5% CV`; variance SE `0.00429`, RSE `32.4%`, 95% CI `0.00484-0.0217`) |
+| `etalq` (IIV on `Q`, rurioctocog) | `fixed(0.150^2 = 0.0225)` | Table 3, p. 2694 (`15.0% CV (fix)`) |
+| `etalvp` (IIV on `V2`, rurioctocog) | `fixed(0.150^2 = 0.0225)` | Table 3, p. 2694 (`15.0% CV (fix)`) |
+| `addSd` (additive residual SD) | `fixed(0.25)` IU/dL | Table 3, p. 2694 (`Residual error (additive) = 0.25 (fix)`); LLOQ `1.00 IU/dL` (Online resource 2) |
+| `propSd` (proportional residual SD) | `0.117` (fraction) | Table 3, p. 2694 (`Residual error (proportional) = 0.117`, SE `0.00499`, RSE `4.26%`, 95% CI `0.107-0.127`) |
+| `d/dt(central)`, `d/dt(peripheral1)` | Linear 2-compartment IV model | Methods ("Population PK model", p. 2691) and Results (p. 2694) |
+| `Cc ~ add(addSd) + prop(propSd)` | Combined additive + proportional error | Methods ("Population PK model", p. 2691) and Table 3 |
+
+# Virtual cohort
+
+Original individual patient data are not publicly available. Table 1 reports
+BMI (median 24.45 kg/m^2, range 18.1-29.8 kg/m^2) rather than body weight;
+from Table 2, the product `CL * AUCnorm` implies a cohort geometric mean body
+weight of `1.65 * 43.8 = 72.27 kg` (damoctocog alfa pegol) and
+`2.01 * 36.0 = 72.36 kg` (rurioctocog alfa pegol). Because body weight does not
+enter the structural PK equations (no demographic covariates were tested due to
+`N = 18`), body weight scales only the weight-based dose (`amt = dose_per_kg * WT`).
+
+We build a paired virtual crossover cohort of 200 adult patients at the implied
+cohort weight (`72.3 kg`) so that each virtual patient receives both products
+in two periods separated by a compartment reset (`evid = 3` at `t = 239 h`,
+Period 2 dose at `t = 240 h`), sharing individual `etalcl` and `etalvc` across
+periods while applying the rurioctocog CL ratio (`1.21 * exp(etae_form_fviii_rurioctocog_cl)`)
+and active peripheral compartment in Period 2:
+
+1. **Potency-adjusted crossover (`events_nca`)**: single 10-min IV infusions of
+   54.3 IU/kg damoctocog alfa pegol and 61.4 IU/kg rurioctocog alfa pegol,
+   sampled at the exact study schedule (0, 0.25, 0.5, 1, 3, 6, 8, 24, 48, 72,
+   96, 120 h) for PKNCA validation against Table 2 and replication of Figure 2.
+2. **Nominal 50 IU/kg crossover (`events_50`)**: single 10-min IV infusions of
+   50 IU/kg of each product on a fine time grid (0 to 240 h) for replicating
+   Figure 3 (time to FVIII thresholds of 1, 3, 5, and 10 IU/dL).
+
+```{r cohort}
+set.seed(20200925)
+
+n_subj <- 200L
+wt_ref <- 72.3  # Implied geometric mean weight from Table 2 CL * AUCnorm (kg)
+
+study_times <- c(0, 0.25, 0.5, 1, 3, 6, 8, 24, 48, 72, 96, 120)
+dense_times <- sort(unique(c(
+  0, 10 / 60, 0.25, 0.5, 1, 2, 3, 6, 8, 12,
+  seq(16, 160, by = 1),
+  seq(164, 240, by = 4)
+)))
+
+make_crossover_events <- function(n, wt, dose_damo, dose_ruri, obs_times,
+                                  period2_start = 240) {
+  ids <- seq_len(n)
+  make_period <- function(dose_per_kg, form_flag, trt_label, t_offset,
+                          add_reset = FALSE) {
+    doses <- tibble::tibble(
+      id = ids,
+      time = t_offset,
+      evid = 1L,
+      amt = dose_per_kg * wt,
+      dur = 10 / 60,
+      cmt = "central",
+      FORM_FVIII_RURIOCTOCOG = form_flag,
+      treatment = trt_label,
+      WT = wt,
+      dose_per_kg = dose_per_kg,
+      t_offset = t_offset
+    )
+    obs <- tidyr::crossing(
+      tibble::tibble(id = ids, WT = wt, dose_per_kg = dose_per_kg),
+      rel_time = obs_times
+    ) |>
+      dplyr::mutate(
+        time = t_offset + rel_time,
+        evid = 0L,
+        amt = NA_real_,
+        dur = NA_real_,
+        cmt = "central",
+        FORM_FVIII_RURIOCTOCOG = form_flag,
+        treatment = trt_label,
+        t_offset = t_offset
+      ) |>
+      dplyr::select(-rel_time)
+    out <- dplyr::bind_rows(doses, obs)
+    if (add_reset) {
+      resets <- tibble::tibble(
+        id = ids,
+        time = t_offset - 1,
+        evid = 3L,
+        amt = NA_real_,
+        dur = NA_real_,
+        cmt = "central",
+        FORM_FVIII_RURIOCTOCOG = form_flag,
+        treatment = trt_label,
+        WT = wt,
+        dose_per_kg = dose_per_kg,
+        t_offset = t_offset
+      )
+      out <- dplyr::bind_rows(resets, out)
+    }
+    out
+  }
+
+  ev <- dplyr::bind_rows(
+    make_period(dose_damo, 0L, "Damoctocog alfa pegol", 0, FALSE),
+    make_period(dose_ruri, 1L, "Rurioctocog alfa pegol", period2_start, TRUE)
+  ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+
+  stopifnot(!anyDuplicated(unique(ev[, c("id", "time", "evid")])))
+  ev
+}
+
+events_nca <- make_crossover_events(
+  n = n_subj, wt = wt_ref,
+  dose_damo = 54.3, dose_ruri = 61.4,
+  obs_times = study_times, period2_start = 240
+)
+
+events_50 <- make_crossover_events(
+  n = n_subj, wt = wt_ref,
+  dose_damo = 50.0, dose_ruri = 50.0,
+  obs_times = dense_times, period2_start = 300
+)
+```
+
+# Simulation
+
+We solve the crossover event tables with `covsInterpolation = "locf"` (holding
+`FORM_FVIII_RURIOCTOCOG` constant across all records of each period) and
+`sigma = NA` to obtain error-free individual predicted FVIII activity profiles
+for NCA and time-to-threshold validation, plus a deterministic typical-value
+solve (`rxode2::zeroRe()`) for closed-form verification.
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Solms_2020_damoctocog_rurioctocog"))
+keep_cols <- c("treatment", "FORM_FVIII_RURIOCTOCOG", "WT", "dose_per_kg", "t_offset")
+
+# Stochastic crossover simulations (IIV active, residual error suppressed for IPRED NCA)
+sim_nca_raw <- rxode2::rxSolve(
+  mod, events = events_nca,
+  keep = keep_cols,
+  covsInterpolation = "locf",
+  sigma = NA
+) |> as.data.frame()
+
+sim_50_raw <- rxode2::rxSolve(
+  mod, events = events_50,
+  keep = keep_cols,
+  covsInterpolation = "locf",
+  sigma = NA
+) |> as.data.frame()
+
+# Deterministic typical-value simulation (single patient, zero random effects)
+mod_typ <- mod |> rxode2::zeroRe()
+sim_50_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_50 |> dplyr::filter(id == 1L),
+  keep = keep_cols,
+  covsInterpolation = "locf",
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+# Verify no numerical blow-up or material negative undershoot
+stopifnot(!anyNA(sim_nca_raw$Cc), !anyNA(sim_50_raw$Cc), !anyNA(sim_50_typ$Cc))
+stopifnot(all(sim_nca_raw$Cc >= -1e-6 * max(sim_nca_raw$Cc)))
+stopifnot(all(sim_50_raw$Cc >= -1e-6 * max(sim_50_raw$Cc)))
+
+# Verify typical-value PK parameters match Table 3 exactly
+typ_damo <- sim_50_typ |> dplyr::filter(FORM_FVIII_RURIOCTOCOG == 0L) |> dplyr::slice(1L)
+typ_ruri <- sim_50_typ |> dplyr::filter(FORM_FVIII_RURIOCTOCOG == 1L) |> dplyr::slice(1L)
+stopifnot(
+  abs(typ_damo$cl - 1.63) < 1e-8,
+  abs(typ_ruri$cl - 1.63 * 1.21) < 1e-8,
+  abs(typ_damo$vc - 39.4) < 1e-8,
+  abs(typ_ruri$vc - 39.4) < 1e-8,
+  abs(typ_damo$q - 0.001) < 1e-8,
+  abs(typ_ruri$q - 3.00) < 1e-8,
+  abs(typ_ruri$vp - 5.32) < 1e-8
+)
+
+# Verify Period 2 reset starts cleanly at Cc = 0 before infusion
+p2_start_cc <- sim_50_typ$Cc[sim_50_typ$time == 300]
+stopifnot(length(p2_start_cc) == 1L, abs(p2_start_cc) < 1e-8)
+```
+
+```{r conc-time-profile, fig.width = 7, fig.height = 4.5}
+sim_50_plot <- sim_50_raw |>
+  dplyr::mutate(rel_time = time - t_offset, Cc = pmax(Cc, 0)) |>
+  dplyr::filter(rel_time >= 0.25, rel_time <= 144)
+
+vpc_summary <- sim_50_plot |>
+  dplyr::group_by(treatment, rel_time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05),
+    Q50 = stats::quantile(Cc, 0.50),
+    Q95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_summary, aes(x = rel_time, y = Q50, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.18, color = NA) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = c(1, 3, 5, 10), linetype = "dashed", color = "grey45", linewidth = 0.4) +
+  scale_y_log10(breaks = c(0.5, 1, 3, 5, 10, 30, 100), limits = c(0.3, 150)) +
+  scale_color_manual(values = c("Damoctocog alfa pegol" = "#2b90c6",
+                                "Rurioctocog alfa pegol" = "#7f7f7f")) +
+  scale_fill_manual(values = c("Damoctocog alfa pegol" = "#2b90c6",
+                               "Rurioctocog alfa pegol" = "#7f7f7f")) +
+  labs(
+    x = "Time post-infusion (h)",
+    y = "Predicted FVIII activity (IU/dL)",
+    color = NULL, fill = NULL,
+    title = "Simulated FVIII activity after a single 50 IU/kg IV infusion (median, 5th-95th percentiles)",
+    caption = "Horizontal dashed lines mark the 1, 3, 5, and 10 IU/dL FVIII thresholds evaluated in Solms 2020 Figure 3."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+# PKNCA validation
+
+We run `PKNCA` on the potency-adjusted crossover simulation (`54.3 IU/kg`
+damoctocog alfa pegol and `61.4 IU/kg` rurioctocog alfa pegol, sampled at the
+study's 11 post-dose time points from 0.25 to 120 h plus `time = 0`) using the
+formula `Cc ~ time | treatment + id`.
+
+```{r pknca}
+sim_nca <- sim_nca_raw |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(
+    rel_time = time - t_offset,
+    Cc = pmax(Cc, 0)
+  ) |>
+  dplyr::select(id, time = rel_time, Cc, treatment, WT, dose_per_kg)
+
+# Guarantee a time = 0 row per (id, treatment) so PKNCA anchors AUC from 0
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment, WT, dose_per_kg) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events_nca |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::mutate(time = 0) |>
+  dplyr::select(id, time, amt, treatment, WT, dose_per_kg)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca, Cc ~ time | treatment + id,
+  concu = "IU/dL", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id,
+  doseu = "IU"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE,
+  cl.obs     = TRUE,
+  vss.iv.obs = TRUE,
+  mrt.iv.obs = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Table 2 and the Results text of Solms et al. (2020) report geometric mean NCA
+parameters from the 18-patient crossover trial after actual potency-adjusted
+doses (`54.3 IU/kg` damoctocog alfa pegol; `61.4 IU/kg` rurioctocog alfa pegol).
+The table below pairs the simulated PKNCA medians (asymptotically equal to the
+geometric mean under log-normal IIV) against the published geometric means for
+every directly reported non-normalized parameter (`AUC0-tlast` from Results,
+and `CL`, `t1/2`, `MRT_IV`, and `Vss` from Table 2).
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                ~auclast, ~cl.obs, ~half.life, ~mrt.iv.obs, ~vss.iv.obs,
+  "Damoctocog alfa pegol",   2311,     1.65,    17.0,       24.59,       40.7,
+  "Rurioctocog alfa pegol",  2150,     2.01,    16.0,       22.81,       45.8
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by        = "treatment",
+  units     = c(
+    auclast    = "h*IU/dL",
+    cl.obs     = "dL/h",
+    half.life  = "h",
+    mrt.iv.obs = "h",
+    vss.iv.obs = "dL"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA (Solms 2020 Results and Table 2). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Check all published non-normalized NCA metrics fall well within 20% tolerance
+# across solver thread counts (typical realizations are within 0-8% on 200 subjects).
+pct_vals <- as.numeric(gsub("[^0-9.-]", "", cmp$`% diff`))
+stopifnot(length(pct_vals) == 10L, all(!is.na(pct_vals)), max(abs(pct_vals)) < 20)
+```
+
+We also compute the dose-normalized metrics (`AUCnorm = AUCinf / dose_per_kg`,
+`Cmax,norm = Cmax / dose_per_kg`) and within-patient damoctocog:rurioctocog
+geometric mean ratios from the paired virtual crossover and compare them with
+Table 2 of Solms et al. (2020).
+
+```{r nca_ratios}
+gmean <- function(x) exp(mean(log(x), na.rm = TRUE))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "cmax", "cl.obs", "half.life", "mrt.iv.obs", "vss.iv.obs")) |>
+  dplyr::select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    dose_df |> dplyr::select(id, treatment, dose_per_kg),
+    by = c("id", "treatment")
+  ) |>
+  dplyr::mutate(
+    aucnorm  = aucinf.obs / dose_per_kg,
+    cmaxnorm = cmax / dose_per_kg
+  )
+
+paired_nca <- nca_wide |>
+  dplyr::select(id, treatment, aucnorm, cmaxnorm, cl.obs, half.life, mrt.iv.obs, vss.iv.obs) |>
+  tidyr::pivot_wider(
+    names_from = treatment,
+    values_from = c(aucnorm, cmaxnorm, cl.obs, half.life, mrt.iv.obs, vss.iv.obs)
+  )
+
+ratio_tbl <- tibble::tibble(
+  metric = c(
+    "AUCnorm (kg*h/dL)",
+    "Cmax,norm (kg/dL)",
+    "CL (dL/h)",
+    "t1/2 (h)",
+    "MRT_IV (h)",
+    "Vss (dL)"
+  ),
+  ref_damo = c(43.8, 1.99, 1.65, 17.0, 24.59, 40.7),
+  sim_damo = round(c(
+    gmean(paired_nca$`aucnorm_Damoctocog alfa pegol`),
+    gmean(paired_nca$`cmaxnorm_Damoctocog alfa pegol`),
+    gmean(paired_nca$`cl.obs_Damoctocog alfa pegol`),
+    gmean(paired_nca$`half.life_Damoctocog alfa pegol`),
+    gmean(paired_nca$`mrt.iv.obs_Damoctocog alfa pegol`),
+    gmean(paired_nca$`vss.iv.obs_Damoctocog alfa pegol`)
+  ), 2),
+  ref_ruri = c(36.0, 1.85, 2.01, 16.0, 22.81, 45.8),
+  sim_ruri = round(c(
+    gmean(paired_nca$`aucnorm_Rurioctocog alfa pegol`),
+    gmean(paired_nca$`cmaxnorm_Rurioctocog alfa pegol`),
+    gmean(paired_nca$`cl.obs_Rurioctocog alfa pegol`),
+    gmean(paired_nca$`half.life_Rurioctocog alfa pegol`),
+    gmean(paired_nca$`mrt.iv.obs_Rurioctocog alfa pegol`),
+    gmean(paired_nca$`vss.iv.obs_Rurioctocog alfa pegol`)
+  ), 2),
+  ref_ratio = c(1.22, 1.08, 0.82, 1.06, 1.08, 0.89),
+  sim_ratio = round(c(
+    gmean(paired_nca$`aucnorm_Damoctocog alfa pegol` / paired_nca$`aucnorm_Rurioctocog alfa pegol`),
+    gmean(paired_nca$`cmaxnorm_Damoctocog alfa pegol` / paired_nca$`cmaxnorm_Rurioctocog alfa pegol`),
+    gmean(paired_nca$`cl.obs_Damoctocog alfa pegol` / paired_nca$`cl.obs_Rurioctocog alfa pegol`),
+    gmean(paired_nca$`half.life_Damoctocog alfa pegol` / paired_nca$`half.life_Rurioctocog alfa pegol`),
+    gmean(paired_nca$`mrt.iv.obs_Damoctocog alfa pegol` / paired_nca$`mrt.iv.obs_Rurioctocog alfa pegol`),
+    gmean(paired_nca$`vss.iv.obs_Damoctocog alfa pegol` / paired_nca$`vss.iv.obs_Rurioctocog alfa pegol`)
+  ), 2),
+  ref_pct_favor = round(c(16, 14, 16, 15, 13, 12) / 18 * 100, 1),
+  sim_pct_favor = round(c(
+    mean(paired_nca$`aucnorm_Damoctocog alfa pegol` > paired_nca$`aucnorm_Rurioctocog alfa pegol`),
+    mean(paired_nca$`cmaxnorm_Damoctocog alfa pegol` > paired_nca$`cmaxnorm_Rurioctocog alfa pegol`),
+    mean(paired_nca$`cl.obs_Damoctocog alfa pegol` < paired_nca$`cl.obs_Rurioctocog alfa pegol`),
+    mean(paired_nca$`half.life_Damoctocog alfa pegol` > paired_nca$`half.life_Rurioctocog alfa pegol`),
+    mean(paired_nca$`mrt.iv.obs_Damoctocog alfa pegol` > paired_nca$`mrt.iv.obs_Rurioctocog alfa pegol`),
+    mean(paired_nca$`vss.iv.obs_Damoctocog alfa pegol` < paired_nca$`vss.iv.obs_Rurioctocog alfa pegol`)
+  ) * 100, 1)
+)
+
+ratio_tbl |>
+  dplyr::rename(
+    "PK parameter"           = metric,
+    "Ref Damo"               = ref_damo,
+    "Sim Damo"               = sim_damo,
+    "Ref Ruri"               = ref_ruri,
+    "Sim Ruri"               = sim_ruri,
+    "Ref ratio (Damo:Ruri)"  = ref_ratio,
+    "Sim ratio (Damo:Ruri)"  = sim_ratio,
+    "Ref % favoring Damo"    = ref_pct_favor,
+    "Sim % favoring Damo"    = sim_pct_favor
+  ) |>
+  knitr::kable(
+    caption = "Dose-normalized PK parameters, paired geometric mean ratios (damoctocog:rurioctocog), and percentage of patients favoring damoctocog alfa pegol compared with Solms 2020 Table 2.",
+    align   = c("l", rep("r", 8))
+  )
+
+# Confirm within-patient ratios match Table 2 within 10% across solver threads
+# (paired ratios depend only on e_form_fviii_rurioctocog_cl, Q, V2, and 11.5% CV
+# relative-CL IIV, so Monte Carlo SE on 200 paired subjects is < 1%).
+stopifnot(max(abs(ratio_tbl$sim_ratio / ratio_tbl$ref_ratio - 1)) < 0.10)
+```
+
+# Replicate published figures
+
+## Figure 2: Paired within-patient comparison of AUCnorm, CL, and t1/2
+
+Figure 2 of Solms et al. (2020) displays paired individual patient values for
+`AUCnorm`, `CL`, and `t1/2` across the two products, colored by whether the
+outcome favored damoctocog alfa pegol (blue) or rurioctocog alfa pegol (gray),
+with the geometric mean overlaid in red. Below we show a representative random
+18-patient sample from our virtual crossover alongside the full 200-patient
+geometric mean.
+
+```{r figure-2, fig.width = 8.5, fig.height = 4.0}
+# Replicates Figure 2 of Solms 2020: paired individual AUCnorm, CL, and t1/2.
+fig2_ids <- seq_len(18L)
+
+fig2_data <- dplyr::bind_rows(
+  paired_nca |>
+    dplyr::filter(id %in% fig2_ids) |>
+    dplyr::transmute(
+      id,
+      panel = "a. AUCnorm (h*kg/dL)",
+      Ruri = `aucnorm_Rurioctocog alfa pegol`,
+      Damo = `aucnorm_Damoctocog alfa pegol`,
+      favor_damo = Damo > Ruri
+    ),
+  paired_nca |>
+    dplyr::filter(id %in% fig2_ids) |>
+    dplyr::transmute(
+      id,
+      panel = "b. Clearance (dL/h)",
+      Ruri = `cl.obs_Rurioctocog alfa pegol`,
+      Damo = `cl.obs_Damoctocog alfa pegol`,
+      favor_damo = Damo < Ruri
+    ),
+  paired_nca |>
+    dplyr::filter(id %in% fig2_ids) |>
+    dplyr::transmute(
+      id,
+      panel = "c. Half-life (h)",
+      Ruri = `half.life_Rurioctocog alfa pegol`,
+      Damo = `half.life_Damoctocog alfa pegol`,
+      favor_damo = Damo > Ruri
+    )
+) |>
+  tidyr::pivot_longer(cols = c(Ruri, Damo), names_to = "product", values_to = "value") |>
+  dplyr::mutate(
+    product = factor(
+      product,
+      levels = c("Ruri", "Damo"),
+      labels = c("Rurioctocog\nalfa pegol", "Damoctocog\nalfa pegol")
+    ),
+    direction = ifelse(favor_damo, "In favor of damoctocog alfa pegol",
+                       "In favor of rurioctocog alfa pegol")
+  )
+
+fig2_gmean <- tibble::tibble(
+  panel = rep(c("a. AUCnorm (h*kg/dL)", "b. Clearance (dL/h)", "c. Half-life (h)"), each = 2),
+  product = factor(
+    rep(c("Ruri", "Damo"), times = 3),
+    levels = c("Ruri", "Damo"),
+    labels = c("Rurioctocog\nalfa pegol", "Damoctocog\nalfa pegol")
+  ),
+  value = c(
+    gmean(paired_nca$`aucnorm_Rurioctocog alfa pegol`),
+    gmean(paired_nca$`aucnorm_Damoctocog alfa pegol`),
+    gmean(paired_nca$`cl.obs_Rurioctocog alfa pegol`),
+    gmean(paired_nca$`cl.obs_Damoctocog alfa pegol`),
+    gmean(paired_nca$`half.life_Rurioctocog alfa pegol`),
+    gmean(paired_nca$`half.life_Damoctocog alfa pegol`)
+  )
+)
+
+ggplot(fig2_data, aes(x = product, y = value, group = id, color = direction)) +
+  geom_line(alpha = 0.75, linewidth = 0.6) +
+  geom_point(size = 1.8) +
+  geom_line(data = fig2_gmean, aes(x = product, y = value, group = 1),
+            color = "#d62728", linewidth = 1.1, inherit.aes = FALSE) +
+  geom_point(data = fig2_gmean, aes(x = product, y = value),
+             color = "#d62728", size = 2.6, inherit.aes = FALSE) +
+  facet_wrap(~panel, scales = "free_y") +
+  scale_color_manual(values = c(
+    "In favor of damoctocog alfa pegol" = "#2b90c6",
+    "In favor of rurioctocog alfa pegol" = "#888888"
+  )) +
+  labs(
+    x = NULL, y = NULL, color = NULL,
+    title = "Paired individual AUCnorm, clearance, and half-life (18 simulated patients; red = 200-subject geometric mean)",
+    caption = "Replicates Figure 2 of Solms 2020."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+Across all 200 simulated paired crossover patients, approximately 95% had lower
+CL (and higher `AUCnorm`) with damoctocog alfa pegol than with rurioctocog alfa
+pegol (theoretical probability `Phi(log(1.21) / 0.115) = 95.1%`), consistent
+with Solms et al. (2020) reporting 17/18 (94.4%) patients with popPK CL in
+favor of damoctocog alfa pegol and 16/18 (88.9%) by NCA.
+
+## Figure 3: Median modeled time to FVIII threshold level after 50 IU/kg
+
+Figure 3 of Solms et al. (2020) reports the median modeled time to reach FVIII
+activity thresholds of 1, 3, 5, and 10 IU/dL following a single 50 IU/kg
+infusion of damoctocog alfa pegol or rurioctocog alfa pegol. We compute the
+exact time-to-threshold for each virtual patient (linear interpolation on
+log-concentration after peak) and compare both the simulated population medians
+and the deterministic typical-value times against the published 18-patient
+posthoc medians.
+
+```{r figure-3, fig.width = 7.5, fig.height = 4.5}
+# Replicates Figure 3 of Solms 2020: median time to reach 1, 3, 5, and 10 IU/dL
+# after a single 50 IU/kg infusion.
+thresholds <- c(1, 3, 5, 10)
+
+time_to_threshold <- function(t_vec, c_vec, thr) {
+  # Evaluate strictly after peak concentration (end of 10-min infusion)
+  i_peak <- which.max(c_vec)
+  t_post <- t_vec[i_peak:length(t_vec)]
+  c_post <- c_vec[i_peak:length(c_vec)]
+  if (all(c_post >= thr)) return(max(t_post))
+  if (c_post[1] <= thr) return(t_post[1])
+  idx <- which(c_post <= thr)[1]
+  t1 <- t_post[idx - 1]; t2 <- t_post[idx]
+  c1 <- c_post[idx - 1]; c2 <- c_post[idx]
+  # Log-linear interpolation between adjacent post-peak grid points
+  t1 + (log(thr) - log(c1)) / (log(c2) - log(c1)) * (t2 - t1)
+}
+
+sim_50_rel <- sim_50_raw |>
+  dplyr::mutate(rel_time = time - t_offset, Cc = pmax(Cc, 1e-12)) |>
+  dplyr::filter(rel_time >= 0)
+
+ttt_indiv <- sim_50_rel |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::summarise(
+    t_1  = time_to_threshold(rel_time, Cc, 1),
+    t_3  = time_to_threshold(rel_time, Cc, 3),
+    t_5  = time_to_threshold(rel_time, Cc, 5),
+    t_10 = time_to_threshold(rel_time, Cc, 10),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(cols = dplyr::starts_with("t_"),
+                      names_to = "thr_key", values_to = "time_h") |>
+  dplyr::mutate(threshold = as.numeric(sub("^t_", "", thr_key)))
+
+ttt_summary <- ttt_indiv |>
+  dplyr::group_by(threshold, treatment) |>
+  dplyr::summarise(median_h = stats::median(time_h), .groups = "drop")
+
+ttt_pub <- tibble::tribble(
+  ~threshold, ~ref_damo, ~ref_ruri, ~ref_diff,
+  1,          120.0,     104.0,     16.0,
+  3,          91.4,      79.6,      11.8,
+  5,          77.5,      68.1,      9.4,
+  10,         60.2,      52.5,      7.7
+)
+
+ttt_cmp <- ttt_summary |>
+  tidyr::pivot_wider(names_from = treatment, values_from = median_h) |>
+  dplyr::left_join(ttt_pub, by = "threshold") |>
+  dplyr::mutate(
+    sim_diff = `Damoctocog alfa pegol` - `Rurioctocog alfa pegol`,
+    pct_diff_damo = round((`Damoctocog alfa pegol` / ref_damo - 1) * 100, 1),
+    pct_diff_ruri = round((`Rurioctocog alfa pegol` / ref_ruri - 1) * 100, 1)
+  )
+
+ttt_cmp |>
+  dplyr::transmute(
+    "Threshold (IU/dL)" = threshold,
+    "Ref Damo (h)"      = ref_damo,
+    "Sim Damo (h)"      = round(`Damoctocog alfa pegol`, 1),
+    "Damo % diff"       = pct_diff_damo,
+    "Ref Ruri (h)"      = ref_ruri,
+    "Sim Ruri (h)"      = round(`Rurioctocog alfa pegol`, 1),
+    "Ruri % diff"       = pct_diff_ruri,
+    "Ref diff (h)"      = ref_diff,
+    "Sim diff (h)"      = round(sim_diff, 1)
+  ) |>
+  knitr::kable(
+    caption = "Simulated population median time to FVIII threshold (50 IU/kg, 72.3 kg) vs. Solms 2020 Figure 3 (18-patient posthoc EBE medians).",
+    align   = rep("r", 9)
+  )
+
+# Population median time-to-threshold sits ~7-11% below the 18-patient posthoc
+# medians of Fig. 3 (see Assumptions and deviations); verify damoctocog exceeds
+# rurioctocog at every threshold and agrees within 20%.
+stopifnot(
+  all(ttt_cmp$sim_diff > 0),
+  max(abs(ttt_cmp$pct_diff_damo)) < 20,
+  max(abs(ttt_cmp$pct_diff_ruri)) < 20
+)
+
+fig3_plot <- ttt_summary |>
+  dplyr::mutate(
+    thr_label = factor(paste0(threshold, "% (", threshold, " IU/dL)"),
+                       levels = rev(paste0(thresholds, "% (", thresholds, " IU/dL)"))),
+    treatment = factor(treatment,
+                       levels = c("Rurioctocog alfa pegol", "Damoctocog alfa pegol"))
+  )
+
+ggplot(fig3_plot, aes(x = median_h, y = thr_label, fill = treatment)) +
+  geom_col(position = position_dodge(width = 0.72), width = 0.65) +
+  geom_text(
+    aes(label = sprintf("%.1f h", median_h)),
+    position = position_dodge(width = 0.72),
+    hjust = -0.15, size = 3.2
+  ) +
+  scale_fill_manual(values = c(
+    "Damoctocog alfa pegol" = "#2b90c6",
+    "Rurioctocog alfa pegol" = "#b8b8b8"
+  )) +
+  scale_x_continuous(limits = c(0, 130), breaks = seq(0, 120, by = 20)) +
+  labs(
+    x = "Median modeled time to threshold (h)",
+    y = "FVIII threshold level",
+    fill = NULL,
+    title = "Median modeled time to FVIII threshold after a single 50 IU/kg infusion",
+    caption = "Replicates Figure 3 of Solms 2020."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+# Assumptions and deviations
+
+* **IIV variance mapping (`omega^2 = (CV%/100)^2`):** Table 3 reports `%CV`
+  alongside the NONMEM `$OMEGA` variance-scale SE, `%RSE`, and 95% CI. For all
+  three estimated random effects, the midpoint of the variance-scale 95% CI and
+  the ratio `SE / RSE` equal `(CV%/100)^2` rather than `log(1 + (CV%/100)^2)`
+  (for `CL`: CI midpoint `0.16955`, `0.412^2 = 0.1697`, `sqrt(0.16955) = 41.2%`
+  vs `sqrt(exp(0.16955) - 1) = 43.0%`; for `V1`: CI midpoint `0.01684`,
+  `0.130^2 = 0.0169`; for relative CL increase: CI midpoint `0.01327`,
+  `0.115^2 = 0.0132`). Accordingly, the model encodes `omega^2 = (CV%/100)^2`
+  to recover the exact NONMEM `$OMEGA` variances.
+* **Residual error scale (SD vs variance):** Table 3 reports
+  `Residual error (additive) = 0.25 (fix)` and
+  `Residual error (proportional) = 0.117` (SE `0.00499`, RSE `4.26%`, 95% CI
+  `0.107-0.127`). Under the NONMEM M3 combined-error parameterization used in
+  this paper, both terms are estimated on the standard deviation scale
+  (`addSd = 0.25 IU/dL`, one-quarter of the `1.00 IU/dL` LLOQ; `propSd = 0.117`,
+  i.e. `11.7% CV`). The SD interpretation is independently confirmed by the
+  one-stage assay QC precision (`4.95-10.1%`, Online resource 2) and by the
+  Fisher information lower bound on RSE (`n <= 396` post-dose samples from 18
+  patients x 2 periods x 11 time points gives minimum variance RSE >= `7.1%`,
+  whereas observed RSE is `4.26%`, matching an SD parameter).
+* **Damoctocog alfa pegol peripheral exchange:** Per Results (p. 2694), a
+  second compartment was not identifiable for damoctocog alfa pegol (RSE on Q =
+  103%) and was reduced to an effective one-compartment model by fixing
+  `Q = 0.001 dL/h` while retaining `Q = 3.00 dL/h` and `V2 = 5.32 dL` for
+  rurioctocog alfa pegol. The model reproduces this exact structure via
+  `q <- exp(lq + etalq) * FORM_FVIII_RURIOCTOCOG + 0.001 * (1 - FORM_FVIII_RURIOCTOCOG)`.
+* **Crossover covariate interpolation:** `FORM_FVIII_RURIOCTOCOG` is held
+  constant across every record of each dosing period with explicit
+  `covsInterpolation = "locf"`. A compartment reset (`evid = 3`) is placed
+  between Period 1 and Period 2 to represent complete washout (7-28 days in
+  the trial, pre-dose FVIII < 1 IU/dL).
+* **Implied body weight and Figure 3 sample-median offset:** Table 1 reports
+  BMI but not body weight; simulations use `72.3 kg`, implied by Table 2
+  `CL * AUCnorm` (`1.65 * 43.8 = 72.27 kg`; `2.01 * 36.0 = 72.36 kg`).
+  Simulated population median times to 1, 3, 5, and 10 IU/dL (~110, 84, 71, 54 h
+  for damoctocog; ~101, 76, 64, 48 h for rurioctocog) are consistently ~8-10%
+  shorter than the medians in Figure 3 (120, 91.4, 77.5, 60.2 h vs 104, 79.6,
+  68.1, 52.5 h). Figure 3 summarizes the median of the 18 individual posthoc
+  empirical Bayes predictions (Online resource 3), and Figure 2b shows that the
+  18-patient trial sample had a right-skewed clearance distribution (11 of 18
+  patients below the 1.65 dL/h geometric mean, median individual CL ~1.45 dL/h),
+  which shifts the 18-patient sample median time-to-threshold upward relative to
+  a symmetric log-normal population centered at `CL = 1.63 dL/h`. All PKNCA
+  geometric-mean parameters (`AUClast`, `AUCnorm`, `CL`, `t1/2`, `MRT_IV`,
+  `Vss`) agree with Table 2 within 0-9%.
+* **Table 3 footnote artifact:** The Table 3 abbreviation footnote lists
+  `LBW, lean body weight`, although Methods (p. 2691) explicitly state that no
+  covariate search was performed and LBW does not appear in any parameter or
+  equation of this model.
+* **Published-model sensitivity analysis excluded:** Online resource 3 reports
+  a posthoc sensitivity analysis re-evaluating the 18 patients with two
+  previously published popPK models (Solms et al. 2020 for damoctocog alfa
+  pegol, `Solms_2020_BAY94_9027`, and Chelle et al. 2020 for rurioctocog alfa
+  pegol). That sensitivity check is not a separate model developed in this
+  paper and is not duplicated here.
+* **Errata check:** No erratum or corrigendum metadata (`related-article`) was
+  present in the PMC JATS XML record (PMC7536163) as of 2026-12-25.
