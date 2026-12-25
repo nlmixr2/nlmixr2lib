@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kaveh 2017 nilotinib and low-dose radiation in vitro QSP mutation-proliferation model ([doi:10.1371/journal.pcbi.1005482](https://doi.org/10.1371/journal.pcbi.1005482)) -- murine Arf-/- BCR-ABL+ acute lymphoblastic leukemia cells.
+- Add Kobylinski 2017 ivermectin ([doi:10.1186/s12936-017-1923-8](https://doi.org/10.1186/s12936-017-1923-8)) -- healthy Thai adult volunteers.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
