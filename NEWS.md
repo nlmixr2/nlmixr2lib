@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2015 insulin degludec ([NDA 203314/S-03 / BLA 203314](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/203314-Insulin-degludec-clinpharm-prea.pdf)) -- pediatric and adult patients with type 1 diabetes mellitus.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

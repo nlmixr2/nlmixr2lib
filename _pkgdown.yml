@@ -2686,6 +2686,8 @@ navbar:
         href: articles/Lyauk_2021_degarelix_bph_symptom_scales.html
       - text: "Degarelix qol oc (Lyauk 2021)"
         href: articles/Lyauk_2021_degarelix_bph_symptom_scales.html
+      - text: "Degludec (FDA 2015)"
+        href: articles/FDA_2015_degludec.html
       - text: "Deha rat pbpk (Yang 2026)"
         href: articles/Yang_2026_deha.html
       - text: "Delafloxacin (Lv 2024)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2015_degludec
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
