@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yang 2019 airborne silver nanoparticle (34 nm and 60 nm) physiologically based alveolar deposition (PBAD) and BALF neutrophil Hill dose-response models ([doi:10.2147/IJN.S171510](https://doi.org/10.2147/IJN.S171510)) -- human chronic inhalation lung burden and pulmonary inflammation risk from consumer spray products.
+- Add Shenje 2019 prednisolone plasma and pericardial fluid ([doi:10.1016/j.ijcha.2018.12.008](https://doi.org/10.1016/j.ijcha.2018.12.008)) -- South African adults with tuberculous pericarditis requiring pericardiocentesis (adds `pericardial fluid` to the specimen vocabulary).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
