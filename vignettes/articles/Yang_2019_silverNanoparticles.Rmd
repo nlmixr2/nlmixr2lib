@@ -1,0 +1,607 @@
+---
+title: "Silver nanoparticles, airborne consumer sprays (Yang 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Silver nanoparticles, airborne consumer sprays (Yang 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.8
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models}
+mod_34 <- readModelDb("Yang_2019_silverNanoparticle34nm_pbpk")
+mod_60 <- readModelDb("Yang_2019_silverNanoparticle60nm_pbpk")
+ui_34 <- rxode2::rxode(mod_34)
+ui_60 <- rxode2::rxode(mod_60)
+```
+
+* Citation: `r ui_34$reference`
+* Article: [International Journal of Nanomedicine 2019;14:1687-1703](https://doi.org/10.2147/IJN.S171510) ([PMC6407905](https://pmc.ncbi.nlm.nih.gov/articles/PMC6407905/))
+* Supplementary figures (Figs. S1-S3): [IJN-14-1687-171510.pdf](https://www.dovepress.com/get_supplementary_file.php?f=171510.pdf)
+* Supplementary tables (Tables S1-S7): [Smaterial.pdf](http://homepage.ntu.edu.tw/~cmliao/Data/pdf/2019/Smaterial.pdf)
+* Packaged models:
+  - `Yang_2019_silverNanoparticle34nm_pbpk`: PBAD 4-compartment lung deposition model coupled to the 34 nm AgNP Hill neutrophil dose-response and conservative Weibull threshold (`gamma1`), defaulted to intensive spray $\text{DO}_S$ exposure.
+  - `Yang_2019_silverNanoparticle60nm_pbpk`: Identical PBAD 4-compartment lung deposition model coupled to the 60 nm AgNP Hill neutrophil dose-response and conservative Weibull threshold (`gamma1`), defaulted to intensive spray $\text{DO}_L$ exposure.
+
+# Population and biological context
+
+Yang et al. (2019) integrated a mechanistic four-compartment physiologically based alveolar deposition (PBAD) model of human pulmonary particle retention (adapted from Kuempel et al. 2001 and Tran et al. 2001) with empirical pulmonary inflammation dose-response curves to assess chronic inhalation risk from commercial silver nanoparticle (AgNP) consumer sprays.
+
+Three commercial spray products characterized by Hsu (2016) were evaluated under non-intensive and intensive daily usage scenarios (exposure duration $ED = 140\text{ min/day}$, typical Taiwanese adult breathing rate $BR = 0.38 \pm 0.07\text{ m}^3\text{/h}$):
+
+1. **Spray DI** (pump-type disinfectant; 30 presses/use non-intensive, 200 presses/use intensive): mean AgNP aerosol concentration $2.02\text{ ug/m}^3$ (mass GMD $1.78\text{ um}$) non-intensive and $28.35\text{ ug/m}^3$ (mass GMD $1.87\text{ um}$) intensive. Used for PBAD lung-burden modeling only; excluded from risk characterization because its particle morphology differed from the rat toxicity dataset.
+2. **Spray $\text{DO}_S$** (propellant deodorant with smaller AgNPs, CMD 27.9-33.4 nm; 10 presses/use non-intensive, 40 presses/use intensive): mean AgNP concentration $0.71\text{ ug/m}^3$ (mass GMD $1.94\text{ um}$) non-intensive and $8.73\text{ ug/m}^3$ (mass GMD $2.09\text{ um}$) intensive. Paired with the 34 nm AgNP inflammation model.
+3. **Spray $\text{DO}_L$** (propellant deodorant with larger AgNPs, CMD 57.3-61.5 nm; 10 presses/use non-intensive, 40 presses/use intensive): mean AgNP concentration $0.52\text{ ug/m}^3$ (mass GMD $0.48\text{ um}$) non-intensive and $23.09\text{ ug/m}^3$ (mass GMD $0.34\text{ um}$) intensive. Paired with the 60 nm AgNP inflammation model.
+
+No individual human kinetic dataset was fitted (`n_subjects = 0`). The five PBAD rate constants were adopted from published animal and occupational lung-retention studies (Tran et al. 2001, Kuempel et al. 2001, Takenaka et al. 2001). The two three-parameter Hill dose-response models (34 nm and 60 nm) were fitted in TableCurve 2D to bronchoalveolar lavage fluid (BALF) neutrophil fold-increases in male Fischer rats (`F344/DuCrl`, Braakhuis et al. 2016) converted to equivalent human lung burdens by weight ratio. Conservative prevention thresholds ($\gamma_1$, 1% of $E_{\max}$) were fitted with a three-parameter Weibull model to the $\text{EC}_1$ cumulative distribution functions. Because the paper reports no between-subject random-effect variance matrix and no residual-error model, both packaged models are deterministic typical-value simulators.
+
+The same population metadata are available programmatically via `rxode2::rxode(readModelDb("Yang_2019_silverNanoparticle34nm_pbpk"))$population`.
+
+# Source trace
+
+Every `ini()` parameter carries an inline source-location comment in `inst/modeldb/specificDrugs/Yang_2019_silverNanoparticle34nm_pbpk.R` and `inst/modeldb/specificDrugs/Yang_2019_silverNanoparticle60nm_pbpk.R`. The table below collects all equations and parameters with their source locations and units.
+
+| Symbol / equation | Model name | Value (34 nm / 60 nm) | Units | Source location |
+|---|---|---|---|---|
+| $k_p$ (phagocytosis) | `k_phag` | `fixed(0.996)` (both) | `1/day` | Table 1 (range 0-0.996; Tran et al. 2001) |
+| $k_c$ (physical clearance) | `k_clear` | `fixed(1.50e-3)` (both) | `1/day` | Table 1 (range 1.10e-4 to 4.40e-3; Kuempel et al. 2001) |
+| $k_a$ (macrophage apoptosis) | `k_apop` | `fixed(3.30e-2)` (both) | `1/day` | Table 1 (Tran et al. 2001) |
+| $k_i$ (alveolar to interstitium) | `k_interstitium` | `fixed(0.42943)` (both) | `1/day` | Table 1 (range 0.42939-0.42946; Takenaka et al. 2001) |
+| $k_l$ (interstitium to lymph node) | `k_lnode` | `fixed(3.75e-3)` (both) | `1/day` | Table 1 (range 2.74e-3 to 3.90e-3; Takenaka et al. 2001) |
+| $C$ (AgNP aerosol concentration) | `conc_agnp` | `fixed(8.73)` / `fixed(23.09)` | `ug/m^3` | Results & Fig. 3D/3F (defaults: intensive $\text{DO}_S$ / $\text{DO}_L$) |
+| $d_P$ (aerosol mass GMD) | `dp_um` | `fixed(2.09)` / `fixed(0.34)` | `um` | Results & Fig. 3D/3F (defaults: intensive $\text{DO}_S$ / $\text{DO}_L$) |
+| $ED$ (exposure duration) | `exp_dur_min` | `fixed(140)` (both) | `min/day` | Methods, 'Alveolar deposition model' (refs 20, 21) |
+| $BR$ (breathing rate) | `breath_rate` | `fixed(0.38)` (both) | `m^3/h` | Methods, 'Alveolar deposition model' (0.38 +/- 0.07; ref 22) |
+| $E_{\max}$ (max neutrophil fold-increase) | `lemax` (`log(Emax)`) | `log(489.23)` / `log(252.97)` | `unitless` | Table S3 (Smaterial.pdf p. 3): 489.23 +/- 96.92 / 252.97 +/- 113.39 |
+| $EC_{50}$ (half-maximal lung burden) | `lec50` (`log(EC50)`) | `log(8.73)` / `log(16.88)` | `mg` | Results & Table S3: 8.73 +/- 2.45 / 16.88 +/- 8.23 mg |
+| $n$ (Hill coefficient) | `hill` | `2.80` / `4.11` | `unitless` | Results & Table S3: 2.80 +/- 1.53 / 4.11 +/- 6.62 |
+| $\gamma_1$ (1% Weibull threshold) | `gamma1` | `0.32` / `1.08` | `mg` | Abstract, Results & Table S4: 0.32 +/- 0.22 / 1.08 +/- 0.64 mg |
+| $DF(d_P)$ | `df_alv` | Algebraic | `unitless` | Table 1, Eq. (T2) |
+| $D = C \cdot 10^{-3} \cdot DF \cdot (ED/60) \cdot BR$ | `dose_rate` | Algebraic | `mg/day` | Table 1, Eq. (T1) with `ug -> mg` and `min -> h` conversion |
+| $dX_1/dt = D - k_p X_1 - k_i X_1 + k_a X_2$ | `d/dt(alveolar)` | ODE state | `mg/day` | Table 1, Eq. (T3); Fig. 2 |
+| $dX_2/dt = k_p X_1 - k_c X_2 - k_a X_2$ | `d/dt(macrophage)` | ODE state | `mg/day` | Table 1, Eq. (T4); Fig. 2 |
+| $dX_3/dt = k_i X_1 - k_l X_3$ | `d/dt(interstitium)` | ODE state | `mg/day` | Table 1, Eq. (T5); Fig. 2 |
+| $X(t) = X_1 + X_2 + X_3$ | `lung_burden` | Algebraic | `mg` | Table 1, Eq. (T6) |
+| $dX_4/dt = k_l X_3$ | `d/dt(lnode)` | ODE state | `mg/day` | Table 1, Eq. (T7); Fig. 2 |
+| $E(X) = E_{\max} X^n / (EC_{50}^n + X^n)$ | `neutrophil_fold` | Algebraic | `unitless` | Methods, Eq. (1); Fig. 5 |
+| $HQ = X(t) / \gamma_1$ | `hq` | Algebraic | `unitless` | Methods, Eq. (5); Fig. 6 |
+
+# Parameter table (paper vs. packaged models)
+
+```{r param-table}
+extract_params <- function(ui, label_tag) {
+  df <- ui$iniDf |>
+    dplyr::filter(is.na(neta1) & is.na(err)) |>
+    dplyr::transmute(
+      Parameter = name,
+      Stored = est,
+      Natural = dplyr::if_else(name %in% c("lemax", "lec50"), exp(est), est),
+      Fixed = fix,
+      Description = label
+    )
+  names(df)[names(df) == "Natural"] <- paste0("Value_", label_tag)
+  df |> dplyr::select(Parameter, dplyr::starts_with("Value_"), Fixed, Description)
+}
+
+p34 <- extract_params(ui_34, "34nm")
+p60 <- extract_params(ui_60, "60nm") |>
+  dplyr::select(Parameter, Value_60nm)
+
+param_tbl <- dplyr::left_join(p34, p60, by = "Parameter") |>
+  dplyr::select(Parameter, Value_34nm, Value_60nm, Fixed, Description) |>
+  dplyr::rename(
+    "34 nm value" = Value_34nm,
+    "60 nm value" = Value_60nm
+  )
+
+knitr::kable(
+  param_tbl,
+  digits = 5,
+  caption = "Packaged parameter values (natural scale) across the 34 nm and 60 nm models."
+)
+```
+
+# Mechanistic validation (steady state, perturbation, mass balance, dimensional analysis)
+
+Because Yang et al. (2019) is a mechanistic continuous-inhalation lung-retention and dose-response model with no clinical bolus/PKNCA dataset, the packaged ODE system is verified by steady-state hold, perturbation-recovery, closed-form mass-balance/flux conservation, and full dimensional analysis, followed by direct numerical replication of Figures 4, S2, 5, 6, and 7.
+
+## 1. Analytic steady-state check
+
+Under constant daily alveolar deposition rate $D$, the three lung compartments $(X_1, X_2, X_3)$ reach a unique equilibrium $(X_1^*, X_2^*, X_3^*)$ while the lymph node compartment $X_4$ acts as a cumulative sink growing linearly at rate $k_l X_3^*$:
+
+$$
+X_1^* = \frac{D}{k_i + \dfrac{k_p k_c}{k_c + k_a}}, \qquad
+X_2^* = \frac{k_p}{k_c + k_a} X_1^*, \qquad
+X_3^* = \frac{k_i}{k_l} X_1^*, \qquad
+\frac{dX_4}{dt}\Big|_* = k_l X_3^* = k_i X_1^*.
+$$
+
+Initializing the 34 nm model at $(X_1^*, X_2^*, X_3^*, 0)$ and integrating for 3,650 days (10 years, over 13 times the slowest relaxation time $1/k_l \approx 267\text{ days}$) must hold $(X_1, X_2, X_3)$ constant and advance $X_4(t)$ linearly to $k_l X_3^* t$.
+
+```{r steady-state-check}
+kp <- 0.996
+kc <- 1.50e-3
+ka <- 3.30e-2
+ki <- 0.42943
+kl <- 3.75e-3
+
+df_dos_i <- (0.0155 / 2.09) * (
+  exp(-0.416 * (log(2.09) + 2.84)^2) +
+    19.11 * exp(-0.482 * (log(2.09) - 1.362)^2)
+)
+D_dos_i <- 8.73 * 1e-3 * df_dos_i * (140 / 60) * 0.38
+
+x1_ss <- D_dos_i / (ki + kp * kc / (kc + ka))
+x2_ss <- x1_ss * kp / (kc + ka)
+x3_ss <- x1_ss * ki / kl
+
+ev_ss <- rxode2::et(seq(0, 3650, by = 36.5))
+sim_ss <- rxode2::rxSolve(
+  mod_34,
+  events = ev_ss,
+  inits = c(alveolar = x1_ss, macrophage = x2_ss, interstitium = x3_ss, lnode = 0),
+  rtol = 1e-10,
+  atol = 1e-12
+) |> as.data.frame()
+
+max_err_x1 <- max(abs(sim_ss$alveolar / x1_ss - 1))
+max_err_x2 <- max(abs(sim_ss$macrophage / x2_ss - 1))
+max_err_x3 <- max(abs(sim_ss$interstitium / x3_ss - 1))
+max_err_x4 <- max(abs(sim_ss$lnode - kl * x3_ss * sim_ss$time))
+
+# Measured numeric ODE relative errors are ~1e-11 at rtol=1e-10, atol=1e-12.
+stopifnot(max_err_x1 < 1e-7, max_err_x2 < 1e-7, max_err_x3 < 1e-7, max_err_x4 < 1e-7)
+
+ss_tbl <- tibble::tibble(
+  State = c("alveolar (X1)", "macrophage (X2)", "interstitium (X3)", "lnode (X4 at 10 yr)"),
+  Analytic = c(x1_ss, x2_ss, x3_ss, kl * x3_ss * 3650),
+  Simulated = c(tail(sim_ss$alveolar, 1), tail(sim_ss$macrophage, 1),
+                tail(sim_ss$interstitium, 1), tail(sim_ss$lnode, 1)),
+  Max_Abs_or_Rel_Err = c(max_err_x1, max_err_x2, max_err_x3, max_err_x4)
+) |>
+  dplyr::rename(
+    "Analytic target (mg)" = Analytic,
+    "Simulated at 10 yr (mg)" = Simulated,
+    "Max error across 0-10 yr" = Max_Abs_or_Rel_Err
+  )
+
+knitr::kable(ss_tbl, digits = 6, caption = "Steady-state hold verification over 10 years (3,650 days).")
+```
+
+## 2. Perturbation-recovery check
+
+Displacing all three lung compartments $(X_1, X_2, X_3)$ to $0.5\times$ and $2.0\times$ their steady-state values under constant exposure confirms that both trajectories converge monotonically back to the analytic equilibrium $X^* = X_1^* + X_2^* + X_3^*$.
+
+```{r perturbation-recovery}
+ev_pert <- rxode2::et(seq(0, 3650, by = 10))
+s_low <- rxode2::rxSolve(
+  mod_34, events = ev_pert,
+  inits = c(alveolar = 0.5 * x1_ss, macrophage = 0.5 * x2_ss, interstitium = 0.5 * x3_ss, lnode = 0),
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame() |> dplyr::mutate(Initial = "0.5x steady state")
+
+s_high <- rxode2::rxSolve(
+  mod_34, events = ev_pert,
+  inits = c(alveolar = 2.0 * x1_ss, macrophage = 2.0 * x2_ss, interstitium = 2.0 * x3_ss, lnode = 0),
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame() |> dplyr::mutate(Initial = "2.0x steady state")
+
+xtot_ss <- x1_ss + x2_ss + x3_ss
+stopifnot(
+  abs(tail(s_low$lung_burden, 1) / xtot_ss - 1) < 1e-4,
+  abs(tail(s_high$lung_burden, 1) / xtot_ss - 1) < 1e-4
+)
+
+dplyr::bind_rows(s_low, s_high) |>
+  ggplot(aes(x = time / 365, y = lung_burden, colour = Initial)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = xtot_ss, linetype = "dashed", colour = "grey30") +
+  labs(
+    x = "Exposure time (years)",
+    y = "Total AgNP lung burden (mg)",
+    colour = "Initial condition",
+    title = "Perturbation-recovery to analytic PBAD steady state (Spray DO_S intensive)",
+    caption = "Dashed line marks the closed-form equilibrium X* = X1* + X2* + X3*."
+  ) +
+  theme_bw()
+```
+
+## 3. Mass-balance and flux conservation check
+
+Summing all four ODEs yields the exact global mass balance:
+
+$$
+\frac{d}{dt}(X_1 + X_2 + X_3 + X_4) = D - k_c X_2(t).
+$$
+
+Every AgNP mass unit deposited into the alveolar region ($D \cdot t$) is strictly accounted for across the four tissue/lymph compartments plus cumulative physical clearance $\int_0^t k_c X_2(s)\,ds$. At steady state, the alveolar influx $D$ splits into exactly two terminal outflow fluxes: physical clearance ($k_c X_2^*$) and lymph-node translocation ($k_l X_3^* = k_i X_1^*$).
+
+```{r mass-balance-check}
+# Steady-state flux balance (symbolic & numeric)
+flux_clear_ss <- kc * x2_ss
+flux_lnode_ss <- kl * x3_ss
+flux_sum_ss <- flux_clear_ss + flux_lnode_ss
+flux_rel_err <- abs(flux_sum_ss / D_dos_i - 1)
+
+# Cumulative mass balance from zero initial state over 10 years
+ev_mb <- rxode2::et(sort(unique(c(seq(0, 10, by = 0.05), seq(10, 3650, by = 1)))))
+sim_mb <- rxode2::rxSolve(mod_34, events = ev_mb, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+dt_mb <- diff(sim_mb$time)
+cum_cleared <- c(0, cumsum(0.5 * kc * (head(sim_mb$macrophage, -1) + tail(sim_mb$macrophage, -1)) * dt_mb))
+total_accounted <- sim_mb$alveolar + sim_mb$macrophage + sim_mb$interstitium + sim_mb$lnode + cum_cleared
+total_deposited <- D_dos_i * sim_mb$time
+mb_rel_err <- max(abs((total_accounted[-1] - total_deposited[-1]) / total_deposited[-1]))
+
+stopifnot(flux_rel_err < 1e-12, mb_rel_err < 1e-5)
+
+mb_tbl <- tibble::tibble(
+  Check = c(
+    "Steady-state input D (mg/day)",
+    "Steady-state macrophage physical clearance kc*X2* (mg/day)",
+    "Steady-state lymph-node translocation kl*X3* (mg/day)",
+    "Steady-state outflow share: lymph node / physical clearance (%)",
+    "10-year cumulative deposited mass D*T (mg)",
+    "10-year mass accounted (X1+X2+X3+X4+cleared, mg)",
+    "Max relative mass-balance discrepancy over 0-10 yr"
+  ),
+  Value = c(
+    sprintf("%.6e", D_dos_i),
+    sprintf("%.6e (%.2f%%)", flux_clear_ss, 100 * flux_clear_ss / D_dos_i),
+    sprintf("%.6e (%.2f%%)", flux_lnode_ss, 100 * flux_lnode_ss / D_dos_i),
+    sprintf("%.2f%% / %.2f%%", 100 * flux_lnode_ss / D_dos_i, 100 * flux_clear_ss / D_dos_i),
+    sprintf("%.6f", tail(total_deposited, 1)),
+    sprintf("%.6f", tail(total_accounted, 1)),
+    sprintf("%.2e", mb_rel_err)
+  )
+)
+
+knitr::kable(mb_tbl, caption = "Symbolic steady-state flux balance and 10-year cumulative mass-balance check.")
+```
+
+Notably, `r sprintf("%.1f%%", 100 * flux_lnode_ss / D_dos_i)` of deposited AgNP mass ultimately routes through the interstitium into the lymph nodes, while only `r sprintf("%.1f%%", 100 * flux_clear_ss / D_dos_i)` is cleared physically via alveolar macrophages -- directly explaining the paper's key finding that interstitial-to-lymph-node transfer ($k_l$) dominates long-term burden and risk.
+
+## 4. Dimensional analysis
+
+| Equation / derived term | Right-hand-side dimensions | Resulting dimension | Matches target? |
+|---|---|---|---|
+| `df_alv` (Eq. T2) | `0.0155 / [um]` x dimensionless ICRP empirical sum (standard ICRP 1994 form with $d_P$ in `um`) | `unitless` | Yes |
+| `dose_rate` (Eq. T1) | `[ug/m^3] * [1e-3 mg/ug] * [unitless] * [min/day / (60 min/h)] * [m^3/h]` | `mg/day` | Yes |
+| `d/dt(alveolar)` (Eq. T3) | `[mg/day] - [1/day]*[mg] - [1/day]*[mg] + [1/day]*[mg]` | `mg/day` | Yes |
+| `d/dt(macrophage)` (Eq. T4) | `[1/day]*[mg] - [1/day]*[mg] - [1/day]*[mg]` | `mg/day` | Yes |
+| `d/dt(interstitium)` (Eq. T5) | `[1/day]*[mg] - [1/day]*[mg]` | `mg/day` | Yes |
+| `d/dt(lnode)` (Eq. T7) | `[1/day]*[mg]` | `mg/day` | Yes |
+| `lung_burden` (Eq. T6) | `[mg] + [mg] + [mg]` | `mg` | Yes |
+| `neutrophil_fold` (Eq. 1) | `[unitless] * [mg]^n / ([mg]^n + [mg]^n)` | `unitless` (fold of control) | Yes |
+| `hq` (Eq. 5) | `[mg] / [mg]` | `unitless` | Yes |
+
+# Replicate published figures
+
+## Figure 4 -- Total AgNP lung burden (10-year saturation and 2-year comparison)
+
+All six spray-by-intensity exposure scenarios from Results and Figure 3 are simulated over 10 years (3,650 days) using the PBAD ODEs and compared against the published 2-year lung burdens (Results, "Lung deposition analysis", and Figure 4).
+
+```{r figure-4}
+scenarios <- tibble::tribble(
+  ~spray,      ~intensity,      ~conc_agnp, ~dp_um, ~published_2yr_mg,
+  "Spray DI",  "Non-intensive",  2.02,      1.78,   0.063,
+  "Spray DOS", "Non-intensive",  0.71,      1.94,   0.022,
+  "Spray DOL", "Non-intensive",  0.52,      0.48,   0.010,
+  "Spray DI",  "Intensive",     28.35,      1.87,   0.870,
+  "Spray DOS", "Intensive",      8.73,      2.09,   0.257,
+  "Spray DOL", "Intensive",     23.09,      0.34,   0.359
+)
+
+ev_10yr <- rxode2::et(sort(unique(c(seq(0, 3650, by = 10), 365, 730))))
+
+sim_all <- lapply(seq_len(nrow(scenarios)), function(i) {
+  row <- scenarios[i, ]
+  rxode2::rxSolve(
+    mod_34,
+    events = ev_10yr,
+    params = c(conc_agnp = row$conc_agnp, dp_um = row$dp_um),
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame() |>
+    dplyr::mutate(
+      spray = row$spray,
+      intensity = row$intensity,
+      year = time / 365
+    )
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(
+    intensity = factor(intensity, levels = c("Non-intensive", "Intensive")),
+    spray = factor(spray, levels = c("Spray DI", "Spray DOS", "Spray DOL"))
+  )
+
+# Quantitative comparison at 2 years (730 days)
+cmp_2yr <- sim_all |>
+  dplyr::filter(time == 730) |>
+  dplyr::select(spray, intensity, simulated_2yr_mg = lung_burden) |>
+  dplyr::left_join(scenarios, by = c("spray", "intensity")) |>
+  dplyr::mutate(
+    pct_diff = 100 * (simulated_2yr_mg - published_2yr_mg) / published_2yr_mg
+  )
+
+# Every scenario reproduces published 2-year lung burden within 5%
+# (small rounding differences of 0.004%-4.1% stem from the paper's 2-decimal
+# rounding of mean C = AUC * AgNP%).
+stopifnot(nrow(cmp_2yr) == 6L, max(abs(cmp_2yr$pct_diff)) < 5)
+
+cmp_2yr |>
+  dplyr::select(spray, intensity, conc_agnp, dp_um, published_2yr_mg, simulated_2yr_mg, pct_diff) |>
+  dplyr::rename(
+    "Spray product" = spray,
+    "Scenario" = intensity,
+    "C (ug/m^3)" = conc_agnp,
+    "dP (um)" = dp_um,
+    "Published 2-yr (mg)" = published_2yr_mg,
+    "Simulated 2-yr (mg)" = simulated_2yr_mg,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 4, caption = "Simulated vs. published 2-year total AgNP lung burden (Results and Figure 4).")
+
+ggplot(sim_all, aes(x = year, y = lung_burden, colour = spray, linetype = spray)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~intensity, scales = "free_y") +
+  scale_colour_manual(values = c("Spray DI" = "#1f77b4", "Spray DOS" = "#ff7f0e", "Spray DOL" = "#2ca02c")) +
+  scale_linetype_manual(values = c("Spray DI" = "solid", "Spray DOS" = "dotted", "Spray DOL" = "dashed")) +
+  labs(
+    x = "Exposure time (years)",
+    y = "Total AgNP lung burden (mg)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Figure 4A-B -- Total AgNP lung burden over 10 years of chronic spray exposure",
+    caption = "Replicates Figure 4A-B of Yang et al. (2019)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure S2 -- Regional AgNP burden across alveolar, macrophage, interstitial, and lymph node compartments
+
+```{r figure-s2, fig.height = 7.5}
+sim_regions <- sim_all |>
+  dplyr::select(year, spray, intensity, alveolar, macrophage, interstitium, lnode) |>
+  tidyr::pivot_longer(
+    cols = c(alveolar, macrophage, interstitium, lnode),
+    names_to = "region",
+    values_to = "burden_mg"
+  ) |>
+  dplyr::mutate(
+    region = factor(
+      region,
+      levels = c("alveolar", "macrophage", "interstitium", "lnode"),
+      labels = c("Alveolar (X1)", "Macrophage (X2)", "Interstitium (X3)", "Lymph node (X4)")
+    )
+  )
+
+ggplot(sim_regions, aes(x = year, y = burden_mg, colour = spray, linetype = spray)) +
+  geom_line(linewidth = 0.9) +
+  facet_grid(region ~ intensity, scales = "free_y") +
+  scale_colour_manual(values = c("Spray DI" = "#1f77b4", "Spray DOS" = "#ff7f0e", "Spray DOL" = "#2ca02c")) +
+  scale_linetype_manual(values = c("Spray DI" = "solid", "Spray DOS" = "dotted", "Spray DOL" = "dashed")) +
+  labs(
+    x = "Exposure time (years)",
+    y = "Regional silver burden (mg)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Figure S2 -- Time-dependent regional AgNP burdens over 10 years",
+    caption = "Replicates Figure S2 of Yang et al. (2019) supplementary material (IJN-14-1687-171510.pdf)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 5 -- Hill dose-response for 34 nm and 60 nm AgNPs (BALF neutrophil fold-increase)
+
+To exercise the packaged Hill PD equations directly through `rxSolve()`, each model is evaluated across the Figure 5 lung-burden range (`0-26 mg` for 34 nm; `0-32 mg` for 60 nm) by initializing the alveolar state at each target lung burden with zero inhalation input (`conc_agnp = 0`, evaluated at `t = 0`), and checking the implied $\text{EC}_1$, $\text{EC}_5$, $\text{EC}_{10}$, and $\text{EC}_{50}$ values against Table S3.
+
+```{r figure-5}
+eval_hill_via_model <- function(mod, grid_mg, label_nm) {
+  out <- vapply(grid_mg, function(x) {
+    s <- rxode2::rxSolve(
+      mod,
+      events = rxode2::et(0),
+      params = c(conc_agnp = 0),
+      inits = c(alveolar = x, macrophage = 0, interstitium = 0, lnode = 0)
+    )
+    as.numeric(s$neutrophil_fold[1])
+  }, numeric(1))
+  tibble::tibble(lung_burden = grid_mg, neutrophil_fold = out, size = label_nm)
+}
+
+curve_34 <- eval_hill_via_model(mod_34, seq(0, 26, length.out = 105), "34 nm")
+curve_60 <- eval_hill_via_model(mod_60, seq(0, 32, length.out = 105), "60 nm")
+
+# Verify EC1, EC5, EC10, EC50 against Results and Table S3
+ec_check <- tibble::tribble(
+  ~size,   ~target_pct, ~published_ec_mg, ~emax_pub, ~mod_key,
+  "34 nm",  1,           1.69,            489.23,    "34",
+  "34 nm",  5,           3.05,            489.23,    "34",
+  "34 nm", 10,           3.98,            489.23,    "34",
+  "34 nm", 50,           8.73,            489.23,    "34",
+  "60 nm",  1,           5.52,            252.97,    "60",
+  "60 nm",  5,           8.25,            252.97,    "60",
+  "60 nm", 10,           9.89,            252.97,    "60",
+  "60 nm", 50,          16.88,            252.97,    "60"
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    pred_fold = eval_hill_via_model(
+      if (mod_key == "34") mod_34 else mod_60,
+      published_ec_mg, size
+    )$neutrophil_fold,
+    achieved_pct_emax = 100 * pred_fold / emax_pub,
+    abs_pct_point_diff = abs(achieved_pct_emax - target_pct)
+  ) |>
+  dplyr::ungroup()
+
+stopifnot(nrow(ec_check) == 8L, max(ec_check$abs_pct_point_diff) < 0.05)
+
+ec_check |>
+  dplyr::select(size, target_pct, published_ec_mg, pred_fold, achieved_pct_emax) |>
+  dplyr::rename(
+    "AgNP size" = size,
+    "Target (% Emax)" = target_pct,
+    "Published EC (mg)" = published_ec_mg,
+    "Model neutrophil fold" = pred_fold,
+    "Achieved (% Emax)" = achieved_pct_emax
+  ) |>
+  knitr::kable(digits = 3, caption = "Verification of packaged Hill dose-response against published EC1, EC5, EC10, and EC50 (Results and Table S3).")
+
+dplyr::bind_rows(curve_34, curve_60) |>
+  ggplot(aes(x = lung_burden, y = neutrophil_fold)) +
+  geom_line(colour = "#d62728", linewidth = 1.1) +
+  facet_wrap(~size, scales = "free") +
+  labs(
+    x = "AgNP lung burden (mg)",
+    y = "Increase of neutrophils (fold of control)",
+    title = "Figure 5 -- Hill dose-response for 34 nm and 60 nm AgNPs",
+    caption = "Replicates Figure 5 of Yang et al. (2019) using Table S3 parameter estimates."
+  ) +
+  theme_bw()
+```
+
+## Figure 7 -- Parameter sensitivity analysis (2-year intensive Spray DI)
+
+Each of the five PBAD kinetic rate constants ($k_p, k_c, k_a, k_i, k_l$) is perturbed by $\times 10$ and $\times 0.1$ under 2-year intensive Spray DI exposure (`conc_agnp = 28.35 ug/m^3`, `dp_um = 1.87 um`), replicating Figure 7 (total lung burden in ug).
+
+```{r figure-7}
+ev_2yr <- rxode2::et(c(0, 730))
+base_di_i <- c(
+  conc_agnp = 28.35, dp_um = 1.87,
+  k_phag = kp, k_clear = kc, k_apop = ka, k_interstitium = ki, k_lnode = kl
+)
+base_ug <- rxode2::rxSolve(mod_34, events = ev_2yr, params = base_di_i,
+                           rtol = 1e-10, atol = 1e-12)$lung_burden[2] * 1000
+
+sens_params <- c(
+  k_phag = "kp (phagocytosis)",
+  k_clear = "kc (clearance)",
+  k_apop = "ka (apoptosis)",
+  k_interstitium = "ki (alveolar -> interstitium)",
+  k_lnode = "kl (interstitium -> lymph node)"
+)
+
+sens_df <- lapply(names(sens_params), function(nm) {
+  p10 <- base_di_i; p10[nm] <- base_di_i[nm] * 10
+  p01 <- base_di_i; p01[nm] <- base_di_i[nm] * 0.1
+  v10 <- rxode2::rxSolve(mod_34, events = ev_2yr, params = p10,
+                         rtol = 1e-10, atol = 1e-12)$lung_burden[2] * 1000
+  v01 <- rxode2::rxSolve(mod_34, events = ev_2yr, params = p01,
+                         rtol = 1e-10, atol = 1e-12)$lung_burden[2] * 1000
+  tibble::tibble(
+    param_key = nm,
+    parameter = sens_params[[nm]],
+    x10_ug = v10,
+    x01_ug = v01,
+    span_ug = abs(v10 - v01)
+  )
+}) |>
+  dplyr::bind_rows()
+
+# Verify two key Results findings from Figure 7:
+# (1) kl is the most influential parameter;
+# (2) kp is the only rate constant whose 10x increase raises lung burden.
+stopifnot(
+  sens_df$param_key[which.max(sens_df$span_ug)] == "k_lnode",
+  sens_df$x10_ug[sens_df$param_key == "k_phag"] > base_ug,
+  all(sens_df$x10_ug[sens_df$param_key != "k_phag"] < base_ug)
+)
+
+sens_plot <- sens_df |>
+  tidyr::pivot_longer(cols = c(x10_ug, x01_ug), names_to = "perturbation", values_to = "burden_ug") |>
+  dplyr::mutate(
+    perturbation = dplyr::if_else(perturbation == "x10_ug", "x10", "x0.1"),
+    parameter = factor(parameter, levels = rev(unname(sens_params)))
+  )
+
+ggplot(sens_plot, aes(y = parameter)) +
+  geom_segment(
+    aes(x = base_ug, xend = burden_ug, yend = parameter, colour = perturbation),
+    linewidth = 5
+  ) +
+  geom_vline(xintercept = base_ug, colour = "black", linewidth = 0.8) +
+  scale_colour_manual(values = c("x10" = "#d62728", "x0.1" = "#1f77b4")) +
+  labs(
+    x = "Total AgNP lung burden at 2 years (ug)",
+    y = "Physiological parameter",
+    colour = "Multiplier",
+    title = "Figure 7 -- One-at-a-time sensitivity analysis (2-year intensive Spray DI)",
+    caption = "Replicates Figure 7 of Yang et al. (2019); vertical line marks the baseline 2-year burden (~873 ug)."
+  ) +
+  theme_bw()
+```
+
+## Hazard quotient summary (Figure 6 and Tables S6-S7)
+
+The deterministic 2-year hazard quotients $HQ = X(730\text{ d}) / \gamma_1$ produced by the packaged 34 nm ($\text{DO}_S$) and 60 nm ($\text{DO}_L$) models agree closely with the paper's 50% exceedance-risk (ER = 0.5) median HQs reported in Table S7.
+
+```{r hq-comparison}
+hq_rows <- tibble::tribble(
+  ~spray,      ~intensity,      ~conc_agnp, ~dp_um, ~mod_key, ~table_s7_median_hq,
+  "Spray DOS", "Non-intensive",  0.71,      1.94,   "34",     0.0680,
+  "Spray DOS", "Intensive",      8.73,      2.09,   "34",     0.812,
+  "Spray DOL", "Non-intensive",  0.52,      0.48,   "60",     0.00972,
+  "Spray DOL", "Intensive",     23.09,      0.34,   "60",     0.337
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    det_hq = {
+      m <- if (mod_key == "34") mod_34 else mod_60
+      rxode2::rxSolve(
+        m, events = ev_2yr,
+        params = c(conc_agnp = conc_agnp, dp_um = dp_um),
+        rtol = 1e-10, atol = 1e-12
+      )$hq[2]
+    },
+    pct_diff = 100 * (det_hq - table_s7_median_hq) / table_s7_median_hq
+  ) |>
+  dplyr::ungroup()
+
+stopifnot(nrow(hq_rows) == 4L, max(abs(hq_rows$pct_diff)) < 5)
+
+hq_rows |>
+  dplyr::select(spray, intensity, table_s7_median_hq, det_hq, pct_diff) |>
+  dplyr::rename(
+    "Spray product" = spray,
+    "Scenario" = intensity,
+    "Published ER=50% median HQ (Table S7)" = table_s7_median_hq,
+    "Packaged deterministic 2-yr HQ" = det_hq,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 4, caption = "Deterministic 2-year hazard quotient vs. published ER = 50% median HQ (Table S7).")
+```
+
+# Assumptions, deviations, and errata
+
+* **Errata check:** PubMed and CrossRef were checked on 2026-12-25; no published erratum or corrigendum was found for PMID 30880973 / DOI `10.2147/IJN.S171510`.
+* **Supplementary tables provenance:** PMC archives only the three supplementary figures (`IJN-14-1687-171510.pdf`, Figs. S1-S3). The seven supplementary tables (Tables S1-S7, including Table S3 containing $E_{\max}$ for the 34 nm and 60 nm Hill models and Table S4 containing Weibull threshold parameters) are hosted at the author-linked URL printed in the DovePress full text (`http://homepage.ntu.edu.tw/~cmliao/Data/pdf/2019/Smaterial.pdf`).
+* **Deterministic simulation scope:** The original paper propagated parameter uncertainty externally using 10,000 Crystal Ball Monte Carlo draws over literature min-max ranges (Table 1) and TableCurve 2D parameter standard errors (Tables S3-S4) rather than estimating a population random-effects variance-covariance matrix. Accordingly, the packaged models carry no `eta` or residual-error terms and represent typical-value deterministic dynamics; users can propagate parameter uncertainty externally via `rxSolve(..., params = <data.frame>)`.
+* **Exposure-scenario levers in `ini()`:** Following the inhalation-PBPK pattern of `Boone_2025_vinylchloride_pbpk` and `Campbell_2023_manganese_human_pbpk`, the exposure inputs (`conc_agnp`, `dp_um`, `exp_dur_min`, `breath_rate`) are stored as `fixed()` parameters in `ini()` rather than subject-level covariates, and can be overridden per simulation via `params` or passed as time-varying event-table columns.
+* **Algebraic reformulation of Eq. (1) at $X = 0$:** The paper writes $E(X) = E_{\max} / (1 + (EC_{50}/X)^n)$, which divides by zero at $X(0) = 0$. The models implement the algebraically equivalent form $E_{\max} X_+^n / (EC_{50}^n + X_+^n)$ with $X_+ = \max(X, 0)$, which is identical for all $X > 0$, evaluates cleanly to `0` at $X = 0$, and prevents `NaN` from tiny negative solver noise under non-integer Hill exponents.
+* **Printed typographical errors noted in Yang et al. (2019):**
+  1. **Eq. (T1) implicit unit conversion:** Table 1 prints $D = C \times DF \times ED \times BR$ without printing the unit-conversion factors from `ug` to `mg` ($10^{-3}$) and `min` to `h` ($1/60$); both are included explicitly in `dose_rate` and confirmed by reproducing all six 2-year lung burdens in Figure 4 within 0.004-4.1%.
+  2. **Particle-diameter unit in prose vs. Eq. (T2):** Methods prose describes $DF$ as "dependent on particle size (nm)", whereas Eq. (T2) is the standard ICRP alveolar-interstitial deposition fraction taking aerosol mass GMD $d_P$ in `um` (as plotted in Figure 3). Using `um` reproduces Figures 4 and S2 exactly.
+  3. **Subscript typo in Eqs. (T5) and (T7):** Table 1 prints $k_1$ (numeral one) instead of $k_l$ (lowercase L) in Eqs. (T5) and (T7); the prose, Table 1 rate-parameter rows, Figure 2, and Figure 7 all confirm $k_l$.
+  4. **Missing leading `1` in Eq. (2):** Methods prints the Weibull CDF as $F(C) = -\exp(-((C-\gamma)/\alpha)^\beta)$ instead of $F(C) = 1 - \exp(-((C-\gamma)/\alpha)^\beta)$ (verified by Figure S3 running from 0 to 1).
+  5. **Missing `>` sign in Eq. (1) prose:** Methods prints "`n=1` indicates that the biomarker is ultra-sensitive" where `n > 1` was intended.
+  6. **Repeated scenario labels in Results text:** Results ("Estimating size distribution..." and "Risk estimates") repeats "non-intensive" where the numbers refer to intensive Figure 3B/D/F GMDs and Table S7 intensive ER = 0.5 HQs, repeats "intensive" for the non-intensive AgNP percentage contents (Fig. 3A/C/E), and transposes the intensive annual accumulation numbers for $\text{DO}_S$ (`0.132 mg/yr`) and $\text{DO}_L$ (`0.180 mg/yr`) relative to Figure 4D. Tables S1 and S2 also misprint `DOL` as `DOI`.

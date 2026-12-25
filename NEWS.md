@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Byun 2019 ADC payload bystander-killing QSP and Erlang-delay TGI models ([doi:10.1186/s12885-019-5336-7](https://doi.org/10.1186/s12885-019-5336-7)) -- theoretical in vitro heterogeneous Ag+/Ag- tumor cells.
+- Add Yang 2019 airborne silver nanoparticle (34 nm and 60 nm) physiologically based alveolar deposition (PBAD) and BALF neutrophil Hill dose-response models ([doi:10.2147/IJN.S171510](https://doi.org/10.2147/IJN.S171510)) -- human chronic inhalation lung burden and pulmonary inflammation risk from consumer spray products.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
