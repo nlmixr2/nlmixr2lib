@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yap 2014 Naja sumatrana venom, phospholipase A2, neurotoxin, and cardiotoxin (purified and in-venom) ([doi:10.1371/journal.pntd.0002890](https://doi.org/10.1371/journal.pntd.0002890)) -- New Zealand white rabbits.
+- Add Palmer 2014 anakinra QSP ([doi:10.1038/psp.2014.16](https://doi.org/10.1038/psp.2014.16)) -- adults with type 2 diabetes mellitus (IL-1beta/IL-1Ra beta-cell turnover, insulin secretion, proinsulin/insulin ratio, and 12-transit HbA1c model).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

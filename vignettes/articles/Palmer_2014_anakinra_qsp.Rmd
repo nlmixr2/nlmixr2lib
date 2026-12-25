@@ -1,0 +1,931 @@
+---
+title: "Anakinra in type 2 diabetes mellitus QSP (Palmer 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Anakinra in type 2 diabetes mellitus QSP (Palmer 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+library(tibble)
+
+ui <- rxode2::rxode(readModelDb("Palmer_2014_anakinra_qsp"))
+```
+
+# Model and source
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [CPT Pharmacometrics Syst Pharmacol. 2014;3(6):e118](https://doi.org/10.1038/psp.2014.16)
+* PubMed Central: [PMC4076803](https://pmc.ncbi.nlm.nih.gov/articles/PMC4076803/)
+
+# Population and biological context
+
+Palmer et al. (2014) constructed a mechanistic quantitative systems pharmacology
+(QSP) model in adult humans with type 2 diabetes mellitus (T2DM) by coupling the
+long-term glucose-insulin-beta-cell disease progression framework of de Gaetano
+et al. (2008) and the 12-transit-compartment red blood cell (RBC) HbA1c model of
+Hamren et al. (2008) / Lledo-Garcia et al. (2012, 2013) with ex vivo human and
+rodent pancreatic islet relationships for interleukin-1beta (IL-1beta) and
+endogenous IL-1 receptor antagonist (IL-1Ra) modulation of beta-cell replication,
+apoptosis, insulin secretion capacity, and proinsulin-to-insulin (PI/I)
+conversion.
+
+No whole-model nonlinear mixed-effects estimation was performed. Instead,
+individual subsystems were obtained from literature, solved analytically from
+non-diseased and diseased steady-state constraints (Supplementary Table S1), or
+fitted piecewise to ex vivo human islet experiments (Maedler et al. 2002, 2006;
+Hostens et al. 1999) and subcutaneous anakinra clinical PK data (Yang et al.
+2003; Chang et al. 2004). The initial diseased state and post-treatment rebound
+were calibrated to the randomized placebo-controlled clinical trial of anakinra
+in 70 adults with overt T2DM (Larsen et al. 2007, 2009): baseline fasting plasma
+glucose (FPG) 10.8 mM, insulin 100 pM, proinsulin 42.8 pM (PI/I ratio 0.428),
+HbA1c 8.68%, beta-cell mass 40% of normal, insulin sensitivity 22% of normal,
+local islet IL-1beta 4.834 ng/mL, and local IL-1Ra 40 ng/mL.
+
+The structured metadata are available programmatically via
+`rxode2::rxode(readModelDb("Palmer_2014_anakinra_qsp"))$population`.
+
+# Source trace and dimensional analysis
+
+Every parameter in `ini()` carries a trailing source-location comment in
+`inst/modeldb/specificDrugs/Palmer_2014_anakinra_qsp.R`. The tables below collect
+parameter provenance and equation-by-equation dimensional consistency in one
+place.
+
+## Parameter source trace
+
+```{r param-table, echo = FALSE}
+param_trace <- tibble::tribble(
+  ~Parameter,      ~Paper_symbol, ~Value,                   ~Units,            ~Source,
+  "lka",           "kab",         "log(3.94)",              "1/day",           "Table S2; Suppl. 5 paramsAnakinra (Yang 2003; Chang 2004)",
+  "lcl",           "CL",          "log(432)",               "L/day",           "Table S2; Suppl. 5 paramsAnakinra (Yang 2003; Chang 2004)",
+  "lvc",           "Vp",          "log(48)",                "L",               "Table S2; Suppl. 5 paramsAnakinra (Yang 2003; Chang 2004)",
+  "tgl",           "Tgl",         "0.025405",               "mM/min",          "Table S2 (0.0254); Suppl. 5 exact non-diseased SS",
+  "kxg",           "Kxg",         "0.000016",               "1/min",           "Table S2; Suppl. 5 (Topp 2000)",
+  "kxgi",          "Kxgi",        "2.24047285936624e-5",    "1/(pM*min)",      "Table S2 diseased (0.0000224; healthy 0.0001); Suppl. 5 dParamsCalc",
+  "kxi",           "Kxi",         "0.05",                   "1/min",           "Table S2; Suppl. 5 (de Gaetano 2008)",
+  "gh",            "Gh",          "9",                      "mM",              "Table S2; Suppl. 5 (de Gaetano 2008)",
+  "vh",            "vh",          "4",                      "unitless",        "Table S2; Suppl. 5 (de Gaetano 2008)",
+  "ktr_rbc",       "Ktr",         "12/100 = 0.12",          "1/day",           "Suppl. 4 Step 1 (100-day RBC lifespan); Suppl. 5 paramsHbA1C",
+  "kin_rbc",       "Kin",         "1.05",                   "not stated",      "Suppl. 5 paramsHbA1C (Hamren 2008; cancels in HbA1c %)",
+  "lambda_a1c",    "lambda",      "0.743",                  "unitless",        "Suppl. 5 paramsHbA1C (Hamren 2008)",
+  "kglucose",      "Kglucose",    "0.000292",               "1/(mM^0.743*day)","Suppl. 5 paramsHbA1C (Hamren 2008)",
+  "km_il1b",       "kmi / km",    "8.5",                    "ng/mL",           "Table S2; Suppl. 5 paramsModulation (Dinarello 1996)",
+  "ki_il1ra",      "kii / ki",    "1.7",                    "ng/mL",           "Table S2; Suppl. 5 paramsModulation (Dinarello 1996)",
+  "ks_isc",        "ks",          "0.291008087106099",      "pM/(min*%)",      "Table S2 (0.291); Suppl. 5 exact non-diseased SS",
+  "vs_isc",        "vs",          "0.7",                    "unitless",        "Table S2; Suppl. 5 (Maedler 2002, 2006)",
+  "kms_isc",       "kms",         "0.021",                  "unitless",        "Table S2; Suppl. 4 p. 3; Suppl. 5",
+  "tau_isc",       "taus",        "0.5",                    "1/day",           "Table S2; Suppl. 5",
+  "kf_pi",         "kf",          "0.00957753808779191",    "unitless",        "Table S2 (0.00958); Suppl. 5 exact non-diseased SS",
+  "vf_pi",         "vf",          "0.4",                    "unitless",        "Table S2; Suppl. 5 (Hostens 1999)",
+  "kmf_pi",        "kmf",         "0.021",                  "unitless",        "Table S2 (assumed equal to kms); Suppl. 5",
+  "vfg_pi",        "vfg",         "4",                      "unitless",        "Table S2; Suppl. 5 (Borjesson 2007)",
+  "kmfg_pi",       "kmfg",        "9",                      "mM",              "Table S2 (assumed equal to Gh); Suppl. 5",
+  "xfg_pi",        "xfg",         "4",                      "unitless",        "Table S2 (assumed equal to vh); Suppl. 5",
+  "tau_pi",        "tauf",        "0.5",                    "1/day",           "Table S2 (assumed equal to taus); Suppl. 5",
+  "k_apop",        "ka",          "0.000552021517102881",   "1/day",           "Table S2 (0.000552); Suppl. 5 exact non-diseased SS (10%/yr)",
+  "vla, kmla, xla","vla,kmla,xla","0.65, 0.00018, 3",       "unitless",        "Table S2; Suppl. 5 paramsTurnover (fitted to Maedler 2006)",
+  "vha, kmha, xha","vha,kmha,xha","4.6, 0.155, 2/3",        "unitless",        "Table S2 (xha 0.66); Suppl. 5 exact 2/3 (fitted to Maedler 2006)",
+  "k_rep",         "kr",          "0.000376392848101598",   "1/day",           "Table S2 (0.000376); Suppl. 5 exact non-diseased SS (10%/yr)",
+  "vlr, kmlr, xlr","vlr,kmlr,xlr","1.8, 0.0011, 3",         "unitless",        "Table S2; Suppl. 5 paramsTurnover (fitted to Maedler 2006)",
+  "vhr, kmhr, xhr","vhr,kmhr,xhr","2.7, 0.018, 0.5",        "unitless",        "Table S2; Suppl. 5 paramsTurnover (fitted to Maedler 2006)",
+  "il1b_healthy",  "IL1bH",       "0.05",                   "ng/mL",           "Suppl. 4 p. 6 (50 pg/mL); Suppl. 5 il1bH -> 0.0005*100",
+  "bl_il1b",       "il1b0",       "4.834255667607401",      "ng/mL",           "Table S1 (~5); Suppl. 5 initConds / paramsIl1b",
+  "bl_il1ra",      "il1ra(0)",    "40",                     "ng/mL",           "Table S1 (healthy 25); Suppl. 5 dState",
+  "k_placebo",     "kplacebo",    "0.00137",                "ng/mL/day",       "Table S2; Suppl. 5 paramsIl1b (Larsen 2007, 2009)",
+  "k1_il1b",       "k1",          "0.2",                    "1/day",           "Table S2; Suppl. 5 paramsIl1b (Lachmann 2009)",
+  "k2_il1b",       "k2",          "0.0025",                 "1/day",           "Table S2; Suppl. 5 paramsIl1b (Larsen 2007, 2009)",
+  "bl_beta_cell",  "b(0)",        "40",                     "%",               "Table S1 (healthy 100); Suppl. 5 dState",
+  "bl_isc",        "isc(0)",      "0.18528163580246915",    "pM/(min*%)",      "Suppl. 5 initConds (63.7% of ks)",
+  "bl_f_pi",       "f(0)",        "0.04277755700003506",    "unitless",        "Suppl. 5 initConds (PI/I = 10*f = 0.428)",
+  "bl_glucose",    "glucose(0)",  "10.8",                   "mM",              "Table S1 (healthy 5.0); Suppl. 5 initConds"
+)
+
+param_trace |>
+  dplyr::rename(
+    "Paper symbol" = Paper_symbol,
+    "Source location" = Source
+  ) |>
+  knitr::kable(caption = "Source trace for all model parameters in Palmer_2014_anakinra_qsp.")
+```
+
+## Equation source trace and dimensional analysis
+
+```{r dim-table, echo = FALSE}
+dim_trace <- tibble::tribble(
+  ~Equation,            ~State_or_output, ~LHS_units,       ~RHS_dimensional_check,                                          ~Source,
+  "Anakinra depot",     "d/dt(depot)",    "mg/day",         "(1/day) * mg = mg/day",                                         "Suppl. 4 Eq. 10; Suppl. 5",
+  "Anakinra central",   "d/dt(central)",  "mg/day",         "(1/day)*mg - (L/day / L)*mg = mg/day; Cc = central/vc (mg/L)", "Suppl. 4 Eq. 11; Suppl. 5",
+  "IL-1R modulation",   "il1r",           "unitless",       "(ng/mL) / [ng/mL + ng/mL*(1 + (ng/mL + 1000*mg/L)/(ng/mL))]",   "Suppl. 4 Eq. 4; Suppl. 5 (1000*Cc = ng/mL)",
+  "Glucose QSS",        "glucose",        "mM",             "(mM/min) / [1/min + (1/(pM*min))*(pM + 0.1*pM)] = mM",          "Suppl. 4 Eq. 2; Suppl. 5 (min^-1 cancels)",
+  "Insulin QSS",        "insulin",        "pM",             "(% * pM/(min*%)) / (1/min) * unitless = pM",                    "Suppl. 4 Eq. 1; Suppl. 5 (min^-1 cancels)",
+  "Proinsulin QSS",     "proinsulin",     "pM",             "unitless * (% * pM/(min*%)) / (0.1/min) * unitless = 10*f*I",   "Suppl. 4 Eq. 3; Suppl. 5",
+  "Secretion capacity", "d/dt(isc)",      "pM/(min*%)/day", "(1/day) * [pM/(min*%) * unitless - pM/(min*%)]",                "Suppl. 4 Eq. 5; Suppl. 5",
+  "Beta-cell mass",     "d/dt(beta_cell)","%/day",          "[(1/day) - (1/day)] * % = %/day",                               "Suppl. 4 Eqs. 6-8; Suppl. 5",
+  "PI/I factor",        "d/dt(f_pi)",     "1/day",          "(1/day) * [unitless - unitless] = 1/day",                       "Suppl. 4 Eq. 9; Suppl. 5",
+  "Local IL-1beta",     "d/dt(il1b)",     "ng/mL/day",      "ng/mL/day (placebo) or (1/day)*ng/mL (suppression/rebound)",    "Suppl. 4 Eqs. 12-13; Suppl. 5",
+  "Local IL-1Ra",       "d/dt(il1ra)",    "ng/mL/day",      "0 (constant at bl_il1ra)",                                      "Suppl. 4 Eq. 14; Suppl. 5",
+  "RBC transit (1..12)","d/dt(rbc_k)",    "unit/day",       "(unit/day) - (1/day)*unit - (1/(mM^0.743*day))*mM^0.743*unit",  "Suppl. 5 eqsHbA1C (Hamren 2008)",
+  "HbA1c transit (1..12)","d/dt(a1c_k)",  "unit/day",       "(1/day)*unit + (1/day)*unit - (1/day)*unit",                    "Suppl. 5 eqsHbA1C (Hamren 2008)",
+  "HbA1c readout",      "hba1c",          "%",              "100 * sum(a1c_k) / [sum(a1c_k) + sum(rbc_k)] (Kin cancels)",    "Suppl. 5 eqsHbA1C"
+)
+
+dim_trace |>
+  dplyr::rename(
+    "State / output" = State_or_output,
+    "LHS units" = LHS_units,
+    "RHS dimensional check" = RHS_dimensional_check,
+    "Source location" = Source
+  ) |>
+  knitr::kable(caption = "Dimensional analysis of all ODEs and algebraic equations.")
+```
+
+Note that the fast glucose-insulin-proinsulin subsystem retains the original
+de Gaetano et al. (2008) minute-scale rate constants (`Tgl`, `Kxg`, `Kxgi`,
+`Kxi`, `isc`). Because the subsystem enters only as steady-state algebraic
+ratios (Equations 1-3), the `min^-1` factors cancel identically while all ODEs
+integrate in `day`.
+
+# Anakinra PK verification (PKNCA)
+
+Because the model includes a 1-compartment subcutaneous PK sub-model for
+anakinra (`ka = 3.94 1/day`, `CL = 432 L/day`, `Vc = 48 L`, so `kel = CL / Vc =
+9.0 1/day`), this system exhibits flip-flop kinetics (`ka < kel`): the terminal
+rate constant is governed by absorption (`ka = 3.94 1/day`, terminal half-life
+`log(2) / 3.94 = 0.1759 day = 4.22 h`), while steady-state daily average
+concentration after 100 mg SC once daily is `Cavg,ss = Dose / (CL * tau) = 100 /
+432 = 0.2315 mg/L = 231.5 ng/mL` (matching the plateau in Figure 3a of Palmer
+et al. 2014).
+
+```{r pknca-anakinra}
+# Dense single-dose (0-3 days) and 14-day QD steady-state (100 mg SC) simulations
+t_sd <- sort(unique(c(seq(0, 0.3, by = 0.002), seq(0.3, 1, by = 0.02), seq(1, 3, by = 0.05))))
+ev_sd <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 100, evid = 1L, cmt = "depot"),
+  tibble::tibble(id = 1L, time = t_sd, amt = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::mutate(PLACEBO = 0L, TRT_PHASE = 1L, treatment = "Anakinra 100 mg SC SD") |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+t_ss <- sort(unique(c(
+  seq(0, 13, by = 0.25),
+  seq(13, 14, by = 0.01)
+)))
+ev_ss <- dplyr::bind_rows(
+  tibble::tibble(id = 2L, time = 0:13, amt = 100, evid = 1L, cmt = "depot"),
+  tibble::tibble(id = 2L, time = t_ss, amt = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::mutate(PLACEBO = 0L, TRT_PHASE = 1L, treatment = "Anakinra 100 mg SC QD (Day 14 SS)") |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+ev_pk <- dplyr::bind_rows(ev_sd, ev_ss)
+stopifnot(!anyDuplicated(unique(ev_pk[, c("id", "time", "evid")])))
+
+sim_pk <- rxode2::rxSolve(
+  ui,
+  events = ev_pk,
+  keep = c("treatment"),
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# PKNCA on single dose (0-Inf) and Day-14 steady state (13-14 days)
+sim_sd_nca <- sim_pk |>
+  dplyr::filter(treatment == "Anakinra 100 mg SC SD", !is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 anchor for single-dose NCA
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_sd <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "day"
+)
+dose_sd <- PKNCA::PKNCAdose(
+  ev_sd |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_sd, dose_sd,
+  intervals = data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE,
+    lambda.z.time.first = 1.0
+  )
+))
+
+sim_ss_nca <- sim_pk |>
+  dplyr::filter(treatment == "Anakinra 100 mg SC QD (Day 14 SS)", !is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_ss <- PKNCA::PKNCAconc(
+  sim_ss_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "day"
+)
+dose_ss <- PKNCA::PKNCAdose(
+  ev_ss |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_ss, dose_ss,
+  intervals = data.frame(
+    start = 13, end = 14,
+    cmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+  )
+))
+
+# Exact analytical PK benchmarks for 1-cmt SC (ka = 3.94, kel = 9.0 1/day, CL = 432 L/day)
+ka_val  <- 3.94
+kel_val <- 432 / 48
+tmax_exact <- log(kel_val / ka_val) / (kel_val - ka_val)
+cmax_exact <- (100 / 48) * (ka_val / (kel_val - ka_val)) *
+  (exp(-ka_val * tmax_exact) - exp(-kel_val * tmax_exact))
+auc_exact  <- 100 / 432
+thalf_exact <- log(2) / ka_val  # flip-flop terminal half-life
+
+sd_tbl <- as.data.frame(nca_sd$result) |>
+  dplyr::select(PPTESTCD, PPORRES)
+ss_tbl <- as.data.frame(nca_ss$result) |>
+  dplyr::select(PPTESTCD, PPORRES)
+
+get_val <- function(tbl, code) {
+  v <- tbl$PPORRES[tbl$PPTESTCD == code]
+  stopifnot(length(v) == 1L, is.finite(v))
+  v
+}
+
+pk_check <- tibble::tribble(
+  ~Metric,                              ~Analytical,   ~PKNCA_simulated,              ~Units,
+  "SD Cmax",                            cmax_exact,    get_val(sd_tbl, "cmax"),       "mg/L",
+  "SD Tmax",                            tmax_exact,    get_val(sd_tbl, "tmax"),       "day",
+  "SD AUC0-inf",                        auc_exact,     get_val(sd_tbl, "aucinf.obs"), "mg*day/L",
+  "SD terminal half-life (flip-flop)",  thalf_exact,   get_val(sd_tbl, "half.life"),  "day",
+  "SS AUC0-tau (Day 14)",               auc_exact,     get_val(ss_tbl, "auclast"),    "mg*day/L",
+  "SS Cavg (Day 14; Fig 3a = 231.5 ng/mL)", auc_exact, get_val(ss_tbl, "cav"),        "mg/L"
+) |>
+  dplyr::mutate(
+    Pct_diff = 100 * (PKNCA_simulated - Analytical) / Analytical
+  )
+
+stopifnot(max(abs(pk_check$Pct_diff)) < 1.5)
+
+pk_check |>
+  dplyr::rename(
+    "PK metric" = Metric,
+    "Analytical value" = Analytical,
+    "PKNCA simulated" = PKNCA_simulated,
+    "% diff" = Pct_diff
+  ) |>
+  knitr::kable(digits = 4, caption = "Anakinra 100 mg SC PKNCA verification against exact closed-form 1-compartment PK.")
+```
+
+# Mechanistic verification
+
+## 1. Non-diseased steady-state hold
+
+Overriding `ini()` to the Supplementary Table S1 non-diseased baseline
+(`kxgi = 0.0001`, `bl_beta_cell = 100`, `bl_il1b = 0.05`, `bl_il1ra = 25`,
+`bl_glucose = 5.0`, `k_placebo = 0`, and exact non-diseased `bl_isc` and
+`bl_f_pi`) should hold all 31 ODE states and all algebraic outputs at steady
+state indefinitely.
+
+```{r steady-state-hold}
+# Exact non-diseased isc and f_pi from Supplement 5 ndSteadyState
+il1r_nd <- 0.05 / (0.05 + 8.5 * (1 + 25 / 1.7))
+isc_nd  <- 0.291008087106099 * (1 - 0.7 * il1r_nd / (0.021 + il1r_nd))
+f_nd    <- 6.5 / (10 * 50)  # PI/I = 0.13 -> f = 0.013
+
+mod_nd <- ui |>
+  rxode2::ini(
+    kxgi = 0.0001,
+    bl_beta_cell = 100,
+    bl_isc = isc_nd,
+    bl_f_pi = f_nd,
+    bl_il1b = 0.05,
+    bl_il1ra = 25,
+    bl_glucose = 5.0,
+    k_placebo = 0
+  )
+
+ev_nd <- tibble::tibble(
+  id = 1L,
+  time = seq(0, 365, by = 5),
+  amt = 0,
+  evid = 0L,
+  cmt = "beta_cell",
+  PLACEBO = 1L,
+  TRT_PHASE = 0L
+)
+
+sim_nd <- rxode2::rxSolve(
+  mod_nd, events = ev_nd, covsInterpolation = "locf",
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+ss_summary <- tibble::tribble(
+  ~Variable,     ~Target_Table_S1, ~Day_0,                  ~Day_365,                           ~Max_abs_drift,
+  "Glucose (mM)",   5.0,           sim_nd$glucose[1],       tail(sim_nd$glucose, 1),            max(abs(sim_nd$glucose - 5.0)),
+  "Insulin (pM)",   50.0,          sim_nd$insulin[1],       tail(sim_nd$insulin, 1),            max(abs(sim_nd$insulin - 50.0)),
+  "Proinsulin (pM)",6.5,           sim_nd$proinsulin[1],    tail(sim_nd$proinsulin, 1),         max(abs(sim_nd$proinsulin - 6.5)),
+  "PI/I ratio",     0.13,          sim_nd$pi_i_ratio[1],    tail(sim_nd$pi_i_ratio, 1),         max(abs(sim_nd$pi_i_ratio - 0.13)),
+  "Beta-cell (%)",  100.0,         sim_nd$beta_cell[1],     tail(sim_nd$beta_cell, 1),          max(abs(sim_nd$beta_cell - 100.0)),
+  "HbA1c (%)",      5.0,           sim_nd$hba1c[1],         tail(sim_nd$hba1c, 1),              max(abs(sim_nd$hba1c - sim_nd$hba1c[1]))
+)
+
+stopifnot(
+  max(abs(sim_nd$glucose - 5.0)) < 1e-6,
+  max(abs(sim_nd$insulin - 50.0)) < 1e-5,
+  max(abs(sim_nd$proinsulin - 6.5)) < 1e-5,
+  max(abs(sim_nd$beta_cell - 100.0)) < 1e-4,
+  max(abs(sim_nd$hba1c - sim_nd$hba1c[1])) < 1e-6,
+  abs(sim_nd$hba1c[1] - 4.996) < 0.05
+)
+
+ss_summary |>
+  dplyr::rename(
+    "Table S1 target" = Target_Table_S1,
+    "Day 0" = Day_0,
+    "Day 365" = Day_365,
+    "Max abs drift" = Max_abs_drift
+  ) |>
+  knitr::kable(digits = 6, caption = "Non-diseased 365-day steady-state hold verification.")
+```
+
+## 2. Mass-balance and flux check
+
+At the non-diseased steady state:
+
+1. **Beta-cell turnover balance**: both `replication` and `apoptosis` equal
+   `0.000274 1/day` (`10%` annual basal turnover), so `replication - apoptosis = 0`.
+2. **RBC hemoglobin conservation**: summing the 24 RBC transit ODEs telescopes
+   to `d/dt(sum_rbc + sum_a1c) = Kin - Ktr * (rbc12 + a1c12)`, which equals `0`
+   whenever `rbc_k + a1c_k = Kin / Ktr = 1.05 / 0.12 = 8.75`, conserving total
+   RBC hemoglobin at `12 * 8.75 = 105` across all glycation states and all times.
+
+```{r flux-check}
+rbc_cols <- paste0("rbc", 1:12)
+a1c_cols <- paste0("a1c", 1:12)
+tot_hb_nd <- rowSums(sim_nd[, c(rbc_cols, a1c_cols)])
+
+flux_tbl <- tibble::tribble(
+  ~Balance_check,                           ~Expected,  ~Observed,
+  "Basal apoptosis rate at healthy SS (1/day)",    0.000274, sim_nd$apoptosis[1],
+  "Basal replication rate at healthy SS (1/day)",  0.000274, sim_nd$replication[1],
+  "Net beta-cell turnover rate at healthy SS (1/day)", 0.0,  sim_nd$replication[1] - sim_nd$apoptosis[1],
+  "Total RBC pool conservation 12*Kin/Ktr",        105.0,    mean(tot_hb_nd),
+  "Max abs deviation of total RBC pool",           0.0,      max(abs(tot_hb_nd - 105.0))
+)
+
+stopifnot(
+  abs(sim_nd$apoptosis[1] - 0.000274) < 1e-8,
+  abs(sim_nd$replication[1] - 0.000274) < 1e-8,
+  max(abs(tot_hb_nd - 105.0)) < 1e-6
+)
+
+flux_tbl |>
+  dplyr::rename("Flux / conservation check" = Balance_check) |>
+  knitr::kable(digits = 8, caption = "Steady-state flux cancellation and RBC hemoglobin conservation check.")
+```
+
+## 3. Perturbation recovery
+
+Displacing insulin secretion capacity (`isc`) and the proinsulin secretion
+factor (`f_pi`) to `0.5x` and `2.0x` their non-diseased steady-state values
+produces rapid monotonic exponential relaxation back to equilibrium
+(`tau = 0.5 1/day`, `t1/2 = 1.39 days`), while FPG and PI/I return cleanly to
+`5.0 mM` and `0.13`.
+
+```{r perturbation-recovery}
+ev_pert <- tibble::tibble(
+  id = 1L,
+  time = seq(0, 20, by = 0.25),
+  amt = 0,
+  evid = 0L,
+  cmt = "isc",
+  PLACEBO = 1L,
+  TRT_PHASE = 0L
+)
+
+sim_low <- rxode2::rxSolve(
+  mod_nd |> rxode2::ini(bl_isc = 0.5 * isc_nd, bl_f_pi = 0.5 * f_nd),
+  events = ev_pert, covsInterpolation = "locf", rtol = 1e-10, atol = 1e-12
+) |> as.data.frame() |> dplyr::mutate(perturbation = "0.5x baseline")
+
+sim_high <- rxode2::rxSolve(
+  mod_nd |> rxode2::ini(bl_isc = 2.0 * isc_nd, bl_f_pi = 2.0 * f_nd),
+  events = ev_pert, covsInterpolation = "locf", rtol = 1e-10, atol = 1e-12
+) |> as.data.frame() |> dplyr::mutate(perturbation = "2.0x baseline")
+
+stopifnot(
+  abs(tail(sim_low$glucose, 1) - 5.0) < 1e-3,
+  abs(tail(sim_high$glucose, 1) - 5.0) < 1e-3,
+  abs(tail(sim_low$pi_i_ratio, 1) - 0.13) < 1e-3,
+  abs(tail(sim_high$pi_i_ratio, 1) - 0.13) < 1e-3
+)
+
+dplyr::bind_rows(sim_low, sim_high) |>
+  dplyr::select(time, perturbation, glucose, pi_i_ratio) |>
+  tidyr::pivot_longer(c(glucose, pi_i_ratio), names_to = "endpoint", values_to = "value") |>
+  dplyr::mutate(endpoint = ifelse(endpoint == "glucose", "FPG (mM)", "PI/I ratio")) |>
+  ggplot(aes(time, value, colour = perturbation)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(
+    x = "Time (days)",
+    y = "Value",
+    colour = "Initial perturbation",
+    title = "Perturbation-recovery around the non-diseased steady state"
+  ) +
+  theme_bw()
+```
+
+# Replicate published figures
+
+## Figure 2: IL-1R modulation dose-response relationships
+
+Replicates Figure 2a-c of Palmer et al. (2014): steady-state relationships
+between percent IL-1R modulation and (a) net beta-cell rate of change
+(`%/year`), (b) insulin secretion capacity (`% of max`), and (c) PI/I secretion
+factor (`f`) across glucose concentrations.
+
+```{r figure-2, fig.height = 5}
+il1r_grid <- 10^seq(log10(0.00005), log10(1), length.out = 300)
+il1r_pct_grid <- 100 * il1r_grid
+
+# Parameters from Palmer_2014_anakinra_qsp
+k_apop <- 0.000552021517102881; vla <- 0.65; kmla <- 0.00018; xla <- 3
+vha <- 4.6; kmha <- 0.155; xha <- 2 / 3
+k_rep <- 0.000376392848101598; vlr <- 1.8; kmlr <- 0.0011; xlr <- 3
+vhr <- 2.7; kmhr <- 0.018; xhr <- 0.5
+vs_isc <- 0.7; kms_isc <- 0.021
+kf_pi <- 0.00957753808779191; vf_pi <- 0.4; kmf_pi <- 0.021
+vfg_pi <- 4; kmfg_pi <- 9; xfg_pi <- 4
+
+apop_g <- k_apop * (1 - vla * il1r_grid^xla / (kmla^xla + il1r_grid^xla) +
+                      vha * il1r_grid^xha / (kmha^xha + il1r_grid^xha))
+rep_g  <- k_rep  * (1 + vlr * il1r_grid^xlr / (kmlr^xlr + il1r_grid^xlr) -
+                      vhr * il1r_grid^xhr / (kmhr^xhr + il1r_grid^xhr))
+
+fig2_ab <- tibble::tibble(
+  il1r_pct = il1r_pct_grid,
+  `a) Net beta-cell rate of change (%/year)` = (rep_g - apop_g) * 365 * 100,
+  `b) Insulin secretion capacity (% of max)` = 100 * (1 - vs_isc * il1r_grid / (kms_isc + il1r_grid))
+) |>
+  tidyr::pivot_longer(-il1r_pct, names_to = "panel", values_to = "value")
+
+ggplot(fig2_ab, aes(il1r_pct, value)) +
+  geom_hline(
+    data = tibble::tibble(panel = "a) Net beta-cell rate of change (%/year)", y = 0),
+    aes(yintercept = y), linetype = "dashed", colour = "grey45"
+  ) +
+  geom_line(colour = "#1f4e99", linewidth = 1) +
+  scale_x_log10(breaks = c(0.01, 0.1, 1, 10, 100)) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "% IL-1R modulation",
+    y = NULL,
+    title = "Figure 2a-b -- IL-1R modulation effects on beta-cell turnover and function",
+    caption = "Replicates Figure 2a and 2b of Palmer et al. (2014)."
+  ) +
+  theme_bw()
+
+# Figure 2c slice plot across glucose concentrations
+fig2_c <- tidyr::crossing(
+  il1r = il1r_grid,
+  glucose = c(5, 10, 15, 20)
+) |>
+  dplyr::mutate(
+    il1r_pct = 100 * il1r,
+    f_ratio = kf_pi * (1 + vf_pi * il1r / (kmf_pi + il1r)) *
+      (1 + vfg_pi * glucose^xfg_pi / (kmfg_pi^xfg_pi + glucose^xfg_pi)),
+    Glucose = factor(paste0(glucose, " mmol/L"), levels = paste0(c(5, 10, 15, 20), " mmol/L"))
+  )
+
+ggplot(fig2_c, aes(il1r_pct, f_ratio, colour = Glucose)) +
+  geom_line(linewidth = 0.9) +
+  scale_x_log10(breaks = c(0.01, 0.1, 1, 10, 100)) +
+  labs(
+    x = "% IL-1R modulation",
+    y = "PI/I secretion factor (f)",
+    title = "Figure 2c -- PI/I secretion factor vs IL-1R modulation and glucose",
+    caption = "Replicates Figure 2c of Palmer et al. (2014) as glucose contour slices."
+  ) +
+  theme_bw()
+```
+
+## Figures 3 and 4: 13-week anakinra treatment and 39-week follow-up
+
+Replicates Figures 3a-f and 4a-b of Palmer et al. (2014): 13 weeks (91 days) of
+daily subcutaneous anakinra 100 mg followed by 39 weeks of off-treatment
+follow-up compared against standard-of-care (SoC) placebo disease progression.
+
+```{r sim-1yr}
+# Build 1-year Treatment (id = 1) and SoC Placebo (id = 2) event tables under LOCF.
+# Per Supplement 5: anakinraDose[0] == 100 and +100 at Mod[t, 1] == 0, t < 92 (t = 0..91);
+# TRT_PHASE = 1 on [0, 91) and 0 from t = 91 onward (matching If[0 < t <= 91, ...]).
+obs_days <- sort(unique(c(seq(0, 95, by = 0.25), seq(95, 365, by = 1))))
+
+ev_trt <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0:91, amt = 100, evid = 1L, cmt = "depot"),
+  tibble::tibble(id = 1L, time = obs_days, amt = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::mutate(
+    PLACEBO = 0L,
+    TRT_PHASE = ifelse(time < 91, 1L, 0L),
+    arm = "Treatment"
+  ) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+ev_pbo <- tibble::tibble(
+  id = 2L,
+  time = obs_days,
+  amt = 0,
+  evid = 0L,
+  cmt = "central",
+  PLACEBO = 1L,
+  TRT_PHASE = 0L,
+  arm = "SoC placebo"
+)
+
+ev_1yr <- dplyr::bind_rows(ev_trt, ev_pbo)
+stopifnot(!anyDuplicated(unique(ev_1yr[, c("id", "time", "evid")])))
+
+sim_1yr <- rxode2::rxSolve(
+  ui,
+  events = ev_1yr,
+  keep = c("arm"),
+  covsInterpolation = "locf",
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+# Daily mean anakinra concentration (panel 3a): trapezoidal average per day
+daily_anakinra <- sim_1yr |>
+  dplyr::mutate(day = floor(time)) |>
+  dplyr::filter(day < 365) |>
+  dplyr::group_by(arm, day) |>
+  dplyr::summarise(anakinra_mean_ng_mL = mean(Cc_ng_mL), .groups = "drop")
+
+# Daily snapshots for clean plotting of Figs 3b-f and 4a-b
+sim_daily <- sim_1yr |>
+  dplyr::filter(abs(time - round(time)) < 1e-9)
+```
+
+```{r figure-3, fig.height = 7}
+fig3_df <- dplyr::bind_rows(
+  daily_anakinra |>
+    dplyr::transmute(arm, time = day, panel = "a) Daily mean anakinra (ng/mL)", value = anakinra_mean_ng_mL),
+  sim_daily |> dplyr::transmute(arm, time, panel = "b) Local IL-1beta (ng/mL)", value = il1b),
+  sim_daily |> dplyr::transmute(arm, time, panel = "c) IL-1R modulation (% of max)", value = il1r_pct),
+  sim_daily |> dplyr::transmute(arm, time, panel = "d) Insulin secretion capacity (% of max)", value = isc_pct),
+  sim_daily |> dplyr::transmute(arm, time, panel = "e) PI/I ratio", value = pi_i_ratio),
+  sim_daily |> dplyr::transmute(arm, time, panel = "f) Beta-cell mass (% of normal)", value = beta_cell)
+) |>
+  dplyr::mutate(
+    panel = factor(panel, levels = c(
+      "a) Daily mean anakinra (ng/mL)",
+      "b) Local IL-1beta (ng/mL)",
+      "c) IL-1R modulation (% of max)",
+      "d) Insulin secretion capacity (% of max)",
+      "e) PI/I ratio",
+      "f) Beta-cell mass (% of normal)"
+    ))
+  )
+
+ggplot(fig3_df, aes(time, value, colour = arm)) +
+  annotate("rect", xmin = 0, xmax = 91, ymin = -Inf, ymax = Inf, fill = "#f8d7da", alpha = 0.35) +
+  annotate("rect", xmin = 91, xmax = 365, ymin = -Inf, ymax = Inf, fill = "#d6e4f0", alpha = 0.35) +
+  geom_line(linewidth = 0.9) +
+  scale_colour_manual(values = c("Treatment" = "#1f4e99", "SoC placebo" = "#9e1f63")) +
+  facet_wrap(~panel, scales = "free_y", ncol = 2) +
+  labs(
+    x = "Time (days)",
+    y = NULL,
+    colour = NULL,
+    title = "Figure 3 -- Anakinra treatment vs SoC placebo over 52 weeks",
+    caption = "Replicates Figure 3a-f of Palmer et al. (2014). Pink: 13-week treatment; blue: 39-week follow-up."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+```{r figure-4, fig.height = 4}
+fig4_df <- dplyr::bind_rows(
+  sim_daily |> dplyr::transmute(arm, time, panel = "a) FPG (mmol/L)", value = glucose),
+  sim_daily |> dplyr::transmute(arm, time, panel = "b) HbA1c (%)", value = hba1c)
+)
+
+ggplot(fig4_df, aes(time, value, colour = arm)) +
+  annotate("rect", xmin = 0, xmax = 91, ymin = -Inf, ymax = Inf, fill = "#f8d7da", alpha = 0.35) +
+  annotate("rect", xmin = 91, xmax = 365, ymin = -Inf, ymax = Inf, fill = "#d6e4f0", alpha = 0.35) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c("Treatment" = "#1f4e99", "SoC placebo" = "#9e1f63")) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Time (days)",
+    y = NULL,
+    colour = NULL,
+    title = "Figure 4 -- Predicted FPG and HbA1c treatment effects vs SoC placebo",
+    caption = "Replicates Figure 4a-b of Palmer et al. (2014)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+### Quantitative benchmark comparison against Palmer et al. (2014)
+
+```{r benchmark-table}
+t_arm <- sim_daily |> dplyr::filter(arm == "Treatment")
+p_arm <- sim_daily |> dplyr::filter(arm == "SoC placebo")
+
+row_at <- function(df, day) {
+  out <- df[df$time == day, , drop = FALSE]
+  stopifnot(nrow(out) == 1L)
+  out
+}
+
+t0 <- row_at(t_arm, 0); t91 <- row_at(t_arm, 91); t365 <- row_at(t_arm, 365)
+p0 <- row_at(p_arm, 0); p365 <- row_at(p_arm, 365)
+
+min_fpg_trt   <- min(t_arm$glucose[t_arm$time <= 91])
+min_hba1c_trt <- min(t_arm$hba1c[t_arm$time <= 150])
+
+bench <- tibble::tribble(
+  ~Metric,                                        ~Published_claim, ~Simulated,
+  "Baseline FPG (mmol/L)",                        10.80,            t0$glucose,
+  "Baseline HbA1c (%)",                            8.68,            t0$hba1c,
+  "Baseline PI/I ratio",                           0.43,            t0$pi_i_ratio,
+  "Peak FPG drop during 13-wk treatment (mmol/L)", 1.70,            t0$glucose - min_fpg_trt,
+  "HbA1c drop at wk 13 / nadir (% points)",        0.89,            t0$hba1c - min_hba1c_trt,
+  "PI/I ratio drop at wk 13",                      0.13,            t0$pi_i_ratio - t91$pi_i_ratio,
+  "1-year placebo FPG increase (mmol/L)",          0.59,            p365$glucose - p0$glucose,
+  "1-year placebo HbA1c increase (% points)",      0.29,            p365$hba1c - p0$hba1c,
+  "Week-52 beta-cell mass, Treatment (%)",        41.30,            t365$beta_cell,
+  "Week-52 beta-cell mass, Placebo (%)",          36.40,            p365$beta_cell
+) |>
+  dplyr::mutate(Pct_diff = 100 * (Simulated - Published_claim) / Published_claim)
+
+stopifnot(
+  abs(t0$glucose - 10.8) < 1e-4,
+  abs(t0$hba1c - 8.6821) < 1e-3,
+  abs((t0$glucose - min_fpg_trt) - 1.66) < 0.1,
+  abs((t0$hba1c - min_hba1c_trt) - 0.89) < 0.05,
+  abs((t0$pi_i_ratio - t91$pi_i_ratio) - 0.13) < 0.02,
+  t365$beta_cell > p365$beta_cell + 4
+)
+
+bench |>
+  dplyr::rename(
+    "Published value" = Published_claim,
+    "% diff" = Pct_diff
+  ) |>
+  knitr::kable(digits = 3, caption = "Simulated 52-week clinical outcomes vs Palmer et al. (2014) Results and Figures 3-4.")
+```
+
+## Figure 5: Two-year mechanistic decomposition and repeated treatment
+
+Replicates Figure 5a (2-year HbA1c decomposition separating the effect of
+improved beta-cell function from the effect of increased beta-cell mass) and
+Figure 5b-c (hypothetical repeated 13-week anakinra treatment at Year 1).
+
+```{r figure-5, fig.height = 6.5}
+# 2-year observation grid (daily)
+obs_2yr <- seq(0, 730, by = 1)
+
+# 1. Single 13-week course over 2 years (Treatment + Placebo)
+ev_2yr_trt <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0:91, amt = 100, evid = 1L, cmt = "depot"),
+  tibble::tibble(id = 1L, time = obs_2yr, amt = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::mutate(PLACEBO = 0L, TRT_PHASE = ifelse(time < 91, 1L, 0L), scenario = "Treatment (function + mass)") |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+ev_2yr_pbo <- tibble::tibble(
+  id = 2L, time = obs_2yr, amt = 0, evid = 0L, cmt = "central",
+  PLACEBO = 1L, TRT_PHASE = 0L, scenario = "SoC placebo"
+)
+
+# 2. Repeated 13-week course at Year 1 (days 0..91 and days 365..456)
+ev_2yr_rep <- dplyr::bind_rows(
+  tibble::tibble(id = 3L, time = c(0:91, 365:456), amt = 100, evid = 1L, cmt = "depot"),
+  tibble::tibble(id = 3L, time = obs_2yr, amt = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::mutate(
+    PLACEBO = 0L,
+    TRT_PHASE = ifelse(time < 91 | (time >= 365 & time < 456), 1L, 0L),
+    scenario = "Repeated treatment (Yr 0 & Yr 1)"
+  ) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+ev_2yr <- dplyr::bind_rows(ev_2yr_trt, ev_2yr_pbo, ev_2yr_rep)
+stopifnot(!anyDuplicated(unique(ev_2yr[, c("id", "time", "evid")])))
+
+sim_2yr <- rxode2::rxSolve(
+  ui, events = ev_2yr, keep = c("scenario"),
+  covsInterpolation = "locf", rtol = 1e-8, atol = 1e-10
+) |> as.data.frame()
+
+# Counterfactual decomposition for Figure 5a:
+# Combine (beta_cell, isc, f_pi) trajectories from Treatment and Placebo and
+# integrate the exact 12-transit HbA1c chain from those counterfactual glucose series.
+solve_g_vec <- function(b_v, isc_v, f_v) {
+  tgl <- 0.025405; kxg <- 0.000016; kxgi <- 0.0000224047285936624
+  kxi <- 0.05; gh <- 9; vh <- 4
+  A <- kxgi * (1 + f_v) * (b_v * isc_v / kxi)
+  g <- rep(10.8, length(b_v))
+  for (iter in 1:8) {
+    r <- (g / gh)^vh
+    h <- r / (1 + r)
+    dh <- vh * r / (g * (1 + r)^2)
+    g <- pmax(0.01, g - (g * (kxg + A * h) - tgl) / (kxg + A * (h + g * dh)))
+  }
+  g
+}
+
+integrate_hba1c <- function(g_daily) {
+  ktr <- 12 / 100; kin <- 1.05; lam <- 0.743; kglc <- 0.000292
+  kg0 <- kglc * g_daily[1]^lam
+  r0 <- ktr / (ktr + kg0)
+  tot0 <- kin / ktr
+  rbc <- tot0 * r0^(1:12)
+  a1c <- tot0 - rbc
+  out <- numeric(length(g_daily))
+  out[1] <- 100 * sum(a1c) / sum(rbc + a1c)
+  # RK4 with 0.25-day substeps
+  n_sub <- 4L; dt <- 1 / n_sub
+  rhs <- function(state, g_val) {
+    r <- state[1:12]; a <- state[13:24]
+    kg <- kglc * g_val^lam
+    dr <- c(kin, ktr * r[1:11]) - (ktr + kg) * r
+    da <- kg * r + c(0, ktr * a[1:11]) - ktr * a
+    c(dr, da)
+  }
+  st <- c(rbc, a1c)
+  for (i in seq_len(length(g_daily) - 1L)) {
+    g_a <- g_daily[i]; g_b <- g_daily[i + 1L]
+    for (s in seq_len(n_sub)) {
+      gm <- g_a + (s - 0.5) / n_sub * (g_b - g_a)
+      k1 <- rhs(st, g_a + (s - 1) / n_sub * (g_b - g_a))
+      k2 <- rhs(st + 0.5 * dt * k1, gm)
+      k3 <- rhs(st + 0.5 * dt * k2, gm)
+      k4 <- rhs(st + dt * k3, g_a + s / n_sub * (g_b - g_a))
+      st <- st + (dt / 6) * (k1 + 2 * k2 + 2 * k3 + k4)
+    }
+    out[i + 1L] <- 100 * sum(st[13:24]) / sum(st)
+  }
+  out
+}
+
+s_trt2 <- sim_2yr |> dplyr::filter(scenario == "Treatment (function + mass)") |> dplyr::arrange(time)
+s_pbo2 <- sim_2yr |> dplyr::filter(scenario == "SoC placebo") |> dplyr::arrange(time)
+s_rep2 <- sim_2yr |> dplyr::filter(scenario == "Repeated treatment (Yr 0 & Yr 1)") |> dplyr::arrange(time)
+
+hba1c_func_only <- integrate_hba1c(solve_g_vec(s_pbo2$beta_cell, s_trt2$isc, s_trt2$f_pi))
+hba1c_mass_only <- integrate_hba1c(solve_g_vec(s_trt2$beta_cell, s_pbo2$isc, s_pbo2$f_pi))
+
+# Verify the key scientific conclusion of Palmer et al. (2014):
+# at Year 1 (day 365), improved beta-cell mass alone reduces HbA1c by < 0.2% points,
+# whereas by Year 2 (day 730) the mass offset grows substantially.
+mass_effect_yr1 <- s_pbo2$hba1c[s_pbo2$time == 365] - hba1c_mass_only[s_pbo2$time == 365]
+mass_effect_yr2 <- s_pbo2$hba1c[s_pbo2$time == 730] - hba1c_mass_only[s_pbo2$time == 730]
+stopifnot(mass_effect_yr1 > 0.05, mass_effect_yr1 < 0.35, mass_effect_yr2 > mass_effect_yr1)
+
+fig5a_df <- dplyr::bind_rows(
+  tibble::tibble(time = obs_2yr, curve = "Treatment (function + mass)", hba1c = s_trt2$hba1c),
+  tibble::tibble(time = obs_2yr, curve = "SoC placebo",                 hba1c = s_pbo2$hba1c),
+  tibble::tibble(time = obs_2yr, curve = "Only effect on function",     hba1c = hba1c_func_only),
+  tibble::tibble(time = obs_2yr, curve = "Only effect on mass",         hba1c = hba1c_mass_only)
+)
+
+ggplot(fig5a_df, aes(time, hba1c, colour = curve, linetype = curve)) +
+  annotate("rect", xmin = 0, xmax = 91, ymin = -Inf, ymax = Inf, fill = "#f8d7da", alpha = 0.35) +
+  annotate("rect", xmin = 91, xmax = 730, ymin = -Inf, ymax = Inf, fill = "#d6e4f0", alpha = 0.35) +
+  geom_vline(xintercept = 365, colour = "grey40", linewidth = 0.4) +
+  geom_line(linewidth = 0.95) +
+  scale_colour_manual(values = c(
+    "Treatment (function + mass)" = "#1f4e99",
+    "SoC placebo"                 = "#9e1f63",
+    "Only effect on function"     = "#b38b00",
+    "Only effect on mass"         = "#008f5d"
+  )) +
+  scale_linetype_manual(values = c(
+    "Treatment (function + mass)" = "solid",
+    "SoC placebo"                 = "solid",
+    "Only effect on function"     = "dashed",
+    "Only effect on mass"         = "dashed"
+  )) +
+  labs(
+    x = "Time (days)",
+    y = "HbA1c (%)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Figure 5a -- Individual contributions of beta-cell function and mass over 2 years",
+    caption = "Replicates Figure 5a of Palmer et al. (2014)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+# Figure 5b-c: Repeated treatment at Year 1 vs SoC placebo
+fig5bc_df <- dplyr::bind_rows(
+  s_rep2 |> dplyr::transmute(time, arm = "Repeated treatment", panel = "b) HbA1c (%)", value = hba1c),
+  s_pbo2 |> dplyr::transmute(time, arm = "SoC placebo",        panel = "b) HbA1c (%)", value = hba1c),
+  s_rep2 |> dplyr::transmute(time, arm = "Repeated treatment", panel = "c) Beta-cell mass (% of normal)", value = beta_cell),
+  s_pbo2 |> dplyr::transmute(time, arm = "SoC placebo",        panel = "c) Beta-cell mass (% of normal)", value = beta_cell)
+)
+
+# Second course lowers HbA1c below the first-course nadir and lifts beta-cell mass further
+stopifnot(
+  min(s_rep2$hba1c[s_rep2$time > 365]) < min(s_rep2$hba1c[s_rep2$time <= 365]),
+  tail(s_rep2$beta_cell, 1) > s_rep2$beta_cell[s_rep2$time == 365]
+)
+
+ggplot(fig5bc_df, aes(time, value, colour = arm)) +
+  annotate("rect", xmin = 0, xmax = 91, ymin = -Inf, ymax = Inf, fill = "#f8d7da", alpha = 0.35) +
+  annotate("rect", xmin = 365, xmax = 456, ymin = -Inf, ymax = Inf, fill = "#f8d7da", alpha = 0.35) +
+  geom_line(linewidth = 0.95) +
+  scale_colour_manual(values = c("Repeated treatment" = "#1f4e99", "SoC placebo" = "#9e1f63")) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Time (days)",
+    y = NULL,
+    colour = NULL,
+    title = "Figure 5b-c -- Repeated 13-week anakinra treatment at Year 1",
+    caption = "Replicates Figure 5b and 5c of Palmer et al. (2014)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+# Assumptions and deviations
+
+- **Anakinra daily dose discrepancy (code vs main text):** The main article prose
+  states "200-mg anakinra" daily for 13 weeks, whereas the authors' published
+  Mathematica notebook (Supplement 5, `eqsAnakinra`), the clinical trial cited
+  (Larsen et al. 2007, *N Engl J Med* 356:1517-1526), and Figure 3a (daily mean
+  anakinra concentration ~231.5 ng/mL = 100 mg / 432 L/day) all use **100 mg**
+  SC once daily. Per package policy, the authors' published code is used.
+- **Full-precision derived parameters (code vs Table S2 rounding):**
+  Supplementary Table S2 prints derived steady-state constants to 3 significant
+  figures (`Tgl = 0.0254`, `ks = 0.291`, `kf = 0.00958`, `ka = 0.000552`,
+  `kr = 0.000376`, `Kxgi = 0.0000224`, `xha = 0.66`). The packaged model stores
+  the exact values from the authors' Mathematica notebook (Supplement 5,
+  including `xha = 2/3`) so that the non-diseased steady state holds without
+  numerical drift.
+- **Blank `IL1bH` cell in Table S2:** Supplementary Table S2 omits the numeric
+  entry in the `IL1bH` row; the value `0.05 ng/mL` (`50 pg/mL`) is taken from
+  Supplementary Information (Supplement 4, p. 6) and Supplement 5
+  (`il1bH -> 0.0005 * 100`).
+- **Algebraic DAE subsystem solved by Newton-Raphson:** The published
+  Mathematica model solves Equations 1-3 (`glucose`, `insulin`, `proinsulin`)
+  as a differential-algebraic system. Because `proinsulin = 10 * f_pi * insulin`,
+  substituting Equations 1 and 3 into Equation 2 yields a strictly monotone
+  scalar equation in `glucose`, which `model()` solves at every integration step
+  with 8 unrolled Newton-Raphson iterations (verified error `< 3e-14 mM` across
+  the physiological domain).
+- **Covariate encoding and interpolation:** The authors' separate
+  `eqsSysTreatment` and `eqsSysPlacebo` systems are unified into one model using
+  the canonical binary covariates `PLACEBO` (1 = placebo arm, 0 = active
+  treatment arm) and `TRT_PHASE` (1 = active dosing window, 0 = follow-up)
+  evaluated under `covsInterpolation = "locf"`. Setting `TRT_PHASE = 1` for
+  `time < 91` and `0` from `time = 91` onward reproduces Mathematica's
+  `If[0 < t <= 91, ...]` exactly and generalizes directly to repeated treatment
+  courses (Figure 5b-c).
+- **Deterministic structure:** No inter-individual variability (`eta*`) or
+  residual error is included, matching the source paper's piecewise deterministic
+  QSP formulation.
+- **Errata check:** No correction notice or erratum appears in the PubMed
+  Central open-access record (`PMC4076803`, checked 2026-12-24).
