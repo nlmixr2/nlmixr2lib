@@ -312,8 +312,10 @@ the authors imposed (about 41 um once the log-normal spread of `CSTMIN` is
 averaged in). The published value comes from two separate 1000-patient arms;
 with the between-patient SD of CST at week 44 simulated here
 (`r round(sd44)` um), that difference carries a standard error of about
-`r round(sqrt(2 / 1000) * sd44, 1)` um, which covers the gap. The paired
-design used here removes that noise.
+`r round(sqrt(2 / 1000) * sd44, 1)` um. The gap of
+`r round(48 - effect44, 1)` um is
+`r round((48 - effect44) / (sqrt(2 / 1000) * sd44), 1)` standard errors, which
+is within sampling noise. The paired design used here removes that noise.
 
 # PKNCA check of the vitreous PK
 
