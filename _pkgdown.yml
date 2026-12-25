@@ -2466,8 +2466,10 @@ navbar:
         href: articles/Jang_2019_cefprozil.html
       - text: "Cefprozil trans (Jang 2019)"
         href: articles/Jang_2019_cefprozil.html
-      - text: "Cefquinome (Ahmad 2015)"
-        href: articles/Ahmad_2015_cefquinome.html
+      - text: "Cefquinome aucmic (Gu 2015)"
+        href: articles/Gu_2015_cefquinome.html
+      - text: "Cefquinome cmaxmic (Gu 2015)"
+        href: articles/Gu_2015_cefquinome.html
       - text: "Cefquinome enrofloxacin lung aucmic (Wei 2026)"
         href: articles/Wei_2026_enrofloxacin_cefquinome.html
       - text: "Cefquinome enrofloxacin lung cmaxmic (Wei 2026)"
@@ -2498,8 +2500,8 @@ navbar:
         href: articles/Ahmad_2015_cefquinome.html
       - text: "Cefquinome pkpd index (Gao 2025)"
         href: articles/Gao_2025_cefquinome.html
-      - text: "Cefquinome tmbc (Li 2025)"
-        href: articles/Li_2025_cefquinome.html
+      - text: "Cefquinome tmic (Gu 2015)"
+        href: articles/Gu_2015_cefquinome.html
       - text: "Ceftaroline (Adamiszak 2025)"
         href: articles/Adamiszak_2025_ceftaroline.html
       - text: "Ceftaroline (Chan 2021)"
@@ -16127,7 +16129,7 @@ articles:
   - articles/Grzegorzewski_2022_dextromethorphan_pbpk
   - articles/Grzesk_2016_m3M3FBS
   - articles/Grzeskowiak_2023_sugammadex_rocuronium
-  - articles/Gu_2022_alteplase_qsp
+  - articles/Gu_2015_cefquinome
   - articles/Gu_2023_buprenorphine_naloxone
   - articles/Gu_2025_heart_failure_pbpk
   - articles/Gu_2025_rivaroxaban
