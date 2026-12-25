@@ -3623,6 +3623,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Chen_2021_lorlatinib_weight_gain.R` (binomial logistic safety model at the grade >= 2 threshold; no exposure term was retained, so the endpoint is driven by baseline body weight and time on study -- founding example).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The CTCAE severity threshold is NOT part of the name, because it varies by paper -- the founding model uses grade >= 2 while its three sibling endpoints in the same paper use grade >= 3, since weight gain rarely reaches grade 3. Record the threshold in the model's `description` and `units$concentration`. Distinct from a modelled body-weight state in a longitudinal weight-change model: this is a threshold-crossing probability, not a weight.
 
+### prob_subtherapeutic (**canonical subtherapeutic-drug-concentration probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's measured steady-state drug concentration falls BELOW the lower limit of a stated therapeutic reference range, in a static landmark logistic model whose predictors are dose and patient covariates rather than a modelled concentration.
+- **Source aliases:** `subtherapeutic concentration`, `subtherapeutic concentration group`.
+- **Example models:** `He_2026_aripiprazole.R` (founding example; binary logistic regression for total aripiprazole + dehydroaripiprazole below 150 ng/mL, the AGNP lower limit, on daily dose, male sex and concomitant valproate).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **The analyte, the threshold and the sampling window are NOT part of the name** and must be recorded in the model's `description` and `units$concentration` (the founding model: parent + active metabolite, 150 ng/mL, 12-24 h after the last once-daily dose). Also record how the comparison group was defined: the founding analysis excluded supratherapeutic samples before fitting, so its output is P(below range | not above range), not an unconditional probability. Distinct from `Cc` and other concentration outputs: no concentration is modelled. A supratherapeutic counterpart, if one is needed, should be registered as its own `prob_supratherapeutic` entry.
+
 ### prob_icorr (**canonical intracranial-objective-response probability output**)
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient achieves an intracranial objective response -- a complete or partial response of central-nervous-system lesions, scored by independent central review -- in a static landmark exposure-efficacy logistic model.

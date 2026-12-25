@@ -5242,6 +5242,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Chen_2024_combinedOralContraceptives_btb_mbma.R` (model-based meta-analysis of breakthrough bleeding across four progestin/EE combinations; EE dose is the only covariate retained on the second-phase intercept and is the paper's central dose-response finding).
 - **Notes:** Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings: [[DOSE_EMPA_MGD]], [[DOSE_LOR_MGD]], [[DOSE_TPM_MGD]], [[DOSE_SEMAGLUTIDE_MG]]). Ethinyl estradiol is dosed in flat ug/day in every marketed COC, so the ug unit rather than mg is the label-native scale and the one every source table prints. Dose-as-covariate rather than an rxode2 `amt` / `EVID = 1` event because the founding model is purely algebraic with no PK compartment, following the [[DOSE_AGT_UG]] / [[DOSE_ISOPROTERENOL_UG]] precedent. Pairs with [[DOSE_PROGESTIN_UMOL]], which carries the progestin component of the same regimen; a COC arm is fully described by the two columns together. Distinct from [[CONMED_BIRTHCONTROL]], which is a binary "is this subject on hormonal contraception" flag used when contraception is a co-medication rather than the modelled drug. A future model needing the EE dose of a non-oral route (patch, vaginal ring) should register a route-qualified sibling rather than overload this name, since the delivered daily EE differs from the nominal tablet strength.
 
+### DOSE_ARI_MGD (**canonical for daily oral aripiprazole dose**)
+- **Description:** Patient's own once-daily oral aripiprazole dose, in mg/day. Per-dose-regimen covariate; constant while the prescribed daily dose is unchanged and updated when the prescriber alters it.
+- **Units:** mg/day
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the logit of a subtherapeutic-concentration probability linearly and uncentred, per 1 mg/day (`He_2026_aripiprazole.R`, coefficient -0.645, OR 0.525 per mg/day).
+- **Source aliases:**
+  - `Daily dose` -- used in `He_2026_aripiprazole.R` (He 2026 Table 3, "Daily dose, mg/day: Continuous variable"; observed 5-30 mg/day, median 10).
+- **Example models:** `He_2026_aripiprazole.R` (founding example; binary logistic regression for P(steady-state total aripiprazole + dehydroaripiprazole < 150 ng/mL) in hospitalised adults with schizophrenia, with male sex and concomitant valproate).
+- **Notes:** Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings: [[DOSE_EMPA_MGD]], [[DOSE_LOR_MGD]], [[DOSE_TPM_MGD]]). `ARI` is the aripiprazole abbreviation already used by [[CMIN_ARI]] and [[STUDY_ARI_PHASE3]]. Oral daily dose only: long-acting injectable aripiprazole (aripiprazole once-monthly, aripiprazole lauroxil) is dosed per injection on a multi-week interval and should register its own route-qualified name rather than reuse this one. Use this column only for dose-as-covariate models with no PK compartment; a PK model takes the dose as an `amt` dosing record instead.
+
 ### DOSE_REVEFENACIN_UG (**canonical for the nominal nebulized revefenacin dose in ug**)
 - **Description:** Nominal revefenacin inhalation-solution dose loaded in the nebulizer for the current once-daily administration, in ug. Carried as a covariate because the bioavailability of the nebulized dose depends on the dose level; the same value is also given as `amt` on the dosing record.
 - **Units:** ug
