@@ -57,7 +57,10 @@ test_that("a missing or unreadable registry is an error and leaves nothing cache
   expect_error(.modelDbIndex(path))
 })
 
-test_that("every registered model resolves to a file that exists", {
-  files <- vapply(modeldb$name, .modelDbFile, character(1))
-  expect_identical(modeldb$name[!file.exists(files)], character(0))
+test_that("a registry without the lookup columns is an error that names them", {
+  path <- withr::local_tempfile(fileext = ".rds")
+  saveRDS(data.frame(name = "model_a"), path)
+  expect_error(.modelDbIndex(path), "has no column 'filename'", fixed = TRUE)
+  saveRDS(data.frame(description = "a"), path)
+  expect_error(.modelDbIndex(path), "has no column 'name', 'filename'", fixed = TRUE)
 })

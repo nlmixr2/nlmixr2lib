@@ -40,8 +40,14 @@ readModelDb <- function(name) {
 .modelDbIndex <- function(path) {
   key <- list(path = path, size = file.size(path), mtime = file.mtime(path))
   if (!identical(key, .modelDbIndexCache$key)) {
-    index <- as.list(readRDS(path))[c("name", "filename")]
-    .modelDbIndexCache$index <- index
+    registry <- readRDS(path)
+    # Without this a registry that lost a column would report every model as
+    # "not in database".
+    absent <- setdiff(c("name", "filename"), names(registry))
+    if (length(absent)) {
+      stop("model registry '", path, "' has no column ", paste0("'", absent, "'", collapse = ", "), call. = FALSE)
+    }
+    .modelDbIndexCache$index <- as.list(registry)[c("name", "filename")]
     .modelDbIndexCache$key <- key
   }
   .modelDbIndexCache$index
