@@ -8218,6 +8218,8 @@ navbar:
         href: articles/Shu_2024_posaconazole.html
       - text: "Posaconazole (Sime 2019)"
         href: articles/Sime_2019_posaconazole.html
+      - text: "Posaconazole (Wasmann 2020)"
+        href: articles/Wasmann_2020_posaconazole.html
       - text: "Posaconazole (Winchell 2024)"
         href: articles/Winchell_2024_posaconazole.html
       - text: "Posaconazole (vanIersel 2018)"
@@ -14792,6 +14794,7 @@ articles:
   - articles/Wanika_2024_tki_nsclc_invitro
   - articles/Ward_2026_magnesium_pbpk
   - articles/Warren_2025_pde4_il13_atopic_dermatitis
+  - articles/Wasmann_2020_posaconazole
   - articles/Wassef_2026_cefazolin
   - articles/Waterhouse_2024_vedolizumab
   - articles/Watson_2010_liraglutide
