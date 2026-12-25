@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kirschbrown 2019 pertuzumab ([doi:10.1002/jcph.1362](https://doi.org/10.1002/jcph.1362)) -- healthy male volunteers and female patients with HER2-positive early breast cancer.
+- Add Scott 2020 TKM-130803 (siLpol-2 and siVP35-2) ([doi:10.1016/j.ebiom.2019.102601](https://doi.org/10.1016/j.ebiom.2019.102601)) -- Sierra Leonean adults with acute Ebola virus disease (Makona variant) in the RAPIDE-TKM phase II trial.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
