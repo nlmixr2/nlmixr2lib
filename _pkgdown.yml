@@ -4978,6 +4978,8 @@ navbar:
         href: articles/Moein_2022_etrolizumab.html
       - text: "Etrolizumab (Moein 2025)"
         href: articles/Moein_2025_etrolizumab.html
+      - text: "Etrolizumab (Wei 2018)"
+        href: articles/Wei_2018_etrolizumab.html
       - text: "Etrolizumab induction clinrem (Moein 2025)"
         href: articles/Moein_2025_etrolizumab.html
       - text: "Etrolizumab induction endoimp (Moein 2025)"
@@ -19099,7 +19101,7 @@ articles:
   - articles/Webb_2016_azilsartan
   - articles/Weber_1993_remikiren
   - articles/Weber_2015_fluticasone_inhaled
-  - articles/Weber_2025_meropenem
+  - articles/Wei_2018_etrolizumab
   - articles/Wei_2022_mycophenolic_acid
   - articles/Wei_2022_vancomycin
   - articles/Wei_2024_enrofloxacin

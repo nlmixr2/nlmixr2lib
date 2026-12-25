@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kosinsky 2018 anti-PD-(L)1 + radiotherapy QSP ([doi:10.1186/s40425-018-0327-9](https://doi.org/10.1186/s40425-018-0327-9)) -- BALB/c mice bearing CT26 syngeneic colon carcinoma tumors.
+- Add Wei 2018 etrolizumab ([doi:10.1002/jcph.1031](https://doi.org/10.1002/jcph.1031)) -- adults with moderately to severely active ulcerative colitis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
