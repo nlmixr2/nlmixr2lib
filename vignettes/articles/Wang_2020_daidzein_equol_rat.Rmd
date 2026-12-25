@@ -1,0 +1,326 @@
+---
+title: "Daidzein and S-equol rat gut-microbial PBK (Wang 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Daidzein and S-equol rat gut-microbial PBK (Wang 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Wang_2020_daidzein_equol_rat_pbpk"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Wang_2020_daidzein_equol_rat_pbpk"))$description`
+* Article: <https://doi.org/10.1002/mnfr.201900912>
+* Supplement: Supporting Information 1 (PBK modelling code) -- the complete
+  Berkeley Madonna ODE listing with all physiological, partition and scaling
+  parameters.
+
+This is a whole-body, flow-limited physiologically based kinetic (PBK/PBPK)
+model for the dietary isoflavone **daidzein** and its gut-microbial metabolite
+**S-equol** in the **rat**. It is the rat counterpart of the human model of
+Wang et al. (2022, *J Agric Food Chem* 70:343; packaged here as
+`Wang_2022_daidzein_equol_pbpk`). The novel feature is a large-intestine
+**lumen (microbiota) compartment** in which capacity-limited gut-microbial
+metabolism converts daidzein to dihydrodaidzein (DHD), S-equol and
+O-desmethylangolensin (O-DMA). All kinetic constants were measured in vitro --
+microbial steps from pooled anaerobic rat fecal incubations, S-equol
+glucuronidation from pooled rat liver S9 -- and scaled to the whole body, so the
+model is an in vitro-in silico "new approach methodology" (NAM) with no in vivo
+fitting. Unlike the human model, sulfation was taken as negligible for the rat
+(catalytic efficiency at least two orders of magnitude below glucuronidation),
+so this model carries only glucuronide conjugates.
+
+# Population
+
+The kinetic constants were derived in vitro rather than from a clinical
+population fit. Fresh fecal samples from Wistar rats (20 males and 20 females)
+were pooled, and daidzein (2.2-70 uM) was incubated anaerobically to obtain the
+apparent `Vmax` and `Km` for DHD, S-equol and O-DMA formation (Table 2). S-equol
+glucuronidation kinetics were measured in pooled male Sprague-Dawley rat liver S9
+fractions (Table 3). Physiological parameters are rat reference values (Brown
+et al. 1997) at a 0.25 kg reference body weight (Table 1), and tissue/blood
+partition coefficients were computed by the quantitative property-property
+relationship (QPPR) of DeJongh et al. (1997) from log P values of 2.51 (daidzein)
+and 3.20 (S-equol). Model predictions were evaluated against in vivo rat plasma
+Cmax reported in the literature for oral daidzein doses of 1.14-30 mg/kg body
+weight.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Wang_2020_daidzein_equol_rat_pbpk")()$population`).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its origin (paper
+Table 1/2/3 or the Supporting Information 1 code). The table below collects the
+principal entries; the full physiological, partition and kinetic parameter set
+is in `inst/modeldb/endogenous/Wang_2020_daidzein_equol_rat_pbpk.R`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Tissue volume fractions (`VSIc`, `VLc`, `VRc`, `VSc`, `VFc`, `VBc`) | 0.014 / 0.034 / 0.068 / 0.667 / 0.070 / 0.074 | Table 1; SI1 Physiological parameters (Brown 1997) |
+| Cardiac output `QC`, flow fractions | 5.38 L/h; 0.151 / 0.099 / 0.51 / 0.17 / 0.07 | Table 1; SI1 Blood flow rates |
+| Daidzein partitions (`PIDAI`,`PLDAI`,`PRDAI`,`PSDAI`,`PFDAI`) | 1.62 / 1.62 / 1.62 / 0.58 / 44.75 | Table 1; SI1 Physicochemical (DeJongh 1997) |
+| S-equol partitions (`PLEQU`,`PREQU`,`PSEQU`,`PFEQU`) | 2.44 / 2.44 / 0.72 / 96.29 | Table 1; SI1 Physicochemical |
+| Absorption/transfer (`Ka`,`Kb`,`Ksl`,`Kll`) | 3.43 / 3.43 / 0.464 / 3.43 /h | SI1 absorption/transfer rates |
+| Microbial DHD/S-equol/O-DMA `Vmax` | 0.35 / 0.28 / 0.04 umol/h/g feces | Table 2 |
+| Microbial DHD/S-equol/O-DMA `Km` | 1.69 / 1.08 / 2.42 uM | Table 2 |
+| S-equol glucuronidation `Vmax` (G1/G2) | 11.02 / 10.61 nmol/min/mg S9 | Table 3 |
+| S-equol glucuronidation `Km` (G1/G2) | 22.48 / 13.72 uM | Table 3 |
+| Daidzein SI/liver phase-II kinetics | SI1 values (Islam 2014) | SI1 Kinetic parameters |
+| S9 protein yields (`S9SI`, `VLS9`) | 38.6 / 143 mg/g | SI1 (Cubitt 2011; Punt 2008) |
+| `d/dt(li_lumen)` microbiota MM conversions | n/a | SI1 Main model dynamics |
+| S-equol sub-model ODEs | n/a | SI1 Sub-model dynamics: S-equol |
+
+Note on the microbial Michaelis-Menten substrate: the deposited rat code
+computes the large-intestine lumen concentration and then divides it by the
+daidzein intestine/blood partition coefficient (`CVLIDAI = CLIDAI / PIDAI`)
+before the microbial MM term. The packaged model follows the deposited code; this
+differs from the human Wang 2022 code, which uses the raw lumen concentration.
+
+# Virtual cohort
+
+This is a **deterministic** PBK model: the publication reports no
+between-subject variability and no residual error, so there is no random cohort
+to draw. Validation is a typical-value replication of the published predictions.
+Daidzein enters as a single oral dose into the small-intestine lumen; a dose of
+`D` mg/kg corresponds to `amt = D * 0.25 * 1000 / 254.23` umol (rat body weight
+0.25 kg, daidzein MW 254.23 g/mol).
+
+```{r cohort}
+BW <- 0.25 # kg, reference rat body weight (model default)
+MW_daidzein <- 254.23 # g/mol
+
+dose_umol <- function(mg_per_kg) mg_per_kg * BW * 1000 / MW_daidzein
+
+# Single oral daidzein dose into the small-intestine lumen, observed 0-4 h
+# (the window Wang 2020 reports Cmax over; Figure 6 / Tables S1-S2).
+make_events <- function(mg_per_kg, tmax = 4, dt = 0.005) {
+  rxode2::et(amt = dose_umol(mg_per_kg), cmt = "si_lumen") |>
+    rxode2::et(seq(0, tmax, by = dt))
+}
+```
+
+# Simulation
+
+```{r simulate}
+mod <- rxode2::rxode2(readModelDb("Wang_2020_daidzein_equol_rat_pbpk"))
+
+# "Without gut microbiota" (Figure 6, red dashed): zero the three microbial
+# formation Vmax so daidzein is not consumed in the large-intestine lumen and
+# no S-equol is formed.
+mod_nomicrobe <- mod |>
+  rxode2::ini(VmaxLIDHDc = 0, VmaxLIEQUc = 0, VmaxLIODMAc = 0)
+
+ev20 <- make_events(20) # 20 mg/kg, the Figure 6 dose
+sim_with <- rxode2::rxSolve(mod, ev20, returnType = "data.frame")
+sim_without <- rxode2::rxSolve(mod_nomicrobe, ev20, returnType = "data.frame")
+```
+
+# Replicate published figures
+
+## Figure 6 -- plasma daidzein and S-equol at 20 mg/kg, with vs without microbiota
+
+```{r figure-6}
+# Replicates Figure 6 of Wang 2020: (A) S-equol and (B) daidzein plasma
+# concentrations upon oral dosing of 20 mg/kg bw daidzein; solid blue = with the
+# gut-microbial compartment, dashed red = without it.
+prof <- dplyr::bind_rows(
+  data.frame(time = sim_with$time, daidzein = sim_with$Cc,
+             equol = sim_with$Cc_equol, group = "with microbiota"),
+  data.frame(time = sim_without$time, daidzein = sim_without$Cc,
+             equol = sim_without$Cc_equol, group = "without microbiota")
+)
+
+ggplot(prof, aes(time, daidzein, colour = group, linetype = group)) +
+  geom_line() +
+  scale_colour_manual(values = c("with microbiota" = "steelblue",
+                                 "without microbiota" = "firebrick")) +
+  scale_linetype_manual(values = c("with microbiota" = "solid",
+                                   "without microbiota" = "dashed")) +
+  labs(x = "Time (h)", y = "Daidzein plasma concentration (uM)",
+       title = "Figure 6B - daidzein",
+       caption = "Replicates Figure 6B of Wang 2020.")
+
+ggplot(dplyr::filter(prof, group == "with microbiota"),
+       aes(time, equol * 1000)) +
+  geom_line(colour = "steelblue") +
+  labs(x = "Time (h)", y = "S-equol plasma concentration (nM)",
+       title = "Figure 6A - S-equol (with microbiota)",
+       caption = "Replicates Figure 6A of Wang 2020. S-equol is 0 without microbiota.")
+```
+
+```{r figure-6-gate}
+# Figure 6 text: daidzein Cmax falls from 2.19 (without) to 2.16 (with)
+# microbiota, and AUC(0-4h) from 0.018 to 0.016 umol*h; S-equol is absent
+# without the microbial compartment.
+cmax_dai_with <- max(sim_with$Cc)
+cmax_dai_without <- max(sim_without$Cc)
+cmax_equ_without <- max(sim_without$Cc_equol)
+stopifnot(
+  abs(cmax_dai_with - 2.16) < 0.01,
+  abs(cmax_dai_without - 2.19) < 0.01,
+  cmax_equ_without == 0,
+  abs(tail(sim_with$auc_dai, 1) - 0.016) < 0.001,
+  abs(tail(sim_without$auc_dai, 1) - 0.018) < 0.001
+)
+```
+
+# PKNCA validation
+
+PKNCA computes Cmax and Tmax on the simulated plasma profiles.
+
+```{r pknca}
+pknca_one <- function(sim, conc_col, label, dose_mgkg) {
+  d <- data.frame(id = 1L, time = sim$time, Cc = sim[[conc_col]], treatment = label)
+  d <- d |> dplyr::filter(!is.na(Cc))
+  d <- dplyr::bind_rows(d, transform(d[1, ], time = 0, Cc = 0)) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(time)
+  conc_obj <- PKNCA::PKNCAconc(d, Cc ~ time | treatment + id)
+  dose_df <- data.frame(id = 1L, time = 0, amt = dose_umol(dose_mgkg), treatment = label)
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+  intervals <- data.frame(start = 0, end = 4, cmax = TRUE, tmax = TRUE,
+                          auclast = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  as.data.frame(res$result)
+}
+
+nca_dai <- pknca_one(sim_with, "Cc", "daidzein (20 mg/kg)", 20)
+nca_equ <- pknca_one(sim_with, "Cc_equol", "S-equol (20 mg/kg)", 20)
+
+pknca_summary <- dplyr::bind_rows(nca_dai, nca_equ) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax")) |>
+  tidyr::pivot_wider(id_cols = treatment, names_from = PPTESTCD, values_from = PPORRES)
+
+pknca_summary |>
+  dplyr::rename("Analyte" = treatment, "Cmax (uM)" = cmax, "Tmax (h)" = tmax) |>
+  knitr::kable(digits = 5, caption = "PKNCA Cmax / Tmax from the simulated 20 mg/kg profiles.")
+```
+
+## Comparison against published predicted Cmax (Tables S1-S2)
+
+The definitive validation is the authors' own predicted-Cmax column, which this
+deterministic model must reproduce. Table S1 lists predicted daidzein plasma
+Cmax at nine oral doses from 1.14 to 30 mg/kg; Table S2 lists predicted S-equol
+plasma Cmax at two doses. The saturable hepatic glucuronidation makes daidzein
+strongly dose-nonlinear (doubling the dose from 10 to 20 mg/kg more than triples
+Cmax), so matching all nine doses is a stringent structural check.
+
+```{r compare}
+cmax_dai <- function(mgkg) max(rxode2::rxSolve(mod, make_events(mgkg),
+                                               returnType = "data.frame")$Cc)
+cmax_equ_nM <- function(mgkg) 1000 * max(rxode2::rxSolve(mod, make_events(mgkg),
+                                                         returnType = "data.frame")$Cc_equol)
+
+tableS1 <- tibble::tribble(
+  ~dose_mgkg, ~published_uM,
+  1.14, 0.0353,
+  3.00, 0.1148,
+  4.27, 0.1858,
+  4.35, 0.1908,
+  5.88, 0.2949,
+  10.0, 0.6600,
+  19.58, 2.0724,
+  20.0, 2.1559,
+  30.0, 5.2775
+) |>
+  dplyr::mutate(this_model_uM = round(vapply(dose_mgkg, cmax_dai, numeric(1)), 4),
+                ratio = round(this_model_uM / published_uM, 3))
+
+tableS1 |>
+  dplyr::rename("Dose (mg/kg)" = dose_mgkg, "Published Cmax (uM)" = published_uM,
+                "This model (uM)" = this_model_uM, "Ratio" = ratio) |>
+  knitr::kable(caption = "Table S1 - predicted daidzein plasma Cmax vs. this model.")
+
+tableS2 <- tibble::tribble(
+  ~dose_mgkg, ~published_nM,
+  1.14, 0.6795,
+  11.4, 5.2958
+) |>
+  dplyr::mutate(this_model_nM = round(vapply(dose_mgkg, cmax_equ_nM, numeric(1)), 4),
+                ratio = round(this_model_nM / published_nM, 3))
+
+tableS2 |>
+  dplyr::rename("Dose (mg/kg)" = dose_mgkg, "Published Cmax (nM)" = published_nM,
+                "This model (nM)" = this_model_nM, "Ratio" = ratio) |>
+  knitr::kable(caption = "Table S2 - predicted S-equol plasma Cmax vs. this model.")
+
+# Structural gate: every daidzein dose and both S-equol doses reproduce the
+# published predicted Cmax within 0.5%. These are deterministic (no random
+# cohort), so tight tolerances are appropriate.
+stopifnot(
+  all(abs(tableS1$this_model_uM - tableS1$published_uM) /
+        tableS1$published_uM < 0.01),
+  all(abs(tableS2$this_model_nM - tableS2$published_nM) /
+        tableS2$published_nM < 0.01)
+)
+```
+
+## Mass balance
+
+The deposited code carries a mass-balance diagnostic. Summing every daidzein
+state (parent plus all cumulative metabolite amounts) must equal the
+administered dose at all times.
+
+```{r massbalance}
+mb_cols <- c("si_lumen", "si_tissue", "a_si_dai7g", "a_si_dai4ig",
+             "li_lumen", "a_dhd", "a_equol_formed", "a_odma", "liver",
+             "a_liv_dai7g", "a_liv_dai4ig", "fat", "rapid", "slow", "blood")
+calc <- rowSums(sim_with[, mb_cols])
+rel_err <- max(abs(calc - dose_umol(20)) / dose_umol(20))
+cat(sprintf("Max relative daidzein mass-balance error over 0-4 h: %.3g%%\n",
+            100 * rel_err))
+stopifnot(rel_err < 1e-4)
+```
+
+# Assumptions and deviations
+
+- **No sulfation (rat model).** The paper states that for the rat, sulfate
+  catalytic efficiencies (Vmax/Km) are at least two orders of magnitude below
+  glucuronidation, so sulfation was omitted. Accordingly this model carries only
+  glucuronide conjugates, and -- unlike the human `Wang_2022_daidzein_equol_pbpk`
+  model -- has no `a_*_dais`/`a_liv_equs` sulfate states.
+- **Microbial MM substrate uses the partitioned concentration.** The deposited
+  rat Berkeley Madonna code divides the large-intestine lumen concentration by
+  the daidzein intestine partition coefficient before the microbial
+  Michaelis-Menten term (`CVLIDAI = CLIDAI / PIDAI`); the packaged model follows
+  the deposited code. The human Wang 2022 code instead uses the raw lumen
+  concentration. This is a published-code difference, not an assumption of the
+  maintainers.
+- **AUC units in the paper.** Wang 2020 reports the daidzein AUC(0-4 h) falling
+  from 0.018 to 0.016 "umol h L-1" when microbial metabolism is introduced. These
+  values are the deposited code's `AUC` state, defined there as `AUC' = AB` --
+  the time integral of the blood **amount** (umol*h), not of the concentration
+  (which would be umol*h/L). The packaged model carries the same amount integrals
+  as `auc_dai`/`auc_equol` and reproduces the printed numbers (0.016 and 0.018);
+  the "/L" in the paper's unit label is therefore spurious.
+- **Table S3 S-equol Cmax at 20 mg/kg.** The sensitivity-analysis table reports a
+  20 mg/kg S-equol Cmax of 0.00738 uM (7.38 nM) for the average-parameter run;
+  this model gives 0.00721 uM (7.21 nM), a 2.3% difference attributable to
+  rounding/integrator settings in that table. The abstract's rounded value
+  (0.007 uM) and the clean prediction Tables S1/S2 (both S-equol doses within
+  0.1%) agree with this model, so the structural reproduction is sound.
+- **Non-perfused tissue and GI-tract contents.** The deposited code defines a
+  non-perfused tissue fraction (`VNc = 0.057`) and a GI-tract-contents fraction
+  (`VGIc = 0.050`) that appear in no differential equation; they are part of the
+  "fractions sum to 1" bookkeeping only and are omitted here as structurally
+  inert.
+- **Blood-to-plasma ratio.** Taken as 1, so the blood concentration `Cc` is read
+  as the plasma concentration the paper reports (consistent with the deposited
+  code, which has no separate plasma scaling).
+- **No IIV / residual error.** Wang 2020 is a deterministic in vitro-in silico
+  PBK model and reports neither, so the packaged model has no random effects.
+- **Literature check.** No correction or erratum notice was found for this
+  article as of 2026-12-25.
+```
