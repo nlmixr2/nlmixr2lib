@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sulaiman 2025 meropenem ([doi:10.1038/s41598-025-20630-5](https://doi.org/10.1038/s41598-025-20630-5)) -- critically ill Malaysian adults without significant renal impairment.
+- Add Oh 2025 remimazolam blood-pressure reduction ([doi:10.2147/DDDT.S553809](https://doi.org/10.2147/DDDT.S553809)) -- elderly patients (>= 65 years) undergoing elective gastrectomy (registers the PD output `map_pct`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
