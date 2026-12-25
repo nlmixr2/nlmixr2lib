@@ -2347,6 +2347,17 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `Ooi_2026_elafibranor_alptb.R` (power exponent 0.333 on the typical baseline total bilirubin of the joint ALP / total-bilirubin indirect-response model; Ooi 2026 Table 2).
 - **Notes:** A bare clinical-measurement abbreviation in the same group as `ALB`, `ALT`, `ALP`, `TBILI` and `CRCL`, and registered at general scope because liver stiffness is a standard hepatology measurement rather than a paper-defined construct. Distinct from the categorical fibrosis-stage and hepatic-impairment indicators (`HEPIMP`, `HEPIMP_MILD`, ...), which classify rather than measure. When a source imputes a missing LSM by setting the covariate factor to 1 (as Ooi 2026 does), supply the reference value instead so the power term evaluates to 1.
 
+### FIBROSIS_STAGE_BL (**canonical for histological liver fibrosis stage at the baseline biopsy**)
+- **Description:** Liver fibrosis stage read from the subject's baseline (first) liver biopsy, as an integer 0-4 on the Kleiner (NASH CRN) or Brunt scale: 0 = no fibrosis, 1 = perisinusoidal or periportal fibrosis, 2 = perisinusoidal and portal/periportal fibrosis, 3 = bridging fibrosis, 4 = cirrhosis. Time-fixed per subject. A member of the `<MEASURE>_BL` family: the baseline of the stage that the same model predicts.
+- **Units:** (categorical)
+- **Type:** categorical
+- **Scope:** specific
+- **Reference category:** n/a -- in the founding model it selects the initial state of a Markov chain over the five stages (probability 1 in the baseline stage), not a typical-value shift.
+- **Source aliases:**
+  - initial stage of fibrosis (F0-F4) -- Meyer 2023 Figure 3 y-axis ('Initial stages of fibrosis') and Table 2 'Stage' rows.
+- **Example models:** `Meyer_2023_nafld_fibrosis.R` (sets the initial state of a continuous-time Markov chain of fibrosis progression in NAFLD / NASH; a subject starting in F0 is a progressor with probability 0.64).
+- **Notes:** Record the staging system per model; Kleiner (NASH CRN) and Brunt staging both run 0-4 for NAFLD / NASH, whereas METAVIR (F0-F4) and Ishak (0-6) are the viral-hepatitis scales and would need their own canonical if a model depends on the scale's definition. Distinct from `NASF` (a composite of the NAFLD activity score and the fibrosis stage, 0-12), from `LSM` (liver stiffness by transient elastography, a non-invasive surrogate in kPa) and from the `HEPIMP_*` hepatic-impairment classes.
+
 ### CHRONIC_KIDNEY_DISEASE_STAGE (**canonical for chronic-kidney-disease stage as an ordinal number**)
 - **Description:** Subject's chronic kidney disease stage at baseline, coded as an ordinal number and used as a continuous regressor. Stages 1-5 follow the KDIGO eGFR bands (CKD-EPI): >= 90, 60-89, 30-59, 15-29 and < 15 mL/min/1.73 m^2. Time-fixed. Units: stage.
 - **Units:** (categorical)
@@ -28749,6 +28760,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Chigutsa_2026_abemaciclib.R` (multiplies the absorption lag time by (1 + 1.06) and the maximum saturable absorption rate by (1 - 0.16); Chigutsa 2020 Table S2 THETA20 and THETA21).
 - **Notes:** Member of the `FORM_<drug>_<formulation>` family; sibling of `FORM_ABEMACICLIB_C2`.
 
+### TRT_PIOGLITAZONE (**canonical for pioglitazone randomised-arm indicator**)
+- **Description:** Binary randomised-arm indicator: 1 = the subject was randomised to oral pioglitazone (45 mg/day for 18 months in the founding model's Cusi 2016 data), 0 = no pioglitazone (placebo arm or untreated natural history). A static patient-level property of the randomisation.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (no pioglitazone).
+- **Source aliases:**
+  - `Pioglitazone` group -- Meyer 2023 Table 2 and Table 3 'Pioglitazone (alpha beta)' column.
+- **Example models:** `Meyer_2023_nafld_fibrosis.R` (switches on the pioglitazone fold changes beta on all eight forward and backward fibrosis-stage transition rates of a continuous-time Markov chain, on top of the Cusi 2016 placebo alphas selected by `STUDY_CUSI2016`). No exposure input: the drug effect is the arm indicator.
+- **Notes:** Well-formed member of the `TRT_<INN>` family (see `TRT_DANIRIXIN`). Distinct from `DOSE_PIO_MGD`, the daily pioglitazone dose used where a model scales an effect by dose.
+
 ### TRT_ABEMACICLIB (**canonical for abemaciclib treatment-arm indicator**)
 - **Description:** Binary randomized treatment-arm indicator: 1 = abemaciclib arm (abemaciclib + fulvestrant in MONARCH 2), 0 = control arm (placebo + fulvestrant). A per-subject property of the randomization, independent of the abemaciclib dose actually taken.
 - **Units:** (binary)
@@ -32393,6 +32415,17 @@ is the experimental condition itself, held constant for the whole solve.
   - `Study 2` -- Lohmer 2026 notation (Tables 2 and 3 rows suffixed 'Study 2').
 - **Example models:** `Lohmer_2026_buprenorphine_opioidUse.R` (selects the study-specific intercept and Emax and routes the Emax drive through a Study-2-only effect compartment), `Lohmer_2026_buprenorphine_craving.R` (selects the study-specific intercept, threshold increments and Emax; Study-2-only effect compartment).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The study term stands for a more severe, fentanyl-exposed population with slower response rather than a design difference alone, so setting it to 1 for a simulated population is a statement about that population.
+
+### STUDY_CUSI2016 (**canonical for the Cusi 2016 pioglitazone NASH trial indicator**)
+- **Description:** 1 = the subject belongs to the Cusi et al. 2016 randomised placebo-controlled trial of long-term pioglitazone in patients with NASH and prediabetes or type 2 diabetes (Ann Intern Med 2016;165:305-315), either arm; 0 = untreated natural history (observational paired-biopsy cohorts). Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (natural history).
+- **Source aliases:**
+  - `Cusi et al.` placebo group -- Meyer 2023 Table 3 'Placebo (alpha)' column and Methods 'Pioglitazone intervention'.
+- **Example models:** `Meyer_2023_nafld_fibrosis.R` (switches on the trial-specific placebo fold changes alpha of the four forward fibrosis-progression rates of a continuous-time Markov chain; the Cusi 2016 pioglitazone arm sets `TRT_PIOGLITAZONE = 1` as well).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the trial has no protocol number in the source. The paper gives each pioglitazone trial its own alpha set and reports only the Cusi 2016 one; a model packaging the Belfort 2006 or Aithal 2008 alphas would register its own `STUDY_<id>` member.
 
 ### STUDY_BIENERT2020 (**canonical for the Bienert 2020 Study II propofol-fentanyl abdominal aortic surgery cohort indicator**)
 - **Description:** 1 = the subject belongs to Study II of Bienert et al. 2020 (J Pharmacokinet Pharmacodyn 47:583), the cohort with frequent cardiac-output and drug-concentration sampling; 0 = Study I, the earlier cohort of the same group (Wiczling et al. 2016, Biopharm Drug Dispos 37:252) pooled into the same analysis. Subject-level (time-fixed).

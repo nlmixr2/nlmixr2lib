@@ -1,0 +1,597 @@
+---
+title: "NAFLD / NASH fibrosis progression and pioglitazone: continuous-time Markov chain (Meyer 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{NAFLD / NASH fibrosis progression and pioglitazone: continuous-time Markov chain (Meyer 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, message = FALSE)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Meyer, Musante and Allen (2023) describe liver fibrosis in non-alcoholic fatty
+liver disease (NAFLD) and non-alcoholic steatohepatitis (NASH) as a
+continuous-time Markov chain over the five histological stages F0-F4
+(Figure 1 of the paper):
+
+* Neighbouring stages are linked by a forward (progression) rate
+  `p1, p3, p5, p7` and a backward (regression) rate `p2, p4, p6, p8`. The paper
+  reports each rate as its mean reaction time `tau = 1/p` in months (Table 3).
+* A subject who starts in F0 is a progressor with probability `p0 = 0.64`;
+  a non-progressor never leaves F0. Subjects who start in F1-F4 all progress.
+* The natural-history rates were fitted to paired-biopsy data from seven
+  observational studies. In a placebo-controlled pioglitazone trial
+  (Cusi 2016) the forward rates are scaled by trial-specific fold changes
+  `alpha`, and pioglitazone scales all eight rates by further fold changes
+  `beta` (Methods 'Pioglitazone intervention', Figure 2).
+
+The authors simulated individual paths with a next-reaction algorithm in MATLAB
+and averaged 100-500 replicate trials. The packaged model writes the same chain
+as its Kolmogorov forward equations, so the ODE states are the expected
+probabilities of each stage, which is what those averages estimate. A
+non-progressor F0 state is kept separate because it is absorbing. The model has
+no between-subject variability or residual error; the stochasticity of the
+chain itself is the variability.
+
+* Citation: `r rxode2::rxode(readModelDb("Meyer_2023_nafld_fibrosis"))$reference`
+* Article: <https://doi.org/10.3389/fmed.2023.1130890> (open access; PMC10261985)
+* Model code: <https://github.com/pfizer-opensource/CTMC-NAFLD-fibrosis>
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Meyer_2023_nafld_fibrosis"))
+theta <- mod$theta
+```
+
+# Population
+
+The natural-history rates come from 218 patients with biopsy-proven NAFLD or
+NASH and paired liver biopsies 6 to 156 months apart (Harrison 2003, Ratziu
+2000, Wong 2010, Hui 2005, Chan 2014, Evans 2002 and Ekstedt 2006; Methods
+'Disease progression data fittings'). Fibrosis was staged by Kleiner or Brunt
+criteria. Most studies had a mean age of about 47 years and a mean BMI above
+25 kg/m^2 and included patients with and without diabetes; excessive alcohol
+use, hepatitis B or C and secondary causes of steatosis were exclusions. All
+patients were advised on diet and exercise but otherwise untreated. The placebo
+and pioglitazone effects come from the Cusi 2016 trial (51 placebo and 50
+pioglitazone 45 mg/day patients at baseline, 18-month end-of-treatment biopsy;
+Table 2). The model carries no individual demographics.
+
+The same information is available programmatically via
+`readModelDb("Meyer_2023_nafld_fibrosis")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Chain structure, F0 <-> F1 <-> F2 <-> F3 <-> F4 | -- | Figure 1; Methods 'Model development' |
+| Non-progressors never leave F0; only F0 starters can be non-progressors | -- | Methods 'Model development'; `run_fibrosis_model.m` and `run_fibrosis_model_popgen.m` in the model code |
+| `ltau_f0_f1`, `ltau_f1_f0` | log(5.7), log(10) months | Table 3 'Fitted parameters', F0 <-> F1 |
+| `ltau_f1_f2`, `ltau_f2_f1` | log(86), log(51) months | Table 3 'Fitted parameters', F1 <-> F2 |
+| `ltau_f2_f3`, `ltau_f3_f2` | log(97), log(208) months | Table 3 'Fitted parameters', F2 <-> F3 |
+| `ltau_f3_f4`, `ltau_f4_f3` | log(116), log(526) months | Table 3 'Fitted parameters', F3 <-> F4 |
+| `fprog` | 0.64 | Table 3 'Progressor fraction'; Discussion ('64%') |
+| `ltau_f0_f1_cusi2016` ... `ltau_f3_f4_cusi2016` | log(9.3), log(68), log(52), log(374) months | Table 3 'Placebo (alpha)' Forward column |
+| Placebo backward taus = natural history | 10, 51, 208, 526 months | Table 3 'Placebo (alpha)' Backward column; Methods (alpha acts on forward rates only) |
+| `ltau_*_pioglitazone` (8 values) | 139, 3.8, 1750, 7.6, 1570, 171, 374000, 2140 months | Table 3 'Pioglitazone (alpha beta)' columns |
+| Rates `p = 1/tau`; `alpha`, `beta` as rate multipliers | -- | Table 3 footnote ('tau_n Reaction Time (months) 1/p_n'); `fibrosis_model_construct.m` |
+| Time unit months | -- | Methods 'Model development' |
+
+# Typical-value trajectories
+
+Each subject starts with probability 1 in the stage given by
+`FIBROSIS_STAGE_BL`. The plot shows the stage probabilities over 24 months for
+starts in F1 and F2 under natural history, the Cusi 2016 placebo arm and the
+Cusi 2016 pioglitazone arm.
+
+```{r helpers}
+arms <- tibble::tibble(
+  arm = factor(
+    c("Natural history", "Cusi 2016 placebo", "Cusi 2016 pioglitazone"),
+    levels = c("Natural history", "Cusi 2016 placebo", "Cusi 2016 pioglitazone")
+  ),
+  STUDY_CUSI2016 = c(0L, 1L, 1L),
+  TRT_PIOGLITAZONE = c(0L, 0L, 1L)
+)
+
+# One subject per row of `cov`, observed at `times` on an ODE state.
+solve_cov <- function(cov, times, params = NULL) {
+  cov <- dplyr::mutate(cov, id = dplyr::row_number())
+  ev <- tidyr::crossing(cov, time = times) |>
+    dplyr::mutate(evid = 0L, cmt = "fib_f0") |>
+    dplyr::arrange(id, time)
+  sim <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    params = params,
+    rtol = 1e-10,
+    atol = 1e-12,
+    returnType = "data.frame"
+  )
+  sim <- dplyr::select(sim, id, time, starts_with("p_stage"), fib_score)
+  out <- dplyr::left_join(
+    dplyr::mutate(sim, id = as.integer(as.character(id))),
+    cov,
+    by = "id"
+  )
+  stopifnot(nrow(out) == nrow(ev), !anyNA(out$fib_score))
+  out
+}
+
+stage_cols <- paste0("p_stage", 0:4)
+```
+
+```{r trajectories, fig.height = 6}
+cov_traj <- tidyr::crossing(arms, FIBROSIS_STAGE_BL = c(1L, 2L))
+traj <- solve_cov(cov_traj, seq(0, 24, by = 0.25))
+traj_long <- traj |>
+  tidyr::pivot_longer(all_of(stage_cols), names_to = "stage", values_to = "prob") |>
+  dplyr::mutate(
+    stage = sub("p_stage", "F", stage),
+    start = paste0("Start in F", FIBROSIS_STAGE_BL)
+  )
+
+# Probabilities of a closed chain must sum to one at every time.
+stopifnot(max(abs(rowSums(traj[, stage_cols]) - 1)) < 1e-8)
+
+ggplot(traj_long, aes(time, prob, colour = stage)) +
+  geom_line(linewidth = 0.8) +
+  facet_grid(start ~ arm) +
+  labs(x = "Time (months)", y = "Probability of stage", colour = "Stage") +
+  theme_bw()
+```
+
+# Check 1: the ODE solution equals the chain's transition matrix
+
+For a constant-rate chain the stage probabilities are `pi(0) %*% expm(Q t)`,
+where `Q` is the generator matrix. This closed form is computed here by eigen
+decomposition from the same `ini()` values and compared with the ODE solve. It
+confirms that every rate enters the right equation with the right sign and that
+the progressor split is applied to the right state.
+
+```{r closed-form}
+tau_of <- function(arm) {
+  nm <- c("f0_f1", "f1_f0", "f1_f2", "f2_f1", "f2_f3", "f3_f2", "f3_f4", "f4_f3")
+  tau <- exp(theta[paste0("ltau_", nm)])
+  if (arm != "Natural history") {
+    fwd <- c("f0_f1", "f1_f2", "f2_f3", "f3_f4")
+    tau[paste0("ltau_", fwd)] <- exp(theta[paste0("ltau_", fwd, "_cusi2016")])
+  }
+  if (arm == "Cusi 2016 pioglitazone") {
+    tau <- exp(theta[paste0("ltau_", nm, "_pioglitazone")])
+  }
+  unname(tau)
+}
+
+generator <- function(tau) {
+  k <- 1 / tau
+  q <- matrix(0, 6, 6) # states: F0 non-progressor, F0 progressor, F1..F4
+  for (s in 0:3) {
+    q[s + 2, s + 3] <- k[2 * s + 1]
+    q[s + 3, s + 2] <- k[2 * s + 2]
+  }
+  diag(q) <- -rowSums(q)
+  q
+}
+
+closed_form <- function(arm, start, t) {
+  e <- eigen(generator(tau_of(arm)))
+  p0 <- numeric(6)
+  if (start == 0) {
+    p0[1:2] <- c(1 - theta[["fprog"]], theta[["fprog"]])
+  } else {
+    p0[start + 2] <- 1
+  }
+  p <- Re(p0 %*% e$vectors %*% diag(exp(e$values * t)) %*% solve(e$vectors))
+  c(p[1] + p[2], p[3:6])
+}
+
+cov_cf <- tidyr::crossing(arms, FIBROSIS_STAGE_BL = 0:4)
+cf_times <- c(0, 6, 18, 60, 156)
+ode <- solve_cov(cov_cf, cf_times)
+cf <- t(mapply(
+  closed_form,
+  as.character(ode$arm),
+  ode$FIBROSIS_STAGE_BL,
+  ode$time
+))
+max_abs_diff <- max(abs(as.matrix(ode[, stage_cols]) - cf))
+max_abs_diff
+# Tight solver tolerances above; the measured difference is about 1e-10.
+stopifnot(max_abs_diff < 1e-7)
+```
+
+# Check 2: the authors' stochastic algorithm averages to the ODE solution
+
+The model code (`next_reaction.m`, `run_fibrosis_model.m`) moves each subject
+by drawing an exponential waiting time for every transition out of its current
+stage and taking the shortest. That algorithm is re-implemented below in R
+(without the code's monthly output grid) for 4000 subjects per starting stage
+under natural history, and the stage proportions at 36 months are compared with
+the ODE probabilities.
+
+```{r gillespie}
+simulate_path <- function(start, tau, t_end, fprog) {
+  k <- 1 / tau
+  forward <- c(k[1], k[3], k[5], k[7], 0)
+  backward <- c(0, k[2], k[4], k[6], k[8])
+  if (start == 0 && stats::runif(1) > fprog) {
+    return(0L) # non-progressor
+  }
+  s <- start
+  t <- 0
+  repeat {
+    rates <- c(forward[s + 1], backward[s + 1])
+    waits <- ifelse(rates > 0, stats::rexp(2, pmax(rates, 1e-300)), Inf)
+    t <- t + min(waits)
+    if (t > t_end) {
+      return(as.integer(s))
+    }
+    s <- if (which.min(waits) == 1) s + 1 else s - 1
+  }
+}
+
+set.seed(20230530)
+n_per_start <- 4000
+tau_nh <- tau_of("Natural history")
+mc <- tidyr::crossing(start = 0:4, rep = seq_len(n_per_start)) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(end = simulate_path(start, tau_nh, 36, theta[["fprog"]])) |>
+  dplyr::ungroup() |>
+  dplyr::count(start, end) |>
+  tidyr::complete(start = 0:4, end = 0:4, fill = list(n = 0L)) |>
+  dplyr::mutate(p_mc = n / n_per_start)
+
+ode36 <- solve_cov(dplyr::filter(cov_cf, arm == "Natural history"), c(0, 36)) |>
+  dplyr::filter(time == 36) |>
+  tidyr::pivot_longer(all_of(stage_cols), names_to = "end", values_to = "p_ode") |>
+  dplyr::transmute(start = FIBROSIS_STAGE_BL, end = as.integer(sub("p_stage", "", end)), p_ode)
+
+mc_cmp <- dplyr::inner_join(mc, ode36, by = c("start", "end")) |>
+  dplyr::mutate(
+    se = sqrt(pmax(p_ode * (1 - p_ode), 1e-12) / n_per_start),
+    z = (p_mc - p_ode) / se
+  )
+stopifnot(nrow(mc_cmp) == 25)
+
+mc_cmp |>
+  dplyr::filter(p_ode > 1e-4) |>
+  dplyr::transmute(
+    Start = paste0("F", start), End = paste0("F", end),
+    `ODE probability` = signif(p_ode, 3),
+    `Stochastic proportion` = signif(p_mc, 3),
+    `z` = round(z, 2)
+  ) |>
+  knitr::kable()
+
+# 25 binomial comparisons; |z| < 4.5 has a family-wise false-alarm rate
+# below 1e-4. A misplaced rate (forward and backward swapped, the progressor
+# split on the wrong stage) moves the affected cells by tens of standard errors.
+stopifnot(max(abs(mc_cmp$z[mc_cmp$p_ode > 1e-4])) < 4.5)
+```
+
+# Replicate Figure 3: fit to the observational paired-biopsy data
+
+The baseline-by-follow-up stage counts below are the eight data tables in
+`RunPlaceboFunc.m` of the model code (218 patients, matching the paper's total).
+The expected counts are `n_start * P(end | start, t)`, and the error bars are
+the binomial standard deviation `sqrt(n p (1 - p))` of a cohort of that size,
+which is the spread of the authors' replicate simulations. The paper states
+that 85% of the fitted data lie within two standard deviations of the
+observations (Results 'Observational data fitting').
+
+```{r fig3-data}
+obs_tables <- list(
+  "Harrison (6 months)" = list(t = 6, m = c(3, 0, 0, 0, 0, 8, 3, 2, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0, 0, 0, 0, 0, 0)),
+  "Ratziu (24 months)" = list(t = 24, m = c(0, 0, 0, 0, 0, 1, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)),
+  "Wong (36 months)" = list(t = 36, m = c(17, 7, 0, 1, 1, 8, 7, 1, 2, 0, 4, 1, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1)),
+  "Hui (48 months)" = list(t = 48, m = c(2, 3, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)),
+  "Evans (60 months)" = list(t = 60, m = c(4, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)),
+  "Chan (72 months)" = list(t = 72, m = c(0, 2, 2, 0, 0, 0, 8, 7, 1, 1, 0, 0, 8, 8, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 1)),
+  "McPherson (96 months)" = list(t = 96, m = c(4, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)),
+  "Ekstedt (156 months)" = list(t = 156, m = c(20, 8, 7, 3, 0, 6, 9, 4, 1, 1, 0, 5, 1, 2, 3, 0, 0, 1, 1, 2, 0, 0, 0, 0, 0))
+)
+obs <- dplyr::bind_rows(lapply(names(obs_tables), function(nm) {
+  tibble::tibble(
+    study = nm,
+    time = obs_tables[[nm]]$t,
+    start = rep(0:4, each = 5),
+    end = rep(0:4, times = 5),
+    n_obs = obs_tables[[nm]]$m
+  )
+})) |>
+  dplyr::group_by(study, start) |>
+  dplyr::mutate(n_start = sum(n_obs)) |>
+  dplyr::ungroup()
+stopifnot(sum(obs$n_obs) == 218)
+
+pred_nh <- solve_cov(
+  dplyr::filter(cov_cf, arm == "Natural history"),
+  c(0, sort(unique(obs$time)))
+) |>
+  tidyr::pivot_longer(all_of(stage_cols), names_to = "end", values_to = "p") |>
+  dplyr::transmute(time, start = FIBROSIS_STAGE_BL, end = as.integer(sub("p_stage", "", end)), p)
+
+fit <- obs |>
+  dplyr::filter(n_start > 0) |>
+  dplyr::left_join(pred_nh, by = c("time", "start", "end")) |>
+  dplyr::mutate(
+    n_pred = n_start * p,
+    sd_pred = sqrt(n_start * p * (1 - p)),
+    within_2sd = abs(n_obs - n_pred) <= 2 * sd_pred + 1e-9
+  )
+stopifnot(!anyNA(fit$n_pred))
+frac_within <- mean(fit$within_2sd)
+frac_within
+# Deterministic quantity; the paper reports 85% by visual inspection.
+stopifnot(abs(frac_within - 0.85) < 0.08)
+```
+
+```{r fig3, fig.height = 8}
+fig3_studies <- c("Harrison (6 months)", "Wong (36 months)", "Chan (72 months)", "Ekstedt (156 months)")
+fit |>
+  dplyr::filter(study %in% fig3_studies) |>
+  dplyr::mutate(study = factor(study, levels = fig3_studies)) |>
+  dplyr::select(study, start, end, Observed = n_obs, Model = n_pred, sd_pred) |>
+  tidyr::pivot_longer(c(Observed, Model), names_to = "source", values_to = "count") |>
+  dplyr::mutate(
+    sd_pred = ifelse(source == "Model", sd_pred, NA_real_),
+    start = paste0("Start F", start),
+    end = paste0("F", end)
+  ) |>
+  ggplot(aes(end, count, fill = source)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.75) +
+  geom_errorbar(
+    aes(ymin = pmax(count - sd_pred, 0), ymax = count + sd_pred),
+    position = position_dodge(width = 0.8), width = 0.3, na.rm = TRUE
+  ) +
+  facet_grid(start ~ study, scales = "free_y") +
+  labs(x = "Final fibrosis stage", y = "Number of patients", fill = NULL) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+Replicates Figure 3 of Meyer 2023 (expected counts with +/- 1 SD rather than
+the mean and SD of 500 replicate simulations).
+
+# Replicate Figure 4: sensitivity of the average fibrosis score
+
+Each of the eight natural-history rates is multiplied by a fold change from
+0.001 to 100 while the others stay at their Table 3 values; the outcome is the
+change in average fibrosis score over 24 months minus the change at fold 1
+('pbo subtracted'). As in `sensitivity_analysis.m`, the cohort has 20 patients
+in each of F0-F4. The sweep is run through `rxSolve()` with one parameter set
+per subject.
+
+```{r fig4, fig.height = 6}
+rate_names <- c("f0_f1", "f1_f0", "f1_f2", "f2_f1", "f2_f3", "f3_f2", "f3_f4", "f4_f3")
+rate_labels <- c("p1: F0 -> F1", "p2: F1 -> F0", "p3: F1 -> F2", "p4: F2 -> F1", "p5: F2 -> F3", "p6: F3 -> F2", "p7: F3 -> F4", "p8: F4 -> F3")
+folds <- 10^seq(-3, 2, by = 0.25)
+sweep <- tidyr::crossing(rate = seq_along(rate_names), fold = folds, FIBROSIS_STAGE_BL = 0:4) |>
+  dplyr::mutate(STUDY_CUSI2016 = 0L, TRT_PIOGLITAZONE = 0L)
+sweep_params <- as.data.frame(matrix(theta, nrow(sweep), length(theta), byrow = TRUE, dimnames = list(NULL, names(theta))))
+for (i in seq_len(nrow(sweep))) {
+  nm <- paste0("ltau_", rate_names[sweep$rate[i]])
+  # A fold change on a rate divides its mean reaction time.
+  sweep_params[[nm]][i] <- theta[[nm]] - log(sweep$fold[i])
+}
+sens <- solve_cov(sweep, c(0, 24), params = sweep_params) |>
+  dplyr::filter(time == 24) |>
+  dplyr::group_by(rate, fold) |>
+  dplyr::summarise(change = mean(fib_score - FIBROSIS_STAGE_BL), .groups = "drop") |>
+  dplyr::group_by(rate) |>
+  dplyr::mutate(delta = change - change[abs(log10(fold)) < 1e-9]) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(param = factor(rate_labels[rate], levels = rate_labels[c(1, 3, 2, 4, 5, 7, 6, 8)]))
+
+ggplot(sens, aes(fold, delta)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_line(linewidth = 0.8) +
+  scale_x_log10() +
+  facet_wrap(~param, ncol = 2) +
+  labs(x = "Parameter fold change", y = "Change in average fibrosis score\nat 24 months (fold 1 subtracted)") +
+  theme_bw()
+```
+
+Replicates Figure 4 of Meyer 2023. The end points read from the published
+panels are compared below; the deterministic curves remove the replicate noise
+the paper shows as its SEM band.
+
+```{r fig4-check}
+delta_at <- function(r, f) sens$delta[sens$rate == r & abs(log10(sens$fold) - log10(f)) < 1e-9]
+fig4 <- tibble::tribble(
+  ~Parameter, ~Fold, ~Figure4, ~rate,
+  "p1: F0 -> F1", 0.001, -0.25, 1,
+  "p2: F1 -> F0", 10, -0.25, 2,
+  "p2: F1 -> F0", 100, -0.30, 2,
+  "p3: F1 -> F2", 100, 0.50, 3,
+  "p4: F2 -> F1", 100, -0.30, 4,
+  "p5: F2 -> F3", 100, 0.30, 5,
+  "p6: F3 -> F2", 100, -0.30, 6,
+  "p7: F3 -> F4", 100, 0.20, 7,
+  "p8: F4 -> F3", 100, -0.25, 8
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(Model = round(delta_at(rate, Fold), 2)) |>
+  dplyr::ungroup()
+knitr::kable(dplyr::select(fig4, Parameter, Fold, `Figure 4 (read from plot)` = Figure4, Model))
+# Values read from the plot to about +/- 0.05; a rate placed in the wrong
+# equation changes these end points by 0.2 or more.
+stopifnot(nrow(fig4) == 9, max(abs(fig4$Model - fig4$Figure4)) < 0.12)
+```
+
+The Results text says a 10-fold increase of `p2` gives "a 0.5-point decrease"
+in the average fibrosis score, whereas Figure 4 itself shows about -0.25 at
+10-fold, which the model reproduces (`r round(delta_at(2, 10), 2)`). The
+Methods say the sensitivity cohort was the Cusi 2016 baseline distribution;
+the code uses 20 patients per stage, and only the code's cohort reproduces the
+figure.
+
+# Replicate Figure 5: Cusi 2016 placebo and pioglitazone arms at 18 months
+
+The baseline counts are Table 2 (placebo 20/22/4/5/0, pioglitazone
+15/22/6/7/0). Figure 5A/B show the authors' model as blue bars; the values
+below were read from those bars by the maintainers.
+
+```{r fig5}
+cusi_n <- list(
+  "Cusi 2016 placebo" = c(20, 22, 4, 5, 0),
+  "Cusi 2016 pioglitazone" = c(15, 22, 6, 7, 0)
+)
+pred_cusi <- solve_cov(dplyr::filter(cov_cf, arm != "Natural history"), c(0, 18)) |>
+  dplyr::filter(time == 18) |>
+  dplyr::mutate(n_start = mapply(function(a, s) cusi_n[[a]][s + 1], as.character(arm), FIBROSIS_STAGE_BL))
+counts_cusi <- pred_cusi |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(dplyr::across(all_of(stage_cols), ~ sum(.x * n_start)), .groups = "drop")
+
+fig5_model <- list(
+  "Cusi 2016 placebo" = c(22, 16, 5, 6, 0),
+  "Cusi 2016 pioglitazone" = c(33, 6, 3, 7, 0)
+)
+fig5_tab <- counts_cusi |>
+  tidyr::pivot_longer(all_of(stage_cols), names_to = "stage", values_to = "Model") |>
+  dplyr::mutate(
+    stage = as.integer(sub("p_stage", "", stage)),
+    `Figure 5 model bar` = mapply(function(a, s) fig5_model[[a]][s + 1], as.character(arm), stage),
+    Model = round(Model, 1)
+  )
+fig5_tab |>
+  dplyr::mutate(stage = paste0("F", stage)) |>
+  dplyr::rename(Arm = arm, Stage = stage, `Packaged model (expected count)` = Model) |>
+  knitr::kable()
+
+mean_change <- pred_cusi |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(change = sum(n_start * (fib_score - FIBROSIS_STAGE_BL)) / sum(n_start), .groups = "drop")
+mean_change |>
+  dplyr::rename(Arm = arm, `Expected change in average fibrosis score at 18 months` = change) |>
+  knitr::kable(digits = 2)
+
+plc <- dplyr::filter(fig5_tab, arm == "Cusi 2016 placebo")
+# Placebo arm: Table 3 'Placebo (alpha)' reproduces Figure 5A bar for bar.
+stopifnot(nrow(plc) == 5, max(abs(plc$Model - plc$`Figure 5 model bar`)) < 1.5)
+```
+
+The placebo arm reproduces Figure 5A (expected change in average fibrosis
+score `r round(mean_change$change[mean_change$arm == "Cusi 2016 placebo"], 2)`,
+against no change observed). **The pioglitazone arm does not reproduce
+Figure 5B.** With the Table 3 pioglitazone taus, F1 empties into F0 within a
+few months (F1 -> F0 tau 3.8 months against F0 -> F1 tau 139 months), so the
+model expects about 41 / 2 / 1 / 6 patients in F0 / F1 / F2 / F3 at 18 months,
+while the paper's own model bars show about 33 / 6 / 3 / 7 (observed
+28 / 16 / 2 / 4). The predicted mean change,
+`r round(mean_change$change[mean_change$arm == "Cusi 2016 pioglitazone"], 2)`,
+is larger than the -0.5 the authors targeted. No single reading of Table 3
+(a misplaced decimal on one tau, beta applied without alpha, alpha applied
+twice) reproduces all four Figure 5B bars, so the table values are packaged as
+printed. See Assumptions and deviations.
+
+# Replicate Figure 6: placebo response by baseline stage
+
+Figure 6 uses the Cusi 2016 placebo rates over 12 months. A patient
+"improves" when the final stage is lower than the baseline stage and
+"declines" when it is higher.
+
+```{r fig6}
+cov6 <- dplyr::filter(cov_cf, arm == "Cusi 2016 placebo", FIBROSIS_STAGE_BL <= 3)
+p12 <- solve_cov(cov6, c(0, 12)) |>
+  dplyr::filter(time == 12)
+pm <- as.matrix(p12[, stage_cols])
+fig6a <- tibble::tibble(
+  start = p12$FIBROSIS_STAGE_BL,
+  improved = 100 * vapply(seq_len(nrow(pm)), function(i) sum(pm[i, seq_len(start[i])]), numeric(1)),
+  declined = 100 * vapply(seq_len(nrow(pm)), function(i) sum(pm[i, (start[i] + 2):5]), numeric(1))
+) |>
+  dplyr::mutate(
+    unchanged = 100 - improved - declined,
+    fig_improved = c(0, 40, 16, 4),
+    fig_declined = c(30, 9, 16, 3)
+  )
+fig6a |>
+  dplyr::transmute(
+    `Baseline stage` = paste0("F", start),
+    `Improved (model)` = round(improved, 1), `Improved (Figure 6A)` = fig_improved,
+    `Declined (model)` = round(declined, 1), `Declined (Figure 6A)` = fig_declined
+  ) |>
+  knitr::kable()
+# Figure 6A bars read to about +/- 2 percentage points.
+stopifnot(
+  nrow(fig6a) == 4,
+  max(abs(fig6a$improved - fig6a$fig_improved)) < 4,
+  max(abs(fig6a$declined - fig6a$fig_declined)) < 4
+)
+
+improved_share <- function(w) sum(w[2:4] * fig6a$improved[2:4]) / sum(w)
+typical <- c(0.346, 0.435, 0.099, 0.1188) # Figure 6B cohort (35/44/10/12% F0-F3)
+f2f3 <- c(0, 0, 0.5, 0.5) # Figure 6C cohort
+claims6 <- tibble::tibble(
+  Cohort = c("Typical (35% F0, 44% F1, 10% F2, 12% F3)", "50% F2, 50% F3"),
+  `Model (% improved)` = round(c(improved_share(typical), improved_share(f2f3)), 1),
+  Paper = c("20% (Discussion; Figure 6B about 20%)", "13% (Discussion; Figure 6C about 10%)")
+)
+knitr::kable(claims6)
+stopifnot(abs(claims6$`Model (% improved)`[1] - 20) < 2, abs(claims6$`Model (% improved)`[2] - 12) < 2.5)
+```
+
+The model reproduces the Results statements that "40% of patients categorized
+with stage 1 fibrosis will improve by one stage, whereas only 20% of patients
+in stage 2 will improve" and the cohort-level placebo responses of Figure 6B
+and 6C, whose own value lies between the 13% of the Discussion and the 10% of
+the figure.
+
+# PKNCA
+
+Not applicable. The model has no drug concentration: the pioglitazone effect is
+an arm indicator acting on transition rates, and the outputs are stage
+probabilities. The validation above replaces NCA with the closed-form,
+stochastic-algorithm and published-figure checks.
+
+# Assumptions and deviations
+
+* **Expected probabilities instead of simulated paths.** The paper simulates
+  individual patients with a next-reaction algorithm and averages replicate
+  trials. The packaged model gives the expected stage probabilities exactly
+  (Check 1); individual stages can be drawn from them, and replicate-trial
+  spread follows a multinomial distribution per baseline stage. Check 2 shows
+  the authors' algorithm converges to these probabilities.
+* **Evaluation time.** The model code records each simulated path on a monthly
+  grid that starts at month 0 and reads the outcome at grid index `T_end`,
+  which is month `T_end - 1`, with transitions rounded to the nearest month.
+  The packaged model is evaluated at the nominal biopsy time. The difference
+  is small at these rates (for the Figure 6B cohort, 20.1% improved at 12
+  months against 19.7% at 11 months).
+* **Pioglitazone arm disagrees with Figure 5B.** The Table 3 pioglitazone
+  taus are packaged as printed. They predict more F0 and less F1 at 18 months
+  than the paper's own Figure 5B model bars (see Figure 5 above). The authors'
+  fitting objective (`scoreFibrosisModel_DistributionDelta.m`) combined the
+  final distribution with penalties on the average change (target -0.5) and on
+  its SD, so a poor distribution fit is possible, but it does not explain why
+  the table does not reproduce the figure. The function that converts the
+  fitted betas into the Table 3 column is not in the published code.
+* **Placebo and pioglitazone effects of Belfort 2006 and Aithal 2008** are not
+  packaged: the authors fitted a separate alpha set to each of those trials but
+  did not report it. `TRT_PIOGLITAZONE = 1` with `STUDY_CUSI2016 = 0` applies
+  the Cusi 2016 betas to the natural-history rates, a combination the paper
+  never fitted.
+* **Natural-history values.** The packaged values are the rounded Table 3
+  taus. The `final_parameters.mat` file in the model code differs slightly
+  (for example p8 = 0.00185/month, tau 539 months, against 526 in Table 3;
+  progressor fraction 0.6416 against 0.64); the table is taken as the
+  published final estimate.
+* **Observational data.** The model code fits eight data tables (including a
+  McPherson cohort at 96 months) whose total, 218 patients, matches the paper,
+  whereas the Methods list seven studies. Figure 3D is labelled "56 months" for
+  Ekstedt 2006; the Methods and the code use 156 months.
+* **Fibrosis staging.** Kleiner and Brunt staging are treated as the same 0-4
+  scale, as in the source.
+* No erratum or correction to the article was found (checked 2026-12-25).
