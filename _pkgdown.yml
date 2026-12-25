@@ -3704,6 +3704,8 @@ navbar:
         href: articles/Sato_2025_dexmedetomidine_rat.html
       - text: "Dextroamphetamine (Castelli 2022)"
         href: articles/Castelli_2022_dextroamphetamine.html
+      - text: "Dextroamphetamine (Dolder 2017)"
+        href: articles/Dolder_2017_amphetamine.html
       - text: "Dextromethorphan (Rezaee 2025)"
         href: articles/Rezaee_2025_dextromethorphan.html
       - text: "Dextromethorphan (TerHeine 2014)"
@@ -7578,6 +7580,8 @@ navbar:
         href: articles/Watson_2010_liraglutide.html
       - text: "Liraglutide qsp (Bosch 2022)"
         href: articles/Bosch_2022_liraglutide_qsp.html
+      - text: "Lisdexamfetamine (Dolder 2017)"
+        href: articles/Dolder_2017_amphetamine.html
       - text: "Lisinopril (Thomson 1989)"
         href: articles/Thomson_1989_lisinopril.html
       - text: "Lisinopril rat (Medhora 2021)"
@@ -15909,6 +15913,7 @@ articles:
   - articles/Dohmann_2025_piperacillin
   - articles/Doi_2017_nc6004
   - articles/DoldanMartelli_2013_EGF_IFN_chimera
+  - articles/Dolder_2017_amphetamine
   - articles/Dolder_2017_lysergide
   - articles/DominguezMore_2024_rutin_physalis
   - articles/Donadello_2014_vancomycin
