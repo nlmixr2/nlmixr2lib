@@ -18,3 +18,4 @@
 ^air\.toml$
 ^\.git-blame-ignore-revs$
 ^design$
+^reports$
