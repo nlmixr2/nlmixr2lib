@@ -2528,6 +2528,8 @@ navbar:
         href: articles/Canini_2015_danoprevir.html
       - text: "Dapagliflozin (Kobuchi 2025)"
         href: articles/Kobuchi_2025_dapagliflozin.html
+      - text: "Dapagliflozin (Parkinson 2019)"
+        href: articles/Parkinson_2019_dapagliflozin.html
       - text: "Dapagliflozin (Sokolov 2023)"
         href: articles/Sokolov_2023_dapagliflozin.html
       - text: "Dapagliflozin (vanderWalt 2013)"
@@ -13885,6 +13887,7 @@ articles:
   - articles/Park_2025_donepezil
   - articles/Park_2025_efineptakin_alfa
   - articles/Park_2026_tigecycline
+  - articles/Parkinson_2019_dapagliflozin
   - articles/Parkinson_2025_balcinrenone
   - articles/Parmar_2023_spectinamides_pbpk
   - articles/ParraGuillen_2013_tumor_immunotherapy

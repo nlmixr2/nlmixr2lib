@@ -30069,7 +30069,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:**
   - `AUC` -- the printed variable name in Sokolov 2023 Supplementary Equations 1-3 and the Table 1 measurement row "Dapagliflozin AUC".
   - `AUC0-24h` -- the printed name in Yao 2023 Equation 2, Figure 2 and the PK/PD model section. Same units and orientation as the canonical, so no value transformation.
-- **Example models:** `Sokolov_2023_dapagliflozin.R` (semi-mechanistic exposure-response model on the basal insulin dose, CGM glucose and HbA1c ratios in adults with type 1 diabetes; AUC_DAPA drives all three Imax terms), `Yao_2023_sglt2_endpoints_mbma.R` (study-arm-level steady-state 24 h AUC driving the shared-Emax / drug-specific-EC50 model of the dUGEc translational biomarker, which then lowers FPG linearly and HbA1c through an indirect-response turnover model).
+- **Example models:** `Sokolov_2023_dapagliflozin.R` (semi-mechanistic exposure-response model on the basal insulin dose, CGM glucose and HbA1c ratios in adults with type 1 diabetes; AUC_DAPA drives all three Imax terms), `Yao_2023_sglt2_endpoints_mbma.R` (study-arm-level steady-state 24 h AUC driving the shared-Emax / drug-specific-EC50 model of the dUGEc translational biomarker, which then lowers FPG linearly and HbA1c through an indirect-response turnover model), `Parkinson_2019_dapagliflozin.R` (longitudinal exposure-response Emax model of HbA1c over 24 weeks in adults with type 1 diabetes from DEPICT-1 and DEPICT-2).
 - **Notes:** Specific scope because the column meaning is tied to dapagliflozin and to a q24h steady-state AUC convention. Member of the `AUC_<DRUG>` family (`AUC_CARBO`, `AUC_GEM`, `AUC_GCV`, `AUC_PAZO`, `AUC_RTV`, `AUC_EMPA`, `AUC_CANA`, `AUC_HTBZ`, `AUC_LEN`); `AUC_EMPA` is the closest structural analogue -- likewise a per-subject steady-state SGLT2-inhibitor AUC carried out of an upstream popPK into a downstream type 1 diabetes exposure-response model. `AUC_EMPA` and `AUC_CANA` are the other two SGLT2-inhibitor members, which Yao 2023 uses side by side with this one on mutually exclusive study arms; for `Yao_2023_sglt2_endpoints_mbma.R`, compute it from `modellib('Yao_2023_dapagliflozin_mbma')` as total daily dose divided by CL/F -- exact for a linear model at steady state. Distinct from `CINH`, the time-varying plasma SGLT-inhibitor *concentration* regressor used in renal-glucose-reabsorption QSP models, and from `CONMED_SGLT2I`, the binary concomitant-SGLT2-inhibitor indicator. A future dapagliflozin model driven by a different exposure metric (trough concentration, Cmax, dose-normalised AUC, or a cumulative rather than per-interval AUC) should register a parallel canonical rather than overload `AUC_DAPA`.
 
 ### AUC_IPRA (**canonical for the 24 h AUC of ipragliflozin**)
@@ -32404,3 +32404,14 @@ is the experimental condition itself, held constant for the whole solve.
   - `STUDY`, `Study I` / `Study II` -- Bienert 2020 Table 2 ('alphaCO ~ AGE + STUDY'), Table 3 (betaSTUDY) and Table 1S.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
+
+### STUDY_DEPICT2 (**canonical for the DEPICT-2 dapagliflozin T1DM phase 3 trial indicator**)
+- **Description:** 1 = subject enrolled in DEPICT-2 (NCT02460978, sponsor study 230), the second 24-week randomized, double-blind, placebo-controlled phase 3 trial of dapagliflozin 5 or 10 mg once daily as an adjunct to insulin in adults with type 1 diabetes mellitus; 0 = subject enrolled in DEPICT-1 (NCT02268214, sponsor study 229). Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (DEPICT-1 / NCT02268214 / study 229).
+- **Source aliases:**
+  - `study 229` / `study 230` -- Parkinson 2019 Table S4 (placebo effect rows stratified by study 229 = DEPICT-1 and study 230 = DEPICT-2; confirmed against Supporting Figure S2 panels A and B).
+- **Example models:** `Parkinson_2019_dapagliflozin.R` (selects the study-specific longitudinal placebo HbA1c trajectory at weeks 4, 8, 12, 18 and 24).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. Both trials shared the same design, 8-week lead-in period and insulin-reduction recommendations (Parkinson 2019 Table S1), but placebo HbA1c trajectories were estimated separately per study.
