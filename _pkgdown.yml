@@ -7122,6 +7122,8 @@ navbar:
         href: articles/Kiriyama_2024_nifedipine_captopril_rat.html
       - text: "Nilotinib (Mauro 2025)"
         href: articles/Mauro_2025_nilotinib.html
+      - text: "Nilotinib invitro qsp (Kaveh 2017)"
+        href: articles/Kaveh_2017_nilotinib.html
       - text: "Nilotinib lowfat (Mauro 2025)"
         href: articles/Mauro_2025_nilotinib.html
       - text: "Nimotuzumab (deCastroSuarez 2020)"
@@ -12998,6 +13000,7 @@ articles:
   - articles/Kato_2021_amikacin
   - articles/Kaufman_1999_phenylalanine
   - articles/Kaushal_2024_mRNA0184
+  - articles/Kaveh_2017_nilotinib
   - articles/Kawaguchi_2018_cefiderocol
   - articles/Kawaguchi_2021_cefiderocol
   - articles/Kawamura_2018_eribulin
