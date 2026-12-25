@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Green 2014 tafenoquine concentration-QTcF model with moxifloxacin positive control ([doi:10.1002/jcph.302](https://doi.org/10.1002/jcph.302)) -- healthy volunteers in a thorough QT study (registers the covariates `CP_TAFENOQUINE_NGML` and `CP_MOXIFLOXACIN_NGML`).
+- Add Cao 2013 levofloxacin single-dose and multiple-dose two-compartment models ([doi:10.1111/jcpt.12074](https://doi.org/10.1111/jcpt.12074)) -- healthy Chinese adult men given 750 mg IV.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
