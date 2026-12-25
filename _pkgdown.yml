@@ -634,10 +634,10 @@ navbar:
         href: articles/Wang_2024_amphenmulin.html
       - text: "Amphenmulin pkpd index (Wang 2024)"
         href: articles/Wang_2024_amphenmulin.html
-      - text: "Amphetamine d (FDA 2017)"
-        href: articles/FDA_2017_amphetamine.html
-      - text: "Amphetamine l (FDA 2017)"
-        href: articles/FDA_2017_amphetamine.html
+      - text: "Amphetamine (Li 2014)"
+        href: articles/Li_2014_methamphetamine_ethanol_toxicokinetics.html
+      - text: "Amphetamine ethanol (Li 2014)"
+        href: articles/Li_2014_methamphetamine_ethanol_toxicokinetics.html
       - text: "AmphotericinB deoxycholate (Le 2019)"
         href: articles/Le_2019_amphotericinB_deoxycholate.html
       - text: "AmphotericinB deoxycholate (Stott 2018)"
@@ -8194,10 +8194,10 @@ navbar:
         href: articles/Shiran_2011_methadone.html
       - text: "Methadone (Watt 2026)"
         href: articles/Watt_2026_methadone.html
-      - text: "Methanol (Perkins 1995)"
-        href: articles/Perkins_1995_methanol.html
-      - text: "Methanol ethanol (Perkins 1995)"
-        href: articles/Perkins_1995_methanol.html
+      - text: "Methamphetamine (Li 2014)"
+        href: articles/Li_2014_methamphetamine_ethanol_toxicokinetics.html
+      - text: "Methamphetamine ethanol (Li 2014)"
+        href: articles/Li_2014_methamphetamine_ethanol_toxicokinetics.html
       - text: "Methotrexate (Arshad 2021)"
         href: articles/Arshad_2021_methotrexate.html
       - text: "Methotrexate (Aumente 2006)"
@@ -16953,6 +16953,7 @@ articles:
   - articles/Li_2012_DPDFT
   - articles/Li_2012_clozapine
   - articles/Li_2012_dexamethasone_rat
+  - articles/Li_2014_methamphetamine_ethanol_toxicokinetics
   - articles/Li_2014_oseltamivir_amantadine_influenza
   - articles/Li_2014_penicillinG
   - articles/Li_2015_abrilumab

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Stadnicka-Michalak 2014 in vitro fish-cell toxicokinetics ([doi:10.1371/journal.pone.0092303](https://doi.org/10.1371/journal.pone.0092303)) -- non-volatile organic chemicals in the RTgill-W1 rainbow trout gill cell line, predicted from log KOW.
+- Add Li 2014 methamphetamine and amphetamine toxicokinetics, alone and with ethanol ([PMID:24734088](https://pubmed.ncbi.nlm.nih.gov/24734088/)) -- rabbits given a single 15 mg/kg intragastric methamphetamine dose.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
