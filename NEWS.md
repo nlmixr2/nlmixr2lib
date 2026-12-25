@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Avedissian 2019 cefepime plasma and CSF PK ([doi:10.1128/mSphere.00595-18](https://doi.org/10.1128/mSphere.00595-18)) -- healthy male Sprague-Dawley rats (four-compartment model with a CSF lag compartment, fitted nonparametrically in Pmetrics).
+- Add Yang 2019 danofloxacin ([doi:10.1186/s12917-019-1783-2](https://doi.org/10.1186/s12917-019-1783-2)) -- healthy fragrance pigs (typical-value model from individual fits).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
