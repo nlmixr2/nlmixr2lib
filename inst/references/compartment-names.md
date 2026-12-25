@@ -8347,6 +8347,18 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Source aliases:** none.
 - **Example models:** `Wright_2013_allopurinol.R` (Wright 2013 doi:10.1007/s00228-013-1478-8 -- sequential 2-cpt allopurinol + 1-cpt oxypurinol model; the metabolite is central_oxy with Cc_oxy observation and independent renal + non-renal clearance components sensitive to CLcr, fat-free mass, and concomitant diuretic use), `HillMcManus_2021_febuxostat_allopurinol.R` (doi:10.1002/psp4.12579 -- apparent 1-cpt oxypurinol model driven by an allopurinol dose: the dose enters `depot_oxy` in mg of allopurinol and `central_oxy` / `Cc_oxy` carry the oxypurinol exposure on the allopurinol-mass scale, with no separate parent state).
 
+### mmpn (**canonical 6-methylmercaptopurine-nucleotide suffix**)
+- **Type:** metabolite-suffix
+- **Role:** 6-methylmercaptopurine nucleotides (6-mMPN), the methylated metabolites of 6-mercaptopurine (6MP) formed by thiopurine S-methyltransferase (TPMT). 6-mMPN is associated with hepatotoxicity rather than the antileukemic effect; the TPMT-governed split between 6-TGN (see `tgn`) and 6-mMPN formation sets the efficacy/toxicity balance of thiopurine therapy. Carried as an apparent central metabolite compartment `central_mmpn` (with `Cc_mmpn`, `lcl_mmpn`, `lvc_mmpn`, `etalcl_mmpn`, `addSd_mmpn`).
+- **Source aliases:** `6-mMPN`, `6-mMPNs`, `mMPN`, `MeMP`.
+- **Example models:** `Hawwa_2008_mercaptopurine.R` (doi:10.1111/j.1365-2125.2008.03281.x -- 6MP + 6-TGN + 6-mMPN pharmacogenetic model).
+
+### tgn (**canonical 6-thioguanine-nucleotide suffix**)
+- **Type:** metabolite-suffix
+- **Role:** 6-thioguanine nucleotides (6-TGN), the active cytotoxic metabolites of 6-mercaptopurine (6MP). Formed intracellularly along the thiopurine salvage pathway and incorporated into DNA, 6-TGN is the moiety responsible for 6MP's antileukemic effect and for its dose-limiting myelosuppression during maintenance therapy of childhood acute lymphoblastic leukemia. Carried as an apparent central metabolite compartment `central_tgn` (with `Cc_tgn`, `lcl_tgn`, `lvc_tgn`, `etalcl_tgn`, `addSd_tgn`) in first-order 6MP PK models. Distinct from the red-cell concentration state `rbc_tgn` (rbcCompartmentRegex), which carries the same analyte per unit of red-cell volume rather than as an apparent central amount.
+- **Source aliases:** `6-TGN`, `6-TGNs`, `TGN`, `E-TGN`.
+- **Example models:** `Hawwa_2008_mercaptopurine.R` (doi:10.1111/j.1365-2125.2008.03281.x -- 6MP + 6-TGN + 6-mMPN pharmacogenetic model) and `Jost_2020_mercaptopurine.R` (doi:10.3389/fphys.2020.00217 -- 6MP to 6-TGN PK driving a Friberg myelosuppression chain).
+
 ### napa (**canonical N-acetylprocainamide suffix**)
 - **Type:** metabolite-suffix
 - **Role:** N-acetylprocainamide (NAPA), the major active metabolite of procainamide formed by hepatic N-acetylation (NAT2). NAPA is a Vaughan-Williams Class III antiarrhythmic in its own right, is predominantly renally cleared, and accumulates alongside the parent in chronic-kidney-disease patients -- parent-plus-NAPA combined exposure is the therapeutic-window target for procainamide dosing in CKD.
