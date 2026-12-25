@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Caruso 2020 alternative complement pathway, hemolysis, and eculizumab QSP model ([doi:10.1371/journal.pcbi.1008139](https://doi.org/10.1371/journal.pcbi.1008139)) -- healthy human homeostasis, paroxysmal nocturnal hemoglobinuria (PNH type 2 and type 3) treated with eculizumab, and in vitro fluid-phase and hemolytic assays.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

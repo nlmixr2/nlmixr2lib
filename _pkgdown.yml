@@ -3246,6 +3246,8 @@ navbar:
         href: articles/Gatault_2015_eculizumab.html
       - text: "Eculizumab (Lee 2024)"
         href: articles/Lee_2024_eculizumab.html
+      - text: "Eculizumab qsp (Caruso 2020)"
+        href: articles/Caruso_2020_eculizumab_qsp.html
       - text: "Edoxaban (Jonsson 2015)"
         href: articles/Jonsson_2015_edoxaban.html
       - text: "Edoxaban (Niebecker 2015)"
@@ -11947,6 +11949,7 @@ articles:
   - articles/Carrothers_2020_dalbavancin
   - articles/Carrothers_2023_dalbavancin
   - articles/Carter_2020_pitavastatin_eltrombopag
+  - articles/Caruso_2020_eculizumab_qsp
   - articles/Castelli_2022_dextroamphetamine
   - articles/CatalanLatorre_2018_taurine_rat
   - articles/Cazaubon_2019_mitotane
