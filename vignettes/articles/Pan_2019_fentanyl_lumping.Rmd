@@ -96,7 +96,7 @@ appropriate.
 build_k <- function(th) {
   p <- as.list(th)
   kp <- function(o) exp(p[[paste0("lpc_", o)]])
-  q <- function(o) p[[paste0("qn_", o)]] * p[[paste0("v_", o)]]
+  q <- function(o) p[[paste0("q_", o, "_density")]] * p[[paste0("v_", o)]]
   kt <- function(o) q(o) / (p[[paste0("v_", o)]] * kp(o))
   st <- c(
     "venous", "arterial", "brain", "heart", "kidney", "liver", "muscle",

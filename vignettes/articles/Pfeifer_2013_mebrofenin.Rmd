@@ -440,15 +440,15 @@ clearances alone and in combination.
 base <- fit_sets[fit_sets$fit == "Mean control data", ]
 scen <- list(
   "Mean control" = base,
-  "1/3 CLuptake,h + 3x CLefflux,h" = mutate(base, ps_inf_liver = ps_inf_liver / 3, ps_eff_liver = ps_eff_liver * 3),
+  "1/3 CLuptake,h + 3x CLefflux,h" = mutate(base, ps_liver_uptake = ps_liver_uptake / 3, ps_liver_efflux = ps_liver_efflux * 3),
   "1/2 CLuptake,h,o + 2x CLefflux,h,o" = mutate(
     base,
-    ps_inf_liver = ps_inf_liver / 2, ps_inf_other = ps_inf_other / 2,
-    ps_eff_liver = ps_eff_liver * 2, ps_eff_other = ps_eff_other * 2
+    ps_liver_uptake = ps_liver_uptake / 2, ps_other_uptake = ps_other_uptake / 2,
+    ps_liver_efflux = ps_liver_efflux * 2, ps_other_efflux = ps_other_efflux * 2
   ),
   "1/2 CLbiliary" = mutate(base, cl_bile = cl_bile / 2),
   # No extrahepatic uptake: the tissue is unreachable.
-  "No extrahepatic compartment" = mutate(base, ps_inf_other = 1e-9)
+  "No extrahepatic compartment" = mutate(base, ps_other_uptake = 1e-9)
 )
 scen_sims <- bind_rows(lapply(names(scen), function(nm) {
   s <- scen[[nm]]
