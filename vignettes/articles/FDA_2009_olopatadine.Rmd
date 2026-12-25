@@ -1,0 +1,643 @@
+---
+title: "Olopatadine (FDA 2009)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Olopatadine (FDA 2009)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+ui <- rxode2::rxode(readModelDb("FDA_2009_olopatadine"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Regulatory review: [FDA Clinical Pharmacology and Pharmacometrics Review, NDA 21-861/S-002 (PATANASE Nasal Spray 0.6%)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/21861%20patanase%20clinpharm%20both.pdf)
+
+This model was fitted by the **sponsor (Alcon Inc.)** to sparse pediatric
+pharmacokinetic data from Study C-07-02 and reported in Section 3.1 (Table 4
+Model 1 and Table 5 Run AL17*) of the FDA Office of Clinical Pharmacology
+Pharmacometric Review for NDA 21-861 Supplement S-002 (submitted 1 June 2009,
+signed 5 November 2009; posted on Drugs@FDA under the original NDA 021861
+approval date of 15 April 2008). The FDA pharmacometrics reviewer conducted an
+independent one-compartment parent-only sensitivity analysis on the same
+dataset (Section 4.4.2, Table 12), but did not print parameter estimates for
+the reviewer's model; only the sponsor's simultaneous parent-plus-metabolites
+model (Model 1, allometric scaling) and its rejected linear-weight comparator
+(Model 2, objective function value 12 points higher) are tabulated in full.
+
+A separate olopatadine model already exists in `nlmixr2lib`:
+`Fidler_2018_olopatadine` is an adult ophthalmic kinetic-pharmacodynamic (K-PD)
+ordinal itching-score model for conjunctival allergen challenge trials and is
+unrelated to this pediatric intranasal PK model.
+
+# Population
+
+The packaged model was developed from Alcon Study C-07-02, a randomized,
+double-masked, vehicle-controlled safety and steady-state pharmacokinetic
+study of the marketed (povidone-free) olopatadine hydrochloride nasal spray
+0.6% in pediatric patients aged 2 to 5 years (2 to under 6 years) with a
+history of allergic rhinitis (Review Section 2.3, p. 6; Section 3.1, p. 28;
+Section 4.4.1, Table 10, p. 38):
+
+* **Sample size**: 132 patients enrolled; 66 patients randomized to
+  olopatadine nasal spray 0.6% (37 aged 2-3 years, 29 aged 4-5 years) and
+  66 to vehicle. Approximately 320 PK observations across the 66 active-arm
+  subjects entered the NONMEM dataset (`Data.090415-084029.csv`).
+* **Demographics**: Median age 3 years (5th-95th percentile 2-5 years) and
+  median body weight 17 kg (5th-95th percentile 12-23 kg; Figure 6B spans
+  approximately 11-30 kg). Review Table 10 (p. 38) prints the Age and Body
+  weight row labels transposed (`Age: 17 (12-23)`, `Body weight: 3 (2-5)`);
+  Figure 6 and the age-group counts confirm that age is 2-5 years and body
+  weight is 12-23 kg. Sex, race, and body surface area were absent from the
+  submitted NONMEM dataset.
+* **Dosing and sampling**: One spray per nostril (1200 ug = 1.2 mg) twice
+  daily for at least 14 days followed by a single morning dose on Day 15
+  (total daily dose 2400 ug = 2.4 mg). Sparse blood samples were drawn on
+  Day 1 at 15-30 min, 1.5-2.5 h, and 5-8 h post-dose, and on Day 15 at
+  pre-dose trough and 1.5-2.5 h post-dose.
+* **Analytes**: Plasma olopatadine, N-desmethylolopatadine (M1), and
+  olopatadine N-oxide (M3) were quantified by HPLC/MS/MS (LLOQ 0.05 ng/mL).
+  A third metabolite, N,N-didesmethylolopatadine (M2), was below its LLOQ
+  (0.25 ng/mL) and was not modeled.
+
+For regulatory bridging, the review also summarizes dense Day 15 PK from Study
+C-03-51 in pediatric seasonal allergic rhinitis patients aged 6 to 11 years
+receiving 0.4% or 0.6% nasal spray with povidone (0.8, 1.2, or 2.4 mg BID;
+Tables 1-3 and 6-7).
+
+The population summary is available programmatically via
+`rxode2::rxode(readModelDb("FDA_2009_olopatadine"))$population`.
+
+# Source trace
+
+Every parameter in `inst/modeldb/specificDrugs/FDA_2009_olopatadine.R` carries
+an inline source-location comment. The table below consolidates the provenance
+for all structural parameters, covariate exponents, random effects, residual
+error terms, and ODE equations.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` | `log(3.42)` (1/h; SE 0.403) | Section 3.1, Table 4 Model 1, p. 29 |
+| `lcl` | `log(49.5)` (L/h at 70 kg; SE 2.58) | Section 3.1, Table 4 Model 1, p. 29 |
+| `lvc` | `log(375)` (L at 70 kg; SE 30.3) | Section 3.1, Table 4 Model 1, p. 29 |
+| `fm_m1` | `fixed(0.1)` (fraction) | Section 3.1 p. 28; Table 4 Model 1, p. 29 |
+| `lcl_m1` | `log(239)` (L/h at 70 kg; SE 13.3) | Section 3.1, Table 4 Model 1, p. 29 |
+| `lvc_m1` | `log(393)` (L at 70 kg; SE 32.4) | Section 3.1, Table 4 Model 1, p. 29 |
+| `fm_m3` | `fixed(0.1)` (fraction) | Section 3.1 p. 28; Table 4 Model 1, p. 29 |
+| `lcl_m3` | `log(191)` (L/h at 70 kg; SE 11.8) | Section 3.1, Table 4 Model 1, p. 29 |
+| `lvc_m3` | `log(100)` (L at 70 kg; SE 11.3) | Section 3.1, Table 4 Model 1, p. 29 |
+| `e_wt_cl` | `fixed(0.75)` on `(WT/70)` | Section 3.1 p. 28; Table 4 Model 1, p. 29 |
+| `e_wt_vc` | `fixed(1)` on `(WT/70)` | Table 4 Model 1, p. 29 |
+| `etalka` | `log(1 + 0.639^2) = 0.3424` (63.90% CV) | Table 4 Model 1, p. 29 |
+| `etalcl` | `log(1 + 0.374^2) = 0.1309` (37.40% CV) | Table 4 Model 1, p. 29 |
+| `etalvc` | `log(1 + 0.541^2) = 0.2567` (54.10% CV) | Table 4 Model 1, p. 29 |
+| `etalcl_m1` (shared on M1 CL and V) | `log(1 + 0.392^2) = 0.1429` (39.20% CV) | Table 4 Model 1, p. 29; Table 5 Run AL16 & Reviewer comment 2, p. 31 |
+| `etalcl_m3` (shared on M3 CL and V) | `log(1 + 0.499^2) = 0.2223` (49.90% CV) | Table 4 Model 1, p. 29; Table 5 Run AL17* & Reviewer comment 2, p. 31 |
+| `propSd`, `propSd_m1`, `propSd_m3` | `fixed(0)` (not printed) | Proportional error noted in Reviewer comment 3, p. 32; magnitudes not printed |
+| `d/dt(depot)`, `d/dt(central)` | 1-compartment, first-order absorption (no lag) and elimination | Section 3.1 p. 28; Table 5 Run AL2, p. 31 |
+| `d/dt(central_m1)`, `d/dt(central_m3)` | Simultaneous 1-compartment metabolites formed via `fm_m1 * kel * central` and `fm_m3 * kel * central` | Section 3.1 p. 28; Table 4 Model 1, p. 29 |
+| `Cc`, `Cc_m1`, `Cc_m3` | `central / vc`, `central_m1 / vc_m1`, `central_m3 / vc_m3` (ug/L = ng/mL) | Section 3.1 p. 28; Table 4, p. 29 |
+
+# Virtual cohort
+
+Original individual PK records from Study C-07-02 are not publicly available.
+We generate a virtual cohort of 200 pediatric patients aged 2 to 5 years
+whose body weights follow a log-normal distribution with median 17 kg and
+5th-95th percentiles of 12-23 kg (truncated to 10-30 kg to match Figure 6B),
+receiving 1200 ug twice daily for 14 days plus a morning dose on Day 15
+(29 doses at 12 h intervals, final dose at `time = 336 h`).
+
+```{r cohort}
+# set.seed() fixes R's RNG for the virtual body weights; rxode2's per-thread
+# simulation RNG varies with thread count, so downstream checks use tolerances
+# that hold across any Monte Carlo draw from this model.
+set.seed(20091105)
+
+n_sub <- 200L
+sdlog_wt <- log(23 / 12) / (2 * qnorm(0.95))
+wt_raw <- rlnorm(n_sub, meanlog = log(17), sdlog = sdlog_wt)
+wt_sub <- pmin(pmax(wt_raw, 10), 30)
+
+subj <- tibble::tibble(
+  id = seq_len(n_sub),
+  WT = wt_sub,
+  treatment = "1200 ug BID (2-5 yr)"
+)
+
+# Observation grid covering Day 1 (0-12 h, including Study C-07-02 nominal
+# times 0.375, 2, and 6.5 h) and Day 15 steady state (336-348 h, including
+# pre-dose 336 h and 2 h post-dose 338 h).
+obs_day1 <- sort(unique(c(0, 0.1, 0.25, 0.375, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 6.5, 8, 10, 12)))
+obs_day15 <- 336 + sort(unique(c(0, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 12)))
+obs_times <- sort(unique(c(obs_day1, obs_day15)))
+
+doses <- subj |>
+  tidyr::crossing(time = seq(0, 336, by = 12)) |>
+  dplyr::mutate(
+    amt = 1200,
+    evid = 1L,
+    cmt = "depot",
+    dvid = NA_integer_
+  )
+
+obs <- subj |>
+  tidyr::crossing(time = obs_times) |>
+  dplyr::mutate(
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    dvid = 1L
+  )
+
+events <- dplyr::bind_rows(doses, obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+We simulate both the stochastic cohort (with inter-individual variability from
+Table 4 Model 1) and a deterministic typical child (`WT = 17 kg`, random
+effects zeroed). `useLinCmt = FALSE` keeps the multi-output ODE integration
+intact alongside `dvid = 1L` on observation records.
+
+```{r simulate}
+mod <- readModelDb("FDA_2009_olopatadine")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "WT"),
+  useLinCmt = FALSE,
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+stopifnot(all(sim$Cc_m1 >= -1e-6 * max(sim$Cc_m1, na.rm = TRUE), na.rm = TRUE))
+stopifnot(all(sim$Cc_m3 >= -1e-6 * max(sim$Cc_m3, na.rm = TRUE), na.rm = TRUE))
+
+# Typical 17 kg child (no IIV)
+ev_typ <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, WT = 17, time = seq(0, 336, by = 12),
+    amt = 1200, evid = 1L, cmt = "depot", dvid = NA_integer_
+  ),
+  tibble::tibble(
+    id = 1L, WT = 17, time = obs_times,
+    amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L
+  )
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+mod_typ <- mod |> rxode2::zeroRe()
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  useLinCmt = FALSE,
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 3 -- Day 1 Visual Predictive Check for Olopatadine
+
+Review Figure 3 (p. 30) presents a Day 1 (0-8 h) visual predictive check of
+olopatadine plasma concentrations following the first 1200 ug intranasal dose
+in Study C-07-02, with a dashed line at the LLOQ (0.05 ng/mL). Below we plot
+the simulated 5th-95th and 25th-75th percentile bands and median across the
+200-subject virtual cohort together with the observed Study C-07-02 median
+and 5th-95th percentile intervals from Review Table 9 (p. 36).
+
+```{r figure-3, fig.width = 7, fig.height = 4.5}
+# Observed Day 1 summary from Review Table 9 (p. 36)
+obs_tab9_d1 <- tibble::tibble(
+  time = c(0.375, 2.0, 6.5),
+  obs_med = c(10.2, 12.5, 3.375),
+  obs_q05 = c(3.0, 3.8, 1.3),
+  obs_q95 = c(20.4, 27.5, 9.0)
+)
+
+vpc_d1 <- sim |>
+  dplyr::filter(time >= 0, time <= 8) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q25 = quantile(Cc, 0.25, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q75 = quantile(Cc, 0.75, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_d1, aes(x = time)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.20) +
+  geom_ribbon(aes(ymin = Q25, ymax = Q75), fill = "steelblue", alpha = 0.30) +
+  geom_line(aes(y = Q50), color = "steelblue4", linewidth = 0.9) +
+  geom_hline(yintercept = 0.05, linetype = "dashed", color = "grey40") +
+  geom_pointrange(
+    data = obs_tab9_d1,
+    aes(x = time, y = obs_med, ymin = obs_q05, ymax = obs_q95),
+    color = "firebrick",
+    size = 0.5
+  ) +
+  labs(
+    x = "Time after first dose (h)",
+    y = "Olopatadine plasma concentration (ng/mL)",
+    title = "Day 1 Olopatadine VPC (2-5 years, 1200 ug)",
+    caption = paste(
+      "Replicates Figure 3 of FDA NDA 21-861/S-002 Pharmacometric Review (p. 30).",
+      "Shaded bands: simulated 5th-95th and 25th-75th percentiles (N = 200);",
+      "red points/bars: observed Study C-07-02 median and 5th-95th percentile (Table 9);",
+      "dashed line: LLOQ (0.05 ng/mL)."
+    )
+  ) +
+  theme_minimal()
+```
+
+## Steady-state (Day 15) profiles for Olopatadine, M1, and M3
+
+The simultaneous model predicts steady-state Day 15 concentration-time
+profiles for parent olopatadine and both major metabolites (M1 and M3). Below
+we compare the simulated Day 15 medians and 5th-95th percentile bands against
+the observed Study C-07-02 Day 15 pre-dose and 2 h post-dose medians and
+5th-95th percentile ranges from Review Table 9 (p. 36) and Table 2 (p. 25).
+
+```{r day15-analytes, fig.width = 7.5, fig.height = 4.5}
+sim_d15_long <- sim |>
+  dplyr::filter(time >= 336, time <= 348) |>
+  dplyr::mutate(t_post = time - 336) |>
+  dplyr::select(id, t_post, Cc, Cc_m1, Cc_m3) |>
+  tidyr::pivot_longer(
+    cols = c(Cc, Cc_m1, Cc_m3),
+    names_to = "analyte",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    analyte = factor(
+      analyte,
+      levels = c("Cc", "Cc_m1", "Cc_m3"),
+      labels = c("Olopatadine (Parent)", "M1 (N-desmethylolopatadine)", "M3 (Olopatadine N-oxide)")
+    )
+  )
+
+sum_d15 <- sim_d15_long |>
+  dplyr::group_by(analyte, t_post) |>
+  dplyr::summarise(
+    Q05 = quantile(conc, 0.05, na.rm = TRUE),
+    Q50 = quantile(conc, 0.50, na.rm = TRUE),
+    Q95 = quantile(conc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Observed Study C-07-02 Day 15 medians and 5-95% ranges among quantifiable samples (Table 9, p. 36)
+obs_tab9_d15 <- tibble::tibble(
+  analyte = factor(
+    c("Olopatadine (Parent)", "Olopatadine (Parent)",
+      "M1 (N-desmethylolopatadine)", "M1 (N-desmethylolopatadine)",
+      "M3 (Olopatadine N-oxide)", "M3 (Olopatadine N-oxide)"),
+    levels = c("Olopatadine (Parent)", "M1 (N-desmethylolopatadine)", "M3 (Olopatadine N-oxide)")
+  ),
+  t_post = c(0, 2, 0, 2, 0, 2),
+  obs_med = c(1.04, 11.7, 0.066, 0.20, 0.08, 0.26),
+  obs_q05 = c(0.11, 2.8, 0.05, 0.06, 0.05, 0.09),
+  obs_q95 = c(6.6, 25.5, 0.19, 0.41, 0.84, 0.84)
+)
+
+ggplot(sum_d15, aes(x = t_post)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = Q50), color = "steelblue4", linewidth = 0.9) +
+  geom_hline(yintercept = 0.05, linetype = "dashed", color = "grey45") +
+  geom_pointrange(
+    data = obs_tab9_d15,
+    aes(x = t_post, y = obs_med, ymin = obs_q05, ymax = obs_q95),
+    color = "firebrick",
+    size = 0.45
+  ) +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(
+    x = "Time after Day 15 morning dose (h)",
+    y = "Plasma concentration (ng/mL)",
+    title = "Simulated Day 15 Steady-State Profiles vs. Study C-07-02 Observations",
+    caption = paste(
+      "Simulated median and 5th-95th percentile band (N = 200, 1200 ug BID).",
+      "Red points/bars: observed Study C-07-02 median and 5th-95th percentile among",
+      "quantifiable samples (Table 9, p. 36); note most M1 and M3 pre-dose troughs were BLQ",
+      "(LLOQ 0.05 ng/mL, dashed line; overall BLQ-imputed median 0.025 ng/mL in Table 2)."
+    )
+  ) +
+  theme_minimal()
+```
+
+## Comparison against Study C-07-02 observed concentrations (Table 9)
+
+The table below compares simulated medians against the observed Study C-07-02
+medians from Review Table 9 (p. 36) at every nominal sampling window. At Day 1
+0.375 h and Day 15 pre-dose for M1 and M3, a majority of subjects fell below
+the 0.05 ng/mL LLOQ (only 12-20 of 64 subjects had quantifiable values in
+Table 9), so the unconditional simulated median sits near or slightly below
+the LLOQ, consistent with Table 2's BLQ-imputed trough median of 0.025 ng/mL.
+
+```{r table-9-check}
+tab9_ref <- tibble::tribble(
+  ~Analyte,      ~Day, ~Nominal_h, ~Obs_N, ~Obs_median, ~Sim_col,
+  "Olopatadine", 1L,   0.375,      63L,    10.2,        "Cc",
+  "Olopatadine", 1L,   2.0,        64L,    12.5,        "Cc",
+  "Olopatadine", 1L,   6.5,        64L,    3.375,       "Cc",
+  "Olopatadine", 15L,  0.0,        54L,    1.04,        "Cc",
+  "Olopatadine", 15L,  2.0,        62L,    11.7,        "Cc",
+  "M1",          1L,   0.375,      12L,    0.066,       "Cc_m1",
+  "M1",          1L,   2.0,        61L,    0.201,       "Cc_m1",
+  "M1",          1L,   6.5,        54L,    0.126,       "Cc_m1",
+  "M1",          15L,  0.0,        19L,    0.066,       "Cc_m1",
+  "M1",          15L,  2.0,        58L,    0.200,       "Cc_m1",
+  "M3",          1L,   0.375,      45L,    0.140,       "Cc_m3",
+  "M3",          1L,   2.0,        60L,    0.270,       "Cc_m3",
+  "M3",          1L,   6.5,        54L,    0.140,       "Cc_m3",
+  "M3",          15L,  0.0,        20L,    0.080,       "Cc_m3",
+  "M3",          15L,  2.0,        60L,    0.260,       "Cc_m3"
+)
+
+sim_at_time <- function(day, nom_h, col) {
+  t_target <- ifelse(day == 1L, nom_h, 336 + nom_h)
+  vals <- sim[[col]][abs(sim$time - t_target) < 1e-6]
+  list(
+    med = round(median(vals), 3),
+    med_quant = round(median(vals[vals >= 0.05]), 3)
+  )
+}
+
+tab9_cmp <- tab9_ref |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    Sim_median = sim_at_time(Day, Nominal_h, Sim_col)$med,
+    Sim_median_ge_LLOQ = sim_at_time(Day, Nominal_h, Sim_col)$med_quant
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::select(Analyte, Day, Nominal_h, Obs_N, Obs_median, Sim_median, Sim_median_ge_LLOQ)
+
+tab9_cmp |>
+  dplyr::rename(
+    "Nominal time (h)" = Nominal_h,
+    "Observed N (quantifiable)" = Obs_N,
+    "Observed median (ng/mL)" = Obs_median,
+    "Simulated median, all (ng/mL)" = Sim_median,
+    "Simulated median, quantifiable (ng/mL)" = Sim_median_ge_LLOQ
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Simulated vs. observed Study C-07-02 plasma concentrations (Review Table 9, p. 36).",
+      "For sparse quantifiable windows (Observed N at most 20), the column restricted to",
+      "simulated concentrations at least 0.05 ng/mL mirrors Table 9's quantifiable-only summary."
+    )
+  )
+```
+
+# PKNCA validation
+
+We compute steady-state Day 15 NCA parameters (`Cmax`, `Tmax`, `AUC0-12`,
+`Cmin`, and `Cavg`) over the 12-hour dosing interval (`336` to `348` h,
+re-indexed to `0` to `12` h post-Day-15 dose so the pre-dose steady-state
+observation anchors `time = 0`) using `PKNCA` for olopatadine, M1, and M3.
+
+```{r pknca}
+sim_ss <- sim |>
+  dplyr::filter(time >= 336, time <= 348) |>
+  dplyr::mutate(
+    time = time - 336,
+    Cc = pmax(Cc, 0),
+    Cc_m1 = pmax(Cc_m1, 0),
+    Cc_m3 = pmax(Cc_m3, 0)
+  )
+
+dose_ss <- subj |>
+  dplyr::mutate(time = 0, amt = 1200) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_ss,
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+
+intervals_ss <- data.frame(
+  start = 0,
+  end = 12,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  cmin = TRUE,
+  cav = TRUE
+)
+
+run_ss_nca <- function(df, conc_col) {
+  d <- df |>
+    dplyr::rename(Cc_val = dplyr::all_of(conc_col)) |>
+    dplyr::filter(!is.na(Cc_val)) |>
+    dplyr::select(id, time, Cc_val, treatment) |>
+    dplyr::rename(Cc = Cc_val) |>
+    dplyr::arrange(id, treatment, time)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    d,
+    Cc ~ time | treatment + id,
+    concu = "ng/mL",
+    timeu = "h"
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_ss))
+}
+
+nca_olo <- run_ss_nca(sim_ss, "Cc")
+nca_m1  <- run_ss_nca(sim_ss, "Cc_m1")
+nca_m3  <- run_ss_nca(sim_ss, "Cc_m3")
+```
+
+## Comparison against published NCA and sponsor model predictions
+
+In Section 4.4.2 (p. 40), the review reports two steady-state exposure
+benchmarks for olopatadine following 1200 ug BID in patients aged 2 to 5
+years:
+
+1. **Sponsor's population PK model results**: `Cmax = 13.4 +/- 4.6 ng/mL`
+   and `AUC0-12 = 75 +/- 26.4 ng*h/mL` (mean +/- SD).
+2. **FDA reviewer's observed-data estimates**: maximum concentration across
+   the 3 sparse time points `12.4 +/- 6.5 ng/mL` and estimated `AUC0-12 =
+   69.4 +/- 9.1 ng*h/mL`.
+
+Below we compare the `PKNCA` steady-state olopatadine estimates from the
+packaged model against the sponsor's reported model results using
+`nlmixr2lib::ncaComparisonTable()` (which summarizes simulated medians; the
+arithmetic means +/- SD are shown in the all-analyte summary table immediately
+below).
+
+```{r nca-compare}
+published_sponsor <- tibble::tribble(
+  ~treatment,             ~cmax, ~auclast,
+  "1200 ug BID (2-5 yr)", 13.4,  75.0
+)
+
+cmp_olo <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_olo,
+  reference = published_sponsor,
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_olo,
+  caption = paste(
+    "Simulated (PKNCA median, N = 200) vs. sponsor model-predicted steady-state",
+    "olopatadine exposure (mean) in pediatric patients aged 2 to 5 years",
+    "(Review Section 4.4.2, p. 40). An asterisk marks differences exceeding 20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-assertions, include = FALSE}
+# Verify arithmetic mean Cmax and AUC0-12 sit within 20% of the sponsor's
+# reported 13.4 ng/mL and 75.0 ng*h/mL across any random cohort draw.
+olo_res <- as.data.frame(nca_olo$result)
+sim_cmax_mean <- mean(olo_res$PPORRES[olo_res$PPTESTCD == "cmax"])
+sim_auc_mean  <- mean(olo_res$PPORRES[olo_res$PPTESTCD == "auclast"])
+stopifnot(abs(sim_cmax_mean / 13.4 - 1) < 0.20)
+stopifnot(abs(sim_auc_mean  / 75.0 - 1) < 0.20)
+```
+
+We also summarize steady-state PKNCA exposures (arithmetic mean +/- SD) and
+metabolite-to-parent ratios for all three analytes alongside the pediatric
+6-11 year reference values from Study C-03-51 at the same 1200 ug BID dose
+(Review Tables 3 and 7, pp. 6 and 35).
+
+```{r metabolite-nca-summary}
+summarise_nca <- function(res, label) {
+  df <- as.data.frame(res$result) |>
+    dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "cmin")) |>
+    dplyr::group_by(PPTESTCD) |>
+    dplyr::summarise(
+      val = sprintf("%.3g +/- %.3g", mean(PPORRES), sd(PPORRES)),
+      .groups = "drop"
+    ) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = val) |>
+    dplyr::mutate(Analyte = label) |>
+    dplyr::select(Analyte, cmax, tmax, auclast, cmin)
+}
+
+all_nca <- dplyr::bind_rows(
+  summarise_nca(nca_olo, "Olopatadine (2-5 yr, simulated)"),
+  summarise_nca(nca_m1,  "M1 (2-5 yr, simulated)"),
+  summarise_nca(nca_m3,  "M3 (2-5 yr, simulated)")
+)
+
+all_nca |>
+  dplyr::rename(
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-12 (ng.h/mL)" = auclast,
+    "Cmin (ng/mL)" = cmin
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Steady-state (Day 15) PKNCA summary (mean +/- SD, N = 200) for olopatadine, M1,",
+      "and M3 following 1200 ug BID. For comparison, Study C-03-51 (6-11 years, 1200 ug BID,",
+      "Table 3) observed mean +/- SD Cmax and AUC0-12 of 15.4 +/- 7.26 ng/mL and",
+      "62.3 +/- 23.7 ng.h/mL (olopatadine), 0.216 +/- 0.105 ng/mL and 1.37 +/- 0.5 ng.h/mL (M1),",
+      "and 0.389 +/- 0.212 ng/mL and 1.80 +/- 0.762 ng.h/mL (M3)."
+    )
+  )
+
+# Metabolite-to-parent AUC0-12 and Cmax ratios
+m1_res <- as.data.frame(nca_m1$result)
+m3_res <- as.data.frame(nca_m3$result)
+ratio_tbl <- tibble::tibble(
+  Ratio = c("M1 / Parent Cmax (%)", "M1 / Parent AUC0-12 (%)",
+            "M3 / Parent Cmax (%)", "M3 / Parent AUC0-12 (%)"),
+  Simulated_2_to_5yr = c(
+    100 * mean(m1_res$PPORRES[m1_res$PPTESTCD == "cmax"]) /
+      mean(olo_res$PPORRES[olo_res$PPTESTCD == "cmax"]),
+    100 * mean(m1_res$PPORRES[m1_res$PPTESTCD == "auclast"]) /
+      mean(olo_res$PPORRES[olo_res$PPTESTCD == "auclast"]),
+    100 * mean(m3_res$PPORRES[m3_res$PPTESTCD == "cmax"]) /
+      mean(olo_res$PPORRES[olo_res$PPTESTCD == "cmax"]),
+    100 * mean(m3_res$PPORRES[m3_res$PPTESTCD == "auclast"]) /
+      mean(olo_res$PPORRES[olo_res$PPTESTCD == "auclast"])
+  ),
+  Observed_6_to_11yr_Table7 = c(1.39, 1.99, 2.42, 2.77)
+) |>
+  dplyr::mutate(Simulated_2_to_5yr = round(Simulated_2_to_5yr, 2))
+
+ratio_tbl |>
+  dplyr::rename(
+    "Simulated 2-5 yr (%)" = Simulated_2_to_5yr,
+    "Observed 6-11 yr, Table 7 (%)" = Observed_6_to_11yr_Table7
+  ) |>
+  knitr::kable(
+    caption = "Steady-state metabolite-to-parent ratios compared with pediatric Study C-03-51 (1200 ug BID, Table 7, p. 35)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Model selection (Model 1 vs. Model 2 and FDA reviewer model)**: Review
+  Table 4 prints both the sponsor's allometric model (Model 1: `CL ~ (WT/70)^0.75`,
+  `V ~ WT/70`) and an alternative linear body-weight model (Model 2:
+  `CL ~ WT/70`, `V ~ WT/70`). Only Model 1 is packaged because the sponsor
+  selected it as the optimal model (Table 5 Run AL17*, objective function value
+  12 points lower than Model 2) and presented diagnostics (Figure 2) and VPC
+  (Figure 3) exclusively for Model 1. The FDA reviewer's parent-only sensitivity
+  analysis (Section 4.4.2, Table 12) did not report parameter estimates and is
+  therefore not packaged.
+- **Unreported residual error**: The review notes that the sponsor used a
+  proportional residual error model (Section 3.1 Reviewer comment 3, p. 32;
+  Table 5 Run AL15 mentions dropping two `SIGMA` terms), but prints no residual
+  error estimates. `propSd`, `propSd_m1`, and `propSd_m3` are therefore held at
+  `fixed(0)`. Simulations reproduce population variability from IIV alone and
+  do not include assay noise.
+- **Fixed metabolite formation fractions and mass-unit scaling**: As noted in
+  Section 3.1 (p. 28) and Reviewer comment 1 (p. 31), the sponsor arbitrarily
+  fixed the fraction of olopatadine converted to M1 (`fm_m1`) and M3 (`fm_m3`)
+  at 0.1 each. Only the apparent metabolite clearances (`CL_m / (F * fm)`) and
+  volumes (`V_m / (F * fm)`) are identifiable from plasma concentrations; the
+  ODEs apply `fm_m1` and `fm_m3` directly on a mass (ug) basis, reproducing
+  both M1 and M3 concentrations in Table 9 and metabolite-to-parent ratios in
+  Table 7.
+- **Shared IIV within each metabolite**: Table 5 Runs AL16 and AL17* (p. 31)
+  and Reviewer comment 2 state that the sponsor used the same `OMEGA` term for
+  CL and V of M1 (39.20% CV) and the same `OMEGA` term for CL and V of M3
+  (49.90% CV). This is implemented by applying a single `etalcl_m1` to both
+  `cl_m1` and `vc_m1` and a single `etalcl_m3` to both `cl_m3` and `vc_m3`.
+- **IIV CV% conversion**: Table 4 prints IIV as percent CV without specifying
+  the variance formula. Variances are encoded using the exact log-normal
+  relation `omega^2 = log(1 + CV^2)`.
+- **Table 10 demographic label transposition**: Review Table 10 (p. 38) prints
+  `Age: 17 (12-23)` and `Body weight: 3 (2-5)`. Cross-checking against the
+  age-group counts in Table 10 (2-3 years n = 37, 4-5 years n = 29) and the
+  axes of Figure 6 confirms these two labels were swapped; the virtual cohort
+  uses median weight 17 kg (5th-95th percentile 12-23 kg).
+- **Review date vs. Drugs@FDA date**: Drugs@FDA indexes this pediatric review
+  under the original adult PATANASE NDA 021861 approval date (15 April 2008).
+  The packaged model is named `FDA_2009_olopatadine` for the review year
+  (supplement S-002 submitted 1 June 2009, signed 5 November 2009).
+- **No published errata**: No journal publication or erratum corresponding to
+  Alcon Study C-07-02's population PK model was identified in the library's
+  cross-reference check against published abstracts.
