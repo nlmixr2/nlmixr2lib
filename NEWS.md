@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Smit 2019 ivermectin and piperaquine ([doi:10.1002/cpt.1219](https://doi.org/10.1002/cpt.1219)) -- Kenyan adults with uncomplicated malaria (IVERMAL).
+- Add Fong 2019 vixotrigine ambulatory blood pressure ([doi:10.1002/jcph.1298](https://doi.org/10.1002/jcph.1298)) -- healthy normotensive adults.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

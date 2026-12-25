@@ -14674,8 +14674,10 @@ navbar:
         href: articles/Green_2016_vitaminA_betacarotene.html
       - text: "Vixarelimab (Tang 2026)"
         href: articles/Tang_2026_vixarelimab.html
-      - text: "VonWillebrandFactor (Daniel 2026)"
-        href: articles/Daniel_2026_vonWillebrandFactor.html
+      - text: "Vixotrigine dbp (Fong 2019)"
+        href: articles/Fong_2019_vixotrigine.html
+      - text: "Vixotrigine sbp (Fong 2019)"
+        href: articles/Fong_2019_vixotrigine.html
       - text: "VonicogAlfa (Bauer 2023)"
         href: articles/Bauer_2023_vonWillebrandFactor.html
       - text: "VonicogAlfa (Leebeek 2024)"
@@ -16224,6 +16226,7 @@ articles:
   - articles/Foehrenbacher_2013_PR104
   - articles/Foissac_2011_atazanavir
   - articles/Fokkink_2022_immunoglobulin
+  - articles/Fong_2019_vixotrigine
   - articles/Fontova_2023_tacrolimus
   - articles/Foo_2016_droperidol
   - articles/Forder_2019_calcitriolQuantumDots

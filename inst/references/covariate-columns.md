@@ -40878,46 +40878,13 @@ is the experimental condition itself, held constant for the whole solve.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
 
-### STUDY_BLU285_0101_0102 (**canonical for the avapritinib healthy-volunteer studies BLU-285-0101 and BLU-285-0102 indicator**)
-- **Description:** 1 = subject enrolled in avapritinib Phase 1 healthy-volunteer relative-bioavailability study BLU-285-0101 (N = 30) or food-effect study BLU-285-0102 (N = 30, fasted observations only); 0 = other study in the pooled avapritinib population PK dataset. Subject-level (time-fixed).
-- **Units:** (binary)
-- **Type:** binary
+### CP_VIXOTRIGINE_NGML (**canonical for instantaneous vixotrigine plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous **total** plasma concentration of vixotrigine (formerly BIIB074 / CNV1014802, a state- and use-dependent Nav1.7 sodium channel blocker), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in the PD-only linear mixed-effects concentration-blood pressure models of Fong 2019, which take paired observed vixotrigine plasma concentration as an external input to direct-effect systolic and diastolic blood pressure equations.
+- **Units:** ng/mL
+- **Type:** continuous
 - **Scope:** specific
-- **Reference category:** 0 (reference study depends on the dataset: Study BLU-285-2203 [ISM] in `FDA_2023_avapritinib.R`; BLU-285-0101/0102 itself serves as the reference stratum in the 2021 NDA 212608 AdvSM review).
+- **Reference category:** n/a -- enters as the linear term `slope * CP_VIXOTRIGINE_NGML` (Fong 2019 reports slopes in mmHg/(ng/mL), so no in-model unit rescaling is needed). Set to 0 for placebo. Reference values observed in Fong 2019 Table 2 (geometric mean, repeat-dose day 14 and day 35): Cmax 3990-4030 ng/mL and C12h 1310-1440 ng/mL in women at 300 mg twice daily; Cmax 4410-4790 ng/mL and C12h 1460-1590 ng/mL in men at 400 mg twice daily; paired inpatient concentrations in Supplementary Figure S2 span 0 to ~8770 ng/mL (assay LLOQ 10 ng/mL, ULOQ 10,000 ng/mL).
 - **Source aliases:**
-  - `Study BLU-285-0101/BLU-285-0102` -- FDA NDA 212608/S-013 Integrated Review (2023) Table 52 and Table 55.
-- **Example models:** `FDA_2023_avapritinib.R` (selects proportional residual error `propSd_Cc_blu285_0101_0102` = 0.172 [17.2% CV]).
-- **Notes:** Auto-approved member of the `STUDY_<id>` family. Paired with `STUDY_BLU285_0105`, `STUDY_BLU285_1101`, and `STUDY_BLU285_2101_2202` to select study-specific proportional residual unexplained variability across the pooled avapritinib clinical development program.
-
-### STUDY_BLU285_0105 (**canonical for the avapritinib healthy-volunteer bioequivalence study BLU-285-0105 indicator**)
-- **Description:** 1 = subject enrolled in avapritinib Phase 1 healthy-volunteer tablet bioequivalence study BLU-285-0105 (N = 62; 4 x 100 mg vs 1 x 400 mg tablet); 0 = other study in the pooled avapritinib population PK dataset. Subject-level (time-fixed).
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (Study BLU-285-2203 [ISM] in `FDA_2023_avapritinib.R`; Study BLU-285-0101/0102 in the 2021 NDA 212608 AdvSM review).
-- **Source aliases:**
-  - `Study BLU-285-0105` -- FDA NDA 212608/S-013 Integrated Review (2023) Table 52 and Table 55.
-- **Example models:** `FDA_2023_avapritinib.R` (selects proportional residual error `propSd_Cc_blu285_0105` = 0.183 [18.3% CV]).
-- **Notes:** Auto-approved member of the `STUDY_<id>` family. Shared across the 2021 and 2023 FDA avapritinib population PK extractions.
-
-### STUDY_BLU285_1101 (**canonical for the avapritinib GIST/solid-tumor study BLU-285-1101 [NAVIGATOR] indicator**)
-- **Description:** 1 = subject enrolled in avapritinib Phase 1 first-in-human study BLU-285-1101 (NAVIGATOR, N = 221) in patients with gastrointestinal stromal tumors (GIST) and other relapsed/refractory solid tumors; 0 = other study in the pooled avapritinib population PK dataset. Subject-level (time-fixed).
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (Study BLU-285-2203 [ISM] in `FDA_2023_avapritinib.R`; Study BLU-285-0101/0102 in the 2021 NDA 212608 AdvSM review).
-- **Source aliases:**
-  - `Study BLU-285-1101` -- FDA NDA 212608/S-013 Integrated Review (2023) Table 52 and Table 55.
-- **Example models:** `FDA_2023_avapritinib.R` (selects proportional residual error `propSd_Cc_blu285_1101` = 0.266 [26.6% CV]).
-- **Notes:** Auto-approved member of the `STUDY_<id>` family. Shared across the 2021 and 2023 FDA avapritinib population PK extractions. Distinct from `TUMTP_GIST` (disease-state indicator affecting F1), although in this dataset all GIST subjects originate from BLU-285-1101.
-
-### STUDY_BLU285_2101_2202 (**canonical for the avapritinib AdvSM studies BLU-285-2101 [EXPLORER] and BLU-285-2202 [PATHFINDER] indicator**)
-- **Description:** 1 = subject enrolled in avapritinib AdvSM studies BLU-285-2101 (EXPLORER, Phase 1, N = 86) or BLU-285-2202 (PATHFINDER, Phase 2, N = 58); 0 = other study in the pooled avapritinib population PK dataset. Subject-level (time-fixed).
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (Study BLU-285-2203 [ISM] in `FDA_2023_avapritinib.R`; Study BLU-285-0101/0102 in the 2021 NDA 212608 AdvSM review).
-- **Source aliases:**
-  - `Study BLU-285-2101/BLU-285-2202` -- FDA NDA 212608/S-013 Integrated Review (2023) Table 52 and Table 55.
-- **Example models:** `FDA_2023_avapritinib.R` (selects proportional residual error `propSd_Cc_blu285_2101_2202` = 0.233 [23.3% CV]).
-- **Notes:** Auto-approved member of the `STUDY_<id>` family. Shared across the 2021 and 2023 FDA avapritinib population PK extractions. Distinct from `TUMTP_SM_ADVANCED` (disease-state indicator affecting CL/F, time-dependent CL/F, KTR, and F1), although in this dataset all AdvSM subjects originate from BLU-285-2101 and BLU-285-2202.
+  - `C` / `x` / `vixotrigine plasma concentration` (Fong 2019 Results p. 95, Supplementary Methods p. 1, and Supplementary Figure S2; observed HPLC-MS/MS plasma concentration paired with inpatient ABPM readings, set to 0 for placebo, no value transformation) -- used in `Fong_2019_vixotrigine_sbp.R` and `Fong_2019_vixotrigine_dbp.R`.
+- **Example models:** `Fong_2019_vixotrigine_sbp.R`, `Fong_2019_vixotrigine_dbp.R` (PD-only concentration-blood pressure models in healthy adults).
+- **Notes:** Specific scope; plasma matrix; parent vixotrigine. Follows the established `CP_<drug>_<units>` family (cf. `CP_SERTRALINE_NGML`, `CP_FRUQUINTINIB_NGML`, `CP_GLASDEGIB_NGML`). No vixotrigine population PK model exists in the registry as of 2026-12-25, so a user supplies observed or externally simulated plasma concentrations.
