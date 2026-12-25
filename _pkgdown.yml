@@ -278,6 +278,8 @@ navbar:
         href: articles/Wanika_2024_tki_nsclc_invitro.html
       - text: "Alectinib (vanderHeijden 2023)"
         href: articles/vanderHeijden_2023_alectinib.html
+      - text: "Aleglitazar (Koomen 2020)"
+        href: articles/Koomen_2020_aleglitazar.html
       - text: "Alemtuzumab (Admiraal 2019)"
         href: articles/Admiraal_2019_alemtuzumab.html
       - text: "Alemtuzumab (Mould 2007)"
@@ -13122,6 +13124,7 @@ articles:
   - articles/Konofal_2014_mazindol
   - articles/Koo_2012_propofol
   - articles/Koolen_2010_docetaxel
+  - articles/Koomen_2020_aleglitazar
   - articles/Koomen_2023_tacrolimus
   - articles/Koopman_2023_factorix
   - articles/Koshimichi_2020_baloxavir
