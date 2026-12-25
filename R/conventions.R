@@ -765,13 +765,12 @@
   ),
   # Levels that are indices rather than names: paper-local studies `study1`,
   # `study34`, `study2b`, pooled phases `phase1`, `phase12`, the latent
-  # classes of a mixture model `mix1`, `mix2`, and fitted dose levels
-  # carrying their unit token `dose3mgkg`, `dose10mgkg`, `dose50mg` (unit
-  # token required so `dose50<unit>` cannot collide with `<param>_dose50`).
+  # classes of a mixture model `mix1`, `mix2`, and treatment cycles `cycle1`,
+  # `cycle2` (selected by the `OCC` occasion column).
   stratumLevelPatterns = c(
     study = "^(study[0-9]+[a-z]?|phase[1-4]+)$",
     mixture = "^mix[0-9]+$",
-    dose = "^dose[0-9]+(p[0-9]+)?(g|[a-z]{2,}[0-9]*)$"
+    cycle = "^cycle[0-9]+$"
   ),
   requiredUnits = c("time", "dosing", "concentration"),
   requiredMetadata = c("description", "reference", "units"),

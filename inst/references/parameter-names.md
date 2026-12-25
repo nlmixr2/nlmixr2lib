@@ -205,16 +205,7 @@ Level vocabulary per stratifier:
 | time window after dose | `early`, `late` | entry below |
 | HIV x pregnancy status | `hiv_neg_antepartum`, `hiv_neg_postpartum`, `hiv_pos_antepartum`, `hiv_pos_postpartum` | entry below (`HIV_POS` and `PREG`) |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
-| formulation | `odt`, `tablet`, `capsule`, `ir`, `sr`, and every `FORM_<X>` covariate as `<x>` | entries below plus covariate-columns.md |
-| RECIST measurability | `measurable`, `nonmeasurable` | entry below (`RECIST_NONMEASURABLE` = 0 / 1) |
-| TB outcome risk | `risk_low`, `risk_moderate`, `risk_high` | entry below (`TB_OUTCOME_RISK_LOW` / `TB_OUTCOME_RISK_HIGH`; moderate = both 0) |
-| intervention period | `before`, `after` | entry below (the period indicator, e.g. `CONMED_ALBUMIN` = 0 / 1) |
-| treatment arm | `drug`, `placebo` | entry below (`PLACEBO` = 0 / 1) |
-| hyaluronidase co-administration | `hyaluronidase`, `nohyaluronidase` | entry below (`CONMED_HYALURONIDASE` = 1 / 0) |
-| age band | `neonate`, `infant`, `child`, `adult` | entry below (patient age band, or the age band an extracorporeal device is sized for; e.g. `CIRCUIT_SIZE_*`) |
-| circuit coating | `pmea`, `nopmea` | entry below (`CIRCUIT_COATING_PMEA` = 1 / 0) |
-| species | `human`, `mouse` | entry below |
-| dose level | `dose<N><unit>`, a fitted dose level carrying its unit token (`lfdepot_dose10mgkg` / `lfdepot_dose15mgkg` / `lfdepot_dose20mgkg` / `lfdepot_dose40mgkg` in `Ernest_2023_rifampicin_mouse.R`, `lfdepot_dose3mgkg` in `Ernest_2023_delamanid_mouse.R`; the unit token is required so a 50-unit dose level cannot collide with the dose-axis constant `<param>_dose50`, and a decimal dose uses `p` as in `dose2p5mgkg`) | `R/conventions.R::stratumLevelPatterns` |
+| treatment cycle | `cycle<n>`, the n-th treatment cycle of a multi-cycle regimen, selected by the `OCC` occasion column (`propSd_kidney_cycle1` / `propSd_kidney_cycle2` in `Budiansah_2026_lu177psma617.R`) | `R/conventions.R::stratumLevelPatterns` |
 
 A level derived from a covariate family is the lower-cased remainder of the
 canonical indicator name, so the parameter and the indicator that selects it
@@ -225,10 +216,13 @@ level for the complement of an indicator (`male`, `ada_neg`,
 `nsclc_nonsquam`, `im`, `adult`, `nopmea`) or for a stratifier with no
 covariate family takes a `stratum-level` entry here. The population, assay,
 sampling-design, time-window and mixture-class stratifiers were ratified
-2026-12-02; the feeding-state stratifier 2026-12-07. A level that names a
-further assay of the same kind (another immunoassay or chromatographic method)
-joins the assay entry. A new **stratifier** -- age band, centre, formulation,
-sampling site (venous vs capillary) -- is a new family and needs a maintainers' ruling
+2026-12-02; the treatment-cycle stratifier on 2026-12-24. A `cycle<n>` level
+is a parameter estimated once per cycle, a fixed effect of the cycle; the
+random variability between cycles is IOV (`etaiov_<param>_<occ>`), not a
+level. A level that names a further assay of the same kind (another
+immunoassay or chromatographic method) joins the assay entry. A new
+**stratifier** -- age band, centre, formulation, sampling site (venous vs
+capillary), feeding state -- is a new family and needs a maintainers' ruling
 before use; `checkModelConventions()` will not read a level it does not know.
 Treatment arm, hyaluronidase co-administration, RECIST measurability, TB
 outcome risk, intervention period, renal status and survival were ratified
@@ -573,24 +567,16 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Source aliases:**
   - `Beta` -- Zhang 2025 Supplementary Table S2.
   - `beta`, `alpha2` -- Kinsale 2024 Supplementary Table S1 / Figure 2 inset, and Section 3.2 (unit impulse response).
-- **Example models:** `Zhang_2025_cefiderocol.R` (beta = 0.271 1/h), `Kinsale_2024_islatravir_rat.R` (beta = 0.103 1/h), `Reed_2024_fentanyl_horse.R` (beta = 2.12 1/h, intermediate exponent of a tri-exponential).
-- **Notes:** Distinct from `lbeta_cl` (exponential-nonlinear-clearance slope) and from the Weibull shape terms `lbeta1` / `lbeta2` of `Bonner_2015_gastric_emptying.R`. When a source reports the macro coefficients A and B rather than a volume, the canonical encoding derives `lvc` (Dref / (A + B) for coefficients at a reference dose Dref) and `lk21` ((A beta + B alpha) / (A + B)) in `ini()`, as in `Kinsale_2024_islatravir_rat.R`, rather than introducing coefficient parameters. The exception is a source that puts between-subject variability on the coefficients themselves: then the coefficients are kept on the source's scale as `lmacro_a` / `lmacro_b` / `lmacro_c` (see that entry), since folding them into `lvc` / `lk21` would change the random-effect structure.
+- **Example models:** `Zhang_2025_cefiderocol.R` (beta = 0.271 1/h), `Kinsale_2024_islatravir_rat.R` (beta = 0.103 1/h).
+- **Notes:** Distinct from `lbeta_cl` (exponential-nonlinear-clearance slope) and from the Weibull shape terms `lbeta1` / `lbeta2` of `Bonner_2015_gastric_emptying.R`.
 
-### lmacro_a, lmacro_b, lmacro_c (**canonical log-transformed macro-constant coefficients of a multi-exponential disposition**)
+### lsoe_a1, lsoe_a2, lsoe_a3, lsoe_lambda1, lsoe_lambda2, lsoe_lambda3 (**canonical log-transformed coefficients and biological rate constants of a sum-of-exponentials time-activity fit function**)
 - **Type:** log-transformed-pk
-- **Role:** Log of the intercepts A, B and C of a bi- or tri-exponential disposition `C(t) = A exp(-alpha t) + B exp(-beta t) + C exp(-gamma t)`, each paired with the exponent of the same rank (`lalpha`, `lbeta`, `lgamma_disp`). Units are concentration, either per unit dose or at a stated reference dose; the model file divides by the reference dose inside `model()` and derives `vc` (= dose / (A + B + C)) and the micro-constants from the coefficients and exponents. Bare forms inside `model()` are `macro_a`, `macro_b`, `macro_c`.
+- **Role:** Logs of the pre-factors `A_j` and the biological rate constants `lambda_j` (1 / time) of an empirical sum-of-exponentials (SOE) fit function `f(t) = sum_j s_j * A_j * exp(-(lambda_j + lambda_phys) * t)` describing the time-activity curve of one organ or lesion after a radiopharmaceutical injection, as used for time-integrated activity (TIA / TIAC) estimation in molecular-radiotherapy dosimetry. `A_j` carries the units of the curve (usually percent or fraction of injected activity); `lambda_phys` is the physical decay constant of the radionuclide, a physical constant hard-coded in `model()` rather than a parameter. The sign `s_j` of each term is part of the fit function, not of the parameter, so `A_j` stays positive (`f(t) = A1 e1 + A2 e2 - A3 e3 - (A1 + A2 - A3) e_bc` in Budiansah 2026). Bare forms inside `model()` are `soe_a<j>` / `soe_lambda<j>`; etas follow the ordinary rule (`etalsoe_a2`, IOV `etaiov_lsoe_a1_1`).
 - **Source aliases:**
-  - `A`, `B`, `C` / `tvA`, `tvB`, `tvC` -- Reed 2024 Table 2 (Phoenix NLME macro-constant parameterisation, pg/mL at a 2 mg IV dose).
-- **Example models:** `Reed_2024_fentanyl_horse.R` (A = 12,661.7, B = 6,613.1, C = 528.6 pg/mL at 2 mg, each with its own IIV).
-- **Notes:** Ratified by the maintainers 2026-12-10. Use these only when the source estimates the coefficients as parameters with their own between-subject variability; when they are fixed-effect only, derive `lvc` and `lk21` (and `lk31`) in `ini()` instead, as the `lbeta` entry describes. The `macro_` prefix keeps the single-letter coefficient names clear of the many bare `a` / `b` / `c` shape terms elsewhere in the register.
-
-### lgamma_disp (**canonical log-transformed terminal hybrid disposition rate constant of a three-compartment disposition**)
-- **Type:** log-transformed-pk
-- **Role:** Log of the slowest (terminal-phase) hybrid rate constant `gamma` / `lambda3` of a three-compartment (tri-exponential) disposition (1 / time), the smallest of the three exponents whose sum is `kel + k12 + k21 + k13 + k31`. Bare form inside `model()` is `gamma_disp`. Used with `lalpha` and `lbeta` when a source reports the model on its macro (tri-exponential) scale.
-- **Source aliases:**
-  - `Gamma` / `tvGamma` -- Reed 2024 Table 2.
-- **Example models:** `Reed_2024_fentanyl_horse.R` (gamma = 0.375 1/h).
-- **Notes:** Ratified by the maintainers 2026-12-10. The `_disp` suffix keeps the disposition exponent clear of `lgamma` (Friberg myelosuppression feedback and TGI growth exponents) and of `lwgamma` (Weibull time exponent).
+  - `A1`, `A2`, `A3`, `lambda1`, `lambda2`, `lambda3` -- Budiansah 2026 Eq. 1 and Table 1 (also the notation of the Hardiansyah-group fit functions f2a-f6b).
+- **Example models:** `Budiansah_2026_lu177psma617.R` (kidney, [177Lu]Lu-PSMA-617: A1-A3 in % of injected activity, lambda1-lambda3 in 1/h).
+- **Notes:** Ratified 2026-12-24. Organ-agnostic: a tumour or salivary-gland SOE fit reuses the same names, and the organ is named by the output. Distinct from `lalpha` / `lbeta`, which are the hybrid disposition rate constants of a two-compartment model whose micro-constants are derived in `model()`; an SOE fit function has no compartmental interpretation. Distinct from the unregistered `llambda1` of Weibull hazard and tumour-growth models. When a source reports the macro coefficients A and B rather than a volume, the canonical encoding derives `lvc` (Dref / (A + B) for coefficients at a reference dose Dref) and `lk21` ((A beta + B alpha) / (A + B)) in `ini()`, as in `Kinsale_2024_islatravir_rat.R`, rather than introducing coefficient parameters.
 
 ### lq (**canonical log-transformed first inter-compartmental clearance**)
 - **Type:** log-transformed-pk
