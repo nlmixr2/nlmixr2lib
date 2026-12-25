@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Khosravan 2016 sunitinib and SU12662 PK, tumor SLD efficacy, and seven safety PK-PD models (platelets, ANC, lymphocytes, AST, ALT, LVEF, and diastolic BP) ([doi:10.1007/s40262-016-0404-5](https://doi.org/10.1007/s40262-016-0404-5)) -- adults with advanced renal cell carcinoma (RCC) or imatinib-resistant/intolerant gastrointestinal stromal tumor (GIST) comparing Schedule 4/2 versus Schedule 2/1.
+- Add Zhao 2017 cefquinome IV and IM ([doi:10.1186/s12917-017-1148-7](https://doi.org/10.1186/s12917-017-1148-7)) -- healthy black swans (Cygnus atratus).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

@@ -2520,12 +2520,10 @@ navbar:
         href: articles/Ahmad_2015_cefquinome.html
       - text: "Cefquinome pkpd index (Gao 2025)"
         href: articles/Gao_2025_cefquinome.html
-      - text: "Cefquinome s45 biofilm tmbic (Zhou 2015)"
-        href: articles/Zhou_2015_cefquinome.html
-      - text: "Cefquinome s45 biofilm tmic (Zhou 2015)"
-        href: articles/Zhou_2015_cefquinome.html
-      - text: "Cefquinome s45 planktonic tmic (Zhou 2015)"
-        href: articles/Zhou_2015_cefquinome.html
+      - text: "Cefquinome swan im (Zhao 2017)"
+        href: articles/Zhao_2017_cefquinome_swan.html
+      - text: "Cefquinome swan iv (Zhao 2017)"
+        href: articles/Zhao_2017_cefquinome_swan.html
       - text: "Ceftaroline (Adamiszak 2025)"
         href: articles/Adamiszak_2025_ceftaroline.html
       - text: "Ceftaroline (Chan 2021)"
@@ -19449,7 +19447,7 @@ articles:
   - articles/Zhao_2014_ciprofloxacin
   - articles/Zhao_2014_vancomycin
   - articles/Zhao_2015_teicoplanin
-  - articles/Zhao_2017_interferonAlfa_chicken
+  - articles/Zhao_2017_cefquinome_swan
   - articles/Zhao_2018_omeprazole
   - articles/Zhao_2018_tulathromycin
   - articles/Zhao_2021_vancomycin
