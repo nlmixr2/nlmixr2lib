@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2004 irinotecan and SN-38 pediatric population PK (`FDA_2004_irinotecan`; NDA 020571 SUPPL-21 Pediatric Clinical Pharmacology Review, June 24, 2004) -- 5-compartment joint CPT-11/SN-38 model fitted by the FDA pharmacometrics reviewer to 109 pediatric solid tumor patients across 6 trials.
+- Add FDA 1996 olanzapine population PK model (`FDA_1996_olanzapine`, [NDA 020592 ORIG-1](https://www.accessdata.fda.gov/drugsatfda_docs/nda/96/020592_Original_Approval_Pkg%20.pdf)) -- sponsor-fitted one-compartment clearance mixture model with smoking and sex effects in adults with schizophrenia, schizophreniform disorder, or schizoaffective disorder (Study F1D-MC-HGAJ).
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
