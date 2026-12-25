@@ -9424,6 +9424,8 @@ navbar:
         href: articles/Ogungbenro_2019_simvastatin.html
       - text: "Simvastatin qsp (PichardoAlmarza 2017)"
         href: articles/PichardoAlmarza_2017_simvastatin_qsp.html
+      - text: "Sinomenine rabbit (Wang 2019)"
+        href: articles/Wang_2019_sinomenine_rabbit.html
       - text: "Sipoglitazar (Stringer 2013)"
         href: articles/Stringer_2013_sipoglitazar.html
       - text: "Sipoglitazar (Stringer 2014)"
@@ -14733,6 +14735,7 @@ articles:
   - articles/Wang_2019_linezolid
   - articles/Wang_2019_methotrexate
   - articles/Wang_2019_missing_dosing_history
+  - articles/Wang_2019_sinomenine_rabbit
   - articles/Wang_2019_sirolimus
   - articles/Wang_2019a_tacrolimus
   - articles/Wang_2019b_tacrolimus
