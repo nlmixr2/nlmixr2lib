@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Li 2014 methamphetamine and amphetamine toxicokinetics, alone and with ethanol ([PMID:24734088](https://pubmed.ncbi.nlm.nih.gov/24734088/)) -- rabbits given a single 15 mg/kg intragastric methamphetamine dose.
+- Add Nasiri-Toosi 2014 tacrolimus ([PMC3985261](https://pmc.ncbi.nlm.nih.gov/articles/PMC3985261/)) -- Iranian adult liver transplant recipients.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
