@@ -1,0 +1,768 @@
+---
+title: "Ciprofloxacin fecal bacterial kinetics in piglets (Nguyen 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ciprofloxacin fecal bacterial kinetics in piglets (Nguyen 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 5.0
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+mod <- readModelDb("Nguyen_2014_ciprofloxacin_piglet")
+ui  <- rxode2::rxode(mod)
+```
+
+# Model and source
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [PLoS Comput Biol 2014;10(9):e1003840](https://doi.org/10.1371/journal.pcbi.1003840)
+* Open-access archive: [PMC4161292](https://pmc.ncbi.nlm.nih.gov/articles/PMC4161292/)
+
+# Population
+
+The model was developed from a prospective randomized in vivo study in 29
+healthy piglets enrolled at 4 weeks of age from a single farm and housed in
+individual cages throughout the experiment (Nguyen et al. 2014, Materials and
+Methods, citing ref 15). Piglets were randomized (9:10:10) to once-daily oral
+placebo, ciprofloxacin 1.5 mg/kg/day, or ciprofloxacin 15 mg/kg/day for 5 days
+(Study Days D1 to D5).
+
+Fecal samples were collected pre-dose on D1, D3, and D5, and post-treatment on
+D7, D9, D12, D16, and D27. Free active fecal ciprofloxacin concentrations were
+determined by a microbiological inhibition assay using *Bacillus subtilis*
+ATCC6633 (limit of detection 0.1 ug/g). Total and fluoroquinolone-resistant
+Enterobacteriaceae were counted by plating serial fecal dilutions on Drigalski
+agar without or with 2 mg/L ciprofloxacin (EUCAST clinical breakpoint; limit
+of detection 10^2 CFU/g). Almost all piglets (25 of 29) had detectable
+pre-existing resistant enterobacteria (> 10^2 CFU/g) at baseline. Fecal
+ciprofloxacin concentrations and resistant and total enterobacteria counts were
+fitted simultaneously by nonlinear mixed-effects modeling in MONOLIX 4.2.0
+(SAEM algorithm with left-censored below-LOD observations).
+
+The same metadata are stored programmatically on the packaged model object
+(`rxode2::rxode(readModelDb("Nguyen_2014_ciprofloxacin_piglet"))$population`).
+
+# Source trace
+
+Every `ini()` entry in
+`inst/modeldb/specificDrugs/Nguyen_2014_ciprofloxacin_piglet.R` carries an
+in-file source comment; the table below gathers all parameters and structural
+equations in one place.
+
+| Parameter / equation | Value (RSE%) | Units | Source location |
+|---|---|---|---|
+| `lvc` (`V`) | `log(0.088)` (11%) | L/kg | Table 1; Eq 1; Text S2 (`V`) |
+| `lkel` (`ke`) | `log(1.97)` (8%) | 1/day | Table 1; Eq 1; Text S2 (`k`) |
+| `llog10n0` (`log10 N0`) | `log(6.56)` (2%) | log10 CFU/g | Table 1; Eq 3; Text S2 (`lN0`) |
+| `la` (`a`) | `log(0.56)` (13%) | 1/day | Table 1; Eq 3; Text S2 (`a`) |
+| `lb` (`b`) | `log(0.002)` (38%) | 1/day | Table 1 (`0.02 x 10^-1`); Eq 3; Text S2 (`b`) |
+| `lalpha_s` (`alpha_S`) | `log(13.66)` (16%) | 1/day | Table 1; Eq 2; Text S2 (`alpha_s`) |
+| `lalpha_r` (`alpha_R`) | `log(1.90)` (21%) | 1/day | Table 1; Eq 2; Text S2 (`alpha_r`) |
+| `lg_s` (`g_S`) | `log(14067)` (82%) | CFU/g/day | Table 1; Eq 2; Text S2 (`g_s`) |
+| `lg_r` (`g_R`) | `log(10)` (22%) | CFU/g/day | Table 1; Eq 2; Text S2 (`g_r`) |
+| `lk_t` (`k_T`) | `log(0.11)` (33%) | 1/day | Table 1; Eq 2; Text S2 (`k_t`) |
+| `lemax` (`delta_max`) | `log(27.14)` (14%) | 1/day | Table 1; Eq 2; Text S2 (`delta_m`) |
+| `lec50` (`C_50S`) | `log(4.91)` (16%) | ug/g | Table 1; Eq 2; Text S2 (`C50s`) |
+| `hill` (`h`) | `fixed(1)` | unitless | Eq 2 (exponent = 1); Text S2 (`h`) |
+| `etalvc` (`omega_V`) | `0.30^2 = 0.0900` (32%) | variance (SD = 0.30) | Table 1; Methods (`eta ~ N(0, omega^2)`) |
+| `etalkel` (`omega_ke`) | `0.26^2 = 0.0676` (30%) | variance (SD = 0.26) | Table 1 |
+| `etallog10n0` (`omega_log10N0`) | `0.08^2 = 0.0064` (21%) | variance (SD = 0.08) | Table 1 |
+| `etala` (`omega_a`) | `0.52^2 = 0.2704` (21%) | variance (SD = 0.52) | Table 1 |
+| `etalb` (`omega_b`) | `0.36^2 = 0.1296` (277%) | variance (SD = 0.36) | Table 1 |
+| `etalalpha_r` (`omega_alphaR`) | `0.93^2 = 0.8649` (14%) | variance (SD = 0.93) | Table 1 |
+| `etalk_t` (`omega_kT`) | `1.28^2 = 1.6384` (29%) | variance (SD = 1.28) | Table 1 |
+| `etalemax` (`omega_deltamax`) | `0.19^2 = 0.0361` (84%) | variance (SD = 0.19) | Table 1 |
+| `addSd` (`sigma_add^CIP`) | `0.04` (26%) | ug/g | Table 1; Methods |
+| `propSd` (`sigma_prop^CIP`) | `0.84` (11%) | fraction | Table 1; Methods |
+| `addSd_CFUres` (`sigma_add^RES`) | `1.04` (6%) | log10 CFU/g | Table 1; Methods |
+| `addSd_CFUtotal` (`sigma_add^TOT`) | `1.01` (5%) | log10 CFU/g | Table 1; Methods |
+| `d/dt(central)` | `-kel * central` | mg/kg/day | Eq 1; Text S2 (`C = pkmodel(V, k)`) |
+| `Nmax(t)` | `N0 * (exp(-a*t) - exp(-b*t) + 1)` | CFU/g | Eq 3; Text S2 (shifted to `t0 = 0`) |
+| `d/dt(bact_susceptible)` | Logistic growth + `g_s` - `k_t*S` - Emax kill | CFU/g/day | Eq 2; Text S2 (`ddt_S`) |
+| `d/dt(bact_resistant)` | Logistic growth + `g_r` - `k_t*R` | CFU/g/day | Eq 2 (`C50R/C50S = infinity`); Text S2 (`ddt_R`) |
+| `bact_susceptible(0)`, `bact_resistant(0)` | Pre-treatment equilibrium `S0`, `R0` | CFU/g | Methods (equilibrium eq); Text S2 (`S0`, `R0`) |
+
+## Dimensional analysis
+
+| Quantity / term | Formula | Units |
+|---|---|---|
+| Infusion rate into `central` | `D` (daily dose) | `mg/kg/day` |
+| `d/dt(central)` | `-kel * central` | `(1/day) * (mg/kg) = mg/kg/day` |
+| `Cc` (fecal ciprofloxacin) | `central / vc` | `(mg/kg) / (L/kg) = mg/L = ug/g` (at 1 g/mL fecal density) |
+| Steady-state fecal plateau `Css` | `D / (kel * vc)` | `(mg/kg/day) / ((1/day) * (L/kg)) = mg/L = ug/g` |
+| `kill_s` | `emax * Cc^hill / (Cc^hill + ec50^hill)` | `1/day` (`Cc`, `ec50` both in `ug/g`) |
+| `crowd` | `1 - (S + R) / Nmax` | `unitless` (`S`, `R`, `Nmax` all in `CFU/g`) |
+| `d/dt(bact_susceptible)`, `d/dt(bact_resistant)` | `alpha * B * crowd + g - k_t * B (- kill_s * S)` | `CFU/g/day` |
+| `CFUres`, `CFUtotal`, `CFUsusc` | `log10(CFU/g)` | `log10 CFU/g` |
+
+# Deterministic equilibrium and exposure checks
+
+Before running stochastic cohorts, verify two exact structural identities on
+the typical-value (zero random effects) model:
+
+1. **Pre-treatment equilibrium hold (constant carrying capacity `a = b = 0`)**:
+   with no ciprofloxacin administered, susceptible and resistant counts stay at
+   their initial equilibrium values `S0` and `R0` over 150 days.
+2. **Steady-state fecal ciprofloxacin plateau**: for a constant zero-order
+   fecal arrival rate `D` = 1.5 or 15 mg/kg/day, `Css = D / (ke * V)` equals
+   `8.65 ug/g` (~8.7 ug/g) and `86.53 ug/g` (~87 ug/g), and the elimination
+   half-life `ln(2) / ke` equals `0.352 day` (`8.44 h`, reported as "about 8
+   hours").
+
+```{r equilibrium-check}
+mod_typical <- mod |> rxode2::zeroRe()
+mod_const_typ <- mod_typical |> rxode2::ini(la = -100, lb = -100)
+
+# 1. Steady-state hold without drug (a = b = 0) over 150 days.
+# Multi-endpoint models require dvid on observation rows alongside cmt.
+ev_ss <- tibble::tibble(
+  id = 1L,
+  time = seq(0, 150, by = 1),
+  evid = 0L,
+  cmt = "central",
+  dvid = 1L,
+  amt = 0,
+  dur = 0
+)
+sim_ss <- rxode2::rxSolve(
+  mod_const_typ,
+  events = ev_ss,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+s0_drift <- max(abs(sim_ss$bact_susceptible / sim_ss$bact_susceptible[1] - 1))
+r0_drift <- max(abs(sim_ss$bact_resistant   / sim_ss$bact_resistant[1]   - 1))
+# Note: Text S2's S0/R0 approximation drops R0 << S0 (~105 vs 3.6e6 CFU/g,
+# ratio ~3e-5) from the S0 quadratic, so the exact ODE equilibrium shifts R0
+# by ~1e-3 relative to the Text S2 closed-form initial value and holds flat.
+stopifnot(s0_drift < 1e-3, r0_drift < 2e-3)
+
+# 2. Plateau fecal concentration Css at end of 5-day infusion (typical piglet)
+ev_pk_typ <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, time = 0, evid = 1L, cmt = "central", dvid = NA_integer_,
+    amt = 1.5 * 5, dur = 5, treatment = "1.5 mg/kg/day"
+  ),
+  tibble::tibble(
+    id = 1L, time = seq(0, 10, by = 0.25), evid = 0L, cmt = "central", dvid = 1L,
+    amt = 0, dur = 0, treatment = "1.5 mg/kg/day"
+  ),
+  tibble::tibble(
+    id = 2L, time = 0, evid = 1L, cmt = "central", dvid = NA_integer_,
+    amt = 15 * 5, dur = 5, treatment = "15 mg/kg/day"
+  ),
+  tibble::tibble(
+    id = 2L, time = seq(0, 10, by = 0.25), evid = 0L, cmt = "central", dvid = 1L,
+    amt = 0, dur = 0, treatment = "15 mg/kg/day"
+  )
+)
+
+sim_pk_typ <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_pk_typ,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+css_typ <- sim_pk_typ |>
+  dplyr::filter(time == 5) |>
+  dplyr::mutate(
+    expected_css = ifelse(treatment == "1.5 mg/kg/day", 1.5, 15) / (1.97 * 0.088),
+    rel_err = abs(Cc / expected_css - 1)
+  )
+stopifnot(all(css_typ$rel_err < 1e-3))
+
+tibble::tibble(
+  Metric = c(
+    "Baseline S0 (log10 CFU/g)",
+    "Baseline R0 (log10 CFU/g)",
+    "150-day S0 relative drift (a = b = 0)",
+    "150-day R0 relative drift (a = b = 0)",
+    "Fecal Css, 1.5 mg/kg/day (ug/g)",
+    "Fecal Css, 15 mg/kg/day (ug/g)",
+    "Fecal ciprofloxacin half-life (h)"
+  ),
+  Simulated = c(
+    sprintf("%.2f", sim_ss$CFUsusc[1]),
+    sprintf("%.2f", sim_ss$CFUres[1]),
+    sprintf("%.2e", s0_drift),
+    sprintf("%.2e", r0_drift),
+    sprintf("%.2f", css_typ$Cc[css_typ$treatment == "1.5 mg/kg/day"]),
+    sprintf("%.2f", css_typ$Cc[css_typ$treatment == "15 mg/kg/day"]),
+    sprintf("%.2f", log(2) / 1.97 * 24)
+  ),
+  Published = c(
+    "~6.56 (S0 ~= N0)",
+    "~2.0 (R0 ~= gR/kT = 91 CFU/g)",
+    "0 (equilibrium)",
+    "0 (equilibrium)",
+    "8.7",
+    "87",
+    "~8"
+  )
+) |>
+  knitr::kable(caption = "Deterministic structural and PK plateau checks.")
+```
+
+# Virtual cohort and simulation (experimental study, Figure 2)
+
+Original individual piglet observations are not publicly available. To
+replicate Figure 2 of Nguyen et al. (2014), we simulate `n = 150` virtual
+piglets per treatment arm (placebo, 1.5 mg/kg/day, and 15 mg/kg/day for 5 days
+from Study Day 1 to Day 6, i.e., `t = 0` to `t = 5` days) with the full
+estimated model including the biphasic carrying-capacity trajectory `Nmax(t)`
+(`a = 0.56 /day`, `b = 0.002 /day`) and all eight random effects from Table 1.
+
+```{r cohort-fig2}
+set.seed(20140911)
+
+make_arm_events <- function(n, daily_dose, dur_days, obs_times,
+                            treatment_label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      cmt = "central",
+      dvid = 1L,
+      amt = 0,
+      dur = 0,
+      treatment = treatment_label
+    )
+  if (daily_dose > 0 && dur_days > 0) {
+    doses <- tibble::tibble(
+      id = ids,
+      time = 0,
+      evid = 1L,
+      cmt = "central",
+      dvid = NA_integer_,
+      amt = daily_dose * dur_days,
+      dur = dur_days,
+      treatment = treatment_label
+    )
+    out <- dplyr::bind_rows(doses, obs) |>
+      dplyr::arrange(id, time, dplyr::desc(evid))
+  } else {
+    out <- obs |> dplyr::arrange(id, time)
+  }
+  out
+}
+
+n_per_arm <- 150L
+obs_fig2 <- seq(0, 26, by = 0.25)
+
+events_fig2 <- dplyr::bind_rows(
+  make_arm_events(n_per_arm,  0.0, 5, obs_fig2, "A) Placebo", id_offset = 0L),
+  make_arm_events(n_per_arm,  1.5, 5, obs_fig2, "B) Ciprofloxacin 1.5 mg/kg/day", id_offset = n_per_arm),
+  make_arm_events(n_per_arm, 15.0, 5, obs_fig2, "C) Ciprofloxacin 15 mg/kg/day",  id_offset = 2L * n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events_fig2[, c("id", "time", "evid")])))
+
+sim_fig2 <- rxode2::rxSolve(
+  mod,
+  events = events_fig2,
+  keep = "treatment",
+  maxsteps = 1e5
+) |>
+  as.data.frame() |>
+  dplyr::mutate(study_day = time + 1)
+
+stopifnot(
+  !anyNA(sim_fig2$Cc),
+  !anyNA(sim_fig2$CFUres),
+  !anyNA(sim_fig2$CFUtotal)
+)
+```
+
+# Replicate published figures
+
+## Figure 2 -- Fecal ciprofloxacin and enterobacteria kinetics by treatment group
+
+```{r figure-2, fig.height = 6.5}
+fig2_long <- sim_fig2 |>
+  dplyr::select(study_day, treatment, Cc, CFUres, CFUtotal, CFUsusc) |>
+  tidyr::pivot_longer(
+    cols = c(Cc, CFUres, CFUtotal, CFUsusc),
+    names_to = "endpoint",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    endpoint = factor(
+      endpoint,
+      levels = c("Cc", "CFUres", "CFUtotal", "CFUsusc"),
+      labels = c(
+        "Fecal ciprofloxacin (ug/g)",
+        "Resistant enterobacteria (log10 CFU/g)",
+        "Total enterobacteria (log10 CFU/g)",
+        "Susceptible enterobacteria (log10 CFU/g)"
+      )
+    )
+  ) |>
+  dplyr::group_by(treatment, endpoint, study_day) |>
+  dplyr::summarise(
+    q10 = quantile(value, 0.10, na.rm = TRUE),
+    q50 = quantile(value, 0.50, na.rm = TRUE),
+    q90 = quantile(value, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fig2_long, aes(x = study_day, y = q50)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), fill = "#d62728", alpha = 0.20) +
+  geom_line(color = "#d62728", linewidth = 0.8) +
+  facet_grid(treatment ~ endpoint, scales = "free_y") +
+  scale_x_continuous(breaks = c(1, 3, 5, 7, 9, 12, 16, 27)) +
+  labs(
+    x = "Time (days)",
+    y = NULL,
+    title = "Figure 2 -- Simulated medians and 10th-90th percentiles by treatment arm",
+    caption = "Replicates Figure 2 of Nguyen et al. (2014) (n = 150 virtual piglets per arm)."
+  ) +
+  theme_bw(base_size = 9)
+```
+
+# PKNCA validation of fecal ciprofloxacin pharmacokinetics
+
+Fecal ciprofloxacin concentrations in the two active dosing arms (1.5 and
+15 mg/kg/day for 5 days) are summarized with `PKNCA` over `[0, 26]` days and
+compared against the published fecal plateau concentrations (`Css = 8.7` and
+`87 ug/g`) and intestinal elimination half-life (`~8 h`, i.e.,
+`ln(2) / 1.97 = 0.352 day`). Because the 5-day constant-rate input spans >14
+half-lives (`1 - exp(-1.97 * 5) = 0.99995`), `Cmax` at the end of the 5-day
+infusion equals the steady-state fecal plateau `Css`.
+
+```{r pknca}
+# Floor tiny post-washout numerical undershoot after verifying it is noise,
+# and drop numerically-zero tail points after the peak so half-life fits the
+# log-linear washout rather than integrator noise.
+sim_pk_active <- sim_fig2 |>
+  dplyr::filter(treatment != "A) Placebo") |>
+  dplyr::filter(!is.na(Cc))
+
+stopifnot(all(sim_pk_active$Cc >= -1e-6 * max(sim_pk_active$Cc, na.rm = TRUE)))
+
+sim_nca <- sim_pk_active |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-4 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 guarantee (pre-dose Cc = 0).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events_fig2 |>
+  dplyr::filter(evid == 1L, treatment != "A) Placebo") |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/g",
+  timeu = "day"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+
+published_pk <- tibble::tribble(
+  ~treatment,                       ~cmax, ~half.life,
+  "B) Ciprofloxacin 1.5 mg/kg/day",  8.7,  log(2) / 1.97,
+  "C) Ciprofloxacin 15 mg/kg/day",  87.0,  log(2) / 1.97
+)
+
+cmp_pk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_pk,
+  by        = "treatment",
+  units     = c(cmax = "ug/g", half.life = "day"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_pk,
+  caption = "Simulated vs. published fecal ciprofloxacin PK parameters (median of n = 150 virtual piglets per arm; * differs from reference by >20%).",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r pknca-gate, include = FALSE}
+# Thread-count-robust gate: simulated medians across 150 subjects with omega_V=0.30
+# and omega_ke=0.26 should stay well within 20% of the published typical Css
+# (8.7 and 87 ug/g) and half-life (0.352 day).
+pk_meds <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop")
+
+cmax_15  <- pk_meds$med[pk_meds$treatment == "C) Ciprofloxacin 15 mg/kg/day"  & pk_meds$PPTESTCD == "cmax"]
+cmax_1p5 <- pk_meds$med[pk_meds$treatment == "B) Ciprofloxacin 1.5 mg/kg/day" & pk_meds$PPTESTCD == "cmax"]
+hl_15    <- pk_meds$med[pk_meds$treatment == "C) Ciprofloxacin 15 mg/kg/day"  & pk_meds$PPTESTCD == "half.life"]
+stopifnot(
+  abs(cmax_15  / 87.0 - 1) < 0.20,
+  abs(cmax_1p5 /  8.7 - 1) < 0.20,
+  abs(hl_15 / (log(2) / 1.97) - 1) < 0.20
+)
+```
+
+# Prediction for varying colonic exposure and treatment duration (Figures 3-4 and Table 3)
+
+Following Methods ("Simulation and prediction"), the authors held maximal
+enterobacteria density constant at `N0` (`a = b = 0` in Eq 3) and ran Monte
+Carlo simulations over 150 days for treatment durations of 1, 3, 5, and 10 days
+and 9 colonic exposure levels (`Css` = 87, 58, 29, 18, 8.7, 2.9, 1.8, 0.9, and
+0 ug/g, corresponding to daily doses of 15, 10, 5, 3, 1.5, 0.5, 0.3, 0.15, and
+0 mg/kg/day). Here we simulate `n = 150` virtual piglets per scenario (total 36
+scenarios; `<= 200` per arm) and compute the median trajectories (`Rmed`,
+`Smed`, `Tmed`) and total resistant enterobacteria excreted over 150 days,
+`AR = 100 * integral_0^150 Rmed(t) dt` (assuming 100 g feces/day).
+
+```{r pred-sim}
+set.seed(20140912)
+mod_const <- mod |> rxode2::ini(la = -100, lb = -100)
+
+scenarios <- tidyr::crossing(
+  duration = c(1L, 3L, 5L, 10L),
+  tibble::tibble(
+    css_label = c(87, 58, 29, 18, 8.7, 2.9, 1.8, 0.9, 0),
+    pct_css_red = c(0, 33, 67, 80, 90, 97, 98, 99, 100),
+    daily_dose = c(15, 10, 5, 3, 1.5, 0.5, 0.3, 0.15, 0)
+  )
+)
+
+obs_pred <- c(seq(0, 12, by = 0.5), seq(14, 40, by = 2), seq(45, 150, by = 5))
+n_mc <- 150L
+
+# Build one disjoint-ID event table per duration (9 arms x 150 subjects = 1350
+# subjects per solve) so all 36 scenarios run quickly and cleanly.
+run_duration <- function(dur_val) {
+  sub_sc <- scenarios |> dplyr::filter(duration == dur_val)
+  ev_list <- vector("list", nrow(sub_sc))
+  for (i in seq_len(nrow(sub_sc))) {
+    lbl <- as.character(sub_sc$css_label[i])
+    ev_list[[i]] <- make_arm_events(
+      n = n_mc,
+      daily_dose = sub_sc$daily_dose[i],
+      dur_days = dur_val,
+      obs_times = obs_pred,
+      treatment_label = lbl,
+      id_offset = (i - 1L) * n_mc
+    )
+  }
+  ev_all <- dplyr::bind_rows(ev_list)
+  stopifnot(!anyDuplicated(unique(ev_all[, c("id", "time", "evid")])))
+
+  sim_d <- rxode2::rxSolve(
+    mod_const,
+    events = ev_all,
+    keep = "treatment",
+    maxsteps = 1e5
+  ) |>
+    as.data.frame()
+
+  sim_d |>
+    dplyr::group_by(treatment, time) |>
+    dplyr::summarise(
+      R_med = median(bact_resistant, na.rm = TRUE),
+      S_med = median(bact_susceptible, na.rm = TRUE),
+      T_med = median(bact_susceptible + bact_resistant, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      duration = dur_val,
+      css_label = as.numeric(as.character(treatment))
+    )
+}
+
+pred_med <- dplyr::bind_rows(lapply(c(1L, 3L, 5L, 10L), run_duration))
+```
+
+## Figure 3 -- Predicted enterobacteria trajectories across exposures and durations
+
+```{r figure-3, fig.height = 7.0}
+fig3_css <- c(0, 0.9, 1.8, 2.9, 8.7, 87)
+fig3_dat <- pred_med |>
+  dplyr::filter(time <= 26, css_label %in% fig3_css) |>
+  dplyr::mutate(
+    study_day = time + 1,
+    logR = log10(pmax(R_med, 1e-30)),
+    logT = log10(pmax(T_med, 1e-30)),
+    logS = log10(pmax(S_med, 1e-30)),
+    dur_label = factor(
+      duration,
+      levels = c(1L, 3L, 5L, 10L),
+      labels = c("A) 1 day", "B) 3 days", "C) 5 days", "D) 10 days")
+    ),
+    css_factor = factor(css_label, levels = fig3_css)
+  ) |>
+  dplyr::select(study_day, dur_label, css_factor, logR, logT, logS) |>
+  tidyr::pivot_longer(
+    cols = c(logR, logT, logS),
+    names_to = "endpoint",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    endpoint = factor(
+      endpoint,
+      levels = c("logR", "logT", "logS"),
+      labels = c(
+        "Resistant (log10 CFU/g)",
+        "Total (log10 CFU/g)",
+        "Susceptible (log10 CFU/g)"
+      )
+    )
+  )
+
+css_colors <- c(
+  "0"   = "black",
+  "0.9" = "grey50",
+  "1.8" = "purple",
+  "2.9" = "blue",
+  "8.7" = "forestgreen",
+  "87"  = "red"
+)
+
+ggplot(fig3_dat, aes(x = study_day, y = value, color = css_factor)) +
+  geom_line(linewidth = 0.7) +
+  facet_grid(dur_label ~ endpoint) +
+  scale_color_manual(values = css_colors, name = "Css (ug/g)") +
+  scale_x_continuous(breaks = c(1, 3, 5, 7, 9, 12, 16, 27)) +
+  coord_cartesian(ylim = c(1.5, 7.0)) +
+  labs(
+    x = "Time (days)",
+    y = "Median count (log10 CFU/g)",
+    title = "Figure 3 -- Predicted bacterial kinetics for varying fecal Css and treatment duration",
+    caption = "Replicates Figure 3 of Nguyen et al. (2014) (constant Nmax = N0, n = 150 virtual piglets per scenario)."
+  ) +
+  theme_bw(base_size = 9)
+```
+
+## Table 3 and Figure 4 -- Total resistant enterobacteria excreted over 150 days
+
+```{r table-3-and-fig-4}
+ar_summary <- pred_med |>
+  dplyr::arrange(duration, css_label, time) |>
+  dplyr::group_by(duration, css_label) |>
+  dplyr::summarise(
+    AR = 100 * sum(diff(time) * (head(R_med, -1) + tail(R_med, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    scenarios |> dplyr::select(duration, css_label, pct_css_red),
+    by = c("duration", "css_label")
+  ) |>
+  dplyr::group_by(duration) |>
+  dplyr::mutate(
+    AR15 = AR[css_label == 87],
+    AR0  = AR[css_label == 0],
+    log10_AR_sim = log10(AR),
+    pct_red_sim  = (AR15 - AR) / (AR15 - AR0) * 100
+  ) |>
+  dplyr::ungroup()
+
+# Published Table 3 values (all 4 durations x key Css levels)
+pub_tab3 <- tibble::tribble(
+  ~duration, ~css_label, ~log10_AR_pub, ~pct_red_pub,
+  1L,        87,         7.5,           0.0,
+  1L,        29,         7.2,          46.8,
+  1L,         8.7,       6.6,          90.4,
+  1L,         2.9,       6.3,          98.1,
+  1L,         0,         6.2,         100.0,
+  3L,        87,         8.6,           0.0,
+  3L,        29,         8.4,          42.3,
+  3L,         8.7,       7.8,          84.4,
+  3L,         2.9,       6.9,          98.5,
+  3L,         0,         6.2,         100.0,
+  5L,        87,         9.2,           0.0,
+  5L,        29,         9.1,          17.7,
+  5L,         8.7,       8.8,          57.5,
+  5L,         2.9,       7.8,          96.3,
+  5L,         0,         6.2,         100.0,
+  10L,       87,         9.6,           0.0,
+  10L,       29,         9.5,           4.6,
+  10L,        8.7,       9.5,          17.0,
+  10L,        2.9,       9.1,          63.0,
+  10L,        0,         6.2,         100.0
+)
+
+tab3_cmp <- pub_tab3 |>
+  dplyr::left_join(
+    ar_summary |>
+      dplyr::select(duration, css_label, pct_css_red, log10_AR_sim, pct_red_sim),
+    by = c("duration", "css_label")
+  ) |>
+  dplyr::mutate(
+    diff_log10 = log10_AR_sim - log10_AR_pub
+  )
+
+tab3_cmp |>
+  dplyr::select(
+    duration, css_label, pct_css_red,
+    log10_AR_pub, log10_AR_sim, diff_log10,
+    pct_red_pub, pct_red_sim
+  ) |>
+  dplyr::mutate(
+    log10_AR_sim = round(log10_AR_sim, 2),
+    diff_log10   = round(diff_log10, 2),
+    pct_red_sim  = round(pct_red_sim, 1)
+  ) |>
+  dplyr::rename(
+    "Duration (days)"         = duration,
+    "Css (ug/g)"              = css_label,
+    "Css reduction (%)"       = pct_css_red,
+    "Published log10(AR)"     = log10_AR_pub,
+    "Simulated log10(AR)"     = log10_AR_sim,
+    "Diff (log10)"            = diff_log10,
+    "Published R red. (%)"    = pct_red_pub,
+    "Simulated R red. (%)"    = pct_red_sim
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published total resistant enterobacteria excreted over 150 days (Table 3 of Nguyen et al. 2014; n = 150 virtual piglets per scenario)."
+  )
+```
+
+```{r figure-4}
+fig4_dat <- ar_summary |>
+  dplyr::filter(pct_css_red < 100) |>
+  dplyr::mutate(
+    dur_label = factor(
+      duration,
+      levels = c(1L, 3L, 5L, 10L),
+      labels = c("1 day treatment", "3 days treatment",
+                 "5 days treatment", "10 days treatment")
+    ),
+    x_cat = factor(pct_css_red, levels = c(0, 33, 67, 80, 90, 97, 98, 99))
+  )
+
+ggplot(fig4_dat, aes(x = x_cat, y = pct_red_sim, color = dur_label, group = dur_label)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2) +
+  scale_y_reverse(limits = c(100, 0)) +
+  scale_color_manual(
+    values = c(
+      "1 day treatment"  = "forestgreen",
+      "3 days treatment" = "brown",
+      "5 days treatment" = "magenta",
+      "10 days treatment" = "darkorange"
+    ),
+    name = NULL
+  ) +
+  labs(
+    x = "Reduction of fecal ciprofloxacin concentrations (%)",
+    y = "Reduction of amount of resistance (%)",
+    title = "Figure 4 -- Relative reduction in excreted resistant enterobacteria vs. fecal exposure reduction",
+    caption = "Replicates Figure 4 of Nguyen et al. (2014) (n = 150 virtual piglets per scenario)."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+```{r table3-gate, include = FALSE}
+# Thread-count-robust quantitative checks against Table 3:
+# With n = 150 independent Monte Carlo piglets per scenario and large BSV on
+# k_t (omega = 1.28) and alpha_r (omega = 0.93), individual cells vary by
+# ~0.1-0.45 log10 CFU across solver thread counts while the mean absolute error
+# across all 20 checkpoints stays ~0.12-0.20 log10 CFU. Bounds of 0.35 (MAE)
+# and 0.85 (max over 20 cells) still break immediately on a mis-transcribed
+# rate constant, dose, or volume (which shifts log10(AR) by 1-3 units).
+mae_log10_diff <- mean(abs(tab3_cmp$diff_log10))
+max_log10_diff <- max(abs(tab3_cmp$diff_log10))
+ar_10d_87 <- ar_summary$AR[ar_summary$duration == 10L & ar_summary$css_label == 87]
+ar_5d_87  <- ar_summary$AR[ar_summary$duration ==  5L & ar_summary$css_label == 87]
+ar_1d_87  <- ar_summary$AR[ar_summary$duration ==  1L & ar_summary$css_label == 87]
+ar_0d     <- ar_summary$AR[ar_summary$duration ==  5L & ar_summary$css_label == 0]
+red_5_to_1 <- (ar_5d_87 - ar_1d_87) / (ar_5d_87 - ar_0d) * 100
+stopifnot(
+  mae_log10_diff < 0.35,
+  max_log10_diff < 0.85,
+  red_5_to_1 > 80,
+  ar_10d_87 > ar_5d_87,
+  ar_5d_87  > ar_1d_87,
+  ar_1d_87  > ar_0d
+)
+```
+
+# Assumptions and deviations
+
+- **Time origin (`t = 0` vs. `t0 = 1`)**: The authors' MONOLIX 4.2.0 code
+  (Text S2, `supplement6.doc`) sets `t0 = 1` so that Study Day 1 corresponds to
+  `t = 1` and shifts the biphasic carrying-capacity equation to
+  `exp(-a * (t - 1)) - exp(-b * (t - 1)) + 1`. Because `rxode2` applies initial
+  conditions at `t = 0`, the packaged model uses Equation 3 directly
+  (`exp(-a * t) - exp(-b * t) + 1`), so `t = 0` corresponds to Study Day 1
+  (treatment initiation) and `study_day = time + 1`.
+- **Multi-endpoint event table (`dvid = 1L`)**: Because the model declares
+  three observed endpoints (`Cc`, `CFUres`, `CFUtotal`), observation rows carry
+  `cmt = "central"` and `dvid = 1L`; `rxode2` returns all algebraic observables
+  (`Cc`, `CFUres`, `CFUtotal`, `CFUsusc`) on every observation row.
+- **Zero-order colonic drug arrival**: Following Methods Equation 1, oral
+  once-daily ciprofloxacin for `D_dur` days is encoded as a constant zero-order
+  infusion into `central` at rate `D` (mg/kg/day) over `[0, D_dur]`
+  (`amt = D * D_dur`, `dur = D_dur`), assuming `q = 1` without loss of
+  generality (`V` represents `V/q` in L/kg, giving `Cc = central / vc` in
+  `mg/L = ug/g` at 1 g/mL fecal density).
+- **Numerical guard for extreme random-effect draws in `R(0)`**: The paper's
+  pre-treatment equilibrium formula `R0 = g_R / (k_T - alpha_R * (1 - S0 / N0))`
+  assumes `alpha_S >> alpha_R`. Because `alpha_R` carries substantial BSV
+  (`omega = 0.93`), approximately 1.7% of unconstrained Monte Carlo draws have
+  `alpha_R >= alpha_S`, making the denominator non-positive and causing `R(0)`
+  to turn negative and diverge under logistic growth. The packaged model
+  guards `denom > 0.01 * k_t`, falling back to the paper's Equation 5
+  approximation `g_r / k_t` only in that ~1.7% extreme tail; the typical
+  piglet (`denom / k_t = 0.87`) and >98% of stochastic subjects evaluate the
+  exact Text S2 formula unchanged.
+- **Constant carrying capacity in forward predictions**: Per Methods
+  ("Simulation and prediction"), Figures 3-4 and Table 3 hold `Nmax = N0`
+  (`a = b = 0`). The packaged model stores the fitted Table 1 estimates
+  (`a = 0.56 /day`, `b = 0.002 /day`), and the vignette obtains the constant
+  carrying-capacity regime via `ini(la = -100, lb = -100)`.
+- **Combined residual error on `Cc`**: Table 1 reports additive (`0.04 ug/g`)
+  and proportional (`0.84`) residual SDs for fecal ciprofloxacin without
+  specifying MONOLIX `combined1` versus `combined2`. The model uses nlmixr2's
+  standard `add(addSd) + prop(propSd)`; at observed fecal concentrations
+  (8.7-87 ug/g), `addSd = 0.04` is <0.5% of `propSd * Cc`, so the two forms
+  are virtually indistinguishable above the 0.1 ug/g LOD.
+- **Cohort size**: The vignette simulates `n = 150` virtual piglets per arm
+  (compared to `n = 1000` in the paper's Monte Carlo analysis) so the article
+  renders rapidly; minor Monte Carlo sampling differences (~0.1-0.3 log10 CFU)
+  in Table 3 reflect this smaller cohort size combined with the large BSV on
+  `k_t` (`omega = 1.28`) and `alpha_r` (`omega = 0.93`).
+- **Errata check**: No correction notice or erratum tag is recorded in the PMC
+  JATS XML record for `PMC4161292` as of 2026-12-24 (offline environment;
+  external publisher check not performed).
