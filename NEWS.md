@@ -2,7 +2,7 @@
 
 # development version
 
-- Add D'Arcy 2012 amikacin ([doi:10.1186/2050-6511-13-14](https://doi.org/10.1186/2050-6511-13-14)) -- critically ill adults with acute renal failure on continuous venovenous haemodiafiltration.
+- Add Gutierrez 2012 doxycycline IV, oral and long-acting SC ([doi:10.1186/1751-0147-54-35](https://doi.org/10.1186/1751-0147-54-35)) -- healthy mongrel dogs.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
