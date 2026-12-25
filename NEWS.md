@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Li 2019 enasidenib PK and CYP3A induction (4beta-hydroxycholesterol/cholesterol ratio) ([doi:10.2147/CPAA.S192687](https://doi.org/10.2147/CPAA.S192687)) -- adults with IDH2-mutant advanced hematologic malignancies.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

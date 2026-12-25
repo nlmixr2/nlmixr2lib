@@ -1,0 +1,361 @@
+---
+title: "Enasidenib and CYP3A induction (Li 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enasidenib and CYP3A induction (Li 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Li_2019_enasidenib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Li_2019_enasidenib"))$description`
+* Article: <https://doi.org/10.2147/CPAA.S192687> (open access, PMC6385784)
+
+Li et al. (2019) fitted a semi-mechanistic population PK/PD model to the
+Phase I/II enasidenib study AG221-C-001. Enasidenib PK is one-compartment with
+first-order absorption; plasma enasidenib stimulates CYP3A production through an
+Emax function; and CYP3A drives the formation of the endogenous CYP3A marker,
+modelled as the plasma 4beta-hydroxycholesterol/cholesterol concentration ratio
+(the PD structure Ngaimisi et al. 2014 proposed for efavirenz). Time is in days.
+
+# Population
+
+The PK analysis pooled 298 subjects with IDH2-mutant advanced hematologic
+malignancies (mainly relapsed or refractory acute myeloid leukemia) from the
+Phase I dose-escalation, Phase I expansion and Phase II expansion portions of
+AG221-C-001, giving 6,600 enasidenib plasma concentrations. Doses were 50-650 mg
+once daily (QD) or 30-150 mg twice daily (BID) in dose escalation and 100 mg QD
+in the expansions (Table 1: 210 PK subjects at 100 mg QD). The PD analysis used
+36 Phase I subjects with 268 4beta-hydroxycholesterol and/or cholesterol records
+(15 of them at 100 mg QD). The paper does not report age, weight, sex or race.
+Ethics committees were in the United States and France (Table S1).
+
+```{r population}
+str(readModelDb("Li_2019_enasidenib")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(depot)`, `d/dt(central)` | n/a | Equations 2-3 |
+| `d/dt(enzyme)` = Kin (1 + Emax C / (EC50 + C)) - KO enzyme, Kin = KO | n/a | Equation 4 and its definitions; Methods 'Kin was set to be equal to KO' |
+| `d/dt(ratio_4bhc_chol)` = KF enzyme - K ratio | n/a | Equation 5 (Equation 1 divided by the cholesterol concentration) |
+| `enzyme(0) = 1` | 1 | Methods 'a unit CYP3A amount at baseline' |
+| `ratio_4bhc_chol(0)` (`lrbase_ratio_4bhc_chol`) | 4.52e-5 (fixed) | Discussion, baseline ratio about 4.52e-5; the initial condition itself is not stated (see Assumptions) |
+| `lka` | log(22.10) 1/day | Table 2, Ka |
+| `lvc` | log(97.7) L | Table 2, V/F |
+| `lcl` | log(9.39) L/day | Table 2, CL/F |
+| `lkout_enzyme` | log(0.238) 1/day (fixed) | Table 3, KO (fixed from Ngaimisi 2014) |
+| `lemax` | log(7.36) | Table 3, Emax |
+| `lec50` | log(31400) ng/mL | Table 3, EC50 |
+| `lkform_ratio_4bhc_chol` | log(4.28e-6) 1/day (fixed) | Table 3, 'KF (1/day) x 10^6' = 4.28 (fixed from Ngaimisi 2014) |
+| `lkout_ratio_4bhc_chol` | log(0.0369) 1/day | Table 3, 'K (1/day) x 10^2' = 3.69 |
+| `etalka`, `etalvc`, `etalcl` | 1.88, 0.309, 0.321 | Table 2, omega^2 |
+| `etalkform_ratio_4bhc_chol`, `etalkout_ratio_4bhc_chol`, `etalkout_enzyme` | 0.18, 0.0887, 4.01 | Table 3, omega^2 (KF), (K), (KO) |
+| `expSd` | sqrt(0.164) | Table 2, residual variance; Methods ln(C) = ln(Cm) + eps |
+| `expSd_ratio_4bhc_chol` | sqrt(0.0651) | Table 3, residual variance |
+| `Cc` = central / vc x 1000 | n/a | dose in mg, V/F in L, concentrations in ng/mL |
+
+# Typical-value check: dose-dependent CYP3A induction (Figure 5)
+
+Figure 5 labels the steady-state CYP3A fold induction for each QD dose from
+50 to 650 mg. With the random effects removed, the packaged model reproduces
+every label.
+
+```{r fig5}
+mod <- readModelDb("Li_2019_enasidenib")
+mod_typ <- rxode2::zeroRe(mod)
+
+doses_fig5 <- c(50, 75, 100, 150, 200, 300, 450, 650)
+make_qd <- function(dose, id, days, obs_times) {
+  dose_rows <- data.frame(
+    id = id, time = 0, amt = dose, ii = 1, addl = days - 1,
+    evid = 1L, cmt = "depot", dvid = NA_integer_
+  )
+  obs_rows <- data.frame(
+    id = id, time = obs_times, amt = 0, ii = 0, addl = 0,
+    evid = 0L, cmt = "central", dvid = 1L
+  )
+  rbind(dose_rows, obs_rows) |>
+    mutate(dose = dose)
+}
+
+ev_fig5 <- bind_rows(lapply(seq_along(doses_fig5), function(i) {
+  make_qd(doses_fig5[i], id = i, days = 80, obs_times = seq(0, 75, by = 0.5))
+}))
+sim_fig5 <- rxode2::rxSolve(mod_typ, ev_fig5, keep = "dose", returnType = "data.frame")
+
+ggplot(sim_fig5, aes(time, enzyme, colour = factor(dose))) +
+  geom_line() +
+  labs(
+    x = "Time (day)", y = "CYP3A induction (fold change)", colour = "Dose (mg QD)",
+    caption = "Replicates Figure 5 of Li 2019 (enasidenib curves; the efavirenz curve is not part of this model)."
+  ) +
+  theme_bw()
+
+fold_tab <- sim_fig5 |>
+  filter(time == 75) |>
+  distinct(dose, .keep_all = TRUE) |>
+  transmute(dose, simulated = round(enzyme, 2)) |>
+  mutate(published = c(2.1, 2.5, 2.9, 3.5, 4.0, 4.7, 5.4, 6.1))
+fold_tab |>
+  dplyr::rename(
+    "Dose (mg QD)" = dose,
+    "Simulated fold induction, day 75" = simulated,
+    "Figure 5 label" = published
+  ) |>
+  knitr::kable()
+
+# Typical-value solve against labels printed to one decimal: the only gap
+# allowed is the label rounding.
+stopifnot(all(abs(fold_tab$simulated - fold_tab$published) < 0.06))
+```
+
+The steady-state fold induction follows directly from the PK: the average
+steady-state concentration at 100 mg QD is 100 mg/day / 9.39 L/day = 10.6 mg/L
+(10,650 ng/mL), and 1 + 7.36 x 10,650 / (31,400 + 10,650) = 2.86.
+
+# Monte Carlo simulation at 100 mg QD (Figure 4)
+
+```{r fig4-sim}
+rxode2::rxSetSeed(20190215)
+n_sub <- 200
+ev_fig4 <- bind_rows(lapply(seq_len(n_sub), function(i) {
+  make_qd(100, id = i, days = 100, obs_times = c(seq(0, 99, by = 1), seq(99, 100, by = 1 / 24)))
+}))
+sim_fig4 <- rxode2::rxSolve(mod, ev_fig4, keep = "dose", returnType = "data.frame") |>
+  distinct(id, time, .keep_all = TRUE)
+
+summ_fig4 <- sim_fig4 |>
+  filter(time == round(time)) |>
+  group_by(time) |>
+  summarise(
+    Cc_med = median(Cc), Cc_lo = quantile(Cc, 0.05), Cc_hi = quantile(Cc, 0.95),
+    enz_med = median(enzyme), enz_lo = quantile(enzyme, 0.05), enz_hi = quantile(enzyme, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(summ_fig4, aes(time)) +
+  geom_ribbon(aes(ymin = Cc_lo, ymax = Cc_hi), fill = "lightblue") +
+  geom_line(aes(y = Cc_med), colour = "red") +
+  labs(
+    x = "Time (days)", y = "Enasidenib concentration (ng/mL)",
+    caption = "Replicates Figure 4A of Li 2019: median and 5th-95th percentiles of 200 simulated subjects."
+  ) +
+  theme_bw()
+
+ggplot(summ_fig4, aes(time)) +
+  geom_ribbon(aes(ymin = enz_lo, ymax = enz_hi), fill = "lightblue") +
+  geom_line(aes(y = enz_med), colour = "red") +
+  labs(
+    x = "Time (days)", y = "CYP3A induction (fold change)",
+    caption = "Replicates Figure 4B of Li 2019: median and 5th-95th percentiles of 200 simulated subjects."
+  ) +
+  theme_bw()
+```
+
+Figure 4 of the paper summarises 500 Monte Carlo simulations: the Methods
+describe 'the predicted mean and 90% CI of the mean', and the legend calls the
+red line the median of the 500 simulations with a 90% confidence band. Its
+band is therefore much narrower than the 5th-95th percentile band of
+individual subjects shown here, and only the central curves are comparable.
+The paper's curve reads about 10,200 ng/mL for enasidenib and 2.76-fold for
+CYP3A at day 100. The simulated mean and median across subjects are both shown
+below. Individual concentrations are right-skewed, so the mean lies above the
+median; the paper's curves sit between the two and closest to the mean,
+consistent with the Methods' description of a predicted mean.
+
+```{r fig4-check}
+day100 <- sim_fig4 |>
+  filter(time == 100) |>
+  summarise(
+    Cc_mean = mean(Cc), Cc_med = median(Cc),
+    enz_mean = mean(enzyme), enz_med = median(enzyme)
+  )
+knitr::kable(data.frame(
+  Quantity = c("Enasidenib, day 100 (ng/mL)", "CYP3A fold induction, day 100"),
+  "Simulated mean" = c(signif(day100$Cc_mean, 4), round(day100$enz_mean, 2)),
+  "Simulated median" = c(signif(day100$Cc_med, 4), round(day100$enz_med, 2)),
+  "Figure 4 (read from the plot)" = c(10200, 2.76),
+  check.names = FALSE
+))
+# Centre-of-distribution checks; a mis-transcribed CL/F, dose or unit moves
+# these by far more than the tolerance.
+stopifnot(
+  abs(day100$Cc_med / 10200 - 1) < 0.2,
+  abs(day100$enz_med / 2.76 - 1) < 0.1
+)
+```
+
+# 4beta-hydroxycholesterol/cholesterol ratio (Figure 3B)
+
+Figure 3B is a visual predictive check of the natural-log ratio over about
+300 days in the 36 PD subjects, most of whom took 100 mg QD. The simulation
+below uses 100 mg QD throughout and plots individual predictions (no residual
+error).
+
+```{r fig3b}
+rxode2::rxSetSeed(20190311)
+ev_fig3 <- bind_rows(lapply(seq_len(n_sub), function(i) {
+  make_qd(100, id = i, days = 300, obs_times = seq(0, 300, by = 5))
+}))
+sim_fig3 <- rxode2::rxSolve(mod, ev_fig3, keep = "dose", returnType = "data.frame") |>
+  distinct(id, time, .keep_all = TRUE)
+
+summ_fig3 <- sim_fig3 |>
+  group_by(time) |>
+  summarise(
+    med = median(log(ratio_4bhc_chol)),
+    lo = quantile(log(ratio_4bhc_chol), 0.05),
+    hi = quantile(log(ratio_4bhc_chol), 0.95),
+    .groups = "drop"
+  )
+
+ggplot(summ_fig3, aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "pink", alpha = 0.6) +
+  geom_line(aes(y = med), colour = "red") +
+  labs(
+    x = "Time (days)", y = "Log (Ratio)",
+    caption = "Compare with Figure 3B of Li 2019: median and 5th-95th percentiles of the log ratio, 100 mg QD."
+  ) +
+  theme_bw()
+
+med_at <- function(t) summ_fig3$med[summ_fig3$time == t]
+knitr::kable(data.frame(
+  "Time (days)" = c(0, 30, 100, 300),
+  "Simulated median log ratio" = round(sapply(c(0, 30, 100, 300), med_at), 2),
+  check.names = FALSE
+))
+# Figure 3B: the predicted median starts near -10 and settles near -8 to -8.5.
+stopifnot(
+  abs(med_at(0) - log(4.52e-5)) < 1e-6,
+  med_at(100) > -8.6, med_at(100) < -7.6
+)
+```
+
+At steady state the ratio is KF x CYP3A / K. The plateau of about
+exp(-8.1) = 3e-4 corresponds to the 4beta-hydroxycholesterol rise from about
+42.5 ng/mL at baseline to about 300 ng/mL that the paper reports (Figure 2),
+with cholesterol near 830 ug/mL.
+
+# Non-compartmental analysis
+
+The paper reports a steady-state Cmax of about 11,000 ng/mL at 100 mg QD
+(Results, Monte Carlo simulation). PKNCA is run on the first dose (the 72-hour
+single-dose run-in sampling window of the study) and on the dosing interval
+from day 99 to day 100 of the 200-subject simulation above.
+
+```{r nca}
+nca_conc <- sim_fig4 |>
+  filter(!is.na(Cc)) |>
+  mutate(treatment = "100 mg QD") |>
+  select(id, time, Cc, treatment)
+nca_dose <- ev_fig4 |>
+  filter(evid == 1) |>
+  mutate(treatment = "100 mg QD") |>
+  select(id, time, amt, treatment)
+# Expand the addl doses so PKNCA sees every dose time.
+nca_dose <- nca_dose |>
+  tidyr::crossing(k = 0:99) |>
+  mutate(time = time + k) |>
+  select(-k)
+
+intervals <- data.frame(
+  start = c(0, 99), end = c(3, 100),
+  cmax = TRUE, tmax = TRUE, auclast = TRUE,
+  cmin = c(FALSE, TRUE)
+)
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+summary(nca_res)
+```
+
+```{r nca-compare}
+nca_ss <- nca_res
+nca_ss$result <- nca_ss$result |> filter(start == 99)
+published <- tibble::tribble(
+  ~treatment, ~cmax,
+  "100 mg QD", 11000
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ss,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published steady-state NCA (day 99-100). * differs from reference by >20%.")
+```
+
+The comparison table pools subjects by the median. The median simulated
+steady-state Cmax is within the 20% tolerance of the reported value of about
+11,000 ng/mL (the reported value is approximate, and the paper's Monte Carlo
+summaries are of the mean rather than the median).
+
+# Assumptions and deviations
+
+* **Initial condition of the ratio state.** The paper does not state the
+  initial condition of the 4beta-hydroxycholesterol/cholesterol ratio. The
+  drug-free equilibrium of Equation 5 with unit CYP3A, KF / K =
+  4.28e-6 / 0.0369 = 1.16e-4 (log -9.06), is 2.6-fold above the baseline ratio
+  of about 4.52e-5 the paper reports for these patients (Discussion), and above
+  the start of the predicted median in Figure 3B (about -10). The steady-state
+  plateau of Figure 3B (about -8) also requires the equilibrium value KF / K
+  under about 3-fold induction. The maintainers therefore start the ratio at the
+  reported baseline 4.52e-5 (`lrbase_ratio_4bhc_chol`, fixed, no variability),
+  which reproduces both ends of Figure 3B; the original analysis most likely
+  initialised each subject at an observed baseline. Users with individual
+  baseline ratios can override `lrbase_ratio_4bhc_chol`.
+* **Drift without drug.** A consequence of that initial condition is that a
+  subject who receives no enasidenib drifts from 4.52e-5 towards 1.16e-4 over
+  about two months (K = 0.0369/day, half-life about 19 days). This is a
+  property of the published parameter set, not of the packaged code, and is
+  shown below.
+* **Fixed KO and KF with variability.** KO and KF are fixed to the Ngaimisi
+  2014 values (Table 3) while their between-subject variances (4.01 and 0.18)
+  were estimated; the model keeps both the fixed typical values and the
+  estimated variances, as the paper reports them. KO variability changes how
+  fast CYP3A reaches its steady state but not the steady-state level.
+* **No covariates.** The paper reports no covariate effects in the final model.
+* **Residual error.** Both endpoints use log-transform-both-sides additive
+  error (Methods), encoded as `lnorm()` with SD equal to the square root of the
+  reported variance. The tables label the residual variance 'delta^2'; the
+  footnotes define it as sigma^2.
+* **Figure 4 band.** The paper's shaded areas are 90% confidence bands of the
+  median of 500 Monte Carlo simulations, not prediction intervals; only the
+  medians are compared here.
+* **Figure 5 efavirenz curve.** The efavirenz CYP3A curve in Figure 5 comes
+  from the Ngaimisi 2014 model and is not part of this model.
+* **Mixed-dose VPC.** Figure 3 pools subjects across doses and regimens;
+  the comparison here simulates 100 mg QD only.
+
+```{r drift}
+ev_drift <- data.frame(
+  id = 1, time = seq(0, 150, by = 5), amt = 0, ii = 0, addl = 0,
+  evid = 0L, cmt = "central", dvid = 1L
+)
+sim_drift <- rxode2::rxSolve(mod_typ, ev_drift, returnType = "data.frame")
+ggplot(sim_drift, aes(time, ratio_4bhc_chol)) +
+  geom_line() +
+  geom_hline(yintercept = 4.28e-6 / 0.0369, linetype = "dashed") +
+  labs(
+    x = "Time (days)", y = "4beta-hydroxycholesterol/cholesterol ratio",
+    caption = "Typical subject without enasidenib; dashed line = KF / K."
+  ) +
+  theme_bw()
+```

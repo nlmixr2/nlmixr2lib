@@ -3454,6 +3454,8 @@ navbar:
         href: articles/Steichert_2025_enalaprilat_angiotensin.html
       - text: "Enalaprilat angiotensin pediatric (Steichert 2025)"
         href: articles/Steichert_2025_enalaprilat_angiotensin.html
+      - text: "Enasidenib (Li 2019)"
+        href: articles/Li_2019_enasidenib.html
       - text: "Encorafenib (Petermann 2026)"
         href: articles/Petermann_2026_encorafenib_binimetinib.html
       - text: "Encorafenib (Yang 2026)"
@@ -13309,6 +13311,7 @@ articles:
   - articles/Li_2019_abatacept
   - articles/Li_2019_ceftazidime_avibactam
   - articles/Li_2019_cyclosporine
+  - articles/Li_2019_enasidenib
   - articles/Li_2020_HY021068_dog
   - articles/Li_2020_bevacizumab
   - articles/Li_2020_metformin
