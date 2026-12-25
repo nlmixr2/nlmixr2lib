@@ -8012,6 +8012,8 @@ navbar:
         href: articles/Simpson_2013_mefloquine.html
       - text: "Mefloquine artesunate mouse (Mim 2026)"
         href: articles/Mim_2026_mefloquine_artesunate.html
+      - text: "Mefloquine mouse (McCarthy 2016)"
+        href: articles/McCarthy_2016_mefloquine.html
       - text: "Meloxicam (Aoyama 2017)"
         href: articles/Aoyama_2017_meloxicam.html
       - text: "Meloxicam buffalo (Cagnardi 2017)"
@@ -17401,6 +17403,7 @@ articles:
   - articles/McBride_2025_radamts13_qsp
   - articles/McCann_2025_midazolam
   - articles/McCarthy_2016_artefenomel
+  - articles/McCarthy_2016_mefloquine
   - articles/McCarthy_2026_vancomycin
   - articles/McCune_2014_busulfan
   - articles/McKenna_2017_doxorubicin
