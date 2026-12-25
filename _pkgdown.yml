@@ -4364,6 +4364,8 @@ navbar:
         href: articles/Sudarsono_2026_ganciclovir_hfim.html
       - text: "Ganciclovir maturation (Kata 2025)"
         href: articles/Kata_2025_ganciclovir.html
+      - text: "Ganfeborole (Tenero 2019)"
+        href: articles/Tenero_2019_ganfeborole.html
       - text: "Ganitumab (Zhu 2013)"
         href: articles/Zhu_2013_ganitumab.html
       - text: "Gantenerumab (Grimm 2023)"
@@ -14521,6 +14523,7 @@ articles:
   - articles/Teixeira_2026_meloxicam_dog
   - articles/TeixeiradaSilva_2022_valproic_acid
   - articles/Temmerman_2021_enrofloxacin_chicken
+  - articles/Tenero_2019_ganfeborole
   - articles/Teng_2018_rrmm_pfs_mbma
   - articles/Tensil_2026_losartan_pbpk
   - articles/TerHeine_2014_tamoxifen
