@@ -1,0 +1,676 @@
+---
+title: "Vancomycin (Wang 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Wang 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+library(tibble)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wang_2019_vancomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wang_2019_vancomycin"))$description`
+* Article: [Iran J Pharm Res 2019;18(2):995-1009](https://doi.org/10.22037/ijpr.2019.1100654) ([PMC6706711](https://pmc.ncbi.nlm.nih.gov/articles/PMC6706711/))
+
+# Population
+
+Wang et al. (2019) conducted a retrospective therapeutic drug monitoring (TDM) population pharmacokinetic (popPK) study in **155 Chinese pediatric patients** hospitalized at the Wuhan Medical & Healthcare Center for Women and Children (Hubei, China) between March 2009 and January 2014 (Table 1). Eligible children were diagnosed with severe pneumonia, septic arthritis, bacteremia, or bacterial meningitis caused by methicillin-resistant *Staphylococcus* (MRSA, MRSE, or other MRCNS) after failing other antibiotics over 72 h. Patients receiving prolonged intermittent renal replacement therapy or high-volume hemofiltration, and patients with glomerular filtration rate (GFR) < 30 mL/min/1.73 m^2 or renal failure, were excluded.
+
+* **Age:** 1 month to 16 years; 110 of 155 patients (71%) were younger than 2 years (mean 25.86 +/- 35.22 months, Table 1).
+* **Body weight:** mean 10.94 +/- 6.86 kg (Table 1); median 9 kg (Table 4).
+* **Height and BSA:** mean height 79.21 +/- 25.43 cm; mean body surface area 0.48 +/- 0.23 m^2 (Table 1).
+* **Sex:** 65 males and 90 females (58.1% female, Table 1).
+* **Renal function:** GFR was estimated by the modified Schwartz formula; mean 138.84 +/- 69.32 mL/min/1.73 m^2 (Table 1) and median 121.5 mL/min/1.73 m^2 (Table 4). Patients were stratified by NKF-K/DOQI criteria into normal renal function (`GFR >= 90`, n = 111), mild renal insufficiency (`60 <= GFR < 90`, n = 24), and moderate renal insufficiency (`30 <= GFR < 60`, n = 20) (Table 5).
+* **Dosing and sampling:** Vancomycin was administered by IV infusion at a mean single dose of 14.42 +/- 3.90 mg/kg, daily dose of 40.57 +/- 8.84 mg/kg/day, and dosing interval of 8-24 h (Table 1). A total of 351 serum samples (1-3 per patient) were collected 0.5-24 h post-dose after the fourth dose and assayed by HPLC (linear range 0.9-117.3 mg/L, LOD 0.4 mg/L).
+
+The same information is available programmatically via the model's `population` metadata (`rxode2::rxode(readModelDb("Wang_2019_vancomycin"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()` entry in `inst/modeldb/specificDrugs/Wang_2019_vancomycin.R`. The table below collects all model parameters and structural equations in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lvc` (`theta_Vd`, WT = 9 kg) | `log(5.33)` (5.33 L, SE 0.75; bootstrap median 5.39, 95% CI 3.528-7.252) | Table 4; Results (Population Pharmacokinetics, p. 1002) |
+| `lcl` (`theta_CL`, WT = 9 kg, GFR = 121.5 mL/min/1.73 m^2) | `log(1.08)` (1.08 L/h, SE 0.54; bootstrap median 0.98, 95% CI 0.401-2.574) | Table 4; Results (Population Pharmacokinetics, p. 1002) |
+| `e_wt_vc` (exponent for Weight on Vd) | `1.027` (SE 0.063; bootstrap median 1.018, 95% CI 0.858-1.183) | Table 4; Results equation `Vd = 0.558 * Weight^1.027` |
+| `e_wt_cl` (exponent for Weight on CL) | `0.858` (SE 0.083; bootstrap median 0.852, 95% CI 0.686-1.022) | Table 4; Results equation `CL = 0.004 * Weight^0.858 * (lnGFR)^2.367` |
+| `e_crcl_cl` (exponent for lnGFR on CL) | `2.367` (SE 0.430; bootstrap median 2.378, 95% CI 1.503-3.253) | Table 4; Results equation `CL = 0.004 * Weight^0.858 * (lnGFR)^2.367` |
+| `etalvc` (IIV variance on Vd) | `log(0.214^2 + 1)` = `0.044778` (omega_Vd = 21.4% CV, SE 2.5%, bootstrap 95% CI 15.5-27.1%) | Table 4; Equ. 1 (`Pi = theta * exp(eta_i)`) |
+| `etalcl` (IIV variance on CL) | `log(0.244^2 + 1)` = `0.057831` (omega_CL = 24.4% CV, SE 2.9%, bootstrap 95% CI 16.9-31.9%) | Table 4; Equ. 1 (`Pi = theta * exp(eta_i)`) |
+| `addSd` (additive residual error SD) | `0.52` mg/L (SE 0.052; bootstrap median 0.51, 95% CI 0.238-0.630) | Table 4; Equ. 2 (`Cobs = Cpred + eps`) |
+| `vc <- exp(lvc + etalvc) * (WT / 9)^e_wt_vc` | Centered form of `0.558 * Weight^1.027` (`5.33 / 9^1.027 = 0.5581`) | Table 3 (Step 3), Table 4, Results |
+| `cl <- exp(lcl + etalcl) * (WT / 9)^e_wt_cl * (log(CRCL) / log(121.5))^e_crcl_cl` | Centered form of `0.004 * Weight^0.858 * (lnGFR)^2.367` (`1.08 / (9^0.858 * log(121.5)^2.367) = 0.004001`) | Table 3 (Step 3), Table 4, Results |
+| `d/dt(central) <- -kel * central` | One-compartment IV model with first-order elimination (`kel = cl / vc`) | Experimental (Structural model); Results (OBJ drop 78.6 vs 2-cmt) |
+| `Cc <- central / vc; Cc ~ add(addSd)` | Serum vancomycin concentration (mg/L) with additive residual error | Experimental (Sample Collection and Error model, Equ. 2) |
+
+# Deterministic verification
+
+Before running stochastic population simulations, verify the typical-value model against the paper's reference pediatric patient (`WT = 9 kg`, `CRCL = 121.5 mL/min/1.73 m^2`), for whom Wang et al. report `Vd = 5.33 L`, `CL = 1.08 L/h`, and `t1/2 = 3.4 h`, and check the numerical ODE steady-state trough against the closed-form intermittent-infusion equation (Equ. 4 of Wang 2019).
+
+```{r deterministic-check}
+mod <- readModelDb("Wang_2019_vancomycin")
+mod_typ <- mod |> rxode2::zeroRe()
+
+# Reference subject receiving 45 mg/kg/day (15 mg/kg = 135 mg q8h, 1-h IV infusion)
+# for 10 doses (80 h, > 23 half-lives -> steady state)
+ev_ref <- rxode2::et(amt = 135, dur = 1, ii = 8, addl = 9, cmt = "central") |>
+  rxode2::et(seq(0, 80, by = 0.5)) |>
+  as.data.frame() |>
+  dplyr::mutate(WT = 9, CRCL = 121.5)
+
+sim_ref <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_ref,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+vc_ref <- sim_ref$vc[1]
+cl_ref <- sim_ref$cl[1]
+ke_ref <- cl_ref / vc_ref
+thalf_ref <- log(2) / ke_ref
+
+# Analytical steady-state trough from Wang 2019 Equ. 4
+x0 <- 135
+Tinf <- 1
+tau <- 8
+cmin_ss_analytic <- (x0 / (ke_ref * vc_ref * Tinf)) *
+  (exp(ke_ref * Tinf) - 1) *
+  (1 / (1 - exp(-ke_ref * tau))) *
+  exp(-ke_ref * tau)
+cmin_ss_ode <- sim_ref$Cc[sim_ref$time == 80]
+
+# Uncentered Results equations check
+vc_uncentered <- 0.558 * 9^1.027
+cl_uncentered <- 0.004 * 9^0.858 * (log(121.5))^2.367
+
+stopifnot(
+  abs(vc_ref - 5.33) < 1e-6,
+  abs(cl_ref - 1.08) < 1e-6,
+  abs(thalf_ref - 3.42) < 0.01,
+  abs(cmin_ss_ode / cmin_ss_analytic - 1) < 1e-5,
+  abs(vc_ref / vc_uncentered - 1) < 5e-4,
+  abs(cl_ref / cl_uncentered - 1) < 5e-4
+)
+
+tibble::tibble(
+  Metric = c(
+    "Typical Vd at WT = 9 kg (L)",
+    "Typical CL at WT = 9 kg, GFR = 121.5 (L/h)",
+    "Typical elimination half-life (h)",
+    "Steady-state trough at 15 mg/kg q8h, 1-h inf (mg/L)"
+  ),
+  Reference = c(
+    "5.33 (Table 4) / 5.329 (Results eq)",
+    "1.08 (Table 4) / 1.080 (Results eq)",
+    "3.4 (Results text)",
+    sprintf("%.4f (Equ. 4)", cmin_ss_analytic)
+  ),
+  Model = c(
+    sprintf("%.4f", vc_ref),
+    sprintf("%.4f", cl_ref),
+    sprintf("%.2f", thalf_ref),
+    sprintf("%.4f", cmin_ss_ode)
+  )
+) |>
+  knitr::kable(caption = "Deterministic verification against Table 4 and Equations 1-4 of Wang et al. (2019).")
+```
+
+# Virtual cohort
+
+Original TDM records are not publicly available. Virtual pediatric cohorts below approximate the Table 1 demographics (ages 1 month to 16 years with 71% younger than 2 years; WHO median weight-for-age curves with log-normal between-subject weight scatter around age-expected weight, yielding a cohort median near 9 kg and mean near 11 kg) and modified Schwartz GFR distributions across the three NKF-K/DOQI renal-function strata (`GFR >= 90`, `60 <= GFR < 90`, and `30 <= GFR < 60 mL/min/1.73 m^2`). Cohort sizes are capped at 150 virtual patients per stratum (within the 200-per-arm ceiling).
+
+```{r cohort}
+set.seed(20190671)
+
+# WHO pediatric weight-for-age median anchor points (sex-averaged, 1 mo to 16 yr)
+who_age_mo <- c(1, 3, 6, 9, 12, 18, 24, 36, 48, 60, 72, 96, 120, 144, 168, 192)
+who_wt_kg <- c(4.3, 6.1, 7.6, 8.6, 9.3, 10.6, 11.8, 14.1, 16.2, 18.2, 20.4, 25.2, 31.5, 40.5, 50.5, 57.5)
+
+sample_pediatric_wt <- function(n) {
+  # 71% of subjects < 24 months (skewed toward infancy), 29% aged 24-192 months
+  # Matches Table 1 (mean 25.9 mo, WT 10.94 +/- 6.86 kg) and Table 4 (median WT 9 kg)
+  is_infant <- stats::runif(n) < 0.71
+  age_mo <- ifelse(
+    is_infant,
+    1 + 23 * stats::rbeta(n, shape1 = 0.85, shape2 = 1.4),
+    24 + 168 * stats::rbeta(n, shape1 = 0.7, shape2 = 2.2)
+  )
+  wt_med <- stats::approx(who_age_mo, who_wt_kg, xout = age_mo, rule = 2)$y
+  wt <- wt_med * exp(stats::rnorm(n, mean = 0, sd = 0.15))
+  pmin(pmax(wt, 3.0), 65.0)
+}
+
+sample_stratum_subjects <- function(n, renal_group, id_offset = 0L) {
+  wt <- sample_pediatric_wt(n)
+  crcl <- switch(
+    renal_group,
+    "GFR >= 90" = pmin(pmax(stats::rlnorm(n, meanlog = log(135), sdlog = 0.28), 90), 320),
+    "60 <= GFR < 90" = stats::runif(n, 60, 89.9),
+    "30 <= GFR < 60" = stats::runif(n, 30, 59.9),
+    stop("Unknown renal_group: ", renal_group)
+  )
+  tibble::tibble(
+    id = as.integer(id_offset + seq_len(n)),
+    renal_group = renal_group,
+    WT = wt,
+    CRCL = crcl
+  )
+}
+
+n_per_arm <- 150L
+renal_levels <- c("GFR >= 90", "60 <= GFR < 90", "30 <= GFR < 60")
+
+subj_strata <- dplyr::bind_rows(
+  sample_stratum_subjects(n_per_arm, "GFR >= 90", id_offset = 0L),
+  sample_stratum_subjects(n_per_arm, "60 <= GFR < 90", id_offset = n_per_arm),
+  sample_stratum_subjects(n_per_arm, "30 <= GFR < 60", id_offset = 2L * n_per_arm)
+) |>
+  dplyr::mutate(renal_group = factor(renal_group, levels = renal_levels))
+
+# Helper to build an IV-infusion event table (observations placed on ODE state 'central')
+make_iv_events <- function(subj_df, daily_mg_kg, tau_h = 8, inf_dur_h = 1,
+                           n_doses = 9L, obs_times = seq(0, 72, by = 0.5)) {
+  single_mg_kg <- daily_mg_kg * (tau_h / 24)
+  dose_times <- seq(0, by = tau_h, length.out = n_doses)
+
+  doses <- subj_df |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      amt = single_mg_kg * WT,
+      dur = inf_dur_h,
+      evid = 1L,
+      cmt = "central"
+    )
+
+  obs <- subj_df |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    )
+
+  ev <- dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+
+  stopifnot(!anyDuplicated(ev[, c("id", "time", "evid")]))
+  ev
+}
+
+subj_strata |>
+  dplyr::group_by(renal_group) |>
+  dplyr::summarise(
+    N = dplyr::n(),
+    WT_median_kg = round(stats::median(WT), 2),
+    WT_mean_kg = round(mean(WT), 2),
+    CRCL_median = round(stats::median(CRCL), 1),
+    CRCL_mean = round(mean(CRCL), 1),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Renal group (mL/min/1.73 m^2)" = renal_group,
+    "Median WT (kg)" = WT_median_kg,
+    "Mean WT (kg)" = WT_mean_kg,
+    "Median GFR" = CRCL_median,
+    "Mean GFR" = CRCL_mean
+  ) |>
+  knitr::kable(caption = "Virtual pediatric cohort summary across NKF-K/DOQI renal-function strata.")
+```
+
+# Simulation
+
+We run three simulations from the packaged model:
+
+1. **Steady-state simulation** (`40 mg/kg/day` tid = `13.33 mg/kg` q8h as a 1-h IV infusion across 9 doses = 72 h) in the three renal-function strata for steady-state PKNCA (`AUC0-8h,ss`, `Cmin,ss`, `Cmax,ss`) and individual PK parameter summaries (Table 5, Table 6, Table 7).
+2. **Single-dose simulation** (`14.4 mg/kg` 1-h IV infusion, observed `0-48 h`) in the same three strata for terminal elimination rate constant (`lambda.z` = `ke`), half-life (`half.life`), and `AUC0-inf` via PKNCA.
+3. **Post-fourth-dose VPC simulation** (`n = 155` subjects matching the 111:24:20 renal-stratum ratio of Table 5, dosed at the Table 1 mean single dose of `14.4 mg/kg` q8h for 4 doses with observations 0.5-24 h after the fourth dose) to replicate Figure 1.
+
+```{r simulate}
+# 1. Steady-state simulation (40 mg/kg/day tid, 1-h IV infusion)
+ss_obs_grid <- sort(unique(c(
+  0,
+  seq(48, 56, by = 0.25)
+)))
+events_ss <- make_iv_events(
+  subj_strata,
+  daily_mg_kg = 40,
+  tau_h = 8,
+  inf_dur_h = 1,
+  n_doses = 9L,
+  obs_times = ss_obs_grid
+)
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events = events_ss,
+  keep = c("renal_group", "WT", "CRCL")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(renal_group = factor(renal_group, levels = renal_levels))
+
+# 2. Single-dose simulation (14.4 mg/kg, 1-h IV infusion, 0-48 h)
+sd_obs_grid <- c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48)
+events_sd <- make_iv_events(
+  subj_strata,
+  daily_mg_kg = 14.4 * 3,
+  tau_h = 8,
+  inf_dur_h = 1,
+  n_doses = 1L,
+  obs_times = sd_obs_grid
+)
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = c("renal_group", "WT", "CRCL")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(renal_group = factor(renal_group, levels = renal_levels))
+
+# 3. VPC cohort matching Table 5 subgroup counts (111 : 24 : 20, total n = 155)
+subj_vpc <- dplyr::bind_rows(
+  sample_stratum_subjects(111L, "GFR >= 90", id_offset = 0L),
+  sample_stratum_subjects(24L, "60 <= GFR < 90", id_offset = 111L),
+  sample_stratum_subjects(20L, "30 <= GFR < 60", id_offset = 135L)
+)
+vpc_tad <- c(0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24)
+events_vpc <- make_iv_events(
+  subj_vpc,
+  daily_mg_kg = 14.4 * 3,
+  tau_h = 8,
+  inf_dur_h = 1,
+  n_doses = 4L,
+  obs_times = 24 + vpc_tad
+)
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = events_vpc,
+  keep = c("renal_group", "WT", "CRCL")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(tad = time - 24)
+
+# Basic non-negativity guard allowing tiny LSODA numerical undershoot (pattern 13)
+stopifnot(
+  all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE)
+)
+```
+
+# Replicate published figures
+
+## Figure 1 -- Visual predictive check (post-fourth-dose concentration vs. time after dose)
+
+```{r figure-1}
+# Replicates Figure 1 of Wang et al. (2019): 2.5th, 50th, and 97.5th percentiles
+# of serum vancomycin concentration versus time after the fourth dose (0.5-24 h).
+vpc_summary <- sim_vpc |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc_obs = pmax(Cc + stats::rnorm(dplyr::n(), 0, 0.52), 0)) |>
+  dplyr::group_by(tad) |>
+  dplyr::summarise(
+    Q025 = stats::quantile(Cc_obs, 0.025, na.rm = TRUE),
+    Q50 = stats::quantile(Cc_obs, 0.50, na.rm = TRUE),
+    Q975 = stats::quantile(Cc_obs, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(vpc_summary, ggplot2::aes(x = tad, y = Q50)) +
+  ggplot2::geom_ribbon(
+    ggplot2::aes(ymin = Q025, ymax = Q975),
+    fill = "steelblue",
+    alpha = 0.2
+  ) +
+  ggplot2::geom_line(linewidth = 0.9, color = "black") +
+  ggplot2::geom_line(ggplot2::aes(y = Q025), linetype = "dashed", color = "black") +
+  ggplot2::geom_line(ggplot2::aes(y = Q975), linetype = "dashed", color = "black") +
+  ggplot2::coord_cartesian(xlim = c(0, 25), ylim = c(0, 80)) +
+  ggplot2::labs(
+    x = "Time after dose (h)",
+    y = "Vancomycin concentration (mg/L)",
+    title = "Figure 1 - Simulated VPC after the fourth IV infusion dose",
+    subtitle = "Solid line: 50th percentile; dashed lines: 2.5th and 97.5th percentiles (n = 155)",
+    caption = "Replicates Figure 1 of Wang et al. (2019)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 3 -- Probability of efficacy target attainment (AUC0-24h / MIC >= 400)
+
+In Wang et al. (2019), efficacy against MRSA was evaluated as the probability of target attainment (PTA) of `AUC0-24h / MIC >= 400` across MICs from 0.25 to 2.0 mg/L for daily vancomycin doses of 30, 40, and 60 mg/kg/day in each renal-function stratum (Figure 3 and Table 6). Because the model is linear in dose, individual weight-normalized clearances `CL_kg = cl / WT` from the steady-state simulation yield `AUC0-24h = DailyDose_mg_kg / CL_kg` directly for every simulated patient.
+
+```{r figure-3, fig.height = 8}
+# Replicates Figure 3 of Wang et al. (2019): PTA of AUC0-24h/MIC >= 400 vs. MIC
+# for 30, 40, and 60 mg/kg/day across the three NKF-K/DOQI renal-function strata.
+indiv_pk <- sim_ss |>
+  dplyr::group_by(id, renal_group) |>
+  dplyr::summarise(
+    WT = dplyr::first(WT),
+    CRCL = dplyr::first(CRCL),
+    cl_kg = dplyr::first(cl) / dplyr::first(WT),
+    vd_kg = dplyr::first(vc) / dplyr::first(WT),
+    ke = dplyr::first(cl) / dplyr::first(vc),
+    .groups = "drop"
+  )
+
+mic_grid <- c(0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0)
+dose_grid_fig3 <- c(30, 40, 60)
+
+pta_fig3 <- indiv_pk |>
+  tidyr::crossing(dose = dose_grid_fig3, mic = mic_grid) |>
+  dplyr::mutate(
+    auc24_mic = (dose / cl_kg) / mic,
+    attained = auc24_mic >= 400
+  ) |>
+  dplyr::group_by(renal_group, dose, mic) |>
+  dplyr::summarise(
+    pta_pct = 100 * mean(attained),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    dose_label = factor(
+      paste0(dose, " mg/kg/day"),
+      levels = paste0(dose_grid_fig3, " mg/kg/day")
+    ),
+    panel_label = factor(
+      dplyr::case_when(
+        renal_group == "GFR >= 90" ~ "(A) Normal renal function (GFR >= 90)",
+        renal_group == "60 <= GFR < 90" ~ "(B) Mild renal insufficiency (60 <= GFR < 90)",
+        renal_group == "30 <= GFR < 60" ~ "(C) Moderate renal insufficiency (30 <= GFR < 60)"
+      ),
+      levels = c(
+        "(A) Normal renal function (GFR >= 90)",
+        "(B) Mild renal insufficiency (60 <= GFR < 90)",
+        "(C) Moderate renal insufficiency (30 <= GFR < 60)"
+      )
+    )
+  )
+
+ggplot2::ggplot(
+  pta_fig3,
+  ggplot2::aes(x = mic, y = pta_pct, color = dose_label, shape = dose_label)
+) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_point(size = 2.2) +
+  ggplot2::facet_wrap(~panel_label, ncol = 1) +
+  ggplot2::scale_x_continuous(breaks = mic_grid) +
+  ggplot2::scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 20)) +
+  ggplot2::labs(
+    x = "MIC (mg/L)",
+    y = "Probability of AUC0-24h/MIC >= 400 (%)",
+    color = "Daily dose",
+    shape = "Daily dose",
+    title = "Figure 3 - Probability of efficacy target attainment by renal function",
+    caption = "Replicates Figure 3 of Wang et al. (2019)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 4 and Table 7 -- Steady-state trough safety profile (`Cmin,ss > 20 mg/L`)
+
+Wang et al. (2019) assessed nephrotoxicity risk using the probability that steady-state trough concentration exceeds 20 mg/L (`P(Cmin,ss > 20 mg/L) > 20%` deemed unacceptable; Table 7 and Figure 4). Using the individual PK parameters from our model across 10-80 mg/kg/day (tid, 1-h and 2-h infusions), we compute the model-predicted trough distribution and compare it against the published Table 7 safety thresholds.
+
+```{r figure-4}
+# Replicates Table 7 safety profile and Figure 4 dose-window logic of Wang et al. (2019)
+dose_grid_t7 <- seq(10, 80, by = 10)
+
+cmin_profile <- indiv_pk |>
+  tidyr::crossing(dose = dose_grid_t7, inf_h = c(1, 2)) |>
+  dplyr::mutate(
+    x0_kg = dose / 3,
+    cmin_ss = (x0_kg / (ke * vd_kg * inf_h)) *
+      (exp(ke * inf_h) - 1) *
+      (1 / (1 - exp(-ke * 8))) *
+      exp(-ke * 8)
+  ) |>
+  dplyr::group_by(renal_group, dose, inf_h) |>
+  dplyr::summarise(
+    cmin_mean = mean(cmin_ss),
+    pct_over_20 = 100 * mean(cmin_ss > 20),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(inf_label = paste0(inf_h, "-h infusion"))
+
+ggplot2::ggplot(
+  cmin_profile,
+  ggplot2::aes(x = dose, y = pct_over_20, color = renal_group, linetype = inf_label)
+) +
+  ggplot2::geom_hline(yintercept = 20, linetype = "dotted", color = "firebrick") +
+  ggplot2::geom_line(linewidth = 0.85) +
+  ggplot2::geom_point(size = 1.8) +
+  ggplot2::scale_x_continuous(breaks = dose_grid_t7) +
+  ggplot2::labs(
+    x = "Vancomycin daily dose (mg/kg/day, tid)",
+    y = "Probability of Cmin,ss > 20 mg/L (%)",
+    color = "Renal function",
+    linetype = "Infusion duration",
+    title = "Nephrotoxicity trough risk across daily doses and renal-function strata",
+    subtitle = "Horizontal dotted line marks the 20% nephrotoxicity-risk threshold (Wang 2019 Table 7 & Figure 4)",
+    caption = "Illustrates the safety boundary underlying Table 7 and Figure 4 of Wang et al. (2019)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+We run `PKNCA` on both the single-dose simulation (`0-48 h`, `14.4 mg/kg` 1-h IV infusion) and the steady-state simulation (`48-56 h`, ninth dose of `40 mg/kg/day` tid 1-h IV infusion), grouped by `renal_group + id` with explicit concentration, time, and dose units.
+
+```{r pknca}
+# Single-dose PKNCA (0-48 h): Cmax, Tmax, AUC0-inf, lambda.z (= ke), half-life
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, renal_group)
+
+# Defensive time=0 record guarantee (no PKNCA start-before-first-measurement warning)
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, renal_group) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, renal_group, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, renal_group, time)
+
+# Trim numerically tiny tail (< 1e-6 of subject Cmax) after peak for stable lambda.z
+sim_sd_nca <- sim_sd_nca |>
+  dplyr::group_by(id, renal_group) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+dose_sd_df <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, renal_group)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | renal_group + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | renal_group + id,
+  doseu = "mg"
+)
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  lambda.z = TRUE,
+  half.life = TRUE
+)
+nca_sd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+
+# Steady-state PKNCA (48-56 h, 8-h dosing interval at 40 mg/kg/day tid 1-h inf)
+sim_ss_nca <- sim_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, renal_group)
+
+dose_ss_df <- events_ss |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, renal_group)
+
+conc_ss_obj <- PKNCA::PKNCAconc(
+  sim_ss_nca,
+  Cc ~ time | renal_group + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_ss_obj <- PKNCA::PKNCAdose(
+  dose_ss_df,
+  amt ~ time | renal_group + id,
+  doseu = "mg"
+)
+intervals_ss <- data.frame(
+  start = 48,
+  end = 56,
+  cmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+nca_ss_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_ss_obj, dose_ss_obj, intervals = intervals_ss)
+)
+```
+
+## Comparison against published values
+
+Wang et al. (2019) report arithmetic-mean subgroup elimination rate constants `ke` (`lambda.z`) in Table 5 (0.238, 0.195, and 0.137 1/h across normal, mild, and moderate renal-function strata), arithmetic-mean `AUC0-24h` for 40 mg/kg/day at `MIC = 1.00 mg/L` in Table 6 (corresponding to 8-h steady-state `AUC0-8h = AUC0-24h / 3`: 109.0, 151.4, and 187.3 mg*h/L), and arithmetic-mean steady-state troughs `Cmin,ss` (`cmin`) for 40 mg/kg/day tid 1-h infusion in Table 7 (6.58, 10.31, and 17.28 mg/L). Comparing PKNCA `lambda.z` directly against Table 5's `ke` avoids the Jensen's-inequality shift introduced when comparing `mean(log(2) / ke_i)` against `log(2) / mean(ke)`. Because `nlmixr2lib::ncaComparisonTable()` aggregates multi-subject inputs by median by default, we pass the per-stratum PKNCA arithmetic means so the comparison matches the summary statistic reported by Wang et al.
+
+```{r nca-compare}
+sim_means_sd <- as.data.frame(nca_sd_res$result) |>
+  dplyr::filter(PPTESTCD == "lambda.z") |>
+  dplyr::group_by(renal_group, PPTESTCD) |>
+  dplyr::summarise(PPORRES = mean(PPORRES, na.rm = TRUE), .groups = "drop")
+
+sim_means_ss <- as.data.frame(nca_ss_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmin")) |>
+  dplyr::group_by(renal_group, PPTESTCD) |>
+  dplyr::summarise(PPORRES = mean(PPORRES, na.rm = TRUE), .groups = "drop")
+
+sim_means_all <- dplyr::bind_rows(sim_means_sd, sim_means_ss) |>
+  dplyr::mutate(renal_group = as.character(renal_group))
+
+published_ref <- tibble::tribble(
+  ~renal_group,      ~lambda.z, ~auclast, ~cmin,
+  "GFR >= 90",       0.238,     109.0,    6.58,
+  "60 <= GFR < 90",  0.195,     151.4,    10.31,
+  "30 <= GFR < 60",  0.137,     187.3,    17.28
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_means_all,
+  reference = published_ref,
+  by = "renal_group",
+  units = c(
+    lambda.z = "1/h",
+    auclast = "mg*h/L (0-8 h)",
+    cmin = "mg/L"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (PKNCA arithmetic mean) vs. published values (Wang 2019 Tables 5-7) for 40 mg/kg/day tid 1-h infusion. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Let us also check the directional renal-impairment trends reported by Wang et al. (2019): clearance and `ke` (`lambda.z`) decrease markedly, and half-life, steady-state `AUC0-8h`, and steady-state trough `Cmin,ss` increase monotonically from normal renal function to moderate renal insufficiency.
+
+```{r trend-checks}
+# Check robust directional trends across renal-function strata (pattern 12 safe)
+stratum_check <- sim_means_all |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+get_val <- function(grp, col) {
+  v <- stratum_check[[col]][stratum_check$renal_group == grp]
+  if (length(v) != 1L) stop("Missing stratum row for: ", grp)
+  v
+}
+
+# Moderate renal impairment (30 <= GFR < 60) has lower lambda.z, higher AUC0-8h,
+# and higher Cmin,ss than normal renal function (GFR >= 90).
+# Reference ratios from Tables 5-7: ke ratio 0.58x (t1/2 1.74x), AUC 1.72x, Cmin,ss 2.63x.
+# Bounds set conservatively outside multi-thread Monte Carlo variation.
+ke_ratio <- get_val("30 <= GFR < 60", "lambda.z") / get_val("GFR >= 90", "lambda.z")
+auc_ratio <- get_val("30 <= GFR < 60", "auclast") / get_val("GFR >= 90", "auclast")
+cmin_ratio <- get_val("30 <= GFR < 60", "cmin") / get_val("GFR >= 90", "cmin")
+
+stopifnot(
+  ke_ratio > 0.35 && ke_ratio < 0.75,
+  auc_ratio > 1.4 && auc_ratio < 2.4,
+  cmin_ratio > 1.8 && cmin_ratio < 4.0
+)
+
+# Check subgroup PK parameters vs Table 5 (including median PKNCA half-life)
+hl_med <- as.data.frame(nca_sd_res$result) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::group_by(renal_group) |>
+  dplyr::summarise(hl_med_h = round(stats::median(PPORRES, na.rm = TRUE), 2), .groups = "drop")
+
+tab5_sim <- indiv_pk |>
+  dplyr::group_by(renal_group) |>
+  dplyr::summarise(
+    sim_cl_kg = sprintf("%.3f +/- %.3f", mean(cl_kg), stats::sd(cl_kg)),
+    sim_vd_kg = sprintf("%.2f +/- %.2f", mean(vd_kg), stats::sd(vd_kg)),
+    sim_ke = sprintf("%.3f +/- %.3f", mean(ke), stats::sd(ke)),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(hl_med, by = "renal_group") |>
+  dplyr::mutate(
+    pub_cl_kg = c("0.142 +/- 0.059", "0.131 +/- 0.091", "0.086 +/- 0.043"),
+    pub_vd_kg = c("0.65 +/- 0.27", "0.68 +/- 0.43", "0.66 +/- 0.29"),
+    pub_ke = c("0.238 +/- 0.090", "0.195 +/- 0.072", "0.137 +/- 0.062")
+  )
+
+tab5_sim |>
+  dplyr::rename(
+    "Renal group" = renal_group,
+    "Simulated CL (L/kg/h)" = sim_cl_kg,
+    "Published CL (L/kg/h)" = pub_cl_kg,
+    "Simulated Vd (L/kg)" = sim_vd_kg,
+    "Published Vd (L/kg)" = pub_vd_kg,
+    "Simulated ke (1/h)" = sim_ke,
+    "Published ke (1/h)" = pub_ke,
+    "Simulated median t1/2 (h)" = hl_med_h
+  ) |>
+  knitr::kable(caption = "Simulated individual PK parameters (mean +/- SD) and PKNCA median half-life vs. Wang et al. (2019) Table 5 Bayesian post-hoc estimates.")
+```
+
+# Assumptions and deviations
+
+* **Centered vs. uncentered covariate parameterization:** Table 4 of Wang et al. (2019) reports typical values normalized to the cohort medians (`WT = 9 kg`, `GFR = 121.5 mL/min/1.73 m^2`), giving `theta_Vd = 5.33 L` and `theta_CL = 1.08 L/h`, while the Results text prints the uncentered equations `Vd = 0.558 * Weight^1.027` and `CL = 0.004 * Weight^0.858 * (lnGFR)^2.367`. The packaged model uses the Table 4 normalized parameterization (`(WT / 9)^1.027` and `(WT / 9)^0.858 * (log(CRCL) / log(121.5))^2.367`), which avoids the 1-significant-digit rounding of `0.004` while reproducing both uncentered coefficients to within 0.03% (`5.33 / 9^1.027 = 0.5581`; `1.08 / (9^0.858 * log(121.5)^2.367) = 0.004001`).
+* **Covariate name and domain for renal function:** Modified Schwartz GFR (`mL/min/1.73 m^2`) is mapped to the canonical `CRCL` column (with `source_name = "GFR"`). Because `CRCL` enters via `log(CRCL)`, the equation requires `CRCL > 1 mL/min/1.73 m^2`; Wang et al. excluded patients with `GFR < 30 mL/min/1.73 m^2` or renal failure, so extrapolating below `30 mL/min/1.73 m^2` is outside the model's supported domain.
+* **Inter-individual variability scale:** Table 4 reports IIV as `%` (`omega_Vd = 21.4%`, `omega_CL = 24.4%`) under the exponential model `Pi = theta * exp(eta_i)` (Equ. 1) fitted in Phoenix NLME 1.2. These are encoded as log-normal variances `omega^2 = log(CV^2 + 1)` (`0.044778` and `0.057831`).
+* **Differences between popPK model simulations and Wang 2019 Tables 5-7:** Wang et al. estimated individual PK parameters for the 155 patients by empirical Bayes post-hoc estimation, summarized their arithmetic means and SDs within each NKF-K/DOQI stratum (Table 5, where within-stratum CVs are 42-69% because they combine random IIV with unmodeled clinical heterogeneity and within-stratum covariate variation), and then performed Oracle Crystal Ball Monte Carlo simulations (Tables 6-7) by sampling from log-normal distributions matching those Table 5 subgroup means and SDs rather than simulating directly from the Table 4 covariate popPK model. In addition, the exact joint distribution of weight and GFR within each subgroup is not published. Small differences (~1-15%) between our virtual-cohort PKNCA means and Tables 5-7 reflect both the virtual-cohort covariate distribution assumptions and the larger subgroup CVs in the authors' Crystal Ball simulations.
+* **Infusion duration and virtual-cohort demographics:** Table 1 does not state the clinical infusion duration used during TDM collection; a 1-h IV infusion (matching the primary regimen in Table 7) was assumed for the VPC and standard simulations. Virtual pediatric weights were generated from WHO weight-for-age medians weighted to match the paper's 71% < 2 years age split and 9 kg median / 10.9 kg mean body weight.
+* **Supplements and errata:** No supplementary files or external model code are announced in the published article. No correction notice or erratum is recorded in the PMC full-text XML (`article-version` 1, last modified 2024-04-18).
