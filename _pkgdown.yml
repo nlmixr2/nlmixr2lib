@@ -5100,6 +5100,10 @@ navbar:
         href: articles/Valke_2024_factorviii_thrombin_plasmin.html
       - text: "Falbikitug (Shahraz 2024)"
         href: articles/Shahraz_2024_falbikitug.html
+      - text: "Famotidine (Kent 2014)"
+        href: articles/Kent_2014_famotidine.html
+      - text: "Famotidine ibuprofen (Kent 2014)"
+        href: articles/Kent_2014_famotidine.html
       - text: "Fanastomig (Jiang 2025)"
         href: articles/Jiang_2025_fanastomig.html
       - text: "Faricimab (Diack 2024)"
@@ -16781,6 +16785,7 @@ articles:
   - articles/Kengo_2024_clofazimine_ddi
   - articles/Kengo_2025_atazanavir_ritonavir_rifampicin
   - articles/Kenmotsu_2017_docetaxel
+  - articles/Kent_2014_famotidine
   - articles/Kerbusch_2000_ifosfamide
   - articles/Kerbusch_2004_topotecan
   - articles/Kervezee_2014_quinidine_rat

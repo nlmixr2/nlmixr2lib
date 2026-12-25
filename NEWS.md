@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Itami 2016 tramadol ([doi:10.1292/jvms.15-0638](https://doi.org/10.1292/jvms.15-0638)) -- young (2-year-old) and middle-aged (8-10-year-old) beagle dogs.
+- Add Kent 2014 famotidine PK and intragastric pH, alone and in the ibuprofen/famotidine combination ([doi:10.3109/21556660.2014.895371](https://doi.org/10.3109/21556660.2014.895371)) -- healthy volunteers (mean-profile PK).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
