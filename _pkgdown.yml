@@ -11056,6 +11056,12 @@ navbar:
         href: articles/Fediuk_2021_varenicline.html
       - text: "Varenicline nausea (Ravva 2010)"
         href: articles/Ravva_2010_varenicline_exposure_response.html
+      - text: "Varoglutamstat csf projection (Lues 2015)"
+        href: articles/Lues_2015_varoglutamstat.html
+      - text: "Varoglutamstat csf qc (Lues 2015)"
+        href: articles/Lues_2015_varoglutamstat.html
+      - text: "Varoglutamstat serum qc (Lues 2015)"
+        href: articles/Lues_2015_varoglutamstat.html
       - text: "Vatalanib (Wang 2014)"
         href: articles/Wang_2014_vatalanib.html
       - text: "Vatiquinone (Hu 2025)"
@@ -13456,6 +13462,7 @@ articles:
   - articles/Lu_2019_tacrolimus_industry_meta
   - articles/Lu_2022_patritumab
   - articles/Lu_2024_desflurane
+  - articles/Lues_2015_varoglutamstat
   - articles/Luo_2016_efavirenz
   - articles/Luo_2017_pertuzumab_glycoengineering
   - articles/Luo_2021_daratumumab
