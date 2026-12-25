@@ -2384,6 +2384,12 @@ navbar:
         href: articles/Yamazaki_2008_crizotinib_mouse.html
       - text: "Crizotinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
+      - text: "CrotalusSimusVenom svmp sheep (NeriCastro 2020)"
+        href: articles/NeriCastro_2020_crotalusSimusVenom_sheep.html
+      - text: "CrotalusSimusVenom svsp sheep (NeriCastro 2020)"
+        href: articles/NeriCastro_2020_crotalusSimusVenom_sheep.html
+      - text: "CrotalusSimusVenom wv sheep (NeriCastro 2020)"
+        href: articles/NeriCastro_2020_crotalusSimusVenom_sheep.html
       - text: "Crovalimab (Cosson 2025)"
         href: articles/Cosson_2025_crovalimab.html
       - text: "CyaaE7 (ParraGuillen 2013)"
@@ -13735,6 +13741,7 @@ articles:
   - articles/Nel_2026_ceftriaxone
   - articles/Nemitz_2026_dapagliflozin_pbpk
   - articles/Nemoto_2017_ethanol
+  - articles/NeriCastro_2020_crotalusSimusVenom_sheep
   - articles/Neroutsos_2022_busulfan
   - articles/Nestorov_2014_factorviii
   - articles/Netterberg_2017_docetaxel
