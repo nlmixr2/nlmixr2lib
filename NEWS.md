@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sarem 2014 cyclosporine final and two structural models ([doi:10.1186/1742-4682-11-39](https://doi.org/10.1186/1742-4682-11-39)) -- children after hematopoietic stem cell transplantation.
+- Add Hassan 2011 azithromycin ([doi:10.1177/0091270010382021](https://doi.org/10.1177/0091270010382021)) -- extremely preterm neonates (24-28 weeks gestation) at risk for Ureaplasma colonization.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
