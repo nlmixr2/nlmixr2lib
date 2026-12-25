@@ -9252,6 +9252,8 @@ navbar:
         href: articles/LiemMoolenaar_2011_scopolamine.html
       - text: "Secukinumab (Dumortier 2025)"
         href: articles/Dumortier_2025_secukinumab.html
+      - text: "Secukinumab (FDA 2016)"
+        href: articles/FDA_2016_secukinumab.html
       - text: "Secukinumab as w16 asas20 (Dumortier 2025)"
         href: articles/Dumortier_2025_secukinumab.html
       - text: "Secukinumab as w16 asas40 (Dumortier 2025)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2016_secukinumab
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
