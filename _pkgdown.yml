@@ -5170,6 +5170,10 @@ navbar:
         href: articles/Sanghavi_2020_ipilimumab.html
       - text: "Ipragliflozin (Saito 2019)"
         href: articles/Saito_2019_ipragliflozin.html
+      - text: "Ipragliflozin fpg (Saito 2020)"
+        href: articles/Saito_2020_ipragliflozin.html
+      - text: "Ipragliflozin hba1c (Saito 2020)"
+        href: articles/Saito_2020_ipragliflozin.html
       - text: "Ipragliflozin uge (Saito 2019)"
         href: articles/Saito_2019_ipragliflozin.html
       - text: "Iptacopan healthy (BurmeisterGetz 2025)"
@@ -14108,6 +14112,7 @@ articles:
   - articles/Sahota_2015_miridesap
   - articles/Said_2025_imatinib
   - articles/Saito_2019_ipragliflozin
+  - articles/Saito_2020_ipragliflozin
   - articles/Sakamoto_2021_fluconazole
   - articles/Sakares_2025_deferasirox
   - articles/Sakurai_2007_lansoprazole

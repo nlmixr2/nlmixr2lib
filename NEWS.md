@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Saito 2020 ipragliflozin 52-week fasting plasma glucose and HbA1c disease-progression and delayed Emax models ([doi:10.1007/s13300-020-00785-2](https://doi.org/10.1007/s13300-020-00785-2)) -- Japanese adults with type 2 diabetes mellitus, driven via the embedded Saito 2019 24 h urinary glucose excretion submodel.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

@@ -30080,7 +30080,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Reference category:** n/a -- enters via an Emax form `emax * AUC_IPRA / (ec50 + AUC_IPRA)`. Set to 0 for placebo; the drug term then vanishes exactly. Reference value observed: EC50 = 1590 ng*h/mL for the change from baseline in 24 h urinary glucose excretion (Saito 2019 Table 2).
 - **Source aliases:**
   - `AUC24h` -- the printed name in Saito 2019 Equation 1, Tables 4-5 and Figure 5. Noncompartmental (Phoenix WinNonlin) in the fitted data; for simulation the paper used `dose / CL/F` from the companion popPK. Same units and orientation, so no value transformation.
-- **Example models:** `Saito_2019_ipragliflozin_uge.R` (Emax model of `ugecfb` in Japanese healthy adults and adults with type 2 diabetes).
+  - `AUC` -- the `$PRED` input variable in Saito 2020 Supplement pages 2-3 (individual steady-state `AUC24h` from the Saito 2019 popPK model, ng*h/mL). Same units and orientation, so no value transformation.
+- **Example models:** `Saito_2019_ipragliflozin_uge.R` (Emax model of `ugecfb` in Japanese healthy adults and adults with type 2 diabetes), `Saito_2020_ipragliflozin_fpg.R` and `Saito_2020_ipragliflozin_hba1c.R` (52-week FPG and HbA1c disease-progression + delayed Emax models driven via the inline Saito 2019 UGE submodel).
 - **Notes:** Specific scope because the column meaning is tied to ipragliflozin. Member of the `AUC_<DRUG>` family; sibling of the SGLT2-inhibitor entries `AUC_EMPA`, `AUC_DAPA` and `AUC_CANA`. To compute a steady-state value from `modellib('Saito_2019_ipragliflozin')`, use `1000 * daily dose (mg) / CL/F (L/h)`. Distinct from `DOSE_IPRA_MGD` (the administered daily dose used by the Sato 2024 MBMA).
 
 ### AUC_HTBZ (**canonical for daily AUC of the valbenazine metabolite [+]-alpha-HTBZ at steady state**)
