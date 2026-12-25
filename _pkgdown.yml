@@ -9596,6 +9596,12 @@ navbar:
         href: articles/Srivastava_2016_amikacin.html
       - text: "Streptomycin mrsa ph73 (Srivastava 2016)"
         href: articles/Srivastava_2016_amikacin.html
+      - text: "SuccinylMacrolactinA dog (Noh 2017)"
+        href: articles/Noh_2017_succinylMacrolactinA.html
+      - text: "SuccinylMacrolactinA mouse (Noh 2017)"
+        href: articles/Noh_2017_succinylMacrolactinA.html
+      - text: "SuccinylMacrolactinA rat (Noh 2017)"
+        href: articles/Noh_2017_succinylMacrolactinA.html
       - text: "Sucrose rat pbpk (Hirasawa 2022)"
         href: articles/Hirasawa_2022_leicns_pk31_csf_flow.html
       - text: "Sudapyridine (Kong 2025)"
@@ -13776,6 +13782,7 @@ articles:
   - articles/Niu_2017_veliparib
   - articles/Niu_2020_caspofungin
   - articles/Noe_1996_factor_viii
+  - articles/Noh_2017_succinylMacrolactinA
   - articles/Nolain_2022_alirocumab
   - articles/Nonoshita_2020_doripenem
   - articles/Novakovic_2017_cladribine
